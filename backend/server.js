@@ -17,6 +17,8 @@ if (ADMIN_PASSWORD === 'change-me') console.warn('WARNING: using default admin p
 
 fs.mkdirSync(DATA_DIR, { recursive: true });
 
+// Shown under the license field of radio and kirtan rows. The app only plays URLs added here.
+const LICENSE_HINT = 'Only licensed audio may be added. Note who gave permission and how (e.g. "Written permission from the station, 2026-10"). Never copy streams or files from other apps.';
 // Field definitions drive both validation and the admin form.
 const SCHEMA = {
   sakhis: { label: 'Sakhis', fields: [
@@ -33,12 +35,14 @@ const SCHEMA = {
   radio: { label: 'Radio stations', fields: [
     { key: 'name', label: 'Station name', type: 'text', required: true },
     { key: 'url', label: 'Stream URL (must be licensed to you)', type: 'url', required: true },
-    { key: 'note', label: 'Note', type: 'text' } ] },
+    { key: 'note', label: 'Note', type: 'text' },
+    { key: 'license', label: 'License: where the permission came from (only licensed audio may be added)', type: 'text', hint: LICENSE_HINT } ] },
   kirtan: { label: 'Kirtan library', fields: [
     { key: 'title', label: 'Title', type: 'text', required: true },
     { key: 'theme', label: 'Theme', type: 'text' },
     { key: 'artist', label: 'Artist', type: 'text' },
-    { key: 'url', label: 'Audio URL (must be licensed to you)', type: 'url', required: true } ] },
+    { key: 'url', label: 'Audio URL (must be licensed to you)', type: 'url', required: true },
+    { key: 'license', label: 'License: where the permission came from (only licensed audio may be added)', type: 'text', hint: LICENSE_HINT } ] },
   events: { label: 'Calendar events', fields: [
     { key: 'date', label: 'Date (MM-DD yearly, or YYYY-MM-DD)', type: 'text', required: true },
     { key: 'title', label: 'Title', type: 'text', required: true },

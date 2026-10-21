@@ -7,6 +7,8 @@ import { AppProvider, useApp } from '@/store';
 import { ContentProvider } from '@/content';
 import { appFonts, fonts, useTheme } from '@/ui';
 import { removeOldCache } from '@/api/banidb';
+import { ListenProvider } from '@/listen/PlayerProvider';
+import MiniPlayer from '@/listen/MiniPlayer';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
@@ -35,6 +37,7 @@ function Shell() {
         <Stack.Screen name="gurdwaras" options={{ title: 'Gurdwaras' }} />
         <Stack.Screen name="gurmukhi" options={{ title: 'Learn Gurmukhi' }} />
       </Stack>
+      <MiniPlayer />
     </>
   );
 }
@@ -49,7 +52,9 @@ export default function Root() {
   return (
     <AppProvider>
       <ContentProvider>
-        <Shell />
+        <ListenProvider>
+          <Shell />
+        </ListenProvider>
       </ContentProvider>
     </AppProvider>
   );

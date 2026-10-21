@@ -46,6 +46,17 @@ const ok = (c, msg) => { if (!c) { console.error('FAIL:', msg); fail = true; } e
   r = await j('POST', '/api/admin/radio', { name: 'R', url: 'ftp://x' }, t); ok(r.s === 400 && r.j.field === 'url', 'validation error names the field');
   r = await j('PUT', '/api/admin/config', { accent: 'red' }, t); ok(r.s === 400 && r.j.field === 'accent', 'config validation names the field');
 
+  // radio + kirtan: optional license field with a licensing warning
+  r = await j('GET', '/api/admin/schema', null, t);
+  const lf = ['radio', 'kirtan'].map((c) => r.j.collections[c].fields.find((f) => f.key === 'license'));
+  ok(lf.every((f) => f && !f.required && f.type === 'text' && /licensed/i.test(f.label) && /licensed/i.test(f.hint)), 'radio and kirtan schema have an optional license field with a warning');
+  r = await j('POST', '/api/admin/radio', { name: 'R', url: 'https://example.org/live', license: '  Written permission, 2026  ' }, t); const rid = r.j.id;
+  ok(r.s === 201 && r.j.license === 'Written permission, 2026', 'create radio with license (trimmed)');
+  r = await j('POST', '/api/admin/kirtan', { title: 'K', url: 'https://example.org/k.mp3' }, t); const kid = r.j.id;
+  ok(r.s === 201 && r.j.license === '', 'license is optional');
+  r = await j('GET', '/api/content'); ok(r.j.radio.some((x) => x.id === rid && x.license) && r.j.kirtan.some((x) => x.id === kid && 'license' in x), 'license visible to app');
+  await j('DELETE', '/api/admin/radio/' + rid, null, t); await j('DELETE', '/api/admin/kirtan/' + kid, null, t);
+
   // parse errors never echo the request body (it may hold a password)
   let raw = await fetch(base + '/api/admin/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: 'password=hunter2' });
   let rj = await raw.json(); ok(raw.status === 400 && !JSON.stringify(rj).includes('hunter2'), 'bad JSON does not echo input');

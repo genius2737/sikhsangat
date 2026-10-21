@@ -1,0 +1,112 @@
+// Pure helpers for the Listen feature (no React, no native modules), so they run under plain Node tests.
+// Every playable URL comes from the admin dashboard (content.radio / content.kirtan); nothing is bundled.
+
+export type ListenKind = 'radio' | 'kirtan';
+
+export type ListenItem = {
+  key: string; // `${kind}:${id}`, stable across content refreshes
+  id: string;
+  kind: ListenKind;
+  title: string;
+  artist: string;
+  theme: string;
+  note: string;
+  url: string;
+  license: string;
+};
+
+export const ALL = 'All';
+export const SLEEP_MINUTES = [15, 30, 60] as const;
+// A stream that hasn't started after this long is reported as failed; buffering this long offers a retry.
+export const LOAD_TIMEOUT_MS = 20000;
+export const STALL_MS = 15000;
+
+const str = (v: unknown) => (typeof v === 'string' ? v.trim() : v == null ? '' : String(v).trim());
+export const isPlayableUrl = (u: string) => /^https?:\/\/\S+$/i.test(u);
+
+function toItem(kind: ListenKind, r: any, i: number): ListenItem | null {
+  if (!r || typeof r !== 'object') return null;
+  const url = str(r.url);
+  const title = str(kind === 'radio' ? r.name : r.title);
+  if (!title || !isPlayableUrl(url)) return null;
+  const id = str(r.id) || `${i}`;
+  return { key: `${kind}:${id}`, id, kind, title, artist: str(r.artist), theme: str(r.theme), note: str(r.note), url, license: str(r.license) };
+}
+
+export function toItems(kind: ListenKind, rows: unknown): ListenItem[] {
+  if (!Array.isArray(rows)) return [];
+  return rows.map((r, i) => toItem(kind, r, i)).filter((x): x is ListenItem => !!x);
+}
+
+// One line under the title: artist · theme for kirtan, the admin's note for radio.
+export const subtitle = (it: ListenItem) => (it.kind === 'radio' ? it.note || 'Live radio' : [it.artist, it.theme].filter(Boolean).join(' · ') || 'Kirtan');
+
+// Distinct non-empty values, sorted, for the filter pills.
+export const facet = (items: ListenItem[], field: 'theme' | 'artist') =>
+  [...new Set(items.map((i) => i[field]).filter(Boolean))].sort((a, b) => a.localeCompare(b));
+
+export function filterKirtan(items: ListenItem[], { query = '', theme = ALL, artist = ALL }: { query?: string; theme?: string; artist?: string }) {
+  const q = query.trim().toLowerCase();
+  return items.filter((i) => (theme === ALL || i.theme === theme) && (artist === ALL || i.artist === artist) && (!q || i.title.toLowerCase().includes(q)));
+}
+
+// ---------- player state ----------
+export type Phase = 'idle' | 'loading' | 'playing' | 'buffering' | 'paused' | 'error';
+
+export function phaseOf(s: { hasItem: boolean; error: string | null; want: boolean; playing: boolean; isLoaded: boolean; isBuffering: boolean }): Phase {
+  if (!s.hasItem) return 'idle';
+  if (s.error) return 'error';
+  if (s.playing && !s.isBuffering) return 'playing';
+  if (s.want && !s.isLoaded) return 'loading';
+  if (s.want) return 'buffering';
+  return 'paused';
+}
+
+export const phaseLabel: Record<Phase, string> = {
+  idle: '',
+  loading: 'Connecting…',
+  playing: 'Playing',
+  buffering: 'Buffering…',
+  paused: 'Paused',
+  error: "Couldn't play",
+};
+
+// Native errors are technical; show a plain message and keep the detail for the small print.
+export function friendlyError(raw: string | null | undefined, kind: ListenKind) {
+  const r = (raw || '').toLowerCase();
+  const what = kind === 'radio' ? 'This stream' : 'This recording';
+  if (r === 'timeout') return `${what} didn't start. The link may be down, or it may not be a direct audio link.`;
+  if (/network|internet|offline|host|resolve|connect|timed out|unreachable/.test(r)) return `${what} couldn't be reached. Check your internet connection and try again.`;
+  if (/403|401|forbidden|unauthori/.test(r)) return `${what} refused the connection. The owner needs to check the link in the admin dashboard.`;
+  if (/404|not found|410/.test(r)) return `${what} was not found. The owner needs to update the link in the admin dashboard.`;
+  if (/format|codec|unsupported|decod|source error|parser/.test(r)) return `${what} isn't in a format this phone can play.`;
+  return `${what} couldn't be played. Try again, or ask the owner to check the link.`;
+}
+
+// "12:05" style remaining time for the sleep timer.
+export function formatRemaining(ms: number) {
+  const s = Math.max(0, Math.ceil(ms / 1000));
+  const m = Math.floor(s / 60);
+  return `${m}:${String(s % 60).padStart(2, '0')}`;
+}
+
+// ---------- saved state ----------
+export type Saved = { last: { key: string; kind: ListenKind; title: string; subtitle: string; at: number } | null; tab: ListenKind | null };
+export const EMPTY_SAVED: Saved = { last: null, tab: null };
+
+export function parseSaved(raw: string | null): Saved {
+  try {
+    const v = raw ? JSON.parse(raw) : null;
+    const l = v && v.last;
+    const last = l && typeof l.key === 'string' && (l.kind === 'radio' || l.kind === 'kirtan') && typeof l.title === 'string'
+      ? { key: l.key, kind: l.kind as ListenKind, title: l.title, subtitle: typeof l.subtitle === 'string' ? l.subtitle : '', at: Number(l.at) || 0 }
+      : null;
+    const tab = v && (v.tab === 'radio' || v.tab === 'kirtan') ? (v.tab as ListenKind) : null;
+    return { last, tab };
+  } catch {
+    return EMPTY_SAVED;
+  }
+}
+
+// The saved item only plays if it is still in the admin's content (a removed link never comes back).
+export const resolveLast = (saved: Saved, items: ListenItem[]) => (saved.last ? items.find((i) => i.key === saved.last!.key) ?? null : null);
