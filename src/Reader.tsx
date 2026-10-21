@@ -1,44 +1,120 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-native';
+import { ActivityIndicator, AppState, Pressable, ScrollView, Text, View } from 'react-native';
+import * as Clipboard from 'expo-clipboard';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useApp } from './store';
 import { Button, Pill, fonts, type, useTheme } from './ui';
 import type { Verse } from './api/banidb';
+import { SPEEDS, SPEED_LABELS, markFinished, savePosition, setSpeed, useReaderState } from './readerState';
+import { atEnd, offsetFor, positionAt, type VerseBox } from './reader/position';
+
+// A spot to scroll back to: a verse and how far into it, or a raw offset saved by older builds in the main store.
+type Target = { verse: number; ratio: number } | { y: number };
 
 // `header` renders above the first verse and scrolls with the text (e.g. the Hukamnama date and Ang).
 export function Reader({ id, load, header }: { id: string; load: () => Promise<Verse[]>; header?: React.ReactNode }) {
   const t = useTheme();
   const insets = useSafeAreaInsets();
-  const { state, setSetting, setProgress, markRead, toggleFav, isFav } = useApp();
+  const { state, setSetting, markRead, toggleFav, isFav } = useApp();
+  const rs = useReaderState();
   const s = state.settings;
   const [verses, setVerses] = useState<Verse[] | null>(null);
   const [err, setErr] = useState('');
   const [auto, setAuto] = useState(false);
+  const [copied, setCopied] = useState(false);
   const ref = useRef<ScrollView>(null);
   const y = useRef(0);
+  const view = useRef({ h: 0, content: 0 });
+  const boxes = useRef<(VerseBox | undefined)[]>([]);
+  // While `target` is set, layout changes scroll back to it. It clears once layout settles or the reader scrolls.
+  const target = useRef<Target | null>(null);
+  const settle = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const restored = useRef(false);
+  const finished = useRef(false);
   const saved = isFav(id);
+  const speed = rs.state.speed;
 
   const [attempt, setAttempt] = useState(0);
   useEffect(() => {
     let alive = true;
     setVerses(null); setErr('');
+    boxes.current = []; restored.current = false; finished.current = false; target.current = null;
     load().then((v) => alive && setVerses(v)).catch(() => alive && setErr('Could not load. Check your connection and try again.'));
     return () => { alive = false; };
   }, [id, attempt]);
 
+  const apply = () => {
+    const p = target.current;
+    if (!p) return;
+    const off = 'y' in p ? p.y : offsetFor(boxes.current, p);
+    if (off == null) return;
+    ref.current?.scrollTo({ y: off, animated: false });
+    y.current = off;
+    if (settle.current) clearTimeout(settle.current);
+    settle.current = setTimeout(() => { target.current = null; }, 800);
+  };
+
+  const aimAt = (p: Target | null) => { target.current = p; apply(); };
+
+  // Once the text and the saved positions are both loaded, go back to where this bani was left.
   useEffect(() => {
-    if (verses?.length) markRead(id);
-    if (verses && state.progress[id]) setTimeout(() => ref.current?.scrollTo({ y: state.progress[id], animated: false }), 50);
-  }, [verses]);
+    if (!verses?.length || !rs.ready || restored.current) return;
+    restored.current = true;
+    markRead(id);
+    const p = rs.state.pos[id];
+    if (p) aimAt(p.done ? null : { verse: Math.min(p.verse, verses.length - 1), ratio: p.ratio });
+    else if (state.progress[id]) aimAt({ y: state.progress[id] });
+  }, [verses, rs.ready]);
+
+  // Keep the same verse on screen when text size or the English / Roman / Larivaar toggles change the layout.
+  useEffect(() => {
+    if (restored.current && verses?.length && !target.current) aimAt(positionAt(boxes.current, y.current));
+  }, [s.fontSize, s.english, s.translit, s.larivaar]);
+
+  const persist = () => {
+    if (!restored.current || !verses?.length || target.current) return;
+    if (atEnd(y.current, view.current.h, view.current.content)) {
+      if (!finished.current) markFinished(id);
+      finished.current = true;
+    } else {
+      finished.current = false;
+      savePosition(id, { ...positionAt(boxes.current, y.current), y: Math.round(y.current), of: verses.length });
+    }
+    markRead(id);
+  };
+  const persistRef = useRef(persist);
+  persistRef.current = persist;
+
+  // Save when leaving the screen or the app, which a scroll-end event doesn't cover (e.g. during auto-scroll).
+  useEffect(() => {
+    const sub = AppState.addEventListener('change', (a) => { if (a !== 'active') persistRef.current(); });
+    return () => { sub.remove(); persistRef.current(); if (settle.current) clearTimeout(settle.current); };
+  }, []);
 
   useEffect(() => {
     if (!auto) return;
-    const h = setInterval(() => { y.current += 1.2; ref.current?.scrollTo({ y: y.current, animated: false }); }, 40);
-    return () => clearInterval(h);
-  }, [auto]);
+    target.current = null;
+    const h = setInterval(() => {
+      const max = view.current.content - view.current.h;
+      y.current = Math.min(y.current + speed, Math.max(0, max));
+      ref.current?.scrollTo({ y: y.current, animated: false });
+      if (max > 0 && y.current >= max) setAuto(false);
+    }, 40);
+    return () => { clearInterval(h); persistRef.current(); };
+  }, [auto, speed]);
+
+  const copy = async (v: Verse) => {
+    const text = [s.larivaar ? v.gurmukhi.replace(/\s+/g, '') : v.gurmukhi, s.translit ? v.translit : '', s.english ? v.english : ''].filter(Boolean).join('\n');
+    try {
+      await Clipboard.setStringAsync(text);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1500);
+    } catch {}
+  };
 
   const sub = Math.max(14, s.fontSize * 0.6);
+  const speedIdx = Math.max(0, SPEEDS.indexOf(speed as (typeof SPEEDS)[number]));
 
   return (
     <View style={{ flex: 1, backgroundColor: t.reader }}>
@@ -49,22 +125,41 @@ export function Reader({ id, load, header }: { id: string; load: () => Promise<V
           <Pill label="English" active={s.english} onPress={() => setSetting('english', !s.english)} />
           <Pill label="Roman" active={s.translit} onPress={() => setSetting('translit', !s.translit)} />
           <Pill label="Larivaar" active={s.larivaar} onPress={() => setSetting('larivaar', !s.larivaar)} />
+          <Pill
+            label={`Speed: ${SPEED_LABELS[speedIdx]}`}
+            accessibilityLabel={`Auto-scroll speed ${SPEED_LABELS[speedIdx]}. Tap to change.`}
+            onPress={() => setSpeed(SPEEDS[(speedIdx + 1) % SPEEDS.length])}
+          />
         </ScrollView>
       </View>
       {err ? <View style={{ padding: 20 }}><Text style={[type.body, { color: t.ink, marginBottom: 12 }]}>{err}</Text><Button title="Retry" onPress={() => setAttempt((n) => n + 1)} /></View> : null}
       {!verses && !err ? <ActivityIndicator style={{ marginTop: 40 }} color={t.icon} /> : null}
       <ScrollView
         ref={ref}
-        scrollEventThrottle={200}
+        scrollEventThrottle={100}
+        onLayout={(e) => { view.current.h = e.nativeEvent.layout.height; }}
+        onContentSizeChange={(_, h) => { view.current.content = h; apply(); }}
         onScroll={(e) => { y.current = e.nativeEvent.contentOffset.y; }}
-        onScrollEndDrag={() => setProgress(id, y.current)}
-        onMomentumScrollEnd={() => setProgress(id, y.current)}
+        onScrollBeginDrag={() => { target.current = null; setAuto(false); }}
+        onScrollEndDrag={persist}
+        onMomentumScrollEnd={persist}
         contentContainerStyle={{ paddingHorizontal: 22, paddingTop: 20, paddingBottom: 40 }}
       >
         {verses && header ? header : null}
         {verses?.length === 0 ? <Text style={[type.body, { color: t.sub }]}>No text returned.</Text> : null}
-        {verses?.map((v) => (
-          <Pressable key={v.id} style={{ marginBottom: 24 }}>
+        {verses?.map((v, i) => (
+          <Pressable
+            key={v.id}
+            style={{ marginBottom: 24 }}
+            onLongPress={() => copy(v)}
+            accessibilityHint="Long press to copy this verse"
+            onLayout={(e) => {
+              const { y: top, height } = e.nativeEvent.layout;
+              boxes.current[i] = { y: top, h: height };
+              const p = target.current;
+              if (p && 'verse' in p && p.verse === i) apply();
+            }}
+          >
             <Text style={{ color: t.ink, fontFamily: fonts.gurmukhiBold, fontSize: s.fontSize, lineHeight: Math.round(s.fontSize * 1.75) }}>
               {s.larivaar ? v.gurmukhi.replace(/\s+/g, '') : v.gurmukhi}
             </Text>
@@ -74,6 +169,11 @@ export function Reader({ id, load, header }: { id: string; load: () => Promise<V
         ))}
         {verses?.length ? <Text style={[type.small, { color: t.sub, marginTop: 20 }]}>Text courtesy of BaniDB (banidb.com).</Text> : null}
       </ScrollView>
+      {copied ? (
+        <View pointerEvents="none" accessibilityLiveRegion="polite" style={{ position: 'absolute', alignSelf: 'center', bottom: Math.max(insets.bottom, 10) + 70, paddingHorizontal: 16, paddingVertical: 10, borderRadius: 999, backgroundColor: t.navy }}>
+          <Text style={[type.label, { color: t.onNavy }]}>Verse copied</Text>
+        </View>
+      ) : null}
       <View style={{ flexDirection: 'row', gap: 10, paddingHorizontal: 16, paddingTop: 10, paddingBottom: Math.max(insets.bottom, 10), borderTopWidth: 1, borderTopColor: t.line, backgroundColor: t.bg }}>
         <BarButton icon={auto ? 'pause' : 'play'} label={auto ? 'Stop scroll' : 'Auto-scroll'} active={auto} onPress={() => setAuto(!auto)} />
         <BarButton icon={saved ? 'bookmark' : 'bookmark-outline'} label={saved ? 'Saved' : 'Save'} active={saved} onPress={() => toggleFav(id)} />

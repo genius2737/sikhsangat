@@ -2,8 +2,10 @@ import React, { useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
-import { Card, GText, Pill, Screen, type, useTheme } from '@/ui';
+import { Card, GText, Pill, ProgressBar, Screen, type, useTheme } from '@/ui';
 import { NITNEM } from '@/data/nitnem';
+import { readToday, useReaderState } from '@/readerState';
+import { fraction } from '@/reader/position';
 
 const FILTERS = ['All', 'Morning', 'Evening', 'Night'] as const;
 type Filter = (typeof FILTERS)[number];
@@ -11,6 +13,8 @@ type Filter = (typeof FILTERS)[number];
 export default function Nitnem() {
   const t = useTheme();
   const [filter, setFilter] = useState<Filter>('All');
+  const { state: rs } = useReaderState();
+  const doneCount = NITNEM.filter((b) => readToday(rs, 'bani:' + b.id)).length;
   const list = NITNEM.filter((b) => filter === 'All' || b.when === filter);
   const tint = (when: string) => (when === 'Morning' ? t.sand : when === 'Evening' ? t.mint : t.line);
   return (
@@ -18,12 +22,19 @@ export default function Nitnem() {
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingBottom: 16 }}>
         {FILTERS.map((f) => <Pill key={f} label={f} active={filter === f} onPress={() => setFilter(f)} />)}
       </ScrollView>
+      <Text style={[type.label, { color: t.sub, marginBottom: 12 }]}>{`Read today: ${doneCount} of ${NITNEM.length}`}</Text>
       {list.map((b) => {
         const g = b.gurmukhi;
+        const key = 'bani:' + b.id;
+        const done = readToday(rs, key);
+        const pos = rs.pos[key];
+        // Progress only for a reading in progress: a finished one starts again from the top.
+        const pct = pos && !pos.done ? fraction(pos) : 0;
+        const status = done ? 'Read today' : pct > 0 ? `${Math.max(1, Math.round(pct * 100))}% read` : '';
         return (
           <Card
             key={b.id}
-            accessibilityLabel={`${b.title}, ${b.when}`}
+            accessibilityLabel={`${b.title}, ${b.when}${status ? ', ' + status : ''}`}
             style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}
             onPress={() => router.push({ pathname: '/bani/[id]', params: { id: String(b.id), title: b.title } })}
           >
@@ -33,9 +44,10 @@ export default function Nitnem() {
             <View style={{ flex: 1 }}>
               <Text style={[type.heading, { color: t.ink }]}>{b.title}</Text>
               {g ? <GText size={14} muted style={{ lineHeight: 22 }}>{g}</GText> : null}
-              <Text style={[type.small, { color: t.sub }]}>{b.when}</Text>
+              <Text style={[type.small, { color: t.sub }]}>{status ? `${b.when} · ${status}` : b.when}</Text>
+              {pct > 0 && !done ? <View style={{ marginTop: 6 }}><ProgressBar value={pct} /></View> : null}
             </View>
-            <Ionicons name="chevron-forward" size={20} color={t.sub} />
+            {done ? <Ionicons name="checkmark-circle" size={22} color={t.icon} /> : <Ionicons name="chevron-forward" size={20} color={t.sub} />}
           </Card>
         );
       })}
