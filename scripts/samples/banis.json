@@ -1,0 +1,117 @@
+{
+  "_note": "Trimmed sample of GET /banis (2026-10-21, 104 entries). Kept: the Nitnem banis only.",
+  "items": [
+    {
+      "ID": 2,
+      "token": "japji",
+      "gurmukhi": "jpujI swihb",
+      "gurmukhiUni": "ਜਪੁਜੀ ਸਾਹਿਬ",
+      "transliteration": "japujee saahib",
+      "transliterations": {
+        "english": "japujee saahib",
+        "hindi": "जपुजी साहिब",
+        "en": "japujee saahib",
+        "hi": "जपुजी साहिब",
+        "ipa": "d͡ʒəpʊd͡ʒi sɑhɪb",
+        "ur": "جپجیِ ساهب"
+      },
+      "updated": "2022-12-24 00:22:33"
+    },
+    {
+      "ID": 4,
+      "token": "jaap",
+      "gurmukhi": "jwpu swihb",
+      "gurmukhiUni": "ਜਾਪੁ ਸਾਹਿਬ",
+      "transliteration": "jaap saahib",
+      "transliterations": {
+        "english": "jaap saahib",
+        "hindi": "जापु साहिब",
+        "en": "jaap saahib",
+        "hi": "जापु साहिब",
+        "ipa": "d͡ʒɑp sɑhɪb",
+        "ur": "جاپ ساهب"
+      },
+      "updated": "2022-12-24 00:22:33"
+    },
+    {
+      "ID": 6,
+      "token": "svaiye",
+      "gurmukhi": "qÍ pRswid sv`Xy (sRwvg su`D)",
+      "gurmukhiUni": "ਤ੍ਵ ਪ੍ਰਸਾਦਿ ਸਵੱਯੇ (ਸ੍ਰਾਵਗ ਸੁੱਧ)",
+      "transliteration": "tavai prasaadh sava'ye (sraavag su'dh)",
+      "transliterations": {
+        "english": "tavai prasaadh sava'ye (sraavag su'dh)",
+        "hindi": "त्व प्रसादि सवय्ये (स्रावग सुद्ध)",
+        "en": "tavai prasaadh sava'ye (sraavag su'dh)",
+        "hi": "त्व प्रसादि सवय्ये (स्रावग सुद्ध)",
+        "ipa": "t̪ʋ pɹəsɑd̪ səʋje (sɹɑʋəG sʊt̪ə̀)",
+        "ur": "تو پرساد سوّےے (سراوگ سُّدھ)"
+      },
+      "updated": "2022-12-24 00:22:33"
+    },
+    {
+      "ID": 9,
+      "token": "chaupai",
+      "gurmukhi": "bynqI cOpeI swihb",
+      "gurmukhiUni": "ਬੇਨਤੀ ਚੌਪਈ ਸਾਹਿਬ",
+      "transliteration": "benatee chauapiee saahib",
+      "transliterations": {
+        "english": "benatee chauapiee saahib",
+        "hindi": "बेनती चौपई साहिब",
+        "en": "benatee chauapiee saahib",
+        "hi": "बेनती चौपई साहिब",
+        "ipa": "benət̪i t͡ʃɒəpei sɑhɪb",
+        "ur": "بےنتیِ چَوپای ساهب"
+      },
+      "updated": "2022-12-24 00:22:33"
+    },
+    {
+      "ID": 10,
+      "token": "anand",
+      "gurmukhi": "Anµdu swihb",
+      "gurmukhiUni": "ਅਨੰਦੁ ਸਾਹਿਬ",
+      "transliteration": "ana(n)dh saahib",
+      "transliterations": {
+        "english": "ana(n)dh saahib",
+        "hindi": "अनंदु साहिब",
+        "en": "ana(n)dh saahib",
+        "hi": "अनंदु साहिब",
+        "ipa": "ənəⁿd̪ sɑhɪb",
+        "ur": "انµد ساهب"
+      },
+      "updated": "2022-12-24 00:22:33"
+    },
+    {
+      "ID": 21,
+      "token": "rehras",
+      "gurmukhi": "rhrwis swihb",
+      "gurmukhiUni": "ਰਹਰਾਸਿ ਸਾਹਿਬ",
+      "transliteration": "raharaas saahib",
+      "transliterations": {
+        "english": "raharaas saahib",
+        "hindi": "रहरासि साहिब",
+        "en": "raharaas saahib",
+        "hi": "रहरासि साहिब",
+        "ipa": "rəhərɑs sɑhɪb",
+        "ur": "رهراس ساهب"
+      },
+      "updated": "2022-12-24 00:22:33"
+    },
+    {
+      "ID": 23,
+      "token": "sohila",
+      "gurmukhi": "soihlw swihb",
+      "gurmukhiUni": "ਸੋਹਿਲਾ ਸਾਹਿਬ",
+      "transliteration": "sohilaa saahib",
+      "transliterations": {
+        "english": "sohilaa saahib",
+        "hindi": "सोहिला साहिब",
+        "en": "sohilaa saahib",
+        "hi": "सोहिला साहिब",
+        "ipa": "sɔhɪlɑ sɑhɪb",
+        "ur": "سوهلا ساهب"
+      },
+      "updated": "2022-12-24 00:22:33"
+    }
+  ]
+}

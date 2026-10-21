@@ -1,0 +1,110 @@
+{
+  "_note": "Trimmed sample of a live BaniDB v2 response fetched 2026-10-21. Only the first item of 22 verses is kept.",
+  "isLatest": true,
+  "date": {
+    "gregorian": {
+      "month": 10,
+      "date": 21,
+      "year": 2026
+    }
+  },
+  "shabadIds": [
+    2620
+  ],
+  "shabads": [
+    {
+      "shabadInfo": {
+        "shabadId": 2620,
+        "shabadName": 29619,
+        "pageNo": 686,
+        "source": {
+          "sourceId": "G",
+          "gurmukhi": "sRI gurU gRMQ swihb jI",
+          "unicode": "ਸ੍ਰੀ ਗੁਰੂ ਗ੍ਰੰਥ ਸਾਹਿਬ ਜੀ",
+          "english": "Sri Guru Granth Sahib Ji",
+          "pageNo": 686
+        },
+        "raag": {
+          "raagId": 14,
+          "gurmukhi": "rwgu DnwsrI",
+          "unicode": "ਰਾਗੁ ਧਨਾਸਰੀ",
+          "english": "Raag Dhanaasree",
+          "raagWithPage": "Dhanaasree (660-695)"
+        },
+        "writer": {
+          "writerId": 5,
+          "gurmukhi": "mÚ 5",
+          "unicode": null,
+          "english": "Guru Arjan Dev Ji"
+        }
+      },
+      "count": 22,
+      "navigation": {
+        "previous": 2619,
+        "next": 2621
+      },
+      "verses": [
+        {
+          "verseId": 29614,
+          "shabadId": 2620,
+          "verse": {
+            "gurmukhi": "DnwsrI mÚ 5 Gru 6 AstpdI",
+            "unicode": "ਧਨਾਸਰੀ ਮਃ ੫ ਘਰੁ ੬ ਅਸਟਪਦੀ"
+          },
+          "larivaar": {
+            "gurmukhi": "DnwsrImÚ5Gru6AstpdI",
+            "unicode": "ਧਨਾਸਰੀਮਃ੫ਘਰੁ੬ਅਸਟਪਦੀ"
+          },
+          "translation": {
+            "en": {
+              "bdb": "Dhanaasaree, Fifth Mehla, Sixth House, Ashtapadee:",
+              "ms": "Dhanasri 5th Guru. Ashtpadi.",
+              "ssk": "Dhanaasaree, Fifth Mehl, Sixth House, Ashtapadee:"
+            },
+            "pu": {
+              "ss": {
+                "gurmukhi": null,
+                "unicode": null
+              },
+              "ft": {
+                "gurmukhi": "",
+                "unicode": ""
+              },
+              "bdb": {
+                "gurmukhi": null,
+                "unicode": null
+              },
+              "ms": {
+                "gurmukhi": "DnwsrI pMjvIN pwiqSwhI AStpdI[",
+                "unicode": "ਧਨਾਸਰੀ ਪੰਜਵੀਂ ਪਾਤਿਸ਼ਾਹੀ ਅਸ਼ਟਪਦੀ।"
+              }
+            },
+            "es": {
+              "sn": "Dhanasri, Mejl Guru Aryan, Quinto Canal Divino, Ashtapadis."
+            },
+            "hi": {
+              "ss": "",
+              "sts": "धनासरी महला ५ घरु ६ असटपदी"
+            }
+          },
+          "transliteration": {
+            "english": "dhanaasaree mahalaa panjavaa ghar chhayvaa asaTapadhee",
+            "hindi": "धनासरी म: ५ घरु ६ असटपदी",
+            "en": "dhanaasaree mahalaa panjavaa ghar chhayvaa asaTapadhee",
+            "hi": "धनासरी म: ५ घरु ६ असटपदी",
+            "ipa": "t̪ənɑsəri mahalaa pəŋd͡ʒʋɑ Gʰər 6 əsəʈəpəd̪i",
+            "ur": "دھناسریِ مÚ ۵ گھر ۶ اسٹپدیِ"
+          },
+          "pageNo": 686,
+          "lineNo": 16,
+          "updated": "2022-12-24 02:22:37",
+          "visraam": {
+            "sttm2": [],
+            "sttm": [],
+            "igurbani": []
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,54 +1,145 @@
 // Gurbani text from the public BaniDB API (https://api.banidb.com/v2). Please credit BaniDB in the app.
-// Response shapes differ per endpoint, so the mapper reads defensively. Verify against live responses.
+// Shapes verified against live responses on 2026-10-21; trimmed samples live in scripts/samples/.
+//   /hukamnamas/today -> { date: { gregorian: {year,month,date} }, shabadIds, shabads: [{ shabadInfo: { pageNo }, verses: [line] }] }
+//   /angs/:n/G        -> { page: [line] }
+//   /banis/:id        -> { baniInfo, verses: [{ existsSGPC, existsMedium, existsTaksal, existsBuddhaDal, verse: line }] }
+//   /search/:q        -> { verses: [line] }
+// where line = { verseId, verse: { unicode }, translation: { en: { bdb, ssk, ms } }, transliteration: { en, english }, pageNo }
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 const BASE = 'https://api.banidb.com/v2';
+const TIMEOUT_MS = 10_000;
 export type Verse = { id: string; gurmukhi: string; english: string; translit: string };
 
-const pick = (...v: any[]) => v.find((x) => typeof x === 'string' && x.length) ?? '';
+const pick = (...v: any[]) => v.find((x) => typeof x === 'string' && x.trim().length) ?? '';
 
 export function toVerse(raw: any, i = 0): Verse {
-  const v = raw?.verse ?? raw?.line ?? raw;
+  // Bani items wrap the line one level deeper ({ verse: { verseId, verse: {...} } }); other endpoints return the line itself.
+  const line = raw?.verse?.verseId != null || raw?.verse?.verse ? raw.verse : raw;
+  const en = line?.translation?.en ?? {};
+  const tl = line?.transliteration ?? {};
   return {
-    id: String(raw?.verseId ?? raw?.id ?? v?.id ?? i),
-    gurmukhi: pick(v?.verse?.unicode, v?.unicode, v?.gurmukhi?.unicode, raw?.verse?.verse?.unicode),
-    english: pick(
-      raw?.translation?.en?.bdb, v?.translation?.en?.bdb,
-      raw?.translation?.english?.default, v?.translation?.english?.default,
-    ),
-    translit: pick(
-      raw?.transliteration?.en, v?.transliteration?.en,
-      raw?.transliteration?.english?.text, v?.transliteration?.english?.text,
-      typeof raw?.transliteration?.english === 'string' ? raw.transliteration.english : '',
-    ),
+    id: String(line?.verseId ?? raw?.verseId ?? raw?.id ?? i),
+    gurmukhi: pick(line?.verse?.unicode, line?.unicode, line?.gurmukhi?.unicode),
+    english: pick(en.bdb, en.ssk, en.ms, line?.translation?.english?.default),
+    translit: pick(tl.en, tl.english, tl.english?.text),
   };
 }
 
-async function cached<T>(key: string, url: string, map: (j: any) => T): Promise<T> {
-  const k = 'banidb:' + key;
+// One fetch with a 10 s timeout and a single retry. 4xx responses are not retried.
+export async function fetchJson(url: string): Promise<any> {
+  let last: unknown;
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const ctl = new AbortController();
+    const timer = setTimeout(() => ctl.abort(), TIMEOUT_MS);
+    try {
+      const r = await fetch(url, { signal: ctl.signal, headers: { Accept: 'application/json' } });
+      if (!r.ok) throw Object.assign(new Error(`BaniDB ${r.status}`), { status: r.status, final: r.status < 500 });
+      return await r.json();
+    } catch (e: any) {
+      last = e;
+      if (e?.final) break;
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+  throw last;
+}
+
+const read = async <T>(k: string): Promise<T | null> => {
+  try { const s = await AsyncStorage.getItem('banidb:' + k); return s ? JSON.parse(s) : null; } catch { return null; }
+};
+const write = (k: string, v: unknown) => {
+  try { AsyncStorage.setItem('banidb:' + k, JSON.stringify(v)).catch(() => {}); } catch {}
+};
+
+// Network first, cached copy when offline. An empty result counts as a failure so it never overwrites a good cache.
+async function cached<T>(key: string, url: string, map: (j: any) => T[], allowEmpty = false): Promise<T[]> {
   try {
-    const r = await fetch(url);
-    if (!r.ok) throw new Error(String(r.status));
-    const out = map(await r.json());
-    AsyncStorage.setItem(k, JSON.stringify(out)).catch(() => {});
+    const out = map(await fetchJson(url));
+    if (!out.length && !allowEmpty) throw new Error('BaniDB returned no verses');
+    write(key, out);
     return out;
   } catch (e) {
-    const s = await AsyncStorage.getItem(k).catch(() => null);
-    if (s) return JSON.parse(s);
+    const c = await read<T[]>(key);
+    if (c) return c;
     throw e;
   }
 }
 
-export const getHukamnama = () =>
-  cached('hukam:' + new Date().toISOString().slice(0, 10), `${BASE}/hukamnamas/today`,
-    (j) => (j.hukamnama ?? j.shabads ?? []).map((x: any, i: number) => toVerse(x, i)));
+const lines = (list: any) => (Array.isArray(list) ? list : []).map((x: any, i: number) => toVerse(x, i)).filter((v) => v.gurmukhi);
 
-export const getAng = (ang: number) =>
-  cached('ang:' + ang, `${BASE}/angs/${ang}/G`, (j) => (j.page ?? []).map((x: any, i: number) => toVerse(x, i)));
+// ---------- Hukamnama ----------
 
-export const getBani = (id: number) =>
-  cached('bani:' + id, `${BASE}/banis/${id}`, (j) => (j.verses ?? []).map((x: any, i: number) => toVerse(x, i)));
+export type HukamnamaMeta = {
+  verses: Verse[];
+  fromCache: boolean; // true when this copy came from the device rather than a fresh download
+  date: string | null; // YYYY-MM-DD of the Hukamnama as reported by BaniDB
+  ang: number | null; // Ang (page) of the first shabad
+  shabadIds: number[];
+  fetchedAt: string; // ISO time this copy was downloaded
+};
+
+const ymd = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+export const localDate = () => ymd(new Date());
+
+function apiDate(j: any): string | null {
+  const g = j?.date?.gregorian;
+  if (!g?.year || !g?.month || !g?.date) return null;
+  return `${g.year}-${String(g.month).padStart(2, '0')}-${String(g.date).padStart(2, '0')}`;
+}
+
+export function toHukamnama(j: any): Omit<HukamnamaMeta, 'fromCache'> {
+  const shabads = Array.isArray(j?.shabads) ? j.shabads : [];
+  const verses = shabads.flatMap((s: any) => lines(s?.verses));
+  const first = shabads[0];
+  const ang = first?.shabadInfo?.pageNo ?? first?.shabadInfo?.source?.pageNo ?? first?.verses?.[0]?.pageNo;
+  return {
+    verses,
+    date: apiDate(j),
+    ang: typeof ang === 'number' ? ang : null,
+    shabadIds: Array.isArray(j?.shabadIds) ? j.shabadIds : shabads.map((s: any) => s?.shabadInfo?.shabadId).filter(Boolean),
+    fetchedAt: new Date().toISOString(),
+  };
+}
+
+const HUKAM_KEY = 'hukam:latest';
+
+// Today's Hukamnama with metadata. A saved copy dated today (or later, for users west of Amritsar) is returned without a
+// network call; otherwise the API is asked and, if that fails, the most recent saved copy comes back with fromCache: true.
+// Pass { force: true } to skip the saved copy (pull to refresh).
+export async function getHukamnamaWithMeta(opts: { force?: boolean } = {}): Promise<HukamnamaMeta> {
+  const saved = await read<Omit<HukamnamaMeta, 'fromCache'>>(HUKAM_KEY);
+  if (!opts.force && saved?.verses?.length && saved.date && saved.date >= localDate()) return { ...saved, fromCache: true };
+  try {
+    const fresh = toHukamnama(await fetchJson(`${BASE}/hukamnamas/today`));
+    if (!fresh.verses.length) throw new Error('BaniDB returned no verses');
+    write(HUKAM_KEY, fresh);
+    return { ...fresh, fromCache: false };
+  } catch (e) {
+    if (saved?.verses?.length) return { ...saved, fromCache: true };
+    throw e;
+  }
+}
+
+export const getHukamnama = (): Promise<Verse[]> => getHukamnamaWithMeta().then((m) => m.verses);
+
+// ---------- Angs, banis, search ----------
+
+export const getAng = (ang: number) => cached('ang:' + ang, `${BASE}/angs/${ang}/G`, (j) => lines(j?.page));
+
+// Bani length (recension). Without ?length BaniDB returns every variant mixed together, so always pick one.
+// s = SGPC (Sikh Rehat Maryada), m = medium, t = Taksal, xt = Buddha Dal (longest).
+export type BaniLength = 's' | 'm' | 't' | 'xt';
+const LENGTH_FLAG: Record<BaniLength, string> = { s: 'existsSGPC', m: 'existsMedium', t: 'existsTaksal', xt: 'existsBuddhaDal' };
+
+export const getBani = (id: number, length: BaniLength = 's') =>
+  cached(`bani:${id}:${length}`, `${BASE}/banis/${id}?length=${length}`, (j) =>
+    // The server already filters by ?length; the flag check is a guard in case it ever stops doing so.
+    lines((Array.isArray(j?.verses) ? j.verses : []).filter((x: any) => x?.[LENGTH_FLAG[length]] !== 0)));
 
 export const searchFirstLetters = (q: string) =>
   cached('fl:' + q, `${BASE}/search/${encodeURIComponent(q)}?searchtype=1&source=G&results=20`,
-    (j) => (j.verses ?? []).map((x: any, i: number) => ({ ...toVerse(x, i), ang: x?.pageNo ?? x?.verse?.pageNo })));
+    (j) => (Array.isArray(j?.verses) ? j.verses : [])
+      .map((x: any, i: number) => ({ ...toVerse(x, i), ang: x?.pageNo ?? x?.verse?.pageNo }))
+      .filter((v: Verse) => v.gurmukhi), true);
