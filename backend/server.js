@@ -46,7 +46,9 @@ const SCHEMA = {
   names: { label: 'Baby names', fields: [
     { key: 'name', label: 'Name', type: 'text', required: true },
     { key: 'meaning', label: 'Meaning', type: 'text' },
-    { key: 'gender', label: 'Gender', type: 'select', options: ['M', 'F', 'U'] } ] },
+    { key: 'gender', label: 'Gender (M boy, F girl, U unisex)', type: 'select', options: ['M', 'F', 'U'] },
+    { key: 'gurmukhi', label: 'Gurmukhi spelling (optional)', type: 'text' },
+    { key: 'pronunciation', label: 'Pronunciation note (optional, e.g. HAR-preet)', type: 'text' } ] },
   announcements: { label: 'Announcements', fields: [
     { key: 'title', label: 'Title', type: 'text', required: true },
     { key: 'body', label: 'Message', type: 'textarea' },

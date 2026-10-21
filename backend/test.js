@@ -31,6 +31,17 @@ const ok = (c, msg) => { if (!c) { console.error('FAIL:', msg); fail = true; } e
   ok(r.j.sakhis.filter((s) => s.lesson).length >= 10, 'seed sakhis carry lessons');
   await j('DELETE', '/api/admin/sakhis/' + lid, null, t);
 
+  // names: optional gurmukhi and pronunciation fields
+  r = await j('GET', '/api/admin/schema', null, t); const nf = r.j.collections.names.fields;
+  ok(['gurmukhi', 'pronunciation'].every((k) => nf.some((f) => f.key === k && !f.required && f.type === 'text')), 'names schema has optional gurmukhi and pronunciation fields');
+  r = await j('POST', '/api/admin/names', { name: 'Test', meaning: 'M', gender: 'U', gurmukhi: ' ਟੈਸਟ ', pronunciation: 'TEST' }, t); const nid = r.j.id;
+  ok(r.s === 201 && r.j.gurmukhi === 'ਟੈਸਟ' && r.j.pronunciation === 'TEST', 'create name with gurmukhi and pronunciation');
+  r = await j('PUT', '/api/admin/names/' + nid, { name: 'Test', gender: 'U' }, t); ok(r.s === 200 && r.j.gurmukhi === '' && r.j.pronunciation === '', 'optional name fields can be cleared');
+  r = await j('POST', '/api/admin/names', { name: 'X', gender: 'Q' }, t); ok(r.s === 400 && r.j.field === 'gender', 'name gender must be M, F or U');
+  r = await j('GET', '/api/content'); const seedNames = r.j.names.filter((n) => n.id !== nid);
+  ok(seedNames.length >= 60 && seedNames.every((n) => n.name && n.meaning && ['M', 'F', 'U'].includes(n.gender) && n.gurmukhi && n.pronunciation), 'seed has 60+ names, each with meaning, gender, gurmukhi and pronunciation');
+  await j('DELETE', '/api/admin/names/' + nid, null, t);
+
   // field-level validation errors
   r = await j('POST', '/api/admin/radio', { name: 'R', url: 'ftp://x' }, t); ok(r.s === 400 && r.j.field === 'url', 'validation error names the field');
   r = await j('PUT', '/api/admin/config', { accent: 'red' }, t); ok(r.s === 400 && r.j.field === 'accent', 'config validation names the field');
