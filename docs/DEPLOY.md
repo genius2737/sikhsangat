@@ -1,0 +1,217 @@
+# Going live
+
+This guide puts the backend (content API + admin dashboard) on a small VPS with Docker and Caddy, then builds the app against it with EAS.
+
+What runs where:
+
+| Piece | Where | Notes |
+|---|---|---|
+| `backend` container | VPS, port 4000 on 127.0.0.1 only | `node server.js`, runs as user `node`, data in the `/data` volume |
+| `caddy` container | VPS, ports 80 and 443 | gets and renews the HTTPS certificate, forwards to `backend:4000` |
+| App | phones | reads `https://<your-domain>/api/content`; Gurbani comes straight from BaniDB |
+
+Placeholders below: `api.example.com` is your domain, `you@vps` is your server login. Replace them.
+
+## 1. Get a server
+
+Any VPS with 1 vCPU, 1 GB RAM and Ubuntu 24.04 is enough. The backend has no dependencies and keeps its data in a few JSON files.
+
+```
+ssh root@<server-ip>
+adduser deploy && usermod -aG sudo deploy        # work as a normal user from now on
+apt update && apt upgrade -y
+ufw allow OpenSSH && ufw allow 80 && ufw allow 443 && ufw enable
+```
+
+Use SSH keys and turn off password login (`PasswordAuthentication no` in `/etc/ssh/sshd_config`, then `systemctl restart ssh`).
+
+Install Docker (official script, includes the Compose plugin):
+
+```
+curl -fsSL https://get.docker.com | sh
+usermod -aG docker deploy                       # log out and back in after this
+docker --version && docker compose version
+```
+
+Note: Docker publishes ports past `ufw`. That is why `docker-compose.yml` binds port 4000 to `127.0.0.1` only; just 80 and 443 (Caddy) are public.
+
+## 2. Point your domain at the server
+
+At your DNS provider add an `A` record `api.example.com → <server-ip>` (and `AAAA` if the server has IPv6). Wait until `ping api.example.com` shows the server's address. Caddy needs this before it can get a certificate.
+
+## 3. Get the code onto the server
+
+```
+ssh deploy@<server-ip>
+git clone https://github.com/<you>/sangat-saathi.git
+cd sangat-saathi
+git switch main                                 # deploy only what has been merged to main
+```
+
+For a private repo use `gh auth login` on the server, or a read-only deploy key (GitHub → repo → Settings → Deploy keys).
+
+## 4. Set the password and domain
+
+```
+cp .env.docker.example .env
+chmod 600 .env
+openssl rand -base64 32                         # copy the output
+nano .env
+```
+
+Set:
+
+```
+ADMIN_PASSWORD=<the openssl output>
+DOMAIN=api.example.com
+BACKEND_BIND=127.0.0.1
+```
+
+Rules for `ADMIN_PASSWORD`:
+- At least 20 random characters. The `openssl` line above gives 44. Store it in a password manager.
+- Never reuse it, never put it in git, chat, screenshots or the app.
+- The container refuses to start if it is empty or `change-me`. `docker compose` also stops with an error if it is missing.
+- Anyone who can run `docker inspect` on the server can read it, so keep the `docker` group to people you trust.
+
+`.env` is in `.gitignore` and `.dockerignore`, so it is not committed and not copied into the image.
+
+## 5. Start it
+
+```
+docker compose --profile https up -d --build
+docker compose ps                               # backend should show "(healthy)"
+docker compose logs -f caddy                    # wait for "certificate obtained successfully", then Ctrl+C
+curl https://api.example.com/api/version        # {"version":...}
+```
+
+Open `https://api.example.com/admin` and sign in. The dashboard is also served at `/`.
+
+On first start the backend copies the starter content from `src/data/seed/` into the volume. From then on the volume is the source of truth; changing the seed files does not change a running server.
+
+Without `--profile https` only the backend starts (handy on your own computer: `docker compose up --build`, then http://localhost:4000/admin).
+
+## 6. Updates
+
+```
+cd ~/sangat-saathi
+git pull
+docker compose --profile https up -d --build
+docker image prune -f
+```
+
+Content lives in the volume, so rebuilding does not lose it. Take a backup first anyway (next section).
+
+## 7. Back up and restore
+
+Everything the backend stores is in the `sangat-data` volume: one JSON file per collection, `config.json`, `version.json`, and `.secret` (the key that signs admin logins).
+
+Find the volume's full name (Compose prefixes the folder name):
+
+```
+docker volume ls | grep sangat-data             # e.g. sangat-saathi_sangat-data
+```
+
+### Back up
+
+```
+mkdir -p ~/backups
+docker run --rm -v sangat-saathi_sangat-data:/data:ro -v ~/backups:/backup alpine \
+  tar czf /backup/sangat-data-$(date +%F).tgz -C /data .
+```
+
+Daily at 03:00, keeping 30 days (`crontab -e`):
+
+```
+0 3 * * * docker run --rm -v sangat-saathi_sangat-data:/data:ro -v /home/deploy/backups:/backup alpine tar czf /backup/sangat-data-$(date +\%F).tgz -C /data . && find /home/deploy/backups -name 'sangat-data-*.tgz' -mtime +30 -delete
+```
+
+Copy backups off the server now and then (`scp deploy@<server-ip>:backups/*.tgz .`). The archive contains `.secret`, so treat it as private.
+
+A second, content-only copy: dashboard → **Export** downloads `sangat-saathi-content.json` (all collections and settings, no secret). **Import** puts it back and checks the whole file before writing anything.
+
+### Restore
+
+```
+docker compose stop backend
+docker run --rm -v sangat-saathi_sangat-data:/data -v ~/backups:/backup alpine \
+  sh -c 'rm -rf /data/* /data/.secret && tar xzf /backup/sangat-data-2026-10-22.tgz -C /data && chown -R 1000:1000 /data'
+docker compose --profile https up -d
+curl https://api.example.com/api/version
+```
+
+`1000` is the `node` user inside the image. Restoring `.secret` keeps existing admin logins valid; to drop them, use **Sign out everywhere** afterwards.
+
+Test a restore once before you need it, for example on your own computer with Docker Desktop.
+
+## 8. Rotate the admin password
+
+Do this when someone leaves, when the password may have leaked, and otherwise once or twice a year.
+
+```
+openssl rand -base64 32
+nano .env                                       # replace ADMIN_PASSWORD
+docker compose --profile https up -d            # recreates the backend with the new value
+```
+
+Then sign in with the new password and press **Sign out everywhere** in the dashboard.
+
+Why both steps: admin logins are tokens signed with `.secret`, not with the password, and stay valid for 12 hours. Changing the password stops new logins with the old one. **Sign out everywhere** (`POST /api/admin/logout-all`) replaces `.secret`, which ends every existing login, including yours.
+
+## 9. Point the app at the live API
+
+The app reads `EXPO_PUBLIC_API_URL` (`src/content.tsx`). It is baked into the JavaScript bundle at build time, so changing it means a new build. Empty means the app runs on the bundled starter content only.
+
+Use the plain origin, `https://`, no path (a trailing `/` is removed for you):
+
+```
+EXPO_PUBLIC_API_URL=https://api.example.com
+```
+
+It must be HTTPS. Android release builds block plain `http://`, and iOS blocks it by default too. The `http://<LAN-IP>:4000` value from `.env.example` is only for Expo Go during development.
+
+- **Expo Go / `npx expo start`**: set it in the root `.env` (from `.env.example`). If you also run Docker locally, add `ADMIN_PASSWORD=...` to that same `.env` rather than copying `.env.docker.example` over it. Expo only puts `EXPO_PUBLIC_*` values into the app; the password never reaches it.
+- **EAS builds**: `.env` is git-ignored, so EAS does not see it. Store the value as an EAS environment variable (it is a public URL, not a secret, so `plaintext` is right):
+
+  ```
+  eas env:create --name EXPO_PUBLIC_API_URL --value https://api.example.com --environment preview --visibility plaintext
+  eas env:create --name EXPO_PUBLIC_API_URL --value https://api.example.com --environment production --visibility plaintext
+  eas env:list --environment production
+  ```
+
+  `eas.json` maps the `preview` and `production` profiles to those environments.
+
+Check it worked: in the app open **Settings**. It should say "Connected. Tap to refresh." instead of "No server configured".
+
+## 10. Build the app with EAS
+
+One time:
+
+```
+npm install -g eas-cli
+eas login
+eas init                                        # links the project, adds extra.eas.projectId to app.json
+```
+
+Before the first store build, `app.json` needs a real `android.package` / `ios.bundleIdentifier` (now `com.yourname.sangatsaathi`) and an icon. See `docs/handoff-deploy.md`. The package name cannot change after the first Play upload.
+
+| Profile | Command | Output |
+|---|---|---|
+| `preview` | `eas build -p android --profile preview` | APK. Open the link on an Android phone and install it. For testing only. |
+| `production` | `eas build -p android --profile production` | AAB for Google Play |
+| | `eas submit -p android --profile production` | uploads the latest AAB to Play (needs a Google service account key, set up in the EAS dashboard; the first upload must be done by hand in Play Console) |
+
+`appVersionSource: remote` plus `autoIncrement` lets EAS raise the Android `versionCode` / iOS `buildNumber` for each production build. Raise `version` in `app.json` yourself for each public release.
+
+### iOS notes
+
+- You need an Apple Developer Program membership (paid, yearly). `eas build -p ios` creates the certificates and profiles for you when you sign in with your Apple ID.
+- `eas build -p ios --profile preview` makes an ad-hoc build. Register test iPhones first with `eas device:create`. Usually simpler: build `production` and use TestFlight.
+- `eas build -p ios --profile production`, then `eas submit -p ios --profile production` uploads to App Store Connect / TestFlight.
+- `app.json` already has the location text (`NSLocationWhenInUseUsageDescription`) and background audio (`UIBackgroundModes: audio`). Apple asks why background audio is needed; keep it only if Radio & Kirtan (`feat_listen`) ships, otherwise remove it from `app.json` before submitting.
+- Builds run on EAS servers, so no Mac is needed.
+
+## 11. Known limits
+
+- **Login rate limit behind Caddy**: the backend limits wrong passwords per IP (10 per 15 minutes), using the connection's address. Behind Caddy every request comes from Caddy's address, so 10 wrong attempts by anyone lock out everyone, including you, for up to 15 minutes. Wait it out, or `docker compose restart backend` (the counter is in memory). A fix is described in `docs/handoff-deploy.md`.
+- **One server, no database**: fine for the content API (it is small and read-mostly), but the volume backup is your only copy. Keep the backups.
+- **Docker was not available on the computer this guide was written on**, so the image and the Caddy setup have not been run end to end yet. The start-up password check and health check commands were tested with Node directly. Run steps 5 and 7 once on a test server before launch.

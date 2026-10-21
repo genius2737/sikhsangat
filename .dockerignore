@@ -2,3 +2,8 @@ node_modules
 backend/data
 .git
 .env
+.env.*
+.expo
+dist
+scripts
+docs

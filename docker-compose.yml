@@ -1,14 +1,31 @@
 # Run the backend + admin dashboard:  docker compose up --build
+# On a server with HTTPS (see docs/DEPLOY.md):  docker compose --profile https up -d --build
 services:
   backend:
     build:
       context: .
       dockerfile: backend/Dockerfile
-    ports: ["4000:4000"]
+    # Only this computer can reach port 4000 by default. Set BACKEND_BIND=0.0.0.0 to test from a phone on your Wi-Fi.
+    ports: ["${BACKEND_BIND:-127.0.0.1}:4000:4000"]
     environment:
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:?Set ADMIN_PASSWORD in a .env file next to this file}
     volumes:
       - sangat-data:/data
     restart: unless-stopped
+  # Caddy gets and renews the HTTPS certificate for DOMAIN and forwards to the backend.
+  caddy:
+    image: caddy:2-alpine
+    profiles: ["https"]
+    command: caddy reverse-proxy --from ${DOMAIN:-localhost} --to backend:4000
+    ports: ["80:80", "443:443", "443:443/udp"]
+    volumes:
+      - caddy-data:/data
+      - caddy-config:/config
+    depends_on:
+      backend:
+        condition: service_healthy
+    restart: unless-stopped
 volumes:
   sangat-data:
+  caddy-data:
+  caddy-config:

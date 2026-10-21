@@ -1,11 +1,17 @@
 FROM node:22-alpine
+ENV NODE_ENV=production
 WORKDIR /app
 # server.js reads starter content from ../src/data/seed, so keep this layout
 COPY backend/ ./backend/
 COPY src/data/seed/ ./src/data/seed/
+# /data must exist and belong to "node" before VOLUME, or a new named volume is root-owned and the server can't write
+RUN mkdir -p /data && chown node:node /data
 ENV PORT=4000 DATA_DIR=/data
 VOLUME /data
 EXPOSE 4000
 USER node
 WORKDIR /app/backend
-CMD ["node", "server.js"]
+HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
+  CMD node -e "fetch('http://127.0.0.1:'+(process.env.PORT||4000)+'/api/version').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"
+# server.js falls back to "change-me"; refuse to start without a real password
+CMD ["sh", "-c", "if [ -z \"$ADMIN_PASSWORD\" ] || [ \"$ADMIN_PASSWORD\" = change-me ]; then echo 'ADMIN_PASSWORD is required' >&2; exit 1; fi; exec node server.js"]
