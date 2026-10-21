@@ -15,6 +15,7 @@ import {
   NotoSansGurmukhi_600SemiBold,
 } from '@expo-google-fonts/noto-sans-gurmukhi';
 import { useApp } from './store';
+import { useContent } from './content';
 
 // ---------- Colour tokens ----------
 // Keys up to onPrimary are the original palette shape; keep them, other screens use them.
@@ -58,9 +59,75 @@ export const dark: typeof light = {
 };
 export type Palette = typeof light;
 
+// ---------- Admin accent (config.accent) ----------
+// The same rules live in backend/admin.html (live preview); keep the two in sync.
+export const DEFAULT_ACCENT = '#F2B134';
+// The backend's built-in default before the design existed; it means "not set", so it keeps the design marigold.
+const LEGACY_DEFAULT = '#B7791F';
+const HEX = /^#[0-9a-fA-F]{6}$/;
+const WHITE = '#FFFFFF';
+const BLACK = '#000000';
+
+// A valid #RRGGBB (upper case), or the default when the value is empty, malformed or the legacy default.
+export function cleanAccent(v: unknown): string {
+  const s = typeof v === 'string' ? v.trim().toUpperCase() : '';
+  return HEX.test(s) && s !== LEGACY_DEFAULT ? s : DEFAULT_ACCENT;
+}
+const rgb = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+const toHex = (c: number[]) => '#' + c.map((v) => Math.round(v).toString(16).padStart(2, '0')).join('').toUpperCase();
+const mix = (a: string, b: string, t: number) => { const x = rgb(a), y = rgb(b); return toHex(x.map((v, i) => v + (y[i] - v) * t)); };
+function luminance(hex: string) {
+  const [r, g, b] = rgb(hex).map((c) => { c /= 255; return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+export function contrast(a: string, b: string) {
+  const x = luminance(a), y = luminance(b);
+  return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
+}
+// Move c toward `to` (white or black) by the smallest step that makes ok() true.
+function nudge(c: string, to: string, ok: (c: string) => boolean) {
+  if (ok(c)) return c;
+  let lo = 0, hi = 1;
+  for (let i = 0; i < 16; i++) { const m = (lo + hi) / 2; if (ok(mix(c, to, m))) hi = m; else lo = m; }
+  return mix(c, to, hi);
+}
+// Readable text on a fill: navy (the design's choice) or white, whichever contrasts more, and the fill
+// itself is nudged until that text reaches 4.5:1, so text on the accent is never unreadable.
+export function textOn(fill: string, navy = light.navy) {
+  const fg = contrast(fill, navy) >= contrast(fill, WHITE) ? navy : WHITE;
+  return { fg, fill: nudge(fill, fg === WHITE ? BLACK : WHITE, (c) => contrast(c, fg) >= 4.5) };
+}
+
+// The palette for a mode with the admin accent applied. The design default returns the palette unchanged.
+export function accentPalette(base: Palette, isDark: boolean, value: unknown): Palette {
+  const want = cleanAccent(value);
+  if (want === DEFAULT_ACCENT) return base;
+  // The accent is also text and icons on the navy hero blocks (and on the dark background), so it needs
+  // 3:1 there; in light mode it must also stay visible on cream.
+  const darkSurfaces = isDark ? [base.navy, base.card, base.bg] : [base.navy];
+  const onDark = (c: string) => darkSurfaces.every((s) => contrast(c, s) >= 3);
+  let a = nudge(want, WHITE, onDark);
+  if (!isDark) a = nudge(a, BLACK, (c) => contrast(c, base.bg) >= 1.5);
+  // Darkening the fill for white text must not undo the 3:1 above; if it would, use navy text.
+  let on = textOn(a, base.navy);
+  if (!onDark(on.fill)) on = { fg: base.navy, fill: nudge(a, WHITE, (c) => contrast(c, base.navy) >= 4.5) };
+  a = on.fill;
+  const sand = isDark ? mix(a, base.bg, 0.82) : mix(a, WHITE, 0.73);
+  const p: Palette = { ...base, accent: a, onAccent: on.fg, sand };
+  if (isDark) return { ...p, primary: a, onPrimary: textOn(a, base.onPrimary).fg, icon: a };
+  // Light mode icons are a deeper shade of the accent, 3:1 on cream, white cards and sand chips.
+  return { ...p, icon: nudge(a, BLACK, (c) => [base.bg, base.card, sand].every((s) => contrast(c, s) >= 3)) };
+}
+
+const themes = new Map<string, Palette>();
 export function useTheme(): Palette {
   const { state } = useApp();
-  return state.settings.dark ? dark : light;
+  const accent = useContent().content.config.accent;
+  const isDark = !!state.settings.dark;
+  const key = `${isDark}:${accent}`;
+  let p = themes.get(key);
+  if (!p) { p = accentPalette(isDark ? dark : light, isDark, accent); themes.set(key, p); }
+  return p;
 }
 
 // For screens with a navy top (Simran, Sakhis): light status bar while focused, restored on leave.

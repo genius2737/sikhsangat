@@ -177,6 +177,9 @@
   .phone .ptile div { font-family:var(--serif); font-size:16px; margin-top:2px; }
   .phone .pbtn { display:inline-flex; align-items:center; min-height:44px; padding:0 18px; border-radius:12px; font-weight:700; margin-top:6px; }
   .phone .pchip { display:inline-block; font-size:12px; padding:3px 10px; border-radius:99px; margin-left:8px; }
+  .phone.pdark { background:#0C1718; color:#F2EBDD; border-color:#22393D; margin-top:14px; padding:14px; border-radius:16px; }
+  .phone.pdark .ptile { background:#13262A; border-color:#22393D; }
+  .phone .pmode { display:block; font-size:11px; color:#9DB0B1; margin-bottom:8px; }
   .contrast { margin-top:12px; font-size:13px; }
   .savebar { position:sticky; bottom:16px; display:flex; gap:12px; align-items:center; justify-content:space-between; padding:12px 16px 12px 20px; margin-top:8px; background:var(--navy); color:var(--on-navy); border-radius:14px; box-shadow:var(--shadow); transform:translateY(8px); opacity:0; pointer-events:none; transition:.18s; }
   .savebar.show { transform:none; opacity:1; pointer-events:auto; }
@@ -560,8 +563,33 @@ document.addEventListener('keydown', (e) => {
 
 // ---------- settings ----------
 const isSwitch = (f) => f.type === 'select' && f.options.length === 2 && f.options.includes('on') && f.options.includes('off');
-const textOn = (hex) => { const n = parseInt(hex.slice(1), 16), [r, g, b] = [n >> 16, (n >> 8) & 255, n & 255].map((c) => { c /= 255; return c <= .03928 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4; }); const L = .2126 * r + .7152 * g + .0722 * b; return { fg: L > .179 ? '#12303F' : '#FFFFFF', L }; };
-const contrast = (L1, L2) => (Math.max(L1, L2) + .05) / (Math.min(L1, L2) + .05);
+// Accent rules: a copy of accentPalette() in src/ui.tsx, so the preview shows the colours the app really uses. Keep the two in sync.
+const DEFAULT_ACCENT = '#F2B134', LEGACY_ACCENT = '#B7791F', HEX6 = /^#[0-9a-fA-F]{6}$/;
+const APP_LIGHT = { bg: '#F5EFE4', card: '#FFFFFF', navy: '#12303F', onPrimary: '#FFFFFF', accent: DEFAULT_ACCENT, onAccent: '#12303F', icon: '#C26A0A', sand: '#FCE9C4' };
+const APP_DARK = { bg: '#0C1718', card: '#13262A', navy: '#12303F', onPrimary: '#0C1718', accent: DEFAULT_ACCENT, onAccent: '#12303F', icon: DEFAULT_ACCENT, sand: '#3A2F17' };
+const cleanAccent = (v) => { const s = String(v ?? '').trim().toUpperCase(); return HEX6.test(s) && s !== LEGACY_ACCENT ? s : DEFAULT_ACCENT; };
+const rgbOf = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+const hexOf = (c) => '#' + c.map((v) => Math.round(v).toString(16).padStart(2, '0')).join('').toUpperCase();
+const mixHex = (a, b, t) => { const x = rgbOf(a), y = rgbOf(b); return hexOf(x.map((v, i) => v + (y[i] - v) * t)); };
+const lum = (hex) => { const [r, g, b] = rgbOf(hex).map((c) => { c /= 255; return c <= .03928 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4; }); return .2126 * r + .7152 * g + .0722 * b; };
+const contrast = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); };
+const nudge = (c, to, ok) => { if (ok(c)) return c; let lo = 0, hi = 1; for (let i = 0; i < 16; i++) { const m = (lo + hi) / 2; if (ok(mixHex(c, to, m))) hi = m; else lo = m; } return mixHex(c, to, hi); };
+const textOn = (fill, navy) => { const fg = contrast(fill, navy) >= contrast(fill, '#FFFFFF') ? navy : '#FFFFFF'; return { fg, fill: nudge(fill, fg === '#FFFFFF' ? '#000000' : '#FFFFFF', (c) => contrast(c, fg) >= 4.5) }; };
+function accentPalette(base, isDark, value) {
+  const want = cleanAccent(value);
+  if (want === DEFAULT_ACCENT) return base;
+  const darkSurfaces = isDark ? [base.navy, base.card, base.bg] : [base.navy];
+  const onDark = (c) => darkSurfaces.every((s) => contrast(c, s) >= 3);
+  let a = nudge(want, '#FFFFFF', onDark);
+  if (!isDark) a = nudge(a, '#000000', (c) => contrast(c, base.bg) >= 1.5);
+  let on = textOn(a, base.navy);
+  if (!onDark(on.fill)) on = { fg: base.navy, fill: nudge(a, '#FFFFFF', (c) => contrast(c, base.navy) >= 4.5) };
+  a = on.fill;
+  const sand = isDark ? mixHex(a, base.bg, .82) : mixHex(a, '#FFFFFF', .73);
+  const p = { ...base, accent: a, onAccent: on.fg, sand };
+  if (isDark) return { ...p, primary: a, onPrimary: textOn(a, base.onPrimary).fg, icon: a };
+  return { ...p, icon: nudge(a, '#000000', (c) => [base.bg, base.card, sand].every((s) => contrast(c, s) >= 3)) };
+}
 async function showSettings() {
   current = '_settings'; mark('_settings'); settingsDirty = false;
   let cfg; try { cfg = await api('GET', '/admin/config'); } catch (e) { return toastErr(e); }
@@ -570,8 +598,8 @@ async function showSettings() {
   const mvp = switches.filter((f) => schema.mvpOn.includes(f.key)), extras = switches.filter((f) => !schema.mvpOn.includes(f.key));
   const fid = (f) => 'c-' + f.key;
   const plain = (f) => {
-    if (f.key === 'accent') return `<label for="${fid(f)}">${esc(f.label)}</label><div class="accentrow"><input type="color" id="accentPick" aria-label="Pick accent colour" value="${/^#[0-9a-fA-F]{6}$/.test(cfg.accent) ? esc(cfg.accent) : '#B7791F'}">
-      <input id="${fid(f)}" name="accent" value="${esc(cfg.accent)}" maxlength="7" spellcheck="false" aria-describedby="${fid(f)}-err"></div><div class="ferr" id="${fid(f)}-err" role="alert"></div>`;
+    if (f.key === 'accent') return `<label for="${fid(f)}">${esc(f.label)}</label><div class="accentrow"><input type="color" id="accentPick" aria-label="Pick accent colour" value="${esc(cleanAccent(cfg.accent))}">
+      <input id="${fid(f)}" name="accent" value="${esc(cfg.accent === LEGACY_ACCENT ? DEFAULT_ACCENT : cfg.accent)}" maxlength="7" spellcheck="false" placeholder="${DEFAULT_ACCENT}" aria-describedby="${fid(f)}-err ${fid(f)}-hint"></div><div class="ferr" id="${fid(f)}-err" role="alert"></div><p class="hint" id="${fid(f)}-hint">Leave empty for the default marigold. The app may lighten or darken the colour so text stays readable; the preview shows exactly what it uses.</p>`;
     return `<label for="${fid(f)}">${esc(f.label)}</label>${fieldHtml(f, cfg[f.key], fid(f))}<div class="ferr" id="${fid(f)}-err" role="alert"></div>`;
   };
   const sw = (f) => `<div class="switch-row"><div><b id="${fid(f)}-l">${esc(flagLabel(f.key))}</b>${FEATURE_INFO[f.key] ? `<span class="hint">${esc(FEATURE_INFO[f.key])}</span>` : ''}</div>
@@ -596,16 +624,24 @@ async function showSettings() {
   const read = () => Object.fromEntries(fields.map((f) => [f.key, isSwitch(f) ? (form.elements[f.key].checked ? 'on' : 'off') : form.elements[f.key].value]));
   const initial = JSON.stringify(read());
   const preview = () => {
-    const d = read(), ok = /^#[0-9a-fA-F]{6}$/.test(d.accent.trim()), accent = ok ? d.accent.trim() : '#B7791F';
-    const { fg, L } = textOn(accent), cCream = contrast(L, textOn('#F5EFE4').L);
+    const d = read(), raw = d.accent.trim(), ok = !raw || HEX6.test(raw);
+    // Exactly what the app computes (accentPalette in src/ui.tsx), for light and dark mode.
+    const L = accentPalette(APP_LIGHT, false, raw), D = accentPalette(APP_DARK, true, raw);
     const on = switches.filter((f) => d[f.key] === 'on').map((f) => flagLabel(f.key));
     $('#phone').innerHTML = `${d.maintenance.trim() ? `<div class="pbanner">${esc(d.maintenance)}</div>` : ''}
       <div class="pname">${esc(d.appName) || 'Untitled'}</div><div class="ptag">${esc(d.tagline)}</div>
-      <div class="ptile"><small style="color:${accent}">Today's Hukamnama</small><div>Read today's Hukamnama</div></div>
-      <div class="ptile"><small style="color:${accent}">In the menu</small><div style="font-size:14px;font-family:var(--sans)">${on.map(esc).join(' · ') || 'Nothing switched on'}</div></div>
-      <span class="pbtn" style="background:${accent};color:${fg}">Start Simran</span><span class="pchip" style="background:${accent}22;color:#12303F;border:1px solid ${accent}">Accent</span>`;
-    $('#contrast').textContent = ok ? `Button text: ${fg === '#FFFFFF' ? 'white' : 'navy'}. Accent on cream contrast ${cCream.toFixed(1)}:1${cCream < 3 ? ' (low for text; fine for fills)' : ''}.` : 'Enter a colour like #B7791F to preview it.';
-    const err = $('#c-accent-err'); err.textContent = ok ? '' : 'Accent must look like #B7791F'; if (ok) form.elements.accent.removeAttribute('aria-invalid'); else form.elements.accent.setAttribute('aria-invalid', 'true');
+      <div class="ptile" style="background:${L.navy};border-color:${L.navy};color:#F5EFE4"><small style="color:${L.accent}">Today's Hukamnama</small><div>Read today's Hukamnama</div><span class="pbtn" style="background:${L.accent};color:${L.onAccent}">Read now</span></div>
+      <div class="ptile"><small style="color:${L.accent}">In the menu</small><div style="font-size:14px;font-family:var(--sans)">${on.map(esc).join(' · ') || 'Nothing switched on'}</div></div>
+      <span class="pbtn" style="background:${L.accent};color:${L.onAccent}">Start Simran</span><span class="pchip" style="background:${L.sand};color:${L.icon}">★ Icon</span>
+      <div class="phone pdark"><small class="pmode">Dark mode</small>
+        <div class="ptile"><small style="color:${D.accent}">Today's Hukamnama</small><div>Read today's Hukamnama</div></div>
+        <span class="pbtn" style="background:${D.accent};color:${D.onAccent}">Start Simran</span><span class="pchip" style="background:${D.sand};color:${D.icon}">★ Icon</span></div>`;
+    const used = L.accent === D.accent ? L.accent : `${L.accent} (light), ${D.accent} (dark)`;
+    const changed = raw && cleanAccent(raw) !== DEFAULT_ACCENT && (L.accent !== cleanAccent(raw) || D.accent !== cleanAccent(raw));
+    $('#contrast').textContent = !ok ? 'Not a colour like #F2B134, so the app uses the default marigold.'
+      : cleanAccent(raw) === DEFAULT_ACCENT ? 'The app uses the default marigold.'
+      : `The app uses ${used}${changed ? ', adjusted so text stays readable' : ''}. Button text: ${L.onAccent === '#FFFFFF' ? 'white' : 'navy'} (${contrast(L.accent, L.onAccent).toFixed(1)}:1).`;
+    const err = $('#c-accent-err'); err.textContent = ok ? '' : 'Accent must look like #F2B134'; if (ok) form.elements.accent.removeAttribute('aria-invalid'); else form.elements.accent.setAttribute('aria-invalid', 'true');
     settingsDirty = JSON.stringify(d) !== initial; $('#savebar').classList.toggle('show', settingsDirty);
   };
   form.oninput = form.onchange = preview;
@@ -615,7 +651,7 @@ async function showSettings() {
   $('#resetCfg').onclick = () => { settingsDirty = false; showSettings(); };
   const save = async () => {
     $('#cfgErr').textContent = ''; $('#saveCfg').disabled = true;
-    try { await api('PUT', '/admin/config', read()); settingsDirty = false; await afterSave('Settings saved'); showSettings(); }
+    try { const d = read(); if (!d.accent.trim()) d.accent = DEFAULT_ACCENT; await api('PUT', '/admin/config', d); settingsDirty = false; await afterSave('Settings saved'); showSettings(); }
     catch (e) {
       $('#cfgErr').textContent = e.message;
       if (e.field) { const el = form.elements[e.field]; const er = $('#c-' + e.field + '-err'); if (el) { el.setAttribute('aria-invalid', 'true'); el.focus(); } if (er) er.textContent = e.message; }

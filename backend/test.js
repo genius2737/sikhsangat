@@ -55,6 +55,32 @@ const ok = (c, msg) => { if (!c) { console.error('FAIL:', msg); fail = true; } e
   r = await j('POST', '/api/admin/radio', { name: 'R', url: 'ftp://x' }, t); ok(r.s === 400 && r.j.field === 'url', 'validation error names the field');
   r = await j('PUT', '/api/admin/config', { accent: 'red' }, t); ok(r.s === 400 && r.j.field === 'accent', 'config validation names the field');
 
+  // accent colour: only #RRGGBB is saved, and the app sees it
+  const cfg0 = (await j('GET', '/api/admin/config', null, t)).j;
+  const badAccents = ['', '#FFF', 'F2B134', '#GGGGGG', '#F2B1345', '#F2B13', 'rgb(1,2,3)', '"><script>x</script>'];
+  const badRes = await Promise.all(badAccents.map((accent) => j('PUT', '/api/admin/config', { ...cfg0, accent }, t)));
+  ok(badRes.every((x) => x.s === 400 && x.j.field === 'accent'), 'invalid or empty accent rejected with the field named');
+  r = await j('GET', '/api/content'); ok(r.j.config.accent === cfg0.accent, 'rejected accent leaves the saved one');
+  r = await j('PUT', '/api/admin/config', { ...cfg0, accent: '  #0066cc ' }, t); ok(r.s === 200 && r.j.accent === '#0066cc', 'valid accent saved (trimmed, any case)');
+  r = await j('GET', '/api/content'); ok(r.j.config.accent === '#0066cc' && r.j.config.feat_hukamnama === cfg0.feat_hukamnama, 'new accent visible to app');
+  await j('PUT', '/api/admin/config', cfg0, t);
+
+  // accent colour: the admin preview's rules (a copy of accentPalette in src/ui.tsx) keep text readable
+  {
+    const html = fs.readFileSync(path.join(__dirname, 'admin.html'), 'utf8');
+    const ctx = {}; require('vm').runInNewContext(html.slice(html.indexOf('const DEFAULT_ACCENT'), html.indexOf('async function showSettings')) + ';this.p=accentPalette;this.L=APP_LIGHT;this.D=APP_DARK;this.c=contrast;', ctx);
+    const pal = (v, dark) => ctx.p(dark ? ctx.D : ctx.L, dark, v);
+    ok(['', 'red', '#FFF', null, '#B7791F', '#f2b134'].every((v) => pal(v, false) === ctx.L && pal(v, true) === ctx.D), 'empty, invalid or legacy accent uses the default palette');
+    ok(pal('#8B0000', false).accent === '#B45B5B' && pal('#8B0000', false).onAccent === '#FFFFFF' && pal('#FFFF00', false).accent === '#CCCC00', 'accent adjusted as the app does');
+    const samples = ['#000000', '#FFFFFF', '#12303F', '#0C1718', '#F5EFE4', '#808080', '#8B0000', '#FFFF00', '#0066CC', '#2E7D32'];
+    for (let i = 0; i < 300; i++) samples.push('#' + ((i * 2654435761) >>> 8 & 0xffffff).toString(16).padStart(6, '0'));
+    const readable = samples.every((v) => [false, true].every((dark) => {
+      const q = pal(v, dark), surfaces = dark ? [q.navy, q.card, q.bg] : [q.navy];
+      return ctx.c(q.accent, q.onAccent) >= 4.5 && surfaces.every((s) => ctx.c(q.accent, s) >= 3) && ctx.c(q.icon, q.card) >= 3 && ctx.c(q.icon, q.sand) >= 3 && (dark ? ctx.c(q.primary, q.onPrimary) >= 4.5 : ctx.c(q.accent, q.bg) >= 1.5);
+    }));
+    ok(readable, 'any accent gives 4.5:1 text on it and 3:1 on navy, cards and chips');
+  }
+
   // radio + kirtan: optional license field with a licensing warning
   r = await j('GET', '/api/admin/schema', null, t);
   const lf = ['radio', 'kirtan'].map((c) => r.j.collections[c].fields.find((f) => f.key === 'license'));

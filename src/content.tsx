@@ -21,7 +21,7 @@ export type Content = {
 
 // MVP: only these features are on by default (matches backend/server.js).
 const DEFAULT_CONFIG: Config = {
-  appName: 'Sangat Saathi', tagline: 'Your companion on the path', accent: '#B7791F', maintenance: '',
+  appName: 'Sangat Saathi', tagline: 'Your companion on the path', accent: '#F2B134', maintenance: '',
   feat_hukamnama: 'on', feat_nitnem: 'on', feat_simran: 'on', feat_sakhis: 'on',
   feat_sggs: 'off', feat_listen: 'off', feat_gurus: 'off', feat_calendar: 'off', feat_gurdwaras: 'off', feat_gurmukhi: 'off', feat_names: 'off',
 };
