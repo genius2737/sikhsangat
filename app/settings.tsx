@@ -4,6 +4,8 @@ import { Ionicons } from '@expo/vector-icons';
 import { Button, Card, H, MIN_TOUCH, P, Pill, Row, Screen, useTheme, type } from '@/ui';
 import { useApp } from '@/store';
 import { useContent, API_URL } from '@/content';
+import { getReaderState, loadReaderState, savePosition } from '@/readerState';
+import { GOALS } from '@/simran/logic';
 import { DEFAULT_AMRIT_MESSAGE, MESSAGE_MAX, formatTime, openSystemSettings, permissionHelp, sendTestNotification, useReminders, type Permission } from '@/notifications';
 
 function Toggle({ label, value, onChange }: { label: string; value: boolean; onChange: (v: boolean) => void }) {
@@ -109,6 +111,22 @@ function ReminderSettings() {
   );
 }
 
+// Sends every saved reader position back to the top, so banis, Angs and Hukamnama start from the beginning
+// and Home shows no progress bar. "Read today" ticks are kept. readerState.ts has no clear() yet, see docs/handoff-wiring2.md.
+// `legacy` are keys with only an old-build scroll offset in the store; a position at the top overrides those too.
+async function resetReadingProgress(legacy: string[]) {
+  await loadReaderState();
+  const keys = new Set([...Object.keys(getReaderState().pos), ...legacy]);
+  for (const key of keys) savePosition(key, { verse: 0, ratio: 0, y: 0 });
+}
+
+function confirmResetReading(legacy: string[]) {
+  Alert.alert('Reset reading progress?', 'Every bani and Ang will open from the start. Saved items and Simran counts are not changed.', [
+    { text: 'Cancel', style: 'cancel' },
+    { text: 'Reset', style: 'destructive', onPress: () => { resetReadingProgress(legacy).then(() => Alert.alert('Reading progress reset')); } },
+  ]);
+}
+
 export default function Settings() {
   const { state, setSetting } = useApp();
   const { refresh, online } = useContent();
@@ -121,11 +139,16 @@ export default function Settings() {
         <Toggle label="Roman transliteration" value={s.translit} onChange={(v) => setSetting('translit', v)} />
         <Toggle label="Larivaar" value={s.larivaar} onChange={(v) => setSetting('larivaar', v)} />
       </Card>
+      <Card onPress={() => confirmResetReading(Object.keys(state.progress))} accessibilityLabel="Reset reading progress">
+        <P>Reset reading progress</P>
+        <P muted style={{ fontSize: 12 }}>Start every bani and Ang from the beginning.</P>
+      </Card>
       <H>Appearance</H>
       <Card><Toggle label="Dark mode" value={s.dark} onChange={(v) => setSetting('dark', v)} /></Card>
       <ReminderSettings />
       <H>Simran goal</H>
-      <Row style={{ marginBottom: 8 }}>{[11, 108, 324, 1008].map((n) => (<Pill key={n} label={String(n)} active={s.simranGoal === n} onPress={() => setSetting('simranGoal', n)} />))}</Row>
+      <Row style={{ marginBottom: 8 }}>{GOALS.map((n) => (<Pill key={n} label={String(n)} active={s.simranGoal === n} onPress={() => setSetting('simranGoal', n)} />))}</Row>
+      {!GOALS.includes(s.simranGoal) ? <P muted>Custom goal: {s.simranGoal} (change it on the Simran tab)</P> : null}
       <H>Content</H>
       <Card onPress={refresh}>
         <P>{API_URL ? (online ? 'Connected. Tap to refresh.' : 'Server unreachable. Using saved content. Tap to retry.') : 'No server configured. Using built-in content.'}</P>

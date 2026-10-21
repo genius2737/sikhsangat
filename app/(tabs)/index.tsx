@@ -6,6 +6,12 @@ import { Button, Card, fonts, IconChip, P, ProgressBar, Row, Screen, SectionTitl
 import { useContent } from '@/content';
 import { useApp, todayKey } from '@/store';
 import { NITNEM } from '@/data/nitnem';
+import { useReaderState } from '@/readerState';
+import { fraction } from '@/reader/position';
+import { useSggsState } from '@/sggsState';
+import NextUp from '@/home/NextUp';
+import StoryOfTheDay from '@/home/StoryOfTheDay';
+import ContinueListening from '@/listen/ContinueListening';
 
 const greeting = (h: number) => (h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening');
 
@@ -25,6 +31,8 @@ export default function Home() {
   const t = useTheme();
   const { content, on } = useContent();
   const { state } = useApp();
+  const { state: rs } = useReaderState();
+  const { state: ss, ready: sggsReady } = useSggsState();
   const c = content.config;
   const done = state.simran[todayKey()] || 0;
   const goal = state.settings.simranGoal;
@@ -42,6 +50,27 @@ export default function Home() {
   const openBani = () => router.push({ pathname: '/bani/[id]', params: { id: String(bani.id), title: bani.title } });
   const showSimran = on('simran');
   const showContinue = on('nitnem') && !!bani;
+  const pct = fraction(rs.pos['bani:' + bani.id]);
+
+  // Continue from Ang: only once an Ang has been read. Shown above the Simran / Continue reading row
+  // when it was read more recently than the bani.
+  const showAng = on('sggs') && sggsReady && ss.lastAng != null;
+  const angFirst = showAng && ss.lastAt > (lastBani?.at ?? 0);
+  const angCard = showAng ? (
+    <Card
+      onPress={() => router.push({ pathname: '/sggs', params: { ang: String(ss.lastAng) } })}
+      accessibilityLabel={`Continue from Ang ${ss.lastAng}${ss.lastAt ? ', ' + readAgo(ss.lastAt) : ''}`}
+      style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}
+    >
+      <IconChip icon="library" size={36} />
+      <View style={{ flex: 1 }}>
+        <Text style={[type.label, { color: t.sub }]}>Guru Granth Sahib</Text>
+        <Text style={[type.heading, { color: t.ink, marginTop: 2 }]}>Continue from Ang {ss.lastAng}</Text>
+        {ss.lastAt ? <Text style={[type.small, { color: t.sub, marginTop: 2 }]}>{readAgo(ss.lastAt)}</Text> : null}
+      </View>
+      <Ionicons name="chevron-forward" size={18} color={t.sub} />
+    </Card>
+  ) : null;
 
   return (
     <Screen top>
@@ -76,6 +105,9 @@ export default function Home() {
         </Card>
       ) : null}
 
+      <NextUp />
+
+      {angFirst ? angCard : null}
       {showSimran || showContinue ? (
         <View style={{ flexDirection: 'row', gap: 12 }}>
           {showSimran ? (
@@ -87,16 +119,20 @@ export default function Home() {
             </Card>
           ) : null}
           {showContinue ? (
-            <Card style={{ flex: 1 }} onPress={openBani} accessibilityLabel={`${lastBani || oldBani ? 'Continue' : 'Start'} reading ${bani.title}${lastBani ? ', ' + readAgo(lastBani.at) : ''}`}>
+            <Card style={{ flex: 1 }} onPress={openBani} accessibilityLabel={`${lastBani || oldBani ? 'Continue' : 'Start'} reading ${bani.title}${lastBani ? ', ' + readAgo(lastBani.at) : ''}${pct > 0 && pct < 1 ? `, ${Math.round(pct * 100)}% read` : ''}`}>
               <IconChip icon="bookmark" size={36} />
               <Text style={[type.label, { color: t.sub, marginTop: 10 }]}>{lastBani || oldBani ? 'Continue reading' : 'Start reading'}</Text>
               <Text numberOfLines={2} style={[type.heading, { color: t.ink, marginTop: 4 }]}>{bani.title}</Text>
               {lastBani ? <Text style={[type.small, { color: t.sub, marginTop: 2 }]}>{readAgo(lastBani.at)}</Text> : null}
+              {pct > 0 && pct < 1 ? <View style={{ marginTop: 8 }}><ProgressBar value={pct} /></View> : null}
             </Card>
           ) : null}
         </View>
       ) : null}
+      {!angFirst ? angCard : null}
+      <ContinueListening />
 
+      <StoryOfTheDay />
       <SectionTitle title="Explore" />
       <Row>
         {on('sggs') ? <Tile icon="library" label="Guru Granth Sahib" href="/sggs" /> : null}

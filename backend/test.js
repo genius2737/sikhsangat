@@ -1,5 +1,5 @@
 // Smoke test: starts the server on a temp dir and exercises the main endpoints. Run: npm test
-const { spawn } = require('child_process');
+const { spawn, spawnSync } = require('child_process');
 const fs = require('fs'); const os = require('os'); const path = require('path');
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ss-'));
 const port = 4500 + Math.floor(Math.random() * 400);
@@ -8,6 +8,23 @@ const srv = spawn('node', ['server.js'], { cwd: __dirname, env: { ...process.env
 let logs = ''; srv.stdout.on('data', (d) => logs += d); srv.stderr.on('data', (d) => logs += d);
 const j = async (m, p, b, t) => { const r = await fetch(base + p, { method: m, headers: { 'Content-Type': 'application/json', ...(t ? { Authorization: 'Bearer ' + t } : {}) }, body: b ? JSON.stringify(b) : undefined }); return { s: r.status, j: await r.json().catch(() => ({})) }; };
 const ok = (c, msg) => { if (!c) { console.error('FAIL:', msg); fail = true; } else console.log('ok  :', msg); }; let fail = false;
+// The app's pure-logic tests (scripts/test-*.mjs, src/**/*.test.mjs) run after the server tests, each in its own Node.
+// They import .ts files directly, so they need Node 22.18+. Returns true if any failed.
+function runOtherTests() {
+  const root = path.join(__dirname, '..');
+  const files = fs.readdirSync(path.join(root, 'scripts')).filter((f) => /^test-.*\.mjs$/.test(f)).map((f) => path.join('scripts', f));
+  const walk = (d) => fs.readdirSync(path.join(root, d), { withFileTypes: true }).forEach((e) => {
+    const rel = path.join(d, e.name);
+    if (e.isDirectory()) walk(rel); else if (/\.test\.mjs$/.test(e.name)) files.push(rel);
+  });
+  walk('src');
+  const failed = files.filter((f) => {
+    console.log('\n--- ' + f.split(path.sep).join('/'));
+    return spawnSync(process.execPath, ['--disable-warning=MODULE_TYPELESS_PACKAGE_JSON', f], { cwd: root, stdio: 'inherit' }).status !== 0;
+  });
+  console.log(failed.length ? `\nFAIL: ${failed.join(', ')}` : `\nok  : all ${files.length} app test files passed`);
+  return failed.length > 0;
+}
 (async () => {
   await new Promise((r) => setTimeout(r, 1200));
   let r = await j('GET', '/api/content'); ok(r.s === 200 && r.j.config.feat_listen === 'off' && r.j.config.feat_hukamnama === 'on', 'content served with MVP flags');
@@ -162,5 +179,7 @@ const ok = (c, msg) => { if (!c) { console.error('FAIL:', msg); fail = true; } e
   r = await j('POST', '/api/admin/login', { password: 'testpw' }); ok(r.s === 429, 'login rate limited after 10 failures');
   ok(!logs.includes('testpw') && !logs.includes('hunter2') && !logs.includes('wrong1'), 'passwords never logged');
 
-  srv.kill(); fs.rmSync(dir, { recursive: true, force: true }); process.exit(fail ? 1 : 0);
+  srv.kill(); fs.rmSync(dir, { recursive: true, force: true });
+  if (runOtherTests()) fail = true;
+  process.exit(fail ? 1 : 0);
 })().catch((e) => { console.error(e); srv.kill(); process.exit(1); });

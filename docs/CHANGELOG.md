@@ -1,5 +1,61 @@
 # Changelog
 
+## Integration wiring 2 (`feature/integration-wiring-2`)
+
+Wires together the twelve branches below. Their handoff notes were deleted after this merge; what they contained is summarised under each branch. Items still open (they live in files this branch couldn't edit) are in `docs/handoff-wiring2.md`. No feature switch changed and no schema field changed.
+
+- **Home**: "Next up" (calendar) after the Hukamnama card; "Continue from Ang N" once an Ang has been read, shown before or after the Simran / Continue reading row depending on which was read more recently; a progress bar (and "34% read" for screen readers) on Continue reading while a bani is part-read; "Continue listening" after that row; "Story of the day" before Explore. Each card hides itself when its feature is off (`feat_calendar`, `feat_sggs`, `feat_listen`, `feat_sakhis`). NextUp also keeps calendar reminders in step, since Home is always mounted.
+- **Saved**: grouped under Nitnem, Hukamnama, Guru Granth Sahib, Stories, Baby names and Other, each with its own icon. Angs open on that Ang (`/sggs?ang=N`) and sort in book order; stories open their detail screen ("Story (no longer available)" if deleted); names open the names screen ("Baby name (removed)" if deleted); old Hukamnamas show their date and say they open today's. Unknown keys are listed but not tappable. Before, `sakhi:` and `name:` keys showed as "Hukamnama" / "Ang n5" and opened `/sggs`.
+- **Settings**: "Reset reading progress" (with a confirm) sends every reader position, including old-build scroll offsets, back to the top; "Read today" ticks are kept. Simran goal pills come from `GOALS`, and a custom goal shows "Custom goal: N (change it on the Simran tab)".
+- **Notifications**: `app/_layout.tsx` calls `syncRemindersOnStart()` on every start and `listenForNotificationTaps()` in `Shell`, so a tapped reminder opens Hukamnama (Amrit Vela opens Nitnem), including the tap that launched the app.
+- **Tests**: `cd backend && npm test` now also runs every app test file (`scripts/test-*.mjs`, `src/**/*.test.mjs`, 8 files today, Node 22.18+) and fails if any fails.
+
+## Summaries of the branch handoff notes
+
+### Accent colour (`fix/accent-color`)
+- `useTheme()` follows the admin's accent (`accentPalette()` in `src/ui.tsx`; a copy is in `backend/admin.html`, keep both in sync; tests pin `#8B0000` → `#B45B5B` with white text and `#FFFF00` → `#CCCC00`). Only `#RRGGBB` is accepted; empty, invalid or the old `#B7791F` mean the design marigold `#F2B134`. Text on the accent reaches 4.5:1, the accent on navy and dark 3:1. `DEFAULT_CONFIG.accent` is `#F2B134`. The admin has a live light/dark preview.
+- Open: the server default is still `#B7791F`; Simran's WeekBars and BreathRing hard-code marigold.
+
+### Calendar (`feature/calendar`, `feat_calendar` off)
+- Events take MM-DD (every year) or YYYY-MM-DD (one year), validated per field by a generic `check()` in `clean()`; new `category` (Gurpurab, Historical, Other) and `checked` fields; starter events say "Date to be verified".
+- `src/calendar/` logic (tested), month grid with coloured dots and a legend, Upcoming list, detail sheet, reminder switches (8 AM the day before, ids `calendar:<id>`, saved under `sangat-saathi:calendar:reminders:v1`, resynced when content changes), Home `NextUp` card.
+- Open: reminder taps open Hukamnama until `/calendar` is added to `ROUTES`; the admin doesn't show `hint`. iOS keeps at most 64 pending notifications.
+
+### Go-live prep (`feature/docker-deploy`)
+- Dockerfile owns `/data`, has a healthcheck and refuses an empty or `change-me` password; Compose binds `127.0.0.1` (`BACKEND_BIND`) with an optional Caddy HTTPS profile; `eas.json` preview APK and production AAB; `docs/DEPLOY.md`, `STORE-CHECKLIST.md`, `PRIVACY-TEMPLATE.md`.
+- Docker was not built or run. Open: `app.json` ids, icons and permissions; login throttle behind a proxy; `docs/SETUP.md` notes; the stray root file.
+
+### Gurdwara finder (`feature/gurdwaras`, `feat_gurdwaras` off)
+- Overpass search (`amenity=place_of_worship` + `religion=sikh`) with the point rounded to about 100 m, one retry then the `private.coffee` mirror, 35 s timeout, de-duplicated results sorted by distance (max 60); Nominatim city search only on Search, at least 1.1 s apart, cached; directions through `geo:` / Apple Maps; share text never includes your position.
+- Saved results under `sangat-saathi:gurdwaras:last:v1` (no search origin); radius pills 5/15/30 km; an explanation card before the permission prompt, city search when denied, "Open Settings" when blocked; OSM credit always shown. 13 offline tests (`--live` for the real servers).
+
+### Ten Gurus (`feature/gurus`, `feat_gurus` off)
+- Optional `born`, `place`, `summary` and `teachings` fields; seed written in our own words; Guru Tegh Bahadur Sahib Ji's gurgaddi is 1664, so the guruships run back to back from 1469 to 1708. Timeline strip, numbered cards with life bars, a detail page with facts, teachings, related sakhis (when `feat_sakhis` is on) and previous / next.
+- To verify: birth dates (Julian, Bikrami and Nanakshahi differ), dates shown without "approx.", ages at gurgaddi, birthplace spellings, the Shah Jahan medicine tradition, and the "Standardised the Gurmukhi script" wording.
+
+### Listen (`feature/listen`, `feat_listen` off)
+- One shared `expo-audio` player (`useListen()`) with background play, lock-screen controls, clear states, 20 s start and 15 s buffering timeouts, friendly errors, live radio reconnect, kirtan resume, a 15/30/60 min sleep timer, and the last item under `sangat-saathi:listen:v1` (played only if still in the content). Listen tab with Radio and Kirtan, search and filters; mini player; Home `ContinueListening`. Optional `license` field on radio and kirtan. No audio URLs added.
+- Not checked on a device: background playback, lock screen, the silent switch, the sleep timer while locked.
+
+### Baby names (`feature/baby-names`, `feat_names` off)
+- Search, All / My shortlist, gender pills (Boys and Girls include unisex), an A to Z strip, a detail sheet with share; the shortlist uses favourites `name:<id>`. New optional `gurmukhi` and `pronunciation` fields; 70 seed names.
+- To review: Chardi Kala, Satnam, Inderpal, Karamjit, Sukhmani, Ekam, compound meanings, Gurmukhi spellings and genders.
+
+### Nitnem reader (`feature/nitnem-reader`)
+- `src/readerState.ts` (`sangat-saathi:reader:v1`) keeps the position per reader key by verse and ratio (max 200), "read today" per local day (60 days) and the auto-scroll speed. The Reader resumes accurately, keeps the same verse on screen across size and toggle changes, marks a bani read at the end, has Slow / Medium / Fast auto-scroll that stops at the end, and copies a verse on long-press (`expo-clipboard`). Nitnem shows "Read today: n of 7" and progress per bani. Hukamnama and SGGS get the same behaviour.
+
+### Notifications (`feature/notifications`)
+- Local only. Daily Hukamnama and optional Amrit Vela reminders (own time and message, max 120 characters) under `sangat-saathi:reminders:v1`, with fixed ids so there are no duplicates; an Android channel before asking; permission help with "Open settings"; a test notification; tap handling (`/hukamnama`, `/nitnem`); and `scheduleOnce` / `cancel` helpers for other features. The time picker is built from plain buttons. Test on a development build.
+
+### Sakhis (`feature/sakhis`)
+- Optional `lesson` field, set on every seed story; three new retellings (s8 Mata Khivi's Kitchen, s9 First the Langar, s10 The Long Beard). Search, filter pills by person, reading time, a detail screen with text size, Save (`sakhi:<id>`), Share, "What it teaches" and previous / next; Story of the day on Home. Story text size under `sangat-saathi:sakhis:textSize`.
+
+### SGGS reader (`feature/sggs-reader`, `feat_sggs` off)
+- Checked against the live BaniDB API on 2026-10-21 (Ang 1431 quietly returns 1430, so the app checks the range). `src/sggsState.ts` keeps the last Ang and the last 20 Angs for offline reading; an index with Continue, a jump field, Gurmukhi first-letter search and bookmarks; a navigator with a slider; a one-time respect note; `/sggs?ang=700` opens an Ang directly. Bookmarks are the store's `ang:` favourites.
+
+### Simran (`feature/simran`)
+- `todayKey()` uses the local date (before, taps before 05:30 IST counted for the previous day). Store v2 with `migrate()`, a goal saved per day, `resetSimranToday()`, Undo, Add 10, custom goals (1 to 100,000), a streak, 7-day bars, an optional note and breathing ring (off with Reduce Motion), and saving when the app goes to the background. `npm run test:simran`.
+
 ## Integration wiring (`feature/integration-wiring`)
 
 Finishes the cross-branch items from the four handoff notes below, which were deleted after this merge. No feature switch changed.

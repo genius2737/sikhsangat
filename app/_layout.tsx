@@ -9,12 +9,16 @@ import { appFonts, fonts, useTheme } from '@/ui';
 import { removeOldCache } from '@/api/banidb';
 import { ListenProvider } from '@/listen/PlayerProvider';
 import MiniPlayer from '@/listen/MiniPlayer';
+// Also registers the foreground handler, so reminders show while the app is open.
+import { listenForNotificationTaps, syncRemindersOnStart } from '@/notifications';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
 function Shell() {
   const { state } = useApp();
   const t = useTheme();
+  // Here, not in Root: Shell renders the Stack, so the navigator exists when a tapped reminder calls router.push.
+  useEffect(() => listenForNotificationTaps(), []);
   return (
     <>
       <StatusBar style={state.settings.dark ? 'light' : 'dark'} />
@@ -43,7 +47,7 @@ function Shell() {
 }
 export default function Root() {
   const [loaded, error] = useFonts(appFonts);
-  useEffect(() => { removeOldCache(); }, []);
+  useEffect(() => { removeOldCache(); syncRemindersOnStart(); }, []);
   useEffect(() => {
     if (loaded || error) SplashScreen.hideAsync().catch(() => {});
   }, [loaded, error]);
