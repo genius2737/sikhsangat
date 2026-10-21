@@ -1,6 +1,8 @@
 // Sangat Saathi backend. Zero dependencies: runs with `node server.js` (Node 18+).
 // Public API:  GET /api/content, GET /api/version, GET /api/:collection
-// Admin API:   POST /api/admin/login, GET /api/admin/schema, POST|PUT|DELETE /api/admin/:collection[/:id]
+// Admin API:   POST /api/admin/login, POST /api/admin/logout-all, GET /api/admin/schema, GET /api/admin/stats,
+//              GET|PUT /api/admin/config, GET /api/admin/export, POST /api/admin/import,
+//              PUT /api/admin/:collection/order, POST|PUT|DELETE /api/admin/:collection[/:id]
 // Dashboard:   GET /admin
 const http = require('http');
 const fs = require('fs');
@@ -49,6 +51,10 @@ const SCHEMA = {
     { key: 'body', label: 'Message', type: 'textarea' },
     { key: 'active', label: 'Show in app?', type: 'select', options: ['yes', 'no'] } ] },
 };
+// Collections whose order the admin can change (the app shows them in stored order).
+const ORDERABLE = ['gurus', 'radio', 'kirtan'];
+// Which feature flag shows each collection in the app (the dashboard puts a status dot next to it).
+const COLLECTION_FEATURE = { sakhis: 'feat_sakhis', gurus: 'feat_gurus', radio: 'feat_listen', kirtan: 'feat_listen', events: 'feat_calendar', names: 'feat_names' };
 
 // ---------- storage ----------
 const file = (c) => path.join(DATA_DIR, c + '.json');
@@ -96,14 +102,18 @@ function loadConfig() {
   const f = path.join(DATA_DIR, 'config.json');
   try { return { ...CONFIG_DEFAULT, ...JSON.parse(fs.readFileSync(f, 'utf8')) }; } catch { return { ...CONFIG_DEFAULT }; }
 }
-function saveConfig(input) {
+function cleanConfig(input) {
   const out = {};
   for (const f of CONFIG_FIELDS) {
     const v = input[f.key] == null ? CONFIG_DEFAULT[f.key] : String(input[f.key]).trim().slice(0, 300);
-    if (f.type === 'select' && !f.options.includes(v)) throw new Error(`${f.label} has an invalid value`);
-    if (f.key === 'accent' && !/^#[0-9a-fA-F]{6}$/.test(v)) throw new Error('Accent must look like #B7791F');
+    if (f.type === 'select' && !f.options.includes(v)) throw fieldError(f.key, `${f.label} has an invalid value`);
+    if (f.key === 'accent' && !/^#[0-9a-fA-F]{6}$/.test(v)) throw fieldError(f.key, 'Accent must look like #B7791F');
     out[f.key] = v;
   }
+  return out;
+}
+function saveConfig(input) {
+  const out = cleanConfig(input);
   fs.writeFileSync(path.join(DATA_DIR, 'config.json'), JSON.stringify(out, null, 2));
   fs.writeFileSync(path.join(DATA_DIR, 'version.json'), JSON.stringify({ version: Date.now() }));
   return out;
@@ -112,7 +122,12 @@ function saveConfig(input) {
 // ---------- auth ----------
 const secretFile = path.join(DATA_DIR, '.secret');
 if (!fs.existsSync(secretFile)) fs.writeFileSync(secretFile, crypto.randomBytes(32).toString('hex'), { mode: 0o600 });
-const SECRET = fs.readFileSync(secretFile, 'utf8');
+let SECRET = fs.readFileSync(secretFile, 'utf8');
+// "Sign out everywhere": a new secret invalidates every token issued so far.
+function rotateSecret() {
+  SECRET = crypto.randomBytes(32).toString('hex');
+  fs.writeFileSync(secretFile, SECRET, { mode: 0o600 });
+}
 const sign = (s) => crypto.createHmac('sha256', SECRET).update(s).digest('hex');
 const safeEq = (a, b) => { const x = Buffer.from(a), y = Buffer.from(b); return x.length === y.length && crypto.timingSafeEqual(x, y); };
 function makeToken() { const exp = Date.now() + 12 * 3600 * 1000; return `${exp}.${sign(String(exp))}`; }
@@ -131,23 +146,77 @@ const send = (res, code, obj, extra = {}) => {
   res.writeHead(code, { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'Authorization, Content-Type', 'Access-Control-Allow-Methods': 'GET,POST,PUT,DELETE,OPTIONS', ...extra });
   res.end(JSON.stringify(obj));
 };
-function body(req) {
+// Parse errors stay generic: Node's JSON.parse message quotes the input, which could be a password.
+function body(req, limit = 1_000_000) {
   return new Promise((resolve, reject) => {
     let n = 0; const chunks = [];
-    req.on('data', (c) => { n += c.length; if (n > 1_000_000) { reject(new Error('too large')); req.destroy(); } else chunks.push(c); });
-    req.on('end', () => { try { resolve(JSON.parse(Buffer.concat(chunks).toString() || '{}')); } catch (e) { reject(e); } });
+    req.on('data', (c) => { n += c.length; if (n > limit) { reject(new Error('Request too large')); req.destroy(); } else chunks.push(c); });
+    req.on('end', () => { try { resolve(JSON.parse(Buffer.concat(chunks).toString() || '{}')); } catch { reject(new Error('Invalid JSON')); } });
   });
 }
+// Validation errors carry the field key so the dashboard can show them next to the field.
+const fieldError = (field, msg) => Object.assign(new Error(msg), { field });
 function clean(c, input) {
   const out = {};
+  if (!input || typeof input !== 'object' || Array.isArray(input)) throw new Error('Expected an object');
   for (const f of SCHEMA[c].fields) {
     let v = input[f.key]; v = v == null ? '' : String(v).trim().slice(0, f.type === 'textarea' ? 20000 : 500);
-    if (f.required && !v) throw new Error(`${f.label} is required`);
-    if (f.type === 'url' && v && !/^https?:\/\//i.test(v)) throw new Error(`${f.label} must start with http(s)://`);
-    if (f.type === 'select' && v && !f.options.includes(v)) throw new Error(`${f.label} has an invalid value`);
+    if (f.required && !v) throw fieldError(f.key, `${f.label} is required`);
+    if (f.type === 'url' && v && !/^https?:\/\//i.test(v)) throw fieldError(f.key, `${f.label} must start with http(s)://`);
+    if (f.type === 'select' && v && !f.options.includes(v)) throw fieldError(f.key, `${f.label} has an invalid value`);
     out[f.key] = v;
   }
   return out;
+}
+const newId = () => crypto.randomBytes(5).toString('hex');
+
+// ---------- reorder, export, import ----------
+function reorder(c, ids) {
+  if (!ORDERABLE.includes(c)) throw new Error(`${SCHEMA[c].label} cannot be reordered`);
+  const rows = load(c);
+  if (!Array.isArray(ids) || ids.length !== rows.length || new Set(ids).size !== ids.length) throw new Error('Order must list every id exactly once');
+  const byId = new Map(rows.map((r) => [r.id, r]));
+  if (!ids.every((id) => byId.has(id))) throw new Error('Order contains an unknown id');
+  const out = ids.map((id) => byId.get(id));
+  save(c, out); return out;
+}
+function exportAll() {
+  const out = { format: 'sangat-saathi-content', exportedAt: new Date().toISOString(), version: version(), config: loadConfig(), collections: {} };
+  for (const c of Object.keys(SCHEMA)) out.collections[c] = load(c);
+  return out;
+}
+// Validates everything before writing anything, so a bad file changes nothing.
+// Collections missing from the file are left as they are; config is replaced only if present.
+function importAll(input) {
+  if (!input || input.format !== 'sangat-saathi-content' || typeof input.collections !== 'object' || !input.collections) throw new Error('Not a Sangat Saathi export file');
+  const staged = {};
+  for (const [c, rows] of Object.entries(input.collections)) {
+    if (!SCHEMA[c]) throw new Error(`Unknown collection "${c}"`);
+    if (!Array.isArray(rows)) throw new Error(`${SCHEMA[c].label} must be a list`);
+    const seen = new Set();
+    staged[c] = rows.map((r, i) => {
+      let row; try { row = clean(c, r); } catch (e) { throw new Error(`${SCHEMA[c].label} #${i + 1}: ${e.message}`); }
+      let id = typeof r.id === 'string' && /^[A-Za-z0-9_-]{1,40}$/.test(r.id) ? r.id : newId();
+      if (seen.has(id)) throw new Error(`${SCHEMA[c].label} #${i + 1}: duplicate id "${id}"`);
+      seen.add(id); return { id, ...row };
+    });
+  }
+  const config = input.config == null ? null : cleanConfig(input.config);
+  for (const [c, rows] of Object.entries(staged)) save(c, rows);
+  if (config) saveConfig(config);
+  return { ok: true, counts: Object.fromEntries(Object.entries(staged).map(([c, r]) => [c, r.length])), config: !!config };
+}
+
+// The dashboard's inline script runs under a per-request nonce; nothing else may execute.
+function sendAdmin(res) {
+  const nonce = crypto.randomBytes(16).toString('base64');
+  const html = fs.readFileSync(path.join(__dirname, 'admin.html'), 'utf8').replace(/<script>/g, `<script nonce="${nonce}">`);
+  res.writeHead(200, {
+    'Content-Type': 'text/html; charset=utf-8',
+    'Content-Security-Policy': `default-src 'self'; script-src 'nonce-${nonce}'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'`,
+    'X-Frame-Options': 'DENY', 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer', 'Cache-Control': 'no-store',
+  });
+  res.end(html);
 }
 
 const server = http.createServer(async (req, res) => {
@@ -156,10 +225,7 @@ const server = http.createServer(async (req, res) => {
     const url = new URL(req.url, 'http://x');
     const parts = url.pathname.split('/').filter(Boolean);
 
-    if (parts[0] === 'admin' || url.pathname === '/') {
-      res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
-      return res.end(fs.readFileSync(path.join(__dirname, 'admin.html')));
-    }
+    if (parts[0] === 'admin' || url.pathname === '/') return sendAdmin(res);
     if (parts[0] !== 'api') return send(res, 404, { error: 'not found' });
 
     // public
@@ -183,15 +249,20 @@ const server = http.createServer(async (req, res) => {
       }
       const tok = (req.headers.authorization || '').replace('Bearer ', '');
       if (!validToken(tok)) return send(res, 401, { error: 'Unauthorized' });
-      if (parts[2] === 'schema') return send(res, 200, { collections: SCHEMA, configFields: CONFIG_FIELDS });
+      if (parts[2] === 'logout-all' && req.method === 'POST') { rotateSecret(); return send(res, 200, { ok: true }); }
+      if (parts[2] === 'schema') return send(res, 200, { collections: SCHEMA, configFields: CONFIG_FIELDS, mvpOn: MVP_ON, orderable: ORDERABLE, collectionFeature: COLLECTION_FEATURE });
+      if (parts[2] === 'stats') return send(res, 200, { version: version(), counts: Object.fromEntries(Object.keys(SCHEMA).map((c) => [c, load(c).length])), config: loadConfig() });
       if (parts[2] === 'config') {
         if (req.method === 'PUT') return send(res, 200, saveConfig(await body(req)));
         return send(res, 200, loadConfig());
       }
+      if (parts[2] === 'export' && req.method === 'GET') return send(res, 200, exportAll(), { 'Content-Disposition': 'attachment; filename="sangat-saathi-content.json"' });
+      if (parts[2] === 'import' && req.method === 'POST') return send(res, 200, importAll(await body(req, 20_000_000)));
       const c = parts[2]; if (!SCHEMA[c]) return send(res, 404, { error: 'unknown collection' });
+      if (parts[3] === 'order' && req.method === 'PUT') return send(res, 200, reorder(c, await body(req)));
       const rows = load(c);
       if (req.method === 'POST') {
-        const row = { id: crypto.randomBytes(5).toString('hex'), ...clean(c, await body(req)) };
+        const row = { id: newId(), ...clean(c, await body(req)) };
         rows.push(row); save(c, rows); return send(res, 201, row);
       }
       const i = rows.findIndex((r) => r.id === parts[3]);
@@ -201,7 +272,7 @@ const server = http.createServer(async (req, res) => {
     }
     send(res, 404, { error: 'not found' });
   } catch (e) {
-    send(res, 400, { error: e.message || 'bad request' });
+    send(res, 400, { error: e.message || 'bad request', ...(e.field ? { field: e.field } : {}) });
   }
 });
 

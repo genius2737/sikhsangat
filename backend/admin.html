@@ -4,158 +4,674 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sangat Saathi Admin</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2312303F'/%3E%3Ccircle cx='16' cy='16' r='6' fill='%23F2B134'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Noto+Sans+Gurmukhi:wght@400;600&display=swap">
 <style>
-  :root { --bg:#faf7f2; --card:#fff; --ink:#2b2118; --mute:#7a6a58; --line:#e8dfd2; --accent:#b7791f; --danger:#b3261e; }
-  @media (prefers-color-scheme: dark) { :root { --bg:#17130f; --card:#221c16; --ink:#f3ebe0; --mute:#a99a86; --line:#3a3027; } }
-  * { box-sizing: border-box; }
-  body { margin:0; font:15px/1.5 system-ui, sans-serif; background:var(--bg); color:var(--ink); }
-  button { font:inherit; cursor:pointer; border-radius:8px; border:1px solid var(--line); background:var(--card); color:var(--ink); padding:8px 14px; }
-  button.primary { background:var(--accent); border-color:var(--accent); color:#fff; }
+  :root {
+    --bg:#F5EFE4; --card:#FFFDF8; --sunk:#EFE7D8; --ink:#12303F; --mute:#5B6A70; --line:#E2D7C3;
+    --navy:#12303F; --navy-2:#1B4054; --on-navy:#F5EFE4; --on-navy-mute:#A9BCC4;
+    --marigold:#F2B134; --marigold-soft:#FBE7BE; --marigold-ink:#7A5200; --on-marigold:#12303F;
+    --danger:#B3261E; --danger-soft:#F9E1DE; --ok:#2E7D4F; --ok-soft:#DDF0E3;
+    --shadow:0 1px 2px rgba(18,48,63,.06), 0 8px 24px rgba(18,48,63,.08);
+    --serif:'Fraunces', Georgia, serif;
+    --sans:'DM Sans', 'Noto Sans Gurmukhi', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+    --bg:#0D1E27; --card:#142A36; --sunk:#10232D; --ink:#F3ECDF; --mute:#A3B1B6; --line:#264352;
+    --navy:#08161D; --navy-2:#173847; --on-navy-mute:#8FA5AE;
+    --marigold-soft:#3B3220; --marigold-ink:#F2B134;
+    --danger:#FF8A80; --danger-soft:#3A2220; --ok:#7FD39C; --ok-soft:#1C3527;
+    --shadow:0 1px 2px rgba(0,0,0,.3), 0 8px 24px rgba(0,0,0,.25);
+    color-scheme: dark;
+  } }
+  :root[data-theme="dark"] {
+    --bg:#0D1E27; --card:#142A36; --sunk:#10232D; --ink:#F3ECDF; --mute:#A3B1B6; --line:#264352;
+    --navy:#08161D; --navy-2:#173847; --on-navy-mute:#8FA5AE;
+    --marigold-soft:#3B3220; --marigold-ink:#F2B134;
+    --danger:#FF8A80; --danger-soft:#3A2220; --ok:#7FD39C; --ok-soft:#1C3527;
+    --shadow:0 1px 2px rgba(0,0,0,.3), 0 8px 24px rgba(0,0,0,.25);
+    color-scheme: dark;
+  }
+  * { box-sizing:border-box; }
+  html, body { margin:0; }
+  body { font:15px/1.5 var(--sans); background:var(--bg); color:var(--ink); -webkit-font-smoothing:antialiased; }
+  h1, h2, h3 { font-family:var(--serif); font-weight:600; letter-spacing:-.01em; margin:0; }
+  :focus-visible { outline:3px solid var(--marigold); outline-offset:2px; }
+  .sr { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
+
+  button, .btn { font:inherit; font-weight:500; cursor:pointer; border-radius:10px; border:1px solid var(--line); background:var(--card); color:var(--ink); padding:0 16px; min-height:44px; display:inline-flex; align-items:center; justify-content:center; gap:8px; white-space:nowrap; }
+  button:hover:not(:disabled) { border-color:var(--mute); }
+  button:disabled { opacity:.45; cursor:not-allowed; }
+  button.primary { background:var(--marigold); border-color:var(--marigold); color:var(--on-marigold); font-weight:700; }
+  button.primary:hover:not(:disabled) { filter:brightness(1.05); border-color:var(--marigold); }
   button.danger { color:var(--danger); }
-  input, textarea, select { width:100%; font:inherit; padding:9px 10px; border-radius:8px; border:1px solid var(--line); background:var(--card); color:var(--ink); }
-  textarea { min-height:180px; resize:vertical; }
-  label { display:block; font-size:13px; color:var(--mute); margin:14px 0 4px; }
-  #login { max-width:340px; margin:18vh auto; padding:0 16px; }
-  #login h1 { margin-bottom:4px; }
-  #app { display:none; min-height:100vh; grid-template-columns:230px 1fr; }
-  nav { border-right:1px solid var(--line); padding:20px 12px; background:var(--card); }
-  nav h2 { font-size:16px; margin:0 8px 16px; }
-  nav a { display:block; padding:9px 12px; border-radius:8px; color:var(--ink); cursor:pointer; }
-  nav a.on { background:var(--accent); color:#fff; }
-  nav .sep { height:1px; background:var(--line); margin:12px 0; }
-  main { padding:28px 32px; max-width:980px; }
-  .bar { display:flex; justify-content:space-between; align-items:center; margin-bottom:18px; gap:12px; }
-  .bar h1 { margin:0; font-size:22px; }
-  table { width:100%; border-collapse:collapse; background:var(--card); border:1px solid var(--line); border-radius:10px; overflow:hidden; }
-  th, td { text-align:left; padding:10px 12px; border-bottom:1px solid var(--line); vertical-align:top; }
-  th { font-size:12px; text-transform:uppercase; letter-spacing:.04em; color:var(--mute); }
-  td.act { white-space:nowrap; text-align:right; }
-  td .cell { max-width:320px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-  .empty { padding:30px; text-align:center; color:var(--mute); background:var(--card); border:1px dashed var(--line); border-radius:10px; }
-  dialog { border:1px solid var(--line); border-radius:14px; background:var(--card); color:var(--ink); width:min(620px, 94vw); padding:22px; }
-  dialog::backdrop { background:rgba(0,0,0,.45); }
-  .toast { position:fixed; bottom:20px; right:20px; background:var(--ink); color:var(--bg); padding:10px 16px; border-radius:10px; opacity:0; transition:opacity .2s; pointer-events:none; }
-  .toast.show { opacity:1; }
-  .err { color:var(--danger); min-height:20px; margin-top:8px; }
+  button.danger.solid { background:var(--danger); border-color:var(--danger); color:var(--card); }
+  button.sm { min-height:36px; padding:0 12px; font-size:14px; }
+  button.icon { min-height:36px; min-width:36px; padding:0; font-size:16px; }
+  input, textarea, select { width:100%; font:inherit; padding:10px 12px; min-height:44px; border-radius:10px; border:1px solid var(--line); background:var(--card); color:var(--ink); }
+  input:focus, textarea:focus, select:focus { outline:none; border-color:var(--marigold); box-shadow:0 0 0 3px color-mix(in srgb, var(--marigold) 35%, transparent); }
+  [aria-invalid="true"] { border-color:var(--danger) !important; }
+  textarea { min-height:200px; resize:vertical; line-height:1.6; }
+  label { display:block; font-size:13px; font-weight:500; color:var(--mute); margin:16px 0 6px; }
+  label .req { color:var(--danger); }
+  .ferr { color:var(--danger); font-size:13px; margin-top:6px; }
+  .ferr:empty { display:none; }
   .hint { color:var(--mute); font-size:13px; }
-  @media (max-width:760px) { #app { grid-template-columns:1fr; } nav { border-right:0; border-bottom:1px solid var(--line); } main { padding:18px 14px; } }
+  .err { color:var(--danger); font-size:14px; min-height:20px; margin-top:10px; }
+
+  /* login */
+  #login { min-height:100vh; display:grid; place-items:center; padding:24px 16px; }
+  .login-card { width:min(380px, 100%); background:var(--card); border:1px solid var(--line); border-radius:18px; padding:32px 28px; box-shadow:var(--shadow); }
+  .mark { width:44px; height:44px; border-radius:12px; background:var(--navy); color:var(--marigold); display:grid; place-items:center; font-family:var(--serif); font-size:22px; font-weight:600; margin-bottom:16px; }
+  .login-card h1 { font-size:26px; }
+  .login-card p { margin:4px 0 20px; }
+
+  /* shell */
+  #app { display:none; min-height:100vh; grid-template-columns:256px minmax(0, 1fr); }
+  nav { background:var(--navy); color:var(--on-navy); padding:22px 14px; display:flex; flex-direction:column; gap:2px; position:sticky; top:0; height:100vh; overflow-y:auto; }
+  .brand { display:flex; align-items:center; gap:10px; padding:0 8px 18px; }
+  .brand .mark { width:36px; height:36px; font-size:18px; margin:0; background:var(--navy-2); }
+  .brand b { font-family:var(--serif); font-size:18px; font-weight:600; display:block; line-height:1.2; }
+  .brand small { color:var(--on-navy-mute); font-size:12px; }
+  .navhead { font-size:11px; letter-spacing:.08em; text-transform:uppercase; color:var(--on-navy-mute); padding:14px 12px 6px; }
+  nav .item { all:unset; box-sizing:border-box; display:flex; align-items:center; gap:10px; min-height:40px; padding:0 12px; border-radius:10px; color:var(--on-navy); cursor:pointer; font-size:14.5px; width:100%; }
+  nav .item:hover { background:var(--navy-2); }
+  nav .item:focus-visible { outline:3px solid var(--marigold); outline-offset:-3px; }
+  nav .item.on { background:var(--marigold); color:var(--on-marigold); font-weight:700; }
+  nav .item .lbl { flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .count { font-size:12px; font-variant-numeric:tabular-nums; min-width:26px; text-align:center; padding:1px 7px; border-radius:99px; background:var(--navy-2); color:var(--on-navy); }
+  nav .item.on .count { background:rgba(18,48,63,.15); color:var(--on-marigold); }
+  .dot { width:8px; height:8px; border-radius:50%; flex:none; position:relative; }
+  .dot.live { background:#5BD38A; box-shadow:0 0 0 3px rgba(91,211,138,.18); }
+  .dot.off { border:1.5px solid var(--on-navy-mute); }
+  .dot.none { visibility:hidden; }
+  nav .item.on .dot.off { border-color:var(--on-marigold); }
+  nav .spacer { flex:1; min-height:12px; }
+  .status { margin:8px 4px 0; padding:12px; border-radius:12px; background:var(--navy-2); font-size:13px; color:var(--on-navy-mute); }
+  .status b { color:var(--on-navy); font-weight:500; }
+  .status .pub { display:flex; align-items:center; gap:6px; margin-top:4px; color:#5BD38A; }
+  .status .pub.wait { color:var(--marigold); }
+
+  main { padding:32px 40px 64px; max-width:1120px; width:100%; min-width:0; }
+  .bar { display:flex; justify-content:space-between; align-items:flex-end; gap:16px; flex-wrap:wrap; margin-bottom:20px; }
+  .bar h1 { font-size:30px; line-height:1.15; }
+  .bar .sub { color:var(--mute); margin-top:4px; }
+  .tools { display:flex; gap:10px; align-items:center; flex:none; }
+  .search { position:relative; width:min(300px, 100%); }
+  .search input { padding-left:38px; }
+  .search svg { position:absolute; left:12px; top:50%; transform:translateY(-50%); color:var(--mute); pointer-events:none; }
+  .notice { display:flex; gap:10px; align-items:flex-start; padding:12px 16px; border-radius:12px; background:var(--marigold-soft); color:var(--ink); margin-bottom:16px; font-size:14px; }
+  .notice a { color:var(--marigold-ink); font-weight:700; cursor:pointer; text-decoration:underline; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:16px; box-shadow:var(--shadow); }
+
+  /* table */
+  .tablewrap { overflow-x:auto; position:relative; }
+  table { width:100%; border-collapse:collapse; }
+  th, td { text-align:left; padding:12px 14px; border-bottom:1px solid var(--line); vertical-align:middle; }
+  tbody tr:last-child td { border-bottom:0; }
+  tbody tr:hover { background:color-mix(in srgb, var(--marigold) 7%, transparent); }
+  th { font-size:12px; font-weight:500; text-transform:uppercase; letter-spacing:.05em; color:var(--mute); background:var(--sunk); white-space:nowrap; }
+  th:first-child { border-top-left-radius:16px; } th:last-child { border-top-right-radius:16px; }
+  th .sort { all:unset; cursor:pointer; display:inline-flex; gap:6px; align-items:center; padding:4px 0; border-radius:4px; }
+  th .sort:focus-visible { outline:3px solid var(--marigold); }
+  th .sort .arr { opacity:.35; font-size:11px; }
+  th[aria-sort="ascending"] .arr, th[aria-sort="descending"] .arr { opacity:1; color:var(--marigold-ink); }
+  td .cell { max-width:340px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  td:first-child .cell { font-weight:500; }
+  td.act { white-space:nowrap; text-align:right; width:1%; }
+  td.act .wrap, td.ord .wrap { display:flex; gap:6px; justify-content:flex-end; }
+  td.ord { width:1%; white-space:nowrap; color:var(--mute); font-variant-numeric:tabular-nums; }
+  td.ord .wrap { justify-content:flex-start; align-items:center; }
+  td.ord .n { min-width:22px; text-align:right; font-size:13px; }
+  tr.moved { animation:flash 1s ease-out; }
+  @keyframes flash { from { background:var(--marigold-soft); } to { background:transparent; } }
+  .empty { padding:48px 24px; text-align:center; color:var(--mute); }
+  .empty h3 { color:var(--ink); font-size:20px; margin-bottom:6px; }
+  .foot { margin-top:14px; }
+
+  /* dialogs */
+  dialog { border:1px solid var(--line); border-radius:18px; background:var(--card); color:var(--ink); width:min(640px, calc(100vw - 32px)); padding:0; box-shadow:0 24px 64px rgba(0,0,0,.3); }
+  dialog::backdrop { background:rgba(8,22,29,.55); }
+  .dhead { padding:22px 24px 0; display:flex; justify-content:space-between; align-items:center; gap:12px; }
+  .dhead h2 { font-size:22px; }
+  .dbody { padding:4px 24px 8px; max-height:calc(100vh - 220px); overflow-y:auto; }
+  .dfoot { padding:16px 24px 20px; display:flex; gap:10px; align-items:center; justify-content:flex-end; flex-wrap:wrap; border-top:1px solid var(--line); margin-top:12px; }
+  .dfoot .left { margin-right:auto; display:flex; gap:10px; align-items:center; }
+  .dirty { font-size:13px; color:var(--marigold-ink); font-weight:500; display:none; align-items:center; gap:6px; }
+  .dirty.show { display:inline-flex; }
+  .dirty::before { content:''; width:7px; height:7px; border-radius:50%; background:var(--marigold); }
+  kbd { font:12px var(--sans); border:1px solid var(--line); border-bottom-width:2px; border-radius:5px; padding:1px 5px; background:var(--sunk); }
+  #askDlg { width:min(460px, calc(100vw - 32px)); }
+  #askDlg .dbody p { margin:10px 0; }
+  #askDlg ul { margin:8px 0; padding-left:20px; }
+
+  /* settings */
+  .grid2 { display:grid; grid-template-columns:minmax(0, 1.2fr) minmax(0, 1fr); gap:20px; align-items:start; }
+  .section { padding:6px 22px 22px; margin-bottom:20px; }
+  .section h2 { font-size:19px; padding-top:18px; }
+  .section > .hint { margin:4px 0 6px; }
+  .accentrow { display:flex; gap:10px; }
+  .accentrow input[type="color"] { width:56px; flex:none; padding:4px; cursor:pointer; }
+  .switch-row { display:flex; gap:16px; align-items:center; justify-content:space-between; padding:14px 0; border-bottom:1px solid var(--line); }
+  .switch-row:last-child { border-bottom:0; }
+  .switch-row b { font-weight:500; display:block; }
+  .switch-row .hint { display:block; margin-top:2px; }
+  .switch { position:relative; flex:none; width:52px; height:30px; }
+  .switch input { position:absolute; inset:0; opacity:0; margin:0; cursor:pointer; min-height:0; width:100%; height:100%; z-index:1; }
+  .switch span { position:absolute; inset:0; border-radius:99px; background:var(--line); transition:background .15s; }
+  .switch span::after { content:''; position:absolute; top:3px; left:3px; width:24px; height:24px; border-radius:50%; background:#fff; box-shadow:0 1px 3px rgba(0,0,0,.25); transition:transform .15s; }
+  .switch input:checked + span { background:var(--ok); }
+  .switch input:checked + span::after { transform:translateX(22px); }
+  .switch input:focus-visible + span { outline:3px solid var(--marigold); outline-offset:2px; }
+  .preview { position:sticky; top:24px; padding:22px; }
+  .preview h2 { font-size:19px; margin-bottom:12px; }
+  .phone { border-radius:22px; background:#F5EFE4; color:#12303F; padding:20px; border:1px solid #E2D7C3; }
+  .phone .pname { font-family:var(--serif); font-size:22px; font-weight:600; }
+  .phone .ptag { font-size:13px; color:#5B6A70; margin-bottom:14px; }
+  .phone .pbanner { font-size:13px; padding:8px 12px; border-radius:10px; background:#12303F; color:#F5EFE4; margin-bottom:12px; }
+  .phone .ptile { background:#FFFDF8; border-radius:14px; padding:14px; margin-bottom:10px; border:1px solid #E2D7C3; }
+  .phone .ptile small { display:block; font-size:11px; letter-spacing:.06em; text-transform:uppercase; font-weight:700; }
+  .phone .ptile div { font-family:var(--serif); font-size:16px; margin-top:2px; }
+  .phone .pbtn { display:inline-flex; align-items:center; min-height:44px; padding:0 18px; border-radius:12px; font-weight:700; margin-top:6px; }
+  .phone .pchip { display:inline-block; font-size:12px; padding:3px 10px; border-radius:99px; margin-left:8px; }
+  .contrast { margin-top:12px; font-size:13px; }
+  .savebar { position:sticky; bottom:16px; display:flex; gap:12px; align-items:center; justify-content:space-between; padding:12px 16px 12px 20px; margin-top:8px; background:var(--navy); color:var(--on-navy); border-radius:14px; box-shadow:var(--shadow); transform:translateY(8px); opacity:0; pointer-events:none; transition:.18s; }
+  .savebar.show { transform:none; opacity:1; pointer-events:auto; }
+  .savebar .err { margin:0; color:#FFB4AB; }
+
+  .toast { position:fixed; bottom:24px; right:24px; max-width:calc(100vw - 48px); display:flex; gap:10px; align-items:center; background:var(--navy); color:var(--on-navy); padding:12px 18px; border-radius:12px; box-shadow:var(--shadow); opacity:0; transform:translateY(8px); transition:.2s; pointer-events:none; z-index:10; }
+  .toast.show { opacity:1; transform:none; }
+  body:has(.savebar.show) .toast { bottom:96px; }
+  .toast.bad { background:var(--danger); color:var(--card); }
+  .toast .tick { color:#5BD38A; font-weight:700; }
+
+  @media (max-width:980px) { .grid2 { grid-template-columns:1fr; } .preview { position:static; } }
+  @media (max-width:820px) {
+    #app { grid-template-columns:minmax(0, 1fr); }
+    nav { position:static; height:auto; padding:14px 12px; flex-direction:row; flex-wrap:wrap; align-items:center; gap:6px; }
+    .brand { padding:0 6px 6px; width:100%; }
+    .navhead, nav .spacer { display:none; }
+    nav .item { width:auto; flex:none; }
+    #navList { display:flex; flex-wrap:wrap; gap:6px; width:100%; }
+    .status { width:100%; margin:6px 0 0; display:flex; gap:12px; flex-wrap:wrap; align-items:center; }
+    .status .pub { margin:0; }
+    main { padding:22px 16px 56px; }
+    .bar h1 { font-size:25px; }
+    .search { width:100%; }
+    .tools { width:100%; flex:1 1 100%; }
+    .tools .search { flex:1; }
+    td .cell { max-width:180px; }
+  }
 </style>
 </head>
 <body>
 <section id="login">
-  <h1>Admin</h1>
-  <p class="hint">Sign in to manage the app's content and settings.</p>
-  <input id="pw" type="password" placeholder="Password" autocomplete="current-password">
-  <div class="err" id="loginErr"></div>
-  <button class="primary" id="loginBtn" style="width:100%;margin-top:8px">Sign in</button>
+  <div class="login-card">
+    <div class="mark" aria-hidden="true">ੴ</div>
+    <h1>Sangat Saathi admin</h1>
+    <p class="hint">Sign in to manage the app's content and settings.</p>
+    <label for="pw">Password</label>
+    <input id="pw" type="password" autocomplete="current-password">
+    <div class="err" id="loginErr" role="alert"></div>
+    <button class="primary" id="loginBtn" style="width:100%;margin-top:6px">Sign in</button>
+  </div>
 </section>
 
 <div id="app">
-  <nav><h2>Sangat Saathi</h2><div id="navList"></div><div class="sep"></div><a id="navSettings">App settings</a><a id="navOut">Sign out</a></nav>
+  <nav aria-label="Dashboard">
+    <div class="brand"><div class="mark" aria-hidden="true">ੴ</div><div><b>Sangat Saathi</b><small>Admin dashboard</small></div></div>
+    <div class="navhead">Content</div>
+    <div id="navList"></div>
+    <div class="navhead">App</div>
+    <button class="item" id="navSettings"><span class="lbl">App settings</span></button>
+    <button class="item" id="navExport"><span class="lbl">Export all content</span></button>
+    <button class="item" id="navImport"><span class="lbl">Import content…</span></button>
+    <input type="file" id="importFile" accept="application/json,.json" hidden>
+    <div class="spacer"></div>
+    <button class="item" id="navTheme"><span class="lbl" id="themeLbl">Theme: auto</span></button>
+    <button class="item" id="navOut"><span class="lbl">Sign out</span></button>
+    <button class="item" id="navOutAll"><span class="lbl">Sign out everywhere</span></button>
+    <div class="status" id="status" aria-live="polite"></div>
+  </nav>
   <main id="main"></main>
 </div>
 
-<dialog id="dlg"><form method="dialog" id="form"></form></dialog>
-<div class="toast" id="toast"></div>
+<dialog id="dlg" aria-labelledby="dlgTitle"><form id="form" novalidate></form></dialog>
+<dialog id="askDlg" aria-labelledby="askTitle">
+  <div class="dhead"><h2 id="askTitle"></h2></div>
+  <div class="dbody" id="askBody"></div>
+  <div class="dfoot"><button type="button" id="askNo">Cancel</button><button type="button" class="primary" id="askYes">OK</button></div>
+</dialog>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
-const $ = (s) => document.querySelector(s);
+const $ = (s, el = document) => el.querySelector(s);
+const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
+const store = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch {} } };
 let token = null; try { token = sessionStorage.getItem('tok'); } catch {}
-let schema = null, current = null;
+let schema = null, stats = null, current = null, settingsDirty = false;
+const view = { rows: [], q: '', sortKey: null, sortDir: 1 };
 
+// Short descriptions for the App settings page. Keyed by flag; flags not listed simply show no description.
+const FEATURE_INFO = {
+  feat_hukamnama: "Today's Hukamnama from Sri Harmandir Sahib, via BaniDB.",
+  feat_nitnem: 'Daily banis to read, with your place remembered.',
+  feat_simran: 'A tap counter for Naam Simran with daily history.',
+  feat_sakhis: 'Short stories from Sikh history, written in your own words.',
+  feat_sggs: 'Read Sri Guru Granth Sahib Ji by ang.',
+  feat_listen: 'Radio stations and the Kirtan library (licensed audio only).',
+  feat_gurus: 'The ten Gurus with years and a short description.',
+  feat_calendar: 'Gurpurabs and other dates in the calendar.',
+  feat_gurdwaras: 'Find nearby Gurdwaras on a map.',
+  feat_gurmukhi: 'Learn the Gurmukhi script letter by letter.',
+  feat_names: 'Baby names with meanings.',
+};
+const BRANDING = ['appName', 'tagline', 'accent', 'maintenance'];
+
+// ---------- plumbing ----------
 async function api(method, path, body) {
-  const r = await fetch('/api' + path, { method, headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: 'Bearer ' + token } : {}) }, body: body ? JSON.stringify(body) : undefined });
+  const r = await fetch('/api' + path, { method, headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: 'Bearer ' + token } : {}) }, body: body === undefined ? undefined : JSON.stringify(body) });
   const j = await r.json().catch(() => ({}));
-  if (r.status === 401 && path !== '/admin/login') { logout(); throw new Error('Session expired'); }
-  if (!r.ok) throw new Error(j.error || 'Request failed');
+  if (r.status === 401 && path !== '/admin/login') { logout(); throw new Error('Session expired. Please sign in again.'); }
+  if (!r.ok) throw Object.assign(new Error(j.error || 'Request failed'), { field: j.field });
   return j;
 }
-function toast(m) { const t = $('#toast'); t.textContent = m; t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 2200); }
-function logout() { token = null; try { sessionStorage.removeItem('tok'); } catch {} $('#app').style.display = 'none'; $('#login').style.display = 'block'; }
-
-async function login() {
-  $('#loginErr').textContent = '';
-  try {
-    const { token: t } = await api('POST', '/admin/login', { password: $('#pw').value });
-    token = t; try { sessionStorage.setItem('tok', t); } catch {}
-    boot();
-  } catch (e) { $('#loginErr').textContent = e.message; }
+let toastTimer;
+function toast(html, bad) {
+  const t = $('#toast'); t.innerHTML = html; t.classList.toggle('bad', !!bad); t.classList.add('show');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), bad ? 4500 : 3200);
 }
-$('#loginBtn').onclick = login;
-$('#pw').onkeydown = (e) => { if (e.key === 'Enter') login(); };
-$('#navOut').onclick = logout;
-$('#navSettings').onclick = () => showSettings();
+const toastErr = (e) => toast(esc(e.message), true);
 
-async function boot() {
-  try { schema = await api('GET', '/admin/schema'); } catch { return logout(); }
-  $('#login').style.display = 'none'; $('#app').style.display = 'grid';
-  $('#navList').innerHTML = Object.entries(schema.collections).map(([k, v]) => `<a data-k="${k}">${esc(v.label)}</a>`).join('');
-  document.querySelectorAll('#navList a').forEach((a) => a.onclick = () => showList(a.dataset.k));
-  showList(Object.keys(schema.collections)[0]);
-}
-function mark(k) {
-  document.querySelectorAll('nav a').forEach((a) => a.classList.toggle('on', a.dataset.k === k || (k === '_settings' && a.id === 'navSettings')));
-}
-
-async function showList(k) {
-  current = k; mark(k);
-  const def = schema.collections[k];
-  const rows = await api('GET', '/' + k);
-  const cols = def.fields.slice(0, 3);
-  $('#main').innerHTML = `
-    <div class="bar"><h1>${esc(def.label)} <span class="hint">(${rows.length})</span></h1><button class="primary" id="add">+ Add new</button></div>
-    ${rows.length ? `<table><thead><tr>${cols.map((c) => `<th>${esc(c.label)}</th>`).join('')}<th></th></tr></thead><tbody>
-      ${rows.map((r) => `<tr>${cols.map((c) => `<td><div class="cell">${esc(r[c.key])}</div></td>`).join('')}
-        <td class="act"><button data-e="${esc(r.id)}">Edit</button> <button class="danger" data-d="${esc(r.id)}">Delete</button></td></tr>`).join('')}
-    </tbody></table>` : '<div class="empty">Nothing here yet. Click “Add new”.</div>'}
-    <p class="hint">Changes appear in the app the next time it refreshes (on open, and every few minutes).</p>`;
-  $('#add').onclick = () => openForm(def, null);
-  document.querySelectorAll('[data-e]').forEach((b) => b.onclick = () => openForm(def, rows.find((r) => r.id === b.dataset.e)));
-  document.querySelectorAll('[data-d]').forEach((b) => b.onclick = async () => {
-    if (!confirm('Delete this item? This cannot be undone.')) return;
-    try { await api('DELETE', `/admin/${k}/${b.dataset.d}`); toast('Deleted'); showList(k); } catch (e) { toast(e.message); }
+// Promise-based confirm dialog. Body is HTML: callers must escape anything dynamic.
+function ask(title, bodyHtml, okLabel = 'OK', danger = false) {
+  const d = $('#askDlg');
+  $('#askTitle').textContent = title; $('#askBody').innerHTML = bodyHtml;
+  const yes = $('#askYes'); yes.textContent = okLabel; yes.className = danger ? 'danger solid' : 'primary';
+  return new Promise((resolve) => {
+    const done = (v) => { d.close(); resolve(v); };
+    yes.onclick = () => done(true); $('#askNo').onclick = () => done(false);
+    d.oncancel = (e) => { e.preventDefault(); done(false); };
+    d.showModal(); $('#askNo').focus();
   });
 }
 
-function fieldHtml(f, val) {
-  const v = esc(val ?? '');
-  if (f.type === 'textarea') return `<textarea name="${f.key}">${v}</textarea>`;
-  if (f.type === 'select') return `<select name="${f.key}">${f.options.map((o) => `<option ${o === (val ?? f.options[0]) ? 'selected' : ''}>${esc(o)}</option>`).join('')}</select>`;
-  return `<input name="${f.key}" type="${f.type === 'url' ? 'url' : 'text'}" value="${v}">`;
+function logout() {
+  token = null; try { sessionStorage.removeItem('tok'); } catch {}
+  if ($('#dlg').open) $('#dlg').close();
+  settingsDirty = false;
+  $('#app').style.display = 'none'; $('#login').style.display = 'grid'; $('#pw').value = ''; $('#pw').focus();
 }
+async function login() {
+  $('#loginErr').textContent = ''; $('#loginBtn').disabled = true;
+  try {
+    const { token: t } = await api('POST', '/admin/login', { password: $('#pw').value });
+    token = t; try { sessionStorage.setItem('tok', t); } catch {}
+    $('#pw').value = '';
+    await boot();
+  } catch (e) { $('#loginErr').textContent = e.message; }
+  finally { $('#loginBtn').disabled = false; }
+}
+
+// ---------- theme ----------
+function applyTheme(t) {
+  if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; else delete document.documentElement.dataset.theme;
+  $('#themeLbl').textContent = 'Theme: ' + (t || 'auto');
+}
+applyTheme(store.get('theme'));
+$('#navTheme').onclick = () => { const order = [null, 'light', 'dark']; const next = order[(order.indexOf(store.get('theme')) + 1) % 3]; store.set('theme', next || ''); applyTheme(next); };
+
+// ---------- shell ----------
+async function boot() {
+  try { schema = await api('GET', '/admin/schema'); } catch { return logout(); }
+  $('#login').style.display = 'none'; $('#app').style.display = 'grid';
+  $('#navList').innerHTML = Object.entries(schema.collections).map(([k, v]) =>
+    `<button class="item" data-k="${esc(k)}"><span class="dot none" data-dot="${esc(k)}"></span><span class="lbl">${esc(v.label)}</span><span class="count" data-count="${esc(k)}">·</span></button>`).join('');
+  $$('#navList .item').forEach((a) => a.onclick = () => go(() => showList(a.dataset.k)));
+  await refreshStats();
+  showList(Object.keys(schema.collections)[0]);
+}
+async function go(fn) {
+  if (settingsDirty && !(await ask('Leave without saving?', '<p>Your changes to App settings have not been saved.</p>', 'Discard changes', true))) return;
+  settingsDirty = false; fn();
+}
+function mark(k) {
+  $$('nav .item').forEach((a) => {
+    const on = a.dataset.k === k || (k === '_settings' && a.id === 'navSettings');
+    a.classList.toggle('on', on); if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+  });
+}
+const featureOn = (k) => { const f = schema.collectionFeature[k]; return !f || !stats || stats.config[f] !== 'off'; };
+const flagLabel = (key) => { const f = schema.configFields.find((x) => x.key === key); return f ? f.label.replace(/^Feature:\s*/, '') : key; };
+
+async function refreshStats() {
+  try { stats = await api('GET', '/admin/stats'); } catch { return; }
+  for (const [k, n] of Object.entries(stats.counts)) { const el = $(`[data-count="${k}"]`); if (el) el.textContent = n; }
+  for (const k of Object.keys(schema.collections)) {
+    const el = $(`[data-dot="${k}"]`), f = schema.collectionFeature[k]; if (!el) continue;
+    if (!f) { el.className = 'dot none'; el.title = ''; continue; }
+    const on = stats.config[f] === 'on';
+    el.className = 'dot ' + (on ? 'live' : 'off');
+    el.title = `${flagLabel(f)} is ${on ? 'on' : 'off'} in the app`;
+    el.innerHTML = `<span class="sr">${on ? 'shown in app' : 'hidden in app'}</span>`;
+  }
+  renderStatus();
+}
+function ago(ts) {
+  const s = Math.round((Date.now() - ts) / 1000);
+  if (s < 45) return 'just now'; if (s < 3600) return Math.round(s / 60) + ' min ago';
+  const d = new Date(ts), today = new Date().toDateString() === d.toDateString();
+  return (today ? 'today ' : d.toLocaleDateString() + ' ') + d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+}
+let published = null; // null = nothing saved this session, false = checking, true = confirmed via public API
+function renderStatus() {
+  const v = stats && stats.version;
+  $('#status').innerHTML = v
+    ? `<div>Last saved <b title="${esc(new Date(v).toLocaleString())}">${esc(ago(v))}</b></div>` +
+      (published === null ? '' : `<div class="pub ${published ? '' : 'wait'}">${published ? '● Published to app' : '○ Publishing…'}</div>`)
+    : '<div>No changes saved yet</div>';
+}
+setInterval(() => { if (token && stats) renderStatus(); }, 30000);
+
+// After any write: refresh counts, then confirm the public endpoint the app polls reports the new version.
+async function afterSave(what) {
+  const before = stats ? stats.version : 0;
+  published = false; await refreshStats();
+  try {
+    const { version } = await fetch('/api/version').then((r) => r.json());
+    published = version >= stats.version && version > before;
+  } catch { published = false; }
+  renderStatus();
+  toast(published ? `<span class="tick">✓</span> ${esc(what)} · Published to app` : `${esc(what)} · could not confirm publish, check the server`, !published);
+}
+
+// ---------- list ----------
+async function showList(k) {
+  current = k; mark(k); view.q = ''; view.sortKey = null; view.sortDir = 1;
+  const def = schema.collections[k];
+  try { view.rows = await api('GET', '/' + k); } catch (e) { return toastErr(e); }
+  const flag = schema.collectionFeature[k];
+  const orderable = schema.orderable.includes(k);
+  $('#main').innerHTML = `
+    <div class="bar">
+      <div><h1>${esc(def.label)}</h1><div class="sub" id="sub"></div></div>
+      <div class="tools">
+        <div class="search"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <input id="q" type="search" placeholder="Search ${esc(def.label.toLowerCase())}" aria-label="Search ${esc(def.label)}"></div>
+        <button class="primary" id="add">+ Add new</button>
+      </div>
+    </div>
+    ${flag && !featureOn(k) ? `<div class="notice"><span aria-hidden="true">●</span><div>This section is hidden in the app because <b>${esc(flagLabel(flag))}</b> is off. You can still prepare content. <a id="goSettings" tabindex="0">Open App settings</a></div></div>` : ''}
+    <div class="card"><div class="tablewrap" id="tbl"></div></div>
+    <p class="hint foot">${orderable ? 'The app shows items in this order. Use the arrows to move them (clear search and sorting first). ' : ''}Press <kbd>/</kbd> to search. Changes reach the app the next time it refreshes (on open, and every few minutes).</p>`;
+  $('#add').onclick = () => openForm(def, null);
+  const gs = $('#goSettings'); if (gs) { gs.onclick = () => showSettings(); gs.onkeydown = (e) => { if (e.key === 'Enter') showSettings(); }; }
+  $('#q').oninput = (e) => { view.q = e.target.value; renderTable(); };
+  renderTable();
+}
+function visibleRows() {
+  const def = schema.collections[current], q = view.q.trim().toLowerCase();
+  let rows = view.rows.map((r, i) => ({ r, i }));
+  if (q) rows = rows.filter(({ r }) => def.fields.some((f) => String(r[f.key] ?? '').toLowerCase().includes(q)));
+  if (view.sortKey) {
+    const k = view.sortKey;
+    rows.sort((a, b) => view.sortDir * String(a.r[k] ?? '').localeCompare(String(b.r[k] ?? ''), undefined, { numeric: true, sensitivity: 'base' }));
+  }
+  return rows;
+}
+function renderTable(flashId) {
+  const k = current, def = schema.collections[k];
+  const cols = def.fields.filter((f) => f.type !== 'textarea').slice(0, 3);
+  const orderable = schema.orderable.includes(k);
+  const canMove = orderable && !view.q.trim() && !view.sortKey;
+  const rows = visibleRows();
+  const n = view.rows.length;
+  $('#sub').textContent = view.q.trim() ? `${rows.length} of ${n} shown` : `${n} item${n === 1 ? '' : 's'}`;
+  if (!n) {
+    $('#tbl').innerHTML = `<div class="empty"><h3>Nothing here yet</h3>Click “Add new” to create the first item.</div>`; return;
+  }
+  const ariaSort = (key) => view.sortKey === key ? (view.sortDir > 0 ? 'ascending' : 'descending') : 'none';
+  const arrow = (key) => view.sortKey === key ? (view.sortDir > 0 ? '▲' : '▼') : '↕';
+  $('#tbl').innerHTML = `<table>
+    <thead><tr>${orderable ? '<th scope="col">Order</th>' : ''}
+      ${cols.map((c) => `<th scope="col" aria-sort="${ariaSort(c.key)}"><button class="sort" data-sort="${esc(c.key)}">${esc(c.label)} <span class="arr" aria-hidden="true">${arrow(c.key)}</span></button></th>`).join('')}
+      <th scope="col"><span class="sr">Actions</span></th></tr></thead>
+    <tbody>${rows.length ? rows.map(({ r, i }) => `<tr data-id="${esc(r.id)}" class="${r.id === flashId ? 'moved' : ''}">
+      ${orderable ? `<td class="ord"><div class="wrap"><span class="n">${i + 1}</span>
+        <button class="icon" data-up="${esc(r.id)}" aria-label="Move ${esc(r[cols[0].key])} up" ${canMove && i > 0 ? '' : 'disabled'}>↑</button>
+        <button class="icon" data-down="${esc(r.id)}" aria-label="Move ${esc(r[cols[0].key])} down" ${canMove && i < n - 1 ? '' : 'disabled'}>↓</button></div></td>` : ''}
+      ${cols.map((c) => `<td><div class="cell" title="${esc(r[c.key])}">${esc(r[c.key]) || '<span class="hint">—</span>'}</div></td>`).join('')}
+      <td class="act"><div class="wrap"><button class="sm" data-e="${esc(r.id)}">Edit</button><button class="sm danger" data-d="${esc(r.id)}">Delete</button></div></td></tr>`).join('')
+      : `<tr><td colspan="${cols.length + (orderable ? 2 : 1)}"><div class="empty">No items match “${esc(view.q)}”.</div></td></tr>`}
+    </tbody></table>`;
+  $$('[data-sort]').forEach((b) => b.onclick = () => {
+    const key = b.dataset.sort;
+    if (view.sortKey !== key) { view.sortKey = key; view.sortDir = 1; } else if (view.sortDir > 0) view.sortDir = -1; else view.sortKey = null;
+    renderTable(); const again = $(`[data-sort="${CSS.escape(key)}"]`); if (again) again.focus();
+  });
+  $$('[data-e]').forEach((b) => b.onclick = () => openForm(def, view.rows.find((r) => r.id === b.dataset.e)));
+  $$('[data-d]').forEach((b) => b.onclick = () => removeRow(b.dataset.d));
+  $$('[data-up]').forEach((b) => b.onclick = () => move(b.dataset.up, -1));
+  $$('[data-down]').forEach((b) => b.onclick = () => move(b.dataset.down, 1));
+}
+async function removeRow(id) {
+  const def = schema.collections[current], row = view.rows.find((r) => r.id === id);
+  const name = row[def.fields[0].key];
+  if (!(await ask('Delete this item?', `<p><b>${esc(name)}</b> will be removed from the app. This cannot be undone. Export first if you want a backup.</p>`, 'Delete', true))) return;
+  try { await api('DELETE', `/admin/${current}/${encodeURIComponent(id)}`); view.rows = view.rows.filter((r) => r.id !== id); renderTable(); afterSave('Deleted'); }
+  catch (e) { toastErr(e); }
+}
+let moving = false;
+async function move(id, dir) {
+  if (moving) return;
+  const i = view.rows.findIndex((r) => r.id === id), j = i + dir;
+  if (i < 0 || j < 0 || j >= view.rows.length) return;
+  const prev = view.rows.slice();
+  [view.rows[i], view.rows[j]] = [view.rows[j], view.rows[i]];
+  renderTable(id);
+  const btn = $(`[data-${dir < 0 ? 'up' : 'down'}="${CSS.escape(id)}"]`); if (btn && !btn.disabled) btn.focus(); else { const o = $(`[data-${dir < 0 ? 'down' : 'up'}="${CSS.escape(id)}"]`); if (o) o.focus(); }
+  moving = true;
+  try { await api('PUT', `/admin/${current}/order`, view.rows.map((r) => r.id)); afterSave('Order saved'); }
+  catch (e) { view.rows = prev; renderTable(); toastErr(e); }
+  finally { moving = false; }
+}
+
+// ---------- edit dialog ----------
+function fieldHtml(f, val, id) {
+  const v = esc(val ?? ''), a = `id="${id}" name="${esc(f.key)}" aria-describedby="${id}-err"${f.required ? ' aria-required="true"' : ''}`;
+  if (f.type === 'textarea') return `<textarea ${a}>${v}</textarea>`;
+  if (f.type === 'select') return `<select ${a}>${f.options.map((o) => `<option ${o === (val || f.options[0]) ? 'selected' : ''}>${esc(o)}</option>`).join('')}</select>`;
+  return `<input ${a} type="${f.type === 'url' ? 'url' : 'text'}" value="${v}"${f.type === 'url' ? ' placeholder="https://"' : ''}>`;
+}
+// Mirrors clean() in server.js so most errors show before a round-trip; the server stays the authority.
+function validate(fields, data) {
+  const errs = {};
+  for (const f of fields) {
+    const v = String(data[f.key] ?? '').trim();
+    if (f.required && !v) errs[f.key] = `${f.label} is required`;
+    else if (f.type === 'url' && v && !/^https?:\/\//i.test(v)) errs[f.key] = `${f.label} must start with http(s)://`;
+    else if (f.type === 'select' && v && !f.options.includes(v)) errs[f.key] = `${f.label} has an invalid value`;
+  }
+  return errs;
+}
+function showErrs(form, errs) {
+  $$('[aria-invalid]', form).forEach((el) => el.removeAttribute('aria-invalid'));
+  $$('.ferr', form).forEach((el) => el.textContent = '');
+  for (const [key, msg] of Object.entries(errs)) {
+    const el = form.elements[key]; if (!el) continue;
+    el.setAttribute('aria-invalid', 'true'); $('#' + el.id + '-err').textContent = msg;
+  }
+  const first = Object.keys(errs).map((k) => form.elements[k]).find(Boolean); if (first) first.focus();
+}
+const snapshot = (form) => JSON.stringify([...new FormData(form)]);
 function openForm(def, row) {
-  const f = $('#form');
-  f.innerHTML = `<h2 style="margin-top:0">${row ? 'Edit' : 'Add'} — ${esc(def.label)}</h2>
-    ${def.fields.map((x) => `<label>${esc(x.label)}${x.required ? ' *' : ''}</label>${fieldHtml(x, row && row[x.key])}`).join('')}
-    <div class="err" id="formErr"></div>
-    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px"><button type="button" id="cancel">Cancel</button><button type="button" class="primary" id="save">Save</button></div>`;
-  $('#dlg').showModal();
-  $('#cancel').onclick = () => $('#dlg').close();
-  $('#save').onclick = async () => {
-    const data = Object.fromEntries(new FormData(f));
+  const form = $('#form'), dlg = $('#dlg');
+  form.innerHTML = `<div class="dhead"><h2 id="dlgTitle">${row ? 'Edit' : 'Add'} · ${esc(def.label)}</h2></div>
+    <div class="dbody">${def.fields.map((x, n) => `<label for="f${n}">${esc(x.label)}${x.required ? ' <span class="req" aria-hidden="true">*</span>' : ''}</label>${fieldHtml(x, row && row[x.key], 'f' + n)}<div class="ferr" id="f${n}-err" role="alert"></div>`).join('')}
+      <div class="err" id="formErr" role="alert"></div></div>
+    <div class="dfoot"><div class="left"><span class="dirty" id="dirty">Unsaved changes</span><span class="hint"><kbd>Ctrl</kbd> + <kbd>Enter</kbd> to save</span></div>
+      <button type="button" id="cancel">Cancel</button><button type="button" class="primary" id="save">${row ? 'Save changes' : 'Add item'}</button></div>`;
+  const initial = snapshot(form);
+  const isDirty = () => snapshot(form) !== initial;
+  form.oninput = form.onchange = () => $('#dirty').classList.toggle('show', isDirty());
+  form.onsubmit = (e) => e.preventDefault();
+  let saving = false;
+  const tryClose = async () => {
+    if (isDirty() && !(await ask('Discard changes?', '<p>You have unsaved changes in this item.</p>', 'Discard', true))) return;
+    dlg.close();
+  };
+  dlg.oncancel = (e) => { e.preventDefault(); tryClose(); };
+  dlg.onclick = (e) => { if (e.target === dlg) tryClose(); };
+  $('#cancel').onclick = tryClose;
+  const save = async () => {
+    if (saving) return;
+    const data = Object.fromEntries(new FormData(form));
+    const errs = validate(def.fields, data); showErrs(form, errs); $('#formErr').textContent = '';
+    if (Object.keys(errs).length) return;
+    saving = true; $('#save').disabled = true;
     try {
-      await api(row ? 'PUT' : 'POST', `/admin/${current}${row ? '/' + row.id : ''}`, data);
-      $('#dlg').close(); toast('Saved'); showList(current);
-    } catch (e) { $('#formErr').textContent = e.message; }
+      const saved = await api(row ? 'PUT' : 'POST', `/admin/${current}${row ? '/' + encodeURIComponent(row.id) : ''}`, data);
+      dlg.close();
+      if (row) view.rows = view.rows.map((r) => r.id === saved.id ? saved : r); else view.rows.push(saved);
+      renderTable(saved.id);
+      afterSave(row ? 'Saved' : 'Added');
+    } catch (e) {
+      if (e.field && form.elements[e.field]) showErrs(form, { [e.field]: e.message }); else $('#formErr').textContent = e.message;
+    } finally { saving = false; const b = $('#save'); if (b) b.disabled = false; }
   };
+  $('#save').onclick = save;
+  form.onkeydown = (e) => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); save(); } };
+  dlg.isDirty = isDirty;
+  dlg.showModal();
+  const first = form.elements[def.fields[0].key]; if (first) first.focus();
 }
+window.addEventListener('beforeunload', (e) => {
+  if (($('#dlg').open && $('#dlg').isDirty && $('#dlg').isDirty()) || settingsDirty) { e.preventDefault(); e.returnValue = ''; }
+});
+document.addEventListener('keydown', (e) => {
+  if (e.key === '/' && !e.ctrlKey && !e.metaKey && !/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName) && !document.querySelector('dialog[open]')) {
+    const q = $('#q'); if (q) { e.preventDefault(); q.focus(); }
+  }
+});
 
+// ---------- settings ----------
+const isSwitch = (f) => f.type === 'select' && f.options.length === 2 && f.options.includes('on') && f.options.includes('off');
+const textOn = (hex) => { const n = parseInt(hex.slice(1), 16), [r, g, b] = [n >> 16, (n >> 8) & 255, n & 255].map((c) => { c /= 255; return c <= .03928 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4; }); const L = .2126 * r + .7152 * g + .0722 * b; return { fg: L > .179 ? '#12303F' : '#FFFFFF', L }; };
+const contrast = (L1, L2) => (Math.max(L1, L2) + .05) / (Math.min(L1, L2) + .05);
 async function showSettings() {
-  current = '_settings'; mark('_settings');
-  const cfg = await api('GET', '/admin/config');
-  $('#main').innerHTML = `<div class="bar"><h1>App settings</h1><button class="primary" id="saveCfg">Save settings</button></div>
-    <form id="cfg" style="background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 20px 20px">
-      ${schema.configFields.map((x) => `<label>${esc(x.label)}</label>${fieldHtml(x, cfg[x.key])}`).join('')}
-    </form><div class="err" id="cfgErr"></div>
-    <p class="hint">Turning a feature off hides it from the app’s menu on next refresh.</p>`;
-  $('#saveCfg').onclick = async () => {
-    try { await api('PUT', '/admin/config', Object.fromEntries(new FormData($('#cfg')))); toast('Settings saved'); $('#cfgErr').textContent = ''; }
-    catch (e) { $('#cfgErr').textContent = e.message; }
+  current = '_settings'; mark('_settings'); settingsDirty = false;
+  let cfg; try { cfg = await api('GET', '/admin/config'); } catch (e) { return toastErr(e); }
+  const fields = schema.configFields;
+  const switches = fields.filter(isSwitch), general = fields.filter((f) => !isSwitch(f));
+  const mvp = switches.filter((f) => schema.mvpOn.includes(f.key)), extras = switches.filter((f) => !schema.mvpOn.includes(f.key));
+  const fid = (f) => 'c-' + f.key;
+  const plain = (f) => {
+    if (f.key === 'accent') return `<label for="${fid(f)}">${esc(f.label)}</label><div class="accentrow"><input type="color" id="accentPick" aria-label="Pick accent colour" value="${/^#[0-9a-fA-F]{6}$/.test(cfg.accent) ? esc(cfg.accent) : '#B7791F'}">
+      <input id="${fid(f)}" name="accent" value="${esc(cfg.accent)}" maxlength="7" spellcheck="false" aria-describedby="${fid(f)}-err"></div><div class="ferr" id="${fid(f)}-err" role="alert"></div>`;
+    return `<label for="${fid(f)}">${esc(f.label)}</label>${fieldHtml(f, cfg[f.key], fid(f))}<div class="ferr" id="${fid(f)}-err" role="alert"></div>`;
   };
+  const sw = (f) => `<div class="switch-row"><div><b id="${fid(f)}-l">${esc(flagLabel(f.key))}</b>${FEATURE_INFO[f.key] ? `<span class="hint">${esc(FEATURE_INFO[f.key])}</span>` : ''}</div>
+    <label class="switch" style="margin:0"><input type="checkbox" role="switch" name="${esc(f.key)}" id="${fid(f)}" aria-labelledby="${fid(f)}-l" ${cfg[f.key] === 'on' ? 'checked' : ''}><span></span></label></div>`;
+  $('#main').innerHTML = `<div class="bar"><div><h1>App settings</h1><div class="sub">Branding and which features the app shows.</div></div></div>
+    <form id="cfg" novalidate>
+      <div class="grid2">
+        <div>
+          <div class="card section"><h2>Branding</h2>${general.map(plain).join('')}</div>
+          <div class="card section"><h2>MVP features</h2><p class="hint">The core of the first release. On by default.</p>${mvp.map(sw).join('') || '<p class="hint">None.</p>'}</div>
+          <div class="card section"><h2>Extras</h2><p class="hint">Turned on as each feature is finished. Turning one on shows it in the app's menu on next refresh.</p>${extras.map(sw).join('') || '<p class="hint">None.</p>'}</div>
+        </div>
+        <div class="card preview" aria-label="Live preview">
+          <h2>Live preview</h2>
+          <div class="phone" id="phone"></div>
+          <div class="contrast hint" id="contrast"></div>
+        </div>
+      </div>
+      <div class="savebar" id="savebar"><span><b>Unsaved changes</b> <span class="err" id="cfgErr" role="alert"></span></span><span style="display:flex;gap:8px"><button type="button" id="resetCfg">Undo</button><button type="button" class="primary" id="saveCfg">Save settings</button></span></div>
+    </form>`;
+  const form = $('#cfg');
+  const read = () => Object.fromEntries(fields.map((f) => [f.key, isSwitch(f) ? (form.elements[f.key].checked ? 'on' : 'off') : form.elements[f.key].value]));
+  const initial = JSON.stringify(read());
+  const preview = () => {
+    const d = read(), ok = /^#[0-9a-fA-F]{6}$/.test(d.accent.trim()), accent = ok ? d.accent.trim() : '#B7791F';
+    const { fg, L } = textOn(accent), cCream = contrast(L, textOn('#F5EFE4').L);
+    const on = switches.filter((f) => d[f.key] === 'on').map((f) => flagLabel(f.key));
+    $('#phone').innerHTML = `${d.maintenance.trim() ? `<div class="pbanner">${esc(d.maintenance)}</div>` : ''}
+      <div class="pname">${esc(d.appName) || 'Untitled'}</div><div class="ptag">${esc(d.tagline)}</div>
+      <div class="ptile"><small style="color:${accent}">Today's Hukamnama</small><div>Read today's Hukamnama</div></div>
+      <div class="ptile"><small style="color:${accent}">In the menu</small><div style="font-size:14px;font-family:var(--sans)">${on.map(esc).join(' · ') || 'Nothing switched on'}</div></div>
+      <span class="pbtn" style="background:${accent};color:${fg}">Start Simran</span><span class="pchip" style="background:${accent}22;color:#12303F;border:1px solid ${accent}">Accent</span>`;
+    $('#contrast').textContent = ok ? `Button text: ${fg === '#FFFFFF' ? 'white' : 'navy'}. Accent on cream contrast ${cCream.toFixed(1)}:1${cCream < 3 ? ' (low for text; fine for fills)' : ''}.` : 'Enter a colour like #B7791F to preview it.';
+    const err = $('#c-accent-err'); err.textContent = ok ? '' : 'Accent must look like #B7791F'; if (ok) form.elements.accent.removeAttribute('aria-invalid'); else form.elements.accent.setAttribute('aria-invalid', 'true');
+    settingsDirty = JSON.stringify(d) !== initial; $('#savebar').classList.toggle('show', settingsDirty);
+  };
+  form.oninput = form.onchange = preview;
+  form.onsubmit = (e) => e.preventDefault();
+  $('#accentPick').oninput = (e) => { form.elements.accent.value = e.target.value.toUpperCase(); preview(); };
+  form.elements.accent.addEventListener('input', (e) => { if (/^#[0-9a-fA-F]{6}$/.test(e.target.value)) $('#accentPick').value = e.target.value; });
+  $('#resetCfg').onclick = () => { settingsDirty = false; showSettings(); };
+  const save = async () => {
+    $('#cfgErr').textContent = ''; $('#saveCfg').disabled = true;
+    try { await api('PUT', '/admin/config', read()); settingsDirty = false; await afterSave('Settings saved'); showSettings(); }
+    catch (e) {
+      $('#cfgErr').textContent = e.message;
+      if (e.field) { const el = form.elements[e.field]; const er = $('#c-' + e.field + '-err'); if (el) { el.setAttribute('aria-invalid', 'true'); el.focus(); } if (er) er.textContent = e.message; }
+    } finally { const b = $('#saveCfg'); if (b) b.disabled = false; }
+  };
+  $('#saveCfg').onclick = save;
+  form.onkeydown = (e) => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); if (settingsDirty) save(); } };
+  preview();
 }
 
-if (token) boot();
+// ---------- export / import ----------
+async function exportAll() {
+  try {
+    const data = await api('GET', '/admin/export');
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+    a.download = `sangat-saathi-content-${new Date().toISOString().slice(0, 10)}.json`;
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    const total = Object.values(data.collections).reduce((n, r) => n + r.length, 0);
+    toast(`<span class="tick">✓</span> Exported ${total} items and settings`);
+  } catch (e) { toastErr(e); }
+}
+async function importFile(file) {
+  let data;
+  try { data = JSON.parse(await file.text()); } catch { return toast('That file is not valid JSON.', true); }
+  if (!data || data.format !== 'sangat-saathi-content' || typeof data.collections !== 'object') return toast('That is not a Sangat Saathi export file.', true);
+  const list = Object.entries(data.collections).map(([c, rows]) => {
+    const label = schema.collections[c] ? schema.collections[c].label : c;
+    const now = stats && stats.counts[c] != null ? stats.counts[c] : '?';
+    return `<li><b>${esc(label)}</b>: ${Array.isArray(rows) ? rows.length : '?'} items (now ${esc(now)})</li>`;
+  }).join('');
+  const ok = await ask('Import content?', `<p>From <b>${esc(file.name)}</b>${data.exportedAt ? `, exported ${esc(new Date(data.exportedAt).toLocaleString())}` : ''}. These sections will be <b>replaced</b>:</p><ul>${list}</ul>
+    <p>${data.config ? 'App settings will be replaced too.' : 'App settings stay as they are.'} Sections not in the file are left alone. Nothing changes if any item fails validation.</p>`, 'Replace content', true);
+  if (!ok) return;
+  if (settingsDirty) settingsDirty = false;
+  try {
+    const r = await api('POST', '/admin/import', data);
+    await afterSave(`Imported ${Object.values(r.counts).reduce((a, b) => a + b, 0)} items`);
+    if (current === '_settings') showSettings(); else showList(current);
+  } catch (e) { toast('Import failed, nothing was changed: ' + esc(e.message), true); }
+}
+
+$('#loginBtn').onclick = login;
+$('#pw').onkeydown = (e) => { if (e.key === 'Enter') login(); };
+$('#navSettings').onclick = () => go(showSettings);
+$('#navExport').onclick = exportAll;
+$('#navImport').onclick = () => { $('#importFile').value = ''; $('#importFile').click(); };
+$('#importFile').onchange = (e) => { const f = e.target.files[0]; if (f) go(() => importFile(f)); };
+$('#navOut').onclick = () => go(logout);
+$('#navOutAll').onclick = async () => {
+  if (!(await ask('Sign out everywhere?', '<p>Every browser signed in to this dashboard, including this one, will need the password again. Do this if you think someone else has a session, then change <b>ADMIN_PASSWORD</b> on the server.</p>', 'Sign out everywhere', true))) return;
+  try { await api('POST', '/admin/logout-all'); } catch (e) { return toastErr(e); }
+  logout(); toast('Signed out on all devices');
+};
+
+if (token) boot(); else $('#pw').focus();
 </script>
 </body>
 </html>

@@ -4,7 +4,8 @@ const fs = require('fs'); const os = require('os'); const path = require('path')
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ss-'));
 const port = 4500 + Math.floor(Math.random() * 400);
 const base = `http://localhost:${port}`;
-const srv = spawn('node', ['server.js'], { cwd: __dirname, env: { ...process.env, PORT: port, DATA_DIR: dir, ADMIN_PASSWORD: 'testpw' }, stdio: 'ignore' });
+const srv = spawn('node', ['server.js'], { cwd: __dirname, env: { ...process.env, PORT: port, DATA_DIR: dir, ADMIN_PASSWORD: 'testpw' }, stdio: ['ignore', 'pipe', 'pipe'] });
+let logs = ''; srv.stdout.on('data', (d) => logs += d); srv.stderr.on('data', (d) => logs += d);
 const j = async (m, p, b, t) => { const r = await fetch(base + p, { method: m, headers: { 'Content-Type': 'application/json', ...(t ? { Authorization: 'Bearer ' + t } : {}) }, body: b ? JSON.stringify(b) : undefined }); return { s: r.status, j: await r.json().catch(() => ({})) }; };
 const ok = (c, msg) => { if (!c) { console.error('FAIL:', msg); fail = true; } else console.log('ok  :', msg); }; let fail = false;
 (async () => {
@@ -19,5 +20,62 @@ const ok = (c, msg) => { if (!c) { console.error('FAIL:', msg); fail = true; } e
   r = await j('PUT', '/api/admin/config', { feat_listen: 'on' }, t); ok(r.s === 200 && r.j.feat_listen === 'on', 'toggle feature');
   r = await j('GET', '/api/content'); ok(r.j.config.feat_listen === 'on' && r.j.sakhis.some((s) => s.id === id), 'changes visible to app');
   r = await j('DELETE', '/api/admin/sakhis/' + id, null, t); ok(r.s === 200, 'delete');
+
+  // field-level validation errors
+  r = await j('POST', '/api/admin/radio', { name: 'R', url: 'ftp://x' }, t); ok(r.s === 400 && r.j.field === 'url', 'validation error names the field');
+  r = await j('PUT', '/api/admin/config', { accent: 'red' }, t); ok(r.s === 400 && r.j.field === 'accent', 'config validation names the field');
+
+  // parse errors never echo the request body (it may hold a password)
+  let raw = await fetch(base + '/api/admin/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: 'password=hunter2' });
+  let rj = await raw.json(); ok(raw.status === 400 && !JSON.stringify(rj).includes('hunter2'), 'bad JSON does not echo input');
+
+  // dashboard is served with a CSP nonce
+  raw = await fetch(base + '/admin'); const html = await raw.text(); const csp = raw.headers.get('content-security-policy') || '';
+  const nonce = (csp.match(/'nonce-([^']+)'/) || [])[1];
+  ok(raw.status === 200 && nonce && html.includes(`<script nonce="${nonce}">`) && raw.headers.get('x-frame-options') === 'DENY', 'dashboard has CSP nonce and frame protection');
+
+  // schema + stats
+  r = await j('GET', '/api/admin/schema', null, t); ok(r.s === 200 && r.j.orderable.includes('gurus') && r.j.mvpOn.includes('feat_sakhis'), 'schema lists orderable collections and MVP flags');
+  r = await j('GET', '/api/admin/stats', null, t); const seedGurus = r.j.counts && r.j.counts.gurus;
+  ok(r.s === 200 && typeof r.j.version === 'number' && seedGurus > 0, 'stats returns counts and version');
+  r = await j('GET', '/api/admin/stats'); ok(r.s === 401, 'stats needs auth');
+
+  // reorder
+  r = await j('GET', '/api/gurus'); const ids = r.j.map((g) => g.id); const rev = [...ids].reverse();
+  r = await j('PUT', '/api/admin/gurus/order', rev, t); ok(r.s === 200, 'reorder gurus');
+  r = await j('GET', '/api/gurus'); ok(r.j.map((g) => g.id).join() === rev.join(), 'new order visible to app');
+  r = await j('PUT', '/api/admin/gurus/order', rev.slice(1), t); ok(r.s === 400, 'reorder rejects missing ids');
+  r = await j('PUT', '/api/admin/gurus/order', [...rev.slice(1), rev[1]], t); ok(r.s === 400, 'reorder rejects duplicate ids');
+  r = await j('PUT', '/api/admin/gurus/order', [...rev.slice(1), 'nope'], t); ok(r.s === 400, 'reorder rejects unknown ids');
+  r = await j('PUT', '/api/admin/sakhis/order', [], t); ok(r.s === 400, 'reorder only for orderable collections');
+  r = await j('PUT', '/api/admin/gurus/order', rev); ok(r.s === 401, 'reorder needs auth');
+
+  // export / import
+  r = await j('GET', '/api/admin/export'); ok(r.s === 401, 'export needs auth');
+  r = await j('GET', '/api/admin/export', null, t); const exp = r.j;
+  ok(r.s === 200 && exp.format === 'sangat-saathi-content' && exp.collections.gurus.length === seedGurus && exp.config.feat_listen === 'on', 'export contains all content and config');
+  r = await j('POST', '/api/admin/import', exp); ok(r.s === 401, 'import needs auth');
+  const bad = JSON.parse(JSON.stringify(exp)); bad.collections.gurus = []; bad.collections.sakhis.push({ title: '' });
+  r = await j('POST', '/api/admin/import', bad, t); ok(r.s === 400 && /Sakhis #\d+: Title is required/.test(r.j.error), 'import runs clean() rules');
+  r = await j('GET', '/api/gurus'); ok(r.j.length === seedGurus, 'failed import changes nothing');
+  r = await j('POST', '/api/admin/import', { format: 'other' }, t); ok(r.s === 400, 'import rejects foreign files');
+  r = await j('POST', '/api/admin/import', { format: 'sangat-saathi-content', collections: { nope: [] } }, t); ok(r.s === 400, 'import rejects unknown collections');
+  const dup = { format: 'sangat-saathi-content', collections: { radio: [{ id: 'a', name: 'A', url: 'https://a' }, { id: 'a', name: 'B', url: 'https://b' }] } };
+  r = await j('POST', '/api/admin/import', dup, t); ok(r.s === 400 && /duplicate id/.test(r.j.error), 'import rejects duplicate ids');
+  const mod = JSON.parse(JSON.stringify(exp)); mod.collections.radio = [{ id: 'r1', name: 'Imported', url: 'https://example.org/s', extra: '<b>' }, { name: 'No id', url: 'https://example.org/t' }]; mod.config.feat_listen = 'off';
+  r = await j('POST', '/api/admin/import', mod, t); ok(r.s === 200 && r.j.counts.radio === 2, 'import valid file');
+  r = await j('GET', '/api/content');
+  ok(r.j.radio.length === 2 && r.j.radio[0].id === 'r1' && !('extra' in r.j.radio[0]) && /^[0-9a-f]{10}$/.test(r.j.radio[1].id) && r.j.config.feat_listen === 'off' && r.j.gurus.length === seedGurus, 'imported content visible, unknown fields dropped, ids kept or made');
+
+  // sign out everywhere
+  r = await j('POST', '/api/admin/logout-all', null, t); ok(r.s === 200, 'sign out everywhere');
+  r = await j('GET', '/api/admin/schema', null, t); ok(r.s === 401, 'old token rejected after sign out everywhere');
+  r = await j('POST', '/api/admin/login', { password: 'testpw' }); ok(r.s === 200 && (await j('GET', '/api/admin/schema', null, r.j.token)).s === 200, 'can sign in again');
+
+  // rate limiting (last: it locks this IP out)
+  for (let i = 0; i < 10; i++) await j('POST', '/api/admin/login', { password: 'wrong' + i });
+  r = await j('POST', '/api/admin/login', { password: 'testpw' }); ok(r.s === 429, 'login rate limited after 10 failures');
+  ok(!logs.includes('testpw') && !logs.includes('hunter2') && !logs.includes('wrong1'), 'passwords never logged');
+
   srv.kill(); fs.rmSync(dir, { recursive: true, force: true }); process.exit(fail ? 1 : 0);
 })().catch((e) => { console.error(e); srv.kill(); process.exit(1); });
