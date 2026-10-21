@@ -28,6 +28,8 @@ function runOtherTests() {
 (async () => {
   await new Promise((r) => setTimeout(r, 1200));
   let r = await j('GET', '/api/content'); ok(r.s === 200 && r.j.config.feat_listen === 'off' && r.j.config.feat_hukamnama === 'on', 'content served with MVP flags');
+  const defOn = ['hukamnama', 'nitnem', 'simran', 'sakhis', 'sggs', 'gurus', 'gurdwaras', 'names'], defOff = ['listen', 'calendar', 'gurmukhi'];
+  ok(defOn.every((f) => r.j.config['feat_' + f] === 'on') && defOff.every((f) => r.j.config['feat_' + f] === 'off'), 'default switches: sggs, gurus, gurdwaras, names on; listen, calendar, gurmukhi off');
   r = await j('POST', '/api/admin/sakhis', { title: 'x', body: 'y' }); ok(r.s === 401, 'admin write needs auth');
   r = await j('POST', '/api/admin/login', { password: 'bad' }); ok(r.s === 401, 'wrong password rejected');
   r = await j('POST', '/api/admin/login', { password: 'testpw' }); const t = r.j.token; ok(!!t, 'login works');
@@ -137,7 +139,7 @@ function runOtherTests() {
   ok(raw.status === 200 && nonce && html.includes(`<script nonce="${nonce}">`) && raw.headers.get('x-frame-options') === 'DENY', 'dashboard has CSP nonce and frame protection');
 
   // schema + stats
-  r = await j('GET', '/api/admin/schema', null, t); ok(r.s === 200 && r.j.orderable.includes('gurus') && r.j.mvpOn.includes('feat_sakhis'), 'schema lists orderable collections and MVP flags');
+  r = await j('GET', '/api/admin/schema', null, t); ok(r.s === 200 && r.j.orderable.includes('gurus') && r.j.mvpOn.includes('feat_sakhis') && r.j.mvpOn.includes('feat_names') && !r.j.mvpOn.includes('feat_listen'), 'schema lists orderable collections and MVP flags');
   r = await j('GET', '/api/admin/stats', null, t); const seedGurus = r.j.counts && r.j.counts.gurus;
   ok(r.s === 200 && typeof r.j.version === 'number' && seedGurus > 0, 'stats returns counts and version');
   r = await j('GET', '/api/admin/stats'); ok(r.s === 401, 'stats needs auth');

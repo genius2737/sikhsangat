@@ -23,7 +23,8 @@ export type Content = {
 const DEFAULT_CONFIG: Config = {
   appName: 'Sangat Saathi', tagline: 'Your companion on the path', accent: '#F2B134', maintenance: '',
   feat_hukamnama: 'on', feat_nitnem: 'on', feat_simran: 'on', feat_sakhis: 'on',
-  feat_sggs: 'off', feat_listen: 'off', feat_gurus: 'off', feat_calendar: 'off', feat_gurdwaras: 'off', feat_gurmukhi: 'off', feat_names: 'off',
+  feat_sggs: 'on', feat_gurus: 'on', feat_gurdwaras: 'on', feat_names: 'on',
+  feat_listen: 'off', feat_calendar: 'off', feat_gurmukhi: 'off',
 };
 const BUNDLED: Content = { version: 0, config: DEFAULT_CONFIG, gurus, sakhis, names, events, radio, kirtan, announcements };
 const CACHE_KEY = 'sangat-saathi:content:v1';

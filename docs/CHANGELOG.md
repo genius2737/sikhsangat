@@ -1,5 +1,14 @@
 # Changelog
 
+## Four more features on by default (`feature/enable-features`)
+
+- **On by default now**: Guru Granth Sahib (`feat_sggs`), The Gurus (`feat_gurus`), Gurdwaras (`feat_gurdwaras`) and Baby names (`feat_names`), in both `MVP_ON` (`backend/server.js`) and `DEFAULT_CONFIG` (`src/content.tsx`). The dashboard lists them under "MVP features".
+- **Still off**: Listen (no licensed audio yet), Calendar (starter dates unverified) and Learn Gurmukhi (letters need review by a Punjabi speaker). The owner can switch them on from **App settings**.
+- **Existing servers**: a server that has saved settings before keeps its saved switches in `backend/data/config.json`, so the four features stay off there until switched on in the dashboard. New servers and the app without a backend use the new defaults.
+- **Tests**: `backend/test.js` checks the full default set (eight on, three off) and that the schema's `mvpOn` includes `feat_names` but not `feat_listen`.
+- **README**: feature list, test and type-check commands, a "Switching features on" section, a Screenshots note and an updated "What is not verified".
+- Still open: the content checks for The Gurus and Baby names listed below, and the items in `docs/handoff-enable.md`.
+
 ## Integration wiring 2 (`feature/integration-wiring-2`)
 
 Wires together the twelve branches below. Their handoff notes were deleted after this merge; what they contained is summarised under each branch. Items still open (they live in files this branch couldn't edit) are in `docs/handoff-wiring2.md`. No feature switch changed and no schema field changed.
