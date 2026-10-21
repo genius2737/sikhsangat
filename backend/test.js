@@ -21,6 +21,16 @@ const ok = (c, msg) => { if (!c) { console.error('FAIL:', msg); fail = true; } e
   r = await j('GET', '/api/content'); ok(r.j.config.feat_listen === 'on' && r.j.sakhis.some((s) => s.id === id), 'changes visible to app');
   r = await j('DELETE', '/api/admin/sakhis/' + id, null, t); ok(r.s === 200, 'delete');
 
+  // sakhis: optional lesson field
+  r = await j('GET', '/api/admin/schema', null, t); const sf = r.j.collections.sakhis.fields.find((f) => f.key === 'lesson');
+  ok(sf && !sf.required && sf.type === 'textarea', 'sakhis schema has an optional lesson field');
+  r = await j('POST', '/api/admin/sakhis', { title: 'L', guru: 'G', body: 'B', lesson: '  Share what you have.  ' }, t); const lid = r.j.id;
+  ok(r.s === 201 && r.j.lesson === 'Share what you have.', 'create sakhi with lesson (trimmed)');
+  r = await j('PUT', '/api/admin/sakhis/' + lid, { title: 'L', body: 'B' }, t); ok(r.s === 200 && r.j.lesson === '', 'lesson can be cleared');
+  r = await j('GET', '/api/content'); ok(r.j.sakhis.some((s) => s.id === lid && 'lesson' in s), 'lesson visible to app');
+  ok(r.j.sakhis.filter((s) => s.lesson).length >= 10, 'seed sakhis carry lessons');
+  await j('DELETE', '/api/admin/sakhis/' + lid, null, t);
+
   // field-level validation errors
   r = await j('POST', '/api/admin/radio', { name: 'R', url: 'ftp://x' }, t); ok(r.s === 400 && r.j.field === 'url', 'validation error names the field');
   r = await j('PUT', '/api/admin/config', { accent: 'red' }, t); ok(r.s === 400 && r.j.field === 'accent', 'config validation names the field');

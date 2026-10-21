@@ -23,7 +23,8 @@ const SCHEMA = {
     { key: 'title', label: 'Title', type: 'text', required: true },
     { key: 'guru', label: 'Guru / Person', type: 'text' },
     { key: 'summary', label: 'One-line summary', type: 'text' },
-    { key: 'body', label: 'Story (your own words)', type: 'textarea', required: true } ] },
+    { key: 'body', label: 'Story (your own words)', type: 'textarea', required: true },
+    { key: 'lesson', label: 'What it teaches (optional)', type: 'textarea' } ] },
   gurus: { label: 'Gurus', fields: [
     { key: 'name', label: 'Name', type: 'text', required: true },
     { key: 'years', label: 'Years', type: 'text' },
