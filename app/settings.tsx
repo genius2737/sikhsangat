@@ -1,24 +1,118 @@
-import React from 'react';
-import { Alert, Switch, Text, View } from 'react-native';
-import { Card, H, P, Pill, Row, Screen, useTheme, type } from '@/ui';
+import React, { useEffect, useState } from 'react';
+import { Alert, Pressable, Switch, Text, TextInput, View } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
+import { Button, Card, H, MIN_TOUCH, P, Pill, Row, Screen, useTheme, type } from '@/ui';
 import { useApp } from '@/store';
 import { useContent, API_URL } from '@/content';
-import { setHukamReminder } from '@/notifications';
+import { DEFAULT_AMRIT_MESSAGE, MESSAGE_MAX, formatTime, openSystemSettings, permissionHelp, sendTestNotification, useReminders, type Permission } from '@/notifications';
 
 function Toggle({ label, value, onChange }: { label: string; value: boolean; onChange: (v: boolean) => void }) {
   const t = useTheme();
   return (<View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', minHeight: 48, gap: 12 }}><Text style={[type.body, { color: t.ink, fontSize: 16, flex: 1 }]}>{label}</Text><Switch value={value} onValueChange={onChange} accessibilityLabel={label} trackColor={{ false: t.line, true: t.accent }} thumbColor={value ? t.onAccent : t.sub} ios_backgroundColor={t.line} /></View>);
 }
 
+// Hour and minute, each with up/down buttons. Minutes move in 5s.
+function TimePicker({ label, hour, minute, onChange }: { label: string; hour: number; minute: number; onChange: (h: number, m: number) => void }) {
+  const t = useTheme();
+  const hourBy = (d: number) => onChange((hour + d + 24) % 24, minute);
+  const minuteBy = (d: number) => onChange(hour, d > 0 ? (Math.floor(minute / 5) * 5 + 5) % 60 : minute % 5 ? Math.floor(minute / 5) * 5 : (minute + 55) % 60);
+  const twelve = `${hour % 12 || 12}:${String(minute).padStart(2, '0')} ${hour < 12 ? 'am' : 'pm'}`;
+  const column = (name: string, value: number, by: (d: number) => void) => (
+    <View
+      accessible
+      accessibilityRole="adjustable"
+      accessibilityLabel={`${label} ${name}`}
+      accessibilityValue={{ text: String(value) }}
+      accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }]}
+      onAccessibilityAction={(e) => by(e.nativeEvent.actionName === 'increment' ? 1 : -1)}
+      style={{ alignItems: 'center' }}
+    >
+      <Pressable onPress={() => by(1)} hitSlop={4} style={{ width: MIN_TOUCH, height: MIN_TOUCH, alignItems: 'center', justifyContent: 'center' }}>
+        <Ionicons name="chevron-up" size={22} color={t.icon} />
+      </Pressable>
+      <Text style={[type.title, { color: t.ink, fontSize: 30, lineHeight: 38 }]}>{String(value).padStart(2, '0')}</Text>
+      <Pressable onPress={() => by(-1)} hitSlop={4} style={{ width: MIN_TOUCH, height: MIN_TOUCH, alignItems: 'center', justifyContent: 'center' }}>
+        <Ionicons name="chevron-down" size={22} color={t.icon} />
+      </Pressable>
+    </View>
+  );
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 4 }}>
+      {column('hour', hour, hourBy)}
+      <Text style={[type.title, { color: t.ink, fontSize: 30, lineHeight: 38 }]}>:</Text>
+      {column('minute', minute, minuteBy)}
+      <Text style={[type.body, { color: t.sub, marginLeft: 8 }]}>{twelve}</Text>
+    </View>
+  );
+}
+
+function ReminderSettings() {
+  const t = useTheme();
+  const { state, setSetting } = useApp();
+  const s = state.settings;
+  const { reminders: r, update } = useReminders({ hukam: { enabled: s.hukamReminder, hour: s.reminderHour, minute: s.reminderMinute } });
+  const [draft, setDraft] = useState<string | null>(null);
+  // Keep the store's copy of the Hukamnama reminder in step.
+  useEffect(() => {
+    if (!r) return;
+    if (s.hukamReminder !== r.hukam.enabled) setSetting('hukamReminder', r.hukam.enabled);
+    if (s.reminderHour !== r.hukam.hour) setSetting('reminderHour', r.hukam.hour);
+    if (s.reminderMinute !== r.hukam.minute) setSetting('reminderMinute', r.hukam.minute);
+  }, [r, s.hukamReminder, s.reminderHour, s.reminderMinute, setSetting]);
+  if (!r) return null;
+  const explain = (p: Permission) => {
+    if (p === 'granted') return;
+    Alert.alert('Notifications are off', permissionHelp(), [{ text: 'Not now', style: 'cancel' }, { text: 'Open settings', onPress: openSystemSettings }]);
+  };
+  const toggle = async (which: 'hukam' | 'amrit', v: boolean) => {
+    const p = await update({ ...r, [which]: { ...r[which], enabled: v } }, { ask: v });
+    if (v) explain(p);
+  };
+  const test = async () => {
+    const p = await sendTestNotification();
+    if (p === 'granted') Alert.alert('Test sent', 'It should arrive in about 5 seconds. You can lock your phone to see it.');
+    else explain(p);
+  };
+  const saveMessage = () => {
+    if (draft === null) return;
+    update({ ...r, amrit: { ...r.amrit, message: draft } }, { debounce: true });
+    setDraft(null);
+  };
+  return (
+    <>
+      <H>Daily Hukamnama reminder</H>
+      <Card>
+        <Toggle label={`Remind me at ${formatTime(r.hukam.hour, r.hukam.minute)}`} value={r.hukam.enabled} onChange={(v) => toggle('hukam', v)} />
+        <TimePicker label="Hukamnama reminder" hour={r.hukam.hour} minute={r.hukam.minute} onChange={(hour, minute) => update({ ...r, hukam: { ...r.hukam, hour, minute } }, { debounce: true })} />
+        <Button title="Send test notification" tone="ghost" icon="notifications-outline" onPress={test} style={{ marginTop: 8 }} />
+      </Card>
+      <H>Amrit Vela reminder</H>
+      <Card>
+        <Toggle label={`Remind me at ${formatTime(r.amrit.hour, r.amrit.minute)}`} value={r.amrit.enabled} onChange={(v) => toggle('amrit', v)} />
+        <TimePicker label="Amrit Vela reminder" hour={r.amrit.hour} minute={r.amrit.minute} onChange={(hour, minute) => update({ ...r, amrit: { ...r.amrit, hour, minute } }, { debounce: true })} />
+        <Text style={[type.label, { color: t.ink, marginTop: 8 }]}>Message</Text>
+        <TextInput
+          value={draft ?? r.amrit.message}
+          onChangeText={setDraft}
+          onEndEditing={saveMessage}
+          onBlur={saveMessage}
+          placeholder={DEFAULT_AMRIT_MESSAGE}
+          placeholderTextColor={t.sub}
+          maxLength={MESSAGE_MAX}
+          multiline
+          accessibilityLabel="Amrit Vela reminder message"
+          style={[type.body, { color: t.ink, minHeight: MIN_TOUCH, borderWidth: 1, borderColor: t.line, borderRadius: 12, paddingHorizontal: 12, paddingVertical: 10, marginTop: 6 }]}
+        />
+        <P muted style={{ fontSize: 12, marginTop: 6 }}>Leave empty to use the message shown.</P>
+      </Card>
+    </>
+  );
+}
+
 export default function Settings() {
   const { state, setSetting } = useApp();
   const { refresh, online } = useContent();
   const s = state.settings;
-  const reminder = async (v: boolean) => {
-    const ok = await setHukamReminder(v, s.reminderHour, s.reminderMinute);
-    if (!ok) { Alert.alert('Notifications are off', 'Allow notifications in system settings to get reminders.'); return; }
-    setSetting('hukamReminder', v);
-  };
   return (
     <Screen>
       <H>Reading</H>
@@ -29,13 +123,7 @@ export default function Settings() {
       </Card>
       <H>Appearance</H>
       <Card><Toggle label="Dark mode" value={s.dark} onChange={(v) => setSetting('dark', v)} /></Card>
-      <H>Daily Hukamnama reminder</H>
-      <Card>
-        <Toggle label={`Remind me at ${String(s.reminderHour).padStart(2, '0')}:${String(s.reminderMinute).padStart(2, '0')}`} value={s.hukamReminder} onChange={reminder} />
-        <Row style={{ marginTop: 8 }}>
-          {[5, 6, 7, 8].map((h) => (<Pill key={h} label={`${h}:00`} active={s.reminderHour === h} onPress={() => { setSetting('reminderHour', h); if (s.hukamReminder) setHukamReminder(true, h, s.reminderMinute); }} />))}
-        </Row>
-      </Card>
+      <ReminderSettings />
       <H>Simran goal</H>
       <Row style={{ marginBottom: 8 }}>{[11, 108, 324, 1008].map((n) => (<Pill key={n} label={String(n)} active={s.simranGoal === n} onPress={() => setSetting('simranGoal', n)} />))}</Row>
       <H>Content</H>
