@@ -1,52 +1,180 @@
-import React, { useState } from 'react';
-import { Linking, Text } from 'react-native';
-import * as Location from 'expo-location';
-import { Button, Card, H, P, Screen, type, useTheme } from '@/ui';
+import React, { useRef, useState } from 'react';
+import { ActivityIndicator, Keyboard, ScrollView, Text, TextInput, View } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
+import { Button, Card, H, MIN_TOUCH, P, Pill, Row, fonts, radius, type, useTheme } from '@/ui';
+import { DEFAULT_RADIUS, FinderError, Origin, Place, RADII, errorText, findGurdwaras, geocodeCity, savedLabel } from '@/gurdwaras/logic';
+import { locate, locationPermission, openAppSettings, useSavedResults } from '@/gurdwaras/hooks';
+import { OsmCredit, PlaceCard } from '@/gurdwaras/PlaceCard';
 
-type Place = { id: number; name: string; lat: number; lon: number; km: number };
-const dist = (a: number, b: number, c: number, d: number) => {
-  const r = Math.PI / 180, x = (c - a) * r, y = (d - b) * r;
-  const h = Math.sin(x / 2) ** 2 + Math.cos(a * r) * Math.cos(c * r) * Math.sin(y / 2) ** 2;
-  return 12742 * Math.asin(Math.sqrt(h));
-};
+type Search = { origin: Origin; label: string };
 
 export default function Gurdwaras() {
   const t = useTheme();
+  const [saved, save] = useSavedResults();
+  const [radiusKm, setRadiusKm] = useState(DEFAULT_RADIUS);
+  // Where the last search was centred. Kept in memory for this visit only, never saved.
+  const search = useRef<Search | null>(null);
   const [places, setPlaces] = useState<Place[] | null>(null);
-  const [msg, setMsg] = useState('');
-  const [busy, setBusy] = useState(false);
+  const [shownFor, setShownFor] = useState('');
+  const [busy, setBusy] = useState('');
+  const [error, setError] = useState('');
+  const [explain, setExplain] = useState(false);
+  const [cityOpen, setCityOpen] = useState(false);
+  const [cityNote, setCityNote] = useState('');
+  const [blocked, setBlocked] = useState(false);
+  const [city, setCity] = useState('');
 
-  const find = async () => {
-    setBusy(true); setMsg('');
+  const run = async (s: Search, km: number) => {
+    search.current = s;
+    setBusy('Searching OpenStreetMap…'); setError('');
     try {
-      const perm = await Location.requestForegroundPermissionsAsync();
-      if (!perm.granted) { setMsg('Location permission is needed to find nearby Gurdwaras.'); return; }
-      const { coords } = await Location.getCurrentPositionAsync({});
-      const q = `[out:json][timeout:25];nwr(around:15000,${coords.latitude},${coords.longitude})["amenity"="place_of_worship"]["religion"="sikh"];out center 40;`;
-      const r = await fetch('https://overpass-api.de/api/interpreter', { method: 'POST', body: 'data=' + encodeURIComponent(q), headers: { 'Content-Type': 'application/x-www-form-urlencoded' } });
-      const j = await r.json();
-      const list: Place[] = (j.elements || []).map((e: any) => {
-        const lat = e.lat ?? e.center?.lat, lon = e.lon ?? e.center?.lon;
-        return { id: e.id, name: e.tags?.name || 'Gurdwara', lat, lon, km: dist(coords.latitude, coords.longitude, lat, lon) };
-      }).filter((p: Place) => p.lat != null).sort((a: Place, b: Place) => a.km - b.km);
-      setPlaces(list);
-      if (!list.length) setMsg('None found within 15 km (map data comes from OpenStreetMap contributors).');
-    } catch { setMsg('Could not search right now. Please try again.'); } finally { setBusy(false); }
+      const list = await findGurdwaras(s.origin, km, { onStatus: setBusy });
+      setPlaces(list); setShownFor(`within ${km} km of ${s.label}`);
+      // An empty answer never replaces useful saved results.
+      if (list.length) save({ places: list, radiusKm: km, label: s.label, savedAt: Date.now() });
+    } catch (e) {
+      setError(errorText(e instanceof FinderError ? e.kind : 'bad'));
+    } finally {
+      setBusy('');
+    }
   };
 
+  const findNearby = async () => {
+    setError(''); setCityNote('');
+    const perm = await locationPermission();
+    if (perm === 'granted') return askAndLocate();
+    if (perm === 'blocked') { setBlocked(true); openCity('Location is turned off for Sangat Saathi. You can type a city instead, or allow location in Settings.'); return; }
+    setExplain(true);
+  };
+
+  const askAndLocate = async () => {
+    setExplain(false); setBusy('Finding your location…'); setError('');
+    const r = await locate();
+    if (r.ok) return run({ origin: r.origin, label: 'your location' }, radiusKm);
+    setBusy('');
+    if (r.reason === 'denied') { setBlocked((await locationPermission()) === 'blocked'); openCity('No problem. Type a city or town and we will search there.'); }
+    else if (r.reason === 'off') openCity('Location services are switched off on this phone. Turn them on, or type a city instead.');
+    else openCity("We couldn't get your location just now. Try again outside or near a window, or type a city instead.");
+  };
+
+  const openCity = (note = '') => { setExplain(false); setCityOpen(true); setCityNote(note); };
+
+  const searchCity = async () => {
+    Keyboard.dismiss();
+    if (!city.trim()) return;
+    setBusy('Looking up the place…'); setError('');
+    try {
+      const g = await geocodeCity(city);
+      await run({ origin: { lat: g.lat, lon: g.lon }, label: g.label }, radiusKm);
+    } catch (e) {
+      setBusy('');
+      setError(errorText(e instanceof FinderError ? e.kind : 'bad'));
+    }
+  };
+
+  const pickRadius = (km: number) => {
+    setRadiusKm(km);
+    if (search.current && !busy) run(search.current, km);
+  };
+
+  // Fresh results from this visit, otherwise the saved ones from last time.
+  const showingSaved = places === null && !!saved;
+  const list = places ?? saved?.places ?? null;
+
   return (
-    <Screen>
+    <ScrollView style={{ flex: 1, backgroundColor: t.bg }} contentContainerStyle={{ padding: 20, paddingBottom: 48 }} keyboardShouldPersistTaps="handled">
       <H>Gurdwaras near you</H>
-      <Button title={busy ? 'Searching…' : 'Find nearby'} onPress={find} />
-      {msg ? <P muted style={{ marginTop: 12 }}>{msg}</P> : null}
-      <P style={{ height: 12 }}>{''}</P>
-      {places?.map((p) => (
-        <Card key={p.id} onPress={() => Linking.openURL(`https://www.openstreetmap.org/?mlat=${p.lat}&mlon=${p.lon}#map=17/${p.lat}/${p.lon}`)}>
-          <Text style={[type.heading, { color: t.ink }]}>{p.name}</Text>
-          <P muted>{p.km.toFixed(1)} km away · tap to open map</P>
+      <P muted style={{ marginBottom: 16 }}>Find a Gurdwara nearby, get directions or share it with family.</P>
+
+      <Text style={[type.overline, { color: t.sub, marginBottom: 8 }]}>SEARCH WITHIN</Text>
+      <Row style={{ marginBottom: 16 }}>
+        {RADII.map((km) => (
+          <Pill key={km} label={`${km} km`} active={radiusKm === km} onPress={() => pickRadius(km)} accessibilityLabel={`Search within ${km} kilometres`} />
+        ))}
+      </Row>
+
+      {explain ? (
+        <Card tone="sand">
+          <Text style={[type.heading, { color: t.ink }]}>Use your location?</Text>
+          <P style={{ marginTop: 6 }}>
+            To find Gurdwaras near you, your phone will ask to share your location. It is used only for this search: a rounded area
+            (about 100 m) is sent to OpenStreetMap's servers, and your location is not saved.
+          </P>
+          <View style={{ gap: 8, marginTop: 12 }}>
+            <Button title="Continue" tone="accent" icon="location" onPress={askAndLocate} />
+            <Button title="Type a city instead" tone="ghost" onPress={() => openCity()} />
+          </View>
         </Card>
-      ))}
-      {places?.length ? <P muted style={{ fontSize: 12 }}>© OpenStreetMap contributors</P> : null}
-    </Screen>
+      ) : (
+        <View style={{ gap: 8, marginBottom: 12 }}>
+          <Button title="Find nearby" icon="location" onPress={findNearby} />
+          {!cityOpen ? <Button title="Search by city" tone="ghost" icon="search" onPress={() => openCity()} /> : null}
+        </View>
+      )}
+
+      {cityOpen ? (
+        <Card>
+          {cityNote ? <P style={{ marginBottom: 10 }}>{cityNote}</P> : null}
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: MIN_TOUCH + 4, paddingLeft: 14, borderRadius: radius.chip, borderWidth: 1, borderColor: t.line, backgroundColor: t.bg }}>
+            <Ionicons name="search" size={18} color={t.icon} />
+            <TextInput
+              value={city}
+              onChangeText={setCity}
+              onSubmitEditing={searchCity}
+              placeholder="City or town, e.g. Southall"
+              placeholderTextColor={t.sub}
+              accessibilityLabel="City or town"
+              returnKeyType="search"
+              autoCorrect={false}
+              autoFocus={!!cityNote}
+              style={{ flex: 1, fontFamily: fonts.body, fontSize: 16, color: t.ink, paddingVertical: 10 }}
+            />
+          </View>
+          <View style={{ gap: 8, marginTop: 10 }}>
+            <Button title="Search" onPress={searchCity} />
+            {blocked ? <Button title="Open Settings" tone="ghost" icon="settings-outline" onPress={openAppSettings} /> : null}
+          </View>
+        </Card>
+      ) : null}
+
+      {busy ? (
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 12 }} accessibilityLiveRegion="polite">
+          <ActivityIndicator color={t.icon} />
+          <P muted>{busy}</P>
+        </View>
+      ) : null}
+
+      {error ? (
+        <Card tone="sand" accessibilityLabel={error}>
+          <P>{error}</P>
+          {saved && places === null ? <P muted style={{ marginTop: 6 }}>Your saved results are shown below.</P> : null}
+        </Card>
+      ) : null}
+
+      {list ? (
+        <View style={{ marginTop: 8 }}>
+          {showingSaved && saved ? (
+            <Card tone="mint">
+              <Text style={[type.label, { color: t.ink }]}>{savedLabel(saved)}</Text>
+              <P muted style={{ marginTop: 2 }}>Distances are from where you searched then. Search again for up-to-date results.</P>
+            </Card>
+          ) : (
+            <Text style={[type.label, { color: t.sub, marginBottom: 10 }]}>
+              {list.length === 1 ? '1 Gurdwara' : `${list.length} Gurdwaras`} {shownFor}
+            </Text>
+          )}
+          {list.map((p) => <PlaceCard key={p.id} p={p} />)}
+          {!list.length ? (
+            <Card>
+              <P>No Gurdwaras found {showingSaved ? 'in your last search' : shownFor} on OpenStreetMap.</P>
+              {radiusKm < 30 && !showingSaved ? <Button title="Search within 30 km" tone="ghost" style={{ marginTop: 10 }} onPress={() => pickRadius(30)} /> : null}
+            </Card>
+          ) : null}
+          <P muted style={{ marginTop: 4, fontSize: 13 }}>Missing a Gurdwara? Anyone can add it on openstreetmap.org.</P>
+        </View>
+      ) : null}
+
+      <OsmCredit />
+    </ScrollView>
   );
 }

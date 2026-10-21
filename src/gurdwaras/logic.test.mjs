@@ -1,0 +1,137 @@
+// Tests for src/gurdwaras/logic.ts. Run: node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/gurdwaras/logic.test.mjs (Node 22.18+)
+// Add --live to also query the real Overpass and Nominatim servers (Southall, London).
+import assert from 'node:assert/strict';
+import {
+  FinderError, OVERPASS, _resetGeocoder, addressOf, directionsUrls, distanceKm, errorText, findGurdwaras, formatKm,
+  geocodeCity, overpassQuery, parseOverpass, savedLabel, shareText, toSaved,
+} from './logic.ts';
+
+let n = 0;
+const test = async (name, fn) => { await fn(); n++; console.log('ok  :', name); };
+const res = (status, body) => ({ ok: status >= 200 && status < 300, status, json: async () => (typeof body === 'string' ? JSON.parse(body) : body) });
+const southall = { lat: 51.5111, lon: -0.3755 };
+const sample = {
+  elements: [
+    { type: 'way', id: 1, center: { lat: 51.5069, lon: -0.3778 }, tags: { name: 'Sri Guru Singh Sabha', 'addr:housenumber': '2-8', 'addr:street': 'Park Avenue', 'addr:city': 'Southall', 'addr:postcode': 'UB1 3AG' } },
+    { type: 'node', id: 2, lat: 51.50691, lon: -0.37781, tags: { name: 'Sri Guru Singh Sabha' } },
+    { type: 'node', id: 3, lat: 51.52, lon: -0.40, tags: { 'name:pa': 'ਗੁਰਦੁਆਰਾ', 'name:en': 'Gurdwara Sahib' } },
+    { type: 'node', id: 4, lat: 51.6, lon: -0.2, tags: {} },
+    { type: 'node', id: 5, tags: { name: 'no coords' } },
+  ],
+};
+
+await test('distance and formatting', () => {
+  assert.ok(Math.abs(distanceKm({ lat: 51.5074, lon: -0.1278 }, { lat: 31.634, lon: 74.8723 }) - 6315) < 20); // London to Amritsar
+  assert.equal(distanceKm(southall, southall), 0);
+  assert.equal(formatKm(0.01), '50 m');
+  assert.equal(formatKm(0.42), '400 m');
+  assert.equal(formatKm(3.456), '3.5 km');
+  assert.equal(formatKm(23.6), '24 km');
+});
+await test('query rounds the location and uses the radius', () => {
+  const q = overpassQuery({ lat: 51.511123, lon: -0.375567 }, 5);
+  assert.ok(q.includes('(around:5000,51.511,-0.376)'));
+  assert.ok(!q.includes('51.511123'));
+  assert.ok(q.includes('"religion"="sikh"') && q.includes('out center'));
+});
+await test('address from tags', () => {
+  assert.equal(addressOf({ 'addr:housenumber': '2-8', 'addr:street': 'Park Avenue', 'addr:city': 'Southall' }), '2-8 Park Avenue, Southall');
+  assert.equal(addressOf({ 'addr:full': 'Golden Temple Rd, Amritsar' }), 'Golden Temple Rd, Amritsar');
+  assert.equal(addressOf({}), '');
+});
+await test('parse: sorted, de-duplicated, names fall back', () => {
+  const list = parseOverpass(sample, southall);
+  assert.equal(list.length, 3);
+  assert.equal(list[0].name, 'Sri Guru Singh Sabha');
+  assert.equal(list[0].address, '2-8 Park Avenue, Southall, UB1 3AG');
+  assert.equal(list[1].name, 'Gurdwara Sahib');
+  assert.equal(list[2].name, 'Gurdwara (no name on the map)');
+  assert.ok(list[0].km <= list[1].km && list[1].km <= list[2].km);
+  assert.deepEqual(parseOverpass(null, southall), []);
+  assert.deepEqual(parseOverpass({ elements: 'x' }, southall), []);
+});
+await test('main server works first time', async () => {
+  const calls = [];
+  const list = await findGurdwaras(southall, 15, { fetch: async (u, init) => { calls.push(u); assert.equal(init.method, 'POST'); assert.ok(init.headers['User-Agent'].startsWith('SangatSaathi')); return res(200, sample); } });
+  assert.equal(list.length, 3);
+  assert.deepEqual(calls, [OVERPASS[0]]);
+});
+await test('busy main server: one retry, then the mirror', async () => {
+  const calls = [], status = [];
+  const replies = [res(429, {}), res(504, {}), res(200, sample)];
+  const list = await findGurdwaras(southall, 5, { retryDelayMs: 0, onStatus: (s) => status.push(s), fetch: async (u) => { calls.push(u); return replies.shift(); } });
+  assert.equal(list.length, 3);
+  assert.deepEqual(calls, [OVERPASS[0], OVERPASS[0], OVERPASS[1]]);
+  assert.equal(status.length, 2);
+});
+await test('retry succeeds without touching the mirror', async () => {
+  const calls = [];
+  const replies = [Promise.reject(new TypeError('Network request failed')), Promise.resolve(res(200, sample))];
+  await findGurdwaras(southall, 5, { retryDelayMs: 0, fetch: (u) => { calls.push(u); return replies.shift(); } });
+  assert.deepEqual(calls, [OVERPASS[0], OVERPASS[0]]);
+});
+await test('a server-side timeout remark counts as busy, not as none found', async () => {
+  const calls = [];
+  const replies = [res(200, { elements: [], remark: 'runtime error: Query timed out in "query" at line 1 after 31 seconds.' }), res(200, sample)];
+  const list = await findGurdwaras(southall, 5, { retryDelayMs: 0, fetch: async (u) => { calls.push(u); return replies.shift(); } });
+  assert.equal(list.length, 3);
+  assert.equal(calls.length, 2);
+});
+await test('timeout skips the retry and goes to the mirror', async () => {
+  const calls = [];
+  const hang = () => new Promise(() => {});
+  await assert.rejects(findGurdwaras(southall, 30, { timeoutMs: 20, fetch: (u) => { calls.push(u); return hang(); } }), (e) => e instanceof FinderError && e.kind === 'timeout');
+  assert.deepEqual(calls, [OVERPASS[0], OVERPASS[1]]);
+});
+await test('offline is reported as offline', async () => {
+  await assert.rejects(findGurdwaras(southall, 5, { retryDelayMs: 0, fetch: () => Promise.reject(new TypeError('Network request failed')) }), (e) => e.kind === 'offline');
+  assert.ok(errorText('offline').includes('offline'));
+});
+await test('geocoder: caches and spaces requests', async () => {
+  _resetGeocoder();
+  let clock = 1000, slept = 0, calls = 0;
+  const opts = {
+    now: () => clock, sleep: async (ms) => { slept += ms; clock += ms; },
+    fetch: async (u, init) => { calls++; assert.ok(u.includes('q=Leeds') && init.headers['User-Agent']); return res(200, [{ lat: '53.79', lon: '-1.54', name: 'Leeds', display_name: 'Leeds, West Yorkshire' }]); },
+  };
+  const g = await geocodeCity('  Leeds ', opts);
+  assert.deepEqual(g, { lat: 53.79, lon: -1.54, label: 'Leeds' });
+  await geocodeCity('leeds', opts);
+  assert.equal(calls, 1);
+  opts.fetch = async () => { calls++; return res(200, []); };
+  await assert.rejects(geocodeCity('Nowhereville', opts), (e) => e.kind === 'notfound');
+  assert.equal(calls, 2);
+  assert.ok(slept >= 1100);
+  await assert.rejects(geocodeCity(' ', opts), (e) => e.kind === 'notfound');
+});
+await test('directions and share links', () => {
+  const p = parseOverpass(sample, southall)[0];
+  assert.ok(directionsUrls(p, 'android')[0].startsWith(`geo:${p.lat},${p.lon}?q=${p.lat},${p.lon}(Sri%20Guru`));
+  assert.ok(directionsUrls(p, 'ios')[0].startsWith(`https://maps.apple.com/?daddr=${p.lat},${p.lon}`));
+  assert.ok(directionsUrls(p, 'web')[0].startsWith('https://www.openstreetmap.org/'));
+  const s = shareText(p);
+  assert.ok(s.includes('Sri Guru Singh Sabha') && s.includes('Park Avenue') && s.includes('OpenStreetMap contributors'));
+  assert.ok(!s.includes('51.5111'));
+});
+await test('saved results: label and cleaning', () => {
+  const now = new Date(2026, 9, 22, 18, 0);
+  assert.equal(savedLabel({ savedAt: new Date(2026, 9, 22, 9, 5).getTime(), label: 'Leeds', radiusKm: 15 }, now), 'Saved today at 09:05 · within 15 km of Leeds');
+  assert.ok(savedLabel({ savedAt: new Date(2026, 9, 21, 20, 0).getTime(), label: 'x', radiusKm: 5 }, now).startsWith('Saved yesterday'));
+  assert.ok(savedLabel({ savedAt: new Date(2025, 0, 3).getTime(), label: 'x', radiusKm: 5 }, now).includes('3 Jan 2025'));
+  const s = toSaved({ places: [{ id: 'n/1', name: 'A', lat: 1, lon: 2, km: 3 }, { name: 'bad' }], radiusKm: 7, savedAt: 5 });
+  assert.equal(s.places.length, 1);
+  assert.equal(s.radiusKm, 15);
+  assert.equal(toSaved(null), null);
+  assert.equal(toSaved({ places: [] }), null);
+});
+
+if (process.argv.includes('--live')) {
+  await test('live: Southall has Gurdwaras within 5 km', async () => {
+    _resetGeocoder();
+    const g = await geocodeCity('Southall');
+    const list = await findGurdwaras(g, 5, { onStatus: (s) => console.log('     ', s) });
+    console.log('     ', list.length, 'found, nearest:', list[0]?.name, formatKm(list[0]?.km ?? 0));
+    assert.ok(list.length >= 2);
+  });
+}
+console.log(`\n${n} passed`);
