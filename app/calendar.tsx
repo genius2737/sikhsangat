@@ -1,6 +1,6 @@
 import React from 'react';
 import { Text } from 'react-native';
-import { Card, H, P, Screen } from '@/ui';
+import { Card, H, P, Screen, type, useTheme } from '@/ui';
 import { useContent } from '@/content';
 
 // Dates are "MM-DD" (repeat yearly) or "YYYY-MM-DD" (one-off).
@@ -15,6 +15,7 @@ function nextOccurrence(d: string, now: Date): Date | null {
 }
 
 export default function CalendarScreen() {
+  const t = useTheme();
   const { content } = useContent();
   const now = new Date();
   const list = content.events
@@ -27,7 +28,7 @@ export default function CalendarScreen() {
       {list.length === 0 ? <P muted>No upcoming events.</P> : null}
       {list.map((e) => (
         <Card key={e.id}>
-          <Text style={{ fontWeight: '700', fontSize: 16 }}>{e.title}</Text>
+          <Text style={[type.heading, { color: t.ink }]}>{e.title}</Text>
           <P muted>{e.when!.toDateString()}</P>
           {e.note ? <P>{e.note}</P> : null}
         </Card>

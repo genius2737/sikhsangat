@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Linking, Text } from 'react-native';
 import * as Location from 'expo-location';
-import { Button, Card, H, P, Screen } from '@/ui';
+import { Button, Card, H, P, Screen, type, useTheme } from '@/ui';
 
 type Place = { id: number; name: string; lat: number; lon: number; km: number };
 const dist = (a: number, b: number, c: number, d: number) => {
@@ -11,6 +11,7 @@ const dist = (a: number, b: number, c: number, d: number) => {
 };
 
 export default function Gurdwaras() {
+  const t = useTheme();
   const [places, setPlaces] = useState<Place[] | null>(null);
   const [msg, setMsg] = useState('');
   const [busy, setBusy] = useState(false);
@@ -41,7 +42,7 @@ export default function Gurdwaras() {
       <P style={{ height: 12 }}>{''}</P>
       {places?.map((p) => (
         <Card key={p.id} onPress={() => Linking.openURL(`https://www.openstreetmap.org/?mlat=${p.lat}&mlon=${p.lon}#map=17/${p.lat}/${p.lon}`)}>
-          <Text style={{ fontWeight: '700', fontSize: 16 }}>{p.name}</Text>
+          <Text style={[type.heading, { color: t.ink }]}>{p.name}</Text>
           <P muted>{p.km.toFixed(1)} km away · tap to open map</P>
         </Card>
       ))}

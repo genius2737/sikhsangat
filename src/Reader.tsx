@@ -1,11 +1,14 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useApp } from './store';
-import { Button, Pill, useTheme } from './ui';
+import { Button, Pill, fonts, type, useTheme } from './ui';
 import type { Verse } from './api/banidb';
 
 export function Reader({ id, load }: { id: string; load: () => Promise<Verse[]> }) {
   const t = useTheme();
+  const insets = useSafeAreaInsets();
   const { state, setSetting, setProgress, toggleFav, isFav } = useApp();
   const s = state.settings;
   const [verses, setVerses] = useState<Verse[] | null>(null);
@@ -13,6 +16,7 @@ export function Reader({ id, load }: { id: string; load: () => Promise<Verse[]> 
   const [auto, setAuto] = useState(false);
   const ref = useRef<ScrollView>(null);
   const y = useRef(0);
+  const saved = isFav(id);
 
   useEffect(() => {
     let alive = true;
@@ -31,39 +35,60 @@ export function Reader({ id, load }: { id: string; load: () => Promise<Verse[]> 
     return () => clearInterval(h);
   }, [auto]);
 
+  const sub = Math.max(14, s.fontSize * 0.6);
+
   return (
-    <View style={{ flex: 1, backgroundColor: t.bg }}>
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, padding: 10 }}>
-        <Pill label="A−" onPress={() => setSetting('fontSize', Math.max(16, s.fontSize - 2))} />
-        <Pill label="A+" onPress={() => setSetting('fontSize', Math.min(48, s.fontSize + 2))} />
-        <Pill label="English" active={s.english} onPress={() => setSetting('english', !s.english)} />
-        <Pill label="Roman" active={s.translit} onPress={() => setSetting('translit', !s.translit)} />
-        <Pill label="Larivaar" active={s.larivaar} onPress={() => setSetting('larivaar', !s.larivaar)} />
-        <Pill label={auto ? 'Stop scroll' : 'Auto-scroll'} active={auto} onPress={() => setAuto(!auto)} />
-        <Pill label={isFav(id) ? '★ Saved' : '☆ Save'} active={isFav(id)} onPress={() => toggleFav(id)} />
+    <View style={{ flex: 1, backgroundColor: t.reader }}>
+      <View style={{ borderBottomWidth: 1, borderBottomColor: t.line, backgroundColor: t.bg }}>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingHorizontal: 16, paddingVertical: 10 }}>
+          <Pill label="A−" accessibilityLabel="Smaller text" onPress={() => setSetting('fontSize', Math.max(16, s.fontSize - 2))} />
+          <Pill label="A+" accessibilityLabel="Larger text" onPress={() => setSetting('fontSize', Math.min(48, s.fontSize + 2))} />
+          <Pill label="English" active={s.english} onPress={() => setSetting('english', !s.english)} />
+          <Pill label="Roman" active={s.translit} onPress={() => setSetting('translit', !s.translit)} />
+          <Pill label="Larivaar" active={s.larivaar} onPress={() => setSetting('larivaar', !s.larivaar)} />
+        </ScrollView>
       </View>
-      {err ? <View style={{ padding: 16 }}><Text style={{ color: t.ink, marginBottom: 12 }}>{err}</Text><Button title="Retry" onPress={() => load().then(setVerses).catch(() => {})} /></View> : null}
-      {!verses && !err ? <ActivityIndicator style={{ marginTop: 40 }} color={t.accent} /> : null}
+      {err ? <View style={{ padding: 20 }}><Text style={[type.body, { color: t.ink, marginBottom: 12 }]}>{err}</Text><Button title="Retry" onPress={() => load().then(setVerses).catch(() => {})} /></View> : null}
+      {!verses && !err ? <ActivityIndicator style={{ marginTop: 40 }} color={t.icon} /> : null}
       <ScrollView
         ref={ref}
         scrollEventThrottle={200}
         onScroll={(e) => { y.current = e.nativeEvent.contentOffset.y; }}
         onScrollEndDrag={() => setProgress(id, y.current)}
         onMomentumScrollEnd={() => setProgress(id, y.current)}
-        contentContainerStyle={{ padding: 16, paddingBottom: 80 }}
+        contentContainerStyle={{ paddingHorizontal: 22, paddingTop: 20, paddingBottom: 40 }}
       >
-        {verses?.length === 0 ? <Text style={{ color: t.sub }}>No text returned.</Text> : null}
+        {verses?.length === 0 ? <Text style={[type.body, { color: t.sub }]}>No text returned.</Text> : null}
         {verses?.map((v) => (
-          <Pressable key={v.id} style={{ marginBottom: 18 }}>
-            <Text style={{ color: t.ink, fontSize: s.fontSize, lineHeight: s.fontSize * 1.6, fontWeight: '600' }}>
+          <Pressable key={v.id} style={{ marginBottom: 24 }}>
+            <Text style={{ color: t.ink, fontFamily: fonts.gurmukhiBold, fontSize: s.fontSize, lineHeight: Math.round(s.fontSize * 1.75) }}>
               {s.larivaar ? v.gurmukhi.replace(/\s+/g, '') : v.gurmukhi}
             </Text>
-            {s.translit && v.translit ? <Text style={{ color: t.sub, fontSize: Math.max(14, s.fontSize * 0.6), marginTop: 4 }}>{v.translit}</Text> : null}
-            {s.english && v.english ? <Text style={{ color: t.sub, fontSize: Math.max(14, s.fontSize * 0.6), marginTop: 4 }}>{v.english}</Text> : null}
+            {s.translit && v.translit ? <Text style={{ color: t.sub, fontFamily: fonts.medium, fontSize: sub, lineHeight: Math.round(sub * 1.5), marginTop: 6 }}>{v.translit}</Text> : null}
+            {s.english && v.english ? <Text style={{ color: t.sub, fontFamily: fonts.body, fontSize: sub, lineHeight: Math.round(sub * 1.55), marginTop: 6 }}>{v.english}</Text> : null}
           </Pressable>
         ))}
-        {verses?.length ? <Text style={{ color: t.sub, fontSize: 12, marginTop: 20 }}>Text courtesy of BaniDB (banidb.com).</Text> : null}
+        {verses?.length ? <Text style={[type.small, { color: t.sub, marginTop: 20 }]}>Text courtesy of BaniDB (banidb.com).</Text> : null}
       </ScrollView>
+      <View style={{ flexDirection: 'row', gap: 10, paddingHorizontal: 16, paddingTop: 10, paddingBottom: Math.max(insets.bottom, 10), borderTopWidth: 1, borderTopColor: t.line, backgroundColor: t.bg }}>
+        <BarButton icon={auto ? 'pause' : 'play'} label={auto ? 'Stop scroll' : 'Auto-scroll'} active={auto} onPress={() => setAuto(!auto)} />
+        <BarButton icon={saved ? 'bookmark' : 'bookmark-outline'} label={saved ? 'Saved' : 'Save'} active={saved} onPress={() => toggleFav(id)} />
+      </View>
     </View>
+  );
+}
+
+function BarButton({ icon, label, active, onPress }: { icon: keyof typeof Ionicons.glyphMap; label: string; active: boolean; onPress: () => void }) {
+  const t = useTheme();
+  return (
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityState={{ selected: active }}
+      style={({ pressed }) => ({ flex: 1, minHeight: 48, borderRadius: 999, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, backgroundColor: active ? t.accent : t.card, borderWidth: 1, borderColor: active ? t.accent : t.line, opacity: pressed ? 0.85 : 1 })}
+    >
+      <Ionicons name={icon} size={18} color={active ? t.onAccent : t.icon} />
+      <Text style={[type.label, { color: active ? t.onAccent : t.ink }]}>{label}</Text>
+    </Pressable>
   );
 }

@@ -1,0 +1,218 @@
+[1mdiff --cc app.json[m
+[1mindex c0c6209,00dcac9..0000000[m
+[1m--- a/app.json[m
+[1m+++ b/app.json[m
+[36m@@@ -1,32 -1,50 +1,85 @@@[m
+[32m++<<<<<<< HEAD[m
+[32m +{[m
+[32m +  "expo": {[m
+[32m +    "name": "Sangat Saathi",[m
+[32m +    "slug": "sangat-saathi",[m
+[32m +    "scheme": "sangatsaathi",[m
+[32m +    "version": "1.0.0",[m
+[32m +    "orientation": "portrait",[m
+[32m +    "userInterfaceStyle": "automatic",[m
+[32m +    "newArchEnabled": true,[m
+[32m +    "ios": {[m
+[32m +      "supportsTablet": true,[m
+[32m +      "bundleIdentifier": "com.yourname.sangatsaathi",[m
+[32m +      "infoPlist": {[m
+[32m +        "UIBackgroundModes": ["audio"],[m
+[32m +        "NSLocationWhenInUseUsageDescription": "Used only to find Gurdwaras near you."[m
+[32m +      }[m
+[32m +    },[m
+[32m +    "android": {[m
+[32m +      "package": "com.yourname.sangatsaathi",[m
+[32m +      "permissions": ["ACCESS_COARSE_LOCATION", "ACCESS_FINE_LOCATION", "POST_NOTIFICATIONS"][m
+[32m +    },[m
+[32m +    "plugins": [[m
+[32m +      "expo-router",[m
+[32m +      "expo-audio",[m
+[32m +      ["expo-notifications", { "color": "#C26A0A" }],[m
+[32m +      ["expo-location", { "locationWhenInUsePermission": "Used only to find Gurdwaras near you." }],[m
+[32m +      "expo-font",[m
+[32m +      ["expo-splash-screen", { "backgroundColor": "#F5EFE4", "dark": { "backgroundColor": "#0C1718" } }][m
+[32m +    ],[m
+[32m +    "experiments": { "typedRoutes": false }[m
+[32m +  }[m
+[32m +}[m
+[32m++=======[m
+[32m+ {[m
+[32m+   "expo": {[m
+[32m+     "name": "Sangat Saathi",[m
+[32m+     "slug": "sangat-saathi",[m
+[32m+     "scheme": "sangatsaathi",[m
+[32m+     "version": "1.0.0",[m
+[32m+     "orientation": "portrait",[m
+[32m+     "userInterfaceStyle": "automatic",[m
+[32m+     "ios": {[m
+[32m+       "supportsTablet": true,[m
+[32m+       "bundleIdentifier": "com.yourname.sangatsaathi",[m
+[32m+       "infoPlist": {[m
+[32m+         "UIBackgroundModes": [[m
+[32m+           "audio"[m
+[32m+         ],[m
+[32m+         "NSLocationWhenInUseUsageDescription": "Used only to find Gurdwaras near you."[m
+[32m+       }[m
+[32m+     },[m
+[32m+     "android": {[m
+[32m+       "package": "com.yourname.sangatsaathi",[m
+[32m+       "permissions": [[m
+[32m+         "ACCESS_COARSE_LOCATION",[m
+[32m+         "ACCESS_FINE_LOCATION",[m
+[32m+         "POST_NOTIFICATIONS"[m
+[32m+       ][m
+[32m+     },[m
+[32m+     "plugins": [[m
+[32m+       "expo-router",[m
+[32m+       "expo-audio",[m
+[32m+       [[m
+[32m+         "expo-notifications",[m
+[32m+         {[m
+[32m+           "color": "#E08A1E"[m
+[32m+         }[m
+[32m+       ],[m
+[32m+       [[m
+[32m+         "expo-location",[m
+[32m+         {[m
+[32m+           "locationWhenInUsePermission": "Used only to find Gurdwaras near you."[m
+[32m+         }[m
+[32m+       ],[m
+[32m+       "expo-status-bar",[m
+[32m+       "expo-font",[m
+[32m+       "expo-asset"[m
+[32m+     ],[m
+[32m+     "experiments": {[m
+[32m+       "typedRoutes": false[m
+[32m+     }[m
+[32m+   }[m
+[32m+ }[m
+[32m++>>>>>>> origin/develop[m
+[1mdiff --cc app/(tabs)/_layout.tsx[m
+[1mindex 87ae629,8a65b32..0000000[m
+[1m--- a/app/(tabs)/_layout.tsx[m
+[1m+++ b/app/(tabs)/_layout.tsx[m
+[36m@@@ -1,50 -1,21 +1,58 @@@[m
+  import React from 'react';[m
+[32m++<<<<<<< HEAD[m
+[32m +import { View } from 'react-native';[m
+[32m++=======[m
+[32m+ import type { ColorValue } from 'react-native';[m
+[32m++>>>>>>> origin/develop[m
+  import { Tabs } from 'expo-router';[m
+  import { Ionicons } from '@expo/vector-icons';[m
+[31m -import { useTheme } from '@/ui';[m
+[32m +import { useSafeAreaInsets } from 'react-native-safe-area-context';[m
+[32m +import { fonts, useTheme } from '@/ui';[m
+  import { useContent } from '@/content';[m
+  [m
+  export default function TabsLayout() {[m
+    const t = useTheme();[m
+[32m +  const insets = useSafeAreaInsets();[m
+    const { on } = useContent();[m
+[32m++<<<<<<< HEAD[m
+[32m +  // Marigold pill behind the active icon; the icon itself stays navy on it for contrast.[m
+[32m +  const icon = (name: keyof typeof Ionicons.glyphMap, outline: keyof typeof Ionicons.glyphMap) => ({ focused }: { focused: boolean; color: string; size: number }) => ([m
+[32m +    <View style={{ width: 60, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center', backgroundColor: focused ? t.accent : 'transparent' }}>[m
+[32m +      <Ionicons name={focused ? name : outline} size={22} color={focused ? t.onAccent : t.sub} />[m
+[32m +    </View>[m
+[32m +  );[m
+[32m++=======[m
+[32m+   const icon = (name: keyof typeof Ionicons.glyphMap) => ({ color, size }: { color: ColorValue; size: number }) => <Ionicons name={name} color={color as string} size={size} />;[m
+[32m++>>>>>>> origin/develop[m
+    return ([m
+[31m -    <Tabs screenOptions={{ tabBarActiveTintColor: t.accent, tabBarStyle: { backgroundColor: t.card, borderTopColor: t.line }, headerStyle: { backgroundColor: t.bg }, headerTintColor: t.ink }}>[m
+[31m -      <Tabs.Screen name="index" options={{ title: 'Home', tabBarIcon: icon('home') }} />[m
+[31m -      <Tabs.Screen name="nitnem" options={{ title: 'Nitnem', tabBarIcon: icon('book'), href: on('nitnem') ? undefined : null }} />[m
+[31m -      <Tabs.Screen name="listen" options={{ title: 'Listen', tabBarIcon: icon('musical-notes'), href: on('listen') ? undefined : null }} />[m
+[31m -      <Tabs.Screen name="simran" options={{ title: 'Simran', tabBarIcon: icon('radio-button-on'), href: on('simran') ? undefined : null }} />[m
+[31m -      <Tabs.Screen name="more" options={{ title: 'More', tabBarIcon: icon('grid') }} />[m
+[32m +    <Tabs[m
+[32m +      screenOptions={{[m
+[32m +        tabBarActiveTintColor: t.ink,[m
+[32m +        tabBarInactiveTintColor: t.sub,[m
+[32m +        tabBarStyle: { backgroundColor: t.card, borderTopColor: t.line, height: 64 + Math.max(insets.bottom, 20), paddingTop: 10 },[m
+[32m +        tabBarItemStyle: { minHeight: 44 },[m
+[32m +        tabBarLabelStyle: { fontFamily: fonts.medium, fontSize: 11, marginTop: 4 },[m
+[32m +        headerStyle: { backgroundColor: t.bg },[m
+[32m +        headerShadowVisible: false,[m
+[32m +        headerTintColor: t.ink,[m
+[32m +        headerTitleStyle: { fontFamily: fonts.serif, fontSize: 18 },[m
+[32m +        sceneStyle: { backgroundColor: t.bg },[m
+[32m +      }}[m
+[32m +    >[m
+[32m +      <Tabs.Screen name="index" options={{ title: 'Home', headerShown: false, tabBarIcon: icon('home', 'home-outline') }} />[m
+[32m +      <Tabs.Screen name="nitnem" options={{ title: 'Nitnem', tabBarIcon: icon('book', 'book-outline'), href: on('nitnem') ? undefined : null }} />[m
+[32m +      <Tabs.Screen name="listen" options={{ title: 'Listen', tabBarIcon: icon('musical-notes', 'musical-notes-outline'), href: on('listen') ? undefined : null }} />[m
+[32m +      <Tabs.Screen[m
+[32m +        name="simran"[m
+[32m +        options={{[m
+[32m +          title: 'Simran',[m
+[32m +          tabBarIcon: icon('radio-button-on', 'radio-button-on-outline'),[m
+[32m +          href: on('simran') ? undefined : null,[m
+[32m +          headerStyle: { backgroundColor: t.navy },[m
+[32m +          headerTintColor: t.onNavy,[m
+[32m +        }}[m
+[32m +      />[m
+[32m +      <Tabs.Screen name="more" options={{ title: 'More', tabBarIcon: icon('grid', 'grid-outline') }} />[m
+      </Tabs>[m
+    );[m
+  }[m
+[1mdiff --cc package.json[m
+[1mindex 3e3d207,48ac6da..0000000[m
+[1m--- a/package.json[m
+[1m+++ b/package.json[m
+[36m@@@ -10,31 -10,28 +10,50 @@@[m
+      "typecheck": "tsc --noEmit"[m
+    },[m
+    "dependencies": {[m
+[32m +    "@expo-google-fonts/dm-sans": "^0.4.2",[m
+[32m +    "@expo-google-fonts/fraunces": "^0.4.1",[m
+[32m +    "@expo-google-fonts/noto-sans-gurmukhi": "^0.4.1",[m
+      "@expo/vector-icons": "^15.0.2",[m
+      "@react-native-async-storage/async-storage": "2.2.0",[m
+[32m++<<<<<<< HEAD[m
+[32m +    "expo": "~54.0.0",[m
+[32m +    "expo-audio": "~1.1.1",[m
+[32m +    "expo-constants": "~18.0.0",[m
+[32m +    "expo-font": "~14.0.12",[m
+[32m +    "expo-haptics": "~15.0.0",[m
+[32m +    "expo-keep-awake": "~15.0.0",[m
+[32m +    "expo-linking": "~8.0.0",[m
+[32m +    "expo-location": "~19.0.0",[m
+[32m +    "expo-notifications": "~0.32.0",[m
+[32m +    "expo-router": "~6.0.0",[m
+[32m +    "expo-splash-screen": "~31.0.13",[m
+[32m +    "expo-status-bar": "~3.0.0",[m
+[32m +    "react": "19.1.0",[m
+[32m +    "react-native": "0.81.5",[m
+[32m +    "react-native-safe-area-context": "~5.6.0",[m
+[32m +    "react-native-screens": "~4.16.0"[m
+[32m++=======[m
+[32m+     "expo": "^57",[m
+[32m+     "expo-asset": "~57.0.20",[m
+[32m+     "expo-audio": "~57.0.5",[m
+[32m+     "expo-constants": "~57.0.22",[m
+[32m+     "expo-font": "~57.0.4",[m
+[32m+     "expo-haptics": "~57.0.3",[m
+[32m+     "expo-keep-awake": "~57.0.2",[m
+[32m+     "expo-linking": "~57.0.13",[m
+[32m+     "expo-location": "~57.0.22",[m
+[32m+     "expo-notifications": "~57.0.23",[m
+[32m+     "expo-router": "~57.0.29",[m
+[32m+     "expo-status-bar": "~57.0.1",[m
+[32m+     "react": "19.2.3",[m
+[32m+     "react-native": "0.86.3",[m
+[32m+     "react-native-safe-area-context": "~5.7.0",[m
+[32m+     "react-native-screens": "~4.26.0"[m
+[32m++>>>>>>> origin/develop[m
+    },[m
+    "devDependencies": {[m
+[31m-     "@types/react": "~19.1.0",[m
+[31m-     "babel-preset-expo": "~54.0.12",[m
+[31m-     "typescript": "~5.9.2"[m
+[32m+     "@types/react": "~19.2.4",[m
+[32m+     "babel-preset-expo": "~57.0.0",[m
+[32m+     "typescript": "~6.0.3"[m
+    }[m
+  }[m

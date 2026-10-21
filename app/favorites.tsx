@@ -1,11 +1,13 @@
 import React from 'react';
 import { Text } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
-import { Card, H, P, Screen } from '@/ui';
+import { Card, H, P, Screen, type, useTheme, IconChip } from '@/ui';
 import { useApp } from '@/store';
 import { NITNEM } from '@/data/nitnem';
 
 export default function Favorites() {
+  const t = useTheme();
   const { state } = useApp();
   const open = (k: string) => {
     const [kind, v] = k.split(':');
@@ -18,7 +20,7 @@ export default function Favorites() {
     <Screen>
       <H>Saved</H>
       {state.favorites.length === 0 ? <P muted>Nothing saved yet. Tap “Save” inside any reader.</P> : null}
-      {state.favorites.map((k) => (<Card key={k} onPress={() => open(k)}><Text style={{ fontWeight: '700' }}>{label(k)}</Text></Card>))}
+      {state.favorites.map((k) => (<Card key={k} onPress={() => open(k)} style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}><IconChip icon="bookmark" size={36} /><Text style={[type.heading, { color: t.ink, flex: 1 }]}>{label(k)}</Text><Ionicons name="chevron-forward" size={18} color={t.sub} /></Card>))}
     </Screen>
   );
 }

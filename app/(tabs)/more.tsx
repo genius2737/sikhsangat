@@ -1,24 +1,44 @@
 import React from 'react';
-import { Row, Screen, Tile, H } from '@/ui';
+import { Pressable, Text, View } from 'react-native';
+import { Href, router } from 'expo-router';
+import { IconChip, IconName, ListGroup, ListItem, Screen, SectionTitle, type, useTheme } from '@/ui';
 import { useContent } from '@/content';
+
+function FeatureCard({ icon, label, detail, href, tone }: { icon: IconName; label: string; detail: string; href: Href; tone?: 'sand' | 'mint' }) {
+  const t = useTheme();
+  return (
+    <Pressable
+      onPress={() => router.push(href)}
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      style={({ pressed }) => ({ width: '48%', minHeight: 132, borderRadius: 20, borderWidth: 1, borderColor: t.line, backgroundColor: t.card, padding: 16, opacity: pressed ? 0.85 : 1 })}
+    >
+      <IconChip icon={icon} tone={tone} />
+      <Text style={[type.heading, { color: t.ink, marginTop: 12 }]}>{label}</Text>
+      <Text style={[type.small, { color: t.sub }]}>{detail}</Text>
+    </Pressable>
+  );
+}
 
 export default function More() {
   const { on } = useContent();
   return (
     <Screen>
-      <H>More</H>
-      <Row>
-        {on('sggs') ? <Tile icon="library" label="Guru Granth Sahib" href="/sggs" /> : null}
-        {on('hukamnama') ? <Tile icon="sunny" label="Hukamnama" href="/hukamnama" /> : null}
-        {on('sakhis') ? <Tile icon="chatbubbles" label="Sakhis" href="/sakhis" /> : null}
-        {on('gurus') ? <Tile icon="people" label="Gurus" href="/gurus" /> : null}
-        {on('calendar') ? <Tile icon="calendar" label="Calendar" href="/calendar" /> : null}
-        {on('gurdwaras') ? <Tile icon="location" label="Gurdwaras" href="/gurdwaras" /> : null}
-        {on('gurmukhi') ? <Tile icon="text" label="Gurmukhi" href="/gurmukhi" /> : null}
-        {on('names') ? <Tile icon="happy" label="Baby names" href="/names" /> : null}
-        <Tile icon="star" label="Saved" href="/favorites" />
-        <Tile icon="settings" label="Settings" href="/settings" />
-      </Row>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 12 }}>
+        {on('sggs') ? <FeatureCard icon="library" label="Guru Granth Sahib" detail="Read by Ang" href="/sggs" /> : null}
+        {on('hukamnama') ? <FeatureCard icon="sunny" label="Hukamnama" detail="Today's message" href="/hukamnama" /> : null}
+        {on('sakhis') ? <FeatureCard icon="chatbubbles" label="Sakhis" detail="Stories to learn from" href="/sakhis" tone="mint" /> : null}
+        {on('gurus') ? <FeatureCard icon="people" label="Gurus" detail="The ten Gurus" href="/gurus" tone="mint" /> : null}
+        {on('calendar') ? <FeatureCard icon="calendar" label="Calendar" detail="Gurpurabs and days" href="/calendar" /> : null}
+        {on('gurdwaras') ? <FeatureCard icon="location" label="Gurdwaras" detail="Find one nearby" href="/gurdwaras" /> : null}
+        {on('gurmukhi') ? <FeatureCard icon="text" label="Gurmukhi" detail="Learn the letters" href="/gurmukhi" tone="mint" /> : null}
+        {on('names') ? <FeatureCard icon="happy" label="Baby names" detail="Names and meanings" href="/names" tone="mint" /> : null}
+      </View>
+      <SectionTitle title="Your app" />
+      <ListGroup>
+        <ListItem icon="bookmark" label="Saved" detail="Banis and Angs you saved" href="/favorites" />
+        <ListItem icon="settings" label="Settings" detail="Reading, appearance, reminders" href="/settings" />
+      </ListGroup>
     </Screen>
   );
 }

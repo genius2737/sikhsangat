@@ -1,18 +1,41 @@
-import React from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View, ViewStyle } from 'react-native';
+import React, { createContext, useCallback, useContext } from 'react';
+import { Pressable, ScrollView, StyleProp, StyleSheet, Text, TextStyle, View, ViewStyle } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { Href, router } from 'expo-router';
+import { Href, router, useFocusEffect } from 'expo-router';
+import { setStatusBarStyle } from 'expo-status-bar';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import {
+  Fraunces_400Regular_Italic,
+  Fraunces_600SemiBold,
+  Fraunces_700Bold,
+} from '@expo-google-fonts/fraunces';
+import { DMSans_400Regular, DMSans_500Medium, DMSans_700Bold } from '@expo-google-fonts/dm-sans';
+import {
+  NotoSansGurmukhi_400Regular,
+  NotoSansGurmukhi_600SemiBold,
+} from '@expo-google-fonts/noto-sans-gurmukhi';
 import { useApp } from './store';
 
+// ---------- Colour tokens ----------
+// Keys up to onPrimary are the original palette shape; keep them, other screens use them.
 export const light = {
-  bg: '#F7F1E5',
+  bg: '#F5EFE4',
   card: '#FFFFFF',
-  ink: '#1B2A2B',
-  sub: '#5E6B6C',
-  line: '#E6DCC8',
-  primary: '#0F3D3E',
-  accent: '#E08A1E',
+  ink: '#12303F',
+  sub: '#4F6470',
+  line: '#E4DAC8',
+  primary: '#12303F',
+  accent: '#F2B134',
   onPrimary: '#FFFFFF',
+  reader: '#FBF7EE',
+  icon: '#C26A0A', // deep marigold, icons only (not body text)
+  onAccent: '#12303F',
+  mint: '#E3EEEB',
+  sand: '#FCE9C4',
+  navy: '#12303F', // hero blocks (Hukamnama card, Sakhi header, Simran)
+  onNavy: '#F5EFE4',
+  onNavySub: '#C3CED3',
+  track: '#E4DAC8',
 };
 export const dark: typeof light = {
   bg: '#0C1718',
@@ -20,9 +43,18 @@ export const dark: typeof light = {
   ink: '#F2EBDD',
   sub: '#9DB0B1',
   line: '#22393D',
-  primary: '#E08A1E',
-  accent: '#F2B45E',
+  primary: '#F2B134',
+  accent: '#F2B134',
   onPrimary: '#0C1718',
+  reader: '#0F1D1F',
+  icon: '#F2B134',
+  onAccent: '#12303F',
+  mint: '#1B3532',
+  sand: '#3A2F17',
+  navy: '#12303F',
+  onNavy: '#F2EBDD',
+  onNavySub: '#B5C4C6',
+  track: '#22393D',
 };
 export type Palette = typeof light;
 
@@ -31,81 +63,270 @@ export function useTheme(): Palette {
   return state.settings.dark ? dark : light;
 }
 
-export function Screen({ children, padded = true }: { children: React.ReactNode; padded?: boolean }) {
+// For screens with a navy top (Simran, Sakhis): light status bar while focused, restored on leave.
+export function useLightStatusBar() {
+  const { state } = useApp();
+  const dark = state.settings.dark;
+  useFocusEffect(useCallback(() => {
+    setStatusBarStyle('light');
+    return () => setStatusBarStyle(dark ? 'light' : 'dark');
+  }, [dark]));
+}
+
+// ---------- Typography ----------
+// Pass to useFonts() in app/_layout.tsx. Custom families carry their own weight, so never add fontWeight.
+export const appFonts = {
+  Fraunces_400Regular_Italic,
+  Fraunces_600SemiBold,
+  Fraunces_700Bold,
+  DMSans_400Regular,
+  DMSans_500Medium,
+  DMSans_700Bold,
+  NotoSansGurmukhi_400Regular,
+  NotoSansGurmukhi_600SemiBold,
+};
+
+export const fonts = {
+  serif: 'Fraunces_600SemiBold',
+  serifBold: 'Fraunces_700Bold',
+  serifItalic: 'Fraunces_400Regular_Italic',
+  body: 'DMSans_400Regular',
+  medium: 'DMSans_500Medium',
+  bold: 'DMSans_700Bold',
+  gurmukhi: 'NotoSansGurmukhi_400Regular',
+  gurmukhiBold: 'NotoSansGurmukhi_600SemiBold',
+};
+
+export const type = {
+  display: { fontFamily: fonts.serifBold, fontSize: 30, lineHeight: 36 },
+  title: { fontFamily: fonts.serif, fontSize: 22, lineHeight: 28 },
+  heading: { fontFamily: fonts.serif, fontSize: 18, lineHeight: 24 },
+  body: { fontFamily: fonts.body, fontSize: 15, lineHeight: 22 },
+  bodyStrong: { fontFamily: fonts.bold, fontSize: 15, lineHeight: 22 },
+  label: { fontFamily: fonts.medium, fontSize: 14, lineHeight: 18 },
+  small: { fontFamily: fonts.body, fontSize: 13, lineHeight: 18 },
+  overline: { fontFamily: fonts.bold, fontSize: 11, lineHeight: 14, letterSpacing: 1.2 },
+  gurmukhi: { fontFamily: fonts.gurmukhi, fontSize: 20, lineHeight: 34 },
+} satisfies Record<string, TextStyle>;
+
+export type TypeVariant = keyof typeof type;
+const GURMUKHI = /[਀-੿]/;
+export const hasGurmukhi = (s: unknown) => typeof s === 'string' && GURMUKHI.test(s);
+
+// Typography helper: a variant's style, switching to Noto Sans Gurmukhi when the text is Gurmukhi.
+export function typo(variant: TypeVariant, text?: unknown): TextStyle {
+  const base = type[variant];
+  if (!hasGurmukhi(text)) return base;
+  const strong = variant === 'display' || variant === 'title' || variant === 'heading' || variant === 'bodyStrong';
+  return { ...base, fontFamily: strong ? fonts.gurmukhiBold : fonts.gurmukhi, lineHeight: Math.round(base.fontSize * 1.6) };
+}
+
+// Text on a navy surface reads in cream; Card tone="navy" sets this for its children.
+const OnNavy = createContext(false);
+function useInk() {
   const t = useTheme();
+  const navy = useContext(OnNavy);
+  return navy ? { ink: t.onNavy, sub: t.onNavySub } : { ink: t.ink, sub: t.sub };
+}
+
+// ---------- Layout ----------
+export function Screen({ children, padded = true, top, bg, style }: { children: React.ReactNode; padded?: boolean; top?: boolean; bg?: string; style?: StyleProp<ViewStyle> }) {
+  const t = useTheme();
+  const insets = useSafeAreaInsets();
   return (
-    <ScrollView style={{ flex: 1, backgroundColor: t.bg }} contentContainerStyle={padded ? { padding: 16, paddingBottom: 48 } : undefined}>
+    <ScrollView
+      style={{ flex: 1, backgroundColor: bg ?? t.bg }}
+      contentContainerStyle={[padded ? { padding: 20, paddingBottom: 48 } : undefined, top ? { paddingTop: insets.top + 12 } : undefined, style]}
+    >
       {children}
     </ScrollView>
   );
 }
 
-export function Card({ children, style, onPress }: { children: React.ReactNode; style?: ViewStyle; onPress?: () => void }) {
+export type Tone = 'default' | 'navy' | 'mint' | 'sand';
+
+export function Card({ children, style, onPress, tone = 'default', accessibilityLabel }: { children: React.ReactNode; style?: StyleProp<ViewStyle>; onPress?: () => void; tone?: Tone; accessibilityLabel?: string }) {
   const t = useTheme();
-  const body = (
-    <View style={[styles.card, { backgroundColor: t.card, borderColor: t.line }, style]}>{children}</View>
+  const surface =
+    tone === 'navy' ? { backgroundColor: t.navy, borderColor: t.navy }
+    : tone === 'mint' ? { backgroundColor: t.mint, borderColor: t.mint }
+    : tone === 'sand' ? { backgroundColor: t.sand, borderColor: t.sand }
+    : { backgroundColor: t.card, borderColor: t.line };
+  const inner = <OnNavy.Provider value={tone === 'navy'}>{children}</OnNavy.Provider>;
+  if (!onPress) return <View style={[styles.card, surface, style]}>{inner}</View>;
+  return (
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={accessibilityLabel}
+      style={({ pressed }) => [styles.card, surface, style, pressed && styles.pressed]}
+    >
+      {inner}
+    </Pressable>
   );
-  return onPress ? <Pressable onPress={onPress}>{body}</Pressable> : body;
 }
 
-export function H({ children }: { children: React.ReactNode }) {
-  const t = useTheme();
-  return <Text style={[styles.h, { color: t.ink }]}>{children}</Text>;
+export function H({ children, style }: { children: React.ReactNode; style?: StyleProp<TextStyle> }) {
+  const c = useInk();
+  return <Text accessibilityRole="header" style={[styles.h, typo('title', children), { color: c.ink }, style]}>{children}</Text>;
 }
 
 export function P({ children, muted, style }: { children: React.ReactNode; muted?: boolean; style?: object }) {
-  const t = useTheme();
-  return <Text style={[{ color: muted ? t.sub : t.ink, fontSize: 15, lineHeight: 22 }, style]}>{children}</Text>;
+  const c = useInk();
+  return <Text style={[typo('body', children), { color: muted ? c.sub : c.ink }, style]}>{children}</Text>;
 }
 
-export function Tile({ icon, label, href, onPress }: { icon: keyof typeof Ionicons.glyphMap; label: string; href?: Href; onPress?: () => void }) {
+// Any Gurmukhi text: Noto Sans Gurmukhi with room for matras above and below.
+export function GText({ children, size = 20, bold, muted, style }: { children: React.ReactNode; size?: number; bold?: boolean; muted?: boolean; style?: StyleProp<TextStyle> }) {
+  const c = useInk();
+  return (
+    <Text style={[{ fontFamily: bold ? fonts.gurmukhiBold : fonts.gurmukhi, fontSize: size, lineHeight: Math.round(size * 1.6), color: muted ? c.sub : c.ink }, style]}>
+      {children}
+    </Text>
+  );
+}
+
+export function SectionTitle({ title, action, onAction }: { title: string; action?: string; onAction?: () => void }) {
+  const t = useTheme();
+  return (
+    <View style={styles.section}>
+      <Text accessibilityRole="header" style={[type.heading, { color: t.ink, flex: 1 }]}>{title}</Text>
+      {action && onAction ? (
+        <Pressable onPress={onAction} accessibilityRole="button" hitSlop={8} style={styles.sectionAction}>
+          <Text style={[type.label, { color: t.ink }]}>{action}</Text>
+          <Ionicons name="chevron-forward" size={16} color={t.icon} />
+        </Pressable>
+      ) : null}
+    </View>
+  );
+}
+
+export type IconName = keyof typeof Ionicons.glyphMap;
+
+export function IconChip({ icon, tone = 'sand', size = 44 }: { icon: IconName; tone?: 'sand' | 'mint' | 'navy' | 'accent'; size?: number }) {
+  const t = useTheme();
+  const bg = tone === 'mint' ? t.mint : tone === 'navy' ? t.navy : tone === 'accent' ? t.accent : t.sand;
+  const fg = tone === 'navy' ? t.accent : tone === 'accent' ? t.onAccent : t.icon;
+  return (
+    <View style={{ width: size, height: size, borderRadius: size * 0.32, backgroundColor: bg, alignItems: 'center', justifyContent: 'center' }}>
+      <Ionicons name={icon} size={Math.round(size * 0.5)} color={fg} />
+    </View>
+  );
+}
+
+export function Tile({ icon, label, href, onPress }: { icon: IconName; label: string; href?: Href; onPress?: () => void }) {
   const t = useTheme();
   return (
     <Pressable
       onPress={onPress ?? (() => href && router.push(href))}
-      style={[styles.tile, { backgroundColor: t.card, borderColor: t.line }]}
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      style={({ pressed }) => [styles.tile, { backgroundColor: t.card, borderColor: t.line }, pressed && styles.pressed]}
     >
-      <Ionicons name={icon} size={26} color={t.accent} />
-      <Text style={{ color: t.ink, marginTop: 8, fontWeight: '600', textAlign: 'center' }}>{label}</Text>
+      <IconChip icon={icon} />
+      <Text numberOfLines={2} style={[type.label, { color: t.ink, marginTop: 10, textAlign: 'center' }]}>{label}</Text>
     </Pressable>
   );
 }
 
-export function Button({ title, onPress, tone = 'primary' }: { title: string; onPress: () => void; tone?: 'primary' | 'ghost' }) {
+export function Button({ title, onPress, tone = 'primary', icon, style }: { title: string; onPress: () => void; tone?: 'primary' | 'ghost' | 'accent'; icon?: IconName; style?: StyleProp<ViewStyle> }) {
   const t = useTheme();
+  const navy = useContext(OnNavy);
+  const look =
+    tone === 'accent' ? { bg: t.accent, fg: t.onAccent, border: t.accent }
+    : tone === 'ghost' ? { bg: 'transparent', fg: navy ? t.onNavy : t.ink, border: navy ? t.onNavySub : t.line }
+    : { bg: t.primary, fg: t.onPrimary, border: t.primary };
   return (
     <Pressable
       onPress={onPress}
-      style={[
-        styles.btn,
-        tone === 'primary' ? { backgroundColor: t.primary } : { borderWidth: 1, borderColor: t.line },
-      ]}
+      accessibilityRole="button"
+      style={({ pressed }) => [styles.btn, { backgroundColor: look.bg, borderColor: look.border }, style, pressed && styles.pressed]}
     >
-      <Text style={{ color: tone === 'primary' ? t.onPrimary : t.ink, fontWeight: '700' }}>{title}</Text>
+      <Text style={[type.bodyStrong, { color: look.fg }]}>{title}</Text>
+      {icon ? <Ionicons name={icon} size={18} color={look.fg} /> : null}
     </Pressable>
   );
 }
 
-export function Pill({ label, active, onPress }: { label: string; active?: boolean; onPress: () => void }) {
+export function Pill({ label, active, onPress, icon, accessibilityLabel }: { label: string; active?: boolean; onPress: () => void; icon?: IconName; accessibilityLabel?: string }) {
   const t = useTheme();
+  const fg = active ? t.onPrimary : t.ink;
   return (
     <Pressable
       onPress={onPress}
-      style={[styles.pill, { backgroundColor: active ? t.primary : t.card, borderColor: t.line }]}
+      accessibilityRole="button"
+      accessibilityState={{ selected: !!active }}
+      accessibilityLabel={accessibilityLabel}
+      style={({ pressed }) => [styles.pill, { backgroundColor: active ? t.primary : t.card, borderColor: active ? t.primary : t.line }, pressed && styles.pressed]}
     >
-      <Text style={{ color: active ? t.onPrimary : t.ink, fontWeight: '600' }}>{label}</Text>
+      {icon ? <Ionicons name={icon} size={16} color={active ? fg : t.icon} /> : null}
+      {label ? <Text style={[type.label, { color: fg }]}>{label}</Text> : null}
     </Pressable>
   );
 }
 
-export function Row({ children }: { children: React.ReactNode }) {
-  return <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>{children}</View>;
+export function Row({ children, gap = 10, style }: { children: React.ReactNode; gap?: number; style?: StyleProp<ViewStyle> }) {
+  return <View style={[{ flexDirection: 'row', flexWrap: 'wrap', gap }, style]}>{children}</View>;
 }
+
+// Grouped list (settings-style rows inside one card).
+export function ListGroup({ children }: { children: React.ReactNode }) {
+  const t = useTheme();
+  const items = React.Children.toArray(children).filter(Boolean);
+  return (
+    <View style={[styles.card, { backgroundColor: t.card, borderColor: t.line, padding: 0, overflow: 'hidden' }]}>
+      {items.map((c, i) => (
+        <View key={i} style={i > 0 ? { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: t.line } : undefined}>{c}</View>
+      ))}
+    </View>
+  );
+}
+
+export function ListItem({ icon, label, detail, href, onPress, right }: { icon?: IconName; label: string; detail?: string; href?: Href; onPress?: () => void; right?: React.ReactNode }) {
+  const t = useTheme();
+  const press = onPress ?? (href ? () => router.push(href) : undefined);
+  const body = (
+    <>
+      {icon ? <IconChip icon={icon} size={36} /> : null}
+      <View style={{ flex: 1 }}>
+        <Text style={[typo('label', label), { color: t.ink, fontSize: 16 }]}>{label}</Text>
+        {detail ? <Text style={[type.small, { color: t.sub }]}>{detail}</Text> : null}
+      </View>
+      {right ?? (press ? <Ionicons name="chevron-forward" size={18} color={t.sub} /> : null)}
+    </>
+  );
+  if (!press) return <View style={styles.item}>{body}</View>;
+  return (
+    <Pressable onPress={press} accessibilityRole="button" accessibilityLabel={label} style={({ pressed }) => [styles.item, pressed && { backgroundColor: t.bg }]}>
+      {body}
+    </Pressable>
+  );
+}
+
+export function ProgressBar({ value, color, track }: { value: number; color?: string; track?: string }) {
+  const t = useTheme();
+  const pct = Math.max(0, Math.min(1, value || 0));
+  return (
+    <View style={{ height: 8, borderRadius: 4, backgroundColor: track ?? t.track, overflow: 'hidden' }} accessibilityRole="progressbar" accessibilityValue={{ min: 0, max: 100, now: Math.round(pct * 100) }}>
+      <View style={{ width: `${pct * 100}%`, height: '100%', borderRadius: 4, backgroundColor: color ?? t.accent }} />
+    </View>
+  );
+}
+
+// "3 min read" at about 200 words a minute, never less than one.
+export const readingTime = (text = '') => `${Math.max(1, Math.round(text.trim().split(/\s+/).length / 200))} min read`;
+
+export const radius = { card: 20, chip: 14, pill: 999 };
+export const MIN_TOUCH = 44;
 
 const styles = StyleSheet.create({
-  card: { borderRadius: 16, borderWidth: 1, padding: 16, marginBottom: 12 },
-  h: { fontSize: 20, fontWeight: '800', marginBottom: 10, marginTop: 6 },
-  tile: { width: '31%', aspectRatio: 1, borderRadius: 16, borderWidth: 1, alignItems: 'center', justifyContent: 'center', padding: 6 },
-  btn: { paddingVertical: 12, paddingHorizontal: 18, borderRadius: 12, alignItems: 'center' },
-  pill: { paddingVertical: 8, paddingHorizontal: 14, borderRadius: 999, borderWidth: 1 },
+  card: { borderRadius: radius.card, borderWidth: 1, padding: 16, marginBottom: 12 },
+  pressed: { opacity: 0.85 },
+  h: { marginBottom: 12, marginTop: 4 },
+  section: { flexDirection: 'row', alignItems: 'center', marginTop: 12, marginBottom: 10, minHeight: MIN_TOUCH },
+  sectionAction: { flexDirection: 'row', alignItems: 'center', gap: 2, minHeight: MIN_TOUCH, paddingLeft: 12 },
+  tile: { width: '31%', minHeight: 112, borderRadius: radius.card, borderWidth: 1, alignItems: 'center', justifyContent: 'center', padding: 10 },
+  btn: { minHeight: 48, paddingHorizontal: 22, borderRadius: radius.pill, borderWidth: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
+  pill: { minHeight: MIN_TOUCH, minWidth: MIN_TOUCH, paddingHorizontal: 16, borderRadius: radius.pill, borderWidth: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 },
+  item: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 56, paddingHorizontal: 16, paddingVertical: 10 },
 });

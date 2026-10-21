@@ -1,13 +1,13 @@
 import React from 'react';
 import { Alert, Switch, Text, View } from 'react-native';
-import { Card, H, P, Pill, Row, Screen, useTheme } from '@/ui';
+import { Card, H, P, Pill, Row, Screen, useTheme, type } from '@/ui';
 import { useApp } from '@/store';
 import { useContent, API_URL } from '@/content';
 import { setHukamReminder } from '@/notifications';
 
 function Toggle({ label, value, onChange }: { label: string; value: boolean; onChange: (v: boolean) => void }) {
   const t = useTheme();
-  return (<View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: 8 }}><Text style={{ color: t.ink, fontSize: 16 }}>{label}</Text><Switch value={value} onValueChange={onChange} /></View>);
+  return (<View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', minHeight: 48, gap: 12 }}><Text style={[type.body, { color: t.ink, fontSize: 16, flex: 1 }]}>{label}</Text><Switch value={value} onValueChange={onChange} accessibilityLabel={label} trackColor={{ false: t.line, true: t.accent }} thumbColor={value ? t.onAccent : t.sub} ios_backgroundColor={t.line} /></View>);
 }
 
 export default function Settings() {
@@ -32,12 +32,12 @@ export default function Settings() {
       <H>Daily Hukamnama reminder</H>
       <Card>
         <Toggle label={`Remind me at ${String(s.reminderHour).padStart(2, '0')}:${String(s.reminderMinute).padStart(2, '0')}`} value={s.hukamReminder} onChange={reminder} />
-        <Row>
+        <Row style={{ marginTop: 8 }}>
           {[5, 6, 7, 8].map((h) => (<Pill key={h} label={`${h}:00`} active={s.reminderHour === h} onPress={() => { setSetting('reminderHour', h); if (s.hukamReminder) setHukamReminder(true, h, s.reminderMinute); }} />))}
         </Row>
       </Card>
       <H>Simran goal</H>
-      <Row>{[11, 108, 324, 1008].map((n) => (<Pill key={n} label={String(n)} active={s.simranGoal === n} onPress={() => setSetting('simranGoal', n)} />))}</Row>
+      <Row style={{ marginBottom: 8 }}>{[11, 108, 324, 1008].map((n) => (<Pill key={n} label={String(n)} active={s.simranGoal === n} onPress={() => setSetting('simranGoal', n)} />))}</Row>
       <H>Content</H>
       <Card onPress={refresh}>
         <P>{API_URL ? (online ? 'Connected. Tap to refresh.' : 'Server unreachable. Using saved content. Tap to retry.') : 'No server configured. Using built-in content.'}</P>

@@ -30,7 +30,7 @@
       [
         "expo-notifications",
         {
-          "color": "#E08A1E"
+          "color": "#C26A0A"
         }
       ],
       [
@@ -39,8 +39,16 @@
           "locationWhenInUsePermission": "Used only to find Gurdwaras near you."
         }
       ],
-      "expo-status-bar",
       "expo-font",
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#F5EFE4",
+          "dark": {
+            "backgroundColor": "#0C1718"
+          }
+        }
+      ],
       "expo-asset"
     ],
     "experiments": {
