@@ -6,10 +6,11 @@ import { useApp } from './store';
 import { Button, Pill, fonts, type, useTheme } from './ui';
 import type { Verse } from './api/banidb';
 
-export function Reader({ id, load }: { id: string; load: () => Promise<Verse[]> }) {
+// `header` renders above the first verse and scrolls with the text (e.g. the Hukamnama date and Ang).
+export function Reader({ id, load, header }: { id: string; load: () => Promise<Verse[]>; header?: React.ReactNode }) {
   const t = useTheme();
   const insets = useSafeAreaInsets();
-  const { state, setSetting, setProgress, toggleFav, isFav } = useApp();
+  const { state, setSetting, setProgress, markRead, toggleFav, isFav } = useApp();
   const s = state.settings;
   const [verses, setVerses] = useState<Verse[] | null>(null);
   const [err, setErr] = useState('');
@@ -18,14 +19,16 @@ export function Reader({ id, load }: { id: string; load: () => Promise<Verse[]> 
   const y = useRef(0);
   const saved = isFav(id);
 
+  const [attempt, setAttempt] = useState(0);
   useEffect(() => {
     let alive = true;
     setVerses(null); setErr('');
     load().then((v) => alive && setVerses(v)).catch(() => alive && setErr('Could not load. Check your connection and try again.'));
     return () => { alive = false; };
-  }, [id]);
+  }, [id, attempt]);
 
   useEffect(() => {
+    if (verses?.length) markRead(id);
     if (verses && state.progress[id]) setTimeout(() => ref.current?.scrollTo({ y: state.progress[id], animated: false }), 50);
   }, [verses]);
 
@@ -48,7 +51,7 @@ export function Reader({ id, load }: { id: string; load: () => Promise<Verse[]> 
           <Pill label="Larivaar" active={s.larivaar} onPress={() => setSetting('larivaar', !s.larivaar)} />
         </ScrollView>
       </View>
-      {err ? <View style={{ padding: 20 }}><Text style={[type.body, { color: t.ink, marginBottom: 12 }]}>{err}</Text><Button title="Retry" onPress={() => load().then(setVerses).catch(() => {})} /></View> : null}
+      {err ? <View style={{ padding: 20 }}><Text style={[type.body, { color: t.ink, marginBottom: 12 }]}>{err}</Text><Button title="Retry" onPress={() => setAttempt((n) => n + 1)} /></View> : null}
       {!verses && !err ? <ActivityIndicator style={{ marginTop: 40 }} color={t.icon} /> : null}
       <ScrollView
         ref={ref}
@@ -58,6 +61,7 @@ export function Reader({ id, load }: { id: string; load: () => Promise<Verse[]> 
         onMomentumScrollEnd={() => setProgress(id, y.current)}
         contentContainerStyle={{ paddingHorizontal: 22, paddingTop: 20, paddingBottom: 40 }}
       >
+        {verses && header ? header : null}
         {verses?.length === 0 ? <Text style={[type.body, { color: t.sub }]}>No text returned.</Text> : null}
         {verses?.map((v) => (
           <Pressable key={v.id} style={{ marginBottom: 24 }}>

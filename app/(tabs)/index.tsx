@@ -9,6 +9,18 @@ import { NITNEM } from '@/data/nitnem';
 
 const greeting = (h: number) => (h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening');
 
+// "Read 5 min ago", "Read yesterday", "Read 12 Oct"
+function readAgo(at: number) {
+  const min = Math.round((Date.now() - at) / 60000);
+  if (min < 1) return 'Read just now';
+  if (min < 60) return `Read ${min} min ago`;
+  const days = Math.round((new Date().setHours(0, 0, 0, 0) - new Date(at).setHours(0, 0, 0, 0)) / 86400000);
+  if (days === 0) return `Read ${Math.round(min / 60)} h ago`;
+  if (days === 1) return 'Read yesterday';
+  if (days < 7) return `Read ${days} days ago`;
+  return 'Read ' + new Date(at).toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
+}
+
 export default function Home() {
   const t = useTheme();
   const { content, on } = useContent();
@@ -19,9 +31,14 @@ export default function Home() {
   const notes = content.announcements.filter((a) => a.active !== 'no');
   const today = new Date();
 
-  // Continue reading: the latest Nitnem bani with saved progress (store has no timestamps, so insertion order).
-  const lastBani = Object.keys(state.progress).filter((k) => k.startsWith('bani:')).pop();
-  const bani = NITNEM.find((b) => 'bani:' + b.id === lastBani) ?? NITNEM[0];
+  // Continue reading: the Nitnem bani read most recently. Progress saved before lastRead existed has no time,
+  // so fall back to the last bani with saved progress (insertion order) and show no time.
+  const lastBani = NITNEM.map((b) => ({ b, at: state.lastRead['bani:' + b.id] ?? 0 }))
+    .filter((x) => x.at > 0)
+    .sort((x, y) => y.at - x.at)[0];
+  const oldKey = Object.keys(state.progress).filter((k) => k.startsWith('bani:')).pop();
+  const oldBani = NITNEM.find((b) => 'bani:' + b.id === oldKey);
+  const bani = lastBani?.b ?? oldBani ?? NITNEM[0];
   const openBani = () => router.push({ pathname: '/bani/[id]', params: { id: String(bani.id), title: bani.title } });
   const showSimran = on('simran');
   const showContinue = on('nitnem') && !!bani;
@@ -70,10 +87,11 @@ export default function Home() {
             </Card>
           ) : null}
           {showContinue ? (
-            <Card style={{ flex: 1 }} onPress={openBani} accessibilityLabel={`Continue reading ${bani.title}`}>
+            <Card style={{ flex: 1 }} onPress={openBani} accessibilityLabel={`${lastBani || oldBani ? 'Continue' : 'Start'} reading ${bani.title}${lastBani ? ', ' + readAgo(lastBani.at) : ''}`}>
               <IconChip icon="bookmark" size={36} />
-              <Text style={[type.label, { color: t.sub, marginTop: 10 }]}>{lastBani ? 'Continue reading' : 'Start reading'}</Text>
+              <Text style={[type.label, { color: t.sub, marginTop: 10 }]}>{lastBani || oldBani ? 'Continue reading' : 'Start reading'}</Text>
               <Text numberOfLines={2} style={[type.heading, { color: t.ink, marginTop: 4 }]}>{bani.title}</Text>
+              {lastBani ? <Text style={[type.small, { color: t.sub, marginTop: 2 }]}>{readAgo(lastBani.at)}</Text> : null}
             </Card>
           ) : null}
         </View>

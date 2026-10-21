@@ -3,7 +3,13 @@ import { Text, View } from 'react-native';
 import { Stack } from 'expo-router';
 import { Reader } from '@/Reader';
 import { getHukamnamaWithMeta, localDate, type HukamnamaMeta } from '@/api/banidb';
-import { useTheme } from '@/ui';
+import { type, useTheme } from '@/ui';
+
+// "Wednesday, 21 October · Ang 646" from BaniDB's 'YYYY-MM-DD' (read as a local date, not UTC).
+const longDate = (d: string) => {
+  const [y, m, day] = d.split('-').map(Number);
+  return new Date(y, m - 1, day).toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' });
+};
 
 export default function Hukamnama() {
   const t = useTheme();
@@ -11,17 +17,17 @@ export default function Hukamnama() {
   const load = useCallback(() => getHukamnamaWithMeta().then((m) => { setMeta(m); return m.verses; }), []);
   // An older saved copy means the download failed (offline) and we are showing the last one we have.
   const stale = !!meta?.fromCache && !!meta.date && meta.date < localDate();
-  const info = meta ? [meta.date, meta.ang ? 'Ang ' + meta.ang : null].filter(Boolean).join(' · ') : '';
+  const info = meta ? [meta.date ? longDate(meta.date) : null, meta.ang ? 'Ang ' + meta.ang : null].filter(Boolean).join(' · ') : '';
+  const header = info || stale ? (
+    <View style={{ marginBottom: 20 }}>
+      {info ? <Text style={[type.overline, { color: t.sub }]}>{info.toUpperCase()}</Text> : null}
+      {stale ? <Text style={[type.small, { color: t.sub, marginTop: 6 }]}>Offline: showing the last saved Hukamnama.</Text> : null}
+    </View>
+  ) : null;
   return (
     <View style={{ flex: 1, backgroundColor: t.bg }}>
       <Stack.Screen options={{ title: 'Hukamnama' }} />
-      {info || stale ? (
-        <View style={{ paddingHorizontal: 16, paddingTop: 8 }}>
-          {info ? <Text style={{ color: t.sub, fontSize: 13 }}>{info}</Text> : null}
-          {stale ? <Text style={{ color: t.sub, fontSize: 13 }}>Offline: showing the last saved Hukamnama.</Text> : null}
-        </View>
-      ) : null}
-      <Reader id={'hukamnama:' + localDate()} load={load} />
+      <Reader id={'hukamnama:' + localDate()} load={load} header={header} />
     </View>
   );
 }

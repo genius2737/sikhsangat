@@ -45,7 +45,7 @@ function toVerse(raw, i = 0) {
 
 function nitnemIds() {
   const src = fs.readFileSync(path.join(__dirname, '..', 'src', 'data', 'nitnem.ts'), 'utf8');
-  return [...src.matchAll(/id:\s*(\d+),\s*token:\s*'([^']+)',\s*title:\s*'([^']+)'/g)].map((m) => ({ id: +m[1], token: m[2], title: m[3] }));
+  return [...src.matchAll(/id:\s*(\d+),\s*token:\s*'([^']+)',\s*title:\s*'([^']+)',\s*gurmukhi:\s*'([^']+)'/g)].map((m) => ({ id: +m[1], token: m[2], title: m[3], gurmukhi: m[4] }));
 }
 
 let failed = 0;
@@ -105,6 +105,10 @@ async function check(label, url, firstItems, extra) {
     const label = `Bani ${b.id} ${b.title}`;
     if (!entry || entry.token !== b.token) {
       result(false, label, entry ? `BaniDB id ${b.id} is '${entry.token}' (${entry.transliteration})` : 'id not in /banis');
+      continue;
+    }
+    if (entry.gurmukhiUni !== b.gurmukhi) {
+      result(false, label, `gurmukhi title is '${b.gurmukhi}', BaniDB has '${entry.gurmukhiUni}'`);
       continue;
     }
     try {

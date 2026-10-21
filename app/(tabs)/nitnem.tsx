@@ -5,18 +5,6 @@ import { router } from 'expo-router';
 import { Card, GText, Pill, Screen, type, useTheme } from '@/ui';
 import { NITNEM } from '@/data/nitnem';
 
-// Display-only Gurmukhi titles, keyed by English title (bani ids in src/data/nitnem.ts are still unverified).
-// TODO(handoff): move into src/data/nitnem.ts as a `gurmukhi` field.
-const GURMUKHI_TITLE: Record<string, string> = {
-  'Japji Sahib': 'ਜਪੁਜੀ ਸਾਹਿਬ',
-  'Jaap Sahib': 'ਜਾਪੁ ਸਾਹਿਬ',
-  'Tav-Prasad Savaiye': 'ਤ੍ਵ ਪ੍ਰਸਾਦਿ ਸਵਯੇ',
-  'Chaupai Sahib': 'ਚੌਪਈ ਸਾਹਿਬ',
-  'Anand Sahib': 'ਅਨੰਦੁ ਸਾਹਿਬ',
-  'Rehras Sahib': 'ਰਹਰਾਸਿ ਸਾਹਿਬ',
-  'Kirtan Sohila': 'ਕੀਰਤਨ ਸੋਹਿਲਾ',
-};
-
 const FILTERS = ['All', 'Morning', 'Evening', 'Night'] as const;
 type Filter = (typeof FILTERS)[number];
 
@@ -31,7 +19,7 @@ export default function Nitnem() {
         {FILTERS.map((f) => <Pill key={f} label={f} active={filter === f} onPress={() => setFilter(f)} />)}
       </ScrollView>
       {list.map((b) => {
-        const g = GURMUKHI_TITLE[b.title];
+        const g = b.gurmukhi;
         return (
           <Card
             key={b.id}

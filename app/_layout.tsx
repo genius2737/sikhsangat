@@ -6,6 +6,7 @@ import * as SplashScreen from 'expo-splash-screen';
 import { AppProvider, useApp } from '@/store';
 import { ContentProvider } from '@/content';
 import { appFonts, fonts, useTheme } from '@/ui';
+import { removeOldCache } from '@/api/banidb';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
@@ -39,6 +40,7 @@ function Shell() {
 }
 export default function Root() {
   const [loaded, error] = useFonts(appFonts);
+  useEffect(() => { removeOldCache(); }, []);
   useEffect(() => {
     if (loaded || error) SplashScreen.hideAsync().catch(() => {});
   }, [loaded, error]);

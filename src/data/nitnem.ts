@@ -1,11 +1,12 @@
 // BaniDB bani ids, verified against GET https://api.banidb.com/v2/banis on 2026-10-21 (see scripts/samples/banis.json).
 // `token` is BaniDB's own slug for the bani; scripts/check-banidb.js uses it to re-check the ids.
+// `gurmukhi` is BaniDB's `gurmukhiUni` name for the bani, unchanged; the check script compares it too.
 export const NITNEM = [
-  { id: 2, token: 'japji', title: 'Japji Sahib', when: 'Morning' },
-  { id: 4, token: 'jaap', title: 'Jaap Sahib', when: 'Morning' },
-  { id: 6, token: 'svaiye', title: 'Tav-Prasad Savaiye', when: 'Morning' },
-  { id: 9, token: 'chaupai', title: 'Chaupai Sahib', when: 'Morning' },
-  { id: 10, token: 'anand', title: 'Anand Sahib', when: 'Morning' },
-  { id: 21, token: 'rehras', title: 'Rehras Sahib', when: 'Evening' },
-  { id: 23, token: 'sohila', title: 'Kirtan Sohila', when: 'Night' },
+  { id: 2, token: 'japji', title: 'Japji Sahib', gurmukhi: 'ਜਪੁਜੀ ਸਾਹਿਬ', when: 'Morning' },
+  { id: 4, token: 'jaap', title: 'Jaap Sahib', gurmukhi: 'ਜਾਪੁ ਸਾਹਿਬ', when: 'Morning' },
+  { id: 6, token: 'svaiye', title: 'Tav-Prasad Savaiye', gurmukhi: 'ਤ੍ਵ ਪ੍ਰਸਾਦਿ ਸਵੱਯੇ (ਸ੍ਰਾਵਗ ਸੁੱਧ)', when: 'Morning' },
+  { id: 9, token: 'chaupai', title: 'Chaupai Sahib', gurmukhi: 'ਬੇਨਤੀ ਚੌਪਈ ਸਾਹਿਬ', when: 'Morning' },
+  { id: 10, token: 'anand', title: 'Anand Sahib', gurmukhi: 'ਅਨੰਦੁ ਸਾਹਿਬ', when: 'Morning' },
+  { id: 21, token: 'rehras', title: 'Rehras Sahib', gurmukhi: 'ਰਹਰਾਸਿ ਸਾਹਿਬ', when: 'Evening' },
+  { id: 23, token: 'sohila', title: 'Kirtan Sohila', gurmukhi: 'ਸੋਹਿਲਾ ਸਾਹਿਬ', when: 'Night' },
 ];

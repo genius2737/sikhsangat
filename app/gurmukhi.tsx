@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Text, View } from 'react-native';
 import { Stack } from 'expo-router';
-import { Button, Card, H, P, Pill, Row, Screen, useTheme } from '@/ui';
+import { Button, Card, fonts, GText, H, P, Pill, ProgressBar, Row, Screen, type, useTheme } from '@/ui';
 import { LETTERS, VOWELS } from '@/data/gurmukhi';
 import { useGurmukhiProgress } from '@/gurmukhiProgress';
 import { GURMUKHI_FONT } from '@/gurmukhi/font';
@@ -22,11 +22,11 @@ export default function Gurmukhi() {
       <Stack.Screen options={{ title: 'Learn Gurmukhi' }} />
 
       <Card>
-        <P style={{ fontWeight: '700' }}>
+        <Text style={[type.heading, { color: t.ink }]}>
           {learnedCount} of {LETTERS.length} learned
-        </P>
-        <View style={{ height: 8, borderRadius: 4, backgroundColor: t.line, marginVertical: 8, overflow: 'hidden' }}>
-          <View style={{ width: `${(learnedCount / LETTERS.length) * 100}%`, height: '100%', backgroundColor: t.accent }} />
+        </Text>
+        <View style={{ marginVertical: 10 }}>
+          <ProgressBar value={learnedCount / LETTERS.length} />
         </View>
         <P muted>{progress.rounds ? `Best practice score: ${progress.best} / ${ROUND_LENGTH}` : 'No practice rounds yet.'}</P>
       </Card>
@@ -53,9 +53,9 @@ export default function Gurmukhi() {
           <P muted style={{ marginBottom: 10 }}>Each sign is shown on ਕ. With no sign (mukta), ਕ reads "ka".</P>
           {VOWELS.map((v) => (
             <Card key={v.name} style={{ flexDirection: 'row', alignItems: 'center', gap: 16 }}>
-              <Text style={{ color: t.ink, fontSize: 34, minWidth: 56, textAlign: 'center', fontFamily: GURMUKHI_FONT }}>ਕ{v.sign}</Text>
+              <GText size={34} style={{ minWidth: 56, textAlign: 'center' }}>ਕ{v.sign}</GText>
               <View style={{ flex: 1 }}>
-                <P style={{ fontWeight: '700' }}>{v.name}</P>
+                <P style={{ fontFamily: fonts.bold }}>{v.name}</P>
                 <P muted>{v.sound}</P>
                 <P muted>
                   <Text style={{ fontFamily: GURMUKHI_FONT }}>{v.example.word}</Text> · {v.example.roman} · {v.example.meaning}

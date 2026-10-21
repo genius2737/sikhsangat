@@ -1,9 +1,8 @@
 import React from 'react';
 import { Modal, Pressable, ScrollView, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { Button, Card, P, useTheme } from '@/ui';
+import { Button, Card, GText, P, type, useTheme } from '@/ui';
 import { LETTERS } from '@/data/gurmukhi';
-import { GURMUKHI_FONT } from './font';
 
 type Props = {
   index: number | null;
@@ -33,8 +32,8 @@ export function LetterDetail({ index, learned, onToggleLearned, onChange, onClos
           </View>
 
           <View style={{ alignItems: 'center', marginVertical: 12 }}>
-            <Text style={{ color: t.ink, fontSize: 140, lineHeight: 190, fontFamily: GURMUKHI_FONT }}>{letter.glyph}</Text>
-            <Text style={{ color: t.ink, fontSize: 26, fontWeight: '800' }}>{letter.name}</Text>
+            <GText size={140} style={{ lineHeight: 190 }}>{letter.glyph}</GText>
+            <Text style={[type.display, { color: t.ink }]}>{letter.name}</Text>
             <P muted>{letter.roman}</P>
             <P style={{ marginTop: 8, textAlign: 'center' }}>Sound: {letter.sound}</P>
             {letter.note ? <P muted style={{ marginTop: 4, textAlign: 'center' }}>{letter.note}</P> : null}
@@ -45,7 +44,7 @@ export function LetterDetail({ index, learned, onToggleLearned, onChange, onClos
               <P muted style={{ marginBottom: 6 }}>Example words</P>
               {letter.examples.map((e) => (
                 <View key={e.word} style={{ flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 6 }}>
-                  <Text style={{ color: t.ink, fontSize: 30, minWidth: 96, fontFamily: GURMUKHI_FONT }}>{e.word}</Text>
+                  <GText size={30} style={{ minWidth: 96 }}>{e.word}</GText>
                   <View style={{ flex: 1 }}>
                     <P>{e.roman}</P>
                     <P muted>{e.meaning}</P>
@@ -57,7 +56,7 @@ export function LetterDetail({ index, learned, onToggleLearned, onChange, onClos
 
           <P muted style={{ textAlign: 'center', marginBottom: 12 }}>Audio for each letter may come in a later update.</P>
 
-          <Button title={known ? 'Learned ✓  (tap to undo)' : 'Mark as learned'} tone={known ? 'ghost' : 'primary'} onPress={() => onToggleLearned(letter.glyph)} />
+          <Button title={known ? 'Learned (tap to undo)' : 'Mark as learned'} icon={known ? 'checkmark-circle' : undefined} tone={known ? 'ghost' : 'primary'} onPress={() => onToggleLearned(letter.glyph)} />
           <View style={{ flexDirection: 'row', gap: 10, marginTop: 10 }}>
             <View style={{ flex: 1 }}>
               <Button title="‹ Previous" tone="ghost" onPress={() => step(-1)} />

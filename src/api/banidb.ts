@@ -53,6 +53,17 @@ const write = (k: string, v: unknown) => {
   try { AsyncStorage.setItem('banidb:' + k, JSON.stringify(v)).catch(() => {}); } catch {}
 };
 
+// Cache keys from before the data-layer fix (banidb:hukam:<date>, banidb:bani:<id> with no length) are never read now.
+// Safe to call on every start: it only removes keys in those exact shapes.
+const OLD_KEY = /^banidb:(hukam:\d{4}-\d{2}-\d{2}|bani:\d+)$/;
+export async function removeOldCache(): Promise<number> {
+  try {
+    const old = (await AsyncStorage.getAllKeys()).filter((k) => OLD_KEY.test(k));
+    if (old.length) await AsyncStorage.multiRemove(old);
+    return old.length;
+  } catch { return 0; }
+}
+
 // Network first, cached copy when offline. An empty result counts as a failure so it never overwrites a good cache.
 async function cached<T>(key: string, url: string, map: (j: any) => T[], allowEmpty = false): Promise<T[]> {
   try {

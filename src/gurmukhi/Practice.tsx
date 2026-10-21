@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
-import { Button, Card, P, useTheme } from '@/ui';
+import { Ionicons } from '@expo/vector-icons';
+import { Button, Card, fonts, GText, P, radius, type, useTheme } from '@/ui';
 import { Letter } from '@/data/gurmukhi';
-import { GURMUKHI_FONT } from './font';
 import { isCorrect, makeRound, Question, ROUND_LENGTH } from './quiz';
 
 type Props = { best: number; onFinish: (score: number) => void; onExit: () => void };
@@ -29,7 +29,7 @@ export function Practice({ best, onFinish, onExit }: Props) {
     return (
       <Card style={{ alignItems: 'center', paddingVertical: 28 }}>
         <P muted>Round complete</P>
-        <Text style={{ color: t.ink, fontSize: 56, fontWeight: '800', marginVertical: 6 }}>
+        <Text style={{ color: t.ink, fontFamily: fonts.serifBold, fontSize: 56, lineHeight: 68, marginVertical: 6 }}>
           {done.score} / {ROUND_LENGTH}
         </Text>
         <P style={{ textAlign: 'center' }}>{message}</P>
@@ -74,10 +74,10 @@ export function Practice({ best, onFinish, onExit }: Props) {
       <Card style={{ alignItems: 'center', paddingVertical: 20 }}>
         <P muted>{q.kind === 'glyph' ? 'What is this letter called?' : 'Which letter is this?'}</P>
         {q.kind === 'glyph' ? (
-          <Text style={{ color: t.ink, fontSize: 96, lineHeight: 130, fontFamily: GURMUKHI_FONT }}>{q.answer.glyph}</Text>
+          <GText size={96} style={{ lineHeight: 130 }}>{q.answer.glyph}</GText>
         ) : (
           <View style={{ alignItems: 'center', marginVertical: 18 }}>
-            <Text style={{ color: t.ink, fontSize: 32, fontWeight: '800' }}>{q.answer.name}</Text>
+            <Text style={[type.display, { color: t.ink, fontSize: 32, lineHeight: 40 }]}>{q.answer.name}</Text>
             <P muted>
               {q.answer.roman} · {q.answer.sound}
             </P>
@@ -99,19 +99,23 @@ export function Practice({ best, onFinish, onExit }: Props) {
               style={{
                 width: '48%',
                 minHeight: q.kind === 'glyph' ? 56 : 84,
-                borderRadius: 14,
+                borderRadius: radius.chip,
                 borderWidth: right || wrong ? 2 : 1,
-                borderColor: right ? t.primary : wrong ? t.accent : t.line,
-                backgroundColor: t.card,
+                // primary and accent are the same marigold in dark mode, so right/wrong also differ by tint and icon
+                borderColor: right ? t.primary : wrong ? t.icon : t.line,
+                backgroundColor: right ? t.mint : wrong ? t.sand : t.card,
                 alignItems: 'center',
                 justifyContent: 'center',
                 opacity: answered && !right && !wrong ? 0.55 : 1,
               }}
             >
+              {right || wrong ? (
+                <Ionicons name={right ? 'checkmark-circle' : 'close-circle'} size={18} color={t.ink} style={{ position: 'absolute', top: 6, right: 6 }} />
+              ) : null}
               {q.kind === 'glyph' ? (
-                <Text style={{ color: t.ink, fontSize: 18, fontWeight: '700' }}>{o.name}</Text>
+                <Text style={[type.bodyStrong, { color: t.ink, fontSize: 18 }]}>{o.name}</Text>
               ) : (
-                <Text style={{ color: t.ink, fontSize: 44, fontFamily: GURMUKHI_FONT }}>{o.glyph}</Text>
+                <GText size={44} style={{ lineHeight: 64 }}>{o.glyph}</GText>
               )}
             </Pressable>
           );
