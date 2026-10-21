@@ -1,5 +1,5 @@
 [
-  { "id": "e1", "date": "04-14", "title": "Vaisakhi", "note": "Birth of the Khalsa (1699). Starter entry: verify dates with your local committee." },
-  { "id": "e2", "date": "01-05", "title": "Parkash Purab of Guru Gobind Singh Ji", "note": "Starter entry: dates vary by calendar, please verify." },
-  { "id": "e3", "date": "12-26", "title": "Shaheedi of the Chhote Sahibzade", "note": "Starter entry: verify before publishing." }
+  { "id": "e1", "date": "04-14", "title": "Vaisakhi", "category": "Historical", "checked": "no", "note": "STARTER DATE: VERIFY BEFORE PUBLISHING. Birth of the Khalsa (1699). The day can fall on 13 or 14 April; confirm it with your local Gurdwara committee." },
+  { "id": "e2", "date": "01-05", "title": "Parkash Purab of Guru Gobind Singh Ji", "category": "Gurpurab", "checked": "no", "note": "STARTER DATE: VERIFY BEFORE PUBLISHING. Many sangats follow the lunar calendar, so the date moves each year. Replace this with the YYYY-MM-DD date for each year." },
+  { "id": "e3", "date": "12-26", "title": "Shaheedi of the Chhote Sahibzade", "category": "Historical", "checked": "no", "note": "STARTER DATE: VERIFY BEFORE PUBLISHING. Remembering Sahibzada Zorawar Singh Ji and Sahibzada Fateh Singh Ji. Confirm the date your sangat observes." }
 ]

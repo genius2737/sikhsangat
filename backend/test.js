@@ -66,6 +66,24 @@ const ok = (c, msg) => { if (!c) { console.error('FAIL:', msg); fail = true; } e
   r = await j('GET', '/api/content'); ok(r.j.radio.some((x) => x.id === rid && x.license) && r.j.kirtan.some((x) => x.id === kid && 'license' in x), 'license visible to app');
   await j('DELETE', '/api/admin/radio/' + rid, null, t); await j('DELETE', '/api/admin/kirtan/' + kid, null, t);
 
+  // events: date formats, category and checked
+  r = await j('GET', '/api/admin/schema', null, t); const ef = Object.fromEntries(r.j.collections.events.fields.map((f) => [f.key, f]));
+  ok(ef.category && ef.category.type === 'select' && ef.category.options.join() === 'Gurpurab,Historical,Other' && ef.checked && ef.checked.options.join() === 'yes,no', 'events schema has category and checked selects');
+  ok(/lunar/i.test(ef.date.label) && /YYYY-MM-DD/.test(ef.date.label) && !('check' in ef.date), 'date label explains lunar dates, validator not sent to the dashboard');
+  r = await j('GET', '/api/content'); ok(r.j.events.length > 0 && r.j.events.every((e) => e.checked === 'no' && /VERIFY BEFORE PUBLISHING/.test(e.note)), 'seed events are marked verify before publishing');
+  r = await j('POST', '/api/admin/events', { date: '04-14', title: 'Yearly', category: 'Gurpurab' }, t); const eid = r.j.id;
+  ok(r.s === 201 && r.j.date === '04-14' && r.j.category === 'Gurpurab', 'yearly MM-DD event saved');
+  r = await j('POST', '/api/admin/events', { date: ' 2028-02-29 ', title: 'One-off', category: 'Historical', checked: 'yes' }, t); const eid2 = r.j.id;
+  ok(r.s === 201 && r.j.date === '2028-02-29', 'one-off YYYY-MM-DD event saved (leap day, trimmed)');
+  r = await j('POST', '/api/admin/events', { date: '02-29', title: 'Leap' }, t); ok(r.s === 201, 'yearly 02-29 allowed'); await j('DELETE', '/api/admin/events/' + r.j.id, null, t);
+  for (const [bad, re] of [['14/04', /MM-DD/], ['4-14', /MM-DD/], ['2026-4-14', /MM-DD/], ['13-01', /Month must be 01 to 12/], ['04-31', /Day must be 01 to 30/], ['2027-02-29', /Day must be 01 to 28 .* in 2027/], ['1800-01-01', /Year/], ['04-14x', /MM-DD/]]) {
+    r = await j('POST', '/api/admin/events', { date: bad, title: 'Bad' }, t); ok(r.s === 400 && r.j.field === 'date' && re.test(r.j.error), `bad date "${bad}" rejected: ${r.j.error}`);
+  }
+  r = await j('POST', '/api/admin/events', { date: '04-14', title: 'Bad', category: 'Mela' }, t); ok(r.s === 400 && r.j.field === 'category', 'unknown category rejected');
+  r = await j('PUT', '/api/admin/events/' + eid, { date: '2026-13-01', title: 'Yearly' }, t); ok(r.s === 400 && r.j.field === 'date', 'update validates date too');
+  r = await j('GET', '/api/content'); ok(r.j.events.some((e) => e.id === eid && e.date === '04-14') && r.j.events.some((e) => e.id === eid2 && e.date === '2028-02-29'), 'new events visible to app');
+  await j('DELETE', '/api/admin/events/' + eid, null, t); await j('DELETE', '/api/admin/events/' + eid2, null, t);
+
   // parse errors never echo the request body (it may hold a password)
   let raw = await fetch(base + '/api/admin/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: 'password=hunter2' });
   let rj = await raw.json(); ok(raw.status === 400 && !JSON.stringify(rj).includes('hunter2'), 'bad JSON does not echo input');

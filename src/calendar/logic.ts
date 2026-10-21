@@ -1,0 +1,161 @@
+// Pure date logic for the Sikh occasions calendar. No React, so it can be tested with plain Node.
+// Dates are "MM-DD" (every year) or "YYYY-MM-DD" (that year only), always in the phone's local time.
+
+export const CATEGORIES = ['Gurpurab', 'Historical', 'Other'] as const;
+export type Category = (typeof CATEGORIES)[number];
+
+// Dot colours, readable on both the cream and the dark background. Always shown with a text label too.
+export const CATEGORY_COLOR: Record<Category, string> = {
+  Gurpurab: '#F2B134', // marigold
+  Historical: '#B4533C', // terracotta
+  Other: '#4F8A7B', // deep mint
+};
+
+export type CalEvent = {
+  id: string;
+  title: string;
+  date: string;
+  month: number; // 1-12
+  day: number;
+  year: number | null; // null repeats every year
+  category: Category;
+  note: string;
+  checked: boolean; // false: the admin has not confirmed this date (starter data)
+};
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+const str = (v: unknown) => (typeof v === 'string' ? v.trim() : typeof v === 'number' ? String(v) : '');
+const daysInMonth = (year: number, month: number) => new Date(year, month, 0).getDate();
+const isLeap = (y: number) => daysInMonth(y, 2) === 29;
+
+// Same rules as the server: real calendar dates only; yearly 02-29 is allowed (shown in leap years only).
+export function parseDate(s: string): { year: number | null; month: number; day: number } | null {
+  const m = /^(?:(\d{4})-)?(\d{2})-(\d{2})$/.exec(s);
+  if (!m) return null;
+  const year = m[1] ? Number(m[1]) : null, month = Number(m[2]), day = Number(m[3]);
+  if (month < 1 || month > 12 || day < 1) return null;
+  if (day > daysInMonth(year ?? 2000, month)) return null;
+  return { year, month, day };
+}
+
+// Cleans admin rows. Rows with a bad date, no title or a repeated id are dropped.
+export function toEvents(rows: unknown): CalEvent[] {
+  if (!Array.isArray(rows)) return [];
+  const seen = new Set<string>();
+  const out: CalEvent[] = [];
+  for (const r of rows) {
+    if (!r || typeof r !== 'object') continue;
+    const o = r as Record<string, unknown>;
+    const id = str(o.id), title = str(o.title), date = str(o.date);
+    const p = parseDate(date);
+    if (!id || !title || !p || seen.has(id)) continue;
+    seen.add(id);
+    const cat = str(o.category);
+    out.push({
+      id, title, date, ...p,
+      category: (CATEGORIES as readonly string[]).includes(cat) ? (cat as Category) : 'Other',
+      note: str(o.note),
+      checked: str(o.checked) !== 'no',
+    });
+  }
+  return out;
+}
+
+export const startOfDay = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate());
+
+// The event's date in `year`, or null if it doesn't happen that year.
+export function dateInYear(e: CalEvent, year: number): Date | null {
+  if (e.year !== null && e.year !== year) return null;
+  if (e.month === 2 && e.day === 29 && !isLeap(year)) return null;
+  return new Date(year, e.month - 1, e.day);
+}
+
+// First day on or after `from` (by date) that the event falls on, or null for a one-off in the past.
+export function nextOccurrence(e: CalEvent, from: Date): Date | null {
+  const today = startOfDay(from);
+  if (e.year !== null) {
+    const d = dateInYear(e, e.year);
+    return d && d >= today ? d : null;
+  }
+  for (let y = today.getFullYear(); y <= today.getFullYear() + 8; y++) {
+    const d = dateInYear(e, y);
+    if (d && d >= today) return d;
+  }
+  return null;
+}
+
+// Whole days from today to `d` (0 today, 1 tomorrow). Rounded so daylight-saving days still count as one.
+export const daysUntil = (d: Date, now: Date) => Math.round((startOfDay(d).getTime() - startOfDay(now).getTime()) / DAY_MS);
+
+export function countdown(days: number): string {
+  if (days <= 0) return 'Today';
+  if (days === 1) return 'Tomorrow';
+  return `in ${days} days`;
+}
+
+export type Occurrence = { event: CalEvent; date: Date; days: number };
+
+// Upcoming events from today, soonest first; same-day events keep the admin's order.
+export function upcoming(events: CalEvent[], now: Date, limit = 20): Occurrence[] {
+  const out: Occurrence[] = [];
+  for (const event of events) {
+    const date = nextOccurrence(event, now);
+    if (date) out.push({ event, date, days: daysUntil(date, now) });
+  }
+  return out.sort((a, b) => a.date.getTime() - b.date.getTime()).slice(0, limit);
+}
+
+// Events by day of the month (1-31) for a month grid. `month` is 1-12.
+export function eventsInMonth(events: CalEvent[], year: number, month: number): Map<number, CalEvent[]> {
+  const byDay = new Map<number, CalEvent[]>();
+  for (const e of events) {
+    if (e.month !== month || !dateInYear(e, year)) continue;
+    byDay.set(e.day, [...(byDay.get(e.day) ?? []), e]);
+  }
+  return byDay;
+}
+
+// 6 rows of 7 cells (Sunday first); null cells are outside the month.
+export function monthGrid(year: number, month: number): (number | null)[] {
+  const first = new Date(year, month - 1, 1).getDay();
+  const n = daysInMonth(year, month);
+  return Array.from({ length: 42 }, (_, i) => (i >= first && i < first + n ? i - first + 1 : null));
+}
+
+export function addMonths(year: number, month: number, delta: number): { year: number; month: number } {
+  const i = year * 12 + (month - 1) + delta;
+  return { year: Math.floor(i / 12), month: (i % 12) + 1 };
+}
+
+// ---- Reminders ----
+
+export const REMINDER_HOUR = 8;
+export const reminderId = (eventId: string) => `calendar:${eventId}`;
+
+// 8 AM the day before the next occurrence whose reminder time is still ahead.
+// An event today (or tomorrow after 8 AM) gets next year's reminder if it repeats.
+export function nextReminder(e: CalEvent, now: Date): { at: Date; date: Date } | null {
+  let from = startOfDay(now);
+  for (let i = 0; i < 10; i++) {
+    const date = nextOccurrence(e, from);
+    if (!date) return null;
+    const at = new Date(date.getFullYear(), date.getMonth(), date.getDate() - 1, REMINDER_HOUR, 0, 0, 0);
+    if (at.getTime() > now.getTime()) return { at, date };
+    from = new Date(date.getFullYear(), date.getMonth(), date.getDate() + 1);
+  }
+  return null;
+}
+
+export function reminderText(e: CalEvent): { title: string; body: string } {
+  return { title: `Tomorrow: ${e.title}`, body: e.category === 'Gurpurab' ? `${e.title} is tomorrow.` : `${e.title} is tomorrow. Take a moment to remember.` };
+}
+
+// ---- Formatting ----
+
+export const formatDate = (d: Date, opts: Intl.DateTimeFormatOptions = { weekday: 'short', day: 'numeric', month: 'long' }) =>
+  d.toLocaleDateString(undefined, opts);
+
+export const monthTitle = (year: number, month: number) =>
+  new Date(year, month - 1, 1).toLocaleDateString(undefined, { month: 'long', year: 'numeric' });
+
+export const repeatLabel = (e: CalEvent) => (e.year === null ? 'Every year' : `${e.year} only`);

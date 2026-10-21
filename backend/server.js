@@ -47,10 +47,24 @@ const SCHEMA = {
     { key: 'artist', label: 'Artist', type: 'text' },
     { key: 'url', label: 'Audio URL (must be licensed to you)', type: 'url', required: true },
     { key: 'license', label: 'License: where the permission came from (only licensed audio may be added)', type: 'text', hint: LICENSE_HINT } ] },
+  // Most Gurpurabs follow the lunar (Nanakshahi/Bikrami) calendar and move every year, so they are entered once per year.
   events: { label: 'Calendar events', fields: [
-    { key: 'date', label: 'Date (MM-DD yearly, or YYYY-MM-DD)', type: 'text', required: true },
+    { key: 'date', label: 'Date (MM-DD every year, YYYY-MM-DD one year only. Lunar dates move: add them each year as YYYY-MM-DD)', type: 'text', required: true,
+      hint: 'Examples: 04-14 (every year), 2027-01-15 (that year only). Check each date with your Gurdwara committee before publishing.',
+      check: (v) => {
+        const m = /^(?:(\d{4})-)?(\d{2})-(\d{2})$/.exec(v);
+        if (!m) return 'Date must be MM-DD (every year, e.g. 04-14) or YYYY-MM-DD (one year, e.g. 2027-01-15)';
+        const y = m[1] ? Number(m[1]) : 2000, mo = Number(m[2]), d = Number(m[3]); // 2000 is a leap year, so 02-29 is allowed as MM-DD
+        if (m[1] && (y < 1900 || y > 2100)) return 'Year must be between 1900 and 2100';
+        if (mo < 1 || mo > 12) return `Month must be 01 to 12 (got ${m[2]})`;
+        const days = new Date(Date.UTC(y, mo, 0)).getUTCDate();
+        if (d < 1 || d > days) return `Day must be 01 to ${days} for month ${m[2]}${m[1] ? ' in ' + y : ''} (got ${m[3]})`;
+        return '';
+      } },
     { key: 'title', label: 'Title', type: 'text', required: true },
-    { key: 'note', label: 'Note', type: 'text' } ] },
+    { key: 'category', label: 'Category (sets the dot colour in the app)', type: 'select', options: ['Gurpurab', 'Historical', 'Other'] },
+    { key: 'note', label: 'Note (shown when the event is opened)', type: 'textarea' },
+    { key: 'checked', label: 'Date checked for this year? (no shows "verify this date" in the app)', type: 'select', options: ['yes', 'no'] } ] },
   names: { label: 'Baby names', fields: [
     { key: 'name', label: 'Name', type: 'text', required: true },
     { key: 'meaning', label: 'Meaning', type: 'text' },
@@ -175,6 +189,7 @@ function clean(c, input) {
     if (f.required && !v) throw fieldError(f.key, `${f.label} is required`);
     if (f.type === 'url' && v && !/^https?:\/\//i.test(v)) throw fieldError(f.key, `${f.label} must start with http(s)://`);
     if (f.type === 'select' && v && !f.options.includes(v)) throw fieldError(f.key, `${f.label} has an invalid value`);
+    if (f.check && v) { const msg = f.check(v); if (msg) throw fieldError(f.key, msg); }
     out[f.key] = v;
   }
   return out;

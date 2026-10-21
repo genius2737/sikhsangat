@@ -1,0 +1,72 @@
+// Tests for src/calendar/logic.ts. Run: node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/calendar/logic.test.mjs (Node 22.18+)
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { addMonths, countdown, daysUntil, eventsInMonth, monthGrid, nextOccurrence, nextReminder, parseDate, reminderId, toEvents, upcoming } from './logic.ts';
+
+const seed = JSON.parse(readFileSync(new URL('../data/seed/events.json', import.meta.url), 'utf8'));
+let n = 0;
+const test = (name, fn) => { fn(); n++; console.log('ok  :', name); };
+const ev = (date, extra = {}) => toEvents([{ id: 'x', title: 'X', date, ...extra }])[0];
+const ymd = (d) => d && `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
+
+test('seed loads and every starter date is marked unchecked', () => {
+  const list = toEvents(seed);
+  assert.equal(list.length, seed.length);
+  assert.ok(list.every((e) => !e.checked && /VERIFY BEFORE PUBLISHING/.test(e.note)));
+});
+test('parseDate matches the server rules', () => {
+  assert.deepEqual(parseDate('04-14'), { year: null, month: 4, day: 14 });
+  assert.deepEqual(parseDate('2026-11-05'), { year: 2026, month: 11, day: 5 });
+  assert.ok(parseDate('02-29'));
+  for (const bad of ['4-14', '14/04', '13-01', '04-31', '2027-02-29', '04-14x', '']) assert.equal(parseDate(bad), null, bad);
+});
+test('admin rows are cleaned', () => {
+  const rows = [{ id: 'a', title: ' T ', date: '01-02', category: 'Gurpurab' }, { id: 'a', title: 'dup', date: '01-02' }, { id: 'b', title: 'bad', date: '1-2' }, { id: 'c', date: '01-02' }, null, 'x', { id: 'd', title: 'D', date: '2026-03-04', category: 'Mela', checked: 'yes' }];
+  const list = toEvents(rows);
+  assert.deepEqual(list.map((e) => [e.id, e.title, e.category, e.checked]), [['a', 'T', 'Gurpurab', true], ['d', 'D', 'Other', true]]);
+  assert.deepEqual(toEvents(undefined), []);
+});
+test('next occurrence: yearly rolls over, today counts, one-offs expire', () => {
+  const now = new Date(2026, 9, 22, 15, 0); // 22 Oct 2026, 3 PM
+  assert.equal(ymd(nextOccurrence(ev('10-22'), now)), '2026-10-22');
+  assert.equal(ymd(nextOccurrence(ev('10-21'), now)), '2027-10-21');
+  assert.equal(ymd(nextOccurrence(ev('2026-12-01'), now)), '2026-12-1');
+  assert.equal(nextOccurrence(ev('2026-10-21'), now), null);
+  assert.equal(ymd(nextOccurrence(ev('02-29'), now)), '2028-2-29');
+});
+test('countdown labels', () => {
+  const now = new Date(2026, 2, 28, 23, 30); // across a DST change in many zones
+  assert.equal(daysUntil(new Date(2026, 3, 9), now), 12);
+  assert.deepEqual([0, 1, 12].map(countdown), ['Today', 'Tomorrow', 'in 12 days']);
+});
+test('upcoming is sorted and limited', () => {
+  const list = toEvents([{ id: 'a', title: 'A', date: '01-05' }, { id: 'b', title: 'B', date: '11-01' }, { id: 'c', title: 'C', date: '2025-11-01' }, { id: 'd', title: 'D', date: '10-23' }]);
+  const u = upcoming(list, new Date(2026, 9, 22));
+  assert.deepEqual(u.map((o) => [o.event.id, o.days]), [['d', 1], ['b', 10], ['a', 75]]);
+  assert.equal(upcoming(list, new Date(2026, 9, 22), 1).length, 1);
+});
+test('month grid and dots', () => {
+  const g = monthGrid(2026, 10); // 1 Oct 2026 is a Thursday
+  assert.equal(g.length, 42);
+  assert.equal(g.indexOf(1), 4);
+  assert.equal(g.filter(Boolean).length, 31);
+  const list = toEvents([{ id: 'a', title: 'A', date: '10-22' }, { id: 'b', title: 'B', date: '2027-10-22' }, { id: 'c', title: 'C', date: '2026-10-22' }, { id: 'd', title: 'D', date: '02-29' }]);
+  assert.deepEqual(eventsInMonth(list, 2026, 10).get(22).map((e) => e.id), ['a', 'c']);
+  assert.equal(eventsInMonth(list, 2027, 2).size, 0);
+  assert.equal(eventsInMonth(list, 2028, 2).get(29)[0].id, 'd');
+  assert.deepEqual(addMonths(2026, 12, 1), { year: 2027, month: 1 });
+  assert.deepEqual(addMonths(2026, 1, -1), { year: 2025, month: 12 });
+});
+test('reminder is 8 AM the day before, skipping times already passed', () => {
+  const e = ev('10-24');
+  const at = (now) => { const r = nextReminder(e, now); return r && `${ymd(r.at)} ${r.at.getHours()}:${r.at.getMinutes()}`; };
+  assert.equal(at(new Date(2026, 9, 22, 20, 0)), '2026-10-23 8:0');
+  assert.equal(at(new Date(2026, 9, 23, 7, 59)), '2026-10-23 8:0');
+  assert.equal(at(new Date(2026, 9, 23, 8, 1)), '2027-10-23 8:0');
+  assert.equal(at(new Date(2026, 9, 24, 9, 0)), '2027-10-23 8:0');
+  assert.equal(nextReminder(ev('2026-10-24'), new Date(2026, 9, 23, 9, 0)), null);
+  assert.equal(ymd(nextReminder(ev('01-01'), new Date(2026, 11, 30)).at), '2026-12-31');
+  assert.equal(reminderId('e1'), 'calendar:e1');
+});
+
+console.log(`${n} calendar tests passed`);
