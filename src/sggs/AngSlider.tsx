@@ -1,0 +1,69 @@
+import React, { useRef, useState } from 'react';
+import { PanResponder, Text, View } from 'react-native';
+import { type, useTheme } from '@/ui';
+import { FIRST_ANG, LAST_ANG, clampAng } from './ang';
+
+const THUMB = 22;
+
+// A slider over Angs 1 to 1430. Shows the Ang under the thumb while dragging and calls onChange on release.
+// Screen readers get it as an adjustable control that steps one Ang (or ten with the slider's own actions).
+export function AngSlider({ value, onChange }: { value: number; onChange: (ang: number) => void }) {
+  const t = useTheme();
+  const [width, setWidth] = useState(0);
+  const [drag, setDrag] = useState<number | null>(null);
+  const start = useRef(0);
+  const w = useRef(0);
+  w.current = width;
+  const change = useRef(onChange);
+  change.current = onChange;
+
+  const angAt = (x: number) => {
+    const usable = Math.max(1, w.current - THUMB);
+    return clampAng(FIRST_ANG + ((x - THUMB / 2) / usable) * (LAST_ANG - FIRST_ANG));
+  };
+  const pan = useRef(
+    PanResponder.create({
+      onStartShouldSetPanResponder: () => true,
+      onMoveShouldSetPanResponder: () => true,
+      // Keep the gesture once started, so a slightly vertical drag doesn't hand it to the screen.
+      onPanResponderTerminationRequest: () => false,
+      onPanResponderGrant: (e) => { start.current = e.nativeEvent.locationX; setDrag(angAt(start.current)); },
+      onPanResponderMove: (_, g) => setDrag(angAt(start.current + g.dx)),
+      onPanResponderRelease: (_, g) => { setDrag(null); change.current(angAt(start.current + g.dx)); },
+      onPanResponderTerminate: () => setDrag(null),
+    }),
+  ).current;
+
+  const shown = drag ?? value;
+  const left = ((shown - FIRST_ANG) / (LAST_ANG - FIRST_ANG)) * Math.max(0, width - THUMB);
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+      <Text style={[type.small, { color: t.sub, minWidth: 14 }]}>{FIRST_ANG}</Text>
+      <View
+        style={{ flex: 1, height: 44, justifyContent: 'center' }}
+        onLayout={(e) => setWidth(e.nativeEvent.layout.width)}
+        accessible
+        accessibilityRole="adjustable"
+        accessibilityLabel="Ang slider"
+        accessibilityValue={{ min: FIRST_ANG, max: LAST_ANG, now: shown, text: `Ang ${shown} of ${LAST_ANG}` }}
+        accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }]}
+        onAccessibilityAction={(e) => onChange(clampAng(value + (e.nativeEvent.actionName === 'increment' ? 1 : -1)))}
+        {...pan.panHandlers}
+      >
+        <View pointerEvents="none" style={{ height: 6, borderRadius: 3, backgroundColor: t.track, marginHorizontal: THUMB / 2 }}>
+          <View style={{ width: left, height: 6, borderRadius: 3, backgroundColor: t.accent }} />
+        </View>
+        <View
+          pointerEvents="none"
+          style={{ position: 'absolute', left, width: THUMB, height: THUMB, borderRadius: THUMB / 2, backgroundColor: t.accent, borderWidth: 3, borderColor: t.card }}
+        />
+        {drag != null ? (
+          <View pointerEvents="none" style={{ position: 'absolute', left: Math.max(0, Math.min(left - 24, width - 70)), top: -26, paddingHorizontal: 10, paddingVertical: 4, borderRadius: 999, backgroundColor: t.navy }}>
+            <Text style={[type.label, { color: t.onNavy }]}>{`Ang ${drag}`}</Text>
+          </View>
+        ) : null}
+      </View>
+      <Text style={[type.small, { color: t.sub, minWidth: 30, textAlign: 'right' }]}>{LAST_ANG}</Text>
+    </View>
+  );
+}

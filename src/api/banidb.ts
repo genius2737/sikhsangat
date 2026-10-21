@@ -154,3 +154,46 @@ export const searchFirstLetters = (q: string) =>
     (j) => (Array.isArray(j?.verses) ? j.verses : [])
       .map((x: any, i: number) => ({ ...toVerse(x, i), ang: x?.pageNo ?? x?.verse?.pageNo }))
       .filter((v: Verse) => v.gurmukhi), true);
+
+// ---------- SGGS reader (app/sggs.tsx) ----------
+// Checked against the live API on 2026-10-21:
+//   /angs/:n/G -> { count, navigation: { previous, next }, page: [line] }, line also has pageNo and lineNo.
+//     Ang 0 is a 404, but Ang 1431 quietly returns Ang 1430, so the range is checked here before asking.
+//   /search/:q?searchtype=1&source=G&results=20&page=p -> { resultsInfo: { totalResults, pages: { page, totalPages } }, verses: [line] }
+//     q may be Gurmukhi letters (ਸਨਕਪ) or the GurbaniAkhar keys for them (snkp). No match is a 200 with verses: [].
+// These never cache: src/sggsState.ts keeps its own offline copies of the last 20 Angs.
+
+export const ANG_COUNT = 1430;
+
+export async function fetchAngVerses(ang: number): Promise<Verse[]> {
+  if (!Number.isInteger(ang) || ang < 1 || ang > ANG_COUNT) throw new Error('No such Ang');
+  const out = lines((await fetchJson(`${BASE}/angs/${ang}/G`))?.page);
+  if (!out.length) throw new Error('BaniDB returned no verses');
+  return out;
+}
+
+export type SearchHit = Verse & { ang: number | null };
+export type SearchPage = { hits: SearchHit[]; total: number; page: number; pages: number };
+
+// First-letter search anywhere in a line (searchtype 1), Guru Granth Sahib only.
+export async function searchFirstLettersPage(q: string, page = 1): Promise<SearchPage> {
+  const j = await fetchJson(`${BASE}/search/${encodeURIComponent(q)}?searchtype=1&source=G&results=20&page=${page}`);
+  const hits = (Array.isArray(j?.verses) ? j.verses : [])
+    .map((x: any, i: number) => {
+      const ang = x?.pageNo ?? x?.verse?.pageNo;
+      return { ...toVerse(x, i), ang: typeof ang === 'number' ? ang : null };
+    })
+    .filter((v: SearchHit) => v.gurmukhi);
+  const info = j?.resultsInfo;
+  return { hits, total: Number(info?.totalResults) || hits.length, page, pages: Number(info?.pages?.totalPages) || 1 };
+}
+
+// getAng() above keeps every Ang it ever loaded under banidb:ang:<n>. The SGGS screen no longer uses it,
+// so those copies are dead weight. Removes them and returns how many there were.
+export async function removeAngCache(): Promise<number> {
+  try {
+    const old = (await AsyncStorage.getAllKeys()).filter((k) => /^banidb:ang:\d+$/.test(k));
+    if (old.length) await AsyncStorage.multiRemove(old);
+    return old.length;
+  } catch { return 0; }
+}
