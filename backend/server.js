@@ -31,7 +31,11 @@ const SCHEMA = {
     { key: 'name', label: 'Name', type: 'text', required: true },
     { key: 'years', label: 'Years', type: 'text' },
     { key: 'gurgaddi', label: 'Guruship', type: 'text' },
-    { key: 'essence', label: 'Short description', type: 'textarea' } ] },
+    { key: 'born', label: 'Born (date, mark approx. if unsure)', type: 'text' },
+    { key: 'place', label: 'Place of birth', type: 'text' },
+    { key: 'essence', label: 'Short description', type: 'textarea' },
+    { key: 'summary', label: 'Life summary (your own words; blank line = new paragraph)', type: 'textarea' },
+    { key: 'teachings', label: 'Key teachings (one per line)', type: 'textarea' } ] },
   radio: { label: 'Radio stations', fields: [
     { key: 'name', label: 'Station name', type: 'text', required: true },
     { key: 'url', label: 'Stream URL (must be licensed to you)', type: 'url', required: true },

@@ -1,0 +1,87 @@
+// Pure helpers for the Gurus screens. No React Native imports, so Node can test them.
+
+export type Guru = {
+  id: string; name: string; years: string; gurgaddi: string; born: string; place: string;
+  essence: string; summary: string; teachings: string;
+};
+
+// Axis of the timeline strip: Guru Nanak Dev Ji's birth to Guru Gobind Singh Ji's passing.
+export const TIMELINE = { start: 1469, end: 1708 };
+
+const str = (v: unknown) => (v == null ? '' : String(v).trim());
+
+// Rows come from the admin dashboard (or the bundled seed); anything without an id or name is skipped.
+export function toGurus(rows: unknown): Guru[] {
+  if (!Array.isArray(rows)) return [];
+  const out: Guru[] = [];
+  const seen = new Set<string>();
+  for (const r of rows) {
+    if (!r || typeof r !== 'object') continue;
+    const o = r as Record<string, unknown>;
+    const g = {
+      id: str(o.id), name: str(o.name), years: str(o.years), gurgaddi: str(o.gurgaddi), born: str(o.born), place: str(o.place),
+      essence: str(o.essence), summary: str(o.summary), teachings: str(o.teachings),
+    };
+    if (!g.id || !g.name || seen.has(g.id)) continue;
+    seen.add(g.id);
+    out.push(g);
+  }
+  return out;
+}
+
+const fourDigits = (s: string) => (s.match(/\b\d{4}\b/g) || []).map(Number);
+
+// "1469 – 1539" → { born: 1469, died: 1539 }; missing years are null.
+export function lifeYears(g: Guru): { born: number | null; died: number | null } {
+  const [born = null, died = null] = fourDigits(g.years);
+  return { born, died };
+}
+
+// Guruship runs from the gurgaddi year (birth for the founder) to the Guru's passing.
+export function guruship(g: Guru): { start: number; end: number } | null {
+  const { born, died } = lifeYears(g);
+  const start = fourDigits(g.gurgaddi)[0] ?? born;
+  if (start == null || died == null || died < start) return null;
+  return { start, end: died };
+}
+
+export function gurushipLabel(g: Guru): string {
+  const p = guruship(g);
+  if (!p) return g.gurgaddi;
+  const span = p.end - p.start;
+  const length = span < 1 ? 'under a year' : span === 1 ? 'about 1 year' : `about ${span} years`;
+  return `${p.start} – ${p.end} (${length})`;
+}
+
+// Position on the timeline as fractions 0..1, clamped so admin typos can't draw outside the strip.
+export function toFraction(year: number): number {
+  const f = (year - TIMELINE.start) / (TIMELINE.end - TIMELINE.start);
+  return Math.max(0, Math.min(1, f));
+}
+
+// Blank lines in the admin textarea become paragraphs.
+export function paragraphs(text: string): string[] {
+  return text.split(/\n\s*\n/).map((p) => p.replace(/\s*\n\s*/g, ' ').trim()).filter(Boolean);
+}
+
+// One teaching per line; list markers typed in the admin are dropped.
+export function teachingsList(text: string): string[] {
+  return text.split('\n').map((l) => l.replace(/^\s*(?:[-*•]|\d+[.)])\s*/, '').trim()).filter(Boolean);
+}
+
+// "Guru Nanak Dev Ji", "guru nanak" and "Sri Guru Nanak Dev Ji" all match each other.
+const HONORIFICS = new Set(['sri', 'shri', 'dev', 'ji', 'sahib']);
+export function nameKey(name: string): string {
+  return name.toLowerCase().replace(/[^a-z\s]/g, ' ').split(/\s+/).filter((w) => w && !HONORIFICS.has(w)).join(' ');
+}
+
+export function relatedTo<T extends { guru: string }>(g: Guru, sakhis: T[]): T[] {
+  const key = nameKey(g.name);
+  return key ? sakhis.filter((s) => nameKey(s.guru) === key) : [];
+}
+
+export function neighbours(list: Guru[], id: string): { prev: Guru | null; next: Guru | null } {
+  const i = list.findIndex((g) => g.id === id);
+  if (i < 0) return { prev: null, next: null };
+  return { prev: list[i - 1] ?? null, next: list[i + 1] ?? null };
+}

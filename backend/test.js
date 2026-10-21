@@ -31,6 +31,15 @@ const ok = (c, msg) => { if (!c) { console.error('FAIL:', msg); fail = true; } e
   ok(r.j.sakhis.filter((s) => s.lesson).length >= 10, 'seed sakhis carry lessons');
   await j('DELETE', '/api/admin/sakhis/' + lid, null, t);
 
+  // gurus: optional life fields
+  r = await j('GET', '/api/admin/schema', null, t); const gf = Object.fromEntries(r.j.collections.gurus.fields.map((f) => [f.key, f]));
+  ok(['summary', 'teachings'].every((k) => gf[k] && !gf[k].required && gf[k].type === 'textarea') && ['born', 'place'].every((k) => gf[k] && !gf[k].required && gf[k].type === 'text'), 'gurus schema has optional summary, teachings, born and place');
+  r = await j('POST', '/api/admin/gurus', { name: 'N' }, t); const gid = r.j.id;
+  ok(r.s === 201 && r.j.summary === '' && r.j.teachings === '' && r.j.born === '' && r.j.place === '', 'guru without the new fields still saves');
+  r = await j('PUT', '/api/admin/gurus/' + gid, { name: 'N', summary: ' S ', teachings: 'A\nB', born: '1469', place: 'P' }, t);
+  ok(r.s === 200 && r.j.summary === 'S' && r.j.teachings === 'A\nB' && r.j.born === '1469' && r.j.place === 'P', 'guru life fields saved (trimmed)');
+  await j('DELETE', '/api/admin/gurus/' + gid, null, t);
+  r = await j('GET', '/api/gurus'); ok(r.j.length === 10 && r.j.every((g) => g.summary && g.teachings && g.born && g.place), 'seed gurus carry life fields');
   // names: optional gurmukhi and pronunciation fields
   r = await j('GET', '/api/admin/schema', null, t); const nf = r.j.collections.names.fields;
   ok(['gurmukhi', 'pronunciation'].every((k) => nf.some((f) => f.key === k && !f.required && f.type === 'text')), 'names schema has optional gurmukhi and pronunciation fields');
