@@ -1,0 +1,12 @@
+[
+  { "id": "g1", "name": "Guru Nanak Dev Ji", "years": "1469 – 1539", "gurgaddi": "Founder", "essence": "Taught one Creator, honest living, sharing with others and remembering the Name." },
+  { "id": "g2", "name": "Guru Angad Dev Ji", "years": "1504 – 1552", "gurgaddi": "1539", "essence": "Standardised the Gurmukhi script and promoted physical fitness and community kitchens." },
+  { "id": "g3", "name": "Guru Amar Das Ji", "years": "1479 – 1574", "gurgaddi": "1552", "essence": "Strengthened the langar tradition and spoke against caste and unequal treatment of women." },
+  { "id": "g4", "name": "Guru Ram Das Ji", "years": "1534 – 1581", "gurgaddi": "1574", "essence": "Founded the city of Amritsar and composed the Laavan." },
+  { "id": "g5", "name": "Guru Arjan Dev Ji", "years": "1563 – 1606", "gurgaddi": "1581", "essence": "Compiled the Adi Granth and built Sri Harmandir Sahib." },
+  { "id": "g6", "name": "Guru Hargobind Sahib Ji", "years": "1595 – 1644", "gurgaddi": "1606", "essence": "Introduced Miri and Piri, spiritual and worldly responsibility together." },
+  { "id": "g7", "name": "Guru Har Rai Sahib Ji", "years": "1630 – 1661", "gurgaddi": "1644", "essence": "Known for compassion, care for the sick and protection of nature." },
+  { "id": "g8", "name": "Guru Har Krishan Sahib Ji", "years": "1656 – 1664", "gurgaddi": "1661", "essence": "The youngest Guru, remembered for serving people during an epidemic." },
+  { "id": "g9", "name": "Guru Tegh Bahadur Sahib Ji", "years": "1621 – 1675", "gurgaddi": "1665", "essence": "Gave his life defending the freedom of conscience of others." },
+  { "id": "g10", "name": "Guru Gobind Singh Ji", "years": "1666 – 1708", "gurgaddi": "1675", "essence": "Created the Khalsa in 1699 and passed the Guruship to the Guru Granth Sahib." }
+]

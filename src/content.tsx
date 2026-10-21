@@ -1,0 +1,68 @@
+// Loads admin-managed content from the backend, caches it, and falls back to bundled seed data.
+import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import gurus from './data/seed/gurus.json';
+import sakhis from './data/seed/sakhis.json';
+import names from './data/seed/names.json';
+import events from './data/seed/events.json';
+import radio from './data/seed/radio.json';
+import kirtan from './data/seed/kirtan.json';
+import announcements from './data/seed/announcements.json';
+
+// Set EXPO_PUBLIC_API_URL in .env (e.g. https://your-server.com). Empty = offline/bundled mode.
+export const API_URL = (process.env.EXPO_PUBLIC_API_URL || '').replace(/\/$/, '');
+
+export type Config = Record<string, string>;
+export type Content = {
+  version: number;
+  config: Config;
+  gurus: any[]; sakhis: any[]; names: any[]; events: any[]; radio: any[]; kirtan: any[]; announcements: any[];
+};
+
+// MVP: only these features are on by default (matches backend/server.js).
+const DEFAULT_CONFIG: Config = {
+  appName: 'Sangat Saathi', tagline: 'Your companion on the path', accent: '#B7791F', maintenance: '',
+  feat_hukamnama: 'on', feat_nitnem: 'on', feat_simran: 'on', feat_sakhis: 'on',
+  feat_sggs: 'off', feat_listen: 'off', feat_gurus: 'off', feat_calendar: 'off', feat_gurdwaras: 'off', feat_gurmukhi: 'off', feat_names: 'off',
+};
+const BUNDLED: Content = { version: 0, config: DEFAULT_CONFIG, gurus, sakhis, names, events, radio, kirtan, announcements };
+const CACHE_KEY = 'sangat-saathi:content:v1';
+const REFRESH_MS = 5 * 60 * 1000;
+
+type Ctx = { content: Content; refresh: () => Promise<void>; online: boolean; on: (feature: string) => boolean };
+const C = createContext<Ctx>({ content: BUNDLED, refresh: async () => {}, online: false, on: () => true });
+
+export function ContentProvider({ children }: { children: React.ReactNode }) {
+  const [content, setContent] = useState<Content>(BUNDLED);
+  const [online, setOnline] = useState(false);
+
+  const refresh = useCallback(async () => {
+    if (!API_URL) return;
+    try {
+      const ctl = new AbortController();
+      const timer = setTimeout(() => ctl.abort(), 8000);
+      const r = await fetch(`${API_URL}/api/content`, { signal: ctl.signal });
+      clearTimeout(timer);
+      if (!r.ok) throw new Error(String(r.status));
+      const data = await r.json();
+      setContent({ ...BUNDLED, ...data, config: { ...DEFAULT_CONFIG, ...(data.config || {}) } });
+      setOnline(true);
+      AsyncStorage.setItem(CACHE_KEY, JSON.stringify(data)).catch(() => {});
+    } catch {
+      setOnline(false); // keep whatever we have (cache or bundled)
+    }
+  }, []);
+
+  useEffect(() => {
+    AsyncStorage.getItem(CACHE_KEY)
+      .then((s) => { if (s) { const d = JSON.parse(s); setContent({ ...BUNDLED, ...d, config: { ...DEFAULT_CONFIG, ...(d.config || {}) } }); } })
+      .catch(() => {})
+      .finally(refresh);
+    const id = setInterval(refresh, REFRESH_MS);
+    return () => clearInterval(id);
+  }, [refresh]);
+
+  const on = useCallback((f: string) => (content.config['feat_' + f] ?? 'on') !== 'off', [content]);
+  return <C.Provider value={{ content, refresh, online, on }}>{children}</C.Provider>;
+}
+export const useContent = () => useContext(C);

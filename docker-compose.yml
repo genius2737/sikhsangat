@@ -1,0 +1,14 @@
+# Run the backend + admin dashboard:  docker compose up --build
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    ports: ["4000:4000"]
+    environment:
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?Set ADMIN_PASSWORD in a .env file next to this file}
+    volumes:
+      - sangat-data:/data
+    restart: unless-stopped
+volumes:
+  sangat-data:

@@ -1,0 +1,14 @@
+{
+  "name": "sangat-saathi-backend",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Zero-dependency content API and admin dashboard for Sangat Saathi",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node test.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

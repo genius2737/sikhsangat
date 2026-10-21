@@ -1,0 +1,22 @@
+[
+  { "id": "n1", "name": "Harpreet", "meaning": "Beloved of the Divine", "gender": "U" },
+  { "id": "n2", "name": "Gurpreet", "meaning": "Love for the Guru", "gender": "U" },
+  { "id": "n3", "name": "Simran", "meaning": "Remembrance, meditation", "gender": "F" },
+  { "id": "n4", "name": "Jaspreet", "meaning": "Love of praise and glory", "gender": "U" },
+  { "id": "n5", "name": "Amrit", "meaning": "Nectar, deathless", "gender": "U" },
+  { "id": "n6", "name": "Navjot", "meaning": "New light", "gender": "U" },
+  { "id": "n7", "name": "Kirat", "meaning": "Honest labour", "gender": "U" },
+  { "id": "n8", "name": "Sukhdeep", "meaning": "Lamp of peace", "gender": "U" },
+  { "id": "n9", "name": "Manpreet", "meaning": "Love of the mind and heart", "gender": "U" },
+  { "id": "n10", "name": "Arshdeep", "meaning": "Lamp of the heavens", "gender": "M" },
+  { "id": "n11", "name": "Gurleen", "meaning": "Absorbed in the Guru", "gender": "F" },
+  { "id": "n12", "name": "Jasleen", "meaning": "Absorbed in praise", "gender": "F" },
+  { "id": "n13", "name": "Ranjit", "meaning": "Victor in the battle", "gender": "M" },
+  { "id": "n14", "name": "Baljit", "meaning": "Victorious through strength", "gender": "U" },
+  { "id": "n15", "name": "Inderpal", "meaning": "Protector, king of kings", "gender": "M" },
+  { "id": "n16", "name": "Sehaj", "meaning": "Natural calm and ease", "gender": "U" },
+  { "id": "n17", "name": "Prabhleen", "meaning": "Absorbed in the Lord", "gender": "F" },
+  { "id": "n18", "name": "Rajveer", "meaning": "Brave ruler", "gender": "M" },
+  { "id": "n19", "name": "Mehar", "meaning": "Grace, kindness", "gender": "F" },
+  { "id": "n20", "name": "Chardi Kala", "meaning": "Ever-rising spirit", "gender": "U" }
+]
