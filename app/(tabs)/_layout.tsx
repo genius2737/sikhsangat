@@ -1,4 +1,5 @@
 import React from 'react';
+import type { ColorValue } from 'react-native';
 import { Tabs } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '@/ui';
@@ -7,7 +8,7 @@ import { useContent } from '@/content';
 export default function TabsLayout() {
   const t = useTheme();
   const { on } = useContent();
-  const icon = (name: keyof typeof Ionicons.glyphMap) => ({ color, size }: { color: string; size: number }) => <Ionicons name={name} color={color} size={size} />;
+  const icon = (name: keyof typeof Ionicons.glyphMap) => ({ color, size }: { color: ColorValue; size: number }) => <Ionicons name={name} color={color as string} size={size} />;
   return (
     <Tabs screenOptions={{ tabBarActiveTintColor: t.accent, tabBarStyle: { backgroundColor: t.card, borderTopColor: t.line }, headerStyle: { backgroundColor: t.bg }, headerTintColor: t.ink }}>
       <Tabs.Screen name="index" options={{ title: 'Home', tabBarIcon: icon('home') }} />

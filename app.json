@@ -6,25 +6,45 @@
     "version": "1.0.0",
     "orientation": "portrait",
     "userInterfaceStyle": "automatic",
-    "newArchEnabled": true,
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.yourname.sangatsaathi",
       "infoPlist": {
-        "UIBackgroundModes": ["audio"],
+        "UIBackgroundModes": [
+          "audio"
+        ],
         "NSLocationWhenInUseUsageDescription": "Used only to find Gurdwaras near you."
       }
     },
     "android": {
       "package": "com.yourname.sangatsaathi",
-      "permissions": ["ACCESS_COARSE_LOCATION", "ACCESS_FINE_LOCATION", "POST_NOTIFICATIONS"]
+      "permissions": [
+        "ACCESS_COARSE_LOCATION",
+        "ACCESS_FINE_LOCATION",
+        "POST_NOTIFICATIONS"
+      ]
     },
     "plugins": [
       "expo-router",
       "expo-audio",
-      ["expo-notifications", { "color": "#E08A1E" }],
-      ["expo-location", { "locationWhenInUsePermission": "Used only to find Gurdwaras near you." }]
+      [
+        "expo-notifications",
+        {
+          "color": "#E08A1E"
+        }
+      ],
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Used only to find Gurdwaras near you."
+        }
+      ],
+      "expo-status-bar",
+      "expo-font",
+      "expo-asset"
     ],
-    "experiments": { "typedRoutes": false }
+    "experiments": {
+      "typedRoutes": false
+    }
   }
 }
