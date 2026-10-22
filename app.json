@@ -13,7 +13,8 @@
         "UIBackgroundModes": [
           "audio"
         ],
-        "NSLocationWhenInUseUsageDescription": "Used only to find Gurdwaras near you."
+        "NSLocationWhenInUseUsageDescription": "Used only to find Gurdwaras near you.",
+        "ITSAppUsesNonExemptEncryption": false
       }
     },
     "android": {

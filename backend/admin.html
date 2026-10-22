@@ -138,6 +138,7 @@
   .dhead { padding:22px 24px 0; display:flex; justify-content:space-between; align-items:center; gap:12px; }
   .dhead h2 { font-size:22px; }
   .dbody { padding:4px 24px 8px; max-height:calc(100vh - 220px); overflow-y:auto; }
+  .dbody > .hint { margin:6px 0 0; }
   .dfoot { padding:16px 24px 20px; display:flex; gap:10px; align-items:center; justify-content:flex-end; flex-wrap:wrap; border-top:1px solid var(--line); margin-top:12px; }
   .dfoot .left { margin-right:auto; display:flex; gap:10px; align-items:center; }
   .dirty { font-size:13px; color:var(--marigold-ink); font-weight:500; display:none; align-items:center; gap:6px; }
@@ -265,13 +266,13 @@ const FEATURE_INFO = {
   feat_nitnem: 'Daily banis to read, with your place remembered.',
   feat_simran: 'A tap counter for Naam Simran with daily history.',
   feat_sakhis: 'Short stories from Sikh history, written in your own words.',
-  feat_sggs: 'Read Sri Guru Granth Sahib Ji by ang.',
+  feat_sggs: 'Read Sri Guru Granth Sahib Ji by Ang, with bookmarks, first-letter search and recent Angs offline.',
   feat_listen: 'Radio stations and the Kirtan library (licensed audio only).',
-  feat_gurus: 'The ten Gurus with years and a short description.',
+  feat_gurus: 'The ten Gurus: timeline, life summaries, key teachings and related sakhis.',
   feat_calendar: 'Gurpurabs and other dates in the calendar.',
-  feat_gurdwaras: 'Find nearby Gurdwaras on a map.',
+  feat_gurdwaras: 'Find Gurdwaras near you or in a city (OpenStreetMap), with directions. Asks for location.',
   feat_gurmukhi: 'Learn the Gurmukhi script letter by letter.',
-  feat_names: 'Baby names with meanings.',
+  feat_names: 'Baby names with meanings, Gurmukhi, pronunciation and a shortlist.',
 };
 const BRANDING = ['appName', 'tagline', 'accent', 'maintenance'];
 
@@ -485,7 +486,7 @@ async function move(id, dir) {
 
 // ---------- edit dialog ----------
 function fieldHtml(f, val, id) {
-  const v = esc(val ?? ''), a = `id="${id}" name="${esc(f.key)}" aria-describedby="${id}-err"${f.required ? ' aria-required="true"' : ''}`;
+  const v = esc(val ?? ''), a = `id="${id}" name="${esc(f.key)}" aria-describedby="${id}-err${f.hint ? ` ${id}-hint` : ''}"${f.required ? ' aria-required="true"' : ''}`;
   if (f.type === 'textarea') return `<textarea ${a}>${v}</textarea>`;
   if (f.type === 'select') return `<select ${a}>${f.options.map((o) => `<option ${o === (val || f.options[0]) ? 'selected' : ''}>${esc(o)}</option>`).join('')}</select>`;
   return `<input ${a} type="${f.type === 'url' ? 'url' : 'text'}" value="${v}"${f.type === 'url' ? ' placeholder="https://"' : ''}>`;
@@ -514,7 +515,7 @@ const snapshot = (form) => JSON.stringify([...new FormData(form)]);
 function openForm(def, row) {
   const form = $('#form'), dlg = $('#dlg');
   form.innerHTML = `<div class="dhead"><h2 id="dlgTitle">${row ? 'Edit' : 'Add'} · ${esc(def.label)}</h2></div>
-    <div class="dbody">${def.fields.map((x, n) => `<label for="f${n}">${esc(x.label)}${x.required ? ' <span class="req" aria-hidden="true">*</span>' : ''}</label>${fieldHtml(x, row && row[x.key], 'f' + n)}<div class="ferr" id="f${n}-err" role="alert"></div>`).join('')}
+    <div class="dbody">${def.fields.map((x, n) => `<label for="f${n}">${esc(x.label)}${x.required ? ' <span class="req" aria-hidden="true">*</span>' : ''}</label>${fieldHtml(x, row && row[x.key], 'f' + n)}${x.hint ? `<p class="hint" id="f${n}-hint">${esc(x.hint)}</p>` : ''}<div class="ferr" id="f${n}-err" role="alert"></div>`).join('')}
       <div class="err" id="formErr" role="alert"></div></div>
     <div class="dfoot"><div class="left"><span class="dirty" id="dirty">Unsaved changes</span><span class="hint"><kbd>Ctrl</kbd> + <kbd>Enter</kbd> to save</span></div>
       <button type="button" id="cancel">Cancel</button><button type="button" class="primary" id="save">${row ? 'Save changes' : 'Add item'}</button></div>`;

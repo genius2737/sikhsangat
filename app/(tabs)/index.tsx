@@ -141,6 +141,7 @@ export default function Home() {
         {on('calendar') ? <Tile icon="calendar" label="Calendar" href="/calendar" /> : null}
         {on('gurdwaras') ? <Tile icon="location" label="Gurdwaras" href="/gurdwaras" /> : null}
         {on('gurmukhi') ? <Tile icon="text" label="Learn Gurmukhi" href="/gurmukhi" /> : null}
+        {on('names') ? <Tile icon="happy" label="Baby names" href="/names" /> : null}
       </Row>
     </Screen>
   );

@@ -62,6 +62,12 @@ export function savePosition(key: string, pos: Omit<Position, 'at'>) {
   });
 }
 
+// Forget every saved position and "read today" mark. The speed is kept.
+export async function clearReaderState() {
+  await loadReaderState();
+  update((s) => ({ ...s, pos: {}, read: {} }));
+}
+
 // Called when the reader reaches the end: counts as read today, and the next visit starts from the top.
 export function markFinished(key: string) {
   const day = localDay();

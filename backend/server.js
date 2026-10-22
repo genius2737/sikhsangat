@@ -122,7 +122,7 @@ const CONFIG_FIELDS = [
 // MVP: only these features are on by default. Each other feature is enabled when its branch is merged.
 const MVP_ON = ['feat_hukamnama', 'feat_nitnem', 'feat_simran', 'feat_sakhis', 'feat_sggs', 'feat_gurus', 'feat_gurdwaras', 'feat_names'];
 const CONFIG_DEFAULT = Object.fromEntries(CONFIG_FIELDS.map((f) => [f.key,
-  f.key === 'appName' ? 'Sangat Saathi' : f.key === 'tagline' ? 'Your companion on the path' : f.key === 'accent' ? '#B7791F' : f.key === 'maintenance' ? '' : MVP_ON.includes(f.key) ? 'on' : 'off']));
+  f.key === 'appName' ? 'Sangat Saathi' : f.key === 'tagline' ? 'Your companion on the path' : f.key === 'accent' ? '#F2B134' : f.key === 'maintenance' ? '' : MVP_ON.includes(f.key) ? 'on' : 'off']));
 function loadConfig() {
   const f = path.join(DATA_DIR, 'config.json');
   try { return { ...CONFIG_DEFAULT, ...JSON.parse(fs.readFileSync(f, 'utf8')) }; } catch { return { ...CONFIG_DEFAULT }; }
@@ -132,7 +132,7 @@ function cleanConfig(input) {
   for (const f of CONFIG_FIELDS) {
     const v = input[f.key] == null ? CONFIG_DEFAULT[f.key] : String(input[f.key]).trim().slice(0, 300);
     if (f.type === 'select' && !f.options.includes(v)) throw fieldError(f.key, `${f.label} has an invalid value`);
-    if (f.key === 'accent' && !/^#[0-9a-fA-F]{6}$/.test(v)) throw fieldError(f.key, 'Accent must look like #B7791F');
+    if (f.key === 'accent' && !/^#[0-9a-fA-F]{6}$/.test(v)) throw fieldError(f.key, 'Accent must look like #F2B134');
     out[f.key] = v;
   }
   return out;
@@ -267,7 +267,9 @@ const server = http.createServer(async (req, res) => {
     // admin
     if (parts[1] === 'admin') {
       if (parts[2] === 'login' && req.method === 'POST') {
-        const ip = req.socket.remoteAddress || '';
+        // Behind a reverse proxy (Caddy), the client address is the last X-Forwarded-For entry, which the proxy adds.
+        const fwd = process.env.TRUST_PROXY === '1' ? String(req.headers['x-forwarded-for'] || '').split(',').pop().trim() : '';
+        const ip = fwd || req.socket.remoteAddress || '';
         if (throttled(ip)) return send(res, 429, { error: 'Too many attempts. Try later.' });
         const { password = '' } = await body(req);
         if (!safeEq(String(password), ADMIN_PASSWORD)) { attempts.get(ip).push(Date.now()); return send(res, 401, { error: 'Wrong password' }); }

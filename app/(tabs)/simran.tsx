@@ -7,6 +7,7 @@ import { GOALS, NOTE_MAX, clampGoal, cleanNote, history, streak } from '@/simran
 import { useKeepAwakeWhileFocused, useReducedMotion, useToday } from '@/simran/hooks';
 import { WeekBars } from '@/simran/WeekBars';
 import { BreathRing } from '@/simran/BreathRing';
+import { useMiniPlayerSpace } from '@/listen/placement';
 
 const LINE = 'rgba(245,239,228,0.35)';
 
@@ -14,6 +15,7 @@ export default function Simran() {
   useKeepAwakeWhileFocused();
   useLightStatusBar(); // this screen is always navy
   const t = useTheme();
+  const extra = useMiniPlayerSpace();
   const { state, addSimran, resetSimranToday, setSetting } = useApp();
   const today = useToday();
   const reducedMotion = useReducedMotion();
@@ -59,7 +61,7 @@ export default function Simran() {
   const custom = !GOALS.includes(goal);
 
   return (
-    <ScrollView style={{ flex: 1, backgroundColor: t.navy }} contentContainerStyle={{ alignItems: 'center', padding: 24, paddingBottom: 40 }} keyboardShouldPersistTaps="handled">
+    <ScrollView style={{ flex: 1, backgroundColor: t.navy }} contentContainerStyle={{ alignItems: 'center', padding: 24, paddingBottom: 40 + extra }} keyboardShouldPersistTaps="handled">
       <Text style={[type.overline, { color: t.accent }]}>WAHEGURU SIMRAN</Text>
       <Text style={[type.body, { color: t.onNavySub, marginTop: 6 }]}>
         Today's goal: {goal}{days > 0 ? `  ·  ${days} day streak` : ''}

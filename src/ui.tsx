@@ -16,6 +16,7 @@ import {
 } from '@expo-google-fonts/noto-sans-gurmukhi';
 import { useApp } from './store';
 import { useContent } from './content';
+import { useMiniPlayerSpace } from './listen/placement';
 
 // ---------- Colour tokens ----------
 // Keys up to onPrimary are the original palette shape; keep them, other screens use them.
@@ -200,10 +201,11 @@ function useInk() {
 export function Screen({ children, padded = true, top, bg, style }: { children: React.ReactNode; padded?: boolean; top?: boolean; bg?: string; style?: StyleProp<ViewStyle> }) {
   const t = useTheme();
   const insets = useSafeAreaInsets();
+  const extra = useMiniPlayerSpace();
   return (
     <ScrollView
       style={{ flex: 1, backgroundColor: bg ?? t.bg }}
-      contentContainerStyle={[padded ? { padding: 20, paddingBottom: 48 } : undefined, top ? { paddingTop: insets.top + 12 } : undefined, style]}
+      contentContainerStyle={[padded ? { padding: 20, paddingBottom: 48 + extra } : undefined, top ? { paddingTop: insets.top + 12 } : undefined, style]}
     >
       {children}
     </ScrollView>

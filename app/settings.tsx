@@ -4,7 +4,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { Button, Card, H, MIN_TOUCH, P, Pill, Row, Screen, useTheme, type } from '@/ui';
 import { useApp } from '@/store';
 import { useContent, API_URL } from '@/content';
-import { getReaderState, loadReaderState, savePosition } from '@/readerState';
+import { clearReaderState } from '@/readerState';
 import { GOALS } from '@/simran/logic';
 import { DEFAULT_AMRIT_MESSAGE, MESSAGE_MAX, formatTime, openSystemSettings, permissionHelp, sendTestNotification, useReminders, type Permission } from '@/notifications';
 
@@ -111,24 +111,17 @@ function ReminderSettings() {
   );
 }
 
-// Sends every saved reader position back to the top, so banis, Angs and Hukamnama start from the beginning
-// and Home shows no progress bar. "Read today" ticks are kept. readerState.ts has no clear() yet, see docs/handoff-wiring2.md.
-// `legacy` are keys with only an old-build scroll offset in the store; a position at the top overrides those too.
-async function resetReadingProgress(legacy: string[]) {
-  await loadReaderState();
-  const keys = new Set([...Object.keys(getReaderState().pos), ...legacy]);
-  for (const key of keys) savePosition(key, { verse: 0, ratio: 0, y: 0 });
-}
-
-function confirmResetReading(legacy: string[]) {
-  Alert.alert('Reset reading progress?', 'Every bani and Ang will open from the start. Saved items and Simran counts are not changed.', [
+// Forgets every saved reader position and "read today" mark, and the old-build scroll offsets in the store
+// (the Reader falls back to those), so banis, Angs and Hukamnama start from the beginning and Home shows no progress bar.
+function confirmResetReading(clearProgress: () => void) {
+  Alert.alert('Reset reading progress?', 'Every bani and Ang will open from the start, and the "Read today" ticks are cleared. Saved items and Simran counts are not changed.', [
     { text: 'Cancel', style: 'cancel' },
-    { text: 'Reset', style: 'destructive', onPress: () => { resetReadingProgress(legacy).then(() => Alert.alert('Reading progress reset')); } },
+    { text: 'Reset', style: 'destructive', onPress: () => { clearProgress(); clearReaderState().then(() => Alert.alert('Reading progress reset')); } },
   ]);
 }
 
 export default function Settings() {
-  const { state, setSetting } = useApp();
+  const { state, setSetting, clearProgress } = useApp();
   const { refresh, online } = useContent();
   const s = state.settings;
   return (
@@ -139,7 +132,7 @@ export default function Settings() {
         <Toggle label="Roman transliteration" value={s.translit} onChange={(v) => setSetting('translit', v)} />
         <Toggle label="Larivaar" value={s.larivaar} onChange={(v) => setSetting('larivaar', v)} />
       </Card>
-      <Card onPress={() => confirmResetReading(Object.keys(state.progress))} accessibilityLabel="Reset reading progress">
+      <Card onPress={() => confirmResetReading(clearProgress)} accessibilityLabel="Reset reading progress">
         <P>Reset reading progress</P>
         <P muted style={{ fontSize: 12 }}>Start every bani and Ang from the beginning.</P>
       </Card>

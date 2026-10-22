@@ -53,6 +53,10 @@ docker compose up --build
 ```
 Open http://localhost:4000/admin
 
+- **Careful:** `cp .env.docker.example .env` overwrites the app's `.env` (the one with `EXPO_PUBLIC_API_URL`). If you already have one, add the Docker lines (`ADMIN_PASSWORD`, `BACKEND_BIND`, and `DOMAIN` for HTTPS) to it instead of copying.
+- The container listens on `127.0.0.1` only. To reach the backend from your phone, set `BACKEND_BIND=0.0.0.0` in `.env` and restart (`docker compose up -d`). Keep `127.0.0.1` on a public server, where Caddy forwards to it.
+- Going live (HTTPS, backups, store builds): see [docs/DEPLOY.md](DEPLOY.md).
+
 ## 6. Run the app
 ```
 npm install

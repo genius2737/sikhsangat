@@ -7,6 +7,7 @@ const base = `http://localhost:${port}`;
 const srv = spawn('node', ['server.js'], { cwd: __dirname, env: { ...process.env, PORT: port, DATA_DIR: dir, ADMIN_PASSWORD: 'testpw' }, stdio: ['ignore', 'pipe', 'pipe'] });
 let logs = ''; srv.stdout.on('data', (d) => logs += d); srv.stderr.on('data', (d) => logs += d);
 const j = async (m, p, b, t) => { const r = await fetch(base + p, { method: m, headers: { 'Content-Type': 'application/json', ...(t ? { Authorization: 'Bearer ' + t } : {}) }, body: b ? JSON.stringify(b) : undefined }); return { s: r.status, j: await r.json().catch(() => ({})) }; };
+const login = async (b, password, fwd) => { const r = await fetch(b + '/api/admin/login', { method: 'POST', headers: { 'Content-Type': 'application/json', ...(fwd ? { 'X-Forwarded-For': fwd } : {}) }, body: JSON.stringify({ password }) }); return { s: r.status }; };
 const ok = (c, msg) => { if (!c) { console.error('FAIL:', msg); fail = true; } else console.log('ok  :', msg); }; let fail = false;
 // The app's pure-logic tests (scripts/test-*.mjs, src/**/*.test.mjs) run after the server tests, each in its own Node.
 // They import .ts files directly, so they need Node 22.18+. Returns true if any failed.
@@ -28,6 +29,7 @@ function runOtherTests() {
 (async () => {
   await new Promise((r) => setTimeout(r, 1200));
   let r = await j('GET', '/api/content'); ok(r.s === 200 && r.j.config.feat_listen === 'off' && r.j.config.feat_hukamnama === 'on', 'content served with MVP flags');
+  ok(r.j.config.accent === '#F2B134', 'default accent is the design marigold');
   const defOn = ['hukamnama', 'nitnem', 'simran', 'sakhis', 'sggs', 'gurus', 'gurdwaras', 'names'], defOff = ['listen', 'calendar', 'gurmukhi'];
   ok(defOn.every((f) => r.j.config['feat_' + f] === 'on') && defOff.every((f) => r.j.config['feat_' + f] === 'off'), 'default switches: sggs, gurus, gurdwaras, names on; listen, calendar, gurmukhi off');
   r = await j('POST', '/api/admin/sakhis', { title: 'x', body: 'y' }); ok(r.s === 401, 'admin write needs auth');
@@ -180,6 +182,19 @@ function runOtherTests() {
   for (let i = 0; i < 10; i++) await j('POST', '/api/admin/login', { password: 'wrong' + i });
   r = await j('POST', '/api/admin/login', { password: 'testpw' }); ok(r.s === 429, 'login rate limited after 10 failures');
   ok(!logs.includes('testpw') && !logs.includes('hunter2') && !logs.includes('wrong1'), 'passwords never logged');
+  r = await login(base, 'testpw', '203.0.113.9'); ok(r.s === 429, 'X-Forwarded-For ignored without TRUST_PROXY');
+
+  // behind a proxy (TRUST_PROXY=1) the throttle uses the last X-Forwarded-For entry
+  {
+    const dir2 = fs.mkdtempSync(path.join(os.tmpdir(), 'ss-')); const base2 = `http://localhost:${port + 1}`;
+    const srv2 = spawn('node', ['server.js'], { cwd: __dirname, env: { ...process.env, PORT: port + 1, DATA_DIR: dir2, ADMIN_PASSWORD: 'testpw', TRUST_PROXY: '1' }, stdio: 'ignore' });
+    await new Promise((res) => setTimeout(res, 1200));
+    for (let i = 0; i < 10; i++) await login(base2, 'wrong' + i, '198.51.100.1, 203.0.113.1');
+    r = await login(base2, 'testpw', '203.0.113.1'); ok(r.s === 429, 'proxy: client locked out by its forwarded address');
+    r = await login(base2, 'testpw', '203.0.113.1, 203.0.113.2'); ok(r.s === 200, 'proxy: other clients can still sign in');
+    r = await login(base2, 'testpw'); ok(r.s === 200, 'proxy: a direct request uses the socket address');
+    srv2.kill(); fs.rmSync(dir2, { recursive: true, force: true });
+  }
 
   srv.kill(); fs.rmSync(dir, { recursive: true, force: true });
   if (runOtherTests()) fail = true;

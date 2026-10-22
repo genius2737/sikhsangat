@@ -60,7 +60,7 @@ Each feature has a switch in the dashboard under **App settings**:
 There are no screenshots in the repo yet: no original app icon or artwork exists, and the store screenshots will be taken from a device build (see `docs/STORE-CHECKLIST.md`). When they are added, they should show the features that are on by default: Home, Hukamnama, Nitnem, Simran, Sakhis, Guru Granth Sahib, The Gurus, Gurdwaras and Baby names.
 
 ## 3. Deploy for real use
-- Host `backend/` on any Node host (Render, Railway, Fly.io, a VPS) with a **persistent disk** for `DATA_DIR`, and put HTTPS in front of it. iOS and Android block plain http in release builds.
+- Host `backend/` on any Node host (Render, Railway, Fly.io, a VPS) with a **persistent disk** for `DATA_DIR`, and put HTTPS in front of it. iOS and Android block plain http in release builds. If that proxy sets `X-Forwarded-For`, set `TRUST_PROXY=1` so the login throttle counts each client separately (the Docker setup already does).
 - Set a strong `ADMIN_PASSWORD`. Login is rate-limited and tokens expire after 12 hours.
 - Build the app with EAS: `npm i -g eas-cli && eas build`. Replace the bundle ids in `app.json` and add your own icon and splash.
 

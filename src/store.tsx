@@ -87,6 +87,7 @@ type Ctx = {
   addSimran: (n?: number) => void; // negative n undoes; today's count never goes below 0
   resetSimranToday: () => void;
   setProgress: (key: string, y: number) => void;
+  clearProgress: () => void;
   markRead: (key: string) => void;
 };
 
@@ -158,13 +159,17 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     setState((s) => ({ ...s, progress: { ...s.progress, [key]: y }, lastRead: { ...s.lastRead, [key]: Date.now() } }));
   }, []);
 
+  const clearProgress = useCallback(() => {
+    setState((s) => ({ ...s, progress: {} }));
+  }, []);
+
   const markRead = useCallback((key: string) => {
     setState((s) => ({ ...s, lastRead: { ...s.lastRead, [key]: Date.now() } }));
   }, []);
 
   const value = useMemo<Ctx>(
-    () => ({ state, ready, setSetting, toggleFav, isFav: (k) => state.favorites.includes(k), addSimran, resetSimranToday, setProgress, markRead }),
-    [state, ready, setSetting, toggleFav, addSimran, resetSimranToday, setProgress, markRead],
+    () => ({ state, ready, setSetting, toggleFav, isFav: (k) => state.favorites.includes(k), addSimran, resetSimranToday, setProgress, clearProgress, markRead }),
+    [state, ready, setSetting, toggleFav, addSimran, resetSimranToday, setProgress, clearProgress, markRead],
   );
 
   return <AppCtx.Provider value={value}>{children}</AppCtx.Provider>;

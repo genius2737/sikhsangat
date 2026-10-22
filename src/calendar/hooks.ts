@@ -52,7 +52,7 @@ async function sync(events: CalEvent[], featureOn: boolean) {
     if (!e) { await cancel(reminderId(id)); continue; }
     if (!ids.includes(id)) continue; // switched off while this loop was running
     const next = featureOn ? nextReminder(e, now) : null;
-    if (next) await scheduleOnce({ id: reminderId(id), ...reminderText(e), date: next.at });
+    if (next) await scheduleOnce({ id: reminderId(id), ...reminderText(e), date: next.at, url: '/calendar' });
     else await cancel(reminderId(id));
   }
   setIds(ids.filter((id) => byId.has(id))); // re-read: a switch may have changed during the loop
@@ -88,7 +88,7 @@ export function useEventReminders() {
     }
     const next = nextReminder(e, new Date());
     if (!next) return { on: false, message: 'It is too late for a reminder: there is no 8 AM the day before left for this date.' };
-    const ok = await scheduleOnce({ id, ...reminderText(e), date: next.at, ask: true });
+    const ok = await scheduleOnce({ id, ...reminderText(e), date: next.at, url: '/calendar', ask: true });
     if (!ok) {
       const p = await ensurePermission(false);
       return { on: false, message: p === 'granted' ? 'The reminder could not be set. Please try again.' : permissionHelp() };

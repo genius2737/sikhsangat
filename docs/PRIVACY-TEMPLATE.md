@@ -50,10 +50,12 @@ These requests do not contain your saved information. Like any website, these se
 The app asks for your location only when you tap **Find nearby** in the Gurdwara finder. If you allow it:
 
 - The app reads your current location once.
-- It sends those coordinates to the **Overpass API**, a public service for **OpenStreetMap** map data, to find Gurdwaras within 15 km.
-- The results are shown on screen. Your location is not saved by the app and is not sent to us.
+- It rounds those coordinates to about 100 m and sends them to the **Overpass API**, a public service for **OpenStreetMap** map data, to find Gurdwaras within the distance you choose (5, 15 or 30 km). If that service does not answer, the same request goes to a mirror of it run by **private.coffee**.
+- The results are shown on screen. The last results are saved on your phone so they show next time, without your location. Your location is not saved by the app and is not sent to us.
 
-You can say no, or turn off location access for the app at any time in your phone's settings. The rest of the app works without it. Opening a Gurdwara on the map opens the OpenStreetMap website in your browser, which has its own privacy policy.
+If you search by city name instead, the app sends that name (not your location) to **Nominatim**, OpenStreetMap's place search, to find the city.
+
+You can say no, or turn off location access for the app at any time in your phone's settings. The rest of the app works without it. Tapping Directions opens your phone's maps app (Apple Maps on iPhone), or the OpenStreetMap website if no maps app opens. Each has its own privacy policy.
 
 ## Notifications
 

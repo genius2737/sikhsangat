@@ -1,5 +1,23 @@
 # Changelog
 
+## Wiring 3 handoff items (`feature/wiring-3`)
+
+Does the open items from `docs/handoff-wiring2.md` and `docs/handoff-enable.md` (both deleted). What is still open is in `docs/handoff-wiring3.md`. No feature switch changed and no schema field changed.
+
+- **Mini player**: `Screen` (`src/ui.tsx`) and the Simran tab add `useMiniPlayerSpace()` to their bottom padding, so the mini player no longer covers the last row.
+- **Calendar reminders**: `/calendar` is an allowed notification route and both `scheduleOnce` calls in `src/calendar/hooks.ts` pass it, so a tapped calendar reminder opens the Calendar (it opened Hukamnama).
+- **Simran colours**: WeekBars and BreathRing use the theme accent (`t.accent` + alpha) instead of fixed marigold, so they follow the admin's accent.
+- **Home**: a Baby names tile in Explore when `feat_names` is on.
+- **Settings**: "Reset reading progress" now clears every reader position and "Read today" mark (`clearReaderState()` in `src/readerState.ts`) and the old-build scroll offsets (`clearProgress()` in `src/store.tsx`), instead of saving a top-of-page position for each key. The confirm text says the ticks are cleared.
+- **BaniDB**: removed the unused `getAng()` and `searchFirstLetters()`.
+- **Backend**: the default accent is `#F2B134` (was `#B7791F`) and the error says "Accent must look like #F2B134". With `TRUST_PROXY=1` the login throttle counts the last `X-Forwarded-For` entry (the one Caddy adds), so 10 bad passwords lock out that client, not every admin; `docker-compose.yml` sets it. Without it the header is ignored.
+- **Admin**: schema `hint`s (calendar dates, audio licence) show under their field in the edit dialog, linked with `aria-describedby`. The feature descriptions for Guru Granth Sahib, The Gurus, Gurdwaras and Baby names match what was built.
+- **Tests**: `backend/test.js` checks the default accent, that `X-Forwarded-For` is ignored without `TRUST_PROXY`, and (on a second server with `TRUST_PROXY=1`) that a locked-out client doesn't block others. Root `npm test` runs the backend suite (which runs all 8 app test files); `test:reader`, `test:calendar`, `test:gurdwaras`, `test:gurus`, `test:listen`, `test:names` and `test:sakhis` run one file each.
+- **Docs**: `docs/SETUP.md` warns that `cp .env.docker.example .env` overwrites the app's `.env`, explains `BACKEND_BIND=0.0.0.0` for testing from a phone and links `docs/DEPLOY.md`. `docs/PRIVACY-TEMPLATE.md` describes the Gurdwara finder as built (rounding to about 100 m, 5/15/30 km, the `private.coffee` mirror, Nominatim city search, saved results without your position, directions in the maps app). README mentions `TRUST_PROXY`.
+- **app.json**: `ios.infoPlist.ITSAppUsesNonExemptEncryption: false`.
+- **Repo**: deleted the stray root file `.txt | Measure-Object -Line`.
+- Already done before this branch (checked, no change): the Gurdwara finder rounds coordinates to 3 decimals (`roundCoord` in `src/gurdwaras/logic.ts`), and `cd backend && npm test` already ran every app test file.
+
 ## Four more features on by default (`feature/enable-features`)
 
 - **On by default now**: Guru Granth Sahib (`feat_sggs`), The Gurus (`feat_gurus`), Gurdwaras (`feat_gurdwaras`) and Baby names (`feat_names`), in both `MVP_ON` (`backend/server.js`) and `DEFAULT_CONFIG` (`src/content.tsx`). The dashboard lists them under "MVP features".

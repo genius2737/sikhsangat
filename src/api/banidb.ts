@@ -137,8 +137,6 @@ export const getHukamnama = (): Promise<Verse[]> => getHukamnamaWithMeta().then(
 
 // ---------- Angs, banis, search ----------
 
-export const getAng = (ang: number) => cached('ang:' + ang, `${BASE}/angs/${ang}/G`, (j) => lines(j?.page));
-
 // Bani length (recension). Without ?length BaniDB returns every variant mixed together, so always pick one.
 // s = SGPC (Sikh Rehat Maryada), m = medium, t = Taksal, xt = Buddha Dal (longest).
 export type BaniLength = 's' | 'm' | 't' | 'xt';
@@ -148,12 +146,6 @@ export const getBani = (id: number, length: BaniLength = 's') =>
   cached(`bani:${id}:${length}`, `${BASE}/banis/${id}?length=${length}`, (j) =>
     // The server already filters by ?length; the flag check is a guard in case it ever stops doing so.
     lines((Array.isArray(j?.verses) ? j.verses : []).filter((x: any) => x?.[LENGTH_FLAG[length]] !== 0)));
-
-export const searchFirstLetters = (q: string) =>
-  cached('fl:' + q, `${BASE}/search/${encodeURIComponent(q)}?searchtype=1&source=G&results=20`,
-    (j) => (Array.isArray(j?.verses) ? j.verses : [])
-      .map((x: any, i: number) => ({ ...toVerse(x, i), ang: x?.pageNo ?? x?.verse?.pageNo }))
-      .filter((v: Verse) => v.gurmukhi), true);
 
 // ---------- SGGS reader (app/sggs.tsx) ----------
 // Checked against the live API on 2026-10-21:
@@ -188,8 +180,8 @@ export async function searchFirstLettersPage(q: string, page = 1): Promise<Searc
   return { hits, total: Number(info?.totalResults) || hits.length, page, pages: Number(info?.pages?.totalPages) || 1 };
 }
 
-// getAng() above keeps every Ang it ever loaded under banidb:ang:<n>. The SGGS screen no longer uses it,
-// so those copies are dead weight. Removes them and returns how many there were.
+// An old getAng() (now removed) kept every Ang it ever loaded under banidb:ang:<n>. The SGGS screen never
+// reads them, so those copies are dead weight. Removes them and returns how many there were.
 export async function removeAngCache(): Promise<number> {
   try {
     const old = (await AsyncStorage.getAllKeys()).filter((k) => /^banidb:ang:\d+$/.test(k));
