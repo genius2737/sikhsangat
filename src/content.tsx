@@ -8,6 +8,9 @@ import events from './data/seed/events.json';
 import radio from './data/seed/radio.json';
 import kirtan from './data/seed/kirtan.json';
 import announcements from './data/seed/announcements.json';
+import learnWords from './data/seed/learn_words.json';
+import learnSentences from './data/seed/learn_sentences.json';
+import learnPassages from './data/seed/learn_passages.json';
 
 // Set EXPO_PUBLIC_API_URL in .env (e.g. https://your-server.com). Empty = offline/bundled mode.
 export const API_URL = (process.env.EXPO_PUBLIC_API_URL || '').replace(/\/$/, '');
@@ -17,6 +20,7 @@ export type Content = {
   version: number;
   config: Config;
   gurus: any[]; sakhis: any[]; names: any[]; events: any[]; radio: any[]; kirtan: any[]; announcements: any[];
+  learn_words: any[]; learn_sentences: any[]; learn_passages: any[]; // Learn Punjabi, cleaned in src/learn/logic.ts
 };
 
 // MVP: only these features are on by default (matches backend/server.js).
@@ -24,9 +28,12 @@ const DEFAULT_CONFIG: Config = {
   appName: 'Sangat Saathi', tagline: 'Your companion on the path', accent: '#F2B134', maintenance: '',
   feat_hukamnama: 'on', feat_nitnem: 'on', feat_simran: 'on', feat_sakhis: 'on',
   feat_sggs: 'on', feat_gurus: 'on', feat_gurdwaras: 'on', feat_names: 'on',
-  feat_listen: 'off', feat_calendar: 'off', feat_gurmukhi: 'off', feat_library: 'off',
+  feat_listen: 'off', feat_calendar: 'off', feat_gurmukhi: 'off', feat_library: 'off', feat_games: 'off',
 };
-const BUNDLED: Content = { version: 0, config: DEFAULT_CONFIG, gurus, sakhis, names, events, radio, kirtan, announcements };
+const BUNDLED: Content = {
+  version: 0, config: DEFAULT_CONFIG, gurus, sakhis, names, events, radio, kirtan, announcements,
+  learn_words: learnWords, learn_sentences: learnSentences, learn_passages: learnPassages,
+};
 const CACHE_KEY = 'sangat-saathi:content:v1';
 const REFRESH_MS = 5 * 60 * 1000;
 

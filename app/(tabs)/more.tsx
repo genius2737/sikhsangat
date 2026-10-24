@@ -32,6 +32,7 @@ export default function More() {
         {on('calendar') ? <FeatureCard icon="calendar" label="Calendar" detail="Gurpurabs and days" href="/calendar" /> : null}
         {on('gurdwaras') ? <FeatureCard icon="location" label="Gurdwaras" detail="Find one nearby" href="/gurdwaras" /> : null}
         {on('gurmukhi') ? <FeatureCard icon="text" label="Gurmukhi" detail="Learn the letters" href="/gurmukhi" tone="mint" /> : null}
+        {on('games') ? <FeatureCard icon="extension-puzzle" label="Learn Punjabi" detail="Levels and bubble games" href="/learn" /> : null}
         {on('names') ? <FeatureCard icon="happy" label="Baby names" detail="Names and meanings" href="/names" tone="mint" /> : null}
         {/* The Library streams through the backend, so it needs a server URL in this build. */}
         {on('library') && API_URL ? <FeatureCard icon="headset" label="Library" detail="Kirtan, katha, dhadi" href="/library" /> : null}

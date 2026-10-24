@@ -30,8 +30,8 @@ function runOtherTests() {
   await new Promise((r) => setTimeout(r, 1200));
   let r = await j('GET', '/api/content'); ok(r.s === 200 && r.j.config.feat_listen === 'off' && r.j.config.feat_hukamnama === 'on', 'content served with MVP flags');
   ok(r.j.config.accent === '#F2B134', 'default accent is the design marigold');
-  const defOn = ['hukamnama', 'nitnem', 'simran', 'sakhis', 'sggs', 'gurus', 'gurdwaras', 'names'], defOff = ['listen', 'calendar', 'gurmukhi', 'library'];
-  ok(defOn.every((f) => r.j.config['feat_' + f] === 'on') && defOff.every((f) => r.j.config['feat_' + f] === 'off'), 'default switches: sggs, gurus, gurdwaras, names on; listen, calendar, gurmukhi, library off');
+  const defOn = ['hukamnama', 'nitnem', 'simran', 'sakhis', 'sggs', 'gurus', 'gurdwaras', 'names'], defOff = ['listen', 'calendar', 'gurmukhi', 'library', 'games'];
+  ok(defOn.every((f) => r.j.config['feat_' + f] === 'on') && defOff.every((f) => r.j.config['feat_' + f] === 'off'), 'default switches: sggs, gurus, gurdwaras, names on; listen, calendar, gurmukhi, library, games off');
   r = await j('POST', '/api/admin/sakhis', { title: 'x', body: 'y' }); ok(r.s === 401, 'admin write needs auth');
   r = await j('POST', '/api/admin/login', { password: 'bad' }); ok(r.s === 401, 'wrong password rejected');
   r = await j('POST', '/api/admin/login', { password: 'testpw' }); const t = r.j.token; ok(!!t, 'login works');
@@ -71,6 +71,39 @@ function runOtherTests() {
   r = await j('GET', '/api/content'); const seedNames = r.j.names.filter((n) => n.id !== nid);
   ok(seedNames.length >= 60 && seedNames.every((n) => n.name && n.meaning && ['M', 'F', 'U'].includes(n.gender) && n.gurmukhi && n.pronunciation), 'seed has 60+ names, each with meaning, gender, gurmukhi and pronunciation');
   await j('DELETE', '/api/admin/names/' + nid, null, t);
+
+  // Learn Punjabi (feat_games): seed content, its rules and the feature link
+  r = await j('GET', '/api/content');
+  ok(r.j.learn_words.length >= 150 && r.j.learn_sentences.length >= 60 && r.j.learn_passages.length >= 8, 'seed has 150+ words, 60+ sentences, 8+ passages');
+  ok(['learn_words', 'learn_sentences', 'learn_passages'].every((c) => r.j[c].every((x) => x.review === 'needs review')), 'every Learn Punjabi seed item is marked needs review');
+  ok(r.j.learn_words.every((w) => w.gurmukhi && w.roman && w.english && w.emoji && w.theme) && new Set(r.j.learn_words.map((w) => w.gurmukhi)).size === r.j.learn_words.length, 'seed words have Gurmukhi, roman, English, emoji and theme, no duplicates');
+  r = await j('GET', '/api/admin/schema', null, t);
+  ok(['learn_words', 'learn_sentences', 'learn_passages'].every((c) => r.j.collectionFeature[c] === 'feat_games') && !r.j.mvpOn.includes('feat_games') && r.j.configFields.some((f) => f.key === 'feat_games'), 'Learn Punjabi lists belong to feat_games, which is not an MVP switch');
+  ok(r.j.collections.learn_words.fields.find((f) => f.key === 'review').options.join() === 'needs review,checked', 'review select: needs review or checked');
+  {
+    const bad = async (c, row, field, msg) => { const x = await j('POST', '/api/admin/' + c, row, t); ok(x.s === 400 && x.j.field === field, msg); };
+    const w = { gurmukhi: 'ਪਾਣੀ', roman: 'paani', english: 'water', emoji: '💧', theme: 'food', review: 'needs review' };
+    await bad('learn_words', { ...w, gurmukhi: 'paani' }, 'gurmukhi', 'a word must be in Gurmukhi');
+    await bad('learn_words', { ...w, emoji: 'water' }, 'emoji', 'the picture must be an emoji, not letters');
+    await bad('learn_words', { ...w, theme: 'space' }, 'theme', 'the theme must be one of the list');
+    r = await j('POST', '/api/admin/learn_words', { ...w, emoji: '1️⃣' }, t); ok(r.s === 201 && r.j.emoji === '1️⃣', 'keycap emoji allowed');
+    await j('DELETE', '/api/admin/learn_words/' + r.j.id, null, t);
+    const s = { gurmukhi: 'ਸਤਿ ਸ੍ਰੀ ਅਕਾਲ ਜੀ।', roman: 'sat sri akaal ji', english: 'Hello', theme: 'greetings' };
+    await bad('learn_sentences', { ...s, split: 'ਸਤਿ ਸ੍ਰੀ|ਜੀ' }, 'split', 'word bubbles must add up to the sentence');
+    await bad('learn_sentences', { ...s, split: 'ਸਤਿ ਸ੍ਰੀ ਅਕਾਲ ਜੀ' }, 'split', 'a split needs at least two bubbles');
+    r = await j('POST', '/api/admin/learn_sentences', { ...s, split: ' ਸਤਿ ਸ੍ਰੀ ਅਕਾਲ | ਜੀ ' }, t); ok(r.s === 201, 'a split that adds up is saved');
+    await j('DELETE', '/api/admin/learn_sentences/' + r.j.id, null, t);
+    const p = { title: 'ਘਰ', titleEnglish: 'Home', gurmukhi: 'ਇਹ ਘਰ ਹੈ।\nਘਰ ਵੱਡਾ ਹੈ।', english: 'This is a home.\nThe home is big.' };
+    await bad('learn_passages', { ...p, english: 'Only one line' }, 'english', 'passage English needs one line per Gurmukhi line');
+    await bad('learn_passages', { ...p, roman: 'ih ghar hai' }, 'roman', 'passage roman lines must match too');
+    await bad('learn_passages', { ...p, glossary: 'ਘਰ home' }, 'glossary', 'glossary lines look like word = meaning');
+    r = await j('POST', '/api/admin/learn_passages', { ...p, glossary: 'ਘਰ = home\nਵੱਡਾ = big' }, t); ok(r.s === 201, 'a valid passage is saved');
+    await j('DELETE', '/api/admin/learn_passages/' + r.j.id, null, t);
+  }
+  r = await j('GET', '/api/admin/export', null, t);
+  ok(r.j.collections.learn_words.length >= 150 && r.j.collections.learn_passages.length >= 8, 'export includes the Learn Punjabi lists');
+  r = await j('POST', '/api/admin/import', { format: 'sangat-saathi-content', collections: { learn_sentences: [{ gurmukhi: 'ਮੈਂ ਠੀਕ ਹਾਂ।', split: 'ਮੈਂ|ਠੀਕ', roman: 'x', english: 'x', theme: 'other' }] } }, t);
+  ok(r.s === 400 && /Learn: sentences #1/.test(r.j.error), 'import checks Learn Punjabi rows with the same rules');
 
   // field-level validation errors
   r = await j('POST', '/api/admin/radio', { name: 'R', url: 'ftp://x' }, t); ok(r.s === 400 && r.j.field === 'url', 'validation error names the field');

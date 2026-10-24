@@ -12,7 +12,7 @@ export type Letter = {
   examples: Example[];
   note?: string;
 };
-export type VowelSign = { sign: string; name: string; sound: string; example: Example };
+export type VowelSign = { sign: string; name: string; roman: string; sound: string; example: Example };
 
 const ex = (word: string, roman: string, meaning: string): Example => ({ word, roman, meaning });
 
@@ -98,13 +98,56 @@ export const LETTERS: Letter[] = [
 
 // Vowel signs (laga matra), shown on ਕ. Mukta (no sign) gives the short "a" in ਕ = "ka".
 export const VOWELS: VowelSign[] = [
-  { sign: 'ਾ', name: 'kanna', sound: 'aa as in "father"', example: ex('ਕਾਰ', 'kaar', 'car') },
-  { sign: 'ਿ', name: 'sihari', sound: 'i as in "sit"', example: ex('ਦਿਲ', 'dil', 'heart') },
-  { sign: 'ੀ', name: 'bihari', sound: 'ee as in "see"', example: ex('ਤੀਰ', 'teer', 'arrow') },
-  { sign: 'ੁ', name: 'aunkar', sound: 'u as in "put"', example: ex('ਗੁੜ', 'gurh', 'jaggery') },
-  { sign: 'ੂ', name: 'dulainkar', sound: 'oo as in "moon"', example: ex('ਸੂਈ', 'sooi', 'needle') },
-  { sign: 'ੇ', name: 'lavan', sound: 'e as in "they"', example: ex('ਮੇਜ਼', 'mez', 'table') },
-  { sign: 'ੈ', name: 'dulavan', sound: 'ai as in "hair"', example: ex('ਪੈਰ', 'pair', 'foot') },
-  { sign: 'ੋ', name: 'hora', sound: 'o as in "go"', example: ex('ਮੋਰ', 'mor', 'peacock') },
-  { sign: 'ੌ', name: 'kanaura', sound: 'au as in "saw"', example: ex('ਕੌਣ', 'kaun', 'who') },
+  { sign: 'ਾ', name: 'kanna', roman: 'aa', sound: 'aa as in "father"', example: ex('ਕਾਰ', 'kaar', 'car') },
+  { sign: 'ਿ', name: 'sihari', roman: 'i', sound: 'i as in "sit"', example: ex('ਦਿਲ', 'dil', 'heart') },
+  { sign: 'ੀ', name: 'bihari', roman: 'ee', sound: 'ee as in "see"', example: ex('ਤੀਰ', 'teer', 'arrow') },
+  { sign: 'ੁ', name: 'aunkar', roman: 'u', sound: 'u as in "put"', example: ex('ਗੁੜ', 'gurh', 'jaggery') },
+  { sign: 'ੂ', name: 'dulainkar', roman: 'oo', sound: 'oo as in "moon"', example: ex('ਸੂਈ', 'sooi', 'needle') },
+  { sign: 'ੇ', name: 'lavan', roman: 'e', sound: 'e as in "they"', example: ex('ਮੇਜ਼', 'mez', 'table') },
+  { sign: 'ੈ', name: 'dulavan', roman: 'ai', sound: 'ai as in "hair"', example: ex('ਪੈਰ', 'pair', 'foot') },
+  { sign: 'ੋ', name: 'hora', roman: 'o', sound: 'o as in "go"', example: ex('ਮੋਰ', 'mor', 'peacock') },
+  { sign: 'ੌ', name: 'kanaura', roman: 'au', sound: 'au as in "saw"', example: ex('ਕੌਣ', 'kaun', 'who') },
+];
+
+// The plain sound of each letter with the short "a" left off, for sound and syllable games (ਕ + ਾ = "kaa").
+// Dots mark the tongue-curled-back letters, so ਟ "ṭ" and ਤ "t" stay apart; games never offer two letters
+// whose sounds match once the dots are removed.
+export const BASE_SOUND: Record<string, string> = {
+  'ੳ': 'u', 'ਅ': 'a', 'ੲ': 'i', 'ਸ': 's', 'ਹ': 'h',
+  'ਕ': 'k', 'ਖ': 'kh', 'ਗ': 'g', 'ਘ': 'gh', 'ਙ': 'ng',
+  'ਚ': 'ch', 'ਛ': 'chh', 'ਜ': 'j', 'ਝ': 'jh', 'ਞ': 'ny',
+  'ਟ': 'ṭ', 'ਠ': 'ṭh', 'ਡ': 'ḍ', 'ਢ': 'ḍh', 'ਣ': 'ṇ',
+  'ਤ': 't', 'ਥ': 'th', 'ਦ': 'd', 'ਧ': 'dh', 'ਨ': 'n',
+  'ਪ': 'p', 'ਫ': 'ph', 'ਬ': 'b', 'ਭ': 'bh', 'ਮ': 'm',
+  'ਯ': 'y', 'ਰ': 'r', 'ਲ': 'l', 'ਵ': 'v', 'ੜ': 'ṛ',
+};
+
+// Signs beyond the vowel signs: nasal marks, the doubling mark, joined (subscript) letters and the dot at the foot.
+// `shown` puts the sign on a letter so it can be seen; `mark` is the sign itself for checking words.
+export type Sign = { id: string; name: string; mark: string; shown: string; what: string; examples: Example[] };
+export const SIGNS: Sign[] = [
+  { id: 'bindi', name: 'bindi', mark: 'ਂ', shown: 'ਕਾਂ', what: 'A dot at the top right that makes the vowel nasal (through the nose).',
+    examples: [ex('ਮਾਂ', 'maan', 'mother'), ex('ਗਾਂ', 'gaan', 'cow'), ex('ਮੀਂਹ', 'meenh', 'rain')] },
+  { id: 'tippi', name: 'tippi', mark: 'ੰ', shown: 'ਕੰ', what: 'A small curve on top that adds an n or m sound.',
+    examples: [ex('ਅੰਬ', 'amb', 'mango'), ex('ਚੰਨ', 'chann', 'moon'), ex('ਪੰਜ', 'panj', 'five')] },
+  { id: 'adhak', name: 'adhak', mark: 'ੱ', shown: 'ਕੱ', what: 'A small mark on top that doubles the next letter: say it twice as firmly.',
+    examples: [ex('ਬਿੱਲੀ', 'billi', 'cat'), ex('ਹੱਥ', 'hatth', 'hand'), ex('ਦੁੱਧ', 'duddh', 'milk')] },
+  { id: 'pairin-rara', name: 'pairin rara', mark: '੍ਰ', shown: 'ਪ੍ਰ', what: 'A small r joined under a letter, so the two sounds run together, as in "pr".',
+    examples: [ex('ਪ੍ਰੀਤ', 'preet', 'love, affection'), ex('ਪ੍ਰਸ਼ਾਦ', 'parshaad', 'blessed food'), ex('ਸ੍ਰੀ', 'sri', 'a title of respect')] },
+  { id: 'pairin-haha', name: 'pairin haha', mark: '੍ਹ', shown: 'ੜ੍ਹ', what: 'A small h joined under a letter. It gives the word a tone rather than a clear h sound.',
+    examples: [ex('ਪੜ੍ਹਨਾ', 'parhhnaa', 'to read'), ex('ਕੱਲ੍ਹ', 'kallh', 'yesterday, tomorrow'), ex('ਖੋਲ੍ਹੋ', 'kholhho', 'open (please)')] },
+  { id: 'pairin-vava', name: 'pairin vava', mark: '੍ਵ', shown: 'ਸ੍ਵ', what: 'A small v joined under a letter. Rare today; found mostly in older and formal words.',
+    examples: [ex('ਸ੍ਵਰ', 'svar', 'vowel, musical note')] },
+  { id: 'nukta', name: 'pair bindi', mark: '਼', shown: 'ਸ਼', what: 'A dot at the foot of a letter changes its sound: ਸ s becomes ਸ਼ sh, ਜ j becomes ਜ਼ z, ਫ ph becomes ਫ਼ f.',
+    examples: [ex('ਸ਼ੇਰ', 'sher', 'lion'), ex('ਜ਼ਮੀਨ', 'zameen', 'land'), ex('ਕਾਗ਼ਜ਼', 'kaagaz', 'paper')] },
+];
+
+// Letters with the dot at the foot (pair bindi), used in borrowed words. Shown with the signs, not in the 35-letter grid.
+export const NUKTA_LETTERS: Letter[] = [
+  { glyph: 'ਸ਼', name: 'sassa pair bindi', roman: 'shashshā', sound: 'sh as in "shoe"', examples: [ex('ਸ਼ੇਰ', 'sher', 'lion'), ex('ਸ਼ਹਿਰ', 'shehar', 'city')] },
+  { glyph: 'ਖ਼', name: 'khakha pair bindi', roman: 'k͟hak͟hk͟hā', sound: 'kh from the back of the throat', examples: [ex('ਖ਼ੁਸ਼', 'khush', 'happy'), ex('ਖ਼ਬਰ', 'khabar', 'news')] },
+  { glyph: 'ਗ਼', name: 'gagga pair bindi', roman: 'ġaġġā', sound: 'a soft g from the back of the throat', examples: [ex('ਬਾਗ਼', 'baag', 'garden'), ex('ਕਾਗ਼ਜ਼', 'kaagaz', 'paper')] },
+  { glyph: 'ਜ਼', name: 'jajja pair bindi', roman: 'zazzā', sound: 'z as in "zoo"', examples: [ex('ਜ਼ਮੀਨ', 'zameen', 'land'), ex('ਮੇਜ਼', 'mez', 'table')] },
+  { glyph: 'ਫ਼', name: 'phappha pair bindi', roman: 'faffā', sound: 'f as in "fan"', examples: [ex('ਬਰਫ਼', 'baraf', 'snow, ice'), ex('ਹਫ਼ਤਾ', 'haftaa', 'week')] },
+  { glyph: 'ਲ਼', name: 'lalla pair bindi', roman: 'ḷaḷḷā', sound: 'l with the tongue curled back', note: 'Not used by every writer; many write ਲ instead.', examples: [] },
 ];

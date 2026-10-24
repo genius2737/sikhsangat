@@ -17,6 +17,7 @@ Built but off by default (switch on from the dashboard when ready):
 - **Listen**: radio and kirtan player. Off until licensed audio URLs are added.
 - **Calendar**: Gurpurabs and reminders. Off until the starter dates are verified.
 - **Learn Gurmukhi**: letters and a practice quiz. Off until a Punjabi speaker reviews the letters.
+- **Learn Punjabi**: ten levels and five bubble games (Letter Pop, Word Builder, Sentence Bubbles, Match Pairs, Trace It) for ages 4 to 60+, with spaced review and a placement check. Off until a Punjabi speaker checks the words, sentences and passages. See `docs/LEARN-PUNJABI.md`.
 - **Library**: browse and stream about 4,800 kirtan, katha, dhadi and path recordings from SikhLive.com (with permission). The app keeps text and links only and streams each track; a track is stored on the phone only when someone taps Save for offline. Needs the backend and an import: `node scripts/import-library.js <path to csv>` (see `docs/DEPLOY.md`), then switch on **Library** in App settings.
 
 ```
@@ -35,7 +36,7 @@ ADMIN_PASSWORD=choose-a-strong-one node server.js
 npm test                    # backend tests + every app test file
 ```
 Or run it in Docker: see `docs/DEPLOY.md`.
-Open http://localhost:4000/admin and sign in. From there you can add, edit and delete sakhis, gurus, radio stations, kirtan, calendar events, baby names and announcements, and under **App settings** switch features on or off, rename the app, change the accent colour and show a maintenance banner.
+Open http://localhost:4000/admin and sign in. From there you can add, edit and delete sakhis, gurus, radio stations, kirtan, calendar events, baby names, announcements and the Learn Punjabi words, sentences and passages, and under **App settings** switch features on or off, rename the app, change the accent colour and show a maintenance banner.
 Data is stored as JSON files in `backend/data/` (back this folder up). Set `DATA_DIR` to move it.
 
 ## 2. Run the mobile app
@@ -55,7 +56,7 @@ Each feature has a switch in the dashboard under **App settings**:
 - Flip a switch and press **Save settings**. Phones pick up the change the next time they refresh content (on launch, or within 5 minutes). A switched-off feature disappears from Home, More and the tab bar; nothing the user saved is deleted.
 - The defaults only apply until settings are saved for the first time. After that the server keeps every switch as saved in `backend/data/config.json`, so a server that was already running keeps its old switches: turn the newly default features (Guru Granth Sahib, The Gurus, Gurdwaras, Baby names) on there by hand.
 - Without a backend (`EXPO_PUBLIC_API_URL` unset) the app uses its built-in defaults.
-- Before switching on Listen, Calendar or Learn Gurmukhi, finish the content checks listed for them in `docs/CHANGELOG.md`.
+- Before switching on Listen, Calendar, Learn Gurmukhi or Learn Punjabi, finish the content checks listed for them in `docs/CHANGELOG.md` (Learn Punjabi: `docs/LEARN-PUNJABI.md`).
 
 ## Screenshots
 There are no screenshots in the repo yet: no original app icon or artwork exists, and the store screenshots will be taken from a device build (see `docs/STORE-CHECKLIST.md`). When they are added, they should show the features that are on by default: Home, Hukamnama, Nitnem, Simran, Sakhis, Guru Granth Sahib, The Gurus, Gurdwaras and Baby names.

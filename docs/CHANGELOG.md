@@ -1,5 +1,18 @@
 # Changelog
 
+## Learn Punjabi: levels and bubble games (`feature/punjabi-games`)
+
+Ten levels and five games for reading, writing, understanding and speaking Punjabi in Gurmukhi, for ages 4 to 60+. Off by default (`feat_games`, not in `MVP_ON`; `'off'` in `DEFAULT_CONFIG`); the app hides the entry while it is off. Full notes and the reviewer checklist: `docs/LEARN-PUNJABI.md`.
+
+- **App**: More > Learn Punjabi and a Home tile. Asks who is learning on first open (Little learners, Kids, Teens, Adults, Seniors; stored on the phone only, no account). Today card (streak that forgives one missed day, answers today, reviews due, kind message), a ten-level map, the games, settings (learner, easy mode, calm motion, optional stopwatch, placement check, clear progress).
+- **Levels**: sounds, letters, vowel signs, special signs, words by theme, sentences, reading with tap-for-meaning, tracing, spelling and dictation, mastery review with spaced repetition. 80% of the last 20 answers opens the next level; earlier levels stay open; a short placement check can open more.
+- **Games**: Letter Pop, Word Builder, Sentence Bubbles, Match Pairs, Trace It. Hints, calm retries, no timers by default, no ads, offline. Speak uses the phone's Punjabi voice when it has one, then a self-rating that is never marked. Tracing is a coarse coverage check, not handwriting recognition.
+- **Backend and dashboard**: new collections `learn_words`, `learn_sentences`, `learn_passages` with SCHEMA checks (Gurmukhi only, one emoji, word bubbles that add up to the sentence, passage lines that match, glossary format), a "Checked by a Punjabi speaker?" field, export and import. Field `check` functions now get the whole row.
+- **Content**: 182 words, 72 sentences, 8 passages, all original and all `needs review`. Letter data gains base sounds, vowel sign spellings, the special signs and the pair bindi letters.
+- **Dependency**: `expo-speech` (installed with `npx expo install`).
+- **Tests**: `src/learn/logic.test.mjs` (`npm run test:learn`, 30 tests: answer checking, scrambles never solved, unlocking, age settings, spaced repetition, streak, bad saved data, placement, tracing, seed content). `backend/test.js` checks the default switch, the seed counts and review marks, and the new field rules.
+- **Not verified**: text to speech and tracing on a real phone; screen readers with Gurmukhi bubbles. The content needs a Punjabi speaker (checklist in `docs/LEARN-PUNJABI.md`).
+
 ## Library from SikhLive.com (`feature/sikhlive-library`)
 
 Browse and stream SikhLive.com audio (permission from SikhLive). Text and links only; the app streams each https link. Off by default like the other new switches (`feat_library`, not in `MVP_ON`; `'off'` in `DEFAULT_CONFIG`).

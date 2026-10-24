@@ -142,6 +142,7 @@ export default function Home() {
         {on('gurdwaras') ? <Tile icon="location" label="Gurdwaras" href="/gurdwaras" /> : null}
         {on('gurmukhi') ? <Tile icon="text" label="Learn Gurmukhi" href="/gurmukhi" /> : null}
         {on('names') ? <Tile icon="happy" label="Baby names" href="/names" /> : null}
+        {on('games') ? <Tile icon="extension-puzzle" label="Learn Punjabi" href="/learn" /> : null}
       </Row>
     </Screen>
   );

@@ -25,6 +25,26 @@ fs.mkdirSync(DATA_DIR, { recursive: true });
 
 // Shown under the license field of radio and kirtan rows. The app only plays URLs added here.
 const LICENSE_HINT = 'Only licensed audio may be added. Note who gave permission and how (e.g. "Written permission from the station, 2026-10"). Never copy streams or files from other apps.';
+// Learn Punjabi content rules. No Gurbani text goes in these collections unless it has been checked against BaniDB.
+const LEARN_THEMES = ['greetings', 'family', 'body', 'food', 'animals', 'nature', 'home', 'clothes', 'colours', 'numbers', 'time', 'actions', 'feelings', 'places', 'sangat', 'school', 'travel', 'other'];
+const REVIEW_OPTIONS = ['needs review', 'checked'];
+const REVIEW_HINT = 'Set to checked only after a Punjabi speaker has read the Gurmukhi, the roman spelling and the meaning.';
+const END_MARK = /\s*[।?!.]+$/;
+const lines = (v) => String(v || '').split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+const gurmukhiOnly = (v, what) => (/[਀-੿]/.test(v) && !/[A-Za-z]/.test(v) ? '' : `${what} must be written in Gurmukhi (no English letters)`);
+const squash = (v) => String(v || '').normalize('NFC').trim().replace(END_MARK, '').replace(/\s+/g, ' ').trim();
+function checkSplit(v, sentence) {
+  const parts = v.split('|').map((p) => p.trim());
+  if (parts.length < 2 || parts.some((p) => !p)) return 'Use at least two bubbles separated by |, none empty';
+  return squash(parts.join(' ')) === squash(sentence) ? '' : 'The bubbles joined with spaces must give the sentence (without its end mark)';
+}
+function sameLines(v, gurmukhi, what) {
+  const n = lines(gurmukhi).length;
+  return lines(v).length === n ? '' : `${what} needs ${n} line${n === 1 ? '' : 's'}, one for each Gurmukhi line`;
+}
+const checkGlossary = (v) => { const bad = lines(v).findIndex((l) => !/^[^=]+=[^=]+$/.test(l)); return bad < 0 ? '' : `Line ${bad + 1} must look like ਸ਼ਬਦ = meaning`; };
+// Keycap emoji (1️⃣) start with a digit, so only letters are refused.
+const checkEmoji = (v) => (v.length > 16 || /[A-Za-z਀-੿\s]/.test(v) ? 'Use one emoji picture, no letters' : '');
 // Field definitions drive both validation and the admin form.
 const SCHEMA = {
   sakhis: { label: 'Sakhis', fields: [
@@ -77,6 +97,30 @@ const SCHEMA = {
     { key: 'gender', label: 'Gender (M boy, F girl, U unisex)', type: 'select', options: ['M', 'F', 'U'] },
     { key: 'gurmukhi', label: 'Gurmukhi spelling (optional)', type: 'text' },
     { key: 'pronunciation', label: 'Pronunciation note (optional, e.g. HAR-preet)', type: 'text' } ] },
+  // Learn Punjabi (feat_games). Every seed row says "needs review" until a Punjabi speaker checks it.
+  learn_words: { label: 'Learn: words', fields: [
+    { key: 'gurmukhi', label: 'Word in Gurmukhi', type: 'text', required: true, check: (v) => gurmukhiOnly(v, 'The word') },
+    { key: 'roman', label: 'Roman spelling (e.g. paani)', type: 'text', required: true },
+    { key: 'english', label: 'English meaning', type: 'text', required: true },
+    { key: 'emoji', label: 'Picture: one emoji (optional)', type: 'text', check: checkEmoji },
+    { key: 'theme', label: 'Theme', type: 'select', options: LEARN_THEMES, required: true },
+    { key: 'review', label: 'Checked by a Punjabi speaker?', type: 'select', options: REVIEW_OPTIONS, hint: REVIEW_HINT } ] },
+  learn_sentences: { label: 'Learn: sentences', fields: [
+    { key: 'gurmukhi', label: 'Sentence in Gurmukhi (end with । or ?)', type: 'text', required: true, check: (v) => gurmukhiOnly(v, 'The sentence') },
+    { key: 'split', label: 'Word bubbles separated by | (optional; blank = one bubble per word)', type: 'text', check: (v, row) => checkSplit(v, row.gurmukhi),
+      hint: 'Only needed when a bubble should hold more than one word, e.g. ਸਤਿ ਸ੍ਰੀ ਅਕਾਲ|ਜੀ. The bubbles joined with spaces must give the sentence without its end mark.' },
+    { key: 'roman', label: 'Roman spelling', type: 'text', required: true },
+    { key: 'english', label: 'English meaning', type: 'text', required: true },
+    { key: 'theme', label: 'Theme', type: 'select', options: LEARN_THEMES, required: true },
+    { key: 'review', label: 'Checked by a Punjabi speaker?', type: 'select', options: REVIEW_OPTIONS, hint: REVIEW_HINT } ] },
+  learn_passages: { label: 'Learn: passages', fields: [
+    { key: 'title', label: 'Title in Gurmukhi', type: 'text', required: true, check: (v) => gurmukhiOnly(v, 'The title') },
+    { key: 'titleEnglish', label: 'Title in English', type: 'text', required: true },
+    { key: 'gurmukhi', label: 'Passage in Gurmukhi (one sentence per line)', type: 'textarea', required: true, check: (v) => gurmukhiOnly(v, 'The passage') },
+    { key: 'roman', label: 'Roman spelling (optional, same lines as the Gurmukhi)', type: 'textarea', check: (v, row) => sameLines(v, row.gurmukhi, 'Roman spelling') },
+    { key: 'english', label: 'English meaning (same lines as the Gurmukhi)', type: 'textarea', required: true, check: (v, row) => sameLines(v, row.gurmukhi, 'English meaning') },
+    { key: 'glossary', label: 'Word meanings shown on tap (one per line: ਸ਼ਬਦ = meaning)', type: 'textarea', check: checkGlossary },
+    { key: 'review', label: 'Checked by a Punjabi speaker?', type: 'select', options: REVIEW_OPTIONS, hint: REVIEW_HINT } ] },
   announcements: { label: 'Announcements', fields: [
     { key: 'title', label: 'Title', type: 'text', required: true },
     { key: 'body', label: 'Message', type: 'textarea' },
@@ -85,7 +129,8 @@ const SCHEMA = {
 // Collections whose order the admin can change (the app shows them in stored order).
 const ORDERABLE = ['gurus', 'radio', 'kirtan'];
 // Which feature flag shows each collection in the app (the dashboard puts a status dot next to it).
-const COLLECTION_FEATURE = { sakhis: 'feat_sakhis', gurus: 'feat_gurus', radio: 'feat_listen', kirtan: 'feat_listen', events: 'feat_calendar', names: 'feat_names' };
+const COLLECTION_FEATURE = { sakhis: 'feat_sakhis', gurus: 'feat_gurus', radio: 'feat_listen', kirtan: 'feat_listen', events: 'feat_calendar', names: 'feat_names',
+  learn_words: 'feat_games', learn_sentences: 'feat_games', learn_passages: 'feat_games' };
 
 // ---------- storage ----------
 const file = (c) => path.join(DATA_DIR, c + '.json');
@@ -125,6 +170,7 @@ const CONFIG_FIELDS = [
   { key: 'feat_gurmukhi', label: 'Feature: Learn Gurmukhi', type: 'select', options: ['on', 'off'] },
   { key: 'feat_names', label: 'Feature: Baby names', type: 'select', options: ['on', 'off'] },
   { key: 'feat_library', label: 'Feature: Library (SikhLive.com audio)', type: 'select', options: ['on', 'off'] },
+  { key: 'feat_games', label: 'Feature: Learn Punjabi (levels and games)', type: 'select', options: ['on', 'off'] },
 ];
 // MVP: only these features are on by default. Each other feature is enabled when its branch is merged.
 const MVP_ON = ['feat_hukamnama', 'feat_nitnem', 'feat_simran', 'feat_sakhis', 'feat_sggs', 'feat_gurus', 'feat_gurdwaras', 'feat_names'];
@@ -317,7 +363,7 @@ function clean(c, input) {
     if (f.required && !v) throw fieldError(f.key, `${f.label} is required`);
     if (f.type === 'url' && v && !/^https?:\/\//i.test(v)) throw fieldError(f.key, `${f.label} must start with http(s)://`);
     if (f.type === 'select' && v && !f.options.includes(v)) throw fieldError(f.key, `${f.label} has an invalid value`);
-    if (f.check && v) { const msg = f.check(v); if (msg) throw fieldError(f.key, msg); }
+    if (f.check && v) { const msg = f.check(v, input);if (msg) throw fieldError(f.key, msg); }
     out[f.key] = v;
   }
   return out;

@@ -40,6 +40,10 @@ function Shell() {
         <Stack.Screen name="names" options={{ title: 'Baby names' }} />
         <Stack.Screen name="gurdwaras" options={{ title: 'Gurdwaras' }} />
         <Stack.Screen name="gurmukhi" options={{ title: 'Learn Gurmukhi' }} />
+        <Stack.Screen name="learn/index" options={{ title: 'Learn Punjabi' }} />
+        <Stack.Screen name="learn/level" options={{ title: '' }} />
+        <Stack.Screen name="learn/play" options={{ title: '' }} />
+        <Stack.Screen name="learn/placement" options={{ title: 'Find your level' }} />
         <Stack.Screen name="library/index" options={{ title: 'Library' }} />
         <Stack.Screen name="library/artists" options={{ title: 'Artists' }} />
         <Stack.Screen name="library/artist" options={{ title: '' }} />
