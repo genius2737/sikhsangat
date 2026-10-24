@@ -1,0 +1,198 @@
+import React, { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { FlatList, PanResponder, Pressable, ScrollView, Text, View, useWindowDimensions } from 'react-native';
+import { router, Stack, useLocalSearchParams } from 'expo-router';
+import { Ionicons } from '@expo/vector-icons';
+import { IconName, MIN_TOUCH, radius, type } from '@/ui';
+import { BigButton, cardWidth, FamilyGate, Field, Notice, NotFound, PersonCard, relationText, SwitchRow, T } from '@/familytree/components';
+import { currentTree, useFamily, useLook, type Look } from '@/familytree/hooks';
+import { autoCollapse, displayName, indexTree, layout, lifeYears, relationsFrom, searchPeople, toggleCollapsed, type Index, type Relation, type Row, type Tree } from '@/familytree/logic';
+import { printTree, saveBackup } from '@/familytree/files';
+import { S } from '@/familytree/strings';
+
+const GAP = 8, GROUP_PAD = 8, GROUP_GAP = 14, SIDE = 16;
+const ZOOMS = [0.6, 0.75, 0.9, 1, 1.15, 1.35, 1.6];
+const FOLD_OVER = 80; // trees bigger than this open with big branches folded
+const autoFolded = new Set<string>(); // once per tree per app start, so "Open all branches" sticks
+
+export default function TreeScreen() {
+  return <FamilyGate><TreeView /></FamilyGate>;
+}
+
+function TreeView() {
+  const { id } = useLocalSearchParams<{ id: string }>();
+  const { state, ready, saveTree, setPrefs } = useFamily();
+  const tree = state.trees.find((t) => t.id === id);
+  const look = useLook();
+  const { t } = look;
+  const { width: winW } = useWindowDimensions();
+  const [zoom, setZoom] = useState(1);
+  const [q, setQ] = useState('');
+  const [panel, setPanel] = useState(false);
+  const [msg, setMsg] = useState<{ text: string; bad?: boolean }>({ text: '' });
+  const [height, setHeight] = useState(0);
+
+  // Big trees open with branches folded, so only a part is drawn.
+  useEffect(() => {
+    if (!tree || autoFolded.has(tree.id)) return;
+    autoFolded.add(tree.id);
+    if (!tree.collapsed.length && Object.keys(tree.people).length > FOLD_OVER) saveTree({ ...tree, collapsed: autoCollapse(tree, tree.rootId, FOLD_OVER) });
+  }, [tree, saveTree]);
+
+  const idx = useMemo(() => (tree ? indexTree(tree) : null), [tree]);
+  const L = useMemo(() => (tree && idx ? layout(tree, tree.rootId, tree.collapsed, idx) : null), [tree, idx]);
+  const rels = useMemo(() => (tree && idx ? relationsFrom(tree, tree.meId, idx) : new Map<string, Relation>()), [tree, idx]);
+  const results = useMemo(() => (tree && q.trim() ? searchPeople(tree, q) : []), [tree, q]);
+
+  // Pinch with two fingers to zoom (Android, iPhone and touch screens); the buttons do the same.
+  const zoomRef = useRef(zoom);
+  zoomRef.current = zoom;
+  const pinch = useRef({ dist: 0, start: 1 });
+  const responder = useMemo(() => {
+    const dist = (e: { nativeEvent: { touches: { pageX: number; pageY: number }[] } }) => {
+      const [a, b] = e.nativeEvent.touches;
+      return Math.hypot(a.pageX - b.pageX, a.pageY - b.pageY);
+    };
+    const two = (e: { nativeEvent: { touches: unknown[] } }) => e.nativeEvent.touches.length === 2;
+    return PanResponder.create({
+      onStartShouldSetPanResponderCapture: two,
+      onMoveShouldSetPanResponderCapture: two,
+      onPanResponderGrant: (e) => { if (two(e)) pinch.current = { dist: dist(e), start: zoomRef.current }; },
+      onPanResponderMove: (e) => {
+        if (!two(e)) return;
+        if (!pinch.current.dist) { pinch.current = { dist: dist(e), start: zoomRef.current }; return; }
+        const z = Math.min(ZOOMS[ZOOMS.length - 1], Math.max(ZOOMS[0], pinch.current.start * (dist(e) / pinch.current.dist)));
+        if (Math.abs(z - zoomRef.current) > 0.04) setZoom(Math.round(z * 100) / 100);
+      },
+      onPanResponderRelease: () => { pinch.current.dist = 0; },
+      onPanResponderTerminate: () => { pinch.current.dist = 0; },
+    });
+  }, []);
+
+  const openPerson = useCallback((pid: string) => router.push({ pathname: '/familytree/person', params: { tree: id, id: pid } }), [id]);
+  const toggle = useCallback((pid: string) => { const cur = currentTree(id); if (cur) saveTree(toggleCollapsed(cur, pid)); }, [id, saveTree]);
+
+  if (!ready) return <View style={{ flex: 1, backgroundColor: t.bg }} />;
+  if (!tree || !L || !idx) return <NotFound />;
+
+  const cw = cardWidth(zoom, look.scale);
+  const groupW = (n: number) => n * cw + (n - 1) * GAP + GROUP_PAD * 2 + 2;
+  const rowW = (r: Row) => r.groups.reduce((s, g) => s + groupW(g.members.length), 0) + (r.groups.length - 1) * GROUP_GAP + SIDE * 2;
+  const contentW = Math.max(winW, ...L.rows.map(rowW));
+  const step = (d: number) => { const i = ZOOMS.findIndex((z) => z >= zoom - 0.001); setZoom(ZOOMS[Math.min(ZOOMS.length - 1, Math.max(0, (i < 0 ? 3 : i) + d))]); };
+  const me = displayName(tree.people[tree.meId]) || S.unknownName;
+  const run = async (f: () => Promise<void>, ok: string) => {
+    setMsg({ text: '' });
+    try { await f(); if (ok) setMsg({ text: ok }); } catch (e) { setMsg({ text: (e as Error).message || S.shareError, bad: true }); }
+  };
+
+  return (
+    <View style={{ flex: 1, backgroundColor: t.bg }}>
+      <Stack.Screen options={{ title: tree.name }} />
+      <View style={{ paddingHorizontal: SIDE, paddingTop: 10, borderBottomWidth: look.border, borderBottomColor: look.line }}>
+        <Field label={S.search} value={q} onChange={setQ} placeholder={S.searchHint} />
+        {!q.trim() ? (
+          <>
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: -4 }}>
+              <Tool icon="remove" label={S.zoomOut} onPress={() => step(-1)} look={look} disabled={zoom <= ZOOMS[0]} />
+              <Tool icon="add" label={S.zoomIn} onPress={() => step(1)} look={look} disabled={zoom >= ZOOMS[ZOOMS.length - 1]} />
+              {tree.collapsed.length ? <Tool icon="expand" label={S.showAll} onPress={() => saveTree({ ...tree, collapsed: [] })} look={look} />
+                : <Tool icon="contract" label={S.foldAll} onPress={() => saveTree({ ...tree, collapsed: autoCollapse(tree, tree.rootId, 40) })} look={look} />}
+              <Tool icon={panel ? 'close' : 'document-text-outline'} label={S.backup} onPress={() => setPanel(!panel)} look={look} />
+            </View>
+            <T muted size={13} style={{ marginTop: 6 }}>{S.viewFrom(me)} {S.reviewNote}</T>
+            {L.visible < Object.keys(tree.people).length ? <T muted size={13}>{S.bigTree}</T> : null}
+            {panel ? (
+              <View style={{ marginTop: 8 }}>
+                <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 8 }}>
+                  <BigButton label={S.exportJson} icon="save-outline" onPress={() => run(() => saveBackup(tree), S.exported)} />
+                  <BigButton label={S.printPdf} icon="print-outline" onPress={() => run(() => printTree(tree, state.prefs.phonesInPrint), '')} />
+                </View>
+                <T muted size={13} style={{ marginTop: 4 }}>{S.exportJsonDetail}</T>
+                <SwitchRow label={S.phonesInPrint} value={state.prefs.phonesInPrint} onChange={(v) => setPrefs({ phonesInPrint: v })} />
+              </View>
+            ) : null}
+            <Notice text={msg.text} bad={msg.bad} />
+          </>
+        ) : null}
+      </View>
+
+      {q.trim() ? (
+        <ScrollView contentContainerStyle={{ padding: SIDE, paddingBottom: 48 }} keyboardShouldPersistTaps="handled">
+          {results.length === 0 ? <T muted>{S.noMatch}</T> : results.map((pid) => {
+            const p = tree.people[pid];
+            const r = relationText(rels.get(pid));
+            return (
+              <Pressable key={pid} onPress={() => openPerson(pid)} accessibilityRole="button"
+                style={({ pressed }) => ({ minHeight: 56, paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: look.line, opacity: pressed ? 0.8 : 1 })}>
+                <T bold>{displayName(p) || S.unknownName}{p.gurmukhi && p.name ? `  ${p.gurmukhi}` : ''}</T>
+                <T muted size={13}>{[r.pa && `${r.pa} ${r.roman}`, r.english, lifeYears(p), p.place].filter(Boolean).join(' · ')}</T>
+              </Pressable>
+            );
+          })}
+        </ScrollView>
+      ) : (
+        <View style={{ flex: 1 }} onLayout={(e) => setHeight(e.nativeEvent.layout.height)} {...responder.panHandlers}>
+          <T muted size={12} style={{ paddingHorizontal: SIDE, paddingTop: 4 }}>{S.pinchHint}</T>
+          {height > 0 ? (
+            <ScrollView horizontal showsHorizontalScrollIndicator>
+              <FlatList
+                style={{ width: contentW, height: height - 20 }}
+                contentContainerStyle={{ paddingBottom: 64 }}
+                data={L.rows}
+                keyExtractor={(r) => String(r.gen)}
+                initialNumToRender={3}
+                windowSize={5}
+                maxToRenderPerBatch={2}
+                renderItem={({ item }) => (
+                  <RowView row={item} tree={tree} idx={idx} rels={rels} zoom={zoom} look={look} hiddenUnder={L.hiddenUnder} onPress={openPerson} onToggle={toggle} />
+                )}
+              />
+            </ScrollView>
+          ) : null}
+        </View>
+      )}
+    </View>
+  );
+}
+
+function Tool({ icon, label, onPress, look, disabled }: { icon: IconName; label: string; onPress: () => void; look: Look; disabled?: boolean }) {
+  const { t } = look;
+  return (
+    <Pressable onPress={onPress} disabled={disabled} accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ disabled: !!disabled }}
+      style={({ pressed }) => ({
+        minHeight: Math.max(MIN_TOUCH, look.fs(44)), paddingHorizontal: 12, borderRadius: radius.pill, borderWidth: look.border, borderColor: look.line, backgroundColor: t.card,
+        flexDirection: 'row', alignItems: 'center', gap: 6, opacity: disabled ? 0.45 : pressed ? 0.8 : 1,
+      })}>
+      <Ionicons name={icon} size={look.fs(18)} color={t.icon} />
+      <Text style={[type.label, { color: t.ink, fontSize: look.fs(14) }]}>{label}</Text>
+    </Pressable>
+  );
+}
+
+const RowView = memo(function RowView({ row, tree, idx, rels, zoom, look, hiddenUnder, onPress, onToggle }: {
+  row: Row; tree: Tree; idx: Index; rels: Map<string, Relation>; zoom: number; look: Look; hiddenUnder: Map<string, number>;
+  onPress: (id: string) => void; onToggle: (id: string) => void;
+}) {
+  const { t } = look;
+  const names = (ids: string[]) => ids.map((x) => displayName(tree.people[x]) || S.unknownName).join(' & ');
+  return (
+    <View style={{ paddingHorizontal: SIDE, paddingTop: 10 }}>
+      {row.apart ? <Text style={[type.heading, { color: t.ink, fontSize: look.fs(16), marginTop: 10 }]}>{S.notLinked}</Text> : null}
+      <Text accessibilityRole="header" style={[type.overline, { color: look.sub, fontSize: look.fs(11), marginBottom: 6 }]}>{S.generation(row.gen + 1).toUpperCase()}</Text>
+      <View style={{ flexDirection: 'row', gap: GROUP_GAP, alignItems: 'flex-start' }}>
+        {row.groups.map((g) => (
+          <View key={g.key} style={{ borderWidth: 1, borderStyle: g.parents.length ? 'dashed' : 'solid', borderColor: g.parents.length ? look.line : 'transparent', borderRadius: radius.chip, padding: GROUP_PAD }}>
+            {g.parents.length ? <Text numberOfLines={1} style={[type.small, { color: look.sub, fontSize: look.fs(12) * zoom, marginBottom: 4, maxWidth: g.members.length * cardWidth(zoom, look.scale) }]}>{S.childrenOf(names(g.parents))}</Text> : null}
+            <View style={{ flexDirection: 'row', gap: GAP }}>
+              {g.members.map((m) => (
+                <PersonCard key={m.id} p={tree.people[m.id]} rel={rels.get(m.id)} zoom={zoom} look={look} spouse={m.spouse}
+                  folded={tree.collapsed.includes(m.id) ? hiddenUnder.get(m.id) ?? 0 : undefined} hasChildren={(idx.children.get(m.id)?.length ?? 0) > 0}
+                  onPress={onPress} onToggle={onToggle} />
+              ))}
+            </View>
+          </View>
+        ))}
+      </View>
+    </View>
+  );
+});

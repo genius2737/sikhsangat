@@ -1,0 +1,231 @@
+import React, { memo } from 'react';
+import { Image, Pressable, Text, TextInput, View } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
+import { Card, fonts, IconName, MIN_TOUCH, P, radius, Screen, type, typo } from '@/ui';
+import { useContent } from '@/content';
+import { displayName, lifeYears, type Person, type Relation } from './logic';
+import { useFamily, useLook, type Look } from './hooks';
+import { S } from './strings';
+
+// Shown instead of a Family tree screen while the feature is switched off (e.g. an old link).
+export function FamilyGate({ children }: { children: React.ReactNode }) {
+  const { on } = useContent();
+  if (on('familytree')) return <>{children}</>;
+  return <Screen><Card><P>{S.notOn}</P></Card></Screen>;
+}
+
+export function NotFound() {
+  return <Screen><Card><P>{S.notFound}</P></Card></Screen>;
+}
+
+// Plain text, sized by the Large text setting.
+export function T({ children, size = 15, bold, muted, style, lines }: { children: React.ReactNode; size?: number; bold?: boolean; muted?: boolean; style?: object; lines?: number }) {
+  const look = useLook();
+  const base = typo(bold ? 'bodyStrong' : 'body', children);
+  return (
+    <Text numberOfLines={lines} style={[base, { fontSize: look.fs(size), lineHeight: Math.round(look.fs(size) * (base.fontFamily?.includes('Gurmukhi') ? 1.6 : 1.4)), color: muted ? look.sub : look.ink }, style]}>
+      {children}
+    </Text>
+  );
+}
+
+// A big, clear button: icon above or beside a short label. At least 56 points high.
+export function BigButton({ label, icon, onPress, tone = 'card', wide, disabled }: { label: string; icon?: IconName; onPress: () => void; tone?: 'card' | 'primary' | 'accent' | 'danger'; wide?: boolean; disabled?: boolean }) {
+  const look = useLook();
+  const { t } = look;
+  const c = tone === 'primary' ? { bg: t.primary, fg: t.onPrimary, bd: t.primary }
+    : tone === 'accent' ? { bg: t.accent, fg: t.onAccent, bd: t.accent }
+    : tone === 'danger' ? { bg: t.card, fg: '#B3261E', bd: '#B3261E' }
+    : { bg: t.card, fg: t.ink, bd: look.line };
+  return (
+    <Pressable
+      onPress={onPress}
+      disabled={disabled}
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      accessibilityState={{ disabled: !!disabled }}
+      style={({ pressed }) => ({
+        width: wide ? '100%' : '48%', minHeight: Math.max(56, look.fs(56)), borderRadius: radius.chip, borderWidth: look.border, borderColor: c.bd, backgroundColor: c.bg,
+        flexDirection: 'row', alignItems: 'center', justifyContent: wide ? 'center' : 'flex-start', gap: 10, paddingHorizontal: 14, paddingVertical: 10,
+        opacity: disabled ? 0.5 : pressed ? 0.85 : 1,
+      })}
+    >
+      {icon ? <Ionicons name={icon} size={look.fs(22)} color={tone === 'card' ? t.icon : c.fg} /> : null}
+      <Text style={[type.bodyStrong, { color: c.fg, fontSize: look.fs(16), lineHeight: look.fs(22), flexShrink: 1 }]}>{label}</Text>
+    </Pressable>
+  );
+}
+
+export function Field({ label, value, onChange, hint, placeholder, keyboard, multiline, gurmukhi, autoFocus, error }: {
+  label: string; value: string; onChange: (v: string) => void; hint?: string; placeholder?: string; keyboard?: 'default' | 'phone-pad' | 'numbers-and-punctuation';
+  multiline?: boolean; gurmukhi?: boolean; autoFocus?: boolean; error?: string;
+}) {
+  const look = useLook();
+  const { t } = look;
+  return (
+    <View style={{ marginBottom: 14 }}>
+      <Text style={[type.label, { color: look.ink, fontSize: look.fs(15), lineHeight: look.fs(20), marginBottom: 6 }]}>{label}</Text>
+      <TextInput
+        value={value}
+        onChangeText={onChange}
+        placeholder={placeholder}
+        placeholderTextColor={look.sub}
+        keyboardType={keyboard}
+        multiline={multiline}
+        autoFocus={autoFocus}
+        accessibilityLabel={label}
+        accessibilityHint={hint}
+        style={{
+          minHeight: multiline ? 88 : Math.max(MIN_TOUCH + 4, look.fs(48)), borderRadius: radius.chip, borderWidth: error ? 2 : look.border, borderColor: error ? '#B3261E' : look.line,
+          backgroundColor: t.card, color: t.ink, paddingHorizontal: 14, paddingVertical: 10, textAlignVertical: multiline ? 'top' : 'center',
+          fontFamily: gurmukhi ? fonts.gurmukhi : fonts.body, fontSize: look.fs(gurmukhi ? 18 : 16),
+        }}
+      />
+      {error ? <Text style={[type.small, { color: '#B3261E', fontSize: look.fs(13), lineHeight: look.fs(18), marginTop: 4 }]}>{error}</Text>
+        : hint ? <Text style={[type.small, { color: look.sub, fontSize: look.fs(13), lineHeight: look.fs(18), marginTop: 4 }]}>{hint}</Text> : null}
+    </View>
+  );
+}
+
+// Choose one of a few options, as big pills.
+export function Choice<V extends string>({ label, value, options, onChange }: { label: string; value: V; options: { value: V; label: string }[]; onChange: (v: V) => void }) {
+  const look = useLook();
+  const { t } = look;
+  return (
+    <View style={{ marginBottom: 14 }}>
+      <Text style={[type.label, { color: look.ink, fontSize: look.fs(15), marginBottom: 6 }]}>{label}</Text>
+      <View accessibilityRole="radiogroup" style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+        {options.map((o) => {
+          const on = o.value === value;
+          return (
+            <Pressable
+              key={o.value}
+              onPress={() => onChange(o.value)}
+              accessibilityRole="radio"
+              accessibilityState={{ checked: on }}
+              style={({ pressed }) => ({
+                minHeight: Math.max(MIN_TOUCH, look.fs(44)), paddingHorizontal: 18, borderRadius: radius.pill, borderWidth: on ? 2 : look.border,
+                borderColor: on ? t.primary : look.line, backgroundColor: on ? t.primary : t.card, alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.85 : 1,
+              })}
+            >
+              <Text style={[typo('label', o.label), { color: on ? t.onPrimary : t.ink, fontSize: look.fs(15) }]}>{o.label}</Text>
+            </Pressable>
+          );
+        })}
+      </View>
+    </View>
+  );
+}
+
+export function SwitchRow({ label, detail, value, onChange }: { label: string; detail?: string; value: boolean; onChange: (v: boolean) => void }) {
+  const look = useLook();
+  const { t } = look;
+  return (
+    <Pressable
+      onPress={() => onChange(!value)}
+      accessibilityRole="switch"
+      accessibilityState={{ checked: value }}
+      accessibilityLabel={label}
+      style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 56, paddingVertical: 8, opacity: pressed ? 0.85 : 1 })}
+    >
+      <View style={{ flex: 1 }}>
+        <T bold>{label}</T>
+        {detail ? <T size={13} muted>{detail}</T> : null}
+      </View>
+      <View style={{ width: 52, height: 30, borderRadius: 15, padding: 3, backgroundColor: value ? t.primary : t.track, alignItems: value ? 'flex-end' : 'flex-start', borderWidth: look.highContrast ? 2 : 0, borderColor: t.ink }}>
+        <View style={{ width: 24, height: 24, borderRadius: 12, backgroundColor: value ? t.onPrimary : t.card }} />
+      </View>
+    </Pressable>
+  );
+}
+
+export function DisplayPrefs() {
+  const { state, setPrefs } = useFamily();
+  return (
+    <Card>
+      <T bold size={17}>{S.displayTitle}</T>
+      <SwitchRow label={S.largeText} detail={S.largeTextDetail} value={state.prefs.largeText} onChange={(v) => setPrefs({ largeText: v })} />
+      <SwitchRow label={S.highContrast} detail={S.highContrastDetail} value={state.prefs.highContrast} onChange={(v) => setPrefs({ highContrast: v })} />
+    </Card>
+  );
+}
+
+// A short message in a coloured box (errors and confirmations), read out by screen readers.
+export function Notice({ text, bad }: { text: string; bad?: boolean }) {
+  const look = useLook();
+  const { t } = look;
+  if (!text) return null;
+  return (
+    <View accessibilityLiveRegion="polite" style={{ borderRadius: radius.chip, padding: 12, marginBottom: 12, backgroundColor: bad ? '#FBE4E2' : t.mint, borderWidth: look.highContrast ? 2 : 0, borderColor: t.ink }}>
+      <Text style={[type.body, { color: bad ? '#7A1C15' : t.ink, fontSize: look.fs(15), lineHeight: look.fs(21) }]}>{text}</Text>
+    </View>
+  );
+}
+
+const initials = (p: Person) => (displayName(p) || '?').split(' ').filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
+export function Avatar({ p, size }: { p: Person; size: number }) {
+  const look = useLook();
+  const { t } = look;
+  if (p.photo) return <Image source={{ uri: p.photo }} accessibilityIgnoresInvertColors style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: t.sand }} />;
+  const bg = p.gender === 'f' ? t.sand : p.gender === 'm' ? t.mint : t.track;
+  return (
+    <View style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: bg, alignItems: 'center', justifyContent: 'center', borderWidth: look.highContrast ? 1 : 0, borderColor: t.ink }}>
+      <Text style={{ fontFamily: initials(p).match(/[਀-੿]/) ? fonts.gurmukhiBold : fonts.bold, fontSize: size * 0.38, color: t.ink }}>{initials(p)}</Text>
+    </View>
+  );
+}
+
+// The words for a relation: Gurmukhi and Roman when there is a Punjabi name, and the English path.
+export function relationText(r: Relation | undefined) {
+  if (!r) return { pa: '', roman: '', english: '' };
+  if (r.path === '') return { pa: '', roman: '', english: S.you };
+  return { pa: r.term?.pa ?? '', roman: r.term?.roman ?? '', english: r.english };
+}
+
+// One person in the tree view. Width and text follow the zoom.
+export const PersonCard = memo(function PersonCard({ p, rel, zoom, look, spouse, folded, hasChildren, onPress, onToggle }: {
+  p: Person; rel: Relation | undefined; zoom: number; look: Look; spouse: boolean; folded: number | undefined; hasChildren: boolean;
+  onPress: (id: string) => void; onToggle: (id: string) => void;
+}) {
+  const { t } = look;
+  const z = zoom * look.scale;
+  const name = displayName(p) || S.unknownName;
+  const r = relationText(rel);
+  const years = lifeYears(p);
+  const me = rel?.path === '';
+  return (
+    <View style={{ width: cardWidth(zoom, look.scale), alignItems: 'stretch' }}>
+      <Pressable
+        onPress={() => onPress(p.id)}
+        accessibilityRole="button"
+        accessibilityLabel={[name, p.gurmukhi && p.name ? p.gurmukhi : '', r.roman || r.english, years, spouse ? S.spouseMark : ''].filter(Boolean).join(', ')}
+        style={({ pressed }) => ({
+          minHeight: MIN_TOUCH, borderRadius: 14 * zoom, borderWidth: me ? 2.5 : look.border, borderColor: me ? t.accent : look.line,
+          backgroundColor: spouse ? t.sand : t.card, padding: 8 * z, alignItems: 'center', opacity: pressed ? 0.85 : 1,
+        })}
+      >
+        {spouse ? <Ionicons name="heart" size={12 * z} color={t.icon} style={{ position: 'absolute', left: 6 * z, top: 6 * z }} /> : null}
+        <Avatar p={p} size={40 * z} />
+        <Text numberOfLines={2} style={[typo('bodyStrong', name), { color: t.ink, fontSize: 14 * z, lineHeight: (/[਀-੿]/.test(name) ? 22 : 18) * z, textAlign: 'center', marginTop: 4 * z }]}>{name}</Text>
+        {p.gurmukhi && p.name ? <Text numberOfLines={1} style={{ fontFamily: fonts.gurmukhi, color: look.sub, fontSize: 13 * z, lineHeight: 21 * z }}>{p.gurmukhi}</Text> : null}
+        {years ? <Text numberOfLines={1} style={[type.small, { color: look.sub, fontSize: 12 * z, lineHeight: 16 * z }]}>{years}</Text> : null}
+        {r.pa ? <Text numberOfLines={1} style={{ fontFamily: fonts.gurmukhiBold, color: t.ink, fontSize: 13 * z, lineHeight: 21 * z, marginTop: 2 * z }}>{r.pa}</Text> : null}
+        {r.roman || r.english ? <Text numberOfLines={2} style={[type.small, { color: look.sub, fontSize: 11.5 * z, lineHeight: 15 * z, textAlign: 'center' }]}>{r.roman || r.english}</Text> : null}
+      </Pressable>
+      {hasChildren ? (
+        <Pressable
+          onPress={() => onToggle(p.id)}
+          accessibilityRole="button"
+          accessibilityState={{ expanded: folded === undefined }}
+          accessibilityLabel={folded !== undefined ? S.branchFolded(name, folded) : S.branchOpen(name)}
+          hitSlop={4}
+          style={({ pressed }) => ({ minHeight: MIN_TOUCH, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 4, opacity: pressed ? 0.7 : 1 })}
+        >
+          <Ionicons name={folded !== undefined ? 'chevron-down-circle' : 'chevron-up-circle-outline'} size={18 * z} color={folded !== undefined ? t.icon : look.sub} />
+          <Text style={[type.small, { color: folded !== undefined ? t.ink : look.sub, fontSize: 12 * z }]}>{folded !== undefined ? S.showBranch(folded) : S.hideBranch}</Text>
+        </Pressable>
+      ) : <View style={{ height: MIN_TOUCH }} />}
+    </View>
+  );
+});
+export const cardWidth = (zoom: number, scale: number) => Math.round(132 * zoom * scale);

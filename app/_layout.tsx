@@ -49,6 +49,10 @@ function Shell() {
         <Stack.Screen name="library/artist" options={{ title: '' }} />
         <Stack.Screen name="library/album" options={{ title: '' }} />
         <Stack.Screen name="library/saved" options={{ title: 'Saved for offline' }} />
+        <Stack.Screen name="familytree/index" options={{ title: 'Family tree' }} />
+        <Stack.Screen name="familytree/tree" options={{ title: '' }} />
+        <Stack.Screen name="familytree/person" options={{ title: '' }} />
+        <Stack.Screen name="familytree/edit" options={{ title: '' }} />
       </Stack>
       <MiniPlayer />
     </>

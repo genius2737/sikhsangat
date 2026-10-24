@@ -19,6 +19,7 @@ Built but off by default (switch on from the dashboard when ready):
 - **Learn Gurmukhi**: letters and a practice quiz. Off until a Punjabi speaker reviews the letters.
 - **Learn Punjabi**: ten levels and five bubble games (Letter Pop, Word Builder, Sentence Bubbles, Match Pairs, Trace It) for ages 4 to 60+, with spaced review and a placement check. Off until a Punjabi speaker checks the words, sentences and passages. See `docs/LEARN-PUNJABI.md`.
 - **Library**: browse and stream about 4,800 kirtan, katha, dhadi and path recordings from SikhLive.com (with permission). The app keeps text and links only and streams each track; a track is stored on the phone only when someone taps Save for offline. Needs the backend and an import: `node scripts/import-library.js <path to csv>` (see `docs/DEPLOY.md`), then switch on **Library** in App settings.
+- **Family tree**: build your own family tree from one person (for example a grandfather): sons, daughters, parents, husband or wife, brothers and sisters, a contact history of dated notes, Punjabi relation names (dada, nani, chacha, bua, mama, masi, in-laws, cousins) in Gurmukhi and English, backup files and a printable PDF. Everything stays on the phone: no server, no account. Off until a Punjabi speaker checks the relation names. See `docs/FAMILY-TREE.md`.
 
 ```
 sangat-saathi/
@@ -56,7 +57,7 @@ Each feature has a switch in the dashboard under **App settings**:
 - Flip a switch and press **Save settings**. Phones pick up the change the next time they refresh content (on launch, or within 5 minutes). A switched-off feature disappears from Home, More and the tab bar; nothing the user saved is deleted.
 - The defaults only apply until settings are saved for the first time. After that the server keeps every switch as saved in `backend/data/config.json`, so a server that was already running keeps its old switches: turn the newly default features (Guru Granth Sahib, The Gurus, Gurdwaras, Baby names) on there by hand.
 - Without a backend (`EXPO_PUBLIC_API_URL` unset) the app uses its built-in defaults.
-- Before switching on Listen, Calendar, Learn Gurmukhi or Learn Punjabi, finish the content checks listed for them in `docs/CHANGELOG.md` (Learn Punjabi: `docs/LEARN-PUNJABI.md`).
+- Before switching on Listen, Calendar, Learn Gurmukhi, Learn Punjabi or Family tree, finish the content checks listed for them in `docs/CHANGELOG.md` (Learn Punjabi: `docs/LEARN-PUNJABI.md`; Family tree: `docs/FAMILY-TREE.md`).
 
 ## Screenshots
 There are no screenshots in the repo yet: no original app icon or artwork exists, and the store screenshots will be taken from a device build (see `docs/STORE-CHECKLIST.md`). When they are added, they should show the features that are on by default: Home, Hukamnama, Nitnem, Simran, Sakhis, Guru Granth Sahib, The Gurus, Gurdwaras and Baby names.

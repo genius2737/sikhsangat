@@ -1,0 +1,100 @@
+// Backup files, the printable page and photos. All of it stays on this phone: a file is only shared when the person
+// picks where it goes in the phone's own share sheet. On the web the file downloads and printing opens the print dialog.
+import { Platform } from 'react-native';
+import * as DocumentPicker from 'expo-document-picker';
+import * as ImagePicker from 'expo-image-picker';
+import * as Print from 'expo-print';
+import * as Sharing from 'expo-sharing';
+import { Directory, File, Paths } from 'expo-file-system';
+import { backupFileName, exportTree, parseImport, printHtml, Tree, type ImportResult } from './logic';
+import { S } from './strings';
+
+const WEB = Platform.OS === 'web';
+const WEB_PHOTO_MAX = 400_000; // characters of data: URI; saved trees on the web live in browser storage (about 5 MB)
+
+function download(name: string, text: string, type: string) {
+  const url = URL.createObjectURL(new Blob([text], { type }));
+  const a = document.createElement('a');
+  a.href = url; a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 5000);
+}
+
+// Throws with a message from S when it can't be done.
+export async function saveBackup(t: Tree) {
+  const name = backupFileName(t);
+  const text = JSON.stringify(exportTree(t), null, 1);
+  if (WEB) return download(name, text, 'application/json');
+  try {
+    const f = new File(Paths.cache, name);
+    if (f.exists) f.delete();
+    f.create();
+    f.write(text);
+    if (!(await Sharing.isAvailableAsync())) throw new Error();
+    await Sharing.shareAsync(f.uri, { mimeType: 'application/json', UTI: 'public.json', dialogTitle: S.exportJson });
+  } catch {
+    throw new Error(S.shareError);
+  }
+}
+
+// null when the person cancels.
+export async function openBackup(): Promise<ImportResult | null> {
+  let res: DocumentPicker.DocumentPickerResult;
+  try {
+    res = await DocumentPicker.getDocumentAsync({ type: WEB ? ['application/json', '.json'] : ['application/json', 'text/plain', '*/*'], copyToCacheDirectory: true });
+  } catch {
+    throw new Error(S.fileError);
+  }
+  if (res.canceled || !res.assets?.[0]) return null;
+  const a = res.assets[0];
+  let text: string;
+  try {
+    text = WEB ? await (a.file ? a.file.text() : fetch(a.uri).then((r) => r.text())) : await new File(a.uri).text();
+  } catch {
+    throw new Error(S.fileError);
+  }
+  return parseImport(text);
+}
+
+export async function printTree(t: Tree, phones: boolean) {
+  const html = printHtml(t, { phones, unknown: S.unknownName });
+  if (WEB) {
+    // Its own window, so only the tree is printed (not the app around it).
+    const w = window.open('', '_blank');
+    if (!w) throw new Error(S.shareError);
+    w.document.write(html); w.document.close(); w.focus();
+    setTimeout(() => w.print(), 300);
+    return;
+  }
+  try {
+    const { uri } = await Print.printToFileAsync({ html });
+    if (await Sharing.isAvailableAsync()) await Sharing.shareAsync(uri, { mimeType: 'application/pdf', UTI: 'com.adobe.pdf', dialogTitle: S.printPdf });
+    else await Print.printAsync({ uri });
+  } catch {
+    throw new Error(S.shareError);
+  }
+}
+
+// ---------- photos: picked from the gallery, kept in the app's own folder ----------
+const photoFolder = () => new Directory(Paths.document, 'familytree-photos');
+// The new photo's uri, or null when cancelled. No camera and no upload.
+export async function pickPhoto(personId: string): Promise<string | null> {
+  const r = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], allowsEditing: true, aspect: [1, 1], quality: WEB ? 0.4 : 0.7, base64: WEB });
+  if (r.canceled || !r.assets?.[0]) return null;
+  const a = r.assets[0];
+  if (WEB) {
+    const uri = a.uri.startsWith('data:image/') ? a.uri : a.base64 ? `data:image/jpeg;base64,${a.base64}` : '';
+    if (!uri || uri.length > WEB_PHOTO_MAX) throw new Error(S.photoTooBig);
+    return uri;
+  }
+  const dir = photoFolder();
+  if (!dir.exists) dir.create({ intermediates: true, idempotent: true });
+  const ext = /\.(png|webp)$/i.exec(a.uri)?.[1]?.toLowerCase() ?? 'jpg';
+  const dest = new File(dir, `${personId.replace(/[^\w-]/g, '')}-${Date.now()}.${ext}`);
+  await new File(a.uri).copy(dest);
+  return dest.uri;
+}
+export function deletePhoto(uri: string) {
+  if (WEB || !uri.startsWith('file:')) return;
+  try { const f = new File(uri); if (f.exists) f.delete(); } catch {}
+}

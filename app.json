@@ -50,7 +50,16 @@
           "backgroundColor": "#F5EFE4"
         }
       ],
-      "expo-asset"
+      "expo-asset",
+      "expo-sharing",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Used only to add a photo to a person in your family tree. The photo stays on this phone.",
+          "cameraPermission": false,
+          "microphonePermission": false
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": false

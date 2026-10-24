@@ -1,5 +1,19 @@
 # Changelog
 
+## Family tree (`feature/family-tree`)
+
+Build your own family tree on the phone, from one person down through any number of generations. Off by default (`feat_familytree`, not in `MVP_ON`; `'off'` in `DEFAULT_CONFIG`); the app hides the entry while it is off. Full notes and the reviewer checklist: `docs/FAMILY-TREE.md`.
+
+- **App**: More > Family tree and a Home tile. My trees (with a privacy note: everything stays on this phone, no server, no account, no uploads), new tree from one person, rename, delete. Tree view with generations as rows, children grouped under their parents, spouses beside them, fold and open any branch, pinch or Bigger/Smaller to zoom, search by name, Gurmukhi, nickname or village. Person page: photo, names, years, place, phone with Call, relation name, big Add son / daughter / husband or wife / father / mother / brother / sister buttons, family lists with unlink, a dated contact history, edit, draw the tree from here, see relations from here, remove. Add or edit screen with "choose someone already in the tree". Large text and High contrast switches.
+- **Rules**: at most two parents, no loops (nobody can be their own ancestor), several spouses, one known parent allowed, siblings worked out from parents (a parent with no name joins them when none is known).
+- **Relation names**: dada, dadi, nana, nani, taya/chacha (by birth year), bua, mama, masi, their spouses, cousins, nephews and nieces, grandchildren, in-laws and step family, in Gurmukhi and Roman letters with an English path, from any person's point of view. All marked for review by a Punjabi speaker.
+- **Backup**: save a backup file (JSON, no photos) through the share sheet or a download, open one back as a new tree (checked and repaired), print or save a PDF (`expo-print`). Phones are left off the printed page unless switched on. No cloud.
+- **Big trees**: rows are virtualised; trees over 80 people open with deep branches folded. Tested with 500 people.
+- **Dependencies**: `expo-image-picker` (gallery only; camera and microphone permissions blocked), `expo-document-picker`, `expo-sharing`, `expo-print`, installed with `npx expo install`.
+- **Backend and dashboard**: `feat_familytree` switch in App settings with a description. No server data: the backend never sees a tree.
+- **Tests**: `src/familytree/logic.test.mjs` (`npm run test:familytree`, 26 tests: relation rules, loop prevention, relation names, layout and folding, 500 people, search, import and export, saved data, printable page). `backend/test.js` checks the switch is off and not MVP.
+- **Not verified**: pinch zoom, gallery, share sheet, PDF and file opening on a real Android phone or iPhone. The relation names need a Punjabi speaker.
+
 ## Learn Punjabi: levels and bubble games (`feature/punjabi-games`)
 
 Ten levels and five games for reading, writing, understanding and speaking Punjabi in Gurmukhi, for ages 4 to 60+. Off by default (`feat_games`, not in `MVP_ON`; `'off'` in `DEFAULT_CONFIG`); the app hides the entry while it is off. Full notes and the reviewer checklist: `docs/LEARN-PUNJABI.md`.
