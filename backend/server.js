@@ -1,7 +1,8 @@
 // Sangat Saathi backend. Zero dependencies: runs with `node server.js` (Node 18+).
 // Public API:  GET /api/content, GET /api/version, GET /api/:collection
 //              GET /api/library/headings, /api/library/artists, /api/library/albums, /api/library/tracks, /api/library/track/:id,
-//              GET /api/library/track/:id/words (word timings, 404 when there are none)
+//              GET /api/library/track/:id/words (word timings, 404 when there are none),
+//              GET /api/library/bani/:baniId/tracks (tracks with word timings for one BaniDB bani, for the reader)
 // Admin API:   POST /api/admin/login, POST /api/admin/logout-all, GET /api/admin/schema, GET /api/admin/stats,
 //              GET /api/admin/library, PUT /api/admin/library (one switch or licence note),
 //              GET|PUT /api/admin/config, GET /api/admin/export, POST /api/admin/import,
@@ -12,7 +13,7 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 const zlib = require('zlib');
-const { MAX_PAGE, applySetting, buildIndex, checkLibrary, checkWords, cleanSettings, wordsSummary } = require('./library');
+const { MAX_PAGE, applySetting, baniIdOf, buildIndex, checkLibrary, checkWords, cleanSettings, wordsSummary } = require('./library');
 
 const PORT = Number(process.env.PORT || 4000);
 const SEED_DIR = path.join(__dirname, '..', 'src', 'data', 'seed');
@@ -193,10 +194,20 @@ function trackWords(id) {
   wordsCache.set(id, { m, data, error });
   return data;
 }
+const wordsFiles = () => { try { return fs.readdirSync(wordsDir).filter((n) => /^[0-9a-f]{12}\.json$/.test(n)).map((n) => n.slice(0, 12)); } catch { return []; } };
+// The reader's audio bar: approved tracks whose timings follow this bani, are valid and are not hidden in the dashboard.
+function baniTracks(index, baniId) {
+  const hidden = librarySettings().words;
+  return wordsFiles().map((id) => {
+    const t = index.track(id);
+    if (!t || hidden[id] === false) return null;
+    const w = trackWords(id);
+    return w && baniIdOf(w.bani_or_shabad) === baniId ? { id, title: t.title, artist: t.artist, audioUrl: t.url, credit: t.credit } : null;
+  }).filter(Boolean).sort((a, b) => a.title.localeCompare(b.title) || a.artist.localeCompare(b.artist) || a.id.localeCompare(b.id));
+}
 // Dashboard: every timings file with its track, average confidence, words not sung and whether it is hidden.
 function wordsAdmin() {
-  let files = [];
-  try { files = fs.readdirSync(wordsDir).filter((n) => /^[0-9a-f]{12}.json$/.test(n)).map((n) => n.slice(0, 12)); } catch { /* no timings yet */ }
+  const files = wordsFiles();
   const tracks = new Map(((lib.data && lib.data.tracks) || []).map((t) => [t.id, t]));
   const hidden = librarySettings().words;
   return files.map((id) => {
@@ -223,6 +234,7 @@ function sendCached(req, res, obj) {
 //   /api/library/tracks?heading=&artist=&album=&q=&offset=&limit=   50 at most per page
 //   /api/library/track/:id                one track
 //   /api/library/track/:id/words          its word timings (hidden in the dashboard, missing or invalid: 404)
+//   /api/library/bani/:baniId/tracks      [{ id, title, artist, audioUrl, credit }] with timings for that BaniDB bani ([] when none)
 function libraryRoute(req, res, parts, url) {
   if (loadConfig().feat_library === 'off') return send(res, 404, { error: 'The library is turned off' });
   const index = library();
@@ -231,6 +243,10 @@ function libraryRoute(req, res, parts, url) {
   if (parts.length === 5 && parts[2] === 'track' && parts[4] === 'words') {
     const w = index && index.track(parts[3]) && librarySettings().words[parts[3]] !== false ? trackWords(parts[3]) : null;
     return w ? sendCached(req, res, w) : send(res, 404, { error: 'No word timings for this track' });
+  }
+  if (parts.length === 5 && parts[2] === 'bani' && parts[4] === 'tracks') {
+    if (!/^[1-9]\d{0,3}$/.test(parts[3])) return send(res, 400, { error: 'baniId must be a BaniDB bani number', field: 'baniId' });
+    return sendCached(req, res, index ? baniTracks(index, Number(parts[3])) : []);
   }
   if (parts.length > 4 || (parts.length === 4 && parts[2] !== 'track')) return send(res, 404, { error: 'not found' });
   if (parts[2] === 'headings') return sendCached(req, res, { version, headings: index ? index.headings() : [] });

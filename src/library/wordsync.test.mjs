@@ -1,7 +1,9 @@
 // Tests for src/library/wordsync.ts (word-by-word highlighting).
 // Run: node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/library/wordsync.test.mjs (Node 22.18+)
 import assert from 'node:assert/strict';
-import { HOLD_SECONDS, MAX_EXTRAPOLATE, currentWord, estimateTime, focusLine, lineState, parseWords, wordState } from './wordsync.ts';
+import {
+  HOLD_SECONDS, MATCH_LOOKAHEAD, MAX_EXTRAPOLATE, currentWord, estimateTime, focusLine, lineState, matchVerses, parseWords, readerFocus, readerWord, verseWords, wordState,
+} from './wordsync.ts';
 
 let n = 0;
 const test = (name, fn) => { fn(); n++; console.log('ok  :', name); };
@@ -88,6 +90,62 @@ test('estimateTime: clock between player updates, capped; frozen when paused; fo
   assert.equal(estimateTime(100, 1000, 1300, false), 100);
   assert.equal(estimateTime(100, 1000, 900, true), 100); // clock behind the report: no going back
   assert.equal(estimateTime(12, 1300, 1300, true), 12); // after a seek the new position counts from now
+});
+
+// The Bani reader: placeholder verses (not Gurbani) shaped like BaniDB's, matched to the timings above.
+const verses = () => [
+  { gurmukhi: 'aa bb cc dd', ang: 1, line: 1 },
+  { gurmukhi: 'ee ff ||1||', ang: 1, line: 2 },
+  { gurmukhi: 'aa bb', ang: 1, line: 1 },
+];
+
+test('matchVerses: verse i lights timings line i when words and ang/line agree', () => {
+  const tm = parseWords(file(), 'abcdef123456');
+  const m = matchVerses(tm, verses());
+  assert.deepEqual(m.verseOf, [0, 1, 2]);
+  assert.equal(m.matched, 3);
+  assert.deepEqual(readerWord(tm, m, 10.7), [0, 1]);
+  assert.deepEqual(readerWord(tm, m, 30.2), [2, 0]); // the repeated words light the third verse, not the first
+  assert.equal(readerWord(tm, m, 15), null);
+  assert.equal(readerFocus(tm, m, 20.2), 1);
+});
+
+test('matchVerses: a verse whose words differ is NOT lit, and the verses after it still are', () => {
+  const tm = parseWords(file(), 'abcdef123456');
+  const v = verses(); v[1] = { gurmukhi: 'ee gg ||1||', ang: 1, line: 2 }; // one word differs from the timings
+  const m = matchVerses(tm, v);
+  assert.deepEqual(m.verseOf, [0, -1, 2]);
+  assert.equal(readerWord(tm, m, 20.2), null); // ee is being sung, but its verse can't be matched safely
+  assert.equal(readerFocus(tm, m, 20.2), 0); // keep the last matched verse in view
+  assert.deepEqual(readerWord(tm, m, 30.2), [2, 0]);
+});
+
+test('matchVerses: same words on another ang or line are NOT lit; a missing number is not checked', () => {
+  const tm = parseWords(file(), 'abcdef123456');
+  const v = verses(); v[1] = { gurmukhi: 'ee ff ||1||', ang: 1, line: 3 };
+  assert.deepEqual(matchVerses(tm, v).verseOf, [0, -1, 2]);
+  const old = verses().map(({ gurmukhi }) => ({ gurmukhi })); // a cached copy saved before the reader kept ang/line
+  assert.deepEqual(matchVerses(tm, old).verseOf, [0, 1, 2]);
+});
+
+test('matchVerses: extra verses in the reader and extra lines in the timings are skipped, in order', () => {
+  const tm = parseWords(file(), 'abcdef123456');
+  const v = [verses()[0], { gurmukhi: 'zz', ang: 1, line: 1 }, verses()[2]]; // the reader has a verse the recording skips
+  const m = matchVerses(tm, v);
+  assert.deepEqual(m.verseOf, [0, -1, 2]); // the third verse finds the third line past the unsung second one
+  assert.equal(m.matched, 2);
+  // Never matched backwards: a verse repeated after its line was used stays dark.
+  assert.deepEqual(matchVerses(tm, [verses()[0], verses()[0]]).verseOf, [0, -1, -1]);
+  // Beyond the lookahead a verse gives up rather than jump far ahead.
+  const far = file({ sequence: [...Array(MATCH_LOOKAHEAD)].map((_, i) => ({ ang: 2, line: i, words: [w('x' + i, i, i + 0.5)] })).concat([{ ang: 2, line: 9, words: [w('yy', 9, 9.5)] }]) });
+  assert.deepEqual(matchVerses(parseWords(far, 'abcdef123456'), [{ gurmukhi: 'yy' }]).verseOf.at(-1), -1);
+});
+
+test('verseWords: spacing and joiners are ignored; an empty verse is skipped', () => {
+  assert.deepEqual(verseWords('  aa \u200Dbb\n cc '), ['aa', 'bb', 'cc']);
+  assert.deepEqual(verseWords(''), []);
+  const tm = parseWords(file(), 'abcdef123456');
+  assert.equal(matchVerses(tm, [{ gurmukhi: '' }, ...verses()]).matched, 3); // an empty verse is skipped, not matched
 });
 
 console.log(`${n} wordsync tests passed`);

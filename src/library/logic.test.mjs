@@ -2,7 +2,7 @@
 // Run: node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/library/logic.test.mjs (Node 22.18+)
 import assert from 'node:assert/strict';
 import {
-  DEFAULT_CREDIT, PAGE_SIZE, albumLabel, appendPage, artistDetail, filterArtists, hasMore, parseAlbums, parseArtists, parseHeadings,
+  DEFAULT_CREDIT, PAGE_SIZE, albumLabel, appendPage, artistDetail, filterArtists, hasMore, parseAlbums, parseArtists, parseBaniTracks, parseHeadings,
   parseSavedTracks, parseTrack, parseTracks, savedFileName, toListenItem, tracksQuery, withSaved, withoutSaved,
 } from './logic.ts';
 import { friendlyError, isRecording, parseSaved, queueStep, subtitle } from '../listen/logic.ts';
@@ -30,6 +30,14 @@ test('tracks need an https link; source page must be https; credit defaults to S
   assert.equal(p.tracks[1].credit, DEFAULT_CREDIT);
   assert.deepEqual(parseTracks(undefined), { total: 0, offset: 0, tracks: [] });
   assert.equal(parseTrack(null), null);
+});
+
+test('bani tracks for the reader: audioUrl must be https, credit defaults to SikhLive.com', () => {
+  const ok1 = { id: 'b1', title: 'Japji Sahib', artist: 'Bhai Ji', audioUrl: 'https://sikhlive.com/b1.mp3', credit: 'Source: SikhLive.com' };
+  const list = parseBaniTracks([ok1, { ...ok1, id: 'b2', audioUrl: 'http://sikhlive.com/b2.mp3' }, { ...ok1, id: 'b3', credit: '' }, null, 'x']);
+  assert.deepEqual(list.map((x) => [x.id, x.url, x.credit]), [['b1', 'https://sikhlive.com/b1.mp3', 'Source: SikhLive.com'], ['b3', 'https://sikhlive.com/b1.mp3', DEFAULT_CREDIT]]);
+  assert.equal(toListenItem(list[0]).key, 'library:b1');
+  assert.deepEqual(parseBaniTracks({ error: 'off' }), []);
 });
 
 test('pages are appended without duplicates; more pages until the total is reached', () => {

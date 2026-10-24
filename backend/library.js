@@ -226,6 +226,19 @@ function wordsSummary(w) {
   return { id: w.id, text: w.bani_or_shabad, method: w.method, avgConf: w.avg_conf, words: all.length, notSung: all.filter((x) => !x.sung).length, lines: w.sequence.length };
 }
 
+// The BaniDB bani a timings file follows, for the reader's audio bar. The alignment job names it like
+// "ਜਪੁਜੀ ਸਾਹਿਬ (japujee saahib) [BaniDB bani 2]"; files without the tag fall back to this short list. A shabad
+// ("[BaniDB shabad 1]") or an unknown name is no bani: null.
+const BANI_NAMES = { 'ਜਪੁਜੀ ਸਾਹਿਬ': 2, 'ਜਾਪੁ ਸਾਹਿਬ': 4, 'ਅਨੰਦੁ ਸਾਹਿਬ': 10 };
+function baniIdOf(text) {
+  const s = String(text || '');
+  const m = /\[BaniDB bani (\d{1,4})\]/i.exec(s);
+  if (m) return Number(m[1]);
+  if (/\[BaniDB /i.test(s)) return null;
+  const name = s.replace(/\(.*$/, '').trim();
+  return BANI_NAMES[name] ?? null;
+}
+
 // Dashboard choices, kept in their own file (DATA_DIR/library-settings.json) so a re-import never loses them:
 //   headings: { "Sikh Songs": true }      switch a whole heading on or off
 //   artists:  { "Some Artist": false }    switch one artist on or off (wins over the heading)
@@ -349,5 +362,5 @@ function buildIndex(lib, settings = EMPTY_SETTINGS) {
 module.exports = {
   FORMAT, HEADINGS, OFF_BY_DEFAULT, ALLOWED_HOSTS, LIBRARY_SCHEMA, MAX_PAGE, EMPTY_SETTINGS,
   parseCsv, cleanTrack, cleanRows, loadAliases, makeLibrary, checkLibrary, cleanSettings, applySetting, buildIndex, trackId, looseKey,
-  checkWords, wordsSummary,
+  checkWords, wordsSummary, baniIdOf,
 };

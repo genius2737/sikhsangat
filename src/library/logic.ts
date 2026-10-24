@@ -49,6 +49,10 @@ export function parseTracks(raw: unknown): TrackPage {
   return { total: num(r.total), offset: num(r.offset), tracks: list(r.tracks).map(parseTrack).filter((x): x is LibraryTrack => !!x) };
 }
 
+// /api/library/bani/:baniId/tracks: [{ id, title, artist, audioUrl, credit }], the tracks with word timings for one bani.
+export const parseBaniTracks = (raw: unknown): LibraryTrack[] =>
+  list(raw).map((t) => parseTrack({ ...t, url: t.audioUrl })).filter((x): x is LibraryTrack => !!x);
+
 // Adds a fetched page to what is shown. Pages can overlap if the library changed in between; ids stay unique.
 export function appendPage(shown: LibraryTrack[], page: TrackPage): LibraryTrack[] {
   const have = new Set(shown.map((t) => t.id));

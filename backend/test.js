@@ -156,6 +156,7 @@ function runOtherTests() {
     const imp = (args) => spawnSync(process.execPath, [path.join('scripts', 'import-library.js'), ...args], { cwd: __dirname, env: { ...process.env, DATA_DIR: dir }, encoding: 'utf8' });
 
     r = await j('GET', '/api/library/headings'); ok(r.s === 404, 'library endpoints are off by default (feat_library off)');
+    r = await j('GET', '/api/library/bani/2/tracks'); ok(r.s === 404, 'reader audio tracks are off with the library');
     const cfgL = (await j('GET', '/api/admin/config', null, t)).j;
     await j('PUT', '/api/admin/config', { ...cfgL, feat_library: 'on' }, t);
     r = await j('GET', '/api/library/headings'); ok(r.s === 200 && r.j.headings.length === 0, 'library is empty before an import');
@@ -268,6 +269,26 @@ function runOtherTests() {
       r = await j('GET', '/api/library/track/' + a1); ok(r.s === 200, 'the track itself still plays when its timings are hidden');
       r = await j('PUT', '/api/admin/library', { kind: 'words', name: a1, value: null }, t); ok(!(a1 in r.j.settings.words), 'show them again');
       r = await j('GET', `/api/library/track/${a1}/words`); ok(r.s === 200, 'shown timings are served again');
+      // the reader's audio bar: tracks whose timings follow one BaniDB bani
+      const a2 = by['a2.mp3'].id;
+      r = await j('GET', '/api/library/bani/2/tracks'); ok(r.s === 200 && Array.isArray(r.j) && r.j.length === 0, 'a shabad timings file is no bani: empty list');
+      await put(a1, wd(a1, { bani_or_shabad: 'ਜਪੁਜੀ ਸਾਹਿਬ (japujee saahib) [BaniDB bani 2]' }));
+      await put(a2, wd(a2, { bani_or_shabad: 'ਅਨੰਦੁ ਸਾਹਿਬ' }));
+      r = await j('GET', '/api/library/bani/2/tracks');
+      ok(r.s === 200 && r.j.length === 1 && r.j[0].id === a1 && r.j[0].title === 'Asa Di Vaar' && r.j[0].audioUrl === u('a1') && r.j[0].credit === 'Source: SikhLive.com' && Object.keys(r.j[0]).join() === 'id,title,artist,audioUrl,credit', 'bani tracks: id, title, artist, audioUrl and credit');
+      r = await j('GET', '/api/library/bani/10/tracks'); ok(r.j.length === 1 && r.j[0].id === a2, 'a file without the BaniDB tag is matched by its name');
+      r = await j('GET', '/api/library/bani/4/tracks'); ok(r.s === 200 && r.j.length === 0, 'a bani without timings has no tracks');
+      await put(s1, wd(s1, { bani_or_shabad: 'Test [BaniDB bani 2]' }));
+      r = await j('GET', '/api/library/bani/2/tracks'); ok(r.j.length === 1, 'a switched-off track is left out');
+      await put(a2, '{oops');
+      r = await j('GET', '/api/library/bani/10/tracks'); ok(r.j.length === 0, 'a refused timings file is left out');
+      r = await j('PUT', '/api/admin/library', { kind: 'words', name: a1, value: false }, t);
+      r = await j('GET', '/api/library/bani/2/tracks'); ok(r.j.length === 0, 'hidden timings are left out');
+      await j('PUT', '/api/admin/library', { kind: 'words', name: a1, value: null }, t);
+      for (const bad of ['0', 'x', '12345', '-1']) { r = await j('GET', `/api/library/bani/${bad}/tracks`); ok(r.s === 400 && r.j.field === 'baniId', `bad bani id rejected: ${bad}`); }
+      r = await j('GET', '/api/library/bani/2/x'); ok(r.s === 404, 'other bani paths are 404');
+      ok(L.baniIdOf('Test [BaniDB shabad 2]') === null && L.baniIdOf('ਜਾਪੁ ਸਾਹਿਬ (jaap saahib)') === 4 && L.baniIdOf('') === null, 'baniIdOf: tag, name list, shabads are no bani');
+      fs.unlinkSync(path.join(wdir, a2 + '.json')); await put(a1, wd(a1)); await put(s1, wd(s1));
       for (const [b, f] of [[{ kind: 'words', name: 'nope', value: false }, 'name'], [{ kind: 'words', name: a1, value: 'no' }, 'value']]) {
         r = await j('PUT', '/api/admin/library', b, t); ok(r.s === 400 && r.j.field === f, `bad timings switch rejected (${f})`);
       }

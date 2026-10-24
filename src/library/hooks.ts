@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { API_URL } from '@/content';
 import {
-  MIN_SEARCH, PAGE_SIZE, appendPage, hasMore, parseAlbums, parseArtists, parseHeadings, parseTracks, tracksQuery,
+  MIN_SEARCH, PAGE_SIZE, appendPage, hasMore, parseAlbums, parseArtists, parseBaniTracks, parseHeadings, parseTracks, tracksQuery,
   type LibraryAlbum, type LibraryArtist, type LibraryHeading, type LibraryTrack,
 } from './logic';
 import { parseWords, type WordTimings } from './wordsync';
@@ -112,6 +112,11 @@ export function useTracks(p: { heading?: string; artist?: string; album?: string
 }
 
 export const searchReady = (q: string) => q.trim().length >= MIN_SEARCH;
+
+// Tracks with word timings for a BaniDB bani (the reader's audio bar). null asks for nothing (library off, not a bani).
+const NO_TRACKS: LibraryTrack[] = [];
+export const useBaniTracks = (baniId: number | null) =>
+  useGet(baniId ? `bani/${baniId}/tracks` : null, parseBaniTracks, NO_TRACKS);
 
 // Word timings for the track that is playing (null: none). A 404 (no timings, or hidden in the dashboard) is kept for
 // the session; no connection is not, so the next play asks again. Either way the player just shows no text.

@@ -40,6 +40,8 @@ function toVerse(raw, i = 0) {
     gurmukhi: pick(line?.verse?.unicode, line?.unicode, line?.gurmukhi?.unicode),
     english: pick(en.bdb, en.ssk, en.ms, line?.translation?.english?.default),
     translit: pick(tl.en, tl.english, tl.english?.text),
+    ...(Number.isInteger(line?.pageNo) ? { ang: line.pageNo } : {}),
+    ...(Number.isInteger(line?.lineNo) ? { line: line.lineNo } : {}),
   };
 }
 

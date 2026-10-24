@@ -1,6 +1,7 @@
 // Where the mini player sits, and how much room it takes. No '@/ui' import here, so src/ui.tsx (Screen)
 // can use useMiniPlayerSpace() without an import cycle.
-import { useSegments } from 'expo-router';
+import { useCallback, useSyncExternalStore } from 'react';
+import { useFocusEffect, useSegments } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useListen } from './PlayerProvider';
 
@@ -9,13 +10,28 @@ export const MINI_PLAYER_GAP = 8;
 // Mirrors the tab bar height in app/(tabs)/_layout.tsx.
 const tabBarHeight = (bottomInset: number) => 64 + Math.max(bottomInset, 20);
 
+// A screen with its own controls for the loaded item (the Bani reader's audio bar) registers its key, and the
+// floating player stays out of its way while that screen is in front and that item is loaded.
+let inlineKey: string | null = null;
+const inlineSubs = new Set<() => void>();
+const setInline = (k: string | null) => { inlineKey = k; inlineSubs.forEach((l) => l()); };
+const subscribeInline = (l: () => void) => { inlineSubs.add(l); return () => { inlineSubs.delete(l); }; };
+export function useInlinePlayer(key: string | null) {
+  useFocusEffect(useCallback(() => {
+    if (!key) return;
+    setInline(key);
+    return () => { if (inlineKey === key) setInline(null); };
+  }, [key]));
+}
+
 export function useMiniPlayerPlacement() {
   const { item } = useListen();
+  const inline = useSyncExternalStore(subscribeInline, () => inlineKey, () => inlineKey);
   const segments = useSegments() as string[];
   const insets = useSafeAreaInsets();
   const inTabs = segments[0] === '(tabs)';
   // Hidden where the full player is shown: the Listen tab, and the Library screens while a library track is loaded.
-  const visible = !!item && !(inTabs && segments[1] === 'listen') && !(segments[0] === 'library' && item.kind === 'library');
+  const visible = !!item && !(inTabs && segments[1] === 'listen') && !(segments[0] === 'library' && item.kind === 'library') && item.key !== inline;
   return { visible, bottom: (inTabs ? tabBarHeight(insets.bottom) : insets.bottom) + MINI_PLAYER_GAP };
 }
 

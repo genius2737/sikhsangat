@@ -99,3 +99,54 @@ export function estimateTime(reported: number, reportedAt: number, now: number, 
   if (!playing) return reported;
   return reported + Math.min(MAX_EXTRAPOLATE, Math.max(0, (now - reportedAt) / 1000));
 }
+
+// ---------- the Bani reader ----------
+// The reader shows BaniDB verses; a track's timings follow the same bani line by line. Each verse is matched to one
+// timings line, in order: same words (so word i of the verse is word i of the line) and, where both sides know them,
+// the same ang and line number. A verse that can't be matched that way is never lit, and the next verses still can be.
+
+export type ReaderVerse = { gurmukhi: string; ang?: number | null; line?: number | null };
+export type VerseMatch = {
+  verseOf: number[]; // timings line -> reader verse, -1 when that line matched no verse
+  focusOf: number[]; // timings line -> verse to keep in view: its own, else the last matched verse before it (or -1)
+  matched: number; // how many verses matched
+};
+
+// Lines the matcher may skip in the timings (a repeat, a line the reader leaves out) before giving up on a verse.
+export const MATCH_LOOKAHEAD = 4;
+
+// Words as BaniDB writes them: split on spaces, Unicode-normalised, invisible joiners removed.
+export const verseWords = (s: string) => String(s || '').normalize('NFC').replace(/[​-‍﻿]/g, '').split(/\s+/).filter(Boolean);
+
+const samePlace = (a: number | null | undefined, b: number | null | undefined) => a == null || b == null || a === b;
+
+export function matchVerses(tm: WordTimings, verses: ReaderVerse[]): VerseMatch {
+  const lineWords = tm.lines.map((l) => l.words.map((w) => verseWords(w.w).join('')));
+  const verseOf = tm.lines.map(() => -1);
+  let next = 0, matched = 0;
+  verses.forEach((v, vi) => {
+    const ws = verseWords(v.gurmukhi);
+    if (!ws.length) return;
+    for (let j = next; j < Math.min(tm.lines.length, next + MATCH_LOOKAHEAD); j++) {
+      const l = tm.lines[j], lw = lineWords[j];
+      if (lw.length === ws.length && lw.every((w, k) => w === ws[k]) && samePlace(v.ang, l.ang) && samePlace(v.line, l.line)) {
+        verseOf[j] = vi; next = j + 1; matched++;
+        return;
+      }
+    }
+  });
+  let last = -1;
+  const focusOf = verseOf.map((v) => (last = v >= 0 ? v : last));
+  return { verseOf, focusOf, matched };
+}
+
+// The reader's lit word at time t: [verse, word index in verseWords(verse.gurmukhi)], or null.
+export function readerWord(tm: WordTimings, m: VerseMatch, t: number): [number, number] | null {
+  const cur = currentWord(tm, t);
+  if (!cur) return null;
+  const v = m.verseOf[cur[0]];
+  return v >= 0 ? [v, cur[1]] : null;
+}
+
+// The verse to keep in view while playing (-1 before the first matched line).
+export const readerFocus = (tm: WordTimings, m: VerseMatch, t: number) => m.focusOf[focusLine(tm, t)] ?? -1;

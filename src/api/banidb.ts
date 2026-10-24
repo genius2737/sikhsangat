@@ -9,7 +9,9 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 
 const BASE = 'https://api.banidb.com/v2';
 const TIMEOUT_MS = 10_000;
-export type Verse = { id: string; gurmukhi: string; english: string; translit: string };
+// ang and line (pageNo, lineNo) let the reader match a verse to a recording's word timings; copies cached before they
+// were kept don't have them.
+export type Verse = { id: string; gurmukhi: string; english: string; translit: string; ang?: number; line?: number };
 
 const pick = (...v: any[]) => v.find((x) => typeof x === 'string' && x.trim().length) ?? '';
 
@@ -18,12 +20,15 @@ export function toVerse(raw: any, i = 0): Verse {
   const line = raw?.verse?.verseId != null || raw?.verse?.verse ? raw.verse : raw;
   const en = line?.translation?.en ?? {};
   const tl = line?.transliteration ?? {};
-  return {
+  const v: Verse = {
     id: String(line?.verseId ?? raw?.verseId ?? raw?.id ?? i),
     gurmukhi: pick(line?.verse?.unicode, line?.unicode, line?.gurmukhi?.unicode),
     english: pick(en.bdb, en.ssk, en.ms, line?.translation?.english?.default),
     translit: pick(tl.en, tl.english, tl.english?.text),
   };
+  if (Number.isInteger(line?.pageNo)) v.ang = line.pageNo;
+  if (Number.isInteger(line?.lineNo)) v.line = line.lineNo;
+  return v;
 }
 
 // One fetch with a 10 s timeout and a single retry. 4xx responses are not retried.

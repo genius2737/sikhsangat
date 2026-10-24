@@ -1,0 +1,132 @@
+// Audio inside the Bani reader: a compact bar (play/pause, seek, elapsed time, the SikhLive.com credit) for a Library
+// track that has word timings for this bani, and the word being sung lit in the reader's own text. Shown only when the
+// library is switched on and the server has a synced track for the bani; otherwise the reader is unchanged.
+// Plays through the app's one shared player (streamed from SikhLive.com, or the copy saved for offline).
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
+import { MIN_TOUCH, type, useTheme } from '@/ui';
+import { useContent } from '@/content';
+import { useListen } from '@/listen/PlayerProvider';
+import { useInlinePlayer } from '@/listen/placement';
+import SeekBar from '@/listen/SeekBar';
+import type { Verse } from '@/api/banidb';
+import { useBaniTracks, useWords } from './hooks';
+import { useOffline } from './offline';
+import { toListenItem, type LibraryTrack } from './logic';
+import { estimateTime, matchVerses, readerFocus, readerWord } from './wordsync';
+
+const TICK_MS = 100;
+
+export type ReaderAudio = {
+  tracks: LibraryTrack[];
+  track: LibraryTrack | null; // the one the bar plays
+  pick: (id: string) => void;
+  mine: boolean; // the shared player has this track loaded
+  playing: boolean;
+  word: [number, number] | null; // [verse, word] being sung, in the reader's verses
+  focus: number; // verse to keep in view while playing, -1 for none
+};
+
+type Lit = { word: [number, number] | null; focus: number };
+const NONE: Lit = { word: null, focus: -1 };
+const sameLit = (a: Lit, b: Lit) => a.focus === b.focus && (a.word === b.word || (!!a.word && !!b.word && a.word[0] === b.word[0] && a.word[1] === b.word[1]));
+
+export function useReaderAudio(baniId: number | null, verses: Verse[] | null): ReaderAudio {
+  const { on } = useContent();
+  const { data: tracks } = useBaniTracks(on('library') && baniId ? baniId : null);
+  const { item, phase, currentTime } = useListen();
+  const [picked, setPicked] = useState<string | null>(null);
+  // A pick wins; else the track already loaded from the Library; else the first.
+  const track = tracks.find((t) => t.id === picked) ?? tracks.find((t) => item?.key === `library:${t.id}`) ?? tracks[0] ?? null;
+  const mine = !!track && item?.key === `library:${track.id}`;
+  const playing = mine && phase === 'playing';
+  // Timings are fetched once this track is in the player, so opening the reader costs no extra data.
+  const tm = useWords(mine && track ? track.id : null);
+  const match = useMemo(() => (tm && verses?.length ? matchVerses(tm, verses) : null), [tm, verses]);
+
+  // The player reports the time every 500 ms; in between it is estimated so the lit word moves on time. The reader
+  // only re-renders when the lit word or the verse in view changes.
+  const anchor = useRef({ pos: currentTime, at: Date.now() });
+  if (anchor.current.pos !== currentTime) anchor.current = { pos: currentTime, at: Date.now() };
+  const [lit, setLit] = useState<Lit>(NONE);
+  useEffect(() => {
+    if (!mine || !tm || !match) { setLit(NONE); return; }
+    const step = () => {
+      const t = estimateTime(anchor.current.pos, anchor.current.at, Date.now(), playing);
+      const next = { word: readerWord(tm, match, t), focus: readerFocus(tm, match, t) };
+      setLit((cur) => (sameLit(cur, next) ? cur : next));
+    };
+    step();
+    if (!playing) return;
+    const id = setInterval(step, TICK_MS);
+    return () => clearInterval(id);
+  }, [mine, tm, match, playing, currentTime]);
+
+  return { tracks, track, pick: setPicked, mine, playing, word: lit.word, focus: lit.focus };
+}
+
+const clock = (s: number) => { const n = Math.max(0, Math.floor(s)); return `${Math.floor(n / 60)}:${String(n % 60).padStart(2, '0')}`; };
+
+// The bar above Auto-scroll and Save. onPlay runs when the listener starts this track (the reader then follows it).
+export function ReaderAudioBar({ audio, onPlay }: { audio: ReaderAudio; onPlay: () => void }) {
+  const t = useTheme();
+  const { phase, duration, currentTime, toggle, play, seekTo } = useListen();
+  const off = useOffline();
+  const { track, tracks, mine } = audio;
+  useInlinePlayer(mine && track ? `library:${track.id}` : null);
+  if (!track) return null;
+  const busy = mine && (phase === 'loading' || phase === 'buffering');
+  const on = mine && (phase === 'playing' || busy);
+  const failed = mine && phase === 'error';
+  const several = tracks.length > 1;
+  const name = several ? `${track.title}${track.artist ? `, ${track.artist}` : ''}` : track.title;
+  const press = () => {
+    if (!on) onPlay();
+    if (mine) toggle(); else play(toListenItem(track, off.fileFor(track.id)));
+  };
+
+  return (
+    <View accessibilityLabel="Listen along" style={{ backgroundColor: t.navy, paddingHorizontal: 16, paddingTop: 8, paddingBottom: 6 }}>
+      {several ? (
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingBottom: 6 }}>
+          {tracks.map((x) => {
+            const sel = x.id === track.id;
+            return (
+              <Pressable
+                key={x.id}
+                onPress={() => audio.pick(x.id)}
+                accessibilityRole="button"
+                accessibilityState={{ selected: sel }}
+                accessibilityLabel={`Recording: ${x.title}${x.artist ? ` by ${x.artist}` : ''}`}
+                style={({ pressed }) => ({ minHeight: MIN_TOUCH, paddingHorizontal: 14, borderRadius: 999, justifyContent: 'center', borderWidth: 1, borderColor: sel ? t.accent : t.onNavySub, backgroundColor: sel ? t.accent : 'transparent', opacity: pressed ? 0.85 : 1 })}
+              >
+                <Text style={[type.label, { color: sel ? t.onAccent : t.onNavy }]} numberOfLines={1}>{x.title}{x.artist ? ` · ${x.artist}` : ''}</Text>
+              </Pressable>
+            );
+          })}
+        </ScrollView>
+      ) : null}
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+        <Pressable
+          onPress={press}
+          accessibilityRole="button"
+          accessibilityLabel={failed ? `Try playing ${name} again` : on ? `Pause ${name}` : `Play ${name}`}
+          style={({ pressed }) => ({ width: 48, height: 48, borderRadius: 999, alignItems: 'center', justifyContent: 'center', backgroundColor: t.accent, opacity: pressed ? 0.85 : 1 })}
+        >
+          {busy ? <ActivityIndicator color={t.onAccent} /> : <Ionicons name={failed ? 'refresh' : on ? 'pause' : 'play'} size={24} color={t.onAccent} />}
+        </Pressable>
+        <View style={{ flex: 1, marginTop: mine && duration > 0 ? -12 : 0 }}>
+          {mine && duration > 0 ? (
+            <SeekBar currentTime={currentTime} duration={duration} onSeek={seekTo} />
+          ) : (
+            <Text style={[type.label, { color: t.onNavy }]} numberOfLines={1} accessibilityLiveRegion="polite">
+              {failed ? "Couldn't play. Tap to try again." : busy ? 'Loading…' : mine ? `Paused at ${clock(currentTime)}` : `Listen along${several ? '' : ` · ${track.title}`}`}
+            </Text>
+          )}
+        </View>
+      </View>
+      <Text style={[type.small, { color: t.onNavySub, marginTop: 2 }]} numberOfLines={1}>{track.credit}</Text>
+    </View>
+  );
+}

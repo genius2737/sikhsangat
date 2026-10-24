@@ -1,5 +1,5 @@
-import React, { useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, AppState, Pressable, ScrollView, Text, View } from 'react-native';
+import React, { memo, useCallback, useEffect, useRef, useState } from 'react';
+import { ActivityIndicator, AppState, Pressable, ScrollView, Text, View, type LayoutChangeEvent } from 'react-native';
 import * as Clipboard from 'expo-clipboard';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -8,12 +8,18 @@ import { Button, Pill, fonts, type, useTheme } from './ui';
 import type { Verse } from './api/banidb';
 import { SPEEDS, SPEED_LABELS, markFinished, savePosition, setSpeed, useReaderState } from './readerState';
 import { atEnd, offsetFor, positionAt, type VerseBox } from './reader/position';
+import { ReaderAudioBar, useReaderAudio } from './library/ReaderAudio';
+import { verseWords } from './library/wordsync';
 
 // A spot to scroll back to: a verse and how far into it, or a raw offset saved by older builds in the main store.
 type Target = { verse: number; ratio: number } | { y: number };
 
+// While audio plays the sung verse is kept in view; a hand scroll pauses that for this long.
+const USER_SCROLL_PAUSE_MS = 5000;
+
 // `header` renders above the first verse and scrolls with the text (e.g. the Hukamnama date and Ang).
-export function Reader({ id, load, header }: { id: string; load: () => Promise<Verse[]>; header?: React.ReactNode }) {
+// `baniId` (BaniDB) offers a Library recording of the bani, when there is one with word timings, lit word by word.
+export function Reader({ id, load, header, baniId }: { id: string; load: () => Promise<Verse[]>; header?: React.ReactNode; baniId?: number }) {
   const t = useTheme();
   const insets = useSafeAreaInsets();
   const { state, setSetting, markRead, toggleFav, isFav } = useApp();
@@ -34,6 +40,23 @@ export function Reader({ id, load, header }: { id: string; load: () => Promise<V
   const finished = useRef(false);
   const saved = isFav(id);
   const speed = rs.state.speed;
+  const audio = useReaderAudio(baniId ?? null, verses);
+  // Scrolls the reader makes itself (restoring, auto-scroll, following the audio) are not the listener's hand.
+  const ownUntil = useRef(0);
+  const userAt = useRef(0);
+  const resume = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const [follow, setFollow] = useState(0);
+  const scrollOwn = (to: number, animated = false) => {
+    ownUntil.current = Date.now() + (animated ? 800 : 250);
+    ref.current?.scrollTo({ y: to, animated });
+    y.current = to;
+  };
+  // A hand scroll pauses following; it catches up once the pause is over.
+  const byHand = () => {
+    userAt.current = Date.now();
+    if (resume.current) clearTimeout(resume.current);
+    resume.current = setTimeout(() => setFollow((n) => n + 1), USER_SCROLL_PAUSE_MS + 50);
+  };
 
   const [attempt, setAttempt] = useState(0);
   useEffect(() => {
@@ -49,8 +72,7 @@ export function Reader({ id, load, header }: { id: string; load: () => Promise<V
     if (!p) return;
     const off = 'y' in p ? p.y : offsetFor(boxes.current, p);
     if (off == null) return;
-    ref.current?.scrollTo({ y: off, animated: false });
-    y.current = off;
+    scrollOwn(off);
     if (settle.current) clearTimeout(settle.current);
     settle.current = setTimeout(() => { target.current = null; }, 800);
   };
@@ -89,7 +111,7 @@ export function Reader({ id, load, header }: { id: string; load: () => Promise<V
   // Save when leaving the screen or the app, which a scroll-end event doesn't cover (e.g. during auto-scroll).
   useEffect(() => {
     const sub = AppState.addEventListener('change', (a) => { if (a !== 'active') persistRef.current(); });
-    return () => { sub.remove(); persistRef.current(); if (settle.current) clearTimeout(settle.current); };
+    return () => { sub.remove(); persistRef.current(); if (settle.current) clearTimeout(settle.current); if (resume.current) clearTimeout(resume.current); };
   }, []);
 
   useEffect(() => {
@@ -97,12 +119,24 @@ export function Reader({ id, load, header }: { id: string; load: () => Promise<V
     target.current = null;
     const h = setInterval(() => {
       const max = view.current.content - view.current.h;
-      y.current = Math.min(y.current + speed, Math.max(0, max));
-      ref.current?.scrollTo({ y: y.current, animated: false });
+      scrollOwn(Math.min(y.current + speed, Math.max(0, max)));
       if (max > 0 && y.current >= max) setAuto(false);
     }, 40);
     return () => { clearInterval(h); persistRef.current(); };
   }, [auto, speed]);
+
+  // Auto-scroll and the audio would pull the text two ways; playing turns auto-scroll off.
+  useEffect(() => { if (audio.playing) setAuto(false); }, [audio.playing]);
+
+  // Keep the sung verse in view: when it leaves the upper part of the screen, bring it to a quarter from the top.
+  useEffect(() => {
+    if (!audio.playing || auto || audio.focus < 0 || target.current) return;
+    if (Date.now() - userAt.current < USER_SCROLL_PAUSE_MS) return;
+    const b = boxes.current[audio.focus], h = view.current.h;
+    if (!b || !h) return;
+    if (b.y >= y.current + h * 0.08 && b.y + Math.min(b.h, h * 0.4) <= y.current + h * 0.7) return;
+    scrollOwn(Math.max(0, Math.min(b.y - h * 0.25, view.current.content - h)), true);
+  }, [audio.focus, audio.playing, auto, follow]);
 
   const copy = async (v: Verse) => {
     const text = [s.larivaar ? v.gurmukhi.replace(/\s+/g, '') : v.gurmukhi, s.translit ? v.translit : '', s.english ? v.english : ''].filter(Boolean).join('\n');
@@ -113,7 +147,19 @@ export function Reader({ id, load, header }: { id: string; load: () => Promise<V
     } catch {}
   };
 
-  const sub = Math.max(14, s.fontSize * 0.6);
+  // Stable for the memoised verse rows; they call the latest closures through these refs.
+  const layoutRef = useRef((_i: number, _e: LayoutChangeEvent) => {});
+  layoutRef.current = (i, e) => {
+    const { y: top, height } = e.nativeEvent.layout;
+    boxes.current[i] = { y: top, h: height };
+    const p = target.current;
+    if (p && 'verse' in p && p.verse === i) apply();
+  };
+  const onVerseLayout = useCallback((i: number, e: LayoutChangeEvent) => layoutRef.current(i, e), []);
+  const copyRef = useRef(copy);
+  copyRef.current = copy;
+  const onCopy = useCallback((v: Verse) => { copyRef.current(v); }, []);
+
   const speedIdx = Math.max(0, SPEEDS.indexOf(speed as (typeof SPEEDS)[number]));
 
   return (
@@ -139,8 +185,8 @@ export function Reader({ id, load, header }: { id: string; load: () => Promise<V
         scrollEventThrottle={100}
         onLayout={(e) => { view.current.h = e.nativeEvent.layout.height; }}
         onContentSizeChange={(_, h) => { view.current.content = h; apply(); }}
-        onScroll={(e) => { y.current = e.nativeEvent.contentOffset.y; }}
-        onScrollBeginDrag={() => { target.current = null; setAuto(false); }}
+        onScroll={(e) => { y.current = e.nativeEvent.contentOffset.y; if (Date.now() > ownUntil.current) byHand(); }}
+        onScrollBeginDrag={() => { target.current = null; setAuto(false); byHand(); }}
         onScrollEndDrag={persist}
         onMomentumScrollEnd={persist}
         contentContainerStyle={{ paddingHorizontal: 22, paddingTop: 20, paddingBottom: 40 }}
@@ -148,24 +194,18 @@ export function Reader({ id, load, header }: { id: string; load: () => Promise<V
         {verses && header ? header : null}
         {verses?.length === 0 ? <Text style={[type.body, { color: t.sub }]}>No text returned.</Text> : null}
         {verses?.map((v, i) => (
-          <Pressable
+          <VerseRow
             key={v.id}
-            style={{ marginBottom: 24 }}
-            onLongPress={() => copy(v)}
-            accessibilityHint="Long press to copy this verse"
-            onLayout={(e) => {
-              const { y: top, height } = e.nativeEvent.layout;
-              boxes.current[i] = { y: top, h: height };
-              const p = target.current;
-              if (p && 'verse' in p && p.verse === i) apply();
-            }}
-          >
-            <Text style={{ color: t.ink, fontFamily: fonts.gurmukhiBold, fontSize: s.fontSize, lineHeight: Math.round(s.fontSize * 1.75) }}>
-              {s.larivaar ? v.gurmukhi.replace(/\s+/g, '') : v.gurmukhi}
-            </Text>
-            {s.translit && v.translit ? <Text style={{ color: t.sub, fontFamily: fonts.medium, fontSize: sub, lineHeight: Math.round(sub * 1.5), marginTop: 6 }}>{v.translit}</Text> : null}
-            {s.english && v.english ? <Text style={{ color: t.sub, fontFamily: fonts.body, fontSize: sub, lineHeight: Math.round(sub * 1.55), marginTop: 6 }}>{v.english}</Text> : null}
-          </Pressable>
+            v={v}
+            i={i}
+            word={audio.word && audio.word[0] === i ? audio.word[1] : -1}
+            fontSize={s.fontSize}
+            english={s.english}
+            translit={s.translit}
+            larivaar={s.larivaar}
+            onLayoutAt={onVerseLayout}
+            onCopy={onCopy}
+          />
         ))}
         {verses?.length ? <Text style={[type.small, { color: t.sub, marginTop: 20 }]}>Text courtesy of BaniDB (banidb.com).</Text> : null}
       </ScrollView>
@@ -174,6 +214,7 @@ export function Reader({ id, load, header }: { id: string; load: () => Promise<V
           <Text style={[type.label, { color: t.onNavy }]}>Verse copied</Text>
         </View>
       ) : null}
+      <ReaderAudioBar audio={audio} onPlay={() => { userAt.current = 0; setAuto(false); }} />
       <View style={{ flexDirection: 'row', gap: 10, paddingHorizontal: 16, paddingTop: 10, paddingBottom: Math.max(insets.bottom, 10), borderTopWidth: 1, borderTopColor: t.line, backgroundColor: t.bg }}>
         <BarButton icon={auto ? 'pause' : 'play'} label={auto ? 'Stop scroll' : 'Auto-scroll'} active={auto} onPress={() => setAuto(!auto)} />
         <BarButton icon={saved ? 'bookmark' : 'bookmark-outline'} label={saved ? 'Saved' : 'Save'} active={saved} onPress={() => toggleFav(id)} />
@@ -181,6 +222,40 @@ export function Reader({ id, load, header }: { id: string; load: () => Promise<V
     </View>
   );
 }
+
+// One verse. Memoised: while audio plays only the verse with the lit word (and the one it left) re-renders.
+// `word` indexes the verse's words as split by verseWords; the lit word gets the marigold fill, in larivaar too.
+const VerseRow = memo(function VerseRow({ v, i, word, fontSize, english, translit, larivaar, onLayoutAt, onCopy }: {
+  v: Verse; i: number; word: number; fontSize: number; english: boolean; translit: boolean; larivaar: boolean;
+  onLayoutAt: (i: number, e: LayoutChangeEvent) => void; onCopy: (v: Verse) => void;
+}) {
+  const t = useTheme();
+  const sub = Math.max(14, fontSize * 0.6);
+  const shown = v.gurmukhi.split(/\s+/).filter(Boolean);
+  // Only when the displayed words line up one to one with the matched words; otherwise nothing is lit.
+  const lit = word >= 0 && word < shown.length && shown.length === verseWords(v.gurmukhi).length ? word : -1;
+  return (
+    <Pressable
+      style={{ marginBottom: 24 }}
+      onLongPress={() => onCopy(v)}
+      accessibilityHint="Long press to copy this verse"
+      onLayout={(e) => onLayoutAt(i, e)}
+    >
+      <Text style={{ color: t.ink, fontFamily: fonts.gurmukhiBold, fontSize, lineHeight: Math.round(fontSize * 1.75) }}>
+        {lit < 0
+          ? (larivaar ? v.gurmukhi.replace(/\s+/g, '') : v.gurmukhi)
+          : shown.map((w, k) => (
+            <React.Fragment key={k}>
+              {k > 0 && !larivaar ? ' ' : null}
+              <Text style={k === lit ? { backgroundColor: t.accent, color: t.onAccent } : undefined}>{w}</Text>
+            </React.Fragment>
+          ))}
+      </Text>
+      {translit && v.translit ? <Text style={{ color: t.sub, fontFamily: fonts.medium, fontSize: sub, lineHeight: Math.round(sub * 1.5), marginTop: 6 }}>{v.translit}</Text> : null}
+      {english && v.english ? <Text style={{ color: t.sub, fontFamily: fonts.body, fontSize: sub, lineHeight: Math.round(sub * 1.55), marginTop: 6 }}>{v.english}</Text> : null}
+    </Pressable>
+  );
+});
 
 function BarButton({ icon, label, active, onPress }: { icon: keyof typeof Ionicons.glyphMap; label: string; active: boolean; onPress: () => void }) {
   const t = useTheme();
