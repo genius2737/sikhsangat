@@ -17,6 +17,7 @@ Built but off by default (switch on from the dashboard when ready):
 - **Listen**: radio and kirtan player. Off until licensed audio URLs are added.
 - **Calendar**: Gurpurabs and reminders. Off until the starter dates are verified.
 - **Learn Gurmukhi**: letters and a practice quiz. Off until a Punjabi speaker reviews the letters.
+- **Library**: browse and stream about 4,800 kirtan, katha, dhadi and path recordings from SikhLive.com (with permission). The app keeps text and links only and streams each track; a track is stored on the phone only when someone taps Save for offline. Needs the backend and an import: `node scripts/import-library.js <path to csv>` (see `docs/DEPLOY.md`), then switch on **Library** in App settings.
 
 ```
 sangat-saathi/

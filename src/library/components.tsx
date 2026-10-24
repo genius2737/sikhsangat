@@ -1,0 +1,179 @@
+// Shared pieces for the Library screens. Lists are FlatLists (up to thousands of tracks, loaded 50 at a time), so rows
+// draw their own card frame instead of sitting inside a ListGroup.
+import React from 'react';
+import { ActivityIndicator, Alert, Linking, Pressable, StyleSheet, Text, TextInput, View, type ViewStyle } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
+import { Button, Card, MIN_TOUCH, fonts, radius, type, useTheme, type Palette } from '@/ui';
+import NowPlaying from '@/listen/NowPlaying';
+import { useListen } from '@/listen/PlayerProvider';
+import { phaseLabel } from '@/listen/logic';
+import { useMiniPlayerSpace } from '@/listen/placement';
+import { useContent } from '@/content';
+import { toListenItem, type LibraryTrack } from './logic';
+import { deleteOffline, saveForOffline, useOffline } from './offline';
+import type { Load } from './hooks';
+
+// One row of a card-like list: rounded top on the first row, rounded bottom on the last, hairline between.
+export function frame(t: Palette, first: boolean, last: boolean): ViewStyle {
+  return {
+    backgroundColor: t.card, borderColor: t.line, borderLeftWidth: 1, borderRightWidth: 1,
+    borderTopWidth: first ? 1 : StyleSheet.hairlineWidth, borderBottomWidth: last ? 1 : 0,
+    borderTopLeftRadius: first ? radius.card : 0, borderTopRightRadius: first ? radius.card : 0,
+    borderBottomLeftRadius: last ? radius.card : 0, borderBottomRightRadius: last ? radius.card : 0,
+    marginBottom: last ? 12 : 0, overflow: 'hidden',
+  };
+}
+
+const openPage = (url: string) => { if (url) Linking.openURL(url).catch(() => {}); };
+
+function IconButton({ icon, label, onPress, color, busy }: { icon: React.ComponentProps<typeof Ionicons>['name']; label: string; onPress: () => void; color: string; busy?: boolean }) {
+  return (
+    <Pressable onPress={onPress} disabled={busy} accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ busy: !!busy }}
+      style={({ pressed }) => ({ width: MIN_TOUCH, height: MIN_TOUCH, alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.6 : 1 })}>
+      {busy ? <ActivityIndicator color={color} /> : <Ionicons name={icon} size={24} color={color} />}
+    </Pressable>
+  );
+}
+
+// Title, artist, the grey source line with "Open original page", play/pause and Save for offline.
+// `queue` is the album (or saved list) the track belongs to, for next/previous; leave it out for single tracks.
+export function TrackRow({ track, queue, index, first, last, showArtist = true }: { track: LibraryTrack; queue?: LibraryTrack[]; index: number; first: boolean; last: boolean; showArtist?: boolean }) {
+  const t = useTheme();
+  const { item: current, phase, play, playList, toggle, stop } = useListen();
+  const off = useOffline();
+  const key = `library:${track.id}`;
+  const isCurrent = current?.key === key;
+  const active = isCurrent && phase !== 'paused' && phase !== 'error';
+  const state = isCurrent ? (phase === 'error' ? 'Not available' : phaseLabel[phase]) : '';
+  const file = off.fileFor(track.id);
+  const busy = off.isBusy(track.id);
+  const start = () => {
+    if (isCurrent) return toggle();
+    if (queue && queue.length > 1) playList(queue.map((x) => toListenItem(x, off.fileFor(x.id))), index);
+    else play(toListenItem(track, file));
+  };
+  const remove = () => {
+    const go = () => { if (isCurrent && current?.url === file) stop(); deleteOffline(track.id); };
+    Alert.alert('Delete offline copy?', `"${track.title}" will be removed from this phone. You can still stream it.`, [
+      { text: 'Cancel', style: 'cancel' }, { text: 'Delete', style: 'destructive', onPress: go },
+    ]);
+  };
+  const sub = [state, showArtist ? track.artist : '', file ? 'Saved for offline' : off.hasFailed(track.id) ? "Couldn't save" : ''].filter(Boolean).join(' - ');
+  return (
+    <View style={frame(t, first, last)}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, paddingLeft: 16, paddingRight: 6, paddingVertical: 8 }}>
+        <Pressable
+          onPress={start}
+          accessibilityRole="button"
+          accessibilityLabel={`${active ? 'Pause' : 'Play'} ${track.title}${showArtist && track.artist ? `, ${track.artist}` : ''}`}
+          style={({ pressed }) => ({ flex: 1, minHeight: MIN_TOUCH, justifyContent: 'center', opacity: pressed ? 0.7 : 1 })}
+        >
+          <Text numberOfLines={2} style={[type.label, { color: t.ink, fontSize: 16 }]}>{track.title}</Text>
+          {sub ? <Text numberOfLines={1} style={[type.small, { color: isCurrent && phase === 'error' ? t.icon : t.sub }]}>{sub}</Text> : null}
+        </Pressable>
+        {off.supported ? (
+          file
+            ? <IconButton icon="trash-outline" label={`Delete offline copy of ${track.title}`} onPress={remove} color={t.sub} />
+            : <IconButton icon="arrow-down-circle-outline" label={`Save ${track.title} for offline`} onPress={() => saveForOffline(track)} color={t.sub} busy={busy} />
+        ) : null}
+        <IconButton icon={active ? 'pause-circle' : 'play-circle'} label={active ? `Pause ${track.title}` : `Play ${track.title}`} onPress={start} color={isCurrent ? t.icon : t.ink} />
+      </View>
+      <View style={{ flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', paddingHorizontal: 16, paddingBottom: 4, marginTop: -6 }}>
+        <Text style={[type.small, { color: t.sub }]}>{track.credit}</Text>
+        {track.page ? (
+          <Pressable onPress={() => openPage(track.page)} accessibilityRole="link" accessibilityLabel={`Open original page for ${track.title} on SikhLive.com`}
+            style={{ minHeight: MIN_TOUCH, justifyContent: 'center', paddingHorizontal: 8 }}>
+            <Text style={[type.small, { color: t.ink, textDecorationLine: 'underline' }]}>Open original page</Text>
+          </Pressable>
+        ) : null}
+      </View>
+    </View>
+  );
+}
+
+export function SearchBox({ value, onChange, placeholder }: { value: string; onChange: (v: string) => void; placeholder: string }) {
+  const t = useTheme();
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: t.card, borderColor: t.line, borderWidth: 1, borderRadius: radius.chip, paddingLeft: 12, minHeight: MIN_TOUCH + 4, marginBottom: 12 }}>
+      <Ionicons name="search" size={18} color={t.sub} />
+      <TextInput
+        value={value}
+        onChangeText={onChange}
+        placeholder={placeholder}
+        placeholderTextColor={t.sub}
+        autoCorrect={false}
+        returnKeyType="search"
+        accessibilityLabel={placeholder}
+        style={{ flex: 1, fontFamily: fonts.body, fontSize: 16, color: t.ink, paddingVertical: 10 }}
+      />
+      {value ? (
+        <Pressable onPress={() => onChange('')} accessibilityRole="button" accessibilityLabel="Clear search" style={{ width: MIN_TOUCH, height: MIN_TOUCH, alignItems: 'center', justifyContent: 'center' }}>
+          <Ionicons name="close-circle" size={18} color={t.sub} />
+        </Pressable>
+      ) : null}
+    </View>
+  );
+}
+
+// Offline, error and empty states.
+export function Notice({ icon = 'information-circle-outline', title, body, action, onAction }: { icon?: React.ComponentProps<typeof Ionicons>['name']; title: string; body: string; action?: string; onAction?: () => void }) {
+  const t = useTheme();
+  return (
+    <Card tone="sand">
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 8 }}>
+        <Ionicons name={icon} size={18} color={t.icon} />
+        <Text accessibilityRole="header" style={[type.heading, { color: t.ink, flex: 1 }]}>{title}</Text>
+      </View>
+      <Text style={[type.body, { color: t.ink }]}>{body}</Text>
+      {action && onAction ? (
+        <Pressable onPress={onAction} accessibilityRole="button" style={{ minHeight: MIN_TOUCH, justifyContent: 'center' }}>
+          <Text style={[type.label, { color: t.ink, textDecorationLine: 'underline' }]}>{action}</Text>
+        </Pressable>
+      ) : null}
+    </Card>
+  );
+}
+
+// The standard state for a load that isn't ready: a spinner, or why it failed with a retry.
+export function LoadState({ load, retry, what }: { load: Load; retry: () => void; what: string }) {
+  const t = useTheme();
+  if (load === 'loading') return <View accessibilityLabel={`Loading ${what}`} style={{ paddingVertical: 24 }}><ActivityIndicator color={t.icon} /></View>;
+  if (load === 'offline') return <Notice icon="cloud-offline-outline" title="No internet connection" body={`Connect to load ${what}. Tracks saved for offline still play from Saved for offline.`} action="Try again" onAction={retry} />;
+  if (load === 'error') return <Notice icon="alert-circle-outline" title={`Couldn't load ${what}`} body="The server didn't answer properly. Try again in a moment." action="Try again" onAction={retry} />;
+  return null;
+}
+
+// Footer for paged lists: a spinner while the next 50 load, a retry if that failed, the source credit at the end.
+export function PageFooter({ more, canLoadMore, loadMore, shown, total }: { more: 'idle' | 'loading' | 'error'; canLoadMore: boolean; loadMore: () => void; shown: number; total: number }) {
+  const t = useTheme();
+  if (more === 'loading') return <View style={{ paddingVertical: 16 }}><ActivityIndicator color={t.icon} /></View>;
+  return (
+    <View style={{ gap: 8 }}>
+      {more === 'error' ? <Text style={[type.small, { color: t.sub }]}>Couldn't load more. Check your connection.</Text> : null}
+      {canLoadMore ? <Button title={`Show more (${shown} of ${total.toLocaleString()})`} tone="ghost" onPress={loadMore} /> : null}
+      {shown ? <Text style={[type.small, { color: t.sub }]}>Audio streamed from SikhLive.com with permission.</Text> : null}
+    </View>
+  );
+}
+
+// Every Library screen: the player card while a library track is loaded, and a stop sign when the feature is off.
+export function LibraryHeader({ children }: { children?: React.ReactNode }) {
+  const { item } = useListen();
+  return (
+    <View>
+      {item?.kind === 'library' ? <NowPlaying /> : null}
+      {children}
+    </View>
+  );
+}
+// FlatList styling shared by the Library screens (page padding plus room for the mini player).
+export function useListStyle() {
+  const t = useTheme();
+  const space = useMiniPlayerSpace();
+  return { style: { flex: 1, backgroundColor: t.bg }, contentContainerStyle: { padding: 20, paddingBottom: 48 + space }, keyboardShouldPersistTaps: 'handled' as const, initialNumToRender: 15, windowSize: 11 };
+}
+export function useLibraryOn() {
+  const { on } = useContent();
+  return on('library');
+}
+export const LibraryOff = () => <Notice title="Library is switched off" body="The app owner can switch on the Library in the admin dashboard, under App settings." />;

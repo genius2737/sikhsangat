@@ -14,7 +14,8 @@ export function useMiniPlayerPlacement() {
   const segments = useSegments() as string[];
   const insets = useSafeAreaInsets();
   const inTabs = segments[0] === '(tabs)';
-  const visible = !!item && !(inTabs && segments[1] === 'listen');
+  // Hidden where the full player is shown: the Listen tab, and the Library screens while a library track is loaded.
+  const visible = !!item && !(inTabs && segments[1] === 'listen') && !(segments[0] === 'library' && item.kind === 'library');
   return { visible, bottom: (inTabs ? tabBarHeight(insets.bottom) : insets.bottom) + MINI_PLAYER_GAP };
 }
 

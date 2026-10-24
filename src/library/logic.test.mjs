@@ -1,0 +1,110 @@
+// Tests for src/library/logic.ts and the library parts of src/listen/logic.ts.
+// Run: node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/library/logic.test.mjs (Node 22.18+)
+import assert from 'node:assert/strict';
+import {
+  DEFAULT_CREDIT, PAGE_SIZE, albumLabel, appendPage, artistDetail, filterArtists, hasMore, parseAlbums, parseArtists, parseHeadings,
+  parseSavedTracks, parseTrack, parseTracks, savedFileName, toListenItem, tracksQuery, withSaved, withoutSaved,
+} from './logic.ts';
+import { friendlyError, isRecording, parseSaved, queueStep, subtitle } from '../listen/logic.ts';
+
+let n = 0;
+const test = (name, fn) => { fn(); n++; console.log('ok  :', name); };
+
+// Placeholder paths on the real host; nothing is fetched.
+const track = (id, extra = {}) => ({ id, title: `Track ${id}`, url: `https://sikhlive.com/${id}.mp3`, artist: 'Ravinder Singh', artistId: 'ravinder-singh', album: 'Album A', heading: 'Kirtan and Shabads', page: 'https://sikhlive.com/a.htm', credit: 'Source: SikhLive.com', license: 'Permission given', ...extra });
+
+test('headings, artists and albums parsers keep only well-formed rows', () => {
+  assert.deepEqual(parseHeadings({ headings: [{ name: 'Kirtan and Shabads', count: 2 }, { name: 'Empty', count: 0 }, { count: 4 }, null] }), [{ name: 'Kirtan and Shabads', count: 2 }]);
+  assert.deepEqual(parseArtists({ artists: [{ id: 'a', name: 'A', count: 3, albums: 1 }, { id: '', name: 'No id' }, 'junk'] }).map((a) => a.id), ['a']);
+  assert.deepEqual(parseAlbums({ albums: [{ name: '', count: 2 }, { name: 'X', count: 0 }] }), [{ name: '', count: 2 }]);
+  assert.deepEqual(parseHeadings(null), []);
+  assert.deepEqual(parseArtists({ artists: 'x' }), []);
+});
+
+test('tracks need an https link; source page must be https; credit defaults to SikhLive.com', () => {
+  const p = parseTracks({ total: 120, offset: 50, tracks: [track('a1'), track('a2', { url: 'http://sikhlive.com/a2.mp3' }), track('a3', { title: '' }), track('a4', { url: 'javascript:alert(1)' }), track('a5', { page: 'javascript:x', credit: '' })] });
+  assert.equal(p.total, 120);
+  assert.equal(p.offset, 50);
+  assert.deepEqual(p.tracks.map((x) => x.id), ['a1', 'a5']);
+  assert.equal(p.tracks[1].page, '');
+  assert.equal(p.tracks[1].credit, DEFAULT_CREDIT);
+  assert.deepEqual(parseTracks(undefined), { total: 0, offset: 0, tracks: [] });
+  assert.equal(parseTrack(null), null);
+});
+
+test('pages are appended without duplicates; more pages until the total is reached', () => {
+  const first = parseTracks({ total: 3, tracks: [track('a'), track('b')] }).tracks;
+  const all = appendPage(first, parseTracks({ total: 3, tracks: [track('b'), track('c')] }));
+  assert.deepEqual(all.map((x) => x.id), ['a', 'b', 'c']);
+  assert.ok(hasMore(2, 3));
+  assert.ok(!hasMore(3, 3));
+  assert.equal(PAGE_SIZE, 50);
+});
+
+test('tracks query encodes filters and always sends offset and limit', () => {
+  assert.equal(tracksQuery({ heading: 'Kirtan and Shabads', artist: 'ravinder-singh', album: 'Album A', offset: 50 }), 'heading=Kirtan%20and%20Shabads&artist=ravinder-singh&album=Album%20A&offset=50&limit=50');
+  assert.equal(tracksQuery({ album: '', q: '  jap ji ' }), 'album=&q=jap%20ji&offset=0&limit=50');
+  assert.equal(tracksQuery({ album: null }), 'offset=0&limit=50');
+});
+
+test('artist filter matches every typed word', () => {
+  const artists = parseArtists({ artists: [{ id: 'r', name: 'Ravinder Singh (Hazoori Ragi)', count: 2, albums: 1 }, { id: 'g', name: 'Giani Thakur Singh Ji', count: 1, albums: 3 }] });
+  assert.deepEqual(filterArtists(artists, 'singh ravinder').map((a) => a.id), ['r']);
+  assert.equal(filterArtists(artists, '').length, 2);
+  assert.equal(filterArtists(artists, 'nobody').length, 0);
+  assert.equal(artistDetail(artists[0]), '2 tracks');
+  assert.equal(artistDetail(artists[1]), '1 track - 3 albums');
+  assert.equal(albumLabel(''), 'Singles');
+});
+
+test('a track becomes a seekable library item; a saved copy plays from the phone', () => {
+  const t = parseTrack(track('c1'));
+  const it = toListenItem(t);
+  assert.equal(it.key, 'library:c1');
+  assert.equal(it.kind, 'library');
+  assert.equal(it.url, 'https://sikhlive.com/c1.mp3');
+  assert.equal(it.page, 'https://sikhlive.com/a.htm');
+  assert.equal(it.credit, 'Source: SikhLive.com');
+  assert.ok(isRecording(it.kind) && !isRecording('radio'));
+  assert.equal(subtitle(it), 'Ravinder Singh · Album A');
+  assert.equal(toListenItem(t, 'file:///data/library-audio/c1.mp3').url, 'file:///data/library-audio/c1.mp3');
+  assert.equal(toListenItem(t, 'file:///x.mp3').key, it.key);
+});
+
+test('next and previous step through the album queue', () => {
+  const q = ['a', 'b', 'c'].map((id) => toListenItem(parseTrack(track(id))));
+  assert.equal(queueStep(q, 'library:a', 1).id, 'b');
+  assert.equal(queueStep(q, 'library:c', 1), null);
+  assert.equal(queueStep(q, 'library:b', -1).id, 'a');
+  assert.equal(queueStep(q, 'library:a', -1), null);
+  assert.equal(queueStep(q, 'library:zz', 1), null);
+  assert.equal(queueStep([], null, 1), null);
+});
+
+test('dead links say the track is not available; connection problems say so', () => {
+  assert.match(friendlyError('HTTP 404', 'library'), /This track is not available/);
+  assert.match(friendlyError('timeout', 'library'), /This track is not available/);
+  assert.match(friendlyError('Unable to resolve host', 'library'), /offline/);
+  assert.doesNotMatch(friendlyError('HTTP 404', 'kirtan'), /This track/);
+});
+
+test('saved-for-offline list: parse, add (newest first, once), remove, safe file names', () => {
+  const a = { ...parseTrack(track('aaaaaaaaaaaa')), file: 'file:///doc/library-audio/aaaaaaaaaaaa.mp3', savedAt: 1 };
+  const raw = JSON.stringify([a, { ...a, id: 'bbbbbbbbbbbb', file: 'https://not-local/x.mp3' }, { junk: 1 }]);
+  assert.deepEqual(parseSavedTracks(raw).map((s) => s.id), ['aaaaaaaaaaaa']);
+  assert.deepEqual(parseSavedTracks('not json'), []);
+  assert.deepEqual(parseSavedTracks(null), []);
+  const b = { ...a, id: 'bbbbbbbbbbbb', savedAt: 2 };
+  assert.deepEqual(withSaved(withSaved([a], b), a).map((s) => s.id), ['aaaaaaaaaaaa', 'bbbbbbbbbbbb']);
+  assert.deepEqual(withoutSaved([a, b], 'aaaaaaaaaaaa').map((s) => s.id), ['bbbbbbbbbbbb']);
+  assert.equal(savedFileName('0123456789ab'), '0123456789ab.mp3');
+  assert.equal(savedFileName('../../etc'), 'ec.mp3'); // no path separators can get through
+});
+
+test('last played library track survives a restart', () => {
+  const saved = parseSaved(JSON.stringify({ last: { key: 'library:c1', kind: 'library', title: 'Jap Ji Sahib', subtitle: 'Path Sahib', at: 1 }, tab: 'kirtan' }));
+  assert.equal(saved.last.kind, 'library');
+  assert.equal(parseSaved(JSON.stringify({ tab: 'library' })).tab, null);
+});
+
+console.log(`${n} library tests passed`);

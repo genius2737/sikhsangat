@@ -8,3 +8,7 @@ backend/data/
 .expo/
 dist/
 *.zip
+
+# Library import input and audio never go in git (the app streams SikhLive.com links)
+*.csv
+*.mp3

@@ -1,30 +1,35 @@
-// Full player card at the top of the Listen tab: state, errors with retry, seek (kirtan) and the sleep timer.
+// Full player card at the top of the Listen tab and the Library screens: state, errors with retry, seek bar (recordings),
+// next/previous (library albums) and the sleep timer.
 import React from 'react';
-import { ActivityIndicator, Pressable, Text, View } from 'react-native';
+import { ActivityIndicator, Linking, Pressable, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { Button, Card, MIN_TOUCH, Pill, ProgressBar, Row, type, useTheme } from '@/ui';
+import { Button, Card, MIN_TOUCH, Pill, Row, type, useTheme } from '@/ui';
 import { useListen, SEEK_SECONDS } from './PlayerProvider';
 import { useNow } from './hooks';
-import { SLEEP_MINUTES, formatRemaining, friendlyError, phaseLabel, subtitle } from './logic';
+import SeekBar from './SeekBar';
+import { SLEEP_MINUTES, formatRemaining, friendlyError, isRecording, phaseLabel, subtitle } from './logic';
 
-const clock = (s: number) => formatRemaining(Math.max(0, s) * 1000);
 
 export default function NowPlaying() {
   const t = useTheme();
-  const { item, phase, error, stalled, currentTime, duration, sleepEndsAt, sleepMinutes, sleptAt, toggle, stop, retry, seekBy, setSleep } = useListen();
+  const { item, phase, error, stalled, currentTime, duration, sleepEndsAt, sleepMinutes, sleptAt, toggle, stop, retry, seekBy, seekTo, setSleep, hasNext, hasPrev, next, prev } = useListen();
   const now = useNow(sleepEndsAt != null);
   if (!item) return null;
   const busy = phase === 'loading' || phase === 'buffering';
   const on = phase === 'playing' || busy;
-  const kirtan = item.kind === 'kirtan';
+  const kirtan = isRecording(item.kind);
   const sleepLeft = sleepEndsAt != null ? sleepEndsAt - now : 0;
+  const queued = hasNext || hasPrev;
+  const small = queued ? MIN_TOUCH : MIN_TOUCH + 4;
 
-  const round = (icon: React.ComponentProps<typeof Ionicons>['name'], label: string, onPress: () => void, big?: boolean) => (
+  const round = (icon: React.ComponentProps<typeof Ionicons>['name'], label: string, onPress: () => void, big?: boolean, disabled?: boolean) => (
     <Pressable
       onPress={onPress}
+      disabled={disabled}
       accessibilityRole="button"
       accessibilityLabel={label}
-      style={({ pressed }) => [{ width: big ? 64 : MIN_TOUCH + 4, height: big ? 64 : MIN_TOUCH + 4, borderRadius: 999, alignItems: 'center', justifyContent: 'center', backgroundColor: big ? t.accent : 'transparent', borderWidth: big ? 0 : 1, borderColor: t.onNavySub }, pressed && { opacity: 0.85 }]}
+      accessibilityState={{ disabled: !!disabled }}
+      style={({ pressed }) => [{ opacity: disabled ? 0.4 : 1, width: big ? 64 : small, height: big ? 64 : small, borderRadius: 999, alignItems: 'center', justifyContent: 'center', backgroundColor: big ? t.accent : 'transparent', borderWidth: big ? 0 : 1, borderColor: t.onNavySub }, pressed && { opacity: 0.85 }]}
     >
       {big && busy ? <ActivityIndicator color={t.onAccent} /> : <Ionicons name={icon} size={big ? 30 : 22} color={big ? t.onAccent : t.onNavy} />}
     </Pressable>
@@ -34,7 +39,7 @@ export default function NowPlaying() {
     <Card tone="navy" style={{ marginBottom: 20 }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
         <Ionicons name={kirtan ? 'musical-notes' : 'radio'} size={16} color={t.accent} />
-        <Text style={[type.overline, { color: t.onNavySub, flex: 1 }]}>{kirtan ? 'KIRTAN' : 'LIVE RADIO'}</Text>
+        <Text style={[type.overline, { color: t.onNavySub, flex: 1 }]}>{item.kind === 'library' ? 'LIBRARY' : kirtan ? 'KIRTAN' : 'LIVE RADIO'}</Text>
         <Pressable onPress={stop} accessibilityRole="button" accessibilityLabel="Stop and close player" hitSlop={8} style={{ minWidth: MIN_TOUCH, minHeight: MIN_TOUCH, alignItems: 'flex-end', justifyContent: 'center' }}>
           <Ionicons name="close" size={22} color={t.onNavySub} />
         </Pressable>
@@ -57,22 +62,18 @@ export default function NowPlaying() {
         )}
       </View>
 
-      {kirtan && duration > 0 ? (
-        <View style={{ marginTop: 12 }}>
-          <ProgressBar value={currentTime / duration} track={t.onNavySub} />
-          <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: 4 }}>
-            <Text style={[type.small, { color: t.onNavySub }]}>{clock(currentTime)}</Text>
-            <Text style={[type.small, { color: t.onNavySub }]}>{clock(duration)}</Text>
-          </View>
-        </View>
-      ) : null}
+      {kirtan && duration > 0 ? <SeekBar currentTime={currentTime} duration={duration} onSeek={seekTo} /> : null}
 
-      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 20, marginTop: 16 }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: queued ? 8 : 20, marginTop: 16 }}>
+        {queued ? round('play-skip-back', 'Previous track', prev) : null}
         {kirtan ? round('play-back', `Back ${SEEK_SECONDS} seconds`, () => seekBy(-SEEK_SECONDS)) : null}
         {round(phase === 'error' ? 'refresh' : on ? 'pause' : 'play', phase === 'error' ? 'Retry' : on ? 'Pause' : 'Play', toggle, true)}
         {kirtan ? round('play-forward', `Forward ${SEEK_SECONDS} seconds`, () => seekBy(SEEK_SECONDS)) : null}
+        {queued ? round('play-skip-forward', 'Next track', next, false, !hasNext) : null}
       </View>
       {phase === 'error' || stalled ? <Button title="Try again" tone="ghost" icon="refresh" onPress={retry} style={{ marginTop: 16 }} /> : null}
+      {phase === 'error' && item.page ? <Button title="Open original page" tone="ghost" icon="open-outline" onPress={() => Linking.openURL(item.page!).catch(() => {})} style={{ marginTop: 8 }} /> : null}
+      {item.kind === 'library' && item.credit ? <Text style={[type.small, { color: t.onNavySub, marginTop: 12 }]}>{item.credit}</Text> : null}
 
       <View style={{ marginTop: 18, borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.12)', paddingTop: 14 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 10 }}>

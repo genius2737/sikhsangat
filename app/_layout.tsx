@@ -40,6 +40,11 @@ function Shell() {
         <Stack.Screen name="names" options={{ title: 'Baby names' }} />
         <Stack.Screen name="gurdwaras" options={{ title: 'Gurdwaras' }} />
         <Stack.Screen name="gurmukhi" options={{ title: 'Learn Gurmukhi' }} />
+        <Stack.Screen name="library/index" options={{ title: 'Library' }} />
+        <Stack.Screen name="library/artists" options={{ title: 'Artists' }} />
+        <Stack.Screen name="library/artist" options={{ title: '' }} />
+        <Stack.Screen name="library/album" options={{ title: '' }} />
+        <Stack.Screen name="library/saved" options={{ title: 'Saved for offline' }} />
       </Stack>
       <MiniPlayer />
     </>

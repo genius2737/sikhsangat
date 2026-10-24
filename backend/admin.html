@@ -229,6 +229,7 @@
     <div class="brand"><div class="mark" aria-hidden="true">ੴ</div><div><b>Sangat Saathi</b><small>Admin dashboard</small></div></div>
     <div class="navhead">Content</div>
     <div id="navList"></div>
+    <button class="item" id="navLibrary"><span class="dot none" id="libDot"></span><span class="lbl">Library (SikhLive)</span><span class="count" id="libCount">·</span></button>
     <div class="navhead">App</div>
     <button class="item" id="navSettings"><span class="lbl">App settings</span></button>
     <button class="item" id="navExport"><span class="lbl">Export all content</span></button>
@@ -273,6 +274,7 @@ const FEATURE_INFO = {
   feat_gurdwaras: 'Find Gurdwaras near you or in a city (OpenStreetMap), with directions. Asks for location.',
   feat_gurmukhi: 'Learn the Gurmukhi script letter by letter.',
   feat_names: 'Baby names with meanings, Gurmukhi, pronunciation and a shortlist.',
+  feat_library: 'Browse and stream audio from SikhLive.com (with permission). The app keeps text and links only, never the audio.',
 };
 const BRANDING = ['appName', 'tagline', 'accent', 'maintenance'];
 
@@ -345,7 +347,7 @@ async function go(fn) {
 }
 function mark(k) {
   $$('nav .item').forEach((a) => {
-    const on = a.dataset.k === k || (k === '_settings' && a.id === 'navSettings');
+    const on = a.dataset.k === k || (k === '_settings' && a.id === 'navSettings') || (k === '_library' && a.id === 'navLibrary');
     a.classList.toggle('on', on); if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
   });
 }
@@ -363,6 +365,10 @@ async function refreshStats() {
     el.title = `${flagLabel(f)} is ${on ? 'on' : 'off'} in the app`;
     el.innerHTML = `<span class="sr">${on ? 'shown in app' : 'hidden in app'}</span>`;
   }
+  const libOn = stats.config.feat_library === 'on';
+  $('#libCount').textContent = stats.library ?? 0;
+  $('#libDot').className = 'dot ' + (libOn ? 'live' : 'off');
+  $('#libDot').title = `${flagLabel('feat_library')} is ${libOn ? 'on' : 'off'} in the app`;
   renderStatus();
 }
 function ago(ts) {
@@ -417,6 +423,66 @@ async function showList(k) {
   $('#q').oninput = (e) => { view.q = e.target.value; renderTable(); };
   renderTable();
 }
+// ---------- library (SikhLive.com: the list comes from scripts/import-library.js; switches and licence notes are set here) ----------
+const libView = { data: null, q: '' };
+async function showLibrary() {
+  current = '_library'; mark('_library');
+  try { libView.data = await api('GET', '/admin/library'); } catch (e) { return toastErr(e); }
+  renderLibrary();
+}
+async function librarySet(kind, name, value) {
+  try { libView.data = await api('PUT', '/admin/library', { kind, name, value }); await refreshStats(); renderLibrary(); toast(`<span class="tick">&#10003;</span> Saved. The app sees it within a minute.`); }
+  catch (e) { toastErr(e); renderLibrary(); }
+}
+function renderLibrary() {
+  const L = libView.data, off = stats && stats.config.feat_library === 'off';
+  const n = (x) => Number(x || 0).toLocaleString();
+  const swId = (kind, i) => `lib-${kind}-${i}`;
+  // One switch per heading or artist. "Default" puts it back to what the import set.
+  const swCell = (kind, row, i, on) => `<td><label class="switch" style="margin:0"><input type="checkbox" role="switch" data-kind="${kind}" data-i="${i}" aria-label="Show ${esc(row.name)} in the app" ${on ? 'checked' : ''}><span></span></label></td>
+    <td>${row.override === null ? '<span class="hint">default</span>' : `<button type="button" data-reset="${kind}" data-i="${i}">Default</button>`}</td>`;
+  const q = libView.q.trim().toLowerCase();
+  const artists = L.artists.map((a, i) => ({ a, i })).filter(({ a }) => !q || a.name.toLowerCase().includes(q));
+  $('#main').innerHTML = `
+    <div class="bar"><div><h1>Library (SikhLive)</h1>
+      <div class="sub">${L.count ? `${n(L.shown)} of ${n(L.count)} tracks shown in the app &middot; imported ${esc(new Date(L.importedAt).toLocaleString())}` : 'Nothing imported yet'}</div></div></div>
+    ${off ? `<div class="notice"><span aria-hidden="true">&#9679;</span><div>The Library is hidden in the app because <b>${esc(flagLabel('feat_library'))}</b> is off. <a id="goSettings" tabindex="0">Open App settings</a></div></div>` : ''}
+    ${L.error ? `<div class="notice"><span aria-hidden="true">!</span><div>The last library.json was refused, so the app still gets the previous library: ${esc(L.error)}</div></div>` : ''}
+    ${L.count ? `
+    <div class="grid2">
+      <div class="card section"><h2>Headings</h2>
+        <p class="hint">Switch a whole heading on or off. Sikh Songs is imported switched off.</p>
+        <div class="tablewrap"><table><thead><tr><th scope="col">Heading</th><th scope="col">Shown</th><th scope="col">In app</th><th scope="col"><span class="sr">Reset</span></th></tr></thead><tbody>
+        ${L.headings.map((h, i) => `<tr><td>${esc(h.name)}</td><td>${n(h.shown)} / ${n(h.total)}</td>${swCell('heading', h, i, h.override ?? h.defaultOn)}</tr>`).join('')}
+        </tbody></table></div></div>
+      <div class="card section"><h2>Licence note per source</h2>
+        <p class="hint">Shown with every track from that source. Record where the permission came from.</p>
+        ${L.sources.map((s, i) => `<div class="field"><label for="lic-${i}"><b>${esc(s.credit || '(no credit)')}</b> &middot; ${n(s.count)} tracks</label>
+          <input id="lic-${i}" data-lic="${i}" maxlength="300" value="${esc(s.note)}" placeholder="${esc(s.imported || 'e.g. Written permission from SikhLive.com, 2026-10')}">
+          <span class="hint">From the CSV: ${esc(s.imported || 'none')}</span>
+          <div style="margin-top:8px"><button type="button" class="primary" data-savelic="${i}">Save note</button></div></div>`).join('')}
+      </div>
+    </div>
+    <div class="card section"><h2>Artists</h2>
+      <p class="hint">An artist switch wins over its heading. ${n(L.artists.length)} artists.</p>
+      <div class="search" style="margin:8px 0 12px"><input id="libq" type="search" placeholder="Search artists" aria-label="Search artists" value="${esc(libView.q)}"></div>
+      <div class="tablewrap"><table><thead><tr><th scope="col">Artist</th><th scope="col">Headings</th><th scope="col">Shown</th><th scope="col">In app</th><th scope="col"><span class="sr">Reset</span></th></tr></thead><tbody>
+      ${artists.map(({ a, i }) => `<tr><td>${esc(a.name)}</td><td>${esc(a.headings.join(', '))}</td><td>${n(a.shown)} / ${n(a.total)}</td>${swCell('artist', a, i, a.shown > 0)}</tr>`).join('') || '<tr><td colspan="5">No artist matches.</td></tr>'}
+      </tbody></table></div>
+    </div>` : '<div class="card"><div class="empty"><h3>No library yet</h3>Run the import on the server (below).</div></div>'}
+    <div class="section">
+      <h2>Update the library</h2>
+      <p class="hint">The app stores only text (title, artist, album) and plays each track by streaming its https link from SikhLive.com. No audio is copied into the app, the server or git.</p>
+      <p class="hint">On the server, from the <kbd>backend</kbd> folder: <kbd>node scripts/import-library.js /path/to/sikhlive-all.csv</kbd> (add <kbd>--dry-run</kbd> to check first). Switches and licence notes on this page are kept when you import again.</p>
+    </div>`;
+  const gs = $('#goSettings'); if (gs) { gs.onclick = () => showSettings(); gs.onkeydown = (e) => { if (e.key === 'Enter') showSettings(); }; }
+  const rowOf = (kind, i) => (kind === 'heading' ? L.headings : L.artists)[Number(i)];
+  $$('#main input[data-kind]').forEach((el) => el.onchange = () => librarySet(el.dataset.kind, rowOf(el.dataset.kind, el.dataset.i).name, el.checked));
+  $$('#main [data-reset]').forEach((el) => el.onclick = () => librarySet(el.dataset.reset, rowOf(el.dataset.reset, el.dataset.i).name, null));
+  $$('#main [data-savelic]').forEach((el) => el.onclick = () => librarySet('licence', L.sources[Number(el.dataset.savelic)].credit, $(`#lic-${el.dataset.savelic}`).value));
+  const lq = $('#libq'); if (lq) lq.oninput = (e) => { libView.q = e.target.value; renderLibrary(); const x = $('#libq'); x.focus(); x.setSelectionRange(x.value.length, x.value.length); };
+}
+
 function visibleRows() {
   const def = schema.collections[current], q = view.q.trim().toLowerCase();
   let rows = view.rows.map((r, i) => ({ r, i }));
@@ -691,13 +757,14 @@ async function importFile(file) {
   try {
     const r = await api('POST', '/admin/import', data);
     await afterSave(`Imported ${Object.values(r.counts).reduce((a, b) => a + b, 0)} items`);
-    if (current === '_settings') showSettings(); else showList(current);
+    if (current === '_settings') showSettings(); else if (current === '_library') showLibrary(); else showList(current);
   } catch (e) { toast('Import failed, nothing was changed: ' + esc(e.message), true); }
 }
 
 $('#loginBtn').onclick = login;
 $('#pw').onkeydown = (e) => { if (e.key === 'Enter') login(); };
 $('#navSettings').onclick = () => go(showSettings);
+$('#navLibrary').onclick = () => go(showLibrary);
 $('#navExport').onclick = exportAll;
 $('#navImport').onclick = () => { $('#importFile').value = ''; $('#importFile').click(); };
 $('#importFile').onchange = (e) => { const f = e.target.files[0]; if (f) go(() => importFile(f)); };

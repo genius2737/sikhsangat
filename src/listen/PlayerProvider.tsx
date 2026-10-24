@@ -6,7 +6,7 @@ import { AppState, Platform } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { requestNotificationPermissionsAsync, setAudioModeAsync, useAudioPlayer, type AudioStatus } from 'expo-audio';
 import {
-  EMPTY_SAVED, LOAD_TIMEOUT_MS, STALL_MS, parseSaved, phaseOf, subtitle,
+  EMPTY_SAVED, LOAD_TIMEOUT_MS, STALL_MS, isRecording, parseSaved, phaseOf, queueStep, subtitle,
   type ListenItem, type ListenKind, type Phase, type Saved,
 } from './logic';
 
@@ -30,6 +30,13 @@ type Listen = {
   stop: () => void;
   retry: () => void;
   seekBy: (seconds: number) => void;
+  seekTo: (seconds: number) => void;
+  // Library albums: the list a track was started from, for next/previous and playing on when a track ends.
+  hasNext: boolean;
+  hasPrev: boolean;
+  playList: (items: ListenItem[], index: number) => void;
+  next: () => void;
+  prev: () => void;
   setSleep: (minutes: number | null) => void;
   setTab: (tab: ListenKind) => void;
 };
@@ -59,6 +66,10 @@ export function ListenProvider({ children }: { children: React.ReactNode }) {
   const sleepRef = useRef<number | null>(null);
   const wasPlaying = useRef(false);
   const askedNotify = useRef(false);
+  const [queue, setQueue] = useState<ListenItem[]>([]);
+  const queueRef = useRef<ListenItem[]>([]);
+  // Called when a track ends; set below once `start` exists. A ref so the status listener never holds a stale queue.
+  const onFinish = useRef<() => void>(() => {});
 
   // Keep playing with the ring/silent switch on and when the app is in the background.
   useEffect(() => {
@@ -116,6 +127,7 @@ export function ListenProvider({ children }: { children: React.ReactNode }) {
       if (s.didJustFinish) {
         setWant(false);
         player.seekTo(0).catch(() => {});
+        onFinish.current();
       }
       checkSleep();
     });
@@ -164,7 +176,7 @@ export function ListenProvider({ children }: { children: React.ReactNode }) {
       player.replace({ uri: it.url, name: it.title });
       player.setActiveForLockScreen(
         true,
-        { title: it.title, artist: it.kind === 'radio' ? it.note || 'Live radio' : it.artist || 'Kirtan', albumTitle: 'Sangat Saathi' },
+        { title: it.title, artist: it.kind === 'radio' ? it.note || 'Live radio' : it.artist || 'Kirtan', albumTitle: it.kind === 'library' && it.theme ? it.theme : 'Sangat Saathi' },
         it.kind === 'radio' ? { isLiveStream: true } : { showSeekForward: true, showSeekBackward: true },
       );
       player.play();
@@ -184,8 +196,10 @@ export function ListenProvider({ children }: { children: React.ReactNode }) {
 
   const play = useCallback((it: ListenItem) => {
     const cur = itemRef.current;
+    // Something outside the current list (a radio station, a search result) ends the album queue.
+    if (!queueRef.current.some((q) => q.key === it.key)) { queueRef.current = []; setQueue([]); }
     // Resume a paused recording where it was. Radio always reconnects, so it plays live and not stale buffer.
-    if (cur && cur.key === it.key && cur.url === it.url && it.kind === 'kirtan' && !error && status?.isLoaded) {
+    if (cur && cur.key === it.key && cur.url === it.url && isRecording(it.kind) && !error && status?.isLoaded) {
       setSleptAt(null);
       player.play();
       setWant(true);
@@ -201,6 +215,8 @@ export function ListenProvider({ children }: { children: React.ReactNode }) {
     try { player.clearLockScreenControls(); } catch {}
     itemRef.current = null;
     sleepRef.current = null;
+    queueRef.current = [];
+    setQueue([]);
     setItem(null);
     setWant(false);
     setError(null);
@@ -221,10 +237,40 @@ export function ListenProvider({ children }: { children: React.ReactNode }) {
   }, [phase, want, status?.playing, start, pause, play]);
 
   const seekBy = useCallback((seconds: number) => {
-    if (!status?.isLoaded || itemRef.current?.kind !== 'kirtan') return;
+    if (!status?.isLoaded || !itemRef.current || !isRecording(itemRef.current.kind)) return;
     const to = Math.max(0, Math.min((status.duration || 0) - 1, (status.currentTime || 0) + seconds));
     player.seekTo(to).catch(() => {});
   }, [player, status?.isLoaded, status?.duration, status?.currentTime]);
+
+  const seekTo = useCallback((seconds: number) => {
+    if (!status?.isLoaded || !itemRef.current || !isRecording(itemRef.current.kind)) return;
+    player.seekTo(Math.max(0, Math.min((status.duration || 0) - 1, seconds))).catch(() => {});
+  }, [player, status?.isLoaded, status?.duration]);
+
+  const playList = useCallback((items: ListenItem[], index: number) => {
+    const it = items[index];
+    if (!it) return;
+    queueRef.current = items;
+    setQueue(items);
+    play(it);
+  }, [play]);
+
+  const next = useCallback(() => {
+    const it = queueStep(queueRef.current, itemRef.current?.key, 1);
+    if (it) start(it);
+  }, [start]);
+
+  // Previous restarts the track when it has played a few seconds, like most players; otherwise it goes back one.
+  const prev = useCallback(() => {
+    const it = queueStep(queueRef.current, itemRef.current?.key, -1);
+    if ((status?.currentTime ?? 0) > 3 || !it) { if (status?.isLoaded) player.seekTo(0).catch(() => {}); return; }
+    start(it);
+  }, [start, player, status?.currentTime, status?.isLoaded]);
+
+  // A finished album track plays on into the next one; the end of the album (or a single track) just stops.
+  onFinish.current = () => { const it = queueStep(queueRef.current, itemRef.current?.key, 1); if (it) start(it); };
+  const hasNext = !!queueStep(queue, item?.key, 1);
+  const hasPrev = !!queueStep(queue, item?.key, -1);
 
   const setSleep = useCallback((minutes: number | null) => {
     const at = minutes ? Date.now() + minutes * 60000 : null;
@@ -242,7 +288,8 @@ export function ListenProvider({ children }: { children: React.ReactNode }) {
     duration: status?.duration ?? 0,
     sleepEndsAt, sleepMinutes, sleptAt, saved,
     play, toggle, pause, stop, retry, seekBy, setSleep, setTab,
-  }), [item, phase, error, stalled, status?.currentTime, status?.duration, sleepEndsAt, sleepMinutes, sleptAt, saved, play, toggle, pause, stop, retry, seekBy, setSleep, setTab]);
+    seekTo, hasNext, hasPrev, playList, next, prev,
+  }), [item, phase, error, stalled, status?.currentTime, status?.duration, sleepEndsAt, sleepMinutes, sleptAt, saved, play, toggle, pause, stop, retry, seekBy, setSleep, setTab, seekTo, hasNext, hasPrev, playList, next, prev]);
 
   return <C.Provider value={value}>{children}</C.Provider>;
 }

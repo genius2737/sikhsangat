@@ -1,6 +1,8 @@
 // Sangat Saathi backend. Zero dependencies: runs with `node server.js` (Node 18+).
 // Public API:  GET /api/content, GET /api/version, GET /api/:collection
+//              GET /api/library/headings, /api/library/artists, /api/library/albums, /api/library/tracks, /api/library/track/:id
 // Admin API:   POST /api/admin/login, POST /api/admin/logout-all, GET /api/admin/schema, GET /api/admin/stats,
+//              GET /api/admin/library, PUT /api/admin/library (one switch or licence note),
 //              GET|PUT /api/admin/config, GET /api/admin/export, POST /api/admin/import,
 //              PUT /api/admin/:collection/order, POST|PUT|DELETE /api/admin/:collection[/:id]
 // Dashboard:   GET /admin
@@ -8,6 +10,8 @@ const http = require('http');
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
+const zlib = require('zlib');
+const { MAX_PAGE, applySetting, buildIndex, checkLibrary, cleanSettings } = require('./library');
 
 const PORT = Number(process.env.PORT || 4000);
 const SEED_DIR = path.join(__dirname, '..', 'src', 'data', 'seed');
@@ -118,6 +122,7 @@ const CONFIG_FIELDS = [
   { key: 'feat_gurdwaras', label: 'Feature: Gurdwara finder', type: 'select', options: ['on', 'off'] },
   { key: 'feat_gurmukhi', label: 'Feature: Learn Gurmukhi', type: 'select', options: ['on', 'off'] },
   { key: 'feat_names', label: 'Feature: Baby names', type: 'select', options: ['on', 'off'] },
+  { key: 'feat_library', label: 'Feature: Library (SikhLive.com audio)', type: 'select', options: ['on', 'off'] },
 ];
 // MVP: only these features are on by default. Each other feature is enabled when its branch is merged.
 const MVP_ON = ['feat_hukamnama', 'feat_nitnem', 'feat_simran', 'feat_sakhis', 'feat_sggs', 'feat_gurus', 'feat_gurdwaras', 'feat_names'];
@@ -142,6 +147,80 @@ function saveConfig(input) {
   fs.writeFileSync(path.join(DATA_DIR, 'config.json'), JSON.stringify(out, null, 2));
   fs.writeFileSync(path.join(DATA_DIR, 'version.json'), JSON.stringify({ version: Date.now() }));
   return out;
+}
+
+// ---------- library (SikhLive.com audio: text and links only, the app streams each link) ----------
+// DATA_DIR/library.json is written by scripts/import-library.js; DATA_DIR/library-settings.json holds the dashboard's
+// switches and licence notes. Both are read again whenever they change, so a new import shows up without a restart.
+// A bad library file is logged and the last good one keeps being served.
+const libFile = path.join(DATA_DIR, 'library.json');
+const libSettingsFile = path.join(DATA_DIR, 'library-settings.json');
+let lib = { key: '', data: null, index: null, error: '' };
+const mtimeOf = (f) => { try { return fs.statSync(f).mtimeMs; } catch { return 0; } };
+function librarySettings() {
+  try { return cleanSettings(JSON.parse(fs.readFileSync(libSettingsFile, 'utf8'))); } catch { return cleanSettings({}); }
+}
+function library() {
+  const m = mtimeOf(libFile), key = `${m}:${mtimeOf(libSettingsFile)}`;
+  if (key === lib.key) return lib.index;
+  if (!m) { lib = { key, data: null, index: null, error: '' }; return null; }
+  let data = lib.data, error = '';
+  if (!data || !lib.key.startsWith(`${m}:`)) {
+    try { data = checkLibrary(JSON.parse(fs.readFileSync(libFile, 'utf8'))); } catch (e) { console.error('library.json not loaded:', e.message); error = e.message; }
+  }
+  lib = { key, data, error, index: data ? buildIndex(data, librarySettings()) : null };
+  return lib.index;
+}
+function saveLibrarySetting(change) {
+  const out = applySetting(librarySettings(), change);
+  fs.writeFileSync(libSettingsFile + '.tmp', JSON.stringify(out, null, 2));
+  fs.renameSync(libSettingsFile + '.tmp', libSettingsFile);
+  return out;
+}
+// Library answers are cached by the phone for a minute, revalidated with an ETag and gzipped when the phone accepts it.
+function sendCached(req, res, obj) {
+  const json = JSON.stringify(obj);
+  const etag = '"' + crypto.createHash('sha1').update(json).digest('base64url').slice(0, 20) + '"';
+  const head = { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*', 'Cache-Control': 'public, max-age=60', ETag: etag, Vary: 'Accept-Encoding' };
+  if (req.headers['if-none-match'] === etag) { res.writeHead(304, head); return res.end(); }
+  if (json.length > 1024 && /gzip/.test(req.headers['accept-encoding'] || '')) {
+    res.writeHead(200, { ...head, 'Content-Encoding': 'gzip' }); return res.end(zlib.gzipSync(json));
+  }
+  res.writeHead(200, head); res.end(json);
+}
+// Public, approved tracks only:
+//   /api/library/headings                 headings with counts
+//   /api/library/artists?heading=         artists (id, name, count, albums)
+//   /api/library/albums?artist=&heading=  one artist's albums with counts
+//   /api/library/tracks?heading=&artist=&album=&q=&offset=&limit=   50 at most per page
+//   /api/library/track/:id                one track
+function libraryRoute(req, res, parts, url) {
+  if (loadConfig().feat_library === 'off') return send(res, 404, { error: 'The library is turned off' });
+  const index = library();
+  const p = (k) => String(url.searchParams.get(k) || '').trim().slice(0, 300);
+  const version = index ? index.version : '';
+  if (parts.length > 4 || (parts.length === 4 && parts[2] !== 'track')) return send(res, 404, { error: 'not found' });
+  if (parts[2] === 'headings') return sendCached(req, res, { version, headings: index ? index.headings() : [] });
+  if (parts[2] === 'artists') return sendCached(req, res, { version, artists: index ? index.artists({ heading: p('heading') }) : [] });
+  if (parts[2] === 'albums') {
+    if (!p('artist')) return send(res, 400, { error: 'artist is required', field: 'artist' });
+    return sendCached(req, res, { version, ...(index ? index.albums({ artist: p('artist'), heading: p('heading') }) : { artist: '', albums: [] }) });
+  }
+  if (parts[2] === 'tracks') {
+    const q = p('q').slice(0, 100);
+    if (q && q.length < 2) return send(res, 400, { error: 'Type at least 2 letters', field: 'q' });
+    const num = (k, d) => { const v = url.searchParams.get(k); return v == null || v === '' ? d : Number(v); };
+    const offset = num('offset', 0), limit = num('limit', MAX_PAGE);
+    if (!Number.isInteger(offset) || offset < 0) return send(res, 400, { error: 'offset must be 0 or more', field: 'offset' });
+    if (!Number.isInteger(limit) || limit < 1) return send(res, 400, { error: `limit must be 1 to ${MAX_PAGE}`, field: 'limit' });
+    const opts = { heading: p('heading'), artist: p('artist'), album: url.searchParams.has('album') ? p('album') : null, q, offset, limit: Math.min(limit, MAX_PAGE) };
+    return sendCached(req, res, { version, ...(index ? index.tracks(opts) : { total: 0, offset, limit: opts.limit, tracks: [] }) });
+  }
+  if (parts[2] === 'track' && parts[3]) {
+    const t = index && index.track(parts[3]);
+    return t ? sendCached(req, res, { version, ...t }) : send(res, 404, { error: 'This track is not available' });
+  }
+  send(res, 404, { error: 'not found' });
 }
 
 // ---------- auth ----------
@@ -262,6 +341,7 @@ const server = http.createServer(async (req, res) => {
       out.announcements = out.announcements.filter((a) => a.active !== 'no');
       return send(res, 200, out);
     }
+    if (req.method === 'GET' && parts[1] === 'library') return libraryRoute(req, res, parts, url);
     if (req.method === 'GET' && SCHEMA[parts[1]]) return send(res, 200, load(parts[1]));
 
     // admin
@@ -279,7 +359,13 @@ const server = http.createServer(async (req, res) => {
       if (!validToken(tok)) return send(res, 401, { error: 'Unauthorized' });
       if (parts[2] === 'logout-all' && req.method === 'POST') { rotateSecret(); return send(res, 200, { ok: true }); }
       if (parts[2] === 'schema') return send(res, 200, { collections: SCHEMA, configFields: CONFIG_FIELDS, mvpOn: MVP_ON, orderable: ORDERABLE, collectionFeature: COLLECTION_FEATURE });
-      if (parts[2] === 'stats') return send(res, 200, { version: version(), counts: Object.fromEntries(Object.keys(SCHEMA).map((c) => [c, load(c).length])), config: loadConfig() });
+      if (parts[2] === 'stats') return send(res, 200, { version: version(), counts: Object.fromEntries(Object.keys(SCHEMA).map((c) => [c, load(c).length])), library: library() ? library().count : 0, config: loadConfig() });
+      if (parts[2] === 'library' && !parts[3]) {
+        // PUT body: { kind: 'heading' | 'artist', name, value: true | false | null } or { kind: 'licence', name: <Credit>, value: note }
+        if (req.method === 'PUT') saveLibrarySetting(await body(req));
+        const index = library();
+        return send(res, 200, { error: lib.error, ...(index ? index.admin() : { count: 0, shown: 0, importedAt: '', settings: librarySettings(), headings: [], artists: [], sources: [] }) });
+      }
       if (parts[2] === 'config') {
         if (req.method === 'PUT') return send(res, 200, saveConfig(await body(req)));
         return send(res, 200, loadConfig());

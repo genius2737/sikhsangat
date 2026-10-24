@@ -1,0 +1,107 @@
+// Pure helpers for the Library (SikhLive.com audio). No React, no native modules, so they run under plain Node tests.
+// The app keeps text only (title, artist, album, links) and streams each https link. A track is stored on the phone
+// only when the person taps "Save for offline".
+import type { ListenItem } from '../listen/logic';
+
+export const MIN_SEARCH = 2;
+export const PAGE_SIZE = 50; // the backend's maximum
+export const DEFAULT_CREDIT = 'Source: SikhLive.com';
+
+export type LibraryHeading = { name: string; count: number };
+export type LibraryArtist = { id: string; name: string; count: number; albums: number };
+export type LibraryAlbum = { name: string; count: number };
+export type LibraryTrack = {
+  id: string; title: string; artist: string; artistId: string; album: string; heading: string;
+  url: string; page: string; credit: string; license: string;
+};
+export type TrackPage = { total: number; offset: number; tracks: LibraryTrack[] };
+
+const str = (v: unknown) => (typeof v === 'string' ? v.trim() : v == null ? '' : String(v).trim());
+const num = (v: unknown) => (typeof v === 'number' && isFinite(v) && v >= 0 ? Math.floor(v) : 0);
+const list = (v: unknown): any[] => (Array.isArray(v) ? v.filter((x) => x && typeof x === 'object') : []);
+const obj = (v: unknown): any => (v && typeof v === 'object' ? v : {});
+// Only https links are played or opened. The backend checks the host too; this is a second guard.
+export const isHttps = (u: string) => /^https:\/\/\S+$/i.test(u);
+
+// The backend's answers are checked here, so a bad or old response can never crash a screen.
+export const parseHeadings = (raw: unknown): LibraryHeading[] =>
+  list(obj(raw).headings).map((h) => ({ name: str(h.name), count: num(h.count) })).filter((h) => h.name && h.count);
+
+export const parseArtists = (raw: unknown): LibraryArtist[] =>
+  list(obj(raw).artists).map((a) => ({ id: str(a.id), name: str(a.name), count: num(a.count), albums: num(a.albums) })).filter((a) => a.id && a.name);
+
+export const parseAlbums = (raw: unknown): LibraryAlbum[] =>
+  list(obj(raw).albums).map((a) => ({ name: str(a.name), count: num(a.count) })).filter((a) => a.count);
+
+export function parseTrack(t: any): LibraryTrack | null {
+  if (!t || typeof t !== 'object') return null;
+  const url = str(t.url), title = str(t.title), id = str(t.id);
+  if (!id || !title || !isHttps(url)) return null;
+  const page = str(t.page);
+  return {
+    id, title, url, artist: str(t.artist), artistId: str(t.artistId), album: str(t.album), heading: str(t.heading),
+    page: isHttps(page) ? page : '', credit: str(t.credit) || DEFAULT_CREDIT, license: str(t.license),
+  };
+}
+
+export function parseTracks(raw: unknown): TrackPage {
+  const r = obj(raw);
+  return { total: num(r.total), offset: num(r.offset), tracks: list(r.tracks).map(parseTrack).filter((x): x is LibraryTrack => !!x) };
+}
+
+// Adds a fetched page to what is shown. Pages can overlap if the library changed in between; ids stay unique.
+export function appendPage(shown: LibraryTrack[], page: TrackPage): LibraryTrack[] {
+  const have = new Set(shown.map((t) => t.id));
+  return [...shown, ...page.tracks.filter((t) => !have.has(t.id))];
+}
+export const hasMore = (shown: number, total: number) => shown < total;
+
+// Query string for /api/library/tracks. album '' is a real album name (tracks without an album), so it is sent.
+export function tracksQuery(p: { heading?: string; artist?: string; album?: string | null; q?: string; offset?: number; limit?: number }) {
+  const parts: string[] = [];
+  const add = (k: string, v: string | number) => parts.push(`${k}=${encodeURIComponent(String(v))}`);
+  if (p.heading) add('heading', p.heading);
+  if (p.artist) add('artist', p.artist);
+  if (p.album != null) add('album', p.album);
+  if (p.q && p.q.trim()) add('q', p.q.trim());
+  add('offset', p.offset ?? 0);
+  add('limit', p.limit ?? PAGE_SIZE);
+  return parts.join('&');
+}
+
+// Artists whose name contains every typed word (case-insensitive).
+export function filterArtists(artists: LibraryArtist[], query: string) {
+  const words = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  return artists.filter((a) => words.every((w) => a.name.toLowerCase().includes(w)));
+}
+
+// The player's item for a track. With a saved copy, the local file plays (works offline, uses no data).
+export const toListenItem = (t: LibraryTrack, localUri?: string | null): ListenItem => ({
+  key: `library:${t.id}`, id: t.id, kind: 'library', title: t.title, artist: t.artist, theme: t.album, note: '',
+  url: localUri || t.url, license: t.license, page: t.page, credit: t.credit,
+});
+
+export const albumLabel = (name: string) => name || 'Singles';
+export const plural = (n: number, one: string, many = one + 's') => `${n.toLocaleString()} ${n === 1 ? one : many}`;
+export const artistDetail = (a: LibraryArtist) => `${plural(a.count, 'track')}${a.albums > 1 ? ` - ${plural(a.albums, 'album')}` : ''}`;
+
+// ---------- saved for offline ----------
+export type SavedTrack = LibraryTrack & { file: string; savedAt: number };
+
+export function parseSavedTracks(raw: string | null): SavedTrack[] {
+  try {
+    const v = raw ? JSON.parse(raw) : [];
+    return list(v)
+      .map((s) => { const t = parseTrack(s); const file = str(s.file); return t && /^file:\/\/\S+$/i.test(file) ? { ...t, file, savedAt: num(s.savedAt) } : null; })
+      .filter((x): x is SavedTrack => !!x);
+  } catch {
+    return [];
+  }
+}
+// Newest first, one entry per track.
+export function withSaved(saved: SavedTrack[], s: SavedTrack): SavedTrack[] {
+  return [s, ...saved.filter((x) => x.id !== s.id)];
+}
+export const withoutSaved = (saved: SavedTrack[], id: string) => saved.filter((x) => x.id !== id);
+// Local file name for a track: the id is 12 hex characters, so it is always a safe name.
+export const savedFileName = (id: string) => `${id.replace(/[^0-9a-f]/gi, '')}.mp3`;

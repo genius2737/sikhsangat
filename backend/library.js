@@ -1,0 +1,303 @@
+// Audio library (SikhLive.com). Text only: title, artist, album and an https link that the app streams.
+// No audio is stored here, in the app package or in git. Used by server.js and scripts/import-library.js. Zero dependencies.
+const crypto = require('crypto');
+const fs = require('fs');
+const path = require('path');
+
+const FORMAT = 'sangat-saathi-library';
+// The order headings are shown in the app. Unknown headings go after these, sorted.
+const HEADINGS = ['Kirtan and Shabads', 'Nitnem and Paths', 'Katha and Vichar', 'Dhadi and Vaaran', 'Sikh Songs'];
+// Commercial pop: imported switched off. The owner can switch it on in the dashboard.
+const OFF_BY_DEFAULT = ['Sikh Songs'];
+// Only links to these hosts are imported. The owner has permission from SikhLive.com for its audio.
+const ALLOWED_HOSTS = ['sikhlive.com', 'www.sikhlive.com'];
+const ARTISTS_FILE = path.join(__dirname, 'library-artists.json');
+
+// Field definitions for one track, in the same style as SCHEMA in server.js. Every row is checked against them on import and on load.
+const LIBRARY_SCHEMA = { label: 'Library tracks', fields: [
+  { key: 'id', label: 'Id', type: 'text', required: true, check: (v) => (/^[0-9a-f]{12}$/.test(v) ? '' : 'Id must be 12 hex characters') },
+  { key: 'heading', label: 'Heading', type: 'text', required: true },
+  { key: 'artist', label: 'Artist', type: 'text', required: true },
+  { key: 'album', label: 'Album', type: 'text' },
+  { key: 'title', label: 'Title', type: 'text', required: true },
+  { key: 'url', label: 'Audio URL (https, streamed, never copied)', type: 'url', required: true },
+  { key: 'page', label: 'Source page', type: 'url' },
+  { key: 'credit', label: 'Credit', type: 'text' },
+  { key: 'license', label: 'Licence note', type: 'text' },
+  { key: 'approved', label: 'Shown in the app', type: 'bool' } ] };
+
+const fieldError = (field, msg) => Object.assign(new Error(msg), { field });
+function httpsOk(v, hosts) {
+  try {
+    const u = new URL(v);
+    if (u.protocol !== 'https:') return 'must start with https://';
+    if (hosts && !hosts.includes(u.hostname.toLowerCase())) return `host ${u.hostname} is not allowed (allowed: ${hosts.join(', ')})`;
+    return '';
+  } catch { return 'is not a valid link'; }
+}
+
+// Returns a clean track or throws with the field named, like clean() in server.js.
+function cleanTrack(input, hosts = ALLOWED_HOSTS) {
+  if (!input || typeof input !== 'object' || Array.isArray(input)) throw new Error('Expected an object');
+  const out = {};
+  for (const f of LIBRARY_SCHEMA.fields) {
+    if (f.type === 'bool') {
+      if (typeof input[f.key] !== 'boolean') throw fieldError(f.key, `${f.label} must be true or false`);
+      out[f.key] = input[f.key]; continue;
+    }
+    const v = input[f.key] == null ? '' : String(input[f.key]).trim().slice(0, f.type === 'url' ? 1000 : 300);
+    if (f.required && !v) throw fieldError(f.key, `${f.label} is required`);
+    if (f.type === 'url' && v) { const msg = httpsOk(v, f.key === 'url' ? hosts : null); if (msg) throw fieldError(f.key, `${f.label} ${msg}`); }
+    if (f.check && v) { const msg = f.check(v); if (msg) throw fieldError(f.key, msg); }
+    out[f.key] = v;
+  }
+  return out;
+}
+
+// ---------- CSV ----------
+// RFC 4180: quoted fields, "" inside quotes, CRLF or LF, optional BOM.
+function parseCsv(text) {
+  const t = String(text).replace(/^\uFEFF/, '');
+  const rows = []; let row = [], f = '', q = false;
+  for (let i = 0; i < t.length; i++) {
+    const c = t[i];
+    if (q) {
+      if (c === '"') { if (t[i + 1] === '"') { f += '"'; i++; } else q = false; } else f += c;
+    } else if (c === '"') q = true;
+    else if (c === ',') { row.push(f); f = ''; }
+    else if (c === '\n' || c === '\r') {
+      if (c === '\r' && t[i + 1] === '\n') i++;
+      row.push(f); rows.push(row); row = []; f = '';
+    } else f += c;
+  }
+  if (f || row.length) { row.push(f); rows.push(row); }
+  const nonEmpty = rows.filter((r) => r.some((x) => x.trim()));
+  if (!nonEmpty.length) return [];
+  const head = nonEmpty[0].map((h) => h.trim());
+  return nonEmpty.slice(1).map((r) => Object.fromEntries(head.map((h, i) => [h, r[i] ?? ''])));
+}
+
+// ---------- cleaning ----------
+const squash = (s) => String(s == null ? '' : s).replace(/[\xA0\s]+/g, ' ').trim();
+const trimPunct = (s) => squash(String(s).replace(/^[\s\-\u2013|_]+|[\s\-\u2013|_]+$/g, ''));
+// Strips the site's watermark: "(SikhLive.Com)", "- SikhLive.Com", "[www.sikhlive.com]".
+const stripSite = (s) => trimPunct(String(s).replace(/[[(]?\s*(?:www\.)?sikhlive\.com\s*[\])]?/gi, ' '));
+// "01 - Title", "02  Title", "04 Title", "9. Title", "17.Title", "03_-_Title", "01Title" -> "Title". "6ve Patshah", "5 Pyare" and "Part 01" are kept.
+const stripTrackNo = (s) => trimPunct(s.replace(/^(?:\d{1,3}\s*[-.)_][\s\-.)_]*(?:\d(?=[a-z])(?!st|nd|rd|th|ve|vi))?|\d{2,3}\s+|\d\s{2,}|0\d(?=[A-Za-z])|\d(?=Track)|\d(?=[a-z])(?!st|nd|rd|th|ve|vi))(?=\S)/, ''));
+// Dotted or underscored file names ("Salok.Bhagat.Kabir.Ji") read as words; "Raag Bilaval_ Teen Taal" -> "Raag Bilaval, Teen Taal".
+const undot = (s) => (!/\s/.test(s) && /[A-Za-z][._][A-Za-z]/.test(s) ? s.replace(/[._]+/g, ' ') : s.replace(/_\s+/g, ', '));
+// "Title _2" marks a second upload of the same name on the site; the link already tells them apart.
+const stripCopyNo = (s) => s.replace(/\s*_\d{1,2}$/, '');
+// Compilations put the performer in the title: "01  Harnam Singh (Sri Nagar Wale)  Gursikh Jogi" -> "Gursikh Jogi - Harnam Singh (Sri Nagar Wale)".
+function performerLast(s) {
+  const m = /^\d{1,3}\s{2,}(\S.*?\(.*?\))\s{2,}(\S.*)$/.exec(s);
+  return m ? `${m[2]} - ${m[1]}` : s;
+}
+// Capitalises the first letter of each word and keeps the rest ("Amarjit singh taan" -> "Amarjit Singh Taan", "JodhPuri" kept).
+const capWords = (s) => s.replace(/(^|[\s(\-&/])([a-z])/g, (_, a, b) => a + b.toUpperCase());
+const capFirst = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+// An all-lowercase or all-uppercase title gets capitalised; mixed case is the uploader's choice and is kept.
+const tidyTitle = (s) => (s === s.toLowerCase() || (s === s.toUpperCase() && /[A-Z]{4}/.test(s)) ? capWords(s.toLowerCase()) : s);
+const cleanTitle = (s) => capFirst(tidyTitle(trimPunct(undot(stripTrackNo(stripSite(stripCopyNo(performerLast(String(s || '').trim()))))))));
+
+// Loose key for matching spellings: case, spaces and punctuation ignored.
+const looseKey = (s) => squash(s).toLowerCase().replace(/[^a-z0-9]/g, '');
+
+function loadAliases(file = ARTISTS_FILE) {
+  try { const j = JSON.parse(fs.readFileSync(file, 'utf8')); return j && typeof j.aliases === 'object' ? j.aliases : {}; } catch { return {}; }
+}
+
+// "Harjinder Singh 3" -> "Harjinder Singh", "01 Miss Pooja" -> "Miss Pooja", "Singh(Hazoori ragi)" -> "Singh (Hazoori Ragi)".
+function tidyArtist(s) {
+  const a = squash(s).replace(/\s*\(\s*/g, ' (').replace(/\s*\)/g, ')').replace(/\)(?=[^\s)])/g, ') ');
+  return capWords(stripTrackNo(a).replace(/\s+\d{1,2}$/, '')).trim();
+}
+
+// Maps every raw spelling to one name: the mapping file first, then tidying, then the most common spelling of each loose key.
+function artistNamer(rawNames, aliases = loadAliases()) {
+  const map = new Map(Object.entries(aliases).map(([k, v]) => [looseKey(k), String(v)]));
+  const named = (raw) => map.get(looseKey(raw)) ?? tidyArtist(raw);
+  const votes = new Map();
+  for (const raw of rawNames) {
+    const name = named(raw); const k = looseKey(name);
+    const m = votes.get(k) || new Map(); m.set(name, (m.get(name) || 0) + 1); votes.set(k, m);
+  }
+  const pick = new Map([...votes].map(([k, m]) => [k, [...m].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))[0][0]]));
+  return (raw) => { const name = named(raw); return pick.get(looseKey(name)) || name; };
+}
+
+// Track ids come from the link, so saved tracks and settings survive a re-import.
+const trackId = (url) => crypto.createHash('sha1').update(url).digest('hex').slice(0, 12);
+
+// Title from the file name when the CSV has none: ".../01 - Artist - Title - SikhLive.Com.mp3" -> "Title".
+function titleFromUrl(url) {
+  try {
+    const name = decodeURIComponent(new URL(url).pathname.split('/').pop() || '').replace(/\.[a-z0-9]{2,4}$/i, '');
+    const parts = stripSite(name).split(/\s+-\s+/).filter((p) => /[A-Za-z0-9]/.test(p));
+    const last = parts[parts.length - 1] || '';
+    return /[A-Za-z]/.test(last) ? cleanTitle(last) : /^\d+$/.test(last) ? `Track ${last}` : '';
+  } catch { return ''; }
+}
+
+// CSV rows (Heading, Artist, Album, Title, AudioUrl, SourcePage, Credit, LicenceNote, Approved) -> clean, sorted tracks.
+// approved is true for every heading except OFF_BY_DEFAULT. Returns { tracks, skipped: [{ row, reason }], merged: [[from, to]] }.
+function cleanRows(rows, { hosts = ALLOWED_HOSTS, aliases } = {}) {
+  const name = artistNamer(rows.map((r) => r.Artist || ''), aliases);
+  const tracks = []; const skipped = []; const seen = new Set(); const merged = new Map();
+  rows.forEach((r, i) => {
+    const row = i + 2; // line in the CSV, header is line 1
+    const url = squash(r.AudioUrl);
+    const rawArtist = squash(r.Artist);
+    const artist = rawArtist ? name(rawArtist) : 'Various';
+    if (rawArtist && artist !== rawArtist) merged.set(rawArtist, artist);
+    const named = cleanTitle(r.Title);
+    const title = (/[A-Za-z0-9]{2}/.test(named) ? named : '') || titleFromUrl(url) || squash(r.Album);
+    const heading = squash(r.Heading) || 'Other';
+    let t;
+    try {
+      t = cleanTrack({
+        id: url ? trackId(url) : '', heading, artist, album: tidyTitle(undot(stripSite(r.Album || ''))), title, url,
+        page: squash(r.SourcePage), credit: squash(r.Credit) || 'Source: SikhLive.com', license: squash(r.LicenceNote).replace(/:\s*$/, ''),
+        approved: !OFF_BY_DEFAULT.includes(heading),
+      }, hosts);
+    } catch (e) { skipped.push({ row, reason: e.message }); return; }
+    if (seen.has(t.id)) { skipped.push({ row, reason: 'duplicate link' }); return; }
+    seen.add(t.id); tracks.push({ ...t, order: i });
+  });
+  const hi = (h) => { const n = HEADINGS.indexOf(h); return n < 0 ? HEADINGS.length : n; };
+  tracks.sort((a, b) => hi(a.heading) - hi(b.heading) || a.heading.localeCompare(b.heading) || a.artist.localeCompare(b.artist) || a.album.localeCompare(b.album) || a.order - b.order);
+  return { tracks: tracks.map(({ order, ...t }) => t), skipped, merged: [...merged] };
+}
+
+// ---------- the stored files ----------
+function makeLibrary(tracks, source = 'SikhLive.com') {
+  return { format: FORMAT, importedAt: new Date().toISOString(), source, count: tracks.length, tracks };
+}
+
+// Checks a library.json; every track is validated again so a hand-edited file can't put a bad link in the app.
+function checkLibrary(lib) {
+  if (!lib || lib.format !== FORMAT || !Array.isArray(lib.tracks)) throw new Error('Not a Sangat Saathi library file');
+  const ids = new Set();
+  const tracks = lib.tracks.map((r, i) => {
+    let t; try { t = cleanTrack(r); } catch (e) { throw new Error(`Track #${i + 1}: ${e.message}`); }
+    if (ids.has(t.id)) throw new Error(`Track #${i + 1}: duplicate id "${t.id}"`);
+    ids.add(t.id); return t;
+  });
+  return { ...lib, count: tracks.length, tracks };
+}
+
+// Dashboard choices, kept in their own file (DATA_DIR/library-settings.json) so a re-import never loses them:
+//   headings: { "Sikh Songs": true }      switch a whole heading on or off
+//   artists:  { "Some Artist": false }    switch one artist on or off (wins over the heading)
+//   licences: { "Source: SikhLive.com": "Written permission, 2026-10" }   licence note per source (the Credit value)
+const EMPTY_SETTINGS = { headings: {}, artists: {}, licences: {} };
+function cleanSettings(input) {
+  const s = input && typeof input === 'object' ? input : {};
+  const map = (v, ok) => Object.fromEntries(Object.entries(v && typeof v === 'object' && !Array.isArray(v) ? v : {})
+    .filter(([k, x]) => k.trim() && k.length <= 300 && ok(x)).slice(0, 5000));
+  return {
+    headings: map(s.headings, (x) => typeof x === 'boolean'),
+    artists: map(s.artists, (x) => typeof x === 'boolean'),
+    licences: Object.fromEntries(Object.entries(map(s.licences, (x) => typeof x === 'string')).map(([k, v]) => [k, v.trim().slice(0, 300)]).filter(([, v]) => v)),
+  };
+}
+// One dashboard change. kind: heading | artist | licence. value: true/false/null (null = back to the import default) or a note ('' clears it).
+function applySetting(settings, { kind, name, value } = {}) {
+  const s = cleanSettings(settings);
+  const n = typeof name === 'string' ? name.trim() : '';
+  if (!n || n.length > 300) throw fieldError('name', 'Name is required');
+  if (kind === 'heading' || kind === 'artist') {
+    if (value !== true && value !== false && value !== null) throw fieldError('value', 'Value must be true, false or null');
+    const m = s[kind === 'heading' ? 'headings' : 'artists'];
+    if (value === null) delete m[n]; else m[n] = value;
+    return s;
+  }
+  if (kind === 'licence') {
+    if (typeof value !== 'string' || value.length > 300) throw fieldError('value', 'Licence note must be text up to 300 characters');
+    if (value.trim()) s.licences[n] = value.trim(); else delete s.licences[n];
+    return s;
+  }
+  throw fieldError('kind', 'Kind must be heading, artist or licence');
+}
+
+// ---------- the views ----------
+const slug = (s) => squash(s).toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60) || 'artist';
+const MAX_PAGE = 50;
+
+// Built once per (library, settings) pair. Public views only ever see approved tracks.
+function buildIndex(lib, settings = EMPTY_SETTINGS) {
+  const st = cleanSettings(settings);
+  const ids = new Map(); const used = new Set();
+  const artistId = (name) => {
+    if (!ids.has(name)) { let id = slug(name); for (let n = 2; used.has(id); n++) id = `${slug(name)}-${n}`; used.add(id); ids.set(name, id); }
+    return ids.get(name);
+  };
+  const all = lib.tracks.map((t) => {
+    const on = st.artists[t.artist] ?? st.headings[t.heading] ?? t.approved;
+    return { ...t, artistId: artistId(t.artist), license: st.licences[t.credit] || t.license, on, hay: `${t.title} ${t.artist} ${t.album}`.toLowerCase() };
+  });
+  const shown = all.filter((t) => t.on);
+  const byId = new Map(shown.map((t) => [t.id, t]));
+  const nameOf = new Map([...ids].map(([n, id]) => [id, n]));
+  const hi = (h) => { const n = HEADINGS.indexOf(h); return n < 0 ? HEADINGS.length : n; };
+  const count = (list, key) => { const m = new Map(); for (const t of list) m.set(key(t), (m.get(key(t)) || 0) + 1); return m; };
+  const pub = (t) => ({ id: t.id, title: t.title, artist: t.artist, artistId: t.artistId, album: t.album, heading: t.heading, url: t.url, page: t.page, credit: t.credit, license: t.license });
+  // artist accepts the id from /artists or the exact name.
+  const matchArtist = (a) => (t) => t.artistId === a || t.artist === a;
+
+  return {
+    version: lib.importedAt || '',
+    count: shown.length,
+    headings() {
+      return [...count(shown, (t) => t.heading)].map(([name, n]) => ({ name, count: n })).sort((a, b) => hi(a.name) - hi(b.name) || a.name.localeCompare(b.name));
+    },
+    artists({ heading = '' } = {}) {
+      const list = shown.filter((t) => !heading || t.heading === heading);
+      const albums = new Map();
+      for (const t of list) { const s = albums.get(t.artist) || new Set(); s.add(t.album); albums.set(t.artist, s); }
+      return [...count(list, (t) => t.artist)].map(([name, n]) => ({ id: ids.get(name), name, count: n, albums: albums.get(name).size }))
+        .sort((a, b) => a.name.localeCompare(b.name));
+    },
+    albums({ artist = '', heading = '' } = {}) {
+      const list = shown.filter((t) => matchArtist(artist)(t) && (!heading || t.heading === heading));
+      return { artist: list[0] ? list[0].artist : nameOf.get(artist) || '', albums: [...count(list, (t) => t.album)].map(([name, n]) => ({ name, count: n })) };
+    },
+    // Every word of q must appear in the title, artist or album. With q, best first: the whole phrase in the title, then
+    // words that start a word in the title ("jap ji" finds "Jap Ji Sahib" before "Japatman"); ties keep the library order.
+    tracks({ heading = '', artist = '', album = null, q = '', offset = 0, limit = MAX_PAGE } = {}) {
+      const phrase = squash(q).toLowerCase(); const words = phrase ? phrase.split(' ') : [];
+      let hits = shown.filter((t) => (!heading || t.heading === heading) && (!artist || matchArtist(artist)(t)) && (album == null || t.album === album) && words.every((w) => t.hay.includes(w)));
+      if (words.length) {
+        const starts = words.map((w) => new RegExp('(^|[^a-z0-9])' + w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
+        const score = (title) => (title.includes(phrase) ? words.length + 1 : 0) + starts.filter((re) => re.test(title)).length;
+        hits = hits.map((t, i) => ({ t, s: score(t.title.toLowerCase()), i })).sort((a, b) => b.s - a.s || a.i - b.i).map((x) => x.t);
+      }
+      const lim = Math.max(1, Math.min(MAX_PAGE, limit | 0 || MAX_PAGE)); const off = Math.max(0, offset | 0);
+      return { total: hits.length, offset: off, limit: lim, tracks: hits.slice(off, off + lim).map(pub) };
+    },
+    track(id) { const t = byId.get(id); return t ? pub(t) : null; },
+    // Everything the dashboard shows: every heading and artist with total and shown counts, the switches and the licence notes.
+    admin() {
+      const group = (key) => {
+        const m = new Map();
+        for (const t of all) { const g = m.get(key(t)) || { total: 0, shown: 0, headings: new Set() }; g.total++; if (t.on) g.shown++; g.headings.add(t.heading); m.set(key(t), g); }
+        return m;
+      };
+      const sources = new Map();
+      for (const t of lib.tracks) { const s = sources.get(t.credit) || { count: 0, imported: t.license }; s.count++; sources.set(t.credit, s); }
+      return {
+        count: all.length, shown: shown.length, importedAt: lib.importedAt || '', settings: st,
+        headings: [...group((t) => t.heading)].map(([name, g]) => ({ name, total: g.total, shown: g.shown, defaultOn: !OFF_BY_DEFAULT.includes(name), override: st.headings[name] ?? null }))
+          .sort((a, b) => hi(a.name) - hi(b.name) || a.name.localeCompare(b.name)),
+        artists: [...group((t) => t.artist)].map(([name, g]) => ({ name, headings: [...g.headings], total: g.total, shown: g.shown, override: st.artists[name] ?? null }))
+          .sort((a, b) => a.name.localeCompare(b.name)),
+        sources: [...sources].map(([credit, s]) => ({ credit, count: s.count, imported: s.imported, note: st.licences[credit] || '' })),
+      };
+    },
+  };
+}
+
+module.exports = {
+  FORMAT, HEADINGS, OFF_BY_DEFAULT, ALLOWED_HOSTS, LIBRARY_SCHEMA, MAX_PAGE, EMPTY_SETTINGS,
+  parseCsv, cleanTrack, cleanRows, loadAliases, makeLibrary, checkLibrary, cleanSettings, applySetting, buildIndex, trackId, looseKey,
+};

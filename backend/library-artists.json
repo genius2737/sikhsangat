@@ -1,0 +1,24 @@
+{
+  "_note": "Artist name mapping for scripts/import-library.js. Names only, no data. Left: spelling as in the SikhLive CSV. Right: the one name the app shows. Matching ignores case, spaces and punctuation. Trailing numbers (\"Harjinder Singh 3\") are stripped automatically.",
+  "aliases": {
+    "Ravinder Singh (Hazoori Ragi)": "Ravinder Singh (Hazoori Ragi Sri Darbar Sahib Amritsar)",
+    "Harjinder singh srinagar wale new panding": "Harjinder Singh (Srinagar Wale)",
+    "Balbir Singh (Hazoori Ragi Amritsar-new)": "Balbir Singh (Hazoori Ragi Sri Darbar Sahib Amritsar)",
+    "Balbir Singh (Hazoori Ragi Amritsar-new-1)": "Balbir Singh (Hazoori Ragi Sri Darbar Sahib Amritsar)",
+    "Bakshish Singh(Hazoori ragi)": "Bakshish Singh (Hazoori Ragi)",
+    "Jaswant Singh (Hazoori Ragi)": "Jaswant Singh (Hazoori Ragi Sri Darbar Sahib)",
+    "Jaswant Singh Jee (Hazoori Ragi Sri Darbar Sahib)": "Jaswant Singh (Hazoori Ragi Sri Darbar Sahib)",
+    "katha gaini thakur singh ji": "Giani Thakur Singh Ji",
+    "Gaini thakur singh ji": "Giani Thakur Singh Ji",
+    "Jogi Singh Jogi": "Joga Singh Jogi",
+    "Tarsem Singh Moranwali": "Tarsem Singh Moranwali Dhadi Jatha",
+    "Tarsem singh morawalia new Mp3 orignal": "Tarsem Singh Moranwali Dhadi Jatha",
+    "Guriqbal Singh ji New": "Bhai Guriqbal Singh Ji (Mata Kaulan Ji, Amritsar)",
+    "Bhai Guriqbal Singh Ji -- G Mata Koulan Ji, Amritsar": "Bhai Guriqbal Singh Ji (Mata Kaulan Ji, Amritsar)",
+    "Dhadi Sarrop Singh Kadiana": "Saroop Singh Kadiana",
+    "Gursikha Man Vadaiya-bhai joginder singh riar": "Joginder Singh Riar (Ludhiane Wale)",
+    "bhai manjinder singh ji( srinagar wale)": "Bhai Manjinder Singh Ji (Srinagar Wale)",
+    "Path sahib": "Path Sahib",
+    "artist": "Various"
+  }
+}

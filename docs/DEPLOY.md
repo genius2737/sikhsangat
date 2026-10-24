@@ -101,6 +101,19 @@ docker image prune -f
 
 Content lives in the volume, so rebuilding does not lose it. Take a backup first anyway (next section).
 
+### Import or update the Library (SikhLive.com)
+
+The Library is a list of titles, artists, albums and https links; the app streams each link from SikhLive.com. No audio goes into the repo, the image or the volume. Keep the CSV out of git.
+
+```
+docker compose cp sikhlive-all.csv backend:/tmp/library.csv
+docker compose exec backend node scripts/import-library.js /tmp/library.csv --dry-run   # check first
+docker compose exec backend node scripts/import-library.js /tmp/library.csv
+docker compose exec backend rm /tmp/library.csv
+```
+
+The script writes `/data/library.json` (in the volume); the server picks it up on the next request, no restart needed. Every heading is switched on except **Sikh Songs**. It merges artist spellings (names in `backend/library-artists.json`, trailing numbers like "Harjinder Singh 3" are stripped), tidies titles, keeps only `https://sikhlive.com` links, skips duplicates and gives each track an id from its link. Then in the dashboard: **App settings**, switch on **Library**; the **Library (SikhLive)** page switches headings or artists on and off and holds a licence note per source. Those choices are kept in `/data/library-settings.json` and survive the next import. Without Docker: `node scripts/import-library.js /path/to/file.csv` from the repo root or the `backend` folder (uses `DATA_DIR`, default `backend/data`).
+
 ## 7. Back up and restore
 
 Everything the backend stores is in the `sangat-data` volume: one JSON file per collection, `config.json`, `version.json`, and `.secret` (the key that signs admin logins).

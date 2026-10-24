@@ -7,6 +7,7 @@
     "start": "expo start",
     "android": "expo run:android",
     "ios": "expo run:ios",
+    "web": "expo start --web --port 8082",
     "typecheck": "tsc --noEmit",
     "test": "npm --prefix backend test",
     "test:simran": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/test-simran.mjs",
@@ -16,7 +17,8 @@
     "test:gurus": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/gurus/logic.test.mjs",
     "test:listen": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/listen/logic.test.mjs",
     "test:names": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/names/logic.test.mjs",
-    "test:sakhis": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/sakhis/logic.test.mjs"
+    "test:sakhis": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/sakhis/logic.test.mjs",
+    "test:library": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/library/logic.test.mjs"
   },
   "dependencies": {
     "@expo-google-fonts/dm-sans": "^0.4.2",
@@ -29,19 +31,22 @@
     "expo-audio": "~57.0.5",
     "expo-clipboard": "~57.0.2",
     "expo-constants": "~57.0.22",
+    "expo-file-system": "~57.0.7",
     "expo-font": "~57.0.4",
     "expo-haptics": "~57.0.3",
     "expo-keep-awake": "~57.0.2",
     "expo-linking": "~57.0.13",
     "expo-location": "~57.0.22",
-    "expo-notifications": "~57.0.23",
+    "expo-notifications": "~57.0.24",
     "expo-router": "~57.0.29",
     "expo-splash-screen": "~57.0.10",
     "expo-status-bar": "~57.0.1",
     "react": "19.2.3",
+    "react-dom": "19.2.3",
     "react-native": "0.86.3",
     "react-native-safe-area-context": "~5.7.0",
-    "react-native-screens": "~4.26.0"
+    "react-native-screens": "~4.26.0",
+    "react-native-web": "^0.21.2"
   },
   "devDependencies": {
     "@types/react": "~19.2.4",

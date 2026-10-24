@@ -30,8 +30,8 @@ function runOtherTests() {
   await new Promise((r) => setTimeout(r, 1200));
   let r = await j('GET', '/api/content'); ok(r.s === 200 && r.j.config.feat_listen === 'off' && r.j.config.feat_hukamnama === 'on', 'content served with MVP flags');
   ok(r.j.config.accent === '#F2B134', 'default accent is the design marigold');
-  const defOn = ['hukamnama', 'nitnem', 'simran', 'sakhis', 'sggs', 'gurus', 'gurdwaras', 'names'], defOff = ['listen', 'calendar', 'gurmukhi'];
-  ok(defOn.every((f) => r.j.config['feat_' + f] === 'on') && defOff.every((f) => r.j.config['feat_' + f] === 'off'), 'default switches: sggs, gurus, gurdwaras, names on; listen, calendar, gurmukhi off');
+  const defOn = ['hukamnama', 'nitnem', 'simran', 'sakhis', 'sggs', 'gurus', 'gurdwaras', 'names'], defOff = ['listen', 'calendar', 'gurmukhi', 'library'];
+  ok(defOn.every((f) => r.j.config['feat_' + f] === 'on') && defOff.every((f) => r.j.config['feat_' + f] === 'off'), 'default switches: sggs, gurus, gurdwaras, names on; listen, calendar, gurmukhi, library off');
   r = await j('POST', '/api/admin/sakhis', { title: 'x', body: 'y' }); ok(r.s === 401, 'admin write needs auth');
   r = await j('POST', '/api/admin/login', { password: 'bad' }); ok(r.s === 401, 'wrong password rejected');
   r = await j('POST', '/api/admin/login', { password: 'testpw' }); const t = r.j.token; ok(!!t, 'login works');
@@ -130,6 +130,116 @@ function runOtherTests() {
   r = await j('PUT', '/api/admin/events/' + eid, { date: '2026-13-01', title: 'Yearly' }, t); ok(r.s === 400 && r.j.field === 'date', 'update validates date too');
   r = await j('GET', '/api/content'); ok(r.j.events.some((e) => e.id === eid && e.date === '04-14') && r.j.events.some((e) => e.id === eid2 && e.date === '2028-02-29'), 'new events visible to app');
   await j('DELETE', '/api/admin/events/' + eid, null, t); await j('DELETE', '/api/admin/events/' + eid2, null, t);
+
+  // library: CSV import (text and links only), cleaning, approved-only public endpoints, paging, dashboard switches
+  {
+    const L = require('./library');
+    const csv = path.join(dir, 'lib.csv');
+    const u = (p) => `https://sikhlive.com/Kirtan/${p}.mp3`;
+    const head = String.fromCharCode(0xfeff) + '"Heading","Artist","Album","Title","AudioUrl","SourcePage","Credit","LicenceNote","Approved"';
+    const lines = [
+      head,
+      `"Kirtan and Shabads"," Ravinder Singh (Hazoori Ragi) ","Album A","01 - Asa Di Vaar(SikhLive.Com)","${u('a1')}","https://sikhlive.com/a.htm","Source: SikhLive.com","Permission given to owner (keep reply as proof): ",""`,
+      `"Kirtan and Shabads","Ravinder Singh (Hazoori Ragi Sri Darbar Sahib Amritsar)","Album A","02  so purakh","${u('a2')}","","Source: SikhLive.com","",""`,
+      `"Kirtan and Shabads","Harjinder Singh 3","H1","Tati Vao Na Lagai _2","${u('h1')}","","","",""`,
+      `"Kirtan and Shabads","Harjinder Singh 0","H2","Mitar Pyare","${u('h2')}","","","",""`,
+      `"Nitnem and Paths","Path sahib","Banis","Jap.Ji.Sahib","${u('c1')}","","","",""`,
+      `"Kirtan and Shabads","X","Y","","https://sikhlive.com/Kirtan/H/Y/01%20-%20Harjinder%20Singh%20-%20Dhan%20Guru%20-%20SikhLive.Com.mp3","","","",""`,
+      `"Kirtan and Shabads","X","Y","Insecure","http://sikhlive.com/insecure.mp3","","","",""`,
+      `"Kirtan and Shabads","X","Y","Elsewhere","https://example.org/other.mp3","","","",""`,
+      `"Kirtan and Shabads","X","Y","Again","${u('a1')}","","","",""`,
+      `"Sikh Songs","Pop Singer","Hits","Has ""quotes"", and, commas","${u('s1')}","","","","yes"`,
+    ];
+    // 60 tracks in one album, for paging.
+    for (let i = 1; i <= 60; i++) lines.push(`"Katha and Vichar","Giani Ji","Katha Series","Part ${String(i).padStart(2, '0')}","${u('k' + i)}","","","",""`);
+    fs.writeFileSync(csv, lines.join('\r\n') + '\r\n');
+    const imp = (args) => spawnSync(process.execPath, [path.join('scripts', 'import-library.js'), ...args], { cwd: __dirname, env: { ...process.env, DATA_DIR: dir }, encoding: 'utf8' });
+
+    r = await j('GET', '/api/library/headings'); ok(r.s === 404, 'library endpoints are off by default (feat_library off)');
+    const cfgL = (await j('GET', '/api/admin/config', null, t)).j;
+    await j('PUT', '/api/admin/config', { ...cfgL, feat_library: 'on' }, t);
+    r = await j('GET', '/api/library/headings'); ok(r.s === 200 && r.j.headings.length === 0, 'library is empty before an import');
+
+    let p = imp([csv, '--dry-run']); ok(p.status === 0 && /Kept 67 tracks, skipped 3/.test(p.stdout) && !fs.existsSync(path.join(dir, 'library.json')), 'dry run reports and writes nothing');
+    ok(/must start with https/.test(p.stdout) && /not allowed/.test(p.stdout) && /duplicate link/.test(p.stdout), 'http links, other hosts and duplicate links are skipped with a reason');
+    p = imp([]); ok(p.status === 2, 'import without a CSV path prints usage');
+    p = imp([csv]); ok(p.status === 0 && fs.existsSync(path.join(dir, 'library.json')), 'import writes DATA_DIR/library.json');
+    const root = spawnSync(process.execPath, [path.join('scripts', 'import-library.js'), csv, '--dry-run'], { cwd: path.join(__dirname, '..'), env: { ...process.env, DATA_DIR: dir }, encoding: 'utf8' });
+    ok(root.status === 0 && /Kept 67 tracks/.test(root.stdout), 'import also runs from the repo root');
+
+    const stored = JSON.parse(fs.readFileSync(path.join(dir, 'library.json'), 'utf8'));
+    ok(stored.format === 'sangat-saathi-library' && stored.tracks.every((x) => /^https:\/\/sikhlive\.com\//.test(x.url) && x.id === L.trackId(x.url)), 'stored tracks are https sikhlive.com links; id is a hash of the link');
+    ok(stored.tracks.every((x) => Object.keys(x).sort().join() === L.LIBRARY_SCHEMA.fields.map((f) => f.key).sort().join()), 'stored tracks hold only the schema fields');
+    const by = Object.fromEntries(stored.tracks.map((x) => [x.url.split('/').pop(), x]));
+    ok(by['a1.mp3'].artist === 'Ravinder Singh (Hazoori Ragi Sri Darbar Sahib Amritsar)' && by['a2.mp3'].artist === by['a1.mp3'].artist, 'artist spellings merged from the mapping file (Ravinder Singh)');
+    ok(by['h1.mp3'].artist === 'Harjinder Singh' && by['h2.mp3'].artist === 'Harjinder Singh', 'trailing numbers stripped from artist names (Harjinder Singh 3, 0)');
+    ok(by['a1.mp3'].title === 'Asa Di Vaar' && by['a2.mp3'].title === 'So Purakh' && by['h1.mp3'].title === 'Tati Vao Na Lagai' && by['c1.mp3'].title === 'Jap Ji Sahib', 'titles lose track numbers, site tags and copy marks');
+    ok(by['c1.mp3'].artist === 'Path Sahib' && stored.tracks.some((x) => x.title === 'Dhan Guru') && by['s1.mp3'].title === 'Has "quotes", and, commas', 'names capitalised; blank title from the file name; quoted CSV fields parsed');
+    ok(stored.tracks.filter((x) => x.heading === 'Sikh Songs').every((x) => x.approved === false) && stored.tracks.filter((x) => x.heading !== 'Sikh Songs').every((x) => x.approved === true), 'approved for every heading except Sikh Songs (CSV Approved column ignored)');
+    ok(by['a1.mp3'].license === 'Permission given to owner (keep reply as proof)' && by['a1.mp3'].credit === 'Source: SikhLive.com' && by['h1.mp3'].credit === 'Source: SikhLive.com', 'licence note and credit kept (credit defaults to SikhLive.com)');
+
+    r = await j('GET', '/api/library/headings');
+    ok(r.s === 200 && r.j.headings.map((h) => h.name).join() === 'Kirtan and Shabads,Nitnem and Paths,Katha and Vichar' && r.j.headings[0].count === 5, 'headings: approved only, with counts, in order');
+    r = await j('GET', '/api/library/artists?heading=Kirtan%20and%20Shabads'); const kArtists = r.j.artists;
+    ok(r.s === 200 && kArtists.map((a) => a.name).join() === 'Harjinder Singh,Ravinder Singh (Hazoori Ragi Sri Darbar Sahib Amritsar),X' && kArtists[0].albums === 2 && kArtists[0].count === 2, 'artists for a heading with track and album counts');
+    r = await j('GET', '/api/library/artists'); ok(!r.j.artists.some((a) => a.name === 'Pop Singer'), 'artists list leaves out switched-off headings');
+    r = await j('GET', '/api/library/albums?artist=' + kArtists[0].id); ok(r.s === 200 && r.j.artist === 'Harjinder Singh' && r.j.albums.map((a) => a.name).join() === 'H1,H2', 'albums for an artist');
+    r = await j('GET', '/api/library/albums'); ok(r.s === 400 && r.j.field === 'artist', 'albums needs an artist');
+
+    r = await j('GET', '/api/library/tracks?artist=giani-ji&album=Katha%20Series');
+    ok(r.s === 200 && r.j.total === 60 && r.j.tracks.length === 50 && r.j.limit === 50 && r.j.tracks[0].title === 'Part 01', 'tracks are paged, 50 at most');
+    r = await j('GET', '/api/library/tracks?artist=giani-ji&album=Katha%20Series&offset=50'); ok(r.j.tracks.length === 10 && r.j.tracks[0].title === 'Part 51' && r.j.offset === 50, 'second page starts at the offset');
+    r = await j('GET', '/api/library/tracks?artist=giani-ji&limit=500'); ok(r.j.tracks.length === 50, 'limit is capped at 50');
+    r = await j('GET', '/api/library/tracks?limit=5&offset=5'); ok(r.j.tracks.length === 5 && r.j.total === 66, 'limit and offset across the whole (approved) library');
+    for (const bad of ['offset=-1', 'offset=x', 'limit=0', 'limit=2.5']) { r = await j('GET', '/api/library/tracks?' + bad); ok(r.s === 400, `bad paging rejected: ${bad}`); }
+    const tr = (await j('GET', '/api/library/tracks?q=asa')).j.tracks[0];
+    ok(tr && tr.url === u('a1') && tr.page === 'https://sikhlive.com/a.htm' && tr.credit === 'Source: SikhLive.com' && tr.artistId && tr.album === 'Album A' && tr.license, 'a track carries link, source page, credit and licence note');
+    r = await j('GET', '/api/library/tracks?q=jap%20sahib'); ok(r.j.total === 1 && r.j.tracks[0].artist === 'Path Sahib', 'search matches every word in title, artist or album');
+    r = await j('GET', '/api/library/tracks?q=ravinder'); ok(r.j.total === 2, 'search finds tracks by artist');
+    r = await j('GET', '/api/library/tracks?q=katha%20part&heading=Kirtan%20and%20Shabads'); ok(r.j.total === 0, 'search can be limited to a heading');
+    r = await j('GET', '/api/library/tracks?q=quotes'); ok(r.j.total === 0, 'search leaves out switched-off headings');
+    r = await j('GET', '/api/library/tracks?q=a'); ok(r.s === 400 && r.j.field === 'q', 'search needs 2+ letters');
+    r = await j('GET', '/api/library/track/' + by['a1.mp3'].id); ok(r.s === 200 && r.j.title === 'Asa Di Vaar' && r.j.url === u('a1'), 'one track by id');
+    r = await j('GET', '/api/library/track/' + by['s1.mp3'].id); ok(r.s === 404 && /not available/.test(r.j.error), 'a switched-off track is not available');
+    r = await j('GET', '/api/library/track/nope'); ok(r.s === 404, 'unknown track is 404');
+
+    let lr = await fetch(base + '/api/library/headings', { headers: { 'Accept-Encoding': 'gzip' } });
+    const etag = lr.headers.get('etag'); await lr.arrayBuffer();
+    ok(lr.status === 200 && etag && /max-age=60/.test(lr.headers.get('cache-control') || '') && lr.headers.get('access-control-allow-origin') === '*', 'library responses are cacheable, with an ETag and CORS');
+    lr = await fetch(base + '/api/library/headings', { headers: { 'If-None-Match': etag } }); ok(lr.status === 304, 'unchanged library answers 304');
+
+    // dashboard
+    r = await j('GET', '/api/admin/library'); ok(r.s === 401, 'library admin needs auth');
+    r = await j('GET', '/api/admin/library', null, t); const songs = r.j.headings && r.j.headings.find((h) => h.name === 'Sikh Songs');
+    ok(r.s === 200 && r.j.count === 67 && r.j.shown === 66 && songs && songs.total === 1 && songs.shown === 0 && songs.defaultOn === false && songs.override === null, 'admin sees every heading with total and shown counts');
+    ok(r.j.sources.length === 1 && r.j.sources[0].credit === 'Source: SikhLive.com' && r.j.sources[0].count === 67 && r.j.artists.some((a) => a.name === 'Pop Singer' && a.shown === 0), 'admin sees artists and sources');
+    r = await j('PUT', '/api/admin/library', { kind: 'heading', name: 'Sikh Songs', value: true }); ok(r.s === 401, 'library switches need auth');
+    r = await j('PUT', '/api/admin/library', { kind: 'heading', name: 'Sikh Songs', value: true }, t); ok(r.s === 200 && r.j.shown === 67, 'switch a heading on');
+    r = await j('GET', '/api/library/track/' + by['s1.mp3'].id); ok(r.s === 200, 'switched-on heading is visible to the app');
+    r = await j('PUT', '/api/admin/library', { kind: 'artist', name: 'Pop Singer', value: false }, t); ok(r.j.shown === 66, 'an artist switch wins over its heading');
+    r = await j('GET', '/api/library/headings'); ok(!r.j.headings.some((h) => h.name === 'Sikh Songs'), 'a heading with no shown tracks is left out');
+    r = await j('PUT', '/api/admin/library', { kind: 'artist', name: 'Giani Ji', value: false }, t);
+    r = await j('GET', '/api/library/tracks?artist=giani-ji'); ok(r.j.total === 0, 'switched-off artist hidden from the app');
+    r = await j('PUT', '/api/admin/library', { kind: 'artist', name: 'Giani Ji', value: null }, t); ok(r.j.shown === 66 && !('Giani Ji' in r.j.settings.artists), 'null puts an artist back to the import default');
+    r = await j('PUT', '/api/admin/library', { kind: 'licence', name: 'Source: SikhLive.com', value: '  Written permission from SikhLive, 2026-10  ' }, t);
+    ok(r.s === 200 && r.j.sources[0].note === 'Written permission from SikhLive, 2026-10', 'licence note per source saved (trimmed)');
+    r = await j('GET', '/api/library/track/' + by['a1.mp3'].id); ok(r.j.license === 'Written permission from SikhLive, 2026-10', 'the source licence note reaches the app');
+    for (const [b, f] of [[{ kind: 'heading', name: 'Sikh Songs', value: 'yes' }, 'value'], [{ kind: 'nope', name: 'x', value: true }, 'kind'], [{ kind: 'artist', name: '', value: true }, 'name'], [{ kind: 'licence', name: 'x', value: 5 }, 'value']]) {
+      r = await j('PUT', '/api/admin/library', b, t); ok(r.s === 400 && r.j.field === f, `bad library switch rejected (${f})`);
+    }
+    p = imp([csv]); r = await j('GET', '/api/admin/library', null, t);
+    ok(p.status === 0 && r.j.settings.headings['Sikh Songs'] === true && r.j.settings.artists['Pop Singer'] === false && r.j.sources[0].note, 'switches and licence notes survive a re-import');
+    r = await j('GET', '/api/admin/stats', null, t); ok(r.j.library === 66, 'stats include the shown library count');
+
+    // A hand-edited file with a bad link is refused; the last good library keeps being served.
+    const badLib = { ...stored, tracks: [...stored.tracks, { ...stored.tracks[0], id: 'abcdefabcdef', url: 'https://evil.example/x.mp3' }] };
+    await new Promise((res) => setTimeout(res, 50));
+    fs.writeFileSync(path.join(dir, 'library.json'), JSON.stringify(badLib));
+    r = await j('GET', '/api/library/tracks?limit=1'); ok(r.j.total === 66, 'a library file with a bad link is not served');
+    r = await j('GET', '/api/admin/library', null, t); ok(/not allowed/.test(r.j.error), 'admin sees why the library file was refused');
+    r = await j('GET', '/api/content'); ok(!('library' in r.j) && !JSON.stringify(r.j).includes('sikhlive.com'), '/api/content stays light (no library in it)');
+    await j('PUT', '/api/admin/config', cfgL, t);
+  }
 
   // parse errors never echo the request body (it may hold a password)
   let raw = await fetch(base + '/api/admin/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: 'password=hunter2' });

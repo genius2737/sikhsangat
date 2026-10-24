@@ -1,7 +1,10 @@
 // Pure helpers for the Listen feature (no React, no native modules), so they run under plain Node tests.
-// Every playable URL comes from the admin dashboard (content.radio / content.kirtan); nothing is bundled.
+// Every playable URL comes from the admin dashboard (content.radio / content.kirtan) or the Library (SikhLive.com links
+// from the backend); nothing is bundled and nothing is downloaded, each link is streamed.
 
-export type ListenKind = 'radio' | 'kirtan';
+// 'library' tracks play like kirtan recordings (seekable, resumable); only radio is live.
+export type ListenKind = 'radio' | 'kirtan' | 'library';
+export const isRecording = (kind: ListenKind) => kind !== 'radio';
 
 export type ListenItem = {
   key: string; // `${kind}:${id}`, stable across content refreshes
@@ -13,6 +16,8 @@ export type ListenItem = {
   note: string;
   url: string;
   license: string;
+  page?: string; // library: the track's page on SikhLive.com, offered when the link is dead
+  credit?: string; // library: "Source: SikhLive.com"
 };
 
 export const ALL = 'All';
@@ -38,8 +43,8 @@ export function toItems(kind: ListenKind, rows: unknown): ListenItem[] {
   return rows.map((r, i) => toItem(kind, r, i)).filter((x): x is ListenItem => !!x);
 }
 
-// One line under the title: artist · theme for kirtan, the admin's note for radio.
-export const subtitle = (it: ListenItem) => (it.kind === 'radio' ? it.note || 'Live radio' : [it.artist, it.theme].filter(Boolean).join(' · ') || 'Kirtan');
+// One line under the title: artist · theme for kirtan (artist · album for the library), the admin's note for radio.
+export const subtitle = (it: ListenItem) => (it.kind === 'radio' ? it.note || 'Live radio' : [it.artist, it.theme].filter(Boolean).join(' · ') || (it.kind === 'library' ? 'Library' : 'Kirtan'));
 
 // Distinct non-empty values, sorted, for the filter pills.
 export const facet = (items: ListenItem[], field: 'theme' | 'artist') =>
@@ -48,6 +53,12 @@ export const facet = (items: ListenItem[], field: 'theme' | 'artist') =>
 export function filterKirtan(items: ListenItem[], { query = '', theme = ALL, artist = ALL }: { query?: string; theme?: string; artist?: string }) {
   const q = query.trim().toLowerCase();
   return items.filter((i) => (theme === ALL || i.theme === theme) && (artist === ALL || i.artist === artist) && (!q || i.title.toLowerCase().includes(q)));
+}
+
+// The item `step` places away from `key` in the queue (1 next, -1 previous), or null at either end or when `key` isn't in it.
+export function queueStep(queue: ListenItem[], key: string | null | undefined, step: 1 | -1): ListenItem | null {
+  const i = key ? queue.findIndex((q) => q.key === key) : -1;
+  return i >= 0 ? queue[i + step] ?? null : null;
 }
 
 // ---------- player state ----------
@@ -74,6 +85,9 @@ export const phaseLabel: Record<Phase, string> = {
 // Native errors are technical; show a plain message and keep the detail for the small print.
 export function friendlyError(raw: string | null | undefined, kind: ListenKind) {
   const r = (raw || '').toLowerCase();
+  const network = /network|internet|offline|host|resolve|connect|timed out|unreachable/.test(r);
+  // Library: anything but a connection problem means the SikhLive link is dead or moved; the player offers the original page.
+  if (kind === 'library') return network ? "You're offline or the connection dropped. Check your internet and try again. Tracks saved for offline still play." : 'This track is not available. Try the original page on SikhLive.com.';
   const what = kind === 'radio' ? 'This stream' : 'This recording';
   if (r === 'timeout') return `${what} didn't start. The link may be down, or it may not be a direct audio link.`;
   if (/network|internet|offline|host|resolve|connect|timed out|unreachable/.test(r)) return `${what} couldn't be reached. Check your internet connection and try again.`;
@@ -98,7 +112,7 @@ export function parseSaved(raw: string | null): Saved {
   try {
     const v = raw ? JSON.parse(raw) : null;
     const l = v && v.last;
-    const last = l && typeof l.key === 'string' && (l.kind === 'radio' || l.kind === 'kirtan') && typeof l.title === 'string'
+    const last = l && typeof l.key === 'string' && (l.kind === 'radio' || l.kind === 'kirtan' || l.kind === 'library') && typeof l.title === 'string'
       ? { key: l.key, kind: l.kind as ListenKind, title: l.title, subtitle: typeof l.subtitle === 'string' ? l.subtitle : '', at: Number(l.at) || 0 }
       : null;
     const tab = v && (v.tab === 'radio' || v.tab === 'kirtan') ? (v.tab as ListenKind) : null;
