@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {
   EMPTY_STATE, FILE_FORMAT, MAX_PEOPLE, TERMS, addNote, addRelative, autoCollapse, backupFileName, canAddParent, childrenOf, cleanDate, cleanTree,
   createTree, displayName, exportTree, indexTree, isAncestor, layout, lifeYears, link, linkCandidates, parseImport, parseState, printHtml,
-  relationsFrom, removeNote, removePerson, searchPeople, siblingsOf, toggleCollapsed, unlinkSpouse, updatePerson,
+  relationsFrom, removeNote, removePerson, searchPeople, siblingsOf, toggleCollapsed, unlinkSpouse, updatePerson, visibleSlice,
 } from './logic.ts';
 
 let n = 0;
@@ -328,6 +328,22 @@ test('a tree of 500 people lays out quickly and folds down to a small visible pa
   assert.equal(r.size, 500);
   assert.ok(performance.now() - s < 200, 'relation names for 500 people');
   assert.deepEqual(autoCollapse(createTree('s', { name: 'S' })), [], 'small trees stay open');
+});
+
+test('only the cards near the screen are drawn in a wide generation', () => {
+  // 300 cards 100 wide with 10 between: card i spans i*110 .. i*110+100
+  assert.deepEqual(visibleSlice(300, 0, 100, 10, 0, 500), [0, 5]);
+  assert.deepEqual(visibleSlice(300, 0, 100, 10, 1000, 2000), [9, 19], 'card 8 ends at 980, card 19 starts at 2090');
+  assert.deepEqual(visibleSlice(300, 0, 100, 10, 985, 990), [0, 0], 'the gap between two cards');
+  assert.deepEqual(visibleSlice(3, 5000, 100, 10, 0, 1000), [0, 0], 'a group off to the right');
+  assert.deepEqual(visibleSlice(3, 0, 100, 10, 5000, 6000), [0, 0], 'a group off to the left');
+  assert.deepEqual(visibleSlice(300, 50, 100, 10, -1000, 99999), [0, 300]);
+  // A 500-person tree with every branch open: its widest row draws a screenful, not every card.
+  const t = bigTree(500);
+  const widest = Math.max(...layout(t, t.rootId, []).rows.map((r) => r.groups.reduce((s, g) => s + g.members.length, 0)));
+  assert.ok(widest > 300);
+  const [a, b] = visibleSlice(widest, 16, 132, 8, 0, 3 * 400);
+  assert.ok(b - a <= 10, `drew ${b - a} of ${widest}`);
 });
 
 // ---------- search ----------

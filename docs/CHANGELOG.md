@@ -8,10 +8,10 @@ Build your own family tree on the phone, from one person down through any number
 - **Rules**: at most two parents, no loops (nobody can be their own ancestor), several spouses, one known parent allowed, siblings worked out from parents (a parent with no name joins them when none is known).
 - **Relation names**: dada, dadi, nana, nani, taya/chacha (by birth year), bua, mama, masi, their spouses, cousins, nephews and nieces, grandchildren, in-laws and step family, in Gurmukhi and Roman letters with an English path, from any person's point of view. All marked for review by a Punjabi speaker.
 - **Backup**: save a backup file (JSON, no photos) through the share sheet or a download, open one back as a new tree (checked and repaired), print or save a PDF (`expo-print`). Phones are left off the printed page unless switched on. No cloud.
-- **Big trees**: rows are virtualised; trees over 80 people open with deep branches folded. Tested with 500 people.
+- **Big trees**: rows are virtualised and a wide generation draws only the cards near the screen (`feature/family-tree-visible`); trees over 80 people open with deep branches folded. Tested with 500 people.
 - **Dependencies**: `expo-image-picker` (gallery only; camera and microphone permissions blocked), `expo-document-picker`, `expo-sharing`, `expo-print`, installed with `npx expo install`.
 - **Backend and dashboard**: `feat_familytree` switch in App settings with a description. No server data: the backend never sees a tree.
-- **Tests**: `src/familytree/logic.test.mjs` (`npm run test:familytree`, 26 tests: relation rules, loop prevention, relation names, layout and folding, 500 people, search, import and export, saved data, printable page). `backend/test.js` checks the switch is off and not MVP.
+- **Tests**: `src/familytree/logic.test.mjs` (`npm run test:familytree`, 27 tests: relation rules, loop prevention, relation names, layout and folding, 500 people, search, import and export, saved data, printable page). `backend/test.js` checks the switch is off and not MVP.
 - **Not verified**: pinch zoom, gallery, share sheet, PDF and file opening on a real Android phone or iPhone. The relation names need a Punjabi speaker.
 
 ## Learn Punjabi: levels and bubble games (`feature/punjabi-games`)

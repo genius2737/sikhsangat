@@ -5,11 +5,14 @@ import { Ionicons } from '@expo/vector-icons';
 import { IconName, MIN_TOUCH, radius, type } from '@/ui';
 import { BigButton, cardWidth, FamilyGate, Field, Notice, NotFound, PersonCard, relationText, SwitchRow, T } from '@/familytree/components';
 import { currentTree, useFamily, useLook, type Look } from '@/familytree/hooks';
-import { autoCollapse, displayName, indexTree, layout, lifeYears, relationsFrom, searchPeople, toggleCollapsed, type Index, type Relation, type Row, type Tree } from '@/familytree/logic';
+import {
+  autoCollapse, displayName, indexTree, layout, lifeYears, relationsFrom, searchPeople, toggleCollapsed, visibleSlice, type Index, type Relation, type Row, type Tree,
+} from '@/familytree/logic';
 import { printTree, saveBackup } from '@/familytree/files';
 import { S } from '@/familytree/strings';
 
 const GAP = 8, GROUP_PAD = 8, GROUP_GAP = 14, SIDE = 16;
+const groupWidth = (n: number, cw: number) => n * cw + (n - 1) * GAP + GROUP_PAD * 2 + 2; // cards, gaps, padding, 1px border each side
 const ZOOMS = [0.6, 0.75, 0.9, 1, 1.15, 1.35, 1.6];
 const FOLD_OVER = 80; // trees bigger than this open with big branches folded
 const autoFolded = new Set<string>(); // once per tree per app start, so "Open all branches" sticks
@@ -30,6 +33,8 @@ function TreeView() {
   const [panel, setPanel] = useState(false);
   const [msg, setMsg] = useState<{ text: string; bad?: boolean }>({ text: '' });
   const [height, setHeight] = useState(0);
+  // Sideways scroll position in half-screen steps, so cards are swapped in and out only now and then.
+  const [band, setBand] = useState(0);
 
   // Big trees open with branches folded, so only a part is drawn.
   useEffect(() => {
@@ -75,10 +80,11 @@ function TreeView() {
   if (!tree || !L || !idx) return <NotFound />;
 
   const cw = cardWidth(zoom, look.scale);
-  const groupW = (n: number) => n * cw + (n - 1) * GAP + GROUP_PAD * 2 + 2;
-  const rowW = (r: Row) => r.groups.reduce((s, g) => s + groupW(g.members.length), 0) + (r.groups.length - 1) * GROUP_GAP + SIDE * 2;
+  const rowW = (r: Row) => r.groups.reduce((s, g) => s + groupWidth(g.members.length, cw), 0) + (r.groups.length - 1) * GROUP_GAP + SIDE * 2;
   const contentW = Math.max(winW, ...L.rows.map(rowW));
   const step = (d: number) => { const i = ZOOMS.findIndex((z) => z >= zoom - 0.001); setZoom(ZOOMS[Math.min(ZOOMS.length - 1, Math.max(0, (i < 0 ? 3 : i) + d))]); };
+  const half = winW / 2;
+  const left = band * half - winW, right = band * half + 2 * winW; // a screen either side of what shows
   const me = displayName(tree.people[tree.meId]) || S.unknownName;
   const run = async (f: () => Promise<void>, ok: string) => {
     setMsg({ text: '' });
@@ -134,17 +140,19 @@ function TreeView() {
         <View style={{ flex: 1 }} onLayout={(e) => setHeight(e.nativeEvent.layout.height)} {...responder.panHandlers}>
           <T muted size={12} style={{ paddingHorizontal: SIDE, paddingTop: 4 }}>{S.pinchHint}</T>
           {height > 0 ? (
-            <ScrollView horizontal showsHorizontalScrollIndicator>
+            <ScrollView horizontal showsHorizontalScrollIndicator scrollEventThrottle={100}
+              onScroll={(e) => { const b = Math.floor(e.nativeEvent.contentOffset.x / half); setBand((x) => (x === b ? x : b)); }}>
               <FlatList
                 style={{ width: contentW, height: height - 20 }}
                 contentContainerStyle={{ paddingBottom: 64 }}
                 data={L.rows}
+                extraData={band}
                 keyExtractor={(r) => String(r.gen)}
                 initialNumToRender={3}
                 windowSize={5}
                 maxToRenderPerBatch={2}
                 renderItem={({ item }) => (
-                  <RowView row={item} tree={tree} idx={idx} rels={rels} zoom={zoom} look={look} hiddenUnder={L.hiddenUnder} onPress={openPerson} onToggle={toggle} />
+                  <RowView row={item} tree={tree} idx={idx} rels={rels} zoom={zoom} look={look} hiddenUnder={L.hiddenUnder} onPress={openPerson} onToggle={toggle} left={left} right={right} />
                 )}
               />
             </ScrollView>
@@ -169,26 +177,38 @@ function Tool({ icon, label, onPress, look, disabled }: { icon: IconName; label:
   );
 }
 
-const RowView = memo(function RowView({ row, tree, idx, rels, zoom, look, hiddenUnder, onPress, onToggle }: {
+const RowView = memo(function RowView({ row, tree, idx, rels, zoom, look, hiddenUnder, onPress, onToggle, left, right }: {
   row: Row; tree: Tree; idx: Index; rels: Map<string, Relation>; zoom: number; look: Look; hiddenUnder: Map<string, number>;
-  onPress: (id: string) => void; onToggle: (id: string) => void;
+  onPress: (id: string) => void; onToggle: (id: string) => void; left: number; right: number;
 }) {
   const { t } = look;
   const names = (ids: string[]) => ids.map((x) => displayName(tree.people[x]) || S.unknownName).join(' & ');
+  const cw = cardWidth(zoom, look.scale);
+  // Cards far to the side become spacers of the same width (see visibleSlice).
+  let x = SIDE, skipped = false;
+  const slices = row.groups.map((g) => {
+    const s = visibleSlice(g.members.length, x + 1 + GROUP_PAD, cw, GAP, left, right);
+    x += groupWidth(g.members.length, cw) + GROUP_GAP;
+    if (s[1] - s[0] < g.members.length) skipped = true;
+    return s;
+  });
+  const spacer = (k: number, key: string) => (k > 0 ? <View key={key} style={{ width: k * cw + (k - 1) * GAP }} /> : null);
   return (
     <View style={{ paddingHorizontal: SIDE, paddingTop: 10 }}>
       {row.apart ? <Text style={[type.heading, { color: t.ink, fontSize: look.fs(16), marginTop: 10 }]}>{S.notLinked}</Text> : null}
       <Text accessibilityRole="header" style={[type.overline, { color: look.sub, fontSize: look.fs(11), marginBottom: 6 }]}>{S.generation(row.gen + 1).toUpperCase()}</Text>
-      <View style={{ flexDirection: 'row', gap: GROUP_GAP, alignItems: 'flex-start' }}>
-        {row.groups.map((g) => (
+      <View style={{ flexDirection: 'row', gap: GROUP_GAP, alignItems: 'flex-start', minHeight: skipped ? Math.round(150 * zoom * look.scale) + MIN_TOUCH : undefined }}>
+        {row.groups.map((g, gi) => (
           <View key={g.key} style={{ borderWidth: 1, borderStyle: g.parents.length ? 'dashed' : 'solid', borderColor: g.parents.length ? look.line : 'transparent', borderRadius: radius.chip, padding: GROUP_PAD }}>
             {g.parents.length ? <Text numberOfLines={1} style={[type.small, { color: look.sub, fontSize: look.fs(12) * zoom, marginBottom: 4, maxWidth: g.members.length * cardWidth(zoom, look.scale) }]}>{S.childrenOf(names(g.parents))}</Text> : null}
             <View style={{ flexDirection: 'row', gap: GAP }}>
-              {g.members.map((m) => (
+              {spacer(slices[gi][0], 'before')}
+              {g.members.slice(slices[gi][0], slices[gi][1]).map((m) => (
                 <PersonCard key={m.id} p={tree.people[m.id]} rel={rels.get(m.id)} zoom={zoom} look={look} spouse={m.spouse}
                   folded={tree.collapsed.includes(m.id) ? hiddenUnder.get(m.id) ?? 0 : undefined} hasChildren={(idx.children.get(m.id)?.length ?? 0) > 0}
                   onPress={onPress} onToggle={onToggle} />
               ))}
+              {spacer(g.members.length - slices[gi][1], 'after')}
             </View>
           </View>
         ))}

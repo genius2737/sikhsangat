@@ -410,6 +410,16 @@ export function layout(t: Tree, rootId = t.rootId, collapsed = t.collapsed, idx 
   return { rows, visible: gen.size, gen, hiddenUnder };
 }
 
+// A wide generation can hold hundreds of cards, so only those near the screen are drawn. Cards of width `w` with
+// `gap` between them start at `x0`; returns [from, to) of the cards that overlap left..right, or [0, 0] for none.
+// The others are replaced by spacers of the same width, so the scroll width and every position stay the same.
+export function visibleSlice(count: number, x0: number, w: number, gap: number, left: number, right: number): [number, number] {
+  const step = w + gap;
+  const from = Math.max(0, Math.floor((left - x0 - w) / step) + 1);
+  const to = Math.min(count, Math.ceil((right - x0) / step));
+  return from < to ? [from, to] : [0, 0];
+}
+
 // For big trees: fold branches from the deepest generation up until at most `limit` people show.
 export function autoCollapse(t: Tree, rootId = t.rootId, limit = 80): string[] {
   const idx = indexTree(t);
