@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import {
   DEFAULT_CREDIT, PAGE_SIZE, albumLabel, appendPage, artistDetail, filterArtists, hasMore, parseAlbums, parseArtists, parseBaniTracks, parseHeadings,
-  parseSavedTracks, parseTrack, parseTracks, savedFileName, toListenItem, tracksQuery, withSaved, withoutSaved,
+  baniTag, parseSavedTracks, parseTrack, parseTracks, savedBaniTracks, savedFileName, savedWordsName, toListenItem, tracksQuery, withSaved, withoutSaved,
 } from './logic.ts';
 import { friendlyError, isRecording, parseSaved, queueStep, subtitle } from '../listen/logic.ts';
 
@@ -107,6 +107,37 @@ test('saved-for-offline list: parse, add (newest first, once), remove, safe file
   assert.deepEqual(withoutSaved([a, b], 'aaaaaaaaaaaa').map((s) => s.id), ['bbbbbbbbbbbb']);
   assert.equal(savedFileName('0123456789ab'), '0123456789ab.mp3');
   assert.equal(savedFileName('../../etc'), 'ec.mp3'); // no path separators can get through
+});
+
+test('saved-for-offline word timings: kept beside the audio, listed with it, safe names, gone with the track', () => {
+  const dir = 'file:///doc/library-audio/';
+  const a = { ...parseTrack(track('aaaaaaaaaaaa')), file: dir + 'aaaaaaaaaaaa.mp3', savedAt: 1, words: dir + 'aaaaaaaaaaaa.words.json', bani: 4 };
+  const old = { ...parseTrack(track('cccccccccccc')), file: dir + 'cccccccccccc.mp3', savedAt: 3 }; // saved before timings were kept
+  const raw = JSON.stringify([
+    a, old,
+    { ...a, id: 'bbbbbbbbbbbb', words: 'https://elsewhere/b.json', bani: 4 }, // timings must be a local file
+    { ...a, id: 'dddddddddddd', bani: 'x' },
+  ]);
+  const list = parseSavedTracks(raw);
+  assert.deepEqual(list.map((s) => [s.id, s.words, s.bani]), [
+    ['aaaaaaaaaaaa', dir + 'aaaaaaaaaaaa.words.json', 4], ['cccccccccccc', '', null], ['bbbbbbbbbbbb', '', null], ['dddddddddddd', dir + 'aaaaaaaaaaaa.words.json', null],
+  ]);
+  assert.equal(savedWordsName('0123456789ab'), '0123456789ab.words.json');
+  assert.equal(savedWordsName('../../etc'), 'ec.words.json'); // same rule as the audio: no path separators
+  assert.equal(savedWordsName('aaaaaaaaaaaa').replace('.words.json', ''), savedFileName('aaaaaaaaaaaa').replace('.mp3', '')); // same stem
+  // The reader's bar without internet: saved tracks that have timings for that bani, nothing else.
+  assert.deepEqual(savedBaniTracks(list, 4).map((s) => s.id), ['aaaaaaaaaaaa']);
+  assert.deepEqual(savedBaniTracks(list, 2), []);
+  assert.deepEqual(savedBaniTracks(withoutSaved(list, 'aaaaaaaaaaaa'), 4), []); // deleting the track takes its timings off the list
+  assert.equal(toListenItem(list[0], list[0].file).url, list[0].file);
+});
+
+test('baniTag: the bani a timings file follows, from the alignment job tag only', () => {
+  assert.equal(baniTag({ bani_or_shabad: 'Jaap Sahib (jaap saahib) [BaniDB bani 4]' }), 4);
+  assert.equal(baniTag({ bani_or_shabad: 'Shabad 747 [BaniDB shabad 747]' }), null);
+  assert.equal(baniTag({ bani_or_shabad: 'Anand Sahib' }), null);
+  assert.equal(baniTag({ bani_or_shabad: 'x [BaniDB bani 0]' }), null);
+  assert.equal(baniTag(null), null);
 });
 
 test('last played library track survives a restart', () => {

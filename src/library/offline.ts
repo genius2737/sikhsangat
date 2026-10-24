@@ -1,11 +1,14 @@
 // "Save for offline": downloads one track to this phone only when the person taps it, so it plays without internet.
-// Files live in the app's document folder (library-audio/<id>.mp3); the list of saved tracks is in AsyncStorage.
-// Nothing is bundled in the app package. Not offered in the web preview (no file system there).
+// Files live in the app's document folder: library-audio/<id>.mp3 and, when the track has word timings, its
+// library-audio/<id>.words.json beside it, so the words still light up offline. The list of saved tracks is in
+// AsyncStorage. Nothing is bundled in the app package. Not offered in the web preview (no file system there).
 import { useSyncExternalStore } from 'react';
 import { Platform } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Directory, File, Paths } from 'expo-file-system';
-import { parseSavedTracks, savedFileName, withSaved, withoutSaved, type LibraryTrack, type SavedTrack } from './logic';
+import { baniTag, parseSavedTracks, savedFileName, savedWordsName, withSaved, withoutSaved, type LibraryTrack, type SavedTrack } from './logic';
+import { parseSavedWords, parseWords, type WordTimings } from './wordsync';
+import { getJson, wordsPath } from './api';
 
 export const OFFLINE_SUPPORTED = Platform.OS !== 'web';
 const KEY = 'sangat-saathi:library:saved:v1';
@@ -18,17 +21,36 @@ const subscribe = (l: () => void) => { listeners.add(l); return () => { listener
 const persist = () => AsyncStorage.setItem(KEY, JSON.stringify(state.saved)).catch(() => {});
 
 const folder = () => new Directory(Paths.document, 'library-audio');
+const exists = (uri: string) => { try { return !!uri && new File(uri).exists; } catch { return false; } };
+const remove = (uri: string) => { try { const f = new File(uri); if (f.exists) f.delete(); } catch {} };
 
-// Loaded once at start. Entries whose file is gone (cleared by the system or the person) are dropped.
+// Loaded once at start. Entries whose audio is gone (cleared by the system or the person) are dropped; a timings file
+// that is gone is forgotten and the track just plays without highlighting.
 let loaded = false;
+let ready: Promise<void> = Promise.resolve();
 function ensureLoaded() {
   if (loaded || !OFFLINE_SUPPORTED) return;
   loaded = true;
-  AsyncStorage.getItem(KEY).then((raw) => {
-    const saved = parseSavedTracks(raw).filter((s) => { try { return new File(s.file).exists; } catch { return false; } });
+  ready = AsyncStorage.getItem(KEY).then((raw) => {
+    const saved = parseSavedTracks(raw).filter((s) => exists(s.file)).map((s) => (s.words && !exists(s.words) ? { ...s, words: '', bani: null } : s));
     set({ saved });
     persist();
   }).catch(() => {});
+}
+
+// Writes the timings next to the audio. The server's answer is checked first, so a bad one is never kept.
+function writeWords(id: string, raw: unknown): { words: string; bani: number | null } | null {
+  if (!parseWords(raw, id)) return null;
+  try {
+    const dir = folder();
+    if (!dir.exists) dir.create({ intermediates: true, idempotent: true });
+    const f = new File(dir, savedWordsName(id));
+    if (!f.exists) f.create();
+    f.write(JSON.stringify(raw));
+    return { words: f.uri, bani: baniTag(raw) };
+  } catch {
+    return null;
+  }
 }
 
 export async function saveForOffline(t: LibraryTrack) {
@@ -39,7 +61,9 @@ export async function saveForOffline(t: LibraryTrack) {
     const dir = folder();
     if (!dir.exists) dir.create({ intermediates: true, idempotent: true });
     const file = await File.downloadFileAsync(t.url, new File(dir, savedFileName(t.id)), { idempotent: true });
-    set({ saved: withSaved(state.saved, { ...t, file: file.uri, savedAt: Date.now() }) });
+    // Timings are optional: most tracks have none, and the audio is still worth keeping if this request fails.
+    const words = await getJson(wordsPath(t.id)).then((raw) => writeWords(t.id, raw), () => null);
+    set({ saved: withSaved(state.saved, { ...t, file: file.uri, savedAt: Date.now(), words: words?.words ?? '', bani: words?.bani ?? null }) });
     persist();
   } catch {
     set({ failed: { ...state.failed, [t.id]: true } });
@@ -51,9 +75,39 @@ export async function saveForOffline(t: LibraryTrack) {
 
 export function deleteOffline(id: string) {
   const s = state.saved.find((x) => x.id === id);
-  if (s) { try { const f = new File(s.file); if (f.exists) f.delete(); } catch {} }
+  if (s) { remove(s.file); remove(s.words); }
   set({ saved: withoutSaved(state.saved, id) });
   persist();
+}
+
+const update = (id: string, change: Partial<SavedTrack>) => {
+  set({ saved: state.saved.map((x) => (x.id === id ? { ...x, ...change } : x)) });
+  persist();
+};
+
+// A saved track's timings, read from the phone (null: not saved, none kept, damaged, or the web preview).
+export async function readSavedWords(id: string): Promise<WordTimings | null> {
+  if (!OFFLINE_SUPPORTED) return null;
+  ensureLoaded();
+  await ready;
+  const uri = state.saved.find((x) => x.id === id)?.words;
+  if (!uri) return null;
+  try { return parseSavedWords(await new File(uri).text(), id); } catch { return null; }
+}
+
+// Fresh timings from the server for a saved track: kept with it (a track saved before it had timings gets them now).
+export function keepWords(id: string, raw: unknown) {
+  if (!OFFLINE_SUPPORTED || !state.saved.some((x) => x.id === id)) return;
+  const w = writeWords(id, raw);
+  if (w) update(id, w);
+}
+
+// The server no longer has timings for this track (or they were hidden in the dashboard): forget the saved copy.
+export function dropSavedWords(id: string) {
+  const s = state.saved.find((x) => x.id === id);
+  if (!OFFLINE_SUPPORTED || !s?.words) return;
+  remove(s.words);
+  update(id, { words: '', bani: null });
 }
 
 export function useOffline() {

@@ -288,6 +288,20 @@ function runOtherTests() {
       for (const bad of ['0', 'x', '12345', '-1']) { r = await j('GET', `/api/library/bani/${bad}/tracks`); ok(r.s === 400 && r.j.field === 'baniId', `bad bani id rejected: ${bad}`); }
       r = await j('GET', '/api/library/bani/2/x'); ok(r.s === 404, 'other bani paths are 404');
       ok(L.baniIdOf('Test [BaniDB shabad 2]') === null && L.baniIdOf('ਜਾਪੁ ਸਾਹਿਬ (jaap saahib)') === 4 && L.baniIdOf('') === null, 'baniIdOf: tag, name list, shabads are no bani');
+      // Dasam Granth banis: page numbers as ang, BaniDB's running counter as line, some lines without either
+      const dasam = (tag) => wd(a1, { bani_or_shabad: tag, sequence: [{ ang: 1, line: 74212, words: [{ w: 'aa', start: 1, end: 1.4, conf: -0.3, sung: true }] }, { ang: null, line: null, words: [{ w: 'bb', start: 2, end: 2.5, conf: -0.4, sung: true }] }] });
+      await put(a1, dasam('ਜਾਪੁ ਸਾਹਿਬ (jaap saahib) [BaniDB bani 4]'));
+      r = await j('GET', `/api/library/track/${a1}/words`); ok(r.s === 200 && r.j.sequence[0].line === 74212 && r.j.sequence[1].ang === null, 'Dasam timings served with their own numbers and a line without any');
+      r = await j('GET', '/api/library/bani/4/tracks'); ok(r.j.length === 1 && r.j[0].id === a1, 'Jaap Sahib tracks listed (bani 4)');
+      for (const [tag, id] of [['ਤ੍ਵ ਪ੍ਰਸਾਦਿ ਸਵੱਯੇ (ਸ੍ਰਾਵਗ ਸੁੱਧ) (tavai prasaadh sava\'ye)', 6], ['ਤ੍ਵ ਪ੍ਰਸਾਦਿ ਸਵੱਯੇ (ਦੀਨਨ ਕੀ)', 7], ['ਬੇਨਤੀ ਚੌਪਈ ਸਾਹਿਬ', 9], ['ਚੌਪਈ ਸਾਹਿਬ (chaupai)', 9], ['ਰਹਰਾਸਿ ਸਾਹਿਬ (raharaas saahib)', 21], ['Benti Chaupai [BaniDB bani 9]', 9]]) {
+        await put(a1, dasam(tag));
+        r = await j('GET', `/api/library/bani/${id}/tracks`); ok(r.j.length === 1 && r.j[0].id === a1, `bani ${id} tracks listed for "${tag}"`);
+      }
+      ok(L.baniIdOf('ਤ੍ਵ ਪ੍ਰਸਾਦਿ ਸਵੱਯੇ') === null && L.baniIdOf('ਜਾਪੁ ਸਾਹਿਬਾਨ') === null, 'baniIdOf: a name that is not exactly one bani is none (no guessing between the two Savaiye sets)');
+      await put(s1, dasam('Test [BaniDB bani 9]'));
+      r = await j('GET', '/api/library/bani/9/tracks'); ok(r.j.length === 1 && r.j[0].id === a1, 'Dasam bani: a switched-off track is still left out');
+      fs.unlinkSync(path.join(wdir, a1 + '.json'));
+      r = await j('GET', '/api/library/bani/9/tracks'); ok(r.j.length === 0, 'Dasam bani: no words file, no track');
       fs.unlinkSync(path.join(wdir, a2 + '.json')); await put(a1, wd(a1)); await put(s1, wd(s1));
       for (const [b, f] of [[{ kind: 'words', name: 'nope', value: false }, 'name'], [{ kind: 'words', name: a1, value: 'no' }, 'value']]) {
         r = await j('PUT', '/api/admin/library', b, t); ok(r.s === 400 && r.j.field === f, `bad timings switch rejected (${f})`);

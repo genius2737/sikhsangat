@@ -90,13 +90,21 @@ export const plural = (n: number, one: string, many = one + 's') => `${n.toLocal
 export const artistDetail = (a: LibraryArtist) => `${plural(a.count, 'track')}${a.albums > 1 ? ` - ${plural(a.albums, 'album')}` : ''}`;
 
 // ---------- saved for offline ----------
-export type SavedTrack = LibraryTrack & { file: string; savedAt: number };
+// file: the audio. words: its word timings (the JSON from /api/library/track/:id/words), '' when the track has none.
+// bani: the BaniDB bani those timings follow, so the reader's audio bar can offer the track without internet.
+export type SavedTrack = LibraryTrack & { file: string; savedAt: number; words: string; bani: number | null };
+
+const localUri = (v: unknown) => { const s = str(v); return /^file:\/\/\S+$/i.test(s) ? s : ''; };
+const baniNum = (v: unknown) => (typeof v === 'number' && Number.isInteger(v) && v > 0 && v < 10000 ? v : null);
 
 export function parseSavedTracks(raw: string | null): SavedTrack[] {
   try {
     const v = raw ? JSON.parse(raw) : [];
     return list(v)
-      .map((s) => { const t = parseTrack(s); const file = str(s.file); return t && /^file:\/\/\S+$/i.test(file) ? { ...t, file, savedAt: num(s.savedAt) } : null; })
+      .map((s) => {
+        const t = parseTrack(s), file = localUri(s.file), words = localUri(s.words);
+        return t && file ? { ...t, file, savedAt: num(s.savedAt), words, bani: words ? baniNum(s.bani) : null } : null;
+      })
       .filter((x): x is SavedTrack => !!x);
   } catch {
     return [];
@@ -107,5 +115,15 @@ export function withSaved(saved: SavedTrack[], s: SavedTrack): SavedTrack[] {
   return [s, ...saved.filter((x) => x.id !== s.id)];
 }
 export const withoutSaved = (saved: SavedTrack[], id: string) => saved.filter((x) => x.id !== id);
-// Local file name for a track: the id is 12 hex characters, so it is always a safe name.
-export const savedFileName = (id: string) => `${id.replace(/[^0-9a-f]/gi, '')}.mp3`;
+// Local file names for a track: the id is 12 hex characters, so they are always safe names.
+const safeId = (id: string) => id.replace(/[^0-9a-f]/gi, '');
+export const savedFileName = (id: string) => `${safeId(id)}.mp3`;
+export const savedWordsName = (id: string) => `${safeId(id)}.words.json`;
+// The bani a timings file follows, from the alignment job's "[BaniDB bani N]" tag (shabads and untagged files: null).
+export function baniTag(raw: unknown): number | null {
+  const m = /\[BaniDB bani (\d{1,4})\]/i.exec(str(obj(raw).bani_or_shabad));
+  return m ? baniNum(Number(m[1])) : null;
+}
+// Saved tracks with timings for one bani: the reader's audio bar uses them when the server can't be reached.
+export const savedBaniTracks = (saved: SavedTrack[], baniId: number): LibraryTrack[] =>
+  saved.filter((s) => s.words && s.bani === baniId);

@@ -1,33 +1,18 @@
 // Library data from the backend, one small request at a time: headings, then a heading's artists, then an artist's
 // albums, then tracks 50 at a time. Answers are kept in memory for this session, so going back costs no data.
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { API_URL } from '@/content';
 import {
   MIN_SEARCH, PAGE_SIZE, appendPage, hasMore, parseAlbums, parseArtists, parseBaniTracks, parseHeadings, parseTracks, tracksQuery,
   type LibraryAlbum, type LibraryArtist, type LibraryHeading, type LibraryTrack,
 } from './logic';
 import { parseWords, type WordTimings } from './wordsync';
-
-const TIMEOUT_MS = 12000;
+import { HttpError, getJson, wordsPath } from './api';
+import { dropSavedWords, keepWords, readSavedWords } from './offline';
 
 // loading: first answer pending. offline: no connection (or no server in this build). error: the server answered badly.
 export type Load = 'loading' | 'ready' | 'offline' | 'error';
 
-class HttpError extends Error { constructor(public status: number) { super(String(status)); } }
-
-async function getJson(path: string): Promise<unknown> {
-  if (!API_URL) throw new TypeError('no server');
-  const ctl = new AbortController();
-  const timer = setTimeout(() => ctl.abort(), TIMEOUT_MS);
-  try {
-    const r = await fetch(`${API_URL}/api/library/${path}`, { signal: ctl.signal });
-    if (!r.ok) throw new HttpError(r.status);
-    return await r.json();
-  } finally {
-    clearTimeout(timer);
-  }
-}
-// fetch rejects with a TypeError (or an abort) when there is no connection; an HttpError means the server answered.
+// An HttpError means the server answered; anything else means no connection.
 const loadOf = (e: unknown): Load => (e instanceof HttpError ? 'error' : 'offline');
 
 const cache = new Map<string, unknown>();
@@ -118,19 +103,32 @@ const NO_TRACKS: LibraryTrack[] = [];
 export const useBaniTracks = (baniId: number | null) =>
   useGet(baniId ? `bani/${baniId}/tracks` : null, parseBaniTracks, NO_TRACKS);
 
-// Word timings for the track that is playing (null: none). A 404 (no timings, or hidden in the dashboard) is kept for
-// the session; no connection is not, so the next play asks again. Either way the player just shows no text.
+// Word timings for the track that is playing (null: none). A track saved for offline has its own copy, shown at once and
+// kept whenever the server can't be reached (no internet); the server's answer, when it comes, wins. A 404 (no timings,
+// or hidden in the dashboard) is kept for the session and removes the saved copy; no connection is not kept, so the
+// next play asks again. Either way the player just shows no text.
 const wordsCache = new Map<string, WordTimings | null>();
 export function useWords(id: string | null): WordTimings | null {
   const [tm, setTm] = useState<WordTimings | null>(() => (id && wordsCache.get(id)) || null);
   useEffect(() => {
     if (!id) { setTm(null); return; }
     if (wordsCache.has(id)) { setTm(wordsCache.get(id) ?? null); return; }
-    let live = true;
+    let live = true, fresh = false;
     setTm(null);
-    getJson(`track/${encodeURIComponent(id)}/words`).then(
-      (raw) => { const v = parseWords(raw, id); wordsCache.set(id, v); if (live) setTm(v); },
-      (e) => { if (e instanceof HttpError && e.status === 404) wordsCache.set(id, null); },
+    readSavedWords(id).then((v) => { if (live && !fresh && v) setTm(v); });
+    getJson(wordsPath(id)).then(
+      (raw) => {
+        const v = parseWords(raw, id);
+        fresh = true; wordsCache.set(id, v);
+        if (live) setTm(v);
+        if (v) keepWords(id, raw);
+      },
+      (e) => {
+        if (!(e instanceof HttpError && e.status === 404)) return;
+        fresh = true; wordsCache.set(id, null);
+        if (live) setTm(null);
+        dropSavedWords(id);
+      },
     );
     return () => { live = false; };
   }, [id]);

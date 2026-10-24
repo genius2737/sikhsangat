@@ -1,7 +1,8 @@
 // Audio inside the Bani reader: a compact bar (play/pause, seek, elapsed time, the SikhLive.com credit) for a Library
 // track that has word timings for this bani, and the word being sung lit in the reader's own text. Shown only when the
 // library is switched on and the server has a synced track for the bani; otherwise the reader is unchanged.
-// Plays through the app's one shared player (streamed from SikhLive.com, or the copy saved for offline).
+// Plays through the app's one shared player (streamed from SikhLive.com, or the copy saved for offline, which also keeps
+// its word timings, so the bar and the highlighting work without internet).
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -13,7 +14,7 @@ import SeekBar from '@/listen/SeekBar';
 import type { Verse } from '@/api/banidb';
 import { useBaniTracks, useWords } from './hooks';
 import { useOffline } from './offline';
-import { toListenItem, type LibraryTrack } from './logic';
+import { savedBaniTracks, toListenItem, type LibraryTrack } from './logic';
 import { estimateTime, matchVerses, readerFocus, readerWord } from './wordsync';
 
 const TICK_MS = 100;
@@ -34,7 +35,13 @@ const sameLit = (a: Lit, b: Lit) => a.focus === b.focus && (a.word === b.word ||
 
 export function useReaderAudio(baniId: number | null, verses: Verse[] | null): ReaderAudio {
   const { on } = useContent();
-  const { data: tracks } = useBaniTracks(on('library') && baniId ? baniId : null);
+  const { data: online, load } = useBaniTracks(on('library') && baniId ? baniId : null);
+  // Without internet the server's list can't be had: tracks saved for offline with timings for this bani stand in.
+  const { saved } = useOffline();
+  const tracks = useMemo(
+    () => (load === 'offline' && baniId && on('library') ? savedBaniTracks(saved, baniId) : online),
+    [load, baniId, on, saved, online],
+  );
   const { item, phase, currentTime } = useListen();
   const [picked, setPicked] = useState<string | null>(null);
   // A pick wins; else the track already loaded from the Library; else the first.
@@ -43,7 +50,7 @@ export function useReaderAudio(baniId: number | null, verses: Verse[] | null): R
   const playing = mine && phase === 'playing';
   // Timings are fetched once this track is in the player, so opening the reader costs no extra data.
   const tm = useWords(mine && track ? track.id : null);
-  const match = useMemo(() => (tm && verses?.length ? matchVerses(tm, verses) : null), [tm, verses]);
+  const match = useMemo(() => (tm && verses?.length ? matchVerses(tm, verses, baniId) : null), [tm, verses, baniId]);
 
   // The player reports the time every 500 ms; in between it is estimated so the lit word moves on time. The reader
   // only re-renders when the lit word or the verse in view changes.

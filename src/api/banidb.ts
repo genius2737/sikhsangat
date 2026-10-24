@@ -10,7 +10,8 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 const BASE = 'https://api.banidb.com/v2';
 const TIMEOUT_MS = 10_000;
 // ang and line (pageNo, lineNo) let the reader match a verse to a recording's word timings; copies cached before they
-// were kept don't have them.
+// were kept don't have them. In Dasam Granth banis they are the Dasam Granth page and BaniDB's running line counter, not
+// an SGGS Ang: never show them as one (sggsAng in src/library/wordsync.ts tells the two apart).
 export type Verse = { id: string; gurmukhi: string; english: string; translit: string; ang?: number; line?: number };
 
 const pick = (...v: any[]) => v.find((x) => typeof x === 'string' && x.trim().length) ?? '';

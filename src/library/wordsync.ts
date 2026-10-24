@@ -51,6 +51,12 @@ export function parseWords(raw: unknown, id: string): WordTimings | null {
   return { id, text: typeof r.bani_or_shabad === 'string' ? r.bani_or_shabad : '', lines, starts, at };
 }
 
+// The copy saved with an offline track is read as text and checked exactly like the server's answer (null if it is
+// damaged, belongs to another track or has nothing to light).
+export function parseSavedWords(text: string, id: string): WordTimings | null {
+  try { return parseWords(JSON.parse(text), id); } catch { return null; }
+}
+
 // Index (into starts/at) of the last sung word that began at or before t, or -1.
 function lastStarted(starts: number[], t: number) {
   let lo = 0, hi = starts.length - 1, ans = -1;
@@ -104,6 +110,11 @@ export function estimateTime(reported: number, reportedAt: number, now: number, 
 // The reader shows BaniDB verses; a track's timings follow the same bani line by line. Each verse is matched to one
 // timings line, in order: same words (so word i of the verse is word i of the line) and, where both sides know them,
 // the same ang and line number. A verse that can't be matched that way is never lit, and the next verses still can be.
+//
+// Dasam Granth banis are different: BaniDB gives their lines the Dasam Granth page as ang and its own running counter
+// as line (page 1, line 74212 in Jaap Sahib), and some lines have neither. Those numbers say nothing about the SGGS, so
+// for them the verses are matched by word order alone, still word for word. In Rehras Sahib, which has both, the ang
+// and line are tried first and word order is the fallback only inside its Dasam Granth part (Benti Chaupai).
 
 export type ReaderVerse = { gurmukhi: string; ang?: number | null; line?: number | null };
 export type VerseMatch = {
@@ -115,25 +126,61 @@ export type VerseMatch = {
 // Lines the matcher may skip in the timings (a repeat, a line the reader leaves out) before giving up on a verse.
 export const MATCH_LOOKAHEAD = 4;
 
+// BaniDB bani ids (GET /v2/banis): Jaap Sahib, Tav Prasad Savaiye (Sravag Sudh, Deenan Kee) and Benti Chaupai Sahib
+// are all Dasam Granth; Rehras Sahib mixes SGGS and Dasam Granth lines.
+export const DASAM_BANIS: ReadonlySet<number> = new Set([4, 6, 7, 9]);
+export const MIXED_BANIS: ReadonlySet<number> = new Set([21]);
+
+// An SGGS place: Ang 1 to 1430 and a line on that Ang (BaniDB numbers them from 1, never past 19 or so). Dasam Granth
+// lines fail this (their line is a counter in the tens of thousands), so their page is never shown as an Ang.
+export const LAST_SGGS_ANG = 1430;
+const MAX_SGGS_LINE = 30;
+const isInt = (v: unknown): v is number => typeof v === 'number' && Number.isInteger(v);
+export const isSggsPlace = (ang: unknown, line: unknown) =>
+  isInt(ang) && isInt(line) && ang >= 1 && ang <= LAST_SGGS_ANG && line >= 1 && line <= MAX_SGGS_LINE;
+// The Ang to show for a verse, or null when it has no SGGS place (Dasam Granth lines, lines without numbers).
+export const sggsAng = (v: ReaderVerse) => (isSggsPlace(v.ang, v.line) ? (v.ang as number) : null);
+const isDasamPlace = (v: ReaderVerse) => isInt(v.ang) && isInt(v.line) && !isSggsPlace(v.ang, v.line);
+const hasPlace = (v: ReaderVerse) => isInt(v.ang) && isInt(v.line);
+
+// Which verses may be matched by word order alone. In a mixed bani that is the Dasam Granth stretch: verses with Dasam
+// numbers, and verses without numbers whose nearest numbered neighbour (before or after) is a Dasam line.
+export function orderOnly(verses: ReaderVerse[], baniId?: number | null): boolean[] {
+  if (baniId != null && DASAM_BANIS.has(baniId)) return verses.map(() => true);
+  if (baniId == null || !MIXED_BANIS.has(baniId)) return verses.map(() => false);
+  const near = (from: number, step: number) => {
+    for (let i = from; i >= 0 && i < verses.length; i += step) if (hasPlace(verses[i])) return isDasamPlace(verses[i]);
+    return false;
+  };
+  return verses.map((v, i) => (hasPlace(v) ? isDasamPlace(v) : near(i - 1, -1) || near(i + 1, 1)));
+}
+
 // Words as BaniDB writes them: split on spaces, Unicode-normalised, invisible joiners removed.
 export const verseWords = (s: string) => String(s || '').normalize('NFC').replace(/[​-‍﻿]/g, '').split(/\s+/).filter(Boolean);
 
 const samePlace = (a: number | null | undefined, b: number | null | undefined) => a == null || b == null || a === b;
 
-export function matchVerses(tm: WordTimings, verses: ReaderVerse[]): VerseMatch {
+// baniId picks the Dasam Granth path above; without it every verse needs its ang and line to agree (as for the SGGS).
+export function matchVerses(tm: WordTimings, verses: ReaderVerse[], baniId?: number | null): VerseMatch {
   const lineWords = tm.lines.map((l) => l.words.map((w) => verseWords(w.w).join('')));
   const verseOf = tm.lines.map(() => -1);
+  const byOrder = orderOnly(verses, baniId);
+  const pureDasam = baniId != null && DASAM_BANIS.has(baniId);
   let next = 0, matched = 0;
   verses.forEach((v, vi) => {
     const ws = verseWords(v.gurmukhi);
     if (!ws.length) return;
+    const window: number[] = [];
     for (let j = next; j < Math.min(tm.lines.length, next + MATCH_LOOKAHEAD); j++) {
-      const l = tm.lines[j], lw = lineWords[j];
-      if (lw.length === ws.length && lw.every((w, k) => w === ws[k]) && samePlace(v.ang, l.ang) && samePlace(v.line, l.line)) {
-        verseOf[j] = vi; next = j + 1; matched++;
-        return;
-      }
+      const lw = lineWords[j];
+      if (lw.length === ws.length && lw.every((w, k) => w === ws[k])) window.push(j);
     }
+    // Same words: first where the ang and line agree too (never in a pure Dasam bani, whose numbers aren't checked),
+    // else, where word order alone is allowed, the first such line.
+    const placed = pureDasam ? undefined : window.find((j) => samePlace(v.ang, tm.lines[j].ang) && samePlace(v.line, tm.lines[j].line));
+    const j = placed ?? (byOrder[vi] ? window[0] : undefined);
+    if (j == null) return;
+    verseOf[j] = vi; next = j + 1; matched++;
   });
   let last = -1;
   const focusOf = verseOf.map((v) => (last = v >= 0 ? v : last));

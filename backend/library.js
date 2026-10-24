@@ -227,16 +227,22 @@ function wordsSummary(w) {
 }
 
 // The BaniDB bani a timings file follows, for the reader's audio bar. The alignment job names it like
-// "ਜਪੁਜੀ ਸਾਹਿਬ (japujee saahib) [BaniDB bani 2]"; files without the tag fall back to this short list. A shabad
-// ("[BaniDB shabad 1]") or an unknown name is no bani: null.
-const BANI_NAMES = { 'ਜਪੁਜੀ ਸਾਹਿਬ': 2, 'ਜਾਪੁ ਸਾਹਿਬ': 4, 'ਅਨੰਦੁ ਸਾਹਿਬ': 10 };
+// "ਜਪੁਜੀ ਸਾਹਿਬ (japujee saahib) [BaniDB bani 2]"; files without the tag fall back to this list of BaniDB's own names
+// (gurmukhiUni from GET /v2/banis), Dasam Granth banis included. Both Tav Prasad Savaiye sets carry their variant in
+// brackets, so the name is compared whole (or followed by " (transliteration)"), never cut at the first bracket.
+// A shabad ("[BaniDB shabad 1]") or an unknown name is no bani: null.
+const BANI_NAMES = {
+  'ਜਪੁਜੀ ਸਾਹਿਬ': 2, 'ਜਾਪੁ ਸਾਹਿਬ': 4, 'ਤ੍ਵ ਪ੍ਰਸਾਦਿ ਸਵੱਯੇ (ਸ੍ਰਾਵਗ ਸੁੱਧ)': 6, 'ਤ੍ਵ ਪ੍ਰਸਾਦਿ ਸਵੱਯੇ (ਦੀਨਨ ਕੀ)': 7,
+  'ਬੇਨਤੀ ਚੌਪਈ ਸਾਹਿਬ': 9, 'ਚੌਪਈ ਸਾਹਿਬ': 9, 'ਅਨੰਦੁ ਸਾਹਿਬ': 10, 'ਰਹਰਾਸਿ ਸਾਹਿਬ': 21,
+};
+const BANI_BY_LENGTH = Object.keys(BANI_NAMES).sort((a, b) => b.length - a.length);
 function baniIdOf(text) {
-  const s = String(text || '');
+  const s = String(text || '').normalize('NFC').trim();
   const m = /\[BaniDB bani (\d{1,4})\]/i.exec(s);
   if (m) return Number(m[1]);
   if (/\[BaniDB /i.test(s)) return null;
-  const name = s.replace(/\(.*$/, '').trim();
-  return BANI_NAMES[name] ?? null;
+  const name = BANI_BY_LENGTH.find((n) => s === n || s.startsWith(n + ' ('));
+  return name ? BANI_NAMES[name] : null;
 }
 
 // Dashboard choices, kept in their own file (DATA_DIR/library-settings.json) so a re-import never loses them:
