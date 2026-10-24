@@ -1,6 +1,7 @@
 // Sangat Saathi backend. Zero dependencies: runs with `node server.js` (Node 18+).
 // Public API:  GET /api/content, GET /api/version, GET /api/:collection
-//              GET /api/library/headings, /api/library/artists, /api/library/albums, /api/library/tracks, /api/library/track/:id
+//              GET /api/library/headings, /api/library/artists, /api/library/albums, /api/library/tracks, /api/library/track/:id,
+//              GET /api/library/track/:id/words (word timings, 404 when there are none)
 // Admin API:   POST /api/admin/login, POST /api/admin/logout-all, GET /api/admin/schema, GET /api/admin/stats,
 //              GET /api/admin/library, PUT /api/admin/library (one switch or licence note),
 //              GET|PUT /api/admin/config, GET /api/admin/export, POST /api/admin/import,
@@ -11,7 +12,7 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 const zlib = require('zlib');
-const { MAX_PAGE, applySetting, buildIndex, checkLibrary, cleanSettings } = require('./library');
+const { MAX_PAGE, applySetting, buildIndex, checkLibrary, checkWords, cleanSettings, wordsSummary } = require('./library');
 
 const PORT = Number(process.env.PORT || 4000);
 const SEED_DIR = path.join(__dirname, '..', 'src', 'data', 'seed');
@@ -177,6 +178,33 @@ function saveLibrarySetting(change) {
   fs.renameSync(libSettingsFile + '.tmp', libSettingsFile);
   return out;
 }
+// Word timings: DATA_DIR/wordsync/<id>.json, written by the alignment job. Each file is checked when it changes; a bad
+// one is logged and treated as missing, so the app simply shows no highlight.
+const wordsDir = path.join(DATA_DIR, 'wordsync');
+const wordsCache = new Map();
+function trackWords(id) {
+  if (!/^[0-9a-f]{12}$/.test(id)) return null;
+  const f = path.join(wordsDir, id + '.json'), m = mtimeOf(f);
+  if (!m) { wordsCache.delete(id); return null; }
+  const c = wordsCache.get(id);
+  if (c && c.m === m) return c.data;
+  let data = null, error = '';
+  try { data = checkWords(JSON.parse(fs.readFileSync(f, 'utf8')), id); } catch (e) { error = e.message; console.error(`wordsync/${id}.json not loaded:`, e.message); }
+  wordsCache.set(id, { m, data, error });
+  return data;
+}
+// Dashboard: every timings file with its track, average confidence, words not sung and whether it is hidden.
+function wordsAdmin() {
+  let files = [];
+  try { files = fs.readdirSync(wordsDir).filter((n) => /^[0-9a-f]{12}.json$/.test(n)).map((n) => n.slice(0, 12)); } catch { /* no timings yet */ }
+  const tracks = new Map(((lib.data && lib.data.tracks) || []).map((t) => [t.id, t]));
+  const hidden = librarySettings().words;
+  return files.map((id) => {
+    const w = trackWords(id), t = tracks.get(id);
+    const base = { id, title: t ? t.title : '', artist: t ? t.artist : '', inLibrary: !!t, hidden: hidden[id] === false };
+    return w ? { ...base, ...wordsSummary(w) } : { ...base, error: (wordsCache.get(id) || {}).error || 'not readable' };
+  }).sort((a, b) => a.title.localeCompare(b.title) || a.id.localeCompare(b.id));
+}
 // Library answers are cached by the phone for a minute, revalidated with an ETag and gzipped when the phone accepts it.
 function sendCached(req, res, obj) {
   const json = JSON.stringify(obj);
@@ -194,11 +222,16 @@ function sendCached(req, res, obj) {
 //   /api/library/albums?artist=&heading=  one artist's albums with counts
 //   /api/library/tracks?heading=&artist=&album=&q=&offset=&limit=   50 at most per page
 //   /api/library/track/:id                one track
+//   /api/library/track/:id/words          its word timings (hidden in the dashboard, missing or invalid: 404)
 function libraryRoute(req, res, parts, url) {
   if (loadConfig().feat_library === 'off') return send(res, 404, { error: 'The library is turned off' });
   const index = library();
   const p = (k) => String(url.searchParams.get(k) || '').trim().slice(0, 300);
   const version = index ? index.version : '';
+  if (parts.length === 5 && parts[2] === 'track' && parts[4] === 'words') {
+    const w = index && index.track(parts[3]) && librarySettings().words[parts[3]] !== false ? trackWords(parts[3]) : null;
+    return w ? sendCached(req, res, w) : send(res, 404, { error: 'No word timings for this track' });
+  }
   if (parts.length > 4 || (parts.length === 4 && parts[2] !== 'track')) return send(res, 404, { error: 'not found' });
   if (parts[2] === 'headings') return sendCached(req, res, { version, headings: index ? index.headings() : [] });
   if (parts[2] === 'artists') return sendCached(req, res, { version, artists: index ? index.artists({ heading: p('heading') }) : [] });
@@ -361,10 +394,11 @@ const server = http.createServer(async (req, res) => {
       if (parts[2] === 'schema') return send(res, 200, { collections: SCHEMA, configFields: CONFIG_FIELDS, mvpOn: MVP_ON, orderable: ORDERABLE, collectionFeature: COLLECTION_FEATURE });
       if (parts[2] === 'stats') return send(res, 200, { version: version(), counts: Object.fromEntries(Object.keys(SCHEMA).map((c) => [c, load(c).length])), library: library() ? library().count : 0, config: loadConfig() });
       if (parts[2] === 'library' && !parts[3]) {
-        // PUT body: { kind: 'heading' | 'artist', name, value: true | false | null } or { kind: 'licence', name: <Credit>, value: note }
+        // PUT body: { kind: 'heading' | 'artist', name, value: true | false | null }, { kind: 'licence', name: <Credit>, value: note }
+        // or { kind: 'words', name: <track id>, value: false (hide its word timings) | null (show) }
         if (req.method === 'PUT') saveLibrarySetting(await body(req));
         const index = library();
-        return send(res, 200, { error: lib.error, ...(index ? index.admin() : { count: 0, shown: 0, importedAt: '', settings: librarySettings(), headings: [], artists: [], sources: [] }) });
+        return send(res, 200, { error: lib.error, ...(index ? index.admin() : { count: 0, shown: 0, importedAt: '', settings: librarySettings(), headings: [], artists: [], sources: [] }), words: wordsAdmin() });
       }
       if (parts[2] === 'config') {
         if (req.method === 'PUT') return send(res, 200, saveConfig(await body(req)));

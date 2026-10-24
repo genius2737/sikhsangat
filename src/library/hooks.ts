@@ -6,6 +6,7 @@ import {
   MIN_SEARCH, PAGE_SIZE, appendPage, hasMore, parseAlbums, parseArtists, parseHeadings, parseTracks, tracksQuery,
   type LibraryAlbum, type LibraryArtist, type LibraryHeading, type LibraryTrack,
 } from './logic';
+import { parseWords, type WordTimings } from './wordsync';
 
 const TIMEOUT_MS = 12000;
 
@@ -111,3 +112,22 @@ export function useTracks(p: { heading?: string; artist?: string; album?: string
 }
 
 export const searchReady = (q: string) => q.trim().length >= MIN_SEARCH;
+
+// Word timings for the track that is playing (null: none). A 404 (no timings, or hidden in the dashboard) is kept for
+// the session; no connection is not, so the next play asks again. Either way the player just shows no text.
+const wordsCache = new Map<string, WordTimings | null>();
+export function useWords(id: string | null): WordTimings | null {
+  const [tm, setTm] = useState<WordTimings | null>(() => (id && wordsCache.get(id)) || null);
+  useEffect(() => {
+    if (!id) { setTm(null); return; }
+    if (wordsCache.has(id)) { setTm(wordsCache.get(id) ?? null); return; }
+    let live = true;
+    setTm(null);
+    getJson(`track/${encodeURIComponent(id)}/words`).then(
+      (raw) => { const v = parseWords(raw, id); wordsCache.set(id, v); if (live) setTm(v); },
+      (e) => { if (e instanceof HttpError && e.status === 404) wordsCache.set(id, null); },
+    );
+    return () => { live = false; };
+  }, [id]);
+  return tm;
+}

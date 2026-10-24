@@ -1,5 +1,5 @@
 // Full player card at the top of the Listen tab and the Library screens: state, errors with retry, seek bar (recordings),
-// next/previous (library albums) and the sleep timer.
+// next/previous (library albums), the Gurbani text lit word by word (library tracks with timings) and the sleep timer.
 import React from 'react';
 import { ActivityIndicator, Linking, Pressable, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -7,6 +7,7 @@ import { Button, Card, MIN_TOUCH, Pill, Row, type, useTheme } from '@/ui';
 import { useListen, SEEK_SECONDS } from './PlayerProvider';
 import { useNow } from './hooks';
 import SeekBar from './SeekBar';
+import SyncedText from '@/library/SyncedText';
 import { SLEEP_MINUTES, formatRemaining, friendlyError, isRecording, phaseLabel, subtitle } from './logic';
 
 
@@ -74,6 +75,7 @@ export default function NowPlaying() {
       {phase === 'error' || stalled ? <Button title="Try again" tone="ghost" icon="refresh" onPress={retry} style={{ marginTop: 16 }} /> : null}
       {phase === 'error' && item.page ? <Button title="Open original page" tone="ghost" icon="open-outline" onPress={() => Linking.openURL(item.page!).catch(() => {})} style={{ marginTop: 8 }} /> : null}
       {item.kind === 'library' && item.credit ? <Text style={[type.small, { color: t.onNavySub, marginTop: 12 }]}>{item.credit}</Text> : null}
+      {item.kind === 'library' ? <SyncedText /> : null}
 
       <View style={{ marginTop: 18, borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.12)', paddingTop: 14 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 10 }}>

@@ -186,11 +186,52 @@ function checkLibrary(lib) {
   return { ...lib, count: tracks.length, tracks };
 }
 
+// ---------- word timings ----------
+// DATA_DIR/wordsync/<id>.json, written by the alignment job (not in git): the text as sung, from BaniDB, with a time per word.
+//   { id, bani_or_shabad, method, avg_conf, sequence: [{ ang, line, words: [{ w, start, end, conf, sung }] }] }
+// sung=false words are shown but never highlighted. Checked on every read, so a hand-edited file can't break the app.
+const WORDS_LIMITS = { lines: 5000, wordsPerLine: 200, words: 50000, text: 300 };
+const isNum = (v) => typeof v === 'number' && Number.isFinite(v);
+function checkWords(raw, id) {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) throw new Error('Not a word timings file');
+  if (raw.id !== id) throw new Error(`id must be "${id}"`);
+  const text = (k) => { if (typeof raw[k] !== 'string' || !raw[k].trim()) throw fieldError(k, `${k} is required`); return raw[k].trim().slice(0, WORDS_LIMITS.text); };
+  if (!isNum(raw.avg_conf)) throw fieldError('avg_conf', 'avg_conf must be a number');
+  if (!Array.isArray(raw.sequence) || !raw.sequence.length || raw.sequence.length > WORDS_LIMITS.lines) throw fieldError('sequence', `sequence must have 1 to ${WORDS_LIMITS.lines} lines`);
+  let total = 0, last = 0;
+  const sequence = raw.sequence.map((l, i) => {
+    const where = `Line ${i + 1}`;
+    if (!l || typeof l !== 'object' || !Array.isArray(l.words) || l.words.length > WORDS_LIMITS.wordsPerLine) throw fieldError('sequence', `${where}: words must be a list of up to ${WORDS_LIMITS.wordsPerLine}`);
+    total += l.words.length;
+    if (total > WORDS_LIMITS.words) throw fieldError('sequence', `More than ${WORDS_LIMITS.words} words`);
+    const words = l.words.map((x, j) => {
+      const at = `${where}, word ${j + 1}`;
+      if (!x || typeof x.w !== 'string' || !x.w.trim() || x.w.length > 100) throw fieldError('sequence', `${at}: w must be the word`);
+      if (!isNum(x.start) || !isNum(x.end) || x.start < 0 || x.end < x.start) throw fieldError('sequence', `${at}: start and end must be seconds, end not before start`);
+      if (!isNum(x.conf)) throw fieldError('sequence', `${at}: conf must be a number`);
+      if (typeof x.sung !== 'boolean') throw fieldError('sequence', `${at}: sung must be true or false`);
+      // Highlighted words must follow the recording forwards (a small overlap from rounding is allowed).
+      if (x.sung) { if (x.start < last - 0.05) throw fieldError('sequence', `${at}: starts before the word sung before it`); last = x.end; }
+      return { w: x.w, start: x.start, end: x.end, conf: x.conf, sung: x.sung };
+    });
+    return { ang: Number.isInteger(l.ang) ? l.ang : null, line: Number.isInteger(l.line) ? l.line : null, words };
+  });
+  const out = { id, bani_or_shabad: text('bani_or_shabad'), method: text('method'), avg_conf: raw.avg_conf, sequence };
+  if (isNum(raw.threshold)) out.threshold = raw.threshold;
+  return out;
+}
+// One line for the dashboard.
+function wordsSummary(w) {
+  const all = w.sequence.flatMap((l) => l.words);
+  return { id: w.id, text: w.bani_or_shabad, method: w.method, avgConf: w.avg_conf, words: all.length, notSung: all.filter((x) => !x.sung).length, lines: w.sequence.length };
+}
+
 // Dashboard choices, kept in their own file (DATA_DIR/library-settings.json) so a re-import never loses them:
 //   headings: { "Sikh Songs": true }      switch a whole heading on or off
 //   artists:  { "Some Artist": false }    switch one artist on or off (wins over the heading)
 //   licences: { "Source: SikhLive.com": "Written permission, 2026-10" }   licence note per source (the Credit value)
-const EMPTY_SETTINGS = { headings: {}, artists: {}, licences: {} };
+//   words:    { "<track id>": false }     hide one track's word timings (the track itself still plays)
+const EMPTY_SETTINGS = { headings: {}, artists: {}, licences: {}, words: {} };
 function cleanSettings(input) {
   const s = input && typeof input === 'object' ? input : {};
   const map = (v, ok) => Object.fromEntries(Object.entries(v && typeof v === 'object' && !Array.isArray(v) ? v : {})
@@ -199,9 +240,11 @@ function cleanSettings(input) {
     headings: map(s.headings, (x) => typeof x === 'boolean'),
     artists: map(s.artists, (x) => typeof x === 'boolean'),
     licences: Object.fromEntries(Object.entries(map(s.licences, (x) => typeof x === 'string')).map(([k, v]) => [k, v.trim().slice(0, 300)]).filter(([, v]) => v)),
+    words: Object.fromEntries(Object.entries(map(s.words, (x) => x === false)).filter(([k]) => /^[0-9a-f]{12}$/.test(k))),
   };
 }
-// One dashboard change. kind: heading | artist | licence. value: true/false/null (null = back to the import default) or a note ('' clears it).
+// One dashboard change. kind: heading | artist | licence | words. value: true/false/null (null = back to the import
+// default) or a note ('' clears it). For words, name is the track id and false hides its timings (true or null shows them).
 function applySetting(settings, { kind, name, value } = {}) {
   const s = cleanSettings(settings);
   const n = typeof name === 'string' ? name.trim() : '';
@@ -217,7 +260,13 @@ function applySetting(settings, { kind, name, value } = {}) {
     if (value.trim()) s.licences[n] = value.trim(); else delete s.licences[n];
     return s;
   }
-  throw fieldError('kind', 'Kind must be heading, artist or licence');
+  if (kind === 'words') {
+    if (!/^[0-9a-f]{12}$/.test(n)) throw fieldError('name', 'Name must be a track id');
+    if (value !== true && value !== false && value !== null) throw fieldError('value', 'Value must be true, false or null');
+    if (value === false) s.words[n] = false; else delete s.words[n];
+    return s;
+  }
+  throw fieldError('kind', 'Kind must be heading, artist, licence or words');
 }
 
 // ---------- the views ----------
@@ -300,4 +349,5 @@ function buildIndex(lib, settings = EMPTY_SETTINGS) {
 module.exports = {
   FORMAT, HEADINGS, OFF_BY_DEFAULT, ALLOWED_HOSTS, LIBRARY_SCHEMA, MAX_PAGE, EMPTY_SETTINGS,
   parseCsv, cleanTrack, cleanRows, loadAliases, makeLibrary, checkLibrary, cleanSettings, applySetting, buildIndex, trackId, looseKey,
+  checkWords, wordsSummary,
 };

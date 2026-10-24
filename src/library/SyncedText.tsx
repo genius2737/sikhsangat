@@ -1,0 +1,89 @@
+// The Gurbani text of the playing Library track, lit word by word: gold while a word is sung, maroon once sung,
+// white before. Shown in the player card (Library screens and the Listen tab) when the track has word timings;
+// without them, or for words marked not sung, nothing is lit and nothing is said. Keeps the sung line in view.
+import React, { memo, useEffect, useMemo, useRef, useState } from 'react';
+import { ScrollView, Text, View } from 'react-native';
+import { fonts, type, useTheme } from '@/ui';
+import { useContent } from '@/content';
+import { useListen } from '@/listen/PlayerProvider';
+import { useWords } from './hooks';
+import { currentWord, estimateTime, focusLine, lineState, wordState, type SyncLine, type WordState } from './wordsync';
+
+// Maroon lightened so it reads on the navy card (about 5:1); a dark maroon would vanish there.
+const MAROON = '#D98A96';
+const PANEL_HEIGHT = 240;
+const TICK_MS = 100;
+const USER_SCROLL_PAUSE_MS = 5000;
+
+// The player reports the time every 500 ms; in between it is estimated from the clock so the highlight moves smoothly.
+function usePlaybackTime(reported: number, playing: boolean) {
+  const anchor = useRef({ pos: reported, at: Date.now() });
+  const [, tick] = useState(0);
+  if (anchor.current.pos !== reported) anchor.current = { pos: reported, at: Date.now() };
+  useEffect(() => {
+    if (!playing) return;
+    const id = setInterval(() => tick((n) => n + 1), TICK_MS);
+    return () => clearInterval(id);
+  }, [playing]);
+  return estimateTime(anchor.current.pos, anchor.current.at, Date.now(), playing);
+}
+
+// Lines wholly before or after the current time get a fixed colour and don't re-render as the time moves.
+const Line = memo(function Line({ line, state, t, cur, colors }: { line: SyncLine; state: 'past' | 'next' | 'active'; t: number; cur: number; colors: Record<WordState, string> }) {
+  return (
+    <Text style={{ fontFamily: fonts.gurmukhi, fontSize: 20, lineHeight: 34, color: state === 'past' ? colors.past : colors.next }}>
+      {state === 'active'
+        ? line.words.map((w, i) => (
+          <Text key={i} style={{ color: colors[wordState(w, t, i === cur)] }}>{i ? ' ' : ''}{w.w}</Text>
+        ))
+        : line.words.map((w) => w.w).join(' ')}
+    </Text>
+  );
+});
+
+export default function SyncedText() {
+  const t = useTheme();
+  const { on } = useContent();
+  const { item, phase, currentTime } = useListen();
+  const id = on('library') && item?.kind === 'library' ? item.id : null;
+  const tm = useWords(id);
+  const now = usePlaybackTime(currentTime, phase === 'playing');
+  const scroll = useRef<ScrollView>(null);
+  const ys = useRef<number[]>([]);
+  const userAt = useRef(0);
+  const focus = tm ? focusLine(tm, now) : 0;
+  const colors = useMemo<Record<WordState, string>>(() => ({ current: t.accent, past: MAROON, next: t.onNavy }), [t.accent, t.onNavy]);
+
+  useEffect(() => {
+    const y = ys.current[focus];
+    if (!tm || y == null || Date.now() - userAt.current < USER_SCROLL_PAUSE_MS) return;
+    scroll.current?.scrollTo({ y: Math.max(0, y - 40), animated: true });
+  }, [tm, focus]);
+
+  if (!tm) return null;
+  const cur = currentWord(tm, now);
+
+  return (
+    <View style={{ marginTop: 16, borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.12)', paddingTop: 12 }}>
+      <Text style={[type.small, { color: t.onNavySub, marginBottom: 6 }]} numberOfLines={2}>
+        Gurbani, lit as it is sung. Text: BaniDB.
+      </Text>
+      <ScrollView
+        ref={scroll}
+        style={{ maxHeight: PANEL_HEIGHT }}
+        nestedScrollEnabled
+        onScrollBeginDrag={() => { userAt.current = Date.now(); }}
+        accessibilityLabel={`Gurbani text: ${tm.text}`}
+      >
+        {tm.lines.map((l, i) => {
+          const state = lineState(l, now, i === focus);
+          return (
+            <View key={i} onLayout={(e) => { ys.current[i] = e.nativeEvent.layout.y; }} style={{ paddingVertical: 3 }}>
+              <Line line={l} state={state} t={state === 'active' ? now : 0} cur={cur && cur[0] === i ? cur[1] : -1} colors={colors} />
+            </View>
+          );
+        })}
+      </ScrollView>
+    </View>
+  );
+}

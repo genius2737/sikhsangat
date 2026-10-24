@@ -231,6 +231,48 @@ function runOtherTests() {
     ok(p.status === 0 && r.j.settings.headings['Sikh Songs'] === true && r.j.settings.artists['Pop Singer'] === false && r.j.sources[0].note, 'switches and licence notes survive a re-import');
     r = await j('GET', '/api/admin/stats', null, t); ok(r.j.library === 66, 'stats include the shown library count');
 
+    // word timings: DATA_DIR/wordsync/<id>.json, checked on read, approved tracks only, hidden by a dashboard switch
+    {
+      const wdir = path.join(dir, 'wordsync'); fs.mkdirSync(wdir, { recursive: true });
+      const a1 = by['a1.mp3'].id, s1 = by['s1.mp3'].id;
+      const wd = (id, extra = {}) => ({ id, bani_or_shabad: 'Test shabad [BaniDB shabad 1]', method: 'kirtan: test', avg_conf: -0.8, threshold: -1.5, extra: 'dropped',
+        sequence: [{ ang: 1, line: 2, words: [{ w: 'aa', start: 1, end: 1.4, conf: -0.3, sung: true }, { w: 'bb', start: 1.4, end: 2, conf: -2.1, sung: false }, { w: '||1||', start: 2, end: 2, conf: -9, sung: false }] },
+          { ang: 1, line: 2, words: [{ w: 'aa', start: 5, end: 5.5, conf: -0.2, sung: true }] }], ...extra });
+      const put = async (name, v) => { await new Promise((res) => setTimeout(res, 30)); fs.writeFileSync(path.join(wdir, name + '.json'), typeof v === 'string' ? v : JSON.stringify(v)); };
+      r = await j('GET', `/api/library/track/${a1}/words`); ok(r.s === 404, 'no word timings: 404');
+      await put(a1, wd(a1));
+      r = await j('GET', `/api/library/track/${a1}/words`);
+      ok(r.s === 200 && r.j.id === a1 && r.j.sequence.length === 2 && r.j.sequence[0].words[1].sung === false && r.j.avg_conf === -0.8 && r.j.threshold === -1.5 && !('extra' in r.j), 'word timings served, unknown fields dropped');
+      lr = await fetch(`${base}/api/library/track/${a1}/words`); ok(/max-age=60/.test(lr.headers.get('cache-control') || '') && lr.headers.get('etag'), 'word timings are cacheable'); await lr.arrayBuffer();
+      await put(s1, wd(s1));
+      r = await j('GET', `/api/library/track/${s1}/words`); ok(r.s === 404, 'no word timings for a switched-off track');
+      r = await j('GET', '/api/library/track/nope/words'); ok(r.s === 404, 'unknown track has no word timings');
+      r = await j('GET', `/api/library/track/${a1}/words/x`); ok(r.s === 404, 'longer paths are 404');
+      const bads = [
+        ['another id', wd(by['a2.mp3'].id)],
+        ['end before start', wd(a1, { sequence: [{ ang: 1, line: 1, words: [{ w: 'x', start: 3, end: 2, conf: 0, sung: true }] }] })],
+        ['sung missing', wd(a1, { sequence: [{ ang: 1, line: 1, words: [{ w: 'x', start: 1, end: 2, conf: 0 }] }] })],
+        ['sung words out of order', wd(a1, { sequence: [{ ang: 1, line: 1, words: [{ w: 'x', start: 5, end: 6, conf: 0, sung: true }, { w: 'y', start: 1, end: 2, conf: 0, sung: true }] }] })],
+        ['no avg_conf', wd(a1, { avg_conf: 'high' })],
+        ['empty sequence', wd(a1, { sequence: [] })],
+        ['not JSON', '{oops'],
+      ];
+      for (const [why, v] of bads) { await put(a1, v); r = await j('GET', `/api/library/track/${a1}/words`); ok(r.s === 404, `bad timings file refused: ${why}`); }
+      r = await j('GET', '/api/admin/library', null, t); const bw = (r.j.words || []).find((x) => x.id === a1);
+      ok(bw && bw.error && bw.title === 'Asa Di Vaar', 'dashboard shows why a timings file was refused');
+      await put(a1, wd(a1));
+      r = await j('GET', '/api/admin/library', null, t); const w1 = (r.j.words || []).find((x) => x.id === a1);
+      ok(w1 && w1.title === 'Asa Di Vaar' && w1.avgConf === -0.8 && w1.words === 4 && w1.notSung === 2 && w1.hidden === false && r.j.words.length === 2, 'dashboard lists timings with title, average confidence and words not sung');
+      r = await j('PUT', '/api/admin/library', { kind: 'words', name: a1, value: false }, t); ok(r.s === 200 && r.j.words.find((x) => x.id === a1).hidden === true, 'hide a track\'s timings');
+      r = await j('GET', `/api/library/track/${a1}/words`); ok(r.s === 404, 'hidden timings are not served');
+      r = await j('GET', '/api/library/track/' + a1); ok(r.s === 200, 'the track itself still plays when its timings are hidden');
+      r = await j('PUT', '/api/admin/library', { kind: 'words', name: a1, value: null }, t); ok(!(a1 in r.j.settings.words), 'show them again');
+      r = await j('GET', `/api/library/track/${a1}/words`); ok(r.s === 200, 'shown timings are served again');
+      for (const [b, f] of [[{ kind: 'words', name: 'nope', value: false }, 'name'], [{ kind: 'words', name: a1, value: 'no' }, 'value']]) {
+        r = await j('PUT', '/api/admin/library', b, t); ok(r.s === 400 && r.j.field === f, `bad timings switch rejected (${f})`);
+      }
+    }
+
     // A hand-edited file with a bad link is refused; the last good library keeps being served.
     const badLib = { ...stored, tracks: [...stored.tracks, { ...stored.tracks[0], id: 'abcdefabcdef', url: 'https://evil.example/x.mp3' }] };
     await new Promise((res) => setTimeout(res, 50));

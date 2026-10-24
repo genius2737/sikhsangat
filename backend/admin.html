@@ -470,6 +470,7 @@ function renderLibrary() {
       ${artists.map(({ a, i }) => `<tr><td>${esc(a.name)}</td><td>${esc(a.headings.join(', '))}</td><td>${n(a.shown)} / ${n(a.total)}</td>${swCell('artist', a, i, a.shown > 0)}</tr>`).join('') || '<tr><td colspan="5">No artist matches.</td></tr>'}
       </tbody></table></div>
     </div>` : '<div class="card"><div class="empty"><h3>No library yet</h3>Run the import on the server (below).</div></div>'}
+    ${wordsCard(L)}
     <div class="section">
       <h2>Update the library</h2>
       <p class="hint">The app stores only text (title, artist, album) and plays each track by streaming its https link from SikhLive.com. No audio is copied into the app, the server or git.</p>
@@ -480,7 +481,25 @@ function renderLibrary() {
   $$('#main input[data-kind]').forEach((el) => el.onchange = () => librarySet(el.dataset.kind, rowOf(el.dataset.kind, el.dataset.i).name, el.checked));
   $$('#main [data-reset]').forEach((el) => el.onclick = () => librarySet(el.dataset.reset, rowOf(el.dataset.reset, el.dataset.i).name, null));
   $$('#main [data-savelic]').forEach((el) => el.onclick = () => librarySet('licence', L.sources[Number(el.dataset.savelic)].credit, $(`#lic-${el.dataset.savelic}`).value));
+  $$('#main input[data-words]').forEach((el) => el.onchange = () => librarySet('words', el.dataset.words, el.checked ? null : false));
   const lq = $('#libq'); if (lq) lq.oninput = (e) => { libView.q = e.target.value; renderLibrary(); const x = $('#libq'); x.focus(); x.setSelectionRange(x.value.length, x.value.length); };
+}
+// Word timings (DATA_DIR/wordsync/<id>.json, made by the alignment job): one row per track that has them.
+// Average confidence is the mean log-probability per word (0 is perfect); words below the threshold are never highlighted.
+function wordsCard(L) {
+  const W = L.words || [];
+  const pct = (a, b) => (b ? Math.round((100 * a) / b) : 0);
+  const rows = W.map((w) => {
+    const name = w.title ? `${esc(w.title)}<div class="hint">${esc(w.artist)}</div>` : `<span class="hint">${esc(w.id)} (not in the library)</span>`;
+    if (w.error) return `<tr><td>${name}</td><td colspan="3"><span class="hint">File refused: ${esc(w.error)}</span></td><td></td></tr>`;
+    return `<tr><td>${name}</td><td>${esc(w.text)}<div class="hint">${esc(w.method)}</div></td><td>${Number(w.avgConf).toFixed(2)}</td><td>${w.notSung.toLocaleString()} of ${w.words.toLocaleString()} (${pct(w.notSung, w.words)}%)</td>
+      <td><label class="switch" style="margin:0"><input type="checkbox" role="switch" data-words="${esc(w.id)}" aria-label="Highlight words for ${esc(w.title || w.id)} in the app" ${w.hidden ? '' : 'checked'}><span></span></label></td></tr>`;
+  }).join('');
+  return `<div class="card section"><h2>Word timings</h2>
+    <p class="hint">While these tracks play, the app highlights each word of the Gurbani text. ${W.length ? `${W.length.toLocaleString()} of ${Number(L.count || 0).toLocaleString()} tracks have timings.` : 'No track has timings yet.'}
+    Switch a track off if its highlight is out of step; the track still plays. Average confidence: 0 is perfect, below about -1.5 needs checking by ear.</p>
+    ${W.length ? `<div class="tablewrap"><table><thead><tr><th scope="col">Track</th><th scope="col">Bani or shabad</th><th scope="col">Avg confidence</th><th scope="col">Words not highlighted</th><th scope="col">Highlight</th></tr></thead><tbody>${rows}</tbody></table></div>` : ''}
+  </div>`;
 }
 
 function visibleRows() {

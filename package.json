@@ -18,7 +18,8 @@
     "test:listen": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/listen/logic.test.mjs",
     "test:names": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/names/logic.test.mjs",
     "test:sakhis": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/sakhis/logic.test.mjs",
-    "test:library": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/library/logic.test.mjs"
+    "test:library": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/library/logic.test.mjs",
+    "test:wordsync": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/library/wordsync.test.mjs"
   },
   "dependencies": {
     "@expo-google-fonts/dm-sans": "^0.4.2",
