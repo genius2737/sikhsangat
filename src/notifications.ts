@@ -274,6 +274,7 @@ export function handleNotificationResponse(response: Notifications.NotificationR
 
 // Convenience for app/_layout.tsx: handles a cold-start tap and later taps. Returns an unsubscribe function.
 export function listenForNotificationTaps() {
+  if (typeof document !== 'undefined') return () => {}; // web has no push notifications
   handleNotificationResponse(Notifications.getLastNotificationResponse());
   const sub = Notifications.addNotificationResponseReceivedListener(handleNotificationResponse);
   return () => sub.remove();
