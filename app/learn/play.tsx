@@ -1,11 +1,19 @@
 import React, { useCallback, useMemo, useState } from 'react';
-import { ScrollView } from 'react-native';
+import { ScrollView, Text, View } from 'react-native';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
-import { Card, P } from '@/ui';
+import { Card, P, radius, type } from '@/ui';
 import { useMiniPlayerSpace } from '@/listen/placement';
 import { useCourse, useCourseData, useCourseExperience, useExperience, useLearn, useLearnData, useLook, useScreenReader, useSpeech, useToday } from '@/learn/hooks';
-import { Round } from '@/learn/games';
-import { courseGame, courseReview, GameId, GAMES, gameRound, LAST_LEVEL, LEVELS, makeRound, passageRound, stepOpen } from '@/learn/logic';
+import { Round, Solved } from '@/learn/games';
+import {
+  courseGame, courseReview, Experience, GameId, gamePool, gameQuestion, GAMES, gameRound, itemLabel, LAST_LEVEL, LEVELS, makeRound, passageRound, Question, stepOpen,
+} from '@/learn/logic';
+import {
+  adaptExperience, AdaptState, addedMessage, isQuick, levelDownMessage, levelUpMessage, lookAlike, masteredIn, masteredMessage, MOVE_ON, offerDue, roundKeys,
+  slippedMessage, START_OPEN, STAY_MESSAGE, stepMs, tierOf, TIERS, TOP,
+} from '@/learn/adapt';
+import { adaptNow, useAdapt } from '@/learn/adaptStore';
+import { GameButton, LText } from '@/learn/components';
 import { GamesGate } from '@/learn/screens';
 
 export default function PlayScreen() {
@@ -22,13 +30,21 @@ function Play() {
   const { course, ready: courseReady, answer: courseAnswer } = useCourse();
   const inCourse = rawStep != null;
   const step = Math.min(cd.steps.length - 1, Math.max(0, Math.floor(Number(rawStep)) || 0));
-  const ready = learnReady && (!inCourse || courseReady);
+  const adapt = useAdapt();
+  const ready = learnReady && adapt.ready && (!inCourse || courseReady);
   const answer = inCourse ? courseAnswer : learnAnswer;
   const plainX = useExperience();
   const courseX = useCourseExperience();
   const x = inCourse ? courseX : plainX;
-  const { t } = useLook(x);
   const data = useLearnData();
+  // Every game adapts its difficulty. Free play from the Games list also opens new items only after the learner says Yes.
+  const gated = !!game && !inCourse;
+  const pool = useMemo(() => (game && gated ? gamePool(game, state.reached, data, x) : null), [game, gated, state.reached, data, x]);
+  const trackId = pool && game ? `${game}:${pool.name}` : inCourse ? `course:${game ?? 'review'}` : `level:${level}`;
+  const open = game && gated ? START_OPEN[game] : 0;
+  const tier = tierOf(adapt.state, trackId);
+  const ax = useMemo(() => adaptExperience(x, tier), [x, tier]);
+  const { t } = useLook(ax);
   const speech = useSpeech(x.speechRate);
   const screenReader = useScreenReader();
   const today = useToday();
@@ -36,39 +52,124 @@ function Play() {
   const [round, setRound] = useState(0);
   const [scroll, setScroll] = useState(true);
   const onTouching = useCallback((on: boolean) => setScroll(!on), []);
-  // A new round only on "Play again": saved answers (state.items) are left out of the deps on purpose,
-  // so saving an answer never reshuffles the question on screen.
-  const questions = useMemo(() => {
+
+  // An adaptive round: the items come from roundKeys (open items, the coach's missed ones first, some mastered ones
+  // mixed back in), and wrong answers become look-alikes at the harder tiers.
+  const adaptive = (xx: Experience, count: number, s: AdaptState): Question[] => {
+    if (!game || !pool) return [];
+    const keys = (n: number, distinct = false) => roundKeys(s, trackId, pool.keys, open, n, Math.random, adapt.missed, distinct);
+    const qs = game === 'match-pairs'
+      ? Array.from({ length: count }, () => gameQuestion(game, keys(xx.pairs, true), state.reached, data, xx))
+      : keys(count).map((k) => gameQuestion(game, [k], state.reached, data, xx));
+    return qs.filter((q): q is Question => !!q).map((q) => lookAlike(q, xx, adapt.data, Math.random));
+  };
+  // A new round only on "Play again": saved answers (state.items, the adaptive scores) are left out of the deps on
+  // purpose, so saving an answer never reshuffles the question on screen. The tier is read once, when the round starts.
+  const base = useMemo(() => {
     if (!ready) return [];
-    if (inCourse) return review ? courseReview(cd, step, x, Math.random, course, today) : game ? courseGame(game, step, cd, x) : [];
-    if (game) return gameRound(game, state.reached, data, x);
-    if (level === 7 && passage) return passageRound(data, String(passage), x);
-    return makeRound(level, data, x, Math.random, state.items, today);
+    const xx = adaptExperience(x, tierOf(adaptNow(), trackId));
+    const shaped = (qs: Question[]) => qs.map((q) => lookAlike(q, xx, adapt.data, Math.random));
+    // The course keeps to what it has taught, so its wrong answers are never swapped for look-alikes from outside it.
+    if (inCourse) return review ? courseReview(cd, step, xx, Math.random, course, today) : game ? courseGame(game, step, cd, xx) : [];
+    if (game) return adaptive(xx, game === 'match-pairs' ? Math.max(2, Math.ceil(xx.roundLength / 3)) : xx.roundLength, adaptNow());
+    if (level === 7 && passage) return passageRound(data, String(passage), xx);
+    return shaped(makeRound(level, data, xx, Math.random, state.items, today));
   }, [ready, round, game, level, passage, data, x, inCourse, step, review, cd]);
+  // After a tier change or a Yes, the questions still to come are made again at the new difficulty.
+  const [patch, setPatch] = useState<{ round: number; list: Question[] } | null>(null);
+  const questions = patch && patch.round === round ? patch.list : base;
+  const remake = (from: number, tierNow: number) => {
+    if (!gated) return;
+    const rest = adaptive(adaptExperience(x, tierNow), questions.length - from - 1, adaptNow());
+    setPatch({ round, list: [...questions.slice(0, from + 1), ...rest] });
+  };
+
+  // What the learner is told under the question they just solved.
+  const [note, setNote] = useState<{ round: number; i: number; lines: string[] } | null>(null);
+  const say = (i: number, lines: string[]) => setNote((n) => ({ round, i, lines: [...(n && n.round === round && n.i === i ? n.lines : []), ...lines.filter(Boolean)] }));
+  const label = (k: string) => itemLabel(k, data);
+  const onResult = (q: Question, s: Solved, ms: number, i: number) => {
+    if (!s.scored) return;
+    const answers = s.answers.filter((a) => a.counts !== false).map((a) => ({ key: a.key, correct: a.correct }));
+    if (!answers.length) return;
+    const ev = adapt.record(trackId, answers, s.correct, isQuick(x.age, stepMs(q, ms)), open);
+    say(i, [
+      ev.up ? levelUpMessage(ev.tier) : '', ev.down ? levelDownMessage(ev.tier) : '',
+      masteredMessage(ev.mastered.map(label)), slippedMessage(ev.slipped.map(label)),
+    ]);
+    if (ev.up || ev.down) remake(i, ev.tier);
+  };
+  const due = !!pool && offerDue(adapt.state, trackId, pool.keys, open);
+  const track = adapt.state.tracks[trackId];
+  const yes = (i: number) => {
+    if (!pool) return;
+    const added = adapt.accept(trackId, pool.keys, open);
+    say(i, [addedMessage(added.map(label))]);
+    remake(i, tierOf(adaptNow(), trackId));
+  };
+  const stay = (i: number) => { adapt.decline(trackId, open); say(i, [STAY_MESSAGE]); };
+  const offer = (i: number) => (due ? (
+    <View accessibilityLiveRegion="polite" style={{ backgroundColor: t.sand, borderRadius: radius.card, padding: 14, gap: 10 }}>
+      <LText x={ax} bold center>{MOVE_ON}</LText>
+      {track?.choice === 'stay' ? <LText x={ax} muted center>Last time you chose to keep practising here. That is fine too.</LText> : null}
+      <View style={{ flexDirection: 'row', gap: 10, justifyContent: 'center', flexWrap: 'wrap' }}>
+        <GameButton title="Yes" icon="arrow-forward" tone="accent" onPress={() => yes(i)} x={ax} />
+        <GameButton title="Keep practising here" onPress={() => stay(i)} x={ax} />
+      </View>
+    </View>
+  ) : null);
+  const notice = (i: number) => {
+    const lines = note && note.round === round && note.i === i ? note.lines : [];
+    return <>{lines.map((l, k) => <LText key={k} x={ax} bold center>{l}</LText>)}{offer(i)}</>;
+  };
 
   const title = inCourse ? (review ? 'Review' : `Step ${step + 1}: ${game ? GAMES.find((g) => g.id === game)!.title : 'Game'}`)
     : game ? GAMES.find((g) => g.id === game)!.title : `Level ${level}: ${LEVELS[level - 1].title}`;
   const locked = inCourse ? !stepOpen(course, cd.steps, step) : !game && level > state.reached;
+  const openNow = pool ? Math.min(pool.keys.length, track?.intro || open) : 0;
   return (
     <ScrollView scrollEnabled={scroll} style={{ flex: 1, backgroundColor: t.bg }} contentContainerStyle={{ padding: 20, paddingBottom: 48 + extra }} keyboardShouldPersistTaps="handled">
       <Stack.Screen options={{ title }} />
       {!ready ? null : locked ? (
         <Card><P>{inCourse ? `This step is not open yet. Pass the quick check in step ${step} first.` : `This level is not open yet. Reach 80% in Level ${level - 1} first, or take the placement check.`}</P></Card>
       ) : (
-        <Round
-          key={round}
-          questions={questions}
-          x={x}
-          speech={speech}
-          passages={data.passages}
-          words={data.words}
-          onAnswer={answer}
-          onRestart={() => setRound((r) => r + 1)}
-          onExit={() => router.back()}
-          stopwatch={state.timer && x.timerAllowed}
-          screenReader={screenReader}
-          onTouching={onTouching}
-        />
+        <>
+          <View
+            accessible
+            accessibilityLabel={`Difficulty: ${TIERS[tier].name}, ${tier + 1} of ${TOP + 1}. It changes by itself as you play.${pool ? ` ${openNow} of ${pool.keys.length} ${pool.label} open, ${masteredIn(adapt.state, pool.keys)} mastered.` : ''}`}
+            style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 12, flexWrap: 'wrap' }}
+          >
+            <View style={{ flexDirection: 'row', gap: 4 }}>
+              {TIERS.map((_, k) => <View key={k} style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: k <= tier ? t.accent : t.track }} />)}
+            </View>
+            <Text style={[type.small, { color: t.sub, fontSize: 13 * ax.textScale }]}>
+              {TIERS[tier].name}{pool ? ` · ${openNow} of ${pool.keys.length} ${pool.label} · ${masteredIn(adapt.state, pool.keys)} mastered` : ''}
+            </Text>
+          </View>
+          <Round
+            key={round}
+            questions={questions}
+            x={ax}
+            speech={speech}
+            passages={data.passages}
+            words={data.words}
+            onAnswer={answer}
+            onResult={onResult}
+            notice={notice}
+            finishExtra={(
+              <View style={{ alignSelf: 'stretch', gap: 10 }}>
+                {offer(questions.length - 1)}
+                {note && note.round === round && note.i === questions.length - 1 && !due ? note.lines.map((l, k) => <LText key={k} x={ax} center>{l}</LText>) : null}
+                <GameButton title="See my progress" icon="stats-chart-outline" onPress={() => router.push('/learn/progress')} x={ax} />
+              </View>
+            )}
+            onRestart={() => setRound((r) => r + 1)}
+            onExit={() => router.back()}
+            stopwatch={state.timer && x.timerAllowed}
+            screenReader={screenReader}
+            onTouching={onTouching}
+          />
+        </>
       )}
     </ScrollView>
   );

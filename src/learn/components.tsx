@@ -19,12 +19,12 @@ export function Bubble({ text, gurmukhi, x, state = 'idle', onPress, label, size
   useEffect(() => {
     if (!x.motion) { float.setValue(0); return; }
     const loop = Animated.loop(Animated.sequence([
-      Animated.timing(float, { toValue: 1, duration: 1600 + delay * 170, easing: Easing.inOut(Easing.sin), useNativeDriver: true }),
-      Animated.timing(float, { toValue: 0, duration: 1600 + delay * 170, easing: Easing.inOut(Easing.sin), useNativeDriver: true }),
+      Animated.timing(float, { toValue: 1, duration: x.floatMs + delay * 170, easing: Easing.inOut(Easing.sin), useNativeDriver: true }),
+      Animated.timing(float, { toValue: 0, duration: x.floatMs + delay * 170, easing: Easing.inOut(Easing.sin), useNativeDriver: true }),
     ]));
     loop.start();
     return () => loop.stop();
-  }, [x.motion, delay, float]);
+  }, [x.motion, x.floatMs, delay, float]);
   useEffect(() => {
     if (state !== 'right' || !x.motion) return;
     Animated.sequence([

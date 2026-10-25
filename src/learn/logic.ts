@@ -30,9 +30,14 @@ export type Experience = {
   hintAfter: number; // wrong tries before a hint shows by itself
   speechRate: number; // Hear it speed (1 = normal)
   themes: string[]; // familiar word themes used first
+  // Set by the adaptive games (src/learn/adapt.ts, adaptExperience); experience() gives the usual values.
+  floatMs: number; // how long one float of a bubble takes (lower is faster)
+  hints: boolean; // the Hint and Show me buttons
+  lookAlike: number; // 0 plain wrong answers, 1 one look-alike, 2 as many look-alikes as there are
+  guide: number; // how strongly the grey shape shows in Trace It (1 full, lower fades it)
 };
 
-const PROFILES: Record<AgeGroup, Omit<Experience, 'age' | 'easy'>> = {
+const PROFILES: Record<AgeGroup, Omit<Experience, 'age' | 'easy' | 'floatMs' | 'hints' | 'lookAlike' | 'guide'>> = {
   little: { bubbles: 3, pairs: 3, roundLength: 5, textScale: 1.3, pictures: true, highContrast: false, motion: true, timerAllowed: false, hintAfter: 1, speechRate: 0.8, themes: ['animals', 'food', 'colours', 'family', 'body', 'numbers'] },
   kids: { bubbles: 4, pairs: 4, roundLength: 8, textScale: 1.1, pictures: true, highContrast: false, motion: true, timerAllowed: true, hintAfter: 2, speechRate: 0.9, themes: ['animals', 'food', 'school', 'family', 'colours', 'actions'] },
   teens: { bubbles: 4, pairs: 5, roundLength: 10, textScale: 1, pictures: false, highContrast: false, motion: true, timerAllowed: true, hintAfter: 2, speechRate: 1, themes: ['school', 'feelings', 'actions', 'places', 'travel', 'time'] },
@@ -53,6 +58,10 @@ export function experience(age: AgeGroup, mode: Mode = 'normal', reducedMotion =
     pairs: easy ? Math.max(2, p.pairs - 1) : p.pairs,
     hintAfter: easy ? 1 : p.hintAfter,
     motion: p.motion && !reducedMotion,
+    floatMs: 1600,
+    hints: true,
+    lookAlike: 0,
+    guide: 1,
   };
 }
 
@@ -512,6 +521,94 @@ export function gameRound(game: GameId, reached: number, d: LearnData, x: Experi
     }
   }
 }
+// ---------- the adaptive games (src/learn/adapt.ts picks the items; these build the questions) ----------
+// The items a game teaches, in teaching order. `name` says which list it is, so the saved progress for Letter Pop on
+// letters is kept apart from Letter Pop on words.
+export type GamePool = { name: string; label: string; keys: string[] };
+const stableWords = (d: LearnData, x: Experience) => [...d.words.filter((w) => x.themes.includes(w.theme)), ...d.words.filter((w) => !x.themes.includes(w.theme))];
+const byClusters = (ws: Word[]) => ws.map((w, i) => ({ w, i, n: clusters(w.gurmukhi).length })).sort((a, b) => a.n - b.n || a.i - b.i).map((y) => y.w);
+const sized = (ws: Word[], lo: number, hi: number) => ws.filter((w) => { const n = clusters(w.gurmukhi).length; return n >= lo && n <= hi; });
+export function gamePool(game: GameId, reached: number, d: LearnData, x: Experience): GamePool {
+  const letters = (ls: Letter[], name: string, label: string): GamePool => ({ name, label, keys: ls.map((l) => 'letter:' + l.glyph) });
+  const vowels: GamePool = { name: 'vowels', label: 'vowel signs', keys: d.vowels.map((v) => 'vowel:' + v.name) };
+  const words: GamePool = { name: 'words', label: 'words', keys: stableWords(d, x).map((w) => 'word:' + w.id) };
+  switch (game) {
+    case 'letter-pop':
+      return reached >= 5 ? words : reached >= 3 ? vowels : reached >= 2 ? letters(d.letters, 'letters', 'letters') : letters(common(d), 'sounds', 'letter sounds');
+    case 'match-pairs':
+      return reached >= 5 ? words : reached >= 3 ? vowels : letters(d.letters, 'letters', 'letters');
+    case 'sentence-bubbles': {
+      const ss = d.sentences.map((y, i) => ({ y, i })).sort((a, b) => a.y.words.length - b.y.words.length || a.i - b.i);
+      return { name: 'sentences', label: 'sentences', keys: ss.map(({ y }) => 'sentence:' + y.id) };
+    }
+    case 'word-builder':
+      // Words made of one repeated bubble (ਮਾਮਾ) cannot be mixed up, so they are left out.
+      return { name: 'spelling', label: 'words to spell', keys: byClusters(sized(stableWords(d, x), 2, 4)).filter((w) => new Set(clusters(w.gurmukhi).map(normalize)).size > 1).map((w) => 'spell:' + w.id) };
+    case 'trace-it':
+      return { name: 'tracing', label: 'letters and words to trace', keys: [...common(d).map((l) => 'trace:' + l.glyph), ...byClusters(sized(stableWords(d, x), 2, 3)).map((w) => 'trace:' + w.id)] };
+    case 'sign-mixer':
+      return { name: 'signs', label: 'vowel signs', keys: vowels.keys };
+  }
+}
+// One question about the chosen items: one key for most games, one key per pair for Match Pairs.
+export function gameQuestion(game: GameId, keys: string[], reached: number, d: LearnData, x: Experience, rand: Rand = Math.random): Question | null {
+  if (!keys.length) return null;
+  const idOf = (k: string) => k.slice(k.indexOf(':') + 1);
+  const kind = keys[0].slice(0, keys[0].indexOf(':')), id = idOf(keys[0]);
+  const letter = (g: string) => d.letters.find((l) => l.glyph === g);
+  const word = (wid: string) => d.words.find((w) => w.id === wid);
+  const vowel = (name: string) => d.vowels.find((v) => v.name === name);
+  switch (game) {
+    case 'letter-pop': {
+      if (kind === 'letter') { const l = letter(id); return l ? (reached >= 2 ? letterName(d, l, x, rand, rand() < 0.5) : letterSound(d, l, x, rand)) : null; }
+      if (kind === 'vowel') { const v = vowel(id); return v ? syllable(d, v, x, rand) : null; }
+      if (kind === 'word') { const w = word(id); return w ? wordQuestion(d, w, x, rand) : null; }
+      return null;
+    }
+    case 'match-pairs': {
+      const pairs: Pair[] = [];
+      for (const k of keys) {
+        const l = k.startsWith('letter:') ? letter(idOf(k)) : undefined, v = k.startsWith('vowel:') ? vowel(idOf(k)) : undefined, w = k.startsWith('word:') ? word(idOf(k)) : undefined;
+        const pair: Pair | null = l ? { id: l.glyph, key: k, left: l.glyph, right: l.name, leftG: true, rightG: false }
+          : v ? { id: v.name, key: k, left: 'ਕ' + v.sign, right: v.name, leftG: true, rightG: false }
+          : w ? { id: w.id, key: k, left: w.gurmukhi, right: x.pictures && w.emoji ? w.emoji : w.english, leftG: true, rightG: false } : null;
+        // Two letters can share a name (ਡ and ਦ are both dadda), and two words a meaning, so those never meet here.
+        if (pair && !pairs.some((p) => p.id === pair.id || p.right === pair.right)) pairs.push(pair);
+      }
+      if (pairs.length < 2) return null;
+      const text = kind === 'letter' ? 'Match each letter to its name' : kind === 'vowel' ? 'Match each vowel sign to its name' : x.pictures ? 'Match each word to its picture' : 'Match each word to its meaning';
+      return { kind: 'match', level: kind === 'letter' ? 2 : kind === 'vowel' ? 3 : 5, key: 'match', prompt: { text }, pairs };
+    }
+    case 'sentence-bubbles': { const s = d.sentences.find((y) => y.id === id); return s ? sentenceOrder(s, rand) : null; }
+    case 'word-builder': { const w = word(id); return w ? spellQuestion(w, rand) : null; }
+    case 'trace-it': {
+      const l = letter(id), w = l ? undefined : word(id);
+      return l ? traceQuestion({ key: 'trace:' + l.glyph, text: l.glyph, roman: l.name }) : w ? traceQuestion({ key: 'trace:' + w.id, text: w.gurmukhi, roman: w.roman, english: w.english }) : null;
+    }
+    case 'sign-mixer': {
+      const v = vowel(id), cons = d.letters.filter((l) => SYLLABLE_BASES.includes(l.glyph));
+      return v && cons.length ? mixQuestion(d, cons[Math.floor(rand() * cons.length)], v, d.vowels, x, rand, 3) : null;
+    }
+  }
+}
+// How an item is shown on the progress page and in messages: 'letter:ਕ' is ਕ, 'vowel:kanna' is ਕਾ (kanna).
+export function itemLabel(key: string, d: LearnData): string {
+  const kind = key.slice(0, key.indexOf(':')), id = key.slice(key.indexOf(':') + 1);
+  if (kind === 'letter') return id;
+  if (kind === 'vowel') { const v = d.vowels.find((y) => y.name === id); return v ? `ਕ${v.sign} (${v.name})` : id; }
+  if (kind === 'sign') return d.signs.find((y) => y.id === id)?.name ?? id;
+  if (kind === 'sentence') { const s = d.sentences.find((y) => y.id === id); return s ? s.gurmukhi + s.end : id; }
+  return d.letters.find((l) => l.glyph === id)?.glyph ?? d.words.find((w) => w.id === id)?.gurmukhi ?? id;
+}
+// Saved progress is kept per track: 'letter-pop:letters' (a game on one list), 'level:3' or 'course:letter-pop'.
+export function trackLabel(id: string): string {
+  const a = id.slice(0, id.indexOf(':')), b = id.slice(id.indexOf(':') + 1);
+  if (a === 'level') { const l = LEVELS[Number(b) - 1]; return l ? `Level ${l.n}: ${l.title}` : id; }
+  if (a === 'course') return `Step by step: ${GAMES.find((g) => g.id === b)?.title ?? b}`;
+  const g = GAMES.find((y) => y.id === a);
+  return g ? `${g.title}, ${b}` : id;
+}
+
 export const GAMES: { id: GameId; title: string; gurmukhi: string; about: string; icon: string }[] = [
   { id: 'letter-pop', title: 'Letter Pop', gurmukhi: 'ਅੱਖਰ ਫੋੜੋ', about: 'Pop the bubble that matches.', icon: 'ellipse' },
   { id: 'word-builder', title: 'Word Builder', gurmukhi: 'ਸ਼ਬਦ ਬਣਾਓ', about: 'Tap letter bubbles in order to build a word.', icon: 'construct' },

@@ -1,0 +1,118 @@
+import React, { useMemo, useState } from 'react';
+import { Text, View } from 'react-native';
+import { router, Stack } from 'expo-router';
+import { Ionicons } from '@expo/vector-icons';
+import { Button, Card, fonts, GText, P, ProgressBar, radius, Screen, SectionTitle, type, useTheme } from '@/ui';
+import { useExperience, useLearn, useLearnData, useLook } from '@/learn/hooks';
+import { gamePool, GAMES, itemLabel, trackLabel } from '@/learn/logic';
+import { itemScore, masteredIn, START_OPEN, TIERS, TOP, trackScore } from '@/learn/adapt';
+import { useAdapt } from '@/learn/adaptStore';
+import { GamesGate } from '@/learn/screens';
+
+// My progress in the games: how hard each game has become, and the score for every letter, sign and word in it.
+export default function ProgressScreen() {
+  return <GamesGate><Progress /></GamesGate>;
+}
+
+function Progress() {
+  const t = useTheme();
+  const x = useExperience();
+  const look = useLook(x);
+  const d = useLearnData();
+  const { state: learn, ready: learnReady } = useLearn();
+  const { state, ready, clear } = useAdapt();
+  const [confirm, setConfirm] = useState(false);
+  const s = x.textScale;
+  const games = useMemo(() => GAMES.map((g) => {
+    const pool = gamePool(g.id, learn.reached, d, x);
+    return { g, pool, id: `${g.id}:${pool.name}` };
+  }), [learn.reached, d, x]);
+  if (!ready || !learnReady) return <Screen><Stack.Screen options={{ title: 'My progress' }} /></Screen>;
+  const shown = new Set(games.map((y) => y.id));
+  const others = Object.keys(state.tracks).filter((k) => !shown.has(k)).sort();
+  const dots = (tier: number) => (
+    <View style={{ flexDirection: 'row', gap: 4 }}>
+      {TIERS.map((_, k) => <View key={k} style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: k <= tier ? t.accent : t.track }} />)}
+    </View>
+  );
+
+  return (
+    <Screen>
+      <Stack.Screen options={{ title: 'My progress' }} />
+      <Card tone="navy" style={{ padding: 18 }}>
+        {/* NEEDS REVIEW BY A PUNJABI SPEAKER: the Gurmukhi title below. */}
+        <GText size={22 * s} style={{ color: t.onNavy }}>ਮੇਰੀ ਤਰੱਕੀ</GText>
+        <Text style={[type.body, { color: t.onNavy, fontSize: 15 * s, lineHeight: 22 * s, marginTop: 6 }]}>
+          Every game changes by itself as you play. Do well and it gets harder: quicker bubbles, more to choose from, look-alikes, then no help.
+          Find it hard and it gets easier again. New letters and words only come in when you say Yes.
+        </Text>
+      </Card>
+
+      {games.map(({ g, pool, id }) => {
+        const tr = state.tracks[id];
+        const tier = tr?.tier ?? 1;
+        const open = Math.min(pool.keys.length, tr?.intro || START_OPEN[g.id]);
+        const keys = pool.keys.slice(0, open);
+        const done = masteredIn(state, keys);
+        return (
+          <View key={id} style={{ backgroundColor: t.card, borderRadius: radius.card, borderWidth: look.border, borderColor: look.line, padding: 14, marginTop: 12, gap: 8 }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+              <Text accessibilityRole="header" style={[type.heading, { color: t.ink, flex: 1, fontSize: 17 * s }]}>{g.title}</Text>
+              {dots(tier)}
+            </View>
+            <Text style={[type.small, { color: look.sub, fontSize: 13 * s, lineHeight: 18 * s }]}>
+              {tr ? `${TIERS[tier].name}: ${TIERS[tier].about}.` : 'Not played yet.'} {open} of {pool.keys.length} {pool.label} open, {done} mastered.
+              {tr?.best === TOP ? ' You have reached the top level here.' : ''}
+              {tr?.choice === 'stay' ? ' You chose to keep practising here; you will be asked again later.' : ''}
+            </Text>
+            <ProgressBar value={trackScore(tr)} />
+            {tr ? (
+              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 4 }}>
+                {keys.map((k) => {
+                  const rec = state.items[k];
+                  const label = itemLabel(k, d);
+                  const sc = itemScore(rec);
+                  return (
+                    <View key={k} accessible accessibilityLabel={`${label}: ${rec?.m ? 'mastered' : `${Math.round(sc * 100)} percent`}`}
+                      style={{ minWidth: 64, paddingHorizontal: 10, paddingVertical: 6, borderRadius: radius.chip, backgroundColor: rec?.m ? t.mint : t.sand, alignItems: 'center', gap: 4 }}>
+                      <Text style={{ fontFamily: fonts.gurmukhiBold, color: t.ink, fontSize: 20 * Math.min(s, 1.3), lineHeight: 32 * Math.min(s, 1.3) }}>{label}</Text>
+                      {rec?.m ? <Ionicons name="checkmark-circle" size={16} color={t.ink} /> : <View style={{ alignSelf: 'stretch' }}><ProgressBar value={sc} /></View>}
+                    </View>
+                  );
+                })}
+              </View>
+            ) : null}
+            <Button title={tr ? 'Play' : 'Start'} tone="ghost" icon="play" onPress={() => router.push(`/learn/play?game=${g.id}`)} />
+          </View>
+        );
+      })}
+
+      {others.length ? (
+        <>
+          <SectionTitle title="Levels and steps" />
+          {others.map((k) => {
+            const tr = state.tracks[k];
+            return (
+              <View key={k} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 48, paddingVertical: 6 }}>
+                <Text style={[type.bodyStrong, { color: t.ink, flex: 1, fontSize: 15 * s }]}>{trackLabel(k)}</Text>
+                <Text style={[type.small, { color: look.sub, fontSize: 13 * s }]}>{TIERS[tr.tier].name}</Text>
+                {dots(tr.tier)}
+              </View>
+            );
+          })}
+        </>
+      ) : null}
+
+      <Card style={{ marginTop: 16 }}>
+        <P muted style={{ fontSize: 14 * s, lineHeight: 20 * s }}>These scores are kept on this phone only. Nothing is sent anywhere.</P>
+        {confirm ? (
+          <View style={{ gap: 8, marginTop: 8 }}>
+            <P style={{ fontSize: 15 * s }}>Start the games' scores again from the beginning? Your levels and the course are not changed.</P>
+            <Button title="Yes, start again" onPress={() => { clear(); setConfirm(false); }} />
+            <Button title="Keep my scores" tone="ghost" onPress={() => setConfirm(false)} />
+          </View>
+        ) : <Button title="Start the scores again" tone="ghost" onPress={() => setConfirm(true)} />}
+      </Card>
+    </Screen>
+  );
+}

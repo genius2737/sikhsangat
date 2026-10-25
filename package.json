@@ -22,6 +22,7 @@
     "test:learn": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/learn/logic.test.mjs",
     "test:course": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/learn/course.test.mjs",
     "test:coach": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/learn/coach.test.mjs",
+    "test:adapt": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/learn/adapt.test.mjs",
     "test:harmonium": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/harmonium/logic.test.mjs",
     "test:harmonium-tutor": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/harmonium/course.test.mjs",
     "sounds:harmonium": "node scripts/make-harmonium-sounds.js",

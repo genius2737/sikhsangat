@@ -1,5 +1,9 @@
 # Changelog
 
+## Learn Punjabi: adaptive games (`feature/adaptive-games`)
+
+Every Learn Punjabi game now adapts by itself, behind `feat_games` (off by default). Five tiers from Gentle to Expert: doing well brings quicker bubbles, more choices, look-alike wrong answers (from the coach's table), fewer hints and then no help; struggling makes it easier again. A score is kept on the phone for every letter, sign, word and game. An item is mastered at 90% over at least 10 answers at Expert; the learner is then asked "You are doing great, shall we move on to the next step?" (Yes / Keep practising here, remembered), and new items only come in after Yes. Mastered items come back about once in five questions. Level up messages, and a new **My progress** screen. No network, no AI service. Notes: `docs/ADAPTIVE-GAMES.md`. Tests: `npm run test:adapt` (28).
+
 ## Learn Punjabi: coach (`feature/punjabi-coach`)
 
 A rule-based coach in every Learn Punjabi question, behind `feat_games` (off by default). On a miss it says what was picked and how to tell the two apart (a table of look-alike and sound-alike letters and signs, one tip each, needs review); after 2 misses it shows the letter large with its example word, after 3 it offers Show me. Missed letters come back in **Practice what I missed**. On the phone only: no network, no AI service. Notes and reviewer checklist: `docs/PUNJABI-COACH.md`. Tests: `npm run test:coach` (25).

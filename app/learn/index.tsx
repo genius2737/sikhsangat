@@ -114,6 +114,7 @@ function Home() {
       </View>
 
       <SectionTitle title="Games" />
+      <P muted style={{ fontSize: 14 * s, lineHeight: 20 * s, marginBottom: 10 }}>Every game changes by itself: harder when you do well, easier when it is tricky.</P>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 12 }}>
         {GAMES.map((g) => (
           <Pressable
@@ -129,6 +130,8 @@ function Home() {
           </Pressable>
         ))}
       </View>
+
+      <View style={{ marginTop: 12 }}><Button title="My progress in the games" tone="ghost" icon="stats-chart-outline" onPress={() => router.push('/learn/progress')} /></View>
 
       <SectionTitle title="Settings" />
       <Card>

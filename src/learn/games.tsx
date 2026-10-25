@@ -60,7 +60,7 @@ export function PickGame({ q, x, speech, onSolved, solved }: GameProps<'pick'>) 
       </View>
       <Note x={x} text={note} />
       {right ? null : <CoachCard note={tip} x={x} speech={speech} shown={shown} onShowMe={showMe} />}
-      {!right && !faded.length ? <View style={{ alignItems: 'center', marginTop: 10 }}><GameButton title="Hint" icon="bulb-outline" onPress={hint} x={x} /></View> : null}
+      {!right && !faded.length && x.hints ? <View style={{ alignItems: 'center', marginTop: 10 }}><GameButton title="Hint" icon="bulb-outline" onPress={hint} x={x} /></View> : null}
     </View>
   );
 }
@@ -147,7 +147,7 @@ export function BuildGame({ q, x, speech, onSolved, solved }: GameProps<'build'>
       {done ? null : <CoachCard note={tip} x={x} speech={speech} shown={shown} onShowMe={showMe} />}
       {!done ? (
         <View style={{ flexDirection: 'row', justifyContent: 'center', gap: 10, marginTop: 10, flexWrap: 'wrap' }}>
-          <GameButton title="Hint" icon="bulb-outline" onPress={() => giveHint()} x={x} />
+          {x.hints ? <GameButton title="Hint" icon="bulb-outline" onPress={() => giveHint()} x={x} /> : null}
           <GameButton title="Start again" icon="refresh" onPress={() => { setPlaced([]); setBounced(null); }} x={x} disabled={!placed.length} />
         </View>
       ) : null}
@@ -208,7 +208,7 @@ export function MatchGame({ q, x, speech, onSolved, solved }: GameProps<'match'>
       </View>
       <Note x={x} text={note} />
       {matched.length < q.pairs.length ? <CoachCard note={tip} x={x} speech={speech} shown={shown} onShowMe={() => { setShown(true); setHint(missLeft); }} /> : null}
-      {matched.length < q.pairs.length ? (
+      {matched.length < q.pairs.length && x.hints ? (
         <View style={{ alignItems: 'center', marginTop: 10 }}>
           <GameButton title="Hint" icon="bulb-outline" onPress={() => setHint(q.pairs.find((p) => !matched.includes(p.id))?.id ?? null)} x={x} />
         </View>
@@ -266,13 +266,13 @@ export function TraceGame({ q, x, speech, onSolved, solved, onTouching, screenRe
         style={{ width: w, height: h, alignSelf: 'center', borderRadius: radius.card, borderWidth: look.border, borderColor: look.line, backgroundColor: t.card, overflow: 'hidden' }}
       >
         <View pointerEvents="none" style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, alignItems: 'center', justifyContent: 'center' }}>
-          <Text selectable={false} style={{ userSelect: 'none', fontFamily: fonts.gurmukhi, fontSize: h * (word ? 0.42 : 0.55), lineHeight: h * 0.95, color: t.line, opacity: x.highContrast ? 1 : 0.9 }}>{q.text}</Text>
+          <Text selectable={false} style={{ userSelect: 'none', fontFamily: fonts.gurmukhi, fontSize: h * (word ? 0.42 : 0.55), lineHeight: h * 0.95, color: t.line, opacity: (x.highContrast ? 1 : 0.9) * x.guide }}>{q.text}</Text>
         </View>
         <View pointerEvents="none" style={{ position: 'absolute', left: 0, top: 0, right: 0, bottom: 0 }}>
           {dots.map((p, i) => <View key={i} style={{ position: 'absolute', left: p.x - 6, top: p.y - 6, width: 12, height: 12, borderRadius: 6, backgroundColor: t.icon }} />)}
         </View>
       </View>
-      <LText x={x} muted center style={{ marginTop: 8 }}>This checks that you went over the shape, not your handwriting.</LText>
+      <LText x={x} muted center style={{ marginTop: 8 }}>{x.guide < 1 ? 'The grey shape is fainter now, because you are getting good at this. ' : ''}This checks that you went over the shape, not your handwriting.</LText>
       <Note x={x} text={note} />
       {!passed && !solved ? (
         <View style={{ flexDirection: 'row', justifyContent: 'center', gap: 10, marginTop: 10, flexWrap: 'wrap' }}>
@@ -362,12 +362,16 @@ export function ReadPassage({ passage, words, x, speech, onDone, done }: { passa
 
 // ---------- a round: one question at a time, calm retries, a kind summary ----------
 export type RoundResult = { level: number; correct: boolean };
-export function Round({ questions, x, speech, passages, words, onAnswer, onFinish, onRestart, onExit, stopwatch, screenReader, onTouching, finishView, exitLabel = 'End round' }: {
+export function Round({ questions, x, speech, passages, words, onAnswer, onResult, notice, finishExtra, onFinish, onRestart, onExit, stopwatch, screenReader, onTouching, finishView, exitLabel = 'End round' }: {
   questions: Question[]; x: Experience; speech: Speech; passages: Passage[]; words: Word[];
   onAnswer?: (a: Answer) => void; onFinish?: (results: RoundResult[]) => void; onRestart?: () => void; onExit: () => void;
   stopwatch: boolean; screenReader: boolean; onTouching: (on: boolean) => void;
   finishView?: (results: RoundResult[]) => React.ReactNode; // replaces the usual summary (the course's quick check)
   exitLabel?: string;
+  // The adaptive games: each solved question with how long it took, and what to say under question i once it is solved.
+  onResult?: (q: Question, s: Solved, ms: number, i: number) => void;
+  notice?: (i: number) => React.ReactNode;
+  finishExtra?: React.ReactNode; // under the usual summary
 }) {
   const look = useLook(x);
   const [i, setI] = useState(0);
@@ -375,6 +379,8 @@ export function Round({ questions, x, speech, passages, words, onAnswer, onFinis
   const [results, setResults] = useState<RoundResult[]>([]);
   const [finished, setFinished] = useState(false);
   const [seconds, setSeconds] = useState(0);
+  const shownAt = useRef(Date.now()); // when the question on screen appeared
+  useEffect(() => { shownAt.current = Date.now(); }, [i]);
   useEffect(() => {
     if (!stopwatch || finished) return;
     const id = setInterval(() => setSeconds((s) => s + 1), 1000);
@@ -394,6 +400,7 @@ export function Round({ questions, x, speech, passages, words, onAnswer, onFinis
         <Text style={{ color: look.ink, fontFamily: fonts.serifBold, fontSize: 48 * x.textScale, lineHeight: 60 * x.textScale }}>{right} / {scored}</Text>
         <LText x={x} center>{roundMessage(x.age, right, scored)}</LText>
         {stopwatch ? <LText x={x} muted>Time: {Math.floor(seconds / 60)}:{String(seconds % 60).padStart(2, '0')}</LText> : null}
+        {finishExtra}
         <View style={{ alignSelf: 'stretch', gap: 10, marginTop: 8 }}>
           {onRestart ? <GameButton title="Play again" tone="primary" onPress={onRestart} x={x} /> : null}
           <GameButton title="Back" onPress={onExit} x={x} />
@@ -407,6 +414,7 @@ export function Round({ questions, x, speech, passages, words, onAnswer, onFinis
     setSolved(s);
     s.answers.forEach((a) => onAnswer?.(a));
     if (s.scored) setResults((r) => [...r, { level: q.level, correct: s.correct }]);
+    onResult?.(q, s, Date.now() - shownAt.current, i);
   };
   const next = () => {
     setSolved(null);
@@ -435,6 +443,7 @@ export function Round({ questions, x, speech, passages, words, onAnswer, onFinis
         <View style={{ marginTop: 16, gap: 10 }} accessibilityLiveRegion="polite">
           {solved.scored ? <LText x={x} bold center>{solved.correct ? feedback(x.age, true, i) : afterRetry(x.age)}</LText> : null}
           {solved.explain ? <LText x={x} muted center>{solved.explain}</LText> : null}
+          {notice?.(i)}
           <GameButton title={i + 1 < questions.length ? 'Next' : 'See how I did'} icon="arrow-forward" tone="primary" onPress={next} x={x} />
         </View>
       ) : null}

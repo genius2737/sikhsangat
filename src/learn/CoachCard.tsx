@@ -50,7 +50,7 @@ export function CoachCard({ note, x, speech, shown, onShowMe }: { note: CoachNot
           {note.picked ? <BigUnit u={note.picked} x={x} speech={speech} label="You picked" small /> : null}
         </View>
       ) : null}
-      {shown ? <LText x={x} bold>{note.show}</LText> : note.showMe ? <GameButton title="Show me" icon="eye-outline" tone="accent" onPress={onShowMe} x={x} /> : null}
+      {shown ? <LText x={x} bold>{note.show}</LText> : note.showMe && x.hints ? <GameButton title="Show me" icon="eye-outline" tone="accent" onPress={onShowMe} x={x} /> : null}
       <LText x={x} muted>{note.cheer}</LText>
     </View>
   );

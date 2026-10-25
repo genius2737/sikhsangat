@@ -55,6 +55,8 @@ Easy mode removes one bubble and gives a hint after the first miss; in Word Buil
 - **Streak**: days with practice in a row. One missed day is forgiven; two missed days in a row end it. Today does not count as missed until it ends.
 
 ## Games
+
+Every game adapts its difficulty by itself, and in the Games list new items open only after the learner says Yes. See `docs/ADAPTIVE-GAMES.md`.
 Letter Pop (pick the bubble), Word Builder (letter-cluster bubbles in order), Sentence Bubbles (word bubbles in order), Match Pairs, Trace It. Plus Speak and Reading steps inside levels. All work offline on the bundled or cached content; no ads.
 
 - **Scrambles are never already solved**: tiles are compared by text, so repeated words (ਹੌਲੀ ਹੌਲੀ ਬੋਲੋ) can go in either place, and a word that cannot be scrambled (one cluster) is never used.
