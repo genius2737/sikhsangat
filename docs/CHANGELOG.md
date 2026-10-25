@@ -1,5 +1,14 @@
 # Changelog
 
+## Learn Harmonium: coach and Listen to me (`feature/harmonium-coach`)
+
+A kind, rule-based coach and optional live listening for Learn Harmonium. Still behind `feat_harmonium` (off by default). On the phone only: no AI service, no paid API, no network, nothing recorded or uploaded. Full notes: `docs/HARMONIUM.md`.
+
+- **Coach**: a wrong key gets a specific hint ("You pressed Ga. The next note is Re, the white key just left of Ga."); after 2 misses the key blinks and the note is replayed slowly; after 3, **Show me** plays it slowly, then you try again. Short encouragement, and a kind recap.
+- **Practice what I missed**: misses are counted per note and step; a short round of the most missed notes takes them off the list.
+- **Listen to me**: sing or play a real harmonium near the phone; it says correct, a bit low or a bit high and which way to move (Now you try, Practice what I missed, Play freely). Uses expo-audio's microphone stream (no new package) and a small pure-JS pitch detector; the browser's Web Audio on web. Asks for the microphone with a plain reason; everything works with the keys if refused.
+- **Tests**: `src/harmonium/coach.test.mjs` (`npm run test:harmonium-coach`, 16 tests).
+
 ## Learn Punjabi: adaptive games (`feature/adaptive-games`)
 
 Every Learn Punjabi game now adapts by itself, behind `feat_games` (off by default). Five tiers from Gentle to Expert: doing well brings quicker bubbles, more choices, look-alike wrong answers (from the coach's table), fewer hints and then no help; struggling makes it easier again. A score is kept on the phone for every letter, sign, word and game. An item is mastered at 90% over at least 10 answers at Expert; the learner is then asked "You are doing great, shall we move on to the next step?" (Yes / Keep practising here, remembered), and new items only come in after Yes. Mastered items come back about once in five questions. Level up messages, and a new **My progress** screen. No network, no AI service. Notes: `docs/ADAPTIVE-GAMES.md`. Tests: `npm run test:adapt` (28).

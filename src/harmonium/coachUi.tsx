@@ -1,0 +1,207 @@
+// The coach on screen: Listen to me (the microphone panel), the saved list of missed notes, and the helper that
+// turns a wrong key into a kind, specific hint. The rules are in src/harmonium/coach.ts.
+import React, { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import { Linking, Text, View } from 'react-native';
+import { Button, Card, fonts, P, radius, type, useTheme } from '@/ui';
+import type { Experience } from '@/learn/logic';
+import {
+  cheer, CHEER_PA, coachMiss, EMPTY_MISSES, Help, IN_TUNE, judgePitch, listenStep, logFixed, logMiss, logStepClean, MissLog, nearestNote,
+  noteName, parseMisses, START_LISTENING, type Pitch,
+} from './coach';
+import { makeStore } from './hooks';
+import { askMic, canOpenSettings, MicStream } from './mic';
+import { big } from './tutor';
+
+// ---------- Practice what I missed: saved on this phone only ----------
+export const MISSES_KEY = 'sangat-saathi:harmonium:misses:v1';
+const misses = makeStore<MissLog>(MISSES_KEY, EMPTY_MISSES, parseMisses);
+export function useMisses() {
+  const log = useSyncExternalStore(misses.subscribe, misses.get);
+  const ready = useSyncExternalStore(misses.subscribe, misses.ready);
+  const fixed = useCallback((key: number) => misses.set(logFixed(misses.get(), key)), []);
+  const clear = useCallback(() => misses.set(EMPTY_MISSES), []);
+  return { log, ready, fixed, clear };
+}
+
+// ---------- the coach for one round of Now you try ----------
+// Misses on the note being learned set the help (see coachMiss). Every miss is saved for Practice what I missed.
+export function useCoach(stepId: string | null) {
+  const here = useRef(0), hits = useRef(0);
+  const [slips, setSlips] = useState(0);
+  const [help, setHelp] = useState<Help | null>(null);
+  const [say, setSay] = useState<string | null>(null);
+  const miss = useCallback((want: number, got: number) => {
+    here.current++;
+    setSlips((n) => n + 1);
+    misses.set(logMiss(misses.get(), want, stepId));
+    const h = coachMiss(want, got, here.current);
+    setHelp(h); setSay(h.hint);
+    return h;
+  }, [stepId]);
+  const hit = useCallback(() => {
+    setSay(cheer(here.current, hits.current++));
+    here.current = 0;
+    setHelp(null);
+  }, []);
+  const reset = useCallback(() => { here.current = 0; setSlips(0); setHelp(null); setSay(null); }, []);
+  // After Show me, the same note starts fresh: hints from the beginning.
+  const retry = useCallback(() => { here.current = 0; setHelp(null); setSay('Your turn. Press the bright key.'); }, []);
+  const finish = useCallback((clean: boolean) => { if (clean && stepId) misses.set(logStepClean(misses.get(), stepId)); }, [stepId]);
+  return useMemo(() => ({ slips, help, say, miss, hit, reset, retry, finish }), [slips, help, say, miss, hit, reset, retry, finish]);
+}
+
+// The bright key after two misses: it blinks for a few seconds, then stays lit.
+export function usePulse(on: boolean): boolean {
+  const [dim, setDim] = useState(false);
+  useEffect(() => {
+    if (!on) { setDim(false); return; }
+    let n = 0;
+    const id = setInterval(() => { n++; setDim(n % 2 === 1 && n < 8); if (n >= 8) clearInterval(id); }, 400);
+    return () => clearInterval(id);
+  }, [on]);
+  return dim;
+}
+
+// ---------- Listen to me ----------
+// A native module missing on an old app build must never take the screen down: this falls back to the keys.
+class MicBoundary extends React.Component<{ onFail: () => void; children: React.ReactNode }, { failed: boolean }> {
+  state = { failed: false };
+  static getDerivedStateFromError() { return { failed: true }; }
+  componentDidCatch() { this.props.onFail(); }
+  render() { return this.state.failed ? null : this.props.children; }
+}
+
+type Phase = 'off' | 'why' | 'asking' | 'on' | 'denied' | 'unavailable';
+let reasonSeen = false; // the plain reason is shown before the first ask in each visit to the app
+
+// `target` is the key to sing or play (null in free play before any key is pressed). `onHeard` is called when the
+// right note has been held steady. `paused` stops judging while the app itself is playing, so it never hears itself.
+export function ListenToMe({ target, shift, paused, onHeard, x, free }: {
+  target: number | null; shift: number; paused?: boolean; onHeard?: (key: number) => void; x: Experience; free?: boolean;
+}) {
+  const t = useTheme();
+  const [phase, setPhase] = useState<Phase>('off');
+  const [words, setWords] = useState<string | null>(null);
+  const [cents, setCents] = useState<number | null>(null);
+  const listening = useRef(START_LISTENING);
+  const now = useRef({ target, shift, paused, onHeard });
+  now.current = { target, shift, paused, onHeard };
+  useEffect(() => { listening.current = START_LISTENING; }, [target]);
+
+  const onPitch = useCallback((p: Pitch | null) => {
+    const { target: want, shift: sa, paused: hold, onHeard: heard } = now.current;
+    if (hold) { listening.current = START_LISTENING; return; }
+    if (!p) {
+      listening.current = listenStep(listening.current, null).next;
+      setCents(null);
+      setWords(want == null ? 'Listening. Sing or play a note.' : `Listening. Sing or play ${noteName(want)}.`);
+      return;
+    }
+    if (want == null) {
+      const n = nearestNote(p.hz, sa);
+      setCents(n.cents);
+      setWords(`I hear ${noteName(n.key)}${Math.abs(n.cents) <= IN_TUNE ? ', in tune' : n.cents < 0 ? ', a little low' : ', a little high'}.`);
+      return;
+    }
+    const v = judgePitch(p.hz, want, sa);
+    setCents(v.cents);
+    setWords(v.words);
+    const r = listenStep(listening.current, v);
+    listening.current = r.next;
+    if (r.accept) heard?.(want);
+  }, []);
+
+  const start = async () => {
+    setPhase('asking');
+    const a = await askMic();
+    setPhase(a === 'granted' ? 'on' : a);
+    setWords(null); setCents(null);
+  };
+  const stop = () => { setPhase('off'); setWords(null); setCents(null); };
+  const fail = useCallback((why: 'denied' | 'unavailable') => setPhase(why), []);
+  const failSoft = useCallback(() => setPhase('unavailable'), []);
+  const size = (n: number) => ({ fontSize: big(x, n), lineHeight: big(x, Math.round(n * 1.4)) });
+
+  return (
+    <Card tone="sand" style={{ marginTop: 12 }}>
+      <Text style={[type.overline, { color: t.ink, fontSize: big(x, 12) }]}>LISTEN TO ME (OPTIONAL)</Text>
+      {phase === 'off' ? (
+        <>
+          <P style={{ ...size(16), marginTop: 4 }}>{free ? 'Sing or play a real harmonium near the phone, and it tells you which note it hears. Press a key first to check that note.' : 'Sing or play the note on a real harmonium near the phone, and it tells you if it is right.'}</P>
+          <View style={{ marginTop: 8 }}><Button title="Listen to me" icon="mic" onPress={() => (reasonSeen ? start() : setPhase('why'))} /></View>
+        </>
+      ) : null}
+      {phase === 'why' ? (
+        <>
+          <P style={{ ...size(16), marginTop: 4 }}>This uses the phone's microphone to hear the note you sing or play. It listens only while Listen to me is on. Everything happens on this phone: nothing is recorded, saved or sent anywhere.</P>
+          <View style={{ gap: 8, marginTop: 8 }}>
+            <Button title="Allow the microphone" icon="mic" onPress={() => { reasonSeen = true; start(); }} />
+            <Button title="Not now" tone="ghost" onPress={stop} />
+          </View>
+        </>
+      ) : null}
+      {phase === 'asking' ? <P style={{ ...size(16), marginTop: 4 }}>Asking for the microphone...</P> : null}
+      {phase === 'denied' || phase === 'unavailable' ? (
+        <>
+          <P style={{ ...size(16), marginTop: 4 }}>{phase === 'denied'
+            ? 'No problem: the keys on the screen work just the same. To use Listen to me later, allow the microphone for Sangat Saathi in the phone\'s Settings.'
+            : 'Listen to me cannot use a microphone here. The keys on the screen work just the same.'}</P>
+          <View style={{ gap: 8, marginTop: 8 }}>
+            {phase === 'denied' && canOpenSettings ? <Button title="Open Settings" icon="settings" tone="ghost" onPress={() => { Linking.openSettings().catch(() => {}); stop(); }} /> : null}
+            <Button title="Close" tone="ghost" onPress={stop} />
+          </View>
+        </>
+      ) : null}
+      {phase === 'on' ? (
+        <>
+          <MicBoundary onFail={failSoft}><MicStream onPitch={onPitch} onFail={fail} /></MicBoundary>
+          <Text accessibilityLiveRegion="polite" style={[type.bodyStrong, { color: t.ink, marginTop: 6, minHeight: big(x, 52) }, size(19)]}>
+            {paused ? 'Listening waits while the app plays.' : words ?? 'Listening...'}
+          </Text>
+          <Meter cents={paused ? null : cents} />
+          <Text style={[type.small, { color: t.sub, fontSize: big(x, 13), marginTop: 6 }]}>Tip: turn the drone off and hold each note steady. Nothing is recorded.</Text>
+          <View style={{ marginTop: 8 }}><Button title="Stop listening" icon="mic-off" tone="ghost" onPress={stop} /></View>
+        </>
+      ) : null}
+    </Card>
+  );
+}
+
+// Low on the left, high on the right; the middle band is right.
+function Meter({ cents }: { cents: number | null }) {
+  const t = useTheme();
+  const right = cents != null && Math.abs(cents) <= IN_TUNE;
+  const pos = cents == null ? null : 50 + Math.max(-1, Math.min(1, cents / 100)) * 45;
+  return (
+    <View accessible accessibilityLabel={cents == null ? 'No note heard' : right ? 'On the note' : cents < 0 ? 'Low' : 'High'}
+      style={{ height: 28, borderRadius: radius.pill, backgroundColor: t.track, marginTop: 8, justifyContent: 'center', overflow: 'hidden' }}>
+      <View style={{ position: 'absolute', left: `${50 - (IN_TUNE / 100) * 45}%`, width: `${(IN_TUNE / 100) * 90}%`, top: 0, bottom: 0, backgroundColor: t.mint }} />
+      <Text style={{ position: 'absolute', left: 10, fontFamily: fonts.bold, color: t.sub, fontSize: 12 }}>low</Text>
+      <Text style={{ position: 'absolute', right: 10, fontFamily: fonts.bold, color: t.sub, fontSize: 12 }}>high</Text>
+      {pos != null ? <View style={{ position: 'absolute', left: `${pos}%`, marginLeft: -11, width: 22, height: 22, borderRadius: 11, backgroundColor: right ? t.ink : t.accent }} /> : null}
+    </View>
+  );
+}
+
+// The coach's words under Now you try: hint, encouragement, and Show me after three misses.
+export function CoachLine({ say, showMe, onShowMe, showing, x }: { say: string | null; showMe: boolean; onShowMe: () => void; showing: boolean; x: Experience }) {
+  const t = useTheme();
+  return (
+    <>
+      <Text accessibilityLiveRegion="polite" style={[type.body, { color: t.ink, fontSize: big(x, 17), lineHeight: big(x, 24), marginTop: 8, minHeight: big(x, 24) }]}>{say ?? ''}</Text>
+      {showMe ? <View style={{ marginTop: 8 }}><Button title={showing ? 'Showing you, slowly...' : 'Show me'} icon="eye" tone="accent" onPress={onShowMe} /></View> : null}
+    </>
+  );
+}
+
+// The finish line, with one Punjabi word of praise (marked for review).
+export function Shabaash({ x }: { x: Experience }) {
+  const t = useTheme();
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 8, marginTop: 6 }}>
+      <Text style={{ fontFamily: fonts.gurmukhi, color: t.ink, fontSize: big(x, 20), lineHeight: big(x, 30) }}>{CHEER_PA.pa}</Text>
+      <Text style={[type.small, { color: t.ink, fontSize: big(x, 14) }]}>{`(${CHEER_PA.say}: ${CHEER_PA.means})`}</Text>
+      <Text style={[type.small, { color: t.sub, fontSize: big(x, 12) }]}>{`Punjabi: ${CHEER_PA.review}`}</Text>
+    </View>
+  );
+}

@@ -68,7 +68,7 @@
     "title": "The drone",
     "tools": "drone,chords",
     "goal": "Play and sing over a note that keeps sounding.",
-    "body": "A drone is a note that keeps sounding, most often Sa, sometimes Sa and Pa together. Switch it on below and play over it.\n\nThe app never listens to or judges your singing: your own ear, and a teacher, are the best guides. The last pieces hold two and three keys together.",
+    "body": "A drone is a note that keeps sounding, most often Sa, sometimes Sa and Pa together. Switch it on below and play over it.\n\nThe app listens only if you switch on Listen to me, and even then nothing is recorded. Your own ear, and a teacher, are the best guides. The last pieces hold two and three keys together.",
     "licence": "Original, written for Sangat Saathi (2026)"
   },
   {

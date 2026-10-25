@@ -9,6 +9,7 @@ import { AgePicker } from '@/learn/screens';
 import { HarmoniumGate, LabelPicker } from '@/harmonium/components';
 import { practiceStreak, useFeel, useHarmonium, useHarmoniumData } from '@/harmonium/hooks';
 import { CHAPTERS, COURSE } from '@/harmonium/course';
+import { useMisses } from '@/harmonium/coachUi';
 import { chapterProgress, courseDone, nextStep, stepOpen } from '@/harmonium/logic';
 
 export default function HarmoniumHome() {
@@ -23,6 +24,7 @@ function Home() {
   const look = useLook(x);
   const data = useHarmoniumData();
   const today = useToday();
+  const missed = Object.keys(useMisses().log.notes).length;
   const [changingAge, setChangingAge] = useState(false);
   const [confirmReset, setConfirmReset] = useState(false);
   if (!ready || !learn.ready) return <Screen><Stack.Screen options={{ title: 'Learn Harmonium' }} /></Screen>;
@@ -116,6 +118,7 @@ function Home() {
         <Tile icon="list" title="Exercises and tunes" about={`${data.exercises.length} exercises, ${data.melodies.length} tunes`} onPress={() => router.push('/harmonium/practice')} s={s} look={look} />
         <Tile icon="book" title="Notation key" about="How sargam is written here" onPress={() => router.push('/harmonium/key')} s={s} look={look} />
         <Tile icon="chatbubble-ellipses" title="Words" about="Every music word in plain English" onPress={() => router.push('/harmonium/glossary')} s={s} look={look} />
+        <Tile icon="barbell" title="Practice what I missed" about={missed ? `${missed} note${missed === 1 ? '' : 's'} to practise` : 'Notes that needed a hint'} onPress={() => router.push('/harmonium/missed')} s={s} look={look} />
       </View>
 
       <SectionTitle title="Settings" />
@@ -143,7 +146,7 @@ function Home() {
           </Pressable>
         )}
       </Card>
-      <P muted style={{ fontSize: 13 * s, lineHeight: 18 * s }}>The sounds are made by the app (synthesised), not recorded from a real harmonium. All lessons and tunes were written for Sangat Saathi. The app never listens to or judges your singing.</P>
+      <P muted style={{ fontSize: 13 * s, lineHeight: 18 * s }}>The sounds are made by the app (synthesised), not recorded from a real harmonium. All lessons and tunes were written for Sangat Saathi. Listen to me is optional: it uses the microphone only while it is on, works on this phone, and never records or sends anything.</P>
     </Screen>
   );
 }

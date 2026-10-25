@@ -6,6 +6,7 @@ import { useLook } from '@/learn/hooks';
 import { dayKey } from '@/learn/logic';
 import * as audio from '@/harmonium/audio';
 import { Bellows, DroneControls, HarmoniumGate, LabelPicker, Metronome, SaPicker } from '@/harmonium/components';
+import { ListenToMe } from '@/harmonium/coachUi';
 import { useFeel, useHarmonium, useRecordings } from '@/harmonium/hooks';
 import { cleanEvents, KeyEvent, MAX_EVENTS, MAX_RECORD_MS, MAX_RECORDINGS, midiOf, Recording } from '@/harmonium/logic';
 import { PlayingScreen, useKeySound } from '@/harmonium/screens';
@@ -41,8 +42,11 @@ function Instrument() {
     if (tms > MAX_RECORD_MS || r.events.length >= MAX_EVENTS) return;
     r.events.push({ t: tms, k, d });
   };
-  const onDown = useCallback((k: number) => { sound.down(k); log(k, 1); }, [sound]);
-  const onUp = useCallback((k: number) => { sound.up(k); log(k, 0); }, [sound]);
+  // Listen to me checks the last key pressed, and waits while a key is sounding so it never hears the phone.
+  const [lastKey, setLastKey] = useState<number | null>(null);
+  const [held, setHeld] = useState(0);
+  const onDown = useCallback((k: number) => { sound.down(k); log(k, 1); setLastKey(k); setHeld((n) => n + 1); }, [sound]);
+  const onUp = useCallback((k: number) => { sound.up(k); log(k, 0); setHeld((n) => Math.max(0, n - 1)); }, [sound]);
 
   useEffect(() => {
     if (!recording) return;
@@ -96,6 +100,7 @@ function Instrument() {
   return (
     <PlayingScreen title="Harmonium" lit={lit} onDown={onDown} onUp={onUp}>
       <SaPicker x={x} />
+      <ListenToMe target={lastKey} shift={state.settings.shift} paused={held > 0 || !!playing} x={x} free />
       <Bellows x={x} allowPump={f.pump} onLevel={sound.setLevel} />
       <DroneControls x={x} />
       <Metronome x={x} />

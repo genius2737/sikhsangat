@@ -1,12 +1,14 @@
-import React, { useCallback, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Text, View } from 'react-native';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { Button, Card, P, Pill, Screen, type, useTheme } from '@/ui';
 import { DroneControls, HarmoniumGate, Metronome, NotationView } from '@/harmonium/components';
 import { CHAPTERS, COURSE, GLOSSARY, type CourseStep, type PartId } from '@/harmonium/course';
+import { finishWords } from '@/harmonium/coach';
+import { CoachLine, ListenToMe, Shabaash, useCoach, usePulse } from '@/harmonium/coachUi';
 import { useFeel, useHarmonium, useInstrument } from '@/harmonium/hooks';
 import {
-  countLabel, counts, keysOf, nextStep, parseSargam, START_TUTOR, stepOpen, Target, targetsOf, Tutor, tutorPress,
+  clampBpm, countLabel, counts, keysOf, MIDDLE_SA, nextStep, offsetText, parseSargam, START_TUTOR, stepOpen, Target, targetsOf, Tutor, tutorPress,
 } from '@/harmonium/logic';
 import { PlayingScreen, useKeySound } from '@/harmonium/screens';
 import { big, CheckList, Gurmukhi, HarmoniumDrawing, KeyDrawing, PumpPad, useDemo, WordsBox } from '@/harmonium/tutor';
@@ -43,7 +45,7 @@ type Phase = 'learn' | 'try' | 'recap';
 
 function StepBody({ step, n }: { step: CourseStep; n: number }) {
   const t = useTheme();
-  const { stepDone } = useHarmonium();
+  const { state, stepDone } = useHarmonium();
   const { x, f } = useFeel();
   const demo = useDemo();
   const sound = useKeySound();
@@ -51,6 +53,9 @@ function StepBody({ step, n }: { step: CourseStep; n: number }) {
   const [tutor, setTutor] = useState<Tutor>(START_TUTOR);
   const tr = useRef(tutor);
   const [reminder, setReminder] = useState(false);
+  const coach = useCoach(step.id);
+  const [showing, setShowing] = useState(false);
+  const dim = usePulse(!!coach.help?.highlight);
   const targets = useMemo(() => targetsOf(step), [step]);
   const shown = useMemo(() => keysOf(step.show), [step]);
   const cs = useMemo(() => counts(step), [step]);
@@ -61,23 +66,43 @@ function StepBody({ step, n }: { step: CourseStep; n: number }) {
   const restart = useCallback(() => {
     demo.stop();
     tr.current = START_TUTOR; setTutor(START_TUTOR);
+    coach.reset(); setShowing(false);
     setPhase('learn');
-  }, [demo]);
+  }, [demo, coach]);
   const startTry = useCallback(() => {
     demo.stop();
     tr.current = START_TUTOR; setTutor(START_TUTOR);
+    coach.reset(); setShowing(false);
     setPhase('try');
-  }, [demo]);
+  }, [demo, coach]);
+  // The coach plays keys slowly: the note to find (after two misses), or the line up to it (Show me).
+  const slowBpm = clampBpm(Math.round(step.bpm * 0.6), 40);
+  const slowly = useCallback((keys: number[]) => demo.play(keys.map((k) => offsetText(k - MIDDLE_SA)).join(' '), slowBpm), [demo, slowBpm]);
   const hit = useCallback((got: Target) => {
     if (phase !== 'try' || tr.current.done) return;
-    const nt = tutorPress(step, targets, tr.current, got, { anyOctave: f.anyOctave, hintAfter: x.hintAfter });
+    const before = tr.current;
+    const nt = tutorPress(step, targets, before, got, { anyOctave: f.anyOctave, hintAfter: x.hintAfter });
     tr.current = nt; setTutor(nt);
-    if (nt.done) { stepDone(step.id); setPhase('recap'); }
-  }, [phase, step, targets, f.anyOctave, x.hintAfter, stepDone]);
+    const want = targets[before.i];
+    if (typeof want === 'number' && typeof got === 'number') {
+      if (nt.i > before.i) coach.hit();
+      else if (nt.slips > before.slips && coach.miss(want, got).replaySlow) slowly([want]);
+    }
+    if (nt.done) { coach.finish(nt.slips === 0); stepDone(step.id); setPhase('recap'); }
+  }, [phase, step, targets, f.anyOctave, x.hintAfter, stepDone, coach, slowly]);
+  const showMe = useCallback(() => {
+    if (showing) return;
+    setShowing(true);
+    slowly(targets.slice(0, tr.current.i + 1).filter((k): k is number => typeof k === 'number'));
+  }, [showing, slowly, targets]);
+  // Show me ends when its playing stops: then the learner tries the same note again, with fresh hints.
+  useEffect(() => {
+    if (showing && !demo.playing) { setShowing(false); coach.retry(); }
+  }, [showing, demo.playing, coach]);
   const onDown = useCallback((k: number) => { sound.down(k); hit(k); }, [sound, hit]);
 
   const want = phase === 'try' ? targets[tutor.i] : undefined;
-  const lit = demo.now?.length ? demo.now : typeof want === 'number' ? [want] : [];
+  const lit = demo.now?.length ? demo.now : typeof want === 'number' && !dim ? [want] : [];
   const keysStep = step.tryIt.kind === 'keys';
   const go = (s: CourseStep | undefined) => (s ? router.replace(`/harmonium/step?id=${s.id}`) : router.back());
 
@@ -132,17 +157,23 @@ function StepBody({ step, n }: { step: CourseStep; n: number }) {
           {step.tryIt.kind === 'checks' ? <View style={{ marginTop: 10 }}><CheckList checks={step.tryIt.checks} at={tutor.i} onTap={(i) => hit(`check-${i}`)} x={x} /></View> : null}
           {step.tryIt.kind === 'pump' ? <View style={{ marginTop: 10 }}><PumpPad count={tutor.i} total={targets.length} onStroke={() => hit('stroke')} x={x} /></View> : null}
           {keysStep ? <Text style={[type.small, { color: t.sub, fontSize: big(x, 15), marginTop: 8 }]}>{`${tutor.i} of ${targets.length} played. The glowing key on the keyboard below is next.`}</Text> : null}
-          <Text accessibilityLiveRegion="polite" style={[type.body, { color: t.ink, fontSize: big(x, 17), lineHeight: big(x, 24), marginTop: 8, minHeight: big(x, 24) }]}>{tutor.hint ?? ''}</Text>
+          {keysStep ? <CoachLine say={coach.say} showMe={!!coach.help?.showMe || showing} onShowMe={showMe} showing={showing} x={x} />
+            : <Text accessibilityLiveRegion="polite" style={[type.body, { color: t.ink, fontSize: big(x, 17), lineHeight: big(x, 24), marginTop: 8, minHeight: big(x, 24) }]}>{tutor.hint ?? ''}</Text>}
         </Card>
+      ) : null}
+      {phase === 'try' && keysStep && typeof want === 'number' ? (
+        <ListenToMe target={want} shift={state.settings.shift} paused={demo.playing} onHeard={hit} x={x} />
       ) : null}
 
       {phase === 'recap' ? (
         <Card tone="mint" style={{ marginTop: 14 }}>
-          <Text style={[type.heading, { color: t.ink, fontSize: big(x, 22), lineHeight: big(x, 29) }]}>{tutor.slips === 0 ? 'Well done!' : 'Well done, you got there.'}</Text>
+          <Text style={[type.heading, { color: t.ink, fontSize: big(x, 22), lineHeight: big(x, 29) }]}>{keysStep ? finishWords(tutor.slips) : tutor.slips === 0 ? 'Well done!' : 'Well done, you got there.'}</Text>
+          {keysStep ? <Shabaash x={x} /> : null}
           <Text style={[type.body, { color: t.ink, fontSize: big(x, 18), lineHeight: big(x, 26), marginTop: 6 }]}>{step.recap}</Text>
           <View style={{ gap: 10, marginTop: 12 }}>
             {next ? <Button title={`Next: step ${n + 1}, ${next.title}`} icon="arrow-forward" onPress={() => go(next)} /> : <Button title="All steps done: back to Start here" icon="checkmark" onPress={() => router.back()} />}
             <Button title="Repeat this step" icon="refresh" tone="ghost" onPress={restart} />
+            {keysStep && tutor.slips > 0 ? <Button title="Practice what I missed" icon="barbell" tone="ghost" onPress={() => router.push('/harmonium/missed')} /> : null}
           </View>
         </Card>
       ) : null}

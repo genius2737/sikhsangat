@@ -27,7 +27,12 @@
     },
     "plugins": [
       "expo-router",
-      "expo-audio",
+      [
+        "expo-audio",
+        {
+          "microphonePermission": "Used only for Learn Harmonium's Listen to me, to hear the note you sing or play. It works on the phone; nothing is recorded or sent."
+        }
+      ],
       [
         "expo-notifications",
         {

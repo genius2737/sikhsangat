@@ -16,7 +16,7 @@ import {
 export const HARMONIUM_KEY = 'sangat-saathi:harmonium:v1';
 export const RECORDINGS_KEY = 'sangat-saathi:harmonium:recordings:v1';
 
-function makeStore<T>(key: string, empty: T, parse: (raw: string | null) => T) {
+export function makeStore<T>(key: string, empty: T, parse: (raw: string | null) => T) {
   let value = empty, loaded = false, loading: Promise<void> | null = null;
   const listeners = new Set<() => void>();
   const emit = () => listeners.forEach((l) => l());
