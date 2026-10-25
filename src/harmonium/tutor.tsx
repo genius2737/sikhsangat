@@ -1,0 +1,241 @@
+// Start here: the pieces of a tutor step. A drawn keyboard (not for playing) that lights the keys a step is about,
+// a drawn harmonium whose parts can be tapped, the bellows pad, the tick list, Listen, and the words boxes.
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Pressable, Text, View } from 'react-native';
+import { router } from 'expo-router';
+import { Ionicons } from '@expo/vector-icons';
+import { Card, fonts, MIN_TOUCH, radius, type, useTheme } from '@/ui';
+import type { Experience } from '@/learn/logic';
+import * as audio from './audio';
+import { PA_REVIEW, PARTS, type PartId, type Term } from './course';
+import { useHarmonium } from './hooks';
+import { KEY_COLORS } from './Keyboard';
+import { drawRange, isBlack, keyLabel, MIDDLE_SA, midiOf, parseSargam, schedule, swaraName } from './logic';
+
+// Big text for a complete beginner: everything here starts larger than the rest of the app.
+export const big = (x: Experience, n: number) => Math.round(n * Math.min(x.textScale, 1.45));
+
+// ---------- Listen: the app plays a little sargam and lights each key as it sounds ----------
+export function useDemo() {
+  const { state } = useHarmonium();
+  const shift = useRef(state.settings.shift);
+  shift.current = state.settings.shift;
+  const volume = useRef(state.settings.volume);
+  volume.current = state.settings.volume;
+  const [now, setNow] = useState<number[] | null>(null);
+  const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
+  const sounding = useRef(new Set<number>());
+  const stop = useCallback(() => {
+    timers.current.forEach(clearTimeout);
+    timers.current = [];
+    for (const m of sounding.current) audio.noteOff(m);
+    sounding.current.clear();
+    setNow(null);
+  }, []);
+  useEffect(() => stop, [stop]);
+  const play = useCallback((notation: string, bpm: number) => {
+    stop();
+    const p = parseSargam(notation);
+    const sch = schedule(p.events, bpm);
+    const lead = 250;
+    sch.forEach((ev) => {
+      timers.current.push(setTimeout(() => {
+        setNow(ev.keys);
+        for (const k of ev.keys) { const m = midiOf(k, shift.current); sounding.current.add(m); audio.noteOn(m, volume.current); }
+      }, lead + ev.start));
+      timers.current.push(setTimeout(() => {
+        for (const k of ev.keys) { const m = midiOf(k, shift.current); sounding.current.delete(m); audio.noteOff(m); }
+      }, lead + ev.start + ev.dur * 0.9));
+    });
+    const end = sch.length ? sch[sch.length - 1].start + sch[sch.length - 1].dur : 0;
+    timers.current.push(setTimeout(() => setNow(null), lead + end + 200));
+    setNow([]);
+  }, [stop]);
+  return { play, stop, now, playing: now !== null };
+}
+
+// ---------- the drawn keyboard ----------
+// Whole octaves from Sa. Lit keys are marigold with their name; the key sounding during Listen is navy.
+const NOW = KEY_COLORS.inkOnWhite;
+export function KeyDrawing({ keys, now, x }: { keys: number[]; now: number[] | null; x: Experience }) {
+  const [w, setW] = useState(0);
+  const { from, to } = useMemo(() => drawRange([...keys, ...(now ?? [])]), [keys, now]);
+  const list = useMemo(() => Array.from({ length: to - from + 1 }, (_, i) => from + i), [from, to]);
+  const whites = list.filter((k) => !isBlack(k));
+  const whiteW = w / Math.max(1, whites.length);
+  const h = Math.round(Math.min(170, Math.max(110, whiteW * 3.4)) * Math.min(x.textScale, 1.2));
+  const lit = (k: number) => keys.includes(k);
+  const on = (k: number) => !!now && now.includes(k);
+  const names = keys.map(swaraName).join(', ');
+  let white = 0;
+  const rects = list.map((k) => {
+    const black = isBlack(k);
+    const left = black ? white * whiteW - (whiteW * 0.6) / 2 : (white++) * whiteW;
+    return { k, black, left };
+  });
+  const label = (k: number, black: boolean) => {
+    const l = keyLabel(k, 'sargam', 0);
+    const ink = on(k) ? KEY_COLORS.inkOnBlack : KEY_COLORS.litInk;
+    return (
+      <Text allowFontScaling={false} numberOfLines={1}
+        style={{ fontFamily: fonts.bold, color: ink, fontSize: Math.max(10, Math.min(black ? 13 : 17, whiteW * (black ? 0.32 : 0.42))), textDecorationLine: l.komal ? 'underline' : 'none' }}>
+        {l.text}{l.tivra ? '˙' : ''}
+      </Text>
+    );
+  };
+  return (
+    <View
+      onLayout={(e) => setW(e.nativeEvent.layout.width)}
+      accessible
+      accessibilityRole="image"
+      accessibilityLabel={keys.length ? `Drawing of the keyboard. The keys for this step are lit: ${names}.` : 'Drawing of the keyboard.'}
+      style={{ height: h, borderRadius: radius.chip, backgroundColor: KEY_COLORS.black, overflow: 'hidden', marginVertical: 10 }}
+    >
+      {w ? rects.filter((r) => !r.black).map((r) => (
+        <View key={r.k} style={{ position: 'absolute', left: r.left, top: 0, width: whiteW, height: h, borderWidth: 1, borderColor: '#CFC3AA', borderBottomLeftRadius: 6, borderBottomRightRadius: 6, alignItems: 'center', justifyContent: 'flex-end', paddingBottom: 8, backgroundColor: on(r.k) ? NOW : lit(r.k) ? KEY_COLORS.lit : KEY_COLORS.white }}>
+          {r.k === MIDDLE_SA ? <View style={{ position: 'absolute', top: 0, left: 0, right: 0, height: 6, backgroundColor: KEY_COLORS.sa }} /> : null}
+          {lit(r.k) || on(r.k) ? label(r.k, false) : null}
+        </View>
+      )) : null}
+      {w ? rects.filter((r) => r.black).map((r) => (
+        <View key={r.k} style={{ position: 'absolute', left: r.left, top: 0, width: whiteW * 0.6, height: h * 0.58, borderBottomLeftRadius: 5, borderBottomRightRadius: 5, alignItems: 'center', justifyContent: 'flex-end', paddingBottom: 6, backgroundColor: on(r.k) ? NOW : lit(r.k) ? KEY_COLORS.lit : KEY_COLORS.black, borderWidth: on(r.k) ? 3 : lit(r.k) ? 2 : 0, borderColor: on(r.k) ? KEY_COLORS.lit : KEY_COLORS.black }}>
+          {lit(r.k) || on(r.k) ? label(r.k, true) : null}
+        </View>
+      )) : null}
+    </View>
+  );
+}
+
+// ---------- the drawn harmonium: four parts that can glow and be tapped ----------
+export function HarmoniumDrawing({ glow, done, onTap, x }: { glow: PartId | null; done: PartId[]; onTap?: (p: PartId) => void; x: Experience }) {
+  const t = useTheme();
+  const part = (id: PartId, style: object, children: React.ReactNode) => {
+    const g = glow === id, d = done.includes(id);
+    const label = PARTS.find((p) => p.id === id)?.label ?? id;
+    return (
+      <Pressable
+        onPress={onTap ? () => onTap(id) : undefined}
+        disabled={!onTap}
+        accessibilityRole={onTap ? 'button' : undefined}
+        accessibilityLabel={`${label}${g ? ', glowing: tap it' : d ? ', found' : ''}`}
+        style={({ pressed }) => [{ borderRadius: 10, borderWidth: g ? 4 : 1, borderColor: g ? t.accent : '#5B4630', opacity: pressed ? 0.8 : 1, minHeight: MIN_TOUCH, alignItems: 'center', justifyContent: 'center' }, style]}
+      >
+        {children}
+        <Text style={{ fontFamily: fonts.bold, color: '#FBF7EE', fontSize: big(x, 15), marginTop: 2 }}>{d ? '✓ ' : ''}{label}</Text>
+      </Pressable>
+    );
+  };
+  return (
+    <View style={{ borderRadius: radius.card, backgroundColor: '#7A5534', padding: 10, gap: 8, marginVertical: 10 }}>
+      {part('bellows', { backgroundColor: '#3E2C1C', paddingVertical: 8 }, (
+        <View style={{ flexDirection: 'row', gap: 6 }}>{Array.from({ length: 10 }, (_, i) => <View key={i} style={{ width: 3, height: 22, backgroundColor: '#C9A877' }} />)}</View>
+      ))}
+      <View style={{ flexDirection: 'row', gap: 8 }}>
+        {part('stops', { flex: 3, backgroundColor: '#5B3F27', paddingVertical: 6 }, (
+          <View style={{ flexDirection: 'row', gap: 8 }}>{Array.from({ length: 4 }, (_, i) => <View key={i} style={{ width: 14, height: 14, borderRadius: 7, backgroundColor: '#E6D9BF' }} />)}</View>
+        ))}
+        {part('drone', { flex: 2, backgroundColor: '#5B3F27', paddingVertical: 6 }, (
+          <View style={{ flexDirection: 'row', gap: 8 }}>{Array.from({ length: 2 }, (_, i) => <View key={i} style={{ width: 14, height: 14, borderRadius: 7, backgroundColor: KEY_COLORS.lit }} />)}</View>
+        ))}
+      </View>
+      {part('keys', { backgroundColor: KEY_COLORS.black, paddingVertical: 6 }, (
+        <View style={{ flexDirection: 'row' }}>{Array.from({ length: 10 }, (_, i) => <View key={i} style={{ width: 18, height: 30, backgroundColor: KEY_COLORS.white, borderWidth: 1, borderColor: '#CFC3AA' }} />)}</View>
+      ))}
+    </View>
+  );
+}
+
+// ---------- the bellows pad: each slide across is one stroke ----------
+export function PumpPad({ count, total, onStroke, x }: { count: number; total: number; onStroke: () => void; x: Experience }) {
+  const t = useTheme();
+  const start = useRef(0);
+  const [pos, setPos] = useState(0);
+  const width = useRef(1);
+  return (
+    <View>
+      <View
+        onLayout={(e) => { width.current = Math.max(1, e.nativeEvent.layout.width); }}
+        onStartShouldSetResponder={() => true}
+        onResponderTerminationRequest={() => false}
+        onResponderGrant={(e) => { start.current = e.nativeEvent.locationX; setPos(e.nativeEvent.locationX / width.current); }}
+        onResponderMove={(e) => setPos(Math.max(0, Math.min(1, e.nativeEvent.locationX / width.current)))}
+        onResponderRelease={(e) => {
+          // A slide of a fifth of the pad or more is a stroke; a tap is not, so the hint can say to slide.
+          const moved = Math.abs(e.nativeEvent.locationX - start.current) / width.current;
+          if (moved >= 0.2) onStroke();
+          setPos(0);
+        }}
+        accessible
+        accessibilityRole="adjustable"
+        accessibilityLabel={`Bellows pad. Stroke ${Math.min(count + 1, total)} of ${total}. Slide across to pump.`}
+        accessibilityActions={[{ name: 'increment' }, { name: 'activate' }]}
+        onAccessibilityAction={() => onStroke()}
+        style={{ height: 96, borderRadius: radius.card, borderWidth: 4, borderColor: count < total ? t.accent : t.line, backgroundColor: t.sand, overflow: 'hidden', justifyContent: 'center' }}
+      >
+        <View pointerEvents="none" style={{ flexDirection: 'row', justifyContent: 'space-evenly' }}>
+          {Array.from({ length: 12 }, (_, i) => <View key={i} style={{ width: 3, height: 56, backgroundColor: t.ink, opacity: 0.25 }} />)}
+        </View>
+        <View pointerEvents="none" style={{ position: 'absolute', left: `${Math.round(pos * 90)}%`, top: 18, width: 56, height: 56, borderRadius: 28, backgroundColor: t.accent, alignItems: 'center', justifyContent: 'center' }}>
+          <Ionicons name="swap-horizontal" size={26} color={t.onAccent} />
+        </View>
+      </View>
+      <View style={{ flexDirection: 'row', gap: 8, marginTop: 10, justifyContent: 'center' }}>
+        {Array.from({ length: total }, (_, i) => <View key={i} style={{ width: 22, height: 22, borderRadius: 11, backgroundColor: i < count ? t.ink : t.track }} />)}
+      </View>
+      <Text style={[type.bodyStrong, { color: t.ink, textAlign: 'center', marginTop: 6, fontSize: big(x, 17) }]}>{`${Math.min(count, total)} of ${total} strokes`}</Text>
+    </View>
+  );
+}
+
+// ---------- the tick list: the next line glows ----------
+export function CheckList({ checks, at, onTap, x }: { checks: string[]; at: number; onTap: (i: number) => void; x: Experience }) {
+  const t = useTheme();
+  return (
+    <View style={{ gap: 10 }}>
+      {checks.map((c, i) => {
+        const done = i < at, glow = i === at;
+        return (
+          <Pressable key={i} onPress={() => onTap(i)} accessibilityRole="checkbox" accessibilityState={{ checked: done }} accessibilityLabel={c}
+            style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 64, padding: 12, borderRadius: radius.card, borderWidth: glow ? 4 : 1, borderColor: glow ? t.accent : t.line, backgroundColor: done ? t.mint : t.card, opacity: pressed ? 0.85 : 1 })}>
+            <Ionicons name={done ? 'checkbox' : 'square-outline'} size={30} color={t.ink} />
+            <Text style={[type.body, { flex: 1, color: t.ink, fontSize: big(x, 18), lineHeight: big(x, 25) }]}>{c}</Text>
+          </Pressable>
+        );
+      })}
+    </View>
+  );
+}
+
+// ---------- words ----------
+// Gurmukhi is always shown with its review state until a Punjabi speaker has checked it.
+export function Gurmukhi({ text, x }: { text: string; x: Experience }) {
+  const t = useTheme();
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 8, marginTop: 8 }}>
+      <Text style={{ fontFamily: fonts.gurmukhi, color: t.ink, fontSize: big(x, 22), lineHeight: big(x, 34) }}>{text}</Text>
+      <Text style={[type.small, { color: t.sub, fontSize: big(x, 12) }]}>{`Punjabi: ${PA_REVIEW}`}</Text>
+    </View>
+  );
+}
+export function WordsBox({ title, terms, x, link }: { title: string; terms: Term[]; x: Experience; link?: boolean }) {
+  const t = useTheme();
+  if (!terms.length && !link) return null;
+  return (
+    <Card tone="sand" style={{ marginTop: 12 }}>
+      <Text style={[type.overline, { color: t.ink, fontSize: big(x, 12) }]}>{title}</Text>
+      {terms.map((g) => (
+        <View key={g.id} style={{ marginTop: 8 }}>
+          <Text style={[type.bodyStrong, { color: t.ink, fontSize: big(x, 18) }]}>{g.term}{g.pa ? <Text style={{ fontFamily: fonts.gurmukhi }}>{`  ${g.pa}`}</Text> : null}</Text>
+          <Text style={[type.body, { color: t.ink, fontSize: big(x, 17), lineHeight: big(x, 24) }]}>{g.plain}</Text>
+        </View>
+      ))}
+      {link ? (
+        <Pressable onPress={() => router.push('/harmonium/glossary')} accessibilityRole="button" style={{ minHeight: MIN_TOUCH, flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 6 }}>
+          <Ionicons name="book" size={20} color={t.ink} />
+          <Text style={[type.bodyStrong, { color: t.ink, fontSize: big(x, 16) }]}>All the words, in plain English</Text>
+        </Pressable>
+      ) : null}
+      {terms.some((g) => g.pa) ? <Text style={[type.small, { color: t.sub, marginTop: 6, fontSize: big(x, 12) }]}>{`Punjabi words: ${PA_REVIEW}.`}</Text> : null}
+    </Card>
+  );
+}

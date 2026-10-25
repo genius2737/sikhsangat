@@ -8,7 +8,8 @@ import { AGE_GROUPS } from '@/learn/logic';
 import { AgePicker } from '@/learn/screens';
 import { HarmoniumGate, LabelPicker } from '@/harmonium/components';
 import { practiceStreak, useFeel, useHarmonium, useHarmoniumData } from '@/harmonium/hooks';
-import { lessonDone, lessonProgress } from '@/harmonium/logic';
+import { CHAPTERS, COURSE } from '@/harmonium/course';
+import { chapterProgress, courseDone, nextStep, stepOpen } from '@/harmonium/logic';
 
 export default function HarmoniumHome() {
   return <HarmoniumGate><Home /></HarmoniumGate>;
@@ -40,7 +41,8 @@ function Home() {
 
   const s = x.textScale;
   const st = practiceStreak(state, today);
-  const next = data.lessons.find((l) => l.n === state.reached) ?? data.lessons[0];
+  const next = nextStep(COURSE, state.steps);
+  const stepsDone = COURSE.filter((st) => state.steps.includes(st.id)).length;
   const ageLabel = AGE_GROUPS.find((g) => g.id === learn.state.age)?.label ?? '';
   return (
     <Screen>
@@ -53,48 +55,67 @@ function Home() {
         </Text>
         {st.savedByGrace ? <Text style={[type.small, { color: t.onNavySub, fontSize: 13 * s }]}>One missed day was forgiven. Two in a row end the streak.</Text> : null}
         <Text style={[type.body, { color: t.onNavy, fontSize: 15 * s, lineHeight: 22 * s, marginTop: 8 }]}>
-          {state.passed.length} of {data.lessons.length} lessons done. Practise for a few minutes at a time; little and often works best.
+          {stepsDone ? `${stepsDone} of ${COURSE.length} steps done. ` : 'Never played before? Start with step 1. '}Practise for a few minutes at a time; little and often works best.
         </Text>
         <View style={{ marginTop: 14, gap: 10 }}>
-          {next ? <Button title={`Continue: ${next.code} ${next.title}`} tone="accent" icon="arrow-forward" onPress={() => router.push(`/harmonium/lesson?code=${next.code}`)} /> : null}
+          <Button title={courseDone(COURSE, state.steps) ? 'Start here: all steps done' : stepsDone ? `Continue: step ${COURSE.indexOf(next) + 1}, ${next.title}` : 'Start here: step 1'} tone="accent" icon="arrow-forward" onPress={() => router.push(`/harmonium/step?id=${next.id}`)} />
           <Button title="Play the harmonium" tone="ghost" icon="musical-notes" onPress={() => router.push('/harmonium/instrument')} />
         </View>
       </Card>
 
-      <SectionTitle title="Lessons" />
-      <View accessibilityRole="list">
-        {data.lessons.map((l) => {
-          const open = l.n <= state.reached, done = lessonDone(state, l, data.pieces);
-          const pr = lessonProgress(state, l, data.pieces);
-          return (
-            <Pressable
-              key={l.code}
-              disabled={!open}
-              onPress={() => router.push(`/harmonium/lesson?code=${l.code}`)}
-              accessibilityRole="button"
-              accessibilityState={{ disabled: !open }}
-              accessibilityLabel={`Lesson ${l.code}, ${l.title}. ${done ? 'Done.' : open ? (pr.total ? `${pr.done} of ${pr.total} pieces played.` : 'Open.') : `Locked. Finish lesson H${l.n - 1} to open it.`}`}
-              style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 64 * Math.min(s, 1.2), padding: 12, marginBottom: 8, borderRadius: radius.card, borderWidth: look.border, borderColor: look.line, backgroundColor: open ? t.card : t.bg, opacity: pressed ? 0.85 : 1 })}
-            >
-              <View style={{ width: 44 * Math.min(s, 1.2), height: 44 * Math.min(s, 1.2), borderRadius: 999, alignItems: 'center', justifyContent: 'center', backgroundColor: done ? t.mint : open ? t.accent : t.track }}>
-                {open ? (done ? <Ionicons name="checkmark" size={20} color={t.ink} /> : <Text style={[type.bodyStrong, { color: t.onAccent, fontSize: 13 }]}>{l.code}</Text>) : <Ionicons name="lock-closed" size={18} color={t.sub} />}
-              </View>
-              <View style={{ flex: 1 }}>
-                <Text style={[type.bodyStrong, { color: open ? t.ink : look.sub, fontSize: 15 * s }]}>{l.title}</Text>
-                {open ? (pr.total ? <View style={{ marginTop: 6 }}><ProgressBar value={done ? 1 : pr.done / pr.total} /></View> : <Text style={[type.small, { color: look.sub, fontSize: 13 * s }]}>{l.goal}</Text>)
-                  : <Text style={[type.small, { color: look.sub, fontSize: 13 * s }]}>Opens when {`H${l.n - 1}`} is done</Text>}
-              </View>
-              {open ? <Ionicons name="chevron-forward" size={18} color={t.sub} /> : null}
-            </Pressable>
-          );
-        })}
-      </View>
+      <SectionTitle title="Start here" />
+      <P muted style={{ fontSize: 15 * s, lineHeight: 22 * s, marginBottom: 8 }}>No music knowledge needed. Short numbered steps, one at a time: read, listen, then try. Each step opens when the one before it is done.</P>
+      {CHAPTERS.map((c) => {
+        const pr = chapterProgress(COURSE, state.steps, c.code);
+        const lesson = data.lessons.find((l) => l.code === c.code);
+        const practice = lesson ? data.pieces.filter((p) => p.lesson === c.code).length : 0;
+        return (
+          <Card key={c.code} style={{ marginBottom: 12, borderWidth: look.border, borderColor: look.line }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+              <Text style={[type.overline, { color: look.sub, fontSize: 12 * Math.min(s, 1.3) }]}>{c.code}</Text>
+              <Text accessibilityRole="header" style={[type.heading, { flex: 1, color: t.ink, fontSize: 19 * Math.min(s, 1.3), lineHeight: 25 * Math.min(s, 1.3) }]}>{c.title}</Text>
+              {pr.done === pr.total ? <Ionicons name="checkmark-circle" size={24} color={t.ink} accessibilityLabel="Chapter done" /> : null}
+            </View>
+            <Text style={[type.small, { color: look.sub, fontSize: 14 * s, lineHeight: 20 * s, marginBottom: 6 }]}>{c.goal}</Text>
+            <View accessibilityRole="list">
+              {COURSE.map((st, i) => ({ st, i })).filter(({ st }) => st.chapter === c.code).map(({ st, i }) => {
+                const open = stepOpen(COURSE, state.steps, i), done = state.steps.includes(st.id);
+                return (
+                  <Pressable
+                    key={st.id}
+                    disabled={!open}
+                    onPress={() => router.push(`/harmonium/step?id=${st.id}`)}
+                    accessibilityRole="button"
+                    accessibilityState={{ disabled: !open }}
+                    accessibilityLabel={`Step ${i + 1}, ${st.title}. ${done ? 'Done.' : open ? 'Open.' : 'Locked: opens after the step before it.'}`}
+                    style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 56 * Math.min(s, 1.2), paddingVertical: 6, opacity: pressed ? 0.8 : 1 })}
+                  >
+                    <View style={{ width: 40 * Math.min(s, 1.2), height: 40 * Math.min(s, 1.2), borderRadius: 999, alignItems: 'center', justifyContent: 'center', backgroundColor: done ? t.mint : open ? t.accent : t.track }}>
+                      {done ? <Ionicons name="checkmark" size={20} color={t.ink} /> : open ? <Text style={[type.bodyStrong, { color: t.onAccent, fontSize: 15 * Math.min(s, 1.2) }]}>{i + 1}</Text> : <Ionicons name="lock-closed" size={16} color={t.sub} />}
+                    </View>
+                    <Text style={[type.bodyStrong, { flex: 1, color: open ? t.ink : look.sub, fontSize: 17 * Math.min(s, 1.3), lineHeight: 23 * Math.min(s, 1.3) }]}>{st.title}</Text>
+                    {open ? <Ionicons name="chevron-forward" size={18} color={t.sub} /> : null}
+                  </Pressable>
+                );
+              })}
+            </View>
+            {practice && pr.open ? (
+              <Pressable onPress={() => router.push(`/harmonium/lesson?code=${c.code}`)} accessibilityRole="button" accessibilityLabel={`Extra practice for ${c.code}: ${practice} pieces`}
+                style={{ minHeight: MIN_TOUCH + 4, flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 4 }}>
+                <Ionicons name="barbell-outline" size={20} color={t.icon} />
+                <Text style={[type.label, { color: t.ink, fontSize: 15 * Math.min(s, 1.3) }]}>{`Extra practice (${practice})`}</Text>
+              </Pressable>
+            ) : null}
+          </Card>
+        );
+      })}
 
       <SectionTitle title="Practice" />
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 12 }}>
         <Tile icon="musical-notes" title="Play freely" about="Keys, drone, metronome and recording" onPress={() => router.push('/harmonium/instrument')} s={s} look={look} />
         <Tile icon="list" title="Exercises and tunes" about={`${data.exercises.length} exercises, ${data.melodies.length} tunes`} onPress={() => router.push('/harmonium/practice')} s={s} look={look} />
         <Tile icon="book" title="Notation key" about="How sargam is written here" onPress={() => router.push('/harmonium/key')} s={s} look={look} />
+        <Tile icon="chatbubble-ellipses" title="Words" about="Every music word in plain English" onPress={() => router.push('/harmonium/glossary')} s={s} look={look} />
       </View>
 
       <SectionTitle title="Settings" />
@@ -110,7 +131,7 @@ function Home() {
         <LabelPicker x={x} />
         {confirmReset ? (
           <View style={{ gap: 8, paddingVertical: 8, marginTop: 8 }}>
-            <P style={{ fontSize: 15 * s }}>Clear all Learn Harmonium progress on this phone? Lessons go back to H1. Your recordings and settings are kept.</P>
+            <P style={{ fontSize: 15 * s }}>Clear all Learn Harmonium progress on this phone? Start here goes back to step 1. Your recordings and settings are kept.</P>
             <View style={{ flexDirection: 'row', gap: 10 }}>
               <Button title="Clear progress" onPress={() => { reset(); setConfirmReset(false); }} style={{ flex: 1 }} />
               <Button title="Keep it" tone="ghost" onPress={() => setConfirmReset(false)} style={{ flex: 1 }} />

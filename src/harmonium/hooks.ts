@@ -6,8 +6,9 @@ import { useExperience } from '@/learn/hooks';
 import { dayKey, streak } from '@/learn/logic';
 import { useListen } from '@/listen/PlayerProvider';
 import * as audio from './audio';
+import { COURSE } from './course';
 import {
-  EMPTY_HARMONIUM, feel, HarmoniumState, KEY_COUNT, Lesson, markLesson, midiOf, parseHarmonium, parseRecordings, Piece, Recording,
+  completeStep, EMPTY_HARMONIUM, feel, HarmoniumState, KEY_COUNT, Lesson, markLesson, midiOf, parseHarmonium, parseRecordings, Piece, Recording,
   recordPiece, toExercises, toLessons, toMelodies, MAX_RECORDINGS,
 } from './logic';
 
@@ -42,8 +43,15 @@ export function useHarmonium() {
     progress.set(recordPiece(progress.get(), piece, passed, onTimeShare, data.lessons, data.pieces, dayKey()));
   }, [data]);
   const markDone = useCallback((lesson: Lesson) => progress.set(markLesson(progress.get(), lesson, dayKey())), []);
+  // Start here: a finished step is saved on the phone and opens the next one. It also counts as a day of practice.
+  const stepDone = useCallback((id: string) => {
+    const cur = progress.get(), today = dayKey();
+    const steps = completeStep(COURSE, cur.steps, id);
+    if (steps.length === cur.steps.length && cur.days.includes(today)) return;
+    progress.set({ ...cur, steps, days: cur.days.includes(today) ? cur.days : [...cur.days, today].sort().slice(-400) });
+  }, []);
   const reset = useCallback(() => progress.set({ ...EMPTY_HARMONIUM, settings: progress.get().settings }), []);
-  return { state: s, ready, settings, played, markDone, reset };
+  return { state: s, ready, settings, played, markDone, stepDone, reset };
 }
 export const practiceStreak = (s: HarmoniumState, today = dayKey()) => streak(s.days, today);
 

@@ -220,7 +220,8 @@ test('seed: lessons H1 to H10, 30+ exercises with 10+ alankars, 10+ original mel
   assert.equal(new Set(pieces.map((p) => p.id)).size, pieces.length, 'ids are unique across exercises and melodies');
   for (const l of lessons) {
     const need = pieces.filter((p) => p.lesson === l.code && p.required).length;
-    assert.ok(l.code === 'H10' ? need === 0 : need >= 2, `${l.code} has ${need} lesson pieces`);
+    // H1 and H2 (the parts, sitting and pumping) are taught by Start here alone; every other chapter has practice.
+    assert.ok(['H1', 'H2'].includes(l.code) ? need === 0 : need >= 1, `${l.code} has ${need} lesson pieces`);
   }
   assert.ok(lessons.every((l) => l.body.length >= 2 && l.goal));
 });
@@ -237,33 +238,33 @@ test('bad admin rows are dropped, not thrown', () => {
 // ---------- lessons and saved progress ----------
 const need = (code) => pieces.filter((p) => p.lesson === code && p.required);
 const h = (code) => lessons.find((l) => l.code === code);
-test('only H1 is open at first; finishing every lesson piece of H1 opens H2', () => {
-  let s = EMPTY_HARMONIUM;
-  assert.ok(lessonOpen(s, 1) && !lessonOpen(s, 2));
-  const [a, b, c] = need('H1');
+test('only H1 is open at first; finishing every lesson piece of the highest open lesson opens the next', () => {
+  assert.ok(lessonOpen(EMPTY_HARMONIUM, 1) && !lessonOpen(EMPTY_HARMONIUM, 2));
+  let s = { ...EMPTY_HARMONIUM, reached: 3 };
+  const [a, b, c] = need('H3');
   s = recordPiece(s, a, true, 1, lessons, pieces, T);
   s = recordPiece(s, b, false, 0, lessons, pieces, T);
-  assert.equal(s.reached, 1, 'a piece not played through does not count');
-  assert.deepEqual(lessonProgress(s, h('H1'), pieces), { done: 1, total: 3 });
+  assert.equal(s.reached, 3, 'a piece not played through does not count');
+  assert.deepEqual(lessonProgress(s, h('H3'), pieces), { done: 1, total: 3 });
   s = recordPiece(s, b, true, 1, lessons, pieces, T);
-  const extra = pieces.find((p) => p.lesson === 'H2' && !p.required);
+  const extra = pieces.find((p) => p.lesson === 'H4' && !p.required);
   s = recordPiece(s, extra, true, 1, lessons, pieces, T);
-  assert.equal(s.reached, 1, 'extra practice from a later lesson opens nothing');
+  assert.equal(s.reached, 3, 'extra practice from a later lesson opens nothing');
   s = recordPiece(s, c, true, 1, lessons, pieces, T);
-  assert.ok(lessonDone(s, h('H1'), pieces) && s.passed.includes('H1'));
-  assert.equal(s.reached, 2);
+  assert.ok(lessonDone(s, h('H3'), pieces) && s.passed.includes('H3'));
+  assert.equal(s.reached, 4);
   assert.deepEqual(s.pieces[b.id], { passed: true, tries: 2, best: 1 });
   assert.deepEqual(s.days, [T]);
 });
-test('replaying an earlier lesson never closes or skips a lesson; H10 is marked by hand; nothing opens past H10', () => {
+test('replaying an earlier lesson never closes or skips a lesson; a lesson can be marked by hand; nothing opens past H10', () => {
   let s = { ...EMPTY_HARMONIUM, reached: 5, passed: ['H1', 'H2', 'H3', 'H4'] };
-  for (const p of need('H2')) s = recordPiece(s, p, true, 1, lessons, pieces, T);
+  for (const p of need('H3')) s = recordPiece(s, p, true, 1, lessons, pieces, T);
   assert.equal(s.reached, 5);
   s = markLesson({ ...s, reached: 10 }, h('H10'), T);
   assert.ok(s.passed.includes('H10'));
   assert.equal(s.reached, 10);
   assert.ok(lessonDone(s, h('H10'), pieces));
-  assert.ok(!lessonDone(EMPTY_HARMONIUM, h('H10'), pieces), 'a lesson with no pieces is not done until marked');
+  assert.ok(!lessonDone(EMPTY_HARMONIUM, h('H1'), pieces), 'a lesson with no pieces is not done until marked');
 });
 test('bad saved data: garbage gives the defaults; odd fields are cleaned, never thrown', () => {
   for (const raw of [null, '', 'nope', '[]', '42', '"x"', '{"v":9}', 'null']) assert.deepEqual(parseHarmonium(raw), EMPTY_HARMONIUM, String(raw));

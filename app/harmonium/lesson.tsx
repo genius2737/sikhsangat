@@ -6,7 +6,8 @@ import { Button, Card, P, radius, Screen, SectionTitle, type, useTheme } from '@
 import { useLook } from '@/learn/hooks';
 import { DroneControls, HarmoniumGate, Metronome } from '@/harmonium/components';
 import { useFeel, useHarmonium, useHarmoniumData, useInstrument } from '@/harmonium/hooks';
-import { lessonDone, lessonProgress, Piece, piecesFor } from '@/harmonium/logic';
+import { COURSE } from '@/harmonium/course';
+import { chapterProgress, lessonProgress, nextStep, Piece, piecesFor, stepsIn } from '@/harmonium/logic';
 
 export default function LessonScreen() {
   return <HarmoniumGate><Lesson /></HarmoniumGate>;
@@ -15,26 +16,28 @@ export default function LessonScreen() {
 function Lesson() {
   const { code } = useLocalSearchParams<{ code: string }>();
   const t = useTheme();
-  const { state, markDone } = useHarmonium();
+  const { state } = useHarmonium();
   const data = useHarmoniumData();
   const { x } = useFeel();
   const look = useLook(x);
   const lesson = data.lessons.find((l) => l.code === String(code).toUpperCase());
   if (!lesson) return <Screen><Stack.Screen options={{ title: 'Lesson' }} /><Card><P>This lesson is not available.</P></Card></Screen>;
-  if (lesson.n > state.reached) {
-    return <Screen><Stack.Screen options={{ title: lesson.code }} /><Card><P>{`This lesson opens when H${lesson.n - 1} is done. Earlier lessons always stay open.`}</P></Card></Screen>;
+  // Each chapter's practice opens with the chapter's first step in Start here.
+  const ch = chapterProgress(COURSE, state.steps, lesson.code);
+  if (!ch.open) {
+    return <Screen><Stack.Screen options={{ title: lesson.code }} /><Card><P>{`This practice opens when you reach ${lesson.code} in Start here. Earlier chapters always stay open.`}</P></Card></Screen>;
   }
   const s = x.textScale;
   const pieces = piecesFor(data.pieces, lesson.code);
   const needed = pieces.filter((p) => p.required), extra = pieces.filter((p) => !p.required);
-  const done = lessonDone(state, lesson, data.pieces);
   const pr = lessonProgress(state, lesson, data.pieces);
   const has = (tool: string) => lesson.tools.includes(tool as never);
-  const nextLesson = data.lessons.find((l) => l.n === lesson.n + 1);
+  const left = stepsIn(COURSE, lesson.code).find((st) => !state.steps.includes(st.id));
+  const resume = left ?? nextStep(COURSE, state.steps);
   return (
     <Screen>
       <Stack.Screen options={{ title: `${lesson.code}: ${lesson.title}` }} />
-      <Text style={[type.overline, { color: look.sub }]}>{`LESSON ${lesson.n} OF ${data.lessons.length}`}</Text>
+      <Text style={[type.overline, { color: look.sub }]}>{`${lesson.code} PRACTICE · ${ch.done} OF ${ch.total} STEPS DONE`}</Text>
       <Text style={[type.display, { color: t.ink, fontSize: 28 * Math.min(s, 1.3), lineHeight: 34 * Math.min(s, 1.3), marginTop: 4 }]}>{lesson.title}</Text>
       <Text style={[type.bodyStrong, { color: t.ink, fontSize: 15 * s, lineHeight: 22 * s, marginTop: 6 }]}>{lesson.goal}</Text>
       {lesson.body.map((para, i) => <P key={i} style={{ fontSize: 15 * s, lineHeight: 23 * s, marginTop: 10 }}>{para}</P>)}
@@ -67,21 +70,9 @@ function Lesson() {
         </>
       ) : null}
 
-      <Card tone={done ? 'mint' : 'sand'} style={{ marginTop: 16 }}>
-        {done ? (
-          <>
-            <Text style={[type.heading, { color: t.ink, fontSize: 17 * Math.min(s, 1.3) }]}>Lesson done</Text>
-            <P style={{ fontSize: 15 * s }}>{nextLesson ? `${nextLesson.code} is open. Come back to this lesson whenever you like.` : 'You have finished every lesson. Keep playing!'}</P>
-            {nextLesson ? <Button title={`Go to ${nextLesson.code}: ${nextLesson.title}`} icon="arrow-forward" onPress={() => router.replace(`/harmonium/lesson?code=${nextLesson.code}`)} /> : null}
-          </>
-        ) : needed.length ? (
-          <P style={{ fontSize: 15 * s }}>Play each piece above all the way through, in order. Take as long as you need.</P>
-        ) : (
-          <>
-            <P style={{ fontSize: 15 * s }}>This lesson has no set pieces. When you have practised, mark it as done.</P>
-            <Button title="Mark as done" icon="checkmark" onPress={() => markDone(lesson)} />
-          </>
-        )}
+      <Card tone="sand" style={{ marginTop: 16 }}>
+        <P style={{ fontSize: 15 * s }}>{left ? `The steps for ${lesson.code} are in Start here. Practice pieces are extra: play them whenever you like.` : 'Practice pieces are extra: play them whenever you like, as often as you like.'}</P>
+        {resume ? <Button title={`Start here: step ${COURSE.indexOf(resume) + 1}, ${resume.title}`} icon="arrow-forward" onPress={() => router.push(`/harmonium/step?id=${resume.id}`)} /> : null}
       </Card>
     </Screen>
   );

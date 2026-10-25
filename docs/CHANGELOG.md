@@ -1,5 +1,17 @@
 # Changelog
 
+## Learn Harmonium: Start here tutor (`feature/harmonium-tutor`)
+
+Lessons H1 to H10 become one guided course for a complete beginner, **Start here**: 27 numbered steps in ten chapters that open one after another. Still behind `feat_harmonium`, which stays off. Full notes: `docs/HARMONIUM.md`.
+
+- **Each step**: a short explanation in big, plain text with a drawn keyboard lighting the keys involved (or a drawn harmonium for its parts), new words explained right there, a **Listen** button, **Now you try** (the next key glows; a wrong key only brings a gentle hint such as "That was Ga. The glowing key is a little to the left"; no fail screens), then a one-line recap. **Back**, **Repeat** and **Quick reminder** on every step.
+- **Order**: what a harmonium is and its parts (bellows, keys, stops, drone); how to sit and pump; finding middle Sa; Sa Re Ga Ma Pa Dha Ni (English letters and Gurmukhi); white and black keys (shuddh, komal, tivra); scale up and down (aroh, avroh); finger numbers, 3-note and 5-note patterns; the drone; counting 4 beats, long notes and the metronome; tiny original exercises; reading and playing along with a line of sargam.
+- **Words**: a plain-English glossary (25 words, Learn Harmonium > Words). A test checks that every word is explained in the step where a learner first meets it. All Gurmukhi is marked `needs review`.
+- **Progress**: finished steps are saved on the phone (`steps` in `sangat-saathi:harmonium:v1`; old saved data loads unchanged). Everything is in the app: works offline, no new audio (Listen uses the existing key sounds).
+- **Content**: the lesson rows are now chapter intros, and the exercises and tunes moved to the chapter they practise (each chapter's Extra practice). No new pieces.
+- **Tests**: `src/harmonium/course.test.mjs` (`npm run test:harmonium-tutor`, 17 tests: chapter order, every step complete, notation in range, words explained first time, steps open in order and cannot be skipped, saved data cleaned, hints, easy mode, parts, ticks and pumping, counting, the drawing, nothing fetched). `logic.test.mjs` updated for the new chapter mapping.
+- **Not verified**: nothing run on a real phone. Checked in a desktop browser with the switch on locally: home with Start here, step 1 (a wrong key gave the hint, the right key gave the recap), step 2 parts, step 3 ticks, step 4 pump strokes, progress kept after a reload, the glossary; no console errors. Steps 5 to 27 were not clicked through.
+
 ## Learn Harmonium (`feature/harmonium`)
 
 A playable harmonium and ten lessons, from the first note to simple tunes, and a practice instrument for singing and kirtan. Off by default (`feat_harmonium`, not in `MVP_ON`; `'off'` in `DEFAULT_CONFIG`); the app hides the entry while it is off. Full notes and the real-phone checklist: `docs/HARMONIUM.md`.

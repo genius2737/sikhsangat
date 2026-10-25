@@ -32,11 +32,31 @@ It sounds like a reed organ, not like a real harmonium. The app says so on the h
 
 **Replacing them with real recordings later**: record each note of a harmonium you own (or have permission to record), cut a steady part of the sustained note that loops cleanly (start and end at a zero crossing, about 0.5 to 2 seconds), save it as a mono WAV with exactly the same name (`C4.wav`, `Cs4.wav` for C sharp, ... from `G2.wav` to `Fs6.wav`, plus `tick.wav` and `tock.wav`) in `assets/harmonium/`, and build the app again. Keep the levels similar so no key jumps out. Do not run the script afterwards, or it overwrites them. Do not use recordings from other apps or sample packs unless the licence allows it.
 
-## Lessons
-H1 Meet the harmonium, H2 Sa to Sa, H3 Finger exercises and first alankars, H4 Reading sargam notation, H5 Komal and tivra, H6 Keeping time (metronome and taal clap guide), H7 First tunes, H8 Singing with the harmonium and drone, H9 Chords and drones, H10 Free practice with recording.
+## Start here: the step-by-step tutor
+The lessons are one guided course for someone who has never played: **Start here**, 27 numbered steps in ten chapters, H1 to H10. Each step opens when the one before it is done.
 
+| Chapter | Steps |
+|---|---|
+| H1 Meet the harmonium | what a harmonium is (first sound), the four parts (tap bellows, keys, stops, drone stops on a drawing) |
+| H2 Sitting and pumping | how to sit (a tick list), pumping (four strokes on the bellows pad) |
+| H3 Finding middle Sa | black keys in twos and threes, Sa low and high (octave) |
+| H4 The seven notes | Sa Re Ga, Ma Pa Dha Ni, all seven and Sa again, with Gurmukhi |
+| H5 White and black keys | shuddh and komal, tivra Ma, all twelve keys |
+| H6 Up and down the scale | aroh, avroh, both together |
+| H7 Little patterns | finger numbers, a 3-note pattern, a 5-note pattern |
+| H8 The drone | Sa drone, Sa and Pa drone |
+| H9 Counting and keeping time | counting to 4, long notes (dash), the metronome |
+| H10 Play along | two tiny exercises, reading a line of sargam, playing along with a line |
+
+- **Every step**: a short explanation (big text, plain words), the new words of that step with their meaning, a drawn keyboard lighting the keys involved (or a drawn harmonium), **Listen** (the app plays it and the drawing lights each key), **Now you try** (the next key glows on the real keyboard; the sargam line shows the next note; counting steps show "Count 3" or "Hold for 1, 2"), then a one-line recap and **Next**. **Back** (previous step), **Repeat** (start the step again) and **Quick reminder** (one line plus the step's words and a link to the glossary) are always there.
+- **No fail screens**: a wrong key is a slip. The glow stays on the right key and a hint says where it is ("That was Ga. The glowing key is a little to the left"). After a few slips (one for little learners, seniors and easy mode) the step's own hints come in turn. Easy mode, little learners and seniors may use the same note in any octave.
+- **Words**: Learn Harmonium > Words lists all 25 in plain English. The tests check that the first step to use a word explains it. Gurmukhi (note names and some words) is shown with "Punjabi: needs review" until a Punjabi speaker checks it.
+- **Where it lives**: steps and words in `src/harmonium/course.ts` (code, not the dashboard, so the course stays in one careful order); the rules in `src/harmonium/logic.ts` (Start here section); screens `app/harmonium/step.tsx` and `glossary.tsx`; drawings and Listen in `src/harmonium/tutor.tsx`. Progress is `steps` in `sangat-saathi:harmonium:v1`, on the phone only. Nothing is fetched and no audio is added: Listen uses the existing key sounds.
+- **Chapter practice**: the dashboard's lesson rows H1 to H10 are now the intro of each chapter's **Extra practice** page, which opens once the chapter's first step is reached. The exercises and tunes moved to the chapter they practise (H1 and H2 have none).
+
+## Practice pieces
 - The learner's age group is **the same one as Learn Punjabi** (asked once, stored on the phone, changeable on either home page). It sets key size, text size, contrast and which modes are offered (`feel()` in `logic.ts`).
-- Each exercise and tune belongs to a lesson and is either needed to finish it (**lesson**) or **extra practice**. A lesson is done when every lesson piece has been played through; that opens the next lesson. Earlier lessons stay open. H10 has no set pieces and is marked done by hand. Everything under Practice is open at any time.
+- Each exercise and tune belongs to a chapter (its `lesson` code) and is marked **lesson** or **extra practice**; both show on the chapter's practice page. Everything under Practice is open at any time.
 - Every piece can be played three ways: **Listen** (the app plays it and lights each key: follow the light), **Waiting** (the light waits for the right key; no clock at all) and **Slow** (a count-in, then the beat at three quarters of the tempo; not offered to little learners or seniors, so seniors never meet a timer).
 - **Passing**: the notes must be played in order. A wrong key is only a slip and never fails. Chord keys may come together or one after another. In slow mode a note is "near the beat" within half a beat either side (never less than 400 ms), and 6 in 10 notes near the beat passes. In easy mode, and for little learners and seniors, the same swara in another octave also counts.
 - **Singing**: the app never listens to the microphone and never judges singing or pitch. It says so in H8 and on the home screen.
@@ -67,7 +87,7 @@ The same key is in the app (Learn Harmonium > Notation key). The range is low Sa
 - Import and export include the three lists and run the same checks; a bad file changes nothing.
 
 ## Seed content
-10 lessons, 47 exercises (15 alankars, finger and scale work, reading, komal and tivra, four taals, singing, chords) and 12 tunes (Little Bell, Morning Light, Langar Steps, Village Path, Kite in the Sky, Sangat Together, River Song, Gentle Rain, Quiet Night, Dawn Colours, Grandmother's Lullaby, Harmony Walk), all written for this app. The alankars are the standard step patterns every music student practises, written out here in this app's notation. No existing song or shabad is notated.
+10 chapter intros, 47 exercises (15 alankars, finger and scale work, reading, komal and tivra, four taals, singing, chords) and 12 tunes (Little Bell, Morning Light, Langar Steps, Village Path, Kite in the Sky, Sangat Together, River Song, Gentle Rain, Quiet Night, Dawn Colours, Grandmother's Lullaby, Harmony Walk), all written for this app. The alankars are the standard step patterns every music student practises, written out here in this app's notation. No existing song or shabad is notated.
 
 ## Checklist on a real phone (before switching on)
 1. **Latency**: tap a key and listen. It should feel immediate (well under 100 ms). Try a mid-range Android phone, which is usually the slowest.

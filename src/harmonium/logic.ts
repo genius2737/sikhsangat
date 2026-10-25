@@ -3,6 +3,7 @@
 // Age groups, the streak and day keys come from Learn Punjabi (src/learn/logic.ts), so both sections feel the same.
 // Only its types are imported here, which keeps this file loadable on its own in Node; src/harmonium/hooks.ts joins them up.
 import type { AgeGroup, Experience } from '../learn/logic';
+import type { CourseStep, PartId, Term } from './course';
 
 // ---------- the keyboard ----------
 // Three octaves and one key: C3 (key 0) to C6 (key 36). Sa is always on the first white key of each octave, like a
@@ -320,6 +321,7 @@ export type HarmoniumState = {
   reached: number; // highest lesson open (1..10); earlier lessons stay open
   passed: string[]; // lesson codes passed
   pieces: Record<string, PieceState>;
+  steps: string[]; // Start here: ids of the finished tutor steps
   days: string[];
   settings: {
     labels: Labels; shift: number; volume: number; pump: boolean;
@@ -327,7 +329,7 @@ export type HarmoniumState = {
   };
 };
 export const DEFAULT_SETTINGS: HarmoniumState['settings'] = { labels: 'sargam', shift: 0, volume: 0.8, pump: false, droneSa: false, dronePa: false, droneVolume: 0.4, bpm: 70, taal: 'keherva' };
-export const EMPTY_HARMONIUM: HarmoniumState = { v: 1, reached: 1, passed: [], pieces: {}, days: [], settings: DEFAULT_SETTINGS };
+export const EMPTY_HARMONIUM: HarmoniumState = { v: 1, reached: 1, passed: [], pieces: {}, steps: [], days: [], settings: DEFAULT_SETTINGS };
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 const LAST = LESSON_CODES.length;
 const clampLesson = (n: unknown) => (typeof n === 'number' && Number.isInteger(n) ? Math.min(LAST, Math.max(1, n)) : 1);
@@ -350,6 +352,7 @@ export function parseHarmonium(raw: string | null | undefined): HarmoniumState {
     reached: clampLesson(p.reached),
     passed: Array.isArray(p.passed) ? [...new Set<string>(p.passed.filter((c: unknown) => typeof c === 'string' && LESSON_CODES.includes(c)))] : [],
     pieces,
+    steps: cleanDone(p.steps),
     days: Array.isArray(p.days) ? [...new Set<string>(p.days.filter((d: unknown) => typeof d === 'string' && DAY.test(d)))].sort().slice(-400) : [],
     settings: {
       labels: isLabels(s.labels) ? s.labels : DEFAULT_SETTINGS.labels,
@@ -426,4 +429,109 @@ export function cleanEvents(list: unknown): KeyEvent[] {
     .map((e) => ({ t: Math.round(e.t), k: e.k, d: e.d as 0 | 1 }))
     .sort((a, b) => a.t - b.t)
     .slice(0, MAX_EVENTS);
+}
+
+// ---------- Start here: the step-by-step tutor (steps and words are in src/harmonium/course.ts) ----------
+// Text a learner reads in a step, in reading order. Used to check that every word is explained the first time.
+export const stepText = (s: CourseStep) => [s.title, ...s.explain, s.doing, ...s.hints, s.recap, s.reminder].join('\n');
+// The glossary words a step uses, in glossary order.
+export const wordsUsed = (s: CourseStep, glossary: Term[]) => glossary.filter((g) => g.match.test(stepText(s))).map((g) => g.id);
+export const stepsIn = (course: CourseStep[], code: string) => course.filter((s) => s.chapter === code);
+
+// Progress: `done` lists the finished step ids. A step is open when every step before it is done, so the open
+// steps are always one unbroken run from the start. Unknown ids (from an older app) are ignored.
+export function reachedIndex(course: CourseStep[], done: readonly string[]): number {
+  const set = new Set(done);
+  const i = course.findIndex((s) => !set.has(s.id));
+  return i < 0 ? course.length : i;
+}
+export const stepOpen = (course: CourseStep[], done: readonly string[], i: number) => i >= 0 && i < course.length && i <= reachedIndex(course, done);
+export const courseDone = (course: CourseStep[], done: readonly string[]) => reachedIndex(course, done) >= course.length;
+// Where Continue goes: the first step not done yet, or the last step once everything is done.
+export const nextStep = (course: CourseStep[], done: readonly string[]) => course[Math.min(reachedIndex(course, done), course.length - 1)];
+export function chapterProgress(course: CourseStep[], done: readonly string[], code: string): { done: number; total: number; open: boolean } {
+  const steps = stepsIn(course, code);
+  return { done: steps.filter((s) => done.includes(s.id)).length, total: steps.length, open: stepOpen(course, done, course.indexOf(steps[0])) };
+}
+// Saves a finished step. A step that is not open yet is not saved: steps cannot be skipped.
+export function completeStep(course: CourseStep[], done: readonly string[], id: string): string[] {
+  const i = course.findIndex((s) => s.id === id);
+  if (!stepOpen(course, done, i) || done.includes(id)) return [...done];
+  return [...done, id];
+}
+export const MAX_STEPS_DONE = 200;
+export function cleanDone(list: unknown): string[] {
+  if (!Array.isArray(list)) return [];
+  return [...new Set(list.filter((x): x is string => typeof x === 'string' && x.length > 0 && x.length <= 40))].slice(0, MAX_STEPS_DONE);
+}
+
+// Now you try. Targets are keys (numbers) for key steps and part or line ids (strings) for the others. Nothing
+// ever fails: a slip only brings a gentle hint, and the glow stays on the right target until it is pressed.
+export type Target = number | string;
+export function targetsOf(s: CourseStep): Target[] {
+  const t = s.tryIt;
+  if (t.kind === 'keys') return stepsOf(parseSargam(t.notation).events).map((e) => e.keys[0]);
+  if (t.kind === 'parts') return [...t.parts];
+  if (t.kind === 'checks') return t.checks.map((_, i) => `check-${i}`);
+  return Array.from({ length: Math.max(1, t.strokes) }, () => 'stroke');
+}
+export type Tutor = { i: number; slips: number; hint: string | null; done: boolean };
+export const START_TUTOR: Tutor = { i: 0, slips: 0, hint: null, done: false };
+export type TutorOptions = { anyOctave?: boolean; hintAfter?: number };
+export function tutorPress(s: CourseStep, targets: Target[], t: Tutor, got: Target, o: TutorOptions = {}): Tutor {
+  if (t.done || t.i >= targets.length) return { ...t, done: true };
+  const want = targets[t.i];
+  const hit = typeof want === 'number' && typeof got === 'number' ? same(got, want, o.anyOctave) : got === want;
+  if (hit) {
+    const i = t.i + 1;
+    return { i, slips: t.slips, hint: null, done: i >= targets.length };
+  }
+  const slips = t.slips + 1;
+  return { ...t, slips, hint: slipHint(s, want, got, slips, o.hintAfter ?? 2) };
+}
+// First where the right target is; from `hintAfter` slips on, the step's own hints as well, one at a time.
+export function slipHint(s: CourseStep, want: Target, got: Target, slips: number, hintAfter = 2): string {
+  const after = Math.max(1, hintAfter);
+  const own = s.hints.length && slips >= after ? s.hints[(slips - after) % s.hints.length] : null;
+  if (typeof want === 'number' && typeof got === 'number') return own ? `${keyHint(want, got)} ${own}` : keyHint(want, got);
+  if (s.tryIt.kind === 'parts') {
+    const name = (id: Target) => PART_NAMES[id as PartId] ?? 'that part';
+    return `That is the ${name(got)}. Now tap the glowing part: the ${name(want)}.`;
+  }
+  if (s.tryIt.kind === 'checks') return 'Nearly. Tick the glowing line first; the lines go in order.';
+  return own ?? 'Slide across the pad, then lift your finger.';
+}
+const PART_NAMES: Record<PartId, string> = { bellows: 'bellows', keys: 'keys', stops: 'stops', drone: 'drone stops' };
+export function swaraName(key: number): string {
+  const sw = swaraOf(key);
+  return `${sw.komal ? 'komal ' : sw.tivra ? 'tivra ' : ''}${sw.name}`;
+}
+// Where the glowing key is from the key that was pressed, in plain words.
+export function keyHint(want: number, got: number): string {
+  if (want === got) return 'Yes, that one.';
+  const was = `That was ${swaraName(got)}.`, side = want > got ? 'right' : 'left';
+  if (same(want, got, true)) return `${was} Right note, but the ${OCTAVE_LABEL[octaveOf(want)]} one: look for the glow further to the ${side}.`;
+  const d = Math.abs(want - got);
+  if (d === 1) return `${was} So close: the glowing key is the very next one to the ${side}.`;
+  if (d <= 4) return `${was} The glowing key is a little to the ${side}.`;
+  return `${was} The glowing key is further to the ${side}.`;
+}
+// Counting steps: the beat (1 to 4) each note starts on, and how long it is held.
+export function counts(s: CourseStep): { start: number; beats: number }[] {
+  if (s.tryIt.kind !== 'keys') return [];
+  return stepsOf(parseSargam(s.tryIt.notation).events).map((e) => ({ start: (e.start % 4) + 1, beats: e.beats }));
+}
+export function countLabel(c: { start: number; beats: number }): string {
+  if (c.beats <= 1) return `Count ${c.start}`;
+  const nums = Array.from({ length: Math.min(8, Math.round(c.beats)) }, (_, k) => ((c.start - 1 + k) % 4) + 1);
+  return `Hold for ${nums.join(', ')}`;
+}
+// The drawn keyboard: the keys to light, and the keys to draw. Whole octaves from Sa, so the groups of two and
+// three black keys are always there to see.
+export const keysOf = (notation: string) => [...new Set(stepsOf(parseSargam(notation).events).flatMap((e) => e.keys))];
+export function drawRange(keys: number[]): { from: number; to: number } {
+  if (!keys.length) return { from: MIDDLE_SA, to: MIDDLE_SA + 12 };
+  const lo = Math.min(...keys), hi = Math.max(...keys);
+  const from = Math.floor(lo / 12) * 12;
+  return { from, to: Math.max(from + 12, Math.ceil(hi / 12) * 12) };
 }
