@@ -1,5 +1,9 @@
 # Changelog
 
+## Kirtan Pothi (`feature/kirtan-pothi`)
+
+Find a Shabad (first letters on a Gurmukhi letter keyboard, words, Ang or raag), read it with BaniDB's translations (translator credited), and play along with Library tracks: the dashboard attaches tracks to a Shabad, and others are suggested from their titles. The sung line is highlighted when a track has word timings; otherwise there is auto-scroll and tap-a-line. My Gutka lists, Favourites and Recently read stay on the phone, and the text of saved Shabads is kept for reading offline. Behind `feat_pothi` (off by default). Notes: `docs/KIRTAN-POTHI.md`. Tests: `npm run test:pothi` (18), `backend/pothi.test.js`.
+
 ## Learn Harmonium: coach and Listen to me (`feature/harmonium-coach`)
 
 A kind, rule-based coach and optional live listening for Learn Harmonium. Still behind `feat_harmonium` (off by default). On the phone only: no AI service, no paid API, no network, nothing recorded or uploaded. Full notes: `docs/HARMONIUM.md`.

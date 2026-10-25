@@ -1,0 +1,60 @@
+// My Gutka: the person's own lists of Shabads, on this phone. Make, rename, reorder and delete lists here.
+import React, { useState } from 'react';
+import { Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import { router, Stack } from 'expo-router';
+import { Button, GText, MIN_TOUCH, fonts, type, useTheme } from '@/ui';
+import { useContent } from '@/content';
+import { useMiniPlayerSpace } from '@/listen/placement';
+import { FAV_ID, createList, moveList, newListId } from '@/pothi/logic';
+import { update, usePothi } from '@/pothi/storage';
+import { IconButton, PothiOff } from '@/pothi/components';
+import { PA, S } from '@/pothi/strings';
+
+export default function Gutka() {
+  const t = useTheme();
+  const { on } = useContent();
+  const extra = useMiniPlayerSpace();
+  const st = usePothi();
+  const [name, setName] = useState('');
+  if (!on('pothi')) return <PothiOff />;
+  const make = () => {
+    const n = name.trim();
+    if (!n) return;
+    update((s) => createList(s, n, newListId(s, Date.now())));
+    setName('');
+  };
+  return (
+    <>
+      <Stack.Screen options={{ title: S.myGutka }} />
+      <ScrollView style={{ flex: 1, backgroundColor: t.bg }} keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: 20, paddingBottom: 48 + extra }}>
+        <GText size={20} bold>{PA.myGutka}</GText>
+        <Text style={[type.body, { color: t.sub, marginBottom: 16 }]}>{S.myGutkaDetail}. {S.savedOffline}</Text>
+        {st.lists.map((l, i) => (
+          <View key={l.id} style={{ flexDirection: 'row', alignItems: 'center', borderRadius: 16, borderWidth: 1, borderColor: t.line, backgroundColor: t.card, marginBottom: 10, paddingRight: 4 }}>
+            <Pressable
+              onPress={() => router.push({ pathname: '/pothi/list', params: { id: l.id } })}
+              accessibilityRole="button"
+              accessibilityLabel={`${l.name}, ${S.shabads(l.items.length)}`}
+              style={({ pressed }) => ({ flex: 1, minHeight: 56, padding: 14, opacity: pressed ? 0.8 : 1 })}
+            >
+              <Text style={[type.bodyStrong, { color: t.ink }]}>{l.id === FAV_ID ? `${S.favourites} · ${PA.favourites}` : l.name}</Text>
+              <Text style={[type.small, { color: t.sub }]}>{S.shabads(l.items.length)}</Text>
+            </Pressable>
+            {l.id !== FAV_ID ? (
+              <>
+                <IconButton icon="arrow-up" label={`${S.moveUp}: ${l.name}`} disabled={i <= 1} onPress={() => update((s) => moveList(s, i, i - 1))} />
+                <IconButton icon="arrow-down" label={`${S.moveDown}: ${l.name}`} disabled={i >= st.lists.length - 1} onPress={() => update((s) => moveList(s, i, i + 1))} />
+              </>
+            ) : null}
+          </View>
+        ))}
+        <Text style={[type.label, { color: t.ink, marginTop: 14, marginBottom: 6 }]}>{S.newListName}</Text>
+        <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}>
+          <TextInput value={name} onChangeText={setName} onSubmitEditing={make} placeholder={S.newListHint} placeholderTextColor={t.sub} maxLength={40} accessibilityLabel={S.newListName}
+            style={{ flex: 1, minHeight: MIN_TOUCH + 4, borderRadius: 14, borderWidth: 1, borderColor: t.line, backgroundColor: t.card, paddingHorizontal: 14, color: t.ink, fontFamily: fonts.body, fontSize: 16 }} />
+          <Button title={S.create} icon="add" onPress={make} />
+        </View>
+      </ScrollView>
+    </>
+  );
+}

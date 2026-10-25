@@ -230,6 +230,7 @@
     <div class="navhead">Content</div>
     <div id="navList"></div>
     <button class="item" id="navLibrary"><span class="dot none" id="libDot"></span><span class="lbl">Library (SikhLive)</span><span class="count" id="libCount">·</span></button>
+    <button class="item" id="navPothi"><span class="lbl">Kirtan Pothi tracks</span></button>
     <div class="navhead">App</div>
     <button class="item" id="navSettings"><span class="lbl">App settings</span></button>
     <button class="item" id="navExport"><span class="lbl">Export all content</span></button>
@@ -277,6 +278,7 @@ const FEATURE_INFO = {
   feat_library: 'Browse and stream audio from SikhLive.com (with permission). The app keeps text and links only, never the audio.',
   feat_games: 'Learn Punjabi: ten levels and five bubble games for every age, using the Learn: words, sentences and passages lists. Switch on after a Punjabi speaker has checked them.',
   feat_harmonium: 'Learn Harmonium: a playable keyboard with drone and metronome, and lessons H1 to H10 from the Harmonium: lessons, exercises and melodies lists. The sounds are synthesised. Switch on after testing on a real phone.',
+  feat_pothi: 'Kirtan Pothi: find a Shabad (first letters, words, Ang or raag), read it with translations from BaniDB, and play along with Library tracks attached under Kirtan Pothi tracks. Personal lists stay on the phone. Needs the Library on for the kirtan bar.',
   feat_familytree: 'Family tree: people, parents, children, spouses, contact notes and Punjabi relation names. Everything stays on the phone (no server, no account); backup files and the PDF are made on the phone. Switch on after a Punjabi speaker has checked the relation names.',
 };
 const BRANDING = ['appName', 'tagline', 'accent', 'maintenance'];
@@ -350,7 +352,7 @@ async function go(fn) {
 }
 function mark(k) {
   $$('nav .item').forEach((a) => {
-    const on = a.dataset.k === k || (k === '_settings' && a.id === 'navSettings') || (k === '_library' && a.id === 'navLibrary');
+    const on = a.dataset.k === k || (k === '_settings' && a.id === 'navSettings') || (k === '_library' && a.id === 'navLibrary') || (k === '_pothi' && a.id === 'navPothi');
     a.classList.toggle('on', on); if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
   });
 }
@@ -504,6 +506,90 @@ function wordsCard(L) {
     Switch a track off if its highlight is out of step; the track still plays. Average confidence: 0 is perfect, below about -1.5 needs checking by ear.</p>
     ${W.length ? `<div class="tablewrap"><table><thead><tr><th scope="col">Track</th><th scope="col">Bani or shabad</th><th scope="col">Avg confidence</th><th scope="col">Words not highlighted</th><th scope="col">Highlight</th></tr></thead><tbody>${rows}</tbody></table></div>` : ''}
   </div>`;
+}
+
+// ---------- Kirtan Pothi (feat_pothi): which Library tracks the app offers with a Shabad ----------
+// The app shows a Shabad's BaniDB id under "About this Shabad". Attached tracks come first in the app, in this order;
+// suggestions are found from track titles, by the same matching the app uses when nothing is attached.
+const pothiView = { data: null, edit: null, sug: null, q: '' };
+async function showPothi() {
+  current = '_pothi'; mark('_pothi');
+  try { pothiView.data = await api('GET', '/admin/pothi'); } catch (e) { return toastErr(e); }
+  renderPothi();
+}
+function pothiEdit(row) {
+  pothiView.edit = row ? { shabadId: String(row.shabadId), label: row.label, tracks: row.tracks.map((x) => ({ ...x })) } : { shabadId: '', label: '', tracks: [] };
+  pothiView.sug = null; pothiView.q = '';
+  renderPothi();
+  if (row && row.label) pothiFind();
+}
+async function pothiFind() {
+  const E = pothiView.edit; if (!E) return;
+  try { pothiView.sug = await api('GET', `/admin/pothi/suggest?lines=${encodeURIComponent(E.label)}&q=${encodeURIComponent(pothiView.q)}`); } catch (e) { return toastErr(e); }
+  renderPothi();
+}
+async function pothiSave() {
+  const E = pothiView.edit;
+  try {
+    pothiView.data = await api('PUT', '/admin/pothi', { shabadId: E.shabadId.trim(), label: E.label, tracks: E.tracks.map((x) => x.id) });
+    toast(`<span class="tick">&#10003;</span> Saved. The app sees it within a minute.`);
+    pothiView.edit = null; pothiView.sug = null;
+  } catch (e) { toastErr(e); }
+  renderPothi();
+}
+function renderPothi() {
+  const D = pothiView.data, E = pothiView.edit, S = pothiView.sug;
+  const libOff = stats && stats.config.feat_library === 'off';
+  const name = (x) => `${esc(x.title || x.id)}${x.artist ? `<div class="hint">${esc(x.artist)}</div>` : ''}`;
+  const tags = (x) => [x.words ? 'word timings' : '', x.missing ? 'no longer in the library' : x.shown === false ? 'switched off in the Library' : '', x.score != null ? `match ${Math.round(x.score * 100)}%` : ''].filter(Boolean).join(' &middot; ');
+  const has = (id) => !!E && E.tracks.some((x) => x.id === id);
+  const pickRows = (list, empty) => list.length ? `<table><tbody>${list.map((x) => `<tr><td>${name(x)}<div class="hint">${tags(x)}</div></td>
+    <td style="text-align:right">${has(x.id) ? '<span class="hint">attached</span>' : `<button type="button" data-attach="${esc(x.id)}">Attach</button>`}</td></tr>`).join('')}</tbody></table>` : `<p class="hint">${empty}</p>`;
+  $('#main').innerHTML = `
+    <div class="bar"><div><h1>Kirtan Pothi tracks</h1><div class="sub">${D.shabads.length} Shabad${D.shabads.length === 1 ? '' : 's'} with tracks &middot; ${Number(D.libraryCount).toLocaleString()} Library tracks shown</div></div>
+      ${E ? '' : '<button class="primary" id="pothiAdd">+ Attach tracks to a Shabad</button>'}</div>
+    ${D.featureOn ? '' : `<div class="notice"><span aria-hidden="true">&#9679;</span><div>Kirtan Pothi is hidden in the app because <b>${esc(flagLabel('feat_pothi'))}</b> is off. You can still attach tracks. <a id="goSettings" tabindex="0">Open App settings</a></div></div>`}
+    ${libOff ? `<div class="notice"><span aria-hidden="true">&#9679;</span><div>The app offers no kirtan while <b>${esc(flagLabel('feat_library'))}</b> is off: the tracks are Library tracks, streamed from their own links.</div></div>` : ''}
+    ${E ? `<div class="card section"><h2>${E.tracks.length || E.label ? 'Edit' : 'Attach tracks'}</h2>
+      <p class="hint">In the app, open the Shabad and tap <b>About this Shabad</b> to see its number. The first line in roman letters is used to suggest tracks from their titles.</p>
+      <div class="grid2"><div class="field"><label for="pothiId">Shabad number (BaniDB)</label><input id="pothiId" inputmode="numeric" maxlength="6" value="${esc(E.shabadId)}" placeholder="e.g. 1233"></div>
+        <div class="field"><label for="pothiLabel">First line in roman letters</label><input id="pothiLabel" maxlength="300" value="${esc(E.label)}" placeholder="e.g. mera man lochai gur darshan taaee"></div></div>
+      <h3 style="margin-top:14px">Attached, in the order the app offers them</h3>
+      ${E.tracks.length ? `<table><tbody>${E.tracks.map((x, i) => `<tr><td>${name(x)}<div class="hint">${tags(x)}</div></td><td style="text-align:right;white-space:nowrap">
+        <button type="button" data-up="${i}" ${i ? '' : 'disabled'} aria-label="Move up">&uarr;</button> <button type="button" data-down="${i}" ${i < E.tracks.length - 1 ? '' : 'disabled'} aria-label="Move down">&darr;</button>
+        <button type="button" data-remove="${i}">Remove</button></td></tr>`).join('')}</tbody></table>` : '<p class="hint">None yet. Without attached tracks the app offers the suggestions below.</p>'}
+      <div class="grid2" style="margin-top:14px">
+        <div><h3>Suggested from track titles</h3>${S ? pickRows(S.suggested, 'No title matches this line.') : '<p class="hint">Type the first line and press Find tracks.</p>'}</div>
+        <div><h3>Search the Library</h3><div class="search" style="margin:8px 0"><input id="pothiQ" type="search" placeholder="Title, artist or album" aria-label="Search Library tracks" value="${esc(pothiView.q)}"></div>
+          ${S && pothiView.q.trim().length >= 2 ? pickRows(S.found, 'Nothing found.') : ''}</div>
+      </div>
+      <div style="display:flex;gap:8px;margin-top:16px;justify-content:flex-end"><button type="button" id="pothiFind">Find tracks</button><button type="button" id="pothiCancel">Cancel</button><button type="button" class="primary" id="pothiSave">Save</button></div>
+    </div>` : ''}
+    <div class="card section"><h2>Shabads with tracks</h2>
+      ${D.shabads.length ? `<div class="tablewrap"><table><thead><tr><th scope="col">Shabad</th><th scope="col">Tracks</th><th scope="col"><span class="sr">Edit</span></th></tr></thead><tbody>
+      ${D.shabads.map((s, i) => `<tr><td><b>${s.shabadId}</b><div class="hint">${esc(s.label)}</div></td><td>${s.tracks.map((x) => `${esc(x.title || x.id)}${tags(x) ? ` <span class="hint">(${tags(x)})</span>` : ''}`).join('<br>')}</td>
+        <td><button type="button" data-edit="${i}">Edit</button></td></tr>`).join('')}</tbody></table></div>` : '<div class="empty"><h3>No Shabad has tracks yet</h3>The app still suggests tracks from their titles.</div>'}
+    </div>`;
+  const gs = $('#goSettings'); if (gs) { gs.onclick = () => showSettings(); gs.onkeydown = (e) => { if (e.key === 'Enter') showSettings(); }; }
+  const add = $('#pothiAdd'); if (add) add.onclick = () => pothiEdit(null);
+  $$('#main [data-edit]').forEach((el) => el.onclick = () => pothiEdit(D.shabads[Number(el.dataset.edit)]));
+  if (!E) return;
+  $('#pothiId').oninput = (e) => { E.shabadId = e.target.value; };
+  $('#pothiLabel').oninput = (e) => { E.label = e.target.value; };
+  $('#pothiLabel').onkeydown = (e) => { if (e.key === 'Enter') pothiFind(); };
+  $('#pothiQ').oninput = (e) => { pothiView.q = e.target.value; };
+  $('#pothiQ').onkeydown = (e) => { if (e.key === 'Enter') pothiFind(); };
+  $('#pothiFind').onclick = pothiFind;
+  $('#pothiCancel').onclick = () => { pothiView.edit = null; pothiView.sug = null; renderPothi(); };
+  $('#pothiSave').onclick = pothiSave;
+  const swap = (i, j) => { [E.tracks[i], E.tracks[j]] = [E.tracks[j], E.tracks[i]]; renderPothi(); };
+  $$('#main [data-up]').forEach((el) => el.onclick = () => swap(Number(el.dataset.up), Number(el.dataset.up) - 1));
+  $$('#main [data-down]').forEach((el) => el.onclick = () => swap(Number(el.dataset.down), Number(el.dataset.down) + 1));
+  $$('#main [data-remove]').forEach((el) => el.onclick = () => { E.tracks.splice(Number(el.dataset.remove), 1); renderPothi(); });
+  $$('#main [data-attach]').forEach((el) => el.onclick = () => {
+    const x = [...(S ? S.suggested : []), ...(S ? S.found : [])].find((y) => y.id === el.dataset.attach);
+    if (x && !has(x.id)) { E.tracks.push({ ...x, score: undefined }); renderPothi(); }
+  });
 }
 
 function visibleRows() {
@@ -788,6 +874,7 @@ $('#loginBtn').onclick = login;
 $('#pw').onkeydown = (e) => { if (e.key === 'Enter') login(); };
 $('#navSettings').onclick = () => go(showSettings);
 $('#navLibrary').onclick = () => go(showLibrary);
+$('#navPothi').onclick = () => go(showPothi);
 $('#navExport').onclick = exportAll;
 $('#navImport').onclick = () => { $('#importFile').value = ''; $('#importFile').click(); };
 $('#importFile').onchange = (e) => { const f = e.target.files[0]; if (f) go(() => importFile(f)); };

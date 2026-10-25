@@ -3,9 +3,10 @@
 //              GET /api/library/headings, /api/library/artists, /api/library/albums, /api/library/tracks, /api/library/track/:id,
 //              GET /api/library/track/:id/words (word timings, 404 when there are none),
 //              GET /api/library/bani/:baniId/tracks (tracks with word timings for one BaniDB bani, for the reader)
+//              GET /api/pothi/shabad/:id/tracks (Kirtan Pothi: tracks attached to a Shabad, and suggested ones)
 // Admin API:   POST /api/admin/login, POST /api/admin/logout-all, GET /api/admin/schema, GET /api/admin/stats,
 //              GET /api/admin/library, PUT /api/admin/library (one switch or licence note),
-//              GET|PUT /api/admin/config, GET /api/admin/export, POST /api/admin/import,
+//              GET|PUT /api/admin/pothi, GET /api/admin/pothi/suggest, GET|PUT /api/admin/config,GET /api/admin/export, POST /api/admin/import,
 //              PUT /api/admin/:collection/order, POST|PUT|DELETE /api/admin/:collection[/:id]
 // Dashboard:   GET /admin
 const http = require('http');
@@ -15,6 +16,7 @@ const crypto = require('crypto');
 const zlib = require('zlib');
 const { MAX_PAGE, applySetting, baniIdOf, buildIndex, checkLibrary, checkWords, cleanSettings, wordsSummary } = require('./library');
 const harmonium = require('./harmonium');
+const pothi = require('./pothi');
 
 const PORT = Number(process.env.PORT || 4000);
 const SEED_DIR = path.join(__dirname, '..', 'src', 'data', 'seed');
@@ -211,6 +213,7 @@ const CONFIG_FIELDS = [
   { key: 'feat_games', label: 'Feature: Learn Punjabi (levels and games)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_harmonium', label: 'Feature: Learn Harmonium', type: 'select', options: ['on', 'off'] },
   { key: 'feat_familytree', label: 'Feature: Family tree (kept on the phone only)', type: 'select', options: ['on', 'off'] },
+  { key: 'feat_pothi', label: 'Feature: Kirtan Pothi (find a Shabad, read along with its kirtan)', type: 'select', options: ['on', 'off'] },
 ];
 // MVP: only these features are on by default. Each other feature is enabled when its branch is merged.
 const MVP_ON = ['feat_hukamnama', 'feat_nitnem', 'feat_simran', 'feat_sakhis', 'feat_sggs', 'feat_gurus', 'feat_gurdwaras', 'feat_names'];
@@ -465,6 +468,13 @@ function sendAdmin(res) {
   res.end(html);
 }
 
+// Kirtan Pothi (backend/pothi.js): Shabad to Library track links, and suggestions from track titles.
+const pothiApi = pothi.routes({
+  dataDir: DATA_DIR, send, sendCached, body, config: loadConfig,
+  library: () => { const index = library(); return index && lib.data ? { tracks: lib.data.tracks, track: (id) => index.track(id) } : null; },
+  hasWords: (id) => librarySettings().words[id] !== false && !!trackWords(id),
+});
+
 const server = http.createServer(async (req, res) => {
   try {
     if (req.method === 'OPTIONS') return send(res, 204, {});
@@ -483,6 +493,7 @@ const server = http.createServer(async (req, res) => {
       return send(res, 200, out);
     }
     if (req.method === 'GET' && parts[1] === 'library') return libraryRoute(req, res, parts, url);
+    if (req.method === 'GET' && parts[1] === 'pothi') return pothiApi.publicRoute(req, res, parts, url);
     if (req.method === 'GET' && SCHEMA[parts[1]]) return send(res, 200, load(parts[1]));
 
     // admin
@@ -508,6 +519,7 @@ const server = http.createServer(async (req, res) => {
         const index = library();
         return send(res, 200, { error: lib.error, ...(index ? index.admin() : { count: 0, shown: 0, importedAt: '', settings: librarySettings(), headings: [], artists: [], sources: [] }), words: wordsAdmin() });
       }
+      if (parts[2] === 'pothi') return await pothiApi.adminRoute(req, res, parts, url);
       if (parts[2] === 'config') {
         if (req.method === 'PUT') return send(res, 200, saveConfig(await body(req)));
         return send(res, 200, loadConfig());

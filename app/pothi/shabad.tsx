@@ -1,0 +1,319 @@
+// One Shabad: Gurmukhi (larivaar or padched), roman, English and Punjabi from BaniDB with the translator credited,
+// text size, night mode, screen kept on, copy and share as text, and the kirtan bar. With ?list=<id> it can open the
+// next Shabad in that list.
+import React, { memo, useCallback, useEffect, useRef, useState } from 'react';
+import { ActivityIndicator, Modal, Pressable, ScrollView, Share, Text, TextInput, View, type LayoutChangeEvent } from 'react-native';
+import { router, Stack, useLocalSearchParams } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
+import { useKeepAwake } from 'expo-keep-awake';
+import * as Clipboard from 'expo-clipboard';
+import { Ionicons } from '@expo/vector-icons';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Button, MIN_TOUCH, fonts, type, type IconName, type Palette } from '@/ui';
+import { useContent } from '@/content';
+import {
+  FAV_ID, SIZE_STEP, SPEEDS, SPEED_NAMES, addToList, clampSize, createList, credits, inList, lineAt, listById, newListId, pushRecent,
+  refOf, removeFromList, shareText, stepInList, toggleFavourite, type PothiLine, type PothiShabad, type Prefs,
+} from '@/pothi/logic';
+import { loadShabad, update, usePothi } from '@/pothi/storage';
+import { KirtanBar, usePlayAlong } from '@/pothi/PlayAlong';
+import { PothiOff, useReadingTheme } from '@/pothi/components';
+import { S } from '@/pothi/strings';
+
+const USER_SCROLL_PAUSE_MS = 5000;
+type Box = { y: number; h: number };
+
+function Awake() { useKeepAwake('pothi-shabad'); return null; }
+
+export default function ShabadScreen() {
+  const { on } = useContent();
+  const { id: idParam = '', list: listParam = '' } = useLocalSearchParams<{ id: string; list?: string }>();
+  const id = Number(idParam);
+  if (!on('pothi')) return <PothiOff />;
+  // A new id is a new screen state (scroll, highlight, picked track).
+  return <Reading key={id} id={id} listId={String(listParam || '')} />;
+}
+
+function Reading({ id, listId }: { id: number; listId: string }) {
+  const insets = useSafeAreaInsets();
+  const st = usePothi();
+  const p = st.prefs;
+  const t = useReadingTheme(p.night);
+  const [shabad, setShabad] = useState<PothiShabad | null>(null);
+  const [fromPhone, setFromPhone] = useState(false);
+  const [err, setErr] = useState(false);
+  const [attempt, setAttempt] = useState(0);
+  const [about, setAbout] = useState(false);
+  const [picker, setPicker] = useState(false);
+  const [toast, setToast] = useState('');
+  const [hl, setHl] = useState(-1); // highlighted line without timings (tap or auto-scroll)
+  const [auto, setAuto] = useState(false);
+  const pa = usePlayAlong(shabad);
+
+  const ref = useRef<ScrollView>(null);
+  const y = useRef(0);
+  const view = useRef({ h: 0, content: 0 });
+  const boxes = useRef<(Box | undefined)[]>([]);
+  const textTop = useRef(0);
+  const ownUntil = useRef(0);
+  const userAt = useRef(0);
+
+  useEffect(() => {
+    let live = true;
+    setShabad(null); setErr(false);
+    loadShabad(id).then(
+      (r) => { if (!live) return; setShabad(r.shabad); setFromPhone(r.fromPhone); update((s) => pushRecent(s, refOf(r.shabad))); },
+      () => { if (live) setErr(true); },
+    );
+    return () => { live = false; };
+  }, [id, attempt]);
+
+  const setPref = <K extends keyof Prefs>(k: K, v: Prefs[K]) => update((s) => ({ ...s, prefs: { ...s.prefs, [k]: v } }));
+  const say = (m: string) => { setToast(m); setTimeout(() => setToast(''), 1600); };
+  const scrollOwn = (to: number, animated = false) => {
+    ownUntil.current = Date.now() + (animated ? 800 : 250);
+    ref.current?.scrollTo({ y: to, animated });
+    y.current = to;
+  };
+  // Lines are laid out inside the text block; this is where a line sits in the scroll view.
+  const abs = (b: Box | undefined) => (b ? { y: b.y + textTop.current, h: b.h } : undefined);
+
+  // Timings, while they play, decide the highlight; otherwise the person's tap or the auto-scroll does.
+  const following = pa.mine && pa.synced;
+  const lit = following ? pa.focus : hl;
+
+  useEffect(() => { if (pa.playing && pa.synced) setAuto(false); }, [pa.playing, pa.synced]);
+  useEffect(() => {
+    if (!auto) return;
+    const speed = SPEEDS[p.speed];
+    const h = setInterval(() => {
+      const max = view.current.content - view.current.h;
+      scrollOwn(Math.min(y.current + speed, Math.max(0, max)));
+      setHl(lineAt(boxes.current.map(abs), y.current, view.current.h));
+      if (max > 0 && y.current >= max) setAuto(false);
+    }, 40);
+    return () => clearInterval(h);
+  }, [auto, p.speed]);
+
+  // Keep the sung line in view, unless the reader scrolled by hand in the last few seconds.
+  useEffect(() => {
+    if (!following || pa.focus < 0 || Date.now() - userAt.current < USER_SCROLL_PAUSE_MS) return;
+    const b = abs(boxes.current[pa.focus]), h = view.current.h;
+    if (!b || !h) return;
+    if (b.y >= y.current + h * 0.08 && b.y + Math.min(b.h, h * 0.4) <= y.current + h * 0.7) return;
+    scrollOwn(Math.max(0, Math.min(b.y - h * 0.25, view.current.content - h)), true);
+  }, [pa.focus, following]);
+
+  const layoutRef = useRef((_i: number, _e: LayoutChangeEvent) => {});
+  layoutRef.current = (i, e) => { const { y: top, height } = e.nativeEvent.layout; boxes.current[i] = { y: top, h: height }; };
+  const onLineLayout = useCallback((i: number, e: LayoutChangeEvent) => layoutRef.current(i, e), []);
+  const tapRef = useRef((_i: number) => {});
+  tapRef.current = (i) => {
+    setHl(i);
+    const b = abs(boxes.current[i]);
+    if (auto && b) scrollOwn(Math.max(0, b.y - view.current.h * 0.3), true);
+  };
+  const onTap = useCallback((i: number) => tapRef.current(i), []);
+
+  const ref0 = shabad ? refOf(shabad) : null;
+  const fav = !!shabad && inList(st, FAV_ID, shabad.id);
+  const list = listId ? listById(st, listId) : null;
+  const next = list && shabad ? stepInList(st, list.id, shabad.id, 1) : null;
+  const prev = list && shabad ? stepInList(st, list.id, shabad.id, -1) : null;
+  const openIn = (to: number, inListId = listId) => router.replace({ pathname: '/pothi/shabad', params: inListId ? { id: String(to), list: inListId } : { id: String(to) } });
+
+  const copy = async () => { if (!shabad) return; try { await Clipboard.setStringAsync(shareText(shabad, p)); say(S.copied); } catch {} };
+  const share = () => { if (shabad) Share.share({ message: shareText(shabad, p) }).catch(() => {}); };
+
+  return (
+    <View style={{ flex: 1, backgroundColor: t.reader }}>
+      <Stack.Screen options={{ title: ref0 ? (shabad?.ang ? S.ang(shabad.ang) : S.title) : '', headerStyle: { backgroundColor: t.bg }, headerTintColor: t.ink }} />
+      {p.night ? <StatusBar style="light" /> : null}
+      {p.awake ? <Awake /> : null}
+      <View style={{ borderBottomWidth: 1, borderBottomColor: t.line, backgroundColor: t.bg }}>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingHorizontal: 16, paddingVertical: 10 }}>
+          <Chip t={t} label="A−" a11y={S.smaller} onPress={() => setPref('size', clampSize(p.size - SIZE_STEP))} />
+          <Chip t={t} label="A+" a11y={S.larger} onPress={() => setPref('size', clampSize(p.size + SIZE_STEP))} />
+          <Chip t={t} label={p.larivaar ? S.larivaar : S.padched} a11y={`${p.larivaar ? S.larivaar : S.padched}. ${S.larivaarHelp}`} active={p.larivaar} onPress={() => setPref('larivaar', !p.larivaar)} />
+          <Chip t={t} label={S.roman} active={p.roman} onPress={() => setPref('roman', !p.roman)} />
+          <Chip t={t} label={S.english} active={p.english} onPress={() => setPref('english', !p.english)} />
+          <Chip t={t} label={S.punjabi} active={p.punjabi} onPress={() => setPref('punjabi', !p.punjabi)} />
+          <Chip t={t} label={S.night} icon="moon" active={p.night} onPress={() => setPref('night', !p.night)} />
+          <Chip t={t} label={S.awake} icon="sunny" active={p.awake} onPress={() => setPref('awake', !p.awake)} />
+        </ScrollView>
+      </View>
+
+      {err ? <View style={{ padding: 20, gap: 12 }}><Text style={[type.body, { color: t.ink }]}>{S.loadError}</Text><Button title={S.retry} onPress={() => setAttempt((n) => n + 1)} /></View> : null}
+      {!shabad && !err ? <View style={{ padding: 30, alignItems: 'center', gap: 10 }}><ActivityIndicator color={t.icon} /><Text style={[type.small, { color: t.sub }]}>{S.loading}</Text></View> : null}
+      {shabad ? (
+        <ScrollView
+          ref={ref}
+          scrollEventThrottle={100}
+          onLayout={(e) => { view.current.h = e.nativeEvent.layout.height; }}
+          onContentSizeChange={(_, h) => { view.current.content = h; }}
+          onScroll={(e) => { y.current = e.nativeEvent.contentOffset.y; if (Date.now() > ownUntil.current) userAt.current = Date.now(); }}
+          onScrollBeginDrag={() => { userAt.current = Date.now(); }}
+          contentContainerStyle={{ paddingHorizontal: 22, paddingTop: 16, paddingBottom: 40 }}
+        >
+          <Text style={[type.small, { color: t.sub }]}>{[shabad.ang ? S.ang(shabad.ang) : '', shabad.raag, shabad.writer].filter(Boolean).join(' · ')}{fromPhone ? ` · ${S.fromPhone}` : ''}</Text>
+          <Pressable onPress={() => setAbout(!about)} accessibilityRole="button" accessibilityState={{ expanded: about }} style={{ minHeight: MIN_TOUCH, justifyContent: 'center' }}>
+            <Text style={[type.label, { color: t.icon }]}>{S.about} {about ? '▴' : '▾'}</Text>
+          </Pressable>
+          {about ? (
+            <View style={{ borderRadius: 14, borderWidth: 1, borderColor: t.line, backgroundColor: t.card, padding: 14, marginBottom: 12, gap: 6 }}>
+              <Text style={[type.body, { color: t.ink }]} selectable>{S.shabadNo(shabad.id)}</Text>
+              <Text style={[type.small, { color: t.sub }]}>{S.larivaarHelp}</Text>
+              <Text style={[type.small, { color: t.sub }]}>{S.respect}</Text>
+              <Text style={[type.small, { color: t.sub }]}>{credits(shabad, p)}</Text>
+            </View>
+          ) : null}
+          {!following && pa.track ? <Text style={[type.small, { color: t.sub, marginBottom: 8 }]}>{S.tapLine}</Text> : null}
+          <View onLayout={(e) => { textTop.current = e.nativeEvent.layout.y; }}>
+            {shabad.lines.map((l, i) => (
+              <LineRow key={l.id} l={l} i={i} lit={i === lit} t={t} size={p.size} larivaar={p.larivaar} roman={p.roman} english={p.english} punjabi={p.punjabi} onLayoutAt={onLineLayout} onTap={onTap} />
+            ))}
+          </View>
+          <Text style={[type.small, { color: t.sub, marginTop: 12 }]}>{credits(shabad, p)}</Text>
+          {!list && (shabad.previous || shabad.next) ? (
+            <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: 16, gap: 8 }}>
+              {shabad.previous ? <Button title={S.prevShabad} tone="ghost" icon="chevron-back" onPress={() => openIn(shabad.previous!)} /> : <View />}
+              {shabad.next ? <Button title={S.nextShabad} tone="ghost" icon="chevron-forward" onPress={() => openIn(shabad.next!)} /> : null}
+            </View>
+          ) : null}
+        </ScrollView>
+      ) : null}
+
+      {toast ? (
+        <View pointerEvents="none" accessibilityLiveRegion="polite" style={{ position: 'absolute', alignSelf: 'center', bottom: Math.max(insets.bottom, 10) + 140, paddingHorizontal: 16, paddingVertical: 10, borderRadius: 999, backgroundColor: t.navy }}>
+          <Text style={[type.label, { color: t.onNavy }]}>{toast}</Text>
+        </View>
+      ) : null}
+
+      <KirtanBar pa={pa} t={t} onPlay={() => { userAt.current = 0; }} />
+      {shabad && !following ? (
+        <View style={{ flexDirection: 'row', gap: 8, paddingHorizontal: 16, paddingTop: 8, backgroundColor: t.bg, borderTopWidth: 1, borderTopColor: t.line }}>
+          <BarButton t={t} icon={auto ? 'pause' : 'arrow-down'} label={auto ? S.stopScroll : S.autoScroll} active={auto} onPress={() => setAuto(!auto)} />
+          <BarButton t={t} icon="speedometer" label={SPEED_NAMES[p.speed]} a11y={`${S.speed(SPEED_NAMES[p.speed])}. Tap to change.`} onPress={() => setPref('speed', (p.speed + 1) % SPEEDS.length)} />
+        </View>
+      ) : null}
+      {shabad ? (
+        <View style={{ paddingHorizontal: 16, paddingTop: 8, paddingBottom: Math.max(insets.bottom, 10), backgroundColor: t.bg, borderTopWidth: following ? 1 : 0, borderTopColor: t.line, gap: 8 }}>
+          {list ? (
+            <View style={{ flexDirection: 'row', gap: 8 }}>
+              <BarButton t={t} icon="chevron-back" label={S.prevInList(list.name)} disabled={!prev} onPress={() => prev && openIn(prev.id)} />
+              <BarButton t={t} icon="chevron-forward" label={next ? S.nextInList(list.name) : S.endOfList} disabled={!next} onPress={() => next && openIn(next.id)} />
+            </View>
+          ) : null}
+          <View style={{ flexDirection: 'row', gap: 8 }}>
+            <BarButton t={t} icon={fav ? 'heart' : 'heart-outline'} label={S.favourite} a11y={fav ? S.unfavourite : S.favourite} active={fav} onPress={() => ref0 && update((s) => toggleFavourite(s, ref0))} />
+            <BarButton t={t} icon="add-circle-outline" label={S.addToList} onPress={() => setPicker(true)} />
+            <BarButton t={t} icon="copy-outline" label={S.copy} onPress={copy} />
+            <BarButton t={t} icon="share-outline" label={S.share} onPress={share} />
+          </View>
+        </View>
+      ) : null}
+      {shabad ? <ListPicker visible={picker} onClose={() => setPicker(false)} shabad={shabad} t={t} say={say} /> : null}
+    </View>
+  );
+}
+
+// One line. Memoised so that moving the highlight re-renders two lines, not the whole Shabad.
+const LineRow = memo(function LineRow({ l, i, lit, t, size, larivaar, roman, english, punjabi, onLayoutAt, onTap }: {
+  l: PothiLine; i: number; lit: boolean; t: Palette; size: number; larivaar: boolean; roman: boolean; english: boolean; punjabi: boolean;
+  onLayoutAt: (i: number, e: LayoutChangeEvent) => void; onTap: (i: number) => void;
+}) {
+  const sub = Math.max(14, size * 0.6);
+  return (
+    <Pressable
+      onPress={() => onTap(i)}
+      onLayout={(e) => onLayoutAt(i, e)}
+      accessibilityHint={S.tapLine}
+      accessibilityState={{ selected: lit }}
+      style={{ marginBottom: 14, paddingVertical: 6, paddingHorizontal: 8, marginHorizontal: -8, borderRadius: 12, backgroundColor: lit ? t.sand : 'transparent', borderLeftWidth: 4, borderLeftColor: lit ? t.accent : 'transparent' }}
+    >
+      <Text style={{ color: t.ink, fontFamily: fonts.gurmukhiBold, fontSize: size, lineHeight: Math.round(size * 1.7) }}>{larivaar ? l.larivaar : l.gurmukhi}</Text>
+      {roman && l.roman ? <Text style={{ color: t.sub, fontFamily: fonts.medium, fontSize: sub, lineHeight: Math.round(sub * 1.5), marginTop: 4 }}>{l.roman}</Text> : null}
+      {punjabi && l.punjabi ? <Text style={{ color: t.ink, fontFamily: fonts.gurmukhi, fontSize: sub, lineHeight: Math.round(sub * 1.7), marginTop: 4 }}>{l.punjabi}</Text> : null}
+      {english && l.english ? <Text style={{ color: t.sub, fontFamily: fonts.body, fontSize: sub, lineHeight: Math.round(sub * 1.55), marginTop: 4 }}>{l.english}</Text> : null}
+    </Pressable>
+  );
+});
+
+function Chip({ t, label, a11y, active, icon, onPress }: { t: Palette; label: string; a11y?: string; active?: boolean; icon?: IconName; onPress: () => void }) {
+  return (
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={a11y ?? label}
+      accessibilityState={{ selected: !!active }}
+      style={({ pressed }) => ({ minHeight: MIN_TOUCH, paddingHorizontal: 14, borderRadius: 999, flexDirection: 'row', gap: 6, alignItems: 'center', backgroundColor: active ? t.navy : t.card, borderWidth: 1, borderColor: active ? t.navy : t.line, opacity: pressed ? 0.85 : 1 })}
+    >
+      {icon ? <Ionicons name={icon} size={16} color={active ? t.onNavy : t.icon} /> : null}
+      <Text style={[type.label, { color: active ? t.onNavy : t.ink }]}>{label}</Text>
+    </Pressable>
+  );
+}
+
+function BarButton({ t, icon, label, a11y, active, disabled, onPress }: { t: Palette; icon: IconName; label: string; a11y?: string; active?: boolean; disabled?: boolean; onPress: () => void }) {
+  return (
+    <Pressable
+      onPress={onPress}
+      disabled={disabled}
+      accessibilityRole="button"
+      accessibilityLabel={a11y ?? label}
+      accessibilityState={{ selected: !!active, disabled: !!disabled }}
+      style={({ pressed }) => ({ flex: 1, minHeight: 48, borderRadius: 14, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4, gap: 2, backgroundColor: active ? t.accent : t.card, borderWidth: 1, borderColor: active ? t.accent : t.line, opacity: disabled ? 0.4 : pressed ? 0.85 : 1 })}
+    >
+      <Ionicons name={icon} size={18} color={active ? t.onAccent : t.icon} />
+      <Text style={[type.small, { color: active ? t.onAccent : t.ink, textAlign: 'center' }]} numberOfLines={1}>{label}</Text>
+    </Pressable>
+  );
+}
+
+// Add to (or take out of) any list, or make a new one on the spot.
+function ListPicker({ visible, onClose, shabad, t, say }: { visible: boolean; onClose: () => void; shabad: PothiShabad; t: Palette; say: (m: string) => void }) {
+  const st = usePothi();
+  const [name, setName] = useState('');
+  const r = refOf(shabad);
+  const toggle = (listId: string, listName: string) => {
+    const has = inList(st, listId, r.id);
+    update((s) => (has ? removeFromList(s, listId, r.id) : addToList(s, listId, r)));
+    say(has ? S.removed(listName) : S.added(listName));
+  };
+  const make = () => {
+    const n = name.trim();
+    if (!n) return;
+    update((s) => { const id = newListId(s, Date.now()); const c = createList(s, n, id); return c ? addToList(c, id, r) : null; });
+    setName('');
+    say(S.added(n));
+  };
+  return (
+    <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
+      <View style={{ flex: 1, backgroundColor: 'rgba(12,23,24,0.55)', justifyContent: 'flex-end' }}>
+        <View accessibilityViewIsModal style={{ backgroundColor: t.bg, borderTopLeftRadius: 24, borderTopRightRadius: 24, padding: 20, maxHeight: '80%' }}>
+          <Text accessibilityRole="header" style={[type.title, { color: t.ink, marginBottom: 6 }]}>{S.pickList}</Text>
+          <Text style={[type.small, { color: t.sub, marginBottom: 10 }]}>{S.savedOffline}</Text>
+          <ScrollView keyboardShouldPersistTaps="handled">
+            {st.lists.map((l) => {
+              const has = inList(st, l.id, r.id);
+              return (
+                <Pressable key={l.id} onPress={() => toggle(l.id, l.name)} accessibilityRole="checkbox" accessibilityState={{ checked: has }}
+                  style={({ pressed }) => ({ minHeight: 52, flexDirection: 'row', alignItems: 'center', gap: 12, borderBottomWidth: 1, borderBottomColor: t.line, opacity: pressed ? 0.7 : 1 })}>
+                  <Ionicons name={has ? 'checkbox' : 'square-outline'} size={24} color={t.icon} />
+                  <Text style={[type.bodyStrong, { color: t.ink, flex: 1 }]}>{l.name}</Text>
+                  <Text style={[type.small, { color: t.sub }]}>{S.shabads(l.items.length)}</Text>
+                </Pressable>
+              );
+            })}
+            <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center', marginTop: 14 }}>
+              <TextInput value={name} onChangeText={setName} onSubmitEditing={make} placeholder={S.newListHint} placeholderTextColor={t.sub} maxLength={40} accessibilityLabel={S.newListName}
+                style={{ flex: 1, minHeight: 48, borderRadius: 14, borderWidth: 1, borderColor: t.line, backgroundColor: t.card, paddingHorizontal: 14, color: t.ink, fontFamily: fonts.body, fontSize: 16 }} />
+              <Button title={S.newList} icon="add" onPress={make} />
+            </View>
+          </ScrollView>
+          <Button title={S.done} onPress={onClose} style={{ marginTop: 16 }} />
+        </View>
+      </View>
+    </Modal>
+  );
+}

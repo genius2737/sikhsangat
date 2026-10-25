@@ -1,0 +1,128 @@
+// The kirtan bar under a Shabad: Library tracks attached to it in the dashboard, then ones whose titles match it.
+// Plays through the app's one shared player, streamed from the track's own link (or the copy the person saved for
+// offline in the Library). While a track with word timings plays, the line being sung is highlighted; without timings
+// the Shabad screen offers auto-scroll and tap-a-line instead.
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
+import { MIN_TOUCH, type, type Palette } from '@/ui';
+import { API_URL, useContent } from '@/content';
+import { useListen } from '@/listen/PlayerProvider';
+import { useInlinePlayer } from '@/listen/placement';
+import SeekBar from '@/listen/SeekBar';
+import { useWords } from '@/library/hooks';
+import { useOffline } from '@/library/offline';
+import { toListenItem, type LibraryTrack } from '@/library/logic';
+import { estimateTime, matchVerses, readerFocus } from '@/library/wordsync';
+import { pickTrack, type PothiShabad, type PothiTrack } from './logic';
+import { fetchTracks } from './api';
+import { PA, S } from './strings';
+
+const TICK_MS = 100;
+
+export type PlayAlong = {
+  tracks: PothiTrack[]; track: PothiTrack | null; pick: (id: string) => void;
+  mine: boolean; playing: boolean;
+  synced: boolean; // the playing track has word timings that match this Shabad
+  focus: number; // line being sung, -1 for none
+};
+
+const asLibrary = (t: PothiTrack): LibraryTrack => ({ id: t.id, title: t.title, artist: t.artist, artistId: '', album: '', heading: '', url: t.url, page: t.page, credit: t.credit, license: t.license });
+
+export function usePlayAlong(shabad: PothiShabad | null): PlayAlong {
+  const { on } = useContent();
+  const enabled = on('library') && !!API_URL && !!shabad;
+  const [tracks, setTracks] = useState<PothiTrack[]>([]);
+  useEffect(() => {
+    if (!enabled || !shabad) { setTracks([]); return; }
+    let live = true;
+    fetchTracks(shabad).then((t) => { if (live) setTracks(t); }, () => { if (live) setTracks([]); });
+    return () => { live = false; };
+  }, [enabled, shabad?.id]);
+
+  const { item, phase, currentTime } = useListen();
+  const [picked, setPicked] = useState<string | null>(null);
+  const track = pickTrack(tracks, picked, item?.key ?? null);
+  const mine = !!track && item?.key === `library:${track.id}`;
+  const playing = mine && phase === 'playing';
+  // Timings are asked for only once the track is in the player and the server says it has them.
+  const tm = useWords(mine && track?.words ? track.id : null);
+  const match = useMemo(() => (tm && shabad ? matchVerses(tm, shabad.lines) : null), [tm, shabad]);
+  const synced = !!match && match.matched > 0;
+
+  const anchor = useRef({ pos: currentTime, at: Date.now() });
+  if (anchor.current.pos !== currentTime) anchor.current = { pos: currentTime, at: Date.now() };
+  const [focus, setFocus] = useState(-1);
+  useEffect(() => {
+    if (!mine || !tm || !match || !synced) { setFocus(-1); return; }
+    const step = () => setFocus(readerFocus(tm, match, estimateTime(anchor.current.pos, anchor.current.at, Date.now(), playing)));
+    step();
+    if (!playing) return;
+    const id = setInterval(step, TICK_MS);
+    return () => clearInterval(id);
+  }, [mine, tm, match, synced, playing, currentTime]);
+
+  return { tracks, track, pick: setPicked, mine, playing, synced, focus };
+}
+
+const clock = (s: number) => { const n = Math.max(0, Math.floor(s)); return `${Math.floor(n / 60)}:${String(n % 60).padStart(2, '0')}`; };
+
+export function KirtanBar({ pa, t, onPlay }: { pa: PlayAlong; t: Palette; onPlay: () => void }) {
+  const { phase, duration, currentTime, toggle, play, seekTo } = useListen();
+  const off = useOffline();
+  const { track, tracks, mine } = pa;
+  useInlinePlayer(mine && track ? `library:${track.id}` : null);
+  if (!track) return null;
+  const busy = mine && (phase === 'loading' || phase === 'buffering');
+  const on = mine && (phase === 'playing' || busy);
+  const failed = mine && phase === 'error';
+  const press = () => {
+    if (!on) onPlay();
+    if (mine) toggle(); else play(toListenItem(asLibrary(track), off.fileFor(track.id)));
+  };
+  return (
+    <View accessibilityLabel={S.listen} style={{ backgroundColor: t.navy, paddingHorizontal: 16, paddingTop: 8, paddingBottom: 6 }}>
+      {tracks.length > 1 ? (
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingBottom: 6 }}>
+          {tracks.map((x) => {
+            const sel = x.id === track.id;
+            return (
+              <Pressable
+                key={x.id}
+                onPress={() => pa.pick(x.id)}
+                accessibilityRole="button"
+                accessibilityState={{ selected: sel }}
+                accessibilityLabel={`${x.attached ? '' : `${S.suggested}: `}${x.title}${x.artist ? ` by ${x.artist}` : ''}`}
+                style={({ pressed }) => ({ minHeight: MIN_TOUCH, paddingHorizontal: 14, borderRadius: 999, justifyContent: 'center', borderWidth: 1, borderColor: sel ? t.accent : t.onNavySub, backgroundColor: sel ? t.accent : 'transparent', opacity: pressed ? 0.85 : 1 })}
+              >
+                <Text style={[type.label, { color: sel ? t.onAccent : t.onNavy }]} numberOfLines={1}>{x.attached ? '' : `${S.suggested} · `}{x.title}{x.artist ? ` · ${x.artist}` : ''}</Text>
+              </Pressable>
+            );
+          })}
+        </ScrollView>
+      ) : null}
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+        <Pressable
+          onPress={press}
+          accessibilityRole="button"
+          accessibilityLabel={failed ? `Try playing ${track.title} again` : on ? `Pause ${track.title}` : `Play ${track.title}`}
+          style={({ pressed }) => ({ width: 48, height: 48, borderRadius: 999, alignItems: 'center', justifyContent: 'center', backgroundColor: t.accent, opacity: pressed ? 0.85 : 1 })}
+        >
+          {busy ? <ActivityIndicator color={t.onAccent} /> : <Ionicons name={failed ? 'refresh' : on ? 'pause' : 'play'} size={24} color={t.onAccent} />}
+        </Pressable>
+        <View style={{ flex: 1, marginTop: mine && duration > 0 ? -12 : 0 }}>
+          {mine && duration > 0 ? (
+            <SeekBar currentTime={currentTime} duration={duration} onSeek={seekTo} />
+          ) : (
+            <Text style={[type.label, { color: t.onNavy }]} numberOfLines={1} accessibilityLiveRegion="polite">
+              {failed ? S.playFail : busy ? 'Loading…' : mine ? `${S.paused} ${clock(currentTime)}` : `${S.listen} (${PA.listen}) · ${track.title}`}
+            </Text>
+          )}
+        </View>
+      </View>
+      <Text style={[type.small, { color: t.onNavySub, marginTop: 2 }]} numberOfLines={2}>
+        {track.attached ? '' : `${S.suggestedHelp} `}{track.credit}{pa.synced ? ` · ${S.follows}` : ''}
+      </Text>
+    </View>
+  );
+}

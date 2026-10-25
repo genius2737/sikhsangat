@@ -1,0 +1,75 @@
+// One list (Favourites or one of My Gutka's): open a Shabad (its screen then offers the next one in this list),
+// reorder, remove, rename or delete the list.
+import React, { useState } from 'react';
+import { Modal, ScrollView, Text, TextInput, View } from 'react-native';
+import { router, Stack, useLocalSearchParams } from 'expo-router';
+import { Button, fonts, type, useTheme } from '@/ui';
+import { useContent } from '@/content';
+import { useMiniPlayerSpace } from '@/listen/placement';
+import { FAV_ID, deleteList, listById, moveItem, removeFromList, renameList } from '@/pothi/logic';
+import { update, usePothi } from '@/pothi/storage';
+import { IconButton, Message, PothiOff, ShabadRow } from '@/pothi/components';
+import { S } from '@/pothi/strings';
+
+export default function ListScreen() {
+  const t = useTheme();
+  const { on } = useContent();
+  const extra = useMiniPlayerSpace();
+  const { id = '' } = useLocalSearchParams<{ id: string }>();
+  const st = usePothi();
+  const list = listById(st, String(id));
+  const [editing, setEditing] = useState(false);
+  const [name, setName] = useState('');
+  const [asking, setAsking] = useState(false);
+  if (!on('pothi')) return <PothiOff />;
+  if (!list) return <Message text={S.emptyList} />;
+  const isFav = list.id === FAV_ID;
+  const rename = () => { update((s) => renameList(s, list.id, name)); setEditing(false); };
+  const remove = () => { setAsking(false); update((s) => deleteList(s, list.id)); router.back(); };
+
+  return (
+    <>
+      <Stack.Screen options={{ title: isFav ? S.favourites : list.name }} />
+      <ScrollView style={{ flex: 1, backgroundColor: t.bg }} keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: 20, paddingBottom: 48 + extra }}>
+        <Text style={[type.small, { color: t.sub }]}>{S.shabads(list.items.length)} · {S.savedOffline}</Text>
+        {editing ? (
+          <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center', marginTop: 12 }}>
+            <TextInput value={name} onChangeText={setName} onSubmitEditing={rename} autoFocus maxLength={40} accessibilityLabel={S.rename}
+              style={{ flex: 1, minHeight: 48, borderRadius: 14, borderWidth: 1, borderColor: t.line, backgroundColor: t.card, paddingHorizontal: 14, color: t.ink, fontFamily: fonts.body, fontSize: 16 }} />
+            <Button title={S.done} onPress={rename} />
+          </View>
+        ) : null}
+        {!list.items.length ? <Message text={S.emptyList} /> : null}
+        {list.items.map((r, i) => (
+          <ShabadRow
+            key={r.id}
+            r={r}
+            onPress={() => router.push({ pathname: '/pothi/shabad', params: { id: String(r.id), list: list.id } })}
+            right={(
+              <View style={{ flexDirection: 'row' }}>
+                <IconButton icon="arrow-up" label={S.moveUp} disabled={i === 0} onPress={() => update((s) => moveItem(s, list.id, i, i - 1))} />
+                <IconButton icon="arrow-down" label={S.moveDown} disabled={i === list.items.length - 1} onPress={() => update((s) => moveItem(s, list.id, i, i + 1))} />
+                <IconButton icon="close" label={S.remove} onPress={() => update((s) => removeFromList(s, list.id, r.id))} />
+              </View>
+            )}
+          />
+        ))}
+        {!isFav ? (
+          <View style={{ flexDirection: 'row', gap: 10, marginTop: 20 }}>
+            <Button title={S.rename} tone="ghost" icon="create-outline" onPress={() => { setName(list.name); setEditing(true); }} />
+            <Button title={S.delete} tone="ghost" icon="trash-outline" onPress={() => setAsking(true)} />
+          </View>
+        ) : null}
+      </ScrollView>
+      <Modal visible={asking} transparent animationType="fade" onRequestClose={() => setAsking(false)}>
+        <View style={{ flex: 1, backgroundColor: 'rgba(12,23,24,0.55)', justifyContent: 'center', padding: 20 }}>
+          <View accessibilityViewIsModal style={{ backgroundColor: t.card, borderRadius: 24, padding: 22, gap: 14 }}>
+            <Text style={[type.body, { color: t.ink }]}>{S.deleteAsk(list.name)}</Text>
+            <Button title={S.yesDelete} onPress={remove} />
+            <Button title={S.cancel} tone="ghost" onPress={() => setAsking(false)} />
+          </View>
+        </View>
+      </Modal>
+    </>
+  );
+}

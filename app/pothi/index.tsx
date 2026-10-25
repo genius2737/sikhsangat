@@ -1,0 +1,182 @@
+// Kirtan Pothi: find a Shabad by first letters (with a Gurmukhi letter keyboard), by words, by Ang or by raag, plus
+// shortcuts to Favourites, My Gutka and Recently read.
+import React, { useState } from 'react';
+import { ActivityIndicator, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import { router, Stack } from 'expo-router';
+import { Button, GText, ListGroup, ListItem, MIN_TOUCH, Pill, SectionTitle, fonts, type, useTheme } from '@/ui';
+import { useContent } from '@/content';
+import { useMiniPlayerSpace } from '@/listen/placement';
+import { FAV_ID, MIN_LETTERS, MIN_WORDS_CHARS, RAAGS, angOf, cleanLetters, cleanWords, clearRecent, listById, raagById, wordsMode, type ShabadRef } from '@/pothi/logic';
+import { useAng, useSearch, type Found } from '@/pothi/hooks';
+import { update, usePothi } from '@/pothi/storage';
+import { LetterKeyboard, Message, PothiOff, ShabadRow, Tabs } from '@/pothi/components';
+import { PA, S } from '@/pothi/strings';
+
+type Mode = 'letters' | 'words' | 'ang' | 'raag';
+const open = (r: ShabadRef) => router.push({ pathname: '/pothi/shabad', params: { id: String(r.id) } });
+const RECENT_SHOWN = 5;
+
+export default function Pothi() {
+  const t = useTheme();
+  const { on } = useContent();
+  const extra = useMiniPlayerSpace();
+  const st = usePothi();
+  const [mode, setMode] = useState<Mode>('letters');
+  const [letters, setLetters] = useState('');
+  const [anywhere, setAnywhere] = useState(false);
+  const [words, setWords] = useState('');
+  const [english, setEnglish] = useState(false);
+  const [angText, setAngText] = useState('');
+  const [ang, setAng] = useState<number | null>(null);
+  const [raag, setRaag] = useState<number | null>(null);
+  const [allRecent, setAllRecent] = useState(false);
+
+  const lq = cleanLetters(letters);
+  const wq = cleanWords(words);
+  const kind = mode === 'words' ? wordsMode(wq, english) : anywhere ? 'lettersAnywhere' : 'letters';
+  const q = mode === 'letters' ? (lq.length >= MIN_LETTERS ? lq : '') : mode === 'words' ? (wq.length >= MIN_WORDS_CHARS ? wq : '') : '';
+  const search = useSearch(kind, q, raag);
+  const angLoad = useAng(mode === 'ang' ? ang : null);
+  const fav = listById(st, FAV_ID);
+  const chosenRaag = raag ? raagById(raag) : null;
+
+  if (!on('pothi')) return <PothiOff />;
+
+  const goAng = (n: number | null) => { setAng(n); if (n) setAngText(String(n)); };
+  const recent = allRecent ? st.recent : st.recent.slice(0, RECENT_SHOWN);
+
+  return (
+    <>
+      <Stack.Screen options={{ title: S.title }} />
+      <ScrollView style={{ flex: 1, backgroundColor: t.bg }} keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: 20, paddingBottom: 48 + extra }}>
+        <GText size={22} bold>{PA.title}</GText>
+        <Text style={[type.body, { color: t.sub, marginBottom: 14 }]}>{S.intro}</Text>
+        <ListGroup>
+          <ListItem icon="heart" label={S.favourites} detail={`${PA.favourites} · ${S.shabads(fav?.items.length ?? 0)}`} onPress={() => router.push({ pathname: '/pothi/list', params: { id: FAV_ID } })} />
+          <ListItem icon="albums" label={S.myGutka} detail={`${PA.myGutka} · ${S.myGutkaDetail}`} onPress={() => router.push('/pothi/gutka')} />
+        </ListGroup>
+
+        <SectionTitle title={S.findTitle} />
+        <Tabs<Mode> value={mode} onChange={setMode} options={[['letters', S.byLetters], ['words', S.byWords], ['ang', S.byAng], ['raag', S.byRaag]]} />
+        {chosenRaag && (mode === 'letters' || mode === 'words') ? (
+          <View style={{ flexDirection: 'row', marginTop: 10 }}><Pill label={`${S.inRaag(chosenRaag.english)}  ✕`} active accessibilityLabel={`${S.inRaag(chosenRaag.english)}. Tap to search all raags.`} onPress={() => setRaag(null)} /></View>
+        ) : null}
+
+        {mode === 'letters' ? (
+          <View style={{ marginTop: 12, gap: 10 }}>
+            <Text style={[type.small, { color: t.sub }]}>{S.lettersHelp}</Text>
+            <View accessibilityLiveRegion="polite" accessibilityLabel={lq ? `Letters: ${[...lq].join(' ')}` : 'No letters yet'} style={{ minHeight: 56, borderRadius: 16, borderWidth: 1, borderColor: t.line, backgroundColor: t.card, justifyContent: 'center', paddingHorizontal: 16 }}>
+              <Text style={{ fontFamily: fonts.gurmukhiBold, fontSize: 26, letterSpacing: 6, color: lq ? t.ink : t.sub }}>{lq ? [...lq].join(' ') : '…'}</Text>
+            </View>
+            <View style={{ flexDirection: 'row', gap: 8 }}>
+              <Pill label={S.lettersStart} active={!anywhere} onPress={() => setAnywhere(false)} />
+              <Pill label={S.lettersAnywhere} active={anywhere} onPress={() => setAnywhere(true)} />
+            </View>
+            <LetterKeyboard onKey={(k) => setLetters((s) => (cleanLetters(s) + k).slice(0, 20))} onBack={() => setLetters((s) => [...cleanLetters(s)].slice(0, -1).join(''))} onClear={() => setLetters('')} />
+            {lq.length === 1 ? <Message text={S.tooShort} /> : null}
+            <Results found={search.found} more={search.more} retry={search.retry} />
+          </View>
+        ) : null}
+
+        {mode === 'words' ? (
+          <View style={{ marginTop: 12, gap: 10 }}>
+            <Text style={[type.small, { color: t.sub }]}>{S.wordsHelp}</Text>
+            <TextInput
+              value={words}
+              onChangeText={setWords}
+              placeholder={S.wordsPlaceholder}
+              placeholderTextColor={t.sub}
+              autoCorrect={false}
+              autoCapitalize="none"
+              returnKeyType="search"
+              accessibilityLabel={S.byWords}
+              style={{ minHeight: 52, borderRadius: 16, borderWidth: 1, borderColor: t.line, backgroundColor: t.card, paddingHorizontal: 16, color: t.ink, fontFamily: fonts.gurmukhi, fontSize: 18 }}
+            />
+            {wordsMode(wq, false) !== 'gurmukhi' ? <View style={{ flexDirection: 'row' }}><Pill label={S.wordsEnglish} active={english} onPress={() => setEnglish(!english)} /></View> : null}
+            <Results found={search.found} more={search.more} retry={search.retry} />
+          </View>
+        ) : null}
+
+        {mode === 'ang' ? (
+          <View style={{ marginTop: 12, gap: 10 }}>
+            <Text style={[type.small, { color: t.sub }]}>{S.angHelp}</Text>
+            <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}>
+              <TextInput
+                value={angText}
+                onChangeText={setAngText}
+                onSubmitEditing={() => setAng(angOf(angText))}
+                keyboardType="number-pad"
+                returnKeyType="go"
+                maxLength={4}
+                placeholder={S.angPlaceholder}
+                placeholderTextColor={t.sub}
+                accessibilityLabel={S.angPlaceholder}
+                style={{ flex: 1, minHeight: 52, borderRadius: 16, borderWidth: 1, borderColor: t.line, backgroundColor: t.card, paddingHorizontal: 16, color: t.ink, fontFamily: fonts.medium, fontSize: 18 }}
+              />
+              <Button title="Go" onPress={() => setAng(angOf(angText))} />
+            </View>
+            {angText && !angOf(angText) ? <Message text={S.angBad} /> : null}
+            {ang ? (
+              <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+                <Button title={S.prevAng} tone="ghost" icon="chevron-back" onPress={() => goAng(Math.max(1, ang - 1))} />
+                <Text style={[type.heading, { color: t.ink }]}>{S.ang(ang)}</Text>
+                <Button title={S.nextAng} tone="ghost" icon="chevron-forward" onPress={() => goAng(Math.min(1430, ang + 1))} />
+              </View>
+            ) : null}
+            {angLoad.state.kind === 'loading' ? <ActivityIndicator color={t.icon} style={{ marginTop: 12 }} /> : null}
+            {angLoad.state.kind === 'error' ? <Message text={S.needsNet} retry={angLoad.retry} /> : null}
+            {angLoad.state.kind === 'done' ? angLoad.state.shabads.map((r) => <ShabadRow key={r.id} r={r} onPress={() => open(r)} />) : null}
+          </View>
+        ) : null}
+
+        {mode === 'raag' ? (
+          <View style={{ marginTop: 12, gap: 8 }}>
+            <Text style={[type.small, { color: t.sub }]}>{S.raagHelp}</Text>
+            {RAAGS.map((r) => {
+              const sel = r.id === raag;
+              return (
+                <View key={r.id} style={{ borderRadius: 16, borderWidth: 1, borderColor: sel ? t.accent : t.line, backgroundColor: t.card, overflow: 'hidden' }}>
+                  <Pressable onPress={() => setRaag(sel ? null : r.id)} accessibilityRole="button" accessibilityState={{ expanded: sel }} accessibilityLabel={`${r.english}, ${S.raagAngs(r.from, r.to)}`}
+                    style={({ pressed }) => ({ minHeight: MIN_TOUCH, padding: 14, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', opacity: pressed ? 0.8 : 1 })}>
+                    <View>
+                      <Text style={[type.bodyStrong, { color: t.ink }]}>{r.english}</Text>
+                      <Text style={{ fontFamily: fonts.gurmukhi, fontSize: 16, lineHeight: 26, color: t.sub }}>{r.gurmukhi}</Text>
+                    </View>
+                    <Text style={[type.small, { color: t.sub }]}>{S.raagAngs(r.from, r.to)}</Text>
+                  </Pressable>
+                  {sel ? (
+                    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, paddingHorizontal: 14, paddingBottom: 14 }}>
+                      <Button title={`${S.byAng} ${r.from}`} icon="book" onPress={() => { goAng(r.from); setMode('ang'); }} />
+                      <Button title={S.byLetters} tone="ghost" icon="search" onPress={() => setMode('letters')} />
+                    </View>
+                  ) : null}
+                </View>
+              );
+            })}
+          </View>
+        ) : null}
+
+        <SectionTitle title={`${S.recent} · ${PA.recent}`} action={st.recent.length ? S.clearRecent : undefined} onAction={() => update(clearRecent)} />
+        {st.recent.length ? recent.map((r) => <ShabadRow key={r.id} r={r} onPress={() => open(r)} />) : <Message text={S.noRecent} />}
+        {!allRecent && st.recent.length > RECENT_SHOWN ? <Button title={S.showAll} tone="ghost" onPress={() => setAllRecent(true)} style={{ marginTop: 10 }} /> : null}
+      </ScrollView>
+    </>
+  );
+}
+
+function Results({ found, more, retry }: { found: Found; more: () => void; retry: () => void }) {
+  const t = useTheme();
+  if (found.kind === 'idle') return null;
+  if (found.kind === 'loading') return <View style={{ flexDirection: 'row', gap: 10, alignItems: 'center', paddingVertical: 12 }}><ActivityIndicator color={t.icon} /><Text style={[type.body, { color: t.sub }]}>{S.searching}</Text></View>;
+  if (found.kind === 'error') return <Message text={found.offline ? S.needsNet : S.noHits} retry={retry} />;
+  if (!found.hits.length) return <Message text={S.noHits} />;
+  return (
+    <View>
+      <Text style={[type.small, { color: t.sub }]} accessibilityLiveRegion="polite">{found.fromPhone ? S.offlineHits : S.results(found.total)}</Text>
+      {found.hits.map((h, i) => <ShabadRow key={`${h.id}:${i}`} r={h} line={h.line} onPress={() => open(h)} />)}
+      {found.page < found.pages && !found.fromPhone ? (
+        found.more === 'loading' ? <ActivityIndicator color={t.icon} style={{ marginTop: 12 }} /> : <Button title={found.more === 'error' ? S.retry : S.more} tone="ghost" onPress={more} style={{ marginTop: 10 }} />
+      ) : null}
+    </View>
+  );
+}
