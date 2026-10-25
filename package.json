@@ -20,6 +20,8 @@
     "test:sakhis": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/sakhis/logic.test.mjs",
     "test:library": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/library/logic.test.mjs",
     "test:learn": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/learn/logic.test.mjs",
+    "test:harmonium": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/harmonium/logic.test.mjs",
+    "sounds:harmonium": "node scripts/make-harmonium-sounds.js",
     "test:wordsync": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/library/wordsync.test.mjs",
     "test:familytree": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/familytree/logic.test.mjs"
   },
@@ -45,6 +47,7 @@
     "expo-notifications": "~57.0.24",
     "expo-print": "~57.0.2",
     "expo-router": "~57.0.29",
+    "expo-screen-orientation": "~57.0.3",
     "expo-sharing": "~57.0.24",
     "expo-speech": "~57.0.3",
     "expo-splash-screen": "~57.0.10",

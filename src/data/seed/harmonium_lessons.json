@@ -1,0 +1,92 @@
+[
+  {
+    "id": "h1",
+    "code": "H1",
+    "title": "Meet the harmonium",
+    "tools": "",
+    "goal": "Know the keys, find Sa, and make your first sound.",
+    "body": "A harmonium makes sound when air from the bellows passes over small metal reeds. One hand pumps the bellows, the other plays the keys. On this phone the bellows are the slider beside the keys, and you play with your fingers.\n\nThe white and black keys repeat in groups. Each group of twelve keys is one octave (saptak). This keyboard has three: low (mandra), middle (madhya) and high (taar).\n\nSa is home. On this keyboard Sa is always the first white key of each octave, and the middle Sa is marked. Press it and hold it: the note lasts as long as your finger stays down.\n\nPlay the three short pieces below. A light shows the next key. Take your time: the light waits for you.",
+    "licence": "Original, written for Sangat Saathi (2026)"
+  },
+  {
+    "id": "h2",
+    "code": "H2",
+    "title": "Sa to Sa",
+    "tools": "notation",
+    "goal": "Play the seven notes up from Sa to high Sa, and back down.",
+    "body": "The seven notes (swaras) are Sa, Re, Ga, Ma, Pa, Dha and Ni. After Ni comes Sa again, one octave higher. Going up is aroh; coming down is avroh.\n\nIn this lesson every note is a white key. Use one finger per note to begin with. Later lessons show which fingers to use.\n\nListen to each piece first, then play it slowly. Keep each key down until the next one is pressed, so the notes join smoothly, the way a harmonium likes to be played.",
+    "licence": "Original, written for Sangat Saathi (2026)"
+  },
+  {
+    "id": "h3",
+    "code": "H3",
+    "title": "Finger exercises and first alankars",
+    "tools": "notation",
+    "goal": "Use three and then five fingers, and play your first alankar.",
+    "body": "Right hand: thumb on Sa, index finger on Re, middle finger on Ga, ring finger on Ma, little finger on Pa. To go higher, pass the thumb under the hand onto Ma or Pa and carry on.\n\nAn alankar is a pattern that climbs the scale step by step, then comes back down. Practising alankars makes your fingers even and teaches your ear how the notes sit together.\n\nPlay each alankar slowly. Speed comes by itself; evenness matters more. There are many more alankars under Practice whenever you want them.",
+    "licence": "Original, written for Sangat Saathi (2026)"
+  },
+  {
+    "id": "h4",
+    "code": "H4",
+    "title": "Reading sargam notation",
+    "tools": "notation",
+    "goal": "Read note letters, long notes, holds and rests.",
+    "body": "Sargam is written with letters: S R G M P D N. A dash (-) means keep holding the note before it for one more beat. An underscore (_) is a beat of silence. A number after a colon gives the length in beats, so S:2 is Sa for two beats.\n\nHigh notes have a small mark after them (S'), low notes a comma (N,). Bar lines (|) only help the eye; they take no time.\n\nOpen the notation key at any time from the Learn Harmonium page. Read each piece before you play it, then play it with the light.",
+    "licence": "Original, written for Sangat Saathi (2026)"
+  },
+  {
+    "id": "h5",
+    "code": "H5",
+    "title": "Komal and tivra",
+    "tools": "notation",
+    "goal": "Find the soft (komal) and sharp (tivra) notes on the black keys.",
+    "body": "Re, Ga, Dha and Ni each have a komal (soft) form, one key lower. In this app komal notes are written in small letters (r g d n) and are underlined on the keys.\n\nMa has a tivra (sharp) form, one key higher, written M#. On the keys it has a small mark above.\n\nDifferent groups of notes give different moods. Play the pieces below and listen to how the colour changes when one note becomes komal or tivra.",
+    "licence": "Original, written for Sangat Saathi (2026)"
+  },
+  {
+    "id": "h6",
+    "code": "H6",
+    "title": "Keeping time",
+    "tools": "metronome,taal",
+    "goal": "Play with a steady beat and learn the clap guide of a taal.",
+    "body": "A taal is a cycle of beats. The first beat is called sam. Some beats are shown with a clap (tali) and some with a wave of the hand (khali). Clapping along helps you feel where the cycle begins.\n\nSwitch on the metronome, choose a slow speed and clap the cycle with the guide before you play. Keherva has eight beats, Dadra six, Rupak seven and Teentaal sixteen.\n\nThere is no rush. In waiting mode the light always waits; slow mode, if you choose it, plays the beat and is forgiving by half a beat either way.",
+    "licence": "Original, written for Sangat Saathi (2026)"
+  },
+  {
+    "id": "h7",
+    "code": "H7",
+    "title": "First tunes",
+    "tools": "metronome",
+    "goal": "Play whole tunes: watch the light, try slowly, then play along.",
+    "body": "Each tune can be played three ways. Listen: the app plays it and lights each key. Waiting: the light waits for the right key, however long you take. Slow: the tune runs at an easy speed and you play along.\n\nStart with Listen, then play in waiting mode until it feels comfortable. All the tunes in this app were written for it.\n\nA tune is done once you have played every note in order. Nothing is lost by stopping to look.",
+    "licence": "Original, written for Sangat Saathi (2026)"
+  },
+  {
+    "id": "h8",
+    "code": "H8",
+    "title": "Singing with the harmonium",
+    "tools": "drone",
+    "goal": "Use the Sa and Pa drone to sing along with what you play.",
+    "body": "A drone is a note that keeps sounding. Switch on the Sa drone (and Pa if you like), then sing a long Sa with it. Choose the Sa that suits your voice with the Sa selector; the keys stay where they are.\n\nPlay a phrase, then sing it back. Play it again while you sing. The app does not listen to you or judge your singing: your own ear, and a teacher, are the best guides.\n\nRest your voice often, and drink some water.",
+    "licence": "Original, written for Sangat Saathi (2026)"
+  },
+  {
+    "id": "h9",
+    "code": "H9",
+    "title": "Chords and drones",
+    "tools": "drone,chords",
+    "goal": "Hold two and three keys together, and play a tune over a drone.",
+    "body": "This keyboard follows every finger, so you can hold several keys at once. Sa and Pa together make the open sound of a drone. Sa, Ga and Pa together make a bright chord.\n\nIn kirtan the harmonium mostly follows the melody, but a held Sa or Sa and Pa under the tune can give a calm floor to sing on.\n\nFor a chord, press the keys together or one after another: the light waits until all of them have been played.",
+    "licence": "Original, written for Sangat Saathi (2026)"
+  },
+  {
+    "id": "h10",
+    "code": "H10",
+    "title": "Free practice",
+    "tools": "record,drone,metronome",
+    "goal": "Play anything you like, record it on this phone, and listen back.",
+    "body": "Now the whole harmonium is yours. Use the drone, the metronome and any pieces from Practice.\n\nRecord what you play: the app saves the keys you pressed, with their timing, on this phone only. It does not use the microphone. Play a recording back to hear yourself, and delete it whenever you like.\n\nWhen you have practised for a while, mark this lesson as done. Come back as often as you like.",
+    "licence": "Original, written for Sangat Saathi (2026)"
+  }
+]

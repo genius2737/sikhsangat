@@ -14,6 +14,7 @@ const path = require('path');
 const crypto = require('crypto');
 const zlib = require('zlib');
 const { MAX_PAGE, applySetting, baniIdOf, buildIndex, checkLibrary, checkWords, cleanSettings, wordsSummary } = require('./library');
+const harmonium = require('./harmonium');
 
 const PORT = Number(process.env.PORT || 4000);
 const SEED_DIR = path.join(__dirname, '..', 'src', 'data', 'seed');
@@ -45,6 +46,16 @@ function sameLines(v, gurmukhi, what) {
 const checkGlossary = (v) => { const bad = lines(v).findIndex((l) => !/^[^=]+=[^=]+$/.test(l)); return bad < 0 ? '' : `Line ${bad + 1} must look like ਸ਼ਬਦ = meaning`; };
 // Keycap emoji (1️⃣) start with a digit, so only letters are refused.
 const checkEmoji = (v) => (v.length > 16 || /[A-Za-z਀-੿\s]/.test(v) ? 'Use one emoji picture, no letters' : '');
+// Learn Harmonium content rules. Tunes must be the owner's own or licensed: no notation of existing songs or shabads.
+const LESSON_CODES = ['H1', 'H2', 'H3', 'H4', 'H5', 'H6', 'H7', 'H8', 'H9', 'H10'];
+const NOTATION_HINT = "S R G M P D N natural, r g d n komal, M# tivra Ma; S' high, N, low; S:2 two beats, - hold one more beat, _ rest, S+G+P chord, | bar line. The full key is in the app (Learn Harmonium > Notation key).";
+const HARMONIUM_LICENCE_HINT = 'Who wrote it and on what terms, e.g. "Written for Sangat Saathi by the owner, 2026" or "Licensed by the composer in writing, 2026-10".';
+const RIGHTS_NOTICE = 'Add only tunes and exercises you wrote yourself or have written permission to use. Do not add notation of existing songs, film tunes or shabad kirtan melodies composed by others: they can be protected by copyright, even when the words are Gurbani.';
+const PIECE_LESSON = { key: 'lesson', label: 'Lesson it belongs to', type: 'select', options: LESSON_CODES, required: true };
+const PIECE_REQUIRED = { key: 'required', label: 'Needed to finish the lesson?', type: 'select', options: ['lesson', 'extra practice'],
+  hint: 'Lesson pieces must all be played through to finish the lesson. Extra practice is optional. Within a lesson, pieces show in the order of this list.' };
+const PIECE_TEMPO = { key: 'tempo', label: 'Tempo (beats per minute, 30 to 200)', type: 'text', required: true, check: harmonium.checkTempo };
+const PIECE_LICENCE = { key: 'licence', label: 'Licence: who wrote it and on what terms', type: 'text', required: true, hint: HARMONIUM_LICENCE_HINT };
 // Field definitions drive both validation and the admin form.
 const SCHEMA = {
   sakhis: { label: 'Sakhis', fields: [
@@ -121,16 +132,43 @@ const SCHEMA = {
     { key: 'english', label: 'English meaning (same lines as the Gurmukhi)', type: 'textarea', required: true, check: (v, row) => sameLines(v, row.gurmukhi, 'English meaning') },
     { key: 'glossary', label: 'Word meanings shown on tap (one per line: ਸ਼ਬਦ = meaning)', type: 'textarea', check: checkGlossary },
     { key: 'review', label: 'Checked by a Punjabi speaker?', type: 'select', options: REVIEW_OPTIONS, hint: REVIEW_HINT } ] },
+  // Learn Harmonium (feat_harmonium).
+  harmonium_lessons: { label: 'Harmonium: lessons', unique: 'code', fields: [
+    { key: 'code', label: 'Lesson (H1 to H10; each once)', type: 'select', options: LESSON_CODES, required: true },
+    { key: 'title', label: 'Title', type: 'text', required: true },
+    { key: 'goal', label: 'Goal (one line)', type: 'text', required: true },
+    { key: 'body', label: 'Teaching text (blank line = new paragraph)', type: 'textarea', required: true },
+    { key: 'tools', label: 'Tools shown in the lesson (comma separated, optional)', type: 'text', check: harmonium.checkTools, hint: `Any of: ${harmonium.TOOLS.join(', ')}.` },
+    PIECE_LICENCE ] },
+  harmonium_exercises: { label: 'Harmonium: exercises', notice: RIGHTS_NOTICE, fields: [
+    { key: 'title', label: 'Title', type: 'text', required: true },
+    { key: 'type', label: 'Kind', type: 'select', options: ['finger', 'scale', 'octave', 'alankar', 'notation', 'komal-tivra', 'rhythm', 'voice', 'chord'], required: true },
+    PIECE_LESSON, PIECE_REQUIRED,
+    { key: 'notation', label: 'Sargam notation', type: 'textarea', required: true, check: harmonium.checkNotation, hint: NOTATION_HINT },
+    PIECE_TEMPO,
+    { key: 'taal', label: 'Taal for the clap guide (free = none)', type: 'select', options: ['free', 'dadra', 'rupak', 'keherva', 'teentaal'], check: harmonium.checkTaal },
+    { key: 'about', label: 'Short tip shown with it', type: 'text' },
+    PIECE_LICENCE ] },
+  harmonium_melodies: { label: 'Harmonium: melodies', notice: RIGHTS_NOTICE, fields: [
+    { key: 'title', label: 'Title', type: 'text', required: true },
+    { key: 'about', label: 'Short description', type: 'text' },
+    PIECE_LESSON, PIECE_REQUIRED,
+    { key: 'notation', label: 'Sargam notation (with beat lengths)', type: 'textarea', required: true, check: harmonium.checkNotation, hint: NOTATION_HINT },
+    { key: 'taal', label: 'Taal (free = none)', type: 'select', options: ['free', 'dadra', 'rupak', 'keherva', 'teentaal'], check: harmonium.checkTaal },
+    PIECE_TEMPO,
+    { key: 'rights', label: 'Whose tune is this?', type: 'select', options: ['original: written for this app', 'my own composition', 'licensed to me (see licence)'], required: true, hint: RIGHTS_NOTICE },
+    PIECE_LICENCE ] },
   announcements: { label: 'Announcements', fields: [
     { key: 'title', label: 'Title', type: 'text', required: true },
     { key: 'body', label: 'Message', type: 'textarea' },
     { key: 'active', label: 'Show in app?', type: 'select', options: ['yes', 'no'] } ] },
 };
 // Collections whose order the admin can change (the app shows them in stored order).
-const ORDERABLE = ['gurus', 'radio', 'kirtan'];
+const ORDERABLE = ['gurus', 'radio', 'kirtan', 'harmonium_exercises', 'harmonium_melodies'];
 // Which feature flag shows each collection in the app (the dashboard puts a status dot next to it).
 const COLLECTION_FEATURE = { sakhis: 'feat_sakhis', gurus: 'feat_gurus', radio: 'feat_listen', kirtan: 'feat_listen', events: 'feat_calendar', names: 'feat_names',
-  learn_words: 'feat_games', learn_sentences: 'feat_games', learn_passages: 'feat_games' };
+  learn_words: 'feat_games', learn_sentences: 'feat_games', learn_passages: 'feat_games',
+  harmonium_lessons: 'feat_harmonium', harmonium_exercises: 'feat_harmonium', harmonium_melodies: 'feat_harmonium' };
 
 // ---------- storage ----------
 const file = (c) => path.join(DATA_DIR, c + '.json');
@@ -171,6 +209,7 @@ const CONFIG_FIELDS = [
   { key: 'feat_names', label: 'Feature: Baby names', type: 'select', options: ['on', 'off'] },
   { key: 'feat_library', label: 'Feature: Library (SikhLive.com audio)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_games', label: 'Feature: Learn Punjabi (levels and games)', type: 'select', options: ['on', 'off'] },
+  { key: 'feat_harmonium', label: 'Feature: Learn Harmonium', type: 'select', options: ['on', 'off'] },
   { key: 'feat_familytree', label: 'Feature: Family tree (kept on the phone only)', type: 'select', options: ['on', 'off'] },
 ];
 // MVP: only these features are on by default. Each other feature is enabled when its branch is merged.
@@ -370,6 +409,11 @@ function clean(c, input) {
   return out;
 }
 const newId = () => crypto.randomBytes(5).toString('hex');
+// Collections with a `unique` field (harmonium lesson codes) may hold each value once.
+function checkUnique(c, rows, row, id) {
+  const k = SCHEMA[c].unique;
+  if (k && rows.some((r) => r.id !== id && r[k] === row[k])) throw fieldError(k, `${SCHEMA[c].fields.find((f) => f.key === k).label}: "${row[k]}" is already used`);
+}
 
 // ---------- reorder, export, import ----------
 function reorder(c, ids) {
@@ -401,6 +445,7 @@ function importAll(input) {
       if (seen.has(id)) throw new Error(`${SCHEMA[c].label} #${i + 1}: duplicate id "${id}"`);
       seen.add(id); return { id, ...row };
     });
+    staged[c].forEach((row, i) => { try { checkUnique(c, staged[c].slice(0, i), row, row.id); } catch (e) { throw new Error(`${SCHEMA[c].label} #${i + 1}: ${e.message}`); } });
   }
   const config = input.config == null ? null : cleanConfig(input.config);
   for (const [c, rows] of Object.entries(staged)) save(c, rows);
@@ -474,11 +519,12 @@ const server = http.createServer(async (req, res) => {
       const rows = load(c);
       if (req.method === 'POST') {
         const row = { id: newId(), ...clean(c, await body(req)) };
+        checkUnique(c, rows, row, row.id);
         rows.push(row); save(c, rows); return send(res, 201, row);
       }
       const i = rows.findIndex((r) => r.id === parts[3]);
       if (i < 0) return send(res, 404, { error: 'not found' });
-      if (req.method === 'PUT') { rows[i] = { id: rows[i].id, ...clean(c, await body(req)) }; save(c, rows); return send(res, 200, rows[i]); }
+      if (req.method === 'PUT') { const row = { id: rows[i].id, ...clean(c, await body(req)) }; checkUnique(c, rows, row, row.id); rows[i] = row; save(c, rows); return send(res, 200, rows[i]); }
       if (req.method === 'DELETE') { rows.splice(i, 1); save(c, rows); return send(res, 200, { ok: true }); }
     }
     send(res, 404, { error: 'not found' });

@@ -1,5 +1,20 @@
 # Changelog
 
+## Learn Harmonium (`feature/harmonium`)
+
+A playable harmonium and ten lessons, from the first note to simple tunes, and a practice instrument for singing and kirtan. Off by default (`feat_harmonium`, not in `MVP_ON`; `'off'` in `DEFAULT_CONFIG`); the app hides the entry while it is off. Full notes and the real-phone checklist: `docs/HARMONIUM.md`.
+
+- **Instrument**: three-octave scrollable keyboard (37 keys, 64 px white and 45 px black keys, larger for little learners and seniors), every finger followed at once, slide between keys; key names Sargam (komal underlined, tivra marked, octave dots), Western or none; a Sa selector (scale changer, G to F sharp: the sound moves, the keys stay); Sa and Pa drone; bellows volume with an optional pump mode; metronome with clap guides for Dadra, Rupak, Keherva and Teentaal. Players are opened ahead of time so a key press only starts a loop. Goes quiet in the background; pauses Listen. The two playing screens may turn sideways.
+- **Sound**: `scripts/make-harmonium-sounds.js` (`npm run sounds:harmonium`) synthesises every note (additive synthesis, two beating reeds, crossfaded seamless loop) into `assets/harmonium/` (48 notes and 2 clicks, 1.6 MB) and writes `src/harmonium/sounds.ts`. No samples, no downloads. How to replace them with real recordings of the same names is in `docs/HARMONIUM.md`.
+- **Lessons H1 to H10**, with Learn Punjabi's age groups (one shared answer) and the same kind of on-phone progress and streak: meet the harmonium, Sa to Sa, fingers and alankars, reading sargam, komal and tivra, keeping time, first tunes (Listen / Waiting / Slow), singing with the drone, chords and drones, free practice with recording. A lesson passes when its pieces are played in order; wrong keys are only slips, slow mode is forgiving by half a beat. Seniors and little learners never get a timed mode. The app never judges singing or pitch.
+- **Recording**: the keys you played (not the microphone), on the phone only, play back, delete with a confirm step, delete all.
+- **Backend and dashboard**: collections `harmonium_lessons`, `harmonium_exercises`, `harmonium_melodies` with SCHEMA checks (notation via `backend/harmonium.js`, tempo, whole taal cycles, lesson codes once each, tools), a required licence field, a "Whose tune is this?" field and a rights warning on the list and form (no notation of existing songs or shabads). Exercises and melodies can be reordered. Import and export include them. Schema `unique` and `notice` are new, generic options.
+- **Content**: 10 lessons, 47 exercises (15 alankars), 12 tunes, all written for this app.
+- **Dependency**: `expo-screen-orientation` (`npx expo install`). `app.json` orientation is now `default`; the root layout locks the rest of the app upright.
+- **Other**: the mini player hides on the two harmonium playing screens.
+- **Tests**: `src/harmonium/logic.test.mjs` (`npm run test:harmonium`, 25 tests: note-to-key mapping and Sa shifting, every key has a sound file, touch geometry, sargam parsing and errors, the dashboard check agreeing with the app, melody timing, metronome drift, taal guide, play-along matching and timing, age feel, bellows, seed content, lesson unlocking, bad saved data and recordings). `backend/test.js` checks the default switch, seed counts, notation, taal, tempo, rights, licence, unique lesson codes, import and export.
+- **Not verified**: nothing run on a real phone (latency, multi-touch, drone loops, background, landscape, screen readers). Checked in a desktop browser with the switch on locally: home and age question, lesson H1, playing "Find middle Sa" to a pass with simulated mouse presses, progress saved, the free-play screen, recording two notes, saving and deleting it.
+
 ## Family tree (`feature/family-tree`)
 
 Build your own family tree on the phone, from one person down through any number of generations. Off by default (`feat_familytree`, not in `MVP_ON`; `'off'` in `DEFAULT_CONFIG`); the app hides the entry while it is off. Full notes and the reviewer checklist: `docs/FAMILY-TREE.md`.

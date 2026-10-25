@@ -1,0 +1,87 @@
+# Learn Harmonium (`feat_harmonium`)
+
+A playable harmonium on the phone and ten lessons that take a beginner from the first note to simple tunes, and to using it as a practice instrument for singing and kirtan. Everything is original: the sounds, lessons, exercises, tunes, wording and look. **Off by default.** Switch it on in the dashboard (**App settings > Learn Harmonium**) only after the real-phone checks at the end.
+
+## Where things are
+| What | Where |
+|---|---|
+| Screens | `app/harmonium/index.tsx` (home), `lesson.tsx`, `play.tsx` (one exercise or tune), `instrument.tsx` (free play and recording), `practice.tsx`, `key.tsx` (notation key) |
+| All rules (pure, tested) | `src/harmonium/logic.ts`, tests in `src/harmonium/logic.test.mjs` (`npm run test:harmonium`) |
+| Keyboard (multi-touch) | `src/harmonium/Keyboard.tsx` |
+| Sound engine | `src/harmonium/audio.ts` (expo-audio players), file list `src/harmonium/sounds.ts` (generated) |
+| Drone, Sa selector, bellows, metronome, taal guide, notation | `src/harmonium/components.tsx` |
+| Saved progress, recordings, content | `src/harmonium/hooks.ts` |
+| Sounds | `assets/harmonium/*.wav`, made by `scripts/make-harmonium-sounds.js` |
+| Lessons, exercises, tunes | `src/data/seed/harmonium_*.json`, edited in the dashboard as **Harmonium: lessons / exercises / melodies** |
+| Dashboard checks | `backend/harmonium.js` (the same notation rules as the app) |
+
+## The instrument
+- **Keyboard**: 37 keys, three octaves (low, middle, high) and the top Sa. Scrolls sideways with the strip under the keys (drag or tap it) and the Low / Middle / High buttons. White keys are 64 px wide (black keys 45 px), larger for little learners and seniors. Every finger is followed, so chords and fast changes work, and sliding a finger moves to the next key. With VoiceOver or TalkBack on, each key becomes its own button ("komal Re, middle octave, sounds C sharp 4"); a double tap plays it.
+- **Key names**: Sargam (komal underlined, tivra Ma with a mark above, a dot above for the high octave and below for the low one), Western (the pitch that actually sounds), or none. Middle Sa has a marigold band.
+- **Sa selector (scale changer)**: Sa can sound at any of the 12 pitches from G to F sharp. Like a harmonium with a scale changer, the keys stay where they are and only the sound moves, so every lesson's fingering works for every voice.
+- **Drone**: middle Sa and/or the Pa below it, with their own volume. It stops when you leave the harmonium screens or the app goes to the background.
+- **Bellows**: drag along the bellows bar to set the volume. Pump mode (not offered to little learners or seniors): the air leaks slowly and dragging back and forth adds air, like a real harmonium.
+- **Metronome and taal guide**: 30 to 200 beats a minute, timed from a fixed start so it does not drift. Clap guides for Dadra (6), Rupak (7), Keherva (8) and Teentaal (16): clap (tali), wave (khali) and tap, with the current beat lit.
+- **Sideways**: the app stays upright, but the two playing screens can turn to landscape (more keys show, the header hides). Uses `expo-screen-orientation`; `app.json` now says `"orientation": "default"` and the root layout locks the rest of the app to portrait.
+- **Latency**: one looping player per pitch is created when a playing screen opens (about forty), so a key press only sets the volume and calls `play()`. No file is opened while playing. This still goes through expo-audio's normal players, so the delay depends on the phone; please measure it (see the checklist).
+
+## Sound: synthesised, not recorded
+There are no samples and no downloads. `node scripts/make-harmonium-sounds.js` (or `npm run sounds:harmonium`) computes every file by additive synthesis: two reeds a little apart that beat gently once per loop, up to 24 harmonics with a reed-like colour and a soft top, and a breath of bellows noise. Each note is a 0.8 second loop, crossfaded end into start so it repeats without a click. The soft attack (30 ms) and release (160 ms) are volume ramps in `src/harmonium/audio.ts`, because a looping file cannot have its own start and end. Mono 16-bit 22,050 Hz: 48 notes (G2 to F#6) plus two metronome clicks, 1.6 MB in all. The output is the same on every run; `node scripts/make-harmonium-sounds.js --check` says whether the committed files match the script.
+
+It sounds like a reed organ, not like a real harmonium. The app says so on the home screen.
+
+**Replacing them with real recordings later**: record each note of a harmonium you own (or have permission to record), cut a steady part of the sustained note that loops cleanly (start and end at a zero crossing, about 0.5 to 2 seconds), save it as a mono WAV with exactly the same name (`C4.wav`, `Cs4.wav` for C sharp, ... from `G2.wav` to `Fs6.wav`, plus `tick.wav` and `tock.wav`) in `assets/harmonium/`, and build the app again. Keep the levels similar so no key jumps out. Do not run the script afterwards, or it overwrites them. Do not use recordings from other apps or sample packs unless the licence allows it.
+
+## Lessons
+H1 Meet the harmonium, H2 Sa to Sa, H3 Finger exercises and first alankars, H4 Reading sargam notation, H5 Komal and tivra, H6 Keeping time (metronome and taal clap guide), H7 First tunes, H8 Singing with the harmonium and drone, H9 Chords and drones, H10 Free practice with recording.
+
+- The learner's age group is **the same one as Learn Punjabi** (asked once, stored on the phone, changeable on either home page). It sets key size, text size, contrast and which modes are offered (`feel()` in `logic.ts`).
+- Each exercise and tune belongs to a lesson and is either needed to finish it (**lesson**) or **extra practice**. A lesson is done when every lesson piece has been played through; that opens the next lesson. Earlier lessons stay open. H10 has no set pieces and is marked done by hand. Everything under Practice is open at any time.
+- Every piece can be played three ways: **Listen** (the app plays it and lights each key: follow the light), **Waiting** (the light waits for the right key; no clock at all) and **Slow** (a count-in, then the beat at three quarters of the tempo; not offered to little learners or seniors, so seniors never meet a timer).
+- **Passing**: the notes must be played in order. A wrong key is only a slip and never fails. Chord keys may come together or one after another. In slow mode a note is "near the beat" within half a beat either side (never less than 400 ms), and 6 in 10 notes near the beat passes. In easy mode, and for little learners and seniors, the same swara in another octave also counts.
+- **Singing**: the app never listens to the microphone and never judges singing or pitch. It says so in H8 and on the home screen.
+- **Recording** (Play freely): records the keys pressed and released with their timing, not the microphone, and plays them back with the same sounds. Up to 20 recordings of up to 10 minutes, stored on the phone only (`sangat-saathi:harmonium:recordings:v1`). Each one has a Delete button with a confirm step, and there is Delete all.
+- Progress is stored in `sangat-saathi:harmonium:v1`. Damaged or old saved data is cleaned on load (`parseHarmonium`, `parseRecordings`), never thrown.
+
+## Notation key (this app's own)
+| Sign | Meaning |
+|---|---|
+| `S R G M P D N` | Sa Re Ga Ma Pa Dha Ni, shuddh (natural) |
+| `r g d n` | komal Re, Ga, Dha, Ni |
+| `M#` | tivra Ma (lowercase `m` is refused, to avoid mix-ups) |
+| `S'` `S''` | high octave, top Sa |
+| `N,` | low octave |
+| `S:2` `G:0.5` | length in beats (1 if not written; 0.25 to 16) |
+| `-` | hold the note before one more beat |
+| `_` | one-beat rest (`_:2` for two) |
+| `S+G+P` | chord |
+| `\|` `\|\|` | bar lines, only for reading |
+
+The same key is in the app (Learn Harmonium > Notation key). The range is low Sa (`S,`) to top Sa (`S''`). A piece with a taal must fill whole cycles of it.
+
+## Content rules (dashboard)
+- **Harmonium: lessons**: code H1 to H10 (each once), title, goal, teaching text (blank line = paragraph), tools shown in the lesson (`drone, metronome, taal, record, chords, notation`), licence.
+- **Harmonium: exercises**: title, kind, lesson, lesson or extra practice, notation, tempo, taal (or free), a short tip, licence. Reorderable: pieces show in this order within a lesson.
+- **Harmonium: melodies**: the same, plus **Whose tune is this?** (original for this app / my own composition / licensed to me). A rights warning sits at the top of the list and of the edit form: **no notation of existing songs, film tunes or shabad kirtan melodies composed by others**, as they can be protected by copyright even when the words are Gurbani. The owner may add their own compositions or licensed ones and must fill the licence field.
+- Notation, tempo (30 to 200), taal cycles, lesson codes and tools are checked by the server (`backend/harmonium.js`) and the same notation rules by the app, which drops any row it cannot play. A test runs both on the same inputs.
+- Import and export include the three lists and run the same checks; a bad file changes nothing.
+
+## Seed content
+10 lessons, 47 exercises (15 alankars, finger and scale work, reading, komal and tivra, four taals, singing, chords) and 12 tunes (Little Bell, Morning Light, Langar Steps, Village Path, Kite in the Sky, Sangat Together, River Song, Gentle Rain, Quiet Night, Dawn Colours, Grandmother's Lullaby, Harmony Walk), all written for this app. The alankars are the standard step patterns every music student practises, written out here in this app's notation. No existing song or shabad is notated.
+
+## Checklist on a real phone (before switching on)
+1. **Latency**: tap a key and listen. It should feel immediate (well under 100 ms). Try a mid-range Android phone, which is usually the slowest.
+2. **Multi-touch**: hold Sa, Ga and Pa together; slide a finger across several keys; press and lift quickly. No key should keep sounding after every finger is up.
+3. **Drone**: Sa and Pa together for several minutes: no clicks at the loop point, steady volume. Change Sa while it plays.
+4. **Background**: with the drone and a key sounding, lock the phone or switch apps: everything should go quiet, and the drone should come back when you return to the screen.
+5. **Volume**: bellows from low to full while holding a chord over the drone: no distortion at full; pump mode leaks and refills. Check with the silent switch on (iPhone) and with headphones.
+6. **Kirtan**: start a kirtan in Listen, open the harmonium: Listen should pause.
+7. **Landscape**: turn the phone on the playing screens; other screens should stay upright.
+8. **Screen readers**: VoiceOver and TalkBack read each key, and the Sa, tempo, bellows and keyboard strip controls are adjustable with swipes.
+9. **Small phones**: a 320 to 360 px wide phone in portrait, and seniors' larger keys.
+10. **The sounds**: someone who plays harmonium should listen and say whether they are good enough to learn with.
+
+## Not verified
+- Nothing has been run on a real phone: latency, multi-touch, the drone loops on device speakers, background behaviour, landscape rotation, VoiceOver and TalkBack.
+- Checked in a desktop browser only (Expo web, with the switch on locally, driven by simulated mouse events): the age question, the home page with H1 open and H2 to H10 locked, lesson H1, playing "Find middle Sa" to a pass (progress then showed 1 of 3), the free-play screen's controls, recording two notes, saving and deleting the recording. Not clicked through: slow mode, Listen, pump mode, landscape, Practice and the notation key page (type-checked only). No sound was heard (the browser window was not visible).
+- The lesson wording and the tunes have not been reviewed by a harmonium teacher.

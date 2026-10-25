@@ -1,0 +1,114 @@
+import { useCallback, useEffect, useMemo, useRef, useSyncExternalStore } from 'react';
+import { AppState } from 'react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { useContent } from '@/content';
+import { useExperience } from '@/learn/hooks';
+import { dayKey, streak } from '@/learn/logic';
+import { useListen } from '@/listen/PlayerProvider';
+import * as audio from './audio';
+import {
+  EMPTY_HARMONIUM, feel, HarmoniumState, KEY_COUNT, Lesson, markLesson, midiOf, parseHarmonium, parseRecordings, Piece, Recording,
+  recordPiece, toExercises, toLessons, toMelodies, MAX_RECORDINGS,
+} from './logic';
+
+// ---------- saved progress: on this device only, no account (the learner's age group is Learn Punjabi's) ----------
+export const HARMONIUM_KEY = 'sangat-saathi:harmonium:v1';
+export const RECORDINGS_KEY = 'sangat-saathi:harmonium:recordings:v1';
+
+function makeStore<T>(key: string, empty: T, parse: (raw: string | null) => T) {
+  let value = empty, loaded = false, loading: Promise<void> | null = null;
+  const listeners = new Set<() => void>();
+  const emit = () => listeners.forEach((l) => l());
+  const load = () => (loading ??= AsyncStorage.getItem(key).catch(() => null).then((raw) => { value = parse(raw); loaded = true; emit(); }));
+  return {
+    get: () => value,
+    ready: () => loaded,
+    set(next: T) { value = next; emit(); AsyncStorage.setItem(key, JSON.stringify(next)).catch(() => {}); },
+    subscribe(l: () => void) { listeners.add(l); load(); return () => { listeners.delete(l); }; },
+  };
+}
+const progress = makeStore<HarmoniumState>(HARMONIUM_KEY, EMPTY_HARMONIUM, parseHarmonium);
+const recordings = makeStore<Recording[]>(RECORDINGS_KEY, [], parseRecordings);
+
+export function useHarmonium() {
+  const s = useSyncExternalStore(progress.subscribe, progress.get);
+  const ready = useSyncExternalStore(progress.subscribe, progress.ready);
+  const data = useHarmoniumData();
+  const settings = useCallback((patch: Partial<HarmoniumState['settings']>) => {
+    const cur = progress.get();
+    progress.set({ ...cur, settings: { ...cur.settings, ...patch } });
+  }, []);
+  const played = useCallback((piece: Piece, passed: boolean, onTimeShare: number) => {
+    progress.set(recordPiece(progress.get(), piece, passed, onTimeShare, data.lessons, data.pieces, dayKey()));
+  }, [data]);
+  const markDone = useCallback((lesson: Lesson) => progress.set(markLesson(progress.get(), lesson, dayKey())), []);
+  const reset = useCallback(() => progress.set({ ...EMPTY_HARMONIUM, settings: progress.get().settings }), []);
+  return { state: s, ready, settings, played, markDone, reset };
+}
+export const practiceStreak = (s: HarmoniumState, today = dayKey()) => streak(s.days, today);
+
+export function useRecordings() {
+  const list = useSyncExternalStore(recordings.subscribe, recordings.get);
+  const add = useCallback((r: Recording) => recordings.set([r, ...recordings.get()].slice(0, MAX_RECORDINGS)), []);
+  const remove = useCallback((id: string) => recordings.set(recordings.get().filter((r) => r.id !== id)), []);
+  const removeAll = useCallback(() => recordings.set([]), []);
+  return { list, add, remove, removeAll };
+}
+
+// ---------- content: admin lists (or the bundled seed) ----------
+export function useHarmoniumData() {
+  const { content } = useContent();
+  return useMemo(() => {
+    const lessons = toLessons(content.harmonium_lessons);
+    const exercises = toExercises(content.harmonium_exercises);
+    const melodies = toMelodies(content.harmonium_melodies);
+    return { lessons, exercises, melodies, pieces: [...exercises, ...melodies] };
+  }, [content.harmonium_lessons, content.harmonium_exercises, content.harmonium_melodies]);
+}
+
+// ---------- how it feels for this learner (Learn Punjabi's age group and switches) ----------
+export function useFeel() {
+  const x = useExperience();
+  return useMemo(() => ({ x, f: feel(x) }), [x]);
+}
+
+// ---------- the instrument while a harmonium screen is open ----------
+// Opens the players for the current Sa, keeps the drone in step with the settings, pauses kirtan from Listen,
+// and goes quiet when the app leaves the foreground or the screen closes.
+let open = 0;
+export function useInstrument() {
+  const { state } = useHarmonium();
+  const { shift, droneSa, dronePa, droneVolume } = state.settings;
+  const listen = useListen();
+  const pauseListen = useRef(listen.pause);
+  pauseListen.current = listen.pause;
+  const playing = listen.phase === 'playing';
+
+  useEffect(() => {
+    audio.prepare(Array.from({ length: KEY_COUNT }, (_, k) => midiOf(k, shift)));
+  }, [shift]);
+  useEffect(() => { if (playing) pauseListen.current(); }, [playing]);
+
+  // Drone: middle Sa and the Pa below it, a calm low floor under the melody.
+  const active = useRef(AppState.currentState === 'active');
+  useEffect(() => {
+    const apply = () => {
+      const notes = [droneSa ? midiOf(12, shift) : null, dronePa ? midiOf(7, shift) : null].filter((m): m is number => m != null);
+      audio.setDrone(active.current ? notes : [], droneVolume);
+    };
+    apply();
+    const sub = AppState.addEventListener('change', (st) => {
+      active.current = st === 'active';
+      if (!active.current) audio.allOff(); else apply();
+    });
+    // Another harmonium screen still open (a lesson under a piece) keeps the drone going.
+    return () => { sub.remove(); if (open <= 1) audio.setDrone([], 0); };
+  }, [droneSa, dronePa, droneVolume, shift, active]);
+  // Declared last: cleanups run in order, so the drone check above still counts this screen as open.
+  useEffect(() => {
+    // Several harmonium screens can be open at once (a piece over its lesson); the last one to close frees the players.
+    open++;
+    audio.prepareClicks();
+    return () => { if (--open === 0) audio.release(); };
+  }, []);
+}

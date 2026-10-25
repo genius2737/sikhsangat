@@ -276,6 +276,7 @@ const FEATURE_INFO = {
   feat_names: 'Baby names with meanings, Gurmukhi, pronunciation and a shortlist.',
   feat_library: 'Browse and stream audio from SikhLive.com (with permission). The app keeps text and links only, never the audio.',
   feat_games: 'Learn Punjabi: ten levels and five bubble games for every age, using the Learn: words, sentences and passages lists. Switch on after a Punjabi speaker has checked them.',
+  feat_harmonium: 'Learn Harmonium: a playable keyboard with drone and metronome, and lessons H1 to H10 from the Harmonium: lessons, exercises and melodies lists. The sounds are synthesised. Switch on after testing on a real phone.',
   feat_familytree: 'Family tree: people, parents, children, spouses, contact notes and Punjabi relation names. Everything stays on the phone (no server, no account); backup files and the PDF are made on the phone. Switch on after a Punjabi speaker has checked the relation names.',
 };
 const BRANDING = ['appName', 'tagline', 'accent', 'maintenance'];
@@ -418,6 +419,7 @@ async function showList(k) {
       </div>
     </div>
     ${flag && !featureOn(k) ? `<div class="notice"><span aria-hidden="true">●</span><div>This section is hidden in the app because <b>${esc(flagLabel(flag))}</b> is off. You can still prepare content. <a id="goSettings" tabindex="0">Open App settings</a></div></div>` : ''}
+    ${def.notice ? `<div class="notice" role="note"><span aria-hidden="true">!</span><div><b>Rights:</b> ${esc(def.notice)}</div></div>` : ''}
     <div class="card"><div class="tablewrap" id="tbl"></div></div>
     <p class="hint foot">${orderable ? 'The app shows items in this order. Use the arrows to move them (clear search and sorting first). ' : ''}Press <kbd>/</kbd> to search. Changes reach the app the next time it refreshes (on open, and every few minutes).</p>`;
   $('#add').onclick = () => openForm(def, null);
@@ -602,7 +604,7 @@ const snapshot = (form) => JSON.stringify([...new FormData(form)]);
 function openForm(def, row) {
   const form = $('#form'), dlg = $('#dlg');
   form.innerHTML = `<div class="dhead"><h2 id="dlgTitle">${row ? 'Edit' : 'Add'} · ${esc(def.label)}</h2></div>
-    <div class="dbody">${def.fields.map((x, n) => `<label for="f${n}">${esc(x.label)}${x.required ? ' <span class="req" aria-hidden="true">*</span>' : ''}</label>${fieldHtml(x, row && row[x.key], 'f' + n)}${x.hint ? `<p class="hint" id="f${n}-hint">${esc(x.hint)}</p>` : ''}<div class="ferr" id="f${n}-err" role="alert"></div>`).join('')}
+    <div class="dbody">${def.notice ? `<div class="notice" role="note"><span aria-hidden="true">!</span><div><b>Rights:</b> ${esc(def.notice)}</div></div>` : ''}${def.fields.map((x, n) => `<label for="f${n}">${esc(x.label)}${x.required ? ' <span class="req" aria-hidden="true">*</span>' : ''}</label>${fieldHtml(x, row && row[x.key], 'f' + n)}${x.hint ? `<p class="hint" id="f${n}-hint">${esc(x.hint)}</p>` : ''}<div class="ferr" id="f${n}-err" role="alert"></div>`).join('')}
       <div class="err" id="formErr" role="alert"></div></div>
     <div class="dfoot"><div class="left"><span class="dirty" id="dirty">Unsaved changes</span><span class="hint"><kbd>Ctrl</kbd> + <kbd>Enter</kbd> to save</span></div>
       <button type="button" id="cancel">Cancel</button><button type="button" class="primary" id="save">${row ? 'Save changes' : 'Add item'}</button></div>`;

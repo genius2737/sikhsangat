@@ -1,8 +1,10 @@
 import React, { useEffect } from 'react';
+import { Platform } from 'react-native';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useFonts } from 'expo-font';
 import * as SplashScreen from 'expo-splash-screen';
+import * as ScreenOrientation from 'expo-screen-orientation';
 import { AppProvider, useApp } from '@/store';
 import { ContentProvider } from '@/content';
 import { appFonts, fonts, useTheme } from '@/ui';
@@ -44,6 +46,12 @@ function Shell() {
         <Stack.Screen name="learn/level" options={{ title: '' }} />
         <Stack.Screen name="learn/play" options={{ title: '' }} />
         <Stack.Screen name="learn/placement" options={{ title: 'Find your level' }} />
+        <Stack.Screen name="harmonium/index" options={{ title: 'Learn Harmonium' }} />
+        <Stack.Screen name="harmonium/lesson" options={{ title: '' }} />
+        <Stack.Screen name="harmonium/play" options={{ title: '' }} />
+        <Stack.Screen name="harmonium/instrument" options={{ title: 'Harmonium' }} />
+        <Stack.Screen name="harmonium/practice" options={{ title: 'Exercises and tunes' }} />
+        <Stack.Screen name="harmonium/key" options={{ title: 'Notation key' }} />
         <Stack.Screen name="library/index" options={{ title: 'Library' }} />
         <Stack.Screen name="library/artists" options={{ title: 'Artists' }} />
         <Stack.Screen name="library/artist" options={{ title: '' }} />
@@ -61,6 +69,8 @@ function Shell() {
 export default function Root() {
   const [loaded, error] = useFonts(appFonts);
   useEffect(() => { removeOldCache(); syncRemindersOnStart(); }, []);
+  // The app is upright; only the harmonium's playing screens unlock sideways (src/harmonium/components.tsx).
+  useEffect(() => { if (Platform.OS !== 'web') ScreenOrientation.lockAsync(ScreenOrientation.OrientationLock.PORTRAIT_UP).catch(() => {}); }, []);
   useEffect(() => {
     if (loaded || error) SplashScreen.hideAsync().catch(() => {});
   }, [loaded, error]);

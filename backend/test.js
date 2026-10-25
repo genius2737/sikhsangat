@@ -105,6 +105,51 @@ function runOtherTests() {
   r = await j('POST', '/api/admin/import', { format: 'sangat-saathi-content', collections: { learn_sentences: [{ gurmukhi: 'ਮੈਂ ਠੀਕ ਹਾਂ।', split: 'ਮੈਂ|ਠੀਕ', roman: 'x', english: 'x', theme: 'other' }] } }, t);
   ok(r.s === 400 && /Learn: sentences #1/.test(r.j.error), 'import checks Learn Punjabi rows with the same rules');
 
+  // Learn Harmonium (feat_harmonium): seed content, notation and rights rules, the feature link, import and export
+  r = await j('GET', '/api/content');
+  ok(r.j.config.feat_harmonium === 'off', 'Learn Harmonium is off by default');
+  ok(r.j.harmonium_lessons.length === 10 && r.j.harmonium_lessons.map((l) => l.code).join() === 'H1,H2,H3,H4,H5,H6,H7,H8,H9,H10', 'seed has lessons H1 to H10, once each');
+  ok(r.j.harmonium_exercises.length >= 30 && r.j.harmonium_exercises.filter((e) => e.type === 'alankar').length >= 10, 'seed has 30+ exercises, 10+ of them alankars');
+  ok(r.j.harmonium_melodies.length >= 10 && r.j.harmonium_melodies.every((m) => m.rights === 'original: written for this app'), 'seed has 10+ melodies, all original');
+  ok(['harmonium_lessons', 'harmonium_exercises', 'harmonium_melodies'].every((c) => r.j[c].every((x) => x.licence)), 'every harmonium seed row has a licence');
+  {
+    const h = require('./harmonium');
+    const seedRows = [...r.j.harmonium_exercises, ...r.j.harmonium_melodies];
+    ok(seedRows.every((x) => !h.checkNotation(x.notation) && !h.checkTaal(x.taal, x) && !h.checkTempo(x.tempo)), 'all seed notation passes the dashboard checks');
+  }
+  r = await j('GET', '/api/admin/schema', null, t);
+  ok(['harmonium_lessons', 'harmonium_exercises', 'harmonium_melodies'].every((c) => r.j.collectionFeature[c] === 'feat_harmonium') && !r.j.mvpOn.includes('feat_harmonium') && r.j.configFields.some((f) => f.key === 'feat_harmonium'), 'harmonium lists belong to feat_harmonium, which is not an MVP switch');
+  ok(r.j.collections.harmonium_melodies.notice && /copyright/.test(r.j.collections.harmonium_melodies.notice), 'melodies carry a rights warning for the dashboard');
+  ok(r.j.orderable.includes('harmonium_exercises') && r.j.orderable.includes('harmonium_melodies'), 'exercises and melodies can be reordered');
+  {
+    const bad = async (c, row, field, msg) => { const x = await j('POST', '/api/admin/' + c, row, t); ok(x.s === 400 && x.j.field === field, msg + (x.s === 400 ? '' : ` (got ${x.s})`)); };
+    const m = { title: 'My tune', lesson: 'H7', required: 'lesson', notation: 'S R G - | G R S -', taal: 'keherva', tempo: '70', rights: 'my own composition', licence: 'Written by the owner, 2026' };
+    await bad('harmonium_melodies', { ...m, notation: 'S R X' }, 'notation', 'notation with an unknown note is refused');
+    await bad('harmonium_melodies', { ...m, notation: 'S m G' }, 'notation', 'lowercase m is refused (M or M#)');
+    await bad('harmonium_melodies', { ...m, notation: "S''' R" }, 'notation', 'notes outside the three octaves are refused');
+    await bad('harmonium_melodies', { ...m, notation: '- S' }, 'notation', 'a hold needs a note before it');
+    await bad('harmonium_melodies', { ...m, notation: 'S:0 R' }, 'notation', 'zero beats is refused');
+    await bad('harmonium_melodies', { ...m, notation: 'S R G' }, 'taal', 'a tune with a taal must fill whole cycles');
+    await bad('harmonium_melodies', { ...m, tempo: '500' }, 'tempo', 'tempo must be 30 to 200');
+    await bad('harmonium_melodies', { ...m, rights: 'traditional' }, 'rights', 'rights must be one of the three choices');
+    await bad('harmonium_melodies', { ...m, licence: '' }, 'licence', 'a licence is required');
+    r = await j('POST', '/api/admin/harmonium_melodies', { ...m, taal: 'free', notation: 'S+G+P:2 R:0.5 G:0.5 M - | N, S\' _ _' }, t); ok(r.s === 201, 'chords, half beats, holds, octaves and rests are accepted');
+    await j('DELETE', '/api/admin/harmonium_melodies/' + r.j.id, null, t);
+    await bad('harmonium_lessons', { code: 'H3', title: 'x', goal: 'x', body: 'x', licence: 'x' }, 'code', 'a lesson code can be used only once');
+    await bad('harmonium_lessons', { code: 'H11', title: 'x', goal: 'x', body: 'x', licence: 'x' }, 'code', 'lesson codes are H1 to H10');
+    await bad('harmonium_lessons', { code: 'H3', title: 'x', goal: 'x', body: 'x', tools: 'drone, piano', licence: 'x' }, 'tools', 'unknown lesson tools are refused');
+    const h3 = (await j('GET', '/api/harmonium_lessons')).j.find((l) => l.code === 'H3');
+    r = await j('PUT', '/api/admin/harmonium_lessons/' + h3.id, { ...h3, title: 'Fingers first' }, t); ok(r.s === 200 && r.j.title === 'Fingers first', 'a lesson can be edited and keep its own code');
+    await j('PUT', '/api/admin/harmonium_lessons/' + h3.id, h3, t);
+  }
+  r = await j('GET', '/api/admin/export', null, t);
+  ok(r.j.collections.harmonium_exercises.length >= 30 && r.j.collections.harmonium_melodies.length >= 10, 'export includes the harmonium lists');
+  r = await j('POST', '/api/admin/import', { format: 'sangat-saathi-content', collections: { harmonium_lessons: [{ code: 'H1', title: 'a', goal: 'a', body: 'a', licence: 'x' }, { code: 'H1', title: 'b', goal: 'b', body: 'b', licence: 'x' }] } }, t);
+  ok(r.s === 400 && /Harmonium: lessons #2/.test(r.j.error), 'import refuses a lesson code used twice');
+  r = await j('POST', '/api/admin/import', { format: 'sangat-saathi-content', collections: { harmonium_melodies: [{ title: 'x', lesson: 'H7', notation: 'S Q', tempo: '70', rights: 'my own composition', licence: 'x' }] } }, t);
+  ok(r.s === 400 && /Harmonium: melodies #1/.test(r.j.error), 'import checks harmonium notation with the same rules');
+  r = await j('GET', '/api/harmonium_melodies'); ok(r.j.length >= 10, 'a refused import changes nothing');
+
   // field-level validation errors
   r = await j('POST', '/api/admin/radio', { name: 'R', url: 'ftp://x' }, t); ok(r.s === 400 && r.j.field === 'url', 'validation error names the field');
   r = await j('PUT', '/api/admin/config', { accent: 'red' }, t); ok(r.s === 400 && r.j.field === 'accent', 'config validation names the field');

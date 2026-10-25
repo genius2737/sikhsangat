@@ -33,6 +33,7 @@ export default function More() {
         {on('gurdwaras') ? <FeatureCard icon="location" label="Gurdwaras" detail="Find one nearby" href="/gurdwaras" /> : null}
         {on('gurmukhi') ? <FeatureCard icon="text" label="Gurmukhi" detail="Learn the letters" href="/gurmukhi" tone="mint" /> : null}
         {on('games') ? <FeatureCard icon="extension-puzzle" label="Learn Punjabi" detail="Levels and bubble games" href="/learn" /> : null}
+        {on('harmonium') ? <FeatureCard icon="musical-notes" label="Learn Harmonium" detail="Keys, lessons and tunes" href="/harmonium" tone="mint" /> : null}
         {on('names') ? <FeatureCard icon="happy" label="Baby names" detail="Names and meanings" href="/names" tone="mint" /> : null}
         {on('familytree') ? <FeatureCard icon="git-network" label="Family tree" detail="Kept on this phone only" href="/familytree" /> : null}
         {/* The Library streams through the backend, so it needs a server URL in this build. */}

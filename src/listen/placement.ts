@@ -31,7 +31,9 @@ export function useMiniPlayerPlacement() {
   const insets = useSafeAreaInsets();
   const inTabs = segments[0] === '(tabs)';
   // Hidden where the full player is shown: the Listen tab, and the Library screens while a library track is loaded.
-  const visible = !!item && !(inTabs && segments[1] === 'listen') && !(segments[0] === 'library' && item.kind === 'library') && item.key !== inline;
+  // Also on the harmonium's playing screens, where the keyboard sits along the bottom edge (they pause Listen anyway).
+  const harmoniumKeys = segments[0] === 'harmonium' && (segments[1] === 'play' || segments[1] === 'instrument');
+  const visible = !!item && !(inTabs && segments[1] === 'listen') && !(segments[0] === 'library' && item.kind === 'library') && item.key !== inline && !harmoniumKeys;
   return { visible, bottom: (inTabs ? tabBarHeight(insets.bottom) : insets.bottom) + MINI_PLAYER_GAP };
 }
 
