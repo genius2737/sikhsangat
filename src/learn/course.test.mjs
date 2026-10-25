@@ -242,7 +242,8 @@ test('there is always a game to play after a step with letters, and more open up
   assert.ok(!carriers.includes('word-builder') && !carriers.includes('sign-mixer'));
   assert.ok(courseGames(at('v-kanna'), d, x).includes('sign-mixer'));
   assert.ok(courseGames(at('joining'), d, x).includes('word-builder'));
-  assert.ok(courseGames(at('moolmantar'), d, x).includes('sentence-bubbles'), 'Mool Mantar word order');
+  assert.ok(courseGames(at('moolmantar'), d, x).includes('sentence-bubbles'), 'everyday sentences, never the Mool Mantar');
+  for (const g of courseGames(at('moolmantar'), d, x)) assert.ok(courseGame(g, at('moolmantar'), d, x, seeded(3)).every((q) => !/^(gword|mool):/.test(q.key)), g);
   for (let i = 1; i < COURSE.length; i++) assert.ok(courseGames(i, d, x).length >= 2, COURSE[i].id);
 });
 test('the new Sign Mixer game works in free play too', () => {

@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { PanResponder, Pressable, Text, useWindowDimensions, View } from 'react-native';
 import { fonts, MIN_TOUCH, ProgressBar, radius, type } from '@/ui';
 import {
-  afterRetry, Answer, buildOnTrack, checkBuild, checkMatch, checkPick, Experience, feedback, meaningOf, nextBuildHint, normalize, Passage, pickHint, Point,
+  afterRetry, Answer, buildOnTrack, checkBuild, checkMatch, checkPick, Experience, feedback, isGurbaniKey, meaningOf, nextBuildHint, normalize, Passage, pickHint, Point,
   Question, roundMessage, shuffle, traceCheck, Word,
 } from './logic';
 import { Bubble, BubbleState, GameButton, HearIt, LText, PromptCard } from './components';
@@ -422,7 +422,8 @@ export function Round({ questions, x, speech, passages, words, onAnswer, onResul
     else { setFinished(true); onFinish?.(results); }
   };
   const passage = q.kind === 'read' ? passages.find((p) => `passage:${p.id}` === q.key) : undefined;
-  const common = { x, speech, onSolved: solve, solved: !!solved };
+  // Gurbani words and the Mool Mantar are shown in still bubbles: no floating, no bounce on a right answer.
+  const common = { x: isGurbaniKey(q.key) ? { ...x, motion: false } : x, speech, onSolved: solve, solved: !!solved };
   return (
     <View>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>

@@ -28,7 +28,8 @@
     "test:harmonium-coach": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/harmonium/coach.test.mjs",
     "sounds:harmonium": "node scripts/make-harmonium-sounds.js",
     "test:wordsync": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/library/wordsync.test.mjs",
-    "test:familytree": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/familytree/logic.test.mjs"
+    "test:familytree": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/familytree/logic.test.mjs",
+    "test:content": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/learn/content.test.mjs"
   },
   "dependencies": {
     "@expo-google-fonts/dm-sans": "^0.4.2",

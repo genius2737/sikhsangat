@@ -85,7 +85,7 @@ Please check each item and set it to `checked` in the dashboard (or send correct
 ## Course checklist for the Punjabi speaker
 Everything in `src/data/course.ts` is marked NEEDS REVIEW:
 1. **Mool Mantar**: the text matches BaniDB (`api.banidb.com/v2/angs/1`, verse 1, checked 2026-10-25; a test keeps the words adding up to it). Please check the Roman (Ik Oankaar, Sat, Naam, Kartaa, Purakh, Nirbhau, Nirvair, Akaal, Moorat, Ajooni, Saibhang, Gur, Parsaad), each short meaning (written for this app, not taken from a translation), and the notes that an end sihari or aunkar is not said.
-2. **Gurbani words** (15): spelling as in Gurbani (ਖਾਲਸਾ without the dot, ਸਤਿ), Roman and meaning. Also whether bubble games suit these words, or only the reading pages and checks.
+2. **Gurbani words** (15): spelling as in Gurbani (ਖਾਲਸਾ without the dot, ਸਤਿ), Roman and meaning. They are kept out of the games and shown in still bubbles in the check (see docs/CONTENT-REVIEW.md).
 3. **Vowel and sign names in Gurmukhi**: ਮੁਕਤਾ, ਕੰਨਾ, ਸਿਹਾਰੀ, ਬਿਹਾਰੀ, ਔਂਕੜ, ਦੁਲੈਂਕੜ, ਲਾਂਵ, ਦੁਲਾਂਵ, ਹੋੜਾ, ਕਨੌੜਾ, ਬਿੰਦੀ, ਟਿੱਪੀ, ਅੱਧਕ, ਪੈਰੀਂ ਅੱਖਰ; and the step titles ਸ਼ਬਦ ਜੋੜਨਾ, ਗੁਰਬਾਣੀ ਦੇ ਸ਼ਬਦ, ਮੂਲ ਮੰਤਰ, ਲਗਾਂ ਜੋੜੋ (Sign Mixer).
 4. **Teaching statements**: which vowels take bindi and which take tippi, sihari written before but said after, the end "a" not said (ਘਰ ghar), the description of ੴ, the sounds of each row, and the general writing guide (body first, top line last).
 5. **Example words** used as extra course words: the letters' and signs' examples in `src/data/gurmukhi.ts` (e.g. ਜਲ, ਫਲ, ਯਤਨ, ਸ੍ਵਰ, ਖੋਲ੍ਹੋ).

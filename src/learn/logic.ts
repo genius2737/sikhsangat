@@ -941,6 +941,8 @@ function cSignWord(sign: string, words: Word[], x: Experience, rand: Rand, level
     options: shuffle([w, ...pickN(without, x.bubbles - 1, rand)], rand).map((o) => opt(o.id, o.gurmukhi, true)), answer: w.id, explain: `${w.gurmukhi} (${w.roman}) has ${name}.`,
   };
 }
+// A question about a Gurbani word or the Mool Mantar (only the course's reading pages, check and review have them).
+export const isGurbaniKey = (key: string) => key.startsWith('gword:') || key.startsWith('mool:');
 const asWord = (g: GurbaniWord): Word => ({ id: g.id, gurmukhi: g.gurmukhi, roman: g.roman, english: g.english, emoji: '', theme: 'gurbani', checked: false });
 // The Mool Mantar in short runs of words, to put in order.
 export const MOOL_RUNS = [[0, 1, 2, 3], [4, 5, 6], [7, 8, 9, 10], [11, 12]];
@@ -1084,16 +1086,15 @@ export function courseReview(d: CourseData, index: number, x: Experience, rand: 
   return out;
 }
 
-// Play a game after step `index`, using only what has been taught so far.
+// Play a game after step `index`, using only what has been taught so far. Gurbani words and the Mool Mantar stay out
+// of the games (no popping, matching or tracing them for points); they are read on the step pages and the quick check.
 export function courseGame(game: GameId, index: number, d: CourseData, x: Experience, rand: Rand = Math.random): Question[] {
   const n = x.roundLength, lv = 0;
   const step = d.steps[index];
   if (!step) return [];
   const letters = knownLetters(d, index), vowels = knownVowels(d, index);
-  const sacred = step.kind === 'gurbani' || step.kind === 'moolmantar';
-  const everyday = readableWords(d, index).filter((w) => clusters(w.gurmukhi).length <= 4);
-  const words = shuffle(sacred ? [...d.gurbani.map(asWord), ...everyday] : everyday, rand);
-  const keyOf = (w: Word) => (w.theme === 'gurbani' ? 'gword:' + w.id : 'word:' + w.id);
+  const words = shuffle(readableWords(d, index).filter((w) => clusters(w.gurmukhi).length <= 4), rand);
+  const keyOf = (w: Word) => 'word:' + w.id;
   const fill = (make: (i: number) => Question | null) => {
     const out: Question[] = [];
     for (let i = 0; out.length < n && i < n * 4; i++) { const q = make(i); if (q) out.push(q); }
@@ -1103,7 +1104,6 @@ export function courseGame(game: GameId, index: number, d: CourseData, x: Experi
     case 'letter-pop': {
       const ls = shuffle(letters, rand);
       return fill((i) => {
-        if (step.kind === 'moolmantar' && i % 3 === 0) return moolMeaning(d, Math.floor(rand() * d.mool.length), x, rand, lv);
         if (words.length >= 3 && i % 2 === 0) { const w = words[i % words.length]; return cWord(w, words, x, rand, lv, i % 4 === 2, keyOf(w)); }
         if (vowels.length >= 2 && i % 3 === 1) return cSyllable(d, index, vowels[Math.floor(rand() * vowels.length)], x, rand, lv);
         return ls.length ? cLetter(d, ls[i % ls.length], letters, x, rand, i % 2 === 1, lv) : null;
@@ -1129,10 +1129,9 @@ export function courseGame(game: GameId, index: number, d: CourseData, x: Experi
     }
     case 'word-builder':
       return words.filter((w) => clusters(w.gurmukhi).length >= 2 && clusters(w.gurmukhi).length <= (x.age === 'little' ? 3 : 4)).slice(0, n * 2)
-        .map((w) => { const q = spellQuestion(w, rand, lv); return q && ({ ...q, key: w.theme === 'gurbani' ? keyOf(w) : q.key } as Question); })
+        .map((w) => spellQuestion(w, rand, lv))
         .filter((q): q is Question => !!q).slice(0, n);
     case 'sentence-bubbles': {
-      if (step.kind === 'moolmantar') return shuffle(MOOL_RUNS, rand).map((r) => moolOrder(d, r, rand, lv)).filter((q): q is Question => !!q);
       const known = knownUnits(d.steps, index), L = glyphs(d);
       return shuffle(d.sentences.filter((s) => canRead(s.gurmukhi, known, L)), rand).map((s) => sentenceOrder(s, rand)).filter((q): q is Question => !!q).slice(0, n);
     }

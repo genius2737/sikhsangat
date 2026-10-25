@@ -36,7 +36,7 @@ export const LETTERS: Letter[] = [
   { glyph: 'ਗ', name: 'gagga', roman: 'gaggā', sound: 'g as in "go"',
     examples: [ex('ਗਾਂ', 'gaan', 'cow'), ex('ਗੀਤ', 'geet', 'song'), ex('ਗੱਡੀ', 'gaddi', 'car, cart')] },
   { glyph: 'ਘ', name: 'ghagga', roman: 'ghaggā', sound: 'g with a falling tone (tonal)',
-    examples: [ex('ਘਰ', 'ghar', 'home'), ex('ਘੜੀ', 'ghaṛi', 'clock, watch'), ex('ਘਾਹ', 'ghaah', 'grass')] },
+    examples: [ex('ਘਰ', 'ghar', 'home'), ex('ਘੜੀ', 'gharhi', 'clock, watch'), ex('ਘਾਹ', 'ghaah', 'grass')] },
   { glyph: 'ਙ', name: 'nganga', roman: 'ṅaṅṅā', sound: 'ng as in "sing"', note: 'Rare in modern words; the sound is usually written with tippi or bindi instead.',
     examples: [] },
   // Row 3: ch group

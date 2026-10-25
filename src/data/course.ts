@@ -20,7 +20,8 @@ export type StepSpec = {
   pages: Page[]; // read before the letter, sign or word pages that the course builds from the data
 };
 
-// Gurbani: the words of the Gurus. These words are written the way they appear in Gurbani.
+// Words you meet in Gurbani and at the Gurdwara, in today's spelling. Gurbani itself writes some of them
+// differently (ਸਿਖ with no addak, ਸੰਗਤਿ, ਅਰਦਾਸਿ); see docs/CONTENT-REVIEW.md, sign-off list.
 export type GurbaniWord = { id: string; gurmukhi: string; roman: string; english: string; note?: string };
 export const GURBANI_WORDS: GurbaniWord[] = [
   { id: 'g1', gurmukhi: 'ਵਾਹਿਗੁਰੂ', roman: 'Waheguru', english: 'the Wonderful Guru; the Sikh name for God', note: 'ਵਾ + ਹਿ + ਗੁ + ਰੂ. The sihari on ਹ is said lightly: Wahe-guru.' },
@@ -123,10 +124,10 @@ export const COURSE: StepSpec[] = [
     { title: 'Kanaura', big: 'ਕੌ  ਔ', roman: 'kau   au', body: ['Kanaura has two parts on top. It says "au", as in "saw".', 'On Aira it makes ਔ (au).', 'That is all ten vowel signs. You can now read many words.'], terms: [{ term: 'kanaura (ਕਨੌੜਾ)', meaning: 'the vowel sign ੌ, says "au"' }] },
   ]),
   signStep('bindi', 'Bindi ਂ', 'ਬਿੰਦੀ', 'A dot on top: the sound goes through the nose.', [
-    { title: 'Bindi', big: 'ਮਾਂ', roman: 'maan (mother)', body: ['Bindi is a small dot on the top right. It makes the vowel go through the nose, like the end of the French word "bon".', 'It goes with long vowels: kanna, bihari, dulainkar, lavan, dulavan, hora and kanaura.', 'ਮਾ is "maa"; ਮਾਂ is "maan", with the sound in the nose.'], terms: [{ term: 'bindi (ਬਿੰਦੀ)', meaning: 'the dot ਂ that makes a vowel nasal' }, { term: 'nasal', meaning: 'said partly through the nose' }] },
+    { title: 'Bindi', big: 'ਮਾਂ', roman: 'maan (mother)', body: ['Bindi is a small dot on the top right. It makes the vowel go through the nose, like the end of the French word "bon".', 'It goes with these vowel signs: kanna, bihari, lavan, dulavan, hora and kanaura. It is also used on ਉ and ਊ, as in ਉਂਗਲ (ungal, finger).', 'ਮਾ is "maa"; ਮਾਂ is "maan", with the sound in the nose.'], terms: [{ term: 'bindi (ਬਿੰਦੀ)', meaning: 'the dot ਂ that makes a vowel nasal' }, { term: 'nasal', meaning: 'said partly through the nose' }] },
   ]),
   signStep('tippi', 'Tippi ੰ', 'ਟਿੱਪੀ', 'A small curve on top: adds n or m.', [
-    { title: 'Tippi', big: 'ਅੰਬ', roman: 'amb (mango)', body: ['Tippi is a small curve on top. It adds an "n" or "m" sound.', 'It goes with short sounds: no sign (mukta), sihari and aunkar, and sometimes dulainkar.', 'Bindi and tippi do a similar job; which one is used depends on the vowel.'], terms: [{ term: 'tippi (ਟਿੱਪੀ)', meaning: 'the curve ੰ that adds n or m' }] },
+    { title: 'Tippi', big: 'ਅੰਬ', roman: 'amb (mango)', body: ['Tippi is a small curve on top. It adds an "n" or "m" sound.', 'It goes with no sign (mukta), sihari, aunkar and dulainkar, as in ਮੂੰਹ (moonh, mouth).', 'Bindi and tippi do a similar job; which one is used depends on the vowel.'], terms: [{ term: 'tippi (ਟਿੱਪੀ)', meaning: 'the curve ੰ that adds n or m' }] },
   ]),
   signStep('adhak', 'Addak ੱ', 'ਅੱਧਕ', 'A small mark on top: say the next letter twice.', [
     { title: 'Addak', big: 'ਬਿੱਲੀ', roman: 'billi (cat)', body: ['Addak is a small curved mark on top (also spelled adhak). It doubles the NEXT letter: you hold it a moment, firmly.', 'ਬਿਲੀ would be "bi-li"; ਬਿੱਲੀ is "bil-li".'], terms: [{ term: 'addak (ਅੱਧਕ)', meaning: 'the mark ੱ that doubles the next letter' }] },
