@@ -1,0 +1,88 @@
+import React, { useCallback, useMemo, useState } from 'react';
+import { ScrollView, Text, View } from 'react-native';
+import { router, Stack, useLocalSearchParams } from 'expo-router';
+import { Button, Card, fonts, P, radius, type } from '@/ui';
+import { useMiniPlayerSpace } from '@/listen/placement';
+import { useCourseData, useCourseExperience, useExperience, useLook, useScreenReader, useSpeech } from '@/learn/hooks';
+import { Round, RoundResult } from '@/learn/games';
+import { LText } from '@/learn/components';
+import { cheer, missedUnits, practiceIntro, practiceRound } from '@/learn/coach';
+import { useCoach } from '@/learn/coachStore';
+import { knownUnits } from '@/learn/logic';
+import { GamesGate } from '@/learn/screens';
+
+// Practice what I missed: the letters and signs the coach saw trip the learner up, each next to its look-alikes.
+// ?step=n (from the course) keeps it to what steps 1..n+1 have taught.
+export default function MissedScreen() {
+  return <GamesGate><Missed /></GamesGate>;
+}
+
+function Missed() {
+  const { step: rawStep } = useLocalSearchParams<{ step?: string }>();
+  const inCourse = rawStep != null;
+  const cd = useCourseData();
+  const step = Math.min(cd.steps.length - 1, Math.max(0, Math.floor(Number(rawStep)) || 0));
+  const known = useMemo(() => (inCourse ? knownUnits(cd.steps, step) : undefined), [inCourse, cd.steps, step]);
+  const courseX = useCourseExperience();
+  const plainX = useExperience();
+  const x = inCourse ? courseX : plainX;
+  const look = useLook(x);
+  const { t } = look;
+  const speech = useSpeech(x.speechRate);
+  const screenReader = useScreenReader();
+  const extra = useMiniPlayerSpace();
+  const { state, ready, data, clear } = useCoach();
+  const [round, setRound] = useState(0);
+  const [scroll, setScroll] = useState(true);
+  const onTouching = useCallback((on: boolean) => setScroll(!on), []);
+  // A new round only when one starts: getting an answer right changes the list, and must not reshuffle the screen.
+  const questions = useMemo(() => (ready ? practiceRound(state, data, x, Math.random, known) : []), [ready, round, data, x, known]);
+  const left = ready ? missedUnits(state, known).length : 0;
+  const s = x.textScale;
+
+  const finish = (results: RoundResult[]) => {
+    const right = results.filter((r) => r.correct).length;
+    return (
+      <View accessibilityLiveRegion="polite" style={{ backgroundColor: t.card, borderColor: look.line, borderWidth: look.border, borderRadius: radius.card, padding: 20, gap: 12 }}>
+        <LText x={x} muted center>Practice what I missed</LText>
+        <Text style={{ color: look.ink, fontFamily: fonts.serifBold, fontSize: 44 * s, lineHeight: 56 * s, textAlign: 'center' }}>{right} / {results.length}</Text>
+        <LText x={x} center bold>{left ? `${cheer(x.age, right)} ${left === 1 ? 'One is' : `${left} are`} still on your list.` : 'Your list is clear. Well done!'}</LText>
+        {left ? <Button title="Practise again" icon="refresh" onPress={() => setRound((r) => r + 1)} /> : null}
+        <Button title="Back" tone="ghost" onPress={() => router.back()} />
+      </View>
+    );
+  };
+
+  return (
+    <ScrollView scrollEnabled={scroll} style={{ flex: 1, backgroundColor: t.bg }} contentContainerStyle={{ padding: 20, paddingBottom: 48 + extra, gap: 12 }} keyboardShouldPersistTaps="handled">
+      <Stack.Screen options={{ title: 'Practice what I missed' }} />
+      {!ready ? null : (
+        <>
+          <P style={{ fontSize: 16 * s, lineHeight: 24 * s }}>{practiceIntro(questions.length)}</P>
+          {questions.length ? (
+            <Round
+              key={round}
+              questions={questions}
+              x={x}
+              speech={speech}
+              passages={[]}
+              words={[]}
+              onExit={() => router.back()}
+              exitLabel="Stop for now"
+              finishView={finish}
+              stopwatch={false}
+              screenReader={screenReader}
+              onTouching={onTouching}
+            />
+          ) : <Button title="Back" tone="ghost" onPress={() => router.back()} />}
+          {Object.keys(state.miss).length ? (
+            <Card>
+              <P muted style={{ fontSize: 14 * s, lineHeight: 20 * s }}>The list is kept on this phone only. Nothing is sent anywhere.</P>
+              <Button title="Clear my list" tone="ghost" onPress={clear} />
+            </Card>
+          ) : null}
+        </>
+      )}
+    </ScrollView>
+  );
+}

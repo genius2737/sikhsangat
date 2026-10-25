@@ -8,6 +8,7 @@ import { GameButton, HearIt, LText } from '@/learn/components';
 import { Round, RoundResult } from '@/learn/games';
 import { checkResult, courseGames, GAMES, stepCheck, stepOpen, stepPages } from '@/learn/logic';
 import { GamesGate } from '@/learn/screens';
+import { MissedCard } from '@/learn/CoachCard';
 
 // One step of the course (?n=0 is step 1): its pages with Back, Repeat and Next, then a quick check,
 // then Play a game with only what has been learned so far.
@@ -70,6 +71,7 @@ function Step() {
           {r.passed ? (last ? 'Well done. You have finished the course.' : `Step ${index + 1} passed. Step ${index + 2} is open.`) : 'Not yet. Read the step again, then try the check once more. There is no limit.'}
         </LText>
         {r.passed ? null : <LText x={x} center muted>{`To pass, get ${Math.ceil(r.total * 0.75)} of ${r.total} right at the first try.`}</LText>}
+        <MissedCard step={index} scale={s} />
         <Text accessibilityRole="header" style={[type.heading, { color: look.ink, fontSize: 18 * s, marginTop: 6 }]}>Play a game</Text>
         {gameList}
         <View style={{ gap: 10, marginTop: 6 }}>

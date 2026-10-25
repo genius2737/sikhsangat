@@ -6,6 +6,7 @@ import { Button, Card, fonts, GText, H, IconChip, IconName, MIN_TOUCH, P, Progre
 import { useExperience, useLearn, useLearnData, useLook, useToday } from '@/learn/hooks';
 import { AGE_GROUPS, GAMES, LEVELS, mastery, todaySummary, UNLOCK_AT } from '@/learn/logic';
 import { AgePicker, GamesGate, SwitchRow } from '@/learn/screens';
+import { MissedCard } from '@/learn/CoachCard';
 
 export default function LearnHome() {
   return <GamesGate><Home /></GamesGate>;
@@ -71,6 +72,8 @@ function Home() {
           <Ionicons name="chevron-forward" size={20} color={t.sub} />
         </View>
       </Card>
+
+      <MissedCard scale={s} />
 
       {fresh ? (
         <Card tone="sand">

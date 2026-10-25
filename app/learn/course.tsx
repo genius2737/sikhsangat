@@ -7,6 +7,7 @@ import { useCourse, useCourseData, useCourseExperience, useLook, useToday } from
 import { currentStep, stepOpen, weakKeys } from '@/learn/logic';
 import type { StepKind } from '@/data/course';
 import { GamesGate } from '@/learn/screens';
+import { MissedCard } from '@/learn/CoachCard';
 
 // The step-by-step course: numbered steps from "What is Gurmukhi?" to the Mool Mantar. Each opens after the one before.
 export default function CourseScreen() {
@@ -58,6 +59,8 @@ function Course() {
           <View style={{ marginTop: 10 }}><Button title="Review now" icon="refresh" onPress={() => router.push(`/learn/play?review=1&step=${now}`)} /></View>
         </Card>
       ) : null}
+
+      <MissedCard step={now} scale={s} />
 
       <View accessibilityRole="list">
         {steps.map((st, i) => {

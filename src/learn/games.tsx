@@ -7,6 +7,9 @@ import {
 } from './logic';
 import { Bubble, BubbleState, GameButton, HearIt, LText, PromptCard } from './components';
 import { useLook } from './hooks';
+import { coachBuild, coachMatch, CoachNote, coachPick, unitOfKey } from './coach';
+import { useCoach } from './coachStore';
+import { CoachCard } from './CoachCard';
 
 type Speech = { available: boolean; speak: (s: string) => void };
 // What a game reports once its question is solved. `scored` false: Speak and Read steps, which are never marked.
@@ -24,18 +27,26 @@ export function PickGame({ q, x, speech, onSolved, solved }: GameProps<'pick'>) 
   const [faded, setFaded] = useState<string[]>([]);
   const [right, setRight] = useState(false);
   const [note, setNote] = useState('');
+  const coach = useCoach();
+  const [tip, setTip] = useState<CoachNote | null>(null);
+  const [shown, setShown] = useState(false);
   const hint = () => setFaded(pickHint(q, Math.random));
+  const showMe = () => { setShown(true); setFaded(q.options.filter((o) => o.id !== q.answer).map((o) => o.id)); };
   const tap = (id: string) => {
     if (solved || right) return;
     if (checkPick(q, id)) {
-      setRight(true); setNote('');
+      setRight(true); setNote(''); setTip(null);
       const correct = tried.length === 0 && faded.length === 0;
+      if (correct) coach.right(unitOfKey(q.key));
       onSolved({ answers: [{ level: q.level, key: q.key, correct }], correct, scored: true, explain: correct ? undefined : q.explain });
       return;
     }
     const misses = tried.length + 1;
     setTried([...tried, id]);
     setNote(feedback(x.age, false, misses));
+    const c = coachPick(q, id, misses, coach.data, x.age);
+    setTip(c);
+    if (misses === 1) coach.miss(c.focus);
     if (misses >= x.hintAfter && !faded.length) hint();
   };
   return (
@@ -43,11 +54,12 @@ export function PickGame({ q, x, speech, onSolved, solved }: GameProps<'pick'>) 
       <PromptCard prompt={q.prompt} x={x} speech={speech} />
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 14 * x.textScale, paddingVertical: 8 }}>
         {q.options.map((o, i) => {
-          const state: BubbleState = right && o.id === q.answer ? 'right' : tried.includes(o.id) ? 'tried' : faded.includes(o.id) || (right && o.id !== q.answer) ? 'faded' : 'idle';
+          const state: BubbleState = right && o.id === q.answer ? 'right' : shown && o.id === q.answer ? 'hint' : tried.includes(o.id) ? 'tried' : faded.includes(o.id) || (right && o.id !== q.answer) ? 'faded' : 'idle';
           return <Bubble key={o.id} text={o.text} gurmukhi={o.gurmukhi} x={x} state={state} onPress={() => tap(o.id)} delay={i} size={x.age === 'little' ? 'lg' : 'md'} />;
         })}
       </View>
       <Note x={x} text={note} />
+      {right ? null : <CoachCard note={tip} x={x} speech={speech} shown={shown} onShowMe={showMe} />}
       {!right && !faded.length ? <View style={{ alignItems: 'center', marginTop: 10 }}><GameButton title="Hint" icon="bulb-outline" onPress={hint} x={x} /></View> : null}
     </View>
   );
@@ -61,14 +73,18 @@ export function BuildGame({ q, x, speech, onSolved, solved }: GameProps<'build'>
   const [hinted, setHinted] = useState(false);
   const [done, setDone] = useState(false);
   const [note, setNote] = useState('');
+  const coach = useCoach();
+  const [tip, setTip] = useState<CoachNote | null>(null);
+  const [shown, setShown] = useState(false);
   const textOf = (id: string) => q.tiles.find((t) => t.id === id)?.text ?? '';
   const chosen = placed.map(textOf);
   const left = q.tiles.filter((t) => !placed.includes(t.id));
   const sentence = q.joiner === ' ';
 
   const finish = (usedHint: boolean, missCount: number) => {
-    setDone(true); setNote('');
+    setDone(true); setNote(''); setTip(null);
     const correct = missCount === 0 && !usedHint;
+    if (correct) coach.right(unitOfKey(q.key));
     onSolved({ answers: [{ level: q.level, key: q.key, correct }], correct, scored: true, explain: correct ? undefined : `${q.answer.join(q.joiner)}${q.end ?? ''}` });
   };
   const giveHint = (ids = placed, missCount = misses) => {
@@ -80,6 +96,13 @@ export function BuildGame({ q, x, speech, onSolved, solved }: GameProps<'build'>
     setPlaced(next); setHinted(true);
     if (checkBuild(q, next.map(textOf))) finish(true, missCount);
   };
+  // The coach looks at the attempt; the first miss in a question is remembered for Practice what I missed.
+  const coachMiss = (attempt: string[], m: number) => {
+    const c = coachBuild(q, attempt, m, coach.data, x.age);
+    setTip(c); setShown(false);
+    if (m === 1) coach.miss(c.focus);
+  };
+  const showMe = () => { setShown(true); setPlaced([]); setBounced(null); };
   const add = (id: string) => {
     if (done || solved) return;
     const next = [...placed, id];
@@ -87,6 +110,7 @@ export function BuildGame({ q, x, speech, onSolved, solved }: GameProps<'build'>
       // Easy mode: a tile that does not fit yet goes straight back.
       const m = misses + 1;
       setMisses(m); setBounced(id); setNote(feedback(x.age, false, m));
+      coachMiss(next.map(textOf), m);
       if (m >= x.hintAfter) giveHint(placed, m);
       return;
     }
@@ -98,6 +122,7 @@ export function BuildGame({ q, x, speech, onSolved, solved }: GameProps<'build'>
     const keep = nextBuildHint(q, next.map(textOf)).keep;
     setMisses(m); setPlaced(next.slice(0, keep));
     setNote(`${feedback(x.age, false, m)}${keep ? ` The first ${keep} ${keep === 1 ? 'is' : 'are'} right.` : ''}`);
+    coachMiss(next.map(textOf), m);
     if (m >= x.hintAfter) giveHint(next.slice(0, keep), m);
   };
   const remove = (id: string) => { if (!done && !solved) setPlaced(placed.filter((p) => p !== id)); };
@@ -119,6 +144,7 @@ export function BuildGame({ q, x, speech, onSolved, solved }: GameProps<'build'>
         {left.map((t, i) => <Bubble key={t.id} text={t.text} gurmukhi x={x} state={bounced === t.id ? 'tried' : 'idle'} onPress={() => add(t.id)} delay={i} size={sentence ? 'sm' : 'md'} />)}
       </View>
       <Note x={x} text={note} />
+      {done ? null : <CoachCard note={tip} x={x} speech={speech} shown={shown} onShowMe={showMe} />}
       {!done ? (
         <View style={{ flexDirection: 'row', justifyContent: 'center', gap: 10, marginTop: 10, flexWrap: 'wrap' }}>
           <GameButton title="Hint" icon="bulb-outline" onPress={() => giveHint()} x={x} />
@@ -138,13 +164,19 @@ export function MatchGame({ q, x, speech, onSolved, solved }: GameProps<'match'>
   const [slips, setSlips] = useState<string[]>([]);
   const [hint, setHint] = useState<string | null>(null);
   const [note, setNote] = useState('');
+  const coach = useCoach();
+  const [tip, setTip] = useState<CoachNote | null>(null);
+  const [shown, setShown] = useState(false);
+  const missesOf = useRef<Record<string, number>>({}); // misses for each left bubble
+  const [missLeft, setMissLeft] = useState<string | null>(null);
   const pairOf = (id: string) => q.pairs.find((p) => p.id === id)!;
 
   const tryPair = (l: string | null, r: string | null) => {
     if (!l || !r) return;
     if (checkMatch(pairOf(l), l, r)) {
       const m = [...matched, l];
-      setMatched(m); setNote(''); setHint(null);
+      setMatched(m); setNote(''); setHint(null); setTip(null); setShown(false);
+      if (!slips.includes(l)) coach.right(unitOfKey(pairOf(l).key));
       if (m.length === q.pairs.length) {
         const answers = q.pairs.map((p) => ({ level: q.level, key: p.key, correct: !slips.includes(p.id) }));
         onSolved({ answers, correct: slips.length === 0, scored: true });
@@ -152,6 +184,11 @@ export function MatchGame({ q, x, speech, onSolved, solved }: GameProps<'match'>
     } else {
       const s = [...new Set([...slips, l, r])];
       setSlips(s); setNote(feedback(x.age, false, s.length));
+      const mm = (missesOf.current[l] ?? 0) + 1;
+      missesOf.current[l] = mm;
+      const c = coachMatch(q, l, r, mm, coach.data, x.age);
+      setTip(c); setShown(false); setMissLeft(l);
+      if (mm === 1) coach.miss(c.focus);
       if (s.length >= x.hintAfter * 2) setHint(q.pairs.find((p) => !matched.includes(p.id))?.id ?? null);
     }
     setPickL(null); setPickR(null);
@@ -170,6 +207,7 @@ export function MatchGame({ q, x, speech, onSolved, solved }: GameProps<'match'>
         </View>
       </View>
       <Note x={x} text={note} />
+      {matched.length < q.pairs.length ? <CoachCard note={tip} x={x} speech={speech} shown={shown} onShowMe={() => { setShown(true); setHint(missLeft); }} /> : null}
       {matched.length < q.pairs.length ? (
         <View style={{ alignItems: 'center', marginTop: 10 }}>
           <GameButton title="Hint" icon="bulb-outline" onPress={() => setHint(q.pairs.find((p) => !matched.includes(p.id))?.id ?? null)} x={x} />

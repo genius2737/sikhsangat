@@ -1,5 +1,9 @@
 # Changelog
 
+## Learn Punjabi: coach (`feature/punjabi-coach`)
+
+A rule-based coach in every Learn Punjabi question, behind `feat_games` (off by default). On a miss it says what was picked and how to tell the two apart (a table of look-alike and sound-alike letters and signs, one tip each, needs review); after 2 misses it shows the letter large with its example word, after 3 it offers Show me. Missed letters come back in **Practice what I missed**. On the phone only: no network, no AI service. Notes and reviewer checklist: `docs/PUNJABI-COACH.md`. Tests: `npm run test:coach` (25).
+
 ## Learn Punjabi: step by step from zero (`feature/punjabi-tutor`)
 
 A course inside Learn Punjabi that takes a complete beginner from "What is Gurmukhi?" to reading the Mool Mantar word by word. Still behind `feat_games` (off by default). Full notes and the reviewer checklist: `docs/LEARN-PUNJABI.md`.
