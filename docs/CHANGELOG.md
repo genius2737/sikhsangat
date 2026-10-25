@@ -1,5 +1,16 @@
 # Changelog
 
+## Learn Punjabi: step by step from zero (`feature/punjabi-tutor`)
+
+A course inside Learn Punjabi that takes a complete beginner from "What is Gurmukhi?" to reading the Mool Mantar word by word. Still behind `feat_games` (off by default). Full notes and the reviewer checklist: `docs/LEARN-PUNJABI.md`.
+
+- **27 numbered steps** that open in order: Gurmukhi itself; Ura, Aira, Eri; the 35 letters in rows of five (sound in English letters, an everyday word, a writing guide); the ten vowel signs one at a time; bindi, tippi, addak, pairin; joining letters; everyday words; Gurbani words (Waheguru first); the Mool Mantar word by word.
+- **Each step**: big-text pages with every new term explained, Back / Repeat / Next, a quick check (3 in 4 to pass, a calm "Not yet" otherwise), then Play a game with only what has been learned so far. Weak items come back in later checks and on a Time to review card. Progress is saved on the phone; everything works offline. No audio files (Hear it uses the phone's own voice when it has Punjabi).
+- **New game**: Sign Mixer (pick the vowel sign that makes the sound), also in the main Games list.
+- **Family tree**: the English name is now the only required name; the Gurmukhi name moved behind an optional **Add name in Gurmukhi** button.
+- **Content**: all original, all marked needs review. The Mool Mantar text was checked against BaniDB.
+- **Tests**: `src/learn/course.test.mjs` (`npm run test:course`, 23 tests: course order, all 35 letters in groups of 4-5, what a word needs, nothing shown before it is taught, checks and games limited to learned items, passing, unlocking, saved data, weak items returning, the Mool Mantar text). `test:learn` updated for the new game; `test:familytree` has a test for the required English name.
+
 ## Learn Harmonium: Start here tutor (`feature/harmonium-tutor`)
 
 Lessons H1 to H10 become one guided course for a complete beginner, **Start here**: 27 numbered steps in ten chapters that open one after another. Still behind `feat_harmonium`, which stays off. Full notes: `docs/HARMONIUM.md`.

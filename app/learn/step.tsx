@@ -1,0 +1,155 @@
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { ScrollView, Text, View } from 'react-native';
+import { router, Stack, useLocalSearchParams } from 'expo-router';
+import { Card, fonts, P, ProgressBar, radius, type } from '@/ui';
+import { useMiniPlayerSpace } from '@/listen/placement';
+import { useCourse, useCourseData, useCourseExperience, useLook, useScreenReader, useSpeech, useToday } from '@/learn/hooks';
+import { GameButton, HearIt, LText } from '@/learn/components';
+import { Round, RoundResult } from '@/learn/games';
+import { checkResult, courseGames, GAMES, stepCheck, stepOpen, stepPages } from '@/learn/logic';
+import { GamesGate } from '@/learn/screens';
+
+// One step of the course (?n=0 is step 1): its pages with Back, Repeat and Next, then a quick check,
+// then Play a game with only what has been learned so far.
+export default function StepScreen() {
+  return <GamesGate><Step /></GamesGate>;
+}
+
+function Step() {
+  const { n: raw } = useLocalSearchParams<{ n?: string }>();
+  const d = useCourseData();
+  const steps = d.steps;
+  const index = Math.min(steps.length - 1, Math.max(0, Math.floor(Number(raw)) || 0));
+  const step = steps[index];
+  const { course, ready, answer, finish, page: savePage } = useCourse();
+  const x = useCourseExperience();
+  const look = useLook(x);
+  const { t } = look;
+  const speech = useSpeech(x.speechRate);
+  const screenReader = useScreenReader();
+  const today = useToday();
+  const extra = useMiniPlayerSpace();
+  const pages = useMemo(() => stepPages(d, index), [d, index]);
+  const [page, setPage] = useState<number | null>(null);
+  const [phase, setPhase] = useState<'pages' | 'check' | 'games'>('pages');
+  const [attempt, setAttempt] = useState(0);
+  const [scroll, setScroll] = useState(true);
+  const onTouching = useCallback((on: boolean) => setScroll(!on), []);
+  // Start where the learner left off in this step.
+  useEffect(() => { if (ready && page == null) setPage(Math.min(course.page[step.id] ?? 0, pages.length - 1)); }, [ready, page, course.page, step.id, pages.length]);
+  // A new check only when one starts; saving answers must not reshuffle the question on screen.
+  const questions = useMemo(() => (phase === 'check' ? stepCheck(d, index, x, Math.random, course, today) : []), [phase, attempt, d, index, x]);
+  const games = useMemo(() => courseGames(index, d, x), [index, d, x]);
+  const s = x.textScale;
+  const title = `Step ${index + 1}: ${step.title}`;
+  if (!ready || page == null) return <ScrollView style={{ flex: 1, backgroundColor: t.bg }}><Stack.Screen options={{ title }} /></ScrollView>;
+
+  const open = stepOpen(course, steps, index);
+  const passed = course.passed.includes(step.id);
+  const go = (p: number) => { const next = Math.max(0, Math.min(pages.length - 1, p)); setPage(next); savePage(step.id, next); };
+  const pg = pages[page];
+  const long = pg?.big ? Array.from(pg.big).length > 12 : false;
+
+  const gameList = (
+    <View style={{ gap: 10 }}>
+      {games.length ? games.map((g) => {
+        const info = GAMES.find((y) => y.id === g)!;
+        return <GameButton key={g} title={`${info.title}: ${info.about}`} icon="game-controller-outline" onPress={() => router.push(`/learn/play?step=${index}&game=${g}`)} x={x} />;
+      }) : <LText x={x} muted>Games start after the first letters, in the next step.</LText>}
+    </View>
+  );
+
+  const result = (results: RoundResult[]) => {
+    const r = checkResult(results, index);
+    const last = index === steps.length - 1;
+    return (
+      <View accessibilityLiveRegion="polite" style={{ backgroundColor: t.card, borderColor: look.line, borderWidth: look.border, borderRadius: radius.card, padding: 20, gap: 12 }}>
+        <LText x={x} muted center>Quick check</LText>
+        <Text style={{ color: look.ink, fontFamily: fonts.serifBold, fontSize: 44 * s, lineHeight: 56 * s, textAlign: 'center' }}>{r.right} / {r.total}</Text>
+        <LText x={x} center bold>
+          {r.passed ? (last ? 'Well done. You have finished the course.' : `Step ${index + 1} passed. Step ${index + 2} is open.`) : 'Not yet. Read the step again, then try the check once more. There is no limit.'}
+        </LText>
+        {r.passed ? null : <LText x={x} center muted>{`To pass, get ${Math.ceil(r.total * 0.75)} of ${r.total} right at the first try.`}</LText>}
+        <Text accessibilityRole="header" style={[type.heading, { color: look.ink, fontSize: 18 * s, marginTop: 6 }]}>Play a game</Text>
+        {gameList}
+        <View style={{ gap: 10, marginTop: 6 }}>
+          {r.passed && !last ? <GameButton title={`Next: step ${index + 2}`} icon="arrow-forward" tone="primary" onPress={() => router.replace(`/learn/step?n=${index + 1}`)} x={x} /> : null}
+          {r.passed ? null : <GameButton title="Try the check again" icon="refresh" tone="primary" onPress={() => setAttempt((a) => a + 1)} x={x} />}
+          <GameButton title="Repeat the lesson" icon="book-outline" onPress={() => { go(0); setPhase('pages'); }} x={x} />
+          <GameButton title="All steps" onPress={() => router.replace('/learn/course')} x={x} />
+        </View>
+      </View>
+    );
+  };
+
+  return (
+    <ScrollView scrollEnabled={scroll} style={{ flex: 1, backgroundColor: t.bg }} contentContainerStyle={{ padding: 20, paddingBottom: 48 + extra }} keyboardShouldPersistTaps="handled">
+      <Stack.Screen options={{ title }} />
+      {!open ? (
+        <Card><P style={{ fontSize: 16 * s, lineHeight: 24 * s }}>This step opens when you pass the quick check in step {index}.</P><GameButton title="Go to step 1 of the course" onPress={() => router.replace('/learn/course')} x={x} /></Card>
+      ) : phase === 'check' ? (
+        <Round
+          key={attempt}
+          questions={questions}
+          x={x}
+          speech={speech}
+          passages={[]}
+          words={[]}
+          onAnswer={answer}
+          onFinish={(r) => finish(index, r)}
+          onExit={() => setPhase('pages')}
+          exitLabel="Back to the lesson"
+          finishView={result}
+          stopwatch={false}
+          screenReader={screenReader}
+          onTouching={onTouching}
+        />
+      ) : phase === 'games' ? (
+        <View style={{ gap: 12 }}>
+          <Text accessibilityRole="header" style={[type.title, { color: look.ink, fontSize: 22 * s, lineHeight: 30 * s }]}>Play a game</Text>
+          <LText x={x} muted>These games only use what you have learned up to step {index + 1}.</LText>
+          {gameList}
+          <GameButton title="Back to the lesson" onPress={() => setPhase('pages')} x={x} />
+        </View>
+      ) : (
+        <View>
+          <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
+            <LText x={x} muted>Step {index + 1} of {steps.length}{passed ? ' · passed' : ''}</LText>
+            <LText x={x} muted>Page {page + 1} of {pages.length}</LText>
+          </View>
+          <View style={{ marginBottom: 14 }}><ProgressBar value={(page + 1) / pages.length} /></View>
+          <View style={{ backgroundColor: t.card, borderColor: look.line, borderWidth: look.border, borderRadius: radius.card, padding: 18, gap: 10 }}>
+            <Text accessibilityRole="header" style={{ fontFamily: fonts.serifBold, color: look.ink, fontSize: 24 * s, lineHeight: 32 * s }}>{pg.title}</Text>
+            {pg.big ? (
+              <Text style={{ fontFamily: fonts.gurmukhiBold, color: look.ink, textAlign: 'center', fontSize: (long ? 30 : 72) * s, lineHeight: (long ? 54 : 116) * s }}>{pg.big}</Text>
+            ) : null}
+            {pg.roman ? <Text style={[type.bodyStrong, { color: look.ink, textAlign: 'center', fontSize: 18 * s, lineHeight: 26 * s }]}>{pg.roman}</Text> : null}
+            {pg.say ? <View style={{ alignItems: 'center' }}><HearIt text={pg.say} speech={speech} x={x} /></View> : null}
+            {pg.body.map((line, i) => <Text key={i} style={{ fontFamily: /[਀-੿]/.test(line) ? fonts.gurmukhi : fonts.body, color: look.ink, fontSize: 18 * s, lineHeight: 28 * s }}>{line}</Text>)}
+            {pg.terms?.length ? (
+              <View style={{ backgroundColor: t.sand, borderRadius: radius.chip, padding: 12, gap: 6 }}>
+                <Text style={[type.overline, { color: look.ink }]}>NEW WORDS</Text>
+                {pg.terms.map((term) => (
+                  <Text key={term.term} style={[type.body, { color: look.ink, fontSize: 16 * s, lineHeight: 24 * s }]}>
+                    <Text style={{ fontFamily: fonts.bold }}>{term.term}</Text>: {term.meaning}
+                  </Text>
+                ))}
+              </View>
+            ) : null}
+          </View>
+          <View style={{ flexDirection: 'row', gap: 10, marginTop: 14 }}>
+            <View style={{ flex: 1 }}><GameButton title="Back" icon="arrow-back" onPress={() => (page === 0 ? router.back() : go(page - 1))} x={x} /></View>
+            <View style={{ flex: 1 }}><GameButton title="Repeat" icon="refresh" onPress={() => { go(0); if (pages[0].say) speech.speak(pages[0].say); }} x={x} disabled={page === 0 && !(pages[0].say && speech.available)} /></View>
+          </View>
+          <View style={{ marginTop: 10 }}>
+            {page < pages.length - 1
+              ? <GameButton title="Next" icon="arrow-forward" tone="primary" onPress={() => go(page + 1)} x={x} />
+              : <GameButton title={passed ? 'Take the quick check again' : 'Start the quick check'} icon="checkmark-circle-outline" tone="primary" onPress={() => { setAttempt((a) => a + 1); setPhase('check'); }} x={x} />}
+          </View>
+          <LText x={x} muted style={{ marginTop: 8, fontSize: 14 * s }}>Repeat goes back to the first page of this step{speech.available ? ' and says it again' : ''}.</LText>
+          {passed && games.length ? <View style={{ marginTop: 10 }}><GameButton title="Play a game" icon="game-controller-outline" tone="accent" onPress={() => setPhase('games')} x={x} /></View> : null}
+        </View>
+      )}
+    </ScrollView>
+  );
+}

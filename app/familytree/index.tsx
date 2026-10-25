@@ -2,9 +2,9 @@ import React, { useState } from 'react';
 import { View } from 'react-native';
 import { router, Stack } from 'expo-router';
 import { Card, IconChip, Screen, SectionTitle } from '@/ui';
-import { BigButton, Choice, DisplayPrefs, FamilyGate, Field, Notice, T } from '@/familytree/components';
+import { BigButton, Choice, DisplayPrefs, FamilyGate, Field, GurmukhiName, Notice, T } from '@/familytree/components';
 import { useFamily, useLook } from '@/familytree/hooks';
-import { createTree, displayName, Gender, Tree } from '@/familytree/logic';
+import { createTree, displayName, Gender, nameMissing, Tree } from '@/familytree/logic';
 import { deletePhoto, openBackup } from '@/familytree/files';
 import { S } from '@/familytree/strings';
 
@@ -107,7 +107,7 @@ function NewTree({ onCreate, onCancel }: { onCreate: (t: Tree) => void; onCancel
   const [gender, setGender] = useState<Gender>('');
   const [err, setErr] = useState('');
   const submit = () => {
-    if (!name.trim() && !gurmukhi.trim()) return setErr(S.needName);
+    if (nameMissing({ name })) return setErr(S.needName);
     onCreate(createTree(treeName, { name, gurmukhi, gender }));
   };
   return (
@@ -118,7 +118,7 @@ function NewTree({ onCreate, onCancel }: { onCreate: (t: Tree) => void; onCancel
       <T bold>{S.firstPerson}</T>
       <T muted size={14} style={{ marginBottom: 10 }}>{S.firstPersonHint}</T>
       <Field label={S.nameEnglish} value={name} onChange={(v) => { setName(v); setErr(''); }} error={err} />
-      <Field label={S.nameGurmukhi} value={gurmukhi} onChange={(v) => { setGurmukhi(v); setErr(''); }} gurmukhi />
+      <GurmukhiName value={gurmukhi} onChange={setGurmukhi} />
       <Choice label={S.gender} value={gender} onChange={setGender} options={[{ value: 'm', label: S.man }, { value: 'f', label: S.woman }, { value: '', label: S.notSet }]} />
       <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
         <BigButton label={S.create} icon="checkmark" tone="primary" onPress={submit} />

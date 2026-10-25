@@ -87,7 +87,10 @@ export function makePerson(id: string, input: PersonInput, added: number): Perso
   return { id, ...cleanInput(input), parents: [], spouses: [], notes: [], added };
 }
 
-// The name to show; '' when no name is known (the screen then says so).
+// Adding or editing someone: the English name is the only required field. The Gurmukhi name is optional.
+export const nameMissing = (input: PersonInput) => !str(input.name, 80);
+
+// The name to show; '' when no name is known (the screen then says so). Older files may have only a Gurmukhi name.
 export const displayName = (p: Person | undefined) => (p ? p.name || p.gurmukhi || p.nickname : '');
 // "1932 – 2010", "Born 1960", "Died 1990" or ''.
 export function lifeYears(p: Person) {

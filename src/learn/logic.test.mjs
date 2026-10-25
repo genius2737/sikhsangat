@@ -157,7 +157,7 @@ test('level 7 starts with a passage, level 8 traces, level 9 builds words', () =
   assert.ok(makeRound(9, data, x, seeded(1)).every((q) => q.kind === 'build' && q.joiner === ''));
 });
 test('games: each of the five builds a round at any level reached', () => {
-  assert.deepEqual(GAMES.map((g) => g.id), ['letter-pop', 'word-builder', 'sentence-bubbles', 'match-pairs', 'trace-it']);
+  assert.deepEqual(GAMES.map((g) => g.id), ['letter-pop', 'word-builder', 'sentence-bubbles', 'match-pairs', 'trace-it', 'sign-mixer']);
   for (const g of GAMES) for (const reached of [1, 3, 5, 10]) assert.ok(gameRound(g.id, reached, data, experience('teens'), seeded(reached)).length > 0, `${g.id} at ${reached}`);
 });
 

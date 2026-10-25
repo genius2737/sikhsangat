@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import {
   EMPTY_STATE, FILE_FORMAT, MAX_PEOPLE, TERMS, addNote, addRelative, autoCollapse, backupFileName, canAddParent, childrenOf, cleanDate, cleanTree,
-  createTree, displayName, exportTree, indexTree, isAncestor, layout, lifeYears, link, linkCandidates, parseImport, parseState, printHtml,
+  createTree, displayName, exportTree, nameMissing, indexTree, isAncestor, layout, lifeYears, link, linkCandidates, parseImport, parseState, printHtml,
   relationsFrom, removeNote, removePerson, searchPeople, siblingsOf, toggleCollapsed, unlinkSpouse, updatePerson, visibleSlice,
 } from './logic.ts';
 
@@ -46,6 +46,17 @@ function family() {
 }
 
 // ---------- people and relations ----------
+test('the English name is the only required name; the Gurmukhi name is optional', () => {
+  assert.equal(nameMissing({ name: 'Gurdev Singh' }), false);
+  assert.equal(nameMissing({ name: 'Gurdev Singh', gurmukhi: '' }), false, 'no Gurmukhi name is fine');
+  assert.equal(nameMissing({ name: '   ', gurmukhi: 'ਗੁਰਦੇਵ ਸਿੰਘ' }), true, 'a Gurmukhi name alone is not enough');
+  assert.equal(nameMissing({}), true);
+  assert.equal(nameMissing({ name: 42 }), true, 'not text');
+  const t = createTree('x', { name: 'Gurdev Singh' }, 1, { tree: 't', person: 'p' });
+  assert.equal(t.people.p.gurmukhi, '', 'saved without a Gurmukhi name');
+  const old = createTree('x', { gurmukhi: 'ਗੁਰਦੇਵ ਸਿੰਘ' }, 1, { tree: 't', person: 'p' });
+  assert.equal(displayName(old.people.p), 'ਗੁਰਦੇਵ ਸਿੰਘ', 'older entries with only a Gurmukhi name still show it');
+});
 test('a tree starts with one person; generations of sons and daughters can be added under anyone', () => {
   let t = createTree(' My  family ', { name: ' Gurdev Singh ', gurmukhi: 'ਗੁਰਦੇਵ ਸਿੰਘ', gender: 'm', born: '1931' });
   assert.equal(t.name, 'My family');

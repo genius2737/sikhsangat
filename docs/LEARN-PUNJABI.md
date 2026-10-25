@@ -12,6 +12,26 @@ Levels and bubble games for reading, writing, understanding and speaking Punjabi
 | Letters, vowel signs, special signs | `src/data/gurmukhi.ts` (shared with Learn Gurmukhi) |
 | Words, sentences, passages | `src/data/seed/learn_*.json`, edited in the dashboard as **Learn: words / sentences / passages** |
 
+## Step by step from zero (`app/learn/course.tsx`, `step.tsx`)
+A course for someone who has never seen Gurmukhi, reached from the **Step by step from zero** card on the Learn Punjabi home. 27 numbered steps, each opening only when the one before it passes its quick check:
+
+1. What Gurmukhi is (left to right, the top line, letters and signs, how the course works)
+2. Ura, Aira, Eri (ੳ ਅ ੲ, the vowel carriers)
+3. to 9. The 35 letters in the seven rows of five (row 1 adds ਸ ਹ to the three carriers). One page per letter: name, sound in English letters, an everyday example word, and a general writing guide (body first, top line last; there is no per-letter stroke order yet), then Trace It in the games.
+10. to 19. The vowel signs (lagan matra) one at a time: mukta (no sign), kanna, sihari, bihari, aunkar, dulainkar, lavan, dulavan, hora, kanaura, each with its carrier form (ਆ ਇ ਈ ਉ ਊ ਏ ਐ ਓ ਔ).
+20. to 23. Bindi, tippi, addak, pairin letters.
+24. Joining letters into words (read in letter-and-sign pieces).
+25. Short everyday words.
+26. Gurbani words (ਵਾਹਿਗੁਰੂ first, then 14 more).
+27. The Mool Mantar word by word with a plain meaning of each word, then all together.
+
+- **Pages**: big text (never under 1.15x), every new term explained in a NEW WORDS box the first time, Back, Repeat (back to the first page of the step, and says it again when the phone has a Punjabi voice) and Next. The page reached is saved per step.
+- **Only what has been learned**: `unitsOf` lists the letters, vowel signs and signs a word needs; a word is shown in a check or game only when all of them were taught in an earlier or the current step (a letter bubble on its own only needs the letter). Words come from the admin word list plus the example words in `src/data/gurmukhi.ts`. Words with the dot at the foot (ਸ਼ ਜ਼ ...) are never used, because the course does not teach it.
+- **Quick check**: 4 questions for little learners and seniors, 6 for everyone else. Passing is 3 in 4 of the step's own questions right at the first try. Up to two weak items from earlier steps are added at the end, marked Review; they never count toward passing. A missed check keeps the next step closed with a calm "Not yet"; a later miss never closes a passed step.
+- **Play a game** (after the check, and on a passed step): Letter Pop, Match Pairs, Trace It, Word Builder, Sentence Bubbles and the new **Sign Mixer** (pick the vowel sign that makes a sound: ਕ + ? = "kaa"), each offered only when it has at least two questions from what has been learned. In the Mool Mantar step, Sentence Bubbles puts its words in order.
+- **Weak letters come back**: checks and course games save letters, vowel signs, signs and words in Leitner boxes (`sangat-saathi:learn:course:v1`, separate from the levels). Anything missed (box 0) or due shows on the course screen as **Time to review**, and the next checks include it.
+- Rules and tests: the course section at the end of `src/learn/logic.ts`, `src/learn/course.test.mjs` (`npm run test:course`). Text: `src/data/course.ts`.
+
 ## Age groups
 Asked on first open, changeable under Settings, stored on the phone only (`sangat-saathi:learn:v1` in AsyncStorage). No account. Every group gets the same ten levels; only the experience changes:
 
@@ -59,6 +79,14 @@ Please check each item and set it to `checked` in the dashboard (or send correct
 4. **Letter data** (`src/data/gurmukhi.ts`): the base sounds (BASE_SOUND), the vowel sign spellings (kanna = aa ...), the special signs' descriptions and examples (ਸ੍ਵਰ for pairin vava; the ਲ਼ note), and the pair bindi letters.
 5. **Level and game names in Gurmukhi** (`LEVELS` and `GAMES` in `src/learn/logic.ts`): ਧੁਨੀਆਂ, ਅੱਖਰ, ਲਗਾਂ ਮਾਤਰਾਂ, ਸ਼ਬਦ, ਵਾਕ, ਪੜ੍ਹਨਾ, ਲਿਖਣਾ, ਸ਼ਬਦ-ਜੋੜ, ਦੁਹਰਾਈ, ਅੱਖਰ ਫੋੜੋ, ਸ਼ਬਦ ਬਣਾਓ, ਵਾਕ ਬਣਾਓ, ਜੋੜੇ ਮਿਲਾਓ, ਉੱਤੇ ਲਿਖੋ; and the home title ਪੰਜਾਬੀ ਸਿੱਖੋ.
 6. **Hear it**: on an Android phone with a Punjabi voice installed, that letters, syllables (ਕਾ, ਕਿ ...) and words sound right.
+
+## Course checklist for the Punjabi speaker
+Everything in `src/data/course.ts` is marked NEEDS REVIEW:
+1. **Mool Mantar**: the text matches BaniDB (`api.banidb.com/v2/angs/1`, verse 1, checked 2026-10-25; a test keeps the words adding up to it). Please check the Roman (Ik Oankaar, Sat, Naam, Kartaa, Purakh, Nirbhau, Nirvair, Akaal, Moorat, Ajooni, Saibhang, Gur, Parsaad), each short meaning (written for this app, not taken from a translation), and the notes that an end sihari or aunkar is not said.
+2. **Gurbani words** (15): spelling as in Gurbani (ਖਾਲਸਾ without the dot, ਸਤਿ), Roman and meaning. Also whether bubble games suit these words, or only the reading pages and checks.
+3. **Vowel and sign names in Gurmukhi**: ਮੁਕਤਾ, ਕੰਨਾ, ਸਿਹਾਰੀ, ਬਿਹਾਰੀ, ਔਂਕੜ, ਦੁਲੈਂਕੜ, ਲਾਂਵ, ਦੁਲਾਂਵ, ਹੋੜਾ, ਕਨੌੜਾ, ਬਿੰਦੀ, ਟਿੱਪੀ, ਅੱਧਕ, ਪੈਰੀਂ ਅੱਖਰ; and the step titles ਸ਼ਬਦ ਜੋੜਨਾ, ਗੁਰਬਾਣੀ ਦੇ ਸ਼ਬਦ, ਮੂਲ ਮੰਤਰ, ਲਗਾਂ ਜੋੜੋ (Sign Mixer).
+4. **Teaching statements**: which vowels take bindi and which take tippi, sihari written before but said after, the end "a" not said (ਘਰ ghar), the description of ੴ, the sounds of each row, and the general writing guide (body first, top line last).
+5. **Example words** used as extra course words: the letters' and signs' examples in `src/data/gurmukhi.ts` (e.g. ਜਲ, ਫਲ, ਯਤਨ, ਸ੍ਵਰ, ਖੋਲ੍ਹੋ).
 
 ## Not verified
 - Not run on a real phone: Punjabi text to speech, tracing with a finger, VoiceOver / TalkBack reading of Gurmukhi bubbles. Checked in a desktop browser only: the age question, home, Letter Pop, Word Builder, Sentence Bubbles, Match Pairs, Trace It and Reading with tap-for-meaning. The placement check and level pages were type-checked and their rules tested, but not clicked through.

@@ -46,6 +46,8 @@ function Shell() {
         <Stack.Screen name="learn/level" options={{ title: '' }} />
         <Stack.Screen name="learn/play" options={{ title: '' }} />
         <Stack.Screen name="learn/placement" options={{ title: 'Find your level' }} />
+        <Stack.Screen name="learn/course" options={{ title: 'Step by step' }} />
+        <Stack.Screen name="learn/step" options={{ title: '' }} />
         <Stack.Screen name="harmonium/index" options={{ title: 'Learn Harmonium' }} />
         <Stack.Screen name="harmonium/lesson" options={{ title: '' }} />
         <Stack.Screen name="harmonium/step" options={{ title: '' }} />

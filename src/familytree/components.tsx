@@ -1,4 +1,4 @@
-import React, { memo } from 'react';
+import React, { memo, useState } from 'react';
 import { Image, Pressable, Text, TextInput, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Card, fonts, IconName, MIN_TOUCH, P, radius, Screen, type, typo } from '@/ui';
@@ -85,6 +85,13 @@ export function Field({ label, value, onChange, hint, placeholder, keyboard, mul
         : hint ? <Text style={[type.small, { color: look.sub, fontSize: look.fs(13), lineHeight: look.fs(18), marginTop: 4 }]}>{hint}</Text> : null}
     </View>
   );
+}
+
+// The optional Gurmukhi name: a button until it is wanted (or already filled in), then a field.
+export function GurmukhiName({ value, onChange }: { value: string; onChange: (v: string) => void }) {
+  const [open, setOpen] = useState(!!value);
+  if (!open && !value) return <View style={{ marginBottom: 14 }}><BigButton wide label={S.addGurmukhi} icon="add-circle-outline" onPress={() => setOpen(true)} /></View>;
+  return <Field label={S.nameGurmukhi} value={value} onChange={onChange} hint={S.gurmukhiHint} gurmukhi autoFocus={!value} />;
 }
 
 // Choose one of a few options, as big pills.

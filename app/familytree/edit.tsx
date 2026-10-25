@@ -2,10 +2,10 @@ import React, { useMemo, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { Card, Screen, SectionTitle } from '@/ui';
-import { Avatar, BigButton, Choice, FamilyGate, Field, Notice, NotFound, T } from '@/familytree/components';
+import { Avatar, BigButton, Choice, FamilyGate, Field, GurmukhiName, Notice, NotFound, T } from '@/familytree/components';
 import { useFamily, useLook } from '@/familytree/hooks';
 import {
-  addRelative, cleanDate, displayName, Gender, lifeYears, link, linkCandidates, newId, REL_GENDER, searchPeople, updatePerson, type Person, type Rel,
+  addRelative, cleanDate, displayName, Gender, lifeYears, link, linkCandidates, nameMissing, newId, REL_GENDER, searchPeople, updatePerson, type Person, type Rel,
 } from '@/familytree/logic';
 import { deletePhoto, pickPhoto } from '@/familytree/files';
 import { LINK_ERROR, REL_WORD, S } from '@/familytree/strings';
@@ -47,7 +47,7 @@ function Edit() {
 
   const submit = () => {
     const e: typeof err = {};
-    if (!f.name.trim() && !f.gurmukhi.trim()) e.name = S.needName;
+    if (nameMissing(f)) e.name = S.needName;
     if (f.born.trim() && !cleanDate(f.born)) e.born = S.badDate;
     if (f.died.trim() && !cleanDate(f.died)) e.died = S.badDate;
     if (Object.keys(e).length) return setErr(e);
@@ -86,7 +86,7 @@ function Edit() {
       <Notice text={err.top ?? ''} bad />
 
       <Field label={S.nameEnglish} value={f.name} onChange={set('name')} error={err.name} autoFocus={!editing} />
-      <Field label={S.nameGurmukhi} value={f.gurmukhi} onChange={set('gurmukhi')} gurmukhi />
+      <GurmukhiName value={f.gurmukhi} onChange={set('gurmukhi')} />
       <Field label={S.nickname} value={f.nickname} onChange={set('nickname')} />
       <Choice label={S.gender} value={f.gender} onChange={set('gender') as (v: Gender) => void}
         options={[{ value: 'm', label: S.man }, { value: 'f', label: S.woman }, { value: '', label: S.notSet }]} />

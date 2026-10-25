@@ -324,10 +324,12 @@ export function ReadPassage({ passage, words, x, speech, onDone, done }: { passa
 
 // ---------- a round: one question at a time, calm retries, a kind summary ----------
 export type RoundResult = { level: number; correct: boolean };
-export function Round({ questions, x, speech, passages, words, onAnswer, onFinish, onRestart, onExit, stopwatch, screenReader, onTouching }: {
+export function Round({ questions, x, speech, passages, words, onAnswer, onFinish, onRestart, onExit, stopwatch, screenReader, onTouching, finishView, exitLabel = 'End round' }: {
   questions: Question[]; x: Experience; speech: Speech; passages: Passage[]; words: Word[];
   onAnswer?: (a: Answer) => void; onFinish?: (results: RoundResult[]) => void; onRestart?: () => void; onExit: () => void;
   stopwatch: boolean; screenReader: boolean; onTouching: (on: boolean) => void;
+  finishView?: (results: RoundResult[]) => React.ReactNode; // replaces the usual summary (the course's quick check)
+  exitLabel?: string;
 }) {
   const look = useLook(x);
   const [i, setI] = useState(0);
@@ -346,6 +348,7 @@ export function Round({ questions, x, speech, passages, words, onAnswer, onFinis
   }
   const scored = results.length;
   const right = results.filter((r) => r.correct).length;
+  if (finished && finishView) return <>{finishView(results)}</>;
   if (finished) {
     return (
       <View style={{ backgroundColor: look.t.card, borderColor: look.line, borderWidth: look.border, borderRadius: radius.card, padding: 22, alignItems: 'center', gap: 10 }}>
@@ -397,7 +400,7 @@ export function Round({ questions, x, speech, passages, words, onAnswer, onFinis
           <GameButton title={i + 1 < questions.length ? 'Next' : 'See how I did'} icon="arrow-forward" tone="primary" onPress={next} x={x} />
         </View>
       ) : null}
-      <View style={{ marginTop: 18 }}><GameButton title="End round" onPress={onExit} x={x} /></View>
+      <View style={{ marginTop: 18 }}><GameButton title={exitLabel} onPress={onExit} x={x} /></View>
     </View>
   );
 }

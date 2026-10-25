@@ -2,6 +2,7 @@
 // Pure functions only (no React, no storage), so src/learn/logic.test.mjs can run them in Node.
 // Letter data comes in as arguments (see LearnData), which keeps this file free of value imports.
 import type { Letter, Sign, VowelSign } from '../data/gurmukhi';
+import type { GurbaniWord, MoolWord, Page, StepSpec } from '../data/course';
 
 // ---------- age groups and how the games feel ----------
 export type AgeGroup = 'little' | 'kids' | 'teens' | 'adults' | 'seniors';
@@ -204,7 +205,7 @@ export type Prompt = { text: string; gurmukhi?: string; emoji?: string; say?: st
 export type Option = { id: string; text: string; gurmukhi: boolean };
 export type Tile = { id: string; text: string };
 export type Pair = { id: string; key: string; left: string; right: string; leftG: boolean; rightG: boolean };
-export type GameId = 'letter-pop' | 'word-builder' | 'sentence-bubbles' | 'match-pairs' | 'trace-it';
+export type GameId = 'letter-pop' | 'word-builder' | 'sentence-bubbles' | 'match-pairs' | 'trace-it' | 'sign-mixer';
 export type Question =
   | { kind: 'pick'; level: number; key: string; prompt: Prompt; options: Option[]; answer: string; explain: string }
   | { kind: 'build'; level: number; key: string; prompt: Prompt; tiles: Tile[]; answer: string[]; joiner: '' | ' '; end?: string }
@@ -505,6 +506,10 @@ export function gameRound(game: GameId, reached: number, d: LearnData, x: Experi
         .map((w) => spellQuestion(w, rand)).filter((q): q is Question => !!q).slice(0, n);
     case 'trace-it':
       return makeRound(8, d, x, rand);
+    case 'sign-mixer': {
+      const cons = d.letters.filter((l) => SYLLABLE_BASES.includes(l.glyph));
+      return Array.from({ length: n }, () => mixQuestion(d, cons[Math.floor(rand() * cons.length)], d.vowels[Math.floor(rand() * d.vowels.length)], d.vowels, x, rand, 3));
+    }
   }
 }
 export const GAMES: { id: GameId; title: string; gurmukhi: string; about: string; icon: string }[] = [
@@ -513,6 +518,7 @@ export const GAMES: { id: GameId; title: string; gurmukhi: string; about: string
   { id: 'sentence-bubbles', title: 'Sentence Bubbles', gurmukhi: 'ਵਾਕ ਬਣਾਓ', about: 'Tap word bubbles in order to make a sentence.', icon: 'chatbubbles' },
   { id: 'match-pairs', title: 'Match Pairs', gurmukhi: 'ਜੋੜੇ ਮਿਲਾਓ', about: 'Join each Gurmukhi bubble with its partner.', icon: 'git-compare' },
   { id: 'trace-it', title: 'Trace It', gurmukhi: 'ਉੱਤੇ ਲਿਖੋ', about: 'Trace letters and words with your finger.', icon: 'brush' },
+  { id: 'sign-mixer', title: 'Sign Mixer', gurmukhi: 'ਲਗਾਂ ਜੋੜੋ', about: 'Add the vowel sign that makes the sound.', icon: 'color-wand' },
 ];
 
 // ---------- tracing (a forgiving coarse check, not handwriting recognition) ----------
@@ -681,4 +687,460 @@ export function placementLevel(results: { level: number; correct: boolean }[]): 
 export function applyPlacement(s: LearnState, level: number): LearnState {
   const lv = clampLevel(level);
   return { ...s, placed: lv, reached: Math.max(s.reached, lv) };
+}
+
+// ---------- step-by-step course (app/learn/course.tsx and step.tsx) ----------
+// Numbered steps from zero to the Mool Mantar. A step opens when the one before it passes its quick check.
+// Games after a step only use what has been taught so far, and items missed in checks or games come back for review.
+export type CourseData = LearnData & { steps: StepSpec[]; gurbani: GurbaniWord[]; mool: MoolWord[]; introCheck: { q: string; options: string[]; explain: string }[]; writingTip: string };
+
+// What a word needs before it can be read, as units: 'L:ਕ' a letter, 'V:kanna' a vowel sign ('V:mukta' a letter with
+// no sign), 'S:bindi' a sign, 'X:ikonkar' for ੴ, and 'X:…' for anything the course never teaches (the dot at the foot, numbers).
+const INDEPENDENT: Record<string, [string, string]> = {
+  'ਆ': ['ਅ', 'kanna'], 'ਐ': ['ਅ', 'dulavan'], 'ਔ': ['ਅ', 'kanaura'], 'ਇ': ['ੲ', 'sihari'], 'ਈ': ['ੲ', 'bihari'], 'ਏ': ['ੲ', 'lavan'],
+  'ਉ': ['ੳ', 'aunkar'], 'ਊ': ['ੳ', 'dulainkar'], 'ਓ': ['ੳ', 'hora'],
+};
+const MATRA: Record<string, string> = { 'ਾ': 'kanna', 'ਿ': 'sihari', 'ੀ': 'bihari', 'ੁ': 'aunkar', 'ੂ': 'dulainkar', 'ੇ': 'lavan', 'ੈ': 'dulavan', 'ੋ': 'hora', 'ੌ': 'kanaura' };
+const MARKS: Record<string, string> = { 'ਂ': 'bindi', 'ੰ': 'tippi', 'ੱ': 'adhak' };
+const PAIRIN = ['ਰ', 'ਹ', 'ਵ'];
+export function unitsOf(word: string, letters: string[]): string[] {
+  const out = new Set<string>();
+  const chars = Array.from(String(word ?? '').normalize('NFC'));
+  // A letter with no vowel sign after it (and no letter joined under it) has the short "a": mukta.
+  const mukta = (i: number) => { const n = chars[i + 1]; if (!n || (!MATRA[n] && n !== VIRAMA)) out.add('V:mukta'); };
+  for (let i = 0; i < chars.length; i++) {
+    const c = chars[i];
+    if (/[\s।॥?!.,;:"'()-]/.test(c)) continue;
+    if (INDEPENDENT[c]) { out.add('L:' + INDEPENDENT[c][0]); out.add('V:' + INDEPENDENT[c][1]); }
+    else if (MATRA[c]) out.add('V:' + MATRA[c]);
+    else if (MARKS[c]) out.add('S:' + MARKS[c]);
+    else if (c === VIRAMA) {
+      const under = chars[i + 1];
+      if (under && PAIRIN.includes(under)) { out.add('S:pairin'); i++; mukta(i); } else out.add('X:' + VIRAMA);
+    } else if (c === 'ੴ') out.add('X:ikonkar');
+    else if (letters.includes(c)) { out.add('L:' + c); mukta(i); }
+    else out.add('X:' + c);
+  }
+  return [...out];
+}
+export function stepUnits(s: StepSpec): string[] {
+  if (s.kind === 'letters') return (s.letters ?? []).map((l) => 'L:' + l);
+  if (s.kind === 'vowel' && s.vowel) return ['V:' + s.vowel];
+  if (s.kind === 'sign' && s.sign) return ['S:' + s.sign];
+  if (s.kind === 'moolmantar') return ['X:ikonkar'];
+  return [];
+}
+// Everything taught in steps 0..index.
+export function knownUnits(steps: StepSpec[], index: number): Set<string> {
+  return new Set(steps.slice(0, Math.max(0, index + 1)).flatMap(stepUnits));
+}
+export const canRead = (word: string, known: Set<string>, letters: string[]) => unitsOf(word, letters).every((u) => known.has(u));
+const glyphs = (d: LearnData) => d.letters.map((l) => l.glyph);
+
+// The admin words plus the example words of the letters, vowel signs and signs, so early steps have more words to read.
+export function courseWords(d: LearnData): Word[] {
+  const seen = new Set(d.words.map((w) => w.gurmukhi));
+  const extra: Word[] = [];
+  const add = (e: { word: string; roman: string; meaning: string }) => {
+    const g = normalize(e.word);
+    if (seen.has(g)) return;
+    seen.add(g);
+    extra.push({ id: 'ex-' + g, gurmukhi: g, roman: e.roman, english: e.meaning, emoji: '', theme: 'examples', checked: false });
+  };
+  for (const l of d.letters) l.examples.forEach(add);
+  for (const v of d.vowels) add(v.example);
+  for (const g of d.signs) g.examples.forEach(add);
+  return [...d.words, ...extra];
+}
+// Words a learner can read after step `index`, shortest first. With `fresh`, only words that use something new in that step.
+export function readableWords(d: CourseData, index: number, fresh = false): Word[] {
+  const known = knownUnits(d.steps, index), L = glyphs(d);
+  const news = d.steps[index] ? stepUnits(d.steps[index]) : [];
+  return courseWords(d)
+    .filter((w) => canRead(w.gurmukhi, known, L) && (!fresh || !news.length || unitsOf(w.gurmukhi, L).some((u) => news.includes(u))))
+    .sort((a, b) => clusters(a.gurmukhi).length - clusters(b.gurmukhi).length || a.id.localeCompare(b.id));
+}
+const knownLetters = (d: CourseData, index: number) => { const k = knownUnits(d.steps, index); return d.letters.filter((l) => k.has('L:' + l.glyph)); };
+export const MUKTA: VowelSign = { sign: '', name: 'mukta', roman: 'a', sound: 'a short "a", as in "about"', example: { word: 'ਘਰ', roman: 'ghar', meaning: 'home' } };
+const knownVowels = (d: CourseData, index: number) => { const k = knownUnits(d.steps, index); return [MUKTA, ...d.vowels].filter((v) => k.has('V:' + v.name)); };
+// Consonants that read clearly with every vowel sign, kept to the ones already taught.
+const syllableBases = (d: CourseData, index: number) => {
+  const ls = knownLetters(d, index).filter((l) => SYLLABLE_BASES.includes(l.glyph));
+  return ls.length ? ls : d.letters.filter((l) => l.glyph === 'ਕ');
+};
+const sayOf = (d: LearnData, base: string, v: VowelSign) => (d.base[base] ?? '') + (v.name === 'mukta' ? 'a' : v.roman);
+const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+
+// "Make kaa: ਕ + ?" The options are the signs on their own; mukta shows as "no sign".
+function mixQuestion(d: LearnData, l: Letter, v: VowelSign, pool: VowelSign[], x: Experience, rand: Rand, level: number): Question {
+  const others = pickN(pool.filter((o) => o.name !== v.name), Math.max(1, x.bubbles - 1), rand);
+  const show = (o: VowelSign) => (o.name === 'mukta' ? opt(o.name, 'no sign', false) : opt(o.name, '◌' + o.sign, true));
+  return {
+    kind: 'pick', level, key: 'vowel:' + v.name,
+    prompt: { text: `Make "${sayOf(d, l.glyph, v)}": ${l.glyph} + ?`, gurmukhi: l.glyph, english: 'Pick the vowel sign', say: l.glyph + v.sign },
+    options: shuffle([v, ...others], rand).map(show), answer: v.name,
+    explain: `${l.glyph} + ${v.name} = ${l.glyph}${v.sign}, "${sayOf(d, l.glyph, v)}".`,
+  };
+}
+// A letter by name or by sound, with options only from letters already taught.
+function cLetter(d: CourseData, l: Letter, pool: Letter[], x: Experience, rand: Rand, flip: boolean, level: number): Question | null {
+  const sound = d.base[l.glyph] ?? l.roman;
+  const others = pickN(pool.filter((o) => o.glyph !== l.glyph), x.bubbles - 1, rand,
+    (o, chosen) => [l, ...chosen].some((c) => c.name === o.name || plain(d.base[c.glyph] ?? '') === plain(d.base[o.glyph] ?? '')));
+  if (!others.length) return null;
+  const opts = shuffle([l, ...others], rand);
+  return flip
+    ? { kind: 'pick', level, key: 'letter:' + l.glyph, prompt: { text: 'What is this letter called?', gurmukhi: l.glyph, say: l.glyph }, options: opts.map((o) => opt(o.glyph, o.name, false)), answer: l.glyph, explain: `${l.glyph} is ${l.name}. It says "${sound}".` }
+    : { kind: 'pick', level, key: 'letter:' + l.glyph, prompt: { text: `Which letter says "${sound}"?`, english: l.sound, say: l.glyph }, options: opts.map((o) => opt(o.glyph, o.glyph, true)), answer: l.glyph, explain: `${l.glyph} (${l.name}) says "${sound}": ${l.sound}.` };
+}
+// "Which one says kaa?" with taught consonants and taught vowel signs.
+function cSyllable(d: CourseData, index: number, v: VowelSign, x: Experience, rand: Rand, level: number): Question | null {
+  const bases = syllableBases(d, index);
+  const base = bases[Math.floor(rand() * bases.length)].glyph;
+  const vs = knownVowels(d, index);
+  if (vs.length >= 2) {
+    const others = pickN(vs.filter((o) => o.name !== v.name), x.bubbles - 1, rand);
+    return {
+      kind: 'pick', level, key: 'vowel:' + v.name, prompt: { text: `Which one says "${sayOf(d, base, v)}"?`, say: base + v.sign },
+      options: shuffle([v, ...others], rand).map((o) => opt(o.name, base + o.sign, true)), answer: v.name,
+      explain: `${base}${v.sign} says "${sayOf(d, base, v)}" (${v.name}).`,
+    };
+  }
+  // Only mukta so far: which letter, with no sign, says "ma"?
+  const others = pickN(bases.filter((o) => o.glyph !== base), x.bubbles - 1, rand, (o, c) => c.some((y) => d.base[y.glyph] === d.base[o.glyph]));
+  if (!others.length) return null;
+  return {
+    kind: 'pick', level, key: 'vowel:' + v.name, prompt: { text: `Which one says "${sayOf(d, base, v)}"?`, say: base },
+    options: shuffle([base, ...others.map((o) => o.glyph)], rand).map((g) => opt(g, g, true)), answer: base,
+    explain: `${base} with no sign says "${sayOf(d, base, v)}".`,
+  };
+}
+function cSignName(v: VowelSign, pool: VowelSign[], x: Experience, rand: Rand, level: number): Question | null {
+  const others = pickN(pool.filter((o) => o.name !== v.name), x.bubbles - 1, rand);
+  if (!others.length || v.name === 'mukta') return null;
+  return {
+    kind: 'pick', level, key: 'vowel:' + v.name, prompt: { text: 'What is this vowel sign called?', gurmukhi: 'ਕ' + v.sign, say: 'ਕ' + v.sign },
+    options: shuffle([v, ...others], rand).map((o) => opt(o.name, o.name, false)), answer: v.name, explain: `ਕ${v.sign} has ${v.name}: "k${v.roman}".`,
+  };
+}
+// Read a word and pick its meaning; flipped, read the meaning and pick the word.
+function cWord(w: Word, pool: Word[], x: Experience, rand: Rand, level: number, flip = false, key = 'word:' + w.id): Question | null {
+  const others = pickN(pool.filter((o) => o.id !== w.id), x.bubbles - 1, rand, (o, c) => [w, ...c].some((y) => y.english === o.english || y.gurmukhi === o.gurmukhi));
+  if (!others.length) return null;
+  const opts = shuffle([w, ...others], rand);
+  return flip
+    ? { kind: 'pick', level, key, prompt: { text: `Which word means "${w.english}"?`, emoji: w.emoji || undefined, say: w.gurmukhi }, options: opts.map((o) => opt(o.id, o.gurmukhi, true)), answer: w.id, explain: `${w.gurmukhi} (${w.roman}) means ${w.english}.` }
+    : { kind: 'pick', level, key, prompt: { text: 'What does this word mean?', gurmukhi: w.gurmukhi, say: w.gurmukhi }, options: opts.map((o) => opt(o.id, o.english, false)), answer: w.id, explain: `${w.gurmukhi} is "${w.roman}": ${w.english}.` };
+}
+const SIGN_NAME: Record<string, string> = { bindi: 'bindi', tippi: 'tippi', adhak: 'addak', pairin: 'a pairin letter' };
+// Which readable word has this sign? Exactly one option has it.
+function cSignWord(sign: string, words: Word[], x: Experience, rand: Rand, level: number, L: string[]): Question | null {
+  const has = words.filter((w) => unitsOf(w.gurmukhi, L).includes('S:' + sign)), without = words.filter((w) => !unitsOf(w.gurmukhi, L).includes('S:' + sign));
+  if (!has.length || !without.length) return null;
+  const w = has[Math.floor(rand() * has.length)];
+  const name = SIGN_NAME[sign] ?? sign;
+  return {
+    kind: 'pick', level, key: 'sign:' + sign, prompt: { text: `Which word has ${name}?` },
+    options: shuffle([w, ...pickN(without, x.bubbles - 1, rand)], rand).map((o) => opt(o.id, o.gurmukhi, true)), answer: w.id, explain: `${w.gurmukhi} (${w.roman}) has ${name}.`,
+  };
+}
+const asWord = (g: GurbaniWord): Word => ({ id: g.id, gurmukhi: g.gurmukhi, roman: g.roman, english: g.english, emoji: '', theme: 'gurbani', checked: false });
+// The Mool Mantar in short runs of words, to put in order.
+export const MOOL_RUNS = [[0, 1, 2, 3], [4, 5, 6], [7, 8, 9, 10], [11, 12]];
+function moolOrder(d: CourseData, run: number[], rand: Rand, level: number): Question | null {
+  if (!run.every((i) => d.mool[i])) return null;
+  const words = run.map((i) => d.mool[i].gurmukhi);
+  const order = scramble(words, rand);
+  if (!order) return null;
+  return {
+    kind: 'build', level, key: 'mool:run' + run[0], joiner: ' ',
+    prompt: { text: 'Put the words in order', english: run.map((i) => d.mool[i].roman).join(' '), say: words.join(' ') },
+    tiles: order.map((text, i) => ({ id: `t${i}`, text })), answer: words,
+  };
+}
+const shortMeaning = (m: MoolWord) => m.meaning.split(' Together')[0];
+function moolMeaning(d: CourseData, i: number, x: Experience, rand: Rand, level: number): Question | null {
+  const m = d.mool[i];
+  if (!m) return null;
+  const others = pickN(d.mool.filter((_, j) => j !== i), x.bubbles - 1, rand, (o, c) => [m, ...c].some((y) => shortMeaning(y) === shortMeaning(o)));
+  return {
+    kind: 'pick', level, key: 'mool:' + i, prompt: { text: 'What does this word mean?', gurmukhi: m.gurmukhi, english: m.roman, say: m.gurmukhi },
+    options: shuffle([m, ...others], rand).map((o) => opt(o.gurmukhi, shortMeaning(o), false)), answer: m.gurmukhi,
+    explain: `${m.gurmukhi} (${m.roman}): ${m.meaning}`,
+  };
+}
+
+// Questions in a check: four for the youngest and the oldest learners, six for everyone else.
+export const checkSize = (x: Experience) => Math.max(4, Math.min(6, x.roundLength - 2));
+export const CHECK_PASS = 0.75; // three in four right at the first try
+
+// The quick check for step `index`. Its own questions have level = index + 1. Up to two weak items from earlier
+// steps are added at the end with level 0; they are saved for review but do not count toward passing.
+export function stepCheck(d: CourseData, index: number, x: Experience, rand: Rand = Math.random, s?: CourseState, today = ''): Question[] {
+  const step = d.steps[index];
+  if (!step) return [];
+  const lv = index + 1, n = checkSize(x), L = glyphs(d);
+  const out: Question[] = [];
+  const same = (a: Question, b: Question) => a.key === b.key && a.prompt.text === b.prompt.text && (a.kind !== 'pick' || b.kind !== 'pick' || a.answer === b.answer);
+  const push = (q: Question | null) => { if (q && out.length < n && !out.some((o) => same(o, q))) out.push(q); };
+  const tries = (make: (i: number) => Question | null) => { for (let i = 0; out.length < n && i < n * 6; i++) push(make(i)); };
+  const words = readableWords(d, index);
+  switch (step.kind) {
+    case 'intro':
+      shuffle(d.introCheck.map((c, i) => ({ c, i })), rand).forEach(({ c, i }) =>
+        push({ kind: 'pick', level: lv, key: 'intro:' + i, prompt: { text: c.q }, options: shuffle(c.options.map((o, j) => opt('o' + j, o, false)), rand), answer: 'o0', explain: c.explain }));
+      break;
+    case 'letters': {
+      const news = d.letters.filter((l) => step.letters?.includes(l.glyph)), pool = knownLetters(d, index);
+      tries((i) => cLetter(d, news[i % news.length], pool, x, rand, i % 2 === 1, lv));
+      break;
+    }
+    case 'vowel': {
+      const v = [MUKTA, ...d.vowels].find((y) => y.name === step.vowel);
+      if (!v) return [];
+      const fresh = readableWords(d, index, true);
+      tries((i) => (i % 3 === 1 ? cSignName(v, knownVowels(d, index), x, rand, lv) : i % 3 === 2 && fresh.length ? cWord(fresh[Math.floor(i / 3) % fresh.length], words, x, rand, lv, i % 2 === 1) : cSyllable(d, index, v, x, rand, lv)));
+      break;
+    }
+    case 'sign': {
+      const fresh = readableWords(d, index, true);
+      tries((i) => (i % 2 === 0 ? cSignWord(step.sign!, words.slice(0, 120), x, rand, lv, L) : fresh.length ? cWord(fresh[Math.floor(i / 2) % fresh.length], words, x, rand, lv, i % 4 === 3) : null));
+      break;
+    }
+    case 'joining':
+      for (const w of shuffle(words.filter((w) => clusters(w.gurmukhi).length >= 2 && clusters(w.gurmukhi).length <= (x.age === 'little' ? 3 : 4)), rand)) push(spellQuestion(w, rand, lv));
+      break;
+    case 'words': {
+      const short = words.filter((w) => clusters(w.gurmukhi).length <= 4);
+      const fav = short.filter((w) => x.themes.includes(w.theme));
+      const pool = shuffle(fav.length >= n ? fav : short, rand);
+      tries((i) => (pool[i] ? cWord(pool[i], words, x, rand, lv, i % 2 === 1) : null));
+      break;
+    }
+    case 'gurbani': {
+      const gw = d.gurbani.map(asWord);
+      const first = gw.find((w) => w.id === 'g1');
+      const spell = first ? spellQuestion(first, rand, lv) : null;
+      if (spell) push({ ...spell, key: 'gword:g1' } as Question);
+      const pool = shuffle(gw, rand);
+      tries((i) => (pool[i] ? cWord(pool[i], gw, x, rand, lv, i % 2 === 1, 'gword:' + pool[i].id) : null));
+      break;
+    }
+    case 'moolmantar': {
+      const runs = shuffle(MOOL_RUNS, rand);
+      push(moolOrder(d, runs[0], rand, lv));
+      const order = shuffle(d.mool.map((_, j) => j), rand);
+      tries((i) => (i === 2 ? moolOrder(d, runs[1], rand, lv) : order[i] != null ? moolMeaning(d, order[i], x, rand, lv) : null));
+      break;
+    }
+  }
+  if (s) out.push(...courseReview(d, index - 1, x, rand, s, today, 2));
+  return out;
+}
+
+// One saved item as a question again, with options from what was known after step `index`.
+export function courseQuestion(key: string, d: CourseData, index: number, x: Experience, rand: Rand, level = 0): Question | null {
+  const [kind, id] = [key.slice(0, key.indexOf(':')), key.slice(key.indexOf(':') + 1)];
+  if (kind === 'letter') { const l = d.letters.find((y) => y.glyph === id); return l ? cLetter(d, l, knownLetters(d, index), x, rand, rand() < 0.5, level) : null; }
+  if (kind === 'vowel') {
+    const v = [MUKTA, ...d.vowels].find((y) => y.name === id);
+    return v ? (rand() < 0.5 ? cSignName(v, knownVowels(d, index), x, rand, level) : null) ?? cSyllable(d, index, v, x, rand, level) : null;
+  }
+  if (kind === 'sign') return cSignWord(id, readableWords(d, index).slice(0, 120), x, rand, level, glyphs(d));
+  if (kind === 'word') { const w = courseWords(d).find((y) => y.id === id); return w ? cWord(w, readableWords(d, index), x, rand, level) : null; }
+  if (kind === 'spell') { const w = courseWords(d).find((y) => y.id === id); return w ? spellQuestion(w, rand, level) : null; }
+  if (kind === 'gword') { const gw = d.gurbani.map(asWord); const w = gw.find((y) => y.id === id); return w ? cWord(w, gw, x, rand, level, false, key) : null; }
+  if (kind === 'mool') {
+    if (id.startsWith('run')) { const run = MOOL_RUNS.find((r) => 'run' + r[0] === id); return run ? moolOrder(d, run, rand, level) : null; }
+    return /^\d+$/.test(id) ? moolMeaning(d, Number(id), x, rand, level) : null;
+  }
+  return null;
+}
+
+// Weak items: missed last time (box 0) or due again, weakest first, and only those taught up to step `index`.
+export function weakKeys(s: CourseState, d: CourseData, index: number, today: string): string[] {
+  const known = knownUnits(d.steps, index);
+  const reached = (kind: StepSpec['kind']) => { const at = d.steps.findIndex((st) => st.kind === kind); return at >= 0 && at <= index; };
+  const taught = (k: string) => {
+    const [kind, id] = [k.slice(0, k.indexOf(':')), k.slice(k.indexOf(':') + 1)];
+    if (kind === 'letter') return known.has('L:' + id);
+    if (kind === 'vowel') return known.has('V:' + id);
+    if (kind === 'sign') return known.has('S:' + id);
+    if (kind === 'gword') return reached('gurbani');
+    if (kind === 'mool') return reached('moolmantar');
+    if (kind === 'word' || kind === 'spell') { const w = courseWords(d).find((y) => y.id === id); return !!w && canRead(w.gurmukhi, known, glyphs(d)); }
+    return false;
+  };
+  return Object.entries(s.items)
+    .filter(([k, it]) => taught(k) && it.seen > 0 && (it.box === 0 || it.due <= today))
+    .sort((a, b) => a[1].box - b[1].box || a[1].right / a[1].seen - b[1].right / b[1].seen || a[1].due.localeCompare(b[1].due) || a[0].localeCompare(b[0]))
+    .map(([k]) => k);
+}
+export function courseReview(d: CourseData, index: number, x: Experience, rand: Rand, s: CourseState, today: string, max = x.roundLength): Question[] {
+  if (index < 0) return [];
+  const out: Question[] = [];
+  for (const k of weakKeys(s, d, index, today)) {
+    if (out.length >= max) break;
+    const q = courseQuestion(k, d, index, x, rand, 0);
+    if (q) out.push({ ...q, prompt: { ...q.prompt, english: q.prompt.english ? `Review. ${q.prompt.english}` : 'Review: from an earlier step' } } as Question);
+  }
+  return out;
+}
+
+// Play a game after step `index`, using only what has been taught so far.
+export function courseGame(game: GameId, index: number, d: CourseData, x: Experience, rand: Rand = Math.random): Question[] {
+  const n = x.roundLength, lv = 0;
+  const step = d.steps[index];
+  if (!step) return [];
+  const letters = knownLetters(d, index), vowels = knownVowels(d, index);
+  const sacred = step.kind === 'gurbani' || step.kind === 'moolmantar';
+  const everyday = readableWords(d, index).filter((w) => clusters(w.gurmukhi).length <= 4);
+  const words = shuffle(sacred ? [...d.gurbani.map(asWord), ...everyday] : everyday, rand);
+  const keyOf = (w: Word) => (w.theme === 'gurbani' ? 'gword:' + w.id : 'word:' + w.id);
+  const fill = (make: (i: number) => Question | null) => {
+    const out: Question[] = [];
+    for (let i = 0; out.length < n && i < n * 4; i++) { const q = make(i); if (q) out.push(q); }
+    return out;
+  };
+  switch (game) {
+    case 'letter-pop': {
+      const ls = shuffle(letters, rand);
+      return fill((i) => {
+        if (step.kind === 'moolmantar' && i % 3 === 0) return moolMeaning(d, Math.floor(rand() * d.mool.length), x, rand, lv);
+        if (words.length >= 3 && i % 2 === 0) { const w = words[i % words.length]; return cWord(w, words, x, rand, lv, i % 4 === 2, keyOf(w)); }
+        if (vowels.length >= 2 && i % 3 === 1) return cSyllable(d, index, vowels[Math.floor(rand() * vowels.length)], x, rand, lv);
+        return ls.length ? cLetter(d, ls[i % ls.length], letters, x, rand, i % 2 === 1, lv) : null;
+      });
+    }
+    case 'match-pairs': {
+      const make = (): Question | null => {
+        if (words.length >= x.pairs * 2) {
+          const ws = pickN(words, x.pairs, rand, (o, c) => c.some((y) => y.english === o.english));
+          return { kind: 'match', level: lv, key: 'match', prompt: { text: 'Match each word to its meaning' }, pairs: ws.map((w) => ({ id: w.id, key: keyOf(w), left: w.gurmukhi, right: w.english, leftG: true, rightG: false })) };
+        }
+        const ls = pickN(letters, x.pairs, rand, (o, c) => c.some((y) => y.name === o.name));
+        if (ls.length < 2) return null;
+        return { kind: 'match', level: lv, key: 'match', prompt: { text: 'Match each letter to its name' }, pairs: ls.map((l) => ({ id: l.glyph, key: 'letter:' + l.glyph, left: l.glyph, right: l.name, leftG: true, rightG: false })) };
+      };
+      return Array.from({ length: Math.max(2, Math.ceil(n / 3)) }, make).filter((q): q is Question => !!q);
+    }
+    case 'trace-it': {
+      const ls = shuffle(letters, rand).map((l) => ({ key: 'trace:' + l.glyph, text: l.glyph, roman: l.name }));
+      const ws = words.filter((w) => clusters(w.gurmukhi).length >= 2 && clusters(w.gurmukhi).length <= 3).map((w) => ({ key: 'trace:' + w.id, text: w.gurmukhi, roman: w.roman, english: w.english }));
+      const fromLetters = ws.length ? Math.ceil(n / 2) : n;
+      return [...ls.slice(0, fromLetters), ...ws].slice(0, n).map((it) => ({ ...traceQuestion(it), level: lv }) as Question);
+    }
+    case 'word-builder':
+      return words.filter((w) => clusters(w.gurmukhi).length >= 2 && clusters(w.gurmukhi).length <= (x.age === 'little' ? 3 : 4)).slice(0, n * 2)
+        .map((w) => { const q = spellQuestion(w, rand, lv); return q && ({ ...q, key: w.theme === 'gurbani' ? keyOf(w) : q.key } as Question); })
+        .filter((q): q is Question => !!q).slice(0, n);
+    case 'sentence-bubbles': {
+      if (step.kind === 'moolmantar') return shuffle(MOOL_RUNS, rand).map((r) => moolOrder(d, r, rand, lv)).filter((q): q is Question => !!q);
+      const known = knownUnits(d.steps, index), L = glyphs(d);
+      return shuffle(d.sentences.filter((s) => canRead(s.gurmukhi, known, L)), rand).map((s) => sentenceOrder(s, rand)).filter((q): q is Question => !!q).slice(0, n);
+    }
+    case 'sign-mixer': {
+      if (vowels.length < 2) return [];
+      const bases = syllableBases(d, index);
+      return fill(() => mixQuestion(d, bases[Math.floor(rand() * bases.length)], vowels[Math.floor(rand() * vowels.length)], vowels, x, rand, lv));
+    }
+  }
+}
+// The games with something to play after step `index` (at least two questions each).
+export function courseGames(index: number, d: CourseData, x: Experience): GameId[] {
+  return GAMES.map((g) => g.id).filter((g) => courseGame(g, index, d, x, seeded(index + 7)).length >= 2);
+}
+
+// The pages of a step: its written pages, then pages built from the data (each new letter, the sign on known letters,
+// words that can be read now, each Gurbani word, each word of the Mool Mantar).
+export function stepPages(d: CourseData, index: number): Page[] {
+  const step = d.steps[index];
+  if (!step) return [];
+  const pages = [...step.pages];
+  const list = (title: string, ws: Word[], first: string): Page => ({ title, big: ws.map((w) => w.gurmukhi).join('   '), say: ws.map((w) => w.gurmukhi).join(' '), body: [first, ...ws.map((w) => `${w.gurmukhi}  ${w.roman}: ${w.english}`)] });
+  if (step.kind === 'letters') {
+    for (const l of d.letters.filter((y) => step.letters?.includes(y.glyph))) {
+      const ex = l.examples[0];
+      pages.push({
+        title: cap(l.name), big: l.glyph, roman: `${l.name}: says "${d.base[l.glyph] ?? l.roman}"`, say: l.glyph,
+        body: [`Sound: ${l.sound}.`, ...(ex ? [`Everyday word: ${ex.word} (${ex.roman}), ${ex.meaning}. You will be able to read words like this after the vowel signs.`] : []), ...(l.note ? [l.note] : []), d.writingTip],
+      });
+    }
+  }
+  if (step.kind === 'vowel') {
+    const v = [MUKTA, ...d.vowels].find((y) => y.name === step.vowel);
+    if (v) {
+      const bases = syllableBases(d, index).slice(0, 5);
+      pages.push({ title: `${cap(v.name)} on letters you know`, big: bases.map((b) => b.glyph + v.sign).join('  '), roman: bases.map((b) => sayOf(d, b.glyph, v)).join('   '), say: bases.map((b) => b.glyph + v.sign).join(' '), body: ['Read each one: the letter\'s sound, then the vowel.'] });
+    }
+  }
+  if (step.kind === 'vowel' || step.kind === 'sign') {
+    const fresh = readableWords(d, index, true).slice(0, 4);
+    if (fresh.length) pages.push(list('Words you can read now', fresh, 'Read each word in pieces, then check the meaning.'));
+  }
+  if (step.kind === 'words') {
+    const ws = readableWords(d, index).filter((w) => w.theme !== 'examples' && clusters(w.gurmukhi).length <= 3);
+    for (let part = 0; part < 2; part++) { const some = ws.filter((_, j) => j % 2 === part).slice(0, 4); if (some.length) pages.push(list(`Everyday words, part ${part + 1}`, some, 'Read, then check the meaning.')); }
+  }
+  if (step.kind === 'gurbani') {
+    for (const g of d.gurbani) pages.push({ title: g.roman, big: g.gurmukhi, roman: g.roman, say: g.gurmukhi, body: [cap(g.english) + '.', ...(g.note ? [g.note] : []), `In pieces: ${clusters(g.gurmukhi).join(' + ')}`] });
+  }
+  if (step.kind === 'moolmantar') {
+    d.mool.forEach((m, i) => pages.push({ title: `Word ${i + 1} of ${d.mool.length}: ${m.roman}`, big: m.gurmukhi, roman: m.roman, say: m.gurmukhi, body: [m.meaning, ...(m.note ? [m.note] : []), ...(m.gurmukhi === 'ੴ' ? [] : [`In pieces: ${clusters(m.gurmukhi).join(' + ')}`])] }));
+    pages.push({ title: 'All together', big: d.mool.map((m) => m.gurmukhi).join(' ') + ' ॥', roman: d.mool.map((m) => m.roman).join(' '), say: d.mool.map((m) => m.gurmukhi).join(' '), body: ['Read it slowly, one word at a time. You have learned every letter and sign in it.'] });
+  }
+  return pages;
+}
+
+// ---------- course progress, saved on the phone ----------
+export type CourseState = {
+  v: 1;
+  passed: string[]; // step ids whose check was passed
+  page: Record<string, number>; // last page looked at, per step
+  items: Record<string, ItemState>; // letters, signs and words, for review
+  best: Record<string, number>; // best check score per step, 0..1
+};
+export const EMPTY_COURSE: CourseState = { v: 1, passed: [], page: {}, items: {}, best: {} };
+export const stepOpen = (s: CourseState, steps: StepSpec[], index: number) => index === 0 || (index > 0 && index < steps.length && s.passed.includes(steps[index - 1].id));
+// The step to carry on with: the first one not passed yet (the last one when every step is passed).
+export function currentStep(s: CourseState, steps: StepSpec[]): number {
+  const i = steps.findIndex((st) => !s.passed.includes(st.id));
+  return i < 0 ? steps.length - 1 : i;
+}
+// Passing: three in four of the step's own questions right at the first try. Review questions (level 0) do not count.
+export function checkResult(results: { level: number; correct: boolean }[], index: number): { right: number; total: number; passed: boolean } {
+  const own = results.filter((r) => r.level === index + 1);
+  const right = own.filter((r) => r.correct).length;
+  return { right, total: own.length, passed: own.length > 0 && right / own.length >= CHECK_PASS };
+}
+export function finishCheck(s: CourseState, steps: StepSpec[], index: number, results: { level: number; correct: boolean }[]): CourseState {
+  const step = steps[index];
+  if (!step) return s;
+  const r = checkResult(results, index);
+  return {
+    ...s,
+    passed: r.passed && !s.passed.includes(step.id) ? [...s.passed, step.id] : s.passed,
+    best: { ...s.best, [step.id]: Math.max(s.best[step.id] ?? 0, r.total ? r.right / r.total : 0) },
+  };
+}
+const COURSE_ITEM = /^(letter|vowel|sign|word|spell|gword|mool):./;
+// Saves one answer from a check or a course game into the review boxes. Self-rated Speak answers never count.
+export function recordCourse(s: CourseState, a: Answer, today: string): CourseState {
+  if (a.counts === false || !COURSE_ITEM.test(a.key)) return s;
+  return { ...s, items: { ...s.items, [a.key]: review(s.items[a.key], a.correct, today) } };
+}
+export const setPage = (s: CourseState, stepId: string, page: number): CourseState => ({ ...s, page: { ...s.page, [stepId]: Math.max(0, Math.floor(page) || 0) } });
+// Reads saved data of any shape; unknown step ids and malformed items are dropped, never thrown.
+export function parseCourse(raw: string | null | undefined, steps: StepSpec[]): CourseState {
+  if (!raw) return EMPTY_COURSE;
+  let p: any;
+  try { p = JSON.parse(raw); } catch { return EMPTY_COURSE; }
+  if (!p || typeof p !== 'object' || Array.isArray(p)) return EMPTY_COURSE;
+  const ids = new Set(steps.map((st) => st.id));
+  const passed = Array.isArray(p.passed) ? [...new Set<string>(p.passed.filter((x: unknown) => typeof x === 'string' && ids.has(x)))] : [];
+  const page: Record<string, number> = {}, best: Record<string, number> = {};
+  if (p.page && typeof p.page === 'object') for (const [k, v] of Object.entries(p.page)) if (ids.has(k) && Number.isInteger(v) && (v as number) >= 0) page[k] = v as number;
+  if (p.best && typeof p.best === 'object') for (const [k, v] of Object.entries(p.best)) if (ids.has(k) && typeof v === 'number' && v >= 0 && v <= 1) best[k] = v;
+  const items = parseState(JSON.stringify({ items: p.items })).items;
+  return { v: 1, passed, page, items, best };
 }

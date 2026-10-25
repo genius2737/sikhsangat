@@ -4,9 +4,11 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Speech from 'expo-speech';
 import { useContent } from '@/content';
 import { BASE_SOUND, LETTERS, NUKTA_LETTERS, SIGNS, VOWELS } from '@/data/gurmukhi';
+import { COURSE, GURBANI_WORDS, INTRO_CHECK, MOOL_MANTAR, WRITING_TIP } from '@/data/course';
 import { useTheme } from '@/ui';
 import {
-  Answer, applyPlacement, dayKey, EMPTY_STATE, experience, Experience, LearnData, LearnState, parseState, record, toPassages, toSentences, toWords,
+  Answer, applyPlacement, CourseData, CourseState, dayKey, EMPTY_COURSE, EMPTY_STATE, experience, Experience, finishCheck, LearnData, LearnState,
+  parseCourse, parseState, record, recordCourse, setPage, toPassages, toSentences, toWords,
 } from './logic';
 
 // ---------- saved progress: on this device only, no account ----------
@@ -34,6 +36,38 @@ export function useLearn() {
   const place = useCallback((level: number) => set(applyPlacement(state, level)), []);
   const reset = useCallback(() => set({ ...EMPTY_STATE, age: state.age }), []);
   return { state: s, ready, update, answer, place, reset };
+}
+
+// ---------- the step-by-step course: its own saved progress, also on this device only ----------
+export const COURSE_KEY = 'sangat-saathi:learn:course:v1';
+let course: CourseState = EMPTY_COURSE;
+let courseLoaded = false;
+const courseListeners = new Set<() => void>();
+let courseLoading: Promise<void> | null = null;
+function loadCourse() {
+  courseLoading ??= AsyncStorage.getItem(COURSE_KEY).catch(() => null).then((raw) => {
+    course = parseCourse(raw, COURSE); courseLoaded = true; courseListeners.forEach((l) => l());
+  });
+  return courseLoading;
+}
+function setCourse(next: CourseState) {
+  course = next; courseListeners.forEach((l) => l());
+  AsyncStorage.setItem(COURSE_KEY, JSON.stringify(next)).catch(() => {});
+}
+const subscribeCourse = (l: () => void) => { courseListeners.add(l); loadCourse(); return () => { courseListeners.delete(l); }; };
+
+export function useCourse() {
+  const s = useSyncExternalStore(subscribeCourse, () => course);
+  const ready = useSyncExternalStore(subscribeCourse, () => courseLoaded);
+  const answer = useCallback((a: Answer) => setCourse(recordCourse(course, a, dayKey())), []);
+  const finish = useCallback((index: number, results: { level: number; correct: boolean }[]) => setCourse(finishCheck(course, COURSE, index, results)), []);
+  const page = useCallback((stepId: string, n: number) => setCourse(setPage(course, stepId, n)), []);
+  const reset = useCallback(() => setCourse(EMPTY_COURSE), []);
+  return { course: s, ready, answer, finish, page, reset };
+}
+export function useCourseData(): CourseData {
+  const d = useLearnData();
+  return useMemo(() => ({ ...d, steps: COURSE, gurbani: GURBANI_WORDS, mool: MOOL_MANTAR, introCheck: INTRO_CHECK, writingTip: WRITING_TIP }), [d]);
 }
 
 // Today's day key, refreshed when the app comes back to the foreground.
@@ -82,6 +116,12 @@ export function useExperience(): Experience {
   const { state: s } = useLearn();
   const phone = useReducedMotion();
   return useMemo(() => experience(s.age ?? 'adults', s.mode, phone || s.reduceMotion), [s.age, s.mode, s.reduceMotion, phone]);
+}
+
+// The course is for complete beginners, so its text is never smaller than 1.15x.
+export function useCourseExperience(): Experience {
+  const x = useExperience();
+  return useMemo(() => ({ ...x, textScale: Math.max(x.textScale, 1.15) }), [x]);
 }
 
 // Colours for the games. High contrast (seniors) uses full ink for secondary text and thicker outlines.

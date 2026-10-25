@@ -61,6 +61,17 @@ function Home() {
         </View>
       </Card>
 
+      <Card tone="sand" onPress={() => router.push('/learn/course')} accessibilityLabel="Step by step from zero. Learn Gurmukhi one small step at a time, up to the Mool Mantar.">
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+          <IconChip icon="school-outline" tone="accent" />
+          <View style={{ flex: 1 }}>
+            <Text style={[type.heading, { color: t.ink, fontSize: 18 * s }]}>Step by step from zero</Text>
+            <P style={{ fontSize: 15 * s, lineHeight: 22 * s }}>Never read Gurmukhi before? Learn it one small step at a time, from the first letter to the Mool Mantar.</P>
+          </View>
+          <Ionicons name="chevron-forward" size={20} color={t.sub} />
+        </View>
+      </Card>
+
       {fresh ? (
         <Card tone="sand">
           <Text style={[type.heading, { color: t.ink, fontSize: 18 * s }]}>New here?</Text>

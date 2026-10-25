@@ -20,6 +20,7 @@
     "test:sakhis": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/sakhis/logic.test.mjs",
     "test:library": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/library/logic.test.mjs",
     "test:learn": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/learn/logic.test.mjs",
+    "test:course": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/learn/course.test.mjs",
     "test:harmonium": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/harmonium/logic.test.mjs",
     "test:harmonium-tutor": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/harmonium/course.test.mjs",
     "sounds:harmonium": "node scripts/make-harmonium-sounds.js",
