@@ -22,7 +22,11 @@ const PORT = Number(process.env.PORT || 4000);
 const SEED_DIR = path.join(__dirname, '..', 'src', 'data', 'seed');
 const DATA_DIR = process.env.DATA_DIR || path.join(__dirname, 'data');
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || 'change-me';
-if (ADMIN_PASSWORD === 'change-me') console.warn('WARNING: using default admin password. Set ADMIN_PASSWORD before deploying.');
+// With the default password the dashboard only accepts sign-ins from this computer, so a server started
+// without ADMIN_PASSWORD can't be taken over from the internet.
+const DEFAULT_PASSWORD = ADMIN_PASSWORD === 'change-me';
+if (DEFAULT_PASSWORD) console.warn('WARNING: using default admin password; sign-in works from this computer only. Set ADMIN_PASSWORD before deploying.');
+const isLoopback = (ip) => ip === '127.0.0.1' || ip === '::1' || ip === '::ffff:127.0.0.1';
 
 fs.mkdirSync(DATA_DIR, { recursive: true });
 
@@ -379,7 +383,10 @@ function validToken(t) {
 }
 const attempts = new Map();
 function throttled(ip) {
-  const now = Date.now(); const a = (attempts.get(ip) || []).filter((t) => now - t < 15 * 60 * 1000);
+  const now = Date.now(); const fresh = (t) => now - t < 15 * 60 * 1000;
+  // Forget addresses with no recent failures, so the map can't grow without end.
+  if (attempts.size > 10000) for (const [k, v] of attempts) if (!v.some(fresh)) attempts.delete(k);
+  const a = (attempts.get(ip) || []).filter(fresh);
   attempts.set(ip, a); return a.length >= 10;
 }
 
@@ -502,6 +509,7 @@ const server = http.createServer(async (req, res) => {
         // Behind a reverse proxy (Caddy), the client address is the last X-Forwarded-For entry, which the proxy adds.
         const fwd = process.env.TRUST_PROXY === '1' ? String(req.headers['x-forwarded-for'] || '').split(',').pop().trim() : '';
         const ip = fwd || req.socket.remoteAddress || '';
+        if (DEFAULT_PASSWORD && !isLoopback(ip)) return send(res, 403, { error: 'Set ADMIN_PASSWORD on the server first. With the default password, sign-in works only on the server itself.' });
         if (throttled(ip)) return send(res, 429, { error: 'Too many attempts. Try later.' });
         const { password = '' } = await body(req);
         if (!safeEq(String(password), ADMIN_PASSWORD)) { attempts.get(ip).push(Date.now()); return send(res, 401, { error: 'Wrong password' }); }

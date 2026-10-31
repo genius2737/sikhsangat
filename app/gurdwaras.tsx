@@ -40,6 +40,7 @@ export default function Gurdwaras() {
   };
 
   const findNearby = async () => {
+    if (busy) return; // one search at a time: a second tap while searching does nothing
     setError(''); setCityNote('');
     const perm = await locationPermission();
     if (perm === 'granted') return askAndLocate();
@@ -61,7 +62,8 @@ export default function Gurdwaras() {
 
   const searchCity = async () => {
     Keyboard.dismiss();
-    if (!city.trim()) return;
+    if (busy) return;
+    if (!city.trim()) { setCityNote('Type the name of a city or town first, for example Southall or Amritsar.'); return; }
     setBusy('Looking up the place…'); setError('');
     try {
       const g = await geocodeCity(city);
@@ -107,7 +109,7 @@ export default function Gurdwaras() {
         </Card>
       ) : (
         <View style={{ gap: 8, marginBottom: 12 }}>
-          <Button title="Find nearby" icon="location" onPress={findNearby} />
+          <Button title="Find nearby" icon="location" onPress={findNearby} disabled={!!busy} />
           {!cityOpen ? <Button title="Search by city" tone="ghost" icon="search" onPress={() => openCity()} /> : null}
         </View>
       )}
@@ -131,7 +133,7 @@ export default function Gurdwaras() {
             />
           </View>
           <View style={{ gap: 8, marginTop: 10 }}>
-            <Button title="Search" onPress={searchCity} />
+            <Button title="Search" onPress={searchCity} disabled={!!busy} />
             {blocked ? <Button title="Open Settings" tone="ghost" icon="settings-outline" onPress={openAppSettings} /> : null}
           </View>
         </Card>

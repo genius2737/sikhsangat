@@ -2,21 +2,9 @@ import React, { createContext, useCallback, useContext, useEffect, useMemo, useR
 import { AppState } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { clampGoal, cleanDays, cleanGoals, cleanNote, dayKey } from './simran/logic';
+import { cleanNumbers, cleanSettings, DEFAULT_SETTINGS, type Settings } from './settings';
 
-export type Settings = {
-  fontSize: number;
-  translit: boolean;
-  english: boolean;
-  punjabi: boolean;
-  larivaar: boolean;
-  dark: boolean;
-  hukamReminder: boolean;
-  reminderHour: number;
-  reminderMinute: number;
-  simranGoal: number;
-  simranNote: string; // optional line under the Simran circle
-  simranBreath: boolean; // slow breathing ring (never shown when the OS asks for reduced motion)
-};
+export type { Settings } from './settings';
 
 type State = {
   version: number;
@@ -32,20 +20,7 @@ const VERSION = 2;
 
 const DEFAULT: State = {
   version: VERSION,
-  settings: {
-    fontSize: 24,
-    translit: false,
-    english: true,
-    punjabi: false,
-    larivaar: false,
-    dark: false,
-    hukamReminder: false,
-    reminderHour: 6,
-    reminderMinute: 0,
-    simranGoal: 108,
-    simranNote: '',
-    simranBreath: false,
-  },
+  settings: DEFAULT_SETTINGS,
   favorites: [],
   simran: {},
   simranGoals: {},
@@ -57,24 +32,22 @@ const KEY = 'sangat-saathi:v1'; // the key stays the same across versions; `vers
 
 // Loads saved data of any version. v1 (no version field) had the same shape minus the Simran extras;
 // its day keys were UTC dates and are kept as they are (only taps made before 05:30 IST landed a day early).
-// Anything malformed falls back to the default rather than crashing the app.
+// Anything malformed (wrong types, NaN, out of range) falls back to the default rather than crashing the app.
 function migrate(raw: unknown): State {
   const saved = (raw && typeof raw === 'object' ? raw : {}) as Partial<State>;
-  const settings = { ...DEFAULT.settings, ...(saved.settings && typeof saved.settings === 'object' ? saved.settings : {}) };
+  const settings = cleanSettings(saved.settings);
   settings.simranGoal = clampGoal(settings.simranGoal) ?? DEFAULT.settings.simranGoal;
   settings.simranNote = cleanNote(settings.simranNote);
-  settings.simranBreath = settings.simranBreath === true;
-  const obj = <T,>(v: unknown, d: T): T => (v && typeof v === 'object' && !Array.isArray(v) ? (v as T) : d);
   return {
     ...DEFAULT,
     ...saved,
     version: VERSION,
     settings,
-    favorites: Array.isArray(saved.favorites) ? saved.favorites.filter((f) => typeof f === 'string') : [],
+    favorites: Array.isArray(saved.favorites) ? [...new Set(saved.favorites.filter((f) => typeof f === 'string'))] : [],
     simran: cleanDays(saved.simran),
     simranGoals: cleanGoals(saved.simranGoals),
-    progress: obj(saved.progress, {}),
-    lastRead: obj(saved.lastRead, {}),
+    progress: cleanNumbers(saved.progress),
+    lastRead: cleanNumbers(saved.lastRead),
   };
 }
 
@@ -92,6 +65,9 @@ type Ctx = {
 };
 
 const AppCtx = createContext<Ctx>(null as unknown as Ctx);
+// Dark mode on its own, so themed components (every verse row, card and button) re-render only when it
+// changes, not on every Simran tap or saved reading position.
+const DarkCtx = createContext(false);
 
 export const todayKey = () => dayKey();
 
@@ -172,7 +148,12 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     [state, ready, setSetting, toggleFav, addSimran, resetSimranToday, setProgress, clearProgress, markRead],
   );
 
-  return <AppCtx.Provider value={value}>{children}</AppCtx.Provider>;
+  return (
+    <AppCtx.Provider value={value}>
+      <DarkCtx.Provider value={!!state.settings.dark}>{children}</DarkCtx.Provider>
+    </AppCtx.Provider>
+  );
 }
 
 export const useApp = () => useContext(AppCtx);
+export const useDark = () => useContext(DarkCtx);

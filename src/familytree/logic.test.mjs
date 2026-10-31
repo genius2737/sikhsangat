@@ -1,7 +1,7 @@
 // Tests for src/familytree/logic.ts. Run: npm run test:familytree (Node 22.18+)
 import assert from 'node:assert/strict';
 import {
-  EMPTY_STATE, FILE_FORMAT, MAX_PEOPLE, TERMS, addNote, addRelative, autoCollapse, backupFileName, canAddParent, childrenOf, cleanDate, cleanTree,
+  EMPTY_STATE, FILE_FORMAT, MAX_PEOPLE, TERMS, addNote, addRelative, autoCollapse, backupFileName, canAddParent, childrenOf, cleanDate, cleanTree, dateProblem,
   createTree, displayName, exportTree, nameMissing, indexTree, isAncestor, layout, lifeYears, link, linkCandidates, parseImport, parseState, printHtml,
   relationsFrom, removeNote, removePerson, searchPeople, siblingsOf, toggleCollapsed, unlinkSpouse, updatePerson, visibleSlice,
 } from './logic.ts';
@@ -170,6 +170,15 @@ test('person details and the notes timeline', () => {
   assert.equal(cleanDate('2024-02-29'), '2024-02-29');
   assert.equal(cleanDate('2023-02-29'), '');
   assert.equal(cleanDate('1950-07'), '1950-07');
+  const now = new Date(2026, 9, 26);
+  assert.equal(dateProblem('1950', '2010-05-01', now), null);
+  assert.equal(dateProblem('1950-06', '1950', now), null, 'same year, finer date: not known to be out of order');
+  assert.equal(dateProblem('1960', '1950', now), 'order');
+  assert.equal(dateProblem('1960-03-02', '1960-03-01', now), 'order');
+  assert.equal(dateProblem('2027', '', now), 'future');
+  assert.equal(dateProblem('', '2026-10-27', now), 'future');
+  assert.equal(dateProblem('2026-10-26', '', now), null, 'born today is fine');
+  assert.equal(dateProblem('not a date', '1950', now), null, 'bad dates are reported separately');
   assert.equal(lifeYears({ ...me, born: '1932-05-01', died: '2010' }), '1932 – 2010');
   assert.equal(lifeYears({ ...me, born: '', died: '' }), '');
 });

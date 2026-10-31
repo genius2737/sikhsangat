@@ -1,6 +1,6 @@
 import { useEffect, useSyncExternalStore } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { localDay, pruneDays, type Position } from './reader/position';
+import { cleanSaved, localDay, pruneDays, type Position } from './reader/position';
 
 // Reader state kept apart from the main store (src/store.tsx): where each bani was left, which were read
 // to the end on which day, and the auto-scroll speed. Reader keys are the same as the store's ("bani:2").
@@ -27,9 +27,10 @@ export function loadReaderState(): Promise<void> {
     loading = AsyncStorage.getItem(KEY)
       .then((raw) => {
         if (!raw) return;
-        const saved = JSON.parse(raw) as Partial<ReaderState>;
+        // Damaged entries are dropped (cleanSaved), so a bad copy on disk can't break the reader.
+        const saved = cleanSaved(JSON.parse(raw));
         // Anything written before the load finished wins over what was on disk.
-        state = { ...DEFAULT, ...saved, pos: { ...(saved.pos ?? {}), ...state.pos }, read: { ...(saved.read ?? {}), ...state.read } };
+        state = { ...DEFAULT, ...saved, speed: saved.speed ?? state.speed, pos: { ...saved.pos, ...state.pos }, read: { ...saved.read, ...state.read } };
       })
       .catch(() => {})
       .finally(() => { loaded = true; emit(); });

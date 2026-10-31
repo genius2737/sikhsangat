@@ -119,6 +119,8 @@ export const S = {
   otherParentNone: 'Not known',
   needName: 'Please write the name in English.',
   badDate: 'Please write the date as a year (1950) or as year-month-day (1950-03-02).',
+  futureDate: 'This date has not come yet. Please check it.',
+  diedBeforeBorn: 'The date of death is before the date of birth. Please check both.',
   orExisting: 'Or choose someone already in the tree',
   chooseExisting: 'Choose someone already in the tree',
   noCandidates: 'Nobody in the tree can be linked this way.',

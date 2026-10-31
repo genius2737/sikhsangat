@@ -1,0 +1,81 @@
+// Pure settings helpers: the defaults and cleaning of saved settings.
+// No imports at all, so `node src/settings.test.mjs` can run them directly. The Simran goal and note are
+// cleaned with src/simran/logic.ts by the store; here they only have to be the right type.
+
+export type Settings = {
+  fontSize: number;
+  translit: boolean;
+  english: boolean;
+  punjabi: boolean;
+  larivaar: boolean;
+  dark: boolean;
+  hukamReminder: boolean;
+  reminderHour: number;
+  reminderMinute: number;
+  simranGoal: number;
+  simranNote: string; // optional line under the Simran circle
+  simranBreath: boolean; // slow breathing ring (never shown when the OS asks for reduced motion)
+};
+
+// Gurbani text size in the reader, in points.
+export const MIN_FONT = 16;
+export const MAX_FONT = 48;
+export const FONT_STEP = 2;
+
+export const DEFAULT_SETTINGS: Settings = {
+  fontSize: 24,
+  translit: false,
+  english: true,
+  punjabi: false,
+  larivaar: false,
+  dark: false,
+  hukamReminder: false,
+  reminderHour: 6,
+  reminderMinute: 0,
+  simranGoal: 108,
+  simranNote: '',
+  simranBreath: false,
+};
+
+export const clampFont = (n: number) => Math.max(MIN_FONT, Math.min(MAX_FONT, Math.round(n)));
+
+// A whole number from lo to hi, or null. Strings of digits from older or hand-edited data are accepted.
+function whole(v: unknown, lo: number, hi: number): number | null {
+  const n = typeof v === 'string' && v.trim() ? Number(v) : v;
+  if (typeof n !== 'number' || !Number.isFinite(n)) return null;
+  const r = Math.round(n);
+  return r >= lo && r <= hi ? r : null;
+}
+
+// Saved settings of any version, with every value checked. A wrong type or out-of-range value
+// falls back to its default, so bad saved data can never put NaN or a string into the reader or reminders.
+export function cleanSettings(raw: unknown): Settings {
+  const s = (raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {}) as Record<string, unknown>;
+  const d = DEFAULT_SETTINGS;
+  const bool = (k: keyof Settings) => (typeof s[k] === 'boolean' ? (s[k] as boolean) : (d[k] as boolean));
+  const font = whole(s.fontSize, 1, 1000);
+  return {
+    fontSize: font === null ? d.fontSize : clampFont(font),
+    translit: bool('translit'),
+    english: bool('english'),
+    punjabi: bool('punjabi'),
+    larivaar: bool('larivaar'),
+    dark: bool('dark'),
+    hukamReminder: bool('hukamReminder'),
+    reminderHour: whole(s.reminderHour, 0, 23) ?? d.reminderHour,
+    reminderMinute: whole(s.reminderMinute, 0, 59) ?? d.reminderMinute,
+    simranGoal: whole(s.simranGoal, 1, Number.MAX_SAFE_INTEGER) ?? d.simranGoal,
+    simranNote: typeof s.simranNote === 'string' ? s.simranNote : d.simranNote,
+    simranBreath: s.simranBreath === true,
+  };
+}
+
+// Reader keys (e.g. "bani:2") to finite numbers. Anything else in saved data is dropped.
+export function cleanNumbers(raw: unknown): Record<string, number> {
+  const out: Record<string, number> = {};
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return out;
+  for (const [k, v] of Object.entries(raw as Record<string, unknown>)) {
+    if (typeof v === 'number' && Number.isFinite(v)) out[k] = v;
+  }
+  return out;
+}

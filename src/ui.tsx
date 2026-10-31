@@ -14,7 +14,7 @@ import {
   NotoSansGurmukhi_400Regular,
   NotoSansGurmukhi_600SemiBold,
 } from '@expo-google-fonts/noto-sans-gurmukhi';
-import { useApp } from './store';
+import { useDark } from './store';
 import { useContent } from './content';
 import { useMiniPlayerSpace } from './listen/placement';
 
@@ -122,9 +122,8 @@ export function accentPalette(base: Palette, isDark: boolean, value: unknown): P
 
 const themes = new Map<string, Palette>();
 export function useTheme(): Palette {
-  const { state } = useApp();
+  const isDark = useDark();
   const accent = useContent().content.config.accent;
-  const isDark = !!state.settings.dark;
   const key = `${isDark}:${accent}`;
   let p = themes.get(key);
   if (!p) { p = accentPalette(isDark ? dark : light, isDark, accent); themes.set(key, p); }
@@ -133,8 +132,7 @@ export function useTheme(): Palette {
 
 // For screens with a navy top (Simran, Sakhis): light status bar while focused, restored on leave.
 export function useLightStatusBar() {
-  const { state } = useApp();
-  const dark = state.settings.dark;
+  const dark = useDark();
   useFocusEffect(useCallback(() => {
     setStatusBarStyle('light');
     return () => setStatusBarStyle(dark ? 'light' : 'dark');
@@ -173,7 +171,7 @@ export const type = {
   bodyStrong: { fontFamily: fonts.bold, fontSize: 15, lineHeight: 22 },
   label: { fontFamily: fonts.medium, fontSize: 14, lineHeight: 18 },
   small: { fontFamily: fonts.body, fontSize: 13, lineHeight: 18 },
-  overline: { fontFamily: fonts.bold, fontSize: 11, lineHeight: 14, letterSpacing: 1.2 },
+  overline: { fontFamily: fonts.bold, fontSize: 12, lineHeight: 16, letterSpacing: 1.2 },
   gurmukhi: { fontFamily: fonts.gurmukhi, fontSize: 20, lineHeight: 34 },
 } satisfies Record<string, TextStyle>;
 
@@ -298,7 +296,7 @@ export function Tile({ icon, label, href, onPress }: { icon: IconName; label: st
   );
 }
 
-export function Button({ title, onPress, tone = 'primary', icon, style }: { title: string; onPress: () => void; tone?: 'primary' | 'ghost' | 'accent'; icon?: IconName; style?: StyleProp<ViewStyle> }) {
+export function Button({ title, onPress, tone = 'primary', icon, style, disabled, accessibilityLabel }: { title: string; onPress: () => void; tone?: 'primary' | 'ghost' | 'accent'; icon?: IconName; style?: StyleProp<ViewStyle>; disabled?: boolean; accessibilityLabel?: string }) {
   const t = useTheme();
   const navy = useContext(OnNavy);
   const look =
@@ -308,8 +306,11 @@ export function Button({ title, onPress, tone = 'primary', icon, style }: { titl
   return (
     <Pressable
       onPress={onPress}
+      disabled={disabled}
       accessibilityRole="button"
-      style={({ pressed }) => [styles.btn, { backgroundColor: look.bg, borderColor: look.border }, style, pressed && styles.pressed]}
+      accessibilityLabel={accessibilityLabel}
+      accessibilityState={{ disabled: !!disabled }}
+      style={({ pressed }) => [styles.btn, { backgroundColor: look.bg, borderColor: look.border }, style, pressed && styles.pressed, disabled && styles.disabled]}
     >
       <Text style={[type.bodyStrong, { color: look.fg }]}>{title}</Text>
       {icon ? <Ionicons name={icon} size={18} color={look.fg} /> : null}
@@ -317,16 +318,17 @@ export function Button({ title, onPress, tone = 'primary', icon, style }: { titl
   );
 }
 
-export function Pill({ label, active, onPress, icon, accessibilityLabel }: { label: string; active?: boolean; onPress: () => void; icon?: IconName; accessibilityLabel?: string }) {
+export function Pill({ label, active, onPress, icon, accessibilityLabel, disabled }: { label: string; active?: boolean; onPress: () => void; icon?: IconName; accessibilityLabel?: string; disabled?: boolean }) {
   const t = useTheme();
   const fg = active ? t.onPrimary : t.ink;
   return (
     <Pressable
       onPress={onPress}
+      disabled={disabled}
       accessibilityRole="button"
-      accessibilityState={{ selected: !!active }}
+      accessibilityState={{ selected: !!active, disabled: !!disabled }}
       accessibilityLabel={accessibilityLabel}
-      style={({ pressed }) => [styles.pill, { backgroundColor: active ? t.primary : t.card, borderColor: active ? t.primary : t.line }, pressed && styles.pressed]}
+      style={({ pressed }) => [styles.pill, { backgroundColor: active ? t.primary : t.card, borderColor: active ? t.primary : t.line }, pressed && styles.pressed, disabled && styles.disabled]}
     >
       {icon ? <Ionicons name={icon} size={16} color={active ? fg : t.icon} /> : null}
       {label ? <Text style={[type.label, { color: fg }]}>{label}</Text> : null}
@@ -391,6 +393,7 @@ export const MIN_TOUCH = 44;
 const styles = StyleSheet.create({
   card: { borderRadius: radius.card, borderWidth: 1, padding: 16, marginBottom: 12 },
   pressed: { opacity: 0.85 },
+  disabled: { opacity: 0.4 },
   h: { marginBottom: 12, marginTop: 4 },
   section: { flexDirection: 'row', alignItems: 'center', marginTop: 12, marginBottom: 10, minHeight: MIN_TOUCH },
   sectionAction: { flexDirection: 'row', alignItems: 'center', gap: 2, minHeight: MIN_TOUCH, paddingLeft: 12 },

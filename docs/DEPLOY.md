@@ -71,6 +71,7 @@ Rules for `ADMIN_PASSWORD`:
 - At least 20 random characters. The `openssl` line above gives 44. Store it in a password manager.
 - Never reuse it, never put it in git, chat, screenshots or the app.
 - The container refuses to start if it is empty or `change-me`. `docker compose` also stops with an error if it is missing.
+- Outside Docker (`node server.js`), an unset password means `change-me`, and the dashboard then accepts sign-ins only from the server itself (localhost).
 - Anyone who can run `docker inspect` on the server can read it, so keep the `docker` group to people you trust.
 
 `.env` is in `.gitignore` and `.dockerignore`, so it is not committed and not copied into the image.

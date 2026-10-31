@@ -56,9 +56,9 @@ export function BigButton({ label, icon, onPress, tone = 'card', wide, disabled 
   );
 }
 
-export function Field({ label, value, onChange, hint, placeholder, keyboard, multiline, gurmukhi, autoFocus, error }: {
+export function Field({ label, value, onChange, hint, placeholder, keyboard, multiline, gurmukhi, autoFocus, error, maxLength }: {
   label: string; value: string; onChange: (v: string) => void; hint?: string; placeholder?: string; keyboard?: 'default' | 'phone-pad' | 'numbers-and-punctuation';
-  multiline?: boolean; gurmukhi?: boolean; autoFocus?: boolean; error?: string;
+  multiline?: boolean; gurmukhi?: boolean; autoFocus?: boolean; error?: string; maxLength?: number;
 }) {
   const look = useLook();
   const { t } = look;
@@ -73,6 +73,7 @@ export function Field({ label, value, onChange, hint, placeholder, keyboard, mul
         keyboardType={keyboard}
         multiline={multiline}
         autoFocus={autoFocus}
+        maxLength={maxLength}
         accessibilityLabel={label}
         accessibilityHint={hint}
         style={{
@@ -81,7 +82,7 @@ export function Field({ label, value, onChange, hint, placeholder, keyboard, mul
           fontFamily: gurmukhi ? fonts.gurmukhi : fonts.body, fontSize: look.fs(gurmukhi ? 18 : 16),
         }}
       />
-      {error ? <Text style={[type.small, { color: '#B3261E', fontSize: look.fs(13), lineHeight: look.fs(18), marginTop: 4 }]}>{error}</Text>
+      {error ? <Text accessibilityLiveRegion="polite" style={[type.small, { color: '#B3261E', fontSize: look.fs(13), lineHeight: look.fs(18), marginTop: 4 }]}>{error}</Text>
         : hint ? <Text style={[type.small, { color: look.sub, fontSize: look.fs(13), lineHeight: look.fs(18), marginTop: 4 }]}>{hint}</Text> : null}
     </View>
   );

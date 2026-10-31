@@ -24,7 +24,7 @@ export default function TabsLayout() {
         tabBarInactiveTintColor: t.sub,
         tabBarStyle: { backgroundColor: t.card, borderTopColor: t.line, height: 64 + Math.max(insets.bottom, 20), paddingTop: 10 },
         tabBarItemStyle: { minHeight: 44 },
-        tabBarLabelStyle: { fontFamily: fonts.medium, fontSize: 11, marginTop: 4 },
+        tabBarLabelStyle: { fontFamily: fonts.medium, fontSize: 12, marginTop: 4 },
         headerStyle: { backgroundColor: t.bg },
         headerShadowVisible: false,
         headerTintColor: t.ink,

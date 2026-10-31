@@ -16,7 +16,7 @@ export function WeekBars({ days, today }: { days: HistoryDay[]; today: string })
         const isToday = d.day === today;
         return (
           <View key={d.day} style={{ alignItems: 'center', flex: 1 }}>
-            <Text style={[type.small, { color: t.onNavySub, fontSize: 11, marginBottom: 4 }]} numberOfLines={1}>{d.count || ''}</Text>
+            <Text style={[type.small, { color: t.onNavySub, fontSize: 12, marginBottom: 4 }]} numberOfLines={1}>{d.count || ''}</Text>
             <View style={{ width: 18, height: BAR_H, borderRadius: 9, backgroundColor: 'rgba(245,239,228,0.12)', justifyContent: 'flex-end', overflow: 'hidden' }}>
               <View style={{ height: d.count > 0 ? Math.max(4, Math.round(BAR_H * pct)) : 0, borderRadius: 9, backgroundColor: d.met ? t.accent : t.accent + '73' }} />
             </View>

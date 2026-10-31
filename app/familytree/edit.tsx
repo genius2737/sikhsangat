@@ -5,7 +5,7 @@ import { Card, Screen, SectionTitle } from '@/ui';
 import { Avatar, BigButton, Choice, FamilyGate, Field, GurmukhiName, Notice, NotFound, T } from '@/familytree/components';
 import { useFamily, useLook } from '@/familytree/hooks';
 import {
-  addRelative, cleanDate, displayName, Gender, lifeYears, link, linkCandidates, nameMissing, newId, REL_GENDER, searchPeople, updatePerson, type Person, type Rel,
+  addRelative, cleanDate, dateProblem, displayName, Gender, lifeYears, link, linkCandidates, nameMissing, newId, REL_GENDER, searchPeople, updatePerson, type Person, type Rel,
 } from '@/familytree/logic';
 import { deletePhoto, pickPhoto } from '@/familytree/files';
 import { LINK_ERROR, REL_WORD, S } from '@/familytree/strings';
@@ -50,6 +50,9 @@ function Edit() {
     if (nameMissing(f)) e.name = S.needName;
     if (f.born.trim() && !cleanDate(f.born)) e.born = S.badDate;
     if (f.died.trim() && !cleanDate(f.died)) e.died = S.badDate;
+    if (!e.born && dateProblem(f.born, '') === 'future') e.born = S.futureDate;
+    if (!e.died && dateProblem('', f.died) === 'future') e.died = S.futureDate;
+    if (!e.born && !e.died && dateProblem(f.born, f.died) === 'order') e.died = S.diedBeforeBorn;
     if (Object.keys(e).length) return setErr(e);
     if (editing) {
       if (editing.photo && editing.photo !== f.photo) deletePhoto(editing.photo);
@@ -85,19 +88,19 @@ function Edit() {
       <T bold size={20} style={{ marginBottom: 12 }}>{title}</T>
       <Notice text={err.top ?? ''} bad />
 
-      <Field label={S.nameEnglish} value={f.name} onChange={set('name')} error={err.name} autoFocus={!editing} />
+      <Field label={S.nameEnglish} value={f.name} onChange={set('name')} error={err.name} autoFocus={!editing} maxLength={80} />
       <GurmukhiName value={f.gurmukhi} onChange={set('gurmukhi')} />
-      <Field label={S.nickname} value={f.nickname} onChange={set('nickname')} />
+      <Field label={S.nickname} value={f.nickname} onChange={set('nickname')} maxLength={60} />
       <Choice label={S.gender} value={f.gender} onChange={set('gender') as (v: Gender) => void}
         options={[{ value: 'm', label: S.man }, { value: 'f', label: S.woman }, { value: '', label: S.notSet }]} />
       {isChild && of && of.spouses.length ? (
         <Choice label={S.otherParent} value={other} onChange={setOther}
           options={[...of.spouses.map((s) => ({ value: s, label: displayName(tree.people[s]) || S.unknownName })), { value: '', label: S.otherParentNone }]} />
       ) : null}
-      <Field label={S.born} value={f.born} onChange={set('born')} hint={S.dateHint} keyboard="numbers-and-punctuation" error={err.born} />
-      <Field label={S.died} value={f.died} onChange={set('died')} hint={S.dateHint} keyboard="numbers-and-punctuation" error={err.died} />
-      <Field label={S.place} value={f.place} onChange={set('place')} />
-      <Field label={S.phone} value={f.phone} onChange={set('phone')} keyboard="phone-pad" />
+      <Field label={S.born} value={f.born} onChange={set('born')} hint={S.dateHint} keyboard="numbers-and-punctuation" error={err.born} maxLength={10} />
+      <Field label={S.died} value={f.died} onChange={set('died')} hint={S.dateHint} keyboard="numbers-and-punctuation" error={err.died} maxLength={10} />
+      <Field label={S.place} value={f.place} onChange={set('place')} maxLength={80} />
+      <Field label={S.phone} value={f.phone} onChange={set('phone')} keyboard="phone-pad" maxLength={30} />
 
       <T bold style={{ marginBottom: 6 }}>{S.photo}</T>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 4 }}>

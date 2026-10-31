@@ -56,3 +56,37 @@ export function pruneDays(days: Record<string, string[]>, keep = 60): Record<str
   for (const d of Object.keys(days).sort().slice(-keep)) out[d] = days[d];
   return out;
 }
+
+const num = (v: unknown) => typeof v === 'number' && Number.isFinite(v);
+
+// A saved position, or null if it is damaged. Used when loading saved reader state of any version.
+export function cleanPosition(raw: unknown): Position | null {
+  if (!raw || typeof raw !== 'object') return null;
+  const p = raw as Record<string, unknown>;
+  if (!num(p.verse) || (p.verse as number) < 0) return null;
+  const pos: Position = {
+    verse: Math.floor(p.verse as number),
+    ratio: num(p.ratio) ? Math.min(1, Math.max(0, p.ratio as number)) : 0,
+    y: num(p.y) ? Math.max(0, p.y as number) : 0,
+    at: num(p.at) ? (p.at as number) : 0,
+  };
+  if (num(p.of) && (p.of as number) > 0) pos.of = Math.floor(p.of as number);
+  if (p.done === true) pos.done = true;
+  return pos;
+}
+
+// Saved positions and "read to the end" days, keeping only entries of the right shape.
+export function cleanSaved(raw: unknown): { pos: Record<string, Position>; read: Record<string, string[]>; speed?: number } {
+  const o = raw && typeof raw === 'object' && !Array.isArray(raw) ? (raw as Record<string, unknown>) : {};
+  const pos: Record<string, Position> = {};
+  if (o.pos && typeof o.pos === 'object') {
+    for (const [k, v] of Object.entries(o.pos as Record<string, unknown>)) { const p = cleanPosition(v); if (p) pos[k] = p; }
+  }
+  const read: Record<string, string[]> = {};
+  if (o.read && typeof o.read === 'object') {
+    for (const [d, keys] of Object.entries(o.read as Record<string, unknown>)) {
+      if (/^\d{4}-\d{2}-\d{2}$/.test(d) && Array.isArray(keys)) read[d] = keys.filter((k) => typeof k === 'string');
+    }
+  }
+  return num(o.speed) && (o.speed as number) > 0 && (o.speed as number) <= 10 ? { pos, read, speed: o.speed as number } : { pos, read };
+}

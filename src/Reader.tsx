@@ -4,6 +4,7 @@ import * as Clipboard from 'expo-clipboard';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useApp } from './store';
+import { FONT_STEP, MAX_FONT, MIN_FONT, clampFont } from './settings';
 import { Button, Pill, fonts, type, useTheme } from './ui';
 import type { Verse } from './api/banidb';
 import { SPEEDS, SPEED_LABELS, markFinished, savePosition, setSpeed, useReaderState } from './readerState';
@@ -166,11 +167,12 @@ export function Reader({ id, load, header, baniId }: { id: string; load: () => P
     <View style={{ flex: 1, backgroundColor: t.reader }}>
       <View style={{ borderBottomWidth: 1, borderBottomColor: t.line, backgroundColor: t.bg }}>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingHorizontal: 16, paddingVertical: 10 }}>
-          <Pill label="A−" accessibilityLabel="Smaller text" onPress={() => setSetting('fontSize', Math.max(16, s.fontSize - 2))} />
-          <Pill label="A+" accessibilityLabel="Larger text" onPress={() => setSetting('fontSize', Math.min(48, s.fontSize + 2))} />
-          <Pill label="English" active={s.english} onPress={() => setSetting('english', !s.english)} />
-          <Pill label="Roman" active={s.translit} onPress={() => setSetting('translit', !s.translit)} />
-          <Pill label="Larivaar" active={s.larivaar} onPress={() => setSetting('larivaar', !s.larivaar)} />
+          <Pill label="A−" accessibilityLabel={`Smaller text, now ${s.fontSize}`} disabled={s.fontSize <= MIN_FONT} onPress={() => setSetting('fontSize', clampFont(s.fontSize - FONT_STEP))} />
+          <Pill label="A+" accessibilityLabel={`Larger text, now ${s.fontSize}`} disabled={s.fontSize >= MAX_FONT} onPress={() => setSetting('fontSize', clampFont(s.fontSize + FONT_STEP))} />
+          {/* A tick as well as the fill, so on and off don't rely on colour alone. */}
+          <Pill label="English" icon={s.english ? 'checkmark' : undefined} active={s.english} onPress={() => setSetting('english', !s.english)} />
+          <Pill label="Roman" icon={s.translit ? 'checkmark' : undefined} active={s.translit} onPress={() => setSetting('translit', !s.translit)} />
+          <Pill label="Larivaar" icon={s.larivaar ? 'checkmark' : undefined} active={s.larivaar} onPress={() => setSetting('larivaar', !s.larivaar)} />
           <Pill
             label={`Speed: ${SPEED_LABELS[speedIdx]}`}
             accessibilityLabel={`Auto-scroll speed ${SPEED_LABELS[speedIdx]}. Tap to change.`}
@@ -178,8 +180,8 @@ export function Reader({ id, load, header, baniId }: { id: string; load: () => P
           />
         </ScrollView>
       </View>
-      {err ? <View style={{ padding: 20 }}><Text style={[type.body, { color: t.ink, marginBottom: 12 }]}>{err}</Text><Button title="Retry" onPress={() => setAttempt((n) => n + 1)} /></View> : null}
-      {!verses && !err ? <ActivityIndicator style={{ marginTop: 40 }} color={t.icon} /> : null}
+      {err ? <View style={{ padding: 20 }} accessibilityLiveRegion="polite"><Text style={[type.body, { color: t.ink, marginBottom: 12 }]}>{err}</Text><Button title="Retry" onPress={() => setAttempt((n) => n + 1)} /></View> : null}
+      {!verses && !err ? <ActivityIndicator style={{ marginTop: 40 }} color={t.icon} accessibilityLabel="Loading" /> : null}
       <ScrollView
         ref={ref}
         scrollEventThrottle={100}

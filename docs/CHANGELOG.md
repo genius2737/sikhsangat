@@ -1,5 +1,17 @@
 # Changelog
 
+## Design and QA review (`feature/design-qa`)
+
+A review of the whole app as a UX designer, visual designer, accessibility expert, QA tester, performance engineer and privacy reviewer, with small safe fixes. Full report and the owner's decisions: `docs/DESIGN-QA-REVIEW.md`.
+
+- **Bad saved data**: every saved setting is type- and range-checked on load (text size, switches, reminder time, reading positions), and content from the server or its cache keeps the bundled copy for anything that is not a list. Tests: `npm run test:settings` (17).
+- **Text size in Settings** with a sample line, so it can be set before opening a bani. A− / A+ stop at the limits and say the current size to screen readers.
+- **Not by colour alone**: reader toggles (English, Roman, Larivaar) show a tick when on. Small labels (tab bar, overlines, week bars) are 12 instead of 11.
+- **Family tree**: a death date before the birth date, or a date still to come, is refused with a plain message; fields stop at the length that is saved.
+- **Gurdwaras**: an empty city search explains what to type; a second tap while searching does nothing.
+- **Speed**: themed components no longer re-render on every Simran tap or saved reading position.
+- **Backend**: with the default `change-me` password, sign-in works only from the server itself; the login throttle forgets old addresses.
+
 ## Kirtan Pothi (`feature/kirtan-pothi`)
 
 Find a Shabad (first letters on a Gurmukhi letter keyboard, words, Ang or raag), read it with BaniDB's translations (translator credited), and play along with Library tracks: the dashboard attaches tracks to a Shabad, and others are suggested from their titles. The sung line is highlighted when a track has word timings; otherwise there is auto-scroll and tap-a-line. My Gutka lists, Favourites and Recently read stay on the phone, and the text of saved Shabads is kept for reading offline. Behind `feat_pothi` (off by default). Notes: `docs/KIRTAN-POTHI.md`. Tests: `npm run test:pothi` (18), `backend/pothi.test.js`.

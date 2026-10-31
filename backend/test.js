@@ -462,6 +462,17 @@ function runOtherTests() {
     srv2.kill(); fs.rmSync(dir2, { recursive: true, force: true });
   }
 
+  // no ADMIN_PASSWORD: the default password signs in from this computer only
+  {
+    const dir3 = fs.mkdtempSync(path.join(os.tmpdir(), 'ss-')); const base3 = `http://localhost:${port + 2}`;
+    const env = { ...process.env, PORT: port + 2, DATA_DIR: dir3, TRUST_PROXY: '1' }; delete env.ADMIN_PASSWORD;
+    const srv3 = spawn('node', ['server.js'], { cwd: __dirname, env, stdio: 'ignore' });
+    await new Promise((res) => setTimeout(res, 1200));
+    r = await login(base3, 'change-me', '203.0.113.5'); ok(r.s === 403, 'default password: sign-in from another address refused');
+    r = await login(base3, 'change-me'); ok(r.s === 200, 'default password: sign-in on the server itself still works');
+    srv3.kill(); fs.rmSync(dir3, { recursive: true, force: true });
+  }
+
   srv.kill(); fs.rmSync(dir, { recursive: true, force: true });
   if (runOtherTests()) fail = true;
   process.exit(fail ? 1 : 0);

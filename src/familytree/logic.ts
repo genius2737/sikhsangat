@@ -61,6 +61,16 @@ export function cleanDate(v: unknown): string {
   const days = new Date(Date.UTC(y, mo, 0)).getUTCDate();
   return d >= 1 && d <= days ? s : '';
 }
+// Two cleaned dates in order, compared only as finely as both are known: 1950 is not before 1950-06.
+const before = (a: string, b: string) => { const n = Math.min(a.length, b.length); return a.slice(0, n) < b.slice(0, n); };
+// A problem with born / died that each look like real dates: a date still to come, or death before birth.
+export function dateProblem(born: string, died: string, now = new Date()): 'future' | 'order' | null {
+  const b = cleanDate(born), d = cleanDate(died);
+  const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+  if ((b && before(today, b)) || (d && before(today, d))) return 'future';
+  if (b && d && before(d, b)) return 'order';
+  return null;
+}
 export const yearOf = (d: string) => (/^\d{4}/.test(d) ? Number(d.slice(0, 4)) : null);
 const cleanGender = (v: unknown): Gender => (v === 'm' || v === 'f' ? v : '');
 const cleanPhone = (v: unknown) => str(v, 30).replace(/[^\d+\-() ]/g, '');

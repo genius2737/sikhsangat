@@ -1,6 +1,6 @@
 // Tests for src/reader/position.ts. Run: node scripts/test-reader.mjs (Node 22.6+ strips the TypeScript types).
 import assert from 'node:assert/strict';
-import { atEnd, fraction, localDay, offsetFor, positionAt, pruneDays } from '../src/reader/position.ts';
+import { atEnd, cleanPosition, cleanSaved, fraction, localDay, offsetFor, positionAt, pruneDays } from '../src/reader/position.ts';
 
 let n = 0;
 const test = (name, fn) => { fn(); n++; console.log('ok', name); };
@@ -41,6 +41,23 @@ test('localDay uses the local date', () => {
 
 test('pruneDays keeps the newest days', () => {
   assert.deepEqual(Object.keys(pruneDays({ '2026-01-03': [], '2026-01-01': [], '2026-01-02': ['a'] }, 2)), ['2026-01-02', '2026-01-03']);
+});
+
+test('cleanPosition drops damaged positions and repairs odd values', () => {
+  assert.equal(cleanPosition(null), null);
+  assert.equal(cleanPosition({ verse: 'x' }), null);
+  assert.equal(cleanPosition({ verse: -1 }), null);
+  assert.deepEqual(cleanPosition({ verse: 3.7, ratio: 5, y: -4, at: 'x', of: 0, done: 'yes' }), { verse: 3, ratio: 1, y: 0, at: 0 });
+  assert.deepEqual(cleanPosition({ verse: 2, ratio: 0.5, y: 100, at: 9, of: 40, done: true }), { verse: 2, ratio: 0.5, y: 100, at: 9, of: 40, done: true });
+});
+test('cleanSaved keeps good entries only', () => {
+  const s = cleanSaved({ pos: { 'bani:2': { verse: 1, ratio: 0, y: 0, at: 1 }, 'bani:3': 'x' }, read: { '2026-10-26': ['bani:2', 4], bad: ['x'], '2026-10-25': 'x' }, speed: 'fast' });
+  assert.deepEqual(Object.keys(s.pos), ['bani:2']);
+  assert.deepEqual(s.read, { '2026-10-26': ['bani:2'] });
+  assert.equal('speed' in s, false, 'a speed that is not a number is dropped');
+  assert.equal(cleanSaved({ speed: 1.2 }).speed, 1.2);
+  assert.deepEqual(cleanSaved(null), { pos: {}, read: {} });
+  assert.deepEqual(cleanSaved([1]), { pos: {}, read: {} });
 });
 
 console.log(`${n} tests passed`);

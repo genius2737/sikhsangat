@@ -1,5 +1,5 @@
 // Loads admin-managed content from the backend, caches it, and falls back to bundled seed data.
-import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import gurus from './data/seed/gurus.json';
 import sakhis from './data/seed/sakhis.json';
@@ -14,6 +14,7 @@ import learnPassages from './data/seed/learn_passages.json';
 import harmoniumLessons from './data/seed/harmonium_lessons.json';
 import harmoniumExercises from './data/seed/harmonium_exercises.json';
 import harmoniumMelodies from './data/seed/harmonium_melodies.json';
+import { mergeContent } from './contentMerge';
 
 // Set EXPO_PUBLIC_API_URL in .env (e.g. https://your-server.com). Empty = offline/bundled mode.
 export const API_URL = (process.env.EXPO_PUBLIC_API_URL || '').replace(/\/$/, '');
@@ -58,7 +59,7 @@ export function ContentProvider({ children }: { children: React.ReactNode }) {
       clearTimeout(timer);
       if (!r.ok) throw new Error(String(r.status));
       const data = await r.json();
-      setContent({ ...BUNDLED, ...data, config: { ...DEFAULT_CONFIG, ...(data.config || {}) } });
+      setContent(mergeContent(BUNDLED, data));
       setOnline(true);
       AsyncStorage.setItem(CACHE_KEY, JSON.stringify(data)).catch(() => {});
     } catch {
@@ -68,7 +69,7 @@ export function ContentProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     AsyncStorage.getItem(CACHE_KEY)
-      .then((s) => { if (s) { const d = JSON.parse(s); setContent({ ...BUNDLED, ...d, config: { ...DEFAULT_CONFIG, ...(d.config || {}) } }); } })
+      .then((s) => { if (s) setContent(mergeContent(BUNDLED, JSON.parse(s))); })
       .catch(() => {})
       .finally(refresh);
     const id = setInterval(refresh, REFRESH_MS);
@@ -76,6 +77,7 @@ export function ContentProvider({ children }: { children: React.ReactNode }) {
   }, [refresh]);
 
   const on = useCallback((f: string) => (content.config['feat_' + f] ?? 'on') !== 'off', [content]);
-  return <C.Provider value={{ content, refresh, online, on }}>{children}</C.Provider>;
+  const value = useMemo(() => ({ content, refresh, online, on }), [content, refresh, online, on]);
+  return <C.Provider value={value}>{children}</C.Provider>;
 }
 export const useContent = () => useContext(C);

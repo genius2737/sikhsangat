@@ -1,11 +1,12 @@
 import React, { useEffect, useState } from 'react';
 import { Alert, Pressable, Switch, Text, TextInput, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { Button, Card, H, MIN_TOUCH, P, Pill, Row, Screen, useTheme, type } from '@/ui';
+import { Button, Card, fonts, H, MIN_TOUCH, P, Pill, Row, Screen, useTheme, type } from '@/ui';
 import { useApp } from '@/store';
 import { useContent, API_URL } from '@/content';
 import { clearReaderState } from '@/readerState';
 import { GOALS } from '@/simran/logic';
+import { DEFAULT_SETTINGS, FONT_STEP, MAX_FONT, MIN_FONT, clampFont } from '@/settings';
 import { DEFAULT_AMRIT_MESSAGE, MESSAGE_MAX, formatTime, openSystemSettings, permissionHelp, sendTestNotification, useReminders, type Permission } from '@/notifications';
 
 function Toggle({ label, value, onChange }: { label: string; value: boolean; onChange: (v: boolean) => void }) {
@@ -105,9 +106,33 @@ function ReminderSettings() {
           accessibilityLabel="Amrit Vela reminder message"
           style={[type.body, { color: t.ink, minHeight: MIN_TOUCH, borderWidth: 1, borderColor: t.line, borderRadius: 12, paddingHorizontal: 12, paddingVertical: 10, marginTop: 6 }]}
         />
-        <P muted style={{ fontSize: 12, marginTop: 6 }}>Leave empty to use the message shown.</P>
+        <P muted style={{ fontSize: 13, marginTop: 6 }}>Leave empty to use the message shown.</P>
       </Card>
     </>
+  );
+}
+
+// Gurbani text size, the same setting as A− / A+ in the reader, with a sample line so the size can be judged here.
+function TextSize() {
+  const t = useTheme();
+  const { state, setSetting } = useApp();
+  const size = state.settings.fontSize;
+  const by = (d: number) => setSetting('fontSize', clampFont(size + d));
+  return (
+    <Card>
+      <Text style={[type.label, { color: t.ink }]}>Gurbani text size</Text>
+      <Text
+        accessibilityLabel={`Sample text at size ${size}`}
+        style={{ color: t.ink, fontFamily: fonts.gurmukhiBold, fontSize: size, lineHeight: Math.round(size * 1.75), marginVertical: 8 }}
+      >
+        ਵਾਹਿਗੁਰੂ
+      </Text>
+      <Row>
+        <Pill label="A−" accessibilityLabel={`Smaller text, now ${size}`} disabled={size <= MIN_FONT} onPress={() => by(-FONT_STEP)} />
+        <Pill label="A+" accessibilityLabel={`Larger text, now ${size}`} disabled={size >= MAX_FONT} onPress={() => by(FONT_STEP)} />
+        {size !== DEFAULT_SETTINGS.fontSize ? <Pill label="Reset" onPress={() => setSetting('fontSize', DEFAULT_SETTINGS.fontSize)} /> : null}
+      </Row>
+    </Card>
   );
 }
 
@@ -127,6 +152,7 @@ export default function Settings() {
   return (
     <Screen>
       <H>Reading</H>
+      <TextSize />
       <Card>
         <Toggle label="English translation" value={s.english} onChange={(v) => setSetting('english', v)} />
         <Toggle label="Roman transliteration" value={s.translit} onChange={(v) => setSetting('translit', v)} />
@@ -134,7 +160,7 @@ export default function Settings() {
       </Card>
       <Card onPress={() => confirmResetReading(clearProgress)} accessibilityLabel="Reset reading progress">
         <P>Reset reading progress</P>
-        <P muted style={{ fontSize: 12 }}>Start every bani and Ang from the beginning.</P>
+        <P muted style={{ fontSize: 13 }}>Start every bani and Ang from the beginning.</P>
       </Card>
       <H>Appearance</H>
       <Card><Toggle label="Dark mode" value={s.dark} onChange={(v) => setSetting('dark', v)} /></Card>
@@ -146,7 +172,7 @@ export default function Settings() {
       <Card onPress={refresh}>
         <P>{API_URL ? (online ? 'Connected. Tap to refresh.' : 'Server unreachable. Using saved content. Tap to retry.') : 'No server configured. Using built-in content.'}</P>
       </Card>
-      <P muted style={{ fontSize: 12, marginTop: 16 }}>Gurbani text from BaniDB. Gurdwara data © OpenStreetMap contributors.</P>
+      <P muted style={{ fontSize: 13, marginTop: 16 }}>Gurbani text from BaniDB. Gurdwara data © OpenStreetMap contributors.</P>
     </Screen>
   );
 }
