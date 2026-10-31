@@ -15,6 +15,7 @@ import {
 import { adaptNow, useAdapt } from '@/learn/adaptStore';
 import { GameButton, LText } from '@/learn/components';
 import { GamesGate } from '@/learn/screens';
+import { GameIntroVoice } from '@/voice/components';
 
 export default function PlayScreen() {
   return <GamesGate><Play /></GamesGate>;
@@ -146,6 +147,7 @@ function Play() {
               {TIERS[tier].name}{pool ? ` · ${openNow} of ${pool.keys.length} ${pool.label} · ${masteredIn(adapt.state, pool.keys)} mastered` : ''}
             </Text>
           </View>
+          {game ? <GameIntroVoice game={game} /> : null}
           <Round
             key={round}
             questions={questions}

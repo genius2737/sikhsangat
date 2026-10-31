@@ -1,0 +1,165 @@
+// Voice Tutor on screen: the bar in each step (Play and Pause, Repeat, speed, Auto-read, the words being said with
+// the current sentence lit), the note when the phone has no Hindi voice, and Hear it for human recordings.
+// Each screen adds one small piece from here, so the shared screens change very little.
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { Platform, Text, View } from 'react-native';
+import { router } from 'expo-router';
+import { createAudioPlayer, type AudioPlayer } from 'expo-audio';
+import { Button, Card, Pill, type, useTheme } from '@/ui';
+import type { CourseStep } from '@/harmonium/course';
+import { SWARA_PA } from '@/harmonium/course';
+import { MIDDLE_SA } from '@/harmonium/logic';
+import type { Page, StepSpec } from '@/data/course';
+import { LETTERS, NUKTA_LETTERS, SIGNS, VOWELS } from '@/data/gurmukhi';
+import { GAMES } from '@/learn/logic';
+import type { CoachNote } from '@/learn/coach';
+import * as V from './scripts';
+import {
+  clipList, coachLines, gameIntro, harmoniumLearn, harmoniumPrompt, harmoniumRecap, harmoniumSlip, harmoniumTry, LANGS, pageClips, punjabiPage,
+  sargamClips, type Clip, type Item,
+} from './logic';
+import { useVoice, type Voice } from './engine';
+import { hasRecording, RECORDINGS } from './recordings';
+import { claim } from './store';
+
+export const CLIPS: Clip[] = clipList({ letters: LETTERS, vowels: VOWELS, signs: SIGNS, nukta: NUKTA_LETTERS, swara: SWARA_PA });
+const NO_ITEMS: Item[] = [];
+
+// ---------- the bar ----------
+export function VoiceBar({ voice, clips = [], scale = 1 }: { voice: Voice; clips?: Clip[]; scale?: number }) {
+  const t = useTheme();
+  const { feature, active, prefs, setPrefs, q, status, playPause, again, waiting } = voice;
+  const heard = clips.filter((c) => hasRecording(c.file));
+  if (!feature) return null;
+  if (!active) {
+    return (
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 10, alignItems: 'center' }}>
+        <Pill label="Voice Tutor (हिंदी)" icon="volume-medium" onPress={() => setPrefs({ on: true })} accessibilityLabel="Turn on the Voice Tutor. It reads each step aloud in Hindi or Indian English." />
+        {heard.map((c) => <HearClip key={c.file} clip={c} />)}
+      </View>
+    );
+  }
+  const lang = LANGS.find((l) => l.id === prefs.lang)!;
+  const playing = q.status === 'playing';
+  const hindi = prefs.lang === 'hi-IN';
+  return (
+    <Card tone="sand" style={{ marginTop: 12 }}>
+      <Text style={[type.overline, { color: t.ink }]}>{`VOICE TUTOR · ${lang.native.toUpperCase()}`}</Text>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 8 }}>
+        <Pill label={playing ? 'Pause' : 'Play'} icon={playing ? 'pause' : 'play'} active={playing} onPress={playPause} disabled={!voice.allowed || !q.items.length}
+          accessibilityLabel={playing ? 'Pause the voice' : 'Play: read this aloud'} />
+        <Pill label="Repeat" icon="refresh" onPress={again} disabled={!voice.allowed || !q.items.length} accessibilityLabel="Read it again from the start" />
+        <Pill label="Slow" icon="speedometer-outline" active={prefs.speed === 'slow'} onPress={() => setPrefs({ speed: prefs.speed === 'slow' ? 'normal' : 'slow' })}
+          accessibilityLabel={prefs.speed === 'slow' ? 'Speed: slow. Tap for normal speed' : 'Speed: normal. Tap for slow speed'} />
+        <Pill label="Auto-read" icon="reader-outline" active={prefs.auto} onPress={() => setPrefs({ auto: !prefs.auto })}
+          accessibilityLabel={prefs.auto ? 'Auto-read is on: each step is read by itself, then the voice waits for you' : 'Auto-read is off'} />
+        <Pill label="Settings" icon="settings-outline" onPress={() => router.push('/voice')} accessibilityLabel="Voice Tutor settings: language and more" />
+        <Pill label="Off" icon="volume-mute" onPress={() => setPrefs({ on: false })} accessibilityLabel="Turn off the Voice Tutor" />
+      </View>
+      {status === 'missing' ? <NoVoiceNote lang={prefs.lang} onEnglish={() => setPrefs({ lang: 'en-IN' })} /> : null}
+      {waiting ? <Text style={[type.small, { color: t.sub, marginTop: 8 }]}>{waiting === 'mic' ? 'The voice waits while Listen to me is listening.' : 'The voice waits while the harmonium plays.'}</Text> : null}
+      <Transcript items={q.items} at={q.at} lit={playing} scale={scale} />
+      {heard.length ? <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 10 }}>{heard.map((c) => <HearClip key={c.file} clip={c} />)}</View> : null}
+      {hindi ? <Text style={[type.small, { color: t.sub, marginTop: 8 }]}>{`Hindi words: ${V.HI_REVIEW}.`}</Text> : null}
+    </Card>
+  );
+}
+
+// The words being said, one sentence per line; the one being spoken is lit, those already said are lighter.
+function Transcript({ items, at, lit, scale }: { items: Item[]; at: number; lit: boolean; scale: number }) {
+  const t = useTheme();
+  if (!items.length) return null;
+  return (
+    <View style={{ marginTop: 10, gap: 4 }}>
+      {items.map((it, i) => {
+        const now = i === at && lit;
+        return (
+          <Text key={i} accessibilityState={{ selected: now }}
+            style={[type.body, { color: now ? t.onAccent : t.ink, opacity: i < at && !now ? 0.6 : 1, backgroundColor: now ? t.accent : 'transparent', borderRadius: 8, paddingHorizontal: 6, paddingVertical: 2, fontSize: 17 * scale, lineHeight: 27 * scale, fontWeight: it.kind === 'next' ? '700' : '400' }]}>
+            {it.text}
+          </Text>
+        );
+      })}
+    </View>
+  );
+}
+
+export function NoVoiceNote({ lang, onEnglish }: { lang: string; onEnglish?: () => void }) {
+  const t = useTheme();
+  if (lang !== 'hi-IN') return <Text style={[type.small, { color: t.ink, marginTop: 8 }]}>{V.NO_ENGLISH_VOICE}</Text>;
+  const N = V.NO_HINDI_VOICE;
+  return (
+    <View style={{ marginTop: 10, padding: 10, borderRadius: 12, backgroundColor: t.card, gap: 4 }}>
+      <Text style={[type.bodyStrong, { color: t.ink }]}>{N.hi}</Text>
+      <Text style={[type.body, { color: t.ink }]}>{N.en}</Text>
+      <Text style={[type.small, { color: t.sub }]}>{Platform.OS === 'ios' ? N.ios : N.android}</Text>
+      <Text style={[type.small, { color: t.sub }]}>{N.other}</Text>
+      {onEnglish ? <View style={{ marginTop: 6 }}><Button title="Use Indian English" tone="ghost" icon="language" onPress={onEnglish} /></View> : null}
+    </View>
+  );
+}
+
+// ---------- Hear it: a person's own recording, only when the file exists ----------
+export function HearClip({ clip }: { clip: Clip }) {
+  const player = useRef<AudioPlayer | null>(null);
+  useEffect(() => () => { player.current?.remove(); player.current = null; }, []);
+  if (!hasRecording(clip.file)) return null;
+  const play = () => {
+    try {
+      claim('recording'); // the tutor's voice pauses while the recording plays
+      player.current?.remove();
+      player.current = createAudioPlayer(RECORDINGS[clip.file]);
+      player.current.play();
+    } catch { /* a missing native module on an old build: nothing plays */ }
+  };
+  return <Pill label={`Hear it: ${clip.gurmukhi}`} icon="ear-outline" onPress={play} accessibilityLabel={`Hear it, recorded by a Punjabi speaker: ${clip.say}`} />;
+}
+
+// ---------- one piece per screen ----------
+// Learn Punjabi: one page of a course step.
+export function LearnPageVoice({ step, index, page, last, scale }: { step: StepSpec; index: number; page: Page; last: boolean; scale?: number }) {
+  const voice = useVoice(`learn:${step.id}:${index}`, (lang) => punjabiPage(step, index, page, last, lang, V, LETTERS));
+  const clips = useMemo(() => pageClips(step, index, page, CLIPS), [step, index, page]);
+  return <VoiceBar voice={voice} clips={clips} scale={scale} />;
+}
+// Learn Punjabi: a game's intro, when it opens.
+export function GameIntroVoice({ game }: { game: string }) {
+  const g = GAMES.find((y) => y.id === game);
+  const voice = useVoice(`game:${game}`, (lang) => (g ? gameIntro(g.id, g.title, g.about, lang, V) : NO_ITEMS));
+  return <View style={{ marginBottom: 12 }}><VoiceBar voice={voice} /></View>;
+}
+// Learn Punjabi: the coach's hint after a miss. Only a short line, shown when the tutor is on.
+export function CoachVoice({ note }: { note: CoachNote }) {
+  const key = `${note.focus}:${note.why}:${note.showMe}:${!!note.big}`;
+  const voice = useVoice(`coach:${key}`, (lang) => coachLines(note, lang, V));
+  return voice.active ? <VoiceBar voice={voice} /> : null;
+}
+
+// Learn Harmonium, Start here: the step's voice. The step screen tells it the phase, where the learner is, the slips
+// and whether the app is playing; it tells the step screen when a key goes down or up (the voice waits for notes).
+export function useHarmoniumVoice(step: CourseStep, last: boolean, phase: 'learn' | 'try' | 'recap', at: number, targets: (number | string)[], slips: number, listening: boolean) {
+  const [held, setHeld] = useState(0);
+  const build = (lang: 'hi-IN' | 'en-IN') => {
+    if (phase === 'learn') return harmoniumLearn(step, lang, V);
+    if (phase === 'recap') return harmoniumRecap(step, last, lang, V);
+    const first = harmoniumPrompt(step, targets[0], 0, targets.length, MIDDLE_SA, lang, V, partLabel(targets[0]));
+    return [...harmoniumTry(step, lang, V), ...(first ? [first] : [])];
+  };
+  const voice = useVoice(`harmonium:${step.id}:${phase}`, build, { note: held > 0, listen: listening });
+  const lang = voice.prefs.lang;
+  // As the learner goes: the next thing to do, and after a slip, kind words and the key again.
+  const seen = useRef({ at, slips });
+  useEffect(() => {
+    const before = seen.current;
+    seen.current = { at, slips };
+    if (phase !== 'try') return;
+    if (at !== before.at && at > 0) voice.prompt(harmoniumPrompt(step, targets[at], at, targets.length, MIDDLE_SA, lang, V, partLabel(targets[at])));
+    else if (slips > before.slips && typeof targets[at] === 'number') voice.prompt(harmoniumSlip(targets[at] as number, MIDDLE_SA, lang, V));
+  }, [at, slips]); // eslint-disable-line react-hooks/exhaustive-deps
+  const down = () => { setHeld((n) => n + 1); voice.acted(); };
+  const up = () => setHeld((n) => Math.max(0, n - 1));
+  const clips = useMemo(() => sargamClips(step.pa, SWARA_PA, CLIPS), [step]);
+  return { voice, down, up, clips };
+}
+const PART_LABEL: Record<string, string> = { bellows: 'bellows', keys: 'keys', stops: 'stops', drone: 'drone stops' };
+const partLabel = (t: number | string | undefined) => (typeof t === 'string' ? PART_LABEL[t] : undefined);

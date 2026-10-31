@@ -1,5 +1,9 @@
 # Changelog
 
+## Voice Tutor (`feature/voice-tutor`)
+
+An optional voice that reads each step aloud in Learn Harmonium (Start here) and Learn Punjabi (course pages, game intros, coach hints), with the words on screen and the spoken sentence lit. Free, on the phone's own voice (`expo-speech`); nothing downloaded or stored on the server. Hindi (hi-IN) first, Indian English second, remembered on the phone; a note in Hindi and English when the phone has no Hindi voice. Play and Pause, Repeat, slow or normal speed, Auto-read (reads, says what to do next, then waits). Stops when the screen closes, waits while a harmonium note plays, never speaks over Listen to me. Gurbani and sacred words are never read by text-to-speech. Hear it shows only for human recordings in `assets/voice/` (none yet); `docs/VOICE-RECORDING-LIST.md` lists the 190 clips to record. Behind `feat_voice` (off by default); Hindi text marked needs-review. Notes: `docs/VOICE-TUTOR.md`. Tests: `npm run test:voice` (31).
+
 ## Positive Words (Chardi Kala) (`feature/affirmations`)
 
 An original affirmation player behind `feat_affirmations` (off by default). Pick a theme (calm, confidence, gratitude, health, focus, sleep, courage) and short, kind lines show one at a time with a gentle fade; speed, text size, colours and dark mode can be changed. Optional sound: the phone's voice, your own recorded voice (kept in the app's private storage) and a Library track as background sound (streamed from its link, never stored). Loop, shuffle, sleep timer, keep-screen-on, daily reminder. Write, order and save your own lists on the phone. Modes: Normal, Whisper (with an audible minimum) and an optional, clearly labelled Experimental Silent mode that is off by default. 100 original affirmations; Punjabi versions marked needs-review. No Gurbani is looped. Notes: `docs/AFFIRMATIONS.md`. Tests: `npm run test:affirmations` (22).

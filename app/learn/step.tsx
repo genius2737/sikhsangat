@@ -9,6 +9,7 @@ import { Round, RoundResult } from '@/learn/games';
 import { checkResult, courseGames, GAMES, stepCheck, stepOpen, stepPages } from '@/learn/logic';
 import { GamesGate } from '@/learn/screens';
 import { MissedCard } from '@/learn/CoachCard';
+import { LearnPageVoice } from '@/voice/components';
 
 // One step of the course (?n=0 is step 1): its pages with Back, Repeat and Next, then a quick check,
 // then Play a game with only what has been learned so far.
@@ -139,6 +140,7 @@ function Step() {
               </View>
             ) : null}
           </View>
+          <LearnPageVoice step={step} index={page} page={pg} last={page === pages.length - 1} scale={s} />
           <View style={{ flexDirection: 'row', gap: 10, marginTop: 14 }}>
             <View style={{ flex: 1 }}><GameButton title="Back" icon="arrow-back" onPress={() => (page === 0 ? router.back() : go(page - 1))} x={x} /></View>
             <View style={{ flex: 1 }}><GameButton title="Repeat" icon="refresh" onPress={() => { go(0); if (pages[0].say) speech.speak(pages[0].say); }} x={x} disabled={page === 0 && !(pages[0].say && speech.available)} /></View>

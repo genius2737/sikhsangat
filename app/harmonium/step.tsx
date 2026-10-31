@@ -12,6 +12,7 @@ import {
 } from '@/harmonium/logic';
 import { PlayingScreen, useKeySound } from '@/harmonium/screens';
 import { big, CheckList, Gurmukhi, HarmoniumDrawing, KeyDrawing, PumpPad, useDemo, WordsBox } from '@/harmonium/tutor';
+import { useHarmoniumVoice, VoiceBar } from '@/voice/components';
 
 // One numbered step of Start here: learn (explanation, drawing, Listen), Now you try (the next key glows, gentle
 // hints, never a fail screen), then a one-line recap. Back, Repeat and Quick reminder are on every step.
@@ -62,6 +63,7 @@ function StepBody({ step, n }: { step: CourseStep; n: number }) {
   const chapter = CHAPTERS.find((c) => c.code === step.chapter);
   const words = GLOSSARY.filter((g) => step.words.includes(g.id));
   const prev = COURSE[n - 2], next = COURSE[n];
+  const hv = useHarmoniumVoice(step, !next, phase, tutor.i, targets, tutor.slips, demo.playing);
 
   const restart = useCallback(() => {
     demo.stop();
@@ -99,7 +101,7 @@ function StepBody({ step, n }: { step: CourseStep; n: number }) {
   useEffect(() => {
     if (showing && !demo.playing) { setShowing(false); coach.retry(); }
   }, [showing, demo.playing, coach]);
-  const onDown = useCallback((k: number) => { sound.down(k); hit(k); }, [sound, hit]);
+  const onDown = useCallback((k: number) => { sound.down(k); hit(k); hv.down(); }, [sound, hit, hv]);
 
   const want = phase === 'try' ? targets[tutor.i] : undefined;
   const lit = demo.now?.length ? demo.now : typeof want === 'number' && !dim ? [want] : [];
@@ -122,6 +124,7 @@ function StepBody({ step, n }: { step: CourseStep; n: number }) {
           <WordsBox title="WORDS IN THIS STEP" terms={GLOSSARY.filter((g) => step.words.includes(g.id))} x={x} link />
         </Card>
       ) : null}
+      <VoiceBar voice={hv.voice} clips={hv.clips} scale={Math.min(x.textScale, 1.45)} />
 
       {phase === 'learn' ? (
         <>
@@ -182,7 +185,7 @@ function StepBody({ step, n }: { step: CourseStep; n: number }) {
       {step.tools?.includes('metronome') ? <Metronome x={x} showTaal={false} /> : null}
     </>
   );
-  if (keysStep) return <PlayingScreen title={`Step ${n}`} lit={lit} onDown={onDown} onUp={sound.up}>{body}</PlayingScreen>;
+  if (keysStep) return <PlayingScreen title={`Step ${n}`} lit={lit} onDown={onDown} onUp={(k) => { sound.up(k); hv.up(); }}>{body}</PlayingScreen>;
   return <PlainStep title={`Step ${n}`}>{body}</PlainStep>;
 }
 

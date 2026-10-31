@@ -11,6 +11,7 @@ import {
 import { makeStore } from './hooks';
 import { askMic, canOpenSettings, MicStream } from './mic';
 import { big } from './tutor';
+import { setMicOn } from '@/voice/store';
 
 // ---------- Practice what I missed: saved on this phone only ----------
 export const MISSES_KEY = 'sangat-saathi:harmonium:misses:v1';
@@ -87,6 +88,8 @@ export function ListenToMe({ target, shift, paused, onHeard, x, free }: {
   const now = useRef({ target, shift, paused, onHeard });
   now.current = { target, shift, paused, onHeard };
   useEffect(() => { listening.current = START_LISTENING; }, [target]);
+  // The Voice Tutor never speaks while the microphone listens.
+  useEffect(() => { setMicOn(phase === 'on'); return () => setMicOn(false); }, [phase]);
 
   const onPitch = useCallback((p: Pitch | null) => {
     const { target: want, shift: sa, paused: hold, onHeard: heard } = now.current;

@@ -8,6 +8,7 @@ import { COURSE } from '@/data/course';
 import { Experience, knownUnits } from './logic';
 import { GameButton, HearIt, LText } from './components';
 import { useLook } from './hooks';
+import { CoachVoice } from '@/voice/components';
 
 type Speech = { available: boolean; speak: (s: string) => void };
 
@@ -52,6 +53,7 @@ export function CoachCard({ note, x, speech, shown, onShowMe }: { note: CoachNot
       ) : null}
       {shown ? <LText x={x} bold>{note.show}</LText> : note.showMe && x.hints ? <GameButton title="Show me" icon="eye-outline" tone="accent" onPress={onShowMe} x={x} /> : null}
       <LText x={x} muted>{note.cheer}</LText>
+      <CoachVoice note={note} />
     </View>
   );
 }
