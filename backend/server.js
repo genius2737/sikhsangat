@@ -225,6 +225,7 @@ const CONFIG_FIELDS = [
   { key: 'feat_harmonium', label: 'Feature: Learn Harmonium', type: 'select', options: ['on', 'off'] },
   { key: 'feat_familytree', label: 'Feature: Family tree (kept on the phone only)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_pothi', label: 'Feature: Kirtan Pothi (find a Shabad, read along with its kirtan)', type: 'select', options: ['on', 'off'] },
+  { key: 'feat_affirmations', label: 'Feature: Positive Words (Chardi Kala affirmations)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_accounts', label: 'Feature: Save my progress online (optional accounts)', type: 'select', options: ['on', 'off'] },
 ];
 // MVP: only these features are on by default. Each other feature is enabled when its branch is merged.

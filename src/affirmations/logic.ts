@@ -1,0 +1,386 @@
+// Positive Words (Chardi Kala): pure helpers, no React and no native modules, so they run under plain Node tests.
+// Our own design, wording and code. Everything the person makes (lists, recordings, choices) stays on the phone.
+//
+// How playing works: a list of short affirmations is shown one at a time. Each one stays on screen for a time set by the
+// speed (longer lines get a little more). Where we are is worked out from the time that has passed (positionAt), so a
+// late timer, a locked screen or the app going to the background never puts the words and the voice out of step.
+//
+// Sound is optional. The voice reads the same words that are on screen; a background sound is a Library track streamed
+// from its own link. The three modes only change volumes (mix): nothing here makes tones, and every volume is capped.
+
+export const THEMES = ['calm', 'confidence', 'gratitude', 'health', 'focus', 'sleep', 'courage'] as const;
+export type ThemeId = (typeof THEMES)[number];
+export const isTheme = (v: unknown): v is ThemeId => typeof v === 'string' && (THEMES as readonly string[]).includes(v);
+
+// A built-in line. pa is our own Punjabi version, waiting for a Punjabi speaker to check it.
+export type Affirmation = { id: string; theme: ThemeId; en: string; pa: string; paStatus: 'needs-review' | 'reviewed' };
+// A line the person wrote, in one of their lists.
+export type MyItem = { id: string; text: string };
+export type MyList = { id: string; name: string; items: MyItem[] };
+// What is playing: one theme, or one of the person's lists.
+export type Source = { kind: 'theme'; theme: ThemeId } | { kind: 'list'; id: string };
+// One line as the player sees it.
+export type Line = { id: string; text: string; pa: string };
+
+export const SPEEDS = { slow: 10000, normal: 7000, quick: 4500 } as const;
+export type Speed = keyof typeof SPEEDS;
+export const MODES = ['normal', 'whisper', 'silent'] as const;
+export type Mode = (typeof MODES)[number];
+export const VOICES = ['off', 'phone', 'mine'] as const;
+export type Voice = (typeof VOICES)[number];
+export const SLEEP_OPTIONS = [0, 10, 20, 30, 45, 60] as const;
+export const TEXT_MIN = 20;
+export const TEXT_MAX = 56;
+export const TEXT_STEP = 4;
+export const TEXT_DEFAULT = 32;
+export const MAX_LISTS = 30;
+export const MAX_ITEMS = 100;
+export const MAX_TEXT = 140;
+export const MAX_NAME = 40;
+
+// ---------- volumes ----------
+// No volume we set is ever above SAFE_MAX (80% of the phone's own volume), in any mode.
+export const SAFE_MAX = 0.8;
+// Whisper: the voice sits under the background sound, but never below this, so it can be heard when listened for.
+export const WHISPER_MIN = 0.15;
+export const WHISPER_RATIO = 0.4;
+// Silent (experimental, chosen deliberately): the voice is played very quietly under the background sound, which is
+// itself kept at a low level. It is ordinary speech at a low volume: no ultrasonic or other special tones, ever.
+export const SILENT_VOICE = 0.02;
+export const SILENT_BG_MAX = 0.5;
+export const VOLUME_STEP = 0.1;
+
+const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
+const round2 = (v: number) => Math.round(v * 100) / 100;
+const vol = (v: unknown, fallback: number) => (typeof v === 'number' && Number.isFinite(v) ? round2(clamp(v, 0, SAFE_MAX)) : fallback);
+
+export type BgTrack = { key: string; title: string; url: string; credit: string };
+export type Reminder = { enabled: boolean; hour: number; minute: number };
+export type Prefs = {
+  speed: Speed; textSize: number; scheme: SchemeId; dark: boolean; showPunjabi: boolean;
+  shuffle: boolean; loop: boolean;
+  voice: Voice; voiceVolume: number;
+  bg: BgTrack | null; bgVolume: number;
+  mode: Mode; silentUnlocked: boolean; // Silent shows up only after the person turns it on, on purpose
+  sleepMinutes: number; keepAwake: boolean;
+  reminder: Reminder;
+  noteSeen: boolean; // the first-use note was read and accepted
+};
+
+// The mode actually in use: Silent only when it was turned on deliberately and there is a sound to sit under.
+export function effectiveMode(p: Pick<Prefs, 'mode' | 'silentUnlocked' | 'bg'>): Mode {
+  if (p.mode === 'silent') return p.silentUnlocked && p.bg ? 'silent' : 'normal';
+  return p.mode;
+}
+
+// The two volumes the players get. voice is 0 when the voice is off; bg is 0 without a background sound.
+export function mix(p: Pick<Prefs, 'mode' | 'silentUnlocked' | 'bg' | 'voice' | 'voiceVolume' | 'bgVolume'>): { voice: number; bg: number; mode: Mode } {
+  const mode = effectiveMode(p);
+  const wantVoice = p.voice !== 'off';
+  let bg = p.bg ? clamp(p.bgVolume, 0, SAFE_MAX) : 0;
+  let voice = wantVoice ? clamp(p.voiceVolume, 0, SAFE_MAX) : 0;
+  if (mode === 'whisper' && wantVoice) {
+    const under = bg > 0 ? bg * WHISPER_RATIO : voice * WHISPER_RATIO;
+    voice = clamp(Math.min(voice, under), WHISPER_MIN, SAFE_MAX);
+  }
+  if (mode === 'silent') {
+    bg = Math.min(bg, SILENT_BG_MAX);
+    voice = wantVoice ? SILENT_VOICE : 0;
+  }
+  return { voice: round2(voice), bg: round2(bg), mode };
+}
+
+export const percent = (v: number) => `${Math.round(v * 100)}%`;
+export const stepVolume = (v: number, dir: 1 | -1) => round2(clamp(v + dir * VOLUME_STEP, 0, SAFE_MAX));
+
+// ---------- timing ----------
+// How long one line stays: the speed's time, or more for a long line (about half a second a word, plus a pause),
+// so the voice always has time to finish before the next line.
+export function durationFor(text: string, speed: Speed): number {
+  const words = text.trim().split(/\s+/).filter(Boolean).length;
+  return Math.max(SPEEDS[speed] ?? SPEEDS.normal, words * 500 + 2000);
+}
+
+// Fades in and out take this long. In Silent mode a line is shown briefly (a soft "flash") and then the screen rests,
+// but never shorter than FLASH_MS: nothing on screen ever blinks quickly.
+export const FADE_MS = 600;
+export const FLASH_MS = 1500;
+export function visibleFor(mode: Mode, duration: number): number {
+  return mode === 'silent' ? Math.min(duration, FLASH_MS + 2 * FADE_MS) : duration;
+}
+
+export type Position = { index: number; round: number; into: number; done: boolean };
+// Where the player is after `elapsed` ms, with each line taking durations[i]. Without loop it stops after one pass.
+export function positionAt(durations: number[], elapsed: number, loop: boolean): Position {
+  const total = durations.reduce((a, b) => a + b, 0);
+  if (!durations.length || total <= 0) return { index: 0, round: 0, into: 0, done: true };
+  const t = Math.max(0, elapsed);
+  if (!loop && t >= total) return { index: durations.length - 1, round: 0, into: durations[durations.length - 1], done: true };
+  const round = Math.floor(t / total);
+  let rest = t - round * total;
+  for (let i = 0; i < durations.length; i++) {
+    if (rest < durations[i]) return { index: i, round, into: rest, done: false };
+    rest -= durations[i];
+  }
+  return { index: durations.length - 1, round, into: 0, done: false };
+}
+// The elapsed time at which line `index` of the given round starts (for next / previous).
+export function startOf(durations: number[], index: number, round = 0): number {
+  const total = durations.reduce((a, b) => a + b, 0);
+  const i = clamp(index, 0, Math.max(0, durations.length - 1));
+  return round * total + durations.slice(0, i).reduce((a, b) => a + b, 0);
+}
+
+// A fixed shuffle for a seed (the same seed always gives the same order), so each round has its own order and going
+// back a line never jumps somewhere unexpected.
+export function shuffled<T>(items: T[], seed: number): T[] {
+  const out = items.slice();
+  let s = (Math.floor(seed) >>> 0) || 1;
+  const rnd = () => { s ^= s << 13; s >>>= 0; s ^= s >>> 17; s ^= s << 5; s >>>= 0; return s / 4294967296; };
+  for (let i = out.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [out[i], out[j]] = [out[j], out[i]]; }
+  return out;
+}
+export const orderFor = <T>(lines: T[], shuffle: boolean, seed: number, round: number) => (shuffle ? shuffled(lines, seed + round * 7919) : lines);
+
+// The line showing `elapsed` ms after pressing play. Every round has the same length whatever the order, so the round
+// is found first and then that round's order (shuffled per round when asked). start is when this line began, so
+// next is start + duration and previous is the line playing just before start.
+export type Located<T> = { line: T | null; index: number; round: number; into: number; duration: number; start: number; done: boolean; order: T[] };
+export function locate<T extends { text: string }>(lines: T[], o: { speed: Speed; shuffle: boolean; loop: boolean; seed: number }, elapsed: number): Located<T> {
+  const total = lines.reduce((a, l) => a + durationFor(l.text, o.speed), 0);
+  if (!lines.length || total <= 0) return { line: null, index: 0, round: 0, into: 0, duration: 0, start: 0, done: true, order: [] };
+  const t = Math.max(0, elapsed);
+  const round = o.loop ? Math.floor(t / total) : 0;
+  const order = orderFor(lines, o.shuffle, o.seed, round);
+  const durations = order.map((l) => durationFor(l.text, o.speed));
+  const p = positionAt(durations, t - round * total, false);
+  const start = round * total + startOf(durations, p.index);
+  return { line: order[p.index], index: p.index, round, into: p.into, duration: durations[p.index], start, done: !o.loop && p.done, order };
+}
+
+// The sleep timer: true once the chosen minutes of playing have passed.
+export const sleepDue = (sleepMinutes: number, playedMs: number) => sleepMinutes > 0 && playedMs >= sleepMinutes * 60000;
+export function remaining(ms: number) {
+  const s = Math.max(0, Math.ceil(ms / 1000));
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+}
+
+// ---------- what is shown and spoken ----------
+// Gurbani is read with respect in the Reader; it is never looped here as affirmation text. Lines with its verse
+// marks (॥), the Mool Mantar's opening (ੴ) or the Gurmantar are not accepted in a list (Simran is the place for Naam).
+const GURBANI_MARKS = /[॥ੴ]|ਵਾਹਿਗੁਰੂ|ਸਤਿ ?ਨਾਮੁ|ਸਤਿਨਾਮੁ|waheguru|vaheguru|satnam/i;
+export const looksLikeGurbani = (text: string) => GURBANI_MARKS.test(text);
+
+export const cleanText = (v: unknown, max = MAX_TEXT) => (typeof v === 'string' ? v.replace(/\s+/g, ' ').trim().slice(0, max) : '');
+export type TextCheck = { ok: true; text: string } | { ok: false; why: 'empty' | 'gurbani' };
+export function checkText(v: unknown): TextCheck {
+  const text = cleanText(v);
+  if (!text) return { ok: false, why: 'empty' };
+  if (looksLikeGurbani(text)) return { ok: false, why: 'gurbani' };
+  return { ok: true, text };
+}
+
+export function linesFor(source: Source, words: Affirmation[], lists: MyList[]): Line[] {
+  if (source.kind === 'theme') return words.filter((w) => w.theme === source.theme).map((w) => ({ id: w.id, text: w.en, pa: w.pa }));
+  const l = lists.find((x) => x.id === source.id);
+  return l ? l.items.filter((i) => !looksLikeGurbani(i.text)).map((i) => ({ id: i.id, text: i.text, pa: '' })) : [];
+}
+export const countByTheme = (words: Affirmation[]) =>
+  Object.fromEntries(THEMES.map((t) => [t, words.filter((w) => w.theme === t).length])) as Record<ThemeId, number>;
+
+// ---------- colours ----------
+export const SCHEMES = {
+  cream: { light: { bg: '#F5EFE4', fg: '#12303F', sub: '#4F6470' }, dark: { bg: '#0C1718', fg: '#F2EBDD', sub: '#9DB0B1' } },
+  marigold: { light: { bg: '#FCE9C4', fg: '#12303F', sub: '#4A5A62' }, dark: { bg: '#2A2110', fg: '#F7D488', sub: '#C9B48A' } },
+  mint: { light: { bg: '#E3EEEB', fg: '#12303F', sub: '#465C63' }, dark: { bg: '#0F2421', fg: '#D7EDE7', sub: '#93B3AC' } },
+  dusk: { light: { bg: '#ECE6F2', fg: '#2B2140', sub: '#5C5170' }, dark: { bg: '#1B1528', fg: '#EDE4F7', sub: '#ADA2C2' } },
+  navy: { light: { bg: '#12303F', fg: '#F5EFE4', sub: '#C3CED3' }, dark: { bg: '#081820', fg: '#F2EBDD', sub: '#B5C4C6' } },
+} as const;
+export type SchemeId = keyof typeof SCHEMES;
+export const SCHEME_IDS = Object.keys(SCHEMES) as SchemeId[];
+export const isScheme = (v: unknown): v is SchemeId => typeof v === 'string' && v in SCHEMES;
+export const colours = (scheme: SchemeId, dark: boolean) => (SCHEMES[scheme] ?? SCHEMES.cream)[dark ? 'dark' : 'light'];
+
+const rgb = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
+const lum = (hex: string) => {
+  const [r, g, b] = rgb(hex).map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+};
+export function contrast(a: string, b: string) {
+  const x = lum(a), y = lum(b);
+  return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
+}
+
+export const clampTextSize = (v: unknown) =>
+  typeof v === 'number' && Number.isFinite(v) ? clamp(Math.round(v / TEXT_STEP) * TEXT_STEP, TEXT_MIN, TEXT_MAX) : TEXT_DEFAULT;
+
+// ---------- saved state ----------
+export const DEFAULT_PREFS: Prefs = {
+  speed: 'normal', textSize: TEXT_DEFAULT, scheme: 'cream', dark: false, showPunjabi: false,
+  shuffle: false, loop: true,
+  voice: 'off', voiceVolume: 0.6,
+  bg: null, bgVolume: 0.4,
+  mode: 'normal', silentUnlocked: false,
+  sleepMinutes: 0, keepAwake: true,
+  reminder: { enabled: false, hour: 8, minute: 0 },
+  noteSeen: false,
+};
+export type State = { prefs: Prefs; lists: MyList[]; recordings: Record<string, string>; source: Source };
+export const EMPTY: State = { prefs: DEFAULT_PREFS, lists: [], recordings: {}, source: { kind: 'theme', theme: 'calm' } };
+
+const pick = <T extends string>(v: unknown, options: readonly T[], fallback: T): T => (options.includes(v as T) ? (v as T) : fallback);
+const int = (v: unknown, lo: number, hi: number, fallback: number) => (typeof v === 'number' && Number.isInteger(v) && v >= lo && v <= hi ? v : fallback);
+const safeId = (v: unknown) => (typeof v === 'string' && /^[A-Za-z0-9_-]{1,40}$/.test(v) ? v : '');
+// Background sounds are streamed from https links only.
+const isHttps = (u: unknown): u is string => typeof u === 'string' && /^https:\/\/\S+$/i.test(u);
+
+export function cleanBg(v: any): BgTrack | null {
+  if (!v || typeof v !== 'object' || !isHttps(v.url)) return null;
+  const title = cleanText(v.title, 120);
+  const key = cleanText(v.key, 80);
+  return title && key ? { key, title, url: v.url, credit: cleanText(v.credit, 120) } : null;
+}
+
+export function cleanPrefs(v: any): Prefs {
+  const d = DEFAULT_PREFS;
+  const p = v && typeof v === 'object' ? v : {};
+  const silentUnlocked = p.silentUnlocked === true;
+  const mode = pick(p.mode, MODES, d.mode);
+  return {
+    speed: pick(p.speed, Object.keys(SPEEDS) as Speed[], d.speed),
+    textSize: clampTextSize(p.textSize),
+    scheme: isScheme(p.scheme) ? p.scheme : d.scheme,
+    dark: p.dark === true,
+    showPunjabi: p.showPunjabi === true,
+    shuffle: p.shuffle === true,
+    loop: p.loop !== false,
+    voice: pick(p.voice, VOICES, d.voice),
+    voiceVolume: vol(p.voiceVolume, d.voiceVolume),
+    bg: cleanBg(p.bg),
+    bgVolume: vol(p.bgVolume, d.bgVolume),
+    // Silent never comes back on by itself: without the deliberate switch it falls back to Normal.
+    mode: mode === 'silent' && !silentUnlocked ? 'normal' : mode,
+    silentUnlocked,
+    sleepMinutes: (SLEEP_OPTIONS as readonly number[]).includes(p.sleepMinutes) ? p.sleepMinutes : d.sleepMinutes,
+    keepAwake: p.keepAwake !== false,
+    reminder: { enabled: p.reminder?.enabled === true, hour: int(p.reminder?.hour, 0, 23, d.reminder.hour), minute: int(p.reminder?.minute, 0, 59, d.reminder.minute) },
+    noteSeen: p.noteSeen === true,
+  };
+}
+
+function cleanList(v: any): MyList | null {
+  const id = safeId(v?.id);
+  const name = cleanText(v?.name, MAX_NAME);
+  if (!id || !name) return null;
+  const seen = new Set<string>();
+  const items = (Array.isArray(v.items) ? v.items : [])
+    .map((i: any) => ({ id: safeId(i?.id), text: cleanText(i?.text) }))
+    .filter((i: MyItem) => i.id && i.text && !looksLikeGurbani(i.text) && !seen.has(i.id) && (seen.add(i.id), true))
+    .slice(0, MAX_ITEMS);
+  return { id, name, items };
+}
+
+export function cleanSource(v: any, lists: MyList[]): Source {
+  if (v?.kind === 'list' && lists.some((l) => l.id === v.id)) return { kind: 'list', id: v.id };
+  if (v?.kind === 'theme' && isTheme(v.theme)) return { kind: 'theme', theme: v.theme };
+  return EMPTY.source;
+}
+
+// Whatever is on the phone (old, broken or edited by hand) becomes a valid state.
+export function cleanState(raw: string | null): State {
+  let v: any = null;
+  try { v = raw ? JSON.parse(raw) : null; } catch { v = null; }
+  if (!v || typeof v !== 'object') return EMPTY;
+  const seen = new Set<string>();
+  const lists = (Array.isArray(v.lists) ? v.lists : [])
+    .map(cleanList)
+    .filter((l: MyList | null): l is MyList => !!l && !seen.has(l.id) && (seen.add(l.id), true))
+    .slice(0, MAX_LISTS);
+  const recordings: Record<string, string> = {};
+  if (v.recordings && typeof v.recordings === 'object') {
+    for (const [k, u] of Object.entries(v.recordings)) if (safeId(k) && typeof u === 'string' && /^file:\/\/\S+$/i.test(u)) recordings[k] = u;
+  }
+  return { prefs: cleanPrefs(v.prefs), lists, recordings, source: cleanSource(v.source, lists) };
+}
+
+// ---------- editing lists ----------
+// A new id that no list or item uses yet. `now` is passed in so tests are repeatable.
+export function newId(prefix: 'l' | 'm', s: State, now: number): string {
+  const used = new Set<string>(s.lists.flatMap((l) => [l.id, ...l.items.map((i) => i.id)]));
+  let n = 0, id = '';
+  do { id = `${prefix}${now.toString(36)}${n ? `-${n}` : ''}`; n++; } while (used.has(id));
+  return id;
+}
+
+export const move = <T>(arr: T[], from: number, to: number): T[] => {
+  if (from === to || from < 0 || to < 0 || from >= arr.length || to >= arr.length) return arr;
+  const out = arr.slice();
+  const [x] = out.splice(from, 1);
+  out.splice(to, 0, x);
+  return out;
+};
+const withList = (s: State, id: string, change: (l: MyList) => MyList | null): State | null => {
+  const l = s.lists.find((x) => x.id === id);
+  if (!l) return null;
+  const next = change(l);
+  return next ? { ...s, lists: s.lists.map((x) => (x.id === id ? next : x)) } : null;
+};
+
+export function createList(s: State, name: string, id: string, items: MyItem[] = []): State | null {
+  const n = cleanText(name, MAX_NAME);
+  if (!n || s.lists.length >= MAX_LISTS || s.lists.some((l) => l.id === id)) return null;
+  return { ...s, lists: [...s.lists, { id, name: n, items: items.slice(0, MAX_ITEMS) }] };
+}
+export const renameList = (s: State, id: string, name: string) => {
+  const n = cleanText(name, MAX_NAME);
+  return n ? withList(s, id, (l) => ({ ...l, name: n })) : null;
+};
+export function deleteList(s: State, id: string): State | null {
+  if (!s.lists.some((l) => l.id === id)) return null;
+  const gone = new Set(s.lists.find((l) => l.id === id)!.items.map((i) => i.id));
+  const recordings = Object.fromEntries(Object.entries(s.recordings).filter(([k]) => !gone.has(k)));
+  const source: Source = s.source.kind === 'list' && s.source.id === id ? EMPTY.source : s.source;
+  return { ...s, lists: s.lists.filter((l) => l.id !== id), recordings, source };
+}
+export const moveList = (s: State, from: number, to: number): State | null => {
+  const lists = move(s.lists, from, to);
+  return lists === s.lists ? null : { ...s, lists };
+};
+export function addItem(s: State, listId: string, text: string, id: string): State | null {
+  const c = checkText(text);
+  if (!c.ok) return null;
+  return withList(s, listId, (l) => (l.items.length >= MAX_ITEMS || l.items.some((i) => i.id === id) ? null : { ...l, items: [...l.items, { id, text: c.text }] }));
+}
+export function editItem(s: State, listId: string, id: string, text: string): State | null {
+  const c = checkText(text);
+  if (!c.ok) return null;
+  return withList(s, listId, (l) => (l.items.some((i) => i.id === id) ? { ...l, items: l.items.map((i) => (i.id === id ? { ...i, text: c.text } : i)) } : null));
+}
+export function removeItem(s: State, listId: string, id: string): State | null {
+  const next = withList(s, listId, (l) => (l.items.some((i) => i.id === id) ? { ...l, items: l.items.filter((i) => i.id !== id) } : null));
+  if (!next) return null;
+  const { [id]: _drop, ...recordings } = next.recordings;
+  return { ...next, recordings };
+}
+export const moveItem = (s: State, listId: string, from: number, to: number) =>
+  withList(s, listId, (l) => { const items = move(l.items, from, to); return items === l.items ? null : { ...l, items }; });
+
+// Copy a theme into a new list the person can change. Ids are new, so their recordings start empty.
+export function copyTheme(s: State, theme: ThemeId, words: Affirmation[], name: string, now: number): State | null {
+  const listId = newId('l', s, now);
+  const items = words.filter((w) => w.theme === theme).map((w, i) => ({ id: `${listId}-${i}`, text: w.en }));
+  return createList(s, name, listId, items);
+}
+
+// Recordings: the person's own voice for one line, a file in the app's private storage.
+export const recordingName = (id: string) => `${id.replace(/[^A-Za-z0-9_-]/g, '')}.m4a`;
+export const setRecording = (s: State, id: string, uri: string | null): State => {
+  const { [id]: _old, ...rest } = s.recordings;
+  return { ...s, recordings: uri ? { ...rest, [id]: uri } : rest };
+};
+// Which sound goes with a line: the person's recording, else the phone's voice (if chosen), else none.
+export function voiceFor(voice: Voice, lineId: string, recordings: Record<string, string>): { kind: 'file'; uri: string } | { kind: 'speech' } | null {
+  if (voice === 'off') return null;
+  if (voice === 'mine' && recordings[lineId]) return { kind: 'file', uri: recordings[lineId] };
+  return { kind: 'speech' };
+}

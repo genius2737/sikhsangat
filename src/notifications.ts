@@ -29,7 +29,7 @@ export const DEFAULT_REMINDERS: Reminders = {
 };
 
 // Where a tap goes. Only these routes are allowed.
-const ROUTES = ['/hukamnama', '/nitnem', '/calendar'] as const;
+const ROUTES = ['/hukamnama', '/nitnem', '/calendar', '/affirmations'] as const;
 type Route = (typeof ROUTES)[number];
 
 const clampInt = (v: unknown, min: number, max: number, fallback: number) =>
@@ -151,6 +151,17 @@ async function scheduleDaily(id: string, r: DailyReminder, title: string, body: 
     identifier: id,
     content: { title, body, data: { kind: KIND, url } },
     trigger: { type: Notifications.SchedulableTriggerInputTypes.DAILY, hour: r.hour, minute: r.minute, channelId: CHANNEL_ID },
+  });
+}
+
+// One extra daily reminder owned by a feature (Positive Words). Off cancels it. Returns the permission state.
+export function setFeatureDaily(id: string, r: DailyReminder, title: string, body: string, url: Route, ask = true): Promise<Permission> {
+  return serial(async () => {
+    await cancel(id);
+    if (!r.enabled) return 'granted' as Permission;
+    const permission = await ensurePermission(ask);
+    if (permission === 'granted') await scheduleDaily(id, cleanDaily(r, r), title, body, url);
+    return permission;
   });
 }
 

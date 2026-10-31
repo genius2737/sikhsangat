@@ -408,6 +408,7 @@ function runOtherTests() {
   // schema + stats
   r = await j('GET', '/api/admin/schema', null, t); ok(r.s === 200 && r.j.orderable.includes('gurus') && r.j.mvpOn.includes('feat_sakhis') && r.j.mvpOn.includes('feat_names') && !r.j.mvpOn.includes('feat_listen'), 'schema lists orderable collections and MVP flags');
   ok(!r.j.mvpOn.includes('feat_familytree') && r.j.configFields.some((f) => f.key === 'feat_familytree' && f.options.join() === 'on,off'), 'family tree switch is listed for /admin and is not an MVP switch');
+  ok(!r.j.mvpOn.includes('feat_affirmations') && r.j.configFields.some((f) => f.key === 'feat_affirmations' && f.options.join() === 'on,off'), 'Positive Words switch is listed for /admin and is off by default');
   r = await j('GET', '/api/admin/stats', null, t); const seedGurus = r.j.counts && r.j.counts.gurus;
   ok(r.s === 200 && typeof r.j.version === 'number' && seedGurus > 0, 'stats returns counts and version');
   r = await j('GET', '/api/admin/stats'); ok(r.s === 401, 'stats needs auth');

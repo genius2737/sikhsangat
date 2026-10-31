@@ -1,5 +1,9 @@
 # Changelog
 
+## Positive Words (Chardi Kala) (`feature/affirmations`)
+
+An original affirmation player behind `feat_affirmations` (off by default). Pick a theme (calm, confidence, gratitude, health, focus, sleep, courage) and short, kind lines show one at a time with a gentle fade; speed, text size, colours and dark mode can be changed. Optional sound: the phone's voice, your own recorded voice (kept in the app's private storage) and a Library track as background sound (streamed from its link, never stored). Loop, shuffle, sleep timer, keep-screen-on, daily reminder. Write, order and save your own lists on the phone. Modes: Normal, Whisper (with an audible minimum) and an optional, clearly labelled Experimental Silent mode that is off by default. 100 original affirmations; Punjabi versions marked needs-review. No Gurbani is looped. Notes: `docs/AFFIRMATIONS.md`. Tests: `npm run test:affirmations` (22).
+
 ## Save my progress online (`feature/accounts`)
 
 Optional accounts that carry Learn Harmonium and Learn Punjabi progress (lessons done, mastery scores, mistakes to practise) to a new phone. The app works fully without one and progress stays on the phone by default. Free: the existing backend and its JSON files, no email sending. Username (or email) and a password of 8+ characters, hashed with scrypt and a random salt; a one-time recovery code shown at sign-up; sign-ins that expire after 30 days; lockout after 5 wrong tries. Merge: furthest step and best mastery per item, and mistakes counted as changes so one practised away stays away. The Family Tree is never synced. Download my data and Delete my account in the app; the dashboard sees counts only. Behind `feat_accounts` (off by default). Notes: `docs/ACCOUNTS.md`. Tests: `backend/accounts.test.js`, `npm run test:accounts` (11).

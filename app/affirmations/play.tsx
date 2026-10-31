@@ -1,0 +1,168 @@
+// The Positive Words player: one line at a time with a gentle fade, the full list of words always on screen below,
+// and a What's playing view with everything that is playing and how loud.
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { AccessibilityInfo, Animated, Modal, Pressable, ScrollView, Text, View } from 'react-native';
+import { router, Stack } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
+import { useKeepAwake } from 'expo-keep-awake';
+import { Ionicons } from '@expo/vector-icons';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { MIN_TOUCH, fonts, type } from '@/ui';
+import { useContent } from '@/content';
+import {
+  FADE_MS, SPEEDS, TEXT_MAX, TEXT_MIN, TEXT_STEP, clampTextSize, colours, linesFor, percent, remaining, visibleFor,
+  type Line, type Speed,
+} from '@/affirmations/logic';
+import { WORDS } from '@/affirmations/words';
+import { setPrefs, useAffirmations } from '@/affirmations/storage';
+import { useAffirmationPlayer, type Player } from '@/affirmations/player';
+import { AffOff, FirstNote } from '@/affirmations/components';
+import { MODE_TEXT, S, THEME_TEXT, VOICE_TEXT } from '@/affirmations/strings';
+
+function Awake() { useKeepAwake('affirmations'); return null; }
+type Ink = ReturnType<typeof colours>;
+
+function Ctl({ icon, label, onPress, ink, big, disabled }: { icon: keyof typeof Ionicons.glyphMap; label: string; onPress: () => void; ink: Ink; big?: boolean; disabled?: boolean }) {
+  const size = big ? 72 : MIN_TOUCH + 4;
+  return (
+    <Pressable onPress={onPress} disabled={disabled} accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ disabled: !!disabled }}
+      style={({ pressed }) => ({ width: size, height: size, borderRadius: 999, alignItems: 'center', justifyContent: 'center', borderWidth: big ? 0 : 1, borderColor: ink.sub, backgroundColor: big ? ink.fg : 'transparent', opacity: disabled ? 0.35 : pressed ? 0.7 : 1 })}>
+      <Ionicons name={icon} size={big ? 34 : 22} color={big ? ink.bg : ink.fg} />
+    </Pressable>
+  );
+}
+
+function Chip({ label, active, onPress, ink, a11y }: { label: string; active?: boolean; onPress: () => void; ink: Ink; a11y?: string }) {
+  return (
+    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={a11y ?? label} accessibilityState={{ selected: !!active }}
+      style={({ pressed }) => ({ minHeight: MIN_TOUCH, minWidth: MIN_TOUCH, paddingHorizontal: 14, borderRadius: 999, borderWidth: 1, borderColor: active ? ink.fg : ink.sub, backgroundColor: active ? ink.fg : 'transparent', alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.7 : 1 })}>
+      <Text style={[type.label, { color: active ? ink.bg : ink.fg }]}>{label}</Text>
+    </Pressable>
+  );
+}
+
+export default function Play() {
+  const { on } = useContent();
+  const st = useAffirmations();
+  const { prefs, recordings, source, lists } = st;
+  const ink = colours(prefs.scheme, prefs.dark);
+  const insets = useSafeAreaInsets();
+  const lines = useMemo(() => linesFor(source, WORDS, lists), [source, lists]);
+  const p = useAffirmationPlayer(lines, prefs, recordings);
+  const [panel, setPanel] = useState(false);
+  const name = source.kind === 'theme' ? THEME_TEXT[source.theme].label : lists.find((l) => l.id === source.id)?.name ?? S.myLists;
+
+  // The fade: in at the start of a line, out before it ends (Silent mode shows it briefly). Off with Reduce Motion.
+  const [still, setStill] = useState(false);
+  useEffect(() => { AccessibilityInfo.isReduceMotionEnabled().then(setStill).catch(() => {}); }, []);
+  const opacity = useRef(new Animated.Value(1)).current;
+  const shown = visibleFor(p.volumes.mode, p.duration);
+  const target = !p.line ? 0 : !p.playing || still ? (p.into < shown ? 1 : 0) : Math.max(0, Math.min(1, p.into / FADE_MS, (shown - p.into) / FADE_MS));
+  useEffect(() => { Animated.timing(opacity, { toValue: target, duration: 250, useNativeDriver: true }).start(); }, [target]);
+
+  if (!on('affirmations')) return <AffOff />;
+  const size = clampTextSize(prefs.textSize);
+  const status = p.slept ? S.sleptNote : p.done ? S.finished : !p.playing && p.line ? S.paused : '';
+
+  return (
+    <>
+      <Stack.Screen options={{ title: name, headerStyle: { backgroundColor: ink.bg }, headerTintColor: ink.fg, contentStyle: { backgroundColor: ink.bg } }} />
+      <StatusBar style={prefs.dark || prefs.scheme === 'navy' ? 'light' : 'dark'} />
+      {p.playing && prefs.keepAwake ? <Awake /> : null}
+      <ScrollView style={{ flex: 1, backgroundColor: ink.bg }} contentContainerStyle={{ padding: 20, paddingBottom: insets.bottom + 40 }}>
+        {!prefs.noteSeen ? <FirstNote /> : null}
+        {p.volumes.mode === 'silent' ? <Text style={[type.small, { color: ink.sub, textAlign: 'center', marginBottom: 8 }]}>{MODE_TEXT.silent.label}. {S.silentLabel}</Text> : null}
+
+        <View style={{ minHeight: 260, justifyContent: 'center', alignItems: 'center', paddingVertical: 24 }} accessibilityLiveRegion="polite">
+          {lines.length ? (
+            <Animated.View style={{ opacity, alignItems: 'center' }}>
+              <Text style={{ fontFamily: fonts.serif, fontSize: size, lineHeight: Math.round(size * 1.3), color: ink.fg, textAlign: 'center' }}>{p.line?.text}</Text>
+              {prefs.showPunjabi && p.line?.pa ? (
+                <Text style={{ fontFamily: fonts.gurmukhi, fontSize: Math.round(size * 0.7), lineHeight: Math.round(size * 0.7 * 1.6), color: ink.fg, textAlign: 'center', marginTop: 12 }}>{p.line.pa}</Text>
+              ) : null}
+            </Animated.View>
+          ) : <Text style={[type.body, { color: ink.fg, textAlign: 'center' }]}>{S.empty}</Text>}
+        </View>
+
+        <Text style={[type.small, { color: ink.sub, textAlign: 'center' }]}>
+          {lines.length ? S.line(p.index + 1, lines.length) : ''}{status ? ` · ${status}` : ''}{p.sleepLeftMs != null && p.playing ? ` · ${S.sleepLeft(remaining(p.sleepLeftMs))}` : ''}
+        </Text>
+
+        <View style={{ flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 20, marginTop: 16 }}>
+          <Ctl icon="play-skip-back" label={S.previous} onPress={p.previous} ink={ink} disabled={!lines.length} />
+          <Ctl icon={p.playing ? 'pause' : 'play'} label={p.playing ? S.pause : S.play} onPress={p.toggle} ink={ink} big disabled={!lines.length || !prefs.noteSeen} />
+          <Ctl icon="play-skip-forward" label={S.next} onPress={p.next} ink={ink} disabled={!lines.length} />
+        </View>
+
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 8, marginTop: 20 }}>
+          {(Object.keys(SPEEDS) as Speed[]).map((sp) => <Chip key={sp} label={S[sp]} active={prefs.speed === sp} onPress={() => setPrefs({ speed: sp })} ink={ink} a11y={`${S.speed}: ${S[sp]}`} />)}
+        </View>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 8, marginTop: 8 }}>
+          <Chip label="A−" onPress={() => setPrefs({ textSize: Math.max(TEXT_MIN, size - TEXT_STEP) })} ink={ink} a11y={S.smaller} />
+          <Chip label="A+" onPress={() => setPrefs({ textSize: Math.min(TEXT_MAX, size + TEXT_STEP) })} ink={ink} a11y={S.bigger} />
+          <Chip label={S.darkMode} active={prefs.dark} onPress={() => setPrefs({ dark: !prefs.dark })} ink={ink} />
+          <Chip label={S.nowPlaying} onPress={() => setPanel(true)} ink={ink} />
+          <Chip label={S.soundAndLook} onPress={() => router.push('/affirmations/settings')} ink={ink} />
+        </View>
+
+        <Text accessibilityRole="header" style={[type.heading, { color: ink.fg, marginTop: 28, marginBottom: 6 }]}>{S.allWords}</Text>
+        <WordList order={p.order.length ? p.order : lines} current={p.line?.id} ink={ink} punjabi={prefs.showPunjabi} />
+      </ScrollView>
+      <NowPlaying visible={panel} onClose={() => setPanel(false)} p={p} name={name} lines={lines} ink={ink} />
+    </>
+  );
+}
+
+function WordList({ order, current, ink, punjabi }: { order: Line[]; current?: string; ink: Ink; punjabi: boolean }) {
+  return (
+    <View>
+      {order.map((l, i) => {
+        const now = l.id === current;
+        return (
+          <View key={l.id} accessibilityLabel={`${i + 1}. ${l.text}${now ? ', now showing' : ''}`}
+            style={{ flexDirection: 'row', gap: 10, paddingVertical: 8, paddingHorizontal: 10, borderRadius: 12, backgroundColor: now ? ink.fg : 'transparent' }}>
+            <Text style={[type.small, { color: now ? ink.bg : ink.sub, minWidth: 22 }]}>{i + 1}</Text>
+            <View style={{ flex: 1 }}>
+              <Text style={[type.body, { color: now ? ink.bg : ink.fg }]}>{l.text}</Text>
+              {punjabi && l.pa ? <Text style={{ fontFamily: fonts.gurmukhi, fontSize: 15, lineHeight: 24, color: now ? ink.bg : ink.sub }}>{l.pa}</Text> : null}
+            </View>
+          </View>
+        );
+      })}
+    </View>
+  );
+}
+
+// Everything that is playing, in plain words: what, which voice and how loud, which sound and how loud, the mode,
+// the timer, and the full list of words.
+function NowPlaying({ visible, onClose, p, name, lines, ink }: { visible: boolean; onClose: () => void; p: Player; name: string; lines: Line[]; ink: Ink }) {
+  const { prefs } = useAffirmations();
+  const insets = useSafeAreaInsets();
+  const row = (k: string, v: string) => (
+    <View key={k} style={{ flexDirection: 'row', gap: 12, paddingVertical: 8, borderBottomWidth: 1, borderBottomColor: ink.sub + '55' }}>
+      <Text style={[type.label, { color: ink.sub, width: 120 }]}>{k}</Text>
+      <Text style={[type.body, { color: ink.fg, flex: 1 }]}>{v}</Text>
+    </View>
+  );
+  const mode = p.volumes.mode;
+  return (
+    <Modal visible={visible} animationType="slide" onRequestClose={onClose}>
+      <ScrollView style={{ flex: 1, backgroundColor: ink.bg }} contentContainerStyle={{ padding: 20, paddingTop: insets.top + 16, paddingBottom: insets.bottom + 32 }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 8 }}>
+          <Text accessibilityRole="header" style={[type.title, { color: ink.fg, flex: 1 }]}>{S.nowPlaying}</Text>
+          <Ctl icon="close" label={S.close} onPress={onClose} ink={ink} />
+        </View>
+        {row(S.playingLabel, `${name} · ${S.lines(lines.length)}`)}
+        {row(S.showingNow, p.line ? `${S.line(p.index + 1, lines.length)}: ${p.line.text}` : '—')}
+        {row(S.mode, MODE_TEXT[mode].label)}
+        {row(S.voice, prefs.voice === 'off' ? VOICE_TEXT.off.label : `${VOICE_TEXT[prefs.voice].label} · ${percent(p.volumes.voice)}`)}
+        {row(S.bgSound, prefs.bg ? `${prefs.bg.title} · ${percent(p.volumes.bg)}${prefs.bg.credit ? ` · ${prefs.bg.credit}` : ''}` : S.bgNone)}
+        {row(S.sleepTimer, p.sleepLeftMs != null ? S.sleepLeft(remaining(p.sleepLeftMs)) : S.sleepOff)}
+        {mode === 'silent' ? <Text style={[type.small, { color: ink.fg, marginTop: 12 }]}>{S.silentLabel}</Text> : null}
+        <Text style={[type.small, { color: ink.sub, marginTop: 12 }]}>{S.volumeCap}</Text>
+        <Text accessibilityRole="header" style={[type.heading, { color: ink.fg, marginTop: 20, marginBottom: 6 }]}>{S.allWords}</Text>
+        <WordList order={p.order.length ? p.order : lines} current={p.line?.id} ink={ink} punjabi={prefs.showPunjabi} />
+      </ScrollView>
+    </Modal>
+  );
+}

@@ -1,0 +1,219 @@
+// Pieces shared by the Positive Words screens: the off message, the first-use note, small controls, the background
+// sound picker and the voice recorder.
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { ActivityIndicator, FlatList, Modal, Pressable, Switch, Text, TextInput, View } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import {
+  RecordingPresets, getRecordingPermissionsAsync, requestRecordingPermissionsAsync, setAudioModeAsync, useAudioPlayer, useAudioRecorder,
+} from 'expo-audio';
+import { Button, Card, MIN_TOUCH, P, Pill, fonts, type, useTheme, type IconName } from '@/ui';
+import { API_URL, useContent } from '@/content';
+import { useListen } from '@/listen/PlayerProvider';
+import { toItems } from '@/listen/logic';
+import { useTracks, searchReady } from '@/library/hooks';
+import { cleanBg, percent, stepVolume, type BgTrack } from './logic';
+import { CAN_RECORD, deleteRecording, keepRecording, setPrefs, useAffirmations } from './storage';
+import { S } from './strings';
+
+export function AffOff() {
+  const t = useTheme();
+  return <View style={{ padding: 20 }}><Text style={[type.body, { color: t.ink }]}>{S.notOn}</Text></View>;
+}
+
+// Shown once, before anything plays: what this is for, and what it is not.
+export function FirstNote() {
+  return (
+    <Card tone="sand" accessibilityLabel={S.firstNoteTitle}>
+      <Text accessibilityRole="header" style={[type.heading, { marginBottom: 6 }]}>{S.firstNoteTitle}</Text>
+      <P>{S.firstNote}</P>
+      <Button title={S.firstNoteOk} icon="checkmark" onPress={() => setPrefs({ noteSeen: true })} style={{ marginTop: 12, alignSelf: 'flex-start' }} />
+    </Card>
+  );
+}
+
+export function Label({ children }: { children: React.ReactNode }) {
+  const t = useTheme();
+  return <Text style={[type.label, { color: t.ink, marginTop: 16, marginBottom: 8 }]}>{children}</Text>;
+}
+export function Help({ children }: { children: React.ReactNode }) {
+  const t = useTheme();
+  return <Text style={[type.small, { color: t.sub, marginTop: 6 }]}>{children}</Text>;
+}
+
+export function Choice<K extends string | number>({ value, options, onChange, label }: { value: K; options: [K, string][]; onChange: (k: K) => void; label: string }) {
+  return (
+    <View accessibilityLabel={label} style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+      {options.map(([k, l]) => <Pill key={String(k)} label={l} active={k === value} onPress={() => onChange(k)} accessibilityLabel={`${label}: ${l}`} />)}
+    </View>
+  );
+}
+
+export function Toggle({ label, value, onChange, detail }: { label: string; value: boolean; onChange: (v: boolean) => void; detail?: string }) {
+  const t = useTheme();
+  return (
+    <Pressable onPress={() => onChange(!value)} accessibilityRole="switch" accessibilityState={{ checked: value }} accessibilityLabel={label}
+      style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: MIN_TOUCH + 4, paddingVertical: 6 }}>
+      <View style={{ flex: 1 }}>
+        <Text style={[type.body, { color: t.ink }]}>{label}</Text>
+        {detail ? <Text style={[type.small, { color: t.sub }]}>{detail}</Text> : null}
+      </View>
+      <Switch value={value} onValueChange={onChange} trackColor={{ true: t.primary, false: t.line }} thumbColor={t.card} importantForAccessibility="no" />
+    </Pressable>
+  );
+}
+
+export function RoundButton({ icon, label, onPress, disabled, color, size = MIN_TOUCH }: { icon: IconName; label: string; onPress: () => void; disabled?: boolean; color?: string; size?: number }) {
+  const t = useTheme();
+  return (
+    <Pressable onPress={onPress} disabled={disabled} accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ disabled: !!disabled }} hitSlop={4}
+      style={({ pressed }) => ({ width: size, height: size, borderRadius: 999, alignItems: 'center', justifyContent: 'center', opacity: disabled ? 0.3 : pressed ? 0.6 : 1 })}>
+      <Ionicons name={icon} size={Math.round(size * 0.5)} color={color ?? t.icon} />
+    </Pressable>
+  );
+}
+
+// A volume with Quieter / Louder buttons, in 10% steps, never above the safe cap.
+export function Volume({ label, value, onChange, disabled }: { label: string; value: number; onChange: (v: number) => void; disabled?: boolean }) {
+  const t = useTheme();
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, opacity: disabled ? 0.4 : 1 }} accessibilityLabel={`${label} ${percent(value)}`}>
+      <RoundButton icon="remove-circle-outline" label={`${S.volumeDown}: ${label}`} disabled={disabled || value <= 0} onPress={() => onChange(stepVolume(value, -1))} />
+      <Text style={[type.bodyStrong, { color: t.ink, minWidth: 56, textAlign: 'center' }]} accessibilityLiveRegion="polite">{percent(value)}</Text>
+      <RoundButton icon="add-circle-outline" label={`${S.volumeUp}: ${label}`} disabled={disabled || value >= 0.8} onPress={() => onChange(stepVolume(value, 1))} />
+    </View>
+  );
+}
+
+// ---------- background sound ----------
+export const useBgAvailable = () => {
+  const { on, content } = useContent();
+  const kirtan = useMemo(() => toItems('kirtan', content.kirtan), [content.kirtan]);
+  return { library: on('library') && !!API_URL, kirtan, any: (on('library') && !!API_URL) || kirtan.length > 0 };
+};
+
+// Choose a track from the Library (searched on the server, streamed from its link) or the dashboard's kirtan list.
+export function BgPicker({ visible, onClose }: { visible: boolean; onClose: () => void }) {
+  const t = useTheme();
+  const insets = useSafeAreaInsets();
+  const avail = useBgAvailable();
+  const [q, setQ] = useState('');
+  const ready = avail.library && searchReady(q);
+  const { tracks, load } = useTracks({ q }, ready && visible);
+  const choose = (b: BgTrack | null) => { if (b) setPrefs({ bg: b }); onClose(); };
+  const rows: BgTrack[] = [
+    ...(ready ? tracks.map((x) => cleanBg({ key: `library:${x.id}`, title: x.artist ? `${x.title} · ${x.artist}` : x.title, url: x.url, credit: x.credit })) : []),
+    ...avail.kirtan.filter((k) => !q || k.title.toLowerCase().includes(q.toLowerCase())).map((k) => cleanBg({ key: k.key, title: k.artist ? `${k.title} · ${k.artist}` : k.title, url: k.url, credit: k.license })),
+  ].filter((x): x is BgTrack => !!x);
+  return (
+    <Modal visible={visible} animationType="slide" onRequestClose={onClose}>
+      <View style={{ flex: 1, backgroundColor: t.bg, paddingTop: insets.top + 12, paddingHorizontal: 20 }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+          <Text accessibilityRole="header" style={[type.title, { color: t.ink, flex: 1 }]}>{S.bgPickerTitle}</Text>
+          <RoundButton icon="close" label={S.close} onPress={onClose} />
+        </View>
+        <Help>{S.bgHelp}</Help>
+        {avail.library ? (
+          <TextInput value={q} onChangeText={setQ} placeholder={S.bgSearchHint} placeholderTextColor={t.sub} accessibilityLabel={S.bgSearch} autoCorrect={false}
+            style={{ marginTop: 12, minHeight: MIN_TOUCH + 4, borderRadius: 14, borderWidth: 1, borderColor: t.line, backgroundColor: t.card, paddingHorizontal: 14, color: t.ink, fontFamily: fonts.body, fontSize: 16 }} />
+        ) : null}
+        {ready && load === 'loading' ? <ActivityIndicator style={{ marginTop: 16 }} color={t.icon} /> : null}
+        {ready && load === 'offline' ? <Help>{S.bgOffline}</Help> : null}
+        <FlatList
+          style={{ marginTop: 8 }}
+          contentContainerStyle={{ paddingBottom: insets.bottom + 24 }}
+          data={rows}
+          keyExtractor={(x) => x.key}
+          keyboardShouldPersistTaps="handled"
+          ListEmptyComponent={ready && load === 'ready' ? <Help>{S.bgNoResults}</Help> : null}
+          renderItem={({ item }) => (
+            <Pressable onPress={() => choose(item)} accessibilityRole="button" accessibilityLabel={item.title}
+              style={({ pressed }) => ({ minHeight: MIN_TOUCH + 8, paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: t.line, opacity: pressed ? 0.7 : 1 })}>
+              <Text style={[type.body, { color: t.ink }]} numberOfLines={2}>{item.title}</Text>
+              {item.credit ? <Text style={[type.small, { color: t.sub }]} numberOfLines={1}>{item.credit}</Text> : null}
+            </Pressable>
+          )}
+        />
+      </View>
+    </Modal>
+  );
+}
+
+// ---------- the person's own voice ----------
+// The playback settings the Listen player uses (src/listen/PlayerProvider.tsx), put back when recording stops.
+const PLAYBACK = { playsInSilentMode: true, shouldPlayInBackground: true, interruptionMode: 'doNotMix', interruptionModeAndroid: 'doNotMix', allowsRecording: false, shouldRouteThroughEarpiece: false } as const;
+
+// Record one line in the person's own voice. The file stays in the app's private storage on this phone.
+export function RecordSheet({ line, onClose }: { line: { id: string; text: string } | null; onClose: () => void }) {
+  const t = useTheme();
+  const listen = useListen();
+  const st = useAffirmations();
+  const recorder = useAudioRecorder(RecordingPresets.HIGH_QUALITY);
+  const player = useAudioPlayer(null);
+  const [busy, setBusy] = useState<'idle' | 'recording' | 'saving'>('idle');
+  const [denied, setDenied] = useState(false);
+  const live = useRef(true);
+  useEffect(() => () => { live.current = false; }, []);
+  const uri = line ? st.recordings[line.id] : undefined;
+
+  const start = async () => {
+    if (!line) return;
+    setDenied(false);
+    try {
+      const ok = (await getRecordingPermissionsAsync()).granted || (await requestRecordingPermissionsAsync()).granted;
+      if (!ok) { setDenied(true); return; }
+      listen.pause();
+      player.pause();
+      await setAudioModeAsync({ ...PLAYBACK, allowsRecording: true });
+      await recorder.prepareToRecordAsync();
+      recorder.record();
+      setBusy('recording');
+    } catch {
+      setDenied(true);
+      setAudioModeAsync(PLAYBACK).catch(() => {});
+    }
+  };
+  const stop = async () => {
+    if (!line) return;
+    setBusy('saving');
+    try {
+      await recorder.stop();
+      if (recorder.uri) await keepRecording(recorder.uri, line.id);
+    } catch {}
+    await setAudioModeAsync(PLAYBACK).catch(() => {});
+    if (live.current) setBusy('idle');
+  };
+  const close = async () => { if (busy === 'recording') await stop(); player.pause(); onClose(); };
+  const hear = () => { if (!uri) return; try { player.replace({ uri }); player.volume = 0.8; player.play(); } catch {} };
+
+  return (
+    <Modal visible={!!line} transparent animationType="fade" onRequestClose={close}>
+      <View style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.45)', justifyContent: 'flex-end' }}>
+        <View style={{ backgroundColor: t.bg, borderTopLeftRadius: 24, borderTopRightRadius: 24, padding: 20, paddingBottom: 36 }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+            <Text accessibilityRole="header" style={[type.heading, { color: t.ink, flex: 1 }]}>{S.record}</Text>
+            <RoundButton icon="close" label={S.close} onPress={close} />
+          </View>
+          <Text style={[type.title, { color: t.ink, marginVertical: 12 }]}>{line?.text}</Text>
+          {!CAN_RECORD ? <Help>{S.recordWeb}</Help> : (
+            <>
+              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
+                {busy === 'recording' ? (
+                  <Button title={S.recording} icon="stop" tone="accent" onPress={stop} accessibilityLabel={S.recording} />
+                ) : (
+                  <Button title={uri ? S.recordAgain : S.record} icon="mic" onPress={start} disabled={busy === 'saving'} />
+                )}
+                {uri && busy === 'idle' ? <Button title={S.listen} icon="play" tone="ghost" onPress={hear} /> : null}
+                {uri && busy === 'idle' ? <Button title={S.deleteRecording} icon="trash-outline" tone="ghost" onPress={() => line && deleteRecording(line.id)} /> : null}
+              </View>
+              {busy === 'saving' ? <ActivityIndicator style={{ marginTop: 12 }} color={t.icon} /> : null}
+              {uri && busy === 'idle' ? <Help>{S.recorded}</Help> : null}
+              {denied ? <Help>{S.micDenied}</Help> : null}
+              <Help>{S.recordHelp}</Help>
+            </>
+          )}
+        </View>
+      </View>
+    </Modal>
+  );
+}

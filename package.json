@@ -32,6 +32,7 @@
     "test:familytree": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/familytree/logic.test.mjs",
     "test:content": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/learn/content.test.mjs",
     "test:settings": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/settings.test.mjs",
+    "test:affirmations": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/affirmations/logic.test.mjs",
     "test:accounts": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/accounts/logic.test.mjs"
   },
   "dependencies": {
