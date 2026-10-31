@@ -1,0 +1,195 @@
+// Save my progress online (feat_accounts): which learning progress may leave the phone, and how two copies are merged.
+// Zero dependencies. Used by the server (backend/accounts.js) and by the app (src/accounts/sync.ts), so both follow
+// exactly the same rule.
+//
+// Only learning progress is synced: Learn Harmonium and Learn Punjabi (lessons done, mastery scores, mistakes to
+// practise). Settings and choices (sound, drone, age group, slow mode...) stay on each phone, and so does everything
+// else in the app. The Family Tree is never synced: personal details about relatives stay on the phone.
+//
+// Merge rule when the phone and the server differ:
+//   * lessons, steps and levels: keep the furthest one reached (a step done on either copy stays done);
+//   * each item: keep the best mastery (the copy with the higher box, mastered flag or best score);
+//   * mistakes to practise: counted as changes. What this phone practised away since the last sync is taken off the
+//     server's list, and what it got wrong is added, so a mistake fixed on one phone does not come back from the other.
+//     This needs `base`: the copy this phone received at its last sync (empty on the first sync).
+
+// The phone's storage key for each section. Anything else sent to the server is dropped.
+const SECTIONS = {
+  harmonium: 'sangat-saathi:harmonium:v1',
+  harmonium_misses: 'sangat-saathi:harmonium:misses:v1',
+  learn: 'sangat-saathi:learn:v1',
+  learn_course: 'sangat-saathi:learn:course:v1',
+  learn_adapt: 'sangat-saathi:learn:adapt:v1',
+  learn_coach: 'sangat-saathi:learn:coach:v1',
+  gurmukhi: 'sangat-saathi:gurmukhi:v1',
+};
+const MAX_BYTES = 1_500_000; // one person's progress, as JSON
+const MAX_KEYS = 5000; // entries in one list of items
+const DAY = /^\d{4}-\d{2}-\d{2}$/;
+const LEVELS = 10;
+
+// ---------- small cleaners: anything of the wrong shape becomes empty, never throws ----------
+const isObj = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
+const obj = (v) => (isObj(v) ? v : {});
+const int = (v, lo, hi, d = lo) => (typeof v === 'number' && Number.isFinite(v) ? Math.min(hi, Math.max(lo, Math.floor(v))) : d);
+const unit = (v) => (typeof v === 'number' && Number.isFinite(v) ? Math.min(1, Math.max(0, v)) : 0);
+const bit = (v) => (v ? 1 : 0);
+const okKey = (k, max = 80) => typeof k === 'string' && k.length > 0 && k.length <= max && k !== '__proto__';
+const strList = (v, max, len = 80) => (Array.isArray(v) ? [...new Set(v.filter((x) => okKey(x, len)))].slice(0, max) : []);
+const dayList = (v) => (Array.isArray(v) ? [...new Set(v.filter((d) => typeof d === 'string' && DAY.test(d)))].sort().slice(-400) : []);
+const day = (v) => (typeof v === 'string' && DAY.test(v) ? v : '');
+function map(v, clean, max = MAX_KEYS, len = 80) {
+  const out = {};
+  for (const [k, x] of Object.entries(obj(v)).slice(0, max)) {
+    if (!okKey(k, len)) continue;
+    const c = clean(x);
+    if (c !== null) out[k] = c;
+  }
+  return out;
+}
+const union = (a, b, max) => [...new Set([...a, ...b])].slice(0, max);
+const unionDays = (a, b) => [...new Set([...a, ...b])].sort().slice(-400);
+// Per key: the better of the two (pick(a, b) returns one of them), or whichever copy has it.
+function eachKey(a, b, pick) {
+  const out = {};
+  for (const k of new Set([...Object.keys(a), ...Object.keys(b)])) {
+    if (!(k in a)) out[k] = b[k]; else if (!(k in b)) out[k] = a[k]; else out[k] = pick(a[k], b[k]);
+  }
+  return out;
+}
+// Mistake counts: the server's count, plus what changed on this phone since the base. Zero leaves the list.
+function counts(remote, local, base, max) {
+  const out = {};
+  for (const k of new Set([...Object.keys(remote), ...Object.keys(local)])) {
+    const n = Math.min(max, Math.max(0, (remote[k] || 0) + (local[k] || 0) - (base[k] || 0)));
+    if (n > 0) out[k] = n;
+  }
+  return out;
+}
+// Each item of the spaced-review lists: higher box first, then more right, then more seen. A tie keeps the phone's.
+function itemState(x) {
+  if (!isObj(x) || typeof x.due !== 'string' || !DAY.test(x.due)) return null;
+  const seen = int(x.seen, 1, 1e6, 1);
+  return { box: int(x.box, 0, 5), due: x.due, seen, right: int(x.right, 0, seen) };
+}
+const betterItem = (r, l) => (r.box !== l.box ? (r.box > l.box ? r : l) : r.right !== l.right ? (r.right > l.right ? r : l) : r.seen > l.seen ? r : l);
+
+// ---------- each section: pick (progress fields only, cleaned) and merge(remote, local, base) ----------
+const harmonium = {
+  pick: (v) => {
+    const o = obj(v);
+    return {
+      reached: int(o.reached, 1, LEVELS, 1),
+      passed: strList(o.passed, LEVELS, 4),
+      pieces: map(o.pieces, (x) => (isObj(x) ? { passed: x.passed === true, tries: int(x.tries, 0, 1e6), best: unit(x.best) } : null), 2000, 60),
+      steps: strList(o.steps, 500, 60),
+      days: dayList(o.days),
+    };
+  },
+  merge: (r, l) => ({
+    reached: Math.max(r.reached, l.reached),
+    passed: union(l.passed, r.passed, LEVELS),
+    pieces: eachKey(r.pieces, l.pieces, (a, b) => ({ passed: a.passed || b.passed, tries: Math.max(a.tries, b.tries), best: Math.max(a.best, b.best) })),
+    steps: union(l.steps, r.steps, 500),
+    days: unionDays(l.days, r.days),
+  }),
+};
+const missCounts = (v) => map(v, (x) => (Number.isInteger(x) && x > 0 ? Math.min(99, x) : null), 60, 40);
+const harmoniumMisses = {
+  pick: (v) => { const o = obj(v); return { notes: missCounts(o.notes), steps: missCounts(o.steps) }; },
+  merge: (r, l, b) => ({ notes: counts(r.notes, l.notes, b.notes, 99), steps: counts(r.steps, l.steps, b.steps, 99) }),
+};
+// Learn Punjabi levels: answers per level (1 right, 0 not yet). The list with more right answers is kept.
+const rightShare = (a) => (a.length ? a.reduce((s, x) => s + x, 0) / a.length : 0);
+const betterAnswers = (r, l) => { const d = rightShare(r) - rightShare(l); return d > 0 ? r : d < 0 ? l : r.length > l.length ? r : l; };
+const learn = {
+  pick: (v) => {
+    const o = obj(v);
+    const answers = {};
+    for (const [k, a] of Object.entries(obj(o.answers))) if (/^(10|[1-9])$/.test(k) && Array.isArray(a)) answers[k] = a.filter((x) => x === 0 || x === 1).slice(-20);
+    return { reached: int(o.reached, 1, LEVELS, 1), placed: o.placed == null ? null : int(o.placed, 1, LEVELS, 1), answers, items: map(o.items, itemState), days: dayList(o.days) };
+  },
+  merge: (r, l) => ({
+    reached: Math.max(r.reached, l.reached),
+    placed: r.placed == null ? l.placed : l.placed == null ? r.placed : Math.max(r.placed, l.placed),
+    answers: eachKey(r.answers, l.answers, betterAnswers),
+    items: eachKey(r.items, l.items, betterItem),
+    days: unionDays(l.days, r.days),
+  }),
+};
+const learnCourse = {
+  pick: (v) => {
+    const o = obj(v);
+    return { passed: strList(o.passed, 500, 60), page: map(o.page, (x) => (Number.isInteger(x) && x >= 0 ? Math.min(x, 1000) : null), 500, 60), items: map(o.items, itemState), best: map(o.best, (x) => (typeof x === 'number' ? unit(x) : null), 500, 60) };
+  },
+  merge: (r, l) => ({
+    passed: union(l.passed, r.passed, 500),
+    page: eachKey(r.page, l.page, Math.max),
+    items: eachKey(r.items, l.items, betterItem),
+    best: eachKey(r.best, l.best, Math.max),
+  }),
+};
+// Adaptive games. An item: its last answers [right, at the first try, tier] and whether it is mastered.
+const tryOf = (t) => (Array.isArray(t) && t.length === 3 ? [bit(t[0]), bit(t[1]), int(t[2], 0, 4)] : null);
+const tries = (v, n) => (Array.isArray(v) ? v.map(tryOf).filter(Boolean).slice(-n) : []);
+const adaptScore = (rec) => (rec.r.length ? rec.r.reduce((s, t) => s + (t[0] ? 0.5 + t[2] / 8 : 0), 0) / rec.r.length : 0);
+const betterRec = (r, l) => (r.m !== l.m ? (r.m ? r : l) : adaptScore(r) !== adaptScore(l) ? (adaptScore(r) > adaptScore(l) ? r : l) : r.r.length > l.r.length ? r : l);
+const track = (x) => (isObj(x) ? {
+  tier: int(x.tier, 0, 4, 1), run: tries(x.run, 8), best: int(x.best, 0, 4, 1), rights: int(x.rights, 0, 1e7), intro: int(x.intro, 0, 1e5),
+  movedAt: int(x.movedAt, 0, 1e7), askAt: int(x.askAt, 0, 1e7), choice: x.choice === 'go' || x.choice === 'stay' ? x.choice : null,
+} : null);
+// The track that got furthest (highest tier reached, then current tier, then right answers), with the most items open.
+const betterTrack = (r, l) => {
+  const w = r.best !== l.best ? (r.best > l.best ? r : l) : r.tier !== l.tier ? (r.tier > l.tier ? r : l) : r.rights > l.rights ? r : l;
+  return { ...w, rights: Math.max(r.rights, l.rights), intro: Math.max(r.intro, l.intro) };
+};
+const learnAdapt = {
+  pick: (v) => { const o = obj(v); return { items: map(o.items, (x) => { if (!isObj(x)) return null; const r = tries(x.r, 20); return r.length ? { r, m: !!x.m } : null; }), tracks: map(o.tracks, track, 200, 60) }; },
+  merge: (r, l) => ({ items: eachKey(r.items, l.items, betterRec), tracks: eachKey(r.tracks, l.tracks, betterTrack) }),
+};
+// The Punjabi coach's missed list: misses still to practise away (1 to 5) and the day of the last one.
+const learnCoach = {
+  pick: (v) => ({ miss: map(obj(v).miss, (x) => (isObj(x) && Number.isInteger(x.n) && x.n > 0 ? { n: Math.min(5, x.n), last: day(x.last) } : null), 2000) }),
+  merge: (r, l, b) => {
+    const n = (m) => Object.fromEntries(Object.entries(m).map(([k, x]) => [k, x.n]));
+    const left = counts(n(r.miss), n(l.miss), n(b.miss), 5);
+    const last = (k) => [r.miss[k], l.miss[k]].map((x) => (x ? x.last : '')).sort().pop();
+    return { miss: Object.fromEntries(Object.entries(left).map(([k, c]) => [k, { n: c, last: last(k) }])) };
+  },
+};
+const gurmukhi = {
+  pick: (v) => { const o = obj(v); return { learned: strList(o.learned, 200, 8), best: int(o.best, 0, 1e6), rounds: int(o.rounds, 0, 1e7) }; },
+  merge: (r, l) => ({ learned: union(l.learned, r.learned, 200), best: Math.max(r.best, l.best), rounds: Math.max(r.rounds, l.rounds) }),
+};
+const RULES = { harmonium, harmonium_misses: harmoniumMisses, learn, learn_course: learnCourse, learn_adapt: learnAdapt, learn_coach: learnCoach, gurmukhi };
+
+// A whole progress object: { harmonium: {...}, learn: {...}, ... }. Unknown sections (a family tree, say) are dropped.
+function clean(progress) {
+  const p = obj(progress), out = {};
+  for (const s of Object.keys(SECTIONS)) if (isObj(p[s])) out[s] = RULES[s].pick(p[s]);
+  return out;
+}
+// remote: the server's copy. local: this phone's. base: what this phone got at its last sync ({} the first time).
+// Each section is the merge of the copies that have it. The result holds progress fields only.
+function merge(remote, local, base) {
+  const r = clean(remote), l = clean(local), b = clean(base), out = {};
+  for (const s of Object.keys(SECTIONS)) {
+    if (!r[s] && !l[s]) continue;
+    const empty = RULES[s].pick({});
+    out[s] = RULES[s].merge(r[s] || empty, l[s] || empty, b[s] || empty);
+  }
+  return out;
+}
+// What a phone can tell a person about a copy: how many lessons, steps and items it holds (for "Last saved..." text).
+function summary(progress) {
+  const p = clean(progress), n = (o) => Object.keys(o || {}).length;
+  return {
+    harmoniumLessons: p.harmonium ? p.harmonium.passed.length : 0,
+    harmoniumSteps: p.harmonium ? p.harmonium.steps.length : 0,
+    punjabiLevel: p.learn ? p.learn.reached : 0,
+    punjabiSteps: p.learn_course ? p.learn_course.passed.length : 0,
+    items: n(p.learn && p.learn.items) + n(p.learn_course && p.learn_course.items) + n(p.learn_adapt && p.learn_adapt.items),
+  };
+}
+
+module.exports = { SECTIONS, MAX_BYTES, clean, merge, summary };

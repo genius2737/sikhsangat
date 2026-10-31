@@ -43,6 +43,18 @@ To show content, the app connects to:
 
 These requests do not contain your saved information. Like any website, these servers receive your device's IP address and basic technical details (such as the type of request) because that is needed to send the content back. Our content server does not keep logs of these requests. [*If your hosting provider or proxy keeps access logs, say so here and for how long.*] BaniDB and audio providers have their own privacy policies.
 
+## Save my progress online (optional account)
+
+*(Delete this section, and keep "No accounts or sign-in" below, if `feat_accounts` is off in this release.)*
+
+You can choose to make an account to carry your Learn Harmonium and Learn Punjabi progress to a new phone. You do not need one: without it, everything stays on your phone. If you make one, our server keeps:
+
+- the username you choose (it can be an email address; we never write to it),
+- your password and a recovery code, stored only in scrambled form (scrypt hashes) that cannot be turned back into the password,
+- your learning progress: lessons and steps done, scores, and mistakes to practise.
+
+We never receive your Family Tree, recordings, settings or anything else on your phone. No emails are sent. Your progress is sent only while you are signed in. You can download everything we keep (**Download my data**) or delete your account and everything in it (**Delete my account**) from the app at any time. [*Say how long backups of the server are kept, if any.*]
+
 ## Location (Gurdwara finder)
 
 *(Delete this section if the Gurdwara finder is not in this release.)*
@@ -63,7 +75,7 @@ If you turn on reminders (for example Hukamnama or Amrit Vela), the app schedule
 
 ## What we do not do
 
-- No accounts or sign-in
+- No accounts or sign-in *(if Save my progress online is in this release: "No account is needed; the optional one holds learning progress only")*
 - No analytics, crash-reporting or advertising tools
 - No tracking across other apps or websites
 - No selling or renting of data

@@ -4,6 +4,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { Button, Card, fonts, H, MIN_TOUCH, P, Pill, Row, Screen, useTheme, type } from '@/ui';
 import { useApp } from '@/store';
 import { useContent, API_URL } from '@/content';
+import { router } from 'expo-router';
 import { clearReaderState } from '@/readerState';
 import { GOALS } from '@/simran/logic';
 import { DEFAULT_SETTINGS, FONT_STEP, MAX_FONT, MIN_FONT, clampFont } from '@/settings';
@@ -147,7 +148,7 @@ function confirmResetReading(clearProgress: () => void) {
 
 export default function Settings() {
   const { state, setSetting, clearProgress } = useApp();
-  const { refresh, online } = useContent();
+  const { refresh, online, on } = useContent();
   const s = state.settings;
   return (
     <Screen>
@@ -168,6 +169,15 @@ export default function Settings() {
       <H>Simran goal</H>
       <Row style={{ marginBottom: 8 }}>{GOALS.map((n) => (<Pill key={n} label={String(n)} active={s.simranGoal === n} onPress={() => setSetting('simranGoal', n)} />))}</Row>
       {!GOALS.includes(s.simranGoal) ? <P muted>Custom goal: {s.simranGoal} (change it on the Simran tab)</P> : null}
+      {on('accounts') && API_URL ? (
+        <>
+          <H>Your progress</H>
+          <Card onPress={() => router.push('/account')} accessibilityLabel="Save my progress online">
+            <P>Save my progress online</P>
+            <P muted style={{ fontSize: 13 }}>Optional. Carry your harmonium and Punjabi lessons to a new phone.</P>
+          </Card>
+        </>
+      ) : null}
       <H>Content</H>
       <Card onPress={refresh}>
         <P>{API_URL ? (online ? 'Connected. Tap to refresh.' : 'Server unreachable. Using saved content. Tap to retry.') : 'No server configured. Using built-in content.'}</P>

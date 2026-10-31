@@ -11,6 +11,7 @@ import { appFonts, fonts, useTheme } from '@/ui';
 import { removeOldCache } from '@/api/banidb';
 import { ListenProvider } from '@/listen/PlayerProvider';
 import MiniPlayer from '@/listen/MiniPlayer';
+import { useAutoSave } from '@/accounts/sync';
 // Also registers the foreground handler, so reminders show while the app is open.
 import { listenForNotificationTaps, syncRemindersOnStart } from '@/notifications';
 
@@ -21,6 +22,8 @@ function Shell() {
   const t = useTheme();
   // Here, not in Root: Shell renders the Stack, so the navigator exists when a tapped reminder calls router.push.
   useEffect(() => listenForNotificationTaps(), []);
+  // Save my progress online: while signed in, progress is saved when the app goes to the background.
+  useAutoSave();
   return (
     <>
       <StatusBar style={state.settings.dark ? 'light' : 'dark'} />
@@ -36,6 +39,7 @@ function Shell() {
       >
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         <Stack.Screen name="settings" options={{ title: 'Settings' }} />
+        <Stack.Screen name="account" options={{ title: 'My progress online' }} />
         <Stack.Screen name="favorites" options={{ title: 'Saved' }} />
         <Stack.Screen name="calendar" options={{ title: 'Calendar' }} />
         <Stack.Screen name="gurus" options={{ title: 'The Gurus' }} />

@@ -1,0 +1,151 @@
+// Save my progress online (feat_accounts): signing in, saving progress to the server and bringing it back.
+// Only the keys in SYNC_KEYS are ever read for this; the Family Tree and everything else stay on the phone.
+// Without an account nothing here runs and nothing leaves the phone.
+import { useEffect, useSyncExternalStore } from 'react';
+import { AppState, Platform } from 'react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import * as Sharing from 'expo-sharing';
+import { File, Paths } from 'expo-file-system';
+import { API_URL, useContent } from '@/content';
+import type { Summary } from '../../backend/progress.js';
+import { afterSync, cleanCode, collect, parseBase, parseSession, problem, Session, signedIn, SYNC_KEYS } from './logic';
+import { synced } from './registry';
+import { S } from './strings';
+
+const SESSION_KEY = 'sangat-saathi:account:v1';
+const BASE_KEY = 'sangat-saathi:account:base:v1'; // the server's copy at the last sync, for counting mistakes practised away
+
+// ---------- the session, shared by every screen ----------
+let session: Session | null = null;
+let loaded = false;
+let loading: Promise<void> | null = null;
+const listeners = new Set<() => void>();
+const emit = () => listeners.forEach((l) => l());
+function load() {
+  loading ??= AsyncStorage.getItem(SESSION_KEY).catch(() => null).then((raw) => { session = parseSession(raw); loaded = true; emit(); });
+  return loading;
+}
+async function setSession(next: Session | null) {
+  session = next; emit();
+  if (next) await AsyncStorage.setItem(SESSION_KEY, JSON.stringify(next)).catch(() => {});
+  else await AsyncStorage.multiRemove([SESSION_KEY, BASE_KEY]).catch(() => {});
+}
+const subscribe = (l: () => void) => { listeners.add(l); load(); return () => { listeners.delete(l); }; };
+export function useAccount() {
+  const s = useSyncExternalStore(subscribe, () => session);
+  const ready = useSyncExternalStore(subscribe, () => loaded);
+  return { session: s, ready, signedIn: signedIn(s) };
+}
+
+// ---------- talking to the server ----------
+export class AccountError extends Error {}
+const say = (status: number, body: any) => { const m = problem(status, body); return new AccountError(m in S ? (S as any)[m] : m); };
+async function call(method: string, path: string, body?: unknown, token?: string): Promise<any> {
+  let status = 0, json: any = null;
+  try {
+    const ctl = new AbortController();
+    const timer = setTimeout(() => ctl.abort(), 20000);
+    const r = await fetch(`${API_URL}/api/account${path}`, {
+      method, signal: ctl.signal,
+      headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+      body: body === undefined ? undefined : JSON.stringify(body),
+    });
+    clearTimeout(timer);
+    status = r.status; json = await r.json().catch(() => null);
+  } catch { status = 0; }
+  if (status >= 200 && status < 300) return json;
+  // A token that ran out (or was signed out elsewhere) keeps the name on this phone, for signing in again.
+  if (status === 401 && token && session) await setSession({ ...session, token: '', expiresAt: 0 });
+  throw say(status, json);
+}
+const start = (r: { username: string; token: string; expiresAt: number }) => setSession({ username: r.username, token: r.token, expiresAt: r.expiresAt, syncedAt: 0 });
+
+// Each returns the recovery code to show once.
+export async function signUp(username: string, password: string): Promise<string> {
+  const r = await call('POST', '/signup', { username: username.trim(), password });
+  await start(r);
+  await saveNow().catch(() => {});
+  return r.recoveryCode;
+}
+export async function signIn(username: string, password: string) {
+  const r = await call('POST', '/signin', { username: username.trim(), password });
+  await start(r);
+  await saveNow().catch(() => {});
+}
+export async function recover(username: string, code: string, password: string): Promise<string> {
+  const r = await call('POST', '/recover', { username: username.trim(), code: cleanCode(code), password });
+  await start(r);
+  await saveNow().catch(() => {});
+  return r.recoveryCode;
+}
+// Progress stays on this phone.
+export async function signOut() {
+  const s = session;
+  await setSession(null);
+  if (s && s.token) await call('POST', '/signout', {}, s.token).catch(() => {});
+}
+export async function deleteAccount(password: string) {
+  if (!session) return;
+  await call('DELETE', '', { password }, session.token);
+  await setSession(null);
+}
+export async function accountInfo(): Promise<{ username: string; syncedAt: number; summary: Summary } | null> {
+  if (!signedIn(session)) return null;
+  return call('GET', '/me', undefined, session.token);
+}
+
+// Save now: send this phone's progress, get back the merged copy, and save it here.
+let running: Promise<void> | null = null;
+export function saveNow(): Promise<void> {
+  running ??= (async () => {
+    try {
+      if (!signedIn(session)) throw new AccountError(S.expired);
+      const token = session.token;
+      const read = async () => Object.fromEntries(await AsyncStorage.multiGet(SYNC_KEYS));
+      const before = await read();
+      const sent = collect(before);
+      const base = parseBase(await AsyncStorage.getItem(BASE_KEY).catch(() => null));
+      const r = await call('POST', '/sync', { progress: sent, base }, token);
+      const { save, base: next } = afterSync(r.progress, await read(), sent);
+      const pairs = Object.entries(save);
+      if (pairs.length) await AsyncStorage.multiSet(pairs);
+      await AsyncStorage.setItem(BASE_KEY, JSON.stringify(next));
+      for (const [k, v] of pairs) synced(k, v);
+      if (session && session.token === token) await setSession({ ...session, syncedAt: r.syncedAt || Date.now() });
+    } finally { running = null; }
+  })();
+  return running;
+}
+
+// Download my data: the server's file, shared from the phone (downloaded in a browser).
+export async function downloadMyData() {
+  if (!signedIn(session)) throw new AccountError(S.expired);
+  const data = await call('GET', '/export', undefined, session.token);
+  const name = 'sangat-saathi-my-data.json', text = JSON.stringify(data, null, 1);
+  if (Platform.OS === 'web') {
+    const url = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
+    const a = document.createElement('a');
+    a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 5000);
+    return;
+  }
+  try {
+    const f = new File(Paths.cache, name);
+    if (f.exists) f.delete();
+    f.create(); f.write(text);
+    if (!(await Sharing.isAvailableAsync())) throw new Error();
+    await Sharing.shareAsync(f.uri, { mimeType: 'application/json', UTI: 'public.json', dialogTitle: S.download });
+  } catch { throw new AccountError(S.shareError); }
+}
+
+// While signed in, progress is also saved when the app goes to the background. Mounted once, in app/_layout.tsx.
+export function useAutoSave() {
+  const { on } = useContent();
+  const enabled = !!API_URL && on('accounts');
+  useEffect(() => {
+    if (!enabled) return;
+    load();
+    const sub = AppState.addEventListener('change', (st) => { if (st === 'background' && signedIn(session)) saveNow().catch(() => {}); });
+    return () => sub.remove();
+  }, [enabled]);
+}

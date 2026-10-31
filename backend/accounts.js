@@ -1,0 +1,256 @@
+// Save my progress online (feat_accounts): optional accounts so a learner can carry Learn Harmonium and Learn Punjabi
+// progress to a new phone. Zero dependencies, free: no email is ever sent and no outside service is used.
+//
+// Files in DATA_DIR (never committed):
+//   accounts.json            { format, users: { <id>: { id, name, key, pw, rc, createdAt, syncedAt } } }
+//                            pw and rc are scrypt hashes (random salt each) of the password and the recovery code.
+//   account-sessions.json    { format, sessions: { <sha256 of token>: { user, exp } } }  (the token itself is not kept)
+//   progress/<id>.json       the merged learning progress (backend/progress.js); nothing else
+//
+// Public API (Authorization: Bearer <token> where marked *):
+//   POST /api/account/signup   { username, password }        -> 201 { token, expiresAt, username, recoveryCode }
+//   POST /api/account/signin   { username, password }        -> { token, expiresAt, username }
+//   POST /api/account/recover  { username, code, password }  -> { token, expiresAt, username, recoveryCode } (a new code)
+//   POST /api/account/signout *                              -> { ok }
+//   GET  /api/account/me *                                   -> { username, createdAt, syncedAt, summary }
+//   POST /api/account/sync *   { progress, base }            -> { progress, syncedAt }
+//   GET  /api/account/export * (Download my data)            -> { format, username, createdAt, syncedAt, progress }
+//   DELETE /api/account *      { password }                  -> { ok }  removes the account, its sessions and progress
+// With feat_accounts off, sign-up and sync are refused; signing in, downloading and deleting still work, so nobody's
+// data is ever stuck on the server.
+// Admin API: GET /api/admin/accounts -> counts only. The dashboard never sees names, passwords or progress.
+const fs = require('fs');
+const path = require('path');
+const crypto = require('crypto');
+const progress = require('./progress');
+
+const FORMAT = 'sangat-saathi-accounts';
+const SESSION_MS = Number(process.env.ACCOUNT_SESSION_MS) > 0 ? Number(process.env.ACCOUNT_SESSION_MS) : 30 * 24 * 3600 * 1000; // 30 days
+const MAX_SESSIONS = 10; // per account; the oldest is signed out
+const LOCK_MS = 15 * 60 * 1000;
+const NAME_FAILS = 5; // wrong passwords (or recovery codes) for one username in LOCK_MS, then it is locked for a while
+const IP_FAILS = 30; // wrong tries from one address in LOCK_MS, whatever the username
+const IP_SIGNUPS = 10; // new accounts from one address in an hour
+const PW_MIN = 8, PW_MAX = 200;
+const SCRYPT = { N: 16384, r: 8, p: 1 };
+const CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // no 0/O or 1/I, easy to copy by hand
+
+const M = {
+  off: 'Saving progress online is switched off.',
+  name: 'Use 3 to 30 letters, numbers, dots, dashes or underscores, or an email address.',
+  pwShort: `Your password needs at least ${PW_MIN} characters.`,
+  pwLong: `Your password can be at most ${PW_MAX} characters.`,
+  taken: 'That username is taken. Please choose another one.',
+  wrong: 'That username and password do not match.',
+  wrongCode: 'That username and recovery code do not match.',
+  locked: 'Too many wrong tries. Please wait 15 minutes and try again.',
+  tooMany: 'Too many new accounts from this network. Please try again later.',
+  signIn: 'Please sign in.',
+  expired: 'Your sign-in has run out. Please sign in again.',
+  big: 'This progress is too large to save.',
+};
+const fieldError = (field, msg, status = 400) => Object.assign(new Error(msg), { field, status });
+
+// ---------- names, passwords, codes ----------
+const EMAIL = /^[^\s@]{1,64}@[^\s@]{1,190}\.[^\s@]{2,}$/;
+function cleanName(v) {
+  const s = typeof v === 'string' ? v.normalize('NFC').trim() : '';
+  if (!(/^[A-Za-z0-9._-]{3,30}$/.test(s) || (s.length <= 100 && EMAIL.test(s)))) throw fieldError('username', M.name);
+  return { name: s, key: s.toLowerCase() };
+}
+function checkPassword(v) {
+  if (typeof v !== 'string' || [...v].length < PW_MIN) throw fieldError('password', M.pwShort);
+  if (v.length > PW_MAX) throw fieldError('password', M.pwLong);
+  return v;
+}
+const normCode = (v) => (typeof v === 'string' ? v.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 40) : '');
+function newCode() {
+  const b = crypto.randomBytes(16); // 16 characters of 32: 80 bits
+  const s = [...b].map((x) => CODE_CHARS[x % 32]).join('');
+  return s.match(/.{4}/g).join('-');
+}
+function hash(secret) {
+  const salt = crypto.randomBytes(16);
+  return new Promise((res, rej) => crypto.scrypt(secret.normalize('NFC'), salt, 64, SCRYPT, (e, k) => (e ? rej(e) : res(`scrypt$${SCRYPT.N}$${SCRYPT.r}$${SCRYPT.p}$${salt.toString('base64')}$${k.toString('base64')}`))));
+}
+function verify(secret, stored) {
+  const [kind, N, r, p, salt, key] = String(stored || '').split('$');
+  if (kind !== 'scrypt' || !key) return Promise.resolve(false);
+  const want = Buffer.from(key, 'base64');
+  return new Promise((res) => crypto.scrypt(String(secret).normalize('NFC'), Buffer.from(salt, 'base64'), want.length, { N: Number(N), r: Number(r), p: Number(p) },
+    (e, k) => res(!e && k.length === want.length && crypto.timingSafeEqual(k, want))));
+}
+const sha = (s) => crypto.createHash('sha256').update(s).digest('hex');
+
+// ---------- wrong-try counters (kept in memory: a restart forgets them) ----------
+function limiter(max, windowMs) {
+  const seen = new Map();
+  const fresh = (now) => (t) => now - t < windowMs;
+  return {
+    blocked(k) {
+      const now = Date.now();
+      if (seen.size > 10000) for (const [x, v] of seen) if (!v.some(fresh(now))) seen.delete(x);
+      const a = (seen.get(k) || []).filter(fresh(now));
+      if (a.length) seen.set(k, a); else seen.delete(k);
+      return a.length >= max;
+    },
+    hit(k) { seen.set(k, [...(seen.get(k) || []), Date.now()].slice(-max * 2)); },
+    clear(k) { seen.delete(k); },
+  };
+}
+
+function routes({ dataDir, send, body, config, clientIp }) {
+  const accountsFile = path.join(dataDir, 'accounts.json');
+  const sessionsFile = path.join(dataDir, 'account-sessions.json');
+  const progressDir = path.join(dataDir, 'progress');
+  const readJson = (f, d) => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch { return d; } };
+  const writeJson = (f, v) => { fs.writeFileSync(f + '.tmp', JSON.stringify(v), { mode: 0o600 }); fs.renameSync(f + '.tmp', f); };
+  const db = readJson(accountsFile, null) || { format: FORMAT, users: {} };
+  if (!db.users || typeof db.users !== 'object') db.users = {};
+  const ss = readJson(sessionsFile, null) || { format: FORMAT, sessions: {} };
+  if (!ss.sessions || typeof ss.sessions !== 'object') ss.sessions = {};
+  const saveUsers = () => writeJson(accountsFile, db);
+  const saveSessions = () => writeJson(sessionsFile, ss);
+  const byKey = (key) => Object.values(db.users).find((u) => u.key === key) || null;
+  const progressFile = (id) => path.join(progressDir, id + '.json');
+  const loadProgress = (id) => progress.clean(readJson(progressFile(id), {}));
+  const nameFails = limiter(NAME_FAILS, LOCK_MS), ipFails = limiter(IP_FAILS, LOCK_MS), signups = limiter(IP_SIGNUPS, 3600 * 1000);
+  // Unknown usernames still cost one scrypt, so the answer time does not tell which names exist.
+  let dummy = null;
+  const dummyHash = async () => (dummy ??= await hash(crypto.randomBytes(16).toString('hex')));
+  const on = () => config().feat_accounts === 'on';
+
+  function startSession(user) {
+    const now = Date.now();
+    for (const [k, s] of Object.entries(ss.sessions)) if (s.exp <= now) delete ss.sessions[k];
+    const mine = Object.entries(ss.sessions).filter(([, s]) => s.user === user.id).sort((a, b) => a[1].exp - b[1].exp);
+    for (const [k] of mine.slice(0, Math.max(0, mine.length - MAX_SESSIONS + 1))) delete ss.sessions[k];
+    const token = crypto.randomBytes(32).toString('base64url');
+    const exp = now + SESSION_MS;
+    ss.sessions[sha(token)] = { user: user.id, exp };
+    saveSessions();
+    return { token, expiresAt: exp, username: user.name };
+  }
+  function endSessions(userId) {
+    for (const [k, s] of Object.entries(ss.sessions)) if (s.user === userId) delete ss.sessions[k];
+    saveSessions();
+  }
+  // The signed-in account, or an error with status 401.
+  function who(req) {
+    const t = String(req.headers.authorization || '').replace(/^Bearer\s+/i, '');
+    const s = t && t.length < 100 ? ss.sessions[sha(t)] : null;
+    if (!s) throw fieldError('token', M.signIn, 401);
+    if (s.exp <= Date.now()) { delete ss.sessions[sha(t)]; saveSessions(); throw Object.assign(fieldError('token', M.expired, 401), { expired: true }); }
+    const u = db.users[s.user];
+    if (!u) throw fieldError('token', M.signIn, 401);
+    return { user: u, tokenKey: sha(t) };
+  }
+  // Wrong tries count against the username and the address. A locked name answers the same whatever the password.
+  async function checkSecret(req, key, secret, field, wrongMsg) {
+    const ip = clientIp(req);
+    if (nameFails.blocked(key) || ipFails.blocked(ip)) throw fieldError(field, M.locked, 429);
+    const u = byKey(key);
+    const good = await verify(secret, u ? u[field === 'code' ? 'rc' : 'pw'] : await dummyHash());
+    if (!u || !good) { nameFails.hit(key); ipFails.hit(ip); throw fieldError(field, wrongMsg, 401); }
+    nameFails.clear(key);
+    return u;
+  }
+
+  async function publicRoute(req, res, parts) {
+    const reply = (code, obj) => send(res, code, obj, { 'Cache-Control': 'no-store' });
+    try {
+      const what = parts[2] || '';
+      if (req.method === 'POST' && what === 'signup') {
+        if (!on()) return reply(403, { error: M.off, off: true });
+        const b = await body(req, 10_000);
+        const { name, key } = cleanName(b.username);
+        const password = checkPassword(b.password);
+        const ip = clientIp(req);
+        if (signups.blocked(ip)) throw fieldError('username', M.tooMany, 429);
+        if (byKey(key)) throw fieldError('username', M.taken, 409);
+        const code = newCode();
+        const [pw, rc] = await Promise.all([hash(password), hash(normCode(code))]);
+        if (byKey(key)) throw fieldError('username', M.taken, 409); // taken while hashing
+        const id = crypto.randomBytes(9).toString('hex');
+        db.users[id] = { id, name, key, pw, rc, createdAt: Date.now(), syncedAt: 0 };
+        saveUsers(); signups.hit(ip);
+        return reply(201, { ...startSession(db.users[id]), recoveryCode: code });
+      }
+      if (req.method === 'POST' && what === 'signin') {
+        const b = await body(req, 10_000);
+        const { key } = cleanName(b.username);
+        if (typeof b.password !== 'string' || !b.password || b.password.length > PW_MAX) throw fieldError('password', M.wrong, 401);
+        const u = await checkSecret(req, key, b.password, 'password', M.wrong);
+        return reply(200, startSession(u));
+      }
+      // Forgot password: the one-time recovery code sets a new password, signs out every phone and gives a new code.
+      if (req.method === 'POST' && what === 'recover') {
+        const b = await body(req, 10_000);
+        const { key } = cleanName(b.username);
+        const password = checkPassword(b.password);
+        const u = await checkSecret(req, key, normCode(b.code), 'code', M.wrongCode);
+        const code = newCode();
+        [u.pw, u.rc] = await Promise.all([hash(password), hash(normCode(code))]);
+        saveUsers(); endSessions(u.id);
+        return reply(200, { ...startSession(u), recoveryCode: code });
+      }
+      if (req.method === 'POST' && what === 'signout') {
+        const { tokenKey } = who(req);
+        delete ss.sessions[tokenKey]; saveSessions();
+        return reply(200, { ok: true });
+      }
+      if (req.method === 'GET' && what === 'me') {
+        const { user } = who(req);
+        return reply(200, { username: user.name, createdAt: user.createdAt, syncedAt: user.syncedAt || 0, on: on(), summary: progress.summary(loadProgress(user.id)) });
+      }
+      if (req.method === 'POST' && what === 'sync') {
+        const { user } = who(req);
+        if (!on()) return reply(403, { error: M.off, off: true });
+        const b = await body(req, 4_000_000);
+        const merged = progress.merge(loadProgress(user.id), b.progress, b.base);
+        if (Buffer.byteLength(JSON.stringify(merged)) > progress.MAX_BYTES) throw fieldError('progress', M.big, 413);
+        fs.mkdirSync(progressDir, { recursive: true, mode: 0o700 });
+        writeJson(progressFile(user.id), merged);
+        user.syncedAt = Date.now(); saveUsers();
+        return reply(200, { progress: merged, syncedAt: user.syncedAt });
+      }
+      if (req.method === 'GET' && what === 'export') {
+        const { user } = who(req);
+        return send(res, 200, { format: 'sangat-saathi-my-data', exportedAt: new Date().toISOString(), username: user.name, createdAt: new Date(user.createdAt).toISOString(),
+          lastSaved: user.syncedAt ? new Date(user.syncedAt).toISOString() : null, progress: loadProgress(user.id) },
+        { 'Cache-Control': 'no-store', 'Content-Disposition': 'attachment; filename="sangat-saathi-my-data.json"' });
+      }
+      if (req.method === 'DELETE' && !what) {
+        const { user } = who(req);
+        const b = await body(req, 10_000);
+        if (typeof b.password !== 'string' || b.password.length > PW_MAX) throw fieldError('password', M.wrong, 401);
+        await checkSecret(req, user.key, b.password, 'password', M.wrong);
+        fs.rmSync(progressFile(user.id), { force: true });
+        delete db.users[user.id]; saveUsers(); endSessions(user.id);
+        return reply(200, { ok: true });
+      }
+      return reply(404, { error: 'not found' });
+    } catch (e) {
+      return reply(e.status || 400, { error: e.message || 'bad request', ...(e.field ? { field: e.field } : {}), ...(e.expired ? { expired: true } : {}) });
+    }
+  }
+
+  // Counts only: the dashboard never sees usernames, passwords or anybody's progress.
+  function counts() {
+    const now = Date.now(), month = now - 30 * 24 * 3600 * 1000;
+    const users = Object.values(db.users);
+    const live = new Set(Object.values(ss.sessions).filter((s) => s.exp > now).map((s) => s.user));
+    return {
+      on: on(),
+      accounts: users.length,
+      withProgress: users.filter((u) => u.syncedAt).length,
+      signedIn: users.filter((u) => live.has(u.id)).length,
+      newLast30Days: users.filter((u) => u.createdAt >= month).length,
+      savedLast30Days: users.filter((u) => u.syncedAt >= month).length,
+    };
+  }
+
+  return { publicRoute, counts };
+}
+
+module.exports = { routes, cleanName, checkPassword, normCode, newCode, hash, verify, SESSION_MS, PW_MIN };

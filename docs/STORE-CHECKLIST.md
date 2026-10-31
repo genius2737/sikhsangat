@@ -67,6 +67,7 @@ How the app behaves (checked in the code):
 - Reminders are **local** notifications scheduled on the phone. No push token is created or sent.
 - **Gurdwara finder** (`feat_gurdwaras`, off in the MVP): after the user taps "Find nearby" and grants permission, the current coordinates are sent once to the Overpass API (OpenStreetMap) to search within 15 km. Nothing is stored; the results are not saved.
 - **Radio & Kirtan** (`feat_listen`, off in the MVP): streams audio from the URLs the admin adds. The stream host sees the IP address.
+- **Save my progress online** (`feat_accounts`, off by default): an optional account (username or email, password) that stores Learn Harmonium and Learn Punjabi progress on your backend. If it is on in a release, change the answers below: Personal info > Name / User IDs (and Email address if people may use one) and App activity > Other user-generated content (learning progress) are **collected, not shared, optional, for App functionality and Account management**; deletion: **Yes, in the app (Delete my account)**; Account creation: **username and password**. Apple: User ID and Other User Content, **linked to the user's identity**, not used for tracking; Apple also requires in-app account deletion, which the app has. See `docs/ACCOUNTS.md`.
 
 Answers:
 

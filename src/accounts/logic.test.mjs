@@ -1,0 +1,125 @@
+// Tests for Save my progress online (src/accounts/logic.ts and the shared merge in backend/progress.js).
+// Run: npm run test:accounts (Node 22.18+)
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import {
+  NEVER_SYNCED, SYNC_KEYS, afterSync, checkCode, checkPassword, checkUsername, cleanCode, collect, parseBase, parseSession, problem, signedIn, when, writes,
+} from './logic.ts';
+import { PA, PA_REVIEW, S } from './strings.ts';
+const HARMONIUM_KEY = 'sangat-saathi:harmonium:v1', RECORDINGS_KEY = 'sangat-saathi:harmonium:recordings:v1';
+
+let n = 0;
+const test = (name, fn) => { fn(); n++; console.log('ok  :', name); };
+
+test('the synced keys are the harmonium and Learn Punjabi progress keys, and never the Family Tree', () => {
+  assert.ok(SYNC_KEYS.includes('sangat-saathi:harmonium:v1') && SYNC_KEYS.includes('sangat-saathi:learn:v1') && SYNC_KEYS.includes('sangat-saathi:learn:coach:v1'));
+  for (const k of NEVER_SYNCED) assert.ok(!SYNC_KEYS.includes(k), k);
+  assert.ok(SYNC_KEYS.every((k) => !/familytree|recordings|reader|reminder|listen|pothi|content/.test(k)));
+  // The store files name the same keys.
+  const src = (f) => readFileSync(new URL(f, import.meta.url), 'utf8');
+  for (const [f, k] of [['../learn/hooks.ts', 'sangat-saathi:learn:v1'], ['../learn/hooks.ts', 'sangat-saathi:learn:course:v1'], ['../learn/adaptStore.ts', 'sangat-saathi:learn:adapt:v1'],
+    ['../learn/coachStore.ts', 'sangat-saathi:learn:coach:v1'], ['../harmonium/coachUi.tsx', 'sangat-saathi:harmonium:misses:v1'], ['../gurmukhiProgress.ts', 'sangat-saathi:gurmukhi:v1'],
+    ['../harmonium/hooks.ts', 'sangat-saathi:harmonium:v1']]) assert.ok(src(f).includes(`'${k}'`), `${f} uses ${k}`);
+  assert.ok(src('../familytree/hooks.ts').includes("'sangat-saathi:familytree:v1'"));
+});
+
+test('usernames: names or an email address', () => {
+  for (const ok of ['abc', 'Harpreet_K', 'singh.92', 'kaur@example.com', '  padded  ']) assert.equal(checkUsername(ok), '', ok);
+  for (const bad of ['ab', 'has space', 'x@y', 'a'.repeat(31), 'ਹਰਪ੍ਰੀਤ', '']) assert.equal(checkUsername(bad), 'nameBad', bad);
+});
+
+test('passwords: at least 8 characters, typed the same twice', () => {
+  assert.equal(checkPassword('1234567'), 'pwShort');
+  assert.equal(checkPassword('12345678'), '');
+  assert.equal(checkPassword('ਵਾਹਿਗੁਰੂਜੀਕਾ'), '');
+  assert.equal(checkPassword('x'.repeat(201)), 'pwLong');
+  assert.equal(checkPassword('long enough', 'long enougH'), 'pwDiffer');
+  assert.equal(checkPassword('long enough', 'long enough'), '');
+});
+
+test('recovery codes are typed any way', () => {
+  assert.equal(cleanCode(' abcd-efgh jkmn-pqrs '), 'ABCDEFGHJKMNPQRS');
+  assert.equal(checkCode('abcd-efgh-jkmn-pqrs'), '');
+  assert.equal(checkCode('abcd-efgh'), 'codeBad');
+});
+
+test('collect: progress only, settings and the Family Tree stay on the phone', () => {
+  const raws = {
+    [HARMONIUM_KEY]: JSON.stringify({ v: 1, reached: 3, passed: ['H1', 'H2'], pieces: {}, steps: ['a'], days: [], settings: { volume: 0.2, droneSa: true } }),
+    'sangat-saathi:learn:v1': JSON.stringify({ v: 1, age: 'kids', mode: 'slow', reached: 2, answers: {}, items: {}, days: [] }),
+    'sangat-saathi:learn:adapt:v1': '{not json',
+    'sangat-saathi:familytree:v1': JSON.stringify({ people: [{ name: 'Nani ji' }] }),
+    [RECORDINGS_KEY]: JSON.stringify([{ id: 'r1' }]),
+  };
+  const p = collect(raws);
+  assert.deepEqual(Object.keys(p).sort(), ['harmonium', 'learn']);
+  assert.equal(p.harmonium.reached, 3);
+  assert.ok(!('settings' in p.harmonium) && !('age' in p.learn) && !('mode' in p.learn));
+  assert.ok(!JSON.stringify(p).includes('Nani'));
+});
+
+test('writes: merged progress goes over what the phone has, keeping its settings', () => {
+  const raws = { [HARMONIUM_KEY]: JSON.stringify({ v: 1, reached: 2, passed: [], pieces: {}, steps: [], days: [], settings: { volume: 0.2 } }) };
+  const w = writes(raws, { harmonium: { reached: 5, passed: ['H1'], pieces: {}, steps: ['x'], days: [] }, gurmukhi: { learned: ['ੳ'], best: 4, rounds: 1 } });
+  const h = JSON.parse(w[HARMONIUM_KEY]);
+  assert.equal(h.reached, 5); assert.deepEqual(h.settings, { volume: 0.2 }); assert.equal(h.v, 1);
+  assert.deepEqual(JSON.parse(w['sangat-saathi:gurmukhi:v1']).learned, ['ੳ']);
+  assert.deepEqual(Object.keys(writes({ [HARMONIUM_KEY]: w[HARMONIUM_KEY] }, { harmonium: JSON.parse(w[HARMONIUM_KEY]) })), [], 'nothing to write when nothing changed');
+});
+
+test('afterSync: progress made while the answer was on its way is not lost', () => {
+  const sent = collect({ [HARMONIUM_KEY]: JSON.stringify({ reached: 2, passed: ['H1'], steps: [], pieces: {}, days: [] }), 'sangat-saathi:harmonium:misses:v1': JSON.stringify({ v: 1, notes: { 3: 2 }, steps: {} }) });
+  const server = { harmonium: { reached: 4, passed: ['H1', 'H3'], steps: [], pieces: {}, days: [] }, harmonium_misses: { notes: { 3: 2, 8: 1 }, steps: {} } };
+  // meanwhile: H2 passed here, and the missed note 3 practised away once
+  const now = { [HARMONIUM_KEY]: JSON.stringify({ v: 1, reached: 3, passed: ['H1', 'H2'], steps: [], pieces: {}, days: [], settings: { bpm: 60 } }), 'sangat-saathi:harmonium:misses:v1': JSON.stringify({ v: 1, notes: { 3: 1 }, steps: {} }) };
+  const { save, base } = afterSync(server, now, sent);
+  const h = JSON.parse(save[HARMONIUM_KEY]);
+  assert.equal(h.reached, 4);
+  assert.deepEqual([...h.passed].sort(), ['H1', 'H2', 'H3']);
+  assert.deepEqual(h.settings, { bpm: 60 });
+  assert.deepEqual(JSON.parse(save['sangat-saathi:harmonium:misses:v1']).notes, { 3: 1, 8: 1 });
+  assert.equal(base.harmonium.reached, 4, 'the next sync starts from what the server holds');
+});
+
+test('a new phone: everything comes from the server', () => {
+  const server = { learn: { reached: 7, placed: 6, answers: { 1: [1, 1] }, items: { w: { box: 3, due: '2026-11-02', seen: 4, right: 3 } }, days: ['2026-10-30'] } };
+  const { save } = afterSync(server, {}, {});
+  const l = JSON.parse(save['sangat-saathi:learn:v1']);
+  assert.equal(l.reached, 7); assert.equal(l.items.w.box, 3); assert.equal(l.v, 1);
+});
+
+test('sessions: kept on the phone; a run-out token keeps the name', () => {
+  assert.equal(parseSession(null), null);
+  assert.equal(parseSession('{bad'), null);
+  const s = parseSession(JSON.stringify({ username: 'Harpreet', token: 't', expiresAt: 2000, syncedAt: 5 }));
+  assert.ok(signedIn(s, 1000));
+  assert.ok(!signedIn(s, 2000), 'expired at its time');
+  assert.ok(!signedIn({ ...s, token: '' }, 1000));
+  assert.deepEqual(parseBase('nope'), {});
+});
+
+test('plain words for times and problems', () => {
+  const now = Date.UTC(2026, 9, 31, 12);
+  assert.equal(when(0, now), '');
+  assert.equal(when(now - 5000, now), 'just now');
+  assert.equal(when(now - 60_000, now), '1 minute ago');
+  assert.equal(when(now - 3 * 3600_000, now), '3 hours ago');
+  assert.equal(when(now - 2 * 86400_000, now), '2 days ago');
+  assert.equal(problem(0, null), 'offline');
+  assert.equal(problem(401, { error: 'x', expired: true }), 'expired');
+  assert.equal(problem(403, { off: true, error: 'x' }), 'off');
+  assert.equal(problem(429, { error: 'Too many wrong tries. Please wait 15 minutes and try again.' }), 'Too many wrong tries. Please wait 15 minutes and try again.');
+  assert.equal(problem(500, { error: 'stack trace' }), 'failed');
+});
+
+test('words: plain English, every message has text, Punjabi marked needs-review', () => {
+  for (const k of ['nameBad', 'pwShort', 'pwLong', 'pwDiffer', 'codeBad', 'offline', 'expired', 'off', 'failed']) assert.equal(typeof S[k], 'string', k);
+  assert.ok(S.privacy.length >= 3 && S.privacy.join(' ').length < 700, 'the privacy notice is short');
+  assert.ok(/Family Tree/.test(S.privacy.join(' ')) && /No emails/.test(S.privacy.join(' ')));
+  assert.equal(PA_REVIEW, 'needs-review');
+  assert.ok(Object.values(PA).every((v) => /[਀-੿]/.test(v) && !/[A-Za-z]/.test(v)));
+  const all = JSON.stringify(S);
+  assert.ok(!/\b(authenticate|credentials|sync conflict|token)\b/i.test(all), 'no jargon on screen');
+});
+
+console.log(`${n} account tests passed`);

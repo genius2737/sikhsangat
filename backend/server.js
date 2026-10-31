@@ -4,9 +4,10 @@
 //              GET /api/library/track/:id/words (word timings, 404 when there are none),
 //              GET /api/library/bani/:baniId/tracks (tracks with word timings for one BaniDB bani, for the reader)
 //              GET /api/pothi/shabad/:id/tracks (Kirtan Pothi: tracks attached to a Shabad, and suggested ones)
+//              /api/account/... (Save my progress online: sign up, sign in, sync, download, delete; see backend/accounts.js)
 // Admin API:   POST /api/admin/login, POST /api/admin/logout-all, GET /api/admin/schema, GET /api/admin/stats,
 //              GET /api/admin/library, PUT /api/admin/library (one switch or licence note),
-//              GET|PUT /api/admin/pothi, GET /api/admin/pothi/suggest, GET|PUT /api/admin/config,GET /api/admin/export, POST /api/admin/import,
+//              GET|PUT /api/admin/pothi, GET /api/admin/pothi/suggest, GET /api/admin/accounts (counts only), GET|PUT /api/admin/config,GET /api/admin/export, POST /api/admin/import,
 //              PUT /api/admin/:collection/order, POST|PUT|DELETE /api/admin/:collection[/:id]
 // Dashboard:   GET /admin
 const http = require('http');
@@ -17,6 +18,7 @@ const zlib = require('zlib');
 const { MAX_PAGE, applySetting, baniIdOf, buildIndex, checkLibrary, checkWords, cleanSettings, wordsSummary } = require('./library');
 const harmonium = require('./harmonium');
 const pothi = require('./pothi');
+const accounts = require('./accounts');
 
 const PORT = Number(process.env.PORT || 4000);
 const SEED_DIR = path.join(__dirname, '..', 'src', 'data', 'seed');
@@ -27,6 +29,11 @@ const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || 'change-me';
 const DEFAULT_PASSWORD = ADMIN_PASSWORD === 'change-me';
 if (DEFAULT_PASSWORD) console.warn('WARNING: using default admin password; sign-in works from this computer only. Set ADMIN_PASSWORD before deploying.');
 const isLoopback = (ip) => ip === '127.0.0.1' || ip === '::1' || ip === '::ffff:127.0.0.1';
+// Behind a reverse proxy (Caddy), the client address is the last X-Forwarded-For entry, which the proxy adds.
+function clientIp(req) {
+  const fwd = process.env.TRUST_PROXY === '1' ? String(req.headers['x-forwarded-for'] || '').split(',').pop().trim() : '';
+  return fwd || req.socket.remoteAddress || '';
+}
 
 fs.mkdirSync(DATA_DIR, { recursive: true });
 
@@ -218,6 +225,7 @@ const CONFIG_FIELDS = [
   { key: 'feat_harmonium', label: 'Feature: Learn Harmonium', type: 'select', options: ['on', 'off'] },
   { key: 'feat_familytree', label: 'Feature: Family tree (kept on the phone only)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_pothi', label: 'Feature: Kirtan Pothi (find a Shabad, read along with its kirtan)', type: 'select', options: ['on', 'off'] },
+  { key: 'feat_accounts', label: 'Feature: Save my progress online (optional accounts)', type: 'select', options: ['on', 'off'] },
 ];
 // MVP: only these features are on by default. Each other feature is enabled when its branch is merged.
 const MVP_ON = ['feat_hukamnama', 'feat_nitnem', 'feat_simran', 'feat_sakhis', 'feat_sggs', 'feat_gurus', 'feat_gurdwaras', 'feat_names'];
@@ -482,6 +490,9 @@ const pothiApi = pothi.routes({
   hasWords: (id) => librarySettings().words[id] !== false && !!trackWords(id),
 });
 
+// Save my progress online (backend/accounts.js): optional accounts that carry learning progress to a new phone.
+const accountsApi = accounts.routes({ dataDir: DATA_DIR, send, body, config: loadConfig, clientIp });
+
 const server = http.createServer(async (req, res) => {
   try {
     if (req.method === 'OPTIONS') return send(res, 204, {});
@@ -501,14 +512,13 @@ const server = http.createServer(async (req, res) => {
     }
     if (req.method === 'GET' && parts[1] === 'library') return libraryRoute(req, res, parts, url);
     if (req.method === 'GET' && parts[1] === 'pothi') return pothiApi.publicRoute(req, res, parts, url);
+    if (parts[1] === 'account') return await accountsApi.publicRoute(req, res, parts);
     if (req.method === 'GET' && SCHEMA[parts[1]]) return send(res, 200, load(parts[1]));
 
     // admin
     if (parts[1] === 'admin') {
       if (parts[2] === 'login' && req.method === 'POST') {
-        // Behind a reverse proxy (Caddy), the client address is the last X-Forwarded-For entry, which the proxy adds.
-        const fwd = process.env.TRUST_PROXY === '1' ? String(req.headers['x-forwarded-for'] || '').split(',').pop().trim() : '';
-        const ip = fwd || req.socket.remoteAddress || '';
+        const ip = clientIp(req);
         if (DEFAULT_PASSWORD && !isLoopback(ip)) return send(res, 403, { error: 'Set ADMIN_PASSWORD on the server first. With the default password, sign-in works only on the server itself.' });
         if (throttled(ip)) return send(res, 429, { error: 'Too many attempts. Try later.' });
         const { password = '' } = await body(req);
@@ -519,7 +529,8 @@ const server = http.createServer(async (req, res) => {
       if (!validToken(tok)) return send(res, 401, { error: 'Unauthorized' });
       if (parts[2] === 'logout-all' && req.method === 'POST') { rotateSecret(); return send(res, 200, { ok: true }); }
       if (parts[2] === 'schema') return send(res, 200, { collections: SCHEMA, configFields: CONFIG_FIELDS, mvpOn: MVP_ON, orderable: ORDERABLE, collectionFeature: COLLECTION_FEATURE });
-      if (parts[2] === 'stats') return send(res, 200, { version: version(), counts: Object.fromEntries(Object.keys(SCHEMA).map((c) => [c, load(c).length])), library: library() ? library().count : 0, config: loadConfig() });
+      if (parts[2] === 'stats') return send(res, 200, { version: version(), counts: Object.fromEntries(Object.keys(SCHEMA).map((c) => [c, load(c).length])), library: library() ? library().count : 0, accounts: accountsApi.counts().accounts, config: loadConfig() });
+      if (parts[2] === 'accounts' && req.method === 'GET') return send(res, 200, accountsApi.counts());
       if (parts[2] === 'library' && !parts[3]) {
         // PUT body: { kind: 'heading' | 'artist', name, value: true | false | null }, { kind: 'licence', name: <Credit>, value: note }
         // or { kind: 'words', name: <track id>, value: false (hide its word timings) | null (show) }

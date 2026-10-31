@@ -231,6 +231,7 @@
     <div id="navList"></div>
     <button class="item" id="navLibrary"><span class="dot none" id="libDot"></span><span class="lbl">Library (SikhLive)</span><span class="count" id="libCount">·</span></button>
     <button class="item" id="navPothi"><span class="lbl">Kirtan Pothi tracks</span></button>
+    <button class="item" id="navAccounts"><span class="dot none" id="accDot"></span><span class="lbl">Accounts</span><span class="count" id="accCount">·</span></button>
     <div class="navhead">App</div>
     <button class="item" id="navSettings"><span class="lbl">App settings</span></button>
     <button class="item" id="navExport"><span class="lbl">Export all content</span></button>
@@ -279,6 +280,7 @@ const FEATURE_INFO = {
   feat_games: 'Learn Punjabi: ten levels and five bubble games for every age, using the Learn: words, sentences and passages lists. Switch on after a Punjabi speaker has checked them.',
   feat_harmonium: 'Learn Harmonium: a playable keyboard with drone and metronome, and lessons H1 to H10 from the Harmonium: lessons, exercises and melodies lists. The sounds are synthesised. Switch on after testing on a real phone.',
   feat_pothi: 'Kirtan Pothi: find a Shabad (first letters, words, Ang or raag), read it with translations from BaniDB, and play along with Library tracks attached under Kirtan Pothi tracks. Personal lists stay on the phone. Needs the Library on for the kirtan bar.',
+  feat_accounts: 'Save my progress online: optional accounts (a username or email and a password) that carry Learn Harmonium and Learn Punjabi progress to a new phone. The app works fully without one. No email is sent, the Family Tree is never synced, and this dashboard sees only counts. Switched off: no new sign-ups or saving, but people can still download or delete their data.',
   feat_familytree: 'Family tree: people, parents, children, spouses, contact notes and Punjabi relation names. Everything stays on the phone (no server, no account); backup files and the PDF are made on the phone. Switch on after a Punjabi speaker has checked the relation names.',
 };
 const BRANDING = ['appName', 'tagline', 'accent', 'maintenance'];
@@ -352,7 +354,7 @@ async function go(fn) {
 }
 function mark(k) {
   $$('nav .item').forEach((a) => {
-    const on = a.dataset.k === k || (k === '_settings' && a.id === 'navSettings') || (k === '_library' && a.id === 'navLibrary') || (k === '_pothi' && a.id === 'navPothi');
+    const on = a.dataset.k === k || (k === '_settings' && a.id === 'navSettings') || (k === '_library' && a.id === 'navLibrary') || (k === '_pothi' && a.id === 'navPothi') || (k === '_accounts' && a.id === 'navAccounts');
     a.classList.toggle('on', on); if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
   });
 }
@@ -374,6 +376,10 @@ async function refreshStats() {
   $('#libCount').textContent = stats.library ?? 0;
   $('#libDot').className = 'dot ' + (libOn ? 'live' : 'off');
   $('#libDot').title = `${flagLabel('feat_library')} is ${libOn ? 'on' : 'off'} in the app`;
+  const accOn = stats.config.feat_accounts === 'on';
+  $('#accCount').textContent = stats.accounts ?? 0;
+  $('#accDot').className = 'dot ' + (accOn ? 'live' : 'off');
+  $('#accDot').title = `${flagLabel('feat_accounts')} is ${accOn ? 'on' : 'off'} in the app`;
   renderStatus();
 }
 function ago(ts) {
@@ -766,6 +772,21 @@ function accentPalette(base, isDark, value) {
   if (isDark) return { ...p, primary: a, onPrimary: textOn(a, base.onPrimary).fg, icon: a };
   return { ...p, icon: nudge(a, '#000000', (c) => [base.bg, base.card, sand].every((s) => contrast(c, s) >= 3)) };
 }
+// Accounts: counts only. Names, passwords and progress are never sent to the dashboard.
+async function showAccounts() {
+  current = '_accounts'; mark('_accounts');
+  let a; try { a = await api('GET', '/admin/accounts'); } catch (e) { return toastErr(e); }
+  const row = (label, n, hint) => `<div class="switch-row"><div><b>${esc(label)}</b>${hint ? `<span class="hint">${esc(hint)}</span>` : ''}</div><b style="font-size:20px">${Number(n).toLocaleString()}</b></div>`;
+  $('#main').innerHTML = `<div class="bar"><div><h1>Accounts</h1><div class="sub">Save my progress online is ${a.on ? 'on' : 'off'} in the app (App settings).</div></div></div>
+    <div class="card section"><h2>How many</h2>
+      ${row('Accounts', a.accounts)}
+      ${row('With progress saved', a.withProgress)}
+      ${row('Signed in on at least one phone', a.signedIn)}
+      ${row('New in the last 30 days', a.newLast30Days)}
+      ${row('Saved progress in the last 30 days', a.savedLast30Days)}
+    </div>
+    <div class="card section"><h2>Privacy</h2><p class="hint">This page shows counts only. Usernames, passwords, recovery codes and learning progress are never shown here, and passwords are stored only as scrypt hashes. People delete their own account (and everything in it) from the app. The Family Tree is never synced.</p></div>`;
+}
 async function showSettings() {
   current = '_settings'; mark('_settings'); settingsDirty = false;
   let cfg; try { cfg = await api('GET', '/admin/config'); } catch (e) { return toastErr(e); }
@@ -875,6 +896,7 @@ $('#pw').onkeydown = (e) => { if (e.key === 'Enter') login(); };
 $('#navSettings').onclick = () => go(showSettings);
 $('#navLibrary').onclick = () => go(showLibrary);
 $('#navPothi').onclick = () => go(showPothi);
+$('#navAccounts').onclick = () => go(showAccounts);
 $('#navExport').onclick = exportAll;
 $('#navImport').onclick = () => { $('#importFile').value = ''; $('#importFile').click(); };
 $('#importFile').onchange = (e) => { const f = e.target.files[0]; if (f) go(() => importFile(f)); };

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { onSynced } from '@/accounts/registry';
 
 // Learn Gurmukhi progress lives in its own key, separate from the main store.
 export const GURMUKHI_KEY = 'sangat-saathi:gurmukhi:v1';
@@ -32,6 +33,8 @@ export function useGurmukhiProgress() {
         setProgress(parse(raw));
         setReady(true);
       });
+    // Save my progress online wrote a merged copy (already in storage): show it.
+    onSynced(GURMUKHI_KEY, (raw) => setProgress(parse(raw)));
   }, []);
 
   useEffect(() => {

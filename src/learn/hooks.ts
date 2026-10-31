@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 
 import { AccessibilityInfo, AppState, Platform } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Speech from 'expo-speech';
+import { onSynced } from '@/accounts/registry';
 import { useContent } from '@/content';
 import { BASE_SOUND, LETTERS, NUKTA_LETTERS, SIGNS, VOWELS } from '@/data/gurmukhi';
 import { COURSE, GURBANI_WORDS, INTRO_CHECK, MOOL_MANTAR, WRITING_TIP } from '@/data/course';
@@ -11,7 +12,7 @@ import {
   parseCourse, parseState, record, recordCourse, setPage, toPassages, toSentences, toWords,
 } from './logic';
 
-// ---------- saved progress: on this device only, no account ----------
+// ---------- saved progress: on this device (copied online only when signed in to Save my progress online) ----------
 export const LEARN_KEY = 'sangat-saathi:learn:v1';
 let state: LearnState = EMPTY_STATE;
 let loaded = false;
@@ -27,6 +28,8 @@ function set(next: LearnState) {
   AsyncStorage.setItem(LEARN_KEY, JSON.stringify(next)).catch(() => {});
 }
 const subscribe = (l: () => void) => { listeners.add(l); load(); return () => { listeners.delete(l); }; };
+// Save my progress online wrote a merged copy (already in storage): show it.
+onSynced(LEARN_KEY, (raw) => { state = parseState(raw); loaded = true; emit(); });
 
 export function useLearn() {
   const s = useSyncExternalStore(subscribe, () => state);
@@ -55,6 +58,7 @@ function setCourse(next: CourseState) {
   AsyncStorage.setItem(COURSE_KEY, JSON.stringify(next)).catch(() => {});
 }
 const subscribeCourse = (l: () => void) => { courseListeners.add(l); loadCourse(); return () => { courseListeners.delete(l); }; };
+onSynced(COURSE_KEY, (raw) => { course = parseCourse(raw, COURSE); courseLoaded = true; courseListeners.forEach((l) => l()); });
 
 export function useCourse() {
   const s = useSyncExternalStore(subscribeCourse, () => course);

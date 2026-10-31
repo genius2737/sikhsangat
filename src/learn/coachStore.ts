@@ -1,5 +1,6 @@
 import { useCallback, useMemo, useSyncExternalStore } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { onSynced } from '@/accounts/registry';
 import { CONFUSIONS } from '@/data/confusions';
 import { CoachData, CoachState, EMPTY_COACH, noteMiss, noteRight, parseCoach } from './coach';
 import { clusters, courseWords, dayKey, unitsOf } from './logic';
@@ -21,6 +22,8 @@ function set(next: CoachState) {
   AsyncStorage.setItem(COACH_KEY, JSON.stringify(next)).catch(() => {});
 }
 const subscribe = (l: () => void) => { listeners.add(l); load(); return () => { listeners.delete(l); }; };
+// Save my progress online wrote a merged copy (already in storage): show it.
+onSynced(COACH_KEY, (raw) => { state = parseCoach(raw); loaded = true; listeners.forEach((l) => l()); });
 
 export function useCoach() {
   const s = useSyncExternalStore(subscribe, () => state);

@@ -1,5 +1,6 @@
 import { useCallback, useMemo, useSyncExternalStore } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { onSynced } from '@/accounts/registry';
 import { acceptOffer, AdaptData, AdaptState, declineOffer, EMPTY_ADAPT, parseAdapt, recordQuestion, startTrack } from './adapt';
 import { partnersOf, unitOfKey } from './coach';
 import { useCoach } from './coachStore';
@@ -22,6 +23,8 @@ function set(next: AdaptState) {
   AsyncStorage.setItem(ADAPT_KEY, JSON.stringify(next)).catch(() => {});
 }
 const subscribe = (l: () => void) => { listeners.add(l); load(); return () => { listeners.delete(l); }; };
+// Save my progress online wrote a merged copy (already in storage): show it.
+onSynced(ADAPT_KEY, (raw) => { state = parseAdapt(raw); loaded = true; listeners.forEach((l) => l()); });
 // The latest saved state, for code that must not re-render when it changes (a round reads it once when it starts).
 export const adaptNow = () => state;
 

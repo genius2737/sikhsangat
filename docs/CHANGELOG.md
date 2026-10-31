@@ -1,5 +1,9 @@
 # Changelog
 
+## Save my progress online (`feature/accounts`)
+
+Optional accounts that carry Learn Harmonium and Learn Punjabi progress (lessons done, mastery scores, mistakes to practise) to a new phone. The app works fully without one and progress stays on the phone by default. Free: the existing backend and its JSON files, no email sending. Username (or email) and a password of 8+ characters, hashed with scrypt and a random salt; a one-time recovery code shown at sign-up; sign-ins that expire after 30 days; lockout after 5 wrong tries. Merge: furthest step and best mastery per item, and mistakes counted as changes so one practised away stays away. The Family Tree is never synced. Download my data and Delete my account in the app; the dashboard sees counts only. Behind `feat_accounts` (off by default). Notes: `docs/ACCOUNTS.md`. Tests: `backend/accounts.test.js`, `npm run test:accounts` (11).
+
 ## Design and QA review (`feature/design-qa`)
 
 A review of the whole app as a UX designer, visual designer, accessibility expert, QA tester, performance engineer and privacy reviewer, with small safe fixes. Full report and the owner's decisions: `docs/DESIGN-QA-REVIEW.md`.

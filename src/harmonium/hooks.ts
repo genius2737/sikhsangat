@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useSyncExternalStore } from 'react';
 import { AppState } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { onSynced } from '@/accounts/registry';
 import { useContent } from '@/content';
 import { useExperience } from '@/learn/hooks';
 import { dayKey, streak } from '@/learn/logic';
@@ -12,7 +13,7 @@ import {
   recordPiece, toExercises, toLessons, toMelodies, MAX_RECORDINGS,
 } from './logic';
 
-// ---------- saved progress: on this device only, no account (the learner's age group is Learn Punjabi's) ----------
+// ---------- saved progress: on this device (copied online only when signed in to Save my progress online; the learner's age group is Learn Punjabi's) ----------
 export const HARMONIUM_KEY = 'sangat-saathi:harmonium:v1';
 export const RECORDINGS_KEY = 'sangat-saathi:harmonium:recordings:v1';
 
@@ -21,6 +22,8 @@ export function makeStore<T>(key: string, empty: T, parse: (raw: string | null) 
   const listeners = new Set<() => void>();
   const emit = () => listeners.forEach((l) => l());
   const load = () => (loading ??= AsyncStorage.getItem(key).catch(() => null).then((raw) => { value = parse(raw); loaded = true; emit(); }));
+  // Save my progress online wrote a merged copy (already in storage): show it.
+  onSynced(key, (raw) => { value = parse(raw); loaded = true; emit(); });
   return {
     get: () => value,
     ready: () => loaded,

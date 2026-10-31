@@ -44,6 +44,7 @@ export default function More() {
       <ListGroup>
         <ListItem icon="bookmark" label="Saved" detail="Banis and Angs you saved" href="/favorites" />
         <ListItem icon="settings" label="Settings" detail="Reading, appearance, reminders" href="/settings" />
+        {on('accounts') && API_URL ? <ListItem icon="cloud-upload" label="Save my progress online" detail="Optional: take your lessons to a new phone" href="/account" /> : null}
       </ListGroup>
     </Screen>
   );
