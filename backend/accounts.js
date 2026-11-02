@@ -28,7 +28,9 @@ const FORMAT = 'sangat-saathi-accounts';
 const SESSION_MS = Number(process.env.ACCOUNT_SESSION_MS) > 0 ? Number(process.env.ACCOUNT_SESSION_MS) : 30 * 24 * 3600 * 1000; // 30 days
 const MAX_SESSIONS = 10; // per account; the oldest is signed out
 const LOCK_MS = 15 * 60 * 1000;
-const NAME_FAILS = 5; // wrong passwords (or recovery codes) for one username in LOCK_MS, then it is locked for a while
+const NAME_FAILS = 5; // wrong passwords for one username in LOCK_MS, then it is locked for a while
+// Recovery codes have their own count, so wrong passwords (the person's own, or someone else's) never lock the
+// recovery code too: the code is 80 bits, so a separate count of 5 per 15 minutes still makes guessing it hopeless.
 const IP_FAILS = 30; // wrong tries from one address in LOCK_MS, whatever the username
 const IP_SIGNUPS = 10; // new accounts from one address in an hour
 const PW_MIN = 8, PW_MAX = 200;
@@ -42,6 +44,7 @@ const M = {
   pwLong: `Your password can be at most ${PW_MAX} characters.`,
   taken: 'That username is taken. Please choose another one.',
   wrong: 'That username and password do not match.',
+  wrongPw: 'That password is not right. Please try again.',
   wrongCode: 'That username and recovery code do not match.',
   locked: 'Too many wrong tries. Please wait 15 minutes and try again.',
   tooMany: 'Too many new accounts from this network. Please try again later.',
@@ -114,7 +117,7 @@ function routes({ dataDir, send, body, config, clientIp }) {
   const byKey = (key) => Object.values(db.users).find((u) => u.key === key) || null;
   const progressFile = (id) => path.join(progressDir, id + '.json');
   const loadProgress = (id) => progress.clean(readJson(progressFile(id), {}));
-  const nameFails = limiter(NAME_FAILS, LOCK_MS), ipFails = limiter(IP_FAILS, LOCK_MS), signups = limiter(IP_SIGNUPS, 3600 * 1000);
+  const nameFails = limiter(NAME_FAILS, LOCK_MS), codeFails = limiter(NAME_FAILS, LOCK_MS), ipFails = limiter(IP_FAILS, LOCK_MS), signups = limiter(IP_SIGNUPS, 3600 * 1000);
   // Unknown usernames still cost one scrypt, so the answer time does not tell which names exist.
   let dummy = null;
   const dummyHash = async () => (dummy ??= await hash(crypto.randomBytes(16).toString('hex')));
@@ -146,13 +149,17 @@ function routes({ dataDir, send, body, config, clientIp }) {
     return { user: u, tokenKey: sha(t) };
   }
   // Wrong tries count against the username and the address. A locked name answers the same whatever the password.
-  async function checkSecret(req, key, secret, field, wrongMsg) {
+  // Passwords and recovery codes are counted apart (audit M1). status is the answer for a wrong secret: 401 when
+  // signing in, 403 when a signed-in person mistypes their password, so the phone keeps them signed in (audit H2).
+  async function checkSecret(req, key, secret, field, wrongMsg, status = 401) {
     const ip = clientIp(req);
-    if (nameFails.blocked(key) || ipFails.blocked(ip)) throw fieldError(field, M.locked, 429);
+    const fails = field === 'code' ? codeFails : nameFails;
+    if (fails.blocked(key) || ipFails.blocked(ip)) throw fieldError(field, M.locked, 429);
     const u = byKey(key);
     const good = await verify(secret, u ? u[field === 'code' ? 'rc' : 'pw'] : await dummyHash());
-    if (!u || !good) { nameFails.hit(key); ipFails.hit(ip); throw fieldError(field, wrongMsg, 401); }
-    nameFails.clear(key);
+    if (!u || !good) { fails.hit(key); ipFails.hit(ip); throw fieldError(field, wrongMsg, status); }
+    fails.clear(key);
+    if (field === 'code') nameFails.clear(key); // a new password was just set
     return u;
   }
 
@@ -223,8 +230,8 @@ function routes({ dataDir, send, body, config, clientIp }) {
       if (req.method === 'DELETE' && !what) {
         const { user } = who(req);
         const b = await body(req, 10_000);
-        if (typeof b.password !== 'string' || b.password.length > PW_MAX) throw fieldError('password', M.wrong, 401);
-        await checkSecret(req, user.key, b.password, 'password', M.wrong);
+        if (typeof b.password !== 'string' || b.password.length > PW_MAX) throw fieldError('password', M.wrongPw, 403);
+        await checkSecret(req, user.key, b.password, 'password', M.wrongPw, 403);
         fs.rmSync(progressFile(user.id), { force: true });
         delete db.users[user.id]; saveUsers(); endSessions(user.id);
         return reply(200, { ok: true });

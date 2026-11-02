@@ -681,8 +681,10 @@ export function exportTree(t: Tree, now = new Date()) {
   for (const [id, p] of Object.entries(t.people)) { const { photo: _photo, ...rest } = p; people[id] = rest; }
   return { format: FILE_FORMAT, version: 1, exported: now.toISOString(), tree: { ...t, people } };
 }
+// Local dates (not UTC), so a backup made after midnight in India is named for that day (audit L1).
+export const localDate = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 export const backupFileName = (t: Tree, now = new Date()) =>
-  `family-tree-${(t.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'backup')}-${now.toISOString().slice(0, 10)}.json`;
+  `family-tree-${(t.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'backup')}-${localDate(now)}.json`;
 
 export type ImportResult = { ok: true; tree: Tree; dropped: number } | { ok: false; error: 'notJson' | 'notTree' | 'newer' };
 // Reads a backup file. It always becomes a new tree (new id), so importing twice never overwrites anything.
@@ -712,7 +714,7 @@ export function printHtml(t: Tree, opts: { phones?: boolean; unknown?: string; n
     const parents = g.parents.map((x) => esc(displayName(t.people[x]) || unknown)).join(' &amp; ');
     return `<div class="grp">${parents ? `<div class="of">Children of ${parents}</div>` : ''}${g.members.map((m) => card(m.id, m.spouse)).join('')}</div>`;
   }).join('')}</section>`).join('');
-  const date = (opts.now ?? new Date()).toISOString().slice(0, 10);
+  const date = localDate(opts.now ?? new Date());
   return `<!doctype html><html><head><meta charset="utf-8"><title>${esc(t.name)}</title><style>
 body{font-family:-apple-system,Segoe UI,Roboto,'Noto Sans Gurmukhi',sans-serif;color:#12303F;margin:24px}
 h1{margin:0 0 4px}h2{font-size:15px;margin:18px 0 6px;border-bottom:1px solid #E4DAC8}h3{margin:24px 0 0;font-size:14px}

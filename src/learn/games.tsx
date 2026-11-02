@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { PanResponder, Pressable, Text, useWindowDimensions, View } from 'react-native';
 import { fonts, MIN_TOUCH, ProgressBar, radius, type } from '@/ui';
 import {
-  afterRetry, Answer, buildOnTrack, checkBuild, checkMatch, checkPick, Experience, feedback, isGurbaniKey, meaningOf, nextBuildHint, normalize, Passage, pickHint, Point,
+  afterRetry, hintNote, notThisOne, Answer, buildOnTrack, checkBuild, checkMatch, checkPick, Experience, feedback, isGurbaniKey, meaningOf, nextBuildHint, normalize, Passage, pickHint, Point,
   Question, roundMessage, shuffle, traceCheck, Word,
 } from './logic';
 import { Bubble, BubbleState, GameButton, HearIt, LText, PromptCard } from './components';
@@ -30,7 +30,7 @@ export function PickGame({ q, x, speech, onSolved, solved }: GameProps<'pick'>) 
   const coach = useCoach();
   const [tip, setTip] = useState<CoachNote | null>(null);
   const [shown, setShown] = useState(false);
-  const hint = () => setFaded(pickHint(q, Math.random));
+  const hint = () => { setFaded(pickHint(q, Math.random)); setNote(hintNote(x.age)); };
   const showMe = () => { setShown(true); setFaded(q.options.filter((o) => o.id !== q.answer).map((o) => o.id)); };
   const tap = (id: string) => {
     if (solved || right) return;
@@ -43,11 +43,12 @@ export function PickGame({ q, x, speech, onSolved, solved }: GameProps<'pick'>) 
     }
     const misses = tried.length + 1;
     setTried([...tried, id]);
-    setNote(feedback(x.age, false, misses));
+    const autoHint = misses >= x.hintAfter && !faded.length;
+    setNote(autoHint ? `${feedback(x.age, false, misses)} ${hintNote(x.age)}` : feedback(x.age, false, misses));
     const c = coachPick(q, id, misses, coach.data, x.age);
     setTip(c);
     if (misses === 1) coach.miss(c.focus);
-    if (misses >= x.hintAfter && !faded.length) hint();
+    if (autoHint) setFaded(pickHint(q, Math.random));
   };
   return (
     <View>
@@ -55,7 +56,7 @@ export function PickGame({ q, x, speech, onSolved, solved }: GameProps<'pick'>) 
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 14 * x.textScale, paddingVertical: 8 }}>
         {q.options.map((o, i) => {
           const state: BubbleState = right && o.id === q.answer ? 'right' : shown && o.id === q.answer ? 'hint' : tried.includes(o.id) ? 'tried' : faded.includes(o.id) || (right && o.id !== q.answer) ? 'faded' : 'idle';
-          return <Bubble key={o.id} text={o.text} gurmukhi={o.gurmukhi} x={x} state={state} onPress={() => tap(o.id)} delay={i} size={x.age === 'little' ? 'lg' : 'md'} />;
+          return <Bubble key={o.id} text={o.text} gurmukhi={o.gurmukhi} x={x} state={state} onPress={() => tap(o.id)} onPressDone={right ? undefined : () => setNote(notThisOne(x.age))} delay={i} size={x.age === 'little' ? 'lg' : 'md'} />;
         })}
       </View>
       <Note x={x} text={note} />

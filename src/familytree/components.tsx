@@ -218,7 +218,7 @@ export const PersonCard = memo(function PersonCard({ p, rel, zoom, look, spouse,
         {p.gurmukhi && p.name ? <Text numberOfLines={1} style={{ fontFamily: fonts.gurmukhi, color: look.sub, fontSize: 13 * z, lineHeight: 21 * z }}>{p.gurmukhi}</Text> : null}
         {years ? <Text numberOfLines={1} style={[type.small, { color: look.sub, fontSize: 12 * z, lineHeight: 16 * z }]}>{years}</Text> : null}
         {r.pa ? <Text numberOfLines={1} style={{ fontFamily: fonts.gurmukhiBold, color: t.ink, fontSize: 13 * z, lineHeight: 21 * z, marginTop: 2 * z }}>{r.pa}</Text> : null}
-        {r.roman || r.english ? <Text numberOfLines={2} style={[type.small, { color: look.sub, fontSize: 11.5 * z, lineHeight: 15 * z, textAlign: 'center' }]}>{r.roman || r.english}</Text> : null}
+        {r.roman || r.english ? <Text numberOfLines={2} style={[type.small, { color: look.sub, fontSize: 13 * z, lineHeight: 17 * z, textAlign: 'center' }]}>{r.roman || r.english}</Text> : null}
       </Pressable>
       {hasChildren ? (
         <Pressable

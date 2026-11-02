@@ -91,12 +91,7 @@ export default function Listen() {
             <Text style={[type.heading, { color: t.ink }]}>{tab === 'radio' ? 'No radio stations yet' : 'No kirtan yet'}</Text>
           </View>
           <Text style={[type.body, { color: t.ink }]}>
-            {tab === 'radio'
-              ? 'Stations appear here once the app owner adds them in the admin dashboard, under Radio stations.'
-              : 'Recordings appear here once the app owner adds them in the admin dashboard, under Kirtan library.'}
-          </Text>
-          <Text style={[type.small, { color: t.sub, marginTop: 8 }]}>
-            Only audio the owner has permission to share can be added. The License field records where that permission came from.
+            {tab === 'radio' ? 'Radio stations will be shown here when they are added. Please check again soon.' : 'Kirtan recordings will be shown here when they are added. Please check again soon.'}
           </Text>
         </Card>
       ) : tab === 'radio' ? (

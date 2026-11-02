@@ -8,7 +8,7 @@ import * as Sharing from 'expo-sharing';
 import { File, Paths } from 'expo-file-system';
 import { API_URL, useContent } from '@/content';
 import type { Summary } from '../../backend/progress.js';
-import { afterSync, cleanCode, collect, parseBase, parseSession, problem, Session, signedIn, SYNC_KEYS } from './logic';
+import { afterSync, cleanCode, collect, endsSession, parseBase, parseSession, problem, Session, signedIn, SYNC_KEYS } from './logic';
 import { synced } from './registry';
 import { S } from './strings';
 
@@ -55,7 +55,7 @@ async function call(method: string, path: string, body?: unknown, token?: string
   } catch { status = 0; }
   if (status >= 200 && status < 300) return json;
   // A token that ran out (or was signed out elsewhere) keeps the name on this phone, for signing in again.
-  if (status === 401 && token && session) await setSession({ ...session, token: '', expiresAt: 0 });
+  if (endsSession(status, json) && token && session) await setSession({ ...session, token: '', expiresAt: 0 });
   throw say(status, json);
 }
 const start = (r: { username: string; token: string; expiresAt: number }) => setSession({ username: r.username, token: r.token, expiresAt: r.expiresAt, syncedAt: 0 });

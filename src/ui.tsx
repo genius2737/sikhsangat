@@ -390,6 +390,38 @@ export const readingTime = (text = '') => `${Math.max(1, Math.round(text.trim().
 export const radius = { card: 20, chip: 14, pill: 999 };
 export const MIN_TOUCH = 44;
 
+// ---------- switches (audit M10) ----------
+// The look of a switch, drawn with plain views so it is never a second, unnamed control inside a row.
+export function SwitchKnob({ value, disabled, on, off, thumb }: { value: boolean; disabled?: boolean; on?: string; off?: string; thumb?: string }) {
+  const t = useTheme();
+  return (
+    <View importantForAccessibility="no-hide-descendants" accessibilityElementsHidden
+      style={{ width: 52, height: 32, borderRadius: 16, padding: 3, justifyContent: 'center', backgroundColor: value ? (on ?? t.accent) : (off ?? t.line), opacity: disabled ? 0.45 : 1 }}>
+      <View style={{ width: 26, height: 26, borderRadius: 13, backgroundColor: thumb ?? (value ? t.onAccent : t.card), alignSelf: value ? 'flex-end' : 'flex-start', borderWidth: value ? 0 : 1, borderColor: t.sub }} />
+    </View>
+  );
+}
+
+// A whole row that is one switch: tapping the words works too, the target is at least 56 px high, and a screen
+// reader hears one named switch with its state.
+export function SwitchRow({ label, detail, value, onChange, disabled, labelStyle, detailColor, knob, style }: {
+  label: string; detail?: string; value: boolean; onChange: (v: boolean) => void; disabled?: boolean;
+  labelStyle?: StyleProp<TextStyle>; detailColor?: string; knob?: { on?: string; off?: string; thumb?: string }; style?: StyleProp<ViewStyle>;
+}) {
+  const t = useTheme();
+  return (
+    <Pressable onPress={() => onChange(!value)} disabled={disabled} accessibilityRole="switch" accessibilityLabel={label} accessibilityHint={detail}
+      accessibilityState={{ checked: value, disabled: !!disabled }} aria-checked={value} // the web reads aria-checked, not accessibilityState
+      style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 56, paddingVertical: 6 }, pressed && styles.pressed, style]}>
+      <View style={{ flex: 1 }}>
+        <Text style={[type.body, { color: t.ink, fontSize: 16 }, labelStyle]}>{label}</Text>
+        {detail ? <Text style={[type.small, { color: detailColor ?? t.sub }]}>{detail}</Text> : null}
+      </View>
+      <SwitchKnob value={value} disabled={disabled} {...knob} />
+    </Pressable>
+  );
+}
+
 const styles = StyleSheet.create({
   card: { borderRadius: radius.card, borderWidth: 1, padding: 16, marginBottom: 12 },
   pressed: { opacity: 0.85 },

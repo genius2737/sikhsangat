@@ -72,6 +72,14 @@ export function feedback(age: AgeGroup, correct: boolean, n = 0): string {
   if (age === 'little') return correct ? pick(['Yay! You got it!', 'Super!', 'Well done!']) : pick(['Oops! Try again.', 'So close! Have another go.']);
   return correct ? pick(['Correct!', 'Nice work.', 'Well done.']) : pick(['Not quite. Try again.', 'Close. Have another look.']);
 }
+// Said when a pale answer (hidden by a hint, or tried already) is tapped, and when a hint hides answers, so a
+// tap never goes unanswered (audit M8). Never says "wrong".
+export function notThisOne(age: AgeGroup): string {
+  return age === 'seniors' ? 'That one is not the answer. Please choose one of the others.' : age === 'little' ? 'Not that one! Try another bubble.' : 'Not this one. Try another.';
+}
+export function hintNote(age: AgeGroup): string {
+  return age === 'little' ? 'The pale bubbles are not it. Try a bright one!' : 'The pale answers are not it. Choose from the others.';
+}
 // Solved, but not at the first try (or with a hint): still a success, said kindly.
 export function afterRetry(age: AgeGroup): string {
   return age === 'seniors' ? 'You found it. Well done for taking your time.' : age === 'little' ? 'You got it! Great trying!' : 'You got there. It will count next time.';

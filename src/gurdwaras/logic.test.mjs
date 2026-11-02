@@ -2,7 +2,7 @@
 // Add --live to also query the real Overpass and Nominatim servers (Southall, London).
 import assert from 'node:assert/strict';
 import {
-  FinderError, OVERPASS, _resetGeocoder, addressOf, directionsUrls, distanceKm, errorText, findGurdwaras, formatKm,
+  FinderError, LOCATION_NOTICE, OVERPASS, _resetGeocoder, addressOf, directionsUrls, distanceKm, errorText, findGurdwaras, formatKm,
   geocodeCity, overpassQuery, parseOverpass, savedLabel, shareText, toSaved,
 } from './logic.ts';
 
@@ -134,4 +134,8 @@ if (process.argv.includes('--live')) {
     assert.ok(list.length >= 2);
   });
 }
+await test('the location notice names every server the rounded location can go to (audit M11)', () => {
+  for (const u of OVERPASS) assert.ok(LOCATION_NOTICE.includes(new URL(u).host), u);
+  assert.match(LOCATION_NOTICE, /not saved/);
+});
 console.log(`\n${n} passed`);

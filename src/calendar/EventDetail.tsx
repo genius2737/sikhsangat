@@ -1,10 +1,10 @@
 import React, { useEffect, useState } from 'react';
-import { Modal, Platform, Pressable, ScrollView, Switch, Text, View } from 'react-native';
+import { Modal, Platform, Pressable, ScrollView, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Card, MIN_TOUCH, P, type, useTheme } from '@/ui';
+import { Card, MIN_TOUCH, P, SwitchKnob, type, useTheme } from '@/ui';
 import { useEventReminders } from './hooks';
-import { type CalEvent, CATEGORY_COLOR, countdown, daysUntil, formatDate, nextOccurrence, REMINDER_HOUR, repeatLabel } from './logic';
+import { type CalEvent, CATEGORY_COLOR, countdown, daysUntil, formatDate, nextOccurrence, publicNote, REMINDER_HOUR, repeatLabel } from './logic';
 
 export function CategoryDot({ event, size = 8 }: { event: CalEvent; size?: number }) {
   return <View style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: CATEGORY_COLOR[event.category] }} />;
@@ -33,17 +33,13 @@ export function ReminderSwitch({ event, onMessage }: { event: CalEvent; onMessag
     setBusy(false);
     onMessage(r.message ?? '');
   };
+  // A 56 x 56 target around the drawn switch (audit M10).
   return (
-    <Switch
-      value={on}
-      disabled={busy}
-      onValueChange={change}
-      trackColor={{ false: t.line, true: t.accent }}
-      thumbColor={on ? t.onAccent : t.sub}
-      ios_backgroundColor={t.line}
-      accessibilityLabel={`Remind me the day before ${event.title}, at ${REMINDER_HOUR} AM`}
-      style={{ minHeight: MIN_TOUCH }}
-    />
+    <Pressable onPress={() => change(!on)} disabled={busy} accessibilityRole="switch" accessibilityState={{ checked: on, disabled: busy }} aria-checked={on}
+      accessibilityLabel={`Remind me the day before ${event.title}, at ${REMINDER_HOUR} AM`} hitSlop={4}
+      style={({ pressed }) => ({ minWidth: 56, minHeight: 56, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 8, opacity: pressed ? 0.8 : 1 })}>
+      <SwitchKnob value={on} disabled={busy} />
+    </Pressable>
   );
 }
 
@@ -82,7 +78,7 @@ export function EventDetail({ event, onClose }: { event: CalEvent | null; onClos
             {!e.checked ? <Card tone="sand"><VerifyNote /></Card> : null}
             <Card>
               <Text style={[type.overline, { color: t.sub }]}>ABOUT</Text>
-              <P style={{ marginTop: 6, fontSize: 17, lineHeight: 26 }}>{e.note || 'No note added yet.'}</P>
+              <P style={{ marginTop: 6, fontSize: 17, lineHeight: 26 }}>{publicNote(e.note) || 'No note added yet.'}</P>
             </Card>
             {when ? (
               <Card>

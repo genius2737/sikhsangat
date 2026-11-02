@@ -37,7 +37,7 @@ const scaled = (x: Experience, n: number) => n * Math.min(x.textScale, 1.35);
 
 function Label({ children, x }: { children: React.ReactNode; x: Experience }) {
   const t = useTheme();
-  return <Text style={[type.overline, { color: x.highContrast ? t.ink : t.sub, marginTop: 14, marginBottom: 6, fontSize: scaled(x, 11) }]}>{children}</Text>;
+  return <Text style={[type.overline, { color: x.highContrast ? t.ink : t.sub, marginTop: 14, marginBottom: 6, fontSize: scaled(x, 13) }]}>{children}</Text>;
 }
 
 // Sargam, Western or no names on the keys.
@@ -257,7 +257,7 @@ export function NotationView({ events, at, x }: { events: NoteEvent[]; at: numbe
         return (
           <View key={i} style={{ minWidth: 36, paddingHorizontal: 8, paddingVertical: 6, borderRadius: 10, alignItems: 'center', backgroundColor: next ? t.accent : t.card, borderWidth: x.highContrast ? 2 : 1, borderColor: next ? t.ink : t.line, opacity: done ? 0.45 : 1 }}>
             <NoteText e={e} color={next ? t.onAccent : t.ink} size={scaled(x, 16)} />
-            {e.beats !== 1 ? <Text style={[type.small, { color: next ? t.onAccent : t.sub, fontSize: 11 }]}>{e.beats} beats</Text> : null}
+            {e.beats !== 1 ? <Text style={[type.small, { color: next ? t.onAccent : t.sub, fontSize: 13 }]}>{e.beats} beats</Text> : null}
           </View>
         );
       })}

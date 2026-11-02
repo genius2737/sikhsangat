@@ -152,6 +152,19 @@ export const SEARCH_TYPE = { letters: 0, lettersAnywhere: 1, gurmukhi: 2, englis
 export const MIN_WORDS_CHARS = 2;
 export const cleanWords = (q: string) => String(q || '').normalize('NFC').replace(/[^\p{L}\p{M}\p{N}\s']/gu, ' ').replace(/\s+/g, ' ').trim().slice(0, 80);
 
+// Common English spellings BaniDB's English-letter search cannot find (audit M6). Its English-letter search reads the
+// first letter of each word, and its own spelling never starts a word with "w" (it writes "v"). "Waheguru" in any
+// usual spelling is searched as the Gurmukhi word, which finds the lines that really contain it (checked against
+// the live API: "waheguru" finds 0 lines, ਵਾਹਿਗੁਰੂ finds them).
+const KNOWN_WORDS: Record<string, string> = { waheguru: 'ਵਾਹਿਗੁਰੂ', vaheguru: 'ਵਾਹਿਗੁਰੂ', wahiguru: 'ਵਾਹਿਗੁਰੂ', vahiguru: 'ਵਾਹਿਗੁਰੂ', waheguroo: 'ਵਾਹਿਗੁਰੂ', vaahiguroo: 'ਵਾਹਿਗੁਰੂ', vahiguroo: 'ਵਾਹਿਗੁਰੂ' };
+export function wordsQuery(q: string, english: boolean): { kind: WordsMode; q: string } {
+  const mode = wordsMode(q, english);
+  if (mode !== 'roman') return { kind: mode, q };
+  const words = q.toLowerCase().split(' ').filter(Boolean);
+  if (words.length && words.every((w) => KNOWN_WORDS[w])) return { kind: 'gurmukhi', q: words.map((w) => KNOWN_WORDS[w]).join(' ') };
+  return { kind: 'roman', q: words.map((w) => w.replace(/^w/, 'v')).join(' ') };
+}
+
 // Ang number from what was typed, or null (1 to 1430).
 export function angOf(text: string): number | null {
   const s = String(text || '').trim().replace(/[੦-੯]/g, (d) => String(d.charCodeAt(0) - 0x0a66));

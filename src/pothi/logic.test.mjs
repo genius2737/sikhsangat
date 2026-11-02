@@ -6,7 +6,7 @@ import {
   addToList, angOf, cleanLetters, cleanPrefs, cleanState, cleanWords, createList, credits, deleteList, firstLetters, inList, keptIds,
   letterOf, lineAt, listById, listsWith, matchLines, matchesLetters, move, moveItem, moveList, newListId, parseAngShabads, parseSavedShabad,
   parseSearch, parseShabad, parseTracks, pickTrack, pushRecent, refOf, removeFromList, renameList, searchSaved, shareText, stepInList,
-  titleLine, toggleFavourite, wordsMode,
+  titleLine, toggleFavourite, wordsMode, wordsQuery,
 } from './logic.ts';
 import { matchVerses, readerFocus } from '../library/wordsync.ts';
 
@@ -89,6 +89,15 @@ test('an Ang page is grouped into its Shabads in page order; search hits open th
   assert.equal(r.total, 41);
   assert.equal(r.pages, 3);
   assert.deepEqual(r.hits.map((h) => [h.id, h.raag]), [[1233, 'Raag Gauree']]);
+});
+
+test('"waheguru" in English letters finds Waheguru; a leading w is read as v (audit M6)', () => {
+  for (const w of ['waheguru', 'Waheguru', 'vaheguru', 'vaahiguroo']) assert.deepEqual(wordsQuery(cleanWords(w), false), { kind: 'gurmukhi', q: 'ਵਾਹਿਗੁਰੂ' }, w);
+  assert.deepEqual(wordsQuery('waheguru waheguru', false), { kind: 'gurmukhi', q: 'ਵਾਹਿਗੁਰੂ ਵਾਹਿਗੁਰੂ' });
+  assert.deepEqual(wordsQuery('mere man', false), { kind: 'roman', q: 'mere man' });
+  assert.deepEqual(wordsQuery('waho waho', false), { kind: 'roman', q: 'vaho vaho' });
+  assert.deepEqual(wordsQuery('waheguru', true), { kind: 'english', q: 'waheguru' }, 'English meaning search is left as typed');
+  assert.deepEqual(wordsQuery('ਮੇਰੇ ਮਨ', false), { kind: 'gurmukhi', q: 'ਮੇਰੇ ਮਨ' });
 });
 
 test('words search mode, Ang numbers (also in Gurmukhi digits) and the raag list', () => {

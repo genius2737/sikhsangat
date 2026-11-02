@@ -100,4 +100,26 @@ test('a bad version keeps the bundled version', () => {
   assert.equal(mergeContent(bundled, { version: 'x' }).version, 0);
 });
 
+// Source checks for the audit's layout and accessibility rules (M9, M10).
+import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { join } from 'node:path';
+const ROOT = new URL('..', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1');
+const tsxFiles = (dir) => readdirSync(join(ROOT, dir)).flatMap((f) => {
+  const p = join(dir, f);
+  return statSync(join(ROOT, p)).isDirectory() ? tsxFiles(p) : p.endsWith('.tsx') ? [p] : [];
+});
+const sources = [...tsxFiles('app'), ...tsxFiles('src')].map((p) => [p, readFileSync(join(ROOT, p), 'utf8')]);
+
+test('no text is set smaller than 12 px (audit M9)', () => {
+  assert.ok(sources.length > 50, 'the screens were found');
+  for (const [p, s] of sources) {
+    const small = s.match(/fontSize:\s*(\d+(\.\d+)?)\b(?!\s*\*\s*\w)/g)?.filter((m) => Number(m.replace(/\D+/, '')) < 12) ?? [];
+    assert.deepEqual(small, [], p);
+  }
+});
+
+test('switches are whole-row SwitchRow or SwitchKnob, never a bare React Native Switch (audit M10)', () => {
+  for (const [p, s] of sources) assert.ok(!/<Switch[\s>]/.test(s), p);
+});
+
 console.log(`${passed} settings and content tests passed`);

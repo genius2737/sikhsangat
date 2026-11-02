@@ -7,7 +7,7 @@ import { Card, type, useTheme } from '@/ui';
 import { useContent } from '@/content';
 import { CategoryDot, VerifyNote } from '@/calendar/EventDetail';
 import { useEventReminderSync, useEvents } from '@/calendar/hooks';
-import { countdown, formatDate, upcoming } from '@/calendar/logic';
+import { countdown, formatDate, nextUp } from '@/calendar/logic';
 
 export default function NextUp() {
   const t = useTheme();
@@ -18,7 +18,7 @@ export default function NextUp() {
   // Re-read the date when Home comes back into view, so the countdown turns over after midnight.
   const [now, setNow] = useState(() => new Date());
   useFocusEffect(useCallback(() => { setNow(new Date()); }, []));
-  const next = upcoming(events, now, 1)[0];
+  const next = nextUp(events, now);
   if (!on('calendar') || !next) return null;
   const { event: e, date, days } = next;
   const when = countdown(days);

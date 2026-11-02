@@ -9,8 +9,9 @@ export type BubbleState = 'idle' | 'chosen' | 'right' | 'tried' | 'faded' | 'hin
 
 // A Gurmukhi (or English) bubble. Floats gently unless motion is off; a right answer grows a little, a miss
 // only changes the outline, so nothing ever flashes.
-export function Bubble({ text, gurmukhi, x, state = 'idle', onPress, label, size = 'md', delay = 0 }: {
-  text: string; gurmukhi: boolean; x: Experience; state?: BubbleState; onPress?: () => void; label?: string; size?: 'sm' | 'md' | 'lg'; delay?: number;
+// onPressDone: called when a pale bubble (tried, or hidden by a hint) is tapped, so the game can say why (audit M8).
+export function Bubble({ text, gurmukhi, x, state = 'idle', onPress, onPressDone, label, size = 'md', delay = 0 }: {
+  text: string; gurmukhi: boolean; x: Experience; state?: BubbleState; onPress?: () => void; onPressDone?: () => void; label?: string; size?: 'sm' | 'md' | 'lg'; delay?: number;
 }) {
   const look = useLook(x);
   const { t } = look;
@@ -40,13 +41,15 @@ export function Bubble({ text, gurmukhi, x, state = 'idle', onPress, label, size
   const fg = state === 'chosen' || state === 'hint' ? t.onAccent : t.ink;
   const borderColor = state === 'right' ? t.ink : state === 'tried' ? t.icon : state === 'hint' ? t.ink : x.highContrast ? t.ink : t.accent;
   const dy = float.interpolate({ inputRange: [0, 1], outputRange: [0, -5] });
-  const disabled = !onPress || state === 'right' || state === 'tried' || state === 'faded';
+  const done = state === 'tried' || state === 'faded';
+  const disabled = !onPress || state === 'right' || done;
+  const pressable = !disabled || (done && !!onPressDone);
   const status = state === 'right' ? ', correct' : state === 'tried' ? ', tried already' : state === 'chosen' ? ', selected' : state === 'faded' ? ', hidden by a hint' : '';
   return (
     <Animated.View style={{ transform: [{ translateY: dy }, { scale: pop }], opacity: state === 'faded' ? 0.3 : 1 }}>
       <Pressable
-        onPress={onPress}
-        disabled={disabled}
+        onPress={done ? onPressDone : onPress}
+        disabled={!pressable}
         accessibilityRole="button"
         accessibilityLabel={(label ?? text) + status}
         accessibilityState={{ disabled, selected: state === 'chosen' }}

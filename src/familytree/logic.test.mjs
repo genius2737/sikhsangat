@@ -396,6 +396,7 @@ test('export and import give back the same tree under a new id, without photos',
   assert.deepEqual(r.tree.people, strip(t));
   assert.equal(r.tree.rootId, t.rootId);
   assert.equal(backupFileName(t, new Date('2026-10-25T10:00:00Z')), 'family-tree-narang-family-2026-10-25.json');
+  assert.equal(backupFileName(t, new Date(2026, 10, 1, 0, 30)), 'family-tree-narang-family-2026-11-01.json', 'named for the local day, not UTC (audit L1)');
 });
 test('import refuses files that are not trees and repairs bad ones', () => {
   assert.deepEqual(parseImport('not json'), { ok: false, error: 'notJson' });

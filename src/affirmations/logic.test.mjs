@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import {
   DEFAULT_PREFS, EMPTY, FLASH_MS, FADE_MS, MAX_ITEMS, MODES, SAFE_MAX, SCHEME_IDS, SILENT_BG_MAX, SILENT_VOICE, SLEEP_OPTIONS, SPEEDS, THEMES,
   TEXT_DEFAULT, TEXT_MAX, TEXT_MIN, WHISPER_MIN,
-  addItem, checkText, clampTextSize, cleanPrefs, cleanState, colours, contrast, copyTheme, countByTheme, createList, deleteList, durationFor,
+  NO_BG_HEADINGS, addItem, bgAllowed, checkText, cleanBg, clampTextSize, cleanPrefs, cleanState, colours, contrast, copyTheme, countByTheme, createList, deleteList, durationFor,
   editItem, effectiveMode, linesFor, locate, looksLikeGurbani, mix, moveItem, moveList, newId, orderFor, positionAt, recordingName, remaining,
   removeItem, renameList, setRecording, shuffled, sleepDue, startOf, stepVolume, visibleFor, voiceFor,
 } from './logic.ts';
@@ -59,7 +59,7 @@ test('no medical, guaranteed or "it works" claims in the words or the screens', 
 });
 
 // ---------- volumes ----------
-const P = (o) => ({ ...DEFAULT_PREFS, bg: { key: 'library:1', title: 'Track', url: 'https://x.test/a.mp3', credit: '' }, ...o });
+const P = (o) => ({ ...DEFAULT_PREFS, bg: { key: 'library:1', title: 'Track', url: 'https://x.test/a.mp3', credit: '', heading: 'Sikh Songs' }, ...o });
 
 test('Normal mode: the volumes chosen, never above the safe cap', () => {
   assert.deepEqual(mix(P({ voice: 'phone', voiceVolume: 0.6, bgVolume: 0.4 })), { voice: 0.6, bg: 0.4, mode: 'normal' });
@@ -274,6 +274,26 @@ test('the lines played for a theme or a list; the voice for each line', () => {
   assert.equal(voiceFor('off', 'm1', rec), null);
   assert.equal(recordingName('m1-2'), 'm1-2.m4a');
   assert.equal(recordingName('../../x'), 'x.m4a');
+});
+
+// ---------- respect (audit H1, M4) ----------
+test('Gurbani is never a background sound: Kirtan, Paath, Katha and Dhadi headings, the kirtan list and Bani titles are refused', () => {
+  const t = (o) => ({ key: 'library:abc', title: 'Morning Song', url: 'https://x.test/a.mp3', credit: '', heading: 'Sikh Songs', ...o });
+  assert.ok(bgAllowed(t({})));
+  for (const heading of NO_BG_HEADINGS) assert.equal(cleanBg(t({ heading })), null, heading);
+  assert.equal(cleanBg(t({ key: 'kirtan:1' })), null, 'the dashboard kirtan list');
+  assert.equal(cleanBg(t({ heading: '' })), null, 'a saved choice from before the rule has no heading and is dropped');
+  for (const title of ['Dhan Japji Dhan Japji · Path Sahib', 'Japji Sahib', 'Sukhmani Sahib', 'Shabad Kirtan', 'Rehras Sahib', 'ੴ ਸਤਿ ਨਾਮੁ'])
+    assert.equal(cleanBg(t({ title })), null, title);
+  assert.equal(cleanPrefs({ bg: t({ heading: 'Nitnem and Paths' }) }).bg, null, 'a stored Gurbani background is removed on load');
+  assert.ok(cleanPrefs({ bg: t({}) }).bg);
+});
+
+test('Roman-letter Mool Mantar is caught like the Gurmukhi (audit M4)', () => {
+  for (const s of ['ik oankaar sat naam karta purakh', 'Ek Onkar', 'Ik Onkaar, Satnam', 'sati naamu', 'nirbhau nirvair akaal moorat', 'gur prasad', 'Ajooni Saibhang'])
+    assert.ok(looksLikeGurbani(s), s);
+  for (const s of ['I am calm and steady', 'Today I will be kind', 'My family is a gift', 'I sat down and rested', 'Karta is my friend'])
+    assert.ok(!looksLikeGurbani(s), s);
 });
 
 console.log(`\n${n} Positive Words tests passed`);

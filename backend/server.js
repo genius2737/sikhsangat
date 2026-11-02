@@ -30,9 +30,14 @@ const DEFAULT_PASSWORD = ADMIN_PASSWORD === 'change-me';
 if (DEFAULT_PASSWORD) console.warn('WARNING: using default admin password; sign-in works from this computer only. Set ADMIN_PASSWORD before deploying.');
 const isLoopback = (ip) => ip === '127.0.0.1' || ip === '::1' || ip === '::ffff:127.0.0.1';
 // Behind a reverse proxy (Caddy), the client address is the last X-Forwarded-For entry, which the proxy adds.
+// X-Forwarded-For is only believed when TRUST_PROXY=1 and the request really comes from a proxy next to this
+// server (this machine or a private container network such as Docker's). A client that reaches port 4000 directly
+// from outside cannot pick its own address and so cannot get round the per-address limits (audit M2).
+const FROM_PROXY = /^(127\.|::1$|::ffff:127\.|10\.|172\.(1[6-9]|2\d|3[01])\.|::ffff:10\.|::ffff:172\.(1[6-9]|2\d|3[01])\.|f[cd][0-9a-f]{2}:)/i;
 function clientIp(req) {
-  const fwd = process.env.TRUST_PROXY === '1' ? String(req.headers['x-forwarded-for'] || '').split(',').pop().trim() : '';
-  return fwd || req.socket.remoteAddress || '';
+  const peer = req.socket.remoteAddress || '';
+  const fwd = process.env.TRUST_PROXY === '1' && FROM_PROXY.test(peer) ? String(req.headers['x-forwarded-for'] || '').split(',').pop().trim() : '';
+  return fwd || peer;
 }
 
 fs.mkdirSync(DATA_DIR, { recursive: true });
@@ -410,7 +415,7 @@ function body(req, limit = 1_000_000) {
   return new Promise((resolve, reject) => {
     let n = 0; const chunks = [];
     req.on('data', (c) => { n += c.length; if (n > limit) { reject(new Error('Request too large')); req.destroy(); } else chunks.push(c); });
-    req.on('end', () => { try { resolve(JSON.parse(Buffer.concat(chunks).toString() || '{}')); } catch { reject(new Error('Invalid JSON')); } });
+    req.on('end', () => { let v; try { v = JSON.parse(Buffer.concat(chunks).toString() || '{}'); } catch { return reject(new Error('Invalid JSON')); } if (!v || typeof v !== 'object') return reject(new Error('Expected a JSON object')); resolve(v); }); // audit L8: null or a bare value is refused plainly
   });
 }
 // Validation errors carry the field key so the dashboard can show them next to the field.
@@ -515,7 +520,7 @@ const server = http.createServer(async (req, res) => {
     if (req.method === 'GET' && parts[1] === 'library') return libraryRoute(req, res, parts, url);
     if (req.method === 'GET' && parts[1] === 'pothi') return pothiApi.publicRoute(req, res, parts, url);
     if (parts[1] === 'account') return await accountsApi.publicRoute(req, res, parts);
-    if (req.method === 'GET' && SCHEMA[parts[1]]) return send(res, 200, load(parts[1]));
+    if (req.method === 'GET' && SCHEMA[parts[1]]) return send(res, 200, parts[1] === 'announcements' ? load(parts[1]).filter((a) => a.active !== 'no') : load(parts[1])); // drafts stay private (audit L8)
 
     // admin
     if (parts[1] === 'admin') {
@@ -541,6 +546,16 @@ const server = http.createServer(async (req, res) => {
         return send(res, 200, { error: lib.error, ...(index ? index.admin() : { count: 0, shown: 0, importedAt: '', settings: librarySettings(), headings: [], artists: [], sources: [] }), words: wordsAdmin() });
       }
       if (parts[2] === 'pothi') return await pothiApi.adminRoute(req, res, parts, url);
+      // Rows still marked "needs review", by the switch that shows them, so the dashboard can warn before a
+      // feature with unchecked language content is switched on (audit H4).
+      if (parts[2] === 'review' && req.method === 'GET') {
+        const out = {};
+        for (const [c, flag] of Object.entries(COLLECTION_FEATURE)) {
+          if (!SCHEMA[c] || !SCHEMA[c].fields.some((f) => f.key === 'review')) continue;
+          out[flag] = (out[flag] || 0) + load(c).filter((r) => r.review !== 'checked').length;
+        }
+        return send(res, 200, out);
+      }
       if (parts[2] === 'config') {
         if (req.method === 'PUT') return send(res, 200, saveConfig(await body(req)));
         return send(res, 200, loadConfig());

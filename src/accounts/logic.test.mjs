@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
-  NEVER_SYNCED, SYNC_KEYS, afterSync, checkCode, checkPassword, checkUsername, cleanCode, collect, parseBase, parseSession, problem, signedIn, when, writes,
+  NEVER_SYNCED, SYNC_KEYS, afterSync, checkCode, checkPassword, checkUsername, cleanCode, collect, endsSession, parseBase, parseSession, problem, signedIn, when, writes,
 } from './logic.ts';
 import { PA, PA_REVIEW, S } from './strings.ts';
 const HARMONIUM_KEY = 'sangat-saathi:harmonium:v1', RECORDINGS_KEY = 'sangat-saathi:harmonium:recordings:v1';
@@ -96,6 +96,16 @@ test('sessions: kept on the phone; a run-out token keeps the name', () => {
   assert.ok(!signedIn(s, 2000), 'expired at its time');
   assert.ok(!signedIn({ ...s, token: '' }, 1000));
   assert.deepEqual(parseBase('nope'), {});
+});
+
+test('only a bad or expired token ends the sign-in; a mistyped password does not (audit H2)', () => {
+  assert.equal(endsSession(401, { error: 'x', field: 'token' }), true);
+  assert.equal(endsSession(401, { error: 'x', field: 'token', expired: true }), true);
+  assert.equal(endsSession(401, null), true);
+  assert.equal(endsSession(403, { error: 'That password is not right. Please try again.', field: 'password' }), false);
+  assert.equal(endsSession(401, { error: 'x', field: 'password' }), false);
+  assert.equal(endsSession(429, { error: 'x', field: 'password' }), false);
+  assert.equal(endsSession(0, null), false, 'offline keeps the sign-in');
 });
 
 test('plain words for times and problems', () => {

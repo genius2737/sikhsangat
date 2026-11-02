@@ -65,7 +65,10 @@ Set:
 ADMIN_PASSWORD=<the openssl output>
 DOMAIN=api.example.com
 BACKEND_BIND=127.0.0.1
+TRUST_PROXY=1
 ```
+
+`TRUST_PROXY=1` lets the login limits see each visitor's own address through Caddy. Use it only with the `https` profile and `BACKEND_BIND=127.0.0.1`. Without Caddy (for example `BACKEND_BIND=0.0.0.0` for testing from a phone) leave it at `0`. The backend also ignores the header unless the request comes from this machine or the private Docker network.
 
 Rules for `ADMIN_PASSWORD`:
 - At least 20 random characters. The `openssl` line above gives 44. Store it in a password manager.

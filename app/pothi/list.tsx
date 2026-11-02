@@ -22,7 +22,7 @@ export default function ListScreen() {
   const [name, setName] = useState('');
   const [asking, setAsking] = useState(false);
   if (!on('pothi')) return <PothiOff />;
-  if (!list) return <Message text={S.emptyList} />;
+  if (!list) return <><Stack.Screen options={{ title: S.myGutka }} /><Message text={S.listGone} /></>; // audit L7
   const isFav = list.id === FAV_ID;
   const rename = () => { update((s) => renameList(s, list.id, name)); setEditing(false); };
   const remove = () => { setAsking(false); update((s) => deleteList(s, list.id)); router.back(); };

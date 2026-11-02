@@ -81,10 +81,15 @@ export function when(ts: number, now = Date.now()): string {
   if (s < 3600) { const m = Math.round(s / 60); return `${m} minute${m === 1 ? '' : 's'} ago`; }
   if (s < 86400) { const h = Math.round(s / 3600); return `${h} hour${h === 1 ? '' : 's'} ago`; }
   const d = Math.round(s / 86400);
-  return d < 30 ? `${d} day${d === 1 ? '' : 's'} ago` : new Date(ts).toISOString().slice(0, 10);
+  return d < 30 ? `${d} day${d === 1 ? '' : 's'} ago` : ((x) => `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`)(new Date(ts)); // local date (audit L1)
 }
 export const summaryNumbers = (s: Summary | null | undefined) => ({ harmonium: s?.harmoniumLessons ?? 0, punjabi: s?.punjabiLevel ?? 0 });
 // An answer from the server, in plain words. status 0: no connection.
+// Whether an answer means this phone's sign-in no longer works. Only a 401 about the token itself does; a mistyped
+// password (403, field password) must never sign the person out (audit H2).
+export const endsSession = (status: number, body: { field?: unknown; expired?: unknown } | null) =>
+  status === 401 && (body?.expired === true || body?.field === 'token' || !body?.field);
+
 export function problem(status: number, body: { error?: unknown; expired?: unknown; off?: unknown } | null): Message | string {
   if (!status) return 'offline';
   if (body?.expired) return 'expired';

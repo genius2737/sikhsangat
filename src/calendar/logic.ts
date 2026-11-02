@@ -105,6 +105,12 @@ export function upcoming(events: CalEvent[], now: Date, limit = 20): Occurrence[
   return out.sort((a, b) => a.date.getTime() - b.date.getTime()).slice(0, limit);
 }
 
+// The Home "Next up" card shows only dates the owner has checked, so an unverified starter date is never the first
+// thing people see (audit H3, M12). The Calendar screen still lists them, with "Date to be verified".
+export const nextUp = (events: CalEvent[], now: Date): Occurrence | undefined => upcoming(events.filter((e) => e.checked), now, 1)[0];
+// Owner-only wording that must not reach people, even if it is typed into a note in the dashboard.
+export const publicNote = (note: string) => note.replace(/^\s*starter date:?\s*verify before publishing\.?\s*/i, '');
+
 // Events by day of the month (1-31) for a month grid. `month` is 1-12.
 export function eventsInMonth(events: CalEvent[], year: number, month: number): Map<number, CalEvent[]> {
   const byDay = new Map<number, CalEvent[]>();

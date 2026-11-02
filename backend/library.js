@@ -126,6 +126,20 @@ function artistNamer(rawNames, aliases = loadAliases()) {
   return (raw) => { const name = named(raw); return pick.get(looseKey(name)) || name; };
 }
 
+// Some SikhLive folders put a category where the reciter belongs ("Path Sahib"), so 13 recordings of Japji Sahib
+// all said "by Path Sahib". The reciter is the folder after the one-letter index folder in the link:
+// ".../Paath Sahib/Path sahib/G/Giani Ram Singh Ji/Jap Ji Sahib/01.mp3" -> "Giani Ram Singh Ji" (audit M5).
+// Applied on import and again when library.json is loaded, so the current file is fixed without a re-import.
+const CATEGORY_ARTISTS = new Set(['pathsahib', 'paathsahib', 'path', 'paath', 'nitnem', 'nitnam', 'gurbani', 'kirtan', 'katha', 'dhadi']);
+function reciterFromUrl(url) {
+  try {
+    const parts = new URL(url).pathname.split('/').map((p) => { try { return decodeURIComponent(p); } catch { return p; } });
+    const i = parts.findIndex((p, k) => /^[A-Za-z]$/.test(p) && k + 2 < parts.length && /[A-Za-z]{3}/.test(parts[k + 1]));
+    return i >= 0 ? tidyArtist(parts[i + 1]) : '';
+  } catch { return ''; }
+}
+const fixCategoryArtist = (t) => (CATEGORY_ARTISTS.has(looseKey(t.artist)) ? { ...t, artist: reciterFromUrl(t.url) || t.artist } : t);
+
 // Track ids come from the link, so saved tracks and settings survive a re-import.
 const trackId = (url) => crypto.createHash('sha1').update(url).digest('hex').slice(0, 12);
 
@@ -161,6 +175,7 @@ function cleanRows(rows, { hosts = ALLOWED_HOSTS, aliases } = {}) {
         approved: !OFF_BY_DEFAULT.includes(heading),
       }, hosts);
     } catch (e) { skipped.push({ row, reason: e.message }); return; }
+    t = fixCategoryArtist(t);
     if (seen.has(t.id)) { skipped.push({ row, reason: 'duplicate link' }); return; }
     seen.add(t.id); tracks.push({ ...t, order: i });
   });
@@ -179,7 +194,7 @@ function checkLibrary(lib) {
   if (!lib || lib.format !== FORMAT || !Array.isArray(lib.tracks)) throw new Error('Not a Sangat Saathi library file');
   const ids = new Set();
   const tracks = lib.tracks.map((r, i) => {
-    let t; try { t = cleanTrack(r); } catch (e) { throw new Error(`Track #${i + 1}: ${e.message}`); }
+    let t; try { t = fixCategoryArtist(cleanTrack(r)); } catch (e) { throw new Error(`Track #${i + 1}: ${e.message}`); }
     if (ids.has(t.id)) throw new Error(`Track #${i + 1}: duplicate id "${t.id}"`);
     ids.add(t.id); return t;
   });
@@ -368,5 +383,5 @@ function buildIndex(lib, settings = EMPTY_SETTINGS) {
 module.exports = {
   FORMAT, HEADINGS, OFF_BY_DEFAULT, ALLOWED_HOSTS, LIBRARY_SCHEMA, MAX_PAGE, EMPTY_SETTINGS,
   parseCsv, cleanTrack, cleanRows, loadAliases, makeLibrary, checkLibrary, cleanSettings, applySetting, buildIndex, trackId, looseKey,
-  checkWords, wordsSummary, baniIdOf,
+  checkWords, wordsSummary, baniIdOf, reciterFromUrl,
 };

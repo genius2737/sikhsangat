@@ -32,7 +32,7 @@ export function LetterGrid({ learned, onOpen }: { learned: string[]; onOpen: (in
               <Ionicons name="checkmark-circle" size={14} color={t.icon} style={{ position: 'absolute', top: 4, right: 4 }} />
             ) : null}
             <GText size={30} style={{ lineHeight: 44 }}>{l.glyph}</GText>
-            <Text style={[type.small, { color: t.sub, fontSize: 11, lineHeight: 14 }]} numberOfLines={1}>
+            <Text style={[type.small, { color: t.sub, fontSize: 13, lineHeight: 16 }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.92}>
               {l.name}
             </Text>
           </Pressable>

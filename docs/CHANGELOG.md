@@ -1,5 +1,15 @@
 # Changelog
 
+## Audit fixes (`feature/audit-fixes`)
+
+Fixes for the High and Medium flaws in `docs/AUDIT-REPORT.md`, plus the one-line Low ones. Every feature stays off by default. Fixed 16, deferred 14, needs the owner 2; open questions are in `docs/AUDIT-FOLLOWUP.md`.
+
+- **Respect:** Positive Words never uses Kirtan, Paath, Katha, Dhadi, the kirtan list or a Bani title as a background sound, and the Roman-letter Mool Mantar is refused in lists like the Gurmukhi.
+- **Accounts:** a mistyped password on Delete keeps you signed in (403, not 401). Wrong passwords no longer lock the recovery code.
+- **Backend:** X-Forwarded-For is believed only from a nearby proxy, and `TRUST_PROXY` defaults to 0 in Docker. "Path Sahib" Library recordings show their reciter. `GET /api/admin/review` counts unchecked Learn rows, and the dashboard warns next to the switch. A `null` body gets a plain 400, and public announcements leave out drafts.
+- **App:** no owner-only text for users (Home announcement, Listen, calendar notes), and Home shows only checked dates. Whole-row switches (44 px+, named, `aria-checked`). Nothing is cut at 320 px, and no text is under 12 px. The quick check always answers a tap. "waheguru" works in Pothi word search. The Gurdwara notice names both map servers. Dates are local. The voice language reads "English (India)". A missing Pothi list is explained.
+- **Tests:** new or updated cases in the backend, accounts, affirmations, calendar, pothi, learn, gurdwaras, familytree and settings suites. The settings suite also checks that no text is under 12 px and no bare `Switch` is left.
+
 ## Voice Tutor (`feature/voice-tutor`)
 
 An optional voice that reads each step aloud in Learn Harmonium (Start here) and Learn Punjabi (course pages, game intros, coach hints), with the words on screen and the spoken sentence lit. Free, on the phone's own voice (`expo-speech`); nothing downloaded or stored on the server. Hindi (hi-IN) first, Indian English second, remembered on the phone; a note in Hindi and English when the phone has no Hindi voice. Play and Pause, Repeat, slow or normal speed, Auto-read (reads, says what to do next, then waits). Stops when the screen closes, waits while a harmonium note plays, never speaks over Listen to me. Gurbani and sacred words are never read by text-to-speech. Hear it shows only for human recordings in `assets/voice/` (none yet); `docs/VOICE-RECORDING-LIST.md` lists the 190 clips to record. Behind `feat_voice` (off by default); Hindi text marked needs-review. Notes: `docs/VOICE-TUTOR.md`. Tests: `npm run test:voice` (31).

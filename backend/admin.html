@@ -792,6 +792,7 @@ async function showAccounts() {
 async function showSettings() {
   current = '_settings'; mark('_settings'); settingsDirty = false;
   let cfg; try { cfg = await api('GET', '/admin/config'); } catch (e) { return toastErr(e); }
+  let review = {}; try { review = await api('GET', '/admin/review'); } catch { review = {}; }
   const fields = schema.configFields;
   const switches = fields.filter(isSwitch), general = fields.filter((f) => !isSwitch(f));
   const mvp = switches.filter((f) => schema.mvpOn.includes(f.key)), extras = switches.filter((f) => !schema.mvpOn.includes(f.key));
@@ -801,7 +802,8 @@ async function showSettings() {
       <input id="${fid(f)}" name="accent" value="${esc(cfg.accent === LEGACY_ACCENT ? DEFAULT_ACCENT : cfg.accent)}" maxlength="7" spellcheck="false" placeholder="${DEFAULT_ACCENT}" aria-describedby="${fid(f)}-err ${fid(f)}-hint"></div><div class="ferr" id="${fid(f)}-err" role="alert"></div><p class="hint" id="${fid(f)}-hint">Leave empty for the default marigold. The app may lighten or darken the colour so text stays readable; the preview shows exactly what it uses.</p>`;
     return `<label for="${fid(f)}">${esc(f.label)}</label>${fieldHtml(f, cfg[f.key], fid(f))}<div class="ferr" id="${fid(f)}-err" role="alert"></div>`;
   };
-  const sw = (f) => `<div class="switch-row"><div><b id="${fid(f)}-l">${esc(flagLabel(f.key))}</b>${FEATURE_INFO[f.key] ? `<span class="hint">${esc(FEATURE_INFO[f.key])}</span>` : ''}</div>
+  const unchecked = (f) => (Number(review[f.key]) > 0 ? `<span class="hint" style="color:var(--danger);font-weight:600">${esc(String(review[f.key]))} rows are still marked "needs review". Switch this on only after a Punjabi speaker has checked them.</span>` : '');
+  const sw = (f) => `<div class="switch-row"><div><b id="${fid(f)}-l">${esc(flagLabel(f.key))}</b>${FEATURE_INFO[f.key] ? `<span class="hint">${esc(FEATURE_INFO[f.key])}</span>` : ''}${unchecked(f)}</div>
     <label class="switch" style="margin:0"><input type="checkbox" role="switch" name="${esc(f.key)}" id="${fid(f)}" aria-labelledby="${fid(f)}-l" ${cfg[f.key] === 'on' ? 'checked' : ''}><span></span></label></div>`;
   $('#main').innerHTML = `<div class="bar"><div><h1>App settings</h1><div class="sub">Branding and which features the app shows.</div></div></div>
     <form id="cfg" novalidate>

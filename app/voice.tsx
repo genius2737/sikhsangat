@@ -1,7 +1,7 @@
 import React from 'react';
-import { Switch, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { Stack } from 'expo-router';
-import { Card, P, Pill, Screen, type, useTheme } from '@/ui';
+import { Card, P, Pill, Screen, SwitchRow, type, useTheme } from '@/ui';
 import { useContent } from '@/content';
 import * as V from '@/voice/scripts';
 import { LANGS, toItems } from '@/voice/logic';
@@ -17,13 +17,7 @@ export default function VoiceSettings() {
   const { prefs, setPrefs, status } = sample;
   if (!on('voice')) return <Screen><Stack.Screen options={{ title: 'Voice Tutor' }} /><Card><P>The Voice Tutor is not switched on in this version of the app.</P></Card></Screen>;
   const row = (label: string, detail: string, value: boolean, set: (v: boolean) => void) => (
-    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 56 }}>
-      <View style={{ flex: 1 }}>
-        <Text style={[type.bodyStrong, { color: t.ink }]}>{label}</Text>
-        <Text style={[type.small, { color: t.sub }]}>{detail}</Text>
-      </View>
-      <Switch value={value} onValueChange={set} accessibilityLabel={label} trackColor={{ false: t.line, true: t.accent }} thumbColor={value ? t.onAccent : t.sub} ios_backgroundColor={t.line} />
-    </View>
+    <SwitchRow label={label} detail={detail} value={value} onChange={set} labelStyle={type.bodyStrong} />
   );
   return (
     <Screen>
@@ -38,7 +32,7 @@ export default function VoiceSettings() {
       <Card style={{ marginTop: 12 }}>
         <Text style={[type.overline, { color: t.sub }]}>VOICE LANGUAGE</Text>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 8 }}>
-          {LANGS.map((l) => <Pill key={l.id} label={`${l.native} (${l.label})`} active={prefs.lang === l.id} onPress={() => setPrefs({ lang: l.id })} />)}
+          {LANGS.map((l) => <Pill key={l.id} label={l.native.startsWith('English') ? l.native : `${l.native} (${l.label})`} active={prefs.lang === l.id} onPress={() => setPrefs({ lang: l.id })} />)}
         </View>
         <Text style={[type.overline, { color: t.sub, marginTop: 14 }]}>SPEED</Text>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 8 }}>

@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { BASE_SOUND, LETTERS, NUKTA_LETTERS, SIGNS, VOWELS } from '../data/gurmukhi.ts';
 import {
   AGE_GROUPS, EMPTY_STATE, GAMES, LAST_LEVEL, LEVELS, MASTERY_WINDOW, addDays, applyPlacement, buildOnTrack, checkBuild, checkMatch, checkPick,
-  clusters, dueKeys, experience, feedback, gameRound, isOpen, makeRound, mastery, meaningOf, nextBuildHint, normalize, parseState, pickHint,
+  clusters, dueKeys, experience, feedback, gameRound, hintNote, notThisOne, isOpen, makeRound, mastery, meaningOf, nextBuildHint, normalize, parseState, pickHint,
   placementLevel, placementQuestions, questionFor, record, review, scramble, seeded, spellQuestion, streak, toPassages, toSentences, toWords,
   todaySummary, traceCheck,
 } from './logic.ts';
@@ -175,6 +175,7 @@ test('age groups change the experience, not the levels', () => {
   assert.equal(experience('nonsense').age, 'adults');
   assert.match(feedback('seniors', false), /time|hurry/i);
   assert.ok(AGE_GROUPS.every((g) => !/wrong/i.test(feedback(g.id, false, 0) + feedback(g.id, false, 1))), 'never says wrong');
+  for (const g of AGE_GROUPS) { assert.ok(notThisOne(g.id).length > 5 && hintNote(g.id).length > 5, g.id); assert.ok(!/wrong/i.test(notThisOne(g.id) + hintNote(g.id)), 'a pale answer tapped, or a hint, gets a kind line, never wrong (audit M8)'); }
 });
 test('little learners and seniors see familiar themes first', () => {
   const r = makeRound(5, data, experience('seniors'), seeded(5)).filter((q) => q.kind === 'pick');

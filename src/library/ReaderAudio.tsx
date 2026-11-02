@@ -105,10 +105,10 @@ export function ReaderAudioBar({ audio, onPlay }: { audio: ReaderAudio; onPlay: 
                 onPress={() => audio.pick(x.id)}
                 accessibilityRole="button"
                 accessibilityState={{ selected: sel }}
-                accessibilityLabel={`Recording: ${x.title}${x.artist ? ` by ${x.artist}` : ''}`}
+                accessibilityLabel={`Recording: ${x.title}${x.artist ? ` by ${x.artist}` : ''}${x.album && x.album !== x.title ? `, ${x.album}` : ''}`}
                 style={({ pressed }) => ({ minHeight: MIN_TOUCH, paddingHorizontal: 14, borderRadius: 999, justifyContent: 'center', borderWidth: 1, borderColor: sel ? t.accent : t.onNavySub, backgroundColor: sel ? t.accent : 'transparent', opacity: pressed ? 0.85 : 1 })}
               >
-                <Text style={[type.label, { color: sel ? t.onAccent : t.onNavy }]} numberOfLines={1}>{x.title}{x.artist ? ` · ${x.artist}` : ''}</Text>
+                <Text style={[type.label, { color: sel ? t.onAccent : t.onNavy }]} numberOfLines={1}>{x.artist ? `${x.artist} · ${x.title}` : x.title}</Text>
               </Pressable>
             );
           })}

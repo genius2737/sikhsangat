@@ -43,6 +43,8 @@ function runOtherTests() {
   r = await j('DELETE', '/api/admin/sakhis/' + id, null, t); ok(r.s === 200, 'delete');
 
   // sakhis: optional lesson field
+  r = await j('GET', '/api/admin/review', null, t); ok(r.s === 200 && r.j.feat_games > 0 && !('feat_sakhis' in r.j), 'dashboard: counts unchecked Learn rows so switching Learn Punjabi on warns first (audit H4)');
+  r = await j('GET', '/api/admin/review'); ok(r.s === 401, 'dashboard: the review counts need a sign-in');
   r = await j('GET', '/api/admin/schema', null, t); const sf = r.j.collections.sakhis.fields.find((f) => f.key === 'lesson');
   ok(sf && !sf.required && sf.type === 'textarea', 'sakhis schema has an optional lesson field');
   r = await j('POST', '/api/admin/sakhis', { title: 'L', guru: 'G', body: 'B', lesson: '  Share what you have.  ' }, t); const lid = r.j.id;
@@ -195,7 +197,10 @@ function runOtherTests() {
   r = await j('GET', '/api/admin/schema', null, t); const ef = Object.fromEntries(r.j.collections.events.fields.map((f) => [f.key, f]));
   ok(ef.category && ef.category.type === 'select' && ef.category.options.join() === 'Gurpurab,Historical,Other' && ef.checked && ef.checked.options.join() === 'yes,no', 'events schema has category and checked selects');
   ok(/lunar/i.test(ef.date.label) && /YYYY-MM-DD/.test(ef.date.label) && !('check' in ef.date), 'date label explains lunar dates, validator not sent to the dashboard');
-  r = await j('GET', '/api/content'); ok(r.j.events.length > 0 && r.j.events.every((e) => e.checked === 'no' && /VERIFY BEFORE PUBLISHING/.test(e.note)), 'seed events are marked verify before publishing');
+  r = await j('GET', '/api/content'); ok(r.j.events.length > 0 && r.j.events.every((e) => e.checked === 'no' && !/VERIFY BEFORE PUBLISHING/i.test(e.note)), 'seed events are marked unchecked, without owner-only wording in the note');
+  ok(r.j.announcements.every((a) => !/admin dashboard|edit this message/i.test(`${a.title} ${a.body}`)), 'the seed announcement has no owner-only instructions (audit H3)');
+  { const raw = await fetch(base + '/api/account/signin', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: 'null' }); const rj = await raw.json(); ok(raw.status === 400 && rj.error === 'Expected a JSON object', 'a null body gets a plain 400, not a JS error (audit L8)'); }
+  { const a = await j('POST', '/api/admin/announcements', { title: 'Draft', body: 'Not yet', active: 'no' }, t); const pub = await j('GET', '/api/announcements'); ok(pub.j.every((x) => x.active !== 'no') && !pub.j.some((x) => x.title === 'Draft'), 'GET /api/announcements leaves out drafts (audit L8)'); await j('DELETE', '/api/admin/announcements/' + a.j.id, null, t); }
   r = await j('POST', '/api/admin/events', { date: '04-14', title: 'Yearly', category: 'Gurpurab' }, t); const eid = r.j.id;
   ok(r.s === 201 && r.j.date === '04-14' && r.j.category === 'Gurpurab', 'yearly MM-DD event saved');
   r = await j('POST', '/api/admin/events', { date: ' 2028-02-29 ', title: 'One-off', category: 'Historical', checked: 'yes' }, t); const eid2 = r.j.id;
@@ -212,6 +217,16 @@ function runOtherTests() {
   // library: CSV import (text and links only), cleaning, approved-only public endpoints, paging, dashboard switches
   {
     const L = require('./library');
+    // audit M5: a category in the artist column is replaced by the reciter's folder from the link
+    ok(L.reciterFromUrl('https://sikhlive.com/Paath%20Sahib/Path%20sahib/G/Gaini%20thakur%20singh%20ji/Nitnem%20(Sehaj)/01-Jap%20Ji%20Sahib.mp3') === 'Gaini Thakur Singh Ji', 'library: reciter read from the link');
+    ok(L.reciterFromUrl('https://sikhlive.com/x.mp3') === '', 'library: no reciter folder, no guess');
+    {
+      const lib = L.checkLibrary(L.makeLibrary([
+        { id: 'aaaaaaaaaaaa', heading: 'Nitnem and Paths', artist: 'Path Sahib', album: 'Nitnem', title: 'Jap Ji Sahib', url: 'https://sikhlive.com/Paath%20Sahib/Path%20sahib/B/Bhindran%20Taksal%20Santhya/Nitnem/01.mp3', page: '', credit: 'Source: SikhLive.com', license: '', approved: true },
+        { id: 'bbbbbbbbbbbb', heading: 'Nitnem and Paths', artist: 'Path Sahib', album: 'Nitnem', title: 'Jap Ji Sahib', url: 'https://sikhlive.com/Paath%20Sahib/Path%20sahib/G/Giani%20Ram%20Singh%20Ji/Nitnem/01.mp3', page: '', credit: 'Source: SikhLive.com', license: '', approved: true },
+      ]));
+      ok(lib.tracks.map((t) => t.artist).join('|') === 'Bhindran Taksal Santhya|Giani Ram Singh Ji', 'library: "Path Sahib" recordings are told apart by reciter when the file is loaded');
+    }
     const csv = path.join(dir, 'lib.csv');
     const u = (p) => `https://sikhlive.com/Kirtan/${p}.mp3`;
     const head = String.fromCharCode(0xfeff) + '"Heading","Artist","Album","Title","AudioUrl","SourcePage","Credit","LicenceNote","Approved"';

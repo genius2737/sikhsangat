@@ -1,16 +1,15 @@
 // Pieces shared by the Positive Words screens: the off message, the first-use note, small controls, the background
 // sound picker and the voice recorder.
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, FlatList, Modal, Pressable, Switch, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, FlatList, Modal, Pressable, Text, TextInput, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
   RecordingPresets, getRecordingPermissionsAsync, requestRecordingPermissionsAsync, setAudioModeAsync, useAudioPlayer, useAudioRecorder,
 } from 'expo-audio';
-import { Button, Card, MIN_TOUCH, P, Pill, fonts, type, useTheme, type IconName } from '@/ui';
+import { Button, Card, MIN_TOUCH, P, Pill, SwitchRow, fonts, type, useTheme, type IconName } from '@/ui';
 import { API_URL, useContent } from '@/content';
 import { useListen } from '@/listen/PlayerProvider';
-import { toItems } from '@/listen/logic';
 import { useTracks, searchReady } from '@/library/hooks';
 import { cleanBg, percent, stepVolume, type BgTrack } from './logic';
 import { CAN_RECORD, deleteRecording, keepRecording, setPrefs, useAffirmations } from './storage';
@@ -49,19 +48,9 @@ export function Choice<K extends string | number>({ value, options, onChange, la
   );
 }
 
-export function Toggle({ label, value, onChange, detail }: { label: string; value: boolean; onChange: (v: boolean) => void; detail?: string }) {
-  const t = useTheme();
-  return (
-    <Pressable onPress={() => onChange(!value)} accessibilityRole="switch" accessibilityState={{ checked: value }} accessibilityLabel={label}
-      style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: MIN_TOUCH + 4, paddingVertical: 6 }}>
-      <View style={{ flex: 1 }}>
-        <Text style={[type.body, { color: t.ink }]}>{label}</Text>
-        {detail ? <Text style={[type.small, { color: t.sub }]}>{detail}</Text> : null}
-      </View>
-      <Switch value={value} onValueChange={onChange} trackColor={{ true: t.primary, false: t.line }} thumbColor={t.card} importantForAccessibility="no" />
-    </Pressable>
-  );
-}
+// One named switch per row; the drawn knob is not a second, unnamed switch (audit M10).
+export const Toggle = ({ label, value, onChange, detail }: { label: string; value: boolean; onChange: (v: boolean) => void; detail?: string }) =>
+  <SwitchRow label={label} detail={detail} value={value} onChange={onChange} />;
 
 export function RoundButton({ icon, label, onPress, disabled, color, size = MIN_TOUCH }: { icon: IconName; label: string; onPress: () => void; disabled?: boolean; color?: string; size?: number }) {
   const t = useTheme();
@@ -87,12 +76,12 @@ export function Volume({ label, value, onChange, disabled }: { label: string; va
 
 // ---------- background sound ----------
 export const useBgAvailable = () => {
-  const { on, content } = useContent();
-  const kirtan = useMemo(() => toItems('kirtan', content.kirtan), [content.kirtan]);
-  return { library: on('library') && !!API_URL, kirtan, any: (on('library') && !!API_URL) || kirtan.length > 0 };
+  const { on } = useContent();
+  // The dashboard's kirtan list is Gurbani, so it is never offered as a background (audit H1).
+  return { library: on('library') && !!API_URL, any: on('library') && !!API_URL };
 };
 
-// Choose a track from the Library (searched on the server, streamed from its link) or the dashboard's kirtan list.
+// Choose a track from the Library (searched on the server, streamed from its link). Gurbani headings are left out.
 export function BgPicker({ visible, onClose }: { visible: boolean; onClose: () => void }) {
   const t = useTheme();
   const insets = useSafeAreaInsets();
@@ -102,8 +91,7 @@ export function BgPicker({ visible, onClose }: { visible: boolean; onClose: () =
   const { tracks, load } = useTracks({ q }, ready && visible);
   const choose = (b: BgTrack | null) => { if (b) setPrefs({ bg: b }); onClose(); };
   const rows: BgTrack[] = [
-    ...(ready ? tracks.map((x) => cleanBg({ key: `library:${x.id}`, title: x.artist ? `${x.title} · ${x.artist}` : x.title, url: x.url, credit: x.credit })) : []),
-    ...avail.kirtan.filter((k) => !q || k.title.toLowerCase().includes(q.toLowerCase())).map((k) => cleanBg({ key: k.key, title: k.artist ? `${k.title} · ${k.artist}` : k.title, url: k.url, credit: k.license })),
+    ...(ready ? tracks.map((x) => cleanBg({ key: `library:${x.id}`, title: x.artist ? `${x.title} · ${x.artist}` : x.title, url: x.url, credit: x.credit, heading: x.heading })) : []),
   ].filter((x): x is BgTrack => !!x);
   return (
     <Modal visible={visible} animationType="slide" onRequestClose={onClose}>
@@ -125,7 +113,7 @@ export function BgPicker({ visible, onClose }: { visible: boolean; onClose: () =
           data={rows}
           keyExtractor={(x) => x.key}
           keyboardShouldPersistTaps="handled"
-          ListEmptyComponent={ready && load === 'ready' ? <Help>{S.bgNoResults}</Help> : null}
+          ListEmptyComponent={ready && load === 'ready' ? <Help>{tracks.length ? S.bgOnlyMusic : S.bgNoResults}</Help> : null}
           renderItem={({ item }) => (
             <Pressable onPress={() => choose(item)} accessibilityRole="button" accessibilityLabel={item.title}
               style={({ pressed }) => ({ minHeight: MIN_TOUCH + 8, paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: t.line, opacity: pressed ? 0.7 : 1 })}>

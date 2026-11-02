@@ -1,7 +1,7 @@
 // Tests for src/calendar/logic.ts. Run: node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/calendar/logic.test.mjs (Node 22.18+)
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { addMonths, countdown, daysUntil, eventsInMonth, monthGrid, nextOccurrence, nextReminder, parseDate, reminderId, toEvents, upcoming } from './logic.ts';
+import { addMonths, countdown, daysUntil, nextUp, publicNote, eventsInMonth, monthGrid, nextOccurrence, nextReminder, parseDate, reminderId, toEvents, upcoming } from './logic.ts';
 
 const seed = JSON.parse(readFileSync(new URL('../data/seed/events.json', import.meta.url), 'utf8'));
 let n = 0;
@@ -12,7 +12,7 @@ const ymd = (d) => d && `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
 test('seed loads and every starter date is marked unchecked', () => {
   const list = toEvents(seed);
   assert.equal(list.length, seed.length);
-  assert.ok(list.every((e) => !e.checked && /VERIFY BEFORE PUBLISHING/.test(e.note)));
+  assert.ok(list.every((e) => !e.checked && !/VERIFY BEFORE PUBLISHING/i.test(e.note)), 'unchecked, and the owner-only warning is not in the note people read (audit H3)');
 });
 test('parseDate matches the server rules', () => {
   assert.deepEqual(parseDate('04-14'), { year: null, month: 4, day: 14 });
@@ -67,6 +67,18 @@ test('reminder is 8 AM the day before, skipping times already passed', () => {
   assert.equal(nextReminder(ev('2026-10-24'), new Date(2026, 9, 23, 9, 0)), null);
   assert.equal(ymd(nextReminder(ev('01-01'), new Date(2026, 11, 30)).at), '2026-12-31');
   assert.equal(reminderId('e1'), 'calendar:e1');
+});
+
+test('Home Next up shows only checked dates; owner-only wording is hidden from notes (audit H3, M12)', () => {
+  const now = new Date(2026, 10, 1);
+  const list = toEvents([
+    { id: 'u', date: '11-05', title: 'Unchecked', category: 'Gurpurab', checked: 'no', note: '' },
+    { id: 'c', date: '12-01', title: 'Checked', category: 'Gurpurab', checked: 'yes', note: '' },
+  ]);
+  assert.equal(nextUp(list, now).event.id, 'c');
+  assert.equal(nextUp(toEvents(seed), now), undefined, 'the unchecked starter dates never reach Home');
+  assert.equal(publicNote('STARTER DATE: VERIFY BEFORE PUBLISHING. Birth of the Khalsa.'), 'Birth of the Khalsa.');
+  assert.equal(publicNote('A plain note.'), 'A plain note.');
 });
 
 console.log(`${n} calendar tests passed`);

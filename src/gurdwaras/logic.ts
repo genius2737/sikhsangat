@@ -12,6 +12,9 @@ export const MAX_RESULTS = 60;
 // Public Overpass servers: the main one first, then a mirror listed on the OSM wiki.
 export const OVERPASS = ['https://overpass-api.de/api/interpreter', 'https://overpass.private.coffee/api/interpreter'];
 export const NOMINATIM = 'https://nominatim.openstreetmap.org/search';
+// What the location notice says. It names every server the rounded location can go to (audit M11); a test checks
+// that each OVERPASS host is in it.
+export const LOCATION_NOTICE = 'To find Gurdwaras near you, your phone will ask to share your location. It is used only for this search: a rounded area (about 100 m) is sent to the OpenStreetMap map service at overpass-api.de. If that does not answer, the same search goes to its community mirror at overpass.private.coffee, which is not run by OpenStreetMap. Your location is not saved.';
 // Both services ask apps to identify themselves.
 export const USER_AGENT = 'SangatSaathi/1.0 (Gurdwara finder; https://github.com/punjabiworld2737/sangat-saathi)';
 export const TIMEOUT_MS = 35000;

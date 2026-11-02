@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
-import { Alert, Pressable, Switch, Text, TextInput, View } from 'react-native';
+import { Alert, Pressable, Text, TextInput, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { Button, Card, fonts, H, MIN_TOUCH, P, Pill, Row, Screen, useTheme, type } from '@/ui';
+import { Button, Card, fonts, H, MIN_TOUCH, P, Pill, Row, Screen, SwitchRow, useTheme, type } from '@/ui';
 import { useApp } from '@/store';
 import { useContent, API_URL } from '@/content';
 import { router } from 'expo-router';
@@ -10,10 +10,8 @@ import { GOALS } from '@/simran/logic';
 import { DEFAULT_SETTINGS, FONT_STEP, MAX_FONT, MIN_FONT, clampFont } from '@/settings';
 import { DEFAULT_AMRIT_MESSAGE, MESSAGE_MAX, formatTime, openSystemSettings, permissionHelp, sendTestNotification, useReminders, type Permission } from '@/notifications';
 
-function Toggle({ label, value, onChange }: { label: string; value: boolean; onChange: (v: boolean) => void }) {
-  const t = useTheme();
-  return (<View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', minHeight: 48, gap: 12 }}><Text style={[type.body, { color: t.ink, fontSize: 16, flex: 1 }]}>{label}</Text><Switch value={value} onValueChange={onChange} accessibilityLabel={label} trackColor={{ false: t.line, true: t.accent }} thumbColor={value ? t.onAccent : t.sub} ios_backgroundColor={t.line} /></View>);
-}
+// The whole row is the switch, so the words can be tapped too (audit M10).
+const Toggle = ({ label, value, onChange }: { label: string; value: boolean; onChange: (v: boolean) => void }) => <SwitchRow label={label} value={value} onChange={onChange} />;
 
 // Hour and minute, each with up/down buttons. Minutes move in 5s.
 function TimePicker({ label, hour, minute, onChange }: { label: string; hour: number; minute: number; onChange: (h: number, m: number) => void }) {

@@ -54,7 +54,7 @@ const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v
 const round2 = (v: number) => Math.round(v * 100) / 100;
 const vol = (v: unknown, fallback: number) => (typeof v === 'number' && Number.isFinite(v) ? round2(clamp(v, 0, SAFE_MAX)) : fallback);
 
-export type BgTrack = { key: string; title: string; url: string; credit: string };
+export type BgTrack = { key: string; title: string; url: string; credit: string; heading: string };
 export type Reminder = { enabled: boolean; hour: number; minute: number };
 export type Prefs = {
   speed: Speed; textSize: number; scheme: SchemeId; dark: boolean; showPunjabi: boolean;
@@ -168,8 +168,23 @@ export function remaining(ms: number) {
 // ---------- what is shown and spoken ----------
 // Gurbani is read with respect in the Reader; it is never looped here as affirmation text. Lines with its verse
 // marks (॥), the Mool Mantar's opening (ੴ) or the Gurmantar are not accepted in a list (Simran is the place for Naam).
-const GURBANI_MARKS = /[॥ੴ]|ਵਾਹਿਗੁਰੂ|ਸਤਿ ?ਨਾਮੁ|ਸਤਿਨਾਮੁ|waheguru|vaheguru|satnam/i;
-export const looksLikeGurbani = (text: string) => GURBANI_MARKS.test(text);
+// The Roman-letter forms of the same lines are caught too, so typing in English letters is not a way round (audit M4).
+const GURBANI_MARKS = /[॥ੴ]|ਵਾਹਿਗੁਰੂ|ਸਤਿ ?ਨਾਮੁ|ਸਤਿਨਾਮੁ|waheguru|vaheguru|wahiguru|vahiguru|satnam/i;
+const ROMAN_MOOL_MANTAR = [
+  /\b(ik|ek|ikk)\s*o+a?n+g?\s*kaa?r\b/, // ik oankaar, ek onkar, ik onkaar, ikongkar
+  /\bsat+i?\s*naa?mu?\b/, // sat naam, sati naamu
+  /\bkart[aā]a?\s*pur[ae]kh/, // karta purakh
+  /\bnirbh[ao]u\b.*\bnirvai?r\b/, // nirbhau nirvair
+  /\bakaa?l\s*moo?ra?ti?\b/, // akaal moorat
+  /\baj(oo|u)n(i|ee)\s*s(ai|e)bh/, // ajooni saibhang
+  /\bgur\s*pa?ra?saa?di?\b/, // gur prasad
+  /\baad\s*sach\s*jugaad\s*sach\b/, // aad sach jugaad sach
+];
+export const looksLikeGurbani = (text: string) => {
+  if (GURBANI_MARKS.test(text)) return true;
+  const roman = text.toLowerCase().replace(/[^a-z\s]/g, ' ').replace(/\s+/g, ' ');
+  return ROMAN_MOOL_MANTAR.some((r) => r.test(roman));
+};
 
 export const cleanText = (v: unknown, max = MAX_TEXT) => (typeof v === 'string' ? v.replace(/\s+/g, ' ').trim().slice(0, max) : '');
 export type TextCheck = { ok: true; text: string } | { ok: false; why: 'empty' | 'gurbani' };
@@ -234,11 +249,24 @@ const safeId = (v: unknown) => (typeof v === 'string' && /^[A-Za-z0-9_-]{1,40}$/
 // Background sounds are streamed from https links only.
 const isHttps = (u: unknown): u is string => typeof u === 'string' && /^https:\/\/\S+$/i.test(u);
 
+// Gurbani is never laid under affirmations (audit H1). Only Library tracks can be a background sound, never from
+// the headings that hold Kirtan, Paath, Katha or Dhadi, never the dashboard's kirtan list, and never a track whose
+// title names a Bani or Gurbani singing. A saved choice from before this rule (no heading) is dropped.
+export const NO_BG_HEADINGS = ['Kirtan and Shabads', 'Nitnem and Paths', 'Katha and Vichar', 'Dhadi and Vaaran'];
+const GURBANI_TITLE = /\b(gurbani|bani|shabad|sabad|kirtan|keertan|paath?|japj?i|jaap|sukhmani|rehras|rehraas|sohila|anand|asa di|kirtan sohila|chaupai|savaiye|ardas|katha|dhadi|vaar|waheguru|vaheguru|simran|mool mantar|hukamnama|sahib)\b/i;
+export function bgAllowed(t: { key?: unknown; heading?: unknown; title?: unknown }): boolean {
+  const key = typeof t.key === 'string' ? t.key : '', heading = typeof t.heading === 'string' ? t.heading.trim() : '';
+  const title = typeof t.title === 'string' ? t.title : '';
+  return key.startsWith('library:') && !!heading && !NO_BG_HEADINGS.includes(heading) && !GURBANI_TITLE.test(`${title} ${heading}`) && !looksLikeGurbani(title);
+}
+
 export function cleanBg(v: any): BgTrack | null {
   if (!v || typeof v !== 'object' || !isHttps(v.url)) return null;
   const title = cleanText(v.title, 120);
   const key = cleanText(v.key, 80);
-  return title && key ? { key, title, url: v.url, credit: cleanText(v.credit, 120) } : null;
+  const heading = cleanText(v.heading, 60);
+  const b = { key, title, url: v.url, credit: cleanText(v.credit, 120), heading };
+  return title && key && bgAllowed(b) ? b : null;
 }
 
 export function cleanPrefs(v: any): Prefs {

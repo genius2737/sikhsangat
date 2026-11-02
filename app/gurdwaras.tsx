@@ -2,7 +2,7 @@ import React, { useRef, useState } from 'react';
 import { ActivityIndicator, Keyboard, ScrollView, Text, TextInput, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Button, Card, H, MIN_TOUCH, P, Pill, Row, fonts, radius, type, useTheme } from '@/ui';
-import { DEFAULT_RADIUS, FinderError, Origin, Place, RADII, errorText, findGurdwaras, geocodeCity, savedLabel } from '@/gurdwaras/logic';
+import { DEFAULT_RADIUS, FinderError, LOCATION_NOTICE, Origin, Place, RADII, errorText, findGurdwaras, geocodeCity, savedLabel } from '@/gurdwaras/logic';
 import { locate, locationPermission, openAppSettings, useSavedResults } from '@/gurdwaras/hooks';
 import { OsmCredit, PlaceCard } from '@/gurdwaras/PlaceCard';
 
@@ -98,10 +98,7 @@ export default function Gurdwaras() {
       {explain ? (
         <Card tone="sand">
           <Text style={[type.heading, { color: t.ink }]}>Use your location?</Text>
-          <P style={{ marginTop: 6 }}>
-            To find Gurdwaras near you, your phone will ask to share your location. It is used only for this search: a rounded area
-            (about 100 m) is sent to OpenStreetMap's servers, and your location is not saved.
-          </P>
+          <P style={{ marginTop: 6 }}>{LOCATION_NOTICE}</P>
           <View style={{ gap: 8, marginTop: 12 }}>
             <Button title="Continue" tone="accent" icon="location" onPress={askAndLocate} />
             <Button title="Type a city instead" tone="ghost" onPress={() => openCity()} />

@@ -1,8 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Animated, Pressable, ScrollView, Switch, Text, TextInput, View, useWindowDimensions } from 'react-native';
+import { Animated, Pressable, ScrollView, Text, TextInput, View, useWindowDimensions } from 'react-native';
 import * as Haptics from 'expo-haptics';
 import { useApp } from '@/store';
-import { ProgressBar, Row, fonts, type, useLightStatusBar, useTheme } from '@/ui';
+import { ProgressBar, Row, SwitchRow, fonts, type, useLightStatusBar, useTheme } from '@/ui';
 import { GOALS, NOTE_MAX, clampGoal, cleanNote, history, streak } from '@/simran/logic';
 import { useKeepAwakeWhileFocused, useReducedMotion, useToday } from '@/simran/hooks';
 import { WeekBars } from '@/simran/WeekBars';
@@ -127,22 +127,17 @@ export default function Simran() {
       </Row>
       {editingGoal ? <GoalEditor initial={custom ? goal : undefined} onCancel={() => setEditingGoal(false)} onSave={(n) => { setSetting('simranGoal', n); setEditingGoal(false); }} /> : null}
 
-      <View style={{ width: '100%', maxWidth: 320, flexDirection: 'row', alignItems: 'center', minHeight: 48, marginTop: 8 }}>
-        <View style={{ flex: 1 }}>
-          <Text style={[type.label, { color: t.onNavy }]}>Breathing ring</Text>
-          <Text style={[type.small, { color: t.onNavySub }]}>
-            {reducedMotion ? 'Off while your phone has Reduce Motion on' : 'A slow ring to breathe with'}
-          </Text>
-        </View>
-        <Switch
-          value={breathing}
-          disabled={reducedMotion}
-          onValueChange={(v) => setSetting('simranBreath', v)}
-          accessibilityLabel="Breathing ring"
-          trackColor={{ false: 'rgba(245,239,228,0.25)', true: t.accent }}
-          thumbColor={t.onNavy}
-        />
-      </View>
+      <SwitchRow
+        label="Breathing ring"
+        detail={reducedMotion ? 'Off while your phone has Reduce Motion on' : 'A slow ring to breathe with'}
+        value={breathing}
+        disabled={reducedMotion}
+        onChange={(v) => setSetting('simranBreath', v)}
+        labelStyle={[type.label, { color: t.onNavy }]}
+        detailColor={t.onNavySub}
+        knob={{ on: t.accent, off: 'rgba(245,239,228,0.25)', thumb: t.onNavy }}
+        style={{ width: '100%', maxWidth: 320, marginTop: 8 }}
+      />
     </ScrollView>
   );
 }

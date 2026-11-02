@@ -6,7 +6,7 @@ import { router, Stack } from 'expo-router';
 import { Button, GText, ListGroup, ListItem, MIN_TOUCH, Pill, SectionTitle, fonts, type, useTheme } from '@/ui';
 import { useContent } from '@/content';
 import { useMiniPlayerSpace } from '@/listen/placement';
-import { FAV_ID, MIN_LETTERS, MIN_WORDS_CHARS, RAAGS, angOf, cleanLetters, cleanWords, clearRecent, listById, raagById, wordsMode, type ShabadRef } from '@/pothi/logic';
+import { FAV_ID, MIN_LETTERS, MIN_WORDS_CHARS, RAAGS, angOf, cleanLetters, cleanWords, clearRecent, listById, raagById, wordsMode, wordsQuery, type ShabadRef } from '@/pothi/logic';
 import { useAng, useSearch, type Found } from '@/pothi/hooks';
 import { update, usePothi } from '@/pothi/storage';
 import { LetterKeyboard, Message, PothiOff, ShabadRow, Tabs } from '@/pothi/components';
@@ -33,8 +33,9 @@ export default function Pothi() {
 
   const lq = cleanLetters(letters);
   const wq = cleanWords(words);
-  const kind = mode === 'words' ? wordsMode(wq, english) : anywhere ? 'lettersAnywhere' : 'letters';
-  const q = mode === 'letters' ? (lq.length >= MIN_LETTERS ? lq : '') : mode === 'words' ? (wq.length >= MIN_WORDS_CHARS ? wq : '') : '';
+  const wordsQ = wordsQuery(wq, english);
+  const kind = mode === 'words' ? wordsQ.kind : anywhere ? 'lettersAnywhere' : 'letters';
+  const q = mode === 'letters' ? (lq.length >= MIN_LETTERS ? lq : '') : mode === 'words' ? (wq.length >= MIN_WORDS_CHARS ? wordsQ.q : '') : '';
   const search = useSearch(kind, q, raag);
   const angLoad = useAng(mode === 'ang' ? ang : null);
   const fav = listById(st, FAV_ID);
@@ -57,7 +58,7 @@ export default function Pothi() {
         </ListGroup>
 
         <SectionTitle title={S.findTitle} />
-        <Tabs<Mode> value={mode} onChange={setMode} options={[['letters', S.byLetters], ['words', S.byWords], ['ang', S.byAng], ['raag', S.byRaag]]} />
+        <Tabs<Mode> value={mode} onChange={setMode} options={[['letters', S.tabLetters], ['words', S.byWords], ['ang', S.byAng], ['raag', S.byRaag]]} />
         {chosenRaag && (mode === 'letters' || mode === 'words') ? (
           <View style={{ flexDirection: 'row', marginTop: 10 }}><Pill label={`${S.inRaag(chosenRaag.english)}  ✕`} active accessibilityLabel={`${S.inRaag(chosenRaag.english)}. Tap to search all raags.`} onPress={() => setRaag(null)} /></View>
         ) : null}
@@ -68,7 +69,7 @@ export default function Pothi() {
             <View accessibilityLiveRegion="polite" accessibilityLabel={lq ? `Letters: ${[...lq].join(' ')}` : 'No letters yet'} style={{ minHeight: 56, borderRadius: 16, borderWidth: 1, borderColor: t.line, backgroundColor: t.card, justifyContent: 'center', paddingHorizontal: 16 }}>
               <Text style={{ fontFamily: fonts.gurmukhiBold, fontSize: 26, letterSpacing: 6, color: lq ? t.ink : t.sub }}>{lq ? [...lq].join(' ') : '…'}</Text>
             </View>
-            <View style={{ flexDirection: 'row', gap: 8 }}>
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
               <Pill label={S.lettersStart} active={!anywhere} onPress={() => setAnywhere(false)} />
               <Pill label={S.lettersAnywhere} active={anywhere} onPress={() => setAnywhere(true)} />
             </View>

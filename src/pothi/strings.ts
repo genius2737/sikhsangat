@@ -9,6 +9,7 @@ export const S = {
   // finding
   findTitle: 'Find a Shabad',
   byLetters: 'First letters',
+  tabLetters: 'Letters', // short, so the four tabs fit a 320 px phone
   byWords: 'Words',
   byAng: 'Ang',
   byRaag: 'Raag',
@@ -17,7 +18,7 @@ export const S = {
   lettersAnywhere: 'Anywhere in a line',
   space: 'Clear',
   backspace: 'Delete last letter',
-  wordsHelp: 'Type a few words in Gurmukhi or in English letters (like "mere man").',
+  wordsHelp: 'Type a few words in Gurmukhi or in English letters (like "waheguru" or "mere man").',
   wordsPlaceholder: 'ਮੇਰੇ ਮਨ  or  mere man',
   wordsEnglish: 'Search the English meaning instead',
   angHelp: 'Guru Granth Sahib Ji has 1430 Angs (pages). Type a number to see the Shabads on that Ang.',
@@ -106,6 +107,7 @@ export const S = {
   cancel: 'Cancel',
   done: 'Done',
   emptyList: 'No Shabads in this list yet. Open a Shabad and tap Add to a list.',
+  listGone: 'This list is not on this phone any more.',
   shabads: (n: number) => `${n} Shabad${n === 1 ? '' : 's'}`,
   moveUp: 'Move up',
   moveDown: 'Move down',

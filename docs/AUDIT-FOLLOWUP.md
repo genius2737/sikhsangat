@@ -1,0 +1,61 @@
+# Audit follow-up
+
+What is left from `docs/AUDIT-REPORT.md` after the `feature/audit-fixes` branch. Two kinds of item:
+
+- **Needs the owner:** a decision only the owner can make (content of Gurbani or Punjabi, licences, dates agreed with the Gurdwara, product direction). Each has the question and a suggested answer.
+- **Deferred:** engineering work that is safe to do later. Most are Low items that are more than a one-line change.
+
+Every feature stays off by default. Nothing here blocks the MVP (Hukamnama, Nitnem, Simran, Sakhis).
+
+## Needs the owner
+
+### H4. Learning and voice content still needs a native speaker
+- **Status:** needs-owner. The dashboard now warns, next to the Learn Punjabi switch, how many Learn rows are still "needs review" (`GET /api/admin/review`).
+- **Question:** Who checks the 182 `learn_words`, 72 `learn_sentences` and 8 `learn_passages`, the Hindi in `src/voice/scripts.ts`, the Family Tree relation names and the Positive Words Punjabi lines, and by when?
+- **Suggested answer:** One Punjabi speaker for Learn, Family Tree and Positive Words, and one native Hindi speaker for the Voice Tutor. Mark each row "checked" in the dashboard as it is done. Keep `feat_games`, `feat_familytree`, `feat_affirmations` and `feat_voice` off in production until then.
+
+### M12. Calendar dates for 2026–2027
+- **Status:** needs-owner. Fixed in code: Home "Next up" now shows only checked dates, and the "STARTER DATE: VERIFY BEFORE PUBLISHING" wording is out of the seed notes and is hidden from people if typed into a note.
+- **Question:** Which dates does your sangat observe for each Gurpurab in 2026–2027, including Guru Nanak Dev Ji's Gurpurab?
+- **Suggested answer:** Get the list from the Gurdwara committee, enter each one as `YYYY-MM-DD` in the dashboard under Calendar, and set Checked to "yes". Then switch `feat_calendar` on.
+
+### H1 (follow-on). Background sounds and the Silent mode
+- **Fixed in code:** Kirtan, Paath, Katha and Dhadi Library headings, the dashboard kirtan list and any track whose title names a Bani are never offered as a background sound, and an old saved choice is dropped on load. With today's Library this means **no** background sound is offered. The picker says so, and Positive Words plays without one.
+- **Question 1:** Should Positive Words have background sounds at all? If so, from where?
+- **Suggested answer:** Yes, but only from a small, separately licensed, non-Gurbani collection (rain, river, birds, a plain tanpura drone). Get written permission, or record your own, and add it as its own Library heading. Do not ask SikhLive.com for this: their permission covers streaming in the Library, not use as a backing track.
+- **Question 2:** Should the experimental "Silent (subliminal)" mode ship?
+- **Suggested answer:** No. Remove it before `feat_affirmations` is switched on. A barely audible voice under another sound sits badly with the app's calm, open tone and with the "no claims" rule.
+
+### M4 (follow-on). The Fateh greeting and the Ardas line in personal lists
+- **Fixed in code:** The Mool Mantar typed in English letters (ik oankaar, sat naam, karta purakh, nirbhau nirvair, akaal moorat, ajooni saibhang, gur prasad) is now caught like the Gurmukhi.
+- **Question:** Should a person be allowed to put "ਵਾਹਿਗੁਰੂ ਜੀ ਕਾ ਖਾਲਸਾ ਵਾਹਿਗੁਰੂ ਜੀ ਕੀ ਫਤਹਿ" or "Nanak naam chardi kala, tere bhane sarbat da bhala" in their own affirmation list? Today the first is blocked (it contains the Gurmantar), and the second is accepted.
+- **Suggested answer:** Keep both out of looped lists, and point to Simran for Naam. Ask a Granthi or the Gurdwara committee to confirm. If they agree, add the Ardas line to the check in `src/affirmations/logic.ts`.
+
+### M5 (follow-on). Library "artists" that are Shabad titles
+- **Fixed in code:** Recordings filed under a category ("Path Sahib") now show the reciter from the link (for example "Giani Ram Singh Ji"), when the file is loaded, without a re-import. Reader chips show the reciter first.
+- **Question:** "Aaisi Marni Jo Mare", "Aisi Preet Karo", "AMRIT NAAM NI…" and similar are Shabad titles in the artist column. Who are the real artists?
+- **Suggested answer:** Map each one in `backend/library-artists.json` (`aliases`) to the real ragi, or to "Various" when unknown, then re-import. Someone who knows the recordings should check the list. A script cannot tell a title from a name.
+
+### Also from the report
+- **SikhLive.com permission:** file the written permission next to `CONTENT_LICENSING.md`.
+- **Sakhi and Guru texts:** have a person run a plagiarism spot-check on the 10 sakhis and 10 guru summaries before release.
+- **Production `.env`:** with the `https` profile, set `TRUST_PROXY=1` (now `0` by default; see M2 and `docs/DEPLOY.md`).
+
+## Deferred
+
+| Item | Why it was not done here | Suggested next step |
+|---|---|---|
+| M3 npm audit | `node-forge` was fixed (`npm audit fix`, 1.4.0 → 1.4.2). The rest need Expo SDK 58: `expo-router@58` carries the fixed `decode-uri-component`, and the newer one is ESM-only, so it cannot be forced under SDK 57. | Do the SDK 58 upgrade on its own branch, test on phones, then run `npm audit` again. |
+| L2 Future birth year | The 4-digit check runs before the future-date rule; reordering touches date parsing used in several places. | Accept any 4-digit year in the format check and let `futureDate` answer. Add a test. |
+| L3 Empty harmonium recording | Needs a new message and state in the instrument screen. | Show "Nothing was recorded. Press some keys while recording." |
+| L4 "Start: Calm" opens paused | Product choice: start playing, or rename the card. | Rename to "Open: Calm", or start playing when sound is allowed. |
+| L5 Dead ends | Three separate screens plus a new `app/+not-found.tsx`. | Add the Home button page and `router.canGoBack() ? back() : replace(parent)`. |
+| L6 Bad ids say "Check your connection" | Needs id checks and telling 404 apart from offline in two loaders. | Validate ids before fetching; show "This Bani/Shabad was not found". |
+| L8 Backend error details | **Fixed:** a `null` body gets a plain 400, and `GET /api/announcements` leaves out drafts. **Left:** answer 413 before closing an oversized request, and compare HMACs in `safeEq`. | Small backend change with tests. |
+| L10 Hukamnama first load | Needs a cache-first loader and a phone to measure. | Show the cached Hukamnama at once, refresh in the background. |
+| L11 Admin tap targets | CSS change across the dashboard. | `min-height: 44px` on buttons, nav and sort headers under 600 px. |
+| L12 Same icon for different features | Choosing icons is a small design choice. | Pick one icon per feature in the Design canvas, then update the tiles. |
+| L13 Chip rows give no scroll hint | Needs a shared edge-fade component. | Add an edge fade, or wrap the chips. |
+| L14 Harmonium keys hidden from screen readers on web | Web-only accessibility path in `Keyboard.tsx`. | On web, always expose the keys as buttons. |
+| L15 Account screen repeats its intro | Layout change in `app/account.tsx`. | One screen name; show the intro only on the first view. |
+| L16 Licences | Informational. No change needed. | Keep the OFL font notices in an About/Credits screen when one is added. |
