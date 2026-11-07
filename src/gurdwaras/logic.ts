@@ -19,8 +19,8 @@ export const LOCATION_NOTICE = 'To find Gurdwaras near you, your phone will ask 
 export const USER_AGENT = 'SangatSaathi/1.0 (Gurdwara finder; https://github.com/punjabiworld2737/sangat-saathi)';
 export const TIMEOUT_MS = 35000;
 
-type Fetch = (url: string, init?: any) => Promise<{ ok: boolean; status: number; json(): Promise<any> }>;
-const defaultFetch: Fetch = (url, init) => (globalThis as any).fetch(url, init);
+type Fetch = (url: string, init?: RequestInit) => Promise<{ ok: boolean; status: number; json(): Promise<any> }>;
+const defaultFetch: Fetch = (url, init) => globalThis.fetch(url, init);
 
 // Why a search failed, so the screen can show a friendly sentence.
 export type ErrorKind = 'offline' | 'busy' | 'timeout' | 'notfound' | 'bad';
@@ -93,7 +93,7 @@ export function parseOverpass(json: unknown, origin: Origin): Place[] {
   return out.slice(0, MAX_RESULTS);
 }
 
-async function timed(fetcher: Fetch, url: string, init: any, ms: number) {
+async function timed(fetcher: Fetch, url: string, init: RequestInit, ms: number) {
   const ctl = typeof AbortController !== 'undefined' ? new AbortController() : null;
   let timer: ReturnType<typeof setTimeout> | undefined;
   const timeout = new Promise<never>((_, rej) => { timer = setTimeout(() => { ctl?.abort(); rej(new FinderError('timeout')); }, ms); });

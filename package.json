@@ -34,7 +34,8 @@
     "test:settings": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/settings.test.mjs",
     "test:affirmations": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/affirmations/logic.test.mjs",
     "test:accounts": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/accounts/logic.test.mjs",
-    "test:voice": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/voice/logic.test.mjs"
+    "test:voice": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/voice/logic.test.mjs",
+    "test:smoke": "node scripts/smoke-web.mjs"
   },
   "dependencies": {
     "@expo-google-fonts/dm-sans": "^0.4.2",

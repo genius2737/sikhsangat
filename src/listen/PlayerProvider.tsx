@@ -181,9 +181,9 @@ export function ListenProvider({ children }: { children: React.ReactNode }) {
       );
       player.play();
       setWant(true);
-    } catch (e: any) {
+    } catch (e) {
       setWant(false);
-      setError(String(e?.message || e || 'error'));
+      setError(String((e as { message?: unknown } | null)?.message || e || 'error'));
     }
     const last = { key: it.key, kind: it.kind, title: it.title, subtitle: subtitle(it), at: Date.now() };
     setSaved((s) => ({ ...s, last }));

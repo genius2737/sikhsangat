@@ -1,5 +1,14 @@
 # Changelog
 
+## Cleanup (`feature/cleanup`)
+
+Housekeeping with no change in behaviour. Every feature stays off by default; no Gurbani, Punjabi, Hindi or calendar text changed.
+
+- **Dependencies:** `npm audit fix` without `--force` (Expo 57 patch updates) takes zod and deepmerge out of the tree, 13 → 7 findings. The rest need Expo SDK 58; each is listed with its risk in `docs/AUDIT-FOLLOWUP.md`.
+- **Logging:** no `console.log` was left in the app code (the only ones print test results in `*.test.mjs`).
+- **Types:** the easy `any` types in BaniDB, Gurdwara finder, Library, harmonium mic (web) and the player are real types now. Parsers of untrusted JSON keep `any`.
+- **Tests:** `npm run test:smoke` builds the web app and opens all 55 routes in headless Chromium (Playwright in a temp folder outside the repo). It fails on a page error, console error, crash or empty page.
+
 ## Audit fixes (`feature/audit-fixes`)
 
 Fixes for the High and Medium flaws in `docs/AUDIT-REPORT.md`, plus the one-line Low ones. Every feature stays off by default. Fixed 16, deferred 14, needs the owner 2; open questions are in `docs/AUDIT-FOLLOWUP.md`.

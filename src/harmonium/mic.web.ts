@@ -6,7 +6,9 @@ import { detectPitch, WINDOW, type Pitch } from './coach';
 
 export type MicAnswer = 'granted' | 'denied' | 'unavailable';
 export const canOpenSettings = false;
-const hasMic = () => typeof navigator !== 'undefined' && !!navigator.mediaDevices?.getUserMedia && typeof window !== 'undefined' && !!(window.AudioContext || (window as any).webkitAudioContext);
+// Older Safari only has the prefixed constructor.
+type WebkitWindow = Window & { webkitAudioContext?: typeof AudioContext };
+const hasMic = () => typeof navigator !== 'undefined' && !!navigator.mediaDevices?.getUserMedia && typeof window !== 'undefined' && !!(window.AudioContext || (window as WebkitWindow).webkitAudioContext);
 
 // The browser asks when listening starts, so this only checks that a microphone can be asked for.
 export async function askMic(): Promise<MicAnswer> {
@@ -25,7 +27,7 @@ export function MicStream({ onPitch, onFail }: { onPitch: (p: Pitch | null) => v
       .then((m) => {
         media = m;
         if (!live) { m.getTracks().forEach((t) => t.stop()); return; }
-        const Ctx = window.AudioContext || (window as any).webkitAudioContext;
+        const Ctx = (window.AudioContext || (window as WebkitWindow).webkitAudioContext) as typeof AudioContext;
         ctx = new Ctx();
         const analyser = ctx.createAnalyser();
         analyser.fftSize = WINDOW;

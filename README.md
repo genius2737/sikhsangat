@@ -48,8 +48,11 @@ npx expo install --fix      # aligns package versions with your Expo SDK
 cp .env.example .env        # set EXPO_PUBLIC_API_URL to your server
 npx expo start
 npm run typecheck           # before committing
+npm run test:smoke          # web build, opens every screen in headless Chromium
 ```
 On a real phone use your computer's LAN address, not `localhost`. Without `EXPO_PUBLIC_API_URL` the app runs on the bundled content.
+
+`npm run test:smoke` installs Playwright and headless Chromium once into a folder outside the repo (your temp folder, or `SMOKE_DIR`), builds the web app there, and fails if any route crashes, logs a console error or shows nothing. Requests to other hosts are blocked, so it checks the offline paths. `SMOKE_SKIP_BUILD=1` reuses the last build.
 The app refreshes content on launch and every 5 minutes, caches it, and works offline.
 
 ## Switching features on

@@ -45,7 +45,7 @@ Every feature stays off by default. Nothing here blocks the MVP (Hukamnama, Nitn
 
 | Item | Why it was not done here | Suggested next step |
 |---|---|---|
-| M3 npm audit | `node-forge` was fixed (`npm audit fix`, 1.4.0 → 1.4.2). The rest need Expo SDK 58: `expo-router@58` carries the fixed `decode-uri-component`, and the newer one is ESM-only, so it cannot be forced under SDK 57. | Do the SDK 58 upgrade on its own branch, test on phones, then run `npm audit` again. |
+| M3 npm audit | `node-forge` was fixed (`npm audit fix`, 1.4.0 → 1.4.2). `feature/cleanup` ran `npm audit fix` again (no `--force`): Expo 57 patch updates (`expo` 57.0.32, `@expo/cli` 57.0.33, `expo-router` 57.0.30) removed **zod** and **deepmerge** from the tree. 13 → 7 findings. The rest need a breaking upgrade; see "Breaking upgrades left" below. | Do the SDK 58 upgrade on its own branch, test on phones, then run `npm audit` again. |
 | L2 Future birth year | The 4-digit check runs before the future-date rule; reordering touches date parsing used in several places. | Accept any 4-digit year in the format check and let `futureDate` answer. Add a test. |
 | L3 Empty harmonium recording | Needs a new message and state in the instrument screen. | Show "Nothing was recorded. Press some keys while recording." |
 | L4 "Start: Calm" opens paused | Product choice: start playing, or rename the card. | Rename to "Open: Calm", or start playing when sound is allowed. |
@@ -59,3 +59,16 @@ Every feature stays off by default. Nothing here blocks the MVP (Hukamnama, Nitn
 | L14 Harmonium keys hidden from screen readers on web | Web-only accessibility path in `Keyboard.tsx`. | On web, always expose the keys as buttons. |
 | L15 Account screen repeats its intro | Layout change in `app/account.tsx`. | One screen name; show the intro only on the first view. |
 | L16 Licences | Informational. No change needed. | Keep the OFL font notices in an About/Credits screen when one is added. |
+
+## Breaking upgrades left (npm audit, after `feature/cleanup`)
+
+`npm audit` lists 7 findings (4 moderate, 3 high). They all live in build tools or in the router's query-string parser. Each fix needs a breaking upgrade, so none were forced. The Expo SDK stays on 57.
+
+| Package (severity) | Pulled in by | Why no override | Risk until fixed |
+|---|---|---|---|
+| `decode-uri-component` 0.2.2 (high, DoS on malformed `%` input) | `expo-router` 57 → `query-string` 7 | The only patched version (0.5.1) is ESM-only, and `query-string` 7 loads it with `require()`. An npm override would break URL parsing in the router. | Low. It parses the app's own deep links and web URLs on the person's own device. A crafted link could freeze the tab or app; no data is exposed. Fixed by `expo-router` 58 (Expo SDK 58). |
+| `query-string`, `expo-router` (high) | same chain | Same as above. | Same as above. |
+| `glob` 13.0.7, `minimatch` 10.2.6 (moderate, DoS / AbortSignal) | `expo` → `@expo/fingerprint` | Not in the list of safe overrides. `npm audit fix --force` would install `expo@53`, a downgrade of the whole SDK. | Very low. Build-time only: they scan the project's own files when Expo makes a build fingerprint. Not in the app bundle. |
+| `@expo/fingerprint`, `expo` (moderate) | same chain | Same as above. | Same as above. |
+
+Next step: the Expo SDK 58 upgrade on its own branch, tested on phones.

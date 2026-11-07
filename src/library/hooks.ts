@@ -41,7 +41,7 @@ function useGet<T>(path: string | null, parse: (raw: unknown) => T, empty: T) {
   return { data, load, reload };
 }
 
-const parseAlbumPage = (raw: unknown) => ({ artist: String((raw as any)?.artist ?? ''), albums: parseAlbums(raw) });
+const parseAlbumPage = (raw: unknown) => ({ artist: String((raw as { artist?: unknown } | null | undefined)?.artist ?? ''), albums: parseAlbums(raw) });
 const NO_HEADINGS: LibraryHeading[] = [];
 const NO_ARTISTS: LibraryArtist[] = [];
 const NO_ALBUMS = { artist: '', albums: [] as LibraryAlbum[] };

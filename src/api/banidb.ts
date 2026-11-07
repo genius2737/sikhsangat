@@ -14,7 +14,7 @@ const TIMEOUT_MS = 10_000;
 // an SGGS Ang: never show them as one (sggsAng in src/library/wordsync.ts tells the two apart).
 export type Verse = { id: string; gurmukhi: string; english: string; translit: string; ang?: number; line?: number };
 
-const pick = (...v: any[]) => v.find((x) => typeof x === 'string' && x.trim().length) ?? '';
+const pick = (...v: unknown[]): string => v.find((x): x is string => typeof x === 'string' && x.trim().length > 0) ?? '';
 
 export function toVerse(raw: any, i = 0): Verse {
   // Bani items wrap the line one level deeper ({ verse: { verseId, verse: {...} } }); other endpoints return the line itself.
@@ -42,9 +42,9 @@ export async function fetchJson(url: string): Promise<any> {
       const r = await fetch(url, { signal: ctl.signal, headers: { Accept: 'application/json' } });
       if (!r.ok) throw Object.assign(new Error(`BaniDB ${r.status}`), { status: r.status, final: r.status < 500 });
       return await r.json();
-    } catch (e: any) {
+    } catch (e) {
       last = e;
-      if (e?.final) break;
+      if ((e as { final?: boolean } | null)?.final) break;
     } finally {
       clearTimeout(timer);
     }
