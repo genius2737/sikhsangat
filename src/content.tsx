@@ -14,6 +14,8 @@ import learnPassages from './data/seed/learn_passages.json';
 import harmoniumLessons from './data/seed/harmonium_lessons.json';
 import harmoniumExercises from './data/seed/harmonium_exercises.json';
 import harmoniumMelodies from './data/seed/harmonium_melodies.json';
+import vyakhya from './data/seed/vyakhya.json';
+import sources from './data/seed/sources.json';
 import { mergeContent } from './contentMerge';
 
 // Set EXPO_PUBLIC_API_URL in .env (e.g. https://your-server.com). Empty = offline/bundled mode.
@@ -26,6 +28,7 @@ export type Content = {
   gurus: any[]; sakhis: any[]; names: any[]; events: any[]; radio: any[]; kirtan: any[]; announcements: any[];
   learn_words: any[]; learn_sentences: any[]; learn_passages: any[]; // Learn Punjabi, cleaned in src/learn/logic.ts
   harmonium_lessons: any[]; harmonium_exercises: any[]; harmonium_melodies: any[]; // Learn Harmonium, cleaned in src/harmonium/logic.ts
+  vyakhya: any[]; sources: any[]; // Vyakhya links and their sources, cleaned in src/vyakhya/logic.ts
 };
 
 // MVP: only these features are on by default (matches backend/server.js).
@@ -33,12 +36,14 @@ const DEFAULT_CONFIG: Config = {
   appName: 'Sangat Saathi', tagline: 'Your companion on the path', accent: '#F2B134', maintenance: '',
   feat_hukamnama: 'on', feat_nitnem: 'on', feat_simran: 'on', feat_sakhis: 'on',
   feat_sggs: 'on', feat_gurus: 'on', feat_gurdwaras: 'on', feat_names: 'on',
-  feat_listen: 'off', feat_calendar: 'off', feat_gurmukhi: 'off', feat_library: 'off', feat_games: 'off', feat_harmonium: 'off', feat_familytree: 'off', feat_pothi: 'off', feat_affirmations: 'off', feat_accounts: 'off', feat_voice: 'off', feat_amritvela: 'off', feat_radio: 'off',
+  feat_listen: 'off', feat_calendar: 'off', feat_gurmukhi: 'off', feat_library: 'off', feat_games: 'off', feat_harmonium: 'off', feat_familytree: 'off', feat_pothi: 'off', feat_affirmations: 'off', feat_accounts: 'off', feat_voice: 'off', feat_amritvela: 'off', feat_radio: 'off', feat_vyakhya: 'off',
 };
 const BUNDLED: Content = {
   version: 0, config: DEFAULT_CONFIG, gurus, sakhis, names, events, radio, kirtan, announcements,
   learn_words: learnWords, learn_sentences: learnSentences, learn_passages: learnPassages,
   harmonium_lessons: harmoniumLessons, harmonium_exercises: harmoniumExercises, harmonium_melodies: harmoniumMelodies,
+  // The bundled copy of the sources keeps only what the server would send (name, kind, address, hidden).
+  vyakhya, sources: sources.map(({ id, name, kind, url, hidden }) => ({ id, name, kind, url, hidden })),
 };
 const CACHE_KEY = 'sangat-saathi:content:v1';
 const REFRESH_MS = 5 * 60 * 1000;

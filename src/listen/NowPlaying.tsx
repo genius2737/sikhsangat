@@ -40,7 +40,7 @@ export default function NowPlaying() {
     <Card tone="navy" style={{ marginBottom: 20 }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
         <Ionicons name={kirtan ? 'musical-notes' : 'radio'} size={16} color={t.accent} />
-        <Text style={[type.overline, { color: t.onNavySub, flex: 1 }]}>{item.kind === 'library' ? 'LIBRARY' : kirtan ? 'KIRTAN' : 'LIVE RADIO'}</Text>
+        <Text style={[type.overline, { color: t.onNavySub, flex: 1 }]}>{item.kind === 'library' ? 'LIBRARY' : item.kind === 'vyakhya' ? 'VYAKHYA' : kirtan ? 'KIRTAN' : 'LIVE RADIO'}</Text>
         <Pressable onPress={stop} accessibilityRole="button" accessibilityLabel="Stop and close player" hitSlop={8} style={{ minWidth: MIN_TOUCH, minHeight: MIN_TOUCH, alignItems: 'flex-end', justifyContent: 'center' }}>
           <Ionicons name="close" size={22} color={t.onNavySub} />
         </Pressable>
@@ -74,7 +74,7 @@ export default function NowPlaying() {
       </View>
       {phase === 'error' || stalled ? <Button title="Try again" tone="ghost" icon="refresh" onPress={retry} style={{ marginTop: 16 }} /> : null}
       {phase === 'error' && item.page ? <Button title="Open original page" tone="ghost" icon="open-outline" onPress={() => Linking.openURL(item.page!).catch(() => {})} style={{ marginTop: 8 }} /> : null}
-      {item.kind === 'library' && item.credit ? <Text style={[type.small, { color: t.onNavySub, marginTop: 12 }]}>{item.credit}</Text> : null}
+      {(item.kind === 'library' || item.kind === 'vyakhya') && item.credit ? <Text style={[type.small, { color: t.onNavySub, marginTop: 12 }]}>{item.credit}</Text> : null}
       {item.kind === 'library' ? <SyncedText /> : null}
 
       <View style={{ marginTop: 18, borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.12)', paddingTop: 14 }}>

@@ -1,0 +1,269 @@
+// Vyakhya (feat_vyakhya): katha of each Nitnem bani and of Guru Granth Sahib by Ang range, linked from its source.
+// We are a mediator. Every item is a link with its speaker and source named:
+//   - audio with a direct audio address streams in the app's one shared player (never downloaded, stored or proxied);
+//   - audio on a page (an album or playlist) opens in the source's own player, in the browser;
+//   - written vyakhya is only a link to the source's own page for that Ang. Its text is never copied or shown here.
+// No meanings of our own are written anywhere. Nothing autoplays: playing always starts from a tap.
+// Plain TypeScript with no React Native imports, so `npm run test:vyakhya` can load it in Node.
+// SECTIONS and NITNEM_ANGS are a copy of backend/vyakhya.js; the test checks that the two match.
+
+import type { ListenItem } from '../listen/logic';
+
+export type Scope = 'bani' | 'ang';
+export type Lang = 'pa' | 'hi' | 'en';
+export type VyakhyaItem = {
+  id: string;
+  scope: Scope;
+  baniId: number | null;
+  angFrom: number | null;
+  angTo: number | null;
+  title: string;
+  speaker: string;
+  language: Lang;
+  kind: 'audio' | 'text';
+  url: string;
+  source: string;
+  sourceUrl: string;
+  checked: boolean;
+};
+export type VyakhyaSource = { name: string; kind: string; url: string };
+
+export const LAST_ANG = 1430;
+export const LANGUAGES: Lang[] = ['pa', 'hi', 'en'];
+export const LANGUAGE_LABEL: Record<Lang, string> = { pa: 'Punjabi', hi: 'Hindi', en: 'English' };
+export const ALL = 'All';
+
+// Guru Granth Sahib in Ang ranges (raag boundaries checked against BaniDB, see backend/vyakhya.js).
+export const SECTIONS = [
+  { id: 'japji', title: 'Japji Sahib', from: 1, to: 8 },
+  { id: 'so-dar', title: 'So Dar, So Purakh (Rehras)', from: 8, to: 12 },
+  { id: 'sohila', title: 'Sohila', from: 12, to: 13 },
+  { id: 'sri', title: 'Sri Raag', from: 14, to: 93 },
+  { id: 'majh', title: 'Raag Majh', from: 94, to: 150 },
+  { id: 'gauri', title: 'Raag Gauri', from: 151, to: 346 },
+  { id: 'asa', title: 'Raag Asa', from: 347, to: 488 },
+  { id: 'gujri', title: 'Raag Gujri', from: 489, to: 526 },
+  { id: 'devgandhari', title: 'Raag Devgandhari', from: 527, to: 536 },
+  { id: 'bihagra', title: 'Raag Bihagra', from: 537, to: 556 },
+  { id: 'vadhans', title: 'Raag Vadhans', from: 557, to: 594 },
+  { id: 'sorath', title: 'Raag Sorath', from: 595, to: 659 },
+  { id: 'dhanasari', title: 'Raag Dhanasari', from: 660, to: 695 },
+  { id: 'jaitsri', title: 'Raag Jaitsri', from: 696, to: 710 },
+  { id: 'todi', title: 'Raag Todi', from: 711, to: 718 },
+  { id: 'bairari', title: 'Raag Bairari', from: 719, to: 720 },
+  { id: 'tilang', title: 'Raag Tilang', from: 721, to: 727 },
+  { id: 'suhi', title: 'Raag Suhi', from: 728, to: 794 },
+  { id: 'bilaval', title: 'Raag Bilaval', from: 795, to: 858 },
+  { id: 'gond', title: 'Raag Gond', from: 859, to: 875 },
+  { id: 'ramkali', title: 'Raag Ramkali', from: 876, to: 974 },
+  { id: 'nat', title: 'Raag Nat Narayan', from: 975, to: 983 },
+  { id: 'mali-gaura', title: 'Raag Mali Gaura', from: 984, to: 988 },
+  { id: 'maru', title: 'Raag Maru', from: 989, to: 1106 },
+  { id: 'tukhari', title: 'Raag Tukhari', from: 1107, to: 1117 },
+  { id: 'kedara', title: 'Raag Kedara', from: 1118, to: 1124 },
+  { id: 'bhairao', title: 'Raag Bhairao', from: 1125, to: 1167 },
+  { id: 'basant', title: 'Raag Basant', from: 1168, to: 1196 },
+  { id: 'sarang', title: 'Raag Sarang', from: 1197, to: 1253 },
+  { id: 'malar', title: 'Raag Malar', from: 1254, to: 1293 },
+  { id: 'kanara', title: 'Raag Kanara', from: 1294, to: 1318 },
+  { id: 'kalyan', title: 'Raag Kalyan', from: 1319, to: 1326 },
+  { id: 'prabhati', title: 'Raag Prabhati', from: 1327, to: 1351 },
+  { id: 'jaijavanti', title: 'Raag Jaijavanti', from: 1352, to: 1353 },
+  { id: 'saloks', title: 'Saloks, Savaiye and Mundavani', from: 1353, to: 1430 },
+] as const;
+export type Section = (typeof SECTIONS)[number];
+
+// Where each Nitnem bani that is in Guru Granth Sahib sits (the others are from Sri Dasam Granth Sahib).
+export const NITNEM_ANGS: Record<number, [number, number]> = { 2: [1, 8], 10: [917, 922], 21: [8, 12], 23: [12, 13] };
+
+// All words the screens show, apart from titles, speaker and source names. Our own words; no meanings.
+export const TEXT = {
+  screenTitle: 'Vyakhya',
+  intro: 'Katha that explains each bani and each part of Guru Granth Sahib, shared by its sources. Choose a bani or an Ang range.',
+  modePath: 'Path only',
+  modeVyakhya: 'Path with vyakhya',
+  modeHint: 'Hear the bani, then its katha, one after the other.',
+  listen: 'Listen to vyakhya',
+  listenPathFirst: 'Listen: path, then vyakhya',
+  pathNone: 'No recording of this path is listed, so the katha plays on its own. You can read the path above first.',
+  opensSource: 'Opens in the source\'s own player',
+  readWritten: 'Read the written vyakhya',
+  noneHere: 'No vyakhya is listed for this yet. The list grows as sources are added and checked.',
+  noneFilter: 'Nothing matches these filters. Try All.',
+  speaker: 'Speaker',
+  language: 'Language',
+  next: 'Play next',
+  resumeAt: 'Resume at',
+  notChecked: 'Not yet checked by a granthi',
+  credit: 'Vyakhya is shared by its sources, named on each item. We only link to them and are not affiliated with them.',
+  off: 'Vyakhya is not switched on in this version of the app.',
+  failedOpen: 'The browser could not be opened on this device.',
+  banis: 'Nitnem banis',
+  angs: 'Guru Granth Sahib by Ang',
+  forAng: (ang: number) => `Vyakhya for Ang ${ang}`,
+} as const;
+
+const str = (v: unknown) => (typeof v === 'string' ? v.trim() : v == null ? '' : String(v).trim());
+const num = (v: unknown) => { const s = str(v); return /^\d{1,4}$/.test(s) ? Number(s) : null; };
+const https = (u: string) => /^https:\/\/\S+$/i.test(u);
+
+// A direct audio file plays in the app's player; any other link opens the source's own page.
+// Keep in step with isDirectAudio in backend/vyakhya.js.
+export const isDirectAudio = (url: string) => /^https:\/\/[^\s]+\.(mp3|m4a|aac|ogg|opus|wav)(\?[^\s]*)?$/i.test(url);
+export const playsInApp = (it: VyakhyaItem) => it.kind === 'audio' && isDirectAudio(it.url);
+
+// Rows from the server (or the bundled seed): bad rows are dropped, hidden ones and rows of hidden sources too
+// (the server already leaves them out; the bundled seed still has every row).
+export function cleanItems(rows: unknown, sources: unknown): VyakhyaItem[] {
+  if (!Array.isArray(rows)) return [];
+  const src = Array.isArray(sources) ? sources.filter((s) => s && typeof s === 'object') as Record<string, unknown>[] : [];
+  const same = (a: unknown, b: unknown) => str(a).toLowerCase() === str(b).toLowerCase();
+  const out: VyakhyaItem[] = [];
+  rows.forEach((r: any, i) => {
+    if (!r || typeof r !== 'object') return;
+    if (str(r.status) === 'hidden') return;
+    const s = src.find((x) => same(x.name, r.source));
+    if (s && str(s.hidden) === 'yes') return;
+    const scope = r.scope === 'bani' || r.scope === 'ang' ? (r.scope as Scope) : null;
+    const kind = r.kind === 'audio' || r.kind === 'text' ? r.kind : null;
+    const url = str(r.url), title = str(r.title), speaker = str(r.speaker), source = str(r.source);
+    if (!scope || !kind || !title || !speaker || !source || !https(url.replace(/\{ang4?\}/g, '1'))) return;
+    const baniId = num(r.baniId), angFrom = num(r.angFrom), angTo = num(r.angTo);
+    if (scope === 'bani' && !baniId) return;
+    if (scope === 'ang' && (!angFrom || !angTo || angFrom > angTo || angTo > LAST_ANG)) return;
+    const language = (LANGUAGES as string[]).includes(str(r.language)) ? (str(r.language) as Lang) : 'pa';
+    const sourceUrl = str(r.sourceUrl) || (s ? str(s.url) : '');
+    out.push({
+      id: str(r.id) || `row${i}`, scope, baniId: scope === 'bani' ? baniId : null, angFrom: scope === 'ang' ? angFrom : null, angTo: scope === 'ang' ? angTo : null,
+      title, speaker, language, kind, url, source, sourceUrl: https(sourceUrl) ? sourceUrl : '', checked: str(r.checked) === 'yes' || str(r.status) === 'checked',
+    });
+  });
+  return out;
+}
+
+// ---------- which items belong where ----------
+export const forBani = (items: VyakhyaItem[], baniId: number) => items.filter((i) => i.scope === 'bani' && i.baniId === baniId);
+export const forAng = (items: VyakhyaItem[], ang: number) => items.filter((i) => i.scope === 'ang' && i.angFrom! <= ang && i.angTo! >= ang);
+export const forRange = (items: VyakhyaItem[], from: number, to: number) => items.filter((i) => i.scope === 'ang' && i.angFrom! <= to && i.angTo! >= from);
+export const sectionOf = (ang: number) => SECTIONS.find((s) => ang >= s.from && ang <= s.to) ?? null;
+
+// The link for an item at one Ang: {ang} becomes the Ang number, {ang4} four digits (Darpan's own page for that Ang).
+export function linkFor(it: VyakhyaItem, ang?: number | null) {
+  const a = ang && ang >= 1 && ang <= LAST_ANG ? ang : it.angFrom ?? 1;
+  return it.url.replace(/\{ang4\}/g, String(a).padStart(4, '0')).replace(/\{ang\}/g, String(a));
+}
+
+// A topic is what the Vyakhya screen lists: a Nitnem bani or an Ang range. Its key goes in the screen's address.
+export type Topic = { key: string; title: string; detail: string; baniId: number | null; from: number | null; to: number | null };
+export const baniTopic = (b: { id: number; title: string }): Topic => {
+  const a = NITNEM_ANGS[b.id];
+  return { key: `bani:${b.id}`, title: b.title, detail: a ? `Ang ${a[0]} to ${a[1]}` : 'Sri Dasam Granth Sahib', baniId: b.id, from: null, to: null };
+};
+export const sectionTopic = (s: Section): Topic => ({ key: `ang:${s.from}-${s.to}`, title: s.title, detail: `Ang ${s.from} to ${s.to}`, baniId: null, from: s.from, to: s.to });
+export const angTopic = (ang: number): Topic => ({ key: `ang:${ang}-${ang}`, title: `Ang ${ang}`, detail: sectionOf(ang)?.title ?? '', baniId: null, from: ang, to: ang });
+export function parseTopic(key: string, banis: { id: number; title: string }[]): Topic | null {
+  const b = /^bani:(\d{1,4})$/.exec(key);
+  if (b) { const x = banis.find((n) => n.id === Number(b[1])); return x ? baniTopic(x) : null; }
+  const a = /^ang:(\d{1,4})-(\d{1,4})$/.exec(key);
+  if (!a) return null;
+  const from = Number(a[1]), to = Number(a[2]);
+  if (from < 1 || to > LAST_ANG || from > to) return null;
+  if (from === to) return angTopic(from);
+  const s = SECTIONS.find((x) => x.from === from && x.to === to);
+  return s ? sectionTopic(s) : { key, title: `Ang ${from} to ${to}`, detail: '', baniId: null, from, to };
+}
+export const itemsFor = (items: VyakhyaItem[], t: Topic) =>
+  t.baniId != null ? forBani(items, t.baniId) : t.from === t.to ? forAng(items, t.from!) : forRange(items, t.from!, t.to!);
+
+// ---------- filters ----------
+export const speakers = (items: VyakhyaItem[]) => [...new Set(items.map((i) => i.speaker))].sort((a, b) => a.localeCompare(b));
+export const languages = (items: VyakhyaItem[]) => LANGUAGES.filter((l) => items.some((i) => i.language === l));
+export const filterItems = (items: VyakhyaItem[], f: { language?: string; speaker?: string }) =>
+  items.filter((i) => (!f.language || f.language === ALL || i.language === f.language) && (!f.speaker || f.speaker === ALL || i.speaker === f.speaker));
+
+// Counts for a row of the Vyakhya screen, after the filters.
+export function topicCounts(items: VyakhyaItem[], t: Topic, f: { language?: string; speaker?: string } = {}) {
+  const list = filterItems(itemsFor(items, t), f);
+  return { audio: list.filter((i) => i.kind === 'audio').length, text: list.filter((i) => i.kind === 'text').length };
+}
+export const countLabel = (c: { audio: number; text: number }) =>
+  !c.audio && !c.text ? 'None listed yet' : [c.audio ? `${c.audio} katha` : '', c.text ? 'written' : ''].filter(Boolean).join(' · ');
+
+// ---------- series and the player ----------
+// One speaker's recordings from one source, in the source's own numbering (01, 02, ... sorted as numbers).
+export type Series = { key: string; speaker: string; source: string; sourceUrl: string; language: Lang; items: VyakhyaItem[] };
+export function seriesOf(items: VyakhyaItem[]): Series[] {
+  const out = new Map<string, Series>();
+  for (const it of items.filter(playsInApp)) {
+    const key = `${it.speaker}\u0000${it.source}`;
+    const s = out.get(key) ?? { key, speaker: it.speaker, source: it.source, sourceUrl: it.sourceUrl, language: it.language, items: [] };
+    s.items.push(it);
+    out.set(key, s);
+  }
+  // Ang order first (for a range), then the source's numbering. Series keep the order the source rows came in.
+  for (const s of out.values()) s.items.sort((a, b) => (a.angFrom ?? 0) - (b.angFrom ?? 0) || a.title.localeCompare(b.title, 'en', { numeric: true }));
+  return [...out.values()];
+}
+// Recordings that open the source's own player (album and playlist pages).
+export const pageAudio = (items: VyakhyaItem[]) => items.filter((i) => i.kind === 'audio' && !isDirectAudio(i.url));
+export const written = (items: VyakhyaItem[]) => items.filter((i) => i.kind === 'text');
+
+export const creditLine = (it: { speaker: string; source: string }) => `${it.speaker} · ${it.source}`;
+export const playKey = (it: VyakhyaItem) => `vyakhya:${it.id}`;
+
+// The shared player's item. The credit names the speaker and source on the player and the lock screen.
+export const toListenItem = (it: VyakhyaItem): ListenItem => ({
+  key: playKey(it), id: it.id, kind: 'vyakhya', title: it.title, artist: it.speaker, theme: it.source, note: '',
+  url: it.url, license: '', page: it.sourceUrl || undefined, credit: `Katha by ${it.speaker}. Source: ${it.source}${it.sourceUrl ? ` (${it.sourceUrl.replace(/^https:\/\//, '')})` : ''}.`,
+});
+
+// Path with vyakhya: the path's recording first (when one is listed), then the chosen series from `start` on.
+export function queueFor(series: Series, start = 0, path?: ListenItem | null): ListenItem[] {
+  const rest = series.items.slice(Math.max(0, start)).map(toListenItem);
+  return path ? [path, ...rest] : rest;
+}
+
+// ---------- remembered on the phone: the mode, the speaker per topic and where each recording was left ----------
+export type Mode = 'path' | 'vyakhya';
+export type Saved = { mode: Mode; speaker: Record<string, string>; pos: Record<string, { at: number; of: number; t: number }> };
+export const EMPTY: Saved = { mode: 'path', speaker: {}, pos: {} };
+export const STORE_KEY = 'sangat-saathi:vyakhya:v1';
+const MAX_POS = 200;
+// Resume only from a real spot: past the first few seconds and not in the last stretch.
+export const RESUME_MIN_S = 10;
+export const RESUME_END_S = 20;
+
+export function parseSaved(raw: string | null): Saved {
+  try {
+    const v = raw ? JSON.parse(raw) : null;
+    if (!v || typeof v !== 'object') return EMPTY;
+    const speaker: Record<string, string> = {};
+    if (v.speaker && typeof v.speaker === 'object') for (const [k, s] of Object.entries(v.speaker)) if (typeof s === 'string' && s.length < 200) speaker[k] = s;
+    const pos: Saved['pos'] = {};
+    if (v.pos && typeof v.pos === 'object') {
+      for (const [k, p] of Object.entries(v.pos as Record<string, any>)) {
+        if (p && Number.isFinite(p.at) && p.at >= 0 && Number.isFinite(p.of) && Number.isFinite(p.t)) pos[k] = { at: p.at, of: p.of, t: p.t };
+      }
+    }
+    return { mode: v.mode === 'vyakhya' ? 'vyakhya' : 'path', speaker, pos };
+  } catch {
+    return EMPTY;
+  }
+}
+// Remember a spot; a finished recording (or one barely begun) is forgotten. Only the latest MAX_POS are kept.
+export function withPosition(s: Saved, key: string, at: number, of: number, now = Date.now()): Saved {
+  const pos = { ...s.pos };
+  if (at < RESUME_MIN_S || (of > 0 && at > of - RESUME_END_S)) delete pos[key];
+  else pos[key] = { at: Math.floor(at), of: Math.floor(of), t: now };
+  const keys = Object.keys(pos);
+  if (keys.length > MAX_POS) keys.sort((a, b) => pos[a].t - pos[b].t).slice(0, keys.length - MAX_POS).forEach((k) => delete pos[k]);
+  return { ...s, pos };
+}
+export const resumeAt = (s: Saved, key: string) => s.pos[key]?.at ?? 0;
+// The series item to start from: the most recently left one with a saved spot, else the first.
+export function startIndex(s: Saved, series: Series) {
+  let best = -1, t = -1;
+  series.items.forEach((it, i) => { const p = s.pos[playKey(it)]; if (p && p.t > t) { t = p.t; best = i; } });
+  return best < 0 ? 0 : best;
+}
+export const clock = (sec: number) => { const n = Math.max(0, Math.floor(sec)); const h = Math.floor(n / 3600), m = Math.floor((n % 3600) / 60), s = n % 60; return h ? `${h}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}` : `${m}:${String(s).padStart(2, '0')}`; };

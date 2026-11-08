@@ -2,8 +2,8 @@
 // Every playable URL comes from the admin dashboard (content.radio / content.kirtan) or the Library (SikhLive.com links
 // from the backend); nothing is bundled and nothing is downloaded, each link is streamed.
 
-// 'library' tracks play like kirtan recordings (seekable, resumable); only radio is live.
-export type ListenKind = 'radio' | 'kirtan' | 'library';
+// 'library' tracks and 'vyakhya' katha play like kirtan recordings (seekable, resumable); only radio is live.
+export type ListenKind = 'radio' | 'kirtan' | 'library' | 'vyakhya';
 export const isRecording = (kind: ListenKind) => kind !== 'radio';
 
 export type ListenItem = {
@@ -16,8 +16,8 @@ export type ListenItem = {
   note: string;
   url: string;
   license: string;
-  page?: string; // library: the track's page on SikhLive.com, offered when the link is dead
-  credit?: string; // library: "Source: SikhLive.com"
+  page?: string; // library: the track's page on SikhLive.com, offered when the link is dead (vyakhya: the source's site)
+  credit?: string; // library: "Source: SikhLive.com" (vyakhya: the speaker and source)
 };
 
 export const ALL = 'All';
@@ -112,7 +112,7 @@ export function parseSaved(raw: string | null): Saved {
   try {
     const v = raw ? JSON.parse(raw) : null;
     const l = v && v.last;
-    const last = l && typeof l.key === 'string' && (l.kind === 'radio' || l.kind === 'kirtan' || l.kind === 'library') && typeof l.title === 'string'
+    const last = l && typeof l.key === 'string' && (l.kind === 'radio' || l.kind === 'kirtan' || l.kind === 'library' || l.kind === 'vyakhya') && typeof l.title === 'string'
       ? { key: l.key, kind: l.kind as ListenKind, title: l.title, subtitle: typeof l.subtitle === 'string' ? l.subtitle : '', at: Number(l.at) || 0 }
       : null;
     const tab = v && (v.tab === 'radio' || v.tab === 'kirtan') ? (v.tab as ListenKind) : null;

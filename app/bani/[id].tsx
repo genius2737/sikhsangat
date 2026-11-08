@@ -2,8 +2,14 @@ import React from 'react';
 import { Stack, useLocalSearchParams } from 'expo-router';
 import { Reader } from '@/Reader';
 import { getBani } from '@/api/banidb';
+import { NITNEM } from '@/data/nitnem';
+import { baniTopic } from '@/vyakhya/logic';
+import { VyakhyaPanel } from '@/vyakhya/Panel';
 
 export default function BaniScreen() {
   const { id, title } = useLocalSearchParams<{ id: string; title?: string }>();
-  return (<><Stack.Screen options={{ title: title || 'Bani' }} /><Reader id={'bani:' + id} load={() => getBani(Number(id))} baniId={Number(id) || undefined} /></>);
+  // Vyakhya (feat_vyakhya, off by default): Path only / Path with vyakhya above the text of each Nitnem bani.
+  const bani = NITNEM.find((b) => b.id === Number(id));
+  const header = bani ? <VyakhyaPanel topic={baniTopic(bani)} baniId={bani.id} inReader /> : undefined;
+  return (<><Stack.Screen options={{ title: title || 'Bani' }} /><Reader id={'bani:' + id} load={() => getBani(Number(id))} baniId={Number(id) || undefined} header={header} /></>);
 }

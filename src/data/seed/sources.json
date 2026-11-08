@@ -1,0 +1,46 @@
+[
+  {
+    "id": "sikhnet",
+    "name": "SikhNet Play",
+    "kind": "audio",
+    "url": "https://play.sikhnet.com",
+    "use": "Links to katha albums and playlists, which play in SikhNet's own player on their website.",
+    "permission": "not asked",
+    "permissionDate": "",
+    "permissionNote": "",
+    "hidden": "no"
+  },
+  {
+    "id": "gurmatveechar",
+    "name": "Gurmat Veechar",
+    "kind": "audio",
+    "url": "https://www.gurmatveechar.com",
+    "use": "Links to katha recordings in their audio archive, streamed from their own address in the app's player.",
+    "permission": "not asked",
+    "permissionDate": "",
+    "permissionNote": "",
+    "hidden": "no"
+  },
+  {
+    "id": "darpan",
+    "name": "Sri Guru Granth Darpan",
+    "kind": "text",
+    "url": "https://gurugranthdarpan.net",
+    "use": "A link to their own page for each Ang (written vyakhya by Prof. Sahib Singh). Nothing of it is copied.",
+    "permission": "not asked",
+    "permissionDate": "",
+    "permissionNote": "",
+    "hidden": "no"
+  },
+  {
+    "id": "sikhlive",
+    "name": "SikhLive.com",
+    "kind": "audio",
+    "url": "https://sikhlive.com",
+    "use": "Katha tracks already in our Library, streamed from their own links in the app's player.",
+    "permission": "approved",
+    "permissionDate": "",
+    "permissionNote": "The same permission as the Library (see backend/library.js and the Library licence notes in the dashboard). The owner to confirm it covers katha.",
+    "hidden": "no"
+  }
+]

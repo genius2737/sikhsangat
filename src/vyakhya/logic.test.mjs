@@ -1,0 +1,232 @@
+// Tests for Vyakhya in the app (src/vyakhya/logic.ts and the screens that use it). Run: npm run test:vyakhya
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import {
+  ALL, EMPTY, LAST_ANG, NITNEM_ANGS, SECTIONS, TEXT, angTopic, baniTopic, cleanItems, countLabel, creditLine, filterItems, forAng, forBani,
+  isDirectAudio, itemsFor, languages, linkFor, pageAudio, parseSaved, parseTopic, playKey, playsInApp, queueFor, resumeAt, sectionOf,
+  sectionTopic, seriesOf, speakers, startIndex, toListenItem, topicCounts, withPosition, written,
+} from './logic.ts';
+import { NITNEM } from '../data/nitnem.ts';
+import { isRecording, parseSaved as parseListen } from '../listen/logic.ts';
+
+const require = createRequire(import.meta.url);
+const backend = require('../../backend/vyakhya.js');
+const read = (rel) => readFileSync(new URL(rel, import.meta.url), 'utf8');
+const seed = JSON.parse(read('../data/seed/vyakhya.json'));
+const seedSources = JSON.parse(read('../data/seed/sources.json'));
+
+const tests = [];
+const test = (name, fn) => tests.push([name, fn]);
+
+const row = (o) => ({ id: 'r', scope: 'bani', baniId: '2', title: 'Katha 01', speaker: 'S1', language: 'pa', kind: 'audio', url: 'https://x.org/a01.mp3', source: 'Src', status: 'needs review', ...o });
+const SRC = [{ name: 'Src', kind: 'audio', url: 'https://x.org', hidden: 'no' }, { name: 'Off', kind: 'audio', url: 'https://off.org', hidden: 'yes' }];
+
+// ---------- the copy of the backend's tables ----------
+test('the Ang ranges match backend/vyakhya.js exactly', () => {
+  assert.deepEqual(SECTIONS.map((s) => [s.id, s.title, s.from, s.to]), backend.SECTIONS.map((s) => [s.id, s.title, s.from, s.to]));
+});
+test('the Nitnem Angs match backend/vyakhya.js, and the banis match src/data/nitnem.ts', () => {
+  assert.deepEqual(Object.fromEntries(backend.NITNEM.filter((b) => b.angs).map((b) => [b.id, b.angs])), NITNEM_ANGS);
+  assert.deepEqual(backend.NITNEM.map((b) => b.id), NITNEM.map((b) => b.id));
+});
+test('direct audio is recognised the same way as on the server', () => {
+  for (const u of ['https://a.org/x.mp3', 'https://a.org/x.MP3?x=1', 'https://play.sikhnet.com/album/japji-sahib-0', 'http://a.org/x.mp3', 'https://a.org/x.mp3 y'])
+    assert.equal(isDirectAudio(u), backend.isDirectAudio(u), u);
+});
+test('every Ang belongs to a section', () => {
+  for (let a = 1; a <= LAST_ANG; a++) assert.ok(sectionOf(a), `Ang ${a}`);
+  assert.equal(sectionOf(14).title, 'Sri Raag');
+  assert.equal(sectionOf(1430).id, 'saloks');
+  assert.equal(sectionOf(1431), null);
+});
+
+// ---------- cleaning ----------
+test('bad rows are dropped: no speaker, no source, not https, wrong scope, bad Angs', () => {
+  const bad = [row({ speaker: '' }), row({ source: '' }), row({ url: 'http://x.org/a.mp3' }), row({ scope: 'x' }), row({ baniId: '' }),
+    row({ scope: 'ang', baniId: '', angFrom: '20', angTo: '10' }), row({ scope: 'ang', angFrom: '1', angTo: '1431' }), null, 'x'];
+  assert.equal(cleanItems(bad, SRC).length, 0);
+  assert.equal(cleanItems('nope', SRC).length, 0);
+});
+test('hidden rows and rows of a hidden source are dropped (the bundled seed has every row)', () => {
+  const list = cleanItems([row({ id: 'a' }), row({ id: 'b', status: 'hidden' }), row({ id: 'c', source: 'Off' })], SRC);
+  assert.deepEqual(list.map((i) => i.id), ['a']);
+});
+test('each item keeps its speaker, source and the source address for the credit', () => {
+  const [it] = cleanItems([row({})], SRC);
+  assert.equal(it.speaker, 'S1');
+  assert.equal(it.sourceUrl, 'https://x.org');
+  assert.equal(creditLine(it), 'S1 · Src');
+  assert.equal(it.checked, false);
+  assert.equal(cleanItems([row({ checked: 'yes' })], SRC)[0].checked, true);
+});
+test('the bundled seed cleans to every row, each with speaker and source', () => {
+  const list = cleanItems(seed, seedSources);
+  assert.equal(list.length, seed.length);
+  assert.ok(list.every((i) => i.speaker && i.source && i.sourceUrl.startsWith('https://')));
+});
+
+// ---------- where items show ----------
+const ITEMS = cleanItems([
+  row({ id: 'j1', title: 'Katha 02', url: 'https://x.org/j2.mp3' }),
+  row({ id: 'j2', title: 'Katha 01', url: 'https://x.org/j1.mp3' }),
+  row({ id: 'j3', title: 'Katha 10', url: 'https://x.org/j10.mp3' }),
+  row({ id: 'm1', speaker: 'S2', language: 'hi', url: 'https://x.org/m1.mp3' }),
+  row({ id: 'pg', speaker: 'S3', url: 'https://x.org/album/japji' }),
+  row({ id: 'tx', kind: 'text', speaker: 'Prof', url: 'https://x.org/0001.html' }),
+  row({ id: 'r1', scope: 'ang', baniId: '', angFrom: '14', angTo: '25', speaker: 'S4', url: 'https://x.org/r1.mp3' }),
+  row({ id: 'r2', scope: 'ang', baniId: '', angFrom: '20', angTo: '20', speaker: 'S4', title: 'Ang 20', url: 'https://x.org/r2.mp3' }),
+  row({ id: 'dp', scope: 'ang', baniId: '', angFrom: '1', angTo: '1430', kind: 'text', speaker: 'Prof', url: 'https://x.org/{ang4}.html' }),
+], SRC);
+test('a bani shows its own items; an Ang shows every range that holds it', () => {
+  assert.deepEqual(forBani(ITEMS, 2).map((i) => i.id), ['j1', 'j2', 'j3', 'm1', 'pg', 'tx']);
+  assert.deepEqual(forBani(ITEMS, 4), []);
+  assert.deepEqual(forAng(ITEMS, 20).map((i) => i.id), ['r1', 'r2', 'dp']);
+  assert.deepEqual(forAng(ITEMS, 700).map((i) => i.id), ['dp']);
+  assert.deepEqual(itemsFor(ITEMS, sectionTopic(SECTIONS[3])).map((i) => i.id), ['r1', 'r2', 'dp']);
+});
+test('written vyakhya links the source page for the Ang being read', () => {
+  const dp = ITEMS.find((i) => i.id === 'dp');
+  assert.equal(linkFor(dp, 7), 'https://x.org/0007.html');
+  assert.equal(linkFor(dp, 1430), 'https://x.org/1430.html');
+  assert.equal(linkFor(dp), 'https://x.org/0001.html');
+  assert.equal(linkFor(ITEMS.find((i) => i.id === 'tx'), 5), 'https://x.org/0001.html');
+  assert.deepEqual(written(forAng(ITEMS, 20)).map((i) => i.id), ['dp']);
+});
+test('only direct audio plays in the app; a page opens the source\'s own player', () => {
+  assert.equal(playsInApp(ITEMS.find((i) => i.id === 'j1')), true);
+  assert.equal(playsInApp(ITEMS.find((i) => i.id === 'pg')), false);
+  assert.equal(playsInApp(ITEMS.find((i) => i.id === 'tx')), false);
+  assert.deepEqual(pageAudio(forBani(ITEMS, 2)).map((i) => i.id), ['pg']);
+});
+
+// ---------- filters ----------
+test('language and speaker filters', () => {
+  const b = forBani(ITEMS, 2);
+  assert.deepEqual(languages(b), ['pa', 'hi']);
+  assert.deepEqual(speakers(b), ['Prof', 'S1', 'S2', 'S3']);
+  assert.deepEqual(filterItems(b, { language: 'hi' }).map((i) => i.id), ['m1']);
+  assert.deepEqual(filterItems(b, { speaker: 'S3' }).map((i) => i.id), ['pg']);
+  assert.equal(filterItems(b, { language: ALL, speaker: ALL }).length, b.length);
+});
+test('counts per row, and a clear note when none is listed', () => {
+  assert.deepEqual(topicCounts(ITEMS, baniTopic(NITNEM[0])), { audio: 5, text: 1 });
+  assert.equal(countLabel({ audio: 5, text: 1 }), '5 katha · written');
+  assert.equal(countLabel({ audio: 0, text: 0 }), 'None listed yet');
+  assert.deepEqual(topicCounts(ITEMS, baniTopic(NITNEM[1])), { audio: 0, text: 0 });
+  assert.ok(TEXT.noneHere.length > 20);
+});
+
+// ---------- topics ----------
+test('topics: banis, sections and single Angs, from the screen address', () => {
+  assert.equal(parseTopic('bani:2', NITNEM).title, 'Japji Sahib');
+  assert.equal(parseTopic('bani:2', NITNEM).detail, 'Ang 1 to 8');
+  assert.equal(parseTopic('bani:4', NITNEM).detail, 'Sri Dasam Granth Sahib');
+  assert.equal(parseTopic('ang:14-93', NITNEM).title, 'Sri Raag');
+  assert.equal(parseTopic('ang:700-700', NITNEM).title, 'Ang 700');
+  assert.equal(angTopic(700).detail, 'Raag Jaitsri');
+  for (const bad of ['', 'bani:99', 'ang:0-5', 'ang:10-5', 'ang:1-1431', 'x']) assert.equal(parseTopic(bad, NITNEM), null, bad);
+});
+
+// ---------- series and the player ----------
+test('series: one per speaker and source, in the source numbering, direct audio only', () => {
+  const s = seriesOf(forBani(ITEMS, 2));
+  assert.deepEqual(s.map((x) => x.speaker), ['S1', 'S2']);
+  assert.deepEqual(s[0].items.map((i) => i.title), ['Katha 01', 'Katha 02', 'Katha 10']);
+});
+test('the player item names speaker and source, and plays like a recording', () => {
+  const it = toListenItem(ITEMS.find((i) => i.id === 'j1'));
+  assert.equal(it.kind, 'vyakhya');
+  assert.equal(it.key, 'vyakhya:j1');
+  assert.equal(it.artist, 'S1');
+  assert.equal(it.theme, 'Src');
+  assert.match(it.credit, /Katha by S1\. Source: Src \(x\.org\)\./);
+  assert.equal(it.url, 'https://x.org/j2.mp3');
+  assert.equal(isRecording('vyakhya'), true);
+  assert.equal(parseListen(JSON.stringify({ last: { key: 'vyakhya:j1', kind: 'vyakhya', title: 'x' } })).last.kind, 'vyakhya');
+});
+test('path with vyakhya: the path first, then the katha back to back; play next from any item', () => {
+  const s = seriesOf(forBani(ITEMS, 2))[0];
+  const path = { key: 'library:p', id: 'p', kind: 'library', title: 'Japji Sahib', artist: '', theme: '', note: '', url: 'https://sikhlive.com/p.mp3', license: '' };
+  assert.deepEqual(queueFor(s, 0, path).map((i) => i.key), ['library:p', 'vyakhya:j2', 'vyakhya:j1', 'vyakhya:j3']);
+  assert.deepEqual(queueFor(s, 1).map((i) => i.key), ['vyakhya:j1', 'vyakhya:j3']);
+  assert.deepEqual(queueFor(s, -5).map((i) => i.key), ['vyakhya:j2', 'vyakhya:j1', 'vyakhya:j3']);
+});
+
+// ---------- resume ----------
+test('resume: a spot is kept; the very start and the end are not', () => {
+  let s = withPosition(EMPTY, 'vyakhya:a', 125.7, 1800, 1);
+  assert.equal(resumeAt(s, 'vyakhya:a'), 125);
+  s = withPosition(s, 'vyakhya:a', 3, 1800, 2);
+  assert.equal(resumeAt(s, 'vyakhya:a'), 0);
+  s = withPosition(s, 'vyakhya:b', 1795, 1800, 3);
+  assert.equal(resumeAt(s, 'vyakhya:b'), 0);
+});
+test('resume: a series starts from the recording left most recently', () => {
+  const ser = seriesOf(forBani(ITEMS, 2))[0];
+  assert.equal(startIndex(EMPTY, ser), 0);
+  let s = withPosition(EMPTY, playKey(ser.items[2]), 100, 2000, 5);
+  s = withPosition(s, playKey(ser.items[1]), 100, 2000, 9);
+  assert.equal(startIndex(s, ser), 1);
+});
+test('resume: saved state survives bad storage and keeps at most 200 spots', () => {
+  assert.deepEqual(parseSaved(null), EMPTY);
+  assert.deepEqual(parseSaved('{bad'), EMPTY);
+  assert.equal(parseSaved(JSON.stringify({ mode: 'vyakhya' })).mode, 'vyakhya');
+  assert.equal(parseSaved(JSON.stringify({ mode: 'other' })).mode, 'path');
+  let s = EMPTY;
+  for (let i = 0; i < 230; i++) s = withPosition(s, `k${i}`, 50, 1000, i);
+  assert.equal(Object.keys(s.pos).length, 200);
+  assert.equal(resumeAt(s, 'k0'), 0);
+  assert.equal(resumeAt(s, 'k229'), 50);
+});
+test('the reader starts on Path only (nothing changes until the person picks vyakhya)', () => {
+  assert.equal(EMPTY.mode, 'path');
+});
+
+// ---------- the screens follow the rules ----------
+const panel = read('./Panel.tsx'), store = read('./store.ts'), index = read('../../app/vyakhya/index.tsx'), topicScreen = read('../../app/vyakhya/topic.tsx');
+const bani = read('../../app/bani/[id].tsx'), sggs = read('../../app/sggs.tsx'), more = read('../../app/(tabs)/more.tsx'), content = read('../content.tsx'), layout = read('../../app/_layout.tsx');
+test('switched off by default and wired like the other features', () => {
+  assert.match(content, /feat_vyakhya: 'off'/);
+  assert.match(more, /on\('vyakhya'\) \? <FeatureCard[^>]+href="\/vyakhya"/);
+  assert.match(layout, /name="vyakhya\/index"/);
+  assert.match(panel, /if \(!on\('vyakhya'\)\) return null;/);
+  for (const s of [index, topicScreen]) assert.match(s, /if \(!on\('vyakhya'\)\) return <Screen>/);
+});
+test('on every Nitnem bani and in the Guru Granth Sahib reader', () => {
+  assert.match(bani, /<VyakhyaPanel topic=\{baniTopic\(bani\)\} baniId=\{bani\.id\} inReader \/>/);
+  assert.match(sggs, /<VyakhyaPanel topic=\{angTopic\(ang\)\} ang=\{ang\} inReader \/>/);
+  assert.ok(panel.includes('TEXT.modePath') && panel.includes('TEXT.modeVyakhya'));
+});
+test('nothing autoplays: playing only starts from a press', () => {
+  for (const s of [panel, store, index, topicScreen]) {
+    assert.ok(!/useEffect\([^)]*\b(play|playList)\(/.test(s));
+    assert.ok(!/autoplay|autoPlay/.test(s));
+  }
+  // The resume hook only moves within a recording that is already playing; it never starts one.
+  assert.ok(!/\.play\(|playList\(/.test(store));
+});
+test('no audio is downloaded, stored or proxied, and no text is copied', () => {
+  for (const s of [panel, store, index, topicScreen, read('./logic.ts')]) {
+    assert.ok(!/expo-file-system|downloadAsync|createDownloadResumable|FileSystem\./.test(s));
+    assert.ok(!/fetch\(/.test(s));
+  }
+  // Written vyakhya is a link out (Linking.openURL), never shown inside the app.
+  assert.match(panel, /open\(linkFor\(it, ang\)\)/);
+  assert.ok(!/WebView|iframe/.test(panel));
+});
+test('speaker and source on every item; 44px tap targets and accessible labels', () => {
+  assert.equal((panel.match(/creditLine\(it\)/g) || []).length >= 4, true);
+  assert.ok(panel.includes('TEXT.credit'));
+  assert.ok(/minHeight: 64/.test(panel) && /minHeight: MIN_TOUCH/.test(panel));
+  const pressables = (panel.match(/<Pressable/g) || []).length;
+  assert.equal((panel.match(/accessibilityLabel=/g) || []).length >= pressables, true);
+});
+
+let failed = 0;
+for (const [name, fn] of tests) {
+  try { fn(); console.log('ok  :', name); } catch (e) { failed++; console.error('FAIL:', name, '\n     ', e.message); }
+}
+console.log(failed ? `\n${failed} of ${tests.length} Vyakhya tests failed` : `\nok  : all ${tests.length} Vyakhya tests passed`);
+if (failed) process.exit(1);

@@ -285,6 +285,7 @@ const FEATURE_INFO = {
   feat_voice: 'Voice Tutor: reads each step of Learn Harmonium (Start here) and Learn Punjabi aloud with the phone\'s own free voice, in Hindi first or Indian English, with the words on screen. Nothing is downloaded or stored on the server. Gurbani and sacred words are never read aloud. Switch on after a native Hindi speaker has checked the Hindi script (src/voice/scripts.ts) and it has been tested on a real phone.',
   feat_amritvela: 'Amritvela Trust: watch the trust\'s own YouTube channel (AMRITVELA TRUST LIVE) inside the app, in YouTube\'s official embedded player only. A Watch button loads it; it shows the live stream when there is one, otherwise the channel\'s latest videos, and says which. Nothing autoplays, and nothing is scraped, downloaded, stored or proxied. Open on YouTube and a small link to the trust\'s own Amritvela app stay. The owner is obtaining Amritvela Trust\'s permission: switch on once it is in writing (see docs/AUDIT-FOLLOWUP.md).',
   feat_radio: 'Radio: plain station names in three groups (SikhNet channels, Live Gurdwara channels, Amritvela). A tap shows a short note, then opens the SikhNet radio website in the phone browser. The Amritvela row opens the in-app Amritvela screen instead, where the trust\'s YouTube channel plays in YouTube\'s official player (that row also needs feat_amritvela). Radio itself uses no stream address; nothing is streamed, embedded, proxied or stored on it. Before any in-app playback, get written permission and official stream addresses from SikhNet (see docs/AUDIT-FOLLOWUP.md).',
+  feat_vyakhya: "Vyakhya: on every Nitnem bani and in the Guru Granth Sahib reader, a choice of Path only or Path with vyakhya (hear the bani, then its katha, one after the other). Audio katha comes first: a direct audio link streams in the app's own player (speaker picker, play next, resume, sleep timer); a page link opens the source's own player. Written vyakhya is only a small link to the source's own page for that Ang. A Vyakhya screen in More lists every bani and Ang range. Speaker and source are named on every item. Links only: no meanings of our own, no copied text, no audio downloaded, stored or proxied, nothing autoplays. The owner is asking each source for permission (see Vyakhya: sources and docs/AUDIT-FOLLOWUP.md); switch on once a granthi has checked the links.",
   feat_familytree: 'Family tree: people, parents, children, spouses, contact notes and Punjabi relation names. Everything stays on the phone (no server, no account); backup files and the PDF are made on the phone. Switch on after a Punjabi speaker has checked the relation names.',
 };
 const BRANDING = ['appName', 'tagline', 'accent', 'maintenance'];
@@ -405,6 +406,7 @@ setInterval(() => { if (token && stats) renderStatus(); }, 30000);
 // After any write: refresh counts, then confirm the public endpoint the app polls reports the new version.
 async function afterSave(what) {
   const before = stats ? stats.version : 0;
+  if (current === 'vyakhya' || current === 'sources') renderCoverage();
   published = false; await refreshStats();
   try {
     const { version } = await fetch('/api/version').then((r) => r.json());
@@ -418,7 +420,8 @@ async function afterSave(what) {
 async function showList(k) {
   current = k; mark(k); view.q = ''; view.sortKey = null; view.sortDir = 1;
   const def = schema.collections[k];
-  try { view.rows = await api('GET', '/' + k); } catch (e) { return toastErr(e); }
+  // Private collections (Vyakhya sources: permission notes) are listed in full from the admin API only.
+  try { view.rows = await api('GET', (def.private || k === 'vyakhya' ? '/admin/' : '/') + k); } catch (e) { return toastErr(e); }
   const flag = schema.collectionFeature[k];
   const orderable = schema.orderable.includes(k);
   $('#main').innerHTML = `
@@ -432,12 +435,26 @@ async function showList(k) {
     </div>
     ${flag && !featureOn(k) ? `<div class="notice"><span aria-hidden="true">●</span><div>This section is hidden in the app because <b>${esc(flagLabel(flag))}</b> is off. You can still prepare content. <a id="goSettings" tabindex="0">Open App settings</a></div></div>` : ''}
     ${def.notice ? `<div class="notice" role="note"><span aria-hidden="true">!</span><div><b>Rights:</b> ${esc(def.notice)}</div></div>` : ''}
+    ${k === 'vyakhya' ? '<div class="card section" id="coverage" aria-live="polite"><p class="hint">Checking which banis and Ang ranges still lack audio katha…</p></div>' : ''}
     <div class="card"><div class="tablewrap" id="tbl"></div></div>
     <p class="hint foot">${orderable ? 'The app shows items in this order. Use the arrows to move them (clear search and sorting first). ' : ''}Press <kbd>/</kbd> to search. Changes reach the app the next time it refreshes (on open, and every few minutes).</p>`;
   $('#add').onclick = () => openForm(def, null);
   const gs = $('#goSettings'); if (gs) { gs.onclick = () => showSettings(); gs.onkeydown = (e) => { if (e.key === 'Enter') showSettings(); }; }
   $('#q').oninput = (e) => { view.q = e.target.value; renderTable(); };
   renderTable();
+  if (k === 'vyakhya') renderCoverage();
+}
+// Vyakhya: which Nitnem banis and Guru Granth Sahib Ang ranges have no audio katha yet (hidden rows and sources not counted).
+async function renderCoverage() {
+  let c; try { c = await api('GET', '/admin/vyakhya/coverage'); } catch (e) { const el = $('#coverage'); if (el) el.innerHTML = `<p class="hint">Could not check coverage: ${esc(e.message)}</p>`; return; }
+  const el = $('#coverage'); if (!el || current !== 'vyakhya') return;
+  const list = (items) => items.length ? `<ul style="margin:6px 0 0 18px">${items.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : '<p class="hint">None: every one has at least one audio katha link.</p>';
+  el.innerHTML = `<h2>Still without audio katha</h2>
+    <p><b>Nitnem banis (${c.missingBanis.length} of ${c.banis.length})</b></p>${list(c.missingBanis)}
+    <p style="margin-top:10px"><b>Guru Granth Sahib Ang ranges (${c.missingSections.length} of ${c.sections.length})</b></p>${list(c.missingSections)}
+    ${c.pageOnlyBanis.length || c.pageOnlySections.length ? `<p style="margin-top:10px"><b>Audio only as a link to the source's page</b> <span class="hint">(nothing yet that plays in the app's own player)</span></p>${list([...c.pageOnlyBanis, ...c.pageOnlySections])}` : ''}
+    ${c.needsReview ? `<p class="hint" style="color:var(--danger);font-weight:600;margin-top:10px">${esc(String(c.needsReview))} links still need a granthi's check.</p>` : ''}
+    ${c.unknownSource.length ? `<p class="hint" style="color:var(--danger);font-weight:600">${c.unknownSource.length} rows name a source that is not in Vyakhya: sources: ${esc(c.unknownSource.slice(0, 5).map((r) => r.source).join(', '))}.</p>` : ''}`;
 }
 // ---------- library (SikhLive.com: the list comes from scripts/import-library.js; switches and licence notes are set here) ----------
 const libView = { data: null, q: '' };
@@ -804,7 +821,7 @@ async function showSettings() {
       <input id="${fid(f)}" name="accent" value="${esc(cfg.accent === LEGACY_ACCENT ? DEFAULT_ACCENT : cfg.accent)}" maxlength="7" spellcheck="false" placeholder="${DEFAULT_ACCENT}" aria-describedby="${fid(f)}-err ${fid(f)}-hint"></div><div class="ferr" id="${fid(f)}-err" role="alert"></div><p class="hint" id="${fid(f)}-hint">Leave empty for the default marigold. The app may lighten or darken the colour so text stays readable; the preview shows exactly what it uses.</p>`;
     return `<label for="${fid(f)}">${esc(f.label)}</label>${fieldHtml(f, cfg[f.key], fid(f))}<div class="ferr" id="${fid(f)}-err" role="alert"></div>`;
   };
-  const unchecked = (f) => (Number(review[f.key]) > 0 ? `<span class="hint" style="color:var(--danger);font-weight:600">${esc(String(review[f.key]))} rows are still marked "needs review". Switch this on only after a Punjabi speaker has checked them.</span>` : '');
+  const unchecked = (f) => (Number(review[f.key]) > 0 ? `<span class="hint" style="color:var(--danger);font-weight:600">${esc(String(review[f.key]))} rows are still marked "needs review". Switch this on only after ${f.key === 'feat_vyakhya' ? 'a granthi has checked the links' : 'a Punjabi speaker has checked them'}.</span>` : '');
   const sw = (f) => `<div class="switch-row"><div><b id="${fid(f)}-l">${esc(flagLabel(f.key))}</b>${FEATURE_INFO[f.key] ? `<span class="hint">${esc(FEATURE_INFO[f.key])}</span>` : ''}${unchecked(f)}</div>
     <label class="switch" style="margin:0"><input type="checkbox" role="switch" name="${esc(f.key)}" id="${fid(f)}" aria-labelledby="${fid(f)}-l" ${cfg[f.key] === 'on' ? 'checked' : ''}><span></span></label></div>`;
   $('#main').innerHTML = `<div class="bar"><div><h1>App settings</h1><div class="sub">Branding and which features the app shows.</div></div></div>

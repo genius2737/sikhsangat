@@ -407,7 +407,8 @@ function runOtherTests() {
     fs.writeFileSync(path.join(dir, 'library.json'), JSON.stringify(badLib));
     r = await j('GET', '/api/library/tracks?limit=1'); ok(r.j.total === 66, 'a library file with a bad link is not served');
     r = await j('GET', '/api/admin/library', null, t); ok(/not allowed/.test(r.j.error), 'admin sees why the library file was refused');
-    r = await j('GET', '/api/content'); ok(!('library' in r.j) && !JSON.stringify(r.j).includes('sikhlive.com'), '/api/content stays light (no library in it)');
+    // Vyakhya rows may link SikhLive.com katha tracks one by one; the Library itself must not be in the content.
+    r = await j('GET', '/api/content'); ok(!('library' in r.j) && !JSON.stringify({ ...r.j, vyakhya: [], sources: [] }).includes('sikhlive.com'), '/api/content stays light (no library in it)');
     await j('PUT', '/api/admin/config', cfgL, t);
   }
 

@@ -176,7 +176,7 @@ export function ListenProvider({ children }: { children: React.ReactNode }) {
       player.replace({ uri: it.url, name: it.title });
       player.setActiveForLockScreen(
         true,
-        { title: it.title, artist: it.kind === 'radio' ? it.note || 'Live radio' : it.artist || 'Kirtan', albumTitle: it.kind === 'library' && it.theme ? it.theme : 'Sangat Saathi' },
+        { title: it.title, artist: it.kind === 'radio' ? it.note || 'Live radio' : it.artist || 'Kirtan', albumTitle: (it.kind === 'library' || it.kind === 'vyakhya') && it.theme ? it.theme : 'Sangat Saathi' },
         it.kind === 'radio' ? { isLiveStream: true } : { showSeekForward: true, showSeekBackward: true },
       );
       player.play();

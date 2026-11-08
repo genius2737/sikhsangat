@@ -21,7 +21,7 @@ export default function MiniPlayer() {
     <View pointerEvents="box-none" style={{ position: 'absolute', left: 12, right: 12, bottom }}>
       <View style={{ height: MINI_PLAYER_HEIGHT, borderRadius: 18, backgroundColor: t.navy, flexDirection: 'row', alignItems: 'center', paddingLeft: 12, paddingRight: 4, gap: 4, shadowColor: '#000', shadowOpacity: 0.18, shadowRadius: 12, shadowOffset: { width: 0, height: 4 }, elevation: 6 }}>
         <Pressable
-          onPress={phase === 'error' ? retry : () => router.navigate(item.kind === 'library' ? '/library' : '/listen')}
+          onPress={phase === 'error' ? retry : () => router.navigate(item.kind === 'library' ? '/library' : item.kind === 'vyakhya' ? '/vyakhya' : '/listen')}
           accessibilityRole="button"
           accessibilityLabel={`${item.title}, ${phase === 'error' ? "couldn't play, retry" : phaseLabel[phase] || 'paused'}. Open player`}
           style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: MIN_TOUCH }}

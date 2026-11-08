@@ -12,6 +12,8 @@ import { AngField, AngNavigator } from '@/sggs/AngNavigator';
 import { FirstLetterSearch } from '@/sggs/Search';
 import { RespectNote } from '@/sggs/RespectNote';
 import { Card, GText, Pill, Row, SectionTitle, type, useTheme } from '@/ui';
+import { angTopic } from '@/vyakhya/logic';
+import { VyakhyaPanel } from '@/vyakhya/Panel';
 
 const when = (ms: number) => {
   const d = new Date(ms);
@@ -67,9 +69,13 @@ export default function Sggs() {
           id={'ang:' + ang}
           load={() => loadAng(ang).then((v) => { setLastAng(ang); prefetchAng(ang + 1); return v; })}
           header={
-            <Text style={[type.overline, { color: t.sub, marginBottom: 18 }]}>
-              {`ANG ${ang} OF ${LAST_ANG}${isAngSaved(ss, ang) ? '  ·  SAVED FOR OFFLINE' : ''}`}
-            </Text>
+            <>
+              <Text style={[type.overline, { color: t.sub, marginBottom: 18 }]}>
+                {`ANG ${ang} OF ${LAST_ANG}${isAngSaved(ss, ang) ? '  ·  SAVED FOR OFFLINE' : ''}`}
+              </Text>
+              {/* Vyakhya (feat_vyakhya, off by default): Path only / Path with vyakhya for this Ang. */}
+              <VyakhyaPanel topic={angTopic(ang)} ang={ang} inReader />
+            </>
           }
         />
       </View>

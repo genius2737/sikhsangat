@@ -12,6 +12,7 @@ import { removeOldCache } from '@/api/banidb';
 import { ListenProvider } from '@/listen/PlayerProvider';
 import MiniPlayer from '@/listen/MiniPlayer';
 import { useAutoSave } from '@/accounts/sync';
+import { useVyakhyaResume } from '@/vyakhya/store';
 // Also registers the foreground handler, so reminders show while the app is open.
 import { listenForNotificationTaps, syncRemindersOnStart } from '@/notifications';
 
@@ -24,6 +25,8 @@ function Shell() {
   useEffect(() => listenForNotificationTaps(), []);
   // Save my progress online: while signed in, progress is saved when the app goes to the background.
   useAutoSave();
+  // Vyakhya: katha recordings resume where they were left (does nothing for other audio).
+  useVyakhyaResume();
   return (
     <>
       <StatusBar style={state.settings.dark ? 'light' : 'dark'} />
@@ -43,6 +46,8 @@ function Shell() {
         <Stack.Screen name="voice" options={{ title: 'Voice Tutor' }} />
         <Stack.Screen name="amritvela" options={{ title: 'Amritvela Trust' }} />
         <Stack.Screen name="radio" options={{ title: 'Radio' }} />
+        <Stack.Screen name="vyakhya/index" options={{ title: 'Vyakhya' }} />
+        <Stack.Screen name="vyakhya/topic" options={{ title: 'Vyakhya' }} />
         <Stack.Screen name="favorites" options={{ title: 'Saved' }} />
         <Stack.Screen name="calendar" options={{ title: 'Calendar' }} />
         <Stack.Screen name="gurus" options={{ title: 'The Gurus' }} />

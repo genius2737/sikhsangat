@@ -4,10 +4,11 @@
 //              GET /api/library/track/:id/words (word timings, 404 when there are none),
 //              GET /api/library/bani/:baniId/tracks (tracks with word timings for one BaniDB bani, for the reader)
 //              GET /api/pothi/shabad/:id/tracks (Kirtan Pothi: tracks attached to a Shabad, and suggested ones)
+//              GET /api/vyakhya (Vyakhya: katha links with speaker and source credit; hidden rows and sources left out)
 //              /api/account/... (Save my progress online: sign up, sign in, sync, download, delete; see backend/accounts.js)
 // Admin API:   POST /api/admin/login, POST /api/admin/logout-all, GET /api/admin/schema, GET /api/admin/stats,
 //              GET /api/admin/library, PUT /api/admin/library (one switch or licence note),
-//              GET|PUT /api/admin/pothi, GET /api/admin/pothi/suggest, GET /api/admin/accounts (counts only), GET|PUT /api/admin/config,GET /api/admin/export, POST /api/admin/import,
+//              GET|PUT /api/admin/pothi, GET /api/admin/pothi/suggest, GET /api/admin/vyakhya/coverage, GET /api/admin/:collection (every row), GET /api/admin/accounts (counts only), GET|PUT /api/admin/config,GET /api/admin/export, POST /api/admin/import,
 //              PUT /api/admin/:collection/order, POST|PUT|DELETE /api/admin/:collection[/:id]
 // Dashboard:   GET /admin
 const http = require('http');
@@ -19,6 +20,7 @@ const { MAX_PAGE, applySetting, baniIdOf, buildIndex, checkLibrary, checkWords, 
 const harmonium = require('./harmonium');
 const pothi = require('./pothi');
 const accounts = require('./accounts');
+const vyakhya = require('./vyakhya');
 
 const PORT = Number(process.env.PORT || 4000);
 const SEED_DIR = path.join(__dirname, '..', 'src', 'data', 'seed');
@@ -176,6 +178,12 @@ const SCHEMA = {
     PIECE_TEMPO,
     { key: 'rights', label: 'Whose tune is this?', type: 'select', options: ['original: written for this app', 'my own composition', 'licensed to me (see licence)'], required: true, hint: RIGHTS_NOTICE },
     PIECE_LICENCE ] },
+  // Vyakhya (feat_vyakhya): katha links by bani or Ang range, and the sources they come from. Links only, with credit.
+  vyakhya: { label: 'Vyakhya: katha links', notice: vyakhya.VYAKHYA_NOTICE, check: vyakhya.checkVyakhya,
+    fields: vyakhya.VYAKHYA_FIELDS.map((f) => (f.key === 'status' ? { ...f, default: 'needs review' } : f)) },
+  // Permission notes are for the dashboard only: the public API sends name, kind and address (vyakhya.publicView).
+  sources: { label: 'Vyakhya: sources', notice: vyakhya.SOURCES_NOTICE, unique: 'name', private: true,
+    fields: vyakhya.SOURCE_FIELDS.map((f) => (f.key === 'permission' ? { ...f, default: 'not asked' } : f.key === 'hidden' ? { ...f, default: 'no' } : f)) },
   announcements: { label: 'Announcements', fields: [
     { key: 'title', label: 'Title', type: 'text', required: true },
     { key: 'body', label: 'Message', type: 'textarea' },
@@ -186,7 +194,8 @@ const ORDERABLE = ['gurus', 'radio', 'kirtan', 'harmonium_exercises', 'harmonium
 // Which feature flag shows each collection in the app (the dashboard puts a status dot next to it).
 const COLLECTION_FEATURE = { sakhis: 'feat_sakhis', gurus: 'feat_gurus', radio: 'feat_listen', kirtan: 'feat_listen', events: 'feat_calendar', names: 'feat_names',
   learn_words: 'feat_games', learn_sentences: 'feat_games', learn_passages: 'feat_games',
-  harmonium_lessons: 'feat_harmonium', harmonium_exercises: 'feat_harmonium', harmonium_melodies: 'feat_harmonium' };
+  harmonium_lessons: 'feat_harmonium', harmonium_exercises: 'feat_harmonium', harmonium_melodies: 'feat_harmonium',
+  vyakhya: 'feat_vyakhya', sources: 'feat_vyakhya' };
 
 // ---------- storage ----------
 const file = (c) => path.join(DATA_DIR, c + '.json');
@@ -235,6 +244,7 @@ const CONFIG_FIELDS = [
   { key: 'feat_voice', label: 'Feature: Voice Tutor (lessons read aloud in Hindi)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_amritvela', label: 'Feature: Amritvela Trust (their YouTube channel, in the official YouTube player)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_radio', label: 'Feature: Radio (SikhNet and Gurdwara channels, opened on the SikhNet website)', type: 'select', options: ['on', 'off'] },
+  { key: 'feat_vyakhya', label: 'Feature: Vyakhya (katha of each bani and Ang, linked from its source)', type: 'select', options: ['on', 'off'] },
 ];
 // MVP: only these features are on by default. Each other feature is enabled when its branch is merged.
 const MVP_ON = ['feat_hukamnama', 'feat_nitnem', 'feat_simran', 'feat_sakhis', 'feat_sggs', 'feat_gurus', 'feat_gurdwaras', 'feat_names'];
@@ -427,13 +437,23 @@ function clean(c, input) {
   if (!input || typeof input !== 'object' || Array.isArray(input)) throw new Error('Expected an object');
   for (const f of SCHEMA[c].fields) {
     let v = input[f.key]; v = v == null ? '' : String(v).trim().slice(0, f.type === 'textarea' ? 20000 : 500);
+    if (!v && f.default) v = f.default;
     if (f.required && !v) throw fieldError(f.key, `${f.label} is required`);
     if (f.type === 'url' && v && !/^https?:\/\//i.test(v)) throw fieldError(f.key, `${f.label} must start with http(s)://`);
     if (f.type === 'select' && v && !f.options.includes(v)) throw fieldError(f.key, `${f.label} has an invalid value`);
     if (f.check && v) { const msg = f.check(v, input);if (msg) throw fieldError(f.key, msg); }
     out[f.key] = v;
   }
+  if (SCHEMA[c].check) { const e = SCHEMA[c].check(out); if (e) throw fieldError(e.field, e.msg); }
   return out;
+}
+// What the app may read of a collection: Vyakhya rows without hidden ones, sources without their permission notes.
+const vyakhyaView = () => vyakhya.publicView(load('vyakhya'), load('sources'));
+function publicRows(c) {
+  if (c === 'announcements') return load(c).filter((a) => a.active !== 'no'); // drafts stay private (audit L8)
+  if (c === 'vyakhya') return vyakhyaView().items;
+  if (c === 'sources') return vyakhyaView().sources;
+  return load(c);
 }
 const newId = () => crypto.randomBytes(5).toString('hex');
 // Collections with a `unique` field (harmonium lesson codes) may hold each value once.
@@ -515,14 +535,14 @@ const server = http.createServer(async (req, res) => {
     if (req.method === 'GET' && parts[1] === 'version') return send(res, 200, { version: version() });
     if (req.method === 'GET' && parts[1] === 'content') {
       const out = { version: version(), config: loadConfig() };
-      for (const c of Object.keys(SCHEMA)) out[c] = load(c);
-      out.announcements = out.announcements.filter((a) => a.active !== 'no');
+      for (const c of Object.keys(SCHEMA)) out[c] = publicRows(c);
       return send(res, 200, out);
     }
     if (req.method === 'GET' && parts[1] === 'library') return libraryRoute(req, res, parts, url);
     if (req.method === 'GET' && parts[1] === 'pothi') return pothiApi.publicRoute(req, res, parts, url);
     if (parts[1] === 'account') return await accountsApi.publicRoute(req, res, parts);
-    if (req.method === 'GET' && SCHEMA[parts[1]]) return send(res, 200, parts[1] === 'announcements' ? load(parts[1]).filter((a) => a.active !== 'no') : load(parts[1])); // drafts stay private (audit L8)
+    if (req.method === 'GET' && parts[1] === 'vyakhya' && !parts[2]) return send(res, 200, vyakhyaView());
+    if (req.method === 'GET' && SCHEMA[parts[1]]) return send(res, 200, publicRows(parts[1]));
 
     // admin
     if (parts[1] === 'admin') {
@@ -556,17 +576,22 @@ const server = http.createServer(async (req, res) => {
           if (!SCHEMA[c] || !SCHEMA[c].fields.some((f) => f.key === 'review')) continue;
           out[flag] = (out[flag] || 0) + load(c).filter((r) => r.review !== 'checked').length;
         }
+        // Vyakhya links a granthi has not checked yet.
+        const vy = vyakhya.coverage(load('vyakhya'), load('sources')).needsReview;
+        if (vy) out.feat_vyakhya = vy;
         return send(res, 200, out);
       }
       if (parts[2] === 'config') {
         if (req.method === 'PUT') return send(res, 200, saveConfig(await body(req)));
         return send(res, 200, loadConfig());
       }
+      if (parts[2] === 'vyakhya' && parts[3] === 'coverage' && req.method === 'GET') return send(res, 200, vyakhya.coverage(load('vyakhya'), load('sources')));
       if (parts[2] === 'export' && req.method === 'GET') return send(res, 200, exportAll(), { 'Content-Disposition': 'attachment; filename="sangat-saathi-content.json"' });
       if (parts[2] === 'import' && req.method === 'POST') return send(res, 200, importAll(await body(req, 20_000_000)));
       const c = parts[2]; if (!SCHEMA[c]) return send(res, 404, { error: 'unknown collection' });
       if (parts[3] === 'order' && req.method === 'PUT') return send(res, 200, reorder(c, await body(req)));
       const rows = load(c);
+      if (req.method === 'GET' && !parts[3]) return send(res, 200, rows);
       if (req.method === 'POST') {
         const row = { id: newId(), ...clean(c, await body(req)) };
         checkUnique(c, rows, row, row.id);
