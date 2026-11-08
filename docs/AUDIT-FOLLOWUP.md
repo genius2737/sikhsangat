@@ -41,6 +41,11 @@ Every feature stays off by default. Nothing here blocks the MVP (Hukamnama, Nitn
 - **Question:** May we show Amritvela Trust's live stream, events, videos or photos inside Sangat Saathi, and is there an official stream address we may use?
 - **Suggested answer:** Ask Amritvela Trust in writing (amritvelatrustapp@gmail.com) for permission, and for any official stream address, before showing their live stream, events, videos or photos inside our app. File the reply next to `CONTENT_LICENSING.md`. Until then keep it a link to their app only.
 
+### SikhNet radio: permission and official stream addresses
+- **Status:** needs-owner. Today `feat_radio` only lists station names and opens SikhNet's own radio website in the phone browser (see `docs/RADIO.md`). No stream address is used and nothing is played, embedded, proxied or stored in our app.
+- **Question:** May Sangat Saathi play SikhNet radio channels and the live Gurdwara channels inside the app, and which official stream addresses may we use?
+- **Suggested answer:** Ask SikhNet in writing for permission and for official stream addresses before any in-app playback. Ask too whether each live Gurdwara channel needs the Gurdwara's own permission. File the reply next to `CONTENT_LICENSING.md`. Until then keep Radio a link to the SikhNet website only.
+
 ### Also from the report
 - **SikhLive.com permission:** file the written permission next to `CONTENT_LICENSING.md`.
 - **Sakhi and Guru texts:** have a person run a plagiarism spot-check on the 10 sakhis and 10 guru summaries before release.

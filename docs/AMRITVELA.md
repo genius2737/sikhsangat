@@ -28,7 +28,7 @@ We copy no text, photos, logo, video or audio from Amritvela or the Play Store, 
 
 ## Radio screen
 
-`RADIO_GROUP` in `src/amritvela/logic.ts` is a ready-made third group for the Radio screen: **Amritvela**, with one row, **Amritvela live kirtan** (opens the Amritvela app), using the same link and note. The Radio feature (`src/radio`) was not on `develop` when this branch was made, so the group is not shown anywhere yet. When Radio lands, render `RADIO_GROUP` as its third group and call `openAmritvela` on tap, behind `on('amritvela')`.
+`RADIO_GROUP` in `src/amritvela/logic.ts` is a ready-made third group for the Radio screen: **Amritvela**, with one row, **Amritvela live kirtan** (opens the Amritvela app), using the same link and note. The Radio screen (`feat_radio`, see `docs/RADIO.md`) shows it as its third group and calls `openAmritvela` on tap, only when `on('amritvela')` is also true.
 
 ## Files
 

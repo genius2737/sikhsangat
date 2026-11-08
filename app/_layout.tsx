@@ -42,6 +42,7 @@ function Shell() {
         <Stack.Screen name="account" options={{ title: 'My progress online' }} />
         <Stack.Screen name="voice" options={{ title: 'Voice Tutor' }} />
         <Stack.Screen name="amritvela" options={{ title: 'Amritvela Trust' }} />
+        <Stack.Screen name="radio" options={{ title: 'Radio' }} />
         <Stack.Screen name="favorites" options={{ title: 'Saved' }} />
         <Stack.Screen name="calendar" options={{ title: 'Calendar' }} />
         <Stack.Screen name="gurus" options={{ title: 'The Gurus' }} />

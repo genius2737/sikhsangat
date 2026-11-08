@@ -1,5 +1,9 @@
 # Changelog
 
+## Radio (`feature/radio`)
+
+A Radio screen behind `feat_radio` (off by default, card in More) with plain station names in three groups: SikhNet channels (10), Live Gurdwara channels (31) and Amritvela (one row, shown when `feat_amritvela` is on too). A tap shows a short note ("Plays on the SikhNet website.") and then opens https://play.sikhnet.com/radio in the phone browser; the Amritvela row reuses the Amritvela link helper. Credit: Radio is provided by SikhNet and Amritvela Trust; we are not affiliated with them. No stream addresses, nothing scraped, embedded, proxied, downloaded or stored. Also escapes an apostrophe in the Amritvela dashboard description that stopped `backend/admin.html` from loading. Notes: `docs/RADIO.md`. Tests: `npm run test:radio` (15).
+
 ## Amritvela Trust (`feature/amritvela`)
 
 A screen behind `feat_amritvela` (off by default, card in More) with a short description in our own words and one big button, Open the Amritvela app, that opens the trust's official app on the Play Store (`market://` first on Android, then https; https on iOS and web), with the note "Plays in the Amritvela app." and a not-affiliated credit. Nothing from Amritvela is copied, streamed, embedded or stored. A ready-made Amritvela group for the Radio screen is in `src/amritvela/logic.ts`; it is not shown yet because the Radio feature is not on `develop`. Notes: `docs/AMRITVELA.md`. Tests: `npm run test:amritvela` (12).
