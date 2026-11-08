@@ -36,10 +36,10 @@ Every feature stays off by default. Nothing here blocks the MVP (Hukamnama, Nitn
 - **Question:** "Aaisi Marni Jo Mare", "Aisi Preet Karo", "AMRIT NAAM NI…" and similar are Shabad titles in the artist column. Who are the real artists?
 - **Suggested answer:** Map each one in `backend/library-artists.json` (`aliases`) to the real ragi, or to "Various" when unknown, then re-import. Someone who knows the recordings should check the list. A script cannot tell a title from a name.
 
-### Amritvela Trust: permission and an official stream address
-- **Status:** needs-owner. Today `feat_amritvela` only links out to the trust's own app (see `docs/AMRITVELA.md`). Nothing of theirs is shown, streamed or stored.
-- **Question:** May we show Amritvela Trust's live stream, events, videos or photos inside Sangat Saathi, and is there an official stream address we may use?
-- **Suggested answer:** Ask Amritvela Trust in writing (amritvelatrustapp@gmail.com) for permission, and for any official stream address, before showing their live stream, events, videos or photos inside our app. File the reply next to `CONTENT_LICENSING.md`. Until then keep it a link to their app only.
+### Amritvela Trust: permission to show their YouTube channel in the app
+- **Status:** owner is obtaining permission. `feat_amritvela` now shows the trust's own YouTube channel (AMRITVELA TRUST LIVE, `@amritvelatrustlive`) inside the app, in YouTube's official embedded player only: the live stream when there is one, otherwise the channel's latest uploads (see `docs/AMRITVELA.md`). No stream address is used; nothing is scraped, downloaded, stored or proxied, and nothing autoplays. The switch stays off by default.
+- **Question:** The owner is obtaining permission from Amritvela Trust to show their YouTube channel inside Sangat Saathi. Has it been given in writing?
+- **Suggested answer:** Keep `feat_amritvela` off until the trust's written permission is in hand (amritvelatrustapp@gmail.com). File the reply next to `CONTENT_LICENSING.md`, then switch it on in the dashboard. Events, photos or anything beyond the YouTube embed need their own permission.
 
 ### SikhNet radio: permission and official stream addresses
 - **Status:** needs-owner. Today `feat_radio` only lists station names and opens SikhNet's own radio website in the phone browser (see `docs/RADIO.md`). No stream address is used and nothing is played, embedded, proxied or stored in our app.

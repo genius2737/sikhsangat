@@ -1,11 +1,11 @@
 // Tests for Radio (src/radio/logic.ts and app/radio.tsx). Run: npm run test:radio
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { failedText, GURDWARA_CHANNELS, openRow, SIKHNET_CHANNELS, SIKHNET_RADIO_URL, TEXT, visibleGroups } from './logic.ts';
-import { MARKET_URL, openAmritvela, PLAY_URL, RADIO_GROUP as AMRITVELA_GROUP, TEXT as AMRITVELA_TEXT } from '../amritvela/logic.ts';
+import { failedText, GURDWARA_CHANNELS, openRow, rowAction, SIKHNET_CHANNELS, SIKHNET_RADIO_URL, TEXT, visibleGroups } from './logic.ts';
+import { RADIO_GROUP as AMRITVELA_GROUP, SCREEN_HREF } from '../amritvela/logic.ts';
 
 // The same parts app/radio.tsx hands in.
-const A = { group: AMRITVELA_GROUP, open: openAmritvela, failed: AMRITVELA_TEXT.failed };
+const A = { group: AMRITVELA_GROUP, href: SCREEN_HREF };
 const GROUPS = visibleGroups(A, true);
 
 let n = 0;
@@ -54,10 +54,9 @@ test('the Amritvela group reuses the ready-made group from src/amritvela', () =>
   const [row] = g.rows;
   const [src] = AMRITVELA_GROUP.rows;
   assert.equal(row.label, 'Amritvela live kirtan');
-  assert.equal(row.detail, 'Opens the Amritvela app');
+  assert.equal(row.detail, 'Opens the Amritvela screen');
   assert.equal(row.target, 'amritvela');
   assert.deepEqual({ ...row, target: undefined }, { ...src, target: undefined });
-  assert.equal(row.note, AMRITVELA_TEXT.note);
 });
 test('the Amritvela group also follows feat_amritvela', () => {
   assert.deepEqual(visibleGroups(A, true).map((g) => g.id), ['sikhnet', 'gurdwara', 'amritvela']);
@@ -70,27 +69,25 @@ test('a SikhNet or Gurdwara row opens the SikhNet radio page and nothing else', 
   for (const os of ['android', 'ios', 'web']) {
     for (const row of [byId('sikhnet').rows[0], byId('gurdwara').rows[5]]) {
       const tried = [];
-      assert.equal(await openRow(row, A, os, async (u) => { tried.push(u); }), SIKHNET_RADIO_URL);
+      assert.equal(await openRow(row, async (u) => { tried.push(u); }), SIKHNET_RADIO_URL);
       assert.deepEqual(tried, [SIKHNET_RADIO_URL]);
     }
   }
 });
-test('the Amritvela row uses the Amritvela link helper (market:// then https on Android)', async () => {
+test('the Amritvela row opens the in-app Amritvela screen, with no note and no link', async () => {
   const row = byId('amritvela').rows[0];
+  assert.deepEqual(rowAction(row, A), { screen: '/amritvela' });
   const tried = [];
-  const got = await openRow(row, A, 'android', async (u) => { tried.push(u); if (u.startsWith('market:')) throw new Error('no store'); });
-  assert.equal(got, PLAY_URL);
-  assert.deepEqual(tried, [MARKET_URL, PLAY_URL]);
-  const ios = [];
-  assert.equal(await openRow(row, A, 'ios', async (u) => { ios.push(u); }), PLAY_URL);
-  assert.deepEqual(ios, [PLAY_URL]);
+  assert.equal(await openRow(row, async (u) => { tried.push(u); }), null);
+  assert.deepEqual(tried, [], 'no link is opened for the Amritvela row');
 });
-test('when nothing opens it returns null, and the screen has words for it', async () => {
+test('SikhNet and Gurdwara rows show their note first', () => {
+  for (const row of [byId('sikhnet').rows[0], byId('gurdwara').rows[3]]) assert.deepEqual(rowAction(row, A), { note: row.note });
+});
+test('when the SikhNet page does not open it returns null, and the screen has words for it', async () => {
   const fail = async () => { throw new Error('x'); };
-  assert.equal(await openRow(byId('sikhnet').rows[0], A, 'android', fail), null);
-  assert.equal(await openRow(byId('amritvela').rows[0], A, 'android', fail), null);
-  assert.match(failedText('sikhnet', A), /play\.sikhnet\.com\/radio/);
-  assert.equal(failedText('amritvela', A), AMRITVELA_TEXT.failed);
+  assert.equal(await openRow(byId('sikhnet').rows[0], fail), null);
+  assert.match(failedText('sikhnet'), /play\.sikhnet\.com\/radio/);
 });
 
 // ---------- words ----------
@@ -108,8 +105,8 @@ test('no stream, embed, download, storage or proxy in the Radio code', () => {
     assert.ok(urls.every((u) => u === SIKHNET_RADIO_URL), urls.join());
     assert.doesNotMatch(code, /\.m3u8|\.mp3|\.aac|\.pls|icecast|shoutcast|rtmp|WebView|iframe|fetch\(|API_URL|expo-audio|expo-av|expo-file-system|AsyncStorage|useListen|<Image/i);
   }
-  for (const f of ['./logic.ts', '../../app/radio.tsx']) assert.doesNotMatch(read(f), /in\.codeaxis|market:\/\/|play\.google/, 'the Amritvela link is not retyped');
-  assert.match(read('../../app/radio.tsx'), /import \{ openAmritvela, RADIO_GROUP[^\n]*from '@\/amritvela\/logic'/);
+  for (const f of ['./logic.ts', '../../app/radio.tsx']) assert.doesNotMatch(read(f), /in\.codeaxis|market:\/\/|play\.google|'\/amritvela'/, 'the Amritvela link and screen address are not retyped');
+  assert.match(read('../../app/radio.tsx'), /import \{ RADIO_GROUP, SCREEN_HREF \} from '@\/amritvela\/logic'/);
 });
 test('the screen shows the note before opening, has big accessible rows and a credit', () => {
   const src = read('../../app/radio.tsx');
@@ -119,8 +116,10 @@ test('the screen shows the note before opening, has big accessible rows and a cr
   assert.match(src, /minHeight: 56/);
   assert.match(src, /Linking\.openURL/);
   assert.match(src, /TEXT\.credit/);
-  // A tap only sets `asking` (the note); openRow runs from the note's Continue button.
-  assert.match(src, /onPress=\{\(\) => \{ setFailed\(null\); setAsking\(row\); \}\}/);
+  // A SikhNet tap only sets `asking` (the note); openRow runs from the note's Continue button.
+  // The Amritvela tap goes straight to the in-app Amritvela screen.
+  assert.match(src, /const act = rowAction\(row, AMRITVELA\);/);
+  assert.match(src, /if \('screen' in act\) router\.push\(act\.screen as never\); else setAsking\(row\);/);
   assert.ok(src.indexOf('asking?.note') < src.indexOf('onPress={go}'), 'the note comes before Continue');
 });
 

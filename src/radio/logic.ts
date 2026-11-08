@@ -1,18 +1,18 @@
 // Radio (feat_radio): a list of plain station names that send the person to the station's own home.
 // SikhNet and live Gurdwara rows open the SikhNet radio website in the phone's browser. The Amritvela
-// row opens the Amritvela app: the screen passes in the ready-made group and link helper exported
-// from src/amritvela/logic.ts, so the package id is never retyped here.
-// We use no stream address. Nothing is scraped, embedded, proxied, downloaded or stored, and no text,
-// logo or photo is copied: the names below are plain station names, the other words are our own.
+// row opens the Amritvela screen in this app (/amritvela), where the trust's YouTube channel plays in
+// YouTube's official player: the screen passes in the ready-made group and screen address exported
+// from src/amritvela/logic.ts, so they are never retyped here.
+// Radio itself uses no stream address. Nothing is scraped, embedded, proxied, downloaded or stored here,
+// and no text, logo or photo is copied: the names below are plain station names, the other words are our own.
 // Plain TypeScript with no React Native imports, so `npm run test:radio` can load it in Node.
 
 import type { RadioLinkRow } from '../amritvela/logic';
 
-// What the screen hands in from src/amritvela/logic.ts (RADIO_GROUP, openAmritvela, TEXT.failed).
+// What the screen hands in from src/amritvela/logic.ts (RADIO_GROUP and SCREEN_HREF).
 export type AmritvelaParts = {
   group: { title: string; rows: RadioLinkRow[] };
-  open: (os: string, open: (url: string) => Promise<unknown>) => Promise<string | null>;
-  failed: string;
+  href: string;
 };
 
 // The one web address this feature opens. It is SikhNet's own radio page, not a stream.
@@ -111,12 +111,19 @@ export function visibleGroups(a: AmritvelaParts, amritvelaOn: boolean): RadioGro
   return amritvelaOn ? [...SIKHNET_GROUPS, amritvelaGroup(a)] : SIKHNET_GROUPS;
 }
 
-export const failedText = (target: RadioTarget, a: AmritvelaParts) => (target === 'amritvela' ? a.failed : TEXT.failedSikhnet);
+// Where a tap goes. The Amritvela row goes straight to the in-app Amritvela screen (no note: the
+// person stays in this app). Other rows first show their note, then open the SikhNet website.
+export function rowAction(row: RadioRow, a: AmritvelaParts): { screen: string } | { note: string } {
+  return row.target === 'amritvela' ? { screen: a.href } : { note: row.note };
+}
 
-// Opens a row. `open` is Linking.openURL in the app and a fake in the tests.
-// Returns the link that opened, or null if none did (the screen then shows failedText).
-export async function openRow(row: RadioRow, a: AmritvelaParts, os: string, open: (url: string) => Promise<unknown>): Promise<string | null> {
-  if (row.target === 'amritvela') return a.open(os, open);
+export const failedText = (_target: RadioTarget) => TEXT.failedSikhnet;
+
+// Opens a SikhNet or Gurdwara row. `open` is Linking.openURL in the app and a fake in the tests.
+// Returns the link that opened, or null if none did (the screen then shows failedText). The
+// Amritvela row is never opened as a link: it goes to the Amritvela screen (rowAction).
+export async function openRow(row: RadioRow, open: (url: string) => Promise<unknown>): Promise<string | null> {
+  if (row.target === 'amritvela') return null;
   try {
     await open(SIKHNET_RADIO_URL);
     return SIKHNET_RADIO_URL;

@@ -1,17 +1,18 @@
 import React, { useState } from 'react';
-import { Linking, Modal, Platform, Pressable, Text, View } from 'react-native';
-import { Stack } from 'expo-router';
+import { Linking, Modal, Pressable, Text, View } from 'react-native';
+import { router, Stack } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { Button, Card, IconChip, ListGroup, P, Screen, SectionTitle, type, useTheme } from '@/ui';
 import { useContent } from '@/content';
-import { openAmritvela, RADIO_GROUP, TEXT as AMRITVELA_TEXT } from '@/amritvela/logic';
-import { failedText, openRow, TEXT, visibleGroups, type AmritvelaParts, type RadioRow } from '@/radio/logic';
+import { RADIO_GROUP, SCREEN_HREF } from '@/amritvela/logic';
+import { failedText, openRow, rowAction, TEXT, visibleGroups, type AmritvelaParts, type RadioRow } from '@/radio/logic';
 
-// The Amritvela row reuses the link helper and group from src/amritvela/logic.ts.
-const AMRITVELA: AmritvelaParts = { group: RADIO_GROUP, open: openAmritvela, failed: AMRITVELA_TEXT.failed };
+// The Amritvela row reuses the group and screen address from src/amritvela/logic.ts.
+const AMRITVELA: AmritvelaParts = { group: RADIO_GROUP, href: SCREEN_HREF };
 
-// Radio: plain station names. A tap shows a short note, then opens the station's own home
-// (the SikhNet radio website, or the Amritvela app). Nothing is streamed, embedded or stored here.
+// Radio: plain station names. A SikhNet or Gurdwara tap shows a short note, then opens the SikhNet
+// radio website. The Amritvela tap opens the in-app Amritvela screen. Nothing is streamed, embedded
+// or stored on this screen.
 export default function Radio() {
   const t = useTheme();
   const { on } = useContent();
@@ -24,25 +25,29 @@ export default function Radio() {
     setAsking(null);
     if (!row) return;
     setFailed(null);
-    const opened = await openRow(row, AMRITVELA, Platform.OS, (url) => Linking.openURL(url));
-    if (!opened) setFailed(failedText(row.target, AMRITVELA));
+    const opened = await openRow(row, (url) => Linking.openURL(url));
+    if (!opened) setFailed(failedText(row.target));
   };
 
   const station = (row: RadioRow) => (
     <Pressable
       key={row.id}
-      onPress={() => { setFailed(null); setAsking(row); }}
+      onPress={() => {
+        setFailed(null);
+        const act = rowAction(row, AMRITVELA);
+        if ('screen' in act) router.push(act.screen as never); else setAsking(row);
+      }}
       accessibilityRole="button"
       accessibilityLabel={row.accessibilityLabel}
       accessibilityHint={row.detail}
       style={({ pressed }) => ({ minHeight: 56, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: t.line, backgroundColor: pressed ? t.bg : 'transparent' })}
     >
-      <IconChip icon={row.target === 'amritvela' ? 'open-outline' : 'radio-outline'} size={36} />
+      <IconChip icon={row.target === 'amritvela' ? 'play-outline' : 'radio-outline'} size={36} />
       <View style={{ flex: 1 }}>
         <Text style={[type.label, { color: t.ink, fontSize: 16 }]}>{row.label}</Text>
         <Text style={[type.small, { color: t.sub }]}>{row.detail}</Text>
       </View>
-      <Ionicons name="open-outline" size={18} color={t.sub} />
+      <Ionicons name={row.target === 'amritvela' ? 'chevron-forward' : 'open-outline'} size={18} color={t.sub} />
     </Pressable>
   );
 
