@@ -36,6 +36,11 @@ Every feature stays off by default. Nothing here blocks the MVP (Hukamnama, Nitn
 - **Question:** "Aaisi Marni Jo Mare", "Aisi Preet Karo", "AMRIT NAAM NI…" and similar are Shabad titles in the artist column. Who are the real artists?
 - **Suggested answer:** Map each one in `backend/library-artists.json` (`aliases`) to the real ragi, or to "Various" when unknown, then re-import. Someone who knows the recordings should check the list. A script cannot tell a title from a name.
 
+### Amritvela Trust: permission and an official stream address
+- **Status:** needs-owner. Today `feat_amritvela` only links out to the trust's own app (see `docs/AMRITVELA.md`). Nothing of theirs is shown, streamed or stored.
+- **Question:** May we show Amritvela Trust's live stream, events, videos or photos inside Sangat Saathi, and is there an official stream address we may use?
+- **Suggested answer:** Ask Amritvela Trust in writing (amritvelatrustapp@gmail.com) for permission, and for any official stream address, before showing their live stream, events, videos or photos inside our app. File the reply next to `CONTENT_LICENSING.md`. Until then keep it a link to their app only.
+
 ### Also from the report
 - **SikhLive.com permission:** file the written permission next to `CONTENT_LICENSING.md`.
 - **Sakhi and Guru texts:** have a person run a plagiarism spot-check on the 10 sakhis and 10 guru summaries before release.

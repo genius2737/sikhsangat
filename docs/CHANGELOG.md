@@ -1,5 +1,9 @@
 # Changelog
 
+## Amritvela Trust (`feature/amritvela`)
+
+A screen behind `feat_amritvela` (off by default, card in More) with a short description in our own words and one big button, Open the Amritvela app, that opens the trust's official app on the Play Store (`market://` first on Android, then https; https on iOS and web), with the note "Plays in the Amritvela app." and a not-affiliated credit. Nothing from Amritvela is copied, streamed, embedded or stored. A ready-made Amritvela group for the Radio screen is in `src/amritvela/logic.ts`; it is not shown yet because the Radio feature is not on `develop`. Notes: `docs/AMRITVELA.md`. Tests: `npm run test:amritvela` (12).
+
 ## Cleanup (`feature/cleanup`)
 
 Housekeeping with no change in behaviour. Every feature stays off by default; no Gurbani, Punjabi, Hindi or calendar text changed.

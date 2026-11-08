@@ -425,6 +425,7 @@ function runOtherTests() {
   ok(!r.j.mvpOn.includes('feat_familytree') && r.j.configFields.some((f) => f.key === 'feat_familytree' && f.options.join() === 'on,off'), 'family tree switch is listed for /admin and is not an MVP switch');
   ok(!r.j.mvpOn.includes('feat_affirmations') && r.j.configFields.some((f) => f.key === 'feat_affirmations' && f.options.join() === 'on,off'), 'Positive Words switch is listed for /admin and is off by default');
   ok(!r.j.mvpOn.includes('feat_voice') && r.j.configFields.some((f) => f.key === 'feat_voice' && f.options.join() === 'on,off'), 'Voice Tutor switch is listed for /admin and is off by default');
+  ok(!r.j.mvpOn.includes('feat_amritvela') && r.j.configFields.some((f) => f.key === 'feat_amritvela' && f.options.join() === 'on,off'), 'Amritvela Trust switch is listed for /admin and is off by default');
   r = await j('GET', '/api/admin/stats', null, t); const seedGurus = r.j.counts && r.j.counts.gurus;
   ok(r.s === 200 && typeof r.j.version === 'number' && seedGurus > 0, 'stats returns counts and version');
   r = await j('GET', '/api/admin/stats'); ok(r.s === 401, 'stats needs auth');
