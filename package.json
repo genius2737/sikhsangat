@@ -40,6 +40,7 @@
     "test:vyakhya": "node backend/vyakhya.test.js && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/vyakhya/logic.test.mjs",
     "seed:vyakhya": "node backend/scripts/seed-vyakhya.js",
     "test:artists": "node backend/artists.test.js && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/library/artists.test.mjs",
+    "test:kirtan-sync": "node backend/kirtan-sync.test.js && node scripts/kirtan-sync/kirtan-sync.test.cjs && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/library/kirtansync.test.mjs",
     "test:smoke": "node scripts/smoke-web.mjs"
   },
   "dependencies": {

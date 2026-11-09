@@ -16,7 +16,8 @@ const TICK_MS = 100;
 const USER_SCROLL_PAUSE_MS = 5000;
 
 // The player reports the time every 500 ms; in between it is estimated from the clock so the highlight moves smoothly.
-function usePlaybackTime(reported: number, playing: boolean) {
+// Also used by the kirtan line view (KirtanLines.tsx).
+export function usePlaybackTime(reported: number, playing: boolean) {
   const anchor = useRef({ pos: reported, at: Date.now() });
   const [, tick] = useState(0);
   if (anchor.current.pos !== reported) anchor.current = { pos: reported, at: Date.now() };

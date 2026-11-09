@@ -6,7 +6,8 @@ import {
   type LibraryAlbum, type LibraryArtist, type LibraryHeading, type LibraryTrack,
 } from './logic';
 import { parseWords, type WordTimings } from './wordsync';
-import { HttpError, getJson, wordsPath } from './api';
+import { parseKirtanLines, type KirtanTimings } from './kirtansync';
+import { HttpError, getJson, linesPath, wordsPath } from './api';
 import { dropSavedWords, keepWords, readSavedWords } from './offline';
 
 // loading: first answer pending. offline: no connection (or no server in this build). error: the server answered badly.
@@ -130,6 +131,26 @@ export function useWords(id: string | null): WordTimings | null {
         if (live) setTm(null);
         dropSavedWords(id);
       },
+    );
+    return () => { live = false; };
+  }, [id]);
+  return tm;
+}
+
+// Kirtan line timings for the track that is playing (null: none, which is most tracks). Kept for the session; a 404
+// (no file, not graded A or B, or hidden in the dashboard) is kept too, so the next play does not ask again. No
+// connection is not kept. Either way the player simply shows no lines.
+const linesCache = new Map<string, KirtanTimings | null>();
+export function useKirtanLines(id: string | null): KirtanTimings | null {
+  const [tm, setTm] = useState<KirtanTimings | null>(() => (id && linesCache.get(id)) || null);
+  useEffect(() => {
+    if (!id) { setTm(null); return; }
+    if (linesCache.has(id)) { setTm(linesCache.get(id) ?? null); return; }
+    let live = true;
+    setTm(null);
+    getJson(linesPath(id)).then(
+      (raw) => { const v = parseKirtanLines(raw, id); linesCache.set(id, v); if (live) setTm(v); },
+      (e) => { if (e instanceof HttpError && e.status === 404) linesCache.set(id, null); },
     );
     return () => { live = false; };
   }, [id]);

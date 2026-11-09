@@ -1,0 +1,28 @@
+{
+  "note": "Test data for npm run test:kirtan-sync. Placeholder Punjabi words in the shape of a shabad (a heading, stanzas with numbers, a rahao), not Gurbani. Line ids, Ang and line numbers are made up.",
+  "shabad": 9001,
+  "lines": [
+    { "id": 900101, "shabad": 9001, "ang": 1, "line": 1, "gur": "ਰਾਗੁ ਟੈਸਟ ਮਹਲਾ ੫ ॥" },
+    { "id": 900102, "shabad": 9001, "ang": 1, "line": 2, "gur": "ਕਮਲ ਨਗਰ ਸੜਕ ਪਹਾੜ ਦਰਿਆ ॥" },
+    { "id": 900103, "shabad": 9001, "ang": 1, "line": 2, "gur": "ਬਾਗ ਫੁੱਲ ਪੱਤਾ ਟਾਹਣੀ ਜੜ੍ਹ ॥੧॥" },
+    { "id": 900104, "shabad": 9001, "ang": 1, "line": 3, "gur": "ਮੇਜ ਕੁਰਸੀ ਖਿੜਕੀ ਬੂਹਾ ॥" },
+    { "id": 900105, "shabad": 9001, "ang": 1, "line": 3, "gur": "ਚਾਨਣ ਤਾਰਾ ਬੱਦਲ ਮੀਂਹ ਹਵਾ ॥੧॥ ਰਹਾਉ ॥" },
+    { "id": 900106, "shabad": 9001, "ang": 1, "line": 4, "gur": "ਗੱਡੀ ਰੇਲ ਜਹਾਜ ਬੇੜੀ ॥" },
+    { "id": 900107, "shabad": 9001, "ang": 1, "line": 4, "gur": "ਸੋਨਾ ਚਾਂਦੀ ਤਾਂਬਾ ਲੋਹਾ ਪਿੱਤਲ ॥੨॥" },
+    { "id": 900108, "shabad": 9001, "ang": 1, "line": 5, "gur": "ਦੁੱਧ ਦਹੀਂ ਮੱਖਣ ਲੱਸੀ ॥" },
+    { "id": 900109, "shabad": 9001, "ang": 1, "line": 5, "gur": "ਪੁਸਤਕ ਕਲਮ ਸਿਆਹੀ ਕਾਗਜ ॥੩॥੧॥" }
+  ],
+  "other": {
+    "note": "An unrelated placeholder text, used as the wrong shabad and the control.",
+    "lines": [
+      { "id": 900201, "shabad": 9002, "ang": 2, "line": 1, "gur": "ਹਾਥੀ ਘੋੜਾ ਊਠ ਬੱਕਰੀ ॥" },
+      { "id": 900202, "shabad": 9002, "ang": 2, "line": 1, "gur": "ਸ਼ੇਰ ਚੀਤਾ ਹਿਰਨ ਖਰਗੋਸ਼ ॥੧॥" },
+      { "id": 900203, "shabad": 9002, "ang": 2, "line": 2, "gur": "ਮੋਰ ਕਬੂਤਰ ਤੋਤਾ ਕੋਇਲ ॥੧॥ ਰਹਾਉ ॥" }
+    ]
+  },
+  "sung": {
+    "note": "The order the synthetic recording sings (indexes into the singable lines, heading left out), with seconds of music before each line.",
+    "order": [3, 3, 2, 3, 0, 1, 3, 3, 4, 5, 3, 3],
+    "music": [6, 3, 3, 3, 4, 3, 5, 3, 4, 3, 5, 3]
+  }
+}

@@ -8,6 +8,7 @@ import { useListen, SEEK_SECONDS } from './PlayerProvider';
 import { useNow } from './hooks';
 import SeekBar from './SeekBar';
 import SyncedText from '@/library/SyncedText';
+import KirtanLines from '@/library/KirtanLines';
 import { SLEEP_MINUTES, formatRemaining, friendlyError, isRecording, phaseLabel, subtitle } from './logic';
 
 
@@ -83,6 +84,7 @@ export default function NowPlaying() {
       {phase === 'error' && item.page ? <Button title="Open original page" tone="ghost" icon="open-outline" onPress={() => Linking.openURL(item.page!).catch(() => {})} style={{ marginTop: 8 }} /> : null}
       {(item.kind === 'library' || item.kind === 'vyakhya') && item.credit ? <Text style={[type.small, { color: t.onNavySub, marginTop: 12 }]}>{item.credit}</Text> : null}
       {item.kind === 'library' ? <SyncedText /> : null}
+      {item.kind === 'library' ? <KirtanLines /> : null}
 
       <View style={{ marginTop: 18, borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.12)', paddingTop: 14 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 10 }}>

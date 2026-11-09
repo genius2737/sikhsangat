@@ -2,6 +2,7 @@
 // Public API:  GET /api/content, GET /api/version, GET /api/:collection
 //              GET /api/library/headings, /api/library/artists, /api/library/albums, /api/library/tracks, /api/library/track/:id,
 //              GET /api/library/track/:id/words (word timings, 404 when there are none),
+//              GET /api/library/track/:id/lines (kirtan line timings, grade A or B and deployable only; 404 otherwise),
 //              GET /api/library/bani/:baniId/tracks (tracks with word timings for one BaniDB bani, for the reader)
 //              GET /api/pothi/shabad/:id/tracks (Kirtan Pothi: tracks attached to a Shabad, and suggested ones)
 //              GET /api/vyakhya (Vyakhya: katha links with speaker and source credit; hidden rows and sources left out)
@@ -17,6 +18,7 @@ const path = require('path');
 const crypto = require('crypto');
 const zlib = require('zlib');
 const { MAX_PAGE, applySetting, baniIdOf, buildIndex, checkLibrary, checkWords, cleanSettings, wordsSummary } = require('./library');
+const { checkKirtanLines, isKirtanFile, kirtanSummary, servable } = require('./kirtanlines');
 const harmonium = require('./harmonium');
 const pothi = require('./pothi');
 const accounts = require('./accounts');
@@ -311,19 +313,27 @@ function saveLibrarySetting(change) {
 }
 // Word timings: DATA_DIR/wordsync/<id>.json, written by the alignment job. Each file is checked when it changes; a bad
 // one is logged and treated as missing, so the app simply shows no highlight.
+// Kirtan line timings (kind "kirtan", backend/kirtanlines.js) live in the same folder; they are never word timings.
 const wordsDir = path.join(DATA_DIR, 'wordsync');
 const wordsCache = new Map();
-function trackWords(id) {
+function timingsFile(id) {
   if (!/^[0-9a-f]{12}$/.test(id)) return null;
   const f = path.join(wordsDir, id + '.json'), m = mtimeOf(f);
   if (!m) { wordsCache.delete(id); return null; }
   const c = wordsCache.get(id);
-  if (c && c.m === m) return c.data;
-  let data = null, error = '';
-  try { data = checkWords(JSON.parse(fs.readFileSync(f, 'utf8')), id); } catch (e) { error = e.message; console.error(`wordsync/${id}.json not loaded:`, e.message); }
-  wordsCache.set(id, { m, data, error });
-  return data;
+  if (c && c.m === m) return c;
+  let data = null, kirtan = null, error = '';
+  try {
+    const raw = JSON.parse(fs.readFileSync(f, 'utf8'));
+    if (isKirtanFile(raw)) kirtan = checkKirtanLines(raw, id); else data = checkWords(raw, id);
+  } catch (e) { error = e.message; console.error(`wordsync/${id}.json not loaded:`, e.message); }
+  const entry = { m, data, kirtan, error };
+  wordsCache.set(id, entry);
+  return entry;
 }
+const trackWords = (id) => { const c = timingsFile(id); return c ? c.data : null; };
+// Kirtan line timings the app may show: graded A or B and deployable (the deploy script copies nothing else).
+const trackLines = (id) => { const c = timingsFile(id); return c && servable(c.kirtan) ? c.kirtan : null; };
 const wordsFiles = () => { try { return fs.readdirSync(wordsDir).filter((n) => /^[0-9a-f]{12}\.json$/.test(n)).map((n) => n.slice(0, 12)); } catch { return []; } };
 // The reader's audio bar: approved tracks whose timings follow this bani, are valid and are not hidden in the dashboard.
 function baniTracks(index, baniId) {
@@ -341,9 +351,10 @@ function wordsAdmin() {
   const tracks = new Map(((lib.data && lib.data.tracks) || []).map((t) => [t.id, t]));
   const hidden = librarySettings().words;
   return files.map((id) => {
-    const w = trackWords(id), t = tracks.get(id);
+    const c = timingsFile(id) || {}, t = tracks.get(id);
     const base = { id, title: t ? t.title : '', artist: t ? t.artist : '', inLibrary: !!t, hidden: hidden[id] === false };
-    return w ? { ...base, ...wordsSummary(w) } : { ...base, error: (wordsCache.get(id) || {}).error || 'not readable' };
+    if (c.kirtan) return { ...base, ...kirtanSummary(c.kirtan) };
+    return c.data ? { ...base, ...wordsSummary(c.data) } : { ...base, error: c.error || 'not readable' };
   }).sort((a, b) => a.title.localeCompare(b.title) || a.id.localeCompare(b.id));
 }
 // Library answers are cached by the phone for a minute, revalidated with an ETag and gzipped when the phone accepts it.
@@ -364,6 +375,7 @@ function sendCached(req, res, obj) {
 //   /api/library/tracks?heading=&artist=&album=&q=&offset=&limit=   50 at most per page
 //   /api/library/track/:id                one track
 //   /api/library/track/:id/words          its word timings (hidden in the dashboard, missing or invalid: 404)
+//   /api/library/track/:id/lines          its kirtan line timings (also 404 unless graded A or B and deployable)
 //   /api/library/bani/:baniId/tracks      [{ id, title, artist, audioUrl, credit }] with timings for that BaniDB bani ([] when none)
 function libraryRoute(req, res, parts, url) {
   if (loadConfig().feat_library === 'off') return send(res, 404, { error: 'The library is turned off' });
@@ -373,6 +385,10 @@ function libraryRoute(req, res, parts, url) {
   if (parts.length === 5 && parts[2] === 'track' && parts[4] === 'words') {
     const w = index && index.track(parts[3]) && librarySettings().words[parts[3]] !== false ? trackWords(parts[3]) : null;
     return w ? sendCached(req, res, w) : send(res, 404, { error: 'No word timings for this track' });
+  }
+  if (parts.length === 5 && parts[2] === 'track' && parts[4] === 'lines') {
+    const k = index && index.track(parts[3]) && librarySettings().words[parts[3]] !== false ? trackLines(parts[3]) : null;
+    return k ? sendCached(req, res, k) : send(res, 404, { error: 'No kirtan line timings for this track' });
   }
   if (parts.length === 5 && parts[2] === 'bani' && parts[4] === 'tracks') {
     if (!/^[1-9]\d{0,3}$/.test(parts[3])) return send(res, 400, { error: 'baniId must be a BaniDB bani number', field: 'baniId' });

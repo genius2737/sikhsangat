@@ -1,5 +1,9 @@
 # Changelog
 
+## Kirtan sync (`feature/kirtan-sync`)
+
+Kirtan and Shabad tracks in the Library can show the line being sung in Gurmukhi, lit in time with the audio, with the next line smaller, a Show lines switch and a text size control; tracks without a timing file play as before. Timings are made on the PC by a line-level alignment that allows lines to repeat and be skipped (`scripts/kirtan-sync/`, batch, status and deploy scripts in `C:\SGGS_Work\wordsync`), graded A, B or C, and only A or B deployable files are copied, never over a paath timing file. Sample of 10 tracks: A 3, B 1, C 6. Notes: `docs/KIRTAN-SYNC.md`. Tests: `npm run test:kirtan-sync`.
+
 ## Artists (`feature/artists`)
 
 Every Library track shows who sang or read it: under the title in lists, in the player, the Reader and the Kirtan Pothi bars, with Unknown artist shown quietly when nobody is named (the track is never hidden). The artist is filled automatically only from what SikhLive.com states (listing, file name, title, link folder), with a source note, and can be edited per track or in bulk in the dashboard, along with a Gurmukhi spelling and an author (writers of Guru Granth Sahib only). There is a new Artists card in the Library, and an All tracks row on each artist's page. On the owner's 4,779 tracks: 4,674 with an artist, 105 without. Notes: `docs/ARTISTS.md`. Tests: `npm run test:artists`.
