@@ -18,6 +18,8 @@ export type ListenItem = {
   license: string;
   page?: string; // library: the track's page on SikhLive.com, offered when the link is dead (vyakhya: the source's site)
   credit?: string; // library: "Source: SikhLive.com" (vyakhya: the speaker and source)
+  artistGurmukhi?: string; // library: the artist's Gurmukhi spelling, when the app owner added one
+  author?: string; // library: whose bani it is (single Shabads only)
 };
 
 export const ALL = 'All';
@@ -44,7 +46,10 @@ export function toItems(kind: ListenKind, rows: unknown): ListenItem[] {
 }
 
 // One line under the title: artist · theme for kirtan (artist · album for the library), the admin's note for radio.
-export const subtitle = (it: ListenItem) => (it.kind === 'radio' ? it.note || 'Live radio' : [it.artist, it.theme].filter(Boolean).join(' · ') || (it.kind === 'library' ? 'Library' : 'Kirtan'));
+// A library track with no known artist says so quietly ("Unknown artist") rather than leaving the line blank.
+export const subtitle = (it: ListenItem) => (it.kind === 'radio' ? it.note || 'Live radio'
+  : it.kind === 'library' ? [it.artist || 'Unknown artist', it.theme].filter(Boolean).join(' · ')
+  : [it.artist, it.theme].filter(Boolean).join(' · ') || 'Kirtan');
 
 // Distinct non-empty values, sorted, for the filter pills.
 export const facet = (items: ListenItem[], field: 'theme' | 'artist') =>

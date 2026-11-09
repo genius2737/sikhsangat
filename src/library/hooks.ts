@@ -41,10 +41,11 @@ function useGet<T>(path: string | null, parse: (raw: unknown) => T, empty: T) {
   return { data, load, reload };
 }
 
-const parseAlbumPage = (raw: unknown) => ({ artist: String((raw as { artist?: unknown } | null | undefined)?.artist ?? ''), albums: parseAlbums(raw) });
+const field = (raw: unknown, k: 'artist' | 'gurmukhi') => { const v = (raw as Record<string, unknown> | null | undefined)?.[k]; return typeof v === 'string' ? v.trim() : ''; };
+const parseAlbumPage = (raw: unknown) => ({ artist: field(raw, 'artist'), gurmukhi: field(raw, 'gurmukhi'), albums: parseAlbums(raw) });
 const NO_HEADINGS: LibraryHeading[] = [];
 const NO_ARTISTS: LibraryArtist[] = [];
-const NO_ALBUMS = { artist: '', albums: [] as LibraryAlbum[] };
+const NO_ALBUMS = { artist: '', gurmukhi: '', albums: [] as LibraryAlbum[] };
 
 export const useHeadings = () => useGet('headings', parseHeadings, NO_HEADINGS);
 export const useArtists = (heading: string) => useGet(`artists?heading=${encodeURIComponent(heading)}`, parseArtists, NO_ARTISTS);

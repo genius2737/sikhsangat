@@ -1,4 +1,5 @@
 // One album's tracks, 50 at a time. Playing a track queues the album for next/previous.
+// With all=1 (the artist screen's "All tracks" row): every track by the artist, in every album.
 import React from 'react';
 import { FlatList, Text } from 'react-native';
 import { Stack, useLocalSearchParams } from 'expo-router';
@@ -11,8 +12,9 @@ export default function Album() {
   const t = useTheme();
   const enabled = useLibraryOn();
   const list = useListStyle();
-  const { artist = '', name = '', album = '', heading = '' } = useLocalSearchParams<{ artist: string; name?: string; album: string; heading?: string }>();
-  const tracks = useTracks({ artist: String(artist), album: String(album), heading: String(heading) }, enabled);
+  const { artist = '', name = '', album = '', heading = '', all = '' } = useLocalSearchParams<{ artist: string; name?: string; album: string; heading?: string; all?: string }>();
+  const every = String(all) === '1';
+  const tracks = useTracks({ artist: String(artist), album: every ? null : String(album), heading: String(heading) }, enabled);
   if (!enabled) return <FlatList {...list} data={[]} renderItem={null} ListHeaderComponent={<LibraryOff />} />;
   return (
     <>
@@ -26,7 +28,7 @@ export default function Album() {
         )}
         ListHeaderComponent={
           <LibraryHeader>
-            <Text accessibilityRole="header" style={[type.title, { color: t.ink }]}>{albumLabel(String(album))}</Text>
+            <Text accessibilityRole="header" style={[type.title, { color: t.ink }]}>{every ? 'All tracks' : albumLabel(String(album))}</Text>
             <Text style={[type.label, { color: t.sub, marginTop: 4, marginBottom: 12 }]}>
               {String(name)}{tracks.load === 'ready' ? ` - ${plural(tracks.total, 'track')}` : ''}
             </Text>

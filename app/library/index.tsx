@@ -46,6 +46,8 @@ export default function Library() {
     name: h.name, detail: plural(h.count, 'track'), icon: ICONS[h.name] ?? 'musical-notes',
     go: () => router.push({ pathname: '/library/artists', params: { heading: h.name } }),
   }));
+  // Every artist across all headings, with track counts (Unknown artist last).
+  if (headings.data.length) cards.push({ name: 'Artists', detail: 'Who sings and reads', icon: 'people', go: () => router.push('/library/artists') });
   if (off.supported && off.saved.length) cards.push({ name: 'Saved for offline', detail: plural(off.saved.length, 'track'), icon: 'download', go: () => router.push('/library/saved') });
 
   const header = (

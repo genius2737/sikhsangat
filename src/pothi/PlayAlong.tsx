@@ -12,7 +12,7 @@ import { useInlinePlayer } from '@/listen/placement';
 import SeekBar from '@/listen/SeekBar';
 import { useWords } from '@/library/hooks';
 import { useOffline } from '@/library/offline';
-import { toListenItem, type LibraryTrack } from '@/library/logic';
+import { artistName, artistSpoken, toListenItem, type LibraryTrack } from '@/library/logic';
 import { estimateTime, matchVerses, readerFocus } from '@/library/wordsync';
 import { pickTrack, type PothiShabad, type PothiTrack } from './logic';
 import { fetchTracks } from './api';
@@ -27,7 +27,7 @@ export type PlayAlong = {
   focus: number; // line being sung, -1 for none
 };
 
-const asLibrary = (t: PothiTrack): LibraryTrack => ({ id: t.id, title: t.title, artist: t.artist, artistId: '', album: '', heading: '', url: t.url, page: t.page, credit: t.credit, license: t.license });
+const asLibrary = (t: PothiTrack): LibraryTrack => ({ id: t.id, title: t.title, artist: t.artist, artistId: '', album: '', heading: '', url: t.url, page: t.page, credit: t.credit, license: t.license, artistGurmukhi: '', artistSource: '', author: '' });
 
 export function usePlayAlong(shabad: PothiShabad | null): PlayAlong {
   const { on } = useContent();
@@ -92,10 +92,10 @@ export function KirtanBar({ pa, t, onPlay }: { pa: PlayAlong; t: Palette; onPlay
                 onPress={() => pa.pick(x.id)}
                 accessibilityRole="button"
                 accessibilityState={{ selected: sel }}
-                accessibilityLabel={`${x.attached ? '' : `${S.suggested}: `}${x.title}${x.artist ? ` by ${x.artist}` : ''}`}
+                accessibilityLabel={`${x.attached ? '' : `${S.suggested}: `}${x.title}, ${artistSpoken(x.artist)}`}
                 style={({ pressed }) => ({ minHeight: MIN_TOUCH, paddingHorizontal: 14, borderRadius: 999, justifyContent: 'center', borderWidth: 1, borderColor: sel ? t.accent : t.onNavySub, backgroundColor: sel ? t.accent : 'transparent', opacity: pressed ? 0.85 : 1 })}
               >
-                <Text style={[type.label, { color: sel ? t.onAccent : t.onNavy }]} numberOfLines={1}>{x.attached ? '' : `${S.suggested} · `}{x.title}{x.artist ? ` · ${x.artist}` : ''}</Text>
+                <Text style={[type.label, { color: sel ? t.onAccent : t.onNavy }]} numberOfLines={1}>{x.attached ? '' : `${S.suggested} · `}{x.title} · {artistName(x.artist)}</Text>
               </Pressable>
             );
           })}
@@ -121,7 +121,7 @@ export function KirtanBar({ pa, t, onPlay }: { pa: PlayAlong; t: Palette; onPlay
         </View>
       </View>
       <Text style={[type.small, { color: t.onNavySub, marginTop: 2 }]} numberOfLines={2}>
-        {track.attached ? '' : `${S.suggestedHelp} `}{track.credit}{pa.synced ? ` · ${S.follows}` : ''}
+        {track.attached ? '' : `${S.suggestedHelp} `}{artistName(track.artist)} · {track.credit}{pa.synced ? ` · ${S.follows}` : ''}
       </Text>
     </View>
   );

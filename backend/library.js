@@ -3,6 +3,7 @@
 const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
+const artists = require('./artists');
 
 const FORMAT = 'sangat-saathi-library';
 // The order headings are shown in the app. Unknown headings go after these, sorted.
@@ -307,26 +308,35 @@ function applySetting(settings, { kind, name, value } = {}) {
 const slug = (s) => squash(s).toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60) || 'artist';
 const MAX_PAGE = 50;
 
-// Built once per (library, settings) pair. Public views only ever see approved tracks.
-function buildIndex(lib, settings = EMPTY_SETTINGS) {
+// Built once per (library, settings, credits) set. Public views only ever see approved tracks.
+// artist is the checked name from artists.js ('' when not known: the app shows "Unknown artist"); listedAs keeps the
+// SikhLive.com listing name, which search still matches and older artist switches still use.
+function buildIndex(lib, settings = EMPTY_SETTINGS, credits = {}) {
   const st = cleanSettings(settings);
-  const ids = new Map(); const used = new Set();
+  const ids = new Map(); const used = new Set([artists.UNKNOWN_ID]);
   const artistId = (name) => {
+    if (!name) return artists.UNKNOWN_ID;
     if (!ids.has(name)) { let id = slug(name); for (let n = 2; used.has(id); n++) id = `${slug(name)}-${n}`; used.add(id); ids.set(name, id); }
     return ids.get(name);
   };
-  const all = lib.tracks.map((t) => {
-    const on = st.artists[t.artist] ?? st.headings[t.heading] ?? t.approved;
-    return { ...t, artistId: artistId(t.artist), license: st.licences[t.credit] || t.license, on, hay: `${t.title} ${t.artist} ${t.album}`.toLowerCase() };
+  const resolved = artists.resolveAll(lib.tracks, credits, { tidy: tidyArtist });
+  const all = lib.tracks.map((t, i) => {
+    const c = resolved[i];
+    const on = (c.artist ? st.artists[c.artist] : undefined) ?? st.artists[t.artist] ?? st.headings[t.heading] ?? t.approved;
+    return { ...t, listedAs: t.artist, artist: c.artist, artistGurmukhi: c.artistGurmukhi, artistSource: c.artistSource, author: c.author, edited: c.edited,
+      artistId: artistId(c.artist), license: st.licences[t.credit] || t.license, on, hay: `${t.title} ${c.artist} ${t.artist} ${t.album} ${c.author}`.toLowerCase() };
   });
   const shown = all.filter((t) => t.on);
   const byId = new Map(shown.map((t) => [t.id, t]));
   const nameOf = new Map([...ids].map(([n, id]) => [id, n]));
   const hi = (h) => { const n = HEADINGS.indexOf(h); return n < 0 ? HEADINGS.length : n; };
   const count = (list, key) => { const m = new Map(); for (const t of list) m.set(key(t), (m.get(key(t)) || 0) + 1); return m; };
-  const pub = (t) => ({ id: t.id, title: t.title, artist: t.artist, artistId: t.artistId, album: t.album, heading: t.heading, url: t.url, page: t.page, credit: t.credit, license: t.license });
+  const pub = (t) => ({ id: t.id, title: t.title, artist: t.artist, artistGurmukhi: t.artistGurmukhi, artistSource: t.artistSource, author: t.author, artistId: t.artistId,
+    album: t.album, heading: t.heading, url: t.url, page: t.page, credit: t.credit, license: t.license });
   // artist accepts the id from /artists or the exact name.
-  const matchArtist = (a) => (t) => t.artistId === a || t.artist === a;
+  const matchArtist = (a) => (t) => t.artistId === a || (!!t.artist && t.artist === a);
+  // Unknown artist goes last; the rest by name.
+  const byName = (a, b) => (!a.name) - (!b.name) || a.name.localeCompare(b.name);
 
   return {
     version: lib.importedAt || '',
@@ -334,16 +344,20 @@ function buildIndex(lib, settings = EMPTY_SETTINGS) {
     headings() {
       return [...count(shown, (t) => t.heading)].map(([name, n]) => ({ name, count: n })).sort((a, b) => hi(a.name) - hi(b.name) || a.name.localeCompare(b.name));
     },
+    // name '' (id "unknown-artist") holds the tracks with no known artist.
     artists({ heading = '' } = {}) {
       const list = shown.filter((t) => !heading || t.heading === heading);
-      const albums = new Map();
-      for (const t of list) { const s = albums.get(t.artist) || new Set(); s.add(t.album); albums.set(t.artist, s); }
-      return [...count(list, (t) => t.artist)].map(([name, n]) => ({ id: ids.get(name), name, count: n, albums: albums.get(name).size }))
-        .sort((a, b) => a.name.localeCompare(b.name));
+      const albums = new Map(); const gurmukhi = new Map();
+      for (const t of list) {
+        const s = albums.get(t.artist) || new Set(); s.add(t.album); albums.set(t.artist, s);
+        if (t.artistGurmukhi && !gurmukhi.has(t.artist)) gurmukhi.set(t.artist, t.artistGurmukhi);
+      }
+      return [...count(list, (t) => t.artist)].map(([name, n]) => ({ id: artistId(name), name, gurmukhi: gurmukhi.get(name) || '', count: n, albums: albums.get(name).size }))
+        .sort(byName);
     },
     albums({ artist = '', heading = '' } = {}) {
       const list = shown.filter((t) => matchArtist(artist)(t) && (!heading || t.heading === heading));
-      return { artist: list[0] ? list[0].artist : nameOf.get(artist) || '', albums: [...count(list, (t) => t.album)].map(([name, n]) => ({ name, count: n })) };
+      return { artist: list[0] ? list[0].artist : nameOf.get(artist) || '', gurmukhi: (list.find((t) => t.artistGurmukhi) || {}).artistGurmukhi || '', albums: [...count(list, (t) => t.album)].map(([name, n]) => ({ name, count: n })) };
     },
     // Every word of q must appear in the title, artist or album. With q, best first: the whole phrase in the title, then
     // words that start a word in the title ("jap ji" finds "Jap Ji Sahib" before "Japatman"); ties keep the library order.
@@ -372,10 +386,17 @@ function buildIndex(lib, settings = EMPTY_SETTINGS) {
         count: all.length, shown: shown.length, importedAt: lib.importedAt || '', settings: st,
         headings: [...group((t) => t.heading)].map(([name, g]) => ({ name, total: g.total, shown: g.shown, defaultOn: !OFF_BY_DEFAULT.includes(name), override: st.headings[name] ?? null }))
           .sort((a, b) => hi(a.name) - hi(b.name) || a.name.localeCompare(b.name)),
-        artists: [...group((t) => t.artist)].map(([name, g]) => ({ name, headings: [...g.headings], total: g.total, shown: g.shown, override: st.artists[name] ?? null }))
+        artists: [...group((t) => t.artist)].filter(([name]) => name).map(([name, g]) => ({ name, headings: [...g.headings], total: g.total, shown: g.shown, override: st.artists[name] ?? null }))
           .sort((a, b) => a.name.localeCompare(b.name)),
         sources: [...sources].map(([credit, s]) => ({ credit, count: s.count, imported: s.imported, note: st.licences[credit] || '' })),
+        unknownArtist: all.filter((t) => !t.artist).length,
       };
+    },
+    // Dashboard, Artists card: every track with the artist the app shows, where it came from and the listing name.
+    credits() {
+      const tracks = all.map((t) => ({ id: t.id, title: t.title, heading: t.heading, album: t.album, listedAs: t.listedAs, artist: t.artist,
+        artistGurmukhi: t.artistGurmukhi, artistSource: t.artistSource, author: t.author, edited: t.edited, shown: t.on }));
+      return { ...artists.summary(tracks), shownWithoutArtist: tracks.filter((t) => t.shown && !t.artist).length, writers: artists.SGGS_WRITERS, tracks };
     },
   };
 }

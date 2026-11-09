@@ -9,7 +9,7 @@ import { useListen } from '@/listen/PlayerProvider';
 import { phaseLabel } from '@/listen/logic';
 import { useMiniPlayerSpace } from '@/listen/placement';
 import { useContent } from '@/content';
-import { toListenItem, type LibraryTrack } from './logic';
+import { UNKNOWN_ARTIST, artistSpoken, authorLine, toListenItem, type LibraryTrack } from './logic';
 import { deleteOffline, saveForOffline, useOffline } from './offline';
 import type { Load } from './hooks';
 
@@ -58,17 +58,24 @@ export function TrackRow({ track, queue, index, first, last, showArtist = true }
       { text: 'Cancel', style: 'cancel' }, { text: 'Delete', style: 'destructive', onPress: go },
     ]);
   };
-  const sub = [state, showArtist ? track.artist : '', file ? 'Saved for offline' : off.hasFailed(track.id) ? "Couldn't save" : ''].filter(Boolean).join(' - ');
+  const sub = [state, authorLine(track.author), file ? 'Saved for offline' : off.hasFailed(track.id) ? "Couldn't save" : ''].filter(Boolean).join(' - ');
+  // Artist under the title (Unknown artist quietly, in the small grey line); the source credit stays below, smaller.
+  const spoken = [showArtist ? artistSpoken(track.artist) : '', track.author ? `bani of ${track.author}` : ''].filter(Boolean).join(', ');
   return (
     <View style={frame(t, first, last)}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, paddingLeft: 16, paddingRight: 6, paddingVertical: 8 }}>
         <Pressable
           onPress={start}
           accessibilityRole="button"
-          accessibilityLabel={`${active ? 'Pause' : 'Play'} ${track.title}${showArtist && track.artist ? `, ${track.artist}` : ''}`}
+          accessibilityLabel={`${active ? 'Pause' : 'Play'} ${track.title}${spoken ? `, ${spoken}` : ''}`}
           style={({ pressed }) => ({ flex: 1, minHeight: MIN_TOUCH, justifyContent: 'center', opacity: pressed ? 0.7 : 1 })}
         >
           <Text numberOfLines={2} style={[type.label, { color: t.ink, fontSize: 16 }]}>{track.title}</Text>
+          {showArtist ? (
+            track.artist
+              ? <Text numberOfLines={1} style={[type.body, { color: t.ink, fontSize: 14, lineHeight: 20 }]}>{track.artist}{track.artistGurmukhi ? <Text style={{ fontFamily: fonts.gurmukhi, color: t.sub }}>{` · ${track.artistGurmukhi}`}</Text> : null}</Text>
+              : <Text numberOfLines={1} style={[type.small, { color: t.sub }]}>{UNKNOWN_ARTIST}</Text>
+          ) : null}
           {sub ? <Text numberOfLines={1} style={[type.small, { color: isCurrent && phase === 'error' ? t.icon : t.sub }]}>{sub}</Text> : null}
         </Pressable>
         {off.supported ? (

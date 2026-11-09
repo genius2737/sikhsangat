@@ -275,9 +275,10 @@ function runOtherTests() {
     r = await j('GET', '/api/library/headings');
     ok(r.s === 200 && r.j.headings.map((h) => h.name).join() === 'Kirtan and Shabads,Nitnem and Paths,Katha and Vichar' && r.j.headings[0].count === 5, 'headings: approved only, with counts, in order');
     r = await j('GET', '/api/library/artists?heading=Kirtan%20and%20Shabads'); const kArtists = r.j.artists;
-    ok(r.s === 200 && kArtists.map((a) => a.name).join() === 'Harjinder Singh,Ravinder Singh (Hazoori Ragi Sri Darbar Sahib Amritsar),X' && kArtists[0].albums === 2 && kArtists[0].count === 2, 'artists for a heading with track and album counts');
+    // The X/Y row's file is '01 - Harjinder Singh - Dhan Guru', so its artist is Harjinder Singh, not the listing's X (backend/artists.js).
+    ok(r.s === 200 && kArtists.map((a) => a.name).join() === 'Harjinder Singh,Ravinder Singh (Hazoori Ragi Sri Darbar Sahib Amritsar)' && kArtists[0].albums === 3 && kArtists[0].count === 3, 'artists for a heading with track and album counts');
     r = await j('GET', '/api/library/artists'); ok(!r.j.artists.some((a) => a.name === 'Pop Singer'), 'artists list leaves out switched-off headings');
-    r = await j('GET', '/api/library/albums?artist=' + kArtists[0].id); ok(r.s === 200 && r.j.artist === 'Harjinder Singh' && r.j.albums.map((a) => a.name).join() === 'H1,H2', 'albums for an artist');
+    r = await j('GET', '/api/library/albums?artist=' + kArtists[0].id); ok(r.s === 200 && r.j.artist === 'Harjinder Singh' && r.j.albums.map((a) => a.name).join() === 'H1,H2,Y', 'albums for an artist');
     r = await j('GET', '/api/library/albums'); ok(r.s === 400 && r.j.field === 'artist', 'albums needs an artist');
 
     r = await j('GET', '/api/library/tracks?artist=giani-ji&album=Katha%20Series');
@@ -288,7 +289,8 @@ function runOtherTests() {
     for (const bad of ['offset=-1', 'offset=x', 'limit=0', 'limit=2.5']) { r = await j('GET', '/api/library/tracks?' + bad); ok(r.s === 400, `bad paging rejected: ${bad}`); }
     const tr = (await j('GET', '/api/library/tracks?q=asa')).j.tracks[0];
     ok(tr && tr.url === u('a1') && tr.page === 'https://sikhlive.com/a.htm' && tr.credit === 'Source: SikhLive.com' && tr.artistId && tr.album === 'Album A' && tr.license, 'a track carries link, source page, credit and licence note');
-    r = await j('GET', '/api/library/tracks?q=jap%20sahib'); ok(r.j.total === 1 && r.j.tracks[0].artist === 'Path Sahib', 'search matches every word in title, artist or album');
+    r = await j('GET', '/api/library/tracks?q=jap%20sahib'); // 'Path Sahib' is a category, not a reciter: the artist is unknown, and the listing name still finds the track.
+    ok(r.j.total === 1 && r.j.tracks[0].artist === '' && r.j.tracks[0].artistId === 'unknown-artist', 'search matches every word in title, artist or album');
     r = await j('GET', '/api/library/tracks?q=ravinder'); ok(r.j.total === 2, 'search finds tracks by artist');
     r = await j('GET', '/api/library/tracks?q=katha%20part&heading=Kirtan%20and%20Shabads'); ok(r.j.total === 0, 'search can be limited to a heading');
     r = await j('GET', '/api/library/tracks?q=quotes'); ok(r.j.total === 0, 'search leaves out switched-off headings');

@@ -14,7 +14,7 @@ import SeekBar from '@/listen/SeekBar';
 import type { Verse } from '@/api/banidb';
 import { useBaniTracks, useWords } from './hooks';
 import { useOffline } from './offline';
-import { savedBaniTracks, toListenItem, type LibraryTrack } from './logic';
+import { artistLine, artistName, artistSpoken, savedBaniTracks, toListenItem, type LibraryTrack } from './logic';
 import { estimateTime, matchVerses, readerFocus, readerWord } from './wordsync';
 
 const TICK_MS = 100;
@@ -87,7 +87,7 @@ export function ReaderAudioBar({ audio, onPlay }: { audio: ReaderAudio; onPlay: 
   const on = mine && (phase === 'playing' || busy);
   const failed = mine && phase === 'error';
   const several = tracks.length > 1;
-  const name = several ? `${track.title}${track.artist ? `, ${track.artist}` : ''}` : track.title;
+  const name = `${track.title}, ${artistSpoken(track.artist)}`;
   const press = () => {
     if (!on) onPlay();
     if (mine) toggle(); else play(toListenItem(track, off.fileFor(track.id)));
@@ -105,10 +105,10 @@ export function ReaderAudioBar({ audio, onPlay }: { audio: ReaderAudio; onPlay: 
                 onPress={() => audio.pick(x.id)}
                 accessibilityRole="button"
                 accessibilityState={{ selected: sel }}
-                accessibilityLabel={`Recording: ${x.title}${x.artist ? ` by ${x.artist}` : ''}${x.album && x.album !== x.title ? `, ${x.album}` : ''}`}
+                accessibilityLabel={`Recording: ${x.title}, ${artistSpoken(x.artist)}${x.album && x.album !== x.title ? `, ${x.album}` : ''}`}
                 style={({ pressed }) => ({ minHeight: MIN_TOUCH, paddingHorizontal: 14, borderRadius: 999, justifyContent: 'center', borderWidth: 1, borderColor: sel ? t.accent : t.onNavySub, backgroundColor: sel ? t.accent : 'transparent', opacity: pressed ? 0.85 : 1 })}
               >
-                <Text style={[type.label, { color: sel ? t.onAccent : t.onNavy }]} numberOfLines={1}>{x.artist ? `${x.artist} · ${x.title}` : x.title}</Text>
+                <Text style={[type.label, { color: sel ? t.onAccent : t.onNavy }]} numberOfLines={1}>{`${artistName(x.artist)} · ${x.title}`}</Text>
               </Pressable>
             );
           })}
@@ -133,7 +133,7 @@ export function ReaderAudioBar({ audio, onPlay }: { audio: ReaderAudio; onPlay: 
           )}
         </View>
       </View>
-      <Text style={[type.small, { color: t.onNavySub, marginTop: 2 }]} numberOfLines={1}>{track.credit}</Text>
+      <Text style={[type.small, { color: t.onNavySub, marginTop: 2 }]} numberOfLines={1}>{`${artistLine(track)} · ${track.credit}`}</Text>
     </View>
   );
 }

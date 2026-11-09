@@ -295,7 +295,7 @@ async function api(method, path, body) {
   const r = await fetch('/api' + path, { method, headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: 'Bearer ' + token } : {}) }, body: body === undefined ? undefined : JSON.stringify(body) });
   const j = await r.json().catch(() => ({}));
   if (r.status === 401 && path !== '/admin/login') { logout(); throw new Error('Session expired. Please sign in again.'); }
-  if (!r.ok) throw Object.assign(new Error(j.error || 'Request failed'), { field: j.field });
+  if (!r.ok) throw Object.assign(new Error(j.error || 'Request failed'), { field: j.field, errors: j.errors });
   return j;
 }
 let toastTimer;
@@ -457,10 +457,11 @@ async function renderCoverage() {
     ${c.unknownSource.length ? `<p class="hint" style="color:var(--danger);font-weight:600">${c.unknownSource.length} rows name a source that is not in Vyakhya: sources: ${esc(c.unknownSource.slice(0, 5).map((r) => r.source).join(', '))}.</p>` : ''}`;
 }
 // ---------- library (SikhLive.com: the list comes from scripts/import-library.js; switches and licence notes are set here) ----------
-const libView = { data: null, q: '' };
+const libView = { data: null, q: '', credits: null, cq: '', cmode: 'missing', cpage: 0, bulk: '', bulkErrors: [] };
 async function showLibrary() {
   current = '_library'; mark('_library');
   try { libView.data = await api('GET', '/admin/library'); } catch (e) { return toastErr(e); }
+  libView.credits = libView.data.count ? await api('GET', '/admin/library/credits').catch(() => null) : null;
   renderLibrary();
 }
 async function librarySet(kind, name, value) {
@@ -503,6 +504,7 @@ function renderLibrary() {
       ${artists.map(({ a, i }) => `<tr><td>${esc(a.name)}</td><td>${esc(a.headings.join(', '))}</td><td>${n(a.shown)} / ${n(a.total)}</td>${swCell('artist', a, i, a.shown > 0)}</tr>`).join('') || '<tr><td colspan="5">No artist matches.</td></tr>'}
       </tbody></table></div>
     </div>` : '<div class="card"><div class="empty"><h3>No library yet</h3>Run the import on the server (below).</div></div>'}
+    ${L.count ? artistsCard() : ''}
     ${wordsCard(L)}
     <div class="section">
       <h2>Update the library</h2>
@@ -516,6 +518,86 @@ function renderLibrary() {
   $$('#main [data-savelic]').forEach((el) => el.onclick = () => librarySet('licence', L.sources[Number(el.dataset.savelic)].credit, $(`#lic-${el.dataset.savelic}`).value));
   $$('#main input[data-words]').forEach((el) => el.onchange = () => librarySet('words', el.dataset.words, el.checked ? null : false));
   const lq = $('#libq'); if (lq) lq.oninput = (e) => { libView.q = e.target.value; renderLibrary(); const x = $('#libq'); x.focus(); x.setSelectionRange(x.value.length, x.value.length); };
+  wireArtists();
+}
+// ---------- artists: who sang or read each track (backend/artists.js, DATA_DIR/library-credits.json) ----------
+// The app shows the artist below. Automatic values come only from what SikhLive.com itself states; fill the gaps here.
+const CREDIT_PAGE = 50;
+function creditRows() {
+  const C = libView.credits; if (!C) return [];
+  const q = libView.cq.trim().toLowerCase();
+  return C.tracks.filter((x) => (libView.cmode === 'all' || !x.artist) && (!q || `${x.title} ${x.artist} ${x.listedAs} ${x.album} ${x.id}`.toLowerCase().includes(q)));
+}
+function artistsCard() {
+  const C = libView.credits;
+  if (!C) return '<div class="card section"><h2>Artists</h2><p class="hint">Could not load the artist list. Reload the page to try again.</p></div>';
+  const n = (x) => Number(x || 0).toLocaleString();
+  const rows = creditRows(); const pages = Math.max(1, Math.ceil(rows.length / CREDIT_PAGE));
+  libView.cpage = Math.max(0, Math.min(libView.cpage, pages - 1));
+  const page = rows.slice(libView.cpage * CREDIT_PAGE, (libView.cpage + 1) * CREDIT_PAGE);
+  const sources = Object.entries(C.bySource).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${esc(k)}: ${n(v)}`).join(' &middot; ');
+  const row = (x) => `<tr>
+    <td><b>${esc(x.title)}</b><div class="hint">${esc([x.heading, x.album, x.listedAs ? `listed as "${x.listedAs}"` : '', x.shown ? '' : 'not shown in the app'].filter(Boolean).join(' · '))}</div><div class="hint"><kbd>${esc(x.id)}</kbd></div></td>
+    <td><input data-ca="${esc(x.id)}" maxlength="120" value="${esc(x.artist)}" placeholder="Unknown artist" aria-label="Artist for ${esc(x.title)}"><div class="hint">${esc(x.artistSource || 'Not known')}</div></td>
+    <td><input data-cg="${esc(x.id)}" maxlength="120" lang="pa" value="${esc(x.artistGurmukhi)}" aria-label="Gurmukhi spelling of the artist for ${esc(x.title)}"></td>
+    <td><input data-cw="${esc(x.id)}" list="sggsWriters" value="${esc(x.author)}" aria-label="Author (whose bani) for ${esc(x.title)}"></td>
+    <td><button type="button" class="primary" data-csave="${esc(x.id)}">Save</button>${x.edited ? ` <button type="button" data-creset="${esc(x.id)}" title="Back to the automatic value">Automatic</button>` : ''}</td></tr>`;
+  return `<div class="card section" id="artistsCard"><h2>Artists</h2>
+    <p class="hint">Who sang or read each track, shown under its title in the app. Automatic names come only from what SikhLive.com states (its listing, the file name, the title or the link folder); nothing is guessed. A track with no artist still plays and says "Unknown artist".</p>
+    <p><b>${n(C.withArtist)}</b> of ${n(C.total)} tracks have an artist &middot; <b>${n(C.withoutArtist)}</b> without (${n(C.shownWithoutArtist)} of them shown in the app) &middot; ${n(C.authors)} with an author</p>
+    <p class="hint">${sources}</p>
+    <p class="hint">Author is whose bani it is. Fill it only for a recording of a single Shabad, with the writer the Kirtan Pothi (from BaniDB) shows for that Shabad.</p>
+    <datalist id="sggsWriters">${C.writers.map((w) => `<option value="${esc(w)}">`).join('')}</datalist>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0 12px" role="group" aria-label="Which tracks">
+      <button type="button" data-cmode="missing" aria-pressed="${libView.cmode === 'missing'}" class="${libView.cmode === 'missing' ? 'primary' : ''}">Without artist (${n(C.withoutArtist)})</button>
+      <button type="button" data-cmode="all" aria-pressed="${libView.cmode === 'all'}" class="${libView.cmode === 'all' ? 'primary' : ''}">All tracks</button>
+      <div class="search" style="flex:1;min-width:200px"><input id="creditq" type="search" placeholder="Title, artist, listing name or id" aria-label="Search tracks for artists" value="${esc(libView.cq)}"></div>
+    </div>
+    <div class="tablewrap"><table><thead><tr><th scope="col">Track</th><th scope="col">Artist (Roman letters)</th><th scope="col">Gurmukhi (optional)</th><th scope="col">Author</th><th scope="col"><span class="sr">Save</span></th></tr></thead><tbody>
+    ${page.map(row).join('') || `<tr><td colspan="5">${libView.cmode === 'missing' && !libView.cq.trim() ? 'Every track has an artist.' : 'No track matches.'}</td></tr>`}
+    </tbody></table></div>
+    ${pages > 1 ? `<div style="display:flex;gap:8px;align-items:center;margin-top:10px"><button type="button" data-cpage="-1" ${libView.cpage ? '' : 'disabled'}>Previous</button><span class="hint">Page ${libView.cpage + 1} of ${pages} &middot; ${n(rows.length)} tracks</span><button type="button" data-cpage="1" ${libView.cpage < pages - 1 ? '' : 'disabled'}>Next</button></div>` : ''}
+    <h3 style="margin-top:20px">Fill many at once</h3>
+    <p class="hint">One track per line: <kbd>track id | Artist name | ਗੁਰਮੁਖੀ</kbd> (the Gurmukhi is optional; a tab works instead of |). Lines starting with # and lines with no name after the id are skipped. Every line is checked first: if one is wrong, nothing changes.</p>
+    <div class="field"><label for="bulkText">Pasted list</label><textarea id="bulkText" spellcheck="false" placeholder="7bc682dc7847 | Joginder Singh Riar">${esc(libView.bulk)}</textarea></div>
+    ${libView.bulkErrors.length ? `<div class="notice" role="alert"><span aria-hidden="true">!</span><div><b>Nothing was changed.</b><ul>${libView.bulkErrors.map((e) => `<li>Line ${e.line}: ${esc(e.reason)}</li>`).join('')}</ul></div></div>` : ''}
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" id="bulkFill">Start with the tracks without an artist</button><button type="button" class="primary" id="bulkApply">Apply list</button></div>
+  </div>`;
+}
+async function saveCredit(change, msg) {
+  try { libView.credits = await api('PUT', '/admin/library/credits', change); libView.data = await api('GET', '/admin/library'); renderLibrary(); toast(`<span class="tick">&#10003;</span> ${msg}. The app sees it within a minute.`); }
+  catch (e) { toastErr(e); }
+}
+function wireArtists() {
+  if (!$('#artistsCard') || !libView.credits) return;
+  const byId = new Map(libView.credits.tracks.map((x) => [x.id, x]));
+  const keepFocus = (sel) => { const x = $(sel); if (x) { x.focus(); x.setSelectionRange(x.value.length, x.value.length); } };
+  $('#main [data-cmode]').forEach((el) => el.onclick = () => { libView.cmode = el.dataset.cmode; libView.cpage = 0; renderLibrary(); });
+  $('#main [data-cpage]').forEach((el) => el.onclick = () => { libView.cpage += Number(el.dataset.cpage); renderLibrary(); $('#artistsCard').scrollIntoView(); });
+  const cq = $('#creditq'); if (cq) cq.oninput = (e) => { libView.cq = e.target.value; libView.cpage = 0; renderLibrary(); keepFocus('#creditq'); };
+  $('#main [data-csave]').forEach((el) => el.onclick = () => {
+    const id = el.dataset.csave, x = byId.get(id), change = { id };
+    const val = (k) => $(`#main [data-${k}="${id}"]`).value.trim();
+    if (val('ca') !== x.artist) change.artist = val('ca');
+    if (val('cg') !== x.artistGurmukhi) change.artistGurmukhi = val('cg');
+    if (val('cw') !== x.author) change.author = val('cw');
+    if (Object.keys(change).length === 1) return toast('Nothing changed for this track.');
+    saveCredit(change, 'Saved');
+  });
+  $('#main [data-creset]').forEach((el) => el.onclick = () => saveCredit({ id: el.dataset.creset, artist: null, artistGurmukhi: null, author: null, note: null }, 'Back to the automatic value'));
+  $('#bulkText').oninput = (e) => { libView.bulk = e.target.value; };
+  $('#bulkFill').onclick = () => {
+    const gaps = libView.credits.tracks.filter((x) => !x.artist);
+    libView.bulk = gaps.map((x) => `# ${x.title}${x.album ? ` · ${x.album}` : ''}${x.listedAs ? ` · listed as ${x.listedAs}` : ''}\n${x.id} | `).join('\n');
+    libView.bulkErrors = []; renderLibrary(); keepFocus('#bulkText');
+  };
+  $('#bulkApply').onclick = async () => {
+    try {
+      const r = await api('POST', '/admin/library/credits/bulk', { text: libView.bulk });
+      libView.credits = r; libView.bulk = ''; libView.bulkErrors = []; libView.data = await api('GET', '/admin/library');
+      renderLibrary(); toast(`<span class="tick">&#10003;</span> ${r.updated} tracks updated. The app sees it within a minute.`);
+    } catch (e) { libView.bulkErrors = e.errors || []; renderLibrary(); toastErr(e); }
+  };
 }
 // Word timings (DATA_DIR/wordsync/<id>.json, made by the alignment job): one row per track that has them.
 // Average confidence is the mean log-probability per word (0 is perfect); words below the threshold are never highlighted.
@@ -904,7 +986,7 @@ async function importFile(file) {
     return `<li><b>${esc(label)}</b>: ${Array.isArray(rows) ? rows.length : '?'} items (now ${esc(now)})</li>`;
   }).join('');
   const ok = await ask('Import content?', `<p>From <b>${esc(file.name)}</b>${data.exportedAt ? `, exported ${esc(new Date(data.exportedAt).toLocaleString())}` : ''}. These sections will be <b>replaced</b>:</p><ul>${list}</ul>
-    <p>${data.config ? 'App settings will be replaced too.' : 'App settings stay as they are.'} Sections not in the file are left alone. Nothing changes if any item fails validation.</p>`, 'Replace content', true);
+    <p>${data.config ? 'App settings will be replaced too.' : 'App settings stay as they are.'} ${data.libraryCredits ? `Library artist and author edits will be replaced too (${Object.keys(data.libraryCredits.tracks || {}).length} tracks).` : 'Library artist and author edits stay as they are.'} Sections not in the file are left alone. Nothing changes if any item fails validation.</p>`, 'Replace content', true);
   if (!ok) return;
   if (settingsDirty) settingsDirty = false;
   try {

@@ -21,6 +21,7 @@ const harmonium = require('./harmonium');
 const pothi = require('./pothi');
 const accounts = require('./accounts');
 const vyakhya = require('./vyakhya');
+const artists = require('./artists');
 
 const PORT = Number(process.env.PORT || 4000);
 const SEED_DIR = path.join(__dirname, '..', 'src', 'data', 'seed');
@@ -277,20 +278,29 @@ function saveConfig(input) {
 // A bad library file is logged and the last good one keeps being served.
 const libFile = path.join(DATA_DIR, 'library.json');
 const libSettingsFile = path.join(DATA_DIR, 'library-settings.json');
+// Artist and author edits per track (backend/artists.js), kept apart from library.json so a re-import never loses them.
+const libCreditsFile = path.join(DATA_DIR, 'library-credits.json');
 let lib = { key: '', data: null, index: null, error: '' };
 const mtimeOf = (f) => { try { return fs.statSync(f).mtimeMs; } catch { return 0; } };
 function librarySettings() {
   try { return cleanSettings(JSON.parse(fs.readFileSync(libSettingsFile, 'utf8'))); } catch { return cleanSettings({}); }
 }
+function libraryCredits() {
+  try { return artists.cleanCredits(JSON.parse(fs.readFileSync(libCreditsFile, 'utf8'))); } catch { return artists.cleanCredits({}); }
+}
+function saveLibraryCredits(data) {
+  fs.writeFileSync(libCreditsFile + '.tmp', JSON.stringify(data, null, 2));
+  fs.renameSync(libCreditsFile + '.tmp', libCreditsFile);
+}
 function library() {
-  const m = mtimeOf(libFile), key = `${m}:${mtimeOf(libSettingsFile)}`;
+  const m = mtimeOf(libFile), key = `${m}:${mtimeOf(libSettingsFile)}:${mtimeOf(libCreditsFile)}`;
   if (key === lib.key) return lib.index;
   if (!m) { lib = { key, data: null, index: null, error: '' }; return null; }
   let data = lib.data, error = '';
   if (!data || !lib.key.startsWith(`${m}:`)) {
     try { data = checkLibrary(JSON.parse(fs.readFileSync(libFile, 'utf8'))); } catch (e) { console.error('library.json not loaded:', e.message); error = e.message; }
   }
-  lib = { key, data, error, index: data ? buildIndex(data, librarySettings()) : null };
+  lib = { key, data, error, index: data ? buildIndex(data, librarySettings(), libraryCredits()) : null };
   return lib.index;
 }
 function saveLibrarySetting(change) {
@@ -475,6 +485,7 @@ function reorder(c, ids) {
 function exportAll() {
   const out = { format: 'sangat-saathi-content', exportedAt: new Date().toISOString(), version: version(), config: loadConfig(), collections: {} };
   for (const c of Object.keys(SCHEMA)) out.collections[c] = load(c);
+  out.libraryCredits = libraryCredits();
   return out;
 }
 // Validates everything before writing anything, so a bad file changes nothing.
@@ -495,9 +506,12 @@ function importAll(input) {
     staged[c].forEach((row, i) => { try { checkUnique(c, staged[c].slice(0, i), row, row.id); } catch (e) { throw new Error(`${SCHEMA[c].label} #${i + 1}: ${e.message}`); } });
   }
   const config = input.config == null ? null : cleanConfig(input.config);
+  // Library artist and author edits: replaced only when the file has them, checked like everything else.
+  const credits = input.libraryCredits == null ? null : artists.cleanCredits(input.libraryCredits, { strict: true });
   for (const [c, rows] of Object.entries(staged)) save(c, rows);
   if (config) saveConfig(config);
-  return { ok: true, counts: Object.fromEntries(Object.entries(staged).map(([c, r]) => [c, r.length])), config: !!config };
+  if (credits) saveLibraryCredits(credits);
+  return { ok: true, counts: Object.fromEntries(Object.entries(staged).map(([c, r]) => [c, r.length])), config: !!config, libraryCredits: credits ? Object.keys(credits.tracks).length : null };
 }
 
 // The dashboard's inline script runs under a per-request nonce; nothing else may execute.
@@ -566,6 +580,28 @@ const server = http.createServer(async (req, res) => {
         if (req.method === 'PUT') saveLibrarySetting(await body(req));
         const index = library();
         return send(res, 200, { error: lib.error, ...(index ? index.admin() : { count: 0, shown: 0, importedAt: '', settings: librarySettings(), headings: [], artists: [], sources: [] }), words: wordsAdmin() });
+      }
+      // Artists (backend/artists.js): every track's shown artist and author, one track's edit, or a pasted list.
+      //   GET  /api/admin/library/credits
+      //   PUT  /api/admin/library/credits        { id, artist?, artistGurmukhi?, author?, note? }  (null = back to automatic)
+      //   POST /api/admin/library/credits/bulk   { text: "<id> | Artist | ਗੁਰਮੁਖੀ" per line }  all lines or none
+      if (parts[2] === 'library' && parts[3] === 'credits') {
+        const index = library();
+        if (!index || !lib.data) return send(res, 404, { error: 'No library imported yet' });
+        const ids = new Set(lib.data.tracks.map((x) => x.id));
+        if (req.method === 'PUT' && !parts[4]) {
+          const change = await body(req);
+          if (!ids.has(String(change.id || ''))) return send(res, 404, { error: 'No track with that id', field: 'id' });
+          saveLibraryCredits(artists.setCredit(libraryCredits(), change));
+        } else if (req.method === 'POST' && parts[4] === 'bulk') {
+          const { text = '' } = await body(req, 2_000_000);
+          const { changes, errors } = artists.parseBulk(text, ids);
+          if (errors.length) return send(res, 400, { error: `${errors.length} line${errors.length === 1 ? '' : 's'} need fixing; nothing was changed`, field: 'text', errors: errors.slice(0, 100) });
+          if (!changes.length) return send(res, 400, { error: 'No lines to apply', field: 'text' });
+          saveLibraryCredits(artists.applyBulk(libraryCredits(), changes));
+          return send(res, 200, { ok: true, updated: changes.length, ...library().credits() });
+        } else if (req.method !== 'GET' || parts[4]) return send(res, 404, { error: 'not found' });
+        return send(res, 200, library().credits());
       }
       if (parts[2] === 'pothi') return await pothiApi.adminRoute(req, res, parts, url);
       // Rows still marked "needs review", by the switch that shows them, so the dashboard can warn before a

@@ -1,11 +1,12 @@
-// Artists under one Library heading, with a name filter.
+// Artists under one Library heading, or across every heading (opened from the Artists card), with a name filter.
+// Tracks with no known artist are grouped last as "Unknown artist"; they are never hidden.
 import React, { useMemo, useState } from 'react';
 import { FlatList, Pressable, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
-import { MIN_TOUCH, type, useTheme } from '@/ui';
+import { MIN_TOUCH, fonts, type, useTheme } from '@/ui';
 import { useArtists } from '@/library/hooks';
-import { artistDetail, filterArtists, plural } from '@/library/logic';
+import { artistDetail, artistName, filterArtists, plural } from '@/library/logic';
 import { LibraryHeader, LibraryOff, LoadState, SearchBox, frame, useLibraryOn, useListStyle } from '@/library/components';
 
 export default function Artists() {
@@ -28,13 +29,14 @@ export default function Artists() {
         renderItem={({ item: a, index }) => (
           <View style={frame(t, index === 0, index === shown.length - 1)}>
             <Pressable
-              onPress={() => router.push({ pathname: '/library/artist', params: { artist: a.id, name: a.name, heading: String(heading) } })}
+              onPress={() => router.push({ pathname: '/library/artist', params: { artist: a.id, name: artistName(a.name), heading: String(heading) } })}
               accessibilityRole="button"
-              accessibilityLabel={`${a.name}, ${artistDetail(a)}`}
+              accessibilityLabel={`${artistName(a.name)}, ${artistDetail(a)}`}
               style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: MIN_TOUCH + 12, paddingHorizontal: 16, paddingVertical: 10, backgroundColor: pressed ? t.bg : undefined })}
             >
               <View style={{ flex: 1 }}>
-                <Text numberOfLines={2} style={[type.label, { color: t.ink, fontSize: 16 }]}>{a.name}</Text>
+                <Text numberOfLines={2} style={[type.label, { color: a.name ? t.ink : t.sub, fontSize: 16 }]}>{artistName(a.name)}</Text>
+                {a.gurmukhi ? <Text numberOfLines={1} style={{ fontFamily: fonts.gurmukhi, fontSize: 15, lineHeight: 24, color: t.sub }}>{a.gurmukhi}</Text> : null}
                 <Text style={[type.small, { color: t.sub }]}>{artistDetail(a)}</Text>
               </View>
               <Ionicons name="chevron-forward" size={18} color={t.sub} />

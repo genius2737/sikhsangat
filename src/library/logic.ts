@@ -6,13 +6,19 @@ import type { ListenItem } from '../listen/logic';
 export const MIN_SEARCH = 2;
 export const PAGE_SIZE = 50; // the backend's maximum
 export const DEFAULT_CREDIT = 'Source: SikhLive.com';
+// The backend's artist id for tracks with no known artist (backend/artists.js). They are listed, never hidden.
+export const UNKNOWN_ARTIST_ID = 'unknown-artist';
+export const UNKNOWN_ARTIST = 'Unknown artist';
 
 export type LibraryHeading = { name: string; count: number };
-export type LibraryArtist = { id: string; name: string; count: number; albums: number };
+export type LibraryArtist = { id: string; name: string; gurmukhi: string; count: number; albums: number };
 export type LibraryAlbum = { name: string; count: number };
 export type LibraryTrack = {
   id: string; title: string; artist: string; artistId: string; album: string; heading: string;
   url: string; page: string; credit: string; license: string;
+  // Who sang or read it ('' when not known), its optional Gurmukhi spelling, where the name came from, and whose bani
+  // it is (single Shabads only, set by the app owner; '' otherwise).
+  artistGurmukhi: string; artistSource: string; author: string;
 };
 export type TrackPage = { total: number; offset: number; tracks: LibraryTrack[] };
 
@@ -28,7 +34,8 @@ export const parseHeadings = (raw: unknown): LibraryHeading[] =>
   list(obj(raw).headings).map((h) => ({ name: str(h.name), count: num(h.count) })).filter((h) => h.name && h.count);
 
 export const parseArtists = (raw: unknown): LibraryArtist[] =>
-  list(obj(raw).artists).map((a) => ({ id: str(a.id), name: str(a.name), count: num(a.count), albums: num(a.albums) })).filter((a) => a.id && a.name);
+  list(obj(raw).artists).map((a) => ({ id: str(a.id), name: str(a.name), gurmukhi: str(a.gurmukhi), count: num(a.count), albums: num(a.albums) }))
+    .filter((a) => a.id && (a.name || a.id === UNKNOWN_ARTIST_ID));
 
 export const parseAlbums = (raw: unknown): LibraryAlbum[] =>
   list(obj(raw).albums).map((a) => ({ name: str(a.name), count: num(a.count) })).filter((a) => a.count);
@@ -41,6 +48,7 @@ export function parseTrack(t: any): LibraryTrack | null {
   return {
     id, title, url, artist: str(t.artist), artistId: str(t.artistId), album: str(t.album), heading: str(t.heading),
     page: isHttps(page) ? page : '', credit: str(t.credit) || DEFAULT_CREDIT, license: str(t.license),
+    artistGurmukhi: str(t.artist) ? str(t.artistGurmukhi) : '', artistSource: str(t.artistSource), author: str(t.author),
   };
 }
 
@@ -73,16 +81,25 @@ export function tracksQuery(p: { heading?: string; artist?: string; album?: stri
   return parts.join('&');
 }
 
-// Artists whose name contains every typed word (case-insensitive).
+// Artists whose name (or Gurmukhi spelling, or "Unknown artist") contains every typed word (case-insensitive).
 export function filterArtists(artists: LibraryArtist[], query: string) {
   const words = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
-  return artists.filter((a) => words.every((w) => a.name.toLowerCase().includes(w)));
+  return artists.filter((a) => words.every((w) => `${artistName(a.name)} ${a.gurmukhi}`.toLowerCase().includes(w)));
 }
+
+// ---------- artist and author ----------
+export const artistName = (name: string) => name || UNKNOWN_ARTIST;
+// The line under a track's title: "Bhai Harjinder Singh Ji · ਭਾਈ ਹਰਜਿੰਦਰ ਸਿੰਘ ਜੀ", or "Unknown artist".
+export const artistLine = (t: { artist: string; artistGurmukhi?: string }) => (t.artist ? [t.artist, t.artistGurmukhi].filter(Boolean).join(' · ') : UNKNOWN_ARTIST);
+// For screen readers: "by Bhai Harjinder Singh Ji", or "artist not known".
+export const artistSpoken = (artist: string) => (artist ? `by ${artist}` : 'artist not known');
+export const authorLine = (author: string) => (author ? `Bani: ${author}` : '');
 
 // The player's item for a track. With a saved copy, the local file plays (works offline, uses no data).
 export const toListenItem = (t: LibraryTrack, localUri?: string | null): ListenItem => ({
   key: `library:${t.id}`, id: t.id, kind: 'library', title: t.title, artist: t.artist, theme: t.album, note: '',
   url: localUri || t.url, license: t.license, page: t.page, credit: t.credit,
+  ...(t.artistGurmukhi ? { artistGurmukhi: t.artistGurmukhi } : {}), ...(t.author ? { author: t.author } : {}),
 });
 
 export const albumLabel = (name: string) => name || 'Singles';

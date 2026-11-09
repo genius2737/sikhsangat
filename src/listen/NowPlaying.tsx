@@ -3,7 +3,7 @@
 import React from 'react';
 import { ActivityIndicator, Linking, Pressable, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { Button, Card, MIN_TOUCH, Pill, Row, type, useTheme } from '@/ui';
+import { Button, Card, MIN_TOUCH, Pill, Row, fonts, type, useTheme } from '@/ui';
 import { useListen, SEEK_SECONDS } from './PlayerProvider';
 import { useNow } from './hooks';
 import SeekBar from './SeekBar';
@@ -47,6 +47,13 @@ export default function NowPlaying() {
       </View>
       <Text style={[type.title, { color: t.onNavy }]} numberOfLines={2}>{item.title}</Text>
       <Text style={[type.small, { color: t.onNavySub, marginTop: 2 }]} numberOfLines={1}>{subtitle(item)}</Text>
+      {item.kind === 'library' && (item.artistGurmukhi || item.author) ? (
+        <Text style={[type.small, { color: t.onNavySub, marginTop: 2 }]} numberOfLines={1}>
+          {item.artist && item.artistGurmukhi ? <Text style={{ fontFamily: fonts.gurmukhi }}>{item.artistGurmukhi}</Text> : null}
+          {item.artist && item.artistGurmukhi && item.author ? ' · ' : ''}
+          {item.author ? `Bani: ${item.author}` : ''}
+        </Text>
+      ) : null}
 
       <View accessibilityLiveRegion="polite" style={{ marginTop: 12 }}>
         {phase === 'error' ? (
