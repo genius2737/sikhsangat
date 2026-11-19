@@ -262,7 +262,8 @@ const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&':'&amp;', '<
 const store = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch {} } };
 let token = null; try { token = sessionStorage.getItem('tok'); } catch {}
 let schema = null, stats = null, current = null, settingsDirty = false;
-const view = { rows: [], q: '', sortKey: null, sortDir: 1 };
+const view = { rows: [], q: '', sortKey: null, sortDir: 1, filters: {}, shown: 200 };
+const PAGE_ROWS = 200; // rows drawn at a time, so a list of 1000+ names stays quick
 
 // Short descriptions for the App settings page. Keyed by flag; flags not listed simply show no description.
 const FEATURE_INFO = {
@@ -419,10 +420,11 @@ async function afterSave(what) {
 
 // ---------- list ----------
 async function showList(k) {
-  current = k; mark(k); view.q = ''; view.sortKey = null; view.sortDir = 1;
+  current = k; mark(k); view.q = ''; view.sortKey = null; view.sortDir = 1; view.filters = {}; view.shown = PAGE_ROWS;
   const def = schema.collections[k];
   // Private collections (Vyakhya sources: permission notes) are listed in full from the admin API only.
-  try { view.rows = await api('GET', (def.private || k === 'vyakhya' ? '/admin/' : '/') + k); } catch (e) { return toastErr(e); }
+  // Baby names (adminList) too: the public /api/names is paged, the dashboard needs every row.
+  try { view.rows = await api('GET', (def.private || def.adminList || k === 'vyakhya' ? '/admin/' : '/') + k); } catch (e) { return toastErr(e); }
   const flag = schema.collectionFeature[k];
   const orderable = schema.orderable.includes(k);
   $('#main').innerHTML = `
@@ -431,6 +433,8 @@ async function showList(k) {
       <div class="tools">
         <div class="search"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
           <input id="q" type="search" placeholder="Search ${esc(def.label.toLowerCase())}" aria-label="Search ${esc(def.label)}"></div>
+        ${(def.filters || []).map((x) => `<select data-filter="${esc(x.key)}" aria-label="Filter by ${esc(x.label.toLowerCase())}" style="width:auto">
+          <option value="">${esc(x.label)}: all</option>${x.options.map((o) => `<option value="${esc(o)}">${esc(x.label)}: ${esc((x.names && x.names[o]) || o)}</option>`).join('')}</select>`).join('')}
         <button class="primary" id="add">+ Add new</button>
       </div>
     </div>
@@ -441,7 +445,8 @@ async function showList(k) {
     <p class="hint foot">${orderable ? 'The app shows items in this order. Use the arrows to move them (clear search and sorting first). ' : ''}Press <kbd>/</kbd> to search. Changes reach the app the next time it refreshes (on open, and every few minutes).</p>`;
   $('#add').onclick = () => openForm(def, null);
   const gs = $('#goSettings'); if (gs) { gs.onclick = () => showSettings(); gs.onkeydown = (e) => { if (e.key === 'Enter') showSettings(); }; }
-  $('#q').oninput = (e) => { view.q = e.target.value; renderTable(); };
+  $('#q').oninput = (e) => { view.q = e.target.value; view.shown = PAGE_ROWS; renderTable(); };
+  $('[data-filter]').forEach((el) => el.onchange = () => { view.filters[el.dataset.filter] = el.value; view.shown = PAGE_ROWS; renderTable(); });
   renderTable();
   if (k === 'vyakhya') renderCoverage();
 }
@@ -709,6 +714,11 @@ function visibleRows() {
   const def = schema.collections[current], q = view.q.trim().toLowerCase();
   let rows = view.rows.map((r, i) => ({ r, i }));
   if (q) rows = rows.filter(({ r }) => def.fields.some((f) => String(r[f.key] ?? '').toLowerCase().includes(q)));
+  // Filters (Baby names: review and gender). A blank value counts as the filter's "blank" option (needs review).
+  for (const x of def.filters || []) {
+    const want = view.filters[x.key];
+    if (want) rows = rows.filter(({ r }) => (r[x.key] || x.blank || '') === want);
+  }
   if (view.sortKey) {
     const k = view.sortKey;
     rows.sort((a, b) => view.sortDir * String(a.r[k] ?? '').localeCompare(String(b.r[k] ?? ''), undefined, { numeric: true, sensitivity: 'base' }));
@@ -717,12 +727,13 @@ function visibleRows() {
 }
 function renderTable(flashId) {
   const k = current, def = schema.collections[k];
-  const cols = def.fields.filter((f) => f.type !== 'textarea').slice(0, 3);
+  const cols = def.columns ? def.columns.map((key) => def.fields.find((f) => f.key === key)).filter(Boolean) : def.fields.filter((f) => f.type !== 'textarea').slice(0, 3);
   const orderable = schema.orderable.includes(k);
-  const canMove = orderable && !view.q.trim() && !view.sortKey;
-  const rows = visibleRows();
+  const filtering = !!view.q.trim() || Object.values(view.filters).some(Boolean);
+  const canMove = orderable && !filtering && !view.sortKey;
+  const all = visibleRows(), rows = all.slice(0, view.shown);
   const n = view.rows.length;
-  $('#sub').textContent = view.q.trim() ? `${rows.length} of ${n} shown` : `${n} item${n === 1 ? '' : 's'}`;
+  $('#sub').textContent = filtering ? `${all.length} of ${n} shown` : `${n} item${n === 1 ? '' : 's'}`;
   if (!n) {
     $('#tbl').innerHTML = `<div class="empty"><h3>Nothing here yet</h3>Click “Add new” to create the first item.</div>`; return;
   }
@@ -738,8 +749,9 @@ function renderTable(flashId) {
         <button class="icon" data-down="${esc(r.id)}" aria-label="Move ${esc(r[cols[0].key])} down" ${canMove && i < n - 1 ? '' : 'disabled'}>↓</button></div></td>` : ''}
       ${cols.map((c) => `<td><div class="cell" title="${esc(r[c.key])}">${esc(r[c.key]) || '<span class="hint">—</span>'}</div></td>`).join('')}
       <td class="act"><div class="wrap"><button class="sm" data-e="${esc(r.id)}">Edit</button><button class="sm danger" data-d="${esc(r.id)}">Delete</button></div></td></tr>`).join('')
-      : `<tr><td colspan="${cols.length + (orderable ? 2 : 1)}"><div class="empty">No items match “${esc(view.q)}”.</div></td></tr>`}
-    </tbody></table>`;
+      : `<tr><td colspan="${cols.length + (orderable ? 2 : 1)}"><div class="empty">No items match${view.q.trim() ? ` “${esc(view.q)}”` : ' these filters'}.</div></td></tr>`}
+    </tbody></table>${all.length > rows.length ? `<div style="padding:12px;text-align:center"><button id="more">Show ${Math.min(PAGE_ROWS, all.length - rows.length)} more (${all.length - rows.length} not shown)</button></div>` : ''}`;
+  const more = $('#more'); if (more) more.onclick = () => { view.shown += PAGE_ROWS; renderTable(); };
   $$('[data-sort]').forEach((b) => b.onclick = () => {
     const key = b.dataset.sort;
     if (view.sortKey !== key) { view.sortKey = key; view.sortDir = 1; } else if (view.sortDir > 0) view.sortDir = -1; else view.sortKey = null;
@@ -776,7 +788,11 @@ async function move(id, dir) {
 function fieldHtml(f, val, id) {
   const v = esc(val ?? ''), a = `id="${id}" name="${esc(f.key)}" aria-describedby="${id}-err${f.hint ? ` ${id}-hint` : ''}"${f.required ? ' aria-required="true"' : ''}`;
   if (f.type === 'textarea') return `<textarea ${a}>${v}</textarea>`;
-  if (f.type === 'select') return `<select ${a}>${f.options.map((o) => `<option ${o === (val || f.options[0]) ? 'selected' : ''}>${esc(o)}</option>`).join('')}</select>`;
+  // blankLabel: the field may be left empty (Baby names: first letter, filled in from the Gurmukhi spelling).
+  if (f.type === 'select') {
+    const sel = val || (f.blankLabel ? '' : f.options[0]);
+    return `<select ${a}>${f.blankLabel ? `<option value="" ${sel === '' ? 'selected' : ''}>${esc(f.blankLabel)}</option>` : ''}${f.options.map((o) => `<option ${o === sel ? 'selected' : ''}>${esc(o)}</option>`).join('')}</select>`;
+  }
   return `<input ${a} type="${f.type === 'url' ? 'url' : 'text'}" value="${v}"${f.type === 'url' ? ' placeholder="https://"' : ''}>`;
 }
 // Mirrors clean() in server.js so most errors show before a round-trip; the server stays the authority.

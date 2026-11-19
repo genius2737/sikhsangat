@@ -6,7 +6,8 @@ import { Card, H, P, Screen, type, useTheme, IconChip } from '@/ui';
 import { useApp } from '@/store';
 import { NITNEM } from '@/data/nitnem';
 import { useSakhis } from '@/sakhis/hooks';
-import { useNames } from '@/names/hooks';
+import { useNamesById } from '@/names/hooks';
+import { shortlistIds } from '@/names/logic';
 
 type Saved = { key: string; kind: string; title: string; note?: string; icon: React.ComponentProps<typeof Ionicons>['name']; open?: () => void };
 
@@ -30,7 +31,7 @@ export default function Favorites() {
   const t = useTheme();
   const { state } = useApp();
   const sakhis = useSakhis();
-  const names = useNames();
+  const names = useNamesById(shortlistIds(state.favorites));
 
   const toItem = (key: string): Saved => {
     const i = key.indexOf(':');
@@ -50,7 +51,7 @@ export default function Favorites() {
         // A story deleted in the admin opens the detail screen's "not available" message, which links back.
         return { key, kind, title: sakhis.find((s) => s.id === v)?.title || 'Story (no longer available)', icon: 'book-outline', open: () => router.push({ pathname: '/sakhi/[id]', params: { id: v } }) };
       case 'name':
-        return { key, kind, title: names.find((n) => n.id === v)?.name || 'Baby name (removed)', icon: 'heart-outline', open: () => router.push('/names') };
+        return { key, kind, title: names.get(v)?.name || 'Baby name (removed)', icon: 'heart-outline', open: () => router.push('/names') };
       default:
         return { key, kind: 'other', title: key, icon: 'bookmark-outline' };
     }

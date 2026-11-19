@@ -1,11 +1,21 @@
 // Pure helpers for the Baby names screen. No React Native imports, so Node can test them.
+// akharOf, romanKey and queryNames are copies of backend/names.js (logic.test.mjs checks the two agree).
 
 export type Gender = 'M' | 'F' | 'U';
-export type BabyName = { id: string; name: string; meaning: string; gender: Gender; gurmukhi: string; pronunciation: string };
+export type BabyName = {
+  id: string; name: string; meaning: string; gender: Gender; gurmukhi: string; pronunciation: string;
+  letter: string; // first Gurmukhi letter, for Naam Karan (filled in from the spelling when not stored)
+  origin: string; // e.g. "Gurbani words: har (God) + preet (love)", "Sikh history"
+  review: string; // "needs review" until a Punjabi speaker checks it; '' for names from before reviews
+};
 export type GenderFilter = 'all' | Gender;
 export type Section = { letter: string; names: BabyName[] };
+export type NamesPage = { total: number; names: BabyName[]; letters: Record<string, number> };
 
 export const LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+// The 35 letters of the Gurmukhi alphabet in their usual order.
+export const AKHAR = ['ੳ', 'ਅ', 'ੲ', 'ਸ', 'ਹ', 'ਕ', 'ਖ', 'ਗ', 'ਘ', 'ਙ', 'ਚ', 'ਛ', 'ਜ', 'ਝ', 'ਞ', 'ਟ', 'ਠ', 'ਡ', 'ਢ', 'ਣ', 'ਤ', 'ਥ', 'ਦ', 'ਧ', 'ਨ', 'ਪ', 'ਫ', 'ਬ', 'ਭ', 'ਮ', 'ਯ', 'ਰ', 'ਲ', 'ਵ', 'ੜ'];
+export const PAGE = 50;
 // Shortlisted names live in the shared favourites list under this key.
 export const favKey = (id: string) => `name:${id}`;
 export const idFromFavKey = (key: string) => (key.startsWith('name:') ? key.slice(5) : null);
@@ -18,10 +28,33 @@ export const GENDER_FILTERS: { value: GenderFilter; label: string }[] = [
 ];
 export const genderLabel = (g: Gender) => (g === 'M' ? 'Boy' : g === 'F' ? 'Girl' : 'Unisex');
 
-const str = (v: unknown) => (v == null ? '' : String(v).trim());
+// Vowel letters sit on one of the three vowel carriers; dotted letters count as their plain letter (Gurbani has none).
+const TO_AKHAR: Record<string, string> = {
+  'ਆ': 'ਅ', 'ਐ': 'ਅ', 'ਔ': 'ਅ', 'ਇ': 'ੲ', 'ਈ': 'ੲ', 'ਏ': 'ੲ', 'ਉ': 'ੳ', 'ਊ': 'ੳ', 'ਓ': 'ੳ',
+  'ਸ਼': 'ਸ', 'ਖ਼': 'ਖ', 'ਗ਼': 'ਗ', 'ਜ਼': 'ਜ', 'ਫ਼': 'ਫ', 'ਲ਼': 'ਲ',
+};
+export function akharOf(gurmukhi: string): string {
+  const s = String(gurmukhi || '').normalize('NFC').trim();
+  for (const ch of s) {
+    if (TO_AKHAR[ch]) return TO_AKHAR[ch];
+    if (AKHAR.includes(ch)) return ch;
+    if (/[਀-੿]/.test(ch)) continue;
+    return '';
+  }
+  return '';
+}
+// Harjeet / Harjit, Jasvir / Jasweer give the same key, so a search finds either spelling.
+export function romanKey(name: string): string {
+  return String(name || '').toLowerCase().normalize('NFD').replace(/[^a-z]/g, '')
+    .replace(/w/g, 'v').replace(/ee|ii/g, 'i').replace(/oo|uu/g, 'u').replace(/aa/g, 'a')
+    .replace(/(.)\1+/g, '$1');
+}
 
-// Rows come from the admin dashboard (or the bundled seed). Rows without an id or name are skipped;
-// an unknown gender counts as unisex. Sorted A to Z so the index works.
+const str = (v: unknown) => (v == null ? '' : String(v).trim());
+const byName = (a: BabyName, b: BabyName) => a.name.localeCompare(b.name, 'en', { sensitivity: 'base' }) || a.id.localeCompare(b.id);
+
+// Rows come from the server, the dashboard's export or the bundled seed. Rows without an id or name are skipped;
+// an unknown gender counts as unisex; a missing first letter comes from the Gurmukhi spelling. Sorted A to Z.
 export function toNames(rows: unknown): BabyName[] {
   if (!Array.isArray(rows)) return [];
   const out: BabyName[] = [];
@@ -30,15 +63,18 @@ export function toNames(rows: unknown): BabyName[] {
     if (!r || typeof r !== 'object') continue;
     const o = r as Record<string, unknown>;
     const g = str(o.gender);
+    const gurmukhi = str(o.gurmukhi);
+    const letter = str(o.letter);
     const n: BabyName = {
       id: str(o.id), name: str(o.name), meaning: str(o.meaning),
-      gender: g === 'M' || g === 'F' ? g : 'U', gurmukhi: str(o.gurmukhi), pronunciation: str(o.pronunciation),
+      gender: g === 'M' || g === 'F' ? g : 'U', gurmukhi, pronunciation: str(o.pronunciation),
+      letter: AKHAR.includes(letter) ? letter : akharOf(gurmukhi), origin: str(o.origin), review: str(o.review),
     };
     if (!n.id || !n.name || seen.has(n.id)) continue;
     seen.add(n.id);
     out.push(n);
   }
-  return out.sort((a, b) => a.name.localeCompare(b.name, 'en', { sensitivity: 'base' }));
+  return out.sort(byName);
 }
 
 // Boys and Girls include unisex names (most Sikh names are given to both); Unisex shows only those.
@@ -48,18 +84,76 @@ export function matchesGender(n: BabyName, g: GenderFilter): boolean {
   return n.gender === g || n.gender === 'U';
 }
 
-// Every word of the query must appear in the name, meaning or Gurmukhi spelling (case-insensitive).
-export function filterNames(list: BabyName[], query: string, g: GenderFilter = 'all'): BabyName[] {
-  const words = query.toLowerCase().split(/\s+/).filter(Boolean);
-  return list.filter((n) => {
-    if (!matchesGender(n, g)) return false;
+// Every word of the query must appear in the name, meaning, Gurmukhi spelling or origin (any case), or match the
+// name's roman spelling by its key (3+ letters), so "harjit" finds Harjeet.
+function matcher(query: string) {
+  const words = query.toLowerCase().normalize('NFC').split(/\s+/).filter(Boolean);
+  const keys = words.map(romanKey);
+  return (n: BabyName) => {
     if (!words.length) return true;
-    const hay = [n.name, n.meaning, n.gurmukhi].join(' ').toLowerCase();
-    return words.every((w) => hay.includes(w));
-  });
+    const hay = [n.name, n.meaning, n.gurmukhi, n.origin].join(' ').toLowerCase().normalize('NFC');
+    const rk = romanKey(n.name);
+    return words.every((w, i) => hay.includes(w) || (keys[i].length >= 3 && rk.includes(keys[i])));
+  };
 }
 
-// The A to Z index letter for a name; anything that doesn't start with A-Z goes under '#'.
+export function filterNames(list: BabyName[], query: string, g: GenderFilter = 'all'): BabyName[] {
+  const hit = matcher(query);
+  return list.filter((n) => matchesGender(n, g) && hit(n));
+}
+
+// The same answer as GET /api/names, worked out on the phone (offline, or with no server set up). letters counts the
+// names under each first letter for the current search and gender, so the letter filter can grey out empty letters.
+export function queryNames(list: BabyName[], o: { q?: string; gender?: GenderFilter; letter?: string; offset?: number; limit?: number }): NamesPage {
+  const inSearch = filterNames(list, o.q || '', o.gender || 'all');
+  const letters: Record<string, number> = {};
+  for (const n of inSearch) if (n.letter) letters[n.letter] = (letters[n.letter] || 0) + 1;
+  const shown = o.letter ? inSearch.filter((n) => n.letter === o.letter) : inSearch;
+  const offset = Math.max(0, o.offset || 0);
+  return { total: shown.length, names: shown.slice(offset, offset + (o.limit ?? PAGE)), letters };
+}
+
+// ---------- the server's paged list ----------
+export function namesUrl(base: string, o: { q?: string; gender?: GenderFilter; letter?: string; offset?: number; limit?: number; ids?: string[] }): string {
+  const p = new URLSearchParams();
+  if (o.ids) p.set('ids', o.ids.slice(0, 100).join(','));
+  else {
+    if (o.q && o.q.trim()) p.set('q', o.q.trim().slice(0, 100));
+    if (o.gender && o.gender !== 'all') p.set('gender', o.gender);
+    if (o.letter) p.set('letter', o.letter);
+    if (o.offset) p.set('offset', String(o.offset));
+    p.set('limit', String(o.limit ?? PAGE));
+  }
+  return `${base}/api/names?${p.toString()}`;
+}
+// A page from the server, checked: anything malformed gives an empty page rather than a crash.
+export function parsePage(raw: unknown): NamesPage {
+  const o = raw && typeof raw === 'object' ? (raw as Record<string, unknown>) : {};
+  const names = toNames(o.names);
+  const letters: Record<string, number> = {};
+  if (o.letters && typeof o.letters === 'object') {
+    for (const [k, v] of Object.entries(o.letters as Record<string, unknown>)) if (AKHAR.includes(k) && typeof v === 'number' && v > 0) letters[k] = v;
+  }
+  const total = typeof o.total === 'number' && o.total >= names.length ? o.total : names.length;
+  return { total, names, letters };
+}
+type Fetch = (url: string, init?: { signal?: AbortSignal }) => Promise<{ ok: boolean; status: number; json: () => Promise<unknown> }>;
+export async function fetchNames(base: string, o: Parameters<typeof namesUrl>[1], doFetch: Fetch = fetch as unknown as Fetch, timeoutMs = 8000): Promise<NamesPage> {
+  const ctl = new AbortController();
+  const timer = setTimeout(() => ctl.abort(), timeoutMs);
+  try {
+    const r = await doFetch(namesUrl(base, o), { signal: ctl.signal });
+    if (!r.ok) throw new Error(String(r.status));
+    return parsePage(await r.json());
+  } finally { clearTimeout(timer); }
+}
+// Adds the next page to what is shown, skipping any name already there (the list may have changed in between).
+export function appendPage(shown: NamesPage, next: NamesPage): NamesPage {
+  const ids = new Set(shown.names.map((n) => n.id));
+  return { total: next.total, letters: next.letters, names: [...shown.names, ...next.names.filter((n) => !ids.has(n.id))] };
+}
+
+// The A to Z heading for a name; anything that doesn't start with A-Z goes under '#'.
 export function initial(name: string): string {
   const c = name.trim().charAt(0).toUpperCase();
   return LETTERS.includes(c) ? c : '#';
@@ -77,10 +171,11 @@ export function sections(list: BabyName[]): Section[] {
 }
 
 // Shortlisted names in the order they were added. Keys for names the admin deleted are ignored.
-export function shortlist(list: BabyName[], favorites: string[]): BabyName[] {
-  const byId = new Map(list.map((n) => [n.id, n]));
-  return favorites.map(idFromFavKey).filter((id): id is string => !!id && byId.has(id)).map((id) => byId.get(id)!);
+export function shortlist(byId: Map<string, BabyName> | BabyName[], favorites: string[]): BabyName[] {
+  const m = Array.isArray(byId) ? new Map(byId.map((n) => [n.id, n])) : byId;
+  return favorites.map(idFromFavKey).filter((id): id is string => !!id && m.has(id)).map((id) => m.get(id)!);
 }
+export const shortlistIds = (favorites: string[]) => favorites.map(idFromFavKey).filter((id): id is string => !!id);
 
 const line = (n: BabyName) => n.name + (n.gurmukhi ? ` (${n.gurmukhi})` : '') + (n.meaning ? `: ${n.meaning}` : '');
 

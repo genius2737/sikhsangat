@@ -1,5 +1,6 @@
 // Sangat Saathi backend. Zero dependencies: runs with `node server.js` (Node 18+).
 // Public API:  GET /api/content, GET /api/version, GET /api/:collection
+//              GET /api/names?q=&gender=&letter=&offset=&limit=&ids= (baby names, paged; not in /api/content, see backend/names.js)
 //              GET /api/library/headings, /api/library/artists, /api/library/albums, /api/library/tracks, /api/library/track/:id,
 //              GET /api/library/track/:id/words (word timings, 404 when there are none),
 //              GET /api/library/track/:id/lines (kirtan line timings, grade A or B and deployable only; 404 otherwise),
@@ -26,6 +27,7 @@ const accounts = require('./accounts');
 const vyakhya = require('./vyakhya');
 const artists = require('./artists');
 const tvsync = require('./tvsync');
+const babyNames = require('./names');
 
 const PORT = Number(process.env.PORT || 4000);
 const SEED_DIR = path.join(__dirname, '..', 'src', 'data', 'seed');
@@ -127,12 +129,20 @@ const SCHEMA = {
     { key: 'category', label: 'Category (sets the dot colour in the app)', type: 'select', options: ['Gurpurab', 'Historical', 'Other'] },
     { key: 'note', label: 'Note (shown when the event is opened)', type: 'textarea' },
     { key: 'checked', label: 'Date checked for this year? (no shows "verify this date" in the app)', type: 'select', options: ['yes', 'no'] } ] },
-  names: { label: 'Baby names', fields: [
+  // Baby names (feat_names). Served paged from /api/names, not in /api/content (1000+ names). The dashboard lists every
+  // row from /api/admin/names and can filter by review and gender. A blank review counts as "needs review".
+  names: { label: 'Baby names', adminList: true, fill: babyNames.fill, columns: ['name', 'gurmukhi', 'gender', 'review'],
+    filters: [{ key: 'review', label: 'Review', options: REVIEW_OPTIONS, blank: 'needs review' },
+      { key: 'gender', label: 'Gender', options: ['M', 'F', 'U'], names: { M: 'Boys', F: 'Girls', U: 'Unisex' } }],
+    fields: [
     { key: 'name', label: 'Name', type: 'text', required: true },
     { key: 'meaning', label: 'Meaning', type: 'text' },
     { key: 'gender', label: 'Gender (M boy, F girl, U unisex)', type: 'select', options: ['M', 'F', 'U'] },
-    { key: 'gurmukhi', label: 'Gurmukhi spelling (optional)', type: 'text' },
-    { key: 'pronunciation', label: 'Pronunciation note (optional, e.g. HAR-preet)', type: 'text' } ] },
+    { key: 'gurmukhi', label: 'Gurmukhi spelling (optional)', type: 'text', check: babyNames.checkGurmukhi },
+    { key: 'pronunciation', label: 'Pronunciation note (optional, e.g. HAR-preet)', type: 'text' },
+    { key: 'letter', label: 'First Gurmukhi letter, for Naam Karan (blank = from the Gurmukhi spelling)', type: 'select', options: babyNames.AKHAR, check: babyNames.checkLetter, blankLabel: 'From the Gurmukhi spelling' },
+    { key: 'origin', label: 'Origin (e.g. Gurbani word, Sikh history, Punjabi tradition)', type: 'text' },
+    { key: 'review', label: 'Checked by a Punjabi speaker?', type: 'select', options: REVIEW_OPTIONS, hint: 'Set to checked only after a Punjabi speaker has read the Gurmukhi, the roman spelling and the meaning.' } ] },
   // Learn Punjabi (feat_games). Every seed row says "needs review" until a Punjabi speaker checks it.
   learn_words: { label: 'Learn: words', fields: [
     { key: 'gurmukhi', label: 'Word in Gurmukhi', type: 'text', required: true, check: (v) => gurmukhiOnly(v, 'The word') },
@@ -199,8 +209,8 @@ const SCHEMA = {
 };
 // Collections whose order the admin can change (the app shows them in stored order).
 const ORDERABLE = ['gurus', 'radio', 'kirtan', 'harmonium_exercises', 'harmonium_melodies', 'tv_lists'];
-// Collections the phone app never receives in /api/content (the TV app reads tv_lists on its own).
-const NOT_IN_CONTENT = ['tv_lists'];
+// Collections the phone app never receives in /api/content (the TV app reads tv_lists on its own; names come paged from /api/names).
+const NOT_IN_CONTENT = ['tv_lists', 'names'];
 // Which feature flag shows each collection in the app (the dashboard puts a status dot next to it).
 const COLLECTION_FEATURE = { sakhis: 'feat_sakhis', gurus: 'feat_gurus', radio: 'feat_listen', kirtan: 'feat_listen', events: 'feat_calendar', names: 'feat_names',
   learn_words: 'feat_games', learn_sentences: 'feat_games', learn_passages: 'feat_games',
@@ -477,6 +487,7 @@ function clean(c, input) {
     if (f.check && v) { const msg = f.check(v, input);if (msg) throw fieldError(f.key, msg); }
     out[f.key] = v;
   }
+  if (SCHEMA[c].fill) SCHEMA[c].fill(out);
   if (SCHEMA[c].check) { const e = SCHEMA[c].check(out); if (e) throw fieldError(e.field, e.msg); }
   return out;
 }
@@ -584,6 +595,11 @@ const server = http.createServer(async (req, res) => {
     if (parts[1] === 'account') return await accountsApi.publicRoute(req, res, parts);
     if (parts[1] === 'tv') return await tvApi.publicRoute(req, res, parts);
     if (req.method === 'GET' && parts[1] === 'vyakhya' && !parts[2]) return send(res, 200, vyakhyaView());
+    if (req.method === 'GET' && parts[1] === 'names' && !parts[2]) {
+      const q = babyNames.parseQuery(url.searchParams);
+      if (q.error) return send(res, 400, { error: q.error, field: q.field });
+      return sendCached(req, res, { version: version(), ...babyNames.queryNames(load('names'), q.opts) });
+    }
     if (req.method === 'GET' && SCHEMA[parts[1]]) return send(res, 200, publicRows(parts[1]));
 
     // admin

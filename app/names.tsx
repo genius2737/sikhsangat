@@ -1,41 +1,48 @@
 import React, { useMemo, useRef, useState } from 'react';
-import { Pressable, RefreshControl, ScrollView, Share, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Pressable, RefreshControl, ScrollView, Share, Text, TextInput, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Stack } from 'expo-router';
-import { Button, MIN_TOUCH, P, Pill, fonts, radius, type, useLightStatusBar, useTheme } from '@/ui';
+import { Button, GText, MIN_TOUCH, P, Pill, fonts, radius, type, useLightStatusBar, useTheme } from '@/ui';
 import { useApp } from '@/store';
 import { API_URL, useContent } from '@/content';
-import { GENDER_FILTERS, type GenderFilter, LETTERS, filterNames, sections, shareShortlistText, shortlist } from '@/names/logic';
-import { useNames } from '@/names/hooks';
+import { AKHAR, GENDER_FILTERS, type GenderFilter, type BabyName, sections, shareShortlistText, shortlist, shortlistIds } from '@/names/logic';
+import { useNameSearch, useNamesById } from '@/names/hooks';
 import { NameGroup, NameRow } from '@/names/NameRow';
 import { NameDetail } from '@/names/NameDetail';
 
 export default function Names() {
   const t = useTheme();
   const { state } = useApp();
-  const names = useNames();
   const { refresh } = useContent();
   const [refreshing, setRefreshing] = useState(false);
-  const pull = async () => { setRefreshing(true); try { await refresh(); } finally { setRefreshing(false); } };
   const [query, setQuery] = useState('');
   const [gender, setGender] = useState<GenderFilter>('all');
+  const [letter, setLetter] = useState('');
   const [view, setView] = useState<'all' | 'shortlist'>('all');
   const [openId, setOpenId] = useState<string | null>(null);
-  const shown = useMemo(() => filterNames(names, query, gender), [names, query, gender]);
-  const groups = useMemo(() => sections(shown), [shown]);
-  const mine = useMemo(() => shortlist(names, state.favorites), [names, state.favorites]);
-  const open = names.find((n) => n.id === openId) ?? null;
-  const filtered = query.trim() !== '' || gender !== 'all';
+  // One page of names at a time (50), from the server or the bundled list; more load as you scroll.
+  const search = useNameSearch(query, gender, letter);
+  const groups = useMemo(() => sections(search.names), [search.names]);
+  const favIds = shortlistIds(state.favorites);
+  const byId = useNamesById(favIds);
+  const mine = useMemo(() => shortlist(byId, state.favorites), [byId, state.favorites]);
+  const open: BabyName | null = openId ? search.names.find((n) => n.id === openId) ?? byId.get(openId) ?? null : null;
+  const filtered = query.trim() !== '' || gender !== 'all' || letter !== '';
+  // The header count is the whole list: remembered from the last unfiltered answer.
+  const allTotal = useRef(0);
+  if (!filtered && !search.loading) allTotal.current = search.total;
   useLightStatusBar();
 
-  // A to Z jump: section offsets inside the list, plus the list's offset, minus the sticky index bar.
-  const scroller = useRef<ScrollView>(null);
-  const listY = useRef(0);
-  const barH = useRef(0);
-  const sectionY = useRef<Record<string, number>>({});
-  const present = new Set(groups.map((g) => g.letter));
-  const jump = (letter: string) => scroller.current?.scrollTo({ y: Math.max(0, listY.current + (sectionY.current[letter] ?? 0) - barH.current), animated: true });
+  const pull = async () => { setRefreshing(true); try { await refresh(); } finally { setRefreshing(false); } };
   const shareList = () => { Share.share({ title: 'Baby name shortlist', message: shareShortlistText(mine) }).catch(() => {}); };
+  const clearAll = () => { setQuery(''); setGender('all'); setLetter(''); };
+  // Load the next page when the end of the list comes near.
+  const nearEnd = (e: { nativeEvent: { layoutMeasurement: { height: number }; contentOffset: { y: number }; contentSize: { height: number } } }) => {
+    const { layoutMeasurement, contentOffset, contentSize } = e.nativeEvent;
+    if (view === 'all' && search.hasMore && !search.loadingMore && layoutMeasurement.height + contentOffset.y >= contentSize.height - 600) search.loadMore();
+  };
+  // Letters with no names for the current search and gender are shown greyed; the chosen one always stays.
+  const letters = AKHAR.filter((l) => search.letters[l] || l === letter);
 
   const all = view === 'all';
   return (
@@ -43,14 +50,14 @@ export default function Names() {
       <Stack.Screen options={{ title: '', headerStyle: { backgroundColor: t.navy }, headerTintColor: t.onNavy, headerShadowVisible: false }} />
       {/* Pull to refresh fetches the latest admin content (only when a backend is configured). */}
       <ScrollView
-        ref={scroller}
         style={{ flex: 1, backgroundColor: t.bg }}
         keyboardShouldPersistTaps="handled"
-        stickyHeaderIndices={all ? [2] : undefined}
+        onScroll={nearEnd}
+        scrollEventThrottle={200}
         refreshControl={API_URL ? <RefreshControl refreshing={refreshing} onRefresh={pull} tintColor={t.accent} colors={[t.navy]} /> : undefined}
       >
         <View style={{ backgroundColor: t.navy, paddingHorizontal: 20, paddingTop: 4, paddingBottom: 28, borderBottomLeftRadius: 28, borderBottomRightRadius: 28 }}>
-          <Text style={[type.overline, { color: t.accent }]}>{names.length} NAMES</Text>
+          <Text style={[type.overline, { color: t.accent }]}>{allTotal.current ? `${allTotal.current} NAMES` : 'NAMES'}</Text>
           <Text accessibilityRole="header" style={[type.display, { color: t.onNavy, marginTop: 6 }]}>Baby names</Text>
           <Text style={[type.body, { color: t.onNavySub, marginTop: 4 }]}>Names with meanings, to choose with love.</Text>
           {all ? (
@@ -82,47 +89,52 @@ export default function Names() {
             <Pill label={`My shortlist${mine.length ? ` · ${mine.length}` : ''}`} icon={view === 'shortlist' ? 'heart' : 'heart-outline'} active={!all} onPress={() => setView('shortlist')} />
           </View>
           {all ? (
-            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingHorizontal: 20 }}>
-              {GENDER_FILTERS.map((g) => (
-                <Pill key={g.value} label={g.label} active={gender === g.value} onPress={() => setGender(g.value)}
-                  accessibilityLabel={g.value === 'all' ? 'All names' : g.value === 'U' ? 'Unisex names only' : `${g.label} names, including unisex`} />
-              ))}
-            </ScrollView>
+            <>
+              <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingHorizontal: 20 }}>
+                {GENDER_FILTERS.map((g) => (
+                  <Pill key={g.value} label={g.label} active={gender === g.value} onPress={() => setGender(g.value)}
+                    accessibilityLabel={g.value === 'all' ? 'All names' : g.value === 'U' ? 'Unisex names only' : `${g.label} names, including unisex`} />
+                ))}
+              </ScrollView>
+              {/* Naam Karan: the first letter of the Hukamnama gives the first letter of the name. */}
+              <Text style={[type.small, { color: t.sub, paddingHorizontal: 20 }]}>First letter (from the Hukamnama at Naam Karan)</Text>
+              <ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled" contentContainerStyle={{ gap: 6, paddingHorizontal: 20 }}>
+                <LetterChip label="All" active={!letter} onPress={() => setLetter('')} a11y="All first letters" />
+                {letters.map((l) => (
+                  <LetterChip key={l} label={l} gurmukhi active={letter === l} onPress={() => setLetter(letter === l ? '' : l)}
+                    a11y={`Names starting with ${l}${search.letters[l] ? `, ${search.letters[l]}` : ''}`} />
+                ))}
+              </ScrollView>
+            </>
           ) : null}
         </View>
 
-        {all ? (
-          <View onLayout={(e) => { barH.current = e.nativeEvent.layout.height; }} style={{ backgroundColor: t.bg, paddingVertical: 6 }}>
-            <ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingHorizontal: 14 }}>
-              {[...LETTERS, ...(present.has('#') ? ['#'] : [])].map((l) => {
-                const has = present.has(l);
-                return (
-                  <Pressable key={l} onPress={() => jump(l)} disabled={!has}
-                    accessibilityRole="button" accessibilityLabel={l === '#' ? 'Other names' : `Names starting with ${l}`} accessibilityState={{ disabled: !has }}
-                    style={({ pressed }) => [{ width: MIN_TOUCH, height: MIN_TOUCH, alignItems: 'center', justifyContent: 'center', borderRadius: radius.chip }, pressed && { backgroundColor: t.sand }]}>
-                    <Text style={[type.bodyStrong, { color: has ? t.ink : t.line }]}>{l}</Text>
-                  </Pressable>
-                );
-              })}
-            </ScrollView>
-          </View>
-        ) : null}
-
-        <View onLayout={(e) => { listY.current = e.nativeEvent.layout.y; }} style={{ paddingHorizontal: 20, paddingTop: all ? 4 : 20, paddingBottom: 48 }}>
+        <View style={{ paddingHorizontal: 20, paddingTop: all ? 12 : 20, paddingBottom: 48 }}>
           {all ? (
             <>
-              {filtered ? <Text accessibilityLiveRegion="polite" style={[type.small, { color: t.sub, marginBottom: 4 }]}>{shown.length === 1 ? '1 name' : `${shown.length} names`}</Text> : null}
+              {search.offline ? <Text style={[type.small, { color: t.sub, marginBottom: 4 }]}>Offline: showing the names saved in the app.</Text> : null}
+              {search.loading && !search.names.length ? <ActivityIndicator color={t.accent} style={{ marginVertical: 24 }} accessibilityLabel="Loading names" /> : null}
+              {filtered || search.hasMore ? (
+                <Text accessibilityLiveRegion="polite" style={[type.small, { color: t.sub, marginBottom: 4 }]}>
+                  {search.total === 1 ? '1 name' : search.names.length < search.total ? `Showing ${search.names.length} of ${search.total} names` : `${search.total} names`}
+                </Text>
+              ) : null}
               {groups.map((g) => (
-                <View key={g.letter} onLayout={(e) => { sectionY.current[g.letter] = e.nativeEvent.layout.y; }} style={{ paddingTop: 12 }}>
+                <View key={g.letter} style={{ paddingTop: 12 }}>
                   <Text accessibilityRole="header" style={[type.overline, { color: t.sub, marginBottom: 8, marginLeft: 4 }]}>{g.letter}</Text>
                   <NameGroup>{g.names.map((n) => <NameRow key={n.id} n={n} onOpen={() => setOpenId(n.id)} />)}</NameGroup>
                 </View>
               ))}
-              {shown.length === 0 ? (
+              {search.hasMore ? (
+                <View style={{ marginTop: 16 }}>
+                  <Button title={search.loadingMore ? 'Loading…' : 'Show more names'} tone="ghost" disabled={search.loadingMore} onPress={() => { search.loadMore(); }} />
+                </View>
+              ) : null}
+              {!search.loading && search.total === 0 ? (
                 <View style={{ alignItems: 'center', paddingVertical: 32, gap: 12 }}>
                   <Ionicons name="happy-outline" size={32} color={t.icon} />
-                  <P muted style={{ textAlign: 'center' }}>{names.length ? 'No names match your search.' : 'No names yet.'}</P>
-                  {filtered ? <Button title="Show all names" tone="ghost" onPress={() => { setQuery(''); setGender('all'); }} /> : null}
+                  <P muted style={{ textAlign: 'center' }}>{filtered ? 'No names match your search.' : 'No names yet.'}</P>
+                  {filtered ? <Button title="Show all names" tone="ghost" onPress={clearAll} /> : null}
                 </View>
               ) : null}
             </>
@@ -142,5 +154,18 @@ export default function Names() {
       </ScrollView>
       <NameDetail name={open} onClose={() => setOpenId(null)} />
     </>
+  );
+}
+
+// One chip of the first-letter filter: a Gurmukhi letter (or "All"), at least 44 points to tap.
+function LetterChip({ label, gurmukhi, active, onPress, a11y }: { label: string; gurmukhi?: boolean; active: boolean; onPress: () => void; a11y: string }) {
+  const t = useTheme();
+  const fg = active ? t.onPrimary : t.ink;
+  return (
+    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={a11y} accessibilityState={{ selected: active }}
+      style={({ pressed }) => [{ minWidth: MIN_TOUCH, height: MIN_TOUCH, paddingHorizontal: 10, alignItems: 'center', justifyContent: 'center', borderRadius: radius.chip, borderWidth: 1,
+        backgroundColor: active ? t.primary : t.card, borderColor: active ? t.primary : t.line }, pressed && { opacity: 0.7 }]}>
+      {gurmukhi ? <GText size={20} style={{ color: fg, lineHeight: 28 }}>{label}</GText> : <Text style={[type.bodyStrong, { color: fg }]}>{label}</Text>}
+    </Pressable>
   );
 }

@@ -1,5 +1,9 @@
 # Changelog
 
+## Baby names: 1018 names (`feature/names`)
+
+Baby names grows from 70 to 1018 Sikh and Punjabi names (Gurbani words, Sikh history, Punjabi tradition), each with Gurmukhi, roman spelling, gender, a short meaning in our own words, its first Gurmukhi letter for Naam Karan and an origin note; the 948 new ones are marked needs review for a Punjabi speaker. The app gets search (also across roman spellings), gender and first-letter filters and pages of 50; names now come from the paged `GET /api/names` instead of `/api/content`. The dashboard filters names by review and gender. `npm run seed:names` adds them to a running server without changing or bringing back anything the owner edited or deleted. Notes and sources: `docs/BABY-NAMES.md`. Tests: `npm run test:names`, `node backend/names.test.js`.
+
 ## Subliminal Affirmation fixes (`feature/affirmations-fix`)
 
 "Positive Words" is now called **Subliminal Affirmation** on every screen, the dashboard and the docs (switch `feat_affirmations`, route `/affirmations` and saved data unchanged, so old links and settings keep working; the TV app's labels follow). Silent mode (still Experimental and off by default) now really flashes each line and plays the same line as a barely audible voice at the same moment, over the chosen track or a soft noise bed made in code; before, it fell back to Normal without a track. Adds a photosensitivity warning before the first flash, an always-on Stop button, at most 3 flashes a second, soft fades and capped volumes. Notes: `docs/AFFIRMATIONS.md`. Tests: `npm run test:affirmations`.

@@ -70,9 +70,35 @@ function runOtherTests() {
   ok(r.s === 201 && r.j.gurmukhi === 'ਟੈਸਟ' && r.j.pronunciation === 'TEST', 'create name with gurmukhi and pronunciation');
   r = await j('PUT', '/api/admin/names/' + nid, { name: 'Test', gender: 'U' }, t); ok(r.s === 200 && r.j.gurmukhi === '' && r.j.pronunciation === '', 'optional name fields can be cleared');
   r = await j('POST', '/api/admin/names', { name: 'X', gender: 'Q' }, t); ok(r.s === 400 && r.j.field === 'gender', 'name gender must be M, F or U');
-  r = await j('GET', '/api/content'); const seedNames = r.j.names.filter((n) => n.id !== nid);
-  ok(seedNames.length >= 60 && seedNames.every((n) => n.name && n.meaning && ['M', 'F', 'U'].includes(n.gender) && n.gurmukhi && n.pronunciation), 'seed has 60+ names, each with meaning, gender, gurmukhi and pronunciation');
+  r = await j('GET', '/api/admin/names', null, t); const seedNames = r.j.filter((n) => n.id !== nid);
+  ok(seedNames.length >= 1000 && seedNames.every((n) => n.name && n.meaning && ['M', 'F', 'U'].includes(n.gender) && n.gurmukhi && n.pronunciation), 'seed has 1000+ names, each with meaning, gender, gurmukhi and pronunciation');
   await j('DELETE', '/api/admin/names/' + nid, null, t);
+  // Baby names: paged endpoint, not in /api/content; first letter, origin and review fields; dashboard filters
+  {
+    const raw = await fetch(base + '/api/content').then((x) => x.text());
+    ok(!('names' in JSON.parse(raw)) && raw.length < 150 * 1024, `/api/content leaves names out and stays under 150 KB (${Math.round(raw.length / 1024)} KB)`);
+    r = await j('GET', '/api/names'); const all = r.j;
+    ok(r.s === 200 && all.total >= 1000 && all.names.length === 50 && all.offset === 0 && all.limit === 50, '/api/names: first page of 50, with the total');
+    ok(all.names.every((n) => n.letter && n.gurmukhi.normalize('NFC').length) && Object.keys(all.letters).length >= 15, '/api/names: every name has its first Gurmukhi letter; letter counts for the filter');
+    r = await j('GET', '/api/names?offset=50&limit=100'); ok(r.j.names.length === 100 && r.j.names[0].id !== all.names[0].id, '/api/names: next page');
+    r = await j('GET', '/api/names?limit=500'); ok(r.j.limit === 100 && r.j.names.length === 100, '/api/names: at most 100 a page');
+    r = await j('GET', '/api/names?letter=' + encodeURIComponent('ਹ') + '&limit=100'); ok(r.j.total > 20 && r.j.names.every((n) => n.letter === 'ਹ'), '/api/names: first-letter filter (ਹ)');
+    r = await j('GET', '/api/names?gender=F&limit=100'); ok(r.j.total > 100 && r.j.names.every((n) => n.gender !== 'M'), '/api/names: girls filter includes unisex, no boys');
+    r = await j('GET', '/api/names?q=harjit'); ok(r.j.names.some((n) => n.name === 'Harjeet'), '/api/names: search matches other roman spellings (harjit finds Harjeet)');
+    r = await j('GET', '/api/names?ids=n1,n5,nope'); ok(r.j.names.map((n) => n.id).sort().join() === 'n1,n5', '/api/names?ids: just those names, for the shortlist');
+    r = await j('GET', '/api/names?gender=X'); ok(r.s === 400 && r.j.field === 'gender', '/api/names: bad gender refused');
+    r = await j('GET', '/api/names?letter=A'); ok(r.s === 400 && r.j.field === 'letter', '/api/names: letter must be Gurmukhi');
+    const res = await fetch(base + '/api/names', { headers: { 'Accept-Encoding': 'gzip' } });
+    ok(res.headers.get('etag') && res.headers.get('cache-control').includes('max-age'), '/api/names: cached with an ETag');
+    r = await j('GET', '/api/admin/schema', null, t); const ns = r.j.collections.names;
+    ok(ns.adminList && ns.filters.map((f) => f.key).join() === 'review,gender' && ['letter', 'origin', 'review'].every((k) => ns.fields.some((f) => f.key === k)), 'dashboard: names have letter, origin and review fields, and review and gender filters');
+    r = await j('POST', '/api/admin/names', { name: 'Testpreet', gender: 'U', gurmukhi: 'ਟੈਸਟਪ੍ਰੀਤ' }, t); const tid = r.j.id;
+    ok(r.s === 201 && r.j.letter === 'ਟ', 'dashboard: first letter filled from the Gurmukhi spelling');
+    r = await j('PUT', '/api/admin/names/' + tid, { name: 'Testpreet', gender: 'U', gurmukhi: 'ਟੈਸਟਪ੍ਰੀਤ', letter: 'ਸ' }, t); ok(r.s === 400 && r.j.field === 'letter', 'dashboard: a first letter that does not match the spelling is refused');
+    r = await j('PUT', '/api/admin/names/' + tid, { name: 'Testpreet', gender: 'U', gurmukhi: 'Test' }, t); ok(r.s === 400 && r.j.field === 'gurmukhi', 'dashboard: Gurmukhi spelling must be Gurmukhi');
+    await j('DELETE', '/api/admin/names/' + tid, null, t);
+    r = await j('GET', '/api/admin/review', null, t); ok(r.j.feat_names > 900, 'dashboard: unchecked names counted for the Baby names switch');
+  }
 
   // Learn Punjabi (feat_games): seed content, its rules and the feature link
   r = await j('GET', '/api/content');

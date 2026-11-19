@@ -35,7 +35,22 @@ export function NameDetail({ name, onClose }: { name: BabyName | null; onClose: 
             <Card>
               <Text style={[type.overline, { color: t.sub }]}>MEANING</Text>
               <P style={{ marginTop: 6, fontSize: 17, lineHeight: 26 }}>{n.meaning || 'No meaning added yet.'}</P>
+              {n.review === 'needs review' ? (
+                <Text style={[type.small, { color: t.sub, marginTop: 8 }]}>The spelling and meaning are still to be checked by a Punjabi speaker.</Text>
+              ) : null}
             </Card>
+            {n.origin || n.letter ? (
+              <Card>
+                <Text style={[type.overline, { color: t.sub }]}>WHERE IT COMES FROM</Text>
+                {n.origin ? <P style={{ marginTop: 6 }}>{n.origin}</P> : null}
+                {n.letter ? (
+                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 6 }} accessible accessibilityLabel={`First letter ${n.letter}, for Naam Karan`}>
+                    <Text style={[type.small, { color: t.sub }]}>First letter, for Naam Karan:</Text>
+                    <GText size={22}>{n.letter}</GText>
+                  </View>
+                ) : null}
+              </Card>
+            ) : null}
             {n.pronunciation ? (
               <Card>
                 <Text style={[type.overline, { color: t.sub }]}>HOW TO SAY IT</Text>

@@ -1,0 +1,72 @@
+# Baby names
+
+The Baby names screen (switch `feat_names`, on by default) now has **1018 Sikh and Punjabi names**: the first 70 plus 948 new ones (310 boys, 141 girls, 567 unisex across the whole list). Every new name is marked **needs review** until a native Punjabi speaker has checked its Gurmukhi spelling, roman spelling and meaning.
+
+## What each name holds
+
+| Field | Example | Notes |
+| --- | --- | --- |
+| `name` | Harjeet | Roman spelling |
+| `gurmukhi` | ਹਰਜੀਤ | Must be Gurmukhi (no English letters) |
+| `gender` | U | M boy, F girl, U unisex (most Sikh names are given to both) |
+| `meaning` | Victory through God | Short, written for this app |
+| `pronunciation` | HAR-jeet | Rough English guide, capitals show the stressed part |
+| `letter` | ਹ | First Gurmukhi letter, for Naam Karan. Vowels count under their carrier (ਆ → ਅ, ਇ → ੲ, ਉ → ੳ) and dotted letters under the plain letter (ਸ਼ → ਸ, ਜ਼ → ਜ), because the Hukamnama has none. Left blank in the dashboard, it is filled in from the spelling; a letter that does not match the spelling is refused. |
+| `origin` | Gurbani words: har (God) + jeet (victory) | "Gurbani word(s)", "Sikh history" or "Punjabi tradition" |
+| `review` | needs review | `needs review` or `checked`. Blank (the first 70) counts as needs review in the dashboard filter and the warning count. |
+
+The first 70 names are unchanged; they get their first letter from their spelling when shown.
+
+## Rules the list follows
+
+- No names of the Gurus (Nanak, Angad, Amar Das, Ram Das, Arjan, Hargobind, Har Rai, Har Krishan, Tegh Bahadur, Gobind) and no names of God used alone as a personal name (Waheguru, Akal, Onkar, Kartar, Nirankar, Ram, Hari, Gopal, Mohan and so on). The tests check this.
+- No duplicates: two names with the same Gurmukhi spelling, or the same roman spelling once common variants are folded (jeet/jit, w/v, ee/i, oo/u, aa/a, double letters), count as one. Checked against the first 70 too.
+- Every meaning is written in our own simple words. Sources were used only to confirm that a name or a name part exists and what it means; no list, wording or order was copied from any site.
+- Compound names are built in the usual Sikh way from two parts (for example har + preet, sukh + mani). Each part was confirmed in the sources below and many whole compounds were found in the lists, but not every compound was. The reviewer should remove any name that sounds wrong or is not in real use (delete it in the dashboard; the seed will not add it back).
+
+## In the app
+
+- Search by name, meaning, Gurmukhi or origin; "harjit" also finds Harjeet.
+- Gender filter (Boys and Girls include unisex names) and a **first-letter filter** with the Gurmukhi letters, for the letter given by the Hukamnama at Naam Karan. Letters with no names for the current search are left out.
+- 50 names at a time; more load as you scroll, or with "Show more names".
+- With a server (`EXPO_PUBLIC_API_URL`), names come from `GET /api/names` (the dashboard's edits). Offline or with no server, the same search runs on the names bundled in the app. The shortlist looks names up by id, so a name added in the dashboard still shows there.
+- The detail sheet shows where the name comes from, its first letter, and a note while it still needs review.
+
+## Server
+
+- `GET /api/names?q=&gender=all|M|F|U&letter=ਹ&offset=0&limit=50` returns `{ version, total, offset, limit, names, letters }` (at most 100 a page, sorted A to Z, cached with an ETag and gzipped). `GET /api/names?ids=n1,n5` returns just those names.
+- Names are no longer sent in `/api/content`: with 1000+ names it would pass 150 KB (it is about 138 KB without them). An app from before this change keeps showing its own bundled names.
+- Code: `backend/names.js` (first letter, duplicate keys, query, seed merge); the app's copy is in `src/names/logic.ts` and the tests check the two agree.
+
+## Dashboard
+
+Baby names now lists every row from `/api/admin/names`, 200 at a time, with **Review** (needs review, checked) and **Gender** filters next to the search, and Name, Gurmukhi, Gender and Review columns. The form has First letter, Origin and "Checked by a Punjabi speaker?" fields. The App settings page shows how many names still need review next to the Baby names switch.
+
+## Adding the names to a running server
+
+A server copies `src/data/seed/names.json` only the first time it starts, so an existing server keeps its own list. After deploying, run once:
+
+```
+npm run seed:names        # or: node backend/scripts/seed-names.js [--dry]
+```
+
+It adds only names the stored list does not have (same id, Gurmukhi or roman spelling counts as having it), never changes, reorders or deletes a stored name, and remembers what it added in `DATA_DIR/names-seed.json`, so running it again adds nothing and a name the owner deleted stays deleted. The first 70 are never offered again. It works with the server running (the app picks the change up on its next refresh).
+
+## Sources
+
+Used only to confirm that a name or name part exists and what it means; nothing was copied.
+
+- Wikipedia, "Sikh names" (common name parts, unisex use, the Gurus' names): https://en.wikipedia.org/wiki/Sikh_names
+- Wikipedia, "Naam Karan" (the first letter of the Hukamnama gives the first letter of the name): https://en.wikipedia.org/wiki/Naam_Karan
+- SikhiWiki, "Child Naming Ceremony": https://www.sikhiwiki.org/index.php/Naam_Karan
+- The Sikhism Home Page, "Sikh Names & Their Meanings" (alphabetical lists, A to Y): https://www.sikhs.org/names1.htm to https://www.sikhs.org/names27.htm
+- Onomastikon, Sikh names (name elements): https://tekeli.li/onomastikon/India/Sikh/Names.html
+- Behind the Name, Indian (Sikh) usage: https://www.behindthename.com/names/usage/indian-sikh
+- SaveMyExams, Sikh birth and naming ceremonies (Naam Karan practice): https://www.savemyexams.com/gcse/religious-studies/aqa/a/18/revision-notes/6-sikhism/sikhism-key-practices-festival-and-lifestyle/sikh-birth-and-naming-ceremonies
+- Sikh history names (Panj Pyare, Sahibzade, Mata Gujri, Mai Bhago, Bhai Mati Das, Bhai Mani Singh and others): Wikipedia and SikhiWiki articles on each person, for example https://en.wikipedia.org/wiki/Bhai_Mati_Das; AllAboutSikhs, "The great Sikh warriors": https://allaboutsikhs.com/the-great-sikh-warriors
+
+## For the reviewer
+
+In the dashboard open Baby names, set **Review: needs review**, and for each name check the Gurmukhi, the roman spelling, the gender and the meaning; fix anything wrong, set "Checked by a Punjabi speaker?" to checked, and delete names that are not in real use. Origins that say "Punjabi tradition: … inder (lord, from the old name for the king of the skies)" mark the -inder and -winder names, which come from Indra; keep or remove them as the community prefers.
+
+Tests: `npm run test:names` (app), `node backend/names.test.js` and `backend/test.js` (server, seed, seed script).
