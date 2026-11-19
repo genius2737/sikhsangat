@@ -1,4 +1,4 @@
-// Positive Words: 100 short affirmations, written for this app in plain English (our own wording, copied from nowhere).
+// Subliminal Affirmation: 100 short affirmations, written for this app in plain English (our own wording, copied from nowhere).
 // They are everyday encouragement, not Gurbani: Gurbani is never used as looping affirmation text.
 // The Punjabi lines are our own first versions, every one marked 'needs-review' until a Punjabi speaker checks it
 // (most are written so they read the same for any speaker, without he/she verb endings).

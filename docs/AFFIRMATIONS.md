@@ -1,4 +1,6 @@
-# Positive Words (Chardi Kala) (`feat_affirmations`)
+# Subliminal Affirmation (Chardi Kala) (`feat_affirmations`)
+
+Called "Positive Words" before; only the name people see changed. The switch (`feat_affirmations`), the route (`/affirmations`) and the saved data (`sangat-saathi:affirmations:v1`) are the same, so old links, settings and lists keep working.
 
 Short, kind sentences shown one at a time, with optional sound. Our own design, wording and code: no other app's layout, text or audio is used.
 
@@ -13,17 +15,18 @@ Short, kind sentences shown one at a time, with optional sound. Our own design, 
   - **my own voice**: record any line (`expo-audio` recorder). The file is moved into the app's private storage (`affirmations-voice/` in the document folder) and is never uploaded. Lines without a recording use the phone's voice;
   - **background sound**: a Library track (search) or a kirtan track from the dashboard, streamed from its own link on the app's player, looping. Nothing is downloaded or stored on the phone or the server.
 - **Keeps playing** with the screen off or the app in the background while a sound is playing (the background player has lock-screen controls). Where we are is worked out from the time played, so late timers never put words and voice out of step. If only the phone's voice is used, some phones pause speech in the background (said plainly in the app).
-- Loop or play once, in order or shuffled (a new order each round), sleep timer (10 to 60 minutes), keep the screen on, and an optional daily reminder through the existing local notifications (`setFeatureDaily` in `src/notifications.ts`; tapping it opens Positive Words).
+- Loop or play once, in order or shuffled (a new order each round), sleep timer (10 to 60 minutes), keep the screen on, and an optional daily reminder through the existing local notifications (`setFeatureDaily` in `src/notifications.ts`; tapping it opens Subliminal Affirmation).
 - **My lists**: write your own lines, edit, reorder, delete, rename lists, or copy a theme into a list. Kept on the phone (AsyncStorage `sangat-saathi:affirmations:v1`).
 - **Send to TV** (in one of your lists, when the app has a server): sends a plain-text copy of the list to the separate TV app, under the code the TV shows. The copy is kept on the server for 30 days and never changes the phone list. See `docs/TV.md`.
 
 ## Modes and safety
 
-All volumes are capped at 80% of the phone's own volume (`SAFE_MAX`). Nothing in the app makes tones: every sound is ordinary speech or a normal audio track.
+All volumes are capped at 80% of the phone's own volume (`SAFE_MAX`). Nothing in the app makes tones: every sound is ordinary speech, a normal audio track, or the soft noise bed below.
 
 - **Normal**: the volumes the person chooses.
 - **Whisper**: the voice sits under the background sound (40% of it), but never below `WHISPER_MIN` (15%), so it is audible to anyone who listens for it.
-- **Silent (Experimental)**: hidden until the person turns on "Show the Experimental Silent mode" and confirms. The voice plays at 2% under the background sound (itself capped at 50%) while each line shows briefly on screen (at least 1.5 s, at most one new line every few seconds: nothing blinks quickly). Without a background sound it falls back to Normal. It is labelled plainly: "Experimental: you will not hear it, and its effects are not scientifically proven." The app makes no claim that it works, and saved settings never switch it back on by themselves.
+- **Silent (Experimental)**: off by default, hidden until the person turns on "Show the Experimental Silent mode" and confirms a short note that includes a photosensitivity warning (a phone that unlocked Silent before this warning existed shows it once in the player, and nothing plays until it is accepted). Each line flashes softly on screen (fade in and out over 0.6 s, shown about 2.7 s, at most one new line every few seconds, and Next/Previous never start more than 3 lines a second) and **at the same moment** the same line is spoken very quietly (`SILENT_VOICE`, 6%), barely audible. The voice sits on a low background: the chosen track (capped at 50%) or, when there is none, a soft brown-noise bed made in code (`noiseBedWav` in `logic.ts`, played at `NOISE_BED`, 12%; original, not Gurbani, no recorded music). With "No voice" chosen, Silent mode still uses the phone's voice for its quiet layer. A Stop button is always on the player and silences everything at once. It is labelled plainly: "Experimental: the voice is very quiet, so you may barely hear it, and its effects are not scientifically proven." The app makes no claim that it works, and saved settings never switch it back on by themselves.
+  - *Fixed*: Silent used to fall back to Normal whenever no background track was chosen (and none can be chosen today, see audit H1), so the words never flashed and the voice played at full volume; with "No voice" the flash came with no voice. Tests: "Silent mode without a background track..." and "...with No voice..." in `src/affirmations/logic.test.mjs`.
 
 At first use the app shows a short note, which must be accepted before anything plays: this is for encouragement, not a replacement for professional help, and not to be used while driving. The words and screens make no medical, therapeutic or guaranteed claims (checked by the tests).
 

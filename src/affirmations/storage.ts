@@ -1,4 +1,4 @@
-// Positive Words choices, lists and recordings, kept on this phone only. Choices and lists are in AsyncStorage; each
+// Subliminal Affirmation choices, lists and recordings, kept on this phone only. Choices and lists are in AsyncStorage; each
 // recording of the person's own voice is a file in the app's private storage (affirmations-voice/<line id>.m4a in the
 // document folder). Nothing here is sent anywhere, and no audio is ever stored on the server.
 import { useSyncExternalStore } from 'react';

@@ -426,7 +426,7 @@ function runOtherTests() {
   // schema + stats
   r = await j('GET', '/api/admin/schema', null, t); ok(r.s === 200 && r.j.orderable.includes('gurus') && r.j.mvpOn.includes('feat_sakhis') && r.j.mvpOn.includes('feat_names') && !r.j.mvpOn.includes('feat_listen'), 'schema lists orderable collections and MVP flags');
   ok(!r.j.mvpOn.includes('feat_familytree') && r.j.configFields.some((f) => f.key === 'feat_familytree' && f.options.join() === 'on,off'), 'family tree switch is listed for /admin and is not an MVP switch');
-  ok(!r.j.mvpOn.includes('feat_affirmations') && r.j.configFields.some((f) => f.key === 'feat_affirmations' && f.options.join() === 'on,off'), 'Positive Words switch is listed for /admin and is off by default');
+  ok(!r.j.mvpOn.includes('feat_affirmations') && r.j.configFields.some((f) => f.key === 'feat_affirmations' && f.options.join() === 'on,off'), 'Subliminal Affirmation switch is listed for /admin and is off by default');
   ok(!r.j.mvpOn.includes('feat_voice') && r.j.configFields.some((f) => f.key === 'feat_voice' && f.options.join() === 'on,off'), 'Voice Tutor switch is listed for /admin and is off by default');
   ok(!r.j.mvpOn.includes('feat_amritvela') && r.j.configFields.some((f) => f.key === 'feat_amritvela' && f.options.join() === 'on,off'), 'Amritvela Trust switch is listed for /admin and is off by default');
   ok(!r.j.mvpOn.includes('feat_radio') && r.j.configFields.some((f) => f.key === 'feat_radio' && f.options.join() === 'on,off'), 'Radio switch is listed for /admin and is off by default');

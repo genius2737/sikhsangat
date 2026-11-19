@@ -1,5 +1,5 @@
 // TV app (tv/): the TV's own affirmation lists, and "Send to TV" copies of a phone list kept under a TV code.
-// The TV app is separate from the phone's Positive Words: its lists, modes, timers and settings are its own.
+// The TV app is separate from the phone's Subliminal Affirmation: its lists, modes, timers and settings are its own.
 //
 // 1. TV lists (dashboard collection tv_lists): lists the owner edits in /admin, read by the TV at GET /api/tv_lists.
 //    They are not part of /api/content, so the phone never sees them.
@@ -33,7 +33,7 @@ const CODE_WRITES = 60; // changes to one code per hour
 const IP_READS = 600; // list fetches from one address per hour (a TV refreshing now and then needs far fewer)
 const HOUR = 3600 * 1000;
 
-// Gurbani is never looped as affirmation text (same rule as the phone's Positive Words, checked separately here).
+// Gurbani is never looped as affirmation text (same rule as the phone's Subliminal Affirmation, checked separately here).
 const GURBANI_MARKS = /[॥ੴ]|ਵਾਹਿਗੁਰੂ|ਸਤਿ ?ਨਾਮੁ|ਸਤਿਨਾਮੁ|waheguru|vaheguru|wahiguru|vahiguru|satnam/i;
 const ROMAN_MOOL_MANTAR = [
   /\b(ik|ek|ikk)\s*o+a?n+g?\s*kaa?r\b/, /\bsat+i?\s*naa?mu?\b/, /\bkart[aā]a?\s*pur[ae]kh/, /\bnirbh[ao]u\b.*\bnirvai?r\b/,

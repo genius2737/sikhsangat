@@ -36,7 +36,7 @@ export default function More() {
         {on('harmonium') ? <FeatureCard icon="musical-notes" label="Learn Harmonium" detail="Keys, lessons and tunes" href="/harmonium" tone="mint" /> : null}
         {on('names') ? <FeatureCard icon="happy" label="Baby names" detail="Names and meanings" href="/names" tone="mint" /> : null}
         {on('pothi') ? <FeatureCard icon="book" label="Kirtan Pothi" detail="Find a Shabad, read along" href="/pothi" tone="mint" /> : null}
-        {on('affirmations') ? <FeatureCard icon="sunny-outline" label="Positive Words" detail="Short, kind words" href="/affirmations" /> : null}
+        {on('affirmations') ? <FeatureCard icon="sunny-outline" label="Subliminal Affirmation" detail="Short, kind words" href="/affirmations" /> : null}
         {on('amritvela') ? <FeatureCard icon="radio-outline" label="Amritvela Trust" detail="Watch their live kirtan" href="/amritvela" tone="mint" /> : null}
         {on('radio') ? <FeatureCard icon="radio" label="Radio" detail="SikhNet and Gurdwara channels" href="/radio" /> : null}
         {on('vyakhya') ? <FeatureCard icon="headset-outline" label="Vyakhya" detail="Katha of each bani and Ang" href="/vyakhya" tone="mint" /> : null}

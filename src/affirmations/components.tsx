@@ -1,4 +1,4 @@
-// Pieces shared by the Positive Words screens: the off message, the first-use note, small controls, the background
+// Pieces shared by the Subliminal Affirmation screens: the off message, the first-use note, small controls, the background
 // sound picker and the voice recorder.
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, FlatList, Modal, Pressable, Text, TextInput, View } from 'react-native';
@@ -27,6 +27,17 @@ export function FirstNote() {
       <Text accessibilityRole="header" style={[type.heading, { marginBottom: 6 }]}>{S.firstNoteTitle}</Text>
       <P>{S.firstNote}</P>
       <Button title={S.firstNoteOk} icon="checkmark" onPress={() => setPrefs({ noteSeen: true })} style={{ marginTop: 12, alignSelf: 'flex-start' }} />
+    </Card>
+  );
+}
+
+// Shown once, before Silent mode's flashing words ever play: a photosensitivity warning that must be accepted.
+export function FlashNote() {
+  return (
+    <Card tone="sand" accessibilityLabel={S.flashWarningTitle}>
+      <Text accessibilityRole="header" style={[type.heading, { marginBottom: 6 }]}>{S.flashWarningTitle}</Text>
+      <P>{S.flashWarning}</P>
+      <Button title={S.flashWarningOk} icon="checkmark" onPress={() => setPrefs({ flashNoteSeen: true })} style={{ marginTop: 12, alignSelf: 'flex-start' }} />
     </Card>
   );
 }

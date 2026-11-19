@@ -154,7 +154,7 @@ async function scheduleDaily(id: string, r: DailyReminder, title: string, body: 
   });
 }
 
-// One extra daily reminder owned by a feature (Positive Words). Off cancels it. Returns the permission state.
+// One extra daily reminder owned by a feature (Subliminal Affirmation). Off cancels it. Returns the permission state.
 export function setFeatureDaily(id: string, r: DailyReminder, title: string, body: string, url: Route, ask = true): Promise<Permission> {
   return serial(async () => {
     await cancel(id);

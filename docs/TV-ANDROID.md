@@ -1,6 +1,6 @@
 # TV app on Android TV and Google TV
 
-The TV app (positive words, see [TV.md](TV.md)) also runs on Android TV and Google TV: Sony, TCL, Hisense and Philips
+The TV app (Subliminal Affirmation, see [TV.md](TV.md)) also runs on Android TV and Google TV: Sony, TCL, Hisense and Philips
 TVs, the Chromecast with Google TV, the Google TV Streamer, the Nvidia Shield, and others.
 
 It is the **same web app** as on LG and Samsung (`tv/app`), inside a small Android app (`tv-android/`). The Android
@@ -149,7 +149,7 @@ powershell -ExecutionPolicy Bypass -File tv-android\build-aab.ps1 -Api https://y
 Play review may object to apps that claim **"subliminal"** effects, hidden messages, mind or habit changes, or health
 benefits. Keep the listing as neutral as the app itself:
 
-- Say: "Positive words shown one at a time on your TV, with an optional soft background sound and quiet voice."
+- Say: "Affirmations shown one at a time on your TV, with an optional soft background sound and quiet voice."
 - Call the quiet mode what the app calls it: **Silent (Experimental)**, ordinary speech at a very low volume.
 - Mention the flashing warning and that Stop is always one press away.
 - Do not say "subliminal", "reprogram", "manifest", "heal", "cure" or promise any result.

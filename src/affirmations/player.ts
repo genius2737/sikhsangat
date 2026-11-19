@@ -1,14 +1,17 @@
-// The Positive Words player: which line shows, the voice that reads it, and the background sound under it.
+// The Subliminal Affirmation player: which line shows, the voice that reads it, and the background sound under it.
 // Where we are comes from the time played (locate in ./logic), checked four times a second and whenever the app comes
 // back to the front, so a late timer in the background never puts the words and the voice out of step.
 // Background sound: a Library track streamed from its own link on a player of our own, looping, with lock-screen
 // controls, so playing carries on with the screen off. The shared Listen player is paused when this one starts.
+// Silent mode: the line flashes and the same line is spoken very quietly at the same moment (the voice starts on the
+// tick the line begins), over the track or, without one, the soft noise bed made in code (./noise).
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AppState } from 'react-native';
 import * as Speech from 'expo-speech';
 import { useAudioPlayer } from 'expo-audio';
 import { useListen } from '@/listen/PlayerProvider';
-import { locate, mix, sleepDue, voiceFor, type Line, type Prefs } from './logic';
+import { flashAllowed, locate, mix, sleepDue, voiceFor, voiceIn, type Line, type Prefs } from './logic';
+import { noiseBedUri } from './noise';
 
 const TICK_MS = 250;
 
@@ -17,7 +20,7 @@ export type Player = {
   line: Line | null; index: number; order: Line[]; into: number; duration: number;
   volumes: ReturnType<typeof mix>;
   sleepLeftMs: number | null;
-  play: () => void; pause: () => void; toggle: () => void; next: () => void; previous: () => void; restart: () => void;
+  play: () => void; pause: () => void; stop: () => void; toggle: () => void; next: () => void; previous: () => void; restart: () => void;
 };
 
 export function useAffirmationPlayer(lines: Line[], prefs: Prefs, recordings: Record<string, string>): Player {
@@ -65,19 +68,33 @@ export function useAffirmationPlayer(lines: Line[], prefs: Prefs, recordings: Re
     setSlept(false);
     playingRef.current = true;
     setPlaying(true);
-    // One sound at a time: kirtan or radio in the shared player pauses while Positive Words plays.
+    // One sound at a time: kirtan or radio in the shared player pauses while Subliminal Affirmation plays.
     if (listen.phase === 'playing' || listen.phase === 'buffering' || listen.phase === 'loading') listen.pause();
   }, [lines.length, pos.done, slept, listen]);
 
   const toggle = useCallback(() => (playingRef.current ? pause() : play()), [pause, play]);
-  const next = useCallback(() => { const p = locate(lines, opts, elapsed()); setElapsed(p.start + p.duration); }, [lines, opts.speed, opts.shuffle, opts.loop, setElapsed]);
+  // Next and Previous start a new line, so they never come faster than 3 a second (no quick flashing in Silent mode).
+  const lastSkip = useRef(0);
+  const skipOk = () => { const now = Date.now(); if (!flashAllowed(lastSkip.current, now)) return false; lastSkip.current = now; return true; };
+  const next = useCallback(() => { if (!skipOk()) return; const p = locate(lines, opts, elapsed()); setElapsed(p.start + p.duration); }, [lines, opts.speed, opts.shuffle, opts.loop, setElapsed]);
   const previous = useCallback(() => {
+    if (!skipOk()) return;
     const p = locate(lines, opts, elapsed());
     // A few seconds into a line, previous starts it again; at its start, it goes back one.
     if (p.into > 2000 || p.start === 0) return setElapsed(p.start);
     setElapsed(locate(lines, opts, p.start - 1).start);
   }, [lines, opts.speed, opts.shuffle, opts.loop, setElapsed]);
   const restart = useCallback(() => { clock.current.sleepFrom = 0; setElapsed(0); }, [setElapsed]);
+  // Stop always works: every sound is silenced at once (not only through the effects below), and the list goes back
+  // to its first line.
+  const stop = useCallback(() => {
+    playingRef.current = false;
+    setPlaying(false);
+    stopVoice();
+    try { bg.pause(); } catch {}
+    clock.current = { base: 0, since: Date.now(), sleepFrom: 0 };
+    setNow(Date.now());
+  }, [stopVoice, bg]);
 
   // A new list or a new speed starts from the top, so the lines never jump around.
   useEffect(() => { clock.current = { base: 0, since: Date.now(), sleepFrom: 0 }; setNow(Date.now()); }, [lines, prefs.speed, prefs.shuffle, prefs.loop]);
@@ -105,7 +122,7 @@ export function useAffirmationPlayer(lines: Line[], prefs: Prefs, recordings: Re
   useEffect(() => {
     if (!lineKey || !pos.line) return;
     stopVoice();
-    const how = voiceFor(prefs.voice, pos.line.id, recordings);
+    const how = voiceFor(voiceIn(volumes.mode, prefs.voice), pos.line.id, recordings);
     if (!how || volumes.voice <= 0) return;
     if (how.kind === 'file') {
       try { voice.replace({ uri: how.uri }); voice.volume = volumes.voice; voice.play(); } catch {}
@@ -115,23 +132,29 @@ export function useAffirmationPlayer(lines: Line[], prefs: Prefs, recordings: Re
   }, [lineKey]);
   useEffect(() => { try { voice.volume = volumes.voice; } catch {} }, [voice, volumes.voice]);
 
-  // The background sound: streamed from its link, looping, while playing.
-  const bgUrl = prefs.bg?.url ?? '';
+  // The background sound: streamed from its link, looping, while playing. In Silent mode without a track, the noise
+  // bed made in code loops instead, at its own low volume.
+  const [noiseUrl, setNoiseUrl] = useState('');
+  const wantNoise = volumes.noise > 0;
+  useEffect(() => { if (wantNoise && !noiseUrl) noiseBedUri().then(setNoiseUrl).catch(() => {}); }, [wantNoise, noiseUrl]);
+  const bgUrl = prefs.bg?.url ?? (wantNoise ? noiseUrl : '');
+  const bgVolume = prefs.bg ? volumes.bg : volumes.noise;
+  const bgTitle = prefs.bg?.title ?? 'Soft noise';
   const loadedUrl = useRef('');
   useEffect(() => {
     try {
       if (!playing || !bgUrl) { bg.pause(); return; }
       if (loadedUrl.current !== bgUrl) {
-        bg.replace({ uri: bgUrl, name: prefs.bg?.title });
+        bg.replace({ uri: bgUrl, name: bgTitle });
         loadedUrl.current = bgUrl;
-        bg.setActiveForLockScreen(true, { title: 'Positive Words', artist: prefs.bg?.title ?? '', albumTitle: 'Sangat Saathi' });
+        bg.setActiveForLockScreen(true, { title: 'Subliminal Affirmation', artist: bgTitle, albumTitle: 'Sangat Saathi' });
       }
       bg.loop = true;
-      bg.volume = volumes.bg;
+      bg.volume = bgVolume;
       bg.play();
     } catch {}
   }, [playing, bgUrl, bg]);
-  useEffect(() => { try { bg.volume = volumes.bg; } catch {} }, [bg, volumes.bg]);
+  useEffect(() => { try { bg.volume = bgVolume; } catch {} }, [bg, bgVolume]);
 
   // Leaving the player stops everything it started.
   useEffect(() => () => {
@@ -145,6 +168,6 @@ export function useAffirmationPlayer(lines: Line[], prefs: Prefs, recordings: Re
     line: pos.line, index: pos.index, order: pos.order, into: pos.into, duration: pos.duration,
     volumes,
     sleepLeftMs: prefs.sleepMinutes > 0 ? Math.max(0, prefs.sleepMinutes * 60000 - played) : null,
-    play, pause, toggle, next, previous, restart,
+    play, pause, stop, toggle, next, previous, restart,
   };
 }

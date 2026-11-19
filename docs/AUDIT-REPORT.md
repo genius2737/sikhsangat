@@ -12,7 +12,7 @@ Scope: QA, UX, accessibility, security, content safety and privacy, for the whol
   - Learn Harmonium: Start here, keys, free play, recording, microphone prompt
   - Family Tree: English-only names, relatives, bad dates, photo, search, print, backup, bad import
   - Kirtan Pothi: first letters, words, Ang, a Shabad, play-along, Favourites, My Gutka
-  - Positive Words: every mode, background sound, What's playing, own lists
+  - Subliminal Affirmation: every mode, background sound, What's playing, own lists
   - Voice Tutor screens and scripts
   - accounts: sign up, recovery code, save, download, sign out, wrong password, lock-out, recovery, delete
   - admin dashboard: login, every collection, switches off and on, export, import, bad import
@@ -20,7 +20,7 @@ Scope: QA, UX, accessibility, security, content safety and privacy, for the whol
   Screenshots and raw logs (`crawl.json`, `flow-*.json`) are in `C:\SGGS_Work\audit\`.
 - **Overall.** The app is stable. There were no crashes, no red screens and no page errors on any route at any size, and no route scrolls sideways. Requests only failed for deliberately bad ids. `npm test` (backend), all 24 `test:*` scripts and `npm run typecheck` pass. Karaoke highlighting follows the audio. Admin import is all-or-nothing. Admin HTML is escaped and has a CSP. Account passwords use scrypt and tokens are stored hashed. No secrets were found in any of the 81 commits.
 - **Main risks before switching the extra features on:**
-  1. Positive Words can play affirmations, including the "Whisper" and "Silent" modes, over Gurbani kirtan and paath used as background sound.
+  1. Subliminal Affirmation can play affirmations, including the "Whisper" and "Silent" modes, over Gurbani kirtan and paath used as background sound.
   2. A mistyped password on "Delete my account" signs the person out.
   3. Placeholder and admin-only text is shown to users.
   4. Large amounts of Punjabi, Hindi and calendar content are still marked "needs review".
@@ -40,11 +40,11 @@ None found.
 
 ## High
 
-### H1. Positive Words can loop affirmations over Gurbani kirtan and paath
+### H1. Subliminal Affirmation can loop affirmations over Gurbani kirtan and paath
 - **Status:** fixed. Kirtan, Paath, Katha and Dhadi headings, the kirtan list and Bani titles are never a background sound, and an old saved choice is dropped (`bgAllowed` in `src/affirmations/logic.ts`). Whether to ship Silent mode, and a licensed non-Gurbani sound collection, are in AUDIT-FOLLOWUP.md (needs-owner).
 - **Where:** `src/affirmations/components.tsx` `BgPicker` (searches the whole Library), `app/affirmations/settings.tsx` (Mode: Whisper / Silent).
 - **Reproduce:**
-  1. More > Positive Words > Sound and look.
+  1. More > Subliminal Affirmation > Sound and look.
   2. Turn on "Show the Experimental Silent mode" and pick Silent.
   3. Choose a sound, search "japji", and pick "Dhan Japji Dhan Japji" (or any "Japji Sahib · Path Sahib").
   4. Start: Sleep.
@@ -78,7 +78,7 @@ None found.
   - all 182 `learn_words`, 72 `learn_sentences` and 8 `learn_passages` rows have `review: "needs review"`
   - `src/voice/scripts.ts` is marked "NEEDS REVIEW BY A NATIVE HINDI SPEAKER"
   - Family Tree relation names show "being checked by a Punjabi speaker"
-  - Positive Words Punjabi lines show "being checked"
+  - Subliminal Affirmation Punjabi lines show "being checked"
 - **Reproduce:** Admin > Learn: words. Every row says needs review. In the app, Family tree > any person shows the review note.
 - **Screenshots:** `familytree-19-tree-view.png`, `phone-voice.png`, `admin-03-home.png`
 - **Why it matters:** These features teach language and family terms to children and elders. Wrong spellings or meanings get learned and are hard to un-learn. The admin switch descriptions already say "switch on after a Punjabi speaker has checked them".
@@ -109,7 +109,7 @@ None found.
 - **Why it matters:** Most are build-time only. The expo-router one is shipped and is reachable through crafted links.
 - **Suggested fix:** Plan the Expo SDK 58 upgrade (`expo@58`, `expo-router@58`). After it, run `npm audit` again. Run `npm audit fix` for `node-forge`.
 
-### M4. Positive Words Gurbani filter: Roman letters bypass it, and it over-blocks the Fateh greeting
+### M4. Subliminal Affirmation Gurbani filter: Roman letters bypass it, and it over-blocks the Fateh greeting
 - **Status:** fixed. The Roman-letter Mool Mantar is caught. Whether the Fateh greeting and the Ardas line may be used is in AUDIT-FOLLOWUP.md (needs-owner).
 - **Where:** the line check in `src/affirmations/logic.ts` (`noGurbani`).
 - **Reproduce:** My lists > New list > open it, then add each line below.
@@ -143,7 +143,7 @@ None found.
 ### M7. Clipped controls at 320 px width
 - **Status:** fixed. Name and Create rows wrap, the letter-search pills wrap, and the first tab reads "Letters". Nothing is cut at 320 px.
 - **Where:**
-  - Pothi > My Gutka and Positive Words > My lists: the "Create" button is cut off at the right edge.
+  - Pothi > My Gutka and Subliminal Affirmation > My lists: the "Create" button is cut off at the right edge.
   - Pothi search tabs: "First lett…" is truncated.
   - "Anywhere in a line" is cut.
 - **Screenshots:** `small-pothi-gutka.png`, `small-affirmations-lists.png`, `small-pothi.png`
@@ -169,7 +169,7 @@ None found.
 - **Suggested fix:** Set a 13 to 14 px minimum through `type.small`, and scale with the Text size setting.
 
 ### M10. Switches are small and their labels cannot be tapped
-- **Status:** fixed. One shared `SwitchRow` in `src/ui.tsx`: the whole row (at least 56 px) is one named switch with `aria-checked`, used in Settings, Voice Tutor, Simran, Positive Words and the calendar reminder.
+- **Status:** fixed. One shared `SwitchRow` in `src/ui.tsx`: the whole row (at least 56 px) is one named switch with `aria-checked`, used in Settings, Voice Tutor, Simran, Subliminal Affirmation and the calendar reminder.
 - **Where:**
   - `app/settings.tsx` `Toggle`
   - `app/voice.tsx`
@@ -178,7 +178,7 @@ None found.
   - `app/affirmations/settings.tsx`, where one switch has no label at all (`input[role=switch]` unnamed)
 - **Reproduce:** Settings. Each switch measures 40x20 on web (about 51x31 on iOS), and tapping the label text does nothing.
 - **Screenshots:** `phone-settings.png`, `phone-voice.png`, `phone-affirmations-settings.png`
-- **Why it matters:** The design rule is 44 px minimum. Elders with less precise taps miss the switch. Screen readers announce an unnamed switch in Positive Words settings.
+- **Why it matters:** The design rule is 44 px minimum. Elders with less precise taps miss the switch. Screen readers announce an unnamed switch in Subliminal Affirmation settings.
 - **Suggested fix:** Make the whole row a `Pressable` with `accessibilityRole="switch"` and `accessibilityState={{ checked }}`. Add `accessibilityLabel` to the unlabelled switch.
 
 ### M11. Gurdwara finder privacy text does not mention the third-party fallback server
@@ -219,7 +219,7 @@ None found.
 - **Screenshot:** `harmonium2-03-after-stop.png`
 - **Fix:** Show "Nothing was recorded. Press some keys while recording."
 
-### L4. Positive Words "Start: Calm" opens the player paused
+### L4. Subliminal Affirmation "Start: Calm" opens the player paused
 - **Status:** deferred (AUDIT-FOLLOWUP.md).
 - **Reproduce:** Tap Start: Calm. The screen shows "Line 1 of 15 · Paused" and you must press Play again.
 - **Screenshot:** `affirmations-03-play-calm.png`
@@ -244,7 +244,7 @@ None found.
 - **Status:** fixed. The screen is titled "My Gutka" and says "This list is not on this phone any more".
 - **Reproduce:** `/pothi/list?id=nope`. The header reads "pothi/list" and the body says "No Shabads in this list yet".
 - **Screenshot:** `phone-pothi-list-id-nope.png`
-- **Fix:** Set a title, and show "This list is not on this phone any more" (the string already exists in Positive Words).
+- **Fix:** Set a title, and show "This list is not on this phone any more" (the string already exists in Subliminal Affirmation).
 
 ### L8. Backend error handling details
 - **Status:** deferred in part. Fixed: a `null` body gets a plain 400, and `GET /api/announcements` leaves out drafts. Left: 413 before closing, and HMAC comparison in `safeEq` (AUDIT-FOLLOWUP.md).
@@ -281,7 +281,7 @@ None found.
 
 ### L12. The same icon means different features
 - **Status:** deferred (AUDIT-FOLLOWUP.md).
-- **Where:** "book" is used for both the Nitnem tab and Kirtan Pothi. "sunny" is used for both Hukamnama and Positive Words. "musical-notes" is used for both the Listen tab and Learn Harmonium.
+- **Where:** "book" is used for both the Nitnem tab and Kirtan Pothi. "sunny" is used for both Hukamnama and Subliminal Affirmation. "musical-notes" is used for both the Listen tab and Learn Harmonium.
 - **Screenshot:** `phone-more.png`
 - **Fix:** Give each feature its own icon.
 
@@ -369,14 +369,14 @@ Two more notes:
 - **Microphone:**
   - the "Listen to me" pitch detection (`src/harmonium/mic.ts`)
   - the permission prompt and "denied" path on Android and iOS
-  - recording your own voice in Positive Words (the web shows "works in the phone app")
+  - recording your own voice in Subliminal Affirmation (the web shows "works in the phone app")
 - **Text-to-speech voices:**
   - whether a Hindi voice is installed, and the fallback to Indian English
   - how Gurmukhi letter names sound
   - the Voice Tutor's sentence highlighting staying in sync
   - speed "Slow"
 - **Background play:**
-  - Library and Pothi audio, Positive Words with the screen off or the app in the background
+  - Library and Pothi audio, Subliminal Affirmation with the screen off or the app in the background
   - the sleep timer
   - stopping when a phone call comes in
   - the lock-screen controls
@@ -384,7 +384,7 @@ Two more notes:
   - daily Nitnem and Amrit Vela reminders and calendar reminders firing at the right local time, including after a reboot and when the time zone changes
   - tapping a reminder opening the right screen
   - Android 13+ permission flow
-- **Battery:** an hour of drone or metronome, auto-scroll with "Screen on", and Positive Words loops with keep-awake.
+- **Battery:** an hour of drone or metronome, auto-scroll with "Screen on", and Subliminal Affirmation loops with keep-awake.
 - **Cheap Android speed:**
   - first launch and Hukamnama load on a 2–3 GB RAM phone
   - scrolling the 3,208-track Library and long Banis

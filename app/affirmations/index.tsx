@@ -1,4 +1,4 @@
-// Positive Words (Chardi Kala): pick a theme or one of your own lists, and it plays short, kind words one at a time.
+// Subliminal Affirmation (Chardi Kala): pick a theme or one of your own lists, and it plays short, kind words one at a time.
 import React from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { router, Stack } from 'expo-router';

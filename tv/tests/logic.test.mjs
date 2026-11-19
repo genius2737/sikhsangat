@@ -93,7 +93,8 @@ test('Gurbani is never used: same answers as the phone app and the backend on kn
 
 test('no medical, guaranteed or "it works" claims on any TV screen or list', () => {
   const claims = /\b(cure[sd]?|heal(s|ed|ing)?|guarantee[sd]?|therap(y|eutic)|treat(s|ment)? (anxiety|depression|illness)|proven|reprogram|subconscious|manifest|subliminal|brainwash)\b/i;
-  const html = readFileSync(join(APP, 'index.html'), 'utf8').replace(/<[^>]+>/g, ' ');
+  // "Subliminal Affirmation" is the feature's name (the phone feature it points to); any other "subliminal" is a claim.
+  const html = readFileSync(join(APP, 'index.html'), 'utf8').replace(/<[^>]+>/g, ' ').replace(/Subliminal Affirmation/g, 'Affirmation');
   assert.ok(!claims.test(html), (html.match(claims) || [])[0]);
   for (const m of L.MODES) assert.ok(!claims.test(L.MODE_TEXT[m].about), m);
   const app = readFileSync(join(APP, 'js', 'app.js'), 'utf8');

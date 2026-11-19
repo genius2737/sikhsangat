@@ -11,8 +11,8 @@ Every feature stays off by default. Nothing here blocks the MVP (Hukamnama, Nitn
 
 ### H4. Learning and voice content still needs a native speaker
 - **Status:** needs-owner. The dashboard now warns, next to the Learn Punjabi switch, how many Learn rows are still "needs review" (`GET /api/admin/review`).
-- **Question:** Who checks the 182 `learn_words`, 72 `learn_sentences` and 8 `learn_passages`, the Hindi in `src/voice/scripts.ts`, the Family Tree relation names and the Positive Words Punjabi lines, and by when?
-- **Suggested answer:** One Punjabi speaker for Learn, Family Tree and Positive Words, and one native Hindi speaker for the Voice Tutor. Mark each row "checked" in the dashboard as it is done. Keep `feat_games`, `feat_familytree`, `feat_affirmations` and `feat_voice` off in production until then.
+- **Question:** Who checks the 182 `learn_words`, 72 `learn_sentences` and 8 `learn_passages`, the Hindi in `src/voice/scripts.ts`, the Family Tree relation names and the Subliminal Affirmation Punjabi lines, and by when?
+- **Suggested answer:** One Punjabi speaker for Learn, Family Tree and Subliminal Affirmation, and one native Hindi speaker for the Voice Tutor. Mark each row "checked" in the dashboard as it is done. Keep `feat_games`, `feat_familytree`, `feat_affirmations` and `feat_voice` off in production until then.
 
 ### M12. Calendar dates for 2026–2027
 - **Status:** needs-owner. Fixed in code: Home "Next up" now shows only checked dates, and the "STARTER DATE: VERIFY BEFORE PUBLISHING" wording is out of the seed notes and is hidden from people if typed into a note.
@@ -20,8 +20,8 @@ Every feature stays off by default. Nothing here blocks the MVP (Hukamnama, Nitn
 - **Suggested answer:** Get the list from the Gurdwara committee, enter each one as `YYYY-MM-DD` in the dashboard under Calendar, and set Checked to "yes". Then switch `feat_calendar` on.
 
 ### H1 (follow-on). Background sounds and the Silent mode
-- **Fixed in code:** Kirtan, Paath, Katha and Dhadi Library headings, the dashboard kirtan list and any track whose title names a Bani are never offered as a background sound, and an old saved choice is dropped on load. With today's Library this means **no** background sound is offered. The picker says so, and Positive Words plays without one.
-- **Question 1:** Should Positive Words have background sounds at all? If so, from where?
+- **Fixed in code:** Kirtan, Paath, Katha and Dhadi Library headings, the dashboard kirtan list and any track whose title names a Bani are never offered as a background sound, and an old saved choice is dropped on load. With today's Library this means **no** background sound is offered. The picker says so, and Subliminal Affirmation plays without one.
+- **Question 1:** Should Subliminal Affirmation have background sounds at all? If so, from where?
 - **Suggested answer:** Yes, but only from a small, separately licensed, non-Gurbani collection (rain, river, birds, a plain tanpura drone). Get written permission, or record your own, and add it as its own Library heading. Do not ask SikhLive.com for this: their permission covers streaming in the Library, not use as a backing track.
 - **Question 2:** Should the experimental "Silent (subliminal)" mode ship?
 - **Suggested answer:** No. Remove it before `feat_affirmations` is switched on. A barely audible voice under another sound sits badly with the app's calm, open tone and with the "no claims" rule.

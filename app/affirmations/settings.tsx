@@ -1,4 +1,4 @@
-// Positive Words: sound and look. Every choice is saved on the phone at once.
+// Subliminal Affirmation: sound and look. Every choice is saved on the phone at once.
 import React, { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { Stack } from 'expo-router';
@@ -67,7 +67,7 @@ export default function AffirmationSettings() {
         <SectionTitle title={S.mode} />
         <Choice<Mode> label={S.mode} value={prefs.mode} options={MODES.filter((m) => m !== 'silent' || prefs.silentUnlocked).map((m) => [m, MODE_TEXT[m].label])} onChange={pickMode} />
         <Help>{MODE_TEXT[prefs.mode].detail}</Help>
-        {prefs.mode === 'silent' && mode !== 'silent' ? <Help>{S.silentNeedsBg}</Help> : null}
+        {mode === 'silent' && !prefs.bg ? <Help>{S.silentNoiseBed}</Help> : null}
         {prefs.silentUnlocked || prefs.mode === 'silent' ? <Text style={[type.small, { color: t.ink, marginTop: 6 }]}>{S.silentLabel}</Text> : null}
         <Help>{S.volumeCap}</Help>
 
@@ -79,8 +79,10 @@ export default function AffirmationSettings() {
             <Text style={[type.bodyStrong, { color: t.ink }]}>{MODE_TEXT.silent.label}</Text>
             <Text style={[type.body, { color: t.ink, marginTop: 4 }]}>{MODE_TEXT.silent.detail}</Text>
             <Text style={[type.body, { color: t.ink, marginTop: 4 }]}>{S.silentLabel}</Text>
+            <Text style={[type.bodyStrong, { color: t.ink, marginTop: 10 }]}>{S.flashWarningTitle}</Text>
+            <Text style={[type.body, { color: t.ink, marginTop: 4 }]}>{S.flashWarning}</Text>
             <View style={{ flexDirection: 'row', gap: 10, marginTop: 12, flexWrap: 'wrap' }}>
-              <Button title={S.silentConfirm} onPress={() => { setPrefs({ silentUnlocked: true }); setAskSilent(false); }} />
+              <Button title={S.silentConfirm} onPress={() => { setPrefs({ silentUnlocked: true, flashNoteSeen: true }); setAskSilent(false); }} />
               <Button title={S.cancel} tone="ghost" onPress={() => setAskSilent(false)} />
             </View>
           </Card>

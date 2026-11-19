@@ -1,4 +1,4 @@
-// Positive Words (Chardi Kala): pure helpers, no React and no native modules, so they run under plain Node tests.
+// Subliminal Affirmation (Chardi Kala): pure helpers, no React and no native modules, so they run under plain Node tests.
 // Our own design, wording and code. Everything the person makes (lists, recordings, choices) stays on the phone.
 //
 // How playing works: a list of short affirmations is shown one at a time. Each one stays on screen for a time set by the
@@ -44,10 +44,12 @@ export const SAFE_MAX = 0.8;
 // Whisper: the voice sits under the background sound, but never below this, so it can be heard when listened for.
 export const WHISPER_MIN = 0.15;
 export const WHISPER_RATIO = 0.4;
-// Silent (experimental, chosen deliberately): the voice is played very quietly under the background sound, which is
-// itself kept at a low level. It is ordinary speech at a low volume: no ultrasonic or other special tones, ever.
-export const SILENT_VOICE = 0.02;
+// Silent (experimental, chosen deliberately): each line flashes softly on screen while the same line is spoken very
+// quietly (barely audible) on top of a low background: the chosen track, or else a soft noise bed made in code
+// (noiseBedWav). It is ordinary speech at a low volume: no ultrasonic or other special tones, ever.
+export const SILENT_VOICE = 0.06;
 export const SILENT_BG_MAX = 0.5;
+export const NOISE_BED = 0.12;
 export const VOLUME_STEP = 0.1;
 
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
@@ -65,29 +67,72 @@ export type Prefs = {
   sleepMinutes: number; keepAwake: boolean;
   reminder: Reminder;
   noteSeen: boolean; // the first-use note was read and accepted
+  flashNoteSeen: boolean; // the photosensitivity warning for Silent mode's flashing words was read and accepted
 };
 
-// The mode actually in use: Silent only when it was turned on deliberately and there is a sound to sit under.
-export function effectiveMode(p: Pick<Prefs, 'mode' | 'silentUnlocked' | 'bg'>): Mode {
-  if (p.mode === 'silent') return p.silentUnlocked && p.bg ? 'silent' : 'normal';
+// The mode actually in use: Silent only when it was turned on deliberately. It does not need a background track:
+// without one, the quiet voice sits on the noise bed made in code.
+export function effectiveMode(p: Pick<Prefs, 'mode' | 'silentUnlocked'>): Mode {
+  if (p.mode === 'silent') return p.silentUnlocked ? 'silent' : 'normal';
   return p.mode;
 }
 
-// The two volumes the players get. voice is 0 when the voice is off; bg is 0 without a background sound.
-export function mix(p: Pick<Prefs, 'mode' | 'silentUnlocked' | 'bg' | 'voice' | 'voiceVolume' | 'bgVolume'>): { voice: number; bg: number; mode: Mode } {
+// Which voice reads the lines. Silent mode always has its quiet spoken layer: with "No voice" chosen, the phone's
+// voice reads the same line (recordings are still used when "My own voice" is chosen).
+export const voiceIn = (mode: Mode, voice: Voice): Voice => (mode === 'silent' && voice === 'off' ? 'phone' : voice);
+
+// The volumes the players get. voice is 0 when the voice is off; bg is 0 without a background track; noise is the
+// generated noise bed, used only in Silent mode without a track.
+export function mix(p: Pick<Prefs, 'mode' | 'silentUnlocked' | 'bg' | 'voice' | 'voiceVolume' | 'bgVolume'>): { voice: number; bg: number; noise: number; mode: Mode } {
   const mode = effectiveMode(p);
   const wantVoice = p.voice !== 'off';
   let bg = p.bg ? clamp(p.bgVolume, 0, SAFE_MAX) : 0;
   let voice = wantVoice ? clamp(p.voiceVolume, 0, SAFE_MAX) : 0;
+  let noise = 0;
   if (mode === 'whisper' && wantVoice) {
     const under = bg > 0 ? bg * WHISPER_RATIO : voice * WHISPER_RATIO;
     voice = clamp(Math.min(voice, under), WHISPER_MIN, SAFE_MAX);
   }
   if (mode === 'silent') {
     bg = Math.min(bg, SILENT_BG_MAX);
-    voice = wantVoice ? SILENT_VOICE : 0;
+    voice = SILENT_VOICE;
+    noise = p.bg ? 0 : NOISE_BED;
   }
-  return { voice: round2(voice), bg: round2(bg), mode };
+  return { voice: round2(voice), bg: round2(bg), noise: round2(clamp(noise, 0, SAFE_MAX)), mode };
+}
+
+// ---------- the noise bed (Silent mode without a track) ----------
+// A soft, low "brown" noise made here in code: original, not Gurbani, not recorded music. Returned as a 16-bit mono
+// WAV file whose end flows into its start (a short crossfade), so it loops without a click. A fixed seed gives the
+// same sound every time. Its peak is kept at NOISE_PEAK of full scale before the player's own (low) volume.
+export const NOISE_PEAK = 0.5;
+export function noiseBedWav(seconds = 10, rate = 11025, seed = 1): Uint8Array {
+  const n = Math.max(1, Math.round(seconds * rate));
+  const fade = Math.min(Math.round(rate * 0.5), Math.floor(n / 2));
+  let s = (Math.floor(seed) >>> 0) || 1;
+  const rnd = () => { s ^= s << 13; s >>>= 0; s ^= s >>> 17; s ^= s << 5; s >>>= 0; return s / 4294967296 * 2 - 1; };
+  // brown noise (a leaky running sum of white noise), then a gentle low-pass
+  const raw = new Float64Array(n + fade);
+  let walk = 0, lp = 0;
+  for (let i = 0; i < raw.length; i++) {
+    walk = walk * 0.995 + rnd() * 0.1;
+    lp += (walk - lp) * 0.2;
+    raw[i] = lp;
+  }
+  const out = raw.slice(0, n);
+  for (let i = 0; i < fade; i++) { const t = i / fade; out[i] = out[i] * t + raw[n + i] * (1 - t); }
+  let peak = 0;
+  for (let i = 0; i < n; i++) peak = Math.max(peak, Math.abs(out[i]));
+  const scale = peak > 0 ? (NOISE_PEAK * 32767) / peak : 0;
+  const bytes = new Uint8Array(44 + n * 2);
+  const dv = new DataView(bytes.buffer);
+  const str = (o: number, t: string) => { for (let i = 0; i < 4; i++) bytes[o + i] = t.charCodeAt(i); };
+  str(0, 'RIFF'); dv.setUint32(4, 36 + n * 2, true); str(8, 'WAVE');
+  str(12, 'fmt '); dv.setUint32(16, 16, true); dv.setUint16(20, 1, true); dv.setUint16(22, 1, true);
+  dv.setUint32(24, rate, true); dv.setUint32(28, rate * 2, true); dv.setUint16(32, 2, true); dv.setUint16(34, 16, true);
+  str(36, 'data'); dv.setUint32(40, n * 2, true);
+  for (let i = 0; i < n; i++) dv.setInt16(44 + i * 2, Math.round(out[i] * scale), true);
+  return bytes;
 }
 
 export const percent = (v: number) => `${Math.round(v * 100)}%`;
@@ -108,6 +153,18 @@ export const FLASH_MS = 1500;
 export function visibleFor(mode: Mode, duration: number): number {
   return mode === 'silent' ? Math.min(duration, FLASH_MS + 2 * FADE_MS) : duration;
 }
+// How visible the line is `into` ms after it began: a soft fade in, then out before it ends (in Silent mode, after
+// the flash). The voice starts on the same tick the line begins, so the word and the voice come together.
+// With Reduce Motion there is no fade: the line is simply shown for the same time.
+export function flashOpacity(mode: Mode, into: number, duration: number, still: boolean): number {
+  const shown = visibleFor(mode, duration);
+  if (into < 0 || into >= shown) return 0;
+  if (still) return 1;
+  return Math.max(0, Math.min(1, (into + 1) / FADE_MS, (shown - into) / FADE_MS));
+}
+// Never more than 3 flashes a second, even when Next or Previous is tapped quickly.
+export const MIN_FLASH_GAP_MS = 334;
+export const flashAllowed = (lastStart: number, now: number) => now - lastStart >= MIN_FLASH_GAP_MS;
 
 export type Position = { index: number; round: number; into: number; done: boolean };
 // Where the player is after `elapsed` ms, with each line taking durations[i]. Without loop it stops after one pass.
@@ -238,7 +295,7 @@ export const DEFAULT_PREFS: Prefs = {
   mode: 'normal', silentUnlocked: false,
   sleepMinutes: 0, keepAwake: true,
   reminder: { enabled: false, hour: 8, minute: 0 },
-  noteSeen: false,
+  noteSeen: false, flashNoteSeen: false,
 };
 export type State = { prefs: Prefs; lists: MyList[]; recordings: Record<string, string>; source: Source };
 export const EMPTY: State = { prefs: DEFAULT_PREFS, lists: [], recordings: {}, source: { kind: 'theme', theme: 'calm' } };
@@ -293,6 +350,7 @@ export function cleanPrefs(v: any): Prefs {
     keepAwake: p.keepAwake !== false,
     reminder: { enabled: p.reminder?.enabled === true, hour: int(p.reminder?.hour, 0, 23, d.reminder.hour), minute: int(p.reminder?.minute, 0, 59, d.reminder.minute) },
     noteSeen: p.noteSeen === true,
+    flashNoteSeen: p.flashNoteSeen === true,
   };
 }
 

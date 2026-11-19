@@ -1,6 +1,6 @@
 # TV app (LG and Samsung)
 
-A small app for the TV with one feature: positive words (affirmations) shown one at a time, full screen, with an optional soft sound. It is made for LG TVs (webOS) first and Samsung TVs (Tizen) second.
+A small app for the TV with one feature: Subliminal Affirmation, affirmations shown one at a time, full screen, with an optional soft sound. It is made for LG TVs (webOS) first and Samsung TVs (Tizen) second.
 
 LG and Samsung TVs do **not** run Android apps (.apk files). They run web apps packed in their own format: `.ipk` for LG and `.wgt` for Samsung. So the TV app is a small set of web files (`tv/app/`): no server needed to run it, no accounts, and it works offline. The same files are also served on the website at `/tv`, so a TV's web browser can open it today.
 
@@ -8,7 +8,7 @@ Android TV and Google TV (Sony, TCL, Hisense, Chromecast with Google TV, ...) ge
 
 ## The TV app is separate from the phone app
 
-The TV app has its **own** lists, modes, timer and settings. Nothing is shared with the phone app's Positive Words: not lists, favourites, progress or settings. The only link between them is **Send to TV**, which sends a *copy* of one phone list to the TV (see below).
+The TV app has its **own** lists, modes, timer and settings. Nothing is shared with the phone app's Subliminal Affirmation: not lists, favourites, progress or settings. The only link between them is **Send to TV**, which sends a *copy* of one phone list to the TV (see below).
 
 ## What it does
 
@@ -48,7 +48,7 @@ The screen is kept awake during a session where the TV allows it: Samsung (`tize
 
 People must not have to type on the TV. So the TV shows a **6-character TV code** on its main screen (letters and numbers, never O, 0, I or 1). On the phone:
 
-1. Open **Positive Words**, then **My lists**, then one of your lists.
+1. Open **Subliminal Affirmation**, then **My lists**, then one of your lists.
 2. Tap **Send to TV**, type the TV code and tap **Send**.
 3. On the TV, press **Refresh lists** (yellow). The list appears under "Sent from your phone".
 
@@ -136,7 +136,7 @@ The script writes `config.xml` (app id `SgSaathiTV.Affirmations`, the remote key
 - **LG**: [LG Seller Lounge](https://seller.lgappstv.com) (LG Content Store). Register as a seller, create the app, upload the `.ipk` built with your final server address, the icons (`tv/app/icon-80.png`, `icon-130.png`, and the 512 px store icon `icon-512.png`), screenshots (`npm run test:tv` saves 1920x1080 ones) and a privacy policy (say what Send to TV keeps and for how long). LG tests the app on real TVs before it is published.
 - **Samsung**: [Samsung Apps TV Seller Office](https://seller.samsungapps.com/tv). Register (a company or individual seller account), request the partnership level needed for TV apps, then upload the `.wgt` signed with a **distributor** certificate for publishing, with the same icons, screenshots and privacy policy. Samsung also tests on real TVs.
 
-**Store wording**: store reviewers may object to apps that claim "subliminal" effects, hidden messages or health benefits. The app and its store text stay neutral: "positive words shown one at a time, with an optional quiet voice". Keep it that way in the store listing too: no claims that it changes thoughts, habits or health, and say plainly that the Silent mode is ordinary speech at a low volume and is experimental.
+**Store wording**: store reviewers may object to apps that claim "subliminal" effects, hidden messages or health benefits. The feature is called Subliminal Affirmation in the app; the store description stays neutral: "affirmations shown one at a time, with an optional quiet voice". Keep it that way in the store listing too: no claims that it changes thoughts, habits or health, and say plainly that the Silent mode is ordinary speech at a low volume and is experimental.
 
 ## Files
 

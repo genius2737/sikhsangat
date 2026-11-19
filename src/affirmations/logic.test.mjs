@@ -1,4 +1,4 @@
-// Tests for src/affirmations (Positive Words): the words, timing, the safe volume mix, colours, saved state and lists.
+// Tests for src/affirmations (Subliminal Affirmation): the words, timing, the safe volume mix, colours, saved state and lists.
 // Run: node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/affirmations/logic.test.mjs (Node 22.18+)
 import assert from 'node:assert/strict';
 import {
@@ -7,6 +7,7 @@ import {
   NO_BG_HEADINGS, addItem, bgAllowed, checkText, cleanBg, clampTextSize, cleanPrefs, cleanState, colours, contrast, copyTheme, countByTheme, createList, deleteList, durationFor,
   editItem, effectiveMode, linesFor, locate, looksLikeGurbani, mix, moveItem, moveList, newId, orderFor, positionAt, recordingName, remaining,
   removeItem, renameList, setRecording, shuffled, sleepDue, startOf, stepVolume, visibleFor, voiceFor,
+  NOISE_BED, NOISE_PEAK, MIN_FLASH_GAP_MS, flashAllowed, flashOpacity, noiseBedWav, voiceIn,
 } from './logic.ts';
 import { WORDS } from './words.ts';
 import { S } from './strings.ts';
@@ -52,7 +53,8 @@ test('no medical, guaranteed or "it works" claims in the words or the screens', 
     if (/not scientifically proven/.test(s)) continue; // the Silent label says plainly that it is *not* proven
     assert.ok(!claims.test(s), s);
   }
-  assert.match(S.silentLabel, /Experimental: you will not hear it, and its effects are not scientifically proven\./);
+  assert.match(S.silentLabel, /^Experimental: .*very quiet.*its effects are not scientifically proven\.$/);
+  assert.equal(S.title, 'Subliminal Affirmation', 'the name people see');
   assert.match(S.firstNote, /encouragement/);
   assert.match(S.firstNote, /not a replacement for professional help/);
   assert.match(S.firstNote, /driving/);
@@ -62,9 +64,10 @@ test('no medical, guaranteed or "it works" claims in the words or the screens', 
 const P = (o) => ({ ...DEFAULT_PREFS, bg: { key: 'library:1', title: 'Track', url: 'https://x.test/a.mp3', credit: '', heading: 'Sikh Songs' }, ...o });
 
 test('Normal mode: the volumes chosen, never above the safe cap', () => {
-  assert.deepEqual(mix(P({ voice: 'phone', voiceVolume: 0.6, bgVolume: 0.4 })), { voice: 0.6, bg: 0.4, mode: 'normal' });
-  assert.deepEqual(mix(P({ voice: 'phone', voiceVolume: 5, bgVolume: 9 })), { voice: SAFE_MAX, bg: SAFE_MAX, mode: 'normal' });
-  assert.deepEqual(mix(P({ voice: 'off', voiceVolume: 0.6 })), { voice: 0, bg: 0.4, mode: 'normal' });
+  assert.deepEqual(mix(P({ voice: 'phone', voiceVolume: 0.6, bgVolume: 0.4 })), { voice: 0.6, bg: 0.4, noise: 0, mode: 'normal' });
+  assert.deepEqual(mix(P({ voice: 'phone', voiceVolume: 5, bgVolume: 9 })), { voice: SAFE_MAX, bg: SAFE_MAX, noise: 0, mode: 'normal' });
+  assert.deepEqual(mix(P({ voice: 'off', voiceVolume: 0.6 })), { voice: 0, bg: 0.4, noise: 0, mode: 'normal' });
+  assert.equal(mix(P({ bg: null, voice: 'phone', mode: 'whisper' })).noise, 0, 'the noise bed is for Silent mode only');
   assert.equal(mix(P({ bg: null, voice: 'phone' })).bg, 0);
 });
 
@@ -76,16 +79,81 @@ test('Whisper mode: the voice sits under the background sound but never below a 
   assert.ok(mix(P({ mode: 'whisper', voice: 'mine', voiceVolume: 0.6, bg: null })).voice >= WHISPER_MIN);
 });
 
-test('Silent mode only when turned on deliberately and there is a sound to sit under; always low and safe', () => {
+test('Silent mode only when turned on deliberately; always low and safe', () => {
   assert.equal(effectiveMode(P({ mode: 'silent', silentUnlocked: false })), 'normal');
-  assert.equal(effectiveMode(P({ mode: 'silent', silentUnlocked: true, bg: null })), 'normal');
   const m = mix(P({ mode: 'silent', silentUnlocked: true, voice: 'phone', voiceVolume: 0.8, bgVolume: 0.8 }));
-  assert.deepEqual(m, { voice: SILENT_VOICE, bg: SILENT_BG_MAX, mode: 'silent' });
-  assert.ok(m.voice < m.bg / 10, 'the voice is far under the sound');
-  for (const mode of MODES) for (const v of [0, 0.3, 0.8, 2]) for (const b of [0, 0.3, 0.8, 2]) {
-    const x = mix(P({ mode, silentUnlocked: true, voice: 'phone', voiceVolume: v, bgVolume: b }));
-    assert.ok(x.voice >= 0 && x.voice <= SAFE_MAX && x.bg >= 0 && x.bg <= SAFE_MAX, JSON.stringify(x));
+  assert.deepEqual(m, { voice: SILENT_VOICE, bg: SILENT_BG_MAX, noise: 0, mode: 'silent' });
+  assert.ok(m.voice < m.bg, 'the voice sits under the sound');
+  for (const mode of MODES) for (const v of [0, 0.3, 0.8, 2]) for (const b of [0, 0.3, 0.8, 2]) for (const bg of [P({}).bg, null]) {
+    const x = mix(P({ mode, silentUnlocked: true, voice: 'phone', voiceVolume: v, bgVolume: b, bg }));
+    for (const k of ['voice', 'bg', 'noise']) assert.ok(x[k] >= 0 && x[k] <= SAFE_MAX, JSON.stringify(x));
   }
+});
+
+// The bug: on the phone Silent mode fell back to Normal whenever there was no background track (and today none can be
+// chosen, see bgAllowed), so the words never flashed and the voice played at full volume; and with the voice set to
+// "No voice" the flash came with no spoken layer at all. Silent must always give both together.
+test('Silent mode without a background track: the words flash AND a quiet voice plays, over a generated noise bed', () => {
+  const p = P({ mode: 'silent', silentUnlocked: true, bg: null, voice: 'phone', voiceVolume: 0.8 });
+  assert.equal(effectiveMode(p), 'silent', 'no fall back to Normal');
+  const m = mix(p);
+  assert.deepEqual(m, { voice: SILENT_VOICE, bg: 0, noise: NOISE_BED, mode: 'silent' });
+  assert.ok(m.voice > 0 && m.voice < m.noise, 'the quiet voice sits on the noise bed');
+  assert.ok(visibleFor(m.mode, 7000) < 7000, 'the line flashes instead of staying');
+});
+
+test('Silent mode with "No voice" still plays the quiet spoken layer from the same list', () => {
+  const p = P({ mode: 'silent', silentUnlocked: true, bg: null, voice: 'off' });
+  assert.equal(mix(p).voice, SILENT_VOICE);
+  assert.equal(voiceIn(effectiveMode(p), 'off'), 'phone');
+  assert.deepEqual(voiceFor(voiceIn('silent', 'off'), 'calm-1', {}), { kind: 'speech' });
+  assert.equal(voiceIn('normal', 'off'), 'off', 'other modes keep the choice');
+  assert.equal(voiceIn('silent', 'mine'), 'mine');
+  assert.ok(SILENT_VOICE > 0 && SILENT_VOICE <= 0.1, 'barely audible, not muted');
+});
+
+test('the flash and the voice start together, fade softly, and never more than 3 flashes a second', () => {
+  const d = durationFor('Hard moments pass.', 'quick');
+  // the voice starts on the first tick of a line; the flash is already rising then and fully on after the fade
+  assert.ok(flashOpacity('silent', 100, d, false) > 0, 'on screen while the voice starts');
+  assert.ok(flashOpacity('silent', 0, d, false) < 0.5, 'fades in, no hard blink');
+  assert.equal(flashOpacity('silent', FADE_MS, d, false), 1);
+  assert.equal(flashOpacity('silent', visibleFor('silent', d), d, false), 0, 'gone after the flash');
+  assert.ok(flashOpacity('silent', visibleFor('silent', d) - FADE_MS / 2, d, false) > 0 && flashOpacity('silent', visibleFor('silent', d) - FADE_MS / 2, d, false) < 1, 'fades out');
+  assert.equal(flashOpacity('normal', 3000, 7000, false), 1);
+  assert.equal(flashOpacity('silent', 100, d, true), 1, 'Reduce Motion: no fade, still shown');
+  assert.ok(MIN_FLASH_GAP_MS >= 1000 / 3, 'at most 3 flashes a second');
+  assert.equal(flashAllowed(0, 1000), true);
+  assert.equal(flashAllowed(1000, 1000 + MIN_FLASH_GAP_MS - 1), false, 'tapping Next fast never flashes faster');
+  assert.equal(flashAllowed(1000, 1000 + MIN_FLASH_GAP_MS), true);
+  for (const sp of Object.keys(SPEEDS)) assert.ok(durationFor('A.', sp) >= MIN_FLASH_GAP_MS);
+});
+
+test('the noise bed is made in code: a valid, quiet, seamless WAV loop, the same every time', () => {
+  const wav = noiseBedWav(2, 8000, 7);
+  const dv = new DataView(wav.buffer, wav.byteOffset, wav.byteLength);
+  const tag = (o) => String.fromCharCode(...wav.slice(o, o + 4));
+  assert.equal(tag(0), 'RIFF'); assert.equal(tag(8), 'WAVE'); assert.equal(tag(12), 'fmt '); assert.equal(tag(36), 'data');
+  assert.equal(dv.getUint32(4, true), wav.length - 8);
+  assert.equal(dv.getUint16(22, true), 1, 'mono'); assert.equal(dv.getUint32(24, true), 8000); assert.equal(dv.getUint16(34, true), 16);
+  const n = dv.getUint32(40, true) / 2;
+  assert.equal(n, 16000);
+  let peak = 0, sum = 0;
+  const s = (i) => dv.getInt16(44 + i * 2, true);
+  for (let i = 0; i < n; i++) { peak = Math.max(peak, Math.abs(s(i))); sum += Math.abs(s(i)); }
+  assert.ok(peak <= 32767 * NOISE_PEAK + 1, `soft: peak ${peak}`);
+  assert.ok(sum / n > 100, 'not silent');
+  assert.ok(Math.abs(s(n - 1) - s(0)) < 32767 * 0.02, 'loops without a click');
+  assert.deepEqual(noiseBedWav(2, 8000, 7), wav, 'the same every time');
+  assert.ok(NOISE_BED > 0 && NOISE_BED <= SAFE_MAX);
+});
+
+test('Silent mode safety: photosensitivity warning before the first flash, a Stop that always works', () => {
+  assert.equal(cleanPrefs({}).flashNoteSeen, false);
+  assert.equal(cleanPrefs({ flashNoteSeen: true }).flashNoteSeen, true);
+  assert.match(S.flashWarning, /flash/i);
+  assert.match(S.flashWarning, /epilepsy|seizures|light-sensitive|photosensitiv/i);
+  assert.equal(S.stop, 'Stop');
 });
 
 test('volume steps stay between 0 and the safe cap', () => {
@@ -296,4 +364,4 @@ test('Roman-letter Mool Mantar is caught like the Gurmukhi (audit M4)', () => {
     assert.ok(!looksLikeGurbani(s), s);
 });
 
-console.log(`\n${n} Positive Words tests passed`);
+console.log(`\n${n} Subliminal Affirmation tests passed`);

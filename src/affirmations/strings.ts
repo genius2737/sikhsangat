@@ -1,4 +1,4 @@
-// Every word Positive Words shows, in plain English for beginners. Kept in one place so it is easy to check that the
+// Every word Subliminal Affirmation shows, in plain English for beginners. Kept in one place so it is easy to check that the
 // screens make no medical, therapeutic or guaranteed claims (src/affirmations/logic.test.mjs reads this file).
 import type { Mode, ThemeId, Voice } from './logic';
 
@@ -15,7 +15,7 @@ export const THEME_TEXT: Record<ThemeId, { label: string; detail: string }> = {
 export const MODE_TEXT: Record<Mode, { label: string; detail: string }> = {
   normal: { label: 'Normal', detail: 'The voice at the volume you choose.' },
   whisper: { label: 'Whisper', detail: 'The voice sits quietly under the background sound. It never goes below a level you can hear if you listen for it.' },
-  silent: { label: 'Silent (Experimental)', detail: 'The voice is played very quietly under the background sound while the words show briefly on screen.' },
+  silent: { label: 'Silent (Experimental)', detail: 'Each line flashes softly on screen while a very quiet voice reads the same line, over a low background: your background sound, or else a soft noise made by the app.' },
 };
 
 export const VOICE_TEXT: Record<Voice, { label: string; detail: string }> = {
@@ -27,14 +27,14 @@ export const VOICE_TEXT: Record<Voice, { label: string; detail: string }> = {
 export const SCHEME_TEXT = { cream: 'Cream', marigold: 'Marigold', mint: 'Mint', dusk: 'Dusk', navy: 'Navy' } as const;
 
 export const S = {
-  title: 'Positive Words',
+  title: 'Subliminal Affirmation',
   subtitle: 'Chardi Kala',
   card: 'Short, kind words',
-  notOn: 'Positive Words is not switched on yet.',
+  notOn: 'Subliminal Affirmation is not switched on yet.',
   intro: 'Pick a theme. Short, kind sentences show on screen one at a time. You can add a voice and a soft background sound if you like.',
 
   firstNoteTitle: 'Before you start',
-  firstNote: 'Positive Words is for encouragement. It is not a replacement for professional help: if you are struggling, please talk to a doctor or someone you trust. Do not use it while driving.',
+  firstNote: 'Subliminal Affirmation is for encouragement. It is not a replacement for professional help: if you are struggling, please talk to a doctor or someone you trust. Do not use it while driving.',
   firstNoteOk: 'I understand',
 
   themes: 'Themes',
@@ -69,14 +69,18 @@ export const S = {
   voice: 'Voice', voiceVolume: 'Voice volume', bgSound: 'Background sound', bgVolume: 'Background volume',
   bgNone: 'None', bgChoose: 'Choose a sound', bgChange: 'Change', bgRemove: 'Remove',
   bgHelp: 'A music track from the Library, streamed from its own link while you play. Out of respect, Kirtan, Paath, Katha and Dhadi are never used as a background. Nothing is downloaded or stored.',
-  bgOnlyMusic: 'Only music that is not Gurbani can be a background sound, and none matches yet. You can play Positive Words without one.',
+  bgOnlyMusic: 'Only music that is not Gurbani can be a background sound, and none matches yet. You can play Subliminal Affirmation without one.',
   bgNeedsLibrary: 'Background sounds come from the Library, which is not available in this version of the app.',
   bgSearch: 'Search the Library', bgSearchHint: 'Type a title or artist', bgPickerTitle: 'Choose a background sound',
   bgNoResults: 'Nothing found. Try other words.', bgOffline: 'Could not reach the Library. Check your internet.',
   mode: 'Mode',
   silentSwitch: 'Show the Experimental Silent mode',
-  silentLabel: 'Experimental: you will not hear it, and its effects are not scientifically proven.',
-  silentNeedsBg: 'Silent mode needs a background sound to sit under. Until you choose one, Normal mode is used.',
+  silentLabel: 'Experimental: the voice is very quiet, so you may barely hear it, and its effects are not scientifically proven.',
+  noiseBed: 'Soft noise (made by the app)',
+  silentNoiseBed:'No background sound chosen: a soft noise made by the app plays under the quiet voice.',
+  flashWarningTitle: 'Flashing words',
+  flashWarning: 'In Silent mode the words flash on and off the screen (softly, never more than 3 times a second). If you or anyone watching has epilepsy or seizures, or is light-sensitive, do not use Silent mode. Stop at once if you feel unwell.',
+  flashWarningOk: 'I understand',
   silentConfirm: 'Turn on',
   volumeDown: 'Quieter', volumeUp: 'Louder',
   volumeCap: 'Volumes are capped at a safe level.',
@@ -85,7 +89,7 @@ export const S = {
   backgroundNote: 'Playing carries on with the screen off or the app in the background while a sound is playing. If you use only the phone\'s voice, some phones pause it in the background.',
   reminderOn: 'Remind me every day',
   reminderTime: 'Time',
-  reminderBody: 'A moment for some positive words.',
+  reminderBody: 'A moment for your affirmations.',
   reminderBlocked: 'Reminders are blocked for this app in your phone settings.',
   earlier: 'Earlier', later: 'Later',
 

@@ -1,4 +1,4 @@
-// The Positive Words player: one line at a time with a gentle fade, the full list of words always on screen below,
+// The Subliminal Affirmation player: one line at a time with a gentle fade, the full list of words always on screen below,
 // and a What's playing view with everything that is playing and how loud.
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { AccessibilityInfo, Animated, Modal, Pressable, ScrollView, Text, View } from 'react-native';
@@ -10,13 +10,13 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { MIN_TOUCH, fonts, type } from '@/ui';
 import { useContent } from '@/content';
 import {
-  FADE_MS, SPEEDS, TEXT_MAX, TEXT_MIN, TEXT_STEP, clampTextSize, colours, linesFor, percent, remaining, visibleFor,
+  SPEEDS, TEXT_MAX, TEXT_MIN, TEXT_STEP, clampTextSize, colours, flashOpacity, linesFor, percent, remaining, voiceIn,
   type Line, type Speed,
 } from '@/affirmations/logic';
 import { WORDS } from '@/affirmations/words';
 import { setPrefs, useAffirmations } from '@/affirmations/storage';
 import { useAffirmationPlayer, type Player } from '@/affirmations/player';
-import { AffOff, FirstNote } from '@/affirmations/components';
+import { AffOff, FirstNote, FlashNote } from '@/affirmations/components';
 import { MODE_TEXT, S, THEME_TEXT, VOICE_TEXT } from '@/affirmations/strings';
 
 function Awake() { useKeepAwake('affirmations'); return null; }
@@ -52,12 +52,16 @@ export default function Play() {
   const [panel, setPanel] = useState(false);
   const name = source.kind === 'theme' ? THEME_TEXT[source.theme].label : lists.find((l) => l.id === source.id)?.name ?? S.myLists;
 
-  // The fade: in at the start of a line, out before it ends (Silent mode shows it briefly). Off with Reduce Motion.
+  // The fade: in at the start of a line, out before it ends (Silent mode flashes it briefly, softly, at the moment the
+  // quiet voice starts). Off with Reduce Motion. While paused the line stays shown.
   const [still, setStill] = useState(false);
   useEffect(() => { AccessibilityInfo.isReduceMotionEnabled().then(setStill).catch(() => {}); }, []);
   const opacity = useRef(new Animated.Value(1)).current;
-  const shown = visibleFor(p.volumes.mode, p.duration);
-  const target = !p.line ? 0 : !p.playing || still ? (p.into < shown ? 1 : 0) : Math.max(0, Math.min(1, p.into / FADE_MS, (shown - p.into) / FADE_MS));
+  const silent = p.volumes.mode === 'silent';
+  const target = !p.line ? 0 : !p.playing ? 1 : flashOpacity(p.volumes.mode, p.into, p.duration, still);
+  // Silent mode's flashing words wait for the photosensitivity warning to be accepted (once).
+  const needFlashNote = silent && !prefs.flashNoteSeen;
+  useEffect(() => { if (needFlashNote && p.playing) p.stop(); }, [needFlashNote, p.playing]);
   useEffect(() => { Animated.timing(opacity, { toValue: target, duration: 250, useNativeDriver: true }).start(); }, [target]);
 
   if (!on('affirmations')) return <AffOff />;
@@ -71,6 +75,7 @@ export default function Play() {
       {p.playing && prefs.keepAwake ? <Awake /> : null}
       <ScrollView style={{ flex: 1, backgroundColor: ink.bg }} contentContainerStyle={{ padding: 20, paddingBottom: insets.bottom + 40 }}>
         {!prefs.noteSeen ? <FirstNote /> : null}
+        {needFlashNote ? <FlashNote /> : null}
         {p.volumes.mode === 'silent' ? <Text style={[type.small, { color: ink.sub, textAlign: 'center', marginBottom: 8 }]}>{MODE_TEXT.silent.label}. {S.silentLabel}</Text> : null}
 
         <View style={{ minHeight: 260, justifyContent: 'center', alignItems: 'center', paddingVertical: 24 }} accessibilityLiveRegion="polite">
@@ -90,8 +95,10 @@ export default function Play() {
 
         <View style={{ flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 20, marginTop: 16 }}>
           <Ctl icon="play-skip-back" label={S.previous} onPress={p.previous} ink={ink} disabled={!lines.length} />
-          <Ctl icon={p.playing ? 'pause' : 'play'} label={p.playing ? S.pause : S.play} onPress={p.toggle} ink={ink} big disabled={!lines.length || !prefs.noteSeen} />
+          <Ctl icon={p.playing ? 'pause' : 'play'} label={p.playing ? S.pause : S.play} onPress={p.toggle} ink={ink} big disabled={!lines.length || !prefs.noteSeen || needFlashNote} />
           <Ctl icon="play-skip-forward" label={S.next} onPress={p.next} ink={ink} disabled={!lines.length} />
+          {/* Stop is never disabled: it silences everything at once and goes back to the first line. */}
+          <Ctl icon="stop" label={S.stop} onPress={p.stop} ink={ink} />
         </View>
 
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 8, marginTop: 20 }}>
@@ -155,8 +162,8 @@ function NowPlaying({ visible, onClose, p, name, lines, ink }: { visible: boolea
         {row(S.playingLabel, `${name} · ${S.lines(lines.length)}`)}
         {row(S.showingNow, p.line ? `${S.line(p.index + 1, lines.length)}: ${p.line.text}` : '—')}
         {row(S.mode, MODE_TEXT[mode].label)}
-        {row(S.voice, prefs.voice === 'off' ? VOICE_TEXT.off.label : `${VOICE_TEXT[prefs.voice].label} · ${percent(p.volumes.voice)}`)}
-        {row(S.bgSound, prefs.bg ? `${prefs.bg.title} · ${percent(p.volumes.bg)}${prefs.bg.credit ? ` · ${prefs.bg.credit}` : ''}` : S.bgNone)}
+        {row(S.voice, voiceIn(mode, prefs.voice) === 'off' ? VOICE_TEXT.off.label : `${VOICE_TEXT[voiceIn(mode, prefs.voice)].label} · ${percent(p.volumes.voice)}`)}
+        {row(S.bgSound, prefs.bg ? `${prefs.bg.title} · ${percent(p.volumes.bg)}${prefs.bg.credit ? ` · ${prefs.bg.credit}` : ''}` : p.volumes.noise > 0 ? `${S.noiseBed} · ${percent(p.volumes.noise)}` : S.bgNone)}
         {row(S.sleepTimer, p.sleepLeftMs != null ? S.sleepLeft(remaining(p.sleepLeftMs)) : S.sleepOff)}
         {mode === 'silent' ? <Text style={[type.small, { color: ink.fg, marginTop: 12 }]}>{S.silentLabel}</Text> : null}
         <Text style={[type.small, { color: ink.sub, marginTop: 12 }]}>{S.volumeCap}</Text>

@@ -30,7 +30,7 @@
       [
         "expo-audio",
         {
-          "microphonePermission": "Used for Learn Harmonium's Listen to me, to hear the note you sing or play (nothing is recorded there), and to record your own voice for Positive Words if you choose. Recordings stay on this phone; nothing is sent."
+          "microphonePermission": "Used for Learn Harmonium's Listen to me, to hear the note you sing or play (nothing is recorded there), and to record your own voice for Subliminal Affirmation if you choose. Recordings stay on this phone; nothing is sent."
         }
       ],
       [

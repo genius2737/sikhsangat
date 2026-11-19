@@ -189,7 +189,7 @@ const SCHEMA = {
   // Permission notes are for the dashboard only: the public API sends name, kind and address (vyakhya.publicView).
   sources: { label: 'Vyakhya: sources', notice: vyakhya.SOURCES_NOTICE, unique: 'name', private: true,
     fields: vyakhya.SOURCE_FIELDS.map((f) => (f.key === 'permission' ? { ...f, default: 'not asked' } : f.key === 'hidden' ? { ...f, default: 'no' } : f)) },
-  // TV app (tv/): its own lists, separate from the phone's Positive Words. Not sent in /api/content.
+  // TV app (tv/): its own lists, separate from the phone's Subliminal Affirmation. Not sent in /api/content.
   // private: the dashboard reads every row (hidden ones too) from /api/admin/tv_lists; the TV reads the shown ones.
   tv_lists: { label: 'TV: affirmation lists', private: true, notice: tvsync.TV_LIST_NOTICE, check: tvsync.checkTvList, fields: tvsync.TV_LIST_FIELDS },
   announcements: { label: 'Announcements', fields: [
@@ -249,7 +249,7 @@ const CONFIG_FIELDS = [
   { key: 'feat_harmonium', label: 'Feature: Learn Harmonium', type: 'select', options: ['on', 'off'] },
   { key: 'feat_familytree', label: 'Feature: Family tree (kept on the phone only)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_pothi', label: 'Feature: Kirtan Pothi (find a Shabad, read along with its kirtan)', type: 'select', options: ['on', 'off'] },
-  { key: 'feat_affirmations', label: 'Feature: Positive Words (Chardi Kala affirmations)', type: 'select', options: ['on', 'off'] },
+  { key: 'feat_affirmations', label: 'Feature: Subliminal Affirmation (Chardi Kala affirmations)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_accounts', label: 'Feature: Save my progress online (optional accounts)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_voice', label: 'Feature: Voice Tutor (lessons read aloud in Hindi)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_amritvela', label: 'Feature: Amritvela Trust (their YouTube channel, in the official YouTube player)', type: 'select', options: ['on', 'off'] },
