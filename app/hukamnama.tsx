@@ -4,6 +4,7 @@ import { Stack } from 'expo-router';
 import { Reader } from '@/Reader';
 import { getHukamnamaWithMeta, localDate, type HukamnamaMeta } from '@/api/banidb';
 import { type, useTheme } from '@/ui';
+import { FeedbackLink } from '@/feedback/FeedbackLink';
 
 // "Wednesday, 21 October · Ang 646" from BaniDB's 'YYYY-MM-DD' (read as a local date, not UTC).
 const longDate = (d: string) => {
@@ -27,7 +28,8 @@ export default function Hukamnama() {
   return (
     <View style={{ flex: 1, backgroundColor: t.bg }}>
       <Stack.Screen options={{ title: 'Hukamnama' }} />
-      <Reader id={'hukamnama:' + localDate()} load={load} header={header} />
+      {/* Send feedback (feat_feedback, off by default): the link renders nothing while it is off. */}
+      <Reader id={'hukamnama:' + localDate()} load={load} header={<>{header}<FeedbackLink screen="hukamnama" style={{ marginTop: 0, marginBottom: 16 }} /></>} />
     </View>
   );
 }

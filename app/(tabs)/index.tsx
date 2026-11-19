@@ -12,6 +12,7 @@ import { useSggsState } from '@/sggsState';
 import NextUp from '@/home/NextUp';
 import StoryOfTheDay from '@/home/StoryOfTheDay';
 import ContinueListening from '@/listen/ContinueListening';
+import { FeedbackLink } from '@/feedback/FeedbackLink';
 
 const greeting = (h: number) => (h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening');
 
@@ -146,6 +147,7 @@ export default function Home() {
         {on('harmonium') ? <Tile icon="musical-notes" label="Learn Harmonium" href="/harmonium" /> : null}
         {on('familytree') ? <Tile icon="git-network" label="Family tree" href="/familytree" /> : null}
       </Row>
+      <FeedbackLink screen="home" />
     </Screen>
   );
 }

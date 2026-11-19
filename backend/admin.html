@@ -198,6 +198,15 @@
   button.play.on { background:var(--marigold-soft); border-color:var(--marigold); color:var(--marigold-ink); font-weight:700; }
   .pills { display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin:8px 0 12px; }
   .pcount { font-size:13px; color:var(--mute); }
+  /* Feedback inbox */
+  .fb-item { padding:16px 20px; border-bottom:1px solid var(--line); }
+  .fb-item:last-child { border-bottom:0; }
+  .fb-item.is-new { box-shadow:inset 4px 0 0 var(--marigold); }
+  .fb-meta { display:flex; gap:8px; flex-wrap:wrap; align-items:center; font-size:13px; color:var(--mute); }
+  .fb-tag { display:inline-block; font-size:12px; font-weight:700; padding:2px 10px; border-radius:99px; background:var(--sunk); color:var(--ink); }
+  .fb-tag.new { background:var(--marigold-soft); color:var(--marigold-ink); }
+  .fb-text { white-space:pre-wrap; overflow-wrap:anywhere; margin:10px 0; font-size:15px; line-height:1.5; }
+  .fb-acts { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
   .pcount b { color:var(--ink); font-weight:600; }
   .badge { display:inline-block; font-size:12px; padding:1px 8px; border-radius:99px; background:var(--sunk); color:var(--mute); white-space:nowrap; }
   .badge.ok { background:var(--ok-soft); color:var(--ok); }
@@ -337,6 +346,7 @@
     <button class="item" id="navPreviews"><span class="lbl">App screens (Preview)</span></button>
     <button class="item" id="navAccounts"><span class="dot none" id="accDot"></span><span class="lbl">Accounts</span><span class="count" id="accCount">·</span></button>
     <button class="item" id="navTvCodes"><span class="lbl">TV codes</span></button>
+    <button class="item" id="navFeedback"><span class="dot none" id="fbDot"></span><span class="lbl">Feedback</span><span class="count" id="fbCount" title="New feedback">·</span></button>
     <div class="navhead">App</div>
     <button class="item" id="navSettings"><span class="lbl">App settings</span></button>
     <button class="item" id="navFeatures"><span class="lbl">Feature check</span></button>
@@ -411,6 +421,7 @@ const FEATURE_INFO = {
   feat_amritvela: 'Amritvela Trust: watch the trust\'s own YouTube channel (AMRITVELA TRUST LIVE) inside the app, in YouTube\'s official embedded player only. A Watch button loads it; it shows the live stream when there is one, otherwise the channel\'s latest videos, and says which. Nothing autoplays, and nothing is scraped, downloaded, stored or proxied. Open on YouTube and a small link to the trust\'s own Amritvela app stay. The owner is obtaining Amritvela Trust\'s permission: switch on once it is in writing (see docs/AUDIT-FOLLOWUP.md).',
   feat_radio: 'Radio: plain station names in three groups (SikhNet channels, Live Gurdwara channels, Amritvela). A tap shows a short note, then opens the SikhNet radio website in the phone browser. The Amritvela row opens the in-app Amritvela screen instead, where the trust\'s YouTube channel plays in YouTube\'s official player (that row also needs feat_amritvela). Radio itself uses no stream address; nothing is streamed, embedded, proxied or stored on it. Before any in-app playback, get written permission and official stream addresses from SikhNet (see docs/AUDIT-FOLLOWUP.md).',
   feat_vyakhya: "Vyakhya: on every Nitnem bani and in the Guru Granth Sahib reader, a choice of Path only or Path with vyakhya (hear the bani, then its katha, one after the other). Audio katha comes first: a direct audio link streams in the app's own player (speaker picker, play next, resume, sleep timer); a page link opens the source's own player. Written vyakhya is only a small link to the source's own page for that Ang. A Vyakhya screen in More lists every bani and Ang range. Speaker and source are named on every item. Links only: no meanings of our own, no copied text, no audio downloaded, stored or proxied, nothing autoplays. The owner is asking each source for permission (see Vyakhya: sources and docs/AUDIT-FOLLOWUP.md); switch on once a granthi has checked the links.",
+  feat_feedback: 'Send feedback: a Send feedback item in More and a small link on each main screen, for granthi ji and reviewers to suggest changes. A category (Gurbani or text mistake, Kirtan or audio problem, Translation or meaning, Bug, Idea), a message of up to 1000 characters and an optional name or contact. The app adds only the screen, the app version and the phone language: no device identifiers, location or account details, and the internet address is not stored. Plain text only, rate limited. Read it in the Feedback inbox.',
   feat_familytree: 'Family tree: people, parents, children, spouses, contact notes and Punjabi relation names. Everything stays on the phone (no server, no account); backup files and the PDF are made on the phone. Switch on after a Punjabi speaker has checked the relation names.',
 };
 const BRANDING = ['appName', 'tagline', 'accent', 'maintenance'];
@@ -485,7 +496,7 @@ async function go(fn) {
 }
 function mark(k) {
   $$('nav .item').forEach((a) => {
-    const on = a.dataset.k === k || (k === '_settings' && a.id === 'navSettings') || (k === '_library' && a.id === 'navLibrary') || (k === '_pothi' && a.id === 'navPothi') || (k === '_amritvela' && a.id === 'navAmritvela') || (k === '_previews' && a.id === 'navPreviews') || (k === '_features' && a.id === 'navFeatures') || (k === '_accounts' && a.id === 'navAccounts') || (k === '_tvcodes' && a.id === 'navTvCodes');
+    const on = a.dataset.k === k || (k === '_settings' && a.id === 'navSettings') || (k === '_library' && a.id === 'navLibrary') || (k === '_pothi' && a.id === 'navPothi') || (k === '_amritvela' && a.id === 'navAmritvela') || (k === '_previews' && a.id === 'navPreviews') || (k === '_features' && a.id === 'navFeatures') || (k === '_accounts' && a.id === 'navAccounts') || (k === '_tvcodes' && a.id === 'navTvCodes') || (k === '_feedback' && a.id === 'navFeedback');
     a.classList.toggle('on', on); if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
   });
 }
@@ -507,6 +518,10 @@ async function refreshStats() {
   $('#libCount').textContent = stats.library ?? 0;
   $('#libDot').className = 'dot ' + (libOn ? 'live' : 'off');
   $('#libDot').title = `${flagLabel('feat_library')} is ${libOn ? 'on' : 'off'} in the app`;
+  const fbOn = stats.config.feat_feedback === 'on';
+  $('#fbCount').textContent = stats.feedbackNew ?? 0;
+  $('#fbDot').className = 'dot ' + (fbOn ? 'live' : 'off');
+  $('#fbDot').title = `${flagLabel('feat_feedback')} is ${fbOn ? 'on' : 'off'} in the app`;
   const accOn = stats.config.feat_accounts === 'on';
   $('#accCount').textContent = stats.accounts ?? 0;
   $('#accDot').className = 'dot ' + (accOn ? 'live' : 'off');
@@ -1010,6 +1025,7 @@ async function showFeatureCheck() {
     for (const c of f.counts || []) parts.push([schema.collections[c] ? schema.collections[c].label : c, stats.counts[c] || 0]);
     if (f.library) parts.push(['Library tracks', stats.library || 0]);
     if (f.accounts) parts.push(['Accounts', stats.accounts || 0]);
+    if (f.feedback) parts.push(['New feedback', stats.feedbackNew || 0]);
     if (f.builtIn && affCount != null) parts.push(['Built-in lines', affCount]);
     if (f.extra) parts.push([f.extra.label, f.extra.n]);
     if (!parts.length) return '<span class="hint">—</span>';
@@ -1622,6 +1638,54 @@ async function showTvCodes() {
     try { const r = await api('DELETE', '/admin/tv-codes/' + code); toast(r.removed ? `Deleted ${r.removed} list${r.removed === 1 ? '' : 's'} for ${esc(code)}.` : `Nothing was kept for ${esc(code)}.`); showTvCodes(); } catch (e) { toastErr(e); }
   };
 }
+// Feedback inbox (backend/feedback.js): messages sent from the app's Send feedback screen. Newest first.
+// Everything shown is plain text, escaped again here. The CSV is fetched with the sign-in, then saved from the browser.
+const fbView = { category: '', status: '' };
+const fbQuery = () => { const q = new URLSearchParams(Object.entries(fbView).filter(([, v]) => v)).toString(); return q ? '?' + q : ''; };
+async function showFeedback() {
+  current = '_feedback'; mark('_feedback');
+  let d; try { d = await api('GET', '/admin/feedback' + fbQuery()); } catch (e) { return toastErr(e); }
+  const label = (list, id) => (list.find((x) => x.id === id) || { label: id }).label;
+  const sel = (id, name, list, value, all) => `<select id="${id}" aria-label="${esc(name)}" style="width:auto"><option value="">${esc(all)}</option>${list.map((x) => `<option value="${esc(x.id)}" ${x.id === value ? 'selected' : ''}>${esc(x.label)}</option>`).join('')}</select>`;
+  const when = (ts) => new Date(ts).toLocaleString([], { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+  const item = (x) => `<div class="fb-item ${x.status === 'new' ? 'is-new' : ''}" data-id="${esc(x.id)}">
+      <div class="fb-meta"><span class="fb-tag ${x.status === 'new' ? 'new' : ''}">${esc(label(d.statuses, x.status))}</span><b style="color:var(--ink)">${esc(label(d.categories, x.category))}</b>
+        <span>${esc(when(x.createdAt))}</span><span>· screen: ${esc(x.screen)}</span><span>· app ${esc(x.appVersion)}</span><span>· language: ${esc(x.language)}</span></div>
+      <div class="fb-text">${esc(x.text)}</div>
+      <div class="fb-meta" style="margin-bottom:10px">${x.contact ? `From: <b style="color:var(--ink)">${esc(x.contact)}</b>` : 'No name or contact given'}</div>
+      <div class="fb-acts">${d.statuses.map((s) => `<button type="button" data-status="${esc(s.id)}" aria-pressed="${x.status === s.id}" class="${x.status === s.id ? 'primary' : ''}">${esc(s.label)}</button>`).join('')}
+        <button type="button" class="danger" data-del style="margin-left:auto">Delete</button></div></div>`;
+  const c = d.counts;
+  $('#main').innerHTML = `<div class="bar"><div><h1>Feedback</h1><div class="sub"><b>${Number(c.new).toLocaleString()} new</b> · ${Number(c.seen).toLocaleString()} seen · ${Number(c.done).toLocaleString()} done · from the app's Send feedback screen, newest first</div></div>
+      <div class="tools">${sel('fbCat', 'Category', d.categories, fbView.category, 'All categories')}${sel('fbStatus', 'Status', d.statuses, fbView.status, 'Any status')}<button type="button" id="fbCsv">Export CSV</button></div></div>
+    ${d.on ? '' : `<div class="notice"><span aria-hidden="true">&#9679;</span><div>Send feedback is hidden in the app because <b>${esc(flagLabel('feat_feedback'))}</b> is off, so no new feedback can arrive. <a id="goSettings" tabindex="0">Open App settings</a></div></div>`}
+    <div class="card">${d.items.length ? d.items.map(item).join('') : `<div class="empty"><h3>${c.total ? 'Nothing matches these filters' : 'No feedback yet'}</h3><p>${c.total ? 'Try another category or status.' : 'Messages sent from the app show here, newest first.'}</p></div>`}</div>
+    <div class="card section" style="margin-top:20px"><h2>Privacy</h2><p class="hint">Each message holds only what the person typed (category, message, an optional name or contact) and the screen, app version and phone language the app adds. No device identifiers, location, account details or internet addresses are stored. Delete a message if someone asks. Feedback is not part of Export all content: use Export CSV.</p></div>`;
+  $('#fbCat').onchange = (e) => { fbView.category = e.target.value; showFeedback(); };
+  $('#fbStatus').onchange = (e) => { fbView.status = e.target.value; showFeedback(); };
+  const gs = $('#goSettings'); if (gs) { gs.onclick = () => go(showSettings); gs.onkeydown = (e) => { if (e.key === 'Enter') go(showSettings); }; }
+  $('#fbCsv').onclick = async () => {
+    try {
+      const r = await fetch('/api/admin/feedback/export.csv' + fbQuery(), { headers: { Authorization: 'Bearer ' + token } });
+      if (r.status === 401) { logout(); throw new Error('Session expired. Please sign in again.'); }
+      if (!r.ok) throw new Error('Export failed');
+      const a = document.createElement('a'); a.href = URL.createObjectURL(await r.blob());
+      a.download = `sangat-saathi-feedback-${new Date().toISOString().slice(0, 10)}.csv`;
+      document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+      toast(`<span class="tick">✓</span> Exported ${d.items.length} message${d.items.length === 1 ? '' : 's'}`);
+    } catch (e) { toastErr(e); }
+  };
+  $$('.fb-item').forEach((el) => {
+    const id = el.dataset.id;
+    $$('[data-status]', el).forEach((b) => { b.onclick = async () => {
+      try { await api('PUT', '/admin/feedback/' + encodeURIComponent(id), { status: b.dataset.status }); await refreshStats(); showFeedback(); } catch (e) { toastErr(e); }
+    }; });
+    $('[data-del]', el).onclick = async () => {
+      if (!(await ask('Delete this feedback?', '<p>The message will be deleted from the server. This cannot be undone.</p>', 'Delete', true))) return;
+      try { await api('DELETE', '/admin/feedback/' + encodeURIComponent(id)); await refreshStats(); showFeedback(); toast('Feedback deleted'); } catch (e) { toastErr(e); }
+    };
+  });
+}
 async function showSettings() {
   current = '_settings'; mark('_settings'); settingsDirty = false;
   let cfg; try { cfg = await api('GET', '/admin/config'); } catch (e) { return toastErr(e); }
@@ -1738,6 +1802,7 @@ $('#navPreviews').onclick = () => go(showPreviews);
 $('#navFeatures').onclick = () => go(showFeatureCheck);
 $('#navAccounts').onclick = () => go(showAccounts);
 $('#navTvCodes').onclick = () => go(showTvCodes);
+$('#navFeedback').onclick = () => go(showFeedback);
 $('#navExport').onclick = exportAll;
 $('#navImport').onclick = () => { $('#importFile').value = ''; $('#importFile').click(); };
 $('#importFile').onchange = (e) => { const f = e.target.files[0]; if (f) go(() => importFile(f)); };

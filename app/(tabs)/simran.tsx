@@ -8,6 +8,7 @@ import { useKeepAwakeWhileFocused, useReducedMotion, useToday } from '@/simran/h
 import { WeekBars } from '@/simran/WeekBars';
 import { BreathRing } from '@/simran/BreathRing';
 import { useMiniPlayerSpace } from '@/listen/placement';
+import { FeedbackLink } from '@/feedback/FeedbackLink';
 
 const LINE = 'rgba(245,239,228,0.35)';
 
@@ -138,6 +139,7 @@ export default function Simran() {
         knob={{ on: t.accent, off: 'rgba(245,239,228,0.25)', thumb: t.onNavy }}
         style={{ width: '100%', maxWidth: 320, marginTop: 8 }}
       />
+      <FeedbackLink screen="simran" onNavy />
     </ScrollView>
   );
 }

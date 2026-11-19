@@ -50,6 +50,8 @@ export default function More() {
         <ListItem icon="settings" label="Settings" detail="Reading, appearance, reminders" href="/settings" />
         {on('voice') ? <ListItem icon="volume-high" label="Voice Tutor" detail="Lessons read aloud in Hindi" href="/voice" /> : null}
         {on('accounts') && API_URL ? <ListItem icon="cloud-upload" label="Save my progress online" detail="Optional: take your lessons to a new phone" href="/account" /> : null}
+        {/* Send feedback (feat_feedback, off by default) needs the server to send to. */}
+        {on('feedback') && API_URL ? <ListItem icon="chatbox-ellipses" label="Send feedback" detail="A mistake, a problem or an idea" href={{ pathname: '/feedback', params: { from: 'more' } }} /> : null}
       </ListGroup>
     </Screen>
   );

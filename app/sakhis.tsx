@@ -7,6 +7,7 @@ import { useApp } from '@/store';
 import { API_URL, useContent } from '@/content';
 import { ALL, favKey, filterSakhis, people } from '@/sakhis/logic';
 import { useSakhis } from '@/sakhis/hooks';
+import { FeedbackLink } from '@/feedback/FeedbackLink';
 
 export default function Sakhis() {
   const t = useTheme();
@@ -83,6 +84,7 @@ export default function Sakhis() {
             {filtered ? <Button title="Show all stories" tone="ghost" onPress={() => { setQuery(''); setPerson(ALL); }} /> : null}
           </View>
         ) : null}
+        <FeedbackLink screen="sakhis" />
       </View>
     </ScrollView>
   );

@@ -14,6 +14,7 @@ import { RespectNote } from '@/sggs/RespectNote';
 import { Card, GText, Pill, Row, SectionTitle, type, useTheme } from '@/ui';
 import { angTopic } from '@/vyakhya/logic';
 import { VyakhyaPanel } from '@/vyakhya/Panel';
+import { FeedbackLink } from '@/feedback/FeedbackLink';
 
 const when = (ms: number) => {
   const d = new Date(ms);
@@ -75,6 +76,7 @@ export default function Sggs() {
               </Text>
               {/* Vyakhya (feat_vyakhya, off by default): Path only / Path with vyakhya for this Ang. */}
               <VyakhyaPanel topic={angTopic(ang)} ang={ang} inReader />
+              <FeedbackLink screen="ang" style={{ marginTop: 0, marginBottom: 16 }} />
             </>
           }
         />
@@ -124,6 +126,7 @@ export default function Sggs() {
       )}
 
       <Text style={[type.small, { color: t.sub, marginTop: 28 }]}>Text courtesy of BaniDB (banidb.com).</Text>
+      <FeedbackLink screen="sggs" />
     </ScrollView>
   );
 }

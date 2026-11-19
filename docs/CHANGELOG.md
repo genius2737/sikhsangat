@@ -1,5 +1,9 @@
 # Changelog
 
+## Send feedback (`feature/feedback`)
+
+New switch `feat_feedback` (off by default): a Send feedback item in More and a small link on each main screen let granthi ji and reviewers report a Gurbani or text mistake, a kirtan or audio problem, a translation, a bug or an idea (up to 1000 characters, optional name or contact); the app adds only the screen, app version and phone language, with no device identifiers, location or account details, and a privacy note says so. Stored by the server in `feedback.json` as plain text, rate limited per address and size limited, with a thank-you message. The dashboard gets a Feedback inbox (New, Seen, Done, filters by category and status, a New count in the menu, CSV export) and a Feature check row. Notes: `docs/FEEDBACK.md`. Tests: `npm run test:feedback`.
+
 ## Dashboard Preview and Feature check (`feature/admin-preview`)
 
 Every list row in the admin dashboard (and every Library track) gets a Preview button that draws the item read-only in a side panel the way the app shows it; a new App screens page previews Nitnem and Hukamnama (from BaniDB), Simran, a Learn Punjabi game round, the Gurdwara finder and the phone app's affirmation themes. Harmonium exercises and melodies play their notation with the app's own synthesised sound (made in the browser, no file fetched); Subliminal Affirmation phone themes and TV lists play with the apps' timing and safety limits (a warning first, soft fades, at most 3 flashes a second, capped volume, Stop always on screen). A new Feature check page lists every switch with its state, item count, a live test of its public API (OK, Empty, Off or Error with the HTTP status), an Open in app link and what should work. Admin-only; nothing is downloaded, stored or proxied, and the public app and switches are unchanged. Notes: `docs/ADMIN-PREVIEW.md`. Tests: `npm run test:admin-preview`.

@@ -447,6 +447,8 @@
     { flag: 'feat_radio', open: 'radio', note: 'No API: a tap opens the SikhNet radio website in the phone browser.', works: ['Station names in three groups', 'A tap opens the SikhNet radio website', 'The Amritvela row opens the Amritvela screen'] },
     { flag: 'feat_vyakhya', open: 'vyakhya', counts: ['vyakhya'], api: { url: '/api/vyakhya', count: (j) => ((j && j.items) || (Array.isArray(j) ? j : [])).length },
       works: ['Path only or Path with vyakhya on every bani', 'Direct audio plays in the app; page links open the source', 'Speaker and source named on every item'] },
+    { flag: 'feat_feedback', open: 'feedback', feedback: true, api: { url: '/api/feedback', count: (j) => ((j && j.categories) || []).length }, offStatus: 404,
+      works: ['Send feedback in More and a small link on each main screen', 'Five categories, up to 1000 characters, optional name or contact', 'Read and sort it in the Feedback inbox here'] },
     { flag: 'tv_lists', open: '', tv: true, counts: ['tv_lists'], api: { url: '/api/tv_lists', count: (j) => ((j && j.lists) || (Array.isArray(j) ? j : [])).length },
       works: ['The TV app reads the shown lists', 'Words flash softly, at most 3 a second', 'Send to TV from the phone'] },
   ];

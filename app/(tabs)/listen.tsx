@@ -5,6 +5,7 @@ import { Card, ListGroup, ListItem, MIN_TOUCH, Pill, Screen, fonts, radius, type
 import { useListen } from '@/listen/PlayerProvider';
 import { useListenItems } from '@/listen/hooks';
 import NowPlaying from '@/listen/NowPlaying';
+import { FeedbackLink } from '@/feedback/FeedbackLink';
 import { ALL, facet, filterKirtan, phaseLabel, subtitle, type ListenItem, type ListenKind } from '@/listen/logic';
 
 const SEGMENTS: { key: ListenKind; label: string; icon: 'radio' | 'musical-notes' }[] = [
@@ -131,6 +132,7 @@ export default function Listen() {
           )}
         </>
       )}
+      <FeedbackLink screen="listen" />
     </Screen>
   );
 }

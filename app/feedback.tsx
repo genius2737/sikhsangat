@@ -1,0 +1,121 @@
+import React, { useState } from 'react';
+import { ActivityIndicator, Text, TextInput, View } from 'react-native';
+import { Stack, router, useLocalSearchParams } from 'expo-router';
+import Constants from 'expo-constants';
+import { Button, Card, MIN_TOUCH, P, Pill, Row, Screen, type, useTheme } from '@/ui';
+import { API_URL, useContent } from '@/content';
+import { CATEGORIES, MAX_CONTACT, MAX_TEXT, SCREENS, TEXT, buildPayload, draftError, languageCode, screenName, type Draft } from '@/feedback/logic';
+
+// Send feedback (feat_feedback, off by default). Opened from More or the small link on each main screen.
+// Sends exactly the payload built in src/feedback/logic.ts: nothing about the phone beyond the screen name,
+// app version and language, which the privacy note below spells out.
+const deviceLocale = () => { try { return Intl.DateTimeFormat().resolvedOptions().locale; } catch { return ''; } };
+
+export default function Feedback() {
+  const t = useTheme();
+  const { on } = useContent();
+  const { from } = useLocalSearchParams<{ from?: string }>();
+  const [draft, setDraft] = useState<Draft>({ category: '', text: '', contact: '' });
+  const [error, setError] = useState<{ field: string; msg: string } | null>(null);
+  const [state, setState] = useState<'idle' | 'sending' | 'sent'>('idle');
+
+  const screen = screenName(from);
+  const version = Constants.expoConfig?.version ?? 'unknown';
+  const language = languageCode(deviceLocale());
+  const title = <Stack.Screen options={{ title: TEXT.title }} />;
+
+  if (!on('feedback')) return <Screen>{title}<Card><P>{TEXT.off}</P></Card></Screen>;
+  if (!API_URL) return <Screen>{title}<Card><P>{TEXT.noServer}</P></Card></Screen>;
+
+  if (state === 'sent') {
+    return (
+      <Screen>
+        {title}
+        <Card tone="mint">
+          <Text accessibilityLiveRegion="polite" style={[type.heading, { color: t.ink }]}>{TEXT.thanks}</Text>
+        </Card>
+        <Row style={{ marginTop: 16 }}>
+          <Button title={TEXT.again} tone="ghost" onPress={() => { setDraft({ category: '', text: '', contact: '' }); setState('idle'); }} />
+          {router.canGoBack() ? <Button title="Done" onPress={() => router.back()} /> : null}
+        </Row>
+      </Screen>
+    );
+  }
+
+  const set = (k: keyof Draft) => (v: string) => { setDraft((d) => ({ ...d, [k]: v })); if (error?.field === k) setError(null); };
+  const send = async () => {
+    const e = draftError(draft);
+    if (e) { setError(e); return; }
+    setError(null); setState('sending');
+    try {
+      const ctl = new AbortController();
+      const timer = setTimeout(() => ctl.abort(), 15000);
+      const r = await fetch(`${API_URL}/api/feedback`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: ctl.signal,
+        body: JSON.stringify(buildPayload(draft, { screen, version, locale: deviceLocale() })),
+      });
+      clearTimeout(timer);
+      if (r.ok) { setState('sent'); return; }
+      const j = await r.json().catch(() => ({}));
+      setError({ field: j.field || 'form', msg: r.status === 429 ? TEXT.limited : r.status === 404 ? TEXT.off : j.error || TEXT.failed });
+    } catch {
+      setError({ field: 'form', msg: TEXT.failed });
+    }
+    setState('idle');
+  };
+
+  const input = (bad: boolean) => [type.body, { color: t.ink, minHeight: MIN_TOUCH, borderWidth: 1, borderColor: bad ? t.ink : t.line, borderRadius: 12, paddingHorizontal: 12, paddingVertical: 10, backgroundColor: t.card }];
+  const fieldError = (k: string) => (error?.field === k ? <Text accessibilityLiveRegion="polite" style={[type.small, { color: t.ink, fontWeight: '700', marginTop: 6 }]}>{error.msg}</Text> : null);
+
+  return (
+    <Screen>
+      {title}
+      <P>{TEXT.intro}</P>
+
+      <Text accessibilityRole="header" style={[type.label, { color: t.ink, marginTop: 20, marginBottom: 8 }]}>{TEXT.category}</Text>
+      <Row gap={8}>
+        {CATEGORIES.map((c) => <Pill key={c.id} label={c.label} active={draft.category === c.id} onPress={() => set('category')(c.id)} />)}
+      </Row>
+      {fieldError('category')}
+
+      <Text style={[type.label, { color: t.ink, marginTop: 20, marginBottom: 6 }]}>{TEXT.text}</Text>
+      <TextInput
+        value={draft.text}
+        onChangeText={set('text')}
+        accessibilityLabel={TEXT.text}
+        accessibilityHint={TEXT.textHint}
+        placeholder={TEXT.textHint}
+        placeholderTextColor={t.sub}
+        multiline
+        maxLength={MAX_TEXT}
+        textAlignVertical="top"
+        style={[...input(error?.field === 'text'), { minHeight: 140 }]}
+      />
+      <Text style={[type.small, { color: t.sub, marginTop: 4, textAlign: 'right' }]}>{`${draft.text.length} / ${MAX_TEXT}`}</Text>
+      {fieldError('text')}
+
+      <Text style={[type.label, { color: t.ink, marginTop: 14, marginBottom: 6 }]}>{TEXT.contact}</Text>
+      <TextInput
+        value={draft.contact}
+        onChangeText={set('contact')}
+        accessibilityLabel={TEXT.contact}
+        accessibilityHint={TEXT.contactHint}
+        maxLength={MAX_CONTACT}
+        autoCorrect={false}
+        style={input(error?.field === 'contact')}
+      />
+      <Text style={[type.small, { color: t.sub, marginTop: 4 }]}>{TEXT.contactHint}</Text>
+      {fieldError('contact')}
+
+      <Card tone="sand" style={{ marginTop: 20 }}>
+        <Text style={[type.small, { color: t.ink }]}>{TEXT.privacy(SCREENS[screen], version, language)}</Text>
+      </Card>
+
+      {fieldError('form')}
+      <View style={{ marginTop: 16, flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+        <Button title={state === 'sending' ? TEXT.sending : TEXT.send} icon="send" onPress={send} disabled={state === 'sending'} style={{ flex: 1 }} />
+        {state === 'sending' ? <ActivityIndicator color={t.icon} /> : null}
+      </View>
+    </Screen>
+  );
+}

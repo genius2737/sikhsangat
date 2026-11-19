@@ -6,6 +6,7 @@ import { Card, GText, Pill, ProgressBar, Screen, type, useTheme } from '@/ui';
 import { NITNEM } from '@/data/nitnem';
 import { readToday, useReaderState } from '@/readerState';
 import { fraction } from '@/reader/position';
+import { FeedbackLink } from '@/feedback/FeedbackLink';
 
 const FILTERS = ['All', 'Morning', 'Evening', 'Night'] as const;
 type Filter = (typeof FILTERS)[number];
@@ -51,6 +52,7 @@ export default function Nitnem() {
           </Card>
         );
       })}
+      <FeedbackLink screen="nitnem" />
     </Screen>
   );
 }

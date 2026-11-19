@@ -46,6 +46,7 @@ function Shell() {
         <Stack.Screen name="voice" options={{ title: 'Voice Tutor' }} />
         <Stack.Screen name="amritvela" options={{ title: 'Amritvela Trust' }} />
         <Stack.Screen name="radio" options={{ title: 'Radio' }} />
+        <Stack.Screen name="feedback" options={{ title: 'Send feedback' }} />
         <Stack.Screen name="vyakhya/index" options={{ title: 'Vyakhya' }} />
         <Stack.Screen name="vyakhya/topic" options={{ title: 'Vyakhya' }} />
         <Stack.Screen name="favorites" options={{ title: 'Saved' }} />

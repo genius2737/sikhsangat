@@ -5,6 +5,7 @@ import { router, Stack } from 'expo-router';
 import { Card, P, Screen, fonts, type, useLightStatusBar, useTheme } from '@/ui';
 import { useGurus } from '@/gurus/hooks';
 import { LifeBar, TimelineStrip } from '@/gurus/Timeline';
+import { FeedbackLink } from '@/feedback/FeedbackLink';
 
 export default function Gurus() {
   const t = useTheme();
@@ -37,6 +38,7 @@ export default function Gurus() {
           </Card>
         ))}
         {gurus.length === 0 ? <P muted style={{ textAlign: 'center', paddingVertical: 32 }}>No Gurus to show yet.</P> : null}
+        <FeedbackLink screen="gurus" />
       </View>
     </Screen>
   );
