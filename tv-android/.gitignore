@@ -1,0 +1,14 @@
+# Build output, Gradle caches and machine-specific files
+.gradle/
+build/
+app/build/
+dist/
+local.properties
+*.iml
+.idea/
+# The web app is copied in by sync-web.ps1 from tv/app on every build
+app/src/main/assets/
+# Never commit signing keys or their passwords (build-aab.ps1 keeps them outside the repo)
+*.jks
+*.keystore
+keystore.properties

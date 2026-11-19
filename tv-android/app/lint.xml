@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<lint>
+    <!-- Android TV's launcher banner is one 320x180 image in drawable-xhdpi (as the Android TV guidelines say);
+         there are no other drawables, so the other density folders are not needed. -->
+    <issue id="IconMissingDensityFolder" severity="ignore" />
+</lint>

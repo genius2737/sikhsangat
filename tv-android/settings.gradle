@@ -1,0 +1,17 @@
+// Sangat Saathi TV for Android TV / Google TV: a WebView around the TV web app in tv/app (see docs/TV-ANDROID.md).
+pluginManagement {
+    repositories {
+        google()
+        mavenCentral()
+        gradlePluginPortal()
+    }
+}
+dependencyResolutionManagement {
+    repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+    repositories {
+        google()
+        mavenCentral()
+    }
+}
+rootProject.name = 'SangatSaathiTV'
+include ':app'

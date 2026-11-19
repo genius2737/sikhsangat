@@ -4,6 +4,8 @@ A small app for the TV with one feature: positive words (affirmations) shown one
 
 LG and Samsung TVs do **not** run Android apps (.apk files). They run web apps packed in their own format: `.ipk` for LG and `.wgt` for Samsung. So the TV app is a small set of web files (`tv/app/`): no server needed to run it, no accounts, and it works offline. The same files are also served on the website at `/tv`, so a TV's web browser can open it today.
 
+Android TV and Google TV (Sony, TCL, Hisense, Chromecast with Google TV, ...) get the same files inside a small Android app: see [TV-ANDROID.md](TV-ANDROID.md).
+
 ## The TV app is separate from the phone app
 
 The TV app has its **own** lists, modes, timer and settings. Nothing is shared with the phone app's Positive Words: not lists, favourites, progress or settings. The only link between them is **Send to TV**, which sends a *copy* of one phone list to the TV (see below).

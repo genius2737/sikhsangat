@@ -1,0 +1,73 @@
+// The app's version comes from tv/tv.json (as for webOS and Tizen). versionCode is worked out from it
+// (1.2.3 -> 10203) unless -PssVersionCode=N is given; Google Play needs it to grow with every upload.
+// Release signing reads a properties file outside the repo, given by -PssKeystoreProps=<path> (build-aab.ps1 does this).
+import groovy.json.JsonSlurper
+
+plugins {
+    id 'com.android.application'
+}
+
+def tvMeta = new JsonSlurper().parse(rootProject.file('../tv/tv.json'))
+def tvVersion = (project.findProperty('ssVersion') ?: tvMeta.version).toString()
+def parts = tvVersion.tokenize('.').collect { it as int }
+def tvVersionCode = (project.findProperty('ssVersionCode') ?: (parts[0] * 10000 + parts[1] * 100 + parts[2])) as int
+def keyProps = new Properties()
+def keyPropsPath = project.findProperty('ssKeystoreProps')
+if (keyPropsPath) { file(keyPropsPath).withInputStream { keyProps.load(it) } }
+
+android {
+    namespace = 'org.sangatsaathi.tv'
+    compileSdk = 36
+
+    defaultConfig {
+        applicationId = tvMeta.id
+        minSdk = 23
+        targetSdk = 36
+        versionCode = tvVersionCode
+        versionName = tvVersion
+    }
+
+    buildFeatures {
+        buildConfig = true
+    }
+
+    signingConfigs {
+        if (keyPropsPath) {
+            release {
+                storeFile = file(keyProps.getProperty('storeFile'))
+                storePassword = keyProps.getProperty('storePassword')
+                keyAlias = keyProps.getProperty('keyAlias')
+                keyPassword = keyProps.getProperty('keyPassword')
+            }
+        }
+    }
+
+    buildTypes {
+        debug {
+            // Debug builds may talk to a backend on the home network over plain http (for testing only).
+            manifestPlaceholders = [cleartext: 'true']
+        }
+        release {
+            manifestPlaceholders = [cleartext: 'false']
+            minifyEnabled = true
+            shrinkResources = true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            if (keyPropsPath) { signingConfig = signingConfigs.release }
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+
+    lint {
+        abortOnError = true
+        warningsAsErrors = false
+        checkReleaseBuilds = true
+    }
+}
+
+dependencies {
+    implementation 'androidx.webkit:webkit:1.15.0'
+}
