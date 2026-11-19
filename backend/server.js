@@ -7,9 +7,10 @@
 //              GET /api/pothi/shabad/:id/tracks (Kirtan Pothi: tracks attached to a Shabad, and suggested ones)
 //              GET /api/vyakhya (Vyakhya: katha links with speaker and source credit; hidden rows and sources left out)
 //              /api/account/... (Save my progress online: sign up, sign in, sync, download, delete; see backend/accounts.js)
+//              GET /api/tv_lists (the TV app's own lists), /api/tv/:code/... (Send to TV copies; see backend/tvsync.js)
 // Admin API:   POST /api/admin/login, POST /api/admin/logout-all, GET /api/admin/schema, GET /api/admin/stats,
 //              GET /api/admin/library, PUT /api/admin/library (one switch or licence note),
-//              GET|PUT /api/admin/pothi, GET /api/admin/pothi/suggest, GET /api/admin/vyakhya/coverage, GET /api/admin/:collection (every row), GET /api/admin/accounts (counts only), GET|PUT /api/admin/config,GET /api/admin/export, POST /api/admin/import,
+//              GET|PUT /api/admin/pothi, GET /api/admin/pothi/suggest, GET /api/admin/vyakhya/coverage, GET /api/admin/:collection (every row), GET /api/admin/accounts (counts only), GET /api/admin/tv-codes, DELETE /api/admin/tv-codes/:code, GET|PUT /api/admin/config,GET /api/admin/export, POST /api/admin/import,
 //              PUT /api/admin/:collection/order, POST|PUT|DELETE /api/admin/:collection[/:id]
 // Dashboard:   GET /admin
 const http = require('http');
@@ -24,6 +25,7 @@ const pothi = require('./pothi');
 const accounts = require('./accounts');
 const vyakhya = require('./vyakhya');
 const artists = require('./artists');
+const tvsync = require('./tvsync');
 
 const PORT = Number(process.env.PORT || 4000);
 const SEED_DIR = path.join(__dirname, '..', 'src', 'data', 'seed');
@@ -187,13 +189,18 @@ const SCHEMA = {
   // Permission notes are for the dashboard only: the public API sends name, kind and address (vyakhya.publicView).
   sources: { label: 'Vyakhya: sources', notice: vyakhya.SOURCES_NOTICE, unique: 'name', private: true,
     fields: vyakhya.SOURCE_FIELDS.map((f) => (f.key === 'permission' ? { ...f, default: 'not asked' } : f.key === 'hidden' ? { ...f, default: 'no' } : f)) },
+  // TV app (tv/): its own lists, separate from the phone's Positive Words. Not sent in /api/content.
+  // private: the dashboard reads every row (hidden ones too) from /api/admin/tv_lists; the TV reads the shown ones.
+  tv_lists: { label: 'TV: affirmation lists', private: true, notice: tvsync.TV_LIST_NOTICE, check: tvsync.checkTvList, fields: tvsync.TV_LIST_FIELDS },
   announcements: { label: 'Announcements', fields: [
     { key: 'title', label: 'Title', type: 'text', required: true },
     { key: 'body', label: 'Message', type: 'textarea' },
     { key: 'active', label: 'Show in app?', type: 'select', options: ['yes', 'no'] } ] },
 };
 // Collections whose order the admin can change (the app shows them in stored order).
-const ORDERABLE = ['gurus', 'radio', 'kirtan', 'harmonium_exercises', 'harmonium_melodies'];
+const ORDERABLE = ['gurus', 'radio', 'kirtan', 'harmonium_exercises', 'harmonium_melodies', 'tv_lists'];
+// Collections the phone app never receives in /api/content (the TV app reads tv_lists on its own).
+const NOT_IN_CONTENT = ['tv_lists'];
 // Which feature flag shows each collection in the app (the dashboard puts a status dot next to it).
 const COLLECTION_FEATURE = { sakhis: 'feat_sakhis', gurus: 'feat_gurus', radio: 'feat_listen', kirtan: 'feat_listen', events: 'feat_calendar', names: 'feat_names',
   learn_words: 'feat_games', learn_sentences: 'feat_games', learn_passages: 'feat_games',
@@ -479,6 +486,7 @@ function publicRows(c) {
   if (c === 'announcements') return load(c).filter((a) => a.active !== 'no'); // drafts stay private (audit L8)
   if (c === 'vyakhya') return vyakhyaView().items;
   if (c === 'sources') return vyakhyaView().sources;
+  if (c === 'tv_lists') return tvsync.tvListsView(load(c));
   return load(c);
 }
 const newId = () => crypto.randomBytes(5).toString('hex');
@@ -552,6 +560,9 @@ const pothiApi = pothi.routes({
 // Save my progress online (backend/accounts.js): optional accounts that carry learning progress to a new phone.
 const accountsApi = accounts.routes({ dataDir: DATA_DIR, send, body, config: loadConfig, clientIp });
 
+// TV app (backend/tvsync.js): Send to TV copies kept under a TV code for 30 days.
+const tvApi = tvsync.routes({ dataDir: DATA_DIR, send, body, clientIp, keepMs: process.env.TV_KEEP_MS });
+
 const server = http.createServer(async (req, res) => {
   try {
     if (req.method === 'OPTIONS') return send(res, 204, {});
@@ -565,12 +576,13 @@ const server = http.createServer(async (req, res) => {
     if (req.method === 'GET' && parts[1] === 'version') return send(res, 200, { version: version() });
     if (req.method === 'GET' && parts[1] === 'content') {
       const out = { version: version(), config: loadConfig() };
-      for (const c of Object.keys(SCHEMA)) out[c] = publicRows(c);
+      for (const c of Object.keys(SCHEMA)) if (!NOT_IN_CONTENT.includes(c)) out[c] = publicRows(c);
       return send(res, 200, out);
     }
     if (req.method === 'GET' && parts[1] === 'library') return libraryRoute(req, res, parts, url);
     if (req.method === 'GET' && parts[1] === 'pothi') return pothiApi.publicRoute(req, res, parts, url);
     if (parts[1] === 'account') return await accountsApi.publicRoute(req, res, parts);
+    if (parts[1] === 'tv') return await tvApi.publicRoute(req, res, parts);
     if (req.method === 'GET' && parts[1] === 'vyakhya' && !parts[2]) return send(res, 200, vyakhyaView());
     if (req.method === 'GET' && SCHEMA[parts[1]]) return send(res, 200, publicRows(parts[1]));
 
@@ -590,6 +602,7 @@ const server = http.createServer(async (req, res) => {
       if (parts[2] === 'schema') return send(res, 200, { collections: SCHEMA, configFields: CONFIG_FIELDS, mvpOn: MVP_ON, orderable: ORDERABLE, collectionFeature: COLLECTION_FEATURE });
       if (parts[2] === 'stats') return send(res, 200, { version: version(), counts: Object.fromEntries(Object.keys(SCHEMA).map((c) => [c, load(c).length])), library: library() ? library().count : 0, accounts: accountsApi.counts().accounts, config: loadConfig() });
       if (parts[2] === 'accounts' && req.method === 'GET') return send(res, 200, accountsApi.counts());
+      if (parts[2] === 'tv-codes') return tvApi.adminRoute(req, res, parts);
       if (parts[2] === 'library' && !parts[3]) {
         // PUT body: { kind: 'heading' | 'artist', name, value: true | false | null }, { kind: 'licence', name: <Credit>, value: note }
         // or { kind: 'words', name: <track id>, value: false (hide its word timings) | null (show) }

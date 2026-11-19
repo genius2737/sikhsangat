@@ -5,7 +5,7 @@ import { Text, TextInput, View } from 'react-native';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { Button, MIN_TOUCH, Screen, fonts, type, useTheme } from '@/ui';
-import { useContent } from '@/content';
+import { API_URL, useContent } from '@/content';
 import {
   MAX_ITEMS, MAX_NAME, MAX_TEXT, addItem, checkText, copyTheme, deleteList, editItem, isTheme, linesFor, moveItem, newId, removeItem, renameList,
   type Line, type Source,
@@ -14,6 +14,7 @@ import { WORDS } from '@/affirmations/words';
 import { CAN_RECORD, update, useAffirmations } from '@/affirmations/storage';
 import { AffOff, Help, RecordSheet, RoundButton } from '@/affirmations/components';
 import { S, THEME_TEXT } from '@/affirmations/strings';
+import { cleanTvCode, sendToTv } from '@/affirmations/tv';
 
 const input = (t: ReturnType<typeof useTheme>) => ({ flex: 1, minHeight: MIN_TOUCH + 4, borderRadius: 14, borderWidth: 1, borderColor: t.line, backgroundColor: t.card, paddingHorizontal: 14, color: t.ink, fontFamily: fonts.body, fontSize: 16 });
 
@@ -31,6 +32,7 @@ export default function AffirmationList() {
   const [sureDelete, setSureDelete] = useState(false);
   const [recordLine, setRecordLine] = useState<{ id: string; text: string } | null>(null);
   const [note, setNote] = useState('');
+  const [tv, setTv] = useState<{ code: string; busy: boolean; msg: string } | null>(null);
   if (!on('affirmations')) return <AffOff />;
   if (!theme && !list) return <Screen><Text style={[type.body, { color: t.ink }]}>{S.listGone}</Text></Screen>;
 
@@ -59,6 +61,16 @@ export default function AffirmationList() {
     setEditing(null);
   };
   const play = () => { update((s) => ({ ...s, source })); router.push('/affirmations/play'); };
+  // Send to TV: a copy of this list's words goes to the TV code typed here. Nothing about the phone list changes.
+  const sendTv = async () => {
+    if (!tv || !list || tv.busy) return;
+    if (!cleanTvCode(tv.code)) { setTv({ ...tv, msg: S.tvBadCode }); return; }
+    setTv({ ...tv, busy: true, msg: '' });
+    const r = await sendToTv(API_URL, tv.code, list);
+    const msg = r.ok ? (r.replaced ? S.tvReplaced : S.tvSent) + (r.dropped ? S.tvDropped(r.dropped) : '')
+      : r.why === 'code' ? S.tvBadCode : r.why === 'server' && r.message ? r.message : API_URL ? S.tvOffline : S.tvNoServer;
+    setTv((v) => (v ? { ...v, busy: false, msg } : v));
+  };
 
   return (
     <>
@@ -78,7 +90,21 @@ export default function AffirmationList() {
           ) : (
             <Button title={S.rename} icon="create-outline" tone="ghost" onPress={() => setNaming(list!.name)} />
           )}
+          {list && API_URL && lines.length ? (
+            <Button title={S.sendToTv} icon="tv-outline" tone="ghost" onPress={() => setTv(tv ? null : { code: '', busy: false, msg: '' })} />
+          ) : null}
         </View>
+        {list && tv ? (
+          <View style={{ marginBottom: 12 }}>
+            <Help>{S.tvAbout}</Help>
+            <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center', marginTop: 8 }}>
+              <TextInput value={tv.code} onChangeText={(v) => setTv({ ...tv, code: v, msg: '' })} onSubmitEditing={sendTv} placeholder={S.tvCodeHint} placeholderTextColor={t.sub}
+                autoCapitalize="characters" autoCorrect={false} maxLength={9} accessibilityLabel={S.tvCode} style={input(t)} />
+              <Button title={S.tvSend} icon="send" onPress={sendTv} disabled={tv.busy} />
+            </View>
+            {tv.msg ? <Text style={[type.small, { color: t.ink, marginTop: 8 }]} accessibilityLiveRegion="polite">{tv.msg}</Text> : null}
+          </View>
+        ) : null}
         {note ? <Help>{note}</Help> : null}
         {!st.prefs.noteSeen ? <Help>{S.firstNote}</Help> : null}
         {!CAN_RECORD ? <Help>{S.recordWeb}</Help> : null}

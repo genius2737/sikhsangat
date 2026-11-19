@@ -1,0 +1,8 @@
+{
+  "id": "org.sangatsaathi.tv",
+  "title": "Sangat Saathi Affirmations",
+  "version": "1.0.0",
+  "vendor": "Sangat Saathi",
+  "tizenPackage": "SgSaathiTV",
+  "tizenAppId": "SgSaathiTV.Affirmations"
+}

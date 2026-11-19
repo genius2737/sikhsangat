@@ -101,6 +101,16 @@ export const S = {
   noGurbani: 'Gurbani is read with respect in the Reader and is not looped here. Please write your own words instead.',
   emptyLine: 'Write something first.',
 
+  // Send to TV (the TV app is separate: it gets a copy of the words only)
+  sendToTv: 'Send to TV', tvCode: 'TV code', tvCodeHint: 'The 6 letters on the TV', tvSend: 'Send',
+  tvAbout: 'Open the Sangat Saathi TV app and type the code it shows. This sends a copy of the words in this list (text only) to the TV. Changing the copy on the TV never changes this list, and the other way round. The copy is kept on our server for 30 days after you last send it; the TV can delete it any time in its Settings.',
+  tvBadCode: 'Type the 6 letters and numbers shown on the TV.',
+  tvOffline: 'Could not reach the server. Check your internet and try again.',
+  tvSent: 'Sent. On the TV, press Refresh lists (yellow button).',
+  tvReplaced: 'Sent again: the copy on the TV is updated. On the TV, press Refresh lists.',
+  tvDropped: (n: number) => ` ${n} line${n === 1 ? ' was' : 's were'} left out because Gurbani is not used here.`,
+  tvNoServer: 'Send to TV needs the app to be connected to its server.',
+
   // recording
   record: 'Record my voice', recordAgain: 'Record again', recording: 'Recording… tap to stop', listen: 'Listen', deleteRecording: 'Delete recording',
   recorded: 'Recorded', micDenied: 'The app needs the microphone to record your voice. You can allow it in your phone settings.',

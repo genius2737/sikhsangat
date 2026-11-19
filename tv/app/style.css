@@ -1,0 +1,78 @@
+/* Sangat Saathi TV. Sizes are in rem, and 1rem follows the screen width (24px at 1920, 48px at 3840),
+   so the layout is the same at 1080p and 4K. Plain CSS for older TV browsers: no variables, no flex gap.
+   Colours from the design: cream #F5EFE4, navy #12303F, marigold #F2B134. Never pure black on white. */
+@font-face { font-family: 'Fraunces'; src: url('fonts/Fraunces_600SemiBold.ttf') format('truetype'); font-weight: 600; }
+@font-face { font-family: 'DM Sans'; src: url('fonts/DMSans_500Medium.ttf') format('truetype'); font-weight: 500; }
+@font-face { font-family: 'DM Sans'; src: url('fonts/DMSans_700Bold.ttf') format('truetype'); font-weight: 700; }
+
+html { font-size: 1.25vw; background: #12303F; }
+@media (min-aspect-ratio: 16/9) { html { font-size: 2.2222vh; } }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: #12303F; color: #F5EFE4; font-family: 'DM Sans', sans-serif; font-weight: 500; overflow: hidden; height: 100vh; }
+h1, h2 { font-family: 'Fraunces', serif; font-weight: 600; margin: 0; }
+h1 { font-size: 2.6rem; line-height: 1.15; }
+h2 { font-size: 1.35rem; color: #F2B134; margin: 0.8rem 0 0.5rem; }
+p { font-size: 1.25rem; line-height: 1.5; margin: 0.7rem 0; }
+.small { font-size: 1.05rem; color: #C3CED3; }
+#root { position: relative; width: 100vw; height: 100vh; }
+/* Title-safe area: 5% in from every edge. */
+.screen { position: absolute; left: 0; top: 0; right: 0; bottom: 0; padding: 2.5rem 4rem; }
+
+/* Buttons and the focus ring (thick marigold, always visible). Every button is at least 2.4rem (58px at 1080p) tall. */
+.btn { display: inline-block; font: inherit; font-size: 1.3rem; font-weight: 700; color: #F5EFE4; background: #1E4558; border: 0.15rem solid #2F5A6E;
+  border-radius: 0.9rem; padding: 0.55rem 1.3rem; min-height: 2.6rem; margin: 0 0.6rem 0.6rem 0; text-align: left; cursor: default;
+  outline: none; transition: transform 120ms ease-out, box-shadow 120ms ease-out; }
+.btn.primary { background: #F2B134; color: #12303F; border-color: #F2B134; }
+.btn.sel { background: #F5EFE4; color: #12303F; border-color: #F5EFE4; }
+.btn.sel:before { content: '\2713\00a0'; }
+.btn.focus, .btn:focus { box-shadow: 0 0 0 0.3rem #12303F, 0 0 0 0.55rem #F2B134; transform: scale(1.04); }
+.btn.num { min-width: 3.6rem; padding-left: 0.8rem; padding-right: 0.8rem; text-align: center; }
+.btn.big { font-size: 1.8rem; padding: 0.9rem 1.6rem; width: 100%; text-align: center; }
+.btn .tag { display: inline-block; font-size: 0.85rem; padding: 0.1rem 0.5rem; margin-left: 0.6rem; border-radius: 0.5rem; background: #F2B134; color: #12303F; vertical-align: middle; }
+.btn.sel .tag { background: #12303F; color: #F2B134; }
+.key { display: inline-block; width: 0.9rem; height: 0.9rem; border-radius: 0.2rem; margin-right: 0.5rem; vertical-align: -0.05rem; }
+.key.red { background: #E0524A; } .key.green { background: #4CB06A; } .key.yellow { background: #F2C94C; } .key.blue { background: #4A90D9; }
+
+.row { display: flex; align-items: center; }
+.wrap { flex-wrap: wrap; }
+.stack .btn { display: block; width: 100%; }
+
+/* Home */
+.top { display: flex; justify-content: space-between; align-items: flex-start; }
+.sub { color: #C3CED3; margin-top: 0.3rem; }
+.codebox { background: #F5EFE4; color: #12303F; border-radius: 1rem; padding: 0.8rem 1.4rem; max-width: 26rem; }
+.codelabel { font-size: 1rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1rem; }
+.code { font-family: 'Fraunces', serif; font-size: 2.8rem; letter-spacing: 0.25rem; line-height: 1.2; }
+.codehelp { font-size: 0.95rem; line-height: 1.35; }
+.cols { display: flex; margin-top: 0.6rem; height: 29rem; }
+.col { flex: 1; padding-right: 2rem; min-width: 0; }
+.col.lists { flex: 1.1; display: flex; flex-direction: column; }
+.col.side { flex: 0.8; padding-right: 0; padding-top: 2.4rem; }
+.col.side .btn { display: block; width: 100%; }
+.scroll { flex: 1; overflow: hidden; position: relative; padding: 0.6rem; margin: -0.6rem; }
+.scroll .btn { display: block; width: 100%; }
+.group { font-size: 1rem; color: #C3CED3; text-transform: uppercase; letter-spacing: 0.08rem; margin: 0.6rem 0 0.5rem; }
+.about { font-size: 1.05rem; color: #C3CED3; min-height: 2.8rem; margin: 0 0 0; line-height: 1.35; }
+.status { font-size: 1.05rem; color: #C3CED3; }
+.hints { position: absolute; left: 4rem; right: 4rem; bottom: 1.4rem; font-size: 1.05rem; color: #9DB0B1; }
+
+/* Dialogs */
+.dialog { background: rgba(12, 32, 42, 0.92); display: flex; align-items: center; justify-content: center; }
+.card { background: #183F52; border-radius: 1.4rem; padding: 2rem 2.4rem; max-width: 46rem; }
+.card.wide { max-width: 52rem; }
+#warn { display: flex; align-items: center; justify-content: center; }
+.warncard { border: 0.2rem solid #F2B134; }
+
+/* Session: one word at a time, softly faded, on dark blue (not black), in cream (not white). */
+#session { padding: 0; background: #12303F; }
+#stage { position: absolute; left: 0; top: 0; right: 0; bottom: 7rem; display: flex; align-items: center; justify-content: center; }
+#word { font-family: 'Fraunces', serif; font-weight: 600; color: #F5EFE4; text-align: center; max-width: 84vw; line-height: 1.2; opacity: 0; font-size: 5.6rem; }
+#paused { position: absolute; font-size: 2.6rem; color: #F2B134; font-family: 'Fraunces', serif; }
+#bar { position: absolute; left: 4rem; right: 4rem; bottom: 2rem; display: flex; align-items: center; flex-wrap: wrap; transition: opacity 600ms ease; }
+#bar.dim { opacity: 0.45; }
+.barinfo { font-size: 1.2rem; color: #C3CED3; margin-left: 1rem; }
+.barnote { width: 100%; font-size: 1.05rem; color: #F2C94C; min-height: 1.4rem; }
+
+#toast { position: absolute; left: 50%; top: 1.6rem; transform: translateX(-50%); background: #F5EFE4; color: #12303F; font-size: 1.25rem;
+  padding: 0.8rem 1.6rem; border-radius: 0.9rem; max-width: 70vw; text-align: center; }

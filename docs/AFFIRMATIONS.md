@@ -15,6 +15,7 @@ Short, kind sentences shown one at a time, with optional sound. Our own design, 
 - **Keeps playing** with the screen off or the app in the background while a sound is playing (the background player has lock-screen controls). Where we are is worked out from the time played, so late timers never put words and voice out of step. If only the phone's voice is used, some phones pause speech in the background (said plainly in the app).
 - Loop or play once, in order or shuffled (a new order each round), sleep timer (10 to 60 minutes), keep the screen on, and an optional daily reminder through the existing local notifications (`setFeatureDaily` in `src/notifications.ts`; tapping it opens Positive Words).
 - **My lists**: write your own lines, edit, reorder, delete, rename lists, or copy a theme into a list. Kept on the phone (AsyncStorage `sangat-saathi:affirmations:v1`).
+- **Send to TV** (in one of your lists, when the app has a server): sends a plain-text copy of the list to the separate TV app, under the code the TV shows. The copy is kept on the server for 30 days and never changes the phone list. See `docs/TV.md`.
 
 ## Modes and safety
 

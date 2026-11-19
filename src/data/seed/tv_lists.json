@@ -1,0 +1,38 @@
+[
+  {
+    "id": "tv-calm",
+    "name": "Calm",
+    "lines": "My breath is slow and steady.\nThis moment is enough.\nMy shoulders can soften now.\nThere is no rush right now.\nI let this thought pass like a cloud.\nQuiet is a good place to rest.\nI am allowed to slow down.\nMy mind is settling, one breath at a time.\nPeace is closer than I think.\nRight now, I can rest my mind.",
+    "active": "yes"
+  },
+  {
+    "id": "tv-gratitude",
+    "name": "Gratitude",
+    "lines": "I am thankful for this new day.\nThere is good in my life, even in small things.\nI notice what is going right.\nEvery breath is a reason to be thankful.\nI have enough for today.\nSimple joys fill my day.\nKind words I have heard stay with me.\nGratitude makes my heart lighter.\nToday I will say thank you more often.\nWhat I have been given, I can share.",
+    "active": "yes"
+  },
+  {
+    "id": "tv-confidence",
+    "name": "Confidence",
+    "lines": "I trust myself to learn as I go.\nMy voice matters.\nI have done hard things before.\nMistakes help me grow.\nEvery small win counts.\nI do not need to be perfect to begin.\nMy effort is worth something.\nI speak kindly to myself.\nToday I show up as myself.\nAsking for help is a strength too.",
+    "active": "yes"
+  },
+  {
+    "id": "tv-focus",
+    "name": "Focus",
+    "lines": "One task at a time is enough.\nMy attention is here, on this.\nWhen my mind wanders, I gently come back.\nI start with the first small step.\nOther things can wait.\nMy mind is clear and ready.\nSteady work brings steady progress.\nShort breaks help me think clearly.\nProgress matters more than perfect.\nI finish what matters most first.",
+    "active": "yes"
+  },
+  {
+    "id": "tv-courage",
+    "name": "Courage",
+    "lines": "I can feel afraid and still take a step.\nHard moments pass.\nMy spirit stays high, even on hard days.\nI am braver than I feel right now.\nI can try again tomorrow.\nEvery step forward counts, however small.\nI do not have to face everything alone.\nChange can be a new beginning.\nI keep going, one day at a time.\nI face today with an open heart.",
+    "active": "yes"
+  },
+  {
+    "id": "tv-evening",
+    "name": "Evening rest",
+    "lines": "The day is done. I can rest now.\nI did what I could today.\nMy thoughts are slowing down.\nThe night is quiet and soft.\nI let the day go, piece by piece.\nTomorrow can wait until tomorrow.\nMy face, jaw and hands are relaxing.\nNothing more is needed from me tonight.\nRest tonight helps me tomorrow.\nIt is okay to drift off now.",
+    "active": "yes"
+  }
+]
