@@ -12,6 +12,7 @@
 // Admin API:   POST /api/admin/login, POST /api/admin/logout-all, GET /api/admin/schema, GET /api/admin/stats,
 //              GET /api/admin/library, PUT /api/admin/library (one switch or licence note),
 //              GET /api/admin/library/tracks (Play / Preview: every track, a page at a time), GET /api/admin/library/track/:id/lines,
+//              GET /api/admin/preview/affirmations (Preview: the phone app's built-in affirmation themes and lines),
 //              GET|PUT /api/admin/pothi, GET /api/admin/pothi/suggest, GET /api/admin/vyakhya/coverage, GET /api/admin/:collection (every row), GET /api/admin/accounts (counts only), GET /api/admin/tv-codes, DELETE /api/admin/tv-codes/:code, GET|PUT /api/admin/config,GET /api/admin/export, POST /api/admin/import,
 //              PUT /api/admin/:collection/order, POST|PUT|DELETE /api/admin/:collection[/:id]
 // Dashboard:   GET /admin
@@ -23,6 +24,7 @@ const zlib = require('zlib');
 const { MAX_PAGE, applySetting, baniIdOf, buildIndex, checkLibrary, checkWords, cleanSettings, wordsSummary } = require('./library');
 const { checkKirtanLines, isKirtanFile, kirtanSummary, servable } = require('./kirtanlines');
 const adminplay = require('./adminplay');
+const adminpreview = require('./adminpreview');
 const harmonium = require('./harmonium');
 const pothi = require('./pothi');
 const accounts = require('./accounts');
@@ -555,12 +557,14 @@ function importAll(input) {
 function sendAdmin(res) {
   const nonce = crypto.randomBytes(16).toString('base64');
   // Play / Preview (backend/adminplay.js) is inlined, so the dashboard and the server decide playability with one copy.
+  // Preview and Feature check (backend/adminpreview.js) too: item previews, the harmonium sound, affirmation timing.
   const html = fs.readFileSync(path.join(__dirname, 'admin.html'), 'utf8')
     .replace('/* adminplay.js */', () => fs.readFileSync(path.join(__dirname, 'adminplay.js'), 'utf8'))
+    .replace('/* adminpreview.js */', () => fs.readFileSync(path.join(__dirname, 'adminpreview.js'), 'utf8'))
     .replace(/<script>/g, `<script nonce="${nonce}">`);
   res.writeHead(200, {
     'Content-Type': 'text/html; charset=utf-8',
-    'Content-Security-Policy': `default-src 'self'; script-src 'nonce-${nonce}'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; media-src https: http:; frame-src https://www.youtube.com; frame-ancestors 'none'; base-uri 'none'; form-action 'none'`,
+    'Content-Security-Policy': `default-src 'self'; script-src 'nonce-${nonce}'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' ${adminpreview.CONNECT_SRC.join(' ')}; media-src https: http:; frame-src https://www.youtube.com; frame-ancestors 'none'; base-uri 'none'; form-action 'none'`,
     'X-Frame-Options': 'DENY', 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer', 'Cache-Control': 'no-store',
   });
   res.end(html);
@@ -649,6 +653,12 @@ const server = http.createServer(async (req, res) => {
         if (!c || !c.kirtan) return send(res, 404, { error: 'This track has no kirtan line timings' });
         if (!adminplay.showsLines(c.kirtan.grade)) return send(res, 404, { error: `Its line timings are grade ${c.kirtan.grade}, so they are not shown (A or B only)`, grade: c.kirtan.grade });
         return send(res, 200, { ...c.kirtan, served: servable(c.kirtan) && librarySettings().words[parts[4]] !== false });
+      }
+      // Preview (backend/adminpreview.js): the phone app's built-in Subliminal Affirmation themes and lines, read-only.
+      // A copy of src/affirmations made by backend/scripts/make-preview-affirmations.js (the server image has no src/).
+      if (parts[2] === 'preview' && parts[3] === 'affirmations' && !parts[4] && req.method === 'GET') {
+        let p; try { p = JSON.parse(fs.readFileSync(path.join(__dirname, 'preview-affirmations.json'), 'utf8')); } catch { return send(res, 404, { error: 'The built-in affirmations file is missing' }); }
+        return send(res, 200, { themes: p.themes.map((th) => ({ ...th, lines: p.words.filter((w) => w.theme === th.id) })), count: p.words.length });
       }
       // Artists (backend/artists.js): every track's shown artist and author, one track's edit, or a pasted list.
       //   GET  /api/admin/library/credits

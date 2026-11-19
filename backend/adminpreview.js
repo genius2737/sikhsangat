@@ -1,0 +1,498 @@
+// Preview in the dashboard: see and hear what the app gives people, row by row, read-only, and check every feature.
+//   1. previewHtml(kind, row): one item drawn the way the app draws it (Sakhis, Gurus, Calendar, Names, Learn, Harmonium,
+//      Vyakhya, Radio, Kirtan, Announcements, TV lists, ...), for the side panel in /admin.
+//   2. Harmonium: the app's own sound (the additive synthesis of scripts/make-harmonium-sounds.js, the same 30 ms attack,
+//      160 ms release and 0.6 gain as src/harmonium/audio.ts) and its sargam parser (parseSargam in src/harmonium/logic.ts).
+//      The browser makes the sound itself: no sound file is sent, downloaded or stored.
+//   3. Subliminal Affirmation, phone (src/affirmations/logic.ts) and TV (tv/app/js/logic.js): the same timing, soft fades,
+//      volume caps and the 3-flashes-a-second limit, so the preview never does more than the app.
+//   4. FEATURES: one row per feat_ switch for the Feature check page (public API it uses, what should work, where it opens).
+// Copies of app values are checked against the app's own files by backend/adminpreview.test.js.
+// Zero dependencies. Used by server.js (Node) and inlined into admin.html by sendAdmin (browser: window.AdminPreview).
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) module.exports = factory();
+  else root.AdminPreview = factory();
+}(typeof self !== 'undefined' ? self : this, function () {
+  const esc = (v) => String(v == null ? '' : v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const s = (v) => (v == null ? '' : String(v)).trim();
+  const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+
+  // ---------- the app's own small helpers (copies; see the test) ----------
+  const paragraphs = (t) => s(t).split(/\n\s*\n/).map((p) => p.replace(/\s*\n\s*/g, ' ').trim()).filter(Boolean); // sakhis, gurus
+  const teachingsList = (t) => s(t).split('\n').map((l) => l.replace(/^\s*(?:[-*•]|\d+[.)])\s*/, '').trim()).filter(Boolean);
+  const readingTime = (t = '') => `${Math.max(1, Math.round(String(t).trim().split(/\s+/).length / 200))} min read`; // src/ui.tsx
+  const CATEGORY_COLOR = { Gurpurab: '#F2B134', Historical: '#B4533C', Other: '#4F8A7B' }; // src/calendar/logic.ts
+  const genderLabel = (g) => (g === 'M' ? 'Boy' : g === 'F' ? 'Girl' : 'Unisex'); // src/names/logic.ts
+  const publicNote = (note) => s(note).replace(/^\s*starter date:?\s*verify before publishing\.?\s*/i, ''); // src/calendar/logic.ts
+  const fourDigits = (t) => (s(t).match(/\d{4}/g) || []).map(Number);
+  function gurushipLabel(g) { // src/gurus/logic.ts (lifeYears + guruship)
+    const [born, died] = fourDigits(g.years);
+    const start = fourDigits(g.gurgaddi)[0] ?? born;
+    if (start == null || died == null || died < start) return s(g.gurgaddi);
+    const span = died - start;
+    return `${start} – ${died} (${span < 1 ? 'under a year' : span === 1 ? 'about 1 year' : `about ${span} years`})`;
+  }
+  // Calendar dates: MM-DD every year, YYYY-MM-DD one year only (parseDate / nextOccurrence in src/calendar/logic.ts).
+  function nextDate(dateText, now = new Date()) {
+    const m = /^(?:(\d{4})-)?(\d{2})-(\d{2})$/.exec(s(dateText));
+    if (!m) return null;
+    const year = m[1] ? Number(m[1]) : null, month = Number(m[2]) - 1, day = Number(m[3]);
+    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const at = (y) => { const d = new Date(y, month, day); return d.getMonth() === month ? d : null; };
+    if (year !== null) { const d = at(year); return d && d >= today ? d : d ? { past: d } : null; }
+    for (let y = today.getFullYear(); y < today.getFullYear() + 8; y++) { const d = at(y); if (d && d >= today) return d; }
+    return null;
+  }
+  const DAY_MS = 86400000;
+  const countdown = (days) => (days === 0 ? 'Today' : days === 1 ? 'Tomorrow' : `In ${days} days`);
+
+  // Nitnem banis: a copy of NITNEM in src/data/nitnem.ts (ids verified against BaniDB there).
+  const NITNEM = [
+    { id: 2, title: 'Japji Sahib', gurmukhi: 'ਜਪੁਜੀ ਸਾਹਿਬ', when: 'Morning' },
+    { id: 4, title: 'Jaap Sahib', gurmukhi: 'ਜਾਪੁ ਸਾਹਿਬ', when: 'Morning' },
+    { id: 6, title: 'Tav-Prasad Savaiye', gurmukhi: 'ਤ੍ਵ ਪ੍ਰਸਾਦਿ ਸਵੱਯੇ (ਸ੍ਰਾਵਗ ਸੁੱਧ)', when: 'Morning' },
+    { id: 9, title: 'Chaupai Sahib', gurmukhi: 'ਬੇਨਤੀ ਚੌਪਈ ਸਾਹਿਬ', when: 'Morning' },
+    { id: 10, title: 'Anand Sahib', gurmukhi: 'ਅਨੰਦੁ ਸਾਹਿਬ', when: 'Morning' },
+    { id: 21, title: 'Rehras Sahib', gurmukhi: 'ਰਹਰਾਸਿ ਸਾਹਿਬ', when: 'Evening' },
+    { id: 23, title: 'Kirtan Sohila', gurmukhi: 'ਸੋਹਿਲਾ ਸਾਹਿਬ', when: 'Night' },
+  ];
+  const BANIDB = 'https://api.banidb.com/v2';
+  // BaniDB lines -> { id, gurmukhi, english, translit } as toVerse in src/api/banidb.ts does.
+  const pick = (...v) => v.find((x) => typeof x === 'string' && x.trim().length > 0) || '';
+  function toVerse(raw, i = 0) {
+    const line = raw && raw.verse && (raw.verse.verseId != null || raw.verse.verse) ? raw.verse : raw || {};
+    const en = (line.translation && line.translation.en) || {}, tl = line.transliteration || {};
+    return {
+      id: String(line.verseId ?? (raw && raw.verseId) ?? (raw && raw.id) ?? i),
+      gurmukhi: pick(line.verse && line.verse.unicode, line.unicode, line.gurmukhi && line.gurmukhi.unicode),
+      english: pick(en.bdb, en.ssk, en.ms, line.translation && line.translation.english && line.translation.english.default),
+      translit: pick(tl.en, tl.english, tl.english && tl.english.text),
+    };
+  }
+  const baniVerses = (j) => (Array.isArray(j && j.verses) ? j.verses : []).map(toVerse).filter((v) => v.gurmukhi);
+  const hukamVerses = (j) => (Array.isArray(j && j.shabads) ? j.shabads : []).flatMap((x) => (Array.isArray(x && x.verses) ? x.verses : [])).map(toVerse).filter((v) => v.gurmukhi);
+
+  // ---------- Learn Harmonium: notation (copy of parseSargam in src/harmonium/logic.ts) ----------
+  const KEY_COUNT = 37, MIDDLE_SA = 12, BASE_MIDI = 48;
+  const LETTERS = { S: 0, r: 1, R: 2, g: 3, G: 4, M: 5, P: 7, d: 8, D: 9, n: 10, N: 11 };
+  const keyOfOffset = (o) => { const k = MIDDLE_SA + o; return k >= 0 && k < KEY_COUNT ? k : null; };
+  function parseNote(raw) {
+    const m = /^([SRGMPDNrgdnm])(#?)([',]*)$/.exec(raw);
+    if (!m) return { error: 'is not a note' };
+    const [, letter, sharp, marks] = m;
+    if (letter === 'm') return { error: 'is not a note: write M for Ma or M# for tivra Ma' };
+    if (sharp && letter !== 'M') return { error: 'only Ma can be tivra (M#)' };
+    if (marks.includes("'") && marks.includes(',')) return { error: "cannot be both high (') and low (,)" };
+    const octave = [...marks].reduce((n, c) => n + (c === "'" ? 1 : -1), 0);
+    const offset = LETTERS[letter] + (sharp ? 1 : 0) + octave * 12;
+    if (keyOfOffset(offset) == null) return { error: 'is outside the three octaves (lowest S, , highest S\'\')' };
+    return { offset };
+  }
+  function parseSargam(text) {
+    const tokens = String(text ?? '').replace(/\|\|?/g, ' ').trim().split(/\s+/).filter(Boolean);
+    const events = [], errors = [];
+    if (tokens.length > 600) return { events: [], beats: 0, errors: ['Too long: at most 600 notes'] };
+    let at = 0;
+    tokens.forEach((tok, i) => {
+      const where = `Note ${i + 1} "${tok}"`;
+      if (tok === '-') {
+        const last = events[events.length - 1];
+        if (!last) { errors.push(`${where}: a hold (-) needs a note before it`); return; }
+        last.beats += 1; at += 1; return;
+      }
+      const [body, len, extra] = tok.split(':');
+      let beats = 1;
+      if (len !== undefined) {
+        beats = Number(len);
+        if (extra !== undefined || !/^\d+(\.\d{1,2})?$/.test(len) || !(beats > 0 && beats <= 16)) { errors.push(`${where}: beats after : must be a number from 0.25 to 16`); return; }
+      }
+      if (body === '_') { events.push({ kind: 'rest', offsets: [], beats, start: at, text: tok }); at += beats; return; }
+      const offsets = [];
+      for (const p of body.split('+')) {
+        const r = parseNote(p);
+        if (r.error) { errors.push(`${where}: "${p}" ${r.error}`); return; }
+        if (!offsets.includes(r.offset)) offsets.push(r.offset);
+      }
+      events.push({ kind: offsets.length > 1 ? 'chord' : 'note', offsets, beats, start: at, text: tok });
+      at += beats;
+    });
+    if (!errors.length && !events.some((e) => e.kind !== 'rest')) errors.push('Write at least one note');
+    let t = 0;
+    for (const e of events) { e.start = t; t += e.beats; }
+    return { events: errors.length ? [] : events, beats: errors.length ? 0 : t, errors };
+  }
+  const clampBpm = (n, fallback = 70) => (typeof n === 'number' && Number.isFinite(n) ? Math.round(Math.min(200, Math.max(30, n))) : fallback);
+  const beatMs = (bpm) => 60000 / clampBpm(bpm);
+  // What to play: each sounding event as MIDI pitches with its start and length in ms (Sa = C, as the app starts).
+  function harmoniumPlan(notation, tempo, shift = 0) {
+    const p = parseSargam(notation), b = beatMs(Number(tempo));
+    return { errors: p.errors, beats: p.beats, ms: p.beats * b, notes: p.events.map((e, i) => ({ i, text: e.text, rest: e.kind === 'rest', start: e.start * b, dur: e.beats * b,
+      midis: e.offsets.map((o) => BASE_MIDI + MIDDLE_SA + o + shift) })) };
+  }
+  // Tokens as written (bar lines kept), each sounding token numbered so the preview can light the note being played.
+  function notationTokens(notation) {
+    let n = 0;
+    return String(notation ?? '').trim().split(/\s+/).filter(Boolean).map((t) => (/^\|\|?$/.test(t) ? { text: t, bar: true, i: -1 } : t === '-' ? { text: t, hold: true, i: n - 1 } : { text: t, i: n++ }));
+  }
+
+  // ---------- Learn Harmonium: the sound (copy of scripts/make-harmonium-sounds.js, the files in assets/harmonium) ----------
+  const SOUND = { RATE: 22050, LOW: 43, HIGH: 90, LOOP_SECONDS: 0.8, FADE: 1800, ATTACK_MS: 30, RELEASE_MS: 160, VOICE_GAIN: 0.6 };
+  function rng(seed) {
+    let x = seed >>> 0 || 1;
+    return () => { x ^= x << 13; x >>>= 0; x ^= x >>> 17; x ^= x << 5; x >>>= 0; return x / 4294967296 - 0.5; };
+  }
+  function harmonics(f) {
+    const out = [];
+    for (let h = 1; h * f < 0.42 * SOUND.RATE && h <= 24; h++) {
+      const hz = h * f;
+      const slope = 1 / Math.pow(h, 0.85);
+      const bump = 1 + 0.9 * Math.exp(-Math.pow((hz - 1200) / 700, 2));
+      const top = 1 / (1 + Math.pow(hz / 4000, 3));
+      out.push({ h, a: slope * bump * top * (h % 2 === 0 ? 0.75 : 1) });
+    }
+    return out;
+  }
+  function normalise(x, rms, peak) {
+    let sum = 0, max = 0;
+    for (const v of x) { sum += v * v; max = Math.max(max, Math.abs(v)); }
+    const g = Math.min(rms / Math.sqrt(sum / x.length || 1), peak / (max || 1));
+    return x.map((v) => v * g);
+  }
+  // One note as a seamless loop of samples (-1..1) at SOUND.RATE. null outside the app's range (G2 to F#6).
+  function renderNote(midi) {
+    if (!(midi >= SOUND.LOW && midi <= SOUND.HIGH)) return null;
+    const RATE = SOUND.RATE, FADE = SOUND.FADE;
+    const f = 440 * Math.pow(2, (midi - 69) / 12);
+    const cycles = Math.max(1, Math.round(f * SOUND.LOOP_SECONDS));
+    const n = Math.round((cycles / f) * RATE);
+    const beat = 1 / (n / RATE);
+    const parts = harmonics(f);
+    const noise = rng(midi * 7919);
+    const total = n + FADE;
+    const raw = new Float64Array(total);
+    const ph = parts.map((p, i) => (i * 2.399) % (2 * Math.PI));
+    let lp = 0;
+    for (let i = 0; i < total; i++) {
+      const t = i / RATE;
+      let v = 0;
+      for (let k = 0; k < parts.length; k++) {
+        const { h, a } = parts[k];
+        v += a * Math.sin(2 * Math.PI * h * f * t + ph[k]);
+        v += 0.55 * a * Math.sin(2 * Math.PI * h * (f + beat) * t + ph[k] * 1.7);
+      }
+      lp += 0.08 * (noise() - lp);
+      raw[i] = v + lp * 0.6;
+    }
+    const out = new Float64Array(n);
+    for (let i = 0; i < n; i++) out[i] = raw[i];
+    for (let i = 0; i < FADE; i++) {
+      const w = Math.sin((i / FADE) * Math.PI / 2);
+      out[i] = raw[i] * w + raw[n + i] * Math.cos((i / FADE) * Math.PI / 2);
+    }
+    return normalise(out, 0.32, 0.7);
+  }
+  // The preview's own volume never goes above this share of the computer's volume.
+  const HARMONIUM_MAX_VOLUME = 0.8;
+
+  // ---------- Subliminal Affirmation: phone (copies of src/affirmations/logic.ts) ----------
+  const PHONE = {
+    SPEEDS: { slow: 10000, normal: 7000, quick: 4500 }, MODES: ['normal', 'whisper', 'silent'],
+    FADE_MS: 600, FLASH_MS: 1500, MIN_FLASH_GAP_MS: 334,
+    SAFE_MAX: 0.8, WHISPER_MIN: 0.15, WHISPER_RATIO: 0.4, SILENT_VOICE: 0.06, SILENT_BG_MAX: 0.5, NOISE_BED: 0.12,
+    VOICE_VOLUME: 0.6, // DEFAULT_PREFS.voiceVolume
+    THEMES: ['calm', 'confidence', 'gratitude', 'health', 'focus', 'sleep', 'courage'],
+    SCHEME: { bg: '#F5EFE4', fg: '#12303F', sub: '#4F6470' }, // SCHEMES.cream.light, the default
+  };
+  const durationFor = (text, speed) => Math.max(PHONE.SPEEDS[speed] ?? PHONE.SPEEDS.normal, s(text).split(/\s+/).filter(Boolean).length * 500 + 2000);
+  const visibleFor = (mode, duration) => (mode === 'silent' ? Math.min(duration, PHONE.FLASH_MS + 2 * PHONE.FADE_MS) : duration);
+  function flashOpacity(mode, into, duration, still) {
+    const shown = visibleFor(mode, duration);
+    if (into < 0 || into >= shown) return 0;
+    if (still) return 1;
+    return Math.max(0, Math.min(1, (into + 1) / PHONE.FADE_MS, (shown - into) / PHONE.FADE_MS));
+  }
+  // Volumes for the phone preview: a voice (Silent always has its quiet spoken layer), no background track, so Silent
+  // sits on the soft noise bed, as in the app without a track (mix in src/affirmations/logic.ts).
+  function phoneMix(mode, voiceOn = true) {
+    let voice = voiceOn || mode === 'silent' ? PHONE.VOICE_VOLUME : 0, noise = 0; // voiceIn: Silent always speaks
+    if (!voice) return { voice: 0, noise: 0 };
+    if (mode === 'whisper') voice = clamp(Math.min(voice, voice * PHONE.WHISPER_RATIO), PHONE.WHISPER_MIN, PHONE.SAFE_MAX);
+    if (mode === 'silent') { voice = PHONE.SILENT_VOICE; noise = PHONE.NOISE_BED; }
+    const r = (v) => Math.round(clamp(v, 0, PHONE.SAFE_MAX) * 100) / 100;
+    return { voice: r(voice), noise: r(noise) };
+  }
+
+  // The soft noise bed under Silent mode (noiseBedWav in src/affirmations/logic.ts, as samples): brown noise, gently
+  // low-passed, end crossfaded into start so it loops, peak NOISE_PEAK of full scale before the (low) player volume.
+  const NOISE_PEAK = 0.5;
+  function noiseBed(seconds = 10, rate = 11025, seed = 1) {
+    const n = Math.max(1, Math.round(seconds * rate));
+    const fade = Math.min(Math.round(rate * 0.5), Math.floor(n / 2));
+    let x = (Math.floor(seed) >>> 0) || 1;
+    const rnd = () => { x ^= x << 13; x >>>= 0; x ^= x >>> 17; x ^= x << 5; x >>>= 0; return x / 4294967296 * 2 - 1; };
+    const raw = new Float64Array(n + fade);
+    let walk = 0, lp = 0;
+    for (let i = 0; i < raw.length; i++) { walk = walk * 0.995 + rnd() * 0.1; lp += (walk - lp) * 0.2; raw[i] = lp; }
+    const out = raw.slice(0, n);
+    for (let i = 0; i < fade; i++) { const t = i / fade; out[i] = out[i] * t + raw[n + i] * (1 - t); }
+    let peak = 0;
+    for (let i = 0; i < n; i++) peak = Math.max(peak, Math.abs(out[i]));
+    const g = peak > 0 ? NOISE_PEAK / peak : 0;
+    for (let i = 0; i < n; i++) out[i] = Math.round(out[i] * g * 32767) / 32767; // the app's file is 16-bit
+    return out;
+  }
+
+  // ---------- Subliminal Affirmation: TV (copies of tv/app/js/logic.js) ----------
+  const TV = {
+    SPEEDS: { slow: 4000, normal: 2500, quick: 1500 }, MODES: ['flash', 'whisper', 'silent'],
+    MIN_INTERVAL_MS: 334, FADE_MS: 500, MAX_OPACITY: 0.95, SAFE_MAX: 0.5, BED_LOWPASS_HZ: 900,
+    MIX: { flash: { voice: 0, bed: 0 }, whisper: { voice: 0.35, bed: 0.06 }, silent: { voice: 0.05, bed: 0.04 } },
+    MAX_LINES: 100,
+  };
+  const smooth = (x) => { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); };
+  function tvFlashPlan(interval) {
+    const iv = Math.max(TV.MIN_INTERVAL_MS, typeof interval === 'number' && interval > 0 ? interval : TV.SPEEDS.normal);
+    const visible = Math.round(iv * 0.8), fade = Math.min(TV.FADE_MS, Math.floor(visible / 3));
+    return { interval: iv, fadeIn: fade, hold: visible - 2 * fade, fadeOut: fade, rest: iv - visible };
+  }
+  function tvOpacityAt(into, plan) {
+    if (into < plan.fadeIn) return TV.MAX_OPACITY * smooth(into / plan.fadeIn);
+    if (into < plan.fadeIn + plan.hold) return TV.MAX_OPACITY;
+    const o = into - plan.fadeIn - plan.hold;
+    return o < plan.fadeOut ? TV.MAX_OPACITY * (1 - smooth(o / plan.fadeOut)) : 0;
+  }
+  const tvMix = (mode) => { const m = TV.MIX[mode] || TV.MIX.flash; return { voice: clamp(m.voice, 0, TV.SAFE_MAX), noise: clamp(m.bed, 0, TV.SAFE_MAX) }; };
+  // Gurbani is never used as affirmation text (looksLikeGurbani in tv/app/js/logic.js and backend/tvsync.js).
+  const GURBANI_MARKS = /[॥ੴ]|ਵਾਹਿਗੁਰੂ|ਸਤਿ ?ਨਾਮੁ|waheguru|vaheguru|wahiguru|vahiguru|satnam/i;
+  const tvLines = (row) => String((row && row.lines) || '').split(/\r?\n/).map((l) => l.trim()).filter((l) => l && !GURBANI_MARKS.test(l)).slice(0, TV.MAX_LINES);
+
+  // ---------- both: the 3-per-second limit and the player clock ----------
+  const MAX_FLASHES_PER_SECOND = 3;
+  // A second line of defence in the preview player: a new line is shown only if fewer than 3 began in the last second.
+  function flashLimiter(max = MAX_FLASHES_PER_SECOND) {
+    let starts = [];
+    return { allow(now) { starts = starts.filter((t) => now - t < 1000); if (starts.length >= max) return false; starts.push(now); return true; } };
+  }
+  // One frame of the affirmation preview: which line, how visible, and whether it just began (speak it then).
+  //   app: 'phone' | 'tv'; lines: strings; speed; mode; elapsed ms since Start; still: reduce motion (phone only).
+  // The preview plays the list once (phone) or loops it (TV) and stops by itself after PREVIEW_MAX_MS.
+  const PREVIEW_MAX_MS = 3 * 60000;
+  function affirmationFrame(app, lines, { speed = 'normal', mode, elapsed = 0, still = false } = {}) {
+    const n = lines.length;
+    if (!n || elapsed >= PREVIEW_MAX_MS) return { index: -1, opacity: 0, done: true, start: 0 };
+    if (app === 'tv') {
+      const plan = tvFlashPlan(TV.SPEEDS[speed]);
+      const flash = Math.floor(elapsed / plan.interval);
+      return { index: flash % n, flash, opacity: tvOpacityAt(elapsed - flash * plan.interval, plan), done: false, start: flash * plan.interval };
+    }
+    let at = 0;
+    for (let i = 0; i < n; i++) {
+      const d = durationFor(lines[i], speed);
+      if (elapsed < at + d) return { index: i, flash: i, opacity: flashOpacity(mode, elapsed - at, d, still), done: false, start: at };
+      at += d;
+    }
+    return { index: -1, opacity: 0, done: true, start: at };
+  }
+  const affirmationMix = (app, mode) => (app === 'tv' ? tvMix(mode) : phoneMix(mode));
+  const affirmationModes = (app) => (app === 'tv' ? TV.MODES : PHONE.MODES);
+  // Phone: MODE_TEXT in src/affirmations/strings.ts. TV: MODE_TEXT in tv/app/js/logic.js.
+  const MODE_TEXT = {
+    phone: {
+      normal: { label: 'Normal', detail: 'The voice at the volume you choose.' },
+      whisper: { label: 'Whisper', detail: 'The voice sits quietly under the background sound. It never goes below a level you can hear if you listen for it.' },
+      silent: { label: 'Silent (Experimental)', detail: 'Each line flashes softly on screen while a very quiet voice reads the same line, over a low background: your background sound, or else a soft noise made by the app.' },
+    },
+    tv: {
+      flash: { label: 'Flash', detail: 'Words only, no sound.' },
+      whisper: { label: 'Whisper', detail: 'Words with a soft voice and a soft background sound.' },
+      silent: { label: 'Silent', detail: 'Experimental. Words with the voice at a very low volume under a soft background sound.' },
+    },
+  };
+
+  // ---------- item previews: one row drawn as the app shows it ----------
+  const badge = (t, tone) => `<span class="pv-badge${tone ? ' ' + tone : ''}">${esc(t)}</span>`;
+  const review = (r) => (s(r.review) === 'checked' ? '' : badge('Needs review by a Punjabi speaker', 'warn'));
+  const hidden = (why) => `<div class="pv-off">${esc(why)}</div>`;
+  const paras = (list) => list.map((p) => `<p>${esc(p)}</p>`).join('');
+  const lines = (t) => s(t).split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+  function previewHtml(kind, row, opts = {}) {
+    const r = row || {}, now = opts.now || new Date();
+    switch (kind) {
+      case 'sakhis':
+        return `<div class="pv-hero">${r.guru ? `<div class="pv-over">${esc(s(r.guru).toUpperCase())}</div>` : ''}<h2 class="pv-display">${esc(r.title)}</h2><div class="pv-mute">${esc(readingTime(r.body))}</div></div>
+          <div class="pv-body">${r.summary ? `<p class="pv-lede">${esc(r.summary)}</p>` : ''}${paras(paragraphs(r.body))}
+          ${s(r.lesson) ? `<div class="pv-box"><div class="pv-over ink">WHAT IT TEACHES</div><p class="pv-lede ink">${esc(r.lesson)}</p></div>` : ''}</div>`;
+      case 'gurus': {
+        const t = teachingsList(r.teachings);
+        return `<div class="pv-hero"><div class="pv-over">${esc(s(r.years))}</div><h2 class="pv-display">${esc(r.name)}</h2>${r.gurgaddi || r.years ? `<div class="pv-mute">Guruship ${esc(gurushipLabel(r))}</div>` : ''}</div>
+          <div class="pv-body">${r.essence ? `<p class="pv-lede">${esc(r.essence)}</p>` : ''}
+          ${r.born || r.place ? `<p class="pv-meta">${r.born ? `Born ${esc(r.born)}` : ''}${r.born && r.place ? ' · ' : ''}${esc(r.place)}</p>` : ''}
+          ${paragraphs(r.summary).length ? `<div class="pv-over ink">LIFE</div>${paras(paragraphs(r.summary))}` : ''}
+          ${t.length ? `<div class="pv-over ink">KEY TEACHINGS</div><ul>${t.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}</div>`;
+      }
+      case 'events': {
+        const d = nextDate(r.date, now), when = d && !d.past ? d : null;
+        const days = when ? Math.round((when - new Date(now.getFullYear(), now.getMonth(), now.getDate())) / DAY_MS) : null;
+        const color = CATEGORY_COLOR[r.category] || CATEGORY_COLOR.Other;
+        return `<div class="pv-body"><div class="pv-row"><span class="pv-dot" style="background:${color}"></span><span class="pv-over ink">${esc(s(r.category) || 'Other')}</span></div>
+          <h2 class="pv-title">${esc(r.title)}</h2>
+          <p class="pv-meta">${when ? `${esc(when.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'long', year: 'numeric' }))} · ${esc(countdown(days))}` : d && d.past ? 'This one-year date has passed: the app no longer shows it.' : 'Not a date the app can read (MM-DD or YYYY-MM-DD).'}</p>
+          <p class="pv-mute">${/^\d{4}-/.test(s(r.date)) ? `${esc(s(r.date).slice(0, 4))} only` : 'Every year'}</p>
+          ${s(r.checked) === 'no' ? badge('Shows "verify this date" in the app', 'warn') : ''}
+          ${publicNote(r.note) ? paras(paragraphs(publicNote(r.note))) : ''}</div>`;
+      }
+      case 'names':
+        return `<div class="pv-body pv-center"><div class="pv-avatar">${esc(s(r.name).charAt(0).toUpperCase())}</div><h2 class="pv-display ink">${esc(r.name)}</h2>
+          ${r.gurmukhi ? `<div class="pv-gur">${esc(r.gurmukhi)}</div>` : ''}<p class="pv-meta">${esc(genderLabel(r.gender))}${r.pronunciation ? ` · say ${esc(r.pronunciation)}` : ''}</p>
+          ${r.meaning ? `<p class="pv-lede ink">${esc(r.meaning)}</p>` : ''}${r.origin ? `<p class="pv-mute">${esc(r.origin)}</p>` : ''}
+          ${r.letter || r.gurmukhi ? `<p class="pv-mute">Naam Karan letter: <span class="pv-gur sm">${esc(r.letter || s(r.gurmukhi).charAt(0))}</span></p>` : ''}${review(r)}</div>`;
+      case 'learn_words':
+        return `<div class="pv-body pv-center">${r.emoji ? `<div class="pv-emoji">${esc(r.emoji)}</div>` : ''}<div class="pv-gur xl">${esc(r.gurmukhi)}</div>
+          <p class="pv-meta">${esc(r.roman)}</p><p class="pv-lede ink">${esc(r.english)}</p><p class="pv-mute">Theme: ${esc(r.theme)}</p>${review(r)}</div>`;
+      case 'learn_sentences': {
+        const words = s(r.split) ? s(r.split).split('|').map((w) => w.trim()).filter(Boolean) : s(r.gurmukhi).replace(/\s*[।?!.]+$/, '').split(/\s+/).filter(Boolean);
+        return `<div class="pv-body pv-center"><div class="pv-bubbles">${words.map((w) => `<span class="pv-bubble">${esc(w)}</span>`).join('')}</div>
+          <div class="pv-gur">${esc(r.gurmukhi)}</div><p class="pv-meta">${esc(r.roman)}</p><p class="pv-lede ink">${esc(r.english)}</p><p class="pv-mute">Theme: ${esc(r.theme)}</p>${review(r)}</div>`;
+      }
+      case 'learn_passages': {
+        const g = lines(r.gurmukhi), ro = lines(r.roman), en = lines(r.english);
+        const gl = lines(r.glossary).map((l) => l.split('=')).filter((p) => p.length > 1);
+        return `<div class="pv-body"><div class="pv-gur">${esc(r.title)}</div><h2 class="pv-title">${esc(r.titleEnglish)}</h2>
+          ${g.map((l, i) => `<div class="pv-line"><div class="pv-gur sm">${esc(l)}</div>${ro[i] ? `<div class="pv-meta">${esc(ro[i])}</div>` : ''}${en[i] ? `<div>${esc(en[i])}</div>` : ''}</div>`).join('')}
+          ${gl.length ? `<div class="pv-over ink">WORD MEANINGS (shown on tap)</div><ul>${gl.map(([w, m]) => `<li><span class="pv-gur sm">${esc(w.trim())}</span> = ${esc(m.trim())}</li>`).join('')}</ul>` : ''}${review(r)}</div>`;
+      }
+      case 'announcements':
+        return `<div class="pv-body">${s(r.active) === 'no' ? hidden('Not shown in the app: "Show in app?" is no.') : ''}<div class="pv-banner"><b>${esc(r.title)}</b>${r.body ? paras(paragraphs(r.body)) : ''}</div></div>`;
+      case 'harmonium_lessons': {
+        const tools = s(r.tools).split(/[,\s]+/).filter(Boolean);
+        return `<div class="pv-hero"><div class="pv-over">${esc(r.code)}</div><h2 class="pv-display">${esc(r.title)}</h2><div class="pv-mute">${esc(r.goal)}</div></div>
+          <div class="pv-body">${paras(paragraphs(r.body))}${tools.length ? `<div class="pv-over ink">TOOLS IN THIS LESSON</div><div class="pv-bubbles">${tools.map((t) => `<span class="pv-chip">${esc(t)}</span>`).join('')}</div>` : ''}</div>`;
+      }
+      case 'harmonium_exercises':
+      case 'harmonium_melodies': {
+        const plan = harmoniumPlan(r.notation, r.tempo);
+        return `<div class="pv-body"><div class="pv-over ink">${esc(kind === 'harmonium_melodies' ? 'MELODY' : s(r.type).toUpperCase() || 'EXERCISE')}${r.lesson ? ` · ${esc(r.lesson)}` : ''}</div>
+          <h2 class="pv-title">${esc(r.title)}</h2>${r.about ? `<p class="pv-lede ink">${esc(r.about)}</p>` : ''}
+          <p class="pv-meta">${esc(clampBpm(Number(r.tempo)))} beats a minute · ${esc(plan.beats)} beats${s(r.taal) && s(r.taal) !== 'free' ? ` · taal ${esc(r.taal)}` : ''} · Sa = C</p>
+          ${plan.errors.length ? `<div class="pv-off">${esc(plan.errors[0])}</div>` : ''}
+          <div class="pv-notation" aria-label="Notation">${notationTokens(r.notation).map((t) => `<span class="pv-note${t.bar ? ' pv-bar' : ''}"${t.i >= 0 && !t.hold ? ` data-note="${t.i}"` : ''}>${esc(t.text)}</span>`).join(' ')}</div>
+          ${r.rights ? `<p class="pv-mute">${esc(r.rights)}</p>` : ''}</div>`;
+      }
+      case 'vyakhya':
+        return `<div class="pv-body"><div class="pv-over ink">${esc(s(r.scope) === 'bani' ? 'NITNEM BANI' : 'GURU GRANTH SAHIB')}${r.language ? ` · ${esc(s(r.language).toUpperCase())}` : ''}</div>
+          <h2 class="pv-title">${esc(r.title)}</h2><p class="pv-meta">${esc([r.speaker, r.source].filter(Boolean).join(' · '))}</p>
+          <p class="pv-mute">${s(r.scope) === 'ang' || r.angFrom ? `Ang ${esc(r.angFrom)}${r.angTo && String(r.angTo) !== String(r.angFrom) ? ` to ${esc(r.angTo)}` : ''}` : r.baniId ? `Bani ${esc(r.baniId)}` : ''}${r.kind ? ` · ${esc(r.kind === 'text' ? 'written vyakhya (a link to the source page)' : 'audio katha')}` : ''}</p>
+          ${s(r.status) && s(r.status) !== 'checked' ? badge(`Status: ${r.status}`, 'warn') : ''}${s(r.hidden) === 'yes' ? hidden('Hidden: the app does not show it.') : ''}</div>`;
+      case 'sources':
+        return `<div class="pv-body"><h2 class="pv-title">${esc(r.name)}</h2><p class="pv-meta">${esc(r.kind)}</p>${r.url ? `<p class="pv-mute">${esc(r.url)}</p>` : ''}
+          <p class="pv-mute">The app names this source on every katha link from it. Permission notes stay in the dashboard.</p>${s(r.hidden) === 'yes' ? hidden('Hidden: its links are left out of the app.') : ''}</div>`;
+      case 'radio':
+        return `<div class="pv-body"><div class="pv-over ink">LIVE RADIO</div><h2 class="pv-title">${esc(r.name)}</h2><p class="pv-meta">${esc(s(r.note) || 'Live radio')}</p>${r.license ? `<p class="pv-mute">${esc(r.license)}</p>` : ''}</div>`;
+      case 'kirtan':
+        return `<div class="pv-body"><div class="pv-over ink">KIRTAN</div><h2 class="pv-title">${esc(r.title)}</h2><p class="pv-meta">${esc([r.artist, r.theme].filter(Boolean).join(' · ') || 'Kirtan')}</p>${r.license ? `<p class="pv-mute">${esc(r.license)}</p>` : ''}</div>`;
+      case 'library':
+        return `<div class="pv-body"><div class="pv-over ink">${esc(s(r.heading).toUpperCase())}</div><h2 class="pv-title">${esc(r.title)}</h2>
+          <p class="pv-meta">${esc([s(r.artist) || 'Unknown artist', r.album].filter(Boolean).join(' · '))}</p><p class="pv-mute">${esc(s(r.credit) || 'SikhLive.com')}</p>
+          ${r.shown === false ? hidden('Not shown in the app (its heading or artist is switched off).') : ''}</div>`;
+      case 'tv_lists': {
+        const l = tvLines(r);
+        return `<div class="pv-body"><h2 class="pv-title">${esc(r.name)}</h2><p class="pv-meta">${l.length} line${l.length === 1 ? '' : 's'} on the TV</p>${s(r.active) === 'no' ? hidden('Not shown on the TV: "Show on the TV?" is no.') : ''}
+          <ol class="pv-list">${l.map((x) => `<li>${esc(x)}</li>`).join('')}</ol></div>`;
+      }
+      case 'affirmations':
+        return `<div class="pv-body"><div class="pv-over ink">THEME</div><h2 class="pv-title">${esc(r.title)}</h2><p class="pv-meta">${(r.lines || []).length} affirmations built into the app</p>
+          <ol class="pv-list">${(r.lines || []).map((x) => `<li>${esc(x.en)}${x.pa ? `<div class="pv-gur sm">${esc(x.pa)}</div>` : ''}</li>`).join('')}</ol></div>`;
+      default:
+        return `<div class="pv-body">${Object.entries(r).filter(([k]) => k !== 'id').map(([k, v]) => `<p><b>${esc(k)}</b>: ${esc(v)}</p>`).join('')}</div>`;
+    }
+  }
+
+  // ---------- Feature check: one row per feat_ switch ----------
+  //   api: the public request the feature makes (same origin unless external). count(json) -> items it returned.
+  //   reachable: statuses that still mean "the API answers" (Save my progress: 401 without a sign-in).
+  //   offStatus: the status the API gives on purpose while the switch is off.
+  //   open: the app route (sangatsaathi://<open>). counts: dashboard collections behind it. works: what should work.
+  const arr = (j) => (Array.isArray(j) ? j.length : 0);
+  const FEATURES = [
+    { flag: 'feat_hukamnama', open: 'hukamnama', api: { url: `${BANIDB}/hukamnamas/today`, external: 'BaniDB', count: (j) => hukamVerses(j).length },
+      works: ["Today's Hukamnama loads from BaniDB, with translation", 'Pull to refresh; the last copy is kept for offline'] },
+    { flag: 'feat_nitnem', open: '(tabs)/nitnem', api: { url: `${BANIDB}/banis/2`, external: 'BaniDB', count: (j) => baniVerses(j).length }, extra: { label: 'Banis listed', n: NITNEM.length },
+      works: ['The seven banis open from BaniDB', 'Your place in each bani is remembered', 'Saved banis show in Saved'] },
+    { flag: 'feat_sggs', open: 'sggs', api: { url: `${BANIDB}/angs/1/G`, external: 'BaniDB', count: (j) => (Array.isArray(j && j.page) ? j.page.length : 0) },
+      works: ['Any Ang from 1 to 1430 opens', 'First-letter search', 'Bookmarks and recent Angs offline'] },
+    { flag: 'feat_simran', open: '(tabs)/simran', works: ['Tap to count, with a daily goal', 'Last 7 days and streak', 'Everything stays on the phone (no API)'] },
+    { flag: 'feat_sakhis', open: 'sakhis', counts: ['sakhis'], api: { url: '/api/sakhis', count: arr }, works: ['Story of the day on Home', 'Search and filter by Guru', 'Text size and share'] },
+    { flag: 'feat_gurus', open: 'gurus', counts: ['gurus'], api: { url: '/api/gurus', count: arr }, works: ['Timeline of the ten Gurus', 'Life summary and key teachings', 'Related sakhis'] },
+    { flag: 'feat_listen', open: '(tabs)/listen', counts: ['radio', 'kirtan'], api: { url: '/api/kirtan', count: arr }, works: ['Kirtan library plays licensed links', 'Radio stations stream live', 'Sleep timer'] },
+    { flag: 'feat_calendar', open: 'calendar', counts: ['events'], api: { url: '/api/events', count: arr }, works: ['Upcoming Gurpurabs with countdown', 'Month view with coloured dots', 'Reminders at 8 am'] },
+    { flag: 'feat_gurdwaras', open: 'gurdwaras', api: { url: `https://overpass-api.de/api/interpreter?data=${encodeURIComponent('[out:json][timeout:10];node(1);out ids;')}`, external: 'OpenStreetMap' },
+      works: ['Asks for location, then lists Gurdwaras nearby', 'Search a city instead', 'Directions open the map app'] },
+    { flag: 'feat_gurmukhi', open: 'gurmukhi', works: ['Every letter of the Gurmukhi script, one by one', 'Progress stays on the phone (no API)'] },
+    { flag: 'feat_names', open: 'names', counts: ['names'], api: { url: '/api/names?limit=1', count: (j) => (j && Number(j.total)) || 0 },
+      works: ['Search names, also by roman spelling', 'Gender and first-letter filters', 'Pages of 50 and a shortlist'] },
+    { flag: 'feat_library', open: 'library', library: true, api: { url: '/api/library/headings', count: (j) => (Array.isArray(j) ? j : (j && j.headings) || []).length }, offStatus: 404,
+      works: ['Headings, artists and albums from SikhLive.com', 'Tracks stream from their own links', 'Read-along where word timings exist'] },
+    { flag: 'feat_games', open: 'learn', counts: ['learn_words', 'learn_sentences', 'learn_passages'], api: { url: '/api/learn_words', count: arr },
+      works: ['Ten levels for every age group', 'Five bubble games from the Learn: words, sentences and passages lists'] },
+    { flag: 'feat_harmonium', open: 'harmonium', counts: ['harmonium_lessons', 'harmonium_exercises', 'harmonium_melodies'], api: { url: '/api/harmonium_lessons', count: arr },
+      works: ['Playable keyboard with drone and metronome', 'Lessons H1 to H10', 'Exercises and melodies play from their notation'] },
+    { flag: 'feat_familytree', open: 'familytree', works: ['People, parents, children and spouses', 'Punjabi relation names', 'Kept on the phone only (no API)'] },
+    { flag: 'feat_pothi', open: 'pothi', api: { url: '/api/pothi/shabad/1/tracks' }, offStatus: 404,
+      works: ['Find a Shabad by first letters, words, Ang or raag', 'Read it with translations from BaniDB', 'Play along with attached Library tracks'] },
+    { flag: 'feat_affirmations', open: 'affirmations', builtIn: 'affirmations', note: 'No API: the lines are built into the app (a background track streams from the Library).', works: ['100 affirmations in seven themes, one at a time', 'Optional voice, own voice or a Library track as background', 'Silent mode: soft flashes, at most 3 a second, after a warning'] },
+    { flag: 'feat_accounts', open: 'account', accounts: true, api: { url: '/api/account/me', reachable: [401] },
+      works: ['Sign up with a username or email and a password', 'Save and restore Learn progress', 'Download or delete my data'] },
+    { flag: 'feat_voice', open: 'voice', works: ["Lessons read aloud with the phone's own voice", 'Hindi first or Indian English', 'Nothing downloaded or stored (no API)'] },
+    { flag: 'feat_amritvela', open: 'amritvela', note: "No API: it plays in YouTube's own player. Preview it on the Amritvela (YouTube) page.", works: ["The trust's channel in YouTube's official player", 'Live stream when on air, otherwise latest videos', 'Preview it on the Amritvela (YouTube) page'] },
+    { flag: 'feat_radio', open: 'radio', note: 'No API: a tap opens the SikhNet radio website in the phone browser.', works: ['Station names in three groups', 'A tap opens the SikhNet radio website', 'The Amritvela row opens the Amritvela screen'] },
+    { flag: 'feat_vyakhya', open: 'vyakhya', counts: ['vyakhya'], api: { url: '/api/vyakhya', count: (j) => ((j && j.items) || (Array.isArray(j) ? j : [])).length },
+      works: ['Path only or Path with vyakhya on every bani', 'Direct audio plays in the app; page links open the source', 'Speaker and source named on every item'] },
+    { flag: 'tv_lists', open: '', tv: true, counts: ['tv_lists'], api: { url: '/api/tv_lists', count: (j) => ((j && j.lists) || (Array.isArray(j) ? j : [])).length },
+      works: ['The TV app reads the shown lists', 'Words flash softly, at most 3 a second', 'Send to TV from the phone'] },
+  ];
+  // The result of one live test: ok (answered with items), empty (answered, nothing in it), off (turned off on
+  // purpose), error (with the HTTP status, or 0 when the request never got an answer).
+  function checkResult(feature, status, json, { on = true } = {}) {
+    const a = feature.api;
+    if (!a) return { state: 'none', status: 0, count: null, note: feature.note || 'No API: it works on the phone itself.' };
+    if (status === 0) return { state: 'error', status: 0, count: null, note: `No answer from ${a.external || 'the server'} (offline, blocked or timed out).` };
+    if (feature.offStatus && status === feature.offStatus && !on) return { state: 'off', status, count: null, note: 'Turned off, so the API answers "off" as it should.' };
+    if ((a.reachable || []).includes(status)) return { state: 'ok', status, count: null, note: 'The API answers (it needs a signed-in phone for more).' };
+    if (status < 200 || status >= 300) return { state: 'error', status, count: null, note: `HTTP ${status}${json && json.error ? `: ${json.error}` : ''}` };
+    if (a.text || !a.count) return { state: 'ok', status, count: null, note: a.external ? `${a.external} answers.` : 'The API answers.' };
+    const count = a.count(json);
+    return count === 0 ? { state: 'empty', status, count, note: 'The API answers, but with nothing in it.' } : { state: 'ok', status, count, note: '' };
+  }
+  // Gurdwara finder (src/gurdwaras/logic.ts): the location notice and the Overpass query, copied.
+  const LOCATION_NOTICE = 'To find Gurdwaras near you, your phone will ask to share your location. It is used only for this search: a rounded area (about 100 m) is sent to the OpenStreetMap map service at overpass-api.de. If that does not answer, the same search goes to its community mirror at overpass.private.coffee, which is not run by OpenStreetMap. Your location is not saved.';
+  const OVERPASS = 'https://overpass-api.de/api/interpreter';
+  const roundCoord = (n) => Math.round(n * 1000) / 1000;
+  const overpassQuery = (o, radiusKm) => `[out:json][timeout:30];nwr["amenity"="place_of_worship"]["religion"="sikh"](around:${Math.round(radiusKm * 1000)},${roundCoord(o.lat)},${roundCoord(o.lon)});out center tags 120;`;
+  function distanceKm(a, b) {
+    const R = 6371, rad = (d) => (d * Math.PI) / 180;
+    const dLat = rad(b.lat - a.lat), dLon = rad(b.lon - a.lon);
+    const h = Math.sin(dLat / 2) ** 2 + Math.cos(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.sin(dLon / 2) ** 2;
+    return 2 * R * Math.asin(Math.sqrt(h));
+  }
+  // Overpass answer -> nearest first, named places only (the finder's own list shows more detail).
+  function overpassPlaces(json, origin) {
+    return (Array.isArray(json && json.elements) ? json.elements : []).map((e) => {
+      const lat = e.lat ?? (e.center && e.center.lat), lon = e.lon ?? (e.center && e.center.lon), tags = e.tags || {};
+      return { name: s(tags.name || tags['name:en'] || tags['name:pa']) || 'Gurdwara', lat, lon, km: Number.isFinite(lat) && Number.isFinite(lon) ? distanceKm(origin, { lat, lon }) : Infinity };
+    }).filter((p) => Number.isFinite(p.km)).sort((a, b) => a.km - b.km);
+  }
+  // The only outside addresses the dashboard may fetch (its CSP connect-src): Gurbani text from BaniDB and the
+  // Gurdwara finder's map service, for Preview and Feature check. Text only; audio never goes through here.
+  const CONNECT_SRC = ['https://api.banidb.com', 'https://overpass-api.de'];
+  const openLink = (route) => (route ? `sangatsaathi://${route.replace(/^\(tabs\)\//, '')}` : '');
+
+  return {
+    esc, previewHtml, paragraphs, teachingsList, readingTime, gurushipLabel, nextDate, CATEGORY_COLOR, genderLabel, publicNote,
+    NITNEM, BANIDB, toVerse, baniVerses, hukamVerses,
+    parseSargam, harmoniumPlan, notationTokens, beatMs, clampBpm, renderNote, SOUND, HARMONIUM_MAX_VOLUME, BASE_MIDI, MIDDLE_SA,
+    LOCATION_NOTICE, OVERPASS, overpassQuery, overpassPlaces, distanceKm,
+    PHONE, TV, NOISE_PEAK, noiseBed, durationFor, visibleFor, flashOpacity, phoneMix, tvFlashPlan, tvOpacityAt, tvMix, tvLines, GURBANI_MARKS,
+    MAX_FLASHES_PER_SECOND, flashLimiter, affirmationFrame, affirmationMix, affirmationModes, MODE_TEXT, PREVIEW_MAX_MS,
+    FEATURES, checkResult, openLink, CONNECT_SRC,
+  };
+}));

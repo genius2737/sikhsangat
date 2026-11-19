@@ -224,6 +224,76 @@
   body.has-player main { padding-bottom:calc(64px + var(--player-h, 120px)); }
   body.has-player .toast { bottom:calc(24px + var(--player-h, 120px)); }
 
+  /* Preview: a read-only side panel that draws one item as the app does (backend/adminpreview.js) */
+  .pv-panel { position:fixed; top:0; right:0; bottom:0; width:min(460px, 100vw); z-index:8; background:var(--card); border-left:1px solid var(--line); box-shadow:-12px 0 32px rgba(0,0,0,.18); display:flex; flex-direction:column; }
+  .pv-panel[hidden] { display:none; }
+  body.has-player .pv-panel { bottom:var(--player-h, 120px); }
+  @media (min-width:1100px) { body.has-preview #app { padding-right:460px; } } /* wide screens: the list stays usable beside the panel */
+  .pv-head { display:flex; gap:10px; align-items:center; justify-content:space-between; padding:14px 16px; border-bottom:1px solid var(--line); }
+  .pv-head h2 { font-size:18px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .pv-scroll { overflow-y:auto; padding:14px 16px 24px; flex:1; }
+  .pv-tools { display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin:0 0 12px; }
+  .pv-tools:empty { display:none; }
+  .pv-tools select { width:auto; }
+  .pv-tools label { margin:0; display:inline-flex; gap:6px; align-items:center; color:var(--mute); }
+  .pv-tools input[type="range"] { width:120px; min-height:32px; padding:0; border:0; box-shadow:none; accent-color:var(--marigold); }
+  .pv-phone { border-radius:24px; background:#F5EFE4; color:#12303F; border:1px solid #E2D7C3; overflow:hidden; font-family:'DM Sans', 'Noto Sans Gurmukhi', sans-serif; }
+  .pv-phone p { margin:0 0 12px; line-height:1.6; }
+  .pv-phone ul, .pv-phone ol { margin:6px 0 12px; padding-left:20px; }
+  .pv-hero { background:#12303F; color:#F5EFE4; padding:20px 18px 18px; }
+  .pv-body { padding:18px; }
+  .pv-center { text-align:center; }
+  .pv-over { font-size:11px; letter-spacing:.08em; font-weight:700; color:#F2B134; margin:2px 0 6px; }
+  .pv-over.ink { color:#12303F; margin-top:14px; }
+  .pv-display { font-family:var(--serif); font-size:26px; line-height:1.2; color:#F5EFE4; }
+  .pv-display.ink { color:#12303F; }
+  .pv-title { font-family:var(--serif); font-size:22px; line-height:1.25; color:#12303F; margin:2px 0 8px; }
+  .pv-mute { color:#5B6A70; font-size:13px; }
+  .pv-hero .pv-mute { color:#A9BCC4; margin-top:6px; }
+  .pv-meta { color:#4F6470; font-size:14px; }
+  .pv-lede { font-family:var(--serif); font-style:italic; font-size:18px; color:#4F6470; }
+  .pv-lede.ink { color:#12303F; }
+  .pv-box { background:#FCE9C4; border-radius:14px; padding:12px 14px; margin-top:8px; }
+  .pv-gur { font-family:'Noto Sans Gurmukhi', var(--sans); font-size:24px; line-height:1.6; }
+  .pv-gur.sm { font-size:17px; } .pv-gur.xl { font-size:44px; }
+  .pv-emoji { font-size:52px; line-height:1.2; }
+  .pv-avatar { width:64px; height:64px; border-radius:50%; background:#12303F; color:#F2B134; display:grid; place-items:center; margin:0 auto 8px; font-family:var(--serif); font-size:30px; }
+  .pv-row { display:flex; gap:8px; align-items:center; }
+  .pv-dot { width:10px; height:10px; border-radius:50%; flex:none; }
+  .pv-badge { display:inline-block; font-size:12px; padding:2px 10px; border-radius:99px; background:#E3EEEB; color:#12303F; margin:6px 4px 0 0; }
+  .pv-badge.warn { background:#FBE7BE; color:#7A5200; }
+  .pv-off { background:#F9E1DE; color:#8C1D18; border-radius:10px; padding:8px 12px; margin:0 0 12px; font-size:14px; }
+  .pv-banner { background:#12303F; color:#F5EFE4; border-radius:14px; padding:14px 16px; }
+  .pv-banner p { margin:6px 0 0; }
+  .pv-bubbles { display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin:6px 0 12px; }
+  .pv-bubble { font-family:'Noto Sans Gurmukhi', var(--sans); font-size:20px; padding:6px 14px; border-radius:99px; background:#FFFFFF; border:1px solid #E2D7C3; }
+  button.pv-bubble { min-height:44px; color:#12303F; }
+  button.pv-bubble.right { background:#DDF0E3; border-color:#2E7D4F; }
+  button.pv-bubble.wrong { background:#F9E1DE; border-color:#B3261E; }
+  .pv-chip { font-size:13px; padding:3px 10px; border-radius:99px; background:#FCE9C4; }
+  .pv-line { border-top:1px solid #E2D7C3; padding:8px 0; }
+  .pv-list li { margin:4px 0; }
+  .pv-notation { font:600 17px/2 ui-monospace, Consolas, monospace; background:#FFFFFF; border:1px solid #E2D7C3; border-radius:12px; padding:10px 12px; margin:8px 0 12px; word-break:break-word; }
+  .pv-note { padding:1px 3px; border-radius:5px; transition:background .1s; }
+  .pv-note.pv-bar { color:#5B6A70; }
+  .pv-note.on { background:#F2B134; color:#12303F; }
+  .pv-verse { padding:8px 0; border-top:1px solid #E2D7C3; }
+  .pv-verse .pv-gur { font-size:19px; }
+  .pv-count { width:180px; height:180px; border-radius:50%; margin:10px auto; display:grid; place-items:center; align-content:center; background:#F2B134; color:#12303F; border:0; font-family:var(--serif); font-size:56px; cursor:pointer; }
+  .pv-count small { font:500 14px var(--sans); display:block; }
+  .pv-stage { border-radius:18px; min-height:240px; display:grid; place-items:center; padding:24px; text-align:center; margin:0 0 10px; border:1px solid var(--line); }
+  .pv-stage.phone { background:#F5EFE4; color:#12303F; font-family:var(--serif); font-size:28px; line-height:1.3; }
+  .pv-stage.tv { background:#12303F; color:#F5EFE4; font-family:'DM Sans', sans-serif; font-weight:500; font-size:30px; aspect-ratio:16/9; min-height:0; }
+  .pv-stage .pv-word { opacity:0; }
+  .pv-stage .pv-pa { display:block; font-family:'Noto Sans Gurmukhi', var(--sans); font-size:20px; margin-top:8px; opacity:.8; }
+  .pv-status { font-size:13px; color:var(--mute); min-height:20px; margin:0 0 10px; }
+  button.stop { background:var(--danger); border-color:var(--danger); color:var(--card); font-weight:700; min-width:120px; }
+  .fc-state { display:inline-block; font-size:12px; font-weight:700; padding:2px 10px; border-radius:99px; white-space:nowrap; }
+  .fc-ok { background:var(--ok-soft); color:var(--ok); } .fc-error { background:var(--danger-soft); color:var(--danger); }
+  .fc-empty { background:var(--marigold-soft); color:var(--marigold-ink); } .fc-off, .fc-none, .fc-wait { background:var(--sunk); color:var(--mute); }
+  .fc-works { margin:4px 0 0; padding-left:18px; font-size:13px; color:var(--mute); }
+  .fc-sum { display:flex; gap:8px; flex-wrap:wrap; margin:0 0 14px; }
+
   @media (max-width:980px) { .grid2 { grid-template-columns:1fr; } .preview { position:static; } }
   @media (max-width:820px) {
     #app { grid-template-columns:minmax(0, 1fr); }
@@ -264,10 +334,12 @@
     <button class="item" id="navLibrary"><span class="dot none" id="libDot"></span><span class="lbl">Library (SikhLive)</span><span class="count" id="libCount">·</span></button>
     <button class="item" id="navPothi"><span class="lbl">Kirtan Pothi tracks</span></button>
     <button class="item" id="navAmritvela"><span class="lbl">Amritvela (YouTube)</span></button>
+    <button class="item" id="navPreviews"><span class="lbl">App screens (Preview)</span></button>
     <button class="item" id="navAccounts"><span class="dot none" id="accDot"></span><span class="lbl">Accounts</span><span class="count" id="accCount">·</span></button>
     <button class="item" id="navTvCodes"><span class="lbl">TV codes</span></button>
     <div class="navhead">App</div>
     <button class="item" id="navSettings"><span class="lbl">App settings</span></button>
+    <button class="item" id="navFeatures"><span class="lbl">Feature check</span></button>
     <button class="item" id="navExport"><span class="lbl">Export all content</span></button>
     <button class="item" id="navImport"><span class="lbl">Import content…</span></button>
     <input type="file" id="importFile" accept="application/json,.json" hidden>
@@ -287,6 +359,10 @@
   <div class="dfoot"><button type="button" id="askNo">Cancel</button><button type="button" class="primary" id="askYes">OK</button></div>
 </dialog>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+<aside class="pv-panel" id="pvPanel" aria-labelledby="pvTitle" hidden>
+  <div class="pv-head"><div style="min-width:0"><h2 id="pvTitle">Preview</h2><span class="hint">Read-only: as the app shows it</span></div><button type="button" id="pvClose" aria-label="Close the preview">&#10005;</button></div>
+  <div class="pv-scroll" id="pvScroll"><div class="pv-tools" id="pvTools"></div><div id="pvExtra"></div><div class="pv-phone" id="pvBody"></div></div>
+</aside>
 <div class="player" id="player" role="region" aria-label="Player" hidden>
   <div class="pl-lines" id="plLines" aria-label="Kirtan lines" hidden></div>
   <div class="pl-embed" id="plEmbed" hidden></div>
@@ -302,6 +378,7 @@
 
 <script>
 /* adminplay.js */
+/* adminpreview.js */
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
@@ -367,7 +444,7 @@ function ask(title, bodyHtml, okLabel = 'OK', danger = false) {
 }
 
 function logout() {
-  stopPlayer();
+  stopPlayer(); closePreview();
   token = null; try { sessionStorage.removeItem('tok'); } catch {}
   if ($('#dlg').open) $('#dlg').close();
   settingsDirty = false;
@@ -408,7 +485,7 @@ async function go(fn) {
 }
 function mark(k) {
   $$('nav .item').forEach((a) => {
-    const on = a.dataset.k === k || (k === '_settings' && a.id === 'navSettings') || (k === '_library' && a.id === 'navLibrary') || (k === '_pothi' && a.id === 'navPothi') || (k === '_amritvela' && a.id === 'navAmritvela') || (k === '_accounts' && a.id === 'navAccounts') || (k === '_tvcodes' && a.id === 'navTvCodes');
+    const on = a.dataset.k === k || (k === '_settings' && a.id === 'navSettings') || (k === '_library' && a.id === 'navLibrary') || (k === '_pothi' && a.id === 'navPothi') || (k === '_amritvela' && a.id === 'navAmritvela') || (k === '_previews' && a.id === 'navPreviews') || (k === '_features' && a.id === 'navFeatures') || (k === '_accounts' && a.id === 'navAccounts') || (k === '_tvcodes' && a.id === 'navTvCodes');
     a.classList.toggle('on', on); if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
   });
 }
@@ -606,6 +683,376 @@ async function showAmritvela() {
   render();
 }
 
+// ---------- Preview: one item at a time, read-only, drawn as the app draws it (backend/adminpreview.js) ----------
+// A side panel. Nothing here saves or changes anything. Audio rows play through the Play / Preview player above (the
+// browser streams from the source). Harmonium notes are made by the browser from the app's own recipe, so no sound file
+// is fetched. The affirmation player keeps the app's limits: at most 3 flashes a second, soft fades, a capped volume,
+// a warning before the first run, and a Stop button that is always on screen (Esc stops too).
+const AV = window.AdminPreview;
+const pv = { kind: '', row: null, stop: null, seq: 0, warned: false, words: null, affirmations: null };
+const reducedMotion = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch { return false; } };
+const pct = (v) => `${Math.round(v * 100)}%`;
+const SCREEN_LABEL = { library: 'Library track', nitnem: 'Nitnem', hukamnama: 'Hukamnama', simran: 'Simran', games: 'Learn Punjabi', gurdwaras: 'Gurdwara finder', affirmations: 'Subliminal Affirmation (phone)' };
+const previewLabel = (kind) => (schema && schema.collections[kind] ? schema.collections[kind].label : SCREEN_LABEL[kind] || kind);
+const pvLive = (seq) => seq === pv.seq;
+function closePreview() {
+  if (pv.stop) { const s = pv.stop; pv.stop = null; try { s(); } catch {} }
+  pv.seq++; pv.kind = ''; pv.row = null;
+  const el = $('#pvPanel'); if (el) el.hidden = true;
+  document.body.classList.remove('has-preview');
+}
+function openPreview(kind, row) {
+  if (!row) return;
+  closePreview();
+  const seq = pv.seq; pv.kind = kind; pv.row = row;
+  const name = row.title || row.name || row.titleEnglish || row.gurmukhi || row.code || '';
+  $('#pvTitle').textContent = name ? `${previewLabel(kind)}: ${name}` : previewLabel(kind);
+  $('#pvTools').innerHTML = ''; $('#pvExtra').innerHTML = '';
+  $('#pvBody').innerHTML = SCREENS[kind] ? '' : AV.previewHtml(kind, row);
+  $('#pvPanel').hidden = false; $('#pvScroll').scrollTop = 0; document.body.classList.add('has-preview');
+  (SCREENS[kind] || PREVIEW_EXTRAS[kind] || (() => {}))(row, seq);
+  $('#pvClose').focus();
+}
+$('#pvClose').onclick = closePreview;
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && !$('#pvPanel').hidden && !document.querySelector('dialog[open]')) { e.preventDefault(); closePreview(); }
+});
+const pvStatus = (t) => { const el = $('#pvStatus'); if (el) el.textContent = t; };
+const pausePlayer = () => { if (player.audio && !player.audio.paused) player.audio.pause(); };
+async function fetchJson(url, ms = 12000) {
+  const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), ms);
+  try { const r = await fetch(url, { signal: ctl.signal, cache: 'no-store', headers: { Accept: 'application/json' } }); if (!r.ok) throw new Error(`HTTP ${r.status}`); return await r.json(); }
+  finally { clearTimeout(timer); }
+}
+
+// Audio rows (Radio, Kirtan library, Vyakhya, Library tracks): the app's card, and Play through the player bar.
+const audioExtra = (kind) => (row) => {
+  const info = AP.playInfo(kind, row, playOpts());
+  $('#pvTools').innerHTML = `${AP.playable(info) ? `<button type="button" class="primary" id="pvPlay">&#9654; ${info.mode === 'audio' ? 'Play' : 'Preview'} in the player</button>` : ''}${info.open ? `<a class="btn" href="${esc(info.open)}" target="_blank" rel="noopener noreferrer">Open source &#8599;</a>` : ''}`;
+  $('#pvExtra').innerHTML = AP.playable(info) ? '<p class="pv-status">It streams straight from the source in your browser; nothing is copied to our server.</p>' : `<p class="pv-status">${esc(info.note)}</p>`;
+  const b = $('#pvPlay'); if (b) b.onclick = () => playRow(kind, row);
+};
+
+// ---------- Learn Harmonium: the app's sound, made in the browser ----------
+const harm = { ctx: null, buffers: new Map() };
+function audioCtx() {
+  if (!harm.ctx) { const C = window.AudioContext || window.webkitAudioContext; if (!C) return null; harm.ctx = new C(); }
+  if (harm.ctx.state === 'suspended') harm.ctx.resume().catch(() => {});
+  return harm.ctx;
+}
+function noteBuffer(ctx, midi) {
+  if (harm.buffers.has(midi)) return harm.buffers.get(midi);
+  const d = AV.renderNote(midi);
+  const b = d ? ctx.createBuffer(1, d.length, AV.SOUND.RATE) : null;
+  if (b) b.copyToChannel(Float32Array.from(d), 0);
+  harm.buffers.set(midi, b); return b;
+}
+function harmoniumExtra(row, seq) {
+  const plan = AV.harmoniumPlan(row.notation, row.tempo), MAXV = AV.HARMONIUM_MAX_VOLUME;
+  $('#pvTools').innerHTML = `<button type="button" class="primary" id="pvPlay" ${plan.errors.length ? 'disabled' : ''}>&#9654; Play the notes</button><button type="button" class="stop" id="pvStop" disabled>&#9632; Stop</button>
+    <label>Volume <input type="range" id="pvVol" min="0" max="${MAXV}" step="0.05" value="${MAXV * 0.75}" aria-label="Volume (at most ${pct(MAXV)})"></label>`;
+  $('#pvExtra').innerHTML = `<p class="pv-status" id="pvStatus">${plan.errors.length ? 'The app would not play this notation.' : `The app's own harmonium sound, made here in your browser: no sound file is downloaded. Sa = C, ${plan.notes.filter((n) => !n.rest).length} notes, about ${Math.max(1, Math.round(plan.ms / 1000))} s.`}</p>`;
+  let run = null;
+  const clearLit = () => $$('#pvBody .pv-note.on').forEach((x) => x.classList.remove('on'));
+  const buttons = () => { const s = $('#pvStop'); if (s) s.disabled = !run; };
+  const stop = () => {
+    if (!run) return;
+    const r = run; run = null; r.timers.forEach(clearTimeout);
+    const now = r.ctx.currentTime, R = AV.SOUND.RELEASE_MS / 1000;
+    for (const { src, g } of r.voices) { try { g.gain.cancelScheduledValues(now); g.gain.setValueAtTime(g.gain.value, now); g.gain.linearRampToValueAtTime(0, now + R); src.stop(now + R + 0.05); } catch {} }
+    setTimeout(() => { try { r.master.disconnect(); } catch {} }, 400);
+    clearLit(); buttons();
+  };
+  pv.stop = stop;
+  $('#pvStop').onclick = () => { stop(); pvStatus('Stopped.'); };
+  $('#pvVol').oninput = (e) => { if (run) run.master.gain.value = Math.min(MAXV, Number(e.target.value)); };
+  $('#pvPlay').onclick = async () => {
+    stop(); pausePlayer();
+    const ctx = audioCtx(); if (!ctx) return pvStatus('This browser cannot make sound here (no Web Audio).');
+    pvStatus('Preparing the sound…'); await new Promise((r) => setTimeout(r, 30));
+    for (const m of new Set(plan.notes.flatMap((n) => n.midis))) noteBuffer(ctx, m);
+    if (!pvLive(seq)) return;
+    const master = ctx.createGain(); master.gain.value = Math.min(MAXV, Number($('#pvVol').value)); master.connect(ctx.destination);
+    const t0 = ctx.currentTime + 0.12, A = AV.SOUND.ATTACK_MS / 1000, R = AV.SOUND.RELEASE_MS / 1000, G = AV.SOUND.VOICE_GAIN;
+    const r = { ctx, master, voices: [], timers: [] };
+    for (const n of plan.notes) {
+      if (n.rest) continue;
+      const on = t0 + n.start / 1000, off = Math.max(on + A, on + n.dur / 1000);
+      for (const m of n.midis) {
+        const buf = noteBuffer(ctx, m); if (!buf) continue;
+        const src = ctx.createBufferSource(), g = ctx.createGain();
+        src.buffer = buf; src.loop = true;
+        g.gain.setValueAtTime(0, on); g.gain.linearRampToValueAtTime(G, on + A); g.gain.setValueAtTime(G, off); g.gain.linearRampToValueAtTime(0, off + R);
+        src.connect(g); g.connect(master); src.start(on); src.stop(off + R + 0.05);
+        r.voices.push({ src, g });
+      }
+      r.timers.push(setTimeout(() => { clearLit(); const el = $(`#pvBody [data-note="${n.i}"]`); if (el) el.classList.add('on'); }, Math.max(0, (on - ctx.currentTime) * 1000)));
+    }
+    r.timers.push(setTimeout(() => { if (run === r) { run = null; clearLit(); buttons(); pvStatus('Finished.'); } }, (t0 - ctx.currentTime) * 1000 + plan.ms + 400));
+    run = r; buttons(); pvStatus('Playing. The note being played is lit.');
+  };
+}
+
+// ---------- Subliminal Affirmation: the app's flash player, phone or TV ----------
+function affirmationExtra(app) {
+  return (row, seq) => {
+    const lines = app === 'tv' ? AV.tvLines(row).map((t) => ({ text: t })) : (row.lines || []).map((l) => ({ text: l.en, pa: l.pa }));
+    const modes = AV.affirmationModes(app), MT = AV.MODE_TEXT[app], cap = app === 'tv' ? AV.TV.SAFE_MAX : AV.PHONE.SAFE_MAX;
+    const speeds = Object.keys(app === 'tv' ? AV.TV.SPEEDS : AV.PHONE.SPEEDS);
+    $('#pvTools').innerHTML = `<select id="pvMode" aria-label="Mode">${modes.map((m) => `<option value="${m}">${esc(MT[m].label)}</option>`).join('')}</select>
+      <select id="pvSpeed" aria-label="Speed">${speeds.map((x) => `<option value="${x}" ${x === 'normal' ? 'selected' : ''}>${esc(x[0].toUpperCase() + x.slice(1))}</option>`).join('')}</select>
+      ${app === 'phone' ? '<label><input type="checkbox" id="pvVoice" checked style="width:auto;min-height:0"> Phone voice</label>' : ''}
+      <label>Volume <input type="range" id="pvVol" min="0" max="1" step="0.05" value="1" aria-label="Preview volume (the app's caps still apply)"></label>
+      <button type="button" class="primary" id="pvPlay" ${lines.length ? '' : 'disabled'}>&#9654; Start</button><button type="button" class="stop" id="pvStop">&#9632; Stop</button>`;
+    $('#pvExtra').innerHTML = `<div class="pv-stage ${app}" aria-live="off"><span class="pv-word" id="pvWord"></span></div>
+      <p class="pv-status" id="pvStatus">${lines.length ? `${lines.length} lines. ${esc(MT[modes[0]].detail)}` : 'No lines to show.'}</p>
+      <p class="hint">As in the ${app === 'tv' ? 'TV' : 'phone'} app: soft fades, never more than 3 flashes a second, sound never above ${pct(cap)} of your computer's volume. The preview stops by itself after ${AV.PREVIEW_MAX_MS / 60000} minutes. Press Stop or Esc at any time.</p>`;
+    $('#pvMode').onchange = (e) => pvStatus(MT[e.target.value].detail);
+    let run = null;
+    const stop = (why) => {
+      if (!run) return;
+      const r = run; run = null; cancelAnimationFrame(r.raf);
+      try { window.speechSynthesis && speechSynthesis.cancel(); } catch {}
+      if (r.noise) { try { const now = r.noise.ctx.currentTime; r.noise.g.gain.cancelScheduledValues(now); r.noise.g.gain.setValueAtTime(r.noise.g.gain.value, now); r.noise.g.gain.linearRampToValueAtTime(0, now + 0.4); r.noise.src.stop(now + 0.45); } catch {} }
+      const w = $('#pvWord'); if (w) { w.style.opacity = '0'; w.textContent = ''; }
+      if (typeof why === 'string') pvStatus(why);
+    };
+    pv.stop = stop;
+    $('#pvStop').onclick = () => stop('Stopped.');
+    $('#pvPlay').onclick = async () => {
+      stop();
+      if (!pv.warned) {
+        const ok = await ask('Before the first run', `<p><b>Flashing words.</b> Lines fade in and out on the screen, never more than 3 in a second${app === 'phone' ? ' (Silent mode shows each line only briefly)' : ''}. If flashing images affect you or anyone watching, do not start.</p>
+          <p><b>Sound.</b> The voice and the soft noise are kept quiet and never go above ${pct(cap)} of your computer's volume. Turn your speakers down before you start.</p>
+          <p>Press <b>Stop</b> or <kbd>Esc</kbd> to end it at any time.</p>`, 'I understand, start');
+        if (!ok || !pvLive(seq)) return;
+        pv.warned = true;
+      }
+      pausePlayer();
+      const mode = $('#pvMode').value, speed = $('#pvSpeed').value, vol = Math.max(0, Math.min(1, Number($('#pvVol').value)));
+      const mix = app === 'tv' ? AV.tvMix(mode) : AV.phoneMix(mode, $('#pvVoice').checked);
+      const voice = Math.min(cap, mix.voice * vol), noiseLevel = Math.min(cap, mix.noise * vol);
+      const r = { raf: 0, noise: null, t0: performance.now(), flash: -1, shown: false, limiter: AV.flashLimiter() };
+      if (noiseLevel > 0) {
+        const ctx = audioCtx();
+        if (ctx) {
+          const d = AV.noiseBed(10, 11025, 1), buf = ctx.createBuffer(1, d.length, 11025); buf.copyToChannel(Float32Array.from(d), 0);
+          const src = ctx.createBufferSource(), g = ctx.createGain(); src.buffer = buf; src.loop = true;
+          let tail = src;
+          if (app === 'tv') { const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = AV.TV.BED_LOWPASS_HZ; src.connect(lp); tail = lp; }
+          g.gain.setValueAtTime(0, ctx.currentTime); g.gain.linearRampToValueAtTime(noiseLevel, ctx.currentTime + 1);
+          tail.connect(g); g.connect(ctx.destination); src.start();
+          r.noise = { ctx, src, g };
+        }
+      }
+      const canSpeak = voice > 0 && 'speechSynthesis' in window;
+      const speak = (text) => { if (!canSpeak) return; try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.volume = voice; u.lang = 'en-IN'; speechSynthesis.speak(u); } catch {} };
+      const still = app === 'phone' && reducedMotion();
+      const texts = lines.map((l) => l.text);
+      const tick = () => {
+        if (run !== r || !pvLive(seq)) return;
+        const now = performance.now();
+        const f = AV.affirmationFrame(app, texts, { speed, mode, elapsed: now - r.t0, still });
+        if (f.done) return stop(now - r.t0 >= AV.PREVIEW_MAX_MS ? `Stopped after ${AV.PREVIEW_MAX_MS / 60000} minutes.` : 'Finished: every line was shown once.');
+        if (f.flash !== r.flash) {
+          r.flash = f.flash;
+          r.shown = r.limiter.allow(now); // the 3-a-second limit, checked again here
+          const w = $('#pvWord');
+          if (w) w.textContent = r.shown ? texts[f.index] : '';
+          if (r.shown) speak(texts[f.index]);
+          pvStatus(`Line ${f.index + 1} of ${texts.length} · ${MT[mode].label}${canSpeak ? ` · voice ${pct(voice)}` : voice > 0 ? ' · this browser has no voice' : ''}${r.noise ? ` · noise ${pct(noiseLevel)}` : ''}`);
+        }
+        const w = $('#pvWord'); if (w) w.style.opacity = String(r.shown ? f.opacity : 0);
+        r.raf = requestAnimationFrame(tick);
+      };
+      run = r; r.raf = requestAnimationFrame(tick);
+    };
+  };
+}
+
+const PREVIEW_EXTRAS = {
+  radio: audioExtra('radio'), kirtan: audioExtra('kirtan'), vyakhya: audioExtra('vyakhya'), library: audioExtra('library'),
+  harmonium_exercises: harmoniumExtra, harmonium_melodies: harmoniumExtra,
+  tv_lists: affirmationExtra('tv'), affirmations: affirmationExtra('phone'),
+};
+
+// ---------- App screens without a dashboard list: drawn from the same source the app uses ----------
+const verseHtml = (v) => `<div class="pv-verse"><div class="pv-gur" lang="pa">${esc(v.gurmukhi)}</div>${v.translit ? `<div class="pv-mute">${esc(v.translit)}</div>` : ''}${v.english ? `<div>${esc(v.english)}</div>` : ''}</div>`;
+async function gurbaniScreen(row, seq) {
+  const huk = row.kind === 'hukamnama';
+  $('#pvBody').innerHTML = `<div class="pv-hero"><div class="pv-over">${huk ? "TODAY'S HUKAMNAMA" : esc(String(row.when || '').toUpperCase())}</div><h2 class="pv-display">${esc(huk ? 'Sri Harmandir Sahib' : row.title)}</h2>${row.gurmukhi ? `<div class="pv-gur sm" lang="pa">${esc(row.gurmukhi)}</div>` : ''}</div>
+    <div class="pv-body" id="pvVerses"><p class="pv-mute">Loading from BaniDB…</p></div>`;
+  $('#pvExtra').innerHTML = '<p class="pv-status">Gurbani text comes straight from BaniDB (api.banidb.com), as in the app. Nothing is stored here.</p>';
+  let verses;
+  try { const j = await fetchJson(huk ? `${AV.BANIDB}/hukamnamas/today` : `${AV.BANIDB}/banis/${encodeURIComponent(row.id)}`); verses = huk ? AV.hukamVerses(j) : AV.baniVerses(j); }
+  catch (e) { if (pvLive(seq)) $('#pvVerses').innerHTML = `<div class="pv-off">BaniDB did not answer (${esc(e.name === 'AbortError' ? 'timed out' : e.message)}). The app would show its saved copy, if it has one.</div>`; return; }
+  if (!pvLive(seq)) return;
+  let shown = 0;
+  const more = () => {
+    const box = $('#pvVerses'); if (!box) return;
+    const next = verses.slice(shown, shown + 30); shown += next.length;
+    const btn = $('#pvMore'); if (btn) btn.remove();
+    box.insertAdjacentHTML('beforeend', next.map(verseHtml).join('') + (shown < verses.length ? `<button type="button" id="pvMore">Show more (${verses.length - shown} lines left)</button>` : `<p class="pv-mute">${verses.length} lines · Gurbani from BaniDB</p>`));
+    const b = $('#pvMore'); if (b) b.onclick = more;
+  };
+  $('#pvVerses').innerHTML = verses.length ? '' : '<div class="pv-off">BaniDB answered with no lines.</div>';
+  if (verses.length) more();
+}
+function simranScreen() {
+  let count = 0, goal = 108;
+  const draw = () => {
+    $('#pvBody').innerHTML = `<div class="pv-hero" style="text-align:center"><div class="pv-over">WAHEGURU SIMRAN</div><div class="pv-mute">Tap the circle to count. Nothing here is saved.</div>
+      <button type="button" class="pv-count" id="pvTap" aria-label="Count one, now ${count}">${count}<small>tap to count</small></button>
+      <div>${count >= goal ? 'Goal reached' : `${goal - count} to go`}</div>
+      <div class="pv-bubbles" style="margin-top:12px">${[11, 108, 324, 1008].map((g) => `<button type="button" class="sm" data-goal="${g}" aria-pressed="${g === goal}">${g}</button>`).join('')}</div></div>`;
+    $('#pvTap').onclick = () => { count++; draw(); $('#pvTap').focus(); };
+    $$('#pvBody [data-goal]').forEach((b) => b.onclick = () => { goal = Number(b.dataset.goal); draw(); });
+  };
+  draw();
+  $('#pvExtra').innerHTML = '<p class="pv-status">In the app the count, goal and last 7 days stay on the phone.</p>';
+}
+async function gamesScreen(row, seq) {
+  $('#pvBody').innerHTML = '<div class="pv-body"><p class="pv-mute">Loading the Learn: words list…</p></div>';
+  if (!pv.words) { try { pv.words = await api('GET', '/admin/learn_words'); } catch (e) { if (pvLive(seq)) $('#pvBody').innerHTML = `<div class="pv-body"><div class="pv-off">${esc(e.message)}</div></div>`; return; } }
+  if (!pvLive(seq)) return;
+  const words = pv.words.filter((w) => w.gurmukhi && w.english);
+  if (words.length < 3) { $('#pvBody').innerHTML = '<div class="pv-body"><div class="pv-off">The games need at least 3 words in Learn: words.</div></div>'; return; }
+  const checked = words.filter((w) => w.review === 'checked').length;
+  $('#pvExtra').innerHTML = `<p class="pv-status">A sample round in the style of the app's games, from Learn: words (${words.length} words, ${checked} checked by a Punjabi speaker). Nothing is saved.</p>`;
+  const round = () => {
+    const pickN = (list, n) => { const a = list.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a.slice(0, n); };
+    const [ask0, ...others] = pickN(words, 3), choices = pickN([ask0, ...others], 3);
+    $('#pvBody').innerHTML = `<div class="pv-body pv-center"><div class="pv-over ink">WHICH ONE MEANS…</div>${ask0.emoji ? `<div class="pv-emoji">${esc(ask0.emoji)}</div>` : ''}<div class="pv-gur xl" lang="pa">${esc(ask0.gurmukhi)}</div>
+      <div class="pv-bubbles">${choices.map((c) => `<button type="button" class="pv-bubble" data-c="${esc(c.id)}">${esc(c.english)}</button>`).join('')}</div><p class="pv-meta" id="pvFeedback"></p>
+      <button type="button" id="pvNext">Next word</button>${ask0.review === 'checked' ? '' : `<div>${'<span class="pv-badge warn">This word still needs review</span>'}</div>`}</div>`;
+    $$('#pvBody [data-c]').forEach((b) => b.onclick = () => {
+      const right = b.dataset.c === ask0.id; b.classList.add(right ? 'right' : 'wrong');
+      $('#pvFeedback').textContent = right ? `Well done: ${ask0.roman} means ${ask0.english}.` : 'Not this one. Try again.';
+    });
+    $('#pvNext').onclick = round;
+  };
+  round();
+}
+function gurdwarasScreen(row, seq) {
+  const at = { lat: 31.62, lon: 74.877, label: 'Sri Harmandir Sahib, Amritsar' };
+  $('#pvBody').innerHTML = `<div class="pv-body"><div class="pv-over ink">FIND A GURDWARA</div><h2 class="pv-title">Gurdwaras near you</h2><div class="pv-box"><p style="margin:0">${esc(AV.LOCATION_NOTICE)}</p></div><div id="pvPlaces"></div></div>`;
+  $('#pvTools').innerHTML = `<button type="button" class="primary" id="pvPlay">Test a search: 5 km around ${esc(at.label)}</button>`;
+  $('#pvExtra').innerHTML = '<p class="pv-status" id="pvStatus">Runs the same OpenStreetMap search the app runs, for a fixed place (your own location is never used here).</p>';
+  $('#pvPlay').onclick = async () => {
+    $('#pvPlay').disabled = true; pvStatus('Asking OpenStreetMap (overpass-api.de)…');
+    const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 35000);
+    try {
+      const r = await fetch(AV.OVERPASS, { method: 'POST', body: new URLSearchParams({ data: AV.overpassQuery(at, 5) }), signal: ctl.signal });
+      if (!r.ok) throw new Error(`HTTP ${r.status}`);
+      const places = AV.overpassPlaces(await r.json(), at);
+      if (!pvLive(seq)) return;
+      $('#pvPlaces').innerHTML = places.length ? `<ol class="pv-list">${places.slice(0, 15).map((p) => `<li><b>${esc(p.name)}</b> <span class="pv-mute">${p.km < 1 ? `${Math.round(p.km * 1000)} m` : `${p.km.toFixed(1)} km`}</span></li>`).join('')}</ol>` : '<div class="pv-off">No Gurdwaras found.</div>';
+      pvStatus(`OpenStreetMap answered: ${places.length} places within 5 km.`);
+    } catch (e) { if (pvLive(seq)) pvStatus(`OpenStreetMap did not answer (${e.name === 'AbortError' ? 'timed out' : e.message}). The app would try its mirror next.`); }
+    finally { clearTimeout(timer); const b = $('#pvPlay'); if (b) b.disabled = false; }
+  };
+}
+const SCREENS = { nitnem: gurbaniScreen, hukamnama: gurbaniScreen, simran: simranScreen, games: gamesScreen, gurdwaras: gurdwarasScreen };
+
+async function loadAffirmations() {
+  if (!pv.affirmations) pv.affirmations = await api('GET', '/admin/preview/affirmations');
+  return pv.affirmations;
+}
+async function showPreviews() {
+  current = '_previews'; mark('_previews');
+  const on = (f) => stats && stats.config[f] === 'on';
+  const state = (f) => `<span class="fc-state ${on(f) ? 'fc-ok' : 'fc-off'}">${on(f) ? 'On' : 'Off'} in the app</span>`;
+  const rows = [];
+  const add = (group, flag, kind, row, detail) => rows.push({ group, flag, kind, row: { ...row, kind }, detail, key: `${kind}:${row.id}` });
+  AV.NITNEM.forEach((b) => add('Nitnem', 'feat_nitnem', 'nitnem', b, `${b.when} · BaniDB bani ${b.id}`));
+  add('Hukamnama', 'feat_hukamnama', 'hukamnama', { id: 'today', title: "Today's Hukamnama" }, 'From BaniDB');
+  add('Simran', 'feat_simran', 'simran', { id: 'counter', title: 'Simran counter' }, 'Tap counter with a daily goal');
+  add('Learn Punjabi', 'feat_games', 'games', { id: 'round', title: 'A sample game round' }, 'From the Learn: words list');
+  add('Gurdwara finder', 'feat_gurdwaras', 'gurdwaras', { id: 'finder', title: 'Gurdwaras near you' }, 'OpenStreetMap search');
+  let aff = null; try { aff = await loadAffirmations(); } catch (e) { aff = { themes: [], error: e.message }; }
+  if (current !== '_previews') return;
+  aff.themes.forEach((t) => add('Subliminal Affirmation (phone)', 'feat_affirmations', 'affirmations', { id: t.id, title: t.label, lines: t.lines }, `${t.detail} · ${t.lines.length} lines`));
+  let lastGroup = '';
+  $('#main').innerHTML = `<div class="bar"><div><h1>App screens (Preview)</h1><div class="sub">Screens that have no list here, drawn from the same source the app uses. Read-only: nothing is saved.</div></div></div>
+    <div class="card section"><div class="tablewrap"><table><thead><tr><th scope="col">Screen</th><th scope="col">What it shows</th><th scope="col">In the app</th><th scope="col"><span class="sr">Preview</span></th></tr></thead><tbody>
+    ${rows.map((x) => { const head = x.group !== lastGroup; lastGroup = x.group; return `<tr><td>${head ? `<b>${esc(x.group)}</b><div class="hint">` : '<div class="hint">'}${esc(x.row.title)}</div></td><td class="hint">${esc(x.detail)}</td><td>${head ? state(x.flag) : ''}</td>
+      <td class="act"><button class="sm" data-screen="${esc(x.key)}" aria-label="Preview ${esc(x.row.title)}">Preview</button></td></tr>`; }).join('')}
+    </tbody></table></div>
+    ${aff.error ? `<p class="hint" style="color:var(--danger)">Could not load the phone affirmations: ${esc(aff.error)}</p>` : ''}
+    <p class="hint">Every other feature is previewed from its own list: each row of Sakhis, Gurus, Calendar events, Baby names, Learn, Harmonium, Vyakhya, Radio stations, Kirtan library, Announcements and TV: affirmation lists has a Preview button, and so does every Library track. Amritvela has its own page. The Feature check page tests every switch.</p></div>`;
+  $$('#main [data-screen]').forEach((b) => b.onclick = () => { const x = rows.find((y) => y.key === b.dataset.screen); openPreview(x.kind, x.row); });
+}
+
+// ---------- Feature check: one row per feat_ switch, with a live test of the public API it uses ----------
+const FC_LABEL = { ok: 'OK', empty: 'Empty', error: 'Error', off: 'Off', none: 'No API', wait: 'Testing…' };
+async function runCheck(f, on) {
+  const a = f.api; if (!a) return AV.checkResult(f, 0, null, { on });
+  const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), a.external ? 20000 : 12000);
+  try {
+    // The public request, exactly as a phone would make it: no dashboard sign-in is sent.
+    const r = await fetch(a.url, { signal: ctl.signal, cache: 'no-store', headers: { Accept: a.text ? 'text/plain' : 'application/json' } });
+    const j = a.text ? (await r.text(), null) : await r.json().catch(() => null);
+    return AV.checkResult(f, r.status, j, { on });
+  } catch { return AV.checkResult(f, 0, null, { on }); }
+  finally { clearTimeout(timer); }
+}
+async function showFeatureCheck() {
+  current = '_features'; mark('_features');
+  await refreshStats();
+  if (current !== '_features' || !stats) return;
+  let affCount = null; try { affCount = (await loadAffirmations()).count; } catch {}
+  if (current !== '_features') return;
+  const known = new Set(AV.FEATURES.map((f) => f.flag));
+  const list = [...AV.FEATURES, ...schema.configFields.filter((x) => /^feat_/.test(x.key) && !known.has(x.key)).map((x) => ({ flag: x.key, works: [], open: '' }))];
+  const isOn = (f) => f.tv || stats.config[f.flag] === 'on';
+  const items = (f) => {
+    const parts = [];
+    for (const c of f.counts || []) parts.push([schema.collections[c] ? schema.collections[c].label : c, stats.counts[c] || 0]);
+    if (f.library) parts.push(['Library tracks', stats.library || 0]);
+    if (f.accounts) parts.push(['Accounts', stats.accounts || 0]);
+    if (f.builtIn && affCount != null) parts.push(['Built-in lines', affCount]);
+    if (f.extra) parts.push([f.extra.label, f.extra.n]);
+    if (!parts.length) return '<span class="hint">—</span>';
+    const total = parts.reduce((n, p) => n + Number(p[1]), 0);
+    return `<b>${total.toLocaleString()}</b>${parts.length > 1 || f.extra || f.builtIn ? `<div class="hint">${parts.map((p) => `${esc(p[0])}: ${Number(p[1]).toLocaleString()}`).join('<br>')}</div>` : ''}`;
+  };
+  const results = list.map(() => ({ state: 'wait' }));
+  const summary = () => { const c = {}; results.forEach((r) => { c[r.state] = (c[r.state] || 0) + 1; }); return ['ok', 'empty', 'error', 'off', 'none', 'wait'].filter((k) => c[k]).map((k) => `<span class="fc-state fc-${k}">${c[k]} ${esc(FC_LABEL[k])}</span>`).join(''); };
+  const cell = (i) => {
+    const r = results[i], f = list[i];
+    if (r.state === 'wait') return `<span class="fc-state fc-wait">${f.api ? 'Testing…' : 'No API'}</span>`;
+    const where = f.api ? `<div class="hint">${esc(f.api.external ? `${f.api.external}: ${f.api.url}` : `GET ${f.api.url}`)}</div>` : '';
+    return `<span class="fc-state fc-${r.state}">${esc(FC_LABEL[r.state])}${r.status ? ` · HTTP ${r.status}` : ''}</span>${r.count != null ? ` <span class="hint">${Number(r.count).toLocaleString()} item${r.count === 1 ? '' : 's'}</span>` : ''}${r.note ? `<div class="hint">${esc(r.note)}</div>` : ''}${where}`;
+  };
+  $('#main').innerHTML = `<div class="bar"><div><h1>Feature check</h1><div class="sub">Every switch, what is behind it, and a live test of the public API it uses, as a phone would call it.</div></div>
+      <div class="tools"><button id="fcAgain">Test again</button></div></div>
+    <div class="fc-sum" id="fcSum" aria-live="polite">${summary()}</div>
+    <div class="card"><div class="tablewrap"><table><thead><tr><th scope="col">Feature</th><th scope="col">Switch</th><th scope="col">Items</th><th scope="col">Live test</th><th scope="col">What should work</th></tr></thead><tbody>
+    ${list.map((f, i) => `<tr><td><b>${esc(f.tv ? 'TV app: affirmation lists' : flagLabel(f.flag))}</b>${f.open ? `<div><a href="${esc(AV.openLink(f.open))}" title="Opens this screen on a phone or emulator with the app installed">Open in app</a></div>` : f.tv ? '<div class="hint">On the TV app</div>' : ''}</td>
+      <td>${f.tv ? '<span class="hint">No switch</span>' : `<span class="fc-state ${isOn(f) ? 'fc-ok' : 'fc-off'}">${isOn(f) ? 'On' : 'Off'}</span>`}</td>
+      <td>${items(f)}</td><td id="fc-${i}" style="min-width:200px">${cell(i)}</td>
+      <td>${f.works && f.works.length ? `<ul class="fc-works">${f.works.map((w) => `<li>${esc(w)}</li>`).join('')}</ul>` : '<span class="hint">No checklist for this switch yet.</span>'}</td></tr>`).join('')}
+    </tbody></table></div></div>
+    <p class="hint foot">Empty means the API answered with nothing in it; Off means the switch is off and the API says so on purpose. Tests run in your browser: same-server ones without your dashboard sign-in, BaniDB and OpenStreetMap straight from those services. Nothing is changed.</p>`;
+  const run = async () => {
+    results.forEach((r, i) => { results[i] = { state: 'wait' }; const el = $(`#fc-${i}`); if (el) el.innerHTML = cell(i); });
+    $('#fcSum').innerHTML = summary();
+    let next = 0;
+    const worker = async () => {
+      while (next < list.length) {
+        const i = next++;
+        results[i] = await runCheck(list[i], isOn(list[i]));
+        if (current !== '_features') return;
+        const el = $(`#fc-${i}`); if (el) el.innerHTML = cell(i);
+        $('#fcSum').innerHTML = summary();
+      }
+    };
+    await Promise.all([worker(), worker(), worker(), worker()]); // four at a time
+  };
+  $('#fcAgain').onclick = run;
+  run();
+}
+
 // ---------- list ----------
 async function showList(k) {
   current = k; mark(k); view.q = ''; view.sortKey = null; view.sortDir = 1; view.filters = {}; view.shown = PAGE_ROWS; view.noAudio = false;
@@ -734,7 +1181,7 @@ function renderTracks() {
   const pages = Math.max(1, Math.ceil(d.matches / MAX_TRACKS));
   const row = (t) => {
     const info = AP.playInfo(kind, t, playOpts());
-    return `<tr><td style="width:1%">${playBtn(kind, t, info)}${AP.playable(info) ? '' : `<div><span class="badge" title="${esc(info.note)}">${info.mode === 'link' ? 'Opens source' : 'No audio'}</span></div>`}</td>
+    return `<tr><td style="width:1%">${playBtn(kind, t, info)}${AP.playable(info) ? '' : `<div><span class="badge" title="${esc(info.note)}">${info.mode === 'link' ? 'Opens source' : 'No audio'}</span></div>`}<div style="margin-top:6px"><button type="button" class="sm" data-pvt="${esc(t.id)}" aria-label="Preview ${esc(t.title)}">Preview</button></div></td>
       <td><b>${esc(t.title)}</b><div class="hint">${esc([t.artist || t.listedAs || 'Unknown artist', t.album, t.shown ? '' : 'not shown in the app'].filter(Boolean).join(' · '))}</div></td>
       <td>${esc(t.heading)}${t.lines ? `<div><span class="badge${AP.showsLines(t.lines) ? ' ok' : ''}">Lines ${esc(t.lines)}</span></div>` : ''}</td>
       <td class="hint">${esc(t.credit || '')}</td></tr>`;
@@ -756,6 +1203,7 @@ function renderTracks() {
   let timer; $('#trkq', el).oninput = (e) => { T.q = e.target.value; clearTimeout(timer); timer = setTimeout(async () => { T.page = 0; await loadTracks(); const x = $('#trkq'); if (x) { x.focus(); x.setSelectionRange(x.value.length, x.value.length); } }, 250); };
   $$('[data-tpage]', el).forEach((b) => b.onclick = () => { T.page += Number(b.dataset.tpage); loadTracks().then(() => { const c = $('#tracksCard'); if (c) c.scrollIntoView(); }); });
   $$('[data-pkey]', el).forEach((b) => b.onclick = () => playRow(kind, d.tracks.find((t) => playKey(kind, t.id) === b.dataset.pkey)));
+  $$('[data-pvt]', el).forEach((b) => b.onclick = () => openPreview(kind, d.tracks.find((t) => t.id === b.dataset.pvt)));
   syncPlayButtons();
 }
 // ---------- artists: who sang or read each track (backend/artists.js, DATA_DIR/library-credits.json) ----------
@@ -991,7 +1439,7 @@ function renderTable(flashId) {
         <button class="icon" data-down="${esc(r.id)}" aria-label="Move ${esc(r[cols[0].key])} down" ${canMove && i < n - 1 ? '' : 'disabled'}>↓</button></div></td>` : ''}
       ${pk ? `<td style="width:1%">${playBtn(pk, r, infos.get(r.id))}${AP.playable(infos.get(r.id)) ? '' : `<div><span class="badge" title="${esc(infos.get(r.id).note)}">${infos.get(r.id).mode === 'link' ? 'Opens source' : 'No audio'}</span></div>`}</td>` : ''}
       ${cols.map((c) => `<td><div class="cell" title="${esc(r[c.key])}">${esc(r[c.key]) || '<span class="hint">—</span>'}</div></td>`).join('')}
-      <td class="act"><div class="wrap"><button class="sm" data-e="${esc(r.id)}">Edit</button><button class="sm danger" data-d="${esc(r.id)}">Delete</button></div></td></tr>`).join('')
+      <td class="act"><div class="wrap"><button class="sm" data-pv="${esc(r.id)}" aria-label="Preview ${esc(r[cols[0].key])}">Preview</button><button class="sm" data-e="${esc(r.id)}">Edit</button><button class="sm danger" data-d="${esc(r.id)}">Delete</button></div></td></tr>`).join('')
       : `<tr><td colspan="${cols.length + (orderable ? 2 : 1) + (pk ? 1 : 0)}"><div class="empty">${view.noAudio && !view.q.trim() ? 'Every item here has something to play.' : `No items match${view.q.trim() ? ` “${esc(view.q)}”` : ' these filters'}.`}</div></td></tr>`}
     </tbody></table>${all.length > rows.length ? `<div style="padding:12px;text-align:center"><button id="more">Show ${Math.min(PAGE_ROWS, all.length - rows.length)} more (${all.length - rows.length} not shown)</button></div>` : ''}`;
   const more = $('#more'); if (more) more.onclick = () => { view.shown += PAGE_ROWS; renderTable(); };
@@ -1002,6 +1450,7 @@ function renderTable(flashId) {
     renderTable(); const again = $(`[data-sort="${CSS.escape(key)}"]`); if (again) again.focus();
   });
   $$('[data-e]').forEach((b) => b.onclick = () => openForm(def, view.rows.find((r) => r.id === b.dataset.e)));
+  $$('#tbl [data-pv]').forEach((b) => b.onclick = () => openPreview(k, view.rows.find((r) => r.id === b.dataset.pv)));
   $$('[data-d]').forEach((b) => b.onclick = () => removeRow(b.dataset.d));
   $$('[data-up]').forEach((b) => b.onclick = () => move(b.dataset.up, -1));
   $$('[data-down]').forEach((b) => b.onclick = () => move(b.dataset.down, 1));
@@ -1285,6 +1734,8 @@ $('#navSettings').onclick = () => go(showSettings);
 $('#navLibrary').onclick = () => go(showLibrary);
 $('#navPothi').onclick = () => go(showPothi);
 $('#navAmritvela').onclick = () => go(showAmritvela);
+$('#navPreviews').onclick = () => go(showPreviews);
+$('#navFeatures').onclick = () => go(showFeatureCheck);
 $('#navAccounts').onclick = () => go(showAccounts);
 $('#navTvCodes').onclick = () => go(showTvCodes);
 $('#navExport').onclick = exportAll;
