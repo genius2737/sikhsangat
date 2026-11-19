@@ -4,6 +4,7 @@ const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
 const artists = require('./artists');
+const adminplay = require('./adminplay');
 
 const FORMAT = 'sangat-saathi-library';
 // The order headings are shown in the app. Unknown headings go after these, sorted.
@@ -337,6 +338,7 @@ function buildIndex(lib, settings = EMPTY_SETTINGS, credits = {}) {
   const matchArtist = (a) => (t) => t.artistId === a || (!!t.artist && t.artist === a);
   // Unknown artist goes last; the rest by name.
   const byName = (a, b) => (!a.name) - (!b.name) || a.name.localeCompare(b.name);
+  let playCount = null; // playable / not playable over the whole library, counted once per index
 
   return {
     version: lib.importedAt || '',
@@ -391,6 +393,26 @@ function buildIndex(lib, settings = EMPTY_SETTINGS, credits = {}) {
         sources: [...sources].map(([credit, s]) => ({ credit, count: s.count, imported: s.imported, note: st.licences[credit] || '' })),
         unknownArtist: all.filter((t) => !t.artist).length,
       };
+    },
+    // Dashboard, Library tracks card (Play / Preview): every track, shown or not, a page at a time, with how it plays.
+    // q: every word must appear (title, artist, listing name, album, id); noAudio: only tracks with nothing to play.
+    // grades: Map of track id -> kirtan line timings grade (A, B or C), from the timings files.
+    // secure: the dashboard is on https, where plain http audio cannot play (counted as not playable, as the browser sees it).
+    adminTracks({ q = '', heading = '', noAudio = false, secure = false, offset = 0, limit = MAX_PAGE, grades = new Map() } = {}) {
+      const plays = (t) => adminplay.playable(adminplay.playInfo('library', t, { secure }));
+      if (!playCount) playCount = {};
+      const key = secure ? 'https' : 'http';
+      if (!playCount[key]) {
+        const c = playCount[key] = { playable: 0, notPlayable: 0 };
+        for (const t of all) { if (plays(t)) c.playable++; else c.notPlayable++; }
+      }
+      const words = squash(q).toLowerCase().split(' ').filter(Boolean);
+      const hits = all.filter((t) => (!heading || t.heading === heading) && (!noAudio || !plays(t))
+        && words.every((w) => t.hay.includes(w) || t.id === w));
+      const lim = Math.max(1, Math.min(MAX_PAGE, limit | 0 || MAX_PAGE)); const off = Math.max(0, offset | 0);
+      return { total: all.length, ...playCount[key], matches: hits.length, offset: off, limit: lim, headings: [...new Set(all.map((t) => t.heading))].sort((a, b) => hi(a) - hi(b) || a.localeCompare(b)),
+        tracks: hits.slice(off, off + lim).map((t) => ({ id: t.id, title: t.title, artist: t.artist, listedAs: t.listedAs, album: t.album, heading: t.heading,
+          url: t.url, page: t.page, credit: t.credit, license: t.license, shown: t.on, lines: grades.get(t.id) || '' })) };
     },
     // Dashboard, Artists card: every track with the artist the app shows, where it came from and the listing name.
     credits() {

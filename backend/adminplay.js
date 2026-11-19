@@ -1,0 +1,115 @@
+// Play / Preview in the dashboard: how each kind of row plays, decided the same way the public app decides it.
+//   Library tracks, Kirtan library, Radio stations: the https (or http) audio link streams in the browser's own <audio>.
+//   Vyakhya: a direct audio file (.mp3, .m4a, ...) streams; a page link or written vyakhya opens the source's own page.
+//   Amritvela: YouTube's official embedded player (the same two embeds the app uses), never a stream address.
+// Nothing is downloaded, stored, copied or proxied: the browser plays straight from the source, with credit shown.
+// Zero dependencies. Used by server.js (Node) and inlined into admin.html by sendAdmin (browser: window.AdminPlay).
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) module.exports = factory();
+  else root.AdminPlay = factory();
+}(typeof self !== 'undefined' ? self : this, function () {
+  // Same rule as isDirectAudio in src/vyakhya/logic.ts.
+  const isDirectAudio = (url) => /^https:\/\/[^\s]+\.(mp3|m4a|aac|ogg|opus|wav)(\?[^\s]*)?$/i.test(String(url || ''));
+  // Same rule as isPlayableUrl in src/listen/logic.ts (Radio stations and Kirtan library).
+  const isPlayableUrl = (url) => /^https?:\/\/\S+$/i.test(String(url || ''));
+  const isHttps = (url) => /^https:\/\/\S+$/i.test(String(url || ''));
+
+  // Amritvela Trust: copies of CHANNEL_ID, CHANNEL_URL, LIVE_EMBED_URL and UPLOADS_EMBED_URL in src/amritvela/logic.ts
+  // (npm run test:admin-play checks they match). autoplay=0: nothing plays until YouTube's own play button is pressed.
+  const CHANNEL_ID = 'UCsWEj3uf31iAF_STEvO3A2A';
+  const EMBED = 'https://www.youtube.com/embed';
+  const COMMON = 'autoplay=0&playsinline=1&rel=0&enablejsapi=1';
+  const AMRITVELA = {
+    channelUrl: 'https://www.youtube.com/@amritvelatrustlive',
+    credit: 'Amritvela Trust · plays from YouTube',
+    items: [
+      { id: 'live', title: 'Live stream', detail: 'The channel\'s live stream when it is on air; otherwise YouTube shows its last stream.',
+        embed: `${EMBED}/live_stream?channel=${CHANNEL_ID}&${COMMON}` },
+      { id: 'recent', title: 'Latest videos', detail: 'The channel\'s uploads, newest first.',
+        embed: `${EMBED}/videoseries?list=UU${CHANNEL_ID.slice(2)}&${COMMON}` },
+    ],
+  };
+
+  const NOTE = {
+    noLink: 'This item has no audio link, so there is nothing to play.',
+    badLink: 'This link is not a web address the browser can play.',
+    insecure: 'This is a plain http link. A secure (https) page cannot play it: open the source instead.',
+    page: 'This link is the source\'s own page, not an audio file. It plays there: open the source.',
+    text: 'Written vyakhya: it is read on the source\'s own page.',
+    embed: 'Plays in YouTube\'s own player: press play inside the video. If it does not show, open the source.',
+    failed: 'This could not be played here (the source may block it, or the link may be broken). Open the source instead.',
+  };
+
+  const s = (v) => (v == null ? '' : String(v)).trim();
+  // {ang} and {ang4} in a written vyakhya link become the row's first Ang (as the app does for one Ang).
+  const fillAng = (url, ang) => {
+    const n = /^\d{1,4}$/.test(s(ang)) ? Number(ang) : 1;
+    return s(url).replace(/\{ang4\}/g, String(n).padStart(4, '0')).replace(/\{ang\}/g, String(n));
+  };
+
+  // One row -> what the player does with it.
+  //   mode: 'audio' (stream in <audio>), 'embed' (official embedded player), 'link' (open the source only), 'none'.
+  //   secure: true when the dashboard itself is on https (a browser will not play http audio there).
+  function playInfo(kind, row, { secure = false } = {}) {
+    const r = row || {};
+    const out = (mode, extra) => ({ kind, id: s(r.id), mode, src: '', embed: '', open: '', title: '', by: '', credit: '', live: false, note: '', ...extra });
+    const audio = (url, extra) => {
+      if (!url) return out('none', { note: NOTE.noLink, ...extra });
+      if (!isPlayableUrl(url)) return out('none', { note: NOTE.badLink, ...extra });
+      if (secure && !isHttps(url)) return out('link', { open: url, note: NOTE.insecure, ...extra });
+      return out('audio', { src: url, open: extra.open || url, ...extra });
+    };
+    switch (kind) {
+      case 'library':
+        return audio(s(r.url), { title: s(r.title), by: s(r.artist) || s(r.listedAs) || 'Unknown artist', credit: s(r.credit) || 'SikhLive.com', open: s(r.page) || s(r.url) });
+      case 'kirtan':
+        return audio(s(r.url), { title: s(r.title), by: s(r.artist) || 'Unknown artist', credit: s(r.license) });
+      case 'radio':
+        return audio(s(r.url), { title: s(r.name), by: s(r.note) || 'Live radio', credit: s(r.license), live: true });
+      case 'vyakhya': {
+        const url = s(r.url), base = { title: s(r.title), by: [s(r.speaker), s(r.source)].filter(Boolean).join(' · '), credit: s(r.source) };
+        if (!url) return out('none', { ...base, note: NOTE.noLink });
+        if (r.kind === 'text') return out('link', { ...base, open: fillAng(url, r.angFrom), note: NOTE.text });
+        if (isDirectAudio(url)) return audio(url, base);
+        return isPlayableUrl(url) ? out('link', { ...base, open: url, note: NOTE.page }) : out('none', { ...base, note: NOTE.badLink });
+      }
+      case 'amritvela': {
+        const it = AMRITVELA.items.find((x) => x.id === r.id);
+        return it ? out('embed', { embed: it.embed, open: AMRITVELA.channelUrl, title: `Amritvela Trust: ${it.title}`, by: 'AMRITVELA TRUST LIVE', credit: AMRITVELA.credit, live: true, note: NOTE.embed })
+          : out('none', { note: NOTE.noLink });
+      }
+      default:
+        return out('none', { note: NOTE.noLink });
+    }
+  }
+  // Playable = something plays inside the dashboard. Everything else is what the "No audio link" filter finds.
+  const playable = (info) => info.mode === 'audio' || info.mode === 'embed';
+  function countPlayable(kind, rows, opts) {
+    let yes = 0, no = 0;
+    for (const r of rows || []) { if (playable(playInfo(kind, r, opts))) yes++; else no++; }
+    return { playable: yes, notPlayable: no };
+  }
+
+  // Kirtan line timings (backend/kirtanlines.js): which occurrence is sung at time t, as kirtanAt in
+  // src/library/kirtansync.ts does. Returns { current: index into sequence or -1, lit }.
+  const LINE_HOLD_SECONDS = 1.5;
+  function lineAt(sequence, t) {
+    const seq = sequence || [];
+    let lo = 0, hi = seq.length - 1, k = -1;
+    while (lo <= hi) { const mid = (lo + hi) >> 1; if (seq[mid].start <= t) { k = mid; lo = mid + 1; } else hi = mid - 1; }
+    if (k < 0) return { current: -1, lit: false };
+    const o = seq[k], nextStart = k + 1 < seq.length ? seq[k + 1].start : Infinity;
+    return { current: k, lit: t < o.end || (t < o.end + LINE_HOLD_SECONDS && nextStart - o.end < LINE_HOLD_SECONDS) };
+  }
+  // Only grade A or B timings are shown (the batch's own quality bar); C is "not good enough to show".
+  const showsLines = (grade) => grade === 'A' || grade === 'B';
+
+  // 0:00, 4:05, 1:02:03. Live streams and unknown lengths show "live" / "--:--".
+  function clock(sec) {
+    if (!Number.isFinite(sec) || sec < 0) return '--:--';
+    const t = Math.floor(sec), h = Math.floor(t / 3600), m = Math.floor((t % 3600) / 60), x = String(t % 60).padStart(2, '0');
+    return h ? `${h}:${String(m).padStart(2, '0')}:${x}` : `${m}:${x}`;
+  }
+
+  return { isDirectAudio, isPlayableUrl, playInfo, playable, countPlayable, lineAt, showsLines, clock, fillAng, AMRITVELA, NOTE, LINE_HOLD_SECONDS };
+}));

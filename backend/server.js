@@ -11,6 +11,7 @@
 //              GET /api/tv_lists (the TV app's own lists), /api/tv/:code/... (Send to TV copies; see backend/tvsync.js)
 // Admin API:   POST /api/admin/login, POST /api/admin/logout-all, GET /api/admin/schema, GET /api/admin/stats,
 //              GET /api/admin/library, PUT /api/admin/library (one switch or licence note),
+//              GET /api/admin/library/tracks (Play / Preview: every track, a page at a time), GET /api/admin/library/track/:id/lines,
 //              GET|PUT /api/admin/pothi, GET /api/admin/pothi/suggest, GET /api/admin/vyakhya/coverage, GET /api/admin/:collection (every row), GET /api/admin/accounts (counts only), GET /api/admin/tv-codes, DELETE /api/admin/tv-codes/:code, GET|PUT /api/admin/config,GET /api/admin/export, POST /api/admin/import,
 //              PUT /api/admin/:collection/order, POST|PUT|DELETE /api/admin/:collection[/:id]
 // Dashboard:   GET /admin
@@ -21,6 +22,7 @@ const crypto = require('crypto');
 const zlib = require('zlib');
 const { MAX_PAGE, applySetting, baniIdOf, buildIndex, checkLibrary, checkWords, cleanSettings, wordsSummary } = require('./library');
 const { checkKirtanLines, isKirtanFile, kirtanSummary, servable } = require('./kirtanlines');
+const adminplay = require('./adminplay');
 const harmonium = require('./harmonium');
 const pothi = require('./pothi');
 const accounts = require('./accounts');
@@ -552,10 +554,13 @@ function importAll(input) {
 // The dashboard's inline script runs under a per-request nonce; nothing else may execute.
 function sendAdmin(res) {
   const nonce = crypto.randomBytes(16).toString('base64');
-  const html = fs.readFileSync(path.join(__dirname, 'admin.html'), 'utf8').replace(/<script>/g, `<script nonce="${nonce}">`);
+  // Play / Preview (backend/adminplay.js) is inlined, so the dashboard and the server decide playability with one copy.
+  const html = fs.readFileSync(path.join(__dirname, 'admin.html'), 'utf8')
+    .replace('/* adminplay.js */', () => fs.readFileSync(path.join(__dirname, 'adminplay.js'), 'utf8'))
+    .replace(/<script>/g, `<script nonce="${nonce}">`);
   res.writeHead(200, {
     'Content-Type': 'text/html; charset=utf-8',
-    'Content-Security-Policy': `default-src 'self'; script-src 'nonce-${nonce}'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'`,
+    'Content-Security-Policy': `default-src 'self'; script-src 'nonce-${nonce}'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; media-src https: http:; frame-src https://www.youtube.com; frame-ancestors 'none'; base-uri 'none'; form-action 'none'`,
     'X-Frame-Options': 'DENY', 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer', 'Cache-Control': 'no-store',
   });
   res.end(html);
@@ -625,6 +630,25 @@ const server = http.createServer(async (req, res) => {
         if (req.method === 'PUT') saveLibrarySetting(await body(req));
         const index = library();
         return send(res, 200, { error: lib.error, ...(index ? index.admin() : { count: 0, shown: 0, importedAt: '', settings: librarySettings(), headings: [], artists: [], sources: [] }), words: wordsAdmin() });
+      }
+      // Play / Preview (backend/adminplay.js): every track a page at a time, with its kirtan line timings grade, and the
+      // timings themselves for one track (grade A or B, even before it is deployable, so the owner can check it by ear).
+      //   GET /api/admin/library/tracks?q=&heading=&noaudio=1&secure=1&offset=&limit=
+      //   GET /api/admin/library/track/:id/lines
+      if (parts[2] === 'library' && parts[3] === 'tracks' && !parts[4] && req.method === 'GET') {
+        const index = library();
+        const num = (k) => { const v = Number(url.searchParams.get(k) || 0); return Number.isInteger(v) && v >= 0 ? v : 0; };
+        const grades = new Map();
+        for (const id of wordsFiles()) { const c = timingsFile(id); if (c && c.kirtan) grades.set(id, c.kirtan.grade); }
+        const opts = { q: String(url.searchParams.get('q') || '').slice(0, 100), heading: String(url.searchParams.get('heading') || '').slice(0, 300),
+          noAudio: url.searchParams.get('noaudio') === '1', secure: url.searchParams.get('secure') === '1', offset: num('offset'), limit: num('limit') || MAX_PAGE, grades };
+        return send(res, 200, index ? index.adminTracks(opts) : { total: 0, playable: 0, notPlayable: 0, matches: 0, offset: 0, limit: MAX_PAGE, headings: [], tracks: [] });
+      }
+      if (parts[2] === 'library' && parts[3] === 'track' && parts[5] === 'lines' && !parts[6] && req.method === 'GET') {
+        const c = lib.data && lib.data.tracks.some((x) => x.id === parts[4]) ? timingsFile(parts[4]) : null;
+        if (!c || !c.kirtan) return send(res, 404, { error: 'This track has no kirtan line timings' });
+        if (!adminplay.showsLines(c.kirtan.grade)) return send(res, 404, { error: `Its line timings are grade ${c.kirtan.grade}, so they are not shown (A or B only)`, grade: c.kirtan.grade });
+        return send(res, 200, { ...c.kirtan, served: servable(c.kirtan) && librarySettings().words[parts[4]] !== false });
       }
       // Artists (backend/artists.js): every track's shown artist and author, one track's edit, or a pasted list.
       //   GET  /api/admin/library/credits

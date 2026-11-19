@@ -1,0 +1,123 @@
+// Play / Preview in the dashboard (backend/adminplay.js): how each row plays, the "No audio link" filter and counts,
+// kirtan line lighting, the Amritvela embeds matching the app, and the admin-only endpoints
+// GET /api/admin/library/tracks and /api/admin/library/track/:id/lines. Nothing is downloaded or proxied: the
+// server only returns links and text. Run: npm run test:admin-play (also part of `npm test --prefix backend`).
+// Starts the server on a temporary data folder; nothing touches backend/data/. Test lines are placeholder words.
+const { spawn } = require('child_process');
+const fs = require('fs'); const os = require('os'); const path = require('path');
+const P = require('./adminplay');
+const L = require('./library');
+
+let fail = false;
+const ok = (c, msg) => { if (!c) { console.error('FAIL:', msg); fail = true; } else console.log('ok  :', msg); };
+
+// ---------- how each kind plays ----------
+let i = P.playInfo('library', { id: 'a', title: 'T', artist: 'Bhai X', url: 'https://sikhlive.com/a.mp3', credit: 'Source: SikhLive.com' });
+ok(i.mode === 'audio' && i.src === 'https://sikhlive.com/a.mp3' && i.by === 'Bhai X' && i.credit === 'Source: SikhLive.com' && i.open === i.src, 'library track streams its https link, with credit and Open source');
+i = P.playInfo('library', { id: 'a', title: 'T', url: 'https://sikhlive.com/a.mp3', page: 'https://sikhlive.com/page' });
+ok(i.by === 'Unknown artist' && i.open === 'https://sikhlive.com/page', 'no artist says Unknown artist; Open source prefers the track page');
+ok(P.playInfo('library', { id: 'a', url: '' }).mode === 'none' && P.playInfo('library', { id: 'a', url: '' }).note === P.NOTE.noLink, 'no link: nothing to play, with a note');
+ok(P.playInfo('kirtan', { id: 'k', url: 'ftp://x/y.mp3' }).mode === 'none', 'a link that is not http(s) is not playable');
+i = P.playInfo('radio', { id: 'r', name: 'Radio', url: 'http://radio.example/stream' });
+ok(i.mode === 'audio' && i.live, 'radio streams live (http allowed when the dashboard is on http, as in the app)');
+i = P.playInfo('radio', { id: 'r', name: 'Radio', url: 'http://radio.example/stream' }, { secure: true });
+ok(i.mode === 'link' && i.open === 'http://radio.example/stream' && i.note === P.NOTE.insecure, 'on an https dashboard an http stream only opens the source, with a note');
+ok(P.playInfo('vyakhya', { id: 'v', kind: 'audio', url: 'https://x.org/katha.mp3', speaker: 'Giani Y', source: 'Gurmat Veechar' }).mode === 'audio', 'vyakhya direct audio file streams');
+i = P.playInfo('vyakhya', { id: 'v', kind: 'audio', url: 'https://x.org/album/12' });
+ok(i.mode === 'link' && i.note === P.NOTE.page, 'vyakhya album page opens the source');
+i = P.playInfo('vyakhya', { id: 'v', kind: 'text', url: 'https://x.org/darpan/{ang4}', angFrom: 12 });
+ok(i.mode === 'link' && i.open === 'https://x.org/darpan/0012' && i.note === P.NOTE.text, 'written vyakhya opens its own page for the first Ang');
+ok(P.playInfo('vyakhya', { id: 'v', url: '' }).mode === 'none', 'vyakhya without link: nothing to play');
+ok(P.AMRITVELA.items.every((x) => P.playInfo('amritvela', x).mode === 'embed' && /autoplay=0/.test(P.playInfo('amritvela', x).embed)), 'Amritvela uses the official embeds, never autoplaying');
+ok(P.playInfo('amritvela', { id: 'nope' }).mode === 'none', 'unknown Amritvela item: nothing to play');
+
+// ---------- "No audio link" filter and counts ----------
+const rows = [{ id: '1', url: 'https://a/1.mp3' }, { id: '2', url: '' }, { id: '3', url: 'http://a/3' }, { id: '4', url: 'nonsense' }];
+ok(JSON.stringify(P.countPlayable('radio', rows)) === '{"playable":2,"notPlayable":2}', 'counts playable vs not playable');
+ok(JSON.stringify(P.countPlayable('radio', rows, { secure: true })) === '{"playable":1,"notPlayable":3}', 'on https, http streams count as not playable here');
+
+// ---------- kirtan lines ----------
+const seq = [{ line_id: 1, start: 1, end: 3 }, { line_id: 2, start: 3.5, end: 6 }, { line_id: 1, start: 10, end: 12 }];
+ok(P.lineAt(seq, 0).current === -1, 'before the first line: none lit');
+ok(P.lineAt(seq, 2).current === 0 && P.lineAt(seq, 2).lit, 'inside a line: lit');
+ok(P.lineAt(seq, 3.2).current === 0 && P.lineAt(seq, 3.2).lit, 'a short gap holds the line');
+ok(P.lineAt(seq, 8).current === 1 && !P.lineAt(seq, 8).lit, 'a long gap dims it');
+ok(P.lineAt(seq, 11).current === 2, 'a repeated line is found again');
+ok(P.showsLines('A') && P.showsLines('B') && !P.showsLines('C') && !P.showsLines(''), 'only grade A or B lines are shown');
+ok(P.clock(0) === '0:00' && P.clock(245) === '4:05' && P.clock(3723) === '1:02:03' && P.clock(Infinity) === '--:--', 'clock');
+
+// ---------- copies kept in step with the app ----------
+const av = fs.readFileSync(path.join(__dirname, '..', 'src', 'amritvela', 'logic.ts'), 'utf8');
+const id = (av.match(/CHANNEL_ID = '([^']+)'/) || [])[1], handle = (av.match(/CHANNEL_HANDLE = '([^']+)'/) || [])[1];
+const common = (av.match(/const COMMON = '([^']+)'/) || [])[1];
+ok(id && P.AMRITVELA.items[0].embed === `https://www.youtube.com/embed/live_stream?channel=${id}&${common}`, 'live embed matches LIVE_EMBED_URL in src/amritvela/logic.ts');
+ok(P.AMRITVELA.items[1].embed === `https://www.youtube.com/embed/videoseries?list=UU${id.slice(2)}&${common}`, 'uploads embed matches UPLOADS_EMBED_URL');
+ok(P.AMRITVELA.channelUrl === `https://www.youtube.com/@${handle}`, 'channel link matches CHANNEL_URL');
+const vy = fs.readFileSync(path.join(__dirname, '..', 'src', 'vyakhya', 'logic.ts'), 'utf8');
+ok(vy.includes(`isDirectAudio = (url: string) => ${P.isDirectAudio.toString().replace(/^\(url\) => /, '').replace("String(url || '')", 'url')}`), 'isDirectAudio is the same rule as src/vyakhya/logic.ts');
+
+// ---------- the server ----------
+const enc = (s) => s.split('/').map(encodeURIComponent).join('/');
+const url = (p) => `https://sikhlive.com/${enc(p)}`;
+const track = (p, extra = {}) => L.cleanTrack({ id: L.trackId(url(p)), heading: 'Kirtan and Shabads', artist: 'Test Singh', album: 'A', title: 'Title ' + p, url: url(p), page: '', credit: 'Source: SikhLive.com', license: '', approved: true, ...extra });
+const TRACKS = [];
+for (let n = 0; n < 120; n++) TRACKS.push(track(`Kirtan/T/${n}.mp3`));
+TRACKS.push(track('Paath Sahib/P/x.mp3', { heading: 'Nitnem and Paths' }));
+const [k1, k2] = TRACKS.map((t) => t.id);
+const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ss-adminplay-'));
+const wdir = path.join(dir, 'wordsync'); fs.mkdirSync(wdir);
+fs.writeFileSync(path.join(dir, 'library.json'), JSON.stringify(L.makeLibrary(TRACKS)));
+const sample = () => JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'scripts', 'kirtan-sync', 'sample', 'kirtan-file.json'), 'utf8'));
+fs.writeFileSync(path.join(wdir, k1 + '.json'), JSON.stringify({ ...sample(), id: k1 }));
+fs.writeFileSync(path.join(wdir, k2 + '.json'), JSON.stringify({ ...sample(), id: k2, grade: 'C', deployable: 'no' }));
+
+const port = 4900 + Math.floor(Math.random() * 90);
+const base = `http://localhost:${port}`;
+const srv = spawn(process.execPath, ['server.js'], { cwd: __dirname, env: { ...process.env, PORT: port, DATA_DIR: dir, ADMIN_PASSWORD: 'testpw' }, stdio: ['ignore', 'pipe', 'pipe'] });
+let logs = ''; srv.stdout.on('data', (d) => logs += d); srv.stderr.on('data', (d) => logs += d);
+const j = async (m, p, body, t) => { const r = await fetch(base + p, { method: m, headers: { 'Content-Type': 'application/json', ...(t ? { Authorization: 'Bearer ' + t } : {}) }, body: body ? JSON.stringify(body) : undefined }); return { s: r.status, j: await r.json().catch(() => ({})) }; };
+
+(async () => {
+  for (let n = 0; n < 40; n++) { try { await fetch(base + '/api/version'); break; } catch { await new Promise((r) => setTimeout(r, 150)); } }
+  let r = await j('GET', '/api/admin/library/tracks');
+  ok(r.s === 401, 'tracks list is admin-only');
+  r = await j('GET', `/api/admin/library/track/${k1}/lines`);
+  ok(r.s === 401, 'track lines in the dashboard are admin-only');
+  r = await j('POST', '/api/admin/login', { password: 'testpw' }); const t = r.j.token;
+
+  r = await j('GET', '/api/admin/library/tracks', null, t);
+  ok(r.s === 200 && r.j.total === 121 && r.j.tracks.length === 50 && r.j.matches === 121, 'first page of 50 of every track (the library switch is off: still listed)');
+  ok(r.j.playable === 121 && r.j.notPlayable === 0, 'playable count over the whole library');
+  ok(r.j.tracks[0].url && !('hay' in r.j.tracks[0]), 'each track carries its link, not internal fields');
+  ok(r.j.tracks.find((x) => x.id === k1).lines === 'A' && r.j.tracks.find((x) => x.id === k2).lines === 'C', 'each track carries its kirtan timings grade');
+  r = await j('GET', '/api/admin/library/tracks?offset=100', null, t);
+  ok(r.j.tracks.length === 21 && r.j.offset === 100, 'last page');
+  r = await j('GET', '/api/admin/library/tracks?limit=500', null, t);
+  ok(r.j.tracks.length === 50, 'never more than 50 at once');
+  r = await j('GET', `/api/admin/library/tracks?heading=${encodeURIComponent('Nitnem and Paths')}`, null, t);
+  ok(r.j.matches === 1, 'filter by heading');
+  r = await j('GET', '/api/admin/library/tracks?q=title%20kirtan/t/7.mp3', null, t);
+  ok(r.j.matches === 1, 'search by words');
+  r = await j('GET', '/api/admin/library/tracks?noaudio=1', null, t);
+  ok(r.j.matches === 0 && r.j.tracks.length === 0, 'No audio link: none when every track has a link');
+
+  r = await j('GET', `/api/admin/library/track/${k1}/lines`, null, t);
+  ok(r.s === 200 && r.j.grade === 'A' && r.j.lines.length && r.j.sequence.length && r.j.served === true, 'grade A lines for the player, even while the library is off in the app');
+  r = await j('GET', `/api/admin/library/track/${k2}/lines`, null, t);
+  ok(r.s === 404 && r.j.grade === 'C', 'grade C lines are not shown, with the reason');
+  r = await j('GET', `/api/admin/library/track/${TRACKS[5].id}/lines`, null, t);
+  ok(r.s === 404, 'a track without timings: 404');
+  r = await j('GET', '/api/admin/library/track/nope/lines', null, t);
+  ok(r.s === 404, 'unknown track: 404');
+
+  const html = await (await fetch(base + '/admin')).text();
+  ok(html.includes('AdminPlay') && !html.includes('/* adminplay.js */'), 'the dashboard has the play rules inlined');
+  const csp = (await fetch(base + '/admin')).headers.get('content-security-policy') || '';
+  ok(/frame-src https:\/\/www\.youtube\.com/.test(csp) && /media-src https: http:/.test(csp) && /connect-src 'self'/.test(csp), 'CSP: audio from sources, frames only from YouTube, API calls only to us');
+  ok(!/testpw/.test(logs), 'the password is never logged');
+
+  srv.kill();
+  fs.rmSync(dir, { recursive: true, force: true });
+  if (fail) { console.error(logs); process.exit(1); }
+  console.log('\nadmin play tests passed');
+})().catch((e) => { console.error(e); srv.kill(); process.exit(1); });
