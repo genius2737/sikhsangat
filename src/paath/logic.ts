@@ -1,0 +1,189 @@
+// Paath audio (feat_paath_audio, off by default): pure helpers. No imports, so `npm run test:paath` runs them directly.
+//
+// Listen: each bani links to approved recordings on their owner's official page or player (SikhNet, Amritvela Trust,
+// official channels), with the reciter and source named. The app opens the link: audio is NEVER downloaded, stored or
+// proxied by the app or our server. Rows come from the dashboard list Paath audio (backend/paathaudio.js), approved only.
+//
+// Karaoke, in this order:
+//   1. word sync: where a Library recording of this bani has word timings the reader already lights word by word
+//      (graded A or B timings only, src/library/ReaderAudio.tsx); Follow along then stays out of the way.
+//   2. timed: an approved recording with its own line times, one per line of the text in the reader. The person starts
+//      it together with the official player; it is a clock, not linked to the audio.
+//   3. follow along: a line highlight that moves at a speed the person sets (words a minute). No audio needed.
+
+// ---------- banis and folders ----------
+// Folders follow the bani sources work (feature/bani-sources, src/sources/logic.ts buildFolders): Nitnem first in the
+// usual daily order, then Sukhmani Sahib, Dasam Bani, Vaaran, Baarah Maha, then the rest in BaniDB's own id order.
+// The ids are BaniDB's (GET https://api.banidb.com/v2/banis, checked there on 2026-11-20).
+export type FolderId = 'nitnem' | 'sukhmani' | 'dasam' | 'vaaran' | 'baarahmaha' | 'other' | 'saloks' | 'raags' | 'savaiye';
+export const NITNEM_IDS = [2, 4, 6, 9, 10, 21, 23];
+export const DASAM_IDS = [4, 6, 7, 8, 9, 12, 13, 19, 25, 26, 29, 53, 3, 5];
+export const SUKHMANI = 31;
+export const FIXED_ORDER: FolderId[] = ['nitnem', 'sukhmani', 'dasam', 'vaaran', 'baarahmaha'];
+
+// The one folder a bani is listed under here. Nitnem wins over Dasam Bani (Jaap, Savaiye, Chaupai), as on the Nitnem tab.
+export function folderOf(id: number): FolderId {
+  if (NITNEM_IDS.includes(id)) return 'nitnem';
+  if (id === SUKHMANI) return 'sukhmani';
+  if (DASAM_IDS.includes(id)) return 'dasam';
+  if ([50, 51].includes(id) || (id >= 86 && id <= 107)) return 'vaaran';
+  if (id === 27 || id === 28) return 'baarahmaha';
+  if ([30, 77, 78].includes(id)) return 'saloks';
+  if (id >= 79 && id <= 85) return 'savaiye';
+  if (id >= 55 && id <= 76) return 'raags';
+  return 'other';
+}
+
+// Names of the banis, as the bani sources work and the Nitnem tab show them (English); unknown ids show "Bani <id>".
+export const BANI_NAMES: Record<number, string> = {
+  2: 'Japji Sahib', 4: 'Jaap Sahib', 6: 'Tav-Prasad Savaiye', 9: 'Chaupai Sahib', 10: 'Anand Sahib', 21: 'Rehras Sahib', 23: 'Kirtan Sohila',
+  31: 'Sukhmani Sahib', 36: 'Dukh Bhanjani', 13: 'Chandi di Vaar', 12: 'Chandi Charitar', 8: 'Akal Ustat (Chaupai)', 29: 'Akal Ustat',
+  3: 'Shabad Hazare', 5: 'Shabad Hazare Patshahi 10', 7: 'Savaiye (Deenan)', 19: 'Shastar Naam Mala', 25: 'Bhagauti Astotar',
+  26: 'Bhagauti Astotar (Hazoor Sahib)', 53: 'Ugardanti', 27: 'Baarah Maha', 28: 'Baarah Maha Savaiye', 30: 'Salok Mahalla 9',
+  22: 'Aarti', 24: 'Ardas', 34: 'Sidh Gosht', 38: 'Raagmala', 90: 'Asa di Vaar', 11: 'Laavan', 1: 'Gur Mantar',
+};
+export const baniName = (id: number) => BANI_NAMES[id] ?? `Bani ${id}`;
+
+// ---------- languages ----------
+export type Lang = 'pa' | 'en' | 'hi';
+export const LANGS: Lang[] = ['pa', 'en', 'hi'];
+export const isLang = (v: unknown): v is Lang => v === 'pa' || v === 'en' || v === 'hi';
+export const LANG_NAMES: Record<Lang, string> = { pa: 'ਪੰਜਾਬੀ', en: 'English', hi: 'हिन्दी' };
+
+// Labels in Punjabi, English and Hindi (the Punjabi and Hindi ones are marked needs review in docs/PAATH-AUDIO.md).
+export const TEXT = {
+  listen: { pa: 'ਸੁਣੋ', en: 'Listen', hi: 'सुनें' },
+  listenTitle: { pa: 'ਪਾਠ ਸੁਣੋ', en: 'Listen to the paath', hi: 'पाठ सुनें' },
+  opensOfficial: { pa: 'ਅਧਿਕਾਰਤ ਪਲੇਅਰ ਵਿੱਚ ਖੁੱਲ੍ਹਦਾ ਹੈ', en: 'Opens in the official player', hi: 'आधिकारिक प्लेयर में खुलता है' },
+  noAudio: { pa: 'ਇਸ ਬਾਣੀ ਲਈ ਅਜੇ ਕੋਈ ਰਿਕਾਰਡਿੰਗ ਨਹੀਂ। ਨਾਲ ਪੜ੍ਹੋ ਵਰਤੋ।', en: 'No recording for this bani yet. Use Follow along.', hi: 'इस बाणी की अभी कोई रिकॉर्डिंग नहीं। साथ पढ़ें का उपयोग करें।' },
+  follow: { pa: 'ਨਾਲ ਪੜ੍ਹੋ', en: 'Follow along', hi: 'साथ पढ़ें' },
+  start: { pa: 'ਸ਼ੁਰੂ', en: 'Start', hi: 'शुरू' },
+  pause: { pa: 'ਰੋਕੋ', en: 'Pause', hi: 'रोकें' },
+  resume: { pa: 'ਜਾਰੀ ਰੱਖੋ', en: 'Resume', hi: 'जारी रखें' },
+  restart: { pa: 'ਮੁੜ ਸ਼ੁਰੂ', en: 'From the start', hi: 'फिर से शुरू' },
+  slower: { pa: 'ਹੌਲੀ', en: 'Slower', hi: 'धीमा' },
+  faster: { pa: 'ਤੇਜ਼', en: 'Faster', hi: 'तेज़' },
+  wpm: { pa: 'ਸ਼ਬਦ ਪ੍ਰਤੀ ਮਿੰਟ', en: 'words a minute', hi: 'शब्द प्रति मिनट' },
+  pace: { pa: 'ਪੜ੍ਹਨ ਦੀ ਰਫ਼ਤਾਰ, ਆਡੀਓ ਨਾਲ ਜੁੜੀ ਨਹੀਂ', en: 'Reading pace, not linked to any audio', hi: 'पढ़ने की गति, किसी ऑडियो से जुड़ी नहीं' },
+  timed: { pa: 'ਇਸ ਰਿਕਾਰਡਿੰਗ ਦਾ ਸਮਾਂ', en: "This recording's timing", hi: 'इस रिकॉर्डिंग का समय' },
+  timedHint: { pa: 'ਪਲੇਅਰ ਅਤੇ ਇਸਨੂੰ ਇੱਕੋ ਵੇਲੇ ਸ਼ੁਰੂ ਕਰੋ। ਇਹ ਆਡੀਓ ਨਾਲ ਜੁੜਿਆ ਨਹੀਂ।', en: 'Start this and the player at the same time. It is not linked to the audio.', hi: 'प्लेयर और इसे एक साथ शुरू करें। यह ऑडियो से जुड़ा नहीं है।' },
+  byPace: { pa: 'ਮੇਰੀ ਰਫ਼ਤਾਰ', en: 'My pace', hi: 'मेरी गति' },
+  wordSync: { pa: 'ਹੇਠਾਂ ਦਿੱਤੀ ਰਿਕਾਰਡਿੰਗ ਸ਼ਬਦ-ਸ਼ਬਦ ਨਾਲ ਚਲਦੀ ਹੈ।', en: 'The recording below lights the text word by word.', hi: 'नीचे दी गई रिकॉर्डिंग शब्द-दर-शब्द साथ चलती है।' },
+  paathAudio: { pa: 'ਪਾਠ ਆਡੀਓ', en: 'Paath audio', hi: 'पाठ ऑडियो' },
+  read: { pa: 'ਪੜ੍ਹੋ', en: 'Read', hi: 'पढ़ें' },
+  recordings: { pa: 'ਰਿਕਾਰਡਿੰਗਾਂ', en: 'recordings', hi: 'रिकॉर्डिंग' },
+  empty: { pa: 'ਅਜੇ ਕੋਈ ਪ੍ਰਵਾਨਿਤ ਰਿਕਾਰਡਿੰਗ ਨਹੀਂ। ਹਰ ਬਾਣੀ ਵਿੱਚ ਨਾਲ ਪੜ੍ਹੋ ਮਿਲਦਾ ਹੈ।', en: 'No approved recordings yet. Follow along works in every bani.', hi: 'अभी कोई स्वीकृत रिकॉर्डिंग नहीं। हर बाणी में साथ पढ़ें उपलब्ध है।' },
+  linksOnly: { pa: 'ਸਿਰਫ਼ ਲਿੰਕ: ਆਡੀਓ ਮਾਲਕ ਦੀ ਆਪਣੀ ਸਾਈਟ ਤੋਂ ਚਲਦਾ ਹੈ।', en: "Links only: the audio plays on its owner's own site.", hi: 'केवल लिंक: ऑडियो उसके मालिक की अपनी साइट से चलता है।' },
+} as const;
+export type TextKey = keyof typeof TEXT;
+export const tr = (k: TextKey, lang: Lang) => TEXT[k][lang];
+
+export const FOLDER_NAMES: Record<FolderId, Record<Lang, string>> = {
+  nitnem: { pa: 'ਨਿਤਨੇਮ', en: 'Nitnem', hi: 'नितनेम' },
+  sukhmani: { pa: 'ਸੁਖਮਨੀ ਸਾਹਿਬ', en: 'Sukhmani Sahib', hi: 'सुखमनी साहिब' },
+  dasam: { pa: 'ਦਸਮ ਬਾਣੀ', en: 'Dasam Bani', hi: 'दसम बाणी' },
+  vaaran: { pa: 'ਵਾਰਾਂ', en: 'Vaaran', hi: 'वारां' },
+  baarahmaha: { pa: 'ਬਾਰਹ ਮਾਹਾ', en: 'Baarah Maha', hi: 'बारह माहा' },
+  other: { pa: 'ਹੋਰ ਬਾਣੀਆਂ', en: 'Other banis', hi: 'अन्य बाणियाँ' },
+  saloks: { pa: 'ਸਲੋਕ', en: 'Saloks', hi: 'सलोक' },
+  raags: { pa: 'ਰਾਗਾਂ ਅਨੁਸਾਰ ਬਾਣੀਆਂ', en: 'Banis by raag', hi: 'रागों अनुसार बाणियाँ' },
+  savaiye: { pa: 'ਸਵੱਯੇ', en: 'Savaiye', hi: 'सवैये' },
+};
+
+// ---------- items from the server ----------
+export type PaathItem = { id: string; baniId: number; title: string; artist: string; language: Lang; url: string; credit: string; lineTimes: number[] };
+const str = (v: unknown) => (typeof v === 'string' ? v.trim() : '');
+const isHttps = (u: string) => /^https:\/\/[^\s]+$/i.test(u);
+
+// What the server sends (backend/paathaudio.js publicView) -> rows the app can show. Anything odd is left out, so a
+// damaged cache or a bad row never breaks the bani screen. The server already sends approved rows only.
+export function cleanItems(raw: unknown): PaathItem[] {
+  return (Array.isArray(raw) ? raw : []).flatMap((r: any) => {
+    const baniId = Number(r?.baniId);
+    const url = str(r?.url), title = str(r?.title);
+    if (!Number.isInteger(baniId) || baniId < 1 || !isHttps(url) || !title) return [];
+    if (r?.permission != null && r.permission !== 'approved') return [];
+    const times = Array.isArray(r?.lineTimes) ? r.lineTimes.filter((t: unknown) => typeof t === 'number' && Number.isFinite(t) && t >= 0) : [];
+    const ascending = times.every((t: number, i: number) => i === 0 || t > times[i - 1]);
+    return [{ id: str(r?.id) || `${baniId}:${url}`, baniId, title, artist: str(r?.artist), language: isLang(r?.language) ? r.language : 'pa',
+      url, credit: str(r?.credit), lineTimes: ascending ? times : [] }];
+  });
+}
+export const itemsFor = (items: PaathItem[], baniId: number) => items.filter((x) => x.baniId === baniId);
+
+export type FolderGroup = { id: FolderId; banis: { baniId: number; items: PaathItem[] }[] };
+// The Paath audio screen: folders in the sources' order, banis in Nitnem order or BaniDB's id order, recordings in the
+// dashboard's own order (it can reorder them).
+export function groupByFolder(items: PaathItem[]): FolderGroup[] {
+  const byBani = new Map<number, PaathItem[]>();
+  for (const x of items) { if (!byBani.has(x.baniId)) byBani.set(x.baniId, []); byBani.get(x.baniId)!.push(x); }
+  const rank = (id: number) => (NITNEM_IDS.includes(id) ? NITNEM_IDS.indexOf(id) - 1000 : id);
+  const ids = [...byBani.keys()].sort((a, b) => rank(a) - rank(b));
+  const groups = new Map<FolderId, FolderGroup>();
+  for (const id of ids) {
+    const f = folderOf(id);
+    if (!groups.has(f)) groups.set(f, { id: f, banis: [] });
+    groups.get(f)!.banis.push({ baniId: id, items: byBani.get(id)! });
+  }
+  const rest = [...groups.keys()].filter((f) => !FIXED_ORDER.includes(f)).sort((a, b) => groups.get(a)!.banis[0].baniId - groups.get(b)!.banis[0].baniId);
+  return [...FIXED_ORDER, ...rest].filter((f) => groups.has(f)).map((f) => groups.get(f)!);
+}
+
+// A YouTube video link -> its video id (same rule as youtubeEmbed in backend/adminplay.js), else ''.
+export function youtubeId(url: string): string {
+  const m = /^https:\/\/(?:www\.|m\.)?(?:youtube\.com\/(?:watch\?(?:[^#\s]*&)?v=|live\/|embed\/)|youtu\.be\/)([A-Za-z0-9_-]{11})(?:[?&#][^\s]*)?$/.exec(str(url));
+  return m ? m[1] : '';
+}
+// Where the source name in the credit comes from when the dashboard left it empty: the link's own site.
+export function creditLine(x: PaathItem): string {
+  let host = '';
+  try { host = new URL(x.url).hostname.replace(/^www\./, ''); } catch {}
+  return [x.artist, x.credit || host].filter(Boolean).join(' · ');
+}
+
+// ---------- karaoke ----------
+export type Mode = 'wordsync' | 'timed' | 'follow';
+// Line times can be used only when they give one start for each line of the text in the reader.
+export const timesFit = (times: number[], lines: number) => lines > 0 && times.length === lines;
+export function karaokeMode(wordSync: boolean, timed: PaathItem | null, lines: number): Mode {
+  if (wordSync) return 'wordsync';
+  if (timed && timesFit(timed.lineTimes, lines)) return 'timed';
+  return 'follow';
+}
+
+export const MIN_WPM = 20, MAX_WPM = 150, WPM_STEP = 10, DEFAULT_WPM = 60;
+export const clampWpm = (n: number) => (Number.isFinite(n) ? Math.min(MAX_WPM, Math.max(MIN_WPM, Math.round(n / WPM_STEP) * WPM_STEP)) : DEFAULT_WPM);
+export const MIN_LINE_MS = 1500;
+// Words in a line, leaving out verse numbers and the ॥ । marks.
+export const wordCount = (line: string) => String(line || '').split(/\s+/).filter((w) => w && !/^[॥।੦-੯\d]+$/.test(w)).length;
+export const lineMs = (line: string, wpm: number) => Math.max(MIN_LINE_MS, Math.round((Math.max(1, wordCount(line)) * 60000) / clampWpm(wpm)));
+
+// When each line starts, in ms from the start: by reading pace, or from the recording's own line times (seconds).
+export function paceSchedule(lines: string[], wpm: number): number[] {
+  const out: number[] = [];
+  let at = 0;
+  for (const l of lines) { out.push(at); at += lineMs(l, wpm); }
+  return out;
+}
+export const timedSchedule = (times: number[]) => times.map((t) => Math.round(t * 1000));
+// The end of the last line: pace adds that line's length; timed holds it for MIN_LINE_MS * 2.
+export function totalMs(schedule: number[], lines: string[], wpm: number, timed: boolean): number {
+  if (!schedule.length) return 0;
+  const last = schedule.length - 1;
+  return schedule[last] + (timed ? MIN_LINE_MS * 2 : lineMs(lines[last] ?? '', wpm));
+}
+// The line lit at `ms` (binary search), or -1 before the first starts.
+export function lineAt(schedule: number[], ms: number): number {
+  let lo = 0, hi = schedule.length - 1, k = -1;
+  while (lo <= hi) { const mid = (lo + hi) >> 1; if (schedule[mid] <= ms) { k = mid; lo = mid + 1; } else hi = mid - 1; }
+  return k;
+}
+// A speed change keeps the same line lit: the clock moves to that line's start in the new schedule.
+export function rescale(oldSchedule: number[], newSchedule: number[], ms: number): number {
+  const i = lineAt(oldSchedule, ms);
+  if (i < 0) return 0;
+  const into = Math.max(0, ms - oldSchedule[i]);
+  const oldLen = (oldSchedule[i + 1] ?? oldSchedule[i] + MIN_LINE_MS) - oldSchedule[i];
+  const newLen = (newSchedule[i + 1] ?? newSchedule[i] + MIN_LINE_MS) - newSchedule[i];
+  return newSchedule[i] + Math.round((into / Math.max(1, oldLen)) * newLen);
+}

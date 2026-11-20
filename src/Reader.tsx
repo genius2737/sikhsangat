@@ -1,4 +1,4 @@
-import React, { memo, useCallback, useEffect, useRef, useState } from 'react';
+import React, { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, AppState, Pressable, ScrollView, Text, View, type LayoutChangeEvent } from 'react-native';
 import * as Clipboard from 'expo-clipboard';
 import { Ionicons } from '@expo/vector-icons';
@@ -11,6 +11,8 @@ import { SPEEDS, SPEED_LABELS, markFinished, savePosition, setSpeed, useReaderSt
 import { atEnd, offsetFor, positionAt, type VerseBox } from './reader/position';
 import { ReaderAudioBar, useReaderAudio } from './library/ReaderAudio';
 import { verseWords } from './library/wordsync';
+import { useFollowAlong } from './paath/hooks';
+import { FollowBar } from './paath/components';
 
 // A spot to scroll back to: a verse and how far into it, or a raw offset saved by older builds in the main store.
 type Target = { verse: number; ratio: number } | { y: number };
@@ -42,6 +44,9 @@ export function Reader({ id, load, header, baniId }: { id: string; load: () => P
   const saved = isFav(id);
   const speed = rs.state.speed;
   const audio = useReaderAudio(baniId ?? null, verses);
+  // Paath audio (feat_paath_audio): Follow along lights one line at a time; word sync (above) wins where it exists.
+  const lines = useMemo(() => verses?.map((v) => v.gurmukhi) ?? null, [verses]);
+  const fa = useFollowAlong(baniId, lines, audio.tracks.length > 0);
   // Scrolls the reader makes itself (restoring, auto-scroll, following the audio) are not the listener's hand.
   const ownUntil = useRef(0);
   const userAt = useRef(0);
@@ -128,6 +133,18 @@ export function Reader({ id, load, header, baniId }: { id: string; load: () => P
 
   // Auto-scroll and the audio would pull the text two ways; playing turns auto-scroll off.
   useEffect(() => { if (audio.playing) setAuto(false); }, [audio.playing]);
+  // Follow along moves the text itself, so it turns auto-scroll off too; and auto-scroll pauses Follow along.
+  useEffect(() => { if (fa.running) setAuto(false); }, [fa.running]);
+  useEffect(() => { if (auto && fa.running) fa.toggle(); }, [auto]);
+  // Keep the followed line in view, the same way as the sung verse (a hand scroll pauses it for a moment).
+  useEffect(() => {
+    if (!fa.running || fa.line < 0 || target.current) return;
+    if (Date.now() - userAt.current < USER_SCROLL_PAUSE_MS) return;
+    const b = boxes.current[fa.line], h = view.current.h;
+    if (!b || !h) return;
+    if (b.y >= y.current + h * 0.08 && b.y + Math.min(b.h, h * 0.4) <= y.current + h * 0.7) return;
+    scrollOwn(Math.max(0, Math.min(b.y - h * 0.25, view.current.content - h)), true);
+  }, [fa.line, fa.running, follow]);
 
   // Keep the sung verse in view: when it leaves the upper part of the screen, bring it to a quarter from the top.
   useEffect(() => {
@@ -201,6 +218,7 @@ export function Reader({ id, load, header, baniId }: { id: string; load: () => P
             v={v}
             i={i}
             word={audio.word && audio.word[0] === i ? audio.word[1] : -1}
+            followed={fa.line === i}
             fontSize={s.fontSize}
             english={s.english}
             translit={s.translit}
@@ -216,6 +234,7 @@ export function Reader({ id, load, header, baniId }: { id: string; load: () => P
           <Text style={[type.label, { color: t.onNavy }]}>Verse copied</Text>
         </View>
       ) : null}
+      <FollowBar fa={fa} />
       <ReaderAudioBar audio={audio} onPlay={() => { userAt.current = 0; setAuto(false); }} />
       <View style={{ flexDirection: 'row', gap: 10, paddingHorizontal: 16, paddingTop: 10, paddingBottom: Math.max(insets.bottom, 10), borderTopWidth: 1, borderTopColor: t.line, backgroundColor: t.bg }}>
         <BarButton icon={auto ? 'pause' : 'play'} label={auto ? 'Stop scroll' : 'Auto-scroll'} active={auto} onPress={() => setAuto(!auto)} />
@@ -227,8 +246,9 @@ export function Reader({ id, load, header, baniId }: { id: string; load: () => P
 
 // One verse. Memoised: while audio plays only the verse with the lit word (and the one it left) re-renders.
 // `word` indexes the verse's words as split by verseWords; the lit word gets the marigold fill, in larivaar too.
-const VerseRow = memo(function VerseRow({ v, i, word, fontSize, english, translit, larivaar, onLayoutAt, onCopy }: {
-  v: Verse; i: number; word: number; fontSize: number; english: boolean; translit: boolean; larivaar: boolean;
+// `followed`: the line Follow along (Paath audio) has reached, marked with a marigold bar and a light fill.
+const VerseRow = memo(function VerseRow({ v, i, word, followed, fontSize, english, translit, larivaar, onLayoutAt, onCopy }: {
+  v: Verse; i: number; word: number; followed?: boolean; fontSize: number; english: boolean; translit: boolean; larivaar: boolean;
   onLayoutAt: (i: number, e: LayoutChangeEvent) => void; onCopy: (v: Verse) => void;
 }) {
   const t = useTheme();
@@ -238,7 +258,10 @@ const VerseRow = memo(function VerseRow({ v, i, word, fontSize, english, transli
   const lit = word >= 0 && word < shown.length && shown.length === verseWords(v.gurmukhi).length ? word : -1;
   return (
     <Pressable
-      style={{ marginBottom: 24 }}
+      style={followed
+        ? { marginBottom: 24, marginHorizontal: -12, paddingHorizontal: 8, paddingVertical: 6, borderLeftWidth: 4, borderLeftColor: t.accent, borderRadius: 8, backgroundColor: t.card }
+        : { marginBottom: 24 }}
+      accessibilityState={followed ? { selected: true } : undefined}
       onLongPress={() => onCopy(v)}
       accessibilityHint="Long press to copy this verse"
       onLayout={(e) => onLayoutAt(i, e)}

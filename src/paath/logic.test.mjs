@@ -1,0 +1,146 @@
+// Tests for Paath audio (src/paath/logic.ts and its wiring). Run: npm run test:paath
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import {
+  DASAM_IDS, DEFAULT_WPM, FIXED_ORDER, FOLDER_NAMES, LANGS, MAX_WPM, MIN_LINE_MS, MIN_WPM, NITNEM_IDS, TEXT,
+  clampWpm, cleanItems, creditLine, folderOf, groupByFolder, itemsFor, karaokeMode, lineAt, lineMs, paceSchedule, rescale,
+  timedSchedule, timesFit, totalMs, wordCount, youtubeId,
+} from './logic.ts';
+
+const require = createRequire(import.meta.url);
+const AP = require('../../backend/adminplay.js');
+const B = require('../../backend/paathaudio.js');
+const read = (rel) => readFileSync(new URL(rel, import.meta.url), 'utf8');
+
+const tests = [];
+const test = (name, fn) => tests.push([name, fn]);
+
+const item = (over = {}) => ({ id: 'a', baniId: 2, title: 'Japji Sahib', artist: 'Chardikala Jatha', language: 'pa', url: 'https://play.sikhnet.com/track/japji-sahib-0', credit: 'SikhNet Play', lineTimes: [], ...over });
+
+test('Nitnem ids and order are the same as src/data/nitnem.ts', () => {
+  const ids = [...read('../data/nitnem.ts').matchAll(/\{ id: (\d+),/g)].map((m) => Number(m[1]));
+  assert.deepEqual(NITNEM_IDS, ids);
+});
+
+test('folders follow the bani sources: Nitnem, Sukhmani Sahib, Dasam Bani, Vaaran, Baarah Maha', () => {
+  assert.deepEqual(FIXED_ORDER, ['nitnem', 'sukhmani', 'dasam', 'vaaran', 'baarahmaha']);
+  assert.equal(folderOf(2), 'nitnem'); assert.equal(folderOf(4), 'nitnem'); // Jaap: Nitnem wins over Dasam Bani
+  assert.equal(folderOf(31), 'sukhmani');
+  assert.equal(folderOf(13), 'dasam'); // Chandi di Vaar
+  assert.equal(folderOf(3), 'dasam'); assert.equal(folderOf(5), 'dasam'); // Shabad Hazare
+  assert.equal(folderOf(36), 'other'); // Dukh Bhanjani
+  assert.equal(folderOf(90), 'vaaran'); assert.equal(folderOf(27), 'baarahmaha'); assert.equal(folderOf(30), 'saloks');
+  assert.equal(folderOf(57), 'raags'); assert.equal(folderOf(81), 'savaiye'); assert.equal(folderOf(999), 'other');
+  for (const id of [4, 6, 7, 8, 9, 12, 13, 19, 25, 26, 29, 53]) assert.ok(DASAM_IDS.includes(id), `source D bani ${id}`);
+});
+
+test('every folder and label has Punjabi, English and Hindi', () => {
+  assert.deepEqual(LANGS, ['pa', 'en', 'hi']);
+  for (const v of [...Object.values(FOLDER_NAMES), ...Object.values(TEXT)]) {
+    assert.ok(v.en && /[਀-੿]/.test(v.pa) && /[ऀ-ॿ]/.test(v.hi), JSON.stringify(v));
+  }
+});
+
+test('cleanItems keeps only good approved rows', () => {
+  const out = cleanItems([
+    item(), item({ id: 'b', baniId: '31', lineTimes: [0, 4, 9] }),
+    item({ id: 'c', url: 'http://x.org' }), item({ id: 'd', baniId: 0 }), item({ id: 'e', title: '' }),
+    item({ id: 'f', permission: 'pending' }), item({ id: 'g', lineTimes: [0, 5, 3] }), item({ id: 'h', language: 'fr' }), null, 'x',
+  ]);
+  assert.deepEqual(out.map((x) => x.id), ['a', 'b', 'g', 'h']);
+  assert.equal(out[1].baniId, 31);
+  assert.deepEqual(out[2].lineTimes, []); // times that go back are dropped, the link stays
+  assert.equal(out[3].language, 'pa');
+  assert.deepEqual(cleanItems(undefined), []);
+  assert.deepEqual(cleanItems({}), []);
+});
+
+test('the server sends what the app reads (backend publicView -> cleanItems)', () => {
+  const pub = B.publicView([{ id: 'z', baniId: '21', title: 'Rehras', artist: 'A', language: 'hi', url: 'https://x.org/r', credit: 'C', permission: 'approved', lineTimes: '0\n1:00' }]);
+  const out = cleanItems(pub);
+  assert.equal(out.length, 1);
+  assert.deepEqual(out[0], { id: 'z', baniId: 21, title: 'Rehras', artist: 'A', language: 'hi', url: 'https://x.org/r', credit: 'C', lineTimes: [0, 60] });
+});
+
+test('groupByFolder: folders in order, Nitnem in daily order, other banis in BaniDB order', () => {
+  const items = [item({ id: '1', baniId: 36 }), item({ id: '2', baniId: 23 }), item({ id: '3', baniId: 31 }), item({ id: '4', baniId: 2 }),
+    item({ id: '5', baniId: 13 }), item({ id: '6', baniId: 90 }), item({ id: '7', baniId: 2 }), item({ id: '8', baniId: 22 })];
+  const g = groupByFolder(items);
+  assert.deepEqual(g.map((x) => x.id), ['nitnem', 'sukhmani', 'dasam', 'vaaran', 'other']);
+  assert.deepEqual(g[0].banis.map((b) => b.baniId), [2, 23]);
+  assert.deepEqual(g[0].banis[0].items.map((x) => x.id), ['4', '7']); // the dashboard's own order
+  assert.deepEqual(g[4].banis.map((b) => b.baniId), [22, 36]);
+  assert.deepEqual(itemsFor(items, 2).map((x) => x.id), ['4', '7']);
+  assert.deepEqual(groupByFolder([]), []);
+});
+
+test('YouTube video links: the app and the dashboard agree', () => {
+  for (const u of ['https://www.youtube.com/watch?v=abcdefghijk', 'https://youtu.be/abcdefghijk?t=5', 'https://m.youtube.com/watch?feature=x&v=abcdefghijk', 'https://www.youtube.com/live/abcdefghijk']) {
+    assert.equal(youtubeId(u), 'abcdefghijk', u);
+    assert.ok(AP.youtubeEmbed(u).includes('/embed/abcdefghijk?'), u);
+  }
+  for (const u of ['https://www.youtube.com/@amritvelatrustlive', 'https://play.sikhnet.com/track/x', 'http://youtu.be/abcdefghijk']) {
+    assert.equal(youtubeId(u), '', u); assert.equal(AP.youtubeEmbed(u), '', u);
+  }
+});
+
+test('credit line names the reciter and the source (or the site)', () => {
+  assert.equal(creditLine(item()), 'Chardikala Jatha · SikhNet Play');
+  assert.equal(creditLine(item({ credit: '', url: 'https://www.sikhnet.com/x' })), 'Chardikala Jatha · sikhnet.com');
+});
+
+test('karaoke: word sync wins, then a recording whose line times fit, else follow along', () => {
+  const timed = item({ lineTimes: [0, 5, 9] });
+  assert.equal(karaokeMode(true, timed, 3), 'wordsync');
+  assert.equal(karaokeMode(false, timed, 3), 'timed');
+  assert.equal(karaokeMode(false, timed, 4), 'follow'); // another version of the bani: the times do not fit
+  assert.equal(karaokeMode(false, null, 3), 'follow');
+  assert.ok(timesFit([0, 1], 2) && !timesFit([], 0) && !timesFit([0], 2));
+});
+
+test('reading pace: words a minute, verse numbers not counted, a floor per line', () => {
+  assert.equal(wordCount('ਸੋਚੈ ਸੋਚਿ ਨ ਹੋਵਈ ਜੇ ਸੋਚੀ ਲਖ ਵਾਰ ॥ ੧ ॥'), 8);
+  assert.equal(lineMs('ਇਕ ਦੋ ਤਿੰਨ ਚਾਰ ਪੰਜ ਛੇ', 60), 6000);
+  assert.equal(lineMs('ਇਕ', 60), MIN_LINE_MS);
+  assert.equal(clampWpm(5), MIN_WPM); assert.equal(clampWpm(999), MAX_WPM); assert.equal(clampWpm(64), 60); assert.equal(clampWpm(NaN), DEFAULT_WPM);
+  const lines = ['ਇਕ ਦੋ ਤਿੰਨ ਚਾਰ', 'ਇਕ ਦੋ', 'ਇਕ ਦੋ ਤਿੰਨ ਚਾਰ ਪੰਜ ਛੇ'];
+  const s = paceSchedule(lines, 60);
+  assert.deepEqual(s, [0, 4000, 6000]);
+  assert.equal(totalMs(s, lines, 60, false), 12000);
+  assert.deepEqual(timedSchedule([0, 4.5, 9]), [0, 4500, 9000]);
+  assert.equal(totalMs([0, 4500], [], 60, true), 4500 + MIN_LINE_MS * 2);
+});
+
+test('lineAt and a speed change keep the same line lit', () => {
+  const s = [0, 4000, 6000];
+  assert.equal(lineAt(s, -1), -1); assert.equal(lineAt(s, 0), 0); assert.equal(lineAt(s, 3999), 0); assert.equal(lineAt(s, 4000), 1); assert.equal(lineAt(s, 99999), 2);
+  assert.equal(lineAt([], 100), -1);
+  const faster = [0, 2000, 3000];
+  const t = rescale(s, faster, 5000); // halfway through line 1
+  assert.equal(lineAt(faster, t), 1);
+  assert.equal(t, 2500);
+});
+
+test('wiring: switch off by default, Reader and bani screen use it, no audio is downloaded', () => {
+  assert.match(read('../content.tsx'), /feat_paath_audio: 'off'/);
+  const server = read('../../backend/server.js');
+  assert.match(server, /key: 'feat_paath_audio'/);
+  assert.doesNotMatch(server.match(/const MVP_ON = \[[^\]]*\]/)[0], /paath/);
+  const reader = read('../Reader.tsx');
+  assert.match(reader, /useFollowAlong\(baniId, lines, audio\.tracks\.length > 0\)/);
+  assert.match(reader, /<FollowBar fa=\{fa\} \/>/);
+  assert.match(read('../../app/bani/[id].tsx'), /<ListenPanel baniId=\{Number\(id\)\} \/>/);
+  assert.match(read('../../app/(tabs)/more.tsx'), /on\('paath_audio'\)/);
+  const app = read('./components.tsx') + read('./hooks.ts') + read('../../app/paath/index.tsx');
+  assert.match(read('./components.tsx'), /Linking\.openURL/);
+  assert.doesNotMatch(app, /expo-file-system|downloadAsync|createDownloadResumable|useAudioPlayer|expo-audio/);
+  assert.doesNotMatch(read('../../backend/paathaudio.js'), /require\(['"](https?|fs|child_process)['"]\)/);
+});
+
+let failed = 0;
+for (const [name, fn] of tests) {
+  try { fn(); console.log('ok  :', name); } catch (e) { failed++; console.error('FAIL:', name, '\n', e.message); }
+}
+if (failed) { console.error(`\n${failed} failed`); process.exit(1); }
+console.log(`\n${tests.length} paath audio tests passed`);

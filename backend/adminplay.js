@@ -44,6 +44,12 @@
   };
 
   const s = (v) => (v == null ? '' : String(v)).trim();
+  // A YouTube video link (watch?v=, youtu.be/, /live/, /embed/) -> YouTube's official embed, or '' for anything else.
+  // Same rule as youtubeId in src/paath/logic.ts.
+  function youtubeEmbed(url) {
+    const m = /^https:\/\/(?:www\.|m\.)?(?:youtube\.com\/(?:watch\?(?:[^#\s]*&)?v=|live\/|embed\/)|youtu\.be\/)([A-Za-z0-9_-]{11})(?:[?&#][^\s]*)?$/.exec(s(url));
+    return m ? `${EMBED}/${m[1]}?${COMMON}` : '';
+  }
   // {ang} and {ang4} in a written vyakhya link become the row's first Ang (as the app does for one Ang).
   const fillAng = (url, ang) => {
     const n = /^\d{1,4}$/.test(s(ang)) ? Number(ang) : 1;
@@ -85,6 +91,16 @@
         if (isDirectAudio(url)) return audio(url, base);
         return isPlayableUrl(url) ? out('link', { ...base, open: url, note: NOTE.page }) : out('none', { ...base, note: NOTE.badLink });
       }
+      case 'bani_audio': {
+        // Paath audio (backend/paathaudio.js): the official page or player. A direct audio file streams; a YouTube video
+        // shows in YouTube's own embed (nothing plays until its play button); any other page opens at the source.
+        const url = s(r.url), base = { title: s(r.title), by: s(r.artist), credit: s(r.credit) };
+        if (!url) return out('none', { ...base, note: NOTE.noLink });
+        if (isDirectAudio(url)) return audio(url, base);
+        const yt = youtubeEmbed(url);
+        if (yt) return out('embed', { ...base, embed: yt, open: url, note: NOTE.embed });
+        return isHttps(url) ? out('link', { ...base, open: url, note: NOTE.page }) : out('none', { ...base, note: NOTE.badLink });
+      }
       case 'amritvela': {
         const it = AMRITVELA.items.find((x) => x.id === r.id);
         return it ? out('embed', { embed: it.embed, open: AMRITVELA.channelUrl, title: `Amritvela Trust: ${it.title}`, by: 'AMRITVELA TRUST LIVE', credit: AMRITVELA.credit, live: true, note: NOTE.embed })
@@ -123,5 +139,5 @@
     return h ? `${h}:${String(m).padStart(2, '0')}:${x}` : `${m}:${x}`;
   }
 
-  return { isDirectAudio, isPlayableUrl, playInfo, playable, countPlayable, lineAt, showsLines, clock, fillAng, AMRITVELA, NOTE, LINE_HOLD_SECONDS };
+  return { isDirectAudio, isPlayableUrl, youtubeEmbed, playInfo, playable, countPlayable, lineAt, showsLines, clock, fillAng, AMRITVELA, NOTE, LINE_HOLD_SECONDS };
 }));

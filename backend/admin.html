@@ -421,6 +421,7 @@ const FEATURE_INFO = {
   feat_amritvela: 'Amritvela Trust: watch the trust\'s own YouTube channel (AMRITVELA TRUST LIVE) inside the app, in YouTube\'s official embedded player only. A Watch button loads it; it shows the live stream when there is one, otherwise the channel\'s latest videos, and says which. Nothing autoplays, and nothing is scraped, downloaded, stored or proxied. Open on YouTube and a small link to the trust\'s own Amritvela app stay. The owner is obtaining Amritvela Trust\'s permission: switch on once it is in writing (see docs/AUDIT-FOLLOWUP.md).',
   feat_radio: 'Radio: the stations in the Radio stations list, in groups (SGPC Gurbani radio, SikhNet channels, Live Gurdwara channels, Amritvela); hidden and needs-review rows are left out, and while the list has none of a SikhNet kind the built-in names show. A tap shows a short note, then opens the station\'s own page (SikhNet or SGPC) in the phone browser. The Amritvela row opens the in-app Amritvela screen instead, where the trust\'s YouTube channel plays in YouTube\'s official player (that row also needs feat_amritvela). Radio itself uses no stream address; nothing is streamed, embedded, proxied or stored on it. Before any in-app playback, get written permission and official stream addresses from SikhNet (see docs/AUDIT-FOLLOWUP.md).',
   feat_vyakhya: "Vyakhya: on every Nitnem bani and in the Guru Granth Sahib reader, a choice of Path only or Path with vyakhya (hear the bani, then its katha, one after the other). Audio katha comes first: a direct audio link streams in the app's own player (speaker picker, play next, resume, sleep timer); a page link opens the source's own player. Written vyakhya is only a small link to the source's own page for that Ang. A Vyakhya screen in More lists every bani and Ang range. Speaker and source are named on every item. Links only: no meanings of our own, no copied text, no audio downloaded, stored or proxied, nothing autoplays. The owner is asking each source for permission (see Vyakhya: sources and docs/AUDIT-FOLLOWUP.md); switch on once a granthi has checked the links.",
+  feat_paath_audio: 'Paath audio: on every bani, Listen opens the official player or page (SikhNet, Amritvela Trust, official channels) with the reciter and source named, and a Paath audio screen in More lists them in the same folders as the banis. Karaoke: where a Library recording has graded A or B word timings the existing word highlight is used; everywhere else Follow along moves a line highlight at a speed you choose (no audio needed), or by a recording\'s own line times started together with its player. Links only: no audio is downloaded, stored or proxied. Only rows approved in Paath audio show.',
   feat_feedback: 'Send feedback: a Send feedback item in More and a small link on each main screen, for granthi ji and reviewers to suggest changes. A category (Gurbani or text mistake, Kirtan or audio problem, Translation or meaning, Bug, Idea), a message of up to 1000 characters and an optional name or contact. The app adds only the screen, the app version and the phone language: no device identifiers, location or account details, and the internet address is not stored. Plain text only, rate limited. Read it in the Feedback inbox.',
   feat_familytree: 'Family tree: people, parents, children, spouses, contact notes and Punjabi relation names. Everything stays on the phone (no server, no account); backup files and the PDF are made on the phone. Switch on after a Punjabi speaker has checked the relation names.',
 };
@@ -561,7 +562,7 @@ async function afterSave(what) {
 // One player bar for the whole dashboard. The browser streams straight from the source (or YouTube's official embed):
 // nothing is downloaded, stored or proxied by our server, and nothing loads until Play is pressed (preload none).
 const AP = window.AdminPlay;
-const PLAY_KINDS = { radio: 'radio', kirtan: 'kirtan', vyakhya: 'vyakhya' };
+const PLAY_KINDS = { radio: 'radio', kirtan: 'kirtan', vyakhya: 'vyakhya', bani_audio: 'bani_audio' };
 const playOpts = () => ({ secure: location.protocol === 'https:' });
 const player = { key: '', info: null, row: null, audio: null, lines: null, lit: -2 };
 const playKey = (kind, id) => `${kind}:${id}`;
@@ -886,7 +887,7 @@ function affirmationExtra(app) {
 }
 
 const PREVIEW_EXTRAS = {
-  radio: audioExtra('radio'), kirtan: audioExtra('kirtan'), vyakhya: audioExtra('vyakhya'), library: audioExtra('library'),
+  radio: audioExtra('radio'), kirtan: audioExtra('kirtan'), vyakhya: audioExtra('vyakhya'), library: audioExtra('library'), bani_audio: audioExtra('bani_audio'),
   harmonium_exercises: harmoniumExtra, harmonium_melodies: harmoniumExtra,
   tv_lists: affirmationExtra('tv'), affirmations: affirmationExtra('phone'),
 };
@@ -1510,7 +1511,7 @@ function renderTable(flashId) {
         <button class="icon" data-down="${esc(r.id)}" aria-label="Move ${esc(r[cols[0].key])} down" ${canMove && i < n - 1 ? '' : 'disabled'}>↓</button></div></td>` : ''}
       ${pk ? `<td style="width:1%">${playBtn(pk, r, infos.get(r.id))}${AP.playable(infos.get(r.id)) ? '' : `<div><span class="badge" title="${esc(infos.get(r.id).note)}">${infos.get(r.id).mode === 'link' ? 'Opens source' : 'No audio'}</span></div>`}</td>` : ''}
       ${cols.map((c) => `<td><div class="cell" title="${esc(r[c.key])}">${esc(r[c.key]) || '<span class="hint">—</span>'}</div></td>`).join('')}
-      <td class="act"><div class="wrap"><button class="sm" data-pv="${esc(r.id)}" aria-label="Preview ${esc(r[cols[0].key])}">Preview</button><button class="sm" data-e="${esc(r.id)}">Edit</button><button class="sm danger" data-d="${esc(r.id)}">Delete</button></div></td></tr>`).join('')
+      <td class="act"><div class="wrap">${k === 'bani_audio' ? approveBtn(r) : ''}<button class="sm" data-pv="${esc(r.id)}" aria-label="Preview ${esc(r[cols[0].key])}">Preview</button><button class="sm" data-e="${esc(r.id)}">Edit</button><button class="sm danger" data-d="${esc(r.id)}">Delete</button></div></td></tr>`).join('')
       : `<tr><td colspan="${cols.length + (orderable ? 2 : 1) + (pk ? 1 : 0)}"><div class="empty">${view.noAudio && !view.q.trim() ? 'Every item here has something to play.' : `No items match${view.q.trim() ? ` “${esc(view.q)}”` : ' these filters'}.`}</div></td></tr>`}
     </tbody></table>${all.length > rows.length ? `<div style="padding:12px;text-align:center"><button id="more">Show ${Math.min(PAGE_ROWS, all.length - rows.length)} more (${all.length - rows.length} not shown)</button></div>` : ''}`;
   const more = $('#more'); if (more) more.onclick = () => { view.shown += PAGE_ROWS; renderTable(); };
@@ -1523,8 +1524,19 @@ function renderTable(flashId) {
   $$('[data-e]').forEach((b) => b.onclick = () => openForm(def, view.rows.find((r) => r.id === b.dataset.e)));
   $$('#tbl [data-pv]').forEach((b) => b.onclick = () => openPreview(k, view.rows.find((r) => r.id === b.dataset.pv)));
   $$('[data-d]').forEach((b) => b.onclick = () => removeRow(b.dataset.d));
+  $$('#tbl [data-approve]').forEach((b) => b.onclick = () => toggleApprove(b.dataset.approve));
   $$('[data-up]').forEach((b) => b.onclick = () => move(b.dataset.up, -1));
   $$('[data-down]').forEach((b) => b.onclick = () => move(b.dataset.down, 1));
+}
+// Paath audio: the Approve toggle. Approved rows reach the app; pending ones stay here. It saves the same row with the
+// other permission (the server checks it like any edit).
+const approveBtn = (r) => { const on = r.permission === 'approved'; return `<button class="sm${on ? ' on' : ''}" data-approve="${esc(r.id)}" role="switch" aria-checked="${on}" aria-label="Approved for the app: ${esc(r.title)}" title="${on ? 'Approved: shown in the app. Press to set it back to pending.' : 'Pending: not shown in the app. Press once the owner has the permission.'}">${on ? '&#10003; Approved' : 'Approve'}</button>`; };
+async function toggleApprove(id) {
+  const row = view.rows.find((r) => r.id === id); if (!row) return;
+  const next = { ...row, permission: row.permission === 'approved' ? 'pending' : 'approved' };
+  if (next.permission === 'approved' && !(await ask('Approve for the app?', `<p><b>${esc(row.title)}</b> (${esc(row.artist)}) will show in the app as a Listen link to <b>${esc(row.url)}</b>, credited to ${esc(row.credit)}.</p><p>Approve only once the owner has the permission, and note it in the permission note.</p>`, 'Approve'))) return;
+  try { const saved = await api('PUT', `/admin/${current}/${encodeURIComponent(id)}`, next); view.rows = view.rows.map((r) => (r.id === id ? saved : r)); renderTable(id); afterSave(next.permission === 'approved' ? 'Approved' : 'Set to pending'); }
+  catch (e) { toastErr(e); }
 }
 async function removeRow(id) {
   const def = schema.collections[current], row = view.rows.find((r) => r.id === id);

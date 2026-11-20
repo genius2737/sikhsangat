@@ -10,6 +10,7 @@
 //              /api/account/... (Save my progress online: sign up, sign in, sync, download, delete; see backend/accounts.js)
 //              GET /api/tv_lists (the TV app's own lists), /api/tv/:code/... (Send to TV copies; see backend/tvsync.js)
 //              GET|POST /api/feedback (Send feedback, feat_feedback; see backend/feedback.js)
+//              GET /api/bani_audio (Paath audio, feat_paath_audio: approved links to official players only; see backend/paathaudio.js)
 // Admin API:   POST /api/admin/login, POST /api/admin/logout-all, GET /api/admin/schema, GET /api/admin/stats,
 //              GET /api/admin/library, PUT /api/admin/library (one switch or licence note),
 //              GET /api/admin/library/tracks (Play / Preview: every track, a page at a time), GET /api/admin/library/track/:id/lines,
@@ -35,6 +36,7 @@ const artists = require('./artists');
 const tvsync = require('./tvsync');
 const babyNames = require('./names');
 const feedback = require('./feedback');
+const paathaudio = require('./paathaudio');
 const listen = require('./listenseed');
 
 const PORT = Number(process.env.PORT || 4000);
@@ -215,13 +217,17 @@ const SCHEMA = {
   // TV app (tv/): its own lists, separate from the phone's Subliminal Affirmation. Not sent in /api/content.
   // private: the dashboard reads every row (hidden ones too) from /api/admin/tv_lists; the TV reads the shown ones.
   tv_lists: { label: 'TV: affirmation lists', private: true, notice: tvsync.TV_LIST_NOTICE, check: tvsync.checkTvList, fields: tvsync.TV_LIST_FIELDS },
+  // Paath audio (feat_paath_audio): links to each bani's official player, with credit. private: the dashboard reads
+  // every row (pending ones and permission notes too) from /api/admin/bani_audio; the app gets approved rows only.
+  bani_audio: { label: 'Paath audio', private: true, notice: paathaudio.NOTICE, columns: ['title', 'artist', 'baniId', 'permission'],
+    filters: [{ key: 'permission', label: 'Permission', options: paathaudio.PERMISSIONS }], fields: paathaudio.FIELDS },
   announcements: { label: 'Announcements', fields: [
     { key: 'title', label: 'Title', type: 'text', required: true },
     { key: 'body', label: 'Message', type: 'textarea' },
     { key: 'active', label: 'Show in app?', type: 'select', options: ['yes', 'no'] } ] },
 };
 // Collections whose order the admin can change (the app shows them in stored order).
-const ORDERABLE = ['gurus', 'radio', 'kirtan', 'harmonium_exercises', 'harmonium_melodies', 'tv_lists'];
+const ORDERABLE = ['gurus', 'radio', 'kirtan', 'harmonium_exercises', 'harmonium_melodies', 'tv_lists', 'bani_audio'];
 // Collections the phone app never receives in /api/content (the TV app reads tv_lists on its own; names come paged from
 // /api/names; the calendar, a few hundred dated rows, comes from /api/events).
 const NOT_IN_CONTENT = ['tv_lists', 'names', 'events'];
@@ -229,7 +235,7 @@ const NOT_IN_CONTENT = ['tv_lists', 'names', 'events'];
 const COLLECTION_FEATURE = { sakhis: 'feat_sakhis', gurus: 'feat_gurus', radio: 'feat_listen', kirtan: 'feat_listen', events: 'feat_calendar', names: 'feat_names',
   learn_words: 'feat_games', learn_sentences: 'feat_games', learn_passages: 'feat_games',
   harmonium_lessons: 'feat_harmonium', harmonium_exercises: 'feat_harmonium', harmonium_melodies: 'feat_harmonium',
-  vyakhya: 'feat_vyakhya', sources: 'feat_vyakhya' };
+  vyakhya: 'feat_vyakhya', sources: 'feat_vyakhya', bani_audio: 'feat_paath_audio' };
 
 // ---------- storage ----------
 const file = (c) => path.join(DATA_DIR, c + '.json');
@@ -280,6 +286,7 @@ const CONFIG_FIELDS = [
   { key: 'feat_radio', label: 'Feature: Radio (SikhNet, Gurdwara and SGPC channels, opened on their own websites)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_vyakhya', label: 'Feature: Vyakhya (katha of each bani and Ang, linked from its source)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_feedback', label: 'Feature: Send feedback (granthi ji and reviewers suggest changes)', type: 'select', options: ['on', 'off'] },
+  { key: 'feat_paath_audio', label: 'Feature: Paath audio (Listen on the official player, and Follow along on every bani)', type: 'select', options: ['on', 'off'] },
 ];
 // MVP: only these features are on by default. Each other feature is enabled when its branch is merged.
 const MVP_ON = ['feat_hukamnama', 'feat_nitnem', 'feat_simran', 'feat_sakhis', 'feat_sggs', 'feat_gurus', 'feat_gurdwaras', 'feat_names'];
@@ -513,6 +520,7 @@ function publicRows(c) {
   if (c === 'vyakhya') return vyakhyaView().items;
   if (c === 'sources') return vyakhyaView().sources;
   if (c === 'tv_lists') return tvsync.tvListsView(load(c));
+  if (c === 'bani_audio') return paathaudio.publicView(load(c)); // approved only, no permission notes
   if (c === 'radio' || c === 'kirtan') return listen.publicView(load(c));
   return load(c);
 }

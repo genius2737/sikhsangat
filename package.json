@@ -57,6 +57,7 @@
     "test:feedback": "node backend/feedback.test.js && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/feedback/logic.test.mjs",
     "test:tv": "node backend/tvsync.test.js && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON tv/tests/logic.test.mjs && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON tv/tests/phone.test.mjs && node tv/tests/browser.test.mjs",
     "test:tv-android": "node tv-android/tests/bridge.test.mjs",
+    "test:paath": "node backend/paathaudio.test.js && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/paath/logic.test.mjs",
     "tv:lists": "node tv/scripts/make-lists.js"
   },
   "dependencies": {

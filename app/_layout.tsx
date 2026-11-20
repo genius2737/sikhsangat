@@ -48,6 +48,7 @@ function Shell() {
         <Stack.Screen name="radio" options={{ title: 'Radio' }} />
         <Stack.Screen name="feedback" options={{ title: 'Send feedback' }} />
         <Stack.Screen name="vyakhya/index" options={{ title: 'Vyakhya' }} />
+        <Stack.Screen name="paath/index" options={{ title: 'Paath audio' }} />
         <Stack.Screen name="vyakhya/topic" options={{ title: 'Vyakhya' }} />
         <Stack.Screen name="favorites" options={{ title: 'Saved' }} />
         <Stack.Screen name="calendar" options={{ title: 'Calendar' }} />

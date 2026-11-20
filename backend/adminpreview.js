@@ -387,6 +387,14 @@
       case 'sources':
         return `<div class="pv-body"><h2 class="pv-title">${esc(r.name)}</h2><p class="pv-meta">${esc(r.kind)}</p>${r.url ? `<p class="pv-mute">${esc(r.url)}</p>` : ''}
           <p class="pv-mute">The app names this source on every katha link from it. Permission notes stay in the dashboard.</p>${s(r.hidden) === 'yes' ? hidden('Hidden: its links are left out of the app.') : ''}</div>`;
+      case 'bani_audio': {
+        const n = s(r.lineTimes).split(/[\s,;]+/).filter(Boolean).length;
+        return `<div class="pv-body"><div class="pv-over ink">PAATH AUDIO · BANI ${esc(r.baniId)}${r.language ? ` · ${esc(s(r.language).toUpperCase())}` : ''}</div>
+          <h2 class="pv-title">${esc(r.title)}</h2><p class="pv-meta">${esc(r.artist)}</p>${r.credit ? `<p class="pv-mute">${esc(r.credit)}</p>` : ''}
+          <p class="pv-mute">Listen opens the official page: ${esc(r.url)}</p>
+          <p class="pv-mute">${n ? `${n} line times: Follow along can use this recording's timing.` : 'No line times: Follow along uses a reading speed.'}</p>
+          ${s(r.permission) === 'approved' ? '' : hidden('Pending: not shown in the app until it is approved.')}</div>`;
+      }
       case 'radio':
       case 'kirtan': {
         const radio = kind === 'radio', gm = s(radio ? r.name_gurmukhi : r.title_gurmukhi);
@@ -457,6 +465,8 @@
       works: ['Path only or Path with vyakhya on every bani', 'Direct audio plays in the app; page links open the source', 'Speaker and source named on every item'] },
     { flag: 'feat_feedback', open: 'feedback', feedback: true, api: { url: '/api/feedback', count: (j) => ((j && j.categories) || []).length }, offStatus: 404,
       works: ['Send feedback in More and a small link on each main screen', 'Five categories, up to 1000 characters, optional name or contact', 'Read and sort it in the Feedback inbox here'] },
+    { flag: 'feat_paath_audio', open: 'paath', counts: ['bani_audio'], api: { url: '/api/bani_audio', count: arr },
+      works: ['Listen on every bani opens the official player, with credit', 'Follow along at an adjustable speed, or word sync where a graded timing exists', 'Paath audio in More, in the same folders as the banis'] },
     { flag: 'tv_lists', open: '', tv: true, counts: ['tv_lists'], api: { url: '/api/tv_lists', count: (j) => ((j && j.lists) || (Array.isArray(j) ? j : [])).length },
       works: ['The TV app reads the shown lists', 'Words flash softly, at most 3 a second', 'Send to TV from the phone'] },
   ];
