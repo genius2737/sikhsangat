@@ -1,15 +1,21 @@
-// The two playing screens (a piece, and free play) share this: content that scrolls above, the keyboard docked
-// along the bottom so it never scrolls away under a finger, and a sideways layout with more keys and no header.
-import React, { useCallback, useRef } from 'react';
-import { ScrollView, useWindowDimensions, View } from 'react-native';
-import { Stack } from 'expo-router';
+// The playing screens (a piece, free play, a lesson step, practice what I missed) share this. They open sideways:
+// a small bar along the top (Back, the title, Settings), the settings and lesson panel under it (Settings hides it to
+// give the keys all the room), and the key row across the whole width between the notches, each key at least
+// 44 points wide. The layout maths is in landscape.ts; the orientation lock in orientation.ts (web: orientation.web.ts).
+// Upright (the web version before the phone is turned, or if a lock fails) the old layout is kept: content that
+// scrolls above and the keyboard docked along the bottom.
+import React, { useCallback, useRef, useState } from 'react';
+import { Pressable, ScrollView, Text, useWindowDimensions, View } from 'react-native';
+import { router, Stack } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { useTheme } from '@/ui';
+import { Ionicons } from '@expo/vector-icons';
+import { Button, MIN_TOUCH, radius, type, useTheme } from '@/ui';
 import * as audio from './audio';
-import { useLandscapeAllowed } from './components';
 import { useFeel, useHarmonium, useInstrument } from './hooks';
 import { Keyboard } from './Keyboard';
+import { BAR_H, GUTTER, landscapeLayout } from './landscape';
 import { midiOf } from './logic';
+import { useSideways } from './orientation';
 
 // Key presses to sound: remembers which pitch each key started, so a Sa change mid-note still stops the right one.
 export function useKeySound() {
@@ -36,26 +42,92 @@ export function PlayingScreen({ title, children, lit, onDown, onUp }: {
   title: string; children: React.ReactNode; lit?: number[]; onDown: (k: number) => void; onUp: (k: number) => void;
 }) {
   useInstrument();
-  useLandscapeAllowed();
+  const side = useSideways();
   const t = useTheme();
   const { state } = useHarmonium();
   const { x, f } = useFeel();
   const { width, height } = useWindowDimensions();
   const insets = useSafeAreaInsets();
+  const [panel, setPanel] = useState(true);
   const wide = width > height;
-  const keyH = wide ? Math.max(120, Math.min(f.keyH, Math.round(height * 0.48))) : f.keyH;
+  const focus = lit && lit.length ? lit[0] : null;
+  const s = Math.min(x.textScale, 1.3);
+
+  if (!wide) {
+    return (
+      <View style={{ flex: 1, backgroundColor: t.bg }}>
+        <Stack.Screen options={{ title, headerShown: true }} />
+        <ScrollView style={{ flex: 1 }} contentContainerStyle={{ padding: 16, paddingLeft: 16 + insets.left, paddingRight: 16 + insets.right }}>
+          {children}
+        </ScrollView>
+        <View style={{ paddingHorizontal: 8 + Math.max(insets.left, insets.right), paddingTop: 8, paddingBottom: 8 + insets.bottom, borderTopWidth: 1, borderColor: t.line, backgroundColor: t.bg }}>
+          <Keyboard
+            whiteW={f.whiteW} keyH={f.keyH} labels={state.settings.labels} shift={state.settings.shift}
+            lit={lit} focus={focus} highContrast={f.highContrast} textScale={x.textScale}
+            onDown={onDown} onUp={onUp}
+          />
+        </View>
+        {side.overlay ? <TurnOverlay onTurn={side.turn} onUpright={side.dismiss} textScale={s} /> : null}
+      </View>
+    );
+  }
+
+  const L = landscapeLayout({ width, height, insets, minWhite: f.whiteW, panel });
+  const barBtn = (icon: React.ComponentProps<typeof Ionicons>['name'], label: string, a11y: string, onPress: () => void, expanded?: boolean) => (
+    <Pressable
+      onPress={onPress} accessibilityRole="button" accessibilityLabel={a11y}
+      accessibilityState={expanded == null ? undefined : { expanded }} hitSlop={4}
+      style={({ pressed }) => ({ minWidth: MIN_TOUCH, height: MIN_TOUCH, paddingHorizontal: label ? 12 : 0, borderRadius: radius.pill, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, borderWidth: f.highContrast ? 2 : 1, borderColor: expanded ? t.ink : t.line, backgroundColor: expanded ? t.sand : t.card, opacity: pressed ? 0.8 : 1 })}
+    >
+      <Ionicons name={icon} size={20} color={t.ink} />
+      {label ? <Text style={[type.label, { color: t.ink, fontSize: 14 * s }]}>{label}</Text> : null}
+    </Pressable>
+  );
   return (
     <View style={{ flex: 1, backgroundColor: t.bg }}>
-      <Stack.Screen options={{ title, headerShown: !wide }} />
-      <ScrollView style={{ flex: 1 }} contentContainerStyle={{ padding: 16, paddingTop: wide ? insets.top + 8 : 16, paddingLeft: 16 + insets.left, paddingRight: 16 + insets.right }}>
-        {children}
-      </ScrollView>
-      <View style={{ paddingHorizontal: 8 + Math.max(insets.left, insets.right), paddingTop: 8, paddingBottom: 8 + insets.bottom, borderTopWidth: 1, borderColor: t.line, backgroundColor: t.bg }}>
+      <Stack.Screen options={{ title, headerShown: false }} />
+      <View style={{ height: BAR_H + insets.top, paddingTop: insets.top, paddingLeft: GUTTER + insets.left, paddingRight: GUTTER + insets.right, paddingBottom: BAR_H - MIN_TOUCH, flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+        {barBtn('arrow-back', '', 'Back', goBack)}
+        <Text accessibilityRole="header" numberOfLines={1} style={[type.heading, { flex: 1, color: t.ink, fontSize: 17 * s }]}>{title}</Text>
+        {barBtn('options-outline', 'Settings', panel ? 'Hide settings and lesson' : 'Show settings and lesson', () => setPanel((p) => !p), panel)}
+      </View>
+      {panel ? (
+        <ScrollView style={{ height: L.panelH, flexGrow: 0 }} contentContainerStyle={{ paddingVertical: 4, paddingLeft: 16 + insets.left, paddingRight: 16 + insets.right }}>
+          {children}
+        </ScrollView>
+      ) : null}
+      <View style={{ flex: 1, justifyContent: 'flex-end', paddingTop: GUTTER, paddingLeft: L.padLeft, paddingRight: L.padRight, paddingBottom: GUTTER + insets.bottom, borderTopWidth: panel ? 1 : 0, borderColor: t.line }}>
         <Keyboard
-          whiteW={f.whiteW} keyH={keyH} labels={state.settings.labels} shift={state.settings.shift}
-          lit={lit} focus={lit && lit.length ? lit[0] : null} highContrast={f.highContrast} textScale={x.textScale} compact={wide}
+          whiteW={L.whiteW} keyH={L.keyH} labels={state.settings.labels} shift={state.settings.shift}
+          lit={lit} focus={focus} highContrast={f.highContrast} textScale={x.textScale} compact strip={!L.fitsAll}
           onDown={onDown} onUp={onUp}
         />
+      </View>
+    </View>
+  );
+}
+
+// A link opened straight onto a playing screen has nothing to go back to, so it goes to the Harmonium home.
+function goBack() {
+  if (router.canGoBack()) router.back();
+  else router.replace('/harmonium');
+}
+
+// Web only, while the phone is upright: asks the person to turn it. Covers the keys on purpose (they are cramped
+// upright) but always offers a way on: full screen where the browser can lock, play upright, or go back.
+function TurnOverlay({ onTurn, onUpright, textScale }: { onTurn?: () => void; onUpright: () => void; textScale: number }) {
+  const t = useTheme();
+  return (
+    <View accessibilityViewIsModal style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: t.bg, alignItems: 'center', justifyContent: 'center', padding: 24, gap: 14 }}>
+      <Ionicons name="phone-landscape-outline" size={64} color={t.ink} />
+      <Text accessibilityRole="header" style={[type.title, { color: t.ink, fontSize: 24 * textScale, textAlign: 'center' }]}>Turn your phone sideways</Text>
+      <Text style={[type.body, { color: t.sub, fontSize: 16 * textScale, lineHeight: 23 * textScale, textAlign: 'center', maxWidth: 420 }]}>
+        The harmonium plays sideways, so every key is wide enough to press. If it does not turn, check that rotation is not locked on your phone.
+      </Text>
+      <View style={{ gap: 10, alignSelf: 'stretch', maxWidth: 420, width: '100%', marginTop: 6 }}>
+        {onTurn ? <Button title="Full screen, sideways" icon="expand-outline" onPress={onTurn} /> : null}
+        <Button title="Play upright anyway" tone="ghost" onPress={onUpright} />
+        <Button title="Back" tone="ghost" icon="arrow-back" onPress={goBack} />
       </View>
     </View>
   );

@@ -1,0 +1,164 @@
+// Tests for src/harmonium/landscape.ts. Run: npm run test:harmonium-landscape (Node 22.18+)
+import assert from 'node:assert/strict';
+import {
+  BAR_H, BLACK_RATIO, GUTTER, MAX_KEY_H, MAX_WHITE, MIN_KEY, MIN_KEY_H, MIN_WHITE, STRIP_H, WHITE_KEYS,
+  createOrientationLock, landscapeLayout, needsTurnOverlay,
+} from './landscape.ts';
+import { BLACK_RATIO as LOGIC_RATIO, KEY_COUNT, isBlack, keyAt, keyboardLayout } from './logic.ts';
+
+let n = 0;
+const tests = [];
+const test = (name, fn) => tests.push([name, fn]);
+const none = { top: 0, bottom: 0, left: 0, right: 0 };
+// An iPhone on its side: 844 x 390 with the notch on the left and the home bar below.
+const iphone = { width: 844, height: 390, insets: { top: 0, bottom: 21, left: 47, right: 47 } };
+
+test('the numbers agree with the keyboard in logic.ts and the 44 pt minimum', () => {
+  assert.equal(WHITE_KEYS, Array.from({ length: KEY_COUNT }, (_, k) => k).filter((k) => !isBlack(k)).length);
+  assert.equal(BLACK_RATIO, LOGIC_RATIO);
+  assert.equal(MIN_KEY, 44);
+  assert.ok(MIN_WHITE * BLACK_RATIO >= MIN_KEY, 'black keys at the narrowest white key are still 44 wide');
+  assert.ok((MIN_WHITE - 1) * BLACK_RATIO < MIN_KEY, 'and it is the narrowest such key');
+});
+
+test('phone on its side: every key at least 44 wide, whole keys only, the row fills the width between the notches', () => {
+  const L = landscapeLayout({ ...iphone, minWhite: 64, panel: true });
+  const avail = iphone.width - 2 * GUTTER - 47 - 47;
+  assert.ok(L.whiteW >= MIN_WHITE && L.blackW >= MIN_KEY);
+  assert.equal(L.visibleWhites, Math.floor(avail / 64));
+  assert.equal(L.fitsAll, false);
+  assert.ok(L.keysW <= avail && avail - L.keysW < L.visibleWhites, 'leftover is less than a point per key');
+  assert.ok(L.padLeft >= GUTTER + 47 && L.padRight >= GUTTER + 47, 'never under the notch');
+  assert.equal(L.padLeft + L.keysW + L.padRight, iphone.width);
+  assert.ok(Math.abs(L.padLeft - L.padRight) <= 1, 'centred');
+});
+
+test('wide screen: all 22 white keys show, no strip needed, keys never wider than the cap', () => {
+  const L = landscapeLayout({ width: 1600, height: 900, insets: none, minWhite: 64, panel: true });
+  assert.equal(L.fitsAll, true);
+  assert.equal(L.visibleWhites, WHITE_KEYS);
+  assert.equal(L.whiteW, Math.floor((1600 - 2 * GUTTER) / WHITE_KEYS));
+  assert.equal(L.keysW, WHITE_KEYS * L.whiteW);
+  const huge = landscapeLayout({ width: 4000, height: 1200, insets: none, minWhite: 64, panel: false });
+  assert.equal(huge.whiteW, MAX_WHITE);
+  assert.equal(huge.padLeft + huge.keysW + huge.padRight, 4000);
+});
+
+test('a learner with big keys (seniors: 86) keeps them; fewer keys show instead', () => {
+  const L = landscapeLayout({ ...iphone, minWhite: 86, panel: false });
+  assert.ok(L.whiteW >= 86);
+  assert.equal(L.visibleWhites, Math.floor((844 - 16 - 94) / 86));
+  const small = landscapeLayout({ ...iphone, minWhite: 20, panel: false });
+  assert.ok(small.whiteW >= MIN_WHITE, 'a too-small size is raised to the 44 pt minimum');
+});
+
+test('heights: bar, keys, strip, panel and the home bar add up to the screen; closing Settings gives the keys the room', () => {
+  const open = landscapeLayout({ ...iphone, minWhite: 64, panel: true });
+  const closed = landscapeLayout({ ...iphone, minWhite: 64, panel: false });
+  const room = 390 - BAR_H - STRIP_H - 2 * GUTTER - 21;
+  assert.equal(closed.keyH, room);
+  assert.equal(closed.panelH, 0);
+  assert.equal(open.keyH + open.panelH, room);
+  assert.ok(open.keyH >= MIN_KEY_H && open.keyH > open.panelH, 'keys keep most of the room');
+  assert.ok(closed.keyH > open.keyH);
+  const tablet = landscapeLayout({ width: 1366, height: 1024, insets: none, minWhite: 64, panel: false });
+  assert.equal(tablet.keyH, MAX_KEY_H, 'keys stop growing on a tall screen');
+  const tiny = landscapeLayout({ width: 568, height: 200, insets: none, minWhite: 64, panel: true });
+  assert.ok(tiny.keyH > 0 && tiny.keyH + tiny.panelH <= 200 - BAR_H, 'a very short screen still fits');
+});
+
+test('the keys the layout gives are playable: every touch in view lands on a key', () => {
+  const L = landscapeLayout({ ...iphone, minWhite: 64, panel: false });
+  const K = keyboardLayout(L.whiteW, L.keyH);
+  assert.equal(K.width, WHITE_KEYS * L.whiteW);
+  for (const r of K.keys) assert.ok(r.w >= MIN_KEY, `key ${r.key} is ${r.w} wide`);
+  for (let x = 0; x < L.keysW; x += 7) for (let y = 0; y <= L.keyH; y += 13) assert.notEqual(keyAt(K, x, y), null, `${x},${y}`);
+});
+
+test('the web version asks to turn the phone only while it is upright and not dismissed', () => {
+  assert.equal(needsTurnOverlay({ web: true, width: 390, height: 844, dismissed: false }), true);
+  assert.equal(needsTurnOverlay({ web: true, width: 844, height: 390, dismissed: false }), false);
+  assert.equal(needsTurnOverlay({ web: true, width: 390, height: 844, dismissed: true }), false);
+  assert.equal(needsTurnOverlay({ web: false, width: 390, height: 844, dismissed: false }), false);
+});
+
+// ---------- the orientation lock ----------
+const driver = (fail = {}) => {
+  const calls = [];
+  return {
+    calls,
+    landscape: () => { calls.push('landscape'); return fail.landscape ? Promise.reject(new Error('no')) : Promise.resolve(); },
+    normal: () => { calls.push('normal'); if (fail.throws) throw new Error('sync'); return fail.normal ? Promise.reject(new Error('no')) : Promise.resolve(); },
+  };
+};
+
+test('lock: landscape while a playing screen holds it, upright again when it lets go (twice is harmless)', async () => {
+  const d = driver();
+  const lock = createOrientationLock(d);
+  const release = lock.hold();
+  await lock.settled();
+  assert.equal(lock.state, 'landscape');
+  release(); release();
+  await lock.settled();
+  assert.equal(lock.state, 'normal');
+  assert.equal(lock.holders, 0);
+  assert.deepEqual(d.calls, ['landscape', 'normal']);
+});
+
+test('lock: going from one playing screen to the next stays sideways until the last one leaves', async () => {
+  const d = driver();
+  const lock = createOrientationLock(d);
+  const a = lock.hold(), b = lock.hold();
+  a();
+  await lock.settled();
+  assert.equal(lock.state, 'landscape');
+  b();
+  await lock.settled();
+  assert.equal(lock.state, 'normal');
+  assert.deepEqual(d.calls, ['landscape', 'normal']);
+});
+
+test('lock: the app going to the background lets go, coming back locks again', async () => {
+  const d = driver();
+  const lock = createOrientationLock(d);
+  const release = lock.hold();
+  lock.setBackground(true);
+  await lock.settled();
+  assert.equal(lock.state, 'normal');
+  lock.setBackground(false);
+  await lock.settled();
+  assert.equal(lock.state, 'landscape');
+  release();
+  lock.setBackground(true); lock.setBackground(false);
+  await lock.settled();
+  assert.equal(lock.state, 'normal', 'nothing held: coming back stays upright');
+  assert.deepEqual(d.calls, ['landscape', 'normal', 'landscape', 'normal']);
+});
+
+test('lock: a failed landscape call falls back to upright; failing or throwing calls never break the chain', async () => {
+  const d = driver({ landscape: true });
+  const lock = createOrientationLock(d);
+  const release = lock.hold();
+  await lock.settled();
+  assert.equal(lock.state, 'normal');
+  assert.deepEqual(d.calls, ['landscape', 'normal']);
+  release();
+  const t = driver({ throws: true });
+  const lock2 = createOrientationLock(t);
+  const r2 = lock2.hold();
+  await lock2.settled();
+  r2();
+  await lock2.settled();
+  assert.equal(lock2.state, 'normal');
+  const r3 = lock2.hold();
+  await lock2.settled();
+  assert.equal(lock2.state, 'landscape', 'still works after a throw');
+  await lock2.reset();
+  assert.equal(lock2.state, 'normal');
+  assert.equal(lock2.holders, 0);
+  r3();
+  assert.equal(lock2.holders, 0, 'a release after reset does not go below zero');
+});
+
+for (const [name, fn] of tests) { await fn(); n++; console.log('ok  :', name); }
+console.log(`\n${n} harmonium landscape tests passed`);

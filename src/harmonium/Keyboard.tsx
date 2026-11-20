@@ -3,7 +3,7 @@
 // With a screen reader on, every key is its own button instead (double tap plays it), since that is how
 // VoiceOver and TalkBack users play.
 import React, { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { GestureResponderEvent, LayoutChangeEvent, Pressable, ScrollView, Text, View } from 'react-native';
+import { GestureResponderEvent, LayoutChangeEvent, Platform, Pressable, ScrollView, Text, View, ViewStyle } from 'react-native';
 import { fonts, MIN_TOUCH, radius, type, useTheme } from '@/ui';
 import { useScreenReader } from '@/learn/hooks';
 import { isBlack, KEY_COUNT, keyAt, keyboardLayout, keyLabel, keyName, keyX, Labels, MIDDLE_SA, type KeyRect } from './logic';
@@ -23,11 +23,12 @@ type Props = {
   highContrast?: boolean;
   textScale?: number;
   compact?: boolean; // landscape: no octave buttons (the strip still moves along the keys)
+  strip?: boolean; // the strip under the keys; off when every key is already in view
   onDown: (key: number) => void;
   onUp: (key: number) => void;
 };
 
-export function Keyboard({ whiteW, keyH, labels, shift, lit = [], focus = null, highContrast, textScale = 1, compact, onDown, onUp }: Props) {
+export function Keyboard({ whiteW, keyH, labels, shift, lit = [], focus = null, highContrast, textScale = 1, compact, strip = true, onDown, onUp }: Props) {
   const t = useTheme();
   const sr = useScreenReader();
   const layout = useMemo(() => keyboardLayout(whiteW, keyH), [whiteW, keyH]);
@@ -109,7 +110,7 @@ export function Keyboard({ whiteW, keyH, labels, shift, lit = [], focus = null, 
         style={{ borderRadius: radius.chip, backgroundColor: KEY_COLORS.black }}
       >
         <View
-          style={{ width: layout.width, height: keyH }}
+          style={[{ width: layout.width, height: keyH }, NO_BROWSER_GESTURES]}
           {...(sr ? {} : {
             onStartShouldSetResponder: () => true,
             onMoveShouldSetResponder: () => true,
@@ -128,7 +129,7 @@ export function Keyboard({ whiteW, keyH, labels, shift, lit = [], focus = null, 
           {keys(true)}
         </View>
       </ScrollView>
-      <Strip width={viewW} total={layout.width} x={x} onGo={go} whiteW={whiteW} lit={lit} />
+      {strip ? <Strip width={viewW} total={layout.width} x={x} onGo={go} whiteW={whiteW} lit={lit} /> : null}
       {compact ? null : <View style={{ flexDirection: 'row', gap: 8, marginTop: 8 }}>
         {([['Low', 0], ['Middle', 12], ['High', 24]] as const).map(([label, k]) => {
           const at = keyX(layout, k);
@@ -150,6 +151,9 @@ export function Keyboard({ whiteW, keyH, labels, shift, lit = [], focus = null, 
     </View>
   );
 }
+
+// Web: the browser must not scroll, zoom or select text while fingers are on the keys.
+const NO_BROWSER_GESTURES = (Platform.OS === 'web' ? { touchAction: 'none', userSelect: 'none' } : {}) as ViewStyle;
 
 const Key = memo(function Key({ r, labels, shift, down, lit, highContrast, textScale, sr, onTap }: {
   r: KeyRect; labels: Labels; shift: number; down: boolean; lit: boolean; highContrast: boolean; textScale: number; sr: boolean; onTap: (k: number) => void;

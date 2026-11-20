@@ -1,7 +1,5 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Platform, Pressable, Text, View } from 'react-native';
-import { useFocusEffect } from 'expo-router';
-import * as ScreenOrientation from 'expo-screen-orientation';
+import React, { useEffect, useRef, useState } from 'react';
+import { Pressable, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Card, MIN_TOUCH, P, Pill, radius, Screen, type, useTheme } from '@/ui';
 import { useContent } from '@/content';
@@ -22,15 +20,6 @@ export function HarmoniumGate({ children }: { children: React.ReactNode }) {
       <Card><P>Learn Harmonium is not switched on yet.</P></Card>
     </Screen>
   );
-}
-
-// The playing screens may turn sideways (more keys fit); the rest of the app stays upright.
-export function useLandscapeAllowed() {
-  useFocusEffect(useCallback(() => {
-    if (Platform.OS === 'web') return undefined;
-    ScreenOrientation.unlockAsync().catch(() => {});
-    return () => { ScreenOrientation.lockAsync(ScreenOrientation.OrientationLock.PORTRAIT_UP).catch(() => {}); };
-  }, []));
 }
 
 const scaled = (x: Experience, n: number) => n * Math.min(x.textScale, 1.35);

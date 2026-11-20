@@ -86,7 +86,7 @@ function Shell() {
 export default function Root() {
   const [loaded, error] = useFonts(appFonts);
   useEffect(() => { removeOldCache(); syncRemindersOnStart(); }, []);
-  // The app is upright; only the harmonium's playing screens unlock sideways (src/harmonium/components.tsx).
+  // The app is upright; only the harmonium's playing screens lock sideways while open (src/harmonium/orientation.ts).
   useEffect(() => { if (Platform.OS !== 'web') ScreenOrientation.lockAsync(ScreenOrientation.OrientationLock.PORTRAIT_UP).catch(() => {}); }, []);
   useEffect(() => {
     if (loaded || error) SplashScreen.hideAsync().catch(() => {});
