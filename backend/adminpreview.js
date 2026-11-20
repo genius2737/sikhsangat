@@ -388,9 +388,16 @@
         return `<div class="pv-body"><h2 class="pv-title">${esc(r.name)}</h2><p class="pv-meta">${esc(r.kind)}</p>${r.url ? `<p class="pv-mute">${esc(r.url)}</p>` : ''}
           <p class="pv-mute">The app names this source on every katha link from it. Permission notes stay in the dashboard.</p>${s(r.hidden) === 'yes' ? hidden('Hidden: its links are left out of the app.') : ''}</div>`;
       case 'radio':
-        return `<div class="pv-body"><div class="pv-over ink">LIVE RADIO</div><h2 class="pv-title">${esc(r.name)}</h2><p class="pv-meta">${esc(s(r.note) || 'Live radio')}</p>${r.license ? `<p class="pv-mute">${esc(r.license)}</p>` : ''}</div>`;
-      case 'kirtan':
-        return `<div class="pv-body"><div class="pv-over ink">KIRTAN</div><h2 class="pv-title">${esc(r.title)}</h2><p class="pv-meta">${esc([r.artist, r.theme].filter(Boolean).join(' · ') || 'Kirtan')}</p>${r.license ? `<p class="pv-mute">${esc(r.license)}</p>` : ''}</div>`;
+      case 'kirtan': {
+        const radio = kind === 'radio', gm = s(radio ? r.name_gurmukhi : r.title_gurmukhi);
+        const meta = radio ? s(r.note) || 'Live radio' : [r.artist, r.theme].filter(Boolean).join(' · ') || 'Kirtan';
+        const over = s(r.kind).toUpperCase() || (radio ? 'LIVE RADIO' : 'KIRTAN');
+        return `<div class="pv-body"><div class="pv-over ink">${esc(over)}</div><h2 class="pv-title">${esc(radio ? r.name : r.title)}</h2>
+          ${gm ? `<p class="pv-meta" lang="pa">${esc(gm)}</p>` : ''}<p class="pv-meta">${esc(meta)}</p>
+          ${s(r.opens) === 'official page' ? `<p class="pv-mute">Opens the source's own page: ${esc(r.url)}</p>` : ''}${r.credit ? `<p class="pv-mute">Credit: ${esc(r.credit)}</p>` : ''}
+          ${r.license ? `<p class="pv-mute">${esc(r.license)}</p>` : ''}${r.checked ? `<p class="pv-mute">Link check: ${esc(r.checked)}${r.checkedOn ? ` on ${esc(r.checkedOn)}` : ''}</p>` : ''}
+          ${s(r.status) === 'hidden' ? hidden('Hidden: the app does not show it.') : s(r.status) === 'needs review' ? hidden('Needs review: the app leaves it out until it is set to shown.') : ''}</div>`;
+      }
       case 'library':
         return `<div class="pv-body"><div class="pv-over ink">${esc(s(r.heading).toUpperCase())}</div><h2 class="pv-title">${esc(r.title)}</h2>
           <p class="pv-meta">${esc([s(r.artist) || 'Unknown artist', r.album].filter(Boolean).join(' · '))}</p><p class="pv-mute">${esc(s(r.credit) || 'SikhLive.com')}</p>
@@ -424,7 +431,7 @@
     { flag: 'feat_simran', open: '(tabs)/simran', works: ['Tap to count, with a daily goal', 'Last 7 days and streak', 'Everything stays on the phone (no API)'] },
     { flag: 'feat_sakhis', open: 'sakhis', counts: ['sakhis'], api: { url: '/api/sakhis', count: arr }, works: ['Story of the day on Home', 'Search and filter by Guru', 'Text size and share'] },
     { flag: 'feat_gurus', open: 'gurus', counts: ['gurus'], api: { url: '/api/gurus', count: arr }, works: ['Timeline of the ten Gurus', 'Life summary and key teachings', 'Related sakhis'] },
-    { flag: 'feat_listen', open: '(tabs)/listen', counts: ['radio', 'kirtan'], api: { url: '/api/kirtan', count: arr }, works: ['Kirtan library plays licensed links', 'Radio stations stream live', 'Sleep timer'] },
+    { flag: 'feat_listen', open: '(tabs)/listen', counts: ['radio', 'kirtan'], api: { url: '/api/kirtan', count: arr }, works: ['Kirtan library plays licensed links', 'Radio stations stream live', 'Rows set to open the official page open the source’s own page, with credit', 'Sleep timer'] },
     { flag: 'feat_calendar', open: 'calendar', counts: ['events'], api: { url: '/api/events', count: arr }, works: ['Upcoming Gurpurabs with countdown', 'Month view with coloured dots', 'Reminders at 8 am'] },
     { flag: 'feat_gurdwaras', open: 'gurdwaras', api: { url: `https://overpass-api.de/api/interpreter?data=${encodeURIComponent('[out:json][timeout:10];node(1);out ids;')}`, external: 'OpenStreetMap' },
       works: ['Asks for location, then lists Gurdwaras nearby', 'Search a city instead', 'Directions open the map app'] },
@@ -445,7 +452,7 @@
       works: ['Sign up with a username or email and a password', 'Save and restore Learn progress', 'Download or delete my data'] },
     { flag: 'feat_voice', open: 'voice', works: ["Lessons read aloud with the phone's own voice", 'Hindi first or Indian English', 'Nothing downloaded or stored (no API)'] },
     { flag: 'feat_amritvela', open: 'amritvela', note: "No API: it plays in YouTube's own player. Preview it on the Amritvela (YouTube) page.", works: ["The trust's channel in YouTube's official player", 'Live stream when on air, otherwise latest videos', 'Preview it on the Amritvela (YouTube) page'] },
-    { flag: 'feat_radio', open: 'radio', note: 'No API: a tap opens the SikhNet radio website in the phone browser.', works: ['Station names in three groups', 'A tap opens the SikhNet radio website', 'The Amritvela row opens the Amritvela screen'] },
+    { flag: 'feat_radio', open: 'radio', counts: ['radio'], note: 'Stations come from the Radio stations list (the built-in SikhNet names while it is empty); a tap opens the station’s own page in the phone browser.', works: ['Station names in groups: SikhNet, Live Gurdwara, SGPC Gurbani radio, Amritvela', 'A tap opens the station’s own page (SikhNet or SGPC)', 'The Amritvela row opens the Amritvela screen'] },
     { flag: 'feat_vyakhya', open: 'vyakhya', counts: ['vyakhya'], api: { url: '/api/vyakhya', count: (j) => ((j && j.items) || (Array.isArray(j) ? j : [])).length },
       works: ['Path only or Path with vyakhya on every bani', 'Direct audio plays in the app; page links open the source', 'Speaker and source named on every item'] },
     { flag: 'feat_feedback', open: 'feedback', feedback: true, api: { url: '/api/feedback', count: (j) => ((j && j.categories) || []).length }, offStatus: 404,

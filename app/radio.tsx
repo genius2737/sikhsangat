@@ -2,20 +2,20 @@ import React, { useState } from 'react';
 import { Linking, Modal, Pressable, Text, View } from 'react-native';
 import { router, Stack } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
-import { Button, Card, IconChip, ListGroup, P, Screen, SectionTitle, type, useTheme } from '@/ui';
+import { Button, Card, fonts, IconChip, ListGroup, P, Screen, SectionTitle, type, useTheme } from '@/ui';
 import { useContent } from '@/content';
 import { RADIO_GROUP, SCREEN_HREF } from '@/amritvela/logic';
-import { failedText, openRow, rowAction, TEXT, visibleGroups, type AmritvelaParts, type RadioRow } from '@/radio/logic';
+import { creditText, failedText, openRow, rowAction, stationGroups, TEXT, type AmritvelaParts, type RadioRow } from '@/radio/logic';
 
 // The Amritvela row reuses the group and screen address from src/amritvela/logic.ts.
 const AMRITVELA: AmritvelaParts = { group: RADIO_GROUP, href: SCREEN_HREF };
 
-// Radio: plain station names. A SikhNet or Gurdwara tap shows a short note, then opens the SikhNet
-// radio website. The Amritvela tap opens the in-app Amritvela screen. Nothing is streamed, embedded
-// or stored on this screen.
+// Radio: plain station names from the dashboard (built-in names while it has none). A SikhNet, Gurdwara
+// or SGPC tap shows a short note, then opens the station's own page. The Amritvela tap opens the in-app
+// Amritvela screen. Nothing is streamed, embedded or stored on this screen.
 export default function Radio() {
   const t = useTheme();
-  const { on } = useContent();
+  const { on, content } = useContent();
   const [asking, setAsking] = useState<RadioRow | null>(null);
   const [failed, setFailed] = useState<string | null>(null);
   if (!on('radio')) return <Screen><Stack.Screen options={{ title: TEXT.title }} /><Card><P>{TEXT.off}</P></Card></Screen>;
@@ -26,7 +26,7 @@ export default function Radio() {
     if (!row) return;
     setFailed(null);
     const opened = await openRow(row, (url) => Linking.openURL(url));
-    if (!opened) setFailed(failedText(row.target));
+    if (!opened) setFailed(failedText(row));
   };
 
   const station = (row: RadioRow) => (
@@ -45,12 +45,14 @@ export default function Radio() {
       <IconChip icon={row.target === 'amritvela' ? 'play-outline' : 'radio-outline'} size={36} />
       <View style={{ flex: 1 }}>
         <Text style={[type.label, { color: t.ink, fontSize: 16 }]}>{row.label}</Text>
+        {row.gurmukhi ? <Text style={{ fontFamily: fonts.gurmukhi, fontSize: 15, color: t.ink }}>{row.gurmukhi}</Text> : null}
         <Text style={[type.small, { color: t.sub }]}>{row.detail}</Text>
       </View>
       <Ionicons name={row.target === 'amritvela' ? 'chevron-forward' : 'open-outline'} size={18} color={t.sub} />
     </Pressable>
   );
 
+  const groups = stationGroups(content.radio, AMRITVELA, on('amritvela'));
   return (
     <Screen>
       <Stack.Screen options={{ title: TEXT.title }} />
@@ -65,14 +67,14 @@ export default function Radio() {
           <Text accessibilityLiveRegion="polite" style={[type.body, { color: t.ink }]}>{failed}</Text>
         </Card>
       ) : null}
-      {visibleGroups(AMRITVELA, on('amritvela')).map((g) => (
+      {groups.map((g) => (
         <View key={g.id}>
           <SectionTitle title={g.title} />
           <ListGroup>{g.rows.map(station)}</ListGroup>
         </View>
       ))}
       <Card tone="mint" style={{ marginTop: 16 }}>
-        <P muted>{TEXT.credit}</P>
+        <P muted>{creditText(groups)}</P>
       </Card>
       <Modal visible={!!asking} transparent animationType="fade" onRequestClose={() => setAsking(null)}>
         <View style={{ flex: 1, backgroundColor: 'rgba(12,23,24,0.55)', justifyContent: 'center', padding: 20 }}>

@@ -1,6 +1,8 @@
 // Pure helpers for the Listen feature (no React, no native modules), so they run under plain Node tests.
 // Every playable URL comes from the admin dashboard (content.radio / content.kirtan) or the Library (SikhLive.com links
 // from the backend); nothing is bundled and nothing is downloaded, each link is streamed.
+// Rows the dashboard sets to open the official page (the starter Radio and Kirtan lists: SikhNet, SGPC, Amritvela Trust)
+// are never played here: they are links (linkItems) that open the source's own page or player, with credit.
 
 // 'library' tracks and 'vyakhya' katha play like kirtan recordings (seekable, resumable); only radio is live.
 export type ListenKind = 'radio' | 'kirtan' | 'library' | 'vyakhya';
@@ -31,8 +33,12 @@ export const STALL_MS = 15000;
 const str = (v: unknown) => (typeof v === 'string' ? v.trim() : v == null ? '' : String(v).trim());
 export const isPlayableUrl = (u: string) => /^https?:\/\/\S+$/i.test(u);
 
+// Shown in the app: no status, or "shown" (same rule as isShown in backend/listenseed.js).
+export const isShownRow = (r: any) => !!r && typeof r === 'object' && !['hidden', 'needs review'].includes(str(r.status));
+export const opensOfficialPage = (r: any) => !!r && str(r.opens) === 'official page';
+
 function toItem(kind: ListenKind, r: any, i: number): ListenItem | null {
-  if (!r || typeof r !== 'object') return null;
+  if (!r || typeof r !== 'object' || !isShownRow(r) || opensOfficialPage(r)) return null;
   const url = str(r.url);
   const title = str(kind === 'radio' ? r.name : r.title);
   if (!title || !isPlayableUrl(url)) return null;
@@ -44,6 +50,33 @@ export function toItems(kind: ListenKind, rows: unknown): ListenItem[] {
   if (!Array.isArray(rows)) return [];
   return rows.map((r, i) => toItem(kind, r, i)).filter((x): x is ListenItem => !!x);
 }
+
+// ---------- links to the source's own page (Radio stations and Kirtan library rows set to "official page") ----------
+export type ListenLink = { key: string; id: string; kind: 'radio' | 'kirtan'; title: string; gurmukhi: string; url: string; detail: string; credit: string; amritvela: boolean };
+const linkUrlKey = (u: string) => u.toLowerCase().replace(/^https?:\/\//, '').replace(/^www\./, '').replace(/[/#?]+$/, '');
+const linkNameKey = (n: string) => n.toLowerCase().normalize('NFC').replace(/[^a-z0-9਀-੿]+/g, '');
+// Shown rows with an https link, each source once (same link or same name), in the dashboard's order.
+export function linkItems(kind: 'radio' | 'kirtan', rows: unknown): ListenLink[] {
+  if (!Array.isArray(rows)) return [];
+  const urls = new Set<string>(), names = new Set<string>();
+  const out: ListenLink[] = [];
+  rows.forEach((r: any, i) => {
+    if (!opensOfficialPage(r) || !isShownRow(r)) return;
+    const title = str(kind === 'radio' ? r.name : r.title), url = str(r.url);
+    if (!title || !/^https:\/\/\S+$/i.test(url)) return;
+    const u = linkUrlKey(url), n = linkNameKey(title);
+    if (urls.has(u) || names.has(n)) return;
+    urls.add(u); names.add(n);
+    const id = str(r.id) || `${i}`;
+    const detail = kind === 'radio' ? str(r.note) : [str(r.artist), str(r.theme)].filter(Boolean).join(' · ');
+    out.push({ key: `${kind}-link:${id}`, id, kind, title, gurmukhi: str(kind === 'radio' ? r.name_gurmukhi : r.title_gurmukhi), url, detail,
+      credit: str(r.credit), amritvela: kind === 'radio' && str(r.kind) === 'Amritvela' });
+  });
+  return out;
+}
+// The line under a link's title: the credit (who provides it) and where it opens.
+export const linkHost = (url: string) => url.replace(/^https?:\/\//i, '').replace(/^www\./, '').split('/')[0];
+export const linkSubtitle = (l: ListenLink) => [l.credit || l.detail, l.amritvela ? 'Opens the Amritvela screen' : `Opens ${linkHost(l.url)}`].filter(Boolean).join(' · ');
 
 // One line under the title: artist · theme for kirtan (artist · album for the library), the admin's note for radio.
 // A library track with no known artist says so quietly ("Unknown artist") rather than leaving the line blank.

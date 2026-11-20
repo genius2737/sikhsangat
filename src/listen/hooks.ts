@@ -1,13 +1,16 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useContent } from '@/content';
-import { toItems } from './logic';
+import { linkItems, toItems } from './logic';
 
 // Radio and kirtan from the admin's content, cleaned (rows without a valid http(s) URL are skipped).
 export function useListenItems() {
   const { content } = useContent();
   const radio = useMemo(() => toItems('radio', content.radio), [content.radio]);
   const kirtan = useMemo(() => toItems('kirtan', content.kirtan), [content.kirtan]);
-  return { radio, kirtan, all: useMemo(() => [...radio, ...kirtan], [radio, kirtan]) };
+  // Rows set to open the official page: links, not audio (see linkItems).
+  const radioLinks = useMemo(() => linkItems('radio', content.radio), [content.radio]);
+  const kirtanLinks = useMemo(() => linkItems('kirtan', content.kirtan), [content.kirtan]);
+  return { radio, kirtan, radioLinks, kirtanLinks, all: useMemo(() => [...radio, ...kirtan], [radio, kirtan]) };
 }
 
 // Re-renders every second while `active` (sleep timer countdown).

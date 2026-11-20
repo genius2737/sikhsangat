@@ -1,6 +1,7 @@
 // Tests for src/listen/logic.ts. Run: node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/listen/logic.test.mjs (Node 22.18+)
 import assert from 'node:assert/strict';
-import { ALL, facet, filterKirtan, formatRemaining, friendlyError, parseSaved, phaseOf, resolveLast, subtitle, toItems } from './logic.ts';
+import { readFileSync } from 'node:fs';
+import { ALL, facet, filterKirtan, formatRemaining, friendlyError, linkItems, linkSubtitle, parseSaved, phaseOf, resolveLast, subtitle, toItems } from './logic.ts';
 
 let n = 0;
 const test = (name, fn) => { fn(); n++; console.log('ok  :', name); };
@@ -22,6 +23,24 @@ test('only rows with a title and an http(s) URL become items', () => {
   assert.equal(radio[0].license, 'Permission letter');
   assert.equal(subtitle(radio[0]), 'Live');
   assert.deepEqual(toItems('radio', undefined), []);
+});
+
+test('rows set to open the official page are links, never audio; hidden and needs-review rows are left out', () => {
+  const seed = (f) => JSON.parse(readFileSync(new URL(`../data/seed/${f}.json`, import.meta.url), 'utf8'));
+  const radio = seed('radio'), kirtanSeed = seed('kirtan');
+  assert.deepEqual(toItems('radio', radio), [], 'no starter row reaches the audio player');
+  assert.deepEqual(toItems('kirtan', kirtanSeed), []);
+  const links = linkItems('radio', radio);
+  assert.equal(links.length, radio.length);
+  assert.equal(new Set(links.map((l) => l.url)).size, links.length, 'each source once');
+  const k = linkItems('kirtan', kirtanSeed);
+  assert.deepEqual(k.map((l) => l.url), ['https://www.youtube.com/c/SGPCAmritsar-official', 'https://kirtan.sgpc.net/']);
+  assert.match(linkSubtitle(k[0]), /SGPC.*Opens youtube\.com/);
+  assert.ok(links.find((l) => l.amritvela), 'the Amritvela row is marked, so it opens the Amritvela screen');
+  const dup = [...kirtanSeed, { ...kirtanSeed[0], id: 'again' }, { ...kirtanSeed[1], status: 'hidden', id: 'h', title: 'Hidden one', url: 'https://example.org/h' }];
+  assert.equal(linkItems('kirtan', dup).length, 2);
+  assert.deepEqual(toItems('kirtan', [{ id: 'x', title: 'Hidden', url: 'https://example.org/x.mp3', status: 'hidden' }]), []);
+  assert.deepEqual(linkItems('kirtan', [{ id: 'y', title: 'Stream', url: 'https://example.org/y.mp3' }]), [], 'a licensed stream stays a player item');
 });
 
 test('facets are distinct and sorted', () => {

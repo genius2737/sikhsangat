@@ -1,7 +1,7 @@
 // Tests for Radio (src/radio/logic.ts and app/radio.tsx). Run: npm run test:radio
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { failedText, GURDWARA_CHANNELS, openRow, rowAction, SIKHNET_CHANNELS, SIKHNET_RADIO_URL, TEXT, visibleGroups } from './logic.ts';
+import { creditText, failedText, GURDWARA_CHANNELS, openRow, rowAction, SIKHNET_CHANNELS, SIKHNET_RADIO_URL, stationGroups, TEXT, visibleGroups } from './logic.ts';
 import { RADIO_GROUP as AMRITVELA_GROUP, SCREEN_HREF } from '../amritvela/logic.ts';
 
 // The same parts app/radio.tsx hands in.
@@ -111,16 +111,64 @@ test('no stream, embed, download, storage or proxy in the Radio code', () => {
 test('the screen shows the note before opening, has big accessible rows and a credit', () => {
   const src = read('../../app/radio.tsx');
   assert.match(src, /on\('radio'\)/);
-  assert.match(src, /visibleGroups\(AMRITVELA, on\('amritvela'\)\)/);
+  assert.match(src, /stationGroups\(content\.radio, AMRITVELA, on\('amritvela'\)\)/);
   assert.match(src, /accessibilityLabel=\{row\.accessibilityLabel\}/);
   assert.match(src, /minHeight: 56/);
   assert.match(src, /Linking\.openURL/);
-  assert.match(src, /TEXT\.credit/);
+  assert.match(src, /creditText\(groups\)/);
   // A SikhNet tap only sets `asking` (the note); openRow runs from the note's Continue button.
   // The Amritvela tap goes straight to the in-app Amritvela screen.
   assert.match(src, /const act = rowAction\(row, AMRITVELA\);/);
   assert.match(src, /if \('screen' in act\) router\.push\(act\.screen as never\); else setAsking\(row\);/);
   assert.ok(src.indexOf('asking?.note') < src.indexOf('onPress={go}'), 'the note comes before Continue');
+});
+
+// ---------- stations from the dashboard (content.radio; the starter list is src/data/seed/radio.json) ----------
+const SEED = JSON.parse(read('../data/seed/radio.json'));
+const FROM = stationGroups(SEED, A, true);
+const fromId = (id) => FROM.find((g) => g.id === id);
+test('the starter list gives SGPC, SikhNet, Live Gurdwara and Amritvela groups', () => {
+  assert.deepEqual(FROM.map((g) => g.title), ['SGPC Gurbani radio', 'SikhNet channels', 'Live Gurdwara channels', 'Amritvela']);
+  assert.equal(fromId('sgpc').rows.length, 3);
+  assert.deepEqual(fromId('sikhnet').rows.map((r) => r.label), [...SIKHNET_CHANNELS]);
+  assert.deepEqual(fromId('gurdwara').rows.map((r) => r.label), [...GURDWARA_CHANNELS]);
+});
+test('no station is listed twice, and the ids match the built-in rows', () => {
+  const ids = FROM.flatMap((g) => g.rows.map((r) => r.id));
+  assert.equal(new Set(ids).size, ids.length);
+  const urls = FROM.flatMap((g) => g.rows.map((r) => r.url).filter(Boolean));
+  assert.equal(new Set(urls).size, urls.length);
+  assert.deepEqual(fromId('sikhnet').rows.map((r) => r.id), byId('sikhnet').rows.map((r) => r.id));
+  // A copy of a station under another id, or the same link under another name, still shows once.
+  const twice = stationGroups([...SEED, { ...SEED[0], id: 'copy' }, { ...SEED[1], id: 'copy2', name: 'Another name' }], A, true);
+  assert.equal(twice.find((g) => g.id === 'sikhnet').rows.length, 10);
+});
+test('each dashboard row opens its own page, with the SikhNet or SGPC note first', async () => {
+  const row = fromId('gurdwara').rows[0];
+  assert.equal(row.url, 'https://play.sikhnet.com/radio/channel50');
+  assert.equal(row.gurmukhi, 'ਸ੍ਰੀ ਹਰਿਮੰਦਰ ਸਾਹਿਬ');
+  assert.match(row.detail, /Amritsar/);
+  assert.deepEqual(rowAction(row, A), { note: TEXT.sikhnetNote });
+  const tried = [];
+  assert.equal(await openRow(row, async (u) => { tried.push(u); }), row.url);
+  assert.deepEqual(tried, [row.url]);
+  const sgpc = fromId('sgpc').rows[0];
+  assert.equal(sgpc.note, TEXT.sgpcNote);
+  assert.match(sgpc.url, /^https:\/\/sgpc\.net\//);
+  assert.match(failedText(sgpc), /sgpc\.net\/live-kirtan/);
+  assert.match(creditText(FROM), /SikhNet, the SGPC \(Shiromani Gurdwara Parbandhak Committee\) and Amritvela Trust/);
+  assert.equal(creditText(GROUPS), TEXT.credit);
+});
+test('hidden and needs-review rows are left out; a group the owner emptied stays empty (no built-in fallback)', () => {
+  const hideAll = SEED.map((r) => (r.kind === 'SikhNet channel' || r.kind === 'Amritvela' ? { ...r, status: 'hidden' } : r));
+  assert.deepEqual(stationGroups(hideAll, A, true).map((x) => x.id), ['sgpc', 'gurdwara']);
+  const one = SEED.map((r) => (r.id === 'gurdwara-fremont' ? { ...r, status: 'needs review' } : r));
+  assert.equal(stationGroups(one, A, true).find((x) => x.id === 'gurdwara').rows.length, 30);
+});
+test('rows set to the in-app player, or with no kind, are not Radio screen rows; with none, the built-in names show', () => {
+  const streams = [{ id: 's', name: 'Licensed stream', url: 'https://example.org/live', opens: 'in-app player', kind: 'Other' }, { id: 't', name: 'Old row', url: 'https://example.org/x' }];
+  assert.deepEqual(stationGroups(streams, A, true).map((g) => g.id), ['sikhnet', 'gurdwara', 'amritvela']);
+  assert.deepEqual(stationGroups(undefined, A, false).map((g) => g.id), ['sikhnet', 'gurdwara']);
 });
 
 // ---------- the switch ----------

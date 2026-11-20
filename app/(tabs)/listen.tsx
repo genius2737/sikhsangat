@@ -1,12 +1,14 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import { Linking, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import { router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
-import { Card, ListGroup, ListItem, MIN_TOUCH, Pill, Screen, fonts, radius, type, useTheme } from '@/ui';
+import { Card, ListGroup, ListItem, MIN_TOUCH, Pill, Screen, SectionTitle, fonts, radius, type, useTheme } from '@/ui';
+import { useContent } from '@/content';
 import { useListen } from '@/listen/PlayerProvider';
 import { useListenItems } from '@/listen/hooks';
 import NowPlaying from '@/listen/NowPlaying';
 import { FeedbackLink } from '@/feedback/FeedbackLink';
-import { ALL, facet, filterKirtan, phaseLabel, subtitle, type ListenItem, type ListenKind } from '@/listen/logic';
+import { ALL, facet, filterKirtan, linkHost, linkSubtitle, phaseLabel, subtitle, type ListenItem, type ListenKind, type ListenLink } from '@/listen/logic';
 
 const SEGMENTS: { key: ListenKind; label: string; icon: 'radio' | 'musical-notes' }[] = [
   { key: 'radio', label: 'Radio', icon: 'radio' },
@@ -15,10 +17,18 @@ const SEGMENTS: { key: ListenKind; label: string; icon: 'radio' | 'musical-notes
 
 export default function Listen() {
   const t = useTheme();
-  const { radio, kirtan } = useListenItems();
+  const { radio, kirtan, radioLinks, kirtanLinks } = useListenItems();
+  const { on } = useContent();
   const { item: current, phase, saved, play, toggle, setTab } = useListen();
   // First visit: whichever segment has content. After that, the last one chosen.
-  const [tab, setLocalTab] = useState<ListenKind>(() => saved.tab ?? (radio.length || !kirtan.length ? 'radio' : 'kirtan'));
+  const [tab, setLocalTab] = useState<ListenKind>(() => saved.tab ?? (radio.length || radioLinks.length || !(kirtan.length || kirtanLinks.length) ? 'radio' : 'kirtan'));
+  // Rows set to open the official page: the source's own page in the browser (the Amritvela row: the in-app screen).
+  const [linkFailed, setLinkFailed] = useState<string | null>(null);
+  const openLink = async (l: ListenLink) => {
+    setLinkFailed(null);
+    if (l.amritvela && on('amritvela')) return router.push('/amritvela' as never);
+    try { await Linking.openURL(l.url); } catch { setLinkFailed(`The browser could not be opened on this device. You can visit ${linkHost(l.url)} yourself.`); }
+  };
   useEffect(() => { if (saved.tab) setLocalTab(saved.tab); }, [saved.tab]);
   const choose = (k: ListenKind) => { setLocalTab(k); setTab(k); };
 
@@ -62,6 +72,19 @@ export default function Listen() {
     ) : null;
 
   const list = tab === 'radio' ? radio : kirtan;
+  const links = tab === 'radio' ? radioLinks : kirtanLinks;
+
+  // A link to the source's own page or player: no play button, it opens there (credit on the line below the name).
+  const linkRow = (l: ListenLink) => (
+    <ListItem
+      key={l.key}
+      icon={l.kind === 'radio' ? 'radio-outline' : 'musical-notes-outline'}
+      label={l.title}
+      detail={[l.gurmukhi, linkSubtitle(l)].filter(Boolean).join(' · ')}
+      onPress={() => openLink(l)}
+      right={<Ionicons name={l.amritvela && on('amritvela') ? 'chevron-forward' : 'open-outline'} size={20} color={t.sub} accessibilityLabel="Opens the source's own page" />}
+    />
+  );
 
   return (
     <Screen>
@@ -85,7 +108,7 @@ export default function Listen() {
         })}
       </View>
 
-      {list.length === 0 ? (
+      {list.length === 0 && links.length === 0 ? (
         <Card tone="sand">
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 8 }}>
             <Ionicons name="information-circle-outline" size={18} color={t.icon} />
@@ -96,8 +119,8 @@ export default function Listen() {
           </Text>
         </Card>
       ) : tab === 'radio' ? (
-        <ListGroup>{radio.map(row)}</ListGroup>
-      ) : (
+        radio.length ? <ListGroup>{radio.map(row)}</ListGroup> : null
+      ) : kirtan.length === 0 ? null : (
         <>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: t.card, borderColor: t.line, borderWidth: 1, borderRadius: radius.chip, paddingHorizontal: 12, minHeight: MIN_TOUCH + 4, marginBottom: 12 }}>
             <Ionicons name="search" size={18} color={t.sub} />
@@ -132,6 +155,18 @@ export default function Listen() {
           )}
         </>
       )}
+      {links.length ? (
+        <>
+          <SectionTitle title={tab === 'radio' ? 'Stations on their own sites' : 'Official live kirtan'} />
+          {linkFailed ? (
+            <Card tone="sand" style={{ marginBottom: 12 }}>
+              <Text accessibilityLiveRegion="polite" style={[type.body, { color: t.ink }]}>{linkFailed}</Text>
+            </Card>
+          ) : null}
+          <ListGroup>{links.map(linkRow)}</ListGroup>
+          <Text style={[type.small, { color: t.sub, marginTop: 8 }]}>These open on the source&apos;s own website or player. Each is provided by the source named under it. We are not affiliated with them.</Text>
+        </>
+      ) : null}
       <FeedbackLink screen="listen" />
     </Screen>
   );

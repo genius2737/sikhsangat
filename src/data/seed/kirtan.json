@@ -1,1 +1,31 @@
-[]
+[
+  {
+    "id": "sgpc-youtube-live",
+    "title": "Live kirtan from Sri Harmandir Sahib (SGPC on YouTube)",
+    "title_gurmukhi": "ਸ੍ਰੀ ਹਰਿਮੰਦਰ ਸਾਹਿਬ ਤੋਂ ਸਿੱਧਾ ਪ੍ਰਸਾਰਣ",
+    "kind": "Official live kirtan",
+    "theme": "Live",
+    "artist": "SGPC, Sri Amritsar",
+    "url": "https://www.youtube.com/c/SGPCAmritsar-official",
+    "credit": "Shiromani Gurdwara Parbandhak Committee (SGPC), YouTube channel \"SGPC, Sri Amritsar\"",
+    "opens": "official page",
+    "status": "shown",
+    "license": "owner to ask",
+    "checked": "HTTP 200",
+    "checkedOn": "2026-11-20"
+  },
+  {
+    "id": "sgpc-kirtan-portal",
+    "title": "SGPC Kirtan portal",
+    "kind": "Official kirtan archive",
+    "theme": "Recordings",
+    "artist": "SGPC",
+    "url": "https://kirtan.sgpc.net/",
+    "credit": "Shiromani Gurdwara Parbandhak Committee (SGPC), kirtan.sgpc.net",
+    "opens": "official page",
+    "status": "shown",
+    "license": "owner to ask",
+    "checked": "HTTP 200",
+    "checkedOn": "2026-11-20"
+  }
+]

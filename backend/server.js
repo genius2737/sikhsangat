@@ -35,6 +35,7 @@ const artists = require('./artists');
 const tvsync = require('./tvsync');
 const babyNames = require('./names');
 const feedback = require('./feedback');
+const listen = require('./listenseed');
 
 const PORT = Number(process.env.PORT || 4000);
 const SEED_DIR = path.join(__dirname, '..', 'src', 'data', 'seed');
@@ -58,8 +59,6 @@ function clientIp(req) {
 
 fs.mkdirSync(DATA_DIR, { recursive: true });
 
-// Shown under the license field of radio and kirtan rows. The app only plays URLs added here.
-const LICENSE_HINT = 'Only licensed audio may be added. Note who gave permission and how (e.g. "Written permission from the station, 2026-10"). Never copy streams or files from other apps.';
 // Learn Punjabi content rules. No Gurbani text goes in these collections unless it has been checked against BaniDB.
 const LEARN_THEMES = ['greetings', 'family', 'body', 'food', 'animals', 'nature', 'home', 'clothes', 'colours', 'numbers', 'time', 'actions', 'feelings', 'places', 'sangat', 'school', 'travel', 'other'];
 const REVIEW_OPTIONS = ['needs review', 'checked'];
@@ -109,17 +108,15 @@ const SCHEMA = {
     { key: 'essence', label: 'Short description', type: 'textarea' },
     { key: 'summary', label: 'Life summary (your own words; blank line = new paragraph)', type: 'textarea' },
     { key: 'teachings', label: 'Key teachings (one per line)', type: 'textarea' } ] },
-  radio: { label: 'Radio stations', fields: [
-    { key: 'name', label: 'Station name', type: 'text', required: true },
-    { key: 'url', label: 'Stream URL (must be licensed to you)', type: 'url', required: true },
-    { key: 'note', label: 'Note', type: 'text' },
-    { key: 'license', label: 'License: where the permission came from (only licensed audio may be added)', type: 'text', hint: LICENSE_HINT } ] },
-  kirtan: { label: 'Kirtan library', fields: [
-    { key: 'title', label: 'Title', type: 'text', required: true },
-    { key: 'theme', label: 'Theme', type: 'text' },
-    { key: 'artist', label: 'Artist', type: 'text' },
-    { key: 'url', label: 'Audio URL (must be licensed to you)', type: 'url', required: true },
-    { key: 'license', label: 'License: where the permission came from (only licensed audio may be added)', type: 'text', hint: LICENSE_HINT } ] },
+  // Radio stations and Kirtan library (backend/listenseed.js). The starter rows link each source's own page or official
+  // player with credit (npm run seed:radio, npm run seed:kirtan; docs/LISTEN-SOURCES.md). adminList: the dashboard reads
+  // every row from /api/admin/:collection; the app gets only the shown ones (status hidden or needs review are left out).
+  radio: { label: 'Radio stations', adminList: true, columns: ['name', 'kind', 'status', 'checked'],
+    filters: [{ key: 'kind', label: 'Kind', options: listen.RADIO_KINDS }, { key: 'status', label: 'Status', options: listen.STATUS, blank: 'shown' }],
+    fields: listen.RADIO_FIELDS },
+  kirtan: { label: 'Kirtan library', adminList: true, columns: ['title', 'kind', 'status', 'checked'],
+    filters: [{ key: 'kind', label: 'Kind', options: listen.KIRTAN_KINDS }, { key: 'status', label: 'Status', options: listen.STATUS, blank: 'shown' }],
+    fields: listen.KIRTAN_FIELDS },
   // Most Gurpurabs follow the lunar (Nanakshahi/Bikrami) calendar and move every year, so they are entered once per year.
   // The full calendar is generated (npm run calendar:generate -- <year>) and added with npm run seed:calendar; see docs/CALENDAR.md.
   // adminList: the dashboard reads /api/admin/events, never the public /api/events that phones may cache for a minute.
@@ -280,7 +277,7 @@ const CONFIG_FIELDS = [
   { key: 'feat_accounts', label: 'Feature: Save my progress online (optional accounts)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_voice', label: 'Feature: Voice Tutor (lessons read aloud in Hindi)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_amritvela', label: 'Feature: Amritvela Trust (their YouTube channel, in the official YouTube player)', type: 'select', options: ['on', 'off'] },
-  { key: 'feat_radio', label: 'Feature: Radio (SikhNet and Gurdwara channels, opened on the SikhNet website)', type: 'select', options: ['on', 'off'] },
+  { key: 'feat_radio', label: 'Feature: Radio (SikhNet, Gurdwara and SGPC channels, opened on their own websites)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_vyakhya', label: 'Feature: Vyakhya (katha of each bani and Ang, linked from its source)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_feedback', label: 'Feature: Send feedback (granthi ji and reviewers suggest changes)', type: 'select', options: ['on', 'off'] },
 ];
@@ -516,6 +513,7 @@ function publicRows(c) {
   if (c === 'vyakhya') return vyakhyaView().items;
   if (c === 'sources') return vyakhyaView().sources;
   if (c === 'tv_lists') return tvsync.tvListsView(load(c));
+  if (c === 'radio' || c === 'kirtan') return listen.publicView(load(c));
   return load(c);
 }
 const newId = () => crypto.randomBytes(5).toString('hex');

@@ -1,5 +1,7 @@
 // Play / Preview in the dashboard: how each kind of row plays, decided the same way the public app decides it.
 //   Library tracks, Kirtan library, Radio stations: the https (or http) audio link streams in the browser's own <audio>.
+//   Radio and Kirtan rows set to open the official page (the starter lists): that page, with credit. The Amritvela radio
+//   row uses the same YouTube embed as the Amritvela page.
 //   Vyakhya: a direct audio file (.mp3, .m4a, ...) streams; a page link or written vyakhya opens the source's own page.
 //   Amritvela: YouTube's official embedded player (the same two embeds the app uses), never a stream address.
 // Nothing is downloaded, stored, copied or proxied: the browser plays straight from the source, with credit shown.
@@ -35,6 +37,7 @@
     badLink: 'This link is not a web address the browser can play.',
     insecure: 'This is a plain http link. A secure (https) page cannot play it: open the source instead.',
     page: 'This link is the source\'s own page, not an audio file. It plays there: open the source.',
+    official: 'This opens the source\'s own page or official player, as the app does. Nothing plays through our server: open the source.',
     text: 'Written vyakhya: it is read on the source\'s own page.',
     embed: 'Plays in YouTube\'s own player: press play inside the video. If it does not show, open the source.',
     failed: 'This could not be played here (the source may block it, or the link may be broken). Open the source instead.',
@@ -59,13 +62,22 @@
       if (secure && !isHttps(url)) return out('link', { open: url, note: NOTE.insecure, ...extra });
       return out('audio', { src: url, open: extra.open || url, ...extra });
     };
+    // Rows that open the source's own page or official player (Radio and Kirtan starter rows): the page, with credit.
+    const official = (url, extra) => (isPlayableUrl(url) ? out('link', { open: url, note: NOTE.official, ...extra })
+      : out('none', { note: url ? NOTE.badLink : NOTE.noLink, ...extra }));
     switch (kind) {
       case 'library':
         return audio(s(r.url), { title: s(r.title), by: s(r.artist) || s(r.listedAs) || 'Unknown artist', credit: s(r.credit) || 'SikhLive.com', open: s(r.page) || s(r.url) });
-      case 'kirtan':
-        return audio(s(r.url), { title: s(r.title), by: s(r.artist) || 'Unknown artist', credit: s(r.license) });
-      case 'radio':
-        return audio(s(r.url), { title: s(r.name), by: s(r.note) || 'Live radio', credit: s(r.license), live: true });
+      case 'kirtan': {
+        const base = { title: s(r.title), by: s(r.artist) || 'Unknown artist', credit: s(r.credit) || s(r.license) };
+        return s(r.opens) === 'official page' ? official(s(r.url), base) : audio(s(r.url), base);
+      }
+      case 'radio': {
+        // The Amritvela row plays as the Amritvela page does: YouTube's official embed, never a stream address.
+        if (s(r.kind) === 'Amritvela') return { ...playInfo('amritvela', { id: 'live' }), kind, id: s(r.id) };
+        const base = { title: s(r.name), by: s(r.note) || 'Live radio', credit: s(r.credit) || s(r.license), live: true };
+        return s(r.opens) === 'official page' ? official(s(r.url), base) : audio(s(r.url), base);
+      }
       case 'vyakhya': {
         const url = s(r.url), base = { title: s(r.title), by: [s(r.speaker), s(r.source)].filter(Boolean).join(' · '), credit: s(r.source) };
         if (!url) return out('none', { ...base, note: NOTE.noLink });
