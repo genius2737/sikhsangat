@@ -6,6 +6,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { fonts, useTheme } from '@/ui';
 import { useContent } from '@/content';
+import { SearchButton } from '@/search/SearchButton';
 
 export default function TabsLayout() {
   const t = useTheme();
@@ -30,6 +31,8 @@ export default function TabsLayout() {
         headerTintColor: t.ink,
         headerTitleStyle: { fontFamily: fonts.serif, fontSize: 18 },
         sceneStyle: { backgroundColor: t.bg },
+        // Search (feat_search): renders nothing while it is off.
+        headerRight: ({ tintColor }) => <SearchButton color={tintColor} style={{ marginRight: 8 }} />,
       }}
     >
       <Tabs.Screen name="index" options={{ title: 'Home', headerShown: false, tabBarIcon: icon('home', 'home-outline') }} />

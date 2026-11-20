@@ -286,6 +286,7 @@ const CONFIG_FIELDS = [
   { key: 'feat_radio', label: 'Feature: Radio (SikhNet, Gurdwara and SGPC channels, opened on their own websites)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_vyakhya', label: 'Feature: Vyakhya (katha of each bani and Ang, linked from its source)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_feedback', label: 'Feature: Send feedback (granthi ji and reviewers suggest changes)', type: 'select', options: ['on', 'off'] },
+  { key: 'feat_search', label: 'Feature: Search (one search for the whole app, history kept on the phone)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_sources', label: 'Feature: Granths and Banis (every BaniDB source, each under its own name)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_paath_audio', label: 'Feature: Paath audio (Listen on the official player, and Follow along on every bani)', type: 'select', options: ['on', 'off'] },
 ];

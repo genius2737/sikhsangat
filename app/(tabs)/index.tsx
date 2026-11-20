@@ -13,6 +13,7 @@ import NextUp from '@/home/NextUp';
 import StoryOfTheDay from '@/home/StoryOfTheDay';
 import ContinueListening from '@/listen/ContinueListening';
 import { FeedbackLink } from '@/feedback/FeedbackLink';
+import { SearchButton } from '@/search/SearchButton';
 
 const greeting = (h: number) => (h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening');
 
@@ -75,7 +76,11 @@ export default function Home() {
 
   return (
     <Screen top>
-      <Text style={[type.title, { fontFamily: fonts.serifItalic, color: t.sub }]}>{greeting(today.getHours())}</Text>
+      <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+        <Text style={[type.title, { fontFamily: fonts.serifItalic, color: t.sub, flex: 1 }]}>{greeting(today.getHours())}</Text>
+        {/* Search (feat_search): renders nothing while it is off. */}
+        <SearchButton />
+      </View>
       <Text accessibilityRole="header" style={[type.display, { color: t.ink, marginTop: 2 }]}>{c.appName}</Text>
       <P muted style={{ marginBottom: 18 }}>{c.tagline}</P>
 

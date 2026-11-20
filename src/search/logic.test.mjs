@@ -1,0 +1,268 @@
+// Tests for Search (src/search/logic.ts, app/search.tsx). Run: npm run test:search
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import * as L from './logic.ts';
+
+const read = (rel) => readFileSync(new URL(rel, import.meta.url), 'utf8');
+const json = (rel) => JSON.parse(read(rel));
+const BANIS = json('./banis.json').banis;
+const seed = (f) => json(`../data/seed/${f}.json`);
+
+let n = 0;
+const tests = [];
+const test = (name, fn) => tests.push([name, fn]);
+
+const ALL_ON = () => true;
+const items = [
+  ...L.destinationItems(ALL_ON, true), ...L.baniItems(BANIS), ...L.sakhiItems(seed('sakhis')), ...L.guruItems(seed('gurus')),
+  ...L.nameItems(seed('names')), ...L.eventItems(seed('events')),
+  ...L.radioItems([{ title: 'SikhNet channels', rows: [{ id: 'sikhnet-simran', label: 'Simran' }, { id: 'sikhnet-classical-raag', label: 'Classical Raag' }] }]),
+];
+const idx = L.buildIndex(items);
+const run = (q, o) => L.arrange(L.searchIndex(idx, q, o), q);
+const jumpId = (q) => run(q).jump?.item.id ?? null;
+const target = (q) => run(q).jump?.item.target;
+
+// ---------- text keys ----------
+test('case, accents and punctuation do not matter', () => {
+  assert.equal(L.keyOf('HARMÓNIUM!').key, L.keyOf('harmonium').key);
+  assert.equal(L.keyOf('Chandi-di  Vaar').key, L.keyOf('chandi di vaar').key);
+});
+test('roman spellings fold together (aa/a, ee/i, w/v, dh/d, doubled letters)', () => {
+  assert.equal(L.keyOf('chandee dhee vaar').key, L.keyOf('chandi di var').key);
+  assert.equal(L.keyOf('cha(n)ddee').key, L.keyOf('chandi').key);
+  assert.equal(L.keyOf('gurdwara').key, L.keyOf('gurdvara').key);
+});
+test('Gurmukhi, Devanagari and roman meet on the same consonants', () => {
+  const s = L.keyOf('chandi di vaar').skel;
+  assert.equal(L.keyOf('ਚੰਡੀ ਦੀ ਵਾਰ').skel, s);
+  assert.equal(L.keyOf('चंडी दी वार').skel, s);
+  assert.equal(L.devanagariToGurmukhi('हुकमनामा'), 'ਹੁਕਮਨਾਮਾ');
+});
+test('edit distance counts one swap as one change and gives up past the limit', () => {
+  assert.equal(L.distance('harmonium', 'harmoinum', 2), 1);
+  assert.equal(L.distance('abc', 'abc'), 0);
+  assert.ok(L.distance('simran', 'library', 2) > 2);
+});
+
+// ---------- direct jump ----------
+const JUMPS = {
+  Harmonium: 'go:harmonium', 'Dasam Granth': 'go:dasam', 'Chandi di Vaar': 'bani:13', Nitnem: 'go:nitnem', Hukamnama: 'go:hukamnama',
+  Sakhis: 'go:sakhis', Gurus: 'go:gurus', Calendar: 'go:calendar', Radio: 'go:radio', Amritvela: 'go:amritvela', Names: 'go:names',
+  Games: 'go:learn', Library: 'go:library', Pothi: 'go:pothi', Vyakhya: 'go:vyakhya', Simran: 'go:simran',
+  'Subliminal Affirmation': 'go:affirmations', Gurdwaras: 'go:gurdwaras', Learn: 'go:learn', 'Family tree': 'go:familytree',
+  'Send feedback': 'go:feedback', Settings: 'go:settings',
+};
+test('every named screen is the first result and the jump', () => {
+  for (const [q, id] of Object.entries(JUMPS)) {
+    const r = run(q);
+    assert.equal(r.jump?.item.id, id, q);
+    assert.equal(r.groups[0].hits[0].item.id, id, `${q} is the first row`);
+  }
+});
+test('the jump works in Gurmukhi and Hindi and with a small typing slip', () => {
+  assert.equal(jumpId('ਚੰਡੀ ਦੀ ਵਾਰ'), 'bani:13');
+  assert.equal(jumpId('चंडी दी वार'), 'bani:13');
+  assert.equal(jumpId('हुकमनामा'), 'go:hukamnama');
+  assert.equal(jumpId('ਹਾਰਮੋਨੀਅਮ'), 'go:harmonium');
+  assert.equal(jumpId('harmoniom'), 'go:harmonium');
+  assert.equal(jumpId('nitnme'), 'go:nitnem');
+});
+test('synonyms in English, Punjabi and Hindi', () => {
+  assert.equal(jumpId('vaja'), 'go:harmonium');
+  assert.equal(jumpId('mukhvak'), 'go:hukamnama');
+  assert.equal(jumpId('ਗੁਟਕਾ'), 'go:nitnem');
+  assert.equal(jumpId('गुरुद्वारा'), 'go:gurdwaras');
+  assert.equal(jumpId('Vaar Sri Bhagauti Ji Ki'), 'bani:13');
+});
+test('where each jump goes', () => {
+  assert.deepEqual(target('Chandi di Vaar'), { pathname: '/bani/[id]', params: { id: '13', title: 'Chandi di Vaar' } });
+  assert.deepEqual(target('Dasam Granth'), { pathname: '/granths/source', params: { src: 'D' } }, 'Granths and Banis on: its Dasam Bani entry');
+  assert.deepEqual(target('Harmonium'), { pathname: '/harmonium' });
+  assert.deepEqual(target('Send feedback'), { pathname: '/feedback', params: { from: 'search' } });
+});
+test('with Granths and Banis off, Dasam Granth shows the Dasam banis on the Search screen', () => {
+  const off = L.buildIndex(L.destinationItems((f) => f !== 'sources', true));
+  const r = L.arrange(L.searchIndex(off, 'Dasam Granth'), 'Dasam Granth');
+  assert.deepEqual(r.jump?.item.target, { source: 'D' });
+  assert.ok(!L.searchIndex(off, 'bhai nand lal').some((h) => h.item.id === 'go:nandlal'), 'source entries need feat_sources');
+});
+test('each Granths and Banis source is a direct jump', () => {
+  const want = {
+    'Granths and Banis': ['go:granths', { pathname: '/granths' }],
+    'Bhai Gurdas Vaaran': ['go:bhaigurdas', { pathname: '/granths/source', params: { src: 'B' } }],
+    'Bhai Gurdas Singh': ['go:bhaigurdassingh', { pathname: '/granths/source', params: { src: 'S' } }],
+    'Bhai Nand Lal': ['go:nandlal', { pathname: '/granths/source', params: { src: 'N' } }],
+    'Amrit Keertan': ['go:amritkeertan', { pathname: '/granths/keertan' }],
+    'Rehat Maryada': ['go:rehit', { pathname: '/granths/source', params: { src: 'R' } }],
+    'ਭਾਈ ਨੰਦ ਲਾਲ': ['go:nandlal', { pathname: '/granths/source', params: { src: 'N' } }],
+  };
+  for (const [q, [id, to]] of Object.entries(want)) {
+    assert.equal(jumpId(q), id, q);
+    assert.deepEqual(target(q), to, q);
+  }
+});
+test('Recently opened tells the Granths and Banis sources apart', () => {
+  const look = {};
+  assert.equal(L.describeRoute('/granths/source', { src: 'N' }, look)?.key, 'go:nandlal');
+  assert.equal(L.describeRoute('/granths/source', { src: 'D' }, look)?.key, 'go:dasam');
+  assert.deepEqual(L.describeRoute('/granths/source', { src: 'D' }, look)?.params, { src: 'D' });
+  assert.equal(L.describeRoute('/granths/source', { src: 'G' }, look), null);
+  assert.equal(L.describeRoute('/feedback', {}, look)?.key, 'go:feedback');
+});
+test('half a word, very short text or two equal screens give no jump', () => {
+  assert.equal(jumpId('nanak'), null, 'nanak is not Nanakshahi (Calendar)');
+  assert.equal(jumpId('ha'), null);
+  assert.equal(jumpId('zzzzqqq'), null);
+});
+test('a switched-off screen, or one that needs the server, is not offered', () => {
+  const off = L.buildIndex(L.destinationItems((f) => f !== 'harmonium', false));
+  assert.ok(!L.searchIndex(off, 'harmonium').some((h) => h.item.id === 'go:harmonium'));
+  assert.ok(!L.searchIndex(off, 'library').some((h) => h.item.id === 'go:library'), 'Library needs a server');
+  assert.ok(L.searchIndex(off, 'settings').some((h) => h.item.id === 'go:settings'));
+});
+
+// ---------- content and ranking ----------
+test('content is found and grouped by type, best group first', () => {
+  const r = run('harpreet');
+  assert.equal(r.groups[0].kind, 'name');
+  assert.equal(r.groups[0].hits[0].item.title, 'Harpreet');
+  assert.equal(run('ਹਰਪ੍ਰੀਤ').groups[0].hits[0].item.title, 'Harpreet', 'Gurmukhi spelling of a name');
+  assert.equal(run('vaisakhi').groups[0].kind, 'event');
+  assert.equal(run('The True Bargain').groups[0].hits[0].item.id, 'sakhi:s1');
+  assert.equal(run('guru nanak').groups.find((g) => g.kind === 'guru').hits[0].item.id, 'guru:g1');
+  assert.ok(run('classical raag').groups.some((g) => g.kind === 'radio'));
+});
+test('exact beats prefix beats a typo', () => {
+  const hits = L.searchIndex(idx, 'sukhmani');
+  assert.equal(hits[0].item.id, 'bani:31');
+  assert.ok(hits.findIndex((h) => h.item.id === 'bani:31') < hits.findIndex((h) => h.item.id === 'bani:32'));
+  assert.ok(L.matchScore(L.keyOf('japji'), L.keyOf('japji')) > L.matchScore(L.keyOf('japji'), L.keyOf('japji sahib')));
+  assert.ok(L.matchScore(L.keyOf('japji'), L.keyOf('japji sahib')) > L.matchScore(L.keyOf('jpaji'), L.keyOf('japji sahib')));
+});
+test('every BaniDB bani is searchable, each with a source label', () => {
+  assert.equal(BANIS.length, 104);
+  const b = L.baniItems(BANIS);
+  assert.equal(b.length, BANIS.length);
+  assert.ok(b.every((x) => x.source && L.SOURCE_LABEL[x.source]));
+  assert.equal(b.find((x) => x.id === 'bani:13').source, 'D');
+  assert.equal(b.find((x) => x.id === 'bani:2').source, 'G');
+  assert.equal(b.find((x) => x.id === 'bani:21').source, 'mixed', 'Rehras Sahib has no single source in BaniDB');
+  for (const id of [4, 6, 8, 12, 13, 25, 26, 29]) assert.equal(BANIS.find((x) => x.id === id).source, 'D', 'Dasam bani ' + id);
+});
+test('the source filter keeps Dasam Bani apart from Guru Granth Sahib', () => {
+  assert.ok(L.searchIndex(idx, 'vaar', { source: 'D' }).filter((h) => h.item.kind === 'bani').every((h) => h.item.source === 'D'));
+  assert.ok(L.searchIndex(idx, 'vaar', { source: 'G' }).filter((h) => h.item.kind === 'bani').every((h) => h.item.source === 'G'));
+  assert.ok(L.searchIndex(idx, 'settings', { source: 'D' }).some((h) => h.item.kind === 'go'), 'the filter only applies to Gurbani');
+});
+
+// ---------- BaniDB ----------
+test('the BaniDB search fits what was typed', () => {
+  assert.equal(L.baniDbPlan('ਸਨਕਪ').type, 1);
+  assert.equal(L.baniDbPlan('ਵਾਹਿਗੁਰੂ').type, 2);
+  assert.equal(L.baniDbPlan('ਸਤਿ ਨਾਮੁ').type, 2);
+  assert.equal(L.baniDbPlan('वाहिगुरू').q, 'ਵਾਹਿਗੁਰੂ', 'Hindi is searched as Gurmukhi');
+  assert.equal(L.baniDbPlan('true name').type, 3);
+  assert.equal(L.baniDbPlan('ab'), null);
+  assert.ok(L.baniDbPlan('ਵਾਹਿਗੁਰੂ', 'D').url.includes('source=D'));
+  assert.ok(L.baniDbPlan('true name').url.startsWith('https://api.banidb.com/v2/search/true%20name?searchtype=3&source=all'));
+});
+test('BaniDB lines keep their source; Guru Granth Sahib lines open at their Ang', () => {
+  const lines = L.parseBaniDbLines({ verses: [
+    { verseId: 1, shabadId: 9, pageNo: 1402, verse: { unicode: 'ਵਾਹਿਗੁਰੂ' }, source: { sourceId: 'G' }, translation: { en: { bdb: 'Waaheguru' } } },
+    { verseId: 2, shabadId: 7405, pageNo: 3, verse: { unicode: 'ਨਮੋ' }, source: { sourceId: 'D' } },
+    { verseId: 3, verse: { unicode: '' } },
+  ] });
+  assert.equal(lines.length, 2);
+  const [g, d] = L.lineItems(lines, { pothi: false, sggs: true });
+  assert.deepEqual(g.target, { pathname: '/sggs', params: { ang: '1402' } });
+  assert.equal(d.source, 'D');
+  assert.equal(d.target, null, 'with Kirtan Pothi off a Dasam line has nothing to open');
+  assert.deepEqual(L.lineItems(lines, { pothi: true, sggs: true })[1].target, { pathname: '/pothi/shabad', params: { id: '7405' } });
+  assert.equal(L.parseBaniDbLines(null).length, 0);
+});
+
+// ---------- speed ----------
+test('fast with 4000 tracks and 1000 names (index built once, each search well under 100 ms)', () => {
+  const tracks = Array.from({ length: 4000 }, (_, i) => ({ id: 't' + i, title: `Shabad number ${i} ${['Japji', 'Asa di Vaar', 'Sukhmani', 'Anand'][i % 4]}`, artist: `Ragi ${i % 97}`, artistId: 'a' + (i % 97), album: `Album ${i % 300}`, heading: 'Kirtan' }));
+  let t0 = performance.now();
+  const big = L.buildIndex([...items, ...L.trackItems(tracks)]);
+  const build = performance.now() - t0;
+  let worst = 0;
+  for (const q of ['asa di var', 'ragi 12', 'harmonium', 'ਹਰਪ੍ਰੀਤ', 'sukhmanee', 'x']) {
+    t0 = performance.now(); L.arrange(L.searchIndex(big, q), q); worst = Math.max(worst, performance.now() - t0);
+  }
+  assert.ok(build < 2000, `index built in ${build.toFixed(0)} ms`);
+  assert.ok(worst < 100, `slowest search ${worst.toFixed(1)} ms`);
+});
+
+// ---------- history ----------
+test('recent searches: newest first, no repeats, kept short, removable', () => {
+  let h = L.EMPTY_HISTORY;
+  h = L.addRecent(h, 'Japji'); h = L.addRecent(h, 'harmonium'); h = L.addRecent(h, 'JAPJI');
+  assert.deepEqual(h.recent, ['JAPJI', 'harmonium']);
+  for (let i = 0; i < 30; i++) h = L.addRecent(h, 'query ' + i);
+  assert.equal(h.recent.length, L.MAX_RECENT);
+  assert.deepEqual(L.removeRecent(h, 'query 29').recent.includes('query 29'), false);
+  assert.equal(L.addRecent(L.EMPTY_HISTORY, ' a ').recent.length, 0, 'one letter is not kept');
+});
+test('recently opened, Continue where you left off, remove one and clear all', () => {
+  let h = L.EMPTY_HISTORY;
+  const a = L.describeRoute('/bani/13', { title: 'Chandi di Vaar' }, {}, 1);
+  const b = L.describeRoute('/sggs', { ang: '12' }, {}, 2);
+  h = L.addOpened(L.addOpened(h, a), b);
+  assert.equal(L.continueOf(h).key, 'go:sggs');
+  assert.deepEqual(L.continueOf(h).params, { ang: '12' });
+  h = L.addOpened(h, { ...a, at: 3 });
+  assert.deepEqual(h.opened.map((o) => o.key), ['bani:13', 'go:sggs']);
+  assert.deepEqual(L.removeOpened(h, 'bani:13').opened.map((o) => o.key), ['go:sggs']);
+  const c = L.clearHistory(L.addRecent(h, 'japji'));
+  assert.equal(c.recent.length + c.opened.length, 0);
+});
+test('screen addresses are described, and the Search screen itself is not kept', () => {
+  assert.equal(L.describeRoute('/harmonium', {}, {}).key, 'go:harmonium');
+  assert.equal(L.describeRoute('/sakhi/s1', {}, { sakhi: () => 'The True Bargain' }).title, 'The True Bargain');
+  assert.equal(L.describeRoute('/search', {}, {}), null);
+  assert.equal(L.describeRoute('/', {}, {}), null);
+  assert.equal(L.describeRoute('/no-such-screen', {}, {}), null);
+});
+test('saved history of any shape loads safely', () => {
+  assert.deepEqual(L.parseHistory(null), L.EMPTY_HISTORY);
+  assert.deepEqual(L.parseHistory('not json'), L.EMPTY_HISTORY);
+  const h = L.parseHistory(JSON.stringify({ recent: ['ok', 5, ''], opened: [{ key: 'x', title: 'X', kind: 'go', pathname: '/x', at: 1 }, { key: 'bad', kind: 'nope' }, { key: 'y', title: 'Y', kind: 'go', pathname: 'http://evil', at: 1 }], lang: 'pa' }));
+  assert.deepEqual(h.recent, ['ok']);
+  assert.deepEqual(h.opened.map((o) => o.key), ['x']);
+  assert.equal(h.lang, 'pa');
+});
+
+// ---------- languages, privacy and the screen ----------
+test('every label is in English, Punjabi and Hindi', () => {
+  for (const [k, v] of Object.entries({ ...L.S, ...L.GROUP, ...L.SOURCE_LABEL })) for (const lang of L.LANGS) assert.ok(v[lang]?.trim(), `${k} ${lang}`);
+  for (const d of L.DESTINATIONS) for (const lang of L.LANGS) assert.ok(d.label[lang]?.trim(), `${d.id} ${lang}`);
+  assert.equal(L.langOf('pa-IN'), 'pa'); assert.equal(L.langOf('hi-IN'), 'hi'); assert.equal(L.langOf('en-GB'), 'en'); assert.equal(L.langOf(undefined), 'en');
+});
+test('history stays on the phone: the hooks never send it, and the screen says so', () => {
+  const hooks = read('./hooks.ts');
+  assert.ok(!/API_URL\}\/api\/(search|history)/.test(hooks) && !/method:\s*'POST'/.test(hooks), 'no request carries history');
+  assert.ok(hooks.includes('AsyncStorage.setItem(HISTORY_KEY'));
+  assert.ok(L.S.privacy.en.includes('never sent to our server'));
+  const screen = read('../../app/search.tsx');
+  assert.ok(screen.includes('S.privacy') && screen.includes('S.clearAll') && screen.includes('removeOpened') && screen.includes('removeRecent'));
+  assert.ok(screen.includes('onSubmitEditing={submit}') && screen.includes('returnKeyType="go"'));
+  assert.ok(screen.includes("on('search')"), 'the screen follows its switch');
+});
+test('the switch exists, off by default, on the server, the dashboard and the Feature check', () => {
+  assert.match(read('../content.tsx'), /feat_search: 'off'/);
+  assert.match(read('../../backend/server.js'), /key: 'feat_search'/);
+  assert.ok(!/MVP_ON = \[[^\]]*feat_search/.test(read('../../backend/server.js')), 'not on by default');
+  assert.match(read('../../backend/admin.html'), /feat_search: 'Search:/);
+  assert.match(read('../../backend/adminpreview.js'), /flag: 'feat_search', open: 'search'/);
+});
+test('no Gurbani is used as decoration: the button and screen labels are our own words', () => {
+  for (const v of Object.values(L.S)) assert.ok(!/॥/.test(v.en + v.pa + v.hi));
+});
+
+for (const [name, fn] of tests) {
+  try { fn(); n++; console.log('ok -', name); } catch (e) { console.error('FAIL -', name); console.error(e); process.exitCode = 1; }
+}
+console.log(`${n} of ${tests.length} search tests passed`);

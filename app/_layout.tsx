@@ -13,10 +13,18 @@ import { ListenProvider } from '@/listen/PlayerProvider';
 import MiniPlayer from '@/listen/MiniPlayer';
 import { useAutoSave } from '@/accounts/sync';
 import { useVyakhyaResume } from '@/vyakhya/store';
+import { useOpenTracker } from '@/search/hooks';
+import { SearchButton } from '@/search/SearchButton';
 // Also registers the foreground handler, so reminders show while the app is open.
 import { listenForNotificationTaps, syncRemindersOnStart } from '@/notifications';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
+
+// The main screens (each feature's first screen) get the search button in their top bar.
+const SEARCH_ON_SCREENS = new Set([
+  'sggs', 'hukamnama', 'sakhis', 'gurus', 'calendar', 'names', 'gurdwaras', 'gurmukhi', 'favorites', 'radio', 'amritvela',
+  'vyakhya/index', 'learn/index', 'harmonium/index', 'library/index', 'familytree/index', 'pothi/index', 'affirmations/index', 'granths/index',
+]);
 
 function Shell() {
   const { state } = useApp();
@@ -27,20 +35,26 @@ function Shell() {
   useAutoSave();
   // Vyakhya: katha recordings resume where they were left (does nothing for other audio).
   useVyakhyaResume();
+  // Search (feat_search): notes the screens opened, for Recently opened. On this phone only; nothing while it is off.
+  useOpenTracker();
   return (
     <>
       <StatusBar style={state.settings.dark ? 'light' : 'dark'} />
       <Stack
-        screenOptions={{
+        screenOptions={({ route }) => ({
           headerTintColor: t.ink,
           headerStyle: { backgroundColor: t.bg },
           headerShadowVisible: false,
           headerTitleStyle: { fontFamily: fonts.serif, fontSize: 18 },
           headerBackButtonDisplayMode: 'minimal',
           contentStyle: { backgroundColor: t.bg },
-        }}
+          // The search button on the main screens; it renders nothing while feat_search is off. A screen that sets
+          // its own headerRight keeps it.
+          ...(SEARCH_ON_SCREENS.has(route.name) ? { headerRight: () => <SearchButton /> } : {}),
+        })}
       >
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+        <Stack.Screen name="search" options={{ title: 'Search' }} />
         <Stack.Screen name="settings" options={{ title: 'Settings' }} />
         <Stack.Screen name="account" options={{ title: 'My progress online' }} />
         <Stack.Screen name="voice" options={{ title: 'Voice Tutor' }} />

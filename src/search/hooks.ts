@@ -1,0 +1,181 @@
+// Search (feat_search): the pieces the Search screen needs from the rest of the app.
+// - History (recent searches, recently opened screens and items, the chosen language) lives only on this phone, in
+//   AsyncStorage under HISTORY_KEY. It is never sent anywhere: not to our server, not to BaniDB.
+// - The local index (screens, banis, sakhis, gurus, baby names, calendar days, Vyakhya, radio stations and Library
+//   tracks saved on the phone) is built the first time the person types, not when the screen opens.
+// - Online: Gurbani lines from BaniDB (with the source filter) and Library tracks from our server, after typing pauses.
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { useGlobalSearchParams, usePathname } from 'expo-router';
+import { API_URL, useContent } from '@/content';
+import { fetchJson } from '@/api/banidb';
+import { NITNEM } from '@/data/nitnem';
+import { useEvents } from '@/calendar/hooks';
+import { useVyakhyaItems } from '@/vyakhya/Panel';
+import { SECTIONS, baniTopic, sectionTopic } from '@/vyakhya/logic';
+import { visibleGroups } from '@/radio/logic';
+import { RADIO_GROUP as AMRITVELA_GROUP, SCREEN_HREF as AMRITVELA_HREF } from '@/amritvela/logic';
+import { useOffline } from '@/library/offline';
+import { getJson, HttpError } from '@/library/api';
+import { parseTracks, tracksQuery } from '@/library/logic';
+import banisFile from './banis.json';
+import {
+  EMPTY_HISTORY, HISTORY_KEY, addOpened, addRecent, baniDbPlan, baniItems, buildIndex, clearHistory, describeRoute, destinationItems,
+  eventItems, guruItems, langOf, lineItems, nameItems, parseBaniDbLines, parseHistory, radioItems, rankFound, removeOpened, removeRecent,
+  sakhiItems, trackItems, vyakhyaItems, type BaniRow, type Hit, type History, type Index, type Lang, type Opened, type SourceFilter,
+} from './logic';
+
+export const BANIS: BaniRow[] = (banisFile as { banis: BaniRow[] }).banis;
+
+// ---------- history store (one copy for the whole app) ----------
+
+let history: History = EMPTY_HISTORY;
+let loaded = false;
+let saveTimer: ReturnType<typeof setTimeout> | null = null;
+const listeners = new Set<() => void>();
+const emit = () => listeners.forEach((l) => l());
+function ensureLoaded() {
+  if (loaded) return;
+  loaded = true;
+  AsyncStorage.getItem(HISTORY_KEY)
+    .then((raw) => { const saved = parseHistory(raw); history = { ...saved, opened: mergeOpened(saved.opened, history.opened), recent: [...history.recent, ...saved.recent.filter((r) => !history.recent.includes(r))].slice(0, 12) }; emit(); })
+    .catch(() => {});
+}
+// Entries recorded before the saved copy finished loading are kept, newest first.
+const mergeOpened = (saved: Opened[], early: Opened[]) => [...early, ...saved.filter((s) => !early.some((e) => e.key === s.key))].slice(0, 20);
+function update(fn: (h: History) => History) {
+  ensureLoaded();
+  history = fn(history);
+  emit();
+  if (saveTimer) clearTimeout(saveTimer);
+  saveTimer = setTimeout(() => { AsyncStorage.setItem(HISTORY_KEY, JSON.stringify(history)).catch(() => {}); }, 300);
+}
+const subscribe = (l: () => void) => { listeners.add(l); return () => { listeners.delete(l); }; };
+
+const deviceLang = (): Lang => {
+  try { return langOf(Intl.DateTimeFormat().resolvedOptions().locale); } catch { return 'en'; }
+};
+
+export function useSearchHistory() {
+  ensureLoaded();
+  const h = useSyncExternalStore(subscribe, () => history, () => history);
+  return {
+    history: h,
+    lang: h.lang ?? deviceLang(),
+    setLang: useCallback((lang: Lang) => update((x) => ({ ...x, lang })), []),
+    addRecent: useCallback((q: string) => update((x) => addRecent(x, q)), []),
+    addOpened: useCallback((o: Opened) => update((x) => addOpened(x, o)), []),
+    removeRecent: useCallback((q: string) => update((x) => removeRecent(x, q)), []),
+    removeOpened: useCallback((key: string) => update((x) => removeOpened(x, key)), []),
+    clear: useCallback(() => update(clearHistory), []),
+  };
+}
+
+// Mounted once in app/_layout.tsx: notes each screen and item the person opens (Recently opened). Only while
+// feat_search is on, and only on this phone.
+export function useOpenTracker() {
+  const { content, on } = useContent();
+  const pathname = usePathname();
+  const params = useGlobalSearchParams();
+  const enabled = on('search');
+  const sig = `${pathname}?${JSON.stringify(params)}`;
+  useEffect(() => {
+    if (!enabled || !pathname) return;
+    const o = describeRoute(pathname, params as Record<string, string>, {
+      bani: (id) => NITNEM.find((b) => b.id === id)?.title ?? BANIS.find((b) => b.id === id)?.en ?? null,
+      sakhi: (id) => content.sakhis.find((s: any) => s?.id === id)?.title ?? null,
+      guru: (id) => content.gurus.find((g: any) => g?.id === id)?.name ?? null,
+    });
+    if (o) update((x) => addOpened(x, o));
+  }, [enabled, sig]); // eslint-disable-line react-hooks/exhaustive-deps
+}
+
+// ---------- the local index ----------
+
+// Returns getIndex(): the index is built on the first call (the first search), and again only when a list changes.
+export function useLocalIndex() {
+  const { content, on } = useContent();
+  const events = useEvents();
+  const vyakhya = useVyakhyaItems();
+  const { saved } = useOffline();
+  const flags = ['nitnem', 'sggs', 'sakhis', 'gurus', 'names', 'calendar', 'vyakhya', 'radio', 'amritvela', 'library',
+    'hukamnama', 'simran', 'games', 'gurmukhi', 'harmonium', 'pothi', 'affirmations', 'gurdwaras', 'familytree', 'feedback', 'listen', 'voice', 'accounts']
+    .map((f) => (on(f) ? '1' : '0')).join('');
+  const parts = useMemo(() => ({ content, events, vyakhya, saved, flags }), [content, events, vyakhya, saved, flags]);
+  const built = useRef<{ parts: typeof parts; index: Index } | null>(null);
+  return useCallback((): Index => {
+    if (built.current?.parts === parts) return built.current.index;
+    const items = [
+      ...destinationItems(on, !!API_URL),
+      // Nitnem's banis are always there; the other banis open in the same reader, also while Nitnem is off.
+      ...baniItems(BANIS),
+      ...(on('sakhis') ? sakhiItems(content.sakhis) : []),
+      ...(on('gurus') ? guruItems(content.gurus) : []),
+      ...(on('names') ? nameItems(content.names) : []),
+      ...(on('calendar') ? eventItems(events) : []),
+      ...(on('vyakhya') ? vyakhyaItems([...NITNEM.map(baniTopic), ...SECTIONS.map(sectionTopic)], vyakhya) : []),
+      ...(on('radio') ? radioItems(visibleGroups({ group: AMRITVELA_GROUP, href: AMRITVELA_HREF }, on('amritvela'))) : []),
+      ...(on('library') && API_URL ? trackItems(saved) : []),
+    ];
+    const index = buildIndex(items);
+    built.current = { parts, index };
+    return index;
+  }, [parts]); // eslint-disable-line react-hooks/exhaustive-deps
+}
+
+// ---------- online: BaniDB lines and Library tracks ----------
+
+export type OnlineState = { lines: Hit[]; tracks: Hit[]; status: 'idle' | 'loading' | 'done' | 'offline' | 'error'; retry: () => void };
+const memo = new Map<string, Hit[]>();
+const remember = (k: string, v: Hit[]) => { memo.set(k, v); if (memo.size > 40) memo.delete(memo.keys().next().value as string); };
+const DEBOUNCE_MS = 450;
+
+export function useOnlineSearch(query: string, source: SourceFilter): OnlineState {
+  const { on } = useContent();
+  const pothi = on('pothi'), sggs = on('sggs'), library = on('library') && !!API_URL;
+  const [state, setState] = useState<Omit<OnlineState, 'retry'>>({ lines: [], tracks: [], status: 'idle' });
+  const [attempt, setAttempt] = useState(0);
+  const seq = useRef(0);
+  const q = query.trim();
+  useEffect(() => {
+    const id = ++seq.current;
+    const plan = baniDbPlan(q, source);
+    const wantTracks = library && q.length >= 2;
+    if (!plan && !wantTracks) { setState({ lines: [], tracks: [], status: 'idle' }); return; }
+    setState((s) => ({ ...s, status: 'loading' }));
+    const timer = setTimeout(async () => {
+      let failed: 'offline' | 'error' | null = null;
+      const lines = !plan ? Promise.resolve<Hit[]>([]) : (async () => {
+        const k = `${plan.url}|${pothi}|${sggs}`;
+        if (memo.has(k)) return memo.get(k)!;
+        try {
+          const hits = rankFound(q, lineItems(parseBaniDbLines(await fetchJson(plan.url)), { pothi, sggs }));
+          remember(k, hits);
+          return hits;
+        } catch (e) {
+          // A status means BaniDB answered (too many requests, or it could not search that); none means no internet.
+          failed = (e as { status?: number })?.status ? 'error' : 'offline';
+          return [];
+        }
+      })();
+      const tracks = !wantTracks ? Promise.resolve<Hit[]>([]) : (async () => {
+        const path = `tracks?${tracksQuery({ q, offset: 0, limit: 20 })}`;
+        if (memo.has(path)) return memo.get(path)!;
+        try {
+          const hits = rankFound(q, trackItems(parseTracks(await getJson(path)).tracks));
+          remember(path, hits);
+          return hits;
+        } catch (e) {
+          failed = failed ?? (e instanceof HttpError ? 'error' : 'offline');
+          return [];
+        }
+      })();
+      const [l, tr] = await Promise.all([lines, tracks]);
+      if (seq.current !== id) return;
+      setState({ lines: l, tracks: tr, status: failed ?? 'done' });
+    }, DEBOUNCE_MS);
+    return () => clearTimeout(timer);
+  }, [q, source, attempt, pothi, sggs, library]);
+  const retry = useCallback(() => setAttempt((n) => n + 1), []);
+  return { ...state, retry };
+}

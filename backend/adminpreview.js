@@ -510,6 +510,8 @@
     { flag: 'feat_radio', open: 'radio', counts: ['radio'], note: 'Stations come from the Radio stations list (the built-in SikhNet names while it is empty); a tap opens the station’s own page in the phone browser.', works: ['Station names in groups: SikhNet, Live Gurdwara, SGPC Gurbani radio, Amritvela', 'A tap opens the station’s own page (SikhNet or SGPC)', 'The Amritvela row opens the Amritvela screen'] },
     { flag: 'feat_vyakhya', open: 'vyakhya', counts: ['vyakhya'], api: { url: '/api/vyakhya', count: (j) => ((j && j.items) || (Array.isArray(j) ? j : [])).length },
       works: ['Path only or Path with vyakhya on every bani', 'Direct audio plays in the app; page links open the source', 'Speaker and source named on every item'] },
+    { flag: 'feat_search', open: 'search', api: { url: `${BANIDB}/search/${encodeURIComponent('ਵਾਹਿਗੁਰੂ')}?searchtype=2&source=all&results=5`, external: 'BaniDB', count: (j) => ((j && j.verses) || []).length },
+      works: ['Search button in the top bar of the main screens', 'Typing Harmonium, Nitnem or Chandi di Vaar and pressing Enter opens it', 'Results grouped by type, each bani and Gurbani line with its source', 'History stays on the phone; remove one or clear all'] },
     { flag: 'feat_feedback', open: 'feedback', feedback: true, api: { url: '/api/feedback', count: (j) => ((j && j.categories) || []).length }, offStatus: 404,
       works: ['Send feedback in More and a small link on each main screen', 'Five categories, up to 1000 characters, optional name or contact', 'Read and sort it in the Feedback inbox here'] },
     { flag: 'feat_sources', open: 'granths', api: { url: `${BANIDB}/banis`, external: 'BaniDB', count: arr, detail: (j) => sourcesCheck(j) },
