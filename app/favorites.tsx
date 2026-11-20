@@ -8,6 +8,7 @@ import { NITNEM } from '@/data/nitnem';
 import { useSakhis } from '@/sakhis/hooks';
 import { useNamesById } from '@/names/hooks';
 import { shortlistIds } from '@/names/logic';
+import { parseReaderKey, savedTitle, targetParams } from '@/sources/logic';
 
 type Saved = { key: string; kind: string; title: string; note?: string; icon: React.ComponentProps<typeof Ionicons>['name']; open?: () => void };
 
@@ -17,13 +18,14 @@ function dayLabel(v: string) {
   return y && m && d ? new Date(y, m - 1, d).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }) : v;
 }
 
-// Saved items are favourite keys "<kind>:<id>": bani, hukamnama, ang, sakhi, name.
+// Saved items are favourite keys "<kind>:<id>": bani, hukamnama, ang, sakhi, name, src (Granths and Banis).
 const KINDS: { kind: string; label: string }[] = [
   { kind: 'bani', label: 'Nitnem' },
   { kind: 'hukamnama', label: 'Hukamnama' },
   { kind: 'ang', label: 'Guru Granth Sahib' },
   { kind: 'sakhi', label: 'Stories' },
   { kind: 'name', label: 'Baby names' },
+  { kind: 'src', label: 'Granths and Banis' },
   { kind: 'other', label: 'Other' },
 ];
 
@@ -52,6 +54,11 @@ export default function Favorites() {
         return { key, kind, title: sakhis.find((s) => s.id === v)?.title || 'Story (no longer available)', icon: 'book-outline', open: () => router.push({ pathname: '/sakhi/[id]', params: { id: v } }) };
       case 'name':
         return { key, kind, title: names.get(v)?.name || 'Baby name (removed)', icon: 'heart-outline', open: () => router.push('/names') };
+      case 'src': {
+        const to = parseReaderKey(key);
+        if (to) return { key, kind, title: savedTitle(to), icon: 'albums-outline', open: () => router.push({ pathname: '/granths/read', params: targetParams(to) }) };
+        return { key, kind: 'other', title: key, icon: 'bookmark-outline' };
+      }
       default:
         return { key, kind: 'other', title: key, icon: 'bookmark-outline' };
     }

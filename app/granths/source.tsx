@@ -1,0 +1,117 @@
+// One source's own divisions: Dasam Bani pages (and its banis), the Vaaran of Bhai Gurdas Ji and Bhai Gurdas Singh Ji,
+// the shabads of Bhai Nand Lal Ji, and the Rehitnamas with the Rehat Maryada texts. All in BaniDB's own order.
+import React from 'react';
+import { ScrollView, Text, View } from 'react-native';
+import { router, Stack, useLocalSearchParams } from 'expo-router';
+import { GText, ListGroup, ListItem, Pill, SectionTitle, type, useTheme } from '@/ui';
+import { useContent } from '@/content';
+import { getMaryadas } from '@/sources/api';
+import { CHANDI_DI_VAAR, DASAM_STARTS, PAGES, SHABAD_RUNS, SOURCES, isSourceId, type SourceId } from '@/sources/logic';
+import { LangPicker, Loading, PageField, openTarget, useLoad, useStrings } from '@/sources/components';
+
+const range = (a: number, b: number) => Array.from({ length: Math.max(0, b - a + 1) }, (_, i) => a + i);
+
+export default function Source() {
+  const t = useTheme();
+  const { on } = useContent();
+  const { L, lang } = useStrings();
+  const p = useLocalSearchParams<{ src?: string }>();
+  const src: SourceId | null = isSourceId(p.src) && p.src !== 'G' && p.src !== 'A' ? p.src : null;
+  const name = src ? (lang === 'pa' ? SOURCES[src].pa : src === 'D' ? L.dasam : src === 'R' ? L.rehit : SOURCES[src].en) : L.title;
+
+  if (!on('sources') || !src) {
+    return (
+      <ScrollView style={{ flex: 1, backgroundColor: t.bg }} contentContainerStyle={{ padding: 20 }}>
+        <Stack.Screen options={{ title: L.title }} />
+        <Text style={[type.body, { color: t.ink }]}>{on('sources') ? L.problems.missing : L.notOn}</Text>
+      </ScrollView>
+    );
+  }
+  return (
+    <ScrollView style={{ flex: 1, backgroundColor: t.bg }} contentContainerStyle={{ padding: 20, paddingBottom: 48 }} keyboardShouldPersistTaps="handled">
+      <Stack.Screen options={{ title: name }} />
+      <LangPicker />
+      <GText size={22} bold style={{ lineHeight: 36 }}>{SOURCES[src].pa}</GText>
+      <Text style={[type.small, { color: t.sub, marginBottom: 14 }]}>{`BaniDB source ${src} · ${SOURCES[src].en}`}</Text>
+      {src === 'D' ? <Dasam /> : null}
+      {src === 'B' || src === 'S' ? <Vaaran src={src} /> : null}
+      {src === 'N' || src === 'R' ? <Shabads src={src} /> : null}
+      {src === 'R' ? <Maryadas /> : null}
+      <Text style={[type.small, { color: t.sub, marginTop: 24 }]}>{L.creditNote}</Text>
+      <Text style={[type.small, { color: t.sub, marginTop: 6 }]}>{L.credit}</Text>
+    </ScrollView>
+  );
+}
+
+function Dasam() {
+  const { L, lang } = useStrings();
+  const pages = PAGES.D!;
+  return (
+    <>
+      <SectionTitle title={L.goPage + ': ' + L.pagePlaceholder(pages.first, pages.last)} />
+      <PageField first={pages.first} last={pages.last} onGo={(n) => openTarget({ kind: 'page', src: 'D', n })} />
+      <SectionTitle title={L.starts} />
+      <ListGroup>
+        {DASAM_STARTS.map((s) => (
+          <ListItem key={s.key} label={lang === 'pa' ? s.pa : s.en} detail={L.pageN(s.page)} onPress={() => openTarget({ kind: 'page', src: 'D', n: s.page })} />
+        ))}
+      </ListGroup>
+      <SectionTitle title={L.banis} />
+      <ListGroup>
+        <ListItem icon="book-outline" label={L.chandi} detail={L.chandiDetail} onPress={() => openTarget({ kind: 'bani', n: CHANDI_DI_VAAR, len: 's' })} />
+        <ListItem icon="folder" label={L.folders.dasam} onPress={() => router.push({ pathname: '/granths/banis', params: { folder: 'dasam' } })} />
+      </ListGroup>
+    </>
+  );
+}
+
+function Vaaran({ src }: { src: 'B' | 'S' }) {
+  const { L } = useStrings();
+  const pages = PAGES[src]!;
+  return (
+    <ListGroup>
+      {range(pages.first, pages.last).map((n) => (
+        <ListItem key={n} label={n === 0 ? L.opening : L.vaarN(n)} onPress={() => openTarget({ kind: 'page', src, n })} />
+      ))}
+    </ListGroup>
+  );
+}
+
+// N and R have no page numbers: their shabads are listed in BaniDB's order, numbered, grouped by writer where BaniDB names one.
+function Shabads({ src }: { src: 'N' | 'R' }) {
+  const t = useTheme();
+  const { L } = useStrings();
+  let k = 0;
+  return (
+    <>
+      {SHABAD_RUNS[src].map((run) => (
+        <View key={run.from} style={{ marginBottom: 6 }}>
+          {run.writer ? <SectionTitle title={run.writer} /> : null}
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+            {run.ids.map((id) => {
+              k += 1;
+              const label = L.sectionN(k);
+              return <Pill key={id} label={label} onPress={() => openTarget({ kind: 'shabad', src, n: id })} />;
+            })}
+          </View>
+        </View>
+      ))}
+      <Text style={[type.small, { color: t.sub, marginTop: 10 }]}>{src === 'R' ? L.rehitDetail : ''}</Text>
+    </>
+  );
+}
+
+function Maryadas() {
+  const { L } = useStrings();
+  const { data, err, retry } = useLoad(() => getMaryadas(), []);
+  return (
+    <>
+      <SectionTitle title={L.maryadas} />
+      {!data ? <Loading err={err} retry={retry} /> : (
+        <ListGroup>
+          {data.value.map((m) => <ListItem key={m.id} icon="document-text-outline" label={m.name} onPress={() => router.push({ pathname: '/granths/rehat', params: { id: String(m.id) } })} />)}
+        </ListGroup>
+      )}
+    </>
+  );
+}

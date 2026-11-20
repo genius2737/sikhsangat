@@ -26,6 +26,8 @@ export default function More() {
     <Screen>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 12 }}>
         {on('sggs') ? <FeatureCard icon="library" label="Guru Granth Sahib" detail="Read by Ang" href="/sggs" /> : null}
+        {/* Granths and Banis (feat_sources, off by default): every BaniDB source, each under its own name. */}
+        {on('sources') ? <FeatureCard icon="albums" label="Granths and Banis" detail="Every BaniDB source" href="/granths" tone="mint" /> : null}
         {on('hukamnama') ? <FeatureCard icon="sunny" label="Hukamnama" detail="Today's message" href="/hukamnama" /> : null}
         {on('sakhis') ? <FeatureCard icon="chatbubbles" label="Sakhis" detail="Stories to learn from" href="/sakhis" tone="mint" /> : null}
         {on('gurus') ? <FeatureCard icon="people" label="Gurus" detail="The ten Gurus" href="/gurus" tone="mint" /> : null}

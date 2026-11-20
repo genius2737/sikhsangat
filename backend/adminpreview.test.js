@@ -156,6 +156,14 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   ok(V.checkResult(f('feat_accounts'), 401, {}).state === 'ok' && V.checkResult(f('feat_simran'), 0, null).state === 'none', 'Save my progress answering 401 counts as reachable; features without an API say so');
   ok(V.checkResult(f('feat_hukamnama'), 200, sampleJson('hukamnamas-today.json')).state === 'ok' && V.checkResult(f('feat_nitnem'), 200, sampleJson('banis-2.json')).count > 0 && V.checkResult(f('feat_sggs'), 200, sampleJson('angs-1-G.json')).count > 0, 'BaniDB answers are counted from the real response shapes');
   ok(V.openLink('(tabs)/nitnem') === 'sangatsaathi://nitnem' && V.openLink('sakhis') === 'sangatsaathi://sakhis' && JSON.parse(fs.readFileSync(path.join(ROOT, 'app.json'), 'utf8')).expo.scheme === 'sangatsaathi', 'Open in app uses the app\'s own link scheme');
+  // Granths and Banis: the dashboard's copy of the folder rules gives the same folders as the app, and the check
+  // reports BaniDB's count, nothing missing, and the placements to confirm.
+  const { buildFolders } = await app('src/sources/logic.ts');
+  const banisAll = sampleJson('banis-all.json').items;
+  ok(same(V.sourceFolders(banisAll), buildFolders(banisAll).map((x) => ({ id: x.id, ids: x.banis.map((b) => b.id), review: x.banis.filter((b) => b.needsReview).map((b) => b.id) }))), 'the Feature check folders match src/sources/logic.ts');
+  const sc = V.checkResult(f('feat_sources'), 200, banisAll);
+  ok(sc.state === 'ok' && sc.count === 104 && sc.note.includes('104 banis in BaniDB, 104 shown') && sc.note.includes('None missing') && sc.note.includes('to be confirmed'), 'the Granths and Banis check compares the counts and lists placements to confirm');
+  ok(V.sourcesCheck([...banisAll, { ID: 999, gurmukhiUni: 'x' }]).missing.length === 0 && V.checkResult(f('feat_sources'), 200, banisAll.slice(0, 3)).state === 'ok', 'a new bani still lands in a folder');
   const routes = V.FEATURES.filter((x) => x.open).map((x) => x.open);
   ok(routes.every((r) => fs.existsSync(path.join(ROOT, 'app', r + '.tsx')) || fs.existsSync(path.join(ROOT, 'app', r, 'index.tsx'))), 'every Open in app link is a real screen in app/');
 

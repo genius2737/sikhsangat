@@ -71,6 +71,53 @@
     };
   }
   const baniVerses = (j) => (Array.isArray(j && j.verses) ? j.verses : []).map(toVerse).filter((v) => v.gurmukhi);
+
+  // Granths and Banis (feat_sources): a copy of the folder rules in src/sources/logic.ts (buildFolders), so the Feature
+  // check can compare BaniDB's live /banis list with what the app shows and list every folder placement still to be
+  // confirmed by a granthi. backend/adminpreview.test.js checks this copy against the app's own on the same list.
+  const SOURCES_NITNEM = [2, 4, 6, 9, 10, 21, 23];
+  const SOURCES_DASAM = [4, 6, 7, 8, 9, 12, 13, 19, 25, 26, 29, 53];
+  const SOURCES_DASAM_REVIEW = [3, 5];
+  const SOURCES_REVIEW = [
+    ['vaaran', (id) => id === 50 || id === 51 || (id >= 86 && id <= 107)],
+    ['baarahmaha', (id) => id === 27 || id === 28],
+    ['saloks', (id) => id === 30 || id === 77 || id === 78],
+    ['savaiye', (id) => id >= 79 && id <= 85],
+    ['raags', (id) => id >= 55 && id <= 76],
+  ];
+  const SOURCES_FOLDER_NAME = { nitnem: 'Nitnem', sukhmani: 'Sukhmani Sahib', dasam: 'Dasam Bani', vaaran: 'Vaaran', baarahmaha: 'Baarah Maha', other: 'Other banis', saloks: 'Saloks', raags: 'Banis by raag', savaiye: 'Savaiye' };
+  const SOURCES_FIXED = ['nitnem', 'sukhmani', 'dasam', 'vaaran', 'baarahmaha'];
+  function sourceFolders(list) {
+    const banis = (Array.isArray(list) ? list : []).filter((b) => b && Number.isInteger(b.ID));
+    const map = new Map();
+    const add = (f, id, review) => { if (!map.has(f)) map.set(f, []); map.get(f).push({ id, review }); };
+    for (const id of SOURCES_NITNEM) if (banis.some((b) => b.ID === id)) add('nitnem', id, false);
+    for (const b of banis) {
+      if (SOURCES_DASAM.includes(b.ID)) { add('dasam', b.ID, false); continue; }
+      if (SOURCES_DASAM_REVIEW.includes(b.ID)) { add('dasam', b.ID, true); continue; }
+      if (b.ID === 31) { add('sukhmani', b.ID, false); continue; }
+      if (SOURCES_NITNEM.includes(b.ID)) continue;
+      const rule = SOURCES_REVIEW.find(([, test]) => test(b.ID));
+      add(rule ? rule[0] : 'other', b.ID, true);
+    }
+    const firstPos = (f) => banis.findIndex((b) => map.get(f).some((e) => e.id === b.ID));
+    const rest = [...map.keys()].filter((f) => !SOURCES_FIXED.includes(f)).sort((a, b) => firstPos(a) - firstPos(b));
+    return [...SOURCES_FIXED, ...rest].filter((f) => map.has(f)).map((f) => ({ id: f, ids: map.get(f).map((e) => e.id), review: map.get(f).filter((e) => e.review).map((e) => e.id) }));
+  }
+  // The Feature check note for /banis: BaniDB's count against what the app shows, anything missing, and placements to confirm.
+  function sourcesCheck(list) {
+    const banis = (Array.isArray(list) ? list : []).filter((b) => b && Number.isInteger(b.ID));
+    const folders = sourceFolders(banis);
+    const shown = new Set(folders.flatMap((f) => f.ids));
+    const missing = banis.filter((b) => !shown.has(b.ID));
+    const name = (id) => { const b = banis.find((x) => x.ID === id); return `${id} ${s(b && b.gurmukhiUni)}`.trim(); };
+    const review = folders.filter((f) => f.review.length).map((f) => `${SOURCES_FOLDER_NAME[f.id]}: ${f.review.map(name).join(', ')}`);
+    return {
+      api: banis.length, shown: shown.size, missing: missing.map((b) => b.ID),
+      note: `${banis.length} banis in BaniDB, ${shown.size} shown in the app. ${missing.length ? `Missing: ${missing.map((b) => name(b.ID)).join(', ')}.` : 'None missing.'}`
+        + (review.length ? ` Folder placement to be confirmed by a granthi (BaniDB gives no folders): ${review.join('; ')}.` : ''),
+    };
+  }
   const hukamVerses = (j) => (Array.isArray(j && j.shabads) ? j.shabads : []).flatMap((x) => (Array.isArray(x && x.verses) ? x.verses : [])).map(toVerse).filter((v) => v.gurmukhi);
 
   // ---------- Learn Harmonium: notation (copy of parseSargam in src/harmonium/logic.ts) ----------
@@ -465,6 +512,16 @@
       works: ['Path only or Path with vyakhya on every bani', 'Direct audio plays in the app; page links open the source', 'Speaker and source named on every item'] },
     { flag: 'feat_feedback', open: 'feedback', feedback: true, api: { url: '/api/feedback', count: (j) => ((j && j.categories) || []).length }, offStatus: 404,
       works: ['Send feedback in More and a small link on each main screen', 'Five categories, up to 1000 characters, optional name or contact', 'Read and sort it in the Feedback inbox here'] },
+    { flag: 'feat_sources', open: 'granths', api: { url: `${BANIDB}/banis`, external: 'BaniDB', count: arr, detail: (j) => sourcesCheck(j) },
+      works: [
+        'One Granths and Banis place: Sri Guru Granth Sahib Ji (G), Dasam Bani (D), Chandi di Vaar (bani 13), Banis in folders, Bhai Gurdas Ji (B), Bhai Gurdas Singh Ji (S), Bhai Nand Lal Ji (N), Amrit Keertan (A), Rehitnamas and other Panthic writings (R)',
+        'Source D covers Dasam Bani pages 1 to 1428 (checked against BaniDB): Jaap Sahib from page 1, Bachittar Natak from page 39, Zafarnama from page 1389. Bachittar Natak and Zafarnama are read as pages of D; they are not in the /banis list. Sarbloh Granth is not served by BaniDB and is not offered.',
+        'B: Vaaran 1 to 40 (and the two opening lines on page 0); S: Vaaran 1 to 28; N and R: shabad by shabad in BaniDB order; A: 113 headings with their shabads; R also lists the Rehat Maryada texts from /rehats',
+        'Reading aids, only where BaniDB has them: Punjabi meaning (G, D, most of B and N, some of S; none for R), English meaning (all), Hindi meaning (G only), Hindi transliteration and English transliteration (all)',
+        'One first-letter search with a source filter (All, G, A, B, S, D, N, R) and the source named on every result; A has no lines of its own in BaniDB search',
+        'Follow along (reading pace, not audio sync) on every text; word-by-word karaoke only where a Library track has word timings for that bani',
+        'Every bani BaniDB lists is shown (completeness: the live count against the app); versions offered where they differ',
+      ] },
     { flag: 'feat_paath_audio', open: 'paath', counts: ['bani_audio'], api: { url: '/api/bani_audio', count: arr },
       works: ['Listen on every bani opens the official player, with credit', 'Follow along at an adjustable speed, or word sync where a graded timing exists', 'Paath audio in More, in the same folders as the banis'] },
     { flag: 'tv_lists', open: '', tv: true, counts: ['tv_lists'], api: { url: '/api/tv_lists', count: (j) => ((j && j.lists) || (Array.isArray(j) ? j : [])).length },
@@ -481,7 +538,11 @@
     if (status < 200 || status >= 300) return { state: 'error', status, count: null, note: `HTTP ${status}${json && json.error ? `: ${json.error}` : ''}` };
     if (a.text || !a.count) return { state: 'ok', status, count: null, note: a.external ? `${a.external} answers.` : 'The API answers.' };
     const count = a.count(json);
-    return count === 0 ? { state: 'empty', status, count, note: 'The API answers, but with nothing in it.' } : { state: 'ok', status, count, note: '' };
+    if (count === 0) return { state: 'empty', status, count, note: 'The API answers, but with nothing in it.' };
+    // detail: a feature's own check of the answer (Granths and Banis: anything BaniDB lists that the app does not show is an Error).
+    const d = a.detail ? a.detail(json) : null;
+    if (d && d.missing && d.missing.length) return { state: 'error', status, count, note: d.note };
+    return { state: 'ok', status, count, note: d ? d.note : '' };
   }
   // Gurdwara finder (src/gurdwaras/logic.ts): the location notice and the Overpass query, copied.
   const LOCATION_NOTICE = 'To find Gurdwaras near you, your phone will ask to share your location. It is used only for this search: a rounded area (about 100 m) is sent to the OpenStreetMap map service at overpass-api.de. If that does not answer, the same search goes to its community mirror at overpass.private.coffee, which is not run by OpenStreetMap. Your location is not saved.';
@@ -513,6 +574,6 @@
     LOCATION_NOTICE, OVERPASS, overpassQuery, overpassPlaces, distanceKm,
     PHONE, TV, NOISE_PEAK, noiseBed, durationFor, visibleFor, flashOpacity, phoneMix, tvFlashPlan, tvOpacityAt, tvMix, tvLines, GURBANI_MARKS,
     MAX_FLASHES_PER_SECOND, flashLimiter, affirmationFrame, affirmationMix, affirmationModes, MODE_TEXT, PREVIEW_MAX_MS,
-    FEATURES, checkResult, openLink, CONNECT_SRC,
+    FEATURES, checkResult, openLink, CONNECT_SRC, sourceFolders, sourcesCheck,
   };
 }));

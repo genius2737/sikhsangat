@@ -12,7 +12,8 @@ const TIMEOUT_MS = 10_000;
 // ang and line (pageNo, lineNo) let the reader match a verse to a recording's word timings; copies cached before they
 // were kept don't have them. In Dasam Granth banis they are the Dasam Granth page and BaniDB's running line counter, not
 // an SGGS Ang: never show them as one (sggsAng in src/library/wordsync.ts tells the two apart).
-export type Verse = { id: string; gurmukhi: string; english: string; translit: string; ang?: number; line?: number };
+// punjabi, hindi and hindiTranslit are filled only by the Granths and Banis screens (src/sources/logic.ts), where BaniDB has them.
+export type Verse = { id: string; gurmukhi: string; english: string; translit: string; ang?: number; line?: number; punjabi?: string; hindi?: string; hindiTranslit?: string };
 
 const pick = (...v: unknown[]): string => v.find((x): x is string => typeof x === 'string' && x.trim().length > 0) ?? '';
 

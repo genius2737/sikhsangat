@@ -1,0 +1,136 @@
+// The reader for Granths and Banis: the same Reader as the Guru Granth Sahib (Gurmukhi font, larivaar, text size,
+// auto-scroll, place remembered, Save), with the reading aids BaniDB returned for this text, Follow along, a bani's
+// versions and sections, and previous / next within the source.
+//   /granths/read?kind=page&src=D&n=39 · kind=shabad&src=N&n=30001 · kind=bani&n=13&len=s · kind=keertan&n=816 · &focus=<verse id>
+import React, { useState } from 'react';
+import { ScrollView, Text, View } from 'react-native';
+import { router, Stack, useLocalSearchParams } from 'expo-router';
+import { Reader } from '@/Reader';
+import { GText, Pill, type, useTheme } from '@/ui';
+import { useContent } from '@/content';
+import { savePosition } from '@/readerState';
+import { baniText, getBani, getKeertanShabad, getPage, getShabad, setLast } from '@/sources/api';
+import {
+  PAGES, SHABAD_RUNS, SOURCES, parseTarget, readerKey, sectionsOf, targetParams,
+  type BaniLength, type Section, type SourceId, type SourceVerse, type Target,
+} from '@/sources/logic';
+import { useReaderExtras, useStrings } from '@/sources/components';
+
+type Info = { title: string; sub: string; source: SourceId | null; prev: Target | null; next: Target | null; choices: BaniLength[]; fromCache: boolean; sections: Section[] };
+const EMPTY: Info = { title: '', sub: '', source: null, prev: null, next: null, choices: [], fromCache: false, sections: [] };
+
+const shabadList = (src: 'N' | 'R') => SHABAD_RUNS[src].flatMap((r) => r.ids);
+
+export default function Read() {
+  const t = useTheme();
+  const { on } = useContent();
+  const { L, lang } = useStrings();
+  const params = useLocalSearchParams<{ kind?: string; src?: string; n?: string; len?: string; focus?: string }>();
+  const target = parseTarget(params);
+  const [verses, setVerses] = useState<SourceVerse[] | null>(null);
+  const [info, setInfo] = useState<Info>(EMPTY);
+  const extras = useReaderExtras(verses);
+
+  if (!on('sources') || !target) {
+    return (
+      <ScrollView style={{ flex: 1, backgroundColor: t.bg }} contentContainerStyle={{ padding: 20 }}>
+        <Stack.Screen options={{ title: L.title }} />
+        <Text style={[type.body, { color: t.ink }]}>{on('sources') ? L.problems.missing : L.notOn}</Text>
+      </ScrollView>
+    );
+  }
+  const key = readerKey(target);
+  const srcName = (s: SourceId) => (lang === 'pa' ? SOURCES[s].pa : s === 'D' ? L.dasam : SOURCES[s].en);
+
+  const load = async (): Promise<SourceVerse[]> => {
+    let out: SourceVerse[] = [];
+    let next: Info = EMPTY;
+    if (target.kind === 'page') {
+      const u = await getPage(target.src, target.n);
+      const pages = PAGES[target.src]!;
+      const unitLabel = (n: number) => (pages.unit === 'vaar' ? (n === 0 ? L.opening : L.vaarN(n)) : target.src === 'G' ? `Ang ${n}` : L.pageN(n));
+      out = u.verses;
+      next = {
+        ...EMPTY, title: srcName(target.src), sub: unitLabel(target.n), source: target.src, fromCache: u.fromCache,
+        prev: target.n > pages.first ? { ...target, n: target.n - 1 } : null,
+        next: target.n < pages.last ? { ...target, n: target.n + 1 } : null,
+        sections: sectionsOf(out, target.src),
+      };
+      setLast(target.src, unitLabel(target.n));
+    } else if (target.kind === 'shabad') {
+      const u = await getShabad(target.n, target.src);
+      const ids = shabadList(target.src as 'N' | 'R');
+      const i = ids.indexOf(target.n);
+      out = u.verses;
+      next = {
+        ...EMPTY, title: srcName(target.src), sub: [i >= 0 ? L.sectionN(i + 1) : '', u.writer ?? ''].filter(Boolean).join(' · '), source: target.src, fromCache: u.fromCache,
+        prev: i > 0 ? { ...target, n: ids[i - 1] } : null,
+        next: i >= 0 && i < ids.length - 1 ? { ...target, n: ids[i + 1] } : null,
+      };
+      setLast(target.src, i >= 0 ? L.sectionN(i + 1) : String(target.n));
+    } else if (target.kind === 'bani') {
+      const b = await getBani(target.n);
+      const len = b.choices.includes(target.len) ? target.len : b.choices[0] ?? 's';
+      out = baniText(b.items, len);
+      next = { ...EMPTY, title: b.name || `Bani ${target.n}`, sub: [b.translit, b.source ? srcName(b.source) : ''].filter(Boolean).join(' · '), source: b.source, fromCache: b.fromCache, choices: b.choices, sections: sectionsOf(out) };
+      setLast('banis', b.name || String(target.n));
+    } else {
+      const u = await getKeertanShabad(target.n);
+      out = u.verses;
+      next = { ...EMPTY, title: L.keertan, sub: u.source ? srcName(u.source) : '', source: u.source, fromCache: u.fromCache };
+      setLast('A', out[0]?.gurmukhi.slice(0, 40) ?? String(target.n));
+    }
+    // A search result opens at its own line: the place is saved first, and the Reader resumes there.
+    const at = params.focus ? out.findIndex((v) => v.id === params.focus) : -1;
+    if (at >= 0) savePosition(key, { verse: at, ratio: 0, y: 0, of: out.length });
+    setVerses(out);
+    setInfo(next);
+    return out;
+  };
+
+  const go = (to: Target | null) => { if (to) router.setParams({ ...targetParams(to), focus: '' }); };
+  const len = target.kind === 'bani' ? target.len : null;
+  const pothi = target.kind === 'keertan' && info.source === 'G' && on('pothi');
+  const shabadId = verses?.find((v) => v.shabadId)?.shabadId;
+
+  return (
+    <View style={{ flex: 1, backgroundColor: t.bg }}>
+      <Stack.Screen options={{ title: info.sub || info.title || L.title }} />
+      {info.prev || info.next ? (
+        <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 8, paddingHorizontal: 16, paddingTop: 8 }}>
+          <Pill label={L.prev} icon="chevron-back" disabled={!info.prev} onPress={() => go(info.prev)} />
+          <Pill label={L.next} icon="chevron-forward" disabled={!info.next} onPress={() => go(info.next)} />
+        </View>
+      ) : null}
+      <Reader
+        id={key}
+        load={load}
+        baniId={target.kind === 'bani' ? target.n : undefined}
+        aids={extras.aids}
+        follow={extras.follow}
+        sections={info.sections}
+        text={extras.text}
+        errorOf={extras.errorOf}
+        header={
+          <View style={{ marginBottom: 16 }}>
+            <GText size={20} bold style={{ lineHeight: 32 }}>{info.title}</GText>
+            <Text style={[type.overline, { color: t.sub, marginTop: 4 }]}>
+              {[info.source ? `${info.source} · ${SOURCES[info.source].en}` : '', info.fromCache ? L.offlineCopy : ''].filter(Boolean).join('  ·  ').toUpperCase()}
+            </Text>
+            {info.choices.length > 1 && len ? (
+              <View style={{ marginTop: 12 }}>
+                <Text style={[type.overline, { color: t.sub, marginBottom: 6 }]}>{L.version.toUpperCase()}</Text>
+                <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
+                  {info.choices.map((c) => <Pill key={c} label={L.lengths[c]} active={c === len} icon={c === len ? 'checkmark' : undefined} onPress={() => router.setParams({ len: c })} />)}
+                </ScrollView>
+              </View>
+            ) : null}
+            {pothi && shabadId ? (
+              <Pill label={L.readAlongPothi} icon="musical-notes" onPress={() => router.push({ pathname: '/pothi/shabad', params: { id: String(shabadId) } })} />
+            ) : null}
+          </View>
+        }
+      />
+    </View>
+  );
+}

@@ -79,6 +79,12 @@ function Shell() {
         <Stack.Screen name="familytree/tree" options={{ title: '' }} />
         <Stack.Screen name="familytree/person" options={{ title: '' }} />
         <Stack.Screen name="familytree/edit" options={{ title: '' }} />
+        <Stack.Screen name="granths/index" options={{ title: 'Granths and Banis' }} />
+        <Stack.Screen name="granths/banis" options={{ title: 'Banis' }} />
+        <Stack.Screen name="granths/source" options={{ title: '' }} />
+        <Stack.Screen name="granths/keertan" options={{ title: 'Amrit Keertan' }} />
+        <Stack.Screen name="granths/read" options={{ title: '' }} />
+        <Stack.Screen name="granths/rehat" options={{ title: '' }} />
       </Stack>
       <MiniPlayer />
     </>
