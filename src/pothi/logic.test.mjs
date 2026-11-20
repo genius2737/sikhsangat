@@ -6,7 +6,7 @@ import {
   addToList, angOf, cleanLetters, cleanPrefs, cleanState, cleanWords, createList, credits, deleteList, firstLetters, inList, keptIds,
   letterOf, lineAt, listById, listsWith, matchLines, matchesLetters, move, moveItem, moveList, newListId, parseAngShabads, parseSavedShabad,
   parseSearch, parseShabad, parseTracks, pickTrack, pushRecent, refOf, removeFromList, renameList, searchSaved, shareText, stepInList,
-  titleLine, toggleFavourite, wordsMode, wordsQuery,
+  titleLine, toggleFavourite, wordsMode, wordsQuery, SOURCES, parseKirtanList, filterKirtan,
 } from './logic.ts';
 import { matchVerses, readerFocus } from '../library/wordsync.ts';
 
@@ -247,6 +247,28 @@ test('storage: saved data round-trips; damaged data never crashes and keeps Favo
   const many = { lists: [{ id: 'k1', name: 'K', items: Array.from({ length: MAX_ITEMS + 10 }, (_, i) => ref(i + 1)) }] };
   assert.equal(cleanState(JSON.stringify(many)).lists[1].items.length, MAX_ITEMS);
   assert.equal(cleanPrefs({ size: 27 }).size, 28, 'text size snaps to the 2-point steps');
+});
+
+test('Shabads with kirtan: parsing and the source filter (Dasam Bani never mixed with Guru Granth Sahib)', () => {
+  const raw = { shabads: [
+    { id: 2, first: 'ਪਹਿਲੀ', roman: 'pahili', ang: 9, source: 'G', tracks: 2 },
+    { id: 3, first: 'ਦੂਜੀ', roman: 'duji', ang: null, source: 'D', tracks: 1 },
+    { id: 4, first: 'ਤੀਜੀ', roman: '', source: 'A', tracks: 1 },
+    { id: 5, first: '', roman: 'only roman', source: 'X', tracks: 1 },
+    { id: 2, first: 'repeat', tracks: 1 }, { id: 0, first: 'bad', tracks: 1 }, { id: 6, first: 'no tracks', tracks: 0 }, null,
+  ] };
+  const l = parseKirtanList(raw);
+  assert.deepEqual(l.shabads.map((s) => s.id), [2, 3, 4, 5], 'bad, repeated and empty rows are dropped');
+  assert.equal(l.shabads[0].ang, 9); assert.equal(l.shabads[0].raag, ''); assert.equal(l.shabads[0].sourceLabel, 'Sri Guru Granth Sahib');
+  assert.equal(l.shabads[1].sourceLabel, 'Dasam Bani');
+  assert.equal(l.shabads[3].source, '', 'an unknown source is not shown as another one');
+  assert.equal(l.shabads[3].first, 'only roman', 'roman is shown when there is no Gurmukhi');
+  assert.deepEqual(l.sources.map((x) => `${x.code}:${x.count}`), ['G:1', 'A:1', 'D:1'], 'sources in BaniDB order, with counts');
+  assert.deepEqual(filterKirtan(l.shabads, 'D').map((s) => s.id), [3]);
+  assert.deepEqual(filterKirtan(l.shabads, 'G').map((s) => s.id), [2]);
+  assert.equal(filterKirtan(l.shabads, null).length, 4);
+  assert.equal(SOURCES.A, 'Amrit Keertan');
+  assert.deepEqual(parseKirtanList(null), { sources: [], shabads: [] });
 });
 
 console.log(`\n${n} tests passed`);

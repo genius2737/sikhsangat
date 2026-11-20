@@ -5,7 +5,7 @@
 //              GET /api/library/track/:id/words (word timings, 404 when there are none),
 //              GET /api/library/track/:id/lines (kirtan line timings, grade A or B and deployable only; 404 otherwise),
 //              GET /api/library/bani/:baniId/tracks (tracks with word timings for one BaniDB bani, for the reader)
-//              GET /api/pothi/shabad/:id/tracks (Kirtan Pothi: tracks attached to a Shabad, and suggested ones)
+//              GET /api/pothi/shabad/:id/tracks (Kirtan Pothi: tracks attached to a Shabad, and suggested ones), GET /api/pothi/shabads?source= (Shabads with kirtan)
 //              GET /api/vyakhya (Vyakhya: katha links with speaker and source credit; hidden rows and sources left out)
 //              /api/account/... (Save my progress online: sign up, sign in, sync, download, delete; see backend/accounts.js)
 //              GET /api/tv_lists (the TV app's own lists), /api/tv/:code/... (Send to TV copies; see backend/tvsync.js)
@@ -14,7 +14,7 @@
 //              GET /api/admin/library, PUT /api/admin/library (one switch or licence note),
 //              GET /api/admin/library/tracks (Play / Preview: every track, a page at a time), GET /api/admin/library/track/:id/lines,
 //              GET /api/admin/preview/affirmations (Preview: the phone app's built-in affirmation themes and lines),
-//              GET|PUT /api/admin/pothi, GET /api/admin/pothi/suggest, GET /api/admin/vyakhya/coverage, GET /api/admin/:collection (every row), GET /api/admin/accounts (counts only), GET /api/admin/tv-codes, DELETE /api/admin/tv-codes/:code, GET|PUT /api/admin/config,GET /api/admin/export, POST /api/admin/import,
+//              GET|PUT /api/admin/pothi, POST /api/admin/pothi/review, GET /api/admin/pothi/suggest, GET /api/admin/vyakhya/coverage, GET /api/admin/:collection (every row), GET /api/admin/accounts (counts only), GET /api/admin/tv-codes, DELETE /api/admin/tv-codes/:code, GET|PUT /api/admin/config,GET /api/admin/export, POST /api/admin/import,
 //              GET /api/admin/feedback, GET /api/admin/feedback/export.csv, PUT|DELETE /api/admin/feedback/:id (Feedback inbox),
 //              PUT /api/admin/:collection/order, POST|PUT|DELETE /api/admin/:collection[/:id]
 // Dashboard:   GET /admin
@@ -657,7 +657,7 @@ const server = http.createServer(async (req, res) => {
       }
       // Play / Preview (backend/adminplay.js): every track a page at a time, with its kirtan line timings grade, and the
       // timings themselves for one track (grade A or B, even before it is deployable, so the owner can check it by ear).
-      //   GET /api/admin/library/tracks?q=&heading=&noaudio=1&secure=1&offset=&limit=
+      //   GET /api/admin/library/tracks?q=&heading=&shown=yes|no&noaudio=1&secure=1&offset=&limit=
       //   GET /api/admin/library/track/:id/lines
       if (parts[2] === 'library' && parts[3] === 'tracks' && !parts[4] && req.method === 'GET') {
         const index = library();
@@ -665,8 +665,8 @@ const server = http.createServer(async (req, res) => {
         const grades = new Map();
         for (const id of wordsFiles()) { const c = timingsFile(id); if (c && c.kirtan) grades.set(id, c.kirtan.grade); }
         const opts = { q: String(url.searchParams.get('q') || '').slice(0, 100), heading: String(url.searchParams.get('heading') || '').slice(0, 300),
-          noAudio: url.searchParams.get('noaudio') === '1', secure: url.searchParams.get('secure') === '1', offset: num('offset'), limit: num('limit') || MAX_PAGE, grades };
-        return send(res, 200, index ? index.adminTracks(opts) : { total: 0, playable: 0, notPlayable: 0, matches: 0, offset: 0, limit: MAX_PAGE, headings: [], tracks: [] });
+          noAudio: url.searchParams.get('noaudio') === '1', secure: url.searchParams.get('secure') === '1', shown: String(url.searchParams.get('shown') || ''), offset: num('offset'), limit: num('limit') || MAX_PAGE, grades };
+        return send(res, 200, index ? index.adminTracks(opts) : { total: 0, shown: 0, playable: 0, notPlayable: 0, matches: 0, offset: 0, limit: MAX_PAGE, headings: [], tracks: [] });
       }
       if (parts[2] === 'library' && parts[3] === 'track' && parts[5] === 'lines' && !parts[6] && req.method === 'GET') {
         const c = lib.data && lib.data.tracks.some((x) => x.id === parts[4]) ? timingsFile(parts[4]) : null;

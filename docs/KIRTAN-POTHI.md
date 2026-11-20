@@ -13,6 +13,7 @@ Find a Shabad, read it, and listen to its kirtan while reading. Behind `feat_pot
 - **Play along**: a kirtan bar with Library tracks. Tracks attached in the dashboard come first, in the dashboard's order; after them come tracks whose titles match the Shabad's first line or Rahao line, marked "Suggested". The first one is offered; the person can pick another. While a track with word timings plays, the line being sung is highlighted and kept in view. Without timings: **Auto-scroll** with five speeds, and tapping a line moves the highlight there.
 - **My Gutka**: Favourites plus the person's own lists: make, rename, delete, reorder lists and the Shabads in them, and open the next Shabad in the list.
 - **Recently read** on the main screen (last 30), and a Favourites shortcut.
+- **Shabads with kirtan** on the main screen: the Shabads that have tracks attached in the dashboard, in Ang order, 10 at a time. Pills filter them by source (for example Sri Guru Granth Sahib, Amrit Keertan, Dasam Bani), with only the sources that have Shabads. The section is hidden while nothing is attached.
 
 ## Sources and respect
 
@@ -26,9 +27,35 @@ Lists, Recently read and reading choices are in AsyncStorage (`sangat-saathi:pot
 
 ## Dashboard and API
 
-- **Kirtan Pothi tracks** (dashboard): type the Shabad number and its first line in roman letters, press **Find tracks**, attach suggested tracks or search the Library, put them in order, save.
-- `GET /api/pothi/shabad/:id/tracks?lines=<roman>|<roman>` → `{ attached, suggested }` (404 while `feat_pothi` is off; empty while `feat_library` is off).
-- `GET|PUT /api/admin/pothi`, `GET /api/admin/pothi/suggest?lines=&q=`.
+- **Kirtan Pothi tracks** (dashboard): type the Shabad number and its first line in roman letters, press **Find tracks**, attach suggested tracks or search the Library, put them in order, pick the source if you know it, save. The list has three views: **Needs review**, **With tracks** and **All**. It also has a source filter, a search (Shabad number, line, track title or artist) and pages of 25.
+- `GET /api/pothi/shabad/:id/tracks?lines=<roman>|<roman>` → `{ attached, suggested }` (404 while `feat_pothi` is off; empty while `feat_library` is off). Suggestions waiting for review are never sent. Tracks the owner rejected for that Shabad are not suggested by title either.
+- `GET /api/pothi/shabads?source=G` → `{ sources: [{ code, label, count }], shabads: [{ id, first, roman, ang, source, sourceLabel, tracks }] }`. This is the **Shabads with kirtan** list on the app's Pothi screen: only Shabads with at least one attached track the app can play, in Ang order. Pills filter it by source, and only the sources that have Shabads are shown.
+- `GET|PUT /api/admin/pothi` (PUT `{ shabadId, label, source, tracks }`), `POST /api/admin/pothi/review { shabadId, trackId, action: "accept" | "reject" }`, `GET /api/admin/pothi/suggest?lines=&q=`.
+
+## Filling the Pothi from the Library (`npm run seed:pothi`)
+
+Run it on the server PC (it reads `DATA_DIR`, like the server). Add `-- --dry` to only count, and `-- --kirtan <folder>` if the kirtan batch folder is not `C:\SGGS_Work\wordsync\kirtan`. Logic: `backend/pothiseed.js`; merge rules: `mergeSeed` in `backend/pothi.js`.
+
+Where a track's Shabad comes from, most certain first:
+
+| From | Attached (shown in the app) | Needs review |
+|---|---|---|
+| Kirtan line timings on the server (`DATA_DIR/wordsync`, kind kirtan) | grade A or B, deployable | grade C, or not deployable |
+| The kirtan batch catalog on the PC (`catalog.csv`) | grade A or B, deployable yes | grade C |
+| The track title against each Shabad's first and Rahao line (`sggs-lines.json`, our SGGS index from BaniDB) | never | best match 80% or more, on a line of 3 or more words, at most 2 Shabads tied |
+
+Rules, so no wrong Gurbani link reaches the app without review:
+
+- Only the kirtan sync's A and B grades are attached. These are measured on the audio (see `docs/KIRTAN-SYNC.md`). Every other match waits under **Needs review** until the owner presses **Accept**. **Reject** keeps the track out for good.
+- Running it again changes nothing. A track it offered once for a Shabad is remembered (`offered`), so a track the owner removed or rejected never comes back.
+- Once the owner saves, accepts or rejects anything on a Shabad, the seed only adds suggestions there. It never attaches, relabels or retags. Rows from before the seed count as the owner's. Nothing is ever deleted.
+- Text only: Shabad ids, track ids, the Gurmukhi first line and its Ang (from BaniDB, via the kirtan sync's index). No audio is downloaded, stored or proxied.
+
+Sources (BaniDB codes): G Sri Guru Granth Sahib, A Amrit Keertan, D Dasam Bani, B and S Bhai Gurdas Vaaran, N Bhai Nand Lal Vaaran, R Rehitnamas and Panthic writings. The kirtan sync and the index search Guru Granth Sahib only, so the seed tags its Shabads G. Any other source is set by the owner in the dashboard. Dasam Bani is always its own source and never shown as Guru Granth Sahib.
+
+What the Library data shows (checked 2026-11-20 on the owner's `library.json`, 4,779 tracks, 4,066 shown): no track, album, artist or folder names an "Amrit Kirtan" or "Amrit Keertan" collection. The tracks that mention "Amrit" are titles such as "Amrit Naam Nidhan Hai" and "Amrit Bani Har Har Teri", or ragis "of Sri Darbar Sahib Amritsar". So no Amrit Kirtan tag is guessed. When the owner knows a Shabad is in Amrit Keertan, they can set source A on it.
+
+First run on a copy of the owner's data (2026-11-20, dry run, nothing written to the live data): 24 timing files, 100 catalog results and 350 title matches gave 54 attached tracks and 418 suggestions to review, across 300 Shabads. A second run added nothing.
 - Title matching (`backend/pothi.js`) turns each roman word into a rough sound key, so different spellings match ("mere" / "mayray", "darshan" / "dharasan"). It then scores how many of the line's first six words appear in the title, in order. At least 2 words and half the line are needed.
 - `DATA_DIR/pothi.json` is not part of Export all content.
 
@@ -38,10 +65,12 @@ The Punjabi labels (`PA` in `src/pothi/strings.ts`) are marked `needs-review` un
 
 ## Tests
 
-- `npm run test:pothi`: first-letter search, BaniDB parsing, track picking, timings to lines, sharing, list ordering and storage (18 tests).
-- `backend/pothi.test.js` (part of `npm test --prefix backend`): sound keys, title scores, suggestions, link rules, and the endpoints on a real server.
+- `npm run test:pothi`: first-letter search, BaniDB parsing, track picking, timings to lines, sharing, list ordering, storage and the Shabads with kirtan list and source filter (20 tests), then the two backend files below.
+- `backend/pothi.test.js` (part of `npm test --prefix backend`): sound keys, title scores, suggestions, link rules, and the endpoints on a real server, including review, the app list and the source filter.
+- `backend/pothiseed.test.js` (part of `npm test --prefix backend`): the seed's merge rules (confident or review, run twice, owner edits kept, rejected tracks never back), where proposals come from, and the script on a temp `DATA_DIR`. It uses placeholder words, not Gurbani.
 
 ## Not checked yet
 
 - On a real phone: keep awake, sharing, saved texts without internet, and the kirtan bar next to the mini player.
-- Whether the title suggestions are good enough on the full SikhLive library.
+- Whether the title suggestions are good enough on the full SikhLive library. The seed's title matches wait for review for this reason.
+- The seed has not been run on the live data: run `npm run seed:pothi` on the server PC and review the suggestions in the dashboard.

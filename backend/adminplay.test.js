@@ -94,6 +94,10 @@ const j = async (m, p, body, t) => { const r = await fetch(base + p, { method: m
   ok(r.j.tracks.length === 21 && r.j.offset === 100, 'last page');
   r = await j('GET', '/api/admin/library/tracks?limit=500', null, t);
   ok(r.j.tracks.length === 50, 'never more than 50 at once');
+  r = await j('GET', '/api/admin/library/tracks?shown=yes&offset=100', null, t);
+  ok(r.j.matches === 121 && r.j.shown === 121 && r.j.tracks.length === 21, 'shown in the app: every page reachable, with the shown count');
+  r = await j('GET', '/api/admin/library/tracks?shown=no', null, t);
+  ok(r.j.matches === 0 && r.j.total === 121, 'not shown in the app: none here, total still the whole library');
   r = await j('GET', `/api/admin/library/tracks?heading=${encodeURIComponent('Nitnem and Paths')}`, null, t);
   ok(r.j.matches === 1, 'filter by heading');
   r = await j('GET', '/api/admin/library/tracks?q=title%20kirtan/t/7.mp3', null, t);

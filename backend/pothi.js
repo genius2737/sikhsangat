@@ -1,7 +1,8 @@
 // Kirtan Pothi (feat_pothi): which Library tracks go with which Shabad, and suggested tracks found from their titles.
 // Only text is kept here (DATA_DIR/pothi.json: Shabad ids and track ids). The Gurbani itself comes from BaniDB on the
 // phone, and the audio is streamed by the phone from the track's own link, exactly as the Library does. Zero dependencies.
-//   { format: 'sangat-saathi-pothi', shabads: { "<BaniDB shabad id>": { label: 'roman first line', tracks: ['<track id>', ...] } } }
+//   { format: 'sangat-saathi-pothi', shabads: { "<BaniDB shabad id>": { label: 'roman first line', tracks: ['<track id>', ...],
+//     source, first, ang, suggested, rejected, offered, owner } } }   (the fields are explained at cleanEntry below)
 const fs = require('fs');
 const path = require('path');
 
@@ -19,32 +20,139 @@ const isShabadId = (v) => /^[1-9]\d{0,5}$/.test(String(v));
 const isTrackId = (v) => /^[0-9a-f]{12}$/.test(String(v));
 const fieldError = (field, msg) => Object.assign(new Error(msg), { field });
 
+// ---------- where a Shabad comes from ----------
+// BaniDB source codes. Dasam Bani is its own source and is never shown as Guru Granth Sahib. A Shabad's source is set
+// only from what is known: the kirtan sync and the title matching search the Guru Granth Sahib index (G); the owner can
+// set any other source in the dashboard. Amrit Keertan (A) is the Amrit Kirtan collection.
+const SOURCES = {
+  G: 'Sri Guru Granth Sahib', A: 'Amrit Keertan', D: 'Dasam Bani', B: 'Bhai Gurdas Vaaran', S: 'Bhai Gurdas Vaaran',
+  N: 'Bhai Nand Lal Vaaran', R: 'Rehitnamas and Panthic writings',
+};
+const isSource = (v) => typeof v === 'string' && Object.prototype.hasOwnProperty.call(SOURCES, v);
+
 // ---------- the stored links ----------
+// One Shabad: { label, source, first, ang, tracks, suggested, rejected, offered, owner }
+//   tracks     attached tracks, in the order the app offers them. Only these are ever given to the app.
+//   suggested  [{ id, by: 'sync' | 'title', score, grade, how }] found by the seed (npm run seed:pothi), waiting for the
+//              owner to accept or reject in the dashboard. Never shown in the app.
+//   rejected   track ids the owner rejected for this Shabad: never suggested again (also not by title in the app).
+//   offered    every track id the seed ever put here, so a run never brings back one the owner removed.
+//   owner      true once the owner saved, accepted or rejected anything for this Shabad. The seed then only adds
+//              suggestions: it never attaches, relabels or retags. Rows from before the seed existed were all made in
+//              the dashboard, so a row without the field counts as the owner's.
+//   first, ang the Gurmukhi first line and its Ang, for the app's list (from the kirtan sync's BaniDB lines).
+const MAX_SUGGESTED = 20;
+const MAX_OFFERED = 200;
+const ids = (v, max) => [...new Set((Array.isArray(v) ? v : []).filter(isTrackId))].slice(0, max);
+const text = (v, max) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
+function cleanSuggestion(s) {
+  if (!s || typeof s !== 'object' || !isTrackId(s.id)) return null;
+  const out = { id: s.id, by: s.by === 'sync' ? 'sync' : 'title' };
+  if (typeof s.score === 'number' && Number.isFinite(s.score)) out.score = Math.max(0, Math.min(1, Math.round(s.score * 100) / 100));
+  if (['A', 'B', 'C'].includes(s.grade)) out.grade = s.grade;
+  const how = text(s.how, 40); if (how) out.how = how;
+  return out;
+}
+function cleanEntry(v) {
+  if (!v || typeof v !== 'object' || Array.isArray(v)) return null;
+  const tracks = ids(v.tracks, MAX_TRACKS);
+  const rejected = ids(v.rejected, MAX_OFFERED).filter((t) => !tracks.includes(t));
+  const seen = new Set([...tracks, ...rejected]);
+  const suggested = [];
+  for (const s of Array.isArray(v.suggested) ? v.suggested : []) {
+    const c = cleanSuggestion(s);
+    if (c && !seen.has(c.id) && suggested.length < MAX_SUGGESTED) { seen.add(c.id); suggested.push(c); }
+  }
+  const offered = ids(v.offered, MAX_OFFERED);
+  // A Shabad with nothing attached or waiting is kept only to remember what the seed offered (so it is not offered again).
+  if (!tracks.length && !suggested.length && !rejected.length && !offered.length) return null;
+  const out = { label: text(v.label, 300), source: isSource(v.source) ? v.source : '', first: text(v.first, 500), ang: Number.isInteger(v.ang) && v.ang > 0 && v.ang < 10000 ? v.ang : null,
+    tracks, suggested, rejected, offered, owner: v.owner === undefined ? true : v.owner === true };
+  return out;
+}
 function cleanLinks(input) {
   const src = input && typeof input === 'object' && input.shabads && typeof input.shabads === 'object' && !Array.isArray(input.shabads) ? input.shabads : {};
   const shabads = {};
   for (const [id, v] of Object.entries(src).slice(0, MAX_SHABADS)) {
-    if (!isShabadId(id) || !v || typeof v !== 'object') continue;
-    const tracks = [...new Set((Array.isArray(v.tracks) ? v.tracks : []).filter(isTrackId))].slice(0, MAX_TRACKS);
-    if (!tracks.length) continue;
-    shabads[id] = { label: typeof v.label === 'string' ? v.label.trim().slice(0, 300) : '', tracks };
+    if (!isShabadId(id)) continue;
+    const e = cleanEntry(v);
+    if (e) shabads[id] = e;
   }
   return { format: FORMAT, shabads };
 }
-
-// One dashboard change: the tracks for one Shabad, in the order the phone offers them. An empty list removes the Shabad.
-function setLink(links, { shabadId, label = '', tracks } = {}) {
-  const out = cleanLinks(links);
+const blank = () => ({ label: '', source: '', first: '', ang: null, tracks: [], suggested: [], rejected: [], offered: [], owner: false });
+// A Shabad worth listing: something attached or waiting for review.
+const listed = (e) => e.tracks.length > 0 || e.suggested.length > 0;
+function putEntry(out, id, e) { const c = cleanEntry(e); if (c) out.shabads[id] = c; else delete out.shabads[id]; return out; }
+const checkId = (shabadId) => {
   const id = String(shabadId ?? '').trim();
   if (!isShabadId(id)) throw fieldError('shabadId', 'Shabad id must be a BaniDB shabad number, e.g. 1233');
+  return id;
+};
+
+// One dashboard change: the tracks for one Shabad, in the order the phone offers them. An empty list removes the
+// attached tracks (suggestions still waiting stay). source: a BaniDB source code, or '' for not set; left out, it is kept.
+function setLink(links, { shabadId, label = '', tracks, source } = {}) {
+  const out = cleanLinks(links);
+  const id = checkId(shabadId);
   if (!Array.isArray(tracks)) throw fieldError('tracks', 'tracks must be a list of track ids');
   if (tracks.length > MAX_TRACKS) throw fieldError('tracks', `At most ${MAX_TRACKS} tracks per Shabad`);
   const bad = tracks.find((t) => !isTrackId(t));
   if (bad !== undefined) throw fieldError('tracks', `"${String(bad).slice(0, 40)}" is not a track id`);
   if (typeof label !== 'string' || label.length > 300) throw fieldError('label', 'Label must be text up to 300 characters');
+  if (source !== undefined && source !== '' && !isSource(source)) throw fieldError('source', `Source must be one of ${Object.keys(SOURCES).join(', ')}`);
   const list = [...new Set(tracks)];
-  if (list.length) out.shabads[id] = { label: label.trim(), tracks: list }; else delete out.shabads[id];
-  return out;
+  const e = out.shabads[id] || blank();
+  return putEntry(out, id, { ...e, label: label.trim(), source: source === undefined ? e.source : source, tracks: list,
+    suggested: e.suggested.filter((s) => !list.includes(s.id)), rejected: e.rejected.filter((t) => !list.includes(t)), owner: true });
+}
+
+// One click in the dashboard: accept a waiting suggestion (it is attached at the end) or reject it (never offered again).
+function review(links, { shabadId, trackId, action } = {}) {
+  const out = cleanLinks(links);
+  const id = checkId(shabadId);
+  if (!isTrackId(trackId)) throw fieldError('trackId', 'trackId must be a track id');
+  if (action !== 'accept' && action !== 'reject') throw fieldError('action', 'action must be accept or reject');
+  const e = out.shabads[id];
+  if (!e || !e.suggested.some((s) => s.id === trackId)) throw fieldError('trackId', 'That track is not waiting for review on this Shabad');
+  if (action === 'accept' && e.tracks.length >= MAX_TRACKS) throw fieldError('trackId', `At most ${MAX_TRACKS} tracks per Shabad: remove one first`);
+  const suggested = e.suggested.filter((s) => s.id !== trackId);
+  return putEntry(out, id, { ...e, suggested, owner: true,
+    tracks: action === 'accept' ? [...e.tracks, trackId] : e.tracks,
+    rejected: action === 'reject' ? [...e.rejected, trackId] : e.rejected });
+}
+
+// The seed (backend/pothiseed.js, npm run seed:pothi). proposals: [{ shabadId, trackId, confident, by, score, grade, how,
+// label, first, ang, source }]. Safe to run again and again:
+//   - a track the seed offered here before, or that is attached, waiting or rejected, is skipped;
+//   - confident proposals are attached only to Shabads the owner has not touched (owner false) and only while there is
+//     room; every other proposal waits for review;
+//   - label, first line, Ang and source are filled only where empty, and never on the owner's Shabads (except the
+//     first line and Ang, which are BaniDB facts the app list needs);
+//   - nothing is ever removed.
+// Returns { links, attached, suggested, skipped }.
+function mergeSeed(links, proposals) {
+  const out = cleanLinks(links);
+  let attached = 0, suggested = 0, skipped = 0;
+  for (const p of Array.isArray(proposals) ? proposals : []) {
+    if (!p || !isShabadId(p.shabadId) || !isTrackId(p.trackId)) { skipped++; continue; }
+    const id = String(p.shabadId);
+    const e = out.shabads[id] ? { ...out.shabads[id] } : blank();
+    const t = p.trackId;
+    if (e.offered.includes(t) || e.tracks.includes(t) || e.rejected.includes(t) || e.suggested.some((s) => s.id === t) || e.offered.length >= MAX_OFFERED) { skipped++; continue; }
+    if (p.confident === true && !e.owner && e.tracks.length < MAX_TRACKS) { e.tracks = [...e.tracks, t]; attached++; }
+    else if (e.suggested.length < MAX_SUGGESTED) { e.suggested = [...e.suggested, { id: t, by: p.by, score: p.score, grade: p.grade, how: p.how }]; suggested++; }
+    else { skipped++; continue; }
+    e.offered = [...e.offered, t];
+    if (!e.owner) {
+      if (!e.label && typeof p.label === 'string') e.label = p.label;
+      if (!e.source && isSource(p.source)) e.source = p.source;
+    }
+    if (!e.first && typeof p.first === 'string') e.first = p.first;
+    if (!e.ang && Number.isInteger(p.ang)) e.ang = p.ang;
+    putEntry(out, id, e);
+  }
+  return { links: out, attached, suggested, skipped };
 }
 
 function store(dataDir) {
@@ -137,18 +245,39 @@ function routes(deps) {
   function publicRoute(req, res, parts, url) {
     const cfg = deps.config();
     if (cfg.feat_pothi === 'off') return deps.send(res, 404, { error: 'Kirtan Pothi is turned off' });
+    const lib = cfg.feat_library === 'off' ? null : deps.library();
+    if (parts.length === 3 && parts[2] === 'shabads') return deps.sendCached(req, res, appList(lib, url.searchParams.get('source')));
     if (parts.length !== 5 || parts[2] !== 'shabad' || parts[4] !== 'tracks') return deps.send(res, 404, { error: 'not found' });
     if (!isShabadId(parts[3])) return deps.send(res, 400, { error: 'Shabad id must be a BaniDB shabad number', field: 'shabadId' });
-    const lib = cfg.feat_library === 'off' ? null : deps.library();
     if (!lib) return deps.sendCached(req, res, { attached: [], suggested: [] });
-    const ids = (links.read().shabads[parts[3]] || { tracks: [] }).tracks;
-    const attached = ids.map((id) => lib.track(id)).filter(Boolean);
-    const suggested = suggest(shown(lib), linesParam(url), { exclude: ids });
+    const e = links.read().shabads[parts[3]] || blank();
+    const attached = e.tracks.map((id) => lib.track(id)).filter(Boolean);
+    // Suggestions waiting for review are never sent; tracks the owner rejected are not suggested by title either.
+    const suggested = suggest(shown(lib), linesParam(url), { exclude: [...e.tracks, ...e.rejected] });
     return deps.sendCached(req, res, { attached: attached.map(forApp), suggested: suggested.map((t) => ({ ...forApp(t), score: t.score })) });
   }
 
-  // GET /api/admin/pothi                       every Shabad with its tracks
-  // PUT /api/admin/pothi { shabadId, label, tracks: [ids] }   set one Shabad's tracks ([] removes it)
+  // GET /api/pothi/shabads?source=G
+  //   { sources: [{ code, label, count }], shabads: [{ id, first, roman, ang, source, sourceLabel, tracks }] }: the
+  //   Shabads with at least one attached track the app can play, for the Pothi screen's "Shabads with kirtan" list.
+  //   Only attached (reviewed) links count. source narrows the list; the source counts are always for the whole list.
+  function appList(lib, sourceParam) {
+    if (!lib) return { sources: [], shabads: [] };
+    const all = Object.entries(links.read().shabads).map(([id, e]) => ({ id: Number(id), e, n: e.tracks.filter((t) => lib.track(t)).length }))
+      .filter((x) => x.n > 0)
+      .map(({ id, e, n }) => ({ id, first: e.first, roman: e.label, ang: e.ang, source: e.source, sourceLabel: SOURCES[e.source] || '', tracks: n }))
+      .sort((a, b) => (a.ang || 1e9) - (b.ang || 1e9) || a.id - b.id);
+    const count = new Map();
+    for (const s of all) count.set(s.source, (count.get(s.source) || 0) + 1);
+    const order = Object.keys(SOURCES);
+    const sources = [...count].filter(([c]) => c).map(([code, n]) => ({ code, label: SOURCES[code], count: n })).sort((a, b) => order.indexOf(a.code) - order.indexOf(b.code));
+    const want = isSource(sourceParam) ? sourceParam : '';
+    return { sources, shabads: want ? all.filter((s) => s.source === want) : all };
+  }
+
+  // GET /api/admin/pothi                       every Shabad with its tracks and the suggestions waiting for review
+  // PUT /api/admin/pothi { shabadId, label, source, tracks: [ids] }   set one Shabad's tracks ([] removes them)
+  // POST /api/admin/pothi/review { shabadId, trackId, action: 'accept' | 'reject' }   one click on a waiting suggestion
   // GET /api/admin/pothi/suggest?lines=&q=     suggested tracks for the lines, and a title search for q
   async function adminRoute(req, res, parts, url) {
     const lib = deps.library();
@@ -161,21 +290,28 @@ function routes(deps) {
       const brief = (t) => ({ id: t.id, title: t.title, artist: t.artist, album: t.album, words: !!deps.hasWords(t.id), ...(t.score != null ? { score: t.score } : {}) });
       return deps.send(res, 200, { suggested: suggest(all, lines).map(brief), found: found.map(brief) });
     }
-    if (parts.length !== 3) return deps.send(res, 404, { error: 'not found' });
-    if (req.method === 'PUT') links.write(setLink(links.read(), await deps.body(req)));
+    if (parts[3] === 'review' && parts.length === 4 && req.method === 'POST') links.write(review(links.read(), await deps.body(req)));
+    else if (parts.length !== 3) return deps.send(res, 404, { error: 'not found' });
+    else if (req.method === 'PUT') links.write(setLink(links.read(), await deps.body(req)));
     else if (req.method !== 'GET') return deps.send(res, 404, { error: 'not found' });
     const byId = new Map(((lib && lib.tracks) || []).map((t) => [t.id, t]));
-    const list = Object.entries(links.read().shabads).map(([shabadId, v]) => ({
-      shabadId: Number(shabadId), label: v.label,
-      tracks: v.tracks.map((id) => {
-        const t = byId.get(id);
-        return t ? { id, title: t.title, artist: t.artist, shown: !!lib.track(id), words: !!deps.hasWords(id) } : { id, title: '', artist: '', shown: false, missing: true, words: false };
-      }),
+    const info = (id) => {
+      const t = byId.get(id);
+      return t ? { id, title: t.title, artist: t.artist, album: t.album, shown: !!lib.track(id), words: !!deps.hasWords(id) } : { id, title: '', artist: '', album: '', shown: false, missing: true, words: false };
+    };
+    const list = Object.entries(links.read().shabads).filter(([, v]) => listed(v)).map(([shabadId, v]) => ({
+      shabadId: Number(shabadId), label: v.label, source: v.source, first: v.first, ang: v.ang, owner: v.owner, rejected: v.rejected.length,
+      tracks: v.tracks.map(info),
+      suggested: v.suggested.map((s) => ({ ...info(s.id), by: s.by, ...(s.score != null ? { score: s.score } : {}), ...(s.grade ? { grade: s.grade } : {}), ...(s.how ? { how: s.how } : {}) })),
     })).sort((a, b) => a.shabadId - b.shabadId);
-    return deps.send(res, 200, { shabads: list, libraryCount: lib ? shown(lib).length : 0, featureOn: deps.config().feat_pothi === 'on' });
+    return deps.send(res, 200, {
+      shabads: list, linked: list.filter((s) => s.tracks.length).length, waiting: list.reduce((n, s) => n + s.suggested.length, 0),
+      sources: Object.entries(SOURCES).map(([code, label]) => ({ code, label })),
+      libraryCount: lib ? shown(lib).length : 0, featureOn: deps.config().feat_pothi === 'on',
+    });
   }
 
   return { publicRoute, adminRoute };
 }
 
-module.exports = { FORMAT, MAX_TRACKS, MIN_SCORE, cleanLinks, setLink, soundKey, romanWords, titleScore, suggest, routes, isShabadId };
+module.exports = { FORMAT, MAX_TRACKS, MAX_SUGGESTED, MIN_SCORE, SOURCES, isSource, cleanLinks, setLink, review, mergeSeed, soundKey, romanWords, titleScore, suggest, routes, isShabadId, isTrackId };

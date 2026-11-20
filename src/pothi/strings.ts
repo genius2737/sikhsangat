@@ -48,6 +48,15 @@ export const S = {
   clearRecent: 'Clear',
   showAll: 'Show all',
 
+  // Shabads with kirtan (attached in the dashboard)
+  withKirtan: 'Shabads with kirtan',
+  withKirtanHelp: 'Shabads that have a kirtan recording in the Library. Pick a source to narrow the list.',
+  allSources: 'All',
+  noKirtanList: 'No Shabads have kirtan attached yet.',
+  kirtanListError: 'Could not load the list. Check your internet connection.',
+  tracksCount: (n: number) => `${n} recording${n === 1 ? '' : 's'}`,
+  showMoreKirtan: 'Show more',
+
   // reading
   loading: 'Opening the Shabad…',
   loadError: 'Could not open this Shabad. Check your internet connection and try again.',

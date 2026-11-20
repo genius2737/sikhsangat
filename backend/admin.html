@@ -1115,7 +1115,7 @@ async function renderCoverage() {
     ${c.unknownSource.length ? `<p class="hint" style="color:var(--danger);font-weight:600">${c.unknownSource.length} rows name a source that is not in Vyakhya: sources: ${esc(c.unknownSource.slice(0, 5).map((r) => r.source).join(', '))}.</p>` : ''}`;
 }
 // ---------- library (SikhLive.com: the list comes from scripts/import-library.js; switches and licence notes are set here) ----------
-const libView = { data: null, q: '', credits: null, cq: '', cmode: 'missing', cpage: 0, bulk: '', bulkErrors: [], tracks: { q: '', heading: '', noAudio: false, page: 0, data: null, seq: 0 } };
+const libView = { data: null, q: '', credits: null, cq: '', cmode: 'missing', cpage: 0, bulk: '', bulkErrors: [], tracks: { q: '', heading: '', shown: '', noAudio: false, page: 0, data: null, seq: 0 } };
 const MAX_TRACKS = 50; // the server's page size for /admin/library/tracks
 async function showLibrary() {
   current = '_library'; mark('_library'); libView.tracks.data = null;
@@ -1184,7 +1184,7 @@ function renderLibrary() {
 // ---------- Library tracks: Play / Preview every track (Kirtan and Shabad included), 50 at a time from the server ----------
 async function loadTracks() {
   const T = libView.tracks, seq = ++T.seq;
-  const p = new URLSearchParams({ q: T.q, heading: T.heading, offset: String(T.page * MAX_TRACKS), limit: String(MAX_TRACKS) });
+  const p = new URLSearchParams({ q: T.q, heading: T.heading, shown: T.shown, offset: String(T.page * MAX_TRACKS), limit: String(MAX_TRACKS) });
   if (T.noAudio) p.set('noaudio', '1');
   if (playOpts().secure) p.set('secure', '1');
   let d; try { d = await api('GET', `/admin/library/tracks?${p}`); } catch (e) { const el = $('#tracksCard'); if (el) el.innerHTML = `<h2>Tracks</h2><p class="hint">Could not load the tracks: ${esc(e.message)}</p>`; return; }
@@ -1202,19 +1202,29 @@ function renderTracks() {
       <td>${esc(t.heading)}${t.lines ? `<div><span class="badge${AP.showsLines(t.lines) ? ' ok' : ''}">Lines ${esc(t.lines)}</span></div>` : ''}</td>
       <td class="hint">${esc(t.credit || '')}</td></tr>`;
   };
+  // Every track, a page at a time: the count says which ones are on this page out of how many match, and how many the
+  // whole Library has (and shows in the app), so nothing looks cut off.
+  const from = d.matches ? d.offset + 1 : 0, to = Math.min(d.offset + d.tracks.length, d.matches);
+  const pager = (where) => (pages > 1 ? `<div class="pills" aria-label="Pages, ${where}"><button type="button" data-tpage="-1" ${T.page ? '' : 'disabled'}>Previous</button><span class="hint">Page ${T.page + 1} of ${n(pages)}</span><button type="button" data-tpage="1" ${T.page < pages - 1 ? '' : 'disabled'}>Next</button>
+    <label class="hint">Go to page <input type="number" class="tpageGo" min="1" max="${pages}" value="${T.page + 1}" style="width:5em" aria-label="Go to page"></label></div>` : '');
   el.innerHTML = `<h2>Tracks</h2>
     <p class="hint">Press Play to listen here. It streams straight from ${esc('SikhLive.com')} in your browser; nothing is copied to our server. Kirtan tracks with line timings (grade A or B) show the lines while they play.</p>
     <div class="pills" role="group" aria-label="Which tracks">
       ${noAudioBtn(T.noAudio, d.notPlayable)}${playCountLine(d)}
+      <select id="trkShown" aria-label="Shown in the app"><option value="">All tracks (${n(d.total)})</option><option value="yes" ${T.shown === 'yes' ? 'selected' : ''}>Shown in the app (${n(d.shown)})</option><option value="no" ${T.shown === 'no' ? 'selected' : ''}>Not shown (${n(d.total - d.shown)})</option></select>
       <select id="trkHeading" aria-label="Heading"><option value="">All headings</option>${d.headings.map((h) => `<option ${h === T.heading ? 'selected' : ''}>${esc(h)}</option>`).join('')}</select>
       <div class="search" style="flex:1;min-width:200px"><input id="trkq" type="search" placeholder="Title, artist, album or id" aria-label="Search tracks" value="${esc(T.q)}"></div>
     </div>
+    <p id="trkCount" aria-live="polite"><b>${d.matches ? `${n(from)}&ndash;${n(to)} of ${n(d.matches)}` : '0'}</b> track${d.matches === 1 ? '' : 's'}${d.matches !== d.total ? ` match <span class="hint">(${n(d.total)} in the Library, ${n(d.shown)} shown in the app)</span>` : ` <span class="hint">(the whole Library; ${n(d.shown)} shown in the app)</span>`}</p>
+    ${pager('top')}
     <div class="tablewrap"><table><thead><tr><th scope="col"><span class="sr">Play</span></th><th scope="col">Track</th><th scope="col">Heading</th><th scope="col">Source</th></tr></thead><tbody>
-    ${d.tracks.map(row).join('') || `<tr><td colspan="4">${T.noAudio && !T.q.trim() && !T.heading ? 'Every track has something to play.' : 'No track matches.'}</td></tr>`}
+    ${d.tracks.map(row).join('') || `<tr><td colspan="4">${T.noAudio && !T.q.trim() && !T.heading && !T.shown ? 'Every track has something to play.' : 'No track matches.'}</td></tr>`}
     </tbody></table></div>
-    ${pages > 1 ? `<div class="pills"><button type="button" data-tpage="-1" ${T.page ? '' : 'disabled'}>Previous</button><span class="hint">Page ${T.page + 1} of ${n(pages)} &middot; ${n(d.matches)} tracks</span><button type="button" data-tpage="1" ${T.page < pages - 1 ? '' : 'disabled'}>Next</button></div>` : ''}`;
+    ${pager('bottom')}`;
   const reload = () => { T.page = 0; loadTracks(); };
   $('#noAudio', el).onclick = () => { T.noAudio = !T.noAudio; reload(); };
+  $('#trkShown', el).onchange = (e) => { T.shown = e.target.value; reload(); };
+  $$('.tpageGo', el).forEach((x) => x.onchange = () => { const p = Math.round(Number(x.value)); if (p >= 1 && p <= pages) { T.page = p - 1; loadTracks(); } });
   $('#trkHeading', el).onchange = (e) => { T.heading = e.target.value; reload(); };
   let timer; $('#trkq', el).oninput = (e) => { T.q = e.target.value; clearTimeout(timer); timer = setTimeout(async () => { T.page = 0; await loadTracks(); const x = $('#trkq'); if (x) { x.focus(); x.setSelectionRange(x.value.length, x.value.length); } }, 250); };
   $$('[data-tpage]', el).forEach((b) => b.onclick = () => { T.page += Number(b.dataset.tpage); loadTracks().then(() => { const c = $('#tracksCard'); if (c) c.scrollIntoView(); }); });
@@ -1325,14 +1335,31 @@ function wordsCard(L) {
 // ---------- Kirtan Pothi (feat_pothi): which Library tracks the app offers with a Shabad ----------
 // The app shows a Shabad's BaniDB id under "About this Shabad". Attached tracks come first in the app, in this order;
 // suggestions are found from track titles, by the same matching the app uses when nothing is attached.
-const pothiView = { data: null, edit: null, sug: null, q: '' };
+// The seed (npm run seed:pothi) attaches only tracks the kirtan sync graded A or B; its other finds wait under
+// "Needs review" until the owner accepts or rejects them here. Waiting suggestions never reach the app.
+const pothiView = { data: null, edit: null, sug: null, q: '', status: 'review', source: '', find: '', page: 0 };
+const POTHI_PAGE = 25;
 async function showPothi() {
   current = '_pothi'; mark('_pothi');
   try { pothiView.data = await api('GET', '/admin/pothi'); } catch (e) { return toastErr(e); }
+  if (pothiView.status === 'review' && !pothiView.data.waiting) pothiView.status = 'all';
   renderPothi();
 }
+async function pothiReview(shabadId, trackId, action) {
+  try {
+    pothiView.data = await api('POST', '/admin/pothi/review', { shabadId, trackId, action });
+    toast(action === 'accept' ? `<span class="tick">&#10003;</span> Attached. The app sees it within a minute.` : 'Rejected. It will not be suggested for this Shabad again.');
+  } catch (e) { toastErr(e); }
+  renderPothi();
+}
+function pothiRows() {
+  const D = pothiView.data, f = pothiView.find.trim().toLowerCase();
+  return D.shabads.filter((s) => (pothiView.status === 'all' || (pothiView.status === 'review' ? s.suggested.length : s.tracks.length))
+    && (!pothiView.source || (pothiView.source === '-' ? !s.source : s.source === pothiView.source))
+    && (!f || `${s.shabadId} ${s.label} ${s.first} ${[...s.tracks, ...s.suggested].map((x) => `${x.title} ${x.artist} ${x.album}`).join(' ')}`.toLowerCase().includes(f)));
+}
 function pothiEdit(row) {
-  pothiView.edit = row ? { shabadId: String(row.shabadId), label: row.label, tracks: row.tracks.map((x) => ({ ...x })) } : { shabadId: '', label: '', tracks: [] };
+  pothiView.edit = row ? { shabadId: String(row.shabadId), label: row.label, source: row.source || '', tracks: row.tracks.map((x) => ({ ...x })) } : { shabadId: '', label: '', source: '', tracks: [] };
   pothiView.sug = null; pothiView.q = '';
   renderPothi();
   if (row && row.label) pothiFind();
@@ -1345,7 +1372,7 @@ async function pothiFind() {
 async function pothiSave() {
   const E = pothiView.edit;
   try {
-    pothiView.data = await api('PUT', '/admin/pothi', { shabadId: E.shabadId.trim(), label: E.label, tracks: E.tracks.map((x) => x.id) });
+    pothiView.data = await api('PUT', '/admin/pothi', { shabadId: E.shabadId.trim(), label: E.label, source: E.source, tracks: E.tracks.map((x) => x.id) });
     toast(`<span class="tick">&#10003;</span> Saved. The app sees it within a minute.`);
     pothiView.edit = null; pothiView.sug = null;
   } catch (e) { toastErr(e); }
@@ -1357,10 +1384,16 @@ function renderPothi() {
   const name = (x) => `${esc(x.title || x.id)}${x.artist ? `<div class="hint">${esc(x.artist)}</div>` : ''}`;
   const tags = (x) => [x.words ? 'word timings' : '', x.missing ? 'no longer in the library' : x.shown === false ? 'switched off in the Library' : '', x.score != null ? `match ${Math.round(x.score * 100)}%` : ''].filter(Boolean).join(' &middot; ');
   const has = (id) => !!E && E.tracks.some((x) => x.id === id);
+  const n = (x) => Number(x || 0).toLocaleString();
+  const srcLabel = (c) => (D.sources.find((x) => x.code === c) || { label: c }).label;
+  const why = (x) => (x.by === 'sync' ? `kirtan sync grade ${x.grade || '?'}${x.how && x.how !== 'kirtan sync' ? ` (found by ${x.how})` : ''}` : `title match ${Math.round((x.score || 0) * 100)}%`);
+  const rows = pothiRows(), pages = Math.max(1, Math.ceil(rows.length / POTHI_PAGE));
+  pothiView.page = Math.max(0, Math.min(pothiView.page, pages - 1));
+  const page = rows.slice(pothiView.page * POTHI_PAGE, (pothiView.page + 1) * POTHI_PAGE);
   const pickRows = (list, empty) => list.length ? `<table><tbody>${list.map((x) => `<tr><td>${name(x)}<div class="hint">${tags(x)}</div></td>
     <td style="text-align:right">${has(x.id) ? '<span class="hint">attached</span>' : `<button type="button" data-attach="${esc(x.id)}">Attach</button>`}</td></tr>`).join('')}</tbody></table>` : `<p class="hint">${empty}</p>`;
   $('#main').innerHTML = `
-    <div class="bar"><div><h1>Kirtan Pothi tracks</h1><div class="sub">${D.shabads.length} Shabad${D.shabads.length === 1 ? '' : 's'} with tracks &middot; ${Number(D.libraryCount).toLocaleString()} Library tracks shown</div></div>
+    <div class="bar"><div><h1>Kirtan Pothi tracks</h1><div class="sub">${Number(D.linked).toLocaleString()} Shabad${D.linked === 1 ? '' : 's'} with tracks &middot; ${Number(D.waiting).toLocaleString()} suggestion${D.waiting === 1 ? '' : 's'} need review &middot; ${Number(D.libraryCount).toLocaleString()} Library tracks shown</div></div>
       ${E ? '' : '<button class="primary" id="pothiAdd">+ Attach tracks to a Shabad</button>'}</div>
     ${D.featureOn ? '' : `<div class="notice"><span aria-hidden="true">&#9679;</span><div>Kirtan Pothi is hidden in the app because <b>${esc(flagLabel('feat_pothi'))}</b> is off. You can still attach tracks. <a id="goSettings" tabindex="0">Open App settings</a></div></div>`}
     ${libOff ? `<div class="notice"><span aria-hidden="true">&#9679;</span><div>The app offers no kirtan while <b>${esc(flagLabel('feat_library'))}</b> is off: the tracks are Library tracks, streamed from their own links.</div></div>` : ''}
@@ -1368,6 +1401,8 @@ function renderPothi() {
       <p class="hint">In the app, open the Shabad and tap <b>About this Shabad</b> to see its number. The first line in roman letters is used to suggest tracks from their titles.</p>
       <div class="grid2"><div class="field"><label for="pothiId">Shabad number (BaniDB)</label><input id="pothiId" inputmode="numeric" maxlength="6" value="${esc(E.shabadId)}" placeholder="e.g. 1233"></div>
         <div class="field"><label for="pothiLabel">First line in roman letters</label><input id="pothiLabel" maxlength="300" value="${esc(E.label)}" placeholder="e.g. mera man lochai gur darshan taaee"></div></div>
+      <div class="field"><label for="pothiSource">Source (BaniDB)</label><select id="pothiSource"><option value="">Not set</option>${D.sources.map((x) => `<option value="${esc(x.code)}" ${x.code === E.source ? 'selected' : ''}>${esc(x.code)}: ${esc(x.label)}</option>`).join('')}</select>
+        <p class="hint">The app's filter. Set it only when you know it: Amrit Keertan (A) for the Amrit Kirtan collection; Dasam Bani (D) is always its own source, never Guru Granth Sahib.</p></div>
       <h3 style="margin-top:14px">Attached, in the order the app offers them</h3>
       ${E.tracks.length ? `<table><tbody>${E.tracks.map((x, i) => `<tr><td>${name(x)}<div class="hint">${tags(x)}</div></td><td style="text-align:right;white-space:nowrap">
         <button type="button" data-up="${i}" ${i ? '' : 'disabled'} aria-label="Move up">&uarr;</button> <button type="button" data-down="${i}" ${i < E.tracks.length - 1 ? '' : 'disabled'} aria-label="Move down">&darr;</button>
@@ -1379,15 +1414,35 @@ function renderPothi() {
       </div>
       <div style="display:flex;gap:8px;margin-top:16px;justify-content:flex-end"><button type="button" id="pothiFind">Find tracks</button><button type="button" id="pothiCancel">Cancel</button><button type="button" class="primary" id="pothiSave">Save</button></div>
     </div>` : ''}
-    <div class="card section"><h2>Shabads with tracks</h2>
-      ${D.shabads.length ? `<div class="tablewrap"><table><thead><tr><th scope="col">Shabad</th><th scope="col">Tracks</th><th scope="col"><span class="sr">Edit</span></th></tr></thead><tbody>
-      ${D.shabads.map((s, i) => `<tr><td><b>${s.shabadId}</b><div class="hint">${esc(s.label)}</div></td><td>${s.tracks.map((x) => `${esc(x.title || x.id)}${tags(x) ? ` <span class="hint">(${tags(x)})</span>` : ''}`).join('<br>')}</td>
-        <td><button type="button" data-edit="${i}">Edit</button></td></tr>`).join('')}</tbody></table></div>` : '<div class="empty"><h3>No Shabad has tracks yet</h3>The app still suggests tracks from their titles.</div>'}
+    <div class="card section" id="pothiList"><h2>Shabads</h2>
+      <p class="hint">Attached tracks are what the app plays. <b>Needs review</b> lists what <code>npm run seed:pothi</code> found but is not sure of (kirtan sync grade C, or the track title only): nothing there is shown in the app until you press Accept. Reject keeps it out for good.</p>
+      <div class="pills" role="group" aria-label="Which Shabads">
+        ${[['review', `Needs review (${n(D.shabads.filter((s) => s.suggested.length).length)})`], ['linked', `With tracks (${n(D.linked)})`], ['all', `All (${n(D.shabads.length)})`]].map(([k, l]) => `<button type="button" data-pstatus="${k}" aria-pressed="${pothiView.status === k}" class="${pothiView.status === k ? 'primary' : ''}">${l}</button>`).join('')}
+        <select id="pothiSrc" aria-label="Source"><option value="">All sources</option>${D.sources.filter((x) => D.shabads.some((s) => s.source === x.code)).map((x) => `<option value="${esc(x.code)}" ${x.code === pothiView.source ? 'selected' : ''}>${esc(x.label)} (${n(D.shabads.filter((s) => s.source === x.code).length)})</option>`).join('')}<option value="-" ${pothiView.source === '-' ? 'selected' : ''}>Source not set</option></select>
+        <div class="search" style="flex:1;min-width:200px"><input id="pothiFindList" type="search" placeholder="Shabad number, line, track title or artist" aria-label="Search the Pothi" value="${esc(pothiView.find)}"></div>
+      </div>
+      ${rows.length ? `<div class="tablewrap"><table><thead><tr><th scope="col">Shabad</th><th scope="col">Tracks</th><th scope="col"><span class="sr">Edit</span></th></tr></thead><tbody>
+      ${page.map((s) => `<tr><td><b>${s.shabadId}</b>${s.ang ? ` <span class="hint">Ang ${s.ang}</span>` : ''}${s.source ? ` <span class="badge">${esc(srcLabel(s.source))}</span>` : ''}${s.first ? `<div lang="pa">${esc(s.first)}</div>` : ''}<div class="hint">${esc(s.label)}</div></td>
+        <td>${s.tracks.map((x) => `${esc(x.title || x.id)}${tags(x) ? ` <span class="hint">(${tags(x)})</span>` : ''}`).join('<br>') || '<span class="hint">Nothing attached yet</span>'}
+          ${s.suggested.length ? `<div style="margin-top:8px"><span class="badge">Needs review</span>${s.suggested.map((x) => `<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:6px">
+            <span style="flex:1;min-width:180px">${esc(x.title || x.id)}<span class="hint"> &middot; ${esc(x.artist || 'Unknown artist')} &middot; ${esc(why(x))}${tags({ ...x, score: null }) ? ` &middot; ${tags({ ...x, score: null })}` : ''}</span></span>
+            <button type="button" class="sm primary" data-acc="${s.shabadId}|${esc(x.id)}" aria-label="Accept ${esc(x.title)} for Shabad ${s.shabadId}">Accept</button>
+            <button type="button" class="sm" data-rej="${s.shabadId}|${esc(x.id)}" aria-label="Reject ${esc(x.title)} for Shabad ${s.shabadId}">Reject</button></div>`).join('')}</div>` : ''}</td>
+        <td><button type="button" data-edit="${s.shabadId}">Edit</button></td></tr>`).join('')}</tbody></table></div>
+      ${pages > 1 ? `<div class="pills"><button type="button" data-ppage="-1" ${pothiView.page ? '' : 'disabled'}>Previous</button><span class="hint">Page ${pothiView.page + 1} of ${n(pages)} &middot; ${n(rows.length)} Shabads</span><button type="button" data-ppage="1" ${pothiView.page < pages - 1 ? '' : 'disabled'}>Next</button></div>` : ''}`
+      : D.shabads.length ? '<p class="hint">No Shabad matches.</p>' : '<div class="empty"><h3>No Shabad has tracks yet</h3>Run <code>npm run seed:pothi</code> on the server to fill the Pothi from the Library, or attach tracks by hand. The app still suggests tracks from their titles.</div>'}
     </div>`;
   const gs = $('#goSettings'); if (gs) { gs.onclick = () => showSettings(); gs.onkeydown = (e) => { if (e.key === 'Enter') showSettings(); }; }
   const add = $('#pothiAdd'); if (add) add.onclick = () => pothiEdit(null);
-  $$('#main [data-edit]').forEach((el) => el.onclick = () => pothiEdit(D.shabads[Number(el.dataset.edit)]));
+  $$('#main [data-edit]').forEach((el) => el.onclick = () => pothiEdit(D.shabads.find((s) => String(s.shabadId) === el.dataset.edit)));
+  $$('#main [data-pstatus]').forEach((el) => el.onclick = () => { pothiView.status = el.dataset.pstatus; pothiView.page = 0; renderPothi(); });
+  $$('#main [data-ppage]').forEach((el) => el.onclick = () => { pothiView.page += Number(el.dataset.ppage); renderPothi(); $('#pothiList').scrollIntoView(); });
+  $$('#main [data-acc]').forEach((el) => el.onclick = () => { const [sid, tid] = el.dataset.acc.split('|'); pothiReview(Number(sid), tid, 'accept'); });
+  $$('#main [data-rej]').forEach((el) => el.onclick = () => { const [sid, tid] = el.dataset.rej.split('|'); pothiReview(Number(sid), tid, 'reject'); });
+  $('#pothiSrc').onchange = (e) => { pothiView.source = e.target.value; pothiView.page = 0; renderPothi(); };
+  $('#pothiFindList').oninput = (e) => { pothiView.find = e.target.value; pothiView.page = 0; renderPothi(); const x = $('#pothiFindList'); x.focus(); x.setSelectionRange(x.value.length, x.value.length); };
   if (!E) return;
+  $('#pothiSource').onchange = (e) => { E.source = e.target.value; };
   $('#pothiId').oninput = (e) => { E.shabadId = e.target.value; };
   $('#pothiLabel').oninput = (e) => { E.label = e.target.value; };
   $('#pothiLabel').onkeydown = (e) => { if (e.key === 'Enter') pothiFind(); };

@@ -1,8 +1,22 @@
 // Searching and Ang browsing for the Find screen. Answers that arrive after the question changed are dropped.
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { searchPage, fetchAngShabads, type SearchKind } from './api';
+import { searchPage, fetchAngShabads, fetchKirtanList, type SearchKind } from './api';
 import { readAllKept } from './storage';
-import { searchSaved, type SearchHit, type ShabadRef } from './logic';
+import { searchSaved, type KirtanList, type SearchHit, type ShabadRef } from './logic';
+
+// The "Shabads with kirtan" list: loaded once per visit, with a retry.
+export type KirtanLoad = { kind: 'loading' } | { kind: 'error' } | { kind: 'done'; list: KirtanList };
+export function useKirtanList() {
+  const [state, setState] = useState<KirtanLoad>({ kind: 'loading' });
+  const [attempt, setAttempt] = useState(0);
+  useEffect(() => {
+    let live = true;
+    setState({ kind: 'loading' });
+    fetchKirtanList().then((list) => { if (live) setState({ kind: 'done', list }); }, () => { if (live) setState({ kind: 'error' }); });
+    return () => { live = false; };
+  }, [attempt]);
+  return { state, retry: () => setAttempt((n) => n + 1) };
+}
 
 const DEBOUNCE_MS = 450;
 

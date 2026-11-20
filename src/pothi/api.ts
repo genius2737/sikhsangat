@@ -2,7 +2,7 @@
 // tracks for a Shabad from our backend. The audio itself is streamed by the shared player from each track's own link.
 import { fetchJson } from '@/api/banidb';
 import { API_URL } from '@/content';
-import { SEARCH_TYPE, matchLines, parseAngShabads, parseSearch, parseShabad, parseTracks, type PothiShabad, type PothiTrack, type ShabadRef, type SearchHit } from './logic';
+import { SEARCH_TYPE, matchLines, parseAngShabads, parseKirtanList, parseSearch, parseShabad, parseTracks, type KirtanList, type PothiShabad, type PothiTrack, type ShabadRef, type SearchHit } from './logic';
 
 const BASE = 'https://api.banidb.com/v2';
 const RESULTS = 20;
@@ -26,6 +26,20 @@ export async function fetchAngShabads(ang: number): Promise<ShabadRef[]> {
   const out = parseAngShabads(await fetchJson(`${BASE}/angs/${ang}/G`));
   if (!out.length) throw new Error('BaniDB returned no lines');
   return out;
+}
+
+// The Shabads the dashboard attached kirtan to, with their source (for the filter). Empty without a backend.
+export async function fetchKirtanList(): Promise<KirtanList> {
+  if (!API_URL) return { sources: [], shabads: [] };
+  const ctl = new AbortController();
+  const timer = setTimeout(() => ctl.abort(), TRACKS_TIMEOUT_MS);
+  try {
+    const r = await fetch(`${API_URL}/api/pothi/shabads`, { signal: ctl.signal });
+    if (!r.ok) throw Object.assign(new Error(`HTTP ${r.status}`), { status: r.status });
+    return parseKirtanList(await r.json());
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 // Tracks the dashboard attached to this Shabad, then ones whose titles match its first and Rahao lines.

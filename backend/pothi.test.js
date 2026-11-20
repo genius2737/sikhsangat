@@ -91,6 +91,38 @@ const lines = encodeURIComponent('meraa man lochai gur dharasan taiee|kuchh hor'
   await j('PUT', '/api/admin/library', { kind: 'words', name: m2, value: false }, t);
   r = await j('GET', '/api/pothi/shabad/1/tracks'); ok(r.j.attached.find((x) => x.id === m2).words === false, 'hidden timings are not offered');
   r = await j('PUT', '/api/admin/pothi', { shabadId: 1, tracks: [] }, t); ok(r.s === 200 && r.j.shabads.length === 0, 'an empty list removes the Shabad');
+
+  // seeded links: attached ones reach the app, waiting ones never do until the owner accepts them
+  r = await j('GET', '/api/pothi/shabads'); ok(r.s === 200 && r.j.shabads.length === 0 && r.j.sources.length === 0, 'no Shabads with kirtan yet');
+  const seeded = P.mergeSeed({}, [
+    { shabadId: 1, trackId: m1, confident: false, by: 'sync', grade: 'C', source: 'G', label: 'meraa man lochai', first: 'ਮੇਰਾ ਮਨੁ', ang: 96 },
+    { shabadId: 2, trackId: a1, confident: true, by: 'sync', grade: 'A', source: 'G', label: 'asa', first: 'ਆਸਾ', ang: 462 },
+  ]).links;
+  seeded.shabads['3'] = { label: 'dasam', source: 'D', first: 'ਦਸਮ', ang: null, tracks: [m2], owner: true };
+  fs.writeFileSync(path.join(dir, 'pothi.json'), JSON.stringify(seeded));
+  await new Promise((res) => setTimeout(res, 30));
+  r = await j('GET', `/api/pothi/shabad/1/tracks?lines=${lines}`);
+  ok(r.j.attached.length === 0 && r.j.suggested.some((x) => x.id === m1), 'a waiting suggestion is not attached in the app (only the usual title match)');
+  r = await j('GET', '/api/admin/pothi', null, t);
+  ok(r.j.linked === 2 && r.j.waiting === 1 && r.j.shabads.find((s) => s.shabadId === 1).suggested[0].grade === 'C', 'dashboard: counts and the waiting suggestion with its reason');
+  r = await j('GET', '/api/pothi/shabads');
+  ok(r.j.shabads.map((s) => s.id).join() === '2,3' && r.j.shabads[0].first === 'ਆਸਾ' && r.j.shabads[0].tracks === 1, 'app list: only Shabads with attached tracks, Ang order');
+  ok(r.j.sources.map((x) => `${x.code}:${x.count}`).join() === 'G:1,D:1' && r.j.shabads[1].sourceLabel === 'Dasam Bani', 'app list: sources with counts, Dasam Bani on its own');
+  r = await j('GET', '/api/pothi/shabads?source=D'); ok(r.j.shabads.map((s) => s.id).join() === '3' && r.j.sources.length === 2, 'app list filtered by source');
+  r = await j('POST', '/api/admin/pothi/review', { shabadId: 1, trackId: m1, action: 'accept' }); ok(r.s === 401, 'review needs auth');
+  r = await j('POST', '/api/admin/pothi/review', { shabadId: 1, trackId: a1, action: 'accept' }, t); ok(r.s === 400 && r.j.field === 'trackId', 'only a waiting suggestion can be reviewed');
+  r = await j('POST', '/api/admin/pothi/review', { shabadId: 1, trackId: m1, action: 'reject' }, t);
+  ok(r.s === 200 && r.j.waiting === 0 && r.j.shabads.every((s) => s.shabadId !== 1), 'reject in one click');
+  r = await j('GET', `/api/pothi/shabad/1/tracks?lines=${lines}`);
+  ok(!r.j.suggested.some((x) => x.id === m1) && r.j.suggested.some((x) => x.id === m2), 'a rejected track is not suggested by title for that Shabad either');
+  fs.writeFileSync(path.join(dir, 'pothi.json'), JSON.stringify(seeded));
+  await new Promise((res) => setTimeout(res, 30));
+  r = await j('POST', '/api/admin/pothi/review', { shabadId: 1, trackId: m1, action: 'accept' }, t);
+  ok(r.s === 200 && r.j.shabads.find((s) => s.shabadId === 1).tracks[0].id === m1, 'accept in one click');
+  r = await j('GET', '/api/pothi/shabad/1/tracks'); ok(r.j.attached.map((x) => x.id).join() === m1, 'an accepted track reaches the app');
+  r = await j('PUT', '/api/admin/pothi', { shabadId: 2, label: 'asa', source: 'A', tracks: [a1] }, t);
+  ok(r.s === 200 && r.j.shabads.find((s) => s.shabadId === 2).source === 'A', 'the owner sets the source (Amrit Keertan)');
+  r = await j('PUT', '/api/admin/pothi', { shabadId: 2, tracks: [a1], source: 'Q' }, t); ok(r.s === 400 && r.j.field === 'source', 'an unknown source is refused');
   fs.writeFileSync(path.join(dir, 'pothi.json'), '{oops');
   r = await j('GET', '/api/pothi/shabad/1/tracks'); ok(r.s === 200 && r.j.attached.length === 0, 'a broken pothi.json is treated as empty');
   ok(!logs.includes('testpw'), 'password never logged');

@@ -245,6 +245,34 @@ export function parseTracks(raw: unknown): PothiTrack[] {
   add(r.attached, true); add(r.suggested, false);
   return out;
 }
+// ---------- Shabads with kirtan (GET /api/pothi/shabads) ----------
+// BaniDB source codes, the same labels as backend/pothi.js. Dasam Bani is its own source, never Guru Granth Sahib.
+export const SOURCES: Record<string, string> = {
+  G: 'Sri Guru Granth Sahib', A: 'Amrit Keertan', D: 'Dasam Bani', B: 'Bhai Gurdas Vaaran', S: 'Bhai Gurdas Vaaran',
+  N: 'Bhai Nand Lal Vaaran', R: 'Rehitnamas and Panthic writings',
+};
+export type KirtanShabad = ShabadRef & { source: string; sourceLabel: string; tracks: number };
+export type KirtanList = { sources: { code: string; label: string; count: number }[]; shabads: KirtanShabad[] };
+// Only Shabads the dashboard attached tracks to (reviewed links). A source the app does not know is shown without a label
+// rather than mixed into another one.
+export function parseKirtanList(raw: unknown): KirtanList {
+  const r = obj(raw), seen = new Set<number>();
+  const shabads: KirtanShabad[] = [];
+  for (const s of Array.isArray(r.shabads) ? r.shabads : []) {
+    const id = posInt(s?.id, 999999), tracks = posInt(s?.tracks, 1000), first = str(s?.first), roman = str(s?.roman);
+    if (id == null || tracks == null || seen.has(id) || (!first && !roman)) continue;
+    seen.add(id);
+    const source = typeof s.source === 'string' && SOURCES[s.source] ? s.source : '';
+    shabads.push({ id, first: first || roman, roman: first ? roman : '', ang: posInt(s.ang, 9999), raag: '', source, sourceLabel: SOURCES[source] || '', tracks });
+  }
+  const count = new Map<string, number>();
+  for (const s of shabads) if (s.source) count.set(s.source, (count.get(s.source) || 0) + 1);
+  const order = Object.keys(SOURCES);
+  const sources = [...count].map(([code, n]) => ({ code, label: SOURCES[code], count: n })).sort((a, b) => order.indexOf(a.code) - order.indexOf(b.code));
+  return { sources, shabads };
+}
+export const filterKirtan = (list: KirtanShabad[], source: string | null) => (source ? list.filter((s) => s.source === source) : list);
+
 // The track the bar offers: the person's pick, else the one already playing, else the best match (attached first).
 export function pickTrack(tracks: PothiTrack[], picked: string | null, playingKey: string | null): PothiTrack | null {
   return tracks.find((t) => t.id === picked) ?? tracks.find((t) => playingKey === `library:${t.id}`) ?? tracks[0] ?? null;

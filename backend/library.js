@@ -398,7 +398,8 @@ function buildIndex(lib, settings = EMPTY_SETTINGS, credits = {}) {
     // q: every word must appear (title, artist, listing name, album, id); noAudio: only tracks with nothing to play.
     // grades: Map of track id -> kirtan line timings grade (A, B or C), from the timings files.
     // secure: the dashboard is on https, where plain http audio cannot play (counted as not playable, as the browser sees it).
-    adminTracks({ q = '', heading = '', noAudio = false, secure = false, offset = 0, limit = MAX_PAGE, grades = new Map() } = {}) {
+    // shown: 'yes' only tracks the app shows, 'no' only switched-off ones, anything else every track.
+    adminTracks({ q = '', heading = '', noAudio = false, secure = false, shown: only = '', offset = 0, limit = MAX_PAGE, grades = new Map() } = {}) {
       const plays = (t) => adminplay.playable(adminplay.playInfo('library', t, { secure }));
       if (!playCount) playCount = {};
       const key = secure ? 'https' : 'http';
@@ -408,9 +409,10 @@ function buildIndex(lib, settings = EMPTY_SETTINGS, credits = {}) {
       }
       const words = squash(q).toLowerCase().split(' ').filter(Boolean);
       const hits = all.filter((t) => (!heading || t.heading === heading) && (!noAudio || !plays(t))
+        && (only !== 'yes' || t.on) && (only !== 'no' || !t.on)
         && words.every((w) => t.hay.includes(w) || t.id === w));
       const lim = Math.max(1, Math.min(MAX_PAGE, limit | 0 || MAX_PAGE)); const off = Math.max(0, offset | 0);
-      return { total: all.length, ...playCount[key], matches: hits.length, offset: off, limit: lim, headings: [...new Set(all.map((t) => t.heading))].sort((a, b) => hi(a) - hi(b) || a.localeCompare(b)),
+      return { total: all.length, shown: shown.length, ...playCount[key], matches: hits.length, offset: off, limit: lim, headings: [...new Set(all.map((t) => t.heading))].sort((a, b) => hi(a) - hi(b) || a.localeCompare(b)),
         tracks: hits.slice(off, off + lim).map((t) => ({ id: t.id, title: t.title, artist: t.artist, listedAs: t.listedAs, album: t.album, heading: t.heading,
           url: t.url, page: t.page, credit: t.credit, license: t.license, shown: t.on, lines: grades.get(t.id) || '' })) };
     },

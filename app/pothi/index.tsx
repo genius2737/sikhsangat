@@ -1,13 +1,13 @@
 // Kirtan Pothi: find a Shabad by first letters (with a Gurmukhi letter keyboard), by words, by Ang or by raag, plus
-// shortcuts to Favourites, My Gutka and Recently read.
+// shortcuts to Favourites, My Gutka and Recently read, and the Shabads with kirtan attached (filtered by source).
 import React, { useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { router, Stack } from 'expo-router';
 import { Button, GText, ListGroup, ListItem, MIN_TOUCH, Pill, SectionTitle, fonts, type, useTheme } from '@/ui';
 import { useContent } from '@/content';
 import { useMiniPlayerSpace } from '@/listen/placement';
-import { FAV_ID, MIN_LETTERS, MIN_WORDS_CHARS, RAAGS, angOf, cleanLetters, cleanWords, clearRecent, listById, raagById, wordsMode, wordsQuery, type ShabadRef } from '@/pothi/logic';
-import { useAng, useSearch, type Found } from '@/pothi/hooks';
+import { FAV_ID, MIN_LETTERS, MIN_WORDS_CHARS, RAAGS, angOf, cleanLetters, cleanWords, clearRecent, filterKirtan, listById, raagById, wordsMode, wordsQuery, type ShabadRef } from '@/pothi/logic';
+import { useAng, useKirtanList, useSearch, type Found } from '@/pothi/hooks';
 import { update, usePothi } from '@/pothi/storage';
 import { LetterKeyboard, Message, PothiOff, ShabadRow, Tabs } from '@/pothi/components';
 import { PA, S } from '@/pothi/strings';
@@ -15,6 +15,7 @@ import { PA, S } from '@/pothi/strings';
 type Mode = 'letters' | 'words' | 'ang' | 'raag';
 const open = (r: ShabadRef) => router.push({ pathname: '/pothi/shabad', params: { id: String(r.id) } });
 const RECENT_SHOWN = 5;
+const KIRTAN_SHOWN = 10; // more appear with each "Show more"
 
 export default function Pothi() {
   const t = useTheme();
@@ -157,11 +158,48 @@ export default function Pothi() {
           </View>
         ) : null}
 
+        <KirtanShabads />
+
         <SectionTitle title={`${S.recent} · ${PA.recent}`} action={st.recent.length ? S.clearRecent : undefined} onAction={() => update(clearRecent)} />
         {st.recent.length ? recent.map((r) => <ShabadRow key={r.id} r={r} onPress={() => open(r)} />) : <Message text={S.noRecent} />}
         {!allRecent && st.recent.length > RECENT_SHOWN ? <Button title={S.showAll} tone="ghost" onPress={() => setAllRecent(true)} style={{ marginTop: 10 }} /> : null}
       </ScrollView>
     </>
+  );
+}
+
+// Shabads the dashboard attached kirtan to, with a filter by source (Sri Guru Granth Sahib, Amrit Keertan, Dasam Bani, ...).
+// The filter shows only the sources that have Shabads; Dasam Bani is always its own choice.
+function KirtanShabads() {
+  const t = useTheme();
+  const { state, retry } = useKirtanList();
+  const [source, setSource] = useState<string | null>(null);
+  const [shown, setShown] = useState(KIRTAN_SHOWN);
+  if (state.kind === 'done' && !state.list.shabads.length) return null;
+  const list = state.kind === 'done' ? filterKirtan(state.list.shabads, source) : [];
+  const pick = (s: string | null) => { setSource(s); setShown(KIRTAN_SHOWN); };
+  return (
+    <View>
+      <SectionTitle title={S.withKirtan} />
+      <Text style={[type.small, { color: t.sub, marginBottom: 8 }]}>{S.withKirtanHelp}</Text>
+      {state.kind === 'loading' ? <ActivityIndicator color={t.icon} style={{ marginTop: 8 }} /> : null}
+      {state.kind === 'error' ? <Message text={S.kirtanListError} retry={retry} /> : null}
+      {state.kind === 'done' ? (
+        <>
+          {state.list.sources.length ? (
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 6 }} accessibilityRole="radiogroup">
+              <Pill label={`${S.allSources} (${state.list.shabads.length})`} active={!source} onPress={() => pick(null)} />
+              {state.list.sources.map((x) => <Pill key={x.code} label={`${x.label} (${x.count})`} active={source === x.code} onPress={() => pick(x.code)} />)}
+            </View>
+          ) : null}
+          {list.slice(0, shown).map((r) => (
+            <ShabadRow key={r.id} r={r} onPress={() => open(r)} right={<Text style={[type.small, { color: t.sub, paddingLeft: 8 }]}>{[r.sourceLabel, S.tracksCount(r.tracks)].filter(Boolean).join('\n')}</Text>} />
+          ))}
+          {!list.length ? <Message text={S.noKirtanList} /> : null}
+          {list.length > shown ? <Button title={S.showMoreKirtan} tone="ghost" onPress={() => setShown((n) => n + KIRTAN_SHOWN * 2)} style={{ marginTop: 10 }} /> : null}
+        </>
+      ) : null}
+    </View>
   );
 }
 
