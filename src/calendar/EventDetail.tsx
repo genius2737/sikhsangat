@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Modal, Platform, Pressable, ScrollView, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Card, MIN_TOUCH, P, SwitchKnob, type, useTheme } from '@/ui';
+import { Card, GText, MIN_TOUCH, P, SwitchKnob, type, useTheme } from '@/ui';
 import { useEventReminders } from './hooks';
 import { type CalEvent, CATEGORY_COLOR, countdown, daysUntil, formatDate, nextOccurrence, publicNote, REMINDER_HOUR, repeatLabel } from './logic';
 
@@ -17,6 +17,18 @@ export function VerifyNote({ compact }: { compact?: boolean }) {
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
       <Ionicons name="alert-circle-outline" size={14} color={t.icon} />
       <Text style={[type.small, { color: t.sub }]}>{compact ? 'Date to be verified' : 'Starter date, not yet verified. Please check it with your Gurdwara.'}</Text>
+    </View>
+  );
+}
+
+// Shown when calendars may give a different day for an event (they disagree, or the day is a close call);
+// the note says why and names the other date when there is one.
+export function ReviewNote({ compact }: { compact?: boolean }) {
+  const t = useTheme();
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+      <Ionicons name="git-compare-outline" size={14} color={t.icon} />
+      <Text style={[type.small, { color: t.sub, flexShrink: 1 }]}>{compact ? 'Day to be confirmed with your Gurdwara' : 'Calendars may give a different day for this; the note below says why. Please ask your Gurdwara or a granthi which day your sangat keeps.'}</Text>
     </View>
   );
 }
@@ -69,13 +81,14 @@ export function EventDetail({ event, onClose }: { event: CalEvent | null; onClos
               <Text style={[type.overline, { color: t.accent }]}>{e.category.toUpperCase()}</Text>
             </View>
             <Text accessibilityRole="header" style={[type.display, { color: t.onNavy, marginTop: 6 }]}>{e.title}</Text>
+            {e.gurmukhi ? <GText size={20} style={{ color: t.onNavySub, marginTop: 4 }}>{e.gurmukhi}</GText> : null}
             <Text style={[type.body, { color: t.onNavySub, marginTop: 6 }]}>
               {when ? `${formatDate(when, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })} · ${countdown(daysUntil(when, now))}` : 'This date has passed'}
             </Text>
             <Text style={[type.small, { color: t.onNavySub, marginTop: 2 }]}>{repeatLabel(e)}</Text>
           </View>
           <View style={{ padding: 20, gap: 4 }}>
-            {!e.checked ? <Card tone="sand"><VerifyNote /></Card> : null}
+            {e.needsReview ? <Card tone="sand"><ReviewNote /></Card> : !e.checked ? <Card tone="sand"><VerifyNote /></Card> : null}
             <Card>
               <Text style={[type.overline, { color: t.sub }]}>ABOUT</Text>
               <P style={{ marginTop: 6, fontSize: 17, lineHeight: 26 }}>{publicNote(e.note) || 'No note added yet.'}</P>

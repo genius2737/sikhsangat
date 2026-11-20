@@ -21,7 +21,8 @@
   const paragraphs = (t) => s(t).split(/\n\s*\n/).map((p) => p.replace(/\s*\n\s*/g, ' ').trim()).filter(Boolean); // sakhis, gurus
   const teachingsList = (t) => s(t).split('\n').map((l) => l.replace(/^\s*(?:[-*•]|\d+[.)])\s*/, '').trim()).filter(Boolean);
   const readingTime = (t = '') => `${Math.max(1, Math.round(String(t).trim().split(/\s+/).length / 200))} min read`; // src/ui.tsx
-  const CATEGORY_COLOR = { Gurpurab: '#F2B134', Historical: '#B4533C', Other: '#4F8A7B' }; // src/calendar/logic.ts
+  const CATEGORY_COLOR = { Gurpurab: '#F2B134', Historical: '#B4533C', Shaheedi: '#D64550', Bhagat: '#8B72CF', Sangrand: '#3E86B8',
+    Puranmashi: '#A7B2BD', Masya: '#6F808E', Panchami: '#9AAE3F', Other: '#4F8A7B' }; // src/calendar/logic.ts
   const genderLabel = (g) => (g === 'M' ? 'Boy' : g === 'F' ? 'Girl' : 'Unisex'); // src/names/logic.ts
   const publicNote = (note) => s(note).replace(/^\s*starter date:?\s*verify before publishing\.?\s*/i, ''); // src/calendar/logic.ts
   const fourDigits = (t) => (s(t).match(/\d{4}/g) || []).map(Number);
@@ -333,12 +334,12 @@
       case 'events': {
         const d = nextDate(r.date, now), when = d && !d.past ? d : null;
         const days = when ? Math.round((when - new Date(now.getFullYear(), now.getMonth(), now.getDate())) / DAY_MS) : null;
-        const color = CATEGORY_COLOR[r.category] || CATEGORY_COLOR.Other;
-        return `<div class="pv-body"><div class="pv-row"><span class="pv-dot" style="background:${color}"></span><span class="pv-over ink">${esc(s(r.category) || 'Other')}</span></div>
-          <h2 class="pv-title">${esc(r.title)}</h2>
+        const cat = CATEGORY_COLOR[s(r.category)] ? s(r.category) : 'Other', color = CATEGORY_COLOR[cat]; // toEvents: unknown types show as Other
+        return `<div class="pv-body"><div class="pv-row"><span class="pv-dot" style="background:${color}"></span><span class="pv-over ink">${esc(cat)}</span></div>
+          <h2 class="pv-title">${esc(r.title)}</h2>${s(r.gurmukhi) ? `<div class="pv-gur sm" lang="pa">${esc(s(r.gurmukhi))}</div>` : ''}
           <p class="pv-meta">${when ? `${esc(when.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'long', year: 'numeric' }))} · ${esc(countdown(days))}` : d && d.past ? 'This one-year date has passed: the app no longer shows it.' : 'Not a date the app can read (MM-DD or YYYY-MM-DD).'}</p>
           <p class="pv-mute">${/^\d{4}-/.test(s(r.date)) ? `${esc(s(r.date).slice(0, 4))} only` : 'Every year'}</p>
-          ${s(r.checked) === 'no' ? badge('Shows "verify this date" in the app', 'warn') : ''}
+          ${s(r.review) === 'needs review' ? badge('Shows "Day to be confirmed with your Gurdwara" in the app', 'warn') : s(r.checked) === 'no' ? badge('Shows "verify this date" in the app', 'warn') : ''}
           ${publicNote(r.note) ? paras(paragraphs(publicNote(r.note))) : ''}</div>`;
       }
       case 'names':

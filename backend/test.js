@@ -76,7 +76,7 @@ function runOtherTests() {
   // Baby names: paged endpoint, not in /api/content; first letter, origin and review fields; dashboard filters
   {
     const raw = await fetch(base + '/api/content').then((x) => x.text());
-    ok(!('names' in JSON.parse(raw)) && raw.length < 150 * 1024, `/api/content leaves names out and stays under 150 KB (${Math.round(raw.length / 1024)} KB)`);
+    ok(!('names' in JSON.parse(raw)) && !('events' in JSON.parse(raw)) && raw.length < 150 * 1024, `/api/content leaves names and events out and stays under 150 KB (${Math.round(raw.length / 1024)} KB)`);
     r = await j('GET', '/api/names'); const all = r.j;
     ok(r.s === 200 && all.total >= 1000 && all.names.length === 50 && all.offset === 0 && all.limit === 50, '/api/names: first page of 50, with the total');
     ok(all.names.every((n) => n.letter && n.gurmukhi.normalize('NFC').length) && Object.keys(all.letters).length >= 15, '/api/names: every name has its first Gurmukhi letter; letter counts for the filter');
@@ -221,10 +221,11 @@ function runOtherTests() {
 
   // events: date formats, category and checked
   r = await j('GET', '/api/admin/schema', null, t); const ef = Object.fromEntries(r.j.collections.events.fields.map((f) => [f.key, f]));
-  ok(ef.category && ef.category.type === 'select' && ef.category.options.join() === 'Gurpurab,Historical,Other' && ef.checked && ef.checked.options.join() === 'yes,no', 'events schema has category and checked selects');
+  ok(ef.category && ef.category.type === 'select' && ef.category.options.join() === 'Gurpurab,Historical,Shaheedi,Bhagat,Sangrand,Puranmashi,Masya,Panchami,Other' && ef.checked && ef.checked.options.join() === 'yes,no'
+    && ef.gurmukhi && ef.review && ef.review.options.join() === 'needs review,checked' && ef.review.blankLabel, 'events schema has category, Gurmukhi title, checked and review');
   ok(/lunar/i.test(ef.date.label) && /YYYY-MM-DD/.test(ef.date.label) && !('check' in ef.date), 'date label explains lunar dates, validator not sent to the dashboard');
-  r = await j('GET', '/api/content'); ok(r.j.events.length > 0 && r.j.events.every((e) => e.checked === 'no' && !/VERIFY BEFORE PUBLISHING/i.test(e.note)), 'seed events are marked unchecked, without owner-only wording in the note');
-  ok(r.j.announcements.every((a) => !/admin dashboard|edit this message/i.test(`${a.title} ${a.body}`)), 'the seed announcement has no owner-only instructions (audit H3)');
+  r = await j('GET', '/api/events'); ok(r.j.length > 150 && r.j.every((e) => e.checked === 'no' && !/VERIFY BEFORE PUBLISHING/i.test(e.note)), 'seed events (from /api/events) are marked unchecked, without owner-only wording in the note');
+  r = await j('GET', '/api/content'); ok(r.j.announcements.every((a) => !/admin dashboard|edit this message/i.test(`${a.title} ${a.body}`)), 'the seed announcement has no owner-only instructions (audit H3)');
   { const raw = await fetch(base + '/api/account/signin', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: 'null' }); const rj = await raw.json(); ok(raw.status === 400 && rj.error === 'Expected a JSON object', 'a null body gets a plain 400, not a JS error (audit L8)'); }
   { const a = await j('POST', '/api/admin/announcements', { title: 'Draft', body: 'Not yet', active: 'no' }, t); const pub = await j('GET', '/api/announcements'); ok(pub.j.every((x) => x.active !== 'no') && !pub.j.some((x) => x.title === 'Draft'), 'GET /api/announcements leaves out drafts (audit L8)'); await j('DELETE', '/api/admin/announcements/' + a.j.id, null, t); }
   r = await j('POST', '/api/admin/events', { date: '04-14', title: 'Yearly', category: 'Gurpurab' }, t); const eid = r.j.id;
@@ -237,8 +238,14 @@ function runOtherTests() {
   }
   r = await j('POST', '/api/admin/events', { date: '04-14', title: 'Bad', category: 'Mela' }, t); ok(r.s === 400 && r.j.field === 'category', 'unknown category rejected');
   r = await j('PUT', '/api/admin/events/' + eid, { date: '2026-13-01', title: 'Yearly' }, t); ok(r.s === 400 && r.j.field === 'date', 'update validates date too');
-  r = await j('GET', '/api/content'); ok(r.j.events.some((e) => e.id === eid && e.date === '04-14') && r.j.events.some((e) => e.id === eid2 && e.date === '2028-02-29'), 'new events visible to app');
+  r = await j('GET', '/api/events'); ok(r.j.some((e) => e.id === eid && e.date === '04-14') && r.j.some((e) => e.id === eid2 && e.date === '2028-02-29'), 'new events visible to app');
   await j('DELETE', '/api/admin/events/' + eid, null, t); await j('DELETE', '/api/admin/events/' + eid2, null, t);
+  r = await j('POST', '/api/admin/events', { date: '2026-11-24', title: 'Prakash Purab', gurmukhi: 'ਪ੍ਰਕਾਸ਼ ਪੁਰਬ', category: 'Sangrand', review: 'needs review' }, t);
+  ok(r.s === 201 && r.j.gurmukhi === 'ਪ੍ਰਕਾਸ਼ ਪੁਰਬ' && r.j.category === 'Sangrand' && r.j.review === 'needs review', 'event keeps its Gurmukhi title, new type and review mark');
+  { const rv = await j('GET', '/api/admin/review', null, t); const want = (await j('GET', '/api/admin/events', null, t)).j.filter((e) => e.review === 'needs review').length;
+    ok(rv.j.feat_calendar === want && want > 0, `the calendar warning counts only days the calendars disagree on (${want})`); }
+  r = await j('POST', '/api/admin/events', { date: '04-14', title: 'Bad', review: 'maybe' }, t); ok(r.s === 400 && r.j.field === 'review', 'unknown review value rejected');
+  await j('DELETE', '/api/admin/events/' + (await j('GET', '/api/admin/events', null, t)).j.find((e) => e.title === 'Prakash Purab').id, null, t);
 
   // library: CSV import (text and links only), cleaning, approved-only public endpoints, paging, dashboard switches
   {

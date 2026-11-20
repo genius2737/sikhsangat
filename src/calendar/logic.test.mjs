@@ -1,7 +1,7 @@
 // Tests for src/calendar/logic.ts. Run: node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/calendar/logic.test.mjs (Node 22.18+)
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { addMonths, countdown, daysUntil, nextUp, publicNote, eventsInMonth, monthGrid, nextOccurrence, nextReminder, parseDate, reminderId, toEvents, upcoming } from './logic.ts';
+import { addMonths, CATEGORIES, countdown, daysUntil, FILTERS, filterEvents, nextEvents, nextUp, publicNote, eventsInMonth, monthGrid, nextOccurrence, nextReminder, parseDate, reminderId, toEvents, upcoming } from './logic.ts';
 
 const seed = JSON.parse(readFileSync(new URL('../data/seed/events.json', import.meta.url), 'utf8'));
 let n = 0;
@@ -79,6 +79,31 @@ test('Home Next up shows only checked dates; owner-only wording is hidden from n
   assert.equal(nextUp(toEvents(seed), now), undefined, 'the unchecked starter dates never reach Home');
   assert.equal(publicNote('STARTER DATE: VERIFY BEFORE PUBLISHING. Birth of the Khalsa.'), 'Birth of the Khalsa.');
   assert.equal(publicNote('A plain note.'), 'A plain note.');
+});
+
+test('Gurmukhi title and the "calendars differ" mark are read from the row', () => {
+  const [a, b] = toEvents([{ id: 'a', title: 'A', date: '2026-11-24', gurmukhi: ' ਪ੍ਰਕਾਸ਼ ਪੁਰਬ ', review: 'needs review' }, { id: 'b', title: 'B', date: '2026-11-25', review: 'checked' }]);
+  assert.deepEqual([a.gurmukhi, a.needsReview, b.gurmukhi, b.needsReview], ['ਪ੍ਰਕਾਸ਼ ਪੁਰਬ', true, '', false]);
+  assert.deepEqual(toEvents([{ id: 's', title: 'S', date: '2026-03-14', category: 'Sangrand' }])[0].category, 'Sangrand');
+});
+test('type filter and the next 10', () => {
+  const list = toEvents(CATEGORIES.map((c, i) => ({ id: c, title: c, date: `2026-12-${String(i + 1).padStart(2, '0')}`, category: c })));
+  assert.equal(filterEvents(list, 'all').length, CATEGORIES.length);
+  assert.deepEqual(filterEvents(list, 'gurpurab').map((e) => e.id), ['Gurpurab']);
+  assert.deepEqual(filterEvents(list, 'historical').map((e) => e.id), ['Historical', 'Other']);
+  assert.equal(filterEvents(list, 'nonsense').length, list.length, 'an unknown filter shows everything');
+  const covered = new Set(FILTERS.filter((f) => f.key !== 'all').flatMap((f) => f.cats));
+  assert.ok(CATEGORIES.every((c) => covered.has(c)), 'every category can be filtered to');
+  const many = toEvents(Array.from({ length: 15 }, (_, i) => ({ id: `m${i}`, title: 'M', date: `2026-12-${String(i + 1).padStart(2, '0')}` })));
+  const next = nextEvents(many, new Date(2026, 11, 3, 9));
+  assert.deepEqual([next.length, next[0].event.id, next[9].event.id], [10, 'm2', 'm11']);
+});
+test('the full seed: a year of days for 2026 and 2027, unchecked, each kind present', () => {
+  const list = toEvents(seed);
+  assert.ok(list.length > 150);
+  for (const c of CATEGORIES.filter((x) => x !== 'Other')) assert.ok(list.some((e) => e.category === c), c);
+  assert.equal(nextEvents(list, new Date(2026, 10, 20)).length, 10);
+  assert.equal(nextEvents(list, new Date(2026, 10, 20))[0].date.getDate(), 20, 'Bhagat Namdev Ji on 20 Nov 2026');
 });
 
 console.log(`${n} calendar tests passed`);

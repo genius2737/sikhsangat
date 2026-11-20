@@ -1,13 +1,57 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { useContent } from '@/content';
+import { API_URL, useContent } from '@/content';
 import { cancel, ensurePermission, permissionHelp, scheduleOnce } from '@/notifications';
 import { type CalEvent, nextReminder, reminderId, reminderText, toEvents } from './logic';
 
-// Events from the admin-managed content (or the bundled seed), cleaned once per content change.
+// ---- Events ----
+// The dashboard's events come from GET /api/events (too many rows for /api/content). They are asked for again when
+// the content version changes (any dashboard save), kept on the phone for offline use, and until the first answer
+// the bundled seed (content.events) is shown. Shared by every screen through a tiny module store.
+
+const EVENTS_KEY = 'sangat-saathi:calendar:events:v1';
+let remote: unknown[] | null = null;
+let fetchedFor: number | null = null;
+let cacheRead: Promise<void> | null = null;
+const rowListeners = new Set<(rows: unknown[] | null) => void>();
+const setRemote = (rows: unknown[]) => { remote = rows; rowListeners.forEach((l) => l(rows)); };
+
+function readCache() {
+  cacheRead ??= AsyncStorage.getItem(EVENTS_KEY)
+    .then((raw) => { const v = raw ? JSON.parse(raw) : null; if (Array.isArray(v) && remote === null) setRemote(v); })
+    .catch(() => {});
+  return cacheRead;
+}
+
+async function fetchEvents(version: number) {
+  if (!API_URL || fetchedFor === version) return;
+  fetchedFor = version;
+  try {
+    const ctl = new AbortController();
+    const timer = setTimeout(() => ctl.abort(), 8000);
+    const r = await fetch(`${API_URL}/api/events?v=${version}`, { signal: ctl.signal }); // a new version is a new URL, so no stale cached copy
+    clearTimeout(timer);
+    if (!r.ok) throw new Error(String(r.status));
+    const rows = await r.json();
+    if (!Array.isArray(rows)) throw new Error('not a list');
+    setRemote(rows);
+    AsyncStorage.setItem(EVENTS_KEY, JSON.stringify(rows)).catch(() => {});
+  } catch {
+    fetchedFor = null; // try again on the next content refresh; keep what we have
+  }
+}
+
+// Events from the dashboard (or the saved copy, or the bundled seed), cleaned once per change.
 export function useEvents() {
   const { content } = useContent();
-  return useMemo(() => toEvents(content.events), [content.events]);
+  const [rows, setRows] = useState(remote);
+  useEffect(() => {
+    rowListeners.add(setRows);
+    readCache().then(() => setRows(remote));
+    return () => { rowListeners.delete(setRows); };
+  }, []);
+  useEffect(() => { readCache().then(() => fetchEvents(content.version)); }, [content.version]);
+  return useMemo(() => toEvents(rows ?? content.events), [rows, content.events]);
 }
 
 // ---- Reminder switches ----

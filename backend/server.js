@@ -63,6 +63,8 @@ const LICENSE_HINT = 'Only licensed audio may be added. Note who gave permission
 // Learn Punjabi content rules. No Gurbani text goes in these collections unless it has been checked against BaniDB.
 const LEARN_THEMES = ['greetings', 'family', 'body', 'food', 'animals', 'nature', 'home', 'clothes', 'colours', 'numbers', 'time', 'actions', 'feelings', 'places', 'sangat', 'school', 'travel', 'other'];
 const REVIEW_OPTIONS = ['needs review', 'checked'];
+// Calendar event types (the app's filter and dot colours, src/calendar/logic.ts CATEGORIES). Keep the two in sync.
+const EVENT_CATEGORIES = ['Gurpurab', 'Historical', 'Shaheedi', 'Bhagat', 'Sangrand', 'Puranmashi', 'Masya', 'Panchami', 'Other'];
 const REVIEW_HINT = 'Set to checked only after a Punjabi speaker has read the Gurmukhi, the roman spelling and the meaning.';
 const END_MARK = /\s*[।?!.]+$/;
 const lines = (v) => String(v || '').split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
@@ -119,7 +121,11 @@ const SCHEMA = {
     { key: 'url', label: 'Audio URL (must be licensed to you)', type: 'url', required: true },
     { key: 'license', label: 'License: where the permission came from (only licensed audio may be added)', type: 'text', hint: LICENSE_HINT } ] },
   // Most Gurpurabs follow the lunar (Nanakshahi/Bikrami) calendar and move every year, so they are entered once per year.
-  events: { label: 'Calendar events', fields: [
+  // The full calendar is generated (npm run calendar:generate -- <year>) and added with npm run seed:calendar; see docs/CALENDAR.md.
+  // adminList: the dashboard reads /api/admin/events, never the public /api/events that phones may cache for a minute.
+  events: { label: 'Calendar events', adminList: true, columns: ['date', 'title', 'category', 'review'],
+    filters: [{ key: 'category', label: 'Type', options: EVENT_CATEGORIES }, { key: 'review', label: 'Review', options: ['needs review', 'checked'] }],
+    fields: [
     { key: 'date', label: 'Date (MM-DD every year, YYYY-MM-DD one year only. Lunar dates move: add them each year as YYYY-MM-DD)', type: 'text', required: true,
       hint: 'Examples: 04-14 (every year), 2027-01-15 (that year only). Check each date with your Gurdwara committee before publishing.',
       check: (v) => {
@@ -133,9 +139,12 @@ const SCHEMA = {
         return '';
       } },
     { key: 'title', label: 'Title', type: 'text', required: true },
-    { key: 'category', label: 'Category (sets the dot colour in the app)', type: 'select', options: ['Gurpurab', 'Historical', 'Other'] },
+    { key: 'gurmukhi', label: 'Title in Gurmukhi (optional)', type: 'text' },
+    { key: 'category', label: 'Category (sets the dot colour and the filter in the app)', type: 'select', options: EVENT_CATEGORIES },
     { key: 'note', label: 'Note (shown when the event is opened)', type: 'textarea' },
-    { key: 'checked', label: 'Date checked for this year? (no shows "verify this date" in the app)', type: 'select', options: ['yes', 'no'] } ] },
+    { key: 'checked', label: 'Date checked for this year? (no shows "verify this date" in the app)', type: 'select', options: ['yes', 'no'] },
+    { key: 'review', label: 'Do calendars differ on this day?', type: 'select', options: REVIEW_OPTIONS, blankLabel: 'No, they agree',
+      hint: '"needs review" shows a note in the app that the day should be confirmed with a granthi. Set it to checked once a granthi has confirmed the day (and set the date checked to yes).' } ] },
   // Baby names (feat_names). Served paged from /api/names, not in /api/content (1000+ names). The dashboard lists every
   // row from /api/admin/names and can filter by review and gender. A blank review counts as "needs review".
   names: { label: 'Baby names', adminList: true, fill: babyNames.fill, columns: ['name', 'gurmukhi', 'gender', 'review'],
@@ -216,8 +225,9 @@ const SCHEMA = {
 };
 // Collections whose order the admin can change (the app shows them in stored order).
 const ORDERABLE = ['gurus', 'radio', 'kirtan', 'harmonium_exercises', 'harmonium_melodies', 'tv_lists'];
-// Collections the phone app never receives in /api/content (the TV app reads tv_lists on its own; names come paged from /api/names).
-const NOT_IN_CONTENT = ['tv_lists', 'names'];
+// Collections the phone app never receives in /api/content (the TV app reads tv_lists on its own; names come paged from
+// /api/names; the calendar, a few hundred dated rows, comes from /api/events).
+const NOT_IN_CONTENT = ['tv_lists', 'names', 'events'];
 // Which feature flag shows each collection in the app (the dashboard puts a status dot next to it).
 const COLLECTION_FEATURE = { sakhis: 'feat_sakhis', gurus: 'feat_gurus', radio: 'feat_listen', kirtan: 'feat_listen', events: 'feat_calendar', names: 'feat_names',
   learn_words: 'feat_games', learn_sentences: 'feat_games', learn_passages: 'feat_games',
@@ -612,6 +622,7 @@ const server = http.createServer(async (req, res) => {
     if (parts[1] === 'tv') return await tvApi.publicRoute(req, res, parts);
     if (parts[1] === 'feedback') return await feedbackApi.publicRoute(req, res, parts);
     if (req.method === 'GET' && parts[1] === 'vyakhya' && !parts[2]) return send(res, 200, vyakhyaView());
+    if (req.method === 'GET' && parts[1] === 'events' && !parts[2]) return sendCached(req, res, publicRows('events')); // gzip and ETag: the app asks again on every version change
     if (req.method === 'GET' && parts[1] === 'names' && !parts[2]) {
       const q = babyNames.parseQuery(url.searchParams);
       if (q.error) return send(res, 400, { error: q.error, field: q.field });
@@ -698,7 +709,8 @@ const server = http.createServer(async (req, res) => {
         const out = {};
         for (const [c, flag] of Object.entries(COLLECTION_FEATURE)) {
           if (!SCHEMA[c] || !SCHEMA[c].fields.some((f) => f.key === 'review')) continue;
-          out[flag] = (out[flag] || 0) + load(c).filter((r) => r.review !== 'checked').length;
+          // Calendar events: only days the calendars disagree on (a blank review means they agree).
+          out[flag] = (out[flag] || 0) + load(c).filter((r) => (c === 'events' ? r.review === 'needs review' : r.review !== 'checked')).length;
         }
         // Vyakhya links a granthi has not checked yet.
         const vy = vyakhya.coverage(load('vyakhya'), load('sources')).needsReview;

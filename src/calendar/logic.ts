@@ -1,15 +1,43 @@
 // Pure date logic for the Sikh occasions calendar. No React, so it can be tested with plain Node.
 // Dates are "MM-DD" (every year) or "YYYY-MM-DD" (that year only), always in the phone's local time.
 
-export const CATEGORIES = ['Gurpurab', 'Historical', 'Other'] as const;
+// Same list and order as EVENT_CATEGORIES in backend/server.js.
+export const CATEGORIES = ['Gurpurab', 'Historical', 'Shaheedi', 'Bhagat', 'Sangrand', 'Puranmashi', 'Masya', 'Panchami', 'Other'] as const;
 export type Category = (typeof CATEGORIES)[number];
 
 // Dot colours, readable on both the cream and the dark background. Always shown with a text label too.
 export const CATEGORY_COLOR: Record<Category, string> = {
   Gurpurab: '#F2B134', // marigold
   Historical: '#B4533C', // terracotta
+  Shaheedi: '#D64550', // crimson
+  Bhagat: '#8B72CF', // violet
+  Sangrand: '#3E86B8', // blue
+  Puranmashi: '#A7B2BD', // moon silver
+  Masya: '#6F808E', // slate
+  Panchami: '#9AAE3F', // olive
   Other: '#4F8A7B', // deep mint
 };
+
+// The type filter on the Calendar screen. Each choice is one or more categories; "Monthly" groups the days that
+// come every month. A filter that would show nothing is still offered, so the choices never jump around.
+export const FILTERS = [
+  { key: 'all', label: 'All', cats: [...CATEGORIES] },
+  { key: 'gurpurab', label: 'Gurpurab', cats: ['Gurpurab'] },
+  { key: 'shaheedi', label: 'Shaheedi', cats: ['Shaheedi'] },
+  { key: 'historical', label: 'Historical', cats: ['Historical', 'Other'] },
+  { key: 'bhagat', label: 'Bhagat', cats: ['Bhagat'] },
+  { key: 'sangrand', label: 'Sangrand', cats: ['Sangrand'] },
+  { key: 'puranmashi', label: 'Puranmashi', cats: ['Puranmashi'] },
+  { key: 'masya', label: 'Masya', cats: ['Masya'] },
+  { key: 'panchami', label: 'Panchami', cats: ['Panchami'] },
+] as const satisfies readonly { key: string; label: string; cats: readonly Category[] }[];
+export type FilterKey = (typeof FILTERS)[number]['key'];
+export function filterEvents(events: CalEvent[], key: FilterKey | string): CalEvent[] {
+  const f = FILTERS.find((x) => x.key === key);
+  if (!f || f.key === 'all') return events;
+  const cats: readonly Category[] = f.cats;
+  return events.filter((e) => cats.includes(e.category));
+}
 
 export type CalEvent = {
   id: string;
@@ -19,8 +47,10 @@ export type CalEvent = {
   day: number;
   year: number | null; // null repeats every year
   category: Category;
+  gurmukhi: string; // the title in Gurmukhi, may be empty
   note: string;
   checked: boolean; // false: the admin has not confirmed this date (starter data)
+  needsReview: boolean; // published calendars differ on this day; a granthi should confirm it
 };
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -54,8 +84,10 @@ export function toEvents(rows: unknown): CalEvent[] {
     out.push({
       id, title, date, ...p,
       category: (CATEGORIES as readonly string[]).includes(cat) ? (cat as Category) : 'Other',
+      gurmukhi: str(o.gurmukhi),
       note: str(o.note),
       checked: str(o.checked) !== 'no',
+      needsReview: str(o.review) === 'needs review',
     });
   }
   return out;
@@ -104,6 +136,10 @@ export function upcoming(events: CalEvent[], now: Date, limit = 20): Occurrence[
   }
   return out.sort((a, b) => a.date.getTime() - b.date.getTime()).slice(0, limit);
 }
+
+// The Calendar screen's "Next 10" list.
+export const NEXT_COUNT = 10;
+export const nextEvents = (events: CalEvent[], now: Date) => upcoming(events, now, NEXT_COUNT);
 
 // The Home "Next up" card shows only dates the owner has checked, so an unverified starter date is never the first
 // thing people see (audit H3, M12). The Calendar screen still lists them, with "Date to be verified".

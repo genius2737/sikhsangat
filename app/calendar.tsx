@@ -1,11 +1,11 @@
 import React, { useCallback, useMemo, useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Pressable, ScrollView, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect } from 'expo-router';
-import { ListGroup, MIN_TOUCH, P, Pill, Screen, SectionTitle, type, useTheme } from '@/ui';
-import { CategoryDot, EventDetail, ReminderSwitch, VerifyNote } from '@/calendar/EventDetail';
+import { GText, ListGroup, MIN_TOUCH, P, Pill, Screen, SectionTitle, type, useTheme } from '@/ui';
+import { CategoryDot, EventDetail, ReminderSwitch, ReviewNote, VerifyNote } from '@/calendar/EventDetail';
 import { useEventReminderSync, useEvents } from '@/calendar/hooks';
-import { addMonths, type CalEvent, CATEGORIES, CATEGORY_COLOR, countdown, eventsInMonth, formatDate, monthGrid, monthTitle, upcoming } from '@/calendar/logic';
+import { addMonths, type CalEvent, CATEGORIES, CATEGORY_COLOR, countdown, eventsInMonth, FILTERS, type FilterKey, filterEvents, formatDate, monthGrid, monthTitle, NEXT_COUNT, nextEvents } from '@/calendar/logic';
 
 const WEEKDAYS = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
 const WEEKDAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
@@ -26,13 +26,14 @@ function EventRow({ event, date, days, onOpen, onMessage }: { event: CalEvent; d
   const when = formatDate(date) + (days === undefined ? '' : ` · ${countdown(days)}`);
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', paddingRight: 12 }}>
-      <Pressable onPress={onOpen} accessibilityRole="button" accessibilityLabel={`${event.title}, ${event.category}, ${when}${event.checked ? '' : ', date to be verified'}`}
+      <Pressable onPress={onOpen} accessibilityRole="button" accessibilityLabel={`${event.title}, ${event.category}, ${when}${event.needsReview ? ', day to be confirmed with your Gurdwara' : event.checked ? '' : ', date to be verified'}`}
         style={({ pressed }) => [{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, paddingLeft: 16, minHeight: 60 }, pressed && { backgroundColor: t.bg }]}>
         <CategoryDot event={event} size={10} />
         <View style={{ flex: 1 }}>
           <Text style={[type.label, { color: t.ink, fontSize: 16 }]}>{event.title}</Text>
+          {event.gurmukhi ? <GText size={15} muted>{event.gurmukhi}</GText> : null}
           <Text style={[type.small, { color: t.sub }]}>{when}</Text>
-          {!event.checked ? <VerifyNote compact /> : null}
+          {event.needsReview ? <ReviewNote compact /> : !event.checked ? <VerifyNote compact /> : null}
         </View>
       </Pressable>
       <ReminderSwitch event={event} onMessage={onMessage} />
@@ -40,9 +41,21 @@ function EventRow({ event, date, days, onOpen, onMessage }: { event: CalEvent; d
   );
 }
 
+// Type filter: one row of chips that scrolls sideways.
+function TypeFilter({ value, onChange }: { value: FilterKey; onChange: (k: FilterKey) => void }) {
+  return (
+    <ScrollView horizontal showsHorizontalScrollIndicator={false} accessibilityLabel="Show events of type"
+      style={{ marginHorizontal: -20, marginBottom: 12 }} contentContainerStyle={{ gap: 8, paddingHorizontal: 20 }}>
+      {FILTERS.map((f) => <Pill key={f.key} label={f.label} active={value === f.key} onPress={() => onChange(f.key)} accessibilityLabel={`${f.label} events`} />)}
+    </ScrollView>
+  );
+}
+
 export default function CalendarScreen() {
   const t = useTheme();
-  const events = useEvents();
+  const all = useEvents();
+  const [filter, setFilter] = useState<FilterKey>('all');
+  const events = useMemo(() => filterEvents(all, filter), [all, filter]);
   useEventReminderSync();
   const [now, setNow] = useState(() => new Date());
   useFocusEffect(useCallback(() => { setNow(new Date()); }, []));
@@ -53,7 +66,8 @@ export default function CalendarScreen() {
 
   const byDay = useMemo(() => eventsInMonth(events, view.year, view.month), [events, view]);
   const cells = useMemo(() => monthGrid(view.year, view.month), [view]);
-  const list = useMemo(() => upcoming(events, now, 12), [events, now]);
+  const list = useMemo(() => nextEvents(events, now), [events, now]);
+  const shownCats = useMemo(() => CATEGORIES.filter((c) => [...byDay.values()].some((evs) => evs.some((e) => e.category === c))), [byDay]);
   const isThisMonth = view.year === now.getFullYear() && view.month === now.getMonth() + 1;
   const go = (delta: number) => { setView((v) => addMonths(v.year, v.month, delta)); setSelected(null); };
   const dayEvents = selected ? byDay.get(selected) ?? [] : [];
@@ -71,6 +85,8 @@ export default function CalendarScreen() {
           <Pill label="Today" icon="today-outline" onPress={() => { setView({ year: now.getFullYear(), month: now.getMonth() + 1 }); setSelected(null); }} />
         </View>
       ) : null}
+
+      <TypeFilter value={filter} onChange={(k) => { setFilter(k); setSelected(null); }} />
 
       <View style={{ backgroundColor: t.card, borderColor: t.line, borderWidth: 1, borderRadius: 20, padding: 8, marginBottom: 12 }}>
         <View style={{ flexDirection: 'row' }}>
@@ -101,8 +117,8 @@ export default function CalendarScreen() {
             })}
           </View>
         ))}
-        <View style={{ flexDirection: 'row', justifyContent: 'center', gap: 16, paddingTop: 8 }} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-          {CATEGORIES.map((c) => (
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', columnGap: 16, rowGap: 4, paddingTop: 8 }} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+          {shownCats.map((c) => (
             <View key={c} style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
               <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: CATEGORY_COLOR[c] }} />
               <Text style={[type.small, { color: t.sub }]}>{c}</Text>
@@ -122,14 +138,14 @@ export default function CalendarScreen() {
         </>
       ) : null}
 
-      <SectionTitle title="Upcoming" />
-      {list.length === 0 ? <P muted>No upcoming events.</P> : (
+      <SectionTitle title={`Next ${NEXT_COUNT}`} />
+      {list.length === 0 ? <P muted>{filter === 'all' ? 'No upcoming events.' : 'No upcoming events of this type.'}</P> : (
         <ListGroup>
           {list.map((o) => <EventRow key={o.event.id} event={o.event} date={o.date} days={o.days} onOpen={() => setOpen(o.event)} onMessage={setMessage} />)}
         </ListGroup>
       )}
       <P muted style={{ marginTop: 12 }}>
-        Many Gurpurabs follow the lunar calendar, so their dates change each year. Dates here are added by the app team; please confirm them with your local Gurdwara. The switch reminds you at 8 AM the day before.
+        Dates are the day in India. Gurpurabs follow the 2003 Nanakshahi calendar; Puranmashi, Masya, Panchami and other lunar days are worked out by the app from the sun and moon. Where calendars differ, the event says so and gives the other date: please confirm with your local Gurdwara. The switch reminds you at 8 AM the day before.
       </P>
 
       <EventDetail event={open} onClose={() => setOpen(null)} />

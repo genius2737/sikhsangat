@@ -1074,7 +1074,7 @@ async function showList(k) {
   current = k; mark(k); view.q = ''; view.sortKey = null; view.sortDir = 1; view.filters = {}; view.shown = PAGE_ROWS; view.noAudio = false;
   const def = schema.collections[k];
   // Private collections (Vyakhya sources: permission notes) are listed in full from the admin API only.
-  // Baby names (adminList) too: the public /api/names is paged, the dashboard needs every row.
+  // Baby names and calendar events (adminList) too: the public /api/names is paged and /api/events may be cached.
   try { view.rows = await api('GET', (def.private || def.adminList || k === 'vyakhya' ? '/admin/' : '/') + k); } catch (e) { return toastErr(e); }
   const flag = schema.collectionFeature[k];
   const orderable = schema.orderable.includes(k);
@@ -1699,7 +1699,7 @@ async function showSettings() {
       <input id="${fid(f)}" name="accent" value="${esc(cfg.accent === LEGACY_ACCENT ? DEFAULT_ACCENT : cfg.accent)}" maxlength="7" spellcheck="false" placeholder="${DEFAULT_ACCENT}" aria-describedby="${fid(f)}-err ${fid(f)}-hint"></div><div class="ferr" id="${fid(f)}-err" role="alert"></div><p class="hint" id="${fid(f)}-hint">Leave empty for the default marigold. The app may lighten or darken the colour so text stays readable; the preview shows exactly what it uses.</p>`;
     return `<label for="${fid(f)}">${esc(f.label)}</label>${fieldHtml(f, cfg[f.key], fid(f))}<div class="ferr" id="${fid(f)}-err" role="alert"></div>`;
   };
-  const unchecked = (f) => (Number(review[f.key]) > 0 ? `<span class="hint" style="color:var(--danger);font-weight:600">${esc(String(review[f.key]))} rows are still marked "needs review". Switch this on only after ${f.key === 'feat_vyakhya' ? 'a granthi has checked the links' : 'a Punjabi speaker has checked them'}.</span>` : '');
+  const unchecked = (f) => (Number(review[f.key]) > 0 ? `<span class="hint" style="color:var(--danger);font-weight:600">${esc(String(review[f.key]))} rows are still marked "needs review". Switch this on only after ${f.key === 'feat_vyakhya' ? 'a granthi has checked the links' : f.key === 'feat_calendar' ? 'a granthi has confirmed those days' : 'a Punjabi speaker has checked them'}.</span>` : '');
   const sw = (f) => `<div class="switch-row"><div><b id="${fid(f)}-l">${esc(flagLabel(f.key))}</b>${FEATURE_INFO[f.key] ? `<span class="hint">${esc(FEATURE_INFO[f.key])}</span>` : ''}${unchecked(f)}</div>
     <label class="switch" style="margin:0"><input type="checkbox" role="switch" name="${esc(f.key)}" id="${fid(f)}" aria-labelledby="${fid(f)}-l" ${cfg[f.key] === 'on' ? 'checked' : ''}><span></span></label></div>`;
   $('#main').innerHTML = `<div class="bar"><div><h1>App settings</h1><div class="sub">Branding and which features the app shows.</div></div></div>
