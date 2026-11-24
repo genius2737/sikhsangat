@@ -1,7 +1,8 @@
 // Kirtan Pothi: find a Shabad by first letters (with a Gurmukhi letter keyboard), by words, by Ang or by raag, plus
 // shortcuts to Favourites, My Gutka and Recently read, and the Shabads with kirtan attached (filtered by source).
 import React, { useState } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-native';
+import { TextBox } from '@/keyboard/Keyboard';
 import { router, Stack } from 'expo-router';
 import { Button, GText, ListGroup, ListItem, MIN_TOUCH, Pill, SectionTitle, fonts, type, useTheme } from '@/ui';
 import { useContent } from '@/content';
@@ -83,7 +84,7 @@ export default function Pothi() {
         {mode === 'words' ? (
           <View style={{ marginTop: 12, gap: 10 }}>
             <Text style={[type.small, { color: t.sub }]}>{S.wordsHelp}</Text>
-            <TextInput
+            <TextBox
               value={words}
               onChangeText={setWords}
               placeholder={S.wordsPlaceholder}
@@ -103,7 +104,7 @@ export default function Pothi() {
           <View style={{ marginTop: 12, gap: 10 }}>
             <Text style={[type.small, { color: t.sub }]}>{S.angHelp}</Text>
             <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}>
-              <TextInput
+              <TextBox
                 value={angText}
                 onChangeText={setAngText}
                 onSubmitEditing={() => setAng(angOf(angText))}

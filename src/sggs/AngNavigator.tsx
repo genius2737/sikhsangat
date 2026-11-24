@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { Text, TextInput, View } from 'react-native';
+import { Text, View } from 'react-native';
+import { TextBox } from '@/keyboard/Keyboard';
 import { Pill, type, useTheme } from '@/ui';
 import { FIRST_ANG, LAST_ANG, parseAng } from './ang';
 import { AngSlider } from './AngSlider';
@@ -18,7 +19,7 @@ export function AngField({ value, onGo }: { value?: number; onGo: (ang: number) 
   return (
     <View style={{ flexShrink: 1 }}>
       <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}>
-        <TextInput
+        <TextBox
           value={text}
           onChangeText={(s) => { setText(s); if (err) setErr(''); }}
           onSubmitEditing={go}

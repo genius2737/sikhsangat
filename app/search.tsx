@@ -3,7 +3,8 @@
 // (the keyboard's Go key) opens it. With nothing typed: Continue where you left off, recent searches and recently
 // opened screens, all kept on this phone only. See docs/SEARCH.md.
 import React, { useEffect, useMemo, useState } from 'react';
-import { Keyboard, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import { Keyboard, Pressable, ScrollView, Text, View } from 'react-native';
+import { TextBox } from '@/keyboard/Keyboard';
 import { Ionicons } from '@expo/vector-icons';
 import { router, Stack, useLocalSearchParams, type Href } from 'expo-router';
 import { Card, GText, ListGroup, Pill, Screen, SectionTitle, fonts, type, typo, useTheme, MIN_TOUCH } from '@/ui';
@@ -78,7 +79,7 @@ export default function SearchScreen() {
       <Screen>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, borderWidth: 1, borderColor: th.line, backgroundColor: th.card, borderRadius: 999, paddingLeft: 16, minHeight: 52 }}>
           <Ionicons name="search" size={20} color={th.icon} />
-          <TextInput
+          <TextBox
             value={text}
             onChangeText={setText}
             onSubmitEditing={submit}

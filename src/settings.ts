@@ -15,6 +15,7 @@ export type Settings = {
   simranGoal: number;
   simranNote: string; // optional line under the Simran circle
   simranBreath: boolean; // slow breathing ring (never shown when the OS asks for reduced motion)
+  keyboard: 'device' | 'app'; // in-app keyboard (feat_keyboard): the phone's own keyboard, or the in-app one on every box
 };
 
 // Gurbani text size in the reader, in points.
@@ -35,6 +36,7 @@ export const DEFAULT_SETTINGS: Settings = {
   simranGoal: 108,
   simranNote: '',
   simranBreath: false,
+  keyboard: 'device',
 };
 
 export const clampFont = (n: number) => Math.max(MIN_FONT, Math.min(MAX_FONT, Math.round(n)));
@@ -67,6 +69,7 @@ export function cleanSettings(raw: unknown): Settings {
     simranGoal: whole(s.simranGoal, 1, Number.MAX_SAFE_INTEGER) ?? d.simranGoal,
     simranNote: typeof s.simranNote === 'string' ? s.simranNote : d.simranNote,
     simranBreath: s.simranBreath === true,
+    keyboard: s.keyboard === 'app' ? 'app' : 'device',
   };
 }
 

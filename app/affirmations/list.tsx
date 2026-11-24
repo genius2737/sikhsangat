@@ -1,7 +1,8 @@
 // One list of words. A theme (?theme=calm) is read-only: see its lines, record them in your voice, copy it into your
 // own lists. Your own list (?id=...) can also be renamed, written, edited, reordered and deleted.
 import React, { useState } from 'react';
-import { Text, TextInput, View } from 'react-native';
+import { Text, View } from 'react-native';
+import { TextBox } from '@/keyboard/Keyboard';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { Button, MIN_TOUCH, Screen, fonts, type, useTheme } from '@/ui';
@@ -78,7 +79,7 @@ export default function AffirmationList() {
       <Screen>
         {list && naming != null ? (
           <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center', marginBottom: 12 }}>
-            <TextInput value={naming} onChangeText={setNaming} maxLength={MAX_NAME} accessibilityLabel={S.rename} style={input(t)} />
+            <TextBox value={naming} onChangeText={setNaming} maxLength={MAX_NAME} accessibilityLabel={S.rename} style={input(t)} />
             <Button title={S.save} onPress={() => { update((s) => renameList(s, list.id, naming)); setNaming(null); }} />
           </View>
         ) : null}
@@ -98,7 +99,7 @@ export default function AffirmationList() {
           <View style={{ marginBottom: 12 }}>
             <Help>{S.tvAbout}</Help>
             <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center', marginTop: 8 }}>
-              <TextInput value={tv.code} onChangeText={(v) => setTv({ ...tv, code: v, msg: '' })} onSubmitEditing={sendTv} placeholder={S.tvCodeHint} placeholderTextColor={t.sub}
+              <TextBox value={tv.code} onChangeText={(v) => setTv({ ...tv, code: v, msg: '' })} onSubmitEditing={sendTv} placeholder={S.tvCodeHint} placeholderTextColor={t.sub}
                 autoCapitalize="characters" autoCorrect={false} maxLength={9} accessibilityLabel={S.tvCode} style={input(t)} />
               <Button title={S.tvSend} icon="send" onPress={sendTv} disabled={tv.busy} />
             </View>
@@ -114,7 +115,7 @@ export default function AffirmationList() {
           <View key={l.id} style={{ borderBottomWidth: 1, borderBottomColor: t.line, paddingVertical: 8 }}>
             {editing?.id === l.id ? (
               <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}>
-                <TextInput value={editing.text} onChangeText={(v) => setEditing({ id: l.id, text: v })} onSubmitEditing={saveEdit} maxLength={MAX_TEXT + 1} accessibilityLabel={S.edit} style={input(t)} autoFocus />
+                <TextBox value={editing.text} onChangeText={(v) => setEditing({ id: l.id, text: v })} onSubmitEditing={saveEdit} maxLength={MAX_TEXT + 1} accessibilityLabel={S.edit} style={input(t)} autoFocus />
                 <RoundButton icon="checkmark" label={S.save} onPress={saveEdit} />
                 <RoundButton icon="close" label={S.cancel} onPress={() => { setEditing(null); setProblem(''); }} />
               </View>
@@ -149,7 +150,7 @@ export default function AffirmationList() {
           <>
             <Text style={[type.label, { color: t.ink, marginTop: 18, marginBottom: 6 }]}>{S.addLine}</Text>
             <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}>
-              <TextInput value={text} onChangeText={setText} onSubmitEditing={add} placeholder={S.addLineHint} placeholderTextColor={t.sub} maxLength={MAX_TEXT + 1} accessibilityLabel={S.addLine} style={input(t)} />
+              <TextBox value={text} onChangeText={setText} onSubmitEditing={add} placeholder={S.addLineHint} placeholderTextColor={t.sub} maxLength={MAX_TEXT + 1} accessibilityLabel={S.addLine} style={input(t)} />
               <Button title={S.add} icon="add" onPress={add} />
             </View>
           </>

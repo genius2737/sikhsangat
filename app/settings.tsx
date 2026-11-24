@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { Alert, Pressable, Text, TextInput, View } from 'react-native';
+import { Alert, Pressable, Text, View } from 'react-native';
+import { TextBox } from '@/keyboard/Keyboard';
 import { Ionicons } from '@expo/vector-icons';
 import { Button, Card, fonts, H, MIN_TOUCH, P, Pill, Row, Screen, SwitchRow, useTheme, type } from '@/ui';
 import { useApp } from '@/store';
@@ -93,7 +94,7 @@ function ReminderSettings() {
         <Toggle label={`Remind me at ${formatTime(r.amrit.hour, r.amrit.minute)}`} value={r.amrit.enabled} onChange={(v) => toggle('amrit', v)} />
         <TimePicker label="Amrit Vela reminder" hour={r.amrit.hour} minute={r.amrit.minute} onChange={(hour, minute) => update({ ...r, amrit: { ...r.amrit, hour, minute } }, { debounce: true })} />
         <Text style={[type.label, { color: t.ink, marginTop: 8 }]}>Message</Text>
-        <TextInput
+        <TextBox
           value={draft ?? r.amrit.message}
           onChangeText={setDraft}
           onEndEditing={saveMessage}
@@ -163,6 +164,15 @@ export default function Settings() {
       </Card>
       <H>Appearance</H>
       <Card><Toggle label="Dark mode" value={s.dark} onChange={(v) => setSetting('dark', v)} /></Card>
+      {on('keyboard') ? (
+        <>
+          <H>Typing</H>
+          <Card>
+            <Toggle label="Use the in-app keyboard on every text box" value={s.keyboard === 'app'} onChange={(v) => setSetting('keyboard', v ? 'app' : 'device')} />
+            <P muted style={{ fontSize: 13 }}>English, Hindi and Punjabi keys, with Phonetic typing (English letters become Gurmukhi or Devanagari). When this is off your phone's own keyboard is used, and the globe in any text box opens the in-app keyboard.</P>
+          </Card>
+        </>
+      ) : null}
       <ReminderSettings />
       <H>Simran goal</H>
       <Row style={{ marginBottom: 8 }}>{GOALS.map((n) => (<Pill key={n} label={String(n)} active={s.simranGoal === n} onPress={() => setSetting('simranGoal', n)} />))}</Row>

@@ -1,6 +1,7 @@
 // Granths and Banis (feat_sources): pieces the screens share. Every label comes from ./strings in the chosen language.
 import React, { useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-native';
+import { TextBox } from '@/keyboard/Keyboard';
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { Button, Pill, fonts, type, useTheme } from '@/ui';
@@ -144,7 +145,7 @@ export function SourceSearch() {
       </ScrollView>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, borderWidth: 1, borderColor: t.line, backgroundColor: t.card, borderRadius: 999, paddingLeft: 14, minHeight: 48 }}>
         <Ionicons name="search" size={18} color={t.icon} />
-        <TextInput
+        <TextBox
           value={text} onChangeText={setText} placeholder="ਸਨਕਪ / snkp" placeholderTextColor={t.sub}
           autoCapitalize="none" autoCorrect={false} returnKeyType="search" accessibilityLabel={L.search}
           style={{ flex: 1, color: t.ink, fontFamily: fonts.gurmukhi, fontSize: 17, minHeight: 46, paddingVertical: 0 }}
@@ -208,7 +209,7 @@ export function PageField({ first, last, onGo }: { first: number; last: number; 
   return (
     <View>
       <View style={{ flexDirection: 'row', gap: 8 }}>
-        <TextInput value={v} onChangeText={setV} onSubmitEditing={go} keyboardType="number-pad" returnKeyType="go" placeholder={L.pagePlaceholder(first, last)} placeholderTextColor={t.sub}
+        <TextBox value={v} onChangeText={setV} onSubmitEditing={go} keyboardType="number-pad" returnKeyType="go" placeholder={L.pagePlaceholder(first, last)} placeholderTextColor={t.sub}
           accessibilityLabel={L.pagePlaceholder(first, last)}
           style={{ flex: 1, minHeight: 48, borderWidth: 1, borderColor: t.line, borderRadius: 999, paddingHorizontal: 16, color: t.ink, backgroundColor: t.card, fontFamily: fonts.body, fontSize: 16 }} />
         <Button title={L.goPage} onPress={go} />

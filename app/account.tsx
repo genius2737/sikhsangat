@@ -1,7 +1,8 @@
 // Save my progress online (feat_accounts): an optional account that carries Learn Harmonium and Learn Punjabi progress
 // to a new phone. Without it the app works fully and progress stays on this phone.
 import React, { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, Alert, Pressable, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Alert, Pressable, Text, View } from 'react-native';
+import { TextBox } from '@/keyboard/Keyboard';
 import * as Clipboard from 'expo-clipboard';
 import { Button, Card, fonts, H, MIN_TOUCH, P, Screen, type, useTheme } from '@/ui';
 import { API_URL, useContent } from '@/content';
@@ -24,7 +25,7 @@ function Field({ label, help, value, onChange, error, secret, autoComplete }: {
     <View style={{ marginBottom: 14 }}>
       <Text style={[type.label, { color: t.ink, marginBottom: 6 }]}>{label}</Text>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-        <TextInput
+        <TextBox
           value={value}
           onChangeText={onChange}
           accessibilityLabel={label}

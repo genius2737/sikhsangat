@@ -1,7 +1,8 @@
 // Shared pieces for the Library screens. Lists are FlatLists (up to thousands of tracks, loaded 50 at a time), so rows
 // draw their own card frame instead of sitting inside a ListGroup.
 import React from 'react';
-import { ActivityIndicator, Alert, Linking, Pressable, StyleSheet, Text, TextInput, View, type ViewStyle } from 'react-native';
+import { ActivityIndicator, Alert, Linking, Pressable, StyleSheet, Text, View, type ViewStyle } from 'react-native';
+import { TextBox } from '@/keyboard/Keyboard';
 import { Ionicons } from '@expo/vector-icons';
 import { Button, Card, MIN_TOUCH, fonts, radius, type, useTheme, type Palette } from '@/ui';
 import NowPlaying from '@/listen/NowPlaying';
@@ -103,7 +104,7 @@ export function SearchBox({ value, onChange, placeholder }: { value: string; onC
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: t.card, borderColor: t.line, borderWidth: 1, borderRadius: radius.chip, paddingLeft: 12, minHeight: MIN_TOUCH + 4, marginBottom: 12 }}>
       <Ionicons name="search" size={18} color={t.sub} />
-      <TextInput
+      <TextBox
         value={value}
         onChangeText={onChange}
         placeholder={placeholder}

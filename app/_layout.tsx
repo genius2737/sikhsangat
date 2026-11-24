@@ -15,6 +15,7 @@ import { useAutoSave } from '@/accounts/sync';
 import { useVyakhyaResume } from '@/vyakhya/store';
 import { useOpenTracker } from '@/search/hooks';
 import { SearchButton } from '@/search/SearchButton';
+import { KeyboardArea } from '@/keyboard/Keyboard';
 // Also registers the foreground handler, so reminders show while the app is open.
 import { listenForNotificationTaps, syncRemindersOnStart } from '@/notifications';
 
@@ -38,7 +39,8 @@ function Shell() {
   // Search (feat_search): notes the screens opened, for Recently opened. On this phone only; nothing while it is off.
   useOpenTracker();
   return (
-    <>
+    // In-app keyboard (feat_keyboard): its panel sits under every screen while a box is typed into; nothing while off.
+    <KeyboardArea style={{ backgroundColor: t.bg }}>
       <StatusBar style={state.settings.dark ? 'light' : 'dark'} />
       <Stack
         screenOptions={({ route }) => ({
@@ -101,7 +103,7 @@ function Shell() {
         <Stack.Screen name="granths/rehat" options={{ title: '' }} />
       </Stack>
       <MiniPlayer />
-    </>
+    </KeyboardArea>
   );
 }
 export default function Root() {

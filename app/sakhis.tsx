@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
-import { Pressable, RefreshControl, ScrollView, Text, TextInput, View } from 'react-native';
+import { Pressable, RefreshControl, ScrollView, Text, View } from 'react-native';
+import { TextBox } from '@/keyboard/Keyboard';
 import { Ionicons } from '@expo/vector-icons';
 import { router, Stack } from 'expo-router';
 import { Button, Card, MIN_TOUCH, P, Pill, fonts, radius, readingTime, type, useLightStatusBar, useTheme } from '@/ui';
@@ -38,7 +39,7 @@ export default function Sakhis() {
         <Text style={[type.body, { color: t.onNavySub, marginTop: 4 }]}>Stories from Sikh history, told simply.</Text>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 18, minHeight: MIN_TOUCH + 4, paddingLeft: 14, borderRadius: radius.chip, backgroundColor: t.card }}>
           <Ionicons name="search" size={18} color={t.icon} />
-          <TextInput
+          <TextBox
             value={query}
             onChangeText={setQuery}
             placeholder="Search stories"

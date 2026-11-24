@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { ActivityIndicator, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Text, View } from 'react-native';
+import { TextBox } from '@/keyboard/Keyboard';
 import { Stack, router, useLocalSearchParams } from 'expo-router';
 import Constants from 'expo-constants';
 import { Button, Card, MIN_TOUCH, P, Pill, Row, Screen, type, useTheme } from '@/ui';
@@ -79,7 +80,7 @@ export default function Feedback() {
       {fieldError('category')}
 
       <Text style={[type.label, { color: t.ink, marginTop: 20, marginBottom: 6 }]}>{TEXT.text}</Text>
-      <TextInput
+      <TextBox
         value={draft.text}
         onChangeText={set('text')}
         accessibilityLabel={TEXT.text}
@@ -95,7 +96,7 @@ export default function Feedback() {
       {fieldError('text')}
 
       <Text style={[type.label, { color: t.ink, marginTop: 14, marginBottom: 6 }]}>{TEXT.contact}</Text>
-      <TextInput
+      <TextBox
         value={draft.contact}
         onChangeText={set('contact')}
         accessibilityLabel={TEXT.contact}

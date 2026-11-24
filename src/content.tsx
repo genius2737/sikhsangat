@@ -38,7 +38,7 @@ const DEFAULT_CONFIG: Config = {
   appName: 'Sangat Saathi', tagline: 'Your companion on the path', accent: '#F2B134', maintenance: '',
   feat_hukamnama: 'on', feat_nitnem: 'on', feat_simran: 'on', feat_sakhis: 'on',
   feat_sggs: 'on', feat_gurus: 'on', feat_gurdwaras: 'on', feat_names: 'on',
-  feat_listen: 'off', feat_calendar: 'off', feat_gurmukhi: 'off', feat_library: 'off', feat_games: 'off', feat_harmonium: 'off', feat_familytree: 'off', feat_pothi: 'off', feat_affirmations: 'off', feat_accounts: 'off', feat_voice: 'off', feat_amritvela: 'off', feat_radio: 'off', feat_vyakhya: 'off', feat_feedback: 'off', feat_sources: 'off', feat_search: 'off', feat_kirtan_library: 'off', feat_paath_audio: 'off',
+  feat_listen: 'off', feat_calendar: 'off', feat_gurmukhi: 'off', feat_library: 'off', feat_games: 'off', feat_harmonium: 'off', feat_familytree: 'off', feat_pothi: 'off', feat_affirmations: 'off', feat_accounts: 'off', feat_voice: 'off', feat_amritvela: 'off', feat_radio: 'off', feat_vyakhya: 'off', feat_feedback: 'off', feat_sources: 'off', feat_search: 'off', feat_kirtan_library: 'off', feat_paath_audio: 'off', feat_keyboard: 'off',
   feat_admin_search: 'off', // the dashboard's Admin search; the app itself has no use for it
 };
 const BUNDLED: Content = {

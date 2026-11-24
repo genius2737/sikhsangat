@@ -113,7 +113,79 @@ function serve() {
   return new Promise((ok) => server.listen(0, '127.0.0.1', () => ok(server)));
 }
 
-// ---------- 5. Open each route ----------
+// ---------- 5. The in-app keyboard (feat_keyboard), switched on through the saved content ----------
+// The switch is off in the build, so the check turns it on the way a server would (the content cache), then types into
+// the Sakhis search with the panel: English, Punjabi keys, Phonetic, the Gurmukhi font, and Settings' own switch.
+async function keyboardCheck(browser, origin) {
+  const problems = [];
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' });
+  await context.route('**/*', (r) => (r.request().url().startsWith(origin) ? r.continue() : r.abort('internetdisconnected')));
+  await context.addInitScript(() => {
+    try { if (!localStorage.getItem('sangat-saathi:content:v1')) localStorage.setItem('sangat-saathi:content:v1', JSON.stringify({ config: { feat_keyboard: 'on' } })); } catch {}
+  });
+  const page = await context.newPage();
+  page.on('pageerror', (e) => problems.push(`page error: ${e.message}`));
+  page.on('console', (m) => { if (m.type() === 'error' && !/^Failed to load resource/.test(m.text())) problems.push(`console error: ${m.text()}`); });
+  const step = async (name, fn) => { try { await fn(); } catch (e) { problems.push(`${name}: ${e.message.split('\n')[0]}`); } };
+  const box = () => page.locator('[data-testid="kb-globe"]').first().locator('xpath=..').locator('input, textarea').first();
+  const key = (k) => page.locator(`[data-testid="kb-key-${k}"]`).first().click();
+  try {
+    await page.goto(origin + '/sakhis', { waitUntil: 'load', timeout: 30000 });
+    await page.waitForTimeout(SETTLE_MS);
+    await step('the globe shows in the search box', () => page.locator('[data-testid="kb-globe"]').first().waitFor({ timeout: 10000 }));
+    await step('the globe opens the panel', async () => {
+      await page.locator('[data-testid="kb-globe"]').first().click();
+      await page.locator('[data-testid="kb-panel"]').waitFor({ timeout: 5000 });
+    });
+    await step('English keys type', async () => {
+      for (const k of ['g', 'u', 'r', 'u']) await key(k);
+      const v = await box().inputValue();
+      if (v !== 'guru') throw new Error(`the box has "${v}"`);
+    });
+    await step('the preview line shows the text', async () => {
+      const p = await page.locator('[data-testid="kb-preview"]').innerText();
+      if (!p.includes('guru')) throw new Error(`preview "${p}"`);
+    });
+    await step('Delete, language key, Punjabi keys and the Gurmukhi font', async () => {
+      for (let i = 0; i < 4; i++) await page.locator('[data-testid="kb-backspace"]').click();
+      await page.locator('[data-testid="kb-lang"]').click();
+      await page.locator('[data-testid="kb-lang"]').click();
+      for (const k of ['ਸ', 'ੱ', 'ਚ']) await key(k);
+      const v = await box().inputValue();
+      if (v !== 'ਸੱਚ') throw new Error(`the box has "${v}"`);
+      const font = await box().evaluate((el) => getComputedStyle(el).fontFamily);
+      if (!/NotoSansGurmukhi/.test(font)) throw new Error(`font ${font}`);
+    });
+    await step('Phonetic', async () => {
+      await page.locator('[data-testid="kb-space"]').click();
+      await page.locator('[data-testid="kb-phonetic"]').click();
+      for (const k of 'vaahiguroo') await key(k);
+      const v = await box().inputValue();
+      if (v !== 'ਸੱਚ ਵਾਹਿਗੁਰੂ') throw new Error(`the box has "${v}"`);
+    });
+    await step('Hide', async () => {
+      await page.locator('[data-testid="kb-hide"]').click();
+      await page.locator('[data-testid="kb-panel"]').waitFor({ state: 'detached', timeout: 5000 });
+    });
+    await step('Settings: use the in-app keyboard on every box', async () => {
+      await page.goto(origin + '/settings', { waitUntil: 'load', timeout: 30000 });
+      await page.waitForTimeout(SETTLE_MS);
+      await page.getByText('Use the in-app keyboard on every text box').click();
+      await page.waitForTimeout(800); // the store saves after a short pause
+      await page.goto(origin + '/sakhis', { waitUntil: 'load', timeout: 30000 });
+      await page.waitForTimeout(SETTLE_MS);
+      await box().click();
+      await page.locator('[data-testid="kb-panel"]').waitFor({ timeout: 5000 });
+      if (await box().getAttribute('inputmode') !== 'none') throw new Error("the phone's own keyboard is not held down");
+    });
+  } catch (e) {
+    problems.push(`could not open: ${e.message.split('\n')[0]}`);
+  }
+  await context.close();
+  return problems;
+}
+
+// ---------- 6. Open each route ----------
 async function main() {
   const list = routes();
   build();
@@ -151,6 +223,9 @@ async function main() {
       if (problems.length) { failures.push({ route, problems }); console.log(`FAIL: ${route}`); problems.forEach((p) => console.log(`        ${p}`)); }
       else console.log(`ok  : ${route}`);
     }
+    const kb = await keyboardCheck(browser, origin);
+    if (kb.length) { failures.push({ route: 'in-app keyboard', problems: kb }); console.log('FAIL: in-app keyboard (feat_keyboard on)'); kb.forEach((p) => console.log(`        ${p}`)); }
+    else console.log('ok  : in-app keyboard (feat_keyboard on)');
   } finally {
     await browser.close();
     server.close();

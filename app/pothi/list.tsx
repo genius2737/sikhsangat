@@ -1,7 +1,8 @@
 // One list (Favourites or one of My Gutka's): open a Shabad (its screen then offers the next one in this list),
 // reorder, remove, rename or delete the list.
 import React, { useState } from 'react';
-import { Modal, ScrollView, Text, TextInput, View } from 'react-native';
+import { Modal, ScrollView, Text, View } from 'react-native';
+import { TextBox } from '@/keyboard/Keyboard';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { Button, fonts, type, useTheme } from '@/ui';
 import { useContent } from '@/content';
@@ -34,7 +35,7 @@ export default function ListScreen() {
         <Text style={[type.small, { color: t.sub }]}>{S.shabads(list.items.length)} · {S.savedOffline}</Text>
         {editing ? (
           <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center', marginTop: 12 }}>
-            <TextInput value={name} onChangeText={setName} onSubmitEditing={rename} autoFocus maxLength={40} accessibilityLabel={S.rename}
+            <TextBox value={name} onChangeText={setName} onSubmitEditing={rename} autoFocus maxLength={40} accessibilityLabel={S.rename}
               style={{ flex: 1, minHeight: 48, borderRadius: 14, borderWidth: 1, borderColor: t.line, backgroundColor: t.card, paddingHorizontal: 14, color: t.ink, fontFamily: fonts.body, fontSize: 16 }} />
             <Button title={S.done} onPress={rename} />
           </View>

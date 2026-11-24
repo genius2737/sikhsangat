@@ -14,6 +14,8 @@ import {
   NotoSansGurmukhi_400Regular,
   NotoSansGurmukhi_600SemiBold,
 } from '@expo-google-fonts/noto-sans-gurmukhi';
+// Hindi (Devanagari) text typed with the in-app keyboard (feat_keyboard), and its Hindi keys.
+import { NotoSansDevanagari_400Regular } from '@expo-google-fonts/noto-sans-devanagari';
 import { useDark } from './store';
 import { useContent } from './content';
 import { useMiniPlayerSpace } from './listen/placement';
@@ -150,6 +152,7 @@ export const appFonts = {
   DMSans_700Bold,
   NotoSansGurmukhi_400Regular,
   NotoSansGurmukhi_600SemiBold,
+  NotoSansDevanagari_400Regular,
 };
 
 export const fonts = {
@@ -161,6 +164,7 @@ export const fonts = {
   bold: 'DMSans_700Bold',
   gurmukhi: 'NotoSansGurmukhi_400Regular',
   gurmukhiBold: 'NotoSansGurmukhi_600SemiBold',
+  devanagari: 'NotoSansDevanagari_400Regular',
 };
 
 export const type = {

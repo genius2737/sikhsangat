@@ -1,5 +1,6 @@
 import React, { useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, Pressable, RefreshControl, ScrollView, Share, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Pressable, RefreshControl, ScrollView, Share, Text, View } from 'react-native';
+import { TextBox } from '@/keyboard/Keyboard';
 import { Ionicons } from '@expo/vector-icons';
 import { Stack } from 'expo-router';
 import { Button, GText, MIN_TOUCH, P, Pill, fonts, radius, type, useLightStatusBar, useTheme } from '@/ui';
@@ -63,7 +64,7 @@ export default function Names() {
           {all ? (
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 18, minHeight: MIN_TOUCH + 4, paddingLeft: 14, borderRadius: radius.chip, backgroundColor: t.card }}>
               <Ionicons name="search" size={18} color={t.icon} />
-              <TextInput
+              <TextBox
                 value={query}
                 onChangeText={setQuery}
                 placeholder="Search names or meanings"

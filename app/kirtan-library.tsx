@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
-import { Linking, Pressable, Text, TextInput, View } from 'react-native';
+import { Linking, Pressable, Text, View } from 'react-native';
+import { TextBox } from '@/keyboard/Keyboard';
 import { Stack, router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { Button, Card, fonts, IconChip, ListGroup, MIN_TOUCH, P, Pill, Screen, SectionTitle, type, useTheme } from '@/ui';
@@ -63,7 +64,7 @@ export default function KirtanLibrary() {
       </Card>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 12, minHeight: MIN_TOUCH, borderRadius: 14, borderWidth: 1, borderColor: th.line, backgroundColor: th.card, paddingHorizontal: 12 }}>
         <Ionicons name="search" size={18} color={th.sub} />
-        <TextInput value={q} onChangeText={setQ} placeholder={L.search} placeholderTextColor={th.sub} accessibilityLabel={L.search} returnKeyType="search"
+        <TextBox value={q} onChangeText={setQ} placeholder={L.search} placeholderTextColor={th.sub} accessibilityLabel={L.search} returnKeyType="search"
           style={{ flex: 1, minHeight: MIN_TOUCH, color: th.ink, fontFamily: lang === 'pa' ? fonts.gurmukhi : undefined, fontSize: 16 }} />
       </View>
       <View style={{ flexDirection: 'row', gap: 8, marginTop: 12 }}>

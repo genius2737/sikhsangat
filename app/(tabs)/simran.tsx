@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Animated, Pressable, ScrollView, Text, TextInput, View, useWindowDimensions } from 'react-native';
+import { Animated, Pressable, ScrollView, Text, View, useWindowDimensions } from 'react-native';
+import { TextBox } from '@/keyboard/Keyboard';
 import * as Haptics from 'expo-haptics';
 import { useApp } from '@/store';
 import { ProgressBar, Row, SwitchRow, fonts, type, useLightStatusBar, useTheme } from '@/ui';
@@ -151,7 +152,7 @@ function NoteLine({ note, editing, setEditing, onSave }: { note: string; editing
   if (editing) {
     return (
       <View style={{ width: '100%', maxWidth: 320, alignItems: 'center' }}>
-        <TextInput
+        <TextBox
           value={draft}
           onChangeText={setDraft}
           maxLength={NOTE_MAX}
@@ -187,7 +188,7 @@ function GoalEditor({ initial, onSave, onCancel }: { initial?: number; onSave: (
   const save = () => { if (n !== null) onSave(n); };
   return (
     <View style={{ width: '100%', maxWidth: 320, alignItems: 'center', marginBottom: 12 }}>
-      <TextInput
+      <TextBox
         value={text}
         onChangeText={(s) => setText(s.replace(/[^0-9]/g, ''))}
         keyboardType="number-pad"

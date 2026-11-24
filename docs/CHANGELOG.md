@@ -1,5 +1,17 @@
 # Changelog
 
+## In-app keyboard (`feature/input-keyboard`)
+
+New: an on-screen keyboard with English (QWERTY), Hindi (InScript style, matras and conjuncts) and Punjabi (Gurmukhi, with matras, adhak, tippi, bindi and the nukta letters) keys, behind `feat_keyboard` (off by default). A language key cycles EN, HI, PA; Shift, numbers and symbols, Delete, Space and Enter. **Phonetic** typing turns English letters into Gurmukhi or Devanagari while typing (`vaahiguroo` gives ਵਾਹਿਗੁਰੂ). See docs/KEYBOARD.md.
+
+**Every text box.** All screens now use one `TextBox` (src/keyboard/Keyboard.tsx) in place of React Native's `TextInput`; while the switch is off it is exactly a `TextInput`. While on, a globe in each box opens the panel, and Settings → Typing can make the in-app keyboard the keyboard for every box (the phone's own keyboard stays the default). The last language is remembered on the phone only.
+
+**Dashboard.** The same keys (one copy, backend/keyboard.js) on every text box of the admin dashboard, on a desktop and on a phone; the switch has a row on the Feature check page.
+
+**Text and fonts.** Everything typed is Unicode NFC, so it saves and searches like BaniDB text (Search's typo tolerance included). Gurmukhi text in a box uses Noto Sans Gurmukhi and Hindi text the new Noto Sans Devanagari (`@expo-google-fonts/noto-sans-devanagari`).
+
+**Tests.** `npm run test:keyboard` (layouts, Phonetic, edits, search, source checks, the server, and the dashboard in a real browser); `npm run test:smoke` types into the web app with the switch on.
+
 ## Admin search (`feature/admin-search`)
 
 The dashboard gets one search box for all app data, behind `feat_admin_search` (off by default). The box at the top of the menu (shortcut /) searches every list at once: every collection, Library tracks, Kirtan Pothi, Feedback, Accounts (counts only), every BaniDB bani and the BaniDB sources. It uses the app's own matcher, so case, accents and small typos are forgiven and Gurmukhi, roman and Hindi typing all work. Results are grouped by list with a count each. A click opens the list and the item for editing, and Play and Preview work right in the results. Each list keeps its own filter as a smaller second box. The search runs on the server only, keeps no history, and never searches account names. `GET /api/admin/search?q=&limit=`; Feature check has a row for it. See docs/ADMIN-SEARCH.md.

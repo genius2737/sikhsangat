@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Linking, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import { Linking, Pressable, ScrollView, Text, View } from 'react-native';
+import { TextBox } from '@/keyboard/Keyboard';
 import { router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { Card, ListGroup, ListItem, MIN_TOUCH, Pill, Screen, SectionTitle, fonts, radius, type, useTheme } from '@/ui';
@@ -124,7 +125,7 @@ export default function Listen() {
         <>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: t.card, borderColor: t.line, borderWidth: 1, borderRadius: radius.chip, paddingHorizontal: 12, minHeight: MIN_TOUCH + 4, marginBottom: 12 }}>
             <Ionicons name="search" size={18} color={t.sub} />
-            <TextInput
+            <TextBox
               value={query}
               onChangeText={setQuery}
               placeholder="Search by title"

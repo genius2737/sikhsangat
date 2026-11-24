@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Pressable, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Pressable, Text, View } from 'react-native';
+import { TextBox } from '@/keyboard/Keyboard';
 import { Ionicons } from '@expo/vector-icons';
 import { searchFirstLettersPage, type SearchHit } from '@/api/banidb';
 import { Button, fonts, type, useTheme } from '@/ui';
@@ -55,7 +56,7 @@ export function FirstLetterSearch({ onOpen }: { onOpen: (hit: SearchHit) => void
     <View>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, borderWidth: 1, borderColor: t.line, backgroundColor: t.card, borderRadius: 999, paddingLeft: 14, minHeight: 48 }}>
         <Ionicons name="search" size={18} color={t.icon} />
-        <TextInput
+        <TextBox
           value={text}
           onChangeText={setText}
           placeholder="First letters, e.g. ਸਨਕਪ"

@@ -1,5 +1,6 @@
 import React, { memo, useState } from 'react';
-import { Image, Pressable, Text, TextInput, View } from 'react-native';
+import { Image, Pressable, Text, View } from 'react-native';
+import { TextBox } from '@/keyboard/Keyboard';
 import { Ionicons } from '@expo/vector-icons';
 import { Card, fonts, IconName, MIN_TOUCH, P, radius, Screen, type, typo } from '@/ui';
 import { useContent } from '@/content';
@@ -65,7 +66,7 @@ export function Field({ label, value, onChange, hint, placeholder, keyboard, mul
   return (
     <View style={{ marginBottom: 14 }}>
       <Text style={[type.label, { color: look.ink, fontSize: look.fs(15), lineHeight: look.fs(20), marginBottom: 6 }]}>{label}</Text>
-      <TextInput
+      <TextBox
         value={value}
         onChangeText={onChange}
         placeholder={placeholder}

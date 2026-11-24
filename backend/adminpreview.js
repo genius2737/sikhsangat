@@ -536,6 +536,14 @@
       ] },
     { flag: 'feat_paath_audio', open: 'paath', counts: ['bani_audio'], api: { url: '/api/bani_audio', count: arr },
       works: ['Listen on every bani opens the official player, with credit', 'Follow along at an adjustable speed, or word sync where a graded timing exists', 'Paath audio in More, in the same folders as the banis'] },
+    { flag: 'feat_keyboard', open: 'sakhis', note: 'No API: the keys are built into the app and into this dashboard. With the switch on, try the globe in any text box here (search, forms) and in the app.',
+      works: [
+        'A globe in every text box opens the in-app keyboard: English (QWERTY), Hindi (InScript style, matras and conjuncts such as क्ष त्र ज्ञ) and Punjabi (Gurmukhi, with matras, adhak, tippi, bindi and ਸ਼ ਖ਼ ਗ਼ ਜ਼ ਫ਼ ਲ਼)',
+        'Language key cycles EN, HI, PA; Shift, numbers and symbols, Delete, Space and Enter',
+        'Phonetic: English letters become Gurmukhi or Devanagari while typing (vaahiguroo gives ਵਾਹਿਗੁਰੂ, namaste gives नमस्ते)',
+        'Settings in the app: use it on every box (the phone keyboard is the default); the last language is remembered on the phone only',
+        'Text typed this way finds the same results in Search (typo tolerant) and saves as standard Unicode',
+      ] },
     // Admin search lives in this dashboard, not in the app: its test is signed in (signedIn), and it answers 404 while off.
     { flag: 'feat_admin_search', open: '', admin: true, offStatus: 404, api: { url: '/api/admin/search?q=sakhi&limit=1', signedIn: true, count: (j) => ((j && j.groups) || []).length },
       works: ['The search box at the top of the menu (press /) searches every list at once: Gurmukhi, roman or Hindi letters, any case, accents and small typos',

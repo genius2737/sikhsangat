@@ -1,6 +1,7 @@
 // My Gutka: the person's own lists of Shabads, on this phone. Make, rename, reorder and delete lists here.
 import React, { useState } from 'react';
-import { Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import { Pressable, ScrollView, Text, View } from 'react-native';
+import { TextBox } from '@/keyboard/Keyboard';
 import { router, Stack } from 'expo-router';
 import { Button, GText, MIN_TOUCH, fonts, type, useTheme } from '@/ui';
 import { useContent } from '@/content';
@@ -50,7 +51,7 @@ export default function Gutka() {
         ))}
         <Text style={[type.label, { color: t.ink, marginTop: 14, marginBottom: 6 }]}>{S.newListName}</Text>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, alignItems: 'center' }}>
-          <TextInput value={name} onChangeText={setName} onSubmitEditing={make} placeholder={S.newListHint} placeholderTextColor={t.sub} maxLength={40} accessibilityLabel={S.newListName}
+          <TextBox value={name} onChangeText={setName} onSubmitEditing={make} placeholder={S.newListHint} placeholderTextColor={t.sub} maxLength={40} accessibilityLabel={S.newListName}
             style={{ flexGrow: 1, flexBasis: 180, minWidth: 0, minHeight: MIN_TOUCH + 4, borderRadius: 14, borderWidth: 1, borderColor: t.line, backgroundColor: t.card, paddingHorizontal: 14, color: t.ink, fontFamily: fonts.body, fontSize: 16 }} />
           <Button title={S.create} icon="add" onPress={make} />
         </View>

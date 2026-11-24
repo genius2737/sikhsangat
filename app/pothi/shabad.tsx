@@ -2,7 +2,8 @@
 // text size, night mode, screen kept on, copy and share as text, and the kirtan bar. With ?list=<id> it can open the
 // next Shabad in that list.
 import React, { memo, useCallback, useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Modal, Pressable, ScrollView, Share, Text, TextInput, View, type LayoutChangeEvent } from 'react-native';
+import { ActivityIndicator, Modal, Pressable, ScrollView, Share, Text, View, type LayoutChangeEvent } from 'react-native';
+import { KeyboardArea, TextBox } from '@/keyboard/Keyboard';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useKeepAwake } from 'expo-keep-awake';
@@ -289,6 +290,8 @@ function ListPicker({ visible, onClose, shabad, t, say }: { visible: boolean; on
   };
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
+      {/* A Modal draws above the app, so it holds its own in-app keyboard (feat_keyboard). */}
+      <KeyboardArea>
       <View style={{ flex: 1, backgroundColor: 'rgba(12,23,24,0.55)', justifyContent: 'flex-end' }}>
         <View accessibilityViewIsModal style={{ backgroundColor: t.bg, borderTopLeftRadius: 24, borderTopRightRadius: 24, padding: 20, maxHeight: '80%' }}>
           <Text accessibilityRole="header" style={[type.title, { color: t.ink, marginBottom: 6 }]}>{S.pickList}</Text>
@@ -306,7 +309,7 @@ function ListPicker({ visible, onClose, shabad, t, say }: { visible: boolean; on
               );
             })}
             <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center', marginTop: 14 }}>
-              <TextInput value={name} onChangeText={setName} onSubmitEditing={make} placeholder={S.newListHint} placeholderTextColor={t.sub} maxLength={40} accessibilityLabel={S.newListName}
+              <TextBox value={name} onChangeText={setName} onSubmitEditing={make} placeholder={S.newListHint} placeholderTextColor={t.sub} maxLength={40} accessibilityLabel={S.newListName}
                 style={{ flex: 1, minHeight: 48, borderRadius: 14, borderWidth: 1, borderColor: t.line, backgroundColor: t.card, paddingHorizontal: 14, color: t.ink, fontFamily: fonts.body, fontSize: 16 }} />
               <Button title={S.newList} icon="add" onPress={make} />
             </View>
@@ -314,6 +317,7 @@ function ListPicker({ visible, onClose, shabad, t, say }: { visible: boolean; on
           <Button title={S.done} onPress={onClose} style={{ marginTop: 16 }} />
         </View>
       </View>
+      </KeyboardArea>
     </Modal>
   );
 }

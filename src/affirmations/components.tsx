@@ -1,7 +1,8 @@
 // Pieces shared by the Subliminal Affirmation screens: the off message, the first-use note, small controls, the background
 // sound picker and the voice recorder.
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, FlatList, Modal, Pressable, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, FlatList, Modal, Pressable, Text, View } from 'react-native';
+import { KeyboardArea, TextBox } from '@/keyboard/Keyboard';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
@@ -106,6 +107,8 @@ export function BgPicker({ visible, onClose }: { visible: boolean; onClose: () =
   ].filter((x): x is BgTrack => !!x);
   return (
     <Modal visible={visible} animationType="slide" onRequestClose={onClose}>
+      {/* A Modal draws above the app, so it holds its own in-app keyboard (feat_keyboard). */}
+      <KeyboardArea style={{ backgroundColor: t.bg }}>
       <View style={{ flex: 1, backgroundColor: t.bg, paddingTop: insets.top + 12, paddingHorizontal: 20 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center' }}>
           <Text accessibilityRole="header" style={[type.title, { color: t.ink, flex: 1 }]}>{S.bgPickerTitle}</Text>
@@ -113,7 +116,7 @@ export function BgPicker({ visible, onClose }: { visible: boolean; onClose: () =
         </View>
         <Help>{S.bgHelp}</Help>
         {avail.library ? (
-          <TextInput value={q} onChangeText={setQ} placeholder={S.bgSearchHint} placeholderTextColor={t.sub} accessibilityLabel={S.bgSearch} autoCorrect={false}
+          <TextBox value={q} onChangeText={setQ} placeholder={S.bgSearchHint} placeholderTextColor={t.sub} accessibilityLabel={S.bgSearch} autoCorrect={false}
             style={{ marginTop: 12, minHeight: MIN_TOUCH + 4, borderRadius: 14, borderWidth: 1, borderColor: t.line, backgroundColor: t.card, paddingHorizontal: 14, color: t.ink, fontFamily: fonts.body, fontSize: 16 }} />
         ) : null}
         {ready && load === 'loading' ? <ActivityIndicator style={{ marginTop: 16 }} color={t.icon} /> : null}
@@ -134,6 +137,7 @@ export function BgPicker({ visible, onClose }: { visible: boolean; onClose: () =
           )}
         />
       </View>
+      </KeyboardArea>
     </Modal>
   );
 }
