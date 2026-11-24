@@ -128,6 +128,16 @@ function routes({ dataDir, send, body, clientIp, config }) {
     return send(res, 201, { ok: true, message: THANKS });
   }
 
+  // A message made on this server (Ask Sangat Saathi's thumbs down, backend/ask.js): checked like any other one, kept
+  // even while Send feedback is off, so the inbox always gets it. The caller does its own rate limiting.
+  function addInternal(input) {
+    const row = { id: crypto.randomBytes(6).toString('hex'), createdAt: Date.now(), ...cleanFeedback({ ...input, text: String(input.text || '').slice(0, MAX_TEXT) }), status: 'new' };
+    items.push(row);
+    if (items.length > MAX_ITEMS) { const done = items.findIndex((x) => x.status === 'done'); items.splice(done >= 0 ? done : 0, 1); }
+    save();
+    return row;
+  }
+
   async function adminRoute(req, res, parts, url) {
     const q = { category: String(url.searchParams.get('category') || ''), status: String(url.searchParams.get('status') || '') };
     if (q.category && !CATEGORY_IDS.includes(q.category)) return send(res, 400, { error: 'Unknown category', field: 'category' });
@@ -150,7 +160,7 @@ function routes({ dataDir, send, body, clientIp, config }) {
   }
 
   // rows: every message and its revision, for the admin search (backend/adminsearch.js) on this server only.
-  return { publicRoute, adminRoute, counts: () => countItems(items), rows: () => ({ rev, items }) };
+  return { publicRoute, adminRoute, addInternal, counts: () => countItems(items), rows: () => ({ rev, items }) };
 }
 
 module.exports = { CATEGORIES, STATUSES, MAX_TEXT, MAX_CONTACT, MAX_BODY, IP_PER_HOUR, IP_PER_DAY, THANKS, CSV_COLUMNS, plain, cleanFeedback, filterItems, countItems, csvCell, toCsv, routes };

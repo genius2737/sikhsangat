@@ -536,6 +536,13 @@
       ] },
     { flag: 'feat_paath_audio', open: 'paath', counts: ['bani_audio'], api: { url: '/api/bani_audio', count: arr },
       works: ['Listen on every bani opens the official player, with credit', 'Follow along at an adjustable speed, or word sync where a graded timing exists', 'Paath audio in More, in the same folders as the banis'] },
+    // Ask Sangat Saathi: 404 while off, and also while the server has no ASK_AI_KEY (the app hides it then).
+    { flag: 'feat_ask_ai', open: 'ask', offStatus: 404, api: { url: '/api/ask', count: (j) => ((j && j.languages) || []).length },
+      note: 'Needs ASK_AI_KEY on the server: with the switch on and no key, this test shows an error (404).',
+      works: ['A question in English, Punjabi or Hindi gets a short answer in the same language, from the sources found first',
+        'Every source is cited: Gurbani lines from BaniDB exactly as given (with their source and Ang), Sakhis, Gurus, calendar days, Vyakhya, banis',
+        'A tap on a citation opens its screen; no source: it says so and suggests asking a granthi', 'A note says it can be wrong; a thumbs down goes to the Feedback inbox',
+        'Per-person daily limit and a daily cap for everyone; only counts are kept (Ask Sangat Saathi page)'] },
     { flag: 'feat_keyboard', open: 'sakhis', note: 'No API: the keys are built into the app and into this dashboard. With the switch on, try the globe in any text box here (search, forms) and in the app.',
       works: [
         'A globe in every text box opens the in-app keyboard: English (QWERTY), Hindi (InScript style, matras and conjuncts such as क्ष त्र ज्ञ) and Punjabi (Gurmukhi, with matras, adhak, tippi, bindi and ਸ਼ ਖ਼ ਗ਼ ਜ਼ ਫ਼ ਲ਼)',

@@ -63,6 +63,7 @@
     "search:banis": "node scripts/search/make-banis.mjs",
     "test:keyboard": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/keyboard/logic.test.mjs && node backend/keyboard.test.js && node backend/adminkeyboard.browser.test.mjs",
     "test:admin-search": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON backend/adminsearch.test.js",
+    "test:ask-ai": "node backend/ask.test.js && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/ask/logic.test.mjs",
     "search:admin-banis": "node -e \"require('fs').copyFileSync('src/search/banis.json', 'backend/search-banis.json')\"",
     "test:paath": "node backend/paathaudio.test.js && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/paath/logic.test.mjs",
     "tv:lists": "node tv/scripts/make-lists.js"

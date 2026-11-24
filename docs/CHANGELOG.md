@@ -1,5 +1,13 @@
 # Changelog
 
+## Ask Sangat Saathi (`feature/ask-ai`)
+
+New screen: More → **Ask Sangat Saathi**, behind `feat_ask_ai` (off by default). It also stays hidden while the server has no `ASK_AI_KEY`. A question in English, Punjabi or Hindi gets a short answer in the same language. The answer is written only from sources the server finds first: Gurbani lines from BaniDB (all sources, each labelled, shown exactly as BaniDB gives them), the Vyakhya list, Sakhis, Gurus, the calendar, and the BaniDB banis and sources. Every source is cited, and a tap opens it. With no source, no model is asked: the answer says so and suggests asking a granthi or a Gurdwara.
+
+The model is called through the Anthropic Messages API with a server-side key. The model is `ASK_AI_MODEL`, default `claude-opus-5-5`. Fixed rules keep answers to the sources, with no invented meanings, no political or sectarian takes, and no medical, legal or fortune advice. Each answer has a note that it can be wrong, and a thumbs down goes to the Feedback inbox. A per-person daily limit and a daily cap for everyone are set in the dashboard. There is a timeout and a short answer size. Only counts are stored.
+
+The dashboard has an Ask Sangat Saathi page with the switch, the limits, usage counts and a Preview, plus a Feature check row. `POST /api/ask`, `POST /api/ask/feedback`, `GET /api/admin/ask` and `POST /api/admin/ask/preview` are new. `npm run test:ask-ai` uses a fake model. See docs/ASK-AI.md.
+
 ## In-app keyboard (`feature/input-keyboard`)
 
 New: an on-screen keyboard with English (QWERTY), Hindi (InScript style, matras and conjuncts) and Punjabi (Gurmukhi, with matras, adhak, tippi, bindi and the nukta letters) keys, behind `feat_keyboard` (off by default). A language key cycles EN, HI, PA; Shift, numbers and symbols, Delete, Space and Enter. **Phonetic** typing turns English letters into Gurmukhi or Devanagari while typing (`vaahiguroo` gives ਵਾਹਿਗੁਰੂ). See docs/KEYBOARD.md.

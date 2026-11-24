@@ -370,6 +370,7 @@
     <button class="item" id="navAccounts"><span class="dot none" id="accDot"></span><span class="lbl">Accounts</span><span class="count" id="accCount">·</span></button>
     <button class="item" id="navTvCodes"><span class="lbl">TV codes</span></button>
     <button class="item" id="navFeedback"><span class="dot none" id="fbDot"></span><span class="lbl">Feedback</span><span class="count" id="fbCount" title="New feedback">·</span></button>
+    <button class="item" id="navAsk"><span class="lbl">Ask Sangat Saathi</span></button>
     <div class="navhead">App</div>
     <button class="item" id="navSettings"><span class="lbl">App settings</span></button>
     <button class="item" id="navFeatures"><span class="lbl">Feature check</span></button>
@@ -452,6 +453,7 @@ const FEATURE_INFO = {
   feat_search: 'Search: a search button in the top bar of the main screens opens one search for the whole app. Results show while typing (typo tolerant, Gurmukhi, roman or Hindi letters, synonyms in English, Punjabi and Hindi), grouped by type: screens, every BaniDB bani with its source label, Gurbani lines from BaniDB with a source filter (online), Library tracks, baby names, sakhis, gurus, calendar days, Vyakhya and radio stations. When the text clearly names a screen or bani, Enter opens it. Recent searches and recently opened screens stay on the phone only, never sent to the server; the person can remove one or clear all.',
   feat_admin_search: 'Admin search (this dashboard only, not the app): the search box at the top of the menu, shortcut /, searches every list at once: Sakhis, Gurus, Radio stations, Kirtan library, Calendar events, Baby names, Learn words, sentences and passages, Harmonium lessons, exercises and melodies, Vyakhya, Library tracks, Kirtan Pothi, Feedback, Accounts (the page and its counts only; account names are never searched), Announcements, every BaniDB bani and the BaniDB sources. Gurmukhi, roman or Hindi letters, any case, accents and small typos. Results are grouped by list with a count each; a click opens the list and the item for editing, with Play and Preview right in the results. The search runs on this server only; nothing is sent elsewhere and no history is kept. The small box on each list still filters that list.',
   feat_sources: 'Granths and Banis: one place for every text the public BaniDB API serves, each under its own label: Sri Guru Granth Sahib Ji (G), Dasam Bani (D, pages 1 to 1428), Chandi di Vaar, every bani BaniDB lists in folders (Nitnem in its daily order, Sukhmani Sahib, Dasam Bani, Vaaran, Baarah Maha and the rest in BaniDB order), Bhai Gurdas Ji (B), Bhai Gurdas Singh Ji (S), Bhai Nand Lal Ji (N), Amrit Keertan (A) and Rehitnamas and other Panthic writings (R). One search with a source filter and the source on every result. Punjabi, English and Hindi labels; meanings and transliterations only where BaniDB has them. Follow along at a reading pace. Text is read live from BaniDB and kept on the phone for offline reading; nothing is copied to this server. Neutral labels only. Folder placements BaniDB does not give are listed on the Feature check page for a granthi to confirm; switch on after that, and after a Punjabi and a Hindi speaker have read the labels.',
+  feat_ask_ai: 'Ask Sangat Saathi: a question about Sikhi in English, Punjabi or Hindi gets a short answer written only from sources this server finds first: Gurbani lines from BaniDB (every source, each named, shown exactly as BaniDB gives them), the Vyakhya list, Sakhis, Gurus, the calendar and the BaniDB banis and sources. Every source is cited and opens its screen. With no source it says so and suggests asking a granthi or a Gurdwara. No political, sectarian, medical, legal or fortune answers; a clear note says it can be wrong. Needs ASK_AI_KEY on the server (the app never sees it), and stays hidden without it. A per-person daily limit and a daily cap for everyone keep the cost down; only counts are kept. A thumbs down goes to the Feedback inbox. See Ask Sangat Saathi in the menu for the limits, the counts and a Preview.',
   feat_keyboard: 'In-app keyboard: a small globe in every text box (in the app and in this dashboard) opens English, Hindi (InScript style, with matras and conjuncts) and Punjabi (Gurmukhi, with matras, adhak, tippi, bindi and the nukta letters) keys, with a language key, Shift, numbers and symbols. Phonetic typing turns English letters into Gurmukhi or Devanagari while typing (vaahiguroo gives ਵਾਹਿਗੁਰੂ). In the app, Settings can make it the keyboard for every box; the phone keyboard stays the default. The last language is remembered on the phone only; nothing is sent to the server. Switch on after a Punjabi and a Hindi speaker have typed with it.',
   feat_familytree: 'Family tree: people, parents, children, spouses, contact notes and Punjabi relation names. Everything stays on the phone (no server, no account); backup files and the PDF are made on the phone. Switch on after a Punjabi speaker has checked the relation names.',
 };
@@ -527,7 +529,7 @@ async function go(fn) {
 }
 function mark(k) {
   $$('nav .item').forEach((a) => {
-    const on = a.dataset.k === k || (k === '_settings' && a.id === 'navSettings') || (k === '_library' && a.id === 'navLibrary') || (k === '_pothi' && a.id === 'navPothi') || (k === '_kirtanlib' && a.id === 'navKirtanLib') || (k === '_amritvela' && a.id === 'navAmritvela') || (k === '_previews' && a.id === 'navPreviews') || (k === '_features' && a.id === 'navFeatures') || (k === '_accounts' && a.id === 'navAccounts') || (k === '_tvcodes' && a.id === 'navTvCodes') || (k === '_feedback' && a.id === 'navFeedback');
+    const on = a.dataset.k === k || (k === '_settings' && a.id === 'navSettings') || (k === '_library' && a.id === 'navLibrary') || (k === '_pothi' && a.id === 'navPothi') || (k === '_kirtanlib' && a.id === 'navKirtanLib') || (k === '_amritvela' && a.id === 'navAmritvela') || (k === '_previews' && a.id === 'navPreviews') || (k === '_features' && a.id === 'navFeatures') || (k === '_accounts' && a.id === 'navAccounts') || (k === '_tvcodes' && a.id === 'navTvCodes') || (k === '_feedback' && a.id === 'navFeedback') || (k === '_ask' && a.id === 'navAsk');
     a.classList.toggle('on', on); if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
   });
 }
@@ -1976,6 +1978,66 @@ async function showTvCodes() {
     try { const r = await api('DELETE', '/admin/tv-codes/' + code); toast(r.removed ? `Deleted ${r.removed} list${r.removed === 1 ? '' : 's'} for ${esc(code)}.` : `Nothing was kept for ${esc(code)}.`); showTvCodes(); } catch (e) { toastErr(e); }
   };
 }
+// Ask Sangat Saathi (backend/ask.js): the switch, the daily limits, usage counts (numbers only) and a Preview that runs
+// the same retrieval and answer as the app. The key is never sent here: only whether one is set.
+async function showAsk() {
+  current = '_ask'; mark('_ask');
+  let a, cfg; try { [a, cfg] = await Promise.all([api('GET', '/admin/ask'), api('GET', '/admin/config')]); } catch (e) { return toastErr(e); }
+  const COUNT_LABEL = { asked: 'Questions asked', answered: 'Answered with sources', noSource: 'No source found', refused: 'Declined', failed: 'Could not answer (model error or timeout)',
+    limitedPerson: 'Stopped by the per-person limit', limitedDaily: 'Stopped by the daily cap', thumbsDown: 'Thumbs down (sent to Feedback)', preview: 'Previews here', modelCalls: 'Model calls (cost)' };
+  const state = a.ready ? '<b style="color:var(--ok, inherit)">On in the app</b>' : !a.keySet ? '<b>Hidden in the app: no ASK_AI_KEY on the server</b>' : '<b>Hidden in the app: the switch is off</b>';
+  const n = (v) => Number(v || 0).toLocaleString();
+  const dayRows = a.days.slice(0, 14).map((d) => `<tr><th scope="row">${esc(d.date)}</th><td>${n(d.asked)}</td><td>${n(d.answered)}</td><td>${n(d.noSource)}</td><td>${n(d.limitedPerson + d.limitedDaily)}</td><td>${n(d.thumbsDown)}</td><td>${n(d.modelCalls)}</td></tr>`).join('');
+  $('#main').innerHTML = `<div class="bar"><div><h1>Ask Sangat Saathi</h1><div class="sub">${state} · model ${esc(a.model)} · answers at most ${n(a.maxAnswer)} characters · timeout ${n(a.timeoutMs / 1000)} s</div></div></div>
+    ${a.keySet ? '' : '<div class="notice"><span aria-hidden="true">&#9679;</span><div>No key is set. Put the Anthropic API key in <b>ASK_AI_KEY</b> in the server\'s environment (never in the app or in a file in the repo) and restart the server. Optionally set <b>ASK_AI_MODEL</b>. Until then the app does not show Ask Sangat Saathi, and Preview shows only what retrieval finds.</div></div>'}
+    <div class="grid2">
+      <div>
+        <div class="card section"><h2>Switch and daily limits</h2>
+          <div class="switch-row"><div><b id="askOnL">${esc(flagLabel('feat_ask_ai'))}</b><span class="hint">Off by default. Also hidden while no key is set.</span></div>
+            <label class="switch" style="margin:0"><input type="checkbox" role="switch" id="askOn" aria-labelledby="askOnL" ${cfg.feat_ask_ai === 'on' ? 'checked' : ''}><span></span></label></div>
+          <label for="askPer">Questions per person per day</label><input id="askPer" inputmode="numeric" value="${esc(cfg.ask_ai_per_person)}" aria-describedby="askPerHint">
+          <p class="hint" id="askPerHint">Counted in the server's memory only, under a code that changes every day; no address is stored. Default ${n(a.defaults.perPerson)}.</p>
+          <label for="askCap">Model calls per day for everyone together (cost cap)</label><input id="askCap" inputmode="numeric" value="${esc(cfg.ask_ai_daily_cap)}" aria-describedby="askCapHint">
+          <p class="hint" id="askCapHint">Previews here count too. Default ${n(a.defaults.dailyCap)}. 0 stops all answers.</p>
+          <div class="ferr" id="askErr" role="alert"></div>
+          <button type="button" class="primary" id="askSave">Save</button></div>
+        <div class="card section"><h2>Today (${esc(a.today.date)}, UTC)</h2>${a.counters.map((c) => `<div class="switch-row"><div><b>${esc(COUNT_LABEL[c] || c)}</b></div><b style="font-size:20px">${n(a.today[c])}</b></div>`).join('')}
+          <p class="hint">Only these counts are kept, for ${'60'} days. No questions, answers or addresses are stored; a thumbs down is the only text kept, in the Feedback inbox.</p></div>
+        ${dayRows ? `<div class="card section"><h2>Last days</h2><div class="tablewrap"><table><thead><tr><th scope="col">Day</th><th scope="col">Asked</th><th scope="col">Answered</th><th scope="col">No source</th><th scope="col">Limited</th><th scope="col">Thumbs down</th><th scope="col">Model calls</th></tr></thead><tbody>${dayRows}</tbody></table></div></div>` : ''}
+      </div>
+      <div class="card section"><h2>Preview</h2>
+        <p class="hint">Ask a question as the app would (English, Punjabi or Hindi). It works while the switch is off, is not counted per person, and shows every source found. Each Gurbani line is shown exactly as BaniDB gives it.</p>
+        <label for="askQ">Question</label><textarea id="askQ" maxlength="${a.maxQuestion}" rows="3" placeholder="e.g. What does Gurbani say about seva?"></textarea>
+        <button type="button" class="primary" id="askGo" style="margin-top:8px">Ask</button>
+        <div id="askOut" aria-live="polite" style="margin-top:16px"></div>
+      </div>
+    </div>
+    <div class="card section" style="margin-top:20px"><h2>Rules the answers follow</h2><p class="hint">Only from the sources found, each cited with its number. Gurbani lines are never written by the model: the app shows them from BaniDB, and any Gurbani line in the answer that BaniDB did not give is removed. No invented meanings or history. When nothing is found it says so and suggests asking a granthi or a Gurdwara. Respectful and neutral: no political or sectarian takes, no medical, legal or fortune advice, never presented as an authority. It replies in the language of the question, with a note that it can be wrong.</p></div>`;
+  $('#askSave').onclick = async () => {
+    const per = $('#askPer').value.trim(), cap = $('#askCap').value.trim();
+    try {
+      const fresh = await api('GET', '/admin/config');
+      await api('PUT', '/admin/config', { ...fresh, feat_ask_ai: $('#askOn').checked ? 'on' : 'off', ask_ai_per_person: per, ask_ai_daily_cap: cap });
+      await afterSave('Ask Sangat Saathi settings'); showAsk();
+    } catch (e) { $('#askErr').textContent = e.message; }
+  };
+  const out = $('#askOut');
+  const sourceHtml = (s) => `<div class="fb-item"><div class="fb-meta"><b style="color:var(--ink)">[${esc(s.n)}] ${esc(s.label)}</b><span>${esc(s.ref)}</span>${s.cited ? '<span class="fb-tag new">cited</span>' : '<span class="fb-tag">not cited</span>'}</div>
+    ${s.kind === 'gurbani' ? `<div class="fb-text" lang="pa" style="font-size:18px">${esc(s.gurmukhi)}</div>${s.translit ? `<div class="hint">${esc(s.translit)}</div>` : ''}${s.english ? `<div class="hint">BaniDB: ${esc(s.english)}</div>` : ''}` : `<div class="fb-text">${esc(s.title)}${s.gurmukhi ? ` · <span lang="pa">${esc(s.gurmukhi)}</span>` : ''}</div>`}</div>`;
+  const run = async () => {
+    const question = $('#askQ').value.trim();
+    if (!question) { out.innerHTML = '<p class="hint">Write a question first.</p>'; return; }
+    out.innerHTML = '<p class="hint">Finding sources and writing the answer…</p>'; $('#askGo').disabled = true;
+    try {
+      const r = await api('POST', '/admin/ask/preview', { question });
+      out.innerHTML = `<p class="hint">Language: ${esc(r.language)} · words searched: ${esc((r.keywords || []).join(', ') || 'none')} · BaniDB: ${esc(r.baniDb)}</p>
+        ${r.noKey ? '<div class="notice"><span aria-hidden="true">&#9679;</span><div>No key is set, so no answer was written. These are the sources it would use.</div></div>' : `<div class="card" style="padding:14px;white-space:pre-wrap" lang="${esc(r.language)}">${esc(r.answer)}</div><p class="hint">${esc(r.note)}</p>`}
+        ${r.sources.length ? `<h3 style="margin-top:12px">Sources (${r.sources.length})</h3>${r.sources.map(sourceHtml).join('')}` : '<p class="hint">No source was found.</p>'}`;
+    } catch (e) { out.innerHTML = `<p class="err">${esc(e.message)}</p>`; }
+    $('#askGo').disabled = false;
+  };
+  $('#askGo').onclick = run;
+}
 // Feedback inbox (backend/feedback.js): messages sent from the app's Send feedback screen. Newest first.
 // Everything shown is plain text, escaped again here. The CSV is fetched with the sign-in, then saved from the browser.
 const fbView = { category: '', status: '' };
@@ -2029,7 +2091,9 @@ async function showSettings() {
   let cfg; try { cfg = await api('GET', '/admin/config'); } catch (e) { return toastErr(e); }
   let review = {}; try { review = await api('GET', '/admin/review'); } catch { review = {}; }
   const fields = schema.configFields;
-  const switches = fields.filter(isSwitch), general = fields.filter((f) => !isSwitch(f));
+  // The Ask Sangat Saathi limits get their own card (they are also on the Ask Sangat Saathi page).
+  const isAskLimit = (f) => f.key.startsWith('ask_ai_');
+  const switches = fields.filter(isSwitch), general = fields.filter((f) => !isSwitch(f) && !isAskLimit(f)), askLimits = fields.filter(isAskLimit);
   const mvp = switches.filter((f) => schema.mvpOn.includes(f.key)), extras = switches.filter((f) => !schema.mvpOn.includes(f.key));
   const fid = (f) => 'c-' + f.key;
   const plain = (f) => {
@@ -2047,6 +2111,7 @@ async function showSettings() {
           <div class="card section"><h2>Branding</h2>${general.map(plain).join('')}</div>
           <div class="card section"><h2>MVP features</h2><p class="hint">The core of the first release. On by default.</p>${mvp.map(sw).join('') || '<p class="hint">None.</p>'}</div>
           <div class="card section"><h2>Extras</h2><p class="hint">Turned on as each feature is finished. Turning one on shows it in the app's menu on next refresh.</p>${extras.map(sw).join('') || '<p class="hint">None.</p>'}</div>
+          ${askLimits.length ? `<div class="card section"><h2>Ask Sangat Saathi limits</h2><p class="hint">Whole numbers. 0 means nobody can ask. Usage counts and a Preview are on the Ask Sangat Saathi page.</p>${askLimits.map(plain).join('')}</div>` : ''}
         </div>
         <div class="card preview" aria-label="Live preview">
           <h2>Live preview</h2>
@@ -2142,6 +2207,7 @@ $('#navFeatures').onclick = () => go(showFeatureCheck);
 $('#navAccounts').onclick = () => go(showAccounts);
 $('#navTvCodes').onclick = () => go(showTvCodes);
 $('#navFeedback').onclick = () => go(showFeedback);
+$('#navAsk').onclick = () => go(showAsk);
 $('#navExport').onclick = exportAll;
 $('#navImport').onclick = () => { $('#importFile').value = ''; $('#importFile').click(); };
 $('#importFile').onchange = (e) => { const f = e.target.files[0]; if (f) go(() => importFile(f)); };

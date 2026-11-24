@@ -63,6 +63,7 @@ function Shell() {
         <Stack.Screen name="amritvela" options={{ title: 'Amritvela Trust' }} />
         <Stack.Screen name="radio" options={{ title: 'Radio' }} />
         <Stack.Screen name="feedback" options={{ title: 'Send feedback' }} />
+        <Stack.Screen name="ask" options={{ title: 'Ask Sangat Saathi' }} />
         <Stack.Screen name="vyakhya/index" options={{ title: 'Vyakhya' }} />
         <Stack.Screen name="paath/index" options={{ title: 'Paath audio' }} />
         <Stack.Screen name="vyakhya/topic" options={{ title: 'Vyakhya' }} />
