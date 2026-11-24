@@ -103,6 +103,26 @@
   .search { position:relative; width:min(300px, 100%); }
   .search input { padding-left:38px; }
   .search svg { position:absolute; left:12px; top:50%; transform:translateY(-50%); color:var(--mute); pointer-events:none; }
+  .search.small { width:min(220px, 100%); }
+  .search.small input { font-size:14px; }
+  /* Admin search (feat_admin_search): the box at the top of the menu, and its results page */
+  .gsearch { padding:0 2px 10px; width:100%; }
+  .gsearch .search { width:100%; }
+  .gsearch kbd { position:absolute; right:10px; top:50%; transform:translateY(-50%); pointer-events:none; color:var(--mute); }
+  .gsearch input:focus ~ kbd, .gsearch input:not(:placeholder-shown) ~ kbd { display:none; }
+  .gs-chips { display:flex; gap:8px; flex-wrap:wrap; margin:0 0 16px; }
+  .gs-chips a { display:inline-flex; align-items:center; gap:6px; min-height:36px; padding:0 12px; border-radius:99px; background:var(--card); border:1px solid var(--line); color:var(--ink); text-decoration:none; font-size:13.5px; }
+  .gs-chips a b { font-variant-numeric:tabular-nums; }
+  .gs-head { display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; }
+  .gs-head h2 .n { font-family:var(--sans, inherit); font-size:13px; font-weight:700; margin-left:8px; padding:1px 9px; border-radius:99px; background:var(--marigold-soft); color:var(--marigold-ink); vertical-align:middle; }
+  .gs-hit { display:flex; align-items:center; gap:12px; padding:10px 0; border-top:1px solid var(--line); }
+  .gs-hit:first-of-type { border-top:0; }
+  .gs-hit .what { flex:1; min-width:0; }
+  .gs-hit .open { all:unset; cursor:pointer; font-weight:700; color:var(--ink); min-height:28px; overflow-wrap:anywhere; }
+  .gs-hit .open:hover { text-decoration:underline; }
+  .gs-hit .open:focus-visible { outline:3px solid var(--marigold); outline-offset:2px; border-radius:4px; }
+  .gs-hit .act { display:flex; gap:6px; flex-wrap:wrap; justify-content:flex-end; flex:none; }
+  .fb-item.moved { animation:flash 1s ease-out; }
   .notice { display:flex; gap:10px; align-items:flex-start; padding:12px 16px; border-radius:12px; background:var(--marigold-soft); color:var(--ink); margin-bottom:16px; font-size:14px; }
   .notice a { color:var(--marigold-ink); font-weight:700; cursor:pointer; text-decoration:underline; }
   .card { background:var(--card); border:1px solid var(--line); border-radius:16px; box-shadow:var(--shadow); }
@@ -338,6 +358,8 @@
 <div id="app">
   <nav aria-label="Dashboard">
     <div class="brand"><div class="mark" aria-hidden="true">ੴ</div><div><b>Sangat Saathi</b><small>Admin dashboard</small></div></div>
+    <div class="gsearch" id="gsWrap" role="search" hidden><div class="search"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="gq" type="search" placeholder="Search everything" aria-label="Search every list" aria-keyshortcuts="/" autocomplete="off" spellcheck="false"><kbd aria-hidden="true" id="gqKey">/</kbd></div></div>
     <div class="navhead">Content</div>
     <div id="navList"></div>
     <button class="item" id="navLibrary"><span class="dot none" id="libDot"></span><span class="lbl">Library (SikhLive)</span><span class="count" id="libCount">·</span></button>
@@ -426,6 +448,7 @@ const FEATURE_INFO = {
   feat_feedback: 'Send feedback: a Send feedback item in More and a small link on each main screen, for granthi ji and reviewers to suggest changes. A category (Gurbani or text mistake, Kirtan or audio problem, Translation or meaning, Bug, Idea), a message of up to 1000 characters and an optional name or contact. The app adds only the screen, the app version and the phone language: no device identifiers, location or account details, and the internet address is not stored. Plain text only, rate limited. Read it in the Feedback inbox.',
   feat_kirtan_library: 'Kirtan library: the recorded kirtan collection in More, by raga (the 31 ragas of Sri Guru Granth Sahib in SGGS order, with their Ang ranges) and by ragi, in Punjabi, English or Hindi, with search. It lists the Kirtan library rows (archives, ragi pages, recordings) and the Library\'s kirtan tracks; a track gets its raga from the Kirtan Pothi Shabad it is attached to (its Ang), or from a raga named in its own title. Library tracks show only while the Library is on. A tap opens the source\'s own page, or plays a Library track or licensed stream from its own link. Live feeds are never here: they are Radio stations. Nothing is downloaded, stored or proxied; credit is on every row. Check it in Kirtan library by raga, and have a Punjabi and a Hindi speaker check the words, before switching on.',
   feat_search: 'Search: a search button in the top bar of the main screens opens one search for the whole app. Results show while typing (typo tolerant, Gurmukhi, roman or Hindi letters, synonyms in English, Punjabi and Hindi), grouped by type: screens, every BaniDB bani with its source label, Gurbani lines from BaniDB with a source filter (online), Library tracks, baby names, sakhis, gurus, calendar days, Vyakhya and radio stations. When the text clearly names a screen or bani, Enter opens it. Recent searches and recently opened screens stay on the phone only, never sent to the server; the person can remove one or clear all.',
+  feat_admin_search: 'Admin search (this dashboard only, not the app): the search box at the top of the menu, shortcut /, searches every list at once: Sakhis, Gurus, Radio stations, Kirtan library, Calendar events, Baby names, Learn words, sentences and passages, Harmonium lessons, exercises and melodies, Vyakhya, Library tracks, Kirtan Pothi, Feedback, Accounts (the page and its counts only; account names are never searched), Announcements, every BaniDB bani and the BaniDB sources. Gurmukhi, roman or Hindi letters, any case, accents and small typos. Results are grouped by list with a count each; a click opens the list and the item for editing, with Play and Preview right in the results. The search runs on this server only; nothing is sent elsewhere and no history is kept. The small box on each list still filters that list.',
   feat_sources: 'Granths and Banis: one place for every text the public BaniDB API serves, each under its own label: Sri Guru Granth Sahib Ji (G), Dasam Bani (D, pages 1 to 1428), Chandi di Vaar, every bani BaniDB lists in folders (Nitnem in its daily order, Sukhmani Sahib, Dasam Bani, Vaaran, Baarah Maha and the rest in BaniDB order), Bhai Gurdas Ji (B), Bhai Gurdas Singh Ji (S), Bhai Nand Lal Ji (N), Amrit Keertan (A) and Rehitnamas and other Panthic writings (R). One search with a source filter and the source on every result. Punjabi, English and Hindi labels; meanings and transliterations only where BaniDB has them. Follow along at a reading pace. Text is read live from BaniDB and kept on the phone for offline reading; nothing is copied to this server. Neutral labels only. Folder placements BaniDB does not give are listed on the Feature check page for a granthi to confirm; switch on after that, and after a Punjabi and a Hindi speaker have read the labels.',
   feat_familytree: 'Family tree: people, parents, children, spouses, contact notes and Punjabi relation names. Everything stays on the phone (no server, no account); backup files and the PDF are made on the phone. Switch on after a Punjabi speaker has checked the relation names.',
 };
@@ -541,6 +564,7 @@ async function refreshStats() {
   $('#accCount').textContent = stats.accounts ?? 0;
   $('#accDot').className = 'dot ' + (accOn ? 'live' : 'off');
   $('#accDot').title = `${flagLabel('feat_accounts')} is ${accOn ? 'on' : 'off'} in the app`;
+  syncSearchBox();
   renderStatus();
 }
 function ago(ts) {
@@ -1021,7 +1045,8 @@ async function runCheck(f, on) {
   const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), a.external ? 20000 : 12000);
   try {
     // The public request, exactly as a phone would make it: no dashboard sign-in is sent.
-    const r = await fetch(a.url, { signal: ctl.signal, cache: 'no-store', headers: { Accept: a.text ? 'text/plain' : 'application/json' } });
+    // Admin search is a dashboard API, so its test is the one that sends the sign-in (signedIn).
+    const r = await fetch(a.url, { signal: ctl.signal, cache: 'no-store', headers: { Accept: a.text ? 'text/plain' : 'application/json', ...(a.signedIn ? { Authorization: 'Bearer ' + token } : {}) } });
     const j = a.text ? (await r.text(), null) : await r.json().catch(() => null);
     return AV.checkResult(f, r.status, j, { on });
   } catch { return AV.checkResult(f, 0, null, { on }); }
@@ -1060,7 +1085,7 @@ async function showFeatureCheck() {
       <div class="tools"><button id="fcAgain">Test again</button></div></div>
     <div class="fc-sum" id="fcSum" aria-live="polite">${summary()}</div>
     <div class="card"><div class="tablewrap"><table><thead><tr><th scope="col">Feature</th><th scope="col">Switch</th><th scope="col">Items</th><th scope="col">Live test</th><th scope="col">What should work</th></tr></thead><tbody>
-    ${list.map((f, i) => `<tr><td><b>${esc(f.tv ? 'TV app: affirmation lists' : flagLabel(f.flag))}</b>${f.open ? `<div><a href="${esc(AV.openLink(f.open))}" title="Opens this screen on a phone or emulator with the app installed">Open in app</a></div>` : f.tv ? '<div class="hint">On the TV app</div>' : ''}</td>
+    ${list.map((f, i) => `<tr><td><b>${esc(f.tv ? 'TV app: affirmation lists' : flagLabel(f.flag))}</b>${f.open ? `<div><a href="${esc(AV.openLink(f.open))}" title="Opens this screen on a phone or emulator with the app installed">Open in app</a></div>` : f.tv ? '<div class="hint">On the TV app</div>' : f.admin ? '<div class="hint">In this dashboard</div>' : ''}</td>
       <td>${f.tv ? '<span class="hint">No switch</span>' : `<span class="fc-state ${isOn(f) ? 'fc-ok' : 'fc-off'}">${isOn(f) ? 'On' : 'Off'}</span>`}</td>
       <td>${items(f)}</td><td id="fc-${i}" style="min-width:200px">${cell(i)}</td>
       <td>${f.works && f.works.length ? `<ul class="fc-works">${f.works.map((w) => `<li>${esc(w)}</li>`).join('')}</ul>` : '<span class="hint">No checklist for this switch yet.</span>'}</td></tr>`).join('')}
@@ -1098,8 +1123,8 @@ async function showList(k) {
     <div class="bar">
       <div><h1>${esc(def.label)}</h1><div class="sub" id="sub"></div></div>
       <div class="tools">
-        <div class="search"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-          <input id="q" type="search" placeholder="Search ${esc(def.label.toLowerCase())}" aria-label="Search ${esc(def.label)}"></div>
+        <div class="search${searchOn() ? ' small' : ''}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <input id="q" type="search" placeholder="${searchOn() ? 'Filter this list' : `Search ${esc(def.label.toLowerCase())}`}" aria-label="${searchOn() ? 'Filter' : 'Search'} ${esc(def.label)}"></div>
         ${(def.filters || []).map((x) => `<select data-filter="${esc(x.key)}" aria-label="Filter by ${esc(x.label.toLowerCase())}" style="width:auto">
           <option value="">${esc(x.label)}: all</option>${x.options.map((o) => `<option value="${esc(o)}">${esc(x.label)}: ${esc((x.names && x.names[o]) || o)}</option>`).join('')}</select>`).join('')}
         <button class="primary" id="add">+ Add new</button>
@@ -1110,7 +1135,7 @@ async function showList(k) {
     ${k === 'vyakhya' ? '<div class="card section" id="coverage" aria-live="polite"><p class="hint">Checking which banis and Ang ranges still lack audio katha…</p></div>' : ''}
     ${PLAY_KINDS[k] ? '<div class="pills" id="playPills"></div>' : ''}
     <div class="card"><div class="tablewrap" id="tbl"></div></div>
-    <p class="hint foot">${PLAY_KINDS[k] ? 'Play streams straight from the source in your browser; nothing is copied to our server. ' : ''}${orderable ? 'The app shows items in this order. Use the arrows to move them (clear search and sorting first). ' : ''}Press <kbd>/</kbd> to search. Changes reach the app the next time it refreshes (on open, and every few minutes).</p>`;
+    <p class="hint foot">${PLAY_KINDS[k] ? 'Play streams straight from the source in your browser; nothing is copied to our server. ' : ''}${orderable ? 'The app shows items in this order. Use the arrows to move them (clear search and sorting first). ' : ''}${searchOn() ? 'Press <kbd>/</kbd> to search every list; the small box filters this one.' : 'Press <kbd>/</kbd> to search.'} Changes reach the app the next time it refreshes (on open, and every few minutes).</p>`;
   $('#add').onclick = () => openForm(def, null);
   const gs = $('#goSettings'); if (gs) { gs.onclick = () => showSettings(); gs.onkeydown = (e) => { if (e.key === 'Enter') showSettings(); }; }
   $('#q').oninput = (e) => { view.q = e.target.value; view.shown = PAGE_ROWS; renderTable(); };
@@ -1751,9 +1776,137 @@ window.addEventListener('beforeunload', (e) => {
 });
 document.addEventListener('keydown', (e) => {
   if (e.key === '/' && !e.ctrlKey && !e.metaKey && !/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName) && !document.querySelector('dialog[open]')) {
-    const q = $('#q'); if (q) { e.preventDefault(); q.focus(); }
+    // With Admin search on, / goes to the box at the top of the menu; otherwise to this list's own box.
+    const q = (searchOn() && $('#gq')) || $('#q'); if (q) { e.preventDefault(); q.focus(); q.select(); }
   }
 });
+
+// ---------- Admin search (feat_admin_search): every list at once, from GET /api/admin/search ----------
+// The query goes to this server only; nothing is kept in the browser. Each list shows its best rows and its count; a click
+// opens that list and the item for editing. Play and Preview work right here, as on the lists themselves.
+const gs = { q: '', seq: 0, data: null, timer: 0 };
+const searchOn = () => !!(stats && stats.config && stats.config.feat_admin_search === 'on');
+function syncSearchBox() {
+  const on = searchOn();
+  $('#gsWrap').hidden = !on;
+  if (!on && current === '_search') { gs.q = ''; $('#gq').value = ''; }
+}
+// Which player and preview each kind of hit uses (the same as on its own page).
+const gsPlayKind = (g) => (g.kind === 'library' ? 'library' : g.kind === 'list' ? PLAY_KINDS[g.id] || '' : '');
+const gsPreviewKind = (g) => (g.kind === 'library' ? 'library' : g.kind === 'list' ? g.id : g.kind === 'banis' ? 'nitnem' : '');
+const gsBaniRow = (it) => ({ id: it.baniId, title: it.title, gurmukhi: it.gurmukhi, when: 'BaniDB bani ' + it.baniId, kind: 'nitnem' });
+const gsPreviewRow = (g, it) => (g.kind === 'banis' ? gsBaniRow(it) : it.row);
+const GS_OPEN = { list: 'Edit', library: 'Open in Library', pothi: 'Edit links', feedback: 'Open', accounts: 'Open', banis: 'Preview', granths: 'Open Feature check' };
+async function gsRun() {
+  const q = gs.q.trim(), seq = ++gs.seq;
+  if (!q) { gs.data = null; if (current === '_search') renderSearch(); return; }
+  let d; try { d = await api('GET', `/admin/search?${new URLSearchParams({ q, limit: '5' })}`); }
+  catch (e) { if (seq === gs.seq && current === '_search') $('#gsBody').innerHTML = `<div class="card section"><p class="hint">Could not search: ${esc(e.message)}</p></div>`; return; }
+  if (seq !== gs.seq) return;
+  gs.data = d;
+  if (current === '_search') renderSearch();
+}
+function showSearch() {
+  if (current !== '_search') {
+    current = '_search'; mark('_search');
+    $('#main').innerHTML = `<div class="bar"><div><h1>Search</h1><div class="sub" id="gsSub" aria-live="polite"></div></div></div><div id="gsBody"></div>
+      <p class="hint foot">Searches every list on this server: nothing is sent anywhere else and no history is kept. Gurmukhi, roman or Hindi letters all work, and small typos are forgiven. Account names are never searched. The small box on each list still filters that list only.</p>`;
+  }
+  renderSearch();
+}
+function renderSearch() {
+  const d = gs.data, sub = $('#gsSub'), body = $('#gsBody'); if (!sub || !body) return;
+  if (!gs.q.trim()) { sub.textContent = 'Type in the box at the top of the menu.'; body.innerHTML = '<div class="card section"><p class="hint">Search Sakhis, Gurus, Radio, Kirtan, Calendar, Baby names, Learn, Harmonium, Vyakhya, Library tracks, the Kirtan Pothi, Feedback, Announcements, banis and sources at once.</p></div>'; return; }
+  if (!d) { sub.textContent = 'Searching…'; return; }
+  const hit = d.groups.filter((g) => g.count), none = d.groups.filter((g) => !g.count);
+  sub.textContent = d.total ? `${d.total.toLocaleString()} match${d.total === 1 ? '' : 'es'} for “${d.q}” in ${hit.length} list${hit.length === 1 ? '' : 's'}` : `Nothing matches “${d.q}”`;
+  const row = (g, it, gi, ii) => {
+    const pk = gsPlayKind(g), pvk = gsPreviewKind(g), info = pk && it.row ? AP.playInfo(pk, it.row, playOpts()) : null;
+    // Only rows with something to play get the player button; a page-only link says so with its badge, and Preview shows it.
+    const play = info && AP.playable(info) ? playBtn(pk, it.row, info) : '';
+    const pv = pvk && g.kind !== 'banis' ? `<button type="button" class="sm" data-gpv="${gi}:${ii}" aria-label="Preview ${esc(it.title)}">Preview</button>` : '';
+    const label = GS_OPEN[g.kind] || 'Open';
+    const open = `<button type="button" class="sm${g.kind === 'list' ? ' primary' : ''}" data-gopen="${gi}:${ii}" aria-label="${esc(label)}: ${esc(it.title)}">${esc(label)}</button>`;
+    const field = it.field === 'id' ? 'matched its id' : it.field ? `matched in ${it.field.replace(/\s*\(.*$/, '')}` : '';
+    return `<div class="gs-hit"><div class="what"><button type="button" class="open" data-gopen="${gi}:${ii}" lang="${/[਀-੿]/.test(it.title) ? 'pa' : 'en'}">${esc(it.title)}</button>
+      <div class="hint">${esc([it.detail, field].filter(Boolean).join(' · '))}</div>${info && !AP.playable(info) ? `<span class="badge" title="${esc(info.note)}">${info.mode === 'link' ? 'Opens source' : 'No audio'}</span>` : ''}</div>
+      <div class="act">${play}${pv}${open}</div></div>`;
+  };
+  const groups = d.groups.map((g, gi) => ({ g, gi })).filter(({ g }) => g.count);
+  body.innerHTML = (groups.length ? `<div class="gs-chips" role="navigation" aria-label="Lists with matches">${groups.map(({ g }) => `<a href="#gs-${esc(g.id)}">${esc(g.label)} <b>${g.count.toLocaleString()}</b></a>`).join('')}</div>` : '')
+    + groups.map(({ g, gi }) => `<section class="card section" id="gs-${esc(g.id)}" aria-labelledby="gsh-${esc(g.id)}">
+      <div class="gs-head"><h2 id="gsh-${esc(g.id)}">${esc(g.label)}<span class="n">${g.count.toLocaleString()}</span></h2>
+        ${g.count > g.items.length && ['list', 'library', 'pothi'].includes(g.kind) ? `<button type="button" class="sm" data-gall="${gi}">Show all ${g.count.toLocaleString()} in the list</button>` : ''}</div>
+      ${g.note ? `<p class="hint">${esc(g.note)}</p>` : ''}
+      ${g.items.map((it, ii) => row(g, it, gi, ii)).join('')}
+      ${g.count > g.items.length ? `<p class="hint">Showing the best ${g.items.length} of ${g.count.toLocaleString()}.</p>` : ''}</section>`).join('')
+    + (none.length ? `<p class="hint">No matches in: ${none.map((g) => esc(g.label)).join(', ')}.</p>` : '');
+  const at = (v) => { const [gi, ii] = v.split(':').map(Number); const g = d.groups[gi]; return { g, it: g && g.items[ii] }; };
+  $$('#gsBody [data-gopen]').forEach((b) => b.onclick = () => { const { g, it } = at(b.dataset.gopen); if (it) openHit(g, it); });
+  $$('#gsBody [data-gpv]').forEach((b) => b.onclick = () => { const { g, it } = at(b.dataset.gpv); if (it) openPreview(gsPreviewKind(g), gsPreviewRow(g, it)); });
+  $$('#gsBody [data-gall]').forEach((b) => b.onclick = () => openAll(d.groups[Number(b.dataset.gall)], d.q));
+  $$('#gsBody [data-pkey]').forEach((b) => b.onclick = () => {
+    for (const g of d.groups) { const pk = gsPlayKind(g); const it = pk && g.items.find((x) => x.row && playKey(pk, x.row.id) === b.dataset.pkey); if (it) return playRow(pk, it.row); }
+  });
+  syncPlayButtons();
+}
+// A click on a hit: open its list and the item for editing (or its page, for kinds that are not edited in a form).
+function openHit(g, it) {
+  go(async () => {
+    if (g.kind === 'list') {
+      await showList(g.id);
+      const row = current === g.id && view.rows.find((r) => r.id === it.id);
+      if (row) openForm(schema.collections[g.id], row); else if (current === g.id) toast('That item is not in the list any more.', true);
+    } else if (g.kind === 'library') {
+      const T = libView.tracks; T.q = it.id; T.heading = ''; T.shown = ''; T.noAudio = false; T.page = 0;
+      libView.cq = it.id; libView.cmode = 'all';
+      await showLibrary();
+    } else if (g.kind === 'pothi') {
+      pothiView.find = String(it.shabadId); pothiView.status = 'all'; pothiView.source = '';
+      await showPothi();
+      const row = current === '_pothi' && pothiView.data && pothiView.data.shabads.find((x) => x.shabadId === it.shabadId);
+      if (row) pothiEdit(row);
+    } else if (g.kind === 'feedback') {
+      fbView.category = ''; fbView.status = '';
+      await showFeedback();
+      const el = $(`.fb-item[data-id="${CSS.escape(it.id)}"]`);
+      if (el) { el.tabIndex = -1; el.classList.add('moved'); el.scrollIntoView({ block: 'center' }); el.focus({ preventScroll: true }); }
+    } else if (g.kind === 'accounts') showAccounts();
+    else if (g.kind === 'banis') openPreview('nitnem', gsBaniRow(it));
+    else if (g.kind === 'granths') showFeatureCheck();
+  });
+}
+// "Show all": the list itself, with its own filter set to the same words.
+function openAll(g, q) {
+  go(async () => {
+    if (g.kind === 'list') {
+      await showList(g.id);
+      if (current !== g.id) return;
+      view.q = q; $('#q').value = q; renderTable();
+    } else if (g.kind === 'library') {
+      const T = libView.tracks; T.q = q; T.heading = ''; T.shown = ''; T.noAudio = false; T.page = 0;
+      await showLibrary();
+    } else if (g.kind === 'pothi') { pothiView.find = q; pothiView.status = 'all'; pothiView.source = ''; await showPothi(); }
+  });
+}
+$('#gq').oninput = (e) => {
+  gs.q = e.target.value;
+  clearTimeout(gs.timer);
+  gs.timer = setTimeout(() => {
+    if (!gs.q.trim() && current !== '_search') return;
+    if (current !== '_search') go(() => { showSearch(); gsRun(); }); else { gs.data = null; renderSearch(); gsRun(); }
+  }, 200);
+};
+$('#gq').onkeydown = (e) => {
+  if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); if (e.target.value) { e.target.value = ''; gs.q = ''; gs.data = null; if (current === '_search') renderSearch(); } else e.target.blur(); }
+  // Enter opens the best hit of all the lists.
+  if (e.key === 'Enter' && gs.data && gs.data.q === gs.q.trim()) {
+    e.preventDefault();
+    let best = null;
+    for (const g of gs.data.groups) if (g.items[0] && (!best || g.items[0].score > best.it.score)) best = { g, it: g.items[0] };
+    if (best) openHit(best.g, best.it);
+  }
+};
 
 // ---------- settings ----------
 const isSwitch = (f) => f.type === 'select' && f.options.length === 2 && f.options.includes('on') && f.options.includes('off');

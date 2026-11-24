@@ -153,7 +153,7 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   const flags = [...serverJs.matchAll(/key: '(feat_[a-z_]+)'/g)].map((m) => m[1]);
   const covered = new Set(V.FEATURES.map((f) => f.flag));
   ok(flags.length >= 20 && flags.every((f) => covered.has(f)), `every switch in server.js has a Feature check row (${flags.length} switches)`);
-  ok(V.FEATURES.every((f) => f.works && f.works.length && (f.tv || f.open)), 'every row lists what should work and where it opens in the app');
+  ok(V.FEATURES.every((f) => f.works && f.works.length && (f.tv || f.open || f.admin)), 'every row lists what should work and where it opens in the app (or that it is in this dashboard)');
   const f = (flag) => V.FEATURES.find((x) => x.flag === flag);
   ok(V.checkResult(f('feat_sakhis'), 200, [{}, {}]).state === 'ok' && V.checkResult(f('feat_sakhis'), 200, [{}, {}]).count === 2, 'a list with items is OK, with its count');
   ok(V.checkResult(f('feat_sakhis'), 200, []).state === 'empty', 'an empty list is Empty');
@@ -198,7 +198,7 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
     const cfg = await (await fetch(base + '/api/content')).json();
     let apiOk = true;
     for (const x of V.FEATURES.filter((y) => y.api && !y.api.external)) {
-      const res = await fetch(base + x.api.url), j = await res.json().catch(() => null);
+      const res = await fetch(base + x.api.url, x.api.signedIn ? { headers: { Authorization: 'Bearer ' + tok } } : {}), j = await res.json().catch(() => null);
       const c = V.checkResult(x, res.status, j, { on: x.tv || cfg.config[x.flag] === 'on' });
       if (c.state === 'error') { apiOk = false; console.error('  ', x.flag, x.api.url, res.status, c.note); }
     }

@@ -316,7 +316,14 @@ function routes(deps) {
     });
   }
 
-  return { publicRoute, adminRoute };
+  // The Shabads the dashboard lists (with tracks or suggestions), for the admin search (backend/adminsearch.js).
+  // ver is the stored data itself: it is a new object whenever pothi.json changes.
+  function listedShabads() {
+    const data = links.read();
+    return { ver: data, shabads: Object.fromEntries(Object.entries(data.shabads).filter(([, v]) => listed(v))) };
+  }
+
+  return { publicRoute, adminRoute, listedShabads };
 }
 
 module.exports = { FORMAT, MAX_TRACKS, MAX_SUGGESTED, MIN_SCORE, SOURCES, isSource, cleanLinks, setLink, review, mergeSeed, soundKey, romanWords, titleScore, suggest, routes, isShabadId, isTrackId };

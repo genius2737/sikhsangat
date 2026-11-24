@@ -1,5 +1,9 @@
 # Changelog
 
+## Admin search (`feature/admin-search`)
+
+The dashboard gets one search box for all app data, behind `feat_admin_search` (off by default). The box at the top of the menu (shortcut /) searches every list at once: every collection, Library tracks, Kirtan Pothi, Feedback, Accounts (counts only), every BaniDB bani and the BaniDB sources. It uses the app's own matcher, so case, accents and small typos are forgiven and Gurmukhi, roman and Hindi typing all work. Results are grouped by list with a count each. A click opens the list and the item for editing, and Play and Preview work right in the results. Each list keeps its own filter as a smaller second box. The search runs on the server only, keeps no history, and never searches account names. `GET /api/admin/search?q=&limit=`; Feature check has a row for it. See docs/ADMIN-SEARCH.md.
+
 ## Kirtan library by raga and by ragi (`feature/kirtan-library`)
 
 New screen: More → **Kirtan library**, behind `feat_kirtan_library` (off by default). It lists the recorded kirtan collection by raga or by ragi, with counts. The ragas are the 31 of Sri Guru Granth Sahib, in SGGS order, with their Ang ranges from BaniDB (checked with Shabad OS). It has search and Punjabi, English and Hindi labels, and covers the Kirtan library list plus the Library's kirtan tracks.

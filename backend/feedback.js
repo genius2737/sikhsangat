@@ -105,7 +105,8 @@ function routes({ dataDir, send, body, clientIp, config }) {
   const f = path.join(dataDir, 'feedback.json');
   const read = () => { try { const v = JSON.parse(fs.readFileSync(f, 'utf8')); return Array.isArray(v) ? v : []; } catch { return []; } };
   let items = read();
-  const save = () => { fs.writeFileSync(f + '.tmp', JSON.stringify(items, null, 1), { mode: 0o600 }); fs.renameSync(f + '.tmp', f); };
+  let rev = 0; // goes up on every change, so the admin search knows when to read the messages again
+  const save = () => { rev++; fs.writeFileSync(f + '.tmp', JSON.stringify(items, null, 1), { mode: 0o600 }); fs.renameSync(f + '.tmp', f); };
   const hourly = limiter(IP_PER_HOUR, HOUR), daily = limiter(IP_PER_DAY, 24 * HOUR);
   const isOn = () => config().feat_feedback === 'on';
 
@@ -148,7 +149,8 @@ function routes({ dataDir, send, body, clientIp, config }) {
     return send(res, 404, { error: 'not found' });
   }
 
-  return { publicRoute, adminRoute, counts: () => countItems(items) };
+  // rows: every message and its revision, for the admin search (backend/adminsearch.js) on this server only.
+  return { publicRoute, adminRoute, counts: () => countItems(items), rows: () => ({ rev, items }) };
 }
 
 module.exports = { CATEGORIES, STATUSES, MAX_TEXT, MAX_CONTACT, MAX_BODY, IP_PER_HOUR, IP_PER_DAY, THANKS, CSV_COLUMNS, plain, cleanFeedback, filterItems, countItems, csvCell, toCsv, routes };

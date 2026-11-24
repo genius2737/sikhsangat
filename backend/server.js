@@ -19,6 +19,7 @@
 //              GET|PUT /api/admin/pothi, POST /api/admin/pothi/review, GET /api/admin/pothi/suggest, GET /api/admin/vyakhya/coverage, GET /api/admin/:collection (every row), GET /api/admin/accounts (counts only), GET /api/admin/tv-codes, DELETE /api/admin/tv-codes/:code, GET|PUT /api/admin/config,GET /api/admin/export, POST /api/admin/import,
 //              GET /api/admin/feedback, GET /api/admin/feedback/export.csv, PUT|DELETE /api/admin/feedback/:id (Feedback inbox),
 //              GET /api/admin/kirtan-library (Kirtan library by raga and ragi: counts, live feeds left in the list, rows for Play / Preview),
+//              GET /api/admin/search?q=&limit= (Admin search, feat_admin_search: every list at once; see backend/adminsearch.js),
 //              PUT /api/admin/:collection/order, POST|PUT|DELETE /api/admin/:collection[/:id]
 // Dashboard:   GET /admin
 const http = require('http');
@@ -41,6 +42,7 @@ const feedback = require('./feedback');
 const paathaudio = require('./paathaudio');
 const listen = require('./listenseed');
 const kirtanLib = require('./kirtanlibrary');
+const adminsearch = require('./adminsearch');
 
 const PORT = Number(process.env.PORT || 4000);
 const SEED_DIR = path.join(__dirname, '..', 'src', 'data', 'seed');
@@ -298,6 +300,7 @@ const CONFIG_FIELDS = [
   { key: 'feat_search', label: 'Feature: Search (one search for the whole app, history kept on the phone)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_sources', label: 'Feature: Granths and Banis (every BaniDB source, each under its own name)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_paath_audio', label: 'Feature: Paath audio (Listen on the official player, and Follow along on every bani)', type: 'select', options: ['on', 'off'] },
+  { key: 'feat_admin_search', label: 'Feature: Admin search (this dashboard: one search box for every list)', type: 'select', options: ['on', 'off'] },
 ];
 // MVP: only these features are on by default. Each other feature is enabled when its branch is merged.
 const MVP_ON = ['feat_hukamnama', 'feat_nitnem', 'feat_simran', 'feat_sakhis', 'feat_sggs', 'feat_gurus', 'feat_gurdwaras', 'feat_names'];
@@ -648,6 +651,18 @@ const tvApi = tvsync.routes({ dataDir: DATA_DIR, send, body, clientIp, keepMs: p
 // Send feedback (backend/feedback.js): messages from the app, kept in DATA_DIR/feedback.json for the Feedback inbox.
 const feedbackApi = feedback.routes({ dataDir: DATA_DIR, send, body, clientIp, config: loadConfig });
 
+// Admin search (backend/adminsearch.js, feat_admin_search): every list the dashboard edits, searched at once on this
+// server. Each list's keys are built once and kept until that list changes (its file, the Library, the Pothi, the inbox).
+const adminSearch = adminsearch.createSearch({
+  schema: SCHEMA,
+  load,
+  version: (c) => { try { const st = fs.statSync(file(c)); return `${st.mtimeMs}:${st.size}`; } catch { return 'seed'; } },
+  library: () => { const index = library(); return index ? { key: lib.key, tracks: () => index.everyTrack() } : null; },
+  pothi: () => pothiApi.listedShabads(),
+  feedback: () => feedbackApi.rows(),
+  accounts: () => accountsApi.counts(),
+});
+
 const server = http.createServer(async (req, res) => {
   try {
     if (req.method === 'OPTIONS') return send(res, 204, {});
@@ -782,6 +797,15 @@ const server = http.createServer(async (req, res) => {
         return send(res, 200, library().credits());
       }
       if (parts[2] === 'pothi') return await pothiApi.adminRoute(req, res, parts, url);
+      // Admin search: every list at once, best rows first, at most `limit` per list with each list's full count. Library
+      // hits carry their kirtan line timings grade for Play. Off by default; nothing is stored and nothing leaves here.
+      if (parts[2] === 'search' && !parts[3] && req.method === 'GET') {
+        if (loadConfig().feat_admin_search !== 'on') return send(res, 404, { error: 'Admin search is turned off. Switch on Admin search in App settings.' }, { 'Cache-Control': 'no-store' });
+        const out = adminSearch(url.searchParams.get('q') || '', { limit: adminsearch.parseLimit(url.searchParams.get('limit')) });
+        const libGroup = out.groups.find((g) => g.id === 'library');
+        if (libGroup) for (const it of libGroup.items) { const c = timingsFile(it.id); it.row.lines = c && c.kirtan ? c.kirtan.grade : ''; }
+        return send(res, 200, out, { 'Cache-Control': 'no-store' });
+      }
       // Rows still marked "needs review", by the switch that shows them, so the dashboard can warn before a
       // feature with unchecked language content is switched on (audit H4).
       if (parts[2] === 'review' && req.method === 'GET') {

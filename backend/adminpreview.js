@@ -536,6 +536,11 @@
       ] },
     { flag: 'feat_paath_audio', open: 'paath', counts: ['bani_audio'], api: { url: '/api/bani_audio', count: arr },
       works: ['Listen on every bani opens the official player, with credit', 'Follow along at an adjustable speed, or word sync where a graded timing exists', 'Paath audio in More, in the same folders as the banis'] },
+    // Admin search lives in this dashboard, not in the app: its test is signed in (signedIn), and it answers 404 while off.
+    { flag: 'feat_admin_search', open: '', admin: true, offStatus: 404, api: { url: '/api/admin/search?q=sakhi&limit=1', signedIn: true, count: (j) => ((j && j.groups) || []).length },
+      works: ['The search box at the top of the menu (press /) searches every list at once: Gurmukhi, roman or Hindi letters, any case, accents and small typos',
+        'Results grouped by list with a count each; a click opens that list and the item for editing; Play and Preview right in the results',
+        'The small box on each list still filters that list only', 'Runs on this server only: nothing is sent elsewhere and no search history is kept; account names are never searched'] },
     { flag: 'tv_lists', open: '', tv: true, counts: ['tv_lists'], api: { url: '/api/tv_lists', count: (j) => ((j && j.lists) || (Array.isArray(j) ? j : [])).length },
       works: ['The TV app reads the shown lists', 'Words flash softly, at most 3 a second', 'Send to TV from the phone'] },
   ];

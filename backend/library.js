@@ -377,6 +377,8 @@ function buildIndex(lib, settings = EMPTY_SETTINGS, credits = {}) {
     track(id) { const t = byId.get(id); return t ? pub(t) : null; },
     // Every track shown in the app (the Kirtan library by raga and ragi reads its kirtan tracks from here).
     all() { return shown.map(pub); },
+    // Admin search (backend/adminsearch.js): every track, shown or not, for the server to search. Never sent whole.
+    everyTrack() { return all.map((t) => ({ ...pub(t), listedAs: t.listedAs, shown: !!t.on })); },
     // Everything the dashboard shows: every heading and artist with total and shown counts, the switches and the licence notes.
     admin() {
       const group = (key) => {
