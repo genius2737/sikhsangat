@@ -341,8 +341,9 @@
     <div class="navhead">Content</div>
     <div id="navList"></div>
     <button class="item" id="navLibrary"><span class="dot none" id="libDot"></span><span class="lbl">Library (SikhLive)</span><span class="count" id="libCount">·</span></button>
-    <button class="item" id="navPothi"><span class="lbl">Kirtan Pothi tracks</span></button>
-    <button class="item" id="navAmritvela"><span class="lbl">Amritvela (YouTube)</span></button>
+    <button class="item" id="navPothi"><span class="dot none" id="pothiDot"></span><span class="lbl">Kirtan Pothi tracks</span></button>
+    <button class="item" id="navKirtanLib"><span class="dot none" id="klDot"></span><span class="lbl">Kirtan library by raga</span></button>
+    <button class="item" id="navAmritvela"><span class="dot none" id="avDot"></span><span class="lbl">Amritvela (YouTube)</span></button>
     <button class="item" id="navPreviews"><span class="lbl">App screens (Preview)</span></button>
     <button class="item" id="navAccounts"><span class="dot none" id="accDot"></span><span class="lbl">Accounts</span><span class="count" id="accCount">·</span></button>
     <button class="item" id="navTvCodes"><span class="lbl">TV codes</span></button>
@@ -423,6 +424,7 @@ const FEATURE_INFO = {
   feat_vyakhya: "Vyakhya: on every Nitnem bani and in the Guru Granth Sahib reader, a choice of Path only or Path with vyakhya (hear the bani, then its katha, one after the other). Audio katha comes first: a direct audio link streams in the app's own player (speaker picker, play next, resume, sleep timer); a page link opens the source's own player. Written vyakhya is only a small link to the source's own page for that Ang. A Vyakhya screen in More lists every bani and Ang range. Speaker and source are named on every item. Links only: no meanings of our own, no copied text, no audio downloaded, stored or proxied, nothing autoplays. The owner is asking each source for permission (see Vyakhya: sources and docs/AUDIT-FOLLOWUP.md); switch on once a granthi has checked the links.",
   feat_paath_audio: 'Paath audio: on every bani, Listen opens the official player or page (SikhNet, Amritvela Trust, official channels) with the reciter and source named, and a Paath audio screen in More lists them in the same folders as the banis. Karaoke: where a Library recording has graded A or B word timings the existing word highlight is used; everywhere else Follow along moves a line highlight at a speed you choose (no audio needed), or by a recording\'s own line times started together with its player. Links only: no audio is downloaded, stored or proxied. Only rows approved in Paath audio show.',
   feat_feedback: 'Send feedback: a Send feedback item in More and a small link on each main screen, for granthi ji and reviewers to suggest changes. A category (Gurbani or text mistake, Kirtan or audio problem, Translation or meaning, Bug, Idea), a message of up to 1000 characters and an optional name or contact. The app adds only the screen, the app version and the phone language: no device identifiers, location or account details, and the internet address is not stored. Plain text only, rate limited. Read it in the Feedback inbox.',
+  feat_kirtan_library: 'Kirtan library: the recorded kirtan collection in More, by raga (the 31 ragas of Sri Guru Granth Sahib in SGGS order, with their Ang ranges) and by ragi, in Punjabi, English or Hindi, with search. It lists the Kirtan library rows (archives, ragi pages, recordings) and the Library\'s kirtan tracks; a track gets its raga from the Kirtan Pothi Shabad it is attached to (its Ang), or from a raga named in its own title. Library tracks show only while the Library is on. A tap opens the source\'s own page, or plays a Library track or licensed stream from its own link. Live feeds are never here: they are Radio stations. Nothing is downloaded, stored or proxied; credit is on every row. Check it in Kirtan library by raga, and have a Punjabi and a Hindi speaker check the words, before switching on.',
   feat_search: 'Search: a search button in the top bar of the main screens opens one search for the whole app. Results show while typing (typo tolerant, Gurmukhi, roman or Hindi letters, synonyms in English, Punjabi and Hindi), grouped by type: screens, every BaniDB bani with its source label, Gurbani lines from BaniDB with a source filter (online), Library tracks, baby names, sakhis, gurus, calendar days, Vyakhya and radio stations. When the text clearly names a screen or bani, Enter opens it. Recent searches and recently opened screens stay on the phone only, never sent to the server; the person can remove one or clear all.',
   feat_sources: 'Granths and Banis: one place for every text the public BaniDB API serves, each under its own label: Sri Guru Granth Sahib Ji (G), Dasam Bani (D, pages 1 to 1428), Chandi di Vaar, every bani BaniDB lists in folders (Nitnem in its daily order, Sukhmani Sahib, Dasam Bani, Vaaran, Baarah Maha and the rest in BaniDB order), Bhai Gurdas Ji (B), Bhai Gurdas Singh Ji (S), Bhai Nand Lal Ji (N), Amrit Keertan (A) and Rehitnamas and other Panthic writings (R). One search with a source filter and the source on every result. Punjabi, English and Hindi labels; meanings and transliterations only where BaniDB has them. Follow along at a reading pace. Text is read live from BaniDB and kept on the phone for offline reading; nothing is copied to this server. Neutral labels only. Folder placements BaniDB does not give are listed on the Feature check page for a granthi to confirm; switch on after that, and after a Punjabi and a Hindi speaker have read the labels.',
   feat_familytree: 'Family tree: people, parents, children, spouses, contact notes and Punjabi relation names. Everything stays on the phone (no server, no account); backup files and the PDF are made on the phone. Switch on after a Punjabi speaker has checked the relation names.',
@@ -499,7 +501,7 @@ async function go(fn) {
 }
 function mark(k) {
   $$('nav .item').forEach((a) => {
-    const on = a.dataset.k === k || (k === '_settings' && a.id === 'navSettings') || (k === '_library' && a.id === 'navLibrary') || (k === '_pothi' && a.id === 'navPothi') || (k === '_amritvela' && a.id === 'navAmritvela') || (k === '_previews' && a.id === 'navPreviews') || (k === '_features' && a.id === 'navFeatures') || (k === '_accounts' && a.id === 'navAccounts') || (k === '_tvcodes' && a.id === 'navTvCodes') || (k === '_feedback' && a.id === 'navFeedback');
+    const on = a.dataset.k === k || (k === '_settings' && a.id === 'navSettings') || (k === '_library' && a.id === 'navLibrary') || (k === '_pothi' && a.id === 'navPothi') || (k === '_kirtanlib' && a.id === 'navKirtanLib') || (k === '_amritvela' && a.id === 'navAmritvela') || (k === '_previews' && a.id === 'navPreviews') || (k === '_features' && a.id === 'navFeatures') || (k === '_accounts' && a.id === 'navAccounts') || (k === '_tvcodes' && a.id === 'navTvCodes') || (k === '_feedback' && a.id === 'navFeedback');
     a.classList.toggle('on', on); if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
   });
 }
@@ -521,6 +523,16 @@ async function refreshStats() {
   $('#libCount').textContent = stats.library ?? 0;
   $('#libDot').className = 'dot ' + (libOn ? 'live' : 'off');
   $('#libDot').title = `${flagLabel('feat_library')} is ${libOn ? 'on' : 'off'} in the app`;
+  // Green dot: the page's switch is on in the app (Kirtan Pothi tracks: feat_pothi, Amritvela: feat_amritvela).
+  for (const [el, flag] of [['#pothiDot', 'feat_pothi'], ['#avDot', 'feat_amritvela']]) {
+    const on = stats.config[flag] === 'on';
+    $(el).className = 'dot ' + (on ? 'live' : 'off');
+    $(el).title = `${flagLabel(flag)} is ${on ? 'on' : 'off'} in the app`;
+    $(el).innerHTML = `<span class="sr">${on ? 'shown in app' : 'hidden in app'}</span>`;
+  }
+  const klOn = stats.config.feat_kirtan_library === 'on';
+  $('#klDot').className = 'dot ' + (klOn ? 'live' : 'off');
+  $('#klDot').title = `${flagLabel('feat_kirtan_library')} is ${klOn ? 'on' : 'off'} in the app`;
   const fbOn = stats.config.feat_feedback === 'on';
   $('#fbCount').textContent = stats.feedbackNew ?? 0;
   $('#fbDot').className = 'dot ' + (fbOn ? 'live' : 'off');
@@ -691,11 +703,12 @@ async function showAmritvela() {
       ${off ? `<div class="notice"><span aria-hidden="true">&#9679;</span><div>Amritvela is hidden in the app because <b>${esc(flagLabel('feat_amritvela'))}</b> is off. You can still preview it here.</div></div>` : ''}
       <div class="card section"><div class="pills">${noAudioBtn(view.noAudio, AP.countPlayable(kind, rows).notPlayable)}${playCountLine(AP.countPlayable(kind, rows))}</div>
         <div class="tablewrap"><table><thead><tr><th scope="col"><span class="sr">Play</span></th><th scope="col">Item</th><th scope="col">Source</th></tr></thead><tbody>
-        ${list.map((r) => `<tr><td style="width:1%">${playBtn(kind, r, AP.playInfo(kind, r))}</td><td><b>${esc(r.title)}</b><div class="hint">${esc(r.detail)}</div></td><td class="hint">YouTube embed</td></tr>`).join('') || '<tr><td colspan="3">Every item here plays.</td></tr>'}
+        ${list.map((r) => `<tr><td style="width:1%">${playBtn(kind, r, AP.playInfo(kind, r))}<div style="margin-top:6px"><button type="button" class="sm" data-avpv="${esc(r.id)}" aria-label="Preview ${esc(r.title)} as the app shows it">Preview</button></div></td><td><b>${esc(r.title)}</b><div class="hint">${esc(r.detail)}</div></td><td class="hint">YouTube embed</td></tr>`).join('') || '<tr><td colspan="3">Every item here plays.</td></tr>'}
         </tbody></table></div>
         <p class="hint">Nothing loads until you press Preview, and nothing plays until you press play inside the video. Play, pause and seeking are YouTube's own controls. Credit: ${esc(AP.AMRITVELA.credit)}.</p></div>`;
     $('#noAudio').onclick = () => { view.noAudio = !view.noAudio; render(); };
     $$('#main [data-pkey]').forEach((b) => b.onclick = () => playRow(kind, rows.find((r) => playKey(kind, r.id) === b.dataset.pkey)));
+    $$('#main [data-avpv]').forEach((b) => b.onclick = () => openPreview(kind, rows.find((r) => r.id === b.dataset.avpv)));
     syncPlayButtons();
   };
   render();
@@ -710,7 +723,7 @@ const AV = window.AdminPreview;
 const pv = { kind: '', row: null, stop: null, seq: 0, warned: false, words: null, affirmations: null };
 const reducedMotion = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch { return false; } };
 const pct = (v) => `${Math.round(v * 100)}%`;
-const SCREEN_LABEL = { library: 'Library track', nitnem: 'Nitnem', hukamnama: 'Hukamnama', simran: 'Simran', games: 'Learn Punjabi', gurdwaras: 'Gurdwara finder', affirmations: 'Subliminal Affirmation (phone)' };
+const SCREEN_LABEL = { library: 'Library track', amritvela: 'Amritvela (YouTube)', nitnem: 'Nitnem', hukamnama: 'Hukamnama', simran: 'Simran', games: 'Learn Punjabi', gurdwaras: 'Gurdwara finder', affirmations: 'Subliminal Affirmation (phone)' };
 const previewLabel = (kind) => (schema && schema.collections[kind] ? schema.collections[kind].label : SCREEN_LABEL[kind] || kind);
 const pvLive = (seq) => seq === pv.seq;
 function closePreview() {
@@ -889,7 +902,7 @@ function affirmationExtra(app) {
 }
 
 const PREVIEW_EXTRAS = {
-  radio: audioExtra('radio'), kirtan: audioExtra('kirtan'), vyakhya: audioExtra('vyakhya'), library: audioExtra('library'), bani_audio: audioExtra('bani_audio'),
+  radio: audioExtra('radio'), kirtan: audioExtra('kirtan'), vyakhya: audioExtra('vyakhya'), library: audioExtra('library'), bani_audio: audioExtra('bani_audio'), amritvela: audioExtra('amritvela'),
   harmonium_exercises: harmoniumExtra, harmonium_melodies: harmoniumExtra,
   tv_lists: affirmationExtra('tv'), affirmations: affirmationExtra('phone'),
 };
@@ -1393,7 +1406,15 @@ function renderPothi() {
   const rows = pothiRows(), pages = Math.max(1, Math.ceil(rows.length / POTHI_PAGE));
   pothiView.page = Math.max(0, Math.min(pothiView.page, pages - 1));
   const page = rows.slice(pothiView.page * POTHI_PAGE, (pothiView.page + 1) * POTHI_PAGE);
-  const pickRows = (list, empty) => list.length ? `<table><tbody>${list.map((x) => `<tr><td>${name(x)}<div class="hint">${tags(x)}</div></td>
+  // Play and Preview on every track row: the browser streams the Library track from its own link (nothing is copied to
+  // our server); Preview shows the track as the app does. A track no longer in the Library has nothing to play.
+  const ptMap = new Map();
+  const pPlay = (x) => {
+    if (!x || x.missing) return '';
+    ptMap.set(x.id, x);
+    return `<span style="white-space:nowrap">${playBtn('library', x, AP.playInfo('library', x, playOpts()))} <button type="button" class="sm" data-pothipv="${esc(x.id)}" aria-label="Preview ${esc(x.title || x.id)}">Preview</button></span>`;
+  };
+  const pickRows = (list, empty) => list.length ? `<table><tbody>${list.map((x) => `<tr><td style="width:1%">${pPlay(x)}</td><td>${name(x)}<div class="hint">${tags(x)}</div></td>
     <td style="text-align:right">${has(x.id) ? '<span class="hint">attached</span>' : `<button type="button" data-attach="${esc(x.id)}">Attach</button>`}</td></tr>`).join('')}</tbody></table>` : `<p class="hint">${empty}</p>`;
   $('#main').innerHTML = `
     <div class="bar"><div><h1>Kirtan Pothi tracks</h1><div class="sub">${Number(D.linked).toLocaleString()} Shabad${D.linked === 1 ? '' : 's'} with tracks &middot; ${Number(D.waiting).toLocaleString()} suggestion${D.waiting === 1 ? '' : 's'} need review &middot; ${Number(D.libraryCount).toLocaleString()} Library tracks shown</div></div>
@@ -1407,7 +1428,7 @@ function renderPothi() {
       <div class="field"><label for="pothiSource">Source (BaniDB)</label><select id="pothiSource"><option value="">Not set</option>${D.sources.map((x) => `<option value="${esc(x.code)}" ${x.code === E.source ? 'selected' : ''}>${esc(x.code)}: ${esc(x.label)}</option>`).join('')}</select>
         <p class="hint">The app's filter. Set it only when you know it: Amrit Keertan (A) for the Amrit Kirtan collection; Dasam Bani (D) is always its own source, never Guru Granth Sahib.</p></div>
       <h3 style="margin-top:14px">Attached, in the order the app offers them</h3>
-      ${E.tracks.length ? `<table><tbody>${E.tracks.map((x, i) => `<tr><td>${name(x)}<div class="hint">${tags(x)}</div></td><td style="text-align:right;white-space:nowrap">
+      ${E.tracks.length ? `<table><tbody>${E.tracks.map((x, i) => `<tr><td style="width:1%">${pPlay(x)}</td><td>${name(x)}<div class="hint">${tags(x)}</div></td><td style="text-align:right;white-space:nowrap">
         <button type="button" data-up="${i}" ${i ? '' : 'disabled'} aria-label="Move up">&uarr;</button> <button type="button" data-down="${i}" ${i < E.tracks.length - 1 ? '' : 'disabled'} aria-label="Move down">&darr;</button>
         <button type="button" data-remove="${i}">Remove</button></td></tr>`).join('')}</tbody></table>` : '<p class="hint">None yet. Without attached tracks the app offers the suggestions below.</p>'}
       <div class="grid2" style="margin-top:14px">
@@ -1426,15 +1447,19 @@ function renderPothi() {
       </div>
       ${rows.length ? `<div class="tablewrap"><table><thead><tr><th scope="col">Shabad</th><th scope="col">Tracks</th><th scope="col"><span class="sr">Edit</span></th></tr></thead><tbody>
       ${page.map((s) => `<tr><td><b>${s.shabadId}</b>${s.ang ? ` <span class="hint">Ang ${s.ang}</span>` : ''}${s.source ? ` <span class="badge">${esc(srcLabel(s.source))}</span>` : ''}${s.first ? `<div lang="pa">${esc(s.first)}</div>` : ''}<div class="hint">${esc(s.label)}</div></td>
-        <td>${s.tracks.map((x) => `${esc(x.title || x.id)}${tags(x) ? ` <span class="hint">(${tags(x)})</span>` : ''}`).join('<br>') || '<span class="hint">Nothing attached yet</span>'}
+        <td>${s.tracks.map((x) => `<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:4px">${pPlay(x)}<span>${esc(x.title || x.id)}${tags(x) ? ` <span class="hint">(${tags(x)})</span>` : ''}</span></div>`).join('') || '<span class="hint">Nothing attached yet</span>'}
           ${s.suggested.length ? `<div style="margin-top:8px"><span class="badge">Needs review</span>${s.suggested.map((x) => `<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:6px">
             <span style="flex:1;min-width:180px">${esc(x.title || x.id)}<span class="hint"> &middot; ${esc(x.artist || 'Unknown artist')} &middot; ${esc(why(x))}${tags({ ...x, score: null }) ? ` &middot; ${tags({ ...x, score: null })}` : ''}</span></span>
+            ${pPlay(x)}
             <button type="button" class="sm primary" data-acc="${s.shabadId}|${esc(x.id)}" aria-label="Accept ${esc(x.title)} for Shabad ${s.shabadId}">Accept</button>
             <button type="button" class="sm" data-rej="${s.shabadId}|${esc(x.id)}" aria-label="Reject ${esc(x.title)} for Shabad ${s.shabadId}">Reject</button></div>`).join('')}</div>` : ''}</td>
         <td><button type="button" data-edit="${s.shabadId}">Edit</button></td></tr>`).join('')}</tbody></table></div>
       ${pages > 1 ? `<div class="pills"><button type="button" data-ppage="-1" ${pothiView.page ? '' : 'disabled'}>Previous</button><span class="hint">Page ${pothiView.page + 1} of ${n(pages)} &middot; ${n(rows.length)} Shabads</span><button type="button" data-ppage="1" ${pothiView.page < pages - 1 ? '' : 'disabled'}>Next</button></div>` : ''}`
       : D.shabads.length ? '<p class="hint">No Shabad matches.</p>' : '<div class="empty"><h3>No Shabad has tracks yet</h3>Run <code>npm run seed:pothi</code> on the server to fill the Pothi from the Library, or attach tracks by hand. The app still suggests tracks from their titles.</div>'}
     </div>`;
+  $$('#main [data-pkey]').forEach((b) => b.onclick = () => { const x = ptMap.get(b.dataset.pkey.slice('library:'.length)); if (x) playRow('library', x); });
+  $$('#main [data-pothipv]').forEach((b) => b.onclick = () => openPreview('library', ptMap.get(b.dataset.pothipv)));
+  syncPlayButtons();
   const gs = $('#goSettings'); if (gs) { gs.onclick = () => showSettings(); gs.onkeydown = (e) => { if (e.key === 'Enter') showSettings(); }; }
   const add = $('#pothiAdd'); if (add) add.onclick = () => pothiEdit(null);
   $$('#main [data-edit]').forEach((el) => el.onclick = () => pothiEdit(D.shabads.find((s) => String(s.shabadId) === el.dataset.edit)));
@@ -1462,6 +1487,92 @@ function renderPothi() {
     const x = [...(S ? S.suggested : []), ...(S ? S.found : [])].find((y) => y.id === el.dataset.attach);
     if (x && !has(x.id)) { E.tracks.push({ ...x, score: undefined }); renderPothi(); }
   });
+}
+
+// ---------- Kirtan library by raga and by ragi (backend/kirtanlibrary.js, GET /api/admin/kirtan-library) ----------
+// Read-only: what the app's Kirtan library lists, grouped by raga (SGGS order, Ang ranges) or by ragi, with counts,
+// filters, and Play and Preview on every entry. Library tracks play in the browser straight from their own link; list
+// rows that open the official page open it. Edit rows in Kirtan library, attach tracks to Shabads in Kirtan Pothi tracks.
+const klView = { data: null, group: 'raga', raga: '', ragi: '', q: '', from: '', karaoke: false, page: 0, lang: 'en' };
+const KL_PAGE = 50;
+async function showKirtanLib() {
+  current = '_kirtanlib'; mark('_kirtanlib');
+  await klLoad();
+}
+async function klLoad() {
+  const p = new URLSearchParams({ offset: String(klView.page * KL_PAGE), limit: String(KL_PAGE) });
+  for (const k of ['raga', 'ragi', 'q', 'from']) if (klView[k]) p.set(k, klView[k]);
+  if (klView.karaoke) p.set('karaoke', '1');
+  try { klView.data = await api('GET', `/admin/kirtan-library?${p}`); } catch (e) { return toastErr(e); }
+  renderKirtanLib();
+}
+// An entry as Play / Preview take it: a Library track, or the Kirtan library row itself. A Library track with karaoke
+// carries its grade as `lines`, so the player shows its kirtan lines lit in time, as the app's karaoke view does.
+const klKind = (e) => (e.from === 'library' ? 'library' : 'kirtan');
+const klRow = (e) => (e.from === 'library' ? { ...e.row, id: e.trackId, ...(e.karaoke ? { lines: e.karaoke } : {}) } : e.row);
+function renderKirtanLib() {
+  const D = klView.data, n = (x) => Number(x || 0).toLocaleString();
+  const lang = klView.lang, L = D.labels[lang];
+  const rname = (r) => (lang === 'pa' ? r.pa : lang === 'hi' ? r.hi : r.en);
+  const byId = new Map(D.ragas.map((r) => [r.id, r]));
+  const ragaOf = (id) => (byId.get(id) ? rname(byId.get(id)) : L.unknownRaga);
+  const viaLabel = { owner: 'set in the list', ang: 'from the Pothi Shabad\'s Ang', title: 'from the recording\'s title', '': 'not known yet' };
+  const filtered = klView.raga || klView.ragi || klView.q || klView.from || klView.karaoke;
+  const pages = Math.max(1, Math.ceil(D.total / KL_PAGE));
+  const max = Math.max(1, ...D.ragas.map((r) => r.count));
+  $('#main').innerHTML = `
+    <div class="bar"><div><h1>Kirtan library by raga</h1><div class="sub">${n(D.from.list + D.from.library)} entries: ${n(D.from.list)} from the Kirtan library list, ${n(D.from.library)} Library kirtan tracks &middot; raga known for ${n((D.via.owner || 0) + (D.via.ang || 0) + (D.via.title || 0))} (${n(D.via.ang)} by Pothi Ang, ${n(D.via.title)} by title, ${n(D.via.owner)} set in the list)</div></div>
+      <div class="pills" role="group" aria-label="Language">${[['pa', 'ਪੰਜਾਬੀ'], ['en', 'English'], ['hi', 'हिन्दी']].map(([k, l]) => `<button type="button" data-kllang="${k}" aria-pressed="${lang === k}" class="${lang === k ? 'primary' : ''}">${l}</button>`).join('')}</div></div>
+    ${D.featureOn ? '' : `<div class="notice"><span aria-hidden="true">&#9679;</span><div>The Kirtan library is hidden in the app because <b>${esc(flagLabel('feat_kirtan_library'))}</b> is off (off by default). You can check it here first.</div></div>`}
+    ${D.libraryOn ? '' : `<div class="notice"><span aria-hidden="true">&#9679;</span><div>The app leaves out the ${n(D.from.library)} Library tracks while <b>${esc(flagLabel('feat_library'))}</b> is off. They are listed here so you can check them.</div></div>`}
+    ${D.live.length ? `<div class="notice"><span aria-hidden="true">&#9679;</span><div><b>${n(D.live.length)} live feed${D.live.length === 1 ? '' : 's'} in the Kirtan library list</b> (${D.live.map((x) => esc(x.title)).join('; ')}). The app leaves ${D.live.length === 1 ? 'it' : 'them'} out: live feeds belong in Radio stations only. Delete ${D.live.length === 1 ? 'it' : 'them'} from Kirtan library (the Radio stations list has SGPC's live kirtan).</div></div>` : ''}
+    <div class="card section"><h2>Counts</h2>
+      <div class="grid2">
+        <div><h3>Per raga, in SGGS order</h3><div class="tablewrap"><table><thead><tr><th scope="col">#</th><th scope="col">Raga</th><th scope="col">Angs</th><th scope="col">Entries</th></tr></thead><tbody>
+          ${D.ragas.map((r) => `<tr><td>${r.n}</td><td><a tabindex="0" data-klraga="${esc(r.id)}" ${lang !== 'en' ? `lang="${lang}"` : ''}>${esc(rname(r))}</a>${lang === 'en' ? '' : `<div class="hint">${esc(r.en)}</div>`}</td><td class="hint">${r.start}&ndash;${r.end}</td>
+            <td><span style="display:inline-block;height:8px;border-radius:4px;background:var(--marigold);width:${Math.round(60 * r.count / max)}px;margin-right:6px" aria-hidden="true"></span>${n(r.count)}</td></tr>`).join('')}
+          <tr><td></td><td><a tabindex="0" data-klraga="${esc(D.unknown)}">${esc(L.unknownRaga)}</a></td><td></td><td>${n(D.unknownRaga)}</td></tr></tbody></table></div>
+          <p class="hint">Ang ranges from BaniDB, checked with Shabad OS. A Library track gets its raga from the Shabad it is attached to in <b>Kirtan Pothi tracks</b> (its Ang), else from a raga its own title names (only one of the 31, never guessed). Attach more tracks there to fill the ragas.</p></div>
+        <div><h3>Per ragi (${n(D.ragis.length)})</h3><div class="tablewrap" style="max-height:640px;overflow:auto"><table><thead><tr><th scope="col">Ragi or jatha</th><th scope="col">Entries</th><th scope="col">Ragas</th></tr></thead><tbody>
+          ${D.ragis.map((r) => `<tr><td><a tabindex="0" data-klragi="${esc(r.name)}">${esc(r.name || 'Not known')}</a>${r.gurmukhi ? `<div lang="pa">${esc(r.gurmukhi)}</div>` : ''}</td><td>${n(r.count)}</td><td>${n(r.ragas)}</td></tr>`).join('')}</tbody></table></div></div>
+      </div></div>
+    <div class="card section" id="klList"><h2>${filtered ? 'Entries' : 'All entries, grouped by raga'}</h2>
+      <div class="pills">
+        <select id="klRaga" aria-label="Raga"><option value="">All ragas</option>${D.ragas.map((r) => `<option value="${esc(r.id)}" ${klView.raga === r.id ? 'selected' : ''}>${r.n}. ${esc(r.en)} (${n(r.count)})</option>`).join('')}<option value="${esc(D.unknown)}" ${klView.raga === D.unknown ? 'selected' : ''}>Raga not known yet (${n(D.unknownRaga)})</option></select>
+        <select id="klRagi" aria-label="Ragi or jatha"><option value="">All ragis</option>${D.ragis.filter((r) => r.name).map((r) => `<option value="${esc(r.name)}" ${klView.ragi === r.name ? 'selected' : ''}>${esc(r.name)} (${n(r.count)})</option>`).join('')}</select>
+        <select id="klFrom" aria-label="From"><option value="">List and Library</option><option value="list" ${klView.from === 'list' ? 'selected' : ''}>Kirtan library list only</option><option value="library" ${klView.from === 'library' ? 'selected' : ''}>Library tracks only</option></select>
+        <button type="button" id="klKaraoke" aria-pressed="${klView.karaoke}" class="${klView.karaoke ? 'primary' : ''}" title="Library tracks whose kirtan line timings are graded A or B: they play with the lines lit">Karaoke (${n(D.karaoke)})</button>
+        <div class="search" style="flex:1;min-width:200px"><input id="klQ" type="search" placeholder="Title, ragi, raga (any script) or Ang" aria-label="Search the Kirtan library" value="${esc(klView.q)}"></div>
+        ${filtered ? '<button type="button" id="klClear">Clear</button>' : ''}
+      </div>
+      <p class="hint">${n(D.total)} entr${D.total === 1 ? 'y' : 'ies'}${filtered ? ' match' : ''}. Play streams a Library track (or a licensed stream) in the browser from its own link; Preview shows it as the app does. Rows set to open the official page open the source's own page, with credit.</p>
+      ${D.items.length ? `<div class="tablewrap"><table><thead><tr><th scope="col"><span class="sr">Play</span></th><th scope="col">Shabad or title</th><th scope="col">Raga</th><th scope="col">Ragi or jatha</th><th scope="col">Source and credit</th></tr></thead><tbody>
+        ${D.items.map((e, i) => { const prev = D.items[i - 1]; const head = !filtered && (!prev || prev.raga !== e.raga);
+          const r = byId.get(e.raga);
+          return `${head ? `<tr><th colspan="5" scope="colgroup" style="text-align:left;background:var(--sunk)">${r ? `${r.n}. ${esc(rname(r))} <span class="hint">Angs ${r.start}&ndash;${r.end} &middot; ${n(r.count)}</span>` : `${esc(L.unknownRaga)} <span class="hint">${n(D.unknownRaga)}</span>`}</th></tr>` : ''}
+          <tr><td style="width:1%">${playBtn(klKind(e), klRow(e), AP.playInfo(klKind(e), klRow(e), playOpts()))}<div style="margin-top:6px"><button type="button" class="sm" data-klpv="${i}" aria-label="Preview ${esc(e.title)}">Preview</button></div></td>
+            <td><b>${esc(e.title)}</b>${e.gurmukhi ? `<div lang="pa">${esc(e.gurmukhi)}</div>` : ''}${e.album ? `<div class="hint">${esc(e.album)}</div>` : ''}${e.shabadId ? `<div class="hint">Shabad ${e.shabadId}</div>` : ''}${e.karaoke ? `<div><span class="badge ok" title="Kirtan line timings grade ${esc(e.karaoke)}: the app lights each line as it is sung">Karaoke &middot; ${esc(e.karaoke)}</span></div>` : ''}</td>
+            <td>${e.raga ? esc(ragaOf(e.raga)) : '<span class="hint">not known yet</span>'}${e.ang ? `<div class="hint">Ang ${e.ang}</div>` : ''}<div class="hint">${esc(viaLabel[e.via] || '')}</div></td>
+            <td>${esc(e.ragi || 'Not known')}${e.ragiGurmukhi ? `<div lang="pa">${esc(e.ragiGurmukhi)}</div>` : ''}</td>
+            <td><span class="badge">${e.from === 'library' ? 'Library' : 'List'}</span> ${esc(e.source)}<div class="hint">${esc(e.credit)}</div><a href="${esc(e.url)}" target="_blank" rel="noopener noreferrer" class="hint">Open source &#8599;</a></td></tr>`; }).join('')}
+      </tbody></table></div>
+      ${pages > 1 ? `<div class="pills"><button type="button" data-klpage="-1" ${klView.page ? '' : 'disabled'}>Previous</button><span class="hint">Page ${klView.page + 1} of ${n(pages)}</span><button type="button" data-klpage="1" ${klView.page < pages - 1 ? '' : 'disabled'}>Next</button></div>` : ''}`
+      : '<div class="empty"><h3>Nothing matches</h3>Try another raga or ragi, or clear the search.</div>'}
+    </div>`;
+  const go2 = (patch) => { Object.assign(klView, patch, { page: 0 }); klLoad(); };
+  $$('#main [data-kllang]').forEach((b) => b.onclick = () => { klView.lang = b.dataset.kllang; renderKirtanLib(); });
+  $$('#main [data-klraga]').forEach((a) => { const f = () => { go2({ raga: a.dataset.klraga, ragi: '' }); }; a.onclick = f; a.onkeydown = (e) => { if (e.key === 'Enter') f(); }; });
+  $$('#main [data-klragi]').forEach((a) => { const f = () => { go2({ ragi: a.dataset.klragi, raga: '' }); }; a.onclick = f; a.onkeydown = (e) => { if (e.key === 'Enter') f(); }; });
+  $('#klRaga').onchange = (e) => go2({ raga: e.target.value });
+  $('#klRagi').onchange = (e) => go2({ ragi: e.target.value });
+  $('#klFrom').onchange = (e) => go2({ from: e.target.value });
+  $('#klKaraoke').onclick = () => go2({ karaoke: !klView.karaoke });
+  let typing; $('#klQ').oninput = (e) => { clearTimeout(typing); const v = e.target.value; typing = setTimeout(async () => { klView.q = v; klView.page = 0; await klLoad(); const x = $('#klQ'); if (x) { x.focus(); x.setSelectionRange(x.value.length, x.value.length); } }, 300); };
+  const clear = $('#klClear'); if (clear) clear.onclick = () => go2({ raga: '', ragi: '', q: '', from: '', karaoke: false });
+  $$('#main [data-klpage]').forEach((b) => b.onclick = async () => { klView.page += Number(b.dataset.klpage); await klLoad(); $('#klList').scrollIntoView(); });
+  $$('#main [data-pkey]').forEach((b) => b.onclick = () => { const e = D.items.find((x) => playKey(klKind(x), klRow(x).id) === b.dataset.pkey); if (e) playRow(klKind(e), klRow(e)); });
+  $$('#main [data-klpv]').forEach((b) => b.onclick = () => { const e = D.items[Number(b.dataset.klpv)]; openPreview(klKind(e), klRow(e)); });
+  syncPlayButtons();
 }
 
 function visibleRows() {
@@ -1866,6 +1977,7 @@ $('#pw').onkeydown = (e) => { if (e.key === 'Enter') login(); };
 $('#navSettings').onclick = () => go(showSettings);
 $('#navLibrary').onclick = () => go(showLibrary);
 $('#navPothi').onclick = () => go(showPothi);
+$('#navKirtanLib').onclick = () => go(showKirtanLib);
 $('#navAmritvela').onclick = () => go(showAmritvela);
 $('#navPreviews').onclick = () => go(showPreviews);
 $('#navFeatures').onclick = () => go(showFeatureCheck);

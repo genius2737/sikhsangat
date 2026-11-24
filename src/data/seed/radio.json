@@ -573,6 +573,20 @@
     "checkedOn": "2026-11-20"
   },
   {
+    "id": "sgpc-youtube-live",
+    "name": "SGPC Live Kirtan, Sri Harmandir Sahib (YouTube)",
+    "name_gurmukhi": "ਸ੍ਰੀ ਹਰਿਮੰਦਰ ਸਾਹਿਬ ਤੋਂ ਸਿੱਧਾ ਪ੍ਰਸਾਰਣ",
+    "kind": "Official Gurbani radio",
+    "url": "https://www.youtube.com/c/SGPCAmritsar-official",
+    "note": "SGPC, Sri Amritsar (YouTube)",
+    "credit": "Shiromani Gurdwara Parbandhak Committee (SGPC), YouTube channel \"SGPC, Sri Amritsar\"",
+    "opens": "official page",
+    "status": "shown",
+    "license": "owner to ask",
+    "checked": "HTTP 200",
+    "checkedOn": "2026-11-20"
+  },
+  {
     "id": "amritvela-live",
     "name": "Amritvela live kirtan",
     "kind": "Amritvela",

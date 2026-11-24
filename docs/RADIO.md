@@ -8,7 +8,7 @@ This is separate from the existing Listen tab (`feat_listen`), which plays licen
 
 ## Where the stations come from
 
-Since `feature/admin-lists` the stations come from the dashboard list **Radio stations** (`content.radio`, rows set to open the official page; see `docs/LISTEN-SOURCES.md`). The starter list adds an **SGPC Gurbani radio** group at the top (the three SGPC Live Kirtan pages) and gives every SikhNet and Gurdwara row its own play.sikhnet.com page, its place and its Gurmukhi name where there is one. Hidden and needs-review rows are left out, and a station is shown once. While the dashboard has no rows of a SikhNet or Gurdwara kind, the built-in names below are shown and open `https://play.sikhnet.com/radio`, as before. Hiding the Amritvela row hides the Amritvela group. The credit names SGPC too when its group is shown.
+Since `feature/admin-lists` the stations come from the dashboard list **Radio stations** (`content.radio`, rows set to open the official page; see `docs/LISTEN-SOURCES.md`). The starter list adds an **SGPC Gurbani radio** group at the top (the three SGPC Live Kirtan pages, and SGPC's live kirtan on its YouTube channel, which moved here from the Kirtan library: live feeds are Radio stations only) and gives every SikhNet and Gurdwara row its own play.sikhnet.com page, its place and its Gurmukhi name where there is one. Hidden and needs-review rows are left out, and a station is shown once. While the dashboard has no rows of a SikhNet or Gurdwara kind, the built-in names below are shown and open `https://play.sikhnet.com/radio`, as before. Hiding the Amritvela row hides the Amritvela group. The credit names SGPC too when its group is shown.
 
 ## What it shows
 

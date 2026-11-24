@@ -1,5 +1,29 @@
 # Changelog
 
+## Kirtan library by raga and by ragi (`feature/kirtan-library`)
+
+New screen: More → **Kirtan library**, behind `feat_kirtan_library` (off by default). It lists the recorded kirtan collection by raga or by ragi, with counts. The ragas are the 31 of Sri Guru Granth Sahib, in SGGS order, with their Ang ranges from BaniDB (checked with Shabad OS). It has search and Punjabi, English and Hindi labels, and covers the Kirtan library list plus the Library's kirtan tracks.
+
+**Linking tracks to a raga.** A Library track gets its raga from the Ang of the Kirtan Pothi Shabad it is attached to, or else from its own title. The title only counts when it names exactly one of the 31 ragas; nothing is guessed. On the current Library this links 120 tracks (57 by Ang, 63 by title).
+
+**List rows.** Kirtan library rows gain Raga, Ang, Shabad id and Source fields. The starter list is now 10 official SGPC and SikhNet archives, ragi pages and playlists (all HTTP 200 on 2026-11-20).
+
+**Live feeds.** The SGPC YouTube live channel moved to Radio stations. `npm run seed:kirtan` takes the old row out (only if untouched), and live feeds are refused in the Kirtan library, never shown there and never duplicated.
+
+**Not in /api/content.** The Kirtan library list moved out of `/api/content` to `GET /api/kirtan`, which keeps content under 150 KB.
+
+**New endpoints.** `GET /api/kirtan-library` serves the app; `GET /api/admin/kirtan-library` serves the dashboard.
+
+**Dashboard.** New page **Kirtan library by raga**: counts per raga and per ragi, a grouped view, filters, search, paging, and Play and Preview on every entry. The Feature check gets a row for the new switch.
+
+**Audio.** Links or the official player only: no audio is downloaded, stored or proxied, and credit is on every row.
+
+**Karaoke.** Library tracks with kirtan line timings graded A or B show a Karaoke badge, and there is a Karaoke only filter. The timings come from the same wordsync files `deploy-kirtan` copies. The badge plays the track and opens the existing karaoke view (the Library player card with the lines lit). The dashboard shows the same badge and filter.
+
+**Play and Preview in the dashboard.** Kirtan Pothi tracks gets Play and Preview on every track row. Amritvela (YouTube) gets a Preview of how it looks in the app. Library (SikhLive) already had both. All of them use the shared player bar. Kirtan Pothi tracks and Amritvela get a green dot in the sidebar, and the Feature check rows list Play and Preview.
+
+Notes: `docs/KIRTAN-LIBRARY.md`. Tests: `npm run test:kirtan-library`.
+
 ## Search (`feature/global-search`)
 
 New switch `feat_search` (off by default): a search button in the top bar of the main screens opens one search for the whole app. Results show while typing, typo tolerant, ignoring case and accents, in Gurmukhi, roman or Hindi letters, with synonyms in English, Punjabi and Hindi, grouped by type with the best group first: screens, all 104 BaniDB banis (each with its BaniDB source label), Gurbani lines from BaniDB with a source filter (All, G, D, B, S, N, A, R; online), Library tracks by title, artist and collection, baby names, sakhis, gurus, calendar days, Vyakhya and radio stations. When the text clearly names a screen or bani (Harmonium, Nitnem, Chandi di Vaar, Dasam Granth, Settings…) it is the first row and Enter opens it; with `feat_sources` on, Dasam Granth and each other Granths and Banis source open their own entry there. Local content works offline; the index is built on the first search. Recent searches, recently opened screens and a Continue where you left off row stay on the phone only, never sent to our server; remove one or clear all. Labels in English, Punjabi and Hindi (Punjabi and Hindi need review). Dashboard Feature check row. Notes: `docs/SEARCH.md`. Tests: `npm run test:search`.

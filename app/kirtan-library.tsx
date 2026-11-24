@@ -1,0 +1,156 @@
+import React, { useMemo, useState } from 'react';
+import { Linking, Pressable, Text, TextInput, View } from 'react-native';
+import { Stack, router } from 'expo-router';
+import { Ionicons } from '@expo/vector-icons';
+import { Button, Card, fonts, IconChip, ListGroup, MIN_TOUCH, P, Pill, Screen, SectionTitle, type, useTheme } from '@/ui';
+import { useContent } from '@/content';
+import { useListen } from '@/listen/PlayerProvider';
+import { useKirtanLang, useKirtanLibrary } from '@/kirtanlibrary/hooks';
+import { KARAOKE_ROUTE, LANGS, RAGA_BY_ID, UNKNOWN, angRange, entryDetail, hasKaraoke, ragaGroups, ragaName, ragiName, t as words, tapAction, toPlayerItem, type KirtanEntry } from '@/kirtanlibrary/logic';
+
+type Mode = 'raga' | 'ragi';
+
+// Kirtan library (feat_kirtan_library): the recorded kirtan collection by raga (the 31 ragas of Sri Guru Granth Sahib,
+// in SGGS order with their Ang ranges) and by ragi, in Punjabi, English or Hindi. A Library track or a licensed stream
+// plays in the app's player, streamed from its own link; anything else opens the source's own page. Credit is on every
+// row. Live kirtan is not here: it is in Radio. Nothing is downloaded or stored, and nothing plays by itself.
+export default function KirtanLibrary() {
+  const th = useTheme();
+  const { on } = useContent();
+  const { item: current, play, toggle } = useListen();
+  const [lang, setLang] = useKirtanLang();
+  const L = words(lang);
+  const [mode, setMode] = useState<Mode>('raga');
+  const [raga, setRaga] = useState('');
+  const [ragi, setRagi] = useState('');
+  const [q, setQ] = useState('');
+  const [karaoke, setKaraoke] = useState(false);
+  const [failed, setFailed] = useState('');
+  const { page, items, state, loadMore, loadingMore, hasMore } = useKirtanLibrary({ raga, ragi, q, karaoke });
+  const groups = useMemo(() => ragaGroups(page, lang), [page, lang]);
+  const picked = !!(raga || ragi || q.trim() || karaoke);
+
+  if (!on('kirtan_library')) return <Screen><Stack.Screen options={{ title: L.title }} /><Card><P>{L.off}</P></Card></Screen>;
+
+  const tap = async (e: KirtanEntry) => {
+    setFailed('');
+    if (tapAction(e) === 'play') {
+      const it = toPlayerItem(e);
+      if (current && current.key === it.key) toggle(); else play(it);
+      return;
+    }
+    try { await Linking.openURL(e.url); } catch { setFailed(`${L.error} ${e.url}`); }
+  };
+  // Karaoke: start the track (unless it is already the one playing) and open the existing karaoke view.
+  const sing = (e: KirtanEntry) => {
+    setFailed('');
+    const it = toPlayerItem(e);
+    if (!current || current.key !== it.key) play(it);
+    router.navigate(KARAOKE_ROUTE);
+  };
+
+  const header = (
+    <>
+      <Stack.Screen options={{ title: L.title }} />
+      <View accessibilityRole="radiogroup" style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 12 }}>
+        {LANGS.map((x) => <Pill key={x.id} label={x.label} active={lang === x.id} onPress={() => setLang(x.id)} accessibilityLabel={x.label} />)}
+      </View>
+      <Card>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+          <IconChip icon="musical-notes" />
+          <P style={{ flex: 1 }}>{L.intro}</P>
+        </View>
+      </Card>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 12, minHeight: MIN_TOUCH, borderRadius: 14, borderWidth: 1, borderColor: th.line, backgroundColor: th.card, paddingHorizontal: 12 }}>
+        <Ionicons name="search" size={18} color={th.sub} />
+        <TextInput value={q} onChangeText={setQ} placeholder={L.search} placeholderTextColor={th.sub} accessibilityLabel={L.search} returnKeyType="search"
+          style={{ flex: 1, minHeight: MIN_TOUCH, color: th.ink, fontFamily: lang === 'pa' ? fonts.gurmukhi : undefined, fontSize: 16 }} />
+      </View>
+      <View style={{ flexDirection: 'row', gap: 8, marginTop: 12 }}>
+        <Pill label={L.byRaga} active={mode === 'raga'} onPress={() => { setMode('raga'); setRagi(''); }} icon="musical-note" />
+        <Pill label={L.byRagi} active={mode === 'ragi'} onPress={() => { setMode('ragi'); setRaga(''); }} icon="people" />
+        {page && (page.karaoke > 0 || karaoke) ? (
+          <Pill label={`${L.karaokeOnly} (${page.karaoke.toLocaleString()})`} active={karaoke} onPress={() => setKaraoke(!karaoke)} icon="mic"
+            accessibilityLabel={`${L.karaokeOnly}. ${L.karaokeNote}`} />
+        ) : null}
+      </View>
+      {state === 'offline' ? <Card tone="sand" style={{ marginTop: 12 }}><Text accessibilityLiveRegion="polite" style={[type.body, { color: th.ink }]}>{L.offline}</Text></Card> : null}
+      {state === 'error' ? <Card tone="sand" style={{ marginTop: 12 }}><Text accessibilityLiveRegion="polite" style={[type.body, { color: th.ink }]}>{L.error}</Text></Card> : null}
+      {state === 'off' ? <Card tone="sand" style={{ marginTop: 12 }}><P>{L.off}</P></Card> : null}
+      {failed ? <Card tone="sand" style={{ marginTop: 12 }}><Text accessibilityLiveRegion="polite" style={[type.body, { color: th.ink }]}>{failed}</Text></Card> : null}
+    </>
+  );
+
+  const row = (key: string, title: string, detail: string, count: number, onPress: () => void, gurmukhi = false) => (
+    <Pressable key={key} onPress={onPress} accessibilityRole="button" accessibilityLabel={`${title}. ${detail}. ${count} ${L.recordings}`}
+      style={({ pressed }) => ({ minHeight: 56, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: th.line, backgroundColor: pressed ? th.bg : 'transparent' })}>
+      <View style={{ flex: 1 }}>
+        <Text style={[type.label, { color: th.ink, fontSize: 16 }, gurmukhi ? { fontFamily: fonts.gurmukhi } : null]}>{title}</Text>
+        {detail ? <Text style={[type.small, { color: th.sub }]}>{detail}</Text> : null}
+      </View>
+      <Text style={[type.small, { color: th.sub }]}>{count.toLocaleString()}</Text>
+      <Ionicons name="chevron-forward" size={18} color={th.sub} />
+    </Pressable>
+  );
+
+  const entry = (e: KirtanEntry) => {
+    const plays = tapAction(e) === 'play';
+    const playing = plays && !!current && current.key === toPlayerItem(e).key;
+    return (
+      <Pressable key={e.id} onPress={() => tap(e)} accessibilityRole="button"
+        accessibilityLabel={`${e.title}. ${entryDetail(e, lang)}. ${plays ? L.play : `${L.open}. ${L.opensNote}`}`}
+        style={({ pressed }) => ({ minHeight: 64, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: th.line, backgroundColor: pressed ? th.bg : 'transparent' })}>
+        <IconChip icon={plays ? (playing ? 'pause' : 'play') : 'open-outline'} size={36} />
+        <View style={{ flex: 1 }}>
+          <Text style={[type.label, { color: th.ink, fontSize: 16 }]}>{e.title}</Text>
+          {e.gurmukhi ? <Text style={{ fontFamily: fonts.gurmukhi, fontSize: 15, color: th.ink }}>{e.gurmukhi}</Text> : null}
+          <Text style={[type.small, { color: th.sub }]}>{entryDetail(e, lang)}</Text>
+          {plays ? null : <Text style={[type.small, { color: th.sub }]}>{L.opensNote}</Text>}
+        </View>
+        {hasKaraoke(e) ? (
+          <Pressable onPress={() => sing(e)} accessibilityRole="button" accessibilityLabel={`${L.karaoke}: ${e.title}. ${L.karaokeNote}`} hitSlop={4}
+            style={({ pressed }) => ({ minHeight: MIN_TOUCH, minWidth: MIN_TOUCH, paddingHorizontal: 12, borderRadius: 999, flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: th.accent, opacity: pressed ? 0.85 : 1 })}>
+            <Ionicons name="mic" size={16} color={th.onAccent} />
+            <Text style={[type.small, { color: th.onAccent, fontWeight: '700' }, lang === 'pa' ? { fontFamily: fonts.gurmukhi } : null]}>{L.karaoke}</Text>
+          </Pressable>
+        ) : null}
+      </Pressable>
+    );
+  };
+
+  const pickedTitle = raga ? (raga === UNKNOWN ? L.unknownRaga : ragaName(raga, lang)) : ragi ? (ragi || L.ragi) : karaoke ? L.karaoke : L.all;
+  const pickedRaga = raga && raga !== UNKNOWN ? RAGA_BY_ID.get(raga) : undefined;
+
+  return (
+    <Screen>
+      {header}
+      {!picked && page ? (
+        mode === 'raga' ? (
+          <View>
+            <SectionTitle title={L.byRaga} />
+            <ListGroup>{groups.map((g) => row(g.id, g.n < 99 ? `${g.n}. ${g.title}` : g.title, g.detail, g.count, () => setRaga(g.id), lang === 'pa'))}</ListGroup>
+          </View>
+        ) : (
+          <View>
+            <SectionTitle title={L.byRagi} />
+            <ListGroup>{page.ragis.filter((r) => r.name).map((r) => row(`ragi:${r.name}`, ragiName({ ragi: r.name, ragiGurmukhi: r.gurmukhi }, lang), '', r.count, () => setRagi(r.name), lang === 'pa' && !!r.gurmukhi))}</ListGroup>
+          </View>
+        )
+      ) : null}
+      {picked ? (
+        <View>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 16, flexWrap: 'wrap' }}>
+            {raga || ragi || karaoke ? <Pill label={L.back} icon="arrow-back" onPress={() => { setRaga(''); setRagi(''); setKaraoke(false); }} /> : null}
+            <Text accessibilityRole="header" style={[type.heading, { color: th.ink, flex: 1 }, lang === 'pa' ? { fontFamily: fonts.gurmukhi } : null]}>{pickedTitle}</Text>
+          </View>
+          {pickedRaga ? <Text style={[type.small, { color: th.sub, marginTop: 4 }]}>{angRange(pickedRaga, lang)}</Text> : null}
+          {page ? <Text style={[type.label, { color: th.sub, marginVertical: 8 }]}>{`${page.total.toLocaleString()} ${L.recordings}`}</Text> : null}
+          {items.length ? <ListGroup>{items.map(entry)}</ListGroup> : state === 'ready' ? <Card><P muted>{L.noResults}</P></Card> : null}
+          {hasMore ? <Button title={loadingMore ? L.loading : L.more} tone="ghost" onPress={loadMore} disabled={loadingMore} style={{ marginTop: 12 }} /> : null}
+        </View>
+      ) : null}
+      {state === 'loading' && !page ? <Card style={{ marginTop: 12 }}><P muted>{L.loading}</P></Card> : null}
+      <Card tone="mint" style={{ marginTop: 16 }}><P muted>{L.creditNote}</P></Card>
+    </Screen>
+  );
+}

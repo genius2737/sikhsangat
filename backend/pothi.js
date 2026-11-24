@@ -279,6 +279,11 @@ function routes(deps) {
   // PUT /api/admin/pothi { shabadId, label, source, tracks: [ids] }   set one Shabad's tracks ([] removes them)
   // POST /api/admin/pothi/review { shabadId, trackId, action: 'accept' | 'reject' }   one click on a waiting suggestion
   // GET /api/admin/pothi/suggest?lines=&q=     suggested tracks for the lines, and a title search for q
+  // What the dashboard's Play and Preview need for a track (backend/adminplay.js, kind 'library'): its own link, its
+  // SikhLive page, the credit, and the kirtan line timings grade (so the player shows grade A or B lines). Links only:
+  // the browser streams from the source; nothing is downloaded, stored or proxied here.
+  const playFields = (t) => ({ url: t.url || '', page: t.page || '', credit: t.credit || '', license: t.license || '', heading: t.heading || '',
+    lines: (typeof deps.lineGrade === 'function' && deps.lineGrade(t.id)) || '' });
   async function adminRoute(req, res, parts, url) {
     const lib = deps.library();
     if (parts[3] === 'suggest' && req.method === 'GET') {
@@ -287,7 +292,7 @@ function routes(deps) {
       const q = String(url.searchParams.get('q') || '').trim().toLowerCase().slice(0, 100);
       const words = q.split(/\s+/).filter(Boolean);
       const found = words.length && q.length >= 2 ? all.filter((t) => words.every((w) => `${t.title} ${t.artist} ${t.album}`.toLowerCase().includes(w))).slice(0, 30) : [];
-      const brief = (t) => ({ id: t.id, title: t.title, artist: t.artist, album: t.album, words: !!deps.hasWords(t.id), ...(t.score != null ? { score: t.score } : {}) });
+      const brief = (t) => ({ id: t.id, title: t.title, artist: t.artist, album: t.album, words: !!deps.hasWords(t.id), ...playFields(t), ...(t.score != null ? { score: t.score } : {}) });
       return deps.send(res, 200, { suggested: suggest(all, lines).map(brief), found: found.map(brief) });
     }
     if (parts[3] === 'review' && parts.length === 4 && req.method === 'POST') links.write(review(links.read(), await deps.body(req)));
@@ -297,7 +302,7 @@ function routes(deps) {
     const byId = new Map(((lib && lib.tracks) || []).map((t) => [t.id, t]));
     const info = (id) => {
       const t = byId.get(id);
-      return t ? { id, title: t.title, artist: t.artist, album: t.album, shown: !!lib.track(id), words: !!deps.hasWords(id) } : { id, title: '', artist: '', album: '', shown: false, missing: true, words: false };
+      return t ? { id, title: t.title, artist: t.artist, album: t.album, shown: !!lib.track(id), words: !!deps.hasWords(id), ...playFields(t) } : { id, title: '', artist: '', album: '', shown: false, missing: true, words: false };
     };
     const list = Object.entries(links.read().shabads).filter(([, v]) => listed(v)).map(([shabadId, v]) => ({
       shabadId: Number(shabadId), label: v.label, source: v.source, first: v.first, ang: v.ang, owner: v.owner, rejected: v.rejected.length,

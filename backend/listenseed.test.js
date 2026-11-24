@@ -41,14 +41,44 @@ test('every station the Radio screen already names has a starter row with its ow
 });
 test('the official SGPC and Amritvela sources are there, credited, on their own sites', () => {
   const sgpc = radio.filter((r) => r.kind === 'Official Gurbani radio');
-  assert.equal(sgpc.length, 3);
-  assert.ok(sgpc.every((r) => r.url.startsWith('https://sgpc.net/live-kirtan-sri-harmandir-sahib-') && /SGPC/.test(r.credit) && r.name_gurmukhi));
+  assert.equal(sgpc.length, 4);
+  assert.ok(sgpc.slice(0, 3).every((r) => r.url.startsWith('https://sgpc.net/live-kirtan-sri-harmandir-sahib-') && /SGPC/.test(r.credit) && r.name_gurmukhi));
+  assert.deepEqual(sgpc.map((r) => r.id).slice(3), ['sgpc-youtube-live'], 'SGPC live kirtan on YouTube is a Radio station now');
   const av = radio.filter((r) => r.kind === 'Amritvela');
   assert.equal(av.length, 1);
   assert.equal(av[0].url, 'https://www.youtube.com/@amritvelatrustlive');
   assert.ok(read('src/amritvela/logic.ts').includes("CHANNEL_HANDLE = 'amritvelatrustlive'"), 'the same channel as the Amritvela screen');
-  assert.deepEqual(kirtan.map((k) => k.url), ['https://www.youtube.com/c/SGPCAmritsar-official', 'https://kirtan.sgpc.net/']);
-  assert.ok(kirtan.every((k) => /SGPC/.test(k.credit) && k.kind.startsWith('Official')));
+  assert.ok(kirtan.some((k) => k.url === 'https://kirtan.sgpc.net/') && kirtan.some((k) => k.url === 'https://kirtan.sgpc.net/cards.php'), 'the SGPC kirtan archive, by ragi too');
+  assert.ok(kirtan.every((k) => /SGPC|SikhNet/.test(k.credit) && k.source && k.artist));
+});
+test('live feeds are only in Radio stations: none in the Kirtan library, each one once', () => {
+  const K = require('./kirtanlibrary');
+  assert.deepEqual(kirtan.filter(K.isLiveFeed), [], 'no live feed in the starter Kirtan library');
+  assert.ok(!kirtan.some((k) => /youtube\.com\/c\/SGPCAmritsar-official/.test(k.url)), 'the SGPC live channel left the Kirtan library');
+  const live = radio.filter((r) => /SGPCAmritsar-official|sgpc\.net\/live-kirtan/.test(r.url));
+  assert.equal(live.length, 4, 'the SGPC live pages and channel are Radio stations');
+  const keys = radio.map((r) => L.urlKey(r.url));
+  assert.equal(new Set(keys).size, keys.length, 'no station twice');
+  assert.ok(!kirtan.some((k) => keys.includes(L.urlKey(k.url))), 'no link is in both lists');
+  assert.ok(!L.KIRTAN_KINDS.some((k) => /live/i.test(k)), 'the Kirtan library has no live kind');
+  // A live row in the list is refused by the starter check and never handed to the app.
+  const liveRow = { ...kirtan[0], id: 'x-live', title: 'Live kirtan from Sri Harmandir Sahib', url: 'https://www.youtube.com/c/SGPCAmritsar-official' };
+  assert.ok(L.problems([liveRow], 'kirtan').some((p) => /belongs in Radio stations/.test(p)));
+  assert.deepEqual(L.publicView([liveRow, kirtan[0]], 'kirtan').map((r) => r.id), [kirtan[0].id]);
+  assert.equal(L.publicView([liveRow], 'radio').length, 1, 'Radio stations keep live feeds');
+});
+test('the seed takes the old live row out of the Kirtan library (it wrote it, nobody touched it), and keeps an edited one', () => {
+  const old = { id: 'sgpc-youtube-live', title: 'Live kirtan from Sri Harmandir Sahib (SGPC on YouTube)', kind: 'Official live kirtan', url: 'https://www.youtube.com/c/SGPCAmritsar-official', opens: 'official page', status: 'shown', license: 'owner to ask', checked: 'HTTP 200', checkedOn: '2026-11-20' };
+  const applied = { [old.id]: L.fingerprint(old) };
+  const a = L.mergeSeed([old], kirtan, applied);
+  assert.equal(a.removed, 1); assert.ok(!a.rows.some((r) => r.id === old.id)); assert.equal(a.added, kirtan.length);
+  const b = L.mergeSeed(a.rows, kirtan, a.applied);
+  assert.equal(b.added + b.updated + b.removed, 0, 'idempotent');
+  const edited = { ...old, artist: 'SGPC (my note)' };
+  const c = L.mergeSeed([edited], kirtan, applied);
+  assert.equal(c.removed, 0); assert.ok(c.rows.some((r) => r.id === old.id), 'an edited row is never taken out');
+  const mine = { id: 'mine', title: 'My row', url: 'https://example.org/mine' };
+  assert.ok(L.mergeSeed([mine], kirtan, {}).rows.some((r) => r.id === 'mine'), 'a row the owner added is never taken out');
 });
 test('every link was checked, with its result and date; a dead link would be needs review, never left out of the file', () => {
   for (const r of all) {
@@ -59,7 +89,7 @@ test('every link was checked, with its result and date; a dead link would be nee
 });
 test('no audio is downloaded, stored or proxied: starter rows open the official page, and our server never fetches them', () => {
   assert.ok(all.every((r) => r.opens === 'official page' && r.license === L.OWNER_TO_ASK));
-  for (const f of ['backend/server.js', 'backend/listenseed.js', 'backend/scripts/seed-listen.js']) assert.doesNotMatch(read(f).replace(/^\s*\/\/.*$/gm, ''), /\bfetch\(|https?\.get\(|\.pipe\(res\)/, f);
+  for (const f of ['backend/server.js', 'backend/listenseed.js', 'backend/kirtanlibrary.js', 'backend/scripts/seed-listen.js']) assert.doesNotMatch(read(f).replace(/^\s*\/\/.*$/gm, ''), /\bfetch\(|https?\.get\(|\.pipe\(res\)/, f);
 });
 
 // ---------- the public view and the link check ----------
@@ -124,6 +154,11 @@ test('npm run seed:radio and seed:kirtan: idempotent, owner edits kept, --dry wr
     fs.writeFileSync(path.join(dir, 'radio.json'), '[]');
     r = run('radio'); assert.equal(r.status, 0, r.stderr); assert.match(r.stdout, new RegExp(`${radio.length} added`));
     r = run('kirtan'); assert.equal(r.status, 0, r.stderr); assert.match(r.stdout, new RegExp(`${kirtan.length} added`));
+    // An owner-edited live row left in the Kirtan library: kept, with a warning that it belongs in Radio stations.
+    const k = JSON.parse(fs.readFileSync(path.join(dir, 'kirtan.json'), 'utf8'));
+    fs.writeFileSync(path.join(dir, 'kirtan.json'), JSON.stringify([...k, { id: 'own-live', title: 'Live kirtan from Sri Harmandir Sahib', url: 'https://www.youtube.com/c/SGPCAmritsar-official' }]));
+    r = run('kirtan'); assert.equal(r.status, 0, r.stderr); assert.match(r.stdout, /Warning: 1 live feed.*Radio stations/);
+    assert.ok(JSON.parse(fs.readFileSync(path.join(dir, 'kirtan.json'), 'utf8')).some((x) => x.id === 'own-live'), 'the owner\'s row is not deleted by the seed');
     const stored = JSON.parse(fs.readFileSync(path.join(dir, 'radio.json'), 'utf8'));
     stored[0].status = 'hidden'; stored.splice(1, 1); stored.reverse();
     fs.writeFileSync(path.join(dir, 'radio.json'), JSON.stringify(stored));
@@ -162,7 +197,8 @@ async function serverTests() {
     const t = (await j('POST', '/api/admin/login', { password: 'testpw-listen' })).j.token;
     let r = await j('GET', '/api/content');
     assert.equal(r.j.radio.length, radio.length, 'a fresh server starts with the starter Radio stations');
-    assert.equal(r.j.kirtan.length, kirtan.length, 'and the starter Kirtan library');
+    assert.ok(!('kirtan' in r.j), 'the Kirtan library is not in /api/content');
+    assert.equal((await j('GET', '/api/kirtan')).j.length, kirtan.length, 'and the starter Kirtan library, from /api/kirtan');
     r = await j('GET', '/api/admin/schema', null, t);
     const def = r.j.collections.radio;
     assert.ok(def.adminList && def.columns.includes('status') && def.filters.some((f) => f.key === 'kind'));
@@ -179,6 +215,12 @@ async function serverTests() {
     r = await j('PUT', '/api/admin/radio/order', ids, t); assert.equal(r.s, 200, JSON.stringify(r.j));
     assert.equal((await j('GET', '/api/admin/radio', null, t)).j[0].id, ids[0]);
     r = await j('PUT', `/api/admin/radio/${row.id}`, { ...row, name_gurmukhi: 'Not Gurmukhi' }, t); assert.equal(r.s, 400); assert.equal(r.j.field, 'name_gurmukhi');
+    // The Kirtan library refuses a live feed (it belongs in Radio stations) and checks the raga and Ang.
+    r = await j('POST', '/api/admin/kirtan', { title: 'SGPC live kirtan', url: 'https://sgpc.net/live-kirtan-sri-harmandir-sahib-24-kbps/' }, t);
+    assert.equal(r.s, 400); assert.match(r.j.error, /Radio stations/);
+    r = await j('POST', '/api/admin/kirtan', { title: 'A Shabad', url: 'https://example.org/k', raga: 'Not a raga' }, t); assert.equal(r.s, 400); assert.equal(r.j.field, 'raga');
+    r = await j('POST', '/api/admin/kirtan', { title: 'A Shabad', url: 'https://example.org/k', ang: '2000' }, t); assert.equal(r.s, 400); assert.equal(r.j.field, 'ang');
+    r = await j('POST', '/api/admin/kirtan', { title: 'A Shabad', url: 'https://example.org/k', raga: 'Asa', ang: '347-348', artist: 'A jatha' }, t); assert.equal(r.s, 201, JSON.stringify(r.j));
   } finally { srv.kill(); fs.rmSync(dir, { recursive: true, force: true }); }
 }
 

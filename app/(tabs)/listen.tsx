@@ -157,7 +157,7 @@ export default function Listen() {
       )}
       {links.length ? (
         <>
-          <SectionTitle title={tab === 'radio' ? 'Stations on their own sites' : 'Official live kirtan'} />
+          <SectionTitle title={tab === 'radio' ? 'Stations on their own sites' : 'Kirtan on official sites'} />
           {linkFailed ? (
             <Card tone="sand" style={{ marginBottom: 12 }}>
               <Text accessibilityLiveRegion="polite" style={[type.body, { color: t.ink }]}>{linkFailed}</Text>

@@ -83,6 +83,9 @@ const lines = encodeURIComponent('meraa man lochai gur dharasan taiee|kuchh hor'
   r = await j('PUT', '/api/admin/pothi', { shabadId: 1, tracks: ['nope'] }, t); ok(r.s === 400 && r.j.field === 'tracks', 'a bad track id is refused');
   r = await j('GET', `/api/admin/pothi/suggest?lines=${lines}&q=asa`, null, t);
   ok(r.s === 200 && r.j.suggested[0].id === m1 && r.j.found.length === 1 && r.j.found[0].id === a1, 'dashboard: suggestions for lines and a title search');
+  ok(r.j.found[0].url === u('a1') && r.j.found[0].credit && 'lines' in r.j.found[0] && 'page' in r.j.found[0], 'dashboard: each track carries its own link and credit for Play (links only)');
+  r = await j('GET', '/api/admin/pothi', null, t);
+  ok(r.j.shabads[0].tracks.every((x) => x.missing || (x.url && 'lines' in x)), 'dashboard: attached tracks carry their link for Play');
   // a timings file for an attached track is reported to the phone
   fs.mkdirSync(path.join(dir, 'wordsync'), { recursive: true });
   fs.writeFileSync(path.join(dir, 'wordsync', m2 + '.json'), JSON.stringify({ id: m2, bani_or_shabad: 'Test [BaniDB shabad 1]', method: 'test', avg_conf: -0.5,

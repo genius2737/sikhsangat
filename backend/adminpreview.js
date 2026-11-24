@@ -445,7 +445,7 @@
       case 'radio':
       case 'kirtan': {
         const radio = kind === 'radio', gm = s(radio ? r.name_gurmukhi : r.title_gurmukhi);
-        const meta = radio ? s(r.note) || 'Live radio' : [r.artist, r.theme].filter(Boolean).join(' · ') || 'Kirtan';
+        const meta = radio ? s(r.note) || 'Live radio' : [r.artist, r.raga ? `Raag ${s(r.raga).replace(/^Sri Raag$/, 'Sri')}${s(r.ang) ? `, Ang ${s(r.ang)}` : ''}` : s(r.ang) ? `Ang ${s(r.ang)}` : '', r.theme, r.source].filter(Boolean).join(' · ') || 'Kirtan';
         const over = s(r.kind).toUpperCase() || (radio ? 'LIVE RADIO' : 'KIRTAN');
         return `<div class="pv-body"><div class="pv-over ink">${esc(over)}</div><h2 class="pv-title">${esc(radio ? r.name : r.title)}</h2>
           ${gm ? `<p class="pv-meta" lang="pa">${esc(gm)}</p>` : ''}<p class="pv-meta">${esc(meta)}</p>
@@ -456,7 +456,14 @@
       case 'library':
         return `<div class="pv-body"><div class="pv-over ink">${esc(s(r.heading).toUpperCase())}</div><h2 class="pv-title">${esc(r.title)}</h2>
           <p class="pv-meta">${esc([s(r.artist) || 'Unknown artist', r.album].filter(Boolean).join(' · '))}</p><p class="pv-mute">${esc(s(r.credit) || 'SikhLive.com')}</p>
+          ${r.lines === 'A' || r.lines === 'B' ? `<p>${badge('Karaoke')} <span class="pv-mute">The app lights each line as it is sung (line timings grade ${esc(r.lines)}).</span></p>` : ''}
           ${r.shown === false ? hidden('Not shown in the app (its heading or artist is switched off).') : ''}</div>`;
+      case 'amritvela':
+        // The app's Amritvela screen (app/amritvela.tsx): the trust's channel in YouTube's official player, loaded only
+        // when Watch is pressed; nothing autoplays.
+        return `<div class="pv-body"><div class="pv-over ink">AMRITVELA TRUST LIVE</div><h2 class="pv-title">${esc(r.title)}</h2>
+          ${r.detail ? `<p class="pv-meta">${esc(r.detail)}</p>` : ''}<p class="pv-mute">Plays in YouTube's official player after Watch is pressed. Nothing autoplays, and nothing is downloaded or stored.</p>
+          <p class="pv-mute">Amritvela Trust · plays from YouTube</p></div>`;
       case 'tv_lists': {
         const l = tvLines(r);
         return `<div class="pv-body"><h2 class="pv-title">${esc(r.name)}</h2><p class="pv-meta">${l.length} line${l.length === 1 ? '' : 's'} on the TV</p>${s(r.active) === 'no' ? hidden('Not shown on the TV: "Show on the TV?" is no.') : ''}
@@ -494,22 +501,25 @@
     { flag: 'feat_names', open: 'names', counts: ['names'], api: { url: '/api/names?limit=1', count: (j) => (j && Number(j.total)) || 0 },
       works: ['Search names, also by roman spelling', 'Gender and first-letter filters', 'Pages of 50 and a shortlist'] },
     { flag: 'feat_library', open: 'library', library: true, api: { url: '/api/library/headings', count: (j) => (Array.isArray(j) ? j : (j && j.headings) || []).length }, offStatus: 404,
-      works: ['Headings, artists and albums from SikhLive.com', 'Tracks stream from their own links', 'Read-along where word timings exist'] },
+      works: ['Headings, artists and albums from SikhLive.com', 'Tracks stream from their own links', 'Read-along where word timings exist', 'Dashboard: Play and Preview on every track in Library (SikhLive)'] },
     { flag: 'feat_games', open: 'learn', counts: ['learn_words', 'learn_sentences', 'learn_passages'], api: { url: '/api/learn_words', count: arr },
       works: ['Ten levels for every age group', 'Five bubble games from the Learn: words, sentences and passages lists'] },
     { flag: 'feat_harmonium', open: 'harmonium', counts: ['harmonium_lessons', 'harmonium_exercises', 'harmonium_melodies'], api: { url: '/api/harmonium_lessons', count: arr },
       works: ['Playable keyboard with drone and metronome', 'Lessons H1 to H10', 'Exercises and melodies play from their notation'] },
     { flag: 'feat_familytree', open: 'familytree', works: ['People, parents, children and spouses', 'Punjabi relation names', 'Kept on the phone only (no API)'] },
     { flag: 'feat_pothi', open: 'pothi', api: { url: '/api/pothi/shabad/1/tracks' }, offStatus: 404,
-      works: ['Find a Shabad by first letters, words, Ang or raag', 'Read it with translations from BaniDB', 'Play along with attached Library tracks'] },
+      works: ['Find a Shabad by first letters, words, Ang or raag', 'Read it with translations from BaniDB', 'Play along with attached Library tracks', 'Dashboard: Play and Preview on every track in Kirtan Pothi tracks'] },
     { flag: 'feat_affirmations', open: 'affirmations', builtIn: 'affirmations', note: 'No API: the lines are built into the app (a background track streams from the Library).', works: ['100 affirmations in seven themes, one at a time', 'Optional voice, own voice or a Library track as background', 'Silent mode: soft flashes, at most 3 a second, after a warning'] },
     { flag: 'feat_accounts', open: 'account', accounts: true, api: { url: '/api/account/me', reachable: [401] },
       works: ['Sign up with a username or email and a password', 'Save and restore Learn progress', 'Download or delete my data'] },
     { flag: 'feat_voice', open: 'voice', works: ["Lessons read aloud with the phone's own voice", 'Hindi first or Indian English', 'Nothing downloaded or stored (no API)'] },
-    { flag: 'feat_amritvela', open: 'amritvela', note: "No API: it plays in YouTube's own player. Preview it on the Amritvela (YouTube) page.", works: ["The trust's channel in YouTube's official player", 'Live stream when on air, otherwise latest videos', 'Preview it on the Amritvela (YouTube) page'] },
+    { flag: 'feat_amritvela', open: 'amritvela', note: "No API: it plays in YouTube's own player. Preview it on the Amritvela (YouTube) page.", works: ["The trust's channel in YouTube's official player", 'Live stream when on air, otherwise latest videos', 'Preview it on the Amritvela (YouTube) page', 'Dashboard: Play and Preview on both items in Amritvela (YouTube)'] },
     { flag: 'feat_radio', open: 'radio', counts: ['radio'], note: 'Stations come from the Radio stations list (the built-in SikhNet names while it is empty); a tap opens the station’s own page in the phone browser.', works: ['Station names in groups: SikhNet, Live Gurdwara, SGPC Gurbani radio, Amritvela', 'A tap opens the station’s own page (SikhNet or SGPC)', 'The Amritvela row opens the Amritvela screen'] },
     { flag: 'feat_vyakhya', open: 'vyakhya', counts: ['vyakhya'], api: { url: '/api/vyakhya', count: (j) => ((j && j.items) || (Array.isArray(j) ? j : [])).length },
       works: ['Path only or Path with vyakhya on every bani', 'Direct audio plays in the app; page links open the source', 'Speaker and source named on every item'] },
+    { flag: 'feat_kirtan_library', open: 'kirtan-library', counts: ['kirtan'], api: { url: '/api/kirtan-library?limit=1', count: (j) => (j && Number(j.total)) || 0 }, offStatus: 404,
+      note: 'Library tracks show only while the Library is on too. Live feeds are never here: they are Radio stations.',
+      works: ['The 31 ragas in SGGS order with their Ang ranges, and every ragi, with counts', 'Search in Punjabi, English or Hindi', 'A tap opens the source’s own page, or plays a Library track from its own link, with credit', 'Karaoke badge and filter on Library tracks with grade A or B line timings; the badge opens the karaoke view'] },
     { flag: 'feat_search', open: 'search', api: { url: `${BANIDB}/search/${encodeURIComponent('ਵਾਹਿਗੁਰੂ')}?searchtype=2&source=all&results=5`, external: 'BaniDB', count: (j) => ((j && j.verses) || []).length },
       works: ['Search button in the top bar of the main screens', 'Typing Harmonium, Nitnem or Chandi di Vaar and pressing Enter opens it', 'Results grouped by type, each bani and Gurbani line with its source', 'History stays on the phone; remove one or clear all'] },
     { flag: 'feat_feedback', open: 'feedback', feedback: true, api: { url: '/api/feedback', count: (j) => ((j && j.categories) || []).length }, offStatus: 404,

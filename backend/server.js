@@ -10,6 +10,7 @@
 //              /api/account/... (Save my progress online: sign up, sign in, sync, download, delete; see backend/accounts.js)
 //              GET /api/tv_lists (the TV app's own lists), /api/tv/:code/... (Send to TV copies; see backend/tvsync.js)
 //              GET|POST /api/feedback (Send feedback, feat_feedback; see backend/feedback.js)
+//              GET /api/kirtan-library?raga=&ragi=&q=&from=&offset=&limit= (Kirtan library by raga and ragi, feat_kirtan_library; see backend/kirtanlibrary.js)
 //              GET /api/bani_audio (Paath audio, feat_paath_audio: approved links to official players only; see backend/paathaudio.js)
 // Admin API:   POST /api/admin/login, POST /api/admin/logout-all, GET /api/admin/schema, GET /api/admin/stats,
 //              GET /api/admin/library, PUT /api/admin/library (one switch or licence note),
@@ -17,6 +18,7 @@
 //              GET /api/admin/preview/affirmations (Preview: the phone app's built-in affirmation themes and lines),
 //              GET|PUT /api/admin/pothi, POST /api/admin/pothi/review, GET /api/admin/pothi/suggest, GET /api/admin/vyakhya/coverage, GET /api/admin/:collection (every row), GET /api/admin/accounts (counts only), GET /api/admin/tv-codes, DELETE /api/admin/tv-codes/:code, GET|PUT /api/admin/config,GET /api/admin/export, POST /api/admin/import,
 //              GET /api/admin/feedback, GET /api/admin/feedback/export.csv, PUT|DELETE /api/admin/feedback/:id (Feedback inbox),
+//              GET /api/admin/kirtan-library (Kirtan library by raga and ragi: counts, live feeds left in the list, rows for Play / Preview),
 //              PUT /api/admin/:collection/order, POST|PUT|DELETE /api/admin/:collection[/:id]
 // Dashboard:   GET /admin
 const http = require('http');
@@ -38,6 +40,7 @@ const babyNames = require('./names');
 const feedback = require('./feedback');
 const paathaudio = require('./paathaudio');
 const listen = require('./listenseed');
+const kirtanLib = require('./kirtanlibrary');
 
 const PORT = Number(process.env.PORT || 4000);
 const SEED_DIR = path.join(__dirname, '..', 'src', 'data', 'seed');
@@ -116,9 +119,13 @@ const SCHEMA = {
   radio: { label: 'Radio stations', adminList: true, columns: ['name', 'kind', 'status', 'checked'],
     filters: [{ key: 'kind', label: 'Kind', options: listen.RADIO_KINDS }, { key: 'status', label: 'Status', options: listen.STATUS, blank: 'shown' }],
     fields: listen.RADIO_FIELDS },
-  kirtan: { label: 'Kirtan library', adminList: true, columns: ['title', 'kind', 'status', 'checked'],
-    filters: [{ key: 'kind', label: 'Kind', options: listen.KIRTAN_KINDS }, { key: 'status', label: 'Status', options: listen.STATUS, blank: 'shown' }],
-    fields: listen.KIRTAN_FIELDS },
+  // Kirtan library: recordings and archives only (backend/kirtanlibrary.js). A live feed is refused here: it belongs in
+  // Radio stations. The grouped view by raga and ragi, with the Library's kirtan tracks, is "Kirtan library by raga".
+  kirtan: { label: 'Kirtan library', adminList: true, columns: ['title', 'raga', 'artist', 'kind', 'status', 'checked'],
+    filters: [{ key: 'raga', label: 'Raga', options: listen.RAGA_OPTIONS, blank: 'Many ragas / not set' }, { key: 'kind', label: 'Kind', options: listen.KIRTAN_KINDS },
+      { key: 'status', label: 'Status', options: listen.STATUS, blank: 'shown' }],
+    fields: listen.KIRTAN_FIELDS,
+    check: (row) => (kirtanLib.isLiveFeed(row) ? { field: 'url', msg: kirtanLib.LIVE_NOTE } : null) },
   // Most Gurpurabs follow the lunar (Nanakshahi/Bikrami) calendar and move every year, so they are entered once per year.
   // The full calendar is generated (npm run calendar:generate -- <year>) and added with npm run seed:calendar; see docs/CALENDAR.md.
   // adminList: the dashboard reads /api/admin/events, never the public /api/events that phones may cache for a minute.
@@ -229,8 +236,9 @@ const SCHEMA = {
 // Collections whose order the admin can change (the app shows them in stored order).
 const ORDERABLE = ['gurus', 'radio', 'kirtan', 'harmonium_exercises', 'harmonium_melodies', 'tv_lists', 'bani_audio'];
 // Collections the phone app never receives in /api/content (the TV app reads tv_lists on its own; names come paged from
-// /api/names; the calendar, a few hundred dated rows, comes from /api/events).
-const NOT_IN_CONTENT = ['tv_lists', 'names', 'events'];
+// /api/names; the calendar, a few hundred dated rows, comes from /api/events; the Kirtan library list, which grows with
+// the recorded collection, comes from /api/kirtan, and by raga and ragi from /api/kirtan-library).
+const NOT_IN_CONTENT = ['tv_lists', 'names', 'events', 'kirtan'];
 // Which feature flag shows each collection in the app (the dashboard puts a status dot next to it).
 const COLLECTION_FEATURE = { sakhis: 'feat_sakhis', gurus: 'feat_gurus', radio: 'feat_listen', kirtan: 'feat_listen', events: 'feat_calendar', names: 'feat_names',
   learn_words: 'feat_games', learn_sentences: 'feat_games', learn_passages: 'feat_games',
@@ -286,6 +294,7 @@ const CONFIG_FIELDS = [
   { key: 'feat_radio', label: 'Feature: Radio (SikhNet, Gurdwara and SGPC channels, opened on their own websites)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_vyakhya', label: 'Feature: Vyakhya (katha of each bani and Ang, linked from its source)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_feedback', label: 'Feature: Send feedback (granthi ji and reviewers suggest changes)', type: 'select', options: ['on', 'off'] },
+  { key: 'feat_kirtan_library', label: 'Feature: Kirtan library (recorded kirtan by raga and by ragi)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_search', label: 'Feature: Search (one search for the whole app, history kept on the phone)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_sources', label: 'Feature: Granths and Banis (every BaniDB source, each under its own name)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_paath_audio', label: 'Feature: Paath audio (Listen on the official player, and Follow along on every bani)', type: 'select', options: ['on', 'off'] },
@@ -523,7 +532,7 @@ function publicRows(c) {
   if (c === 'sources') return vyakhyaView().sources;
   if (c === 'tv_lists') return tvsync.tvListsView(load(c));
   if (c === 'bani_audio') return paathaudio.publicView(load(c)); // approved only, no permission notes
-  if (c === 'radio' || c === 'kirtan') return listen.publicView(load(c));
+  if (c === 'radio' || c === 'kirtan') return listen.publicView(load(c), c);
   return load(c);
 }
 const newId = () => crypto.randomBytes(5).toString('hex');
@@ -597,7 +606,38 @@ const pothiApi = pothi.routes({
   dataDir: DATA_DIR, send, sendCached, body, config: loadConfig,
   library: () => { const index = library(); return index && lib.data ? { tracks: lib.data.tracks, track: (id) => index.track(id) } : null; },
   hasWords: (id) => librarySettings().words[id] !== false && !!trackWords(id),
+  // The kirtan line timings grade (A, B or C) of a track, for Play in the dashboard; '' when it has none.
+  lineGrade: (id) => { const c = timingsFile(id); return c && c.kirtan ? c.kirtan.grade : ''; },
 });
+
+// Kirtan library by raga and by ragi (backend/kirtanlibrary.js, feat_kirtan_library): the Kirtan library list (no live
+// feeds: those are Radio stations) and the Library's kirtan tracks, linked to a raga through the Kirtan Pothi's Shabad
+// Angs. Text and links only: every entry carries the source's own link; no audio is downloaded, stored or proxied.
+// Built again only when the list, the Library or the Pothi changes.
+const kirtanCache = new Map();
+function kirtanEntries({ withLibrary, allRows = false }) {
+  const index = library();
+  let pothiAt = 0; try { pothiAt = fs.statSync(path.join(DATA_DIR, 'pothi.json')).mtimeMs; } catch {}
+  const key = `${version()}|${lib.key}|${pothiAt}|${withLibrary}|${allRows}`;
+  const hit = kirtanCache.get(key);
+  if (hit) return hit;
+  let links = null; try { links = pothi.cleanLinks(JSON.parse(fs.readFileSync(path.join(DATA_DIR, 'pothi.json'), 'utf8'))); } catch {}
+  const rows = load('kirtan').filter((r) => allRows || listen.isShown(r));
+  const entries = kirtanLib.buildEntries({ rows, tracks: withLibrary && index ? index.all() : [], pothiLinks: links });
+  if (kirtanCache.size > 8) kirtanCache.clear();
+  kirtanCache.set(key, entries);
+  return entries;
+}
+
+// Karaoke in the Kirtan library: track id -> 'A' | 'B' for every Library track whose kirtan line timings file in
+// DATA_DIR/wordsync (the files deploy-kirtan.cjs copies) is graded A or B and deployable, and not hidden in the
+// dashboard: exactly the tracks GET /api/library/track/:id/lines serves, so the badge never promises lines the app
+// cannot show. Each file is read once and kept until it changes (timingsFile).
+function karaokeGrades() {
+  const hidden = librarySettings().words, out = new Map();
+  for (const id of wordsFiles()) { const k = hidden[id] === false ? null : trackLines(id); if (k) out.set(id, k.grade); }
+  return out;
+}
 
 // Save my progress online (backend/accounts.js): optional accounts that carry learning progress to a new phone.
 const accountsApi = accounts.routes({ dataDir: DATA_DIR, send, body, config: loadConfig, clientIp });
@@ -630,6 +670,16 @@ const server = http.createServer(async (req, res) => {
     if (parts[1] === 'tv') return await tvApi.publicRoute(req, res, parts);
     if (parts[1] === 'feedback') return await feedbackApi.publicRoute(req, res, parts);
     if (req.method === 'GET' && parts[1] === 'vyakhya' && !parts[2]) return send(res, 200, vyakhyaView());
+    // GET /api/kirtan-library?raga=&ragi=&q=&from=&offset=&limit=  (feat_kirtan_library; Library tracks need feat_library)
+    if (req.method === 'GET' && parts[1] === 'kirtan-library' && !parts[2]) {
+      const config = loadConfig();
+      if (config.feat_kirtan_library !== 'on') return send(res, 404, { error: 'The Kirtan library is turned off' });
+      const q = kirtanLib.parseQuery(url.searchParams);
+      if (q.error) return send(res, 400, { error: q.error, field: q.field });
+      const withLibrary = config.feat_library === 'on';
+      const entries = kirtanEntries({ withLibrary });
+      return sendCached(req, res, { version: version(), ...kirtanLib.view(withLibrary ? kirtanLib.markKaraoke(entries, karaokeGrades()) : entries, q.opts) });
+    }
     if (req.method === 'GET' && parts[1] === 'events' && !parts[2]) return sendCached(req, res, publicRows('events')); // gzip and ETag: the app asks again on every version change
     if (req.method === 'GET' && parts[1] === 'names' && !parts[2]) {
       const q = babyNames.parseQuery(url.searchParams);
@@ -656,6 +706,27 @@ const server = http.createServer(async (req, res) => {
       if (parts[2] === 'accounts' && req.method === 'GET') return send(res, 200, accountsApi.counts());
       if (parts[2] === 'tv-codes') return tvApi.adminRoute(req, res, parts);
       if (parts[2] === 'feedback') return await feedbackApi.adminRoute(req, res, parts, url);
+      // Kirtan library by raga and ragi, for the dashboard: what the app would list (shown list rows and every shown
+      // Library kirtan track, even while feat_library is off), counts per raga and per ragi, the live feeds still in the
+      // list (they are left out of the app), and each entry's own row for Play and Preview.
+      //   GET /api/admin/kirtan-library?raga=&ragi=&q=&from=&offset=&limit=
+      if (parts[2] === 'kirtan-library' && !parts[3] && req.method === 'GET') {
+        const q = kirtanLib.parseQuery(url.searchParams);
+        if (q.error) return send(res, 400, { error: q.error, field: q.field });
+        const entries = kirtanLib.markKaraoke(kirtanEntries({ withLibrary: true }), karaokeGrades());
+        const page = kirtanLib.query(entries, q.opts);
+        const rows = load('kirtan');
+        const config = loadConfig();
+        return send(res, 200, {
+          ...kirtanLib.counts(entries), total: page.total, offset: page.offset, limit: page.limit,
+          items: page.items.map((e) => ({ ...kirtanLib.publicEntry(e), row: e.row })),
+          from: { list: entries.filter((e) => e.from === 'list').length, library: entries.filter((e) => e.from === 'library').length },
+          via: entries.reduce((m, e) => { m[e.via || 'none'] = (m[e.via || 'none'] || 0) + 1; return m; }, {}),
+          live: rows.filter(kirtanLib.isLiveFeed).map((r) => ({ id: r.id, title: r.title, url: r.url })),
+          notShown: rows.filter((r) => !listen.isShown(r)).length,
+          featureOn: config.feat_kirtan_library === 'on', libraryOn: config.feat_library === 'on', labels: kirtanLib.LABELS, unknown: kirtanLib.UNKNOWN,
+        });
+      }
       if (parts[2] === 'library' && !parts[3]) {
         // PUT body: { kind: 'heading' | 'artist', name, value: true | false | null }, { kind: 'licence', name: <Credit>, value: note }
         // or { kind: 'words', name: <track id>, value: false (hide its word timings) | null (show) }

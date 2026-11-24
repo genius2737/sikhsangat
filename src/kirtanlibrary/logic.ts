@@ -1,0 +1,247 @@
+// Kirtan library (feat_kirtan_library): recorded kirtan by raga and by ragi, from GET /api/kirtan-library.
+// Plain TypeScript with no React Native imports, so `npm run test:kirtan-library` can load it in Node.
+// The raga table and the words in Punjabi, English and Hindi are copies of RAGAS and LABELS in backend/kirtanlibrary.js
+// (the test checks they match). Ang ranges: BaniDB /v2/raags, cross-checked with Shabad OS (see docs/KIRTAN-LIBRARY.md).
+// Nothing here downloads, stores or proxies audio: an entry either opens its source's own page or streams its own link.
+
+// The 31 ragas of Sri Guru Granth Sahib in SGGS order.
+export const RAGAS = [
+  { n: 1, id: 'sri', en: 'Sri Raag', pa: 'ਸਿਰੀ ਰਾਗੁ', hi: 'सिरी राग', start: 14, end: 93 },
+  { n: 2, id: 'majh', en: 'Majh', pa: 'ਰਾਗੁ ਮਾਝ', hi: 'राग माझ', start: 94, end: 150 },
+  { n: 3, id: 'gauri', en: 'Gauri', pa: 'ਰਾਗੁ ਗਉੜੀ', hi: 'राग गउड़ी', start: 151, end: 346 },
+  { n: 4, id: 'asa', en: 'Asa', pa: 'ਰਾਗੁ ਆਸਾ', hi: 'राग आसा', start: 347, end: 488 },
+  { n: 5, id: 'gujri', en: 'Gujri', pa: 'ਰਾਗੁ ਗੂਜਰੀ', hi: 'राग गूजरी', start: 489, end: 526 },
+  { n: 6, id: 'devgandhari', en: 'Devgandhari', pa: 'ਰਾਗੁ ਦੇਵਗੰਧਾਰੀ', hi: 'राग देवगंधारी', start: 527, end: 536 },
+  { n: 7, id: 'bihagra', en: 'Bihagra', pa: 'ਰਾਗੁ ਬਿਹਾਗੜਾ', hi: 'राग बिहागड़ा', start: 537, end: 556 },
+  { n: 8, id: 'vadhans', en: 'Vadhans', pa: 'ਰਾਗੁ ਵਡਹੰਸੁ', hi: 'राग वडहंस', start: 557, end: 594 },
+  { n: 9, id: 'sorath', en: 'Sorath', pa: 'ਰਾਗੁ ਸੋਰਠਿ', hi: 'राग सोरठि', start: 595, end: 659 },
+  { n: 10, id: 'dhanasri', en: 'Dhanasri', pa: 'ਰਾਗੁ ਧਨਾਸਰੀ', hi: 'राग धनासरी', start: 660, end: 695 },
+  { n: 11, id: 'jaitsri', en: 'Jaitsri', pa: 'ਰਾਗੁ ਜੈਤਸਰੀ', hi: 'राग जैतसरी', start: 696, end: 710 },
+  { n: 12, id: 'todi', en: 'Todi', pa: 'ਰਾਗੁ ਟੋਡੀ', hi: 'राग टोडी', start: 711, end: 718 },
+  { n: 13, id: 'bairari', en: 'Bairari', pa: 'ਰਾਗੁ ਬੈਰਾੜੀ', hi: 'राग बैराड़ी', start: 719, end: 720 },
+  { n: 14, id: 'tilang', en: 'Tilang', pa: 'ਰਾਗੁ ਤਿਲੰਗ', hi: 'राग तिलंग', start: 721, end: 727 },
+  { n: 15, id: 'suhi', en: 'Suhi', pa: 'ਰਾਗੁ ਸੂਹੀ', hi: 'राग सूही', start: 728, end: 794 },
+  { n: 16, id: 'bilaval', en: 'Bilaval', pa: 'ਰਾਗੁ ਬਿਲਾਵਲ', hi: 'राग बिलावल', start: 795, end: 858 },
+  { n: 17, id: 'gond', en: 'Gond', pa: 'ਰਾਗੁ ਗੋਂਡ', hi: 'राग गोंड', start: 859, end: 875 },
+  { n: 18, id: 'ramkali', en: 'Ramkali', pa: 'ਰਾਗੁ ਰਾਮਕਲੀ', hi: 'राग रामकली', start: 876, end: 974 },
+  { n: 19, id: 'nat-narayan', en: 'Nat Narayan', pa: 'ਰਾਗੁ ਨਟ ਨਾਰਾਇਨ', hi: 'राग नट नारायन', start: 975, end: 983 },
+  { n: 20, id: 'mali-gaura', en: 'Mali Gaura', pa: 'ਰਾਗੁ ਮਾਲੀ ਗਉੜਾ', hi: 'राग माली गउड़ा', start: 984, end: 988 },
+  { n: 21, id: 'maru', en: 'Maru', pa: 'ਰਾਗੁ ਮਾਰੂ', hi: 'राग मारू', start: 989, end: 1106 },
+  { n: 22, id: 'tukhari', en: 'Tukhari', pa: 'ਰਾਗੁ ਤੁਖਾਰੀ', hi: 'राग तुखारी', start: 1107, end: 1117 },
+  { n: 23, id: 'kedara', en: 'Kedara', pa: 'ਰਾਗੁ ਕੇਦਾਰਾ', hi: 'राग केदारा', start: 1118, end: 1124 },
+  { n: 24, id: 'bhairo', en: 'Bhairo', pa: 'ਰਾਗੁ ਭੈਰਉ', hi: 'राग भैरउ', start: 1125, end: 1167 },
+  { n: 25, id: 'basant', en: 'Basant', pa: 'ਰਾਗੁ ਬਸੰਤ', hi: 'राग बसंत', start: 1168, end: 1196 },
+  { n: 26, id: 'sarang', en: 'Sarang', pa: 'ਰਾਗੁ ਸਾਰੰਗ', hi: 'राग सारंग', start: 1197, end: 1253 },
+  { n: 27, id: 'malar', en: 'Malar', pa: 'ਰਾਗੁ ਮਲਾਰ', hi: 'राग मलार', start: 1254, end: 1293 },
+  { n: 28, id: 'kanara', en: 'Kanara', pa: 'ਰਾਗੁ ਕਾਨੜਾ', hi: 'राग कानड़ा', start: 1294, end: 1318 },
+  { n: 29, id: 'kalyan', en: 'Kalyan', pa: 'ਰਾਗੁ ਕਲਿਆਨ', hi: 'राग कलिआन', start: 1319, end: 1326 },
+  { n: 30, id: 'parbhati', en: 'Parbhati', pa: 'ਰਾਗੁ ਪ੍ਰਭਾਤੀ', hi: 'राग प्रभाती', start: 1327, end: 1351 },
+  { n: 31, id: 'jaijavanti', en: 'Jaijavanti', pa: 'ਰਾਗੁ ਜੈਜਾਵੰਤੀ', hi: 'राग जैजावंती', start: 1352, end: 1353 },
+] as const;
+export type Raga = (typeof RAGAS)[number];
+export const RAGA_BY_ID: Map<string, Raga> = new Map(RAGAS.map((r) => [r.id, r]));
+
+// Our own words, in the three languages.
+export const LABELS = {
+  en: {
+    title: 'Kirtan library',
+    byRaga: 'By raga',
+    byRagi: 'By ragi',
+    all: 'All',
+    allRagas: 'All ragas',
+    allRagis: 'All ragis',
+    unknownRaga: 'Raga not known yet',
+    search: 'Search title, ragi or raga',
+    ang: 'Ang',
+    angs: 'Angs',
+    recordings: 'recordings',
+    ragi: 'Ragi or jatha',
+    raga: 'Raga',
+    source: 'Source',
+    open: 'Open the source',
+    play: 'Play',
+    noResults: 'Nothing matches.',
+    intro: 'Recorded kirtan, by the raga of Sri Guru Granth Sahib and by ragi. Live kirtan is in Radio.',
+    more: 'Show more',
+    offline: 'You are offline. The saved list is shown.',
+    off: 'The Kirtan library is not switched on in this version of the app.',
+    error: 'The list could not be loaded. Please try again later.',
+    loading: 'Loading…',
+    opensNote: 'Opens on the source’s own website.',
+    creditNote: 'Each recording is credited to its source. We are not affiliated with them.',
+    back: 'Back',
+    karaoke: 'Karaoke',
+    karaokeOnly: 'Karaoke only',
+    karaokeNote: 'The lines light up as they are sung.',
+  },
+  pa: {
+    title: 'ਕੀਰਤਨ ਲਾਇਬ੍ਰੇਰੀ',
+    byRaga: 'ਰਾਗ ਅਨੁਸਾਰ',
+    byRagi: 'ਰਾਗੀ ਅਨੁਸਾਰ',
+    all: 'ਸਾਰੇ',
+    allRagas: 'ਸਾਰੇ ਰਾਗ',
+    allRagis: 'ਸਾਰੇ ਰਾਗੀ',
+    unknownRaga: 'ਰਾਗ ਹਾਲੇ ਪਤਾ ਨਹੀਂ',
+    search: 'ਸਿਰਲੇਖ, ਰਾਗੀ ਜਾਂ ਰਾਗ ਲੱਭੋ',
+    ang: 'ਅੰਗ',
+    angs: 'ਅੰਗ',
+    recordings: 'ਰਿਕਾਰਡਿੰਗਾਂ',
+    ragi: 'ਰਾਗੀ ਜਾਂ ਜਥਾ',
+    raga: 'ਰਾਗ',
+    source: 'ਸਰੋਤ',
+    open: 'ਸਰੋਤ ਖੋਲ੍ਹੋ',
+    play: 'ਚਲਾਓ',
+    noResults: 'ਕੁਝ ਨਹੀਂ ਮਿਲਿਆ।',
+    intro: 'ਰਿਕਾਰਡ ਕੀਤਾ ਕੀਰਤਨ, ਸ੍ਰੀ ਗੁਰੂ ਗ੍ਰੰਥ ਸਾਹਿਬ ਦੇ ਰਾਗ ਅਤੇ ਰਾਗੀ ਅਨੁਸਾਰ। ਸਿੱਧਾ ਕੀਰਤਨ ਰੇਡੀਓ ਵਿੱਚ ਹੈ।',
+    more: 'ਹੋਰ ਵੇਖੋ',
+    offline: 'ਤੁਸੀਂ ਆਫ਼ਲਾਈਨ ਹੋ। ਸੰਭਾਲੀ ਸੂਚੀ ਵਿਖਾਈ ਗਈ ਹੈ।',
+    off: 'ਇਸ ਐਪ ਵਿੱਚ ਕੀਰਤਨ ਲਾਇਬ੍ਰੇਰੀ ਹਾਲੇ ਚਾਲੂ ਨਹੀਂ ਹੈ।',
+    error: 'ਸੂਚੀ ਨਹੀਂ ਖੁੱਲ੍ਹ ਸਕੀ। ਕਿਰਪਾ ਕਰਕੇ ਬਾਅਦ ਵਿੱਚ ਫਿਰ ਕੋਸ਼ਿਸ਼ ਕਰੋ।',
+    loading: 'ਖੁੱਲ੍ਹ ਰਿਹਾ ਹੈ…',
+    opensNote: 'ਸਰੋਤ ਦੀ ਆਪਣੀ ਵੈੱਬਸਾਈਟ ਉੱਤੇ ਖੁੱਲ੍ਹਦਾ ਹੈ।',
+    creditNote: 'ਹਰ ਰਿਕਾਰਡਿੰਗ ਉਸ ਦੇ ਸਰੋਤ ਦੇ ਨਾਂ ਨਾਲ ਹੈ। ਸਾਡਾ ਉਹਨਾਂ ਨਾਲ ਕੋਈ ਸੰਬੰਧ ਨਹੀਂ।',
+    back: 'ਪਿੱਛੇ',
+    karaoke: 'ਕਰਾਓਕੇ',
+    karaokeOnly: 'ਸਿਰਫ਼ ਕਰਾਓਕੇ',
+    karaokeNote: 'ਗਾਈ ਜਾ ਰਹੀ ਪੰਗਤੀ ਨਾਲ-ਨਾਲ ਚਮਕਦੀ ਹੈ।',
+  },
+  hi: {
+    title: 'कीर्तन लाइब्रेरी',
+    byRaga: 'राग के अनुसार',
+    byRagi: 'रागी के अनुसार',
+    all: 'सभी',
+    allRagas: 'सभी राग',
+    allRagis: 'सभी रागी',
+    unknownRaga: 'राग अभी पता नहीं',
+    search: 'शीर्षक, रागी या राग खोजें',
+    ang: 'अंग',
+    angs: 'अंग',
+    recordings: 'रिकॉर्डिंग',
+    ragi: 'रागी या जत्था',
+    raga: 'राग',
+    source: 'स्रोत',
+    open: 'स्रोत खोलें',
+    play: 'चलाएँ',
+    noResults: 'कुछ नहीं मिला।',
+    intro: 'रिकॉर्ड किया गया कीर्तन, श्री गुरु ग्रंथ साहिब के राग और रागी के अनुसार। सीधा कीर्तन रेडियो में है।',
+    more: 'और देखें',
+    offline: 'आप ऑफ़लाइन हैं। सहेजी गई सूची दिखाई गई है।',
+    off: 'इस ऐप में कीर्तन लाइब्रेरी अभी चालू नहीं है।',
+    error: 'सूची नहीं खुल सकी। कृपया बाद में फिर कोशिश करें।',
+    loading: 'खुल रहा है…',
+    opensNote: 'स्रोत की अपनी वेबसाइट पर खुलता है।',
+    creditNote: 'हर रिकॉर्डिंग उसके स्रोत के नाम के साथ है। हमारा उनसे कोई संबंध नहीं।',
+    back: 'पीछे',
+    karaoke: 'कराओके',
+    karaokeOnly: 'सिर्फ़ कराओके',
+    karaokeNote: 'गाई जा रही पंक्ति साथ-साथ चमकती है।',
+  },
+} as const;
+
+export type Lang = keyof typeof LABELS;
+export const LANGS: { id: Lang; label: string }[] = [{ id: 'pa', label: 'ਪੰਜਾਬੀ' }, { id: 'en', label: 'English' }, { id: 'hi', label: 'हिन्दी' }];
+export const UNKNOWN = 'unknown';
+export const PAGE = 50;
+
+// One entry as GET /api/kirtan-library sends it (backend/kirtanlibrary.js publicEntry).
+export type KirtanEntry = {
+  id: string; from: 'list' | 'library'; title: string; gurmukhi?: string; ragi: string; ragiGurmukhi?: string;
+  raga: string; via: '' | 'owner' | 'ang' | 'title'; ang?: number; shabadId?: number; source: string; credit: string;
+  url: string; opens: 'official page' | 'in-app player'; audio?: string; trackId?: string; album?: string;
+  // 'A' or 'B': a Library track with graded kirtan line timings; it plays with its lines lit (the existing karaoke view).
+  karaoke?: 'A' | 'B';
+};
+export type RagaCount = { id: string; n: number; en: string; pa: string; hi: string; start: number; end: number; count: number };
+export type RagiCount = { name: string; gurmukhi: string; count: number; ragas: number };
+export type KirtanPage = { ragas: RagaCount[]; unknownRaga: number; karaoke: number; ragis: RagiCount[]; total: number; offset: number; limit: number; items: KirtanEntry[] };
+
+const str = (v: unknown) => (typeof v === 'string' ? v.trim() : '');
+const num = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? v : undefined);
+const isHttps = (u: string) => /^https:\/\/\S+$/i.test(u);
+
+// The answer cleaned: unknown fields dropped, entries without a title or an https link left out.
+export function cleanPage(raw: unknown): KirtanPage | null {
+  if (!raw || typeof raw !== 'object') return null;
+  const r = raw as Record<string, unknown>;
+  const items: KirtanEntry[] = [];
+  for (const x of Array.isArray(r.items) ? r.items : []) {
+    if (!x || typeof x !== 'object') continue;
+    const e = x as Record<string, unknown>;
+    const url = str(e.url), title = str(e.title);
+    if (!title || !isHttps(url)) continue;
+    const audio = str(e.audio);
+    items.push({
+      id: str(e.id), from: e.from === 'library' ? 'library' : 'list', title, ragi: str(e.ragi), raga: RAGA_BY_ID.has(str(e.raga)) ? str(e.raga) : '',
+      via: (['owner', 'ang', 'title'] as const).find((v) => v === e.via) ?? '', source: str(e.source), credit: str(e.credit), url,
+      opens: e.opens === 'official page' ? 'official page' : 'in-app player',
+      ...(str(e.gurmukhi) ? { gurmukhi: str(e.gurmukhi) } : {}), ...(str(e.ragiGurmukhi) ? { ragiGurmukhi: str(e.ragiGurmukhi) } : {}),
+      ...(num(e.ang) ? { ang: num(e.ang) } : {}), ...(num(e.shabadId) ? { shabadId: num(e.shabadId) } : {}),
+      ...(isHttps(audio) ? { audio } : {}), ...(str(e.trackId) ? { trackId: str(e.trackId) } : {}), ...(str(e.album) ? { album: str(e.album) } : {}),
+      ...(e.from === 'library' && str(e.trackId) && (e.karaoke === 'A' || e.karaoke === 'B') ? { karaoke: e.karaoke as 'A' | 'B' } : {}),
+    });
+  }
+  const counts = new Map((Array.isArray(r.ragas) ? r.ragas : []).map((x: any) => [str(x && x.id), Number(x && x.count) || 0]));
+  const ragis = (Array.isArray(r.ragis) ? r.ragis : []).filter((x: any) => x && typeof x === 'object')
+    .map((x: any) => ({ name: str(x.name), gurmukhi: str(x.gurmukhi), count: Number(x.count) || 0, ragas: Number(x.ragas) || 0 }));
+  return {
+    ragas: RAGAS.map((g) => ({ ...g, count: counts.get(g.id) ?? 0 })), unknownRaga: Number(r.unknownRaga) || 0, karaoke: Number(r.karaoke) || 0, ragis,
+    total: Number(r.total) || 0, offset: Number(r.offset) || 0, limit: Number(r.limit) || PAGE, items,
+  };
+}
+
+// The address of one page: GET /api/kirtan-library?raga=&ragi=&q=&karaoke=1&offset=&limit=
+export function pageUrl(base: string, f: { raga?: string; ragi?: string; q?: string; karaoke?: boolean; offset?: number }, version = 0) {
+  const p = new URLSearchParams();
+  if (f.raga) p.set('raga', f.raga);
+  if (f.ragi) p.set('ragi', f.ragi);
+  if (f.karaoke) p.set('karaoke', '1');
+  if (f.q && f.q.trim()) p.set('q', f.q.trim());
+  if (f.offset) p.set('offset', String(f.offset));
+  p.set('limit', String(PAGE));
+  p.set('v', String(version));
+  return `${base}/api/kirtan-library?${p.toString()}`;
+}
+
+// Words in the chosen language. Raga names: the language's own script (Gurmukhi, Devanagari or roman).
+export const t = (lang: Lang) => LABELS[lang] ?? LABELS.en;
+export function ragaName(id: string, lang: Lang) {
+  const r = RAGA_BY_ID.get(id);
+  if (!r) return t(lang).unknownRaga;
+  return lang === 'pa' ? r.pa : lang === 'hi' ? r.hi : r.en;
+}
+// "Ang 347–488" in the chosen language.
+export const angRange = (r: { start: number; end: number }, lang: Lang) => `${t(lang).angs} ${r.start}${r.end !== r.start ? `–${r.end}` : ''}`;
+export const ragiName = (e: { ragi: string; ragiGurmukhi?: string }, lang: Lang) => (lang === 'pa' && e.ragiGurmukhi ? e.ragiGurmukhi : e.ragi);
+
+// The line under an entry's title: ragi, raga with the Ang, and the credit (always shown).
+export function entryDetail(e: KirtanEntry, lang: Lang) {
+  const L = t(lang);
+  const raga = e.raga ? `${ragaName(e.raga, lang)}${e.ang ? ` · ${L.ang} ${e.ang}` : ''}` : '';
+  return [ragiName(e, lang), raga, e.credit || e.source].filter(Boolean).join(' · ');
+}
+// What a tap does: a direct link the phone may stream (a Library track, or a stream the owner has written permission
+// for) plays in the app's player; everything else opens the source's own page in the browser.
+export const tapAction = (e: KirtanEntry): 'play' | 'open' => (e.opens === 'in-app player' && e.audio ? 'play' : 'open');
+
+// Karaoke: a Library track with kirtan line timings graded A or B. Its badge plays the track and opens the Library's
+// player card, where the existing karaoke view (src/library/KirtanLines.tsx) lights each line as it is sung.
+export const hasKaraoke = (e: KirtanEntry) => e.from === 'library' && !!e.trackId && !!e.audio && (e.karaoke === 'A' || e.karaoke === 'B');
+export const KARAOKE_ROUTE = '/library';
+
+// The player's item for an entry that plays. The link is the source's own (streamed, never downloaded or stored).
+export function toPlayerItem(e: KirtanEntry) {
+  const library = e.from === 'library' && !!e.trackId;
+  return {
+    key: library ? `library:${e.trackId}` : `kirtan:${e.id}`, id: library ? String(e.trackId) : e.id, kind: (library ? 'library' : 'kirtan') as 'library' | 'kirtan',
+    title: e.title, artist: e.ragi, theme: e.raga ? ragaName(e.raga, 'en') : '', note: '', url: String(e.audio || ''), license: '',
+    page: e.url, credit: e.credit, ...(e.ragiGurmukhi ? { artistGurmukhi: e.ragiGurmukhi } : {}),
+  };
+}
+
+// Groups for the "By raga" list: every raga in SGGS order with its count, then "not known yet" when there are any.
+export function ragaGroups(page: KirtanPage | null, lang: Lang) {
+  if (!page) return [];
+  const out = page.ragas.map((r) => ({ id: r.id, title: ragaName(r.id, lang), detail: angRange(r, lang), count: r.count, n: r.n }));
+  if (page.unknownRaga) out.push({ id: UNKNOWN, title: t(lang).unknownRaga, detail: '', count: page.unknownRaga, n: 99 });
+  return out;
+}

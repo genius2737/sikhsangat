@@ -1,0 +1,95 @@
+// Tests for the Kirtan library screen's logic (src/kirtanlibrary/logic.ts). Run: npm run test:kirtan-library
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { KARAOKE_ROUTE, LABELS, LANGS, RAGAS, UNKNOWN, angRange, cleanPage, entryDetail, hasKaraoke, pageUrl, ragaGroups, ragaName, ragiName, tapAction, toPlayerItem } from './logic.ts';
+
+let n = 0;
+const test = (name, fn) => { fn(); n++; console.log('ok  :', name); };
+
+const raw = {
+  ragas: [{ id: 'asa', count: 2 }, { id: 'gauri', count: 1 }], unknownRaga: 3,
+  ragis: [{ name: 'Ragi A', gurmukhi: 'ਰਾਗੀ ਏ', count: 3, ragas: 2 }, { name: '', gurmukhi: '', count: 1, ragas: 0 }, null],
+  total: 60, offset: 0, limit: 50,
+  items: [
+    { id: 'library:t1', from: 'library', title: 'Asa shabad', ragi: 'Ragi A', ragiGurmukhi: 'ਰਾਗੀ ਏ', raga: 'asa', via: 'ang', ang: 360, shabadId: 1500, source: 'SikhLive.com', credit: 'Source: SikhLive.com', url: 'https://sikhlive.com/t1.htm', opens: 'in-app player', audio: 'https://sikhlive.com/t1.mp3', trackId: 't1' },
+    { id: 'list:arch', from: 'list', title: 'SGPC Kirtan portal', ragi: 'Hazoori ragis', raga: '', via: '', source: 'SGPC', credit: 'SGPC', url: 'https://kirtan.sgpc.net/', opens: 'official page' },
+    { id: 'list:bad', from: 'list', title: 'Not https', url: 'http://example.org/', opens: 'official page' },
+    { id: 'list:nameless', from: 'list', title: '', url: 'https://example.org/' },
+    { id: 'list:odd', from: 'list', title: 'Odd raga', raga: 'yaman', url: 'https://example.org/o', audio: 'ftp://x', opens: 'in-app player' },
+    'junk',
+  ],
+};
+
+test('the answer is cleaned: every raga in SGGS order with its count, bad entries left out', () => {
+  const p = cleanPage(raw);
+  assert.equal(p.ragas.length, 31);
+  assert.deepEqual(p.ragas.filter((r) => r.count).map((r) => [r.id, r.count]), [['gauri', 1], ['asa', 2]]);
+  assert.deepEqual(p.items.map((x) => x.id), ['library:t1', 'list:arch', 'list:odd']);
+  assert.equal(p.items[2].raga, '', 'an unknown raga id is dropped');
+  assert.equal(p.items[2].audio, undefined, 'only an https link may play');
+  assert.equal(p.ragis.length, 2);
+  assert.equal(cleanPage(null), null); assert.equal(cleanPage('x'), null);
+});
+test('the page address carries the filters and the content version', () => {
+  assert.equal(pageUrl('https://s.example', { raga: 'asa', ragi: 'Ragi A', q: '  x ', offset: 50 }, 7), 'https://s.example/api/kirtan-library?raga=asa&ragi=Ragi+A&q=x&offset=50&limit=50&v=7');
+  assert.equal(pageUrl('https://s.example', {}), 'https://s.example/api/kirtan-library?limit=50&v=0');
+});
+test('names and lines in Punjabi, English and Hindi', () => {
+  assert.deepEqual(LANGS.map((l) => l.id), ['pa', 'en', 'hi']);
+  assert.equal(ragaName('asa', 'pa'), 'ਰਾਗੁ ਆਸਾ'); assert.equal(ragaName('asa', 'hi'), 'राग आसा'); assert.equal(ragaName('asa', 'en'), 'Asa');
+  assert.equal(ragaName(UNKNOWN, 'en'), LABELS.en.unknownRaga);
+  assert.equal(angRange(RAGAS[3], 'en'), 'Angs 347–488'); assert.equal(angRange(RAGAS[30], 'pa'), 'ਅੰਗ 1352–1353');
+  const p = cleanPage(raw);
+  assert.equal(entryDetail(p.items[0], 'en'), 'Ragi A · Asa · Ang 360 · Source: SikhLive.com');
+  assert.equal(entryDetail(p.items[0], 'pa'), 'ਰਾਗੀ ਏ · ਰਾਗੁ ਆਸਾ · ਅੰਗ 360 · Source: SikhLive.com');
+  assert.equal(entryDetail(p.items[1], 'hi'), 'Hazoori ragis · SGPC', 'the credit is always shown');
+  assert.equal(ragiName({ ragi: 'A' }, 'pa'), 'A', 'roman when there is no Gurmukhi spelling');
+});
+test('a tap plays a Library track or a licensed stream from its own link, and opens every other source\'s own page', () => {
+  const p = cleanPage(raw);
+  assert.equal(tapAction(p.items[0]), 'play');
+  assert.equal(tapAction(p.items[1]), 'open');
+  assert.equal(tapAction(p.items[2]), 'open', 'no https audio link: open the page');
+  const it = toPlayerItem(p.items[0]);
+  assert.deepEqual([it.key, it.kind, it.url, it.page, it.credit], ['library:t1', 'library', 'https://sikhlive.com/t1.mp3', 'https://sikhlive.com/t1.htm', 'Source: SikhLive.com'], 'the same key as the Library, so it is one track in the player');
+});
+test('"By raga": the 31 ragas in order with their Ang ranges, then "not known yet"', () => {
+  const g = ragaGroups(cleanPage(raw), 'en');
+  assert.equal(g.length, 32);
+  assert.deepEqual(g.slice(0, 2).map((x) => [x.id, x.detail]), [['sri', 'Angs 14–93'], ['majh', 'Angs 94–150']]);
+  assert.deepEqual([g[31].id, g[31].count], [UNKNOWN, 3]);
+  assert.deepEqual(ragaGroups(null, 'en'), []);
+});
+test('the screen: off by default, no live feeds, nothing downloaded or looped, 44px touch targets', () => {
+  const screen = readFileSync(new URL('../../app/kirtan-library.tsx', import.meta.url), 'utf8');
+  const content = readFileSync(new URL('../content.tsx', import.meta.url), 'utf8');
+  assert.match(content, /feat_kirtan_library: 'off'/);
+  assert.match(screen, /on\('kirtan_library'\)/);
+  assert.match(screen, /MIN_TOUCH/);
+  assert.doesNotMatch(screen, /downloadAsync|FileSystem|isLooping|autoplay/i);
+  const more = readFileSync(new URL('../../app/(tabs)/more.tsx', import.meta.url), 'utf8');
+  assert.match(more, /on\('kirtan_library'\) && API_URL \? <FeatureCard[^>]*href="\/kirtan-library"/);
+});
+
+test('karaoke: the badge only on Library tracks graded A or B; it plays the track and opens the existing karaoke view', () => {
+  const page = cleanPage({ karaoke: 2, items: [
+    { id: 'library:k1', from: 'library', title: 'Sung', url: 'https://sikhlive.com/k1.htm', audio: 'https://sikhlive.com/k1.mp3', trackId: 'k1', opens: 'in-app player', karaoke: 'A' },
+    { id: 'library:k2', from: 'library', title: 'Graded C', url: 'https://sikhlive.com/k2.htm', audio: 'https://sikhlive.com/k2.mp3', trackId: 'k2', opens: 'in-app player', karaoke: 'C' },
+    { id: 'list:k3', from: 'list', title: 'List row', url: 'https://example.org/k3', opens: 'official page', karaoke: 'A' },
+  ] });
+  assert.equal(page.karaoke, 2);
+  assert.deepEqual(page.items.map((e) => e.karaoke ?? ''), ['A', '', ''], 'grade C and list rows: no badge');
+  assert.deepEqual(page.items.map(hasKaraoke), [true, false, false]);
+  const it = toPlayerItem(page.items[0]);
+  assert.ok(it.kind === 'library' && it.id === 'k1', 'plays as a Library track, so KirtanLines loads its lines');
+  assert.equal(KARAOKE_ROUTE, '/library', 'the Library player card is the karaoke view');
+  assert.equal(cleanPage({ items: [] }).karaoke, 0);
+  assert.match(pageUrl('https://x', { karaoke: true }), /[?&]karaoke=1(&|$)/);
+  assert.doesNotMatch(pageUrl('https://x', {}), /karaoke/);
+  const screen = readFileSync(new URL('../../app/kirtan-library.tsx', import.meta.url), 'utf8');
+  assert.match(screen, /hasKaraoke\(e\)/); assert.match(screen, /router\.navigate\(KARAOKE_ROUTE\)/); assert.match(screen, /karaokeOnly/);
+  const layout = readFileSync(new URL('../library/components.tsx', import.meta.url), 'utf8');
+  assert.match(layout, /item\?\.kind === 'library' \? <NowPlaying \/>/, 'the Library screens show the player card with the kirtan lines');
+});
+
+console.log(`\n${n} kirtan library screen tests passed`);

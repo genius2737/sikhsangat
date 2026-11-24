@@ -34,11 +34,13 @@ test('rows set to open the official page are links, never audio; hidden and need
   assert.equal(links.length, radio.length);
   assert.equal(new Set(links.map((l) => l.url)).size, links.length, 'each source once');
   const k = linkItems('kirtan', kirtanSeed);
-  assert.deepEqual(k.map((l) => l.url), ['https://www.youtube.com/c/SGPCAmritsar-official', 'https://kirtan.sgpc.net/']);
-  assert.match(linkSubtitle(k[0]), /SGPC.*Opens youtube\.com/);
+  assert.equal(k.length, kirtanSeed.length);
+  assert.equal(k[0].url, 'https://kirtan.sgpc.net/');
+  assert.ok(!k.some((l) => /youtube\.com|live-kirtan/.test(l.url)), 'live feeds are Radio stations, not Kirtan library rows');
+  assert.match(linkSubtitle(k[0]), /SGPC.*Opens kirtan\.sgpc\.net/);
   assert.ok(links.find((l) => l.amritvela), 'the Amritvela row is marked, so it opens the Amritvela screen');
   const dup = [...kirtanSeed, { ...kirtanSeed[0], id: 'again' }, { ...kirtanSeed[1], status: 'hidden', id: 'h', title: 'Hidden one', url: 'https://example.org/h' }];
-  assert.equal(linkItems('kirtan', dup).length, 2);
+  assert.equal(linkItems('kirtan', dup).length, kirtanSeed.length, 'a repeated row shows once and a hidden one not at all');
   assert.deepEqual(toItems('kirtan', [{ id: 'x', title: 'Hidden', url: 'https://example.org/x.mp3', status: 'hidden' }]), []);
   assert.deepEqual(linkItems('kirtan', [{ id: 'y', title: 'Stream', url: 'https://example.org/y.mp3' }]), [], 'a licensed stream stays a player item');
 });

@@ -3,12 +3,18 @@
 //
 // The starter rows are links to each source's own page or official player (SikhNet radio, SGPC, Amritvela Trust), with
 // the source credited. We are a mediator: no audio is downloaded, stored, copied or proxied by our server. Every row
-// says "owner to ask" in its permission note until the owner has written permission. See docs/LISTEN-SOURCES.md.
+// says "owner to ask" in its permission note until the owner has written permission. See docs/LISTEN-SOURCES.md and,
+// for the Kirtan library by raga and ragi, docs/KIRTAN-LIBRARY.md.
+
+const K = require('./kirtanlibrary');
 
 const STATUS = ['shown', 'needs review', 'hidden'];
 const OPENS = ['official page', 'in-app player'];
 const RADIO_KINDS = ['SikhNet channel', 'Live Gurdwara channel', 'Official Gurbani radio', 'Amritvela', 'Other'];
-const KIRTAN_KINDS = ['Official live kirtan', 'Official kirtan archive', 'Recording', 'Other'];
+// No live kind: live feeds (SGPC live kirtan, Golden Temple live, any live stream) belong in Radio stations only
+// (backend/kirtanlibrary.js isLiveFeed). The Kirtan library is the recorded collection.
+const KIRTAN_KINDS = ['Official kirtan archive', 'Ragi or jatha page', 'Playlist', 'Recording', 'Other'];
+const RAGA_OPTIONS = K.RAGAS.map((r) => r.en);
 const OWNER_TO_ASK = 'owner to ask';
 
 const LICENSE_HINT = 'Only licensed audio may be added. Note who gave permission and how (e.g. "Written permission from the station, 2026-10"). Never copy streams or files from other apps.';
@@ -35,12 +41,24 @@ const RADIO_FIELDS = [
   ...COMMON,
 ];
 
+const RAGA_HINT = 'The raga of the Shabad in Sri Guru Granth Sahib (31 ragas, in SGGS order). Leave blank for an archive of many ragas. With an Ang and no raga, the raga is taken from the Ang.';
+const ANG_HINT = 'One Ang (e.g. 847) or a range (e.g. 847-848) of Sri Guru Granth Sahib.';
+function angCheck(v) {
+  const m = /^(\d{1,4})(?:\s*[-–]\s*(\d{1,4}))?$/.exec(v);
+  if (!m) return 'Ang must be a number (e.g. 847) or a range (e.g. 847-848)';
+  const a = Number(m[1]), b = m[2] ? Number(m[2]) : a;
+  return a >= 1 && b <= 1430 && a <= b ? '' : 'Ang must be from 1 to 1430, the lower one first';
+}
 const KIRTAN_FIELDS = [
-  { key: 'title', label: 'Title', type: 'text', required: true },
+  { key: 'title', label: 'Shabad or title', type: 'text', required: true },
   { key: 'title_gurmukhi', label: 'Title in Gurmukhi (where it exists)', type: 'text', check: gurmukhi },
-  { key: 'kind', label: 'Kind', type: 'select', options: KIRTAN_KINDS },
+  { key: 'kind', label: 'Kind (live feeds go in Radio stations, not here)', type: 'select', options: KIRTAN_KINDS },
+  { key: 'raga', label: 'Raga', type: 'select', options: RAGA_OPTIONS, hint: RAGA_HINT },
+  { key: 'artist', label: 'Ragi or jatha', type: 'text' },
+  { key: 'ang', label: 'Ang (Sri Guru Granth Sahib)', type: 'text', check: angCheck, hint: ANG_HINT },
+  { key: 'shabad_id', label: 'Shabad number (BaniDB, optional)', type: 'text', check: (v) => (/^\d{1,6}$/.test(v) ? '' : 'Shabad number must be digits only') },
+  { key: 'source', label: 'Source (who publishes it, e.g. SGPC, SikhNet)', type: 'text' },
   { key: 'theme', label: 'Theme', type: 'text' },
-  { key: 'artist', label: 'Artist', type: 'text' },
   { key: 'url', label: 'Official page or audio URL (audio must be licensed to you)', type: 'url', required: true },
   ...COMMON,
 ];
@@ -61,7 +79,9 @@ function publicRow(r) {
   }
   return out;
 }
-const publicView = (rows) => (Array.isArray(rows) ? rows.filter(isShown).map(publicRow) : []);
+// which: 'radio' or 'kirtan'. The Kirtan library never hands out a live feed: a live row the owner edited before the
+// move stays in the dashboard with a warning, but the app gets live feeds from Radio stations only.
+const publicView = (rows, which) => (Array.isArray(rows) ? rows.filter((r) => isShown(r) && !(which === 'kirtan' && K.isLiveFeed(r))).map(publicRow) : []);
 
 // Same station or recording: the same link (ignoring the scheme, "www.", case and a trailing slash) or the same name.
 const urlKey = (u) => s(u).toLowerCase().replace(/^https?:\/\//, '').replace(/^www\./, '').replace(/[/#?]+$/, '');
@@ -81,8 +101,10 @@ function fingerprint(r) {
 //   - a row the owner edited (or added by hand under the same id) is never changed;
 //   - a row the seed added once and the owner deleted is not added back;
 //   - a starter row whose link or name the owner already has is skipped (no duplicates);
-//   - stored rows keep their order (the owner's order); new rows go at the end.
-// Returns { rows, added, updated, kept, applied }. The inputs are not changed.
+//   - stored rows keep their order (the owner's order); new rows go at the end;
+//   - a row the seed wrote that has since left the starter list (the live feeds moved from Kirtan library to Radio
+//     stations) is taken out, but only when nobody touched it: a row the owner edited stays.
+// Returns { rows, added, updated, kept, removed, applied }. The inputs are not changed.
 function mergeSeed(stored, seed, applied = {}) {
   const done = { ...(applied && typeof applied === 'object' && !Array.isArray(applied) ? applied : {}) };
   const rows = Array.isArray(stored) ? stored.slice() : [];
@@ -111,7 +133,15 @@ function mergeSeed(stored, seed, applied = {}) {
     done[row.id] = fp;
     added++;
   }
-  return { rows, added, updated, kept, applied: done };
+  const inSeed = new Set((Array.isArray(seed) ? seed : []).map((r) => r && s(r.id)).filter(Boolean));
+  let removed = 0;
+  const left = rows.filter((r) => {
+    const id = s(r && r.id);
+    if (!id || inSeed.has(id) || !done[id] || done[id] !== fingerprint(r)) return true;
+    removed++;
+    return false;
+  });
+  return { rows: left, added, updated, kept, removed, applied: done };
 }
 const sameCheck = (a, b) => s(a.checked) === s(b.checked) && s(a.checkedOn) === s(b.checkedOn);
 
@@ -138,6 +168,9 @@ function problems(rows, which) {
     for (const k of ['kind', 'credit', 'status', 'checked', 'checkedOn']) if (!s(r[k])) out.push(`${who}: no ${k}`);
     if (r.checkedOn && !/^\d{4}-\d{2}-\d{2}$/.test(r.checkedOn)) out.push(`${who}: checkedOn must be YYYY-MM-DD`);
     if (/\.(mp3|m4a|aac|ogg|opus|wav|m3u8?|pls)(\?|$)/i.test(s(r.url))) out.push(`${who}: a starter row links a page, never an audio file or stream`);
+    if (which !== 'radio' && K.isLiveFeed(r)) out.push(`${who}: a live feed belongs in Radio stations, not the Kirtan library`);
+    if (which !== 'radio' && !s(r.source)) out.push(`${who}: no source`);
+    if (which !== 'radio' && !s(r.artist)) out.push(`${who}: no ragi or jatha (say who, e.g. "Hazoori ragis, Sri Harmandir Sahib" or "Many ragis")`);
     const u = urlKey(r.url), n = nameKey(titleOf(r));
     if (urls.has(u)) out.push(`${who}: same link as ${urls.get(u)}`);
     if (names.has(n)) out.push(`${who}: same name as ${names.get(n)}`);
@@ -154,4 +187,4 @@ function applyCheck(row, result, day) {
   return { ...row, checked, checkedOn: day, ...(dead ? { status: 'needs review' } : {}) };
 }
 
-module.exports = { STATUS, OPENS, RADIO_KINDS, KIRTAN_KINDS, OWNER_TO_ASK, RADIO_FIELDS, KIRTAN_FIELDS, isShown, publicView, urlKey, nameKey, fingerprint, mergeSeed, problems, applyCheck };
+module.exports = { STATUS, OPENS, RADIO_KINDS, KIRTAN_KINDS, RAGA_OPTIONS, OWNER_TO_ASK, RADIO_FIELDS, KIRTAN_FIELDS, isShown, publicView, urlKey, nameKey, fingerprint, mergeSeed, problems, applyCheck };

@@ -1,0 +1,123 @@
+# Kirtan library by raga and by ragi
+
+The Kirtan library is the recorded kirtan collection, browsable by **raga** (the 31 ragas of Sri Guru Granth Sahib, in SGGS order, with their Ang ranges) and by **ragi or jatha**, with search and labels in Punjabi, English and Hindi.
+
+- Switch: `feat_kirtan_library`, value `on` or `off` (a string), **off by default** (not in `MVP_ON`).
+- App: More → **Kirtan library** (`app/kirtan-library.tsx`). It needs a server (`EXPO_PUBLIC_API_URL`).
+- Dashboard: **Kirtan library by raga** (grouped view, counts, Play, Preview) and **Kirtan library** (the list itself: add, edit, hide, reorder).
+- Code: `backend/kirtanlibrary.js` (ragas, linking, live-feed rule, filters), `backend/listenseed.js` (the list's fields and seed), `src/kirtanlibrary/` (the app).
+
+## Live feeds belong in Radio stations only
+
+SGPC live kirtan, Golden Temple live, and any other live stream are **Radio stations**, never Kirtan library rows. The Kirtan library is for recordings and archives.
+
+- The SGPC YouTube channel row (`sgpc-youtube-live`) moved from the Kirtan library starter list to Radio stations. Its kind is Official Gurbani radio, so it shows in the SGPC group of the Radio screen, and the note says it opens on YouTube.
+- `npm run seed:kirtan` takes the old row out of a server's Kirtan library, but only if the seed wrote it and nobody edited it since. `npm run seed:radio` adds it to Radio stations once. The same link or name is never added twice.
+- A live row the owner edited is kept. The seed prints a warning, the dashboard view shows a notice, and the app never gets the row from the Kirtan library.
+- The dashboard refuses to save a live feed in the Kirtan library ("belongs in Radio stations"). The starter-list check refuses one too. The Kirtan kinds no longer include "Official live kirtan".
+- `isLiveFeed` decides what counts as live: a live kind; a title such as "live kirtan", "live stream", "live from" or ਸਿੱਧਾ ਪ੍ਰਸਾਰਣ; or a link to an SGPC live-kirtan page, the SGPC YouTube channel, a SikhNet radio channel, a YouTube `live_stream` link, or an `.m3u`/`.pls` stream. A *recording* of a live darbar is not a feed.
+
+## Sources checked (2026-11-20)
+
+| Source | What it gave | Notes |
+| --- | --- | --- |
+| BaniDB API `GET /v2/raags` | The 31 ragas with Gurmukhi names and Ang ranges (raag ids 5 to 35) | Two of its own numbers disagree with its labels: Maaroo's Start is 889 (Ang 889 is Raamkalee; the label and the Angs say 989), and Jaijaavantee's End is 1429. `GET /v2/angs/1353/G` and `/1359/G` show Jaijavanti ends on Ang 1353, where Salok Sehskritee begins. The table follows the Angs. Bhairo is written ਰਾਗੁ ਭੈਰਉ (BaniDB has ੳ and a double space). |
+| Shabad OS database (`collections/sections`) | The same 31 raag sections plus Raagmala | Names cross-checked only. Its descriptions are not copied. |
+| Library (`backend/library.js`, DATA_DIR/library.json) | 4,779 tracks, 3,208 under *Kirtan and Shabads*; `artist` (with the dashboard's artist credits), `album`, `title` | The Library has no raga or tag field, so the raga comes from the Pothi or the title (see below). |
+| Kirtan Pothi (DATA_DIR/pothi.json) | Shabad → attached Library tracks, with the Shabad's Ang (source G) | Only *attached* tracks count. Suggestions waiting for review are never used. |
+| kirtan.sgpc.net (SGPC) | Kirtan portal, Ragi Wise Recordings (`cards.php`), Date Wise Recordings (`date_wise.php`), Puratan Kirtan (`puratan.php`) | No raga-wise page. |
+| play.sikhnet.com (SikhNet) | Artist directory (`/browse/artist-directory`), artist pages, the "Dhur ki Bani in Raag Keertan" and "Yesteryear classics" playlists | No raga browse page. Only three artist pages were read in full, so only those three were added. |
+| gurbani.org | A text site about understanding Gurbani | No kirtan audio, so nothing was added. |
+
+Pages were opened for link checking only. No text, image or audio was copied from them. Every starter link answered HTTP 200 on 2026-11-20 (`npm run check:listen-links` re-checks them).
+
+## How an entry gets its raga
+
+Most certain first:
+
+1. **Set in the list** (`via: owner`): the row's **Raga** field (one of the 31).
+2. **From the Ang** (`via: ang`): a list row's **Ang**, or, for a Library track, the Ang of the Sri Guru Granth Sahib Shabad it is attached to in the Kirtan Pothi. The raga is the one whose Ang range holds that Ang. Angs 1–13 (Nitnem banis) and 1354 onwards (Salok Sehskritee and the closing banis) are in no raga.
+3. **From the recording's own title** (`via: title`), and only when the title names exactly one of the 31 ragas: "(Raag Bilaval, Teen Taal)", "(Raag Maajh Mahalla 2)", "Sri Raag", "(Gori Mohalla 5 Ang 201)", "SGGS Page 603". Common spellings are known, as are the SGGS forms of a raga (Gauri Bairagan, Asa Kafi, Basant Hindol, …). The album is used only when the title names no raag.
+
+The title is **not** used when it names a raag outside the 31 ("Raag Maaru Bihag", "Sarang Shudh", "Basant Purvi Ang", "Anand Vardhans"), two different ragas ("Raga Jaitsri … Raga Kalyan"), or a raga name and an Ang that disagree ("Vadhans Mohalla 5 Ang 978"). Nothing is guessed. Everything else is listed under **Raga not known yet**.
+
+On the current Library this links 120 kirtan tracks: 57 through the Pothi's Angs and 63 through their titles, with no disagreement between the two. Attaching more tracks to Shabads in **Kirtan Pothi tracks** (or `npm run seed:pothi`) fills the ragas further.
+
+## Fields of a Kirtan library row
+
+| Field | What it holds |
+| --- | --- |
+| `title` | Shabad or title (required) |
+| `title_gurmukhi` | Gurmukhi title, where one exists |
+| `kind` | Official kirtan archive, Ragi or jatha page, Playlist, Recording, Other (no live kind) |
+| `raga` | One of the 31 ragas (roman name), or blank for an archive of many ragas |
+| `artist` | Ragi or jatha |
+| `ang` | One Ang (847) or a range (847-848), 1–1430 |
+| `shabad_id` | BaniDB Shabad number (optional) |
+| `source` | Who publishes it (SGPC, SikhNet, …) |
+| `url` | Official page, or an audio link the owner has written permission for |
+| `credit` | Shown in the app |
+| `opens`, `status`, `license`, `checked`, `checkedOn` | As for every Listen list (`docs/LISTEN-SOURCES.md`) |
+
+## Starter rows (10), `npm run seed:kirtan`
+
+| Row | Kind | Ragi or jatha | Source | Link |
+| --- | --- | --- | --- | --- |
+| SGPC Kirtan portal | Official kirtan archive | Hazoori ragis, Sri Harmandir Sahib | SGPC | https://kirtan.sgpc.net/ |
+| SGPC kirtan recordings by ragi | Official kirtan archive | Hazoori ragis, Sri Harmandir Sahib | SGPC | https://kirtan.sgpc.net/cards.php |
+| SGPC kirtan recordings by date | Official kirtan archive | Hazoori ragis, Sri Harmandir Sahib | SGPC | https://kirtan.sgpc.net/date_wise.php |
+| SGPC Puratan Kirtan | Official kirtan archive | Many ragis | SGPC | https://kirtan.sgpc.net/puratan.php |
+| SikhNet Play: ragis and jathas | Official kirtan archive | Many ragis | SikhNet | https://play.sikhnet.com/browse/artist-directory |
+| Dhur ki Bani in Raag Keertan | Playlist | Many ragis | SikhNet | https://play.sikhnet.com/playlist/dhur-ki-bani-raag-keertan |
+| Yesteryear classics | Playlist | Many ragis | SikhNet | https://play.sikhnet.com/playlist/yesteryear-classics-honor-guru-nanak-dev-ji |
+| Bhai Bakhshish Singh (Hazoori Ragi) | Ragi or jatha page | Bhai Bakhshish Singh (Hazoori Ragi) | SikhNet | https://play.sikhnet.com/artist/bhai-bakhshish-singh-hazoori-ragi |
+| Bhai Balbir Singh | Ragi or jatha page | Bhai Balbir Singh | SikhNet | https://play.sikhnet.com/artist/bhai-balbir-singh |
+| Bhai Arvinderjit Singh | Ragi or jatha page | Bhai Arvinderjit Singh | SikhNet | https://play.sikhnet.com/artist/bhai-arvinderjit-singh |
+
+None of these is one raga, so their raga is blank. The raga groups fill from the Library and from rows the owner adds with a raga or an Ang. Every row opens the source's own page, and its permission note says **owner to ask**.
+
+The seed is idempotent and never overwrites owner edits (`mergeSeed`). Rows the owner edited, hid, reordered or deleted are never changed or brought back. A starter row whose link or name is already in the list is skipped. Untouched starter rows are refreshed when the starter list changes, and taken out when they leave it (only if untouched).
+
+## Audio: link or official player only
+
+No audio is downloaded, stored or proxied by our server or the app.
+
+- List rows open the source's own page (`opens: official page`). Only a row set to `in-app player`, for a stream the owner has **written permission** to play, plays in the app.
+- Library tracks stream straight from their own sikhlive.com link, as in the Library (the owner holds SikhLive.com's permission). They show only while `feat_library` is on too.
+- Credit is on every row. Permissions are the owner's job: the `license` note says "owner to ask" until permission is in writing.
+- Nothing autoplays or loops. Gurbani is not used as decoration, as game items or as looping affirmations.
+
+## Karaoke
+
+A Library track whose kirtan line timings are graded **A or B** (and `deployable: yes`) shows a **Karaoke** badge. A **Karaoke only** filter (with its count) sits next to By raga and By ragi.
+
+- The timings are the same files `scripts/kirtan-sync/deploy-kirtan.cjs` copies to `DATA_DIR/wordsync/<id>.json`. The server lists exactly the tracks `GET /api/library/track/:id/lines` serves: graded A or B, deployable, and not hidden in the dashboard. A badge never promises lines the app cannot show. Grade C files and list rows never get the badge.
+- Tapping the badge plays the track (unless it is already playing) and opens the Library's player card. That card is the existing karaoke view (`src/library/KirtanLines.tsx`), which lights each line as it is sung. Tapping the row itself still just plays or pauses.
+- Labels: Karaoke / ਕਰਾਓਕੇ / कराओके, in `LABELS` with the rest.
+- Dashboard: **Kirtan library by raga** has the same badge (with the grade) and a Karaoke filter. Play shows the kirtan lines under the player bar.
+
+## Play and Preview in the dashboard
+
+The pages **Library (SikhLive)**, **Kirtan Pothi tracks**, **Kirtan library by raga** and **Amritvela (YouTube)** have a Play button and a Preview on every track row. They share the Radio page's player bar.
+
+- Play opens the official player or link. Library tracks stream in the browser from their own link, and Amritvela uses YouTube's official embed. Nothing is downloaded, stored or proxied by our server.
+- Preview shows the track as the app shows it, including the Karaoke note on tracks with grade A or B lines.
+- On Kirtan Pothi tracks, Play and Preview are on attached tracks, suggestions waiting for review, title suggestions and search results.
+- Green dot in the sidebar: Library (`feat_library`), Kirtan Pothi tracks (`feat_pothi`), Kirtan library by raga (`feat_kirtan_library`) and Amritvela (`feat_amritvela`).
+- The Feature check rows for these switches list Play and Preview and the Karaoke badge among what should work.
+
+## API
+
+- `GET /api/kirtan-library?raga=&ragi=&q=&from=&karaoke=&offset=&limit=` returns 404 while the switch is off. Otherwise it returns `{ ragas: [31 × { id, n, en, pa, hi, start, end, count }], unknownRaga, karaoke, ragis: [{ name, gurmukhi, count, ragas }], total, offset, limit, items }`, at most 100 entries a page. `raga` is a raga id (`sri`, `majh`, … `jaijavanti`) or `unknown`. `from` is `list` or `library`. `karaoke=1` keeps only tracks with karaoke, and each such entry has `karaoke: 'A' | 'B'`. `q` matches every word against the title, ragi, album, source, Ang and the raga in any script or spelling.
+- `GET /api/admin/kirtan-library` (signed in) returns the same counts and filters while the switch is off, Library tracks included. It adds each entry's row for Play and Preview, the live feeds left in the list, and how many ragas came from where.
+- `GET /api/kirtan` returns the shown list rows (never a live feed). The Kirtan library list is **no longer in `/api/content`**, because it grows with the collection. `/api/content` must stay under 150 KB (`backend/test.js`). The Listen tab fetches `/api/kirtan` on each content version and keeps a copy on the phone, as the calendar does with `/api/events`.
+
+## Still to check
+
+- The Punjabi and Hindi words (`LABELS` in `backend/kirtanlibrary.js`) and the Hindi raga names: a native speaker should check them before the switch goes on.
+- Owner permission from SGPC and SikhNet for each linked page (the permission note says "owner to ask").
+- More SikhNet ragi pages: only the three read in full were added.
+
+## Tests
+
+`npm run test:kirtan-library` (`backend/kirtanlibrary.test.js`, `src/kirtanlibrary/logic.test.mjs`). It checks: the raga table against the Ang ranges; title matching, including what it refuses; the live-feed rule; entries and counts; filters; the switch; both endpoints; that the labels and raga table match the app's copy; and that nothing is downloaded or looped. It also checks the Karaoke badge, filter and count (grade A or B only, from the wordsync files, the same lines the app loads). `npm run test:admin-preview` and `npm run test:pothi` cover Play and Preview on the dashboard pages and the sidebar dots. `npm run test:listen-lists` covers the move of the live feed and the seed.

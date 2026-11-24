@@ -129,7 +129,10 @@ const FROM = stationGroups(SEED, A, true);
 const fromId = (id) => FROM.find((g) => g.id === id);
 test('the starter list gives SGPC, SikhNet, Live Gurdwara and Amritvela groups', () => {
   assert.deepEqual(FROM.map((g) => g.title), ['SGPC Gurbani radio', 'SikhNet channels', 'Live Gurdwara channels', 'Amritvela']);
-  assert.equal(fromId('sgpc').rows.length, 3);
+  assert.equal(fromId('sgpc').rows.length, 4);
+  const yt = fromId('sgpc').rows.find((r) => r.url.includes('youtube.com'));
+  assert.ok(yt && /YouTube/.test(yt.note) && /YouTube/.test(yt.detail), 'SGPC live kirtan on YouTube (moved here from the Kirtan library) says it opens YouTube');
+  assert.ok(fromId('sgpc').rows.filter((r) => r !== yt).every((r) => r.detail === 'Opens the SGPC website'));
   assert.deepEqual(fromId('sikhnet').rows.map((r) => r.label), [...SIKHNET_CHANNELS]);
   assert.deepEqual(fromId('gurdwara').rows.map((r) => r.label), [...GURDWARA_CHANNELS]);
 });

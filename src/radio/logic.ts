@@ -40,6 +40,8 @@ export const TEXT = {
   sgpcTitle: 'SGPC Gurbani radio',
   sgpcNote: 'Plays on the SGPC website.',
   sgpcDetail: 'Opens the SGPC website',
+  sgpcYoutubeNote: 'Plays on SGPC’s own YouTube channel.',
+  sgpcYoutubeDetail: 'Opens SGPC on YouTube',
   otherTitle: 'More stations',
   otherNote: 'Plays on the station’s own website.',
   otherDetail: 'Opens the station’s website',
@@ -141,8 +143,10 @@ function stationRow(g: Exclude<GroupId, 'amritvela'>, r: StationRow): RadioRow {
   const label = str(r.name);
   const place = str(r.note);
   const sikhnet = g === 'sikhnet' || g === 'gurdwara';
-  const note = sikhnet ? TEXT.sikhnetNote : g === 'sgpc' ? TEXT.sgpcNote : TEXT.otherNote;
-  const opens = sikhnet ? TEXT.sikhnetDetail : g === 'sgpc' ? TEXT.sgpcDetail : TEXT.otherDetail;
+  // SGPC's live kirtan is on sgpc.net and on SGPC's own YouTube channel (moved here from the Kirtan library).
+  const youtube = g === 'sgpc' && /^https:\/\/(www\.)?youtube\.com\//i.test(str(r.url));
+  const note = sikhnet ? TEXT.sikhnetNote : youtube ? TEXT.sgpcYoutubeNote : g === 'sgpc' ? TEXT.sgpcNote : TEXT.otherNote;
+  const opens = sikhnet ? TEXT.sikhnetDetail : youtube ? TEXT.sgpcYoutubeDetail : g === 'sgpc' ? TEXT.sgpcDetail : TEXT.otherDetail;
   const detail = g === 'gurdwara' && place ? `${place} · ${opens}` : g === 'other' && str(r.credit) ? `${str(r.credit)} · ${opens}` : opens;
   const gm = str(r.name_gurmukhi);
   return {

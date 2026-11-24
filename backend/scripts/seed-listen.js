@@ -7,11 +7,13 @@
 // Safe to run any number of times, with the server running or stopped (see mergeSeed in backend/listenseed.js):
 //   - rows the owner edited, hid, reordered or deleted in the dashboard are never changed or brought back;
 //   - a starter row whose link or name the dashboard already has is not added again (no duplicates);
-//   - rows the seed added before and nobody touched are refreshed when the starter list changed.
+//   - rows the seed added before and nobody touched are refreshed when the starter list changed, and taken out when
+//     they left it (the live feeds that moved from the Kirtan library to Radio stations; an edited one stays, with a warning).
 // What it wrote is remembered in DATA_DIR/<list>-seed.json.
 const fs = require('fs');
 const path = require('path');
 const { mergeSeed, problems } = require('../listenseed');
+const { isLiveFeed } = require('../kirtanlibrary');
 
 const LIST = process.argv[2];
 const DRY = process.argv.includes('--dry');
@@ -34,9 +36,13 @@ function run() {
   if (!Array.isArray(stored)) throw new Error(`${FILE} must be a list`);
   const before = readJson(APPLIED, { applied: {} });
   const r = mergeSeed(stored, seed, before.applied);
-  console.log(`${LIST}: ${r.added} added, ${r.updated} refreshed, ${r.kept} kept as the owner left them; ${r.rows.length} stored.`);
+  console.log(`${LIST}: ${r.added} added, ${r.updated} refreshed, ${r.removed} taken out (no longer a starter row, never edited), ${r.kept} kept as the owner left them; ${r.rows.length} stored.`);
+  if (LIST === 'kirtan') {
+    const live = r.rows.filter(isLiveFeed);
+    if (live.length) console.log(`Warning: ${live.length} live feed${live.length === 1 ? '' : 's'} in the Kirtan library (${live.map((x) => x.title).join('; ')}). The app leaves ${live.length === 1 ? 'it' : 'them'} out: live feeds belong in Radio stations (npm run seed:radio). Delete ${live.length === 1 ? 'it' : 'them'} from the Kirtan library in the dashboard.`);
+  }
   if (DRY) { console.log('Dry run: nothing written.'); return; }
-  if (r.added || r.updated || !fs.existsSync(FILE)) {
+  if (r.added || r.updated || r.removed || !fs.existsSync(FILE)) {
     writeJson(FILE, r.rows);
     fs.writeFileSync(path.join(DATA_DIR, 'version.json'), JSON.stringify({ version: Date.now() }));
   }

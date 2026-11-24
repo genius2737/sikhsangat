@@ -123,10 +123,19 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   // ---------- item previews ----------
   const evil = '<img src=x onerror=alert(1)>';
   const kinds = ['sakhis', 'gurus', 'events', 'names', 'learn_words', 'learn_sentences', 'learn_passages', 'announcements', 'harmonium_lessons', 'harmonium_exercises', 'harmonium_melodies',
-    'vyakhya', 'sources', 'radio', 'kirtan', 'library', 'tv_lists', 'affirmations', 'unknown'];
+    'vyakhya', 'sources', 'radio', 'kirtan', 'library', 'amritvela', 'tv_lists', 'affirmations', 'unknown'];
   const row = { id: 'x', title: evil, name: evil, guru: evil, body: evil, summary: evil, lesson: evil, years: evil, teachings: evil, note: evil, gurmukhi: evil, english: evil, roman: evil,
     meaning: evil, titleEnglish: evil, glossary: `${evil} = ${evil}`, notation: evil, about: evil, speaker: evil, source: evil, artist: evil, lines: `${evil}\nfine`, heading: evil, credit: evil, date: evil };
   ok(kinds.every((k) => { const h = V.previewHtml(k, k === 'affirmations' ? { title: evil, lines: [{ en: evil, pa: evil }] } : row); return !h.includes('<img') && h.includes('&lt;img'); }), 'every item preview escapes what it shows');
+  // Play and Preview on Library (SikhLive), Kirtan Pothi tracks and Amritvela (YouTube), green dots in the sidebar.
+  ok(V.previewHtml('amritvela', { id: 'live', title: 'Live stream', detail: 'On air' }).includes('YouTube\'s official player') && V.previewHtml('library', { title: 'T', lines: 'A' }).includes('Karaoke')
+    && !V.previewHtml('library', { title: 'T', lines: 'C' }).includes('Karaoke'), 'Amritvela previews as the app shows it; a Library track with grade A or B lines says Karaoke');
+  ok(/id="pothiDot"/.test(html) && /id="avDot"/.test(html) && /\['#pothiDot', 'feat_pothi'\], \['#avDot', 'feat_amritvela'\]/.test(html) && /id="libDot"/.test(html), 'green dots for Library, Kirtan Pothi tracks and Amritvela in the sidebar');
+  const pothiPage = html.slice(html.indexOf('function renderPothi'), html.indexOf('function renderPothi') + 12000);
+  ok(/playBtn\('library', x/.test(pothiPage) && /data-pothipv/.test(pothiPage) && /playRow\('library', x\)/.test(pothiPage) && /openPreview\('library'/.test(pothiPage), 'Kirtan Pothi tracks: Play and Preview on every track row');
+  ok(/data-avpv/.test(html) && /amritvela: audioExtra\('amritvela'\)/.test(html) && /data-pvt=/.test(html), 'Amritvela and Library tracks: Play and Preview');
+  ok(/id="klKaraoke"/.test(html) && /Karaoke &middot;/.test(html), 'Kirtan library by raga: a Karaoke filter and badge');
+  ok(['feat_library', 'feat_pothi', 'feat_amritvela'].every((f) => V.FEATURES.find((x) => x.flag === f).works.some((w) => /Play and Preview/.test(w))), 'the Feature check lists Play and Preview for the three pages');
   let h = V.previewHtml('sakhis', { title: 'T', guru: 'Guru Nanak Dev Ji', body: 'a b c\n\nd', lesson: 'L', summary: 'S' });
   ok(h.includes('GURU NANAK DEV JI') && h.includes('1 min read') && h.includes('WHAT IT TEACHES') && (h.match(/<p>/g) || []).length === 2, 'a sakhi shows its Guru, title, reading time, paragraphs and lesson as the app does');
   h = V.previewHtml('events', { title: 'Gurpurab', date: '01-05', category: 'Gurpurab', checked: 'no' }, { now: new Date(2026, 0, 3) });
@@ -141,7 +150,7 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
   // ---------- Feature check ----------
   const serverJs = fs.readFileSync(path.join(__dirname, 'server.js'), 'utf8');
-  const flags = [...serverJs.matchAll(/key: '(feat_[a-z]+)'/g)].map((m) => m[1]);
+  const flags = [...serverJs.matchAll(/key: '(feat_[a-z_]+)'/g)].map((m) => m[1]);
   const covered = new Set(V.FEATURES.map((f) => f.flag));
   ok(flags.length >= 20 && flags.every((f) => covered.has(f)), `every switch in server.js has a Feature check row (${flags.length} switches)`);
   ok(V.FEATURES.every((f) => f.works && f.works.length && (f.tv || f.open)), 'every row lists what should work and where it opens in the app');

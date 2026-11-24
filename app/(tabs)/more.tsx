@@ -41,6 +41,8 @@ export default function More() {
         {on('affirmations') ? <FeatureCard icon="sunny-outline" label="Subliminal Affirmation" detail="Short, kind words" href="/affirmations" /> : null}
         {on('amritvela') ? <FeatureCard icon="radio-outline" label="Amritvela Trust" detail="Watch their live kirtan" href="/amritvela" tone="mint" /> : null}
         {on('radio') ? <FeatureCard icon="radio" label="Radio" detail="SikhNet and Gurdwara channels" href="/radio" /> : null}
+        {/* The Kirtan library is served by the backend (by raga and ragi), so it needs a server URL in this build. */}
+        {on('kirtan_library') && API_URL ? <FeatureCard icon="musical-notes-outline" label="Kirtan library" detail="By raga and by ragi" href="/kirtan-library" tone="mint" /> : null}
         {on('paath_audio') ? <FeatureCard icon="musical-notes-outline" label="Paath audio" detail="Listen, and follow along on every bani" href="/paath" tone="sand" /> : null}
         {on('vyakhya') ? <FeatureCard icon="headset-outline" label="Vyakhya" detail="Katha of each bani and Ang" href="/vyakhya" tone="mint" /> : null}
         {on('familytree') ? <FeatureCard icon="git-network" label="Family tree" detail="Kept on this phone only" href="/familytree" /> : null}

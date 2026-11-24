@@ -18,7 +18,7 @@ Every starter row is a link to the source's **own page or official player** (`op
 | `name_gurmukhi` / `title_gurmukhi` | Gurmukhi name, where one exists (to be checked by a Punjabi speaker) |
 | `url` | The official page or player |
 | `credit` | Who provides it (shown in the app) |
-| `kind` | Radio: SikhNet channel, Live Gurdwara channel, Official Gurbani radio, Amritvela, Other. Kirtan: Official live kirtan, Official kirtan archive, Recording, Other |
+| `kind` | Radio: SikhNet channel, Live Gurdwara channel, Official Gurbani radio, Amritvela, Other. Kirtan: Official kirtan archive, Ragi or jatha page, Playlist, Recording, Other (no live kind: live feeds are Radio stations) |
 | `status` | `shown` (in the app), `needs review` (kept, left out of the app), `hidden` (left out of the app) |
 | `opens` | `official page` or `in-app player` (blank means in-app player, as rows added before this change) |
 | `license` | Permission note: `owner to ask` until permission is in writing |
@@ -28,17 +28,18 @@ Every starter row is a link to the source's **own page or official player** (`op
 
 `npm run check:listen-links` sends one plain HTTP GET to every link (redirects followed, the body is not read) and writes `checked` and `checkedOn`. Add `-- --data` to check the dashboard's own lists on a server, and `radio` or `kirtan` to check one list. A dead link (no answer, or HTTP 400 or more) is set to **needs review**, which keeps it out of the app. It is never deleted. A live link keeps the status it had, so a row the owner hid stays hidden.
 
-**Checked on 2026-11-20: all 47 links answered HTTP 200.**
+**Checked on 2026-11-20: all 56 links answered HTTP 200** (46 stations, 10 kirtan sources).
 
-## Radio stations (45)
+## Radio stations (46)
 
-### SGPC Gurbani radio (3): Official Gurbani radio
+### SGPC Gurbani radio (4): Official Gurbani radio
 
 Credit: Shiromani Gurdwara Parbandhak Committee (SGPC), sgpc.net. These are the three "Live Kirtan" pages in the Kirtan menu of sgpc.net: live from Sachkhand Sri Harmandir Sahib, Sri Amritsar (ਸਿੱਧਾ ਪ੍ਰਸਾਰਣ, ਸ੍ਰੀ ਹਰਿਮੰਦਰ ਸਾਹਿਬ).
 
 - SGPC Live Kirtan, Sri Harmandir Sahib (24 kbps): https://sgpc.net/live-kirtan-sri-harmandir-sahib-24-kbps/
 - SGPC Live Kirtan, Sri Harmandir Sahib (48 kbps): https://sgpc.net/live-kirtan-sri-harmandir-sahib-40-kbps/ (SGPC's menu says 48 kbps; the address says 40)
 - SGPC Live Kirtan, Sri Harmandir Sahib (128 kbps): https://sgpc.net/live-kirtan-sri-harmandir-sahib-128-kbps/
+- SGPC Live Kirtan, Sri Harmandir Sahib (YouTube) (ਸ੍ਰੀ ਹਰਿਮੰਦਰ ਸਾਹਿਬ ਤੋਂ ਸਿੱਧਾ ਪ੍ਰਸਾਰਣ): https://www.youtube.com/c/SGPCAmritsar-official. SGPC's own channel "SGPC, Sri Amritsar", linked from the sgpc.net footer. It moved here from the Kirtan library in `feature/kirtan-library`: live feeds are Radio stations only (`docs/KIRTAN-LIBRARY.md`). The Radio screen says it opens on YouTube.
 
 ### SikhNet channels (10): SikhNet channel
 
@@ -99,16 +100,18 @@ Credit: SikhNet Radio (play.sikhnet.com). These are the Live Gurdwaras channels 
 
 - Amritvela live kirtan: https://www.youtube.com/@amritvelatrustlive. Credit: Amritvela Trust (YouTube: AMRITVELA TRUST LIVE). It is the same channel as the Amritvela screen (`docs/AMRITVELA.md`). In the app the row opens that screen, where YouTube's official player plays it. Hiding this row hides the Amritvela group on the Radio screen.
 
-## Kirtan library (2)
+## Kirtan library (10)
 
-- Live kirtan from Sri Harmandir Sahib (SGPC on YouTube) (ਸ੍ਰੀ ਹਰਿਮੰਦਰ ਸਾਹਿਬ ਤੋਂ ਸਿੱਧਾ ਪ੍ਰਸਾਰਣ): https://www.youtube.com/c/SGPCAmritsar-official. Official live kirtan. This is SGPC's own channel "SGPC, Sri Amritsar", linked from the sgpc.net footer. Credit: Shiromani Gurdwara Parbandhak Committee (SGPC).
-- SGPC Kirtan portal: https://kirtan.sgpc.net/. Official kirtan archive. SGPC's kirtan site, linked from sgpc.net as "Sgpc New Kirtan Portal". Credit: SGPC, kirtan.sgpc.net.
+Recordings and archives only, never live feeds (the dashboard refuses those). Each row names its ragi or jatha and its source. The full table, and how the raga is worked out, is in `docs/KIRTAN-LIBRARY.md`.
+
+- SGPC Kirtan portal, by ragi, by date, and Puratan Kirtan: https://kirtan.sgpc.net/, `cards.php`, `date_wise.php`, `puratan.php`. Official kirtan archive. Credit: SGPC, kirtan.sgpc.net.
+- SikhNet Play artist directory, two playlists ("Dhur ki Bani in Raag Keertan", "Yesteryear classics") and three ragi pages (Bhai Bakhshish Singh, Bhai Balbir Singh, Bhai Arvinderjit Singh). Credit: SikhNet, play.sikhnet.com.
 
 ## Where they show
 
 - **Radio screen** (`feat_radio`, `src/radio/logic.ts` `stationGroups`): SGPC Gurbani radio, SikhNet channels, Live Gurdwara channels, then Amritvela. Each station shows once (the same link or the same name counts as the same station), with its Gurmukhi name where there is one. A tap shows a short note, then opens the station's own page. If the dashboard has no rows of a SikhNet or Gurdwara kind at all, the screen falls back to its built-in names. If the owner hid every row of a kind, that group stays empty.
-- **Listen tab** (`feat_listen`): under Radio and Kirtan, rows set to open the official page are listed as links with their credit ("Stations on their own sites", "Official live kirtan"). They are never handed to the audio player. Licensed streams the owner adds keep playing as before.
-- **Dashboard**: both lists show every row, hidden ones too, with Kind and Status filters, Play / Preview, Preview, edit and reorder. The app reads only the shown rows (`GET /api/content`, `/api/radio`, `/api/kirtan`), without the status and link check fields; official-page rows also leave out the permission note and empty fields. Together they add about 12 KB to `/api/content`, which must stay under 150 KB (`backend/test.js`) and is now close to it.
+- **Listen tab** (`feat_listen`): under Radio and Kirtan, rows set to open the official page are listed as links with their credit ("Stations on their own sites", and the kirtan sources). They are never handed to the audio player. Licensed streams the owner adds keep playing as before.
+- **Dashboard**: both lists show every row, hidden ones too, with Kind and Status filters, Play / Preview, Preview, edit and reorder. The app reads only the shown rows (`GET /api/content` and `/api/radio` for stations; the Kirtan library only from `/api/kirtan`, never in `/api/content`), without the status and link check fields; official-page rows also leave out the permission note and empty fields. The stations add about 11 KB to `/api/content`, which must stay under 150 KB (`backend/test.js`); that is why the Kirtan library moved to `/api/kirtan`.
 
 ## Seeding
 
