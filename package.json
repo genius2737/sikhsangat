@@ -53,7 +53,7 @@
     "test:kirtan-sync": "node backend/kirtan-sync.test.js && node scripts/kirtan-sync/kirtan-sync.test.cjs && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/library/kirtansync.test.mjs",
     "test:sources": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/sources/logic.test.mjs",
     "test:smoke": "node scripts/smoke-web.mjs",
-    "test:admin-play": "node backend/adminplay.test.js",
+    "test:admin-play": "node backend/adminplay.test.js && node backend/adminplay.browser.test.mjs",
     "test:admin-preview": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON backend/adminpreview.test.js",
     "preview:affirmations": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON backend/scripts/make-preview-affirmations.js",
     "test:feedback": "node backend/feedback.test.js && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/feedback/logic.test.mjs",

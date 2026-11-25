@@ -4,6 +4,8 @@
 //   row uses the same YouTube embed as the Amritvela page.
 //   Vyakhya: a direct audio file (.mp3, .m4a, ...) streams; a page link or written vyakhya opens the source's own page.
 //   Amritvela: YouTube's official embedded player (the same two embeds the app uses), never a stream address.
+//   Harmonium and TV: affirmation lists: sound and flashes made in the browser from the row's own notation or lines.
+// Also the row's Play button (beside Preview; none when nothing plays) and the table of every list with Play.
 // Nothing is downloaded, stored, copied or proxied: the browser plays straight from the source, with credit shown.
 // Zero dependencies. Used by server.js (Node) and inlined into admin.html by sendAdmin (browser: window.AdminPlay).
 (function (root, factory) {
@@ -41,6 +43,10 @@
     text: 'Written vyakhya: it is read on the source\'s own page.',
     embed: 'Plays in YouTube\'s own player: press play inside the video. If it does not show, open the source.',
     failed: 'This could not be played here (the source may block it, or the link may be broken). Open the source instead.',
+    synth: 'The app\'s own harmonium sound, made here in your browser: no sound file is downloaded.',
+    noNotes: 'This row has no notation, so there is nothing to play.',
+    flash: 'The TV app\'s affirmation flashes: never more than 3 a second, sound kept quiet. Press Stop or Esc at any time.',
+    noLines: 'This list has no lines, so there is nothing to play.',
   };
 
   const s = (v) => (v == null ? '' : String(v)).trim();
@@ -106,12 +112,57 @@
         return it ? out('embed', { embed: it.embed, open: AMRITVELA.channelUrl, title: `Amritvela Trust: ${it.title}`, by: 'AMRITVELA TRUST LIVE', credit: AMRITVELA.credit, live: true, note: NOTE.embed })
           : out('none', { note: NOTE.noLink });
       }
+      case 'harmonium': {
+        // Harmonium exercises and melodies: the app's own sound, made in the browser from the notation (no sound file).
+        const notation = s(r.notation);
+        return notation ? out('synth', { title: s(r.title), by: s(r.about) || 'Learn Harmonium', credit: 'Harmonium sound made in your browser', notation, tempo: r.tempo, note: NOTE.synth })
+          : out('none', { title: s(r.title), note: NOTE.noNotes });
+      }
+      case 'tv': {
+        // TV: affirmation lists: the TV app's flashes, made in the browser from the list's own lines (no sound file).
+        const n = s(r.lines).split(/\r?\n/).map((l) => l.trim()).filter(Boolean).length;
+        return n ? out('flash', { title: s(r.name), by: `${n} line${n === 1 ? '' : 's'} · TV app`, credit: 'Affirmation flashes made in your browser', note: NOTE.flash })
+          : out('none', { title: s(r.name), note: NOTE.noLines });
+      }
       default:
         return out('none', { note: NOTE.noLink });
     }
   }
-  // Playable = something plays inside the dashboard. Everything else is what the "No audio link" filter finds.
-  const playable = (info) => info.mode === 'audio' || info.mode === 'embed';
+  // Playable = something plays inside the dashboard (stream, official embed, or sound made in the browser). Everything
+  // else is what the "No audio link" filter finds.
+  const playable = (info) => info.mode === 'audio' || info.mode === 'embed' || info.mode === 'synth' || info.mode === 'flash';
+  // The row's Play button, right beside Preview. A row with nothing to play gets no button. A row that can only open the
+  // source's own page says so on the button: it opens that page in a new tab.
+  function playButton(info) {
+    const title = (info && info.title) || '';
+    if (!info || info.mode === 'none') return { show: false, newTab: false, label: '', aria: '' };
+    if (info.mode === 'link') return { show: true, newTab: true, label: 'Play (new tab)', aria: `Play ${title}: opens the source in a new tab` };
+    return { show: true, newTab: false, label: 'Play', aria: `Play ${title}` };
+  }
+  const hasPlay = (info) => playButton(info).show;
+
+  // Every dashboard list whose rows can be played: editable lists (collection id -> play kind) and the other pages.
+  // admin.html draws its Play buttons from these, and the Feature check lists them.
+  const LIST_KINDS = { radio: 'radio', kirtan: 'kirtan', vyakhya: 'vyakhya', bani_audio: 'bani_audio', harmonium_melodies: 'harmonium', harmonium_exercises: 'harmonium', tv_lists: 'tv' };
+  const PLAY_PAGES = [
+    { id: '_library', label: 'Library (SikhLive): tracks', kind: 'library' },
+    { id: '_kirtanlib', label: 'Kirtan library by raga', kind: 'kirtan-library' },
+    { id: '_pothi', label: 'Kirtan Pothi tracks', kind: 'library' },
+    { id: '_amritvela', label: 'Amritvela (YouTube)', kind: 'amritvela' },
+    { id: '_search', label: 'Search results', kind: 'search' },
+  ];
+  const PLAY_HOW = {
+    radio: 'Streams live in the player bar. Rows set to open the official page open it in a new tab.',
+    kirtan: 'Streams in the player bar. Rows set to open the official page open it in a new tab.',
+    library: 'Streams the track from its own SikhLive.com link in the player bar, with kirtan lines lit when graded A or B.',
+    'kirtan-library': 'Library tracks stream in the player bar; Kirtan library rows play by their own rule.',
+    amritvela: "YouTube's official player, shown in the player bar.",
+    bani_audio: "A direct audio file streams in the player bar; a YouTube video shows in YouTube's own player in the bar; any other page opens in a new tab.",
+    vyakhya: 'A direct audio file streams in the player bar; a page link or written vyakhya opens the source in a new tab.',
+    harmonium: "The app's own harmonium sound, made in the browser from the notation: no sound file.",
+    tv: "The TV app's affirmation flashes in the player bar, with its limits and a warning before the first run.",
+    search: 'Each result plays by the rule of its own list.',
+  };
   function countPlayable(kind, rows, opts) {
     let yes = 0, no = 0;
     for (const r of rows || []) { if (playable(playInfo(kind, r, opts))) yes++; else no++; }
@@ -139,5 +190,5 @@
     return h ? `${h}:${String(m).padStart(2, '0')}:${x}` : `${m}:${x}`;
   }
 
-  return { isDirectAudio, isPlayableUrl, youtubeEmbed, playInfo, playable, countPlayable, lineAt, showsLines, clock, fillAng, AMRITVELA, NOTE, LINE_HOLD_SECONDS };
+  return { isDirectAudio, isPlayableUrl, youtubeEmbed, playInfo, playable, playButton, hasPlay, LIST_KINDS, PLAY_PAGES, PLAY_HOW, countPlayable, lineAt, showsLines, clock, fillAng, AMRITVELA, NOTE, LINE_HOLD_SECONDS };
 }));

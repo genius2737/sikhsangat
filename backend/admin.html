@@ -142,7 +142,7 @@
   td .cell { max-width:340px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   td:first-child .cell { font-weight:500; }
   td.act { white-space:nowrap; text-align:right; width:1%; }
-  td.act .wrap, td.ord .wrap { display:flex; gap:6px; justify-content:flex-end; }
+  td.act .wrap, td.ord .wrap { display:flex; gap:6px; justify-content:flex-end; align-items:center; }
   td.ord { width:1%; white-space:nowrap; color:var(--mute); font-variant-numeric:tabular-nums; }
   td.ord .wrap { justify-content:flex-start; align-items:center; }
   td.ord .n { min-width:22px; text-align:right; font-size:13px; }
@@ -215,6 +215,8 @@
   /* Play / Preview: one player bar at the bottom of the page; the browser streams straight from the source */
   a.btn { text-decoration:none; font-size:14px; min-height:40px; }
   button.play { min-width:96px; }
+  .row-acts { display:flex; gap:6px; align-items:center; flex-wrap:wrap; }
+  .player .pl-stage { width:min(480px, 100%); margin:0 auto 10px; font-size:24px; border-color:var(--navy-2); }
   button.play.on { background:var(--marigold-soft); border-color:var(--marigold); color:var(--marigold-ink); font-weight:700; }
   .pills { display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin:8px 0 12px; }
   .pcount { font-size:13px; color:var(--mute); }
@@ -400,12 +402,13 @@
 <div class="player" id="player" role="region" aria-label="Player" hidden>
   <div class="pl-lines" id="plLines" aria-label="Kirtan lines" hidden></div>
   <div class="pl-embed" id="plEmbed" hidden></div>
+  <div class="pv-stage tv pl-stage" id="plStage" aria-live="off" hidden><span class="pv-word" id="plWord"></span></div>
   <div class="pl-row">
     <button type="button" id="plToggle" aria-label="Play">&#9654; Play</button>
     <div class="pl-meta"><b id="plTitle"></b><span class="pl-by" id="plBy"></span></div>
     <div class="pl-seek" id="plSeekWrap"><span id="plNow">0:00</span><input type="range" id="plSeek" min="0" max="0" step="1" value="0" aria-label="Seek"><span id="plDur">--:--</span></div>
     <a class="btn" id="plOpen" target="_blank" rel="noopener noreferrer">Open source &#8599;</a>
-    <button type="button" id="plClose" aria-label="Close the player">&#10005;</button>
+    <button type="button" id="plStop" aria-label="Stop and close the player">&#9632; Stop</button>
   </div>
   <div class="pl-note" id="plNote" role="status" aria-live="polite"></div>
 </div>
@@ -607,24 +610,33 @@ async function afterSave(what) {
 // One player bar for the whole dashboard. The browser streams straight from the source (or YouTube's official embed):
 // nothing is downloaded, stored or proxied by our server, and nothing loads until Play is pressed (preload none).
 const AP = window.AdminPlay;
-const PLAY_KINDS = { radio: 'radio', kirtan: 'kirtan', vyakhya: 'vyakhya', bani_audio: 'bani_audio' };
+// Every list whose rows play (collection id -> kind) comes from adminplay.js, so the Feature check lists the same ones.
+const PLAY_KINDS = AP.LIST_KINDS;
+const AUDIO_KINDS = new Set(['radio', 'kirtan', 'vyakhya', 'bani_audio', 'library', 'amritvela']);
 const playOpts = () => ({ secure: location.protocol === 'https:' });
-const player = { key: '', info: null, row: null, audio: null, lines: null, lit: -2 };
+const player = { key: '', info: null, row: null, audio: null, lines: null, lit: -2, stopSound: null };
 const playKey = (kind, id) => `${kind}:${id}`;
-const playLabel = (info) => (info.mode === 'audio' ? '&#9654; Play' : info.mode === 'embed' ? '&#9654; Preview' : 'Preview');
-// The row's own button: shows Pause while its item plays.
+// The row's own button: shows Pause while its item plays, Stop while made-in-the-browser sound runs.
 function syncPlayButtons() {
-  const playing = !!player.audio && !player.audio.paused;
+  const playing = !!player.audio && !player.audio.paused, mode = player.info ? player.info.mode : '';
   $$('[data-pkey]').forEach((b) => {
     const on = b.dataset.pkey === player.key;
     b.classList.toggle('on', on);
-    if (on && player.info && player.info.mode === 'audio') b.innerHTML = playing ? '&#10074;&#10074; Pause' : '&#9654; Play';
-    else if (on) b.innerHTML = 'Showing';
+    if (on && mode === 'audio') b.innerHTML = playing ? '&#10074;&#10074; Pause' : '&#9654; Play';
+    else if (on && (mode === 'synth' || mode === 'flash') && player.stopSound) b.innerHTML = '&#9632; Stop';
+    else if (on && mode === 'embed') b.innerHTML = 'Showing';
     else b.innerHTML = b.dataset.plabel;
     b.setAttribute('aria-pressed', on ? 'true' : 'false');
   });
 }
-const playBtn = (kind, row, info) => `<button type="button" class="sm play" data-pkey="${esc(playKey(kind, row.id))}" data-plabel="${esc(playLabel(info))}" aria-pressed="false" aria-label="${esc(`${info.mode === 'audio' ? 'Play' : 'Preview'} ${info.title || ''}`)}">${playLabel(info)}</button>`;
+// Play, right beside Preview in every row that has something to play (no button otherwise). Same look as Preview.
+const playBtn = (kind, row, info) => {
+  const b = AP.playButton(info); if (!b.show) return '';
+  const label = `&#9654; ${esc(b.label)}`;
+  return `<button type="button" class="sm play" data-pkey="${esc(playKey(kind, row.id))}" data-plabel="${esc(label)}"${b.newTab ? ' data-newtab="1"' : ''} aria-pressed="false" aria-label="${esc(b.aria)}">${label}</button>`;
+};
+// Rows with nothing to play: a quiet badge in place of the Play button.
+const noPlayBadge = (info) => (info && !AP.hasPlay(info) ? `<span class="badge" title="${esc(info.note)}">No audio</span>` : '');
 function playerAudio() {
   if (player.audio) return player.audio;
   const a = new Audio(); a.preload = 'none';
@@ -649,22 +661,32 @@ function playerAudio() {
   player.audio = a; return a;
 }
 function stopPlayer() {
+  if (player.stopSound) { const s = player.stopSound; player.stopSound = null; try { s(); } catch {} }
   if (player.audio) { player.audio.pause(); player.audio.removeAttribute('src'); player.audio.load(); }
   $('#plEmbed').innerHTML = ''; $('#plEmbed').hidden = true; $('#plLines').innerHTML = ''; $('#plLines').hidden = true;
+  $('#plStage').hidden = true; $('#plWord').textContent = '';
   $('#player').hidden = true; document.body.classList.remove('has-player');
   player.key = ''; player.info = null; player.row = null; player.lines = null; player.lit = -2;
   syncPlayButtons();
 }
 function fitPlayer() { document.body.style.setProperty('--player-h', $('#player').offsetHeight + 'px'); }
-// kind: library, kirtan, radio, vyakhya or amritvela. A second press on the playing row pauses or resumes it.
-function playRow(kind, row) {
+// kind: library, kirtan, radio, vyakhya, bani_audio, amritvela, harmonium or tv. Plays at once in the bar at the bottom,
+// on whatever page is open; Play on another row switches to it. A second press on the playing row pauses or resumes it
+// (stops it, for sound made in the browser). Rows that only open the source's page open it in a new tab.
+async function playRow(kind, row) {
+  if (!row) return;
   const key = playKey(kind, row.id);
   if (key === player.key && player.info && player.info.mode === 'audio' && player.audio) {
     if (player.audio.paused) player.audio.play().catch(() => {}); else player.audio.pause();
     return;
   }
-  stopPlayer();
+  if (key === player.key && player.stopSound) { stopPlayer(); return; }
   const info = AP.playInfo(kind, row, playOpts());
+  if (!AP.hasPlay(info)) return;
+  // The TV flashes: the same warning as the Preview gives, once, before the first run.
+  if (info.mode === 'flash' && !(await affirmationWarn('tv'))) return;
+  if (pv.stop) { try { pv.stop(); } catch {} } // one sound at a time: a Preview's own harmonium or flashes stop
+  stopPlayer();
   player.key = key; player.info = info; player.row = row;
   $('#player').hidden = false; document.body.classList.add('has-player');
   $('#plTitle').textContent = info.title || '(untitled)';
@@ -682,6 +704,28 @@ function playRow(kind, row) {
     f.src = info.embed; f.title = info.title; f.allow = 'encrypted-media; picture-in-picture; fullscreen';
     f.referrerPolicy = 'strict-origin-when-cross-origin'; // YouTube's embed needs to know which site it is on
     $('#plEmbed').appendChild(f); $('#plEmbed').hidden = false;
+  } else if (info.mode === 'link') {
+    // Only the source's own page plays it: open that page in a new tab (the button says so). The bar keeps the name,
+    // the note and Open source, in case the browser blocked the new tab.
+    window.open(info.open, '_blank', 'noopener,noreferrer');
+    $('#plNote').textContent = `Opened the source in a new tab. ${info.note || ''}`.trim();
+  } else if (info.mode === 'synth') {
+    // Harmonium: the app's own sound, made here from the notation. Nothing is fetched.
+    const plan = AV.harmoniumPlan(row.notation, row.tempo);
+    const r = plan.errors.length ? null : harmoniumStart(plan, AV.HARMONIUM_MAX_VOLUME * 0.75, { onEnd: () => {
+      if (player.key !== key) return; player.stopSound = null; $('#plNote').textContent = 'Finished.'; syncPlayButtons();
+    } });
+    if (r) {
+      player.stopSound = r.stop;
+      $('#plNote').textContent = `Playing ${plan.notes.filter((x) => !x.rest).length} notes, about ${Math.max(1, Math.round(plan.ms / 1000))} s. ${info.note}`;
+    } else $('#plNote').textContent = plan.errors.length ? 'The app would not play this notation. Open it with Edit to fix it.' : 'This browser cannot make sound here (no Web Audio).';
+  } else if (info.mode === 'flash') {
+    // TV: affirmation lists: the TV app's flashes in the bar, with its limits (AdminPreview), in its first mode.
+    const app = 'tv', mode = AV.affirmationModes(app)[0];
+    $('#plStage').hidden = false;
+    player.stopSound = affirmationStart({ app, texts: AV.tvLines(row), mode, speed: 'normal', volume: 1, voiceOn: false,
+      word: () => $('#plWord'), status: (t) => { if (player.key === key) $('#plNote').textContent = t; }, live: () => player.key === key,
+      onEnd: () => { if (player.key === key) { player.stopSound = null; syncPlayButtons(); } } });
   }
   loadLines(kind, row, key);
   syncPlayButtons(); fitPlayer();
@@ -716,10 +760,14 @@ function showLine(t) {
 }
 $('#plToggle').onclick = () => { const a = player.audio; if (!a || !player.info || player.info.mode !== 'audio') return; if (a.paused) a.play().catch(() => {}); else a.pause(); };
 $('#plSeek').oninput = (e) => { const a = player.audio; if (a && Number.isFinite(a.duration)) a.currentTime = Number(e.target.value); };
-$('#plClose').onclick = stopPlayer;
+$('#plStop').onclick = stopPlayer;
+document.addEventListener('keydown', (e) => {
+  // Esc stops flashes or harmonium playing in the bar (as the Preview's Stop does), unless a dialog or the Preview is open.
+  if (e.key === 'Escape' && player.stopSound && $('#pvPanel').hidden && !document.querySelector('dialog[open]')) { e.preventDefault(); stopPlayer(); }
+});
 window.addEventListener('resize', () => { if (!$('#player').hidden) fitPlayer(); });
 // "No audio link" filter and the playable count, shared by every list with Play.
-const noAudioBtn = (on, n) => `<button type="button" id="noAudio" aria-pressed="${on}" class="${on ? 'primary' : ''}">No audio link${n == null ? '' : ` (${Number(n).toLocaleString()})`}</button>`;
+const noAudioBtn = (on, n, label = 'No audio link') => `<button type="button" id="noAudio" aria-pressed="${on}" class="${on ? 'primary' : ''}">${esc(label)}${n == null ? '' : ` (${Number(n).toLocaleString()})`}</button>`;
 const playCountLine = (c) => `<span class="pcount"><b>${Number(c.playable).toLocaleString()}</b> playable &middot; <b>${Number(c.notPlayable).toLocaleString()}</b> not playable here</span>`;
 
 // ---------- Amritvela (YouTube): the two official embeds the app uses ----------
@@ -734,9 +782,9 @@ async function showAmritvela() {
       ${off ? `<div class="notice"><span aria-hidden="true">&#9679;</span><div>Amritvela is hidden in the app because <b>${esc(flagLabel('feat_amritvela'))}</b> is off. You can still preview it here.</div></div>` : ''}
       <div class="card section"><div class="pills">${noAudioBtn(view.noAudio, AP.countPlayable(kind, rows).notPlayable)}${playCountLine(AP.countPlayable(kind, rows))}</div>
         <div class="tablewrap"><table><thead><tr><th scope="col"><span class="sr">Play</span></th><th scope="col">Item</th><th scope="col">Source</th></tr></thead><tbody>
-        ${list.map((r) => `<tr><td style="width:1%">${playBtn(kind, r, AP.playInfo(kind, r))}<div style="margin-top:6px"><button type="button" class="sm" data-avpv="${esc(r.id)}" aria-label="Preview ${esc(r.title)} as the app shows it">Preview</button></div></td><td><b>${esc(r.title)}</b><div class="hint">${esc(r.detail)}</div></td><td class="hint">YouTube embed</td></tr>`).join('') || '<tr><td colspan="3">Every item here plays.</td></tr>'}
+        ${list.map((r) => `<tr><td style="width:1%"><div class="row-acts">${playBtn(kind, r, AP.playInfo(kind, r)) || noPlayBadge(AP.playInfo(kind, r))}<button type="button" class="sm" data-avpv="${esc(r.id)}" aria-label="Preview ${esc(r.title)} as the app shows it">Preview</button></div></td><td><b>${esc(r.title)}</b><div class="hint">${esc(r.detail)}</div></td><td class="hint">YouTube embed</td></tr>`).join('') || '<tr><td colspan="3">Every item here plays.</td></tr>'}
         </tbody></table></div>
-        <p class="hint">Nothing loads until you press Preview, and nothing plays until you press play inside the video. Play, pause and seeking are YouTube's own controls. Credit: ${esc(AP.AMRITVELA.credit)}.</p></div>`;
+        <p class="hint">Nothing loads until you press Play (the video then shows in the player bar), and nothing plays until you press play inside the video. Play, pause and seeking are YouTube's own controls. Credit: ${esc(AP.AMRITVELA.credit)}.</p></div>`;
     $('#noAudio').onclick = () => { view.noAudio = !view.noAudio; render(); };
     $$('#main [data-pkey]').forEach((b) => b.onclick = () => playRow(kind, rows.find((r) => playKey(kind, r.id) === b.dataset.pkey)));
     $$('#main [data-avpv]').forEach((b) => b.onclick = () => openPreview(kind, rows.find((r) => r.id === b.dataset.avpv)));
@@ -780,7 +828,8 @@ document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape' && !$('#pvPanel').hidden && !document.querySelector('dialog[open]')) { e.preventDefault(); closePreview(); }
 });
 const pvStatus = (t) => { const el = $('#pvStatus'); if (el) el.textContent = t; };
-const pausePlayer = () => { if (player.audio && !player.audio.paused) player.audio.pause(); };
+// The Preview's own sound starts: the bar pauses its stream, or stops harmonium or flashes it is making.
+const pausePlayer = () => { if (player.stopSound) stopPlayer(); else if (player.audio && !player.audio.paused) player.audio.pause(); };
 async function fetchJson(url, ms = 12000) {
   const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), ms);
   try { const r = await fetch(url, { signal: ctl.signal, cache: 'no-store', headers: { Accept: 'application/json' } }); if (!r.ok) throw new Error(`HTTP ${r.status}`); return await r.json(); }
@@ -819,40 +868,56 @@ function harmoniumExtra(row, seq) {
   const buttons = () => { const s = $('#pvStop'); if (s) s.disabled = !run; };
   const stop = () => {
     if (!run) return;
-    const r = run; run = null; r.timers.forEach(clearTimeout);
-    const now = r.ctx.currentTime, R = AV.SOUND.RELEASE_MS / 1000;
-    for (const { src, g } of r.voices) { try { g.gain.cancelScheduledValues(now); g.gain.setValueAtTime(g.gain.value, now); g.gain.linearRampToValueAtTime(0, now + R); src.stop(now + R + 0.05); } catch {} }
-    setTimeout(() => { try { r.master.disconnect(); } catch {} }, 400);
+    const r = run; run = null; r.stop();
     clearLit(); buttons();
   };
   pv.stop = stop;
   $('#pvStop').onclick = () => { stop(); pvStatus('Stopped.'); };
-  $('#pvVol').oninput = (e) => { if (run) run.master.gain.value = Math.min(MAXV, Number(e.target.value)); };
+  $('#pvVol').oninput = (e) => { if (run) run.setVolume(Number(e.target.value)); };
   $('#pvPlay').onclick = async () => {
     stop(); pausePlayer();
-    const ctx = audioCtx(); if (!ctx) return pvStatus('This browser cannot make sound here (no Web Audio).');
+    if (!audioCtx()) return pvStatus('This browser cannot make sound here (no Web Audio).');
     pvStatus('Preparing the sound…'); await new Promise((r) => setTimeout(r, 30));
-    for (const m of new Set(plan.notes.flatMap((n) => n.midis))) noteBuffer(ctx, m);
     if (!pvLive(seq)) return;
-    const master = ctx.createGain(); master.gain.value = Math.min(MAXV, Number($('#pvVol').value)); master.connect(ctx.destination);
-    const t0 = ctx.currentTime + 0.12, A = AV.SOUND.ATTACK_MS / 1000, R = AV.SOUND.RELEASE_MS / 1000, G = AV.SOUND.VOICE_GAIN;
-    const r = { ctx, master, voices: [], timers: [] };
-    for (const n of plan.notes) {
-      if (n.rest) continue;
-      const on = t0 + n.start / 1000, off = Math.max(on + A, on + n.dur / 1000);
-      for (const m of n.midis) {
-        const buf = noteBuffer(ctx, m); if (!buf) continue;
-        const src = ctx.createBufferSource(), g = ctx.createGain();
-        src.buffer = buf; src.loop = true;
-        g.gain.setValueAtTime(0, on); g.gain.linearRampToValueAtTime(G, on + A); g.gain.setValueAtTime(G, off); g.gain.linearRampToValueAtTime(0, off + R);
-        src.connect(g); g.connect(master); src.start(on); src.stop(off + R + 0.05);
-        r.voices.push({ src, g });
-      }
-      r.timers.push(setTimeout(() => { clearLit(); const el = $(`#pvBody [data-note="${n.i}"]`); if (el) el.classList.add('on'); }, Math.max(0, (on - ctx.currentTime) * 1000)));
-    }
-    r.timers.push(setTimeout(() => { if (run === r) { run = null; clearLit(); buttons(); pvStatus('Finished.'); } }, (t0 - ctx.currentTime) * 1000 + plan.ms + 400));
+    const r = harmoniumStart(plan, Number($('#pvVol').value), {
+      onNote: (i) => { clearLit(); const el = $(`#pvBody [data-note="${i}"]`); if (el) el.classList.add('on'); },
+      onEnd: () => { if (run === r) { run = null; clearLit(); buttons(); pvStatus('Finished.'); } },
+    });
+    if (!r) return pvStatus('This browser cannot make sound here (no Web Audio).');
     run = r; buttons(); pvStatus('Playing. The note being played is lit.');
   };
+}
+// The app's harmonium sound for one notation plan (AV.harmoniumPlan), made in the browser: no sound file. Used by the
+// Preview and by Play in the Harmonium rows. Returns { stop, setVolume }, or null without Web Audio.
+function harmoniumStart(plan, volume, { onNote, onEnd } = {}) {
+  const ctx = audioCtx(); if (!ctx) return null;
+  for (const m of new Set(plan.notes.flatMap((n) => n.midis))) noteBuffer(ctx, m);
+  const MAXV = AV.HARMONIUM_MAX_VOLUME, vol = (v) => Math.min(MAXV, Math.max(0, Number(v) || 0));
+  const master = ctx.createGain(); master.gain.value = vol(volume); master.connect(ctx.destination);
+  const t0 = ctx.currentTime + 0.12, A = AV.SOUND.ATTACK_MS / 1000, R = AV.SOUND.RELEASE_MS / 1000, G = AV.SOUND.VOICE_GAIN;
+  const voices = [], timers = []; let done = false;
+  for (const n of plan.notes) {
+    if (n.rest) continue;
+    const on = t0 + n.start / 1000, off = Math.max(on + A, on + n.dur / 1000);
+    for (const m of n.midis) {
+      const buf = noteBuffer(ctx, m); if (!buf) continue;
+      const src = ctx.createBufferSource(), g = ctx.createGain();
+      src.buffer = buf; src.loop = true;
+      g.gain.setValueAtTime(0, on); g.gain.linearRampToValueAtTime(G, on + A); g.gain.setValueAtTime(G, off); g.gain.linearRampToValueAtTime(0, off + R);
+      src.connect(g); g.connect(master); src.start(on); src.stop(off + R + 0.05);
+      voices.push({ src, g });
+    }
+    if (onNote) timers.push(setTimeout(() => { if (!done) onNote(n.i); }, Math.max(0, (on - ctx.currentTime) * 1000)));
+  }
+  const release = () => setTimeout(() => { try { master.disconnect(); } catch {} }, 400);
+  timers.push(setTimeout(() => { if (done) return; done = true; release(); if (onEnd) onEnd(); }, (t0 - ctx.currentTime) * 1000 + plan.ms + 400));
+  const stop = () => {
+    if (done) return; done = true; timers.forEach(clearTimeout);
+    const now = ctx.currentTime;
+    for (const { src, g } of voices) { try { g.gain.cancelScheduledValues(now); g.gain.setValueAtTime(g.gain.value, now); g.gain.linearRampToValueAtTime(0, now + R); src.stop(now + R + 0.05); } catch {} }
+    release();
+  };
+  return { stop, setVolume: (v) => { master.gain.value = vol(v); } };
 }
 
 // ---------- Subliminal Affirmation: the app's flash player, phone or TV ----------
@@ -871,65 +936,79 @@ function affirmationExtra(app) {
       <p class="hint">As in the ${app === 'tv' ? 'TV' : 'phone'} app: soft fades, never more than 3 flashes a second, sound never above ${pct(cap)} of your computer's volume. The preview stops by itself after ${AV.PREVIEW_MAX_MS / 60000} minutes. Press Stop or Esc at any time.</p>`;
     $('#pvMode').onchange = (e) => pvStatus(MT[e.target.value].detail);
     let run = null;
-    const stop = (why) => {
-      if (!run) return;
-      const r = run; run = null; cancelAnimationFrame(r.raf);
-      try { window.speechSynthesis && speechSynthesis.cancel(); } catch {}
-      if (r.noise) { try { const now = r.noise.ctx.currentTime; r.noise.g.gain.cancelScheduledValues(now); r.noise.g.gain.setValueAtTime(r.noise.g.gain.value, now); r.noise.g.gain.linearRampToValueAtTime(0, now + 0.4); r.noise.src.stop(now + 0.45); } catch {} }
-      const w = $('#pvWord'); if (w) { w.style.opacity = '0'; w.textContent = ''; }
-      if (typeof why === 'string') pvStatus(why);
-    };
+    const stop = (why) => { if (!run) return; const s = run; run = null; s(why); };
     pv.stop = stop;
     $('#pvStop').onclick = () => stop('Stopped.');
     $('#pvPlay').onclick = async () => {
       stop();
-      if (!pv.warned) {
-        const ok = await ask('Before the first run', `<p><b>Flashing words.</b> Lines fade in and out on the screen, never more than 3 in a second${app === 'phone' ? ' (Silent mode shows each line only briefly)' : ''}. If flashing images affect you or anyone watching, do not start.</p>
-          <p><b>Sound.</b> The voice and the soft noise are kept quiet and never go above ${pct(cap)} of your computer's volume. Turn your speakers down before you start.</p>
-          <p>Press <b>Stop</b> or <kbd>Esc</kbd> to end it at any time.</p>`, 'I understand, start');
-        if (!ok || !pvLive(seq)) return;
-        pv.warned = true;
-      }
+      if (!(await affirmationWarn(app)) || !pvLive(seq)) return;
       pausePlayer();
-      const mode = $('#pvMode').value, speed = $('#pvSpeed').value, vol = Math.max(0, Math.min(1, Number($('#pvVol').value)));
-      const mix = app === 'tv' ? AV.tvMix(mode) : AV.phoneMix(mode, $('#pvVoice').checked);
-      const voice = Math.min(cap, mix.voice * vol), noiseLevel = Math.min(cap, mix.noise * vol);
-      const r = { raf: 0, noise: null, t0: performance.now(), flash: -1, shown: false, limiter: AV.flashLimiter() };
-      if (noiseLevel > 0) {
-        const ctx = audioCtx();
-        if (ctx) {
-          const d = AV.noiseBed(10, 11025, 1), buf = ctx.createBuffer(1, d.length, 11025); buf.copyToChannel(Float32Array.from(d), 0);
-          const src = ctx.createBufferSource(), g = ctx.createGain(); src.buffer = buf; src.loop = true;
-          let tail = src;
-          if (app === 'tv') { const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = AV.TV.BED_LOWPASS_HZ; src.connect(lp); tail = lp; }
-          g.gain.setValueAtTime(0, ctx.currentTime); g.gain.linearRampToValueAtTime(noiseLevel, ctx.currentTime + 1);
-          tail.connect(g); g.connect(ctx.destination); src.start();
-          r.noise = { ctx, src, g };
-        }
-      }
-      const canSpeak = voice > 0 && 'speechSynthesis' in window;
-      const speak = (text) => { if (!canSpeak) return; try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.volume = voice; u.lang = 'en-IN'; speechSynthesis.speak(u); } catch {} };
-      const still = app === 'phone' && reducedMotion();
-      const texts = lines.map((l) => l.text);
-      const tick = () => {
-        if (run !== r || !pvLive(seq)) return;
-        const now = performance.now();
-        const f = AV.affirmationFrame(app, texts, { speed, mode, elapsed: now - r.t0, still });
-        if (f.done) return stop(now - r.t0 >= AV.PREVIEW_MAX_MS ? `Stopped after ${AV.PREVIEW_MAX_MS / 60000} minutes.` : 'Finished: every line was shown once.');
-        if (f.flash !== r.flash) {
-          r.flash = f.flash;
-          r.shown = r.limiter.allow(now); // the 3-a-second limit, checked again here
-          const w = $('#pvWord');
-          if (w) w.textContent = r.shown ? texts[f.index] : '';
-          if (r.shown) speak(texts[f.index]);
-          pvStatus(`Line ${f.index + 1} of ${texts.length} · ${MT[mode].label}${canSpeak ? ` · voice ${pct(voice)}` : voice > 0 ? ' · this browser has no voice' : ''}${r.noise ? ` · noise ${pct(noiseLevel)}` : ''}`);
-        }
-        const w = $('#pvWord'); if (w) w.style.opacity = String(r.shown ? f.opacity : 0);
-        r.raf = requestAnimationFrame(tick);
-      };
-      run = r; r.raf = requestAnimationFrame(tick);
+      run = affirmationStart({ app, texts: lines.map((l) => l.text), mode: $('#pvMode').value, speed: $('#pvSpeed').value, volume: Number($('#pvVol').value),
+        voiceOn: app === 'phone' && $('#pvVoice').checked, word: () => $('#pvWord'), status: pvStatus, live: () => pvLive(seq) });
     };
   };
+}
+// The warning before the first run of flashes (Preview or Play in TV: affirmation lists), once per sign-in.
+async function affirmationWarn(app) {
+  if (pv.warned) return true;
+  const cap = app === 'tv' ? AV.TV.SAFE_MAX : AV.PHONE.SAFE_MAX;
+  const ok = await ask('Before the first run', `<p><b>Flashing words.</b> Lines fade in and out on the screen, never more than 3 in a second${app === 'phone' ? ' (Silent mode shows each line only briefly)' : ''}. If flashing images affect you or anyone watching, do not start.</p>
+    <p><b>Sound.</b> The voice and the soft noise are kept quiet and never go above ${pct(cap)} of your computer's volume. Turn your speakers down before you start.</p>
+    <p>Press <b>Stop</b> or <kbd>Esc</kbd> to end it at any time.</p>`, 'I understand, start');
+  if (ok) pv.warned = true;
+  return ok;
+}
+// The app's affirmation flashes (phone or TV) with its limits: at most 3 flashes a second, soft fades, a capped volume,
+// a time cap. word() is the element that shows the line. Returns stop(why).
+function affirmationStart({ app, texts, mode, speed, volume, voiceOn, word, status, live, onEnd }) {
+  const MT = AV.MODE_TEXT[app], cap = app === 'tv' ? AV.TV.SAFE_MAX : AV.PHONE.SAFE_MAX;
+  const vol = Math.max(0, Math.min(1, Number(volume) || 0));
+  const mix = app === 'tv' ? AV.tvMix(mode) : AV.phoneMix(mode, voiceOn);
+  const voice = Math.min(cap, mix.voice * vol), noiseLevel = Math.min(cap, mix.noise * vol);
+  const r = { raf: 0, noise: null, t0: performance.now(), flash: -1, shown: false, limiter: AV.flashLimiter() };
+  if (noiseLevel > 0) {
+    const ctx = audioCtx();
+    if (ctx) {
+      const d = AV.noiseBed(10, 11025, 1), buf = ctx.createBuffer(1, d.length, 11025); buf.copyToChannel(Float32Array.from(d), 0);
+      const src = ctx.createBufferSource(), g = ctx.createGain(); src.buffer = buf; src.loop = true;
+      let tail = src;
+      if (app === 'tv') { const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = AV.TV.BED_LOWPASS_HZ; src.connect(lp); tail = lp; }
+      g.gain.setValueAtTime(0, ctx.currentTime); g.gain.linearRampToValueAtTime(noiseLevel, ctx.currentTime + 1);
+      tail.connect(g); g.connect(ctx.destination); src.start();
+      r.noise = { ctx, src, g };
+    }
+  }
+  const canSpeak = voice > 0 && 'speechSynthesis' in window;
+  const speak = (text) => { if (!canSpeak) return; try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.volume = voice; u.lang = 'en-IN'; speechSynthesis.speak(u); } catch {} };
+  const still = app === 'phone' && reducedMotion();
+  let running = true;
+  const stop = (why) => {
+    if (!running) return;
+    running = false; cancelAnimationFrame(r.raf);
+    try { window.speechSynthesis && speechSynthesis.cancel(); } catch {}
+    if (r.noise) { try { const now = r.noise.ctx.currentTime; r.noise.g.gain.cancelScheduledValues(now); r.noise.g.gain.setValueAtTime(r.noise.g.gain.value, now); r.noise.g.gain.linearRampToValueAtTime(0, now + 0.4); r.noise.src.stop(now + 0.45); } catch {} }
+    const w = word(); if (w) { w.style.opacity = '0'; w.textContent = ''; }
+    if (typeof why === 'string') status(why);
+    if (onEnd) onEnd();
+  };
+  const tick = () => {
+    if (!running || !live()) return;
+    const now = performance.now();
+    const f = AV.affirmationFrame(app, texts, { speed, mode, elapsed: now - r.t0, still });
+    if (f.done) return stop(now - r.t0 >= AV.PREVIEW_MAX_MS ? `Stopped after ${AV.PREVIEW_MAX_MS / 60000} minutes.` : 'Finished: every line was shown once.');
+    if (f.flash !== r.flash) {
+      r.flash = f.flash;
+      r.shown = r.limiter.allow(now); // the 3-a-second limit, checked again here
+      const w = word();
+      if (w) w.textContent = r.shown ? texts[f.index] : '';
+      if (r.shown) speak(texts[f.index]);
+      status(`Line ${f.index + 1} of ${texts.length} · ${MT[mode].label}${canSpeak ? ` · voice ${pct(voice)}` : voice > 0 ? ' · this browser has no voice' : ''}${r.noise ? ` · noise ${pct(noiseLevel)}` : ''}`);
+    }
+    const w = word(); if (w) w.style.opacity = String(r.shown ? f.opacity : 0);
+    r.raf = requestAnimationFrame(tick);
+  };
+  r.raf = requestAnimationFrame(tick);
+  return stop;
 }
 
 const PREVIEW_EXTRAS = {
@@ -1097,7 +1176,9 @@ async function showFeatureCheck() {
       <td>${items(f)}</td><td id="fc-${i}" style="min-width:200px">${cell(i)}</td>
       <td>${f.works && f.works.length ? `<ul class="fc-works">${f.works.map((w) => `<li>${esc(w)}</li>`).join('')}</ul>` : '<span class="hint">No checklist for this switch yet.</span>'}</td></tr>`).join('')}
     </tbody></table></div></div>
-    <p class="hint foot">Empty means the API answered with nothing in it; Off means the switch is off and the API says so on purpose. Tests run in your browser: same-server ones without your dashboard sign-in, BaniDB and OpenStreetMap straight from those services. Nothing is changed.</p>`;
+    <p class="hint foot">Empty means the API answered with nothing in it; Off means the switch is off and the API says so on purpose. Tests run in your browser: same-server ones without your dashboard sign-in, BaniDB and OpenStreetMap straight from those services. Nothing is changed.</p>
+    <div class="card section" id="fcPlay" aria-live="polite"><h2>Play in list rows</h2><p class="hint">Checking every list…</p></div>`;
+  playCheck();
   const run = async () => {
     results.forEach((r, i) => { results[i] = { state: 'wait' }; const el = $(`#fc-${i}`); if (el) el.innerHTML = cell(i); });
     $('#fcSum').innerHTML = summary();
@@ -1117,13 +1198,59 @@ async function showFeatureCheck() {
   run();
 }
 
+// Feature check, Play in list rows: every list in this dashboard, whether its rows get a Play button beside Preview
+// (AP.LIST_KINDS and AP.PLAY_PAGES, the same tables that draw the buttons), how it plays, and how many rows have one now.
+// Reads only; nothing plays here.
+const listUrl = (k) => { const def = schema.collections[k]; return (def.private || def.adminList || k === 'vyakhya' ? '/admin/' : '/') + k; };
+async function playCheck() {
+  const lists = [
+    ...Object.keys(schema.collections).map((id) => ({ id, label: schema.collections[id].label, kind: AP.LIST_KINDS[id] || '' })),
+    ...AP.PLAY_PAGES.map((p) => ({ ...p })),
+  ];
+  const withPlay = (kind, rows) => rows.filter((r) => AP.hasPlay(AP.playInfo(kind, r, playOpts()))).length;
+  await Promise.all(lists.filter((l) => l.kind).map(async (l) => {
+    try {
+      if (schema.collections[l.id]) { const rows = await api('GET', listUrl(l.id)); l.rows = rows.length; l.play = withPlay(l.kind, rows); }
+      else if (l.id === '_library') {
+        const d = await api('GET', `/admin/library/tracks?limit=1${playOpts().secure ? '&secure=1' : ''}`);
+        l.rows = d.total; l.play = d.playable; l.countNote = 'that play in the bar';
+      } else if (l.id === '_amritvela') { l.rows = AP.AMRITVELA.items.length; l.play = withPlay('amritvela', AP.AMRITVELA.items); }
+      else if (l.id === '_pothi') {
+        const d = await api('GET', '/admin/pothi');
+        const tracks = d.shabads.flatMap((s) => s.tracks).filter((x) => !x.missing);
+        l.rows = tracks.length; l.play = withPlay('library', tracks); l.countNote = 'attached tracks';
+      } else if (l.id === '_kirtanlib') {
+        const d = await api('GET', `/admin/kirtan-library?offset=0&limit=${KL_PAGE}`);
+        l.rows = d.items.length; l.play = d.items.filter((e) => AP.hasPlay(AP.playInfo(klKind(e), klRow(e), playOpts()))).length;
+        l.countNote = `on the first page (${Number(d.total).toLocaleString()} entries in all)`;
+      }
+    } catch (e) { l.err = e.message; }
+  }));
+  const el = $('#fcPlay'); if (!el || current !== '_features') return;
+  const yes = lists.filter((l) => l.kind), no = lists.filter((l) => !l.kind);
+  const state = (l) => {
+    if (!l.kind) return '<span class="fc-state fc-none">No</span>';
+    if (l.err) return `<span class="fc-state fc-error">Yes · could not count</span><div class="hint">${esc(l.err)}</div>`;
+    if (l.rows == null) return '<span class="fc-state fc-ok">Yes</span>';
+    if (l.rows && !l.play) return '<span class="fc-state fc-empty">Yes · no row has anything to play</span>';
+    return '<span class="fc-state fc-ok">Yes</span>';
+  };
+  const count = (l) => (l.rows == null ? '<span class="hint">—</span>' : `<b>${Number(l.play).toLocaleString()}</b> of ${Number(l.rows).toLocaleString()}${l.countNote ? ` <span class="hint">${esc(l.countNote)}</span>` : ''}`);
+  el.innerHTML = `<h2>Play in list rows</h2>
+    <p class="hint">${yes.length} lists have Play beside Preview in their rows; it plays at once in the player bar at the bottom, on the same page. Rows with nothing to play have no Play button. ${no.length} lists have nothing to play.</p>
+    <div class="tablewrap"><table><thead><tr><th scope="col">List</th><th scope="col">Play in rows</th><th scope="col">How it plays</th><th scope="col">Rows with Play now</th></tr></thead><tbody>
+    ${[...yes, ...no].map((l) => `<tr data-playcheck="${esc(l.id)}" data-hasplay="${l.kind ? 'yes' : 'no'}"><td><b>${esc(l.label)}</b></td><td>${state(l)}</td>
+      <td class="hint">${l.kind ? esc(AP.PLAY_HOW[l.kind] || '') : 'Nothing to play in these rows (Preview, Edit and Delete only).'}</td><td>${l.kind ? count(l) : '<span class="hint">—</span>'}</td></tr>`).join('')}
+    </tbody></table></div>`;
+}
+
 // ---------- list ----------
 async function showList(k) {
   current = k; mark(k); view.q = ''; view.sortKey = null; view.sortDir = 1; view.filters = {}; view.shown = PAGE_ROWS; view.noAudio = false;
   const def = schema.collections[k];
   // Private collections (Vyakhya sources: permission notes) are listed in full from the admin API only.
   // Baby names and calendar events (adminList) too: the public /api/names is paged and /api/events may be cached.
-  try { view.rows = await api('GET', (def.private || def.adminList || k === 'vyakhya' ? '/admin/' : '/') + k); } catch (e) { return toastErr(e); }
+  try { view.rows = await api('GET', listUrl(k)); } catch (e) { return toastErr(e); }
   const flag = schema.collectionFeature[k];
   const orderable = schema.orderable.includes(k);
   $('#main').innerHTML = `
@@ -1142,7 +1269,7 @@ async function showList(k) {
     ${k === 'vyakhya' ? '<div class="card section" id="coverage" aria-live="polite"><p class="hint">Checking which banis and Ang ranges still lack audio katha…</p></div>' : ''}
     ${PLAY_KINDS[k] ? '<div class="pills" id="playPills"></div>' : ''}
     <div class="card"><div class="tablewrap" id="tbl"></div></div>
-    <p class="hint foot">${PLAY_KINDS[k] ? 'Play streams straight from the source in your browser; nothing is copied to our server. ' : ''}${orderable ? 'The app shows items in this order. Use the arrows to move them (clear search and sorting first). ' : ''}${searchOn() ? 'Press <kbd>/</kbd> to search every list; the small box filters this one.' : 'Press <kbd>/</kbd> to search.'} Changes reach the app the next time it refreshes (on open, and every few minutes).</p>`;
+    <p class="hint foot">${PLAY_KINDS[k] ? `Play (next to Preview): ${esc(AP.PLAY_HOW[PLAY_KINDS[k]])} Nothing is copied to our server. ` : ''}${orderable ? 'The app shows items in this order. Use the arrows to move them (clear search and sorting first). ' : ''}${searchOn() ? 'Press <kbd>/</kbd> to search every list; the small box filters this one.' : 'Press <kbd>/</kbd> to search.'} Changes reach the app the next time it refreshes (on open, and every few minutes).</p>`;
   $('#add').onclick = () => openForm(def, null);
   const gs = $('#goSettings'); if (gs) { gs.onclick = () => showSettings(); gs.onkeydown = (e) => { if (e.key === 'Enter') showSettings(); }; }
   $('#q').oninput = (e) => { view.q = e.target.value; view.shown = PAGE_ROWS; renderTable(); };
@@ -1245,7 +1372,7 @@ function renderTracks() {
   const pages = Math.max(1, Math.ceil(d.matches / MAX_TRACKS));
   const row = (t) => {
     const info = AP.playInfo(kind, t, playOpts());
-    return `<tr><td style="width:1%">${playBtn(kind, t, info)}${AP.playable(info) ? '' : `<div><span class="badge" title="${esc(info.note)}">${info.mode === 'link' ? 'Opens source' : 'No audio'}</span></div>`}<div style="margin-top:6px"><button type="button" class="sm" data-pvt="${esc(t.id)}" aria-label="Preview ${esc(t.title)}">Preview</button></div></td>
+    return `<tr><td style="width:1%"><div class="row-acts">${playBtn(kind, t, info) || noPlayBadge(info)}<button type="button" class="sm" data-pvt="${esc(t.id)}" aria-label="Preview ${esc(t.title)}">Preview</button></div></td>
       <td><b>${esc(t.title)}</b><div class="hint">${esc([t.artist || t.listedAs || 'Unknown artist', t.album, t.shown ? '' : 'not shown in the app'].filter(Boolean).join(' · '))}</div></td>
       <td>${esc(t.heading)}${t.lines ? `<div><span class="badge${AP.showsLines(t.lines) ? ' ok' : ''}">Lines ${esc(t.lines)}</span></div>` : ''}</td>
       <td class="hint">${esc(t.credit || '')}</td></tr>`;
@@ -1582,7 +1709,7 @@ function renderKirtanLib() {
         ${D.items.map((e, i) => { const prev = D.items[i - 1]; const head = !filtered && (!prev || prev.raga !== e.raga);
           const r = byId.get(e.raga);
           return `${head ? `<tr><th colspan="5" scope="colgroup" style="text-align:left;background:var(--sunk)">${r ? `${r.n}. ${esc(rname(r))} <span class="hint">Angs ${r.start}&ndash;${r.end} &middot; ${n(r.count)}</span>` : `${esc(L.unknownRaga)} <span class="hint">${n(D.unknownRaga)}</span>`}</th></tr>` : ''}
-          <tr><td style="width:1%">${playBtn(klKind(e), klRow(e), AP.playInfo(klKind(e), klRow(e), playOpts()))}<div style="margin-top:6px"><button type="button" class="sm" data-klpv="${i}" aria-label="Preview ${esc(e.title)}">Preview</button></div></td>
+          <tr><td style="width:1%"><div class="row-acts">${(() => { const info = AP.playInfo(klKind(e), klRow(e), playOpts()); return playBtn(klKind(e), klRow(e), info) || noPlayBadge(info); })()}<button type="button" class="sm" data-klpv="${i}" aria-label="Preview ${esc(e.title)}">Preview</button></div></td>
             <td><b>${esc(e.title)}</b>${e.gurmukhi ? `<div lang="pa">${esc(e.gurmukhi)}</div>` : ''}${e.album ? `<div class="hint">${esc(e.album)}</div>` : ''}${e.shabadId ? `<div class="hint">Shabad ${e.shabadId}</div>` : ''}${e.karaoke ? `<div><span class="badge ok" title="Kirtan line timings grade ${esc(e.karaoke)}: the app lights each line as it is sung">Karaoke &middot; ${esc(e.karaoke)}</span></div>` : ''}</td>
             <td>${e.raga ? esc(ragaOf(e.raga)) : '<span class="hint">not known yet</span>'}${e.ang ? `<div class="hint">Ang ${e.ang}</div>` : ''}<div class="hint">${esc(viaLabel[e.via] || '')}</div></td>
             <td>${esc(e.ragi || 'Not known')}${e.ragiGurmukhi ? `<div lang="pa">${esc(e.ragiGurmukhi)}</div>` : ''}</td>
@@ -1638,7 +1765,7 @@ function renderTable(flashId) {
   if (pk) {
     let yes = 0; infos.forEach((x) => { if (AP.playable(x)) yes++; });
     const c = { playable: yes, notPlayable: n - yes };
-    $('#playPills').innerHTML = `${noAudioBtn(view.noAudio, c.notPlayable)}${playCountLine(c)}`;
+    $('#playPills').innerHTML = `${noAudioBtn(view.noAudio, c.notPlayable, AUDIO_KINDS.has(pk) ? undefined : 'Nothing to play')}${playCountLine(c)}`;
     $('#noAudio').onclick = () => { view.noAudio = !view.noAudio; view.shown = PAGE_ROWS; renderTable(); $('#noAudio').focus(); };
   }
   if (!n) {
@@ -1647,17 +1774,16 @@ function renderTable(flashId) {
   const ariaSort = (key) => view.sortKey === key ? (view.sortDir > 0 ? 'ascending' : 'descending') : 'none';
   const arrow = (key) => view.sortKey === key ? (view.sortDir > 0 ? '▲' : '▼') : '↕';
   $('#tbl').innerHTML = `<table>
-    <thead><tr>${orderable ? '<th scope="col">Order</th>' : ''}${pk ? '<th scope="col"><span class="sr">Play</span></th>' : ''}
+    <thead><tr>${orderable ? '<th scope="col">Order</th>' : ''}
       ${cols.map((c) => `<th scope="col" aria-sort="${ariaSort(c.key)}"><button class="sort" data-sort="${esc(c.key)}">${esc(c.label)} <span class="arr" aria-hidden="true">${arrow(c.key)}</span></button></th>`).join('')}
       <th scope="col"><span class="sr">Actions</span></th></tr></thead>
     <tbody>${rows.length ? rows.map(({ r, i }) => `<tr data-id="${esc(r.id)}" class="${r.id === flashId ? 'moved' : ''}">
       ${orderable ? `<td class="ord"><div class="wrap"><span class="n">${i + 1}</span>
         <button class="icon" data-up="${esc(r.id)}" aria-label="Move ${esc(r[cols[0].key])} up" ${canMove && i > 0 ? '' : 'disabled'}>↑</button>
         <button class="icon" data-down="${esc(r.id)}" aria-label="Move ${esc(r[cols[0].key])} down" ${canMove && i < n - 1 ? '' : 'disabled'}>↓</button></div></td>` : ''}
-      ${pk ? `<td style="width:1%">${playBtn(pk, r, infos.get(r.id))}${AP.playable(infos.get(r.id)) ? '' : `<div><span class="badge" title="${esc(infos.get(r.id).note)}">${infos.get(r.id).mode === 'link' ? 'Opens source' : 'No audio'}</span></div>`}</td>` : ''}
       ${cols.map((c) => `<td><div class="cell" title="${esc(r[c.key])}">${esc(r[c.key]) || '<span class="hint">—</span>'}</div></td>`).join('')}
-      <td class="act"><div class="wrap">${k === 'bani_audio' ? approveBtn(r) : ''}<button class="sm" data-pv="${esc(r.id)}" aria-label="Preview ${esc(r[cols[0].key])}">Preview</button><button class="sm" data-e="${esc(r.id)}">Edit</button><button class="sm danger" data-d="${esc(r.id)}">Delete</button></div></td></tr>`).join('')
-      : `<tr><td colspan="${cols.length + (orderable ? 2 : 1) + (pk ? 1 : 0)}"><div class="empty">${view.noAudio && !view.q.trim() ? 'Every item here has something to play.' : `No items match${view.q.trim() ? ` “${esc(view.q)}”` : ' these filters'}.`}</div></td></tr>`}
+      <td class="act"><div class="wrap">${k === 'bani_audio' ? approveBtn(r) : ''}${pk ? playBtn(pk, r, infos.get(r.id)) || noPlayBadge(infos.get(r.id)) : ''}<button class="sm" data-pv="${esc(r.id)}" aria-label="Preview ${esc(r[cols[0].key])}">Preview</button><button class="sm" data-e="${esc(r.id)}">Edit</button><button class="sm danger" data-d="${esc(r.id)}">Delete</button></div></td></tr>`).join('')
+      : `<tr><td colspan="${cols.length + (orderable ? 2 : 1)}"><div class="empty">${view.noAudio && !view.q.trim() ? 'Every item here has something to play.' : `No items match${view.q.trim() ? ` “${esc(view.q)}”` : ' these filters'}.`}</div></td></tr>`}
     </tbody></table>${all.length > rows.length ? `<div style="padding:12px;text-align:center"><button id="more">Show ${Math.min(PAGE_ROWS, all.length - rows.length)} more (${all.length - rows.length} not shown)</button></div>` : ''}`;
   const more = $('#more'); if (more) more.onclick = () => { view.shown += PAGE_ROWS; renderTable(); };
   if (pk) { $$('#tbl [data-pkey]').forEach((b) => b.onclick = () => playRow(pk, view.rows.find((r) => playKey(pk, r.id) === b.dataset.pkey))); syncPlayButtons(); }
@@ -1829,14 +1955,15 @@ function renderSearch() {
   sub.textContent = d.total ? `${d.total.toLocaleString()} match${d.total === 1 ? '' : 'es'} for “${d.q}” in ${hit.length} list${hit.length === 1 ? '' : 's'}` : `Nothing matches “${d.q}”`;
   const row = (g, it, gi, ii) => {
     const pk = gsPlayKind(g), pvk = gsPreviewKind(g), info = pk && it.row ? AP.playInfo(pk, it.row, playOpts()) : null;
-    // Only rows with something to play get the player button; a page-only link says so with its badge, and Preview shows it.
-    const play = info && AP.playable(info) ? playBtn(pk, it.row, info) : '';
+    // Play beside Preview, by the rule of the hit's own list; a page-only link says "new tab" on its button. Rows with
+    // nothing to play get no button.
+    const play = info ? playBtn(pk, it.row, info) : '';
     const pv = pvk && g.kind !== 'banis' ? `<button type="button" class="sm" data-gpv="${gi}:${ii}" aria-label="Preview ${esc(it.title)}">Preview</button>` : '';
     const label = GS_OPEN[g.kind] || 'Open';
     const open = `<button type="button" class="sm${g.kind === 'list' ? ' primary' : ''}" data-gopen="${gi}:${ii}" aria-label="${esc(label)}: ${esc(it.title)}">${esc(label)}</button>`;
     const field = it.field === 'id' ? 'matched its id' : it.field ? `matched in ${it.field.replace(/\s*\(.*$/, '')}` : '';
     return `<div class="gs-hit"><div class="what"><button type="button" class="open" data-gopen="${gi}:${ii}" lang="${/[਀-੿]/.test(it.title) ? 'pa' : 'en'}">${esc(it.title)}</button>
-      <div class="hint">${esc([it.detail, field].filter(Boolean).join(' · '))}</div>${info && !AP.playable(info) ? `<span class="badge" title="${esc(info.note)}">${info.mode === 'link' ? 'Opens source' : 'No audio'}</span>` : ''}</div>
+      <div class="hint">${esc([it.detail, field].filter(Boolean).join(' · '))}</div>${noPlayBadge(info)}</div>
       <div class="act">${play}${pv}${open}</div></div>`;
   };
   const groups = d.groups.map((g, gi) => ({ g, gi })).filter(({ g }) => g.count);

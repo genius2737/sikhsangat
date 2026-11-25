@@ -21,7 +21,7 @@ One search box for all of the app's data in `/admin`, behind `feat_admin_search`
 
 An exact id (pasted from a log or a link) finds its row too.
 
-**Play and Preview** sit right in the results for items that have them: Play for Radio stations, Kirtan library, Vyakhya, Paath audio and Library tracks (the same player bar as on the lists; it streams from the source, nothing is copied), and Preview for every list item and Library track. **Show all N in the list** opens the list with its own filter set to the same words. <kbd>Enter</kbd> in the box opens the best hit of all; <kbd>Esc</kbd> clears it.
+**Play and Preview** sit right in the results for items that have them: Play, right before Preview, for Radio stations, Kirtan library, Vyakhya, Paath audio, Harmonium, TV: affirmation lists and Library tracks (the same player bar as on the lists, by each list's own rule: it streams from the source, nothing is copied; an official-page row says "new tab"), and Preview for every list item and Library track. **Show all N in the list** opens the list with its own filter set to the same words. <kbd>Enter</kbd> in the box opens the best hit of all; <kbd>Esc</kbd> clears it.
 
 ## How matching works
 

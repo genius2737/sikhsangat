@@ -45,7 +45,8 @@ const html = AV.previewHtml('bani_audio', { ...rows[1], title: '<b>x</b>' });
 ok(html.includes('Pending') && !html.includes('<b>x</b>') && html.includes('&lt;b&gt;'), 'Preview: pending rows say so, and the text is escaped');
 ok(AV.FEATURES.some((f) => f.flag === 'feat_paath_audio' && f.open === 'paath' && f.counts.includes('bani_audio')), 'Feature check: a row for feat_paath_audio');
 const admin = fs.readFileSync(path.join(__dirname, 'admin.html'), 'utf8');
-ok(/bani_audio: 'bani_audio'/.test(admin) && /data-approve/.test(admin) && /bani_audio: audioExtra\('bani_audio'\)/.test(admin), 'dashboard: Play, Preview and the Approve toggle on Paath audio rows');
+// The lists with Play live in adminplay.js (LIST_KINDS); admin.html draws Play from it, beside Preview.
+ok(require('./adminplay').LIST_KINDS.bani_audio === 'bani_audio' && /const PLAY_KINDS = AP\.LIST_KINDS;/.test(admin) && /data-approve/.test(admin) && /bani_audio: audioExtra\('bani_audio'\)/.test(admin), 'dashboard: Play, Preview and the Approve toggle on Paath audio rows');
 
 // ---------- the endpoints ----------
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ss-paath-'));

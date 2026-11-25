@@ -31,6 +31,38 @@ ok(P.playInfo('vyakhya', { id: 'v', url: '' }).mode === 'none', 'vyakhya without
 ok(P.AMRITVELA.items.every((x) => P.playInfo('amritvela', x).mode === 'embed' && /autoplay=0/.test(P.playInfo('amritvela', x).embed)), 'Amritvela uses the official embeds, never autoplaying');
 ok(P.playInfo('amritvela', { id: 'nope' }).mode === 'none', 'unknown Amritvela item: nothing to play');
 
+// ---------- harmonium and TV rows: sound made in the browser ----------
+i = P.playInfo('harmonium', { id: 'h', title: 'Alankar 1', notation: 'S R G M', tempo: 80 });
+ok(i.mode === 'synth' && i.notation === 'S R G M' && !i.src && !i.embed, 'a harmonium row plays its notation in the browser (no sound file)');
+ok(P.playInfo('harmonium', { id: 'h', notation: '' }).mode === 'none', 'a harmonium row without notation: nothing to play');
+i = P.playInfo('tv', { id: 't', name: 'Morning', lines: 'One\n\nTwo\n' });
+ok(i.mode === 'flash' && i.title === 'Morning' && /2 lines/.test(i.by), 'a TV list plays its lines as the TV app flashes them');
+ok(P.playInfo('tv', { id: 't', name: 'Empty', lines: ' \n ' }).mode === 'none', 'a TV list without lines: nothing to play');
+
+// ---------- the row's Play button (beside Preview) ----------
+let b = P.playButton(P.playInfo('radio', { id: 'r', name: 'Radio One', url: 'https://radio.example/s' }));
+ok(b.show && !b.newTab && b.label === 'Play' && b.aria === 'Play Radio One', 'a stream: Play');
+b = P.playButton(P.playInfo('amritvela', { id: 'live' }));
+ok(b.show && !b.newTab && b.label === 'Play', 'an official embed: Play (it shows in the bar)');
+b = P.playButton(P.playInfo('radio', { id: 'r', name: 'SGPC', url: 'https://sgpc.example/live', opens: 'official page' }));
+ok(b.show && b.newTab && /new tab/.test(b.label) && /new tab/.test(b.aria), 'an official page: the button says it opens a new tab');
+b = P.playButton(P.playInfo('vyakhya', { id: 'v', kind: 'text', url: 'https://x.org/darpan/{ang}' }));
+ok(b.show && b.newTab, 'written vyakhya: Play (new tab)');
+ok(!P.playButton(P.playInfo('library', { id: 'a', url: '' })).show && !P.hasPlay(P.playInfo('kirtan', { id: 'k', url: 'nonsense' })), 'nothing to play: no Play button');
+ok(P.playButton(P.playInfo('harmonium', { id: 'h', title: 'M', notation: 'S' })).show && P.playButton(P.playInfo('tv', { id: 't', name: 'L', lines: 'a' })).show, 'harmonium and TV rows: Play');
+ok(P.playable(P.playInfo('harmonium', { id: 'h', notation: 'S' })) && P.playable(P.playInfo('tv', { id: 't', lines: 'a' })), 'harmonium and TV rows count as playable here');
+
+// ---------- every list with Play (the Feature check lists the same ones) ----------
+for (const id of ['radio', 'kirtan', 'vyakhya', 'bani_audio', 'harmonium_melodies', 'tv_lists']) ok(P.LIST_KINDS[id], `list ${id} has Play in its rows`);
+for (const id of ['_library', '_kirtanlib', '_pothi', '_amritvela', '_search']) ok(P.PLAY_PAGES.some((p) => p.id === id), `page ${id} has Play in its rows`);
+ok([...Object.values(P.LIST_KINDS), ...P.PLAY_PAGES.map((p) => p.kind)].every((k) => P.PLAY_HOW[k]), 'every list with Play says how it plays');
+// The dashboard draws its Play buttons from these tables, beside Preview, and the Feature check lists them.
+const page = fs.readFileSync(path.join(__dirname, 'admin.html'), 'utf8');
+ok(/const PLAY_KINDS = AP\.LIST_KINDS;/.test(page), 'admin.html takes its list of lists with Play from adminplay.js');
+ok(/playBtn\(pk, r, infos\.get\(r\.id\)\) \|\| noPlayBadge\(infos\.get\(r\.id\)\) : ''\}<button class="sm" data-pv=/.test(page), 'editable lists: Play sits right before Preview in the row actions');
+ok(!/'&#9654; Preview'/.test(page), 'no row button says Preview while it plays');
+ok(/id="plStop"/.test(page) && /AP\.PLAY_PAGES/.test(page) && /id="fcPlay"/.test(page), 'the bar has Stop, and the Feature check lists every list with Play');
+
 // ---------- "No audio link" filter and counts ----------
 const rows = [{ id: '1', url: 'https://a/1.mp3' }, { id: '2', url: '' }, { id: '3', url: 'http://a/3' }, { id: '4', url: 'nonsense' }];
 ok(JSON.stringify(P.countPlayable('radio', rows)) === '{"playable":2,"notPlayable":2}', 'counts playable vs not playable');
@@ -84,6 +116,9 @@ const j = async (m, p, body, t) => { const r = await fetch(base + p, { method: m
   r = await j('GET', `/api/admin/library/track/${k1}/lines`);
   ok(r.s === 401, 'track lines in the dashboard are admin-only');
   r = await j('POST', '/api/admin/login', { password: 'testpw' }); const t = r.j.token;
+
+  r = await j('GET', '/api/admin/schema', null, t);
+  ok(r.s === 200 && Object.keys(P.LIST_KINDS).every((id) => r.j.collections[id]), 'every list with Play is a real collection');
 
   r = await j('GET', '/api/admin/library/tracks', null, t);
   ok(r.s === 200 && r.j.total === 121 && r.j.tracks.length === 50 && r.j.matches === 121, 'first page of 50 of every track (the library switch is off: still listed)');

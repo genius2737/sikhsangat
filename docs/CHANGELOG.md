@@ -1,5 +1,11 @@
 # Changelog
 
+## Play beside Preview in every list row (`feature/admin-play-inline`)
+
+Admin dashboard only. Every list whose rows can be played now has **Play** in the row, right beside **Preview** and in the same style: Radio stations, Kirtan library, Kirtan library by raga, Library (SikhLive) tracks, Kirtan Pothi tracks, Amritvela (YouTube), Paath audio, Vyakhya: katha links, Harmonium: melodies and exercises, TV: affirmation lists, and the Search results. Before, the editable lists had Play in a separate first column, and a row that could not play showed a misleading "Preview" button there. Now a row with nothing to play has no Play button. Preview, Edit and Delete are unchanged.
+
+Play plays at once in the player bar at the bottom, on the same page. The bar shows the name and has a **Stop** button (it replaces the close ✕). Play on another row switches to it. Rows that can only open the official page say **Play (new tab)** and open it in a new tab. Harmonium rows play the app's own harmonium sound, made in the browser. TV lists flash in the bar with the TV app's limits, after the same warning as the Preview. Audio is still links or official players only: nothing is downloaded, stored or proxied. **Feature check** gets a **Play in list rows** table: every list, whether its rows have Play, how it plays, and how many rows have Play now. Notes: `docs/ADMIN-PLAY.md`. Tests: `npm run test:admin-play` (adds a headless browser test).
+
 ## Ask Sangat Saathi (`feature/ask-ai`)
 
 New screen: More → **Ask Sangat Saathi**, behind `feat_ask_ai` (off by default). It also stays hidden while the server has no `ASK_AI_KEY`. A question in English, Punjabi or Hindi gets a short answer in the same language. The answer is written only from sources the server finds first: Gurbani lines from BaniDB (all sources, each labelled, shown exactly as BaniDB gives them), the Vyakhya list, Sakhis, Gurus, the calendar, and the BaniDB banis and sources. Every source is cited, and a tap opens it. With no source, no model is asked: the answer says so and suggests asking a granthi or a Gurdwara.
