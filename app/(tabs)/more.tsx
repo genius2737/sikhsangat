@@ -45,6 +45,8 @@ export default function More() {
         {on('kirtan_library') && API_URL ? <FeatureCard icon="musical-notes-outline" label="Kirtan library" detail="By raga and by ragi" href="/kirtan-library" tone="mint" /> : null}
         {on('paath_audio') ? <FeatureCard icon="musical-notes-outline" label="Paath audio" detail="Listen, and follow along on every bani" href="/paath" tone="sand" /> : null}
         {/* Ask Sangat Saathi (feat_ask_ai, off by default): answered by the server, which also hides it while it has no key. */}
+        {/* News (feat_news, off by default): headlines from Punjabi and Sikh papers, each opening the paper's own page. */}
+        {on('news') && API_URL ? <FeatureCard icon="newspaper" label="News" detail="Headlines from Punjabi and Sikh papers" href="/news" tone="sand" /> : null}
         {on('ask_ai') && API_URL ? <FeatureCard icon="help-circle" label="Ask Sangat Saathi" detail="Answers from Gurbani, with sources" href="/ask" tone="sand" /> : null}
         {on('vyakhya') ? <FeatureCard icon="headset-outline" label="Vyakhya" detail="Katha of each bani and Ang" href="/vyakhya" tone="mint" /> : null}
         {on('familytree') ? <FeatureCard icon="git-network" label="Family tree" detail="Kept on this phone only" href="/familytree" /> : null}

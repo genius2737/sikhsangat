@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!-- Test fixture for backend/news.test.js. Invented headlines, written for the tests; not copied from any feed. -->
+<rss version="2.0" xmlns:dc="http://purl.org/dc/elements/1.1/"><channel>
+<title>Fixture: Rozana Spokesman</title><link>https://www.rozanaspokesman.com/</link>
+<item><title><![CDATA[ਫਿਕਸਚਰ: ਜਲੰਧਰ ਵਿੱਚ ਐਤਵਾਰ ਨੂੰ ਵੱਡਾ ਨਗਰ ਕੀਰਤਨ]]></title>
+<link>https://www.rozanaspokesman.com/news/punjab/251126/fixture-nagar-kirtan.html</link>
+<pubDate>Wed, 25 Nov 2026 11:10:00 +0530</pubDate><category>Punjab</category>
+<description><![CDATA[ਫਿਕਸਚਰ ਲਈ ਲਿਖੀ ਇੱਕ ਛੋਟੀ ਸਤਰ।]]></description></item>
+<item><title><![CDATA[ਫਿਕਸਚਰ: ਮੰਤਰੀ ਨੇ ਵਿਰੋਧੀ ਪਾਰਟੀ ਉੱਤੇ ਦੋਸ਼ ਲਾਏ]]></title>
+<link>https://www.rozanaspokesman.com/news/politics/251126/fixture-politics.html</link>
+<pubDate>Wed, 25 Nov 2026 11:00:00 +0530</pubDate>
+<description><![CDATA[ਫਿਕਸਚਰ।]]></description></item>
+<item><title>Fixture: a link to another site is dropped</title>
+<link>https://example.com/not-this-paper.html</link>
+<pubDate>Wed, 25 Nov 2026 10:00:00 +0530</pubDate></item>
+</channel></rss>

@@ -13,6 +13,7 @@
 //              GET /api/kirtan-library?raga=&ragi=&q=&from=&offset=&limit= (Kirtan library by raga and ragi, feat_kirtan_library; see backend/kirtanlibrary.js)
 //              GET /api/bani_audio (Paath audio, feat_paath_audio: approved links to official players only; see backend/paathaudio.js)
 //              GET|POST /api/ask, POST /api/ask/feedback (Ask Sangat Saathi, feat_ask_ai and ASK_AI_KEY; see backend/ask.js)
+//              GET /api/news, POST|DELETE /api/news/push (News headlines, feat_news; alerts, feat_news_alerts; see backend/news.js)
 // Admin API:   POST /api/admin/login, POST /api/admin/logout-all, GET /api/admin/schema, GET /api/admin/stats,
 //              GET /api/admin/library, PUT /api/admin/library (one switch or licence note),
 //              GET /api/admin/library/tracks (Play / Preview: every track, a page at a time), GET /api/admin/library/track/:id/lines,
@@ -22,6 +23,8 @@
 //              GET /api/admin/kirtan-library (Kirtan library by raga and ragi: counts, live feeds left in the list, rows for Play / Preview),
 //              GET /api/admin/search?q=&limit= (Admin search, feat_admin_search: every list at once; see backend/adminsearch.js),
 //              GET /api/admin/ask, POST /api/admin/ask/preview (Ask Sangat Saathi: status, usage counts, Preview),
+//              GET /api/admin/news, PUT /api/admin/news/settings, POST /api/admin/news/fetch,
+//              POST /api/admin/news/alerts/:id/approve|reject|send (News: sources, the alert log, Pause all),
 //              PUT /api/admin/:collection/order, POST|PUT|DELETE /api/admin/:collection[/:id]
 // Dashboard:   GET /admin
 const http = require('http');
@@ -46,6 +49,7 @@ const listen = require('./listenseed');
 const kirtanLib = require('./kirtanlibrary');
 const adminsearch = require('./adminsearch');
 const ask = require('./ask');
+const news = require('./news');
 
 const PORT = Number(process.env.PORT || 4000);
 const SEED_DIR = path.join(__dirname, '..', 'src', 'data', 'seed');
@@ -311,6 +315,9 @@ const CONFIG_FIELDS = [
   // Ask Sangat Saathi (backend/ask.js): also hidden in the app while ASK_AI_KEY is not set on the server.
   { key: 'feat_ask_ai', label: 'Feature: Ask Sangat Saathi (answers from Gurbani and app sources, with citations; needs ASK_AI_KEY)', type: 'select', options: ['on', 'off'] },
   { key: 'ask_ai_per_person', label: 'Ask Sangat Saathi: questions per person per day', type: 'text', default: String(ask.DEFAULT_PER_PERSON), check: ask.checkLimit },
+  // News (backend/news.js): headlines with links to each paper. Alerts also need ASK_AI_KEY and a push key on the server.
+  { key: 'feat_news', label: "Feature: News (headlines from Punjabi and Sikh papers, each opening the paper's own page)", type: 'select', options: ['on', 'off'] },
+  { key: 'feat_news_alerts', label: 'Feature: News alerts (at most 2 a day, chosen by a small model; needs ASK_AI_KEY and a push key)', type: 'select', options: ['on', 'off'] },
   { key: 'ask_ai_daily_cap', label: 'Ask Sangat Saathi: answers per day for everyone together (cost cap)', type: 'text', default: String(ask.DEFAULT_DAILY_CAP), check: ask.checkLimit },
 ];
 // MVP: only these features are on by default. Each other feature is enabled when its branch is merged.
@@ -686,6 +693,10 @@ const askApi = ask.routes({
   addFeedback: (row) => feedbackApi.addInternal(row),
 });
 
+// News (backend/news.js, feat_news and feat_news_alerts): reads the papers' feeds every 30 minutes while feat_news is on,
+// and sends a rare alert (with its own guardrails) while feat_news_alerts is on.
+const newsApi = news.routes({ dataDir: DATA_DIR, send, body, clientIp, config: loadConfig });
+
 // Admin search (backend/adminsearch.js, feat_admin_search): every list the dashboard edits, searched at once on this
 // server. Each list's keys are built once and kept until that list changes (its file, the Library, the Pothi, the inbox).
 const adminSearch = adminsearch.createSearch({
@@ -722,6 +733,7 @@ const server = http.createServer(async (req, res) => {
     if (parts[1] === 'tv') return await tvApi.publicRoute(req, res, parts);
     if (parts[1] === 'feedback') return await feedbackApi.publicRoute(req, res, parts);
     if (parts[1] === 'ask') return await askApi.publicRoute(req, res, parts);
+    if (parts[1] === 'news') return await newsApi.publicRoute(req, res, parts);
     if (req.method === 'GET' && parts[1] === 'vyakhya' && !parts[2]) return send(res, 200, vyakhyaView());
     // GET /api/kirtan-library?raga=&ragi=&q=&from=&offset=&limit=  (feat_kirtan_library; Library tracks need feat_library)
     if (req.method === 'GET' && parts[1] === 'kirtan-library' && !parts[2]) {
@@ -760,6 +772,7 @@ const server = http.createServer(async (req, res) => {
       if (parts[2] === 'tv-codes') return tvApi.adminRoute(req, res, parts);
       if (parts[2] === 'feedback') return await feedbackApi.adminRoute(req, res, parts, url);
       if (parts[2] === 'ask') return await askApi.adminRoute(req, res, parts);
+      if (parts[2] === 'news') return await newsApi.adminRoute(req, res, parts);
       // Kirtan library by raga and ragi, for the dashboard: what the app would list (shown list rows and every shown
       // Library kirtan track, even while feat_library is off), counts per raga and per ragi, the live feeds still in the
       // list (they are left out of the app), and each entry's own row for Play and Preview.

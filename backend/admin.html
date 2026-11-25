@@ -384,6 +384,7 @@
     <button class="item" id="navTvCodes"><span class="lbl">TV codes</span></button>
     <button class="item" id="navFeedback"><span class="dot none" id="fbDot"></span><span class="lbl">Feedback</span><span class="count" id="fbCount" title="New feedback">·</span></button>
     <button class="item" id="navAsk"><span class="lbl">Ask Sangat Saathi</span></button>
+    <button class="item" id="navNews"><span class="lbl">News and alerts</span></button>
     <button class="item" id="navAudioClean" hidden><span class="lbl">Audio clean (A/B)</span></button>
     <div class="navhead">App</div>
     <button class="item" id="navSettings"><span class="lbl">App settings</span></button>
@@ -470,6 +471,8 @@ const FEATURE_INFO = {
   feat_admin_search: 'Admin search (this dashboard only, not the app): the search box at the top of the menu, shortcut /, searches every list at once: Sakhis, Gurus, Radio stations, Kirtan library, Calendar events, Baby names, Learn words, sentences and passages, Harmonium lessons, exercises and melodies, Vyakhya, Library tracks, Kirtan Pothi, Feedback, Accounts (the page and its counts only; account names are never searched), Announcements, every BaniDB bani and the BaniDB sources. Gurmukhi, roman or Hindi letters, any case, accents and small typos. Results are grouped by list with a count each; a click opens the list and the item for editing, with Play and Preview right in the results. The search runs on this server only; nothing is sent elsewhere and no history is kept. The small box on each list still filters that list.',
   feat_sources: 'Granths and Banis: one place for every text the public BaniDB API serves, each under its own label: Sri Guru Granth Sahib Ji (G), Dasam Bani (D, pages 1 to 1428), Chandi di Vaar, every bani BaniDB lists in folders (Nitnem in its daily order, Sukhmani Sahib, Dasam Bani, Vaaran, Baarah Maha and the rest in BaniDB order), Bhai Gurdas Ji (B), Bhai Gurdas Singh Ji (S), Bhai Nand Lal Ji (N), Amrit Keertan (A) and Rehitnamas and other Panthic writings (R). One search with a source filter and the source on every result. Punjabi, English and Hindi labels; meanings and transliterations only where BaniDB has them. Follow along at a reading pace. Text is read live from BaniDB and kept on the phone for offline reading; nothing is copied to this server. Neutral labels only. Folder placements BaniDB does not give are listed on the Feature check page for a granthi to confirm; switch on after that, and after a Punjabi and a Hindi speaker have read the labels.',
   feat_ask_ai: 'Ask Sangat Saathi: a question about Sikhi in English, Punjabi or Hindi gets a short answer written only from sources this server finds first: Gurbani lines from BaniDB (every source, each named, shown exactly as BaniDB gives them), the Vyakhya list, Sakhis, Gurus, the calendar and the BaniDB banis and sources. Every source is cited and opens its screen. With no source it says so and suggests asking a granthi or a Gurdwara. No political, sectarian, medical, legal or fortune answers; a clear note says it can be wrong. Needs ASK_AI_KEY on the server (the app never sees it), and stays hidden without it. A per-person daily limit and a daily cap for everyone keep the cost down; only counts are kept. A thumbs down goes to the Feedback inbox. See Ask Sangat Saathi in the menu for the limits, the counts and a Preview.',
+  feat_news: "News: headlines from SGPC (official), Rozana Spokesman, Nawan Zamana and Sikh Siyasat News, read every 30 minutes from each paper's own RSS feed. Title, a short snippet, the paper and the time only: no article text or images are copied, and a tap opens the paper's own page with credit. Topics and sources are chosen in the app and kept on the phone. Sources are switched on or off on the News and alerts page.",
+  feat_news_alerts: "News alerts: a small model (ASK_AI_NEWS_MODEL, with ASK_AI_KEY) picks only official Akal Takht, SGPC or Darbar Sahib announcements, Gurpurab or Sangrand date changes, emergencies affecting Gurdwaras or Sikh safety, and major community events, from an official source or 2 papers; never opinion, politics, crime gossip or rumours. The alert is the paper's own headline and name. At most 2 a day, none 22:00 to 06:00 IST, no duplicates, 10 minutes to Reject, and Pause all, on the News and alerts page with its log. Needs a push key (EXPO_ACCESS_TOKEN, VAPID keys); only an anonymous push token is kept per phone.",
   feat_keyboard: 'In-app keyboard: a small globe in every text box (in the app and in this dashboard) opens English, Hindi (InScript style, with matras and conjuncts) and Punjabi (Gurmukhi, with matras, adhak, tippi, bindi and the nukta letters) keys, with a language key, Shift, numbers and symbols. Phonetic typing turns English letters into Gurmukhi or Devanagari while typing (vaahiguroo gives ਵਾਹਿਗੁਰੂ). In the app, Settings can make it the keyboard for every box; the phone keyboard stays the default. The last language is remembered on the phone only; nothing is sent to the server. Switch on after a Punjabi and a Hindi speaker have typed with it.',
   feat_audio_clean: 'Audio clean (this dashboard only, not the app): review the cleaned copies made by the PC tool scripts/audio-clean, which is never part of this server. The tool reads owner-held files (owner-permitted recordings and the app\'s own sounds) in D:\\Claude\\own-audio and writes cleaned copies to D:\\Claude\\clean with one gentle chain (highpass 80 Hz, lowpass 12 kHz, light afftdn noise reduction, loudnorm), never pitch, speed, tempo, formant or voice effects; originals never change. A copy whose length moved more than 0.5 percent or whose voice band lost its share is rejected and the original kept. The Audio clean page in the menu opens both folders from this PC in the browser: A (before) and B (after) players, the report\'s loudness and noise floor, and Approve or Reject for each file, kept in this browser until you download the decisions file for the tool. Link-only audio (kirtan, katha, radio) is never opened, fetched or processed, and no audio is uploaded, served or stored here.',
   feat_familytree: 'Family tree: people, parents, children, spouses, contact notes and Punjabi relation names. Everything stays on the phone (no server, no account); backup files and the PDF are made on the phone. Switch on after a Punjabi speaker has checked the relation names.',
@@ -546,7 +549,7 @@ async function go(fn) {
 }
 function mark(k) {
   $$('nav .item').forEach((a) => {
-    const on = a.dataset.k === k || (k === '_settings' && a.id === 'navSettings') || (k === '_library' && a.id === 'navLibrary') || (k === '_pothi' && a.id === 'navPothi') || (k === '_kirtanlib' && a.id === 'navKirtanLib') || (k === '_amritvela' && a.id === 'navAmritvela') || (k === '_previews' && a.id === 'navPreviews') || (k === '_features' && a.id === 'navFeatures') || (k === '_accounts' && a.id === 'navAccounts') || (k === '_tvcodes' && a.id === 'navTvCodes') || (k === '_feedback' && a.id === 'navFeedback') || (k === '_ask' && a.id === 'navAsk') || (k === '_audioclean' && a.id === 'navAudioClean');
+    const on = a.dataset.k === k || (k === '_settings' && a.id === 'navSettings') || (k === '_library' && a.id === 'navLibrary') || (k === '_pothi' && a.id === 'navPothi') || (k === '_kirtanlib' && a.id === 'navKirtanLib') || (k === '_amritvela' && a.id === 'navAmritvela') || (k === '_previews' && a.id === 'navPreviews') || (k === '_features' && a.id === 'navFeatures') || (k === '_accounts' && a.id === 'navAccounts') || (k === '_tvcodes' && a.id === 'navTvCodes') || (k === '_feedback' && a.id === 'navFeedback') || (k === '_ask' && a.id === 'navAsk') || (k === '_news' && a.id === 'navNews') ||(k === '_audioclean' && a.id === 'navAudioClean');
     a.classList.toggle('on', on); if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
   });
 }
@@ -2180,6 +2183,61 @@ async function showAsk() {
   };
   $('#askGo').onclick = run;
 }
+// News and alerts (backend/news.js): the two switches, Pause all, each source with its last read, the alert log with
+// Approve, Reject and Send now, the audit log (every step and its reason) and the latest headlines. The keys are never
+// sent here: only whether each is set.
+async function showNews() {
+  current = '_news'; mark('_news');
+  let v, cfg; try { [v, cfg] = await Promise.all([api('GET', '/admin/news'), api('GET', '/admin/config')]); } catch (e) { return toastErr(e); }
+  const when = (s) => (s ? new Date(s).toLocaleString() : '·');
+  const link = (url, text) => `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(text)}</a>`;
+  const STATUS = { waiting: 'Waiting for a second paper', pending: 'Will send (Reject to stop it)', approved: 'Approved, will send', sending: 'Sending', sent: 'Sent', rejected: 'Rejected', held: 'Held (not sent)', expired: 'Expired' };
+  const live = v.on ? (v.alertsOn ? 'News on in the app · alerts on' : 'News on in the app · alerts off') : 'News hidden in the app (switch off)';
+  const missing = [!v.keySet && '<b>ASK_AI_KEY</b> (the model that picks alerts)', !v.delivery.expo && '<b>EXPO_ACCESS_TOKEN</b> (phones)', !v.delivery.web && '<b>VAPID_PUBLIC_KEY</b>, <b>VAPID_PRIVATE_KEY</b> and <b>VAPID_SUBJECT</b> (web; make them with <code>node backend/newspush.js keys</code>)'].filter(Boolean);
+  const alertRow = (a) => {
+    const can = { approve: ['waiting', 'pending', 'held'].includes(a.status), reject: ['waiting', 'pending', 'approved', 'held'].includes(a.status), send: ['waiting', 'pending', 'approved', 'held'].includes(a.status) };
+    return `<tr><td>${esc(when(a.createdAt))}</td><td><b>${esc(STATUS[a.status] || a.status)}</b>${a.status === 'sent' ? `<br><span class="hint">${esc(when(a.sentAt))}</span>` : a.sendAt && ['pending', 'approved'].includes(a.status) ? `<br><span class="hint">at ${esc(when(a.sendAt))}</span>` : ''}</td>
+      <td>${esc(a.categoryLabel)}</td><td>${link(a.link, a.title)}<br><span class="hint">${esc(a.sourceName)}${a.official ? ' (official)' : ''} · papers: ${esc(a.papers.join(', '))}</span></td>
+      <td class="hint">${esc(a.reason)}</td>
+      <td style="white-space:nowrap">${can.approve ? `<button type="button" class="sm" data-act="approve" data-id="${esc(a.id)}">Approve</button> ` : ''}${can.reject ? `<button type="button" class="sm danger" data-act="reject" data-id="${esc(a.id)}">Reject</button> ` : ''}${can.send ? `<button type="button" class="sm primary" data-act="send" data-id="${esc(a.id)}">Send now</button>` : ''}</td></tr>`;
+  };
+  $('#main').innerHTML = `<div class="bar"><div><h1>News and alerts</h1><div class="sub"><b>${esc(live)}</b> · model ${esc(v.model)} · ${v.limits.sentToday} of ${v.limits.perDay} alerts sent today · quiet ${esc(v.limits.quiet)}${v.limits.quietNow ? ' (now)' : ''} · feeds read every ${v.limits.pollMinutes} minutes</div></div>
+      <div><button type="button" id="nwRefresh">Refresh</button> <button type="button" class="primary" id="nwFetch" ${v.on ? '' : 'disabled'}>Read the feeds now</button></div></div>
+    ${missing.length ? `<div class="notice"><span aria-hidden="true">&#9679;</span><div>Alerts need keys in the server's environment (never in the app or in a file in the repo): ${missing.join('; ')}. Without them nothing is sent. Headlines work without any key.</div></div>` : ''}
+    <div class="card section"><h2>Switches</h2>
+      <div class="switch-row"><div><b id="nwOnL">${esc(flagLabel('feat_news'))}</b><span class="hint">Off by default.</span></div><label class="switch" style="margin:0"><input type="checkbox" role="switch" id="nwOn" aria-labelledby="nwOnL" ${cfg.feat_news === 'on' ? 'checked' : ''}><span></span></label></div>
+      <div class="switch-row"><div><b id="nwAlL">${esc(flagLabel('feat_news_alerts'))}</b><span class="hint">Off by default. Needs News on too.</span></div><label class="switch" style="margin:0"><input type="checkbox" role="switch" id="nwAl" aria-labelledby="nwAlL" ${cfg.feat_news_alerts === 'on' ? 'checked' : ''}><span></span></label></div>
+      <div class="switch-row"><div><b id="nwPauseL">Pause all alerts</b><span class="hint">Nothing is sent while this is on; waiting alerts stay in the log until they expire (12 hours).</span></div><label class="switch" style="margin:0"><input type="checkbox" role="switch" id="nwPause" aria-labelledby="nwPauseL" ${v.paused ? 'checked' : ''}><span></span></label></div>
+      <p class="hint">Phones with alerts on: ${v.tokens.expo} · web browsers: ${v.tokens.web}. Only an anonymous push token is kept for each, deleted when alerts are turned off. Model calls today: ${v.today.modelCalls}${v.today.failed ? ` (${v.today.failed} failed: nothing was sent for those)` : ''}.</p></div>
+    <div class="card section"><h2>Alert log</h2><p class="hint">The model picks; it needs an official source or 2 papers. A new alert waits ${v.limits.cancelMinutes} minutes (and the quiet hours) so you can Reject it. Approve sends one the guardrails held, or one with a single paper. Send now skips the waiting minutes, but never Pause all, the quiet hours, the daily limit or a duplicate. The alert is only the paper's name and headline.</p>
+      ${v.alerts.length ? `<div class="tablewrap"><table><thead><tr><th scope="col">Found</th><th scope="col">Status</th><th scope="col">Kind</th><th scope="col">Headline</th><th scope="col">Why (model)</th><th scope="col">Actions</th></tr></thead><tbody>${v.alerts.map(alertRow).join('')}</tbody></table></div>` : '<p class="hint">No alerts yet.</p>'}</div>
+    <div class="card section"><h2>Sources</h2><div class="tablewrap"><table><thead><tr><th scope="col">Source</th><th scope="col">Language</th><th scope="col">Last read</th><th scope="col">Headlines</th><th scope="col">On</th></tr></thead><tbody>
+      ${v.sources.map((s) => `<tr><td>${link(s.site, s.name)}${s.official ? ' <span class="hint">official</span>' : ''}<br><span class="hint">${esc(s.feed)}</span></td><td>${esc(s.lang)}</td>
+        <td>${esc(when(s.lastFetch))}${s.lastError ? `<br><span class="err">${esc(s.lastError)}</span>` : s.lastStatus ? `<br><span class="hint">HTTP ${s.lastStatus}</span>` : ''}</td><td>${s.items}</td>
+        <td><label class="switch" style="margin:0"><input type="checkbox" role="switch" data-src="${esc(s.id)}" aria-label="Show ${esc(s.name)} in the app" ${s.on ? 'checked' : ''}><span></span></label></td></tr>`).join('')}</tbody></table></div>
+      <p class="hint">Checked and left out: ${v.notIncluded.map((x) => `${link(x.site, x.name)} (${esc(x.why)})`).join('; ')}.</p></div>
+    <div class="card section"><h2>Audit log</h2>${v.audit.length ? `<div class="tablewrap"><table><thead><tr><th scope="col">When</th><th scope="col">Step</th><th scope="col">By</th><th scope="col">Headline</th><th scope="col">Reason</th></tr></thead><tbody>
+      ${v.audit.map((e) => `<tr><td>${esc(when(e.at))}</td><td>${esc(e.action)}</td><td>${esc(e.by)}</td><td>${esc(e.title)}</td><td class="hint">${esc(e.reason)}</td></tr>`).join('')}</tbody></table></div>` : '<p class="hint">Nothing yet.</p>'}</div>
+    <div class="card section"><h2>Latest headlines</h2>${v.headlines.length ? `<ul>${v.headlines.map((h) => `<li>${link(h.link, h.title)} <span class="hint">${esc(h.sourceName)} · ${esc(when(h.published))} · ${esc(h.topic)}</span></li>`).join('')}</ul>` : '<p class="hint">No headlines yet. Switch News on, then Read the feeds now.</p>'}</div>`;
+  const setFlag = async (k, on) => {
+    try { const fresh = await api('GET', '/admin/config'); await api('PUT', '/admin/config', { ...fresh, [k]: on ? 'on' : 'off' }); await afterSave('News settings'); } catch (e) { toastErr(e); }
+    showNews();
+  };
+  $('#nwOn').onchange = (e) => setFlag('feat_news', e.target.checked);
+  $('#nwAl').onchange = (e) => setFlag('feat_news_alerts', e.target.checked);
+  $('#nwPause').onchange = async (e) => { try { await api('PUT', '/admin/news/settings', { paused: e.target.checked }); toast(e.target.checked ? 'All alerts paused' : 'Alerts resumed'); } catch (err) { toastErr(err); } showNews(); };
+  $$('#main [data-src]').forEach((el) => { el.onchange = async () => { try { await api('PUT', '/admin/news/settings', { sources: { [el.dataset.src]: el.checked } }); toast('Saved'); } catch (e) { toastErr(e); } showNews(); }; });
+  $('#nwRefresh').onclick = showNews;
+  $('#nwFetch').onclick = async () => { $('#nwFetch').disabled = true; try { await api('POST', '/admin/news/fetch'); toast('Feeds read'); } catch (e) { toastErr(e); } showNews(); };
+  $$('#main [data-act]').forEach((b) => {
+    b.onclick = async () => {
+      const act = b.dataset.act;
+      if (act === 'send' && !(await ask('Send this alert now?', '<p>It goes at once to every phone and browser with alerts on, as the paper\'s name and headline.</p>', 'Send now'))) return;
+      try { await api('POST', `/admin/news/alerts/${encodeURIComponent(b.dataset.id)}/${act}`); toast(act === 'reject' ? 'Rejected' : act === 'approve' ? 'Approved' : 'Sent'); } catch (e) { toastErr(e); }
+      showNews();
+    };
+  });
+}
 // Feedback inbox (backend/feedback.js): messages sent from the app's Send feedback screen. Newest first.
 // Everything shown is plain text, escaped again here. The CSV is fetched with the sign-in, then saved from the browser.
 const fbView = { category: '', status: '' };
@@ -2464,6 +2522,7 @@ $('#navAccounts').onclick = () => go(showAccounts);
 $('#navTvCodes').onclick = () => go(showTvCodes);
 $('#navFeedback').onclick = () => go(showFeedback);
 $('#navAsk').onclick = () => go(showAsk);
+$('#navNews').onclick = () => go(showNews);
 $('#navAudioClean').onclick = () => go(showAudioClean);
 $('#navExport').onclick = exportAll;
 $('#navImport').onclick = () => { $('#importFile').value = ''; $('#importFile').click(); };

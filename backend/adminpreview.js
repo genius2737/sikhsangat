@@ -543,6 +543,19 @@
         'Every source is cited: Gurbani lines from BaniDB exactly as given (with their source and Ang), Sakhis, Gurus, calendar days, Vyakhya, banis',
         'A tap on a citation opens its screen; no source: it says so and suggests asking a granthi', 'A note says it can be wrong; a thumbs down goes to the Feedback inbox',
         'Per-person daily limit and a daily cap for everyone; only counts are kept (Ask Sangat Saathi page)'] },
+    // News: 404 while off. Headlines only, each opening the paper's own page; the feeds are read every 30 minutes.
+    { flag: 'feat_news', open: 'news', offStatus: 404, api: { url: '/api/news', count: (j) => ((j && j.sources) || []).length },
+      note: 'The count is the sources switched on. Headlines arrive within a minute of switching on (the first read), then every 30 minutes.',
+      works: ['Headlines from SGPC (official), Rozana Spokesman, Nawan Zamana and Sikh Siyasat News: title, a short snippet, the paper and the time',
+        'A tap opens the paper\'s own page, with credit; no article text or images are copied', 'Topics and sources chosen in the app, kept on the phone only',
+        'Sources switched on or off on the News page here; each feed read politely (cache headers, 10 minutes apart at least)'] },
+    // News alerts: the dashboard's News page (signed in) shows the log; the app turns alerts on per phone.
+    { flag: 'feat_news_alerts', open: 'news', api: { url: '/api/admin/news', signedIn: true, count: (j) => ((j && j.sources) || []).length },
+      note: 'Needs ASK_AI_KEY (the model) and a push key: EXPO_ACCESS_TOKEN for phones, VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY and VAPID_SUBJECT for web. Without them nothing is sent.',
+      works: ['New headlines are sorted by a small model (ASK_AI_NEWS_MODEL); only official SGPC, Akal Takht or Darbar Sahib announcements, Gurpurab or Sangrand date changes, emergencies and major community events',
+        'An official source or 2 independent papers; never opinion, politics, crime gossip or rumours',
+        'The alert is the paper\'s own headline and name, and opens the paper\'s page',
+        'At most 2 a day, none 22:00 to 06:00 IST, no duplicates, 10 minutes to Reject; Pause all; the News page logs every step with its reason'] },
     { flag: 'feat_keyboard', open: 'sakhis', note: 'No API: the keys are built into the app and into this dashboard. With the switch on, try the globe in any text box here (search, forms) and in the app.',
       works: [
         'A globe in every text box opens the in-app keyboard: English (QWERTY), Hindi (InScript style, matras and conjuncts such as क्ष त्र ज्ञ) and Punjabi (Gurmukhi, with matras, adhak, tippi, bindi and ਸ਼ ਖ਼ ਗ਼ ਜ਼ ਫ਼ ਲ਼)',

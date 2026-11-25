@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Test fixture for backend/news.test.js. Invented headlines, written for the tests; not copied from any feed. -->
+<rss version="2.0" xmlns:content="http://purl.org/rss/1.0/modules/content/" xmlns:dc="http://purl.org/dc/elements/1.1/">
+<channel>
+  <title>Fixture: SGPC</title>
+  <link>https://sgpc.net</link>
+  <language>en-US</language>
+  <item>
+    <title>Fixture: SGPC announces the date of a test Gurpurab for 2027</title>
+    <link>https://sgpc.net/fixture-gurpurab-date-2027/</link>
+    <pubDate>Wed, 25 Nov 2026 06:00:00 +0000</pubDate>
+    <dc:creator><![CDATA[Fixture desk]]></dc:creator>
+    <description><![CDATA[<img src="https://sgpc.net/wp-content/uploads/fixture.jpg" width="600" /><p>The committee gave the date &amp; place for the test Gurpurab in a written notice.</p><p>The post Fixture: SGPC announces the date of a test Gurpurab for 2027 appeared first on SGPC official , Amritsar.</p>]]></description>
+    <content:encoded><![CDATA[<p>Full article text that must never be kept or shown.</p>]]></content:encoded>
+  </item>
+  <item>
+    <title>Fixture: Weekly langar seva roster</title>
+    <link>https://sgpc.net/fixture-langar-roster/</link>
+    <pubDate>Wed, 25 Nov 2026 05:00:00 +0000</pubDate>
+    <description>&lt;p&gt;A routine roster for the week.&lt;/p&gt;</description>
+  </item>
+</channel>
+</rss>

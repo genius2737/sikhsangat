@@ -1,10 +1,11 @@
-// Local reminders only. No push tokens, no server.
+// Local reminders. (News alerts, feat_news_alerts, are pushed by the server; see src/news/push.ts. Their taps are handled here too.)
 // Owns its own saved prefs so reminders can be rescheduled at app start without the store.
 import * as Notifications from 'expo-notifications';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { router } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Linking, Platform } from 'react-native';
+import { alertLink } from '@/news/logic';
 
 Notifications.setNotificationHandler({
   handleNotification: async () => ({ shouldPlaySound: true, shouldSetBadge: false, shouldShowBanner: true, shouldShowList: true }),
@@ -270,6 +271,8 @@ export function handleNotificationResponse(response: Notifications.NotificationR
   if (!response || response.actionIdentifier !== Notifications.DEFAULT_ACTION_IDENTIFIER) return;
   const { request, date } = response.notification;
   const data = request.content.data as { kind?: string; url?: string } | undefined;
+  const newsUrl = alertLink(data); // a News alert (feat_news_alerts): open the paper's own page in the browser
+  if (newsUrl) { Linking.openURL(newsUrl).catch(() => {}); return; }
   if (data?.kind !== KIND) return;
   const key = `${request.identifier}:${date}`;
   if (key === lastHandled) return; // cold start delivers the same tap twice
