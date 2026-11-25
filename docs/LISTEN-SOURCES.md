@@ -29,6 +29,18 @@ Every starter row is a link to the source's **own page or official player** (`op
 | `streamFrom` | Dashboard only: where `stream` is published and when, e.g. "Published by play.sikhnet.com/radio/mixed (the channel's own player), 2026-11-26" |
 | `embed` | The official embed player address (https), only where the broadcaster allows framing and there is no stream |
 | `embedFrom` | Dashboard only: where `embed` is published, that framing is allowed, and the date |
+| `twentyFourSeven` | Radio, dashboard only: `true` when the station's official site or player shows it broadcasts 24 hours a day, 7 days a week (continuous or automated); `false` when it runs only during programmes or live events, or no official source confirms it. Blank: not checked yet |
+| `twentyFourSevenNote` | Radio, dashboard only: the reason and the official source, with the date |
+
+## Radio: 24/7 stations only
+
+The owner's rule: the Radio list keeps only stations that broadcast 24 hours a day, 7 days a week. Each of the 62 starter stations was checked on its official site or player page on 2026-11-26. Nothing was guessed: a station whose official source does not show 24/7 counts as not confirmed.
+
+- **Shown (18)**: 9 SikhNet channels (automated AutoDJ streams), Dukh Nivaran Sahib (Surrey), Harman Radio, Gurbani Kirtan 24/7, Desi Radio, Baani.Net Kirtan Radio, and the 4 **SGPC Sri Harmandir Sahib live kirtan** rows, which are always kept (owner decision, even though sgpc.net gives no hours).
+- **Hidden (42)**: never deleted. Their status is `hidden`, `twentyFourSeven` is `false` and `twentyFourSevenNote` says why (for example the local Gurdwara live streams that go "Offline" between programmes, or a schedule that stops at night).
+- **Needs review (2)**: Sikh Radio and AKJ.Org Radio say 24/7 on their sites, but their link check failed, so they stay out of the app until it passes.
+
+The starter-list check (`problems` in `backend/listenseed.js`) refuses a station without `twentyFourSeven` true or false and a note, and a non-24/7 station set to shown (the SGPC rows excepted). In the dashboard, **Radio stations** shows a counter ("18 shown, 42 hidden, 2 needs review"), the Status filter has **Hidden (not 24h)**, and each hidden station has a **Show** button that puts it back in the app with one click. The app lists only `shown` stations.
 
 ## Link check
 
@@ -217,7 +229,9 @@ To refresh, open the station's official page and find the address its player pla
 
 - rows the owner edited, hid, reordered or deleted are never changed or brought back;
 - a starter row whose link or name the dashboard already has is skipped, so nothing shows twice;
-- rows the seed added and nobody touched are refreshed when the starter list changes (for example a new link check).
+- rows the seed added and nobody touched are refreshed when the starter list changes (for example a new link check);
+- a reseed never switches a hidden station back to shown: a refreshed row that was hidden stays hidden (only the owner's **Show** re-shows it, and that edit is kept);
+- new stations are stored with their `twentyFourSeven` and `twentyFourSevenNote`.
 
 What it wrote is kept in `DATA_DIR/radio-seed.json` and `DATA_DIR/kirtan-seed.json`. A brand-new server copies both lists on its first start, as before.
 

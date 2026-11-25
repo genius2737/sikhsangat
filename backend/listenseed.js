@@ -40,6 +40,13 @@ const COMMON = [
   { key: 'embedFrom', label: 'Embed player: where it is published', type: 'text', hint: EMBED_FROM_HINT },
 ];
 
+// Radio keeps only stations that broadcast 24 hours a day, 7 days a week (continuous or automated channels). A station
+// that is not, or not confirmed by its official page, stays in the dashboard with status hidden, never deleted; the
+// owner can show it again with one click. The SGPC Sri Harmandir Sahib live kirtan rows are always kept (owner decision).
+// twentyFourSeven is stored as true or false (blank: not checked yet). See docs/LISTEN-SOURCES.md.
+const TWENTY_FOUR_SEVEN_HINT = 'true: the official site or player shows it runs 24 hours a day, 7 days a week (continuous or automated). false: only during programmes or live events, or not confirmed by an official source. Radio shows only 24/7 stations; a false one is set to hidden (never deleted).';
+const TWENTY_FOUR_SEVEN_NOTE_HINT = 'The reason and the official source, with the date, e.g. "Not 24/7: offline between programmes (play.sikhnet.com/radio/...), 2026-11-26".';
+const ALWAYS_KEPT = (r) => /^sgpc-/.test(s(r && r.id)); // SGPC Sri Harmandir Sahib live kirtan: kept by owner decision
 const RADIO_FIELDS = [
   { key: 'name', label: 'Station name', type: 'text', required: true },
   { key: 'name_gurmukhi', label: 'Name in Gurmukhi (where it exists)', type: 'text', check: gurmukhi },
@@ -47,6 +54,8 @@ const RADIO_FIELDS = [
   { key: 'url', label: 'Official page or stream URL (a stream must be licensed to you)', type: 'url', required: true },
   { key: 'note', label: 'Note (e.g. the place)', type: 'text' },
   ...COMMON,
+  { key: 'twentyFourSeven', label: 'Broadcasts 24 hours a day, 7 days a week', type: 'select', options: ['true', 'false'], bool: true, blankLabel: 'Not checked yet', hint: TWENTY_FOUR_SEVEN_HINT },
+  { key: 'twentyFourSevenNote', label: '24/7 check: reason and source', type: 'text', hint: TWENTY_FOUR_SEVEN_NOTE_HINT },
 ];
 
 const RAGA_HINT = 'The raga of the Shabad in Sri Guru Granth Sahib (31 ragas, in SGGS order). Leave blank for an archive of many ragas. With an Ang and no raga, the raga is taken from the Ang.';
@@ -80,7 +89,8 @@ const isShown = (r) => !!r && !['hidden', 'needs review'].includes(s(r.status));
 // stream / embed: the official stream and embed player go to the app only when they are https; the app plays them
 // (listener straight to the broadcaster) only while feat_radio is on. An http address stays in the dashboard.
 // streamFrom / embedFrom (where each was published) are notes for the owner and stay in the dashboard.
-const DASHBOARD_ONLY = ['status', 'checked', 'checkedOn', 'streamFrom', 'embedFrom'];
+// twentyFourSeven / twentyFourSevenNote (the 24/7 check) are for the owner too: the app lists only shown rows anyway.
+const DASHBOARD_ONLY = ['status', 'checked', 'checkedOn', 'streamFrom', 'embedFrom', 'twentyFourSeven', 'twentyFourSevenNote'];
 const isHttps = (u) => /^https:\/\/\S+$/i.test(s(u));
 function publicRow(r) {
   const page = s(r.opens) === 'official page';
@@ -134,8 +144,9 @@ function mergeSeed(stored, seed, applied = {}) {
       const now = fingerprint(rows[at]);
       if (!mine && now === fp) { done[row.id] = fp; if (sameCheck(rows[at], row)) continue; rows[at] = { ...rows[at], checked: row.checked, checkedOn: row.checkedOn }; updated++; continue; } // copied on first start
       if (mine && now === mine) {
-        if (mine !== fp || !sameCheck(rows[at], row)) { rows[at] = { ...row }; updated++; }
-        done[row.id] = fp;
+        const next = keepHidden(rows[at], row);
+        if (fingerprint(next) !== now || !sameCheck(rows[at], next)) { rows[at] = next; updated++; }
+        done[row.id] = fingerprint(next);
       } else kept++;
       continue;
     }
@@ -157,6 +168,9 @@ function mergeSeed(stored, seed, applied = {}) {
   return { rows: left, added, updated, kept, removed, applied: done };
 }
 const sameCheck = (a, b) => s(a.checked) === s(b.checked) && s(a.checkedOn) === s(b.checkedOn);
+// A reseed never switches a hidden row back to shown (or to needs review): the refreshed starter row keeps "hidden".
+// Only the owner shows it again (one click in the dashboard), and that edit is never touched by a reseed.
+const keepHidden = (prev, row) => ({ ...row, ...(s(prev && prev.status) === 'hidden' ? { status: 'hidden' } : {}) });
 
 // Problems in a starter list (the seed script refuses to run with any; the tests check the shipped files).
 function problems(rows, which) {
@@ -187,6 +201,11 @@ function problems(rows, which) {
     if (s(r.embed) && !s(r.embedFrom)) out.push(`${who}: an embed player must say where it is published and that framing is allowed (embedFrom)`);
     if (s(r.embedFrom) && !s(r.embed)) out.push(`${who}: embedFrom without an embed player`);
     if (s(r.embed) && s(r.stream)) out.push(`${who}: a row has a stream or an embed player, not both`);
+    if (which === 'radio') {
+      if (typeof r.twentyFourSeven !== 'boolean') out.push(`${who}: twentyFourSeven must be true or false (checked on the official site or player)`);
+      if (!s(r.twentyFourSevenNote)) out.push(`${who}: no twentyFourSevenNote (the reason and the official source)`);
+      if (r.twentyFourSeven === false && s(r.status) === 'shown' && !ALWAYS_KEPT(r)) out.push(`${who}: Radio shows 24/7 stations only: set a station that is not 24/7 to hidden`);
+    }
     if (which !== 'radio' && K.isLiveFeed(r)) out.push(`${who}: a live feed belongs in Radio stations, not the Kirtan library`);
     if (which !== 'radio' && !s(r.source)) out.push(`${who}: no source`);
     if (which !== 'radio' && !s(r.artist)) out.push(`${who}: no ragi or jatha (say who, e.g. "Hazoori ragis, Sri Harmandir Sahib" or "Many ragis")`);
@@ -206,4 +225,11 @@ function applyCheck(row, result, day) {
   return { ...row, checked, checkedOn: day, ...(dead ? { status: 'needs review' } : {}) };
 }
 
-module.exports = { isHttps, STATUS, OPENS, RADIO_KINDS, KIRTAN_KINDS, RAGA_OPTIONS, OWNER_TO_ASK, RADIO_FIELDS, KIRTAN_FIELDS, isShown, publicView, urlKey, nameKey, fingerprint, mergeSeed, problems, applyCheck };
+// The Radio stations counter in the dashboard: "18 shown, 42 hidden" (and needs review when there are any).
+function statusCounts(rows) {
+  const c = { shown: 0, hidden: 0, review: 0 };
+  for (const r of Array.isArray(rows) ? rows : []) { if (!r) continue; const st = s(r.status); if (st === 'hidden') c.hidden++; else if (st === 'needs review') c.review++; else c.shown++; }
+  return c;
+}
+
+module.exports = { isHttps, ALWAYS_KEPT, statusCounts, keepHidden, STATUS, OPENS, RADIO_KINDS, KIRTAN_KINDS, RAGA_OPTIONS, OWNER_TO_ASK, RADIO_FIELDS, KIRTAN_FIELDS, isShown, publicView, urlKey, nameKey, fingerprint, mergeSeed, problems, applyCheck };

@@ -68,7 +68,7 @@ async function serverTests() {
     assert.equal((await j('PUT', '/api/admin/config', { ...config, feat_radio: 'on' }, t)).s, 200);
     assert.equal((await fail({ list: 'radio', id: 'sikhnet-simran', reason: 'timeout' })).s, 200);
     assert.equal((await fail({ list: 'radio', id: 'sikhnet-simran', reason: 'timeout' })).s, 200, 'a repeat is accepted');
-    assert.equal((await fail({ list: 'radio', id: 'other-panjab-radio', reason: 'embed' })).s, 200, 'an embed player failure counts too');
+    assert.equal((await fail({ list: 'radio', id: 'other-gurbani-kirtan-247', reason: 'embed' })).s, 200, 'an embed player failure counts too');
     assert.equal((await fail({ list: 'radio', id: 'other-amrit-bani' })).s, 404, 'a row that only opens its site does not play in the app');
     assert.equal((await fail({ list: 'radio', id: 'nope' })).s, 404);
     assert.equal((await fail({ list: 'library', id: 'x' })).s, 400);
@@ -76,12 +76,12 @@ async function serverTests() {
     let c = (await j('GET', '/api/admin/listen-failures', null, t)).j;
     assert.equal(c.radio['sikhnet-simran'].count, 1, 'the same address counts once in 10 minutes');
     assert.deepEqual(c.radio['sikhnet-simran'].reasons, { timeout: 1 });
-    assert.equal(c.radio['other-panjab-radio'].count, 1);
+    assert.equal(c.radio['other-gurbani-kirtan-247'].count, 1);
     const stored = JSON.parse(fs.readFileSync(path.join(dir, 'listen-failures.json'), 'utf8'));
     assert.ok(!JSON.stringify(stored).includes('127.0.0.1') && !JSON.stringify(stored).includes('::1'), 'no address is stored');
     assert.equal((await j('DELETE', '/api/admin/listen-failures/radio/sikhnet-simran', null, t)).s, 200);
     c = (await j('GET', '/api/admin/listen-failures', null, t)).j;
-    assert.ok(!c.radio['sikhnet-simran'] && c.radio['other-panjab-radio']);
+    assert.ok(!c.radio['sikhnet-simran'] && c.radio['other-gurbani-kirtan-247']);
   } finally { srv.kill(); fs.rmSync(dir, { recursive: true, force: true }); }
 }
 

@@ -31,14 +31,17 @@ test('rows set to open the official page are links, never audio; hidden and need
   assert.deepEqual(toItems('radio', radio), [], 'no starter row is a licensed in-app stream (they play their official stream only through linkPlay)');
   assert.deepEqual(toItems('kirtan', kirtanSeed), []);
   const links = linkItems('radio', radio);
-  assert.equal(links.length, radio.filter((r) => r.status !== 'needs review').length);
+  assert.equal(links.length, radio.filter((r) => r.status === 'shown').length);
+  assert.equal(links.length, 18, 'Radio keeps only 24/7 stations shown (the others are hidden, never deleted)');
+  const all = radio.map((r) => (r.status === 'hidden' ? { ...r, status: 'shown' } : r)); // every hidden one shown again
   assert.equal(new Set(links.map((l) => l.url)).size, links.length, 'each source once');
   const k = linkItems('kirtan', kirtanSeed);
   assert.equal(k.length, kirtanSeed.length);
   assert.equal(k[0].url, 'https://kirtan.sgpc.net/');
   assert.ok(!k.some((l) => /youtube\.com|live-kirtan/.test(l.url)), 'live feeds are Radio stations, not Kirtan library rows');
   assert.match(linkSubtitle(k[0]), /SGPC.*Opens kirtan\.sgpc\.net/);
-  assert.ok(links.find((l) => l.amritvela), 'the Amritvela row is marked, so it opens the Amritvela screen');
+  assert.ok(linkItems('radio', all).find((l) => l.amritvela), 'the Amritvela row (hidden: not 24/7) is marked, so once shown it opens the Amritvela screen');
+  assert.equal(new Set(linkItems('radio', all).map((l) => l.url)).size, linkItems('radio', all).length, 'each source once, all shown too');
   const dup = [...kirtanSeed, { ...kirtanSeed[0], id: 'again' }, { ...kirtanSeed[1], status: 'hidden', id: 'h', title: 'Hidden one', url: 'https://example.org/h' }];
   assert.equal(linkItems('kirtan', dup).length, kirtanSeed.length, 'a repeated row shows once and a hidden one not at all');
   assert.deepEqual(toItems('kirtan', [{ id: 'x', title: 'Hidden', url: 'https://example.org/x.mp3', status: 'hidden' }]), []);
@@ -46,7 +49,8 @@ test('rows set to open the official page are links, never audio; hidden and need
 });
 
 test('Radio on: official https streams play here, embed players show in a frame, the rest open their site', () => {
-  const seed = JSON.parse(readFileSync(new URL('../data/seed/radio.json', import.meta.url), 'utf8'));
+  const seed = JSON.parse(readFileSync(new URL('../data/seed/radio.json', import.meta.url), 'utf8'))
+    .map((r) => (r.status === 'hidden' ? { ...r, status: 'shown' } : r)); // every station, the hidden (not 24/7) ones shown again
   const links = linkItems('radio', seed);
   const simran = links.find((l) => l.id === 'sikhnet-simran');
   assert.equal(linkPlay(simran, false), 'page', 'with Radio off every link opens its site, as before');

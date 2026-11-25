@@ -132,7 +132,7 @@ const SCHEMA = {
   // player with credit (npm run seed:radio, npm run seed:kirtan; docs/LISTEN-SOURCES.md). adminList: the dashboard reads
   // every row from /api/admin/:collection; the app gets only the shown ones (status hidden or needs review are left out).
   radio: { label: 'Radio stations', adminList: true, columns: ['name', 'kind', 'status', 'checked'],
-    filters: [{ key: 'kind', label: 'Kind', options: listen.RADIO_KINDS }, { key: 'status', label: 'Status', options: listen.STATUS, blank: 'shown' }],
+    filters: [{ key: 'kind', label: 'Kind', options: listen.RADIO_KINDS }, { key: 'status', label: 'Status', options: listen.STATUS, blank: 'shown', names: { hidden: 'Hidden (not 24h)' } }],
     fields: listen.RADIO_FIELDS },
   // Kirtan library: recordings and archives only (backend/kirtanlibrary.js). A live feed is refused here: it belongs in
   // Radio stations. The grouped view by raga and ragi, with the Library's kirtan tracks, is "Kirtan library by raga".
@@ -549,7 +549,7 @@ function clean(c, input) {
     if (f.type === 'url' && v && !/^https?:\/\//i.test(v)) throw fieldError(f.key, `${f.label} must start with http(s)://`);
     if (f.type === 'select' && v && !f.options.includes(v)) throw fieldError(f.key, `${f.label} has an invalid value`);
     if (f.check && v) { const msg = f.check(v, input);if (msg) throw fieldError(f.key, msg); }
-    out[f.key] = v;
+    out[f.key] = f.bool && v ? v === 'true' : v; // bool: a true / false select stored as a JSON boolean (Radio's twentyFourSeven)
   }
   if (SCHEMA[c].fill) SCHEMA[c].fill(out);
   if (SCHEMA[c].check) { const e = SCHEMA[c].check(out); if (e) throw fieldError(e.field, e.msg); }

@@ -1,5 +1,16 @@
 # Changelog
 
+## Radio keeps only 24/7 stations (`feature/radio-24h-only`)
+
+The owner wants Radio to list only stations that broadcast 24 hours a day, 7 days a week. Each of the 62 starter stations was checked on its official site or player page (2026-11-26); nothing was guessed.
+
+- **18 shown, 42 hidden, 2 needs review.** Shown: 9 SikhNet channels, Dukh Nivaran Sahib (Surrey), Harman Radio, Gurbani Kirtan 24/7, Desi Radio, Baani.Net Kirtan Radio and the 4 SGPC Sri Harmandir Sahib live kirtan rows (always kept, owner decision). Hidden stations are not deleted: each has `twentyFourSeven: false` and a `twentyFourSevenNote` with the reason and source. Every station now has `twentyFourSeven` true or false.
+- **`npm run seed:radio`** never switches a hidden station back to shown, and new stations get `twentyFourSeven` stored. The starter-list check refuses a non-24/7 station set to shown.
+- **Dashboard, Radio stations**: a counter ("18 shown, 42 hidden, 2 needs review"), the Status filter **Hidden (not 24h)**, and a **Show** button on each hidden station to put it back in the app with one click. The 24/7 fields are in the edit form (true / false is stored as a JSON boolean).
+- **The app** lists only shown stations, as before; the 24/7 fields stay in the dashboard.
+
+Notes: docs/LISTEN-SOURCES.md. Tests: `npm run test:radio-24h` (`backend/radio24h.test.js`, also in `npm test --prefix backend`).
+
 ## Play always on screen in the dashboard (`feature/admin-play-visible`)
 
 On a normal 1365 px laptop window, the Play button of Radio stations and the other editable lists sat past the right edge of the table, so it looked as if Play did not work in the dashboard. It now stays on screen without scrolling sideways:

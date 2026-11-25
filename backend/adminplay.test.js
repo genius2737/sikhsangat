@@ -108,7 +108,7 @@ const where = radioSeed.map((r) => P.playWhere(P.playInfo('radio', r, { secure: 
 ok(where.filter((w) => w === 'bar').length === 51 && where.filter((w) => w === 'official').length === 11 && !where.includes('none'),
   'radio: 51 of 62 play in the bar (50 streams and the Amritvela embed), 11 open their official page, none without a link');
 const pub = LS.publicView(radioSeed, 'radio');
-ok(pub.filter((r) => r.stream).length === 49 && pub.every((r) => !('streamFrom' in r) && !('embedFrom' in r) && !('checked' in r)), 'the app gets the shown rows\' https streams, never where they were published or the link check');
+ok(pub.filter((r) => r.stream).length === 14 && pub.every((r) => !('streamFrom' in r) && !('embedFrom' in r) && !('checked' in r) && !('twentyFourSeven' in r)), 'the app gets the shown (24/7) rows\' https streams, never where they were published, the link check or the 24/7 check');
 ok(LS.publicView([{ id: 'h', name: 'H', url: 'https://example.org/', opens: 'official page', stream: 'http://example.org/live', embed: 'http://example.org/player' }], 'radio').every((r) => !('stream' in r) && !('embed' in r)), 'an http stream or embed player stays in the dashboard');
 ok(LS.problems([{ ...radioSeed.find((r) => r.embed), embedFrom: '' }], 'radio').some((x) => /framing is allowed/.test(x)), 'an embed player without where it is published is refused');
 ok(LS.problems([{ ...radioSeed.find((r) => r.embed), stream: 'https://example.org/s', streamFrom: 'x' }], 'radio').some((x) => /not both/.test(x)), 'a row has a stream or an embed player, not both');

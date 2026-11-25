@@ -131,9 +131,20 @@ test('the screen shows the note before opening, has big accessible rows and a cr
 });
 
 // ---------- stations from the dashboard (content.radio; the starter list is src/data/seed/radio.json) ----------
-const SEED = JSON.parse(read('../data/seed/radio.json'));
+// Radio keeps only 24/7 stations shown; the others are hidden in the file (never deleted, the owner can show them again).
+// SEED_FILE is the file as shipped. SEED is the same 62 stations with every hidden one shown again (what the owner gets
+// after pressing Show on each), so the grouping, notes and play tests below cover every station.
+const SEED_FILE = JSON.parse(read('../data/seed/radio.json'));
+const SEED = SEED_FILE.map((r) => (r.status === 'hidden' ? { ...r, status: 'shown' } : r));
 const FROM = stationGroups(SEED, A, true);
 const fromId = (id) => FROM.find((g) => g.id === id);
+test('as shipped (24/7 only): 18 stations on the Radio screen, the SGPC live kirtan kept, no Amritvela row', () => {
+  const g = stationGroups(SEED_FILE, A, true);
+  assert.deepEqual(g.map((x) => [x.id, x.rows.length]), [['sgpc', 4], ['sikhnet', 9], ['gurdwara', 1], ['other', 4]]);
+  assert.equal(linkItems('radio', SEED_FILE).length, 18, 'the Listen tab lists the same 18');
+  assert.ok(g.flatMap((x) => x.rows).every((r) => { const s = SEED_FILE.find((y) => y.id === r.id); return s.twentyFourSeven === true || s.id.startsWith('sgpc-'); }), 'every one is 24/7 (or SGPC, owner decision)');
+  assert.ok(SEED_FILE.filter((r) => r.status === 'hidden').every((r) => r.twentyFourSeven === false && r.twentyFourSevenNote), 'hidden ones say why');
+});
 test('the starter list gives SGPC, SikhNet, Live Gurdwara, more stations and Amritvela groups', () => {
   assert.deepEqual(FROM.map((g) => g.title), ['SGPC Gurbani radio', 'SikhNet channels', 'Live Gurdwara channels', 'More stations', 'Amritvela']);
   assert.equal(fromId('other').rows.length, 14, '16 added, 2 in needs review');
@@ -204,8 +215,11 @@ test('the Radio screen and the Listen tab play the same station under the same k
   const a = stationItem(sikh), b = linkToItem(link);
   assert.equal(a.key, b.key); assert.equal(a.url, b.url); assert.equal(a.page, b.page); assert.equal(a.credit, b.credit);
 });
-test('the starter list: 62 stations; shown: 49 with an official https stream, 2 official embed players', () => {
+test('the starter list: 62 stations; all shown again: 49 with an official https stream, 2 official embed players', () => {
   assert.equal(SEED.length, 62);
+  const shipped = stationGroups(SEED_FILE, A, true).flatMap((g) => g.rows);
+  assert.equal(shipped.filter((r) => r.stream).length, 14, 'as shipped (24/7 only): 14 play in the app');
+  assert.equal(shipped.filter((r) => r.embed).length, 1);
   const rows = FROM.flatMap((g) => g.rows);
   assert.equal(rows.filter((r) => r.stream).length, 49, 'Sikh Radio waits in needs review: its certificate chain is incomplete');
   assert.equal(rows.filter((r) => r.embed).length, 2);

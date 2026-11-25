@@ -1920,7 +1920,7 @@ function renderTable(flashId) {
   const canMove = orderable && !filtering && !view.sortKey;
   const all = visibleRows(), rows = all.slice(0, view.shown);
   const n = view.rows.length;
-  $('#sub').textContent = filtering ? `${all.length} of ${n} shown` : `${n} item${n === 1 ? '' : 's'}`;
+  $('#sub').textContent = (filtering ? `${all.length} of ${n} listed` : `${n} item${n === 1 ? '' : 's'}`) + (k === 'radio' ? ` · ${radioCounter(view.rows)}` : '');
   // Play / Preview: playable count and the "No audio link" filter. Only drawn rows get a button; nothing preloads.
   const infos = pk ? new Map(view.rows.map((r) => [r.id, AP.playInfo(pk, r, playOpts())])) : null;
   if (pk) {
@@ -1944,7 +1944,7 @@ function renderTable(flashId) {
         <button class="icon" data-up="${esc(r.id)}" aria-label="Move ${esc(r[cols[0].key])} up" ${canMove && i > 0 ? '' : 'disabled'}>↑</button>
         <button class="icon" data-down="${esc(r.id)}" aria-label="Move ${esc(r[cols[0].key])} down" ${canMove && i < n - 1 ? '' : 'disabled'}>↓</button></div></td>` : ''}
       ${cols.map((c, ci) => `<td${loCls(ci)}><div class="cell" title="${esc(r[c.key])}">${esc(r[c.key]) || '<span class="hint">—</span>'}</div></td>`).join('')}
-      <td class="act"><div class="wrap">${k === 'bani_audio' ? approveBtn(r) : ''}${pk ? playBtn(pk, r, infos.get(r.id)) || noPlayBadge(infos.get(r.id)) : ''}<button class="sm" data-pv="${esc(r.id)}" aria-label="Preview ${esc(r[cols[0].key])}">Preview</button>${pk ? checkBtn(pk, r) : ''}<button class="sm" data-e="${esc(r.id)}">Edit</button><button class="sm danger" data-d="${esc(r.id)}">Delete</button></div>${pk && CHECKABLE.has(pk) ? checkLine(pk, r) : ''}${IN_APP_LISTS.has(k) ? inAppLine(k, r) : ''}</td></tr>`).join('')
+      <td class="act"><div class="wrap">${k === 'bani_audio' ? approveBtn(r) : ''}${k === 'radio' && r.status === 'hidden' ? reshowBtn(r) : ''}${pk ? playBtn(pk, r, infos.get(r.id)) || noPlayBadge(infos.get(r.id)) : ''}<button class="sm" data-pv="${esc(r.id)}" aria-label="Preview ${esc(r[cols[0].key])}">Preview</button>${pk ? checkBtn(pk, r) : ''}<button class="sm" data-e="${esc(r.id)}">Edit</button><button class="sm danger" data-d="${esc(r.id)}">Delete</button></div>${pk && CHECKABLE.has(pk) ? checkLine(pk, r) : ''}${IN_APP_LISTS.has(k) ? inAppLine(k, r) : ''}</td></tr>`).join('')
       : `<tr><td colspan="${cols.length + (orderable ? 2 : 1)}"><div class="empty">${view.noAudio && !view.q.trim() ? 'Every item here has something to play.' : `No items match${view.q.trim() ? ` “${esc(view.q)}”` : ' these filters'}.`}</div></td></tr>`}
     </tbody></table>${all.length > rows.length ? `<div style="padding:12px;text-align:center"><button id="more">Show ${Math.min(PAGE_ROWS, all.length - rows.length)} more (${all.length - rows.length} not shown)</button></div>` : ''}`;
   const more = $('#more'); if (more) more.onclick = () => { view.shown += PAGE_ROWS; renderTable(); };
@@ -1962,6 +1962,7 @@ function renderTable(flashId) {
   $$('#tbl [data-pv]').forEach((b) => b.onclick = () => openPreview(k, view.rows.find((r) => r.id === b.dataset.pv)));
   $$('[data-d]').forEach((b) => b.onclick = () => removeRow(b.dataset.d));
   $$('#tbl [data-approve]').forEach((b) => b.onclick = () => toggleApprove(b.dataset.approve));
+  $$('#tbl [data-reshow]').forEach((b) => b.onclick = () => reshowStation(b.dataset.reshow));
   $$('#tbl [data-clearfail]').forEach((b) => b.onclick = () => clearFail(b.dataset.clearfail));
   $$('[data-up]').forEach((b) => b.onclick = () => move(b.dataset.up, -1));
   $$('[data-down]').forEach((b) => b.onclick = () => move(b.dataset.down, 1));
@@ -1974,6 +1975,20 @@ async function toggleApprove(id) {
   const next = { ...row, permission: row.permission === 'approved' ? 'pending' : 'approved' };
   if (next.permission === 'approved' && !(await ask('Approve for the app?', `<p><b>${esc(row.title)}</b> (${esc(row.artist)}) will show in the app as a Listen link to <b>${esc(row.url)}</b>, credited to ${esc(row.credit)}.</p><p>Approve only once the owner has the permission, and note it in the permission note.</p>`, 'Approve'))) return;
   try { const saved = await api('PUT', `/admin/${current}/${encodeURIComponent(id)}`, next); view.rows = view.rows.map((r) => (r.id === id ? saved : r)); renderTable(id); afterSave(next.permission === 'approved' ? 'Approved' : 'Set to pending'); }
+  catch (e) { toastErr(e); }
+}
+// Radio stations: only 24/7 stations are shown; the others are hidden (never deleted). The counter says how many of
+// each ("18 shown, 42 hidden"), and Show puts a hidden station back in the app with one click (an owner edit, which a
+// reseed never changes). Same counting as statusCounts in backend/listenseed.js.
+function radioCounter(rows) {
+  const c = { shown: 0, hidden: 0, review: 0 };
+  for (const r of rows) { const st = String(r.status || '').trim(); if (st === 'hidden') c.hidden++; else if (st === 'needs review') c.review++; else c.shown++; }
+  return `${c.shown} shown, ${c.hidden} hidden${c.review ? `, ${c.review} needs review` : ''}`;
+}
+const reshowBtn = (r) => `<button class="sm" data-reshow="${esc(r.id)}" aria-label="Show ${esc(r.name)} in the app again" title="${esc(r.twentyFourSevenNote || 'Hidden: not a 24/7 station')}">Show</button>`;
+async function reshowStation(id) {
+  const row = view.rows.find((r) => r.id === id); if (!row) return;
+  try { const saved = await api('PUT', `/admin/${current}/${encodeURIComponent(id)}`, { ...row, status: 'shown' }); view.rows = view.rows.map((r) => (r.id === id ? saved : r)); renderTable(id); afterSave('Shown in the app again'); }
   catch (e) { toastErr(e); }
 }
 async function removeRow(id) {
@@ -2004,7 +2019,7 @@ function fieldHtml(f, val, id) {
   if (f.type === 'textarea') return `<textarea ${a}>${v}</textarea>`;
   // blankLabel: the field may be left empty (Baby names: first letter, filled in from the Gurmukhi spelling).
   if (f.type === 'select') {
-    const sel = val || (f.blankLabel ? '' : f.options[0]);
+    const sel = typeof val === 'boolean' ? String(val) : val || (f.blankLabel ? '' : f.options[0]); // bool: Radio's twentyFourSeven
     return `<select ${a}>${f.blankLabel ? `<option value="" ${sel === '' ? 'selected' : ''}>${esc(f.blankLabel)}</option>` : ''}${f.options.map((o) => `<option ${o === sel ? 'selected' : ''}>${esc(o)}</option>`).join('')}</select>`;
   }
   return `<input ${a} type="${f.type === 'url' ? 'url' : 'text'}" value="${v}"${f.type === 'url' ? ' placeholder="https://"' : ''}>`;
