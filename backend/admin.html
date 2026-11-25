@@ -220,6 +220,9 @@
   button.play.on { background:var(--marigold-soft); border-color:var(--marigold); color:var(--marigold-ink); font-weight:700; }
   .pills { display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin:8px 0 12px; }
   .pcount { font-size:13px; color:var(--mute); }
+  .lcheck { font-size:12px; margin-top:4px; max-width:420px; overflow-wrap:anywhere; }
+  .lcheck:empty { display:none; }
+  .lcheck .ok { color:var(--ok); } .lcheck .bad { color:var(--danger); }
   /* Feedback inbox */
   .fb-item { padding:16px 20px; border-bottom:1px solid var(--line); }
   .fb-item:last-child { border-bottom:0; }
@@ -789,9 +792,79 @@ document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape' && player.stopSound && $('#pvPanel').hidden && !document.querySelector('dialog[open]')) { e.preventDefault(); stopPlayer(); }
 });
 window.addEventListener('resize', () => { if (!$('#player').hidden) fitPlayer(); });
-// "No audio link" filter and the playable count, shared by every list with Play.
+// "No audio link" filter (rows with no usable link at all) and the count, shared by every list with Play:
+// playable in the bar, opens the official player (a new tab, as the app does), and no link.
 const noAudioBtn = (on, n, label = 'No audio link') => `<button type="button" id="noAudio" aria-pressed="${on}" class="${on ? 'primary' : ''}">${esc(label)}${n == null ? '' : ` (${Number(n).toLocaleString()})`}</button>`;
-const playCountLine = (c) => `<span class="pcount"><b>${Number(c.playable).toLocaleString()}</b> playable &middot; <b>${Number(c.notPlayable).toLocaleString()}</b> not playable here</span>`;
+const playCountLine = (c) => {
+  const n = (x) => Number(x || 0).toLocaleString();
+  const official = c.official != null ? c.official : Math.max(0, Number(c.notPlayable || 0) - Number(c.none || 0));
+  const none = c.none != null ? c.none : 0;
+  return `<span class="pcount"><b>${n(c.playable)}</b> playable in the bar &middot; <b>${n(official)}</b> open${official === 1 ? 's' : ''} official player &middot; <b>${n(none)}</b> no link</span>`;
+};
+const noLink = (kind, r) => AP.playWhere(AP.playInfo(kind, r, playOpts())) === 'none';
+
+// ---------- Check link: the HTTP result of each row's links (backend/linkcheck.js; headers only, nothing kept) ----------
+// Results stay in this page (by row) until it is reloaded; nothing is saved. A row's links: the stream or audio address
+// Play uses, and the official page.
+const linkChecks = new Map(); // playKey -> { busy, items: [{ label, url, text, ok }] }
+function rowLinks(kind, row) {
+  const info = AP.playInfo(kind, row, playOpts()), out = [], seen = new Set();
+  const add = (label, url) => { const u = String(url || '').trim(); if (u && /^https?:\/\//i.test(u) && !seen.has(u)) { seen.add(u); out.push({ label, url: u }); } };
+  if (kind === 'library') { add('Audio', row.url); add('Page', row.page); return out; }
+  if (kind === 'amritvela') { add('Embed', info.embed); add('Channel', info.open); return out; }
+  add(row.stream ? 'Stream' : 'Link', row.stream || (kind === 'vyakhya' ? info.open || row.url : row.url));
+  add('Page', row.url);
+  return out;
+}
+const CHECKABLE = new Set(['radio', 'kirtan', 'vyakhya', 'bani_audio', 'library', 'amritvela']);
+const checkBtn = (kind, row) => (CHECKABLE.has(kind) && rowLinks(kind, row).length
+  ? `<button type="button" class="sm" data-lckey="${esc(playKey(kind, row.id))}" aria-label="Check the links of ${esc(row.name || row.title || row.id)}">Check link</button>` : '');
+const checkLine = (kind, row) => {
+  const c = linkChecks.get(playKey(kind, row.id));
+  const body = !c ? '' : c.busy ? 'Checking…' : c.items.map((x) => `<span class="${x.ok ? 'ok' : 'bad'}" title="${esc(x.url)}">${esc(x.label)}: ${esc(x.text)}</span>`).join(' &middot; ');
+  return `<div class="lcheck hint" data-lcline="${esc(playKey(kind, row.id))}" aria-live="polite">${body}</div>`;
+};
+function paintCheck(key) {
+  const el = document.querySelector(`[data-lcline="${CSS.escape(key)}"]`); if (!el) return;
+  const c = linkChecks.get(key);
+  el.innerHTML = !c ? '' : c.busy ? 'Checking…' : c.items.map((x) => `<span class="${x.ok ? 'ok' : 'bad'}" title="${esc(x.url)}">${esc(x.label)}: ${esc(x.text)}</span>`).join(' &middot; ');
+}
+// Checks many rows: up to 10 links a request, 3 requests at a time. onStep(done, total) reports progress.
+async function checkRows(kind, rows, onStep) {
+  const jobs = rows.map((r) => ({ key: playKey(kind, r.id), links: rowLinks(kind, r) })).filter((j) => j.links.length);
+  jobs.forEach((j) => { linkChecks.set(j.key, { busy: true, items: [] }); paintCheck(j.key); });
+  const flat = []; jobs.forEach((j) => j.links.forEach((l) => flat.push({ j, l })));
+  const batches = []; for (let i = 0; i < flat.length; i += 10) batches.push(flat.slice(i, i + 10));
+  let next = 0, done = 0;
+  const results = new Map();
+  const worker = async () => {
+    while (next < batches.length) {
+      const b = batches[next++];
+      let res; try { res = (await api('POST', '/admin/check-links', { urls: b.map((x) => x.l.url) })).results; } catch (e) { res = b.map(() => ({ ok: false, text: `not checked (${e.message})` })); }
+      b.forEach((x, i) => { const r = res[i] || {}; (results.get(x.j.key) || results.set(x.j.key, []).get(x.j.key)).push({ ...x.l, ok: !!r.ok, text: r.text || 'not checked' }); });
+      for (const j of jobs) if (linkChecks.get(j.key).busy && (results.get(j.key) || []).length === j.links.length) {
+        linkChecks.set(j.key, { busy: false, items: j.links.map((l) => results.get(j.key).find((x) => x.url === l.url)) }); paintCheck(j.key); done++;
+      }
+      if (onStep) onStep(done, jobs.length);
+    }
+  };
+  await Promise.all([worker(), worker(), worker()]);
+  const bad = jobs.filter((j) => linkChecks.get(j.key).items.some((x) => !x.ok)).length;
+  return { rows: jobs.length, bad };
+}
+// The "Check all" button beside the count, and what the last run found.
+const checkAllBtn = (kind) => (CHECKABLE.has(kind) ? `<button type="button" id="checkAll">Check all links</button><span class="hint" id="checkAllNote" aria-live="polite"></span>` : '');
+function wireChecks(scope, kind, findRow, allRows) {
+  $$('[data-lckey]', scope).forEach((b) => b.onclick = async () => { const r = findRow(b.dataset.lckey); if (r) await checkRows(kind, [r]); });
+  const all = $('#checkAll');
+  if (all) all.onclick = async () => {
+    const rows = allRows(); all.disabled = true;
+    const note = $('#checkAllNote');
+    const r = await checkRows(kind, rows, (d, t) => { if (note) note.textContent = `Checking… ${d} of ${t} rows`; });
+    all.disabled = false;
+    if ($('#checkAllNote')) $('#checkAllNote').textContent = `Checked ${r.rows} row${r.rows === 1 ? '' : 's'}: ${r.rows - r.bad} answered, ${r.bad} with a failed link. Results are in each row (not saved).`;
+  };
+}
 
 // ---------- Amritvela (YouTube): the two official embeds the app uses ----------
 async function showAmritvela() {
@@ -800,17 +873,18 @@ async function showAmritvela() {
   const off = stats && stats.config.feat_amritvela !== 'on';
   const view = { noAudio: false };
   const render = () => {
-    const list = rows.filter((r) => !view.noAudio || !AP.playable(AP.playInfo(kind, r)));
+    const list = rows.filter((r) => !view.noAudio || noLink(kind, r));
     $('#main').innerHTML = `<div class="bar"><div><h1>Amritvela (YouTube)</h1><div class="sub">What the app's Amritvela screen shows: AMRITVELA TRUST LIVE in YouTube's official player.</div></div></div>
       ${off ? `<div class="notice"><span aria-hidden="true">&#9679;</span><div>Amritvela is hidden in the app because <b>${esc(flagLabel('feat_amritvela'))}</b> is off. You can still preview it here.</div></div>` : ''}
-      <div class="card section"><div class="pills">${noAudioBtn(view.noAudio, AP.countPlayable(kind, rows).notPlayable)}${playCountLine(AP.countPlayable(kind, rows))}</div>
+      <div class="card section"><div class="pills">${noAudioBtn(view.noAudio, AP.countPlayable(kind, rows).none)}${playCountLine(AP.countPlayable(kind, rows))}${checkAllBtn(kind)}</div>
         <div class="tablewrap"><table><thead><tr><th scope="col"><span class="sr">Play</span></th><th scope="col">Item</th><th scope="col">Source</th></tr></thead><tbody>
-        ${list.map((r) => `<tr><td style="width:1%"><div class="row-acts">${playBtn(kind, r, AP.playInfo(kind, r)) || noPlayBadge(AP.playInfo(kind, r))}<button type="button" class="sm" data-avpv="${esc(r.id)}" aria-label="Preview ${esc(r.title)} as the app shows it">Preview</button></div></td><td><b>${esc(r.title)}</b><div class="hint">${esc(r.detail)}</div></td><td class="hint">YouTube embed</td></tr>`).join('') || '<tr><td colspan="3">Every item here plays.</td></tr>'}
+        ${list.map((r) => `<tr><td style="width:1%"><div class="row-acts">${playBtn(kind, r, AP.playInfo(kind, r)) || noPlayBadge(AP.playInfo(kind, r))}<button type="button" class="sm" data-avpv="${esc(r.id)}" aria-label="Preview ${esc(r.title)} as the app shows it">Preview</button>${checkBtn(kind, r)}</div>${checkLine(kind, r)}</td><td><b>${esc(r.title)}</b><div class="hint">${esc(r.detail)}</div></td><td class="hint">YouTube embed</td></tr>`).join('') || '<tr><td colspan="3">Every item here has a link.</td></tr>'}
         </tbody></table></div>
         <p class="hint">Nothing loads until you press Play (the video then shows in the player bar), and nothing plays until you press play inside the video. Play, pause and seeking are YouTube's own controls. Credit: ${esc(AP.AMRITVELA.credit)}.</p></div>`;
     $('#noAudio').onclick = () => { view.noAudio = !view.noAudio; render(); };
     $$('#main [data-pkey]').forEach((b) => b.onclick = () => playRow(kind, rows.find((r) => playKey(kind, r.id) === b.dataset.pkey)));
     $$('#main [data-avpv]').forEach((b) => b.onclick = () => openPreview(kind, rows.find((r) => r.id === b.dataset.avpv)));
+    wireChecks($('#main'), kind, (key) => rows.find((r) => playKey(kind, r.id) === key), () => list);
     syncPlayButtons();
   };
   render();
@@ -1395,7 +1469,7 @@ function renderTracks() {
   const pages = Math.max(1, Math.ceil(d.matches / MAX_TRACKS));
   const row = (t) => {
     const info = AP.playInfo(kind, t, playOpts());
-    return `<tr><td style="width:1%"><div class="row-acts">${playBtn(kind, t, info) || noPlayBadge(info)}<button type="button" class="sm" data-pvt="${esc(t.id)}" aria-label="Preview ${esc(t.title)}">Preview</button></div></td>
+    return `<tr><td style="width:1%"><div class="row-acts">${playBtn(kind, t, info) || noPlayBadge(info)}<button type="button" class="sm" data-pvt="${esc(t.id)}" aria-label="Preview ${esc(t.title)}">Preview</button>${checkBtn(kind, t)}</div>${checkLine(kind, t)}</td>
       <td><b>${esc(t.title)}</b><div class="hint">${esc([t.artist || t.listedAs || 'Unknown artist', t.album, t.shown ? '' : 'not shown in the app'].filter(Boolean).join(' · '))}</div></td>
       <td>${esc(t.heading)}${t.lines ? `<div><span class="badge${AP.showsLines(t.lines) ? ' ok' : ''}">Lines ${esc(t.lines)}</span></div>` : ''}</td>
       <td class="hint">${esc(t.credit || '')}</td></tr>`;
@@ -1408,7 +1482,7 @@ function renderTracks() {
   el.innerHTML = `<h2>Tracks</h2>
     <p class="hint">Press Play to listen here. It streams straight from ${esc('SikhLive.com')} in your browser; nothing is copied to our server. Kirtan tracks with line timings (grade A or B) show the lines while they play.</p>
     <div class="pills" role="group" aria-label="Which tracks">
-      ${noAudioBtn(T.noAudio, d.notPlayable)}${playCountLine(d)}
+      ${noAudioBtn(T.noAudio, d.none != null ? d.none : d.notPlayable)}${playCountLine(d)}${checkAllBtn(kind)}
       <select id="trkShown" aria-label="Shown in the app"><option value="">All tracks (${n(d.total)})</option><option value="yes" ${T.shown === 'yes' ? 'selected' : ''}>Shown in the app (${n(d.shown)})</option><option value="no" ${T.shown === 'no' ? 'selected' : ''}>Not shown (${n(d.total - d.shown)})</option></select>
       <select id="trkHeading" aria-label="Heading"><option value="">All headings</option>${d.headings.map((h) => `<option ${h === T.heading ? 'selected' : ''}>${esc(h)}</option>`).join('')}</select>
       <div class="search" style="flex:1;min-width:200px"><input id="trkq" type="search" placeholder="Title, artist, album or id" aria-label="Search tracks" value="${esc(T.q)}"></div>
@@ -1428,6 +1502,8 @@ function renderTracks() {
   $$('[data-tpage]', el).forEach((b) => b.onclick = () => { T.page += Number(b.dataset.tpage); loadTracks().then(() => { const c = $('#tracksCard'); if (c) c.scrollIntoView(); }); });
   $$('[data-pkey]', el).forEach((b) => b.onclick = () => playRow(kind, d.tracks.find((t) => playKey(kind, t.id) === b.dataset.pkey)));
   $$('[data-pvt]', el).forEach((b) => b.onclick = () => openPreview(kind, d.tracks.find((t) => t.id === b.dataset.pvt)));
+  // Check all here checks the tracks on this page (50 at a time), not the whole Library.
+  wireChecks(el, kind, (key) => d.tracks.find((t) => playKey(kind, t.id) === key), () => d.tracks);
   syncPlayButtons();
 }
 // ---------- artists: who sang or read each track (backend/artists.js, DATA_DIR/library-credits.json) ----------
@@ -1761,7 +1837,7 @@ function visibleRows() {
   const def = schema.collections[current], q = view.q.trim().toLowerCase();
   let rows = view.rows.map((r, i) => ({ r, i }));
   if (q) rows = rows.filter(({ r }) => def.fields.some((f) => String(r[f.key] ?? '').toLowerCase().includes(q)));
-  if (view.noAudio && PLAY_KINDS[current]) rows = rows.filter(({ r }) => !AP.playable(AP.playInfo(PLAY_KINDS[current], r, playOpts())));
+  if (view.noAudio && PLAY_KINDS[current]) rows = rows.filter(({ r }) => noLink(PLAY_KINDS[current], r));
   // Filters (Baby names: review and gender). A blank value counts as the filter's "blank" option (needs review).
   for (const x of def.filters || []) {
     const want = view.filters[x.key];
@@ -1786,9 +1862,10 @@ function renderTable(flashId) {
   // Play / Preview: playable count and the "No audio link" filter. Only drawn rows get a button; nothing preloads.
   const infos = pk ? new Map(view.rows.map((r) => [r.id, AP.playInfo(pk, r, playOpts())])) : null;
   if (pk) {
-    let yes = 0; infos.forEach((x) => { if (AP.playable(x)) yes++; });
-    const c = { playable: yes, notPlayable: n - yes };
-    $('#playPills').innerHTML = `${noAudioBtn(view.noAudio, c.notPlayable, AUDIO_KINDS.has(pk) ? undefined : 'Nothing to play')}${playCountLine(c)}`;
+    const c = { playable: 0, official: 0, none: 0 };
+    infos.forEach((x) => { const w = AP.playWhere(x); c[w === 'bar' ? 'playable' : w]++; });
+    c.notPlayable = c.official + c.none;
+    $('#playPills').innerHTML = `${noAudioBtn(view.noAudio, c.none, AUDIO_KINDS.has(pk) ? undefined : 'Nothing to play')}${playCountLine(c)}${checkAllBtn(pk)}`;
     $('#noAudio').onclick = () => { view.noAudio = !view.noAudio; view.shown = PAGE_ROWS; renderTable(); $('#noAudio').focus(); };
   }
   if (!n) {
@@ -1805,11 +1882,15 @@ function renderTable(flashId) {
         <button class="icon" data-up="${esc(r.id)}" aria-label="Move ${esc(r[cols[0].key])} up" ${canMove && i > 0 ? '' : 'disabled'}>↑</button>
         <button class="icon" data-down="${esc(r.id)}" aria-label="Move ${esc(r[cols[0].key])} down" ${canMove && i < n - 1 ? '' : 'disabled'}>↓</button></div></td>` : ''}
       ${cols.map((c) => `<td><div class="cell" title="${esc(r[c.key])}">${esc(r[c.key]) || '<span class="hint">—</span>'}</div></td>`).join('')}
-      <td class="act"><div class="wrap">${k === 'bani_audio' ? approveBtn(r) : ''}${pk ? playBtn(pk, r, infos.get(r.id)) || noPlayBadge(infos.get(r.id)) : ''}<button class="sm" data-pv="${esc(r.id)}" aria-label="Preview ${esc(r[cols[0].key])}">Preview</button><button class="sm" data-e="${esc(r.id)}">Edit</button><button class="sm danger" data-d="${esc(r.id)}">Delete</button></div></td></tr>`).join('')
+      <td class="act"><div class="wrap">${k === 'bani_audio' ? approveBtn(r) : ''}${pk ? playBtn(pk, r, infos.get(r.id)) || noPlayBadge(infos.get(r.id)) : ''}<button class="sm" data-pv="${esc(r.id)}" aria-label="Preview ${esc(r[cols[0].key])}">Preview</button>${pk ? checkBtn(pk, r) : ''}<button class="sm" data-e="${esc(r.id)}">Edit</button><button class="sm danger" data-d="${esc(r.id)}">Delete</button></div>${pk && CHECKABLE.has(pk) ? checkLine(pk, r) : ''}</td></tr>`).join('')
       : `<tr><td colspan="${cols.length + (orderable ? 2 : 1)}"><div class="empty">${view.noAudio && !view.q.trim() ? 'Every item here has something to play.' : `No items match${view.q.trim() ? ` “${esc(view.q)}”` : ' these filters'}.`}</div></td></tr>`}
     </tbody></table>${all.length > rows.length ? `<div style="padding:12px;text-align:center"><button id="more">Show ${Math.min(PAGE_ROWS, all.length - rows.length)} more (${all.length - rows.length} not shown)</button></div>` : ''}`;
   const more = $('#more'); if (more) more.onclick = () => { view.shown += PAGE_ROWS; renderTable(); };
-  if (pk) { $$('#tbl [data-pkey]').forEach((b) => b.onclick = () => playRow(pk, view.rows.find((r) => playKey(pk, r.id) === b.dataset.pkey))); syncPlayButtons(); }
+  if (pk) {
+    $$('#tbl [data-pkey]').forEach((b) => b.onclick = () => playRow(pk, view.rows.find((r) => playKey(pk, r.id) === b.dataset.pkey)));
+    wireChecks($('#tbl'), pk, (key) => view.rows.find((r) => playKey(pk, r.id) === key), () => visibleRows().map(({ r }) => r));
+    syncPlayButtons();
+  }
   $$('[data-sort]').forEach((b) => b.onclick = () => {
     const key = b.dataset.sort;
     if (view.sortKey !== key) { view.sortKey = key; view.sortDir = 1; } else if (view.sortDir > 0) view.sortDir = -1; else view.sortKey = null;

@@ -1,5 +1,19 @@
 # Changelog
 
+## Radio Play in the dashboard (`feature/radio-play-fix`)
+
+In the dashboard's **Radio stations** list, 45 of 46 stations used to read "not playable here". The starter SikhNet and Gurdwara rows link the channel's page, and that page was the only link they had. Now every station has Play:
+
+- **44 stations stream in the player bar** from the official stream address their own page publishes. These are the 41 SikhNet channel pages on play.sikhnet.com (each page's player data names its stream on radio.sikhnet.com) and the 3 SGPC Live Kirtan pages on sgpc.net (each page's own `<audio>` player, on live.sgpc.net). The address goes in a new dashboard-only field, **stream**. A second field, **streamFrom**, records where it is published and when (2026-11-26). The Amritvela row still plays YouTube's official embed. The SGPC YouTube channel has no published stream, so its Play opens the channel in a new tab.
+- The app is unchanged: the Radio screen still opens each station's official page, exactly as before. `stream` and `streamFrom` are never sent to the app (`/api/content`, `/api/radio`, `/api/bani_audio`). The permission note stays "owner to ask".
+- **Paath audio**: the five SikhNet Play *track* pages publish the track's own audio address, so those rows stream in the bar too. Playlist and album pages open their official player in a new tab.
+- A row with no stream plays as the app opens it, on the official page in a new tab. Its button now says **Play (official player, new tab)**.
+- Every list with Play now shows **N playable in the bar · M open official player · K no link**, instead of "playable · not playable here". This covers Radio stations, Kirtan library, Vyakhya, Paath audio, Library tracks and Amritvela. **No audio link** now lists only the rows with no usable link at all.
+- **Check link** on every row of those lists, and **Check all links** beside the count. They call the new `POST /api/admin/check-links` (`backend/linkcheck.js`, admin only, at most 10 links a request). It reads only the status line and headers, then drops the connection, so a live stream is never downloaded. It follows redirects and refuses links to this machine or a private network. The result shows under the row's buttons, for example `Stream: HTTP 200 · audio/mpeg · Page: HTTP 200`. Results are not saved.
+- Existing servers get the streams with `npm run seed:radio`, which refreshes starter rows nobody edited. For edited rows and Paath audio rows, add them with Edit (the addresses are in docs/LISTEN-SOURCES.md).
+
+Tests: `npm run test:link-check` (`backend/linkcheck.test.js`, also in `npm test --prefix backend`), plus new cases in `backend/adminplay.test.js`, `backend/listenseed.test.js` and `backend/adminplay.browser.test.mjs`.
+
 ## Today's Hukamnama (`feature/daily-hukamnama`)
 
 A new screen, **More → Today's Hukamnama**, behind `feat_daily_hukamnama` (off by default). It shows the daily Hukamnama of Sachkhand Sri Harmandir Sahib with its date and Ang. **Play** streams the Hukamnama Audio and **Katha** the Katha Audio, both from SGPC's own links and with SGPC named; if the audio fails, the text stays. The text is in Gurmukhi with Punjabi, English or Hindi (transliteration too). An archive of earlier days is included. While the switch is on, Home's **Read now** opens it.

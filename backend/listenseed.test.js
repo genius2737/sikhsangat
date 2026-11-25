@@ -171,7 +171,11 @@ test('npm run seed:radio and seed:kirtan: idempotent, owner edits kept, --dry wr
 // ---------- Play / Preview in the dashboard ----------
 test('Play / Preview: official-page rows open the source with credit; the Amritvela row uses YouTube\'s embed; streams still play', () => {
   const s = radio.find((r) => r.id === 'gurdwara-sri-harimandir-sahib');
+  // With the official stream its SikhNet page publishes: it plays in the bar, and Open source is that page.
   let i = P.playInfo('radio', s);
+  assert.equal(i.mode, 'audio'); assert.equal(i.src, s.stream); assert.equal(i.open, s.url); assert.equal(i.credit, s.credit);
+  // Without one: the official page, as the app opens it.
+  i = P.playInfo('radio', { ...s, stream: '', streamFrom: '' });
   assert.equal(i.mode, 'link'); assert.equal(i.open, s.url); assert.equal(i.credit, s.credit); assert.equal(i.note, P.NOTE.official);
   i = P.playInfo('kirtan', kirtan[0]); assert.equal(i.mode, 'link'); assert.equal(i.open, kirtan[0].url);
   i = P.playInfo('radio', radio.find((r) => r.kind === 'Amritvela'));

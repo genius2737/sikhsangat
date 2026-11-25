@@ -130,7 +130,10 @@ async function openList(page, k, filter) {
     // ---------- Radio stations: Play beside Preview, plays at once in the bar, switches ----------
     await openList(page, 'radio', 'Test stream');
     const btnsA = await rowButtons(page, rowOf('Test stream A'));
-    ok(JSON.stringify(btnsA) === JSON.stringify([PLAY, 'Preview', 'Edit', 'Delete']), `radio: the row's buttons are Play, Preview, Edit, Delete (${btnsA.join(', ')})`);
+    ok(JSON.stringify(btnsA) === JSON.stringify([PLAY, 'Preview', 'Check link', 'Edit', 'Delete']), `radio: the row's buttons are Play, Preview, Check link, Edit, Delete (${btnsA.join(', ')})`);
+    const pills = await page.textContent('#playPills');
+    ok(/playable in the bar/.test(pills) && /opens? official player/.test(pills) && /no link/.test(pills) && !/not playable here/.test(pills), `radio: the count reads playable in the bar, opens official player, no link (${pills.replace(/\s+/g, ' ').trim()})`);
+    ok(await page.isVisible('#checkAll'), 'radio: Check all links sits beside the count');
     ok(!(await page.$('#tbl thead th:has-text("Play")')), 'radio: no separate Play column');
     const url0 = page.url();
     await page.click(`${rowOf('Test stream A')} button.play`);
@@ -165,7 +168,19 @@ async function openList(page, k, filter) {
     ok(popup && /official\.test/.test(popup.url()), 'official page: it opens in a new tab');
     if (popup) await popup.close();
     ok(await title(page) === 'Test official page' && /new tab/i.test(await page.textContent('#plNote')), 'official page: the bar names it and says it opened in a new tab');
+    ok(/official player/.test(await page.textContent(off)), 'official page: the button says it opens the official player');
     await page.click('#plStop');
+
+    // Check link: the server checks the row's link (offline here, so it cannot answer) and the result shows in the row.
+    await page.click(`${rowOf('Test official page')} [data-lckey]`);
+    await page.waitForFunction(() => { const el = document.querySelector('[data-lcline]'); return el && /Link: /.test(el.textContent) && !/Checking/.test(el.textContent); }, null, { timeout: 15000 }).catch(() => {});
+    const lc = await page.textContent(`${rowOf('Test official page')} [data-lcline]`);
+    ok(/Link: (no answer|HTTP \d+)/.test(lc), `check link: the HTTP result shows in the row (${lc.trim()})`);
+    await page.fill('#q', 'Test stream'); await wait(150);
+    await page.click('#checkAll');
+    await page.waitForFunction(() => /^Checked 2 rows/.test(document.querySelector('#checkAllNote').textContent), null, { timeout: 20000 }).catch(() => {});
+    ok(/^Checked 2 rows/.test(await page.textContent('#checkAllNote')), `check all: every row in the list is checked (${await page.textContent('#checkAllNote')})`);
+    ok(/Link: /.test(await page.textContent(`${rowOf('Test stream A')} [data-lcline]`)) && /Link: /.test(await page.textContent(`${rowOf('Test stream B')} [data-lcline]`)), 'check all: the results show in each row');
 
     // ---------- Harmonium: melodies: the app's sound, made in the browser ----------
     await openList(page, 'harmonium_melodies', 'Little Bell');
@@ -195,7 +210,7 @@ async function openList(page, k, filter) {
     await page.click('#navLibrary');
     await page.waitForSelector('#tracksCard table', { timeout: 10000 });
     const lr = '#tracksCard tr:has-text("Library test 1")';
-    ok((await rowButtons(page, lr)).join() === `${PLAY},Preview`,'library: Play beside Preview');
+    ok((await rowButtons(page, lr)).join() === `${PLAY},Preview,Check link`, 'library: Play beside Preview, then Check link');
     await page.click(`${lr} button.play`);
     await page.waitForSelector('#player', { state: 'visible', timeout: 5000 });
     ok(await title(page) === 'Library test 1', 'library: plays in the bar');
@@ -203,7 +218,7 @@ async function openList(page, k, filter) {
     // ---------- Amritvela: YouTube's embed in the bar ----------
     await page.click('#navAmritvela');
     await page.waitForSelector('#main .row-acts', { timeout: 5000 });
-    ok((await rowButtons(page, '#main tr:has-text("Live stream")')).join() === `${PLAY},Preview`, 'amritvela: Play beside Preview');
+    ok((await rowButtons(page, '#main tr:has-text("Live stream")')).join() === `${PLAY},Preview,Check link`, 'amritvela: Play beside Preview, then Check link');
     await page.click('#main tr:has-text("Live stream") button.play');
     await wait(200);
     ok(/youtube\.com\/embed/.test(await page.getAttribute('#plEmbed iframe', 'src') || '') && /Amritvela/.test(await title(page)), 'amritvela: the official embed shows in the bar (switched from the Library track)');

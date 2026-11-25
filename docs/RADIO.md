@@ -32,7 +32,7 @@ Each row is at least 56 px high, with a screen-reader label made of the station 
 
 ## What it never does
 
-No stream addresses. The Radio screen itself scrapes, embeds (no WebView or iframe), proxies, downloads and stores nothing. The Amritvela screen it opens uses YouTube's official embedded player only. No text, logo or photos are copied from SikhNet or Amritvela; the station names are plain names and the icons are plain Ionicons glyphs. Before any in-app playback we need written permission and official stream addresses from SikhNet (see `docs/AUDIT-FOLLOWUP.md`).
+No stream addresses. The Radio screen itself scrapes, embeds (no WebView or iframe), proxies, downloads and stores nothing. The Amritvela screen it opens uses YouTube's official embedded player only. No text, logo or photos are copied from SikhNet or Amritvela; the station names are plain names and the icons are plain Ionicons glyphs. Before any in-app playback we need written permission and official stream addresses from SikhNet (see `docs/AUDIT-FOLLOWUP.md`). The dashboard keeps the stream address each station's own page publishes in a dashboard-only `stream` field, so the owner can listen with Play (docs/ADMIN-PLAY.md, docs/LISTEN-SOURCES.md). The app never receives it, and this screen still opens the official page.
 
 ## Files
 

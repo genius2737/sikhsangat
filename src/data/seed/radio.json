@@ -9,7 +9,9 @@
     "status": "shown",
     "license": "owner to ask",
     "checked": "HTTP 200",
-    "checkedOn": "2026-11-20"
+    "checkedOn": "2026-11-20",
+    "stream": "https://radio.sikhnet.com/proxy/channel1/stream_high_autodj",
+    "streamFrom": "Published by play.sikhnet.com/radio/mixed (the channel's own player), 2026-11-26"
   },
   {
     "id": "sikhnet-western-non-traditional",
@@ -21,7 +23,9 @@
     "status": "shown",
     "license": "owner to ask",
     "checked": "HTTP 200",
-    "checkedOn": "2026-11-20"
+    "checkedOn": "2026-11-20",
+    "stream": "https://radio.sikhnet.com/proxy/channel2/stream_high_autodj",
+    "streamFrom": "Published by play.sikhnet.com/radio/western (the channel's own player), 2026-11-26"
   },
   {
     "id": "sikhnet-classical-raag",
@@ -33,7 +37,9 @@
     "status": "shown",
     "license": "owner to ask",
     "checked": "HTTP 200",
-    "checkedOn": "2026-11-20"
+    "checkedOn": "2026-11-20",
+    "stream": "https://radio.sikhnet.com/proxy/channel3/stream_high_autodj",
+    "streamFrom": "Published by play.sikhnet.com/radio/classical (the channel's own player), 2026-11-26"
   },
   {
     "id": "sikhnet-simran",
@@ -46,7 +52,9 @@
     "status": "shown",
     "license": "owner to ask",
     "checked": "HTTP 200",
-    "checkedOn": "2026-11-20"
+    "checkedOn": "2026-11-20",
+    "stream": "https://radio.sikhnet.com/proxy/channel4/stream_high_autodj",
+    "streamFrom": "Published by play.sikhnet.com/radio/simran (the channel's own player), 2026-11-26"
   },
   {
     "id": "sikhnet-sri-akhand-paath-sahib",
@@ -59,7 +67,9 @@
     "status": "shown",
     "license": "owner to ask",
     "checked": "HTTP 200",
-    "checkedOn": "2026-11-20"
+    "checkedOn": "2026-11-20",
+    "stream": "https://radio.sikhnet.com/proxy/channel5/autodj",
+    "streamFrom": "Published by play.sikhnet.com/radio/akhandpath (the channel's own player), 2026-11-26"
   },
   {
     "id": "sikhnet-siri-guru-granth-sahib-in-english",
@@ -71,7 +81,9 @@
     "status": "shown",
     "license": "owner to ask",
     "checked": "HTTP 200",
-    "checkedOn": "2026-11-20"
+    "checkedOn": "2026-11-20",
+    "stream": "https://radio.sikhnet.com/proxy/sggsenglish/stream_high_autodj",
+    "streamFrom": "Published by play.sikhnet.com/radio/akhandpath-english (the channel's own player), 2026-11-26"
   },
   {
     "id": "sikhnet-the-classics",
@@ -83,7 +95,9 @@
     "status": "shown",
     "license": "owner to ask",
     "checked": "HTTP 200",
-    "checkedOn": "2026-11-20"
+    "checkedOn": "2026-11-20",
+    "stream": "https://radio.sikhnet.com/proxy/channel6/stream_high_autodj",
+    "streamFrom": "Published by play.sikhnet.com/radio/classics (the channel's own player), 2026-11-26"
   },
   {
     "id": "sikhnet-gurbani-katha-punjabi",
@@ -95,7 +109,9 @@
     "status": "shown",
     "license": "owner to ask",
     "checked": "HTTP 200",
-    "checkedOn": "2026-11-20"
+    "checkedOn": "2026-11-20",
+    "stream": "https://radio.sikhnet.com/proxy/katha/autodj",
+    "streamFrom": "Published by play.sikhnet.com/radio/katha-punjabi (the channel's own player), 2026-11-26"
   },
   {
     "id": "sikhnet-gurbani-katha-english",
@@ -107,7 +123,9 @@
     "status": "shown",
     "license": "owner to ask",
     "checked": "HTTP 200",
-    "checkedOn": "2026-11-20"
+    "checkedOn": "2026-11-20",
+    "stream": "https://radio.sikhnet.com/proxy/kathaenglish/autodj",
+    "streamFrom": "Published by play.sikhnet.com/radio/katha-english (the channel's own player), 2026-11-26"
   },
   {
     "id": "sikhnet-stories",
@@ -119,7 +137,9 @@
     "status": "shown",
     "license": "owner to ask",
     "checked": "HTTP 200",
-    "checkedOn": "2026-11-20"
+    "checkedOn": "2026-11-20",
+    "stream": "https://radio.sikhnet.com/proxy/stories/autodj",
+    "streamFrom": "Published by play.sikhnet.com/radio/stories (the channel's own player), 2026-11-26"
   },
   {
     "id": "gurdwara-sri-harimandir-sahib",
@@ -133,7 +153,9 @@
     "status": "shown",
     "license": "owner to ask",
     "checked": "HTTP 200",
-    "checkedOn": "2026-11-20"
+    "checkedOn": "2026-11-20",
+    "stream": "https://radio.sikhnet.com/proxy/channel09/live",
+    "streamFrom": "Published by play.sikhnet.com/radio/channel50 (the channel's own player), 2026-11-26"
   },
   {
     "id": "gurdwara-gurdwara-dukh-niwaran-sahib-ludhiana",
@@ -147,7 +169,9 @@
     "status": "shown",
     "license": "owner to ask",
     "checked": "HTTP 200",
-    "checkedOn": "2026-11-20"
+    "checkedOn": "2026-11-20",
+    "stream": "https://radio.sikhnet.com/proxy/channel10/live",
+    "streamFrom": "Published by play.sikhnet.com/radio/dukh-nivaran-sahib-ludhiana (the channel's own player), 2026-11-26"
   },
   {
     "id": "gurdwara-takhat-sachkhand-sri-hazur-sahib",
@@ -161,7 +185,9 @@
     "status": "shown",
     "license": "owner to ask",
     "checked": "HTTP 200",
-    "checkedOn": "2026-11-20"
+    "checkedOn": "2026-11-20",
+    "stream": "https://radio.sikhnet.com/proxy/channel7/live",
+    "streamFrom": "Published by play.sikhnet.com/radio/sachkhand-hazur-sahib (the channel's own player), 2026-11-26"
   },
   {
     "id": "gurdwara-gurudwara-gupatsar-sahib",
@@ -175,7 +201,9 @@
     "status": "shown",
     "license": "owner to ask",
     "checked": "HTTP 200",
-    "checkedOn": "2026-11-20"
+    "checkedOn": "2026-11-20",
+    "stream": "https://radio.sikhnet.com/proxy/manmad/live",
+    "streamFrom": "Published by play.sikhnet.com/radio/gupatsar-sahib-manmad (the channel's own player), 2026-11-26"
   },
   {
     "id": "gurdwara-gurdwara-bangla-sahib",
@@ -189,7 +217,9 @@
     "status": "shown",
     "license": "owner to ask",
     "checked": "HTTP 200",
-    "checkedOn": "2026-11-20"
+    "checkedOn": "2026-11-20",
+    "stream": "https://radio.sikhnet.com/proxy/gbanglasahib/live",
+    "streamFrom": "Published by play.sikhnet.com/radio/banglasahib (the channel's own player), 2026-11-26"
   },
   {
     "id": "gurdwara-gurdwara-sis-ganj-sahib",
@@ -203,7 +233,9 @@
     "status": "shown",
     "license": "owner to ask",
     "checked": "HTTP 200",
-    "checkedOn": "2026-11-20"
+    "checkedOn": "2026-11-20",
+    "stream": "https://radio.sikhnet.com/proxy/gsisganjsahib/live",
+    "streamFrom": "Published by play.sikhnet.com/radio/gurdwara-sis-ganj-sahib (the channel's own player), 2026-11-26"
   },
   {
     "id": "gurdwara-dasmesh-darbar",
@@ -216,7 +248,9 @@
     "status": "shown",
     "license": "owner to ask",
     "checked": "HTTP 200",
-    "checkedOn": "2026-11-20"
+    "checkedOn": "2026-11-20",
+    "stream": "https://radio.sikhnet.com/proxy/channel8/live",
+    "streamFrom": "Published by play.sikhnet.com/radio/dashmesh-darbar-surrey (the channel's own player), 2026-11-26"
   },
   {
     "id": "gurdwara-dukh-nivaran-sahib-surrey",
@@ -229,7 +263,9 @@
     "status": "shown",
     "license": "owner to ask",
     "checked": "HTTP 200",
-    "checkedOn": "2026-11-20"
+    "checkedOn": "2026-11-20",
+    "stream": "https://radio.sikhnet.com/proxy/dukhnivaransurrey/live",
+    "streamFrom": "Published by play.sikhnet.com/radio/dukh-nivaran-sahib-surrey (the channel's own player), 2026-11-26"
   },
   {
     "id": "gurdwara-fremont",
@@ -242,7 +278,9 @@
     "status": "shown",
     "license": "owner to ask",
     "checked": "HTTP 200",
-    "checkedOn": "2026-11-20"
+    "checkedOn": "2026-11-20",
+    "stream": "https://radio.sikhnet.com/proxy/channel13/live",
+    "streamFrom": "Published by play.sikhnet.com/radio/gurdwara-sahib-fremont (the channel's own player), 2026-11-26"
   },
   {
     "id": "gurdwara-dashmesh-culture-center",
@@ -255,7 +293,9 @@
     "status": "shown",
     "license": "owner to ask",
     "checked": "HTTP 200",
-    "checkedOn": "2026-11-20"
+    "checkedOn": "2026-11-20",
+    "stream": "https://radio.sikhnet.com/proxy/channel17/live",
+    "streamFrom": "Published by play.sikhnet.com/radio/dashmesh-culture-center-alberta (the channel's own player), 2026-11-26"
   },
   {
     "id": "gurdwara-guru-nanak-sikh-gurdwara",
@@ -268,7 +308,9 @@
     "status": "shown",
     "license": "owner to ask",
     "checked": "HTTP 200",
-    "checkedOn": "2026-11-20"
+    "checkedOn": "2026-11-20",
+    "stream": "https://radio.sikhnet.com/proxy/channel21/live",
+    "streamFrom": "Published by play.sikhnet.com/radio/guru-nanak-sikh-gurdwara-surrey (the channel's own player), 2026-11-26"
   },
   {
     "id": "gurdwara-gurdwara-san-jose",
@@ -281,7 +323,9 @@
     "status": "shown",
     "license": "owner to ask",
     "checked": "HTTP 200",
-    "checkedOn": "2026-11-20"
+    "checkedOn": "2026-11-20",
+    "stream": "https://radio.sikhnet.com/proxy/channel18/live",
+    "streamFrom": "Published by play.sikhnet.com/radio/gurdwara-san-jose (the channel's own player), 2026-11-26"
   },
   {
     "id": "gurdwara-western-singh-sabha",
@@ -294,7 +338,9 @@
     "status": "shown",
     "license": "owner to ask",
     "checked": "HTTP 200",
-    "checkedOn": "2026-11-20"
+    "checkedOn": "2026-11-20",
+    "stream": "https://radio.sikhnet.com/proxy/channel16/live",
+    "streamFrom": "Published by play.sikhnet.com/radio/western-singh-sabha (the channel's own player), 2026-11-26"
   },
   {
     "id": "gurdwara-sukh-sagar",
@@ -307,7 +353,9 @@
     "status": "shown",
     "license": "owner to ask",
     "checked": "HTTP 200",
-    "checkedOn": "2026-11-20"
+    "checkedOn": "2026-11-20",
+    "stream": "https://radio.sikhnet.com/proxy/channel11/autodj",
+    "streamFrom": "Published by play.sikhnet.com/radio/sukh-sagar-new-westminster (the channel's own player), 2026-11-26"
   },
   {
     "id": "gurdwara-hacienda-de-guru-ram-das",
@@ -320,7 +368,9 @@
     "status": "shown",
     "license": "owner to ask",
     "checked": "HTTP 200",
-    "checkedOn": "2026-11-20"
+    "checkedOn": "2026-11-20",
+    "stream": "https://radio.sikhnet.com/proxy/channel12/live",
+    "streamFrom": "Published by play.sikhnet.com/radio/hacienda-de-guru-ram-das (the channel's own player), 2026-11-26"
   },
   {
     "id": "gurdwara-singh-sabha-washington",
@@ -333,7 +383,9 @@
     "status": "shown",
     "license": "owner to ask",
     "checked": "HTTP 200",
-    "checkedOn": "2026-11-20"
+    "checkedOn": "2026-11-20",
+    "stream": "https://radio.sikhnet.com/proxy/channel19/live",
+    "streamFrom": "Published by play.sikhnet.com/radio/singh-sabha-renton (the channel's own player), 2026-11-26"
   },
   {
     "id": "gurdwara-singh-sabha-surrey",
@@ -346,7 +398,9 @@
     "status": "shown",
     "license": "owner to ask",
     "checked": "HTTP 200",
-    "checkedOn": "2026-11-20"
+    "checkedOn": "2026-11-20",
+    "stream": "https://radio.sikhnet.com/proxy/channel20/live",
+    "streamFrom": "Published by play.sikhnet.com/radio/singh-sabha-surrey (the channel's own player), 2026-11-26"
   },
   {
     "id": "gurdwara-siri-guru-singh-sabha",
@@ -359,7 +413,9 @@
     "status": "shown",
     "license": "owner to ask",
     "checked": "HTTP 200",
-    "checkedOn": "2026-11-20"
+    "checkedOn": "2026-11-20",
+    "stream": "https://radio.sikhnet.com/proxy/channel24/live",
+    "streamFrom": "Published by play.sikhnet.com/radio/siri-guru-singh-sabha-derby-uk (the channel's own player), 2026-11-26"
   },
   {
     "id": "gurdwara-ontario-khalsa-darbar",
@@ -372,7 +428,9 @@
     "status": "shown",
     "license": "owner to ask",
     "checked": "HTTP 200",
-    "checkedOn": "2026-11-20"
+    "checkedOn": "2026-11-20",
+    "stream": "https://radio.sikhnet.com/proxy/okdarbar/live",
+    "streamFrom": "Published by play.sikhnet.com/radio/channel80 (the channel's own player), 2026-11-26"
   },
   {
     "id": "gurdwara-nanak-naam-jahaj",
@@ -385,7 +443,9 @@
     "status": "shown",
     "license": "owner to ask",
     "checked": "HTTP 200",
-    "checkedOn": "2026-11-20"
+    "checkedOn": "2026-11-20",
+    "stream": "https://radio.sikhnet.com/proxy/channel26/live",
+    "streamFrom": "Published by play.sikhnet.com/radio/nanak-naam-jahaj (the channel's own player), 2026-11-26"
   },
   {
     "id": "gurdwara-el-sobrante",
@@ -398,7 +458,9 @@
     "status": "shown",
     "license": "owner to ask",
     "checked": "HTTP 200",
-    "checkedOn": "2026-11-20"
+    "checkedOn": "2026-11-20",
+    "stream": "https://radio.sikhnet.com/proxy/channel27/live",
+    "streamFrom": "Published by play.sikhnet.com/radio/el-sobrante (the channel's own player), 2026-11-26"
   },
   {
     "id": "gurdwara-stockton-sikh-temple",
@@ -411,7 +473,9 @@
     "status": "shown",
     "license": "owner to ask",
     "checked": "HTTP 200",
-    "checkedOn": "2026-11-20"
+    "checkedOn": "2026-11-20",
+    "stream": "https://radio.sikhnet.com/proxy/channel29/live",
+    "streamFrom": "Published by play.sikhnet.com/radio/stockton-sikh-temple (the channel's own player), 2026-11-26"
   },
   {
     "id": "gurdwara-sri-guru-singh-sabha-malton",
@@ -424,7 +488,9 @@
     "status": "shown",
     "license": "owner to ask",
     "checked": "HTTP 200",
-    "checkedOn": "2026-11-20"
+    "checkedOn": "2026-11-20",
+    "stream": "https://radio.sikhnet.com/proxy/channel30/live",
+    "streamFrom": "Published by play.sikhnet.com/radio/sri-guru-singh-sabha-malton (the channel's own player), 2026-11-26"
   },
   {
     "id": "gurdwara-guru-nanak-dwara",
@@ -437,7 +503,9 @@
     "status": "shown",
     "license": "owner to ask",
     "checked": "HTTP 200",
-    "checkedOn": "2026-11-20"
+    "checkedOn": "2026-11-20",
+    "stream": "https://radio.sikhnet.com/proxy/gurunanakdwara/live",
+    "streamFrom": "Published by play.sikhnet.com/radio/guru-nanak-dwara (the channel's own player), 2026-11-26"
   },
   {
     "id": "gurdwara-gurdwara-sahib-west-sacramento",
@@ -450,7 +518,9 @@
     "status": "shown",
     "license": "owner to ask",
     "checked": "HTTP 200",
-    "checkedOn": "2026-11-20"
+    "checkedOn": "2026-11-20",
+    "stream": "https://radio.sikhnet.com/proxy/wsacramento/live",
+    "streamFrom": "Published by play.sikhnet.com/radio/gurdwara-sahib-west-sacramento (the channel's own player), 2026-11-26"
   },
   {
     "id": "gurdwara-gurdwara-sahib-glenwood",
@@ -463,7 +533,9 @@
     "status": "shown",
     "license": "owner to ask",
     "checked": "HTTP 200",
-    "checkedOn": "2026-11-20"
+    "checkedOn": "2026-11-20",
+    "stream": "https://radio.sikhnet.com/proxy/glenwood/live",
+    "streamFrom": "Published by play.sikhnet.com/radio/gurdwara-sahib-glenwood (the channel's own player), 2026-11-26"
   },
   {
     "id": "gurdwara-sikh-community-gurdwara",
@@ -476,7 +548,9 @@
     "status": "shown",
     "license": "owner to ask",
     "checked": "HTTP 200",
-    "checkedOn": "2026-11-20"
+    "checkedOn": "2026-11-20",
+    "stream": "https://radio.sikhnet.com/proxy/covina/live",
+    "streamFrom": "Published by play.sikhnet.com/radio/channel75 (the channel's own player), 2026-11-26"
   },
   {
     "id": "gurdwara-gurdwara-singh-sabha",
@@ -489,7 +563,9 @@
     "status": "shown",
     "license": "owner to ask",
     "checked": "HTTP 200",
-    "checkedOn": "2026-11-20"
+    "checkedOn": "2026-11-20",
+    "stream": "https://radio.sikhnet.com/proxy/ssbuenapark/live",
+    "streamFrom": "Published by play.sikhnet.com/radio/channel76 (the channel's own player), 2026-11-26"
   },
   {
     "id": "gurdwara-khalsa-care-foundation",
@@ -502,7 +578,9 @@
     "status": "shown",
     "license": "owner to ask",
     "checked": "HTTP 200",
-    "checkedOn": "2026-11-20"
+    "checkedOn": "2026-11-20",
+    "stream": "https://radio.sikhnet.com/proxy/khalsacare/live",
+    "streamFrom": "Published by play.sikhnet.com/radio/channel72 (the channel's own player), 2026-11-26"
   },
   {
     "id": "gurdwara-sikh-temple-riverside",
@@ -515,7 +593,9 @@
     "status": "shown",
     "license": "owner to ask",
     "checked": "HTTP 200",
-    "checkedOn": "2026-11-20"
+    "checkedOn": "2026-11-20",
+    "stream": "https://radio.sikhnet.com/proxy/riverside/live",
+    "streamFrom": "Published by play.sikhnet.com/radio/channel67 (the channel's own player), 2026-11-26"
   },
   {
     "id": "gurdwara-sikh-dharamsal-of-san-antonio",
@@ -528,7 +608,9 @@
     "status": "shown",
     "license": "owner to ask",
     "checked": "HTTP 200",
-    "checkedOn": "2026-11-20"
+    "checkedOn": "2026-11-20",
+    "stream": "https://radio.sikhnet.com/proxy/sanantonio/live",
+    "streamFrom": "Published by play.sikhnet.com/radio/channel81 (the channel's own player), 2026-11-26"
   },
   {
     "id": "sgpc-live-kirtan-24-kbps",
@@ -542,7 +624,9 @@
     "status": "shown",
     "license": "owner to ask",
     "checked": "HTTP 200",
-    "checkedOn": "2026-11-20"
+    "checkedOn": "2026-11-20",
+    "stream": "https://live.sgpc.net:8444/;",
+    "streamFrom": "Published by sgpc.net/live-kirtan-sri-harmandir-sahib-24-kbps (the page's own player), 2026-11-26"
   },
   {
     "id": "sgpc-live-kirtan-48-kbps",
@@ -556,7 +640,9 @@
     "status": "shown",
     "license": "owner to ask",
     "checked": "HTTP 200",
-    "checkedOn": "2026-11-20"
+    "checkedOn": "2026-11-20",
+    "stream": "https://live.sgpc.net:8442/;",
+    "streamFrom": "Published by sgpc.net/live-kirtan-sri-harmandir-sahib-40-kbps (the page's own player), 2026-11-26"
   },
   {
     "id": "sgpc-live-kirtan-128-kbps",
@@ -570,7 +656,9 @@
     "status": "shown",
     "license": "owner to ask",
     "checked": "HTTP 200",
-    "checkedOn": "2026-11-20"
+    "checkedOn": "2026-11-20",
+    "stream": "https://live.sgpc.net:8443/;",
+    "streamFrom": "Published by sgpc.net/live-kirtan-sri-harmandir-sahib-128-kbps (the page's own player), 2026-11-26"
   },
   {
     "id": "sgpc-youtube-live",

@@ -21,6 +21,8 @@ const LICENSE_HINT = 'Only licensed audio may be added. Note who gave permission
 const STATUS_HINT = 'shown: the app lists it. needs review: kept here but left out of the app (a link that failed its check is set to this; it is never deleted). hidden: left out of the app.';
 const OPENS_HINT = 'official page: the app opens the source\'s own page or player in the browser (nothing plays inside our app). in-app player: only for a direct stream you have written permission to play. Blank means in-app player, as before.';
 const CHECK_HINT = 'Filled by npm run check:listen-links (a plain HTTP request). Not shown in the app.';
+const STREAM_HINT = 'Only an address the source\'s own official page publishes (its player), never one guessed or taken from another app. Dashboard only: Play streams it in the player bar so you can listen; the app never gets it and still opens the official page. Leave blank when the page publishes none.';
+const STREAM_FROM_HINT = 'Where the stream address is published and when it was checked, e.g. "Published by play.sikhnet.com/radio/mixed (its player), 2026-11-26".';
 const gurmukhi = (v) => (/[਀-੿]/.test(v) && !/[A-Za-z]/.test(v) ? '' : 'Write the Gurmukhi name in Gurmukhi (no English letters)');
 
 const COMMON = [
@@ -30,6 +32,8 @@ const COMMON = [
   { key: 'license', label: 'License: where the permission came from (only licensed audio may be added)', type: 'text', hint: LICENSE_HINT },
   { key: 'checked', label: 'Link check: last result', type: 'text', hint: CHECK_HINT },
   { key: 'checkedOn', label: 'Link check: date (YYYY-MM-DD)', type: 'text', hint: CHECK_HINT },
+  { key: 'stream', label: 'Official stream address (dashboard Play only, never sent to the app)', type: 'url', hint: STREAM_HINT },
+  { key: 'streamFrom', label: 'Stream address: where it is published', type: 'text', hint: STREAM_FROM_HINT },
 ];
 
 const RADIO_FIELDS = [
@@ -69,7 +73,8 @@ const isShown = (r) => !!r && !['hidden', 'needs review'].includes(s(r.status));
 // The link check and the status are for the dashboard. A row that opens the official page shows its credit, so its
 // permission note stays in the dashboard too, and its empty fields are left out (licensed streams keep every field:
 // the player shows the licence). This keeps /api/content small (it must stay under 150 KB, see backend/test.js).
-const DASHBOARD_ONLY = ['status', 'checked', 'checkedOn'];
+// stream / streamFrom: the official stream address is for the dashboard's Play only (the app opens the official page).
+const DASHBOARD_ONLY = ['status', 'checked', 'checkedOn', 'stream', 'streamFrom'];
 function publicRow(r) {
   const page = s(r.opens) === 'official page';
   const out = {};
@@ -168,6 +173,9 @@ function problems(rows, which) {
     for (const k of ['kind', 'credit', 'status', 'checked', 'checkedOn']) if (!s(r[k])) out.push(`${who}: no ${k}`);
     if (r.checkedOn && !/^\d{4}-\d{2}-\d{2}$/.test(r.checkedOn)) out.push(`${who}: checkedOn must be YYYY-MM-DD`);
     if (/\.(mp3|m4a|aac|ogg|opus|wav|m3u8?|pls)(\?|$)/i.test(s(r.url))) out.push(`${who}: a starter row links a page, never an audio file or stream`);
+    if (s(r.stream) && !s(r.streamFrom)) out.push(`${who}: a stream address must say where it is published (streamFrom)`);
+    if (s(r.streamFrom) && !s(r.stream)) out.push(`${who}: streamFrom without a stream address`);
+    if (s(r.stream) && urlKey(r.stream) === urlKey(r.url)) out.push(`${who}: the stream address must not be the page link`);
     if (which !== 'radio' && K.isLiveFeed(r)) out.push(`${who}: a live feed belongs in Radio stations, not the Kirtan library`);
     if (which !== 'radio' && !s(r.source)) out.push(`${who}: no source`);
     if (which !== 'radio' && !s(r.artist)) out.push(`${who}: no ragi or jatha (say who, e.g. "Hazoori ragis, Sri Harmandir Sahib" or "Many ragis")`);

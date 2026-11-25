@@ -1,7 +1,9 @@
 // Play / Preview in the dashboard: how each kind of row plays, decided the same way the public app decides it.
 //   Library tracks, Kirtan library, Radio stations: the https (or http) audio link streams in the browser's own <audio>.
-//   Radio and Kirtan rows set to open the official page (the starter lists): that page, with credit. The Amritvela radio
-//   row uses the same YouTube embed as the Amritvela page.
+//   Radio and Kirtan rows set to open the official page (the starter lists): that page, with credit, as the app opens it.
+//   The Amritvela radio row uses the same YouTube embed as the Amritvela page.
+//   Radio, Kirtan and Paath audio rows with a `stream` (the official stream or audio address the source's own page
+//   publishes; dashboard only, never sent to the app): it streams in the bar, and Open source goes to the official page.
 //   Vyakhya: a direct audio file (.mp3, .m4a, ...) streams; a page link or written vyakhya opens the source's own page.
 //   Amritvela: YouTube's official embedded player (the same two embeds the app uses), never a stream address.
 //   Harmonium and TV: affirmation lists: sound and flashes made in the browser from the row's own notation or lines.
@@ -40,6 +42,7 @@
     insecure: 'This is a plain http link. A secure (https) page cannot play it: open the source instead.',
     page: 'This link is the source\'s own page, not an audio file. It plays there: open the source.',
     official: 'This opens the source\'s own page or official player, as the app does. Nothing plays through our server: open the source.',
+    stream: 'Streams from the official address the station\'s own page publishes, straight to your browser. Open source goes to that page.',
     text: 'Written vyakhya: it is read on the source\'s own page.',
     embed: 'Plays in YouTube\'s own player: press play inside the video. If it does not show, open the source.',
     failed: 'This could not be played here (the source may block it, or the link may be broken). Open the source instead.',
@@ -77,18 +80,27 @@
     // Rows that open the source's own page or official player (Radio and Kirtan starter rows): the page, with credit.
     const official = (url, extra) => (isPlayableUrl(url) ? out('link', { open: url, note: NOTE.official, ...extra })
       : out('none', { note: url ? NOTE.badLink : NOTE.noLink, ...extra }));
+    // The official stream address the station's own page publishes (the dashboard-only `stream` field, with where it was
+    // published in `streamFrom`): it streams in the bar, and Open source still goes to the official page (row.url).
+    // Without one, the row plays exactly as the app opens it: its official page, in a new tab.
+    const viaStream = (pageUrl, extra) => {
+      const st = s(r.stream);
+      if (!st || !isPlayableUrl(st)) return null;
+      const got = audio(st, { ...extra, open: isPlayableUrl(pageUrl) ? pageUrl : st, streamFrom: s(r.streamFrom) });
+      return got.mode === 'audio' ? { ...got, note: NOTE.stream } : got;
+    };
     switch (kind) {
       case 'library':
         return audio(s(r.url), { title: s(r.title), by: s(r.artist) || s(r.listedAs) || 'Unknown artist', credit: s(r.credit) || 'SikhLive.com', open: s(r.page) || s(r.url) });
       case 'kirtan': {
         const base = { title: s(r.title), by: s(r.artist) || 'Unknown artist', credit: s(r.credit) || s(r.license) };
-        return s(r.opens) === 'official page' ? official(s(r.url), base) : audio(s(r.url), base);
+        return viaStream(s(r.url), base) || (s(r.opens) === 'official page' ? official(s(r.url), base) : audio(s(r.url), base));
       }
       case 'radio': {
         // The Amritvela row plays as the Amritvela page does: YouTube's official embed, never a stream address.
         if (s(r.kind) === 'Amritvela') return { ...playInfo('amritvela', { id: 'live' }), kind, id: s(r.id) };
         const base = { title: s(r.name), by: s(r.note) || 'Live radio', credit: s(r.credit) || s(r.license), live: true };
-        return s(r.opens) === 'official page' ? official(s(r.url), base) : audio(s(r.url), base);
+        return viaStream(s(r.url), base) || (s(r.opens) === 'official page' ? official(s(r.url), base) : audio(s(r.url), base));
       }
       case 'vyakhya': {
         const url = s(r.url), base = { title: s(r.title), by: [s(r.speaker), s(r.source)].filter(Boolean).join(' · '), credit: s(r.source) };
@@ -101,6 +113,8 @@
         // Paath audio (backend/paathaudio.js): the official page or player. A direct audio file streams; a YouTube video
         // shows in YouTube's own embed (nothing plays until its play button); any other page opens at the source.
         const url = s(r.url), base = { title: s(r.title), by: s(r.artist), credit: s(r.credit) };
+        const st = viaStream(url, base);
+        if (st) return st;
         if (!url) return out('none', { ...base, note: NOTE.noLink });
         if (isDirectAudio(url)) return audio(url, base);
         const yt = youtubeEmbed(url);
@@ -128,15 +142,17 @@
         return out('none', { note: NOTE.noLink });
     }
   }
-  // Playable = something plays inside the dashboard (stream, official embed, or sound made in the browser). Everything
-  // else is what the "No audio link" filter finds.
+  // Playable = something plays inside the dashboard (stream, official embed, or sound made in the browser).
   const playable = (info) => info.mode === 'audio' || info.mode === 'embed' || info.mode === 'synth' || info.mode === 'flash';
+  // Where a row's Play goes: 'bar' (plays in the player bar), 'official' (opens the source's own page or official player
+  // in a new tab) or 'none' (no usable link: what the "No audio link" filter finds).
+  const playWhere = (info) => (playable(info) ? 'bar' : info && info.mode === 'link' ? 'official' : 'none');
   // The row's Play button, right beside Preview. A row with nothing to play gets no button. A row that can only open the
-  // source's own page says so on the button: it opens that page in a new tab.
+  // source's own page says so on the button: it opens that official player in a new tab.
   function playButton(info) {
     const title = (info && info.title) || '';
     if (!info || info.mode === 'none') return { show: false, newTab: false, label: '', aria: '' };
-    if (info.mode === 'link') return { show: true, newTab: true, label: 'Play (new tab)', aria: `Play ${title}: opens the source in a new tab` };
+    if (info.mode === 'link') return { show: true, newTab: true, label: 'Play (official player, new tab)', aria: `Play ${title}: opens the official player in a new tab` };
     return { show: true, newTab: false, label: 'Play', aria: `Play ${title}` };
   }
   const hasPlay = (info) => playButton(info).show;
@@ -152,21 +168,23 @@
     { id: '_search', label: 'Search results', kind: 'search' },
   ];
   const PLAY_HOW = {
-    radio: 'Streams live in the player bar. Rows set to open the official page open it in a new tab.',
-    kirtan: 'Streams in the player bar. Rows set to open the official page open it in a new tab.',
+    radio: 'Streams live in the player bar from the official stream address the station\'s page publishes. A row with none opens its official player in a new tab, as the app does.',
+    kirtan: 'Streams in the player bar. Rows set to open the official page open that official player in a new tab.',
     library: 'Streams the track from its own SikhLive.com link in the player bar, with kirtan lines lit when graded A or B.',
     'kirtan-library': 'Library tracks stream in the player bar; Kirtan library rows play by their own rule.',
     amritvela: "YouTube's official player, shown in the player bar.",
-    bani_audio: "A direct audio file streams in the player bar; a YouTube video shows in YouTube's own player in the bar; any other page opens in a new tab.",
+    bani_audio: "The official audio address the track's page publishes, or a direct audio file, streams in the player bar; a YouTube video shows in YouTube's own player in the bar; any other page opens in a new tab.",
     vyakhya: 'A direct audio file streams in the player bar; a page link or written vyakhya opens the source in a new tab.',
     harmonium: "The app's own harmonium sound, made in the browser from the notation: no sound file.",
     tv: "The TV app's affirmation flashes in the player bar, with its limits and a warning before the first run.",
     search: 'Each result plays by the rule of its own list.',
   };
+  // playable: in the bar; official: opens the official player; none: no link. notPlayable (official + none) is kept for
+  // older callers.
   function countPlayable(kind, rows, opts) {
-    let yes = 0, no = 0;
-    for (const r of rows || []) { if (playable(playInfo(kind, r, opts))) yes++; else no++; }
-    return { playable: yes, notPlayable: no };
+    const c = { playable: 0, official: 0, none: 0 };
+    for (const r of rows || []) { const w = playWhere(playInfo(kind, r, opts)); c[w === 'bar' ? 'playable' : w]++; }
+    return { ...c, notPlayable: c.official + c.none };
   }
 
   // Kirtan line timings (backend/kirtanlines.js): which occurrence is sung at time t, as kirtanAt in
@@ -190,5 +208,5 @@
     return h ? `${h}:${String(m).padStart(2, '0')}:${x}` : `${m}:${x}`;
   }
 
-  return { isDirectAudio, isPlayableUrl, youtubeEmbed, playInfo, playable, playButton, hasPlay, LIST_KINDS, PLAY_PAGES, PLAY_HOW, countPlayable, lineAt, showsLines, clock, fillAng, AMRITVELA, NOTE, LINE_HOLD_SECONDS };
+  return { isDirectAudio, isPlayableUrl, youtubeEmbed, playInfo, playable, playWhere, playButton, hasPlay, LIST_KINDS, PLAY_PAGES, PLAY_HOW, countPlayable, lineAt, showsLines, clock, fillAng, AMRITVELA, NOTE, LINE_HOLD_SECONDS };
 }));

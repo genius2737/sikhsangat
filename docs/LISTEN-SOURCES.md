@@ -7,7 +7,8 @@ The dashboard lists **Radio stations** and **Kirtan library** used to show 0 ite
 Every starter row is a link to the source's **own page or official player** (`opens: official page`), with the source named in `credit`. Sangat Saathi is a mediator:
 
 - No audio is downloaded, stored, copied or proxied by our server. The app opens the page in the phone's browser; the dashboard's Play / Preview opens the same page (or, for the Amritvela row, YouTube's official embed, as the Amritvela screen does).
-- No stream address is taken from these pages. A row may be switched to `in-app player` only for a direct stream the owner has **written permission** to play.
+- The app takes no stream address from these pages. A row may be switched to `in-app player` only for a direct stream the owner has **written permission** to play.
+- The dashboard is different. Where a source's own official page publishes its stream (the address its own player plays), the row keeps that address in the dashboard-only field `stream`, and `streamFrom` says where and when it was published. The dashboard's Play streams it in the player bar, browser to source, so the owner can listen and check it. It is never sent to the app, never guessed, and never taken from another app (see "Official stream addresses" below).
 - The permission note (`license`) on every starter row says **owner to ask**. The owner replaces it with who gave permission and when (for example "Written permission from SikhNet, 2026-12").
 
 ## Fields
@@ -23,6 +24,8 @@ Every starter row is a link to the source's **own page or official player** (`op
 | `opens` | `official page` or `in-app player` (blank means in-app player, as rows added before this change) |
 | `license` | Permission note: `owner to ask` until permission is in writing |
 | `checked`, `checkedOn` | The last link check: `HTTP 200` and the date |
+| `stream` | Dashboard only: the official stream address the row's own page publishes (blank when it publishes none) |
+| `streamFrom` | Dashboard only: where `stream` is published and when, e.g. "Published by play.sikhnet.com/radio/mixed (the channel's own player), 2026-11-26" |
 
 ## Link check
 
@@ -112,6 +115,73 @@ Recordings and archives only, never live feeds (the dashboard refuses those). Ea
 - **Radio screen** (`feat_radio`, `src/radio/logic.ts` `stationGroups`): SGPC Gurbani radio, SikhNet channels, Live Gurdwara channels, then Amritvela. Each station shows once (the same link or the same name counts as the same station), with its Gurmukhi name where there is one. A tap shows a short note, then opens the station's own page. If the dashboard has no rows of a SikhNet or Gurdwara kind at all, the screen falls back to its built-in names. If the owner hid every row of a kind, that group stays empty.
 - **Listen tab** (`feat_listen`): under Radio and Kirtan, rows set to open the official page are listed as links with their credit ("Stations on their own sites", and the kirtan sources). They are never handed to the audio player. Licensed streams the owner adds keep playing as before.
 - **Dashboard**: both lists show every row, hidden ones too, with Kind and Status filters, Play / Preview, Preview, edit and reorder. The app reads only the shown rows (`GET /api/content` and `/api/radio` for stations; the Kirtan library only from `/api/kirtan`, never in `/api/content`), without the status and link check fields; official-page rows also leave out the permission note and empty fields. The stations add about 11 KB to `/api/content`, which must stay under 150 KB (`backend/test.js`); that is why the Kirtan library moved to `/api/kirtan`.
+
+## Official stream addresses (dashboard Play only)
+
+Checked on 2026-11-26. Each address below appears on the official page named beside it:
+
+- **SikhNet channels and Live Gurdwara channels (41):** each play.sikhnet.com/radio/<channel> page carries player data for its own channel, naming the stream it plays (`resource`, on radio.sikhnet.com). Each address was taken from the page whose channel slug matches the row's link.
+- **SGPC Live Kirtan (3):** each sgpc.net Live Kirtan page has its own `<audio>` player under its heading: 24 kbps on port 8444, 48 kbps on 8442, 128 kbps on 8443, all on live.sgpc.net. The sidebar Live Kirtan widget on every sgpc.net page uses 8442. The cache-buster SGPC adds after the `;` (` nocache=889869`, with a space) is left out.
+- **Paath audio (5):** each play.sikhnet.com/track/<slug> page carries player data for its own track (the entry for the page's slug), naming the track's audio address on www.sikhnet.com. That address redirects to the MP3 on media.sikhnet.com. Playlist and album pages have many tracks, so they keep opening their official player.
+- **No stream:** the SGPC YouTube channel and Amritvela (YouTube). Amritvela plays YouTube's official embed; the SGPC channel opens on YouTube in a new tab. The Kirtan library rows are archive, playlist and artist pages, so they open their official player.
+
+The app never gets these addresses. The permission note stays "owner to ask". Switching a row to `in-app player` still needs written permission.
+
+At the check, 40 of the 49 addresses answered (HTTP 200, or 206 for a track). Nine answered HTTP 404: eight live Gurdwara channels, which are off air between broadcasts, and Gurbani Katha - English. Their pages still publish those addresses, so they are kept. In the dashboard, **Check link** and **Check all links** show the current result, and the player bar says so when a stream cannot play.
+
+| Station | Official page | Stream (published by that page) | Check, 2026-11-26 |
+| --- | --- | --- | --- |
+| All Gurbani Styles | play.sikhnet.com/radio/mixed | https://radio.sikhnet.com/proxy/channel1/stream_high_autodj | HTTP 200 · audio/mpeg |
+| Western - Non Traditional | play.sikhnet.com/radio/western | https://radio.sikhnet.com/proxy/channel2/stream_high_autodj | HTTP 200 · audio/mpeg |
+| Classical Raag | play.sikhnet.com/radio/classical | https://radio.sikhnet.com/proxy/channel3/stream_high_autodj | HTTP 200 · audio/mpeg |
+| Simran | play.sikhnet.com/radio/simran | https://radio.sikhnet.com/proxy/channel4/stream_high_autodj | HTTP 200 · audio/mpeg |
+| Sri Akhand Paath Sahib | play.sikhnet.com/radio/akhandpath | https://radio.sikhnet.com/proxy/channel5/autodj | HTTP 200 · audio/mpeg |
+| Siri Guru Granth Sahib in English | play.sikhnet.com/radio/akhandpath-english | https://radio.sikhnet.com/proxy/sggsenglish/stream_high_autodj | HTTP 200 · audio/mpeg |
+| The Classics | play.sikhnet.com/radio/classics | https://radio.sikhnet.com/proxy/channel6/stream_high_autodj | HTTP 200 · audio/mpeg |
+| Gurbani Katha - Punjabi | play.sikhnet.com/radio/katha-punjabi | https://radio.sikhnet.com/proxy/katha/autodj | HTTP 200 · audio/mpeg |
+| Gurbani Katha - English | play.sikhnet.com/radio/katha-english | https://radio.sikhnet.com/proxy/kathaenglish/autodj | HTTP 404 · text/html |
+| Stories | play.sikhnet.com/radio/stories | https://radio.sikhnet.com/proxy/stories/autodj | HTTP 200 · audio/mpeg |
+| Sri Harimandir Sahib | play.sikhnet.com/radio/channel50 | https://radio.sikhnet.com/proxy/channel09/live | HTTP 200 · audio/aacp |
+| Gurdwara Dukh Niwaran Sahib (Ludhiana) | play.sikhnet.com/radio/dukh-nivaran-sahib-ludhiana | https://radio.sikhnet.com/proxy/channel10/live | HTTP 200 · audio/mpeg |
+| Takhat Sachkhand Sri Hazur Sahib | play.sikhnet.com/radio/sachkhand-hazur-sahib | https://radio.sikhnet.com/proxy/channel7/live | HTTP 200 · audio/mpeg |
+| Gurudwara Gupatsar Sahib | play.sikhnet.com/radio/gupatsar-sahib-manmad | https://radio.sikhnet.com/proxy/manmad/live | HTTP 200 · audio/mpeg |
+| Gurdwara Bangla Sahib | play.sikhnet.com/radio/banglasahib | https://radio.sikhnet.com/proxy/gbanglasahib/live | HTTP 200 · audio/mpeg |
+| Gurdwara Sis Ganj Sahib | play.sikhnet.com/radio/gurdwara-sis-ganj-sahib | https://radio.sikhnet.com/proxy/gsisganjsahib/live | HTTP 404 · text/html |
+| Dasmesh Darbar | play.sikhnet.com/radio/dashmesh-darbar-surrey | https://radio.sikhnet.com/proxy/channel8/live | HTTP 404 · text/html |
+| Dukh Nivaran Sahib (Surrey) | play.sikhnet.com/radio/dukh-nivaran-sahib-surrey | https://radio.sikhnet.com/proxy/dukhnivaransurrey/live | HTTP 200 · audio/mpeg |
+| Fremont | play.sikhnet.com/radio/gurdwara-sahib-fremont | https://radio.sikhnet.com/proxy/channel13/live | HTTP 200 · audio/mpeg |
+| Dashmesh Culture Center | play.sikhnet.com/radio/dashmesh-culture-center-alberta | https://radio.sikhnet.com/proxy/channel17/live | HTTP 200 · audio/mpeg |
+| Guru Nanak Sikh Gurdwara | play.sikhnet.com/radio/guru-nanak-sikh-gurdwara-surrey | https://radio.sikhnet.com/proxy/channel21/live | HTTP 200 · audio/mpeg |
+| Gurdwara San Jose | play.sikhnet.com/radio/gurdwara-san-jose | https://radio.sikhnet.com/proxy/channel18/live | HTTP 200 · audio/mpeg |
+| Western Singh Sabha | play.sikhnet.com/radio/western-singh-sabha | https://radio.sikhnet.com/proxy/channel16/live | HTTP 200 · audio/mpeg |
+| Sukh Sagar | play.sikhnet.com/radio/sukh-sagar-new-westminster | https://radio.sikhnet.com/proxy/channel11/autodj | HTTP 200 · audio/mpeg |
+| Hacienda De Guru Ram Das | play.sikhnet.com/radio/hacienda-de-guru-ram-das | https://radio.sikhnet.com/proxy/channel12/live | HTTP 200 · audio/mpeg |
+| Singh Sabha Washington | play.sikhnet.com/radio/singh-sabha-renton | https://radio.sikhnet.com/proxy/channel19/live | HTTP 200 · audio/mpeg |
+| Singh Sabha Surrey | play.sikhnet.com/radio/singh-sabha-surrey | https://radio.sikhnet.com/proxy/channel20/live | HTTP 404 · text/html |
+| Siri Guru Singh Sabha | play.sikhnet.com/radio/siri-guru-singh-sabha-derby-uk | https://radio.sikhnet.com/proxy/channel24/live | HTTP 200 · audio/mpeg |
+| Ontario Khalsa Darbar | play.sikhnet.com/radio/channel80 | https://radio.sikhnet.com/proxy/okdarbar/live | HTTP 200 · audio/mpeg |
+| Nanak Naam Jahaj | play.sikhnet.com/radio/nanak-naam-jahaj | https://radio.sikhnet.com/proxy/channel26/live | HTTP 200 · audio/mpeg |
+| El Sobrante | play.sikhnet.com/radio/el-sobrante | https://radio.sikhnet.com/proxy/channel27/live | HTTP 200 · audio/mpeg |
+| Stockton Sikh Temple | play.sikhnet.com/radio/stockton-sikh-temple | https://radio.sikhnet.com/proxy/channel29/live | HTTP 200 · audio/mpeg |
+| Sri Guru Singh Sabha Malton | play.sikhnet.com/radio/sri-guru-singh-sabha-malton | https://radio.sikhnet.com/proxy/channel30/live | HTTP 404 · text/html |
+| Guru Nanak Dwara | play.sikhnet.com/radio/guru-nanak-dwara | https://radio.sikhnet.com/proxy/gurunanakdwara/live | HTTP 404 · text/html |
+| Gurdwara Sahib West Sacramento | play.sikhnet.com/radio/gurdwara-sahib-west-sacramento | https://radio.sikhnet.com/proxy/wsacramento/live | HTTP 200 · audio/mpeg |
+| Gurdwara Sahib Glenwood | play.sikhnet.com/radio/gurdwara-sahib-glenwood | https://radio.sikhnet.com/proxy/glenwood/live | HTTP 200 · audio/mpeg |
+| Sikh Community Gurdwara | play.sikhnet.com/radio/channel75 | https://radio.sikhnet.com/proxy/covina/live | HTTP 404 · text/html |
+| Gurdwara Singh Sabha | play.sikhnet.com/radio/channel76 | https://radio.sikhnet.com/proxy/ssbuenapark/live | HTTP 200 · audio/mpeg |
+| Khalsa Care Foundation | play.sikhnet.com/radio/channel72 | https://radio.sikhnet.com/proxy/khalsacare/live | HTTP 404 · text/html |
+| Sikh Temple Riverside | play.sikhnet.com/radio/channel67 | https://radio.sikhnet.com/proxy/riverside/live | HTTP 404 · text/html |
+| Sikh DharamSal of San Antonio | play.sikhnet.com/radio/channel81 | https://radio.sikhnet.com/proxy/sanantonio/live | HTTP 200 · audio/mpeg |
+| SGPC Live Kirtan, Sri Harmandir Sahib (24 kbps) | sgpc.net/live-kirtan-sri-harmandir-sahib-24-kbps/ | https://live.sgpc.net:8444/; | HTTP 200 · audio/aacp |
+| SGPC Live Kirtan, Sri Harmandir Sahib (48 kbps) | sgpc.net/live-kirtan-sri-harmandir-sahib-40-kbps/ | https://live.sgpc.net:8442/; | HTTP 200 · audio/aacp |
+| SGPC Live Kirtan, Sri Harmandir Sahib (128 kbps) | sgpc.net/live-kirtan-sri-harmandir-sahib-128-kbps/ | https://live.sgpc.net:8443/; | HTTP 200 · audio/aacp |
+| Japji Sahib (Chardikala Jatha) | play.sikhnet.com/track/japji-sahib-0 | https://www.sikhnet.com/gurbani/audio/play/5404 | HTTP 206 · audio/mpeg |
+| Rehraas Sahib (Bibi Jaskiran Kaur) | play.sikhnet.com/track/rehraas-sahib | https://www.sikhnet.com/gurbani/audio/play/31611 | HTTP 206 · audio/mpeg |
+| Kirtan Sohila (Bibi Jaskiran Kaur) | play.sikhnet.com/track/kirtan-sohila-9 | https://www.sikhnet.com/gurbani/audio/play/31609 | HTTP 206 · audio/mpeg |
+| Sukhmani Sahib (Bhai Ragbhir Singh) | play.sikhnet.com/track/sukhmani-sahib-0 | https://www.sikhnet.com/gurbani/audio/play/8252 | HTTP 206 · audio/mpeg |
+| Sukhmani Sahib Path (Chaliya 2020, day 3) (Bhai Gurpreet Singh (Amritvela Trust)) | play.sikhnet.com/track/sukhmani-sahib-path-mata-ji-22oct2020-day3-chaliya-2020 | https://www.sikhnet.com/gurbani/audio/play/94105 | HTTP 206 · audio/mpeg |
+
+To refresh, open the station's official page and find the address its player plays. Change `stream` only if the page publishes a new one, and update `streamFrom` with the date.
 
 ## Seeding
 

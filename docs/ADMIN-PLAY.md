@@ -13,16 +13,25 @@ Every list whose rows can be played has a **Play** button in the row, right besi
 
 The lists with Play are one table in `backend/adminplay.js` (`LIST_KINDS` for the editable lists, `PLAY_PAGES` for the other pages). The dashboard draws its buttons from it, and **Feature check** → **Play in list rows** lists every list in the dashboard, whether its rows have Play, how it plays, and how many rows have a Play button now.
 
-Each audio list shows `N playable · M not playable here` and a **No audio link** filter that lists only the rows with nothing to play here (no link, a bad link, a page-only link, or plain http on an https dashboard). The Harmonium and TV lists call the same filter **Nothing to play**.
+Each audio list shows `N playable in the bar · M open official player · K no link` and a **No audio link** filter that lists only the rows with no usable link at all (no link, or one that is not a web address). Rows that open the official player (a page-only link, or plain http on an https dashboard) still have Play; they are counted in the middle number. The Harmonium and TV lists call the same filter **Nothing to play**. `playWhere(info)` in `backend/adminplay.js` decides which of the three a row is: `bar`, `official` or `none`.
+
+## Check link
+
+Every row of Radio stations, Kirtan library, Vyakhya, Paath audio, Library tracks and Amritvela has a **Check link** button after Preview. **Check all links** beside the count checks every row the list shows: the filtered rows, or for Library tracks the 50 on the page. Each row's result shows under its buttons, one entry per link. The links are the stream or audio address Play uses, then the official page, for example `Stream: HTTP 200 · audio/mpeg · Page: HTTP 200` or `Stream: HTTP 404 · text/html`. A SikhNet Gurdwara channel that is off air answers 404 until it goes live again. Results stay in the page and are not saved.
+
+The check runs on the server, `POST /api/admin/check-links { urls }` (`backend/linkcheck.js`; admin only, 1 to 10 links a request, the dashboard sends 3 requests at a time). It makes one GET per link with `Range: bytes=0-0`, reads only the status line and headers, and drops the connection. A page body or a live stream is never read, kept or passed on. It follows up to 5 redirects, reports the last address, and refuses links to this machine or a private network, including after a redirect or DNS lookup. To record results in the list itself, use `npm run check:listen-links` (docs/LISTEN-SOURCES.md).
 
 ## How each row plays (`backend/adminplay.js`, same rules as the app)
 
 | Kind | Plays as |
 | --- | --- |
 | Library track, Kirtan library, Radio | the http(s) link streams in the browser's own `<audio>` (`preload="none"`) |
-| Radio and Kirtan rows set to open the official page | the source's own page, in a new tab (the button says **Play (new tab)**) |
+| Radio, Kirtan and Paath audio rows with a **stream** (the official stream or audio address the source's own page publishes; dashboard only) | that address streams in the bar; **Open source** is the official page |
+| Radio and Kirtan rows set to open the official page, with no stream | the source's own page, exactly as the app opens it, in a new tab (the button says **Play (official player, new tab)**) |
 | Vyakhya | a direct `.mp3/.m4a/...` file streams; an album page or written vyakhya opens the source in a new tab |
-| Paath audio | a direct audio file streams; a YouTube video shows in YouTube's own embed in the bar; any other page opens in a new tab |
+| Paath audio | its stream, or a direct audio file, streams; a YouTube video shows in YouTube's own embed in the bar; any other page opens in a new tab |
+
+The starter Radio stations: 44 of 46 stream in the bar (the 41 SikhNet channels and the 3 SGPC Live Kirtan pages), the Amritvela row shows YouTube's embed, and the SGPC YouTube channel opens in a new tab. `stream` holds only an address the source's own page publishes, never one guessed, and `streamFrom` says where and when. Neither field is ever sent to the app.
 | Amritvela | YouTube's official embed (`autoplay=0`) in the bar, never a stream address |
 | Harmonium: melodies and exercises | the app's own harmonium sound, made in the browser from the notation (no sound file) |
 | TV: affirmation lists | the TV app's flashes in the bar, with its limits (at most 3 a second, soft fades, capped sound, 10-minute cap) and the same warning as the Preview before the first run |
@@ -38,6 +47,6 @@ Every Play is a plain button: Tab reaches it (then Preview), Enter or Space pres
 ## Rules kept
 
 - Nothing is downloaded, stored, copied or proxied: the server returns only links and text; the browser plays straight from the source. The dashboard CSP allows `media-src https: http: blob:` and `frame-src https://www.youtube.com` only (`blob:` is for the Audio clean page, which plays files from the owner's own PC in the browser; see docs/AUDIO-CLEAN.md).
-- Nothing loads until Play is pressed. No public app code, API or switch changed.
+- Nothing loads until Play (or Check link) is pressed. No public app code, API or switch changed: the app's Radio screen still opens each station's official page.
 
 Tests: `npm run test:admin-play`: `backend/adminplay.test.js` (the rules, the Play button, the list of lists; also in `npm test --prefix backend`) and `backend/adminplay.browser.test.mjs` (headless Chromium: Play beside Preview, plays at once in the bar, switches rows, new tab for official pages, Harmonium, TV flashes, Library, Amritvela, Search, Feature check, Tab and Enter; the audio is answered inside the browser, so nothing reaches the server; `ADMIN_PLAY_SKIP_BROWSER=1` skips it).

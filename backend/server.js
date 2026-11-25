@@ -18,6 +18,7 @@
 // Admin API:   POST /api/admin/login, POST /api/admin/logout-all, GET /api/admin/schema, GET /api/admin/stats,
 //              GET /api/admin/library, PUT /api/admin/library (one switch or licence note),
 //              GET /api/admin/library/tracks (Play / Preview: every track, a page at a time), GET /api/admin/library/track/:id/lines,
+//              POST /api/admin/check-links (Check link: the HTTP result for up to 10 links; headers only, nothing kept),
 //              GET /api/admin/preview/affirmations (Preview: the phone app's built-in affirmation themes and lines),
 //              GET|PUT /api/admin/pothi, POST /api/admin/pothi/review, GET /api/admin/pothi/suggest, GET /api/admin/vyakhya/coverage, GET /api/admin/:collection (every row), GET /api/admin/accounts (counts only), GET /api/admin/tv-codes, DELETE /api/admin/tv-codes/:code, GET|PUT /api/admin/config,GET /api/admin/export, POST /api/admin/import,
 //              GET /api/admin/feedback, GET /api/admin/feedback/export.csv, PUT|DELETE /api/admin/feedback/:id (Feedback inbox),
@@ -37,6 +38,7 @@ const zlib = require('zlib');
 const { MAX_PAGE, applySetting, baniIdOf, buildIndex, checkLibrary, checkWords, cleanSettings, wordsSummary } = require('./library');
 const { checkKirtanLines, isKirtanFile, kirtanSummary, servable } = require('./kirtanlines');
 const adminplay = require('./adminplay');
+const linkcheck = require('./linkcheck');
 const adminpreview = require('./adminpreview');
 const harmonium = require('./harmonium');
 const pothi = require('./pothi');
@@ -826,7 +828,15 @@ const server = http.createServer(async (req, res) => {
         for (const id of wordsFiles()) { const c = timingsFile(id); if (c && c.kirtan) grades.set(id, c.kirtan.grade); }
         const opts = { q: String(url.searchParams.get('q') || '').slice(0, 100), heading: String(url.searchParams.get('heading') || '').slice(0, 300),
           noAudio: url.searchParams.get('noaudio') === '1', secure: url.searchParams.get('secure') === '1', shown: String(url.searchParams.get('shown') || ''), offset: num('offset'), limit: num('limit') || MAX_PAGE, grades };
-        return send(res, 200, index ? index.adminTracks(opts) : { total: 0, shown: 0, playable: 0, notPlayable: 0, matches: 0, offset: 0, limit: MAX_PAGE, headings: [], tracks: [] });
+        return send(res, 200, index ? index.adminTracks(opts) : { total: 0, shown: 0, playable: 0, official: 0, none: 0, notPlayable: 0, matches: 0, offset: 0, limit: MAX_PAGE, headings: [], tracks: [] });
+      }
+      // Check link (backend/linkcheck.js): one plain request per link, headers only (the body is never read or kept).
+      //   POST /api/admin/check-links { urls: [...] } -> { results: [{ url, ok, status, type, final, ms, error, text }] }
+      if (parts[2] === 'check-links' && !parts[3] && req.method === 'POST') {
+        const p = linkcheck.parseBody(await body(req));
+        if (p.error) return send(res, 400, { error: p.error });
+        const results = await Promise.all(p.urls.map((u) => linkcheck.checkLink(u)));
+        return send(res, 200, { results: results.map((r) => ({ ...r, text: linkcheck.describe(r) })) });
       }
       if (parts[2] === 'library' && parts[3] === 'track' && parts[5] === 'lines' && !parts[6] && req.method === 'GET') {
         const c = lib.data && lib.data.tracks.some((x) => x.id === parts[4]) ? timingsFile(parts[4]) : null;

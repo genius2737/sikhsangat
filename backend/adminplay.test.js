@@ -65,8 +65,46 @@ ok(/id="plStop"/.test(page) && /AP\.PLAY_PAGES/.test(page) && /id="fcPlay"/.test
 
 // ---------- "No audio link" filter and counts ----------
 const rows = [{ id: '1', url: 'https://a/1.mp3' }, { id: '2', url: '' }, { id: '3', url: 'http://a/3' }, { id: '4', url: 'nonsense' }];
-ok(JSON.stringify(P.countPlayable('radio', rows)) === '{"playable":2,"notPlayable":2}', 'counts playable vs not playable');
-ok(JSON.stringify(P.countPlayable('radio', rows, { secure: true })) === '{"playable":1,"notPlayable":3}', 'on https, http streams count as not playable here');
+ok(JSON.stringify(P.countPlayable('radio', rows)) === '{"playable":2,"official":0,"none":2,"notPlayable":2}', 'counts playable in the bar, official player and no link');
+ok(JSON.stringify(P.countPlayable('radio', rows, { secure: true })) === '{"playable":1,"official":1,"none":2,"notPlayable":3}', 'on https, an http stream opens the source instead');
+const pageRows = [{ id: 'p', url: 'https://play.example/radio/x', opens: 'official page' }, { id: 'q', url: '', opens: 'official page' }];
+ok(JSON.stringify(P.countPlayable('radio', pageRows)) === '{"playable":0,"official":1,"none":1,"notPlayable":2}', 'a page-only row counts as "opens official player", not as "no link"');
+ok(P.playWhere(P.playInfo('radio', pageRows[0])) === 'official' && P.playWhere(P.playInfo('radio', pageRows[1])) === 'none' && P.playWhere(P.playInfo('amritvela', { id: 'live' })) === 'bar', 'playWhere: bar, official or none');
+
+// ---------- official stream addresses (the dashboard-only stream field) ----------
+const sn = { id: 's', name: 'All Gurbani Styles', kind: 'SikhNet channel', opens: 'official page', url: 'https://play.example/radio/mixed', credit: 'SikhNet Radio',
+  stream: 'https://radio.example/proxy/channel1/stream', streamFrom: 'Published by play.example/radio/mixed, 2026-11-26' };
+i = P.playInfo('radio', sn);
+ok(i.mode === 'audio' && i.src === sn.stream && i.open === sn.url && i.live && i.credit === 'SikhNet Radio' && i.note === P.NOTE.stream && i.streamFrom === sn.streamFrom,
+  'a station with an official stream plays it in the bar; Open source is the official page');
+ok(P.playButton(i).label === 'Play' && !P.playButton(i).newTab, 'with a stream: Play (in the bar), not a new tab');
+i = P.playInfo('radio', { ...sn, stream: '' });
+ok(i.mode === 'link' && i.open === sn.url, 'without a stream: the official page, as the app opens it');
+ok(P.playButton(i).label === 'Play (official player, new tab)', 'the button says it opens the official player in a new tab');
+i = P.playInfo('radio', { ...sn, stream: 'http://radio.example/s' }, { secure: true });
+ok(i.mode === 'link' && i.note === P.NOTE.insecure, 'an http stream on an https dashboard only opens the source');
+ok(P.playInfo('radio', { ...sn, stream: 'not a link' }).mode === 'link', 'a bad stream value falls back to the official page');
+i = P.playInfo('bani_audio', { id: 'b', title: 'Japji Sahib', artist: 'Chardikala Jatha', url: 'https://play.example/track/japji', credit: 'SikhNet Play', stream: 'https://media.example/play/5404' });
+ok(i.mode === 'audio' && i.src === 'https://media.example/play/5404' && i.open === 'https://play.example/track/japji', 'Paath audio: the track page\'s own audio address streams in the bar');
+ok(P.playInfo('kirtan', { id: 'k', title: 'T', opens: 'official page', url: 'https://kirtan.example/', stream: 'https://kirtan.example/a.mp3' }).mode === 'audio', 'Kirtan library: a stream plays in the bar too');
+
+// ---------- the starter lists: every stream comes with where it was published, and never reaches the app ----------
+const LS = require('./listenseed');
+const PA = require('./paathaudio');
+const radioSeed = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'src', 'data', 'seed', 'radio.json'), 'utf8'));
+const baniSeed = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'src', 'data', 'seed', 'bani_audio.json'), 'utf8'));
+ok(LS.problems(radioSeed, 'radio').length === 0, `radio starter list has no problems ${JSON.stringify(LS.problems(radioSeed, 'radio').slice(0, 3))}`);
+const withStream = radioSeed.filter((r) => r.stream);
+ok(withStream.length === 44 && withStream.every((r) => /^https:\/\//.test(r.stream) && /^Published by /.test(r.streamFrom)), 'radio: 44 stations have an official stream with where it is published');
+ok(withStream.every((r) => (r.kind === 'Official Gurbani radio' ? /^https:\/\/live\.sgpc\.net:\d+\/;$/ : /^https:\/\/radio\.sikhnet\.com\/proxy\//).test(r.stream)),
+  'radio: SikhNet streams are on radio.sikhnet.com, SGPC streams on live.sgpc.net (the sources\' own servers)');
+const where = radioSeed.map((r) => P.playWhere(P.playInfo('radio', r, { secure: true })));
+ok(where.filter((w) => w === 'bar').length === 45 && where.filter((w) => w === 'official').length === 1 && !where.includes('none'),
+  'radio: 45 of 46 play in the bar (44 streams and the Amritvela embed), the SGPC YouTube channel opens its official page, none without a link');
+ok(LS.publicView(radioSeed, 'radio').every((r) => !('stream' in r) && !('streamFrom' in r)), 'the app never gets a stream address');
+ok(baniSeed.filter((r) => r.stream).length === 5 && PA.publicView(baniSeed.map((r) => ({ ...r, permission: 'approved' }))).every((r) => !('stream' in r)), 'Paath audio: 5 track pages publish their audio; the app never gets it');
+ok(LS.problems([{ ...radioSeed[0], streamFrom: '' }], 'radio').some((x) => /where it is published/.test(x)), 'a stream without where it is published is refused');
+ok(LS.problems([{ ...radioSeed[0], stream: radioSeed[0].url }], 'radio').some((x) => /must not be the page link/.test(x)), 'a stream equal to the page link is refused');
 
 // ---------- kirtan lines ----------
 const seq = [{ line_id: 1, start: 1, end: 3 }, { line_id: 2, start: 3.5, end: 6 }, { line_id: 1, start: 10, end: 12 }];

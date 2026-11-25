@@ -404,15 +404,18 @@ function buildIndex(lib, settings = EMPTY_SETTINGS, credits = {}) {
     // secure: the dashboard is on https, where plain http audio cannot play (counted as not playable, as the browser sees it).
     // shown: 'yes' only tracks the app shows, 'no' only switched-off ones, anything else every track.
     adminTracks({ q = '', heading = '', noAudio = false, secure = false, shown: only = '', offset = 0, limit = MAX_PAGE, grades = new Map() } = {}) {
-      const plays = (t) => adminplay.playable(adminplay.playInfo('library', t, { secure }));
+      // Where Play goes: 'bar' (plays here), 'official' (opens the source, e.g. http on https) or 'none' (no link).
+      const where = (t) => adminplay.playWhere(adminplay.playInfo('library', t, { secure }));
       if (!playCount) playCount = {};
       const key = secure ? 'https' : 'http';
       if (!playCount[key]) {
-        const c = playCount[key] = { playable: 0, notPlayable: 0 };
-        for (const t of all) { if (plays(t)) c.playable++; else c.notPlayable++; }
+        const c = { playable: 0, official: 0, none: 0 };
+        for (const t of all) { const w = where(t); c[w === 'bar' ? 'playable' : w]++; }
+        playCount[key] = { ...c, notPlayable: c.official + c.none };
       }
       const words = squash(q).toLowerCase().split(' ').filter(Boolean);
-      const hits = all.filter((t) => (!heading || t.heading === heading) && (!noAudio || !plays(t))
+      // noAudio: the "No audio link" filter, only tracks with no usable link at all.
+      const hits = all.filter((t) => (!heading || t.heading === heading) && (!noAudio || where(t) === 'none')
         && (only !== 'yes' || t.on) && (only !== 'no' || !t.on)
         && words.every((w) => t.hay.includes(w) || t.id === w));
       const lim = Math.max(1, Math.min(MAX_PAGE, limit | 0 || MAX_PAGE)); const off = Math.max(0, offset | 0);

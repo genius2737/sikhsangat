@@ -15,7 +15,11 @@ ok(P.parseLineTimes('').times.length === 0 && P.parseLineTimes('0\n4.5\n0:09, 12
 ok(/after/.test(P.parseLineTimes('0\n5\n5').error) && /look like/.test(P.parseLineTimes('0\nabc').error), 'line times must go up and must be times');
 ok(!P.checkBaniId('2') && !P.checkBaniId('31') && P.checkBaniId('0') && P.checkBaniId('two') && P.checkBaniId('1000'), 'bani id: a BaniDB id from 1 to 999');
 ok(!P.checkUrl('https://play.sikhnet.com/track/japji-sahib-0') && P.checkUrl('http://example.com') && P.checkUrl('not a link'), 'links must be https');
-ok(P.FIELDS[0].key === 'title' && P.FIELDS.map((f) => f.key).join() === 'title,baniId,artist,language,url,credit,permission,permissionNote,lineTimes', 'fields: title first (the dashboard names rows by it)');
+ok(P.FIELDS[0].key === 'title' && P.FIELDS.map((f) => f.key).join() === 'title,baniId,artist,language,url,credit,permission,permissionNote,stream,streamFrom,lineTimes', 'fields: title first (the dashboard names rows by it)');
+const streamField = P.FIELDS.find((f) => f.key === 'stream');
+ok(!streamField.check('') && !streamField.check('https://www.sikhnet.com/gurbani/audio/play/5404') && streamField.check('http://x.example/a.mp3'), 'stream (dashboard only): optional, https when set');
+ok(P.publicView([{ id: 'a', baniId: '2', title: 'T', artist: 'A', language: 'pa', url: 'https://play.sikhnet.com/track/x', credit: 'C', permission: 'approved', stream: 'https://www.sikhnet.com/gurbani/audio/play/1', streamFrom: 'x' }])
+  .every((r) => !('stream' in r) && !('streamFrom' in r)), 'the app never gets the stream address');
 ok(P.FIELDS.find((f) => f.key === 'permission').default === 'pending' && P.PERMISSIONS.join() === 'pending,approved', 'permission is pending or approved, pending by default');
 const rows = [
   { id: 'a', baniId: '2', title: 'Japji', artist: 'X', language: 'pa', url: 'https://example.org/a', credit: 'C', permission: 'approved', permissionNote: 'secret', lineTimes: '0\n5' },
