@@ -3,7 +3,7 @@ import { Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { Button, Card, fonts, IconChip, P, ProgressBar, Row, Screen, SectionTitle, Tile, type, useTheme } from '@/ui';
-import { useContent } from '@/content';
+import { API_URL, useContent } from '@/content';
 import { useApp, todayKey } from '@/store';
 import { NITNEM } from '@/data/nitnem';
 import { useReaderState } from '@/readerState';
@@ -107,7 +107,7 @@ export default function Home() {
           <P muted style={{ marginTop: 6, marginBottom: 16 }}>
             {today.toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' })}
           </P>
-          <Button title="Read now" tone="accent" icon="arrow-forward" style={{ alignSelf: 'flex-start' }} onPress={() => router.push('/hukamnama')} />
+          <Button title="Read now" tone="accent" icon="arrow-forward" style={{ alignSelf: 'flex-start' }} onPress={() => router.push(on('daily_hukamnama') && API_URL ? '/daily-hukamnama' : '/hukamnama')} />
         </Card>
       ) : null}
 

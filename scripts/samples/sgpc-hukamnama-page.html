@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<!-- Test sample for backend/dailyhukamnama.js (npm run test:daily-hukamnama). It keeps the STRUCTURE of the page
+     https://hs.sgpc.net/index.php as seen on 2026-11-25 (labels, audio players, the date line, the Ang and the page's
+     data block), so the parser is tested without the network. SGPC's Gurmukhi, Punjabi and English text is NOT copied:
+     every text block is a placeholder. The app never reads that text; it takes the text from BaniDB. -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SGPC</title>
+  <script>var audioNote = "Hukamnama Audio in a script must never be read as a label";</script>
+</head>
+<body>
+  <nav><a class="nav-link" href="sangrand.php">[menu item]</a></nav>
+<div class="container sangrandBackground" id="details">
+    <div class="text-center">
+        <h2 class="hukamnama-title">[title placeholder]</h2>
+        <h2 class="hukamnama-title">[place placeholder]</h2>
+    </div>
+
+        <!-- ✅ Date and Time -->
+        <div class="text-center">
+            <p class="fs-5 customDate"><strong>
+                25-11-2026  05:30 AM            </strong></p>
+        </div>
+
+        <!-- ✅ Audio Section -->
+        <div class="row justify-content-center mt-4">
+            <div class="col-md-6 d-flex justify-content-center">
+                <div class="audio-card text-center w-100 px-2">
+                    <label class="audio-label">🎵 Hukamnama Audio</label>
+                    <audio class="audio-player w-100" src="https://hs.sgpc.net/hukamnamaaudio/SGPCNET251126.mp3"
+                        controls></audio>
+                </div>
+            </div>
+            <div class="col-md-6 d-flex justify-content-center">
+                <div class="audio-card text-center w-100 px-2">
+                    <label class="audio-label">🎵 Katha Audio</label>
+                    <audio class="audio-player w-100" src="https://hs.sgpc.net/kathaaudio/katha251126.mp3"
+                        controls></audio>
+                </div>
+            </div>
+        </div>
+
+        <!-- ✅ Gurmukhi -->
+        <div class="hukamnama-card mt-4">
+            <h4 class="hukamnama-title">[heading placeholder]</h4>
+            <h5 class="hukamnama-subtitle"></h5>
+            <p class="hukamnama-text">[Gurmukhi text placeholder: not copied]</p>
+            <p class="customDate"><strong>[Nanakshahi date placeholder]</strong></p>
+            <p class="customDate"><strong>(ਅੰਗ: ੫੦੪)</strong></p>
+        </div><br>
+
+        <!-- ✅ Punjabi Explanation -->
+        <div class="hukamnama-card2">
+            <h4 class="hukamnama-title">[Punjabi heading placeholder]</h4>
+            <p class="hukamnama-text">[Punjabi explanation placeholder: not copied]</p>
+        </div><br>
+
+        <!-- ✅ English Translation -->
+        <div class="hukamnama-card2 english-card">
+            <h4 class="hukamnama-title" style="font-size: 30px;">English Translation</h4>
+            <h5 class="hukamnama-title">[English heading placeholder]</h5>
+            <p class="hukamnama-text">[English translation placeholder: not copied]</p>
+            <p class="customDate"><strong>[date placeholder]</strong></p>
+            <p class="customDate"><strong>(Ang: 504)</strong></p>
+        </div>
+
+        <!-- ✅ PDF Section -->
+        <div class="pdf-section text-center mt-4">
+            <script type="application/json"
+                id="hukamnamaPdfData">{"date":"2026-11-25","ang":"504","hukamnama_time":"05:30:00","gheading1":"[placeholder]","ghukamnama":"[placeholder]","ghukamnamadesc":"[placeholder]","eheading1":"[placeholder]","ehukamnamadesc":"[placeholder]","efooter2":"(Ang: 504)"}</script>
+            <a href="#" class="pdf-button" data-hukamnama-pdf="hukamnamaPdfData">PDF</a>
+        </div>
+</div>
+</body>
+</html>

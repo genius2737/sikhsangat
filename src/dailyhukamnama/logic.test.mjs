@@ -1,0 +1,123 @@
+// Tests for Today's Hukamnama in the app (src/dailyhukamnama/logic.ts) and its wiring. Run: npm run test:daily-hukamnama
+// The day comes from the real server mapper (backend/dailyhukamnama.js) run on the saved BaniDB sample, so the app and
+// the server are checked against the same shape. No network.
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import {
+  LANGS, TEXT, aidsFor, cleanArchive, cleanDay, cleanPrefs, dayLabel, followLines, indiaDate, isHeading, isSgpcAudio, karaokeMode, lineIndex, timingsId,
+} from './logic.ts';
+import { kirtanAt, parseKirtanLines } from '../library/kirtansync.ts';
+
+const require = createRequire(import.meta.url);
+const H = require('../../backend/dailyhukamnama.js');
+const read = (rel) => readFileSync(new URL(rel, import.meta.url), 'utf8');
+const banidb = JSON.parse(read('../../scripts/samples/banidb-hukamnama-2026-11-25.json'));
+const AUDIO = 'https://hs.sgpc.net/hukamnamaaudio/SGPCNET251126.mp3', KATHA = 'https://hs.sgpc.net/kathaaudio/katha251126.mp3';
+
+const tests = [];
+const test = (name, fn) => tests.push([name, fn]);
+
+// What GET /api/hukamnama/2026-11-25 answers, built by the server's own code from the saved samples.
+const b = H.fromBaniDB(banidb);
+const record = { date: '2026-11-25', ang: b.ang, shabadIds: b.shabadIds, lines: b.lines, audio: { hukamnama: AUDIO, katha: KATHA }, sgpc: { date: '2026-11-25', ang: 504, time: '05:30' } };
+const singable = b.lines.filter((l) => !isHeading(l.gurmukhi));
+const timings = { id: 'hukamnama-2026-11-25', kind: 'kirtan', bani_or_shabad: 'Hukamnama 2026-11-25', method: 'test', avg_conf: -0.5, grade: 'A', deployable: 'yes',
+  lines: singable.map((l) => ({ id: l.id, shabad: l.shabad, ang: l.ang, line: l.line, gur: l.gurmukhi })),
+  sequence: singable.map((l, i) => ({ line_id: l.id, start: 3 + i * 8, end: 9 + i * 8, conf: -0.4 })) };
+const answer = (t = null) => JSON.parse(JSON.stringify(H.publicRecord(record, t)));
+
+test('the server answer becomes a day: date, Ang, time, five lines, both SGPC links and the credits', () => {
+  const d = cleanDay(answer());
+  assert.equal(d.date, '2026-11-25'); assert.equal(d.ang, 504); assert.equal(d.time, '05:30');
+  assert.equal(d.lines.length, 5);
+  assert.equal(d.audio.hukamnama, AUDIO); assert.equal(d.audio.katha, KATHA);
+  assert.match(d.credit.audio, /SGPC/); assert.match(d.credit.text, /BaniDB/);
+  assert.equal(d.timings, null);
+});
+
+test('the heading line is marked, the shabad lines are not', () => {
+  const d = cleanDay(answer());
+  assert.deepEqual(d.lines.map((l) => l.heading), [true, false, false, false, false]);
+  assert.equal(followLines(d.lines).length, 4);
+  assert.equal(followLines(d.lines)[0].i, 1, 'Follow along starts on the first line after the heading');
+});
+
+test('only https links on sgpc.net are played', () => {
+  assert.ok(isSgpcAudio(AUDIO) && isSgpcAudio('https://sgpc.net/a.mp3'));
+  assert.ok(!isSgpcAudio('http://hs.sgpc.net/a.mp3') && !isSgpcAudio('https://sgpc.net.example.com/a.mp3') && !isSgpcAudio('https://example.com/a.mp3') && !isSgpcAudio(42));
+  const d = cleanDay({ ...answer(), audio: { hukamnama: 'https://evil.example/a.mp3', katha: 'javascript:alert(1)' } });
+  assert.equal(d.audio.hukamnama, null); assert.equal(d.audio.katha, null);
+});
+
+test('a damaged answer never breaks the screen', () => {
+  assert.equal(cleanDay(null), null); assert.equal(cleanDay({}), null); assert.equal(cleanDay({ date: 'today', lines: [] }), null);
+  assert.equal(cleanDay({ date: '2026-11-25', lines: [{ id: 'x', gurmukhi: '' }] }), null);
+  const d = cleanDay({ date: '2026-11-25', ang: 99999, lines: [{ id: 1, gurmukhi: ' ਸਤਿ ਨਾਮੁ ' }], credit: { page: 'javascript:x' } });
+  assert.equal(d.ang, null); assert.equal(d.lines[0].gurmukhi, 'ਸਤਿ ਨਾਮੁ'); assert.equal(d.credit.page, 'https://hs.sgpc.net/index.php');
+});
+
+test('Punjabi, English and Hindi: the right transliteration and meaning under each line', () => {
+  const l = cleanDay(answer()).lines[1];
+  const pa = aidsFor(l, 'pa'), en = aidsFor(l, 'en'), hi = aidsFor(l, 'hi');
+  assert.equal(pa.translit, ''); assert.match(pa.meaning, /[਀-੿]/); assert.equal(pa.meaningLang, 'pa');
+  assert.match(en.translit, /^aai jee/); assert.match(en.meaning, /^O Dear One/);
+  assert.match(hi.translit, /[ऀ-ॿ]/); assert.match(hi.meaning, /[ऀ-ॿ]/); assert.equal(hi.meaningLang, 'hi');
+  const noHindi = { ...l, hindi: '' };
+  assert.equal(aidsFor(noHindi, 'hi').meaningLang, 'en', 'no Hindi meaning in BaniDB: the English one shows, marked as English');
+  assert.deepEqual(aidsFor(cleanDay(answer()).lines[0], 'en'), { translit: '', meaning: '', meaningLang: 'en' }, 'a heading has no aids');
+});
+
+test('karaoke: grade A timings light the line being read; without them, Follow along', () => {
+  const d = cleanDay(answer(timings));
+  const tm = parseKirtanLines(d.timings, timingsId(d.date));
+  assert.ok(tm);
+  const idx = lineIndex(d.lines);
+  const at = (sec) => { const v = kirtanAt(tm, sec); return v.current < 0 ? -1 : idx.get(tm.sequence[v.current].lineId); };
+  assert.equal(at(1), -1, 'before the first line: nothing lit');
+  assert.equal(at(4), 1, 'the first shabad line (after the heading) at 4 s');
+  assert.equal(at(20), 3);
+  assert.equal(karaokeMode(true, true), 'timed');
+  assert.equal(karaokeMode(true, false), 'follow', 'timings, but the audio is not playing here: Follow along');
+  assert.equal(karaokeMode(false, true), 'follow');
+  assert.equal(cleanDay(answer({ ...timings, grade: 'C', deployable: 'no' })).timings, null, 'grade C timings never reach the app');
+  assert.equal(parseKirtanLines(d.timings, timingsId('2026-11-24')), null, 'timings of another day are never used');
+});
+
+test('the archive: newest first, each date once, odd rows dropped', () => {
+  const a = cleanArchive({ items: [{ date: '2026-11-24', ang: 600, audio: true, katha: false, karaoke: '' }, { date: '2026-11-25', ang: 504, audio: true, katha: true, karaoke: 'A' }, { date: '2026-11-25' }, { date: 'x' }, { date: '2026-11-23', karaoke: 'C' }] });
+  assert.deepEqual(a.map((x) => x.date), ['2026-11-25', '2026-11-24', '2026-11-23']);
+  assert.equal(a[0].karaoke, 'A'); assert.equal(a[2].karaoke, '');
+  assert.deepEqual(cleanArchive(null), []);
+});
+
+test('dates: the India date, and labels that do not shift with the phone time zone', () => {
+  assert.equal(indiaDate(new Date('2026-11-24T18:29:00Z')), '2026-11-24');
+  assert.equal(indiaDate(new Date('2026-11-24T18:30:00Z')), '2026-11-25');
+  assert.match(dayLabel('2026-11-25', 'en-GB'), /25 November 2026/);
+});
+
+test('labels exist in all three languages, and the saved language is checked', () => {
+  for (const [k, v] of Object.entries(TEXT)) for (const l of LANGS) assert.ok(typeof v[l] === 'string' && v[l].trim(), `${k} has ${l}`);
+  assert.equal(cleanPrefs('{"lang":"hi"}').lang, 'hi'); assert.equal(cleanPrefs('nonsense').lang, 'pa'); assert.equal(cleanPrefs({ lang: 'fr' }).lang, 'pa');
+});
+
+test('wiring: off by default in the app and on the server, a Feature check row, More and Home open the screen', () => {
+  assert.match(read('../content.tsx'), /feat_daily_hukamnama: 'off'/);
+  assert.match(read('../../backend/server.js'), /key: 'feat_daily_hukamnama'/);
+  assert.ok(!read('../../backend/server.js').match(/const MVP_ON = \[[^\]]*\]/)[0].includes('feat_daily_hukamnama'), 'not an MVP switch');
+  assert.match(read('../../backend/adminpreview.js'), /flag: 'feat_daily_hukamnama', open: 'daily-hukamnama'/);
+  assert.match(read('../../app/(tabs)/more.tsx'), /on\('daily_hukamnama'\)[^\n]*href="\/daily-hukamnama"/);
+  assert.match(read('../../app/(tabs)/index.tsx'), /on\('daily_hukamnama'\) && API_URL \? '\/daily-hukamnama' : '\/hukamnama'/);
+  const screen = read('../../app/daily-hukamnama.tsx');
+  assert.match(screen, /useListen\(\)/, 'audio plays in the shared player, streamed from the link');
+  assert.ok(!/FileSystem|downloadAsync|expo-file-system/.test(screen + read('./api.ts')), 'the app never downloads the audio');
+  assert.match(screen, /audioFailed/, 'a failed play says so and leaves the text');
+});
+
+let failed = 0;
+for (const [name, fn] of tests) {
+  try { fn(); console.log('ok  :', name); } catch (e) { failed++; console.error('FAIL:', name, '\n', e.message); }
+}
+if (failed) { console.error(`\n${failed} of ${tests.length} daily hukamnama app tests failed`); process.exit(1); }
+console.log(`\nall ${tests.length} daily hukamnama app tests passed`);

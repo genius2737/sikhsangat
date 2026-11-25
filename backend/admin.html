@@ -384,6 +384,7 @@
     <button class="item" id="navTvCodes"><span class="lbl">TV codes</span></button>
     <button class="item" id="navFeedback"><span class="dot none" id="fbDot"></span><span class="lbl">Feedback</span><span class="count" id="fbCount" title="New feedback">·</span></button>
     <button class="item" id="navAsk"><span class="lbl">Ask Sangat Saathi</span></button>
+    <button class="item" id="navHukam"><span class="dot none" id="hukamDot"></span><span class="lbl">Daily Hukamnama</span></button>
     <button class="item" id="navNews"><span class="lbl">News and alerts</span></button>
     <button class="item" id="navAudioClean" hidden><span class="lbl">Audio clean (A/B)</span></button>
     <div class="navhead">App</div>
@@ -475,6 +476,7 @@ const FEATURE_INFO = {
   feat_news_alerts: "News alerts: a small model (ASK_AI_NEWS_MODEL, with ASK_AI_KEY) picks only official Akal Takht, SGPC or Darbar Sahib announcements, Gurpurab or Sangrand date changes, emergencies affecting Gurdwaras or Sikh safety, and major community events, from an official source or 2 papers; never opinion, politics, crime gossip or rumours. The alert is the paper's own headline and name. At most 2 a day, none 22:00 to 06:00 IST, no duplicates, 10 minutes to Reject, and Pause all, on the News and alerts page with its log. Needs a push key (EXPO_ACCESS_TOKEN, VAPID keys); only an anonymous push token is kept per phone.",
   feat_keyboard: 'In-app keyboard: a small globe in every text box (in the app and in this dashboard) opens English, Hindi (InScript style, with matras and conjuncts) and Punjabi (Gurmukhi, with matras, adhak, tippi, bindi and the nukta letters) keys, with a language key, Shift, numbers and symbols. Phonetic typing turns English letters into Gurmukhi or Devanagari while typing (vaahiguroo gives ਵਾਹਿਗੁਰੂ). In the app, Settings can make it the keyboard for every box; the phone keyboard stays the default. The last language is remembered on the phone only; nothing is sent to the server. Switch on after a Punjabi and a Hindi speaker have typed with it.',
   feat_audio_clean: 'Audio clean (this dashboard only, not the app): review the cleaned copies made by the PC tool scripts/audio-clean, which is never part of this server. The tool reads owner-held files (owner-permitted recordings and the app\'s own sounds) in D:\\Claude\\own-audio and writes cleaned copies to D:\\Claude\\clean with one gentle chain (highpass 80 Hz, lowpass 12 kHz, light afftdn noise reduction, loudnorm), never pitch, speed, tempo, formant or voice effects; originals never change. A copy whose length moved more than 0.5 percent or whose voice band lost its share is rejected and the original kept. The Audio clean page in the menu opens both folders from this PC in the browser: A (before) and B (after) players, the report\'s loudness and noise floor, and Approve or Reject for each file, kept in this browser until you download the decisions file for the tool. Link-only audio (kirtan, katha, radio) is never opened, fetched or processed, and no audio is uploaded, served or stored here.',
+  feat_daily_hukamnama: "Today's Hukamnama: the daily Hukamnama of Sachkhand Sri Harmandir Sahib with its audio. At 06:00 IST (retries at 06:30, 07:00 and 08:00 while the day is not complete) this server makes one request to the SGPC page (hs.sgpc.net) and reads only the date, the Ang and the links labelled Hukamnama Audio and Katha Audio; the text (Gurmukhi, transliteration, English, Punjabi, Hindi) comes from BaniDB, never from the SGPC page. One record per date is kept as the archive. The app plays the SGPC link itself with SGPC named, and shows the text alone if it fails; the server never downloads, stores or proxies audio. Lines light in time only where the owner's PC (scripts/daily-hukamnama.ps1) made graded A or B line timings for that day; otherwise Follow along. Permission from SGPC to link their audio is the owner's job. The Daily Hukamnama page in the menu shows every day and refetches one.",
   feat_familytree: 'Family tree: people, parents, children, spouses, contact notes and Punjabi relation names. Everything stays on the phone (no server, no account); backup files and the PDF are made on the phone. Switch on after a Punjabi speaker has checked the relation names.',
 };
 const BRANDING = ['appName', 'tagline', 'accent', 'maintenance'];
@@ -549,7 +551,7 @@ async function go(fn) {
 }
 function mark(k) {
   $$('nav .item').forEach((a) => {
-    const on = a.dataset.k === k || (k === '_settings' && a.id === 'navSettings') || (k === '_library' && a.id === 'navLibrary') || (k === '_pothi' && a.id === 'navPothi') || (k === '_kirtanlib' && a.id === 'navKirtanLib') || (k === '_amritvela' && a.id === 'navAmritvela') || (k === '_previews' && a.id === 'navPreviews') || (k === '_features' && a.id === 'navFeatures') || (k === '_accounts' && a.id === 'navAccounts') || (k === '_tvcodes' && a.id === 'navTvCodes') || (k === '_feedback' && a.id === 'navFeedback') || (k === '_ask' && a.id === 'navAsk') || (k === '_news' && a.id === 'navNews') ||(k === '_audioclean' && a.id === 'navAudioClean');
+    const on = a.dataset.k === k || (k === '_settings' && a.id === 'navSettings') || (k === '_library' && a.id === 'navLibrary') || (k === '_pothi' && a.id === 'navPothi') || (k === '_kirtanlib' && a.id === 'navKirtanLib') || (k === '_amritvela' && a.id === 'navAmritvela') || (k === '_previews' && a.id === 'navPreviews') || (k === '_features' && a.id === 'navFeatures') || (k === '_accounts' && a.id === 'navAccounts') || (k === '_tvcodes' && a.id === 'navTvCodes') || (k === '_feedback' && a.id === 'navFeedback') || (k === '_ask' && a.id === 'navAsk') || (k === '_news' && a.id === 'navNews') || (k === '_audioclean' && a.id === 'navAudioClean') || (k === '_hukam' && a.id === 'navHukam');
     a.classList.toggle('on', on); if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
   });
 }
@@ -587,6 +589,9 @@ async function refreshStats() {
   $('#fbCount').textContent = stats.feedbackNew ?? 0;
   $('#fbDot').className = 'dot ' + (fbOn ? 'live' : 'off');
   $('#fbDot').title = `${flagLabel('feat_feedback')} is ${fbOn ? 'on' : 'off'} in the app`;
+  const hkOn = stats.config.feat_daily_hukamnama === 'on';
+  $('#hukamDot').className = 'dot ' + (hkOn ? 'live' : 'off');
+  $('#hukamDot').title = `${flagLabel('feat_daily_hukamnama')} is ${hkOn ? 'on' : 'off'} in the app`;
   const accOn = stats.config.feat_accounts === 'on';
   $('#accCount').textContent = stats.accounts ?? 0;
   $('#accDot').className = 'dot ' + (accOn ? 'live' : 'off');
@@ -2183,6 +2188,50 @@ async function showAsk() {
   };
   $('#askGo').onclick = run;
 }
+// ---------- Daily Hukamnama (backend/dailyhukamnama.js, feat_daily_hukamnama) ----------
+// Every saved day: the BaniDB text, the SGPC audio links (played here straight from SGPC, never through this server),
+// karaoke timings from the PC, and what went wrong. Refetch asks BaniDB again, and SGPC too for today's date only.
+async function showHukam() {
+  current = '_hukam'; mark('_hukam');
+  let d; try { d = await api('GET', '/admin/hukamnama'); } catch (e) { return toastErr(e); }
+  const when = (iso) => (iso ? new Date(iso).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' }) : '');
+  const chip = (cls, text) => `<span class="fc-state ${cls}">${esc(text)}</span>`;
+  const karaoke = (t) => !t ? chip('fc-off', 'Follow along') : t.error ? chip('fc-error', 'Timings refused') : t.served ? chip('fc-ok', 'Grade ' + t.grade) : chip('fc-empty', `Grade ${t.grade}, not shown`);
+  const link = (u, label) => (u ? `<div><a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(label)}</a></div><audio controls preload="none" src="${esc(u)}" style="width:220px;height:32px;margin-top:4px"></audio>` : '<span class="hint">none</span>');
+  const rows = d.days.map((x) => `<tr>
+      <th scope="row">${esc(x.date)}${x.date === d.today ? ' <span class="hint">(today)</span>' : ''}</th>
+      <td>${x.ang ? esc(x.ang) : '–'}${x.angCheck === 'differs' ? ' ' + chip('fc-error', 'SGPC shows another Ang') : x.angCheck === 'same' ? ' ' + chip('fc-ok', 'same on SGPC') : ''}</td>
+      <td>${x.lines ? chip('fc-ok', x.lines + ' lines') : chip('fc-error', 'no text')}${x.banidbError ? `<div class="hint">BaniDB: ${esc(x.banidbError)}</div>` : ''}</td>
+      <td>${link(x.audio, 'Hukamnama Audio')}${x.sgpcError ? `<div class="hint">SGPC: ${esc(x.sgpcError)}</div>` : ''}</td>
+      <td>${link(x.katha, 'Katha Audio')}</td>
+      <td>${karaoke(x.timings)}</td>
+      <td class="hint">${esc(when(x.fetchedAt))}</td>
+      <td><button type="button" class="sm" data-refetch="${esc(x.date)}" aria-label="Refetch ${esc(x.date)}">Refetch</button></td></tr>`).join('');
+  const logRows = d.log.map((e) => `<tr><td class="hint">${esc(when(e.at))}</td><td>${esc(e.date)}</td><td>${esc(e.reason)}</td><td>${esc(e.banidb)}</td><td>${esc(e.sgpc)}${e.note ? `<div class="hint">${esc(e.note)}</div>` : ''}</td><td>${e.complete ? chip('fc-ok', 'complete') : chip('fc-empty', 'not complete')}</td></tr>`).join('');
+  $('#main').innerHTML = `<div class="bar"><div><h1>Daily Hukamnama</h1><div class="sub">${d.featureOn ? '<b>On in the app</b>' : '<b>Off in the app</b> (nothing is fetched by the schedule while it is off; Refetch still works here)'} · runs at ${esc(d.slots.join(', '))} ${esc(d.timezone)} · next ${esc(d.nextRun.slot)} on ${esc(d.nextRun.date)} (${esc(when(d.nextRun.at))} here)</div></div></div>
+    ${d.featureOn ? '' : `<div class="notice"><span aria-hidden="true">&#9679;</span><div><b>${esc(flagLabel('feat_daily_hukamnama'))}</b> is off. <a id="goSettings" tabindex="0">Open App settings</a></div></div>`}
+    <div class="notice" role="note"><span aria-hidden="true">!</span><div><b>Rights:</b> only the date, the Ang and the two audio links are read from <a href="${esc(d.sgpcPage)}" target="_blank" rel="noopener noreferrer">the SGPC page</a>; the text is from BaniDB. The app plays SGPC's own link and names SGPC (${esc(d.credit.audio)}). Audio is never downloaded, stored or proxied by this server. Permission from SGPC to link their audio is the owner's job.</div></div>
+    <div class="card section"><h2>Refetch a day</h2>
+      <p class="hint">Asks BaniDB for that day's text again. SGPC is asked too only for today (${esc(d.today)}, IST), because its page shows only the current Hukamnama, and at most once a minute. Good values already saved are kept if an attempt fails.</p>
+      <label for="hkDate">Date</label><div class="accentrow"><input id="hkDate" type="date" value="${esc(d.today)}" max="${esc(d.today)}"><button type="button" class="primary" id="hkGo">Refetch</button></div></div>
+    <div class="card section"><h2>Saved days (${d.days.length})</h2>
+      ${rows ? `<div class="tablewrap"><table><thead><tr><th scope="col">Date</th><th scope="col">Ang</th><th scope="col">Text (BaniDB)</th><th scope="col">Hukamnama Audio (SGPC)</th><th scope="col">Katha Audio</th><th scope="col">Karaoke</th><th scope="col">Fetched</th><th scope="col"><span class="sr">Refetch</span></th></tr></thead><tbody>${rows}</tbody></table></div>` : '<p class="hint">No day saved yet. Switch the feature on and wait for 06:00 IST, or Refetch today.</p>'}
+      <p class="hint">Karaoke: line timings made on the owner's PC (scripts/daily-hukamnama.ps1, 06:15 IST) in DATA_DIR/hukamnama/timings. Only grade A or B and deployable timings reach the app; other days use Follow along.</p></div>
+    ${logRows ? `<div class="card section"><h2>Last attempts</h2><div class="tablewrap"><table><thead><tr><th scope="col">When</th><th scope="col">Day</th><th scope="col">Why</th><th scope="col">BaniDB</th><th scope="col">SGPC</th><th scope="col">Result</th></tr></thead><tbody>${logRows}</tbody></table></div></div>` : ''}`;
+  const gs = $('#goSettings'); if (gs) { gs.onclick = () => go(showSettings); gs.onkeydown = (e) => { if (e.key === 'Enter') go(showSettings); }; }
+  const refetch = async (date, btn) => {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return toast('Pick a date first.', true);
+    if (btn) btn.disabled = true;
+    try {
+      const r = await api('POST', '/admin/hukamnama/refetch', { date });
+      const rec = r.record || {};
+      toast(rec.complete ? `${esc(date)}: text and audio link saved.` : `${esc(date)}: ${esc([rec.banidbError, rec.sgpcError].filter(Boolean).join(' · ') || 'saved, without an audio link')}`, !rec.lines);
+      showHukam();
+    } catch (e) { toastErr(e); if (btn) btn.disabled = false; }
+  };
+  $('#hkGo').onclick = () => refetch($('#hkDate').value, $('#hkGo'));
+  $$('[data-refetch]').forEach((b) => { b.onclick = () => refetch(b.dataset.refetch, b); });
+}
 // News and alerts (backend/news.js): the two switches, Pause all, each source with its last read, the alert log with
 // Approve, Reject and Send now, the audit log (every step and its reason) and the latest headlines. The keys are never
 // sent here: only whether each is set.
@@ -2522,6 +2571,7 @@ $('#navAccounts').onclick = () => go(showAccounts);
 $('#navTvCodes').onclick = () => go(showTvCodes);
 $('#navFeedback').onclick = () => go(showFeedback);
 $('#navAsk').onclick = () => go(showAsk);
+$('#navHukam').onclick = () => go(showHukam);
 $('#navNews').onclick = () => go(showNews);
 $('#navAudioClean').onclick = () => go(showAudioClean);
 $('#navExport').onclick = exportAll;

@@ -1,0 +1,153 @@
+{
+  "_note": "Trimmed sample of the live BaniDB v2 answer to /hukamnamas/2026/11/25, fetched 2026-11-25. Only the first 5 of 19 verses and only the fields the app reads are kept.",
+  "date": {
+    "gregorian": {
+      "month": 11,
+      "date": 25,
+      "year": 2026
+    }
+  },
+  "shabadIds": [
+    1871
+  ],
+  "shabads": [
+    {
+      "shabadInfo": {
+        "shabadId": 1871,
+        "pageNo": 504
+      },
+      "verses": [
+        {
+          "verseId": 22496,
+          "shabadId": 1871,
+          "verse": {
+            "unicode": "ਗੂਜਰੀ ਮਹਲਾ ੧ ॥"
+          },
+          "translation": {
+            "en": {
+              "bdb": "Goojaree, First Mehla:"
+            },
+            "pu": {
+              "ss": {
+                "unicode": null
+              }
+            },
+            "hi": {
+              "ss": ""
+            }
+          },
+          "transliteration": {
+            "en": "goojaree mahalaa pehilaa ||",
+            "hi": "गूजरी महला १ ॥"
+          },
+          "pageNo": 504,
+          "lineNo": 18
+        },
+        {
+          "verseId": 22497,
+          "shabadId": 1871,
+          "verse": {
+            "unicode": "ਐ ਜੀ ਨਾ ਹਮ ਉਤਮ ਨੀਚ ਨ ਮਧਿਮ ਹਰਿ ਸਰਣਾਗਤਿ ਹਰਿ ਕੇ ਲੋਗ ॥"
+          },
+          "translation": {
+            "en": {
+              "bdb": "O Dear One, I am not high or low or in the middle. I am the Lord's slave, and I seek the Lord's Sanctuary."
+            },
+            "pu": {
+              "ss": {
+                "unicode": "ਹੇ ਭਾਈ! ਜੇਹੜੇ ਬੰਦੇ ਪਰਮਾਤਮਾ ਦੀ ਭਗਤੀ ਕਰਦੇ ਹਨ ਜੋ ਪਰਮਾਤਮਾ ਦੀ ਸਰਨ ਆਉਂਦੇ ਹਨ ਉਹਨਾਂ ਨੂੰ ਨਾਹ ਇਹ ਮਾਣ ਹੰੁਦਾ ਹੈ ਕਿ ਅਸੀ ਸਭ ਤੋਂ ਉੱਚੀ ਜਾਂ ਵਿਚਕਾਰਲੀ ਜਾਤਿ ਦੇ ਹਾਂ, ਨਾਹ ਇਹ ਸਹਮ ਹੰੁਦਾ ਹੈ ਕਿ ਅਸੀ ਨੀਵੀਂ ਜਾਤਿ ਦੇ ਹਾਂ ।"
+              }
+            },
+            "hi": {
+              "ss": "हे भाई ! जो लोग परमात्मा की भक्ति करते हैं जो परमात्मा की शरण आते हैं उन्हें ना ये गुमान होता है कि हम सबसे ऊँची या बीच की जाति के हैं।ना ये सहम होता है कि हम नीच जाति के हैं।"
+            }
+          },
+          "transliteration": {
+            "en": "aai jee naa ham utam neech na madhim har saranaagat har ke log ||",
+            "hi": "ऐ जी ना हम उतम नीच न मधिम हरि सरणागति हरि के लोग ॥"
+          },
+          "pageNo": 504,
+          "lineNo": 18
+        },
+        {
+          "verseId": 22498,
+          "shabadId": 1871,
+          "verse": {
+            "unicode": "ਨਾਮ ਰਤੇ ਕੇਵਲ ਬੈਰਾਗੀ ਸੋਗ ਬਿਜੋਗ ਬਿਸਰਜਿਤ ਰੋਗ ॥੧॥"
+          },
+          "translation": {
+            "en": {
+              "bdb": "Imbued with the Naam, the Name of the Lord, I am detached from the world; I have forgotten sorrow, separation and disease. ||1||"
+            },
+            "pu": {
+              "ss": {
+                "unicode": "ਸਿਰਫ਼ ਪ੍ਰਭੂ-ਨਾਮ ਵਿਚ ਰੰਗੇ ਰਹਿਣ ਕਰਕੇ ਉਹ (ਇਸ ਊਚਤਾ ਨੀਚਤਾ ਆਦਿਕ ਵਲੋਂ) ਨਿਰਮੋਹ ਰਹਿੰਦੇ ਹਨ । ਚਿੰਤਾ, ਵਿਛੋੜਾ, ਰੋਗ ਆਦਿਕ ਉਹ ਸਭ ਭੁਲਾ ਚੁਕੇ ਹੰੁਦੇ ਹਨ ।੧।"
+              }
+            },
+            "hi": {
+              "ss": "सिर्फ प्रभू नाम में रंगे रहने के कारण वह (इस ऊँच नीच आदि से) निर्मोह रहते हैं।चिंता।विछोड़ा रोग आदि वह सब भुला चुके होते हैं। 1।"
+            }
+          },
+          "transliteration": {
+            "en": "naam rate keval bairaagee sog bijog bisarajit rog ||1||",
+            "hi": "नाम रते केवल बैरागी सोग बिजोग बिसरजित रोग ॥१॥"
+          },
+          "pageNo": 504,
+          "lineNo": 19
+        },
+        {
+          "verseId": 22499,
+          "shabadId": 1871,
+          "verse": {
+            "unicode": "ਭਾਈ ਰੇ ਗੁਰ ਕਿਰਪਾ ਤੇ ਭਗਤਿ ਠਾਕੁਰ ਕੀ ॥"
+          },
+          "translation": {
+            "en": {
+              "bdb": "O Siblings of Destiny, by Guru's Grace, I perform devotional worship to my Lord and Master."
+            },
+            "pu": {
+              "ss": {
+                "unicode": "ਹੇ ਭਾਈ! ਪਰਮਾਤਮਾ ਦੀ ਭਗਤੀ ਗੁਰੂ ਦੀ ਮੇਹਰ ਨਾਲ ਹੀ ਹੋ ਸਕਦੀ ਹੈ । ਜਿਸ ਮਨੁੱਖ ਨੇ ਸਤਿਗੁਰੂ ਦੇ ਸ਼ਬਦ ਦੀ ਰਾਹੀਂ ਆਪਣੇ ਹਿਰਦੇ ਵਿਚ ਪਰਮਾਤਮਾ ਦਾ ਪਵਿਤ੍ਰ ਨਾਮ ਵਸਾ ਲਿਆ ਹੈ, ਉਸ ਨੂੰ ਜਮ ਦੀ ਮੁਥਾਜੀ ਨਹੀਂ ਰਹਿੰਦੀ, "
+              }
+            },
+            "hi": {
+              "ss": "हे भाई ! परमात्मा की भक्ति गुरू की मेहर से ही हो सकती है।"
+            }
+          },
+          "transliteration": {
+            "en": "bhaiee re gur kirapaa te bhagat Thaakur kee ||",
+            "hi": "भाई रे गुर किरपा ते भगति ठाकुर की ॥"
+          },
+          "pageNo": 504,
+          "lineNo": 19
+        },
+        {
+          "verseId": 22500,
+          "shabadId": 1871,
+          "verse": {
+            "unicode": "ਸਤਿਗੁਰ ਵਾਕਿ ਹਿਰਦੈ ਹਰਿ ਨਿਰਮਲੁ ਨਾ ਜਮ ਕਾਣਿ ਨ ਜਮ ਕੀ ਬਾਕੀ ॥੧॥ ਰਹਾਉ ॥"
+          },
+          "translation": {
+            "en": {
+              "bdb": "One whose heart is filled with the Hymns of the True Guru, obtains the Pure Lord. He is not under the power of the Messenger of Death, nor does he owe Death anything. ||1||Pause||"
+            },
+            "pu": {
+              "ss": {
+                "unicode": "ਉਸ ਦੇ ਜ਼ਿੰਮੇ ਪਿਛਲੇ ਕੀਤੇ ਕਰਮਾਂ ਦਾ ਕੋਈ ਅਜੇਹਾ ਬਾਕੀ ਲੇਖਾ ਨਹੀਂ ਰਹਿ ਜਾਂਦਾ ਜਿਸ ਕਰਕੇ ਜਮਰਾਜ ਦਾ ਉਸ ਉਤੇ ਜ਼ੋਰ ਪੈ ਸਕੇ ।੧।ਰਹਾਉ।"
+              }
+            },
+            "hi": {
+              "ss": "जिस मनुष्य ने सतिगुरू के शबद के द्वारा अपने हृदय में परमात्मा का पवित्र नाम बसा लिया है।उसको जम की मुथाजी नहीं रहती।उसके जिम्मे पिछले किए कर्मों का कोई ऐसा बाकी लेखा नहीं रह जाता जिसके कारण जमराज उस पर कोई जोर डाल सके। 1।रहाउ।"
+            }
+          },
+          "transliteration": {
+            "en": "satigur vaak hiradhai har niramal naa jam kaan na jam kee baakee ||1|| rahaau ||",
+            "hi": "सतिगुर वाकि हिरदै हरि निरमलु ना जम काणि न जम की बाकी ॥१॥ रहाउ ॥"
+          },
+          "pageNo": 505,
+          "lineNo": 1
+        }
+      ]
+    }
+  ]
+}

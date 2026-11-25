@@ -536,6 +536,14 @@
       ] },
     { flag: 'feat_paath_audio', open: 'paath', counts: ['bani_audio'], api: { url: '/api/bani_audio', count: arr },
       works: ['Listen on every bani opens the official player, with credit', 'Follow along at an adjustable speed, or word sync where a graded timing exists', 'Paath audio in More, in the same folders as the banis'] },
+    // Today's Hukamnama: 404 while off. The archive answers once the first day is saved (06:00 IST, or Refetch here).
+    { flag: 'feat_daily_hukamnama', open: 'daily-hukamnama', offStatus: 404, api: { url: '/api/hukamnama/archive?limit=1', count: (j) => (j && Number(j.total)) || 0 },
+      note: 'Fetched at 06:00 IST (retries 06:30, 07:00, 08:00) while the switch is on; Refetch a day on the Daily Hukamnama page.',
+      works: ["Today's Hukamnama: date, Ang, Gurmukhi from BaniDB with Punjabi, English or Hindi (transliteration too), and the archive of earlier days",
+        'Play streams the Hukamnama Audio from its SGPC link, Katha the Katha Audio, with SGPC named; if it fails, the text stays',
+        'Lines light in time where the PC made graded A or B line timings for that day, else Follow along at a reading pace',
+        'Nothing but the date, the Ang and the two links is read from the SGPC page; no audio is downloaded, stored or proxied by the server',
+        'Dashboard: the Daily Hukamnama page shows every saved day and refetches one'] },
     // Ask Sangat Saathi: 404 while off, and also while the server has no ASK_AI_KEY (the app hides it then).
     { flag: 'feat_ask_ai', open: 'ask', offStatus: 404, api: { url: '/api/ask', count: (j) => ((j && j.languages) || []).length },
       note: 'Needs ASK_AI_KEY on the server: with the switch on and no key, this test shows an error (404).',

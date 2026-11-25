@@ -13,6 +13,7 @@
 //              GET /api/kirtan-library?raga=&ragi=&q=&from=&offset=&limit= (Kirtan library by raga and ragi, feat_kirtan_library; see backend/kirtanlibrary.js)
 //              GET /api/bani_audio (Paath audio, feat_paath_audio: approved links to official players only; see backend/paathaudio.js)
 //              GET|POST /api/ask, POST /api/ask/feedback (Ask Sangat Saathi, feat_ask_ai and ASK_AI_KEY; see backend/ask.js)
+//              GET /api/hukamnama/today, /api/hukamnama/YYYY-MM-DD, /api/hukamnama/archive (Daily Hukamnama, feat_daily_hukamnama; see backend/dailyhukamnama.js)
 //              GET /api/news, POST|DELETE /api/news/push (News headlines, feat_news; alerts, feat_news_alerts; see backend/news.js)
 // Admin API:   POST /api/admin/login, POST /api/admin/logout-all, GET /api/admin/schema, GET /api/admin/stats,
 //              GET /api/admin/library, PUT /api/admin/library (one switch or licence note),
@@ -23,6 +24,7 @@
 //              GET /api/admin/kirtan-library (Kirtan library by raga and ragi: counts, live feeds left in the list, rows for Play / Preview),
 //              GET /api/admin/search?q=&limit= (Admin search, feat_admin_search: every list at once; see backend/adminsearch.js),
 //              GET /api/admin/ask, POST /api/admin/ask/preview (Ask Sangat Saathi: status, usage counts, Preview),
+//              GET /api/admin/hukamnama, GET /api/admin/hukamnama/YYYY-MM-DD, POST /api/admin/hukamnama/refetch (Daily Hukamnama),
 //              GET /api/admin/news, PUT /api/admin/news/settings, POST /api/admin/news/fetch,
 //              POST /api/admin/news/alerts/:id/approve|reject|send (News: sources, the alert log, Pause all),
 //              PUT /api/admin/:collection/order, POST|PUT|DELETE /api/admin/:collection[/:id]
@@ -49,6 +51,7 @@ const listen = require('./listenseed');
 const kirtanLib = require('./kirtanlibrary');
 const adminsearch = require('./adminsearch');
 const ask = require('./ask');
+const dailyHukamnama = require('./dailyhukamnama');
 const news = require('./news');
 
 const PORT = Number(process.env.PORT || 4000);
@@ -307,6 +310,8 @@ const CONFIG_FIELDS = [
   { key: 'feat_search', label: 'Feature: Search (one search for the whole app, history kept on the phone)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_sources', label: 'Feature: Granths and Banis (every BaniDB source, each under its own name)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_paath_audio', label: 'Feature: Paath audio (Listen on the official player, and Follow along on every bani)', type: 'select', options: ['on', 'off'] },
+  // Daily Hukamnama (backend/dailyhukamnama.js): SGPC's date, Ang and audio links, text from BaniDB; audio never stored here.
+  { key: 'feat_daily_hukamnama', label: "Feature: Today's Hukamnama (Sri Harmandir Sahib: SGPC audio link with credit, text from BaniDB, karaoke, archive)", type: 'select', options: ['on', 'off'] },
   { key: 'feat_keyboard', label: 'Feature: In-app keyboard (English, Hindi and Punjabi keys on every text box, with Phonetic typing)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_admin_search', label: 'Feature: Admin search (this dashboard: one search box for every list)', type: 'select', options: ['on', 'off'] },
   // Audio clean (backend/audiocleanpage.js): only the dashboard's A and B review page; the cleaning is a PC tool
@@ -709,6 +714,13 @@ const adminSearch = adminsearch.createSearch({
   accounts: () => accountsApi.counts(),
 });
 
+// Daily Hukamnama (backend/dailyhukamnama.js, feat_daily_hukamnama): at 06:00 IST, with retries at 06:30, 07:00 and
+// 08:00, one request to the SGPC page for the date, Ang and the Hukamnama and Katha audio links, and the text from
+// BaniDB, kept per date in DATA_DIR/hukamnama. Nothing is fetched while the switch is off. Audio is never downloaded,
+// stored or proxied: the app plays SGPC's own link. HUKAMNAMA_SCHEDULER=off stops the timer (the dashboard still works).
+const hukamApi = dailyHukamnama.create({ dataDir: DATA_DIR, config: loadConfig, send, body, log: (m) => console.log(m) });
+if (process.env.HUKAMNAMA_SCHEDULER !== 'off') hukamApi.start();
+
 const server = http.createServer(async (req, res) => {
   try {
     if (req.method === 'OPTIONS') return send(res, 204, {});
@@ -733,6 +745,7 @@ const server = http.createServer(async (req, res) => {
     if (parts[1] === 'tv') return await tvApi.publicRoute(req, res, parts);
     if (parts[1] === 'feedback') return await feedbackApi.publicRoute(req, res, parts);
     if (parts[1] === 'ask') return await askApi.publicRoute(req, res, parts);
+    if (parts[1] === 'hukamnama') return hukamApi.publicRoute(req, res, parts, url);
     if (parts[1] === 'news') return await newsApi.publicRoute(req, res, parts);
     if (req.method === 'GET' && parts[1] === 'vyakhya' && !parts[2]) return send(res, 200, vyakhyaView());
     // GET /api/kirtan-library?raga=&ragi=&q=&from=&offset=&limit=  (feat_kirtan_library; Library tracks need feat_library)
@@ -772,6 +785,7 @@ const server = http.createServer(async (req, res) => {
       if (parts[2] === 'tv-codes') return tvApi.adminRoute(req, res, parts);
       if (parts[2] === 'feedback') return await feedbackApi.adminRoute(req, res, parts, url);
       if (parts[2] === 'ask') return await askApi.adminRoute(req, res, parts);
+      if (parts[2] === 'hukamnama') return await hukamApi.adminRoute(req, res, parts);
       if (parts[2] === 'news') return await newsApi.adminRoute(req, res, parts);
       // Kirtan library by raga and ragi, for the dashboard: what the app would list (shown list rows and every shown
       // Library kirtan track, even while feat_library is off), counts per raga and per ragi, the live feeds still in the

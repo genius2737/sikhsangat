@@ -1,0 +1,212 @@
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { ActivityIndicator, Linking, Pressable, Text, View } from 'react-native';
+import { router, Stack, useLocalSearchParams } from 'expo-router';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { Ionicons } from '@expo/vector-icons';
+import { Button, Card, MIN_TOUCH, P, Pill, Screen, SectionTitle, fonts, type, typo, useTheme } from '@/ui';
+import { useContent } from '@/content';
+import { useListen } from '@/listen/PlayerProvider';
+import { kirtanAt, parseKirtanLines } from '@/library/kirtansync';
+import { DEFAULT_WPM, MAX_WPM, MIN_WPM, WPM_STEP, clampWpm, lineAt, paceSchedule, totalMs } from '@/paath/logic';
+import {
+  LANGS, LANG_NAMES, aidsFor, cleanPrefs, dayLabel, followLines, indiaDate, isDate, karaokeMode, lineIndex, timingsId, tr,
+  type ArchiveItem, type HukamDay, type Lang,
+} from '@/dailyhukamnama/logic';
+import { NoServer, NotYet, loadArchive, loadDay } from '@/dailyhukamnama/api';
+
+// Today's Hukamnama (feat_daily_hukamnama, off by default): the Hukamnama of Sachkhand Sri Harmandir Sahib for a date,
+// with its Ang, Play (the Hukamnama Audio) and Katha (the Katha Audio), both streamed from SGPC's own links with SGPC
+// named; the text from BaniDB in Gurmukhi with Punjabi, English or Hindi; and the archive of earlier days.
+// Karaoke: lines light in time when the day has grade A or B line timings and its audio plays here; otherwise
+// Follow along lights one line at a time at a reading pace. If the audio fails, the text stays.
+const PREFS_KEY = 'sangat-saathi:daily-hukamnama:v1';
+const TICK_MS = 200;
+
+function usePrefs() {
+  const [lang, setLangState] = useState<Lang>('pa');
+  useEffect(() => { AsyncStorage.getItem(PREFS_KEY).then((s) => setLangState(cleanPrefs(s).lang)).catch(() => {}); }, []);
+  const setLang = useCallback((l: Lang) => { setLangState(l); AsyncStorage.setItem(PREFS_KEY, JSON.stringify({ lang: l })).catch(() => {}); }, []);
+  return { lang, setLang };
+}
+
+// Follow along: a clock that lights the non-heading lines one by one at `wpm` words a minute.
+function useFollow(day: HukamDay | null) {
+  const [wpm, setWpmState] = useState(DEFAULT_WPM);
+  const [running, setRunning] = useState(false);
+  const [ms, setMs] = useState(-1);
+  const steps = useMemo(() => (day ? followLines(day.lines) : []), [day]);
+  const texts = useMemo(() => steps.map((s) => s.l.gurmukhi), [steps]);
+  const schedule = useMemo(() => paceSchedule(texts, wpm), [texts, wpm]);
+  const end = useMemo(() => totalMs(schedule, texts, wpm, false), [schedule, texts, wpm]);
+  const since = useRef(0);
+  useEffect(() => { setRunning(false); setMs(-1); }, [day?.date]);
+  useEffect(() => {
+    if (!running) return;
+    const h = setInterval(() => {
+      const t = Date.now() - since.current;
+      if (t >= end) { setRunning(false); setMs(-1); } else setMs(t);
+    }, TICK_MS);
+    return () => clearInterval(h);
+  }, [running, end]);
+  const toggle = () => { if (running) { setRunning(false); setMs(-1); } else { since.current = Date.now(); setMs(0); setRunning(true); } };
+  const setWpm = (n: number) => { const next = clampWpm(n); if (running && ms >= 0) since.current = Date.now() - Math.round(ms * (wpm / next)); setWpmState(next); };
+  const k = running && ms >= 0 ? lineAt(schedule, ms) : -1;
+  return { running, toggle, wpm, setWpm, active: k >= 0 && steps[k] ? steps[k].i : -1 };
+}
+
+export default function DailyHukamnama() {
+  const t = useTheme();
+  const { on } = useContent();
+  const enabled = on('daily_hukamnama');
+  const { date: param } = useLocalSearchParams<{ date?: string }>();
+  const want = typeof param === 'string' && isDate(param) ? param : 'today';
+  const { lang, setLang } = usePrefs();
+  const [day, setDay] = useState<HukamDay | null>(null);
+  const [fromCache, setFromCache] = useState(false);
+  const [problem, setProblem] = useState<'' | 'noserver' | 'notyet' | 'error'>('');
+  const [loading, setLoading] = useState(true);
+  const [archive, setArchive] = useState<ArchiveItem[]>([]);
+
+  const load = useCallback(() => {
+    if (!enabled) return;
+    setLoading(true); setProblem('');
+    loadDay(want)
+      .then((r) => { setDay(r.day); setFromCache(r.fromCache); })
+      .catch((e) => { setDay(null); setProblem(e instanceof NoServer ? 'noserver' : e instanceof NotYet ? 'notyet' : 'error'); })
+      .finally(() => setLoading(false));
+    loadArchive().then(setArchive).catch(() => {});
+  }, [enabled, want]);
+  useEffect(load, [load]);
+
+  // ---------- audio: the shared player streams SGPC's link; nothing is downloaded ----------
+  const listen = useListen();
+  const keyOf = (kind: 'hukamnama' | 'katha') => `daily-hukamnama:${kind}:${day?.date}`;
+  const playing = (kind: 'hukamnama' | 'katha') => listen.item?.key === keyOf(kind);
+  const play = (kind: 'hukamnama' | 'katha') => {
+    if (!day) return;
+    const url = kind === 'hukamnama' ? day.audio.hukamnama : day.audio.katha;
+    if (!url) return;
+    if (playing(kind)) return listen.toggle();
+    listen.play({
+      key: keyOf(kind), id: `${kind}:${day.date}`, kind: 'vyakhya', url, license: day.credit.audio, credit: day.credit.audio, page: day.credit.page,
+      title: `${kind === 'katha' ? tr('katha', 'en') + ', ' : ''}Hukamnama ${day.date}${day.ang ? ', Ang ' + day.ang : ''}`,
+      artist: 'SGPC, Sri Harmandir Sahib', theme: '', note: '',
+    });
+  };
+  const failed = (playing('hukamnama') || playing('katha')) && listen.phase === 'error';
+
+  // ---------- karaoke ----------
+  const timings = useMemo(() => (day && day.timings ? parseKirtanLines(day.timings, timingsId(day.date)) : null), [day]);
+  const index = useMemo(() => (day ? lineIndex(day.lines) : new Map<number, number>()), [day]);
+  const mode = karaokeMode(!!timings, playing('hukamnama') && !failed);
+  const follow = useFollow(day);
+  let active = -1, lit = false;
+  if (mode === 'timed' && timings) {
+    const v = kirtanAt(timings, listen.currentTime);
+    const occ = v.current >= 0 ? timings.sequence[v.current] : null;
+    active = occ ? index.get(occ.lineId) ?? -1 : -1;
+    lit = v.lit;
+  } else if (follow.active >= 0) { active = follow.active; lit = true; }
+
+  const title = tr('title', lang);
+  if (!enabled) return <Screen><Stack.Screen options={{ title }} /><Card><P>{tr('off', lang)}</P></Card></Screen>;
+
+  const isToday = !day || day.date === indiaDate();
+  const problemText = problem === 'noserver' ? 'needsServer' : problem === 'notyet' ? 'notYet' : 'loadFailed';
+  const playLabel = (kind: 'hukamnama' | 'katha') => {
+    const base = kind === 'hukamnama' ? tr('play', lang) : tr('katha', lang);
+    return playing(kind) && listen.phase === 'playing' ? `${tr('pause', lang)}` : base;
+  };
+
+  return (
+    <Screen>
+      <Stack.Screen options={{ title }} />
+      {loading && !day ? <ActivityIndicator style={{ marginTop: 40 }} color={t.icon} accessibilityLabel="Loading" /> : null}
+
+      {problem && !day ? (
+        <Card>
+          <Text style={[typo('body', tr(problemText, lang)), { color: t.ink }]}>{tr(problemText, lang)}</Text>
+          <View style={{ flexDirection: 'row', gap: 10, flexWrap: 'wrap', marginTop: 14 }}>
+            {problem === 'noserver' ? <Button title={tr('openBanidb', lang)} icon="arrow-forward" onPress={() => router.push('/hukamnama')} />
+              : <Button title={tr('retry', lang)} icon="refresh" onPress={load} />}
+          </View>
+        </Card>
+      ) : null}
+
+      {day ? (
+        <>
+          <Card tone="navy" style={{ padding: 20 }}>
+            <Text style={[typo('overline', tr('place', lang)), { color: t.accent }]}>{tr('place', lang).toUpperCase()}</Text>
+            <Text style={[type.title, { color: t.onNavy, marginTop: 8 }]}>{dayLabel(day.date)}</Text>
+            <Text style={[typo('body', tr('ang', lang)), { color: t.onNavySub, marginTop: 4 }]}>
+              {[day.ang ? `${tr('ang', lang)} ${day.ang}` : null, day.time ? `${day.time} IST` : null].filter(Boolean).join(' · ')}
+            </Text>
+            {fromCache ? <Text style={[typo('small', tr('offline', lang)), { color: t.onNavySub, marginTop: 6 }]}>{tr('offline', lang)}</Text> : null}
+            <View style={{ flexDirection: 'row', gap: 10, flexWrap: 'wrap', marginTop: 16 }}>
+              {day.audio.hukamnama ? <Button title={playLabel('hukamnama')} tone="accent" icon={playing('hukamnama') && listen.phase === 'playing' ? 'pause' : 'play'} onPress={() => play('hukamnama')} accessibilityLabel={`${playLabel('hukamnama')}: Hukamnama audio from SGPC`} /> : null}
+              {day.audio.katha ? <Button title={playLabel('katha')} tone="ghost" icon={playing('katha') && listen.phase === 'playing' ? 'pause' : 'mic-outline'} onPress={() => play('katha')} accessibilityLabel={`${playLabel('katha')}: Katha audio from SGPC`} /> : null}
+            </View>
+            {(playing('hukamnama') || playing('katha')) && (listen.phase === 'loading' || listen.phase === 'buffering') ? <Text style={[typo('small', tr('loadingAudio', lang)), { color: t.onNavySub, marginTop: 8 }]}>{tr('loadingAudio', lang)}</Text> : null}
+            {failed ? <Text style={[typo('bodyStrong', tr('audioFailed', lang)), { color: t.accent, marginTop: 8 }]} accessibilityLiveRegion="polite">{tr('audioFailed', lang)}</Text> : null}
+            {!day.audio.hukamnama ? <Text style={[typo('small', tr('noAudio', lang)), { color: t.onNavySub, marginTop: 8 }]}>{tr('noAudio', lang)}</Text> : null}
+            <Pressable onPress={() => Linking.openURL(day.credit.page).catch(() => {})} accessibilityRole="link" style={{ minHeight: MIN_TOUCH, justifyContent: 'center', marginTop: 8 }}>
+              <Text style={[typo('small', tr('credit', lang)), { color: t.onNavySub }]}>{tr('credit', lang)} · <Text style={{ textDecorationLine: 'underline' }}>{tr('openSgpc', lang)}</Text></Text>
+            </Pressable>
+          </Card>
+
+          <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap', marginTop: 16 }} accessibilityRole="radiogroup">
+            {LANGS.map((l) => <Pill key={l} label={LANG_NAMES[l]} active={lang === l} icon={lang === l ? 'checkmark' : undefined} onPress={() => setLang(l)} />)}
+          </View>
+
+          <Card style={{ marginTop: 16, paddingVertical: 12 }}>
+            {mode === 'timed' ? (
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: MIN_TOUCH }}>
+                <Ionicons name="musical-notes" size={20} color={t.icon} />
+                <Text style={[typo('label', tr('karaoke', lang)), { color: t.ink, flex: 1 }]}>{tr('karaoke', lang)}</Text>
+              </View>
+            ) : (
+              <View style={{ gap: 8 }}>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+                  <Pill label={follow.running ? tr('stop', lang) : `${tr('follow', lang)}: ${tr('start', lang)}`} icon={follow.running ? 'stop' : 'play'} active={follow.running} onPress={follow.toggle} />
+                  <Pill label={tr('slower', lang)} icon="remove" onPress={() => follow.setWpm(follow.wpm - WPM_STEP)} disabled={follow.wpm <= MIN_WPM} />
+                  <Text style={[type.label, { color: t.ink }]}>{follow.wpm} {tr('wpm', lang)}</Text>
+                  <Pill label={tr('faster', lang)} icon="add" onPress={() => follow.setWpm(follow.wpm + WPM_STEP)} disabled={follow.wpm >= MAX_WPM} />
+                </View>
+                <Text style={[typo('small', tr('followHint', lang)), { color: t.sub }]}>{tr('followHint', lang)}</Text>
+              </View>
+            )}
+          </Card>
+
+          <View style={{ marginTop: 16, gap: 4 }}>
+            {day.lines.map((l, i) => {
+              const a = aidsFor(l, lang);
+              const on = i === active;
+              return (
+                <View key={l.id} style={{ paddingVertical: 10, paddingHorizontal: 12, borderRadius: 14, backgroundColor: on ? (lit ? t.sand : t.mint) : 'transparent', borderLeftWidth: 4, borderLeftColor: on && lit ? t.accent : 'transparent' }}
+                  accessibilityLabel={on ? `Now: ${l.gurmukhi}` : undefined}>
+                  <Text style={{ fontFamily: l.heading ? fonts.gurmukhi : fonts.gurmukhiBold, fontSize: l.heading ? 17 : 22, lineHeight: Math.round((l.heading ? 17 : 22) * 1.6), color: l.heading ? t.sub : t.ink }}>{l.gurmukhi}</Text>
+                  {a.translit ? <Text style={[typo('small', a.translit), { color: t.sub, marginTop: 2, fontStyle: lang === 'en' ? 'italic' : 'normal' }]}>{a.translit}</Text> : null}
+                  {a.meaning ? <Text style={[typo('body', a.meaning), { color: t.ink, marginTop: 4 }]}>{a.meaning}</Text> : null}
+                </View>
+              );
+            })}
+          </View>
+          <Text style={[typo('small', tr('textCredit', lang)), { color: t.sub, marginTop: 12 }]}>{tr('textCredit', lang)}</Text>
+        </>
+      ) : null}
+
+      {archive.length ? (
+        <View style={{ marginTop: 24 }}>
+          <SectionTitle title={tr('archive', lang)} />
+          {!isToday || want !== 'today' ? <Pill label={tr('backToToday', lang)} icon="sunny-outline" onPress={() => router.setParams({ date: '' })} /> : null}
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 10 }}>
+            {archive.map((x) => (
+              <Pill key={x.date} label={`${x.date}${x.ang ? ' · ' + x.ang : ''}`} active={day?.date === x.date} icon={x.karaoke ? 'musical-notes-outline' : x.audio ? 'volume-medium-outline' : undefined}
+                onPress={() => router.setParams({ date: x.date })} accessibilityLabel={`${dayLabel(x.date)}${x.ang ? `, Ang ${x.ang}` : ''}`} />
+            ))}
+          </View>
+        </View>
+      ) : null}
+    </Screen>
+  );
+}

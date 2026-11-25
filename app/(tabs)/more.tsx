@@ -29,6 +29,8 @@ export default function More() {
         {/* Granths and Banis (feat_sources, off by default): every BaniDB source, each under its own name. */}
         {on('sources') ? <FeatureCard icon="albums" label="Granths and Banis" detail="Every BaniDB source" href="/granths" tone="mint" /> : null}
         {on('hukamnama') ? <FeatureCard icon="sunny" label="Hukamnama" detail="Today's message" href="/hukamnama" /> : null}
+        {/* Today's Hukamnama (feat_daily_hukamnama, off by default): SGPC's audio with credit, text from BaniDB, archive. Needs the server. */}
+        {on('daily_hukamnama') && API_URL ? <FeatureCard icon="volume-high" label="Today's Hukamnama" detail="Listen from Sri Harmandir Sahib" href="/daily-hukamnama" tone="sand" /> : null}
         {on('sakhis') ? <FeatureCard icon="chatbubbles" label="Sakhis" detail="Stories to learn from" href="/sakhis" tone="mint" /> : null}
         {on('gurus') ? <FeatureCard icon="people" label="Gurus" detail="The ten Gurus" href="/gurus" tone="mint" /> : null}
         {on('calendar') ? <FeatureCard icon="calendar" label="Calendar" detail="Gurpurabs and days" href="/calendar" /> : null}

@@ -6,7 +6,7 @@
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
-    "test": "node test.js && node pothi.test.js && node pothiseed.test.js && node accounts.test.js && node vyakhya.test.js && node artists.test.js && node kirtan-sync.test.js && node tvsync.test.js && node names.test.js && node adminplay.test.js && node feedback.test.js && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON adminpreview.test.js && node calendar.test.js && node listenseed.test.js && node kirtanlibrary.test.js && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON adminsearch.test.js && node keyboard.test.js && node ask.test.js && node audioclean.test.js && node news.test.js"
+    "test": "node test.js && node pothi.test.js && node pothiseed.test.js && node accounts.test.js && node vyakhya.test.js && node artists.test.js && node kirtan-sync.test.js && node tvsync.test.js && node names.test.js && node adminplay.test.js && node feedback.test.js && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON adminpreview.test.js && node calendar.test.js && node listenseed.test.js && node kirtanlibrary.test.js && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON adminsearch.test.js && node keyboard.test.js && node ask.test.js && node audioclean.test.js && node news.test.js && node dailyhukamnama.test.js"
   },
   "engines": {
     "node": ">=18"
