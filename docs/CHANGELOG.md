@@ -1,5 +1,15 @@
 # Changelog
 
+## Play always on screen in the dashboard (`feature/admin-play-visible`)
+
+On a normal 1365 px laptop window, the Play button of Radio stations and the other editable lists sat past the right edge of the table, so it looked as if Play did not work in the dashboard. It now stays on screen without scrolling sideways:
+
+- **Editable lists** (Radio stations, Kirtan library, Paath audio, Vyakhya, Harmonium, TV lists): the actions cell sticks to the right edge of the table, and its buttons wrap onto two lines. Text columns are cut shorter below 1500 px, and the 4th and later columns are hidden there. At phone width each row is a card with its buttons under the name, the 3rd and later columns are hidden, and the search and filters wrap instead of widening the page.
+- **Library (SikhLive)**: the Tracks card moved to the top. **Kirtan library by raga**: the entries come before the counts. **Vyakhya**: the coverage card moved under the list. On Kirtan library by raga and Kirtan Pothi tracks, the explanation moved under the table.
+- Play, Preview, Check link, Edit and Delete work as before. No app code or API changed.
+
+Tests: `backend/adminplayvisible.browser.test.mjs`, part of `npm run test:admin-play`. It uses headless Chromium at 1365 x 768 and 390 x 844, on every list with Play. Notes: docs/ADMIN-PLAY.md.
+
 ## Radio plays inside the app, and 16 more stations (`feature/radio-inapp-play`)
 
 With **Radio** switched on (`feat_radio`, still off by default), Listen > Radio and the Radio screen no longer only send each station to its broadcaster's site:

@@ -61,6 +61,11 @@ const page = fs.readFileSync(path.join(__dirname, 'admin.html'), 'utf8');
 ok(/const PLAY_KINDS = AP\.LIST_KINDS;/.test(page), 'admin.html takes its list of lists with Play from adminplay.js');
 ok(/playBtn\(pk, r, infos\.get\(r\.id\)\) \|\| noPlayBadge\(infos\.get\(r\.id\)\) : ''\}<button class="sm" data-pv=/.test(page), 'editable lists: Play sits right before Preview in the row actions');
 ok(!/'&#9654; Preview'/.test(page), 'no row button says Preview while it plays');
+// Play on screen at 1365 px (backend/adminplayvisible.browser.test.mjs checks it in a real browser).
+ok(/#tbl th\.act, #tbl td\.act \{ position:sticky; right:0;/.test(page) && /<th scope="col" class="act">/.test(page), 'editable lists: the actions cell (with Play) sticks to the right edge of the table');
+ok(/@media \(max-width:1500px\) \{[^@\n]*#tbl \.lo2 \{ display:none; \}/.test(page) && /@media \(max-width:820px\) \{[\s\S]{0,400}#tbl table, #tbl tbody, #tbl tr, #tbl td \{ display:block;/.test(page), 'editable lists: low-value columns give way at laptop width, and rows become cards at phone width');
+ok(page.indexOf('id="tracksCard"') < page.indexOf('<h2>Headings</h2>'), 'Library: the Tracks card (with Play) comes first');
+ok(page.indexOf('id="klList"') < page.indexOf('<h2>Counts</h2>'), 'Kirtan library by raga: the entries (with Play) come before the counts');
 ok(/id="plStop"/.test(page) && /AP\.PLAY_PAGES/.test(page) && /id="fcPlay"/.test(page), 'the bar has Stop, and the Feature check lists every list with Play');
 
 // ---------- "No audio link" filter and counts ----------
