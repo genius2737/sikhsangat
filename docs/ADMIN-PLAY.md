@@ -37,7 +37,7 @@ Every Play is a plain button: Tab reaches it (then Preview), Enter or Space pres
 
 ## Rules kept
 
-- Nothing is downloaded, stored, copied or proxied: the server returns only links and text; the browser plays straight from the source. The dashboard CSP allows `media-src https: http:` and `frame-src https://www.youtube.com` only.
+- Nothing is downloaded, stored, copied or proxied: the server returns only links and text; the browser plays straight from the source. The dashboard CSP allows `media-src https: http: blob:` and `frame-src https://www.youtube.com` only (`blob:` is for the Audio clean page, which plays files from the owner's own PC in the browser; see docs/AUDIO-CLEAN.md).
 - Nothing loads until Play is pressed. No public app code, API or switch changed.
 
 Tests: `npm run test:admin-play`: `backend/adminplay.test.js` (the rules, the Play button, the list of lists; also in `npm test --prefix backend`) and `backend/adminplay.browser.test.mjs` (headless Chromium: Play beside Preview, plays at once in the bar, switches rows, new tab for official pages, Harmonium, TV flashes, Library, Amritvela, Search, Feature check, Tab and Enter; the audio is answered inside the browser, so nothing reaches the server; `ADMIN_PLAY_SKIP_BROWSER=1` skips it).

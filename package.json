@@ -66,7 +66,9 @@
     "test:ask-ai": "node backend/ask.test.js && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/ask/logic.test.mjs",
     "search:admin-banis": "node -e \"require('fs').copyFileSync('src/search/banis.json', 'backend/search-banis.json')\"",
     "test:paath": "node backend/paathaudio.test.js && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/paath/logic.test.mjs",
-    "tv:lists": "node tv/scripts/make-lists.js"
+    "tv:lists": "node tv/scripts/make-lists.js",
+    "audio-clean": "node scripts/audio-clean/audio-clean.cjs",
+    "test:audio-clean": "node scripts/audio-clean/audio-clean.test.cjs && node backend/audioclean.test.js && node backend/audioclean.browser.test.mjs"
   },
   "dependencies": {
     "@expo-google-fonts/dm-sans": "^0.4.2",

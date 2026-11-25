@@ -305,6 +305,9 @@ const CONFIG_FIELDS = [
   { key: 'feat_paath_audio', label: 'Feature: Paath audio (Listen on the official player, and Follow along on every bani)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_keyboard', label: 'Feature: In-app keyboard (English, Hindi and Punjabi keys on every text box, with Phonetic typing)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_admin_search', label: 'Feature: Admin search (this dashboard: one search box for every list)', type: 'select', options: ['on', 'off'] },
+  // Audio clean (backend/audiocleanpage.js): only the dashboard's A and B review page; the cleaning is a PC tool
+  // (scripts/audio-clean), and this server never receives, serves or stores the audio.
+  { key: 'feat_audio_clean', label: 'Feature: Audio clean (this dashboard: listen before and after, Approve or Reject cleaned copies)', type: 'select', options: ['on', 'off'] },
   // Ask Sangat Saathi (backend/ask.js): also hidden in the app while ASK_AI_KEY is not set on the server.
   { key: 'feat_ask_ai', label: 'Feature: Ask Sangat Saathi (answers from Gurbani and app sources, with citations; needs ASK_AI_KEY)', type: 'select', options: ['on', 'off'] },
   { key: 'ask_ai_per_person', label: 'Ask Sangat Saathi: questions per person per day', type: 'text', default: String(ask.DEFAULT_PER_PERSON), check: ask.checkLimit },
@@ -607,10 +610,12 @@ function sendAdmin(res) {
     // In-app keyboard (feat_keyboard): the app's own keys and Phonetic typing (backend/keyboard.js), and the panel.
     .replace('/* keyboard.js */', () => fs.readFileSync(path.join(__dirname, 'keyboard.js'), 'utf8'))
     .replace('/* adminkeyboard.js */', () => fs.readFileSync(path.join(__dirname, 'adminkeyboard.js'), 'utf8'))
+    // Audio clean (feat_audio_clean): the A and B page's report reader and decisions file (backend/audiocleanpage.js).
+    .replace('/* audiocleanpage.js */', () => fs.readFileSync(path.join(__dirname, 'audiocleanpage.js'), 'utf8'))
     .replace(/<script>/g, `<script nonce="${nonce}">`);
   res.writeHead(200, {
     'Content-Type': 'text/html; charset=utf-8',
-    'Content-Security-Policy': `default-src 'self'; script-src 'nonce-${nonce}'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' ${adminpreview.CONNECT_SRC.join(' ')}; media-src https: http:; frame-src https://www.youtube.com; frame-ancestors 'none'; base-uri 'none'; form-action 'none'`,
+    'Content-Security-Policy': `default-src 'self'; script-src 'nonce-${nonce}'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' ${adminpreview.CONNECT_SRC.join(' ')}; media-src https: http: blob:; frame-src https://www.youtube.com; frame-ancestors 'none'; base-uri 'none'; form-action 'none'`,
     'X-Frame-Options': 'DENY', 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer', 'Cache-Control': 'no-store',
   });
   res.end(html);

@@ -1,5 +1,9 @@
 # Changelog
 
+## Audio clean (`feature/audio-clean`)
+
+A standalone PC tool, `scripts/audio-clean/audio-clean.cjs` (never part of the server), makes clearer copies of audio the owner holds (owner-permitted recordings and the app's own sounds) from `D:\Claude\own-audio` into `D:\Claude\clean`. One gentle ffmpeg chain: highpass 80 Hz, lowpass 12 kHz, light `afftdn`, two-pass linear `loudnorm`; no pitch, speed, tempo, formant or voice effects (any other filter is refused). Originals are only read. Per file, a copy whose length moved more than 0.5 percent or whose voice band lost its share is deleted and the original kept. A report, `audio-clean-report.csv`, gives before and after loudness, noise floor and voice band. Link-only audio (kirtan, katha, radio) is never opened, fetched or processed; the tool has no network code. In the dashboard, **Audio clean (A/B)** (behind `feat_audio_clean`, off by default; a Feature check row) opens both folders from the PC in the browser, plays A (before) and B (after), and records Approve or Reject per file, downloaded as a decisions file for the tool's `apply` step. Nothing is uploaded to or stored on the server; the dashboard CSP gains `media-src blob:` for the local players. Notes: `docs/AUDIO-CLEAN.md`. Tests: `npm run test:audio-clean`.
+
 ## Play beside Preview in every list row (`feature/admin-play-inline`)
 
 Admin dashboard only. Every list whose rows can be played now has **Play** in the row, right beside **Preview** and in the same style: Radio stations, Kirtan library, Kirtan library by raga, Library (SikhLive) tracks, Kirtan Pothi tracks, Amritvela (YouTube), Paath audio, Vyakhya: katha links, Harmonium: melodies and exercises, TV: affirmation lists, and the Search results. Before, the editable lists had Play in a separate first column, and a row that could not play showed a misleading "Preview" button there. Now a row with nothing to play has no Play button. Preview, Edit and Delete are unchanged.

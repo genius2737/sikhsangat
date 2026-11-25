@@ -556,6 +556,13 @@
       works: ['The search box at the top of the menu (press /) searches every list at once: Gurmukhi, roman or Hindi letters, any case, accents and small typos',
         'Results grouped by list with a count each; a click opens that list and the item for editing; Play and Preview right in the results',
         'The small box on each list still filters that list only', 'Runs on this server only: nothing is sent elsewhere and no search history is kept; account names are never searched'] },
+    // Audio clean: a page in this dashboard only. No API: the files are opened from this PC in the browser.
+    { flag: 'feat_audio_clean', open: '', admin: true, note: 'No API: the page opens the two folders on this PC in your browser. Nothing is uploaded, served or stored by the server.',
+      works: ['The PC tool (scripts/audio-clean) makes cleaned copies of owner-held files in D:\\Claude\\own-audio into D:\\Claude\\clean and writes audio-clean-report.csv; originals never change',
+        'Gentle chain only: highpass 80 Hz, lowpass 12 kHz, light afftdn, loudnorm; no pitch, speed, tempo, formant or voice effects',
+        'Safety check per file: length within 0.5 percent and the voice band kept, otherwise rejected and the original kept',
+        'Audio clean page in the menu: open both folders, listen to A (before) and B (after), Approve or Reject each file, then download the decisions file for the tool',
+        'Link-only audio (kirtan, katha, radio) is never opened, fetched or processed'] },
     { flag: 'tv_lists', open: '', tv: true, counts: ['tv_lists'], api: { url: '/api/tv_lists', count: (j) => ((j && j.lists) || (Array.isArray(j) ? j : [])).length },
       works: ['The TV app reads the shown lists', 'Words flash softly, at most 3 a second', 'Send to TV from the phone'] },
   ];

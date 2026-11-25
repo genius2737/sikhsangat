@@ -324,6 +324,17 @@
   .fc-empty { background:var(--marigold-soft); color:var(--marigold-ink); } .fc-off, .fc-none, .fc-wait { background:var(--sunk); color:var(--mute); }
   .fc-works { margin:4px 0 0; padding-left:18px; font-size:13px; color:var(--mute); }
   .fc-sum { display:flex; gap:8px; flex-wrap:wrap; margin:0 0 14px; }
+  /* Audio clean (feat_audio_clean): A and B players and Approve / Reject per file */
+  nav .item[hidden] { display:none; }
+  .ac-pick { display:flex; gap:12px; flex-wrap:wrap; align-items:center; }
+  .ac-pick label { margin:0; }
+  .ac-ab { display:grid; grid-template-columns:auto minmax(200px, 1fr); gap:6px 10px; align-items:center; }
+  .ac-ab audio { width:100%; min-width:200px; height:40px; }
+  .ac-ab b { font-size:13px; }
+  .ac-act { display:flex; gap:8px; flex-wrap:wrap; }
+  .ac-act button[aria-pressed="true"].ac-yes { background:var(--ok-soft); color:var(--ok); border-color:var(--ok); }
+  .ac-act button[aria-pressed="true"].ac-no { background:var(--danger-soft); color:var(--danger); border-color:var(--danger); }
+  .ac-num { font-size:13px; white-space:nowrap; }
 
   @media (max-width:980px) { .grid2 { grid-template-columns:1fr; } .preview { position:static; } }
   @media (max-width:820px) {
@@ -373,6 +384,7 @@
     <button class="item" id="navTvCodes"><span class="lbl">TV codes</span></button>
     <button class="item" id="navFeedback"><span class="dot none" id="fbDot"></span><span class="lbl">Feedback</span><span class="count" id="fbCount" title="New feedback">·</span></button>
     <button class="item" id="navAsk"><span class="lbl">Ask Sangat Saathi</span></button>
+    <button class="item" id="navAudioClean" hidden><span class="lbl">Audio clean (A/B)</span></button>
     <div class="navhead">App</div>
     <button class="item" id="navSettings"><span class="lbl">App settings</span></button>
     <button class="item" id="navFeatures"><span class="lbl">Feature check</span></button>
@@ -418,6 +430,7 @@
 /* adminpreview.js */
 /* keyboard.js */
 /* adminkeyboard.js */
+/* audiocleanpage.js */
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
@@ -458,6 +471,7 @@ const FEATURE_INFO = {
   feat_sources: 'Granths and Banis: one place for every text the public BaniDB API serves, each under its own label: Sri Guru Granth Sahib Ji (G), Dasam Bani (D, pages 1 to 1428), Chandi di Vaar, every bani BaniDB lists in folders (Nitnem in its daily order, Sukhmani Sahib, Dasam Bani, Vaaran, Baarah Maha and the rest in BaniDB order), Bhai Gurdas Ji (B), Bhai Gurdas Singh Ji (S), Bhai Nand Lal Ji (N), Amrit Keertan (A) and Rehitnamas and other Panthic writings (R). One search with a source filter and the source on every result. Punjabi, English and Hindi labels; meanings and transliterations only where BaniDB has them. Follow along at a reading pace. Text is read live from BaniDB and kept on the phone for offline reading; nothing is copied to this server. Neutral labels only. Folder placements BaniDB does not give are listed on the Feature check page for a granthi to confirm; switch on after that, and after a Punjabi and a Hindi speaker have read the labels.',
   feat_ask_ai: 'Ask Sangat Saathi: a question about Sikhi in English, Punjabi or Hindi gets a short answer written only from sources this server finds first: Gurbani lines from BaniDB (every source, each named, shown exactly as BaniDB gives them), the Vyakhya list, Sakhis, Gurus, the calendar and the BaniDB banis and sources. Every source is cited and opens its screen. With no source it says so and suggests asking a granthi or a Gurdwara. No political, sectarian, medical, legal or fortune answers; a clear note says it can be wrong. Needs ASK_AI_KEY on the server (the app never sees it), and stays hidden without it. A per-person daily limit and a daily cap for everyone keep the cost down; only counts are kept. A thumbs down goes to the Feedback inbox. See Ask Sangat Saathi in the menu for the limits, the counts and a Preview.',
   feat_keyboard: 'In-app keyboard: a small globe in every text box (in the app and in this dashboard) opens English, Hindi (InScript style, with matras and conjuncts) and Punjabi (Gurmukhi, with matras, adhak, tippi, bindi and the nukta letters) keys, with a language key, Shift, numbers and symbols. Phonetic typing turns English letters into Gurmukhi or Devanagari while typing (vaahiguroo gives ਵਾਹਿਗੁਰੂ). In the app, Settings can make it the keyboard for every box; the phone keyboard stays the default. The last language is remembered on the phone only; nothing is sent to the server. Switch on after a Punjabi and a Hindi speaker have typed with it.',
+  feat_audio_clean: 'Audio clean (this dashboard only, not the app): review the cleaned copies made by the PC tool scripts/audio-clean, which is never part of this server. The tool reads owner-held files (owner-permitted recordings and the app\'s own sounds) in D:\\Claude\\own-audio and writes cleaned copies to D:\\Claude\\clean with one gentle chain (highpass 80 Hz, lowpass 12 kHz, light afftdn noise reduction, loudnorm), never pitch, speed, tempo, formant or voice effects; originals never change. A copy whose length moved more than 0.5 percent or whose voice band lost its share is rejected and the original kept. The Audio clean page in the menu opens both folders from this PC in the browser: A (before) and B (after) players, the report\'s loudness and noise floor, and Approve or Reject for each file, kept in this browser until you download the decisions file for the tool. Link-only audio (kirtan, katha, radio) is never opened, fetched or processed, and no audio is uploaded, served or stored here.',
   feat_familytree: 'Family tree: people, parents, children, spouses, contact notes and Punjabi relation names. Everything stays on the phone (no server, no account); backup files and the PDF are made on the phone. Switch on after a Punjabi speaker has checked the relation names.',
 };
 const BRANDING = ['appName', 'tagline', 'accent', 'maintenance'];
@@ -532,7 +546,7 @@ async function go(fn) {
 }
 function mark(k) {
   $$('nav .item').forEach((a) => {
-    const on = a.dataset.k === k || (k === '_settings' && a.id === 'navSettings') || (k === '_library' && a.id === 'navLibrary') || (k === '_pothi' && a.id === 'navPothi') || (k === '_kirtanlib' && a.id === 'navKirtanLib') || (k === '_amritvela' && a.id === 'navAmritvela') || (k === '_previews' && a.id === 'navPreviews') || (k === '_features' && a.id === 'navFeatures') || (k === '_accounts' && a.id === 'navAccounts') || (k === '_tvcodes' && a.id === 'navTvCodes') || (k === '_feedback' && a.id === 'navFeedback') || (k === '_ask' && a.id === 'navAsk');
+    const on = a.dataset.k === k || (k === '_settings' && a.id === 'navSettings') || (k === '_library' && a.id === 'navLibrary') || (k === '_pothi' && a.id === 'navPothi') || (k === '_kirtanlib' && a.id === 'navKirtanLib') || (k === '_amritvela' && a.id === 'navAmritvela') || (k === '_previews' && a.id === 'navPreviews') || (k === '_features' && a.id === 'navFeatures') || (k === '_accounts' && a.id === 'navAccounts') || (k === '_tvcodes' && a.id === 'navTvCodes') || (k === '_feedback' && a.id === 'navFeedback') || (k === '_ask' && a.id === 'navAsk') || (k === '_audioclean' && a.id === 'navAudioClean');
     a.classList.toggle('on', on); if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
   });
 }
@@ -575,6 +589,7 @@ async function refreshStats() {
   $('#accDot').className = 'dot ' + (accOn ? 'live' : 'off');
   $('#accDot').title = `${flagLabel('feat_accounts')} is ${accOn ? 'on' : 'off'} in the app`;
   syncSearchBox();
+  syncAudioCleanNav();
   renderStatus();
 }
 function ago(ts) {
@@ -2322,6 +2337,120 @@ async function importFile(file) {
   } catch (e) { toast('Import failed, nothing was changed: ' + esc(e.message), true); }
 }
 
+// ---------- Audio clean (feat_audio_clean): A and B review of the PC tool's cleaned copies ----------
+// The cleaning is done on the PC by scripts/audio-clean/audio-clean.cjs, never by this server. This page opens the two
+// folders from this PC in the browser and plays them from local blob: addresses: no file, file name or decision is
+// uploaded. Approve and Reject stay in this browser (localStorage) until downloaded as the decisions file for the tool.
+const AC = window.AudioCleanPage;
+const acView = { originals: [], cleaned: [], rows: [], urls: [], aName: '', bName: '' };
+const audioCleanOn = () => !!(stats && stats.config && stats.config.feat_audio_clean === 'on');
+function syncAudioCleanNav() { $('#navAudioClean').hidden = !audioCleanOn(); }
+function acDecisions() { try { return AC.cleanDecisions(JSON.parse(store.get(AC.STORE_KEY) || '{}')); } catch { return {}; } }
+const acSaveDecisions = (map) => store.set(AC.STORE_KEY, JSON.stringify(map));
+const AC_STATUS = { cleaned: ['fc-ok', 'Cleaned'], rejected: ['fc-error', 'Rejected by the safety check'], failed: ['fc-error', 'Failed'], skipped: ['fc-off', 'Skipped'] };
+const folderName = (files) => { const f = files[0]; return f && f.webkitRelativePath ? f.webkitRelativePath.split('/')[0] : ''; };
+function showAudioClean() {
+  current = '_audioclean'; mark('_audioclean');
+  if (!audioCleanOn()) {
+    $('#main').innerHTML = `<div class="bar"><div><h1>Audio clean</h1></div></div>
+      <div class="notice"><span aria-hidden="true">&#9679;</span><div><b>${esc(flagLabel('feat_audio_clean'))}</b> is off. <a id="goSettings" tabindex="0">Open App settings</a></div></div>`;
+    const gs = $('#goSettings'); gs.onclick = () => go(showSettings); gs.onkeydown = (e) => { if (e.key === 'Enter') go(showSettings); };
+    return;
+  }
+  $('#main').innerHTML = `<div class="bar"><div><h1>Audio clean</h1><div class="sub">Listen to A (before) and B (after) for each cleaned copy, then Approve or Reject it.</div></div>
+      <div class="tools"><button type="button" id="acClear">Clear decisions</button><button type="button" class="primary" id="acDownload">Download decisions</button></div></div>
+    <div class="notice" role="note"><span aria-hidden="true">!</span><div>Only audio the owner holds: owner-permitted recordings and the app's own sounds. Link-only audio (kirtan, katha, radio) is never opened, fetched or cleaned. The folders open from this PC in your browser; nothing is uploaded to or stored on the server.</div></div>
+    <div class="card section"><h2>1. Open the two folders</h2>
+      <p class="hint">First run the PC tool: <code>node scripts/audio-clean/audio-clean.cjs</code> (reads D:\\Claude\\own-audio, writes D:\\Claude\\clean and ${esc(AC.REPORT_NAME)}). Then open both folders here.</p>
+      <div class="ac-pick">
+        <button type="button" id="acPickA">Originals folder&hellip;</button><span class="hint" id="acA"></span>
+        <button type="button" id="acPickB">Cleaned folder&hellip;</button><span class="hint" id="acB"></span>
+      </div>
+      <input type="file" id="acFilesA" webkitdirectory multiple hidden><input type="file" id="acFilesB" webkitdirectory multiple hidden>
+      <div class="ferr" id="acErr" role="alert"></div></div>
+    <div class="fc-sum" id="acSum" aria-live="polite"></div>
+    <div class="card"><div class="tablewrap" id="acTbl"></div></div>
+    <p class="hint foot">2. Download decisions saves audio-clean-decisions.csv. 3. On the PC: <code>node scripts/audio-clean/audio-clean.cjs apply audio-clean-decisions.csv</code> moves each rejected copy to D:\\Claude\\clean\\rejected; approved copies stay. Originals are never changed.</p>`;
+  $('#acPickA').onclick = () => { $('#acFilesA').value = ''; $('#acFilesA').click(); };
+  $('#acPickB').onclick = () => { $('#acFilesB').value = ''; $('#acFilesB').click(); };
+  $('#acFilesA').onchange = (e) => { acView.originals = [...e.target.files]; acView.aName = folderName(acView.originals); renderAudioClean(); };
+  $('#acFilesB').onchange = async (e) => {
+    const files = [...e.target.files], rep = AC.findReport(files);
+    $('#acErr').textContent = '';
+    if (!rep) { $('#acErr').textContent = `No ${AC.REPORT_NAME} in that folder. Open the tool's output folder (D:\\Claude\\clean).`; return; }
+    try { acView.rows = AC.readReport(await rep.text()); acView.cleaned = files; acView.bName = folderName(files); } catch (err) { $('#acErr').textContent = err.message; }
+    renderAudioClean();
+  };
+  $('#acDownload').onclick = () => {
+    const map = acDecisions();
+    if (!Object.keys(map).length) return toast('No decisions yet: Approve or Reject a file first', true);
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([AC.decisionsCsv(map, acView.rows.length ? acView.rows : null)], { type: 'text/csv' }));
+    a.download = 'audio-clean-decisions.csv'; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+    toast('<span class="tick">&#10003;</span> Saved audio-clean-decisions.csv. Run the tool\'s apply step on the PC.');
+  };
+  $('#acClear').onclick = async () => {
+    if (!(await ask('Clear every decision?', '<p>Approve and Reject for every file are forgotten in this browser. Files are not changed.</p>', 'Clear decisions', true))) return;
+    acSaveDecisions({}); renderAudioClean();
+  };
+  renderAudioClean();
+}
+function acDecisionCell(i, row, map) {
+  const d = map[row.file] && map[row.file].decision;
+  return `<div class="ac-act" role="group" aria-label="Decision for ${esc(row.file)}">
+      <button type="button" class="ac-yes" data-dec="approve" data-i="${i}" aria-pressed="${d === 'approve'}">Approve</button>
+      <button type="button" class="ac-no" data-dec="reject" data-i="${i}" aria-pressed="${d === 'reject'}">Reject</button></div>
+    <div class="hint">${d === 'approve' ? 'Approved: keep the cleaned copy' : d === 'reject' ? 'Rejected: keep the original' : 'Not decided yet'}</div>`;
+}
+function renderAudioClean() {
+  if (current !== '_audioclean' || !$('#acTbl')) return;
+  acView.urls.forEach((u) => URL.revokeObjectURL(u)); acView.urls = [];
+  $('#acA').textContent = acView.originals.length ? `${acView.aName || 'Folder'}: ${acView.originals.length} files` : 'D:\\Claude\\own-audio: not opened';
+  $('#acB').textContent = acView.cleaned.length ? `${acView.bName || 'Folder'}: ${acView.cleaned.length} files, ${acView.rows.length} in the report` : 'D:\\Claude\\clean: not opened';
+  const map = acDecisions(), rows = acView.rows;
+  const sum = () => { const s = AC.summary(rows, acDecisions()); return rows.length ? [['fc-ok', `${s.cleaned} cleaned`], ['fc-error', `${s.rejected + s.failed} rejected or failed`], ['fc-off', `${s.skipped} skipped`], ['fc-ok', `${s.approved} approved`], ['fc-error', `${s.refused} rejected by you`], ['fc-empty', `${s.waiting} to decide`]].map(([c, t]) => `<span class="fc-state ${c}">${esc(t)}</span>`).join('') : ''; };
+  $('#acSum').innerHTML = sum();
+  if (!rows.length) { $('#acTbl').innerHTML = `<p class="hint" style="padding:16px">Open the cleaned folder (it holds ${esc(AC.REPORT_NAME)}) to see the files.</p>`; return; }
+  const items = AC.pair(rows, acView.originals, acView.cleaned);
+  const url = (f) => { const u = URL.createObjectURL(f); acView.urls.push(u); return u; };
+  const { num, signed } = AC;
+  $('#acTbl').innerHTML = `<table><thead><tr><th scope="col">File</th><th scope="col">Before &rarr; after</th><th scope="col">Listen</th><th scope="col">Decision</th></tr></thead><tbody>
+    ${items.map((it, i) => { const r = it.row, st = AC_STATUS[r.status] || ['fc-off', r.status]; return `<tr>
+      <td><b>${esc(r.file)}</b><div><span class="fc-state ${st[0]}">${esc(st[1])}</span></div>${r.reason ? `<div class="hint">${esc(r.reason)}</div>` : ''}</td>
+      <td class="ac-num">${r.status === 'skipped' || r.status === 'failed' ? '<span class="hint">—</span>' : `Length ${num(r.duration_before_s, ' s')} &rarr; ${num(r.duration_after_s, ' s')} (${num(r.duration_change_pct, '%')})<br>
+        Loudness ${num(r.loudness_before_lufs)} &rarr; ${num(r.loudness_after_lufs)} LUFS<br>Noise floor ${num(r.noise_floor_before_db)} &rarr; ${num(r.noise_floor_after_db)} dB<br>
+        Voice band ${num(r.voice_band_before_db)} &rarr; ${num(r.voice_band_after_db)} dB, share ${signed(r.voice_share_change_db, ' dB')}<br>Above the noise ${signed(r.noise_gap_change_db, ' dB')}`}</td>
+      <td>${r.status === 'skipped' ? '<span class="hint">Not played</span>' : `<div class="ac-ab">
+        <b>A</b>${it.a ? `<audio controls preload="metadata" data-ab="a${i}" src="${esc(url(it.a))}" aria-label="A, before: ${esc(r.file)}"></audio>` : '<span class="hint">Original not in the opened folder</span>'}
+        <b>B</b>${it.b ? `<audio controls preload="metadata" data-ab="b${i}" src="${esc(url(it.b))}" aria-label="B, after: ${esc(r.file)}"></audio>` : `<span class="hint">${it.reviewable ? 'Cleaned copy not in the opened folder' : 'No cleaned copy: keep the original'}</span>`}</div>
+        ${it.a && it.b ? `<button type="button" data-swap="${i}" style="margin-top:6px">Switch A / B here</button>` : ''}`}</td>
+      <td id="ac-d-${i}">${it.reviewable ? acDecisionCell(i, r, map) : '<span class="hint">Nothing to decide</span>'}</td></tr>`; }).join('')}
+    </tbody></table>`;
+  const audios = $$('#acTbl audio');
+  // One sound at a time: starting A or B pauses every other player on the page, and the dashboard's player bar.
+  audios.forEach((el) => el.addEventListener('play', () => { audios.forEach((o) => { if (o !== el) o.pause(); }); if (!$('#player').hidden) stopPlayer(); }));
+  // Switch A / B: the other one carries on from the same moment.
+  $$('#acTbl [data-swap]').forEach((b) => b.onclick = () => {
+    const i = b.dataset.swap, a = $(`[data-ab="a${i}"]`), bb = $(`[data-ab="b${i}"]`);
+    const from = !bb.paused ? bb : a, to = from === a ? bb : a, t = from.currentTime || 0;
+    from.pause(); try { to.currentTime = Number.isFinite(to.duration) ? Math.min(t, to.duration) : t; } catch {}
+    to.play().catch(() => {});
+  });
+  // A second press on the chosen button clears the decision.
+  const decide = (e) => {
+    const btn = e.currentTarget, i = Number(btn.dataset.i), row = items[i].row, cur = acDecisions();
+    const was = cur[row.file] && cur[row.file].decision;
+    const next = AC.setDecision(cur, row.file, was === btn.dataset.dec ? '' : btn.dataset.dec);
+    acSaveDecisions(next);
+    $(`#ac-d-${i}`).innerHTML = acDecisionCell(i, row, next);
+    $$(`#ac-d-${i} [data-dec]`).forEach((x) => { x.onclick = decide; });
+    $(`#ac-d-${i} [data-dec="${btn.dataset.dec}"]`).focus();
+    $('#acSum').innerHTML = sum();
+  };
+  $$('#acTbl [data-dec]').forEach((b) => { b.onclick = decide; });
+}
+
 $('#loginBtn').onclick = login;
 $('#pw').onkeydown = (e) => { if (e.key === 'Enter') login(); };
 $('#navSettings').onclick = () => go(showSettings);
@@ -2335,6 +2464,7 @@ $('#navAccounts').onclick = () => go(showAccounts);
 $('#navTvCodes').onclick = () => go(showTvCodes);
 $('#navFeedback').onclick = () => go(showFeedback);
 $('#navAsk').onclick = () => go(showAsk);
+$('#navAudioClean').onclick = () => go(showAudioClean);
 $('#navExport').onclick = exportAll;
 $('#navImport').onclick = () => { $('#importFile').value = ''; $('#importFile').click(); };
 $('#importFile').onchange = (e) => { const f = e.target.files[0]; if (f) go(() => importFile(f)); };
