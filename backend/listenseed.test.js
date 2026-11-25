@@ -200,7 +200,8 @@ async function serverTests() {
     for (let i = 0; i < 50; i++) { try { await fetch(base + '/api/version'); break; } catch { await new Promise((r) => setTimeout(r, 100)); } }
     const t = (await j('POST', '/api/admin/login', { password: 'testpw-listen' })).j.token;
     let r = await j('GET', '/api/content');
-    assert.equal(r.j.radio.length, radio.length, 'a fresh server starts with the starter Radio stations');
+    assert.ok(!('radio' in r.j), 'Radio stations are not in /api/content');
+    assert.equal((await j('GET', '/api/radio')).j.length, radio.filter(L.isShown).length, 'a fresh server starts with the shown starter Radio stations, from /api/radio');
     assert.ok(!('kirtan' in r.j), 'the Kirtan library is not in /api/content');
     assert.equal((await j('GET', '/api/kirtan')).j.length, kirtan.length, 'and the starter Kirtan library, from /api/kirtan');
     r = await j('GET', '/api/admin/schema', null, t);
@@ -211,8 +212,7 @@ async function serverTests() {
     const row = radio[2];
     r = await j('PUT', `/api/admin/radio/${row.id}`, { ...row, status: 'hidden' }, t);
     assert.equal(r.s, 200, JSON.stringify(r.j)); assert.equal(r.j.status, 'hidden'); assert.equal(r.j.checked, row.checked, 'the link check fields are kept on edit');
-    assert.ok(!(await j('GET', '/api/content')).j.radio.some((x) => x.id === row.id), 'hidden rows are not sent to the app');
-    assert.ok(!(await j('GET', '/api/radio')).j.some((x) => x.id === row.id));
+    assert.ok(!(await j('GET', '/api/radio')).j.some((x) => x.id === row.id), 'hidden rows are not sent to the app');
     assert.ok((await j('GET', '/api/admin/radio', null, t)).j.some((x) => x.id === row.id && x.status === 'hidden'), 'the dashboard still lists it');
     // Reorder works on the full list.
     const ids = (await j('GET', '/api/admin/radio', null, t)).j.map((x) => x.id).reverse();

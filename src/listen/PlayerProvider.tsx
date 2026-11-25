@@ -9,6 +9,7 @@ import {
   EMPTY_SAVED, LOAD_TIMEOUT_MS, STALL_MS, isRecording, parseSaved, phaseOf, queueStep, subtitle,
   type ListenItem, type ListenKind, type Phase, type Saved,
 } from './logic';
+import { reportFailure } from './report';
 
 export const LISTEN_KEY = 'sangat-saathi:listen:v1';
 export const SEEK_SECONDS = 15;
@@ -149,6 +150,14 @@ export function ListenProvider({ children }: { children: React.ReactNode }) {
     isLoaded: !!status?.isLoaded,
     isBuffering: !!status?.isBuffering,
   });
+
+  // An official station stream that failed to play here is counted once per attempt, for the dashboard (report.ts).
+  const reported = useRef(0);
+  useEffect(() => {
+    if (phase !== 'error' || !item?.report || reported.current === attempt) return;
+    reported.current = attempt;
+    reportFailure(item.report, error);
+  }, [phase, item, error, attempt]);
 
   // Watchdog: a stream that never starts is an error; a long stall offers a retry.
   useEffect(() => {

@@ -1,5 +1,19 @@
 # Changelog
 
+## Radio plays inside the app, and 16 more stations (`feature/radio-inapp-play`)
+
+With **Radio** switched on (`feat_radio`, still off by default), Listen > Radio and the Radio screen no longer only send each station to its broadcaster's site:
+
+- **A station with an official https stream plays in the app's own player bar.** That is 49 shown starter stations: 41 SikhNet channels, 3 SGPC Live Kirtan and 5 of the new stations. The bar shows Play / Pause, the station name, **Source: <credit>** and a small **Open on site** button, and it keeps playing while the listener moves between screens. The address is the one the station's own page publishes (the verified list from `feature/radio-play-fix`, plus the new stations). The listener connects straight to the broadcaster: nothing is downloaded, recorded, stored or proxied by our server, and nothing plays until the listener taps.
+- **A station with no stream but an official embed player that allows framing** (new field `embed`, with `embedFrom`) shows that player in a card, in an iframe on the web or a WebView on phones. The listener presses its own play button. That covers Panjab Radio and Gurbani Kirtan 24/7.
+- **Every other station keeps opening its own site**, labelled **Opens official site**. That includes http-only streams and YouTube channels. With Radio off, everything opens its site, as before.
+- **If a stream fails**, the bar says so plainly and offers Open on site and Try again. The failure is counted (`POST /api/listen/failed`, `backend/listenfail.js`: once every 10 minutes per address and row, counts and a reason word only). The dashboard shows it under each Radio and Kirtan row, beside how the row plays in the app, with **Clear**.
+- The Kirtan tab follows the same rule for Kirtan library rows with an official stream or embed. The starter rows have none, so they open their site.
+- **16 more stations** under **More stations** in the starter list, each checked on its own official site: Sikh Radio, My Punjabi Radio (Gurbani Radio and Nitnem Radio), Harman Radio, Radio India, Punjabi Radio USA, Panjab Radio, Gurbani Kirtan 24/7, Amrit Bani Radio, Desi Radio, AKJ.Org Radio, Baani.Net Kirtan Radio, DSGMC Live Audio Kirtan of Gurdwara Bangla Sahib, Takhat Sachkhand Sri Hazur Sahib live, Sikh Channel and RED FM Canada. The list now has **62 stations, 60 shown**: Sikh Radio and AKJ.Org Radio start in needs review because Node's link check could not reach them. Existing servers get them with `npm run seed:radio`, which uses stable ids, so there are no duplicates.
+- **Radio stations moved out of `/api/content`** to `GET /api/radio` (gzip, ETag, cached on the phone, bundled list until it answers), as the Kirtan library did. With the new rows, `/api/content` would have been 156 KB, over its 150 KB limit. It is now 138 KB.
+
+Notes: `docs/RADIO.md` and `docs/LISTEN-SOURCES.md`. Tests: `npm run test:radio-inapp` (`backend/listenfail.test.js`, also in `npm test --prefix backend`, plus the Radio and Listen logic tests).
+
 ## Radio Play in the dashboard (`feature/radio-play-fix`)
 
 In the dashboard's **Radio stations** list, 45 of 46 stations used to read "not playable here". The starter SikhNet and Gurdwara rows link the channel's page, and that page was the only link they had. Now every station has Play:

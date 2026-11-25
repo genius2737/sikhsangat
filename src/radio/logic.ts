@@ -7,11 +7,21 @@
 // row opens its own page (a SikhNet station page, an SGPC live kirtan page) in the phone's browser, with credit. A group
 // the dashboard has no rows for falls back to the built-in names below, which open the SikhNet radio page. A station is
 // listed once (same link or same name), and rows the owner hid or marked needs review are left out.
-// Radio itself uses no stream address. Nothing is scraped, embedded, proxied, downloaded or stored here,
-// and no text, logo or photo is copied: the names below are plain station names, the other words are our own.
+// In-app play: a dashboard row with an official https stream (the address the station's own page publishes) plays in
+// the app's shared player bar (src/listen/PlayerProvider.tsx), straight from the broadcaster; a row with no stream but
+// an official embed player the broadcaster allows to be framed shows that player (src/listen/EmbedCard.tsx). Every
+// other row keeps opening its own site. The addresses come only from the dashboard (content.radio), never from here.
+// Nothing is scraped, proxied, downloaded, recorded or stored, and no text, logo or photo is copied: the names below
+// are plain station names, the other words are our own.
 // Plain TypeScript with no React Native imports, so `npm run test:radio` can load it in Node.
 
 import type { RadioLinkRow } from '../amritvela/logic';
+// Types only: this file has no runtime imports, so the tests load it alone. The words for in-app play are the same as
+// PLAY_TEXT in src/listen/logic.ts (the tests check that they match).
+import type { ListenItem } from '../listen/logic';
+const PLAY_TEXT = { playsHere: 'Plays here', embedHere: 'Official player here', opensSite: 'Opens official site' } as const;
+export const IN_APP_TEXT = PLAY_TEXT;
+const sourceLine = (credit: string) => (credit ? `Source: ${credit}` : '');
 
 // What the screen hands in from src/amritvela/logic.ts (RADIO_GROUP and SCREEN_HREF).
 export type AmritvelaParts = {
@@ -24,13 +34,14 @@ export const SIKHNET_RADIO_URL = 'https://play.sikhnet.com/radio';
 
 export type RadioTarget = 'sikhnet' | 'amritvela' | 'web';
 // url: the station's own page, for rows from the dashboard (the built-in rows open SIKHNET_RADIO_URL).
-export type RadioRow = { id: string; label: string; detail: string; note: string; target: RadioTarget; accessibilityLabel: string; url?: string; gurmukhi?: string };
+// stream / embed: the official https stream or embed player from the dashboard (src/listen/logic.ts linkPlay rules).
+export type RadioRow = { id: string; label: string; detail: string; note: string; target: RadioTarget; accessibilityLabel: string; url?: string; gurmukhi?: string; stream?: string; embed?: string; credit?: string };
 export type RadioGroup = { id: string; title: string; rows: RadioRow[] };
 
 // All words are our own, apart from the station names.
 export const TEXT = {
   title: 'Radio',
-  intro: 'Gurbani kirtan, katha and live Gurdwara channels. Tap a station to listen where it is shared.',
+  intro: 'Gurbani kirtan, katha, live Gurdwara channels and Punjabi radio. Tap a station to listen. Those marked Plays here play in this app; the others open the station’s own site.',
   sikhnetNote: 'Plays on the SikhNet website.',
   sikhnetDetail: 'Opens SikhNet radio',
   continue: 'Continue',
@@ -126,7 +137,7 @@ export function visibleGroups(a: AmritvelaParts, amritvelaOn: boolean): RadioGro
 
 // ---------- stations from the dashboard (content.radio) ----------
 // A row as the dashboard stores it (backend/listenseed.js RADIO_FIELDS).
-export type StationRow = { id?: unknown; name?: unknown; name_gurmukhi?: unknown; kind?: unknown; url?: unknown; note?: unknown; credit?: unknown; status?: unknown; opens?: unknown };
+export type StationRow = { id?: unknown; name?: unknown; name_gurmukhi?: unknown; kind?: unknown; url?: unknown; note?: unknown; credit?: unknown; status?: unknown; opens?: unknown; stream?: unknown; embed?: unknown };
 type GroupId = 'sgpc' | 'sikhnet' | 'gurdwara' | 'other' | 'amritvela';
 const KIND_GROUP: Record<string, GroupId> = {
   'Official Gurbani radio': 'sgpc', 'SikhNet channel': 'sikhnet', 'Live Gurdwara channel': 'gurdwara', Other: 'other', Amritvela: 'amritvela',
@@ -146,12 +157,15 @@ function stationRow(g: Exclude<GroupId, 'amritvela'>, r: StationRow): RadioRow {
   // SGPC's live kirtan is on sgpc.net and on SGPC's own YouTube channel (moved here from the Kirtan library).
   const youtube = g === 'sgpc' && /^https:\/\/(www\.)?youtube\.com\//i.test(str(r.url));
   const note = sikhnet ? TEXT.sikhnetNote : youtube ? TEXT.sgpcYoutubeNote : g === 'sgpc' ? TEXT.sgpcNote : TEXT.otherNote;
-  const opens = sikhnet ? TEXT.sikhnetDetail : youtube ? TEXT.sgpcYoutubeDetail : g === 'sgpc' ? TEXT.sgpcDetail : TEXT.otherDetail;
-  const detail = g === 'gurdwara' && place ? `${place} · ${opens}` : g === 'other' && str(r.credit) ? `${str(r.credit)} · ${opens}` : opens;
+  const stream = isHttps(str(r.stream)) ? str(r.stream) : '', embed = !stream && isHttps(str(r.embed)) ? str(r.embed) : '';
+  const opens = stream ? PLAY_TEXT.playsHere : embed ? PLAY_TEXT.embedHere
+    : sikhnet ? TEXT.sikhnetDetail : youtube ? TEXT.sgpcYoutubeDetail : g === 'sgpc' ? TEXT.sgpcDetail : g === 'other' ? PLAY_TEXT.opensSite : TEXT.otherDetail;
+  const detail = (g === 'gurdwara' || g === 'other') && place ? `${place} · ${opens}` : g === 'other' && str(r.credit) ? `${str(r.credit)} · ${opens}` : opens;
   const gm = str(r.name_gurmukhi);
   return {
     id: str(r.id) || `${g}-${slug(label)}`, label, detail, note, target: sikhnet ? 'sikhnet' : 'web', url: str(r.url),
-    ...(gm ? { gurmukhi: gm } : {}), accessibilityLabel: `${label}. ${note}`,
+    ...(gm ? { gurmukhi: gm } : {}), accessibilityLabel: `${label}. ${stream ? PLAY_TEXT.playsHere : embed ? PLAY_TEXT.embedHere : note}`,
+    ...(stream ? { stream } : {}), ...(embed ? { embed } : {}), ...(str(r.credit) ? { credit: str(r.credit) } : {}),
   };
 }
 
@@ -199,10 +213,25 @@ export function creditText(groups: RadioGroup[]): string {
   return `Radio is provided by ${list}. We are not affiliated with them.`;
 }
 
-// Where a tap goes. The Amritvela row goes straight to the in-app Amritvela screen (no note: the
-// person stays in this app). Other rows first show their note, then open the SikhNet website.
-export function rowAction(row: RadioRow, a: AmritvelaParts): { screen: string } | { note: string } {
-  return row.target === 'amritvela' ? { screen: a.href } : { note: row.note };
+// Where a tap goes. The Amritvela row goes straight to the in-app Amritvela screen (no note: the person stays in this
+// app). A row with an official stream plays it in the app's player bar; one with an official embed player shows it.
+// Other rows first show their note, then open the station's own site.
+export function rowAction(row: RadioRow, a: AmritvelaParts): { screen: string } | { play: ListenItem } | { embed: string } | { note: string } {
+  if (row.target === 'amritvela') return { screen: a.href };
+  const it = stationItem(row);
+  if (it) return { play: it };
+  if (row.embed) return { embed: row.embed };
+  return { note: row.note };
+}
+
+// A row with an official stream, as an item for the shared player (same key as the Listen tab's, so the two screens
+// show the same station as playing). page: the station's own site, for Open on site; report: for the failure count.
+export function stationItem(row: RadioRow): ListenItem | null {
+  if (!row.stream || !isHttps(row.stream) || !row.url) return null;
+  return {
+    key: `radio-stream:${row.id}`, id: row.id, kind: 'radio', title: row.label, artist: '', theme: '', note: row.gurmukhi || 'Live radio',
+    url: row.stream, license: '', page: row.url, credit: sourceLine(row.credit || ''), report: { list: 'radio', id: row.id },
+  };
 }
 
 // What to say when the browser does not open: the address to visit by hand.

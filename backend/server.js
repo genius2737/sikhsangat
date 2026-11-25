@@ -48,6 +48,7 @@ const artists = require('./artists');
 const tvsync = require('./tvsync');
 const babyNames = require('./names');
 const feedback = require('./feedback');
+const listenfail = require('./listenfail');
 const paathaudio = require('./paathaudio');
 const listen = require('./listenseed');
 const kirtanLib = require('./kirtanlibrary');
@@ -251,8 +252,9 @@ const SCHEMA = {
 const ORDERABLE = ['gurus', 'radio', 'kirtan', 'harmonium_exercises', 'harmonium_melodies', 'tv_lists', 'bani_audio'];
 // Collections the phone app never receives in /api/content (the TV app reads tv_lists on its own; names come paged from
 // /api/names; the calendar, a few hundred dated rows, comes from /api/events; the Kirtan library list, which grows with
-// the recorded collection, comes from /api/kirtan, and by raga and ragi from /api/kirtan-library).
-const NOT_IN_CONTENT = ['tv_lists', 'names', 'events', 'kirtan'];
+// the recorded collection, comes from /api/kirtan, and by raga and ragi from /api/kirtan-library; Radio stations, with
+// their official stream and embed player addresses, come from /api/radio, so /api/content stays under 150 KB).
+const NOT_IN_CONTENT = ['tv_lists', 'names', 'events', 'kirtan', 'radio'];
 // Which feature flag shows each collection in the app (the dashboard puts a status dot next to it).
 const COLLECTION_FEATURE = { sakhis: 'feat_sakhis', gurus: 'feat_gurus', radio: 'feat_listen', kirtan: 'feat_listen', events: 'feat_calendar', names: 'feat_names',
   learn_words: 'feat_games', learn_sentences: 'feat_games', learn_passages: 'feat_games',
@@ -305,7 +307,7 @@ const CONFIG_FIELDS = [
   { key: 'feat_accounts', label: 'Feature: Save my progress online (optional accounts)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_voice', label: 'Feature: Voice Tutor (lessons read aloud in Hindi)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_amritvela', label: 'Feature: Amritvela Trust (their YouTube channel, in the official YouTube player)', type: 'select', options: ['on', 'off'] },
-  { key: 'feat_radio', label: 'Feature: Radio (SikhNet, Gurdwara and SGPC channels, opened on their own websites)', type: 'select', options: ['on', 'off'] },
+  { key: 'feat_radio', label: 'Feature: Radio (SikhNet, Gurdwara, SGPC and other Sikh and Punjabi stations; official https streams play in the app, others open their own websites)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_vyakhya', label: 'Feature: Vyakhya (katha of each bani and Ang, linked from its source)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_feedback', label: 'Feature: Send feedback (granthi ji and reviewers suggest changes)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_kirtan_library', label: 'Feature: Kirtan library (recorded kirtan by raga and by ragi)', type: 'select', options: ['on', 'off'] },
@@ -682,6 +684,10 @@ const tvApi = tvsync.routes({ dataDir: DATA_DIR, send, body, clientIp, keepMs: p
 // Send feedback (backend/feedback.js): messages from the app, kept in DATA_DIR/feedback.json for the Feedback inbox.
 const feedbackApi = feedback.routes({ dataDir: DATA_DIR, send, body, clientIp, config: loadConfig });
 
+// In-app play failures (backend/listenfail.js, feat_radio): a count per Radio station and Kirtan library row whose
+// official stream or embed player failed to play in the app, shown beside the row in the dashboard. Counts only.
+const listenFailApi = listenfail.routes({ dataDir: DATA_DIR, send, body, clientIp, config: loadConfig, rows: (c) => load(c), isShown: listen.isShown, isHttps: listen.isHttps });
+
 // Ask Sangat Saathi (backend/ask.js, feat_ask_ai): retrieval from BaniDB and from the lists below, then a short answer
 // from the model named in ASK_AI_MODEL, using the server-side key ASK_AI_KEY. Only lists whose feature is on in the app
 // are searched, so every citation opens a screen the person can see. A thumbs down goes to the Feedback inbox.
@@ -746,6 +752,7 @@ const server = http.createServer(async (req, res) => {
     if (parts[1] === 'account') return await accountsApi.publicRoute(req, res, parts);
     if (parts[1] === 'tv') return await tvApi.publicRoute(req, res, parts);
     if (parts[1] === 'feedback') return await feedbackApi.publicRoute(req, res, parts);
+    if (parts[1] === 'listen') return await listenFailApi.publicRoute(req, res, parts);
     if (parts[1] === 'ask') return await askApi.publicRoute(req, res, parts);
     if (parts[1] === 'hukamnama') return hukamApi.publicRoute(req, res, parts, url);
     if (parts[1] === 'news') return await newsApi.publicRoute(req, res, parts);
@@ -760,7 +767,9 @@ const server = http.createServer(async (req, res) => {
       const entries = kirtanEntries({ withLibrary });
       return sendCached(req, res, { version: version(), ...kirtanLib.view(withLibrary ? kirtanLib.markKaraoke(entries, karaokeGrades()) : entries, q.opts) });
     }
-    if (req.method === 'GET' && parts[1] === 'events' && !parts[2]) return sendCached(req, res, publicRows('events')); // gzip and ETag: the app asks again on every version change
+    if (req.method === 'GET' && parts[1] === 'events' && !parts[2]) return sendCached(req, res, publicRows('events'));
+    // Radio stations (shown rows only, gzip and ETag): the app asks again on every content version change (src/listen/hooks.ts).
+    if (req.method === 'GET' && parts[1] === 'radio' && !parts[2]) return sendCached(req, res, publicRows('radio')); // gzip and ETag: the app asks again on every version change
     if (req.method === 'GET' && parts[1] === 'names' && !parts[2]) {
       const q = babyNames.parseQuery(url.searchParams);
       if (q.error) return send(res, 400, { error: q.error, field: q.field });
@@ -786,6 +795,7 @@ const server = http.createServer(async (req, res) => {
       if (parts[2] === 'accounts' && req.method === 'GET') return send(res, 200, accountsApi.counts());
       if (parts[2] === 'tv-codes') return tvApi.adminRoute(req, res, parts);
       if (parts[2] === 'feedback') return await feedbackApi.adminRoute(req, res, parts, url);
+      if (parts[2] === 'listen-failures') return await listenFailApi.adminRoute(req, res, parts);
       if (parts[2] === 'ask') return await askApi.adminRoute(req, res, parts);
       if (parts[2] === 'hukamnama') return await hukamApi.adminRoute(req, res, parts);
       if (parts[2] === 'news') return await newsApi.adminRoute(req, res, parts);

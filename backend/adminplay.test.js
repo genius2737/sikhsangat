@@ -88,20 +88,25 @@ i = P.playInfo('bani_audio', { id: 'b', title: 'Japji Sahib', artist: 'Chardikal
 ok(i.mode === 'audio' && i.src === 'https://media.example/play/5404' && i.open === 'https://play.example/track/japji', 'Paath audio: the track page\'s own audio address streams in the bar');
 ok(P.playInfo('kirtan', { id: 'k', title: 'T', opens: 'official page', url: 'https://kirtan.example/', stream: 'https://kirtan.example/a.mp3' }).mode === 'audio', 'Kirtan library: a stream plays in the bar too');
 
-// ---------- the starter lists: every stream comes with where it was published, and never reaches the app ----------
+// ---------- the starter lists: every stream comes with where it was published; the app gets https ones only ----------
 const LS = require('./listenseed');
 const PA = require('./paathaudio');
 const radioSeed = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'src', 'data', 'seed', 'radio.json'), 'utf8'));
 const baniSeed = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'src', 'data', 'seed', 'bani_audio.json'), 'utf8'));
 ok(LS.problems(radioSeed, 'radio').length === 0, `radio starter list has no problems ${JSON.stringify(LS.problems(radioSeed, 'radio').slice(0, 3))}`);
 const withStream = radioSeed.filter((r) => r.stream);
-ok(withStream.length === 44 && withStream.every((r) => /^https:\/\//.test(r.stream) && /^Published by /.test(r.streamFrom)), 'radio: 44 stations have an official stream with where it is published');
-ok(withStream.every((r) => (r.kind === 'Official Gurbani radio' ? /^https:\/\/live\.sgpc\.net:\d+\/;$/ : /^https:\/\/radio\.sikhnet\.com\/proxy\//).test(r.stream)),
+ok(withStream.length === 50 && withStream.every((r) => /^https:\/\//.test(r.stream) && /^Published by /.test(r.streamFrom)), 'radio: 50 stations have an official https stream with where it is published');
+ok(withStream.filter((r) => r.kind !== 'Other').every((r) => (r.kind === 'Official Gurbani radio' ? /^https:\/\/live\.sgpc\.net:\d+\/;$/ : /^https:\/\/radio\.sikhnet\.com\/proxy\//).test(r.stream)),
   'radio: SikhNet streams are on radio.sikhnet.com, SGPC streams on live.sgpc.net (the sources\' own servers)');
+ok(radioSeed.filter((r) => r.embed).length === 2 && radioSeed.filter((r) => r.embed).every((r) => /^https:\/\//.test(r.embed) && /framing allowed/.test(r.embedFrom) && !r.stream), 'radio: 2 stations have an official embed player that allows framing, with where it is published');
 const where = radioSeed.map((r) => P.playWhere(P.playInfo('radio', r, { secure: true })));
-ok(where.filter((w) => w === 'bar').length === 45 && where.filter((w) => w === 'official').length === 1 && !where.includes('none'),
-  'radio: 45 of 46 play in the bar (44 streams and the Amritvela embed), the SGPC YouTube channel opens its official page, none without a link');
-ok(LS.publicView(radioSeed, 'radio').every((r) => !('stream' in r) && !('streamFrom' in r)), 'the app never gets a stream address');
+ok(where.filter((w) => w === 'bar').length === 51 && where.filter((w) => w === 'official').length === 11 && !where.includes('none'),
+  'radio: 51 of 62 play in the bar (50 streams and the Amritvela embed), 11 open their official page, none without a link');
+const pub = LS.publicView(radioSeed, 'radio');
+ok(pub.filter((r) => r.stream).length === 49 && pub.every((r) => !('streamFrom' in r) && !('embedFrom' in r) && !('checked' in r)), 'the app gets the shown rows\' https streams, never where they were published or the link check');
+ok(LS.publicView([{ id: 'h', name: 'H', url: 'https://example.org/', opens: 'official page', stream: 'http://example.org/live', embed: 'http://example.org/player' }], 'radio').every((r) => !('stream' in r) && !('embed' in r)), 'an http stream or embed player stays in the dashboard');
+ok(LS.problems([{ ...radioSeed.find((r) => r.embed), embedFrom: '' }], 'radio').some((x) => /framing is allowed/.test(x)), 'an embed player without where it is published is refused');
+ok(LS.problems([{ ...radioSeed.find((r) => r.embed), stream: 'https://example.org/s', streamFrom: 'x' }], 'radio').some((x) => /not both/.test(x)), 'a row has a stream or an embed player, not both');
 ok(baniSeed.filter((r) => r.stream).length === 5 && PA.publicView(baniSeed.map((r) => ({ ...r, permission: 'approved' }))).every((r) => !('stream' in r)), 'Paath audio: 5 track pages publish their audio; the app never gets it');
 ok(LS.problems([{ ...radioSeed[0], streamFrom: '' }], 'radio').some((x) => /where it is published/.test(x)), 'a stream without where it is published is refused');
 ok(LS.problems([{ ...radioSeed[0], stream: radioSeed[0].url }], 'radio').some((x) => /must not be the page link/.test(x)), 'a stream equal to the page link is refused');

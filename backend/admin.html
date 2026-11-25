@@ -466,7 +466,7 @@ const FEATURE_INFO = {
   feat_accounts: 'Save my progress online: optional accounts (a username or email and a password) that carry Learn Harmonium and Learn Punjabi progress to a new phone. The app works fully without one. No email is sent, the Family Tree is never synced, and this dashboard sees only counts. Switched off: no new sign-ups or saving, but people can still download or delete their data.',
   feat_voice: 'Voice Tutor: reads each step of Learn Harmonium (Start here) and Learn Punjabi aloud with the phone\'s own free voice, in Hindi first or Indian English, with the words on screen. Nothing is downloaded or stored on the server. Gurbani and sacred words are never read aloud. Switch on after a native Hindi speaker has checked the Hindi script (src/voice/scripts.ts) and it has been tested on a real phone.',
   feat_amritvela: 'Amritvela Trust: watch the trust\'s own YouTube channel (AMRITVELA TRUST LIVE) inside the app, in YouTube\'s official embedded player only. A Watch button loads it; it shows the live stream when there is one, otherwise the channel\'s latest videos, and says which. Nothing autoplays, and nothing is scraped, downloaded, stored or proxied. Open on YouTube and a small link to the trust\'s own Amritvela app stay. The owner is obtaining Amritvela Trust\'s permission: switch on once it is in writing (see docs/AUDIT-FOLLOWUP.md).',
-  feat_radio: 'Radio: the stations in the Radio stations list, in groups (SGPC Gurbani radio, SikhNet channels, Live Gurdwara channels, Amritvela); hidden and needs-review rows are left out, and while the list has none of a SikhNet kind the built-in names show. A tap shows a short note, then opens the station\'s own page (SikhNet or SGPC) in the phone browser. The Amritvela row opens the in-app Amritvela screen instead, where the trust\'s YouTube channel plays in YouTube\'s official player (that row also needs feat_amritvela). Radio itself uses no stream address; nothing is streamed, embedded, proxied or stored on it. Before any in-app playback, get written permission and official stream addresses from SikhNet (see docs/AUDIT-FOLLOWUP.md).',
+  feat_radio: 'Radio: the stations in the Radio stations list, in groups (SGPC Gurbani radio, SikhNet channels, Live Gurdwara channels, more stations, Amritvela); hidden and needs-review rows are left out, and while the list has none of a SikhNet kind the built-in names show. With Radio on, a station with an official https stream (the address its own page publishes) plays inside the app, on the Radio screen and on Listen > Radio and Kirtan: the app\'s player bar keeps playing across screens, with the station name, a Source credit and Open on site. The phone or browser connects straight to the broadcaster; nothing is downloaded, recorded, stored or proxied by our server. A station with no stream but an official embed player that allows framing shows that player in a frame; any other station keeps opening its own site, labelled Opens official site. Nothing plays until the listener taps it. If a stream fails, the app says so plainly with Open on site, and the failure is counted beside the row in Radio stations. The Amritvela row opens the in-app Amritvela screen (that row also needs feat_amritvela). The permission note on every starter row still says owner to ask (see docs/RADIO.md).',
   feat_vyakhya: "Vyakhya: on every Nitnem bani and in the Guru Granth Sahib reader, a choice of Path only or Path with vyakhya (hear the bani, then its katha, one after the other). Audio katha comes first: a direct audio link streams in the app's own player (speaker picker, play next, resume, sleep timer); a page link opens the source's own player. Written vyakhya is only a small link to the source's own page for that Ang. A Vyakhya screen in More lists every bani and Ang range. Speaker and source are named on every item. Links only: no meanings of our own, no copied text, no audio downloaded, stored or proxied, nothing autoplays. The owner is asking each source for permission (see Vyakhya: sources and docs/AUDIT-FOLLOWUP.md); switch on once a granthi has checked the links.",
   feat_paath_audio: 'Paath audio: on every bani, Listen opens the official player or page (SikhNet, Amritvela Trust, official channels) with the reciter and source named, and a Paath audio screen in More lists them in the same folders as the banis. Karaoke: where a Library recording has graded A or B word timings the existing word highlight is used; everywhere else Follow along moves a line highlight at a speed you choose (no audio needed), or by a recording\'s own line times started together with its player. Links only: no audio is downloaded, stored or proxied. Only rows approved in Paath audio show.',
   feat_feedback: 'Send feedback: a Send feedback item in More and a small link on each main screen, for granthi ji and reviewers to suggest changes. A category (Gurbani or text mistake, Kirtan or audio problem, Translation or meaning, Bug, Idea), a message of up to 1000 characters and an optional name or contact. The app adds only the screen, the app version and the phone language: no device identifiers, location or account details, and the internet address is not stored. Plain text only, rate limited. Read it in the Feedback inbox.',
@@ -803,6 +803,30 @@ const playCountLine = (c) => {
 };
 const noLink = (kind, r) => AP.playWhere(AP.playInfo(kind, r, playOpts())) === 'none';
 
+// ---------- In the app (feat_radio): how each Radio or Kirtan row plays there, and how often it failed ----------
+// Same rule as the app (src/listen/logic.ts linkPlay): an https stream plays in the app's player bar, else an https
+// embed player shows in a frame, else the row opens the official site. Failures are counted by backend/listenfail.js.
+const IN_APP_LISTS = new Set(['radio', 'kirtan']);
+let appFails = {};
+const httpsUrl = (u) => /^https:\/\/\S+$/i.test(String(u || '').trim());
+function inAppHow(r) {
+  if (String(r.opens || '') !== 'official page') return '';
+  if (String(r.kind || '') === 'Amritvela') return 'opens the Amritvela screen';
+  if (httpsUrl(r.stream)) return 'plays in the app player bar';
+  if (httpsUrl(r.embed)) return 'official player in a frame';
+  return r.stream ? 'opens official site (its stream is not https)' : 'opens official site';
+}
+const inAppLine = (k, r) => {
+  const how = inAppHow(r); if (!how) return '';
+  const f = (appFails[k] || {})[r.id];
+  const fails = f && f.count ? ` &middot; <span class="bad">failed in the app ${Number(f.count).toLocaleString()} time${f.count === 1 ? '' : 's'}</span>, last ${esc(String(f.last || '').slice(0, 10))} <button type="button" class="sm" data-clearfail="${esc(r.id)}" aria-label="Clear the failure count of ${esc(r.name || r.title || r.id)}">Clear</button>` : '';
+  return `<div class="lcheck hint" data-inapp="${esc(r.id)}">In the app (Radio on): ${esc(how)}${fails}</div>`;
+};
+async function clearFail(id) {
+  try { await api('DELETE', `/admin/listen-failures/${current}/${encodeURIComponent(id)}`); if (appFails[current]) delete appFails[current][id]; renderTable(); afterSave('Failure count cleared'); }
+  catch (e) { toastErr(e); }
+}
+
 // ---------- Check link: the HTTP result of each row's links (backend/linkcheck.js; headers only, nothing kept) ----------
 // Results stay in this page (by row) until it is reloaded; nothing is saved. A row's links: the stream or audio address
 // Play uses, and the official page.
@@ -813,6 +837,7 @@ function rowLinks(kind, row) {
   if (kind === 'library') { add('Audio', row.url); add('Page', row.page); return out; }
   if (kind === 'amritvela') { add('Embed', info.embed); add('Channel', info.open); return out; }
   add(row.stream ? 'Stream' : 'Link', row.stream || (kind === 'vyakhya' ? info.open || row.url : row.url));
+  if (row.embed) add('Embed', row.embed);
   add('Page', row.url);
   return out;
 }
@@ -1348,6 +1373,8 @@ async function showList(k) {
   // Private collections (Vyakhya sources: permission notes) are listed in full from the admin API only.
   // Baby names and calendar events (adminList) too: the public /api/names is paged and /api/events may be cached.
   try { view.rows = await api('GET', listUrl(k)); } catch (e) { return toastErr(e); }
+  // Radio stations and Kirtan library: how often each row failed to play in the app (backend/listenfail.js).
+  if (IN_APP_LISTS.has(k)) { try { appFails = await api('GET', '/admin/listen-failures'); } catch { appFails = {}; } }
   const flag = schema.collectionFeature[k];
   const orderable = schema.orderable.includes(k);
   $('#main').innerHTML = `
@@ -1882,7 +1909,7 @@ function renderTable(flashId) {
         <button class="icon" data-up="${esc(r.id)}" aria-label="Move ${esc(r[cols[0].key])} up" ${canMove && i > 0 ? '' : 'disabled'}>↑</button>
         <button class="icon" data-down="${esc(r.id)}" aria-label="Move ${esc(r[cols[0].key])} down" ${canMove && i < n - 1 ? '' : 'disabled'}>↓</button></div></td>` : ''}
       ${cols.map((c) => `<td><div class="cell" title="${esc(r[c.key])}">${esc(r[c.key]) || '<span class="hint">—</span>'}</div></td>`).join('')}
-      <td class="act"><div class="wrap">${k === 'bani_audio' ? approveBtn(r) : ''}${pk ? playBtn(pk, r, infos.get(r.id)) || noPlayBadge(infos.get(r.id)) : ''}<button class="sm" data-pv="${esc(r.id)}" aria-label="Preview ${esc(r[cols[0].key])}">Preview</button>${pk ? checkBtn(pk, r) : ''}<button class="sm" data-e="${esc(r.id)}">Edit</button><button class="sm danger" data-d="${esc(r.id)}">Delete</button></div>${pk && CHECKABLE.has(pk) ? checkLine(pk, r) : ''}</td></tr>`).join('')
+      <td class="act"><div class="wrap">${k === 'bani_audio' ? approveBtn(r) : ''}${pk ? playBtn(pk, r, infos.get(r.id)) || noPlayBadge(infos.get(r.id)) : ''}<button class="sm" data-pv="${esc(r.id)}" aria-label="Preview ${esc(r[cols[0].key])}">Preview</button>${pk ? checkBtn(pk, r) : ''}<button class="sm" data-e="${esc(r.id)}">Edit</button><button class="sm danger" data-d="${esc(r.id)}">Delete</button></div>${pk && CHECKABLE.has(pk) ? checkLine(pk, r) : ''}${IN_APP_LISTS.has(k) ? inAppLine(k, r) : ''}</td></tr>`).join('')
       : `<tr><td colspan="${cols.length + (orderable ? 2 : 1)}"><div class="empty">${view.noAudio && !view.q.trim() ? 'Every item here has something to play.' : `No items match${view.q.trim() ? ` “${esc(view.q)}”` : ' these filters'}.`}</div></td></tr>`}
     </tbody></table>${all.length > rows.length ? `<div style="padding:12px;text-align:center"><button id="more">Show ${Math.min(PAGE_ROWS, all.length - rows.length)} more (${all.length - rows.length} not shown)</button></div>` : ''}`;
   const more = $('#more'); if (more) more.onclick = () => { view.shown += PAGE_ROWS; renderTable(); };
@@ -1900,6 +1927,7 @@ function renderTable(flashId) {
   $$('#tbl [data-pv]').forEach((b) => b.onclick = () => openPreview(k, view.rows.find((r) => r.id === b.dataset.pv)));
   $$('[data-d]').forEach((b) => b.onclick = () => removeRow(b.dataset.d));
   $$('#tbl [data-approve]').forEach((b) => b.onclick = () => toggleApprove(b.dataset.approve));
+  $$('#tbl [data-clearfail]').forEach((b) => b.onclick = () => clearFail(b.dataset.clearfail));
   $$('[data-up]').forEach((b) => b.onclick = () => move(b.dataset.up, -1));
   $$('[data-down]').forEach((b) => b.onclick = () => move(b.dataset.down, 1));
 }

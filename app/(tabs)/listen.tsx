@@ -8,8 +8,9 @@ import { useContent } from '@/content';
 import { useListen } from '@/listen/PlayerProvider';
 import { useListenItems } from '@/listen/hooks';
 import NowPlaying from '@/listen/NowPlaying';
+import EmbedCard, { type EmbedStation } from '@/listen/EmbedCard';
 import { FeedbackLink } from '@/feedback/FeedbackLink';
-import { ALL, facet, filterKirtan, linkHost, linkSubtitle, phaseLabel, subtitle, type ListenItem, type ListenKind, type ListenLink } from '@/listen/logic';
+import { ALL, facet, filterKirtan, linkHost, linkPlay, linkSubtitle, linkToItem, PLAY_TEXT, phaseLabel, subtitle, type ListenItem, type ListenKind, type ListenLink } from '@/listen/logic';
 
 const SEGMENTS: { key: ListenKind; label: string; icon: 'radio' | 'musical-notes' }[] = [
   { key: 'radio', label: 'Radio', icon: 'radio' },
@@ -20,13 +21,21 @@ export default function Listen() {
   const t = useTheme();
   const { radio, kirtan, radioLinks, kirtanLinks } = useListenItems();
   const { on } = useContent();
-  const { item: current, phase, saved, play, toggle, setTab } = useListen();
+  const { item: current, phase, saved, play, toggle, pause, setTab } = useListen();
+  // Radio (feat_radio) on: official https streams play here, official embed players show in a frame (linkPlay).
+  const radioOn = on('radio');
+  const [embedFor, setEmbedFor] = useState<EmbedStation | null>(null);
   // First visit: whichever segment has content. After that, the last one chosen.
   const [tab, setLocalTab] = useState<ListenKind>(() => saved.tab ?? (radio.length || radioLinks.length || !(kirtan.length || kirtanLinks.length) ? 'radio' : 'kirtan'));
   // Rows set to open the official page: the source's own page in the browser (the Amritvela row: the in-app screen).
   const [linkFailed, setLinkFailed] = useState<string | null>(null);
   const openLink = async (l: ListenLink) => {
     setLinkFailed(null);
+    const how = linkPlay(l, radioOn);
+    const it = how === 'stream' ? linkToItem(l) : null;
+    if (it) { setEmbedFor(null); return current?.key === it.key ? toggle() : play(it); }
+    // The station's own player in a frame: our player bar pauses, so two sounds never play at once.
+    if (how === 'embed') { pause(); return setEmbedFor({ list: l.kind, id: l.id, title: l.title, credit: l.credit, embed: l.embed, url: l.url }); }
     if (l.amritvela && on('amritvela')) return router.push('/amritvela' as never);
     try { await Linking.openURL(l.url); } catch { setLinkFailed(`The browser could not be opened on this device. You can visit ${linkHost(l.url)} yourself.`); }
   };
@@ -76,20 +85,32 @@ export default function Listen() {
   const links = tab === 'radio' ? radioLinks : kirtanLinks;
 
   // A link to the source's own page or player: no play button, it opens there (credit on the line below the name).
-  const linkRow = (l: ListenLink) => (
-    <ListItem
-      key={l.key}
-      icon={l.kind === 'radio' ? 'radio-outline' : 'musical-notes-outline'}
-      label={l.title}
-      detail={[l.gurmukhi, linkSubtitle(l)].filter(Boolean).join(' · ')}
-      onPress={() => openLink(l)}
-      right={<Ionicons name={l.amritvela && on('amritvela') ? 'chevron-forward' : 'open-outline'} size={20} color={t.sub} accessibilityLabel="Opens the source's own page" />}
-    />
-  );
+  // With Radio on, a link with an official stream plays here (play button and state), one with an official embed
+  // player opens it above the list; the rest open their own site.
+  const linkRow = (l: ListenLink) => {
+    const how = linkPlay(l, radioOn);
+    const it = how === 'stream' ? linkToItem(l) : null;
+    const isCurrent = !!it && current?.key === it.key;
+    const active = isCurrent && phase !== 'paused' && phase !== 'error';
+    const state = isCurrent ? (phase === 'error' ? "Couldn't play" : phaseLabel[phase]) : '';
+    const icon = how === 'stream' ? (active ? 'pause-circle' : 'play-circle') : how === 'embed' ? 'radio-outline' : how === 'amritvela' && on('amritvela') ? 'chevron-forward' : 'open-outline';
+    const a11y = how === 'stream' ? (active ? 'Pause' : 'Play') : how === 'embed' ? PLAY_TEXT.embedHere : "Opens the source's own page";
+    return (
+      <ListItem
+        key={l.key}
+        icon={l.kind === 'radio' ? 'radio-outline' : 'musical-notes-outline'}
+        label={l.title}
+        detail={[state, l.gurmukhi, linkSubtitle(l, radioOn)].filter(Boolean).join(' · ')}
+        onPress={() => openLink(l)}
+        right={<Ionicons name={icon} size={how === 'stream' ? 32 : 20} color={isCurrent ? t.icon : t.sub} accessibilityLabel={a11y} />}
+      />
+    );
+  };
 
   return (
     <Screen>
       <NowPlaying />
+      {embedFor ? <EmbedCard key={embedFor.id} station={embedFor} onClose={() => setEmbedFor(null)} /> : null}
 
       <View accessibilityRole="tablist" style={{ flexDirection: 'row', backgroundColor: t.card, borderColor: t.line, borderWidth: 1, borderRadius: radius.pill, padding: 4, marginBottom: 16 }}>
         {SEGMENTS.map((s) => {
@@ -158,14 +179,14 @@ export default function Listen() {
       )}
       {links.length ? (
         <>
-          <SectionTitle title={tab === 'radio' ? 'Stations on their own sites' : 'Kirtan on official sites'} />
+          <SectionTitle title={tab === 'radio' ? (radioOn ? 'Stations from their broadcasters' : 'Stations on their own sites') : 'Kirtan on official sites'} />
           {linkFailed ? (
             <Card tone="sand" style={{ marginBottom: 12 }}>
               <Text accessibilityLiveRegion="polite" style={[type.body, { color: t.ink }]}>{linkFailed}</Text>
             </Card>
           ) : null}
           <ListGroup>{links.map(linkRow)}</ListGroup>
-          <Text style={[type.small, { color: t.sub, marginTop: 8 }]}>These open on the source&apos;s own website or player. Each is provided by the source named under it. We are not affiliated with them.</Text>
+          <Text style={[type.small, { color: t.sub, marginTop: 8 }]}>{radioOn ? 'Those marked Plays here play in this app, straight from the broadcaster. The others open the source’s own website or player.' : 'These open on the source’s own website or player.'} Each is provided by the source named under it. We are not affiliated with them.</Text>
         </>
       ) : null}
       <FeedbackLink screen="listen" />

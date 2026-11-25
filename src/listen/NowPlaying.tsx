@@ -9,7 +9,7 @@ import { useNow } from './hooks';
 import SeekBar from './SeekBar';
 import SyncedText from '@/library/SyncedText';
 import KirtanLines from '@/library/KirtanLines';
-import { SLEEP_MINUTES, formatRemaining, friendlyError, isRecording, phaseLabel, subtitle } from './logic';
+import { PLAY_TEXT, SLEEP_MINUTES, formatRemaining, friendlyError, isRecording, phaseLabel, subtitle } from './logic';
 
 
 export default function NowPlaying() {
@@ -23,6 +23,8 @@ export default function NowPlaying() {
   const sleepLeft = sleepEndsAt != null ? sleepEndsAt - now : 0;
   const queued = hasNext || hasPrev;
   const small = queued ? MIN_TOUCH : MIN_TOUCH + 4;
+  // A station's official stream (Radio stations, Kirtan library rows on feat_radio): credit line and Open on site.
+  const station = !!item.report && !!item.page;
 
   const round = (icon: React.ComponentProps<typeof Ionicons>['name'], label: string, onPress: () => void, big?: boolean, disabled?: boolean) => (
     <Pressable
@@ -60,7 +62,7 @@ export default function NowPlaying() {
         {phase === 'error' ? (
           <View style={{ gap: 6 }}>
             <Text style={[type.bodyStrong, { color: t.accent }]}>{phaseLabel.error}</Text>
-            <Text style={[type.body, { color: t.onNavy }]}>{friendlyError(error, item.kind)}</Text>
+            <Text style={[type.body, { color: t.onNavy }]}>{station ? PLAY_TEXT.failed : friendlyError(error, item.kind)}</Text>
             {error && error !== 'timeout' ? <Text style={[type.small, { color: t.onNavySub }]} numberOfLines={2}>Details: {error}</Text> : null}
           </View>
         ) : (
@@ -81,8 +83,19 @@ export default function NowPlaying() {
         {queued ? round('play-skip-forward', 'Next track', next, false, !hasNext) : null}
       </View>
       {phase === 'error' || stalled ? <Button title="Try again" tone="ghost" icon="refresh" onPress={retry} style={{ marginTop: 16 }} /> : null}
-      {phase === 'error' && item.page ? <Button title="Open original page" tone="ghost" icon="open-outline" onPress={() => Linking.openURL(item.page!).catch(() => {})} style={{ marginTop: 8 }} /> : null}
+      {phase === 'error' && item.page && !station ? <Button title="Open original page" tone="ghost" icon="open-outline" onPress={() => Linking.openURL(item.page!).catch(() => {})} style={{ marginTop: 8 }} /> : null}
       {(item.kind === 'library' || item.kind === 'vyakhya') && item.credit ? <Text style={[type.small, { color: t.onNavySub, marginTop: 12 }]}>{item.credit}</Text> : null}
+      {station ? (
+        // An official station stream: the credit, and the station's own site (always offered, small, beside the credit).
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 12 }}>
+          <Text style={[type.small, { color: t.onNavySub, flex: 1 }]}>{item.credit}</Text>
+          <Pressable onPress={() => Linking.openURL(item.page!).catch(() => {})} accessibilityRole="link" accessibilityLabel={`${PLAY_TEXT.openOnSite}: ${item.title}`}
+            style={{ minHeight: MIN_TOUCH, flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 12, borderRadius: 999, borderWidth: 1, borderColor: t.onNavySub }}>
+            <Ionicons name="open-outline" size={16} color={t.onNavy} />
+            <Text style={[type.label, { color: t.onNavy }]}>{PLAY_TEXT.openOnSite}</Text>
+          </Pressable>
+        </View>
+      ) : null}
       {item.kind === 'library' ? <SyncedText /> : null}
       {item.kind === 'library' ? <KirtanLines /> : null}
 

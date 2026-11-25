@@ -6,9 +6,10 @@ The dashboard lists **Radio stations** and **Kirtan library** used to show 0 ite
 
 Every starter row is a link to the source's **own page or official player** (`opens: official page`), with the source named in `credit`. Sangat Saathi is a mediator:
 
-- No audio is downloaded, stored, copied or proxied by our server. The app opens the page in the phone's browser; the dashboard's Play / Preview opens the same page (or, for the Amritvela row, YouTube's official embed, as the Amritvela screen does).
-- The app takes no stream address from these pages. A row may be switched to `in-app player` only for a direct stream the owner has **written permission** to play.
-- The dashboard is different. Where a source's own official page publishes its stream (the address its own player plays), the row keeps that address in the dashboard-only field `stream`, and `streamFrom` says where and when it was published. The dashboard's Play streams it in the player bar, browser to source, so the owner can listen and check it. It is never sent to the app, never guessed, and never taken from another app (see "Official stream addresses" below).
+- No audio is downloaded, stored, copied or proxied by our server. The listener's phone or browser connects straight to the broadcaster.
+- Where a source's own official page publishes its stream (the address its own player plays), the row keeps that address in `stream`, and `streamFrom` says where and when it was published. The dashboard's Play streams it in the player bar so the owner can listen and check it. With **Radio switched on** (`feat_radio`), the app plays an **https** stream in its own player bar too (`docs/RADIO.md`). An http stream stays in the dashboard. A stream address is never guessed and never taken from another app (see "Official stream addresses" below).
+- Where a source has no stream but its page shows an official **embed player** that the broadcaster allows to be framed (no `X-Frame-Options` or `frame-ancestors` refusal), the row keeps its address in `embed`, and `embedFrom` says where it is and that framing is allowed. With Radio on, the app shows that player in a frame and the listener presses its play button. A row has a stream or an embed, never both.
+- Any other row opens the source's page in the browser, and the app labels it **Opens official site**. A row may be switched to `in-app player` (a licensed stream with full fields) only with the owner's **written permission**.
 - The permission note (`license`) on every starter row says **owner to ask**. The owner replaces it with who gave permission and when (for example "Written permission from SikhNet, 2026-12").
 
 ## Fields
@@ -24,16 +25,18 @@ Every starter row is a link to the source's **own page or official player** (`op
 | `opens` | `official page` or `in-app player` (blank means in-app player, as rows added before this change) |
 | `license` | Permission note: `owner to ask` until permission is in writing |
 | `checked`, `checkedOn` | The last link check: `HTTP 200` and the date |
-| `stream` | Dashboard only: the official stream address the row's own page publishes (blank when it publishes none) |
+| `stream` | The official stream address the row's own page publishes (blank when it publishes none). The app gets it only when it is https, and plays it only while Radio is on |
 | `streamFrom` | Dashboard only: where `stream` is published and when, e.g. "Published by play.sikhnet.com/radio/mixed (the channel's own player), 2026-11-26" |
+| `embed` | The official embed player address (https), only where the broadcaster allows framing and there is no stream |
+| `embedFrom` | Dashboard only: where `embed` is published, that framing is allowed, and the date |
 
 ## Link check
 
 `npm run check:listen-links` sends one plain HTTP GET to every link (redirects followed, the body is not read) and writes `checked` and `checkedOn`. Add `-- --data` to check the dashboard's own lists on a server, and `radio` or `kirtan` to check one list. A dead link (no answer, or HTTP 400 or more) is set to **needs review**, which keeps it out of the app. It is never deleted. A live link keeps the status it had, so a row the owner hid stays hidden.
 
-**Checked on 2026-11-20: all 56 links answered HTTP 200** (46 stations, 10 kirtan sources).
+**Checked on 2026-11-20: all 56 links answered HTTP 200** (46 stations, 10 kirtan sources). The 16 stations added on 2026-11-26 were checked that day (see "More stations" below).
 
-## Radio stations (46)
+## Radio stations (62)
 
 ### SGPC Gurbani radio (4): Official Gurbani radio
 
@@ -103,6 +106,31 @@ Credit: SikhNet Radio (play.sikhnet.com). These are the Live Gurdwaras channels 
 
 - Amritvela live kirtan: https://www.youtube.com/@amritvelatrustlive. Credit: Amritvela Trust (YouTube: AMRITVELA TRUST LIVE). It is the same channel as the Amritvela screen (`docs/AMRITVELA.md`). In the app the row opens that screen, where YouTube's official player plays it. Hiding this row hides the Amritvela group on the Radio screen.
 
+### More stations (16): Other
+
+Added on 2026-11-26 (`feature/radio-inapp-play`). Candidates came from a web search for popular, active Sikh and Punjabi radio. Each was kept only after its **own official site** was fetched (with curl for the page source, and WebFetch for the shown text) and the stream or player was found on that site. Directory and aggregator listings (TuneIn, Streema, onlineradiobox, sikhreligion.net, worldgurbaniradio.com) were used only to find names, never as a source for an address. The ids are stable (`other-…`), so `npm run seed:radio` adds them once.
+
+| Station | Official page | In the app | Address and where it is published |
+| --- | --- | --- | --- |
+| Sikh Radio | sikhradio.com | plays here, but the row starts in **needs review** | `https://sikhradio.com/radio` (its own player's `streamUrl`; audio/mpeg). Node's link check refuses the site's incomplete certificate chain, and phones may too, so the owner should check it before showing it |
+| My Punjabi Radio: Gurbani Radio | mypunjabiradio.com | plays here | `https://radio.mypunjabiradio.com/listen/gurbani_radio/radio.mp3` (in the page source; HTTP 206 audio/mpeg) |
+| My Punjabi Radio: Nitnem Radio | mypunjabiradio.com | plays here | `https://radio.mypunjabiradio.com/listen/nitnem_radio/radio.mp3` (in the page source). The page link is `mypunjabiradio.com/#nitnem`, so the two rows are two links |
+| Harman Radio (Australia) | harmanradio.com | plays here | `https://stream.harmanradio.com/main_48.mp3` (in the site's own player script; HTTP 200 audio/mpeg) |
+| Radio India (Surrey, BC) | radioindia.ca | plays here | `https://video1.getstreamhosting.com:8078/xstream` (its Live Now link, confirmed by WebFetch) |
+| Punjabi Radio USA (San Jose) | punjabiradiousa.com | plays here | `https://s5.voscast.com:9281/stream` (its own `<audio>` player; the number after `?` is a cache-buster and is left out) |
+| Panjab Radio (UK) | panjabradio.co.uk/listen-live | official player here | embed `https://lunar.citrus3.com:2020/AudioPlayer/panjabgermany?mount=/stream`, the player frame on the Listen Live page (no framing refusal) |
+| Gurbani Kirtan 24/7 (Brampton) | gurbanikirtan247.com | official player here | embed `https://tunein.com/embed/player/s239511/`, the frame of the site's own radio-player page (no framing refusal) |
+| Amrit Bani Radio (UK) | amritbani.com | opens official site | Its stream is plain http, and the site says live programmes are coming back online soon |
+| Desi Radio (Southall) | desiradio.org.uk/listen-now | opens official site | Its "Go Direct" stream is plain http |
+| AKJ.Org Radio | akj.org/liveradio.php | opens official site; the row starts in **needs review** | Its stream is plain http. Node's link check got a connection reset (curl answered HTTP 200) |
+| Baani.Net Kirtan Radio | radio.baani.net | opens official site | Its stream is plain http |
+| Live Audio Kirtan, Gurdwara Bangla Sahib (DSGMC) | dsgmc.in | opens official site | The DSGMC page has the times (2:00 to 9:30 am and 4:00 to 9:30 pm IST) and an http stream |
+| Takhat Sachkhand Sri Hazur Sahib live | the YouTube channel linked from hazursahib.com | opens official site | YouTube |
+| Sikh Channel (UK TV) | sikhchannel.tv | opens official site | Television. No audio stream is published |
+| RED FM Canada (CKYE 93.1, Vancouver) | redfm.ca | opens official site | No stream address in its page |
+
+**Checked and left out:** Sher-E-Punjab Radio (sherepunjab.com is a "coming soon" placeholder, so the official site could not be confirmed), Spice Radio (spiceradio.ca is a Toronto hit-music station and its stream link answers with an account error), DSGMC Gurdwara Sis Ganj Sahib live audio (the page says "Coming Soon"), Akashvani Punjabi (an HLS-only general broadcaster, not a Sikh station), Sabras Radio and Radio XL (general Asian stations), and XL Gurbani Radio, Sukh Sagar Radio, Simran FM and SinghStation (no official site answered). Akaal Channel and Sangat TV publish no radio stream.
+
 ## Kirtan library (10)
 
 Recordings and archives only, never live feeds (the dashboard refuses those). Each row names its ragi or jatha and its source. The full table, and how the raga is worked out, is in `docs/KIRTAN-LIBRARY.md`.
@@ -112,11 +140,11 @@ Recordings and archives only, never live feeds (the dashboard refuses those). Ea
 
 ## Where they show
 
-- **Radio screen** (`feat_radio`, `src/radio/logic.ts` `stationGroups`): SGPC Gurbani radio, SikhNet channels, Live Gurdwara channels, then Amritvela. Each station shows once (the same link or the same name counts as the same station), with its Gurmukhi name where there is one. A tap shows a short note, then opens the station's own page. If the dashboard has no rows of a SikhNet or Gurdwara kind at all, the screen falls back to its built-in names. If the owner hid every row of a kind, that group stays empty.
-- **Listen tab** (`feat_listen`): under Radio and Kirtan, rows set to open the official page are listed as links with their credit ("Stations on their own sites", and the kirtan sources). They are never handed to the audio player. Licensed streams the owner adds keep playing as before.
-- **Dashboard**: both lists show every row, hidden ones too, with Kind and Status filters, Play / Preview, Preview, edit and reorder. The app reads only the shown rows (`GET /api/content` and `/api/radio` for stations; the Kirtan library only from `/api/kirtan`, never in `/api/content`), without the status and link check fields; official-page rows also leave out the permission note and empty fields. The stations add about 11 KB to `/api/content`, which must stay under 150 KB (`backend/test.js`); that is why the Kirtan library moved to `/api/kirtan`.
+- **Radio screen** (`feat_radio`, `src/radio/logic.ts` `stationGroups`): SGPC Gurbani radio, SikhNet channels, Live Gurdwara channels, More stations, then Amritvela. Each station shows once (the same link or the same name counts as the same station), with its Gurmukhi name where there is one. A station with an https stream plays in the app. One with an embed player shows it. Others show a short note, then open the station's own page (`docs/RADIO.md`). If the dashboard has no rows of a SikhNet or Gurdwara kind at all, the screen falls back to its built-in names. If the owner hid every row of a kind, that group stays empty.
+- **Listen tab** (`feat_listen`): under Radio and Kirtan, rows set to open the official page are listed with their credit. With Radio on, the list is titled "Stations from their broadcasters", and https streams play in the player bar (**Plays here**), embed players show above the list (**Official player here**), and the rest say **Opens official site**. With Radio off they all open their site, as before. Licensed streams the owner adds keep playing as before.
+- **Dashboard**: both lists show every row, hidden ones too, with Kind and Status filters, Play / Preview, Preview, Check link, edit and reorder. Each row also has an **In the app (Radio on)** line that says how it plays there and how often it failed (`backend/listenfail.js`). The app reads only the shown rows, without the status, link check, `streamFrom` and `embedFrom` fields. Official-page rows also leave out the permission note and empty fields. Stations come from `/api/radio` and the Kirtan library from `/api/kirtan`, and neither is in `/api/content`, which must stay under 150 KB (`backend/test.js`).
 
-## Official stream addresses (dashboard Play only)
+## Official stream addresses (dashboard Play, and the app's player bar when Radio is on)
 
 Checked on 2026-11-26. Each address below appears on the official page named beside it:
 
@@ -125,7 +153,7 @@ Checked on 2026-11-26. Each address below appears on the official page named bes
 - **Paath audio (5):** each play.sikhnet.com/track/<slug> page carries player data for its own track (the entry for the page's slug), naming the track's audio address on www.sikhnet.com. That address redirects to the MP3 on media.sikhnet.com. Playlist and album pages have many tracks, so they keep opening their official player.
 - **No stream:** the SGPC YouTube channel and Amritvela (YouTube). Amritvela plays YouTube's official embed; the SGPC channel opens on YouTube in a new tab. The Kirtan library rows are archive, playlist and artist pages, so they open their official player.
 
-The app never gets these addresses. The permission note stays "owner to ask". Switching a row to `in-app player` still needs written permission.
+With Radio on, the app plays these addresses (all https) in its player bar, straight from the source (`docs/RADIO.md`). The six streams of the More stations are listed in their table above. The permission note stays "owner to ask", and the owner should get written permission from each broadcaster. The Paath audio addresses stay in the dashboard.
 
 At the check, 40 of the 49 addresses answered (HTTP 200, or 206 for a track). Nine answered HTTP 404: eight live Gurdwara channels, which are off air between broadcasts, and Gurbani Katha - English. Their pages still publish those addresses, so they are kept. In the dashboard, **Check link** and **Check all links** show the current result, and the player bar says so when a stream cannot play.
 

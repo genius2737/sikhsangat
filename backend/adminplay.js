@@ -3,7 +3,9 @@
 //   Radio and Kirtan rows set to open the official page (the starter lists): that page, with credit, as the app opens it.
 //   The Amritvela radio row uses the same YouTube embed as the Amritvela page.
 //   Radio, Kirtan and Paath audio rows with a `stream` (the official stream or audio address the source's own page
-//   publishes; dashboard only, never sent to the app): it streams in the bar, and Open source goes to the official page.
+//   publishes): it streams in the bar, and Open source goes to the official page. The app plays a Radio or Kirtan https
+//   stream too while feat_radio is on (docs/RADIO.md); Paath audio streams stay in the dashboard. A row with only an
+//   official embed player (`embed`) opens its page here; the app shows that player in a frame.
 //   Vyakhya: a direct audio file (.mp3, .m4a, ...) streams; a page link or written vyakhya opens the source's own page.
 //   Amritvela: YouTube's official embedded player (the same two embeds the app uses), never a stream address.
 //   Harmonium and TV: affirmation lists: sound and flashes made in the browser from the row's own notation or lines.

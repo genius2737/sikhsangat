@@ -1,7 +1,8 @@
 // Tests for Radio (src/radio/logic.ts and app/radio.tsx). Run: npm run test:radio
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { creditText, failedText, GURDWARA_CHANNELS, openRow, rowAction, SIKHNET_CHANNELS, SIKHNET_RADIO_URL, stationGroups, TEXT, visibleGroups } from './logic.ts';
+import { creditText, failedText, GURDWARA_CHANNELS, IN_APP_TEXT, openRow, rowAction, SIKHNET_CHANNELS, SIKHNET_RADIO_URL, stationGroups, stationItem, TEXT, visibleGroups } from './logic.ts';
+import { PLAY_TEXT, linkItems, linkToItem } from '../listen/logic.ts';
 import { RADIO_GROUP as AMRITVELA_GROUP, SCREEN_HREF } from '../amritvela/logic.ts';
 
 // The same parts app/radio.tsx hands in.
@@ -97,29 +98,35 @@ test('the credit and notes are as agreed', () => {
   assert.ok(TEXT.intro.length < 200, 'the intro is short');
 });
 
-// ---------- nothing copied, nothing streamed ----------
-test('no stream, embed, download, storage or proxy in the Radio code', () => {
+// ---------- no address typed in, nothing downloaded or stored ----------
+// Stream and embed addresses come only from the dashboard (content.radio). Playing goes through the app's one shared
+// player (useListen) and the official-embed card; the Radio code itself fetches, stores and frames nothing.
+test('no stream address typed in, no download, storage, proxy or frame in the Radio code', () => {
   for (const src of [read('./logic.ts'), read('../../app/radio.tsx')]) {
     const code = src.replace(/^\s*\/\/.*$/gm, '');
     const urls = code.match(/[a-z]+:\/\/[^\s'"`)]+/gi) ?? [];
     assert.ok(urls.every((u) => u === SIKHNET_RADIO_URL), urls.join());
-    assert.doesNotMatch(code, /\.m3u8|\.mp3|\.aac|\.pls|icecast|shoutcast|rtmp|WebView|iframe|fetch\(|API_URL|expo-audio|expo-av|expo-file-system|AsyncStorage|useListen|<Image/i);
+    assert.doesNotMatch(code, /\.m3u8|\.mp3|\.aac|\.pls|icecast|shoutcast|rtmp|WebView|iframe|fetch\(|API_URL|expo-audio|expo-av|expo-file-system|AsyncStorage|<Image|autoplay|setInterval/i);
   }
+  assert.match(read('../../app/radio.tsx'), /useListen\(\)/, 'stations play in the shared player bar, which keeps playing on other screens');
+  assert.doesNotMatch(read('../../app/radio.tsx'), /useEffect/, 'nothing starts by itself: only a tap plays');
   for (const f of ['./logic.ts', '../../app/radio.tsx']) assert.doesNotMatch(read(f), /in\.codeaxis|market:\/\/|play\.google|'\/amritvela'/, 'the Amritvela link and screen address are not retyped');
   assert.match(read('../../app/radio.tsx'), /import \{ RADIO_GROUP, SCREEN_HREF \} from '@\/amritvela\/logic'/);
 });
 test('the screen shows the note before opening, has big accessible rows and a credit', () => {
   const src = read('../../app/radio.tsx');
   assert.match(src, /on\('radio'\)/);
-  assert.match(src, /stationGroups\(content\.radio, AMRITVELA, on\('amritvela'\)\)/);
+  assert.match(src, /stationGroups\(radioRows, AMRITVELA, on\('amritvela'\)\)/);
+  assert.match(src, /const radioRows = useRadioRows\(\);/, 'the stations come from /api/radio (bundled starter list until it answers)');
   assert.match(src, /accessibilityLabel=\{row\.accessibilityLabel\}/);
   assert.match(src, /minHeight: 56/);
   assert.match(src, /Linking\.openURL/);
   assert.match(src, /creditText\(groups\)/);
-  // A SikhNet tap only sets `asking` (the note); openRow runs from the note's Continue button.
+  // A tap on a row with no stream or embed only sets `asking` (the note); openRow runs from the note's Continue button.
   // The Amritvela tap goes straight to the in-app Amritvela screen.
   assert.match(src, /const act = rowAction\(row, AMRITVELA\);/);
-  assert.match(src, /if \('screen' in act\) router\.push\(act\.screen as never\); else setAsking\(row\);/);
+  assert.match(src, /if \('screen' in act\) router\.push\(act\.screen as never\);/);
+  assert.match(src, /else setAsking\(row\);/);
   assert.ok(src.indexOf('asking?.note') < src.indexOf('onPress={go}'), 'the note comes before Continue');
 });
 
@@ -127,12 +134,13 @@ test('the screen shows the note before opening, has big accessible rows and a cr
 const SEED = JSON.parse(read('../data/seed/radio.json'));
 const FROM = stationGroups(SEED, A, true);
 const fromId = (id) => FROM.find((g) => g.id === id);
-test('the starter list gives SGPC, SikhNet, Live Gurdwara and Amritvela groups', () => {
-  assert.deepEqual(FROM.map((g) => g.title), ['SGPC Gurbani radio', 'SikhNet channels', 'Live Gurdwara channels', 'Amritvela']);
+test('the starter list gives SGPC, SikhNet, Live Gurdwara, more stations and Amritvela groups', () => {
+  assert.deepEqual(FROM.map((g) => g.title), ['SGPC Gurbani radio', 'SikhNet channels', 'Live Gurdwara channels', 'More stations', 'Amritvela']);
+  assert.equal(fromId('other').rows.length, 14, '16 added, 2 in needs review');
   assert.equal(fromId('sgpc').rows.length, 4);
   const yt = fromId('sgpc').rows.find((r) => r.url.includes('youtube.com'));
   assert.ok(yt && /YouTube/.test(yt.note) && /YouTube/.test(yt.detail), 'SGPC live kirtan on YouTube (moved here from the Kirtan library) says it opens YouTube');
-  assert.ok(fromId('sgpc').rows.filter((r) => r !== yt).every((r) => r.detail === 'Opens the SGPC website'));
+  assert.ok(fromId('sgpc').rows.filter((r) => r !== yt).every((r) => r.detail === IN_APP_TEXT.playsHere), 'the three SGPC Live Kirtan streams play in the app');
   assert.deepEqual(fromId('sikhnet').rows.map((r) => r.label), [...SIKHNET_CHANNELS]);
   assert.deepEqual(fromId('gurdwara').rows.map((r) => r.label), [...GURDWARA_CHANNELS]);
 });
@@ -151,7 +159,7 @@ test('each dashboard row opens its own page, with the SikhNet or SGPC note first
   assert.equal(row.url, 'https://play.sikhnet.com/radio/channel50');
   assert.equal(row.gurmukhi, 'ਸ੍ਰੀ ਹਰਿਮੰਦਰ ਸਾਹਿਬ');
   assert.match(row.detail, /Amritsar/);
-  assert.deepEqual(rowAction(row, A), { note: TEXT.sikhnetNote });
+  assert.deepEqual(rowAction({ ...row, stream: undefined }, A), { note: TEXT.sikhnetNote }, 'with no stream: the note, then the page');
   const tried = [];
   assert.equal(await openRow(row, async (u) => { tried.push(u); }), row.url);
   assert.deepEqual(tried, [row.url]);
@@ -159,14 +167,57 @@ test('each dashboard row opens its own page, with the SikhNet or SGPC note first
   assert.equal(sgpc.note, TEXT.sgpcNote);
   assert.match(sgpc.url, /^https:\/\/sgpc\.net\//);
   assert.match(failedText(sgpc), /sgpc\.net\/live-kirtan/);
-  assert.match(creditText(FROM), /SikhNet, the SGPC \(Shiromani Gurdwara Parbandhak Committee\) and Amritvela Trust/);
+  assert.match(creditText(FROM), /SikhNet, the SGPC \(Shiromani Gurdwara Parbandhak Committee\), Amritvela Trust and the stations named on each row/);
   assert.equal(creditText(GROUPS), TEXT.credit);
 });
 test('hidden and needs-review rows are left out; a group the owner emptied stays empty (no built-in fallback)', () => {
   const hideAll = SEED.map((r) => (r.kind === 'SikhNet channel' || r.kind === 'Amritvela' ? { ...r, status: 'hidden' } : r));
-  assert.deepEqual(stationGroups(hideAll, A, true).map((x) => x.id), ['sgpc', 'gurdwara']);
+  assert.deepEqual(stationGroups(hideAll, A, true).map((x) => x.id), ['sgpc', 'gurdwara', 'other']);
   const one = SEED.map((r) => (r.id === 'gurdwara-fremont' ? { ...r, status: 'needs review' } : r));
   assert.equal(stationGroups(one, A, true).find((x) => x.id === 'gurdwara').rows.length, 30);
+});
+// ---------- in-app play (official streams and embed players from the dashboard) ----------
+test('a row with an official https stream plays in the app; one with an embed player shows it; others open the site', () => {
+  const sikh = fromId('sikhnet').rows[0];
+  assert.match(sikh.stream, /^https:\/\/radio\.sikhnet\.com\//);
+  assert.equal(sikh.detail, IN_APP_TEXT.playsHere);
+  const act = rowAction(sikh, A);
+  assert.ok('play' in act && act.play.url === sikh.stream && act.play.page === sikh.url && act.play.kind === 'radio');
+  assert.equal(act.play.credit, 'Source: SikhNet Radio (play.sikhnet.com)');
+  assert.deepEqual(act.play.report, { list: 'radio', id: sikh.id });
+  const other = fromId('other');
+  const embed = other.rows.find((r) => r.embed);
+  assert.ok(embed && !embed.stream && rowAction(embed, A).embed === embed.embed && embed.detail.endsWith(IN_APP_TEXT.embedHere));
+  const page = other.rows.find((r) => !r.stream && !r.embed);
+  assert.ok(page && 'note' in rowAction(page, A) && page.detail.endsWith(IN_APP_TEXT.opensSite), 'a station with no stream says Opens official site');
+  const yt = fromId('sgpc').rows.find((r) => r.url.includes('youtube.com'));
+  assert.ok(!yt.stream && 'note' in rowAction(yt, A), 'SGPC on YouTube still opens YouTube');
+  // An http stream never plays in the app (https only), and the built-in rows have none.
+  const http = stationGroups([{ id: 'h', name: 'Plain http', kind: 'Other', url: 'https://example.org/', opens: 'official page', stream: 'http://example.org/live' }], A, false);
+  assert.ok(!http.find((g) => g.id === 'other').rows[0].stream);
+  assert.ok(GROUPS.flatMap((g) => g.rows).every((r) => !r.stream && stationItem(r) === null));
+});
+test('the Radio screen and the Listen tab play the same station under the same key, with the same words', () => {
+  assert.deepEqual(IN_APP_TEXT, { playsHere: PLAY_TEXT.playsHere, embedHere: PLAY_TEXT.embedHere, opensSite: PLAY_TEXT.opensSite });
+  const sikh = fromId('sikhnet').rows[0];
+  const link = linkItems('radio', SEED).find((l) => l.id === sikh.id);
+  const a = stationItem(sikh), b = linkToItem(link);
+  assert.equal(a.key, b.key); assert.equal(a.url, b.url); assert.equal(a.page, b.page); assert.equal(a.credit, b.credit);
+});
+test('the starter list: 62 stations; shown: 49 with an official https stream, 2 official embed players', () => {
+  assert.equal(SEED.length, 62);
+  const rows = FROM.flatMap((g) => g.rows);
+  assert.equal(rows.filter((r) => r.stream).length, 49, 'Sikh Radio waits in needs review: its certificate chain is incomplete');
+  assert.equal(rows.filter((r) => r.embed).length, 2);
+  const added = SEED.filter((r) => r.id.startsWith('other-'));
+  assert.ok(added.length === 16 && added.every((r) => r.kind === 'Other' && r.credit && r.url.startsWith('https://')));
+});
+test('the screen shows the player for a station it plays, the embed card, and keeps the note for page rows', () => {
+  const src = read('../../app/radio.tsx');
+  assert.match(src, /\{current\?\.report \? <NowPlaying \/> : null\}/);
+  assert.match(src, /<EmbedCard/);
+  assert.match(src, /else if \('play' in act\)/);
+  assert.match(src, /else if \('embed' in act\) \{ pause\(\);/, 'opening an embed pauses the player bar, so two sounds never play');
 });
 test('rows set to the in-app player, or with no kind, are not Radio screen rows; with none, the built-in names show', () => {
   const streams = [{ id: 's', name: 'Licensed stream', url: 'https://example.org/live', opens: 'in-app player', kind: 'Other' }, { id: 't', name: 'Old row', url: 'https://example.org/x' }];

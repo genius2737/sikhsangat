@@ -1,7 +1,7 @@
 // Tests for src/listen/logic.ts. Run: node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/listen/logic.test.mjs (Node 22.18+)
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { ALL, facet, filterKirtan, formatRemaining, friendlyError, linkItems, linkSubtitle, parseSaved, phaseOf, resolveLast, subtitle, toItems } from './logic.ts';
+import { ALL, facet, failReason, filterKirtan, formatRemaining, friendlyError, linkItems, linkPlay, linkSubtitle, linkToItem, parseSaved, phaseOf, PLAY_TEXT, resolveLast, sourceLine, subtitle, toItems } from './logic.ts';
 
 let n = 0;
 const test = (name, fn) => { fn(); n++; console.log('ok  :', name); };
@@ -28,10 +28,10 @@ test('only rows with a title and an http(s) URL become items', () => {
 test('rows set to open the official page are links, never audio; hidden and needs-review rows are left out', () => {
   const seed = (f) => JSON.parse(readFileSync(new URL(`../data/seed/${f}.json`, import.meta.url), 'utf8'));
   const radio = seed('radio'), kirtanSeed = seed('kirtan');
-  assert.deepEqual(toItems('radio', radio), [], 'no starter row reaches the audio player');
+  assert.deepEqual(toItems('radio', radio), [], 'no starter row is a licensed in-app stream (they play their official stream only through linkPlay)');
   assert.deepEqual(toItems('kirtan', kirtanSeed), []);
   const links = linkItems('radio', radio);
-  assert.equal(links.length, radio.length);
+  assert.equal(links.length, radio.filter((r) => r.status !== 'needs review').length);
   assert.equal(new Set(links.map((l) => l.url)).size, links.length, 'each source once');
   const k = linkItems('kirtan', kirtanSeed);
   assert.equal(k.length, kirtanSeed.length);
@@ -43,6 +43,59 @@ test('rows set to open the official page are links, never audio; hidden and need
   assert.equal(linkItems('kirtan', dup).length, kirtanSeed.length, 'a repeated row shows once and a hidden one not at all');
   assert.deepEqual(toItems('kirtan', [{ id: 'x', title: 'Hidden', url: 'https://example.org/x.mp3', status: 'hidden' }]), []);
   assert.deepEqual(linkItems('kirtan', [{ id: 'y', title: 'Stream', url: 'https://example.org/y.mp3' }]), [], 'a licensed stream stays a player item');
+});
+
+test('Radio on: official https streams play here, embed players show in a frame, the rest open their site', () => {
+  const seed = JSON.parse(readFileSync(new URL('../data/seed/radio.json', import.meta.url), 'utf8'));
+  const links = linkItems('radio', seed);
+  const simran = links.find((l) => l.id === 'sikhnet-simran');
+  assert.equal(linkPlay(simran, false), 'page', 'with Radio off every link opens its site, as before');
+  assert.equal(linkPlay(simran, true), 'stream');
+  assert.match(linkSubtitle(simran, true), /Plays here$/);
+  assert.match(linkSubtitle(simran, false), /Opens play\.sikhnet\.com$/);
+  const it = linkToItem(simran);
+  assert.equal(it.url, simran.stream); assert.equal(it.page, simran.url); assert.equal(it.kind, 'radio');
+  assert.equal(it.credit, sourceLine(simran.credit)); assert.match(it.credit, /^Source: SikhNet Radio/);
+  assert.deepEqual(it.report, { list: 'radio', id: 'sikhnet-simran' });
+  assert.notEqual(it.key, simran.key);
+  const embed = links.find((l) => l.embed);
+  assert.equal(linkPlay(embed, true), 'embed'); assert.equal(linkToItem(embed), null);
+  const page = links.find((l) => l.id === 'other-amrit-bani');
+  assert.equal(linkPlay(page, true), 'page'); assert.match(linkSubtitle(page, true), new RegExp(PLAY_TEXT.opensSite + '$'));
+  assert.equal(linkPlay(links.find((l) => l.amritvela), true), 'amritvela');
+  // https only: an http stream or embed player from an old row never plays here.
+  const [old] = linkItems('radio', [{ id: 'o', name: 'Old', url: 'https://example.org/', opens: 'official page', stream: 'http://example.org/live', embed: 'http://example.org/p' }]);
+  assert.equal(old.stream, ''); assert.equal(old.embed, ''); assert.equal(linkPlay(old, true), 'page');
+  // A Kirtan library row with an official stream plays the same way.
+  const [k] = linkItems('kirtan', [{ id: 'k', title: 'Asa di Vaar', url: 'https://example.org/page', opens: 'official page', stream: 'https://example.org/k.mp3', credit: 'Example' }]);
+  assert.deepEqual(linkToItem(k).report, { list: 'kirtan', id: 'k' });
+  assert.equal(linkToItem(k).kind, 'kirtan');
+});
+test('a failure is reported as one plain word', () => {
+  assert.equal(failReason('timeout'), 'timeout');
+  assert.equal(failReason('HTTP 403 Forbidden'), 'refused');
+  assert.equal(failReason('Not Found'), 'notfound');
+  assert.equal(failReason('MEDIA_ERR_SRC_NOT_SUPPORTED: format error'), 'format');
+  assert.equal(failReason('Unable to resolve host'), 'network');
+  assert.equal(failReason('SSL certificate problem'), 'network');
+  assert.equal(failReason(''), 'other');
+});
+test('the player bar shows the Source credit, Open on site, and a plain failure message for stations', () => {
+  const now = readFileSync(new URL('./NowPlaying.tsx', import.meta.url), 'utf8');
+  assert.match(now, /const station = !!item\.report && !!item\.page;/);
+  assert.match(now, /PLAY_TEXT\.openOnSite/);
+  assert.match(now, /station \? PLAY_TEXT\.failed/);
+  const mini = readFileSync(new URL('./MiniPlayer.tsx', import.meta.url), 'utf8');
+  assert.match(mini, /PLAY_TEXT\.openOnSite/);
+  const provider = readFileSync(new URL('./PlayerProvider.tsx', import.meta.url), 'utf8');
+  assert.match(provider, /reportFailure\(item\.report, error\)/, 'a failed station stream is counted for the dashboard');
+  // Nothing plays by itself: the embed frame gets no autoplay, and the phone WebView waits for a tap.
+  assert.doesNotMatch(readFileSync(new URL('./OfficialEmbed.web.tsx', import.meta.url), 'utf8').replace(/^\s*\/\/.*$/gm, ''), /autoplay/i);
+  assert.match(readFileSync(new URL('./OfficialEmbed.tsx', import.meta.url), 'utf8'), /mediaPlaybackRequiresUserAction/);
+  // The report sends the list, id and one word only, and only to our own server.
+  const rep = readFileSync(new URL('./report.ts', import.meta.url), 'utf8');
+  assert.match(rep, /\$\{API_URL\}\/api\/listen\/failed/);
+  assert.match(rep, /JSON\.stringify\(\{ list: report\.list, id: report\.id, reason: failReason\(raw\) \}\)/);
 });
 
 test('facets are distinct and sorted', () => {

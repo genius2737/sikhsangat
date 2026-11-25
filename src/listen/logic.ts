@@ -22,6 +22,9 @@ export type ListenItem = {
   credit?: string; // library: "Source: SikhLive.com" (vyakhya: the speaker and source)
   artistGurmukhi?: string; // library: the artist's Gurmukhi spelling, when the app owner added one
   author?: string; // library: whose bani it is (single Shabads only)
+  // Radio and Kirtan rows set to open the official page that play their official stream here (feat_radio): the row,
+  // so a failure to play can be counted for the dashboard (POST /api/listen/failed, backend/listenfail.js).
+  report?: { list: 'radio' | 'kirtan'; id: string };
 };
 
 export const ALL = 'All';
@@ -52,7 +55,10 @@ export function toItems(kind: ListenKind, rows: unknown): ListenItem[] {
 }
 
 // ---------- links to the source's own page (Radio stations and Kirtan library rows set to "official page") ----------
-export type ListenLink = { key: string; id: string; kind: 'radio' | 'kirtan'; title: string; gurmukhi: string; url: string; detail: string; credit: string; amritvela: boolean };
+// stream / embed: the official stream and embed player the source's own page publishes (https only, else ''). They
+// play here only while Radio (feat_radio) is on: see linkPlay.
+export type ListenLink = { key: string; id: string; kind: 'radio' | 'kirtan'; title: string; gurmukhi: string; url: string; detail: string; credit: string; amritvela: boolean; stream: string; embed: string };
+const httpsOnly = (u: string) => (/^https:\/\/\S+$/i.test(u) ? u : '');
 const linkUrlKey = (u: string) => u.toLowerCase().replace(/^https?:\/\//, '').replace(/^www\./, '').replace(/[/#?]+$/, '');
 const linkNameKey = (n: string) => n.toLowerCase().normalize('NFC').replace(/[^a-z0-9਀-੿]+/g, '');
 // Shown rows with an https link, each source once (same link or same name), in the dashboard's order.
@@ -70,13 +76,60 @@ export function linkItems(kind: 'radio' | 'kirtan', rows: unknown): ListenLink[]
     const id = str(r.id) || `${i}`;
     const detail = kind === 'radio' ? str(r.note) : [str(r.artist), str(r.theme)].filter(Boolean).join(' · ');
     out.push({ key: `${kind}-link:${id}`, id, kind, title, gurmukhi: str(kind === 'radio' ? r.name_gurmukhi : r.title_gurmukhi), url, detail,
-      credit: str(r.credit), amritvela: kind === 'radio' && str(r.kind) === 'Amritvela' });
+      credit: str(r.credit), amritvela: kind === 'radio' && str(r.kind) === 'Amritvela', stream: httpsOnly(str(r.stream)), embed: httpsOnly(str(r.embed)) });
   });
   return out;
 }
 // The line under a link's title: the credit (who provides it) and where it opens.
 export const linkHost = (url: string) => url.replace(/^https?:\/\//i, '').replace(/^www\./, '').split('/')[0];
-export const linkSubtitle = (l: ListenLink) => [l.credit || l.detail, l.amritvela ? 'Opens the Amritvela screen' : `Opens ${linkHost(l.url)}`].filter(Boolean).join(' · ');
+export const linkSubtitle = (l: ListenLink, radioOn = false) => {
+  const how = linkPlay(l, radioOn);
+  const where = how === 'amritvela' ? 'Opens the Amritvela screen' : how === 'stream' ? PLAY_TEXT.playsHere : how === 'embed' ? PLAY_TEXT.embedHere : radioOn ? PLAY_TEXT.opensSite : `Opens ${linkHost(l.url)}`;
+  return [l.credit || l.detail, where].filter(Boolean).join(' · ');
+};
+
+// ---------- in-app play of official streams (feat_radio) ----------
+// How a link plays: its official https stream in the app's player bar, else its official embed player (only where the
+// broadcaster allows framing; the dashboard checks that) in a frame, else its own site in the browser. With Radio off
+// every link opens its site, as before. Nothing plays until the person taps; our server never touches the audio.
+export type LinkPlay = 'stream' | 'embed' | 'page' | 'amritvela';
+export function linkPlay(l: Pick<ListenLink, 'amritvela' | 'stream' | 'embed'>, radioOn: boolean): LinkPlay {
+  if (l.amritvela) return 'amritvela';
+  if (!radioOn) return 'page';
+  return l.stream ? 'stream' : l.embed ? 'embed' : 'page';
+}
+// Our own words for the player bar and the rows.
+export const PLAY_TEXT = {
+  playsHere: 'Plays here',
+  embedHere: 'Official player here',
+  opensSite: 'Opens official site',
+  openOnSite: 'Open on site',
+  embedNote: 'This is the station\'s own player. Press its play button to listen.',
+  embedFailed: 'The station\'s player did not load here. You can listen on its own site.',
+  failed: 'This station is not playing here right now. It may be off air, or the connection was blocked. You can listen on its own site.',
+} as const;
+// "Source: SikhNet Radio (play.sikhnet.com)": the credit line under the station name in the player.
+export const sourceLine = (credit: string) => (credit ? `Source: ${credit}` : '');
+// A link with an official stream, as an item for the shared player. Its key differs from the link's own key, so the
+// two never mix; page is the official site (Open on site), and report names the row for the failure count.
+export function linkToItem(l: ListenLink): ListenItem | null {
+  if (!l.stream) return null;
+  return {
+    key: `${l.kind}-stream:${l.id}`, id: l.id, kind: l.kind, title: l.title, artist: '', theme: '', note: l.detail || (l.kind === 'radio' ? 'Live radio' : ''),
+    url: l.stream, license: '', page: l.url, credit: sourceLine(l.credit), report: { list: l.kind, id: l.id },
+  };
+}
+// The player's raw error, as one word for the failure count (same words as backend/listenfail.js REASONS).
+export function failReason(raw: string | null | undefined): string {
+  const r = (raw || '').toLowerCase();
+  if (r === 'timeout') return 'timeout';
+  if (r === 'embed') return 'embed';
+  if (/403|401|forbidden|unauthori|cors|blocked|notallowed/.test(r)) return 'refused';
+  if (/404|not found|410/.test(r)) return 'notfound';
+  if (/format|codec|unsupported|decod|source error|parser/.test(r)) return 'format';
+  if (/network|internet|offline|host|resolve|connect|timed out|unreachable|ssl|certificate/.test(r)) return 'network';
+  return 'other';
+}
 
 // One line under the title: artist · theme for kirtan (artist · album for the library), the admin's note for radio.
 // A library track with no known artist says so quietly ("Unknown artist") rather than leaving the line blank.

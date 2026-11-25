@@ -1,27 +1,33 @@
 // Floating player shown above the tab bar (or the bottom edge on stack screens) while something is loaded.
 // Rendered once in app/_layout.tsx so it stays across tabs. Hidden on the Listen tab, which has the full player.
 import React from 'react';
-import { ActivityIndicator, Pressable, Text, View } from 'react-native';
+import { ActivityIndicator, Linking, Pressable, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { MIN_TOUCH, type, useTheme } from '@/ui';
 import { useListen } from './PlayerProvider';
-import { phaseLabel, subtitle } from './logic';
+import { PLAY_TEXT, phaseLabel, subtitle } from './logic';
+import { useContent } from '@/content';
 import { MINI_PLAYER_HEIGHT, useMiniPlayerPlacement } from './placement';
 
 export default function MiniPlayer() {
   const t = useTheme();
   const { item, phase, toggle, stop, retry } = useListen();
   const { visible, bottom } = useMiniPlayerPlacement();
+  const { on: featureOn } = useContent();
   if (!visible || !item) return null;
   const busy = phase === 'loading' || phase === 'buffering';
   const on = phase === 'playing' || busy;
-  const line = phase === 'error' ? "Couldn't play · tap to retry" : phase === 'paused' ? subtitle(item) : phaseLabel[phase];
+  // An official station stream (feat_radio): its Source credit, and Open on site beside Play.
+  const station = !!item.report && !!item.page;
+  const line = phase === 'error' ? "Couldn't play · tap to retry" : station && phase === 'playing' ? item.credit || phaseLabel[phase] : phase === 'paused' ? subtitle(item) : phaseLabel[phase];
+  // Stations play from the Listen tab or the Radio screen; the bar opens whichever the app shows.
+  const home = item.kind === 'library' ? '/library' : item.kind === 'vyakhya' ? '/vyakhya' : station && !featureOn('listen') ? '/radio' : '/listen';
   return (
     <View pointerEvents="box-none" style={{ position: 'absolute', left: 12, right: 12, bottom }}>
       <View style={{ height: MINI_PLAYER_HEIGHT, borderRadius: 18, backgroundColor: t.navy, flexDirection: 'row', alignItems: 'center', paddingLeft: 12, paddingRight: 4, gap: 4, shadowColor: '#000', shadowOpacity: 0.18, shadowRadius: 12, shadowOffset: { width: 0, height: 4 }, elevation: 6 }}>
         <Pressable
-          onPress={phase === 'error' ? retry : () => router.navigate(item.kind === 'library' ? '/library' : item.kind === 'vyakhya' ? '/vyakhya' : '/listen')}
+          onPress={phase === 'error' ? retry : () => router.navigate(home as never)}
           accessibilityRole="button"
           accessibilityLabel={`${item.title}, ${phase === 'error' ? "couldn't play, retry" : phaseLabel[phase] || 'paused'}. Open player`}
           style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: MIN_TOUCH }}
@@ -43,6 +49,11 @@ export default function MiniPlayer() {
         >
           {busy ? <ActivityIndicator color={t.onNavy} /> : <Ionicons name={phase === 'error' ? 'refresh' : on ? 'pause' : 'play'} size={26} color={t.onNavy} />}
         </Pressable>
+        {station ? (
+          <Pressable onPress={() => Linking.openURL(item.page!).catch(() => {})} accessibilityRole="link" accessibilityLabel={`${PLAY_TEXT.openOnSite}: ${item.title}`} hitSlop={4} style={{ width: MIN_TOUCH, height: MIN_TOUCH, alignItems: 'center', justifyContent: 'center' }}>
+            <Ionicons name="open-outline" size={20} color={t.onNavySub} />
+          </Pressable>
+        ) : null}
         <Pressable onPress={stop} accessibilityRole="button" accessibilityLabel="Stop and close player" hitSlop={4} style={{ width: MIN_TOUCH, height: MIN_TOUCH, alignItems: 'center', justifyContent: 'center' }}>
           <Ionicons name="close" size={22} color={t.onNavySub} />
         </Pressable>
