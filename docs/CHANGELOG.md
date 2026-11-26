@@ -1,5 +1,20 @@
 # Changelog
 
+## One Sikh History folder (`feature/history-one-screen`)
+
+The owner saw only the 10 Gurus: History was switched off, had no Home entry, and 122 of its 123 topics were in
+*needs review* (Sikh-History.com answers 403 to automated checks). Notes and the full audit: docs/SIKH-HISTORY.md.
+
+- **App**: one **Sikh History** folder on Home (Explore) and in More (beside Gurus), `feat_history` **on by default**.
+  Seven sections with counts: The 10 Guru Sahib 12 (the app's own Gurus timeline first), Gurus family and early Sikhs 10,
+  Early Gursikhs 23, Chronology 37 (by date, with the year), Bhakti movement and Bhagats 6, Sikh life 12 (part 1, 2 and
+  3, as the SikhLive.com History menu numbers them; it has no part 4), Warriors and martyrs 23. Links only, with credit.
+- **Shown rule**: a row whose own page refuses automated checks may be shown when a live official menu lists it
+  (`LIVE_CHECK`); a bare 403 is still never shown. All 122 topics are on the live SikhLive.com History menu.
+- **Dashboard**: **Sikh History: official links**, the Section filter with the seven sections, a Year field.
+- **Servers that already ran**: renamed sections move at start with their seed record, so `npm run seed:links`
+  refreshes untouched rows; the owner's edits are kept.
+
 ## TV: Run continuously, start with the TV, screen care (`feature/tv-continuous`)
 
 The owner wants the TV affirmations to run all day, from the moment the TV or set-top box turns on, without harming the
@@ -18,6 +33,7 @@ TV. Built on the TV subtle mode (#84). Notes: docs/TV.md, Running all day.
   night** (half as visible 22:00 to 06:00, eased). Safety rules unchanged.
 - **Soak test** (`npm run test:tv-soak`): 24 hours in compressed time plus real time, memory, nodes, listeners and CPU.
 - Tests: the subtle-mode tests brought up to date, continuous mode in the logic, browser and Android bridge tests.
+
 ## TV subtle mode: small, faint words, your own lists, Quiet voice (`feature/tv-subtle-mode`)
 
 The words on the TV were far too big. The TV app (LG, Samsung, a TV's browser at `/tv`, and the Android TV app) now uses

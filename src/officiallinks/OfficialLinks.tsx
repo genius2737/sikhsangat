@@ -5,16 +5,18 @@ import { TextBox } from '@/keyboard/Keyboard';
 import { Button, Card, IconChip, ListGroup, MIN_TOUCH, P, Pill, SectionTitle, type, useTheme } from '@/ui';
 import { useListen } from '@/listen/PlayerProvider';
 import { useOfficialLinks } from './hooks';
-import { FIRST_ROWS, TEXT, buttonText, creditLine, detailOf, groupsOf, sectionsOf, tapAction, toPlayerItem, type LinkRow, type ListId } from './logic';
+import { FIRST_ROWS, TEXT, buttonText, creditLine, detailOf, groupsOf, sectionCounts, sectionLabel, sectionsOf, tapAction, toPlayerItem, type LinkRow, type ListId } from './logic';
 
 // One list of official links (SikhNet Play, SikhLive.com), grouped by sub-section, with section tabs when the list has
 // more than one, a search box for longer lists, and the credit line. Used inside the Kirtan library, Katha, Videos and
 // more, Paath and Gurus screens. A tap opens the official site (or plays an official stream in the player bar).
-export function OfficialLinks({ list, heading, intro }: { list: ListId; heading?: string; intro?: string }) {
+// sectionTop: something shown at the top of one section (History puts the app's own Gurus timeline in The 10 Guru Sahib).
+export function OfficialLinks({ list, heading, intro, sectionTop }: { list: ListId; heading?: string; intro?: string; sectionTop?: Record<string, React.ReactNode> }) {
   const th = useTheme();
   const { rows } = useOfficialLinks(list);
   const { item: current, play, toggle } = useListen();
   const sections = useMemo(() => sectionsOf(list, rows), [list, rows]);
+  const counts = useMemo(() => sectionCounts(rows), [rows]);
   const [section, setSection] = useState('');
   const [q, setQ] = useState('');
   const [open, setOpen] = useState<Record<string, boolean>>({});
@@ -66,9 +68,10 @@ export function OfficialLinks({ list, heading, intro }: { list: ListId; heading?
       ) : null}
       {sections.length > 1 && !q.trim() ? (
         <View accessibilityRole="tablist" style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 12 }}>
-          {sections.map((s) => <Pill key={s} label={s} active={active === s} onPress={() => setSection(s)} accessibilityLabel={`${s} section`} />)}
+          {sections.map((s) => <Pill key={s} label={sectionLabel(s, counts[s] || 0)} active={active === s} onPress={() => setSection(s)} accessibilityLabel={`${s} section, ${counts[s] || 0}`} />)}
         </View>
       ) : null}
+      {!q.trim() && active && sectionTop && sectionTop[active] ? <View style={{ marginTop: 12 }}>{sectionTop[active]}</View> : null}
       {rows.length > 12 ? (
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 12, minHeight: MIN_TOUCH, borderRadius: 14, borderWidth: 1, borderColor: th.line, backgroundColor: th.card, paddingHorizontal: 12 }}>
           <Ionicons name="search" size={18} color={th.sub} />

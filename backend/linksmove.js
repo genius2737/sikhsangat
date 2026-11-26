@@ -13,6 +13,7 @@
 const fs = require('fs');
 const path = require('path');
 const { MOVED, NAMES, splitMoved, placeRows } = require('./officiallinks');
+const { fingerprint } = require('./listenseed');
 
 const readJson = (f, d) => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch (e) { if (e.code === 'ENOENT') return d; throw new Error(`${f} is not valid JSON: ${e.message}`); } };
 const writeJson = (f, v) => { fs.writeFileSync(f + '.tmp', JSON.stringify(v, null, 2)); fs.renameSync(f + '.tmp', f); };
@@ -44,9 +45,23 @@ function moveStoredLinks(dataDir, seedDir) {
   for (const n of NAMES) {
     if (!fs.existsSync(file(n))) continue;
     const seed = readJson(path.join(seedDir, `${n}.json`), []);
-    const r = placeRows(n, readJson(file(n), []), seed);
+    const before = readJson(file(n), []);
+    const r = placeRows(n, before, seed);
     if (!r.placed) continue;
     writeJson(file(n), r.rows);
+    // A starter row nobody edited stays "untouched" after the move (its seed record follows it), so `npm run seed:links`
+    // and the next start still refresh it (new section, sub-section, year and status). The owner's edits stay theirs.
+    if (fs.existsSync(seedFile(n))) {
+      const rec = readJson(seedFile(n), { applied: {} });
+      const applied = { ...(rec.applied || {}) };
+      let moved = 0;
+      before.forEach((old, i) => {
+        const now = r.rows[i];
+        if (!old || !now || old === now || !applied[old.id] || applied[old.id] !== fingerprint(old)) return;
+        applied[old.id] = fingerprint(now); moved++;
+      });
+      if (moved) writeJson(seedFile(n), { ...rec, applied });
+    }
     report.placed[n] = r.placed;
     changed = true;
   }

@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import { LISTS, TEXT, buttonText, cleanRows, creditLine, detailOf, groupsOf, matches, sectionsOf, tapAction, toPlayerItem } from './logic.ts';
+import { LISTS, TEXT, buttonText, cleanRows, creditLine, detailOf, groupsOf, matches, sectionCounts, sectionLabel, sectionsOf, tapAction, toPlayerItem } from './logic.ts';
 import { PLAY_TEXT } from '../listen/logic.ts';
 
 const require = createRequire(import.meta.url);
@@ -39,7 +39,8 @@ test('cleanRows: the server answer or the bundled list, shown rows with an https
   ] });
   assert.deepEqual(rows.map((r) => r.id), ['a', 'e']);
   assert.ok(!('stream' in rows[1]), 'an http stream is dropped');
-  assert.equal(cleanRows(seed('history_links')).length, 1, 'bundled: the needs review rows stay out');
+  assert.equal(cleanRows(seed('history_links')).length, 123, 'bundled: every Sikh History topic, before the server answers');
+  assert.equal(cleanRows([{ id: 'y', title: 'Y', url: 'https://x.org/y', year: '1699' }])[0].year, '1699', 'the year is kept');
   for (const n of ['videos_links', 'speeches_links']) assert.equal(cleanRows(seed(n)).length, seed(n).length, n);
 });
 
@@ -67,6 +68,18 @@ test('a row with an official https stream plays in the player bar, with the page
   const it = toPlayerItem(r);
   assert.equal(it.url, 'https://example.org/live'); assert.equal(it.page, r.url); assert.equal(it.credit, 'Source: SikhLive.com');
   assert.equal(detailOf(r), 'G · SikhLive.com');
+  assert.equal(detailOf({ ...r, year: '1699' }), '1699 · G · SikhLive.com', 'a chronology event shows its year first');
+});
+
+test('Sikh History: seven sections in the owner\'s order, each with its count', () => {
+  const rows = cleanRows(seed('history_links'));
+  const secs = sectionsOf('history_links', rows);
+  assert.deepEqual(secs, ['The 10 Guru Sahib', 'Gurus family and early Sikhs', 'Early Gursikhs', 'Chronology', 'Bhakti movement and Bhagats', 'Sikh life', 'Warriors and martyrs']);
+  const c = sectionCounts(rows);
+  assert.deepEqual(secs.map((s) => sectionLabel(s, c[s])), ['The 10 Guru Sahib · 12', 'Gurus family and early Sikhs · 10', 'Early Gursikhs · 23', 'Chronology · 37', 'Bhakti movement and Bhagats · 6', 'Sikh life · 12', 'Warriors and martyrs · 23']);
+  assert.deepEqual(groupsOf(rows, 'Sikh life').map((g) => `${g.name} ${g.rows.length}`), ['Sikh life, part 1 8', 'Sikh life, part 2 3', 'Sikh life, part 3 1']);
+  assert.deepEqual(groupsOf(rows, 'Chronology').map((g) => g.name), ['The 1500s', 'The 1600s', 'The 1700s', 'The 1800s', 'The 1900s']);
+  assert.equal(groupsOf(rows, 'Gurus family and early Sikhs')[0].rows[0].title, 'Mata Tripta ji');
 });
 
 test('the credit line names every source once', () => {
@@ -86,11 +99,16 @@ test('the screens: one folder each, behind its own switch; kirtan and paath insi
   assert.match(read('../kirtanlibrary/KirtanLibraryView.tsx'), /on\('sources'\) \? <OfficialLinks list="kirtan_links"/, 'the Kirtan library view (Listen > Kirtan and More)');
   assert.match(read('../../app/paath/index.tsx'), /on\('sources'\) \? <OfficialLinks list="paath_links"/);
   // History is built on the existing Gurus history: it opens the Gurus screen, and Gurus no longer holds the list.
-  assert.match(read('../../app/history.tsx'), /useGurus\(\)[\s\S]*router\.push\('\/gurus'\)/);
+  const hist = read('../../app/history.tsx');
+  assert.match(hist, /useGurus\(\)[\s\S]*router\.push\('\/gurus'\)/);
+  assert.match(hist, /sectionTop=\{\{ 'The 10 Guru Sahib': gurusCard \}\}/, 'the Gurus timeline is the first thing in The 10 Guru Sahib');
   assert.doesNotMatch(read('../../app/gurus.tsx'), /list="history_links"/);
+  // One Sikh History folder, reachable from Home and More.
+  assert.match(read('../../app/(tabs)/index.tsx'), /on\('history'\) \? <Tile[^>]*label="Sikh History" href="\/history"/, 'Sikh History on Home');
+  assert.match(more, /label="Sikh History"[^>]*href="\/history"/);
   const cfg = read('../content.tsx');
-  assert.match(cfg, /feat_katha: 'on', feat_videos: 'on'/, 'Katha and Videos are shipped: on by default in the app too');
-  assert.match(cfg, /feat_speeches: 'off', feat_dhadi: 'off', feat_history: 'off'/);
+  assert.match(cfg, /feat_katha: 'on', feat_videos: 'on', feat_history: 'on'/, 'Katha, Videos and Sikh History are shipped: on by default in the app too');
+  assert.match(cfg, /feat_speeches: 'off', feat_dhadi: 'off'/);
   const comp = read('./OfficialLinks.tsx');
   assert.match(comp, /from '@\/keyboard\/Keyboard'/, 'the search box is the app TextBox');
   assert.doesNotMatch(comp, /\bTextInput\b/);

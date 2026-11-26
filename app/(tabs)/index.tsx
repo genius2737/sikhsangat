@@ -144,6 +144,7 @@ export default function Home() {
         {on('sggs') ? <Tile icon="library" label="Guru Granth Sahib" href="/sggs" /> : null}
         {on('sakhis') ? <Tile icon="chatbubbles" label="Sakhis" href="/sakhis" /> : null}
         {on('gurus') ? <Tile icon="people" label="The Gurus" href="/gurus" /> : null}
+        {on('history') ? <Tile icon="library-outline" label="Sikh History" href="/history" /> : null}
         {on('calendar') ? <Tile icon="calendar" label="Calendar" href="/calendar" /> : null}
         {on('gurdwaras') ? <Tile icon="location" label="Gurdwaras" href="/gurdwaras" /> : null}
         {on('gurmukhi') ? <Tile icon="text" label="Learn Gurmukhi" href="/gurmukhi" /> : null}

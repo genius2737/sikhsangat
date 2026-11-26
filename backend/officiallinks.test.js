@@ -8,7 +8,8 @@ const L = require('./officiallinks');
 const AP = require('./adminplay');
 const { moveStoredLinks } = require('./linksmove');
 const FOLDER_FLAGS = ['feat_katha', 'feat_videos', 'feat_speeches', 'feat_dhadi', 'feat_history'];
-const ON_BY_DEFAULT = ['feat_katha', 'feat_videos'];
+const ON_BY_DEFAULT = ['feat_katha', 'feat_videos', 'feat_history'];
+const HISTORY = ['The 10 Guru Sahib', 'Gurus family and early Sikhs', 'Early Gursikhs', 'Chronology', 'Bhakti movement and Bhagats', 'Sikh life', 'Warriors and martyrs'];
 
 const tests = [];
 const test = (name, fn) => tests.push([name, fn]);
@@ -29,7 +30,7 @@ test('the seven folders: one list each, its own switch and sections', () => {
   assert.deepEqual(L.LISTS.speeches_links.sections, ['Speeches']);
   assert.deepEqual(L.LISTS.dhadi_links.sections, ['Dhadi Vaar', 'SikhSong']);
   assert.deepEqual(L.LISTS.katha_links.sections, ['Katha', 'Browse by orator', 'Kirtan with katha']);
-  assert.deepEqual(L.LISTS.history_links.sections, ['Sikh Gurus', 'Early Gursikhs', 'Bhakti movement and Bhagats', 'Chronology', 'Sikh life and times', 'Warriors and martyrs']);
+  assert.deepEqual(L.LISTS.history_links.sections, HISTORY);
   assert.ok(!fs.existsSync(path.join(ROOT, 'src/data/seed/media_links.json')), 'the old combined list was split, not kept beside the new ones');
   assert.deepEqual(L.MOVED.media_links, { Videos: 'videos_links', Speeches: 'speeches_links', 'Dhadi Vaar': 'dhadi_links', SikhSong: 'dhadi_links' });
 });
@@ -109,22 +110,41 @@ test('SikhLive.com: every main menu section is covered, each in its own place', 
   assert.ok(urls('history_links').includes('https://sikhlive.com/History%20Menu.html'));
   // History: early Gursikhs, chronology, the Bhakti movement and Bhagat Jaidev and the other Bhagats.
   const h = seed('history_links');
-  for (const g of ['Early Gursikhs', 'Chronology of events, part 1', 'The Bhakti movement and the Bhagats', 'Sikh Gurus History', 'Great Sikh Warriors', 'Martyrs', 'Sikh life and times']) assert.ok(h.some((r) => r.group === g), g);
+  for (const g of ['Early Gursikhs', 'The 1700s', 'The Bhakti movement and the Bhagats', 'Sikh Gurus History', 'Great Sikh Warriors', 'Martyrs', 'Sikh life, part 1', 'Sikh life, part 2', 'Sikh life, part 3', 'The family of Guru Nanak Dev ji']) assert.ok(h.some((r) => r.group === g), g);
   assert.ok(h.some((r) => r.title === 'Saint Jaidev' && r.section === 'Bhakti movement and Bhagats'));
   for (const sec of L.LISTS.history_links.sections) assert.ok(h.some((r) => r.section === sec), `History section ${sec}`);
   assert.equal(h.length, 123, 'the History menu and its 122 topics, all in the one History folder');
-  assert.ok(h.filter((r) => r.section === 'Sikh life and times').length >= 10);
+  // The counts per section (reported in the PR and docs/SIKH-HISTORY.md).
+  const per = {}; for (const r of h) per[r.section] = (per[r.section] || 0) + 1;
+  assert.deepEqual(per, { 'The 10 Guru Sahib': 12, 'Gurus family and early Sikhs': 10, 'Early Gursikhs': 23, Chronology: 37, 'Bhakti movement and Bhagats': 6, 'Sikh life': 12, 'Warriors and martyrs': 23 });
+  assert.deepEqual(Object.keys(per), HISTORY, 'the starter list is in section order');
+  for (const t of ['Mata Tripta ji', 'Bebe Nanaki ji', 'Bibi Sullakhni ji']) assert.equal(h.find((r) => r.title === t).section, 'Gurus family and early Sikhs', t);
+  for (const t of ['Bhagat Kabir Ji', 'Bhagat Ravidass ji', 'Bhagat Namdev ji', 'Baba Sheikh Farid Shakarganj']) assert.equal(h.find((r) => r.title === t).section, 'Bhakti movement and Bhagats', t);
+  // Chronology: every event has a year, and they are in date order.
+  const ch = h.filter((r) => r.section === 'Chronology');
+  assert.ok(ch.every((r) => /^\d{4}s?$/.test(r.year)), 'every event has a year');
+  const key = (y) => (/s$/.test(y) ? Number(y.slice(0, 4)) + 5 : Number(y));
+  assert.ok(ch.every((r, i) => !i || key(ch[i - 1].year) <= key(r.year)), 'events by date');
+  assert.ok(h.filter((r) => r.section !== 'Chronology').every((r) => !r.year), 'only events carry a year');
   // The Kirtan library list holds kirtan only.
   // (The address is checked for the site's katha, paath and dhadi folders only: a shabad title such as "Ab Main Apni
   // Katha Bakhano" in a kirtan album's address is still kirtan.)
   assert.ok(seed('kirtan_links').every((r) => !/katha|paath|dhadi|history/i.test(r.title) && !/sikhlive\.com\/katha\/|path\.html|dhadi/i.test(r.url)), 'nothing but kirtan in the Kirtan library');
 });
 
-test('Sikh-History.com refuses automated checks: those rows wait in needs review, never shown unchecked', () => {
-  const h = seed('history_links').filter((r) => r.site === 'Sikh-History.com');
-  assert.ok(h.length > 100);
-  assert.ok(h.every((r) => r.status === 'needs review' && /403/.test(r.checked)));
-  assert.equal(L.publicView(seed('history_links')).length, 1, 'only the SikhLive.com History menu page is shown until the owner confirms');
+test('Sikh-History.com refuses automated checks: its rows are shown because the live SikhLive.com History menu lists them', () => {
+  const all = seed('history_links');
+  const h = all.filter((r) => r.site === 'Sikh-History.com');
+  assert.equal(h.length, 122);
+  assert.ok(h.every((r) => r.status === 'shown' && /^Listed on the live SikhLive\.com History menu \(HTTP 2\d\d/.test(r.checked) && /403/.test(r.checked)));
+  assert.ok(h.every((r) => /linked from the SikhLive\.com History menu/.test(r.credit)), 'the credit says where the link comes from');
+  assert.ok(/^HTTP 2\d\d/.test(all.find((r) => r.url === 'https://sikhlive.com/History%20Menu.html').checked), 'the menu itself answered');
+  assert.equal(L.publicView(all).length, 123, 'every topic reaches the app');
+  // The rule: shown needs a live answer, or a listing on a live official menu. A bare 403 is never shown.
+  const row = { ...h[0], id: 'x-1', url: 'https://www.sikh-history.com/x.html', title: 'X' };
+  assert.deepEqual(L.problems([row], 'history_links'), []);
+  assert.ok(L.problems([{ ...row, checked: 'HTTP 403' }], 'history_links').some((p) => /set it to needs review/.test(p)));
+  assert.ok(L.problems([{ ...row, year: 'about 1700' }], 'history_links').some((p) => /year must be/.test(p)));
 });
 
 test('publicView: shown rows only, the owner notes stay in the dashboard, an http stream is dropped', () => {
@@ -160,7 +180,7 @@ test('the dashboard: Play opens the official page in a new tab, an official stre
   const r = seed('katha_links')[0];
   const info = AP.playInfo('links', r);
   assert.equal(info.mode, 'link'); assert.equal(info.open, r.url);
-  assert.equal(AP.playButton(info).label, 'Play (official player, new tab)');
+  assert.equal(AP.playButton(info).label, 'Open (official page, new tab)', 'an official link opens a page: the button says Open');
   const st = AP.playInfo('links', { ...r, stream: 'https://example.org/live', streamFrom: 'x' });
   assert.equal(st.mode, 'audio'); assert.equal(st.open, r.url);
   const admin = read('backend/admin.html');
@@ -195,10 +215,34 @@ test('a server that already ran: the old combined list moves to its folders, the
     assert.deepEqual(rd('dhadi_links-seed.json').applied, { 'media-g': 'fp-g' }, 'the seed record moves with the rows');
     assert.ok(!fs.existsSync(path.join(dir, 'media_links.json')) && fs.existsSync(path.join(dir, 'media_links.moved.json')), 'the old file is kept, renamed');
     const h = rd('history_links.json');
-    assert.equal(h[0].section, 'Sikh Gurus', 'a starter row takes its new section');
-    assert.equal(h[1].section, 'Sikh Gurus', 'an owner row goes to the first section');
+    assert.equal(h[0].section, 'The 10 Guru Sahib', 'a starter row takes its new section');
+    assert.equal(h[1].section, 'The 10 Guru Sahib', 'an owner row goes to the first section');
     assert.equal(m.placed.history_links, 2);
     assert.equal(moveStoredLinks(dir, path.join(ROOT, 'src/data/seed')).changed, false, 'running it again changes nothing');
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+});
+
+test('a server that stored the old History sections: untouched starter rows move and are refreshed by the seed; owner edits stay', () => {
+  const { mergeSeed, fingerprint } = require('./listenseed');
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ss-hist-'));
+  try {
+    const starter = seed('history_links');
+    const kabir = starter.find((r) => r.title === 'Bhagat Kabir Ji'), khalsa = starter.find((r) => r.title === 'Creation of Khalsa');
+    // As the earlier release stored them: Sikh life and times, needs review, 403.
+    const oldKhalsa = { ...khalsa, section: 'Sikh life and times', group: 'Sikh life and times', status: 'needs review', checked: 'HTTP 403' };
+    const oldKabir = { ...kabir, status: 'needs review', checked: 'HTTP 403' };
+    const edited = { ...starter.find((r) => r.title === 'The Gurmukhi Script'), section: 'Sikh life and times', status: 'hidden' };
+    fs.writeFileSync(path.join(dir, 'history_links.json'), JSON.stringify([oldKhalsa, oldKabir, edited]));
+    fs.writeFileSync(path.join(dir, 'history_links-seed.json'), JSON.stringify({ applied: { [oldKhalsa.id]: fingerprint(oldKhalsa), [oldKabir.id]: fingerprint(oldKabir), [edited.id]: 'the owner changed it' } }));
+    moveStoredLinks(dir, path.join(ROOT, 'src/data/seed'));
+    const rd = (n) => JSON.parse(fs.readFileSync(path.join(dir, n), 'utf8'));
+    const r = mergeSeed(rd('history_links.json'), starter, rd('history_links-seed.json').applied);
+    const by = (t) => r.rows.find((x) => x.title === t);
+    assert.equal(by('Creation of Khalsa').section, 'Sikh life'); assert.equal(by('Creation of Khalsa').group, 'Sikh life, part 1');
+    assert.equal(by('Creation of Khalsa').status, 'shown', 'a moved, untouched starter row is refreshed');
+    assert.equal(by('Bhagat Kabir Ji').status, 'shown', 'an untouched row in a kept section is refreshed');
+    assert.equal(by('The Gurmukhi Script').status, 'hidden', 'the owner edit is kept');
+    assert.equal(L.publicView(r.rows).length, starter.length - 1, 'everything else reaches the app');
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });
 
@@ -263,7 +307,10 @@ async function serverTests() {
     assert.equal(r.s, 200); assert.deepEqual(r.j.sections, ['Katha', 'Browse by orator', 'Kirtan with katha']);
     assert.equal(r.j.items.length, L.publicView(seed('katha_links')).length);
     assert.ok(r.j.items.every((x) => !('license' in x) && !('status' in x) && !('checked' in x)), 'owner notes stay in the dashboard');
-    r = await j('GET', '/api/links/history_links'); assert.equal(r.j.items.length, 1, 'needs review rows are left out');
+    r = await j('GET', '/api/links/history_links'); assert.equal(r.j.items.length, 123, 'every History topic reaches the app');
+    assert.deepEqual(r.j.sections, HISTORY);
+    assert.equal(r.j.items.find((x) => x.title === 'Creation of Khalsa').group, 'Sikh life, part 1');
+    assert.equal(r.j.items.find((x) => x.title === 'Invasion of Babar').year, '1521', 'the year reaches the app');
     for (const n of ['videos_links', 'speeches_links', 'dhadi_links']) {
       r = await j('GET', `/api/links/${n}`); assert.equal(r.s, 200, n); assert.equal(r.j.items.length, L.publicView(seed(n)).length, n);
     }

@@ -37,14 +37,14 @@ test('the view: tracks first in Listen with Play, Portals as their own short sec
   assert.ok(!/TextInput/.test(view), 'TextBox, never TextInput');
 });
 
-test('Kirtan library, Katha and Videos are on by default in the server and the app', () => {
+test('Kirtan library, Katha, Videos and Sikh History are on by default in the server and the app', () => {
   const mvp = server.match(/const MVP_ON = \[([^\]]*)\]/)[1];
-  for (const f of ['feat_kirtan_library', 'feat_katha', 'feat_videos']) {
+  for (const f of ['feat_kirtan_library', 'feat_katha', 'feat_videos', 'feat_history']) {
     assert.ok(mvp.includes(`'${f}'`), `${f} in MVP_ON`);
     assert.match(content, new RegExp(`${f}: 'on'`), `${f} on in DEFAULT_CONFIG`);
     assert.ok(!new RegExp(`${f}: 'off'`).test(content), `${f} not also off`);
   }
-  for (const f of ['feat_speeches', 'feat_dhadi', 'feat_history', 'feat_listen']) assert.ok(!mvp.includes(`'${f}'`), `${f} stays off`);
+  for (const f of ['feat_speeches', 'feat_dhadi', 'feat_listen']) assert.ok(!mvp.includes(`'${f}'`), `${f} stays off`);
 });
 
 test('Katha and Videos have an entry point in the app (Listen and More) and a list in the dashboard', () => {

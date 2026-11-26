@@ -38,15 +38,16 @@ const DEFAULT_CONFIG: Config = {
   appName: 'Sangat Saathi', tagline: 'Your companion on the path', accent: '#F2B134', maintenance: '',
   feat_hukamnama: 'on', feat_nitnem: 'on', feat_simran: 'on', feat_sakhis: 'on',
   feat_sggs: 'on', feat_gurus: 'on', feat_gurdwaras: 'on', feat_names: 'on',
-  // Shipped and on by default: the Kirtan library (Listen > Kirtan and More), Katha and Videos (docs/MEDIA-FOLDERS.md).
-  feat_kirtan_library: 'on', feat_katha: 'on', feat_videos: 'on',
+  // Shipped and on by default: the Kirtan library (Listen > Kirtan and More), Katha and Videos (docs/MEDIA-FOLDERS.md), and
+  // the one Sikh History folder (Home and More; docs/SIKH-HISTORY.md).
+  feat_kirtan_library: 'on', feat_katha: 'on', feat_videos: 'on', feat_history: 'on',
   feat_listen: 'off', feat_calendar: 'off', feat_gurmukhi: 'off', feat_library: 'off', feat_games: 'off', feat_harmonium: 'off', feat_familytree: 'off', feat_pothi: 'off', feat_affirmations: 'off', feat_accounts: 'off', feat_voice: 'off', feat_amritvela: 'off', feat_radio: 'off', feat_vyakhya: 'off', feat_feedback: 'off', feat_sources: 'off', feat_search: 'off', feat_paath_audio: 'off', feat_keyboard: 'off',
   feat_daily_hukamnama: 'off', // Today's Hukamnama with SGPC's audio link (needs the server: the record per date is made there)
   feat_admin_search: 'off', // the dashboard's Admin search; the app itself has no use for it
   feat_audio_clean: 'off', // the dashboard's Audio clean review page (A and B); the app itself has no use for it
   feat_news: 'off', feat_news_alerts: 'off', // News headlines, and the rare AI-chosen alerts (docs/NEWS.md)
   feat_ask_ai: 'off', // Ask Sangat Saathi; the server also reports it off while it has no ASK_AI_KEY
-  feat_speeches: 'off', feat_dhadi: 'off', feat_history: 'off', // Speeches, Dhadi Vaar and SikhSong, History: their own folders
+  feat_speeches: 'off', feat_dhadi: 'off', // Speeches, Dhadi Vaar and SikhSong: their own folders
 };
 const BUNDLED: Content = {
   version: 0, config: DEFAULT_CONFIG, gurus, sakhis, names, events, radio, kirtan, announcements,

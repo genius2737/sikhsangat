@@ -14,11 +14,12 @@ and Play or Open visible without scrolling. This builds on the official SikhNet 
 | 4 | **Speeches** | Speeches: official links (`speeches_links`) | 22 | 22 | Speeches 22 | `feat_speeches` (new) |
 | 5 | **Dhadi Vaar and SikhSong** | Dhadi Vaar and SikhSong: official links (`dhadi_links`) | 401 | 401 | Dhadi Vaar 351, SikhSong 50 | `feat_dhadi` (new) |
 | 6 | **Paath** (Paath audio, Official paath pages) | Paath: official links (`paath_links`) | 113 | 113 | Paath 113 | `feat_sources` (and `feat_paath_audio`) |
-| 7 | **History** | History: official links (`history_links`) | 123 | 1 | Sikh Gurus 12, Early Gursikhs 33, Bhakti movement and Bhagats 6, Chronology 37, Sikh life and times 12, Warriors and martyrs 23 | `feat_history` (new) |
-| | **Total** | 7 lists | **2015** | **1893** | | Katha and Videos on by default (`MVP_ON`), the others off |
+| 7 | **Sikh History** | Sikh History: official links (`history_links`) | 123 | 123 | The 10 Guru Sahib 12, Gurus family and early Sikhs 10, Early Gursikhs 23, Chronology 37, Bhakti movement and Bhagats 6, Sikh life 12, Warriors and martyrs 23 | `feat_history` (on) |
+| | **Total** | 7 lists | **2015** | **2015** | | Katha, Videos and Sikh History on by default (`MVP_ON`), the others off |
 
-The 122 History topics are on Sikh-History.com, which refuses automated checks (HTTP 403), so they wait in **needs review**
-as before; open a few in a browser, then set them to shown.
+The 122 History topics are on Sikh-History.com, which answers 403 to every automated check. They are shown because the
+live SikhLive.com History menu links each of them (checked 2026-11-26). See docs/SIKH-HISTORY.md for the sections and
+why the owner saw only the 10 Gurus before.
 
 ## What moved
 

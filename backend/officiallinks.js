@@ -24,6 +24,14 @@ const STATUS = ['shown', 'needs review', 'hidden'];
 const OPENS = ['official page', 'in-app player'];
 const SITES = ['SikhNet', 'SikhLive.com', 'Sikh-History.com', 'Other'];
 
+// The one Sikh History folder (docs/SIKH-HISTORY.md), in the order the owner asked for: the 10 Guru Sahib (the app's own
+// Gurus timeline, then the official pages), the Gurus' family and early Sikhs, early Gursikhs, the chronology by date,
+// the Bhakti movement and the Bhagats, Sikh life in the official History menu's own parts, then warriors and martyrs.
+const HISTORY_SECTIONS = ['The 10 Guru Sahib', 'Gurus family and early Sikhs', 'Early Gursikhs', 'Chronology', 'Bhakti movement and Bhagats', 'Sikh life', 'Warriors and martyrs'];
+// A link that answers 403 to every automated check (Sikh-History.com) may still be shown when the live official menu
+// that publishes it was checked: its check then reads "Listed on the live <menu> (HTTP 2xx, date)...".
+const LIVE_CHECK = /^(HTTP [23]\d\d\b|Listed on the live .+ \(HTTP [23]\d\d\b)/;
+
 // The seven lists, one per folder, in the order the dashboard shows them. sections: the tabs the app groups rows by.
 const LISTS = {
   kirtan_links: { label: 'Kirtan library: official links', flag: 'feat_sources', sections: ['Listen', 'Simran', 'Browse by artist'],
@@ -34,8 +42,8 @@ const LISTS = {
   dhadi_links: { label: 'Dhadi Vaar and SikhSong: official links', flag: 'feat_dhadi', sections: ['Dhadi Vaar', 'SikhSong'],
     where: 'Dhadi Vaar and SikhSong (More > Dhadi Vaar and SikhSong)' },
   paath_links: { label: 'Paath: official links', flag: 'feat_sources', sections: ['Paath'], where: 'Paath (More > Paath audio), under Official paath pages' },
-  history_links: { label: 'History: official links', flag: 'feat_history', where: 'History (More > History), with the Sikh Gurus',
-    sections: ['Sikh Gurus', 'Early Gursikhs', 'Bhakti movement and Bhagats', 'Chronology', 'Sikh life and times', 'Warriors and martyrs'] },
+  history_links: { label: 'Sikh History: official links', flag: 'feat_history', where: 'Sikh History (Home > Sikh History, More > Sikh History)',
+    sections: HISTORY_SECTIONS },
 };
 const NAMES = Object.keys(LISTS);
 // A list that was split: section -> the list that holds those rows now (backend/linksmove.js moves stored rows).
@@ -54,6 +62,7 @@ function fields(list) {
     { key: 'title', label: 'Name', type: 'text', required: true, hint: 'As the source writes it.' },
     { key: 'section', label: 'Section', type: 'select', options: def.sections, required: true },
     { key: 'group', label: 'Sub-section', type: 'text', hint: 'The artist, jatha, reader, topic or collection group the app lists it under.' },
+    { key: 'year', label: 'Year (History chronology)', type: 'text', hint: 'The year of the event, e.g. 1699, or a decade such as 1740s. The app shows it beside the name.' },
     { key: 'site', label: 'Site', type: 'select', options: SITES },
     { key: 'url', label: 'Official page (https)', type: 'url', required: true },
     { key: 'credit', label: 'Credit to the source (shown in the app)', type: 'text', required: true },
@@ -134,7 +143,8 @@ function problems(rows, list) {
     if (s(r.stream) && !s(r.streamFrom)) out.push(`${who}: a stream address must say where it is published (streamFrom)`);
     if (s(r.streamFrom) && !s(r.stream)) out.push(`${who}: streamFrom without a stream address`);
     // A link that failed its check stays out of the app: shown needs a live answer (HTTP 2xx or 3xx).
-    if (s(r.status) === 'shown' && !/^HTTP [23]\d\d\b/.test(s(r.checked))) out.push(`${who}: shown, but its link check is "${s(r.checked)}": set it to needs review`);
+    if (r.year && !/^\d{4}s?$/.test(s(r.year))) out.push(`${who}: year must be like 1699 or 1740s`);
+    if (s(r.status) === 'shown' && !LIVE_CHECK.test(s(r.checked))) out.push(`${who}: shown, but its link check is "${s(r.checked)}": set it to needs review`);
     const u = urlKey(r.url), n = `${s(r.site)}|${nameKey(r.title)}`; // one name per site: the same ragi may have a page on each
     if (urls.has(u)) out.push(`${who}: same link as ${urls.get(u)}`);
     if (names.has(n)) out.push(`${who}: same name as ${names.get(n)}`);
@@ -176,4 +186,4 @@ function placeRows(list, rows, seedRows) {
   return { rows: out, placed };
 }
 
-module.exports = { OWNER_TO_ASK, STATUS, OPENS, SITES, LISTS, NAMES, MOVED, fields, isShown, publicRow, publicView, appView, counts, problems, splitMoved, placeRows };
+module.exports = { OWNER_TO_ASK, STATUS, OPENS, SITES, HISTORY_SECTIONS, LIVE_CHECK, LISTS, NAMES, MOVED, fields, isShown, publicRow, publicView, appView, counts, problems, splitMoved, placeRows };

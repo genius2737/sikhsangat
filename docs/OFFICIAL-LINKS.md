@@ -35,7 +35,7 @@ ragi, jatha and orator of the official artist indexes became a browse entry.
 | Speeches: official links (`speeches_links`) | 22 | **Speeches** in More | `feat_speeches` (off) |
 | Dhadi Vaar and SikhSong: official links (`dhadi_links`) | 401 | **Dhadi Vaar and SikhSong** in More (two sections) | `feat_dhadi` (off) |
 | Paath: official links (`paath_links`) | 113 | The existing Paath audio screen, under **Official paath pages** | `feat_sources` (and `feat_paath_audio`) |
-| History: official links (`history_links`) | 123 | **History** in More, built on the existing Gurus history (six sections) | `feat_history` (off) |
+| Sikh History: official links (`history_links`) | 123 | **Sikh History** on Home and in More, built on the existing Gurus history (seven sections, docs/SIKH-HISTORY.md) | `feat_history` (on) |
 
 The Kirtan library list holds kirtan only. Katha, its orators and kirtan with katha are in Katha; paath in the existing
 Paath folder; History opens the existing Gurus timeline for the Gurus. No second Paath, Gurus or history folder was made.

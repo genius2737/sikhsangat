@@ -5,7 +5,7 @@
 // Plain TypeScript with no React Native imports, so `npm run test:official-links` can load it in Node.
 
 export type ListId = 'kirtan_links' | 'katha_links' | 'videos_links' | 'speeches_links' | 'dhadi_links' | 'paath_links' | 'history_links';
-export type LinkRow = { id: string; title: string; section: string; group: string; site: string; url: string; credit: string; stream?: string };
+export type LinkRow = { id: string; title: string; section: string; group: string; site: string; url: string; credit: string; stream?: string; year?: string };
 
 // Copies of LISTS in backend/officiallinks.js (the tests check they match): the switch and the sections of each list.
 export const LISTS: Record<ListId, { flag: string; sections: string[] }> = {
@@ -15,7 +15,7 @@ export const LISTS: Record<ListId, { flag: string; sections: string[] }> = {
   speeches_links: { flag: 'speeches', sections: ['Speeches'] },
   dhadi_links: { flag: 'dhadi', sections: ['Dhadi Vaar', 'SikhSong'] },
   paath_links: { flag: 'sources', sections: ['Paath'] },
-  history_links: { flag: 'history', sections: ['Sikh Gurus', 'Early Gursikhs', 'Bhakti movement and Bhagats', 'Chronology', 'Sikh life and times', 'Warriors and martyrs'] },
+  history_links: { flag: 'history', sections: ['The 10 Guru Sahib', 'Gurus family and early Sikhs', 'Early Gursikhs', 'Chronology', 'Bhakti movement and Bhagats', 'Sikh life', 'Warriors and martyrs'] },
 };
 
 // Our own words. OPENS is the same as PLAY_TEXT.opensSite in src/listen/logic.ts (the tests check it).
@@ -41,11 +41,11 @@ export const TEXT = {
   dhadiTitle: 'Dhadi Vaar and SikhSong',
   dhadiIntro: 'Dhadi vaaran by every dhadi jatha and kavishar, and Sikh songs by artist, from SikhLive.com and SikhNet Play. Each name opens the official page.',
   dhadiOff: 'Dhadi Vaar and SikhSong is not switched on in this version of the app.',
-  historyTitle: 'History',
-  historyIntro: 'The Sikh Gurus, early Gursikhs, the Bhakti movement and the Bhagats, the chronology of events, Sikh life and times, warriors and martyrs: the History menu of SikhLive.com, each topic opening its own page.',
-  historyOff: 'History is not switched on in this version of the app.',
-  historyGurus: 'The Ten Gurus',
-  historyGurusDetail: 'The timeline of the Gurus’ lives, in this app',
+  historyTitle: 'Sikh History',
+  historyIntro: 'The 10 Guru Sahib, the Gurus’ family and early Sikhs, early Gursikhs, the chronology by date, the Bhakti movement and the Bhagats, Sikh life, warriors and martyrs. Each topic opens its page on the official site, listed on the SikhLive.com History menu.',
+  historyOff: 'Sikh History is not switched on in this version of the app.',
+  historyGurus: 'The 10 Guru Sahib in this app',
+  historyGurusDetail: 'The timeline of the Gurus’ lives, written for this app',
   kirtanHeading: 'Official collections',
   paathHeading: 'Official paath pages',
 } as const;
@@ -66,13 +66,21 @@ export function cleanRows(raw: unknown): LinkRow[] {
     if (!title || !isHttps(url) || seen.has(id)) continue;
     seen.add(id);
     const stream = str(r.stream);
-    out.push({ id, title, section: str(r.section), group: str(r.group), site: str(r.site), url, credit: str(r.credit), ...(isHttps(stream) ? { stream } : {}) });
+    const year = str(r.year);
+    out.push({ id, title, section: str(r.section), group: str(r.group), site: str(r.site), url, credit: str(r.credit), ...(isHttps(stream) ? { stream } : {}), ...(year ? { year } : {}) });
   }
   return out;
 }
 
 // The sections of a list that have rows, in the list's own order.
 export const sectionsOf = (list: ListId, rows: LinkRow[]) => LISTS[list].sections.filter((s) => rows.some((r) => r.section === s));
+// How many rows each section has (the counts on the section tabs).
+export const sectionCounts = (rows: LinkRow[]): Record<string, number> => {
+  const out: Record<string, number> = {};
+  for (const r of rows) out[r.section] = (out[r.section] || 0) + 1;
+  return out;
+};
+export const sectionLabel = (s: string, n: number) => `${s} · ${n}`;
 
 // Every word of the search in the name, sub-section or site (case and accents ignored).
 const fold = (s: string) => s.toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g, '');
@@ -104,7 +112,7 @@ export const FIRST_ROWS = 8;
 // What a tap does: an official https stream plays in the app's player bar; anything else opens the official site.
 export const tapAction = (r: LinkRow): 'play' | 'open' => (r.stream && isHttps(r.stream) ? 'play' : 'open');
 export const buttonText = (r: LinkRow) => (tapAction(r) === 'play' ? TEXT.plays : TEXT.opens);
-export const detailOf = (r: LinkRow) => [r.group && r.group !== r.section ? r.group : '', r.site].filter(Boolean).join(' · ');
+export const detailOf = (r: LinkRow) => [r.year || '', r.group && r.group !== r.section ? r.group : '', r.site].filter(Boolean).join(' · ');
 
 // The player's item for a row with a stream (the same shape as src/listen/logic.ts ListenItem).
 export function toPlayerItem(r: LinkRow) {

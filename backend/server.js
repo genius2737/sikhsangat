@@ -333,7 +333,7 @@ const CONFIG_FIELDS = [
   { key: 'feat_videos', label: 'Feature: Videos (official SikhLive.com links)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_speeches', label: 'Feature: Speeches (official SikhLive.com links)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_dhadi', label: 'Feature: Dhadi Vaar and SikhSong (official SikhLive.com and SikhNet Play links)', type: 'select', options: ['on', 'off'] },
-  { key: 'feat_history', label: 'Feature: History (the Sikh Gurus, early Gursikhs, chronology, the Bhagats, Sikh life and times)', type: 'select', options: ['on', 'off'] },
+  { key: 'feat_history', label: 'Feature: Sikh History (the 10 Guru Sahib, the Gurus family and early Sikhs, early Gursikhs, chronology, the Bhagats, Sikh life)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_paath_audio', label: 'Feature: Paath audio (Listen on the official player, and Follow along on every bani)', type: 'select', options: ['on', 'off'] },
   // Daily Hukamnama (backend/dailyhukamnama.js): SGPC's date, Ang and audio links, text from BaniDB; audio never stored here.
   { key: 'feat_daily_hukamnama', label: "Feature: Today's Hukamnama (Sri Harmandir Sahib: SGPC audio link with credit, text from BaniDB, karaoke, archive)", type: 'select', options: ['on', 'off'] },
@@ -353,7 +353,7 @@ const CONFIG_FIELDS = [
 // MVP: only these features are on by default. Each other feature is enabled when its branch is merged.
 // Shipped and on by default too: the Kirtan library (Listen > Kirtan and More > Kirtan library), Katha and Videos.
 const MVP_ON = ['feat_hukamnama', 'feat_nitnem', 'feat_simran', 'feat_sakhis', 'feat_sggs', 'feat_gurus', 'feat_gurdwaras', 'feat_names',
-  'feat_kirtan_library', 'feat_katha', 'feat_videos'];
+  'feat_kirtan_library', 'feat_katha', 'feat_videos', 'feat_history'];
 const CONFIG_DEFAULT = Object.fromEntries(CONFIG_FIELDS.map((f) => [f.key,
   f.default != null ? f.default : f.key === 'appName' ? 'Sangat Saathi' : f.key === 'tagline' ? 'Your companion on the path' : f.key === 'accent' ? '#F2B134' : f.key === 'maintenance' ? '' : MVP_ON.includes(f.key) ? 'on' : 'off']));
 function loadConfig() {

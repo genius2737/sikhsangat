@@ -7,14 +7,15 @@ import { useGurus } from '@/gurus/hooks';
 import { LinksFolder } from '@/officiallinks/LinksFolder';
 import { TEXT } from '@/officiallinks/logic';
 
-// History (feat_history, off by default): the one History folder. It is built from the existing Sikh Gurus history: the
-// card opens the Gurus timeline already in the app (no second Gurus history is made), and the History menu of
-// SikhLive.com follows in six sections (Sikh Gurus, Early Gursikhs, the Bhakti movement and the Bhagats, the
-// chronology, Sikh life and times, warriors and martyrs), each topic opening its own page with credit.
+// Sikh History (feat_history, on by default): the one Sikh History folder, opened from Home and More. Seven sections,
+// each with its count: The 10 Guru Sahib (first the Gurus timeline already in the app, with its own text, then the
+// official pages), the Gurus' family and early Sikhs, early Gursikhs, the chronology by date, the Bhakti movement and
+// the Bhagats, Sikh life (in the official History menu's own parts) and warriors and martyrs. Every topic is a link to
+// its official page with credit (Opens official site); no text is copied. See docs/SIKH-HISTORY.md.
 export default function History() {
   const th = useTheme();
   const gurus = useGurus();
-  const top = gurus.length ? (
+  const gurusCard = gurus.length ? (
     <Card onPress={() => router.push('/gurus')} accessibilityLabel={`${TEXT.historyGurus}. ${TEXT.historyGurusDetail}`}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 44 }}>
         <IconChip icon="people-outline" />
@@ -26,5 +27,5 @@ export default function History() {
       </View>
     </Card>
   ) : null;
-  return <LinksFolder list="history_links" title={TEXT.historyTitle} intro={TEXT.historyIntro} off={TEXT.historyOff} top={top} />;
+  return <LinksFolder list="history_links" title={TEXT.historyTitle} intro={TEXT.historyIntro} off={TEXT.historyOff} sectionTop={{ 'The 10 Guru Sahib': gurusCard }} />;
 }

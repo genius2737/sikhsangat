@@ -41,7 +41,7 @@ export default function Gurus() {
           </Card>
         ))}
         {gurus.length === 0 ? <P muted style={{ textAlign: 'center', paddingVertical: 32 }}>No Gurus to show yet.</P> : null}
-        {/* The rest of Sikh history (early Gursikhs, chronology, the Bhagats, Sikh life and times) is in the History folder
+        {/* The rest of Sikh history (the Gurus' family, early Gursikhs, chronology, the Bhagats, Sikh life) is in the Sikh History folder
             (feat_history; app/history.tsx), which opens this screen for the Gurus: one Gurus history, not two. */}
         {on('history') ? (
           <Card onPress={() => router.push('/history')} accessibilityLabel={`${LINKS.historyTitle}. ${LINKS.historyIntro}`}>

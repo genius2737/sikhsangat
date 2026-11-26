@@ -33,6 +33,8 @@ export default function More() {
         {on('daily_hukamnama') && API_URL ? <FeatureCard icon="volume-high" label="Today's Hukamnama" detail="Listen from Sri Harmandir Sahib" href="/daily-hukamnama" tone="sand" /> : null}
         {on('sakhis') ? <FeatureCard icon="chatbubbles" label="Sakhis" detail="Stories to learn from" href="/sakhis" tone="mint" /> : null}
         {on('gurus') ? <FeatureCard icon="people" label="Gurus" detail="The ten Gurus" href="/gurus" tone="mint" /> : null}
+        {/* Sikh History (feat_history, on): the one folder for the Gurus, their family, Gursikhs, chronology, Bhagats and Sikh life. */}
+        {on('history') ? <FeatureCard icon="library-outline" label="Sikh History" detail="Gurus, family, Gursikhs, Bhagats, Sikh life" href="/history" tone="sand" /> : null}
         {on('calendar') ? <FeatureCard icon="calendar" label="Calendar" detail="Gurpurabs and days" href="/calendar" /> : null}
         {on('gurdwaras') ? <FeatureCard icon="location" label="Gurdwaras" detail="Find one nearby" href="/gurdwaras" /> : null}
         {on('gurmukhi') ? <FeatureCard icon="text" label="Gurmukhi" detail="Learn the letters" href="/gurmukhi" tone="mint" /> : null}
@@ -51,13 +53,12 @@ export default function More() {
         {on('news') && API_URL ? <FeatureCard icon="newspaper" label="News" detail="Headlines from Punjabi and Sikh papers" href="/news" tone="sand" /> : null}
         {on('ask_ai') && API_URL ? <FeatureCard icon="help-circle" label="Ask Sangat Saathi" detail="Answers from Gurbani, with sources" href="/ask" tone="sand" /> : null}
         {/* Separate folders of official SikhNet and SikhLive.com links, each behind its own switch (off by default):
-            Katha (feat_katha), Videos (feat_videos), Speeches (feat_speeches), Dhadi Vaar and SikhSong (feat_dhadi) and
-            History (feat_history). The Kirtan library and Paath audio above hold the kirtan and paath links. */}
+            Katha (feat_katha), Videos (feat_videos), Speeches (feat_speeches), Dhadi Vaar and SikhSong (feat_dhadi); Sikh
+            History (feat_history) is beside Gurus above. The Kirtan library and Paath audio above hold the kirtan and paath links. */}
         {on('katha') ? <FeatureCard icon="mic-outline" label="Katha" detail="Every orator, SikhNet and SikhLive.com" href="/katha" tone="sand" /> : null}
         {on('videos') ? <FeatureCard icon="videocam-outline" label="Videos" detail="Golden Temple, katha and Sikh song videos" href="/videos" /> : null}
         {on('speeches') ? <FeatureCard icon="megaphone-outline" label="Speeches" detail="Audio and video speeches" href="/speeches" tone="mint" /> : null}
         {on('dhadi') ? <FeatureCard icon="musical-note-outline" label="Dhadi Vaar and SikhSong" detail="Every dhadi jatha, Sikh songs" href="/dhadi" tone="sand" /> : null}
-        {on('history') ? <FeatureCard icon="library-outline" label="History" detail="The Gurus, Gursikhs, Bhagats, Sikh life" href="/history" /> : null}
         {on('vyakhya') ? <FeatureCard icon="headset-outline" label="Vyakhya" detail="Katha of each bani and Ang" href="/vyakhya" tone="mint" /> : null}
         {on('familytree') ? <FeatureCard icon="git-network" label="Family tree" detail="Kept on this phone only" href="/familytree" /> : null}
         {/* The Library streams through the backend, so it needs a server URL in this build. */}

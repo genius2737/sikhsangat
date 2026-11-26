@@ -108,7 +108,8 @@
         // Official links (backend/officiallinks.js): an official https stream the source's page publishes plays in the
         // bar; every other row opens the source's own page in a new tab, as the app does (Opens official site).
         const base = { title: s(r.title), by: [s(r.group), s(r.site)].filter(Boolean).join(' · '), credit: s(r.credit) };
-        return viaStream(s(r.url), base) || official(s(r.url), base);
+        // page: the button says Open (an official page, not a player), as the owner reads it in the History list.
+        return viaStream(s(r.url), base) || official(s(r.url), { ...base, page: true });
       }
       case 'vyakhya': {
         const url = s(r.url), base = { title: s(r.title), by: [s(r.speaker), s(r.source)].filter(Boolean).join(' · '), credit: s(r.source) };
@@ -160,6 +161,7 @@
   function playButton(info) {
     const title = (info && info.title) || '';
     if (!info || info.mode === 'none') return { show: false, newTab: false, label: '', aria: '' };
+    if (info.mode === 'link' && info.page) return { show: true, newTab: true, label: 'Open (official page, new tab)', aria: `Open ${title}: opens the official page in a new tab` };
     if (info.mode === 'link') return { show: true, newTab: true, label: 'Play (official player, new tab)', aria: `Play ${title}: opens the official player in a new tab` };
     return { show: true, newTab: false, label: 'Play', aria: `Play ${title}` };
   }
