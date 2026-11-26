@@ -4,12 +4,13 @@ import { TextBox } from '@/keyboard/Keyboard';
 import { router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { Card, ListGroup, ListItem, MIN_TOUCH, Pill, Screen, SectionTitle, fonts, radius, type, useTheme } from '@/ui';
-import { useContent } from '@/content';
+import { API_URL, useContent } from '@/content';
 import { useListen } from '@/listen/PlayerProvider';
 import { useListenItems } from '@/listen/hooks';
 import NowPlaying from '@/listen/NowPlaying';
 import EmbedCard, { type EmbedStation } from '@/listen/EmbedCard';
 import { FeedbackLink } from '@/feedback/FeedbackLink';
+import { KirtanLibraryView } from '@/kirtanlibrary/KirtanLibraryView';
 import { ALL, facet, filterKirtan, linkHost, linkPlay, linkSubtitle, linkToItem, PLAY_TEXT, phaseLabel, subtitle, type ListenItem, type ListenKind, type ListenLink } from '@/listen/logic';
 
 const SEGMENTS: { key: ListenKind; label: string; icon: 'radio' | 'musical-notes' }[] = [
@@ -24,6 +25,10 @@ export default function Listen() {
   const { item: current, phase, saved, play, toggle, pause, setTab } = useListen();
   // Radio (feat_radio) on: official https streams play here, official embed players show in a frame (linkPlay).
   const radioOn = on('radio');
+  // Kirtan library (feat_kirtan_library) on: the Kirtan tab IS the Kirtan library (3,208 recordings by raga and ragi,
+  // search, Karaoke, Play in the player bar), the same view and data as More > Kirtan library. Its Portals section holds
+  // the Kirtan library list rows, so the old list and links below are not shown twice.
+  const libraryHere = on('kirtan_library') && !!API_URL;
   const [embedFor, setEmbedFor] = useState<EmbedStation | null>(null);
   // First visit: whichever segment has content. After that, the last one chosen.
   const [tab, setLocalTab] = useState<ListenKind>(() => saved.tab ?? (radio.length || radioLinks.length || !(kirtan.length || kirtanLinks.length) ? 'radio' : 'kirtan'));
@@ -130,7 +135,9 @@ export default function Listen() {
         })}
       </View>
 
-      {list.length === 0 && links.length === 0 ? (
+      {tab === 'kirtan' && libraryHere ? (
+        <KirtanLibraryView embedded />
+      ) : list.length === 0 && links.length === 0 ? (
         <Card tone="sand">
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 8 }}>
             <Ionicons name="information-circle-outline" size={18} color={t.icon} />
@@ -177,7 +184,7 @@ export default function Listen() {
           )}
         </>
       )}
-      {links.length ? (
+      {links.length && !(tab === 'kirtan' && libraryHere) ? (
         <>
           <SectionTitle title={tab === 'radio' ? (radioOn ? 'Stations from their broadcasters' : 'Stations on their own sites') : 'Kirtan on official sites'} />
           {linkFailed ? (
@@ -187,6 +194,16 @@ export default function Listen() {
           ) : null}
           <ListGroup>{links.map(linkRow)}</ListGroup>
           <Text style={[type.small, { color: t.sub, marginTop: 8 }]}>{radioOn ? 'Those marked Plays here play in this app, straight from the broadcaster. The others open the source’s own website or player.' : 'These open on the source’s own website or player.'} Each is provided by the source named under it. We are not affiliated with them.</Text>
+        </>
+      ) : null}
+      {/* More to listen: the Katha and Videos folders (feat_katha, feat_videos), also in More. */}
+      {on('katha') || on('videos') ? (
+        <>
+          <SectionTitle title="More to listen" />
+          <ListGroup>
+            {on('katha') ? <ListItem icon="mic-outline" label="Katha" detail="Every orator, SikhNet and SikhLive.com" href={'/katha' as never} /> : null}
+            {on('videos') ? <ListItem icon="videocam-outline" label="Videos" detail="Golden Temple, katha and Sikh song videos" href={'/videos' as never} /> : null}
+          </ListGroup>
         </>
       ) : null}
       <FeedbackLink screen="listen" />

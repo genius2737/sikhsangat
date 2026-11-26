@@ -233,16 +233,20 @@ async function serverTests() {
     let r = await j('GET', '/api/admin/schema', null, t);
     const flag = r.j.configFields.find((f) => f.key === 'feat_kirtan_library');
     assert.deepEqual(flag.options, ['on', 'off'], 'the switch is on or off, as a string');
-    assert.ok(!r.j.mvpOn.includes('feat_kirtan_library'), 'off by default');
+    assert.ok(r.j.mvpOn.includes('feat_kirtan_library'), 'shipped: on by default (Listen > Kirtan and More > Kirtan library)');
     assert.ok(['raga', 'artist', 'ang', 'shabad_id', 'source', 'credit', 'url', 'title'].every((k) => r.j.collections.kirtan.fields.some((f) => f.key === k)));
     assert.ok(r.j.collections.kirtan.filters.some((f) => f.key === 'raga'));
     r = await j('GET', '/api/admin/config', null, t); const cfg = r.j;
-    assert.equal(cfg.feat_kirtan_library, 'off');
+    assert.equal(cfg.feat_kirtan_library, 'on', 'on by default');
+    r = await j('GET', '/api/kirtan-library'); assert.equal(r.s, 200, 'on by default: the app gets the library');
+    r = await j('GET', '/api/admin/stats', null, t); const navCount = r.j.kirtanLibrary;
+    r = await j('PUT', '/api/admin/config', { ...cfg, feat_kirtan_library: 'off' }, t); assert.equal(r.s, 200, JSON.stringify(r.j));
     r = await j('GET', '/api/kirtan-library'); assert.equal(r.s, 404, 'switched off: the app gets nothing');
     // The dashboard sees it while the switch is off, Library tracks included.
     r = await j('GET', '/api/admin/kirtan-library?limit=100', null, t);
     assert.equal(r.s, 200, JSON.stringify(r.j));
     assert.equal(r.j.featureOn, false); assert.ok(r.j.from.library === 3 && r.j.from.list >= 10, JSON.stringify(r.j.from));
+    assert.equal(navCount, r.j.from.library + r.j.from.list, 'the sidebar count: every entry, tracks and Portals');
     assert.equal(r.j.ragas.find((x) => x.id === 'asa').count, 1, 'the Pothi Shabad\'s Ang gives the raga');
     assert.ok(r.j.items.every((x) => x.row && x.credit), 'each entry carries its row for Play / Preview, and its credit');
     assert.deepEqual(r.j.live, [], 'no live feed in the starter list');
@@ -302,6 +306,6 @@ async function serverTests() {
 (async () => {
   let n = 0;
   for (const [name, fn] of tests) { fn(); n++; console.log('ok  :', name); }
-  await serverTests(); n++; console.log('ok  : the server: switched off by default, the dashboard view, the app view by raga and ragi, live feeds refused');
+  await serverTests(); n++; console.log('ok  : the server: on by default, the switch, the dashboard view, the app view by raga and ragi, live feeds refused');
   console.log(`\n${n} kirtan library tests passed`);
 })().catch((e) => { console.error(e); process.exit(1); });

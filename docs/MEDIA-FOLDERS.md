@@ -15,7 +15,7 @@ and Play or Open visible without scrolling. This builds on the official SikhNet 
 | 5 | **Dhadi Vaar and SikhSong** | Dhadi Vaar and SikhSong: official links (`dhadi_links`) | 401 | 401 | Dhadi Vaar 351, SikhSong 50 | `feat_dhadi` (new) |
 | 6 | **Paath** (Paath audio, Official paath pages) | Paath: official links (`paath_links`) | 113 | 113 | Paath 113 | `feat_sources` (and `feat_paath_audio`) |
 | 7 | **History** | History: official links (`history_links`) | 123 | 1 | Sikh Gurus 12, Early Gursikhs 33, Bhakti movement and Bhagats 6, Chronology 37, Sikh life and times 12, Warriors and martyrs 23 | `feat_history` (new) |
-| | **Total** | 7 lists | **2015** | **1893** | | all off by default except where noted |
+| | **Total** | 7 lists | **2015** | **1893** | | Katha and Videos on by default (`MVP_ON`), the others off |
 
 The 122 History topics are on Sikh-History.com, which refuses automated checks (HTTP 403), so they wait in **needs review**
 as before; open a few in a browser, then set them to shown.

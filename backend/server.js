@@ -351,7 +351,9 @@ const CONFIG_FIELDS = [
   { key: 'ask_ai_daily_cap', label: 'Ask Sangat Saathi: answers per day for everyone together (cost cap)', type: 'text', default: String(ask.DEFAULT_DAILY_CAP), check: ask.checkLimit },
 ];
 // MVP: only these features are on by default. Each other feature is enabled when its branch is merged.
-const MVP_ON = ['feat_hukamnama', 'feat_nitnem', 'feat_simran', 'feat_sakhis', 'feat_sggs', 'feat_gurus', 'feat_gurdwaras', 'feat_names'];
+// Shipped and on by default too: the Kirtan library (Listen > Kirtan and More > Kirtan library), Katha and Videos.
+const MVP_ON = ['feat_hukamnama', 'feat_nitnem', 'feat_simran', 'feat_sakhis', 'feat_sggs', 'feat_gurus', 'feat_gurdwaras', 'feat_names',
+  'feat_kirtan_library', 'feat_katha', 'feat_videos'];
 const CONFIG_DEFAULT = Object.fromEntries(CONFIG_FIELDS.map((f) => [f.key,
   f.default != null ? f.default : f.key === 'appName' ? 'Sangat Saathi' : f.key === 'tagline' ? 'Your companion on the path' : f.key === 'accent' ? '#F2B134' : f.key === 'maintenance' ? '' : MVP_ON.includes(f.key) ? 'on' : 'off']));
 function loadConfig() {
@@ -825,7 +827,7 @@ const server = http.createServer(async (req, res) => {
       if (!validToken(tok)) return send(res, 401, { error: 'Unauthorized' });
       if (parts[2] === 'logout-all' && req.method === 'POST') { rotateSecret(); return send(res, 200, { ok: true }); }
       if (parts[2] === 'schema') return send(res, 200, { collections: SCHEMA, configFields: CONFIG_FIELDS, mvpOn: MVP_ON, orderable: ORDERABLE, collectionFeature: COLLECTION_FEATURE });
-      if (parts[2] === 'stats') return send(res, 200, { version: version(), counts: Object.fromEntries(Object.keys(SCHEMA).map((c) => [c, load(c).length])), library: library() ? library().count : 0, accounts: accountsApi.counts().accounts, feedbackNew: feedbackApi.counts().new, config: loadConfig() });
+      if (parts[2] === 'stats') return send(res, 200, { version: version(), counts: Object.fromEntries(Object.keys(SCHEMA).map((c) => [c, load(c).length])), library: library() ? library().count : 0, kirtanLibrary: (() => { try { return kirtanEntries({ withLibrary: true }).length; } catch { return null; } })(), accounts: accountsApi.counts().accounts, feedbackNew: feedbackApi.counts().new, config: loadConfig() });
       if (parts[2] === 'accounts' && req.method === 'GET') return send(res, 200, accountsApi.counts());
       if (parts[2] === 'tv-codes') return tvApi.adminRoute(req, res, parts);
       if (parts[2] === 'feedback') return await feedbackApi.adminRoute(req, res, parts, url);

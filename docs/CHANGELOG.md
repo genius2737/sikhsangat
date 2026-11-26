@@ -1,5 +1,25 @@
 # Changelog
 
+## Listen > Kirtan is the Kirtan library (`feature/listen-kirtan-library`)
+
+The owner opened Listen > Kirtan and the dashboard's Kirtan library and saw only the 10 portal rows. Now both show the
+recorded tracks. Notes: docs/KIRTAN-LIBRARY.md.
+
+- **App, Listen > Kirtan**: the Kirtan library itself (the same view and data as More > Kirtan library): the first ten
+  tracks with Play in the player bar, By raga, By ragi, By source, All recordings (3,218), search, the Karaoke filter,
+  and the 10 Portals as a short section at the bottom. *More to listen* links Katha and Videos.
+- **Dashboard**: one sidebar item, **Kirtan library**, with the entry count. It opens the page with every track (Play,
+  Preview, Check link, Karaoke badge, 50 a page, the filters side by side so tracks are on the first screen); the
+  Portals have their own section below the tracks (*Portals (10) below* jumps there) and their own filter (*Portals
+  only*). **Edit the Portals** opens the list, which links back.
+- **On by default**: `feat_kirtan_library`, `feat_katha` and `feat_videos` are in `MVP_ON` and on in the app's
+  `DEFAULT_CONFIG`. Saved App settings keep their value. Katha and Videos open from More and from Listen.
+- Checked in a browser at 1365 x 768 (Playwright Chromium, web build against a local server with the 3,208 tracks):
+  Listen > Kirtan shows tracks with Play (Play starts the player bar), the Karaoke filter and the Portals; the dashboard's
+  Kirtan library shows tracks first. `test:admin-play` reaches the Portals list through *Edit the Portals*.
+- Tests: `npm run test:listen-kirtan-library` (also in `npm test --prefix backend`); the Kirtan library and official
+  links server tests now expect the three switches on in a new install.
+
 ## Media folders: one folder each, with every ragi, jatha and orator (`feature/media-folders`)
 
 The owner asked for separate folders, each with its own dashboard list, Check link and Play or Open on the first screen.

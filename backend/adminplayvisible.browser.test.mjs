@@ -92,7 +92,8 @@ const seen = (s) => s.found && s.left >= 0 && s.right <= s.W && s.top >= 0 && s.
 // The lists, how to open each, and the element that holds its rows.
 const LISTS = [
   { name: 'Radio stations', k: 'radio' },
-  { name: 'Kirtan library (list)', k: 'kirtan' },
+  // The Portals list has no sidebar item of its own: it opens from the Kirtan library page (Edit the Portals).
+  { name: 'Kirtan library: Portals (list)', k: 'kirtan', via: ['#navKirtanLib', '#klEditPortals'] },
   { name: 'Paath audio', k: 'bani_audio' },
   { name: 'Vyakhya', k: 'vyakhya' },
   { name: 'Harmonium: melodies', k: 'harmonium_melodies' },
@@ -108,14 +109,20 @@ const LISTS = [
   { name: 'Paath: official links', k: 'paath_links' },
   { name: 'History: official links', k: 'history_links' },
   { name: 'Library tracks', nav: '#navLibrary', ready: '#tracksCard table', scope: '#tracksCard', head: '#tracksCard' },
-  { name: 'Kirtan library by raga', nav: '#navKirtanLib', ready: '#klList table', scope: '#klList', head: '#klList' },
+  { name: 'Kirtan library', nav: '#navKirtanLib', ready: '#klList table', scope: '#klList', head: '#klList' },
   { name: 'Kirtan Pothi tracks', nav: '#navPothi', ready: '#pothiList table', scope: '#pothiList', head: '#pothiList' },
   { name: 'Amritvela', nav: '#navAmritvela', ready: '#main .row-acts', scope: '#main', head: '#main .bar' },
 ];
 async function open(page, l) {
   // A marker inside the page on screen: it goes when the next page is drawn.
   await page.evaluate(() => { const m = document.querySelector('#main'); if (m) m.insertAdjacentHTML('beforeend', '<i id="oldPage" hidden></i>'); });
-  await page.click(l.k ? `#navList [data-k="${l.k}"]` : l.nav);
+  if (l.via) {
+    await page.click(l.via[0]);
+    await page.waitForSelector('#oldPage', { state: 'detached', timeout: 15000 });
+    await page.waitForSelector(l.via[1], { timeout: 15000 });
+    await page.evaluate(() => document.querySelector('#main').insertAdjacentHTML('beforeend', '<i id="oldPage" hidden></i>'));
+    await page.click(l.via[1]);
+  } else await page.click(l.k ? `#navList [data-k="${l.k}"]` : l.nav);
   await page.waitForSelector('#oldPage', { state: 'detached', timeout: 15000 });
   await page.waitForSelector(l.k ? '#tbl table' : l.ready, { timeout: 15000 });
   await wait(250);

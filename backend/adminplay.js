@@ -172,7 +172,7 @@
     kirtan_links: 'links', katha_links: 'links', videos_links: 'links', speeches_links: 'links', dhadi_links: 'links', paath_links: 'links', history_links: 'links' };
   const PLAY_PAGES = [
     { id: '_library', label: 'Library (SikhLive): tracks', kind: 'library' },
-    { id: '_kirtanlib', label: 'Kirtan library by raga', kind: 'kirtan-library' },
+    { id: '_kirtanlib', label: 'Kirtan library', kind: 'kirtan-library' },
     { id: '_pothi', label: 'Kirtan Pothi tracks', kind: 'library' },
     { id: '_amritvela', label: 'Amritvela (YouTube)', kind: 'amritvela' },
     { id: '_search', label: 'Search results', kind: 'search' },

@@ -2,9 +2,12 @@
 
 The Kirtan library is the recorded kirtan collection, browsable by **raga** (the 31 ragas of Sri Guru Granth Sahib, in SGGS order, with their Ang ranges) and by **ragi or jatha**, with search and labels in Punjabi, English and Hindi.
 
-- Switch: `feat_kirtan_library`, value `on` or `off` (a string), **off by default** (not in `MVP_ON`).
-- App: More → **Kirtan library** (`app/kirtan-library.tsx`). It needs a server (`EXPO_PUBLIC_API_URL`). The official **Portals** (the list rows) are at the top; then By raga, By ragi, By source and All recordings, with search and the Karaoke filter. Pages of 50 with Show more: never one long list.
-- Dashboard: **Kirtan library by raga** (Portals, grouped view, counts, Play, Preview, Check link, the counter *playable in the bar · open official player · no link*) and **Kirtan library** (the list itself: add, edit, hide, reorder).
+- Switch: `feat_kirtan_library`, value `on` or `off` (a string), **on by default** (in `MVP_ON` and the app's `DEFAULT_CONFIG`). A server whose saved App settings already say `off` keeps that: switch it on in App settings. Without a server (no `EXPO_PUBLIC_API_URL`, or a web build made from a Metro cache without it: export with `--clear`) Listen → Kirtan falls back to the old portal links.
+- App, two places, one view (`src/kirtanlibrary/KirtanLibraryView.tsx`) and one data source (`GET /api/kirtan-library`). Both need a server (`EXPO_PUBLIC_API_URL`).
+  - **Listen → Kirtan** (`app/(tabs)/listen.tsx`, the view with `embedded`): the first ten recorded tracks with Play straight away (All recordings, with the total), then By raga, By ragi, By source, search and the Karaoke filter, and the 10 **Portals** as a short section at the bottom. The old list of portal links is not shown a second time. A *More to listen* section links Katha and Videos.
+  - More → **Kirtan library** (`app/kirtan-library.tsx`): the same view with its intro card and the Portals at the top.
+  - Pages of 50 with Show more: never one long list. Play plays in our own player bar; Karaoke opens the karaoke screen.
+- Dashboard: one sidebar item, **Kirtan library** (it replaced both the list item and *Kirtan library by raga*), with the entry count. It is the page with every entry: the recorded tracks with Play, Preview, Check link and the Karaoke badge, grouped by raga, 50 a page with Previous and Next; the filters side by side so the first tracks are on the first screen at 1365 x 768; the Portals in their own section below the tracks (first page, no filter; *Portals (10) below* jumps there) and their own filter (*From: Portals only* or *Recorded tracks only*); the counts per raga and ragi; the counter *playable in the bar · open official player · no link*. **Edit the Portals** opens the list itself (add, edit, hide, reorder), which links back to the library.
 
 ## What is in it (2026-11-26, the current data)
 

@@ -8,6 +8,7 @@ const L = require('./officiallinks');
 const AP = require('./adminplay');
 const { moveStoredLinks } = require('./linksmove');
 const FOLDER_FLAGS = ['feat_katha', 'feat_videos', 'feat_speeches', 'feat_dhadi', 'feat_history'];
+const ON_BY_DEFAULT = ['feat_katha', 'feat_videos'];
 
 const tests = [];
 const test = (name, fn) => tests.push([name, fn]);
@@ -234,7 +235,9 @@ async function serverTests() {
     let r = await j('GET', '/api/admin/schema', null, t);
     for (const f of FOLDER_FLAGS) {
       assert.deepEqual(r.j.configFields.find((x) => x.key === f).options, ['on', 'off']);
-      assert.ok(!r.j.mvpOn.includes(f), `${f} is off by default`);
+      // Katha and Videos are shipped: on by default (Listen > More to listen, and More). The rest wait for their branch.
+      if (ON_BY_DEFAULT.includes(f)) assert.ok(r.j.mvpOn.includes(f), `${f} is on by default`);
+      else assert.ok(!r.j.mvpOn.includes(f), `${f} is off by default`);
     }
     for (const n of L.NAMES) {
       const c = r.j.collections[n];
@@ -243,6 +246,10 @@ async function serverTests() {
       assert.equal(r.j.collectionFeature[n], L.LISTS[n].flag);
     }
     // Every switch off: the app gets nothing, at either address. The dashboard sees every row.
+    const cfg0 = (await j('GET', '/api/admin/config', null, t)).j;
+    for (const f of ON_BY_DEFAULT) assert.equal(cfg0[f], 'on', `${f} on in a new install`);
+    assert.equal((await j('GET', '/api/links/katha_links')).s, 200, 'Katha reaches the app by default');
+    r = await j('PUT', '/api/admin/config', { ...cfg0, ...Object.fromEntries(ON_BY_DEFAULT.map((f) => [f, 'off'])) }, t); assert.equal(r.s, 200, JSON.stringify(r.j));
     for (const n of L.NAMES) {
       assert.equal((await j('GET', `/api/links/${n}`)).s, 404, `${n} off`);
       assert.equal((await j('GET', `/api/${n}`)).s, 404, `${n} off at /api/${n}`);

@@ -60,10 +60,11 @@ test('"By raga": the 31 ragas in order with their Ang ranges, then "not known ye
   assert.deepEqual([g[31].id, g[31].count], [UNKNOWN, 3]);
   assert.deepEqual(ragaGroups(null, 'en'), []);
 });
-test('the screen: off by default, no live feeds, nothing downloaded or looped, 44px touch targets', () => {
-  const screen = readFileSync(new URL('../../app/kirtan-library.tsx', import.meta.url), 'utf8');
+test('the screen: on by default, no live feeds, nothing downloaded or looped, 44px touch targets', () => {
+  // More > Kirtan library and Listen > Kirtan share one view (KirtanLibraryView.tsx): check the screen and the view.
+  const screen = readFileSync(new URL('../../app/kirtan-library.tsx', import.meta.url), 'utf8') + readFileSync(new URL('./KirtanLibraryView.tsx', import.meta.url), 'utf8');
   const content = readFileSync(new URL('../content.tsx', import.meta.url), 'utf8');
-  assert.match(content, /feat_kirtan_library: 'off'/);
+  assert.match(content, /feat_kirtan_library: 'on'/);
   assert.match(screen, /on\('kirtan_library'\)/);
   assert.match(screen, /MIN_TOUCH/);
   assert.doesNotMatch(screen, /downloadAsync|FileSystem|isLooping|autoplay/i);
@@ -90,7 +91,8 @@ test('karaoke: the badge only on Library tracks graded A or B; it plays the trac
   assert.equal(cleanPage({ items: [] }).karaoke, 0);
   assert.match(pageUrl('https://x', { karaoke: true }), /[?&]karaoke=1(&|$)/);
   assert.doesNotMatch(pageUrl('https://x', {}), /karaoke/);
-  const screen = readFileSync(new URL('../../app/kirtan-library.tsx', import.meta.url), 'utf8');
+  // More > Kirtan library and Listen > Kirtan share one view (KirtanLibraryView.tsx): check the screen and the view.
+  const screen = readFileSync(new URL('../../app/kirtan-library.tsx', import.meta.url), 'utf8') + readFileSync(new URL('./KirtanLibraryView.tsx', import.meta.url), 'utf8');
   assert.match(screen, /hasKaraoke\(e\)/); assert.match(screen, /router\.navigate\(KARAOKE_ROUTE\)/); assert.match(screen, /karaokeOnly/);
   const layout = readFileSync(new URL('../library/components.tsx', import.meta.url), 'utf8');
   assert.match(layout, /item\?\.kind === 'library' \? <NowPlaying \/>/, 'the Library screens show the player card with the kirtan lines');
@@ -115,7 +117,8 @@ test('Play only where an official direct audio address exists; otherwise the but
   assert.match(pageUrl('https://x', { source: 'SGPC' }), /[?&]source=SGPC(&|$)/);
 });
 test('the screen: Portals at the top, filters by raga, ragi and source, pages of 50 (never one long list)', () => {
-  const screen = readFileSync(new URL('../../app/kirtan-library.tsx', import.meta.url), 'utf8');
+  // More > Kirtan library and Listen > Kirtan share one view (KirtanLibraryView.tsx): check the screen and the view.
+  const screen = readFileSync(new URL('../../app/kirtan-library.tsx', import.meta.url), 'utf8') + readFileSync(new URL('./KirtanLibraryView.tsx', import.meta.url), 'utf8');
   assert.match(screen, /L\.portals/); assert.match(screen, /L\.bySource/); assert.match(screen, /buttonLabel\(e, lang\)/);
   assert.match(screen, /loadMore/); assert.doesNotMatch(screen, /limit=\d{3,}/);
   assert.match(screen, /useListen\(\)/, 'the same player as Radio');

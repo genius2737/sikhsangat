@@ -83,13 +83,13 @@ test('the screens: one folder each, behind its own switch; kirtan and paath insi
     assert.equal(LISTS[list].flag, flag);
   }
   assert.match(read('./LinksFolder.tsx'), /if \(!on\(LISTS\[list\]\.flag\)\)/, 'each folder checks its own switch');
-  assert.match(read('../../app/kirtan-library.tsx'), /on\('sources'\) \? <OfficialLinks list="kirtan_links"/);
+  assert.match(read('../kirtanlibrary/KirtanLibraryView.tsx'), /on\('sources'\) \? <OfficialLinks list="kirtan_links"/, 'the Kirtan library view (Listen > Kirtan and More)');
   assert.match(read('../../app/paath/index.tsx'), /on\('sources'\) \? <OfficialLinks list="paath_links"/);
   // History is built on the existing Gurus history: it opens the Gurus screen, and Gurus no longer holds the list.
   assert.match(read('../../app/history.tsx'), /useGurus\(\)[\s\S]*router\.push\('\/gurus'\)/);
   assert.doesNotMatch(read('../../app/gurus.tsx'), /list="history_links"/);
   const cfg = read('../content.tsx');
-  assert.match(cfg, /feat_katha: 'off', feat_videos: 'off'/, 'off by default in the app too');
+  assert.match(cfg, /feat_katha: 'on', feat_videos: 'on'/, 'Katha and Videos are shipped: on by default in the app too');
   assert.match(cfg, /feat_speeches: 'off', feat_dhadi: 'off', feat_history: 'off'/);
   const comp = read('./OfficialLinks.tsx');
   assert.match(comp, /from '@\/keyboard\/Keyboard'/, 'the search box is the app TextBox');

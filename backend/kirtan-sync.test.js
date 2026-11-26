@@ -61,9 +61,13 @@ const wait = () => new Promise((r) => setTimeout(r, 30)); // file times must dif
 (async () => {
   for (let i = 0; i < 40; i++) { try { await fetch(base + '/api/version'); break; } catch { await new Promise((r) => setTimeout(r, 150)); } }
   let r = await j('GET', `/api/library/track/${k1}/lines`);
-  ok(r.s === 404, 'the library is off by default: no lines');
+  ok(r.s === 200, 'the Kirtan library is on by default: its karaoke lines are served while the Library is off');
   r = await j('POST', '/api/admin/login', { password: 'testpw' }); const t = r.j.token;
-  r = await j('GET', '/api/admin/config', null, t); await j('PUT', '/api/admin/config', { ...r.j, feat_library: 'on' }, t);
+  r = await j('GET', '/api/admin/config', null, t); const cfg0 = r.j;
+  await j('PUT', '/api/admin/config', { ...cfg0, feat_kirtan_library: 'off' }, t);
+  r = await j('GET', `/api/library/track/${k1}/lines`);
+  ok(r.s === 404, 'the Library and the Kirtan library both off: no lines');
+  await j('PUT', '/api/admin/config', { ...cfg0, feat_kirtan_library: 'off', feat_library: 'on' }, t);
 
   r = await j('GET', `/api/library/track/${k1}/lines`);
   ok(r.s === 200 && r.j.kind === 'kirtan' && r.j.sequence.length === 4 && r.j.lines[0].gur && !('metrics' in r.j), 'an A file is served on /lines');
