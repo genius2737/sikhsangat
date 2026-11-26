@@ -15,14 +15,14 @@
   <section id="warn" class="screen" hidden aria-labelledby="warnTitle">
     <div class="card warncard">
       <h1 id="warnTitle">Before you start</h1>
-      <p>This app shows words that fade in and out on the screen, one after another, at no more than 3 a second.</p>
+      <p>This app shows small, faint words that fade in and out on the screen, one at a time, at no more than 3 a second.</p>
       <p>If you, or anyone watching, has had a seizure or is sensitive to flashing or moving images, please do not use it, and ask a doctor first.</p>
       <p>Stop at once if you feel unwell. Press <b>Back</b> or the <b>red</b> button at any time to stop.</p>
       <div class="row"><button type="button" tabindex="0" autofocus class="f btn primary" data-act="warnOk" id="warnOk">OK, I understand</button></div>
     </div>
   </section>
 
-  <!-- Home: pick a list, a mode, a speed and a timer, then Start. -->
+  <!-- Home: pick a list and a timer, then Start. -->
   <section id="home" class="screen" hidden>
     <header class="top">
       <div><h1>Affirmations</h1><p class="sub">Subliminal Affirmation for the TV. Use the arrows and OK.</p></div>
@@ -38,16 +38,16 @@
         <div id="listBox" class="scroll"></div>
       </div>
       <div class="col">
-        <h2>Mode</h2>
-        <div id="modeBox" class="stack"></div>
-        <p class="about" id="modeAbout"></p>
-        <h2>Speed</h2>
-        <div id="speedBox" class="row wrap"></div>
+        <h2>Words</h2>
+        <p class="about" id="lookSummary"></p>
+        <button type="button" tabindex="0" class="f btn" data-act="look">Size, visibility, speed and sound</button>
         <h2>Timer (minutes)</h2>
         <div id="timerBox" class="row wrap"></div>
       </div>
       <div class="col side">
+        <button type="button" tabindex="0" class="f btn stop" data-act="overlayStop" id="overlayStopHome" hidden><span class="key red"></span>Stop the words over other apps</button>
         <button type="button" tabindex="0" class="f btn primary big" data-act="start" id="startBtn"><span class="key green"></span>Start</button>
+        <button type="button" tabindex="0" class="f btn" data-act="mine">My affirmations</button>
         <button type="button" tabindex="0" class="f btn" data-act="refresh"><span class="key yellow"></span>Refresh lists</button>
         <button type="button" tabindex="0" class="f btn" data-act="settings"><span class="key blue"></span>Settings</button>
         <p class="status" id="status" aria-live="polite"></p>
@@ -56,16 +56,93 @@
     <footer class="hints">OK choose · Back exit · <span class="key green"></span>Start · <span class="key yellow"></span>Refresh · <span class="key blue"></span>Settings</footer>
   </section>
 
-  <!-- Silent needs a deliberate OK the first time. -->
-  <section id="silent" class="screen dialog" hidden aria-labelledby="silentTitle">
-    <div class="card">
-      <h1 id="silentTitle">Silent (Experimental)</h1>
-      <p>Silent shows the words and reads them in ordinary speech at a very low volume, under a soft background sound.</p>
-      <p>There are no hidden, ultrasonic or special tones. It is not a treatment and makes no health claims. Turn your TV volume down first.</p>
-      <div class="row">
-        <button type="button" tabindex="0" class="f btn primary" data-act="silentYes">Use Silent</button>
-        <button type="button" tabindex="0" class="f btn" data-act="silentNo">Cancel</button>
+  <!-- How the words look and sound. Every setting is a button: no typing. -->
+  <section id="look" class="screen dialog" hidden aria-labelledby="lookTitle">
+    <div class="card wide look">
+      <div class="lookhead"><h1 id="lookTitle">Size, visibility, speed and sound</h1><button type="button" tabindex="0" class="f btn primary" data-act="closeLook">Done</button></div>
+      <div class="lookcols">
+        <div class="lookcol">
+          <h2>Size</h2>
+          <div class="row stepper"><button type="button" tabindex="0" class="f btn num" data-act="size:-1">Smaller</button><span class="val" id="sizeVal"></span><button type="button" tabindex="0" class="f btn num" data-act="size:1">Larger</button></div>
+          <h2>Visibility</h2>
+          <div class="row stepper"><button type="button" tabindex="0" class="f btn num" data-act="vis:-1">Fainter</button><span class="val" id="visVal"></span><button type="button" tabindex="0" class="f btn num" data-act="vis:1">Clearer</button></div>
+          <h2>Speed</h2>
+          <div id="speedBox" class="row wrap"></div>
+          <div id="preview" aria-hidden="true"><span id="previewWord">I am calm</span></div>
+        </div>
+        <div class="lookcol">
+          <h2>Sound</h2>
+          <div id="modeBox" class="row wrap"></div>
+          <p class="about" id="modeAbout"></p>
+          <div id="voiceBox">
+            <h2>Voice volume</h2>
+            <div class="row stepper"><button type="button" tabindex="0" class="f btn num" data-act="voice:-1">Quieter</button><span class="meter"><span class="fill" id="voiceFill"></span></span><span class="val short" id="voiceVal"></span><button type="button" tabindex="0" class="f btn num" data-act="voice:1">Louder</button></div>
+            <button type="button" tabindex="0" class="f btn" data-act="tone" id="toneBtn">Soft tone: off</button>
+          </div>
+          <p class="small" id="soundLimit"></p>
+          <p class="small" id="overlayNote"></p>
+          <div id="overlayBox" hidden>
+            <h2>Over other apps <span class="tag">Experimental</span></h2>
+            <p class="small" id="overlayStatus"></p>
+            <div class="row wrap">
+              <button type="button" tabindex="0" class="f btn" data-act="overlayStart" id="overlayStartBtn">Show over other apps</button>
+              <button type="button" tabindex="0" class="f btn stop" data-act="overlayStop" id="overlayStopBtn"><span class="key red"></span>Stop</button>
+            </div>
+          </div>
+        </div>
       </div>
+    </div>
+  </section>
+
+  <!-- My affirmations: lists made on this TV. -->
+  <section id="mine" class="screen dialog" hidden aria-labelledby="mineTitle">
+    <div class="card wide">
+      <h1 id="mineTitle">My affirmations</h1>
+      <p class="small">Lists you make here are kept on this TV only. To type on your phone instead: <b>Send to TV</b> with the TV code <b id="mineCode"></b>.</p>
+      <div id="mineBox" class="scroll mine"></div>
+      <div class="row wrap">
+        <button type="button" tabindex="0" class="f btn primary" data-act="newList">New list</button>
+        <button type="button" tabindex="0" class="f btn" data-act="copyList" id="copyBtn">Copy the chosen list here</button>
+        <button type="button" tabindex="0" class="f btn" data-act="closeMine">Done</button>
+      </div>
+      <p class="status" id="mineStatus" aria-live="polite"></p>
+    </div>
+  </section>
+
+  <!-- One of my lists: add, edit, delete and reorder its affirmations. -->
+  <section id="edit" class="screen dialog" hidden aria-labelledby="editTitle">
+    <div class="card wide">
+      <h1 id="editTitle"></h1>
+      <div class="row wrap">
+        <button type="button" tabindex="0" class="f btn primary" data-act="addLine">Add an affirmation</button>
+        <button type="button" tabindex="0" class="f btn" data-act="rename">Rename</button>
+        <button type="button" tabindex="0" class="f btn" data-act="listUp">Move list up</button>
+        <button type="button" tabindex="0" class="f btn" data-act="deleteList" id="deleteListBtn">Delete this list</button>
+        <button type="button" tabindex="0" class="f btn" data-act="closeEdit">Done</button>
+      </div>
+      <div id="lineBox" class="scroll lines"></div>
+      <p class="status" id="editStatus" aria-live="polite"></p>
+    </div>
+  </section>
+
+  <!-- Typing on the TV: an on-screen keyboard in English, Hindi and Punjabi (a USB keyboard works too). -->
+  <section id="type" class="screen dialog" hidden aria-labelledby="typeTitle">
+    <div class="card wide typecard">
+      <h1 id="typeTitle"></h1>
+      <div class="typed"><span id="typeText"></span><span class="caret"></span></div>
+      <p class="small"><span id="typeCount"></span> · <span id="typeLang"></span></p>
+      <div id="kbRows"></div>
+      <div class="row wrap kbctl">
+        <button type="button" tabindex="0" class="f btn" data-act="kbShift" id="kbShift">Shift</button>
+        <button type="button" tabindex="0" class="f btn" data-act="kbSymbols" id="kbSymbols">123</button>
+        <button type="button" tabindex="0" class="f btn" data-act="kbLang" id="kbLang">EN</button>
+        <button type="button" tabindex="0" class="f btn space" data-act="kbSpace">Space</button>
+        <button type="button" tabindex="0" class="f btn" data-act="kbBack">Delete</button>
+        <button type="button" tabindex="0" class="f btn" data-act="kbClear">Clear</button>
+        <button type="button" tabindex="0" class="f btn primary" data-act="kbSave">Save</button>
+        <button type="button" tabindex="0" class="f btn" data-act="kbCancel">Cancel</button>
+      </div>
+      <p class="status" id="typeStatus" aria-live="polite"></p>
     </div>
   </section>
 
@@ -83,11 +160,12 @@
         <button type="button" tabindex="0" class="f btn" data-act="showWarning">Show the flashing warning again</button>
         <button type="button" tabindex="0" class="f btn primary" data-act="closeSettings">Done</button>
       </div>
+      <p class="small" id="setLimits"></p>
       <p class="status" id="setStatus" aria-live="polite"></p>
     </div>
   </section>
 
-  <!-- A session: one word at a time, full screen. Back or red stops at once. -->
+  <!-- A session: one small, faint word at a time, in changing places. Back or red stops at once. -->
   <section id="session" class="screen" hidden>
     <div id="stage"><div id="word" aria-live="off"></div><div id="paused" hidden>Paused</div></div>
     <div id="bar">
@@ -106,6 +184,7 @@
 </div>
 <script src="js/config.js"></script>
 <script src="data/lists.js"></script>
+<script src="data/keys.js"></script>
 <script src="js/logic.js"></script>
 <script src="js/app.js"></script>
 </body>

@@ -1,5 +1,25 @@
 # Changelog
 
+## TV subtle mode: small, faint words, your own lists, Quiet voice (`feature/tv-subtle-mode`)
+
+The words on the TV were far too big. The TV app (LG, Samsung, a TV's browser at `/tv`, and the Android TV app) now uses
+the phone app's Silent-mode engine and look by default. Notes: docs/TV.md and docs/TV-ANDROID.md.
+
+- **Subtle by default**: letters 3.5% of the screen's height, 25% visible, a 0.6 s fade in, 1.5 s shown, 0.6 s fade out,
+  one word at a time in 9 changing places, the phone app's speeds (10, 7 or 4.5 s). **Size**, **Visibility** and
+  **Speed** with the remote, with a preview. Safety rules unchanged: at most 3 a second, soft fades, the warning, Back
+  and red stop.
+- **Silent stays silent**: nothing is played. **Quiet voice** (Web Speech) is optional, starts at 5% and is capped at
+  35%; the soft tone is off unless turned on. The settings screen and the docs say sound plays only while the page is
+  open and cannot be mixed into another app.
+- **My affirmations**: make, rename, reorder and delete lists, and add, edit, reorder and delete affirmations on the TV,
+  with an on-screen English, Hindi and Punjabi keyboard (the in-app keyboard's layouts) or a USB keyboard. Kept on the
+  TV. Send to TV from the phone still works, and a sent list can be copied into My affirmations.
+- **Over other apps**: a web page cannot; the app and docs say so. On Android TV only, an **experimental** Over other
+  apps mode (`SYSTEM_ALERT_WINDOW`), off by default, checks whether the TV allows it, says so plainly if not, and has a
+  Stop button (and red). Not yet tried on a real Android TV or Jio box.
+- The dashboard's TV preview follows the new modes and timing.
+
 ## Listen > Kirtan is the Kirtan library (`feature/listen-kirtan-library`)
 
 The owner opened Listen > Kirtan and the dashboard's Kirtan library and saw only the 10 portal rows. Now both show the

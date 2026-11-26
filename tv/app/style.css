@@ -66,9 +66,11 @@ p { font-size: 1.25rem; line-height: 1.5; margin: 0.7rem 0; }
 
 /* Session: one word at a time, softly faded, on dark blue (not black), in cream (not white). */
 #session { padding: 0; background: #12303F; }
-#stage { position: absolute; left: 0; top: 0; right: 0; bottom: 7rem; display: flex; align-items: center; justify-content: center; }
-#word { font-family: 'Fraunces', serif; font-weight: 600; color: #F5EFE4; text-align: center; max-width: 84vw; line-height: 1.2; opacity: 0; font-size: 5.6rem; }
-#paused { position: absolute; font-size: 2.6rem; color: #F2B134; font-family: 'Fraunces', serif; }
+/* Subtle: small (about 3.5% of the screen height, set by the page), faint, and in a new place for every word. */
+#stage { position: absolute; left: 0; top: 0; right: 0; bottom: 0; overflow: hidden; }
+#word { position: absolute; left: 30%; top: 42%; width: 40vw; -webkit-transform: translateY(-50%); transform: translateY(-50%);
+  font-family: 'Fraunces', serif; font-weight: 600; color: #F5EFE4; text-align: center; line-height: 1.25; opacity: 0; font-size: 3.5vh; }
+#paused { position: absolute; left: 0; right: 0; top: 40%; text-align: center; font-size: 2.6rem; color: #F2B134; font-family: 'Fraunces', serif; }
 #bar { position: absolute; left: 4rem; right: 4rem; bottom: 2rem; display: flex; align-items: center; flex-wrap: wrap; transition: opacity 600ms ease; }
 #bar.dim { opacity: 0.45; }
 .barinfo { font-size: 1.2rem; color: #C3CED3; margin-left: 1rem; }
@@ -76,3 +78,44 @@ p { font-size: 1.25rem; line-height: 1.5; margin: 0.7rem 0; }
 
 #toast { position: absolute; left: 50%; top: 1.6rem; transform: translateX(-50%); background: #F5EFE4; color: #12303F; font-size: 1.25rem;
   padding: 0.8rem 1.6rem; border-radius: 0.9rem; max-width: 70vw; text-align: center; }
+
+/* Size, visibility, speed and sound */
+.card.look { max-width: 70rem; width: 70rem; padding: 1.4rem 2rem; }
+.look h1 { font-size: 2rem; margin: 0; }
+.lookhead { display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.4rem; }
+.lookhead .btn { margin: 0; -webkit-flex: none; flex: none; }
+.look h2 { margin: 0.6rem 0 0.35rem; }
+.lookcols { display: flex; }
+.lookcol { flex: 1; min-width: 0; padding-right: 1.6rem; }
+.lookcol + .lookcol { padding-right: 0; }
+.stepper .btn { margin-bottom: 0; -webkit-flex: none; flex: none; }
+.stepper { margin-bottom: 0.3rem; }
+.val { display: inline-block; -webkit-flex: none; flex: none; min-width: 12rem; font-size: 1.15rem; color: #F5EFE4; margin-right: 0.6rem; }
+.val.short { min-width: 3.4rem; }
+.meter { display: inline-block; width: 7rem; height: 0.7rem; border-radius: 0.35rem; background: #0E2633; margin-right: 0.6rem; overflow: hidden; }
+.meter .fill { display: block; height: 100%; background: #F2B134; width: 0; }
+#preview { position: relative; height: 6rem; margin-top: 0.8rem; border-radius: 0.8rem; background: #12303F; border: 0.1rem solid #2F5A6E; overflow: hidden; }
+#previewWord { position: absolute; left: 50%; top: 50%; -webkit-transform: translate(-50%, -50%); transform: translate(-50%, -50%); white-space: nowrap;
+  font-family: 'Fraunces', serif; font-weight: 600; color: #F5EFE4; }
+.tag { display: inline-block; font-family: 'DM Sans', sans-serif; font-size: 0.85rem; padding: 0.1rem 0.5rem; margin-left: 0.4rem; border-radius: 0.5rem; background: #F2B134; color: #12303F; vertical-align: middle; }
+.btn.stop { background: #5A2A2A; border-color: #E0524A; }
+
+/* My affirmations and the list editor */
+.scroll.mine, .scroll.lines { max-height: 22rem; min-height: 4rem; margin: 0.6rem -0.6rem; }
+.lineRow { display: flex; align-items: flex-start; }
+.lineRow .text { flex: 1; min-width: 0; display: block; }
+.lineRow .btn { margin-bottom: 0.5rem; width: auto; display: inline-block; -webkit-flex: none; flex: none; }
+.lineRow .btn.text { -webkit-flex: 1 1 auto; flex: 1 1 auto; }
+#mine .card, #edit .card { width: 62rem; max-width: 62rem; }
+.lineNo { color: #9DB0B1; margin-right: 0.4rem; }
+
+/* Typing */
+.card.typecard { max-width: 72rem; padding: 1.4rem 2rem; }
+.typecard h1 { font-size: 1.8rem; }
+.typed { background: #F5EFE4; color: #12303F; border-radius: 0.7rem; padding: 0.5rem 0.9rem; margin-top: 0.6rem; font-size: 1.5rem; min-height: 2.6rem; line-height: 1.4; word-wrap: break-word; }
+.caret { display: inline-block; width: 0.12rem; height: 1.4rem; background: #12303F; vertical-align: -0.2rem; margin-left: 0.05rem; }
+#kbRows { margin-top: 0.4rem; }
+.kbrow { white-space: nowrap; }
+.btn.k { min-width: 3.1rem; min-height: 2.4rem; padding: 0.3rem 0.5rem; margin: 0 0.35rem 0.35rem 0; text-align: center; font-size: 1.35rem; font-family: 'DM Sans', 'Noto Sans Gurmukhi', 'Noto Sans Devanagari', sans-serif; }
+.kbctl .btn { margin-bottom: 0.35rem; }
+.btn.space { min-width: 10rem; text-align: center; }

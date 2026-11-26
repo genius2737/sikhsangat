@@ -291,25 +291,29 @@
   }
 
   // ---------- Subliminal Affirmation: TV (copies of tv/app/js/logic.js) ----------
+  // The TV's subtle mode: small, faint words (VIS of full strength by default), silent unless Quiet voice is chosen.
   const TV = {
-    SPEEDS: { slow: 4000, normal: 2500, quick: 1500 }, MODES: ['flash', 'whisper', 'silent'],
-    MIN_INTERVAL_MS: 334, FADE_MS: 500, MAX_OPACITY: 0.95, SAFE_MAX: 0.5, BED_LOWPASS_HZ: 900,
-    MIX: { flash: { voice: 0, bed: 0 }, whisper: { voice: 0.35, bed: 0.06 }, silent: { voice: 0.05, bed: 0.04 } },
+    SPEEDS: { slow: 10000, normal: 7000, quick: 4500 }, MODES: ['silent', 'voice'],
+    MIN_INTERVAL_MS: 334, FADE_MS: 600, HOLD_MS: 1500, MAX_OPACITY: 0.95, SAFE_MAX: 0.5, BED_LOWPASS_HZ: 900,
+    VIS: 0.25, VOICE: 0.05, VOICE_MAX: 0.35,
     MAX_LINES: 100,
   };
   const smooth = (x) => { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); };
   function tvFlashPlan(interval) {
     const iv = Math.max(TV.MIN_INTERVAL_MS, typeof interval === 'number' && interval > 0 ? interval : TV.SPEEDS.normal);
-    const visible = Math.round(iv * 0.8), fade = Math.min(TV.FADE_MS, Math.floor(visible / 3));
+    const visible = Math.min(Math.round(iv * 0.8), TV.HOLD_MS + 2 * TV.FADE_MS), fade = Math.min(TV.FADE_MS, Math.floor(visible / 3));
     return { interval: iv, fadeIn: fade, hold: visible - 2 * fade, fadeOut: fade, rest: iv - visible };
   }
-  function tvOpacityAt(into, plan) {
-    if (into < plan.fadeIn) return TV.MAX_OPACITY * smooth(into / plan.fadeIn);
-    if (into < plan.fadeIn + plan.hold) return TV.MAX_OPACITY;
+  // peak: the visibility (the TV's default in the preview), never above MAX_OPACITY.
+  function tvOpacityAt(into, plan, peak) {
+    const top = clamp(typeof peak === 'number' ? peak : TV.MAX_OPACITY, 0, TV.MAX_OPACITY);
+    if (into < plan.fadeIn) return top * smooth(into / plan.fadeIn);
+    if (into < plan.fadeIn + plan.hold) return top;
     const o = into - plan.fadeIn - plan.hold;
-    return o < plan.fadeOut ? TV.MAX_OPACITY * (1 - smooth(o / plan.fadeOut)) : 0;
+    return o < plan.fadeOut ? top * (1 - smooth(o / plan.fadeOut)) : 0;
   }
-  const tvMix = (mode) => { const m = TV.MIX[mode] || TV.MIX.flash; return { voice: clamp(m.voice, 0, TV.SAFE_MAX), noise: clamp(m.bed, 0, TV.SAFE_MAX) }; };
+  // Silent plays nothing; Quiet voice at the TV's starting level, with no tone (it is off unless turned on).
+  const tvMix = (mode) => (mode === 'voice' ? { voice: clamp(TV.VOICE, 0, Math.min(TV.VOICE_MAX, TV.SAFE_MAX)), noise: 0 } : { voice: 0, noise: 0 });
   // Gurbani is never used as affirmation text (looksLikeGurbani in tv/app/js/logic.js and backend/tvsync.js).
   const GURBANI_MARKS = /[॥ੴ]|ਵਾਹਿਗੁਰੂ|ਸਤਿ ?ਨਾਮੁ|waheguru|vaheguru|wahiguru|vahiguru|satnam/i;
   const tvLines = (row) => String((row && row.lines) || '').split(/\r?\n/).map((l) => l.trim()).filter((l) => l && !GURBANI_MARKS.test(l)).slice(0, TV.MAX_LINES);
@@ -331,7 +335,7 @@
     if (app === 'tv') {
       const plan = tvFlashPlan(TV.SPEEDS[speed]);
       const flash = Math.floor(elapsed / plan.interval);
-      return { index: flash % n, flash, opacity: tvOpacityAt(elapsed - flash * plan.interval, plan), done: false, start: flash * plan.interval };
+      return { index: flash % n, flash, opacity: tvOpacityAt(elapsed - flash * plan.interval, plan, TV.VIS), done: false, start: flash * plan.interval };
     }
     let at = 0;
     for (let i = 0; i < n; i++) {
@@ -351,9 +355,8 @@
       silent: { label: 'Silent (Experimental)', detail: 'Each line flashes softly on screen while a very quiet voice reads the same line, over a low background: your background sound, or else a soft noise made by the app.' },
     },
     tv: {
-      flash: { label: 'Flash', detail: 'Words only, no sound.' },
-      whisper: { label: 'Whisper', detail: 'Words with a soft voice and a soft background sound.' },
-      silent: { label: 'Silent', detail: 'Experimental. Words with the voice at a very low volume under a soft background sound.' },
+      silent: { label: 'Silent', detail: 'Words only. No sound at all.' },
+      voice: { label: 'Quiet voice', detail: 'The words, also read aloud by the TV\'s own voice at a low volume you choose.' },
     },
   };
 
@@ -602,7 +605,7 @@
         'Audio clean page in the menu: open both folders, listen to A (before) and B (after), Approve or Reject each file, then download the decisions file for the tool',
         'Link-only audio (kirtan, katha, radio) is never opened, fetched or processed'] },
     { flag: 'tv_lists', open: '', tv: true, counts: ['tv_lists'], api: { url: '/api/tv_lists', count: (j) => ((j && j.lists) || (Array.isArray(j) ? j : [])).length },
-      works: ['The TV app reads the shown lists', 'Words flash softly, at most 3 a second', 'Send to TV from the phone'] },
+      works: ['The TV app reads the shown lists', 'Small, faint words fade in and out, at most 3 a second', 'Send to TV from the phone'] },
   ];
   // The result of one live test: ok (answered with items), empty (answered, nothing in it), off (turned off on
   // purpose), error (with the HTTP status, or 0 when the request never got an answer).

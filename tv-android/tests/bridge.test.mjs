@@ -6,7 +6,10 @@
 //   - every key name MainActivity.keyName() can send is one the web app understands (TVLogic.keyAction)
 //   - OK, arrows, green (start), Back (stop) and Back on home (exit -> SSAndroid.exit) work from those events
 //   - a session asks to keep the screen on, and stopping lets it go (SSAndroid.keepScreenOn true / false)
-//   - the manifest keeps the TV launcher, banner, no touchscreen and INTERNET as its only permission
+//   - the experimental Over other apps mode: off by default, its buttons call the bridge (status, ask, start with capped
+//     values, stop; red stops it), and when the TV does not allow it the page says so and calls nothing else
+//   - Overlay.java keeps the safety caps (3 a second, faint, small, no focus or touch, ends at the timer)
+//   - the manifest keeps the TV launcher, banner, no touchscreen, and only INTERNET and SYSTEM_ALERT_WINDOW
 // Run: node tv-android/tests/bridge.test.mjs   (npm run test:tv-android; TV_SKIP_BROWSER=1 skips the browser part)
 // Playwright and Chromium come from the folder shared with npm run test:smoke (outside the repo).
 import assert from 'node:assert/strict';
@@ -24,6 +27,7 @@ const ROOT = resolve(HERE, '..');
 const java = readFileSync(join(HERE, 'app/src/main/java/org/sangatsaathi/tv/MainActivity.java'), 'utf8');
 const manifest = readFileSync(join(HERE, 'app/src/main/AndroidManifest.xml'), 'utf8');
 const syncWeb = readFileSync(join(HERE, 'sync-web.ps1'), 'utf8');
+const overlayJava = readFileSync(join(HERE, 'app/src/main/java/org/sangatsaathi/tv/Overlay.java'), 'utf8');
 
 // 1. Key names: what Java sends must be what the page knows.
 const ctx = { window: {} }; ctx.self = ctx.window; vm.createContext(ctx);
@@ -45,11 +49,24 @@ assert.match(manifest, /android\.intent\.category\.LEANBACK_LAUNCHER/);
 assert.match(manifest, /android:banner="@drawable\/banner"/);
 assert.match(manifest, /android\.software\.leanback" android:required="true"/);
 assert.match(manifest, /android\.hardware\.touchscreen" android:required="false"/);
-assert.deepEqual([...manifest.matchAll(/uses-permission[^>]*android:name="([^"]+)"/g)].map((m) => m[1]), ['android.permission.INTERNET']);
+assert.deepEqual([...manifest.matchAll(/uses-permission[^>]*android:name="([^"]+)"/g)].map((m) => m[1]), ['android.permission.INTERNET', 'android.permission.SYSTEM_ALERT_WINDOW']);
 assert.ok(existsSync(join(HERE, 'app/src/main/res/drawable-xhdpi/banner.png')), 'banner.png');
 const png = readFileSync(join(HERE, 'app/src/main/res/drawable-xhdpi/banner.png'));
 assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [320, 180], 'banner is 320x180');
-console.log('ok  : manifest (TV launcher, banner 320x180, no touchscreen, INTERNET only)');
+console.log('ok  : manifest (TV launcher, banner 320x180, no touchscreen, INTERNET and SYSTEM_ALERT_WINDOW only)');
+
+// 2b. The overlay's own safety caps, in Java.
+assert.match(overlayJava, /MIN_INTERVAL_MS = 334;/);
+assert.match(overlayJava, /MAX_OPACITY = 0\.9f;/);
+assert.match(overlayJava, /MAX_SIZE_PCT = 8f;/);
+assert.match(overlayJava, /MAX_MINUTES = 60;/);
+assert.match(overlayJava, /starts\.size\(\) >= 3/, 'a guard refuses a 4th word within a second');
+assert.match(overlayJava, /FLAG_NOT_FOCUSABLE \| WindowManager\.LayoutParams\.FLAG_NOT_TOUCHABLE/, 'never takes the remote or touches');
+assert.match(overlayJava, /Settings\.canDrawOverlays/, 'checks whether the TV allows it');
+assert.match(overlayJava, /now >= endsAt \|\| !Settings\.canDrawOverlays\(app\)\) \{ stop\(\); return; \}/, 'ends at the timer or when the permission goes');
+assert.ok(!/MediaPlayer|AudioTrack|TextToSpeech|SoundPool/.test(overlayJava), 'the overlay never plays sound');
+for (const m of ['overlayStatus', 'overlayAsk', 'overlayStart', 'overlayStop']) assert.match(java, new RegExp(`@JavascriptInterface\\s+public \\w+ ${m}\\(`), `MainActivity exposes ${m}`);
+console.log('ok  : Overlay.java keeps the caps (334 ms, 90% visible, 8% high, 60 minutes, 3 a second, no focus or touch, no sound)');
 
 if (process.env.TV_SKIP_BROWSER === '1') { console.log('Browser part skipped (TV_SKIP_BROWSER=1)'); process.exit(0); }
 
@@ -101,7 +118,15 @@ try {
   // The Java bridge, recorded.
   await page.addInitScript(() => {
     window.__calls = [];
-    window.SSAndroid = { keepScreenOn: (on) => window.__calls.push('screen:' + on), exit: () => window.__calls.push('exit') };
+    // The overlay state the stand-in reports: set by the test with window.__overlay.
+    window.__overlay = 'ask';
+    window.SSAndroid = {
+      keepScreenOn: (on) => window.__calls.push('screen:' + on), exit: () => window.__calls.push('exit'),
+      overlayStatus: () => window.__overlay,
+      overlayAsk: () => { window.__calls.push('ask'); return window.__overlay === 'ask'; },
+      overlayStart: (json) => { window.__calls.push('start:' + json); if (window.__overlay !== 'allowed') return false; window.__overlay = 'running'; return true; },
+      overlayStop: () => { window.__calls.push('stop'); if (window.__overlay === 'running') window.__overlay = 'allowed'; }
+    };
   });
   await page.goto(`http://localhost:${server.address().port}/tv/index.html`);
   await page.waitForFunction(() => window.__tv && window.__tv.screen === 'warn');
@@ -131,6 +156,47 @@ try {
   await page.waitForFunction(() => window.__calls.indexOf('screen:false') >= 0, null, { timeout: 3000 });
   step('stopping lets the screen sleep again (keepScreenOn false)');
   assert.ok(!(await calls()).includes('exit'));
+  // ---------- the experimental Over other apps mode ----------
+  const click = (act) => page.evaluate((a) => document.querySelector(`[data-act="${a}"]`).dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true })), act);
+  const text = (id) => page.evaluate((i) => document.getElementById(i).textContent, id);
+  const hidden = (id) => page.evaluate((i) => document.getElementById(i).hidden, id);
+  await click('look');
+  assert.equal(await screen(), 'look');
+  assert.equal(await hidden('overlayBox'), false); assert.equal(await text('overlayNote'), '');
+  assert.match(await text('overlayStatus'), /Off\. This TV first needs "Display over other apps" allowed/);
+  assert.ok(!(await calls()).some((c) => c.startsWith('start:')), 'off by default: nothing started');
+  step('Android: Over other apps shows, off by default, and says the TV needs the permission');
+  await click('overlayStart');
+  assert.ok((await calls()).includes('ask')); assert.match(await text('overlayStatus'), /Allow "Display over other apps"/);
+  assert.ok(!(await calls()).some((c) => c.startsWith('start:')));
+  step('Android: Show over other apps first opens the TV setting (SSAndroid.overlayAsk), starts nothing');
+  await page.evaluate(() => { window.__overlay = 'allowed'; });
+  await click('overlayStart');
+  const started = (await calls()).find((c) => c.startsWith('start:'));
+  const payload = JSON.parse(started.slice(6));
+  assert.ok(payload.lines.length >= 1 && payload.size === 3.5 && payload.opacity === 0.25 && payload.interval >= 334 && payload.minutes === 10, started);
+  assert.match(await text('overlayStatus'), /^On\./);
+  assert.equal(await hidden('overlayStopBtn'), false); assert.equal(await hidden('overlayStartBtn'), true);
+  step(`Android: allowed, it starts with the same capped values (${payload.size}% high, ${payload.opacity * 100}% visible, every ${payload.interval / 1000} s)`);
+  await press('ColorF0Red');
+  assert.ok((await calls()).includes('stop')); assert.match(await text('overlayStatus'), /Stopped/);
+  step('Android: the red button stops it (SSAndroid.overlayStop)');
+  await click('overlayStart'); await click('closeLook');
+  assert.equal(await screen(), 'home'); assert.equal(await hidden('overlayStopHome'), false);
+  const stops = (await calls()).filter((c) => c === 'stop').length;
+  await click('overlayStop');
+  assert.equal((await calls()).filter((c) => c === 'stop').length, stops + 1); assert.equal(await hidden('overlayStopHome'), true);
+  step('Android: while it runs, the home screen has a Stop button for it');
+  await page.evaluate(() => { window.__overlay = 'unsupported'; });
+  const callsBefore = (await calls()).length;
+  await click('look');
+  assert.match(await text('overlayStatus'), /does not let apps show anything over other apps/);
+  assert.equal(await hidden('overlayStartBtn'), true);
+  assert.equal((await calls()).length, callsBefore, 'nothing is asked or started');
+  step('Android: a TV that does not allow it is told so plainly, and nothing is done');
+  await press('GoBack');
+  assert.equal(await screen(), 'home');
+
   await press('GoBack');
   assert.ok((await calls()).includes('exit')); step('Back on home leaves the app (SSAndroid.exit)');
   assert.deepEqual(errors, [], 'no page errors');

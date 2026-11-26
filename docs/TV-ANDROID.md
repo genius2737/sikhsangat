@@ -4,11 +4,11 @@ The TV app (Subliminal Affirmation, see [TV.md](TV.md)) also runs on Android TV 
 TVs, the Chromecast with Google TV, the Google TV Streamer, the Nvidia Shield, and others.
 
 It is the **same web app** as on LG and Samsung (`tv/app`), inside a small Android app (`tv-android/`). The Android
-part only shows the page full screen and passes the remote's buttons to it. Nothing about the app's lists, modes,
-speeds, safety rules or settings is different.
+part only shows the page full screen and passes the remote's buttons to it. Nothing about the app's lists, settings,
+speeds or safety rules is different. The one addition is the experimental **Over other apps** mode below.
 
 **Status:** the APK and the Play bundle build on Windows, Android lint finds no errors, and `aapt` shows the TV
-launcher entry, the banner and the single permission. It has **not** been run on a real TV or an emulator yet. Please
+launcher entry, the banner and the permissions. It has **not** been run on a real TV or an emulator yet. Please
 try it on a Google TV before uploading it to Play.
 
 ## What the Android app does
@@ -20,14 +20,42 @@ try it on a Google TV before uploading it to Play.
 - The remote: arrows, OK, Back, the colour buttons (red, green, yellow, blue) and play / pause / stop all reach the
   page, as on LG and Samsung. Back on the home screen leaves the app. Volume and Home work as normal.
 - The screen stays on during a session, and normal TV sleep rules come back when the session ends.
-- The soft background sound can start without a click (there is no pointer on a TV).
-- Only one permission: **INTERNET**. No ads, no analytics, no accounts, no tracking, no backup of its data.
+- The soft tone (Quiet voice only) can start without a click (there is no pointer on a TV).
+- Two permissions: **INTERNET**, and **Display over other apps** (`SYSTEM_ALERT_WINDOW`), used only by the experimental
+  Over other apps mode, which is off until you start it and which you must also allow in the TV's settings. No ads, no
+  analytics, no accounts, no tracking, no backup of its data.
 - Our own icon and banner (a marigold ring on navy, with the name in the app's own open fonts).
 
-**About the voice:** the Whisper and Silent modes read words aloud with the browser's speech (Web Speech). Android's
-built-in web view usually does not have it, so on most Android TVs these modes show the words with the soft sound
-only, and the app says so on screen ("Spoken words are not available on this TV. The soft background sound and
-the words still play."). That is the same plain message the app shows on any TV without speech.
+**About the voice:** Quiet voice reads words aloud with the browser's speech (Web Speech). Android's built-in web view
+usually does not have it, so on most Android TVs Quiet voice shows the words (with the soft tone, if it is on) and the
+app says so on screen ("This TV cannot read the words aloud here. The words will still show."). That is the same
+plain message the app shows on any TV without speech. Silent, the default, plays nothing at all.
+
+## Experimental: over other apps
+
+A web page cannot draw over another app, so on LG, Samsung and in a TV's browser the words show only on the app's own
+screen. The Android app can try more, using Android's **Display over other apps** permission (`SYSTEM_ALERT_WINDOW`):
+
+- **Off by default.** In **Size, visibility, speed and sound**, the **Over other apps (Experimental)** part shows what
+  this TV allows:
+  - "This TV allows it": **Show over other apps** starts the words; press Home and open another app (a TV channel,
+    YouTube, ...), and the same small, faint words (your size, visibility and speed, the chosen list) fade in and out
+    over it, in changing places.
+  - "This TV first needs Display over other apps allowed": **Show over other apps** opens the TV's setting for this
+    app. Allow it, come back, and press it again.
+  - "This TV does not let apps show anything over other apps": the TV has no such setting (many TVs and Android Go
+    devices) or refuses it. The app says so and does nothing.
+- **Stop**: open Sangat Saathi TV again and press **Stop** (on the main screen or the settings screen), or the **red**
+  button there. It also ends by itself at the session timer (at most 60 minutes), and at once if the permission is
+  taken away. Starting a normal session stops it too.
+- **Silent**: the overlay never plays sound. The overlay window never takes the remote's focus or touches, so the other
+  app works as normal.
+- The same safety rules, checked again in Java (`Overlay.java`): at most 3 words a second, soft fades, at most 8% of the
+  screen's height, at most 90% visible, cream with a faint shadow, never a box or a flash.
+
+**Not tested on a real device**: this was built and checked with a stand-in for the Android bridge in desktop Chromium
+(`npm run test:tv-android`) and by reading the code. Whether a given Android TV or Google TV allows it, how it looks over
+other apps, and whether some apps (DRM video) hide it, all still need a check on a real TV.
 
 ## One-time setup on the PC (no admin rights)
 
@@ -150,7 +178,8 @@ Play review may object to apps that claim **"subliminal"** effects, hidden messa
 benefits. Keep the listing as neutral as the app itself:
 
 - Say: "Affirmations shown one at a time on your TV, with an optional soft background sound and quiet voice."
-- Call the quiet mode what the app calls it: **Silent (Experimental)**, ordinary speech at a very low volume.
+- Say the words are small and faint, silent by default, with an optional **Quiet voice** at a low volume.
+- If you mention Over other apps, call it **Experimental** and say it needs the Display over other apps permission.
 - Mention the flashing warning and that Stop is always one press away.
 - Do not say "subliminal", "reprogram", "manifest", "heal", "cure" or promise any result.
 - Do not mention Gurbani: the app does not show Gurbani.
@@ -159,13 +188,16 @@ benefits. Keep the listing as neutral as the app itself:
 
 - `tv-android/setup-android-tools.ps1`: installs the tools (see above). `tools.ps1`: shared paths for the scripts.
 - `tv-android/sync-web.ps1`: rebuilds `tv/app` and copies it into `app/src/main/assets/tv` (build output, not in git),
-  adds `web/android.js` (the small bridge for Back-to-exit and keeping the screen on) and the backend address.
+  adds `web/android.js` (the small bridge for Back-to-exit and keeping the screen on; the overlay calls go straight to `SSAndroid`) and the backend address.
 - `tv-android/build-apk.ps1`, `tv-android/build-aab.ps1`: the builds; output in `tv-android/dist/` (not in git).
-- `tv-android/app/src/main/java/org/sangatsaathi/tv/MainActivity.java`: the whole Android app (WebView, keys, network
-  allow-list). `AndroidManifest.xml`: TV launcher, banner, INTERNET only.
+- `tv-android/app/src/main/java/org/sangatsaathi/tv/MainActivity.java`: the Android app (WebView, keys, network
+  allow-list, the bridge). `Overlay.java`: the experimental Over other apps mode. `AndroidManifest.xml`: TV launcher,
+  banner, INTERNET and SYSTEM_ALERT_WINDOW.
 - `tv-android/scripts/make-art.mjs`: draws the icon, banner and store images (`node tv-android/scripts/make-art.mjs`).
 - `tv-android/tests/bridge.test.mjs` (`npm run test:tv-android`): the key names the Android app sends are the ones
   the web app knows; OK, arrows, green, play/pause, Back and Back-to-exit work through them; a session keeps the screen
-  on and stopping lets it sleep; the manifest has the TV launcher, a 320x180 banner and INTERNET only. It runs the page
+  on and stopping lets it sleep; the Over other apps buttons call the bridge (status, ask, start with capped values,
+  stop, red to stop) and say plainly when the TV does not allow it; the manifest has the TV launcher, a 320x180 banner and
+  only INTERNET and SYSTEM_ALERT_WINDOW. It runs the page
   in desktop Chromium with a stand-in for the Android bridge, so it is not a test on a real TV.
 - App id, title and version come from `tv/tv.json`, the same as the LG and Samsung builds.

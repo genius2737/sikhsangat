@@ -1,10 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Sangat Saathi TV for Android TV / Google TV. The only permission is INTERNET (for the TV code lists from the
-     configured backend). No ads, no analytics, no other permissions. -->
+<!-- Sangat Saathi TV for Android TV / Google TV. Permissions: INTERNET (for the TV code lists from the configured
+     backend) and SYSTEM_ALERT_WINDOW, used only by the EXPERIMENTAL "over other apps" mode, which is off until the
+     person starts it and which the person must also allow in the TV's settings. No ads, no analytics. -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+
+    <!-- To check whether this TV has a "Display over other apps" screen at all (Android 11+ package visibility). -->
+    <queries>
+        <intent>
+            <action android:name="android.settings.action.MANAGE_OVERLAY_PERMISSION" />
+        </intent>
+    </queries>
 
     <!-- A TV app: driven by the remote, so no touchscreen is needed. -->
     <uses-feature android:name="android.software.leanback" android:required="true" />

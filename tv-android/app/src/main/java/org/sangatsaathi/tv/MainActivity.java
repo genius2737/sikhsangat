@@ -26,6 +26,9 @@ import java.nio.charset.StandardCharsets;
 import java.util.HashSet;
 import java.util.Locale;
 import java.util.Set;
+import java.util.concurrent.Callable;
+import java.util.concurrent.FutureTask;
+import java.util.concurrent.TimeUnit;
 
 /**
  * Sangat Saathi TV on Android TV / Google TV: one full-screen WebView showing the TV web app (tv/app), which
@@ -165,6 +168,44 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void exit() {
             runOnUiThread(MainActivity.this::finish);
+        }
+
+        // EXPERIMENTAL, off unless the person starts it: the same small, faint words over other apps (Overlay.java).
+
+        /** "running", "allowed", "ask" or "unsupported" (the TV does not allow drawing over other apps). */
+        @JavascriptInterface
+        public String overlayStatus() {
+            String s = onMain(() -> Overlay.status(MainActivity.this));
+            return s != null ? s : "unsupported";
+        }
+
+        /** Opens the TV's "Display over other apps" screen for this app; false if the TV has none. */
+        @JavascriptInterface
+        public boolean overlayAsk() {
+            return Boolean.TRUE.equals(onMain(() -> Overlay.ask(MainActivity.this)));
+        }
+
+        /** Starts the words over other apps; false (and nothing drawn) if the TV does not allow it. */
+        @JavascriptInterface
+        public boolean overlayStart(String json) {
+            return Boolean.TRUE.equals(onMain(() -> Overlay.start(MainActivity.this, json)));
+        }
+
+        /** Takes the words away at once. */
+        @JavascriptInterface
+        public void overlayStop() {
+            runOnUiThread(Overlay::stop);
+        }
+    }
+
+    /** Runs on the main thread and waits (at most 3 s) for the answer; the page's bridge calls come on another thread. */
+    private <T> T onMain(Callable<T> c) {
+        FutureTask<T> t = new FutureTask<>(c);
+        runOnUiThread(t);
+        try {
+            return t.get(3, TimeUnit.SECONDS);
+        } catch (Exception e) {
+            return null;
         }
     }
 

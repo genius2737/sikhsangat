@@ -63,11 +63,12 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   ok(same(V.MODE_TEXT.phone, S.MODE_TEXT), 'phone mode names and notes match src/affirmations/strings.ts');
 
   const T = require('../tv/app/js/logic.js');
-  ok(same(V.TV.SPEEDS, T.SPEEDS) && V.TV.MIN_INTERVAL_MS === T.MIN_INTERVAL_MS && V.TV.FADE_MS === T.FADE_MS && V.TV.MAX_OPACITY === T.MAX_OPACITY && V.TV.SAFE_MAX === T.SAFE_MAX
-    && same(V.TV.MIX, T.MIX) && V.TV.BED_LOWPASS_HZ === T.BED_LOWPASS_HZ && same(V.TV.MODES, T.MODES) && V.MAX_FLASHES_PER_SECOND === T.MAX_FLASHES_PER_SECOND,
+  ok(same(V.TV.SPEEDS, T.SPEEDS) && V.TV.MIN_INTERVAL_MS === T.MIN_INTERVAL_MS && V.TV.FADE_MS === T.FADE_MS && V.TV.HOLD_MS === T.HOLD_MS && V.TV.MAX_OPACITY === T.MAX_OPACITY && V.TV.SAFE_MAX === T.SAFE_MAX
+    && V.TV.VIS === T.DEFAULTS.vis && V.TV.VOICE === T.DEFAULTS.voice && V.TV.VOICE_MAX === T.VOICE_MAX
+    && V.TV.BED_LOWPASS_HZ === T.BED_LOWPASS_HZ && same(V.TV.MODES, T.MODES) && V.MAX_FLASHES_PER_SECOND === T.MAX_FLASHES_PER_SECOND,
   'TV timing and volume values match tv/app/js/logic.js');
   let tvOk = true;
-  for (const speed of Object.keys(T.SPEEDS)) { const p = T.flashPlan(T.SPEEDS[speed]); if (!same(V.tvFlashPlan(T.SPEEDS[speed]), p)) tvOk = false; for (let into = 0; into < p.interval; into += 37) if (V.tvOpacityAt(into, p) !== T.opacityAt(into, p)) tvOk = false; }
+  for (const speed of Object.keys(T.SPEEDS)) { const p = T.flashPlan(T.SPEEDS[speed]); if (!same(V.tvFlashPlan(T.SPEEDS[speed]), p)) tvOk = false; for (let into = 0; into < p.interval; into += 37) if (V.tvOpacityAt(into, p) !== T.opacityAt(into, p) || V.tvOpacityAt(into, p, T.DEFAULTS.vis) !== T.opacityAt(into, p, T.DEFAULTS.vis)) tvOk = false; }
   ok(tvOk && same(V.tvFlashPlan(10), T.flashPlan(10)), 'TV fades are the TV app\'s (flashPlan, opacityAt), and too-fast speeds are slowed the same way');
   ok(T.MODES.every((m) => { const a = V.tvMix(m), b = T.mixFor(m); return a.voice === b.voice && a.noise === b.bed; }), 'TV volumes match mixFor');
   ok(T.MODES.every((m) => V.MODE_TEXT.tv[m].label === T.MODE_TEXT[m].label && V.MODE_TEXT.tv[m].detail === T.MODE_TEXT[m].about), 'TV mode names and notes match the TV app');
@@ -116,7 +117,7 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   let capOk = true;
   for (const m of V.PHONE.MODES) for (const v of [true, false]) { const x = V.phoneMix(m, v); if (x.voice > V.PHONE.SAFE_MAX || x.noise > V.PHONE.SAFE_MAX) capOk = false; }
   for (const m of V.TV.MODES) { const x = V.tvMix(m); if (x.voice > V.TV.SAFE_MAX || x.noise > V.TV.SAFE_MAX) capOk = false; }
-  ok(capOk && V.phoneMix('silent').voice === 0.06 && V.tvMix('flash').voice === 0, 'every preview volume stays under the app cap (phone 80%, TV 50%); Silent is quiet; TV Flash is silent');
+  ok(capOk && V.phoneMix('silent').voice === 0.06 && V.tvMix('silent').voice === 0 && V.tvMix('silent').noise === 0, 'every preview volume stays under the app cap (phone 80%, TV 50%); phone Silent is quiet; TV Silent is silent');
   const html = fs.readFileSync(path.join(__dirname, 'admin.html'), 'utf8');
   ok(/Before the first run/.test(html) && /class="stop" id="pvStop"/.test(html) && /e\.key === 'Escape'/.test(html) && /flashLimiter\(\)/.test(html), 'the dashboard warns before the first run, always shows Stop, stops on Esc and limits flashes again');
 

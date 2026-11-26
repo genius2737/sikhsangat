@@ -4,8 +4,9 @@
 //
 // Safety rules kept here, and tested:
 //  - never more than MAX_FLASHES_PER_SECOND (3) words appear in any one second, whatever the speed;
-//  - words fade in and out softly (no hard cuts) on a dark blue screen, never black-and-white strobing;
-//  - sound levels are capped; the noise bed is low-passed, so nothing high-pitched or ultrasonic is ever made;
+//  - words fade in and out softly (no hard cuts), small and faint, on a dark blue screen: never bright strobing;
+//  - Silent is silent: no sound at all unless Quiet voice is chosen on purpose;
+//  - sound levels are capped; the soft tone is low-passed, so nothing high-pitched or ultrasonic is ever made;
 //  - lines that look like Gurbani are never used.
 (function (root, factory) {
   var api = factory();
@@ -14,37 +15,42 @@
 })(this, function () {
   'use strict';
 
-  var MODES = ['flash', 'whisper', 'silent'];
+  // Sound. Silent (the default) plays nothing at all. Quiet voice reads each word with the TV's own voice, low.
+  var MODES = ['silent', 'voice'];
   var MODE_TEXT = {
-    flash: { label: 'Flash', about: 'Words only, no sound.' },
-    whisper: { label: 'Whisper', about: 'Words with a soft voice and a soft background sound.' },
-    silent: { label: 'Silent', about: 'Experimental. Words with the voice at a very low volume under a soft background sound.' }
+    silent: { label: 'Silent', about: 'Words only. No sound at all.' },
+    voice: { label: 'Quiet voice', about: 'The words, also read aloud by the TV\'s own voice at a low volume you choose.' }
   };
-  // Time each word takes, start to start.
-  var SPEEDS = { slow: 4000, normal: 2500, quick: 1500 };
+  // Time from one word to the next, start to start: the phone app's speeds.
+  var SPEEDS = { slow: 10000, normal: 7000, quick: 4500 };
   var SPEED_TEXT = { slow: 'Slow', normal: 'Normal', quick: 'Quick' };
   var TIMERS = [5, 10, 15, 30, 60]; // minutes
   var MAX_FLASHES_PER_SECOND = 3;
   var MIN_INTERVAL_MS = Math.ceil(1000 / MAX_FLASHES_PER_SECOND); // 334 ms
-  var FADE_MS = 500;
+  // One word's life, as in the phone app's Silent mode: a 0.6 s fade in, 1.5 s shown, a 0.6 s fade out, then rest.
+  var FADE_MS = 600;
+  var HOLD_MS = 1500;
   var MAX_OPACITY = 0.95;
-  // Sound: every level is a fraction of the TV's own volume, and never above SAFE_MAX.
+  // Size: the height of the letters as a percentage of the screen's height. Visibility: how strongly they show.
+  var SIZES = [2.5, 3, 3.5, 4, 5, 6, 8];
+  var VISIBILITY = [0.1, 0.15, 0.2, 0.25, 0.35, 0.5, 0.7, 0.9];
+  // Quiet voice: a fraction of the TV's own volume. It starts very low and is never above VOICE_MAX.
+  var VOICE_LEVELS = [0.02, 0.05, 0.1, 0.15, 0.2, 0.25, 0.3, 0.35];
+  var VOICE_MAX = 0.35;
+  var TONE_MAX = 0.06;
   var SAFE_MAX = 0.5;
-  var MIX = {
-    flash: { voice: 0, bed: 0 },
-    whisper: { voice: 0.35, bed: 0.06 },
-    silent: { voice: 0.05, bed: 0.04 } // ordinary speech, very quiet; no hidden or ultrasonic tones
-  };
   var BED_LOWPASS_HZ = 900;
   var MAX_LINES = 100;
   var MAX_LINE = 140;
   var MAX_NAME = 40;
+  var MAX_OWN_LISTS = 20;
   var CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
   var CODE_RE = /^[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{6}$/;
-  var DEFAULTS = { mode: 'flash', speed: 'normal', minutes: 10 };
+  var DEFAULTS = { mode: 'silent', speed: 'normal', minutes: 10, size: 3.5, vis: 0.25, voice: 0.05, tone: false };
 
   function clamp(v, lo, hi) { return Math.min(hi, Math.max(lo, v)); }
   function has(arr, v) { for (var i = 0; i < arr.length; i++) if (arr[i] === v) return true; return false; }
+  function isArray(v) { return Object.prototype.toString.call(v) === '[object Array]'; }
 
   // ---------- Gurbani is never used as affirmation text ----------
   var GURBANI_MARKS = /[॥ੴ]|ਵਾਹਿਗੁਰੂ|ਸਤਿ ?ਨਾਮੁ|waheguru|vaheguru|wahiguru|vahiguru|satnam/i;
@@ -61,13 +67,14 @@
   }
 
   // ---------- lists ----------
+  function nfc(s) { try { return s.normalize ? s.normalize('NFC') : s; } catch (e) { return s; } }
   function plain(v, max) {
     if (typeof v !== 'string') return '';
-    return v.replace(/<[^>]*>/g, ' ').replace(/[<>]/g, ' ').replace(/[\u0000-\u001F\u007F-\u009F\u200B-\u200F\u2028-\u202E]/g, ' ')
+    return nfc(v).replace(/<[^>]*>/g, ' ').replace(/[<>]/g, ' ').replace(/[\u0000-\u001F\u007F-\u009F\u200B-\u200F\u2028-\u202E]/g, ' ')
       .replace(/\s+/g, ' ').replace(/^\s+|\s+$/g, '').slice(0, max);
   }
   function cleanLines(v) {
-    var raw = Object.prototype.toString.call(v) === '[object Array]' ? v : typeof v === 'string' ? v.split(/\r?\n/) : [];
+    var raw = isArray(v) ? v : typeof v === 'string' ? v.split(/\r?\n/) : [];
     var out = [];
     for (var i = 0; i < raw.length && out.length < MAX_LINES; i++) {
       var t = plain(raw[i], MAX_LINE);
@@ -75,13 +82,14 @@
     }
     return out;
   }
+  function cleanId(v) { return typeof v === 'string' && /^[A-Za-z0-9_-]{1,40}$/.test(v) ? v : ''; }
   // Any list data (bundled, from the server, or from storage) becomes [{ id, name, lines }] with no empty lists.
   function cleanLists(v) {
-    var raw = Object.prototype.toString.call(v) === '[object Array]' ? v : [];
+    var raw = isArray(v) ? v : [];
     var out = [], seen = {};
     for (var i = 0; i < raw.length && out.length < 50; i++) {
       var r = raw[i] || {};
-      var id = typeof r.id === 'string' && /^[A-Za-z0-9_-]{1,40}$/.test(r.id) ? r.id : '';
+      var id = cleanId(r.id);
       var name = plain(r.name, MAX_NAME);
       var lines = cleanLines(r.lines);
       if (!id || !name || !lines.length || seen[id]) continue;
@@ -90,11 +98,26 @@
     }
     return out;
   }
-  // The lists the TV offers: the TV collection (from the server when it has been fetched, else the bundled copy),
-  // then the lists sent from a phone under this TV's code. Keys keep the two groups apart.
-  function listChoices(bundled, server, phone) {
+  // The lists made on this TV ("My affirmations"). Unlike the others, a list may be empty while it is being made.
+  function cleanOwnLists(v) {
+    var raw = isArray(v) ? v : [];
+    var out = [], seen = {};
+    for (var i = 0; i < raw.length && out.length < MAX_OWN_LISTS; i++) {
+      var r = raw[i] || {};
+      var id = cleanId(r.id);
+      if (!id || seen[id]) continue;
+      seen[id] = true;
+      out.push({ id: id, name: plain(r.name, MAX_NAME) || 'My affirmations', lines: cleanLines(r.lines) });
+    }
+    return out;
+  }
+  // The lists the TV offers: the person's own lists made on this TV, the TV collection (from the server when it has
+  // been fetched, else the bundled copy), then the lists sent from a phone under this TV's code. Keys keep them apart.
+  // An own list with no lines yet is not offered for playing.
+  function listChoices(bundled, server, phone, own) {
     var tv = server && server.length ? server : bundled;
     var out = [], i;
+    for (i = 0; i < (own || []).length; i++) if (own[i].lines.length) out.push({ key: 'mine:' + own[i].id, group: 'mine', name: own[i].name, lines: own[i].lines });
     for (i = 0; i < tv.length; i++) out.push({ key: 'tv:' + tv[i].id, group: 'tv', name: tv[i].name, lines: tv[i].lines });
     for (i = 0; i < (phone || []).length; i++) out.push({ key: 'phone:' + phone[i].id, group: 'phone', name: phone[i].name, lines: phone[i].lines });
     return out;
@@ -102,6 +125,64 @@
   function findChoice(choices, key) {
     for (var i = 0; i < choices.length; i++) if (choices[i].key === key) return choices[i];
     return choices[0] || null;
+  }
+
+  // ---------- editing the person's own lists (all return new values; nothing is changed in place) ----------
+  // A line as typed: plain text, at most MAX_LINE letters, and never Gurbani.
+  function checkLine(v) {
+    var t = plain(v, MAX_LINE + 1);
+    if (!t) return { ok: false, why: 'empty' };
+    if (t.length > MAX_LINE) return { ok: false, why: 'long' };
+    if (looksLikeGurbani(t)) return { ok: false, why: 'gurbani' };
+    return { ok: true, text: t };
+  }
+  var WHY_TEXT = {
+    empty: 'Type something first.',
+    long: 'An affirmation can be at most ' + MAX_LINE + ' letters.',
+    gurbani: 'This looks like Gurbani. Gurbani is read with respect in the Reader; it is not used as an affirmation here.',
+    full: 'A list can have at most ' + MAX_LINES + ' affirmations.',
+    lists: 'This TV can keep at most ' + MAX_OWN_LISTS + ' of your own lists.'
+  };
+  function copyList(l) { return { id: l.id, name: l.name, lines: l.lines.slice() }; }
+  function addLine(list, text) {
+    var c = checkLine(text);
+    if (!c.ok) return c;
+    if (list.lines.length >= MAX_LINES) return { ok: false, why: 'full' };
+    var l = copyList(list); l.lines.push(c.text);
+    return { ok: true, list: l };
+  }
+  function editLine(list, i, text) {
+    if (i < 0 || i >= list.lines.length) return { ok: false, why: 'empty' };
+    var c = checkLine(text);
+    if (!c.ok) return c;
+    var l = copyList(list); l.lines[i] = c.text;
+    return { ok: true, list: l };
+  }
+  function removeLine(list, i) { var l = copyList(list); if (i >= 0 && i < l.lines.length) l.lines.splice(i, 1); return l; }
+  // Moves one item up (dir -1) or down (dir 1); at either end it stays where it is. Works for lines and for lists.
+  function moveItem(arr, i, dir) {
+    var out = arr.slice(), j = i + dir;
+    if (i < 0 || i >= out.length || j < 0 || j >= out.length) return out;
+    var t = out[i]; out[i] = out[j]; out[j] = t;
+    return out;
+  }
+  function moveLine(list, i, dir) { var l = copyList(list); l.lines = moveItem(l.lines, i, dir); return l; }
+  function renameList(list, name) {
+    var n = plain(name, MAX_NAME + 1);
+    if (!n) return { ok: false, why: 'empty' };
+    if (n.length > MAX_NAME) return { ok: false, why: 'long' };
+    var l = copyList(list); l.name = n;
+    return { ok: true, list: l };
+  }
+  function newListId(lists, random) {
+    var rnd = random || Math.random, id = '';
+    for (var k = 0; k < 20; k++) {
+      id = 'my' + Math.floor(rnd() * 1e9).toString(36);
+      var used = false;
+      for (var i = 0; i < lists.length; i++) if (lists[i].id === id) used = true;
+      if (!used) return id;
+    }
+    return id + lists.length;
   }
 
   // ---------- TV code ----------
@@ -119,20 +200,34 @@
     var s = v.replace(/^\s+|\s+$/g, '').replace(/\/+$/, '');
     return /^https?:\/\/[A-Za-z0-9.\-]+(:\d{1,5})?(\/[A-Za-z0-9._~\-\/]*)?$/.test(s) ? s : '';
   }
+  // One of the allowed steps, or the default (a stored value from an older version or a typo never gets through).
+  function step(list, v, d) { return typeof v === 'number' && has(list, v) ? v : d; }
+  // One step up (dir 1) or down (dir -1) a list of allowed values; it stops at either end.
+  function stepIn(list, v, dir) {
+    var i = -1;
+    for (var k = 0; k < list.length; k++) if (list[k] === v) i = k;
+    if (i < 0) return list[0];
+    return list[clamp(i + dir, 0, list.length - 1)];
+  }
   function cleanSettings(v) {
     var p = v && typeof v === 'object' ? v : {};
     return {
       warned: p.warned === true,
-      silentOk: p.silentOk === true,
       code: isCode(p.code) ? p.code : '',
       listKey: typeof p.listKey === 'string' ? p.listKey.slice(0, 60) : '',
-      // Silent never comes back by itself: without the deliberate OK it falls back to Flash.
-      mode: has(MODES, p.mode) && (p.mode !== 'silent' || p.silentOk === true) ? p.mode : DEFAULTS.mode,
+      // Sound is never turned on by itself: anything but a deliberate "Quiet voice" is Silent (older versions' Flash,
+      // Whisper and Silent modes all become Silent).
+      mode: p.mode === 'voice' ? 'voice' : DEFAULTS.mode,
       speed: SPEEDS.hasOwnProperty(p.speed) ? p.speed : DEFAULTS.speed,
       minutes: has(TIMERS, p.minutes) ? p.minutes : DEFAULTS.minutes,
+      size: step(SIZES, p.size, DEFAULTS.size),
+      vis: step(VISIBILITY, p.vis, DEFAULTS.vis),
+      voice: step(VOICE_LEVELS, p.voice, DEFAULTS.voice),
+      tone: p.tone === true,
       apiUrl: cleanApiUrl(p.apiUrl),
       serverLists: cleanLists(p.serverLists),
       phoneLists: cleanLists(p.phoneLists),
+      ownLists: cleanOwnLists(p.ownLists),
       listsAt: typeof p.listsAt === 'number' && p.listsAt > 0 ? p.listsAt : 0
     };
   }
@@ -140,30 +235,32 @@
   // ---------- timing ----------
   // The time from one word to the next, never shorter than the 3-per-second cap allows.
   function safeInterval(ms) { return Math.max(MIN_INTERVAL_MS, typeof ms === 'number' && ms > 0 ? ms : SPEEDS.normal); }
-  // One word's life: fade in, hold, fade out, then a short rest with nothing on screen.
+  // One word's life: fade in, hold, fade out, then a rest with nothing on screen.
   function flashPlan(interval) {
     var iv = safeInterval(interval);
-    var visible = Math.round(iv * 0.8);
+    var visible = Math.min(Math.round(iv * 0.8), HOLD_MS + 2 * FADE_MS);
     var fade = Math.min(FADE_MS, Math.floor(visible / 3));
     return { interval: iv, fadeIn: fade, hold: visible - 2 * fade, fadeOut: fade, rest: iv - visible };
   }
   function smooth(x) { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); }
-  function opacityAt(into, plan) {
-    if (into < plan.fadeIn) return MAX_OPACITY * smooth(into / plan.fadeIn);
-    if (into < plan.fadeIn + plan.hold) return MAX_OPACITY;
+  // peak: the chosen visibility (never above MAX_OPACITY).
+  function opacityAt(into, plan, peak) {
+    var top = clamp(typeof peak === 'number' ? peak : MAX_OPACITY, 0, MAX_OPACITY);
+    if (into < plan.fadeIn) return top * smooth(into / plan.fadeIn);
+    if (into < plan.fadeIn + plan.hold) return top;
     var o = into - plan.fadeIn - plan.hold;
-    if (o < plan.fadeOut) return MAX_OPACITY * (1 - smooth(o / plan.fadeOut));
+    if (o < plan.fadeOut) return top * (1 - smooth(o / plan.fadeOut));
     return 0;
   }
   // Where a session is after `elapsed` ms of playing (pauses are not counted). The words loop until the timer ends.
-  function positionAt(count, interval, elapsed, minutes) {
+  function positionAt(count, interval, elapsed, minutes, peak) {
     var plan = flashPlan(interval);
     var total = Math.max(0, minutes) * 60000;
     var t = Math.max(0, elapsed);
     if (!count || t >= total) return { flash: -1, index: -1, into: 0, opacity: 0, done: true, left: 0 };
     var flash = Math.floor(t / plan.interval);
     var into = t - flash * plan.interval;
-    return { flash: flash, index: flash % count, into: into, opacity: opacityAt(into, plan), done: false, left: total - t };
+    return { flash: flash, index: flash % count, into: into, opacity: opacityAt(into, plan, peak), done: false, left: total - t };
   }
   // A second line of defence, used by the player: a word is shown only if fewer than 3 started in the last second.
   function flashLimiter(max) {
@@ -189,22 +286,83 @@
     var m = Math.floor(s / 60), r = s % 60;
     return m + ':' + (r < 10 ? '0' : '') + r;
   }
-  // Long lines get a smaller size so they still fit, but never below a size readable from 3 metres.
-  function wordSize(text) {
-    var n = String(text).length;
-    return n <= 24 ? 5.6 : n <= 48 ? 4.6 : n <= 90 ? 3.6 : 3;
+
+  // ---------- where each word appears ----------
+  // The screen is split into a 3 x 3 grid inside the title-safe area (clear of the bar at the bottom). Every 9 words
+  // visit all 9 places in a shuffled order, and two words in a row are never in the same place. Each word is moved a
+  // little inside its place, so no spot is used over and over (kind to the screen, too).
+  // Returns the centre of the word as percentages of the screen's width (x) and height (y).
+  var COLS = [24, 50, 76], ROWS = [20, 42, 64];
+  function hash(a, b) {
+    var h = (a * 374761393 + b * 668265263) | 0;
+    h = Math.imul ? Math.imul(h ^ (h >>> 13), 1274126177) : (h ^ (h >>> 13)) * 1274126177 | 0;
+    h = h ^ (h >>> 16);
+    return (h >>> 0) / 4294967296;
   }
-  function mixFor(mode) {
-    var m = MIX[mode] || MIX.flash;
-    return { voice: clamp(m.voice, 0, SAFE_MAX), bed: clamp(m.bed, 0, SAFE_MAX), sound: m.voice > 0 || m.bed > 0 };
+  function roundOrder(round, seed) {
+    var cells = [0, 1, 2, 3, 4, 5, 6, 7, 8];
+    for (var i = cells.length - 1; i > 0; i--) { var j = Math.floor(hash(round * 31 + i, seed) * (i + 1)); var t = cells[i]; cells[i] = cells[j]; cells[j] = t; }
+    return cells;
+  }
+  function cellAt(flash, seed) {
+    var n = Math.max(0, Math.floor(flash)), round = Math.floor(n / 9), k = n % 9;
+    var cells = roundOrder(round, seed);
+    // The first place of a round is never the last place of the round before.
+    if (round > 0 && cells[0] === roundOrder(round - 1, seed)[8]) { var t = cells[0]; cells[0] = cells[1]; cells[1] = t; }
+    return cells[k];
+  }
+  function placeAt(flash, seed) {
+    var c = cellAt(flash, seed || 1);
+    var jx = (hash(flash, (seed || 1) + 7) - 0.5) * 12, jy = (hash(flash, (seed || 1) + 13) - 0.5) * 10;
+    return { cell: c, x: Math.round((COLS[c % 3] + jx) * 10) / 10, y: Math.round((ROWS[Math.floor(c / 3)] + jy) * 10) / 10 };
+  }
+  // The letters' height in pixels for a screen this tall.
+  function wordPx(sizePct, screenHeight) { return Math.max(10, Math.round(step(SIZES, sizePct, DEFAULTS.size) * screenHeight / 100)); }
+  function percent(v) { return Math.round(v * 100) + '%'; }
+  function sizeText(v) { return v + '% of the screen height'; }
+
+  // ---------- sound ----------
+  // Silent: nothing. Quiet voice: the chosen voice level (capped), and the soft tone only if it is turned on, far below
+  // the voice.
+  function mixFor(mode, voiceLevel, tone) {
+    if (mode !== 'voice') return { voice: 0, bed: 0, sound: false };
+    var v = clamp(step(VOICE_LEVELS, voiceLevel, DEFAULTS.voice), 0, Math.min(VOICE_MAX, SAFE_MAX));
+    var bed = tone === true ? clamp(Math.round(v * 20) / 100, 0.004, TONE_MAX) : 0;
+    return { voice: v, bed: bed, sound: true };
   }
   // What to tell the person when sound cannot play. Words always keep going.
-  function soundNote(mode, speechOk, audioOk) {
-    if (!mixFor(mode).sound) return '';
-    if (!speechOk && !audioOk) return 'This TV cannot play sound here. The words will still show.';
-    if (!speechOk) return 'Spoken words are not available on this TV. The soft background sound and the words still play.';
-    if (!audioOk) return 'The background sound is not available on this TV. The voice and the words still play.';
+  function soundNote(mode, speechOk, audioOk, tone) {
+    if (mode !== 'voice') return '';
+    if (!speechOk && (!tone || !audioOk)) return 'This TV cannot read the words aloud here. The words will still show.';
+    if (!speechOk) return 'Spoken words are not available on this TV. The soft tone and the words still play.';
+    if (tone && !audioOk) return 'The soft tone is not available on this TV. The voice and the words still play.';
     return '';
+  }
+  var SOUND_LIMIT_TEXT = 'Sound plays through the TV\'s speakers only while this page is open. It cannot be mixed into another app, a TV channel or a video.';
+  var OVERLAY_WEB_TEXT = 'A web page cannot show anything over another app, a TV channel or a video. The words show only on this screen, while this page is open.';
+
+  // ---------- Android TV only: the experimental overlay ----------
+  // What the Android app gets to show the same small, faint words over other apps. Every value is capped here too,
+  // and the Android side caps them again.
+  function overlayPayload(lines, s) {
+    var p = cleanSettings(s);
+    var plan = flashPlan(SPEEDS[p.speed]);
+    return {
+      lines: cleanLines(lines).slice(0, MAX_LINES), size: p.size, opacity: clamp(p.vis, 0, MAX_OPACITY),
+      interval: plan.interval, fade: plan.fadeIn, hold: plan.hold, minutes: p.minutes
+    };
+  }
+
+  // ---------- typing on the TV (the on-screen keyboard) ----------
+  function typeKey(text, key, max) {
+    var t = nfc(String(text) + String(key));
+    return t.length > (max || MAX_LINE) ? String(text) : t;
+  }
+  function backspace(text) {
+    var s = String(text);
+    if (!s) return s;
+    var c = s.charCodeAt(s.length - 1);
+    return s.slice(0, c >= 0xDC00 && c <= 0xDFFF && s.length > 1 ? -2 : -1);
   }
 
   // ---------- remote control ----------
@@ -252,13 +410,18 @@
 
   return {
     MODES: MODES, MODE_TEXT: MODE_TEXT, SPEEDS: SPEEDS, SPEED_TEXT: SPEED_TEXT, TIMERS: TIMERS,
-    MAX_FLASHES_PER_SECOND: MAX_FLASHES_PER_SECOND, MIN_INTERVAL_MS: MIN_INTERVAL_MS, FADE_MS: FADE_MS, MAX_OPACITY: MAX_OPACITY,
-    SAFE_MAX: SAFE_MAX, MIX: MIX, BED_LOWPASS_HZ: BED_LOWPASS_HZ, MAX_LINES: MAX_LINES, MAX_LINE: MAX_LINE, MAX_NAME: MAX_NAME,
-    CODE_CHARS: CODE_CHARS, DEFAULTS: DEFAULTS,
-    looksLikeGurbani: looksLikeGurbani, plain: plain, cleanLines: cleanLines, cleanLists: cleanLists, listChoices: listChoices, findChoice: findChoice,
-    makeCode: makeCode, isCode: isCode, spacedCode: spacedCode, cleanApiUrl: cleanApiUrl, cleanSettings: cleanSettings,
+    MAX_FLASHES_PER_SECOND: MAX_FLASHES_PER_SECOND, MIN_INTERVAL_MS: MIN_INTERVAL_MS, FADE_MS: FADE_MS, HOLD_MS: HOLD_MS, MAX_OPACITY: MAX_OPACITY,
+    SIZES: SIZES, VISIBILITY: VISIBILITY, VOICE_LEVELS: VOICE_LEVELS, VOICE_MAX: VOICE_MAX, TONE_MAX: TONE_MAX,
+    SAFE_MAX: SAFE_MAX, BED_LOWPASS_HZ: BED_LOWPASS_HZ, MAX_LINES: MAX_LINES, MAX_LINE: MAX_LINE, MAX_NAME: MAX_NAME, MAX_OWN_LISTS: MAX_OWN_LISTS,
+    CODE_CHARS: CODE_CHARS, DEFAULTS: DEFAULTS, WHY_TEXT: WHY_TEXT, SOUND_LIMIT_TEXT: SOUND_LIMIT_TEXT, OVERLAY_WEB_TEXT: OVERLAY_WEB_TEXT,
+    looksLikeGurbani: looksLikeGurbani, plain: plain, cleanLines: cleanLines, cleanLists: cleanLists, cleanOwnLists: cleanOwnLists,
+    listChoices: listChoices, findChoice: findChoice,
+    checkLine: checkLine, addLine: addLine, editLine: editLine, removeLine: removeLine, moveItem: moveItem, moveLine: moveLine,
+    renameList: renameList, newListId: newListId,
+    makeCode: makeCode, isCode: isCode, spacedCode: spacedCode, cleanApiUrl: cleanApiUrl, cleanSettings: cleanSettings, stepIn: stepIn,
     safeInterval: safeInterval, flashPlan: flashPlan, opacityAt: opacityAt, positionAt: positionAt, flashLimiter: flashLimiter,
-    maxPerSecond: maxPerSecond, remaining: remaining, wordSize: wordSize, mixFor: mixFor, soundNote: soundNote,
+    maxPerSecond: maxPerSecond, remaining: remaining, placeAt: placeAt, wordPx: wordPx, percent: percent, sizeText: sizeText,
+    mixFor: mixFor, soundNote: soundNote, overlayPayload: overlayPayload, typeKey: typeKey, backspace: backspace,
     keyAction: keyAction, pickNext: pickNext
   };
 });
