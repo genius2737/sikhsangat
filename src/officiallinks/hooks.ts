@@ -3,7 +3,9 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { API_URL, useContent } from '@/content';
 import kirtanLinks from '@/data/seed/kirtan_links.json';
 import kathaLinks from '@/data/seed/katha_links.json';
-import mediaLinks from '@/data/seed/media_links.json';
+import videosLinks from '@/data/seed/videos_links.json';
+import speechesLinks from '@/data/seed/speeches_links.json';
+import dhadiLinks from '@/data/seed/dhadi_links.json';
 import paathLinks from '@/data/seed/paath_links.json';
 import historyLinks from '@/data/seed/history_links.json';
 import { bundled, cleanRows, type LinkRow, type ListId } from './logic';
@@ -12,7 +14,8 @@ import { bundled, cleanRows, type LinkRow, type ListId } from './logic';
 // first answer (and in a build with no server) the bundled starter list is used, shown rows only. A 404 means the
 // owner switched the list off on the server: the screen then shows nothing from it.
 const BUNDLED: Record<ListId, unknown[]> = {
-  kirtan_links: kirtanLinks, katha_links: kathaLinks, media_links: mediaLinks, paath_links: paathLinks, history_links: historyLinks,
+  kirtan_links: kirtanLinks, katha_links: kathaLinks, videos_links: videosLinks, speeches_links: speechesLinks, dhadi_links: dhadiLinks,
+  paath_links: paathLinks, history_links: historyLinks,
 };
 const KEY = (list: ListId) => `sangat-saathi:links:${list}:v1`;
 export type LinksState = 'bundled' | 'saved' | 'ready' | 'off';

@@ -7,7 +7,6 @@ import { useGurus } from '@/gurus/hooks';
 import { LifeBar, TimelineStrip } from '@/gurus/Timeline';
 import { FeedbackLink } from '@/feedback/FeedbackLink';
 import { useContent } from '@/content';
-import { OfficialLinks } from '@/officiallinks/OfficialLinks';
 import { TEXT as LINKS } from '@/officiallinks/logic';
 
 export default function Gurus() {
@@ -42,8 +41,17 @@ export default function Gurus() {
           </Card>
         ))}
         {gurus.length === 0 ? <P muted style={{ textAlign: 'center', paddingVertical: 32 }}>No Gurus to show yet.</P> : null}
-        {/* Sikh history: early Gursikhs, chronology, the Bhakti movement and the Bhagats (feat_sources; src/officiallinks). */}
-        {on('sources') ? <OfficialLinks list="history_links" heading={LINKS.historyHeading} intro={LINKS.historyIntro} /> : null}
+        {/* The rest of Sikh history (early Gursikhs, chronology, the Bhagats, Sikh life and times) is in the History folder
+            (feat_history; app/history.tsx), which opens this screen for the Gurus: one Gurus history, not two. */}
+        {on('history') ? (
+          <Card onPress={() => router.push('/history')} accessibilityLabel={`${LINKS.historyTitle}. ${LINKS.historyIntro}`}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+              <Ionicons name="library-outline" size={20} color={t.ink} />
+              <Text style={[type.label, { color: t.ink, flex: 1 }]}>{LINKS.historyTitle}</Text>
+              <Ionicons name="chevron-forward" size={18} color={t.sub} />
+            </View>
+          </Card>
+        ) : null}
         <FeedbackLink screen="gurus" />
       </View>
     </Screen>

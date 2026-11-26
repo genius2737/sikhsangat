@@ -1,11 +1,17 @@
-// Official links (SikhNet Play and SikhLive.com): five dashboard lists of deep links to the sources' own pages, with
-// credit, each placed in its own part of the app. See docs/OFFICIAL-LINKS.md.
+// Official links (SikhNet Play and SikhLive.com): seven dashboard lists of deep links to the sources' own pages, with
+// credit, one per folder of the app. See docs/OFFICIAL-LINKS.md and docs/MEDIA-FOLDERS.md.
 //
-//   kirtan_links   Kirtan library: kirtan collections, albums and artists A to Z      (feat_sources)
-//   katha_links    Katha: katha and kirtan with katha                                  (feat_katha)
-//   media_links    Videos, Speeches, Dhadi Vaar and SikhSong                           (feat_videos)
-//   paath_links    Paath: the remaining paath pages, in the existing Paath folder      (feat_sources)
-//   history_links  Sikh history: extends the Gurus section                            (feat_sources)
+//   kirtan_links    Kirtan library: kirtan only, every ragi and jatha as a browse entry   (feat_sources)
+//   katha_links     Katha: katha, every orator (katha vaachak), kirtan with katha          (feat_katha)
+//   videos_links    Videos                                                                 (feat_videos)
+//   speeches_links  Speeches                                                               (feat_speeches)
+//   dhadi_links     Dhadi Vaar and SikhSong: one folder, two sections                      (feat_dhadi)
+//   paath_links     Paath: the remaining paath pages, in the existing Paath folder         (feat_sources)
+//   history_links   History: the History folder, built on the existing Gurus history       (feat_history)
+//
+// The earlier media_links list (Videos, Speeches, Dhadi Vaar and SikhSong together) was split into videos_links,
+// speeches_links and dhadi_links: MOVED says where each of its sections went, and backend/linksmove.js moves the rows a
+// server already stored (the owner's edits kept, nothing copied twice).
 //
 // Every row opens the source's own page (the app's button says "Opens official site"). A row with an official https
 // stream address that the source's own page publishes (stream, with streamFrom) plays in the app's player bar instead;
@@ -18,17 +24,22 @@ const STATUS = ['shown', 'needs review', 'hidden'];
 const OPENS = ['official page', 'in-app player'];
 const SITES = ['SikhNet', 'SikhLive.com', 'Sikh-History.com', 'Other'];
 
-// The five lists, in the order the dashboard shows them. sections: the tabs (or headings) the app groups rows by.
+// The seven lists, one per folder, in the order the dashboard shows them. sections: the tabs the app groups rows by.
 const LISTS = {
   kirtan_links: { label: 'Kirtan library: official links', flag: 'feat_sources', sections: ['Listen', 'Simran', 'Browse by artist'],
     where: 'Kirtan library (More > Kirtan library), under Official collections' },
-  katha_links: { label: 'Katha: official links', flag: 'feat_katha', sections: ['Katha', 'Kirtan with katha'], where: 'Katha (More > Katha)' },
-  media_links: { label: 'Videos and more: official links', flag: 'feat_videos', sections: ['Videos', 'Speeches', 'Dhadi Vaar', 'SikhSong'],
-    where: 'Videos and more (More > Videos and more): Videos, Speeches, Dhadi Vaar, SikhSong' },
+  katha_links: { label: 'Katha: official links', flag: 'feat_katha', sections: ['Katha', 'Browse by orator', 'Kirtan with katha'], where: 'Katha (More > Katha)' },
+  videos_links: { label: 'Videos: official links', flag: 'feat_videos', sections: ['Videos'], where: 'Videos (More > Videos)' },
+  speeches_links: { label: 'Speeches: official links', flag: 'feat_speeches', sections: ['Speeches'], where: 'Speeches (More > Speeches)' },
+  dhadi_links: { label: 'Dhadi Vaar and SikhSong: official links', flag: 'feat_dhadi', sections: ['Dhadi Vaar', 'SikhSong'],
+    where: 'Dhadi Vaar and SikhSong (More > Dhadi Vaar and SikhSong)' },
   paath_links: { label: 'Paath: official links', flag: 'feat_sources', sections: ['Paath'], where: 'Paath (More > Paath audio), under Official paath pages' },
-  history_links: { label: 'Sikh history: official links', flag: 'feat_sources', sections: ['History'], where: 'Gurus (More > Gurus), under Sikh history' },
+  history_links: { label: 'History: official links', flag: 'feat_history', where: 'History (More > History), with the Sikh Gurus',
+    sections: ['Sikh Gurus', 'Early Gursikhs', 'Bhakti movement and Bhagats', 'Chronology', 'Sikh life and times', 'Warriors and martyrs'] },
 };
 const NAMES = Object.keys(LISTS);
+// A list that was split: section -> the list that holds those rows now (backend/linksmove.js moves stored rows).
+const MOVED = { media_links: { Videos: 'videos_links', Speeches: 'speeches_links', 'Dhadi Vaar': 'dhadi_links', SikhSong: 'dhadi_links' } };
 
 const LICENSE_HINT = 'Who gave permission and how, e.g. "Written permission from SikhLive.com, 2026-12". Until then: owner to ask. Only links are listed: no audio, video or track list is copied.';
 const STATUS_HINT = 'shown: the app lists it. needs review: kept here, left out of the app (a link that failed its check is set to this; it is never deleted). hidden: left out of the app.';
@@ -124,7 +135,7 @@ function problems(rows, list) {
     if (s(r.streamFrom) && !s(r.stream)) out.push(`${who}: streamFrom without a stream address`);
     // A link that failed its check stays out of the app: shown needs a live answer (HTTP 2xx or 3xx).
     if (s(r.status) === 'shown' && !/^HTTP [23]\d\d\b/.test(s(r.checked))) out.push(`${who}: shown, but its link check is "${s(r.checked)}": set it to needs review`);
-    const u = urlKey(r.url), n = nameKey(r.title);
+    const u = urlKey(r.url), n = `${s(r.site)}|${nameKey(r.title)}`; // one name per site: the same ragi may have a page on each
     if (urls.has(u)) out.push(`${who}: same link as ${urls.get(u)}`);
     if (names.has(n)) out.push(`${who}: same name as ${names.get(n)}`);
     urls.set(u, who); names.set(n, who);
@@ -132,4 +143,37 @@ function problems(rows, list) {
   return out;
 }
 
-module.exports = { OWNER_TO_ASK, STATUS, OPENS, SITES, LISTS, NAMES, fields, isShown, publicRow, publicView, appView, counts, problems };
+// Moving stored rows (backend/linksmove.js does the reading and writing; this part is plain and tested).
+// splitMoved: the rows of a split list, sorted into the lists that hold them now. A row whose section has no new home
+// goes to the first one, so nothing is ever lost. applied (the seed record of the old list) is sorted the same way.
+function splitMoved(old, rows, applied = {}) {
+  const map = MOVED[old];
+  if (!map) return {};
+  const first = Object.values(map)[0];
+  const out = {};
+  for (const r of Array.isArray(rows) ? rows : []) {
+    if (!r || typeof r !== 'object') continue;
+    const to = map[s(r.section)] || first;
+    out[to] = out[to] || { rows: [], applied: {} };
+    out[to].rows.push(r);
+    if (applied && applied[r.id]) out[to].applied[r.id] = applied[r.id];
+  }
+  return out;
+}
+// placeRows: a stored row whose section the list no longer has takes the starter row's section and sub-section (the
+// same id), or else the list's first section. Rows already in a section of the list are never changed.
+function placeRows(list, rows, seedRows) {
+  const def = LISTS[list];
+  if (!def || !Array.isArray(rows)) return { rows: Array.isArray(rows) ? rows : [], placed: 0 };
+  const byId = new Map((Array.isArray(seedRows) ? seedRows : []).map((r) => [r && r.id, r]));
+  let placed = 0;
+  const out = rows.map((r) => {
+    if (!r || typeof r !== 'object' || def.sections.includes(s(r.section))) return r;
+    placed++;
+    const st = byId.get(r.id);
+    return st && def.sections.includes(s(st.section)) ? { ...r, section: st.section, group: st.group } : { ...r, section: def.sections[0] };
+  });
+  return { rows: out, placed };
+}
+
+module.exports = { OWNER_TO_ASK, STATUS, OPENS, SITES, LISTS, NAMES, MOVED, fields, isShown, publicRow, publicView, appView, counts, problems, splitMoved, placeRows };

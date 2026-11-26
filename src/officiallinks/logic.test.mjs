@@ -40,18 +40,25 @@ test('cleanRows: the server answer or the bundled list, shown rows with an https
   assert.deepEqual(rows.map((r) => r.id), ['a', 'e']);
   assert.ok(!('stream' in rows[1]), 'an http stream is dropped');
   assert.equal(cleanRows(seed('history_links')).length, 1, 'bundled: the needs review rows stay out');
-  assert.equal(cleanRows(seed('media_links')).length, seed('media_links').length);
+  for (const n of ['videos_links', 'speeches_links']) assert.equal(cleanRows(seed(n)).length, seed(n).length, n);
 });
 
 test('sections and groups keep the source order; search finds names, groups and sites', () => {
-  const rows = cleanRows(seed('media_links'));
-  assert.deepEqual(sectionsOf('media_links', rows), ['Videos', 'Speeches', 'Dhadi Vaar', 'SikhSong']);
+  const rows = cleanRows(seed('dhadi_links'));
+  assert.deepEqual(sectionsOf('dhadi_links', rows), ['Dhadi Vaar', 'SikhSong']);
   const dhadi = groupsOf(rows, 'Dhadi Vaar');
   assert.ok(dhadi.length > 20, 'one group per dhadi jatha or kavishar');
   assert.equal(dhadi[0].name, 'SikhLive.com dhadi vaaran');
   const hits = groupsOf(rows, '', 'chamkaur');
   assert.ok(hits.length >= 2 && hits.every((g) => g.rows.every((r) => matches(r, 'chamkaur'))));
-  assert.equal(groupsOf(rows, 'Videos', 'zzzz-nothing').length, 0);
+  assert.equal(groupsOf(rows, 'SikhSong', 'zzzz-nothing').length, 0);
+  assert.deepEqual(sectionsOf('videos_links', cleanRows(seed('videos_links'))), ['Videos']);
+  assert.deepEqual(sectionsOf('speeches_links', cleanRows(seed('speeches_links'))), ['Speeches']);
+  assert.deepEqual(sectionsOf('katha_links', cleanRows(seed('katha_links'))), ['Katha', 'Browse by orator', 'Kirtan with katha']);
+  // Browse by artist: every ragi and jatha, the SikhNet Play directory grouped by first letter.
+  const artists = groupsOf(cleanRows(seed('kirtan_links')), 'Browse by artist');
+  assert.ok(artists.some((g) => g.name === 'SikhLive.com ragis and jathas'));
+  assert.ok(artists.filter((g) => /^SikhNet Play artists: /.test(g.name)).length >= 20);
 });
 
 test('a row with an official https stream plays in the player bar, with the page and the credit', () => {
@@ -68,17 +75,22 @@ test('the credit line names every source once', () => {
   assert.match(line, /not affiliated/);
 });
 
-test('the screens: Katha and Videos and more behind their switches, the rest inside the existing screens', () => {
+test('the screens: one folder each, behind its own switch; kirtan and paath inside the existing screens', () => {
   const more = read('../../app/(tabs)/more.tsx');
-  assert.match(more, /on\('katha'\) \? <FeatureCard[^>]*href="\/katha"/);
-  assert.match(more, /on\('videos'\) \? <FeatureCard[^>]*href="\/videos"/);
-  assert.match(read('../../app/katha.tsx'), /if \(!on\('katha'\)\)[\s\S]*list="katha_links"/);
-  assert.match(read('../../app/videos.tsx'), /if \(!on\('videos'\)\)[\s\S]*list="media_links"/);
+  for (const [flag, route, list] of [['katha', 'katha', 'katha_links'], ['videos', 'videos', 'videos_links'], ['speeches', 'speeches', 'speeches_links'], ['dhadi', 'dhadi', 'dhadi_links'], ['history', 'history', 'history_links']]) {
+    assert.match(more, new RegExp(`on\\('${flag}'\\) \\? <FeatureCard[^>]*href="/${route}"`), `${route} in More`);
+    assert.match(read(`../../app/${route}.tsx`), new RegExp(`<LinksFolder list="${list}"`), `${route} shows ${list}`);
+    assert.equal(LISTS[list].flag, flag);
+  }
+  assert.match(read('./LinksFolder.tsx'), /if \(!on\(LISTS\[list\]\.flag\)\)/, 'each folder checks its own switch');
   assert.match(read('../../app/kirtan-library.tsx'), /on\('sources'\) \? <OfficialLinks list="kirtan_links"/);
   assert.match(read('../../app/paath/index.tsx'), /on\('sources'\) \? <OfficialLinks list="paath_links"/);
-  assert.match(read('../../app/gurus.tsx'), /on\('sources'\) \? <OfficialLinks list="history_links"/);
+  // History is built on the existing Gurus history: it opens the Gurus screen, and Gurus no longer holds the list.
+  assert.match(read('../../app/history.tsx'), /useGurus\(\)[\s\S]*router\.push\('\/gurus'\)/);
+  assert.doesNotMatch(read('../../app/gurus.tsx'), /list="history_links"/);
   const cfg = read('../content.tsx');
   assert.match(cfg, /feat_katha: 'off', feat_videos: 'off'/, 'off by default in the app too');
+  assert.match(cfg, /feat_speeches: 'off', feat_dhadi: 'off', feat_history: 'off'/);
   const comp = read('./OfficialLinks.tsx');
   assert.match(comp, /from '@\/keyboard\/Keyboard'/, 'the search box is the app TextBox');
   assert.doesNotMatch(comp, /\bTextInput\b/);

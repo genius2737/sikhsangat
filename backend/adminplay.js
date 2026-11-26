@@ -168,8 +168,8 @@
   // Every dashboard list whose rows can be played: editable lists (collection id -> play kind) and the other pages.
   // admin.html draws its Play buttons from these, and the Feature check lists them.
   const LIST_KINDS = { radio: 'radio', kirtan: 'kirtan', vyakhya: 'vyakhya', bani_audio: 'bani_audio', harmonium_melodies: 'harmonium', harmonium_exercises: 'harmonium', tv_lists: 'tv',
-    // Official links (backend/officiallinks.js): one list per place in the app.
-    kirtan_links: 'links', katha_links: 'links', media_links: 'links', paath_links: 'links', history_links: 'links' };
+    // Official links (backend/officiallinks.js): one list per folder of the app.
+    kirtan_links: 'links', katha_links: 'links', videos_links: 'links', speeches_links: 'links', dhadi_links: 'links', paath_links: 'links', history_links: 'links' };
   const PLAY_PAGES = [
     { id: '_library', label: 'Library (SikhLive): tracks', kind: 'library' },
     { id: '_kirtanlib', label: 'Kirtan library by raga', kind: 'kirtan-library' },

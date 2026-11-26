@@ -11,8 +11,9 @@
 //              GET /api/tv_lists (the TV app's own lists), /api/tv/:code/... (Send to TV copies; see backend/tvsync.js)
 //              GET|POST /api/feedback (Send feedback, feat_feedback; see backend/feedback.js)
 //              GET /api/kirtan-library?raga=&ragi=&q=&from=&source=&play=&karaoke=&offset=&limit= (Kirtan library by raga and ragi, feat_kirtan_library; see backend/kirtanlibrary.js)
-//              GET /api/links/:list (official SikhNet and SikhLive.com links: kirtan_links, katha_links, media_links, paath_links,
-//                history_links; each behind its switch; see backend/officiallinks.js)
+//              GET /api/links/:list (official SikhNet and SikhLive.com links, one list per folder: kirtan_links, katha_links,
+//                videos_links, speeches_links, dhadi_links, paath_links, history_links; each behind its switch;
+//                see backend/officiallinks.js)
 //              GET /api/bani_audio (Paath audio, feat_paath_audio: approved links to official players only; see backend/paathaudio.js)
 //              GET|POST /api/ask, POST /api/ask/feedback (Ask Sangat Saathi, feat_ask_ai and ASK_AI_KEY; see backend/ask.js)
 //              GET /api/hukamnama/today, /api/hukamnama/YYYY-MM-DD, /api/hukamnama/archive (Daily Hukamnama, feat_daily_hukamnama; see backend/dailyhukamnama.js)
@@ -81,6 +82,8 @@ function clientIp(req) {
 }
 
 fs.mkdirSync(DATA_DIR, { recursive: true });
+// Official links: rows stored before the media folders were split move to their own folder lists (backend/linksmove.js).
+{ const m = require('./linksmove').moveStoredLinks(DATA_DIR, SEED_DIR); if (m.changed) console.log('Official links moved to their folders:', JSON.stringify({ moved: m.moved, placed: m.placed })); }
 
 // Learn Punjabi content rules. No Gurbani text goes in these collections unless it has been checked against BaniDB.
 const LEARN_THEMES = ['greetings', 'family', 'body', 'food', 'animals', 'nature', 'home', 'clothes', 'colours', 'numbers', 'time', 'actions', 'feelings', 'places', 'sangat', 'school', 'travel', 'other'];
@@ -247,7 +250,7 @@ const SCHEMA = {
   bani_audio: { label: 'Paath audio', private: true, notice: paathaudio.NOTICE, columns: ['title', 'artist', 'baniId', 'permission'],
     filters: [{ key: 'permission', label: 'Permission', options: paathaudio.PERMISSIONS }], fields: paathaudio.FIELDS },
   // Official links (backend/officiallinks.js): deep links to SikhNet Play and SikhLive.com pages, with credit, one list per
-  // place in the app (Kirtan library, Katha, Videos and more, Paath, Sikh history). adminList: the dashboard reads every
+  // folder of the app (Kirtan library, Katha, Videos, Speeches, Dhadi Vaar and SikhSong, Paath, History). adminList: the dashboard reads every
   // row; the app gets the shown ones from /api/links/:list while the list's switch is on (docs/OFFICIAL-LINKS.md).
   ...Object.fromEntries(officialLinks.NAMES.map((n) => [n, { label: officialLinks.LISTS[n].label, adminList: true, columns: ['title', 'section', 'group', 'status', 'checked'],
     notice: `Links only (Opens official site). In the app: ${officialLinks.LISTS[n].where}.`,
@@ -324,10 +327,13 @@ const CONFIG_FIELDS = [
   { key: 'feat_kirtan_library', label: 'Feature: Kirtan library (recorded kirtan by raga and by ragi)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_search', label: 'Feature: Search (one search for the whole app, history kept on the phone)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_sources', label: 'Feature: Granths and Banis (every BaniDB source, each under its own name)', type: 'select', options: ['on', 'off'] },
-  // Official links (backend/officiallinks.js): Katha and Videos and more are their own screens; the kirtan, paath and
-  // history links follow feat_sources.
-  { key: 'feat_katha', label: 'Feature: Katha (official SikhNet and SikhLive.com links)', type: 'select', options: ['on', 'off'] },
-  { key: 'feat_videos', label: 'Feature: Videos and more (official SikhLive.com links)', type: 'select', options: ['on', 'off'] },
+  // Official links (backend/officiallinks.js): Katha, Videos, Speeches, Dhadi Vaar and SikhSong, and History are their
+  // own folders; the kirtan and paath links follow feat_sources, inside the Kirtan library and Paath.
+  { key: 'feat_katha', label: 'Feature: Katha (official SikhNet and SikhLive.com links, every orator)', type: 'select', options: ['on', 'off'] },
+  { key: 'feat_videos', label: 'Feature: Videos (official SikhLive.com links)', type: 'select', options: ['on', 'off'] },
+  { key: 'feat_speeches', label: 'Feature: Speeches (official SikhLive.com links)', type: 'select', options: ['on', 'off'] },
+  { key: 'feat_dhadi', label: 'Feature: Dhadi Vaar and SikhSong (official SikhLive.com and SikhNet Play links)', type: 'select', options: ['on', 'off'] },
+  { key: 'feat_history', label: 'Feature: History (the Sikh Gurus, early Gursikhs, chronology, the Bhagats, Sikh life and times)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_paath_audio', label: 'Feature: Paath audio (Listen on the official player, and Follow along on every bani)', type: 'select', options: ['on', 'off'] },
   // Daily Hukamnama (backend/dailyhukamnama.js): SGPC's date, Ang and audio links, text from BaniDB; audio never stored here.
   { key: 'feat_daily_hukamnama', label: "Feature: Today's Hukamnama (Sri Harmandir Sahib: SGPC audio link with credit, text from BaniDB, karaoke, archive)", type: 'select', options: ['on', 'off'] },

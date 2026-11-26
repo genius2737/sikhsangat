@@ -1,5 +1,30 @@
 # Changelog
 
+## Media folders: one folder each, with every ragi, jatha and orator (`feature/media-folders`)
+
+The owner asked for separate folders, each with its own dashboard list, Check link and Play or Open on the first screen.
+Seven folders, seven lists, **2015 official links** (1893 shown; the 122 Sikh-History.com topics still wait in needs
+review). Rows were moved, not copied: the earlier links, credits and switches are kept. Notes: docs/MEDIA-FOLDERS.md.
+
+- **Kirtan library** (`feat_sources`): 1250, kirtan only. Browse by artist now has every ragi and jatha: 54 from the
+  SikhLive.com kirtan index A to Z and 1153 from the SikhNet Play Artists Directory (grouped A to Z), each linking that
+  artist's own page.
+- **Katha** (`feat_katha`): 83. New section Browse by orator (70): the 12 katha vachaks and the katha index letters moved
+  there, and 48 orators from the SikhNet Play Artists Directory. Kirtan with katha 8.
+- **Videos** (`feat_videos`): 23, its own folder now.
+- **Speeches** (new folder, `feat_speeches`, off): 22.
+- **Dhadi Vaar and SikhSong** (new folder, `feat_dhadi`, off): 401 in two sections: Dhadi Vaar 351 (the 320 vaar pages and
+  31 SikhNet Play dhadi jathas and kavishars) and SikhSong 50.
+- **Paath** (`feat_sources`): 113, with SikhNet Play's two paath artists. The SikhLive.com Paath page has no Sikh life part:
+  every paath page was already listed.
+- **History** (new folder, `feat_history`, off): 123 in six sections (Sikh Gurus, Early Gursikhs, the Bhakti movement and
+  the Bhagats, the chronology, Sikh life and times, warriors and martyrs). It opens the existing Gurus timeline for the
+  Gurus; no second Gurus history. It left the Gurus screen, which now links to it.
+- Videos and more (`media_links`) was split into Videos, Speeches and Dhadi Vaar and SikhSong. A server that already ran
+  moves its stored rows at start, the owner's edits kept (`backend/linksmove.js`); then `npm run seed:links` adds the new rows.
+- Every new link answered one headers-only check on 2026-11-26. No track list, audio or video is copied, stored or proxied;
+  license field: owner to ask. Tests: `npm run test:official-links`.
+
 ## SikhNet Play and SikhLive.com: official links in every part of the app (`feature/sikhnet-sikhlive-sources`)
 
 The owner asked that SikhNet Play (play.sikhnet.com/browse) and SikhLive.com (every main menu section) be covered. They are,

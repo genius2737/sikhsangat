@@ -1,19 +1,21 @@
-// Official links (SikhNet Play and SikhLive.com): deep links to each source's own page, with credit, shown in the
-// Kirtan library, Katha, Videos and more, Paath and Gurus (Sikh history). The rows come from GET /api/links/:list
+// Official links (SikhNet Play and SikhLive.com): deep links to each source's own page, with credit, one list per folder:
+// Kirtan library, Katha, Videos, Speeches, Dhadi Vaar and SikhSong, Paath and History (docs/MEDIA-FOLDERS.md). The rows come from GET /api/links/:list
 // (backend/officiallinks.js), with the bundled starter list until the first answer. A tap opens the official site; a
 // row with an official https stream address plays in the app's player bar. Nothing is downloaded, stored or copied.
 // Plain TypeScript with no React Native imports, so `npm run test:official-links` can load it in Node.
 
-export type ListId = 'kirtan_links' | 'katha_links' | 'media_links' | 'paath_links' | 'history_links';
+export type ListId = 'kirtan_links' | 'katha_links' | 'videos_links' | 'speeches_links' | 'dhadi_links' | 'paath_links' | 'history_links';
 export type LinkRow = { id: string; title: string; section: string; group: string; site: string; url: string; credit: string; stream?: string };
 
 // Copies of LISTS in backend/officiallinks.js (the tests check they match): the switch and the sections of each list.
 export const LISTS: Record<ListId, { flag: string; sections: string[] }> = {
   kirtan_links: { flag: 'sources', sections: ['Listen', 'Simran', 'Browse by artist'] },
-  katha_links: { flag: 'katha', sections: ['Katha', 'Kirtan with katha'] },
-  media_links: { flag: 'videos', sections: ['Videos', 'Speeches', 'Dhadi Vaar', 'SikhSong'] },
+  katha_links: { flag: 'katha', sections: ['Katha', 'Browse by orator', 'Kirtan with katha'] },
+  videos_links: { flag: 'videos', sections: ['Videos'] },
+  speeches_links: { flag: 'speeches', sections: ['Speeches'] },
+  dhadi_links: { flag: 'dhadi', sections: ['Dhadi Vaar', 'SikhSong'] },
   paath_links: { flag: 'sources', sections: ['Paath'] },
-  history_links: { flag: 'sources', sections: ['History'] },
+  history_links: { flag: 'history', sections: ['Sikh Gurus', 'Early Gursikhs', 'Bhakti movement and Bhagats', 'Chronology', 'Sikh life and times', 'Warriors and martyrs'] },
 };
 
 // Our own words. OPENS is the same as PLAY_TEXT.opensSite in src/listen/logic.ts (the tests check it).
@@ -28,15 +30,24 @@ export const TEXT = {
   failed: 'The browser could not be opened on this device. You can visit this address yourself:',
   offline: 'Saved copy: the list could not be refreshed.',
   kathaTitle: 'Katha',
-  kathaIntro: 'Katha and kirtan with katha from SikhNet Play and SikhLive.com. Each name opens the source’s own page.',
+  kathaIntro: 'Katha, every orator (katha vaachak) and kirtan with katha from SikhNet Play and SikhLive.com. Each name opens the source’s own page.',
   kathaOff: 'Katha is not switched on in this version of the app.',
-  mediaTitle: 'Videos and more',
-  mediaIntro: 'Videos, speeches, dhadi vaaran and Sikh songs from SikhLive.com. Each name opens the source’s own page; videos play there.',
-  mediaOff: 'Videos and more is not switched on in this version of the app.',
+  videosTitle: 'Videos',
+  videosIntro: 'Videos from SikhLive.com: the Golden Temple, katha video series and Sikh song videos. Each name opens the official page; videos play there.',
+  videosOff: 'Videos is not switched on in this version of the app.',
+  speechesTitle: 'Speeches',
+  speechesIntro: 'Audio and video speeches and interviews from SikhLive.com, by speaker. Each name opens the official page.',
+  speechesOff: 'Speeches is not switched on in this version of the app.',
+  dhadiTitle: 'Dhadi Vaar and SikhSong',
+  dhadiIntro: 'Dhadi vaaran by every dhadi jatha and kavishar, and Sikh songs by artist, from SikhLive.com and SikhNet Play. Each name opens the official page.',
+  dhadiOff: 'Dhadi Vaar and SikhSong is not switched on in this version of the app.',
+  historyTitle: 'History',
+  historyIntro: 'The Sikh Gurus, early Gursikhs, the Bhakti movement and the Bhagats, the chronology of events, Sikh life and times, warriors and martyrs: the History menu of SikhLive.com, each topic opening its own page.',
+  historyOff: 'History is not switched on in this version of the app.',
+  historyGurus: 'The Ten Gurus',
+  historyGurusDetail: 'The timeline of the Gurus’ lives, in this app',
   kirtanHeading: 'Official collections',
   paathHeading: 'Official paath pages',
-  historyHeading: 'Sikh history',
-  historyIntro: 'Early Gursikhs, the chronology of events, the Bhakti movement and the Bhagats, warriors and martyrs: topics from the SikhLive.com History menu, each opening its own page.',
 } as const;
 
 const str = (v: unknown) => (typeof v === 'string' ? v.trim() : '');

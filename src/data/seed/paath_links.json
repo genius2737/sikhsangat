@@ -1552,5 +1552,33 @@
     "license": "owner to ask",
     "checked": "HTTP 206",
     "checkedOn": "2026-11-26"
+  },
+  {
+    "id": "paath-sikhnet-artist-akhand-path",
+    "title": "Akhand Path",
+    "section": "Paath",
+    "group": "SikhNet Play readers",
+    "site": "SikhNet",
+    "url": "https://play.sikhnet.com/artist/akhand-path",
+    "credit": "SikhNet (play.sikhnet.com)",
+    "opens": "official page",
+    "status": "shown",
+    "license": "owner to ask",
+    "checked": "HTTP 200",
+    "checkedOn": "2026-11-26"
+  },
+  {
+    "id": "paath-sikhnet-artist-nitnem-banis",
+    "title": "Nitnem Banis",
+    "section": "Paath",
+    "group": "SikhNet Play readers",
+    "site": "SikhNet",
+    "url": "https://play.sikhnet.com/artist/nitnem-banis",
+    "credit": "SikhNet (play.sikhnet.com)",
+    "opens": "official page",
+    "status": "shown",
+    "license": "owner to ask",
+    "checked": "HTTP 200",
+    "checkedOn": "2026-11-26"
   }
 ]

@@ -105,7 +105,7 @@ coverage and the reading aids per source.
 
 ## Official SikhNet Play and SikhLive.com links
 
-The same switch (`feat_sources`) shows the official links of SikhNet Play and SikhLive.com in three existing places: the
-Kirtan library (Official collections), Paath audio (Official paath pages) and Gurus (Sikh history). Each opens the source's
-own page, with credit. Katha and Videos and more have their own switches (`feat_katha`, `feat_videos`). See
-docs/OFFICIAL-LINKS.md.
+The same switch (`feat_sources`) shows the official links of SikhNet Play and SikhLive.com in two existing places: the
+Kirtan library (Official collections) and Paath audio (Official paath pages). Each opens the source's own page, with
+credit. Katha, Videos, Speeches, Dhadi Vaar and SikhSong, and History are their own folders with their own switches
+(`feat_katha`, `feat_videos`, `feat_speeches`, `feat_dhadi`, `feat_history`). See docs/MEDIA-FOLDERS.md.

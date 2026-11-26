@@ -2,7 +2,7 @@
 // Adds the starter official links (SikhNet Play and SikhLive.com) from src/data/seed/<list>.json to the dashboard's own
 // lists (DATA_DIR/<list>.json). A new server copies them by itself on first start; this is for a server that already ran.
 //
-//   npm run seed:links            (all five lists)
+//   npm run seed:links            (all seven lists, one per folder)
 //   node backend/scripts/seed-links.js katha_links [--dry]
 //
 // Safe to run any number of times (mergeSeed in backend/listenseed.js): rows the owner edited, hid or deleted are never
@@ -12,6 +12,7 @@ const fs = require('fs');
 const path = require('path');
 const { mergeSeed } = require('../listenseed');
 const { NAMES, problems } = require('../officiallinks');
+const { moveStoredLinks } = require('../linksmove');
 
 const DRY = process.argv.includes('--dry');
 const ASKED = process.argv.slice(2).filter((a) => !a.startsWith('--'));
@@ -38,6 +39,11 @@ function seedOne(list) {
 }
 
 try {
+  // Rows stored before the media folders were split move to their own folder lists first (backend/linksmove.js).
+  if (!DRY && fs.existsSync(DATA_DIR)) {
+    const m = moveStoredLinks(DATA_DIR, path.join(__dirname, '..', '..', 'src', 'data', 'seed'));
+    if (m.changed) console.log(`Moved to their folders: ${JSON.stringify(m.moved)}; placed in a section: ${JSON.stringify(m.placed)}`);
+  }
   const lists = ASKED.length ? ASKED : NAMES;
   for (const l of lists) if (!NAMES.includes(l)) throw new Error(`Unknown list ${l}. Lists: ${NAMES.join(', ')}`);
   let changed = false;

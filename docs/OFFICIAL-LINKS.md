@@ -22,17 +22,24 @@ source's own pages**, with credit, placed where a listener looks for it. Nothing
 
 ## Where each part goes (final placement)
 
+**Since the media folders job, each part is its own folder with its own list and switch: see `docs/MEDIA-FOLDERS.md`.**
+Videos and more (`media_links`) was split into Videos (`videos_links`), Speeches (`speeches_links`) and Dhadi Vaar and
+SikhSong (`dhadi_links`); Sikh history moved from the Gurus screen to its own History folder (`feat_history`); every
+ragi, jatha and orator of the official artist indexes became a browse entry.
+
 | Dashboard list | Rows | Where in the app | Switch |
 |---|---|---|---|
-| Kirtan library: official links (`kirtan_links`) | 43 | Kirtan library, under **Official collections** (sections Listen, Simran, Browse by artist) | `feat_sources` (and the Kirtan library's own `feat_kirtan_library`) |
-| Katha: official links (`katha_links`) | 35 | **Katha** in More (sections Katha, Kirtan with katha) | `feat_katha` (new, off) |
-| Videos and more: official links (`media_links`) | 415 | **Videos and more** in More (sections Videos, Speeches, Dhadi Vaar, SikhSong) | `feat_videos` (new, off) |
-| Paath: official links (`paath_links`) | 111 | The existing Paath audio screen, under **Official paath pages** | `feat_sources` (and `feat_paath_audio`) |
-| Sikh history: official links (`history_links`) | 123 | The existing Gurus screen, under **Sikh history** | `feat_sources` |
+| Kirtan library: official links (`kirtan_links`) | 1250 | Kirtan library, under **Official collections** (sections Listen, Simran, Browse by artist) | `feat_sources` (and the Kirtan library's own `feat_kirtan_library`) |
+| Katha: official links (`katha_links`) | 83 | **Katha** in More (sections Katha, Browse by orator, Kirtan with katha) | `feat_katha` (off) |
+| Videos: official links (`videos_links`) | 23 | **Videos** in More | `feat_videos` (off) |
+| Speeches: official links (`speeches_links`) | 22 | **Speeches** in More | `feat_speeches` (off) |
+| Dhadi Vaar and SikhSong: official links (`dhadi_links`) | 401 | **Dhadi Vaar and SikhSong** in More (two sections) | `feat_dhadi` (off) |
+| Paath: official links (`paath_links`) | 113 | The existing Paath audio screen, under **Official paath pages** | `feat_sources` (and `feat_paath_audio`) |
+| History: official links (`history_links`) | 123 | **History** in More, built on the existing Gurus history (six sections) | `feat_history` (off) |
 
-The Kirtan library list holds kirtan only. Katha and kirtan with katha are in Katha; videos, speeches, dhadi vaaran and
-Sikh songs in Videos and more; paath in the existing Paath folder; history extends the existing Gurus section. No second
-Paath or history folder was made.
+The Kirtan library list holds kirtan only. Katha, its orators and kirtan with katha are in Katha; paath in the existing
+Paath folder; History opens the existing Gurus timeline for the Gurus. No second Paath, Gurus or history folder was made.
+The tables below describe the first 727 links as found on 2026-11-26.
 
 ## What was found, and how many links (checked 2026-11-26)
 
@@ -82,7 +89,7 @@ Every link was checked once on 2026-11-26 with `backend/linkcheck.js` (one reque
 with a pause). SikhNet Play and SikhLive.com: all 605 answered (HTTP 200 or 206). **Sikh-History.com refuses automated
 requests** (HTTP 403 from its Cloudflare check, for curl and for WebFetch alike), so its 122 topic links could not be
 confirmed: they are in the list with status **needs review** and `checked` saying why. Open a few in a browser, then set them
-to shown (filter Status: needs review in Sikh history: official links). A row whose link fails later is set to needs review,
+to shown (filter Status: needs review in History: official links). A row whose link fails later is set to needs review,
 never deleted.
 
 ## Dashboard
@@ -97,7 +104,8 @@ changes a row the owner edited and never brings back one the owner deleted.
 
 ## API
 
-`GET /api/links/:list` (`kirtan_links`, `katha_links`, `media_links`, `paath_links`, `history_links`) answers
+`GET /api/links/:list` (`kirtan_links`, `katha_links`, `videos_links`, `speeches_links`, `dhadi_links`, `paath_links`,
+`history_links`) answers
 `{ version, list, sections, items }` with the shown rows only (no status, licence or check fields), and 404 while the
 list's switch is off. The lists are not in `/api/content`. The app keeps the last answer on the phone and, before the first
 one, uses the bundled starter list (shown rows only).
