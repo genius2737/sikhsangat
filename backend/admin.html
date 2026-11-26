@@ -1808,9 +1808,11 @@ function renderPothi() {
 
 // ---------- Kirtan library by raga and by ragi (backend/kirtanlibrary.js, GET /api/admin/kirtan-library) ----------
 // Read-only: what the app's Kirtan library lists, grouped by raga (SGGS order, Ang ranges) or by ragi, with counts,
-// filters, and Play and Preview on every entry. Library tracks play in the browser straight from their own link; list
-// rows that open the official page open it. Edit rows in Kirtan library, attach tracks to Shabads in Kirtan Pothi tracks.
-const klView = { data: null, group: 'raga', raga: '', ragi: '', q: '', from: '', karaoke: false, page: 0, lang: 'en' };
+// filters (raga, ragi, source, how it plays), and Play, Preview and Check link on every entry, the Portals (the list's
+// official pages) first. The counter says how many play in the bar, open the official player, or have no link. Library
+// tracks play in the browser straight from their own link; list rows that open the official page open it. Edit rows in
+// Kirtan library, attach tracks to Shabads in Kirtan Pothi tracks.
+const klView = { data: null, group: 'raga', raga: '', ragi: '', source: '', play: '', q: '', from: '', karaoke: false, page: 0, lang: 'en' };
 const KL_PAGE = 50;
 async function showKirtanLib() {
   current = '_kirtanlib'; mark('_kirtanlib');
@@ -1818,7 +1820,7 @@ async function showKirtanLib() {
 }
 async function klLoad() {
   const p = new URLSearchParams({ offset: String(klView.page * KL_PAGE), limit: String(KL_PAGE) });
-  for (const k of ['raga', 'ragi', 'q', 'from']) if (klView[k]) p.set(k, klView[k]);
+  for (const k of ['raga', 'ragi', 'source', 'play', 'q', 'from']) if (klView[k]) p.set(k, klView[k]);
   if (klView.karaoke) p.set('karaoke', '1');
   try { klView.data = await api('GET', `/admin/kirtan-library?${p}`); } catch (e) { return toastErr(e); }
   renderKirtanLib();
@@ -1826,7 +1828,10 @@ async function klLoad() {
 // An entry as Play / Preview take it: a Library track, or the Kirtan library row itself. A Library track with karaoke
 // carries its grade as `lines`, so the player shows its kirtan lines lit in time, as the app's karaoke view does.
 const klKind = (e) => (e.from === 'library' ? 'library' : 'kirtan');
-const klRow = (e) => (e.from === 'library' ? { ...e.row, id: e.trackId, ...(e.karaoke ? { lines: e.karaoke } : {}) } : e.row);
+// A list row plays in the bar only when the server found an official direct audio address (e.play 'bar'); any other
+// row opens its official page, as the app does (never a claim of in-app play from a page link).
+const klRow = (e) => (e.from === 'library' ? { ...e.row, id: e.trackId, ...(e.karaoke ? { lines: e.karaoke } : {}) }
+  : e.play === 'bar' ? e.row : { ...e.row, opens: 'official page', stream: '' });
 function renderKirtanLib() {
   const D = klView.data, n = (x) => Number(x || 0).toLocaleString();
   const lang = klView.lang, L = D.labels[lang];
@@ -1834,19 +1839,31 @@ function renderKirtanLib() {
   const byId = new Map(D.ragas.map((r) => [r.id, r]));
   const ragaOf = (id) => (byId.get(id) ? rname(byId.get(id)) : L.unknownRaga);
   const viaLabel = { owner: 'set in the list', ang: 'from the Pothi Shabad\'s Ang', title: 'from the recording\'s title', '': 'not known yet' };
-  const filtered = klView.raga || klView.ragi || klView.q || klView.from || klView.karaoke;
+  const filtered = klView.raga || klView.ragi || klView.source || klView.play || klView.q || klView.from || klView.karaoke;
+  const portals = D.portals || [];
+  const all = [...portals, ...D.items];
+  // One entry's first cell: Play (or Opens official player), Preview and Check link, so they stay on screen.
+  const klTr = (e, i, pv) => `<tr><td style="width:1%"><div class="row-acts">${(() => { const info = AP.playInfo(klKind(e), klRow(e), playOpts()); return playBtn(klKind(e), klRow(e), info) || noPlayBadge(info); })()}<button type="button" class="sm" data-${pv}="${i}" aria-label="Preview ${esc(e.title)}">Preview</button>${checkBtn(klKind(e), klRow(e))}</div>${checkLine(klKind(e), klRow(e))}</td>`;
   const pages = Math.max(1, Math.ceil(D.total / KL_PAGE));
   const max = Math.max(1, ...D.ragas.map((r) => r.count));
   $('#main').innerHTML = `
-    <div class="bar"><div><h1>Kirtan library by raga</h1><div class="sub">${n(D.from.list + D.from.library)} entries: ${n(D.from.list)} from the Kirtan library list, ${n(D.from.library)} Library kirtan tracks &middot; raga known for ${n((D.via.owner || 0) + (D.via.ang || 0) + (D.via.title || 0))} (${n(D.via.ang)} by Pothi Ang, ${n(D.via.title)} by title, ${n(D.via.owner)} set in the list)</div></div>
+    <div class="bar"><div><h1>Kirtan library by raga</h1><div class="sub">${n(D.from.list + D.from.library)} entries: ${n(D.from.list)} from the Kirtan library list (the Portals), ${n(D.from.library)} Library kirtan tracks (in the app whether or not the Library screen is on) &middot; raga known for ${n((D.via.owner || 0) + (D.via.ang || 0) + (D.via.title || 0))} (${n(D.via.ang)} by Pothi Ang, ${n(D.via.title)} by title, ${n(D.via.owner)} set in the list)</div></div>
       <div class="pills" role="group" aria-label="Language">${[['pa', 'ਪੰਜਾਬੀ'], ['en', 'English'], ['hi', 'हिन्दी']].map(([k, l]) => `<button type="button" data-kllang="${k}" aria-pressed="${lang === k}" class="${lang === k ? 'primary' : ''}">${l}</button>`).join('')}</div></div>
     ${D.featureOn ? '' : `<div class="notice"><span aria-hidden="true">&#9679;</span><div>The Kirtan library is hidden in the app because <b>${esc(flagLabel('feat_kirtan_library'))}</b> is off (off by default). You can check it here first.</div></div>`}
-    ${D.libraryOn ? '' : `<div class="notice"><span aria-hidden="true">&#9679;</span><div>The app leaves out the ${n(D.from.library)} Library tracks while <b>${esc(flagLabel('feat_library'))}</b> is off. They are listed here so you can check them.</div></div>`}
     ${D.live.length ? `<div class="notice"><span aria-hidden="true">&#9679;</span><div><b>${n(D.live.length)} live feed${D.live.length === 1 ? '' : 's'} in the Kirtan library list</b> (${D.live.map((x) => esc(x.title)).join('; ')}). The app leaves ${D.live.length === 1 ? 'it' : 'them'} out: live feeds belong in Radio stations only. Delete ${D.live.length === 1 ? 'it' : 'them'} from Kirtan library (the Radio stations list has SGPC's live kirtan).</div></div>` : ''}
-    <div class="card section" id="klList"><h2>${filtered ? 'Entries' : 'All entries, grouped by raga'}</h2>
+    <div class="card section" id="klList">
+      <div class="pills" id="klCount">${playCountLine({ playable: D.play.bar, official: D.play.official, none: D.play.none })}<span class="hint">&middot; <b>${n(D.karaoke)}</b> with karaoke</span><button type="button" id="klCheckPage">Check links on this page</button><span class="hint" id="klCheckNote" aria-live="polite"></span></div>
+      ${portals.length && !filtered && !klView.page ? `<h2>Portals <span class="hint">${n(portals.length)} official pages and playlists, at the top of the app's Kirtan library</span></h2>
+      <div class="tablewrap"><table id="klPortals"><thead><tr><th scope="col"><span class="sr">Play</span></th><th scope="col">Portal</th><th scope="col">Ragi or jatha</th><th scope="col">Source and credit</th></tr></thead><tbody>
+        ${portals.map((e, i) => `${klTr(e, i, 'klpvp')}<td><b>${esc(e.title)}</b>${e.gurmukhi ? `<div lang="pa">${esc(e.gurmukhi)}</div>` : ''}</td><td>${esc(e.ragi || 'Many ragis')}</td>
+          <td>${esc(e.source)}<div class="hint">${esc(e.credit)}</div><a href="${esc(e.url)}" target="_blank" rel="noopener noreferrer" class="hint">Open source &#8599;</a></td></tr>`).join('')}
+      </tbody></table></div>` : ''}
+      <h2>${filtered ? 'Entries' : 'All entries, grouped by raga'}</h2>
       <div class="pills">
         <select id="klRaga" aria-label="Raga"><option value="">All ragas</option>${D.ragas.map((r) => `<option value="${esc(r.id)}" ${klView.raga === r.id ? 'selected' : ''}>${r.n}. ${esc(r.en)} (${n(r.count)})</option>`).join('')}<option value="${esc(D.unknown)}" ${klView.raga === D.unknown ? 'selected' : ''}>Raga not known yet (${n(D.unknownRaga)})</option></select>
         <select id="klRagi" aria-label="Ragi or jatha"><option value="">All ragis</option>${D.ragis.filter((r) => r.name).map((r) => `<option value="${esc(r.name)}" ${klView.ragi === r.name ? 'selected' : ''}>${esc(r.name)} (${n(r.count)})</option>`).join('')}</select>
+        <select id="klSource" aria-label="Source"><option value="">All sources</option>${(D.sources || []).map((x) => `<option value="${esc(x.name)}" ${klView.source === x.name ? 'selected' : ''}>${esc(x.name)} (${n(x.count)})</option>`).join('')}</select>
+        <select id="klPlay" aria-label="How it plays"><option value="">Every entry</option><option value="bar" ${klView.play === 'bar' ? 'selected' : ''}>Playable in the bar (${n(D.play.bar)})</option><option value="official" ${klView.play === 'official' ? 'selected' : ''}>Official player only (${n(D.play.official)})</option><option value="none" ${klView.play === 'none' ? 'selected' : ''}>No link (${n(D.play.none)})</option></select>
         <select id="klFrom" aria-label="From"><option value="">List and Library</option><option value="list" ${klView.from === 'list' ? 'selected' : ''}>Kirtan library list only</option><option value="library" ${klView.from === 'library' ? 'selected' : ''}>Library tracks only</option></select>
         <button type="button" id="klKaraoke" aria-pressed="${klView.karaoke}" class="${klView.karaoke ? 'primary' : ''}" title="Library tracks whose kirtan line timings are graded A or B: they play with the lines lit">Karaoke (${n(D.karaoke)})</button>
         <div class="search" style="flex:1;min-width:200px"><input id="klQ" type="search" placeholder="Title, ragi, raga (any script) or Ang" aria-label="Search the Kirtan library" value="${esc(klView.q)}"></div>
@@ -1856,7 +1873,7 @@ function renderKirtanLib() {
         ${D.items.map((e, i) => { const prev = D.items[i - 1]; const head = !filtered && (!prev || prev.raga !== e.raga);
           const r = byId.get(e.raga);
           return `${head ? `<tr><th colspan="5" scope="colgroup" style="text-align:left;background:var(--sunk)">${r ? `${r.n}. ${esc(rname(r))} <span class="hint">Angs ${r.start}&ndash;${r.end} &middot; ${n(r.count)}</span>` : `${esc(L.unknownRaga)} <span class="hint">${n(D.unknownRaga)}</span>`}</th></tr>` : ''}
-          <tr><td style="width:1%"><div class="row-acts">${(() => { const info = AP.playInfo(klKind(e), klRow(e), playOpts()); return playBtn(klKind(e), klRow(e), info) || noPlayBadge(info); })()}<button type="button" class="sm" data-klpv="${i}" aria-label="Preview ${esc(e.title)}">Preview</button></div></td>
+          ${klTr(e, i, 'klpv')}
             <td><b>${esc(e.title)}</b>${e.gurmukhi ? `<div lang="pa">${esc(e.gurmukhi)}</div>` : ''}${e.album ? `<div class="hint">${esc(e.album)}</div>` : ''}${e.shabadId ? `<div class="hint">Shabad ${e.shabadId}</div>` : ''}${e.karaoke ? `<div><span class="badge ok" title="Kirtan line timings grade ${esc(e.karaoke)}: the app lights each line as it is sung">Karaoke &middot; ${esc(e.karaoke)}</span></div>` : ''}</td>
             <td>${e.raga ? esc(ragaOf(e.raga)) : '<span class="hint">not known yet</span>'}${e.ang ? `<div class="hint">Ang ${e.ang}</div>` : ''}<div class="hint">${esc(viaLabel[e.via] || '')}</div></td>
             <td>${esc(e.ragi || 'Not known')}${e.ragiGurmukhi ? `<div lang="pa">${esc(e.ragiGurmukhi)}</div>` : ''}</td>
@@ -1883,12 +1900,30 @@ function renderKirtanLib() {
   $('#klRaga').onchange = (e) => go2({ raga: e.target.value });
   $('#klRagi').onchange = (e) => go2({ ragi: e.target.value });
   $('#klFrom').onchange = (e) => go2({ from: e.target.value });
+  $('#klSource').onchange = (e) => go2({ source: e.target.value });
+  $('#klPlay').onchange = (e) => go2({ play: e.target.value });
   $('#klKaraoke').onclick = () => go2({ karaoke: !klView.karaoke });
   let typing; $('#klQ').oninput = (e) => { clearTimeout(typing); const v = e.target.value; typing = setTimeout(async () => { klView.q = v; klView.page = 0; await klLoad(); const x = $('#klQ'); if (x) { x.focus(); x.setSelectionRange(x.value.length, x.value.length); } }, 300); };
-  const clear = $('#klClear'); if (clear) clear.onclick = () => go2({ raga: '', ragi: '', q: '', from: '', karaoke: false });
+  const clear = $('#klClear'); if (clear) clear.onclick = () => go2({ raga: '', ragi: '', source: '', play: '', q: '', from: '', karaoke: false });
   $$('#main [data-klpage]').forEach((b) => b.onclick = async () => { klView.page += Number(b.dataset.klpage); await klLoad(); $('#klList').scrollIntoView(); });
-  $$('#main [data-pkey]').forEach((b) => b.onclick = () => { const e = D.items.find((x) => playKey(klKind(x), klRow(x).id) === b.dataset.pkey); if (e) playRow(klKind(e), klRow(e)); });
+  $$('#main [data-pkey]').forEach((b) => b.onclick = () => { const e = all.find((x) => playKey(klKind(x), klRow(x).id) === b.dataset.pkey); if (e) playRow(klKind(e), klRow(e)); });
   $$('#main [data-klpv]').forEach((b) => b.onclick = () => { const e = D.items[Number(b.dataset.klpv)]; openPreview(klKind(e), klRow(e)); });
+  $$('#main [data-klpvp]').forEach((b) => b.onclick = () => { const e = portals[Number(b.dataset.klpvp)]; openPreview(klKind(e), klRow(e)); });
+  // Check link (backend/linkcheck.js, headers only, nothing kept): one row, or every row on this page (Portals included).
+  const findKl = (key) => all.find((x) => playKey(klKind(x), klRow(x).id) === key);
+  $$('#main [data-lckey]').forEach((b) => b.onclick = async () => { const e = findKl(b.dataset.lckey); if (e) await checkRows(klKind(e), [klRow(e)]); });
+  $('#klCheckPage').onclick = async () => {
+    const btn = $('#klCheckPage'), note = $('#klCheckNote'); btn.disabled = true;
+    let rows = 0, bad = 0;
+    for (const kind of ['kirtan', 'library']) {
+      const list = all.filter((e) => klKind(e) === kind).map(klRow);
+      if (!list.length) continue;
+      const r = await checkRows(kind, list, (d) => { if (note) note.textContent = `Checking… ${rows + d} rows`; });
+      rows += r.rows; bad += r.bad;
+    }
+    btn.disabled = false;
+    if ($('#klCheckNote')) $('#klCheckNote').textContent = `Checked ${rows} row${rows === 1 ? '' : 's'}: ${rows - bad} answered, ${bad} with a failed link. Results are in each row (not saved).`;
+  };
   syncPlayButtons();
 }
 

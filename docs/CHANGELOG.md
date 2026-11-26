@@ -1,5 +1,19 @@
 # Changelog
 
+## Kirtan library with Play (`feature/kirtan-play`)
+
+The Kirtan library showed only its 10 starter portal links, because the Library's kirtan tracks were added only while the Library screen (`feat_library`, off) was on too. Now it is a real library with Play, still behind `feat_kirtan_library` (off by default).
+
+- **Filled from the Library**: every shown *Kirtan and Shabads* track (3,208 on the current data), grouped by raga where the data has it (120 now: 57 by the Pothi Shabad's Ang, 63 by the title) and by ragi (75), with search and filters by raga, ragi and **source** (new). The Karaoke filter stays. No audio is copied: each entry keeps its official link and its credit.
+- **Play in our own player bar** (the same player as Radio) for every entry with an official direct https audio address: all 3,208 tracks. A list row plays only when it has the official `stream` address or is set to play in-app with a direct audio file; anything else says **Opens official player** and opens the source's own page (the 10 portals). Nothing is downloaded, stored or proxied by the server.
+- **Karaoke**: tracks with grade A or B line timings (230 now; the count grows by itself as the batch deploys more) show the badge. It plays the track and opens the new karaoke screen (`app/kirtan-karaoke.tsx`, the player card with the lines lit in time). The lines (`/api/library/track/:id/lines`) are served while only the Kirtan library is on; the rest of the Library stays off.
+- **Portals** at the top: the 10 starter links (SGPC and SikhNet pages and playlists), in the owner's order.
+- **Fast**: pages of 50 with Show more; the API never sends more than 100 entries at once, and the Portals come with the first page only.
+- **Dashboard, Kirtan library by raga**: the counter *3,208 playable in the bar · 10 open official player · 0 no link* (and the karaoke count), the Portals table first, Play, Preview and **Check link** on every row, a **Check links on this page** button, and Source and How it plays filters.
+- API: `GET /api/kirtan-library` takes `source=` and `play=` (`bar`, `official`), and returns `play`, `sources` and `portals` (first page). Entries carry `play`. An entry with no link is never sent to the app; the dashboard counts it as *no link*.
+
+Notes: docs/KIRTAN-LIBRARY.md. Tests: `npm run test:kirtan-library`.
+
 ## Radio keeps only 24/7 stations (`feature/radio-24h-only`)
 
 The owner wants Radio to list only stations that broadcast 24 hours a day, 7 days a week. Each of the 62 starter stations was checked on its official site or player page (2026-11-26); nothing was guessed.

@@ -10,7 +10,7 @@
 //              /api/account/... (Save my progress online: sign up, sign in, sync, download, delete; see backend/accounts.js)
 //              GET /api/tv_lists (the TV app's own lists), /api/tv/:code/... (Send to TV copies; see backend/tvsync.js)
 //              GET|POST /api/feedback (Send feedback, feat_feedback; see backend/feedback.js)
-//              GET /api/kirtan-library?raga=&ragi=&q=&from=&offset=&limit= (Kirtan library by raga and ragi, feat_kirtan_library; see backend/kirtanlibrary.js)
+//              GET /api/kirtan-library?raga=&ragi=&q=&from=&source=&play=&karaoke=&offset=&limit= (Kirtan library by raga and ragi, feat_kirtan_library; see backend/kirtanlibrary.js)
 //              GET /api/bani_audio (Paath audio, feat_paath_audio: approved links to official players only; see backend/paathaudio.js)
 //              GET|POST /api/ask, POST /api/ask/feedback (Ask Sangat Saathi, feat_ask_ai and ASK_AI_KEY; see backend/ask.js)
 //              GET /api/hukamnama/today, /api/hukamnama/YYYY-MM-DD, /api/hukamnama/archive (Daily Hukamnama, feat_daily_hukamnama; see backend/dailyhukamnama.js)
@@ -459,7 +459,11 @@ function sendCached(req, res, obj) {
 //   /api/library/track/:id/lines          its kirtan line timings (also 404 unless graded A or B and deployable)
 //   /api/library/bani/:baniId/tracks      [{ id, title, artist, audioUrl, credit }] with timings for that BaniDB bani ([] when none)
 function libraryRoute(req, res, parts, url) {
-  if (loadConfig().feat_library === 'off') return send(res, 404, { error: 'The library is turned off' });
+  // The karaoke lines of a kirtan track are also served while only the Kirtan library (feat_kirtan_library) is on: its
+  // Karaoke badge opens them. Everything else here needs the Library itself.
+  const cfg = loadConfig();
+  const linesOnly = parts.length === 5 && parts[2] === 'track' && parts[4] === 'lines';
+  if (cfg.feat_library === 'off' && !(linesOnly && cfg.feat_kirtan_library === 'on')) return send(res, 404, { error: 'The library is turned off' });
   const index = library();
   const p = (k) => String(url.searchParams.get(k) || '').trim().slice(0, 300);
   const version = index ? index.version : '';
@@ -757,15 +761,15 @@ const server = http.createServer(async (req, res) => {
     if (parts[1] === 'hukamnama') return hukamApi.publicRoute(req, res, parts, url);
     if (parts[1] === 'news') return await newsApi.publicRoute(req, res, parts);
     if (req.method === 'GET' && parts[1] === 'vyakhya' && !parts[2]) return send(res, 200, vyakhyaView());
-    // GET /api/kirtan-library?raga=&ragi=&q=&from=&offset=&limit=  (feat_kirtan_library; Library tracks need feat_library)
+    // GET /api/kirtan-library?raga=&ragi=&q=&from=&source=&play=&karaoke=&offset=&limit=  (feat_kirtan_library). The
+    // Library's kirtan tracks are part of it whether or not the Library screen (feat_library) is on: each streams from
+    // its own sikhlive.com link, straight to the phone.
     if (req.method === 'GET' && parts[1] === 'kirtan-library' && !parts[2]) {
       const config = loadConfig();
       if (config.feat_kirtan_library !== 'on') return send(res, 404, { error: 'The Kirtan library is turned off' });
       const q = kirtanLib.parseQuery(url.searchParams);
       if (q.error) return send(res, 400, { error: q.error, field: q.field });
-      const withLibrary = config.feat_library === 'on';
-      const entries = kirtanEntries({ withLibrary });
-      return sendCached(req, res, { version: version(), ...kirtanLib.view(withLibrary ? kirtanLib.markKaraoke(entries, karaokeGrades()) : entries, q.opts) });
+      return sendCached(req, res, { version: version(), ...kirtanLib.view(kirtanLib.markKaraoke(kirtanEntries({ withLibrary: true }), karaokeGrades()), q.opts) });
     }
     if (req.method === 'GET' && parts[1] === 'events' && !parts[2]) return sendCached(req, res, publicRows('events'));
     // Radio stations (shown rows only, gzip and ETag): the app asks again on every content version change (src/listen/hooks.ts).
@@ -817,6 +821,7 @@ const server = http.createServer(async (req, res) => {
           via: entries.reduce((m, e) => { m[e.via || 'none'] = (m[e.via || 'none'] || 0) + 1; return m; }, {}),
           live: rows.filter(kirtanLib.isLiveFeed).map((r) => ({ id: r.id, title: r.title, url: r.url })),
           notShown: rows.filter((r) => !listen.isShown(r)).length,
+          portals: kirtanLib.portals(entries).map((e) => ({ ...kirtanLib.publicEntry(e), row: e.row })),
           featureOn: config.feat_kirtan_library === 'on', libraryOn: config.feat_library === 'on', labels: kirtanLib.LABELS, unknown: kirtanLib.UNKNOWN,
         });
       }

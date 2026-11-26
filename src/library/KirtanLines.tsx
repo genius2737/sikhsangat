@@ -19,7 +19,9 @@ export default function KirtanLines() {
   const t = useTheme();
   const { on } = useContent();
   const { item, phase, currentTime } = useListen();
-  const id = on('library') && item?.kind === 'library' ? item.id : null;
+  // The Kirtan library's Karaoke badge plays Library tracks too, so the lines load while only it is on (the server
+  // serves /api/library/track/:id/lines for either switch).
+  const id = (on('library') || on('kirtan_library')) && item?.kind === 'library' ? item.id : null;
   const tm = useKirtanLines(id);
   const prefs = useKirtanPrefs();
   const now = usePlaybackTime(currentTime, phase === 'playing');

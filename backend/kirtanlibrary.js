@@ -150,19 +150,22 @@ const LABELS = {
     intro: 'Recorded kirtan, by the raga of Sri Guru Granth Sahib and by ragi. Live kirtan is in Radio.', more: 'Show more', offline: 'You are offline. The saved list is shown.',
     off: 'The Kirtan library is not switched on in this version of the app.', error: 'The list could not be loaded. Please try again later.', loading: 'Loading…',
     opensNote: 'Opens on the source’s own website.', creditNote: 'Each recording is credited to its source. We are not affiliated with them.', back: 'Back',
-    karaoke: 'Karaoke', karaokeOnly: 'Karaoke only', karaokeNote: 'The lines light up as they are sung.' },
+    karaoke: 'Karaoke', karaokeOnly: 'Karaoke only', karaokeNote: 'The lines light up as they are sung.',
+    portals: 'Official kirtan portals', opensPlayer: 'Opens official player', bySource: 'By source', allSources: 'All sources', allRecordings: 'All recordings' },
   pa: { title: 'ਕੀਰਤਨ ਲਾਇਬ੍ਰੇਰੀ', byRaga: 'ਰਾਗ ਅਨੁਸਾਰ', byRagi: 'ਰਾਗੀ ਅਨੁਸਾਰ', all: 'ਸਾਰੇ', allRagas: 'ਸਾਰੇ ਰਾਗ', allRagis: 'ਸਾਰੇ ਰਾਗੀ', unknownRaga: 'ਰਾਗ ਹਾਲੇ ਪਤਾ ਨਹੀਂ', search: 'ਸਿਰਲੇਖ, ਰਾਗੀ ਜਾਂ ਰਾਗ ਲੱਭੋ',
     ang: 'ਅੰਗ', angs: 'ਅੰਗ', recordings: 'ਰਿਕਾਰਡਿੰਗਾਂ', ragi: 'ਰਾਗੀ ਜਾਂ ਜਥਾ', raga: 'ਰਾਗ', source: 'ਸਰੋਤ', open: 'ਸਰੋਤ ਖੋਲ੍ਹੋ', play: 'ਚਲਾਓ', noResults: 'ਕੁਝ ਨਹੀਂ ਮਿਲਿਆ।',
     intro: 'ਰਿਕਾਰਡ ਕੀਤਾ ਕੀਰਤਨ, ਸ੍ਰੀ ਗੁਰੂ ਗ੍ਰੰਥ ਸਾਹਿਬ ਦੇ ਰਾਗ ਅਤੇ ਰਾਗੀ ਅਨੁਸਾਰ। ਸਿੱਧਾ ਕੀਰਤਨ ਰੇਡੀਓ ਵਿੱਚ ਹੈ।', more: 'ਹੋਰ ਵੇਖੋ', offline: 'ਤੁਸੀਂ ਆਫ਼ਲਾਈਨ ਹੋ। ਸੰਭਾਲੀ ਸੂਚੀ ਵਿਖਾਈ ਗਈ ਹੈ।',
     off: 'ਇਸ ਐਪ ਵਿੱਚ ਕੀਰਤਨ ਲਾਇਬ੍ਰੇਰੀ ਹਾਲੇ ਚਾਲੂ ਨਹੀਂ ਹੈ।', error: 'ਸੂਚੀ ਨਹੀਂ ਖੁੱਲ੍ਹ ਸਕੀ। ਕਿਰਪਾ ਕਰਕੇ ਬਾਅਦ ਵਿੱਚ ਫਿਰ ਕੋਸ਼ਿਸ਼ ਕਰੋ।', loading: 'ਖੁੱਲ੍ਹ ਰਿਹਾ ਹੈ…',
     opensNote: 'ਸਰੋਤ ਦੀ ਆਪਣੀ ਵੈੱਬਸਾਈਟ ਉੱਤੇ ਖੁੱਲ੍ਹਦਾ ਹੈ।', creditNote: 'ਹਰ ਰਿਕਾਰਡਿੰਗ ਉਸ ਦੇ ਸਰੋਤ ਦੇ ਨਾਂ ਨਾਲ ਹੈ। ਸਾਡਾ ਉਹਨਾਂ ਨਾਲ ਕੋਈ ਸੰਬੰਧ ਨਹੀਂ।', back: 'ਪਿੱਛੇ',
-    karaoke: 'ਕਰਾਓਕੇ', karaokeOnly: 'ਸਿਰਫ਼ ਕਰਾਓਕੇ', karaokeNote: 'ਗਾਈ ਜਾ ਰਹੀ ਪੰਗਤੀ ਨਾਲ-ਨਾਲ ਚਮਕਦੀ ਹੈ।' },
+    karaoke: 'ਕਰਾਓਕੇ', karaokeOnly: 'ਸਿਰਫ਼ ਕਰਾਓਕੇ', karaokeNote: 'ਗਾਈ ਜਾ ਰਹੀ ਪੰਗਤੀ ਨਾਲ-ਨਾਲ ਚਮਕਦੀ ਹੈ।',
+    portals: 'ਅਧਿਕਾਰਤ ਕੀਰਤਨ ਪੋਰਟਲ', opensPlayer: 'ਅਧਿਕਾਰਤ ਪਲੇਅਰ ਖੋਲ੍ਹਦਾ ਹੈ', bySource: 'ਸਰੋਤ ਅਨੁਸਾਰ', allSources: 'ਸਾਰੇ ਸਰੋਤ', allRecordings: 'ਸਾਰੀਆਂ ਰਿਕਾਰਡਿੰਗਾਂ' },
   hi: { title: 'कीर्तन लाइब्रेरी', byRaga: 'राग के अनुसार', byRagi: 'रागी के अनुसार', all: 'सभी', allRagas: 'सभी राग', allRagis: 'सभी रागी', unknownRaga: 'राग अभी पता नहीं', search: 'शीर्षक, रागी या राग खोजें',
     ang: 'अंग', angs: 'अंग', recordings: 'रिकॉर्डिंग', ragi: 'रागी या जत्था', raga: 'राग', source: 'स्रोत', open: 'स्रोत खोलें', play: 'चलाएँ', noResults: 'कुछ नहीं मिला।',
     intro: 'रिकॉर्ड किया गया कीर्तन, श्री गुरु ग्रंथ साहिब के राग और रागी के अनुसार। सीधा कीर्तन रेडियो में है।', more: 'और देखें', offline: 'आप ऑफ़लाइन हैं। सहेजी गई सूची दिखाई गई है।',
     off: 'इस ऐप में कीर्तन लाइब्रेरी अभी चालू नहीं है।', error: 'सूची नहीं खुल सकी। कृपया बाद में फिर कोशिश करें।', loading: 'खुल रहा है…',
     opensNote: 'स्रोत की अपनी वेबसाइट पर खुलता है।', creditNote: 'हर रिकॉर्डिंग उसके स्रोत के नाम के साथ है। हमारा उनसे कोई संबंध नहीं।', back: 'पीछे',
-    karaoke: 'कराओके', karaokeOnly: 'सिर्फ़ कराओके', karaokeNote: 'गाई जा रही पंक्ति साथ-साथ चमकती है।' },
+    karaoke: 'कराओके', karaokeOnly: 'सिर्फ़ कराओके', karaokeNote: 'गाई जा रही पंक्ति साथ-साथ चमकती है।',
+    portals: 'आधिकारिक कीर्तन पोर्टल', opensPlayer: 'आधिकारिक प्लेयर खोलता है', bySource: 'स्रोत के अनुसार', allSources: 'सभी स्रोत', allRecordings: 'सभी रिकॉर्डिंग' },
 };
 // The Punjabi and Hindi words are ours and still need a check by a native speaker (docs/KIRTAN-LIBRARY.md).
 
@@ -193,17 +196,18 @@ const firstAng = (v) => { const m = /^(\d{1,4})(?:\s*[-–]\s*\d{1,4})?$/.exec(s
 function buildEntries({ rows = [], tracks = [], pothiLinks = null } = {}) {
   const out = [];
   for (const r of Array.isArray(rows) ? rows : []) {
-    if (!r || typeof r !== 'object' || isLiveFeed(r) || !s(r.title) || !s(r.url)) continue;
+    // A row with no link stays in (the dashboard counts it under "no link"); the app never gets it (publicEntries).
+    if (!r || typeof r !== 'object' || isLiveFeed(r) || !s(r.title)) continue;
     const owner = ragaByName(r.raga);
     const ang = firstAng(r.ang);
     const byAng = !owner && ang ? ragaOfAng(ang) : null;
     const raga = owner || byAng;
-    const page = s(r.opens) === 'official page';
+    const how = playOfRow(r);
     out.push({
       id: `list:${s(r.id)}`, from: 'list', title: s(r.title), gurmukhi: s(r.title_gurmukhi), ragi: s(r.artist), ragiGurmukhi: '',
       raga: raga ? raga.id : '', ang, shabadId: /^\d{1,6}$/.test(s(r.shabad_id)) ? Number(r.shabad_id) : null,
       via: owner ? 'owner' : byAng ? 'ang' : '', kind: s(r.kind), source: s(r.source) || hostOf(r.url), credit: s(r.credit) || s(r.license),
-      url: s(r.url), audio: page ? '' : s(r.url), opens: page ? 'official page' : 'in-app player', trackId: '', row: r,
+      url: isHttps(r.url) ? s(r.url) : '', audio: how.audio, play: how.play, opens: how.play === 'bar' ? 'in-app player' : 'official page', trackId: '', row: r,
     });
   }
   const shabads = shabadOfTracks(pothiLinks);
@@ -218,11 +222,26 @@ function buildEntries({ rows = [], tracks = [], pothiLinks = null } = {}) {
       id: `library:${t.id}`, from: 'library', title: s(t.title), gurmukhi: '', ragi: s(t.artist), ragiGurmukhi: s(t.artistGurmukhi),
       raga: raga ? raga.id : '', ang: sh ? sh.ang : null, shabadId: sh ? sh.shabadId : null, shabadFirst: sh ? sh.first : '',
       via: byAng ? 'ang' : byTitle ? 'title' : '', kind: 'Recording', source: 'SikhLive.com', credit: s(t.credit) || 'Source: SikhLive.com',
-      url: s(t.page) || s(t.url), audio: s(t.url), opens: 'in-app player', trackId: t.id, album: s(t.album), row: t,
+      url: isHttps(t.page) ? s(t.page) : isHttps(t.url) ? s(t.url) : '', audio: isHttps(t.url) ? s(t.url) : '', play: isHttps(t.url) ? 'bar' : isHttps(t.page) ? 'official' : 'none',
+      opens: isHttps(t.url) ? 'in-app player' : 'official page', trackId: t.id, album: s(t.album), row: t,
     });
   }
   return out;
 }
+const isHttps = (u) => /^https:\/\/\S+$/i.test(s(u));
+// A direct audio file (same rule as isDirectAudio in backend/adminplay.js and src/vyakhya/logic.ts).
+const isDirectAudio = (u) => /^https:\/\/[^\s]+\.(mp3|m4a|aac|ogg|opus|wav)(\?[^\s]*)?$/i.test(s(u));
+// How a Kirtan library list row plays, never claiming in-app play that is not true:
+//   'bar'      the official stream address (`stream`, https) or a direct https audio file the row is set to play
+//              in-app (a licensed stream): it plays in our own player bar, streamed straight from the source;
+//   'official' a page or official player only (the starter portals and playlists): the button says Opens official player;
+//   'none'     no usable https link.
+function playOfRow(r) {
+  if (isHttps(r.stream)) return { play: 'bar', audio: s(r.stream) };
+  if (s(r.opens) !== 'official page' && isDirectAudio(r.url)) return { play: 'bar', audio: s(r.url) };
+  return isHttps(r.url) ? { play: 'official', audio: '' } : { play: 'none', audio: '' };
+}
+const PLAY_KINDS = ['bar', 'official', 'none'];
 const hostOf = (u) => s(u).replace(/^https?:\/\//i, '').replace(/^www\./, '').split('/')[0];
 
 const hay = (e) => {
@@ -246,8 +265,11 @@ function markKaraoke(entries, grades) {
 // Counts per raga (SGGS order, every raga listed even at 0, then "not known yet") and per ragi (most recordings first).
 function counts(entries) {
   const byRaga = new Map(RAGAS.map((r) => [r.id, 0])); let unknown = 0;
-  const byRagi = new Map();
+  const byRagi = new Map(), bySource = new Map();
+  const play = { bar: 0, official: 0, none: 0 };
   for (const e of entries) {
+    play[PLAY_KINDS.includes(e.play) ? e.play : 'none']++;
+    if (e.source) bySource.set(e.source, (bySource.get(e.source) || 0) + 1);
     if (e.raga) byRaga.set(e.raga, byRaga.get(e.raga) + 1); else unknown++;
     const k = e.ragi || '';
     const c = byRagi.get(k) || { name: k, gurmukhi: '', count: 0, ragas: new Set() };
@@ -258,6 +280,9 @@ function counts(entries) {
     ragas: RAGAS.map((r) => ({ id: r.id, n: r.n, en: r.en, pa: r.pa, hi: r.hi, start: r.start, end: r.end, count: byRaga.get(r.id) })),
     unknownRaga: unknown,
     karaoke: entries.filter((e) => e.karaoke).length,
+    // How the entries play: in our own player bar, by opening the official player, or not at all (no link).
+    play,
+    sources: [...bySource.entries()].map(([name, count]) => ({ name, count })).sort((a, b) => b.count - a.count || a.name.localeCompare(b.name)),
     ragis: [...byRagi.values()].map((c) => ({ name: c.name, gurmukhi: c.gurmukhi, count: c.count, ragas: c.ragas.size }))
       .sort((a, b) => (!a.name) - (!b.name) || b.count - a.count || a.name.localeCompare(b.name)),
   };
@@ -266,11 +291,11 @@ function counts(entries) {
 // Filters: raga (an id, "unknown" for not known yet, or '' for all), ragi (exact name; '' all), q (every word must
 // appear), from ('list' | 'library' | ''), karaoke (true: only entries with karaoke, see markKaraoke). Sorted by raga
 // in SGGS order, then Ang, then ragi, then title; list rows keep the owner's order inside each raga.
-function query(entries, { raga = '', ragi = '', q = '', from = '', karaoke = false, offset = 0, limit = 50 } = {}) {
+function query(entries, { raga = '', ragi = '', q = '', from = '', source = '', play = '', karaoke = false, offset = 0, limit = 50 } = {}) {
   const words = loose(q).split(/\s+/).filter(Boolean);
   const order = (e) => (e.raga ? RAGA_BY_ID.get(e.raga).n : 99);
   let hits = entries.filter((e) => (!raga || (raga === UNKNOWN ? !e.raga : e.raga === raga)) && (!ragi || e.ragi === ragi) && (!from || e.from === from)
-    && (!karaoke || !!e.karaoke));
+    && (!source || e.source === source) && (!play || e.play === play) && (!karaoke || !!e.karaoke));
   if (words.length) hits = hits.filter((e) => { const h = hay(e); return words.every((w) => h.includes(w)); });
   const isList = (e) => (e.from === 'list' ? 0 : 1);
   hits = hits.map((e, i) => ({ e, i })).sort((a, b) => order(a.e) - order(b.e) || isList(a.e) - isList(b.e)
@@ -283,7 +308,7 @@ function query(entries, { raga = '', ragi = '', q = '', from = '', karaoke = fal
 
 // What the app gets for one entry (no dashboard fields).
 const publicEntry = (e) => {
-  const out = { id: e.id, from: e.from, title: e.title, ragi: e.ragi, raga: e.raga, via: e.via, source: e.source, credit: e.credit, url: e.url, opens: e.opens };
+  const out = { id: e.id, from: e.from, title: e.title, ragi: e.ragi, raga: e.raga, via: e.via, source: e.source, credit: e.credit, url: e.url, opens: e.opens, play: e.play };
   if (e.gurmukhi) out.gurmukhi = e.gurmukhi;
   if (e.ragiGurmukhi) out.ragiGurmukhi = e.ragiGurmukhi;
   if (e.ang) out.ang = e.ang;
@@ -304,18 +329,28 @@ function parseQuery(params, { max = MAX_PAGE } = {}) {
   if (from && !['list', 'library'].includes(from)) return { error: 'from must be list or library', field: 'from' };
   const karaoke = get('karaoke');
   if (karaoke && !['0', '1'].includes(karaoke)) return { error: 'karaoke must be 1 (only tracks with karaoke) or 0', field: 'karaoke' };
+  const play = get('play');
+  if (play && !PLAY_KINDS.includes(play)) return { error: `play must be one of: ${PLAY_KINDS.join(', ')}`, field: 'play' };
   const num = (k, d) => { const v = get(k); return v === '' ? d : /^\d{1,6}$/.test(v) ? Number(v) : NaN; };
   const offset = num('offset', 0), limit = num('limit', 50);
   if (Number.isNaN(offset)) return { error: 'offset must be a whole number', field: 'offset' };
   if (Number.isNaN(limit) || limit < 1) return { error: 'limit must be a whole number from 1', field: 'limit' };
-  return { opts: { raga, ragi: get('ragi').slice(0, 200), q: get('q').slice(0, 200), from, karaoke: karaoke === '1', offset, limit: Math.min(limit, max) } };
+  return { opts: { raga, ragi: get('ragi').slice(0, 200), q: get('q').slice(0, 200), from, source: get('source').slice(0, 200), play, karaoke: karaoke === '1', offset, limit: Math.min(limit, max) } };
 }
 
-// The public answer: counts for the filters, then one page of entries.
+// What the app may list: entries with an https link (a row with no link is for the dashboard only).
+const publicEntries = (entries) => (entries || []).filter((e) => e.play !== 'none' && e.url);
+// The Kirtan library list rows (official portals, playlists and ragi pages), in the owner's order: the app's Portals
+// section at the top. Sent with the first page only.
+const MAX_PORTALS = 50;
+const portals = (entries) => (entries || []).filter((e) => e.from === 'list').slice(0, MAX_PORTALS);
+
+// The public answer: counts for the filters, the Portals (first page only), then one page of entries.
 function view(entries, opts) {
-  const page = query(entries, opts);
-  return { ...counts(entries), total: page.total, offset: page.offset, limit: page.limit, items: page.items.map(publicEntry) };
+  const shown = publicEntries(entries);
+  const page = query(shown, opts);
+  return { ...counts(shown), total: page.total, offset: page.offset, limit: page.limit, ...(page.offset ? {} : { portals: portals(shown).map(publicEntry) }), items: page.items.map(publicEntry) };
 }
 
 module.exports = { RAGAS, FORMS, LABELS, LIVE_KINDS, LIVE_NOTE, KIRTAN_HEADING, MAX_PAGE, UNKNOWN, ragaOfAng, ragaByName, ragaFromTitle, isLiveFeed,
-  shabadOfTracks, buildEntries, markKaraoke, KARAOKE_GRADES, counts, query, publicEntry, parseQuery, view };
+  shabadOfTracks, buildEntries, markKaraoke, KARAOKE_GRADES, counts, query, publicEntry, publicEntries, portals, parseQuery, view, playOfRow, isDirectAudio, PLAY_KINDS };

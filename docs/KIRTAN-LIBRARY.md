@@ -3,8 +3,20 @@
 The Kirtan library is the recorded kirtan collection, browsable by **raga** (the 31 ragas of Sri Guru Granth Sahib, in SGGS order, with their Ang ranges) and by **ragi or jatha**, with search and labels in Punjabi, English and Hindi.
 
 - Switch: `feat_kirtan_library`, value `on` or `off` (a string), **off by default** (not in `MVP_ON`).
-- App: More → **Kirtan library** (`app/kirtan-library.tsx`). It needs a server (`EXPO_PUBLIC_API_URL`).
-- Dashboard: **Kirtan library by raga** (grouped view, counts, Play, Preview) and **Kirtan library** (the list itself: add, edit, hide, reorder).
+- App: More → **Kirtan library** (`app/kirtan-library.tsx`). It needs a server (`EXPO_PUBLIC_API_URL`). The official **Portals** (the list rows) are at the top; then By raga, By ragi, By source and All recordings, with search and the Karaoke filter. Pages of 50 with Show more: never one long list.
+- Dashboard: **Kirtan library by raga** (Portals, grouped view, counts, Play, Preview, Check link, the counter *playable in the bar · open official player · no link*) and **Kirtan library** (the list itself: add, edit, hide, reorder).
+
+## What is in it (2026-11-26, the current data)
+
+| | Count |
+| --- | --- |
+| Entries | 3,218: 3,208 Library kirtan tracks (*Kirtan and Shabads*, SikhLive.com) and the 10 Portals |
+| Playable in our own player bar | 3,208 (every Library kirtan track: a direct https audio address) |
+| Opens official player only | 10 (the Portals: SGPC and SikhNet pages and playlists) |
+| No link | 0 (a list row with no link is counted in the dashboard, never sent to the app) |
+| Karaoke (grade A or B line timings) | 230, and it grows by itself as the kirtan batch deploys more files |
+| Raga known | 120 (57 by the Pothi Shabad's Ang, 63 by the title); 3,098 under Raga not known yet |
+| Ragis | 75 |
 - Code: `backend/kirtanlibrary.js` (ragas, linking, live-feed rule, filters), `backend/listenseed.js` (the list's fields and seed), `src/kirtanlibrary/` (the app).
 
 ## Live feeds belong in Radio stations only
@@ -82,8 +94,13 @@ The seed is idempotent and never overwrites owner edits (`mergeSeed`). Rows the 
 
 No audio is downloaded, stored or proxied by our server or the app.
 
-- List rows open the source's own page (`opens: official page`). Only a row set to `in-app player`, for a stream the owner has **written permission** to play, plays in the app.
-- Library tracks stream straight from their own sikhlive.com link, as in the Library (the owner holds SikhLive.com's permission). They show only while `feat_library` is on too.
+Every entry has `play`, decided on the server (`playOfRow` in `backend/kirtanlibrary.js`) and checked again by the app (`cleanPage`):
+
+- `bar`: **Play** in our own player bar, the same player as Radio (`useListen`). The phone streams straight from the official direct https audio address. Library tracks: their own sikhlive.com link (the owner holds SikhLive.com's permission). A list row: its official `stream` address, or a direct audio file (`.mp3`, `.m4a`, `.aac`, `.ogg`, `.opus`, `.wav`) on a row set to `in-app player`, for a stream the owner has **written permission** to play.
+- `official`: the button says **Opens official player** and opens the source's own page (`opens: official page`, or a link that is not a direct audio file). The app never claims in-app play for it.
+- `none`: no https link. Counted in the dashboard only; the app never gets it.
+
+Library tracks are in the Kirtan library whether or not the Library screen (`feat_library`) is on.
 - Credit is on every row. Permissions are the owner's job: the `license` note says "owner to ask" until permission is in writing.
 - Nothing autoplays or loops. Gurbani is not used as decoration, as game items or as looping affirmations.
 
@@ -92,7 +109,8 @@ No audio is downloaded, stored or proxied by our server or the app.
 A Library track whose kirtan line timings are graded **A or B** (and `deployable: yes`) shows a **Karaoke** badge. A **Karaoke only** filter (with its count) sits next to By raga and By ragi.
 
 - The timings are the same files `scripts/kirtan-sync/deploy-kirtan.cjs` copies to `DATA_DIR/wordsync/<id>.json`. The server lists exactly the tracks `GET /api/library/track/:id/lines` serves: graded A or B, deployable, and not hidden in the dashboard. A badge never promises lines the app cannot show. Grade C files and list rows never get the badge.
-- Tapping the badge plays the track (unless it is already playing) and opens the Library's player card. That card is the existing karaoke view (`src/library/KirtanLines.tsx`), which lights each line as it is sung. Tapping the row itself still just plays or pauses.
+- Tapping the badge plays the track (unless it is already playing) and opens the karaoke screen (`app/kirtan-karaoke.tsx`): the player card with the existing karaoke view (`src/library/KirtanLines.tsx`), which lights each line as it is sung. Play beside it still just plays or pauses.
+- It works while the Library screen is off: `GET /api/library/track/:id/lines` is served while either `feat_library` or `feat_kirtan_library` is on (every other Library address still needs `feat_library`).
 - Labels: Karaoke / ਕਰਾਓਕੇ / कराओके, in `LABELS` with the rest.
 - Dashboard: **Kirtan library by raga** has the same badge (with the grade) and a Karaoke filter. Play shows the kirtan lines under the player bar.
 
@@ -108,8 +126,8 @@ The pages **Library (SikhLive)**, **Kirtan Pothi tracks**, **Kirtan library by r
 
 ## API
 
-- `GET /api/kirtan-library?raga=&ragi=&q=&from=&karaoke=&offset=&limit=` returns 404 while the switch is off. Otherwise it returns `{ ragas: [31 × { id, n, en, pa, hi, start, end, count }], unknownRaga, karaoke, ragis: [{ name, gurmukhi, count, ragas }], total, offset, limit, items }`, at most 100 entries a page. `raga` is a raga id (`sri`, `majh`, … `jaijavanti`) or `unknown`. `from` is `list` or `library`. `karaoke=1` keeps only tracks with karaoke, and each such entry has `karaoke: 'A' | 'B'`. `q` matches every word against the title, ragi, album, source, Ang and the raga in any script or spelling.
-- `GET /api/admin/kirtan-library` (signed in) returns the same counts and filters while the switch is off, Library tracks included. It adds each entry's row for Play and Preview, the live feeds left in the list, and how many ragas came from where.
+- `GET /api/kirtan-library?raga=&ragi=&source=&play=&q=&from=&karaoke=&offset=&limit=` returns 404 while the switch is off. Otherwise it returns `{ ragas: [31 × { id, n, en, pa, hi, start, end, count }], unknownRaga, karaoke, play: { bar, official, none }, sources: [{ name, count }], ragis: [{ name, gurmukhi, count, ragas }], total, offset, limit, portals, items }`, at most 100 entries a page. `portals` (the list rows, in the owner's order) comes with the first page (`offset` 0) only. Every entry has `play` (`bar` or `official`). `raga` is a raga id (`sri`, `majh`, … `jaijavanti`) or `unknown`. `source` is a source name exactly as in `sources`. `play` is `bar`, `official` or `none`. `from` is `list` or `library`. `karaoke=1` keeps only tracks with karaoke, and each such entry has `karaoke: 'A' | 'B'`. `q` matches every word against the title, ragi, album, source, Ang and the raga in any script or spelling.
+- `GET /api/admin/kirtan-library` (signed in) returns the same counts and filters while the switch is off, entries with no link included (`play.none`), and every page carries `portals` with their rows. It adds each entry's row for Play and Preview, the live feeds left in the list, and how many ragas came from where.
 - `GET /api/kirtan` returns the shown list rows (never a live feed). The Kirtan library list is **no longer in `/api/content`**, because it grows with the collection. `/api/content` must stay under 150 KB (`backend/test.js`). The Listen tab fetches `/api/kirtan` on each content version and keeps a copy on the phone, as the calendar does with `/api/events`.
 
 ## Still to check
@@ -120,4 +138,4 @@ The pages **Library (SikhLive)**, **Kirtan Pothi tracks**, **Kirtan library by r
 
 ## Tests
 
-`npm run test:kirtan-library` (`backend/kirtanlibrary.test.js`, `src/kirtanlibrary/logic.test.mjs`). It checks: the raga table against the Ang ranges; title matching, including what it refuses; the live-feed rule; entries and counts; filters; the switch; both endpoints; that the labels and raga table match the app's copy; and that nothing is downloaded or looped. It also checks the Karaoke badge, filter and count (grade A or B only, from the wordsync files, the same lines the app loads). `npm run test:admin-preview` and `npm run test:pothi` cover Play and Preview on the dashboard pages and the sidebar dots. `npm run test:listen-lists` covers the move of the live feed and the seed.
+`npm run test:kirtan-library` (`backend/kirtanlibrary.test.js`, `src/kirtanlibrary/logic.test.mjs`). It also checks how each entry plays (bar, official player, no link, never a false claim of in-app play), the Portals, the source filter, that Library tracks are in the app while the Library screen is off, and that their karaoke lines load then. It checks: the raga table against the Ang ranges; title matching, including what it refuses; the live-feed rule; entries and counts; filters; the switch; both endpoints; that the labels and raga table match the app's copy; and that nothing is downloaded or looped. It also checks the Karaoke badge, filter and count (grade A or B only, from the wordsync files, the same lines the app loads). `npm run test:admin-preview` and `npm run test:pothi` cover Play and Preview on the dashboard pages and the sidebar dots. `npm run test:listen-lists` covers the move of the live feed and the seed.

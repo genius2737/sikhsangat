@@ -141,9 +141,9 @@ test('counts per raga (every raga, SGGS order) and per ragi; filters by raga, ra
 test('the public entry and the query string', () => {
   const e = K.buildEntries({ rows, tracks, pothiLinks });
   const v = K.view(e, { raga: 'asa' });
-  assert.deepEqual(Object.keys(v).sort(), ['items', 'karaoke', 'limit', 'offset', 'ragas', 'ragis', 'total', 'unknownRaga']);
+  assert.deepEqual(Object.keys(v).sort(), ['items', 'karaoke', 'limit', 'offset', 'play', 'portals', 'ragas', 'ragis', 'sources', 'total', 'unknownRaga']);
   assert.ok(v.items.every((x) => !('row' in x) && !('hay' in x)), 'no dashboard fields');
-  assert.deepEqual(K.parseQuery(new URLSearchParams('raga=asa&ragi=Ragi%20A&q=x&from=library&offset=10&limit=20')).opts, { raga: 'asa', ragi: 'Ragi A', q: 'x', from: 'library', karaoke: false, offset: 10, limit: 20 });
+  assert.deepEqual(K.parseQuery(new URLSearchParams('raga=asa&ragi=Ragi%20A&q=x&from=library&offset=10&limit=20')).opts, { raga: 'asa', ragi: 'Ragi A', q: 'x', from: 'library', source: '', play: '', karaoke: false, offset: 10, limit: 20 });
   assert.equal(K.parseQuery(new URLSearchParams('raga=Asa')).field, 'raga', 'ids only');
   assert.equal(K.parseQuery(new URLSearchParams('from=web')).field, 'from');
   assert.equal(K.parseQuery(new URLSearchParams('limit=0')).field, 'limit');
@@ -167,6 +167,28 @@ test('karaoke: only Library tracks with grade A or B line timings get the badge;
   assert.equal(K.parseQuery({ karaoke: 'yes' }).field, 'karaoke');
   // A track whose file is no longer A or B loses the badge on the next answer.
   assert.ok(!K.markKaraoke(marked, new Map()).some((e) => e.karaoke));
+});
+test('how each entry plays: in our own player bar, by opening the official player, or not at all (no link)', () => {
+  const P = (r) => K.playOfRow(r).play;
+  assert.equal(P({ url: 'https://kirtan.sgpc.net/', opens: 'official page' }), 'official', 'a portal');
+  assert.equal(P({ url: 'https://example.org/a.mp3', opens: 'official page' }), 'official', 'set to open the official page: never played');
+  assert.equal(P({ url: 'https://example.org/a.mp3' }), 'bar', 'a direct https audio file the owner set to play in-app');
+  assert.equal(P({ url: 'https://example.org/page', opens: 'in-app player' }), 'official', 'a page is not audio: no claim of in-app play');
+  assert.equal(P({ url: 'http://example.org/a.mp3' }), 'none', 'not https');
+  assert.deepEqual(K.playOfRow({ url: 'https://example.org/page', opens: 'official page', stream: 'https://example.org/live/stream' }), { play: 'bar', audio: 'https://example.org/live/stream' }, 'the official stream address');
+  assert.equal(P({}), 'none');
+  const e = K.buildEntries({ rows: [...rows, { id: 'nolink', title: 'No link yet' }], tracks: [...tracks, { id: 'aaaaaaaaaaa9', heading: 'Kirtan and Shabads', title: 'http only', url: 'http://sikhlive.com/x.mp3', page: '' }] });
+  const by = Object.fromEntries(e.map((x) => [x.id, x]));
+  assert.equal(by['list:nolink'].play, 'none', 'a row with no link is kept for the dashboard count');
+  assert.equal(by['library:aaaaaaaaaaa9'].play, 'none');
+  assert.deepEqual(K.counts(e).play, { bar: 5, official: 2, none: 2 });
+  const v = K.view(e, { limit: 100 });
+  assert.ok(v.items.every((x) => x.play !== 'none' && x.url), 'the app never gets an entry with no link');
+  assert.deepEqual(v.play, { bar: 5, official: 2, none: 0 });
+  assert.deepEqual(v.portals.map((x) => x.id), ['list:arch', 'list:r-ang', 'list:r-own'], 'the list rows, in the owner\'s order');
+  assert.deepEqual(v.sources.find((x) => x.name === 'SikhLive.com').count, 4);
+  assert.deepEqual(K.query(e, { source: 'SGPC' }).items.map((x) => x.id), ['list:arch'], 'the source filter');
+  assert.equal(K.parseQuery({ play: 'radio' }).field, 'play');
 });
 test('labels in Punjabi, English and Hindi, the same keys in each, and the app\'s copy matches', () => {
   const keys = Object.keys(K.LABELS.en).sort();
@@ -232,11 +254,29 @@ async function serverTests() {
     r = await j('GET', '/api/admin/kirtan-library?limit=100', null, t);
     assert.equal((await j('GET', '/api/admin/kirtan-library?raga=nope', null, t)).s, 400);
     assert.equal((await j('GET', '/api/admin/kirtan-library')).s, 401, 'the dashboard view needs a sign-in');
-    // Switch on: the app gets the list; Library tracks only while the Library is on too.
+    // The three-way count and the Portals, in the dashboard.
+    assert.deepEqual(r.j.play, { bar: 3, official: r.j.from.list, none: 0 }, 'Library tracks play in the bar; the starter rows open the official player');
+    assert.equal(r.j.portals.length, r.j.from.list); assert.ok(r.j.portals.every((x) => x.from === 'list' && x.play === 'official' && x.row));
+    // Switch on with the Library screen off: the app still gets every kirtan track, with Play, and the karaoke lines.
     r = await j('PUT', '/api/admin/config', { ...cfg, feat_kirtan_library: 'on', feat_library: 'off' }, t); assert.equal(r.s, 200, JSON.stringify(r.j));
     r = await j('GET', '/api/kirtan-library?limit=100');
-    assert.equal(r.s, 200); assert.ok(r.j.items.length >= 10 && r.j.items.every((x) => x.from === 'list'), 'Library off: list rows only');
+    assert.equal(r.s, 200); assert.ok(r.j.items.length >= 13, 'list rows and Library tracks');
     assert.ok(r.j.items.every((x) => !('row' in x)));
+    assert.equal(r.j.items.filter((x) => x.from === 'library').length, 3, 'Library tracks without the Library screen');
+    assert.ok(r.j.items.filter((x) => x.from === 'library').every((x) => x.play === 'bar' && /^https:\/\/sikhlive\.com\/.+\.mp3$/.test(x.audio)), 'each plays in the bar from its own link');
+    assert.ok(r.j.items.filter((x) => x.from === 'list').every((x) => x.play === 'official' && !x.audio), 'a portal opens the official player, never claims in-app play');
+    assert.equal(r.j.play.bar, 3); assert.equal(r.j.play.none, 0, 'the app never gets an entry with no link');
+    assert.ok(Array.isArray(r.j.portals) && r.j.portals.length >= 10 && r.j.portals.every((x) => x.from === 'list'), 'the Portals section');
+    assert.ok(!('portals' in (await j('GET', '/api/kirtan-library?offset=50')).j), 'Portals come with the first page only');
+    assert.ok(r.j.sources.some((x) => x.name === 'SikhLive.com' && x.count === 3) && r.j.sources.some((x) => x.name === 'SGPC'), 'source counts');
+    r = await j('GET', '/api/kirtan-library?source=SikhLive.com&limit=100');
+    assert.ok(r.j.total === 3 && r.j.items.every((x) => x.source === 'SikhLive.com'), 'the source filter');
+    r = await j('GET', '/api/kirtan-library?play=official&limit=100');
+    assert.ok(r.j.total >= 10 && r.j.items.every((x) => x.play === 'official'), 'the play filter');
+    assert.equal((await j('GET', '/api/kirtan-library?play=x')).s, 400);
+    r = await j('GET', '/api/library/track/aaaaaaaaaaa1/lines'); assert.equal(r.s, 200, 'karaoke lines load for the Kirtan library while the Library screen is off');
+    r = await j('GET', '/api/library/track/aaaaaaaaaaa2/lines'); assert.equal(r.s, 404, 'grade C: no lines');
+    r = await j('GET', '/api/library/tracks'); assert.equal(r.s, 404, 'the rest of the Library stays off');
     r = await j('PUT', '/api/admin/config', { ...cfg, feat_kirtan_library: 'on', feat_library: 'on' }, t);
     r = await j('GET', '/api/kirtan-library?raga=asa');
     assert.deepEqual(r.j.items.map((x) => [x.id, x.ang, x.audio]), [['library:aaaaaaaaaaa1', 360, 'https://sikhlive.com/a1.mp3']], 'the track streams from its own link');

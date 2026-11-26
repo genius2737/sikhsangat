@@ -7,14 +7,16 @@ import { Button, Card, fonts, IconChip, ListGroup, MIN_TOUCH, P, Pill, Screen, S
 import { useContent } from '@/content';
 import { useListen } from '@/listen/PlayerProvider';
 import { useKirtanLang, useKirtanLibrary } from '@/kirtanlibrary/hooks';
-import { KARAOKE_ROUTE, LANGS, RAGA_BY_ID, UNKNOWN, angRange, entryDetail, hasKaraoke, ragaGroups, ragaName, ragiName, t as words, tapAction, toPlayerItem, type KirtanEntry } from '@/kirtanlibrary/logic';
+import { KARAOKE_ROUTE, LANGS, RAGA_BY_ID, UNKNOWN, angRange, buttonLabel, entryDetail, hasKaraoke, ragaGroups, ragaName, ragiName, t as words, tapAction, toPlayerItem, type KirtanEntry } from '@/kirtanlibrary/logic';
 
-type Mode = 'raga' | 'ragi';
+type Mode = 'raga' | 'ragi' | 'source' | 'all';
 
 // Kirtan library (feat_kirtan_library): the recorded kirtan collection by raga (the 31 ragas of Sri Guru Granth Sahib,
-// in SGGS order with their Ang ranges) and by ragi, in Punjabi, English or Hindi. A Library track or a licensed stream
-// plays in the app's player, streamed from its own link; anything else opens the source's own page. Credit is on every
-// row. Live kirtan is not here: it is in Radio. Nothing is downloaded or stored, and nothing plays by itself.
+// in SGGS order with their Ang ranges), by ragi and by source, in Punjabi, English or Hindi, with the official kirtan
+// portals at the top. An entry with an official direct audio address (a Library track, or a licensed stream) has Play:
+// it plays in our own player bar (the same player as Radio), streamed from its own link. Anything else says Opens
+// official player and opens the source's own page. Credit is on every row. Live kirtan is not here: it is in Radio.
+// Nothing is downloaded or stored, and nothing plays by itself. Pages of 50, loaded as you ask for more.
 export default function KirtanLibrary() {
   const th = useTheme();
   const { on } = useContent();
@@ -24,12 +26,16 @@ export default function KirtanLibrary() {
   const [mode, setMode] = useState<Mode>('raga');
   const [raga, setRaga] = useState('');
   const [ragi, setRagi] = useState('');
+  const [source, setSource] = useState('');
   const [q, setQ] = useState('');
   const [karaoke, setKaraoke] = useState(false);
   const [failed, setFailed] = useState('');
-  const { page, items, state, loadMore, loadingMore, hasMore } = useKirtanLibrary({ raga, ragi, q, karaoke });
+  const { page, items, state, loadMore, loadingMore, hasMore } = useKirtanLibrary({ raga, ragi, source, q, karaoke });
   const groups = useMemo(() => ragaGroups(page, lang), [page, lang]);
-  const picked = !!(raga || ragi || q.trim() || karaoke);
+  // The Portals arrive with the unfiltered first page; keep the last ones seen while a filter is on.
+  const [portals, setPortals] = useState<KirtanEntry[]>([]);
+  React.useEffect(() => { if (page && page.portals.length) setPortals(page.portals); }, [page]);
+  const picked = !!(raga || ragi || source || q.trim() || karaoke || mode === 'all');
 
   if (!on('kirtan_library')) return <Screen><Stack.Screen options={{ title: L.title }} /><Card><P>{L.off}</P></Card></Screen>;
 
@@ -42,13 +48,16 @@ export default function KirtanLibrary() {
     }
     try { await Linking.openURL(e.url); } catch { setFailed(`${L.error} ${e.url}`); }
   };
-  // Karaoke: start the track (unless it is already the one playing) and open the existing karaoke view.
+  // Karaoke: start the track (unless it is already the one playing) and open the karaoke screen (the player card with
+  // the lines lit in time).
   const sing = (e: KirtanEntry) => {
     setFailed('');
     const it = toPlayerItem(e);
     if (!current || current.key !== it.key) play(it);
     router.navigate(KARAOKE_ROUTE);
   };
+  const back = () => { setRaga(''); setRagi(''); setSource(''); setKaraoke(false); if (mode === 'all') setMode('raga'); };
+  const pickMode = (m: Mode) => { setMode(m); setRaga(''); setRagi(''); setSource(''); };
 
   const header = (
     <>
@@ -67,9 +76,11 @@ export default function KirtanLibrary() {
         <TextBox value={q} onChangeText={setQ} placeholder={L.search} placeholderTextColor={th.sub} accessibilityLabel={L.search} returnKeyType="search"
           style={{ flex: 1, minHeight: MIN_TOUCH, color: th.ink, fontFamily: lang === 'pa' ? fonts.gurmukhi : undefined, fontSize: 16 }} />
       </View>
-      <View style={{ flexDirection: 'row', gap: 8, marginTop: 12 }}>
-        <Pill label={L.byRaga} active={mode === 'raga'} onPress={() => { setMode('raga'); setRagi(''); }} icon="musical-note" />
-        <Pill label={L.byRagi} active={mode === 'ragi'} onPress={() => { setMode('ragi'); setRaga(''); }} icon="people" />
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 12 }}>
+        <Pill label={L.byRaga} active={mode === 'raga'} onPress={() => pickMode('raga')} icon="musical-note" />
+        <Pill label={L.byRagi} active={mode === 'ragi'} onPress={() => pickMode('ragi')} icon="people" />
+        <Pill label={L.bySource} active={mode === 'source'} onPress={() => pickMode('source')} icon="globe-outline" />
+        <Pill label={page ? `${L.allRecordings} (${page.total.toLocaleString()})` : L.allRecordings} active={mode === 'all'} onPress={() => pickMode('all')} icon="list" />
         {page && (page.karaoke > 0 || karaoke) ? (
           <Pill label={`${L.karaokeOnly} (${page.karaoke.toLocaleString()})`} active={karaoke} onPress={() => setKaraoke(!karaoke)} icon="mic"
             accessibilityLabel={`${L.karaokeOnly}. ${L.karaokeNote}`} />
@@ -94,54 +105,73 @@ export default function KirtanLibrary() {
     </Pressable>
   );
 
+  // One recording: its title and credit, then the button that says what it does: Play (our own player bar) or Opens
+  // official player. Karaoke beside it when the track has graded line timings.
   const entry = (e: KirtanEntry) => {
     const plays = tapAction(e) === 'play';
     const playing = plays && !!current && current.key === toPlayerItem(e).key;
+    const label = buttonLabel(e, lang);
     return (
-      <Pressable key={e.id} onPress={() => tap(e)} accessibilityRole="button"
-        accessibilityLabel={`${e.title}. ${entryDetail(e, lang)}. ${plays ? L.play : `${L.open}. ${L.opensNote}`}`}
-        style={({ pressed }) => ({ minHeight: 64, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: th.line, backgroundColor: pressed ? th.bg : 'transparent' })}>
-        <IconChip icon={plays ? (playing ? 'pause' : 'play') : 'open-outline'} size={36} />
-        <View style={{ flex: 1 }}>
+      <View key={e.id} style={{ minHeight: 64, paddingHorizontal: 16, paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: th.line, gap: 8 }}>
+        <View>
           <Text style={[type.label, { color: th.ink, fontSize: 16 }]}>{e.title}</Text>
           {e.gurmukhi ? <Text style={{ fontFamily: fonts.gurmukhi, fontSize: 15, color: th.ink }}>{e.gurmukhi}</Text> : null}
           <Text style={[type.small, { color: th.sub }]}>{entryDetail(e, lang)}</Text>
-          {plays ? null : <Text style={[type.small, { color: th.sub }]}>{L.opensNote}</Text>}
         </View>
-        {hasKaraoke(e) ? (
-          <Pressable onPress={() => sing(e)} accessibilityRole="button" accessibilityLabel={`${L.karaoke}: ${e.title}. ${L.karaokeNote}`} hitSlop={4}
-            style={({ pressed }) => ({ minHeight: MIN_TOUCH, minWidth: MIN_TOUCH, paddingHorizontal: 12, borderRadius: 999, flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: th.accent, opacity: pressed ? 0.85 : 1 })}>
-            <Ionicons name="mic" size={16} color={th.onAccent} />
-            <Text style={[type.small, { color: th.onAccent, fontWeight: '700' }, lang === 'pa' ? { fontFamily: fonts.gurmukhi } : null]}>{L.karaoke}</Text>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+          <Pressable onPress={() => tap(e)} accessibilityRole="button"
+            accessibilityLabel={`${plays ? (playing ? 'Pause' : L.play) : L.opensPlayer}: ${e.title}${plays ? '' : `. ${L.opensNote}`}`}
+            style={({ pressed }) => ({ minHeight: MIN_TOUCH, minWidth: MIN_TOUCH, paddingHorizontal: 14, borderRadius: 999, flexDirection: 'row', alignItems: 'center', gap: 6,
+              backgroundColor: plays ? th.navy : 'transparent', borderWidth: plays ? 0 : 1, borderColor: th.line, opacity: pressed ? 0.85 : 1 })}>
+            <Ionicons name={plays ? (playing ? 'pause' : 'play') : 'open-outline'} size={16} color={plays ? th.onNavy : th.ink} />
+            {playing ? null : <Text style={[type.small, { color: plays ? th.onNavy : th.ink, fontWeight: '700' }, lang === 'pa' ? { fontFamily: fonts.gurmukhi } : null]}>{label}</Text>}
           </Pressable>
-        ) : null}
-      </Pressable>
+          {hasKaraoke(e) ? (
+            <Pressable onPress={() => sing(e)} accessibilityRole="button" accessibilityLabel={`${L.karaoke}: ${e.title}. ${L.karaokeNote}`}
+              style={({ pressed }) => ({ minHeight: MIN_TOUCH, minWidth: MIN_TOUCH, paddingHorizontal: 12, borderRadius: 999, flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: th.accent, opacity: pressed ? 0.85 : 1 })}>
+              <Ionicons name="mic" size={16} color={th.onAccent} />
+              <Text style={[type.small, { color: th.onAccent, fontWeight: '700' }, lang === 'pa' ? { fontFamily: fonts.gurmukhi } : null]}>{L.karaoke}</Text>
+            </Pressable>
+          ) : null}
+        </View>
+      </View>
     );
   };
 
-  const pickedTitle = raga ? (raga === UNKNOWN ? L.unknownRaga : ragaName(raga, lang)) : ragi ? (ragi || L.ragi) : karaoke ? L.karaoke : L.all;
+  const pickedTitle = raga ? (raga === UNKNOWN ? L.unknownRaga : ragaName(raga, lang)) : ragi ? (ragi || L.ragi) : source ? source : karaoke ? L.karaoke : mode === 'all' ? L.allRecordings : L.all;
   const pickedRaga = raga && raga !== UNKNOWN ? RAGA_BY_ID.get(raga) : undefined;
 
   return (
     <Screen>
       {header}
+      {!picked && portals.length ? (
+        <View>
+          <SectionTitle title={L.portals} />
+          <ListGroup>{portals.map(entry)}</ListGroup>
+        </View>
+      ) : null}
       {!picked && page ? (
         mode === 'raga' ? (
           <View>
             <SectionTitle title={L.byRaga} />
             <ListGroup>{groups.map((g) => row(g.id, g.n < 99 ? `${g.n}. ${g.title}` : g.title, g.detail, g.count, () => setRaga(g.id), lang === 'pa'))}</ListGroup>
           </View>
-        ) : (
+        ) : mode === 'ragi' ? (
           <View>
             <SectionTitle title={L.byRagi} />
             <ListGroup>{page.ragis.filter((r) => r.name).map((r) => row(`ragi:${r.name}`, ragiName({ ragi: r.name, ragiGurmukhi: r.gurmukhi }, lang), '', r.count, () => setRagi(r.name), lang === 'pa' && !!r.gurmukhi))}</ListGroup>
+          </View>
+        ) : (
+          <View>
+            <SectionTitle title={L.bySource} />
+            <ListGroup>{page.sources.map((x) => row(`source:${x.name}`, x.name, '', x.count, () => setSource(x.name)))}</ListGroup>
           </View>
         )
       ) : null}
       {picked ? (
         <View>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 16, flexWrap: 'wrap' }}>
-            {raga || ragi || karaoke ? <Pill label={L.back} icon="arrow-back" onPress={() => { setRaga(''); setRagi(''); setKaraoke(false); }} /> : null}
+            {raga || ragi || source || karaoke || mode === 'all' ? <Pill label={L.back} icon="arrow-back" onPress={back} /> : null}
             <Text accessibilityRole="header" style={[type.heading, { color: th.ink, flex: 1 }, lang === 'pa' ? { fontFamily: fonts.gurmukhi } : null]}>{pickedTitle}</Text>
           </View>
           {pickedRaga ? <Text style={[type.small, { color: th.sub, marginTop: 4 }]}>{angRange(pickedRaga, lang)}</Text> : null}

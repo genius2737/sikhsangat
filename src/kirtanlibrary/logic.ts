@@ -73,6 +73,11 @@ export const LABELS = {
     karaoke: 'Karaoke',
     karaokeOnly: 'Karaoke only',
     karaokeNote: 'The lines light up as they are sung.',
+    portals: 'Official kirtan portals',
+    opensPlayer: 'Opens official player',
+    bySource: 'By source',
+    allSources: 'All sources',
+    allRecordings: 'All recordings',
   },
   pa: {
     title: 'ਕੀਰਤਨ ਲਾਇਬ੍ਰੇਰੀ',
@@ -104,6 +109,11 @@ export const LABELS = {
     karaoke: 'ਕਰਾਓਕੇ',
     karaokeOnly: 'ਸਿਰਫ਼ ਕਰਾਓਕੇ',
     karaokeNote: 'ਗਾਈ ਜਾ ਰਹੀ ਪੰਗਤੀ ਨਾਲ-ਨਾਲ ਚਮਕਦੀ ਹੈ।',
+    portals: 'ਅਧਿਕਾਰਤ ਕੀਰਤਨ ਪੋਰਟਲ',
+    opensPlayer: 'ਅਧਿਕਾਰਤ ਪਲੇਅਰ ਖੋਲ੍ਹਦਾ ਹੈ',
+    bySource: 'ਸਰੋਤ ਅਨੁਸਾਰ',
+    allSources: 'ਸਾਰੇ ਸਰੋਤ',
+    allRecordings: 'ਸਾਰੀਆਂ ਰਿਕਾਰਡਿੰਗਾਂ',
   },
   hi: {
     title: 'कीर्तन लाइब्रेरी',
@@ -135,6 +145,11 @@ export const LABELS = {
     karaoke: 'कराओके',
     karaokeOnly: 'सिर्फ़ कराओके',
     karaokeNote: 'गाई जा रही पंक्ति साथ-साथ चमकती है।',
+    portals: 'आधिकारिक कीर्तन पोर्टल',
+    opensPlayer: 'आधिकारिक प्लेयर खोलता है',
+    bySource: 'स्रोत के अनुसार',
+    allSources: 'सभी स्रोत',
+    allRecordings: 'सभी रिकॉर्डिंग',
   },
 } as const;
 
@@ -148,52 +163,70 @@ export type KirtanEntry = {
   id: string; from: 'list' | 'library'; title: string; gurmukhi?: string; ragi: string; ragiGurmukhi?: string;
   raga: string; via: '' | 'owner' | 'ang' | 'title'; ang?: number; shabadId?: number; source: string; credit: string;
   url: string; opens: 'official page' | 'in-app player'; audio?: string; trackId?: string; album?: string;
+  // 'bar': plays in our own player bar from its official direct audio address; 'official': only an official page or
+  // player exists, so the button says Opens official player (never a claim of in-app play).
+  play: 'bar' | 'official';
   // 'A' or 'B': a Library track with graded kirtan line timings; it plays with its lines lit (the existing karaoke view).
   karaoke?: 'A' | 'B';
 };
 export type RagaCount = { id: string; n: number; en: string; pa: string; hi: string; start: number; end: number; count: number };
 export type RagiCount = { name: string; gurmukhi: string; count: number; ragas: number };
-export type KirtanPage = { ragas: RagaCount[]; unknownRaga: number; karaoke: number; ragis: RagiCount[]; total: number; offset: number; limit: number; items: KirtanEntry[] };
+export type SourceCount = { name: string; count: number };
+export type PlayCounts = { bar: number; official: number; none: number };
+export type KirtanPage = {
+  ragas: RagaCount[]; unknownRaga: number; karaoke: number; ragis: RagiCount[]; sources: SourceCount[]; play: PlayCounts;
+  total: number; offset: number; limit: number; items: KirtanEntry[];
+  // The Kirtan library list rows (official portals and playlists), sent with the first page only.
+  portals: KirtanEntry[];
+};
 
 const str = (v: unknown) => (typeof v === 'string' ? v.trim() : '');
 const num = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? v : undefined);
 const isHttps = (u: string) => /^https:\/\/\S+$/i.test(u);
 
+function cleanEntry(x: unknown): KirtanEntry | null {
+  if (!x || typeof x !== 'object') return null;
+  const e = x as Record<string, unknown>;
+  const url = str(e.url), title = str(e.title);
+  if (!title || !isHttps(url)) return null;
+  const audio = str(e.audio);
+  // Play in the bar only with an https audio address; anything else opens the official page or player.
+  const bar = isHttps(audio) && (e.play === 'bar' || (e.play === undefined && e.opens !== 'official page'));
+  return {
+    id: str(e.id), from: e.from === 'library' ? 'library' : 'list', title, ragi: str(e.ragi), raga: RAGA_BY_ID.has(str(e.raga)) ? str(e.raga) : '',
+    via: (['owner', 'ang', 'title'] as const).find((v) => v === e.via) ?? '', source: str(e.source), credit: str(e.credit), url,
+    opens: bar ? 'in-app player' : 'official page', play: bar ? 'bar' : 'official',
+    ...(str(e.gurmukhi) ? { gurmukhi: str(e.gurmukhi) } : {}), ...(str(e.ragiGurmukhi) ? { ragiGurmukhi: str(e.ragiGurmukhi) } : {}),
+    ...(num(e.ang) ? { ang: num(e.ang) } : {}), ...(num(e.shabadId) ? { shabadId: num(e.shabadId) } : {}),
+    ...(bar ? { audio } : {}), ...(str(e.trackId) ? { trackId: str(e.trackId) } : {}), ...(str(e.album) ? { album: str(e.album) } : {}),
+    ...(bar && e.from === 'library' && str(e.trackId) && (e.karaoke === 'A' || e.karaoke === 'B') ? { karaoke: e.karaoke as 'A' | 'B' } : {}),
+  };
+}
+const cleanList = (v: unknown) => (Array.isArray(v) ? v : []).map(cleanEntry).filter((x): x is KirtanEntry => !!x);
+
 // The answer cleaned: unknown fields dropped, entries without a title or an https link left out.
 export function cleanPage(raw: unknown): KirtanPage | null {
   if (!raw || typeof raw !== 'object') return null;
   const r = raw as Record<string, unknown>;
-  const items: KirtanEntry[] = [];
-  for (const x of Array.isArray(r.items) ? r.items : []) {
-    if (!x || typeof x !== 'object') continue;
-    const e = x as Record<string, unknown>;
-    const url = str(e.url), title = str(e.title);
-    if (!title || !isHttps(url)) continue;
-    const audio = str(e.audio);
-    items.push({
-      id: str(e.id), from: e.from === 'library' ? 'library' : 'list', title, ragi: str(e.ragi), raga: RAGA_BY_ID.has(str(e.raga)) ? str(e.raga) : '',
-      via: (['owner', 'ang', 'title'] as const).find((v) => v === e.via) ?? '', source: str(e.source), credit: str(e.credit), url,
-      opens: e.opens === 'official page' ? 'official page' : 'in-app player',
-      ...(str(e.gurmukhi) ? { gurmukhi: str(e.gurmukhi) } : {}), ...(str(e.ragiGurmukhi) ? { ragiGurmukhi: str(e.ragiGurmukhi) } : {}),
-      ...(num(e.ang) ? { ang: num(e.ang) } : {}), ...(num(e.shabadId) ? { shabadId: num(e.shabadId) } : {}),
-      ...(isHttps(audio) ? { audio } : {}), ...(str(e.trackId) ? { trackId: str(e.trackId) } : {}), ...(str(e.album) ? { album: str(e.album) } : {}),
-      ...(e.from === 'library' && str(e.trackId) && (e.karaoke === 'A' || e.karaoke === 'B') ? { karaoke: e.karaoke as 'A' | 'B' } : {}),
-    });
-  }
   const counts = new Map((Array.isArray(r.ragas) ? r.ragas : []).map((x: any) => [str(x && x.id), Number(x && x.count) || 0]));
   const ragis = (Array.isArray(r.ragis) ? r.ragis : []).filter((x: any) => x && typeof x === 'object')
     .map((x: any) => ({ name: str(x.name), gurmukhi: str(x.gurmukhi), count: Number(x.count) || 0, ragas: Number(x.ragas) || 0 }));
+  const sources = (Array.isArray(r.sources) ? r.sources : []).filter((x: any) => x && typeof x === 'object' && str(x.name))
+    .map((x: any) => ({ name: str(x.name), count: Number(x.count) || 0 }));
+  const pl = (r.play && typeof r.play === 'object' ? r.play : {}) as Record<string, unknown>;
   return {
-    ragas: RAGAS.map((g) => ({ ...g, count: counts.get(g.id) ?? 0 })), unknownRaga: Number(r.unknownRaga) || 0, karaoke: Number(r.karaoke) || 0, ragis,
-    total: Number(r.total) || 0, offset: Number(r.offset) || 0, limit: Number(r.limit) || PAGE, items,
+    ragas: RAGAS.map((g) => ({ ...g, count: counts.get(g.id) ?? 0 })), unknownRaga: Number(r.unknownRaga) || 0, karaoke: Number(r.karaoke) || 0, ragis, sources,
+    play: { bar: Number(pl.bar) || 0, official: Number(pl.official) || 0, none: Number(pl.none) || 0 },
+    total: Number(r.total) || 0, offset: Number(r.offset) || 0, limit: Number(r.limit) || PAGE, items: cleanList(r.items), portals: cleanList(r.portals),
   };
 }
 
-// The address of one page: GET /api/kirtan-library?raga=&ragi=&q=&karaoke=1&offset=&limit=
-export function pageUrl(base: string, f: { raga?: string; ragi?: string; q?: string; karaoke?: boolean; offset?: number }, version = 0) {
+// The address of one page: GET /api/kirtan-library?raga=&ragi=&source=&q=&karaoke=1&offset=&limit=
+export function pageUrl(base: string, f: { raga?: string; ragi?: string; source?: string; q?: string; karaoke?: boolean; offset?: number }, version = 0) {
   const p = new URLSearchParams();
   if (f.raga) p.set('raga', f.raga);
   if (f.ragi) p.set('ragi', f.ragi);
+  if (f.source) p.set('source', f.source);
   if (f.karaoke) p.set('karaoke', '1');
   if (f.q && f.q.trim()) p.set('q', f.q.trim());
   if (f.offset) p.set('offset', String(f.offset));
@@ -221,12 +254,15 @@ export function entryDetail(e: KirtanEntry, lang: Lang) {
 }
 // What a tap does: a direct link the phone may stream (a Library track, or a stream the owner has written permission
 // for) plays in the app's player; everything else opens the source's own page in the browser.
-export const tapAction = (e: KirtanEntry): 'play' | 'open' => (e.opens === 'in-app player' && e.audio ? 'play' : 'open');
+export const tapAction = (e: KirtanEntry): 'play' | 'open' => (e.play === 'bar' && e.audio ? 'play' : 'open');
+// The words on an entry's button: Play (our own player bar) or Opens official player.
+export const buttonLabel = (e: KirtanEntry, lang: Lang) => (tapAction(e) === 'play' ? t(lang).play : t(lang).opensPlayer);
 
-// Karaoke: a Library track with kirtan line timings graded A or B. Its badge plays the track and opens the Library's
-// player card, where the existing karaoke view (src/library/KirtanLines.tsx) lights each line as it is sung.
+// Karaoke: a Library track with kirtan line timings graded A or B. Its badge plays the track and opens the karaoke
+// screen (app/kirtan-karaoke.tsx): the player card, where the existing karaoke view (src/library/KirtanLines.tsx) lights
+// each line as it is sung. It works while the Library screen (feat_library) is off.
 export const hasKaraoke = (e: KirtanEntry) => e.from === 'library' && !!e.trackId && !!e.audio && (e.karaoke === 'A' || e.karaoke === 'B');
-export const KARAOKE_ROUTE = '/library';
+export const KARAOKE_ROUTE = '/kirtan-karaoke';
 
 // The player's item for an entry that plays. The link is the source's own (streamed, never downloaded or stored).
 export function toPlayerItem(e: KirtanEntry) {
