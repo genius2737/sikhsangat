@@ -29,11 +29,12 @@ The TV app has its **own** lists, modes, timer and settings. Nothing is shared w
 
 ### The remote
 
-Only the remote is needed: arrows, OK, Back and the colour buttons. No mouse, touch or typing.
+Only the remote is needed: arrows, OK, Back and the colour buttons. No mouse, touch or typing (a pointer, mouse or tap also works).
 
 | Button | On the main screen | During a session |
 |---|---|---|
 | Arrows | move between buttons (a thick yellow ring shows where you are) | move between Pause and Stop |
+| OK pointer (Magic Remote) | point at a button and press OK | point at Pause or Stop and press OK |
 | OK | choose | press the focused button (Pause / Stop) |
 | Back | leave the app | stop |
 | Green | Start | pause or resume |
@@ -41,6 +42,17 @@ Only the remote is needed: arrows, OK, Back and the colour buttons. No mouse, to
 | Yellow | Refresh lists | |
 | Blue | Settings | |
 | Play / Pause / Stop | Play starts | pause, resume, stop |
+| Tab / Shift+Tab (a keyboard) | next / previous button, round and round | Pause, Stop |
+
+**How OK reaches a button.** TV browsers do not all say "OK" the same way, so every button (the warning's **OK, I understand**, every list, mode, speed and timer, Start, Settings, Pause, Stop) reacts to all of these, and one press counts once even if it arrives as several events:
+
+- a keydown for **Enter** (keyCode 13, which is the OK key on LG webOS and Samsung Tizen), **Space**, or a key named `Accept`, `Select` or `OK` with keyCode 0;
+- only a **keyup** or **keypress** for Enter, for a TV that sends no keydown (ignored in the first second after the page opens, so the key that opened `/tv` in the TV's browser cannot skip the warning by itself);
+- with the **LG Magic Remote** pointer on screen: pointing at a button focuses it, and OK sends a **click** (or pointerup), which presses it. A touch screen's tap (touchend) works too, and the browser's late "ghost" click after a tap is ignored.
+
+Every button has `tabindex="0"`; the warning's OK button also has `autofocus` and has the focus as soon as the page opens. The focus never leaves the screen's buttons: Tab goes round them, and if the focus drifts to the page (or the browser comes back from another app) it returns to the last button. The thick marigold ring always shows where it is.
+
+Before this fix the app listened only for key presses and cancelled mouse presses, so on an LG TV with the Magic Remote's pointer showing, OK on **OK, I understand** did nothing.
 
 The screen is kept awake during a session where the TV allows it: Samsung (`tizen.power`) and browsers with the Screen Wake Lock API. On LG webOS there is no web call for this; if your LG TV's screen saver starts during a long session, press any arrow key. If the TV switches to another app, the session pauses.
 
@@ -153,6 +165,6 @@ The script writes `config.xml` (app id `SgSaathiTV.Affirmations`, the remote key
 - `backend/tvsync.test.js`: the TV lists collection (dashboard, import, export, hidden lists, not sent to the phone), Send to TV (copy, replace, edit, plain text, limits, Gurbani left out, rate limit, deleting, admin counts, the 30-day expiry).
 - `tv/tests/logic.test.mjs`: the 3-a-second cap at every speed, soft fades, sound levels, no tones, Gurbani rules (same answers as the phone and the backend), no claims in any TV text, the built-in lists, settings, codes, keys, focus moves, plain ES5 scripts, no audio files or outside links.
 - `tv/tests/phone.test.mjs`: the phone's Send to TV.
-- `tv/tests/browser.test.mjs`: the app in headless Chromium at 1920x1080 (and 4K once) with keys only, against a real backend: the warning, focus, choosing, flashes over time, the cap even with a speed forced too fast, pause, stop (Back, red, Stop), Silent's question, settings, deleting, exit, offline use, and no console errors. Screenshots go to `C:\SGGS_Work\audit\after\` (`TV_SHOTS_DIR` to change; `TV_SKIP_BROWSER=1` skips this part).
+- `tv/tests/browser.test.mjs`: the app in headless Chromium at 1920x1080 (and 4K once) with keys only, against a real backend: the warning, focus, choosing, flashes over time, the cap even with a speed forced too fast, pause, stop (Back, red, Stop), Silent's question, settings, deleting, exit, offline use, and no console errors. It also opens `/tv` on fresh TVs and, with **Tab and Enter only** (no mouse), closes the warning and starts the affirmations; then presses the warning's OK with each other input (Space, keyCode 13 only, `Accept`, keyup only, keypress only, a click, a real mouse click, pointerup, touchend, a real tap), checking each counts exactly once, that a lone keyup right after loading does not skip the warning, that lost focus comes back, and that clicks work on Settings, Start and the lists. Screenshots go to `C:\SGGS_Work\audit\after\` (`TV_SHOTS_DIR` to change; `TV_SKIP_BROWSER=1` skips this part).
 
 **Tested only in a browser so far**: everything above ran in desktop Chromium. It has not yet been tried on a real LG or Samsung TV: the remote's key codes, Back leaving the app, the TV's speech voice, the background sound, keeping the screen awake, and the `.ipk` and `.wgt` installs all need a check on real TVs. The `.ipk` was built with the real LG CLI; the `.wgt` was built unsigned (no Tizen Studio here).

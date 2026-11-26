@@ -184,6 +184,11 @@ test('remote keys: LG webOS and Samsung Tizen codes, and a PC keyboard', () => {
   assert.deepEqual([37, 38, 39, 40, 13].map((k) => L.keyAction(k)), ['left', 'up', 'right', 'down', 'enter']);
   assert.deepEqual([415, 19, 413, 10252].map((k) => L.keyAction(k)), ['play', 'pause', 'stop', 'playpause']);
   assert.equal(L.keyAction(65, 'a'), null, 'letters do nothing: no typing on the TV');
+  // OK, however the TV browser names it: keyCode 13, Space, or keyCode 0 with only a name.
+  assert.deepEqual([[13], [32], [0, 'Enter'], [0, 'Accept'], [0, 'Select'], [0, 'OK'], [0, ' '], [0, 'Spacebar']].map((a) => L.keyAction(a[0], a[1])),
+    ['enter', 'enter', 'enter', 'enter', 'enter', 'enter', 'enter', 'enter']);
+  assert.equal(L.keyAction(9), 'tab'); assert.equal(L.keyAction(0, 'Tab'), 'tab');
+  assert.deepEqual(['Left', 'Up', 'Right', 'Down', 'Esc'].map((k) => L.keyAction(0, k)), ['left', 'up', 'right', 'down', 'back'], 'older key names');
 });
 
 test('arrow focus moves to the nearest item that way, and stays put at an edge', () => {

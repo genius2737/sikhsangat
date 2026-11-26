@@ -18,7 +18,7 @@
       <p>This app shows words that fade in and out on the screen, one after another, at no more than 3 a second.</p>
       <p>If you, or anyone watching, has had a seizure or is sensitive to flashing or moving images, please do not use it, and ask a doctor first.</p>
       <p>Stop at once if you feel unwell. Press <b>Back</b> or the <b>red</b> button at any time to stop.</p>
-      <div class="row"><button class="f btn primary" data-act="warnOk">OK, I understand</button></div>
+      <div class="row"><button type="button" tabindex="0" autofocus class="f btn primary" data-act="warnOk" id="warnOk">OK, I understand</button></div>
     </div>
   </section>
 
@@ -47,9 +47,9 @@
         <div id="timerBox" class="row wrap"></div>
       </div>
       <div class="col side">
-        <button class="f btn primary big" data-act="start" id="startBtn"><span class="key green"></span>Start</button>
-        <button class="f btn" data-act="refresh"><span class="key yellow"></span>Refresh lists</button>
-        <button class="f btn" data-act="settings"><span class="key blue"></span>Settings</button>
+        <button type="button" tabindex="0" class="f btn primary big" data-act="start" id="startBtn"><span class="key green"></span>Start</button>
+        <button type="button" tabindex="0" class="f btn" data-act="refresh"><span class="key yellow"></span>Refresh lists</button>
+        <button type="button" tabindex="0" class="f btn" data-act="settings"><span class="key blue"></span>Settings</button>
         <p class="status" id="status" aria-live="polite"></p>
       </div>
     </div>
@@ -63,8 +63,8 @@
       <p>Silent shows the words and reads them in ordinary speech at a very low volume, under a soft background sound.</p>
       <p>There are no hidden, ultrasonic or special tones. It is not a treatment and makes no health claims. Turn your TV volume down first.</p>
       <div class="row">
-        <button class="f btn primary" data-act="silentYes">Use Silent</button>
-        <button class="f btn" data-act="silentNo">Cancel</button>
+        <button type="button" tabindex="0" class="f btn primary" data-act="silentYes">Use Silent</button>
+        <button type="button" tabindex="0" class="f btn" data-act="silentNo">Cancel</button>
       </div>
     </div>
   </section>
@@ -77,11 +77,11 @@
       <p class="small" id="apiHelp"></p>
       <p><b>TV code:</b> <span id="codeShown"></span></p>
       <div class="stack">
-        <button class="f btn" data-act="apiReset" id="apiResetBtn">Use the address this app was built with</button>
-        <button class="f btn" data-act="deleteMine" id="deleteBtn">Delete this TV's lists from the server</button>
-        <button class="f btn" data-act="newCode" id="newCodeBtn">Get a new TV code</button>
-        <button class="f btn" data-act="showWarning">Show the flashing warning again</button>
-        <button class="f btn primary" data-act="closeSettings">Done</button>
+        <button type="button" tabindex="0" class="f btn" data-act="apiReset" id="apiResetBtn">Use the address this app was built with</button>
+        <button type="button" tabindex="0" class="f btn" data-act="deleteMine" id="deleteBtn">Delete this TV's lists from the server</button>
+        <button type="button" tabindex="0" class="f btn" data-act="newCode" id="newCodeBtn">Get a new TV code</button>
+        <button type="button" tabindex="0" class="f btn" data-act="showWarning">Show the flashing warning again</button>
+        <button type="button" tabindex="0" class="f btn primary" data-act="closeSettings">Done</button>
       </div>
       <p class="status" id="setStatus" aria-live="polite"></p>
     </div>
@@ -91,15 +91,15 @@
   <section id="session" class="screen" hidden>
     <div id="stage"><div id="word" aria-live="off"></div><div id="paused" hidden>Paused</div></div>
     <div id="bar">
-      <button class="f btn" data-act="pause" id="pauseBtn">Pause</button>
-      <button class="f btn stop" data-act="stop" id="stopBtn"><span class="key red"></span>Stop</button>
+      <button type="button" tabindex="0" class="f btn" data-act="pause" id="pauseBtn">Pause</button>
+      <button type="button" tabindex="0" class="f btn stop" data-act="stop" id="stopBtn"><span class="key red"></span>Stop</button>
       <div class="barinfo"><span id="barList"></span> · <span id="barMode"></span> · <span id="left"></span> left</div>
       <div class="barnote" id="soundNote"></div>
     </div>
   </section>
 
   <section id="done" class="screen dialog" hidden>
-    <div class="card"><h1>Session finished</h1><p id="doneText">Well done.</p><div class="row"><button class="f btn primary" data-act="home">OK</button></div></div>
+    <div class="card"><h1>Session finished</h1><p id="doneText">Well done.</p><div class="row"><button type="button" tabindex="0" class="f btn primary" data-act="home">OK</button></div></div>
   </section>
 
   <div id="toast" role="status" aria-live="polite" hidden></div>

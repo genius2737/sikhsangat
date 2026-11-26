@@ -213,10 +213,14 @@
     37: 'left', 38: 'up', 39: 'right', 40: 'down', 13: 'enter',
     461: 'back', 10009: 'back', 8: 'back', 27: 'back',
     403: 'red', 404: 'green', 405: 'yellow', 406: 'blue',
-    415: 'play', 19: 'pause', 413: 'stop', 10252: 'playpause', 179: 'playpause', 32: 'enter'
+    415: 'play', 19: 'pause', 413: 'stop', 10252: 'playpause', 179: 'playpause', 32: 'enter', 9: 'tab'
   };
+  // OK on an LG or Samsung remote is keyCode 13 ("Enter"); some TV browsers name it Accept, Select or OK instead,
+  // or send keyCode 0 with only a name. Space presses the focused button too.
   var KEY_NAMES = {
     ArrowLeft: 'left', ArrowUp: 'up', ArrowRight: 'right', ArrowDown: 'down', Enter: 'enter', Escape: 'back', Backspace: 'back',
+    Accept: 'enter', Select: 'enter', OK: 'enter', ' ': 'enter', Spacebar: 'enter', Tab: 'tab',
+    Left: 'left', Up: 'up', Right: 'right', Down: 'down', Esc: 'back',
     GoBack: 'back', BrowserBack: 'back', ColorF0Red: 'red', ColorF1Green: 'green', ColorF2Yellow: 'yellow', ColorF3Blue: 'blue',
     MediaPlay: 'play', MediaPause: 'pause', MediaStop: 'stop', MediaPlayPause: 'playpause'
   };

@@ -1,4 +1,4 @@
-// Sangat Saathi TV: the page. Remote control only (arrows, OK, Back, colour keys); no mouse, touch or typing.
+// Sangat Saathi TV: the page. Made for the remote (arrows, OK, Back, colour keys); a pointer, mouse or tap also presses buttons. No typing.
 // Plain ES5 for older LG webOS and Samsung Tizen browsers. Pure rules live in logic.js (TVLogic).
 (function () {
   'use strict';
@@ -57,13 +57,33 @@
     return null;
   }
   function setFocus(el) {
-    if (focused && focused.classList) focused.classList.remove('focus');
+    if (focused && focused !== el && focused.classList) focused.classList.remove('focus');
     focused = el;
     if (!el) return;
     el.classList.add('focus');
-    try { el.focus(); } catch (e) { /* older browsers */ }
+    if (document.activeElement !== el) { try { el.focus(); } catch (e) { /* older browsers */ } }
     keepInView(el);
     if (screen === 'home') modeAbout();
+  }
+  // The button a press is for: the one the browser has focused if it is on this screen, else the one we marked.
+  function onScreen(el) {
+    if (!el || !screen || el.disabled || el.offsetParent === null) return false;
+    return !!(el.classList && el.classList.contains('f') && $(screen).contains(el));
+  }
+  function target() {
+    var a = document.activeElement;
+    if (onScreen(a)) { if (a !== focused) setFocus(a); return a; }
+    return onScreen(focused) ? focused : null;
+  }
+  function buttonOf(node) {
+    while (node && node !== document) { if (node.classList && node.classList.contains('f')) return node; node = node.parentNode; }
+    return null;
+  }
+  // Focus never leaves the screen's buttons (a TV has nowhere else to put it): put it back if it drifts away.
+  function keepFocus() {
+    if (!screen || onScreen(document.activeElement)) return;
+    var el = onScreen(focused) ? focused : focusables()[0];
+    if (el) { try { el.focus(); } catch (e) { /* ignore */ } setFocus(el); }
   }
   // The list column scrolls by itself so the focused list is always on screen.
   function keepInView(el) {
@@ -83,6 +103,13 @@
     var n = L.pickNext(rects, i, dir);
     if (n !== i && n >= 0) setFocus(all[n]);
   }
+  // Tab and Shift+Tab go round this screen's buttons in order, so the focus can never fall off the page.
+  function tabMove(back) {
+    var all = focusables();
+    if (!all.length) return;
+    var i = all.indexOf(target());
+    setFocus(all[i < 0 ? 0 : (i + (back ? all.length - 1 : 1)) % all.length]);
+  }
 
   var toastTimer = null;
   function toast(text) {
@@ -94,7 +121,7 @@
 
   // ---------- home ----------
   function button(act, html, selected, extraClass) {
-    return '<button class="f btn' + (selected ? ' sel' : '') + (extraClass ? ' ' + extraClass : '') + '" data-act="' + esc(act) + '">' + html + '</button>';
+    return '<button type="button" tabindex="0" class="f btn' + (selected ? ' sel' : '') + (extraClass ? ' ' + extraClass : '') + '" data-act="' + esc(act) + '">' + html + '</button>';
   }
   function renderHome() {
     var keep = focused && focused.getAttribute('data-act');
@@ -423,10 +450,58 @@
   }
 
   // ---------- the remote ----------
+  // Pressing a button. TV browsers say "OK" in different ways: a keydown (Enter, keyCode 13, the webOS OK key, Space),
+  // sometimes only a keyup or keypress, and with the LG Magic Remote's pointer on screen a click, pointerup or touchend.
+  // Every one of them comes here; one physical press that arrives as several events presses the button once.
+  var loadedAt = now();
+  var lastKey = { el: null, t: -1e9 }, lastPoint = { el: null, t: -1e9, how: '' }, downOn = null;
+  function press(el, how) {
+    if (!onScreen(el)) return false;
+    var t = now();
+    if (how === 'key') lastKey = { el: el, t: t };
+    else {
+      // A click that follows a key press on the same button (some TVs send both) is the same press. So is the
+      // browser's own click after a pointerup, touchend or keyup we already acted on: if that press changed the
+      // screen, the late click would land on whatever is there now. Two separate clicks are always two presses.
+      if ((lastKey.el === el && t - lastKey.t < 500) || (lastPoint.how !== 'click' && t - lastPoint.t < 600)) return false;
+      lastPoint = { el: el, t: t, how: how };
+    }
+    if (el !== focused || document.activeElement !== el) setFocus(el);
+    window.__tv.presses.push(how);
+    if (window.__tv.presses.length > 50) window.__tv.presses.shift();
+    act(el.getAttribute('data-act'));
+    return true;
+  }
+
+  // OK as a key: keydown presses at once. If a TV sends no keydown for OK, its keypress or keyup presses instead
+  // (only once per press, and never in the first second after the page opens, so the key that opened /tv in the
+  // browser cannot skip the warning by itself).
+  var enterDown = false;
+  function enterFallback(e, phase) {
+    if (L.keyAction(e.keyCode || e.which, e.key) !== 'enter') return;
+    if (e.preventDefault) e.preventDefault();
+    var was = enterDown;
+    if (phase === 'keypress') { enterDown = true; } else enterDown = false;
+    if (was || now() - loadedAt < 1000) return;
+    var el = target();
+    if (screen === 'session') undim();
+    if (el) press(el, phase);
+  }
+  document.addEventListener('keypress', function (e) { enterFallback(e, 'keypress'); }, true);
+  document.addEventListener('keyup', function (e) { enterFallback(e, 'keyup'); }, true);
+
   function onKey(e) {
-    var k = L.keyAction(e.keyCode, e.key);
+    var k = L.keyAction(e.keyCode || e.which, e.key);
     if (!k) return;
     if (e.preventDefault) e.preventDefault();
+    if (k === 'enter') {
+      enterDown = true;
+      if (screen === 'session') undim();
+      var el = target();
+      if (el) press(el, 'key');
+      return;
+    }
+    if (k === 'tab') { if (screen === 'session') undim(); return tabMove(!!e.shiftKey); }
     if (screen === 'session') {
       undim();
       // Stop is always one press away: Back, red or Stop.
@@ -434,15 +509,13 @@
       if (k === 'green' || k === 'playpause') return setPaused(!sess.paused);
       if (k === 'pause') return setPaused(true);
       if (k === 'play') return setPaused(false);
-      if (k === 'left' || k === 'right') return move(k);
-      if (k === 'enter' && focused) return act(focused.getAttribute('data-act'));
+      if (k === 'up' || k === 'down' || k === 'left' || k === 'right') return move(k);
       return;
     }
     if (k === 'back') {
       if (screen === 'home' || screen === 'warn') return exitApp();
       return goHome(screen === 'settings' ? 'settings' : screen === 'silent' ? 'mode:flash' : 'start');
     }
-    if (k === 'enter') { if (focused) act(focused.getAttribute('data-act')); return; }
     if (k === 'up' || k === 'down' || k === 'left' || k === 'right') return move(k);
     if (screen !== 'home') return;
     if (k === 'green' || k === 'play' || k === 'playpause') return startSession();
@@ -450,8 +523,30 @@
     if (k === 'blue') return openSettings();
   }
   document.addEventListener('keydown', onKey, true);
-  // The remote's pointer (LG Magic Remote) is not needed; mouse clicks are ignored so focus stays with the keys.
-  document.addEventListener('mousedown', function (e) { if (e.preventDefault) e.preventDefault(); }, true);
+
+  // The pointer (LG Magic Remote), a mouse or a touch screen: pointing at a button focuses it, and OK / a click /
+  // a tap presses it. mousedown is cancelled so a press on the background never takes the focus off the buttons.
+  function pointDown(e) { downOn = buttonOf(e.target); if (screen === 'session') undim(); }
+  function pointUp(how) {
+    return function (e) {
+      var el = buttonOf(e.target);
+      // pointerup and touchend count only for a press that started on this page, on the same button.
+      if (how !== 'click' && (!el || el !== downOn)) return;
+      if (how !== 'click') downOn = null;
+      if (el && press(el, how) && how === 'touchend' && e.preventDefault && e.cancelable) e.preventDefault();
+    };
+  }
+  document.addEventListener('mousedown', function (e) { pointDown(e); if (e.preventDefault) e.preventDefault(); }, true);
+  document.addEventListener('pointerdown', pointDown, true);
+  document.addEventListener('touchstart', pointDown, true);
+  document.addEventListener('pointerup', pointUp('pointerup'), true);
+  document.addEventListener('touchend', pointUp('touchend'), true);
+  document.addEventListener('click', pointUp('click'), true);
+  document.addEventListener('mouseover', function (e) { var el = buttonOf(e.target); if (onScreen(el) && el !== focused) setFocus(el); }, true);
+  // Keep the focus on the screen's buttons: if it drifts to the page itself (or the browser comes back), put it back.
+  document.addEventListener('focusin', function (e) { var el = buttonOf(e.target); if (onScreen(el) && el !== focused) setFocus(el); }, true);
+  document.addEventListener('focusout', function () { setTimeout(keepFocus, 0); }, true);
+  window.addEventListener('focus', function () { setTimeout(keepFocus, 0); });
 
   // Samsung TVs only send the colour and media keys to apps that ask for them.
   try {
@@ -463,7 +558,7 @@
   } catch (e) { /* not Tizen */ }
 
   // A small window for the tests (what is on screen, the flash times); it changes nothing.
-  window.__tv = { screen: '', flashes: [], paused: false, sound: null, exitRequested: false, code: S.code, settings: function () { return JSON.parse(JSON.stringify(S)); } };
+  window.__tv = { screen: '', flashes: [], presses: [], paused: false, sound: null, exitRequested: false, code: S.code, settings: function () { return JSON.parse(JSON.stringify(S)); } };
 
   if (S.warned) { goHome(); refresh(false); } else { renderHome(); show('warn', 'warnOk'); }
 })();

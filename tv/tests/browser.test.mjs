@@ -251,6 +251,100 @@ const ok = (c, msg) => { count++; if (!c) { console.error('FAIL:', msg); fail = 
     await page.keyboard.press('Escape');
     ok(await tv(() => window.__tv.exitRequested) === true, 'Back on the home screen asks to exit the app');
 
+    // ---------- the warning's OK button, with every input a TV browser sends (each on a fresh TV) ----------
+    // Tab and Enter only, no mouse, on /tv exactly as typed into the TV's browser.
+    async function freshTv(name, opts = {}) {
+      const c = await browser.newContext({ viewport: { width: 1920, height: 1080 }, ...opts });
+      const p = await c.newPage();
+      p.on('pageerror', (e) => errors.push(`[${name}] ${e.message}`));
+      p.on('console', (m) => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) errors.push(`[${name}] ${m.text()}`); });
+      // Opened as /tv (no ending slash), the browser asks for style.css and js/ at the site root once before the page
+      // moves itself to /tv/; those 404s are expected. Any other failed request is an error.
+      let early = true; p.on('framenavigated', (f) => { if (f === p.mainFrame() && /\/tv\/$/.test(new URL(f.url()).pathname)) early = false; });
+      p.on('response', (r) => { if (r.status() >= 400 && !(early && /^\/(style\.css|js\/|data\/)/.test(new URL(r.url()).pathname))) errors.push(`[${name}] ${r.status()} ${r.url()}`); });
+      await p.goto(`${web.base}/tv`);
+      await p.waitForFunction(() => window.__tv && window.__tv.screen === 'warn');
+      return { c, p, scr: () => p.evaluate(() => window.__tv.screen), act: () => p.evaluate(() => (document.activeElement && document.activeElement.getAttribute('data-act')) || '') };
+    }
+    {
+      const t = await freshTv('tab-enter');
+      ok(await t.p.evaluate(() => { const b = document.querySelector('[data-act="warnOk"]'); return b.tabIndex === 0 && b.hasAttribute('autofocus') && document.activeElement === b; }),
+        'the warning\'s OK button has tabindex 0 and autofocus, and holds the focus when the page opens');
+      ok(/Before you start/.test(await t.p.textContent('#warn')) && /seizure/.test(await t.p.textContent('#warn')) && /red/.test(await t.p.textContent('#warn')), 'the safety warning text is all there');
+      for (let i = 0; i < 3; i++) await t.p.keyboard.press('Tab');
+      await t.p.keyboard.press('Shift+Tab');
+      ok(await t.scr() === 'warn' && await t.act() === 'warnOk', 'Tab and Shift+Tab keep the focus on OK (it never leaves the page)');
+      await wait(200);
+      ok(/242, 177, 52/.test(await t.p.evaluate(() => getComputedStyle(document.activeElement).boxShadow)), 'the focus ring on OK is visible after Tab');
+      await t.p.keyboard.press('Enter');
+      ok(await t.scr() === 'home' && await t.act() === 'start', 'Tab then Enter closes the warning and opens the affirmation screen, with Start focused');
+      // Then Tab round the home screen to Start and Enter: the affirmation session starts, still without a mouse.
+      for (let i = 0; i < 60 && (await t.act()) !== 'start'; i++) await t.p.keyboard.press('Tab');
+      await t.p.keyboard.press('Tab');
+      ok(await t.act() !== 'start', 'Tab moves the focus on the home screen');
+      for (let i = 0; i < 60 && (await t.act()) !== 'start'; i++) await t.p.keyboard.press('Tab');
+      await t.p.keyboard.press('Enter');
+      ok(await t.scr() === 'session' && await t.act() === 'pause', 'Tab to Start and Enter starts the affirmations');
+      await t.p.keyboard.press('Tab');
+      ok(await t.act() === 'stop', 'Tab reaches Stop during a session');
+      await t.p.keyboard.press('Enter');
+      ok(await t.scr() === 'home', 'Enter on Stop stops the session');
+      await t.p.screenshot({ path: join(SHOTS, 'tv-11-tab-enter-home.png') });
+      await t.c.close();
+    }
+    // Every other way OK can arrive. send: what the TV sends, run in the page after it opened.
+    const sends = [
+      ['Space', (p) => p.keyboard.press('Space')],
+      ['the webOS OK key as keyCode 13 only (no key name)', (p) => p.evaluate(() => { const e = new KeyboardEvent('keydown', { bubbles: true, cancelable: true }); Object.defineProperty(e, 'keyCode', { get: () => 13 }); document.activeElement.dispatchEvent(e); })],
+      ['keyCode 0 with the key named Accept', (p) => p.evaluate(() => document.activeElement.dispatchEvent(new KeyboardEvent('keydown', { key: 'Accept', bubbles: true, cancelable: true })))],
+      ['only a keyup for Enter (no keydown)', async (p) => { await wait(1100); await p.evaluate(() => document.activeElement.dispatchEvent(new KeyboardEvent('keyup', { key: 'Enter', keyCode: 13, bubbles: true, cancelable: true }))); }],
+      ['only a keypress for Enter (no keydown)', async (p) => { await wait(1100); await p.evaluate(() => document.activeElement.dispatchEvent(new KeyboardEvent('keypress', { key: 'Enter', keyCode: 13, charCode: 13, bubbles: true, cancelable: true }))); }],
+      ['a click only (the Magic Remote pointer)', (p) => p.evaluate(() => document.querySelector('[data-act="warnOk"]').dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true })))],
+      ['a real mouse click', (p) => p.click('[data-act="warnOk"]')],
+      ['pointerdown then pointerup only', (p) => p.evaluate(() => { const b = document.querySelector('[data-act="warnOk"]'); for (const t of ['pointerdown', 'pointerup']) b.dispatchEvent(new PointerEvent(t, { bubbles: true, cancelable: true })); })],
+      ['touchstart then touchend only', (p) => p.evaluate(() => { const b = document.querySelector('[data-act="warnOk"]'); for (const t of ['touchstart', 'touchend']) b.dispatchEvent(new Event(t, { bubbles: true, cancelable: true })); })],
+      ['a tap on a touch screen', (p) => p.tap('[data-act="warnOk"]'), { hasTouch: true }]
+    ];
+    for (const [name, send, opts] of sends) {
+      const t = await freshTv(name, opts);
+      await send(t.p);
+      await wait(100);
+      const presses = await t.p.evaluate(() => window.__tv.presses.length);
+      ok(await t.scr() === 'home' && presses === 1, `OK on the warning works with ${name} (pressed ${presses} time${presses === 1 ? '' : 's'})`);
+      await t.c.close();
+    }
+    {
+      // The key that opened /tv in the browser must not skip the warning: a lone keyup straight after loading is ignored.
+      const t = await freshTv('early-keyup');
+      await t.p.evaluate(() => document.activeElement.dispatchEvent(new KeyboardEvent('keyup', { key: 'Enter', keyCode: 13, bubbles: true, cancelable: true })));
+      ok(await t.scr() === 'warn', 'a lone Enter keyup in the first second (the key that opened the page) does not skip the warning');
+      // Focus that drifts to the page body comes back to OK.
+      await t.p.evaluate(() => document.activeElement.blur());
+      await wait(100);
+      ok(await t.act() === 'warnOk', 'if the focus is lost, it comes back to OK');
+      // Back on the warning still leaves (no way round the warning), and the red button stops a session later on.
+      await t.p.keyboard.press('Escape');
+      ok(await t.p.evaluate(() => window.__tv.exitRequested) === true && await t.scr() === 'warn', 'Back on the warning asks to leave, never skips it');
+      await t.c.close();
+    }
+    {
+      // Every button on every screen reacts to a click as well as Enter, and Enter + its echo click is one press.
+      const t = await freshTv('all-screens');
+      await t.p.keyboard.press('Enter');
+      await t.p.evaluate(() => document.querySelector('[data-act="settings"]').dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true })));
+      ok(await t.scr() === 'settings', 'a click on Settings opens Settings');
+      await t.p.evaluate(() => { const e = new KeyboardEvent('keydown', { key: 'Enter', keyCode: 13, bubbles: true, cancelable: true }); const b = document.querySelector('[data-act="deleteMine"]'); b.focus(); b.dispatchEvent(e); b.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true })); });
+      ok(/again/.test(await t.p.textContent('#deleteBtn')), 'Enter followed by the browser\'s own click on the same button counts once (Delete still asks for a second OK)');
+      await t.p.keyboard.press('Escape');
+      await t.p.evaluate(() => document.querySelector('[data-act="start"]').dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true })));
+      ok(await t.scr() === 'session', 'a click on Start starts a session');
+      await t.p.evaluate(() => { const e = new KeyboardEvent('keydown', { bubbles: true, cancelable: true }); Object.defineProperty(e, 'keyCode', { get: () => 403 }); document.dispatchEvent(e); });
+      ok(await t.scr() === 'home', 'the red button still stops a session at once');
+      const listOk = await t.p.evaluate(() => { const b = document.querySelectorAll('#listBox .f')[1]; if (!b) return false; b.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true })); return document.querySelectorAll('#listBox .f')[1].classList.contains('sel'); });
+      ok(listOk, 'a click on a list item chooses it');
+      await t.c.close();
+    }
+
     // ---------- offline: the backend is gone, the TV keeps working ----------
     await send(['Offline line one', 'Offline line two']).catch(() => null);
     await remote(405);
