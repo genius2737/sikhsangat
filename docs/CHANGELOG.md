@@ -1,5 +1,23 @@
 # Changelog
 
+## TV: Run continuously, start with the TV, screen care (`feature/tv-continuous`)
+
+The owner wants the TV affirmations to run all day, from the moment the TV or set-top box turns on, without harming the
+TV. Built on the TV subtle mode (#84). Notes: docs/TV.md, Running all day.
+
+- **Run continuously** (a Timer choice): never stops by itself; keeps the screen awake (Samsung `tizen.power`, the
+  Screen Wake Lock, asked again when the TV lets it go; Android TV's keep-screen-on); carries on by itself after a
+  reload, a crash or a power-on; plays without the network and picks up edited lists; a watchdog restarts the words if
+  a timer is lost. Back, red and Stop always stop it.
+- **Start when the TV turns on** (Android TV app): a boot receiver, on by default with no prompt, after the app has been
+  opened once; a plain note with the Display over other apps steps; the app reports whether the last power-on started
+  it, was blocked, or was never announced by the box (some Jio and Android TV boxes block it). LG and Samsung steps in
+  docs/TV.md, not promised. If the WebView's renderer crashes, the app rebuilds its screen.
+- **Screen care**: black session screen (OLED safe); the words cover the whole screen in 20 places; the bar disappears
+  after 10 seconds; "Paused" and the sleep note move. **Sleep timer** (Off, 1, 2, 4, 8 hours) and **gentle dim at
+  night** (half as visible 22:00 to 06:00, eased). Safety rules unchanged.
+- **Soak test** (`npm run test:tv-soak`): 24 hours in compressed time plus real time, memory, nodes, listeners and CPU.
+- Tests: the subtle-mode tests brought up to date, continuous mode in the logic, browser and Android bridge tests.
 ## TV subtle mode: small, faint words, your own lists, Quiet voice (`feature/tv-subtle-mode`)
 
 The words on the TV were far too big. The TV app (LG, Samsung, a TV's browser at `/tv`, and the Android TV app) now uses

@@ -64,15 +64,28 @@ p { font-size: 1.25rem; line-height: 1.5; margin: 0.7rem 0; }
 #warn { display: flex; align-items: center; justify-content: center; }
 .warncard { border: 0.2rem solid #F2B134; }
 
-/* Session: one word at a time, softly faded, on dark blue (not black), in cream (not white). */
-#session { padding: 0; background: #12303F; }
+/* Session: one word at a time, softly faded, in cream (never pure white), on black: an OLED TV's pixels are off on
+   black, so nearly the whole screen rests, and the words move all over it (screen care for running all day). */
+#session { padding: 0; background: #000000; }
 /* Subtle: small (about 3.5% of the screen height, set by the page), faint, and in a new place for every word. */
 #stage { position: absolute; left: 0; top: 0; right: 0; bottom: 0; overflow: hidden; }
 #word { position: absolute; left: 30%; top: 42%; width: 40vw; -webkit-transform: translateY(-50%); transform: translateY(-50%);
   font-family: 'Fraunces', serif; font-weight: 600; color: #F5EFE4; text-align: center; line-height: 1.25; opacity: 0; font-size: 3.5vh; }
-#paused { position: absolute; left: 0; right: 0; top: 40%; text-align: center; font-size: 2.6rem; color: #F2B134; font-family: 'Fraunces', serif; }
+/* "Paused" is faint and moves to a new place every 20 seconds (set by the page). */
+#paused { position: absolute; left: 33vw; width: 34vw; top: 40%; -webkit-transform: translateY(-50%); transform: translateY(-50%); text-align: center;
+  font-size: 2.2rem; color: #F2B134; opacity: 0.5; font-family: 'Fraunces', serif; }
 #bar { position: absolute; left: 4rem; right: 4rem; bottom: 2rem; display: flex; align-items: center; flex-wrap: wrap; transition: opacity 600ms ease; }
 #bar.dim { opacity: 0.45; }
+/* After 10 seconds the bar is gone (any key brings it back): no fixed buttons stay lit for hours. */
+#bar.gone { opacity: 0; }
+/* The sleep timer ended: black, with a small faint note that moves every minute. */
+#slept { padding: 0; background: #000000; }
+#sleptNote { position: absolute; left: 33vw; width: 34vw; top: 45%; -webkit-transform: translateY(-50%); transform: translateY(-50%); text-align: center; opacity: 0.5; }
+#sleptNote .btn { text-align: center; }
+.card.setcard { max-width: 76rem; width: 76rem; padding: 1.4rem 2rem; }
+.setcard p { margin: 0.45rem 0; }
+.setcard .stack .btn { margin-bottom: 0.45rem; }
+#sleepBox .btn { margin-bottom: 0.45rem; }
 .barinfo { font-size: 1.2rem; color: #C3CED3; margin-left: 1rem; }
 .barnote { width: 100%; font-size: 1.05rem; color: #F2C94C; min-height: 1.4rem; }
 

@@ -10,7 +10,9 @@ import android.os.Bundle;
 import android.view.KeyEvent;
 import android.view.View;
 import android.view.WindowManager;
+import android.os.SystemClock;
 import android.webkit.JavascriptInterface;
+import android.webkit.RenderProcessGoneDetail;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
@@ -103,11 +105,14 @@ public class MainActivity extends Activity {
         web.setWebViewClient(new Client());
         setContentView(web);
 
-        String url = START_URL;
-        if (testApi != null) url += "?api=" + Uri.encode(testApi);
-        web.loadUrl(url);
+        boolean fromBoot = getIntent() != null && getIntent().getBooleanExtra(AutoStart.EXTRA_BOOT, false);
+        AutoStart.noteOpen(this, fromBoot);
+        startUrl = START_URL + "?" + (fromBoot ? "boot=1" : "open=1") + (testApi != null ? "&api=" + Uri.encode(testApi) : "");
+        web.loadUrl(startUrl);
         web.requestFocus();
     }
+
+    private String startUrl = START_URL;
 
     // ---------- the remote ----------
 
@@ -196,6 +201,20 @@ public class MainActivity extends Activity {
         public void overlayStop() {
             runOnUiThread(Overlay::stop);
         }
+
+        // Start when the TV turns on (BootReceiver, AutoStart): ON by default, never a prompt.
+
+        /** {"on":true,"overlay":"allowed|ask|unsupported","last":"started|blocked|noBroadcast|none"} */
+        @JavascriptInterface
+        public String autoStart() {
+            String s = onMain(() -> AutoStart.json(MainActivity.this, AutoStart.overlay(MainActivity.this), SystemClock.elapsedRealtime()));
+            return s != null ? s : "{}";
+        }
+
+        @JavascriptInterface
+        public void setAutoStart(boolean on) {
+            AutoStart.set(MainActivity.this, on);
+        }
     }
 
     /** Runs on the main thread and waits (at most 3 s) for the answer; the page's bridge calls come on another thread. */
@@ -222,6 +241,21 @@ public class MainActivity extends Activity {
             String origin = originOf(u.toString());
             if (origin != null && allowedOrigins.contains(origin)) return null; // the backend: let the WebView fetch it
             return blocked();
+        }
+
+        /**
+         * The page's renderer crashed or was killed to free memory: build the screen again instead of letting the app
+         * die. The page then carries on its continuous session by itself (it saves it as it starts).
+         */
+        @android.annotation.TargetApi(26) // Android calls this from 8.0 on; older TVs simply restart the app
+        @Override
+        public boolean onRenderProcessGone(WebView view, RenderProcessGoneDetail detail) {
+            if (view == web) {
+                web = null;
+                try { setContentView(new View(MainActivity.this)); view.destroy(); } catch (RuntimeException e) { /* already gone */ }
+                runOnUiThread(MainActivity.this::recreate);
+            }
+            return true;
         }
 
         @Override

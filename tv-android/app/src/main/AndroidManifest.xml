@@ -1,11 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Sangat Saathi TV for Android TV / Google TV. Permissions: INTERNET (for the TV code lists from the configured
-     backend) and SYSTEM_ALERT_WINDOW, used only by the EXPERIMENTAL "over other apps" mode, which is off until the
-     person starts it and which the person must also allow in the TV's settings. No ads, no analytics. -->
+     backend), RECEIVE_BOOT_COMPLETED (Start when the TV turns on: a normal permission, granted at install, no prompt;
+     it can be turned off in the app's Settings) and SYSTEM_ALERT_WINDOW, used by the EXPERIMENTAL "over other apps"
+     mode and, on many TVs, needed to open by itself at power-on; only the person can allow it, in the TV's settings.
+     No ads, no analytics. -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
 
     <!-- To check whether this TV has a "Display over other apps" screen at all (Android 11+ package visibility). -->
@@ -42,5 +45,17 @@
                 <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <!-- Start when the TV turns on (BootReceiver.java). Android only sends this to an app that has been opened once. -->
+        <receiver
+            android:name=".BootReceiver"
+            android:enabled="true"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.QUICKBOOT_POWERON" />
+                <action android:name="com.htc.intent.action.QUICKBOOT_POWERON" />
+            </intent-filter>
+        </receiver>
     </application>
 </manifest>

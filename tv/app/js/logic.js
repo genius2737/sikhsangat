@@ -46,7 +46,14 @@
   var MAX_OWN_LISTS = 20;
   var CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
   var CODE_RE = /^[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{6}$/;
-  var DEFAULTS = { mode: 'silent', speed: 'normal', minutes: 10, size: 3.5, vis: 0.25, voice: 0.05, tone: false };
+  var DEFAULTS = { mode: 'silent', speed: 'normal', minutes: 10, size: 3.5, vis: 0.25, voice: 0.05, tone: false,
+    continuous: false, sleepHours: 0, nightDim: false };
+  // Running all day: an optional sleep timer (hours; 0 = Off) and a gentle dim at night.
+  var SLEEP_HOURS = [0, 1, 2, 4, 8];
+  var NIGHT_FACTOR = 0.5;   // how much fainter the words are in the middle of the night
+  var MIN_VIS = 0.05;       // the dim never makes words fainter than this
+  // How often a continuous session checks for new lists (the words never wait for the network).
+  var REFRESH_EVERY_MS = 6 * 3600000;
 
   function clamp(v, lo, hi) { return Math.min(hi, Math.max(lo, v)); }
   function has(arr, v) { for (var i = 0; i < arr.length; i++) if (arr[i] === v) return true; return false; }
@@ -228,8 +235,48 @@
       serverLists: cleanLists(p.serverLists),
       phoneLists: cleanLists(p.phoneLists),
       ownLists: cleanOwnLists(p.ownLists),
-      listsAt: typeof p.listsAt === 'number' && p.listsAt > 0 ? p.listsAt : 0
+      listsAt: typeof p.listsAt === 'number' && p.listsAt > 0 ? p.listsAt : 0,
+      continuous: p.continuous === true,
+      sleepHours: has(SLEEP_HOURS, p.sleepHours) ? p.sleepHours : DEFAULTS.sleepHours,
+      nightDim: p.nightDim === true,
+      running: cleanRunning(p.running)
     };
+  }
+  // A continuous session that was playing when the page closed (a reload, a crash, the TV turned off), so it can
+  // carry on: which list, and when its sleep timer ends (0 = no sleep timer). Anything else is "not running".
+  function cleanRunning(v) {
+    if (!v || typeof v !== 'object' || typeof v.listKey !== 'string') return null;
+    var until = typeof v.sleepUntil === 'number' && v.sleepUntil > 0 ? v.sleepUntil : 0;
+    return { listKey: v.listKey.slice(0, 60), sleepUntil: until };
+  }
+
+  // ---------- running all day ----------
+  // What to do when the page opens: carry on a continuous session ('resume'), start one because the TV just turned on
+  // and Run continuously is chosen ('boot'), or nothing. Never before the first-run warning has had its OK.
+  function startupAction(s, bootLaunch, nowMs) {
+    if (!s || !s.warned) return 'none';
+    if (s.running) return s.running.sleepUntil && nowMs >= s.running.sleepUntil ? 'slept' : 'resume';
+    if (bootLaunch && s.continuous) return 'boot';
+    return 'none';
+  }
+  // The end of the sleep timer for a session starting at nowMs (0 = Off: it runs until it is stopped).
+  function sleepUntil(hours, nowMs) { return has(SLEEP_HOURS, hours) && hours > 0 ? nowMs + hours * 3600000 : 0; }
+  function sleepText(h) { return h ? h + (h === 1 ? ' hour' : ' hours') : 'Off'; }
+  // The gentle night dim, from the minutes since local midnight: full strength in the day, easing down over an hour
+  // from 21:00 to half strength from 22:00 to 06:00, then easing back up by 07:00. Never a sudden change.
+  function nightFactor(minuteOfDay, on) {
+    if (!on) return 1;
+    var m = ((Math.floor(minuteOfDay) % 1440) + 1440) % 1440;
+    var low = NIGHT_FACTOR;
+    if (m >= 22 * 60 || m < 6 * 60) return low;
+    if (m >= 21 * 60) return 1 - (1 - low) * smooth((m - 21 * 60) / 60);
+    if (m < 7 * 60) return low + (1 - low) * smooth((m - 6 * 60) / 60);
+    return 1;
+  }
+  // The visibility a word gets now: the chosen one, dimmed at night, never below MIN_VIS or above MAX_OPACITY.
+  function peakNow(vis, minuteOfDay, nightOn) {
+    var v = clamp(typeof vis === 'number' ? vis : DEFAULTS.vis, 0, MAX_OPACITY);
+    return clamp(v * nightFactor(minuteOfDay, nightOn), Math.min(MIN_VIS, v), MAX_OPACITY);
   }
 
   // ---------- timing ----------
@@ -288,11 +335,16 @@
   }
 
   // ---------- where each word appears ----------
-  // The screen is split into a 3 x 3 grid inside the title-safe area (clear of the bar at the bottom). Every 9 words
-  // visit all 9 places in a shuffled order, and two words in a row are never in the same place. Each word is moved a
-  // little inside its place, so no spot is used over and over (kind to the screen, too).
+  // The whole usable screen (inside the 5% title-safe edge) is split into a 5 x 4 grid of 20 places. Every 20 words
+  // visit all 20 places in a shuffled order, two words in a row are never in the same place, and each word is moved
+  // anywhere inside its place, so over time the words cover the whole screen evenly and no spot is used over and over
+  // (kind to the screen: nothing stays lit in one place, which matters for OLED TVs).
   // Returns the centre of the word as percentages of the screen's width (x) and height (y).
-  var COLS = [24, 50, 76], ROWS = [20, 42, 64];
+  var COLS = [14, 32, 50, 68, 86], ROWS = [14, 37, 60, 83];
+  var CELLS = COLS.length * ROWS.length;
+  var JITTER_X = 16, JITTER_Y = 18; // the whole width and height of a place, in %
+  var EDGE = 5;                     // the title-safe edge, in %
+  var BOX_W = 34;                   // the word's box, in % of the screen's width
   function hash(a, b) {
     var h = (a * 374761393 + b * 668265263) | 0;
     h = Math.imul ? Math.imul(h ^ (h >>> 13), 1274126177) : (h ^ (h >>> 13)) * 1274126177 | 0;
@@ -300,21 +352,28 @@
     return (h >>> 0) / 4294967296;
   }
   function roundOrder(round, seed) {
-    var cells = [0, 1, 2, 3, 4, 5, 6, 7, 8];
+    var cells = [];
+    for (var c = 0; c < CELLS; c++) cells.push(c);
     for (var i = cells.length - 1; i > 0; i--) { var j = Math.floor(hash(round * 31 + i, seed) * (i + 1)); var t = cells[i]; cells[i] = cells[j]; cells[j] = t; }
     return cells;
   }
   function cellAt(flash, seed) {
-    var n = Math.max(0, Math.floor(flash)), round = Math.floor(n / 9), k = n % 9;
+    var n = Math.max(0, Math.floor(flash)), round = Math.floor(n / CELLS), k = n % CELLS;
     var cells = roundOrder(round, seed);
     // The first place of a round is never the last place of the round before.
-    if (round > 0 && cells[0] === roundOrder(round - 1, seed)[8]) { var t = cells[0]; cells[0] = cells[1]; cells[1] = t; }
+    if (round > 0 && cells[0] === roundOrder(round - 1, seed)[CELLS - 1]) { var t = cells[0]; cells[0] = cells[1]; cells[1] = t; }
     return cells[k];
   }
   function placeAt(flash, seed) {
-    var c = cellAt(flash, seed || 1);
-    var jx = (hash(flash, (seed || 1) + 7) - 0.5) * 12, jy = (hash(flash, (seed || 1) + 13) - 0.5) * 10;
-    return { cell: c, x: Math.round((COLS[c % 3] + jx) * 10) / 10, y: Math.round((ROWS[Math.floor(c / 3)] + jy) * 10) / 10 };
+    var s = seed || 1, c = cellAt(flash, s), nc = COLS.length;
+    var jx = (hash(flash, s + 7) - 0.5) * JITTER_X, jy = (hash(flash, s + 13) - 0.5) * JITTER_Y;
+    var x = clamp(COLS[c % nc] + jx, EDGE + 1, 100 - EDGE - 1), y = clamp(ROWS[Math.floor(c / nc)] + jy, EDGE + 2, 100 - EDGE - 2);
+    return { cell: c, x: Math.round(x * 10) / 10, y: Math.round(y * 10) / 10 };
+  }
+  // The word's box for a place: BOX_W wide, centred on x where it can be, but always inside the title-safe edge.
+  function wordBox(x) {
+    var left = clamp(x - BOX_W / 2, EDGE, 100 - EDGE - BOX_W);
+    return { left: Math.round(left * 10) / 10, width: BOX_W };
   }
   // The letters' height in pixels for a screen this tall.
   function wordPx(sizePct, screenHeight) { return Math.max(10, Math.round(step(SIZES, sizePct, DEFAULTS.size) * screenHeight / 100)); }
@@ -352,6 +411,41 @@
       interval: plan.interval, fade: plan.fadeIn, hold: plan.hold, minutes: p.minutes
     };
   }
+
+  // ---------- Android TV only: starting when the TV turns on ----------
+  // The Android app reports { on, overlay, last } (MainActivity.Bridge.autoStart): whether the start is turned on, the
+  // "Display over other apps" state ('allowed' | 'ask' | 'unsupported') and what happened at the last power-on:
+  //   'started'     the TV turned on and the app started by itself;
+  //   'blocked'     the TV told the app it had turned on, but would not let it open (usually "Display over other apps"
+  //                 is not allowed, or the box blocks it);
+  //   'noBroadcast' the TV restarted but never told the app (some boxes, including some Jio and Android TV boxes, block
+  //                 this for every app that is not their own);
+  //   'none'        no restart yet since the app was first opened.
+  function cleanAutoStart(v) {
+    var p = v && typeof v === 'object' ? v : {};
+    var last = { started: 1, blocked: 1, noBroadcast: 1, none: 1 }.hasOwnProperty(p.last) ? p.last : 'none';
+    var overlay = { allowed: 1, ask: 1, unsupported: 1 }.hasOwnProperty(p.overlay) ? p.overlay : 'unsupported';
+    return { on: p.on !== false, overlay: overlay, last: last };
+  }
+  var AUTO_START_FIRST = 'This works after Sangat Saathi TV has been opened once (Android does not let an app that was never opened start by itself).';
+  var AUTO_START_DEVICES = 'Some TVs and boxes, including some Jio and Android TV boxes, block apps from starting by themselves. The app checks after each restart and says so here if it was blocked.';
+  var OVERLAY_STEPS = 'On many TVs it also needs one Android setting, which only you can turn on: Settings, Apps, Special app access, Display over other apps, Sangat Saathi TV, Allow. (On some TVs: Settings, Apps, Sangat Saathi TV, Permissions.) The app works without it; it just may not open by itself.';
+  var LAST_TEXT = {
+    started: 'At the last power-on the app started by itself.',
+    blocked: 'At the last power-on the TV did not let the app open by itself. Allowing "Display over other apps" (below) usually fixes this; some boxes block it anyway.',
+    noBroadcast: 'At the last power-on this TV or box did not tell apps that it had turned on, so the app could not start by itself. This box blocks automatic start; it cannot be changed from the app.',
+    none: 'The TV has not been restarted since the app was first opened, so it has not been tried yet.'
+  };
+  function autoStartLines(v) {
+    var a = cleanAutoStart(v), out = [];
+    if (!a.on) return ['Off. The app opens only when you open it.'];
+    out.push('On. When the TV turns on, Sangat Saathi TV opens' + ' and, if Run continuously is chosen, the words start by themselves.');
+    out.push(LAST_TEXT[a.last]);
+    if (a.overlay === 'ask') out.push(OVERLAY_STEPS);
+    out.push(AUTO_START_FIRST + ' ' + AUTO_START_DEVICES);
+    return out;
+  }
+  var WEB_AUTO_START_TEXT = 'A web page cannot open by itself when the TV turns on. Some LG and Samsung TVs have a setting in their own menu to open an app when the TV turns on, but not every model; on Android TV and Google TV the Sangat Saathi TV app can do it.';
 
   // ---------- typing on the TV (the on-screen keyboard) ----------
   function typeKey(text, key, max) {
@@ -414,6 +508,10 @@
     SIZES: SIZES, VISIBILITY: VISIBILITY, VOICE_LEVELS: VOICE_LEVELS, VOICE_MAX: VOICE_MAX, TONE_MAX: TONE_MAX,
     SAFE_MAX: SAFE_MAX, BED_LOWPASS_HZ: BED_LOWPASS_HZ, MAX_LINES: MAX_LINES, MAX_LINE: MAX_LINE, MAX_NAME: MAX_NAME, MAX_OWN_LISTS: MAX_OWN_LISTS,
     CODE_CHARS: CODE_CHARS, DEFAULTS: DEFAULTS, WHY_TEXT: WHY_TEXT, SOUND_LIMIT_TEXT: SOUND_LIMIT_TEXT, OVERLAY_WEB_TEXT: OVERLAY_WEB_TEXT,
+    SLEEP_HOURS: SLEEP_HOURS, NIGHT_FACTOR: NIGHT_FACTOR, MIN_VIS: MIN_VIS, REFRESH_EVERY_MS: REFRESH_EVERY_MS, CELLS: CELLS, EDGE: EDGE,
+    OVERLAY_STEPS: OVERLAY_STEPS, WEB_AUTO_START_TEXT: WEB_AUTO_START_TEXT, AUTO_START_FIRST: AUTO_START_FIRST, AUTO_START_DEVICES: AUTO_START_DEVICES,
+    cleanRunning: cleanRunning, startupAction: startupAction, sleepUntil: sleepUntil, sleepText: sleepText, nightFactor: nightFactor, peakNow: peakNow,
+    wordBox: wordBox, cleanAutoStart: cleanAutoStart, autoStartLines: autoStartLines,
     looksLikeGurbani: looksLikeGurbani, plain: plain, cleanLines: cleanLines, cleanLists: cleanLists, cleanOwnLists: cleanOwnLists,
     listChoices: listChoices, findChoice: findChoice,
     checkLine: checkLine, addLine: addLine, editLine: editLine, removeLine: removeLine, moveItem: moveItem, moveLine: moveLine,

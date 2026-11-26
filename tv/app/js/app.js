@@ -39,7 +39,7 @@
   function ownIndex(id) { for (var i = 0; i < S.ownLists.length; i++) if (S.ownLists[i].id === id) return i; return -1; }
 
   // ---------- screens and focus ----------
-  var SCREENS = ['warn', 'home', 'look', 'mine', 'edit', 'type', 'settings', 'session', 'done'];
+  var SCREENS = ['warn', 'home', 'look', 'mine', 'edit', 'type', 'settings', 'session', 'done', 'slept'];
   var screen = '';
   var focused = null;
   function show(id, focusAct) {
@@ -147,8 +147,11 @@
     if (!all.length) html = '<p class="small">No lists yet.</p>';
     $('listBox').innerHTML = html;
     var timers = '';
-    each(L.TIMERS, function (t) { timers += button('timer:' + t, String(t), S.minutes === t, 'num'); });
+    each(L.TIMERS, function (t) { timers += button('timer:' + t, String(t), !S.continuous && S.minutes === t, 'num'); });
+    timers += button('continuous', 'Run continuously', S.continuous);
     $('timerBox').innerHTML = timers;
+    $('contNote').textContent = S.continuous ? 'Runs until you press Stop' + (S.sleepHours ? ', or for ' + L.sleepText(S.sleepHours) + ' (sleep timer)' : '') +
+      '. Back or the red button always stops it. Sleep timer and night dim: Settings.' : '';
     $('lookSummary').textContent = lookSummary();
     $('code').textContent = L.spacedCode(S.code);
     $('overlayStopHome').hidden = overlayState() !== 'running';
@@ -378,6 +381,7 @@
     function both() {
       if (--left) return;
       refreshing = false;
+      freshLines();
       if (errors.length < 2) { S.listsAt = Date.now(); }
       save();
       if (screen === 'home') renderHome();
@@ -396,6 +400,13 @@
     });
   }
 
+  // A long session picks up an edited list (the same list, new lines) without stopping.
+  function freshLines() {
+    if (!sess) return;
+    var c = L.findChoice(choices(), sess.key);
+    if (c && c.key === sess.key && c.lines.length) sess.lines = c.lines.slice();
+  }
+
   // ---------- settings ----------
   var confirmAct = '';
   function renderSettings() {
@@ -407,6 +418,31 @@
     $('deleteBtn').textContent = confirmAct === 'deleteMine' ? 'Press OK again to delete' : "Delete this TV's lists from the server";
     $('newCodeBtn').textContent = confirmAct === 'newCode' ? 'Press OK again for a new code' : 'Get a new TV code';
     $('setLimits').textContent = L.SOUND_LIMIT_TEXT + ' ' + (overlayState() === 'web' ? L.OVERLAY_WEB_TEXT : 'Showing the words over other apps is an experiment on Android TV only: see Size, visibility, speed and sound.');
+    renderAllDay();
+  }
+  // Running all day: the sleep timer, the night dim and (Android TV only) starting when the TV turns on.
+  function renderAllDay() {
+    var keep = focused && focused.getAttribute('data-act');
+    var html = '';
+    each(L.SLEEP_HOURS, function (h) { html += button('sleep:' + h, L.sleepText(h), S.sleepHours === h, 'num'); });
+    $('sleepBox').innerHTML = html;
+    $('nightBtn').textContent = 'Gentle dim at night: ' + (S.nightDim ? 'on' : 'off');
+    $('nightAbout').textContent = 'From 22:00 to 06:00 the words are half as visible, easing down from 21:00 and back up by 07:00 (this TV\'s clock).';
+    var a = autoStart();
+    $('autoBtn').hidden = !a;
+    if (a) {
+      $('autoBtn').textContent = 'Start when the TV turns on: ' + (a.on ? 'on' : 'off');
+      var lines = L.autoStartLines(a), out = '';
+      each(lines, function (t) { out += '<p class="small">' + esc(t) + '</p>'; });
+      $('autoAbout').innerHTML = out;
+    } else $('autoAbout').innerHTML = '<p class="small">' + esc(L.WEB_AUTO_START_TEXT) + '</p>';
+    if (screen === 'settings' && keep) refocus(keep, 'closeSettings');
+  }
+  // Android TV only: what the app knows about starting with the TV, or null on a web TV.
+  function autoStart() {
+    if (!(A && typeof A.autoStart === 'function')) return null;
+    var v = null; try { v = JSON.parse(String(A.autoStart())); } catch (e) { v = null; }
+    return L.cleanAutoStart(v);
   }
   function openSettings() { confirmAct = ''; $('setStatus').textContent = ''; renderSettings(); show('settings', 'closeSettings'); }
   function deleteMine(then) {
@@ -426,16 +462,24 @@
   var tickTimer = null;
   var dimTimer = null;
 
-  function startSession() {
+  // resume: carry on the continuous session saved in S.running (after a reload, a crash or the TV turning on).
+  function startSession(resume) {
     var c = currentChoice();
     if (!c || !c.lines.length) { toast('This list has no lines.'); return; }
     if (overlayState() === 'running') { try { A.overlayStop(); } catch (e) { /* ignore */ } }
+    var cont = S.continuous || !!resume;
     sess = {
-      lines: c.lines.slice(), name: c.name, mode: S.mode, mix: L.mixFor(S.mode, S.voice, S.tone),
-      interval: L.safeInterval(L.SPEEDS[S.speed]), minutes: S.minutes, peak: S.vis, size: S.size, seed: 1 + Math.floor(random() * 100000),
-      played: 0, since: now(), paused: false, lastFlash: -1, shown: false, limiter: L.flashLimiter(), speech: false, lastLeft: ''
+      key: c.key, lines: c.lines.slice(), name: c.name, mode: S.mode, mix: L.mixFor(S.mode, S.voice, S.tone),
+      interval: L.safeInterval(L.SPEEDS[S.speed]), minutes: cont ? Infinity : S.minutes, peak: S.vis, size: S.size, seed: 1 + Math.floor(random() * 100000),
+      played: 0, since: now(), paused: false, lastFlash: -1, shown: false, limiter: L.flashLimiter(), speech: false, lastLeft: '',
+      continuous: cont, sleepUntil: 0, autoPaused: false, pausedMoved: 0, pausedFlash: 0, lastMinute: -1, peakNow: S.vis
     };
+    if (cont) {
+      sess.sleepUntil = resume && S.running ? S.running.sleepUntil : L.sleepUntil(S.sleepHours, Date.now());
+      S.running = { listKey: c.key, sleepUntil: sess.sleepUntil }; save();
+    }
     window.__tv.flashes = [];
+    window.__tv.resumed = !!resume;
     $('word').textContent = ''; $('word').style.opacity = '0'; $('word').style.transition = '';
     $('paused').hidden = true;
     $('pauseBtn').textContent = 'Pause';
@@ -449,20 +493,35 @@
     tick();
   }
   function played() { return sess.paused ? sess.played : sess.played + (now() - sess.since); }
-  function placeWord(w, text, flash) {
-    var p = L.placeAt(flash, sess.seed);
-    var room = Math.max(20, Math.min(40, 2 * Math.min(p.x, 100 - p.x) - 6));
-    w.textContent = text;
-    // A box `room` wide, centred on the place, with the text centred in it (works on old TV browsers too).
-    w.style.left = (p.x - room / 2) + 'vw'; w.style.width = room + 'vw'; w.style.top = p.y + '%';
-    w.style.fontSize = L.wordPx(sess.size, window.innerHeight || 1080) + 'px';
+  function minuteOfDay() { var d = new Date(); return d.getHours() * 60 + d.getMinutes(); }
+  function placeAtFlash(el, flash) {
+    var p = L.placeAt(flash, sess.seed), box = L.wordBox(p.x);
+    // A box inside the title-safe edge, near the place, with the text centred in it (works on old TV browsers too).
+    el.style.left = box.left + 'vw'; el.style.width = box.width + 'vw'; el.style.top = p.y + '%';
     return p;
   }
+  function placeWord(w, text, flash) {
+    w.textContent = text;
+    w.style.fontSize = L.wordPx(sess.size, window.innerHeight || 1080) + 'px';
+    return placeAtFlash(w, flash);
+  }
+  function leftText(p) {
+    if (!sess.continuous) return L.remaining(p.left) + ' left';
+    return sess.sleepUntil ? 'Runs continuously, sleep timer ends at ' + clock(sess.sleepUntil) : 'Runs continuously';
+  }
+  var lastTick = 0;
   function tick() {
     clearTimeout(tickTimer);
     if (!sess) return;
-    var p = L.positionAt(sess.lines.length, sess.interval, played(), sess.minutes, sess.peak);
+    lastTick = now();
+    if (sess.continuous && sess.sleepUntil && Date.now() >= sess.sleepUntil) return sleepNow();
+    // The night dim is worked out once a minute (it changes slowly), never every frame.
+    var mod = minuteOfDay();
+    if (mod !== sess.lastMinute) { sess.lastMinute = mod; sess.peakNow = L.peakNow(sess.peak, mod, S.nightDim); }
+    var p = L.positionAt(sess.lines.length, sess.interval, played(), sess.minutes, sess.peakNow);
     if (p.done) return finishSession();
+    // While paused, the word "Paused" moves to a new place now and then, so nothing stays still on the screen.
+    if (sess.paused && lastTick - sess.pausedMoved > 20000) { sess.pausedMoved = lastTick; placeAtFlash($('paused'), ++sess.pausedFlash); }
     if (!sess.paused && p.flash !== sess.lastFlash) {
       sess.lastFlash = p.flash;
       // The second guard: a word is only shown if fewer than 3 started in the last second.
@@ -478,14 +537,17 @@
       }
     }
     if (!sess.paused) $('word').style.opacity = sess.shown ? p.opacity.toFixed(3) : '0';
-    var left = L.remaining(p.left);
+    var left = leftText(p);
     if (left !== sess.lastLeft) { $('left').textContent = left; sess.lastLeft = left; }
     tickTimer = setTimeout(tick, 33);
   }
-  function setPaused(paused) {
+  // auto: paused by the page itself (the TV went to another app), so a continuous session carries on when it is back.
+  function setPaused(paused, auto) {
     if (!sess || sess.paused === paused) return;
+    sess.autoPaused = paused && !!auto;
     var w = $('word');
     if (paused) {
+      sess.pausedMoved = now(); placeAtFlash($('paused'), ++sess.pausedFlash);
       sess.played = played(); sess.paused = true;
       w.style.transition = 'opacity 0.5s ease'; w.style.opacity = '0';
       $('paused').hidden = false; $('pauseBtn').textContent = 'Resume';
@@ -493,7 +555,7 @@
     } else {
       sess.since = now(); sess.paused = false;
       // The word that was showing stays hidden; the next one fades in as usual (never a sudden word).
-      sess.lastFlash = L.positionAt(sess.lines.length, sess.interval, sess.played, sess.minutes, sess.peak).flash; sess.shown = false;
+      sess.lastFlash = L.positionAt(sess.lines.length, sess.interval, sess.played, sess.minutes, sess.peakNow).flash; sess.shown = false;
       w.style.transition = '';
       $('paused').hidden = true; $('pauseBtn').textContent = 'Pause';
       bedLevel(sess.mix.bed);
@@ -504,10 +566,29 @@
     clearTimeout(tickTimer);
     stopSpeech(); stopBed(); wake(false);
     window.__tv.paused = false;
+    clearTimeout(dimTimer); clearTimeout(hideTimer);
     var s = sess; sess = null;
+    // A stopped continuous session does not come back after a reload or the next power-on.
+    if (s && s.continuous && S.running) { S.running = null; save(); }
     return s;
   }
   function stopSession() { endSession(); goHome('start'); }
+  // The sleep timer ended: the words stop, the screen is let go (the TV's own screen saver or sleep can take over),
+  // and only a small, faint note is left on black, moving every minute.
+  var sleptTimer = null, sleptFlash = 0;
+  function sleepNow() {
+    endSession();
+    S.running = null; save();
+    show('slept', 'home');
+    moveSlept();
+  }
+  function moveSlept() {
+    clearTimeout(sleptTimer);
+    if (screen !== 'slept') return;
+    var p = L.placeAt(++sleptFlash, 7), box = L.wordBox(p.x), el = $('sleptNote');
+    el.style.left = box.left + 'vw'; el.style.width = box.width + 'vw'; el.style.top = p.y + '%';
+    sleptTimer = setTimeout(moveSlept, 60000);
+  }
   function finishSession() {
     var s = endSession();
     $('doneText').textContent = s ? s.minutes + ' minutes with "' + s.name + '". Press OK to go back.' : 'Press OK to go back.';
@@ -586,13 +667,29 @@
   }
 
   // ---------- keep the screen awake during a session ----------
+  // Samsung: tizen.power. Browsers and Android TV (web/android.js): the Screen Wake Lock. A browser lets the lock go
+  // when the page is hidden, so it is asked for again when the page is seen again, and also if it is let go any other
+  // way while a session plays. Only one lock is ever held. LG webOS has no web call for this (see docs/TV.md).
+  var wakeAsking = false;
   function wake(on) {
     try { if (window.tizen && window.tizen.power) { if (on) window.tizen.power.request('SCREEN', 'SCREEN_NORMAL'); else window.tizen.power.release('SCREEN'); } } catch (e) { /* not Tizen */ }
     try {
       if (on && navigator.wakeLock && navigator.wakeLock.request) {
-        navigator.wakeLock.request('screen').then(function (l) { if (sess) wakeLock = l; else l.release(); }, function () { /* refused */ });
-      } else if (!on && wakeLock) { wakeLock.release(); wakeLock = null; }
-    } catch (e) { /* no wake lock */ }
+        if (wakeAsking || (wakeLock && !wakeLock.released)) return;
+        wakeAsking = true;
+        window.__tv.wakeAsks++;
+        navigator.wakeLock.request('screen').then(function (l) {
+          wakeAsking = false;
+          if (!sess) { l.release(); return; }
+          wakeLock = l;
+          window.__tv.wakeLocks++;
+          if (l.addEventListener) l.addEventListener('release', function () {
+            if (wakeLock === l) wakeLock = null;
+            setTimeout(function () { if (sess && !document.hidden) wake(true); }, 1000);
+          });
+        }, function () { wakeAsking = false; /* refused: the session plays anyway */ });
+      } else if (!on && wakeLock) { var l = wakeLock; wakeLock = null; l.release(); }
+    } catch (e) { wakeAsking = false; /* no wake lock */ }
   }
   document.addEventListener('visibilitychange', function () {
     if (!document.hidden) {
@@ -601,15 +698,35 @@
       else if (screen === 'look') { overlayMsg = ''; renderLook(); }
     }
     if (!sess) return;
-    if (document.hidden) setPaused(true); // the TV went to another app: pause, never play on unseen
-    else wake(true);
+    if (document.hidden) setPaused(true, true); // the TV went to another app: pause, never play on unseen
+    else {
+      wake(true);
+      // A continuous session carries on by itself when the TV comes back to it; a paused-by-hand one stays paused.
+      if (sess.continuous && sess.autoPaused) setPaused(false);
+    }
   });
 
+  // The bar fades after 4 seconds and is gone after 10 (screen care: nothing stays lit in one place). Any key brings it back.
+  var hideTimer = null;
   function undim() {
     $('bar').className = '';
-    clearTimeout(dimTimer);
+    clearTimeout(dimTimer); clearTimeout(hideTimer);
     dimTimer = setTimeout(function () { if (sess) $('bar').className = 'dim'; }, 4000);
+    hideTimer = setTimeout(function () { if (sess) $('bar').className = 'gone'; }, 10000);
   }
+
+  // A watchdog, once every 10 seconds: if the words' timer was lost (a TV browser can drop timers after a sleep or a
+  // hiccup), it starts again; a continuous session checks for new lists every few hours, and again when the network
+  // comes back. One timer for the life of the page, so nothing grows.
+  var lastRefreshTry = 0;
+  function watchdog() {
+    if (sess && !document.hidden && now() - lastTick > 3000) { window.__tv.restarts++; tick(); }
+    if (sess && sess.continuous && !refreshing && apiUrl() && Date.now() - S.listsAt > L.REFRESH_EVERY_MS && Date.now() - lastRefreshTry > 600000) {
+      lastRefreshTry = Date.now(); refresh(false);
+    }
+  }
+  setInterval(watchdog, 10000);
+  window.addEventListener('online', function () { if (sess && sess.continuous) { lastRefreshTry = Date.now(); refresh(false); } });
 
   // ---------- leaving the app ----------
   function exitApp() {
@@ -635,7 +752,16 @@
       case 'refresh': refresh(true); break;
       case 'settings': openSettings(); break;
       case 'list': S.listKey = arg; save(); renderHome(); break;
-      case 'timer': S.minutes = Number(arg); save(); renderHome(); break;
+      case 'timer': S.minutes = Number(arg); S.continuous = false; save(); renderHome(); break;
+      case 'continuous': S.continuous = true; save(); renderHome(); break;
+      // Running all day (Settings)
+      case 'sleep': S.sleepHours = L.SLEEP_HOURS.indexOf(i) >= 0 ? i : 0; save(); renderAllDay(); break;
+      case 'nightDim': S.nightDim = !S.nightDim; save(); renderAllDay(); break;
+      case 'autoStart': {
+        var as = autoStart();
+        if (as) { try { A.setAutoStart(!as.on); } catch (e) { /* ignore */ } }
+        renderAllDay(); break;
+      }
       // Size, visibility, speed and sound
       case 'look': overlayMsg = ''; openLook(); break;
       case 'size': S.size = L.stepIn(L.SIZES, S.size, i); save(); renderLook(); break;
@@ -715,7 +841,7 @@
       case 'closeSettings': goHome('settings'); break;
       case 'pause': setPaused(!sess.paused); break;
       case 'stop': stopSession(); break;
-      case 'home': goHome(); break;
+      case 'home': clearTimeout(sleptTimer); goHome(); break;
     }
   }
 
@@ -847,7 +973,18 @@
   } catch (e) { /* not Tizen */ }
 
   // A small window for the tests (what is on screen, the flash times); it changes nothing.
-  window.__tv = { screen: '', flashes: [], presses: [], paused: false, sound: null, exitRequested: false, code: S.code, settings: function () { return JSON.parse(JSON.stringify(S)); } };
+  window.__tv = { screen: '', flashes: [], presses: [], paused: false, sound: null, exitRequested: false, code: S.code, wakeLocks: 0, wakeAsks: 0, restarts: 0, resumed: false,
+    settings: function () { return JSON.parse(JSON.stringify(S)); } };
 
-  if (S.warned) { goHome(); refresh(false); } else { renderHome(); show('warn', 'warnOk'); }
+  // Opened by the TV turning on: the Android app adds ?boot=1 (a TV's own "start-up app" setting can open /tv/?boot=1).
+  var bootLaunch = /[?&]boot=1(&|#|$)/.test(window.location.search || '');
+  var startup = L.startupAction(S, bootLaunch, Date.now());
+  window.__tv.startup = startup;
+  if (!S.warned) { renderHome(); show('warn', 'warnOk'); }
+  else if (startup === 'resume' || startup === 'boot') {
+    if (startup === 'resume') S.listKey = S.running.listKey;
+    goHome(); refresh(false);
+    startSession(startup === 'resume');
+  } else if (startup === 'slept') { S.running = null; save(); goHome(); refresh(false); }
+  else { goHome(); refresh(false); }
 })();

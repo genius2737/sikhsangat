@@ -49,13 +49,43 @@ assert.match(manifest, /android\.intent\.category\.LEANBACK_LAUNCHER/);
 assert.match(manifest, /android:banner="@drawable\/banner"/);
 assert.match(manifest, /android\.software\.leanback" android:required="true"/);
 assert.match(manifest, /android\.hardware\.touchscreen" android:required="false"/);
-assert.deepEqual([...manifest.matchAll(/uses-permission[^>]*android:name="([^"]+)"/g)].map((m) => m[1]), ['android.permission.INTERNET', 'android.permission.SYSTEM_ALERT_WINDOW']);
+assert.deepEqual([...manifest.matchAll(/uses-permission[^>]*android:name="([^"]+)"/g)].map((m) => m[1]),
+  ['android.permission.INTERNET', 'android.permission.RECEIVE_BOOT_COMPLETED', 'android.permission.SYSTEM_ALERT_WINDOW']);
 assert.ok(existsSync(join(HERE, 'app/src/main/res/drawable-xhdpi/banner.png')), 'banner.png');
 const png = readFileSync(join(HERE, 'app/src/main/res/drawable-xhdpi/banner.png'));
 assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [320, 180], 'banner is 320x180');
-console.log('ok  : manifest (TV launcher, banner 320x180, no touchscreen, INTERNET and SYSTEM_ALERT_WINDOW only)');
+console.log('ok  : manifest (TV launcher, banner 320x180, no touchscreen, INTERNET, boot start and the overlay permission only)');
 
-// 2b. The overlay's own safety caps, in Java.
+// 2b. Start when the TV turns on: a boot receiver, on by default, no prompt anywhere, and honest status.
+const receiver = /<receiver[\s\S]*?android:name="\.BootReceiver"[\s\S]*?<\/receiver>/.exec(manifest);
+assert.ok(receiver, 'the boot receiver is declared');
+assert.match(receiver[0], /android\.intent\.action\.BOOT_COMPLETED/);
+const auto = readFileSync(join(HERE, 'app/src/main/java/org/sangatsaathi/tv/AutoStart.java'), 'utf8');
+const boot = readFileSync(join(HERE, 'app/src/main/java/org/sangatsaathi/tv/BootReceiver.java'), 'utf8');
+assert.match(boot, /getBoolean\(AutoStart\.ON, true\)/, 'on by default');
+assert.match(auto, /getBoolean\(ON, true\)/, 'on by default (what the page is told)');
+for (const src of [boot, auto, java]) assert.ok(!/requestPermissions|AlertDialog|ACTION_MANAGE_OVERLAY_PERMISSION.*startActivity/.test(src), 'no permission prompt or dialog for starting with the TV');
+assert.match(java, /putExtra|getBooleanExtra\(AutoStart\.EXTRA_BOOT/, 'the boot start is passed to the page');
+assert.match(java, /"boot=1"/);
+assert.match(java, /onRenderProcessGone[\s\S]*recreate/, 'a crashed page is built again');
+// AutoStart.status, the same rules re-run here as a table (Java is not run in this test).
+function status(firstOpen, bootSeen, bootStarted, bootTime) {
+  if (firstOpen === 0 || firstOpen >= bootTime) return 'none';
+  if (bootSeen < bootTime) return 'noBroadcast';
+  if (bootStarted < bootSeen) return 'blocked';
+  return 'started';
+}
+const jstatus = /static String status\(long firstOpen, long bootSeen, long bootStarted, long bootTime\) \{([\s\S]*?)\n    \}/.exec(auto)[1].replace(/\s+/g, ' ').trim();
+assert.equal(jstatus, 'if (firstOpen == 0 || firstOpen >= bootTime) return "none"; if (bootSeen < bootTime) return "noBroadcast"; if (bootStarted < bootSeen) return "blocked"; return "started";', 'AutoStart.status is the rule tested below');
+assert.equal(status(0, 0, 0, 1000), 'none', 'never opened');
+assert.equal(status(2000, 0, 0, 1000), 'none', 'opened after this power-on: not tried yet');
+assert.equal(status(500, 0, 0, 1000), 'noBroadcast', 'the box never told the app it had turned on');
+assert.equal(status(500, 1100, 0, 1000), 'blocked', 'told, but the screen was not allowed to open');
+assert.equal(status(500, 1100, 1150, 1000), 'started');
+for (const s of ['started', 'blocked', 'noBroadcast', 'none']) assert.equal(L.cleanAutoStart({ last: s }).last, s, `the page knows "${s}"`);
+console.log('ok  : start when the TV turns on: boot receiver, on by default, no prompt, status started / blocked / noBroadcast / none');
+
+// 2c. The overlay's own safety caps, in Java.
 assert.match(overlayJava, /MIN_INTERVAL_MS = 334;/);
 assert.match(overlayJava, /MAX_OPACITY = 0\.9f;/);
 assert.match(overlayJava, /MAX_SIZE_PCT = 8f;/);
@@ -120,12 +150,15 @@ try {
     window.__calls = [];
     // The overlay state the stand-in reports: set by the test with window.__overlay.
     window.__overlay = 'ask';
+    const auto = JSON.parse(localStorage.getItem('__auto') || '{"on":true,"overlay":"ask","last":"noBroadcast"}');
     window.SSAndroid = {
       keepScreenOn: (on) => window.__calls.push('screen:' + on), exit: () => window.__calls.push('exit'),
       overlayStatus: () => window.__overlay,
       overlayAsk: () => { window.__calls.push('ask'); return window.__overlay === 'ask'; },
       overlayStart: (json) => { window.__calls.push('start:' + json); if (window.__overlay !== 'allowed') return false; window.__overlay = 'running'; return true; },
-      overlayStop: () => { window.__calls.push('stop'); if (window.__overlay === 'running') window.__overlay = 'allowed'; }
+      overlayStop: () => { window.__calls.push('stop'); if (window.__overlay === 'running') window.__overlay = 'allowed'; },
+      autoStart: () => JSON.stringify(auto),
+      setAutoStart: (on) => { auto.on = on; localStorage.setItem('__auto', JSON.stringify(auto)); window.__calls.push('auto:' + on); }
     };
   });
   await page.goto(`http://localhost:${server.address().port}/tv/index.html`);
@@ -155,9 +188,46 @@ try {
   assert.equal(await screen(), 'home'); step('Back stops the session');
   await page.waitForFunction(() => window.__calls.indexOf('screen:false') >= 0, null, { timeout: 3000 });
   step('stopping lets the screen sleep again (keepScreenOn false)');
+
+  // Start when the TV turns on: shown in Settings, on by default, a plain note, never a prompt.
+  await press('ColorF3Blue');
+  assert.equal(await screen(), 'settings');
+  assert.equal(await page.isVisible('#autoBtn'), true);
+  assert.match(await page.textContent('#autoBtn'), /Start when the TV turns on: on/);
+  const about = await page.textContent('#autoAbout');
+  assert.match(about, /opened once/); assert.match(about, /Jio/); assert.match(about, /blocks automatic start/);
+  assert.match(about, /Special app access, Display over other apps, Sangat Saathi TV, Allow/);
+  step('Settings: Start when the TV turns on is on, with the once-opened note, the overlay steps and the blocked report');
+  const click = (act) => page.evaluate((a) => document.querySelector(`[data-act="${a}"]`).dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true })), act);
+  await click('autoStart');
+  assert.match(await page.textContent('#autoBtn'), /: off/);
+  assert.ok((await calls()).includes('auto:false')); step('it can be turned off (and stays a setting, not a prompt)');
+  await click('autoStart');
+  assert.ok((await calls()).includes('auto:true'));
+  await press('GoBack');
+  assert.equal(await screen(), 'home');
+
+  // Run continuously, then the TV turns on (MainActivity adds ?boot=1): the words start by themselves.
+  await click('continuous');
+  assert.equal((await page.evaluate(() => window.__tv.settings())).continuous, true);
+  const base = page.url().split('?')[0];
+  await page.goto(base + '?boot=1');
+  await page.waitForFunction(() => window.__tv && window.__tv.screen === 'session');
+  assert.equal(await page.evaluate(() => window.__tv.startup), 'boot'); step('power-on with Run continuously: the words start by themselves (?boot=1)');
+  await page.waitForFunction(() => window.__calls.indexOf('screen:true') >= 0, null, { timeout: 3000 });
+  step('and the screen is kept on');
+  // A crash or reload carries on.
+  await page.goto(base + '?open=1');
+  await page.waitForFunction(() => window.__tv && window.__tv.screen === 'session');
+  assert.equal(await page.evaluate(() => window.__tv.startup), 'resume'); step('after a reload (or a crash) the continuous session carries on');
+  await press('ColorF0Red');
+  assert.equal(await screen(), 'home');
+  assert.equal((await page.evaluate(() => window.__tv.settings())).running, null);
+  await page.goto(base + '?open=1');
+  await page.waitForFunction(() => window.__tv && window.__tv.screen);
+  assert.equal(await screen(), 'home'); step('red stops it for good: opening again does not start it');
   assert.ok(!(await calls()).includes('exit'));
   // ---------- the experimental Over other apps mode ----------
-  const click = (act) => page.evaluate((a) => document.querySelector(`[data-act="${a}"]`).dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true })), act);
   const text = (id) => page.evaluate((i) => document.getElementById(i).textContent, id);
   const hidden = (id) => page.evaluate((i) => document.getElementById(i).hidden, id);
   await click('look');

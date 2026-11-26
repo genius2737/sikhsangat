@@ -53,13 +53,75 @@ test('words fade in and out softly: no hard cuts, never full brightness jumps', 
   }
 });
 
-test('the session screen is dark blue with cream words, not black and white', () => {
+test('screen care: the session and the slept screen are black (OLED safe) with faint cream words, never pure white', () => {
   const css = readFileSync(join(APP, 'style.css'), 'utf8');
   const session = /#session \{[^}]*background: (#[0-9A-Fa-f]{6})/.exec(css)[1], word = /#word \{[^}]*color: (#[0-9A-Fa-f]{6})/.exec(css)[1];
-  assert.equal(session.toUpperCase(), '#12303F');
+  assert.equal(session.toUpperCase(), '#000000');
+  assert.equal(/#slept \{[^}]*background: (#[0-9A-Fa-f]{6})/.exec(css)[1], '#000000');
   assert.equal(word.toUpperCase(), '#F5EFE4');
-  const rules = css.replace(/\/\*[\s\S]*?\*\//g, ''); // comments may say "not black"
-  assert.ok(!/#000000|#000\b|#FFFFFF|#FFF\b|\bblack\b|\bwhite\b(?!-space)/i.test(rules), 'no pure black or white anywhere');
+  const rules = css.replace(/\/\*[\s\S]*?\*\//g, '');
+  assert.ok(!/#FFFFFF|#FFF\b|\bwhite\b(?!-space)/i.test(rules), 'no pure white anywhere');
+  // Black only where it rests the screen: the session and the slept screen, nowhere else.
+  const blacks = [...rules.matchAll(/([^{}]+)\{[^}]*#000000/g)].map((m) => m[1].trim());
+  assert.deepEqual(blacks, ['#session', '#slept']);
+  // Nothing stays lit in one place: the bar fades away and "Paused" moves.
+  assert.match(rules, /#bar\.gone \{ opacity: 0; \}/);
+  const app = readFileSync(join(APP, 'js', 'app.js'), 'utf8');
+  assert.match(app, /className = 'gone'; \}, 10000\)/, 'the bar is gone after 10 seconds');
+  assert.match(app, /placeAtFlash\(\$\('paused'\)/, 'Paused moves');
+  assert.match(app, /sleptTimer = setTimeout\(moveSlept, 60000\)/, 'the slept note moves every minute');
+});
+
+test('running all day: settings, resuming after a reload or power-on, the sleep timer', () => {
+  const d = L.cleanSettings(null);
+  assert.deepEqual([d.continuous, d.sleepHours, d.nightDim, d.running], [false, 0, false, null]);
+  assert.deepEqual([...L.SLEEP_HOURS], [0, 1, 2, 4, 8]);
+  const odd = L.cleanSettings({ continuous: 'yes', sleepHours: 3, nightDim: 1, running: { listKey: 5 } });
+  assert.deepEqual([odd.continuous, odd.sleepHours, odd.nightDim, odd.running], [false, 0, false, null]);
+  assert.deepEqual(L.cleanSettings({ running: { listKey: 'tv:calm', sleepUntil: 99 } }).running, { listKey: 'tv:calm', sleepUntil: 99 });
+  const t = 1_800_000_000_000;
+  assert.equal(L.sleepUntil(0, t), 0, 'Off: no end');
+  assert.equal(L.sleepUntil(8, t), t + 8 * 3600000);
+  assert.equal(L.sleepUntil(3, t), 0, 'not a step: Off');
+  assert.equal(L.sleepText(1), '1 hour'); assert.equal(L.sleepText(4), '4 hours'); assert.equal(L.sleepText(0), 'Off');
+  // What happens when the page opens.
+  const run = { listKey: 'tv:a', sleepUntil: 0 };
+  assert.equal(L.startupAction({ warned: false, running: run, continuous: true }, true, t), 'none', 'never before the warning has had its OK');
+  assert.equal(L.startupAction({ warned: true, running: run }, false, t), 'resume', 'a reload or crash carries on');
+  assert.equal(L.startupAction({ warned: true, running: { listKey: 'tv:a', sleepUntil: t - 1 } }, false, t), 'slept', 'a sleep timer that ended while off stays ended');
+  assert.equal(L.startupAction({ warned: true, running: null, continuous: true }, true, t), 'boot', 'the TV turned on with Run continuously chosen');
+  assert.equal(L.startupAction({ warned: true, running: null, continuous: false }, true, t), 'none');
+  assert.equal(L.startupAction({ warned: true, running: null, continuous: true }, false, t), 'none', 'opening by hand does not start by itself');
+  // A continuous session never ends by itself: no timer.
+  const p = L.positionAt(3, 4500, 48 * 3600000, Infinity, 0.25);
+  assert.equal(p.done, false); assert.ok(p.flash > 38000 && p.index >= 0 && p.index < 3);
+});
+
+test('the gentle night dim: half as visible from 22:00 to 06:00, easing in and out, never a jump', () => {
+  assert.equal(L.nightFactor(12 * 60, true), 1); assert.equal(L.nightFactor(23 * 60, true), L.NIGHT_FACTOR); assert.equal(L.nightFactor(3 * 60, true), L.NIGHT_FACTOR);
+  assert.equal(L.nightFactor(23 * 60, false), 1, 'off: no dim');
+  let prev = L.nightFactor(0, true), maxStep = 0;
+  for (let m = 1; m <= 1440; m++) { const f = L.nightFactor(m, true); maxStep = Math.max(maxStep, Math.abs(f - prev)); prev = f; }
+  assert.ok(maxStep < 0.02, `at most a small change a minute (${maxStep.toFixed(4)})`);
+  assert.equal(L.peakNow(0.25, 23 * 60, true), 0.125);
+  assert.equal(L.peakNow(0.1, 23 * 60, true), L.MIN_VIS, 'never fainter than the floor');
+  assert.equal(L.peakNow(0.04, 23 * 60, true), 0.04, 'a level already below the floor is not raised');
+  assert.ok(L.peakNow(5, 12 * 60, false) <= L.MAX_OPACITY);
+});
+
+test('starting with the TV (Android): plain notes, no prompt, and honest about boxes that block it', () => {
+  assert.deepEqual(L.cleanAutoStart(null), { on: true, overlay: 'unsupported', last: 'none' }, 'on by default');
+  assert.equal(L.cleanAutoStart({ on: false }).on, false);
+  const all = (v) => L.autoStartLines(v).join(' ');
+  assert.match(all({ last: 'none' }), /opened once/);
+  assert.match(all({ last: 'none' }), /Jio/);
+  assert.match(all({ last: 'noBroadcast' }), /blocks automatic start/);
+  assert.match(all({ last: 'blocked' }), /did not let the app open/);
+  assert.match(all({ last: 'started' }), /started by itself/);
+  assert.match(all({ overlay: 'ask' }), /Special app access, Display over other apps, Sangat Saathi TV, Allow/);
+  assert.ok(!/Display over other apps, Sangat/.test(all({ overlay: 'allowed' })), 'no steps once it is allowed');
+  assert.match(all({ on: false }), /^Off/);
+  assert.match(L.WEB_AUTO_START_TEXT, /cannot open by itself/);
 });
 
 test('subtle by default: small (3 to 4% of the screen height), faint, one word at a time, the phone app\'s timing', () => {
@@ -92,22 +154,42 @@ test('Size, Visibility and Voice volume step one at a time and stop at either en
   assert.equal(L.percent(0.25), '25%'); assert.equal(L.sizeText(3.5), '3.5% of the screen height');
 });
 
-test('changing places: every 9 words visit 9 places, never the same place twice in a row, inside the safe area', () => {
+test('changing places: every 20 words visit all 20 places, never the same place twice in a row, inside the safe area', () => {
+  const N = L.CELLS;
+  assert.equal(N, 20);
   for (const seed of [1, 2, 77, 12345]) {
     let last = -1;
     for (let round = 0; round < 20; round++) {
       const cells = new Set();
-      for (let k = 0; k < 9; k++) {
-        const p = L.placeAt(round * 9 + k, seed);
+      for (let k = 0; k < N; k++) {
+        const p = L.placeAt(round * N + k, seed);
         cells.add(p.cell);
-        assert.notEqual(p.cell, last, `seed ${seed}, word ${round * 9 + k}: same place twice`);
+        assert.notEqual(p.cell, last, `seed ${seed}, word ${round * N + k}: same place twice`);
         last = p.cell;
-        assert.ok(p.x >= 15 && p.x <= 85 && p.y >= 12 && p.y <= 72, `inside the title-safe area, clear of the bar: ${p.x},${p.y}`);
+        assert.ok(p.x > L.EDGE && p.x < 100 - L.EDGE && p.y > L.EDGE && p.y < 100 - L.EDGE, `inside the title-safe edge: ${p.x},${p.y}`);
+        const b = L.wordBox(p.x);
+        assert.ok(b.left >= L.EDGE && b.left + b.width <= 100 - L.EDGE, `the box stays inside: ${b.left}+${b.width}`);
       }
-      assert.equal(cells.size, 9, 'all 9 places in a round');
+      assert.equal(cells.size, N, `all ${N} places in a round`);
     }
   }
   assert.deepEqual(L.placeAt(5, 3), L.placeAt(5, 3), 'the same word in the same session is in the same place');
+});
+
+test('over a long run the words cover the whole usable screen evenly (no spot used over and over)', () => {
+  // 10 x 10 squares of the screen; 24 hours of Quick words (one every 4.5 s).
+  const words = Math.floor(24 * 3600000 / L.SPEEDS.quick), grid = new Array(100).fill(0);
+  let minX = 100, maxX = 0, minY = 100, maxY = 0;
+  for (let f = 0; f < words; f++) {
+    const p = L.placeAt(f, 4242);
+    grid[Math.min(9, Math.floor(p.y / 10)) * 10 + Math.min(9, Math.floor(p.x / 10))]++;
+    minX = Math.min(minX, p.x); maxX = Math.max(maxX, p.x); minY = Math.min(minY, p.y); maxY = Math.max(maxY, p.y);
+  }
+  assert.ok(minX < 8 && maxX > 92 && minY < 8 && maxY > 90, `reaches every edge of the safe area: x ${minX}..${maxX}, y ${minY}..${maxY}`);
+  const inner = []; for (let r = 1; r < 9; r++) for (let c = 1; c < 9; c++) inner.push(grid[r * 10 + c]);
+  const mean = inner.reduce((a, b) => a + b, 0) / inner.length;
+  assert.ok(Math.min(...inner) > 0, 'every inner square is used');
+  assert.ok(Math.max(...inner) < mean * 2, `no square gets more than twice its share (max ${Math.max(...inner)}, mean ${mean.toFixed(0)})`);
 });
 
 test('sound: Silent is silent; Quiet voice starts very low, is capped, and the soft tone is off unless chosen', () => {

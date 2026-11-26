@@ -65,6 +65,7 @@
     "test:feedback": "node backend/feedback.test.js && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/feedback/logic.test.mjs",
     "test:tv": "node backend/tvsync.test.js && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON tv/tests/logic.test.mjs && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON tv/tests/phone.test.mjs && node tv/tests/browser.test.mjs",
     "test:tv-android": "node tv-android/tests/bridge.test.mjs",
+    "test:tv-soak": "node tv/tests/soak.test.mjs",
     "test:search": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/search/logic.test.mjs",
     "search:banis": "node scripts/search/make-banis.mjs",
     "test:keyboard": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/keyboard/logic.test.mjs && node backend/keyboard.test.js && node backend/adminkeyboard.browser.test.mjs",

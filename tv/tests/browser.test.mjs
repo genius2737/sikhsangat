@@ -100,28 +100,35 @@ const ok = (c, msg) => { count++; if (!c) { console.error('FAIL:', msg); fail = 
     Object.defineProperty(e, 'keyCode', { get: () => k }); Object.defineProperty(e, 'which', { get: () => k });
     document.dispatchEvent(e);
   }, keyCode);
-  // Move the focus to a button with the arrow keys only, one press at a time, towards where it is on screen.
+  // Move the focus to a button with the arrow keys only. The shortest way there is worked out with the page's own
+  // arrow rule (TVLogic.pickNext on the screen's buttons), then the keys are pressed one at a time, checking each move.
   async function focusTo(act) {
-    const seen = new Set();
-    for (let i = 0; i < 40; i++) {
-      const s = await tv((a) => {
-        const t = document.querySelector(`[data-act="${a}"]`), f = document.activeElement;
-        if (!t || !f) return null;
-        const tr = t.getBoundingClientRect(), fr = f.getBoundingClientRect();
-        return { done: t === f, dx: (tr.left + tr.width / 2) - (fr.left + fr.width / 2), dy: (tr.top + tr.height / 2) - (fr.top + fr.height / 2) };
+    for (let attempt = 0; attempt < 3; attempt++) {
+      const path = await tv((a) => {
+        const scr = document.getElementById(window.__tv.screen);
+        const all = [...scr.querySelectorAll('.f')].filter((el) => !el.disabled && el.offsetParent !== null);
+        const from = all.indexOf(document.activeElement), to = all.findIndex((el) => el.getAttribute('data-act') === a);
+        if (to < 0) return null;
+        if (from === to) return [];
+        const rects = all.map((el) => { const r = el.getBoundingClientRect(); return { left: r.left, top: r.top, width: r.width, height: r.height }; });
+        const keys = { up: 'ArrowUp', down: 'ArrowDown', left: 'ArrowLeft', right: 'ArrowRight' };
+        const prev = new Map([[from, null]]), queue = [from];
+        while (queue.length) {
+          const i = queue.shift();
+          if (i === to) break;
+          for (const d of Object.keys(keys)) {
+            const j = window.TVLogic.pickNext(rects, i, d);
+            if (j >= 0 && !prev.has(j)) { prev.set(j, [i, keys[d]]); queue.push(j); }
+          }
+        }
+        if (!prev.has(to)) return 'unreachable';
+        const out = []; for (let k = to; prev.get(k); k = prev.get(k)[0]) out.unshift(prev.get(k)[1]);
+        return out;
       }, act);
-      if (!s) throw new Error(`no button ${act}`);
-      if (s.done) return true;
-      // Try the bigger way first; if the focus does not move (an edge, or a wide button), try the other way.
-      const h = Math.abs(s.dx) > 30 ? (s.dx > 0 ? 'ArrowRight' : 'ArrowLeft') : null, v = Math.abs(s.dy) > 20 ? (s.dy > 0 ? 'ArrowDown' : 'ArrowUp') : null;
-      // Back on a button already visited means the two ways are taking turns: try the other way first this time.
-      const here = await focusedAct(), again = seen.has(here); seen.add(here);
-      const order = (Math.abs(s.dx) > Math.abs(s.dy)) !== again ? [h, v] : [v, h];
-      for (const key of order.filter(Boolean)) {
-        const was = await focusedAct();
-        await page.keyboard.press(key);
-        if (await focusedAct() !== was) break;
-      }
+      if (path === null) throw new Error(`no button ${act}`);
+      if (path === 'unreachable') throw new Error(`${act} cannot be reached with the arrows`);
+      for (const key of path) await page.keyboard.press(key); // a scrolling list may move things: checked below
+      if (await focusedAct() === act) return true;
     }
     throw new Error(`could not reach ${act} with the arrows (stuck on "${await focusedAct()}")`);
   }
@@ -295,6 +302,7 @@ const ok = (c, msg) => { count++; if (!c) { console.error('FAIL:', msg); fail = 
     const wb = await tv(() => { const w = document.getElementById('word'), r = w.getBoundingClientRect(); return { px: parseFloat(getComputedStyle(w).fontSize), l: r.left, r: r.right, t: r.top, b: r.bottom, iw: innerWidth, ih: innerHeight }; });
     ok(wb.px === 38, `small: 3.5% of the screen height (${wb.px}px at 1080p)`);
     ok(wb.l >= 0 && wb.r <= wb.iw && wb.t >= 0 && wb.b <= wb.ih, 'the word is fully on screen');
+    ok(await tv(() => getComputedStyle(document.getElementById('session')).backgroundColor) === 'rgb(0, 0, 0)', 'the words sit on black (OLED safe)');
     const snd = await tv(() => ({ s: window.__tv.sound, spoken: window.__spoken, audio: window.__audio }));
     ok(snd.s && snd.s.silent === true && snd.spoken === 0 && snd.audio === 0, 'Silent stays silent: no speech and no audio started');
     ok(/left/.test(await page.textContent('#bar')), 'the time left is shown');
@@ -368,6 +376,54 @@ const ok = (c, msg) => { count++; if (!c) { console.error('FAIL:', msg); fail = 
     await page.reload();
     await page.waitForFunction(() => window.__tv && window.__tv.screen === 'home');
     ok((await own()).length === 2 && (await own())[0].lines.length === 2, 'after a reload, My affirmations are still on the TV');
+
+    // ---------- running all day ----------
+    await focusTo('continuous'); await page.keyboard.press('Enter');
+    ok((await tv(() => window.__tv.settings())).continuous === true && /Runs until you press Stop/.test(await page.textContent('#contNote')), 'Run continuously is chosen, with a note that Back or red stops it');
+    await remote(406);
+    await focusTo('sleep:1'); await page.keyboard.press('Enter');
+    await focusTo('nightDim'); await page.keyboard.press('Enter');
+    const allDay = await tv(() => window.__tv.settings());
+    ok(allDay.sleepHours === 1 && allDay.nightDim === true, 'Settings: sleep timer 1 hour and the night dim, with keys only');
+    ok(await page.isHidden('#autoBtn') && /cannot open by itself/.test(await page.textContent('#autoAbout')), 'a web TV says plainly it cannot start by itself');
+    await shot('12-settings-all-day');
+    await page.keyboard.press('Escape');
+    await focusTo('start'); await page.keyboard.press('Enter');
+    ok(/Runs continuously, sleep timer ends at \d+:\d\d/.test(await page.textContent('#left')), 'a continuous session shows when its sleep timer ends');
+    ok((await tv(() => window.__tv.settings())).running !== null, 'it is saved, so it can carry on');
+    const asksAtStart = await tv(() => window.__tv.wakeAsks);
+    await wait(10600);
+    ok(await tv(() => document.getElementById('bar').className) === 'gone', 'the bar is gone after 10 seconds (nothing stays lit in one place)');
+    await page.keyboard.press('ArrowLeft');
+    ok(await tv(() => document.getElementById('bar').className) === '', 'any key brings the bar back');
+    // Headless Chromium refuses the lock (the page is never "visible"); a TV browser grants it. Asked for, once.
+    const wl = await tv(() => [window.__tv.wakeAsks, window.__tv.wakeLocks]);
+    ok(asksAtStart >= 1 && wl[0] === asksAtStart, `the screen wake lock is asked for, and a refusal is not asked again and again (${wl[0]} asks in this page, ${wl[1]} granted here)`);
+    // A reload (or a crash) carries on.
+    await page.reload();
+    await page.waitForFunction(() => window.__tv && window.__tv.screen === 'session');
+    ok(await tv(() => window.__tv.startup) === 'resume', 'after a reload the continuous session carries on by itself');
+    // The words are not tied to the network: they keep coming with the backend unreachable.
+    await ctx.setOffline(true);
+    await wait(5000);
+    ok((await flashes()).length >= 1, 'with the network gone, the words keep coming');
+    await ctx.setOffline(false);
+    // The sleep timer: end it 5 s from now and reload.
+    // (Written as the page unloads, so a save from the page, such as a list refresh started when the network came back,
+    // cannot write over it in between.)
+    await Promise.all([page.waitForNavigation(), tv(() => { const end = Date.now() + 5000; window.addEventListener('pagehide', () => { const k = 'sangat-saathi-tv:v1'; const s = JSON.parse(localStorage.getItem(k)); s.running.sleepUntil = end; localStorage.setItem(k, JSON.stringify(s)); }); location.reload(); })]);
+    await page.waitForFunction(() => window.__tv && /session|slept/.test(window.__tv.screen));
+    ok(await tv(() => window.__tv.screen) === 'session', 'it carries on until the sleep timer ends');
+    await page.waitForFunction(() => window.__tv.screen === 'slept', null, { timeout: 15000 });
+    ok(await tv(() => getComputedStyle(document.getElementById('slept')).backgroundColor) === 'rgb(0, 0, 0)' && (await tv(() => window.__tv.settings())).running === null,
+      'when the sleep timer ends the words stop, a faint note shows on black, and nothing starts again by itself');
+    await shot('13-slept');
+    await page.keyboard.press('Enter');
+    ok(await screen() === 'home', 'OK on the note goes home');
+    await focusTo('start'); await page.keyboard.press('Enter');
+    await remote(403);
+    ok(await screen() === 'home' && (await tv(() => window.__tv.settings())).running === null, 'red stops a continuous session, for good');
+    await focusTo('timer:5'); await page.keyboard.press('Enter');
 
     // ---------- settings (blue), and deleting this TV's lists ----------
     await remote(406);

@@ -43,6 +43,7 @@
         <button type="button" tabindex="0" class="f btn" data-act="look">Size, visibility, speed and sound</button>
         <h2>Timer (minutes)</h2>
         <div id="timerBox" class="row wrap"></div>
+        <p class="small" id="contNote"></p>
       </div>
       <div class="col side">
         <button type="button" tabindex="0" class="f btn stop" data-act="overlayStop" id="overlayStopHome" hidden><span class="key red"></span>Stop the words over other apps</button>
@@ -148,20 +149,33 @@
 
   <!-- Settings: no typing on the TV. -->
   <section id="settings" class="screen dialog" hidden aria-labelledby="setTitle">
-    <div class="card wide">
+    <div class="card wide setcard">
       <h1 id="setTitle">Settings</h1>
-      <p><b>Server:</b> <span id="apiShown"></span></p>
-      <p class="small" id="apiHelp"></p>
-      <p><b>TV code:</b> <span id="codeShown"></span></p>
-      <div class="stack">
-        <button type="button" tabindex="0" class="f btn" data-act="apiReset" id="apiResetBtn">Use the address this app was built with</button>
-        <button type="button" tabindex="0" class="f btn" data-act="deleteMine" id="deleteBtn">Delete this TV's lists from the server</button>
-        <button type="button" tabindex="0" class="f btn" data-act="newCode" id="newCodeBtn">Get a new TV code</button>
-        <button type="button" tabindex="0" class="f btn" data-act="showWarning">Show the flashing warning again</button>
-        <button type="button" tabindex="0" class="f btn primary" data-act="closeSettings">Done</button>
+      <div class="lookcols">
+        <div class="lookcol">
+          <p><b>Server:</b> <span id="apiShown"></span></p>
+          <p class="small" id="apiHelp"></p>
+          <p><b>TV code:</b> <span id="codeShown"></span></p>
+          <div class="stack">
+            <button type="button" tabindex="0" class="f btn" data-act="apiReset" id="apiResetBtn">Use the address this app was built with</button>
+            <button type="button" tabindex="0" class="f btn" data-act="deleteMine" id="deleteBtn">Delete this TV's lists from the server</button>
+            <button type="button" tabindex="0" class="f btn" data-act="newCode" id="newCodeBtn">Get a new TV code</button>
+            <button type="button" tabindex="0" class="f btn" data-act="showWarning">Show the flashing warning again</button>
+            <button type="button" tabindex="0" class="f btn primary" data-act="closeSettings">Done</button>
+          </div>
+          <p class="small" id="setLimits"></p>
+          <p class="status" id="setStatus" aria-live="polite"></p>
+        </div>
+        <div class="lookcol">
+          <h2>Running all day</h2>
+          <p class="small">Sleep timer for Run continuously:</p>
+          <div id="sleepBox" class="row wrap"></div>
+          <button type="button" tabindex="0" class="f btn" data-act="nightDim" id="nightBtn">Gentle dim at night: off</button>
+          <p class="small" id="nightAbout"></p>
+          <button type="button" tabindex="0" class="f btn" data-act="autoStart" id="autoBtn" hidden>Start when the TV turns on: on</button>
+          <div id="autoAbout"></div>
+        </div>
       </div>
-      <p class="small" id="setLimits"></p>
-      <p class="status" id="setStatus" aria-live="polite"></p>
     </div>
   </section>
 
@@ -171,13 +185,18 @@
     <div id="bar">
       <button type="button" tabindex="0" class="f btn" data-act="pause" id="pauseBtn">Pause</button>
       <button type="button" tabindex="0" class="f btn stop" data-act="stop" id="stopBtn"><span class="key red"></span>Stop</button>
-      <div class="barinfo"><span id="barList"></span> · <span id="barMode"></span> · <span id="left"></span> left</div>
+      <div class="barinfo"><span id="barList"></span> · <span id="barMode"></span> · <span id="left"></span></div>
       <div class="barnote" id="soundNote"></div>
     </div>
   </section>
 
   <section id="done" class="screen dialog" hidden>
     <div class="card"><h1>Session finished</h1><p id="doneText">Well done.</p><div class="row"><button type="button" tabindex="0" class="f btn primary" data-act="home">OK</button></div></div>
+  </section>
+
+  <!-- The sleep timer ended: a small, faint note on black that moves every minute; the TV may now sleep. -->
+  <section id="slept" class="screen" hidden>
+    <div id="sleptNote"><p>The sleep timer ended and the words stopped.</p><button type="button" tabindex="0" class="f btn" data-act="home">OK</button></div>
   </section>
 
   <div id="toast" role="status" aria-live="polite" hidden></div>

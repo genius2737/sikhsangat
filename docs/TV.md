@@ -12,7 +12,7 @@ The TV app has its **own** lists, settings and timer. Nothing is shared with the
 
 ## What it does
 
-- **Pick a list** and a **timer** (5, 10, 15, 30 or 60 minutes), then **Start**. **Pause** and **Stop** are always on screen.
+- **Pick a list** and a **timer** (5, 10, 15, 30 or 60 minutes) or **Run continuously** (see [Running all day](#running-all-day)), then **Start**. **Pause** and **Stop** are one key press away.
 - **Size, visibility, speed and sound** (a button on the main screen) sets how the words look and sound. Every setting is a button: nothing to type.
 - **Lists**: your own lists made on the TV (**My affirmations**), the TV's own lists (edited in the dashboard), and any lists sent from a phone with Send to TV. Lines that look like Gurbani are never used.
 
@@ -21,9 +21,10 @@ The TV app has its **own** lists, settings and timer. Nothing is shared with the
 The words use the same timing and look as the phone app's Subliminal Affirmation in its Silent mode:
 
 - **Small**: the letters are 3.5% of the screen's height by default (38 px at 1080p, 25 px at 720p, 76 px at 4K). **Size** goes from 2.5% to 8% in steps.
-- **Faint**: 25% visible by default, cream on the dark blue screen. **Visibility** goes from 10% to 90% in steps.
+- **Faint**: 25% visible by default, cream on a black screen. **Visibility** goes from 10% to 90% in steps.
 - **Soft**: each word fades in over 0.6 seconds, stays for 1.5 seconds, fades out over 0.6 seconds, then the screen rests with nothing on it.
-- **One at a time, in changing places**: the screen is split into 9 places inside the TV's safe area (clear of the bar at the bottom). Every 9 words visit all 9 places in a shuffled order, never the same place twice in a row, and each word is moved a little inside its place.
+- **One at a time, all over the screen**: the whole screen inside the TV's 5% safe edge is split into 20 places (5 across, 4 down). Every 20 words visit all 20 places in a shuffled order, never the same place twice in a row, and each word lands anywhere inside its place, so over time the words cover the whole screen evenly.
+- **The bar** (Pause, Stop, the list and the time) fades after 4 seconds and is gone after 10; any key brings it back. Stop is still one press away (Back or red) when the bar is hidden.
 - **Speed**: a new word every 10 seconds (Slow), 7 seconds (Normal, the default) or 4.5 seconds (Quick), the phone app's speeds.
 - A preview on the settings screen shows the chosen size and visibility.
 
@@ -62,7 +63,7 @@ On **Android TV only**, there is an **experimental Over other apps** mode: see [
 ### Safety
 
 - Never more than **3 words a second**, whatever the speed (checked twice: by the timing and by a guard that refuses a 4th word within one second). The fastest speed is one word every 4.5 seconds.
-- Soft fades (0.6 seconds), small and faint words on a dark blue screen with cream text: never hard flashes or bright strobing.
+- Soft fades (0.6 seconds), small and faint cream words on a black screen: never hard flashes or bright strobing.
 - A **first-run warning** about moving and flashing images, which needs OK. It can be shown again from Settings.
 - **Stop is always one press away**: Back, the red button or the Stop button.
 - Sound is off unless chosen; its levels are capped (voice at most 35%, soft tone at most 6% of the TV's volume), and the tone is low-passed (nothing above about 900 Hz).
@@ -95,6 +96,75 @@ Every button has `tabindex="0"`; the warning's OK button also has `autofocus` an
 Before this fix the app listened only for key presses and cancelled mouse presses, so on an LG TV with the Magic Remote's pointer showing, OK on **OK, I understand** did nothing.
 
 The screen is kept awake during a session where the TV allows it: Samsung (`tizen.power`) and browsers with the Screen Wake Lock API. On LG webOS there is no web call for this; if your LG TV's screen saver starts during a long session, press any arrow key. If the TV switches to another app, the session pauses.
+
+## Running all day
+
+For leaving the words on for as long as the TV is on.
+
+### Run continuously
+
+On the main screen, under Timer, choose **Run continuously**, then **Start**:
+
+- It never stops by itself (unless you set a sleep timer). **Back**, the **red** button or **Stop** stop it at once, as always; the bar is hidden after 10 seconds, but those keys work without it.
+- **Kept awake**: it asks the TV to keep the screen on: Samsung `tizen.power`, the Screen Wake Lock in browsers that have it (asked again whenever the TV lets it go, for example after the page was hidden), and Android TV's keep-screen-on flag. **LG webOS has no web call for this**: see the LG notes below.
+- **Carries on by itself**: the session is saved as it starts. If the page reloads, the browser or app crashes, or the TV is turned off and on and the app is opened again (by you, or by the TV, see below), the same list carries on without a question. On Android TV, if the page's renderer crashes, the app rebuilds its screen and the session carries on.
+- **Not tied to the network**: the words play from the lists saved on the TV. While running it checks for new lists every 6 hours and again when the network comes back; an edited list is picked up without stopping. With no network it just keeps going.
+- If the TV switches to another app, the words pause; when you come back to the app they carry on by themselves.
+- A watchdog (one timer, every 10 seconds) restarts the words if a TV browser ever loses the page's timer.
+- **Memory stays flat**: nothing is kept that grows over time (no growing lists, timers or screen elements). See the soak test below.
+
+In **Settings, Running all day**:
+
+- **Sleep timer**: Off (the default), 1, 2, 4 or 8 hours. When it ends the words stop, the screen keeps only a small faint note on black that moves every minute, and the TV is let go (its own screen saver or sleep can take over). The time counts from Start, by the TV's clock, so it survives a reload; a sleep timer that ended while the TV was off stays ended.
+- **Gentle dim at night**: from 22:00 to 06:00 (the TV's clock) the words are half as visible, easing down over an hour from 21:00 and back up by 07:00. Never fainter than 5%, never a sudden change.
+
+### Start when the TV turns on
+
+**Android TV, Google TV and Android set-top boxes** (the Sangat Saathi TV app, see [TV-ANDROID.md](TV-ANDROID.md)):
+
+- **Start when the TV turns on** is **on by default**, with no question or permission prompt in the app. It can be turned off in Settings. When the TV (or box) turns on, the app opens; if **Run continuously** was chosen, the words start by themselves.
+- **It works after the app has been opened once.** Android does not let an app that was never opened start by itself.
+- **Display over other apps**: on Android 10 and later, many TVs only let an app open itself at power-on if it may "display over other apps". This is a one-time Android system setting that an app cannot turn on by itself and that only you can allow: **Settings, Apps, Special app access, Display over other apps, Sangat Saathi TV, Allow** (on some TVs: Settings, Apps, Sangat Saathi TV, Permissions). The Settings screen shows these steps once, as a plain note; the app never waits for it and works without it.
+- **Some devices block automatic start**, including some Jio set-top boxes and some Android TV boxes: they never tell apps that they turned on, or do not let them open. Nothing in an app can change that. The app checks after every restart and says plainly in Settings what happened at the last power-on: started by itself; told but not allowed to open (usually fixed by the Display over other apps setting); or never told (this box blocks it); or not tried yet.
+- How it works: a `BOOT_COMPLETED` receiver (`BootReceiver.java`, permission `RECEIVE_BOOT_COMPLETED`, granted at install with no prompt) opens the app with `?boot=1`; the app stays in the TV launcher (Leanback launcher) as before. `AutoStart.java` keeps three times (first opened, power-on seen, opened at power-on) and works out the status from them.
+- **Not tried on a real TV or a Jio box yet**: the APK builds and passes Android lint, and the page side is tested in a browser with a stand-in for the Android bridge, but starting at power-on has not been checked on hardware.
+
+**LG webOS and Samsung Tizen TVs** (the `.ipk` / `.wgt` apps or the TV's browser): a web app cannot start itself when the TV turns on. What you can try, depending on the model (these menus differ between models and years, and many models do not have them, so nothing here is promised):
+
+- **Samsung**: Settings, General, Smart Features (on some models: Settings, General, Start Screen Option), **Autorun Last App**: on. If Sangat Saathi TV was the app on screen when the TV was turned off, the TV opens it again at power-on, and a continuous session carries on by itself.
+- **LG**: consumer webOS TVs have no setting to open a chosen app at power-on. With **Quick Start+** on (Settings, General, Devices, TV Management or Additional Settings, depending on the year), the TV goes into standby instead of turning fully off, and may come back to the app that was open; this is not guaranteed. LG business and hotel TVs (with an installer menu) often have an auto-launch app setting; see that TV's own manual.
+- **Any TV**: many TVs turn themselves off after about 4 hours without a remote key press. To run all day, turn off **Auto Power Off** (LG: Settings, General, Eco or OLED Care / Energy Saving; Samsung: Settings, General, Eco Solution, Auto Power Off). Also the screen saver: if an LG TV's screen saver starts, any arrow key brings the words back.
+
+### Screen care and the hardware
+
+- **Software cannot damage the TV's mainboard** or other electronics: the app only draws on the screen like any other app or channel, and the TV controls its own power, heat and brightness.
+- **The real concerns** when anything is left on a TV for many hours are **burn-in (image retention) on OLED TVs**, from bright things that stay in one place, and **heat and wear**: a TV that is on all day gets warm and uses its panel and backlight for those hours.
+- **How this app reduces them**: the words sit on **black**, which on an OLED TV means those pixels are off, so almost all of the screen rests. The words are faint (25% by default) and small, each shows for about 2.7 seconds, and they **move all over the screen** (20 places, a new one each time, evenly over hours), so no spot is lit over and over. **No fixed element stays**: the bar disappears after 10 seconds, "Paused" moves every 20 seconds, and the sleep timer's note moves every minute. The sleep timer and the night dim cut the hours and the brightness further. Never more than 3 changes a second, no strobing, and the first-run warning and Stop are unchanged.
+- **What you can do too**: lower the TV's brightness or use its energy saving mode, keep the TV's own OLED care (pixel refresh, screen shift) turned on, keep its vents clear, and let it switch off (sleep timer) for some hours each day. An OLED TV runs its pixel refresh while in standby, so turning it off now and then helps.
+- **Nothing is guaranteed**: these steps lower the risk; they cannot rule it out on every panel. Check your TV maker's advice on long static use.
+
+### Soak test
+
+`npm run test:tv-soak` (`tv/tests/soak.test.mjs`) plays one continuous session in headless Chromium and records memory, screen elements, event listeners and CPU:
+
+1. **Compressed time**: Playwright's clock runs the page's own timers through **24 hours** of Quick words (every 33 ms frame, every word, every watchdog tick), sampling after every simulated half hour with a forced garbage collection.
+2. **Real time**: a few minutes on the real clock (`TV_SOAK_REAL_MINUTES`, default 2), sampling CPU (the page's own task time over wall time) and memory every 15 seconds.
+
+It fails if memory, screen elements or listeners grow, if the session ever stops by itself, or if more than 3 words show in a second. Results are written to `tv-soak.json` next to the screenshots. The numbers from the run for this change are in [Soak results](#soak-results) below.
+
+### Soak results
+
+From the run for this change (`TV_SOAK_HOURS=24 TV_SOAK_REAL_MINUTES=10 npm run test:tv-soak`, headless Chromium on a
+Windows PC, Run continuously with Quick words and Silent):
+
+- **Compressed time, 24 hours** (about 19,200 words, run in 31 s of machine time): still playing at the end, never
+  stopped by itself. JS heap after a forced garbage collection: 1.43 MB at the start, 1.66 MB at 2 h, 1.67 MB from 4 h
+  to 20 h, 1.68 MB at 24 h (it settles in the first hour, then stays flat). DOM nodes 549 to 550 and event listeners
+  29 the whole time. Never more than 3 words a second.
+- **Real time, 10 minutes**: CPU 0.28% to 0.49% of one core (average 0.35%); JS heap 1.34 to 1.39 MB; 549 DOM nodes.
+- **Not done**: a 12-hour run on the real clock (an earlier 60-minute real-time run was stopped because the PC was
+  low on memory), and any run on a real TV. A TV's processor is slower than a PC's, so its CPU share will be higher;
+  the flat memory is what matters for running all day.
 
 ## Send to TV (lists from the phone)
 
@@ -204,8 +274,12 @@ The script writes `config.xml` (app id `SgSaathiTV.Affirmations`, the remote key
 `npm run test:tv`:
 
 - `backend/tvsync.test.js`: the TV lists collection (dashboard, import, export, hidden lists, not sent to the phone), Send to TV (copy, replace, edit, plain text, limits, Gurbani left out, rate limit, deleting, admin counts, the 30-day expiry).
-- `tv/tests/logic.test.mjs`: the 3-a-second cap at every speed, soft fades, the subtle defaults (size, visibility, the phone app's timing), the 9 changing places, Silent is silent, the Quiet voice levels and caps, editing your own lists (add, edit, delete, reorder, rename, limits, Gurbani refused), typing, the keyboard layouts being up to date, the Android overlay payload, no tones, Gurbani rules (same answers as the phone and the backend), no claims in any TV text, the built-in lists, settings, codes, keys, focus moves, plain ES5 scripts, no audio files or outside links.
+- `tv/tests/logic.test.mjs`: the 3-a-second cap at every speed, soft fades, the subtle defaults (size, visibility, the phone app's timing), the 20 changing places and even cover of the whole screen over 24 hours, the black OLED-safe screen with no fixed element left lit, Run continuously (resume after a reload or power-on, the sleep timer, the night dim), the Android start-with-the-TV notes, Silent is silent, the Quiet voice levels and caps, editing your own lists (add, edit, delete, reorder, rename, limits, Gurbani refused), typing, the keyboard layouts being up to date, the Android overlay payload, no tones, Gurbani rules (same answers as the phone and the backend), no claims in any TV text, the built-in lists, settings, codes, keys, focus moves, plain ES5 scripts, no audio files or outside links.
 - `tv/tests/phone.test.mjs`: the phone's Send to TV.
-- `tv/tests/browser.test.mjs`: the app in headless Chromium at **1280x720 and 1920x1080** (and 4K once) with keys only, against a real backend: the warning, focus, choosing, words over time (small: 3.5% of the screen's height at both sizes; faint: 25% at most; a new place each time; no two in the same place in a row), the cap even with a speed forced too fast, pause, stop (Back, red, Stop), Silent making no sound at all, the Size, Visibility, Speed and Quiet voice settings and the plain limits text, **My affirmations** (a new list typed on the on-screen keyboard in English and Punjabi, add, edit, reorder, delete, play it, kept after a reload), Send to TV from the phone showing up and being copied into My affirmations, settings, deleting, exit, offline use, and no console errors. It also opens `/tv` on fresh TVs at 1280x720 and 1920x1080 and, with **Tab and Enter only** (no mouse), closes the warning, opens My affirmations, types and saves a list, sets Size and Visibility, and starts the words; then presses the warning's OK with each other input (Space, keyCode 13 only, `Accept`, keyup only, keypress only, a click, a real mouse click, pointerup, touchend, a real tap), checking each counts exactly once, that a lone keyup right after loading does not skip the warning, that lost focus comes back, and that clicks work on Settings, Start and the lists. Screenshots go to `C:\SGGS_Work\audit\after\` (`TV_SHOTS_DIR` to change; `TV_SKIP_BROWSER=1` skips this part).
+- `tv/tests/browser.test.mjs`: the app in headless Chromium at **1280x720 and 1920x1080** (and 4K once) with keys only, against a real backend: the warning, focus (the arrow path to each button is worked out with the page's own arrow rule), choosing, words over time (small: 3.5% of the screen's height at both sizes; faint: 25% at most; a new place each time; no two in the same place in a row; on black), the cap even with a speed forced too fast, pause, stop (Back, red, Stop), Silent making no sound at all, the Size, Visibility, Speed and Quiet voice settings and the plain limits text, **My affirmations** (a new list typed on the on-screen keyboard in English and Punjabi, add, edit, reorder, delete, play it, kept after a reload), Send to TV from the phone showing up and being copied into My affirmations, **Run continuously** (the sleep timer and night dim set with keys, the web TV's plain "cannot start by itself" note, the bar gone after 10 seconds and back on a key, the wake lock asked for once, carrying on after a reload, words still coming with the network gone, the sleep timer ending on a faint note on black, red stopping it for good), settings, deleting, exit, offline use, and no console errors. It also opens `/tv` on fresh TVs at 1280x720 and 1920x1080 and, with **Tab and Enter only** (no mouse), closes the warning, opens My affirmations, types and saves a list, sets Size and Visibility, and starts the words; then presses the warning's OK with each other input (Space, keyCode 13 only, `Accept`, keyup only, keypress only, a click, a real mouse click, pointerup, touchend, a real tap), checking each counts exactly once, that a lone keyup right after loading does not skip the warning, that lost focus comes back, and that clicks work on Settings, Start and the lists. Screenshots go to `C:\SGGS_Work\audit\after\` (`TV_SHOTS_DIR` to change; `TV_SKIP_BROWSER=1` skips this part).
+
+`npm run test:tv-android`: the Android wrapper's key names, the manifest (now with the boot receiver and `RECEIVE_BOOT_COMPLETED`), start-when-the-TV-turns-on being on by default with no prompt, its status rule (started, blocked, never told, not tried), and in Chromium with a stand-in bridge: the Settings note and toggle, `?boot=1` starting a continuous session, a reload carrying it on, and red stopping it for good.
+
+`npm run test:tv-soak`: see [Soak test](#soak-test).
 
 **Tested only in a browser so far**: everything above ran in desktop Chromium. It has not yet been tried on a real LG or Samsung TV, in a Jio set-top box's browser or on a real Android TV: the remote's key codes, how small and faint words look on a real TV across a room, the on-screen keyboard's Hindi and Punjabi letters in the TV's own fonts, Back leaving the app, the TV's speech voice, the background sound, keeping the screen awake, and the `.ipk` and `.wgt` installs all need a check on real TVs. The `.ipk` was built with the real LG CLI; the `.wgt` was built unsigned (no Tizen Studio here).

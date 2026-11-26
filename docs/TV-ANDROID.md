@@ -21,9 +21,11 @@ try it on a Google TV before uploading it to Play.
   page, as on LG and Samsung. Back on the home screen leaves the app. Volume and Home work as normal.
 - The screen stays on during a session, and normal TV sleep rules come back when the session ends.
 - The soft tone (Quiet voice only) can start without a click (there is no pointer on a TV).
-- Two permissions: **INTERNET**, and **Display over other apps** (`SYSTEM_ALERT_WINDOW`), used only by the experimental
-  Over other apps mode, which is off until you start it and which you must also allow in the TV's settings. No ads, no
-  analytics, no accounts, no tracking, no backup of its data.
+- Three permissions: **INTERNET** (lists from the backend); **RECEIVE_BOOT_COMPLETED** (Start when the TV turns on, on
+  by default, granted at install with no prompt; see [TV.md, Running all day](TV.md#running-all-day)); and **Display over
+  other apps** (`SYSTEM_ALERT_WINDOW`), used by the experimental Over other apps mode and, on many TVs, needed to open by
+  itself at power-on; only you can allow it, in the TV's settings. No ads, no analytics, no accounts, no tracking, no
+  backup of its data.
 - Our own icon and banner (a marigold ring on navy, with the name in the app's own open fonts).
 
 **About the voice:** Quiet voice reads words aloud with the browser's speech (Web Speech). Android's built-in web view
@@ -192,12 +194,14 @@ benefits. Keep the listing as neutral as the app itself:
 - `tv-android/build-apk.ps1`, `tv-android/build-aab.ps1`: the builds; output in `tv-android/dist/` (not in git).
 - `tv-android/app/src/main/java/org/sangatsaathi/tv/MainActivity.java`: the Android app (WebView, keys, network
   allow-list, the bridge). `Overlay.java`: the experimental Over other apps mode. `AndroidManifest.xml`: TV launcher,
-  banner, INTERNET and SYSTEM_ALERT_WINDOW.
+  banner, the boot receiver, INTERNET, RECEIVE_BOOT_COMPLETED and SYSTEM_ALERT_WINDOW. `BootReceiver.java` and
+  `AutoStart.java`: start when the TV turns on, and its status.
 - `tv-android/scripts/make-art.mjs`: draws the icon, banner and store images (`node tv-android/scripts/make-art.mjs`).
 - `tv-android/tests/bridge.test.mjs` (`npm run test:tv-android`): the key names the Android app sends are the ones
   the web app knows; OK, arrows, green, play/pause, Back and Back-to-exit work through them; a session keeps the screen
   on and stopping lets it sleep; the Over other apps buttons call the bridge (status, ask, start with capped values,
-  stop, red to stop) and say plainly when the TV does not allow it; the manifest has the TV launcher, a 320x180 banner and
-  only INTERNET and SYSTEM_ALERT_WINDOW. It runs the page
+  stop, red to stop) and say plainly when the TV does not allow it; start when the TV turns on is on by default with no prompt,
+  its status rule, `?boot=1` starting a continuous session and a reload carrying it on; the manifest has the TV launcher,
+  a 320x180 banner, the boot receiver and its three permissions. It runs the page
   in desktop Chromium with a stand-in for the Android bridge, so it is not a test on a real TV.
 - App id, title and version come from `tv/tv.json`, the same as the LG and Samsung builds.
