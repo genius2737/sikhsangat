@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-gate="static">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -7,18 +7,58 @@
 <title>Sangat Saathi TV</title>
 <!-- Opened as /tv on the website: add the ending slash so style.css and js/ load from /tv/, not the site root. -->
 <script>(function () { var p = location.pathname; if (/^https?:$/.test(location.protocol) && !/\/$|\.html$/.test(p)) location.replace(p + '/' + location.search + location.hash); })();</script>
+<!-- Debug box (TVs have no devtools): any script error, failed file, or "js:ok build:<id>" once app.js has started,
+     in a large box at the bottom. On by default for now; ?debug=0 turns it off, ?debug=1 keeps it on during a session.
+     Plain ES5 on purpose (no arrow functions, const/let, template literals or optional chaining). -->
+<script>(function () {
+  var q = location.search || '', off = /[?&]debug=0(&|#|$)/.test(q), forced = /[?&]debug=1(&|#|$)/.test(q);
+  var lines = [], box = null, quiet = false, started = false;
+  function short(u) { u = String(u || ''); var i = u.lastIndexOf('/'); return i >= 0 ? u.slice(i + 1) : u; }
+  function draw() {
+    if (off || !document.body) return;
+    if (!box) {
+      box = document.createElement('div');
+      box.id = 'tvdebug';
+      box.setAttribute('aria-hidden', 'true');
+      box.style.cssText = 'position:fixed;left:0;right:0;bottom:0;z-index:2147483647;margin:0;padding:0.6rem 1.2rem;' +
+        'background:#000;color:#F2B134;font:bold 1.6rem/1.35 monospace;white-space:pre-wrap;word-wrap:break-word;pointer-events:none;';
+      document.body.appendChild(box);
+    }
+    box.textContent = lines.join('\n');
+    box.style.display = lines.length && !(quiet && !forced) ? 'block' : 'none';
+  }
+  function add(t) { lines.push(String(t).slice(0, 300)); if (lines.length > 8) lines.shift(); draw(); }
+  window.onerror = function (msg, file, line, col) { add('error: ' + msg + ' (' + short(file) + ':' + line + (col ? ':' + col : '') + ')'); return false; };
+  window.onunhandledrejection = function (e) { var r = e && e.reason; add('promise: ' + ((r && (r.message || r)) || 'rejected')); };
+  if (window.addEventListener) {
+    window.addEventListener('error', function (e) { var t = e && e.target; if (t && t !== window && (t.src || t.href)) add('failed to load: ' + short(t.src || t.href)); }, true);
+    window.addEventListener('load', function () { draw(); setTimeout(function () { if (!started) add('js: app.js did not start'); }, 8000); });
+  }
+  window.__tvDebug = {
+    ok: function (build) { started = true; add('js:ok build:' + build); },
+    add: add,
+    quiet: function (q2) { quiet = !!q2; draw(); }
+  };
+})();</script>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <div id="root">
-  <!-- First run: a warning about moving words, which needs OK. -->
-  <section id="warn" class="screen" hidden aria-labelledby="warnTitle">
+  <!-- First run: a warning about moving words, which needs OK. It shows with no script at all, and its OK is a native
+       form submit (Enter, the remote's OK and a pointer click all press it in every browser). The server (backend/
+       tvgate.js) sets the tv_ack cookie on ?ack=1 and then leaves the notice out; on a plain web host or in the TV
+       apps, the app script reads ?ack=1. The words are a genuine photosensitivity warning: keep them word for word. -->
+  <section id="warn" class="screen" aria-labelledby="warnTitle">
     <div class="card warncard">
       <h1 id="warnTitle">Before you start</h1>
       <p>This app shows small, faint words that fade in and out on the screen, one at a time, at no more than 3 a second.</p>
       <p>If you, or anyone watching, has had a seizure or is sensitive to flashing or moving images, please do not use it, and ask a doctor first.</p>
       <p>Stop at once if you feel unwell. Press <b>Back</b> or the <b>red</b> button at any time to stop.</p>
-      <div class="row"><button type="button" tabindex="0" autofocus class="f btn primary" data-act="warnOk" id="warnOk">OK, I understand</button></div>
+      <form method="get" action="/tv" id="warnForm" class="row">
+        <input type="hidden" name="ack" value="1">
+        <button type="submit" autofocus tabindex="0" class="f btn primary" data-act="warnOk" id="warnOk">OK, I understand</button>
+      </form>
+      <p class="hint">Press OK on your remote.</p>
     </div>
   </section>
 

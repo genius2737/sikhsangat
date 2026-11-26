@@ -8,6 +8,7 @@
 //              GET /api/pothi/shabad/:id/tracks (Kirtan Pothi: tracks attached to a Shabad, and suggested ones), GET /api/pothi/shabads?source= (Shabads with kirtan)
 //              GET /api/vyakhya (Vyakhya: katha links with speaker and source credit; hidden rows and sources left out)
 //              /api/account/... (Save my progress online: sign up, sign in, sync, download, delete; see backend/accounts.js)
+//              GET /tv, /tv/* (the TV app's page; ?ack=1 sets the tv_ack cookie for its photosensitivity notice; see backend/tvgate.js)
 //              GET /api/tv_lists (the TV app's own lists), /api/tv/:code/... (Send to TV copies; see backend/tvsync.js)
 //              GET|POST /api/feedback (Send feedback, feat_feedback; see backend/feedback.js)
 //              GET /api/kirtan-library?raga=&ragi=&q=&from=&source=&play=&karaoke=&offset=&limit= (Kirtan library by raga and ragi, feat_kirtan_library; see backend/kirtanlibrary.js)
@@ -49,6 +50,7 @@ const accounts = require('./accounts');
 const vyakhya = require('./vyakhya');
 const artists = require('./artists');
 const tvsync = require('./tvsync');
+const tvGate = require('./tvgate');
 const babyNames = require('./names');
 const feedback = require('./feedback');
 const listenfail = require('./listenfail');
@@ -707,6 +709,8 @@ function karaokeGrades() {
 const accountsApi = accounts.routes({ dataDir: DATA_DIR, send, body, config: loadConfig, clientIp });
 
 // TV app (backend/tvsync.js): Send to TV copies kept under a TV code for 30 days.
+// TV_WEB_DIR: a folder made by tv/scripts/copy-app.js (hashed JS and CSS, the backend address); else tv/app as it is.
+const tvPage = tvGate.create({ dir: process.env.TV_WEB_DIR || path.join(__dirname, '..', 'tv', 'app') });
 const tvApi = tvsync.routes({ dataDir: DATA_DIR, send, body, clientIp, keepMs: process.env.TV_KEEP_MS });
 
 // Send feedback (backend/feedback.js): messages from the app, kept in DATA_DIR/feedback.json for the Feedback inbox.
@@ -764,6 +768,8 @@ const server = http.createServer(async (req, res) => {
     const parts = url.pathname.split('/').filter(Boolean);
 
     if (parts[0] === 'admin' || url.pathname === '/') return sendAdmin(res);
+    // The TV app's page (backend/tvgate.js): the photosensitivity notice is a native form, decided on the server.
+    if (parts[0] === 'tv' && tvPage.handle(req, res)) return;
     if (parts[0] !== 'api') return send(res, 404, { error: 'not found' });
 
     // public

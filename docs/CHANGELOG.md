@@ -1,5 +1,22 @@
 # Changelog
 
+## TV notice works with no JavaScript (`feature/tv-gate-noscript`)
+
+On a real LG TV the "Before you start" notice showed with a focus ring on OK, but OK did nothing. The notice was
+`hidden` in the HTML and only the app's script could show it, so the script did run there: every /tv script parses as
+ES5 (checked with acorn), so a parse failure was not the cause. The app cancelled the browser's own press and relied
+on its own handler; which event that TV failed to deliver cannot be seen without the TV (the new debug box will show
+it). The native form no longer depends on it. Notes: docs/TV.md, "The Before you start notice".
+
+- **Native form**: OK, I understand is a `<form method="get" action="/tv">` submit with `autofocus`, so Enter, the
+  remote's OK and a click press it with no script at all. Hint under it: "Press OK on your remote."
+- **Server** (`backend/tvgate.js`, `GET /tv`): `?ack=1` sets `tv_ack=1` (1 year, SameSite=Lax) and renders without the
+  notice; with the cookie it stays away, without it it is back. The warning text is unchanged, word for word.
+- **Debug box**: an inline ES5 script shows any error, failed file and `js:ok build:<id>` at the bottom of the screen.
+  On by default for now; `?debug=0` turns it off.
+- **Caching**: the page is `no-store`; `copy-app.js` gives JS and CSS content-hashed names.
+- **Tests**: `backend/tvgate.test.js` and `tv/tests/gate.test.mjs` (JavaScript disabled, a broken app.js, JavaScript on).
+
 ## One Sikh History folder (`feature/history-one-screen`)
 
 The owner saw only the 10 Gurus: History was switched off, had no Home entry, and 122 of its 123 topics were in

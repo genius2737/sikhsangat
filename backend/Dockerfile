@@ -4,6 +4,8 @@ WORKDIR /app
 # server.js reads starter content from ../src/data/seed, so keep this layout
 COPY backend/ ./backend/
 COPY src/data/seed/ ./src/data/seed/
+# /tv: the TV app's page with its photosensitivity notice (backend/tvgate.js reads ../tv/app; TV_WEB_DIR to change)
+COPY tv/app/ ./tv/app/
 # /data must exist and belong to "node" before VOLUME, or a new named volume is root-owned and the server can't write
 RUN mkdir -p /data && chown node:node /data
 ENV PORT=4000 DATA_DIR=/data

@@ -29,7 +29,7 @@ Remove-Item (Join-Path $out 'icon-*.png') -ErrorAction SilentlyContinue  # the T
 Copy-Item (Join-Path $PSScriptRoot 'web\android.js') (Join-Path $out 'js\android.js')
 $indexPath = Join-Path $out 'index.html'
 $index = [IO.File]::ReadAllText($indexPath)
-$anchor = '<script src="js/config.js"></script>'
+$anchor = '<script src="js/config.'  # js/config.<hash>.js: copy-app.js gives every script a content-hashed name
 if (-not $index.Contains($anchor)) { throw "index.html no longer has $anchor; update sync-web.ps1" }
 $index = $index.Replace($anchor, '<script src="js/android.js"></script>' + "`n" + $anchor)
 $utf8 = New-Object Text.UTF8Encoding($false)

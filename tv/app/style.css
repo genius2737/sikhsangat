@@ -63,6 +63,8 @@ p { font-size: 1.25rem; line-height: 1.5; margin: 0.7rem 0; }
 .card.wide { max-width: 52rem; }
 #warn { display: flex; align-items: center; justify-content: center; }
 .warncard { border: 0.2rem solid #F2B134; }
+.warncard form { margin: 0; }
+.warncard .hint { margin: 1rem 0 0; font-size: 1.2rem; color: #C9D5D6; }
 
 /* Session: one word at a time, softly faded, in cream (never pure white), on black: an OLED TV's pixels are off on
    black, so nearly the whole screen rests, and the words move all over it (screen care for running all day). */

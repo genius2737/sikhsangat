@@ -119,14 +119,14 @@ async function playwright() {
 }
 
 // Stage like sync-web.ps1: copy-app.js, then android.js before config.js (the same anchor the script uses).
-const anchor = '<script src="js/config.js"></script>';
+const anchor = '<script src="js/config.'; // js/config.<hash>.js (copy-app.js hashes every script's name)
 assert.ok(syncWeb.includes(anchor) && syncWeb.includes('js/android.js'), 'sync-web.ps1 inserts android.js before config.js');
 const dir = mkdtempSync(join(tmpdir(), 'ss-tv-android-'));
 const app = join(dir, 'tv');
 execFileSync(process.execPath, [join(ROOT, 'tv/scripts/copy-app.js'), app], { stdio: 'ignore' });
 copyFileSync(join(HERE, 'web/android.js'), join(app, 'js/android.js'));
 const index = readFileSync(join(app, 'index.html'), 'utf8');
-assert.ok(index.includes(anchor), 'tv/app/index.html still has the config.js script tag');
+assert.ok(index.includes(anchor), 'the built index.html still has the config.js script tag');
 writeFileSync(join(app, 'index.html'), index.replace(anchor, '<script src="js/android.js"></script>\n' + anchor));
 
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.ttf': 'font/ttf', '.png': 'image/png' };
@@ -172,7 +172,10 @@ try {
   const calls = () => page.evaluate(() => window.__calls.slice());
   const step = (msg) => console.log('ok  :', msg);
 
-  await press('Enter');
+  // OK on the notice is a native form submit: the page loads again (index.html?ack=1) and opens home.
+  await Promise.all([page.waitForRequest((r) => r.isNavigationRequest() && /[?&]ack=1(&|$)/.test(r.url())), press('Enter')]);
+  await page.waitForLoadState('load');
+  await page.waitForFunction(() => window.__tv && window.__tv.screen === 'home');
   assert.equal(await screen(), 'home'); step('OK on the warning goes home');
   const before = await page.evaluate(() => document.activeElement && document.activeElement.getAttribute('data-act'));
   await press('ArrowDown');

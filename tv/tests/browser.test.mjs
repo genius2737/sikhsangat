@@ -74,6 +74,21 @@ function serveDir(dir) {
 
 let fail = false, count = 0;
 const ok = (c, msg) => { count++; if (!c) { console.error('FAIL:', msg); fail = true; } else console.log('ok  :', msg); };
+// OK on the "Before you start" notice is a native form submit: the page loads again with ?ack=1 and opens home.
+// Runs action, waits for that load, and returns how many ?ack=1 loads it caused (one press should be exactly one).
+async function afterOk(p, action) {
+  let acks = 0;
+  const seen = (r) => { if (r.isNavigationRequest() && /[?&]ack=1(&|$)/.test(r.url())) acks++; };
+  p.on('request', seen);
+  const first = p.waitForRequest((r) => r.isNavigationRequest() && /[?&]ack=1(&|$)/.test(r.url()), { timeout: 5000 });
+  await action();
+  await first;
+  await p.waitForLoadState('load');
+  await p.waitForFunction(() => window.__tv && window.__tv.screen === 'home', null, { timeout: 5000 });
+  await wait(600); // a second submit, if one press ever made two, would have started by now
+  p.off('request', seen);
+  return acks;
+}
 
 (async () => {
   const pw = await loadPlaywright();
@@ -144,8 +159,9 @@ const ok = (c, msg) => { count++; if (!c) { console.error('FAIL:', msg); fail = 
     const focusRing = await tv(() => getComputedStyle(document.activeElement).boxShadow);
     ok(/242, 177, 52/.test(focusRing), 'the focused button has a visible marigold focus ring');
     await shot('01-warning');
-    await page.keyboard.press('Enter');
+    await afterOk(page, () => page.keyboard.press('Enter'));
     ok(await screen() === 'home', 'OK on the warning opens the home screen');
+    ok(await page.evaluate(() => location.search === '' && /(^|; )tv_ack=1(;|$)/.test(document.cookie)), 'after OK the address has no ?ack=1 and the tv_ack cookie is set');
     const code = await tv(() => window.__tv.code);
     ok(/^[A-Z2-9]{6}$/.test(code) && (await page.textContent('#code')).replace(' ', '') === code, `the TV code shows on screen (${code})`);
     await page.waitForFunction(() => /updated|Offline|Built-in/.test(document.getElementById('status').textContent));
@@ -453,7 +469,7 @@ const ok = (c, msg) => { count++; if (!c) { console.error('FAIL:', msg); fail = 
       // Opened as /tv (no ending slash), the browser asks for style.css and js/ at the site root once before the page
       // moves itself to /tv/; those 404s are expected. Any other failed request is an error.
       let early = true; p.on('framenavigated', (f) => { if (f === p.mainFrame() && /\/tv\/$/.test(new URL(f.url()).pathname)) early = false; });
-      p.on('response', (r) => { if (r.status() >= 400 && !(early && /^\/(style\.css|js\/|data\/)/.test(new URL(r.url()).pathname))) errors.push(`[${name}] ${r.status()} ${r.url()}`); });
+      p.on('response', (r) => { if (r.status() >= 400 && !(early && /^\/(style\.|js\/|data\/)/.test(new URL(r.url()).pathname))) errors.push(`[${name}] ${r.status()} ${r.url()}`); });
       await p.goto(`${web.base}/tv`);
       await p.waitForFunction(() => window.__tv && window.__tv.screen === 'warn');
       return { c, p, scr: () => p.evaluate(() => window.__tv.screen), act: () => p.evaluate(() => (document.activeElement && document.activeElement.getAttribute('data-act')) || '') };
@@ -479,7 +495,7 @@ const ok = (c, msg) => { count++; if (!c) { console.error('FAIL:', msg); fail = 
       ok(await t.scr() === 'warn' && await t.act() === 'warnOk', `${at}: Tab and Shift+Tab keep the focus on OK (it never leaves the page)`);
       await wait(200);
       ok(/242, 177, 52/.test(await t.p.evaluate(() => getComputedStyle(document.activeElement).boxShadow)), `${at}: the focus ring on OK is visible after Tab`);
-      await t.p.keyboard.press('Enter');
+      await afterOk(t.p, () => t.p.keyboard.press('Enter'));
       ok(await t.scr() === 'home' && await t.act() === 'start', `${at}: Tab then Enter closes the warning and opens the affirmation screen, with Start focused`);
       ok(await fits('home'), `${at}: the home screen fits`);
       await t.p.screenshot({ path: join(SHOTS, `tv-20-home-${at}.png`) });
@@ -533,16 +549,15 @@ const ok = (c, msg) => { count++; if (!c) { console.error('FAIL:', msg); fail = 
     ];
     for (const [name, send, opts] of sends) {
       const t = await freshTv(name, opts);
-      await send(t.p);
-      await wait(100);
-      const presses = await t.p.evaluate(() => window.__tv.presses.length);
-      ok(await t.scr() === 'home' && presses === 1, `OK on the warning works with ${name} (pressed ${presses} time${presses === 1 ? '' : 's'})`);
+      const presses = await afterOk(t.p, () => send(t.p));
+      ok(await t.scr() === 'home' && presses === 1, `OK on the warning works with ${name} (sent the form ${presses} time${presses === 1 ? '' : 's'})`);
       await t.c.close();
     }
     {
       // The key that opened /tv in the browser must not skip the warning: a lone keyup straight after loading is ignored.
       const t = await freshTv('early-keyup');
       await t.p.evaluate(() => document.activeElement.dispatchEvent(new KeyboardEvent('keyup', { key: 'Enter', keyCode: 13, bubbles: true, cancelable: true })));
+      await wait(700);
       ok(await t.scr() === 'warn', 'a lone Enter keyup in the first second (the key that opened the page) does not skip the warning');
       // Focus that drifts to the page body comes back to OK.
       await t.p.evaluate(() => document.activeElement.blur());
@@ -556,7 +571,7 @@ const ok = (c, msg) => { count++; if (!c) { console.error('FAIL:', msg); fail = 
     {
       // Every button on every screen reacts to a click as well as Enter, and Enter + its echo click is one press.
       const t = await freshTv('all-screens');
-      await t.p.keyboard.press('Enter');
+      await afterOk(t.p, () => t.p.keyboard.press('Enter'));
       await t.p.evaluate(() => document.querySelector('[data-act="settings"]').dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true })));
       ok(await t.scr() === 'settings', 'a click on Settings opens Settings');
       await t.p.evaluate(() => { const e = new KeyboardEvent('keydown', { key: 'Enter', keyCode: 13, bubbles: true, cancelable: true }); const b = document.querySelector('[data-act="deleteMine"]'); b.focus(); b.dispatchEvent(e); b.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true })); });

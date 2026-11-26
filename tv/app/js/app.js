@@ -34,6 +34,47 @@
   })();
   function apiUrl() { return S.apiUrl || L.cleanApiUrl(CFG.apiUrl || ''); }
 
+  // ---------- the "Before you start" notice ----------
+  // Its OK is a native form submit (index.html): the browser presses it by itself, with or without this script, and the
+  // page comes back with ?ack=1. On the website the server (backend/tvgate.js) sets the tv_ack cookie and decides:
+  // data-ack="1" with the cookie, "0" without (the notice shows again). On a plain web host or in the TV apps there is
+  // no server, so ?ack=1 is read here. The notice is never skipped any other way.
+  var docEl = document.documentElement;
+  var GATE = docEl.getAttribute('data-gate') === 'server';
+  var urlAck = /[?&]ack=1(&|#|$)/.test(window.location.search || '');
+  var serverAck = docEl.getAttribute('data-ack') === '1';
+  function cookieAck() { try { return /(^|;\s*)tv_ack=1(;|$)/.test(document.cookie || ''); } catch (e) { return false; } }
+  function setAckCookie(on) {
+    try { document.cookie = 'tv_ack=' + (on ? '1; max-age=31536000' : '; max-age=0') + '; path=/tv; samesite=lax'; } catch (e) { /* no cookies here */ }
+  }
+  if (urlAck || serverAck) { S.warned = true; save(); }
+  else if (GATE) { S.warned = false; save(); }
+  else if (cookieAck()) { S.warned = true; save(); }
+  if (urlAck) {
+    if (!GATE) setAckCookie(true);
+    // Take ?ack=1 out of the address, so a bookmark or a reload never stands in for the OK.
+    try {
+      var kept = [], qs = (window.location.search || '').replace(/^\?/, '').split('&');
+      for (var qi = 0; qi < qs.length; qi++) if (qs[qi] && qs[qi] !== 'ack=1') kept.push(qs[qi]);
+      if (window.history && history.replaceState) history.replaceState(null, '', window.location.pathname + (kept.length ? '?' + kept.join('&') : '') + window.location.hash);
+    } catch (e) { /* older browsers: the address keeps ?ack=1 */ }
+  }
+  var warnForm = $('warnForm');
+  var acking = false;
+  // With no server the form comes back to this same page (a web host's /tv/, the TV app's own index.html).
+  if (warnForm && !GATE) warnForm.setAttribute('action', String(window.location.href).split(/[?#]/)[0]);
+  if (warnForm && warnForm.addEventListener) warnForm.addEventListener('submit', function () { acking = true; }, false);
+  // A press the browser did not turn into a submit itself (a TV that sends only a keyup, a key or click made by script,
+  // the focus not on the button): submit the form here, a moment later, unless the browser already did.
+  function ackSoon() {
+    if (acking) return;
+    setTimeout(function () {
+      if (acking || screen !== 'warn') return;
+      acking = true;
+      try { warnForm.submit(); } catch (e) { acking = false; S.warned = true; save(); setAckCookie(true); goHome(); refresh(false); }
+    }, 400);
+  }
+
   function choices() { return L.listChoices(BUILTIN, S.serverLists, S.phoneLists, S.ownLists); }
   function currentChoice() { return L.findChoice(choices(), S.listKey); }
   function ownIndex(id) { for (var i = 0; i < S.ownLists.length; i++) if (S.ownLists[i].id === id) return i; return -1; }
@@ -46,6 +87,8 @@
     each(SCREENS, function (s) { $(s).hidden = s !== id; });
     screen = id;
     window.__tv.screen = id;
+    // The debug box stays off the black session screens (screen care) unless ?debug=1.
+    if (window.__tvDebug) window.__tvDebug.quiet(id === 'session' || id === 'slept');
     var f = focusAct && find(focusAct);
     setFocus(f || focusables()[0] || null);
   }
@@ -747,7 +790,7 @@
     if (!confirming) confirmAct = '';
     var l = editList(), i = Number(arg);
     switch (name) {
-      case 'warnOk': S.warned = true; save(); goHome(); refresh(false); break;
+      case 'warnOk': ackSoon(); break; // the form submit does the rest (see the notice, above)
       case 'start': startSession(); break;
       case 'refresh': refresh(true); break;
       case 'settings': openSettings(); break;
@@ -837,7 +880,7 @@
         confirmAct = '';
         deleteMine(function () { S.code = L.makeCode(random); save(); renderSettings(); $('setStatus').textContent += ' New TV code: ' + L.spacedCode(S.code) + '.'; });
         break;
-      case 'showWarning': S.warned = false; save(); show('warn', 'warnOk'); break;
+      case 'showWarning': S.warned = false; save(); setAckCookie(false); acking = false; show('warn', 'warnOk'); break;
       case 'closeSettings': goHome('settings'); break;
       case 'pause': setPaused(!sess.paused); break;
       case 'stop': stopSession(); break;
@@ -876,7 +919,8 @@
   function enterFallback(e, phase) {
     if (L.keyAction(e.keyCode || e.which, e.key) !== 'enter') return;
     if (screen === 'type' && e.key === ' ') return; // a typed space, not OK
-    if (e.preventDefault) e.preventDefault();
+    // On the notice the browser's own keypress / keyup is what presses the submit button: never cancel it there.
+    if (e.preventDefault && screen !== 'warn') e.preventDefault();
     var was = enterDown;
     if (phase === 'keypress') { enterDown = true; } else enterDown = false;
     if (was || now() - loadedAt < 1000) return;
@@ -904,7 +948,8 @@
     if (typedKey(e)) { if (e.preventDefault) e.preventDefault(); return; }
     var k = L.keyAction(e.keyCode || e.which, e.key);
     if (!k) return;
-    if (e.preventDefault) e.preventDefault();
+    // OK on the notice is left to the browser too (a native submit); ackSoon() covers a TV that does not do it.
+    if (e.preventDefault && !(k === 'enter' && screen === 'warn')) e.preventDefault();
     if (k === 'enter') {
       enterDown = true;
       if (screen === 'session') undim();
@@ -987,4 +1032,6 @@
     startSession(startup === 'resume');
   } else if (startup === 'slept') { S.running = null; save(); goHome(); refresh(false); }
   else { goHome(); refresh(false); }
+  // The page started: say so in the debug box (index.html), with the build id copy-app.js wrote.
+  if (window.__tvDebug) window.__tvDebug.ok(CFG.build || 'dev');
 })();
