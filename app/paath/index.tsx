@@ -6,6 +6,9 @@ import { NITNEM } from '@/data/nitnem';
 import { FOLDER_NAMES, baniName, groupByFolder, tr } from '@/paath/logic';
 import { usePaathItems, usePaathPrefs } from '@/paath/hooks';
 import { LangPicker, ListenRow } from '@/paath/components';
+import { useContent } from '@/content';
+import { OfficialLinks } from '@/officiallinks/OfficialLinks';
+import { TEXT as LINKS } from '@/officiallinks/logic';
 
 // Paath audio (feat_paath_audio, off by default): every approved recording, in the same folders and order as the banis
 // (Nitnem, Sukhmani Sahib, Dasam Bani, ...). Listen opens the official player; Read opens the bani with Follow along.
@@ -13,6 +16,7 @@ export default function PaathAudio() {
   const t = useTheme();
   const { enabled, items } = usePaathItems();
   const { lang, setLang } = usePaathPrefs();
+  const { on } = useContent();
   const title = tr('paathAudio', lang);
   if (!enabled) return <Screen><Stack.Screen options={{ title: 'Paath audio' }} /><Card><P>Paath audio is not switched on.</P></Card></Screen>;
   const groups = groupByFolder(items);
@@ -44,6 +48,8 @@ export default function PaathAudio() {
           ))}
         </View>
       ))}
+      {/* The remaining paath pages from SikhNet Play and SikhLive.com, as official links (feat_sources; src/officiallinks). */}
+      {on('sources') ? <OfficialLinks list="paath_links" heading={LINKS.paathHeading} /> : null}
     </Screen>
   );
 }

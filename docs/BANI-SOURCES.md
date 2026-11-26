@@ -102,3 +102,10 @@ no connection each get their own polite message with Try again. Searches are nev
 The Feature check row for `feat_sources` tests `GET /v2/banis` from the browser, compares BaniDB's count with what the
 app shows (an Error lists any bani missing from the folders), lists the placements to confirm, and states the source D
 coverage and the reading aids per source.
+
+## Official SikhNet Play and SikhLive.com links
+
+The same switch (`feat_sources`) shows the official links of SikhNet Play and SikhLive.com in three existing places: the
+Kirtan library (Official collections), Paath audio (Official paath pages) and Gurus (Sikh history). Each opens the source's
+own page, with credit. Katha and Videos and more have their own switches (`feat_katha`, `feat_videos`). See
+docs/OFFICIAL-LINKS.md.

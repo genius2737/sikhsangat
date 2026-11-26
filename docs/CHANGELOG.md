@@ -1,5 +1,30 @@
 # Changelog
 
+## SikhNet Play and SikhLive.com: official links in every part of the app (`feature/sikhnet-sikhlive-sources`)
+
+The owner asked that SikhNet Play (play.sikhnet.com/browse) and SikhLive.com (every main menu section) be covered. They are,
+as **727 deep links to the sources' own pages**, with credit, in five dashboard lists. Nothing is downloaded, stored or copied:
+no track list, audio or video. Every row's license field says owner to ask.
+
+- **Kirtan library** (`feat_sources`): 43 links under Official collections: SikhNet's 24 kirtan and simran collections, the
+  Artists Directory, and SikhLive.com's Kirtan page, artist index A to Z (16 letters) and Single Tracks & All Albums. Kirtan only.
+- **Katha** (new screen in More, `feat_katha`, off): 35 links: SikhNet's Katha, English Katha, Podcasts, Audio Books;
+  SikhLive.com's Katha page, katha artists A to Z (10 letters), 12 katha vachaks and 8 Kirtan with katha artists.
+- **Videos and more** (new screen in More, `feat_videos`, off): 415 links in four sections: Videos 23, Speeches 22,
+  Dhadi Vaar 320 (26 jathas and kavishars, every vaar page), SikhSong 50.
+- **Paath** (the existing Paath audio screen, `feat_sources`): 111 links: SikhNet's Gurbani Paath, Banis, Artist Nitnem, and
+  SikhLive.com's Paath page with 107 paath pages by 23 readers.
+- **Sikh history** (the existing Gurus screen, `feat_sources`): the SikhLive.com History menu and its 122 topics (Sikh Gurus,
+  early Gursikhs, chronology, the Bhakti movement and the Bhagats including Bhagat Jaidev, warriors, martyrs). Those topics are on
+  Sikh-History.com, which refuses automated checks (HTTP 403), so they wait in **needs review** for the owner to confirm.
+- **Radio**: SikhLive.com's live channels are SikhNet radio and SGPC's Golden Temple live, both already Radio stations: none added.
+- **Dashboard**: five lists with Section and Status filters, and Play (official page in a new tab), Preview, Check link, Edit
+  and Delete on every row, on the first screen at 1365 px and on a phone. Feature check rows for the two new switches.
+  `npm run seed:links` adds the starter rows to a server that already ran.
+- Every link answered a check on 2026-11-26 except the Sikh-History.com topics (above).
+
+Notes: docs/OFFICIAL-LINKS.md. Tests: `npm run test:official-links` (also in the Play-visible browser test and the Feature check test).
+
 ## Kirtan library with Play (`feature/kirtan-play`)
 
 The Kirtan library showed only its 10 starter portal links, because the Library's kirtan tracks were added only while the Library screen (`feat_library`, off) was on too. Now it is a real library with Play, still behind `feat_kirtan_library` (off by default).

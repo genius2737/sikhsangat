@@ -44,6 +44,7 @@ const DEFAULT_CONFIG: Config = {
   feat_audio_clean: 'off', // the dashboard's Audio clean review page (A and B); the app itself has no use for it
   feat_news: 'off', feat_news_alerts: 'off', // News headlines, and the rare AI-chosen alerts (docs/NEWS.md)
   feat_ask_ai: 'off', // Ask Sangat Saathi; the server also reports it off while it has no ASK_AI_KEY
+  feat_katha: 'off', feat_videos: 'off', // Katha and Videos and more: official SikhNet and SikhLive.com links (docs/OFFICIAL-LINKS.md)
 };
 const BUNDLED: Content = {
   version: 0, config: DEFAULT_CONFIG, gurus, sakhis, names, events, radio, kirtan, announcements,

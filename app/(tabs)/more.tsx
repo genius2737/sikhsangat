@@ -50,6 +50,9 @@ export default function More() {
         {/* News (feat_news, off by default): headlines from Punjabi and Sikh papers, each opening the paper's own page. */}
         {on('news') && API_URL ? <FeatureCard icon="newspaper" label="News" detail="Headlines from Punjabi and Sikh papers" href="/news" tone="sand" /> : null}
         {on('ask_ai') && API_URL ? <FeatureCard icon="help-circle" label="Ask Sangat Saathi" detail="Answers from Gurbani, with sources" href="/ask" tone="sand" /> : null}
+        {/* Katha (feat_katha) and Videos and more (feat_videos), off by default: official SikhNet and SikhLive.com links. */}
+        {on('katha') ? <FeatureCard icon="mic-outline" label="Katha" detail="SikhNet and SikhLive.com katha" href="/katha" tone="sand" /> : null}
+        {on('videos') ? <FeatureCard icon="videocam-outline" label="Videos and more" detail="Videos, speeches, dhadi vaaran, Sikh songs" href="/videos" /> : null}
         {on('vyakhya') ? <FeatureCard icon="headset-outline" label="Vyakhya" detail="Katha of each bani and Ang" href="/vyakhya" tone="mint" /> : null}
         {on('familytree') ? <FeatureCard icon="git-network" label="Family tree" detail="Kept on this phone only" href="/familytree" /> : null}
         {/* The Library streams through the backend, so it needs a server URL in this build. */}

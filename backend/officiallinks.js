@@ -1,0 +1,135 @@
+// Official links (SikhNet Play and SikhLive.com): five dashboard lists of deep links to the sources' own pages, with
+// credit, each placed in its own part of the app. See docs/OFFICIAL-LINKS.md.
+//
+//   kirtan_links   Kirtan library: kirtan collections, albums and artists A to Z      (feat_sources)
+//   katha_links    Katha: katha and kirtan with katha                                  (feat_katha)
+//   media_links    Videos, Speeches, Dhadi Vaar and SikhSong                           (feat_videos)
+//   paath_links    Paath: the remaining paath pages, in the existing Paath folder      (feat_sources)
+//   history_links  Sikh history: extends the Gurus section                            (feat_sources)
+//
+// Every row opens the source's own page (the app's button says "Opens official site"). A row with an official https
+// stream address that the source's own page publishes (stream, with streamFrom) plays in the app's player bar instead;
+// none of the starter rows has one. Nothing is downloaded, stored, copied or proxied: no track list, no audio, no video.
+// The licence field says "owner to ask" on every starter row until the owner has written permission.
+// Zero dependencies. Used by server.js and backend/scripts/seed-links.js; tested by backend/officiallinks.test.js.
+
+const OWNER_TO_ASK = 'owner to ask';
+const STATUS = ['shown', 'needs review', 'hidden'];
+const OPENS = ['official page', 'in-app player'];
+const SITES = ['SikhNet', 'SikhLive.com', 'Sikh-History.com', 'Other'];
+
+// The five lists, in the order the dashboard shows them. sections: the tabs (or headings) the app groups rows by.
+const LISTS = {
+  kirtan_links: { label: 'Kirtan library: official links', flag: 'feat_sources', sections: ['Listen', 'Simran', 'Browse by artist'],
+    where: 'Kirtan library (More > Kirtan library), under Official collections' },
+  katha_links: { label: 'Katha: official links', flag: 'feat_katha', sections: ['Katha', 'Kirtan with katha'], where: 'Katha (More > Katha)' },
+  media_links: { label: 'Videos and more: official links', flag: 'feat_videos', sections: ['Videos', 'Speeches', 'Dhadi Vaar', 'SikhSong'],
+    where: 'Videos and more (More > Videos and more): Videos, Speeches, Dhadi Vaar, SikhSong' },
+  paath_links: { label: 'Paath: official links', flag: 'feat_sources', sections: ['Paath'], where: 'Paath (More > Paath audio), under Official paath pages' },
+  history_links: { label: 'Sikh history: official links', flag: 'feat_sources', sections: ['History'], where: 'Gurus (More > Gurus), under Sikh history' },
+};
+const NAMES = Object.keys(LISTS);
+
+const LICENSE_HINT = 'Who gave permission and how, e.g. "Written permission from SikhLive.com, 2026-12". Until then: owner to ask. Only links are listed: no audio, video or track list is copied.';
+const STATUS_HINT = 'shown: the app lists it. needs review: kept here, left out of the app (a link that failed its check is set to this; it is never deleted). hidden: left out of the app.';
+const OPENS_HINT = 'official page: the button says Opens official site and the phone opens the page. in-app player: only for a stream you have written permission to play (fill the stream address too).';
+const STREAM_HINT = 'Only a direct https audio address that the source\'s own official page publishes (its player), never guessed or taken from another app. The app plays it in its player bar. Leave blank when there is none.';
+const STREAM_FROM_HINT = 'Where the stream address is published and when it was checked, e.g. "Published by sikhlive.com/... (its player), 2026-11-26".';
+const CHECK_HINT = 'Filled by the starter list\'s link check (one plain request per link). Not shown in the app.';
+
+function fields(list) {
+  const def = LISTS[list];
+  return [
+    { key: 'title', label: 'Name', type: 'text', required: true, hint: 'As the source writes it.' },
+    { key: 'section', label: 'Section', type: 'select', options: def.sections, required: true },
+    { key: 'group', label: 'Sub-section', type: 'text', hint: 'The artist, jatha, reader, topic or collection group the app lists it under.' },
+    { key: 'site', label: 'Site', type: 'select', options: SITES },
+    { key: 'url', label: 'Official page (https)', type: 'url', required: true },
+    { key: 'credit', label: 'Credit to the source (shown in the app)', type: 'text', required: true },
+    { key: 'opens', label: 'Opens', type: 'select', options: OPENS, hint: OPENS_HINT },
+    { key: 'status', label: 'Status', type: 'select', options: STATUS, hint: STATUS_HINT },
+    { key: 'license', label: 'License: where the permission came from', type: 'text', hint: LICENSE_HINT },
+    { key: 'checked', label: 'Link check: last result', type: 'text', hint: CHECK_HINT },
+    { key: 'checkedOn', label: 'Link check: date (YYYY-MM-DD)', type: 'text', hint: CHECK_HINT },
+    { key: 'stream', label: 'Official stream address (https, plays in the app)', type: 'url', hint: STREAM_HINT },
+    { key: 'streamFrom', label: 'Stream address: where it is published', type: 'text', hint: STREAM_FROM_HINT },
+  ];
+}
+
+const s = (v) => (v == null ? '' : String(v)).trim();
+const isHttps = (u) => /^https:\/\/\S+$/i.test(s(u));
+const isShown = (r) => !!r && !['hidden', 'needs review'].includes(s(r.status));
+// Stays in the dashboard: the owner's notes. The app gets the name, place, link, credit and (https) stream.
+const DASHBOARD_ONLY = ['status', 'checked', 'checkedOn', 'streamFrom', 'license'];
+function publicRow(r) {
+  const out = {};
+  for (const [k, v] of Object.entries(r)) {
+    if (DASHBOARD_ONLY.includes(k) || v == null || v === '') continue;
+    if (k === 'stream' && !isHttps(v)) continue;
+    out[k] = v;
+  }
+  return out;
+}
+const publicView = (rows) => (Array.isArray(rows) ? rows.filter((r) => r && isShown(r) && isHttps(r.url)).map(publicRow) : []);
+
+// What the app gets for one list, or null while its switch is off (the server answers 404).
+function appView(list, rows, config) {
+  const def = LISTS[list];
+  if (!def || !config || config[def.flag] !== 'on') return null;
+  return { list, sections: def.sections, items: publicView(rows) };
+}
+
+// Counts per section and sub-section, for the dashboard and the PR report.
+function counts(rows) {
+  const out = {};
+  for (const r of Array.isArray(rows) ? rows : []) {
+    const sec = s(r && r.section) || '(none)';
+    out[sec] = out[sec] || { total: 0, shown: 0, groups: {} };
+    out[sec].total++;
+    if (isShown(r)) out[sec].shown++;
+    const g = s(r.group) || '(none)';
+    out[sec].groups[g] = (out[sec].groups[g] || 0) + 1;
+  }
+  return out;
+}
+
+const urlKey = (u) => s(u).toLowerCase().replace(/^https?:\/\//, '').replace(/^www\./, '').replace(/[/#?]+$/, '');
+const nameKey = (n) => s(n).toLowerCase().normalize('NFC').replace(/[^a-z0-9਀-੿]+/g, '');
+const MEDIA_FILE = /\.(mp3|m4a|aac|ogg|opus|wav|m3u8?|pls|mp4|webm|flv|wmv|avi|mov)(\?|$)/i;
+
+// Problems in a starter list (the seed script refuses to run with any; the tests check the shipped files).
+function problems(rows, list) {
+  const def = LISTS[list];
+  if (!def) return [`unknown list ${list}`];
+  const all = fields(list), out = [], ids = new Set(), urls = new Map(), names = new Map();
+  for (const r of Array.isArray(rows) ? rows : [null]) {
+    if (!r || typeof r !== 'object') { out.push('a row is not an object'); continue; }
+    const who = `${r.id} ${s(r.title)}`;
+    if (!/^[a-z0-9-]+$/.test(s(r.id))) out.push(`${who}: id must be lower-case letters, digits and dashes`);
+    if (ids.has(r.id)) out.push(`${who}: duplicate id`);
+    ids.add(r.id);
+    for (const f of all) {
+      const v = s(r[f.key]);
+      if (f.required && !v) out.push(`${who}: no ${f.key}`);
+      if (f.type === 'url' && v && !/^https:\/\//.test(v)) out.push(`${who}: ${f.key} must be an https link`);
+      if (f.type === 'select' && v && !f.options.includes(v)) out.push(`${who}: ${f.key} "${v}" is not one of ${f.options.join(', ')}`);
+    }
+    for (const k of Object.keys(r)) if (k !== 'id' && !all.some((f) => f.key === k)) out.push(`${who}: unknown field ${k}`);
+    if (r.opens !== 'official page') out.push(`${who}: starter rows open the official page only`);
+    if (r.license !== OWNER_TO_ASK) out.push(`${who}: the license field must say "${OWNER_TO_ASK}"`);
+    for (const k of ['site', 'status', 'checked', 'checkedOn']) if (!s(r[k])) out.push(`${who}: no ${k}`);
+    if (r.checkedOn && !/^\d{4}-\d{2}-\d{2}$/.test(r.checkedOn)) out.push(`${who}: checkedOn must be YYYY-MM-DD`);
+    if (MEDIA_FILE.test(s(r.url))) out.push(`${who}: a row links a page, never an audio or video file`);
+    if (s(r.stream) && !s(r.streamFrom)) out.push(`${who}: a stream address must say where it is published (streamFrom)`);
+    if (s(r.streamFrom) && !s(r.stream)) out.push(`${who}: streamFrom without a stream address`);
+    // A link that failed its check stays out of the app: shown needs a live answer (HTTP 2xx or 3xx).
+    if (s(r.status) === 'shown' && !/^HTTP [23]\d\d\b/.test(s(r.checked))) out.push(`${who}: shown, but its link check is "${s(r.checked)}": set it to needs review`);
+    const u = urlKey(r.url), n = nameKey(r.title);
+    if (urls.has(u)) out.push(`${who}: same link as ${urls.get(u)}`);
+    if (names.has(n)) out.push(`${who}: same name as ${names.get(n)}`);
+    urls.set(u, who); names.set(n, who);
+  }
+  return out;
+}
+
+module.exports = { OWNER_TO_ASK, STATUS, OPENS, SITES, LISTS, NAMES, fields, isShown, publicRow, publicView, appView, counts, problems };

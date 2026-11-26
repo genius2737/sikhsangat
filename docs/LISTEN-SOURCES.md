@@ -235,6 +235,12 @@ To refresh, open the station's official page and find the address its player pla
 
 What it wrote is kept in `DATA_DIR/radio-seed.json` and `DATA_DIR/kirtan-seed.json`. A brand-new server copies both lists on its first start, as before.
 
+## SikhLive.com live channels
+
+SikhLive.com's Radio box links SikhNet radio and SGPC's 16 kbps live kirtan page (now HTTP 404); it has no stream of its own.
+Both are already Radio stations above (the SikhNet channels and the SGPC Sri Harmandir Sahib rows), so none was added. The rest
+of SikhLive.com and SikhNet Play's Browse collections are official links: docs/OFFICIAL-LINKS.md.
+
 ## Not added, to check later
 
 - A separate SGPC "Gurbani radio" stream: sgpc.net has no radio link apart from the three Live Kirtan pages above.

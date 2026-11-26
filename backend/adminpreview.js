@@ -534,6 +534,13 @@
         'Follow along (reading pace, not audio sync) on every text; word-by-word karaoke only where a Library track has word timings for that bani',
         'Every bani BaniDB lists is shown (completeness: the live count against the app); versions offered where they differ',
       ] },
+    // Official links (backend/officiallinks.js): 404 while off. The kirtan, paath and history lists follow feat_sources.
+    { flag: 'feat_katha', open: 'katha', counts: ['katha_links'], offStatus: 404, api: { url: '/api/links/katha_links', count: (j) => ((j && j.items) || []).length },
+      works: ['Katha in More: SikhNet Play katha collections and SikhLive.com katha artists A to Z, katha vachaks and Kirtan with katha',
+        'Every row opens the source’s own page (Opens official site), with its credit; search and sections', 'Dashboard: Play opens the official page and Check link on every row of Katha: official links'] },
+    { flag: 'feat_videos', open: 'videos', counts: ['media_links'], offStatus: 404, api: { url: '/api/links/media_links', count: (j) => ((j && j.items) || []).length },
+      works: ['Videos and more in More: Videos, Speeches, Dhadi Vaar and SikhSong from SikhLive.com, by jatha, speaker or artist',
+        'Every row opens the official page; videos play there and are never downloaded or hosted', 'Dashboard: Play and Check link on every row of Videos and more: official links'] },
     { flag: 'feat_paath_audio', open: 'paath', counts: ['bani_audio'], api: { url: '/api/bani_audio', count: arr },
       works: ['Listen on every bani opens the official player, with credit', 'Follow along at an adjustable speed, or word sync where a graded timing exists', 'Paath audio in More, in the same folders as the banis'] },
     // Today's Hukamnama: 404 while off. The archive answers once the first day is saved (06:00 IST, or Refetch here).

@@ -98,6 +98,12 @@ const LISTS = [
   { name: 'Harmonium: melodies', k: 'harmonium_melodies' },
   { name: 'Harmonium: exercises', k: 'harmonium_exercises' },
   { name: 'TV: affirmation lists', k: 'tv_lists' },
+  // Official links (backend/officiallinks.js): Play opens the official page in a new tab; Check link beside it.
+  { name: 'Kirtan library: official links', k: 'kirtan_links' },
+  { name: 'Katha: official links', k: 'katha_links' },
+  { name: 'Videos and more: official links', k: 'media_links' },
+  { name: 'Paath: official links', k: 'paath_links' },
+  { name: 'Sikh history: official links', k: 'history_links' },
   { name: 'Library tracks', nav: '#navLibrary', ready: '#tracksCard table', scope: '#tracksCard', head: '#tracksCard' },
   { name: 'Kirtan library by raga', nav: '#navKirtanLib', ready: '#klList table', scope: '#klList', head: '#klList' },
   { name: 'Kirtan Pothi tracks', nav: '#navPothi', ready: '#pothiList table', scope: '#pothiList', head: '#pothiList' },

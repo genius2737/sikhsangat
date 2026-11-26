@@ -11,6 +11,8 @@
 //              GET /api/tv_lists (the TV app's own lists), /api/tv/:code/... (Send to TV copies; see backend/tvsync.js)
 //              GET|POST /api/feedback (Send feedback, feat_feedback; see backend/feedback.js)
 //              GET /api/kirtan-library?raga=&ragi=&q=&from=&source=&play=&karaoke=&offset=&limit= (Kirtan library by raga and ragi, feat_kirtan_library; see backend/kirtanlibrary.js)
+//              GET /api/links/:list (official SikhNet and SikhLive.com links: kirtan_links, katha_links, media_links, paath_links,
+//                history_links; each behind its switch; see backend/officiallinks.js)
 //              GET /api/bani_audio (Paath audio, feat_paath_audio: approved links to official players only; see backend/paathaudio.js)
 //              GET|POST /api/ask, POST /api/ask/feedback (Ask Sangat Saathi, feat_ask_ai and ASK_AI_KEY; see backend/ask.js)
 //              GET /api/hukamnama/today, /api/hukamnama/YYYY-MM-DD, /api/hukamnama/archive (Daily Hukamnama, feat_daily_hukamnama; see backend/dailyhukamnama.js)
@@ -56,6 +58,7 @@ const adminsearch = require('./adminsearch');
 const ask = require('./ask');
 const dailyHukamnama = require('./dailyhukamnama');
 const news = require('./news');
+const officialLinks = require('./officiallinks');
 
 const PORT = Number(process.env.PORT || 4000);
 const SEED_DIR = path.join(__dirname, '..', 'src', 'data', 'seed');
@@ -243,6 +246,13 @@ const SCHEMA = {
   // every row (pending ones and permission notes too) from /api/admin/bani_audio; the app gets approved rows only.
   bani_audio: { label: 'Paath audio', private: true, notice: paathaudio.NOTICE, columns: ['title', 'artist', 'baniId', 'permission'],
     filters: [{ key: 'permission', label: 'Permission', options: paathaudio.PERMISSIONS }], fields: paathaudio.FIELDS },
+  // Official links (backend/officiallinks.js): deep links to SikhNet Play and SikhLive.com pages, with credit, one list per
+  // place in the app (Kirtan library, Katha, Videos and more, Paath, Sikh history). adminList: the dashboard reads every
+  // row; the app gets the shown ones from /api/links/:list while the list's switch is on (docs/OFFICIAL-LINKS.md).
+  ...Object.fromEntries(officialLinks.NAMES.map((n) => [n, { label: officialLinks.LISTS[n].label, adminList: true, columns: ['title', 'section', 'group', 'status', 'checked'],
+    notice: `Links only (Opens official site). In the app: ${officialLinks.LISTS[n].where}.`,
+    filters: [{ key: 'section', label: 'Section', options: officialLinks.LISTS[n].sections }, { key: 'status', label: 'Status', options: officialLinks.STATUS, blank: 'shown' }],
+    fields: officialLinks.fields(n) }])),
   announcements: { label: 'Announcements', fields: [
     { key: 'title', label: 'Title', type: 'text', required: true },
     { key: 'body', label: 'Message', type: 'textarea' },
@@ -254,12 +264,13 @@ const ORDERABLE = ['gurus', 'radio', 'kirtan', 'harmonium_exercises', 'harmonium
 // /api/names; the calendar, a few hundred dated rows, comes from /api/events; the Kirtan library list, which grows with
 // the recorded collection, comes from /api/kirtan, and by raga and ragi from /api/kirtan-library; Radio stations, with
 // their official stream and embed player addresses, come from /api/radio, so /api/content stays under 150 KB).
-const NOT_IN_CONTENT = ['tv_lists', 'names', 'events', 'kirtan', 'radio'];
+const NOT_IN_CONTENT = ['tv_lists', 'names', 'events', 'kirtan', 'radio', ...officialLinks.NAMES]; // official links: /api/links/:list
 // Which feature flag shows each collection in the app (the dashboard puts a status dot next to it).
 const COLLECTION_FEATURE = { sakhis: 'feat_sakhis', gurus: 'feat_gurus', radio: 'feat_listen', kirtan: 'feat_listen', events: 'feat_calendar', names: 'feat_names',
   learn_words: 'feat_games', learn_sentences: 'feat_games', learn_passages: 'feat_games',
   harmonium_lessons: 'feat_harmonium', harmonium_exercises: 'feat_harmonium', harmonium_melodies: 'feat_harmonium',
-  vyakhya: 'feat_vyakhya', sources: 'feat_vyakhya', bani_audio: 'feat_paath_audio' };
+  vyakhya: 'feat_vyakhya', sources: 'feat_vyakhya', bani_audio: 'feat_paath_audio',
+  ...Object.fromEntries(officialLinks.NAMES.map((n) => [n, officialLinks.LISTS[n].flag])) };
 
 // ---------- storage ----------
 const file = (c) => path.join(DATA_DIR, c + '.json');
@@ -313,6 +324,10 @@ const CONFIG_FIELDS = [
   { key: 'feat_kirtan_library', label: 'Feature: Kirtan library (recorded kirtan by raga and by ragi)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_search', label: 'Feature: Search (one search for the whole app, history kept on the phone)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_sources', label: 'Feature: Granths and Banis (every BaniDB source, each under its own name)', type: 'select', options: ['on', 'off'] },
+  // Official links (backend/officiallinks.js): Katha and Videos and more are their own screens; the kirtan, paath and
+  // history links follow feat_sources.
+  { key: 'feat_katha', label: 'Feature: Katha (official SikhNet and SikhLive.com links)', type: 'select', options: ['on', 'off'] },
+  { key: 'feat_videos', label: 'Feature: Videos and more (official SikhLive.com links)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_paath_audio', label: 'Feature: Paath audio (Listen on the official player, and Follow along on every bani)', type: 'select', options: ['on', 'off'] },
   // Daily Hukamnama (backend/dailyhukamnama.js): SGPC's date, Ang and audio links, text from BaniDB; audio never stored here.
   { key: 'feat_daily_hukamnama', label: "Feature: Today's Hukamnama (Sri Harmandir Sahib: SGPC audio link with credit, text from BaniDB, karaoke, archive)", type: 'select', options: ['on', 'off'] },
@@ -568,6 +583,7 @@ function publicRows(c) {
   if (c === 'tv_lists') return tvsync.tvListsView(load(c));
   if (c === 'bani_audio') return paathaudio.publicView(load(c)); // approved only, no permission notes
   if (c === 'radio' || c === 'kirtan') return listen.publicView(load(c), c);
+  if (officialLinks.LISTS[c]) return officialLinks.publicView(load(c));
   return load(c);
 }
 const newId = () => crypto.randomBytes(5).toString('hex');
@@ -770,6 +786,14 @@ const server = http.createServer(async (req, res) => {
       const q = kirtanLib.parseQuery(url.searchParams);
       if (q.error) return send(res, 400, { error: q.error, field: q.field });
       return sendCached(req, res, { version: version(), ...kirtanLib.view(kirtanLib.markKaraoke(kirtanEntries({ withLibrary: true }), karaokeGrades()), q.opts) });
+    }
+    // GET /api/links/:list (official links: shown rows only, 404 while the list's switch is off). The plain /api/:list
+    // address answers the same way, so a switched-off list is never served.
+    if (req.method === 'GET' && ((parts[1] === 'links' && officialLinks.LISTS[parts[2]] && !parts[3]) || (officialLinks.LISTS[parts[1]] && !parts[2]))) {
+      const list = parts[1] === 'links' ? parts[2] : parts[1];
+      const v = officialLinks.appView(list, load(list), loadConfig());
+      if (!v) return send(res, 404, { error: 'This list is turned off' });
+      return sendCached(req, res, { version: version(), ...v });
     }
     if (req.method === 'GET' && parts[1] === 'events' && !parts[2]) return sendCached(req, res, publicRows('events'));
     // Radio stations (shown rows only, gzip and ETag): the app asks again on every content version change (src/listen/hooks.ts).

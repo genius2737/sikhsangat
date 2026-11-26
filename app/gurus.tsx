@@ -6,10 +6,14 @@ import { Card, P, Screen, fonts, type, useLightStatusBar, useTheme } from '@/ui'
 import { useGurus } from '@/gurus/hooks';
 import { LifeBar, TimelineStrip } from '@/gurus/Timeline';
 import { FeedbackLink } from '@/feedback/FeedbackLink';
+import { useContent } from '@/content';
+import { OfficialLinks } from '@/officiallinks/OfficialLinks';
+import { TEXT as LINKS } from '@/officiallinks/logic';
 
 export default function Gurus() {
   const t = useTheme();
   const gurus = useGurus();
+  const { on } = useContent();
   useLightStatusBar();
   return (
     <Screen padded={false}>
@@ -38,6 +42,8 @@ export default function Gurus() {
           </Card>
         ))}
         {gurus.length === 0 ? <P muted style={{ textAlign: 'center', paddingVertical: 32 }}>No Gurus to show yet.</P> : null}
+        {/* Sikh history: early Gursikhs, chronology, the Bhakti movement and the Bhagats (feat_sources; src/officiallinks). */}
+        {on('sources') ? <OfficialLinks list="history_links" heading={LINKS.historyHeading} intro={LINKS.historyIntro} /> : null}
         <FeedbackLink screen="gurus" />
       </View>
     </Screen>

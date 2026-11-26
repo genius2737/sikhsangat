@@ -7,6 +7,8 @@ import { Button, Card, fonts, IconChip, ListGroup, MIN_TOUCH, P, Pill, Screen, S
 import { useContent } from '@/content';
 import { useListen } from '@/listen/PlayerProvider';
 import { useKirtanLang, useKirtanLibrary } from '@/kirtanlibrary/hooks';
+import { OfficialLinks } from '@/officiallinks/OfficialLinks';
+import { TEXT as LINKS } from '@/officiallinks/logic';
 import { KARAOKE_ROUTE, LANGS, RAGA_BY_ID, UNKNOWN, angRange, buttonLabel, entryDetail, hasKaraoke, ragaGroups, ragaName, ragiName, t as words, tapAction, toPlayerItem, type KirtanEntry } from '@/kirtanlibrary/logic';
 
 type Mode = 'raga' | 'ragi' | 'source' | 'all';
@@ -181,6 +183,8 @@ export default function KirtanLibrary() {
         </View>
       ) : null}
       {state === 'loading' && !page ? <Card style={{ marginTop: 12 }}><P muted>{L.loading}</P></Card> : null}
+      {/* Official SikhNet Play and SikhLive.com kirtan collections and artists A to Z (feat_sources; src/officiallinks). */}
+      {!picked && on('sources') ? <OfficialLinks list="kirtan_links" heading={LINKS.kirtanHeading} /> : null}
       <Card tone="mint" style={{ marginTop: 16 }}><P muted>{L.creditNote}</P></Card>
     </Screen>
   );
