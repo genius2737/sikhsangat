@@ -4,9 +4,12 @@
 
 export type Topic = { id: string; label: string };
 export type Source = { id: string; name: string; lang: string; site: string; official: boolean };
-export type Item = { id: string; title: string; snippet: string; link: string; source: string; sourceName: string; published: string; topic: string };
+// own: the owner's own item from the dashboard (its full text in `text`; the link is optional).
+export type Item = { id: string; title: string; snippet: string; link: string; source: string; sourceName: string; published: string; topic: string; own?: boolean; text?: string };
+// Photo Gallery (owner request v4, part 3e): photos added in the dashboard, each with its credit or permission note.
+export type Photo = { id: string; caption: string; credit: string; added: string; src: string };
 export type AlertsInfo = { on: boolean; expo: boolean; web: boolean; vapidKey: string; perDay: number };
-export type News = { sources: Source[]; topics: Topic[]; items: Item[]; fetchedAt: string; alerts: AlertsInfo };
+export type News = { sources: Source[]; topics: Topic[]; items: Item[]; fetchedAt: string; alerts: AlertsInfo; gallery: number };
 
 // The phone's own choices, kept on the phone only (AsyncStorage), never sent to the server.
 export type Prefs = { hiddenTopics: string[]; hiddenSources: string[]; alerts: boolean };
@@ -30,10 +33,11 @@ export function parseNews(j: unknown): News | null {
   const items: Item[] = o.items.map((x: any) => ({
     id: s(x?.id, 40), title: s(x?.title, 300).trim(), snippet: s(x?.snippet, 300).trim(), link: isSafeLink(x?.link) ? x.link : '',
     source: s(x?.source, 40), sourceName: s(x?.sourceName, 80), published: s(x?.published, 40), topic: s(x?.topic, 20) || 'other',
-  })).filter((x: Item) => x.id && x.title && x.link && x.sourceName);
+    ...(x?.own === true ? { own: true, text: s(x?.text, 4000).trim() } : {}),
+  })).filter((x: Item) => x.id && x.title && (x.link || (x.own && x.text)) && x.sourceName);
   const a = o.alerts && typeof o.alerts === 'object' ? o.alerts : {};
   const alerts: AlertsInfo = { on: a.on === true, expo: a.expo === true, web: a.web === true, vapidKey: s(a.vapidKey, 200), perDay: Number.isInteger(a.perDay) ? a.perDay : 2 };
-  return { sources, topics, items, fetchedAt: s(o.fetchedAt, 40), alerts };
+  return { sources, topics, items, fetchedAt: s(o.fetchedAt, 40), alerts, gallery: Number.isInteger(o.gallery) && o.gallery > 0 ? o.gallery : 0 };
 }
 
 const ids = (v: unknown): string[] => (Array.isArray(v) ? v.filter((x) => typeof x === 'string' && x.length <= 40).slice(0, 50) : []);
@@ -64,6 +68,21 @@ export function timeAgo(iso: string, now: number): string {
 
 export const hasGurmukhi = (v: string) => /[਀-੿]/.test(v);
 
+// The date and time on a story card: "1 December 2026, 14:05" in the phone's own language and time zone.
+export function storyTime(iso: string): string {
+  const t = Date.parse(iso);
+  if (!Number.isFinite(t)) return '';
+  const d = new Date(t);
+  return `${d.toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' })}, ${d.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' })}`;
+}
+
+// The gallery list from the server: only photos with a credit and our own server's image address.
+export function parseGallery(j: unknown): Photo[] {
+  const list = j && typeof j === 'object' && Array.isArray((j as any).photos) ? (j as any).photos : [];
+  return list.map((x: any) => ({ id: s(x?.id, 40), caption: s(x?.caption, 300), credit: s(x?.credit, 400), added: s(x?.added, 40), src: s(x?.src, 200) }))
+    .filter((p: Photo) => /^[a-f0-9]{8,40}$/.test(p.id) && p.credit && p.src === `/api/news/gallery/${p.id}`);
+}
+
 // What a tap on an alert opens: the paper's link from the alert itself, only if it is a safe https link.
 export function alertLink(data: unknown): string | null {
   const d = data && typeof data === 'object' ? (data as Record<string, unknown>) : {};
@@ -72,7 +91,7 @@ export function alertLink(data: unknown): string | null {
 
 export const TEXT = {
   title: 'News',
-  intro: 'Headlines from Punjabi and Sikh papers. A tap opens the full story on the paper’s own website.',
+  intro: 'Headlines from Punjabi and Sikh papers. A tap shows the paper’s own page here in the app.',
   credit: 'Headlines and links from each paper. Sangat Saathi does not copy or change their stories.',
   off: 'News is not switched on in this app.',
   noServer: 'News needs the Sangat Saathi server, which this build does not have.',
@@ -90,9 +109,16 @@ export const TEXT = {
   alertsUnavailable: 'Alerts are not available just now.',
   alertsDenied: 'Notifications are off for Sangat Saathi. Turn them on in the phone’s settings to get alerts.',
   alertsFailed: 'Alerts could not be changed just now. Please try again.',
-  opensSite: (name: string) => `Opens ${name}’s website`,
+  opensSite: (name: string) => `Shows ${name}’s page here in the app`,
+  opensOwn: 'Shows the full item',
+  gallery: 'Photo Gallery',
+  galleryDetail: (n: number) => (n ? `${n === 1 ? '1 photo' : `${n} photos`}, each with its credit` : 'Photos added by the Sangat Saathi team'),
+  galleryEmpty: 'No photos yet.',
+  galleryIntro: 'Photos added by the Sangat Saathi team, each with the photographer’s credit or the permission it is used with.',
+  credit_: (c: string) => `Credit: ${c}`,
+  ownGone: 'This item is no longer in News.',
   updated: (when: string) => `Updated ${when}`,
   retry: 'Try again',
   refresh: 'Refresh',
-  linkFailed: 'The browser could not be opened on this device.',
+  linkFailed: 'This link cannot be shown in the app.',
 };

@@ -26,7 +26,18 @@ test('the seven folders: one list each, its own switch and sections', () => {
   assert.equal(L.LISTS.dhadi_links.flag, 'feat_dhadi');
   assert.equal(L.LISTS.paath_links.flag, 'feat_sources');
   assert.equal(L.LISTS.history_links.flag, 'feat_history');
-  assert.deepEqual(L.LISTS.videos_links.sections, ['Videos']);
+  assert.deepEqual(L.LISTS.videos_links.sections, ['Videos', 'Gatka', 'Turban tying']);
+  // Gatka and Turban tying wait for review (feat_gatka_turban): left out of the app's list until the switch shows them.
+  const vrows = [{ id: 'v', title: 'V', section: 'Videos', url: 'https://x.org/v', credit: 'X' }, { id: 't', title: 'T', section: 'Turban tying', url: 'https://www.youtube.com/watch?v=abcdefghijk', credit: 'SikhNet', license: 'Written permission from the channel owner, 2026-12-02' }];
+  // Owner v5, part 2.2: a Gatka or Turban tying row without a permission or licence note never reaches the app.
+  assert.deepEqual(L.publicView([{ ...vrows[1], license: 'owner to ask' }]), [], 'no permission note: not published');
+  assert.equal(L.publicView([vrows[1]]).length, 1, 'with a permission note: published');
+  const pub = L.appView('videos_links', vrows, { feat_videos: 'on', feat_gatka_turban: 'review' }, {});
+  assert.deepEqual([pub.sections, pub.items.map((r) => r.id)], [['Videos'], ['v']], 'public server: review sections hidden');
+  const rev = L.appView('videos_links', vrows, { feat_videos: 'on', feat_gatka_turban: 'review' }, { REVIEW_BUILD: '1' });
+  assert.deepEqual([rev.sections, rev.items.map((r) => r.id)], [['Videos', 'Gatka', 'Turban tying'], ['v', 't']], 'preview server: shown');
+  const on = L.appView('videos_links', vrows, { feat_videos: 'on', feat_gatka_turban: 'on' }, {});
+  assert.equal(on.items.length, 2, 'switched on: everyone');
   assert.deepEqual(L.LISTS.speeches_links.sections, ['Speeches']);
   assert.deepEqual(L.LISTS.dhadi_links.sections, ['Dhadi Vaar', 'SikhSong']);
   assert.deepEqual(L.LISTS.katha_links.sections, ['Katha', 'Browse by orator', 'Kirtan with katha']);
@@ -70,7 +81,9 @@ test('the starter lists have no problems (links only, credit, owner to ask, chec
 test('every row opens an official page of SikhNet Play, SikhLive.com or the History menu topics, never a media file', () => {
   for (const n of L.NAMES) {
     for (const r of seed(n)) {
-      assert.match(r.url, /^https:\/\/(play\.sikhnet\.com|sikhlive\.com|www\.sikh-history\.com)\//, `${n} ${r.id}`);
+      // Turban tying (owner request v4, part 2h): SikhNet's own YouTube videos, which play in YouTube's official embed.
+      if (r.section === 'Turban tying') assert.match(r.url, /^https:\/\/www\.youtube\.com\/watch\?v=[\w-]{11}$/, `${n} ${r.id}`);
+      else assert.match(r.url, /^https:\/\/(play\.sikhnet\.com|sikhlive\.com|www\.sikh-history\.com)\//, `${n} ${r.id}`);
       assert.doesNotMatch(r.url, /\.(mp3|m4a|wav|mp4|flv|wmv|m3u8?)(\?|$)/i);
       assert.equal(r.opens, 'official page'); assert.equal(r.license, 'owner to ask');
       assert.ok(r.credit && r.site, `${r.id} credit and site`);
@@ -104,7 +117,7 @@ test('SikhLive.com: every main menu section is covered, each in its own place', 
     assert.ok(seed(list).some((r) => r.section === sec && r.url === `https://sikhlive.com/${page}`), sec);
   }
   assert.ok(seed('dhadi_links').filter((r) => r.section === 'Dhadi Vaar' && r.site === 'SikhLive.com').length > 300, 'every dhadi vaar page');
-  assert.equal(seed('videos_links').length + seed('speeches_links').length + seed('dhadi_links').filter((r) => r.site === 'SikhLive.com').length, 415,
+  assert.equal(seed('videos_links').filter((r) => r.section === 'Videos').length + seed('speeches_links').length + seed('dhadi_links').filter((r) => r.site === 'SikhLive.com').length, 415,
     'the 415 rows of the old combined list, moved: none lost or doubled');
   assert.ok(urls('paath_links').includes('https://sikhlive.com/Path.html'));
   assert.ok(urls('history_links').includes('https://sikhlive.com/History%20Menu.html'));
@@ -180,7 +193,7 @@ test('the dashboard: Play opens the official page in a new tab, an official stre
   const r = seed('katha_links')[0];
   const info = AP.playInfo('links', r);
   assert.equal(info.mode, 'link'); assert.equal(info.open, r.url);
-  assert.equal(AP.playButton(info).label, 'Open (official page, new tab)', 'an official link opens a page: the button says Open');
+  assert.equal(AP.playButton(info).label, 'Open (official page, shown here)', 'an official link opens a page: the button says Open');
   const st = AP.playInfo('links', { ...r, stream: 'https://example.org/live', streamFrom: 'x' });
   assert.equal(st.mode, 'audio'); assert.equal(st.open, r.url);
   const admin = read('backend/admin.html');
@@ -312,7 +325,7 @@ async function serverTests() {
     assert.equal(r.j.items.find((x) => x.title === 'Creation of Khalsa').group, 'Sikh life, part 1');
     assert.equal(r.j.items.find((x) => x.title === 'Invasion of Babar').year, '1521', 'the year reaches the app');
     for (const n of ['videos_links', 'speeches_links', 'dhadi_links']) {
-      r = await j('GET', `/api/links/${n}`); assert.equal(r.s, 200, n); assert.equal(r.j.items.length, L.publicView(seed(n)).length, n);
+      r = await j('GET', `/api/links/${n}`); assert.equal(r.s, 200, n); assert.equal(r.j.items.length, L.publicView(seed(n)).filter((x) => x.section !== 'Turban tying').length, n); // turban tying waits for review
     }
     assert.equal((await j('GET', '/api/links/media_links')).s, 404, 'the old combined list is gone from the app');
     assert.equal((await j('GET', '/api/links/nope')).s, 404);

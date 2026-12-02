@@ -212,7 +212,7 @@ test('no audio is downloaded, stored or proxied, and no text is copied', () => {
     assert.ok(!/expo-file-system|downloadAsync|createDownloadResumable|FileSystem\./.test(s));
     assert.ok(!/fetch\(/.test(s));
   }
-  // Written vyakhya is a link out (Linking.openURL), never shown inside the app.
+  // Written vyakhya opens in the in-app viewer (openLink, request D); the panel itself frames nothing.
   assert.match(panel, /open\(linkFor\(it, ang\)\)/);
   assert.ok(!/WebView|iframe/.test(panel));
 });

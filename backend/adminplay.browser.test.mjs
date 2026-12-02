@@ -163,12 +163,14 @@ async function openList(page, k, filter) {
     // a row that only opens the official page
     await page.fill('#q', 'Test official'); await wait(150);
     const off = `${rowOf('Test official page')} button.play`;
-    ok(/new tab/.test(await page.textContent(off)), 'official page: the button says it opens a new tab');
-    const [popup] = await Promise.all([context.waitForEvent('page', { timeout: 5000 }).catch(() => null), page.click(off)]);
-    ok(popup && /official\.test/.test(popup.url()), 'official page: it opens in a new tab');
+    ok(/shown here/.test(await page.textContent(off)), 'official page: the button says it is shown here');
+    const [popup] = await Promise.all([context.waitForEvent('page', { timeout: 3000 }).catch(() => null), page.click(off)]);
+    ok(!popup, 'official page: no new tab opens (owner, 30 Nov 2026)');
     if (popup) await popup.close();
-    ok(await title(page) === 'Test official page' && /new tab/i.test(await page.textContent('#plNote')), 'official page: the bar names it and says it opened in a new tab');
+    ok(await visible(page, '#viewDlg') && (await page.textContent('#viewAddr')).includes('official.test'), 'official page: it shows in the in-dashboard viewer');
+    ok(await title(page) === 'Test official page' && /inside the dashboard/i.test(await page.textContent('#plNote')), 'official page: the bar names it and says it is shown inside the dashboard');
     ok(/official player/.test(await page.textContent(off)), 'official page: the button says it opens the official player');
+    await page.click('#viewClose');
     await page.click('#plStop');
 
     // Check link: the server checks the row's link (offline here, so it cannot answer) and the result shows in the row.

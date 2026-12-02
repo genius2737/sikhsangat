@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Test fixture for backend/news.test.js. Invented headline, written for the tests; not copied from any feed. -->
+<rss version="2.0">
+<channel>
+  <title>Fixture: Sikh Coalition</title>
+  <link>https://www.sikhcoalition.org/</link>
+  <item>
+    <title>Fixture: Monthly volunteer update for the test season</title>
+    <link>https://www.sikhcoalition.org/blog/2026/fixture-volunteer-update/?utm_source=rss&amp;utm_medium=rss</link>
+    <pubDate>Wed, 25 Nov 2026 04:20:00 +0000</pubDate>
+    <description><![CDATA[<p>A short invented summary for the tests.</p>]]></description>
+  </item>
+</channel>
+</rss>

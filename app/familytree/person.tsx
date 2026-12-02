@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { Linking, Platform, Pressable, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { Card, MIN_TOUCH, Screen, SectionTitle } from '@/ui';
@@ -110,8 +110,9 @@ function Person() {
       <Card>
         {p.phone ? (
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-            <T size={18} style={{ flex: 1 }}>{p.phone}</T>
-            {Platform.OS !== 'web' ? <BigButton label={S.call} icon="call" tone="primary" onPress={() => Linking.openURL(`tel:${p.phone.replace(/[^\d+]/g, '')}`).catch(() => {})} /> : null}
+            {/* The number can be selected and copied; the app no longer hands it to the phone dialler (owner, 30 Nov 2026:
+                nothing opens another app). */}
+            <T size={18} style={{ flex: 1 }} selectable>{p.phone}</T>
           </View>
         ) : <T muted>{S.noPhone}</T>}
         {p.place ? <T muted style={{ marginTop: 6 }}>{S.place}: {p.place}</T> : null}

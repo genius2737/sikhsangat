@@ -1,0 +1,36 @@
+// Official embed players for outside links (src/links/embed.ts). Run: npm run test:links
+import { embedFor, embedHeight, mapEmbed, resolveMedia, YOUTUBE_CHANNELS } from './embed.ts';
+
+let fail = 0;
+const ok = (c, msg) => { if (c) console.log('ok  :', msg); else { console.error('FAIL:', msg); fail++; } };
+
+const yt = embedFor('https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=10');
+ok(yt?.provider === 'YouTube' && yt.url.startsWith('https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ?') && /autoplay=0/.test(yt.url), 'YouTube watch link -> youtube-nocookie embed, no autoplay');
+ok(embedFor('https://youtu.be/dQw4w9WgXcQ')?.url.includes('/embed/dQw4w9WgXcQ'), 'youtu.be short link');
+ok(embedFor('https://www.youtube.com/shorts/dQw4w9WgXcQ')?.url.includes('/embed/dQw4w9WgXcQ'), 'shorts');
+ok(embedFor('https://www.youtube.com/playlist?list=PL1234567890abc')?.url.includes('videoseries?list=PL1234567890abc'), 'playlist');
+const ch = embedFor('https://www.youtube.com/channel/UC2AHnxSbmtaKrk74noBMv-Q');
+ok(ch?.url.includes('videoseries?list=UU2AHnxSbmtaKrk74noBMv-Q') && ch.alt?.url.includes('live_stream?channel=UC2AHnxSbmtaKrk74noBMv-Q'), 'channel: latest videos, with live as the second choice');
+const live = embedFor('https://www.youtube.com/@amritvelatrustlive', { live: true });
+ok(live?.url.includes(`live_stream?channel=${YOUTUBE_CHANNELS.amritvelatrustlive}`), 'a known handle, live first when asked');
+ok(embedFor('https://www.youtube.com/c/SGPCAmritsar-official')?.url.includes(YOUTUBE_CHANNELS['sgpcamritsar-official'].slice(2)), 'a known /c/ address (any case)');
+ok(embedFor('https://www.youtube.com/@someunknownhandle') === null, 'an unknown handle has no embed (the id is not guessed)');
+ok(embedFor('https://www.youtube.com/watch?v=bad') === null, 'a bad video id is refused');
+
+const sc = embedFor('https://soundcloud.com/amritvelatrustofficial');
+ok(sc?.provider === 'SoundCloud' && sc.url.startsWith('https://w.soundcloud.com/player/?url=https%3A%2F%2Fsoundcloud.com%2Famritvelatrustofficial') && /auto_play=false/.test(sc.url) && /download=false/.test(sc.url), 'SoundCloud profile -> widget, no autoplay, no download');
+ok(embedFor('https://soundcloud.com/discover/sets/artist-stations:695814632') === null, 'SoundCloud automatic station has no widget');
+const am = embedFor('https://music.apple.com/in/artist/bhai-x/1731451338');
+ok(am?.provider === 'Apple Music' && am.url === 'https://embed.music.apple.com/in/artist/bhai-x/1731451338', 'Apple Music -> embed.music.apple.com');
+ok(embedFor('https://open.spotify.com/album/4aawyAB9vmqN3uQ7FjRGTy')?.url === 'https://open.spotify.com/embed/album/4aawyAB9vmqN3uQ7FjRGTy', 'Spotify');
+ok(embedFor('https://vimeo.com/76979871') === null, 'Vimeo is not on the allowlist (v5): no embed');
+const map = embedFor('https://www.openstreetmap.org/?mlat=31.62&mlon=74.8765#map=15/31.62/74.8765');
+ok(map?.kind === 'map' && map.url.startsWith('https://www.openstreetmap.org/export/embed.html?bbox=') && map.url.includes('marker=31.62000,74.87650'), 'OpenStreetMap point -> its embeddable map');
+ok(mapEmbed(0, 0).includes('marker=0.00000,0.00000'), 'map embed for a point');
+
+ok(embedFor('https://sikhlive.com/x') === null && embedFor('javascript:alert(1)') === null && embedFor('') === null, 'other links have no embed');
+ok(embedHeight(yt, 360) === 203 && embedHeight(yt, 2000) === 480 && embedHeight(sc, 360) === 400, 'player heights');
+
+ok(resolveMedia('https://sikhlive.com/x').kind === 'blocked' && resolveMedia('https://a.org/x.mp3').kind === 'native-audio', 'the app reaches the shared resolver');
+if (fail) process.exit(1);
+console.log('\nembed: passed');

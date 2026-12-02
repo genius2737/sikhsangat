@@ -133,7 +133,7 @@ test('wiring: switch off by default, Reader and bani screen use it, no audio is 
   assert.match(read('../../app/bani/[id].tsx'), /<ListenPanel baniId=\{Number\(id\)\} \/>/);
   assert.match(read('../../app/(tabs)/more.tsx'), /on\('paath_audio'\)/);
   const app = read('./components.tsx') + read('./hooks.ts') + read('../../app/paath/index.tsx');
-  assert.match(read('./components.tsx'), /Linking\.openURL/);
+  assert.match(read('./components.tsx'), /openLink\(url\)/, 'official pages open in the in-app viewer (request D)');
   assert.doesNotMatch(app, /expo-file-system|downloadAsync|createDownloadResumable|useAudioPlayer|expo-audio/);
   assert.doesNotMatch(read('../../backend/paathaudio.js'), /require\(['"](https?|fs|child_process)['"]\)/);
 });

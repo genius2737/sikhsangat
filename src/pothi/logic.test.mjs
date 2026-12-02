@@ -1,6 +1,7 @@
 // Tests for src/pothi/logic.ts (Kirtan Pothi): first-letter search, BaniDB parsing, track matching and picking,
 // list ordering and storage. Run: node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/pothi/logic.test.mjs (Node 22.18+)
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import {
   EMPTY, FAV_ID, FAV_NAME, KEYBOARD_ROWS, MAX_ITEMS, MAX_RECENT, RAAGS, SPEEDS, SPEED_NAMES,
   addToList, angOf, cleanLetters, cleanPrefs, cleanState, cleanWords, createList, credits, deleteList, firstLetters, inList, keptIds,
@@ -269,6 +270,15 @@ test('Shabads with kirtan: parsing and the source filter (Dasam Bani never mixed
   assert.equal(filterKirtan(l.shabads, null).length, 4);
   assert.equal(SOURCES.A, 'Amrit Keertan');
   assert.deepEqual(parseKirtanList(null), { sources: [], shabads: [] });
+});
+
+test('every source has its own label: Bhai Gurdas Ji (B) and Bhai Gurdas Singh Ji (S) are different works', () => {
+  const labels = Object.values(SOURCES);
+  assert.equal(new Set(labels).size, labels.length, `two sources share a label: ${labels.join(' | ')}`);
+  assert.equal(SOURCES.B, 'Bhai Gurdas Ji Vaaran');
+  assert.equal(SOURCES.S, 'Bhai Gurdas Singh Ji Vaaran');
+  const backend = readFileSync(new URL('../../backend/pothi.js', import.meta.url), 'utf8');
+  for (const l of labels) assert.ok(backend.includes(`'${l}'`), `backend/pothi.js lacks the label ${l}`);
 });
 
 console.log(`\n${n} tests passed`);

@@ -4,9 +4,10 @@
 import * as Notifications from 'expo-notifications';
 import Constants from 'expo-constants';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { Linking, Platform } from 'react-native';
+import { Platform } from 'react-native';
 import { API_URL } from '@/content';
 import { PUSH_KEY, alertLink, type AlertsInfo } from './logic';
+import { openLink } from '@/links/open';
 
 export const NEWS_CHANNEL = 'news';
 const isWeb = typeof document !== 'undefined' || Platform.OS === 'web';
@@ -82,11 +83,11 @@ export async function turnOffAlerts(): Promise<boolean> {
   return ok;
 }
 
-// A tap on a news alert on a phone opens the paper's own page in the browser (web taps are handled by news-sw.js).
+// A tap on a news alert on a phone opens the paper's page in the in-app viewer (web taps: news-sw.js, same viewer).
 export function handleNewsTap(response: Notifications.NotificationResponse | null | undefined): boolean {
   if (!response || response.actionIdentifier !== Notifications.DEFAULT_ACTION_IDENTIFIER) return false;
   const url = alertLink(response.notification.request.content.data);
   if (!url) return false;
-  Linking.openURL(url).catch(() => {});
+  openLink(url);
   return true;
 }

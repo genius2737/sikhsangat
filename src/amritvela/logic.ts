@@ -4,7 +4,7 @@
 // We copy no text, photos, logo, video or audio from Amritvela, YouTube or the Play Store, and use no
 // stream address: YouTube's own player plays the video. Nothing is scraped, downloaded, stored or
 // proxied. Nothing loads until the person taps Watch, and nothing plays until they press YouTube's own
-// play button: the player never autoplays. A small secondary link still opens the trust's own app.
+// play button: the player never autoplays. Nothing on the screen opens another app or website (30 Nov 2026).
 // Plain TypeScript with no React Native imports, so `npm run test:amritvela` can load it in Node.
 
 // ---------- the channel ----------
@@ -17,9 +17,10 @@ export const CHANNEL_ID = 'UCsWEj3uf31iAF_STEvO3A2A';
 export const UPLOADS_ID = `UU${CHANNEL_ID.slice(2)}`;
 export const CHANNEL_URL = `https://www.youtube.com/@${CHANNEL_HANDLE}`;
 
-// YouTube's official embedded players. autoplay=0: nothing starts until the person presses play.
+// YouTube's official embedded players, from the allowlist only (owner v5: youtube-nocookie.com/embed; the rule is in
+// backend/mediaresolve.js). autoplay=0: nothing starts until the person presses play.
 // playsinline=1 keeps it in the page on iPhone, rel=0 keeps suggestions to this channel.
-const EMBED = 'https://www.youtube.com/embed';
+const EMBED = 'https://www.youtube-nocookie.com/embed';
 const COMMON = 'autoplay=0&playsinline=1&rel=0&enablejsapi=1';
 export const LIVE_EMBED_URL = `${EMBED}/live_stream?channel=${CHANNEL_ID}&${COMMON}`;
 export const UPLOADS_EMBED_URL = `${EMBED}/videoseries?list=${UPLOADS_ID}&${COMMON}`;
@@ -47,14 +48,8 @@ export const TEXT = {
   recent: 'Watching a recent video',
   recentDetail: 'The channel is not live right now, so these are its latest videos.',
   failed: 'The video could not be shown here',
-  failedDetail: 'You can watch it on YouTube instead.',
+  failedDetail: 'Check the connection and try again, or try "Latest videos" under More from the trust.',
   retry: 'Try again',
-  youtube: 'Open on YouTube',
-  youtubeHint: 'Opens the AMRITVELA TRUST LIVE channel in YouTube.',
-  youtubeFailed: 'YouTube could not be opened on this device. Please search for "AMRITVELA TRUST LIVE" on YouTube.',
-  button: 'Open the Amritvela app',
-  buttonHint: 'Opens the Amritvela app page in the app store. You can open or install it from there.',
-  appFailed: 'The app store could not be opened on this device. Please search for "Amritvela" in your app store.',
   credit: 'Amritvela is provided by Amritvela Trust. Videos play from YouTube. We are not affiliated with them.',
   off: 'Amritvela Trust is not switched on in this version of the app.',
 } as const;
@@ -128,7 +123,7 @@ export function playerHtml(): string {
 <html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <style>html,body{margin:0;height:100%;background:#000;overflow:hidden}iframe{position:absolute;top:0;left:0;width:100%;height:100%;border:0}</style>
 </head><body>
-<iframe id="yt" title="YouTube video player" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+<iframe id="yt" title="YouTube video player" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" sandbox="allow-scripts allow-same-origin allow-presentation"></iframe>
 <script>
 (function () {
   var C = ${cfg};
@@ -145,7 +140,7 @@ export function playerHtml(): string {
   function arm() { clearTimeout(timer); timer = setTimeout(fail, C.wait); }
   function bind() {
     if (player || !window.YT || !window.YT.Player) return;
-    player = new window.YT.Player(frame, { events: { onReady: ready, onError: fail } });
+    player = new window.YT.Player(frame, { host: 'https://www.youtube-nocookie.com', events: { onReady: ready, onError: fail } });
   }
   function show(url) {
     player = null;
@@ -158,8 +153,26 @@ export function playerHtml(): string {
     if (mode === 'live') { mode = 'recent'; show(C.recent); }
     else if (mode === 'recent') { mode = 'failed'; send('failed'); }
   }
+  // The app's Volume, through YouTube's own player API: setVolume 0-100, and for the app's Mute (0) YouTube's own
+  // mute, which iPhone also obeys (it ignores levels). The page takes back only a mute it made itself (byApp): a mute
+  // the person pressed in YouTube's player stays. It never starts playback. Set from the app by ssSetVolume (phone:
+  // injected) or a { ssVolume } message from the page that holds this one (web).
+  var vol = 100, byApp = false;
+  function applyVol() {
+    try {
+      if (!player || !player.setVolume) return;
+      if (vol === 0) { if (!player.isMuted()) { player.mute(); byApp = true; } return; }
+      player.setVolume(vol);
+      if (byApp) { byApp = false; player['unMute'](); }
+    } catch (e) {}
+  }
+  window.ssSetVolume = function (v) { vol = Math.max(0, Math.min(100, Math.round(Number(v) || 0))); applyVol(); };
+  window.addEventListener('message', function (e) {
+    if (e.source === window.parent && e.data && typeof e.data.ssVolume === 'number') window.ssSetVolume(e.data.ssVolume);
+  });
   function ready() {
     clearTimeout(timer);
+    applyVol();
     if (mode === 'recent') { send('recent'); return; }
     if (mode !== 'live') return;
     var d = {};
@@ -178,35 +191,137 @@ export function playerHtml(): string {
 }
 
 // ---------- opening links ----------
-// The Amritvela app links to try, in order. Android tries the Play Store app first, then the web page.
-// iOS and web use the https link only.
-export function storeLinks(os: string): string[] {
-  return os === 'android' ? [MARKET_URL, PLAY_URL] : [PLAY_URL];
-}
+// Removed 30 Nov 2026 (owner: nothing may send the person out of the app): the "Open on YouTube", "Open on SoundCloud"
+// and "Open the Amritvela app" (app store) buttons. PACKAGE, MARKET_URL and PLAY_URL stay only as the record of which
+// store listing the SoundCloud profile names as official; the app never opens them.
 
-// Opens the first link that works. `open` is Linking.openURL in the app and a fake in the tests.
-// Returns the link that opened, or null if none did (the screen then shows TEXT.appFailed).
-export async function openAmritvela(os: string, open: (url: string) => Promise<unknown>): Promise<string | null> {
-  for (const url of storeLinks(os)) {
+// ---------- SoundCloud: the trust's audio, in SoundCloud's official widget ----------
+// Checked on 2026-11-29 with SoundCloud's public oEmbed endpoint (soundcloud.com/oembed): the profile
+// https://soundcloud.com/amritvelatrustofficial is user 695814632, "Bhai Gurpreet Singh (Rinku Veerji) Amritvela
+// Trust", and its own description lists as official the same YouTube channel (CHANNEL_ID above) and the same
+// Play Store app (PACKAGE above) this screen already used. oEmbed returned the official widget, so embedding is
+// allowed. The widget plays from SoundCloud; nothing is downloaded, cached, copied or re-hosted by this app.
+export const SOUNDCLOUD_PROFILE = 'https://soundcloud.com/amritvelatrustofficial';
+export const SOUNDCLOUD_USER_ID = '695814632';
+const SC_PLAYER = 'https://w.soundcloud.com/player/';
+// auto_play=false (nothing starts until the person presses play), download=false, buying=false, sharing=false.
+export const SOUNDCLOUD_WIDGET_URL = `${SC_PLAYER}?url=${encodeURIComponent(`https://api.soundcloud.com/users/${SOUNDCLOUD_USER_ID}`)}`
+  + '&auto_play=false&download=false&buying=false&sharing=false&show_comments=false&show_reposts=false&visual=false&color=%23f2b134';
+export const SOUNDCLOUD_API_URL = 'https://w.soundcloud.com/player/api.js';
+export const SC_MESSAGE_SOURCE = 'amritvela-soundcloud';
+export const SC_WAIT_MS = 12000;
+export type SoundReport = 'ready' | 'failed';
+export type SoundMode = 'idle' | 'loading' | 'ready' | 'failed';
+
+// SoundCloud's automatic "artist station" for the same user (owner's link). It is made by SoundCloud and may mix in
+// other artists, so it is offered only as an outside link and never called the trust's library. Checked 2026-11-29:
+// the page opens (HTTP 200); oEmbed does not embed it (404), so it is not embedded.
+export const SOUNDCLOUD_STATION = `https://soundcloud.com/discover/sets/artist-stations:${SOUNDCLOUD_USER_ID}`;
+
+export const SOUND_TEXT = {
+  heading: 'Listen: kirtan on SoundCloud',
+  note: 'Recordings from the trust’s own SoundCloud account, in SoundCloud’s player. The player loads when you tap Listen. Nothing plays until you press play.',
+  listen: 'Listen',
+  listenHint: 'Loads SoundCloud’s player for the Amritvela Trust account. Nothing plays until you press play.',
+  loading: 'Loading the SoundCloud player',
+  failed: 'The SoundCloud player could not be shown here',
+  failedDetail: 'Check the connection and try again.',
+  credit: 'Audio plays from SoundCloud, from the Amritvela Trust account. Shown with the trust’s permission (reported by the app owner, 29 Nov 2026).',
+} as const;
+
+// The small page that holds SoundCloud's official widget and uses its Widget API only to hear READY or ERROR.
+// It never calls play(): nothing starts until the person presses the widget's own play button.
+export function soundcloudHtml(): string {
+  const cfg = JSON.stringify({ api: SOUNDCLOUD_API_URL, source: SC_MESSAGE_SOURCE, wait: SC_WAIT_MS });
+  return `<!doctype html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>html,body{margin:0;height:100%;background:#fff;overflow:hidden}iframe{position:absolute;top:0;left:0;width:100%;height:100%;border:0}</style>
+</head><body>
+<iframe id="sc" title="SoundCloud player" allow="encrypted-media" scrolling="no" referrerpolicy="strict-origin-when-cross-origin" sandbox="allow-scripts allow-same-origin allow-presentation" src="${SOUNDCLOUD_WIDGET_URL}"></iframe>
+<script>
+(function () {
+  var C = ${cfg};
+  var sent = '';
+  function send(m) {
+    if (sent) return;
+    sent = m;
+    var s = JSON.stringify({ source: C.source, mode: m });
+    if (window.ReactNativeWebView) window.ReactNativeWebView.postMessage(s);
+    else if (window.parent && window.parent !== window) window.parent.postMessage(s, '*');
+  }
+  var timer = setTimeout(function () { send('failed'); }, C.wait);
+  var api = document.createElement('script');
+  api.src = C.api;
+  api.onerror = function () { clearTimeout(timer); send('failed'); };
+  // The app's Volume, through SoundCloud's own widget API (setVolume 0-100). Set from the app by ssSetVolume (phone:
+  // injected) or a { ssVolume } message from the page that holds this one.
+  var w = null, vol = 100, isReady = false;
+  function applyVol() { try { if (w && isReady) w.setVolume(vol); } catch (e) {} }
+  window.ssSetVolume = function (v) { vol = Math.max(0, Math.min(100, Math.round(Number(v) || 0))); applyVol(); };
+  window.addEventListener('message', function (e) {
+    if (e.source === window.parent && e.data && typeof e.data.ssVolume === 'number') window.ssSetVolume(e.data.ssVolume);
+  });
+  api.onload = function () {
     try {
-      await open(url);
-      return url;
-    } catch {
-      // try the next link
-    }
-  }
-  return null;
+      w = window.SC.Widget(document.getElementById('sc'));
+      w.bind(window.SC.Widget.Events.READY, function () { clearTimeout(timer); isReady = true; applyVol(); send('ready'); });
+      w.bind(window.SC.Widget.Events.ERROR, function () { clearTimeout(timer); send('failed'); });
+    } catch (e) { clearTimeout(timer); send('failed'); }
+  };
+  document.head.appendChild(api);
+})();
+</script>
+</body></html>`;
 }
 
-// Opens the channel on YouTube (the YouTube app if it is installed, otherwise the browser).
-export async function openYouTube(open: (url: string) => Promise<unknown>): Promise<string | null> {
-  try {
-    await open(CHANNEL_URL);
-    return CHANNEL_URL;
-  } catch {
-    return null;
-  }
+export function readSoundMessage(data: unknown): SoundReport | null {
+  let m: unknown = data;
+  if (typeof data === 'string') { try { m = JSON.parse(data); } catch { return null; } }
+  if (!m || typeof m !== 'object') return null;
+  const { source, mode } = m as { source?: unknown; mode?: unknown };
+  if (source !== SC_MESSAGE_SOURCE) return null;
+  return mode === 'ready' || mode === 'failed' ? mode : null;
 }
+// On the web the widget's own (cross-origin) frame is embedded directly, so no SoundCloud script runs with the app's
+// origin: the app speaks the widget's message protocol (ask for 'ready' and 'error' events, never play).
+export const SC_ORIGIN = 'https://w.soundcloud.com';
+export const widgetListen = (event: 'ready' | 'error') => JSON.stringify({ method: 'addEventListener', value: event });
+export function readWidgetMessage(data: unknown, origin: string): SoundReport | null {
+  if (origin !== SC_ORIGIN) return null;
+  let m: unknown = data;
+  if (typeof data === 'string') { try { m = JSON.parse(data); } catch { return null; } }
+  const method = m && typeof m === 'object' ? (m as { method?: unknown }).method : null;
+  return method === 'ready' ? 'ready' : method === 'error' ? 'failed' : null;
+}
+// Reports count only while loading; failed stays until Try again.
+export function nextSoundMode(current: SoundMode, r: SoundReport): SoundMode {
+  return current === 'loading' || (current === 'ready' && r === 'failed') ? r : current;
+}
+// A frame inside the player may be SoundCloud's own only (https, soundcloud.com or a subdomain), or about:blank.
+export function isSoundCloudFrame(url: string): boolean {
+  if (url === 'about:blank' || url === 'about:srcdoc') return true;
+  return /^https:\/\/([a-z0-9-]+\.)*soundcloud\.com(\/|$|\?)/i.test(url);
+}
+// On phones: the player page and SoundCloud's widget stay inside the WebView; anything else opens outside.
+export function isSoundPlayerAddress(url: string, baseUrl: string): boolean {
+  if (url === 'about:blank' || url === baseUrl || url === `${baseUrl}/`) return true;
+  return url.startsWith(SC_PLAYER);
+}
+
+// ---------- other official places (plain outside links) ----------
+// Each checked on 2026-11-29. YouTube: the channels the trust's SoundCloud profile names as official. Apple Music:
+// artist 1731451338 (Apple's lookup API for the albums gives this artist, every release credited and (P) to
+// "Bhai Gurpreet Singh Rinku Veerji Amritvela Trust").
+export type OutsideLink = { id: string; label: string; detail: string; url: string };
+// Each plays inside the app in its provider's official player (src/links/embed.ts), on phones and on the web.
+// SoundCloud's automatic "artist station" (SOUNDCLOUD_STATION) is no longer listed: SoundCloud offers no player for it
+// (oEmbed 404), and the owner's rule of 30 Nov 2026 is that nothing may leave the app.
+export const OUTSIDE_LINKS: OutsideLink[] = [
+  { id: 'youtube-live', label: 'YouTube: AMRITVELA TRUST LIVE', detail: 'Latest videos, or Live now', url: CHANNEL_URL },
+  { id: 'youtube-tv', label: 'YouTube: Amritvela TV (24x7)', detail: 'The trust’s round-the-clock channel', url: 'https://www.youtube.com/channel/UC2AHnxSbmtaKrk74noBMv-Q' },
+  { id: 'soundcloud', label: 'SoundCloud: Amritvela Trust', detail: 'The trust’s own account', url: SOUNDCLOUD_PROFILE },
+  { id: 'apple-music', label: 'Apple Music: Bhai Gurpreet Singh Rinku Veerji Amritvela Trust', detail: 'Albums, in Apple Music’s player (previews unless signed in to Apple Music)', url: 'https://music.apple.com/in/artist/bhai-saheb-gurpreet-singh-rinku-veerji-amritvela-trust/1731451338' },
+];
 
 // ---------- Radio ----------
 // The Amritvela row on the Radio screen opens this screen, where the channel plays.
@@ -224,3 +339,13 @@ export const RADIO_GROUP: { title: string; rows: RadioLinkRow[] } = {
     },
   ],
 };
+
+// The app's Volume for an official embedded player, 0 to 100 (YouTube's and SoundCloud's setVolume). Mute is 0. Where
+// the browser ignores levels (iPhone / iPad web) only Mute is sent: full or 0.
+export function embedVolume(o: { level: number; muted: boolean; support: 'full' | 'mute-only' }) {
+  if (o.muted) return 0;
+  if (o.support !== 'full') return 100;
+  return Math.round(Math.max(0, Math.min(1, Number.isFinite(o.level) ? o.level : 1)) * 100);
+}
+// SoundCloud's widget message for setVolume (the web embeds the widget frame directly).
+export const widgetSetVolume = (v: number) => JSON.stringify({ method: 'setVolume', value: v });

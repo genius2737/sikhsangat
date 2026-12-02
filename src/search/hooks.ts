@@ -13,7 +13,8 @@ import { NITNEM } from '@/data/nitnem';
 import { useEvents } from '@/calendar/hooks';
 import { useVyakhyaItems } from '@/vyakhya/Panel';
 import { SECTIONS, baniTopic, sectionTopic } from '@/vyakhya/logic';
-import { visibleGroups } from '@/radio/logic';
+import { stationGroups } from '@/radio/logic';
+import { useRadioRows } from '@/listen/hooks';
 import { RADIO_GROUP as AMRITVELA_GROUP, SCREEN_HREF as AMRITVELA_HREF } from '@/amritvela/logic';
 import { useOffline } from '@/library/offline';
 import { getJson, HttpError } from '@/library/api';
@@ -101,7 +102,9 @@ export function useLocalIndex() {
   const flags = ['nitnem', 'sggs', 'sakhis', 'gurus', 'names', 'calendar', 'vyakhya', 'radio', 'amritvela', 'library',
     'hukamnama', 'simran', 'games', 'gurmukhi', 'harmonium', 'pothi', 'affirmations', 'gurdwaras', 'familytree', 'feedback', 'listen', 'voice', 'accounts']
     .map((f) => (on(f) ? '1' : '0')).join('');
-  const parts = useMemo(() => ({ content, events, vyakhya, saved, flags }), [content, events, vyakhya, saved, flags]);
+  // The same stations the Radio screen lists: only those that play inside the app (owner, 30 Nov 2026).
+  const radioRows = useRadioRows();
+  const parts = useMemo(() => ({ content, events, vyakhya, saved, flags, radioRows }), [content, events, vyakhya, saved, flags, radioRows]);
   const built = useRef<{ parts: typeof parts; index: Index } | null>(null);
   return useCallback((): Index => {
     if (built.current?.parts === parts) return built.current.index;
@@ -114,7 +117,7 @@ export function useLocalIndex() {
       ...(on('names') ? nameItems(content.names) : []),
       ...(on('calendar') ? eventItems(events) : []),
       ...(on('vyakhya') ? vyakhyaItems([...NITNEM.map(baniTopic), ...SECTIONS.map(sectionTopic)], vyakhya) : []),
-      ...(on('radio') ? radioItems(visibleGroups({ group: AMRITVELA_GROUP, href: AMRITVELA_HREF }, on('amritvela'))) : []),
+      ...(on('radio') ? radioItems(stationGroups(radioRows, { group: AMRITVELA_GROUP, href: AMRITVELA_HREF }, on('amritvela'))) : []),
       ...(on('library') && API_URL ? trackItems(saved) : []),
     ];
     const index = buildIndex(items);

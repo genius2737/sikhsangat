@@ -395,7 +395,7 @@
 <body>
 <section id="login">
   <div class="login-card">
-    <div class="mark" aria-hidden="true">ੴ</div>
+    <div class="mark" aria-hidden="true">S</div>
     <h1>Sangat Saathi admin</h1>
     <p class="hint">Sign in to manage the app's content and settings.</p>
     <label for="pw">Password</label>
@@ -407,7 +407,7 @@
 
 <div id="app">
   <nav aria-label="Dashboard">
-    <div class="brand"><div class="mark" aria-hidden="true">ੴ</div><div><b>Sangat Saathi</b><small>Admin dashboard</small></div></div>
+    <div class="brand"><div class="mark" aria-hidden="true">S</div><div><b>Sangat Saathi</b><small>Admin dashboard</small></div></div>
     <div class="gsearch" id="gsWrap" role="search" hidden><div class="search"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
       <input id="gq" type="search" placeholder="Search everything" aria-label="Search every list" aria-keyshortcuts="/" autocomplete="off" spellcheck="false"><kbd aria-hidden="true" id="gqKey">/</kbd></div></div>
     <div class="navhead">Content</div>
@@ -423,6 +423,8 @@
     <button class="item" id="navAsk"><span class="lbl">Ask Sangat Saathi</span></button>
     <button class="item" id="navHukam"><span class="dot none" id="hukamDot"></span><span class="lbl">Daily Hukamnama</span></button>
     <button class="item" id="navNews"><span class="lbl">News and alerts</span></button>
+    <button class="item" id="navReviewQ"><span class="lbl">Review queue</span></button>
+    <button class="item" id="navCannotPlay"><span class="lbl">Cannot play inside</span></button>
     <button class="item" id="navAudioClean" hidden><span class="lbl">Audio clean (A/B)</span></button>
     <div class="navhead">App</div>
     <button class="item" id="navSettings"><span class="lbl">App settings</span></button>
@@ -440,6 +442,16 @@
 </div>
 
 <dialog id="dlg" aria-labelledby="dlgTitle"><form id="form" novalidate></form></dialog>
+<dialog id="viewDlg" aria-labelledby="viewTitle" style="width:min(1100px,96vw);height:min(820px,92vh);padding:0">
+  <div style="display:flex;flex-direction:column;height:100%">
+    <div style="display:flex;gap:8px;align-items:center;padding:10px 14px;border-bottom:1px solid var(--line,#E4DAC8)">
+      <b id="viewTitle" style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></b>
+      <button type="button" id="viewClose">Close</button>
+    </div>
+    <div id="viewAddr" class="hint" style="padding:6px 14px;user-select:all;word-break:break-all"></div>
+    <div id="viewBody" style="flex:1;min-height:0"></div>
+  </div>
+</dialog>
 <dialog id="askDlg" aria-labelledby="askTitle">
   <div class="dhead"><h2 id="askTitle"></h2></div>
   <div class="dbody" id="askBody"></div>
@@ -458,19 +470,61 @@
     <button type="button" id="plToggle" aria-label="Play">&#9654; Play</button>
     <div class="pl-meta"><b id="plTitle"></b><span class="pl-by" id="plBy"></span></div>
     <div class="pl-seek" id="plSeekWrap"><span id="plNow">0:00</span><input type="range" id="plSeek" min="0" max="0" step="1" value="0" aria-label="Seek"><span id="plDur">--:--</span></div>
-    <a class="btn" id="plOpen" target="_blank" rel="noopener noreferrer">Open source &#8599;</a>
+    <a class="btn" id="plOpen" data-inapp>Open source &#8599;</a>
     <button type="button" id="plStop" aria-label="Stop and close the player">&#9632; Stop</button>
   </div>
   <div class="pl-note" id="plNote" role="status" aria-live="polite"></div>
 </div>
 
 <script>
+/* mediaresolve.js */
 /* adminplay.js */
 /* adminpreview.js */
 /* keyboard.js */
 /* adminkeyboard.js */
 /* audiocleanpage.js */
 const $ = (s, el = document) => el.querySelector(s);
+// Owner, 30 Nov 2026: nothing opens another website, tab or app, the dashboard included. Every outside link here
+// (marked data-inapp) opens in this in-dashboard viewer: the page in a frame when its site allows framing (asked
+// through /api/framecheck, headers only), otherwise its address to copy. No new tab, no popups, no proxy.
+async function viewInDashboard(url, title) {
+  const d = document.getElementById('viewDlg');
+  const body = document.getElementById('viewBody');
+  document.getElementById('viewTitle').textContent = title || url;
+  document.getElementById('viewAddr').textContent = url;
+  body.textContent = 'Checking whether this page can be shown here…';
+  if (!d.open) d.showModal();
+  let framing = 'unknown';
+  try { const r = await fetch(`/api/framecheck?url=${encodeURIComponent(url)}`); if (r.ok) framing = (await r.json()).framing || 'unknown'; } catch {}
+  if (document.getElementById('viewAddr').textContent !== url) return;
+  body.textContent = '';
+  // Only the allowed players and the map may be framed (the dashboard's CSP frame-src, owner v5, part 1.3); any other
+  // page shows its address and the card below, and is never opened in a new tab.
+  if (framing === 'allowed' && (self.MediaResolve.isAllowedEmbed(url) || self.MediaResolve.isMapEmbed(url))) {
+    const f = document.createElement('iframe');
+    f.src = url; f.title = title || url; f.referrerPolicy = self.MediaResolve.FRAME_REFERRER;
+    f.setAttribute('sandbox', self.MediaResolve.FRAME_SANDBOX);
+    f.style.cssText = 'border:0;width:100%;height:100%;background:#fff';
+    body.appendChild(f);
+  } else {
+    const p = document.createElement('p');
+    p.style.padding = '14px';
+    p.textContent = framing === 'blocked'
+      ? 'This site does not allow its pages to be shown inside other sites, so it is not shown here. The address is above, to copy if you need it.'
+      : 'This page could not be checked (or its site is not in the content lists), so it is not shown here. The address is above, to copy if you need it.';
+    body.appendChild(p);
+  }
+}
+document.addEventListener('click', (e) => {
+  const a = e.target && e.target.closest ? e.target.closest('a[data-inapp]') : null;
+  if (!a) return;
+  e.preventDefault();
+  viewInDashboard(a.getAttribute('href') || '', a.textContent.trim());
+});
+document.addEventListener('DOMContentLoaded', () => {
+  const d = document.getElementById('viewDlg');
+  document.getElementById('viewClose').addEventListener('click', () => { document.getElementById('viewBody').textContent = ''; d.close(); });
+});
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
 const store = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch {} } };
@@ -499,7 +553,7 @@ const FEATURE_INFO = {
   feat_affirmations: 'Subliminal Affirmation (Chardi Kala): 100 short affirmations in seven themes, shown one at a time, with an optional phone voice, the person\'s own recorded voice and a Library track as background sound (streamed, never stored). Lists and recordings stay on the phone. No Gurbani is looped. Switch on after a Punjabi speaker has checked the Punjabi lines.',
   feat_accounts: 'Save my progress online: optional accounts (a username or email and a password) that carry Learn Harmonium and Learn Punjabi progress to a new phone. The app works fully without one. No email is sent, the Family Tree is never synced, and this dashboard sees only counts. Switched off: no new sign-ups or saving, but people can still download or delete their data.',
   feat_voice: 'Voice Tutor: reads each step of Learn Harmonium (Start here) and Learn Punjabi aloud with the phone\'s own free voice, in Hindi first or Indian English, with the words on screen. Nothing is downloaded or stored on the server. Gurbani and sacred words are never read aloud. Switch on after a native Hindi speaker has checked the Hindi script (src/voice/scripts.ts) and it has been tested on a real phone.',
-  feat_amritvela: 'Amritvela Trust: watch the trust\'s own YouTube channel (AMRITVELA TRUST LIVE) inside the app, in YouTube\'s official embedded player only. A Watch button loads it; it shows the live stream when there is one, otherwise the channel\'s latest videos, and says which. Nothing autoplays, and nothing is scraped, downloaded, stored or proxied. Open on YouTube and a small link to the trust\'s own Amritvela app stay. The owner is obtaining Amritvela Trust\'s permission: switch on once it is in writing (see docs/AUDIT-FOLLOWUP.md).',
+  feat_amritvela: 'Amritvela Trust: watch the trust\'s own YouTube channel (AMRITVELA TRUST LIVE) inside the app, in YouTube\'s official embedded player only. A Watch button loads it; it shows the live stream when there is one, otherwise the channel\'s latest videos, and says which. Nothing autoplays, and nothing is scraped, downloaded, stored or proxied. Open on YouTube and a small link to the trust\'s own Amritvela app stay. Also the trust\'s own SoundCloud account in SoundCloud\'s official widget (Listen loads it; auto play, download, buying and sharing off) and plain outside links (YouTube, SoundCloud, Apple Music, and SoundCloud\'s automatic station, labelled as such). On by default since 29 Nov 2026: the owner reports the trust\'s permission (docs/AMRITVELA.md). Nothing is downloaded or re-hosted; recordings in our own Library need the original files from the trust.',
   feat_radio: 'Radio: the stations in the Radio stations list, in groups (SGPC Gurbani radio, SikhNet channels, Live Gurdwara channels, more stations, Amritvela); hidden and needs-review rows are left out, and while the list has none of a SikhNet kind the built-in names show. With Radio on, a station with an official https stream (the address its own page publishes) plays inside the app, on the Radio screen and on Listen > Radio and Kirtan: the app\'s player bar keeps playing across screens, with the station name, a Source credit and Open on site. The phone or browser connects straight to the broadcaster; nothing is downloaded, recorded, stored or proxied by our server. A station with no stream but an official embed player that allows framing shows that player in a frame; any other station keeps opening its own site, labelled Opens official site. Nothing plays until the listener taps it. If a stream fails, the app says so plainly with Open on site, and the failure is counted beside the row in Radio stations. The Amritvela row opens the in-app Amritvela screen (that row also needs feat_amritvela). The permission note on every starter row still says owner to ask (see docs/RADIO.md).',
   feat_vyakhya: "Vyakhya: on every Nitnem bani and in the Guru Granth Sahib reader, a choice of Path only or Path with vyakhya (hear the bani, then its katha, one after the other). Audio katha comes first: a direct audio link streams in the app's own player (speaker picker, play next, resume, sleep timer); a page link opens the source's own player. Written vyakhya is only a small link to the source's own page for that Ang. A Vyakhya screen in More lists every bani and Ang range. Speaker and source are named on every item. Links only: no meanings of our own, no copied text, no audio downloaded, stored or proxied, nothing autoplays. The owner is asking each source for permission (see Vyakhya: sources and docs/AUDIT-FOLLOWUP.md); switch on once a granthi has checked the links.",
   feat_paath_audio: 'Paath audio: on every bani, Listen opens the official player or page (SikhNet, Amritvela Trust, official channels) with the reciter and source named, and a Paath audio screen in More lists them in the same folders as the banis. Karaoke: where a Library recording has graded A or B word timings the existing word highlight is used; everywhere else Follow along moves a line highlight at a speed you choose (no audio needed), or by a recording\'s own line times started together with its player. Links only: no audio is downloaded, stored or proxied. Only rows approved in Paath audio show.',
@@ -596,7 +650,7 @@ async function go(fn) {
 }
 function mark(k) {
   $$('nav .item').forEach((a) => {
-    const on = a.dataset.k === k || (k === '_settings' && a.id === 'navSettings') || (k === '_library' && a.id === 'navLibrary') || (k === '_pothi' && a.id === 'navPothi') || ((k === '_kirtanlib' || k === 'kirtan') && a.id === 'navKirtanLib') || (k === '_amritvela' && a.id === 'navAmritvela') || (k === '_previews' && a.id === 'navPreviews') || (k === '_features' && a.id === 'navFeatures') || (k === '_accounts' && a.id === 'navAccounts') || (k === '_tvcodes' && a.id === 'navTvCodes') || (k === '_feedback' && a.id === 'navFeedback') || (k === '_ask' && a.id === 'navAsk') || (k === '_news' && a.id === 'navNews') || (k === '_audioclean' && a.id === 'navAudioClean') || (k === '_hukam' && a.id === 'navHukam');
+    const on = a.dataset.k === k || (k === '_settings' && a.id === 'navSettings') || (k === '_library' && a.id === 'navLibrary') || (k === '_pothi' && a.id === 'navPothi') || ((k === '_kirtanlib' || k === 'kirtan') && a.id === 'navKirtanLib') || (k === '_amritvela' && a.id === 'navAmritvela') || (k === '_previews' && a.id === 'navPreviews') || (k === '_features' && a.id === 'navFeatures') || (k === '_accounts' && a.id === 'navAccounts') || (k === '_tvcodes' && a.id === 'navTvCodes') || (k === '_feedback' && a.id === 'navFeedback') || (k === '_ask' && a.id === 'navAsk') || (k === '_news' && a.id === 'navNews') || (k === '_audioclean' && a.id === 'navAudioClean') || (k === '_hukam' && a.id === 'navHukam') || (k === '_reviewq' && a.id === 'navReviewQ') || (k === '_cannotplay' && a.id === 'navCannotPlay');
     a.classList.toggle('on', on); if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
   });
 }
@@ -770,14 +824,16 @@ async function playRow(kind, row) {
     a.play().catch((e) => { if (e && e.name !== 'AbortError' && player.key === key) { $('#plNote').textContent = AP.NOTE.failed; $('#plToggle').disabled = true; } });
   } else if (info.mode === 'embed') {
     const f = document.createElement('iframe');
+    if (!self.MediaResolve.isAllowedEmbed(info.embed)) { $('#plNote').textContent = 'This source cannot play inside the dashboard (see Cannot play inside).'; return; }
     f.src = info.embed; f.title = info.title; f.allow = 'encrypted-media; picture-in-picture; fullscreen';
-    f.referrerPolicy = 'strict-origin-when-cross-origin'; // YouTube's embed needs to know which site it is on
+    f.setAttribute('sandbox', self.MediaResolve.FRAME_SANDBOX); // no popups, no top navigation (owner v5, part 1.3)
+    f.referrerPolicy = self.MediaResolve.FRAME_REFERRER; // YouTube's embed needs to know which site it is on
     $('#plEmbed').appendChild(f); $('#plEmbed').hidden = false;
   } else if (info.mode === 'link') {
-    // Only the source's own page plays it: open that page in a new tab (the button says so). The bar keeps the name,
-    // the note and Open source, in case the browser blocked the new tab.
-    window.open(info.open, '_blank', 'noopener,noreferrer');
-    $('#plNote').textContent = `Opened the source in a new tab. ${info.note || ''}`.trim();
+    // Only the source's own page plays it: show that page inside the dashboard's own viewer (never a new tab: owner,
+    // 30 Nov 2026). The bar keeps the name, the note and Open source.
+    viewInDashboard(info.open, info.title);
+    $('#plNote').textContent = `Showing the source inside the dashboard. ${info.note || ''}`.trim();
   } else if (info.mode === 'synth') {
     // Harmonium: the app's own sound, made here from the notation. Nothing is fetched.
     const plan = AV.harmoniumPlan(row.notation, row.tempo);
@@ -1004,7 +1060,7 @@ async function fetchJson(url, ms = 12000) {
 // Audio rows (Radio, Kirtan library, Vyakhya, Library tracks): the app's card, and Play through the player bar.
 const audioExtra = (kind) => (row) => {
   const info = AP.playInfo(kind, row, playOpts());
-  $('#pvTools').innerHTML = `${AP.playable(info) ? `<button type="button" class="primary" id="pvPlay">&#9654; ${info.mode === 'audio' ? 'Play' : 'Preview'} in the player</button>` : ''}${info.open ? `<a class="btn" href="${esc(info.open)}" target="_blank" rel="noopener noreferrer">Open source &#8599;</a>` : ''}`;
+  $('#pvTools').innerHTML = `${AP.playable(info) ? `<button type="button" class="primary" id="pvPlay">&#9654; ${info.mode === 'audio' ? 'Play' : 'Preview'} in the player</button>` : ''}${info.open ? `<a class="btn" href="${esc(info.open)}" data-inapp>Open source &#8599;</a>` : ''}`;
   $('#pvExtra').innerHTML = AP.playable(info) ? '<p class="pv-status">It streams straight from the source in your browser; nothing is copied to our server.</p>' : `<p class="pv-status">${esc(info.note)}</p>`;
   const b = $('#pvPlay'); if (b) b.onclick = () => playRow(kind, row);
 };
@@ -1459,7 +1515,7 @@ async function renderCoverage() {
     ${c.unknownSource.length ? `<p class="hint" style="color:var(--danger);font-weight:600">${c.unknownSource.length} rows name a source that is not in Vyakhya: sources: ${esc(c.unknownSource.slice(0, 5).map((r) => r.source).join(', '))}.</p>` : ''}`;
 }
 // ---------- library (SikhLive.com: the list comes from scripts/import-library.js; switches and licence notes are set here) ----------
-const libView = { data: null, q: '', credits: null, cq: '', cmode: 'missing', cpage: 0, bulk: '', bulkErrors: [], tracks: { q: '', heading: '', shown: '', noAudio: false, page: 0, data: null, seq: 0 } };
+const libView = { data: null, q: '', credits: null, cq: '', cmode: 'missing', cpage: 0, bulk: '', bulkErrors: [], tracks: { q: '', heading: '', shown: '', noAudio: false, noLicence: false, page: 0, data: null, seq: 0 } };
 const MAX_TRACKS = 50; // the server's page size for /admin/library/tracks
 async function showLibrary() {
   current = '_library'; mark('_library'); libView.tracks.data = null;
@@ -1530,6 +1586,7 @@ async function loadTracks() {
   const T = libView.tracks, seq = ++T.seq;
   const p = new URLSearchParams({ q: T.q, heading: T.heading, shown: T.shown, offset: String(T.page * MAX_TRACKS), limit: String(MAX_TRACKS) });
   if (T.noAudio) p.set('noaudio', '1');
+  if (T.noLicence) p.set('nolicence', '1');
   if (playOpts().secure) p.set('secure', '1');
   let d; try { d = await api('GET', `/admin/library/tracks?${p}`); } catch (e) { const el = $('#tracksCard'); if (el) el.innerHTML = `<h2>Tracks</h2><p class="hint">Could not load the tracks: ${esc(e.message)}</p>`; return; }
   if (seq !== T.seq || current !== '_library') return;
@@ -1554,7 +1611,7 @@ function renderTracks() {
   el.innerHTML = `<h2>Tracks</h2>
     <p class="hint">Press Play to listen here. It streams straight from ${esc('SikhLive.com')} in your browser; nothing is copied to our server. Kirtan tracks with line timings (grade A or B) show the lines while they play.</p>
     <div class="pills" role="group" aria-label="Which tracks">
-      ${noAudioBtn(T.noAudio, d.none != null ? d.none : d.notPlayable)}${playCountLine(d)}${checkAllBtn(kind)}
+      ${noAudioBtn(T.noAudio, d.none != null ? d.none : d.notPlayable)}<button type="button" id="noLicence" aria-pressed="${T.noLicence}" class="${T.noLicence ? 'primary' : ''}" title="Tracks without a licence or permission note are never shown in the app">No licence note (${n(d.noLicence || 0)})</button>${playCountLine(d)}${checkAllBtn(kind)}
       <select id="trkShown" aria-label="Shown in the app"><option value="">All tracks (${n(d.total)})</option><option value="yes" ${T.shown === 'yes' ? 'selected' : ''}>Shown in the app (${n(d.shown)})</option><option value="no" ${T.shown === 'no' ? 'selected' : ''}>Not shown (${n(d.total - d.shown)})</option></select>
       <select id="trkHeading" aria-label="Heading"><option value="">All headings</option>${d.headings.map((h) => `<option ${h === T.heading ? 'selected' : ''}>${esc(h)}</option>`).join('')}</select>
       <div class="search" style="flex:1;min-width:200px"><input id="trkq" type="search" placeholder="Title, artist, album or id" aria-label="Search tracks" value="${esc(T.q)}"></div>
@@ -1567,6 +1624,7 @@ function renderTracks() {
     ${pager('bottom')}`;
   const reload = () => { T.page = 0; loadTracks(); };
   $('#noAudio', el).onclick = () => { T.noAudio = !T.noAudio; reload(); };
+  $('#noLicence', el).onclick = () => { T.noLicence = !T.noLicence; reload(); };
   $('#trkShown', el).onchange = (e) => { T.shown = e.target.value; reload(); };
   $$('.tpageGo', el).forEach((x) => x.onchange = () => { const p = Math.round(Number(x.value)); if (p >= 1 && p <= pages) { T.page = p - 1; loadTracks(); } });
   $('#trkHeading', el).onchange = (e) => { T.heading = e.target.value; reload(); };
@@ -1863,7 +1921,7 @@ function renderKirtanLib() {
   const portalBlock = portals.length && !filtered && !klView.page ? `<h2 id="klPortalsHead">Portals <span class="hint">${n(portals.length)} official pages and playlists, in their own section of the app's Kirtan library</span> <button type="button" class="sm" id="klEditPortals">Edit the Portals</button></h2>
       <div class="tablewrap"><table id="klPortals"><thead><tr><th scope="col"><span class="sr">Play</span></th><th scope="col">Portal</th><th scope="col">Ragi or jatha</th><th scope="col">Source and credit</th></tr></thead><tbody>
         ${portals.map((e, i) => `${klTr(e, i, 'klpvp')}<td><b>${esc(e.title)}</b>${e.gurmukhi ? `<div lang="pa">${esc(e.gurmukhi)}</div>` : ''}</td><td>${esc(e.ragi || 'Many ragis')}</td>
-          <td>${esc(e.source)}<div class="hint">${esc(e.credit)}</div><a href="${esc(e.url)}" target="_blank" rel="noopener noreferrer" class="hint">Open source &#8599;</a></td></tr>`).join('')}
+          <td>${esc(e.source)}<div class="hint">${esc(e.credit)}</div><a href="${esc(e.url)}" data-inapp class="hint">Open source &#8599;</a></td></tr>`).join('')}
       </tbody></table></div>` : '';
   const max = Math.max(1, ...D.ragas.map((r) => r.count));
   $('#main').innerHTML = `
@@ -1892,7 +1950,7 @@ function renderKirtanLib() {
             <td><b>${esc(e.title)}</b>${e.gurmukhi ? `<div lang="pa">${esc(e.gurmukhi)}</div>` : ''}${e.album ? `<div class="hint">${esc(e.album)}</div>` : ''}${e.shabadId ? `<div class="hint">Shabad ${e.shabadId}</div>` : ''}${e.karaoke ? `<div><span class="badge ok" title="Kirtan line timings grade ${esc(e.karaoke)}: the app lights each line as it is sung">Karaoke &middot; ${esc(e.karaoke)}</span></div>` : ''}</td>
             <td>${e.raga ? esc(ragaOf(e.raga)) : '<span class="hint">not known yet</span>'}${e.ang ? `<div class="hint">Ang ${e.ang}</div>` : ''}<div class="hint">${esc(viaLabel[e.via] || '')}</div></td>
             <td>${esc(e.ragi || 'Not known')}${e.ragiGurmukhi ? `<div lang="pa">${esc(e.ragiGurmukhi)}</div>` : ''}</td>
-            <td><span class="badge">${e.from === 'library' ? 'Library' : 'List'}</span> ${esc(e.source)}<div class="hint">${esc(e.credit)}</div><a href="${esc(e.url)}" target="_blank" rel="noopener noreferrer" class="hint">Open source &#8599;</a></td></tr>`; }).join('')}
+            <td><span class="badge">${e.from === 'library' ? 'Library' : 'List'}</span> ${esc(e.source)}<div class="hint">${esc(e.credit)}</div><a href="${esc(e.url)}" data-inapp class="hint">Open source &#8599;</a></td></tr>`; }).join('')}
       </tbody></table></div>
       <p class="hint">${n(D.total)} entr${D.total === 1 ? 'y' : 'ies'}${filtered ? ' match' : ''}. Play streams a Library track (or a licensed stream) in the browser from its own link; Preview shows it as the app does. Rows set to open the official page open the source's own page, with credit.</p>
       ${pages > 1 ? `<div class="pills"><button type="button" data-klpage="-1" ${klView.page ? '' : 'disabled'}>Previous</button><span class="hint">Page ${klView.page + 1} of ${n(pages)}</span><button type="button" data-klpage="1" ${klView.page < pages - 1 ? '' : 'disabled'}>Next</button></div>` : ''}`
@@ -2409,7 +2467,7 @@ async function showHukam() {
   const when = (iso) => (iso ? new Date(iso).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' }) : '');
   const chip = (cls, text) => `<span class="fc-state ${cls}">${esc(text)}</span>`;
   const karaoke = (t) => !t ? chip('fc-off', 'Follow along') : t.error ? chip('fc-error', 'Timings refused') : t.served ? chip('fc-ok', 'Grade ' + t.grade) : chip('fc-empty', `Grade ${t.grade}, not shown`);
-  const link = (u, label) => (u ? `<div><a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(label)}</a></div><audio controls preload="none" src="${esc(u)}" style="width:220px;height:32px;margin-top:4px"></audio>` : '<span class="hint">none</span>');
+  const link = (u, label) => (u ? `<div><a href="${esc(u)}" data-inapp>${esc(label)}</a></div><audio controls preload="none" src="${esc(u)}" style="width:220px;height:32px;margin-top:4px"></audio>` : '<span class="hint">none</span>');
   const rows = d.days.map((x) => `<tr>
       <th scope="row">${esc(x.date)}${x.date === d.today ? ' <span class="hint">(today)</span>' : ''}</th>
       <td>${x.ang ? esc(x.ang) : '–'}${x.angCheck === 'differs' ? ' ' + chip('fc-error', 'SGPC shows another Ang') : x.angCheck === 'same' ? ' ' + chip('fc-ok', 'same on SGPC') : ''}</td>
@@ -2422,7 +2480,7 @@ async function showHukam() {
   const logRows = d.log.map((e) => `<tr><td class="hint">${esc(when(e.at))}</td><td>${esc(e.date)}</td><td>${esc(e.reason)}</td><td>${esc(e.banidb)}</td><td>${esc(e.sgpc)}${e.note ? `<div class="hint">${esc(e.note)}</div>` : ''}</td><td>${e.complete ? chip('fc-ok', 'complete') : chip('fc-empty', 'not complete')}</td></tr>`).join('');
   $('#main').innerHTML = `<div class="bar"><div><h1>Daily Hukamnama</h1><div class="sub">${d.featureOn ? '<b>On in the app</b>' : '<b>Off in the app</b> (nothing is fetched by the schedule while it is off; Refetch still works here)'} · runs at ${esc(d.slots.join(', '))} ${esc(d.timezone)} · next ${esc(d.nextRun.slot)} on ${esc(d.nextRun.date)} (${esc(when(d.nextRun.at))} here)</div></div></div>
     ${d.featureOn ? '' : `<div class="notice"><span aria-hidden="true">&#9679;</span><div><b>${esc(flagLabel('feat_daily_hukamnama'))}</b> is off. <a id="goSettings" tabindex="0">Open App settings</a></div></div>`}
-    <div class="notice" role="note"><span aria-hidden="true">!</span><div><b>Rights:</b> only the date, the Ang and the two audio links are read from <a href="${esc(d.sgpcPage)}" target="_blank" rel="noopener noreferrer">the SGPC page</a>; the text is from BaniDB. The app plays SGPC's own link and names SGPC (${esc(d.credit.audio)}). Audio is never downloaded, stored or proxied by this server. Permission from SGPC to link their audio is the owner's job.</div></div>
+    <div class="notice" role="note"><span aria-hidden="true">!</span><div><b>Rights:</b> only the date, the Ang and the two audio links are read from <a href="${esc(d.sgpcPage)}" data-inapp>the SGPC page</a>; the text is from BaniDB. The app plays SGPC's own link and names SGPC (${esc(d.credit.audio)}). Audio is never downloaded, stored or proxied by this server. Permission from SGPC to link their audio is the owner's job.</div></div>
     <div class="card section"><h2>Refetch a day</h2>
       <p class="hint">Asks BaniDB for that day's text again. SGPC is asked too only for today (${esc(d.today)}, IST), because its page shows only the current Hukamnama, and at most once a minute. Good values already saved are kept if an attempt fails.</p>
       <label for="hkDate">Date</label><div class="accentrow"><input id="hkDate" type="date" value="${esc(d.today)}" max="${esc(d.today)}"><button type="button" class="primary" id="hkGo">Refetch</button></div></div>
@@ -2451,7 +2509,7 @@ async function showNews() {
   current = '_news'; mark('_news');
   let v, cfg; try { [v, cfg] = await Promise.all([api('GET', '/admin/news'), api('GET', '/admin/config')]); } catch (e) { return toastErr(e); }
   const when = (s) => (s ? new Date(s).toLocaleString() : '·');
-  const link = (url, text) => `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(text)}</a>`;
+  const link = (url, text) => `<a href="${esc(url)}" data-inapp>${esc(text)}</a>`;
   const STATUS = { waiting: 'Waiting for a second paper', pending: 'Will send (Reject to stop it)', approved: 'Approved, will send', sending: 'Sending', sent: 'Sent', rejected: 'Rejected', held: 'Held (not sent)', expired: 'Expired' };
   const live = v.on ? (v.alertsOn ? 'News on in the app · alerts on' : 'News on in the app · alerts off') : 'News hidden in the app (switch off)';
   const missing = [!v.keySet && '<b>ASK_AI_KEY</b> (the model that picks alerts)', !v.delivery.expo && '<b>EXPO_ACCESS_TOKEN</b> (phones)', !v.delivery.web && '<b>VAPID_PUBLIC_KEY</b>, <b>VAPID_PRIVATE_KEY</b> and <b>VAPID_SUBJECT</b> (web; make them with <code>node backend/newspush.js keys</code>)'].filter(Boolean);
@@ -2479,7 +2537,27 @@ async function showNews() {
       <p class="hint">Checked and left out: ${v.notIncluded.map((x) => `${link(x.site, x.name)} (${esc(x.why)})`).join('; ')}.</p></div>
     <div class="card section"><h2>Audit log</h2>${v.audit.length ? `<div class="tablewrap"><table><thead><tr><th scope="col">When</th><th scope="col">Step</th><th scope="col">By</th><th scope="col">Headline</th><th scope="col">Reason</th></tr></thead><tbody>
       ${v.audit.map((e) => `<tr><td>${esc(when(e.at))}</td><td>${esc(e.action)}</td><td>${esc(e.by)}</td><td>${esc(e.title)}</td><td class="hint">${esc(e.reason)}</td></tr>`).join('')}</tbody></table></div>` : '<p class="hint">Nothing yet.</p>'}</div>
-    <div class="card section"><h2>Latest headlines</h2>${v.headlines.length ? `<ul>${v.headlines.map((h) => `<li>${link(h.link, h.title)} <span class="hint">${esc(h.sourceName)} · ${esc(when(h.published))} · ${esc(h.topic)}</span></li>`).join('')}</ul>` : '<p class="hint">No headlines yet. Switch News on, then Read the feeds now.</p>'}</div>`;
+    <div class="card section"><h2>Your own news</h2><p class="hint">Your own items show in the app's News list under the name Sangat Saathi, with the text you write here (a tap shows it in the app). The link is optional.</p>
+      <form id="nwOwnForm" class="grid" style="gap:8px">
+        <input type="hidden" id="nwOwnId">
+        <label for="nwOwnTitle">Headline</label><input id="nwOwnTitle" maxlength="300" required>
+        <label for="nwOwnText">The news, in a few lines</label><textarea id="nwOwnText" rows="4" maxlength="4000" required></textarea>
+        <label for="nwOwnLink">Link (optional, https://)</label><input id="nwOwnLink" type="url" maxlength="1000" placeholder="https://">
+        <label for="nwOwnTopic">Topic</label><select id="nwOwnTopic">${(v.topics || []).map((x) => `<option value="${esc(x.id)}">${esc(x.label)}</option>`).join('')}</select>
+        <div><button type="submit" class="primary" id="nwOwnSave">Add to News</button> <button type="button" id="nwOwnCancel" hidden>Cancel</button></div>
+      </form>
+      ${v.own.length ? `<div class="tablewrap"><table><thead><tr><th scope="col">Added</th><th scope="col">Headline</th><th scope="col">Actions</th></tr></thead><tbody>${v.own.map((o) => `<tr><td>${esc(when(o.published))}</td><td><b>${esc(o.title)}</b>${o.hidden ? ' <span class="hint">(hidden)</span>' : ''}<br><span class="hint">${esc(o.snippet)}</span></td>
+        <td style="white-space:nowrap"><button type="button" class="sm" data-own-edit="${esc(o.id)}">Edit</button> <button type="button" class="sm" data-hide="${esc(o.id)}" data-hidden="${o.hidden ? 1 : 0}">${o.hidden ? 'Show' : 'Hide'}</button> <button type="button" class="sm danger" data-own-del="${esc(o.id)}">Delete</button></td></tr>`).join('')}</tbody></table></div>` : '<p class="hint">None yet.</p>'}</div>
+    <div class="card section"><h2>Latest headlines</h2><p class="hint">Hide takes a headline out of the app at once; Show puts it back.</p>${v.headlines.length ? `<ul>${v.headlines.map((h) => `<li>${h.hidden ? '<s>' : ''}${link(h.link, h.title)}${h.hidden ? '</s> <b>hidden</b>' : ''} <span class="hint">${esc(h.sourceName)} · ${esc(when(h.published))} · ${esc(h.topic)}</span> <button type="button" class="sm" data-hide="${esc(h.id)}" data-hidden="${h.hidden ? 1 : 0}" aria-label="${h.hidden ? 'Show' : 'Hide'}: ${esc(h.title)}">${h.hidden ? 'Show' : 'Hide'}</button></li>`).join('')}</ul>` : '<p class="hint">No headlines yet. Switch News on, then Read the feeds now.</p>'}</div>
+    <div class="card section"><h2>Photo Gallery</h2><p class="hint">Shown in the app under News. Only you (the dashboard sign-in) can add photos. Add only photos you took, or that you have written permission to use, and say so in the credit: a photo cannot be added without it. JPEG, PNG or WebP, up to ${Math.round(v.galleryLimits.maxBytes / 1e6)} MB. Never use photos from the papers' stories.${v.on ? '' : ' The photos show here and in the app once News is switched on.'}</p>
+      <form id="nwPhForm" class="grid" style="gap:8px">
+        <label for="nwPhFile">Photo</label><input type="file" id="nwPhFile" accept="image/jpeg,image/png,image/webp" required>
+        <label for="nwPhCaption">Caption (optional)</label><input id="nwPhCaption" maxlength="300">
+        <label for="nwPhCredit">Credit or permission note (required)</label><input id="nwPhCredit" maxlength="400" required placeholder="For example: Photo by the owner, 2026; or: Used with written permission of ...">
+        <div><button type="submit" class="primary">Add photo</button></div>
+      </form>
+      ${v.gallery.length ? `<div style="display:flex;flex-wrap:wrap;gap:12px;margin-top:12px">${v.gallery.map((p) => `<figure style="margin:0;width:180px"><img src="${esc(p.src)}" alt="${esc(p.caption || 'Gallery photo')}" style="width:180px;height:120px;object-fit:cover;border-radius:8px;background:#eee"><figcaption class="hint">${esc(p.caption)}<br>Credit: ${esc(p.credit)}<br>${esc(when(p.added))}</figcaption>
+        <label class="hint" for="nwPhC-${esc(p.id)}">Credit</label><input id="nwPhC-${esc(p.id)}" data-ph-credit="${esc(p.id)}" value="${esc(p.credit)}" maxlength="400"> <button type="button" class="sm" data-ph-edit="${esc(p.id)}">Save credit</button> <button type="button" class="sm danger" data-ph-del="${esc(p.id)}">Delete</button></figure>`).join('')}</div>` : '<p class="hint">The gallery is empty.</p>'}</div>`;
   const setFlag = async (k, on) => {
     try { const fresh = await api('GET', '/admin/config'); await api('PUT', '/admin/config', { ...fresh, [k]: on ? 'on' : 'off' }); await afterSave('News settings'); } catch (e) { toastErr(e); }
     showNews();
@@ -2489,6 +2567,28 @@ async function showNews() {
   $('#nwPause').onchange = async (e) => { try { await api('PUT', '/admin/news/settings', { paused: e.target.checked }); toast(e.target.checked ? 'All alerts paused' : 'Alerts resumed'); } catch (err) { toastErr(err); } showNews(); };
   $$('#main [data-src]').forEach((el) => { el.onchange = async () => { try { await api('PUT', '/admin/news/settings', { sources: { [el.dataset.src]: el.checked } }); toast('Saved'); } catch (e) { toastErr(e); } showNews(); }; });
   $('#nwRefresh').onclick = showNews;
+  // Your own news, hiding headlines and the Photo Gallery (owner request v4, part 3d and 3e).
+  $$('#main [data-hide]').forEach((b) => { b.onclick = async () => { try { await api('PUT', `/admin/news/hide/${encodeURIComponent(b.dataset.hide)}`, { hidden: b.dataset.hidden !== '1' }); toast(b.dataset.hidden === '1' ? 'Shown in the app' : 'Hidden from the app'); } catch (e) { toastErr(e); } showNews(); }; });
+  const ownReset = () => { $('#nwOwnId').value = ''; $('#nwOwnForm').reset(); $('#nwOwnSave').textContent = 'Add to News'; $('#nwOwnCancel').hidden = true; };
+  $('#nwOwnCancel').onclick = ownReset;
+  $$('#main [data-own-edit]').forEach((b) => { b.onclick = () => { const o = v.own.find((x) => x.id === b.dataset.ownEdit); if (!o) return; $('#nwOwnId').value = o.id; $('#nwOwnTitle').value = o.title; $('#nwOwnText').value = o.text; $('#nwOwnLink').value = o.link; $('#nwOwnTopic').value = o.topic; $('#nwOwnSave').textContent = 'Save changes'; $('#nwOwnCancel').hidden = false; $('#nwOwnTitle').focus(); }; });
+  $('#nwOwnForm').onsubmit = async (e) => {
+    e.preventDefault();
+    const id = $('#nwOwnId').value, data = { title: $('#nwOwnTitle').value, text: $('#nwOwnText').value, link: $('#nwOwnLink').value, topic: $('#nwOwnTopic').value };
+    try { await api(id ? 'PUT' : 'POST', id ? `/admin/news/own/${encodeURIComponent(id)}` : '/admin/news/own', data); toast(id ? 'Saved' : 'Added to News'); showNews(); } catch (err) { toastErr(err); }
+  };
+  $$('#main [data-own-del]').forEach((b) => { b.onclick = async () => { if (!(await ask('Delete this item?', '<p>It is taken out of the app at once.</p>', 'Delete', true))) return; try { await api('DELETE', `/admin/news/own/${encodeURIComponent(b.dataset.ownDel)}`); toast('Deleted'); } catch (e) { toastErr(e); } showNews(); }; });
+  $('#nwPhForm').onsubmit = async (e) => {
+    e.preventDefault();
+    const file = $('#nwPhFile').files[0], credit = $('#nwPhCredit').value.trim();
+    if (!file) return toast('Choose a photo first');
+    if (!credit) { $('#nwPhCredit').focus(); return toast('Write the credit or permission note first'); }
+    if (file.size > v.galleryLimits.maxBytes) return toast(`The photo must be at most ${Math.round(v.galleryLimits.maxBytes / 1e6)} MB`);
+    const image = await new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = no; r.readAsDataURL(file); });
+    try { await api('POST', '/admin/news/gallery', { image, caption: $('#nwPhCaption').value, credit }); toast('Photo added'); showNews(); } catch (err) { toastErr(err); }
+  };
+  $$('#main [data-ph-edit]').forEach((b) => { b.onclick = async () => { const id = b.dataset.phEdit, credit = $(`#main [data-ph-credit="${id}"]`).value; try { await api('PUT', `/admin/news/gallery/${encodeURIComponent(id)}`, { credit }); toast('Saved'); } catch (e) { toastErr(e); } showNews(); }; });
+  $$('#main [data-ph-del]').forEach((b) => { b.onclick = async () => { if (!(await ask('Delete this photo?', '<p>It is taken out of the app and deleted from the server.</p>', 'Delete', true))) return; try { await api('DELETE', `/admin/news/gallery/${encodeURIComponent(b.dataset.phDel)}`); toast('Deleted'); } catch (e) { toastErr(e); } showNews(); }; });
   $('#nwFetch').onclick = async () => { $('#nwFetch').disabled = true; try { await api('POST', '/admin/news/fetch'); toast('Feeds read'); } catch (e) { toastErr(e); } showNews(); };
   $$('#main [data-act]').forEach((b) => {
     b.onclick = async () => {
@@ -2656,6 +2756,71 @@ async function importFile(file) {
   } catch (e) { toast('Import failed, nothing was changed: ' + esc(e.message), true); }
 }
 
+// ---------- Review queue (owner v5, part 2.1) ----------
+// Every new history and learning item that waits for the owner: counts per section, Approve, Hide and Approve all.
+// Only approved items of a section whose switch is on reach the public (backend/review.js).
+async function showReviewQueue() {
+  current = '_reviewq'; mark('_reviewq');
+  let q; try { q = await api('GET', '/admin/review-queue'); } catch (e) { return toastErr(e); }
+  const SW = { review: 'Preview build only', on: 'On for everyone', off: 'Off' };
+  const LBL = { 'needs review': 'Waiting', checked: 'Approved', hidden: 'Hidden' };
+  const row = (s, i) => `<tr><td><input type="checkbox" data-pick="${esc(s.collection)}" value="${esc(i.id)}" aria-label="Pick ${esc(i.title)}"></td>
+    <td>${esc(i.title || i.id)}${s.collection === 'videos_links' ? `<br><span class="hint">${esc(i.section)} · ${i.permission ? 'permission: ' + esc(i.licence) : '<b style="color:var(--danger)">no permission or licence note yet: cannot be approved</b>'}</span>` : (i.sources === false ? '<br><span class="hint" style="color:var(--danger)">no sources recorded</span>' : '')}</td>
+    <td><b>${esc(LBL[i.review] || i.review)}</b></td>
+    <td class="rq-acts"><button type="button" data-one="approve" data-col="${esc(s.collection)}" data-id="${esc(i.id)}" ${i.review === 'checked' || i.permission === false ? 'disabled' : ''}>Approve</button>
+      <button type="button" data-one="hide" data-col="${esc(s.collection)}" data-id="${esc(i.id)}" ${i.review === 'hidden' ? 'disabled' : ''}>Hide</button>
+      ${i.review !== 'needs review' ? `<button type="button" data-one="wait" data-col="${esc(s.collection)}" data-id="${esc(i.id)}">Back to waiting</button>` : ''}</td></tr>`;
+  const section = (s) => `<div class="card section"><div class="bar" style="margin:0 0 8px"><div><h2 style="margin:0">${esc(s.label)}</h2>
+      <div class="sub">${s.total} items · ${s.waiting} waiting · ${s.approved} approved · ${s.hidden} hidden · section switch: <b>${esc(SW[s.value] || s.value)}</b></div></div>
+      <div class="rq-acts"><label class="sr" for="sw-${esc(s.key)}">Switch for ${esc(s.label)}</label><select id="sw-${esc(s.key)}" data-flag="${esc(s.key)}" style="width:auto">${['review', 'on', 'off'].map((v) => `<option value="${v}" ${s.value === v ? 'selected' : ''}>${esc(SW[v])}</option>`).join('')}</select>
+      ${s.waiting ? `<button type="button" class="primary" data-all="${esc(s.collection)}">Approve all ${s.waiting} waiting</button>` : ''}
+      ${s.collection ? `<button type="button" data-picked="approve" data-col="${esc(s.collection)}">Approve picked</button><button type="button" data-picked="hide" data-col="${esc(s.collection)}">Hide picked</button>` : ""}</div></div>
+    ${s.items.length ? `<div class="tablewrap"><table><thead><tr><th scope="col"><span class="sr">Pick</span></th><th scope="col">Item</th><th scope="col">Review</th><th scope="col"><span class="sr">Actions</span></th></tr></thead><tbody>${s.items.map((i) => row(s, i)).join('')}</tbody></table></div>` : '<p class="hint">Nothing in this section yet.</p>'}</div>`;
+  $('#main').innerHTML = `<div class="bar"><div><h1>Review queue</h1><div class="sub">${q.total} new items · <b>${q.waiting} waiting</b> · ${q.approved} approved · ${q.hidden} hidden. The public sees an item only when it is approved and its section is switched on for everyone.${q.reviewServer ? ' This server is the preview build: it shows waiting items too.' : ''}</div></div></div>
+    ${q.sections.map(section).join('')}`;
+  const act = async (collection, ids, action) => {
+    try {
+      const r = await api('POST', '/admin/review-queue', { collection, ids, action });
+      toast(`${r.changed} changed${r.refused && r.refused.length ? ` · ${r.refused.length} not approved: no permission or licence note` : ''}`, !!(r.refused && r.refused.length));
+      showReviewQueue();
+    } catch (e) { toastErr(e); }
+  };
+  $$('[data-one]').forEach((b) => { b.onclick = () => act(b.dataset.col, [b.dataset.id], b.dataset.one); });
+  $$('[data-all]').forEach((b) => { b.onclick = async () => {
+    if (!(await ask('Approve all waiting items?', '<p>Every waiting item in this section becomes approved. The public sees them once the section is switched on for everyone. Items without a permission note are left waiting.</p>', 'Approve all'))) return;
+    act(b.dataset.all, 'all', 'approve');
+  }; });
+  $$('[data-picked]').forEach((b) => { b.onclick = () => {
+    const ids = $$(`[data-pick="${b.dataset.col}"]:checked`).map((c) => c.value);
+    if (!ids.length) return toast('Pick one or more items first', true);
+    act(b.dataset.col, ids, b.dataset.picked);
+  }; });
+  $$('[data-flag]').forEach((s) => { s.onchange = async () => {
+    try { await api('POST', '/admin/review-queue', { flag: s.dataset.flag, value: s.value }); toast('Switch saved'); showReviewQueue(); } catch (e) { toastErr(e); }
+  }; });
+}
+
+// ---------- Cannot play inside (owner v5, part 1.4) ----------
+// Every media source the app cannot play inside itself, with the reason. None of them is ever opened outside the app.
+async function showCannotPlay() {
+  current = '_cannotplay'; mark('_cannotplay');
+  let d; try { d = await api('GET', '/admin/cannot-play'); } catch (e) { return toastErr(e); }
+  const lists = [...new Set(d.items.map((i) => i.listLabel))];
+  const counts = {}; for (const i of d.items) counts[i.listLabel] = (counts[i.listLabel] || 0) + 1;
+  const where = (i) => [i.hiddenFromApp ? 'hidden in the app' : '', i.hiddenOnWeb ? 'hidden on the website' : '', i.shownAs ? 'shown as: ' + i.shownAs : ''].filter(Boolean).join(' · ');
+  $('#main').innerHTML = `<div class="bar"><div><h1>Cannot play inside</h1><div class="sub">${d.items.length} sources cannot play inside the app or website. They are never opened outside it: hidden, or shown as a page to read. Fix a row in its own list (an https stream, or an allowed player) and it leaves this report.</div></div>
+      <div><label class="sr" for="cpList">List</label><select id="cpList" style="width:auto"><option value="">All lists</option>${lists.map((l) => `<option>${esc(l)}</option>`).join('')}</select></div></div>
+    <div class="card section"><div class="sub">${Object.entries(counts).map(([k, n]) => `${esc(k)}: <b>${n}</b>`).join(' · ')}</div></div>
+    <div class="card"><div class="tablewrap"><table><thead><tr><th scope="col">List</th><th scope="col">Source</th><th scope="col">Reason</th><th scope="col">What the app does</th></tr></thead><tbody id="cpBody"></tbody></table></div></div>`;
+  const draw = () => {
+    const f = $('#cpList').value;
+    const rows = d.items.filter((i) => !f || i.listLabel === f);
+    $('#cpBody').innerHTML = rows.slice(0, 500).map((i) => `<tr><td>${esc(i.listLabel)}</td><td><b>${esc(i.title)}</b><br><span class="hint">${esc(i.host)}</span></td><td>${esc(i.reason)}</td><td class="hint">${esc(where(i))}</td></tr>`).join('')
+      + (rows.length > 500 ? `<tr><td colspan="4" class="hint">${rows.length - 500} more: pick one list above.</td></tr>` : '');
+  };
+  $('#cpList').onchange = draw; draw();
+}
+
 // ---------- Audio clean (feat_audio_clean): A and B review of the PC tool's cleaned copies ----------
 // The cleaning is done on the PC by scripts/audio-clean/audio-clean.cjs, never by this server. This page opens the two
 // folders from this PC in the browser and plays them from local blob: addresses: no file, file name or decision is
@@ -2785,6 +2950,8 @@ $('#navFeedback').onclick = () => go(showFeedback);
 $('#navAsk').onclick = () => go(showAsk);
 $('#navHukam').onclick = () => go(showHukam);
 $('#navNews').onclick = () => go(showNews);
+$('#navReviewQ').onclick = () => go(showReviewQueue);
+$('#navCannotPlay').onclick = () => go(showCannotPlay);
 $('#navAudioClean').onclick = () => go(showAudioClean);
 $('#navExport').onclick = exportAll;
 $('#navImport').onclick = () => { $('#importFile').value = ''; $('#importFile').click(); };

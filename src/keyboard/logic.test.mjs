@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import * as K from './logic.ts';
 import { buildIndex, fold, keyOf, searchIndex } from '../search/logic.ts';
 
@@ -10,7 +11,8 @@ let passed = 0;
 function test(name, fn) {
   try { fn(); passed++; } catch (e) { console.error(`FAIL ${name}\n`, e); process.exitCode = 1; }
 }
-const ROOT = new URL('../..', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1');
+// fileURLToPath decodes %20 and the drive letter, so a repo folder with a space in its name works.
+const ROOT = fileURLToPath(new URL('../..', import.meta.url));
 const read = (p) => readFileSync(join(ROOT, p), 'utf8');
 const all = (lang) => K.PAGES.flatMap((p) => K.LAYOUTS[lang][p].flat());
 const type = (keys, opts, st = K.state('')) => keys.reduce((s, k) => K.typeKey(s, k, opts), st);

@@ -55,7 +55,9 @@ export const TEXT = {
   listen: { pa: 'ਸੁਣੋ', en: 'Listen', hi: 'सुनें' },
   listenTitle: { pa: 'ਪਾਠ ਸੁਣੋ', en: 'Listen to the paath', hi: 'पाठ सुनें' },
   opensOfficial: { pa: 'ਅਧਿਕਾਰਤ ਪਲੇਅਰ ਵਿੱਚ ਖੁੱਲ੍ਹਦਾ ਹੈ', en: 'Opens in the official player', hi: 'आधिकारिक प्लेयर में खुलता है' },
-  noAudio: { pa: 'ਇਸ ਬਾਣੀ ਲਈ ਅਜੇ ਕੋਈ ਰਿਕਾਰਡਿੰਗ ਨਹੀਂ। ਨਾਲ ਪੜ੍ਹੋ ਵਰਤੋ।', en: 'No recording for this bani yet. Use Follow along.', hi: 'इस बाणी की अभी कोई रिकॉर्डिंग नहीं। साथ पढ़ें का उपयोग करें।' },
+  // Only the official list is empty here: the reader may still list Library recordings of the same bani (journey
+  // check C-1, 30 Nov 2026: Japji Sahib said "no recording" above 10 playable ones).
+  noAudio: { pa: 'ਇਸ ਬਾਣੀ ਦੀ ਅਜੇ ਕੋਈ ਅਧਿਕਾਰਤ ਰਿਕਾਰਡਿੰਗ ਨਹੀਂ। ਲਾਇਬ੍ਰੇਰੀ ਦੀਆਂ ਰਿਕਾਰਡਿੰਗਾਂ, ਜੇ ਹਨ, ਪਾਠ ਦੇ ਨਾਲ ਦਿੱਤੀਆਂ ਹਨ।', en: 'No official recording of this bani to open yet. Library recordings, if there are any, are listed with the text.', hi: 'इस बाणी की अभी कोई आधिकारिक रिकॉर्डिंग नहीं। लाइब्रेरी की रिकॉर्डिंग, अगर हैं, पाठ के साथ दी गई हैं।' },
   follow: { pa: 'ਨਾਲ ਪੜ੍ਹੋ', en: 'Follow along', hi: 'साथ पढ़ें' },
   start: { pa: 'ਸ਼ੁਰੂ', en: 'Start', hi: 'शुरू' },
   pause: { pa: 'ਰੋਕੋ', en: 'Pause', hi: 'रोकें' },

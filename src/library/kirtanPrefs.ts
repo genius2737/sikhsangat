@@ -4,6 +4,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useEffect, useState } from 'react';
 import { DEFAULT_KIRTAN_PREFS, cleanKirtanPrefs, type KirtanPrefs } from './kirtansync';
+import { DEFAULT_TEXT_PREFS, cleanTextPrefs, type TextPrefs } from './kirtanText';
 
 const KEY = 'sangat.kirtanLines.v1';
 let state: KirtanPrefs = { ...DEFAULT_KIRTAN_PREFS };
@@ -19,6 +20,31 @@ export function setKirtanPrefs(change: Partial<KirtanPrefs>) {
   state = cleanKirtanPrefs({ ...state, ...change });
   listeners.forEach((l) => l());
   AsyncStorage.setItem(KEY, JSON.stringify(state)).catch(() => {});
+}
+
+// Reading scripts and meanings (src/library/kirtanText.ts), a second small store of the same kind. The same choice is
+// used by every kirtan karaoke view, and changing it never touches the player, so the position and the lit line stay.
+const TEXT_KEY = 'sangat.kirtanText.v1';
+let text: TextPrefs = { ...DEFAULT_TEXT_PREFS, scripts: [...DEFAULT_TEXT_PREFS.scripts] };
+const textListeners = new Set<() => void>();
+let textLoaded = false;
+export function setTextPrefs(next: TextPrefs) {
+  text = cleanTextPrefs(next);
+  textListeners.forEach((l) => l());
+  AsyncStorage.setItem(TEXT_KEY, JSON.stringify(text)).catch(() => {});
+}
+export function useTextPrefs(): TextPrefs {
+  const [, tick] = useState(0);
+  useEffect(() => {
+    if (!textLoaded) {
+      textLoaded = true;
+      AsyncStorage.getItem(TEXT_KEY).then((raw) => { if (raw) { text = cleanTextPrefs(raw); textListeners.forEach((l) => l()); } }).catch(() => {});
+    }
+    const l = () => tick((n) => n + 1);
+    textListeners.add(l);
+    return () => { textListeners.delete(l); };
+  }, []);
+  return text;
 }
 
 export function useKirtanPrefs(): KirtanPrefs {

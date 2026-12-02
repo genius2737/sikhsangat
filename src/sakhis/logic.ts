@@ -1,6 +1,9 @@
 // Pure helpers for the Sakhis screens and the Story of the day card. No React Native imports, so Node can test them.
 
-export type Sakhi = { id: string; title: string; guru: string; summary: string; body: string; lesson: string };
+// extra: the Punjabi and Hindi text and the sources (owner request v4); the server sends them only while
+// feat_sakhis_more shows them (backend/review.js). src/review/logic.ts sakhiIn picks the language.
+export type Sakhi = { id: string; title: string; guru: string; summary: string; body: string; lesson: string; extra?: Record<string, string> };
+const EXTRA = ['titlePa', 'summaryPa', 'bodyPa', 'lessonPa', 'titleHi', 'summaryHi', 'bodyHi', 'lessonHi', 'sources'];
 
 export const ALL = 'All';
 export const favKey = (id: string) => `sakhi:${id}`;
@@ -15,7 +18,9 @@ export function toSakhis(rows: unknown): Sakhi[] {
   for (const r of rows) {
     if (!r || typeof r !== 'object') continue;
     const o = r as Record<string, unknown>;
-    const s = { id: str(o.id), title: str(o.title), guru: str(o.guru), summary: str(o.summary), body: str(o.body), lesson: str(o.lesson) };
+    const s: Sakhi = { id: str(o.id), title: str(o.title), guru: str(o.guru), summary: str(o.summary), body: str(o.body), lesson: str(o.lesson) };
+    const extra = Object.fromEntries(EXTRA.filter((k) => str(o[k])).map((k) => [k, str(o[k])]));
+    if (Object.keys(extra).length) s.extra = extra;
     if (!s.id || !s.title || !s.body || seen.has(s.id)) continue;
     seen.add(s.id);
     out.push(s);
@@ -34,7 +39,7 @@ export function filterSakhis(list: Sakhi[], query: string, person: string = ALL)
   return list.filter((s) => {
     if (person !== ALL && s.guru !== person) return false;
     if (!words.length) return true;
-    const hay = [s.title, s.guru, s.summary, s.lesson, s.body].join(' ').toLowerCase();
+    const hay = [s.title, s.guru, s.summary, s.lesson, s.body, ...Object.values(s.extra ?? {})].join(' ').toLowerCase();
     return words.every((w) => hay.includes(w));
   });
 }

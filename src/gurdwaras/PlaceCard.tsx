@@ -1,9 +1,10 @@
 import React from 'react';
-import { Linking, Pressable, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Card, IconName, MIN_TOUCH, radius, type, typo, useTheme } from '@/ui';
 import { Place, formatKm } from './logic';
-import { openDirections, sharePlace } from './hooks';
+import { openMap, sharePlace } from './hooks';
+import { openLink } from '@/links/open';
 
 function Action({ icon, label, onPress, a11y }: { icon: IconName; label: string; onPress: () => void; a11y: string }) {
   const t = useTheme();
@@ -33,7 +34,7 @@ export function PlaceCard({ p }: { p: Place }) {
       </View>
       {p.address ? <Text style={[type.small, { color: t.sub, marginTop: 4 }]}>{p.address}</Text> : null}
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 12 }}>
-        <Action icon="navigate" label="Directions" a11y={`Directions to ${p.name}`} onPress={() => openDirections(p)} />
+        <Action icon="map-outline" label="Map" a11y={`${p.name} on the map, inside the app`} onPress={() => openMap(p)} />
         <Action icon="share-outline" label="Share" a11y={`Share ${p.name}`} onPress={() => sharePlace(p)} />
       </View>
     </Card>
@@ -44,7 +45,7 @@ export function OsmCredit() {
   const t = useTheme();
   return (
     <Pressable
-      onPress={() => Linking.openURL('https://www.openstreetmap.org/copyright').catch(() => {})}
+      onPress={() => openLink('https://www.openstreetmap.org/copyright', { source: 'OpenStreetMap' })}
       accessibilityRole="link"
       style={{ minHeight: MIN_TOUCH, justifyContent: 'center' }}
     >

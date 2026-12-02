@@ -48,9 +48,13 @@ function renderPage(html, { ack }) {
   return out;
 }
 
+const media = require('./mediaresolve');
 const PAGE_HEADERS = {
   'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff',
   'Referrer-Policy': 'no-referrer',
+  // Frames only from the four allowed official players, media from https or our own blob:/data: (owner v5, part 1.3;
+  // the lists are in backend/mediaresolve.js). The TV page itself frames nothing and plays only sound it makes.
+  'Content-Security-Policy': `${media.CSP_FRAME_SRC}; ${media.CSP_MEDIA_SRC}; frame-ancestors 'self'`,
 };
 
 function create({ dir }) {

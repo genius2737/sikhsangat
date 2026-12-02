@@ -4,19 +4,25 @@
 import React, { useEffect, useMemo, useRef } from 'react';
 import { View } from 'react-native';
 import { playerHtml, readMessage, TEXT, type PlayerReport } from './logic';
+import { FRAME_REFERRER, FRAME_SANDBOX } from '@/links/embed';
 
-export default function AmritvelaPlayer({ onReport }: { onReport: (r: PlayerReport) => void }) {
+export default function AmritvelaPlayer({ onReport, volume = 100 }: { volume?: number; onReport: (r: PlayerReport) => void }) {
   const ref = useRef<HTMLIFrameElement | null>(null);
   const html = useMemo(playerHtml, []);
   const report = useRef(onReport);
   report.current = onReport;
+  // The app's Volume (0-100), passed to YouTube's own setVolume by our page.
+  const vol = useRef(volume);
+  vol.current = volume;
+  const sendVol = () => { try { ref.current?.contentWindow?.postMessage({ ssVolume: vol.current }, '*'); } catch {} };
+  useEffect(sendVol, [volume]);
 
   useEffect(() => {
     const listen = (e: MessageEvent) => {
       // Only our own player frame counts.
       if (!ref.current || e.source !== ref.current.contentWindow) return;
       const r = readMessage(e.data);
-      if (r) report.current(r);
+      if (r) { sendVol(); report.current(r); }
     };
     window.addEventListener('message', listen);
     return () => window.removeEventListener('message', listen);
@@ -27,10 +33,13 @@ export default function AmritvelaPlayer({ onReport }: { onReport: (r: PlayerRepo
       {React.createElement('iframe', {
         ref,
         srcDoc: html,
+        onLoad: sendVol,
         title: `${TEXT.title}: YouTube video player`,
         allow: 'encrypted-media; picture-in-picture; fullscreen',
         allowFullScreen: true,
-        referrerPolicy: 'strict-origin-when-cross-origin',
+        referrerPolicy: FRAME_REFERRER,
+        // No allow-popups, no allow-top-navigation (owner v5, part 1.3; FRAME_SANDBOX in backend/mediaresolve.js).
+        sandbox: FRAME_SANDBOX,
         style: { border: 0, width: '100%', height: '100%', display: 'block' },
       })}
     </View>

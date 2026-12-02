@@ -10,7 +10,7 @@ type Strings = {
   language: string; search: string; searchHelp: string; searchShort: string; searching: string; noHits: string; results: (n: number) => string;
   more: string; retry: string; all: string; keertanSearch: string;
   sggs: string; sggsDetail: string; dasam: string; dasamDetail: string; chandi: string; chandiDetail: string; banis: string; banisDetail: (n: number) => string;
-  bhaiGurdas: string; bhaiGurdasSingh: string; nandLal: string; keertan: string; rehit: string; rehitDetail: string; maryadas: string;
+  bhaiGurdas: string; bhaiGurdasSingh: string; bhaiGurdasDetail: string; bhaiGurdasSinghDetail: string; nandLal: string; keertan: string; rehit: string; rehitDetail: string; maryadas: string;
   vaarN: (n: number) => string; opening: string; pageN: (n: number) => string; sectionN: (n: number) => string; goPage: string; pagePlaceholder: (a: number, b: number) => string; badPage: (a: number, b: number) => string;
   starts: string; continueAt: (s: string) => string; begin: string; prev: string; next: string; sections: string; version: string;
   lengths: Record<'s' | 'm' | 't' | 'xt', string>;
@@ -40,7 +40,10 @@ export const S: Record<Lang, Strings> = {
     dasam: 'Dasam Bani', dasamDetail: 'BaniDB source D: pages 1 to 1428, and its banis',
     chandi: 'Chandi di Vaar', chandiDetail: 'Also called Vaar Sri Bhagauti Ji Ki',
     banis: 'Banis', banisDetail: (n) => `${n} banis from BaniDB, in folders`,
-    bhaiGurdas: 'Bhai Gurdas Ji Vaaran', bhaiGurdasSingh: 'Bhai Gurdas Singh Ji Vaaran', nandLal: 'Bhai Nand Lal Ji Vaaran', keertan: 'Amrit Keertan',
+    bhaiGurdas: 'Bhai Gurdas Ji Vaaran', bhaiGurdasSingh: 'Bhai Gurdas Singh Ji Vaaran',
+    // Two different works by two different writers (docs/COMPLETION-STATUS.md, I-01), said under each name.
+    bhaiGurdasDetail: 'BaniDB source B: the 40 Vaaran of Bhai Gurdas Ji', bhaiGurdasSinghDetail: 'BaniDB source S: a different work, by Bhai Gurdas Singh Ji',
+    nandLal: 'Bhai Nand Lal Ji Vaaran', keertan: 'Amrit Keertan',
     rehit: 'Rehitnamas and other Panthic writings', rehitDetail: 'BaniDB source R, and the Rehat Maryada texts BaniDB serves', maryadas: 'Rehat Maryada texts',
     vaarN: (n) => `Vaar ${n}`, opening: 'Opening lines', pageN: (n) => `Page ${n}`, sectionN: (n) => `Section ${n}`,
     goPage: 'Go', pagePlaceholder: (a, b) => `Page, ${a} to ${b}`, badPage: (a, b) => `Type a number from ${a} to ${b}.`,
@@ -78,7 +81,9 @@ export const S: Record<Lang, Strings> = {
     dasam: 'ਦਸਮ ਬਾਣੀ', dasamDetail: 'BaniDB ਸਰੋਤ D: ਪੰਨੇ 1 ਤੋਂ 1428, ਅਤੇ ਇਸ ਦੀਆਂ ਬਾਣੀਆਂ',
     chandi: 'ਚੰਡੀ ਦੀ ਵਾਰ', chandiDetail: 'ਵਾਰ ਸ੍ਰੀ ਭਗਉਤੀ ਜੀ ਕੀ ਵੀ ਕਹਿੰਦੇ ਹਨ',
     banis: 'ਬਾਣੀਆਂ', banisDetail: (n) => `BaniDB ਦੀਆਂ ${n} ਬਾਣੀਆਂ, ਫੋਲਡਰਾਂ ਵਿੱਚ`,
-    bhaiGurdas: 'ਭਾਈ ਗੁਰਦਾਸ ਜੀ ਵਾਰਾਂ', bhaiGurdasSingh: 'ਭਾਈ ਗੁਰਦਾਸ ਸਿੰਘ ਜੀ ਵਾਰਾਂ', nandLal: 'ਭਾਈ ਨੰਦ ਲਾਲ ਜੀ ਵਾਰਾਂ', keertan: 'ਅੰਮ੍ਰਿਤ ਕੀਰਤਨ',
+    bhaiGurdas: 'ਭਾਈ ਗੁਰਦਾਸ ਜੀ ਵਾਰਾਂ', bhaiGurdasSingh: 'ਭਾਈ ਗੁਰਦਾਸ ਸਿੰਘ ਜੀ ਵਾਰਾਂ',
+    bhaiGurdasDetail: 'BaniDB ਸਰੋਤ B: ਭਾਈ ਗੁਰਦਾਸ ਜੀ ਦੀਆਂ 40 ਵਾਰਾਂ', bhaiGurdasSinghDetail: 'BaniDB ਸਰੋਤ S: ਵੱਖਰੀ ਰਚਨਾ, ਭਾਈ ਗੁਰਦਾਸ ਸਿੰਘ ਜੀ ਦੀ',
+    nandLal: 'ਭਾਈ ਨੰਦ ਲਾਲ ਜੀ ਵਾਰਾਂ', keertan: 'ਅੰਮ੍ਰਿਤ ਕੀਰਤਨ',
     rehit: 'ਰਹਿਤਨਾਮੇ ਅਤੇ ਹੋਰ ਪੰਥਕ ਲਿਖਤਾਂ', rehitDetail: 'BaniDB ਸਰੋਤ R, ਅਤੇ BaniDB ਦੇ ਰਹਿਤ ਮਰਯਾਦਾ ਪਾਠ', maryadas: 'ਰਹਿਤ ਮਰਯਾਦਾ ਪਾਠ',
     vaarN: (n) => `ਵਾਰ ${n}`, opening: 'ਆਰੰਭਕ ਪੰਕਤੀਆਂ', pageN: (n) => `ਪੰਨਾ ${n}`, sectionN: (n) => `ਭਾਗ ${n}`,
     goPage: 'ਜਾਓ', pagePlaceholder: (a, b) => `ਪੰਨਾ, ${a} ਤੋਂ ${b}`, badPage: (a, b) => `${a} ਤੋਂ ${b} ਤੱਕ ਨੰਬਰ ਲਿਖੋ।`,
@@ -116,7 +121,9 @@ export const S: Record<Lang, Strings> = {
     dasam: 'दसम बाणी', dasamDetail: 'BaniDB स्रोत D: पृष्ठ 1 से 1428, और इसकी बाणियाँ',
     chandi: 'चंडी दी वार', chandiDetail: 'वार श्री भगउती जी की भी कहते हैं',
     banis: 'बाणियाँ', banisDetail: (n) => `BaniDB की ${n} बाणियाँ, फ़ोल्डरों में`,
-    bhaiGurdas: 'भाई गुरदास जी वारां', bhaiGurdasSingh: 'भाई गुरदास सिंह जी वारां', nandLal: 'भाई नंद लाल जी वारां', keertan: 'अमृत कीर्तन',
+    bhaiGurdas: 'भाई गुरदास जी वारां', bhaiGurdasSingh: 'भाई गुरदास सिंह जी वारां',
+    bhaiGurdasDetail: 'BaniDB स्रोत B: भाई गुरदास जी की 40 वारां', bhaiGurdasSinghDetail: 'BaniDB स्रोत S: अलग रचना, भाई गुरदास सिंह जी की',
+    nandLal: 'भाई नंद लाल जी वारां', keertan: 'अमृत कीर्तन',
     rehit: 'रहितनामे और अन्य पंथक लिखतें', rehitDetail: 'BaniDB स्रोत R, और BaniDB के रहित मर्यादा पाठ', maryadas: 'रहित मर्यादा पाठ',
     vaarN: (n) => `वार ${n}`, opening: 'आरंभिक पंक्तियाँ', pageN: (n) => `पृष्ठ ${n}`, sectionN: (n) => `भाग ${n}`,
     goPage: 'जाएँ', pagePlaceholder: (a, b) => `पृष्ठ, ${a} से ${b}`, badPage: (a, b) => `${a} से ${b} तक संख्या लिखें।`,

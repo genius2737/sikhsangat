@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { Linking, Pressable, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 import { TextBox } from '@/keyboard/Keyboard';
 import { router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
@@ -10,6 +10,7 @@ import { useKirtanLang, useKirtanLibrary } from './hooks';
 import { OfficialLinks } from '@/officiallinks/OfficialLinks';
 import { TEXT as LINKS } from '@/officiallinks/logic';
 import { KARAOKE_ROUTE, LANGS, RAGA_BY_ID, UNKNOWN, angRange, buttonLabel, entryDetail, hasKaraoke, ragaGroups, ragaName, ragiName, t as words, tapAction, toPlayerItem, type KirtanEntry, type Lang } from './logic';
+import { openLink } from '@/links/open';
 
 type Mode = 'raga' | 'ragi' | 'source' | 'all';
 
@@ -26,7 +27,7 @@ type Mode = 'raga' | 'ragi' | 'source' | 'all';
 export function KirtanLibraryView({ embedded = false, langState }: { embedded?: boolean; langState?: [Lang, (l: Lang) => void] }) {
   const th = useTheme();
   const { on } = useContent();
-  const { item: current, play, toggle } = useListen();
+  const { item: current, play, playList, toggle } = useListen();
   const own = useKirtanLang();
   const [lang, setLang] = langState ?? own;
   const L = words(lang);
@@ -46,21 +47,30 @@ export function KirtanLibraryView({ embedded = false, langState }: { embedded?: 
   // The Listen tab shows the first ten recordings (Portals left out: they have their own section) before the browse.
   const first = useMemo(() => (embedded && page ? page.items.filter((e) => e.from === 'library').slice(0, 10) : []), [embedded, page]);
 
+  // The queue for a tap: every playable recording of the list loaded on this screen (the list the row is in), so the
+  // player plays on to another Shabad when one ends (shuffle by default for kirtan, src/listen/queue.ts).
+  const startIn = (e: KirtanEntry) => {
+    const src = items.some((x) => x.id === e.id) ? items : first;
+    const playable = src.filter((x) => tapAction(x) === 'play');
+    const at = playable.findIndex((x) => x.id === e.id);
+    if (at < 0) { play(toPlayerItem(e)); return; }
+    playList(playable.map(toPlayerItem), at, { collection: 'kirtan' });
+  };
   const tap = async (e: KirtanEntry) => {
     setFailed('');
     if (tapAction(e) === 'play') {
       const it = toPlayerItem(e);
-      if (current && current.key === it.key) toggle(); else play(it);
+      if (current && current.key === it.key) toggle(); else startIn(e);
       return;
     }
-    try { await Linking.openURL(e.url); } catch { setFailed(`${L.error} ${e.url}`); }
+    if (!openLink(e.url, { title: e.title })) setFailed(`${L.error} ${e.url}`);
   };
   // Karaoke: start the track (unless it is already the one playing) and open the karaoke screen (the player card with
   // the lines lit in time).
   const sing = (e: KirtanEntry) => {
     setFailed('');
     const it = toPlayerItem(e);
-    if (!current || current.key !== it.key) play(it);
+    if (!current || current.key !== it.key) startIn(e);
     router.navigate(KARAOKE_ROUTE);
   };
   const back = () => { setRaga(''); setRagi(''); setSource(''); setKaraoke(false); if (mode === 'all') setMode('raga'); };

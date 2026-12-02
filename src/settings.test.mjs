@@ -103,7 +103,9 @@ test('a bad version keeps the bundled version', () => {
 // Source checks for the audit's layout and accessibility rules (M9, M10).
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
-const ROOT = new URL('..', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1');
+import { fileURLToPath } from 'node:url';
+// fileURLToPath decodes %20 and the drive letter, so a repo folder with a space in its name works.
+const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const tsxFiles = (dir) => readdirSync(join(ROOT, dir)).flatMap((f) => {
   const p = join(dir, f);
   return statSync(join(ROOT, p)).isDirectory() ? tsxFiles(p) : p.endsWith('.tsx') ? [p] : [];

@@ -1,11 +1,11 @@
 import React, { useState } from 'react';
-import { Linking, Modal, Pressable, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 import { router, Stack } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
-import { Button, Card, fonts, IconChip, ListGroup, P, Screen, SectionTitle, type, useTheme } from '@/ui';
+import { Card, fonts, IconChip, ListGroup, P, Screen, SectionTitle, type, useTheme } from '@/ui';
 import { useContent } from '@/content';
 import { RADIO_GROUP, SCREEN_HREF } from '@/amritvela/logic';
-import { creditText, failedText, openRow, rowAction, stationGroups, stationItem, TEXT, type AmritvelaParts, type RadioRow } from '@/radio/logic';
+import { creditText, rowAction, stationGroups, stationItem, TEXT, type AmritvelaParts, type RadioRow } from '@/radio/logic';
 import { useListen } from '@/listen/PlayerProvider';
 import { useRadioRows } from '@/listen/hooks';
 import NowPlaying from '@/listen/NowPlaying';
@@ -15,28 +15,19 @@ import { phaseLabel } from '@/listen/logic';
 // The Amritvela row reuses the group and screen address from src/amritvela/logic.ts.
 const AMRITVELA: AmritvelaParts = { group: RADIO_GROUP, href: SCREEN_HREF };
 
-// Radio: plain station names from the dashboard (built-in names while it has none). A station with an official https
-// stream plays in the app's shared player bar (it keeps playing on other screens); one with an official embed player
-// shows that player; any other tap shows a short note, then opens the station's own page. The Amritvela tap opens the
-// in-app Amritvela screen. Nothing plays until the person taps, and nothing is downloaded or stored here.
+// Radio: plain station names from the dashboard. Only stations that play inside the app are listed (owner, 30 Nov
+// 2026): one with an official https stream plays in the app's shared player bar (it keeps playing on other screens);
+// one with an official embed player (a station's own, or YouTube's for a channel's live stream) shows that player. The
+// Amritvela tap opens the in-app Amritvela screen. Nothing opens a website or another app, nothing plays until the
+// person taps, and nothing is downloaded or stored here. docs/RADIO.md lists what plays and what does not.
 export default function Radio() {
   const t = useTheme();
   const { on } = useContent();
   const radioRows = useRadioRows();
-  const [asking, setAsking] = useState<RadioRow | null>(null);
-  const [failed, setFailed] = useState<string | null>(null);
   const [embedFor, setEmbedFor] = useState<EmbedStation | null>(null);
   const { item: current, phase, play, toggle, pause } = useListen();
   if (!on('radio')) return <Screen><Stack.Screen options={{ title: TEXT.title }} /><Card><P>{TEXT.off}</P></Card></Screen>;
 
-  const go = async () => {
-    const row = asking;
-    setAsking(null);
-    if (!row) return;
-    setFailed(null);
-    const opened = await openRow(row, (url) => Linking.openURL(url));
-    if (!opened) setFailed(failedText(row));
-  };
 
   const station = (row: RadioRow) => {
     const it = stationItem(row);
@@ -48,13 +39,11 @@ export default function Radio() {
     <Pressable
       key={row.id}
       onPress={() => {
-        setFailed(null);
         const act = rowAction(row, AMRITVELA);
         if ('screen' in act) router.push(act.screen as never);
         else if ('play' in act) { setEmbedFor(null); if (current?.key === act.play.key) toggle(); else play(act.play); }
         // The station's own player in a frame: the player bar pauses, so two sounds never play at once.
         else if ('embed' in act) { pause(); setEmbedFor({ list: 'radio', id: row.id, title: row.label, credit: row.credit || '', embed: act.embed, url: row.url || '' }); }
-        else setAsking(row);
       }}
       accessibilityRole="button"
       accessibilityLabel={row.accessibilityLabel}
@@ -84,11 +73,6 @@ export default function Radio() {
           <P style={{ flex: 1 }}>{TEXT.intro}</P>
         </View>
       </Card>
-      {failed ? (
-        <Card tone="sand" style={{ marginTop: 12 }}>
-          <Text accessibilityLiveRegion="polite" style={[type.body, { color: t.ink }]}>{failed}</Text>
-        </Card>
-      ) : null}
       {groups.map((g) => (
         <View key={g.id}>
           <SectionTitle title={g.title} />
@@ -98,16 +82,6 @@ export default function Radio() {
       <Card tone="mint" style={{ marginTop: 16 }}>
         <P muted>{creditText(groups)}</P>
       </Card>
-      <Modal visible={!!asking} transparent animationType="fade" onRequestClose={() => setAsking(null)}>
-        <View style={{ flex: 1, backgroundColor: 'rgba(12,23,24,0.55)', justifyContent: 'center', padding: 20 }}>
-          <View accessibilityViewIsModal style={{ backgroundColor: t.card, borderRadius: 24, padding: 22, gap: 14 }}>
-            <Text accessibilityRole="header" style={[type.heading, { color: t.ink }]}>{asking?.label}</Text>
-            <Text style={[type.body, { color: t.ink }]}>{asking?.note}</Text>
-            <Button title={TEXT.continue} icon="open-outline" onPress={go} accessibilityLabel={`${TEXT.continue}. ${asking?.note ?? ''}`} style={{ minHeight: 56 }} />
-            <Button title={TEXT.cancel} tone="ghost" onPress={() => setAsking(null)} />
-          </View>
-        </View>
-      </Modal>
     </Screen>
   );
 }

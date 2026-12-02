@@ -88,7 +88,8 @@ test('the player bar shows the Source credit, Open on site, and a plain failure 
   const now = readFileSync(new URL('./NowPlaying.tsx', import.meta.url), 'utf8');
   assert.match(now, /const station = !!item\.report && !!item\.page;/);
   assert.match(now, /PLAY_TEXT\.openOnSite/);
-  assert.match(now, /station \? PLAY_TEXT\.failed/);
+  assert.match(now, /station \? \(retrying \? PLAY_TEXT\.retrying : PLAY_TEXT\.failed\)/);
+  assert.doesNotMatch(now, /Open original page/);
   const mini = readFileSync(new URL('./MiniPlayer.tsx', import.meta.url), 'utf8');
   assert.match(mini, /PLAY_TEXT\.openOnSite/);
   const provider = readFileSync(new URL('./PlayerProvider.tsx', import.meta.url), 'utf8');
@@ -122,6 +123,8 @@ test('player phase', () => {
   assert.equal(phaseOf(base), 'loading');
   assert.equal(phaseOf({ ...base, isLoaded: true, isBuffering: true }), 'buffering');
   assert.equal(phaseOf({ ...base, isLoaded: true, playing: true }), 'playing');
+  // The web player says playing before anything loads: still loading, so the watchdog can call a dead link an error.
+  assert.equal(phaseOf({ ...base, playing: true }), 'loading');
   assert.equal(phaseOf({ ...base, isLoaded: true, want: false }), 'paused');
   assert.equal(phaseOf({ ...base, error: 'x', playing: true }), 'error');
 });

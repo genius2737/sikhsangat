@@ -1,7 +1,8 @@
 // Save my progress online (feat_accounts): an optional account that carries Learn Harmonium and Learn Punjabi progress
 // to a new phone. Without it the app works fully and progress stays on this phone.
 import React, { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, Alert, Pressable, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, Text, View } from 'react-native';
+import { tell } from '@/ask';
 import { TextBox } from '@/keyboard/Keyboard';
 import * as Clipboard from 'expo-clipboard';
 import { Button, Card, fonts, H, MIN_TOUCH, P, Screen, type, useTheme } from '@/ui';
@@ -132,7 +133,7 @@ function SignedIn() {
           <P style={{ marginBottom: 10 }}>{S.deleteAsk}</P>
           <Field label={S.password} value={pw} onChange={setPw} secret autoComplete="password" error={err} />
           <Button title={busy === 'delete' ? S.working : S.deleteYes} tone="accent" disabled={!!busy || !pw} onPress={() => run('delete', async () => {
-            await deleteAccount(pw); Alert.alert(S.deleteTitle, S.deleted);
+            await deleteAccount(pw); tell(S.deleteTitle, S.deleted);
           })} />
           <Button title={S.cancel} tone="ghost" style={{ marginTop: 8 }} onPress={() => { setDeleting(false); setPw(''); setErr(''); }} />
         </Card>

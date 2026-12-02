@@ -6,7 +6,6 @@ import { getRecordingPermissionsAsync, requestRecordingPermissionsAsync, setAudi
 import { Collector, detectPitch, toMono, type Pitch } from './coach';
 
 export type MicAnswer = 'granted' | 'denied' | 'unavailable';
-export const canOpenSettings = true;
 
 // Asks once, with the reason already on screen. A "no" is kept by the phone; the learner can change it in Settings.
 export async function askMic(): Promise<MicAnswer> {

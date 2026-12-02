@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
   CHEER_PA, Collector, EMPTY_MISSES, HOLD, IN_TUNE, START_LISTENING, WINDOW, centsOff, cheer, coachMiss, detectPitch, drillTargets,
-  finishWords, hzOfKey, judgePitch, listenStep, logFixed, logMiss, logStepClean, missLabel, missedList, nearestNote, noteName, parseMisses,
+  finishWords, harmoniumScore, hzOfKey, judgePitch, listenStep, logFixed, logMiss, logStepClean, missLabel, missedList, nearestNote, noteName, parseMisses,
   toMono, whereFrom, wrongKeyHint,
 } from './coach.ts';
 
@@ -189,6 +189,16 @@ test('the coach and microphone code never use the network, an AI service or save
   }
   const web = readFileSync(new URL('./mic.web.ts', import.meta.url), 'utf8');
   assert.match(web, /typeof navigator|mediaDevices/, 'the web preview checks the microphone exists before using it');
+});
+
+test('the harmonium score is right presses out of all presses, and says it is the playing only', () => {
+  assert.equal(harmoniumScore(10, 0).score, 100);
+  assert.equal(harmoniumScore(12, 2).score, 86);
+  assert.equal(harmoniumScore(1, 3).score, 25);
+  assert.equal(harmoniumScore(0, 0).score, null);
+  assert.equal(harmoniumScore(-3, 2).score, null);
+  assert.match(harmoniumScore(12, 2).words, /^Harmonium score: 86 \/ 100 \(12 notes, 2 slips\)\. Your playing only; singing is scored on its own\.$/);
+  assert.match(harmoniumScore(1, 1).words, /1 note, 1 slip/);
 });
 
 console.log(`\n${n} coach tests passed`);

@@ -49,7 +49,8 @@ function filterChain(measured, c = CHAIN) {
   if (measured && [measured.input_i, measured.input_tp, measured.input_lra, measured.input_thresh, measured.target_offset].every(Number.isFinite)) {
     loud += `:measured_I=${measured.input_i}:measured_TP=${measured.input_tp}:measured_LRA=${measured.input_lra}:measured_thresh=${measured.input_thresh}:offset=${measured.target_offset}:linear=true`;
   }
-  const chain = [`highpass=f=${c.highpassHz}`, `lowpass=f=${c.lowpassHz}`, `afftdn=nr=${c.nrDb}:nf=${c.noiseFloorDb}`, loud].join(',');
+  // highpassHz, lowpassHz or nrDb set to 0 leaves that filter out (the pilot's lightest settings, 30 Nov 2026).
+  const chain = [c.highpassHz ? `highpass=f=${c.highpassHz}` : null, c.lowpassHz ? `lowpass=f=${c.lowpassHz}` : null, c.nrDb ? `afftdn=nr=${c.nrDb}:nf=${c.noiseFloorDb}` : null, loud].filter(Boolean).join(',');
   assertGentle(chain);
   return chain;
 }

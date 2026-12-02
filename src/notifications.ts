@@ -4,8 +4,9 @@ import * as Notifications from 'expo-notifications';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { router } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Linking, Platform } from 'react-native';
+import { Platform } from 'react-native';
 import { alertLink } from '@/news/logic';
+import { openLink } from '@/links/open';
 
 Notifications.setNotificationHandler({
   handleNotification: async () => ({ shouldPlaySound: true, shouldSetBadge: false, shouldShowBanner: true, shouldShowList: true }),
@@ -101,12 +102,14 @@ export async function ensurePermission(ask = true): Promise<Permission> {
   }
 }
 
+// On the web there is no phone setting to point to, and a web page cannot send a reminder while it is closed.
 export const permissionHelp = () =>
-  Platform.OS === 'ios'
+  Platform.OS === 'web'
+    ? 'Reminders need the Sangat Saathi app on your phone. A web page cannot send reminders while it is closed.'
+    : Platform.OS === 'ios'
     ? 'To get reminders, open Settings, tap Notifications, choose Sangat Saathi and turn on Allow Notifications.'
     : 'To get reminders, open Settings, tap Apps, choose Sangat Saathi, tap Notifications and turn them on.';
 
-export const openSystemSettings = () => Linking.openSettings().catch(() => {});
 
 // ---- Shared helpers (also used by the Calendar branch) ----
 
@@ -271,11 +274,11 @@ export function handleNotificationResponse(response: Notifications.NotificationR
   if (!response || response.actionIdentifier !== Notifications.DEFAULT_ACTION_IDENTIFIER) return;
   const { request, date } = response.notification;
   const data = request.content.data as { kind?: string; url?: string } | undefined;
-  const newsUrl = alertLink(data); // a News alert (feat_news_alerts): open the paper's own page in the browser
-  if (newsUrl) { Linking.openURL(newsUrl).catch(() => {}); return; }
-  if (data?.kind !== KIND) return;
   const key = `${request.identifier}:${date}`;
-  if (key === lastHandled) return; // cold start delivers the same tap twice
+  if (key === lastHandled) return; // cold start delivers the same tap twice (news alerts included)
+  const newsUrl = alertLink(data); // a News alert (feat_news_alerts): the paper's page in the in-app viewer
+  if (newsUrl) { lastHandled = key; openLink(newsUrl); return; }
+  if (data?.kind !== KIND) return;
   lastHandled = key;
   const url: Route = ROUTES.includes(data.url as Route) ? (data.url as Route) : '/hukamnama';
   // Let the navigator finish mounting before pushing.

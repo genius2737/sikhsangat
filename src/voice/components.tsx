@@ -5,6 +5,8 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Platform, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { createAudioPlayer, type AudioPlayer } from 'expo-audio';
+import { useListen } from '@/listen/PlayerProvider';
+import { effectiveGain } from '@/listen/volume';
 import { Button, Card, Pill, type, useTheme } from '@/ui';
 import type { CourseStep } from '@/harmonium/course';
 import { SWARA_PA } from '@/harmonium/course';
@@ -102,6 +104,8 @@ export function NoVoiceNote({ lang, onEnglish }: { lang: string; onEnglish?: () 
 // ---------- Hear it: a person's own recording, only when the file exists ----------
 export function HearClip({ clip }: { clip: Clip }) {
   const player = useRef<AudioPlayer | null>(null);
+  // The app's Volume and Mute (src/listen/volume.ts) apply to these recordings too.
+  const { appVolume, muted, volumeSupport } = useListen();
   useEffect(() => () => { player.current?.remove(); player.current = null; }, []);
   if (!hasRecording(clip.file)) return null;
   const play = () => {
@@ -109,6 +113,8 @@ export function HearClip({ clip }: { clip: Clip }) {
       claim('recording'); // the tutor's voice pauses while the recording plays
       player.current?.remove();
       player.current = createAudioPlayer(RECORDINGS[clip.file]);
+      player.current.volume = effectiveGain({ level: volumeSupport === 'full' ? appVolume : 1, muted });
+      player.current.muted = muted;
       player.current.play();
     } catch { /* a missing native module on an old build: nothing plays */ }
   };

@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import { LISTS, TEXT, buttonText, cleanRows, creditLine, detailOf, groupsOf, matches, sectionCounts, sectionLabel, sectionsOf, tapAction, toPlayerItem } from './logic.ts';
+import { LISTS, TEXT, bundled, buttonText, cleanRows, creditLine, detailOf, groupsOf, matches, sectionCounts, sectionLabel, sectionsOf, tapAction, toPlayerItem } from './logic.ts';
 import { PLAY_TEXT } from '../listen/logic.ts';
 
 const require = createRequire(import.meta.url);
@@ -21,11 +21,12 @@ test('the lists, switches and sections match the server (backend/officiallinks.j
   }
 });
 
-test('the button says Opens official site (the same words as the Listen tab and Radio)', () => {
-  assert.equal(TEXT.opens, 'Opens official site');
+test('a page row says Read the page here (the same words as the Listen tab and Radio; owner v5)', () => {
+  assert.equal(TEXT.opens, 'Read the page here');
   assert.equal(TEXT.opens, PLAY_TEXT.opensSite);
   const r = cleanRows(seed('katha_links'))[0];
-  assert.equal(tapAction(r), 'open'); assert.equal(buttonText(r), 'Opens official site');
+  assert.equal(tapAction(r), 'open'); assert.equal(buttonText(r), 'Read the page here');
+  assert.equal(tapAction({ ...r, url: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ' }), 'embed'); assert.equal(buttonText({ ...r, url: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ' }), 'Plays here');
 });
 
 test('cleanRows: the server answer or the bundled list, shown rows with an https link only', () => {
@@ -41,7 +42,10 @@ test('cleanRows: the server answer or the bundled list, shown rows with an https
   assert.ok(!('stream' in rows[1]), 'an http stream is dropped');
   assert.equal(cleanRows(seed('history_links')).length, 123, 'bundled: every Sikh History topic, before the server answers');
   assert.equal(cleanRows([{ id: 'y', title: 'Y', url: 'https://x.org/y', year: '1699' }])[0].year, '1699', 'the year is kept');
-  for (const n of ['videos_links', 'speeches_links']) assert.equal(cleanRows(seed(n)).length, seed(n).length, n);
+  for (const n of ['videos_links', 'speeches_links']) assert.equal(cleanRows(seed(n)).length, seed(n).filter((r) => r.status !== 'needs review').length, n);
+  // Turban tying (and Gatka) wait for review: never in the bundled list; the server sends them when feat_gatka_turban shows them.
+  assert.equal(seed('videos_links').filter((r) => r.section === 'Turban tying').length, 6);
+  assert.ok(bundled(seed('videos_links')).every((r) => r.section === 'Videos'));
 });
 
 test('sections and groups keep the source order; search finds names, groups and sites', () => {
@@ -53,7 +57,7 @@ test('sections and groups keep the source order; search finds names, groups and 
   const hits = groupsOf(rows, '', 'chamkaur');
   assert.ok(hits.length >= 2 && hits.every((g) => g.rows.every((r) => matches(r, 'chamkaur'))));
   assert.equal(groupsOf(rows, 'SikhSong', 'zzzz-nothing').length, 0);
-  assert.deepEqual(sectionsOf('videos_links', cleanRows(seed('videos_links'))), ['Videos']);
+  assert.deepEqual(sectionsOf('videos_links', bundled(seed('videos_links'))), ['Videos']);
   assert.deepEqual(sectionsOf('speeches_links', cleanRows(seed('speeches_links'))), ['Speeches']);
   assert.deepEqual(sectionsOf('katha_links', cleanRows(seed('katha_links'))), ['Katha', 'Browse by orator', 'Kirtan with katha']);
   // Browse by artist: every ragi and jatha, the SikhNet Play directory grouped by first letter.

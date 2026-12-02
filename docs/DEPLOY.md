@@ -75,6 +75,9 @@ Rules for `ADMIN_PASSWORD`:
 - Never reuse it, never put it in git, chat, screenshots or the app.
 - The container refuses to start if it is empty or `change-me`. `docker compose` also stops with an error if it is missing.
 - Outside Docker (`node server.js`), an unset password means `change-me`, and the dashboard then accepts sign-ins only from the server itself (localhost).
+- With the default password, sign-in is also refused **through a tunnel or proxy** (owner v5, part 2.8). A Cloudflare quick tunnel, ngrok or a local proxy connects from 127.0.0.1, so the server also checks that the request names `localhost`, `127.0.0.1` or `[::1]` as its host and carries no forwarding header (`X-Forwarded-For`, `Forwarded`, `X-Real-IP`, `CF-Connecting-IP`, `CF-Ray`, `CDN-Loop`, `Via` and similar). To use the dashboard through a tunnel or any public address, set `ADMIN_PASSWORD` first.
+- Wrong passwords are limited to 10 per address and 100 for everyone together in 15 minutes; then sign-in answers "Too many attempts" until the window passes.
+- The server never prints, logs or sends the password. Set it in the environment only (PowerShell: `$env:ADMIN_PASSWORD = "<a long random value>"` before `node server.js`), never in a file in the repo or in `backend/data/`.
 - Anyone who can run `docker inspect` on the server can read it, so keep the `docker` group to people you trust.
 
 `.env` is in `.gitignore` and `.dockerignore`, so it is not committed and not copied into the image.

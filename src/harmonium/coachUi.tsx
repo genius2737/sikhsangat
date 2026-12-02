@@ -1,7 +1,7 @@
 // The coach on screen: Listen to me (the microphone panel), the saved list of missed notes, and the helper that
 // turns a wrong key into a kind, specific hint. The rules are in src/harmonium/coach.ts.
 import React, { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
-import { Linking, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { Button, Card, fonts, P, radius, type, useTheme } from '@/ui';
 import type { Experience } from '@/learn/logic';
 import {
@@ -9,7 +9,7 @@ import {
   noteName, parseMisses, START_LISTENING, type Pitch,
 } from './coach';
 import { makeStore } from './hooks';
-import { askMic, canOpenSettings, MicStream } from './mic';
+import { askMic, MicStream } from './mic';
 import { big } from './tutor';
 import { setMicOn } from '@/voice/store';
 
@@ -150,7 +150,6 @@ export function ListenToMe({ target, shift, paused, onHeard, x, free }: {
             ? 'No problem: the keys on the screen work just the same. To use Listen to me later, allow the microphone for Sangat Saathi in the phone\'s Settings.'
             : 'Listen to me cannot use a microphone here. The keys on the screen work just the same.'}</P>
           <View style={{ gap: 8, marginTop: 8 }}>
-            {phase === 'denied' && canOpenSettings ? <Button title="Open Settings" icon="settings" tone="ghost" onPress={() => { Linking.openSettings().catch(() => {}); stop(); }} /> : null}
             <Button title="Close" tone="ghost" onPress={stop} />
           </View>
         </>

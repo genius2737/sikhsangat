@@ -91,7 +91,7 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   // ---------- the server ----------
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ss-adminsearch-'));
   const enc = (s) => s.split('/').map(encodeURIComponent).join('/');
-  const track = (p, extra = {}) => L.cleanTrack({ id: L.trackId(`https://sikhlive.com/${enc(p)}`), heading: 'Kirtan and Shabads', artist: 'Test Singh', album: 'A', title: 'Title ' + p, url: `https://sikhlive.com/${enc(p)}`, page: '', credit: 'Source: SikhLive.com', license: '', approved: true, ...extra });
+  const track = (p, extra = {}) => L.cleanTrack({ id: L.trackId(`https://sikhlive.com/${enc(p)}`), heading: 'Kirtan and Shabads', artist: 'Test Singh', album: 'A', title: 'Title ' + p, url: `https://sikhlive.com/${enc(p)}`, page: '', credit: 'Source: SikhLive.com', license: 'Written permission (test)', approved: true, ...extra });
   const TRACKS = [track('Kirtan/T/mere-man.mp3', { title: 'Mere Man Lochai Gur Darshan Taaee' }), track('Kirtan/T/hidden.mp3', { title: 'Hidden Sukhmani Track', approved: false })];
   for (let n = 0; n < 300; n++) TRACKS.push(track(`Kirtan/T/${n}.mp3`));
   fs.writeFileSync(path.join(dir, 'library.json'), JSON.stringify(L.makeLibrary(TRACKS)));

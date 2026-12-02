@@ -1,7 +1,8 @@
 // Floating player shown above the tab bar (or the bottom edge on stack screens) while something is loaded.
 // Rendered once in app/_layout.tsx so it stays across tabs. Hidden on the Listen tab, which has the full player.
 import React from 'react';
-import { ActivityIndicator, Linking, Pressable, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, Text, View, useWindowDimensions } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { MIN_TOUCH, type, useTheme } from '@/ui';
@@ -9,12 +10,17 @@ import { useListen } from './PlayerProvider';
 import { PLAY_TEXT, phaseLabel, subtitle } from './logic';
 import { useContent } from '@/content';
 import { MINI_PLAYER_HEIGHT, useMiniPlayerPlacement } from './placement';
+import { BoundedVolumePanel, VolumeButton } from './VolumeControl';
+import { openLink } from '@/links/open';
 
 export default function MiniPlayer() {
   const t = useTheme();
   const { item, phase, toggle, stop, retry } = useListen();
   const { visible, bottom } = useMiniPlayerPlacement();
   const { on: featureOn } = useContent();
+  const [showVolume, setShowVolume] = React.useState(false);
+  const { height } = useWindowDimensions();
+  const insets = useSafeAreaInsets();
   if (!visible || !item) return null;
   const busy = phase === 'loading' || phase === 'buffering';
   const on = phase === 'playing' || busy;
@@ -25,7 +31,16 @@ export default function MiniPlayer() {
   const home = item.kind === 'library' ? '/library' : item.kind === 'vyakhya' ? '/vyakhya' : station && !featureOn('listen') ? '/radio' : '/listen';
   return (
     <View pointerEvents="box-none" style={{ position: 'absolute', left: 12, right: 12, bottom }}>
-      <View style={{ height: MINI_PLAYER_HEIGHT, borderRadius: 18, backgroundColor: t.navy, flexDirection: 'row', alignItems: 'center', paddingLeft: 12, paddingRight: 4, gap: 4, shadowColor: '#000', shadowOpacity: 0.18, shadowRadius: 12, shadowOffset: { width: 0, height: 4 }, elevation: 6 }}>
+      {/* The volume panel opens above the bar, on the same navy, and stays until Volume is tapped again. */}
+      {showVolume ? (
+        // On a short screen (a phone on its side) it scrolls inside the room above the bar instead of running off the top.
+        <View style={{ marginBottom: 8, borderRadius: 18, backgroundColor: t.navy, maxWidth: 520, width: '100%', alignSelf: 'center' }}>
+          <View style={{ paddingHorizontal: 4 }}>
+            <BoundedVolumePanel room={Math.max(160, height - bottom - MINI_PLAYER_HEIGHT - 24 - insets.top)} />
+          </View>
+        </View>
+      ) : null}
+      <View style={{ height: MINI_PLAYER_HEIGHT, borderRadius: 18, backgroundColor: t.navy, flexDirection: 'row', alignItems: 'center', paddingLeft: 12, paddingRight: 4, gap: 4 }}>
         <Pressable
           onPress={phase === 'error' ? retry : () => router.navigate(home as never)}
           accessibilityRole="button"
@@ -49,8 +64,9 @@ export default function MiniPlayer() {
         >
           {busy ? <ActivityIndicator color={t.onNavy} /> : <Ionicons name={phase === 'error' ? 'refresh' : on ? 'pause' : 'play'} size={26} color={t.onNavy} />}
         </Pressable>
+        <VolumeButton compact open={showVolume} onPress={() => setShowVolume(!showVolume)} />
         {station ? (
-          <Pressable onPress={() => Linking.openURL(item.page!).catch(() => {})} accessibilityRole="link" accessibilityLabel={`${PLAY_TEXT.openOnSite}: ${item.title}`} hitSlop={4} style={{ width: MIN_TOUCH, height: MIN_TOUCH, alignItems: 'center', justifyContent: 'center' }}>
+          <Pressable onPress={() => openLink(item.page!, { title: item.title })} accessibilityRole="link" accessibilityLabel={`${PLAY_TEXT.openOnSite}: ${item.title}`} hitSlop={4} style={{ width: MIN_TOUCH, height: MIN_TOUCH, alignItems: 'center', justifyContent: 'center' }}>
             <Ionicons name="open-outline" size={20} color={t.onNavySub} />
           </Pressable>
         ) : null}

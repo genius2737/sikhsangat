@@ -24,6 +24,23 @@ test('first run adds everything and removes untouched placeholders; owner-edited
   assert.deepEqual([r.added, r.removed, r.updated], [2, 2, 0]);
   assert.deepEqual(Object.keys(r.applied).sort(), ['a', 'b']);
 });
+test('the placeholders as first shipped (STARTER DATE prefix, as in the owner\'s data) are removed too; an edited one stays', () => {
+  const p = 'STARTER DATE: VERIFY BEFORE PUBLISHING. ';
+  const stored = ['e1', 'e2', 'e3'].map((id) => ({ id, ...C.LEGACY[id], note: p + C.LEGACY[id].note }));
+  stored[1] = { ...stored[1], note: p + 'Our sangat keeps 5 January.' };
+  const r = C.mergeSeed(stored, [row('a')], {});
+  assert.deepEqual(r.rows.map((x) => x.id), ['e2', 'a']);
+  assert.equal(r.removed, 2);
+});
+test('the MVP baseline placeholders (other notes, no category) are removed as well', () => {
+  const stored = [
+    { id: 'e1', date: '04-14', title: 'Vaisakhi', note: 'Birth of the Khalsa (1699). Starter entry: verify dates with your local committee.' },
+    { id: 'e2', date: '01-05', title: 'Parkash Purab of Guru Gobind Singh Ji', note: 'Starter entry: dates vary by calendar, please verify.' },
+    { id: 'e3', date: '12-26', title: 'Shaheedi of the Chhote Sahibzade', note: 'Starter entry: verify before publishing.', checked: 'yes' },
+  ];
+  const r = C.mergeSeed(stored, [row('a')], {});
+  assert.deepEqual(r.rows.map((x) => x.id), ['e3', 'a'], 'the one the owner checked stays');
+});
 test('second run changes nothing; refreshed only when untouched; owner edits and deletes are kept', () => {
   const first = C.mergeSeed([], [row('a'), row('b'), row('c')], {});
   let r = C.mergeSeed(first.rows, [row('a'), row('b'), row('c')], first.applied);

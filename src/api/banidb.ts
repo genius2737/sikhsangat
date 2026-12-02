@@ -12,7 +12,8 @@ const TIMEOUT_MS = 10_000;
 // ang and line (pageNo, lineNo) let the reader match a verse to a recording's word timings; copies cached before they
 // were kept don't have them. In Dasam Granth banis they are the Dasam Granth page and BaniDB's running line counter, not
 // an SGGS Ang: never show them as one (sggsAng in src/library/wordsync.ts tells the two apart).
-// punjabi, hindi and hindiTranslit are filled only by the Granths and Banis screens (src/sources/logic.ts), where BaniDB has them.
+// hindi and hindiTranslit are filled wherever BaniDB returns them (SGGS by Ang, Nitnem banis, Hukamnama: checked live
+// 2026-12-01, translation.hi.ss / .sts and transliteration.hi); punjabi only by the Granths screens (src/sources/logic.ts).
 export type Verse = { id: string; gurmukhi: string; english: string; translit: string; ang?: number; line?: number; punjabi?: string; hindi?: string; hindiTranslit?: string };
 
 const pick = (...v: unknown[]): string => v.find((x): x is string => typeof x === 'string' && x.trim().length > 0) ?? '';
@@ -30,6 +31,11 @@ export function toVerse(raw: any, i = 0): Verse {
   };
   if (Number.isInteger(line?.pageNo)) v.ang = line.pageNo;
   if (Number.isInteger(line?.lineNo)) v.line = line.lineNo;
+  const hindi = pick(line?.translation?.hi?.ss, line?.translation?.hi?.sts);
+  const hindiTranslit = pick(tl.hi, tl.hindi);
+  if (hindi) v.hindi = hindi;
+  // BaniDB fills the Hindi transliteration with the Gurmukhi itself where it has none: kept only when it is Devanagari.
+  if (hindiTranslit && /[\u0900-\u097F]/.test(hindiTranslit)) v.hindiTranslit = hindiTranslit;
   return v;
 }
 

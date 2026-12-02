@@ -1,0 +1,150 @@
+// Pure helpers for the sections added for owner request v4, part 2 (each behind its own switch, "waiting for review"
+// until the owner approves it: backend/review.js). No React Native imports, so Node can test them.
+//   Languages (English, Punjabi, Hindi) for Sakhis, Sikh terms and About Sikhism; the cleaning and search of Historical
+//   Gurdwaras, Sikh personalities and Sikh terms; and the Sangrand reading (the month's pauri of Barah Maha Majh).
+
+export type Lang = 'en' | 'pa' | 'hi';
+export const LANGS: { key: Lang; label: string; a11y: string }[] = [
+  { key: 'en', label: 'English', a11y: 'English' },
+  { key: 'pa', label: 'ਪੰਜਾਬੀ', a11y: 'Punjabi' },
+  { key: 'hi', label: 'हिंदी', a11y: 'Hindi' },
+];
+export const isLang = (v: unknown): v is Lang => v === 'en' || v === 'pa' || v === 'hi';
+
+// The flags, as the app names them (on('...') in src/content.tsx adds the feat_ prefix).
+export const FLAG = {
+  sakhisMore: 'sakhis_more', historic: 'historic_gurdwaras', personalities: 'personalities', terms: 'sikh_terms',
+  about: 'about_sikhism', sangrand: 'sangrand', gatkaTurban: 'gatka_turban',
+} as const;
+
+// Shown on every section while its switch says "review" (only the preview build ever sees one).
+export const REVIEW_TEXT = {
+  title: 'Waiting for review',
+  body: 'This section is new. The owner is checking the text, the translations and the sources before it is shown to everyone.',
+};
+
+const str = (v: unknown) => (v == null ? '' : String(v).trim());
+const has = (q: string, ...parts: unknown[]) => {
+  const words = q.toLowerCase().split(/\s+/).filter(Boolean);
+  if (!words.length) return true;
+  const hay = parts.map(str).join(' ').toLowerCase();
+  return words.every((w) => hay.includes(w));
+};
+export const sourcesList = (v: unknown) => str(v).split('\n').map((l) => l.trim()).filter(Boolean);
+export const paragraphs = (t: string) => t.split(/\n\s*\n/).map((p) => p.replace(/\s*\n\s*/g, ' ').trim()).filter(Boolean);
+
+// ---------- Sakhis in three languages ----------
+export type SakhiText = { title: string; summary: string; body: string; lesson: string };
+const SUFFIX: Record<Lang, string> = { en: '', pa: 'Pa', hi: 'Hi' };
+// The text of one sakhi in the chosen language; a field with no translation stays in English.
+export function sakhiIn(row: Record<string, unknown>, lang: Lang): SakhiText & { translated: boolean } {
+  const pick = (k: keyof SakhiText) => str(row[k + SUFFIX[lang]]) || str(row[k]);
+  return { title: pick('title'), summary: pick('summary'), body: pick('body'), lesson: pick('lesson'), translated: lang === 'en' || !!str(row['body' + SUFFIX[lang]]) };
+}
+// Which languages any of the stories has (English always).
+export function sakhiLangs(rows: Record<string, unknown>[]): Lang[] {
+  return LANGS.map((l) => l.key).filter((k) => k === 'en' || rows.some((r) => str(r['body' + SUFFIX[k]])));
+}
+
+// ---------- Historical Gurdwaras ----------
+export type HistoricGurdwara = { id: string; name: string; gurmukhi: string; place: string; country: string; lat: number | null; lon: number | null; guru: string; history: string; sources: string[] };
+const coord = (v: unknown, max: number) => { const n = Number(str(v)); return str(v) && Number.isFinite(n) && Math.abs(n) <= max ? n : null; };
+export function toHistoric(rows: unknown): HistoricGurdwara[] {
+  if (!Array.isArray(rows)) return [];
+  const seen = new Set<string>();
+  const out: HistoricGurdwara[] = [];
+  for (const r of rows) {
+    if (!r || typeof r !== 'object') continue;
+    const o = r as Record<string, unknown>;
+    const g = { id: str(o.id), name: str(o.name), gurmukhi: str(o.gurmukhi), place: str(o.place), country: str(o.country), lat: coord(o.lat, 90), lon: coord(o.lon, 180), guru: str(o.guru), history: str(o.history), sources: sourcesList(o.sources) };
+    if (!g.id || !g.name || !g.history || seen.has(g.id)) continue;
+    seen.add(g.id);
+    out.push(g);
+  }
+  return out;
+}
+export const COUNTRIES = ['All', 'India', 'Pakistan'] as const;
+export function filterHistoric(list: HistoricGurdwara[], q: string, country: string = 'All') {
+  return list.filter((g) => (country === 'All' || g.country === country) && has(q, g.name, g.gurmukhi, g.place, g.country, g.guru, g.history));
+}
+
+// ---------- Sikh personalities and martyrs ----------
+export type Personality = { id: string; name: string; gurmukhi: string; years: string; kind: string; summary: string; body: string; sources: string[] };
+export function toPersonalities(rows: unknown): Personality[] {
+  if (!Array.isArray(rows)) return [];
+  const seen = new Set<string>();
+  const out: Personality[] = [];
+  for (const r of rows) {
+    if (!r || typeof r !== 'object') continue;
+    const o = r as Record<string, unknown>;
+    const p = { id: str(o.id), name: str(o.name), gurmukhi: str(o.gurmukhi), years: str(o.years), kind: str(o.kind), summary: str(o.summary), body: str(o.body), sources: sourcesList(o.sources) };
+    if (!p.id || !p.name || !p.body || seen.has(p.id)) continue;
+    seen.add(p.id);
+    out.push(p);
+  }
+  return out;
+}
+export const filterPersonalities = (list: Personality[], q: string, kind = 'All') =>
+  list.filter((p) => (kind === 'All' || p.kind === kind) && has(q, p.name, p.gurmukhi, p.years, p.kind, p.summary, p.body));
+
+// ---------- Sikh terms ----------
+export type Term = { id: string; term: string; gurmukhi: string; hindi: string; en: string; pa: string; hi: string; sources: string[] };
+export function toTerms(rows: unknown): Term[] {
+  if (!Array.isArray(rows)) return [];
+  const seen = new Set<string>();
+  const out: Term[] = [];
+  for (const r of rows) {
+    if (!r || typeof r !== 'object') continue;
+    const o = r as Record<string, unknown>;
+    const t = { id: str(o.id), term: str(o.term), gurmukhi: str(o.gurmukhi), hindi: str(o.hindi), en: str(o.en), pa: str(o.pa), hi: str(o.hi), sources: sourcesList(o.sources) };
+    if (!t.id || !t.term || !t.en || seen.has(t.id)) continue;
+    seen.add(t.id);
+    out.push(t);
+  }
+  return out.sort((a, b) => a.term.localeCompare(b.term));
+}
+// A search finds the term in any script and any meaning, so "langar", "ਲੰਗਰ" and "लंगर" all find Langar.
+export const filterTerms = (list: Term[], q: string) => list.filter((t) => has(q, t.term, t.gurmukhi, t.hindi, t.en, t.pa, t.hi));
+export const termMeaning = (t: Term, lang: Lang) => (lang === 'pa' ? t.pa : lang === 'hi' ? t.hi : '') || t.en;
+
+// ---------- About Sikhism ----------
+export type AboutPart = { id: string; heading: string; text: string; sources: string[] };
+export function aboutIn(rows: unknown, lang: Lang): AboutPart[] {
+  if (!Array.isArray(rows)) return [];
+  const out: AboutPart[] = [];
+  for (const r of rows) {
+    if (!r || typeof r !== 'object') continue;
+    const o = r as Record<string, unknown>;
+    const en = str(o.en);
+    if (!str(o.id) || !str(o.heading) || !en) continue;
+    const text = (lang === 'pa' ? str(o.pa) : lang === 'hi' ? str(o.hi) : '') || en;
+    const heading = (lang === 'pa' ? str(o.headingPa) : lang === 'hi' ? str(o.headingHi) : '') || str(o.heading);
+    out.push({ id: str(o.id), heading, text, sources: sourcesList(o.sources) });
+  }
+  return out;
+}
+
+// ---------- Sangrand: the month's pauri of Barah Maha Majh (Guru Arjan Dev Ji, Ang 133-136) ----------
+// BaniDB bani 27 (checked live 1 Dec 2026, sample in scripts/samples/banis-27.json): 14 pauris, each ending ॥n॥.
+// Pauri 1 is the opening, pauris 2 to 13 are the months Chet to Phagun (each names its month), pauri 14 the close.
+export const BARAH_MAHA_BANI = 27;
+export const MONTHS = ['Chet', 'Vaisakh', 'Jeth', 'Harh', 'Sawan', 'Bhadon', 'Assu', 'Katak', 'Maghar', 'Poh', 'Magh', 'Phagun'] as const;
+export const MONTHS_GURMUKHI = ['ਚੇਤ', 'ਵੈਸਾਖ', 'ਜੇਠ', 'ਹਾੜ', 'ਸਾਵਣ', 'ਭਾਦੋਂ', 'ਅੱਸੂ', 'ਕੱਤਕ', 'ਮੱਘਰ', 'ਪੋਹ', 'ਮਾਘ', 'ਫੱਗਣ'] as const;
+const GURMUKHI_DIGITS = '੦੧੨੩੪੫੬੭੮੯';
+const pauriEnd = (text: string): number | null => {
+  const m = /॥\s*([੦-੯]+)\s*॥/.exec(text);
+  return m ? Number([...m[1]].map((c) => GURMUKHI_DIGITS.indexOf(c)).join('')) : null;
+};
+// The verses of one pauri (1-14), from the list of verse texts; [] if the shape is not as expected.
+export function pauriRange(texts: string[], pauri: number): [number, number] | null {
+  let start = 0;
+  for (let i = 0; i < texts.length; i++) {
+    const n = pauriEnd(texts[i]);
+    if (n === null) continue;
+    if (n === pauri) return [start, i];
+    start = i + 1;
+  }
+  return null;
+}
+// Pauri for month index 0 (Chet) to 11 (Phagun).
+export const pauriOfMonth = (month: number) => month + 2;

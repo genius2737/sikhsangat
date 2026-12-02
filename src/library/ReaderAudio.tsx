@@ -10,6 +10,7 @@ import { MIN_TOUCH, type, useTheme } from '@/ui';
 import { useContent } from '@/content';
 import { useListen } from '@/listen/PlayerProvider';
 import { useInlinePlayer } from '@/listen/placement';
+import { BoundedVolumePanel, VolumeButton } from '@/listen/VolumeControl';
 import SeekBar from '@/listen/SeekBar';
 import type { Verse } from '@/api/banidb';
 import { useBaniTracks, useWords } from './hooks';
@@ -82,6 +83,8 @@ export function ReaderAudioBar({ audio, onPlay }: { audio: ReaderAudio; onPlay: 
   const off = useOffline();
   const { track, tracks, mine } = audio;
   useInlinePlayer(mine && track ? `library:${track.id}` : null);
+  // This bar stands in for the mini player here, so it carries the Volume button too (request A).
+  const [showVolume, setShowVolume] = React.useState(false);
   if (!track) return null;
   const busy = mine && (phase === 'loading' || phase === 'buffering');
   const on = mine && (phase === 'playing' || busy);
@@ -99,16 +102,19 @@ export function ReaderAudioBar({ audio, onPlay }: { audio: ReaderAudio; onPlay: 
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingBottom: 6 }}>
           {tracks.map((x) => {
             const sel = x.id === track.id;
+            // Two recordings with the same singer and title (C-3/C-4 tester): the album, or a number, tells them apart.
+            const twins = tracks.filter((y) => y.artist === x.artist && y.title === x.title);
+            const extra = twins.length < 2 ? '' : x.album && x.album !== x.title && new Set(twins.map((y) => y.album)).size === twins.length ? x.album : `recording ${twins.indexOf(x) + 1}`;
             return (
               <Pressable
                 key={x.id}
                 onPress={() => audio.pick(x.id)}
                 accessibilityRole="button"
                 accessibilityState={{ selected: sel }}
-                accessibilityLabel={`Recording: ${x.title}, ${artistSpoken(x.artist)}${x.album && x.album !== x.title ? `, ${x.album}` : ''}`}
+                accessibilityLabel={`Recording: ${x.title}, ${artistSpoken(x.artist)}${extra ? `, ${extra}` : x.album && x.album !== x.title ? `, ${x.album}` : ''}`}
                 style={({ pressed }) => ({ minHeight: MIN_TOUCH, paddingHorizontal: 14, borderRadius: 999, justifyContent: 'center', borderWidth: 1, borderColor: sel ? t.accent : t.onNavySub, backgroundColor: sel ? t.accent : 'transparent', opacity: pressed ? 0.85 : 1 })}
               >
-                <Text style={[type.label, { color: sel ? t.onAccent : t.onNavy }]} numberOfLines={1}>{`${artistName(x.artist)} · ${x.title}`}</Text>
+                <Text style={[type.label, { color: sel ? t.onAccent : t.onNavy }]} numberOfLines={1}>{`${artistName(x.artist)} · ${x.title}${extra ? ` · ${extra}` : ''}`}</Text>
               </Pressable>
             );
           })}
@@ -132,7 +138,9 @@ export function ReaderAudioBar({ audio, onPlay }: { audio: ReaderAudio; onPlay: 
             </Text>
           )}
         </View>
+        <VolumeButton compact open={showVolume} onPress={() => setShowVolume(!showVolume)} />
       </View>
+      {showVolume ? <BoundedVolumePanel /> : null}
       <Text style={[type.small, { color: t.onNavySub, marginTop: 2 }]} numberOfLines={1}>{`${artistLine(track)} · ${track.credit}`}</Text>
     </View>
   );

@@ -13,11 +13,13 @@
 // speeches_links and dhadi_links: MOVED says where each of its sections went, and backend/linksmove.js moves the rows a
 // server already stored (the owner's edits kept, nothing copied twice).
 //
-// Every row opens the source's own page (the app's button says "Opens official site"). A row with an official https
+// Every row opens the source's own page (the app's button says "Read the page here"). A row with an official https
 // stream address that the source's own page publishes (stream, with streamFrom) plays in the app's player bar instead;
 // none of the starter rows has one. Nothing is downloaded, stored, copied or proxied: no track list, no audio, no video.
 // The licence field says "owner to ask" on every starter row until the owner has written permission.
 // Zero dependencies. Used by server.js and backend/scripts/seed-links.js; tested by backend/officiallinks.test.js.
+
+const review = require('./review');
 
 const OWNER_TO_ASK = 'owner to ask';
 const STATUS = ['shown', 'needs review', 'hidden'];
@@ -37,7 +39,10 @@ const LISTS = {
   kirtan_links: { label: 'Kirtan library: official links', flag: 'feat_sources', sections: ['Listen', 'Simran', 'Browse by artist'],
     where: 'Kirtan library (More > Kirtan library), under Official collections' },
   katha_links: { label: 'Katha: official links', flag: 'feat_katha', sections: ['Katha', 'Browse by orator', 'Kirtan with katha'], where: 'Katha (More > Katha)' },
-  videos_links: { label: 'Videos: official links', flag: 'feat_videos', sections: ['Videos'], where: 'Videos (More > Videos)' },
+  // Gatka and Turban tying (owner request v4, part 2h): official embeds with credit, behind feat_gatka_turban, which
+  // waits for the owner's review (backend/review.js). Never downloaded.
+  videos_links: { label: 'Videos: official links', flag: 'feat_videos', sections: ['Videos', 'Gatka', 'Turban tying'], where: 'Videos (More > Videos)',
+    sectionFlags: { Gatka: 'feat_gatka_turban', 'Turban tying': 'feat_gatka_turban' } },
   speeches_links: { label: 'Speeches: official links', flag: 'feat_speeches', sections: ['Speeches'], where: 'Speeches (More > Speeches)' },
   dhadi_links: { label: 'Dhadi Vaar and SikhSong: official links', flag: 'feat_dhadi', sections: ['Dhadi Vaar', 'SikhSong'],
     where: 'Dhadi Vaar and SikhSong (More > Dhadi Vaar and SikhSong)' },
@@ -51,7 +56,7 @@ const MOVED = { media_links: { Videos: 'videos_links', Speeches: 'speeches_links
 
 const LICENSE_HINT = 'Who gave permission and how, e.g. "Written permission from SikhLive.com, 2026-12". Until then: owner to ask. Only links are listed: no audio, video or track list is copied.';
 const STATUS_HINT = 'shown: the app lists it. needs review: kept here, left out of the app (a link that failed its check is set to this; it is never deleted). hidden: left out of the app.';
-const OPENS_HINT = 'official page: the button says Opens official site and the phone opens the page. in-app player: only for a stream you have written permission to play (fill the stream address too).';
+const OPENS_HINT = 'official page: the button says Read the page here and the app shows the page in its own viewer. in-app player: only for a stream you have written permission to play (fill the stream address too).';
 const STREAM_HINT = 'Only a direct https audio address that the source\'s own official page publishes (its player), never guessed or taken from another app. The app plays it in its player bar. Leave blank when there is none.';
 const STREAM_FROM_HINT = 'Where the stream address is published and when it was checked, e.g. "Published by sikhlive.com/... (its player), 2026-11-26".';
 const CHECK_HINT = 'Filled by the starter list\'s link check (one plain request per link). Not shown in the app.';
@@ -90,13 +95,20 @@ function publicRow(r) {
   }
   return out;
 }
-const publicView = (rows) => (Array.isArray(rows) ? rows.filter((r) => r && isShown(r) && isHttps(r.url)).map(publicRow) : []);
+// Gatka and Turban tying rows reach the app only with a permission or licence note (owner v5, part 2.2), whatever
+// their status says (a hand-edited data file cannot publish one without it).
+const NEEDS_PERMISSION = ['Gatka', 'Turban tying'];
+const NO_PERMISSION = /^\s*(owner to ask|unknown|none|tbc|todo)?\s*$/i;
+const permitted = (r) => !NEEDS_PERMISSION.includes(s(r.section)) || !NO_PERMISSION.test(s(r.license));
+const publicView = (rows) => (Array.isArray(rows) ? rows.filter((r) => r && isShown(r) && isHttps(r.url) && permitted(r)).map(publicRow) : []);
 
 // What the app gets for one list, or null while its switch is off (the server answers 404).
-function appView(list, rows, config) {
+function appView(list, rows, config, env = process.env) {
   const def = LISTS[list];
   if (!def || !config || config[def.flag] !== 'on') return null;
-  return { list, sections: def.sections, items: publicView(rows) };
+  // A section behind its own review switch is left out until that switch shows it (backend/review.js).
+  const hide = Object.entries(def.sectionFlags || {}).filter(([, flag]) => !review.visible(config[flag], env)).map(([sec]) => sec);
+  return { list, sections: def.sections.filter((x) => !hide.includes(x)), items: publicView(rows).filter((r) => !hide.includes(r.section)) };
 }
 
 // Counts per section and sub-section, for the dashboard and the PR report.

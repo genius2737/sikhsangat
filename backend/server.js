@@ -56,22 +56,36 @@ const feedback = require('./feedback');
 const listenfail = require('./listenfail');
 const paathaudio = require('./paathaudio');
 const listen = require('./listenseed');
+const review = require('./review');
 const kirtanLib = require('./kirtanlibrary');
 const adminsearch = require('./adminsearch');
 const ask = require('./ask');
 const dailyHukamnama = require('./dailyhukamnama');
 const news = require('./news');
 const officialLinks = require('./officiallinks');
+// The one media resolver (owner v5, part 1.2): every media address gets native-audio, native-video, official-embed or blocked.
+const media = require('./mediaresolve');
+const cannotPlay = require('./cannotplay');
 
 const PORT = Number(process.env.PORT || 4000);
 const SEED_DIR = path.join(__dirname, '..', 'src', 'data', 'seed');
 const DATA_DIR = process.env.DATA_DIR || path.join(__dirname, 'data');
+const loudness = require('./loudness').store(DATA_DIR);
+// FRAMECHECK_ALLOW_PRIVATE=1 is for the tests only (their stand-in sites run on this machine).
+const frameCheck = require('./framecheck').create({ dataDir: DATA_DIR, allowPrivate: process.env.FRAMECHECK_ALLOW_PRIVATE === '1' });
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || 'change-me';
 // With the default password the dashboard only accepts sign-ins from this computer, so a server started
 // without ADMIN_PASSWORD can't be taken over from the internet.
 const DEFAULT_PASSWORD = ADMIN_PASSWORD === 'change-me';
 if (DEFAULT_PASSWORD) console.warn('WARNING: using default admin password; sign-in works from this computer only. Set ADMIN_PASSWORD before deploying.');
 const isLoopback = (ip) => ip === '127.0.0.1' || ip === '::1' || ip === '::ffff:127.0.0.1';
+// A tunnel (cloudflared, ngrok) or a proxy on this computer connects from 127.0.0.1, so the address alone does not
+// prove the person is at this computer. With the default password (owner v5, part 2.8), sign-in is also refused when the
+// request names another host or carries any forwarding header a tunnel, CDN or proxy adds. Then only a browser on this
+// computer, at localhost, can sign in.
+const FORWARD_HEADERS = ['x-forwarded-for', 'x-forwarded-host', 'x-forwarded-proto', 'forwarded', 'x-real-ip', 'cf-connecting-ip', 'cf-ray', 'cf-visitor', 'cdn-loop', 'true-client-ip', 'x-original-host', 'via'];
+const LOCAL_HOST = /^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/i;
+const viaTunnel = (req) => !LOCAL_HOST.test(String(req.headers.host || '')) || FORWARD_HEADERS.some((h) => req.headers[h] != null);
 // Behind a reverse proxy (Caddy), the client address is the last X-Forwarded-For entry, which the proxy adds.
 // X-Forwarded-For is only believed when TRUST_PROXY=1 and the request really comes from a proxy next to this
 // server (this machine or a private container network such as Docker's). A client that reaches port 4000 directly
@@ -90,6 +104,11 @@ fs.mkdirSync(DATA_DIR, { recursive: true });
 // Learn Punjabi content rules. No Gurbani text goes in these collections unless it has been checked against BaniDB.
 const LEARN_THEMES = ['greetings', 'family', 'body', 'food', 'animals', 'nature', 'home', 'clothes', 'colours', 'numbers', 'time', 'actions', 'feelings', 'places', 'sangat', 'school', 'travel', 'other'];
 const REVIEW_OPTIONS = ['needs review', 'checked'];
+// New history and learning items (sakhis, historical Gurdwaras, personalities, terms, About Sikhism): also 'hidden'
+// (owner v5, part 2.1: the Review queue's Hide). Only 'checked' rows reach the public (backend/review.js).
+const ITEM_REVIEW_OPTIONS = ['needs review', 'checked', 'hidden'];
+const SOURCES_HINT = 'Only facts that can be checked in a reliable source. Name the work (and page or article) for each fact; no invented dates, quotes or Gurbani.';
+const REVIEW_TEXT_HINT = 'needs review until the owner (and a Punjabi and Hindi reader for the translations) has checked the text and the sources.';
 // Calendar event types (the app's filter and dot colours, src/calendar/logic.ts CATEGORIES). Keep the two in sync.
 const EVENT_CATEGORIES = ['Gurpurab', 'Historical', 'Shaheedi', 'Bhagat', 'Sangrand', 'Puranmashi', 'Masya', 'Panchami', 'Other'];
 const REVIEW_HINT = 'Set to checked only after a Punjabi speaker has read the Gurmukhi, the roman spelling and the meaning.';
@@ -126,7 +145,61 @@ const SCHEMA = {
     { key: 'guru', label: 'Guru / Person', type: 'text' },
     { key: 'summary', label: 'One-line summary', type: 'text' },
     { key: 'body', label: 'Story (your own words)', type: 'textarea', required: true },
-    { key: 'lesson', label: 'What it teaches (optional)', type: 'textarea' } ] },
+    { key: 'lesson', label: 'What it teaches (optional)', type: 'textarea' },
+    // Punjabi and Hindi (owner request v4, part 2b): shown only while feat_sakhis_more shows them (backend/review.js).
+    { key: 'titlePa', label: 'Title in Punjabi (Gurmukhi)', type: 'text' },
+    { key: 'summaryPa', label: 'Summary in Punjabi', type: 'text' },
+    { key: 'bodyPa', label: 'Story in Punjabi (your own words)', type: 'textarea' },
+    { key: 'lessonPa', label: 'What it teaches, in Punjabi', type: 'textarea' },
+    { key: 'titleHi', label: 'Title in Hindi', type: 'text' },
+    { key: 'summaryHi', label: 'Summary in Hindi', type: 'text' },
+    { key: 'bodyHi', label: 'Story in Hindi (your own words)', type: 'textarea' },
+    { key: 'lessonHi', label: 'What it teaches, in Hindi', type: 'textarea' },
+    { key: 'sources', label: 'Sources the facts were checked in (one per line)', type: 'textarea', hint: SOURCES_HINT },
+    { key: 'review', label: 'Review', type: 'select', options: ITEM_REVIEW_OPTIONS, blankLabel: 'Approved (no review needed)', hint: REVIEW_TEXT_HINT } ] },
+  // Owner request v4, part 2c-f: our own words, facts from the sources recorded on each row, every starter row
+  // "needs review". Each list is behind its own switch (backend/review.js), "review" by default.
+  historic_gurdwaras: { label: 'Historical Gurdwaras', adminList: true, columns: ['name', 'place', 'country', 'review'],
+    filters: [{ key: 'country', label: 'Country', options: ['India', 'Pakistan'] }, { key: 'review', label: 'Review', options: ITEM_REVIEW_OPTIONS }], fields: [
+    { key: 'name', label: 'Name', type: 'text', required: true },
+    { key: 'gurmukhi', label: 'Name in Gurmukhi', type: 'text' },
+    { key: 'place', label: 'Town or city, state or province', type: 'text', required: true },
+    { key: 'country', label: 'Country', type: 'select', options: ['India', 'Pakistan'], required: true },
+    { key: 'lat', label: 'Latitude (decimal degrees, for the map)', type: 'text', check: (v) => (!v || (/^-?\d+(\.\d+)?$/.test(v) && Math.abs(+v) <= 90) ? '' : 'a number from -90 to 90') },
+    { key: 'lon', label: 'Longitude (decimal degrees, for the map)', type: 'text', check: (v) => (!v || (/^-?\d+(\.\d+)?$/.test(v) && Math.abs(+v) <= 180) ? '' : 'a number from -180 to 180') },
+    { key: 'guru', label: 'Linked with (Guru or person)', type: 'text' },
+    { key: 'history', label: 'History (your own words; blank line = new paragraph)', type: 'textarea', required: true },
+    { key: 'sources', label: 'Sources (one per line)', type: 'textarea', required: true, hint: SOURCES_HINT },
+    { key: 'review', label: 'Review', type: 'select', options: ITEM_REVIEW_OPTIONS, hint: REVIEW_TEXT_HINT } ] },
+  personalities: { label: 'Sikh personalities and martyrs', adminList: true, columns: ['name', 'years', 'kind', 'review'],
+    filters: [{ key: 'kind', label: 'Kind', options: ['Martyr', 'Warrior', 'Scholar', 'Sevadar', 'Leader'] }, { key: 'review', label: 'Review', options: ITEM_REVIEW_OPTIONS }], fields: [
+    { key: 'name', label: 'Name', type: 'text', required: true },
+    { key: 'gurmukhi', label: 'Name in Gurmukhi', type: 'text' },
+    { key: 'years', label: 'Years (as the sources give them; write c. or "dates differ" when unsure)', type: 'text' },
+    { key: 'kind', label: 'Kind', type: 'select', options: ['Martyr', 'Warrior', 'Scholar', 'Sevadar', 'Leader'] },
+    { key: 'summary', label: 'One line', type: 'text', required: true },
+    { key: 'body', label: 'Short page (your own words; blank line = new paragraph)', type: 'textarea', required: true },
+    { key: 'sources', label: 'Sources (one per line)', type: 'textarea', required: true, hint: SOURCES_HINT },
+    { key: 'review', label: 'Review', type: 'select', options: ITEM_REVIEW_OPTIONS, hint: REVIEW_TEXT_HINT } ] },
+  sikh_terms: { label: 'Sikh terms', adminList: true, columns: ['term', 'gurmukhi', 'review'],
+    filters: [{ key: 'review', label: 'Review', options: ITEM_REVIEW_OPTIONS }], fields: [
+    { key: 'term', label: 'Term (roman spelling)', type: 'text', required: true },
+    { key: 'gurmukhi', label: 'Term in Gurmukhi', type: 'text', required: true },
+    { key: 'hindi', label: 'Term in Hindi (Devanagari)', type: 'text' },
+    { key: 'en', label: 'Meaning in English', type: 'textarea', required: true },
+    { key: 'pa', label: 'Meaning in Punjabi', type: 'textarea' },
+    { key: 'hi', label: 'Meaning in Hindi', type: 'textarea' },
+    { key: 'sources', label: 'Sources (one per line)', type: 'textarea', hint: SOURCES_HINT },
+    { key: 'review', label: 'Review', type: 'select', options: ITEM_REVIEW_OPTIONS, hint: REVIEW_TEXT_HINT } ] },
+  about_sikhism: { label: 'About Sikhism', fields: [
+    { key: 'heading', label: 'Heading (English)', type: 'text', required: true },
+    { key: 'en', label: 'Text in English (blank line = new paragraph)', type: 'textarea', required: true },
+    { key: 'headingPa', label: 'Heading in Punjabi', type: 'text' },
+    { key: 'pa', label: 'Text in Punjabi', type: 'textarea' },
+    { key: 'headingHi', label: 'Heading in Hindi', type: 'text' },
+    { key: 'hi', label: 'Text in Hindi', type: 'textarea' },
+    { key: 'sources', label: 'Sources (one per line)', type: 'textarea', hint: SOURCES_HINT },
+    { key: 'review', label: 'Review', type: 'select', options: ITEM_REVIEW_OPTIONS, hint: REVIEW_TEXT_HINT } ] },
   gurus: { label: 'Gurus', fields: [
     { key: 'name', label: 'Name', type: 'text', required: true },
     { key: 'years', label: 'Years', type: 'text' },
@@ -255,9 +328,12 @@ const SCHEMA = {
   // folder of the app (Kirtan library, Katha, Videos, Speeches, Dhadi Vaar and SikhSong, Paath, History). adminList: the dashboard reads every
   // row; the app gets the shown ones from /api/links/:list while the list's switch is on (docs/OFFICIAL-LINKS.md).
   ...Object.fromEntries(officialLinks.NAMES.map((n) => [n, { label: officialLinks.LISTS[n].label, adminList: true, columns: ['title', 'section', 'group', 'status', 'checked'],
-    notice: `Links only (Opens official site). In the app: ${officialLinks.LISTS[n].where}.`,
+    notice: `Links only (Read the page here). In the app: ${officialLinks.LISTS[n].where}.`,
     filters: [{ key: 'section', label: 'Section', options: officialLinks.LISTS[n].sections }, { key: 'status', label: 'Status', options: officialLinks.STATUS, blank: 'shown' }],
-    fields: officialLinks.fields(n) }])),
+    fields: officialLinks.fields(n),
+    // Gatka and Turban tying videos (owner v5, part 2.2): a row can be shown only with a permission or licence note.
+    ...(n === 'videos_links' ? { check: (row) => (['Gatka', 'Turban tying'].includes(row.section) && (row.status || 'shown') === 'shown' && !review.hasPermission(row)
+      ? { field: 'license', msg: 'Gatka and Turban tying videos need a permission or licence note (who allows it, and how) before they can be shown. Set Status to needs review until then.' } : null) } : {}) }])),
   announcements: { label: 'Announcements', fields: [
     { key: 'title', label: 'Title', type: 'text', required: true },
     { key: 'body', label: 'Message', type: 'textarea' },
@@ -271,7 +347,7 @@ const ORDERABLE = ['gurus', 'radio', 'kirtan', 'harmonium_exercises', 'harmonium
 // their official stream and embed player addresses, come from /api/radio, so /api/content stays under 150 KB).
 const NOT_IN_CONTENT = ['tv_lists', 'names', 'events', 'kirtan', 'radio', ...officialLinks.NAMES]; // official links: /api/links/:list
 // Which feature flag shows each collection in the app (the dashboard puts a status dot next to it).
-const COLLECTION_FEATURE = { sakhis: 'feat_sakhis', gurus: 'feat_gurus', radio: 'feat_listen', kirtan: 'feat_listen', events: 'feat_calendar', names: 'feat_names',
+const COLLECTION_FEATURE = { sakhis: 'feat_sakhis', historic_gurdwaras: 'feat_historic_gurdwaras', personalities: 'feat_personalities', sikh_terms: 'feat_sikh_terms', about_sikhism: 'feat_about_sikhism', gurus: 'feat_gurus', radio: 'feat_listen', kirtan: 'feat_listen', events: 'feat_calendar', names: 'feat_names',
   learn_words: 'feat_games', learn_sentences: 'feat_games', learn_passages: 'feat_games',
   harmonium_lessons: 'feat_harmonium', harmonium_exercises: 'feat_harmonium', harmonium_melodies: 'feat_harmonium',
   vyakhya: 'feat_vyakhya', sources: 'feat_vyakhya', bani_audio: 'feat_paath_audio',
@@ -351,11 +427,22 @@ const CONFIG_FIELDS = [
   { key: 'feat_news', label: "Feature: News (headlines from Punjabi and Sikh papers, each opening the paper's own page)", type: 'select', options: ['on', 'off'] },
   { key: 'feat_news_alerts', label: 'Feature: News alerts (at most 2 a day, chosen by a small model; needs ASK_AI_KEY and a push key)', type: 'select', options: ['on', 'off'] },
   { key: 'ask_ai_daily_cap', label: 'Ask Sangat Saathi: answers per day for everyone together (cost cap)', type: 'text', default: String(ask.DEFAULT_DAILY_CAP), check: ask.checkLimit },
+  // Owner request v4, part 2: each new section has its own switch, "review" (waiting for review) by default. Public users
+  // never see a section in review; the preview build (backend started with REVIEW_BUILD=1) does. See backend/review.js.
+  ...review.FLAGS.map((f) => ({ key: f.key, label: `Feature: ${f.label}`, type: 'select', options: review.VALUES, default: 'review',
+    hint: 'review = waiting for the owner\'s review: shown only in the preview build, never to public users. Set on once approved.' })),
+  // Sangrand audio (owner v5, part 2.3): a hosted file or an allowed player for the month's reading. The app plays it
+  // only once a permission or licence note is recorded; the text reading always stays.
+  { key: 'sangrand_audio_url', label: 'Sangrand: audio of the reading (an https file we host, or a YouTube, SoundCloud, Spotify or Apple Music player address)', type: 'text', default: '', check: review.sangrandAudioCheck },
+  { key: 'sangrand_audio_title', label: 'Sangrand: audio title (for example the reader\'s name)', type: 'text', default: '' },
+  { key: 'sangrand_audio_permission', label: 'Sangrand: permission or licence note for the audio (who allows it and how; never shown in the app). Without it the audio is not played.', type: 'text', default: '' },
 ];
 // MVP: only these features are on by default. Each other feature is enabled when its branch is merged.
 // Shipped and on by default too: the Kirtan library (Listen > Kirtan and More > Kirtan library), Katha and Videos.
 const MVP_ON = ['feat_hukamnama', 'feat_nitnem', 'feat_simran', 'feat_sakhis', 'feat_sggs', 'feat_gurus', 'feat_gurdwaras', 'feat_names',
-  'feat_kirtan_library', 'feat_katha', 'feat_videos', 'feat_history'];
+  'feat_kirtan_library', 'feat_katha', 'feat_videos', 'feat_history',
+  // On since 2026-11-29: the owner reports Amritvela Trust's permission (docs/AMRITVELA.md). Official players only.
+  'feat_amritvela'];
 const CONFIG_DEFAULT = Object.fromEntries(CONFIG_FIELDS.map((f) => [f.key,
   f.default != null ? f.default : f.key === 'appName' ? 'Sangat Saathi' : f.key === 'tagline' ? 'Your companion on the path' : f.key === 'accent' ? '#F2B134' : f.key === 'maintenance' ? '' : MVP_ON.includes(f.key) ? 'on' : 'off']));
 function loadConfig() {
@@ -440,6 +527,15 @@ function timingsFile(id) {
 const trackWords = (id) => { const c = timingsFile(id); return c ? c.data : null; };
 // Kirtan line timings the app may show: graded A or B and deployable (the deploy script copies nothing else).
 const trackLines = (id) => { const c = timingsFile(id); return c && servable(c.kirtan) ? c.kirtan : null; };
+// What karaoke a Library track has, by exactly the rules of its /words and /lines routes (so a "Sing karaoke" button in
+// the app never opens empty): 'lines' (kirtan line timings, grade A or B, deployable), 'words' (word timings), else ''.
+function karaokeOf(id) {
+  if (librarySettings().words[id] === false) return '';
+  const c = timingsFile(id);
+  if (!c) return '';
+  return c.kirtan ? (servable(c.kirtan) ? 'lines' : '') : c.data ? 'words' : '';
+}
+const withKaraoke = (t) => { const k = karaokeOf(t.id); return k ? { ...t, karaoke: k } : t; };
 const wordsFiles = () => { try { return fs.readdirSync(wordsDir).filter((n) => /^[0-9a-f]{12}\.json$/.test(n)).map((n) => n.slice(0, 12)); } catch { return []; } };
 // The reader's audio bar: approved tracks whose timings follow this bani, are valid and are not hidden in the dashboard.
 function baniTracks(index, baniId) {
@@ -448,7 +544,7 @@ function baniTracks(index, baniId) {
     const t = index.track(id);
     if (!t || hidden[id] === false) return null;
     const w = trackWords(id);
-    return w && baniIdOf(w.bani_or_shabad) === baniId ? { id, title: t.title, artist: t.artist, audioUrl: t.url, credit: t.credit } : null;
+    return w && baniIdOf(w.bani_or_shabad) === baniId ? { id, title: t.title, artist: t.artist, album: t.album || '', audioUrl: t.url, credit: t.credit } : null;
   }).filter(Boolean).sort((a, b) => a.title.localeCompare(b.title) || a.artist.localeCompare(b.artist) || a.id.localeCompare(b.id));
 }
 // Dashboard: every timings file with its track, average confidence, words not sung and whether it is hidden.
@@ -482,13 +578,23 @@ function sendCached(req, res, obj) {
 //   /api/library/track/:id                one track
 //   /api/library/track/:id/words          its word timings (hidden in the dashboard, missing or invalid: 404)
 //   /api/library/track/:id/lines          its kirtan line timings (also 404 unless graded A or B and deployable)
-//   /api/library/bani/:baniId/tracks      [{ id, title, artist, audioUrl, credit }] with timings for that BaniDB bani ([] when none)
+//   /api/library/bani/:baniId/tracks      [{ id, title, artist, album, audioUrl, credit }] with timings for that BaniDB bani ([] when none)
 function libraryRoute(req, res, parts, url) {
   // The karaoke lines of a kirtan track are also served while only the Kirtan library (feat_kirtan_library) is on: its
   // Karaoke badge opens them. Everything else here needs the Library itself.
+  // Next Ragi in the player (src/listen/useRagi.ts) also works for Kirtan library tracks while only it is on: one
+  // track, the ragi list and a ragi's tracks, for the kirtan heading only (the Kirtan library's own tracks).
   const cfg = loadConfig();
   const linesOnly = parts.length === 5 && parts[2] === 'track' && parts[4] === 'lines';
-  if (cfg.feat_library === 'off' && !(linesOnly && cfg.feat_kirtan_library === 'on')) return send(res, 404, { error: 'The library is turned off' });
+  const kirtanOnly = cfg.feat_library === 'off' && cfg.feat_kirtan_library === 'on';
+  const kh = kirtanLib.KIRTAN_HEADING;
+  const ragiCall = kirtanOnly && ((parts.length === 4 && parts[2] === 'track')
+    || (parts.length === 3 && (parts[2] === 'artists' || parts[2] === 'tracks') && url.searchParams.get('heading') === kh && !url.searchParams.get('q')));
+  if (cfg.feat_library === 'off' && !(linesOnly && cfg.feat_kirtan_library === 'on') && !ragiCall) return send(res, 404, { error: 'The library is turned off' });
+  if (ragiCall && parts[2] === 'track') {
+    const t = library() && library().track(parts[3]);
+    if (!t || t.heading !== kh) return send(res, 404, { error: 'The library is turned off' });
+  }
   const index = library();
   const p = (k) => String(url.searchParams.get(k) || '').trim().slice(0, 300);
   const version = index ? index.version : '';
@@ -519,11 +625,12 @@ function libraryRoute(req, res, parts, url) {
     if (!Number.isInteger(offset) || offset < 0) return send(res, 400, { error: 'offset must be 0 or more', field: 'offset' });
     if (!Number.isInteger(limit) || limit < 1) return send(res, 400, { error: `limit must be 1 to ${MAX_PAGE}`, field: 'limit' });
     const opts = { heading: p('heading'), artist: p('artist'), album: url.searchParams.has('album') ? p('album') : null, q, offset, limit: Math.min(limit, MAX_PAGE) };
-    return sendCached(req, res, { version, ...(index ? index.tracks(opts) : { total: 0, offset, limit: opts.limit, tracks: [] }) });
+    const page = index ? index.tracks(opts) : { total: 0, offset, limit: opts.limit, tracks: [] };
+    return sendCached(req, res, { version, ...page, tracks: page.tracks.map(withKaraoke) });
   }
   if (parts[2] === 'track' && parts[3]) {
     const t = index && index.track(parts[3]);
-    return t ? sendCached(req, res, { version, ...t }) : send(res, 404, { error: 'This track is not available' });
+    return t ? sendCached(req, res, { version, ...withKaraoke(t) }) : send(res, 404, { error: 'This track is not available' });
   }
   send(res, 404, { error: 'not found' });
 }
@@ -545,12 +652,17 @@ function validToken(t) {
   return !!sig && Number(exp) > Date.now() && safeEq(sig, sign(exp));
 }
 const attempts = new Map();
+// Sign-in limits: 10 wrong passwords per address in 15 minutes, and 100 for everyone together (owner v5, part 2.8), so
+// guessing from many addresses at once is slowed down too.
+const PER_ADDRESS_FAILS = 10, ALL_FAILS = 100;
+let allFails = [];
 function throttled(ip) {
   const now = Date.now(); const fresh = (t) => now - t < 15 * 60 * 1000;
   // Forget addresses with no recent failures, so the map can't grow without end.
   if (attempts.size > 10000) for (const [k, v] of attempts) if (!v.some(fresh)) attempts.delete(k);
   const a = (attempts.get(ip) || []).filter(fresh);
-  attempts.set(ip, a); return a.length >= 10;
+  allFails = allFails.filter(fresh);
+  attempts.set(ip, a); return a.length >= PER_ADDRESS_FAILS || allFails.length >= ALL_FAILS;
 }
 
 // ---------- helpers ----------
@@ -594,7 +706,8 @@ function publicRows(c) {
   if (c === 'bani_audio') return paathaudio.publicView(load(c)); // approved only, no permission notes
   if (c === 'radio' || c === 'kirtan') return listen.publicView(load(c), c);
   if (officialLinks.LISTS[c]) return officialLinks.publicView(load(c));
-  return load(c);
+  // Sections waiting for review (backend/review.js): left out unless their switch shows them on this server.
+  return review.gateRows(c, load(c), loadConfig());
 }
 const newId = () => crypto.randomBytes(5).toString('hex');
 // Collections with a `unique` field (harmonium lesson codes) may hold each value once.
@@ -651,6 +764,9 @@ function sendAdmin(res) {
   // Play / Preview (backend/adminplay.js) is inlined, so the dashboard and the server decide playability with one copy.
   // Preview and Feature check (backend/adminpreview.js) too: item previews, the harmonium sound, affirmation timing.
   const html = fs.readFileSync(path.join(__dirname, 'admin.html'), 'utf8')
+    // The one media resolver (backend/mediaresolve.js; owner v5): window.MediaResolve, used by AdminPlay and the
+    // Cannot play inside page.
+    .replace('/* mediaresolve.js */', () => fs.readFileSync(path.join(__dirname, 'mediaresolve.js'), 'utf8'))
     .replace('/* adminplay.js */', () => fs.readFileSync(path.join(__dirname, 'adminplay.js'), 'utf8'))
     .replace('/* adminpreview.js */', () => fs.readFileSync(path.join(__dirname, 'adminpreview.js'), 'utf8'))
     // In-app keyboard (feat_keyboard): the app's own keys and Phonetic typing (backend/keyboard.js), and the panel.
@@ -661,7 +777,7 @@ function sendAdmin(res) {
     .replace(/<script>/g, `<script nonce="${nonce}">`);
   res.writeHead(200, {
     'Content-Type': 'text/html; charset=utf-8',
-    'Content-Security-Policy': `default-src 'self'; script-src 'nonce-${nonce}'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' ${adminpreview.CONNECT_SRC.join(' ')}; media-src https: http: blob:; frame-src https://www.youtube.com; frame-ancestors 'none'; base-uri 'none'; form-action 'none'`,
+    'Content-Security-Policy': `default-src 'self'; script-src 'nonce-${nonce}'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' ${adminpreview.CONNECT_SRC.join(' ')}; ${media.CSP_MEDIA_SRC} http:; ${media.CSP_FRAME_SRC}; frame-ancestors 'none'; base-uri 'none'; form-action 'none'`,
     'X-Frame-Options': 'DENY', 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer', 'Cache-Control': 'no-store',
   });
   res.end(html);
@@ -777,11 +893,24 @@ const server = http.createServer(async (req, res) => {
     if (req.method === 'GET' && parts[1] === 'content') {
       // Ask Sangat Saathi stays hidden in the app while the server has no ASK_AI_KEY, even with its switch on.
       const config = loadConfig();
-      const out = { version: version(), config: askApi.keySet() ? config : { ...config, feat_ask_ai: 'off' } };
+      const out = { version: version(), config: review.publicConfig(askApi.keySet() ? config : { ...config, feat_ask_ai: 'off' }) };
       for (const c of Object.keys(SCHEMA)) if (!NOT_IN_CONTENT.includes(c)) out[c] = publicRows(c);
       return send(res, 200, out);
     }
     if (req.method === 'GET' && parts[1] === 'library') return libraryRoute(req, res, parts, url);
+    // Even volume: measured loudness numbers (backend/loudness.js), while the Library or the Kirtan library is on.
+    if (req.method === 'GET' && parts[1] === 'loudness' && parts.length <= 3) {
+      const lc = loadConfig();
+      if (lc.feat_library === 'off' && lc.feat_kirtan_library !== 'on') return send(res, 404, { error: 'The library is turned off' });
+      const v = parts[2] ? loudness.one(parts[2]) : loudness.summary();
+      return v ? sendCached(req, res, v) : send(res, 404, { error: parts[2] ? 'This recording has not been measured' : 'No loudness numbers yet' });
+    }
+    // Outside pages in the app (request D): may this page be framed on the web? Headers only (backend/framecheck.js).
+    if (req.method === 'GET' && parts[1] === 'framecheck' && parts.length === 2) {
+      const r = await frameCheck.check(url.searchParams.get('url'));
+      // A passing failure ('unknown') is not kept by browsers, so the page is checked again next time.
+      return send(res, r.status, r.body, r.status === 200 && r.body.framing !== 'unknown' ? { 'Cache-Control': 'public, max-age=3600' } : { 'Cache-Control': 'no-store' });
+    }
     if (req.method === 'GET' && parts[1] === 'pothi') return pothiApi.publicRoute(req, res, parts, url);
     if (parts[1] === 'account') return await accountsApi.publicRoute(req, res, parts);
     if (parts[1] === 'tv') return await tvApi.publicRoute(req, res, parts);
@@ -823,10 +952,10 @@ const server = http.createServer(async (req, res) => {
     if (parts[1] === 'admin') {
       if (parts[2] === 'login' && req.method === 'POST') {
         const ip = clientIp(req);
-        if (DEFAULT_PASSWORD && !isLoopback(ip)) return send(res, 403, { error: 'Set ADMIN_PASSWORD on the server first. With the default password, sign-in works only on the server itself.' });
+        if (DEFAULT_PASSWORD && (!isLoopback(ip) || !isLoopback(req.socket.remoteAddress || '') || viaTunnel(req))) return send(res, 403, { error: 'Set ADMIN_PASSWORD on the server first. With the default password, sign-in works only on the server itself, at http://localhost (not through a tunnel or another address).' });
         if (throttled(ip)) return send(res, 429, { error: 'Too many attempts. Try later.' });
         const { password = '' } = await body(req);
-        if (!safeEq(String(password), ADMIN_PASSWORD)) { attempts.get(ip).push(Date.now()); return send(res, 401, { error: 'Wrong password' }); }
+        if (!safeEq(String(password), ADMIN_PASSWORD)) { attempts.get(ip).push(Date.now()); allFails.push(Date.now()); return send(res, 401, { error: 'Wrong password' }); }
         return send(res, 200, { token: makeToken() });
       }
       const tok = (req.headers.authorization || '').replace('Bearer ', '');
@@ -880,7 +1009,7 @@ const server = http.createServer(async (req, res) => {
         const grades = new Map();
         for (const id of wordsFiles()) { const c = timingsFile(id); if (c && c.kirtan) grades.set(id, c.kirtan.grade); }
         const opts = { q: String(url.searchParams.get('q') || '').slice(0, 100), heading: String(url.searchParams.get('heading') || '').slice(0, 300),
-          noAudio: url.searchParams.get('noaudio') === '1', secure: url.searchParams.get('secure') === '1', shown: String(url.searchParams.get('shown') || ''), offset: num('offset'), limit: num('limit') || MAX_PAGE, grades };
+          noAudio: url.searchParams.get('noaudio') === '1', noLicence: url.searchParams.get('nolicence') === '1', secure: url.searchParams.get('secure') === '1', shown: String(url.searchParams.get('shown') || ''), offset: num('offset'), limit: num('limit') || MAX_PAGE, grades };
         return send(res, 200, index ? index.adminTracks(opts) : { total: 0, shown: 0, playable: 0, official: 0, none: 0, notPlayable: 0, matches: 0, offset: 0, limit: MAX_PAGE, headings: [], tracks: [] });
       }
       // Check link (backend/linkcheck.js): one plain request per link, headers only (the body is never read or kept).
@@ -935,6 +1064,40 @@ const server = http.createServer(async (req, res) => {
         if (libGroup) for (const it of libGroup.items) { const c = timingsFile(it.id); it.row.lines = c && c.kirtan ? c.kirtan.grade : ''; }
         return send(res, 200, out, { 'Cache-Control': 'no-store' });
       }
+      // Review queue (owner v5, part 2.1): every new item waiting for the owner, with counts, Approve, Hide and Approve all.
+      //   GET  /api/admin/review-queue
+      //   POST /api/admin/review-queue { collection, ids: [...] | 'all', action: approve | hide | wait }
+      //   POST /api/admin/review-queue { flag, value: on | off | review }   (a section's switch)
+      if (parts[2] === 'review-queue' && !parts[3]) {
+        const cfg = loadConfig();
+        if (req.method === 'POST') {
+          const b = await body(req);
+          if (b.flag) {
+            if (!review.KEYS.includes(b.flag) || !review.VALUES.includes(b.value)) return send(res, 400, { error: 'Unknown switch or value' });
+            saveConfig({ ...cfg, [b.flag]: b.value });
+          } else {
+            const allowed = [...review.ITEM_COLLECTIONS, 'videos_links'];
+            if (!allowed.includes(b.collection)) return send(res, 400, { error: 'Unknown list', field: 'collection' });
+            if (!['approve', 'hide', 'wait'].includes(b.action)) return send(res, 400, { error: 'Unknown action', field: 'action' });
+            const rows = load(b.collection);
+            const q = review.queue((c) => load(c), cfg, load('videos_links')).sections.find((x) => x.collection === b.collection);
+            const queueIds = new Set((q ? q.items : []).map((i) => i.id));
+            const ids = b.ids === 'all' ? [...queueIds] : (Array.isArray(b.ids) ? b.ids.map(String).filter((id) => queueIds.has(id)) : []);
+            if (!ids.length) return send(res, 400, { error: 'No items to change', field: 'ids' });
+            const r = review.applyAction(b.collection, rows, ids, b.action);
+            if (r.changed) save(b.collection, r.rows);
+            const out = review.queue((c) => load(c), loadConfig(), load('videos_links'));
+            return send(res, 200, { ...out, changed: r.changed, refused: r.refused });
+          }
+        }
+        return send(res, 200, review.queue((c) => load(c), loadConfig(), load('videos_links')), { 'Cache-Control': 'no-store' });
+      }
+      // Cannot play inside (owner v5, part 1.4): every media source the app cannot play inside itself, with the reason.
+      //   GET /api/admin/cannot-play
+      if (parts[2] === 'cannot-play' && !parts[3] && req.method === 'GET') {
+        const labels = { radio: SCHEMA.radio ? SCHEMA.radio.label : 'Radio stations', ...Object.fromEntries(officialLinks.NAMES.map((n) => [n, officialLinks.LISTS[n].label])) };
+        return send(res, 200, cannotPlay.report((c) => load(c), labels), { 'Cache-Control': 'no-store' });
+      }
       // Rows still marked "needs review", by the switch that shows them, so the dashboard can warn before a
       // feature with unchecked language content is switched on (audit H4).
       if (parts[2] === 'review' && req.method === 'GET') {
@@ -942,7 +1105,10 @@ const server = http.createServer(async (req, res) => {
         for (const [c, flag] of Object.entries(COLLECTION_FEATURE)) {
           if (!SCHEMA[c] || !SCHEMA[c].fields.some((f) => f.key === 'review')) continue;
           // Calendar events: only days the calendars disagree on (a blank review means they agree).
-          out[flag] = (out[flag] || 0) + load(c).filter((r) => (c === 'events' ? r.review === 'needs review' : r.review !== 'checked')).length;
+          // Sakhis: a blank review means approved; rows waiting for review belong to feat_sakhis_more (backend/review.js).
+          const key = c === 'sakhis' ? 'feat_sakhis_more' : flag;
+          const n = load(c).filter((r) => (c === 'events' || c === 'sakhis' ? r.review === 'needs review' : r.review !== 'checked')).length;
+          if (n || c !== 'sakhis') out[key] = (out[key] || 0) + n;
         }
         // Vyakhya links a granthi has not checked yet.
         const vy = vyakhya.coverage(load('vyakhya'), load('sources')).needsReview;

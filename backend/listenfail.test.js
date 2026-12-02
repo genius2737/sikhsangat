@@ -59,7 +59,7 @@ async function serverTests() {
     const radio = (await j('GET', '/api/radio')).j;
     const sikh = radio.find((r) => r.id === 'sikhnet-simran');
     assert.match(sikh.stream, /^https:\/\/radio\.sikhnet\.com\//);
-    assert.ok(radio.some((r) => r.embed) && radio.every((r) => !('streamFrom' in r) && !('embedFrom' in r)));
+    assert.ok(radio.every((r) => !('streamFrom' in r) && !('embedFrom' in r)), 'never where it was published (no shown starter station needs an embed player since 1 Dec 2026)');
     assert.ok(!radio.some((r) => r.id === 'other-sikh-radio'), 'a station in needs review is not sent');
     const fail = (b) => j('POST', '/api/listen/failed', b);
     // Radio off (the default): nothing is counted.

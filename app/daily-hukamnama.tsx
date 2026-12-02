@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, Linking, Pressable, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, Text, View } from 'react-native';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Ionicons } from '@expo/vector-icons';
@@ -13,6 +13,7 @@ import {
   type ArchiveItem, type HukamDay, type Lang,
 } from '@/dailyhukamnama/logic';
 import { NoServer, NotYet, loadArchive, loadDay } from '@/dailyhukamnama/api';
+import { openLink } from '@/links/open';
 
 // Today's Hukamnama (feat_daily_hukamnama, off by default): the Hukamnama of Sachkhand Sri Harmandir Sahib for a date,
 // with its Ang, Play (the Hukamnama Audio) and Katha (the Katha Audio), both streamed from SGPC's own links with SGPC
@@ -149,7 +150,7 @@ export default function DailyHukamnama() {
             {(playing('hukamnama') || playing('katha')) && (listen.phase === 'loading' || listen.phase === 'buffering') ? <Text style={[typo('small', tr('loadingAudio', lang)), { color: t.onNavySub, marginTop: 8 }]}>{tr('loadingAudio', lang)}</Text> : null}
             {failed ? <Text style={[typo('bodyStrong', tr('audioFailed', lang)), { color: t.accent, marginTop: 8 }]} accessibilityLiveRegion="polite">{tr('audioFailed', lang)}</Text> : null}
             {!day.audio.hukamnama ? <Text style={[typo('small', tr('noAudio', lang)), { color: t.onNavySub, marginTop: 8 }]}>{tr('noAudio', lang)}</Text> : null}
-            <Pressable onPress={() => Linking.openURL(day.credit.page).catch(() => {})} accessibilityRole="link" style={{ minHeight: MIN_TOUCH, justifyContent: 'center', marginTop: 8 }}>
+            <Pressable onPress={() => openLink(day.credit.page)} accessibilityRole="link" style={{ minHeight: MIN_TOUCH, justifyContent: 'center', marginTop: 8 }}>
               <Text style={[typo('small', tr('credit', lang)), { color: t.onNavySub }]}>{tr('credit', lang)} · <Text style={{ textDecorationLine: 'underline' }}>{tr('openSgpc', lang)}</Text></Text>
             </Pressable>
           </Card>

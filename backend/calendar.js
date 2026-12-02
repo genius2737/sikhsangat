@@ -19,7 +19,24 @@ const LEGACY = {
   e3: { date: '12-26', title: 'Shaheedi of the Chhote Sahibzade', category: 'Historical', checked: 'no', note: 'Remembering Sahibzada Zorawar Singh Ji and Sahibzada Fateh Singh Ji. Confirm the date your sangat observes.' },
 };
 
-const sameDay = (a, b) => a.date === b.date && String(a.title || '').trim().toLowerCase() === String(b.title || '').trim().toLowerCase();
+// The first release (ea6be8c) shipped those notes with a "STARTER DATE: VERIFY BEFORE PUBLISHING. " prefix, and
+// that is what the owner's data still holds; both forms count as untouched (journey check C-1, 30 Nov 2026: the
+// Calendar listed Vaisakhi, Guru Gobind Singh Ji's Prakash Purab and the Chhote Sahibzade twice).
+// The very first (MVP baseline, edd2784) rows had other notes and no category or checked (C-1 review).
+const STARTER_PREFIX = 'STARTER DATE: VERIFY BEFORE PUBLISHING. ';
+const BASELINE = {
+  e1: { date: '04-14', title: 'Vaisakhi', note: 'Birth of the Khalsa (1699). Starter entry: verify dates with your local committee.' },
+  e2: { date: '01-05', title: 'Parkash Purab of Guru Gobind Singh Ji', note: 'Starter entry: dates vary by calendar, please verify.' },
+  e3: { date: '12-26', title: 'Shaheedi of the Chhote Sahibzade', note: 'Starter entry: verify before publishing.' },
+};
+function isLegacy(r) {
+  const old = r && LEGACY[r.id];
+  if (!old) return false;
+  const fp = fingerprint(r);
+  return fp === fingerprint(old) || fp === fingerprint({ ...old, note: STARTER_PREFIX + old.note }) || fp === fingerprint(BASELINE[r.id]);
+}
+
+const sameDay =(a, b) => a.date === b.date && String(a.title || '').trim().toLowerCase() === String(b.title || '').trim().toLowerCase();
 
 // stored: the dashboard's rows; seed: the generated rows; applied: { id: fingerprint } from the last run.
 // Returns the new rows, what changed, and the new `applied` map. Stored rows keep their order; new rows go at the end.
@@ -29,8 +46,7 @@ function mergeSeed(stored, seed, applied = {}) {
   let added = 0, updated = 0, removed = 0, kept = 0;
 
   rows = rows.filter((r) => {
-    const old = r && LEGACY[r.id];
-    if (old && fingerprint(r) === fingerprint(old)) { removed++; return false; }
+    if (isLegacy(r)) { removed++; return false; }
     return true;
   });
 

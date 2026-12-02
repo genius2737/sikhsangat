@@ -21,6 +21,10 @@ current were included. The owner can switch each one off in the dashboard.
 | Rozana Spokesman | Punjabi | https://www.rozanaspokesman.com/rss_feed/ | Live |
 | Nawan Zamana | Punjabi | https://nawanzamana.in/?feed=rss2 | Live |
 | Sikh Siyasat News | English | https://sikhsiyasatnews.net/feed/ | Live |
+| Sikh Press Association | English | https://www.sikhpa.com/feed/ | Live (added 2026-12-01: HTTP 200, RSS, newest item 21 Nov 2026) |
+| Sikh Coalition | English | https://www.sikhcoalition.org/feed/ | Live (added 2026-12-01: newest item 30 Nov 2026) |
+| UNITED SIKHS | English | https://www.unitedsikhs.org/feed/ | Live (added 2026-12-01: newest item 26 Nov 2026) |
+| Khalsa Vox | English | https://khalsavox.com/feed/ | Live (added 2026-12-01: newest item 1 Dec 2026) |
 
 Checked and left out (the dashboard lists them with the reason):
 
@@ -31,6 +35,10 @@ Checked and left out (the dashboard lists them with the reason):
 | Punjabi Tribune | The site advertises no RSS feed; /feed returns 403. |
 | Punjabi Jagran | The site advertises no RSS feed; it has only sitemaps. |
 | Sikh24 | The feed answers, but nothing new has been posted since July 2021. |
+| SikhNet | No RSS feed for its news (/news/feed and /rss.xml return 404; 2026-12-01). |
+| World Sikh News | The site did not answer (2026-12-01). |
+| Babushahi | No RSS feed (/rss.php returns 404; 2026-12-01). |
+| The Sikh Foundation | The feed answers, but its newest item was from September 2026 (2026-12-01). |
 
 Papers without a feed are not scraped. If one starts a feed, add it to `SOURCES` in `backend/news.js`, then add a fixture and a test.
 
@@ -39,11 +47,41 @@ Papers without a feed are not scraped. If one starts a feed, add it to `SOURCES`
 - **Headlines only**: the title, a short plain-text snippet (at most 180 characters, cut at a word), the link, the source
   and the time. The server never keeps or shows article text or images. It also drops markup, tracking parameters, links
   to other sites and the "The post … appeared first on" line.
-- Every item names its paper and opens the paper's own page in the browser. There are no editorial labels; topics
+- Every item names its paper. A tap shows the paper's own page **inside the app** (the in-app viewer,
+  docs/OPEN-INSIDE-APP.md). Where the page cannot be shown there (the paper forbids framing on the web, or it fails
+  to load on a phone), the viewer shows **our own story card**: the headline, the snippet, the paper's name and the
+  date and time, with no button that leaves the app (`src/news/StoryCard.tsx`; owner request v4, part 3b). There are no editorial labels; topics
   (Gurdwaras and Panth, Punjab, Sikhs abroad, Other news) are worked out from plain words in the headline.
 - **Polite polling**: every 30 minutes, never less than 10 minutes apart for one feed. Each read sends ETag and
   If-Modified-Since and a plain User-Agent, and honours Retry-After. After an error the wait grows, up to 6 hours.
 - Headlines are kept for 14 days at most (400 items); the app gets the newest 150.
+
+## Easy to find (owner request v4, part 3a)
+
+While News is on (and the build has a server), Home shows a **News** card under Today's Hukamnama and a News tile at
+the start of Explore, on phones and on the desktop web alike. More keeps its News card.
+
+## The owner's own items and hiding headlines (part 3d)
+
+On the dashboard's News and alerts page:
+
+- **Your own news**: a headline, a few lines of text, an optional https link and a topic. It shows in the app's list
+  under the name *Sangat Saathi*, newest first with the papers' headlines; a tap opens our own card with the full text
+  (`app/news-item.tsx`). Edit and Delete are next to each item; at most 200 items.
+- **Hide** next to any headline (a paper's or your own) takes it out of the app at once; **Show** puts it back. The
+  hidden list is kept in `news-settings.json`. Every add, edit, delete, hide and show is in the audit log.
+
+## Photo Gallery (part 3e)
+
+Under News in the app (`app/news-gallery.tsx`), and on the dashboard's News and alerts page.
+
+- Only the dashboard sign-in (the owner or an admin) can add a photo. **Each needs a credit or permission note**; the
+  server refuses a photo without one.
+- JPEG, PNG or WebP only, at most 3 MB, checked by the file's first bytes (not by its name). At most 300 photos.
+  Files are kept in `DATA_DIR/news-gallery/`, the list in `news-gallery.json`.
+- Served by our own server (`GET /api/news/gallery/:id`, `nosniff`, no scripts). Photos are never taken from the
+  papers' feeds or stories.
+- It starts empty.
 
 ## AI alerts
 
@@ -114,6 +152,11 @@ chosen. The audit log records why.
 | `NEWS_FEEDS_OVERRIDE`, `NEWS_AI_URL`, `NEWS_EXPO_URL` | For tests only. |
 
 ## Endpoints
+
+Added for owner request v4 (see also the header of `backend/news.js`): `GET /api/news/gallery`,
+`GET /api/news/gallery/:id`, `POST /api/admin/news/own`, `PUT|DELETE /api/admin/news/own/:id`,
+`PUT /api/admin/news/hide/:id`, `POST /api/admin/news/gallery`, `PUT|DELETE /api/admin/news/gallery/:id`. Tests:
+`backend/newsown.test.js`.
 
 - `GET /api/news`: sources, topics, headlines, and what alerts are offered (`404` while `feat_news` is off).
 - `POST /api/news/push`: `{kind:'expo', token}` or `{kind:'web', subscription}` (`404` while alerts are off or there is no push key).

@@ -179,7 +179,7 @@ test('Play / Preview: official-page rows open the source with credit; the Amritv
   assert.equal(i.mode, 'link'); assert.equal(i.open, s.url); assert.equal(i.credit, s.credit); assert.equal(i.note, P.NOTE.official);
   i = P.playInfo('kirtan', kirtan[0]); assert.equal(i.mode, 'link'); assert.equal(i.open, kirtan[0].url);
   i = P.playInfo('radio', radio.find((r) => r.kind === 'Amritvela'));
-  assert.equal(i.mode, 'embed'); assert.equal(i.kind, 'radio'); assert.equal(i.id, 'amritvela-live'); assert.match(i.embed, /youtube\.com\/embed\/live_stream/);
+  assert.equal(i.mode, 'embed'); assert.equal(i.kind, 'radio'); assert.equal(i.id, 'amritvela-live'); assert.match(i.embed, /youtube-nocookie\.com\/embed\/live_stream/);
   assert.equal(P.playInfo('radio', { id: 'r', name: 'R', url: 'https://example.org/live' }).mode, 'audio', 'a licensed stream (no opens) still plays');
   const html = V.previewHtml('radio', { ...s, status: 'needs review' });
   assert.ok(html.includes(s.name_gurmukhi) && html.includes('Credit: ') && html.includes('Link check: HTTP') && /Needs review/.test(html));

@@ -111,6 +111,20 @@ export default function Home() {
         </Card>
       ) : null}
 
+      {/* News (owner request v4, part 3a): easy to find from Home, on phones and on the desktop web alike. */}
+      {on('news') && API_URL ? (
+        <Card onPress={() => router.push('/news')} accessibilityLabel="News: Sikh and Punjabi headlines, and the Photo Gallery">
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 44 }}>
+            <IconChip icon="newspaper" tone="sand" />
+            <View style={{ flex: 1 }}>
+              <Text style={[type.label, { color: t.ink, fontSize: 16 }]}>News</Text>
+              <Text style={[type.small, { color: t.sub }]}>Sikh and Punjabi headlines, and the Photo Gallery</Text>
+            </View>
+            <Ionicons name="chevron-forward" size={18} color={t.sub} />
+          </View>
+        </Card>
+      ) : null}
+
       <NextUp />
 
       {angFirst ? angCard : null}
@@ -141,6 +155,7 @@ export default function Home() {
       <StoryOfTheDay />
       <SectionTitle title="Explore" />
       <Row>
+        {on('news') && API_URL ? <Tile icon="newspaper" label="News" href="/news" /> : null}
         {on('sggs') ? <Tile icon="library" label="Guru Granth Sahib" href="/sggs" /> : null}
         {on('sakhis') ? <Tile icon="chatbubbles" label="Sakhis" href="/sakhis" /> : null}
         {on('gurus') ? <Tile icon="people" label="The Gurus" href="/gurus" /> : null}

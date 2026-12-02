@@ -15,11 +15,12 @@
 // are plain station names, the other words are our own.
 // Plain TypeScript with no React Native imports, so `npm run test:radio` can load it in Node.
 
+import { embedFor, isAllowedEmbed, resolveMedia } from '../links/embed.ts';
 import type { RadioLinkRow } from '../amritvela/logic';
 // Types only: this file has no runtime imports, so the tests load it alone. The words for in-app play are the same as
 // PLAY_TEXT in src/listen/logic.ts (the tests check that they match).
 import type { ListenItem } from '../listen/logic';
-const PLAY_TEXT = { playsHere: 'Plays here', embedHere: 'Official player here', opensSite: 'Opens official site' } as const;
+const PLAY_TEXT = { playsHere: 'Plays here', embedHere: 'Official player here', opensSite: 'Read the page here' } as const;
 export const IN_APP_TEXT = PLAY_TEXT;
 const sourceLine = (credit: string) => (credit ? `Source: ${credit}` : '');
 
@@ -41,7 +42,7 @@ export type RadioGroup = { id: string; title: string; rows: RadioRow[] };
 // All words are our own, apart from the station names.
 export const TEXT = {
   title: 'Radio',
-  intro: 'Gurbani kirtan, katha, live Gurdwara channels and Punjabi radio. Tap a station to listen. Those marked Plays here play in this app; the others open the station’s own site.',
+  intro: 'Gurbani kirtan, katha, live Gurdwara channels and Punjabi radio. Tap a station to listen: every station here plays inside this app.',
   sikhnetNote: 'Plays on the SikhNet website.',
   sikhnetDetail: 'Opens SikhNet radio',
   continue: 'Continue',
@@ -51,7 +52,7 @@ export const TEXT = {
   sgpcTitle: 'SGPC Gurbani radio',
   sgpcNote: 'Plays on the SGPC website.',
   sgpcDetail: 'Opens the SGPC website',
-  sgpcYoutubeNote: 'Plays on SGPC’s own YouTube channel.',
+  sgpcYoutubeNote: 'Plays SGPC’s live stream in YouTube’s official player, here in the app.',
   sgpcYoutubeDetail: 'Opens SGPC on YouTube',
   otherTitle: 'More stations',
   otherNote: 'Plays on the station’s own website.',
@@ -157,7 +158,12 @@ function stationRow(g: Exclude<GroupId, 'amritvela'>, r: StationRow): RadioRow {
   // SGPC's live kirtan is on sgpc.net and on SGPC's own YouTube channel (moved here from the Kirtan library).
   const youtube = g === 'sgpc' && /^https:\/\/(www\.)?youtube\.com\//i.test(str(r.url));
   const note = sikhnet ? TEXT.sikhnetNote : youtube ? TEXT.sgpcYoutubeNote : g === 'sgpc' ? TEXT.sgpcNote : TEXT.otherNote;
-  const stream = isHttps(str(r.stream)) ? str(r.stream) : '', embed = !stream && isHttps(str(r.embed)) ? str(r.embed) : '';
+  // A YouTube channel row plays the channel's live stream in YouTube's official player (src/links/embed.ts).
+  const ytEmbed = youtube ? embedFor(str(r.url), { live: true })?.url || '' : '';
+  // Every address goes through the one resolver (backend/mediaresolve.js; owner v5): a stream must be an https audio
+  // stream, an embed must be one of the four allowed official players. Anything else is not played or framed.
+  const st = resolveMedia(str(r.stream), { stream: 'any' });
+  const stream = st.kind === 'native-audio' && st.https ? st.url : '', embed = !stream ? (isAllowedEmbed(str(r.embed)) ? str(r.embed) : ytEmbed) : '';
   const opens = stream ? PLAY_TEXT.playsHere : embed ? PLAY_TEXT.embedHere
     : sikhnet ? TEXT.sikhnetDetail : youtube ? TEXT.sgpcYoutubeDetail : g === 'sgpc' ? TEXT.sgpcDetail : g === 'other' ? PLAY_TEXT.opensSite : TEXT.otherDetail;
   const detail = (g === 'gurdwara' || g === 'other') && place ? `${place} · ${opens}` : g === 'other' && str(r.credit) ? `${str(r.credit)} · ${opens}` : opens;
@@ -187,13 +193,17 @@ export function stationGroups(rows: unknown, a: AmritvelaParts, amritvelaOn: boo
       seenUrl.add(u); seenName.add(n);
       return true;
     })
-    .map((r) => stationRow(g, r));
+    .map((r) => stationRow(g, r))
+    // Owner, 30 Nov 2026: a station is listed only when it plays inside the app, in our player (an official https
+    // stream) or its official player (an embed). A row with only a website is not shown; docs/RADIO.md lists them.
+    .filter(playsHere);
   const out: RadioGroup[] = [];
   const sgpc = pick('sgpc');
   if (sgpc.length) out.push({ id: 'sgpc', title: TEXT.sgpcTitle, rows: sgpc });
   for (const g of SIKHNET_GROUPS) {
     const id = g.id as 'sikhnet' | 'gurdwara';
-    const rowsOf = has(id) ? pick(id) : g.rows;
+    // The built-in names (used only while the dashboard has no rows of the kind) have no stream, so none is shown.
+    const rowsOf = has(id) ? pick(id) : g.rows.filter(playsHere);
     if (rowsOf.length) out.push({ ...g, rows: rowsOf });
   }
   const other = pick('other');
@@ -202,6 +212,9 @@ export function stationGroups(rows: unknown, a: AmritvelaParts, amritvelaOn: boo
   if (amritvelaOn && (!amritvelaRows.length || amritvelaRows.some(isShown))) out.push(amritvelaGroup(a));
   return out;
 }
+
+// True when the row plays inside the app: our player (https stream) or the station's official embed player.
+export const playsHere = (row: RadioRow) => !!(row.stream || row.embed);
 
 // Who provides what is listed, for the credit card.
 export function creditText(groups: RadioGroup[]): string {
@@ -234,23 +247,5 @@ export function stationItem(row: RadioRow): ListenItem | null {
   };
 }
 
-// What to say when the browser does not open: the address to visit by hand.
-export function failedText(row: RadioTarget | RadioRow): string {
-  const url = typeof row === 'object' ? row.url : '';
-  const host = url ? url.replace(/^https?:\/\//i, '').replace(/\/$/, '') : '';
-  return host ? `The browser could not be opened on this device. You can visit ${host} yourself.` : TEXT.failedSikhnet;
-}
-
-// Opens a SikhNet, Gurdwara or SGPC row: its own page, or the SikhNet radio page for a built-in row. `open` is Linking.openURL in the app and a fake in the tests.
-// Returns the link that opened, or null if none did (the screen then shows failedText). The
-// Amritvela row is never opened as a link: it goes to the Amritvela screen (rowAction).
-export async function openRow(row: RadioRow, open: (url: string) => Promise<unknown>): Promise<string | null> {
-  if (row.target === 'amritvela') return null;
-  const url = row.url && isHttps(row.url) ? row.url : SIKHNET_RADIO_URL;
-  try {
-    await open(url);
-    return url;
-  } catch {
-    return null;
-  }
-}
+// (openRow and failedText, which opened a station's website, were removed on 30 Nov 2026: only stations that play
+// inside the app are listed now.)

@@ -6,19 +6,28 @@ import { AppState, Platform } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { requestNotificationPermissionsAsync, setAudioModeAsync, useAudioPlayer, type AudioStatus } from 'expo-audio';
 import {
-  EMPTY_SAVED, LOAD_TIMEOUT_MS, STALL_MS, isRecording, parseSaved, phaseOf, queueStep, subtitle,
+  EMPTY_SAVED, LOAD_TIMEOUT_MS, STALL_MS, STATION_RETRY_MS, autoRetry, isRecording, parseSaved, phaseOf, subtitle,
   type ListenItem, type ListenKind, type Phase, type Saved,
 } from './logic';
 import { reportFailure } from './report';
+import { DEFAULT_VOLUME, VOLUME_KEY, effectiveGain, parseVolume, setLevel, trackGain as gainFor, volumeSupportOf, type VolumeSetting, type VolumeSupport } from './volume';
+import { API_URL } from '@/content';
+import {
+  DEFAULT_END, END_OF_LIST, MAX_SKIPS, RESTART_AT, SEEK_STEP, STOP_AFTER_SKIPS, afterFailure, backTo, nextOf, onEnd, parseModes, prevOf, pushHistory, skipNote,
+  type Collection, type EndMode, type EndModes,
+} from './queue';
 
 export const LISTEN_KEY = 'sangat-saathi:listen:v1';
-export const SEEK_SECONDS = 15;
+export const MODES_KEY = 'sangat-saathi:listen-modes:v1';
+// Back and Forward inside a recording (the lock screen uses the same step).
+export const SEEK_SECONDS = SEEK_STEP;
 
 type Listen = {
   item: ListenItem | null;
   phase: Phase;
   error: string | null; // raw native message, or 'timeout'
   stalled: boolean; // buffering for a long time; offer a retry
+  retrying: boolean; // a station failed and is being tried again by itself
   currentTime: number;
   duration: number;
   sleepEndsAt: number | null;
@@ -32,13 +41,35 @@ type Listen = {
   retry: () => void;
   seekBy: (seconds: number) => void;
   seekTo: (seconds: number) => void;
-  // Library albums: the list a track was started from, for next/previous and playing on when a track ends.
+  // The list a track was started from (a Kirtan library view, a Library album, a vyakhya series), for Next, Previous,
+  // the queue picker and playing on when a track ends (src/listen/queue.ts).
   hasNext: boolean;
   hasPrev: boolean;
-  playList: (items: ListenItem[], index: number) => void;
+  queue: ListenItem[];
+  collection: Collection;
+  endMode: EndMode; // what happens when the current recording ends, for this collection
+  setEndMode: (m: EndMode) => void;
+  note: string | null; // "Skipped a track that would not play", "End of the list.", the stop message after MAX_SKIPS
+  playList: (items: ListenItem[], index: number, opts?: { collection?: Collection; auto?: boolean }) => void;
+  playAt: (key: string) => void; // pick a track from the queue directly
   next: () => void;
   prev: () => void;
   setSleep: (minutes: number | null) => void;
+  volume: number; // 0 to 1, the karaoke mix: the track's level (lowered to sing over it). Not the listener's Volume.
+  setVolume: (v: number) => void;
+  // The listener's own Volume (src/listen/volume.ts): saved, changes only the app's sound.
+  appVolume: number;
+  muted: boolean;
+  setAppVolume: (v: number) => void;
+  setMuted: (m: boolean) => void;
+  volumeSupport: VolumeSupport; // 'mute-only' where the browser ignores a page's volume (iPhone / iPad web)
+  evenVolume: boolean; // the Even volume switch (request B), on by default
+  setEvenVolume: (on: boolean) => void;
+  trackGain: number; // the even-volume gain applied to the current recording, 1 when off or not measured
+  // What is known about the current recording's loudness: measured (with its numbers), not measured, still asking, or
+  // not a recording that can be measured (radio, a station, a non-Library list).
+  loudness: { state: 'measured'; lufs: number; target: number } | { state: 'not-measured' | 'asking' | 'unavailable' | 'n/a' };
+  playFrom: (seconds: number) => void; // seek there and play (sing along, hear a take back)
   setTab: (tab: ListenKind) => void;
 };
 
@@ -71,6 +102,50 @@ export function ListenProvider({ children }: { children: React.ReactNode }) {
   const queueRef = useRef<ListenItem[]>([]);
   // Called when a track ends; set below once `start` exists. A ref so the status listener never holds a stale queue.
   const onFinish = useRef<() => void>(() => {});
+  const [collection, setCollection] = useState<Collection>('other');
+  const collectionRef = useRef<Collection>('other');
+  const [modes, setModes] = useState<EndModes>(DEFAULT_END);
+  const modesRef = useRef<EndModes>(DEFAULT_END);
+  const loadedModes = useRef(false);
+  const historyRef = useRef<string[]>([]);
+  const failedRef = useRef<Set<string>>(new Set());
+  const skipsRef = useRef(0); // tracks skipped in a row because they would not play
+  const autoRef = useRef(false); // the current track was reached by playing on, not by a tap
+  const [note, setNote] = useState<string | null>(null);
+  // Just after a seek from the app the player reports "not playing" while it loads the new position (on the web the
+  // media element drops its ready state). For up to SEEK_GRACE_MS that counts as buffering, ended early by the first
+  // "playing" status. A "not playing" held back that way is checked again when the window ends, so a real pause (lock
+  // screen, headphones, a call) inside it is still seen, at most SEEK_GRACE_MS late.
+  const seekGrace = useRef(0);
+  const heldBack = useRef(false);
+  const lastStatus = useRef<AudioStatus | null>(null);
+  const graceTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const SEEK_GRACE_MS = 3000;
+  // Bumped by every start, pause and stop, so a play waiting for its seek (playFrom, Repeat) is dropped if the
+  // listener paused or changed track meanwhile.
+  const playToken = useRef(0);
+  // The level and Mute to give a new source the moment it is made (set every render, below), so a track never starts
+  // loud for a moment before the effect applies them (review finding 3, 29 Nov 2026).
+  const gainRef = useRef(1);
+  const mutedRef = useRef(true);
+  const armGrace = useCallback(() => {
+    seekGrace.current = Date.now() + SEEK_GRACE_MS;
+    if (graceTimer.current) clearTimeout(graceTimer.current);
+    graceTimer.current = setTimeout(() => {
+      graceTimer.current = null;
+      const s = lastStatus.current;
+      if (heldBack.current && s && s.isLoaded && !s.playing && !s.isBuffering) setWant(false);
+      heldBack.current = false;
+    }, SEEK_GRACE_MS + 100);
+  }, []);
+  useEffect(() => () => { if (graceTimer.current) clearTimeout(graceTimer.current); }, []);
+
+  useEffect(() => {
+    AsyncStorage.getItem(MODES_KEY)
+      .then((raw) => { const m = parseModes(raw); modesRef.current = m; setModes(m); })
+      .catch(() => {})
+      .finally(() => { loadedModes.current = true; });
+  }, []);
 
   // Keep playing with the ring/silent switch on and when the app is in the background.
   useEffect(() => {
@@ -115,14 +190,23 @@ export function ListenProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     const sub = player.addListener('playbackStatusUpdate', (s: AudioStatus) => {
       setStatus(s);
+      lastStatus.current = s;
+      if (s.playing) { seekGrace.current = 0; heldBack.current = false; }
       if (s.error) {
         setError(s.error);
         setWant(false);
       }
       // Play/pause from the lock screen, headphones or an interruption (phone call) changes what the listener wants.
+      // The dead-link count resets only once a track has really played (past its first second). On the web expo-audio
+      // reports playing as soon as play() is called, before a dead source fails, which once reset it on every track.
+      if (s.playing && s.isLoaded && s.currentTime > 1) skipsRef.current = 0;
       if (s.playing !== wasPlaying.current) {
         if (s.playing) setWant(true);
-        else if (s.isLoaded && !s.isBuffering) setWant(false);
+        // Inside the window after an app seek: held back and checked again when it ends (armGrace).
+        else if (s.isLoaded && !s.isBuffering) {
+          if (Date.now() > seekGrace.current) setWant(false);
+          else heldBack.current = true;
+        }
         wasPlaying.current = s.playing;
       }
       if (s.didJustFinish) {
@@ -159,6 +243,20 @@ export function ListenProvider({ children }: { children: React.ReactNode }) {
     reportFailure(item.report, error);
   }, [phase, item, error, attempt]);
 
+  // A station that fails is tried again by itself (STATION_RETRIES, STATION_RETRY_MS) before the message shows; a tap
+  // on Play or Try again starts the count afresh. Recordings are never retried by themselves.
+  const stationTries = useRef<{ key: string; n: number }>({ key: '', n: 0 });
+  const [retrying, setRetrying] = useState(false);
+  useEffect(() => {
+    if (phase !== 'error' || !item) { if (phase === 'playing') stationTries.current = { key: item?.key || '', n: 0 }; setRetrying(false); return; }
+    const t = stationTries.current.key === item.key ? stationTries.current : { key: item.key, n: 0 };
+    if (!autoRetry(item.kind, t.n)) { setRetrying(false); return; }
+    setRetrying(true);
+    const it = item;
+    const id = setTimeout(() => { stationTries.current = { key: it.key, n: t.n + 1 }; start(it, true); }, STATION_RETRY_MS);
+    return () => clearTimeout(id);
+  }, [phase, item, attempt]); // eslint-disable-line react-hooks/exhaustive-deps
+
   // Watchdog: a stream that never starts is an error; a long stall offers a retry.
   useEffect(() => {
     if (phase !== 'loading' && phase !== 'buffering') { setStalled(false); return; }
@@ -172,7 +270,39 @@ export function ListenProvider({ children }: { children: React.ReactNode }) {
     return () => clearTimeout(id);
   }, [phase, attempt, player]);
 
-  const start = useCallback((it: ListenItem) => {
+  // Second watchdog, on the position itself (C-2 tester): expo-audio's web player reports playing and loaded as soon as
+  // play() is called, so a link that is accepted and never answers sat on "Playing" for good. If the position has not
+  // moved for LOAD_TIMEOUT_MS while "playing", it never started: an error with Retry. Stuck later on: offer a retry.
+  const lastMove = useRef({ t: -1, at: Date.now() });
+  // Has this track played at all in this attempt? Only one that never moved is an error; a seek back near the start
+  // that then stalls is a stall with Retry (C-4 review).
+  const everMoved = useRef(false);
+  useEffect(() => { everMoved.current = false; }, [item?.key, attempt]);
+  useEffect(() => {
+    const ct = status?.currentTime ?? 0;
+    if (Math.abs(ct - lastMove.current.t) > 0.05) {
+      // Playing forward a little, not a jump (a seek or a resumed position is not proof the stream plays).
+      if (lastMove.current.t >= 0 && ct > lastMove.current.t && ct - lastMove.current.t < 2) everMoved.current = true;
+      lastMove.current = { t: ct, at: Date.now() };
+      setStalled(false);
+    }
+  }, [status?.currentTime]);
+  useEffect(() => {
+    if (phase !== 'playing') return;
+    lastMove.current = { t: status?.currentTime ?? 0, at: Date.now() };
+    const id = setInterval(() => {
+      const still = Date.now() - lastMove.current.at;
+      if (!everMoved.current && still > LOAD_TIMEOUT_MS) { player.pause(); setWant(false); setError('timeout'); }
+      else if (everMoved.current && still > STALL_MS) setStalled(true);
+    }, 1000);
+    return () => clearInterval(id);
+  }, [phase, attempt, player]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const start = useCallback((it: ListenItem, auto = false) => {
+    autoRef.current = auto;
+    playToken.current++;
+    if (!auto) { skipsRef.current = 0; setNote(null); }
+    historyRef.current = pushHistory(historyRef.current, it.key);
     itemRef.current = it;
     wasPlaying.current = false;
     setItem(it);
@@ -182,7 +312,11 @@ export function ListenProvider({ children }: { children: React.ReactNode }) {
     setStatus(null);
     setAttempt((a) => a + 1);
     try {
+      // Paused first: on the web expo-audio's replace() would otherwise start the new element itself, at volume 1 and
+      // unmuted, before the next line sets its level (tester finding, 29 Nov). play() below starts it at the right level.
+      try { player.pause(); } catch {}
       player.replace({ uri: it.url, name: it.title });
+      try { player.volume = gainRef.current; player.muted = mutedRef.current; } catch {}
       player.setActiveForLockScreen(
         true,
         { title: it.title, artist: it.kind === 'radio' ? it.note || 'Live radio' : it.artist || 'Kirtan', albumTitle: (it.kind === 'library' || it.kind === 'vyakhya') && it.theme ? it.theme : 'Sangat Saathi' },
@@ -206,7 +340,10 @@ export function ListenProvider({ children }: { children: React.ReactNode }) {
   const play = useCallback((it: ListenItem) => {
     const cur = itemRef.current;
     // Something outside the current list (a radio station, a search result) ends the album queue.
-    if (!queueRef.current.some((q) => q.key === it.key)) { queueRef.current = []; setQueue([]); }
+    if (!queueRef.current.some((q) => q.key === it.key)) {
+      queueRef.current = []; setQueue([]);
+      collectionRef.current = 'other'; setCollection('other');
+    }
     // Resume a paused recording where it was. Radio always reconnects, so it plays live and not stale buffer.
     if (cur && cur.key === it.key && cur.url === it.url && isRecording(it.kind) && !error && status?.isLoaded) {
       setSleptAt(null);
@@ -217,15 +354,19 @@ export function ListenProvider({ children }: { children: React.ReactNode }) {
     start(it);
   }, [player, start, error, status?.isLoaded]);
 
-  const pause = useCallback(() => { player.pause(); setWant(false); }, [player]);
+  const pause = useCallback(() => { playToken.current++; player.pause(); setWant(false); }, [player]);
 
   const stop = useCallback(() => {
+    playToken.current++;
     player.pause();
     try { player.clearLockScreenControls(); } catch {}
     itemRef.current = null;
     sleepRef.current = null;
     queueRef.current = [];
     setQueue([]);
+    failedRef.current = new Set();
+    skipsRef.current = 0;
+    setNote(null);
     setItem(null);
     setWant(false);
     setError(null);
@@ -235,7 +376,7 @@ export function ListenProvider({ children }: { children: React.ReactNode }) {
     setSleptAt(null);
   }, [player]);
 
-  const retry = useCallback(() => { if (itemRef.current) start(itemRef.current); }, [start]);
+  const retry = useCallback(() => { stationTries.current = { key: '', n: 0 }; if (itemRef.current) start(itemRef.current); }, [start]);
 
   const toggle = useCallback(() => {
     const it = itemRef.current;
@@ -248,38 +389,111 @@ export function ListenProvider({ children }: { children: React.ReactNode }) {
   const seekBy = useCallback((seconds: number) => {
     if (!status?.isLoaded || !itemRef.current || !isRecording(itemRef.current.kind)) return;
     const to = Math.max(0, Math.min((status.duration || 0) - 1, (status.currentTime || 0) + seconds));
+    armGrace();
     player.seekTo(to).catch(() => {});
   }, [player, status?.isLoaded, status?.duration, status?.currentTime]);
 
   const seekTo = useCallback((seconds: number) => {
     if (!status?.isLoaded || !itemRef.current || !isRecording(itemRef.current.kind)) return;
+    armGrace();
     player.seekTo(Math.max(0, Math.min((status.duration || 0) - 1, seconds))).catch(() => {});
   }, [player, status?.isLoaded, status?.duration]);
 
-  const playList = useCallback((items: ListenItem[], index: number) => {
+  // auto: the list was started by the player's own choice (Next Ragi), not a tap on that track, so a first one that will
+  // not play is skipped by the bounded rule (afterFailure) instead of showing its error.
+  const playList = useCallback((items: ListenItem[], index: number, opts?: { collection?: Collection; auto?: boolean }) => {
     const it = items[index];
     if (!it) return;
+    // The same list again (a tap on another row of it) keeps what failed; a new list starts clean.
+    const same = items.length === queueRef.current.length && items.every((x, i) => x.key === queueRef.current[i]?.key);
+    if (!same) failedRef.current = new Set();
     queueRef.current = items;
     setQueue(items);
-    play(it);
-  }, [play]);
+    const c = opts?.collection ?? 'other';
+    collectionRef.current = c;
+    setCollection(c);
+    if (opts?.auto) { skipsRef.current = 0; setNote(null); start(it, true); } else play(it);
+  }, [play, start]);
 
-  const next = useCallback(() => {
-    const it = queueStep(queueRef.current, itemRef.current?.key, 1);
-    if (it) start(it);
+  const modeNow = () => modesRef.current[collectionRef.current];
+  const pickArgs = () => ({ queue: queueRef.current, current: itemRef.current, history: historyRef.current, failed: failedRef.current });
+
+  const setEndMode = useCallback((m: EndMode) => {
+    const nextModes = { ...modesRef.current, [collectionRef.current]: m };
+    modesRef.current = nextModes;
+    setModes(nextModes);
+    AsyncStorage.setItem(MODES_KEY, JSON.stringify(nextModes)).catch(() => {});
+  }, []);
+
+  const playAt = useCallback((key: string) => {
+    const it = queueRef.current.find((x) => x.key === key);
+    if (!it) return;
+    failedRef.current.delete(key); // picked by hand: give it another try
+    start(it);
   }, [start]);
 
-  // Previous restarts the track when it has played a few seconds, like most players; otherwise it goes back one.
+  // Next is the listener's own choice: it always moves (in shuffle a random pick), whatever happens at the end.
+  const next = useCallback(() => {
+    const it = nextOf(modeNow(), pickArgs());
+    if (it) start(it);
+    else setNote(END_OF_LIST);
+  }, [start]);
+
+  // Previous restarts the track when it has played a few seconds, like most players; otherwise it goes back one
+  // (in shuffle, to the one played before).
   const prev = useCallback(() => {
-    const it = queueStep(queueRef.current, itemRef.current?.key, -1);
+    const it = prevOf(modeNow(), pickArgs());
     if ((status?.currentTime ?? 0) > 3 || !it) { if (status?.isLoaded) player.seekTo(0).catch(() => {}); return; }
+    // Going back steps back through the history: what came after the one we return to is dropped, so pressing
+    // Previous again goes further back instead of to the track just left.
+    historyRef.current = backTo(historyRef.current, it.key);
     start(it);
   }, [start, player, status?.currentTime, status?.isLoaded]);
 
-  // A finished album track plays on into the next one; the end of the album (or a single track) just stops.
-  onFinish.current = () => { const it = queueStep(queueRef.current, itemRef.current?.key, 1); if (it) start(it); };
-  const hasNext = !!queueStep(queue, item?.key, 1);
-  const hasPrev = !!queueStep(queue, item?.key, -1);
+  // The end of a recording: play on as the setting says (src/listen/queue.ts onEnd). Repeat plays the same one again.
+  onFinish.current = () => {
+    const cur = itemRef.current;
+    const mode = modeNow();
+    const it = onEnd(mode, pickArgs());
+    if (it && cur && it.key === cur.key) {
+      autoRef.current = true;
+      setWant(true);
+      // Play only once the seek to the start has finished (on iOS play during a seek can start from the end).
+      armGrace();
+      const tok = ++playToken.current;
+      const go = () => { if (playToken.current === tok) player.play(); };
+      player.seekTo(RESTART_AT).then(go, go);
+    } else if (it) { setNote(null); start(it, true); }
+    else if (mode !== 'stop' && queueRef.current.length > 1) setNote(END_OF_LIST);
+  };
+
+  // A track that would not play: when it was reached by playing on, skip to another one, at most MAX_SKIPS in a row
+  // (src/listen/queue.ts afterFailure), so a list of dead links never loops. A tapped track shows its error instead.
+  const handledFail = useRef(0);
+  useEffect(() => {
+    if (phase !== 'error' || !item || handledFail.current === attempt) return;
+    handledFail.current = attempt;
+    failedRef.current.add(item.key);
+    const act = afterFailure({ auto: autoRef.current, queueSize: queueRef.current.length, skipsInARow: skipsRef.current });
+    if (act === 'skip') {
+      const mode = modeNow();
+      const it = onEnd(mode === 'shuffle' ? 'shuffle' : 'next', pickArgs());
+      if (it && it.key !== item.key) {
+        skipsRef.current += 1;
+        setNote(skipNote(skipsRef.current));
+        start(it, true);
+        return;
+      }
+      // Nothing left in the list that has not failed: say so, after the skips.
+      if (skipsRef.current > 0) { setNote(`${skipNote(skipsRef.current)} ${END_OF_LIST}`); return; }
+    }
+    if (autoRef.current && skipsRef.current >= MAX_SKIPS) setNote(STOP_AFTER_SKIPS);
+  }, [phase, item, attempt, start]);
+
+  const endMode = modes[collection];
+  const probe = { queue, current: item, history: historyRef.current, failed: failedRef.current, rand: () => 0 };
+  const hasNext = !!nextOf(endMode, probe);
+  const hasPrev = !!prevOf(endMode, probe);
 
   const setSleep = useCallback((minutes: number | null) => {
     const at = minutes ? Date.now() + minutes * 60000 : null;
@@ -291,14 +505,139 @@ export function ListenProvider({ children }: { children: React.ReactNode }) {
 
   const setTab = useCallback((tab: ListenKind) => setSaved((s) => (s.tab === tab ? s : { ...s, tab })), []);
 
+  // The karaoke mix: the track's level for singing along over it (src/library/KirtanSing.tsx). Not saved: each start
+  // is at full.
+  const [volume, setVolumeState] = useState(1);
+  const setVolume = useCallback((v: number) => setVolumeState(Math.max(0, Math.min(1, v))), []);
+  // The listener's Volume, Mute and Even volume, saved between sessions (src/listen/volume.ts).
+  const [vol, setVol] = useState<VolumeSetting>(DEFAULT_VOLUME);
+  // Until storage answers (a few milliseconds) the player stays muted, so a saved Mute is never broken by a track that
+  // starts first; a change made in that time is kept and applied on top of the saved setting, not on the default
+  // (review finding 4, 29 Nov 2026).
+  const [volReady, setVolReady] = useState(false);
+  const loadedVol = useRef(false);
+  const earlyVol = useRef<((v: VolumeSetting) => VolumeSetting)[]>([]);
+  useEffect(() => {
+    const done = (disk: VolumeSetting) => {
+      loadedVol.current = true;
+      const merged = earlyVol.current.reduce((a, f) => f(a), disk);
+      if (earlyVol.current.length) AsyncStorage.setItem(VOLUME_KEY, JSON.stringify(merged)).catch(() => {});
+      earlyVol.current = [];
+      setVol(merged);
+      setVolReady(true);
+    };
+    AsyncStorage.getItem(VOLUME_KEY).then((raw) => done(parseVolume(raw)), () => done({ ...DEFAULT_VOLUME }));
+  }, []);
+  const saveVol = useCallback((f: (v: VolumeSetting) => VolumeSetting) => {
+    if (!loadedVol.current) earlyVol.current.push(f);
+    setVol((cur) => {
+      const n = f(cur);
+      if (loadedVol.current) AsyncStorage.setItem(VOLUME_KEY, JSON.stringify(n)).catch(() => {});
+      return n;
+    });
+  }, []);
+  const setAppVolume = useCallback((v: number) => saveVol((c) => ({ ...c, level: setLevel(v), muted: false })), [saveVol]);
+  const setMuted = useCallback((m: boolean) => saveVol((c) => ({ ...c, muted: m })), [saveVol]);
+  const setEvenVolume = useCallback((on: boolean) => saveVol((c) => ({ ...c, even: on })), [saveVol]);
+  const volumeSupport = useMemo<VolumeSupport>(() => volumeSupportOf({
+    os: Platform.OS,
+    userAgent: typeof navigator !== 'undefined' ? navigator.userAgent : '',
+    maxTouchPoints: typeof navigator !== 'undefined' ? navigator.maxTouchPoints : 0,
+  }), []);
+  // Even volume (request B): the measured loudness of a Library recording and the target, from the server
+  // (backend/loudness.js). Asked for when the recording starts and for its neighbours in the list, kept for the session
+  // (a recording that was not measured is remembered as such; a failed request is asked again next time). While the
+  // answer is awaited the recording is held silent, for at most ASK_HOLD_MS, so a loud one does not start loud and then
+  // drop (review finding 3); past that, or offline, it plays at its own level and the panel says the numbers could not
+  // be fetched ('failed', review finding 2).
+  type Loud = { lufs: number; target: number } | null | 'failed';
+  const ASK_HOLD_MS = 1500;
+  const loudCache = useRef(new Map<string, Loud>());
+  const loudAsked = useRef(new Set<string>());
+  const [loud, setLoud] = useState<{ id: string; v: Loud } | null>(null);
+  const askLoud = useCallback((id: string) => {
+    if (!API_URL) { if (itemRef.current?.kind === 'library' && itemRef.current.id === id) setLoud({ id, v: 'failed' }); return; }
+    if (loudCache.current.has(id) || loudAsked.current.has(id)) return;
+    loudAsked.current.add(id);
+    // At most 8 s per question, so a hanging request can never keep a recording waiting.
+    const ctl = new AbortController();
+    const timer = setTimeout(() => ctl.abort(), 8000);
+    fetch(`${API_URL}/api/loudness/${encodeURIComponent(id)}`, { signal: ctl.signal })
+      .then((r) => (r.ok ? r.json() : r.status === 404 ? null : Promise.reject(new Error(String(r.status)))))
+      .then((j) => {
+        const v: Loud = j && typeof j.lufs === 'number' && typeof j.target === 'number' ? { lufs: j.lufs, target: j.target } : null;
+        if (loudCache.current.size > 2000) loudCache.current.clear();
+        loudCache.current.set(id, v);
+        if (itemRef.current?.kind === 'library' && itemRef.current.id === id) setLoud({ id, v });
+      })
+      .catch(() => { if (itemRef.current?.kind === 'library' && itemRef.current.id === id) setLoud((cur) => (cur && cur.id === id && cur.v !== 'failed' ? cur : { id, v: 'failed' })); })
+      .finally(() => { clearTimeout(timer); loudAsked.current.delete(id); });
+  }, []);
+  useEffect(() => {
+    if (!item || item.kind !== 'library') return;
+    const hit = loudCache.current.get(item.id);
+    let hold: ReturnType<typeof setTimeout> | null = null;
+    if (hit !== undefined) setLoud({ id: item.id, v: hit });
+    else {
+      askLoud(item.id);
+      const id = item.id;
+      hold = setTimeout(() => setLoud((cur) => (cur && cur.id === id ? cur : { id, v: 'failed' })), ASK_HOLD_MS);
+    }
+    const at = queueRef.current.findIndex((q) => q.key === item.key);
+    for (const q of [queueRef.current[at + 1], queueRef.current[at - 1]]) if (q && q.kind === 'library') askLoud(q.id);
+    return () => { if (hold) clearTimeout(hold); };
+  }, [item, askLoud]);
+  const mine = item && item.kind === 'library' && loud && loud.id === item.id ? loud.v : undefined;
+  const measured = mine && mine !== 'failed' ? mine : null;
+  const trackGain = vol.even && measured ? gainFor(measured, measured.target) : 1;
+  const loudness: Listen['loudness'] = !item || item.kind !== 'library' ? { state: 'n/a' }
+    : measured ? { state: 'measured', lufs: measured.lufs, target: measured.target }
+    : mine === 'failed' ? { state: 'unavailable' } : mine === null ? { state: 'not-measured' } : { state: 'asking' };
+  // On iPhone / iPad web a volume below 1 is ignored, so only Mute is applied there (the panel says so).
+  const gain = effectiveGain({ level: volumeSupport === 'full' ? vol.level : 1, muted: vol.muted, mix: volume, track: trackGain });
+  // Held silent while the even-volume numbers are awaited (at most ASK_HOLD_MS), only where a level can be set.
+  const holding = vol.even && volumeSupport === 'full' && loudness.state === 'asking';
+  const mutedNow = vol.muted || !volReady || holding;
+  gainRef.current = gain;
+  mutedRef.current = mutedNow;
+  // Each new source is a new media element on the web (expo-audio replace), so this runs on every item and attempt.
+  useEffect(() => {
+    try { player.volume = gain; } catch {}
+    try { player.muted = mutedNow; } catch {}
+  }, [item, attempt, player, gain, mutedNow]);
+  // When the silent hold ends near the start, go back to the very start, so the opening words heard while silent are
+  // not lost (review of 8181f90).
+  const wasHolding = useRef<string | null>(null);
+  const timeNow = useRef(0);
+  timeNow.current = status?.currentTime ?? 0;
+  useEffect(() => {
+    const key = item?.key ?? null;
+    if (holding) { wasHolding.current = key; return; }
+    if (wasHolding.current && wasHolding.current === key && timeNow.current > 0.05 && timeNow.current < 3) {
+      armGrace();
+      player.seekTo(0).catch(() => {});
+    }
+    wasHolding.current = null;
+  }, [holding, item, player, armGrace]);
+  // A play from the app (not a seek by the listener): counts "not playing" just after it as buffering.
+  const playFrom = useCallback((seconds: number) => {
+    armGrace();
+    setWant(true);
+    const tok = ++playToken.current;
+    const go = () => { if (playToken.current === tok) player.play(); };
+    player.seekTo(Math.max(RESTART_AT, seconds)).then(go, go);
+  }, [player, armGrace]);
+
   const value = useMemo<Listen>(() => ({
-    item, phase, error, stalled,
+    item, phase, error, stalled, retrying,
     currentTime: status?.currentTime ?? 0,
     duration: status?.duration ?? 0,
     sleepEndsAt, sleepMinutes, sleptAt, saved,
     play, toggle, pause, stop, retry, seekBy, setSleep, setTab,
-    seekTo, hasNext, hasPrev, playList, next, prev,
-  }), [item, phase, error, stalled, status?.currentTime, status?.duration, sleepEndsAt, sleepMinutes, sleptAt, saved, play, toggle, pause, stop, retry, seekBy, setSleep, setTab, seekTo, hasNext, hasPrev, playList, next, prev]);
+    seekTo, hasNext, hasPrev, queue, collection, endMode, setEndMode, note, playList, playAt, next, prev,
+    volume, setVolume, playFrom,
+    appVolume: vol.level, muted: vol.muted, setAppVolume, setMuted, volumeSupport, evenVolume: vol.even, setEvenVolume, trackGain, loudness,
+  }), [vol, setAppVolume, setMuted, volumeSupport, setEvenVolume, trackGain, loudness.state, measured, item, phase, error, stalled, status?.currentTime, status?.duration, sleepEndsAt, sleepMinutes, sleptAt, saved, play, toggle, pause, stop, retry, seekBy, setSleep, setTab, seekTo, hasNext, hasPrev, queue, collection, endMode, setEndMode, note, playList, playAt, next, prev, volume, setVolume, playFrom, retrying]);
 
   return <C.Provider value={value}>{children}</C.Provider>;
 }

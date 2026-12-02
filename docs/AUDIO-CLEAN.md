@@ -87,6 +87,57 @@ Each **rejected** copy moves to `D:\Claude\clean\rejected\` (same subfolders); *
 
 A row for `feat_audio_clean`, marked "In this dashboard", with no API: the files never reach the server.
 
+## Pilot: SikhLive recordings, lightest setting (30 Nov 2026)
+
+The owner has permission to download and edit the SikhLive.com recordings; 50 pilot files are in
+`G:\Gurbani App Data\audio-library\files` (record: `pilot-record.csv`). Ten varied ones were tried with this tool's chain
+at its lightest. **Not done until the owner approves**: more files, publishing, or any change to what the app plays.
+
+    node scripts/audio-clean/pilot.cjs --lib "G:\Gurbani App Data\audio-library" --id <id> [--id ...]
+    node scripts/audio-clean/pilot.cjs --lib "G:\Gurbani App Data\audio-library" --borderline --id <id> [--id ...]
+    node scripts/audio-clean/pilot-page.cjs --lib "G:\Gurbani App Data\audio-library"
+
+How each file is decided (measured, `scripts/audio-clean/pilot.cjs`):
+
+- **Noise**: afftdn at nr 6, 9, then 12 dB (its noise floor set to the file's own quiet level), tried on two 60 s
+  excerpts. The lightest that lowers the quietest moments by 3 dB or more, without moving the music's middle level by
+  1.5 dB, is used. If even 12 does not, the file has **no real noise and is left unchanged** (no copy). On pure pink
+  noise this method lowers it 3 to 6 dB, so it does find steady hiss.
+- **Low-pass 12 kHz**: only where the band above 12 kHz is hiss. On every 32 kHz+ file here that band was sound (17 to
+  26 dB louder in the music than in the pauses), so the low-pass is **left out**. Note: the tool's low-pass is a gentle
+  2-pole filter; on these files it took only 2 to 3 dB off the sound above 12 kHz. That is a small loss of "air"; the
+  page has the same 30 s with and without it, for the ear. Files sampled at 24 kHz or less have nothing above 11 to 12
+  kHz, so it never applies to them.
+- **High-pass 80 Hz**: only for rumble; here the low band was always part of the sound (voice, tabla), so it is left out.
+- **Level**: two-pass loudnorm to **-19.5 LUFS** (the app's even-volume target), linear (one gain for the whole file).
+- The tool's safety check (length within 0.5 %, voice band share within 1 dB) on every copy.
+
+**Result (10 files: kirtan, a female ragi, paath, katha old and new, dhadi, a 76 s old recording)**:
+
+| id | what | decision |
+| --- | --- | --- |
+| 1471e08d89c8 | Paath, Anand Sahib (22 kHz, 40 kbps) | **cleaned**: nr 6 (lightest), quiet moments -40.9 to -44.4 dBFS, level -17.3 to -19.5 LUFS, voice band share +0.0 dB, length +0.003 % |
+| ad9dbe6678f4 | Bakshish Singh (Puratan), old, 76 s | unchanged (nr 12 moved the pauses 0.8 dB) |
+| 751d35706b5b | Giani Thakur Singh, katha, 24 kbps mono | unchanged, **borderline** (1.4 dB): 30 s pair for the ear |
+| 0833d1208259 | Lakhvinder Singh, 320 kbps | unchanged (0.3 dB) |
+| 8e98a61384e2 | Jagjit Singh, 205 kbps | unchanged (0.4 dB) |
+| 49c349e20ad6 | Baljit Kaur Khalsa | unchanged (0.8 dB) |
+| a541d5c4542d | Professor Zorawar Singh | unchanged, **borderline** (1.6 dB): 30 s pair |
+| 62603da487d0 | Giani Krishan Singh, katha | unchanged, **borderline** (1.6 dB): 30 s pair |
+| 99af91ce2ca1 | Charan Singh Alamgir, dhadi | unchanged (0.2 dB). Very loud (-3.5 LUFS), probably clipped when made: cleaning cannot undo that; the app evens its level when it plays |
+| 40722ea617b8 | Saroop Singh Kadiana, dhadi, mono | unchanged (0.3 dB) |
+
+Originals checked byte for byte (sha1) before and after: unchanged. Output, all in
+`G:\Gurbani App Data\audio-library\cleaned`: the cleaned copy, `lowpass-check\` (6 pairs), `borderline-check\` (3 pairs, both at
+-19.5 LUFS so only the noise reduction differs), `pilot-report.json` / `.csv`, and **`compare.html`**: open it from the
+folder. Original and cleaned continue from the same point when switched (Space flips); loudness matching is on by
+default; your choice per file (keep cleaned, keep original, not sure, or "needs cleaning after all") is kept in the
+browser and downloads as a CSV.
+
+**Limits**: noise is judged in the quietest moments; steady noise under continuous singing with no pauses can be missed
+(hence the borderline pairs). Nothing was judged by a person listening. The cleaned copy is re-encoded (mp3, VBR q2) at
+the original's sample rate.
+
 ## Files
 
 - `scripts/audio-clean/audio-clean.cjs`: the PC tool (zero dependencies; ffmpeg does the audio).

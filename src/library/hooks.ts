@@ -7,6 +7,9 @@ import {
 } from './logic';
 import { parseWords, type WordTimings } from './wordsync';
 import { parseKirtanLines, type KirtanTimings } from './kirtansync';
+import { aidsFromShabad, shabadsOf, type LineAids } from './kirtanText';
+import { fetchJson } from '@/api/banidb';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { HttpError, getJson, linesPath, wordsPath } from './api';
 import { dropSavedWords, keepWords, readSavedWords } from './offline';
 
@@ -155,4 +158,40 @@ export function useKirtanLines(id: string | null): KirtanTimings | null {
     return () => { live = false; };
   }, [id]);
   return tm;
+}
+
+// Transliterations and meanings for a kirtan track's lines, from BaniDB (GET /v2/shabads/:id), only for lines whose
+// Gurmukhi matches the timing file exactly (src/library/kirtanText.ts). Each shabad is fetched once and kept on the
+// phone, so it works offline after the first time. state: 'idle' (nothing asked for), 'loading', 'ready', 'offline'.
+export type AidsState = { aids: Map<number, LineAids>; used: Set<string>; state: 'idle' | 'loading' | 'ready' | 'offline' };
+const aidsCache = new Map<string, { aids: Map<number, LineAids>; used: Set<string> }>();
+const NO_AIDS: AidsState = { aids: new Map(), used: new Set(), state: 'idle' };
+export function useKirtanAids(tm: KirtanTimings | null, wanted: boolean): AidsState {
+  const key = tm ? tm.id : '';
+  const [st, setSt] = useState<AidsState>(NO_AIDS);
+  useEffect(() => {
+    if (!tm || !wanted) return;
+    const hit = aidsCache.get(tm.id);
+    if (hit) { setSt({ ...hit, state: 'ready' }); return; }
+    let live = true;
+    setSt({ aids: new Map(), used: new Set(), state: 'loading' });
+    const want = new Map([...tm.lines.values()].map((l) => [l.id, l.gur]));
+    const used = new Set<string>();
+    const aids = new Map<number, LineAids>();
+    Promise.all(shabadsOf(tm.lines.values()).map(async (sid) => {
+      const k = `banidb:kshabad:${sid}`;
+      let raw: unknown = null;
+      try { raw = await fetchJson(`https://api.banidb.com/v2/shabads/${sid}`); AsyncStorage.setItem(k, JSON.stringify(raw)).catch(() => {}); }
+      catch { try { const c = await AsyncStorage.getItem(k); raw = c ? JSON.parse(c) : null; } catch { raw = null; } }
+      if (raw) aidsFromShabad(raw, want, used).forEach((v, id) => aids.set(id, v));
+      return !!raw;
+    })).then((got) => {
+      if (got.some(Boolean)) aidsCache.set(tm.id, { aids, used });
+      if (live) setSt({ aids, used, state: got.some(Boolean) ? 'ready' : 'offline' });
+    });
+    return () => { live = false; };
+  }, [key, wanted]); // eslint-disable-line react-hooks/exhaustive-deps
+  // A different track (or none) never shows the last track's aids.
+  if (!tm || !wanted) return NO_AIDS;
+  return st;
 }

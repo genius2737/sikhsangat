@@ -7,6 +7,8 @@ export type Settings = {
   translit: boolean;
   english: boolean;
   punjabi: boolean;
+  hindi: boolean; // Hindi meaning in the SGGS, Nitnem and Hukamnama readers, where BaniDB has it
+  hindiTranslit: boolean; // Hindi (Devanagari) transliteration, same readers
   larivaar: boolean;
   dark: boolean;
   hukamReminder: boolean;
@@ -28,6 +30,8 @@ export const DEFAULT_SETTINGS: Settings = {
   translit: false,
   english: true,
   punjabi: false,
+  hindi: false,
+  hindiTranslit: false,
   larivaar: false,
   dark: false,
   hukamReminder: false,
@@ -61,6 +65,8 @@ export function cleanSettings(raw: unknown): Settings {
     translit: bool('translit'),
     english: bool('english'),
     punjabi: bool('punjabi'),
+    hindi: bool('hindi'),
+    hindiTranslit: bool('hindiTranslit'),
     larivaar: bool('larivaar'),
     dark: bool('dark'),
     hukamReminder: bool('hukamReminder'),

@@ -123,7 +123,7 @@ const noticeShown = (body) => warnTag(body) !== '' && !/\shidden(\s|>|=)/.test(w
       ok(inline.length === 2, 'two inline scripts: the debug box and the /tv to /tv/ fix');
       for (const [i, src] of inline.entries()) { let err = ''; try { acorn.parse(src, { ecmaVersion: 5 }); } catch (e) { err = e.message; } ok(!err, `inline script ${i + 1} parses as ES5${err ? ': ' + err : ''}`); }
     }
-    ok(/window\.onerror/.test(page) && /onunhandledrejection/.test(page) && /js:ok build:/.test(page) && /debug=0/.test(page), 'the page has the debug box: errors, failed files, and js:ok with the build id');
+    ok(/window\.onerror/.test(page) && /onunhandledrejection/.test(page) && /js:ok build:/.test(page) && /debug=1/.test(page), 'the page has the debug box: errors, failed files, and js:ok with the build id');
     const config = fs.readFileSync(path.join(web, refs.find((r) => /config/.test(r))), 'utf8');
     ok(/"build":"[0-9a-f]{10}"/.test(config), 'config.js carries the build id the debug box shows');
     console.log(`\n${n} checks passed`);

@@ -540,7 +540,7 @@
     // Official links (backend/officiallinks.js), one folder each: 404 while off. The kirtan and paath lists follow feat_sources.
     { flag: 'feat_katha', open: 'katha', counts: ['katha_links'], offStatus: 404, api: { url: '/api/links/katha_links', count: (j) => ((j && j.items) || []).length },
       works: ['Katha in More: SikhNet Play katha collections, Browse by orator (every katha vaachak of the SikhLive.com katha index and the SikhNet Play Artists Directory) and Kirtan with katha',
-        'Every row opens the source’s own page (Opens official site), with its credit; search and sections', 'Dashboard: Play opens the official page and Check link on every row of Katha: official links'] },
+        'Every row opens the source’s own page (Read the page here), with its credit; search and sections', 'Dashboard: Play opens the official page and Check link on every row of Katha: official links'] },
     { flag: 'feat_videos', open: 'videos', counts: ['videos_links'], offStatus: 404, api: { url: '/api/links/videos_links', count: (j) => ((j && j.items) || []).length },
       works: ['Videos in More: the SikhLive.com Videos page, The Golden Temple, katha video series and Sikh song videos',
         'Every row opens the official page; videos play there and are never downloaded or hosted', 'Dashboard: Play and Check link on every row of Videos: official links'] },

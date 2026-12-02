@@ -1,11 +1,16 @@
 import React, { useMemo, useState } from 'react';
-import { Linking, Pressable, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { TextBox } from '@/keyboard/Keyboard';
 import { Button, Card, IconChip, ListGroup, MIN_TOUCH, P, Pill, SectionTitle, type, useTheme } from '@/ui';
 import { useListen } from '@/listen/PlayerProvider';
 import { useOfficialLinks } from './hooks';
-import { FIRST_ROWS, TEXT, buttonText, creditLine, detailOf, groupsOf, sectionCounts, sectionLabel, sectionsOf, tapAction, toPlayerItem, type LinkRow, type ListId } from './logic';
+import { useContent } from '@/content';
+import { FIRST_ROWS, REVIEW_SECTIONS, TEXT, buttonText, creditLine, detailOf, groupsOf, sectionCounts, sectionLabel, sectionsOf, tapAction, toPlayerItem, type LinkRow, type ListId } from './logic';
+import { openLink } from '@/links/open';
+import { Platform } from 'react-native';
+import { shownOn } from '@/links/logic';
+import { embedFor } from '@/links/embed';
 
 // One list of official links (SikhNet Play, SikhLive.com), grouped by sub-section, with section tabs when the list has
 // more than one, a search box for longer lists, and the credit line. Used inside the Kirtan library, Katha, Videos and
@@ -13,7 +18,10 @@ import { FIRST_ROWS, TEXT, buttonText, creditLine, detailOf, groupsOf, sectionCo
 // sectionTop: something shown at the top of one section (History puts the app's own Gurus timeline in The 10 Guru Sahib).
 export function OfficialLinks({ list, heading, intro, sectionTop }: { list: ListId; heading?: string; intro?: string; sectionTop?: Record<string, React.ReactNode> }) {
   const th = useTheme();
-  const { rows } = useOfficialLinks(list);
+  const { rows: all } = useOfficialLinks(list);
+  // On the web, rows whose site forbids being shown inside other sites are hidden (they open inside the phone app's
+  // own viewer). Nothing on this list opens outside the app (owner, 30 Nov 2026).
+  const rows = useMemo(() => all.filter((r) => shownOn(Platform.OS, r.url, !!embedFor(r.url))), [all]);
   const { item: current, play, toggle } = useListen();
   const sections = useMemo(() => sectionsOf(list, rows), [list, rows]);
   const counts = useMemo(() => sectionCounts(rows), [rows]);
@@ -23,7 +31,10 @@ export function OfficialLinks({ list, heading, intro, sectionTop }: { list: List
   const [failed, setFailed] = useState('');
   const active = sections.includes(section) ? section : sections.length > 1 ? sections[0] : '';
   const groups = useMemo(() => groupsOf(rows, q.trim() ? '' : active, q), [rows, active, q]);
-  if (!rows.length) return null;
+  const { content } = useContent();
+  const gatkaOn = list === 'videos_links' && ['on', 'review'].includes(String(content.config.feat_gatka_turban || ''));
+  const gatkaEmpty = gatkaOn && !REVIEW_SECTIONS.some((s) => (counts[s] || 0) > 0);
+  if (!rows.length) return gatkaEmpty ? <Card style={{ marginTop: 12 }}><P muted>{TEXT.reviewEmpty}</P></Card> : null;
 
   const tap = async (r: LinkRow) => {
     setFailed('');
@@ -32,7 +43,7 @@ export function OfficialLinks({ list, heading, intro, sectionTop }: { list: List
       if (current && current.key === it.key) toggle(); else play(it);
       return;
     }
-    try { await Linking.openURL(r.url); } catch { setFailed(`${TEXT.failed} ${r.url}`); }
+    if (!openLink(r.url, { title: r.title, source: r.credit })) setFailed(`${TEXT.failed} ${r.url}`);
   };
 
   const linkRow = (r: LinkRow) => {
@@ -49,7 +60,7 @@ export function OfficialLinks({ list, heading, intro, sectionTop }: { list: List
         </View>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, minHeight: MIN_TOUCH }}>
           <Text style={[type.small, { color: th.sub }]}>{buttonText(r)}</Text>
-          <Ionicons name={plays ? (playing ? 'pause-circle' : 'play-circle') : 'open-outline'} size={18} color={th.sub} />
+          <Ionicons name={plays ? (playing ? 'pause-circle' : 'play-circle') : tapAction(r) === 'embed' ? 'play-circle-outline' : 'document-text-outline'} size={18} color={th.sub} />
         </View>
       </Pressable>
     );
@@ -61,7 +72,7 @@ export function OfficialLinks({ list, heading, intro, sectionTop }: { list: List
       {intro ? (
         <Card>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-            <IconChip icon="open-outline" />
+            <IconChip icon="document-text-outline" />
             <P style={{ flex: 1 }}>{intro}</P>
           </View>
         </Card>
@@ -81,6 +92,7 @@ export function OfficialLinks({ list, heading, intro, sectionTop }: { list: List
       ) : null}
       {failed ? <Card tone="sand" style={{ marginTop: 12 }}><Text accessibilityLiveRegion="polite" selectable style={[type.body, { color: th.ink }]}>{failed}</Text></Card> : null}
       {!groups.length ? <Card style={{ marginTop: 12 }}><P muted>{TEXT.none}</P></Card> : null}
+      {gatkaEmpty && !q.trim() ? <Card style={{ marginTop: 12 }}><P muted>{TEXT.reviewEmpty}</P></Card> : null}
       {groups.map((g) => {
         const all = !!open[g.name] || !!q.trim();
         const shown = all ? g.rows : g.rows.slice(0, FIRST_ROWS);

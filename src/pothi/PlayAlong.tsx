@@ -9,6 +9,7 @@ import { MIN_TOUCH, type, type Palette } from '@/ui';
 import { API_URL, useContent } from '@/content';
 import { useListen } from '@/listen/PlayerProvider';
 import { useInlinePlayer } from '@/listen/placement';
+import { BoundedVolumePanel, VolumeButton } from '@/listen/VolumeControl';
 import SeekBar from '@/listen/SeekBar';
 import { useWords } from '@/library/hooks';
 import { useOffline } from '@/library/offline';
@@ -27,7 +28,7 @@ export type PlayAlong = {
   focus: number; // line being sung, -1 for none
 };
 
-const asLibrary = (t: PothiTrack): LibraryTrack => ({ id: t.id, title: t.title, artist: t.artist, artistId: '', album: '', heading: '', url: t.url, page: t.page, credit: t.credit, license: t.license, artistGurmukhi: '', artistSource: '', author: '' });
+const asLibrary = (t: PothiTrack): LibraryTrack => ({ id: t.id, title: t.title, artist: t.artist, artistId: '', album: '', heading: '', url: t.url, page: t.page, credit: t.credit, license: t.license, artistGurmukhi: '', artistSource: '', author: '', karaoke: '' });
 
 export function usePlayAlong(shabad: PothiShabad | null): PlayAlong {
   const { on } = useContent();
@@ -72,6 +73,8 @@ export function KirtanBar({ pa, t, onPlay }: { pa: PlayAlong; t: Palette; onPlay
   const off = useOffline();
   const { track, tracks, mine } = pa;
   useInlinePlayer(mine && track ? `library:${track.id}` : null);
+  // This bar stands in for the mini player here, so it carries the Volume button too (request A).
+  const [showVolume, setShowVolume] = React.useState(false);
   if (!track) return null;
   const busy = mine && (phase === 'loading' || phase === 'buffering');
   const on = mine && (phase === 'playing' || busy);
@@ -119,7 +122,9 @@ export function KirtanBar({ pa, t, onPlay }: { pa: PlayAlong; t: Palette; onPlay
             </Text>
           )}
         </View>
+        <VolumeButton compact open={showVolume} onPress={() => setShowVolume(!showVolume)} />
       </View>
+      {showVolume ? <BoundedVolumePanel /> : null}
       <Text style={[type.small, { color: t.onNavySub, marginTop: 2 }]} numberOfLines={2}>
         {track.attached ? '' : `${S.suggestedHelp} `}{artistName(track.artist)} · {track.credit}{pa.synced ? ` · ${S.follows}` : ''}
       </Text>

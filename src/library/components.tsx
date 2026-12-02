@@ -1,18 +1,22 @@
 // Shared pieces for the Library screens. Lists are FlatLists (up to thousands of tracks, loaded 50 at a time), so rows
 // draw their own card frame instead of sitting inside a ListGroup.
 import React from 'react';
-import { ActivityIndicator, Alert, Linking, Pressable, StyleSheet, Text, View, type ViewStyle } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, Text, View, type ViewStyle } from 'react-native';
+import { confirmAction } from '@/ask';
 import { TextBox } from '@/keyboard/Keyboard';
 import { Ionicons } from '@expo/vector-icons';
 import { Button, Card, MIN_TOUCH, fonts, radius, type, useTheme, type Palette } from '@/ui';
 import NowPlaying from '@/listen/NowPlaying';
 import { useListen } from '@/listen/PlayerProvider';
 import { phaseLabel } from '@/listen/logic';
+import { collectionOf } from '@/listen/queue';
 import { useMiniPlayerSpace } from '@/listen/placement';
 import { useContent } from '@/content';
-import { UNKNOWN_ARTIST, artistSpoken, authorLine, toListenItem, type LibraryTrack } from './logic';
+import { router } from 'expo-router';
+import { KARAOKE_SCREEN, UNKNOWN_ARTIST, artistSpoken, authorLine, karaokeDetail, toListenItem, type LibraryTrack } from './logic';
 import { deleteOffline, saveForOffline, useOffline } from './offline';
 import type { Load } from './hooks';
+import { openLink } from '@/links/open';
 
 // One row of a card-like list: rounded top on the first row, rounded bottom on the last, hairline between.
 export function frame(t: Palette, first: boolean, last: boolean): ViewStyle {
@@ -25,7 +29,7 @@ export function frame(t: Palette, first: boolean, last: boolean): ViewStyle {
   };
 }
 
-const openPage = (url: string) => { if (url) Linking.openURL(url).catch(() => {}); };
+const openPage = (url: string) => { if (url) openLink(url); };
 
 function IconButton({ icon, label, onPress, color, busy }: { icon: React.ComponentProps<typeof Ionicons>['name']; label: string; onPress: () => void; color: string; busy?: boolean }) {
   return (
@@ -50,14 +54,20 @@ export function TrackRow({ track, queue, index, first, last, showArtist = true }
   const busy = off.isBusy(track.id);
   const start = () => {
     if (isCurrent) return toggle();
-    if (queue && queue.length > 1) playList(queue.map((x) => toListenItem(x, off.fileFor(x.id))), index);
+    // Kirtan albums shuffle on by default; Nitnem and Paths keep the passage order (src/listen/queue.ts).
+    if (queue && queue.length > 1) playList(queue.map((x) => toListenItem(x, off.fileFor(x.id))), index, { collection: collectionOf(track.heading) });
     else play(toListenItem(track, file));
   };
   const remove = () => {
     const go = () => { if (isCurrent && current?.url === file) stop(); deleteOffline(track.id); };
-    Alert.alert('Delete offline copy?', `"${track.title}" will be removed from this phone. You can still stream it.`, [
-      { text: 'Cancel', style: 'cancel' }, { text: 'Delete', style: 'destructive', onPress: go },
-    ]);
+    confirmAction('Delete offline copy?', `"${track.title}" will be removed from this phone. You can still stream it.`, 'Delete', go, { destructive: true });
+  };
+  // Sing karaoke: the same track (same id, queue and player) started unless it is already the one playing, then the
+  // karaoke screen with its lines or words lit. Only on tracks the server has timings for.
+  const sing = () => {
+    if (!isCurrent) start();
+    else if (phase === 'paused' || phase === 'error') toggle(); // toggle() restarts a failed track
+    router.navigate(KARAOKE_SCREEN);
   };
   const sub = [state, authorLine(track.author), file ? 'Saved for offline' : off.hasFailed(track.id) ? "Couldn't save" : ''].filter(Boolean).join(' - ');
   // Artist under the title (Unknown artist quietly, in the small grey line); the source credit stays below, smaller.
@@ -88,6 +98,13 @@ export function TrackRow({ track, queue, index, first, last, showArtist = true }
       </View>
       <View style={{ flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', paddingHorizontal: 16, paddingBottom: 4, marginTop: -6 }}>
         <Text style={[type.small, { color: t.sub }]}>{track.credit}</Text>
+        {track.karaoke ? (
+          <Pressable onPress={sing} accessibilityRole="button" accessibilityLabel={`Sing karaoke: ${track.title}, ${karaokeDetail(track.karaoke)}`}
+            style={({ pressed }) => ({ minHeight: MIN_TOUCH, flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 8, opacity: pressed ? 0.6 : 1 })}>
+            <Ionicons name="mic-outline" size={16} color={t.ink} />
+            <Text style={[type.small, { color: t.ink, textDecorationLine: 'underline' }]}>Sing karaoke</Text>
+          </Pressable>
+        ) : null}
         {track.page ? (
           <Pressable onPress={() => openPage(track.page)} accessibilityRole="link" accessibilityLabel={`Open original page for ${track.title} on SikhLive.com`}
             style={{ minHeight: MIN_TOUCH, justifyContent: 'center', paddingHorizontal: 8 }}>
@@ -112,7 +129,7 @@ export function SearchBox({ value, onChange, placeholder }: { value: string; onC
         autoCorrect={false}
         returnKeyType="search"
         accessibilityLabel={placeholder}
-        style={{ flex: 1, fontFamily: fonts.body, fontSize: 16, color: t.ink, paddingVertical: 10 }}
+        style={{ flex: 1, minHeight: MIN_TOUCH, fontFamily: fonts.body, fontSize: 16, color: t.ink, paddingVertical: 10 }}
       />
       {value ? (
         <Pressable onPress={() => onChange('')} accessibilityRole="button" accessibilityLabel="Clear search" style={{ width: MIN_TOUCH, height: MIN_TOUCH, alignItems: 'center', justifyContent: 'center' }}>

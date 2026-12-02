@@ -1,0 +1,91 @@
+// node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/review/logic.test.mjs
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import { aboutIn, filterHistoric, filterPersonalities, filterTerms, LANGS, MONTHS_GURMUKHI, pauriOfMonth, pauriRange, sakhiIn, sakhiLangs, termMeaning, toHistoric, toPersonalities, toTerms } from './logic.ts';
+import { buildDays, MONTHS_GURMUKHI as CAL_MONTHS } from '../calendar/astro.ts';
+
+const require = createRequire(import.meta.url);
+const seed = (n) => require(`../data/seed/${n}.json`);
+const read = (rel) => readFileSync(new URL(rel, import.meta.url), 'utf8');
+let n = 0;
+const test = (name, fn) => { fn(); n++; console.log('ok  :', name); };
+
+test('Sakhis: all ten Gurus and the three named Sikhs have a story; every story has Punjabi and Hindi', () => {
+  const rows = seed('sakhis');
+  const people = new Set(rows.map((r) => r.guru));
+  for (const g of ['Guru Nanak Dev Ji', 'Guru Angad Dev Ji', 'Guru Amar Das Ji', 'Guru Ram Das Ji', 'Guru Arjan Dev Ji', 'Guru Hargobind Sahib Ji', 'Guru Har Rai Sahib Ji', 'Guru Har Krishan Sahib Ji', 'Guru Tegh Bahadur Sahib Ji', 'Guru Gobind Singh Ji', 'Bhai Mani Singh Ji', 'Baba Deep Singh Ji', 'Baba Banda Singh Bahadur']) assert.ok(people.has(g), g);
+  for (const r of rows) for (const k of ['titlePa', 'bodyPa', 'titleHi', 'bodyHi']) assert.ok(r[k], `${r.id} ${k}`);
+  for (const r of rows.filter((x) => x.review === 'needs review')) assert.ok(r.sources, `${r.id} records its sources`);
+  assert.deepEqual(sakhiLangs(rows), ['en', 'pa', 'hi']);
+  assert.ok(rows.every((r) => /[਀-੿]/.test(r.bodyPa) && /[ऀ-ॿ]/.test(r.bodyHi)), 'Punjabi in Gurmukhi, Hindi in Devanagari');
+});
+test('a sakhi in another language falls back to English for a field with no translation', () => {
+  const r = { title: 'T', body: 'B', summary: 'S', lesson: 'L', titlePa: 'ਟ', bodyPa: 'ਬ' };
+  assert.deepEqual(sakhiIn(r, 'pa'), { title: 'ਟ', summary: 'S', body: 'ਬ', lesson: 'L', translated: true });
+  assert.equal(sakhiIn(r, 'hi').title, 'T');
+  assert.equal(sakhiIn(r, 'hi').translated, false);
+});
+test('Historical Gurdwaras: India and Pakistan, each with place, history, map point and sources; search', () => {
+  const list = toHistoric(seed('historic_gurdwaras'));
+  assert.equal(list.length, seed('historic_gurdwaras').length);
+  assert.ok(list.some((g) => g.country === 'India') && list.some((g) => g.country === 'Pakistan'));
+  assert.ok(list.every((g) => g.place && g.history && g.sources.length && g.lat !== null && g.lon !== null));
+  assert.deepEqual(filterHistoric(list, 'nankana').map((g) => g.id), ['hg-nankana-sahib']);
+  assert.ok(filterHistoric(list, '', 'Pakistan').every((g) => g.country === 'Pakistan'));
+  assert.ok(filterHistoric(list, 'ਸੀਸ ਗੰਜ').length === 1, 'Gurmukhi search');
+  assert.equal(toHistoric([{ id: 'x', name: 'X', history: 'h', lat: '200' }])[0].lat, null, 'a bad latitude gives no map');
+});
+test('Personalities: our own short pages with sources; search and kinds', () => {
+  const list = toPersonalities(seed('personalities'));
+  assert.ok(list.length >= 10 && list.every((p) => p.summary && p.body && p.sources.length));
+  assert.ok(filterPersonalities(list, 'taru').length === 1);
+  assert.ok(filterPersonalities(list, '', 'Martyr').every((p) => p.kind === 'Martyr'));
+});
+test('Sikh terms: three languages, found from any script', () => {
+  const list = toTerms(seed('sikh_terms'));
+  assert.ok(list.length >= 40 && list.every((t) => t.gurmukhi && t.en && t.pa && t.hi && t.hindi));
+  for (const q of ['langar', 'ਲੰਗਰ', 'लंगर', 'free kitchen']) assert.ok(filterTerms(list, q).some((t) => t.term === 'Langar'), q);
+  const l = list.find((t) => t.term === 'Langar');
+  assert.equal(termMeaning(l, 'pa'), l.pa);
+  assert.equal(termMeaning({ ...l, hi: '' }, 'hi'), l.en, 'no Hindi: English');
+});
+test('About Sikhism: five parts in each language, with sources', () => {
+  for (const lang of LANGS.map((l) => l.key)) {
+    const parts = aboutIn(seed('about_sikhism'), lang);
+    assert.equal(parts.length, 5);
+    assert.ok(parts.every((p) => p.heading && p.text && p.sources.length));
+  }
+  assert.match(aboutIn(seed('about_sikhism'), 'pa')[0].text, /[਀-੿]/);
+});
+test('Sangrand: each month is the pauri of Barah Maha Majh that names it (BaniDB bani 27, live sample)', () => {
+  const texts = require('../../scripts/samples/banis-27.json').verses.map((v) => v.verse.verse.unicode);
+  // The first word of each month's pauri, as Guru Arjan Dev Ji names the month (Ang 133-136).
+  const NAMED = ['ਚੇਤਿ', 'ਵੈਸਾਖਿ', 'ਜੇਠਿ', 'ਆਸਾੜੁ', 'ਸਾਵਣਿ', 'ਭਾਦੁਇ', 'ਅਸੁਨਿ', 'ਕਤਿਕਿ', 'ਮੰਘਿਰਿ', 'ਪੋਖਿ', 'ਮਾਘਿ', 'ਫਲਗੁਣਿ'];
+  for (let m = 0; m < 12; m++) {
+    const r = pauriRange(texts, pauriOfMonth(m));
+    assert.ok(r && r[1] > r[0], `month ${m}`);
+    assert.ok(texts.slice(r[0], r[1] + 1).join(' ').includes(NAMED[m]), `${MONTHS_GURMUKHI[m]}: pauri ${pauriOfMonth(m)} names it`);
+  }
+  assert.deepEqual(pauriRange(texts, 2), [13, 21]);
+  assert.equal(pauriRange(['no numbers'], 2), null);
+  assert.deepEqual([...MONTHS_GURMUKHI], [...CAL_MONTHS], 'the same month names as the calendar');
+});
+test('Sangrand: the calendar gives the solar month for a date (1 Dec 2026 is in Maghar)', () => {
+  const [d] = buildDays({ y: 2026, m: 12, d: 1 }, { y: 2026, m: 12, d: 1 });
+  assert.equal(d.solar.month, 8, 'Maghar');
+  assert.ok(d.solar.day >= 14 && d.solar.day <= 18, `day ${d.solar.day} of Maghar`);
+});
+test('the screens: each behind its own switch, with the review note; text boxes are TextBox', () => {
+  const screens = { 'about-sikhism': 'about_sikhism', terms: 'sikh_terms', personalities: 'personalities', 'historic-gurdwaras': 'historic_gurdwaras', sangrand: 'sangrand' };
+  for (const [file, flag] of Object.entries(screens)) {
+    const src = read(`../../app/${file}.tsx`);
+    assert.match(src, new RegExp(`FLAG\\.\\w+|'${flag}'`), file);
+    assert.match(src, /<ReviewGate /, `${file} uses the review gate`);
+    assert.doesNotMatch(src, /\bTextInput\b/, `${file}: TextBox only`);
+  }
+  assert.match(read('../../app/history.tsx'), /about-sikhism[\s\S]*personalities[\s\S]*terms/);
+  assert.match(read('../../app/gurdwaras.tsx'), /historic-gurdwaras/);
+  assert.match(read('../../app/hukamnama.tsx'), /sangrand/);
+});
+console.log(`\n${n} review-section tests passed`);

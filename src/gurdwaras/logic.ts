@@ -185,13 +185,7 @@ export const _resetGeocoder = () => { geoCache.clear(); lastGeoAt = 0; };
 // ---------- Links, sharing, saved results ----------
 export const osmUrl = (p: Pick<Place, 'lat' | 'lon'>) => `https://www.openstreetmap.org/?mlat=${p.lat}&mlon=${p.lon}#map=18/${p.lat}/${p.lon}`;
 
-// Maps app links: geo: on Android (opens the chosen maps app), Apple Maps on iOS; the OSM page is the fallback.
-export function directionsUrls(p: Place, os: string): string[] {
-  const name = encodeURIComponent(p.name);
-  if (os === 'android') return [`geo:${p.lat},${p.lon}?q=${p.lat},${p.lon}(${name})`, osmUrl(p)];
-  if (os === 'ios') return [`https://maps.apple.com/?daddr=${p.lat},${p.lon}&q=${name}`, osmUrl(p)];
-  return [osmUrl(p)];
-}
+// (Directions to the maps app were removed on 30 Nov 2026: the Map button shows osmUrl in the in-app map instead.)
 
 // Shares the Gurdwara only, never where the person is.
 export function shareText(p: Place): string {

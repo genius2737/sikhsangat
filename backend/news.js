@@ -15,6 +15,15 @@
 //   PUT  /api/admin/news/settings              { sources?: { id: true|false }, paused?: true|false }
 //   POST /api/admin/news/fetch                 read the feeds now (never sooner than 10 minutes after the last read)
 //   POST /api/admin/news/alerts/:id/approve | reject | send
+//   POST /api/admin/news/own  { title, text, link?, topic? }   the owner's own news item (owner request v4, part 3d)
+//   PUT  /api/admin/news/own/:id { ... }  ·  DELETE /api/admin/news/own/:id
+//   PUT  /api/admin/news/hide/:id { hidden: true|false }      hide any headline from the app (part 3d)
+//   POST /api/admin/news/gallery { image (data: URL, JPEG, PNG or WebP, at most 3 MB), caption, credit }
+//   PUT  /api/admin/news/gallery/:id { caption?, credit? }  ·  DELETE /api/admin/news/gallery/:id
+// Photo Gallery (part 3e), public while feat_news is on:
+//   GET /api/news/gallery  -> { photos: [{ id, caption, credit, added, src }] }  ·  GET /api/news/gallery/:id  the image
+// Only the dashboard sign-in (the owner or an admin) can add a photo, and each needs its credit or permission note.
+// The gallery starts empty. Photos are never taken from the papers' feeds.
 //
 // Alerts (no approval queue: the model picks, the owner can stop it):
 //   1. New headlines are sent in batches to a small fast Anthropic model (ASK_AI_NEWS_MODEL, default DEFAULT_MODEL)
@@ -42,6 +51,12 @@ const SOURCES = [
   { id: 'spokesman', name: 'Rozana Spokesman', lang: 'Punjabi', site: 'https://www.rozanaspokesman.com/', feed: 'https://www.rozanaspokesman.com/rss_feed/', hosts: ['rozanaspokesman.com'] },
   { id: 'nawanzamana', name: 'Nawan Zamana', lang: 'Punjabi', site: 'https://nawanzamana.in/', feed: 'https://nawanzamana.in/?feed=rss2', hosts: ['nawanzamana.in'] },
   { id: 'sikhsiyasat', name: 'Sikh Siyasat News', lang: 'English', site: 'https://sikhsiyasatnews.net/', feed: 'https://sikhsiyasatnews.net/feed/', hosts: ['sikhsiyasatnews.net', 'sikhsiyasat.net'] },
+  // Added 1 Dec 2026 (owner request v4, part 3c): each feed answered 200 with application/rss+xml and new items that
+  // week, every item linking to the source's own site.
+  { id: 'sikhpa', name: 'Sikh Press Association', lang: 'English', site: 'https://www.sikhpa.com/', feed: 'https://www.sikhpa.com/feed/', hosts: ['sikhpa.com'] },
+  { id: 'sikhcoalition', name: 'Sikh Coalition', lang: 'English', site: 'https://www.sikhcoalition.org/', feed: 'https://www.sikhcoalition.org/feed/', hosts: ['sikhcoalition.org'] },
+  { id: 'unitedsikhs', name: 'UNITED SIKHS', lang: 'English', site: 'https://unitedsikhs.org/', feed: 'https://www.unitedsikhs.org/feed/', hosts: ['unitedsikhs.org'] },
+  { id: 'khalsavox', name: 'Khalsa Vox', lang: 'English', site: 'https://khalsavox.com/', feed: 'https://khalsavox.com/feed/', hosts: ['khalsavox.com'] },
 ];
 // Checked and left out (no live RSS feed); shown in the dashboard so the owner knows why.
 const NOT_INCLUDED = [
@@ -50,6 +65,10 @@ const NOT_INCLUDED = [
   { name: 'Punjabi Tribune', site: 'https://www.punjabitribuneonline.com/', why: 'No RSS feed (the site advertises none; /feed answers 403).' },
   { name: 'Punjabi Jagran', site: 'https://www.punjabijagran.com/', why: 'No RSS feed (the site advertises none; only sitemaps).' },
   { name: 'Sikh24', site: 'https://www.sikh24.com/', why: 'The feed answers, but nothing new since July 2021.' },
+  { name: 'SikhNet', site: 'https://www.sikhnet.com/', why: 'No RSS feed for its news (/news/feed and /rss.xml are 404; checked 1 Dec 2026).' },
+  { name: 'World Sikh News', site: 'https://worldsikhnews.com/', why: 'The site did not answer (checked 1 Dec 2026).' },
+  { name: 'Babushahi', site: 'https://www.babushahi.com/', why: 'No RSS feed (/rss.php is 404; checked 1 Dec 2026).' },
+  { name: 'The Sikh Foundation', site: 'https://www.sikhfoundation.org/', why: 'The feed answers, but its newest item was from September 2026 (checked 1 Dec 2026).' },
 ];
 const TOPICS = [
   { id: 'panth', label: 'Gurdwaras and Panth' },
@@ -66,6 +85,17 @@ const TOPIC_WORDS = {
 const BLOCKED = /opinion|editorial|\bcolumn|interview|op-ed|rumou?r|alleg|\bclaims?\b|controvers|\bslams?\b|lashes|hits out|election|\bpolls?\b|\bvot(e|es|ed|ing)\b|\bparty\b|\bbjp\b|congress|\baap\b|akali dal|\bsad\b|minister|murder|\brape|gangster|arrest|scandal|ਸੰਪਾਦਕੀ|ਇੰਟਰਵਿਊ|ਅਫ਼ਵਾਹ|ਅਫਵਾਹ|ਦੋਸ਼|ਇਲਜ਼ਾਮ|ਵਿਵਾਦ|ਚੋਣ|ਵੋਟ|ਪਾਰਟੀ|ਭਾਜਪਾ|ਕਾਂਗਰਸ|ਅਕਾਲੀ ਦਲ|ਮੰਤਰੀ|ਕਤਲ|ਗੈਂਗਸਟਰ|ਗ੍ਰਿਫ਼ਤਾਰ|ਗ੍ਰਿਫਤਾਰ/i;
 
 const POLL_MS = 30 * 60 * 1000;
+const OWN_SOURCE = 'own', OWN_NAME = 'Sangat Saathi'; // the owner's own news items carry this name
+const MAX_OWN = 200;
+const MAX_PHOTOS = 300, MAX_PHOTO_BYTES = 3_000_000;
+const PHOTO_TYPES = { 'image/jpeg': '.jpg', 'image/png': '.png', 'image/webp': '.webp' };
+// What the file really is, from its first bytes (the dashboard's word for it is not trusted).
+function photoType(b) {
+  if (b.length > 3 && b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff) return 'image/jpeg';
+  if (b.length > 8 && b.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]))) return 'image/png';
+  if (b.length > 12 && b.toString('latin1', 0, 4) === 'RIFF' && b.toString('latin1', 8, 12) === 'WEBP') return 'image/webp';
+  return '';
+}
 const MIN_GAP_MS = 10 * 60 * 1000; // a paper is never read twice within 10 minutes, even with Fetch now
 const MAX_BACKOFF_MS = 6 * 3600 * 1000;
 const FEED_TIMEOUT_MS = 15_000;
@@ -258,7 +288,7 @@ function routes(deps) {
   let items = Array.isArray(store.items) ? store.items.filter((i) => i && byId.has(i.source) && typeof i.id === 'string') : [];
   const feedState = store.feeds && typeof store.feeds === 'object' ? store.feeds : {};
   const saveItems = () => writeJson(f('news.json'), { items, feeds: feedState });
-  const settings = () => { const s = readJson(f('news-settings.json'), {}); return { sources: s && typeof s.sources === 'object' && s.sources ? s.sources : {}, paused: !!(s && s.paused) }; };
+  const settings = () => { const s = readJson(f('news-settings.json'), {}); return { sources: s && typeof s.sources === 'object' && s.sources ? s.sources : {}, paused: !!(s && s.paused), hidden: Array.isArray(s && s.hidden) ? s.hidden.filter((x) => typeof x === 'string').slice(-2000) : [] }; };
   const sourceOn = (id) => settings().sources[id] !== false;
   const log = readJson(f('news-alerts.json'), {});
   let alerts = Array.isArray(log.alerts) ? log.alerts : [];
@@ -475,18 +505,97 @@ function routes(deps) {
   const adminAlert = (a) => ({ ...a, sourceName: sourceName(a.source), categoryLabel: CATEGORY_LABEL[a.category] || a.category, papers: papers(a).map(sourceName), official: isOfficial(a),
     items: a.items.map((i) => ({ ...i, sourceName: sourceName(i.source) })), createdAt: new Date(a.createdAt).toISOString(), sendAt: a.sendAt ? new Date(a.sendAt).toISOString() : '', sentAt: a.sentAt ? new Date(a.sentAt).toISOString() : '' });
 
+  // ---------- the owner's own items, hidden headlines and the Photo Gallery (owner request v4, part 3d and 3e) ----------
+  let own = readJson(f('news-own.json'), []); if (!Array.isArray(own)) own = [];
+  let gallery = readJson(f('news-gallery.json'), []); if (!Array.isArray(gallery)) gallery = [];
+  const photoDir = f('news-gallery');
+  const photoFile = (p) => path.join(photoDir, p.id + PHOTO_TYPES[p.type]);
+  const publicOwn = (i) => ({ id: i.id, title: i.title, snippet: cut(i.text.replace(/\s+/g, ' '), SNIPPET), text: i.text, link: i.link || '', source: OWN_SOURCE, sourceName: OWN_NAME, published: new Date(i.published).toISOString(), topic: i.topic, own: true });
+  const publicPhoto = (p) => ({ id: p.id, caption: p.caption, credit: p.credit, added: new Date(p.added).toISOString(), src: `/api/news/gallery/${p.id}` });
+  const bad = (msg, field) => Object.assign(new Error(msg), { status: 400, field });
+  function cleanOwn(v, old) {
+    const o = { ...(old || {}) };
+    for (const [k, max] of [['title', MAX_TITLE], ['text', 4000], ['link', 1000], ['topic', 20]]) if (v[k] !== undefined) o[k] = String(v[k] == null ? '' : v[k]).trim().slice(0, max);
+    if (!o.title) throw bad('A headline is needed', 'title');
+    if (!o.text) throw bad('Write the news in a few lines', 'text');
+    if (o.link && !/^https:\/\/[^\s/]+\.[^\s]+$/i.test(o.link)) throw bad('The link must start with https://', 'link');
+    if (!TOPICS.some((t) => t.id === o.topic)) o.topic = 'panth';
+    return o;
+  }
+  function cleanPhotoText(v, old) {
+    const o = { ...(old || {}) };
+    for (const k of ['caption', 'credit']) if (v[k] !== undefined) o[k] = String(v[k] == null ? '' : v[k]).replace(/\s+/g, ' ').trim().slice(0, k === 'caption' ? 300 : 400);
+    if (!o.credit) throw bad('Write who took the photo, or whose permission you have, before adding it', 'credit');
+    return o;
+  }
+  async function ownRoute(req, res, parts, head) {
+    const done = (extra) => deps.send(res, 200, { ...extra, ...adminView() }, head);
+    if (parts[3] === 'hide' && parts[4] && !parts[5] && req.method === 'PUT') {
+      const v = await deps.body(req, 4000), id = String(parts[4]);
+      if (typeof v.hidden !== 'boolean') throw bad('hidden must be true or false', 'hidden');
+      const it = items.find((i) => i.id === id) || own.find((i) => i.id === id);
+      if (!it) throw Object.assign(new Error('No such headline'), { status: 404 });
+      const s = settings(); s.hidden = s.hidden.filter((x) => x !== id); if (v.hidden) s.hidden.push(id);
+      writeJson(f('news-settings.json'), s); note(v.hidden ? 'hidden' : 'shown', 'owner', it.title); saveLog();
+      return done({ ok: true });
+    }
+    if (parts[3] === 'own') {
+      if (!parts[4] && req.method === 'POST') {
+        if (own.length >= MAX_OWN) throw bad(`At most ${MAX_OWN} of your own items; delete an old one first`);
+        const it = { ...cleanOwn(await deps.body(req, 20000)), id: 'own-' + crypto.randomBytes(6).toString('hex'), published: now() };
+        own.unshift(it); writeJson(f('news-own.json'), own); note('own-added', 'owner', it.title); saveLog();
+        return done({ item: publicOwn(it) });
+      }
+      const i = parts[4] && !parts[5] ? own.findIndex((x) => x.id === parts[4]) : -1;
+      if (i < 0) throw Object.assign(new Error('No such item'), { status: 404 });
+      if (req.method === 'PUT') { own[i] = cleanOwn(await deps.body(req, 20000), own[i]); writeJson(f('news-own.json'), own); note('own-edited', 'owner', own[i].title); saveLog(); return done({ item: publicOwn(own[i]) }); }
+      if (req.method === 'DELETE') { const [x] = own.splice(i, 1); writeJson(f('news-own.json'), own); note('own-deleted', 'owner', x.title); saveLog(); return done({ ok: true }); }
+    }
+    if (parts[3] === 'gallery') {
+      if (!parts[4] && req.method === 'POST') {
+        if (gallery.length >= MAX_PHOTOS) throw bad(`At most ${MAX_PHOTOS} photos; delete one first`);
+        const v = await deps.body(req, Math.ceil(MAX_PHOTO_BYTES * 4 / 3) + 20000);
+        const text = cleanPhotoText(v);
+        const m = /^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/=]+)$/.exec(String(v.image || ''));
+        if (!m) throw bad('Choose a JPEG, PNG or WebP photo', 'image');
+        const buf = Buffer.from(m[2], 'base64');
+        if (!buf.length || buf.length > MAX_PHOTO_BYTES) throw bad(`The photo must be at most ${MAX_PHOTO_BYTES / 1e6} MB`, 'image');
+        if (photoType(buf) !== m[1]) throw bad('The file is not the photo type it says it is', 'image');
+        const p = { id: crypto.randomBytes(8).toString('hex'), type: m[1], ...text, added: now() };
+        fs.mkdirSync(photoDir, { recursive: true }); fs.writeFileSync(photoFile(p), buf);
+        gallery.unshift(p); writeJson(f('news-gallery.json'), gallery); note('photo-added', 'owner', `${p.caption || 'Photo'} (credit: ${p.credit})`); saveLog();
+        return done({ photo: publicPhoto(p) });
+      }
+      const i = parts[4] && !parts[5] ? gallery.findIndex((x) => x.id === parts[4]) : -1;
+      if (i < 0) throw Object.assign(new Error('No such photo'), { status: 404 });
+      if (req.method === 'PUT') { gallery[i] = cleanPhotoText(await deps.body(req, 4000), gallery[i]); writeJson(f('news-gallery.json'), gallery); saveLog(); return done({ photo: publicPhoto(gallery[i]) }); }
+      if (req.method === 'DELETE') { const [p] = gallery.splice(i, 1); try { fs.unlinkSync(photoFile(p)); } catch {} writeJson(f('news-gallery.json'), gallery); note('photo-deleted', 'owner', p.caption || 'Photo'); saveLog(); return done({ ok: true }); }
+    }
+    return deps.send(res, 404, { error: 'not found' }, head);
+  }
+
   async function publicRoute(req, res, parts) {
     const head = { 'Cache-Control': 'no-store' };
     if (!newsOn()) return deps.send(res, 404, { error: 'News is turned off' }, head);
     if (!parts[2] && req.method === 'GET') {
-      const on = new Set(publicSources().map((s) => s.id));
+      const on = new Set(publicSources().map((s) => s.id)), hidden = new Set(settings().hidden);
       const c = channels(), aOn = alertsOn() && canDeliver();
       const fetched = Math.max(0, ...Object.values(feedState).map((s) => s.lastOk || 0));
       return deps.send(res, 200, {
-        sources: publicSources(), topics: TOPICS, items: items.filter((i) => on.has(i.source)).slice(0, PUBLIC_ITEMS).map(publicItem),
+        sources: publicSources(), topics: TOPICS, gallery: gallery.length,
+        items: [...own.filter((i) => !hidden.has(i.id)).map(publicOwn), ...items.filter((i) => on.has(i.source) && !hidden.has(i.id)).map(publicItem)]
+          .sort((a, b) => (a.published < b.published ? 1 : a.published > b.published ? -1 : 0)).slice(0, PUBLIC_ITEMS),
         fetchedAt: fetched ? new Date(fetched).toISOString() : '',
         alerts: { on: aOn, expo: aOn && c.expo, web: aOn && c.web, vapidKey: aOn && c.web ? delivery.vapidPublicKey() : '', perDay: MAX_PER_DAY },
       }, { 'Cache-Control': 'public, max-age=60' });
+    }
+    if (parts[2] === 'gallery' && req.method === 'GET') {
+      if (!parts[3]) return deps.send(res, 200, { photos: gallery.map(publicPhoto) }, { 'Cache-Control': 'public, max-age=60' });
+      const p = !parts[4] && gallery.find((x) => x.id === parts[3]);
+      let buf = null; try { buf = p ? fs.readFileSync(photoFile(p)) : null; } catch {}
+      if (!buf) return deps.send(res, 404, { error: 'not found' }, head);
+      res.writeHead(200, { 'Content-Type': p.type, 'Content-Length': buf.length, 'Cache-Control': 'public, max-age=86400', 'X-Content-Type-Options': 'nosniff', 'Content-Security-Policy': "default-src 'none'", 'Cross-Origin-Resource-Policy': 'cross-origin' });
+      return res.end(buf);
     }
     if (parts[2] === 'push' && !parts[3] && (req.method === 'POST' || req.method === 'DELETE')) {
       const ip = deps.clientIp(req);
@@ -532,10 +641,12 @@ function routes(deps) {
           lastFetch: st.lastFetch ? new Date(st.lastFetch).toISOString() : '', lastOk: st.lastOk ? new Date(st.lastOk).toISOString() : '', lastStatus: st.lastStatus || 0,
           lastError: st.lastError || '', items: items.filter((i) => i.source === x.id).length };
       }),
-      notIncluded: NOT_INCLUDED, categories: CATEGORY_LABEL,
+      notIncluded: NOT_INCLUDED, categories: CATEGORY_LABEL, topics: TOPICS,
       alerts: alerts.slice().reverse().slice(0, 100).map(adminAlert),
       audit: audit.slice().reverse().slice(0, 200).map((e) => ({ ...e, at: new Date(e.at).toISOString() })),
-      headlines: items.slice(0, 40).map(publicItem),
+      headlines: items.slice(0, 60).map((i) => ({ ...publicItem(i), hidden: s.hidden.includes(i.id) })),
+      own: own.map((i) => ({ ...publicOwn(i), hidden: s.hidden.includes(i.id) })),
+      gallery: gallery.map(publicPhoto), galleryLimits: { maxBytes: MAX_PHOTO_BYTES, max: MAX_PHOTOS, types: Object.keys(PHOTO_TYPES) },
     };
   }
   async function adminRoute(req, res, parts) {
@@ -560,6 +671,7 @@ function routes(deps) {
         writeJson(f('news-settings.json'), s); saveLog();
         return deps.send(res, 200, adminView(), head);
       }
+      if (parts[3] === 'own' || parts[3] === 'hide' || parts[3] === 'gallery') return await ownRoute(req, res, parts, head);
       if (parts[3] === 'fetch' && !parts[4] && req.method === 'POST') {
         if (!newsOn()) return deps.send(res, 409, { error: 'News is switched off. Switch it on in App settings first.' }, head);
         const report = await poll({ force: true });
@@ -571,7 +683,7 @@ function routes(deps) {
       }
       return deps.send(res, 404, { error: 'not found' }, head);
     } catch (e) {
-      return deps.send(res, e.status || 400, { error: e.message || 'bad request' }, head);
+      return deps.send(res, e.status || 400, { error: e.message || 'bad request', ...(e.field ? { field: e.field } : {}) }, head);
     }
   }
 

@@ -1,27 +1,44 @@
 // Full player card at the top of the Listen tab and the Library screens: state, errors with retry, seek bar (recordings),
 // next/previous (library albums), the Gurbani text lit word by word (library tracks with timings) and the sleep timer.
 import React from 'react';
-import { ActivityIndicator, Linking, Pressable, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Button, Card, MIN_TOUCH, Pill, Row, fonts, type, useTheme } from '@/ui';
 import { useListen, SEEK_SECONDS } from './PlayerProvider';
+import { END_MODES, END_TEXT, SEEK_TEXT, type EndMode } from './queue';
+import { useRagi, type RagiNav } from './useRagi';
+import { filterRagis } from './ragi';
+import { TextBox } from '@/keyboard/Keyboard';
+import type { ListenItem } from './logic';
 import { useNow } from './hooks';
 import SeekBar from './SeekBar';
+import { VolumeButton, VolumePanel } from './VolumeControl';
 import SyncedText from '@/library/SyncedText';
 import KirtanLines from '@/library/KirtanLines';
 import { PLAY_TEXT, SLEEP_MINUTES, formatRemaining, friendlyError, isRecording, phaseLabel, subtitle } from './logic';
+import { openLink } from '@/links/open';
 
 
 export default function NowPlaying() {
   const t = useTheme();
-  const { item, phase, error, stalled, currentTime, duration, sleepEndsAt, sleepMinutes, sleptAt, toggle, stop, retry, seekBy, seekTo, setSleep, hasNext, hasPrev, next, prev } = useListen();
+  const { item, phase, error, stalled, retrying, currentTime, duration, sleepEndsAt, sleepMinutes, sleptAt, toggle, stop, retry, seekBy, seekTo, setSleep, hasNext, hasPrev, next, prev, queue, endMode, setEndMode, note, playAt, collection } = useListen();
   const now = useNow(sleepEndsAt != null);
+  const [showQueue, setShowQueue] = React.useState(false);
+  const [picking, setPicking] = React.useState(false);
+  const [showVolume, setShowVolume] = React.useState(false);
+  const ragi = useRagi();
+  // Turning Shuffle or Repeat off goes back to what was chosen before it (Play next, Shuffle or Stop).
+  const seen = React.useRef<EndMode>(endMode);
+  const before = React.useRef<EndMode>('next');
+  React.useEffect(() => { if (seen.current !== endMode) { before.current = seen.current; seen.current = endMode; } }, [endMode]);
+  const offTo = (leaving: EndMode): EndMode => { const b = before.current; return b !== leaving && b !== 'repeat' ? b : 'next'; };
   if (!item) return null;
   const busy = phase === 'loading' || phase === 'buffering';
   const on = phase === 'playing' || busy;
   const kirtan = isRecording(item.kind);
   const sleepLeft = sleepEndsAt != null ? sleepEndsAt - now : 0;
-  const queued = hasNext || hasPrev;
+  const queued = queue.length > 1;
+  const pos = queue.findIndex((q) => q.key === item.key);
   const small = queued ? MIN_TOUCH : MIN_TOUCH + 4;
   // A station's official stream (Radio stations, Kirtan library rows on feat_radio): credit line and Open on site.
   const station = !!item.report && !!item.page;
@@ -38,18 +55,61 @@ export default function NowPlaying() {
       {big && busy ? <ActivityIndicator color={t.onAccent} /> : <Ionicons name={icon} size={big ? 30 : 22} color={big ? t.onAccent : t.onNavy} />}
     </Pressable>
   );
+  // The end-of-track choice: radio buttons.
+  const modeBtn = (label: string, a11y: string, onPress: () => void, checked: boolean) => (
+    <Pressable key={label} onPress={onPress} accessibilityRole="radio" accessibilityLabel={a11y} accessibilityState={{ checked }} aria-checked={checked}
+      style={({ pressed }) => [{ minHeight: MIN_TOUCH, paddingHorizontal: 14, borderRadius: 999, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: checked ? t.accent : t.onNavySub, backgroundColor: checked ? t.accent : 'transparent' }, pressed && { opacity: 0.85 }]}>
+      <Text style={[type.label, { color: checked ? t.onAccent : t.onNavy }]}>{label}</Text>
+    </Pressable>
+  );
+  // A small text button on the navy card (seek steps, the queue).
+  const textBtn = (label: string, a11y: string, onPress: () => void, disabled?: boolean, active?: boolean) => (
+    <Pressable key={label} onPress={onPress} disabled={disabled} accessibilityRole="button" accessibilityLabel={a11y} accessibilityState={{ disabled: !!disabled, selected: !!active }} aria-selected={!!active}
+      style={({ pressed }) => [{ minHeight: MIN_TOUCH, paddingHorizontal: 14, borderRadius: 999, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: active ? t.accent : t.onNavySub, backgroundColor: active ? t.accent : 'transparent', opacity: disabled ? 0.4 : 1 }, pressed && { opacity: 0.85 }]}>
+      <Text style={[type.label, { color: active ? t.onAccent : t.onNavy }]}>{label}</Text>
+    </Pressable>
+  );
+
+  // Shabad for kirtan, track for everything else (the same Next / Previous, named for what it skips).
+  const skip = collection === 'kirtan' ? { one: 'Shabad' } : { one: 'track' };
+  // Back −10 s / Forward +10 s: compact, the words wrap inside a narrow button so row 2 fits a 360 px phone.
+  const seekBtn = (label: string, a11y: string, onPress: () => void, disabled?: boolean) => (
+    <Pressable key={label} onPress={onPress} disabled={disabled} accessibilityRole="button" accessibilityLabel={a11y} accessibilityState={{ disabled: !!disabled }}
+      style={({ pressed }) => [{ flex: 1, minWidth: 52, maxWidth: 76, minHeight: MIN_TOUCH + 4, paddingHorizontal: 4, borderRadius: 16, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: t.onNavySub, opacity: disabled ? 0.4 : 1 }, pressed && { opacity: 0.85 }]}>
+      <Text style={[type.small, { color: t.onNavy, textAlign: 'center', fontWeight: '600' }]}>{label}</Text>
+    </Pressable>
+  );
+  // An on / off button (Shuffle, Repeat): a switch for screen readers, marigold when on.
+  const toggleBtn = (label: string, onNow: boolean, a11y: string, onPress: () => void) => (
+    <Pressable key={label} onPress={onPress} accessibilityRole="switch" accessibilityLabel={a11y} accessibilityState={{ checked: onNow }} aria-checked={onNow}
+      style={({ pressed }) => [{ minHeight: MIN_TOUCH, paddingHorizontal: 14, borderRadius: 999, flexDirection: 'row', alignItems: 'center', gap: 6, justifyContent: 'center', borderWidth: 1, borderColor: onNow ? t.accent : t.onNavySub, backgroundColor: onNow ? t.accent : 'transparent' }, pressed && { opacity: 0.85 }]}>
+      <Ionicons name={label === 'Shuffle' ? 'shuffle' : 'repeat'} size={18} color={onNow ? t.onAccent : t.onNavy} />
+      <Text style={[type.label, { color: onNow ? t.onAccent : t.onNavy }]}>{label}{onNow ? ' on' : ''}</Text>
+    </Pressable>
+  );
 
   return (
     <Card tone="navy" style={{ marginBottom: 20 }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
         <Ionicons name={kirtan ? 'musical-notes' : 'radio'} size={16} color={t.accent} />
         <Text style={[type.overline, { color: t.onNavySub, flex: 1 }]}>{item.kind === 'library' ? 'LIBRARY' : item.kind === 'vyakhya' ? 'VYAKHYA' : kirtan ? 'KIRTAN' : 'LIVE RADIO'}</Text>
+        <VolumeButton open={showVolume} onPress={() => setShowVolume(!showVolume)} />
         <Pressable onPress={stop} accessibilityRole="button" accessibilityLabel="Stop and close player" hitSlop={8} style={{ minWidth: MIN_TOUCH, minHeight: MIN_TOUCH, alignItems: 'flex-end', justifyContent: 'center' }}>
           <Ionicons name="close" size={22} color={t.onNavySub} />
         </Pressable>
       </View>
+      {showVolume ? <VolumePanel /> : null}
       <Text style={[type.title, { color: t.onNavy }]} numberOfLines={2}>{item.title}</Text>
-      <Text style={[type.small, { color: t.onNavySub, marginTop: 2 }]} numberOfLines={1}>{subtitle(item)}</Text>
+      {ragi.supported ? (
+        // The ragi's name opens the searchable list of every ragi in this collection.
+        <Pressable onPress={() => setPicking(!picking)} accessibilityRole="button" accessibilityState={{ expanded: picking }}
+          accessibilityLabel={`${subtitle(item)}. ${picking ? `Hide the ${ragi.word.one} list` : `Choose another ${ragi.word.one} from the list of ${ragi.list.length}`}`}
+          style={({ pressed }) => ({ minHeight: MIN_TOUCH, flexDirection: 'row', alignItems: 'center', gap: 6, opacity: pressed ? 0.7 : 1 })}>
+          <Text style={[type.small, { color: t.onNavy, textDecorationLine: 'underline', flexShrink: 1 }]} numberOfLines={1}>{subtitle(item)}</Text>
+          <Ionicons name={picking ? 'chevron-up' : 'chevron-down'} size={16} color={t.onNavySub} />
+        </Pressable>
+      ) : <Text style={[type.small, { color: t.onNavySub, marginTop: 2 }]} numberOfLines={1}>{subtitle(item)}</Text>}
+      {ragi.supported && picking ? <RagiPicker nav={ragi} onDone={() => setPicking(false)} /> : null}
       {item.kind === 'library' && (item.artistGurmukhi || item.author) ? (
         <Text style={[type.small, { color: t.onNavySub, marginTop: 2 }]} numberOfLines={1}>
           {item.artist && item.artistGurmukhi ? <Text style={{ fontFamily: fonts.gurmukhi }}>{item.artistGurmukhi}</Text> : null}
@@ -62,7 +122,7 @@ export default function NowPlaying() {
         {phase === 'error' ? (
           <View style={{ gap: 6 }}>
             <Text style={[type.bodyStrong, { color: t.accent }]}>{phaseLabel.error}</Text>
-            <Text style={[type.body, { color: t.onNavy }]}>{station ? PLAY_TEXT.failed : friendlyError(error, item.kind)}</Text>
+            <Text style={[type.body, { color: t.onNavy }]}>{station ? (retrying ? PLAY_TEXT.retrying : PLAY_TEXT.failed) : friendlyError(error, item.kind)}</Text>
             {error && error !== 'timeout' ? <Text style={[type.small, { color: t.onNavySub }]} numberOfLines={2}>Details: {error}</Text> : null}
           </View>
         ) : (
@@ -73,23 +133,52 @@ export default function NowPlaying() {
         )}
       </View>
 
+      {/* Row 1: the draggable position bar with elapsed and total time (recordings). */}
       {kirtan && duration > 0 ? <SeekBar currentTime={currentTime} duration={duration} onSeek={seekTo} /> : null}
 
-      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: queued ? 8 : 20, marginTop: 16 }}>
-        {queued ? round('play-skip-back', 'Previous track', prev) : null}
-        {kirtan ? round('play-back', `Back ${SEEK_SECONDS} seconds`, () => seekBy(-SEEK_SECONDS)) : null}
+      {/* Row 2: Back −10 s, Previous Shabad, Play / Pause (largest, centre), Next Shabad, Forward +10 s. Skipping to
+          another track is kept apart from seeking inside this one. The lock screen shows seek back / forward only (expo-audio), never ragi. */}
+      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: kirtan ? 'space-between' : 'center', gap: 4, marginTop: 16, width: '100%', maxWidth: 440, alignSelf: 'center' }}>
+        {kirtan ? seekBtn(SEEK_TEXT.back, SEEK_TEXT.backLabel, () => seekBy(-SEEK_SECONDS), duration <= 0) : null}
+        {kirtan || queued ? round('play-skip-back', `Previous ${skip.one}`, prev, false, !queued || (!hasPrev && currentTime <= 3)) : null}
         {round(phase === 'error' ? 'refresh' : on ? 'pause' : 'play', phase === 'error' ? 'Retry' : on ? 'Pause' : 'Play', toggle, true)}
-        {kirtan ? round('play-forward', `Forward ${SEEK_SECONDS} seconds`, () => seekBy(SEEK_SECONDS)) : null}
-        {queued ? round('play-skip-forward', 'Next track', next, false, !hasNext) : null}
+        {kirtan || queued ? round('play-skip-forward', `Next ${skip.one}`, next, false, !queued || !hasNext) : null}
+        {kirtan ? seekBtn(SEEK_TEXT.forward, SEEK_TEXT.forwardLabel, () => seekBy(SEEK_SECONDS), duration <= 0) : null}
       </View>
+      {kirtan && !queued ? <Text style={[type.small, { color: t.onNavySub, marginTop: 6, textAlign: 'center' }]}>Previous and Next {skip.one}: this was started on its own, with no list.</Text> : null}
+
+      {/* Row 3: Previous Ragi / Next Ragi, in words, so they are never taken for the Shabad skip above. */}
+      {ragi.supported ? (
+        <View style={{ marginTop: 12 }}>
+          <View style={{ flexDirection: 'row', justifyContent: 'center', gap: 8, flexWrap: 'wrap' }}>
+            {textBtn(`Previous ${ragi.word.cap}`, `Previous ${ragi.word.one}: ${ragi.prevFrom === 'list' ? `play the ${ragi.word.one} before this one in the list` : `play the ${ragi.word.one} heard before`}`, ragi.prev, !ragi.prevOn)}
+            {textBtn(`Next ${ragi.word.cap}`, `Next ${ragi.word.one}: play a different ${ragi.word.one}${endMode === 'shuffle' ? ', picked at random' : ', next in the list'}`, ragi.next, !ragi.on)}
+          </View>
+          {ragi.busy ? <Text style={[type.small, { color: t.onNavySub, marginTop: 6, textAlign: 'center' }]}>Loading the {ragi.word.one}’s recordings…</Text> : null}
+          {ragi.reason ? <Text style={[type.small, { color: t.onNavySub, marginTop: 6, textAlign: 'center' }]}>{ragi.reason}</Text> : null}
+          {ragi.message ? <Text accessibilityLiveRegion="polite" style={[type.small, { color: t.onNavySub, marginTop: 6, textAlign: 'center' }]}>{ragi.message}</Text> : null}
+        </View>
+      ) : item.kind === 'library' && ragi.reason ? <Text style={[type.small, { color: t.onNavySub, marginTop: 10, textAlign: 'center' }]}>{ragi.reason}</Text> : null}
+
+      {/* Row 4: Shuffle, Repeat and the Queue. Shuffle and Repeat are the same setting as "When this ends" below. */}
+      {kirtan ? (
+        <View style={{ flexDirection: 'row', justifyContent: 'center', gap: 8, flexWrap: 'wrap', marginTop: 12 }}>
+          {queued ? toggleBtn('Shuffle', endMode === 'shuffle', `Shuffle ${endMode === 'shuffle' ? 'on' : 'off'}. ${END_TEXT.shuffle.note}`, () => setEndMode(endMode === 'shuffle' ? offTo('shuffle') : 'shuffle')) : null}
+          {toggleBtn('Repeat', endMode === 'repeat', `Repeat this ${skip.one} ${endMode === 'repeat' ? 'on' : 'off'}. ${END_TEXT.repeat.note}`, () => setEndMode(endMode === 'repeat' ? (queued ? offTo('repeat') : 'stop') : 'repeat'))}
+          {queued ? textBtn(showQueue ? 'Hide queue' : `Queue (${pos >= 0 ? `${pos + 1} of ` : ''}${queue.length})`, showQueue ? 'Hide the list of tracks' : `Show the ${queue.length} tracks in this list to pick one`, () => setShowQueue(!showQueue), false, showQueue) : null}
+        </View>
+      ) : null}
+      {kirtan && queued && showQueue ? <QueueList queue={queue} currentKey={item.key} onPick={playAt} /> : null}
+      {note ? <Text accessibilityLiveRegion="polite" style={[type.small, { color: t.onNavySub, marginTop: 10, textAlign: 'center' }]}>{note}</Text> : null}
       {phase === 'error' || stalled ? <Button title="Try again" tone="ghost" icon="refresh" onPress={retry} style={{ marginTop: 16 }} /> : null}
-      {phase === 'error' && item.page && !station ? <Button title="Open original page" tone="ghost" icon="open-outline" onPress={() => Linking.openURL(item.page!).catch(() => {})} style={{ marginTop: 8 }} /> : null}
+      {phase === 'error' && queued && hasNext ? <Button title="Play next track" tone="ghost" icon="play-skip-forward" onPress={next} style={{ marginTop: 8 }} /> : null}
+      {/* No page link when something fails: a source that does not play here is never opened instead (owner v5, part 1.4). */}
       {(item.kind === 'library' || item.kind === 'vyakhya') && item.credit ? <Text style={[type.small, { color: t.onNavySub, marginTop: 12 }]}>{item.credit}</Text> : null}
       {station ? (
         // An official station stream: the credit, and the station's own site (always offered, small, beside the credit).
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 12 }}>
           <Text style={[type.small, { color: t.onNavySub, flex: 1 }]}>{item.credit}</Text>
-          <Pressable onPress={() => Linking.openURL(item.page!).catch(() => {})} accessibilityRole="link" accessibilityLabel={`${PLAY_TEXT.openOnSite}: ${item.title}`}
+          <Pressable onPress={() => openLink(item.page!, { title: item.title })} accessibilityRole="link" accessibilityLabel={`${PLAY_TEXT.openOnSite}: ${item.title}`}
             style={{ minHeight: MIN_TOUCH, flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 12, borderRadius: 999, borderWidth: 1, borderColor: t.onNavySub }}>
             <Ionicons name="open-outline" size={16} color={t.onNavy} />
             <Text style={[type.label, { color: t.onNavy }]}>{PLAY_TEXT.openOnSite}</Text>
@@ -98,6 +187,21 @@ export default function NowPlaying() {
       ) : null}
       {item.kind === 'library' ? <SyncedText /> : null}
       {item.kind === 'library' ? <KirtanLines /> : null}
+
+      {kirtan ? (
+        <View style={{ marginTop: 18, borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.12)', paddingTop: 14 }}>
+          <Text style={[type.label, { color: t.onNavy, marginBottom: 10 }]}>When this ends</Text>
+          {/* One choice, shown as radio buttons. A single track (no list) can only repeat or stop. */}
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }} accessibilityRole="radiogroup">
+            {(queued ? END_MODES : (['repeat', 'stop'] as const)).map((m) => {
+              const sel = queued ? endMode === m : (m === 'repeat') === (endMode === 'repeat');
+              return modeBtn(END_TEXT[m].label, `When this ends: ${END_TEXT[m].label}. ${END_TEXT[m].note}`, () => setEndMode(m), sel);
+            })}
+          </View>
+          <Text style={[type.small, { color: t.onNavySub, marginTop: 8 }]}>{queued || endMode === 'repeat' ? END_TEXT[endMode].note : END_TEXT.stop.note}</Text>
+          {ragi.supported ? <Text style={[type.small, { color: t.onNavySub, marginTop: 4 }]}>Next {ragi.word.cap} starts that {ragi.word.one}’s recordings as the list; this choice then applies to them.</Text> : null}
+        </View>
+      ) : null}
 
       <View style={{ marginTop: 18, borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.12)', paddingTop: 14 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 10 }}>
@@ -115,3 +219,70 @@ export default function NowPlaying() {
     </Card>
   );
 }
+
+// The ragi list: every ragi in this collection, searchable. Choosing one starts their recordings.
+function RagiPicker({ nav, onDone }: { nav: RagiNav; onDone: () => void }) {
+  const t = useTheme();
+  const [q, setQ] = React.useState('');
+  const rows = filterRagis(nav.list, q);
+  return (
+    <View style={{ marginTop: 8, padding: 10, borderRadius: 16, borderWidth: 1, borderColor: 'rgba(255,255,255,0.18)' }}>
+      <TextBox value={q} onChangeText={setQ} placeholder={`Search ${nav.list.length} ${nav.word.one}s`} placeholderTextColor={t.onNavySub}
+        accessibilityLabel={`Search the ${nav.word.one} list`} autoCorrect={false}
+        style={{ minHeight: MIN_TOUCH, color: t.onNavy, fontFamily: fonts.body, fontSize: 16, borderBottomWidth: 1, borderBottomColor: t.onNavySub, paddingHorizontal: 4 }} />
+      {!rows.length ? <Text style={[type.small, { color: t.onNavySub, marginTop: 8 }]}>No {nav.word.one} matches “{q}”.</Text> : null}
+      <View style={{ maxHeight: 320, marginTop: 4 }}>
+        <ScrollView nestedScrollEnabled keyboardShouldPersistTaps="handled">
+          {rows.map((r) => {
+            const cur = nav.current?.id === r.id;
+            return (
+              <Pressable key={r.id} onPress={() => { if (!cur) nav.choose(r); onDone(); }} disabled={nav.busy} accessibilityRole="button" accessibilityState={{ selected: cur }}
+                accessibilityLabel={`${cur ? 'Playing now: ' : 'Play '}${r.name}, ${r.count} recording${r.count === 1 ? '' : 's'}`}
+                style={({ pressed }) => [{ minHeight: MIN_TOUCH, flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 6, borderBottomWidth: 1, borderBottomColor: 'rgba(255,255,255,0.08)' }, pressed && { opacity: 0.8 }]}>
+                <Text style={[type.body, { color: cur ? t.accent : t.onNavy, flex: 1 }]} numberOfLines={2}>{r.name}</Text>
+                <Text style={[type.small, { color: t.onNavySub }]}>{r.count}</Text>
+              </Pressable>
+            );
+          })}
+        </ScrollView>
+      </View>
+    </View>
+  );
+}
+
+// The list to pick from. Memoised (the card re-renders on every player update) and shown as a window of QUEUE_WINDOW
+// rows from just before the current one, with Show all, so a long Kirtan library list stays quick.
+const QUEUE_WINDOW = 30;
+const QueueList = React.memo(function QueueList({ queue, currentKey, onPick }: { queue: ListenItem[]; currentKey: string; onPick: (key: string) => void }) {
+  const t = useTheme();
+  const [all, setAll] = React.useState(false);
+  const pos = Math.max(0, queue.findIndex((q) => q.key === currentKey));
+  const from = all ? 0 : Math.max(0, Math.min(pos - 3, queue.length - QUEUE_WINDOW));
+  const rows = all ? queue : queue.slice(from, from + QUEUE_WINDOW);
+  return (
+    <View style={{ marginTop: 8 }}>
+      {rows.map((q, j) => {
+        const i = from + j;
+        const cur = q.key === currentKey;
+        return (
+          <Pressable key={q.key} onPress={() => onPick(q.key)} accessibilityRole="button" accessibilityState={{ selected: cur }}
+            accessibilityLabel={`${cur ? 'Playing now: ' : 'Play '}${q.title}${q.artist ? `, ${q.artist}` : ''}`}
+            style={({ pressed }) => [{ minHeight: MIN_TOUCH, flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 6, borderBottomWidth: 1, borderBottomColor: 'rgba(255,255,255,0.08)' }, pressed && { opacity: 0.8 }]}>
+            <Text style={[type.small, { color: t.onNavySub, width: 32, textAlign: 'right' }]}>{i + 1}</Text>
+            <View style={{ flex: 1 }}>
+              <Text style={[type.body, { color: cur ? t.accent : t.onNavy }]} numberOfLines={1}>{q.title}</Text>
+              {q.artist ? <Text style={[type.small, { color: t.onNavySub }]} numberOfLines={1}>{q.artist}</Text> : null}
+            </View>
+            {cur ? <Ionicons name="volume-high" size={16} color={t.accent} /> : null}
+          </Pressable>
+        );
+      })}
+      {!all && queue.length > rows.length ? (
+        <Pressable onPress={() => setAll(true)} accessibilityRole="button" accessibilityLabel={`Show all ${queue.length} tracks`}
+          style={{ minHeight: MIN_TOUCH, justifyContent: 'center' }}>
+          <Text style={[type.label, { color: t.accent }]}>Show all {queue.length}</Text>
+        </Pressable>
+      ) : null}
+    </View>
+  );
+});

@@ -4,7 +4,7 @@
 // line with its start and end. The player shows the line being sung, large and lit, and the next one smaller.
 // A track without such a file plays as before, with no text.
 
-export type KirtanLine = { id: number; ang: number | null; line: number | null; gur: string };
+export type KirtanLine = { id: number; shabad: number | null; ang: number | null; line: number | null; gur: string };
 export type KirtanOccurrence = { lineId: number; start: number; end: number };
 export type KirtanTimings = {
   id: string;
@@ -39,7 +39,7 @@ export function parseKirtanLines(raw: unknown, id: string): KirtanTimings | null
   const lines = new Map<number, KirtanLine>();
   for (const l of r.lines.slice(0, MAX_LINES)) {
     if (!l || !Number.isInteger(l.id) || typeof l.gur !== 'string' || !l.gur.trim()) continue;
-    lines.set(l.id, { id: l.id, ang: int(l.ang), line: int(l.line), gur: l.gur.normalize('NFC').trim() });
+    lines.set(l.id, { id: l.id, shabad: int(l.shabad), ang: int(l.ang), line: int(l.line), gur: l.gur.normalize('NFC').trim() });
   }
   const sequence: KirtanOccurrence[] = [];
   let last = 0;
@@ -75,6 +75,78 @@ export function kirtanAt(tm: KirtanTimings, t: number): KirtanView {
 }
 
 export const lineText = (tm: KirtanTimings, k: number) => (k >= 0 && k < tm.sequence.length ? tm.lines.get(tm.sequence[k].lineId)?.gur ?? '' : '');
+
+// ---------- practising a part ----------
+// A part is a span of sung occurrences (indices into sequence, from <= to). It plays from a little before its first line
+// to a little after its last, then goes back to its start, until the listener stops it. The span follows the
+// recording's own timings, so repeats and refrains in it are exactly the ones sung there.
+export const PART_PAD = 0.4;
+export type Part = { from: number; to: number };
+export function partOf(tm: KirtanTimings, a: number, b: number): Part | null {
+  const n = tm.sequence.length;
+  if (!Number.isInteger(a) || !Number.isInteger(b) || a < 0 || b < 0 || a >= n || b >= n) return null;
+  return { from: Math.min(a, b), to: Math.max(a, b) };
+}
+export function partBounds(tm: KirtanTimings, p: Part): { start: number; end: number } {
+  // Never exactly 0: the web player reports "not playing" at position 0 (see RESTART_AT in src/listen/queue.ts).
+  return { start: Math.max(0.05, tm.sequence[p.from].start - PART_PAD), end: tm.sequence[p.to].end + PART_PAD };
+}
+// Where to seek at time t: back to the start once past the end (or after a seek beyond it), else null.
+export function partSeek(t: number, b: { start: number; end: number }): number | null {
+  return t >= b.end ? b.start : null;
+}
+export const clock = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+
+// Recordings that sing more than one Shabad (4 of the 312 with timing, 2026-11-28): where each Shabad's run of sung
+// lines starts, in time order. A Shabad sung again later starts a new run. Lines with no Shabad id join the run before.
+// A short quotation from another Shabad (a parmaan: one line, under SHORT_RUN_S) is not a Shabad of its own for
+// navigation: it is folded into the run being sung, so Next never stops on a 2 s quote.
+export type ShabadRun = { shabad: number; start: number; from: number };
+export const SHORT_RUN_S = 15;
+export function shabadRuns(tm: KirtanTimings): ShabadRun[] {
+  const raw: ShabadRun[] = [];
+  tm.sequence.forEach((o, i) => {
+    const s = tm.lines.get(o.lineId)?.shabad;
+    if (!s) return;
+    if (!raw.length || raw[raw.length - 1].shabad !== s) raw.push({ shabad: s, start: o.start, from: i });
+  });
+  const end = tm.sequence.length ? tm.sequence[tm.sequence.length - 1].end : 0;
+  const kept = raw.filter((r, i) => {
+    if (i === 0) return true;
+    const next = raw[i + 1];
+    const lines = (next ? next.from : tm.sequence.length) - r.from;
+    return lines >= 2 || (next ? next.start : end) - r.start >= SHORT_RUN_S;
+  });
+  // Folding a quote can leave the same Shabad on both sides: one run again.
+  const out = kept.filter((r, i) => i === 0 || kept[i - 1].shabad !== r.shabad);
+  return out.length > 1 ? out : [];
+}
+// A jump seeks JUMP_LEAD s before a Shabad's first line, so its start is heard. A time up to that lead (plus a little
+// for the player's report) before a run's start already counts as that run: so a second Next goes on, and the label
+// shows the new Shabad at once.
+export const JUMP_LEAD = 0.4;
+export function runIndex(runs: ShabadRun[], t: number): number {
+  let at = -1;
+  runs.forEach((r, i) => { if (r.start <= t + JUMP_LEAD + 0.2) at = i; });
+  return at;
+}
+// How many different Shabads the runs sing, and which time this one is sung (a Shabad sung again later).
+export function runLabel(runs: ShabadRun[], at: number): { shabads: number; nth: number; times: number } {
+  const shabads = new Set(runs.map((r) => r.shabad)).size;
+  if (at < 0) return { shabads, nth: 0, times: 0 };
+  const same = runs.filter((r) => r.shabad === runs[at].shabad);
+  return { shabads, nth: same.indexOf(runs[at]) + 1, times: same.length };
+}
+// Where Next Shabad / Previous Shabad go from time t. Previous goes to the start of the run being sung if more than
+// 3 s into it (like Previous on a music player), else to the run before. null: nowhere to go.
+export function shabadJump(runs: ShabadRun[], t: number, dir: 1 | -1): number | null {
+  if (!runs.length) return null;
+  const at = runIndex(runs, t);
+  if (dir === 1) return at + 1 < runs.length ? runs[at + 1].start : null;
+  if (at < 0) return null;
+  if (t - runs[at].start > 3) return runs[at].start;
+  return at > 0 ? runs[at - 1].start : null;
+}
 
 // The size control: the next size up or down, staying on the list.
 export function stepSize(size: number, dir: 1 | -1): number {

@@ -5,6 +5,7 @@ import { readFileSync } from 'node:fs';
 import {
   DEFAULT_KIRTAN_PREFS, DEFAULT_KIRTAN_SIZE, KIRTAN_SIZES, LINE_HOLD_SECONDS, cleanKirtanPrefs, kirtanAt, lineText, parseKirtanLines, stepSize,
 } from './kirtansync.ts';
+import * as K from './kirtansync.ts';
 
 let n = 0;
 const test = (name, fn) => { fn(); n++; console.log('ok  :', name); };
@@ -68,6 +69,57 @@ test('saved choices are checked: Show lines on by default, sizes only from the l
   assert.deepEqual(cleanKirtanPrefs({ show: 'no', size: 31 }), DEFAULT_KIRTAN_PREFS);
   assert.deepEqual(cleanKirtanPrefs('not json'), DEFAULT_KIRTAN_PREFS);
   assert.equal(DEFAULT_KIRTAN_PREFS.show, true);
+});
+
+test('practising a part: span in either order, padded bounds, turns round at its end only', () => {
+  const tm = parseKirtanLines(file(), ID);
+  const last = tm.sequence.length - 1;
+  assert.deepEqual(K.partOf(tm, 2, 1), { from: 1, to: 2 });
+  assert.equal(K.partOf(tm, -1, 0), null);
+  assert.equal(K.partOf(tm, 0, last + 1), null);
+  const b = K.partBounds(tm, { from: 1, to: 2 });
+  assert.equal(b.start, Math.max(0.05, tm.sequence[1].start - K.PART_PAD));
+  assert.equal(b.end, tm.sequence[2].end + K.PART_PAD);
+  assert.equal(K.partSeek(b.start + 0.1, b), null);
+  assert.equal(K.partSeek(b.end - 0.01, b), null);
+  assert.equal(K.partSeek(b.end, b), b.start);
+  assert.equal(K.partSeek(b.end + 100, b), b.start, 'a seek past the part comes back to it');
+  assert.equal(K.clock(125.7), '2:05');
+});
+
+test('Shabad runs and Next / Previous Shabad inside one recording', () => {
+  const lines = new Map([[1, { id: 1, shabad: 10, gur: 'a' }], [2, { id: 2, shabad: 10, gur: 'b' }], [3, { id: 3, shabad: 20, gur: 'c' }], [4, { id: 4, shabad: null, gur: 'd' }]]);
+  const seq = [[1, 5, 9], [2, 10, 14], [3, 30, 34], [4, 35, 38], [3, 40, 44], [1, 60, 64], [2, 65, 69]].map(([lineId, start, end]) => ({ lineId, start, end }));
+  const runs = K.shabadRuns({ id: 'm', text: '', lines, sequence: seq });
+  assert.deepEqual(runs.map((r) => [r.shabad, r.start]), [[10, 5], [20, 30], [10, 60]], 'a Shabad sung again starts a new run; no-id lines join the run');
+  assert.deepEqual(K.shabadRuns({ id: 's', text: '', lines, sequence: seq.slice(0, 2) }), [], 'one Shabad: no runs, no buttons');
+  assert.equal(K.shabadJump(runs, 0, 1), 5, 'before the first line, Next goes to the first Shabad');
+  assert.equal(K.shabadJump(runs, 12, 1), 30);
+  assert.equal(K.shabadJump(runs, 61, 1), null, 'no Next after the last');
+  assert.equal(K.shabadJump(runs, 31, -1), 5, 'just into a Shabad, Previous goes to the one before');
+  assert.equal(K.shabadJump(runs, 40, -1), 30, 'well into a Shabad, Previous goes to its start');
+  assert.equal(K.shabadJump(runs, 6, -1), null);
+  assert.equal(K.shabadJump(runs, 2, -1), null);
+  assert.equal(K.shabadJump([], 10, 1), null);
+  // Review 2026-11-29: a jump lands JUMP_LEAD s before the start; from there a second Next goes on, not to the same one.
+  const landed = 30 - K.JUMP_LEAD;
+  assert.equal(K.runIndex(runs, landed), 1, 'just before a jump target already counts as that Shabad (label updates at once)');
+  assert.equal(K.shabadJump(runs, landed, 1), 60, 'Next twice goes on to the next Shabad');
+  assert.equal(K.shabadJump(K.shabadRuns({ id: 'm', text: '', lines, sequence: seq }), 12, 1), 30);
+  // The label counts Shabads, not runs: 10, 20, 10 is 2 Shabads in 3 parts, the last part Shabad 10 sung again.
+  assert.deepEqual(K.runLabel(runs, 2), { shabads: 2, nth: 2, times: 2 });
+  assert.deepEqual(K.runLabel(runs, 1), { shabads: 2, nth: 1, times: 1 });
+});
+
+test('a one-line quotation from another Shabad is folded in, not a stop for Next', () => {
+  const lines = new Map([[1, { id: 1, shabad: 10, gur: 'a' }], [2, { id: 2, shabad: 10, gur: 'b' }], [9, { id: 9, shabad: 99, gur: 'q' }], [3, { id: 3, shabad: 20, gur: 'c' }]]);
+  const mk = (rows) => ({ id: 'q', text: '', lines, sequence: rows.map(([lineId, start, end]) => ({ lineId, start, end })) });
+  // 10, quote 99 (one line, 2 s), 10 again: one Shabad, so no buttons at all.
+  assert.deepEqual(K.shabadRuns(mk([[1, 5, 9], [9, 10, 12], [2, 13, 20]])), []);
+  // 10, quote, 10, then 20 for real: two runs, 10 and 20.
+  assert.deepEqual(K.shabadRuns(mk([[1, 5, 9], [9, 10, 12], [2, 13, 20], [3, 40, 50], [3, 55, 60]])).map((r) => [r.shabad, r.start]), [[10, 5], [20, 40]]);
+  // A single long line of another Shabad (20 s or more) is kept.
+  assert.deepEqual(K.shabadRuns(mk([[1, 5, 9], [3, 10, 30], [2, 31, 40], [1, 41, 45]])).map((r) => r.shabad), [10, 20, 10]);
 });
 
 console.log(`\n${n} kirtan-sync app tests passed`);

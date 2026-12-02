@@ -45,7 +45,7 @@ ok(b.show && !b.newTab && b.label === 'Play' && b.aria === 'Play Radio One', 'a 
 b = P.playButton(P.playInfo('amritvela', { id: 'live' }));
 ok(b.show && !b.newTab && b.label === 'Play', 'an official embed: Play (it shows in the bar)');
 b = P.playButton(P.playInfo('radio', { id: 'r', name: 'SGPC', url: 'https://sgpc.example/live', opens: 'official page' }));
-ok(b.show && b.newTab && /new tab/.test(b.label) && /new tab/.test(b.aria), 'an official page: the button says it opens a new tab');
+ok(b.show && b.newTab && /shown here/.test(b.label) && /inside the dashboard/.test(b.aria) && !/new tab/.test(b.label + b.aria), 'an official page: the button says it is shown here, never a new tab');
 b = P.playButton(P.playInfo('vyakhya', { id: 'v', kind: 'text', url: 'https://x.org/darpan/{ang}' }));
 ok(b.show && b.newTab, 'written vyakhya: Play (new tab)');
 ok(!P.playButton(P.playInfo('library', { id: 'a', url: '' })).show && !P.hasPlay(P.playInfo('kirtan', { id: 'k', url: 'nonsense' })), 'nothing to play: no Play button');
@@ -85,7 +85,7 @@ ok(i.mode === 'audio' && i.src === sn.stream && i.open === sn.url && i.live && i
 ok(P.playButton(i).label === 'Play' && !P.playButton(i).newTab, 'with a stream: Play (in the bar), not a new tab');
 i = P.playInfo('radio', { ...sn, stream: '' });
 ok(i.mode === 'link' && i.open === sn.url, 'without a stream: the official page, as the app opens it');
-ok(P.playButton(i).label === 'Play (official player, new tab)', 'the button says it opens the official player in a new tab');
+ok(P.playButton(i).label === 'Play (official player, shown here)', 'the button says it shows the official player here (never a new tab)');
 i = P.playInfo('radio', { ...sn, stream: 'http://radio.example/s' }, { secure: true });
 ok(i.mode === 'link' && i.note === P.NOTE.insecure, 'an http stream on an https dashboard only opens the source');
 ok(P.playInfo('radio', { ...sn, stream: 'not a link' }).mode === 'link', 'a bad stream value falls back to the official page');
@@ -100,18 +100,19 @@ const radioSeed = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'src', '
 const baniSeed = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'src', 'data', 'seed', 'bani_audio.json'), 'utf8'));
 ok(LS.problems(radioSeed, 'radio').length === 0, `radio starter list has no problems ${JSON.stringify(LS.problems(radioSeed, 'radio').slice(0, 3))}`);
 const withStream = radioSeed.filter((r) => r.stream);
-ok(withStream.length === 50 && withStream.every((r) => /^https:\/\//.test(r.stream) && /^Published by /.test(r.streamFrom)), 'radio: 50 stations have an official https stream with where it is published');
+ok(withStream.length === 52 && withStream.every((r) => /^https:\/\//.test(r.stream) && /^Published by /.test(r.streamFrom)), 'radio: 52 stations have an official https stream with where it is published (Gurbani Kirtan 24/7 and Panjab Radio added 1 Dec 2026)');
 ok(withStream.filter((r) => r.kind !== 'Other').every((r) => (r.kind === 'Official Gurbani radio' ? /^https:\/\/live\.sgpc\.net:\d+\/;$/ : /^https:\/\/radio\.sikhnet\.com\/proxy\//).test(r.stream)),
   'radio: SikhNet streams are on radio.sikhnet.com, SGPC streams on live.sgpc.net (the sources\' own servers)');
-ok(radioSeed.filter((r) => r.embed).length === 2 && radioSeed.filter((r) => r.embed).every((r) => /^https:\/\//.test(r.embed) && /framing allowed/.test(r.embedFrom) && !r.stream), 'radio: 2 stations have an official embed player that allows framing, with where it is published');
+ok(radioSeed.filter((r) => r.embed).length === 0, 'radio: no station needs a station embed player any more (the two that had one now play their official stream in our player)');
+const EMBED_ROW = { id: 'e', name: 'Embed station', kind: 'Other', url: 'https://example.org/', opens: 'official page', embed: 'https://example.org/player', embedFrom: 'Published by example.org, framing allowed' };
 const where = radioSeed.map((r) => P.playWhere(P.playInfo('radio', r, { secure: true })));
-ok(where.filter((w) => w === 'bar').length === 51 && where.filter((w) => w === 'official').length === 11 && !where.includes('none'),
-  'radio: 51 of 62 play in the bar (50 streams and the Amritvela embed), 11 open their official page, none without a link');
+ok(where.filter((w) => w === 'bar').length === 53 && where.filter((w) => w === 'official').length === 9 && !where.includes('none'),
+  'radio: 53 of 62 play in the bar (52 streams and the Amritvela embed), 9 have only their official page (the app does not list those), none without a link');
 const pub = LS.publicView(radioSeed, 'radio');
-ok(pub.filter((r) => r.stream).length === 14 && pub.every((r) => !('streamFrom' in r) && !('embedFrom' in r) && !('checked' in r) && !('twentyFourSeven' in r)), 'the app gets the shown (24/7) rows\' https streams, never where they were published, the link check or the 24/7 check');
+ok(pub.filter((r) => r.stream).length === 15 && pub.every((r) => !('streamFrom' in r) && !('embedFrom' in r) && !('checked' in r) && !('twentyFourSeven' in r)), 'the app gets the shown (24/7) rows\' https streams, never where they were published, the link check or the 24/7 check');
 ok(LS.publicView([{ id: 'h', name: 'H', url: 'https://example.org/', opens: 'official page', stream: 'http://example.org/live', embed: 'http://example.org/player' }], 'radio').every((r) => !('stream' in r) && !('embed' in r)), 'an http stream or embed player stays in the dashboard');
-ok(LS.problems([{ ...radioSeed.find((r) => r.embed), embedFrom: '' }], 'radio').some((x) => /framing is allowed/.test(x)), 'an embed player without where it is published is refused');
-ok(LS.problems([{ ...radioSeed.find((r) => r.embed), stream: 'https://example.org/s', streamFrom: 'x' }], 'radio').some((x) => /not both/.test(x)), 'a row has a stream or an embed player, not both');
+ok(LS.problems([{ ...EMBED_ROW, embedFrom: '' }], 'radio').some((x) => /framing is allowed/.test(x)), 'an embed player without where it is published is refused');
+ok(LS.problems([{ ...EMBED_ROW, stream: 'https://example.org/s', streamFrom: 'x' }], 'radio').some((x) => /not both/.test(x)), 'a row has a stream or an embed player, not both');
 ok(baniSeed.filter((r) => r.stream).length === 5 && PA.publicView(baniSeed.map((r) => ({ ...r, permission: 'approved' }))).every((r) => !('stream' in r)), 'Paath audio: 5 track pages publish their audio; the app never gets it');
 ok(LS.problems([{ ...radioSeed[0], streamFrom: '' }], 'radio').some((x) => /where it is published/.test(x)), 'a stream without where it is published is refused');
 ok(LS.problems([{ ...radioSeed[0], stream: radioSeed[0].url }], 'radio').some((x) => /must not be the page link/.test(x)), 'a stream equal to the page link is refused');
@@ -130,8 +131,8 @@ ok(P.clock(0) === '0:00' && P.clock(245) === '4:05' && P.clock(3723) === '1:02:0
 const av = fs.readFileSync(path.join(__dirname, '..', 'src', 'amritvela', 'logic.ts'), 'utf8');
 const id = (av.match(/CHANNEL_ID = '([^']+)'/) || [])[1], handle = (av.match(/CHANNEL_HANDLE = '([^']+)'/) || [])[1];
 const common = (av.match(/const COMMON = '([^']+)'/) || [])[1];
-ok(id && P.AMRITVELA.items[0].embed === `https://www.youtube.com/embed/live_stream?channel=${id}&${common}`, 'live embed matches LIVE_EMBED_URL in src/amritvela/logic.ts');
-ok(P.AMRITVELA.items[1].embed === `https://www.youtube.com/embed/videoseries?list=UU${id.slice(2)}&${common}`, 'uploads embed matches UPLOADS_EMBED_URL');
+ok(id && P.AMRITVELA.items[0].embed === `https://www.youtube-nocookie.com/embed/live_stream?channel=${id}&${common}`, 'live embed matches LIVE_EMBED_URL in src/amritvela/logic.ts');
+ok(P.AMRITVELA.items[1].embed === `https://www.youtube-nocookie.com/embed/videoseries?list=UU${id.slice(2)}&${common}`, 'uploads embed matches UPLOADS_EMBED_URL');
 ok(P.AMRITVELA.channelUrl === `https://www.youtube.com/@${handle}`, 'channel link matches CHANNEL_URL');
 const vy = fs.readFileSync(path.join(__dirname, '..', 'src', 'vyakhya', 'logic.ts'), 'utf8');
 ok(vy.includes(`isDirectAudio = (url: string) => ${P.isDirectAudio.toString().replace(/^\(url\) => /, '').replace("String(url || '')", 'url')}`), 'isDirectAudio is the same rule as src/vyakhya/logic.ts');
@@ -139,8 +140,21 @@ ok(vy.includes(`isDirectAudio = (url: string) => ${P.isDirectAudio.toString().re
 // ---------- the server ----------
 const enc = (s) => s.split('/').map(encodeURIComponent).join('/');
 const url = (p) => `https://sikhlive.com/${enc(p)}`;
-const track = (p, extra = {}) => L.cleanTrack({ id: L.trackId(url(p)), heading: 'Kirtan and Shabads', artist: 'Test Singh', album: 'A', title: 'Title ' + p, url: url(p), page: '', credit: 'Source: SikhLive.com', license: '', approved: true, ...extra });
+const track = (p, extra = {}) => L.cleanTrack({ id: L.trackId(url(p)), heading: 'Kirtan and Shabads', artist: 'Test Singh', album: 'A', title: 'Title ' + p, url: url(p), page: '', credit: 'Source: SikhLive.com', license: 'Written permission (test)', approved: true, ...extra });
 const TRACKS = [];
+// Owner v5, part 2.4: a track without a licence note is never shown in the app, whatever its switches say.
+{
+  const idx = L.buildIndex(L.makeLibrary([track('Kirtan/N/a.mp3'), track('Kirtan/N/b.mp3', { license: '' }), track('Kirtan/N/c.mp3', { license: 'owner to ask' })]));
+  ok(idx.count === 1 && idx.all().every((x) => x.license === 'Written permission (test)'), 'Library: tracks without a licence note are not published');
+  const a = idx.adminTracks({ noLicence: true });
+  ok(a.noLicence === 2 && a.matches === 2 && a.tracks.every((x) => x.noLicence && !x.shown), 'Library: the No licence note filter lists exactly those tracks');
+  const withNote = L.buildIndex(L.makeLibrary([track('Kirtan/N/b.mp3', { license: '' })]), { licences: { 'Source: SikhLive.com': 'Written permission, 2026-12' } });
+  ok(withNote.count === 1, 'Library: a note recorded for the source in the dashboard publishes its tracks');
+  // The Amritvela Trust source (docs/AUDIO-HOSTING.md): imported without a note, nothing of it is published.
+  const av = [track('Amritvela/A/1.mp3', { credit: 'Source: Amritvela Trust', license: '' }), track('Amritvela/A/2.mp3', { credit: 'Source: Amritvela Trust', license: '' })];
+  ok(L.buildIndex(L.makeLibrary(av)).count === 0, 'Library: Amritvela Trust tracks wait for a permission note');
+  ok(L.buildIndex(L.makeLibrary(av), { licences: { 'Source: Amritvela Trust': 'Written permission from Amritvela Trust (test)' } }).count === 2, 'Library: Amritvela Trust tracks show once the note is recorded');
+}
 for (let n = 0; n < 120; n++) TRACKS.push(track(`Kirtan/T/${n}.mp3`));
 TRACKS.push(track('Paath Sahib/P/x.mp3', { heading: 'Nitnem and Paths' }));
 const [k1, k2] = TRACKS.map((t) => t.id);
@@ -200,7 +214,8 @@ const j = async (m, p, body, t) => { const r = await fetch(base + p, { method: m
   const html = await (await fetch(base + '/admin')).text();
   ok(html.includes('AdminPlay') && !html.includes('/* adminplay.js */'), 'the dashboard has the play rules inlined');
   const csp = (await fetch(base + '/admin')).headers.get('content-security-policy') || '';
-  ok(/frame-src https:\/\/www\.youtube\.com/.test(csp) && /media-src https: http:/.test(csp) && /connect-src 'self'/.test(csp), 'CSP: audio from sources, frames only from YouTube, API calls only to us');
+  ok(/frame-src 'self' https:\/\/www\.youtube-nocookie\.com https:\/\/w\.soundcloud\.com https:\/\/open\.spotify\.com https:\/\/embed\.music\.apple\.com https:\/\/www\.openstreetmap\.org;/.test(csp) && !/frame-src[^;]*www\.youtube\.com/.test(csp) && /media-src 'self' https: blob: data: http:/.test(csp) && /connect-src 'self'/.test(csp), 'CSP: audio from sources, frames only from the four allowed players (and the map), API calls only to us');
+  ok(html.includes('MediaResolve') && !html.includes('/* mediaresolve.js */'), 'the dashboard has the media resolver inlined');
   ok(!/testpw/.test(logs), 'the password is never logged');
 
   srv.kill();

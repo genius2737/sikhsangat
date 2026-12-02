@@ -78,6 +78,15 @@ export function setLastAng(ang: number) {
   if (isAng(ang)) update((s) => ({ ...s, lastAng: ang, lastAt: Date.now() }));
 }
 
+// Settings > Reset reading progress: "Continue from Ang" goes too (C-1 journey: it stayed after a reset).
+export async function clearLastAng() {
+  await loadSggsState();
+  update((s) => ({ ...s, lastAng: null, lastAt: 0 }));
+  // Saved now, not after update's 300 ms wait, so "Reading progress reset" is true even if the app closes at once.
+  if (saveTimer) clearTimeout(saveTimer);
+  await AsyncStorage.setItem(KEY, JSON.stringify(state));
+}
+
 export function markNoteSeen() {
   update((s) => ({ ...s, noteSeen: true }));
 }

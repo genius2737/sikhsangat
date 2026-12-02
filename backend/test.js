@@ -27,7 +27,8 @@ function runOtherTests() {
   return failed.length > 0;
 }
 (async () => {
-  await new Promise((r) => setTimeout(r, 1200));
+  // Wait for the server to answer (up to 15 s), not a fixed 1.2 s: a busy PC starts it later.
+  for (const t0 = Date.now(); Date.now() - t0 < 15000;) { try { await fetch(base + '/api/content'); break; } catch { await new Promise((r) => setTimeout(r, 200)); } }
   let r = await j('GET', '/api/content'); ok(r.s === 200 && r.j.config.feat_listen === 'off' && r.j.config.feat_hukamnama === 'on', 'content served with MVP flags');
   ok(r.j.config.accent === '#F2B134', 'default accent is the design marigold');
   const defOn = ['hukamnama', 'nitnem', 'simran', 'sakhis', 'sggs', 'gurus', 'gurdwaras', 'names'], defOff = ['listen', 'calendar', 'gurmukhi', 'library', 'games', 'familytree'];
@@ -305,6 +306,10 @@ function runOtherTests() {
     ok(stored.tracks.filter((x) => x.heading === 'Sikh Songs').every((x) => x.approved === false) && stored.tracks.filter((x) => x.heading !== 'Sikh Songs').every((x) => x.approved === true), 'approved for every heading except Sikh Songs (CSV Approved column ignored)');
     ok(by['a1.mp3'].license === 'Permission given to owner (keep reply as proof)' && by['a1.mp3'].credit === 'Source: SikhLive.com' && by['h1.mp3'].credit === 'Source: SikhLive.com', 'licence note and credit kept (credit defaults to SikhLive.com)');
 
+    // Owner v5, part 2.4: only tracks with a licence note are published. Here only a1 has one in the CSV.
+    r = await j('GET', '/api/library/headings');
+    ok(r.s === 200 && r.j.headings.map((h) => `${h.name}:${h.count}`).join() === 'Kirtan and Shabads:1', 'Library: tracks without a licence note are not published');
+    r = await j('PUT', '/api/admin/library', { kind: 'licence', name: 'Source: SikhLive.com', value: 'Permission given to owner (test)' }, t);
     r = await j('GET', '/api/library/headings');
     ok(r.s === 200 && r.j.headings.map((h) => h.name).join() === 'Kirtan and Shabads,Nitnem and Paths,Katha and Vichar' && r.j.headings[0].count === 5, 'headings: approved only, with counts, in order');
     r = await j('GET', '/api/library/artists?heading=Kirtan%20and%20Shabads'); const kArtists = r.j.artists;
@@ -403,7 +408,7 @@ function runOtherTests() {
       await put(a1, wd(a1, { bani_or_shabad: 'ਜਪੁਜੀ ਸਾਹਿਬ (japujee saahib) [BaniDB bani 2]' }));
       await put(a2, wd(a2, { bani_or_shabad: 'ਅਨੰਦੁ ਸਾਹਿਬ' }));
       r = await j('GET', '/api/library/bani/2/tracks');
-      ok(r.s === 200 && r.j.length === 1 && r.j[0].id === a1 && r.j[0].title === 'Asa Di Vaar' && r.j[0].audioUrl === u('a1') && r.j[0].credit === 'Source: SikhLive.com' && Object.keys(r.j[0]).join() === 'id,title,artist,audioUrl,credit', 'bani tracks: id, title, artist, audioUrl and credit');
+      ok(r.s === 200 && r.j.length === 1 && r.j[0].id === a1 && r.j[0].title === 'Asa Di Vaar' && r.j[0].audioUrl === u('a1') && r.j[0].credit === 'Source: SikhLive.com' && Object.keys(r.j[0]).join() === 'id,title,artist,album,audioUrl,credit' && typeof r.j[0].album === 'string', 'bani tracks: id, title, artist, album (tells twin recordings apart), audioUrl and credit');
       r = await j('GET', '/api/library/bani/10/tracks'); ok(r.j.length === 1 && r.j[0].id === a2, 'a file without the BaniDB tag is matched by its name');
       r = await j('GET', '/api/library/bani/4/tracks'); ok(r.s === 200 && r.j.length === 0, 'a bani without timings has no tracks');
       await put(s1, wd(s1, { bani_or_shabad: 'Test [BaniDB bani 2]' }));
@@ -461,7 +466,7 @@ function runOtherTests() {
   ok(!r.j.mvpOn.includes('feat_familytree') && r.j.configFields.some((f) => f.key === 'feat_familytree' && f.options.join() === 'on,off'), 'family tree switch is listed for /admin and is not an MVP switch');
   ok(!r.j.mvpOn.includes('feat_affirmations') && r.j.configFields.some((f) => f.key === 'feat_affirmations' && f.options.join() === 'on,off'), 'Subliminal Affirmation switch is listed for /admin and is off by default');
   ok(!r.j.mvpOn.includes('feat_voice') && r.j.configFields.some((f) => f.key === 'feat_voice' && f.options.join() === 'on,off'), 'Voice Tutor switch is listed for /admin and is off by default');
-  ok(!r.j.mvpOn.includes('feat_amritvela') && r.j.configFields.some((f) => f.key === 'feat_amritvela' && f.options.join() === 'on,off'), 'Amritvela Trust switch is listed for /admin and is off by default');
+  ok(r.j.mvpOn.includes('feat_amritvela') && r.j.configFields.some((f) => f.key === 'feat_amritvela' && f.options.join() === 'on,off'), 'Amritvela Trust switch is listed for /admin and is on by default (owner reports permission, 29 Nov 2026)');
   ok(!r.j.mvpOn.includes('feat_radio') && r.j.configFields.some((f) => f.key === 'feat_radio' && f.options.join() === 'on,off'), 'Radio switch is listed for /admin and is off by default');
   r = await j('GET', '/api/admin/stats', null, t); const seedGurus = r.j.counts && r.j.counts.gurus;
   ok(r.s === 200 && typeof r.j.version === 'number' && seedGurus > 0, 'stats returns counts and version');
@@ -526,6 +531,15 @@ function runOtherTests() {
     await new Promise((res) => setTimeout(res, 1200));
     r = await login(base3, 'change-me', '203.0.113.5'); ok(r.s === 403, 'default password: sign-in from another address refused');
     r = await login(base3, 'change-me'); ok(r.s === 200, 'default password: sign-in on the server itself still works');
+    // Owner v5, part 2.8: a tunnel connects from this computer, but adds its headers or names its own host.
+    const raw = (headers) => new Promise((done) => {
+      const q = require('http').request({ host: '127.0.0.1', port: port + 2, path: '/api/admin/login', method: 'POST', headers: { 'Content-Type': 'application/json', ...headers } }, (res) => { res.resume(); done(res.statusCode); });
+      q.on('error', () => done(0)); q.end(JSON.stringify({ password: 'change-me' }));
+    });
+    ok(await raw({ Host: 'quiet-river-1234.trycloudflare.com' }) === 403, 'default password: refused through a tunnel address (Host is not localhost)');
+    ok(await raw({ Host: 'localhost:' + (port + 2), 'CF-Connecting-IP': '203.0.113.7' }) === 403, 'default password: refused with a Cloudflare header');
+    ok(await raw({ Host: 'localhost:' + (port + 2), Forwarded: 'for=203.0.113.7' }) === 403, 'default password: refused with a Forwarded header');
+    ok(await raw({ Host: 'localhost:' + (port + 2) }) === 200, 'default password: a browser at localhost on this computer still signs in');
     srv3.kill(); fs.rmSync(dir3, { recursive: true, force: true });
   }
 

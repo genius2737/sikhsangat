@@ -1,0 +1,193 @@
+// The Volume button and panel (owner request A, 29 Nov 2026), shared by the full player card (NowPlaying), the mini
+// player, the Reader and Pothi audio bars and the Amritvela embedded players. Slider, Quieter / Louder, Mute, the current
+// percentage, and the Even volume switch. Everything is saved between sessions by the player (PlayerProvider) and
+// changes only the app's sound, never the phone's own volume (src/listen/volume.ts).
+// Drawn on navy everywhere. Plain responder events for the slider, like SeekBar, so no extra library.
+import React, { useRef, useState } from 'react';
+import { Platform, Pressable, ScrollView, Text, View, useWindowDimensions, type GestureResponderEvent } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
+import { MIN_TOUCH, type, useTheme } from '@/ui';
+import { useListen } from './PlayerProvider';
+import { embedVolume } from '@/amritvela/logic';
+import { VOLUME_STEP, VOLUME_TEXT, embedSupportOf, percent, stepLevel, volumeLabel, type EmbedWho, type PanelSupport } from './volume';
+export type { PanelSupport };
+
+type IconName = React.ComponentProps<typeof Ionicons>['name'];
+export const volumeIcon = (level: number, muted: boolean): IconName => (muted || level <= 0 ? 'volume-mute' : level < 0.5 ? 'volume-low' : 'volume-high');
+
+// The button that opens the panel. `compact`: icon only (the mini player, the audio bars); otherwise "Volume 80%".
+export function VolumeButton({ open, onPress, compact, support }: { open: boolean; onPress: () => void; compact?: boolean; support?: PanelSupport }) {
+  const t = useTheme();
+  const { appVolume, muted, volumeSupport } = useListen();
+  const sup = support ?? volumeSupport;
+  const shown = sup === 'full' ? volumeLabel({ level: appVolume, muted }) : sup === 'none' ? 'Phone buttons' : muted ? 'Muted' : 'Phone buttons';
+  const label = `${VOLUME_TEXT.button}, ${shown}. ${open ? 'Hide volume controls' : 'Show volume controls'}`;
+  return (
+    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ expanded: open }} aria-expanded={open} hitSlop={4}
+      style={({ pressed }) => [{ minWidth: MIN_TOUCH, minHeight: MIN_TOUCH, paddingHorizontal: compact ? 0 : 12, borderRadius: 999, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6,
+        borderWidth: compact ? 0 : 1, borderColor: open ? t.accent : t.onNavySub, backgroundColor: !compact && open ? t.accent : 'transparent' }, pressed && { opacity: 0.85 }]}>
+      <Ionicons name={volumeIcon(appVolume, muted)} size={compact ? 22 : 18} color={compact ? (open ? t.accent : t.onNavySub) : open ? t.onAccent : t.onNavy} />
+      {compact ? null : <Text style={[type.label, { color: open ? t.onAccent : t.onNavy }]}>{VOLUME_TEXT.button} {shown}</Text>}
+    </Pressable>
+  );
+}
+
+export function VolumePanel({ showEven = true, note, support, limitText }: { showEven?: boolean; note?: string; support?: PanelSupport; limitText?: string }) {
+  const t = useTheme();
+  const { appVolume, muted, setAppVolume, setMuted, volumeSupport, evenVolume, setEvenVolume, trackGain, item, loudness } = useListen();
+  const width = useRef(1);
+  const [drag, setDrag] = useState<number | null>(null);
+  const sup = support ?? volumeSupport;
+  const full = sup === 'full';
+  const shown = drag ?? (muted ? 0 : appVolume);
+  const at = (e: GestureResponderEvent) => Math.max(0, Math.min(1, e.nativeEvent.locationX / width.current));
+  // The sound follows the finger while dragging (each step is saved; cheap on the phone and the web).
+  const dragTo = (v: number) => { setDrag(v); setAppVolume(v); };
+  const square = (icon: IconName, label: string, a11y: string, onPress: () => void, disabled?: boolean, active?: boolean, toggle?: boolean) => (
+    <Pressable onPress={onPress} disabled={disabled} accessibilityRole={toggle ? 'switch' : 'button'} accessibilityLabel={a11y}
+      accessibilityState={toggle ? { disabled: !!disabled, checked: !!active } : { disabled: !!disabled }} {...(toggle ? { 'aria-checked': !!active } : {})}
+      style={({ pressed }) => [{ minWidth: MIN_TOUCH, minHeight: MIN_TOUCH, paddingHorizontal: 10, borderRadius: 14, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 4,
+        borderWidth: 1, borderColor: active ? t.accent : t.onNavySub, backgroundColor: active ? t.accent : 'transparent', opacity: disabled ? 0.4 : 1 }, pressed && { opacity: 0.85 }]}>
+      <Ionicons name={icon} size={18} color={active ? t.onAccent : t.onNavy} />
+      {label ? <Text style={[type.label, { color: active ? t.onAccent : t.onNavy }]}>{label}</Text> : null}
+    </Pressable>
+  );
+  // Mute is an on / off switch for screen readers ("Mute, on").
+  const muteBtn = () => square(muted ? 'volume-mute' : 'volume-high', VOLUME_TEXT.mute, muted ? `${VOLUME_TEXT.mute}. On: press to hear it again at ${percent(appVolume)}` : VOLUME_TEXT.mute, () => setMuted(!muted), false, muted, true);
+  return (
+    <View testID="volume-panel" style={{ marginTop: 10, padding: 12, borderRadius: 16, borderWidth: 1, borderColor: 'rgba(255,255,255,0.18)', gap: 10 }}>
+      {full ? (
+        <>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+            {square('remove', '', `${VOLUME_TEXT.quieter}, now ${percent(appVolume)}`, () => setAppVolume(stepLevel(appVolume, -1)), appVolume <= 0)}
+            <View
+              style={{ flex: 1, height: MIN_TOUCH, justifyContent: 'center' }}
+              onLayout={(e) => { width.current = Math.max(1, e.nativeEvent.layout.width); }}
+              onStartShouldSetResponder={() => true}
+              onMoveShouldSetResponder={() => true}
+              onResponderTerminationRequest={() => false}
+              onResponderGrant={(e) => dragTo(at(e))}
+              onResponderMove={(e) => dragTo(at(e))}
+              onResponderRelease={(e) => { setAppVolume(at(e)); setDrag(null); }}
+              onResponderTerminate={() => setDrag(null)}
+              accessible
+              accessibilityRole="adjustable"
+              accessibilityLabel={VOLUME_TEXT.button}
+              accessibilityValue={{ min: 0, max: 100, now: Math.round(shown * 100), text: muted ? 'Muted' : percent(shown) }}
+              // The web build needs these spelled out for the slider's value to reach screen readers.
+              aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(shown * 100)} aria-valuetext={muted ? 'Muted' : percent(shown)}
+              accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }]}
+              onAccessibilityAction={(e) => setAppVolume(stepLevel(appVolume, e.nativeEvent.actionName === 'increment' ? 1 : -1))}
+              // Web: reachable with Tab and moved with the arrow keys, Home and End, like any slider (tester finding).
+              {...(Platform.OS === 'web' ? {
+                tabIndex: 0, focusable: true,
+                onKeyDown: (e: { key?: string; nativeEvent?: { key?: string }; preventDefault?: () => void }) => {
+                  const k = e.key ?? e.nativeEvent?.key;
+                  const v = k === 'ArrowRight' || k === 'ArrowUp' || k === 'PageUp' ? stepLevel(appVolume, 1)
+                    : k === 'ArrowLeft' || k === 'ArrowDown' || k === 'PageDown' ? stepLevel(appVolume, -1)
+                    : k === 'Home' ? 0 : k === 'End' ? 1 : null;
+                  if (v == null) return;
+                  e.preventDefault?.();
+                  setAppVolume(v);
+                },
+              } as object : {})}
+            >
+              <View pointerEvents="none" style={{ height: 6, borderRadius: 3, backgroundColor: t.onNavySub }}>
+                <View style={{ width: `${shown * 100}%`, height: '100%', borderRadius: 3, backgroundColor: t.accent }} />
+                <View style={{ position: 'absolute', left: `${shown * 100}%`, top: -7, width: 20, height: 20, marginLeft: -10, borderRadius: 10, backgroundColor: t.accent }} />
+              </View>
+            </View>
+            {square('add', '', `${VOLUME_TEXT.louder}, now ${percent(appVolume)}`, () => setAppVolume(stepLevel(appVolume, 1)), appVolume >= 1)}
+          </View>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+            <Text accessibilityLiveRegion="polite" style={[type.bodyStrong, { color: t.onNavy, minWidth: 64 }]}>{muted ? 'Muted' : percent(shown)}</Text>
+            <View style={{ flex: 1 }} />
+            {muteBtn()}
+          </View>
+        </>
+      ) : sup === 'mute-only' ? (
+        <View style={{ gap: 8 }}>
+          <Text style={[type.small, { color: t.onNavy }]}>{limitText ?? VOLUME_TEXT.iosWeb}</Text>
+          <View style={{ flexDirection: 'row' }}>{muteBtn()}</View>
+        </View>
+      ) : (
+        <Text style={[type.small, { color: t.onNavy }]}>{limitText ?? VOLUME_TEXT.iosWeb}</Text>
+      )}
+      {sup !== 'none' ? <Text style={[type.small, { color: t.onNavySub }]}>{note ?? VOLUME_TEXT.appOnly}{full ? ` Step ${Math.round(VOLUME_STEP * 100)}%.` : ''}</Text> : null}
+      {showEven ? (
+        <View style={{ borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.12)', paddingTop: 10, gap: 4 }}>
+          <Pressable onPress={() => setEvenVolume(!evenVolume)} accessibilityRole="switch" accessibilityLabel={`${VOLUME_TEXT.evenOn}. ${VOLUME_TEXT.evenNote}`} accessibilityState={{ checked: evenVolume }} aria-checked={evenVolume}
+            style={({ pressed }) => [{ minHeight: MIN_TOUCH, flexDirection: 'row', alignItems: 'center', gap: 10 }, pressed && { opacity: 0.85 }]}>
+            <View style={{ width: 44, height: 26, borderRadius: 13, padding: 3, backgroundColor: evenVolume ? t.accent : 'rgba(255,255,255,0.2)', alignItems: evenVolume ? 'flex-end' : 'flex-start' }}>
+              <View style={{ width: 20, height: 20, borderRadius: 10, backgroundColor: evenVolume ? t.onAccent : t.onNavy }} />
+            </View>
+            <Text style={[type.label, { color: t.onNavy, flex: 1 }]}>{VOLUME_TEXT.evenOn} {evenVolume ? 'on' : 'off'}</Text>
+          </Pressable>
+          <Text style={[type.small, { color: t.onNavySub }]}>{VOLUME_TEXT.evenNote}</Text>
+          {item ? <Text testID="even-volume-state" style={[type.small, { color: t.onNavySub }]}>{evenNoteFor(loudness, evenVolume, trackGain, full)}</Text> : null}
+        </View>
+      ) : null}
+    </View>
+  );
+}
+
+// The panel inside a bar at the bottom of the screen (mini player, Reader and Pothi audio bars): never taller than the
+// room it has, scrolling inside it on a short screen (a phone on its side) instead of running off the top.
+export function BoundedVolumePanel({ room }: { room?: number }) {
+  const { height } = useWindowDimensions();
+  const max = Math.max(160, room ?? height * 0.55);
+  // On a short screen the panel scrolls: the scroll bar stays visible so it is plain there is more below.
+  return (
+    <View style={{ maxHeight: max }}>
+      <ScrollView contentContainerStyle={{ paddingBottom: 4 }} keyboardShouldPersistTaps="handled" nestedScrollEnabled persistentScrollbar showsVerticalScrollIndicator>
+        <VolumePanel />
+      </ScrollView>
+    </View>
+  );
+}
+
+// One line about the recording playing now, so nobody reads "Even volume on" as "this one was adjusted".
+export type LoudnessInfo = { state: 'measured'; lufs: number; target: number } | { state: 'not-measured' | 'asking' | 'unavailable' | 'n/a' };
+export function evenNoteFor(l: LoudnessInfo, on: boolean, gain: number, full: boolean) {
+  if (!on) return 'Off: this recording plays at its own level.';
+  if (!full) return 'Not applied on this browser: it ignores volume settings.';
+  if (l.state === 'n/a') return 'Only Library recordings are measured. This one plays at its own level.';
+  if (l.state === 'asking') return 'Checking this recording…';
+  if (l.state === 'unavailable') return 'Its numbers could not be fetched (offline or no answer), so it plays at its own level.';
+  if (l.state !== 'measured') return 'This recording has not been measured yet, so it plays at its own level.';
+  const lv = `${l.lufs.toFixed(1)} LUFS`;
+  if (Math.round(gain * 100) < 100) return `Measured at ${lv}: turned down to ${Math.round(gain * 100)}% to match the others (${l.target} LUFS).`;
+  if (l.lufs < l.target) return `Measured at ${lv}: quieter than the others (${l.target} LUFS). It cannot be made louder here.`;
+  return `Measured at ${lv}: already at the common level.`;
+}
+
+const EMBED_LIMIT: Record<EmbedWho, string> = {
+  YouTube: "On iPhone and iPad, YouTube's player ignores a volume level set by an app: use the phone's side buttons. The app's Mute works.",
+  SoundCloud: "On iPhone and iPad, SoundCloud's player ignores volume set by an app: use its own controls or the phone's side buttons.",
+};
+
+// The same Volume for a provider's official embedded player (YouTube, SoundCloud) on a cream screen: a navy box with
+// the button and, when open, the panel without Even volume (an embedded player is not measured).
+export function EmbedVolume({ who }: { who: EmbedWho }) {
+  const t = useTheme();
+  const { volumeSupport } = useListen();
+  const [open, setOpen] = useState(false);
+  const support = embedSupportOf(who, Platform.OS, volumeSupport);
+  return (
+    <View testID={`embed-volume-${who}`} style={{ marginTop: 10, padding: 8, borderRadius: 16, backgroundColor: t.navy }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+        <VolumeButton open={open} onPress={() => setOpen(!open)} support={support} />
+        <Text style={[type.small, { color: t.onNavySub, flex: 1 }]}>{support === 'none' ? `${who}'s player has its own volume here.` : `Sets ${who}'s own player volume.`}</Text>
+      </View>
+      {open ? <VolumePanel showEven={false} support={support} limitText={EMBED_LIMIT[who]}
+        note={`Uses ${who}'s own volume control. The volume inside ${who}'s player can still be changed there. Not your phone's volume.`} /> : null}
+    </View>
+  );
+}
+
+// 0-100 for an embedded player, from the app's Volume (src/amritvela/logic.ts embedVolume).
+export function useEmbedVolume(who: EmbedWho) {
+  const { appVolume, muted, volumeSupport } = useListen();
+  const sup = embedSupportOf(who, Platform.OS, volumeSupport);
+  return embedVolume({ level: appVolume, muted, support: sup === 'full' ? 'full' : 'mute-only' });
+}

@@ -112,7 +112,7 @@ const srv = spawn(process.execPath, ['server.js'], {
       const c = await browser.newContext({ viewport: { width: 1280, height: 720 } });
       const p = await c.newPage();
       await p.route(/\/js\/app\.[0-9a-f]{10}\.js$/, (r) => r.fulfill({ status: 200, contentType: 'text/javascript', body: 'var broken = ;' }));
-      await p.goto(`${base}/tv`);
+      await p.goto(`${base}/tv?debug=1`);
       await p.waitForSelector('#tvdebug', { state: 'visible', timeout: 5000 });
       const dbg = await p.textContent('#tvdebug');
       ok(/error: .*SyntaxError|error: .*Unexpected token/.test(dbg) && /app\.[0-9a-f]{10}\.js:1/.test(dbg), `a broken app.js shows its error, file and line in the debug box ("${dbg.split('\n')[0]}")`);
@@ -127,7 +127,7 @@ const srv = spawn(process.execPath, ['server.js'], {
       const c = await browser.newContext({ viewport: { width: 1280, height: 720 } });
       const p = await c.newPage();
       await p.route(/\/js\/logic\.[0-9a-f]{10}\.js$/, (r) => r.fulfill({ status: 404, body: '' }));
-      await p.goto(`${base}/tv/`);
+      await p.goto(`${base}/tv/?debug=1`);
       await p.waitForSelector('#tvdebug', { state: 'visible', timeout: 5000 });
       ok(/failed to load: logic\.[0-9a-f]{10}\.js/.test(await p.textContent('#tvdebug')), 'a script that fails to load is named in the debug box');
       await c.close();
@@ -142,7 +142,7 @@ const srv = spawn(process.execPath, ['server.js'], {
       await p.goto(`${base}/tv`);
       await p.waitForFunction(() => window.__tv && window.__tv.screen === 'warn');
       const build = /"build":"([0-9a-f]{10})"/.exec(readFileSync(join(web, 'js', readdirSync(join(web, 'js')).find((f) => /^config\./.test(f))), 'utf8'))[1];
-      ok((await p.textContent('#tvdebug')).trim() === `js:ok build:${build}`, `JavaScript on: the debug box says js:ok build:${build}`);
+      ok(await p.locator('#tvdebug').count() === 0 && !!build, 'JavaScript on: the debug box is off by default (owner v5, 2.10; ?debug=1 shows it)');
       ok(await p.evaluate(() => document.activeElement && document.activeElement.id) === 'warnOk', 'JavaScript on: OK has the focus');
       await p.keyboard.press('Escape');
       ok(await p.evaluate(() => window.__tv.exitRequested) === true && await p.evaluate(() => window.__tv.screen) === 'warn', 'JavaScript on: Back on the notice asks to leave and never skips it');
@@ -177,14 +177,17 @@ const srv = spawn(process.execPath, ['server.js'], {
       ok(await p.locator('#tvdebug').isHidden(), 'the debug box is not shown during a session (screen care)');
       await p.evaluate(() => { const e = new KeyboardEvent('keydown', { bubbles: true, cancelable: true }); Object.defineProperty(e, 'keyCode', { get: () => 403 }); document.dispatchEvent(e); });
       ok(await p.evaluate(() => window.__tv.screen) === 'home', 'the red button stops the session at once');
-      ok(await p.locator('#tvdebug').isVisible(), 'the debug box is back off the session screen');
+      ok(await p.locator('#tvdebug').isHidden(), 'the debug box stays off after the session too');
       ok(errors.length === 0, `no page errors${errors.length ? ': ' + errors.join(' | ') : ''}`);
       await c.close();
     }
     {
-      // ?debug=0 turns the box off.
+      // ?debug=1 shows the box (js:ok with the build id); ?debug=0 and no setting keep it off.
       const c = await browser.newContext();
       const p = await c.newPage();
+      await p.goto(`${base}/tv/?debug=1`);
+      await p.waitForFunction(() => window.__tv && window.__tv.screen === 'warn');
+      ok(/^js:ok build:[0-9a-f]{10}$/.test((await p.textContent('#tvdebug')).trim()), '?debug=1: the debug box says js:ok with the build id');
       await p.goto(`${base}/tv/?debug=0`);
       await p.waitForFunction(() => window.__tv && window.__tv.screen === 'warn');
       ok(await p.locator('#tvdebug').count() === 0, '?debug=0 turns the debug box off');

@@ -4,13 +4,17 @@ import { TextBox } from '@/keyboard/Keyboard';
 import { Ionicons } from '@expo/vector-icons';
 import { Button, Card, H, MIN_TOUCH, P, Pill, Row, fonts, radius, type, useTheme } from '@/ui';
 import { DEFAULT_RADIUS, FinderError, LOCATION_NOTICE, Origin, Place, RADII, errorText, findGurdwaras, geocodeCity, savedLabel } from '@/gurdwaras/logic';
-import { locate, locationPermission, openAppSettings, useSavedResults } from '@/gurdwaras/hooks';
+import { locate, locationPermission, useSavedResults } from '@/gurdwaras/hooks';
 import { OsmCredit, PlaceCard } from '@/gurdwaras/PlaceCard';
+import { router } from 'expo-router';
+import { useContent } from '@/content';
+import { FLAG } from '@/review/logic';
 
 type Search = { origin: Origin; label: string };
 
 export default function Gurdwaras() {
   const t = useTheme();
+  const { on } = useContent();
   const [saved, save] = useSavedResults();
   const [radiusKm, setRadiusKm] = useState(DEFAULT_RADIUS);
   // Where the last search was centred. Kept in memory for this visit only, never saved.
@@ -87,7 +91,14 @@ export default function Gurdwaras() {
   return (
     <ScrollView style={{ flex: 1, backgroundColor: t.bg }} contentContainerStyle={{ padding: 20, paddingBottom: 48 }} keyboardShouldPersistTaps="handled">
       <H>Gurdwaras near you</H>
-      <P muted style={{ marginBottom: 16 }}>Find a Gurdwara nearby, get directions or share it with family.</P>
+      <P muted style={{ marginBottom: 16 }}>Find a Gurdwara nearby, see it on the map or share it with family.</P>
+      {/* Historical Gurdwaras of India and Pakistan (feat_historic_gurdwaras, waiting for review: backend/review.js). */}
+      {on(FLAG.historic) ? (
+        <Card onPress={() => router.push('/historic-gurdwaras' as never)} accessibilityLabel="Historical Gurdwaras of India and Pakistan">
+          <Text style={[type.label, { color: t.ink, fontSize: 16 }]}>Historical Gurdwaras</Text>
+          <Text style={[type.small, { color: t.sub }]}>India and Pakistan: their history, search and map</Text>
+        </Card>
+      ) : null}
 
       <Text style={[type.overline, { color: t.sub, marginBottom: 8 }]}>SEARCH WITHIN</Text>
       <Row style={{ marginBottom: 16 }}>
@@ -132,7 +143,8 @@ export default function Gurdwaras() {
           </View>
           <View style={{ gap: 8, marginTop: 10 }}>
             <Button title="Search" onPress={searchCity} disabled={!!busy} />
-            {blocked ? <Button title="Open Settings" tone="ghost" icon="settings-outline" onPress={openAppSettings} /> : null}
+            {/* Written steps, not a button: the app never opens another app, Settings included (30 Nov 2026). */}
+            {blocked ? <Text style={[type.small, { color: t.sub }]}>To allow location later: open your phone's Settings, find Sangat Saathi, tap Location (or Permissions) and allow it.</Text> : null}
           </View>
         </Card>
       ) : null}

@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
-import { Card, GText, Pill, ProgressBar, Screen, type, useTheme } from '@/ui';
+import { Card, GText, GURMUKHI_LINE, Pill, ProgressBar, Screen, type, useTheme } from '@/ui';
 import { NITNEM } from '@/data/nitnem';
 import { readToday, useReaderState } from '@/readerState';
 import { fraction } from '@/reader/position';
@@ -40,11 +40,11 @@ export default function Nitnem() {
             onPress={() => router.push({ pathname: '/bani/[id]', params: { id: String(b.id), title: b.title } })}
           >
             <View style={{ width: 52, height: 52, borderRadius: 16, backgroundColor: tint(b.when), alignItems: 'center', justifyContent: 'center' }}>
-              {g ? <GText size={22} bold style={{ lineHeight: 30 }}>{g.charAt(0)}</GText> : <Ionicons name="book" size={22} color={t.icon} />}
+              {g ? <GText size={22} bold style={{ lineHeight: GURMUKHI_LINE(22) }}>{g.charAt(0)}</GText> : <Ionicons name="book" size={22} color={t.icon} />}
             </View>
             <View style={{ flex: 1 }}>
               <Text style={[type.heading, { color: t.ink }]}>{b.title}</Text>
-              {g ? <GText size={14} muted style={{ lineHeight: 22 }}>{g}</GText> : null}
+              {g ? <GText size={14} muted style={{ lineHeight: GURMUKHI_LINE(14) }}>{g}</GText> : null}
               <Text style={[type.small, { color: t.sub }]}>{status ? `${b.when} · ${status}` : b.when}</Text>
               {pct > 0 && !done ? <View style={{ marginTop: 6 }}><ProgressBar value={pct} /></View> : null}
             </View>

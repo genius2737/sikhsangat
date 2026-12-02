@@ -5,7 +5,6 @@ import { useEffect, useRef } from 'react';
 import { detectPitch, WINDOW, type Pitch } from './coach';
 
 export type MicAnswer = 'granted' | 'denied' | 'unavailable';
-export const canOpenSettings = false;
 // Older Safari only has the prefixed constructor.
 type WebkitWindow = Window & { webkitAudioContext?: typeof AudioContext };
 const hasMic = () => typeof navigator !== 'undefined' && !!navigator.mediaDevices?.getUserMedia && typeof window !== 'undefined' && !!(window.AudioContext || (window as WebkitWindow).webkitAudioContext);

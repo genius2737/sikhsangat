@@ -1,38 +1,43 @@
-// A station's official embed player (the frame its own page shows) on phones, in a WebView. Used only for a Radio or
-// Kirtan row with no direct stream whose broadcaster allows framing (the dashboard's embed field, https only), and only
-// after the person taps the row. Nothing plays by itself: the person presses the station's own play button. Nothing is
-// fetched, stored or proxied by us. A link the person taps inside it opens in the browser. Web: OfficialEmbed.web.tsx.
+// An official embed player on phones (and the Android TV app), in a WebView. Only addresses on the allowlist
+// (youtube-nocookie.com/embed, w.soundcloud.com/player, open.spotify.com/embed, embed.music.apple.com) and OpenStreetMap's
+// map are shown (backend/mediaresolve.js; owner request v5, part 1.2 and 1.3); anything else is not loaded at all.
+// Nothing plays by itself: the person presses the provider's own play button. Nothing is fetched, stored or proxied.
+// Inside the player only the player's own address may load in the top frame: "Watch on YouTube", a logo tap or the
+// YouTube app are refused and dropped (no viewer, no browser, no other app). Web: OfficialEmbed.web.tsx.
 import React from 'react';
-import { Linking, View } from 'react-native';
+import { View } from 'react-native';
 import { WebView, type WebViewNavigation } from 'react-native-webview';
+import { embedMayLoad, isAllowedEmbed, isMapEmbed } from '@/links/embed';
 
 export const EMBED_HEIGHT = 170;
-const hostOf = (u: string) => { try { return new URL(u).host; } catch { return ''; } };
 
-export default function OfficialEmbed({ url, title, onFailed }: { url: string; title: string; onFailed: () => void }) {
-  const host = hostOf(url);
-  // The player's own pages stay in the frame; anything else opens in the browser.
-  const allow = (req: WebViewNavigation & { isTopFrame?: boolean }) => {
-    if (req.isTopFrame === false || hostOf(req.url) === host || req.url === 'about:blank') return true;
-    Linking.openURL(req.url).catch(() => {});
-    return false;
-  };
+export default function OfficialEmbed({ url, title, onFailed, height = EMBED_HEIGHT, label }: { url: string; title: string; onFailed: () => void; height?: number; label?: string }) {
+  const allowed = isAllowedEmbed(url) || isMapEmbed(url);
+  // A player address off the allowlist is never loaded: the caller shows its "cannot play here" note.
+  React.useEffect(() => { if (!allowed) onFailed(); }, [allowed, url]); // eslint-disable-line react-hooks/exhaustive-deps
+  if (!allowed) return null;
+  const allow = (req: WebViewNavigation & { isTopFrame?: boolean }) => embedMayLoad(url, req.url, req.isTopFrame);
   return (
-    <View style={{ width: '100%', height: EMBED_HEIGHT, borderRadius: 16, overflow: 'hidden', backgroundColor: '#fff' }}>
+    <View style={{ width: '100%', height, borderRadius: 16, overflow: 'hidden', backgroundColor: '#fff' }}>
       <WebView
         source={{ uri: url }}
-        originWhitelist={['https://*']}
+        // originWhitelist ['*'] hands EVERY address to allow, which says no to anything but the player itself. A narrower
+        // list would be worse: react-native-webview gives addresses outside its list to the phone (another app or the
+        // browser) without asking allow. The tight list is the check in allow (embedMayLoad; owner v5, part 1.3).
+        originWhitelist={['*']}
         onShouldStartLoadWithRequest={allow}
         onError={onFailed}
         onHttpError={(e) => { if (e.nativeEvent.statusCode >= 400) onFailed(); }}
         allowsInlineMediaPlayback
         mediaPlaybackRequiresUserAction
         setSupportMultipleWindows={false}
+        javaScriptCanOpenWindowsAutomatically={false}
+        allowsLinkPreview={false}
         javaScriptEnabled
         domStorageEnabled
         cacheEnabled={false}
         incognito
-        accessibilityLabel={`${title}: the station's own player`}
+        accessibilityLabel={label || `${title}: official player`}
         style={{ flex: 1 }}
       />
     </View>

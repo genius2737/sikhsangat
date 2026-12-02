@@ -196,6 +196,14 @@ export function cheer(missesHere: number, n: number): string {
   const list = missesHere > 0 ? AFTER_MISS : STREAK;
   return list[((n % list.length) + list.length) % list.length];
 }
+// The harmonium score: right key presses out of all presses, 0 to 100. Only the playing; singing in karaoke has its
+// own score (src/library/singing.ts) and the two are never added together.
+export function harmoniumScore(notes: number, slips: number): { score: number | null; words: string } {
+  const n = Math.max(0, Math.floor(notes)), s = Math.max(0, Math.floor(slips));
+  if (n === 0) return { score: null, words: 'No notes played yet.' };
+  const score = Math.round((100 * n) / (n + s));
+  return { score, words: `Harmonium score: ${score} / 100 (${n} ${n === 1 ? 'note' : 'notes'}, ${s} ${s === 1 ? 'slip' : 'slips'}). Your playing only; singing is scored on its own.` };
+}
 export function finishWords(misses: number): string {
   if (misses === 0) return 'Every note right, first time. Wonderful!';
   if (misses <= 3) return 'Well done. Only a few slips, and you fixed every one.';

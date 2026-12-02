@@ -1,0 +1,202 @@
+# Karaoke practice: sing along, record, feedback, score, export
+
+On the karaoke card of a kirtan recording with line timing (the player's Karaoke view, or the Karaoke screen):
+
+1. **Practise a part**: *Repeat this line*, or *Choose a part* (tap the first and last sung line). It loops until
+   *Stop repeating*, in this recording's own sung order, and turns round before the end so the player never moves on.
+2. **Sing and record**: *Record my voice* plays the track from the line being sung, at the *Track* volume (50% to
+   start), and records the singer. Headphones are advised so the microphone hears only the singer.
+3. **Feedback** after *Stop recording*: the take's span, a **timing** score (out of 100) and line-by-line notes: how
+   many lines were sung along, where the voice was not heard ("Practise again from 2:14"), and singing where no line
+   is sung.
+4. **Hear my take** over the track, with separate *Track* and *My voice* volumes (0, 25, 50, 75, 100%). The voice
+   starts once the track is playing at the take's start, so the two stay in step; the recorder starts the same way.
+   The track is quieter only while recording or hearing back.
+5. **Export my voice**: the singer's own voice as a file named `Sangat Saathi practice - <title> - <date>` (.m4a on
+   a phone through the share sheet, titled "Share your practice from Sangat Saathi"; in a browser a download named
+   after the format the browser recorded: .webm, .ogg or .m4a).
+
+A take stops by itself after 10 minutes, or when the track is paused (lock screen, mini player) or fails. Changing
+track drops a take in progress (it was sung over another recording); leaving the screen stops the microphone and puts
+the audio mode and the track's volume back.
+
+## The score, and what is not measured on the phone
+
+The score is led by the **words**: words 70%, timing 20%, pitch 10% (`WEIGHTS` in `src/library/singing.ts`).
+
+- **Timing** is measured on the device: the microphone level is sampled every 200 ms against the recording's clock
+  and compared with the line timings (a line counts as sung along when the voice is heard in 30% of it; the voice
+  level is -42 dBFS).
+- **Words are not checked on the phone**: that needs Gurmukhi speech recognition, which does not run on the phone.
+  So the app shows **no overall score**, and says why. A timing number alone is never shown as the score.
+- **Pitch** of the singer is not measured in karaoke yet. (The harmonium coach's pitch finder,
+  `src/harmonium/coach.ts`, could provide it; not wired in.)
+
+### The word check on the PC
+
+`scripts/kirtan-sync/score-take.cjs` checks the words of an exported take on the PC, with the same mms-300m model and
+threshold (-1.5) as the word and kirtan sync:
+
+```
+node scripts/kirtan-sync/score-take.cjs --take "<exported take>" --track <library id> --from 122 --to 152 [--timing 80]
+```
+
+It force-aligns the words of the sung lines inside the take's span (as shown on its feedback) and counts a word as
+heard at or above the threshold. As a control it aligns the same number of words of another Shabad: if the model hears
+that control too (35% or more), it says the take cannot be judged and gives no word score. Otherwise the word score is
+corrected for chance: `(right - control) / (1 - control)`, so what the model "hears" of any text is taken off (a take
+of other words with a 30% control scores 0, not 30). With `--timing` (the app's timing score) it gives the overall
+score with the weights above.
+
+**Real-audio check** (`node scripts/kirtan-sync/score-take.check.cjs`, 2026-11-28, 3 grade-A tracks): for each, a
+clip of the ragi singing timed lines scored against those lines (right), the same span of another Shabad's recording
+(wrong), and pink noise:
+
+| Track | Right words | Wrong words | Noise |
+| --- | --- | --- | --- |
+| 000cd0c038c5 (122-152 s) | 86 | 0 | 0 |
+| 18d1b73ef5fd (112-157 s) | 45 | 0 | 0 |
+| cf0827295cf2 (107-139 s) | 88 | 0 | 0 |
+
+(Before the chance correction, from the independent review: 88 / 50 / 88 right and 0 / 8 / 6 wrong.)
+
+It tells the right words from wrong ones, and noise from singing. Limits found:
+
+- **Slow, drawn-out singing scores lower**: the 45 above is the right words sung long and held; the model hears the
+  letters but half the words fall under the threshold.
+- **Lines sung in part** (a refrain's second half, repeated) are counted as the whole line, so they score low (seen on
+  18d1b73ef5fd at 69-78 s: 6). The timing files do not say which part of a line is sung.
+- The ragi's own singing stood in for a learner: **no learner's take was scored** (none exists yet). A learner singing
+  over headphones should be heard much like this; with the track leaking into the microphone (no headphones), the
+  track's own words would be heard too and the score would be too kind.
+
+## What is verified
+
+- `npm run test:singing` (7): timing per line, off-line singing, no score without lines, the overall score led by
+  words (no score without them; perfect timing cannot lift wrong words above 50), file naming, volume steps.
+- `npm run test:player-web`: in a browser with Chromium's fake microphone: record over Track One, feedback shown,
+  "Words: not checked on this device. No overall score", hear back with the voice volume, Stop, and the export file
+  name `Sangat Saathi practice - Track One - <date>.webm`.
+- **Not tested on a phone**: recording while playing (iOS and Android audio modes), the share sheet, the m4a export.
+
+## C-5: Export recording, with the app's name inside the file (30 Nov 2026)
+
+The take's button is **Export recording**. Above it, *In the exported file* offers **My voice** or **My voice and
+harmonium**. The file name starts with "Sangat Saathi practice", and the share sheet is titled from Sangat Saathi.
+Nothing is ever spoken or played into the sound to brand it: the sound is only the singer's own.
+
+| Where | File | Inside the file | Cover art | Mix choices |
+| --- | --- | --- | --- | --- |
+| Phone (iOS, Android) | the recorder's own m4a (AAC) | iTunes tags: title "Sangat Saathi practice - <track>", artist and tool "Sangat Saathi", album "Sangat Saathi practice", date, comment | yes: the app's own picture (`assets/splash-icon.png`) | My voice only |
+| Browser | WAV, 16-bit, 44.1 kHz, mono (made from the decoded take) | RIFF INFO: INAM, IART, IPRD, ISFT, ICRD, ICMT (the same text) | **no**: WAV has no standard cover picture | My voice, or My voice and harmonium |
+
+How (`src/library/exportTag.ts`, `exportTake.ts`, `alongLog.ts`):
+
+- **m4a tags** are written into `moov/udta/meta/ilst` by the app's own code (no library). If the moov sits before the
+  audio, every chunk offset (`stco`, `co64`) is moved by the size added, so the sound is not touched. An old `udta` is
+  replaced, so tagging twice does not stack tags. A file the tagger does not recognise is shared as recorded, and the
+  screen says it has no tags.
+- **The harmonium mix** uses the keys played along during the take (*Play harmonium along*, C-4), kept with the take as
+  key-down and key-up times. They are rendered from the app's own harmonium sounds, with the instrument's attack and
+  release, under the voice (OfflineAudioContext). They are not taken from the microphone, so the mix is clean with
+  headphones too. The *voice in step* setting is applied to the file. The level is capped below clipping.
+  The option is greyed out when no key was played.
+- The comment tag says what the file holds, e.g. "My own voice and harmonium, recorded in Sangat Saathi. The kirtan
+  recording is not mixed in." ("Mixed in", not "included": without headphones the microphone can pick up the track from
+  the speaker. When the take shows it heard the track, the card says this file may hold the ragi's recording and asks
+  for a new take with headphones before sharing; review.)
+- A fragmented mp4 (its offsets sit in moof boxes) is refused and shared as recorded; phone recorders do not write
+  them. An old udta box is replaced whole, so chapters or a location in it are dropped (recorder files have none).
+- The WAV is written into one buffer (a 10-minute take is about 53 MB); the browser still holds the decoded take and
+  the rendered mix, roughly 300 MB at peak for 10 minutes: a low-memory phone browser may fail on a long take.
+
+**Blocked, and why**
+
+- **The kirtan recording in the file**: blocked. It is the artist's recording, streamed from SikhLive.com under its own
+  licence. An exported copy would hand that recording on, and the app holds no permission for copies. It would need
+  written permission from the rights holder for each recording. Note: the owner's SikhLive permission of 30 Nov 2026
+  covers downloading and editing the pilot files for the app; it does not say users may export them in their own files.
+  So this stays blocked until the owner decides it does.
+- **The harmonium mix on a phone**: not built. The phone app has no audio encoder (expo-audio records and plays only),
+  so it cannot write a new m4a from mixed samples, nor decode its own m4a to samples. Option: a native audio module
+  (decode, mix, encode) in a development build, not Expo Go. On a phone the harmonium reaches the take only if the
+  microphone hears it.
+- **Cover art in the browser's WAV**: the format has no standard place for it.
+
+**Verified**: `npm run test:export` 6, with the real ffmpeg / ffprobe. For m4a, both layouts (moov after the audio, as
+recorded, and moov before it, fast start): ffprobe reads title, artist, album, encoder and comment back, sees the PNG
+cover as an attached picture, and the decoded sound is **byte-identical** to the untagged file, also after a second
+tagging. For WAV: ffprobe reads it as pcm_s16le with every tag, and the length is exact. A non-mp4 file is refused.
+`test:player-web` (25) exports in Chromium: a WAV named "Sangat Saathi practice - Track One - <date>.wav" with the INFO
+tags. With harmonium keys played during a take, *My voice and harmonium* becomes available, its file says so, and its
+samples differ from the voice-only export of the same take (so the harmonium is really in the sound).
+**Not tested**: on a phone (the m4a written by the iOS or Android recorder, the share sheet, how a music app shows the
+cover); listening to the mix by ear.
+
+**Known limits of the mix (review)**: the keys are placed by the app's clock and the voice by the recording, so the
+harmonium may lead the voice by the microphone's own delay (often 50 to 150 ms, more on Bluetooth); *Voice earlier /
+later* moves both together. Without headphones the take may already hold the harmonium from the speaker, so the mix
+adds a second copy. A take that would clip is turned down as a whole. Tags are UTF-8: a Gurmukhi title may look wrong
+in old Windows tag readers.
+
+## C-6: scoring on the phone: the blocker and the realistic options (30 Nov 2026)
+
+**The blocker.** The score is led by the words (70%). Checking the words needs a Gurmukhi speech model. The one this
+project uses (mms-300m CTC, `model_int8.onnx`) is **357 MB** even at 8-bit. On the PC it runs at about real time, and
+it is not in the app. No small Gurmukhi model is known to run on the phone. So the phone shows **no overall score** and
+says why: a timing number alone is never shown as the score, and no word score is ever made up.
+
+**What is scored on the phone today.** Timing only (C-4), shown as "Timing", never as the score. It is not scored at all
+when the microphone hears the track or the room (headphones advice).
+
+**Realistic options**, cheapest first:
+
+1. **Word check on the PC (exists)**: export the take (C-5), then
+   `node scripts/kirtan-sync/score-take.cjs --take <file> --track <id> --from <s> --to <s> --work "G:\SGGS JI\SGGS_Work\wordsync"` (`--work`: the folder with emis.cjs; the default `C:\SGGS_Work\wordsync` is not on this PC). It reads the m4a and WAV
+   exports (ffmpeg reads any format). It gives a word score with a control check, or says the take cannot be judged.
+   It suits the owner and testers, not users.
+2. **Server scoring, the user chooses to send**: the phone uploads a take (seconds to a few minutes) to the backend,
+   which runs the same check and returns the score. It needs: a host with about 1 GB of RAM a worker and about real-time
+   CPU per take (a queue), a clear consent screen (a voice recording is personal data), deletion after scoring, and
+   limits on length and count. It works on every phone with the same model, so the scores match the PC. It is the most
+   realistic route to a real score in the app. Cost: hosting, and the privacy work.
+3. **The model on the phone**: a 357 MB download, too big for most users and for an app store binary. It would also
+   need a native ONNX runtime (a development build) and probably runs slower than real time on mid-range phones. A
+   smaller model (distilled or 4-bit) would have to be trained and then re-checked against the PC's results before any
+   score is shown. Research work; not realistic now.
+4. **Pitch** (the 10% part) can be measured on the phone: the harmonium coach's pitch finder (`src/harmonium/coach.ts`)
+   could be wired into karaoke. It is not a score on its own either, because the words lead.
+
+**Recommendation**: keep option 1 for now. If a score in the app matters, build option 2 behind a switch that is off by
+default, with consent, and run it on the fixed hosting already planned.
+
+## C-4: harmonium along, what is sung over, voice in step, the track in the microphone (30 Nov 2026)
+
+**Play harmonium along** (`src/library/KirtanHarmonium.tsx`, on the karaoke card when Learn Harmonium is on): the
+harmonium keys under the lit lines, while the kirtan recording **keeps playing** (every harmonium screen pauses it;
+`useInstrument({ alongside: true })` does not). Sa is set by ear (Lower / Higher), with its own Harmonium volume.
+
+- **No drone**: the recording's key is not known, and a drone in another key would clash with it.
+- **No tutor guidance on the card**: the 12 harmonium melodies are the app's own exercises and none is tied to a
+  Shabad, and no Library recording has its notes mapped. Notes shown for a recording would be invented, so none are
+  shown, and the card says so. The tutor and its harmonium score stay in Learn Harmonium, with real notation.
+- A take records the harmonium only if the microphone hears it (with headphones, only if the phone's speaker plays
+  it). It is not scored on the card.
+
+**What is sung over** (brief 9: original vocal or accompaniment): of the 4,066 approved Library recordings, **one** is
+listed as instrumental (`0fc32585f04f`); every other one is the ragi's full recording, voice included. There is no
+backing track without the voice and the app separates no voices. The card says which it is.
+
+**Voice in step**: the take's voice is late by the device's output and input delay (no portable API reports it;
+phones add about 0.05 to 0.3 s, Bluetooth more). After a take, *Voice earlier* / *Voice later* move it in 0.05 s steps
+(0 to 0.6 s) while hearing back; the take is moved in place if it is playing.
+
+**The track in the microphone** (echo and leakage): if the level is up between the lines as much as during them, over
+at least 5 s of instrument passages, the take is marked as hearing the track: **no timing score**, and the feedback
+says to use headphones, because the ragi's own voice from the speaker would count as the singer's (`leak` in
+`timingOf`, `src/library/singing.ts`).
+
+Verified: `test:singing` 8 (leak: none for singing that spills a little, none on a short gap); `test:player-web` 25
+(harmonium keys sound while the karaoke track keeps playing, the card says there is no tutor guidance; the "what is
+sung over" note; Voice earlier). **Not tested on a phone**: latency values, harmonium and recording together on iOS
+and Android audio modes, Bluetooth.

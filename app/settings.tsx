@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { Alert, Pressable, Text, View } from 'react-native';
+import { Platform, Pressable, Text, View } from 'react-native';
+import { confirmAction, tell } from '@/ask';
 import { TextBox } from '@/keyboard/Keyboard';
 import { Ionicons } from '@expo/vector-icons';
 import { Button, Card, fonts, H, MIN_TOUCH, P, Pill, Row, Screen, SwitchRow, useTheme, type } from '@/ui';
@@ -7,9 +8,10 @@ import { useApp } from '@/store';
 import { useContent, API_URL } from '@/content';
 import { router } from 'expo-router';
 import { clearReaderState } from '@/readerState';
+import { clearLastAng } from '@/sggsState';
 import { GOALS } from '@/simran/logic';
 import { DEFAULT_SETTINGS, FONT_STEP, MAX_FONT, MIN_FONT, clampFont } from '@/settings';
-import { DEFAULT_AMRIT_MESSAGE, MESSAGE_MAX, formatTime, openSystemSettings, permissionHelp, sendTestNotification, useReminders, type Permission } from '@/notifications';
+import { DEFAULT_AMRIT_MESSAGE, MESSAGE_MAX, formatTime, permissionHelp, sendTestNotification, useReminders, type Permission } from '@/notifications';
 
 // The whole row is the switch, so the words can be tapped too (audit M10).
 const Toggle = ({ label, value, onChange }: { label: string; value: boolean; onChange: (v: boolean) => void }) => <SwitchRow label={label} value={value} onChange={onChange} />;
@@ -65,7 +67,9 @@ function ReminderSettings() {
   if (!r) return null;
   const explain = (p: Permission) => {
     if (p === 'granted') return;
-    Alert.alert('Notifications are off', permissionHelp(), [{ text: 'Not now', style: 'cancel' }, { text: 'Open settings', onPress: openSystemSettings }]);
+    if (Platform.OS === 'web') tell('Reminders are not available here', permissionHelp());
+    // Written steps only: the app never opens another app, the phone's Settings included (owner, 30 Nov 2026).
+    else tell('Notifications are off', permissionHelp());
   };
   const toggle = async (which: 'hukam' | 'amrit', v: boolean) => {
     const p = await update({ ...r, [which]: { ...r[which], enabled: v } }, { ask: v });
@@ -73,7 +77,7 @@ function ReminderSettings() {
   };
   const test = async () => {
     const p = await sendTestNotification();
-    if (p === 'granted') Alert.alert('Test sent', 'It should arrive in about 5 seconds. You can lock your phone to see it.');
+    if (p === 'granted') tell('Test sent', 'It should arrive in about 5 seconds. You can lock your phone to see it.');
     else explain(p);
   };
   const saveMessage = () => {
@@ -139,10 +143,8 @@ function TextSize() {
 // Forgets every saved reader position and "read today" mark, and the old-build scroll offsets in the store
 // (the Reader falls back to those), so banis, Angs and Hukamnama start from the beginning and Home shows no progress bar.
 function confirmResetReading(clearProgress: () => void) {
-  Alert.alert('Reset reading progress?', 'Every bani and Ang will open from the start, and the "Read today" ticks are cleared. Saved items and Simran counts are not changed.', [
-    { text: 'Cancel', style: 'cancel' },
-    { text: 'Reset', style: 'destructive', onPress: () => { clearProgress(); clearReaderState().then(() => Alert.alert('Reading progress reset')); } },
-  ]);
+  confirmAction('Reset reading progress?', 'Every bani and Ang will open from the start, and the "Read today" ticks are cleared. Saved items and Simran counts are not changed.', 'Reset',
+    () => { clearProgress(); Promise.all([clearReaderState(), clearLastAng()]).then(() => tell('Reading progress reset'), () => tell('Reading progress was not fully reset', 'Please try again.')); }, { destructive: true });
 }
 
 export default function Settings() {

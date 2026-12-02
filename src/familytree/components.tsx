@@ -20,11 +20,11 @@ export function NotFound() {
 }
 
 // Plain text, sized by the Large text setting.
-export function T({ children, size = 15, bold, muted, style, lines }: { children: React.ReactNode; size?: number; bold?: boolean; muted?: boolean; style?: object; lines?: number }) {
+export function T({ children, size = 15, bold, muted, style, lines, selectable }: { children: React.ReactNode; size?: number; bold?: boolean; muted?: boolean; style?: object; lines?: number; selectable?: boolean }) {
   const look = useLook();
   const base = typo(bold ? 'bodyStrong' : 'body', children);
   return (
-    <Text numberOfLines={lines} style={[base, { fontSize: look.fs(size), lineHeight: Math.round(look.fs(size) * (base.fontFamily?.includes('Gurmukhi') ? 1.6 : 1.4)), color: muted ? look.sub : look.ink }, style]}>
+    <Text numberOfLines={lines} selectable={selectable} style={[base, { fontSize: look.fs(size), lineHeight: Math.round(look.fs(size) * (base.fontFamily?.includes('Gurmukhi') ? 1.6 : 1.4)), color: muted ? look.sub : look.ink }, style]}>
       {children}
     </Text>
   );

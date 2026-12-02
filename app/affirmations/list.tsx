@@ -5,7 +5,7 @@ import { Text, View } from 'react-native';
 import { TextBox } from '@/keyboard/Keyboard';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
-import { Button, MIN_TOUCH, Screen, fonts, type, useTheme } from '@/ui';
+import { Button, GURMUKHI_LINE, MIN_TOUCH, Screen, fonts, type, useTheme } from '@/ui';
 import { API_URL, useContent } from '@/content';
 import {
   MAX_ITEMS, MAX_NAME, MAX_TEXT, addItem, checkText, copyTheme, deleteList, editItem, isTheme, linesFor, moveItem, newId, removeItem, renameList,
@@ -123,7 +123,7 @@ export default function AffirmationList() {
               <View style={{ flexDirection: 'row', alignItems: 'center' }}>
                 <View style={{ flex: 1, paddingRight: 6 }}>
                   <Text style={[type.body, { color: t.ink }]}>{l.text}</Text>
-                  {theme && st.prefs.showPunjabi && l.pa ? <Text style={{ fontFamily: fonts.gurmukhi, fontSize: 15, lineHeight: 24, color: t.sub }}>{l.pa}</Text> : null}
+                  {theme && st.prefs.showPunjabi && l.pa ? <Text style={{ fontFamily: fonts.gurmukhi, fontSize: 15, lineHeight: GURMUKHI_LINE(15), color: t.sub }}>{l.pa}</Text> : null}
                   {st.recordings[l.id] ? (
                     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
                       <Ionicons name="mic" size={14} color={t.icon} />

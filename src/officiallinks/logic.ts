@@ -3,6 +3,7 @@
 // (backend/officiallinks.js), with the bundled starter list until the first answer. A tap opens the official site; a
 // row with an official https stream address plays in the app's player bar. Nothing is downloaded, stored or copied.
 // Plain TypeScript with no React Native imports, so `npm run test:official-links` can load it in Node.
+import { resolveMedia } from '../links/embed.ts';
 
 export type ListId = 'kirtan_links' | 'katha_links' | 'videos_links' | 'speeches_links' | 'dhadi_links' | 'paath_links' | 'history_links';
 export type LinkRow = { id: string; title: string; section: string; group: string; site: string; url: string; credit: string; stream?: string; year?: string };
@@ -11,7 +12,7 @@ export type LinkRow = { id: string; title: string; section: string; group: strin
 export const LISTS: Record<ListId, { flag: string; sections: string[] }> = {
   kirtan_links: { flag: 'sources', sections: ['Listen', 'Simran', 'Browse by artist'] },
   katha_links: { flag: 'katha', sections: ['Katha', 'Browse by orator', 'Kirtan with katha'] },
-  videos_links: { flag: 'videos', sections: ['Videos'] },
+  videos_links: { flag: 'videos', sections: ['Videos', 'Gatka', 'Turban tying'] }, // Gatka and Turban tying: only when the server sends them (feat_gatka_turban)
   speeches_links: { flag: 'speeches', sections: ['Speeches'] },
   dhadi_links: { flag: 'dhadi', sections: ['Dhadi Vaar', 'SikhSong'] },
   paath_links: { flag: 'sources', sections: ['Paath'] },
@@ -20,26 +21,29 @@ export const LISTS: Record<ListId, { flag: string; sections: string[] }> = {
 
 // Our own words. OPENS is the same as PLAY_TEXT.opensSite in src/listen/logic.ts (the tests check it).
 export const TEXT = {
-  opens: 'Opens official site',
+  opens: 'Read the page here',
   plays: 'Plays here',
   search: 'Search names',
   all: 'All',
   none: 'Nothing matches.',
+  // Gatka and Turban tying switched on, but no video published yet (owner v5, part 2.2): each video needs its maker's
+  // permission or a licence first, so the list starts empty. Nothing is invented to fill it.
+  reviewEmpty: 'No Gatka or Turban tying videos yet. A video is added here only after its maker gives permission.',
   showAll: 'Show all',
   showLess: 'Show less',
   failed: 'The browser could not be opened on this device. You can visit this address yourself:',
   offline: 'Saved copy: the list could not be refreshed.',
   kathaTitle: 'Katha',
-  kathaIntro: 'Katha, every orator (katha vaachak) and kirtan with katha from SikhNet Play and SikhLive.com. Each name opens the source’s own page.',
+  kathaIntro: 'Katha, every orator (katha vaachak) and kirtan with katha from SikhNet Play and SikhLive.com. Each name shows the source’s own page inside the app.',
   kathaOff: 'Katha is not switched on in this version of the app.',
   videosTitle: 'Videos',
-  videosIntro: 'Videos from SikhLive.com: the Golden Temple, katha video series and Sikh song videos. Each name opens the official page; videos play there.',
+  videosIntro: 'Videos from SikhLive.com: the Golden Temple, katha video series and Sikh song videos. A video with an official player plays here; any other name shows the official page inside the app.',
   videosOff: 'Videos is not switched on in this version of the app.',
   speechesTitle: 'Speeches',
-  speechesIntro: 'Audio and video speeches and interviews from SikhLive.com, by speaker. Each name opens the official page.',
+  speechesIntro: 'Audio and video speeches and interviews from SikhLive.com, by speaker. Each name shows the official page inside the app.',
   speechesOff: 'Speeches is not switched on in this version of the app.',
   dhadiTitle: 'Dhadi Vaar and SikhSong',
-  dhadiIntro: 'Dhadi vaaran by every dhadi jatha and kavishar, and Sikh songs by artist, from SikhLive.com and SikhNet Play. Each name opens the official page.',
+  dhadiIntro: 'Dhadi vaaran by every dhadi jatha and kavishar, and Sikh songs by artist, from SikhLive.com and SikhNet Play. Each name shows the official page inside the app.',
   dhadiOff: 'Dhadi Vaar and SikhSong is not switched on in this version of the app.',
   historyTitle: 'Sikh History',
   historyIntro: 'The 10 Guru Sahib, the Gurus’ family and early Sikhs, early Gursikhs, the chronology by date, the Bhakti movement and the Bhagats, Sikh life, warriors and martyrs. Each topic opens its page on the official site, listed on the SikhLive.com History menu.',
@@ -109,9 +113,12 @@ export function groupsOf(rows: LinkRow[], section: string, q = ''): Group[] {
 // A long group shows its first rows with Show all (dhadi jathas have up to 95 vaaran).
 export const FIRST_ROWS = 8;
 
-// What a tap does: an official https stream plays in the app's player bar; anything else opens the official site.
-export const tapAction = (r: LinkRow): 'play' | 'open' => (r.stream && isHttps(r.stream) ? 'play' : 'open');
-export const buttonText = (r: LinkRow) => (tapAction(r) === 'play' ? TEXT.plays : TEXT.opens);
+// What a tap does (owner request v5, part 1.2, resolved by backend/mediaresolve.js): an official https stream plays in
+// the app's player bar; an address with an allowed official embed (YouTube, SoundCloud, Spotify, Apple Music) plays in
+// that player inside the app; anything else is a page, not something we can play: it is read in the app's own page
+// viewer and never called Play (owner's choice, 2 Dec 2026). The dashboard lists those rows under Cannot play inside.
+export const tapAction = (r: LinkRow): 'play' | 'embed' | 'open' => (r.stream && isHttps(r.stream) ? 'play' : resolveMedia(r.url).kind === 'official-embed' ? 'embed' : 'open');
+export const buttonText = (r: LinkRow) => (tapAction(r) === 'open' ? TEXT.opens : TEXT.plays);
 export const detailOf = (r: LinkRow) => [r.year || '', r.group && r.group !== r.section ? r.group : '', r.site].filter(Boolean).join(' · ');
 
 // The player's item for a row with a stream (the same shape as src/listen/logic.ts ListenItem).
@@ -127,10 +134,13 @@ export function creditLine(rows: LinkRow[]): string {
   const who = [...new Set(rows.map((r) => r.credit).filter(Boolean))];
   if (!who.length) return '';
   const list = who.length > 1 ? `${who.slice(0, -1).join(', ')} and ${who[who.length - 1]}` : who[0];
-  return `Links to ${list}. Each opens on the source’s own site. We are not affiliated with them.`;
+  return `Links to ${list}. Each is shown inside the app, with credit. We are not affiliated with them.`;
 }
 
 // The bundled starter rows the app may show before the server answers: shown rows only, the app's fields only.
+// Sections behind a review switch (feat_gatka_turban, backend/review.js) come only from the server, which sends them
+// once the switch shows them; the bundled starter list never shows them.
+export const REVIEW_SECTIONS = ['Gatka', 'Turban tying'];
 export function bundled(rows: unknown): LinkRow[] {
-  return cleanRows(rows);
+  return cleanRows(rows).filter((r) => !REVIEW_SECTIONS.includes(r.section));
 }

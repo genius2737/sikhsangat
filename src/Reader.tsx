@@ -69,6 +69,8 @@ export function Reader({ id, load, header, baniId, aids, follow: followProp, sec
   const audio = useReaderAudio(baniId ?? null, verses);
   // Paath audio (feat_paath_audio): Follow along lights one line at a time; word sync (above) wins where it exists.
   const lines = useMemo(() => verses?.map((v) => v.gurmukhi) ?? null, [verses]);
+  // Which Hindi aids BaniDB returned for this text (readers without their own aids: SGGS, Nitnem, Hukamnama).
+  const has = useMemo(() => ({ hindi: !!verses?.some((v) => v.hindi), hindiTranslit: !!verses?.some((v) => v.hindiTranslit) }), [verses]);
   const fa = useFollowAlong(baniId, lines, audio.tracks.length > 0);
   // The Granths reading-pace Follow along steps aside where Paath audio's Follow along is on, so only one line is lit.
   const along = fa.enabled ? undefined : followProp;
@@ -124,7 +126,7 @@ export function Reader({ id, load, header, baniId, aids, follow: followProp, sec
   // Keep the same verse on screen when text size or the English / Roman / Larivaar toggles change the layout.
   useEffect(() => {
     if (restored.current && verses?.length && !target.current) aimAt(positionAt(boxes.current, y.current));
-  }, [s.fontSize, s.english, s.translit, s.larivaar, aids?.shown.english, aids?.shown.translit, aids?.shown.punjabi, aids?.shown.hindi, aids?.shown.hindiTranslit]);
+  }, [s.fontSize, s.english, s.translit, s.hindi, s.hindiTranslit, s.larivaar, aids?.shown.english, aids?.shown.translit, aids?.shown.punjabi, aids?.shown.hindi, aids?.shown.hindiTranslit]);
 
   const persist = () => {
     if (!restored.current || !verses?.length || target.current) return;
@@ -216,8 +218,8 @@ export function Reader({ id, load, header, baniId, aids, follow: followProp, sec
   const copy = async (v: Verse) => {
     const sh = aids?.shown;
     const text = [s.larivaar ? v.gurmukhi.replace(/\s+/g, '') : v.gurmukhi,
-      (sh ? sh.translit : s.translit) ? v.translit : '', sh?.hindiTranslit ? v.hindiTranslit ?? '' : '',
-      sh?.punjabi ? v.punjabi ?? '' : '', (sh ? sh.english : s.english) ? v.english : '', sh?.hindi ? v.hindi ?? '' : ''].filter(Boolean).join('\n');
+      (sh ? sh.translit : s.translit) ? v.translit : '', (sh ? sh.hindiTranslit : s.hindiTranslit) ? v.hindiTranslit ?? '' : '',
+      sh?.punjabi ? v.punjabi ?? '' : '', (sh ? sh.english : s.english) ? v.english : '', (sh ? sh.hindi : s.hindi) ? v.hindi ?? '' : ''].filter(Boolean).join('\n');
     try {
       await Clipboard.setStringAsync(text);
       setCopied(true);
@@ -251,6 +253,9 @@ export function Reader({ id, load, header, baniId, aids, follow: followProp, sec
             <>
               <Pill label="English" icon={s.english ? 'checkmark' : undefined} active={s.english} onPress={() => setSetting('english', !s.english)} />
               <Pill label="Roman" icon={s.translit ? 'checkmark' : undefined} active={s.translit} onPress={() => setSetting('translit', !s.translit)} />
+              {/* Hindi meaning and Hindi (Devanagari) transliteration, only when BaniDB returned them for this text. */}
+              {has.hindi ? <Pill label="Hindi meaning" icon={s.hindi ? 'checkmark' : undefined} active={s.hindi} onPress={() => setSetting('hindi', !s.hindi)} /> : null}
+              {has.hindiTranslit ? <Pill label="Hindi script" accessibilityLabel="Hindi transliteration (Devanagari)" icon={s.hindiTranslit ? 'checkmark' : undefined} active={s.hindiTranslit} onPress={() => setSetting('hindiTranslit', !s.hindiTranslit)} /> : null}
             </>
           )}
           <Pill label={L.larivaar} icon={s.larivaar ? 'checkmark' : undefined} active={s.larivaar} onPress={() => setSetting('larivaar', !s.larivaar)} />
@@ -298,8 +303,8 @@ export function Reader({ id, load, header, baniId, aids, follow: followProp, sec
             english={aids ? aids.shown.english : s.english}
             translit={aids ? aids.shown.translit : s.translit}
             punjabi={!!aids?.shown.punjabi}
-            hindi={!!aids?.shown.hindi}
-            hindiTranslit={!!aids?.shown.hindiTranslit}
+            hindi={aids ? !!aids.shown.hindi : s.hindi && has.hindi}
+            hindiTranslit={aids ? !!aids.shown.hindiTranslit : s.hindiTranslit && has.hindiTranslit}
             larivaar={s.larivaar}
             lit={!!along && i === hl}
             onLayoutAt={onVerseLayout}

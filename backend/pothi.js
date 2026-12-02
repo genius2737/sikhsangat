@@ -25,7 +25,7 @@ const fieldError = (field, msg) => Object.assign(new Error(msg), { field });
 // only from what is known: the kirtan sync and the title matching search the Guru Granth Sahib index (G); the owner can
 // set any other source in the dashboard. Amrit Keertan (A) is the Amrit Kirtan collection.
 const SOURCES = {
-  G: 'Sri Guru Granth Sahib', A: 'Amrit Keertan', D: 'Dasam Bani', B: 'Bhai Gurdas Vaaran', S: 'Bhai Gurdas Vaaran',
+  G: 'Sri Guru Granth Sahib', A: 'Amrit Keertan', D: 'Dasam Bani', B: 'Bhai Gurdas Ji Vaaran', S: 'Bhai Gurdas Singh Ji Vaaran',
   N: 'Bhai Nand Lal Vaaran', R: 'Rehitnamas and Panthic writings',
 };
 const isSource = (v) => typeof v === 'string' && Object.prototype.hasOwnProperty.call(SOURCES, v);

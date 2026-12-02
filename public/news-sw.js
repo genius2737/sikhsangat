@@ -1,5 +1,5 @@
 // Sangat Saathi news alerts on the web (feat_news_alerts). Registered only when someone turns alerts on.
-// Shows the alert the server sent (a paper's own headline and name) and opens the paper's page on a tap.
+// Shows the alert the server sent (a paper's own headline and name); a tap opens the paper's page in the app's viewer.
 self.addEventListener('push', (event) => {
   let d = {};
   try { d = event.data ? event.data.json() : {}; } catch (e) { d = {}; }
@@ -12,5 +12,5 @@ self.addEventListener('push', (event) => {
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
   const url = event.notification.data && event.notification.data.url;
-  if (typeof url === 'string' && url.startsWith('https://')) event.waitUntil(self.clients.openWindow(url));
+  if (typeof url === 'string' && url.startsWith('https://')) event.waitUntil(self.clients.openWindow(new URL('view?url=' + encodeURIComponent(url), self.registration.scope).href));
 });

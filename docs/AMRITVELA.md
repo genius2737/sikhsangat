@@ -2,7 +2,22 @@
 
 A screen where people can watch Amritvela Trust's own YouTube channel, **AMRITVELA TRUST LIVE** (https://youtube.com/@amritvelatrustlive), inside Sangat Saathi, without installing the Amritvela app. The channel streams every day (Sukhmani Sahib path and live kirtan). It plays in YouTube's official embedded player only.
 
-**Off by default.** `feat_amritvela` is not in `MVP_ON` (`backend/server.js`) and is `'off'` in `DEFAULT_CONFIG` (`src/content.tsx`). The owner is obtaining Amritvela Trust's permission (see `docs/AUDIT-FOLLOWUP.md`); switch it on in the dashboard (App settings) once that permission is in writing. While it is off, the More card is hidden and `/amritvela` says "not switched on yet".
+**On by default since 29 Nov 2026.** Permission reported by the owner on 29 Nov 2026: the owner states that Amritvela Trust has given permission. `feat_amritvela` is in `MVP_ON` (`backend/server.js`) and `'on'` in `DEFAULT_CONFIG` (`src/content.tsx`); the dashboard (App settings) can still switch it off, and then the More card is hidden and `/amritvela` says it is not switched on.
+
+**Still to record (owner):** what written proof of the permission he keeps (letter, email, message; from whom; date) and what it covers (YouTube and SoundCloud embeds, outside links, any downloads or use in our own Library). These terms are not known to this job and are not invented here. File the proof next to `CONTENT_LICENSING.md`.
+
+**Downloads are not done.** No recording, artwork or text is downloaded, scraped, copied, cached or re-hosted. Putting the trust's recordings in the app's own Library would need that use covered by the permission, and the original files supplied by the trust.
+
+## Audio: the trust's SoundCloud account (added 29 Nov 2026)
+
+- Account: https://soundcloud.com/amritvelatrustofficial, SoundCloud user `695814632`, "Bhai Gurpreet Singh (Rinku Veerji) Amritvela Trust". **Checked it is the trust's own** on 2026-11-29 with SoundCloud's public oEmbed endpoint: the profile's own description lists as its official links the same YouTube channel id (`UCsWEj3uf31iAF_STEvO3A2A`) and the same Play Store app (`in.codeaxis.www.amritvelatrust`) this screen already used. **Embedding works**: oEmbed returned SoundCloud's official widget for the account.
+- On the screen, a card **Listen: kirtan on SoundCloud** with a **Listen** button (56 px). Only after the tap, `soundcloudHtml()` (`src/amritvela/logic.ts`) loads SoundCloud's official widget (`https://w.soundcloud.com/player/`, `auto_play=false`, `download=false`, `buying=false`, `sharing=false`) and its Widget API (`https://w.soundcloud.com/player/api.js`), used only to hear READY or ERROR. It never calls `play()`. After 12 s with no READY, or on ERROR, the card says the player could not be shown, with **Try again**; **Open on SoundCloud** is always there.
+- Holders: `src/amritvela/SoundPlayer.web.tsx` (iframe, messages only from its own frame) and `src/amritvela/SoundPlayer.tsx` (WebView, `mediaPlaybackRequiresUserAction`, `incognito`, no cache; only the player page and the widget load inside, anything else opens outside).
+- SoundCloud's automatic **artist station** (https://soundcloud.com/discover/sets/artist-stations:695814632, the owner's link) is made by SoundCloud and may mix in other artists. It is **not** embedded (oEmbed answers 404 for it) and **not** called the trust's library: it is only an outside link labelled "SoundCloud station (automatic)". Its page opened (HTTP 200) on 2026-11-29.
+
+## More from the trust (outside links)
+
+Plain links, each opened on 2026-11-29: YouTube AMRITVELA TRUST LIVE; YouTube **Amritvela TV (24x7)** (`UC2AHnxSbmtaKrk74noBMv-Q`, listed as official on the trust's SoundCloud profile); the SoundCloud account; **Apple Music** artist 1731451338 (Apple's lookup API gives this artist for the albums, each credited and (P) to "Bhai Gurpreet Singh Rinku Veerji Amritvela Trust"); the SoundCloud station (automatic). Each row is a 44 px link with a name that says it opens outside the app.
 
 ## The channel
 
@@ -64,4 +79,8 @@ Official YouTube embed only. No stream address (no `.m3u8`, `googlevideo` or sim
 - `src/amritvela/Player.web.tsx` (iframe) and `src/amritvela/Player.tsx` (WebView).
 - Wiring: `backend/server.js` (switch), `backend/admin.html` (description), `src/content.tsx` (default), `app/(tabs)/more.tsx` (card), `app/_layout.tsx` (title), `app/radio.tsx` (Radio row).
 
-Tests: `npm run test:amritvela` (24): the channel id and uploads id; official embeds only and none autoplays; the player page (live first, uploads as the fallback, live only when YouTube says so, no playback call, no other address, its script parses); message reading and mode changes; the live/recent words; the phone player's base address and which addresses stay inside; Open on YouTube and the app links; the words and credit; the Radio row; no stream, download, storage or proxy code; iframe on web and WebView on phones; Watch first and the player only after the tap; big, named buttons; and the switch off by default everywhere.
+**Servers with saved settings:** the backend keeps the dashboard's saved settings over the defaults, so on a server where App settings were ever saved, `feat_amritvela` stays off until it is switched on there (dashboard, App settings). New servers get it on.
+
+**Web player (since the review of 29 Nov 2026):** on the web, SoundCloud's widget is embedded directly as its own cross-origin frame and the app speaks its message protocol (asks for the ready and error events only), so no SoundCloud script runs with the app's origin. Phones keep the small page with the Widget API inside a WebView, whose sub-frames may only be SoundCloud's own. The automatic station is listed under its own heading, "Made by SoundCloud, not the trust".
+
+Tests: `npm run test:amritvela` (29): SoundCloud widget settings, its page (READY/ERROR only, no play call, only widget addresses), messages, modes and phone addresses, the outside links (the station labelled automatic); the channel id and uploads id; official embeds only and none autoplays; the player page (live first, uploads as the fallback, live only when YouTube says so, no playback call, no other address, its script parses); message reading and mode changes; the live/recent words; the phone player's base address and which addresses stay inside; Open on YouTube and the app links; the words and credit; the Radio row; no stream, download, storage or proxy code; iframe on web and WebView on phones; Watch first and the player only after the tap; big, named buttons; and the switch on by default everywhere, with the permission recorded.

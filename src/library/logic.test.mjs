@@ -2,7 +2,7 @@
 // Run: node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/library/logic.test.mjs (Node 22.18+)
 import assert from 'node:assert/strict';
 import {
-  DEFAULT_CREDIT, PAGE_SIZE, albumLabel, appendPage, artistDetail, filterArtists, hasMore, parseAlbums, parseArtists, parseBaniTracks, parseHeadings,
+  DEFAULT_CREDIT, KARAOKE_SCREEN, PAGE_SIZE, albumLabel, karaokeDetail, appendPage, artistDetail, filterArtists, hasMore, parseAlbums, parseArtists, parseBaniTracks, parseHeadings,
   baniTag, parseSavedTracks, parseTrack, parseTracks, savedBaniTracks, savedFileName, savedWordsName, toListenItem, tracksQuery, withSaved, withoutSaved,
 } from './logic.ts';
 import { friendlyError, isRecording, parseSaved, queueStep, subtitle } from '../listen/logic.ts';
@@ -65,6 +65,16 @@ test('artist filter matches every typed word', () => {
   assert.equal(albumLabel(''), 'Singles');
 });
 
+test('Sing karaoke only for the karaoke kinds the server names; it says which kind', () => {
+  assert.equal(parseTrack(track('k1', { karaoke: 'lines' })).karaoke, 'lines');
+  assert.equal(parseTrack(track('k2', { karaoke: 'words' })).karaoke, 'words');
+  for (const bad of [undefined, '', 'A', true, 'LINES']) assert.equal(parseTrack(track('k3', { karaoke: bad })).karaoke, '');
+  assert.match(karaokeDetail('lines'), /lines/);
+  assert.match(karaokeDetail('words'), /words/);
+  assert.equal(karaokeDetail(''), '');
+  assert.equal(KARAOKE_SCREEN, '/library/karaoke');
+});
+
 test('a track becomes a seekable library item; a saved copy plays from the phone', () => {
   const t = parseTrack(track('c1'));
   const it = toListenItem(t);
@@ -91,7 +101,7 @@ test('next and previous step through the album queue', () => {
 
 test('dead links say the track is not available; connection problems say so', () => {
   assert.match(friendlyError('HTTP 404', 'library'), /This track is not available/);
-  assert.match(friendlyError('timeout', 'library'), /This track is not available/);
+  assert.match(friendlyError('timeout', 'library'), /This track is not responding/);
   assert.match(friendlyError('Unable to resolve host', 'library'), /offline/);
   assert.doesNotMatch(friendlyError('HTTP 404', 'kirtan'), /This track/);
 });

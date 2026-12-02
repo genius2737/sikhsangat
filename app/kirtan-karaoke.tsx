@@ -1,26 +1,53 @@
 import React from 'react';
 import { Stack } from 'expo-router';
-import { Card, P, Screen } from '@/ui';
+import { ActivityIndicator, View } from 'react-native';
+import { Button, Card, ListGroup, ListItem, P, Screen, SectionTitle } from '@/ui';
 import { useContent } from '@/content';
 import { useListen } from '@/listen/PlayerProvider';
 import NowPlaying from '@/listen/NowPlaying';
-import { useKirtanLang } from '@/kirtanlibrary/hooks';
-import { t as words } from '@/kirtanlibrary/logic';
+import { useKirtanLang, useKirtanLibrary } from '@/kirtanlibrary/hooks';
+import { t as words, tapAction, toPlayerItem } from '@/kirtanlibrary/logic';
 
 // Karaoke from the Kirtan library (feat_kirtan_library): the player card of the track that is playing, with its kirtan
 // lines lit in time (src/library/KirtanLines.tsx, inside NowPlaying). The audio is the same player bar as Radio; it
 // streams from the track's own link and is never downloaded or stored. Works while the Library screen is off.
+// Below it (or alone, when nothing is playing) the recordings that have karaoke lines, to pick one directly: never an
+// empty screen. They play as one list, so the next one follows when a Shabad ends.
+const FILTER = { raga: '', ragi: '', source: '', q: '', karaoke: true };
+
 export default function KirtanKaraoke() {
   const { on } = useContent();
-  const { item } = useListen();
+  const { item, playList } = useListen();
   const [lang] = useKirtanLang();
   const L = words(lang);
+  const lib = useKirtanLibrary(FILTER);
+  const tracks = lib.items.filter((e) => tapAction(e) === 'play' && !!e.karaoke);
+  const sing = (i: number) => playList(tracks.map(toPlayerItem), i, { collection: 'kirtan' });
+  if (!on('kirtan_library')) return <Screen><Stack.Screen options={{ title: L.karaoke }} /><Card><P>{L.off}</P></Card></Screen>;
   return (
     <Screen>
       <Stack.Screen options={{ title: L.karaoke }} />
-      {!on('kirtan_library') ? <Card><P>{L.off}</P></Card>
-        : item ? <NowPlaying />
-        : <Card><P muted>{L.karaokeNote}</P></Card>}
+      {item ? <NowPlaying /> : <Card><P muted>Pick a recording below to sing along. {L.karaokeNote}</P></Card>}
+      <SectionTitle title={`Recordings with karaoke lines${lib.page ? ` (${lib.page.karaoke.toLocaleString()})` : ''}`} />
+      {lib.state === 'loading' && !tracks.length ? <ActivityIndicator style={{ marginVertical: 16 }} /> : null}
+      {lib.state === 'offline' || lib.state === 'error' ? (
+        <Card><P muted>The list of karaoke recordings could not be loaded. Check the connection and open this screen again.</P></Card>
+      ) : null}
+      {lib.state === 'ready' && !tracks.length ? <Card><P muted>No recording has karaoke lines yet.</P></Card> : null}
+      {tracks.length ? (
+        <ListGroup>
+          {tracks.map((e, i) => {
+            const cur = item?.key === toPlayerItem(e).key;
+            return (
+              <ListItem key={e.id} icon="mic-outline" label={e.title} detail={[cur ? 'Playing now' : '', e.ragi, `Line timing, grade ${e.karaoke}`].filter(Boolean).join(' · ')}
+                onPress={() => sing(i)} />
+            );
+          })}
+        </ListGroup>
+      ) : null}
+      {lib.hasMore ? (
+        <View style={{ marginTop: 12 }}><Button title={lib.loadingMore ? 'Loading…' : 'Show more'} tone="ghost" onPress={lib.loadMore} disabled={lib.loadingMore} /></View>
+      ) : null}
     </Screen>
   );
 }

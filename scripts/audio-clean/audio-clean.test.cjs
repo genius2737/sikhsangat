@@ -19,6 +19,8 @@ ok(chain === 'highpass=f=80,lowpass=f=12000,afftdn=nr=10:nf=-50,loudnorm=I=-16:T
 const measured = { input_i: -21.5, input_tp: -6.2, input_lra: 3.1, input_thresh: -32, target_offset: 0.1 };
 const two = T.filterChain(measured);
 ok(T.filterNames(two).join() === 'highpass,lowpass,afftdn,loudnorm' && /measured_I=-21\.5:.*linear=true/.test(two), 'with the first pass measured, loudnorm runs linear (one gain for the file, dynamics kept)');
+ok(T.filterChain(null, { ...T.CHAIN, highpassHz: 0, lowpassHz: 0, nrDb: 6, noiseFloorDb: -62, targetLufs: -19.5 }) === 'afftdn=nr=6:nf=-62,loudnorm=I=-19.5:TP=-1.5:LRA=11', 'a filter set to 0 is left out (the lightest settings): only what helps runs');
+ok(T.filterNames(T.filterChain(null, { ...T.CHAIN, highpassHz: 0, lowpassHz: 0, nrDb: 0 })).join() === 'loudnorm', 'with every filter off only the level is matched');
 ok(T.CHAIN.nrDb <= 12 && T.CHAIN.highpassHz <= 100 && T.CHAIN.lowpassHz >= 10000, 'the values are light: at most 12 dB noise reduction, highpass at most 100 Hz, lowpass at least 10 kHz');
 for (const bad of ['atempo=1.1', 'asetrate=48000', 'rubberband=pitch=1.1', 'aresample=48000', 'vibrato', 'chorus=0.5:0.9:50:0.4:0.25:2', 'arnndn=m=x', 'dynaudnorm', 'acompressor', 'volume=2']) {
   ok(throws(() => T.assertGentle(`highpass=f=80,${bad}`), /only highpass, lowpass, afftdn and loudnorm/), `refuses ${bad.split('=')[0]} in the chain`);
@@ -118,5 +120,21 @@ else {
   } finally { fs.rmSync(root, { recursive: true, force: true }); }
 }
 
+// ---------- the pilot's choices (pure) ----------
+{
+  const P = require('./pilot.cjs');
+  const tr = (d6, d9, d12, mus = 0.1) => ({ 6: { quietDrop: d6, musicChange: mus }, 9: { quietDrop: d9, musicChange: mus }, 12: { quietDrop: d12, musicChange: mus } });
+  const m44 = { sampleRate: 44100 }, m22 = { sampleRate: 22050 };
+  const sound = { hfQuiet: -70, hfLoud: -50, lfQuiet: -40, lfLoud: -20 }, hiss = { hfQuiet: -60, hfLoud: -58, lfQuiet: -70, lfLoud: -20 };
+  ok(P.decide(m22, sound, tr(3.6, 4, 4.3)).nr === 6, 'pilot: the lightest step that lowers the pauses 3 dB is used');
+  ok(P.decide(m22, sound, tr(1, 2, 3.2)).nr === 12, 'pilot: a stronger step only when the lighter ones do not help');
+  ok(P.decide(m22, sound, tr(0.4, 0.6, 1.6)).nr === 0, 'pilot: no real noise: left unchanged');
+  ok(P.decide(m22, sound, tr(5, 6, 7, 2)).nr === 0, 'pilot: a step that moves the music itself is not used');
+  ok(P.decide(m44, sound, tr(4, 4, 4)).lowpass === 0 && P.decide(m44, hiss, tr(4, 4, 4)).lowpass === 12000, 'pilot: the 12 kHz low-pass only for hiss, never over real high sound');
+  ok(P.decide(m22, hiss, tr(4, 4, 4)).lowpass === 0, 'pilot: no low-pass at 22 kHz sampling (nothing above 11 kHz)');
+  ok(P.decide(m44, { ...sound, hfLoud: -90, hfQuiet: -99 }, tr(4, 4, 4)).hfIsContent === false, 'pilot: under -75 dBFS there is nothing up there either way');
+  ok(P.decide(m44, sound, tr(4, 4, 4)).highpass === 0 && P.decide(m44, { ...sound, lfQuiet: -40, lfLoud: -38 }, tr(4, 4, 4)).highpass === 80, 'pilot: the 80 Hz high-pass only for rumble, the tabla bass stays');
+  ok(P.TARGET === -19.5, 'pilot: the level is the even-volume target of the app');
+}
 if (fail) process.exit(1);
 console.log('\naudio clean (PC tool): all passed');

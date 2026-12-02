@@ -59,11 +59,16 @@ export async function openBackup(): Promise<ImportResult | null> {
 export async function printTree(t: Tree, phones: boolean) {
   const html = printHtml(t, { phones, unknown: S.unknownName });
   if (WEB) {
-    // Its own window, so only the tree is printed (not the app around it).
-    const w = window.open('', '_blank');
-    if (!w) throw new Error(S.shareError);
-    w.document.write(html); w.document.close(); w.focus();
-    setTimeout(() => w.print(), 300);
+    // A hidden frame inside this page holds only the tree, so only the tree is printed (not the app around it), and
+    // no new tab or window is opened (owner, 30 Nov 2026).
+    const frame = document.createElement('iframe');
+    frame.setAttribute('aria-hidden', 'true');
+    frame.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0;visibility:hidden';
+    document.body.appendChild(frame);
+    const w = frame.contentWindow;
+    if (!w) { frame.remove(); throw new Error(S.shareError); }
+    w.document.open(); w.document.write(html); w.document.close();
+    setTimeout(() => { try { w.focus(); w.print(); } finally { setTimeout(() => frame.remove(), 60000); } }, 300);
     return;
   }
   try {

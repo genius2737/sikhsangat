@@ -1,5 +1,5 @@
 // Paath audio (feat_paath_audio, off by default): the Listen panel above a bani's text and the Follow along bar under
-// it. Both render nothing while the switch is off. Listen only opens the official page or player (Linking.openURL):
+// it. Both render nothing while the switch is off. Listen only opens the official page or player (the in-app viewer):
 // the app never downloads, stores or proxies the audio.
 import React from 'react';
 import { Linking, Pressable, ScrollView, Text, View } from 'react-native';
@@ -7,8 +7,9 @@ import { Ionicons } from '@expo/vector-icons';
 import { MIN_TOUCH, Pill, type, typo, useTheme } from '@/ui';
 import { LANGS, LANG_NAMES, MAX_WPM, MIN_WPM, WPM_STEP, creditLine, tr, type Lang, type PaathItem } from './logic';
 import { usePaathItems, usePaathPrefs, type FollowAlong } from './hooks';
+import { openLink } from '@/links/open';
 
-const open = (url: string) => { Linking.openURL(url).catch(() => {}); };
+const open = (url: string) => { openLink(url); };
 
 export function LangPicker({ lang, setLang }: { lang: Lang; setLang: (l: Lang) => void }) {
   return (

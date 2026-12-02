@@ -4,7 +4,7 @@ import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { Button, Card, P, Pill, Screen, type, useTheme } from '@/ui';
 import { DroneControls, HarmoniumGate, Metronome, NotationView } from '@/harmonium/components';
 import { CHAPTERS, COURSE, GLOSSARY, type CourseStep, type PartId } from '@/harmonium/course';
-import { finishWords } from '@/harmonium/coach';
+import { finishWords, harmoniumScore } from '@/harmonium/coach';
 import { CoachLine, ListenToMe, Shabaash, useCoach, usePulse } from '@/harmonium/coachUi';
 import { useFeel, useHarmonium, useInstrument } from '@/harmonium/hooks';
 import {
@@ -172,6 +172,7 @@ function StepBody({ step, n }: { step: CourseStep; n: number }) {
         <Card tone="mint" style={{ marginTop: 14 }}>
           <Text style={[type.heading, { color: t.ink, fontSize: big(x, 22), lineHeight: big(x, 29) }]}>{keysStep ? finishWords(tutor.slips) : tutor.slips === 0 ? 'Well done!' : 'Well done, you got there.'}</Text>
           {keysStep ? <Shabaash x={x} /> : null}
+          {keysStep ? <Text style={[type.body, { color: t.ink, fontSize: big(x, 16), lineHeight: big(x, 23), marginTop: 6 }]}>{harmoniumScore(targets.length, tutor.slips).words}</Text> : null}
           <Text style={[type.body, { color: t.ink, fontSize: big(x, 18), lineHeight: big(x, 26), marginTop: 6 }]}>{step.recap}</Text>
           <View style={{ gap: 10, marginTop: 12 }}>
             {next ? <Button title={`Next: step ${n + 1}, ${next.title}`} icon="arrow-forward" onPress={() => go(next)} /> : <Button title="All steps done: back to Start here" icon="checkmark" onPress={() => router.back()} />}

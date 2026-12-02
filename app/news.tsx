@@ -1,14 +1,16 @@
 // News (feat_news, off by default): headlines from Punjabi and Sikh papers, read by the server from each paper's feed.
-// Headlines only; a tap opens the paper's own page in the browser, with the paper named on every item.
+// Headlines only; a tap shows the paper's own page inside the app (src/links/open.ts), or our own story card when it
+// cannot be shown. The owner's own items open our card with their text. Photo Gallery: app/news-gallery.tsx.
 // The person's choices (topics, sources, alerts on or off) are kept on this phone only.
 import React, { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, Linking, Pressable, Text, View } from 'react-native';
-import { Stack } from 'expo-router';
+import { ActivityIndicator, Pressable, Text, View } from 'react-native';
+import { Stack, router } from 'expo-router';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { Button, Card, ListGroup, MIN_TOUCH, P, Pill, Row, Screen, SectionTitle, SwitchRow, fonts, type, useTheme } from '@/ui';
+import { Button, Card, IconChip, ListGroup, MIN_TOUCH, P, Pill, Row, Screen, SectionTitle, SwitchRow, fonts, type, useTheme } from '@/ui';
 import { API_URL, useContent } from '@/content';
 import { DEFAULT_PREFS, PREFS_KEY, TEXT as T, cleanPrefs, hasGurmukhi, parseNews, timeAgo, toggle, visibleItems, type Item, type News, type Prefs } from '@/news/logic';
 import { canGetAlerts, turnOffAlerts, turnOnAlerts } from '@/news/push';
+import { openLink } from '@/links/open';
 
 async function load(): Promise<News | null> {
   const ctl = new AbortController(); const timer = setTimeout(() => ctl.abort(), 15000);
@@ -49,7 +51,11 @@ export default function NewsScreen() {
   if (!on('news')) return <Screen>{title}<Card><P>{T.off}</P></Card></Screen>;
   if (!API_URL) return <Screen>{title}<Card><P>{T.noServer}</P></Card></Screen>;
 
-  const open = (i: Item) => { setLinkError(false); Linking.openURL(i.link).catch(() => setLinkError(true)); };
+  const open = (i: Item) => {
+    setLinkError(false);
+    if (i.own) { router.push({ pathname: '/news-item', params: { id: i.id } }); return; }
+    if (!openLink(i.link, { title: i.title, source: i.sourceName, snippet: i.snippet, published: i.published })) setLinkError(true);
+  };
 
   const setAlerts = async (v: boolean) => {
     if (!news || busy) return;
@@ -73,6 +79,16 @@ export default function NewsScreen() {
     <Screen>
       {title}
       <P muted>{T.intro}</P>
+
+      <Card onPress={() => router.push('/news-gallery')} accessibilityLabel={`${T.gallery}. ${T.galleryDetail(news?.gallery ?? 0)}`} style={{ marginTop: 12 }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: MIN_TOUCH }}>
+          <IconChip icon="images-outline" />
+          <View style={{ flex: 1 }}>
+            <Text style={[type.label, { color: t.ink, fontSize: 16 }]}>{T.gallery}</Text>
+            <Text style={[type.small, { color: t.sub }]}>{T.galleryDetail(news?.gallery ?? 0)}</Text>
+          </View>
+        </View>
+      </Card>
 
       {news ? (
         <Row gap={8} style={{ marginTop: 12 }}>
@@ -128,7 +144,7 @@ export default function NewsScreen() {
                 const g = hasGurmukhi(i.title);
                 const when = timeAgo(i.published, Date.now());
                 return (
-                  <Pressable key={i.id} onPress={() => open(i)} accessibilityRole="link" accessibilityLabel={`${i.title}. ${i.sourceName}. ${when}`} accessibilityHint={T.opensSite(i.sourceName)}
+                  <Pressable key={i.id} onPress={() => open(i)} accessibilityRole="link" accessibilityLabel={`${i.title}. ${i.sourceName}. ${when}`} accessibilityHint={i.own ? T.opensOwn : T.opensSite(i.sourceName)}
                     style={({ pressed }) => ({ minHeight: MIN_TOUCH, paddingHorizontal: 16, paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: t.line, opacity: pressed ? 0.85 : 1 })}>
                     <Text style={[type.heading, g && { fontFamily: fonts.gurmukhi, lineHeight: 30 }, { color: t.ink, fontSize: 17 }]}>{i.title}</Text>
                     {i.snippet ? <Text numberOfLines={2} style={[type.small, hasGurmukhi(i.snippet) && { fontFamily: fonts.gurmukhi }, { color: t.sub, marginTop: 4 }]}>{i.snippet}</Text> : null}

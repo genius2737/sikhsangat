@@ -9,6 +9,8 @@ import { API_URL, useContent } from '@/content';
 import { ALL, favKey, filterSakhis, people } from '@/sakhis/logic';
 import { useSakhis } from '@/sakhis/hooks';
 import { FeedbackLink } from '@/feedback/FeedbackLink';
+import { LangPills, ReviewNote, useLang, useSection } from '@/review/components';
+import { FLAG, sakhiIn, sakhiLangs } from '@/review/logic';
 
 export default function Sakhis() {
   const t = useTheme();
@@ -24,6 +26,11 @@ export default function Sakhis() {
   const active = person === ALL || persons.includes(person) ? person : ALL;
   const shown = useMemo(() => filterSakhis(sakhis, query, active), [sakhis, query, active]);
   const filtered = query.trim() !== '' || active !== ALL;
+  // Punjabi and Hindi, and the new stories (feat_sakhis_more): only while the server sends them.
+  const more = useSection(FLAG.sakhisMore);
+  const [lang, setLang] = useLang('sakhis');
+  const langs = useMemo(() => (more.shown ? sakhiLangs(sakhis.map((s) => ({ ...s, ...s.extra }))) : ['en' as const]), [more.shown, sakhis]);
+  const shownLang = langs.includes(lang) ? lang : 'en';
   useLightStatusBar();
   return (
     // Pull to refresh fetches the latest admin content (only when a backend is configured).
@@ -56,6 +63,8 @@ export default function Sakhis() {
           ) : null}
         </View>
       </View>
+      {langs.length > 1 ? <View style={{ paddingHorizontal: 20, paddingTop: 16 }}><LangPills lang={shownLang} onChange={setLang} langs={langs} /></View> : null}
+      {more.review ? <View style={{ paddingHorizontal: 20, paddingTop: 12 }}><ReviewNote /></View> : null}
       {persons.length > 1 ? (
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingHorizontal: 20, paddingTop: 16 }}>
           {[ALL, ...persons].map((p) => (
@@ -65,19 +74,19 @@ export default function Sakhis() {
       ) : null}
       <View style={{ padding: 20, paddingBottom: 48 }}>
         {filtered ? <Text accessibilityLiveRegion="polite" style={[type.small, { color: t.sub, marginBottom: 12 }]}>{shown.length === 1 ? '1 story' : `${shown.length} stories`}</Text> : null}
-        {shown.map((s) => (
-          <Card key={s.id} accessibilityLabel={`${s.title}${s.guru ? ', ' + s.guru : ''}, ${readingTime(s.body)}`} onPress={() => router.push({ pathname: '/sakhi/[id]', params: { id: s.id } })}>
-            <Text style={[type.heading, { color: t.ink }]}>{s.title}</Text>
+        {shown.map((s) => { const x = sakhiIn({ ...s, ...s.extra }, shownLang); return (
+          <Card key={s.id} accessibilityLabel={`${x.title}${s.guru ? ', ' + s.guru : ''}, ${readingTime(x.body)}`} onPress={() => router.push({ pathname: '/sakhi/[id]', params: { id: s.id } })}>
+            <Text style={[type.heading, { color: t.ink }]}>{x.title}</Text>
             {s.guru ? <Text style={[type.small, { color: t.sub, marginTop: 2 }]}>{s.guru}</Text> : null}
-            {s.summary ? <Text numberOfLines={1} style={[type.body, { color: t.ink, marginTop: 8 }]}>{s.summary}</Text> : null}
+            {x.summary ? <Text numberOfLines={1} style={[type.body, { color: t.ink, marginTop: 8 }]}>{x.summary}</Text> : null}
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 12 }}>
               <Ionicons name="time-outline" size={16} color={t.icon} />
-              <Text style={[type.small, { color: t.sub, flex: 1 }]}>{readingTime(s.body)}</Text>
+              <Text style={[type.small, { color: t.sub, flex: 1 }]}>{readingTime(x.body)}</Text>
               {isFav(favKey(s.id)) ? <Ionicons name="bookmark" size={16} color={t.icon} accessibilityLabel="Saved" /> : null}
               <Ionicons name="chevron-forward" size={18} color={t.sub} />
             </View>
           </Card>
-        ))}
+        ); })}
         {shown.length === 0 ? (
           <View style={{ alignItems: 'center', paddingVertical: 32, gap: 12 }}>
             <Ionicons name="book-outline" size={32} color={t.icon} />

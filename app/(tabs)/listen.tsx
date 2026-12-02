@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Linking, Pressable, ScrollView, Text, View } from 'react-native';
+import { Pressable, ScrollView, Text, View } from 'react-native';
 import { TextBox } from '@/keyboard/Keyboard';
 import { router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
@@ -12,6 +12,7 @@ import EmbedCard, { type EmbedStation } from '@/listen/EmbedCard';
 import { FeedbackLink } from '@/feedback/FeedbackLink';
 import { KirtanLibraryView } from '@/kirtanlibrary/KirtanLibraryView';
 import { ALL, facet, filterKirtan, linkHost, linkPlay, linkSubtitle, linkToItem, PLAY_TEXT, phaseLabel, subtitle, type ListenItem, type ListenKind, type ListenLink } from '@/listen/logic';
+import { openLink as openOutside } from '@/links/open';
 
 const SEGMENTS: { key: ListenKind; label: string; icon: 'radio' | 'musical-notes' }[] = [
   { key: 'radio', label: 'Radio', icon: 'radio' },
@@ -22,7 +23,7 @@ export default function Listen() {
   const t = useTheme();
   const { radio, kirtan, radioLinks, kirtanLinks } = useListenItems();
   const { on } = useContent();
-  const { item: current, phase, saved, play, toggle, pause, setTab } = useListen();
+  const { item: current, phase, saved, play, playList, toggle, pause, setTab } = useListen();
   // Radio (feat_radio) on: official https streams play here, official embed players show in a frame (linkPlay).
   const radioOn = on('radio');
   // Kirtan library (feat_kirtan_library) on: the Kirtan tab IS the Kirtan library (3,208 recordings by raga and ragi,
@@ -42,7 +43,7 @@ export default function Listen() {
     // The station's own player in a frame: our player bar pauses, so two sounds never play at once.
     if (how === 'embed') { pause(); return setEmbedFor({ list: l.kind, id: l.id, title: l.title, credit: l.credit, embed: l.embed, url: l.url }); }
     if (l.amritvela && on('amritvela')) return router.push('/amritvela' as never);
-    try { await Linking.openURL(l.url); } catch { setLinkFailed(`The browser could not be opened on this device. You can visit ${linkHost(l.url)} yourself.`); }
+    if (!openOutside(l.url, { title: l.title, source: l.credit })) setLinkFailed(`This link could not be opened in the app. You can visit ${linkHost(l.url)} yourself.`);
   };
   useEffect(() => { if (saved.tab) setLocalTab(saved.tab); }, [saved.tab]);
   const choose = (k: ListenKind) => { setLocalTab(k); setTab(k); };
@@ -68,7 +69,9 @@ export default function Listen() {
         icon={it.kind === 'radio' ? 'radio-outline' : 'musical-notes-outline'}
         label={it.title}
         detail={state ? `${state} · ${subtitle(it)}` : subtitle(it)}
-        onPress={() => (isCurrent ? toggle() : play(it))}
+        // Kirtan rows play into the list shown, so playback goes on to another Shabad (src/listen/queue.ts); radio is live.
+        onPress={() => (isCurrent ? toggle() : it.kind === 'kirtan' && shown.length > 1 && shown.some((x) => x.key === it.key)
+          ? playList(shown, shown.findIndex((x) => x.key === it.key), { collection: 'kirtan' }) : play(it))}
         right={<Ionicons name={active ? 'pause-circle' : 'play-circle'} size={32} color={isCurrent ? t.icon : t.sub} accessibilityLabel={active ? 'Pause' : 'Play'} />}
       />
     );
@@ -87,7 +90,9 @@ export default function Listen() {
     ) : null;
 
   const list = tab === 'radio' ? radio : kirtan;
-  const links = tab === 'radio' ? radioLinks : kirtanLinks;
+  // Owner, 30 Nov 2026: a radio row is listed only when it plays inside the app (our player, its official player, or the
+  // Amritvela screen); a station with only a website is not shown.
+  const links = tab === 'radio' ? radioLinks.filter((l) => linkPlay(l, radioOn) !== 'page') : kirtanLinks;
 
   // A link to the source's own page or player: no play button, it opens there (credit on the line below the name).
   // With Radio on, a link with an official stream plays here (play button and state), one with an official embed

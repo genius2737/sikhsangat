@@ -151,10 +151,10 @@ async function routesTest() {
   // 2. On: every feed is read once, politely.
   config.feat_news = 'on';
   await r.poll();
-  ok(calls.feeds.length === 4 && calls.feeds.every((c) => /^SangatSaathiNews\/1\.0/.test(c.headers['User-Agent'])), 'every switched-on feed is read once, with a plain User-Agent');
+  ok(calls.feeds.length === 8 && calls.feeds.every((c) => /^SangatSaathiNews\/1\.0/.test(c.headers['User-Agent'])), 'every switched-on feed is read once, with a plain User-Agent');
   res = await call(r, 'GET', ['news']);
   const items = res.json.items;
-  ok(res.code === 200 && items.length === 9 && res.json.sources.length === 4 && res.json.topics.length === 4, 'GET /api/news: headlines, sources and topics');
+  ok(res.code === 200 && items.length === 13 && res.json.sources.length === 8 && res.json.topics.length === 4, 'GET /api/news: headlines, sources and topics');
   ok(items.every((i) => Object.keys(i).sort().join() === 'id,link,published,snippet,source,sourceName,title,topic'), 'each item is headline only: title, snippet, link, source, time and topic');
   ok(items.find((i) => i.source === 'sgpc').sourceName === 'SGPC (official)' && items.every((i) => i.link.startsWith('https://')), 'each item names its source and opens the paper\'s own page');
   ok(res.json.alerts.on === false && !res.json.alerts.vapidKey, 'alerts are not offered while their switch is off');
@@ -162,7 +162,7 @@ async function routesTest() {
   T += 5 * 60 * 1000; await r.poll();
   ok(calls.feeds.length === 0, 'a feed is never read twice within 10 minutes');
   T += 30 * 60 * 1000; await r.poll({ force: true });
-  ok(calls.feeds.length === 4 && calls.feeds.every((c) => c.headers['If-None-Match'] === `"${c.id}-v1"`) && r._items().length === 9, 'the next read sends the paper\'s ETag; 304 keeps what we have');
+  ok(calls.feeds.length === 8 && calls.feeds.every((c) => c.headers['If-None-Match'] === `"${c.id}-v1"`) && r._items().length === 13, 'the next read sends the paper\'s ETag; 304 keeps what we have');
   feedStatus = { spokesman: 500 }; calls.feeds = [];
   T += 31 * 60 * 1000; await r.poll();
   let v = r.adminView();
@@ -325,10 +325,10 @@ async function serverTest() {
     await fetch(base + '/api/admin/config', { method: 'PUT', headers: A, body: JSON.stringify({ ...cfg, feat_news: 'on' }) });
     let r = await fetch(base + '/api/admin/news/fetch', { method: 'POST', headers: A });
     const v = await r.json();
-    ok(r.status === 200 && v.sources.every((s) => s.items > 0 && !s.lastError) && v.headlines.length === 9 && !v.keySet, 'POST /api/admin/news/fetch: every fixture feed read, no key set');
+    ok(r.status === 200 && v.sources.every((s) => s.items > 0 && !s.lastError) && v.headlines.length === 13 && !v.keySet, 'POST /api/admin/news/fetch: every fixture feed read, no key set');
     r = await fetch(base + '/api/news');
     const j = await r.json();
-    ok(r.status === 200 && j.items.length === 9 && j.alerts.on === false, 'GET /api/news: the headlines; alerts not offered without keys');
+    ok(r.status === 200 && j.items.length === 13 && j.alerts.on === false, 'GET /api/news: the headlines; alerts not offered without keys');
     ok((await fetch(base + '/api/news/push', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ kind: 'expo', token: 'ExponentPushToken[abcdefghij1234]' }) })).status === 404, 'POST /api/news/push: 404 without alerts');
     const page = await (await fetch(base + '/admin')).text();
     ok(page.includes('id="navNews"') && page.includes('async function showNews()') && page.includes("flag: 'feat_news_alerts'"), 'the dashboard has the News and alerts page and both Feature check rows');

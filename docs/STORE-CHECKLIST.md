@@ -4,8 +4,9 @@ Store rules change. Check each item against the Play Console and App Store Conne
 
 ## Before either store
 
-- [ ] Real app id in `app.json`: `android.package` and `ios.bundleIdentifier` are still `com.yourname.sangatsaathi`. Pick the final one (for example `org.<yourdomain>.sangatsaathi`). It cannot change after the first upload.
-- [ ] App icon and adaptive icon in `app.json` (none are set yet; see `docs/handoff-deploy.md`).
+- [ ] Real app id in `app.json`: set to `com.sangatsaathi.app` on 2 Dec 2026; **the owner confirms it** (docs/STORE-SETUP.md). It cannot change after the first upload.
+- [x] App icon and adaptive icon in `app.json` (2 Dec 2026: `assets/icon.png`, `assets/adaptive-icon.png`; docs/STORE-SETUP.md).
+- Listing text, current data-safety notes and the privacy policy draft: docs/STORE-SETUP.md.
 - [ ] Production backend live on HTTPS and `EXPO_PUBLIC_API_URL` set for the `production` EAS environment (`docs/DEPLOY.md`, section 9).
 - [ ] Privacy policy published at a public URL (fill in `docs/PRIVACY-TEMPLATE.md`, host it on GitHub Pages or your website). Both stores require it, because the app can ask for location.
 - [ ] Support email address and a simple support web page.

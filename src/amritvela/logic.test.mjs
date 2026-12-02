@@ -3,8 +3,10 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
   CHANNEL_HANDLE, CHANNEL_ID, CHANNEL_NAME, CHANNEL_URL, IFRAME_API_URL, isPlayerAddress, LIVE_EMBED_URL, MARKET_URL,
-  MESSAGE_SOURCE, modeText, nextMode, openAmritvela, openYouTube, PACKAGE, PLAY_URL, playerBaseUrl, playerHtml,
-  RADIO_GROUP, readMessage, SCREEN_HREF, storeLinks, TEXT, UPLOADS_EMBED_URL, UPLOADS_ID,
+  MESSAGE_SOURCE, modeText, nextMode, PACKAGE, PLAY_URL, playerBaseUrl, playerHtml,
+  RADIO_GROUP, readMessage, SCREEN_HREF, TEXT, UPLOADS_EMBED_URL, UPLOADS_ID,
+  SOUNDCLOUD_PROFILE, SOUNDCLOUD_USER_ID, SOUNDCLOUD_WIDGET_URL, SOUNDCLOUD_API_URL, SOUND_TEXT, OUTSIDE_LINKS,
+  soundcloudHtml, readSoundMessage, nextSoundMode, isSoundPlayerAddress, readWidgetMessage, widgetListen, isSoundCloudFrame, SC_ORIGIN,
 } from './logic.ts';
 
 let n = 0;
@@ -12,7 +14,57 @@ const tests = [];
 const test = (name, fn) => tests.push([name, fn]);
 const read = (rel) => readFileSync(new URL(rel, import.meta.url), 'utf8');
 const noComments = (src) => src.replace(/^\s*\/\/.*$/gm, '');
-const SOURCES = ['./logic.ts', './Player.tsx', './Player.web.tsx', '../../app/amritvela.tsx'];
+const SOURCES = ['./logic.ts', './Player.tsx', './Player.web.tsx', './SoundPlayer.tsx', './SoundPlayer.web.tsx', '../../app/amritvela.tsx'];
+
+// ---------- SoundCloud (official widget) and outside links ----------
+test('SoundCloud: the trust account, official widget only, auto play, download, buying and sharing off', () => {
+  assert.equal(SOUNDCLOUD_PROFILE, 'https://soundcloud.com/amritvelatrustofficial');
+  assert.equal(SOUNDCLOUD_USER_ID, '695814632');
+  const u = new URL(SOUNDCLOUD_WIDGET_URL);
+  assert.equal(u.origin + u.pathname, 'https://w.soundcloud.com/player/');
+  assert.equal(u.searchParams.get('url'), 'https://api.soundcloud.com/users/695814632');
+  for (const k of ['auto_play', 'download', 'buying', 'sharing']) assert.equal(u.searchParams.get(k), 'false', k);
+  assert.equal(SOUNDCLOUD_API_URL, 'https://w.soundcloud.com/player/api.js');
+});
+test('SoundCloud page (phones): widget plus Widget API, READY and ERROR only, never play()', () => {
+  const h = soundcloudHtml();
+  assert.ok(h.includes(`src="${SOUNDCLOUD_WIDGET_URL}"`) && h.includes(SOUNDCLOUD_API_URL));
+  assert.match(h, /Events\.READY/); assert.match(h, /Events\.ERROR/);
+  assert.doesNotMatch(h, /\.play\(|auto_play=true/);
+  const urls = h.match(/https:\/\/[^\s"'<>]+/g) || [];
+  assert.ok(urls.every((x) => x.startsWith('https://w.soundcloud.com/player/')), urls.join(' '));
+  const script = h.split('<script>')[1].split('</script>')[0];
+  assert.doesNotThrow(() => new Function(script));
+});
+test('SoundCloud messages and modes; phone keeps only the widget inside', () => {
+  assert.equal(readSoundMessage(JSON.stringify({ source: 'amritvela-soundcloud', mode: 'ready' })), 'ready');
+  assert.equal(readSoundMessage({ source: 'amritvela-soundcloud', mode: 'failed' }), 'failed');
+  assert.equal(readSoundMessage({ source: 'amritvela-player', mode: 'ready' }), null);
+  assert.equal(readSoundMessage('{oops'), null);
+  assert.equal(nextSoundMode('loading', 'ready'), 'ready');
+  assert.equal(nextSoundMode('ready', 'failed'), 'failed');
+  assert.equal(nextSoundMode('failed', 'ready'), 'failed');
+  assert.equal(nextSoundMode('idle', 'ready'), 'idle');
+  const base = playerBaseUrl('com.x');
+  assert.ok(isSoundPlayerAddress(base, base) && isSoundPlayerAddress(SOUNDCLOUD_WIDGET_URL, base));
+  assert.ok(!isSoundPlayerAddress('https://soundcloud.com/amritvelatrustofficial', base));
+  assert.match(read('./SoundPlayer.tsx'), /mediaPlaybackRequiresUserAction/);
+  assert.match(read('./SoundPlayer.tsx'), /incognito/);
+  assert.match(read('./SoundPlayer.web.tsx'), /e\.source !== ref\.current\.contentWindow/);
+});
+test('More from the trust: https only, each with an official player inside the app, no SoundCloud station', async () => {
+  const { embedFor } = await import('../links/embed.ts');
+  assert.ok(OUTSIDE_LINKS.length === 4 && OUTSIDE_LINKS.every((l) => /^https:\/\//.test(l.url)));
+  assert.ok(OUTSIDE_LINKS.some((l) => l.url === CHANNEL_URL));
+  assert.ok(OUTSIDE_LINKS.some((l) => l.url.startsWith('https://music.apple.com/') && l.url.endsWith('/1731451338')));
+  assert.ok(OUTSIDE_LINKS.every((l) => embedFor(l.url)), 'every row plays in its official player');
+  assert.ok(!OUTSIDE_LINKS.some((l) => /discover\/sets/.test(l.url)), 'the automatic station has no player, so it is not listed');
+  assert.match(SOUND_TEXT.credit, /permission/);
+  const screen = read('../../app/amritvela.tsx');
+  assert.match(screen, /OUTSIDE_LINKS\.map\(linkRow\)/);
+  assert.match(screen, /minHeight: 44/);
+  assert.match(screen, /setSound\('loading'\)/);
+});
 
 // ---------- the channel ----------
 test('the channel is AMRITVELA TRUST LIVE, @amritvelatrustlive, with its UC id', () => {
@@ -26,8 +78,8 @@ test('the uploads playlist is the channel id with UU in place of UC', () => {
   assert.equal(UPLOADS_ID, 'UUsWEj3uf31iAF_STEvO3A2A');
 });
 test('only YouTube official embeds are used, and none autoplays', () => {
-  assert.ok(LIVE_EMBED_URL.startsWith(`https://www.youtube.com/embed/live_stream?channel=${CHANNEL_ID}&`), LIVE_EMBED_URL);
-  assert.ok(UPLOADS_EMBED_URL.startsWith(`https://www.youtube.com/embed/videoseries?list=${UPLOADS_ID}&`), UPLOADS_EMBED_URL);
+  assert.ok(LIVE_EMBED_URL.startsWith(`https://www.youtube-nocookie.com/embed/live_stream?channel=${CHANNEL_ID}&`), LIVE_EMBED_URL);
+  assert.ok(UPLOADS_EMBED_URL.startsWith(`https://www.youtube-nocookie.com/embed/videoseries?list=${UPLOADS_ID}&`), UPLOADS_EMBED_URL);
   for (const u of [LIVE_EMBED_URL, UPLOADS_EMBED_URL]) {
     assert.match(u, /[?&]autoplay=0(&|$)/);
     assert.doesNotMatch(u, /autoplay=1|mute=/);
@@ -49,10 +101,13 @@ test('the player page only reports live when YouTube says the video is live', ()
   assert.match(HTML, /d\.video_id && d\.isLive === true\) send\('live'\); else fail\(\)/);
 });
 test('the player page never starts playback and holds no other address', () => {
-  assert.doesNotMatch(HTML, /playVideo|unMute|autoplay=1|\.m3u8|\.mp4|googlevideo|fetch\(|XMLHttpRequest|localStorage|indexedDB/);
+  // The one unmute allowed: taking back a mute the app's own Mute made (byApp), never one the person pressed.
+  assert.equal((HTML.match(/unMute/g) || []).length, 1);
+  assert.match(HTML, /if \(byApp\) \{ byApp = false; player\['unMute'\]\(\); \}/);
+  assert.doesNotMatch(HTML.replace("if (byApp) { byApp = false; player['unMute'](); }", ''), /playVideo|unMute|autoplay=1|\.m3u8|\.mp4|googlevideo|fetch\(|XMLHttpRequest|localStorage|indexedDB/);
   const urls = HTML.match(/https?:\/\/[^\s'"`)\\]+/g) ?? [];
   assert.ok(urls.length > 0);
-  assert.ok(urls.every((u) => u.startsWith('https://www.youtube.com/embed/') || u === IFRAME_API_URL), urls.join());
+  assert.ok(urls.every((u) => u.startsWith('https://www.youtube-nocookie.com/embed/') || u === 'https://www.youtube-nocookie.com' || u === IFRAME_API_URL), urls.join());
 });
 test('the player page talks to the WebView or to its parent frame, with our source name', () => {
   assert.match(HTML, /window\.ReactNativeWebView\.postMessage/);
@@ -92,7 +147,7 @@ test('each mode says clearly whether this is live or a recent video', () => {
   assert.equal(modeText('recent').heading, 'Watching a recent video');
   assert.match(modeText('recent').detail, /not live/);
   assert.match(modeText('loading').detail, /live/);
-  assert.match(modeText('failed').detail, /YouTube/);
+  assert.match(modeText('failed').detail, /try again/);
 });
 test('the phone player says it is served from https://<app id>, and keeps only YouTube embeds inside', () => {
   assert.equal(playerBaseUrl('com.yourname.sangatsaathi'), 'https://com.yourname.sangatsaathi');
@@ -101,29 +156,19 @@ test('the phone player says it is served from https://<app id>, and keeps only Y
   const base = playerBaseUrl('com.yourname.sangatsaathi');
   assert.ok(isPlayerAddress(base, base) && isPlayerAddress(`${base}/`, base) && isPlayerAddress('about:blank', base));
   assert.ok(isPlayerAddress(LIVE_EMBED_URL, base) && isPlayerAddress(UPLOADS_EMBED_URL, base));
-  for (const u of ['https://www.youtube.com/watch?v=abc', 'https://www.youtube.com/@amritvelatrustlive', 'https://example.com/', 'https://www.youtube.com.evil.test/embed/x']) {
+  for (const u of ['https://www.youtube.com/watch?v=abc', 'https://www.youtube.com/@amritvelatrustlive', 'https://example.com/', 'https://www.youtube.com.evil.test/embed/x', 'https://www.youtube.com/embed/x']) {
     assert.equal(isPlayerAddress(u, base), false, u);
   }
 });
 
 // ---------- links ----------
-test('Open on YouTube opens the channel page, and says so when it cannot', async () => {
-  const tried = [];
-  assert.equal(await openYouTube(async (u) => { tried.push(u); }), CHANNEL_URL);
-  assert.deepEqual(tried, [CHANNEL_URL]);
-  assert.equal(await openYouTube(async () => { throw new Error('x'); }), null);
-});
-test('the Amritvela app link still points at the Play Store, market:// first on Android', async () => {
+test('nothing on the screen leaves the app: no YouTube, SoundCloud or app-store button', () => {
+  const screen = read('../../app/amritvela.tsx');
+  assert.doesNotMatch(screen, /leaveApp|openYouTube|openAmritvela|Linking/);
   assert.equal(PACKAGE, 'in.codeaxis.www.amritvelatrust');
   assert.equal(MARKET_URL, 'market://details?id=in.codeaxis.www.amritvelatrust');
   assert.equal(PLAY_URL, 'https://play.google.com/store/apps/details?id=in.codeaxis.www.amritvelatrust');
-  assert.deepEqual(storeLinks('android'), [MARKET_URL, PLAY_URL]);
-  assert.deepEqual(storeLinks('ios'), [PLAY_URL]);
-  assert.deepEqual(storeLinks('web'), [PLAY_URL]);
-  const tried = [];
-  assert.equal(await openAmritvela('android', async (u) => { tried.push(u); if (u.startsWith('market:')) throw new Error('no store'); }), PLAY_URL);
-  assert.deepEqual(tried, [MARKET_URL, PLAY_URL]);
-  assert.equal(await openAmritvela('android', async () => { throw new Error('x'); }), null);
+  assert.ok(!('youtube' in TEXT) && !('button' in TEXT) && !('open' in SOUND_TEXT));
 });
 
 // ---------- words ----------
@@ -131,8 +176,6 @@ test('title, buttons and credit are as agreed', () => {
   assert.equal(TEXT.title, 'Amritvela Trust');
   assert.equal(TEXT.subtitle, 'Bhai Sahib Gurpreet Singh Ji (Mumbai Waale)');
   assert.equal(TEXT.watch, 'Watch');
-  assert.equal(TEXT.youtube, 'Open on YouTube');
-  assert.equal(TEXT.button, 'Open the Amritvela app');
   assert.equal(TEXT.credit, 'Amritvela is provided by Amritvela Trust. Videos play from YouTube. We are not affiliated with them.');
   assert.match(TEXT.about, /Sukhmani Sahib/);
   assert.match(TEXT.about, /live kirtan/);
@@ -150,10 +193,13 @@ test('the Radio group is named Amritvela, with one row that opens this screen', 
 });
 
 // ---------- official embed only, nothing copied or stored ----------
-test('only YouTube embed addresses, the channel page and the store links appear in the code', () => {
-  const ok = (u) => u.startsWith('https://www.youtube.com/embed') || u === 'https://www.youtube.com/iframe_api'
+test('only the official embeds, the checked outside links and the store links appear in the code', () => {
+  const OUTSIDE = ['https://soundcloud.com/amritvelatrustofficial', 'https://w.soundcloud.com/player/', 'https://w.soundcloud.com/player/api.js', 'https://w.soundcloud.com',
+    'https://api.soundcloud.com/users/${SOUNDCLOUD_USER_ID}', 'https://soundcloud.com/discover/sets/artist-stations:${SOUNDCLOUD_USER_ID}',
+    'https://www.youtube.com/channel/UC2AHnxSbmtaKrk74noBMv-Q', 'https://music.apple.com/in/artist/bhai-saheb-gurpreet-singh-rinku-veerji-amritvela-trust/1731451338'];
+  const ok = (u) => u.startsWith('https://www.youtube-nocookie.com') || u === 'https://www.youtube.com/iframe_api'
     || u.startsWith('https://www.youtube.com/@') || u.startsWith('https://${') || u === 'https://' || u === 'https://*' || u === 'about:*'
-    || u.startsWith('market://details?id=') || u.startsWith('https://play.google.com/store/apps/details?id=');
+    || u.startsWith('market://details?id=') || u.startsWith('https://play.google.com/store/apps/details?id=') || OUTSIDE.includes(u);
   for (const f of SOURCES) {
     const urls = noComments(read(f)).match(/[a-z]+:\/\/[^\s'"`)]+/gi) ?? [];
     assert.ok(urls.every(ok), `${f}: ${urls.join()}`);
@@ -164,6 +210,22 @@ test('no stream address, download, storage, proxy or image in the Amritvela code
     const code = noComments(read(f));
     assert.doesNotMatch(code, /\.m3u8|\.mp3|\.mp4|rtmp|googlevideo|fetch\(|\bAPI_URL|expo-audio|expo-av|expo-file-system|AsyncStorage|localStorage|<Image|autoplay=1|playVideo/, f);
   }
+});
+test('SoundCloud on the web: the widget frame itself, no wrapper page, no autoplay; only its own messages count', () => {
+  const web = read('./SoundPlayer.web.tsx');
+  assert.match(web, /src: SOUNDCLOUD_WIDGET_URL/);
+  assert.doesNotMatch(noComments(web), /srcDoc|soundcloudHtml|autoplay|\.play\(|method: 'play'/);
+  assert.match(web, /e\.source !== ref\.current\.contentWindow/);
+  assert.equal(readWidgetMessage('{"method":"ready"}', SC_ORIGIN), 'ready');
+  assert.equal(readWidgetMessage('{"method":"error"}', SC_ORIGIN), 'failed');
+  assert.equal(readWidgetMessage('{"method":"ready"}', 'https://evil.example'), null);
+  assert.equal(readWidgetMessage('{"method":"play"}', SC_ORIGIN), null);
+  assert.equal(readWidgetMessage('not json', SC_ORIGIN), null);
+  assert.deepEqual(JSON.parse(widgetListen('ready')), { method: 'addEventListener', value: 'ready' });
+  // Phones: sub-frames only SoundCloud's own.
+  assert.ok(isSoundCloudFrame('https://w.soundcloud.com/player/?url=x') && isSoundCloudFrame('about:blank'));
+  assert.ok(!isSoundCloudFrame('https://soundcloud.com.evil.example/') && !isSoundCloudFrame('http://w.soundcloud.com/') && !isSoundCloudFrame('https://ads.example/'));
+  assert.match(read('./SoundPlayer.tsx'), /isTopFrame === false\) return isSoundCloudFrame/);
 });
 test('the player is an iframe on the web and a WebView on phones, and the phone one keeps nothing', () => {
   const web = read('./Player.web.tsx');
@@ -190,40 +252,35 @@ test('the screen shows a plain Watch button first and loads the player only afte
   assert.match(src, /const showPlayer = mode === 'loading' \|\| mode === 'live' \|\| mode === 'recent'/);
   assert.doesNotMatch(src, /useEffect/, 'nothing loads on its own when the screen opens');
 });
-test('the screen says live or recent, keeps Open on YouTube and a small Amritvela app link, and credits', () => {
+test('the screen says live or recent, and credits', () => {
   const src = read('../../app/amritvela.tsx');
   assert.match(src, /modeText\(mode\)/);
   assert.match(src, /accessibilityLiveRegion="polite"/);
-  assert.match(src, /title=\{TEXT\.youtube\}/);
-  assert.match(src, /openYouTube\(/);
-  assert.match(src, /openAmritvela\(Platform\.OS/);
-  assert.match(src, /accessibilityRole="link"/);
   assert.match(src, /TEXT\.credit/);
   assert.match(src, /on\('amritvela'\)/);
 });
 test('every button is big and named for screen readers', () => {
   const src = read('../../app/amritvela.tsx');
-  assert.equal((src.match(/minHeight: 56/g) ?? []).length, 3, 'Watch, Try again and Open on YouTube are 56 px');
-  assert.match(src, /minHeight: 44/, 'the small app link is still a 44 px target');
+  assert.equal((src.match(/minHeight: 56/g) ?? []).length, 4, 'Watch, Try again, Listen and its Try again are 56 px');
+  assert.match(src, /minHeight: 44/, 'the More from the trust rows are 44 px targets');
   assert.match(src, /accessibilityLabel=\{`\$\{TEXT\.watch\}/);
-  assert.match(src, /accessibilityLabel=\{`\$\{TEXT\.youtube\}/);
-  assert.match(src, /accessibilityLabel=\{`\$\{TEXT\.button\}/);
   assert.match(read('./Player.tsx'), /accessibilityLabel=/);
   assert.match(read('./Player.web.tsx'), /title: `\$\{TEXT\.title\}: YouTube video player`/);
 });
 
 // ---------- the switch ----------
-test('feat_amritvela is off by default and wired like the other switches', () => {
-  assert.match(read('../content.tsx'), /feat_amritvela: 'off'/);
+test('feat_amritvela is on by default (owner reports permission, 29 Nov 2026) and wired like the other switches', () => {
+  assert.match(read('../content.tsx'), /feat_amritvela: 'on'/);
   const server = read('../../backend/server.js');
-  assert.ok(server.includes("key: 'feat_amritvela'") && !/MVP_ON = \[[^\]]*feat_amritvela/.test(server));
+  assert.ok(server.includes("key: 'feat_amritvela'") && /MVP_ON = \[[^\]]*feat_amritvela/.test(server));
+  assert.match(read('../../docs/AMRITVELA.md'), /permission reported by the owner on 29 Nov 2026/i);
   assert.match(read('../../backend/admin.html'), /feat_amritvela: '/);
   assert.match(read('../../app/(tabs)/more.tsx'), /on\('amritvela'\)[^\n]*href="\/amritvela"/);
   assert.match(read('../../app/_layout.tsx'), /name="amritvela"/);
 });
 test('the dashboard and follow-up notes describe the YouTube player, not a link only', () => {
   assert.match(read('../../backend/admin.html'), /feat_amritvela: '[^\n]*YouTube/);
-  assert.match(read('../../docs/AUDIT-FOLLOWUP.md'), /owner is obtaining permission/i);
+  assert.match(read('../../docs/AUDIT-FOLLOWUP.md'), /permission reported by the owner/i);
 });
 
 for (const [name, fn] of tests) { await fn(); n++; console.log('ok  :', name); }

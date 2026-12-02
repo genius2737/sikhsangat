@@ -12,7 +12,7 @@ const throwsField = (fn, field) => { try { fn(); return false; } catch (e) { ret
 
 const enc = (s) => s.split('/').map(encodeURIComponent).join('/');
 const url = (p) => `https://sikhlive.com/${enc(p)}`;
-const track = (p, extra = {}) => L.cleanTrack({ id: L.trackId(url(p)), heading: 'Kirtan and Shabads', artist: 'Harjinder Singh', album: '', title: 'T', url: url(p), page: '', credit: 'Source: SikhLive.com', license: '', approved: true, ...extra });
+const track = (p, extra = {}) => L.cleanTrack({ id: L.trackId(url(p)), heading: 'Kirtan and Shabads', artist: 'Harjinder Singh', album: '', title: 'T', url: url(p), page: '', credit: 'Source: SikhLive.com', license: 'Written permission (test)', approved: true, ...extra });
 const TRACKS = [
   track('Kirtan/Harjinder Singh/a.mp3', { title: 'Tati Vao Na Lagai' }), // 0 a person in the listing
   track('Kirtan/Joginder Singh Riar/Aaisi Marni Jo Mare/01 - Joginder Singh Riar - Aaisi Marni Jo Mare -Sikhlive.Com.mp3', { artist: 'Aaisi Marni Jo Mare', title: 'Aaisi Marni Jo Mare' }), // 1 album in the listing, name in the file and the link

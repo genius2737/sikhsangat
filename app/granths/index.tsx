@@ -32,8 +32,8 @@ export default function Granths() {
         <ListItem icon="book" label={L.dasam} detail={last('D') ?? L.dasamDetail} onPress={() => router.push({ pathname: '/granths/source', params: { src: 'D' } })} />
         <ListItem icon="book-outline" label={L.chandi} detail={L.chandiDetail} onPress={() => openTarget({ kind: 'bani', n: CHANDI_DI_VAAR, len: 's' })} />
         <ListItem icon="folder-open" label={L.banis} detail={last('banis') ?? L.banisDetail(API_BANI_COUNT)} onPress={() => router.push('/granths/banis')} />
-        <ListItem icon="reader" label={L.bhaiGurdas} detail={last('B')} onPress={() => router.push({ pathname: '/granths/source', params: { src: 'B' } })} />
-        <ListItem icon="reader-outline" label={L.bhaiGurdasSingh} detail={last('S')} onPress={() => router.push({ pathname: '/granths/source', params: { src: 'S' } })} />
+        <ListItem icon="reader" label={L.bhaiGurdas} detail={last('B') ?? L.bhaiGurdasDetail} onPress={() => router.push({ pathname: '/granths/source', params: { src: 'B' } })} />
+        <ListItem icon="reader-outline" label={L.bhaiGurdasSingh} detail={last('S') ?? L.bhaiGurdasSinghDetail} onPress={() => router.push({ pathname: '/granths/source', params: { src: 'S' } })} />
         <ListItem icon="reader" label={L.nandLal} detail={last('N')} onPress={() => router.push({ pathname: '/granths/source', params: { src: 'N' } })} />
         <ListItem icon="musical-notes" label={L.keertan} detail={last('A')} onPress={() => router.push('/granths/keertan')} />
         <ListItem icon="document-text" label={L.rehit} detail={last('R') ?? L.rehitDetail} onPress={() => router.push({ pathname: '/granths/source', params: { src: 'R' } })} />

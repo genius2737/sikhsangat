@@ -8,10 +8,10 @@
 <!-- Opened as /tv on the website: add the ending slash so style.css and js/ load from /tv/, not the site root. -->
 <script>(function () { var p = location.pathname; if (/^https?:$/.test(location.protocol) && !/\/$|\.html$/.test(p)) location.replace(p + '/' + location.search + location.hash); })();</script>
 <!-- Debug box (TVs have no devtools): any script error, failed file, or "js:ok build:<id>" once app.js has started,
-     in a large box at the bottom. On by default for now; ?debug=0 turns it off, ?debug=1 keeps it on during a session.
+     in a large box at the bottom. Off by default (owner v5, 2.10): only ?debug=1 shows it, also during a session.
      Plain ES5 on purpose (no arrow functions, const/let, template literals or optional chaining). -->
 <script>(function () {
-  var q = location.search || '', off = /[?&]debug=0(&|#|$)/.test(q), forced = /[?&]debug=1(&|#|$)/.test(q);
+  var q = location.search || '', forced = /[?&]debug=1(&|#|$)/.test(q), off = !forced;
   var lines = [], box = null, quiet = false, started = false;
   function short(u) { u = String(u || ''); var i = u.lastIndexOf('/'); return i >= 0 ? u.slice(i + 1) : u; }
   function draw() {

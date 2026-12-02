@@ -18,6 +18,10 @@ import { SearchButton } from '@/search/SearchButton';
 import { KeyboardArea } from '@/keyboard/Keyboard';
 // Also registers the foreground handler, so reminders show while the app is open.
 import { listenForNotificationTaps, syncRemindersOnStart } from '@/notifications';
+import { installCsp } from '@/links/csp';
+
+// The website's frame and media rules (owner v5, part 1.3): before any screen can draw a frame.
+installCsp();
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
@@ -65,6 +69,14 @@ function Shell() {
         <Stack.Screen name="feedback" options={{ title: 'Send feedback' }} />
         <Stack.Screen name="ask" options={{ title: 'Ask Sangat Saathi' }} />
         <Stack.Screen name="news" options={{ title: 'News' }} />
+        <Stack.Screen name="news-item" options={{ title: 'News' }} />
+        <Stack.Screen name="news-gallery" options={{ title: 'Photo Gallery' }} />
+        <Stack.Screen name="sangrand" options={{ title: 'Sangrand' }} />
+        <Stack.Screen name="historic-gurdwaras" options={{ title: 'Historical Gurdwaras' }} />
+        <Stack.Screen name="personalities" options={{ title: 'Personalities and martyrs' }} />
+        <Stack.Screen name="terms" options={{ title: 'Sikh terms' }} />
+        <Stack.Screen name="about-sikhism" options={{ title: 'About Sikhism' }} />
+        <Stack.Screen name="view" options={{ title: 'Page' }} />
         <Stack.Screen name="vyakhya/index" options={{ title: 'Vyakhya' }} />
         <Stack.Screen name="paath/index" options={{ title: 'Paath audio' }} />
         <Stack.Screen name="vyakhya/topic" options={{ title: 'Vyakhya' }} />

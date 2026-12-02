@@ -37,7 +37,7 @@ ok(K.kirtanSummary(good).occurrences === 4 && K.kirtanSummary(good).served === t
 // ---------- the server ----------
 const enc = (s) => s.split('/').map(encodeURIComponent).join('/');
 const url = (p) => `https://sikhlive.com/${enc(p)}`;
-const track = (p, extra = {}) => L.cleanTrack({ id: L.trackId(url(p)), heading: 'Kirtan and Shabads', artist: 'Test Singh', album: 'A', title: 'T', url: url(p), page: '', credit: 'Source: SikhLive.com', license: '', approved: true, ...extra });
+const track = (p, extra = {}) => L.cleanTrack({ id: L.trackId(url(p)), heading: 'Kirtan and Shabads', artist: 'Test Singh', album: 'A', title: 'T', url: url(p), page: '', credit: 'Source: SikhLive.com', license: 'Written permission (test)', approved: true, ...extra });
 const TRACKS = [track('Kirtan/T/1.mp3'), track('Kirtan/T/2.mp3'), track('Kirtan/T/3.mp3'), track('Paath Sahib/P/4.mp3', { heading: 'Nitnem and Paths' })];
 const [k1, k2, k3, p1] = TRACKS.map((t) => t.id);
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ss-kirtan-'));
@@ -64,9 +64,20 @@ const wait = () => new Promise((r) => setTimeout(r, 30)); // file times must dif
   ok(r.s === 200, 'the Kirtan library is on by default: its karaoke lines are served while the Library is off');
   r = await j('POST', '/api/admin/login', { password: 'testpw' }); const t = r.j.token;
   r = await j('GET', '/api/admin/config', null, t); const cfg0 = r.j;
+  // Next Ragi with only the Kirtan library on: one kirtan track, the kirtan ragi list and a ragi's kirtan tracks.
+  const H = encodeURIComponent('Kirtan and Shabads');
+  r = await j('GET', `/api/library/track/${k1}`); ok(r.s === 200 && r.j.artistId && r.j.heading === 'Kirtan and Shabads', 'Kirtan library on: a kirtan track is served for Next Ragi');
+  r = await j('GET', `/api/library/track/${p1}`); ok(r.s === 404, 'but not a track of another heading');
+  r = await j('GET', `/api/library/artists?heading=${H}`); ok(r.s === 200 && r.j.artists.length === 1, 'the kirtan ragi list');
+  r = await j('GET', `/api/library/tracks?heading=${H}&artist=${r.j.artists[0].id}`); ok(r.s === 200 && r.j.total === 3, "a ragi's kirtan tracks");
+  r = await j('GET', '/api/library/artists?heading=Nitnem%20and%20Paths'); ok(r.s === 404, 'no other heading');
+  r = await j('GET', '/api/library/tracks'); ok(r.s === 404, 'no whole-library list');
+  r = await j('GET', `/api/library/tracks?heading=${H}&q=te`); ok(r.s === 404, 'no search');
+  r = await j('GET', '/api/library/headings'); ok(r.s === 404, 'no headings');
   await j('PUT', '/api/admin/config', { ...cfg0, feat_kirtan_library: 'off' }, t);
   r = await j('GET', `/api/library/track/${k1}/lines`);
   ok(r.s === 404, 'the Library and the Kirtan library both off: no lines');
+  r = await j('GET', `/api/library/track/${k1}`); ok(r.s === 404, 'both off: no track for Next Ragi either');
   await j('PUT', '/api/admin/config', { ...cfg0, feat_kirtan_library: 'off', feat_library: 'on' }, t);
 
   r = await j('GET', `/api/library/track/${k1}/lines`);
@@ -77,6 +88,12 @@ const wait = () => new Promise((r) => setTimeout(r, 30)); // file times must dif
   r = await j('GET', `/api/library/track/${k3}/lines`); ok(r.s === 404, 'no file: 404');
   r = await j('GET', `/api/library/track/${p1}/lines`); ok(r.s === 404, 'a paath word file is not served as lines');
   r = await j('GET', `/api/library/track/${p1}/words`); ok(r.s === 200 && r.j.sequence[0].words.length === 2, 'paath word timings are served as before');
+  // The Library's own lists say which tracks have karaoke, by the same rules as /lines and /words (Sing karaoke button).
+  r = await j('GET', '/api/library/tracks');
+  const kOf = (id) => (r.j.tracks.find((x) => x.id === id) || {}).karaoke;
+  ok(kOf(k1) === 'lines' && kOf(k2) === undefined && kOf(k3) === undefined && kOf(p1) === 'words', 'track lists mark karaoke: A lines, words; not grade C, not none');
+  r = await j('GET', `/api/library/track/${k1}`); ok(r.j.karaoke === 'lines', 'one track carries its karaoke kind too');
+  r = await j('GET', `/api/library/track/${k3}`); ok(r.s === 200 && !('karaoke' in r.j), 'a track without timings has no karaoke field');
   r = await j('GET', '/api/library/track/nope/lines'); ok(r.s === 404, 'unknown track: 404');
   r = await j('GET', `/api/library/track/${k1}/lines/x`); ok(r.s === 404, 'longer paths are 404');
 
@@ -94,6 +111,7 @@ const wait = () => new Promise((r) => setTimeout(r, 30)); // file times must dif
   ok(row(p1).words === 2 && !row(p1).kind, 'dashboard paath row unchanged');
   await j('PUT', '/api/admin/library', { kind: 'words', name: k1, value: false }, t);
   r = await j('GET', `/api/library/track/${k1}/lines`); ok(r.s === 404, 'the dashboard switch hides the lines too');
+  r = await j('GET', `/api/library/track/${k1}`); ok(!('karaoke' in r.j), 'hidden lines: no Sing karaoke either');
   await j('PUT', '/api/admin/library', { kind: 'words', name: k1, value: null }, t);
   r = await j('GET', `/api/library/track/${k1}/lines`); ok(r.s === 200, 'and shows them again');
   r = await j('GET', '/api/library/bani/2/tracks'); ok(r.s === 200 && Array.isArray(r.j) && r.j.length === 0, 'kirtan files never appear in the reader audio bar');

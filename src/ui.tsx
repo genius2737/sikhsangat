@@ -392,7 +392,11 @@ export function ProgressBar({ value, color, track }: { value: number; color?: st
 export const readingTime = (text = '') => `${Math.max(1, Math.round(text.trim().split(/\s+/).length / 200))} min read`;
 
 export const radius = { card: 20, chip: 14, pill: 999 };
-export const MIN_TOUCH = 44;
+export const MIN_TOUCH = 48; // touch targets: at least 48 px (owner v5, part 2.9; docs/DESIGN-RULES.md)
+// Gurmukhi needs room above and below for its vowel signs: a line height of at least 1.9 times the font size
+// (owner v5, part 2.9; docs/DESIGN-RULES.md).
+export const GURMUKHI_LINE_RATIO = 1.9;
+export const GURMUKHI_LINE = (size: number) => Math.ceil(size * GURMUKHI_LINE_RATIO);
 
 // ---------- switches (audit M10) ----------
 // The look of a switch, drawn with plain views so it is never a second, unnamed control inside a row.

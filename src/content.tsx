@@ -18,6 +18,7 @@ import vyakhya from './data/seed/vyakhya.json';
 import sources from './data/seed/sources.json';
 import baniAudio from './data/seed/bani_audio.json';
 import { mergeContent } from './contentMerge';
+import { approvedSakhis } from './review/bundle';
 
 // Set EXPO_PUBLIC_API_URL in .env (e.g. https://your-server.com). Empty = offline/bundled mode.
 export const API_URL = (process.env.EXPO_PUBLIC_API_URL || '').replace(/\/$/, '');
@@ -31,6 +32,9 @@ export type Content = {
   harmonium_lessons: any[]; harmonium_exercises: any[]; harmonium_melodies: any[]; // Learn Harmonium, cleaned in src/harmonium/logic.ts
   vyakhya: any[]; sources: any[]; // Vyakhya links and their sources, cleaned in src/vyakhya/logic.ts
   bani_audio: any[]; // Paath audio: approved links to official players, cleaned in src/paath/logic.ts
+  // Sections waiting for review (owner request v4, part 2; backend/review.js), cleaned in src/review/logic.ts. They come
+  // only from the server, which sends them once their switch shows them: the app carries none of them itself.
+  historic_gurdwaras: any[]; personalities: any[]; sikh_terms: any[]; about_sikhism: any[];
 };
 
 // MVP: only these features are on by default (matches backend/server.js).
@@ -41,16 +45,21 @@ const DEFAULT_CONFIG: Config = {
   // Shipped and on by default: the Kirtan library (Listen > Kirtan and More), Katha and Videos (docs/MEDIA-FOLDERS.md), and
   // the one Sikh History folder (Home and More; docs/SIKH-HISTORY.md).
   feat_kirtan_library: 'on', feat_katha: 'on', feat_videos: 'on', feat_history: 'on',
-  feat_listen: 'off', feat_calendar: 'off', feat_gurmukhi: 'off', feat_library: 'off', feat_games: 'off', feat_harmonium: 'off', feat_familytree: 'off', feat_pothi: 'off', feat_affirmations: 'off', feat_accounts: 'off', feat_voice: 'off', feat_amritvela: 'off', feat_radio: 'off', feat_vyakhya: 'off', feat_feedback: 'off', feat_sources: 'off', feat_search: 'off', feat_paath_audio: 'off', feat_keyboard: 'off',
+  feat_listen: 'off', feat_calendar: 'off', feat_gurmukhi: 'off', feat_library: 'off', feat_games: 'off', feat_harmonium: 'off', feat_familytree: 'off', feat_pothi: 'off', feat_affirmations: 'off', feat_accounts: 'off', feat_voice: 'off', feat_amritvela: 'on', feat_radio: 'off', feat_vyakhya: 'off', feat_feedback: 'off', feat_sources: 'off', feat_search: 'off', feat_paath_audio: 'off', feat_keyboard: 'off',
   feat_daily_hukamnama: 'off', // Today's Hukamnama with SGPC's audio link (needs the server: the record per date is made there)
   feat_admin_search: 'off', // the dashboard's Admin search; the app itself has no use for it
   feat_audio_clean: 'off', // the dashboard's Audio clean review page (A and B); the app itself has no use for it
   feat_news: 'off', feat_news_alerts: 'off', // News headlines, and the rare AI-chosen alerts (docs/NEWS.md)
   feat_ask_ai: 'off', // Ask Sangat Saathi; the server also reports it off while it has no ASK_AI_KEY
   feat_speeches: 'off', feat_dhadi: 'off', // Speeches, Dhadi Vaar and SikhSong: their own folders
+  // Waiting for review (backend/review.js): the server sends 'review' only from the preview build, 'on' once approved.
+  feat_sakhis_more: 'off', feat_historic_gurdwaras: 'off', feat_personalities: 'off', feat_sikh_terms: 'off',
+  feat_about_sikhism: 'off', feat_sangrand: 'off', feat_gatka_turban: 'off',
 };
 const BUNDLED: Content = {
-  version: 0, config: DEFAULT_CONFIG, gurus, sakhis, names, events, radio, kirtan, announcements,
+  // Sakhis: the approved English stories only; new stories and the Punjabi and Hindi text wait for review.
+  version: 0, config: DEFAULT_CONFIG, gurus, sakhis: approvedSakhis(sakhis), names, events, radio, kirtan, announcements,
+  historic_gurdwaras: [], personalities: [], sikh_terms: [], about_sikhism: [],
   learn_words: learnWords, learn_sentences: learnSentences, learn_passages: learnPassages,
   harmonium_lessons: harmoniumLessons, harmonium_exercises: harmoniumExercises, harmonium_melodies: harmoniumMelodies,
   // The bundled copy of the sources keeps only what the server would send (name, kind, address, hidden).

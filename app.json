@@ -8,7 +8,7 @@
     "userInterfaceStyle": "automatic",
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.yourname.sangatsaathi",
+      "bundleIdentifier": "com.sangatsaathi.app",
       "infoPlist": {
         "UIBackgroundModes": [
           "audio"
@@ -18,7 +18,11 @@
       }
     },
     "android": {
-      "package": "com.yourname.sangatsaathi",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#F5EFE4"
+      },
+      "package": "com.sangatsaathi.app",
       "permissions": [
         "ACCESS_COARSE_LOCATION",
         "ACCESS_FINE_LOCATION",
@@ -64,10 +68,15 @@
           "cameraPermission": false,
           "microphonePermission": false
         }
-      ]
+      ],
+      "./plugins/withRadioNetwork"
     ],
     "experiments": {
       "typedRoutes": false
+    },
+    "icon": "./assets/icon.png",
+    "web": {
+      "favicon": "./assets/favicon.png"
     }
   }
 }

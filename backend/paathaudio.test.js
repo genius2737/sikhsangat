@@ -42,7 +42,7 @@ ok(new Set(seed.map((r) => r.id)).size === seed.length, 'seed: ids are unique');
 const page = AP.playInfo('bani_audio', rows[0]);
 ok(page.mode === 'link' && page.open === 'https://example.org/a' && page.credit === 'C', 'Play: an official page opens at the source, with credit');
 const yt = AP.playInfo('bani_audio', { ...rows[0], url: 'https://www.youtube.com/watch?v=abcdefghijk' });
-ok(yt.mode === 'embed' && yt.embed.startsWith('https://www.youtube.com/embed/abcdefghijk?') && yt.embed.includes('autoplay=0'), "Play: a YouTube video shows in YouTube's own embed, nothing autoplays");
+ok(yt.mode === 'embed' && yt.embed.startsWith('https://www.youtube-nocookie.com/embed/abcdefghijk?') && yt.embed.includes('autoplay=0'), "Play: a YouTube video shows in YouTube's own embed, nothing autoplays");
 ok(AP.youtubeEmbed('https://youtu.be/abcdefghijk') && !AP.youtubeEmbed('https://www.youtube.com/@channel') && !AP.youtubeEmbed('https://evil.example/watch?v=abcdefghijk'), 'YouTube: video links only');
 ok(AP.playInfo('bani_audio', { ...rows[0], url: 'https://example.org/a.mp3' }).mode === 'audio', 'Play: a direct audio link streams in the browser (nothing copied)');
 const html = AV.previewHtml('bani_audio', { ...rows[1], title: '<b>x</b>' });

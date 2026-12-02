@@ -3,6 +3,7 @@
 // from the backend); nothing is bundled and nothing is downloaded, each link is streamed.
 // Rows the dashboard sets to open the official page (the starter Radio and Kirtan lists: SikhNet, SGPC, Amritvela Trust)
 // are never played here: they are links (linkItems) that open the source's own page or player, with credit.
+import { embedFor, isAllowedEmbed, resolveMedia } from '../links/embed.ts';
 
 // 'library' tracks and 'vyakhya' katha play like kirtan recordings (seekable, resumable); only radio is live.
 export type ListenKind = 'radio' | 'kirtan' | 'library' | 'vyakhya';
@@ -32,6 +33,11 @@ export const SLEEP_MINUTES = [15, 30, 60] as const;
 // A stream that hasn't started after this long is reported as failed; buffering this long offers a retry.
 export const LOAD_TIMEOUT_MS = 20000;
 export const STALL_MS = 15000;
+// A radio station that fails is tried again by itself this many times, a few seconds apart, before the plain message
+// shows (owner v5, part 1.5). Recordings are not: a broken file stays broken.
+export const STATION_RETRIES = 2;
+export const STATION_RETRY_MS = 4000;
+export const autoRetry = (kind: ListenKind, tries: number) => kind === 'radio' && tries < STATION_RETRIES;
 
 const str = (v: unknown) => (typeof v === 'string' ? v.trim() : v == null ? '' : String(v).trim());
 export const isPlayableUrl = (u: string) => /^https?:\/\/\S+$/i.test(u);
@@ -59,6 +65,9 @@ export function toItems(kind: ListenKind, rows: unknown): ListenItem[] {
 // play here only while Radio (feat_radio) is on: see linkPlay.
 export type ListenLink = { key: string; id: string; kind: 'radio' | 'kirtan'; title: string; gurmukhi: string; url: string; detail: string; credit: string; amritvela: boolean; stream: string; embed: string };
 const httpsOnly = (u: string) => (/^https:\/\/\S+$/i.test(u) ? u : '');
+// Through the one resolver (owner v5): an https audio stream, and an embed only from the four allowed official players.
+const streamOnly = (u: string) => { const r = resolveMedia(u, { stream: 'any' }); return r.kind === 'native-audio' && r.https ? r.url : ''; };
+const embedOnly = (u: string) => (isAllowedEmbed(u) ? u : '');
 const linkUrlKey = (u: string) => u.toLowerCase().replace(/^https?:\/\//, '').replace(/^www\./, '').replace(/[/#?]+$/, '');
 const linkNameKey = (n: string) => n.toLowerCase().normalize('NFC').replace(/[^a-z0-9਀-੿]+/g, '');
 // Shown rows with an https link, each source once (same link or same name), in the dashboard's order.
@@ -76,7 +85,7 @@ export function linkItems(kind: 'radio' | 'kirtan', rows: unknown): ListenLink[]
     const id = str(r.id) || `${i}`;
     const detail = kind === 'radio' ? str(r.note) : [str(r.artist), str(r.theme)].filter(Boolean).join(' · ');
     out.push({ key: `${kind}-link:${id}`, id, kind, title, gurmukhi: str(kind === 'radio' ? r.name_gurmukhi : r.title_gurmukhi), url, detail,
-      credit: str(r.credit), amritvela: kind === 'radio' && str(r.kind) === 'Amritvela', stream: httpsOnly(str(r.stream)), embed: httpsOnly(str(r.embed)) });
+      credit: str(r.credit), amritvela: kind === 'radio' && str(r.kind) === 'Amritvela', stream: streamOnly(str(r.stream)), embed: embedOnly(str(r.embed)) || (kind === 'radio' ? embedFor(str(r.url), { live: true })?.url || '' : '') });
   });
   return out;
 }
@@ -102,11 +111,12 @@ export function linkPlay(l: Pick<ListenLink, 'amritvela' | 'stream' | 'embed'>, 
 export const PLAY_TEXT = {
   playsHere: 'Plays here',
   embedHere: 'Official player here',
-  opensSite: 'Opens official site',
+  opensSite: 'Read the page here',
   openOnSite: 'Open on site',
   embedNote: 'This is the station\'s own player. Press its play button to listen.',
-  embedFailed: 'The station\'s player did not load here. You can listen on its own site.',
-  failed: 'This station is not playing here right now. It may be off air, or the connection was blocked. You can listen on its own site.',
+  embedFailed: 'The station\'s player did not load here. Check the connection and try again.',
+  failed: 'This station is not playing right now. We tried again for you. It may be off air; try again in a little while.',
+  retrying: 'This station is not playing right now. Trying again…',
 } as const;
 // "Source: SikhNet Radio (play.sikhnet.com)": the credit line under the station name in the player.
 export const sourceLine = (credit: string) => (credit ? `Source: ${credit}` : '');
@@ -158,7 +168,9 @@ export type Phase = 'idle' | 'loading' | 'playing' | 'buffering' | 'paused' | 'e
 export function phaseOf(s: { hasItem: boolean; error: string | null; want: boolean; playing: boolean; isLoaded: boolean; isBuffering: boolean }): Phase {
   if (!s.hasItem) return 'idle';
   if (s.error) return 'error';
-  if (s.playing && !s.isBuffering) return 'playing';
+  // expo-audio's web player says "playing" as soon as play() is called, before anything has loaded: a link that never
+  // answers then sat on "Playing" for good and the loading watchdog never ran (C-2 tester). Not loaded is loading.
+  if (s.playing && !s.isBuffering && s.isLoaded) return 'playing';
   if (s.want && !s.isLoaded) return 'loading';
   if (s.want) return 'buffering';
   return 'paused';
@@ -178,6 +190,8 @@ export function friendlyError(raw: string | null | undefined, kind: ListenKind) 
   const r = (raw || '').toLowerCase();
   const network = /network|internet|offline|host|resolve|connect|timed out|unreachable/.test(r);
   // Library: anything but a connection problem means the SikhLive link is dead or moved; the player offers the original page.
+  // A link that never answers is not known to be gone: say it did not respond (C-3/C-4 tester).
+  if (kind === 'library' && r === 'timeout') return 'This track is not responding. Try again later, or the original page on SikhLive.com.';
   if (kind === 'library') return network ? "You're offline or the connection dropped. Check your internet and try again. Tracks saved for offline still play." : 'This track is not available. Try the original page on SikhLive.com.';
   const what = kind === 'radio' ? 'This stream' : 'This recording';
   if (r === 'timeout') return `${what} didn't start. The link may be down, or it may not be a direct audio link.`;

@@ -69,13 +69,38 @@ test('alertLink: a tap on an alert opens only the paper\'s own https link', () =
 
 test('the screen, the web worker and the wiring', () => {
   const screen = read('../../app/news.tsx');
-  assert.ok(screen.includes("on('news')") && screen.includes('Linking.openURL') && !/TextInput/.test(screen), 'the screen is behind feat_news, opens links in the browser and has no TextInput');
+  assert.ok(screen.includes("on('news')") && screen.includes('openLink(i.link') && !/TextInput/.test(screen), 'the screen is behind feat_news, opens papers in the in-app viewer and has no TextInput');
   assert.ok(read('../../app/(tabs)/more.tsx').includes("on('news')"), 'More has the News card');
   assert.ok(read('../../app/_layout.tsx').includes('name="news"'), 'the stack knows the News screen');
   assert.ok(/feat_news: 'off'/.test(read('../content.tsx')) && /feat_news_alerts: 'off'/.test(read('../content.tsx')), 'both switches are off in the bundled config');
   const sw = read('../../public/news-sw.js');
   assert.ok(sw.includes("addEventListener('push'") && sw.includes("addEventListener('notificationclick'") && sw.includes("startsWith('https://')"), 'the web worker shows the alert and opens only https links');
   assert.ok(existsSync(new URL('../../docs/NEWS.md', import.meta.url)), 'docs/NEWS.md exists');
+});
+
+test('own items, the gallery and the story card time (owner request v4, part 3)', () => {
+  const base = { sources: [{ id: 'own', name: 'x' }], topics: [], fetchedAt: '' };
+  const n2 = L.parseNews({ ...base, gallery: 2, items: [
+    { id: 'own-1', title: 'Langar seva', snippet: 'All welcome', text: 'All welcome.\nBring a friend.', link: '', source: 'own', sourceName: 'Sangat Saathi', published: '2026-12-01T08:00:00Z', topic: 'panth', own: true },
+    { id: 'p1', title: 'No link and not ours', link: '', source: 'x', sourceName: 'X', published: '2026-12-01T08:00:00Z' },
+  ] });
+  assert.equal(n2.items.length, 1, 'an own item needs no link; any other item still does');
+  assert.equal(n2.items[0].text, 'All welcome.\nBring a friend.');
+  assert.equal(n2.gallery, 2);
+  assert.equal(L.parseNews({ ...base, items: [], gallery: -1 }).gallery, 0);
+  const g = L.parseGallery({ photos: [
+    { id: 'abcdef0123456789', caption: 'c', credit: 'Photo by the owner', added: '2026-12-01T08:00:00Z', src: '/api/news/gallery/abcdef0123456789' },
+    { id: 'abcdef0123456780', caption: 'c', credit: '', src: '/api/news/gallery/abcdef0123456780' },
+    { id: 'abcdef0123456781', caption: 'c', credit: 'x', src: 'https://evil.example/x.jpg' },
+  ] });
+  assert.deepEqual(g.map((p) => p.id), ['abcdef0123456789'], 'only photos with a credit, from our own server');
+  assert.deepEqual(L.parseGallery(null), []);
+  assert.match(L.storyTime('2026-12-01T08:30:00Z'), /2026/);
+  assert.equal(L.storyTime('nope'), '');
+  const screen = read('../../app/news.tsx');
+  assert.ok(screen.includes("pathname: '/news-item'") && screen.includes('snippet: i.snippet, published: i.published') && screen.includes("'/news-gallery'"), 'own items open our card; papers carry their snippet and time; the gallery is under News');
+  assert.ok(read('../../app/(tabs)/index.tsx').includes("router.push('/news')"), 'Home has the News card');
+  for (const f of ['../../app/news-item.tsx', '../../app/news-gallery.tsx', './StoryCard.tsx']) assert.ok(!/TextInput|Linking\.|window\.open/.test(read(f)), f + ': nothing leaves the app');
 });
 
 console.log(`\nnews (app): ${n} passed`);

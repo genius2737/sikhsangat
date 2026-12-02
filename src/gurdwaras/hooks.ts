@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Linking, Platform, Share } from 'react-native';
+import { Share } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Location from 'expo-location';
-import { Origin, Place, Saved, directionsUrls, shareText, toSaved } from './logic';
+import { Origin, Place, Saved, osmUrl, shareText, toSaved } from './logic';
+import { openLink } from '@/links/open';
 
 // The last results, for offline viewing. Holds Gurdwara names, distances and coordinates only, never the search origin.
 const SAVED_KEY = 'sangat-saathi:gurdwaras:last:v1';
@@ -53,13 +54,10 @@ export async function locate(): Promise<LocateResult> {
   }
 }
 
-export const openAppSettings = () => Linking.openSettings().catch(() => {});
-
-// Tries the maps app first, then the OpenStreetMap page in the browser.
-export async function openDirections(p: Place) {
-  for (const url of directionsUrls(p, Platform.OS)) {
-    try { await Linking.openURL(url); return; } catch {}
-  }
+// The place on OpenStreetMap's own embeddable map, inside the app (owner, 30 Nov 2026: nothing opens the maps app or
+// any other app). The viewer turns the OpenStreetMap link into its map embed (src/links/embed.ts).
+export function openMap(p: Place) {
+  openLink(osmUrl(p), { title: p.name, source: 'OpenStreetMap' });
 }
 
 export const sharePlace = (p: Place) => { Share.share({ title: p.name, message: shareText(p) }).catch(() => {}); };

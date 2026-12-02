@@ -3,7 +3,7 @@ import { Pressable, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { Button, Card, MIN_TOUCH, P, type, useTheme } from '@/ui';
-import { drillTargets, finishWords, missedList, missLabel, noteName } from '@/harmonium/coach';
+import { drillTargets, finishWords, harmoniumScore, missedList, missLabel, noteName } from '@/harmonium/coach';
 import { CoachLine, ListenToMe, Shabaash, useCoach, useMisses, usePulse } from '@/harmonium/coachUi';
 import { HarmoniumGate } from '@/harmonium/components';
 import { COURSE } from '@/harmonium/course';
@@ -112,6 +112,7 @@ function Missed() {
         <Card tone="mint" style={{ marginTop: 12 }}>
           <Text style={[type.heading, { color: t.ink }, size(21)]}>{finishWords(coach.slips)}</Text>
           <Shabaash x={x} />
+          <P style={{ ...size(16), marginTop: 6 }}>{harmoniumScore(round?.length ?? 0, coach.slips).words}</P>
           <View style={{ gap: 10, marginTop: 12 }}>
             {list.notes.length ? <Button title="Practise again" icon="refresh" onPress={start} /> : null}
             <Button title="Back to the list" icon="list" tone="ghost" onPress={() => { demo.stop(); setRound(null); }} />

@@ -1,0 +1,142 @@
+// Tests for what plays next (src/listen/queue.ts). Run: npm run test:queue
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { join } from 'node:path';
+import * as Q from './queue.ts';
+
+const ROOT = fileURLToPath(new URL('../..', import.meta.url));
+let n = 0;
+const test = (name, fn) => { fn(); n++; console.log(`ok  : ${name}`); };
+const it = (k) => ({ key: `library:${k}`, id: k, kind: 'library', title: `T ${k}`, artist: '', theme: '', note: '', url: `https://x/${k}.mp3`, license: '' });
+const list = ['a', 'b', 'c', 'd', 'e'].map(it);
+const seq = (vals) => { let i = 0; return () => vals[i++ % vals.length]; };
+
+test('defaults: kirtan shuffles, paath and the rest keep their order', () => {
+  assert.equal(Q.DEFAULT_END.kirtan, 'shuffle');
+  assert.equal(Q.DEFAULT_END.paath, 'next');
+  assert.equal(Q.DEFAULT_END.other, 'next');
+  assert.equal(Q.collectionOf('Kirtan and Shabads'), 'kirtan');
+  assert.equal(Q.collectionOf('Nitnem and Paths'), 'paath');
+  assert.equal(Q.collectionOf('Katha and Vichar'), 'other');
+  assert.equal(Q.collectionOf(''), 'other');
+});
+
+test('play next: in order, skips failed ones, stops at the end of the list', () => {
+  assert.equal(Q.onEnd('next', { queue: list, current: list[0] }).id, 'b');
+  assert.equal(Q.onEnd('next', { queue: list, current: list[1], failed: new Set(['library:c']) }).id, 'd');
+  assert.equal(Q.onEnd('next', { queue: list, current: list[4] }), null);
+  assert.equal(Q.onEnd('next', { queue: [], current: null }), null);
+  assert.equal(Q.onEnd('next', { queue: list, current: it('zz') }), null, 'a track outside the list does not jump into it');
+});
+
+test('repeat this: the same one again, every time, until changed; never a failed one', () => {
+  let cur = list[2];
+  for (let i = 0; i < 5; i++) cur = Q.onEnd('repeat', { queue: list, current: cur });
+  assert.equal(cur.id, 'c');
+  assert.equal(Q.onEnd('repeat', { queue: [], current: list[2] }).id, 'c', 'a single track repeats too');
+  assert.equal(Q.onEnd('repeat', { queue: list, current: list[2], failed: new Set(['library:c']) }), null);
+});
+
+test('stop: nothing plays when it ends', () => {
+  assert.equal(Q.onEnd('stop', { queue: list, current: list[0] }), null);
+});
+
+test('shuffle: never the same one straight away while others are left, and not the recent ones', () => {
+  for (const r of [0, 0.2, 0.5, 0.99, 1]) {
+    const got = Q.onEnd('shuffle', { queue: list, current: list[0], history: ['library:a'], rand: () => r });
+    assert.notEqual(got.key, 'library:a');
+  }
+  // History b, c, d, a (now a): with 5 tracks it avoids the last 4 others, so only e is left.
+  const h = ['library:b', 'library:c', 'library:d', 'library:a'];
+  for (const r of [0, 0.5, 0.99]) assert.equal(Q.onEnd('shuffle', { queue: list, current: list[0], history: h, rand: () => r }).id, 'e');
+  // Over many picks every other track turns up and the current one never does.
+  const seen = new Set();
+  let cur = list[0], hist = [cur.key];
+  const rand = seq([0.1, 0.7, 0.3, 0.9, 0.5, 0.05, 0.6]);
+  for (let i = 0; i < 40; i++) { const nx = Q.onEnd('shuffle', { queue: list, current: cur, history: hist, rand }); assert.notEqual(nx.key, cur.key); seen.add(nx.id); cur = nx; hist = Q.pushHistory(hist, nx.key); }
+  assert.deepEqual([...seen].sort(), ['a', 'b', 'c', 'd', 'e']);
+});
+
+test('shuffle: one track or nothing playable left stops rather than looping', () => {
+  assert.equal(Q.onEnd('shuffle', { queue: [list[0]], current: list[0] }), null);
+  assert.equal(Q.onEnd('shuffle', { queue: list, current: list[0], failed: new Set(['library:b', 'library:c', 'library:d', 'library:e']) }), null);
+  assert.equal(Q.onEnd('shuffle', { queue: [], current: null }), null);
+  assert.equal(Q.onEnd('shuffle', { queue: [list[0], list[1]], current: list[0], history: ['library:b', 'library:a'], rand: () => 0 }).id, 'b', 'two tracks alternate');
+});
+
+test('next and previous buttons: always move; shuffle goes back through what was played', () => {
+  assert.equal(Q.nextOf('repeat', { queue: list, current: list[1] }).id, 'c', 'Next leaves a repeated track');
+  assert.equal(Q.nextOf('stop', { queue: list, current: list[1] }).id, 'c');
+  assert.equal(Q.prevOf('next', { queue: list, current: list[1] }).id, 'a');
+  assert.equal(Q.prevOf('next', { queue: list, current: list[0] }), null);
+  assert.equal(Q.prevOf('shuffle', { queue: list, current: list[3], history: ['library:a', 'library:e', 'library:d'] }).id, 'e');
+  assert.equal(Q.prevOf('shuffle', { queue: list, current: list[3], history: ['library:d'] }), null);
+  assert.equal(Q.prevOf('shuffle', { queue: list, current: list[3], history: ['library:a', 'library:e', 'library:d'], failed: new Set(['library:e']) }).id, 'a');
+});
+
+test('shuffle Previous goes back through the whole history, not back and forth (review finding)', () => {
+  // Played a, c, e (now e). Previous four times, as the player does it (backTo, then start pushes the key).
+  let h = ['library:a', 'library:c', 'library:e'], cur = list[4];
+  const got = [];
+  for (let i = 0; i < 4; i++) {
+    const p = Q.prevOf('shuffle', { queue: list, current: cur, history: h });
+    if (!p) break;
+    h = Q.pushHistory(Q.backTo(h, p.key), p.key);
+    cur = p; got.push(p.id);
+  }
+  assert.deepEqual(got, ['c', 'a']);
+  assert.equal(Q.collectionOf('Sehaj Paath'), 'paath');
+});
+
+test('failed tracks: skipped only when played on, in a list, at most 3 in a row', () => {
+  assert.equal(Q.afterFailure({ auto: true, queueSize: 5, skipsInARow: 0 }), 'skip');
+  assert.equal(Q.afterFailure({ auto: true, queueSize: 5, skipsInARow: Q.MAX_SKIPS - 1 }), 'skip');
+  assert.equal(Q.afterFailure({ auto: true, queueSize: 5, skipsInARow: Q.MAX_SKIPS }), 'stop');
+  assert.equal(Q.afterFailure({ auto: false, queueSize: 5, skipsInARow: 0 }), 'stop', 'a tapped track shows its error');
+  assert.equal(Q.afterFailure({ auto: true, queueSize: 1, skipsInARow: 0 }), 'stop');
+  // A list where every link is dead ends after a bounded number of tries.
+  const failed = new Set();
+  let cur = list[0], skips = 0, tries = 0;
+  while (cur && tries < 50) {
+    tries++; failed.add(cur.key);
+    if (Q.afterFailure({ auto: true, queueSize: list.length, skipsInARow: skips }) === 'stop') break;
+    skips++; cur = Q.onEnd('shuffle', { queue: list, current: cur, failed, rand: () => 0.5 });
+  }
+  assert.ok(tries <= Q.MAX_SKIPS + 1, `stopped after ${tries} tries`);
+});
+
+test('history: bounded and without immediate duplicates', () => {
+  let h = [];
+  for (let i = 0; i < 250; i++) h = Q.pushHistory(h, `k${i % 7}`);
+  assert.equal(h.length, 100);
+  assert.deepEqual(Q.pushHistory(['a'], 'a'), ['a']);
+});
+
+test('saved choices are checked', () => {
+  assert.deepEqual(Q.parseModes(null), Q.DEFAULT_END);
+  assert.deepEqual(Q.parseModes('{bad'), Q.DEFAULT_END);
+  assert.deepEqual(Q.parseModes('{"kirtan":"repeat","paath":"loop","other":3}'), { kirtan: 'repeat', paath: 'next', other: 'next' });
+});
+
+test('seek words say what they do, in seconds, and differ from track skipping', () => {
+  assert.equal(Q.SEEK_TEXT.back, 'Back −10 s');
+  assert.equal(Q.SEEK_TEXT.forward, 'Forward +10 s');
+  assert.match(Q.SEEK_TEXT.backLabel, /10 seconds/);
+});
+
+test('wiring: the player and the Kirtan library use the queue', () => {
+  const provider = readFileSync(join(ROOT, 'src/listen/PlayerProvider.tsx'), 'utf8');
+  const now = readFileSync(join(ROOT, 'src/listen/NowPlaying.tsx'), 'utf8');
+  const view = readFileSync(join(ROOT, 'src/kirtanlibrary/KirtanLibraryView.tsx'), 'utf8');
+  assert.match(provider, /onEnd\(/, 'the end of a track asks onEnd');
+  assert.match(provider, /afterFailure\(/, 'failures are bounded');
+  assert.match(now, /SEEK_TEXT\.back/);
+  assert.match(now, /SEEK_TEXT\.forward/);
+  assert.match(now, /END_TEXT/);
+  assert.doesNotMatch(now, /'play-back'|'play-forward'/, 'no arrow-only seek buttons');
+  assert.match(view, /playList\(/, 'Kirtan library plays into a queue');
+  assert.match(view, /collection: 'kirtan'/);
+});
+
+console.log(`\n${n} queue tests passed`);

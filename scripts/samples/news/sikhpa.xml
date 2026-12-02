@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Test fixture for backend/news.test.js. Invented headline, written for the tests; not copied from any feed. -->
+<rss version="2.0">
+<channel>
+  <title>Fixture: Sikh Press Association</title>
+  <link>https://www.sikhpa.com/</link>
+  <item>
+    <title>Fixture: Community langar hall opens in a test town</title>
+    <link>https://www.sikhpa.com/fixture-langar-hall/?utm_source=rss&amp;utm_medium=rss</link>
+    <pubDate>Wed, 25 Nov 2026 04:10:00 +0000</pubDate>
+    <description><![CDATA[<p>A short invented summary for the tests.</p>]]></description>
+  </item>
+</channel>
+</rss>

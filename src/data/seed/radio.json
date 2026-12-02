@@ -880,8 +880,8 @@
     "license": "owner to ask",
     "checked": "HTTP 200",
     "checkedOn": "2026-11-26",
-    "embed": "https://lunar.citrus3.com:2020/AudioPlayer/panjabgermany?mount=/stream",
-    "embedFrom": "The player frame on panjabradio.co.uk/listen-live (framing allowed: no X-Frame-Options or frame-ancestors), 2026-11-26"
+    "stream": "https://lunar.citrus3.com:2020/stream/panjabgermany",
+    "streamFrom": "Published by panjabradio.co.uk (the mount of its own Citrus3 player), 2026-12-01; 6 s played with ffmpeg"
   },
   {
     "id": "other-gurbani-kirtan-247",
@@ -897,8 +897,8 @@
     "license": "owner to ask",
     "checked": "HTTP 200",
     "checkedOn": "2026-11-26",
-    "embed": "https://tunein.com/embed/player/s239511/",
-    "embedFrom": "The player frame on gurbanikirtan247.com/radio-player/website-player.php (framing allowed), 2026-11-26"
+    "stream": "https://gurbanikirtan.radioca.st/start.mp3",
+    "streamFrom": "Published by gurbanikirtan247.com (its own website player is TuneIn embed s239511, and TuneIn's public tune listing for s239511 names this direct stream), 2026-12-01; 6 s played with ffmpeg"
   },
   {
     "id": "other-amrit-bani",

@@ -1,0 +1,66 @@
+import React, { useCallback, useEffect, useState } from 'react';
+import { ScrollView, Text, View } from 'react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { Ionicons } from '@expo/vector-icons';
+import { Card, P, Pill, type, useTheme } from '@/ui';
+import { useContent } from '@/content';
+import { isLang, LANGS, REVIEW_TEXT, type Lang } from './logic';
+
+// Is this section shown, and is it still waiting for review? (The server sends "review" only to the preview build.)
+export function useSection(flag: string) {
+  const { content, on } = useContent();
+  return { shown: on(flag), review: content.config['feat_' + flag] === 'review' };
+}
+
+// The note at the top of a section while it waits for the owner's review.
+export function ReviewNote() {
+  const t = useTheme();
+  return (
+    <Card tone="sand" accessibilityLabel={`${REVIEW_TEXT.title}. ${REVIEW_TEXT.body}`}>
+      <View style={{ flexDirection: 'row', gap: 10, alignItems: 'flex-start' }}>
+        <Ionicons name="hourglass-outline" size={20} color={t.icon} />
+        <View style={{ flex: 1 }}>
+          <Text style={[type.label, { color: t.ink }]}>{REVIEW_TEXT.title}</Text>
+          <Text style={[type.small, { color: t.sub, marginTop: 2 }]}>{REVIEW_TEXT.body}</Text>
+        </View>
+      </View>
+    </Card>
+  );
+}
+
+// A whole screen behind its switch: off says so; in review it shows the note first.
+export function ReviewGate({ flag, name, children }: { flag: string; name: string; children: React.ReactNode }) {
+  const { shown, review } = useSection(flag);
+  if (!shown) return <P muted>{`${name} is not switched on in this version of the app.`}</P>;
+  return <>{review ? <ReviewNote /> : null}{children}</>;
+}
+
+// English / ਪੰਜਾਬੀ / हिंदी, remembered per section.
+export function useLang(key: string): [Lang, (l: Lang) => void] {
+  const k = 'sangat-saathi:lang:' + key;
+  const [lang, setLang] = useState<Lang>('en');
+  useEffect(() => { AsyncStorage.getItem(k).then((v) => { if (isLang(v)) setLang(v); }).catch(() => {}); }, [k]);
+  const set = useCallback((l: Lang) => { setLang(l); AsyncStorage.setItem(k, l).catch(() => {}); }, [k]);
+  return [lang, set];
+}
+export function LangPills({ lang, onChange, langs, onNavy }: { lang: Lang; onChange: (l: Lang) => void; langs?: Lang[]; onNavy?: boolean }) {
+  const shown = LANGS.filter((l) => !langs || langs.includes(l.key));
+  if (shown.length < 2) return null;
+  return (
+    <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingVertical: onNavy ? 0 : 4 }}>
+      {shown.map((l) => <Pill key={l.key} label={l.label} active={lang === l.key} onPress={() => onChange(l.key)} accessibilityLabel={`Read in ${l.a11y}`} />)}
+    </ScrollView>
+  );
+}
+
+// Where the facts were checked: shown under every page of these sections.
+export function Sources({ list }: { list: string[] }) {
+  const t = useTheme();
+  if (!list.length) return null;
+  return (
+    <View style={{ marginTop: 12 }}>
+      <Text style={[type.overline, { color: t.sub }]}>SOURCES</Text>
+      {list.map((s, i) => <Text key={i} selectable style={[type.small, { color: t.sub, marginTop: 4 }]}>{s}</Text>)}
+    </View>
+  );
+}

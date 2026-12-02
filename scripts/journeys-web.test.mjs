@@ -1,0 +1,539 @@
+#!/usr/bin/env node
+// User journeys through the screens that were only smoke-tested before (brief 3 and 14; owner request C-1, 30 Nov 2026),
+// in home-screen order, in the web build at phone size (360x740), each ending with a check that the screen does not
+// scroll sideways. Every journey taps, types and reads what a person would, then checks the result, including what is
+// kept after a reload.
+//
+//   npm run test:journeys-web
+//
+// It starts this branch's backend on a free port (never 4000) with a fresh data folder in the OS temp folder (the
+// seeds), or with a COPY of real data: JOURNEY_DATA=<folder> (the folder is copied first, never written). Gurbani text
+// comes from the live BaniDB API, so it needs the internet. Reuses the smoke test's Playwright, Chromium and web build
+// (PLAYER_SKIP_BUILD=1 / LINKS_SKIP_BUILD=1 reuse <os temp>/sangat-saathi-smoke/web-player as it is).
+import { execFileSync, spawn } from 'node:child_process';
+import { createServer } from 'node:http';
+import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import { tmpdir } from 'node:os';
+import { dirname, extname, join, resolve, sep } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const WORK = resolve(process.env.SMOKE_DIR || join(tmpdir(), 'sangat-saathi-smoke'));
+const WEB = join(WORK, 'web-player');
+const API = 'http://api.test';
+const isWin = process.platform === 'win32';
+if (WORK === ROOT || WORK.startsWith(ROOT + sep)) { console.error('SMOKE_DIR must be outside the repo'); process.exit(1); }
+
+const quote = (a) => (/^[\w@./:=-]+$/.test(a) ? a : `"${a.replace(/"/g, '\\"')}"`);
+function build() {
+  if ((process.env.LINKS_SKIP_BUILD === '1' || process.env.PLAYER_SKIP_BUILD === '1') && existsSync(join(WEB, 'index.html'))) return;
+  console.log(`Building the web app into ${WEB}`);
+  const env = { ...process.env, EXPO_PUBLIC_API_URL: API };
+  const args = ['expo', 'export', '--platform', 'web', '--output-dir', WEB, '--clear'];
+  if (isWin) execFileSync(['npx', ...args].map(quote).join(' '), { stdio: 'inherit', shell: true, cwd: ROOT, env });
+  else execFileSync('npx', args, { stdio: 'inherit', cwd: ROOT, env });
+}
+async function playwright() {
+  const req = createRequire(join(WORK, 'tools', 'package.json'));
+  process.env.PLAYWRIGHT_BROWSERS_PATH = join(WORK, 'browsers');
+  try { req.resolve('playwright'); } catch { console.error('Playwright is missing: run npm run test:smoke once first.'); process.exit(1); }
+  const m = await import(pathToFileURL(req.resolve('playwright')).href);
+  return m.chromium ? m : m.default;
+}
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.ttf': 'font/ttf', '.ico': 'image/x-icon', '.svg': 'image/svg+xml', '.wav': 'audio/wav', '.mp3': 'audio/mpeg' };
+function serveWeb() {
+  const server = createServer((req, res) => {
+    const p = decodeURIComponent((req.url || '/').split('?')[0]);
+    let f = join(WEB, p);
+    if (!f.startsWith(WEB) || !existsSync(f) || statSync(f).isDirectory()) f = existsSync(join(WEB, p + '.html')) ? join(WEB, p + '.html') : join(WEB, 'index.html');
+    res.writeHead(200, { 'Content-Type': TYPES[extname(f)] || 'application/octet-stream' });
+    res.end(readFileSync(f));
+  });
+  return new Promise((ok) => server.listen(0, '127.0.0.1', () => ok(server)));
+}
+async function freePort() {
+  const s = createServer();
+  await new Promise((ok) => s.listen(0, '127.0.0.1', ok));
+  const p = s.address().port;
+  await new Promise((ok) => s.close(ok));
+  return p;
+}
+async function startBackend(dataDir) {
+  const port = await freePort();
+  if (port === 4000) throw new Error('refusing port 4000');
+  const child = spawn(process.execPath, ['server.js'], { cwd: join(ROOT, 'backend'), env: { ...process.env, DATA_DIR: dataDir, PORT: String(port), HUKAMNAMA_SCHEDULER: 'off', ADMIN_PASSWORD: 'journeys-' + Math.random().toString(36).slice(2) }, stdio: ['ignore', 'ignore', 'pipe'] });
+  let err = '';
+  child.stderr.on('data', (d) => { err += d; });
+  const url = `http://127.0.0.1:${port}`;
+  for (let i = 0; i < 60; i++) {
+    try { const r = await fetch(url + '/api/content'); if (r.ok) return { url, child }; } catch {}
+    await new Promise((ok) => setTimeout(ok, 250));
+  }
+  child.kill();
+  throw new Error('backend did not start: ' + err.slice(0, 300));
+}
+
+let failures = 0, passed = 0;
+let onFail = async () => {};
+const failed = [];
+async function check(name, fn) {
+  try { await fn(); passed++; console.log(`ok  : ${name}`); }
+  catch (e) {
+    failures++; failed.push(name);
+    await onFail(name).catch(() => {});
+    const lines = String(e && e.message || e).split('\n');
+    const where = lines.find((l) => /waiting for|locator\(/.test(l)) || '';
+    console.log(`FAIL: ${name}\n        ${lines[0].slice(0, 400)}${where && where !== lines[0] ? `\n        ${where.trim().slice(0, 300)}` : ''}`);
+  }
+}
+const assert = (c, m) => { if (!c) throw new Error(m); };
+
+async function main() {
+  build();
+  const { chromium } = await playwright();
+  const data = mkdtempSync(join(tmpdir(), 'ss-journeys-'));
+  if (process.env.JOURNEY_DATA) {
+    cpSync(process.env.JOURNEY_DATA, data, { recursive: true, filter: (f) => !/[\\/](\.secret|accounts\.json|account-sessions\.json)$/.test(f) });
+    console.log(`Using a copy of ${process.env.JOURNEY_DATA}`);
+  }
+  if (!process.env.JOURNEY_DATA) {
+    // Fresh data: every feature switch on, as in the owner's dashboard, so each screen is reachable from Home and More.
+    const src = readFileSync(join(ROOT, 'src', 'content.tsx'), 'utf8');
+    const flags = [...new Set([...src.matchAll(/\b(feat_[a-z_]+)\b/g)].map((m) => m[1]))];
+    writeFileSync(join(data, 'config.json'), JSON.stringify(Object.fromEntries(flags.map((f) => [f, 'on'])), null, 2));
+  }
+  if (process.env.JOURNEY_DATA) {
+    // What the owner runs after this branch is merged (backend/calendar.js removes the first release's placeholders).
+    console.log(execFileSync(process.execPath, [join(ROOT, 'backend', 'scripts', 'seed-calendar.js')], { env: { ...process.env, DATA_DIR: data }, encoding: 'utf8' }).trim());
+  }
+  const backend = await startBackend(data);
+  const web = await serveWeb();
+  const origin = `http://127.0.0.1:${web.address().port}`;
+  const browser = await chromium.launch({ headless: true });
+  const context = await browser.newContext({ viewport: { width: 360, height: 740 }, serviceWorkers: 'block' });
+  const errors = [];
+  await context.route('**/*', async (r) => {
+    const u = r.request().url();
+    if (!u.startsWith(API)) return r.continue();
+    try {
+      const m = r.request().method();
+      const res = await fetch(backend.url + u.slice(API.length), { method: m, headers: { 'content-type': r.request().headers()['content-type'] || 'application/json' }, body: m === 'GET' || m === 'HEAD' ? undefined : r.request().postDataBuffer() });
+      return r.fulfill({ status: res.status, body: Buffer.from(await res.arrayBuffer()), headers: { 'Content-Type': res.headers.get('content-type') || 'application/json', 'Access-Control-Allow-Origin': '*' } });
+    } catch { return r.abort(); }
+  });
+  const page = await context.newPage();
+  // SHOT_DIR=<folder>: a screenshot of the screen as it was when a journey failed.
+  if (process.env.SHOT_DIR) onFail = (name) => page.screenshot({ path: join(process.env.SHOT_DIR, `journey-fail-${failures}.png`) });
+  page.on('pageerror', (e) => errors.push(`${page.url()}: ${e.message.slice(0, 200)}`));
+  const go = (p) => page.goto(origin + p, { waitUntil: 'networkidle', timeout: 45000 });
+  const btn = (name) => page.getByRole('button', { name }).first();
+  const text = (t) => page.getByText(t).first();
+  const body = async () => (await page.evaluate(() => document.body.innerText)).replace(/\s+/g, ' ');
+  // Nothing reaches past the right edge of the screen. The page itself never scrolls sideways in RN web (each screen
+  // clips), so this looks at every visible element: one that ends past 360 px counts unless it sits in a row made to
+  // scroll sideways (overflow-x auto/scroll) or is the harmonium keyboard (wider than the screen by design).
+  const fits = async (label) => {
+    const out = await page.evaluate((vw) => [...document.querySelectorAll('body *')].filter((e) => {
+      const r = e.getBoundingClientRect();
+      if (r.width === 0 || r.height === 0 || r.right <= vw + 1 || r.left >= vw) return false;
+      const cs = getComputedStyle(e);
+      if (cs.visibility === 'hidden' || cs.opacity === '0') return false;
+      for (let a = e; a && a !== document.body; a = a.parentElement) {
+        // The harmonium keyboard (and its sideways box) is wider than the screen by design, moved by its strip.
+        if (/^Harmonium keyboard/.test(a.getAttribute('aria-label') || '') || a.querySelector('[aria-label^="Harmonium keyboard"]')) return false;
+        const s = getComputedStyle(a);
+        if (a !== e && (s.overflowX === 'auto' || s.overflowX === 'scroll')) return false;
+      }
+      return true;
+    }).slice(0, 3).map((e) => `${e.tagName}[${(e.getAttribute('aria-label') || e.innerText || '').replace(/\s+/g, ' ').slice(0, 40)}] ends at ${Math.round(e.getBoundingClientRect().right)}`), 360);
+    assert(!out.length, `${label}: past the right edge at 360 px: ${out.join('; ')}`);
+  };
+  // The one-time "Respect while reading" note covers Gurbani screens until it is accepted.
+  const dismissRespect = async () => { const b = page.getByRole('button', { name: 'I understand' }).first(); try { await b.waitFor({ state: 'visible', timeout: 6000 }); await b.click(); await page.waitForTimeout(300); } catch {} };
+
+  try {
+    await check('Home: today\'s Hukamnama card opens the Hukamnama; the Simran card opens Simran; every Explore tile is a button', async () => {
+      await go('/');
+      for (const tile of ['Guru Granth Sahib', 'Sakhis', 'The Gurus', 'Sikh History', 'Calendar', 'Gurdwaras', 'Learn Gurmukhi', 'Baby names', 'Learn Punjabi', 'Learn Harmonium', 'Family tree']) assert(await btn(tile).count(), `no ${tile} tile`);
+      await fits('home');
+      // The edge check itself must catch a too-wide element inside a screen (C-1 review: the old one could not fail).
+      await page.evaluate(() => { const host = [...document.querySelectorAll('[role="button"]')].find((b) => /Sakhis/.test(b.getAttribute('aria-label') || b.innerText)).parentElement; const d = document.createElement('div'); d.id = 'too-wide'; d.textContent = 'too wide'; d.style.width = '900px'; d.style.minWidth = '900px'; d.style.flexShrink = '0'; host.appendChild(d); });
+      let caught = false;
+      try { await fits('self-test'); } catch { caught = true; }
+      await page.evaluate(() => document.getElementById('too-wide').remove());
+      assert(caught, 'the edge check did not catch a 900 px element');
+      await btn('Read now').click();
+      await page.waitForURL(/hukamnama/, { timeout: 10000 });
+      await go('/');
+      await btn(/^Simran today/).click();
+      await page.waitForURL(/\/simran/, { timeout: 10000 });
+    });
+
+    await check('Hukamnama: real Gurbani from BaniDB; A+ makes the text larger; English off hides the translation; Save puts it in Saved', async () => {
+      await go('/hukamnama');
+      await dismissRespect();
+      await page.waitForFunction(() => /[\u0A00-\u0A7F]{3}/.test(document.body.innerText), null, { timeout: 20000 });
+      const size = await btn(/^Larger text, now \d+/).getAttribute('aria-label');
+      const n = Number(/now (\d+)/.exec(size)[1]);
+      await btn(/^Larger text/).click();
+      await btn(new RegExp(`^Larger text, now ${n + 2}`)).waitFor({ timeout: 3000 });
+      await btn(/^Smaller text/).click();
+      const before = await body();
+      // BaniDB's English for this Hukamnama: lines of English words between the Gurmukhi lines.
+      const english = (before.split(/ANG \d+/)[1] || '').split(/[਀-੿]+/).filter((x) => /[a-z]{3,} [a-z]{3,} [a-z]{3,}/i.test(x)).length;
+      assert(english >= 3, `no English translation shown (${english} English lines)`);
+      await page.getByRole('switch', { name: /English/ }).or(page.getByRole('button', { name: /English/ })).first().click();
+      await page.waitForTimeout(500);
+      const after = await body();
+      assert(after.length < before.length - 200, 'English off did not hide the translation');
+      await page.getByRole('switch', { name: /English/ }).or(page.getByRole('button', { name: /English/ })).first().click();
+      await fits('hukamnama');
+      const save = page.getByRole('button', { name: /(^|\s)Save$/ }).last();
+      await save.click();
+      await go('/favorites');
+      const fav = await body();
+      assert(/Hukamnama|Ang \d+|ANG \d+/.test(fav), `Saved does not list it: ${fav.slice(0, 200)}`);
+    });
+
+    await check('Simran: taps count, Undo takes one off, Add 10, the count is kept after a reload, Reset today asks and clears', async () => {
+      await go('/simran');
+      const count = page.getByRole('button', { name: /^Count, \d+ of \d+/ }).first();
+      const n0 = Number(/Count, (\d+)/.exec(await count.getAttribute('aria-label'))[1]);
+      for (let i = 0; i < 3; i++) await count.click();
+      await page.getByRole('button', { name: new RegExp(`^Count, ${n0 + 3} of`) }).waitFor({ timeout: 3000 });
+      await btn('Undo last tap').click();
+      await btn('Add 10').click();
+      await page.getByRole('button', { name: new RegExp(`^Count, ${n0 + 12} of`) }).waitFor({ timeout: 3000 });
+      await page.waitForTimeout(800);
+      await page.reload({ waitUntil: 'networkidle' });
+      await page.getByRole('button', { name: new RegExp(`^Count, ${n0 + 12} of`) }).waitFor({ timeout: 5000 });
+      await btn('Goal 11').click();
+      await page.getByRole('button', { name: new RegExp(`^Count, ${n0 + 12} of 11`) }).waitFor({ timeout: 3000 });
+      await btn('Reset today').click();
+      const yes = page.getByRole('button', { name: /^(Reset|Yes|Clear)/ }).filter({ hasNotText: 'today' });
+      if (await yes.count()) await yes.last().click();
+      await page.getByRole('button', { name: /^Count, 0 of/ }).waitFor({ timeout: 3000 });
+      await fits('simran');
+    });
+
+    await check('Guru Granth Sahib: go to Ang 2, Next to Ang 3, Previous back to 2; the reader names the Ang', async () => {
+      await go('/sggs');
+      await dismissRespect();
+      const box = page.locator('input[aria-label^="Ang number"]').first();
+      await box.click();
+      await box.fill('2');
+      await btn('Open this Ang').click();
+      await dismissRespect();
+      await text(/ANG 2 OF 1430/i).waitFor({ timeout: 20000 });
+      await btn(/^Next Ang/).click();
+      await text(/ANG 3 OF 1430/i).waitFor({ timeout: 20000 });
+      await btn(/^Previous Ang/).click();
+      await text(/ANG 2 OF 1430/i).waitFor({ timeout: 20000 });
+      await page.waitForFunction(() => /[\u0A00-\u0A7F]{3}/.test(document.body.innerText), null, { timeout: 20000 });
+      await fits('sggs ang');
+      // The reader's own Ang box (header row with Previous, Next and search): Enter opens the Ang; a wrong number says why.
+      const top = page.locator('input[aria-label^="Ang number"]').first();
+      await top.click();
+      await top.fill('5');
+      await top.press('Enter');
+      await text(/ANG 5 OF 1430/i).waitFor({ timeout: 20000 });
+      for (const bad of ['0', '1431']) {
+        await top.fill(bad);
+        await top.press('Enter');
+        await page.waitForTimeout(300);
+        assert(/1430|1 to|between/i.test(await page.evaluate(() => [...document.querySelectorAll('[aria-live]')].map((e) => e.innerText).join(' '))), `no message for Ang ${bad}`);
+      }
+      // Previous, the box and Next do not cover one another at 360 px.
+      const boxes = await page.evaluate(() => ['Previous Ang', 'Ang number', 'Next Ang'].map((n) => { const e = [...document.querySelectorAll('[aria-label]')].find((x) => x.getAttribute('aria-label').startsWith(n)); const r = e.getBoundingClientRect(); return [r.left, r.right]; }));
+      assert(boxes[0][1] <= boxes[1][0] && boxes[1][1] <= boxes[2][0] && boxes[2][1] <= 360, `the Ang row overlaps: ${JSON.stringify(boxes)}`);
+    });
+
+    await check('Sikh History: the tile opens the list; a row opens the in-app viewer, not a new tab', async () => {
+      await go('/');
+      await btn('Sikh History').click();
+      await page.waitForURL(/\/history/, { timeout: 10000 });
+      const rows = page.getByRole('link', { name: /Opens/ }).or(page.getByRole('button', { name: /Opens/ }));
+      assert(await rows.count() >= 1, 'no rows');
+      const pages = context.pages().length;
+      await rows.first().click();
+      await page.waitForURL(/\/view\?/, { timeout: 10000 });
+      assert(context.pages().length === pages, 'a new tab opened');
+      await fits('history viewer');
+    });
+
+    await check('Sakhis: a Guru filter narrows the list; a story opens with its text; search finds a story by a word', async () => {
+      await go('/sakhis');
+      const all = await page.getByRole('button', { name: /min read$/ }).count();
+      await btn('Stories about Guru Nanak Dev Ji').click();
+      await page.waitForTimeout(300);
+      const some = await page.getByRole('button', { name: /min read$/ }).count();
+      assert(some > 0 && some < all, `filter: ${some} of ${all}`);
+      await page.getByRole('button', { name: /^The True Bargain/ }).click();
+      await page.waitForURL(/\/sakhi\//, { timeout: 10000 });
+      const story = await body();
+      assert(story.length > 600, 'the story has almost no text');
+      await fits('sakhi');
+      await go('/sakhis');
+      const s = page.getByPlaceholder(/Search stories/).or(page.getByRole('textbox', { name: /Search stories/ })).first();
+      await s.click();
+      await s.fill('langar');
+      await page.waitForTimeout(400);
+      const hits = await page.getByRole('button', { name: /min read$/ }).count();
+      assert(hits >= 1 && hits < all, `search "langar" shows ${hits} of ${all}`);
+    });
+
+    await check('The Gurus: a Guru opens a page with his life and dates', async () => {
+      await go('/gurus');
+      await page.getByRole('button', { name: /^1\. Guru Nanak Dev Ji/ }).click();
+      await page.waitForURL(/\/guru\//, { timeout: 10000 });
+      const t = await body();
+      assert(/1469/.test(t) && /Guru Nanak Dev Ji/.test(t) && t.length > 500, 'the Guru page is thin');
+      await fits('guru');
+    });
+
+    await check('Calendar: Next month shows December 2026 with its Shaheedi days; a category filter narrows the list; each day is listed once', async () => {
+      await go('/calendar');
+      // Written in November 2026: from December 2026 on, the calendar already opens on December (or later).
+      if (!(await text('December 2026').isVisible().catch(() => false))) await btn('Next month').click();
+      if (!(await text('December 2026').isVisible().catch(() => false))) await btn(/Previous month/).click();
+      await text('December 2026').waitFor({ timeout: 5000 });
+      assert(await page.getByRole('button', { name: /^Monday, December 21, .*Vade Sahibzade/ }).count(), 'no Vade Sahibzade on 21 December');
+      await btn('Gurpurab events').click();
+      await page.waitForTimeout(300);
+      const t = await body();
+      const cats = await page.getByRole('button').evaluateAll((els) => els.map((e) => e.getAttribute('aria-label') || '').map((l) => /, (Gurpurab|Shaheedi|Historical|Bhagat|Sangrand|Puranmashi|Masya|Panchami), \w{3}, /.exec(l)).filter(Boolean).map((m) => m[1]));
+      assert(cats.length > 0 && cats.every((c) => c === 'Gurpurab'), `after the Gurpurab filter the list has: ${[...new Set(cats)].join(', ') || 'nothing'}`);
+      assert(/Gurpurab/.test(t), 'the list does not say Gurpurab');
+      await btn('All events').click();
+      // No day twice under two names (the first release's placeholder rows; backend/calendar.js).
+      const labels = await page.getByRole('button', { name: /Chhote Sahibzade|Guru Gobind Singh Ji|Vaisakhi/ }).evaluateAll((els) => els.map((e) => e.getAttribute('aria-label')));
+      // List rows only ("... \u00b7 in N days"); the month grid's day cell names the same event once more.
+      const chhote = labels.filter((l) => /Chhote Sahibzade/.test(l) && /December 26 \u00b7 in/.test(l) && !/^Remind/.test(l));
+      assert(chhote.length === 1, `the Chhote Sahibzade are listed ${chhote.length} times: ${chhote.join(' | ')}`);
+      await fits('calendar');
+    });
+
+    await check('Gurdwaras: Search by city opens a text box; no map search is sent until the person searches', async () => {
+      const asked = [];
+      const watch = (r) => { if (/openstreetmap|overpass|nominatim/i.test(r.url())) asked.push(r.url()); };
+      page.on('request', watch);
+      await go('/gurdwaras');
+      await btn(/^Search by city/).click();
+      const box = page.getByRole('textbox').first();
+      await box.waitFor({ timeout: 5000 });
+      assert(await btn(/Find nearby/).count(), 'no Find nearby');
+      page.off('request', watch);
+      assert(!asked.length, `a map search was sent before the person searched: ${asked[0]}`);
+      await fits('gurdwaras');
+    });
+
+    await check('Learn Gurmukhi: a letter opens large with its sound; Practice asks a question and marks an answer', async () => {
+      await go('/gurmukhi');
+      const grid = await body();
+      await btn('kakka').click();
+      await page.waitForTimeout(400);
+      const t = await body();
+      assert(t !== grid && /kakka/i.test(t), 'tapping kakka changed nothing on the screen');
+      await page.keyboard.press('Escape').catch(() => {});
+      await go('/gurmukhi');
+      await btn(/^Practice: 10 questions/).click();
+      await page.waitForTimeout(500);
+      const q = await body();
+      assert(/1 of 10|Question 1|question 1/i.test(q), `no first question: ${q.slice(0, 200)}`);
+      const options = page.getByRole('button').filter({ hasText: /^[a-z]{3,}$/ }).filter({ hasNotText: /^(Letters|Practice|Search)$/ });
+      assert(await options.count() >= 2, 'no answer choices');
+      await options.first().click();
+      await page.waitForTimeout(400);
+      assert(/Right|Correct|Not quite|answer is|Next/i.test(await body()), 'no feedback after an answer');
+      await fits('gurmukhi practice');
+    });
+
+    await check('Baby names: search narrows the list; a name goes on the shortlist and is still there after a reload', async () => {
+      await go('/names');
+      const s = page.getByPlaceholder(/Search names/).or(page.getByRole('textbox', { name: /Search names/ })).first();
+      const allNames = await page.getByRole('button', { name: /^Add .* to shortlist$/ }).count();
+      await s.click();
+      await s.fill('Amandeep');
+      await page.waitForTimeout(500);
+      const found = await page.getByRole('button', { name: /^Add .* to shortlist$/ }).count();
+      assert(found >= 1 && found < allNames, `search shows ${found} of ${allNames} names`);
+      await btn('Add Amandeep to shortlist').click();
+      await page.reload({ waitUntil: 'networkidle' });
+      await btn(/My shortlist/).click();
+      await page.waitForTimeout(400);
+      assert(/Amandeep/.test(await body()), 'Amandeep is not on the shortlist after a reload');
+      await fits('names');
+    });
+
+    await check('Learn Punjabi: choosing who is learning opens the levels; Level 1 starts a round', async () => {
+      await go('/learn');
+      await page.getByRole('radio', { name: /^Adults/ }).click();
+      await page.waitForTimeout(500);
+      const lvl = page.getByRole('button', { name: /Level 1/ }).first();
+      await lvl.waitFor({ timeout: 5000 });
+      await lvl.click();
+      await page.waitForURL(/\/learn\/level/, { timeout: 10000 });
+      await page.waitForTimeout(500);
+      assert(/Level 1/.test(await body()) && await page.getByRole('button').count() >= 3, 'Level 1 has nothing to do');
+      await fits('learn level');
+    });
+
+    await check('Learn Harmonium: choosing who is learning opens the lessons; the instrument shows keys a person can press', async () => {
+      await go('/harmonium');
+      // The learner is shared with Learn Punjabi, so the question is asked only if it was not answered there.
+      const adults = page.getByRole('radio', { name: /^Adults/ });
+      if (await adults.count()) await adults.click();
+      else assert(!/Who is learning\?/.test(await body()), 'asked again who is learning');
+      await page.waitForTimeout(500);
+      await go('/harmonium/instrument');
+      await page.waitForTimeout(800);
+      const upright = page.getByRole('button', { name: /^Play upright anyway/ });
+      if (await upright.count()) await upright.first().click();
+      // The keys are one multi-touch area (each key is its own button only with a screen reader on): press the middle
+      // of it and check that a key shows pressed while held.
+      const kb = page.getByLabel(/^Harmonium keyboard, three octaves/).first();
+      await kb.waitFor({ timeout: 5000 });
+      const box = await kb.boundingBox();
+      assert(box && box.height >= 44, 'keyboard too small');
+      // The keyboard is wider than the screen and scrolled to the middle octave: press inside the visible part.
+      const clip = { x: 0, y: box.y, width: 360, height: box.height };
+      const shot0 = await page.screenshot({ clip });
+      await page.mouse.move(60, box.y + box.height * 0.85);
+      await page.mouse.down();
+      await page.waitForTimeout(250);
+      const shot1 = await page.screenshot({ clip });
+      await page.mouse.up();
+      assert(!shot0.equals(shot1), 'pressing a key changed nothing on screen');
+      await fits('harmonium instrument');
+    });
+
+    await check('Family tree: start a tree, add a person by name, the person is there after a reload', async () => {
+      await go('/familytree');
+      await btn('Start a new tree').click();
+      await page.waitForTimeout(500);
+      await page.getByLabel('Name of the tree').fill('Journey Test Family');
+      await page.getByLabel('Name in English').first().fill('Journey Grandfather');
+      await page.getByRole('radio', { name: 'Man', exact: true }).first().click();
+      await btn('Create tree').click();
+      await page.waitForTimeout(800);
+      const t = await body();
+      assert(/Journey Test Family/.test(t), `the new tree is not shown: ${t.slice(0, 200)}`);
+      await page.reload({ waitUntil: 'networkidle' });
+      await page.waitForTimeout(500);
+      const kept = await body();
+      assert(/Journey Test Family/.test(kept), 'the tree is gone after a reload');
+      const open = page.getByRole('button', { name: /Journey Test Family/ }).first();
+      if (await open.count()) { await open.click(); await page.waitForTimeout(800); }
+      assert(/Journey Grandfather/.test(await body()), 'the first person is not in the tree');
+      await fits('familytree');
+    });
+
+    await check('Nitnem: Morning shows the morning banis only; Japji Sahib opens with Gurbani; the Listen box does not deny the recordings below', async () => {
+      await go('/nitnem');
+      await btn('Morning').click();
+      await page.waitForTimeout(300);
+      assert(!(await page.getByRole('button', { name: /Rehras Sahib, Evening/ }).count()), 'Morning still lists Rehras Sahib');
+      await page.getByRole('button', { name: /^Japji Sahib, Morning/ }).click();
+      await page.waitForURL(/\/bani\//, { timeout: 10000 });
+      await dismissRespect();
+      await page.waitForFunction(() => /[\u0A00-\u0A7F]{3}/.test(document.body.innerText), null, { timeout: 20000 });
+      const t = await body();
+      // The official-recording note (src/paath/logic.ts noAudio) says "official", in any of its three languages, and
+      // never the old "no recording for this bani" line.
+      assert(!/No recording for this bani yet|\u0A07\u0A38 \u0A2C\u0A3E\u0A23\u0A40 \u0A32\u0A08 \u0A05\u0A1C\u0A47/.test(t), 'the old "no recording for this bani" line is shown');
+      const listen = /\u0A2A\u0A3E\u0A20 \u0A38\u0A41\u0A23\u0A4B|Listen to the paath/.test(t);
+      if (listen) assert(/\u0A05\u0A27\u0A3F\u0A15\u0A3E\u0A30\u0A24|official|\u0906\u0927\u093F\u0915\u093E\u0930\u093F\u0915/i.test(t), 'the Listen box does not say "official"');
+      await fits('bani');
+    });
+
+    await check('More: every row opens a screen that is not blank', async () => {
+      await go('/more');
+      const names = await page.getByRole('button').evaluateAll((els) => els.map((e) => (e.getAttribute('aria-label') || e.innerText || '').trim()).filter(Boolean));
+      const rows = names.filter((n) => !/^(Search|Send feedback|Home|Nitnem|Listen|Simran|More)$/.test(n)).slice(0, 40);
+      assert(rows.length >= 20, `only ${rows.length} rows`);
+      const blank = [];
+      for (const n of rows) {
+        await go('/more');
+        await page.getByRole('button', { name: n, exact: true }).first().click();
+        await page.waitForTimeout(1200);
+        const u = page.url();
+        const t = await body();
+        if (t.trim().length < 30 || u === origin + '/more') blank.push(`${n} (${u.replace(origin, '')})`);
+      }
+      assert(!blank.length, `blank or did not open: ${blank.join(', ')}`);
+    });
+
+    await check('Settings: dark mode is kept after a reload', async () => {
+      await go('/settings');
+      // The screen's own background (the largest element's colour), before and after.
+      const bg = () => page.evaluate(() => { const all = [...document.querySelectorAll('body *')].filter((e) => { const c = getComputedStyle(e).backgroundColor; return c && c !== 'rgba(0, 0, 0, 0)'; }); const big = all.sort((a, b) => b.getBoundingClientRect().width * b.getBoundingClientRect().height - a.getBoundingClientRect().width * a.getBoundingClientRect().height)[0]; return big ? getComputedStyle(big).backgroundColor : ''; });
+      const bg0 = await bg();
+      const dark = page.getByRole('button', { name: /^Dark/ }).or(page.getByRole('radio', { name: /^Dark/ })).or(page.getByRole('switch', { name: /Dark/ })).first();
+      await dark.click();
+      await page.waitForTimeout(500);
+      const bg1 = await bg();
+      assert(bg1 !== bg0, `Dark changed nothing (${bg0})`);
+      await page.reload({ waitUntil: 'networkidle' });
+      await page.waitForTimeout(500);
+      const bg2 = await bg();
+      assert(bg1 === bg2, `theme changed after a reload: ${bg1} -> ${bg2}`);
+      await fits('settings');
+      // Back to how it was, for the checks after this one.
+      const back = page.getByRole('radio', { name: /^(Light|System|Automatic|Match)/ }).or(page.getByRole('button', { name: /^(Light|System|Automatic|Match)/ })).or(page.getByRole('switch', { name: /Dark/ })).first();
+      await back.click();
+      await page.waitForTimeout(300);
+      assert(await bg() === bg0, 'could not switch Dark off again');
+    });
+
+    await check('Settings: Reset reading progress asks first, then says it is done (web: the browser\'s own boxes)', async () => {
+      await go('/sggs?ang=9');
+      await dismissRespect();
+      await text(/ANG 9 OF 1430/i).waitFor({ timeout: 20000 });
+      await go('/settings');
+      const seen = [];
+      const onDialog = (d) => { seen.push(`${d.type()}: ${d.message().split('\n')[0]}`); d.accept(); };
+      page.on('dialog', onDialog);
+      await page.getByRole('button', { name: /Reset reading progress/ }).first().click();
+      await page.waitForTimeout(1500);
+      page.off('dialog', onDialog);
+      assert(seen.length === 2 && /confirm: Reset reading progress\?/.test(seen[0]) && /alert: Reading progress reset/.test(seen[1]), `boxes shown: ${seen.join(' | ') || 'none'}`);
+      await go('/sggs');
+      assert(!/Continue from Ang 9/.test(await body()), 'still offers to continue from Ang 9');
+    });
+
+    await check('Calendar: Remind me on the web says reminders need the phone app (no phone settings steps)', async () => {
+      await go('/calendar');
+      await page.getByRole('button', { name: /^Remind me the day before/ }).first().click().catch(async () => { await page.getByRole('switch', { name: /^Remind me/ }).first().click(); });
+      await page.waitForTimeout(1500);
+      const t = await body();
+      assert(!/tap Apps|tap Notifications/.test(t), 'shows phone settings steps on the web');
+      assert(/phone/.test(t) && /web page cannot send reminders/.test(t), 'no message about the phone app');
+    });
+
+    await check('Search: typing a bani name finds it and opens it', async () => {
+      await go('/search');
+      const s = page.getByRole('textbox').first();
+      await s.click();
+      await s.fill('Japji');
+      await page.waitForTimeout(800);
+      const hit = page.getByRole('button', { name: /Japji/ }).first();
+      await hit.waitFor({ timeout: 10000 });
+      await hit.click();
+      await page.waitForTimeout(800);
+      assert(!/\/search/.test(page.url()), 'the result did not open');
+    });
+
+    await check('No uncaught page errors during the journeys', async () => {
+      assert(!errors.length, errors.slice(0, 5).join(' | '));
+    });
+  } finally {
+    await browser.close();
+    web.close();
+    backend.child.kill();
+    try { rmSync(data, { recursive: true, force: true }); } catch {}
+  }
+  console.log(`\n${passed} passed, ${failures} failed${failed.length ? `: ${failed.join('; ')}` : ''}`);
+  if (failures) process.exit(1);
+}
+main().catch((e) => { console.error(e); process.exit(1); });

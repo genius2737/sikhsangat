@@ -16,6 +16,9 @@
   if (typeof module === 'object' && module.exports) module.exports = factory();
   else root.AdminPlay = factory();
 }(typeof self !== 'undefined' ? self : this, function () {
+  // The one media resolver (backend/mediaresolve.js; owner v5, part 1.2): Node requires it, the dashboard has it inlined
+  // just before this file (window.MediaResolve).
+  const MR = typeof require === 'function' ? require('./mediaresolve') : self.MediaResolve;
   // Same rule as isDirectAudio in src/vyakhya/logic.ts.
   const isDirectAudio = (url) => /^https:\/\/[^\s]+\.(mp3|m4a|aac|ogg|opus|wav)(\?[^\s]*)?$/i.test(String(url || ''));
   // Same rule as isPlayableUrl in src/listen/logic.ts (Radio stations and Kirtan library).
@@ -25,7 +28,7 @@
   // Amritvela Trust: copies of CHANNEL_ID, CHANNEL_URL, LIVE_EMBED_URL and UPLOADS_EMBED_URL in src/amritvela/logic.ts
   // (npm run test:admin-play checks they match). autoplay=0: nothing plays until YouTube's own play button is pressed.
   const CHANNEL_ID = 'UCsWEj3uf31iAF_STEvO3A2A';
-  const EMBED = 'https://www.youtube.com/embed';
+  const EMBED = 'https://www.youtube-nocookie.com/embed';
   const COMMON = 'autoplay=0&playsinline=1&rel=0&enablejsapi=1';
   const AMRITVELA = {
     channelUrl: 'https://www.youtube.com/@amritvelatrustlive',
@@ -57,9 +60,12 @@
   const s = (v) => (v == null ? '' : String(v)).trim();
   // A YouTube video link (watch?v=, youtu.be/, /live/, /embed/) -> YouTube's official embed, or '' for anything else.
   // Same rule as youtubeId in src/paath/logic.ts.
+  // The address is decided by the resolver, so it is always the allowed youtube-nocookie.com embed.
   function youtubeEmbed(url) {
     const m = /^https:\/\/(?:www\.|m\.)?(?:youtube\.com\/(?:watch\?(?:[^#\s]*&)?v=|live\/|embed\/)|youtu\.be\/)([A-Za-z0-9_-]{11})(?:[?&#][^\s]*)?$/.exec(s(url));
-    return m ? `${EMBED}/${m[1]}?${COMMON}` : '';
+    if (!m) return '';
+    const r = MR.resolveMedia(url);
+    return r.kind === 'official-embed' && r.provider === 'YouTube' ? r.url : '';
   }
   // {ang} and {ang4} in a written vyakhya link become the row's first Ang (as the app does for one Ang).
   const fillAng = (url, ang) => {
@@ -108,8 +114,13 @@
         // Official links (backend/officiallinks.js): an official https stream the source's page publishes plays in the
         // bar; every other row opens the source's own page in a new tab, as the app does (Opens official site).
         const base = { title: s(r.title), by: [s(r.group), s(r.site)].filter(Boolean).join(' · '), credit: s(r.credit) };
+        const st = viaStream(s(r.url), base);
+        if (st) return st;
+        // An allowed official player (YouTube, SoundCloud, Spotify, Apple Music) plays in the bar, as the app plays it.
+        const res = MR.resolveMedia(s(r.url));
+        if (res.kind === 'official-embed') return out('embed', { ...base, embed: res.url, open: s(r.url), note: NOTE.embed });
         // page: the button says Open (an official page, not a player), as the owner reads it in the History list.
-        return viaStream(s(r.url), base) || official(s(r.url), { ...base, page: true });
+        return official(s(r.url), { ...base, page: true });
       }
       case 'vyakhya': {
         const url = s(r.url), base = { title: s(r.title), by: [s(r.speaker), s(r.source)].filter(Boolean).join(' · '), credit: s(r.source) };
@@ -157,12 +168,13 @@
   // in a new tab) or 'none' (no usable link: what the "No audio link" filter finds).
   const playWhere = (info) => (playable(info) ? 'bar' : info && info.mode === 'link' ? 'official' : 'none');
   // The row's Play button, right beside Preview. A row with nothing to play gets no button. A row that can only open the
-  // source's own page says so on the button: it opens that official player in a new tab.
+  // source's own page says so on the button: it shows that official page in the dashboard's own viewer (never a new
+  // tab: owner, 30 Nov 2026). `newTab` keeps its old name: it marks a row that only opens a page.
   function playButton(info) {
     const title = (info && info.title) || '';
     if (!info || info.mode === 'none') return { show: false, newTab: false, label: '', aria: '' };
-    if (info.mode === 'link' && info.page) return { show: true, newTab: true, label: 'Open (official page, new tab)', aria: `Open ${title}: opens the official page in a new tab` };
-    if (info.mode === 'link') return { show: true, newTab: true, label: 'Play (official player, new tab)', aria: `Play ${title}: opens the official player in a new tab` };
+    if (info.mode === 'link' && info.page) return { show: true, newTab: true, label: 'Open (official page, shown here)', aria: `Open ${title}: shows the official page inside the dashboard` };
+    if (info.mode === 'link') return { show: true, newTab: true, label: 'Play (official player, shown here)', aria: `Play ${title}: shows the official player inside the dashboard` };
     return { show: true, newTab: false, label: 'Play', aria: `Play ${title}` };
   }
   const hasPlay = (info) => playButton(info).show;
@@ -180,13 +192,13 @@
     { id: '_search', label: 'Search results', kind: 'search' },
   ];
   const PLAY_HOW = {
-    radio: 'Streams live in the player bar from the official stream address the station\'s page publishes. A row with none opens its official player in a new tab, as the app does.',
-    kirtan: 'Streams in the player bar. Rows set to open the official page open that official player in a new tab.',
+    radio: 'Streams live in the player bar from the official stream address the station\'s page publishes. A row with none shows its official page inside the dashboard; the app does not list it.',
+    kirtan: 'Streams in the player bar. Rows set to open the official page show it inside the dashboard.',
     library: 'Streams the track from its own SikhLive.com link in the player bar, with kirtan lines lit when graded A or B.',
     'kirtan-library': 'Library tracks stream in the player bar; Kirtan library rows play by their own rule.',
     amritvela: "YouTube's official player, shown in the player bar.",
-    bani_audio: "The official audio address the track's page publishes, or a direct audio file, streams in the player bar; a YouTube video shows in YouTube's own player in the bar; any other page opens in a new tab.",
-    vyakhya: 'A direct audio file streams in the player bar; a page link or written vyakhya opens the source in a new tab.',
+    bani_audio: "The official audio address the track's page publishes, or a direct audio file, streams in the player bar; a YouTube video shows in YouTube's own player in the bar; any other page shows inside the dashboard.",
+    vyakhya: 'A direct audio file streams in the player bar; a page link or written vyakhya shows the source inside the dashboard.',
     harmonium: "The app's own harmonium sound, made in the browser from the notation: no sound file.",
     tv: "The TV app's affirmation flashes in the player bar, with its limits and a warning before the first run.",
     search: 'Each result plays by the rule of its own list.',

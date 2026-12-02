@@ -19,7 +19,10 @@ export type LibraryTrack = {
   // Who sang or read it ('' when not known), its optional Gurmukhi spelling, where the name came from, and whose bani
   // it is (single Shabads only, set by the app owner; '' otherwise).
   artistGurmukhi: string; artistSource: string; author: string;
+  // Karaoke the server has for it (by the rules of /track/:id/lines and /words): kirtan line timing, word timing, none.
+  karaoke: Karaoke;
 };
+export type Karaoke = '' | 'lines' | 'words';
 export type TrackPage = { total: number; offset: number; tracks: LibraryTrack[] };
 
 const str = (v: unknown) => (typeof v === 'string' ? v.trim() : v == null ? '' : String(v).trim());
@@ -49,6 +52,7 @@ export function parseTrack(t: any): LibraryTrack | null {
     id, title, url, artist: str(t.artist), artistId: str(t.artistId), album: str(t.album), heading: str(t.heading),
     page: isHttps(page) ? page : '', credit: str(t.credit) || DEFAULT_CREDIT, license: str(t.license),
     artistGurmukhi: str(t.artist) ? str(t.artistGurmukhi) : '', artistSource: str(t.artistSource), author: str(t.author),
+    karaoke: t.karaoke === 'lines' || t.karaoke === 'words' ? t.karaoke : '',
   };
 }
 
@@ -102,6 +106,10 @@ export const toListenItem = (t: LibraryTrack, localUri?: string | null): ListenI
   ...(t.artistGurmukhi ? { artistGurmukhi: t.artistGurmukhi } : {}), ...(t.author ? { author: t.author } : {}),
 });
 
+// The Sing karaoke button on a Library track, and what it opens: only shown when the server has timings for it, and it
+// says which kind, so line timing never reads as word-by-word karaoke.
+export const KARAOKE_SCREEN = '/library/karaoke';
+export const karaokeDetail = (k: Karaoke) => (k === 'lines' ? 'lines light up as they are sung' : k === 'words' ? 'words light up as they are read' : '');
 export const albumLabel = (name: string) => name || 'Singles';
 export const plural = (n: number, one: string, many = one + 's') => `${n.toLocaleString()} ${n === 1 ? one : many}`;
 export const artistDetail = (a: LibraryArtist) => `${plural(a.count, 'track')}${a.albums > 1 ? ` - ${plural(a.albums, 'album')}` : ''}`;
@@ -118,9 +126,12 @@ export function parseSavedTracks(raw: string | null): SavedTrack[] {
   try {
     const v = raw ? JSON.parse(raw) : [];
     return list(v)
-      .map((s) => {
+      .map((s): SavedTrack | null => {
         const t = parseTrack(s), file = localUri(s.file), words = localUri(s.words);
-        return t && file ? { ...t, file, savedAt: num(s.savedAt), words, bani: words ? baniNum(s.bani) : null } : null;
+        // A saved copy offers Sing karaoke only with its own saved word timings: kirtan lines are not kept on the
+        // phone, so offline they could not be shown (review finding 10, 2026-11-29).
+        const karaoke: Karaoke = words ? 'words' : '';
+        return t && file ? { ...t, karaoke, file, savedAt: num(s.savedAt), words, bani: words ? baniNum(s.bani) : null } : null;
       })
       .filter((x): x is SavedTrack => !!x);
   } catch {

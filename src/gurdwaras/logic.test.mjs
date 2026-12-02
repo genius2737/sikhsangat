@@ -2,7 +2,7 @@
 // Add --live to also query the real Overpass and Nominatim servers (Southall, London).
 import assert from 'node:assert/strict';
 import {
-  FinderError, LOCATION_NOTICE, OVERPASS, _resetGeocoder, addressOf, directionsUrls, distanceKm, errorText, findGurdwaras, formatKm,
+  FinderError, LOCATION_NOTICE, OVERPASS, _resetGeocoder, addressOf, osmUrl, distanceKm, errorText, findGurdwaras, formatKm,
   geocodeCity, overpassQuery, parseOverpass, savedLabel, shareText, toSaved,
 } from './logic.ts';
 
@@ -106,9 +106,7 @@ await test('geocoder: caches and spaces requests', async () => {
 });
 await test('directions and share links', () => {
   const p = parseOverpass(sample, southall)[0];
-  assert.ok(directionsUrls(p, 'android')[0].startsWith(`geo:${p.lat},${p.lon}?q=${p.lat},${p.lon}(Sri%20Guru`));
-  assert.ok(directionsUrls(p, 'ios')[0].startsWith(`https://maps.apple.com/?daddr=${p.lat},${p.lon}`));
-  assert.ok(directionsUrls(p, 'web')[0].startsWith('https://www.openstreetmap.org/'));
+  assert.ok(osmUrl(p).startsWith(`https://www.openstreetmap.org/?mlat=${p.lat}&mlon=${p.lon}`), 'the Map button shows this point in the in-app map');
   const s = shareText(p);
   assert.ok(s.includes('Sri Guru Singh Sabha') && s.includes('Park Avenue') && s.includes('OpenStreetMap contributors'));
   assert.ok(!s.includes('51.5111'));

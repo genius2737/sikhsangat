@@ -6,7 +6,7 @@
 //   - Read the written vyakhya: a small link to the source's own page for this Ang. Its text is never shown here.
 // Every item names its speaker and source. Nothing plays until a button is pressed.
 import React, { useMemo, useState } from 'react';
-import { Linking, Pressable, ScrollView, Text, View } from 'react-native';
+import { Pressable, ScrollView, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { MIN_TOUCH, Pill, Row, type, useTheme } from '@/ui';
@@ -21,6 +21,7 @@ import {
   type Topic, type VyakhyaItem,
 } from './logic';
 import { useVyakhyaSaved } from './store';
+import { openLink } from '@/links/open';
 
 // The items the app may show (server rows, or the bundled seed when offline).
 export function useVyakhyaItems() {
@@ -85,7 +86,7 @@ function Body({ topic, ang, baniId, inReader, language }: { topic: Topic; ang?: 
   const mine = (it: VyakhyaItem) => listen.item?.key === playKey(it);
   const playingHere = !!s && s.items.some(mine);
 
-  const open = (url: string) => { setFailed(false); Linking.openURL(url).catch(() => setFailed(true)); };
+  const open = (url: string) => { setFailed(false); if (!openLink(url)) setFailed(true); };
   const play = (from: number, withPath: boolean) => {
     if (!s) return;
     const path = withPath && pathTrack ? libraryItem(pathTrack, off.fileFor(pathTrack.id)) : null;
