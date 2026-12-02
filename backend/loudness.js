@@ -8,6 +8,7 @@
 // The file is read again when it changes (mtime), so a new run's numbers reach the app without a restart.
 const fs = require('fs');
 const path = require('path');
+const { isRemovedTrack } = require('./removed');
 
 const ID = /^[0-9a-f]{12}$/;
 const isNum = (v) => typeof v === 'number' && Number.isFinite(v);
@@ -20,6 +21,7 @@ function check(raw) {
   const tracks = {};
   let dropped = 0;
   for (const [id, v] of Object.entries(raw.tracks || {})) {
+    if (isRemovedTrack(id)) continue; // removed by the owner (backend/removed.js)
     if (ID.test(id) && v && isNum(v.lufs) && v.lufs > -70 && v.lufs < 10) tracks[id] = { lufs: v.lufs, peak: isNum(v.peak) ? v.peak : null };
     else dropped++;
   }
