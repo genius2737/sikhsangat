@@ -8,7 +8,9 @@ const L = require('./officiallinks');
 const AP = require('./adminplay');
 const { moveStoredLinks } = require('./linksmove');
 const FOLDER_FLAGS = ['feat_katha', 'feat_videos', 'feat_speeches', 'feat_dhadi', 'feat_history'];
-const ON_BY_DEFAULT = ['feat_katha', 'feat_videos', 'feat_history'];
+const ON_BY_DEFAULT = ['feat_katha', 'feat_videos', 'feat_history', 'feat_amritvela'];
+// The seven folders of SikhNet Play and SikhLive.com. amritvela_links (single recordings) has its own tests below.
+const FOLDERS = L.NAMES.filter((n) => n !== 'amritvela_links');
 const HISTORY = ['The 10 Guru Sahib', 'Gurus family and early Sikhs', 'Early Gursikhs', 'Chronology', 'Bhakti movement and Bhagats', 'Sikh life', 'Warriors and martyrs'];
 
 const tests = [];
@@ -18,7 +20,7 @@ const read = (rel) => fs.readFileSync(path.join(ROOT, rel), 'utf8');
 const seed = (n) => JSON.parse(read(`src/data/seed/${n}.json`));
 
 test('the seven folders: one list each, its own switch and sections', () => {
-  assert.deepEqual(L.NAMES, ['kirtan_links', 'katha_links', 'videos_links', 'speeches_links', 'dhadi_links', 'paath_links', 'history_links']);
+  assert.deepEqual(L.NAMES, ['kirtan_links', 'katha_links', 'videos_links', 'speeches_links', 'dhadi_links', 'paath_links', 'history_links', 'amritvela_links']);
   assert.equal(L.LISTS.kirtan_links.flag, 'feat_sources');
   assert.equal(L.LISTS.katha_links.flag, 'feat_katha');
   assert.equal(L.LISTS.videos_links.flag, 'feat_videos');
@@ -71,7 +73,7 @@ test('every ragi and jatha, and every orator, of the official artist indexes is 
   assert.ok(o.filter((r) => r.group === 'SikhNet Play orators').length >= 40);
   assert.ok(seed('dhadi_links').some((r) => r.group === 'SikhNet Play dhadi jathas and kavishars' && r.section === 'Dhadi Vaar'));
   // Artist pages only: no album or track list was copied for the SikhNet entries.
-  for (const n of L.NAMES) for (const r of seed(n)) if (r.site === 'SikhNet') assert.doesNotMatch(r.url, /\/(track|album)\//, r.url);
+  for (const n of FOLDERS) for (const r of seed(n)) if (r.site === 'SikhNet') assert.doesNotMatch(r.url, /\/(track|album)\//, r.url);
 });
 
 test('the starter lists have no problems (links only, credit, owner to ask, checked)', () => {
@@ -79,7 +81,7 @@ test('the starter lists have no problems (links only, credit, owner to ask, chec
 });
 
 test('every row opens an official page of SikhNet Play, SikhLive.com or the History menu topics, never a media file', () => {
-  for (const n of L.NAMES) {
+  for (const n of FOLDERS) {
     for (const r of seed(n)) {
       // Turban tying (owner request v4, part 2h): SikhNet's own YouTube videos, which play in YouTube's official embed.
       if (r.section === 'Turban tying') assert.match(r.url, /^https:\/\/www\.youtube\.com\/watch\?v=[\w-]{11}$/, `${n} ${r.id}`);
@@ -93,7 +95,7 @@ test('every row opens an official page of SikhNet Play, SikhLive.com or the Hist
 });
 
 test('SikhNet Play: every Browse collection and the Artists Directory, grouped Listen, Simran, Katha, Paath', () => {
-  const all = L.NAMES.flatMap((n) => seed(n).map((r) => ({ ...r, list: n }))).filter((r) => r.site === 'SikhNet');
+  const all = FOLDERS.flatMap((n) => seed(n).map((r) => ({ ...r, list: n }))).filter((r) => r.site === 'SikhNet');
   const coll = all.filter((r) => /\/collection\//.test(r.url));
   assert.equal(coll.length, 31, 'the 31 collections on play.sikhnet.com/browse');
   for (const name of ['Harmandir Sahib', 'Live Recordings', 'Simran', 'Sadhana Chants', 'Morning / Wakeup', 'Sleep', 'Gurbani Paath', 'Katha', 'English Katha', 'Classical / Raag', 'Yesteryear Classics', 'Top Gurbani Charts', 'Banis', 'Artist Nitnem', 'Shabad Gurbani Keertan Studio Recordings']) {
@@ -273,6 +275,51 @@ test('nothing is downloaded, stored, copied or proxied', () => {
   const code = (read('backend/officiallinks.js') + read('src/officiallinks/logic.ts') + read('src/officiallinks/OfficialLinks.tsx')).replace(/^\s*\/\/.*$/gm, '');
   assert.doesNotMatch(code, /https?\.get\(|\.pipe\(|writeFile|createWriteStream|downloadAsync|expo-file-system/);
   assert.doesNotMatch(code, /isLooping|setInterval/);
+});
+
+// ---------- Amritvela Trust recordings (owner, 2 Dec 2026) ----------
+test('Amritvela Trust: links only, licence pending, no duplicate link or name with the same duration', () => {
+  const rows = seed('amritvela_links');
+  const media = require('./mediaresolve');
+  assert.ok(rows.length > 250, `${rows.length} rows`);
+  assert.ok(rows.every((r) => r.license === 'Permission pending from Amritvela Trust' && r.opens === 'official page' && !r.stream));
+  assert.equal(new Set(rows.map((r) => r.url.toLowerCase())).size, rows.length, 'no link twice');
+  const timed = rows.filter((r) => r.duration);
+  assert.equal(new Set(timed.map((r) => L.nameKeyOf('amritvela_links')(r))).size, timed.length, 'no name and duration twice');
+  assert.ok(timed.every((r) => /^(\d+:)?\d{1,2}:\d\d$/.test(r.duration)));
+  for (const r of rows) {
+    assert.doesNotMatch(r.url, /\.(mp3|m4a|wav|mp4|m3u8?)(\?|$)/i, r.id);
+    const kind = media.resolveMedia(r.url).kind;
+    // Official players only; SikhNet, JioSaavn, Deezer and Amazon pages are read inside the app, never played.
+    assert.equal(kind, ['YouTube', 'SoundCloud', 'Spotify', 'Apple Music'].includes(r.site) ? 'official-embed' : 'blocked', `${r.id} ${r.url}`);
+  }
+  // SoundCloud addresses came from web search and were not checked: they wait for the owner.
+  assert.ok(rows.filter((r) => r.site === 'SoundCloud').every((r) => r.status === 'needs review'));
+  const app = L.appView('amritvela_links', rows, { feat_amritvela: 'on' });
+  assert.ok(app.items.length && app.items.every((r) => !('license' in r) && !('status' in r)));
+  assert.equal(L.appView('amritvela_links', rows, { feat_amritvela: 'off' }), null);
+});
+
+test('Amritvela Trust: the seed keeps recordings that share a name, and a second run adds nothing', () => {
+  const { mergeSeed } = require('./listenseed');
+  const key = L.nameKeyOf('amritvela_links');
+  const row = (id, duration) => ({ id, title: 'Ram Ram', url: `https://play.sikhnet.com/track/${id}`, ...(duration ? { duration } : {}) });
+  const rows = [row('a', '10:00'), row('b', '20:00'), row('c', ''), row('d', '')];
+  const first = mergeSeed([], rows, {}, { nameKey: key });
+  assert.equal(first.added, 4);
+  assert.equal(mergeSeed(first.rows, rows, first.applied, { nameKey: key }).added, 0);
+  assert.equal(mergeSeed([row('owner', '10:00')], [row('a', '10:00')], {}, { nameKey: key }).added, 0, 'same name and duration: not added again');
+});
+
+test('the downloaded-audio folder is outside the app: nothing here reads or serves it', () => {
+  // Owner, 2 Dec 2026: not served publicly until PERMISSION.txt in that folder says "permission received". No code
+  // serves it at all; anyone adding that must add the PERMISSION.txt check and change this test.
+  const walk = (d) => fs.readdirSync(path.join(ROOT, d), { withFileTypes: true }).flatMap((e) => (e.isDirectory()
+    ? (['node_modules', 'data'].includes(e.name) && d === 'backend' ? [] : walk(`${d}/${e.name}`)) : [`${d}/${e.name}`]));
+  for (const f of ['app', 'src', 'backend', 'tv', 'public'].flatMap(walk)) {
+    if (!/\.(js|cjs|mjs|ts|tsx|html|json)$/.test(f) || /\.test\./.test(f)) continue;
+    assert.doesNotMatch(read(f), /audio-library[\\/]+amritvela/i, f);
+  }
 });
 
 // ---------- the server ----------
