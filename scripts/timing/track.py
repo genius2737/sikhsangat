@@ -213,7 +213,8 @@ def process(args):
             write_json(OUT / f'{tid}.json', data)
             if args.deploy and first['status'] == 'aligned':
                 deploy(tid, data)
-            return finish(tid, status=first['status'], tier=first.get('tier'), reason=f'same audio as {dup}', shared_with=dup)
+            return finish(tid, status=first['status'], tier=first.get('tier'), reason=f'same audio as {dup}', shared_with=dup,
+                          published=bool(args.deploy and first['status'] == 'aligned'))
 
     work = WORK / tid
     work.mkdir(parents=True, exist_ok=True)
@@ -277,6 +278,7 @@ def process(args):
         if args.deploy and status == 'aligned':
             deploy(tid, data)
     finish(tid, status=status, tier=tier, reason='; '.join(reasons), text=picked['variant'], duration=duration,
+           published=bool(args.deploy and status == 'aligned' and occ),
            agree=metrics.get('agree'), median_abs_diff_s=metrics.get('median_abs_diff_s'), line_agree=metrics.get('line_agree'),
            seconds=round(time.time() - t0))
 

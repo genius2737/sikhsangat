@@ -96,7 +96,9 @@ function Get-Queue {
     if ($r.id -like 'mehnga-*') { continue }  # no audio on this PC
     if ($PlainPaathOnly -and -not ($r.text -like 'BaniDB bani*' -and $r.category -notlike '*(sung)')) { continue }
     $s = Read-Json (Join-Path $StatusDir "$($r.id).json")
-    if ($s -and -not ($s.status -eq 'failed' -and $RetryFailed)) { continue }
+    # Passed in a run that did not publish (a pilot): a publishing run does it again, so it reaches the app.
+    $unpublished = $Deploy -and $s -and $s.status -eq 'aligned' -and -not $s.published
+    if ($s -and -not $unpublished -and -not ($s.status -eq 'failed' -and $RetryFailed)) { continue }
     if (-not $s -and $r.status -eq 'blocked') { continue }
     $r
   }
