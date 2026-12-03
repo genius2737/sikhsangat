@@ -1,5 +1,11 @@
 # Changelog
 
+## Sehaj Paath - Giani Mehnga Singh (`feature/sehaj-mehnga-singh`)
+
+143 entries under their exact SikhNet names in Guru Granth Sahib, each opening its Ang text; the Ang reader lists the
+recording(s) of that Ang. Link rows only: SikhNet offers no download for these tracks. New switch `feat_sehaj`,
+on. Notes: docs/SEHAJ-PAATH.md.
+
 ## TV notice works with no JavaScript (`feature/tv-gate-noscript`)
 
 On a real LG TV the "Before you start" notice showed with a focus ring on OK, but OK did nothing. The notice was
