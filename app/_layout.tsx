@@ -15,6 +15,7 @@ import { useAutoSave } from '@/accounts/sync';
 import { useVyakhyaResume } from '@/vyakhya/store';
 import { useOpenTracker } from '@/search/hooks';
 import { SearchButton } from '@/search/SearchButton';
+import { LEARN_TITLE } from '@/learn/section';
 import { KeyboardArea } from '@/keyboard/Keyboard';
 // Also registers the foreground handler, so reminders show while the app is open.
 import { listenForNotificationTaps, syncRemindersOnStart } from '@/notifications';
@@ -27,7 +28,7 @@ SplashScreen.preventAutoHideAsync().catch(() => {});
 
 // The main screens (each feature's first screen) get the search button in their top bar.
 const SEARCH_ON_SCREENS = new Set([
-  'sggs', 'hukamnama', 'sakhis', 'gurus', 'calendar', 'names', 'gurdwaras', 'gurmukhi', 'favorites', 'radio', 'amritvela',
+  'sggs', 'hukamnama', 'sakhis', 'gurus', 'calendar', 'names', 'gurdwaras', 'learn/letters', 'favorites', 'radio', 'amritvela',
   'vyakhya/index', 'learn/index', 'harmonium/index', 'library/index', 'familytree/index', 'pothi/index', 'affirmations/index', 'granths/index',
 ]);
 
@@ -85,8 +86,9 @@ function Shell() {
         <Stack.Screen name="gurus" options={{ title: 'The Gurus' }} />
         <Stack.Screen name="names" options={{ title: 'Baby names' }} />
         <Stack.Screen name="gurdwaras" options={{ title: 'Gurdwaras' }} />
-        <Stack.Screen name="gurmukhi" options={{ title: 'Learn Gurmukhi' }} />
-        <Stack.Screen name="learn/index" options={{ title: 'Learn Punjabi' }} />
+        <Stack.Screen name="gurmukhi" options={{ headerShown: false }} />
+        <Stack.Screen name="learn/index" options={{ title: LEARN_TITLE }} />
+        <Stack.Screen name="learn/letters" options={{ title: 'Alphabet and sounds' }} />
         <Stack.Screen name="learn/level" options={{ title: '' }} />
         <Stack.Screen name="learn/play" options={{ title: '' }} />
         <Stack.Screen name="learn/placement" options={{ title: 'Find your level' }} />

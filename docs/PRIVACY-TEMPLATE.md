@@ -35,7 +35,7 @@ The app saves these on your phone only, in the app's own storage:
 - favourites and where you stopped reading or listening
 - Simran counts, goals and notes
 - reminder times
-- learning progress (Learn Gurmukhi, Learn Punjabi, Learn Harmonium)
+- learning progress (Learn Gurmukhi / Punjabi, Learn Harmonium)
 - your family tree and any recordings you make in the app
 - saved copies of Gurbani and app content, so the app works offline
 

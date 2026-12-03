@@ -101,7 +101,7 @@ fs.mkdirSync(DATA_DIR, { recursive: true });
 // Official links: rows stored before the media folders were split move to their own folder lists (backend/linksmove.js).
 { const m = require('./linksmove').moveStoredLinks(DATA_DIR, SEED_DIR); if (m.changed) console.log('Official links moved to their folders:', JSON.stringify({ moved: m.moved, placed: m.placed })); }
 
-// Learn Punjabi content rules. No Gurbani text goes in these collections unless it has been checked against BaniDB.
+// Learn Gurmukhi / Punjabi content rules. No Gurbani text goes in these collections unless it has been checked against BaniDB.
 const LEARN_THEMES = ['greetings', 'family', 'body', 'food', 'animals', 'nature', 'home', 'clothes', 'colours', 'numbers', 'time', 'actions', 'feelings', 'places', 'sangat', 'school', 'travel', 'other'];
 const REVIEW_OPTIONS = ['needs review', 'checked'];
 // New history and learning items (sakhis, historical Gurdwaras, personalities, terms, About Sikhism): also 'hidden'
@@ -261,7 +261,7 @@ const SCHEMA = {
     { key: 'letter', label: 'First Gurmukhi letter, for Naam Karan (blank = from the Gurmukhi spelling)', type: 'select', options: babyNames.AKHAR, check: babyNames.checkLetter, blankLabel: 'From the Gurmukhi spelling' },
     { key: 'origin', label: 'Origin (e.g. Gurbani word, Sikh history, Punjabi tradition)', type: 'text' },
     { key: 'review', label: 'Checked by a Punjabi speaker?', type: 'select', options: REVIEW_OPTIONS, hint: 'Set to checked only after a Punjabi speaker has read the Gurmukhi, the roman spelling and the meaning.' } ] },
-  // Learn Punjabi (feat_games). Every seed row says "needs review" until a Punjabi speaker checks it.
+  // Learn Gurmukhi / Punjabi (feat_games). Every seed row says "needs review" until a Punjabi speaker checks it.
   learn_words: { label: 'Learn: words', fields: [
     { key: 'gurmukhi', label: 'Word in Gurmukhi', type: 'text', required: true, check: (v) => gurmukhiOnly(v, 'The word') },
     { key: 'roman', label: 'Roman spelling (e.g. paani)', type: 'text', required: true },
@@ -388,10 +388,10 @@ const CONFIG_FIELDS = [
   { key: 'feat_gurus', label: 'Feature: Gurus', type: 'select', options: ['on', 'off'] },
   { key: 'feat_calendar', label: 'Feature: Calendar', type: 'select', options: ['on', 'off'] },
   { key: 'feat_gurdwaras', label: 'Feature: Gurdwara finder', type: 'select', options: ['on', 'off'] },
-  { key: 'feat_gurmukhi', label: 'Feature: Learn Gurmukhi', type: 'select', options: ['on', 'off'] },
+  { key: 'feat_gurmukhi', label: 'Feature: Learn Gurmukhi / Punjabi (letters only)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_names', label: 'Feature: Baby names', type: 'select', options: ['on', 'off'] },
   { key: 'feat_library', label: 'Feature: Library (SikhLive.com audio)', type: 'select', options: ['on', 'off'] },
-  { key: 'feat_games', label: 'Feature: Learn Punjabi (levels and games)', type: 'select', options: ['on', 'off'] },
+  { key: 'feat_games', label: 'Feature: Learn Gurmukhi / Punjabi (whole section)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_harmonium', label: 'Feature: Learn Harmonium', type: 'select', options: ['on', 'off'] },
   { key: 'feat_familytree', label: 'Feature: Family tree (kept on the phone only)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_pothi', label: 'Feature: Kirtan Pothi (find a Shabad, read along with its kirtan)', type: 'select', options: ['on', 'off'] },

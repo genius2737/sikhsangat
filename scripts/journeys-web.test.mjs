@@ -155,7 +155,7 @@ async function main() {
   try {
     await check('Home: today\'s Hukamnama card opens the Hukamnama; the Simran card opens Simran; every Explore tile is a button', async () => {
       await go('/');
-      for (const tile of ['Guru Granth Sahib', 'Sakhis', 'The Gurus', 'Sikh History', 'Calendar', 'Gurdwaras', 'Learn Gurmukhi', 'Baby names', 'Learn Punjabi', 'Learn Harmonium', 'Family tree']) assert(await btn(tile).count(), `no ${tile} tile`);
+      for (const tile of ['Guru Granth Sahib', 'Sakhis', 'The Gurus', 'Sikh History', 'Calendar', 'Gurdwaras', 'Learn Gurmukhi / Punjabi', 'Baby names', 'Learn Harmonium', 'Family tree']) assert(await btn(tile).count(), `no ${tile} tile`);
       await fits('home');
       // The edge check itself must catch a too-wide element inside a screen (C-1 review: the old one could not fail).
       await page.evaluate(() => { const host = [...document.querySelectorAll('[role="button"]')].find((b) => /Sakhis/.test(b.getAttribute('aria-label') || b.innerText)).parentElement; const d = document.createElement('div'); d.id = 'too-wide'; d.textContent = 'too wide'; d.style.width = '900px'; d.style.minWidth = '900px'; d.style.flexShrink = '0'; host.appendChild(d); });
@@ -253,7 +253,7 @@ async function main() {
       await go('/');
       await btn('Sikh History').click();
       await page.waitForURL(/\/history/, { timeout: 10000 });
-      const rows = page.getByRole('link', { name: /Opens/ }).or(page.getByRole('button', { name: /Opens/ }));
+      const rows = page.getByRole('link', { name: /Read the page here/ });
       assert(await rows.count() >= 1, 'no rows');
       const pages = context.pages().length;
       await rows.first().click();
@@ -328,15 +328,16 @@ async function main() {
       await fits('gurdwaras');
     });
 
-    await check('Learn Gurmukhi: a letter opens large with its sound; Practice asks a question and marks an answer', async () => {
+    await check('Alphabet and sounds: the old address opens it; a letter opens large with its sound; Practice asks a question and marks an answer', async () => {
       await go('/gurmukhi');
+      await page.waitForURL(/\/learn\/letters/, { timeout: 10000 });
       const grid = await body();
       await btn('kakka').click();
       await page.waitForTimeout(400);
       const t = await body();
       assert(t !== grid && /kakka/i.test(t), 'tapping kakka changed nothing on the screen');
       await page.keyboard.press('Escape').catch(() => {});
-      await go('/gurmukhi');
+      await go('/learn/letters');
       await btn(/^Practice: 10 questions/).click();
       await page.waitForTimeout(500);
       const q = await body();
@@ -366,7 +367,7 @@ async function main() {
       await fits('names');
     });
 
-    await check('Learn Punjabi: choosing who is learning opens the levels; Level 1 starts a round', async () => {
+    await check('Learn Gurmukhi / Punjabi: choosing who is learning opens the levels; Level 1 starts a round', async () => {
       await go('/learn');
       await page.getByRole('radio', { name: /^Adults/ }).click();
       await page.waitForTimeout(500);
@@ -381,7 +382,7 @@ async function main() {
 
     await check('Learn Harmonium: choosing who is learning opens the lessons; the instrument shows keys a person can press', async () => {
       await go('/harmonium');
-      // The learner is shared with Learn Punjabi, so the question is asked only if it was not answered there.
+      // The learner is shared with Learn Gurmukhi / Punjabi, so the question is asked only if it was not answered there.
       const adults = page.getByRole('radio', { name: /^Adults/ });
       if (await adults.count()) await adults.click();
       else assert(!/Who is learning\?/.test(await body()), 'asked again who is learning');

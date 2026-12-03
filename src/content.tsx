@@ -28,7 +28,7 @@ export type Content = {
   version: number;
   config: Config;
   gurus: any[]; sakhis: any[]; names: any[]; events: any[]; radio: any[]; kirtan: any[]; announcements: any[];
-  learn_words: any[]; learn_sentences: any[]; learn_passages: any[]; // Learn Punjabi, cleaned in src/learn/logic.ts
+  learn_words: any[]; learn_sentences: any[]; learn_passages: any[]; // Learn Gurmukhi / Punjabi, cleaned in src/learn/logic.ts
   harmonium_lessons: any[]; harmonium_exercises: any[]; harmonium_melodies: any[]; // Learn Harmonium, cleaned in src/harmonium/logic.ts
   vyakhya: any[]; sources: any[]; // Vyakhya links and their sources, cleaned in src/vyakhya/logic.ts
   bani_audio: any[]; // Paath audio: approved links to official players, cleaned in src/paath/logic.ts

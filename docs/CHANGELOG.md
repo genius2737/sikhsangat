@@ -1,5 +1,9 @@
 # Changelog
 
+## Learn Gurmukhi / Punjabi: one section (`feature/learn-merge`)
+
+Learn Gurmukhi and Learn Punjabi are now one section, **Learn Gurmukhi / Punjabi**: one entry on Home, More and search, with Alphabet and sounds first, then the course and levels. `/gurmukhi` redirects to `/learn/letters`. Letters progress moves to `sangat-saathi:learn:letters:v1`. `feat_games` switches the whole section; `feat_gurmukhi` alone shows only the letters. Both are still off by default. `docs/LEARN-PUNJABI.md` is now `docs/LEARN-GURMUKHI-PUNJABI.md`.
+
 ## TV notice works with no JavaScript (`feature/tv-gate-noscript`)
 
 On a real LG TV the "Before you start" notice showed with a focus ring on OK, but OK did nothing. The notice was
@@ -421,7 +425,7 @@ A rule-based coach in every Learn Punjabi question, behind `feat_games` (off by 
 
 ## Learn Punjabi: step by step from zero (`feature/punjabi-tutor`)
 
-A course inside Learn Punjabi that takes a complete beginner from "What is Gurmukhi?" to reading the Mool Mantar word by word. Still behind `feat_games` (off by default). Full notes and the reviewer checklist: `docs/LEARN-PUNJABI.md`.
+A course inside Learn Punjabi that takes a complete beginner from "What is Gurmukhi?" to reading the Mool Mantar word by word. Still behind `feat_games` (off by default). Full notes and the reviewer checklist: `docs/LEARN-GURMUKHI-PUNJABI.md`.
 
 - **27 numbered steps** that open in order: Gurmukhi itself; Ura, Aira, Eri; the 35 letters in rows of five (sound in English letters, an everyday word, a writing guide); the ten vowel signs one at a time; bindi, tippi, addak, pairin; joining letters; everyday words; Gurbani words (Waheguru first); the Mool Mantar word by word.
 - **Each step**: big-text pages with every new term explained, Back / Repeat / Next, a quick check (3 in 4 to pass, a calm "Not yet" otherwise), then Play a game with only what has been learned so far. Weak items come back in later checks and on a Time to review card. Progress is saved on the phone; everything works offline. No audio files (Hear it uses the phone's own voice when it has Punjabi).
@@ -473,7 +477,7 @@ Build your own family tree on the phone, from one person down through any number
 
 ## Learn Punjabi: levels and bubble games (`feature/punjabi-games`)
 
-Ten levels and five games for reading, writing, understanding and speaking Punjabi in Gurmukhi, for ages 4 to 60+. Off by default (`feat_games`, not in `MVP_ON`; `'off'` in `DEFAULT_CONFIG`); the app hides the entry while it is off. Full notes and the reviewer checklist: `docs/LEARN-PUNJABI.md`.
+Ten levels and five games for reading, writing, understanding and speaking Punjabi in Gurmukhi, for ages 4 to 60+. Off by default (`feat_games`, not in `MVP_ON`; `'off'` in `DEFAULT_CONFIG`); the app hides the entry while it is off. Full notes and the reviewer checklist: `docs/LEARN-GURMUKHI-PUNJABI.md`.
 
 - **App**: More > Learn Punjabi and a Home tile. Asks who is learning on first open (Little learners, Kids, Teens, Adults, Seniors; stored on the phone only, no account). Today card (streak that forgives one missed day, answers today, reviews due, kind message), a ten-level map, the games, settings (learner, easy mode, calm motion, optional stopwatch, placement check, clear progress).
 - **Levels**: sounds, letters, vowel signs, special signs, words by theme, sentences, reading with tap-for-meaning, tracing, spelling and dictation, mastery review with spaced repetition. 80% of the last 20 answers opens the next level; earlier levels stay open; a short placement check can open more.
@@ -482,7 +486,7 @@ Ten levels and five games for reading, writing, understanding and speaking Punja
 - **Content**: 182 words, 72 sentences, 8 passages, all original and all `needs review`. Letter data gains base sounds, vowel sign spellings, the special signs and the pair bindi letters.
 - **Dependency**: `expo-speech` (installed with `npx expo install`).
 - **Tests**: `src/learn/logic.test.mjs` (`npm run test:learn`, 30 tests: answer checking, scrambles never solved, unlocking, age settings, spaced repetition, streak, bad saved data, placement, tracing, seed content). `backend/test.js` checks the default switch, the seed counts and review marks, and the new field rules.
-- **Not verified**: text to speech and tracing on a real phone; screen readers with Gurmukhi bubbles. The content needs a Punjabi speaker (checklist in `docs/LEARN-PUNJABI.md`).
+- **Not verified**: text to speech and tracing on a real phone; screen readers with Gurmukhi bubbles. The content needs a Punjabi speaker (checklist in `docs/LEARN-GURMUKHI-PUNJABI.md`).
 
 ## Library from SikhLive.com (`feature/sikhlive-library`)
 

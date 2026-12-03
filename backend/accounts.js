@@ -1,4 +1,4 @@
-// Save my progress online (feat_accounts): optional accounts so a learner can carry Learn Harmonium and Learn Punjabi
+// Save my progress online (feat_accounts): optional accounts so a learner can carry Learn Harmonium and Learn Gurmukhi / Punjabi
 // progress to a new phone. Zero dependencies, free: no email is ever sent and no outside service is used.
 //
 // Files in DATA_DIR (never committed):
