@@ -1725,9 +1725,9 @@ function wordsCard(L) {
     const name = w.title ? `${esc(w.title)}<div class="hint">${esc(w.artist)}</div>` : `<span class="hint">${esc(w.id)} (not in the library)</span>`;
     if (w.error) return `<tr><td>${name}</td><td colspan="3"><span class="hint">File refused: ${esc(w.error)}</span></td><td></td></tr>`;
     // Kirtan line timings (the kirtan batch): one line lit at a time; only grade A or B and deployable reach the app.
-    if (w.kind === 'kirtan') return `<tr><td>${name}</td><td>${esc(w.text)}<div class="hint">Kirtan lines, grade ${esc(w.grade)}${w.served ? '' : ' (not shown in the app: needs grade A or B and deployable yes)'}. ${esc(w.method)}</div></td><td>${Number(w.avgConf).toFixed(2)}</td><td>${Number(w.occurrences).toLocaleString()} sung line occurrences</td>
+    if (w.kind === 'kirtan') return `<tr><td>${name}</td><td>${esc(w.text)}<div class="hint">Timing check: ${esc(w.tier)}. Kirtan lines, grade ${esc(w.grade)}${w.served ? '' : ' (not shown in the app: needs grade A or B and deployable yes)'}. ${esc(w.method)}</div></td><td>${Number(w.avgConf).toFixed(2)}</td><td>${Number(w.occurrences).toLocaleString()} sung line occurrences</td>
       <td><label class="switch" style="margin:0"><input type="checkbox" role="switch" data-words="${esc(w.id)}" aria-label="Show kirtan lines for ${esc(w.title || w.id)} in the app" ${w.hidden ? '' : 'checked'}><span></span></label></td></tr>`;
-    return `<tr><td>${name}</td><td>${esc(w.text)}<div class="hint">${esc(w.method)}</div></td><td>${Number(w.avgConf).toFixed(2)}</td><td>${w.notSung.toLocaleString()} of ${w.words.toLocaleString()} (${pct(w.notSung, w.words)}%)</td>
+    return `<tr><td>${name}</td><td>${esc(w.text)}<div class="hint">Timing check: ${esc(w.tier)}. ${esc(w.method)}</div></td><td>${Number(w.avgConf).toFixed(2)}</td><td>${w.notSung.toLocaleString()} of ${w.words.toLocaleString()} (${pct(w.notSung, w.words)}%)</td>
       <td><label class="switch" style="margin:0"><input type="checkbox" role="switch" data-words="${esc(w.id)}" aria-label="Highlight words for ${esc(w.title || w.id)} in the app" ${w.hidden ? '' : 'checked'}><span></span></label></td></tr>`;
   }).join('');
   return `<div class="card section"><h2>Word timings</h2>
