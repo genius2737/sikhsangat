@@ -91,7 +91,7 @@
     "test:news": "node backend/news.test.js && node backend/newsown.test.js && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/news/logic.test.mjs",
     "search:admin-banis": "node -e \"require('fs').copyFileSync('src/search/banis.json', 'backend/search-banis.json')\"",
     "test:paath": "node backend/paathaudio.test.js && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/paath/logic.test.mjs",
-    "test:sehaj-paath": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/sehajpaath/logic.test.mjs",
+    "test:sehaj-paath": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/sehajpaath/logic.test.mjs && node backend/sehaj.test.js",
     "test:daily-hukamnama": "node backend/dailyhukamnama.test.js && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/dailyhukamnama/logic.test.mjs && node scripts/daily-hukamnama/hukamnama-sync.test.cjs",
     "tv:lists": "node tv/scripts/make-lists.js",
     "tv:keys": "node tv/scripts/make-keys.js",

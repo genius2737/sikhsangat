@@ -17,6 +17,7 @@ import align
 import engine
 import qa
 import review
+import sehaj
 import texts
 from classify import classify
 from common import (AUDIO, BACKUP, DATA, FRAME, HOME, KWORK, OUT, REMOVED, REVIEW, SCRIPTS, STATUS, WORK, is_marker,
@@ -57,8 +58,8 @@ def opening_headings(lines):
     return out
 
 
-def start_guess(em, lines):
-    """For a part recording: the line from which the first two minutes of heard letters fit best."""
+def start_guess(em, lines, among=None):
+    """For a part recording: the line (of the first `among`) from which the first two minutes of heard letters fit best."""
     from common import MMS_VOCAB, romanize
     inv = {v: k for k, v in MMS_VOCAB.items()}
     ids = em[:6000].argmax(axis=1)
@@ -68,7 +69,7 @@ def start_guess(em, lines):
         return 0
     rom = [''.join(romanize(w) for w in ln['words']) for ln in lines]
     scores = []
-    for s in range(len(lines)):
+    for s in range(among or len(lines)):
         text = ''.join(rom[s:s + 20])[:max(40, len(heard))]
         mine = [text[i:i + 3] for i in range(len(text) - 2)]
         scores.append(sum(g in grams for g in mine) / max(1, len(mine)))
@@ -110,6 +111,18 @@ def pick_bani(em, target):
                 best = dict(gain=gain, occ=occ, lines=lines, verses=verses, start=start, band=band, name=name,
                             silent=silent, variant=f'bani {bani_id}, length {length}')
     return best
+
+
+def pick_angs(em, target):
+    """Sehaj Paath: the text of the recording's Angs. On a shared first Ang it may start part way down."""
+    first, last = target['angs']
+    verses = texts.ang_range(first, last)
+    lines = texts.as_aligner_lines(verses)
+    on_first = sum(1 for v in verses if v['ang'] == first)
+    start = start_guess(em, lines, on_first) if target['shared'][0] else 0
+    occ, _ = run_align(em, lines, mms_tokens, silent_paath, 'paath', start, None)
+    return dict(occ=occ, lines=lines, verses=verses, start=start, band=None, silent=silent_paath, variant=f'angs {first}-{last}',
+                name=f'Sri Guru Granth Sahib Ji, Ang {first}-{last} [BaniDB Angs]')
 
 
 def pick_shabad(track, em, work):
@@ -195,11 +208,12 @@ def process(args):
     tid = args.id
     if tid in REMOVED:
         raise SystemExit(f'{tid} was removed and is never processed')
-    track = library_track(tid)
+    by_ang = sehaj.is_sehaj(tid)
+    track = sehaj.track(tid) if by_ang else library_track(tid)
     info = classify(track)
     if info['target'] is None:
         return finish(tid, status='blocked', reason=info['reason'])
-    source = AUDIO / f'{tid}.mp3'
+    source = sehaj.source_path(track) if by_ang else AUDIO / f'{tid}.mp3'
     if not source.exists():
         return finish(tid, status='blocked', reason='no audio file on this PC')
 
@@ -236,8 +250,8 @@ def process(args):
 
     target = info['target']
     mode = target['mode']
-    if target['type'] == 'bani':
-        picked = pick_bani(emis['mms'], target)
+    if target['type'] in ('bani', 'ang'):
+        picked = pick_angs(emis['mms'], target) if by_ang else pick_bani(emis['mms'], target)
         partial = bool(target.get('partial'))
         occ = picked['occ']
     else:
@@ -256,8 +270,9 @@ def process(args):
     # The second model decodes on its own: its own letters, its own choice of repeats and order.
     second, _ = run_align(emis['pa'], picked['lines'], pa_tokens, picked['silent'], mode, picked['start'], picked['band'])
     spoken = [[i for i, w in enumerate(ln['words']) if not picked['silent'](w)] for ln in picked['lines']]
+    required = sehaj.required_words(spoken, [v['ang'] for v in picked['verses']], target['angs'], target['shared']) if by_ang else ()
     metrics, tier, status, reasons, diffs = qa.evaluate(occ, second, emis['mms'], db, spoken, mode, partial, facts['seek_ok'],
-                                                        opening_headings(picked['lines']) if mode == 'paath' else ())
+                                                        opening_headings(picked['lines']) if mode == 'paath' else (), required)
     metrics['mp3'] = facts
     metrics['duration_decoded_s'] = duration
     report = dict(id=tid, title=track.get('title'), artist=track.get('artist'), album=track.get('album'), category=info['category'],

@@ -114,9 +114,10 @@ def onsets(words, db):
                 within_150ms=round(float((np.abs(d) <= 0.15).mean()), 3), within_250ms=round(float((np.abs(d) <= 0.25).mean()), 3))
 
 
-def complete(words, lines_words, mode, partial, optional=()):
+def complete(words, lines_words, mode, partial, optional=(), required=()):
     """paath: every spoken word of the text appears, first appearances in text order. A part recording: one unbroken
-    stretch of the text. kirtan: no skipped word inside a sung occurrence."""
+    stretch of the text, which must also take in every word of `required`. kirtan: no skipped word inside a sung
+    occurrence."""
     if mode == 'kirtan':
         missing = 0
         by_occ = {}
@@ -134,14 +135,16 @@ def complete(words, lines_words, mode, partial, optional=()):
     expected = [k for k in expected if k not in unsaid]
     got = [k for k in expected if k in first]
     if partial and got:
-        expected = expected[expected.index(got[0]):expected.index(got[-1]) + 1]
+        ends = [expected.index(got[0]), expected.index(got[-1])]
+        ends += [i for i, k in enumerate(expected) if k in required]
+        expected = expected[min(ends):max(ends) + 1]
     times = [first[k] for k in expected if k in first]
     out_of_order = sum(1 for a, b in zip(times, times[1:]) if b < a - 0.05)
     missing = len(expected) - len(times)
     return dict(missing_words=missing, out_of_order=out_of_order, text_words=len(expected), opening_words_not_said=len(unsaid), ok=bool(times) and missing == 0 and out_of_order == 0)
 
 
-def evaluate(primary, second, em, db, lines_words, mode, partial, seek_ok, optional=()):
+def evaluate(primary, second, em, db, lines_words, mode, partial, seek_ok, optional=(), required=()):
     """-> (metrics, tier, status, reasons, per-word differences). tier: verified-word | line-level | unverified."""
     T = TOL[mode]
     a, b = flatten(primary), flatten(second)
@@ -169,7 +172,7 @@ def evaluate(primary, second, em, db, lines_words, mode, partial, seek_ok, optio
         first_of_occ.setdefault(w[5], i)
     line_share = float(np.mean([ad[i] <= LINE_TOL for i in first_of_occ.values()]))
     cov = coverage(a, em)
-    comp = complete(a, lines_words, mode, partial, optional)
+    comp = complete(a, lines_words, mode, partial, optional, required)
     metrics = dict(
         words=len(a), second_words=len(b),
         agree=round(float((ad <= T['word']).mean()), 3), agree_wide=round(float((ad <= T['wide']).mean()), 3),

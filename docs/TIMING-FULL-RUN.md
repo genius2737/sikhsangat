@@ -106,7 +106,9 @@ Tests: `python test_timing.py` (aligner on synthetic input, checks, text rules) 
 
 ## Limits
 
-- Giani Mehnga Singh's Sehaj Paath (143 tracks): no audio here (SikhNet offers play only), so blocked. The pipeline
-  has no "by Ang" target yet; add one when the files arrive.
+- Giani Mehnga Singh's Sehaj Paath (143 tracks, `mehnga-001` to `mehnga-143`): text is the BaniDB lines of the
+  entry's Angs. On a boundary Ang shared with the neighbouring recording, lines at that end may be unread; every word of
+  the other Angs must be placed. Tolerances are the paath ones, unchanged. `python texts.py angs` fetches all 1430 Angs
+  once. A pilot of these alone is judged with `gate.py <ids> --mode paath`.
 - Exact duplicate files (same hash) share timing; different performances never do.
 - A very fast recitation can be unreadable to both models; it ends `unverified`.

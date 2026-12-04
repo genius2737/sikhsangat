@@ -1,20 +1,27 @@
 // Sehaj Paath - Giani Mehnga Singh (feat_sehaj): one entry's row, and the entries that read one Ang.
-// No audio is held or played: a tap reads the Ang text here, or the track's SikhNet page inside the app (openLink).
+// Play uses the app's own player (inside the app); tapping the name reads the Ang text.
 import React, { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { router, type Href } from 'expo-router';
 import { ListGroup, MIN_TOUCH, Pill, type, useTheme } from '@/ui';
-import { openLink } from '@/links/open';
+import { API_URL } from '@/content';
+import { useListen } from '@/listen/PlayerProvider';
+import type { ListenItem } from '@/listen/logic';
 import data from '@/data/seed/sehaj_mehnga.json';
-import { LICENCE, TEXT, TITLE, actionOf, angHref, angLabel, buttonText, cleanTracks, sharedAngs, tracksForAng, type Track } from './logic';
+import { LICENCE, TEXT, TITLE, angHref, angLabel, cleanTracks, listenItem, sharedAngs, tracksForAng, type Track } from './logic';
 
 export const TRACKS = cleanTracks(data);
+// The whole paath in order, so Next and Previous move through it.
+const ITEMS = TRACKS.map((t) => listenItem(API_URL, t)).filter((x): x is ListenItem => !!x);
 
 export function TrackRow({ track, onAng }: { track: Track; onAng?: () => void }) {
   const t = useTheme();
+  const { item, phase, playList, toggle } = useListen();
   const shared = sharedAngs(TRACKS, track);
   const detail = [angLabel(track), track.duration, track.timing].join(' · ');
-  const plays = actionOf(track) === 'embed';
+  const index = ITEMS.findIndex((x) => x.title === track.original_name);
+  const mine = index >= 0 && item?.key === ITEMS[index].key;
+  const playing = mine && (phase === 'playing' || phase === 'loading' || phase === 'buffering');
   return (
     <View style={{ paddingHorizontal: 16, paddingVertical: 10, gap: 8 }}>
       <Pressable
@@ -28,10 +35,11 @@ export function TrackRow({ track, onAng }: { track: Track; onAng?: () => void })
         {shared.length ? <Text style={[type.small, { color: t.sub }]}>{`Also in another recording: Ang ${shared.join(' and ')}`}</Text> : null}
       </Pressable>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8 }}>
-        <Pill label={buttonText(track)} icon={plays ? 'play-circle-outline' : 'document-text-outline'}
-          accessibilityLabel={`${buttonText(track)}: ${track.original_name}, SikhNet`}
-          onPress={() => { openLink(track.page, { title: track.original_name, source: 'SikhNet' }); }} />
-        {plays ? null : <Text style={[type.small, { color: t.sub }]}>{TEXT.cannot}</Text>}
+        {index >= 0 ? (
+          <Pill label={playing ? TEXT.pause : TEXT.play} icon={playing ? 'pause-circle-outline' : 'play-circle-outline'}
+            accessibilityLabel={`${playing ? TEXT.pause : TEXT.play}: ${track.original_name}`}
+            onPress={() => { if (mine && phase !== 'error') toggle(); else playList(ITEMS, index); }} />
+        ) : <Text style={[type.small, { color: t.sub }]}>{TEXT.noServer}</Text>}
       </View>
     </View>
   );

@@ -1,8 +1,9 @@
 """The gate before the full run (docs/TIMING-FULL-RUN.md), measured on the pilot's own reports.
 
-usage: python gate.py <comma separated pilot ids>
+usage: python gate.py <comma separated pilot ids> [--mode paath]
 Both groups (paath decoding and kirtan decoding) must reach their documented word-start tolerance over all the
 pilot's words, and at least half of each group's recordings must come out aligned. Exit 0 only then.
+--mode paath: a pilot of recited paath only. The same rule for that group, and every pilot recording must have run.
 """
 import sys
 
@@ -38,12 +39,19 @@ def passed(mode, g):
     return g['agreeing'] / g['words'] >= TOL[mode]['word_share'] and g['aligned'] * 2 >= g['tracks']
 
 
-def main(ids):
+def main(ids, modes=None):
     groups, rows = measure(ids)
     for row in rows:
         print(' | '.join(str(x) for x in row)[:300])
     ok = True
+    if modes:
+        unread = [row[0] for row in rows if row[1] is None]
+        if unread:
+            ok = False
+            print(f"GATE FAIL: no result for {', '.join(unread)}")
     for mode, g in groups.items():
+        if modes and mode not in modes:
+            continue
         share = g['agreeing'] / g['words'] if g['words'] else 0
         wide = g['wide'] / g['words'] if g['words'] else 0
         good = passed(mode, g)
@@ -56,4 +64,9 @@ def main(ids):
 
 if __name__ == '__main__':
     sys.stdout.reconfigure(encoding='utf-8', errors='replace')
-    sys.exit(main([i for a in sys.argv[1:] for i in a.split(',') if i]))
+    args = sys.argv[1:]
+    modes = None
+    if '--mode' in args:
+        at = args.index('--mode')
+        modes, args = [args[at + 1]], args[:at] + args[at + 2:]
+    sys.exit(main([i for a in args for i in a.split(',') if i], modes))
