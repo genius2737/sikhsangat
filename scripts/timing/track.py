@@ -219,6 +219,7 @@ def deploy(track_id, data):
 def finish(track_id, separate=False, **fields):
     if separate:
         fields['separated'] = True
+    fields['context_s'] = engine.CTX // engine.SR  # which chunking made this result (docs/TIMING-V2.md)
     write_json(STATUS / f'{track_id}.json', dict(id=track_id, finished=time.strftime('%Y-%m-%d %H:%M:%S'), **fields), indent=1)
     print(track_id, fields.get('status'), fields.get('tier', ''), fields.get('reason', ''), flush=True)
 
@@ -241,7 +242,7 @@ def process(args):
     # Exact duplicate audio shares timing (the manifest names the first copy); a different performance never does.
     dup = (read_json(HOME / 'state' / 'duplicates.json', {}) or {}).get(tid)
     first = read_json(STATUS / f'{dup}.json') if dup else None
-    if shareable(first, args.separate):
+    if shareable(first, args.separate) and first.get('context_s') == engine.CTX // engine.SR:
         data = read_json(OUT / f'{dup}.json')
         if data and engine.sha256(source) == engine.sha256(AUDIO / f'{dup}.mp3'):
             data['id'] = tid
