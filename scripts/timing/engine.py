@@ -8,7 +8,9 @@ from common import FRAME, MODELS
 
 SR = 16000
 CHUNK = 20 * SR  # 20 s
-CTX = SR  # 1 s of context each side, dropped from the output
+# Context each side of a piece, dropped from the output. It was 1 s: the int8 aligner could then lose whole words in the
+# last seconds of a piece (docs/TIMING-V2.md).
+CTX = 5 * SR
 HOP = 320  # samples per model frame
 
 

@@ -149,6 +149,28 @@ class Text(unittest.TestCase):
         self.assertEqual(differ[:5], [], f'{len(differ)} of {len(words)} words differ')
 
 
+class Chunks(unittest.TestCase):
+    def test_words_are_not_lost_where_one_piece_of_audio_ends_and_the_next_begins(self):
+        """The int8 aligner sometimes hears nothing in the last seconds of the audio it is given (seen on
+        b55d12584f95: 4 s). A piece must carry enough audio after the part that is kept."""
+        import engine
+
+        class Deaf:
+            def run(self, _, feed):
+                x = feed['input_values'][0]
+                logits = np.zeros((1, (len(x) - 400) // engine.HOP + 1, V), np.float32)
+                logits[0, :, 7] = 9.0  # a letter everywhere ...
+                logits[0, -200:, :] = 0.0
+                logits[0, -200:, 0] = 9.0  # ... except the last 4 seconds of the input
+                return [logits]
+
+        m = engine.Model.__new__(engine.Model)
+        m.kind, m.input, m.sess = 'mms', 'input_values', Deaf()
+        pcm = np.random.default_rng(1).normal(size=65 * engine.SR).astype(np.float32)
+        heard = m.emissions(pcm).argmax(axis=1)
+        self.assertTrue((heard[:60 * 50] == 7).all(), f'{int((heard[:60 * 50] != 7).sum())} frames lost')
+
+
 if __name__ == '__main__':
     sys.stdout.reconfigure(encoding='utf-8', errors='replace')
     unittest.main(verbosity=1)
