@@ -1,8 +1,11 @@
 """python test_v2.py : the scorer for corrections made by ear, the correction pages, and (as they are added) the second
 generation decoder. Synthetic input only; no audio, no models."""
+import contextlib
+import io
 import json
 import re
 import tempfile
+import random
 import unittest
 from pathlib import Path
 
@@ -49,6 +52,17 @@ class Scorer(unittest.TestCase):
         r = benchmark.score([it], {'t1': [('a', 1.2)]})['kirtan']
         self.assertEqual(r['missing'], 1)
 
+    def test_without_another_timing_the_times_shown_on_the_page_are_scored(self):
+        export = dict(format='timing-corrections', items=[item([word('a', 1.0), word('b', 2.0, 3.0, 'moved')])])
+        with tempfile.TemporaryDirectory() as d:
+            path = Path(d) / 'export.json'
+            path.write_text(json.dumps(export), encoding='utf-8')
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                benchmark.main([str(path)])
+        self.assertIn('2 words judged by ear: 50.0% within 250 ms', out.getvalue())
+        self.assertIn('0 not placed', out.getvalue())
+
 
 class Pages(unittest.TestCase):
     ITEMS = [dict(item='t1@10.0', track='t1', kind='kirtan', title='One </script>', offset=10.0, duration=3.0,
@@ -92,11 +106,37 @@ class Decoder(unittest.TestCase):
         self.assertEqual(len(got), len(want))
         self.assertLessEqual(max(abs(a - b) for a, b in zip(got, want)), 5)
 
+    def test_a_missed_repeat_does_not_cost_the_repeat_that_was_found(self):
+        truth = [[0, 0, 1.0, 0], [0, 0, 50.0, 1]]
+        occ = [dict(line=0, words=[dict(i=0, start=2505, end=2510, conf=-1)])]  # 50.1 s: the second singing only
+        r = decode2.truth_score(occ, truth)
+        self.assertEqual((r['words'], r['w250']), (2, 0.5))
+
     def test_truth_score_counts_each_sung_word_once(self):
         truth = [[0, 0, 1.0, 0], [0, 0, 5.0, 1]]
         occ = [dict(line=0, words=[dict(i=0, start=55, end=60, conf=-1)])]  # 1.1 s
         r = decode2.truth_score(occ, truth)
         self.assertEqual((r['words'], r['w250'], r['w1000']), (2, 0.5, 0.5))
+
+
+class Confidence(unittest.TestCase):
+    def test_the_fitted_chance_follows_how_often_words_were_right(self):
+        import calib
+        rng = np.random.default_rng(1)
+        agree = rng.integers(0, 2, 4000).astype(float)
+        right = (rng.random(4000) < np.where(agree > 0, 0.9, 0.2)).astype(float)
+        x = np.stack([np.ones(4000), agree], axis=1)
+        p = calib.predict(x, calib.fit(x, right))
+        self.assertAlmostEqual(float(p[agree > 0].mean()), 0.9, delta=0.03)
+        self.assertAlmostEqual(float(p[agree == 0].mean()), 0.2, delta=0.03)
+        report = calib.reliability(p, right)
+        self.assertEqual(report['thresholds'][1]['share_of_words'], round(float((p >= 0.9).mean()), 3))
+
+    def test_the_listening_plan_takes_different_titles_first(self):
+        import plan
+        rows = [dict(id=str(i), title=t) for i, t in enumerate(['a', 'a', 'a', 'b', 'c'])]
+        got = plan.spread(rows, 3, random.Random(1))
+        self.assertEqual(sorted(r['title'] for r in got), ['a', 'b', 'c'])
 
 
 if __name__ == '__main__':

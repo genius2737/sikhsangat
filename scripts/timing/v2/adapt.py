@@ -28,6 +28,7 @@ BASE = MODELS / 'pa-xlsr' / 'onnx' / 'model_int8.onnx'
 GRAPH = FOLDER / 'pa-int8-hidden.onnx'
 HEAD = FOLDER / 'head.pt'
 BLANK, SPACE, V = 1, 4, 65
+WIDTH = 768  # of the model's last hidden layer
 
 
 def prep():
@@ -53,7 +54,7 @@ def head():
     class Head(nn.Module):
         def __init__(self):
             super().__init__()
-            self.inp = nn.Linear(1024, 192)
+            self.inp = nn.Linear(WIDTH, 192)
             self.a = nn.Conv1d(192, 192, 5, padding=2)
             self.b = nn.Conv1d(192, 192, 5, padding=4, dilation=2)
             self.drop = nn.Dropout(0.2)
@@ -206,7 +207,7 @@ def train(args):
 
     def batch(ids):
         T = max(spans[i][1] - spans[i][0] for i in ids)
-        h = torch.zeros(len(ids), T, 1024)
+        h = torch.zeros(len(ids), T, WIDTH)
         lg = torch.zeros(len(ids), T, V)
         lg[:, :, BLANK] = 10.0
         for k, i in enumerate(ids):

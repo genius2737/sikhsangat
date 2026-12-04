@@ -2,7 +2,8 @@
 review page).
 
 usage: python benchmark.py <export.json or folder> [--timing FOLDER]
---timing: where the timing files to be scored are (<track>.json), by default TIMING_HOME/out.
+Scored are the times the page showed, unless --timing names a folder of other timing files (<track>.json) to score
+against the same marks, for example another method.
 
 A clip marked checked counts every word: unmarked words are taken as heard right. An unchecked clip counts only the
 words that were moved or marked wrong. The prefilled times came from a model, so a listener may accept a time that is
@@ -14,7 +15,6 @@ import sys
 from pathlib import Path
 
 import v2common as v  # noqa: F401
-from common import OUT
 from qa import TOL
 
 REACH = 10.0  # a placed word further than this from the heard one is not the same sung word
@@ -77,13 +77,16 @@ def placed_words(timing):
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument('corrections')
-    ap.add_argument('--timing', default=str(OUT))
+    ap.add_argument('--timing')
     args = ap.parse_args(argv)
     items = load(args.corrections)
     if not items:
         raise SystemExit('No checked or corrected words in ' + args.corrections)
     placed = {}
     for it in items:
+        if not args.timing:
+            placed.setdefault(it['track'], []).extend((w['w'], w['model_start']) for w in it['words'])
+            continue
         f = Path(args.timing) / f"{it['track']}.json"
         if f.exists():
             placed[it['track']] = placed_words(json.loads(f.read_text(encoding='utf-8-sig')))

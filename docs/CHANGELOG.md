@@ -1,5 +1,12 @@
 # Changelog
 
+## Word timing, second attempt (`feature/kirtan-timing-v2`)
+
+No kirtan method passed and no full run was started. Added: a correction mode on the review pages, a 30-clip listening
+sheet, a scorer for what is checked by ear, and the experiments in `scripts/timing/v2`. A chunking defect that loses
+words in recited banis was found; its fix is opt-in (`TIMING_CONTEXT_S=5`) because its pilot failed. Tolerances
+unchanged; nothing was checked by ear. Notes: docs/TIMING-V2.md.
+
 ## Kirtan word timing with separated vocals (`feature/kirtan-timing`)
 
 `scripts/timing/run-kirtan.ps1` times the kirtan recordings with the voice separated first (Demucs htdemucs), after the

@@ -48,21 +48,23 @@ def decode(em, units, costs=None, floor=None, two=False):
 
 
 def truth_errors(occurrences, truth):
-    """truth: [[line, word, start seconds, sung line number]]. For each sung word, the distance to the nearest placed
-    start of the same word that no other sung word has taken (inf: never placed there)."""
+    """truth: [[line, word, start seconds, sung line number]]. For each sung word, the distance to the placed start of
+    the same word matched to it (inf: none left). Closest pairs are matched first and each time is used once, so a
+    singing that was missed cannot take the time of one that was found."""
     placed = {}
     for o in occurrences:
         for w in o['words']:
             placed.setdefault((o['line'], w['i']), []).append(w['start'] * FRAME)
-    out = []
-    for line, wi, start, _ in sorted(truth, key=lambda t: t[2]):
-        cands = placed.get((line, wi))
-        if not cands:
-            out.append(np.inf)
-            continue
-        k = int(np.argmin([abs(c - start) for c in cands]))
-        out.append(abs(cands.pop(k) - start))
-    return np.asarray(out)
+    ordered = sorted(truth, key=lambda t: t[2])
+    out = np.full(len(ordered), np.inf)
+    pairs = sorted((abs(c - start), n, (line, wi), k) for n, (line, wi, start, _) in enumerate(ordered)
+                   for k, c in enumerate(placed.get((line, wi), ())))
+    used = set()
+    for d, n, key, k in pairs:
+        if np.isinf(out[n]) and (key, k) not in used:
+            out[n] = d
+            used.add((key, k))
+    return out
 
 
 def truth_score(occurrences, truth):

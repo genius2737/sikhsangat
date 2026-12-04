@@ -2,11 +2,13 @@
 34 of 38 recordings. This runs the same search (identify.cjs, unchanged) on
   - a seeded sample of those 34, on the original recording, and
   - the held-out tracks, on both, where the old batch's shabad is a (model-made, not heard) reference.
-usage: python ident.py            (mms aligner only; results in V2/ident.json)"""
+usage: python ident.py [minutes]  (mms aligner only; results in V2/ident.json; no recording is started after the
+given minutes, 75 unless said, and running it again goes on)"""
 import json
 import os
 import random
 import sys
+import time
 
 import v2common as v
 import engine
@@ -58,10 +60,14 @@ def main():
     failed, total = sample()
     jobs = [(i, 'mix', 'failed-before') for i in failed]
     jobs += [(i, k, 'held') for i in v.tracks()['held'] for k in ('mix', 'voc') if k == 'mix' or (v.STEMS / f'{i}.vocals.wav').exists()]
+    deadline = time.time() + 60 * float(sys.argv[1] if len(sys.argv) > 1 else 75)
     for tid, kind, group in jobs:
         key = f'{tid}|{kind}'
         if key in results:
             continue
+        if time.time() > deadline:
+            print('time is up;', len(results), 'of', len(jobs), 'done')
+            break
         found = identify(tid, kind, net)
         row = dict(group=group, grade=found['grade'], shabads=found['shabads'], found_by=found['foundBy'], of_failed=total)
         if group == 'held':
