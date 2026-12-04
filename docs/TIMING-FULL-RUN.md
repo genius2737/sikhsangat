@@ -76,6 +76,20 @@ half of each group's recordings must come out aligned.
   detached start (with an already finished track). Seek check: 12 files, 6,000 random jumps, no wrong word.
 - Review pages: `TIMING_HOMEeview\<id>.html` (19; none for the 3 unidentified shabads). Nobody has listened to them.
 
+## Pilot, Sehaj Paath by Ang, 4 December 2026: gate PASSED, paath-only run started
+
+Three recordings chosen before any result (`mehnga-003`, `072`, `142`), nothing published. Rule: `gate.py --mode paath`.
+
+| Recording | Result | Word starts within 150 ms | within 500 ms |
+| --- | --- | --- | --- |
+| mehnga-003 (Ang 22-28) | line-level | 91.1% | 92.8% |
+| mehnga-072 (Ang 719-730) | line-level | 94.9% | 97.4% |
+| mehnga-142 (Ang 1421-1426) | verified-word | 96.5% | passed (needs 98%) |
+| All 6,029 words | PASS | 94.2% (needs 90%) | 96.5% |
+
+The gate asks for the 150 ms share and half the recordings aligned. Pooled, the pilot is below the 98% within 500 ms
+that each recording needs for word timing, so only one of the three earned it. Nobody listened to any of them.
+
 ## Running it (PowerShell, on the PC)
 
 ```
