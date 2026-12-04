@@ -1,5 +1,6 @@
 """Audio decoding (read-only), MP3 seek facts and the two acoustic models."""
 import hashlib
+import os
 import subprocess
 
 import numpy as np
@@ -8,9 +9,10 @@ from common import FRAME, MODELS
 
 SR = 16000
 CHUNK = 20 * SR  # 20 s
-# Context each side of a piece, dropped from the output. It was 1 s: the int8 aligner could then lose whole words in the
-# last seconds of a piece (docs/TIMING-V2.md).
-CTX = 5 * SR
+# Context each side of a piece, dropped from the output. With 1 s the int8 aligner can lose whole words in the last
+# seconds of a piece (docs/TIMING-V2.md). 5 s cures that, but its pilot did not pass and recordings that passed before
+# were not re-checked with it, so it is opt-in: TIMING_CONTEXT_S=5.
+CTX = int(os.environ.get('TIMING_CONTEXT_S', '1')) * SR
 HOP = 320  # samples per model frame
 
 

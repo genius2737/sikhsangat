@@ -35,7 +35,8 @@ VARIANTS = {
     'strict+floor': dict(costs=dict(back=-10.0, far=-14.0), floor=-4.0),
     'cheap+floor': dict(costs=dict(same=-0.3, part=-1.5, refrain=-1.0), floor=-4.0),
 }
-TOKENS = dict(mms=mms_tokens, pa=pa_tokens, pa2=pa_tokens, paq=pa_tokens)
+# mms5, pa5: the same models with 5 s of context around each piece of audio instead of 1 s.
+TOKENS = dict(mms=mms_tokens, pa=pa_tokens, pa2=pa_tokens, paq=pa_tokens, mms5=mms_tokens, pa5=pa_tokens)
 
 
 def items(name):
@@ -71,12 +72,13 @@ def emit(args):
                 if out.exists() or (kind != 'mix' and not item.startswith(('dev-', 'held-')) and not (v.STEMS / f'{item}.rest.wav').exists()):
                     continue
                 if net is None:
-                    if model in ('mms', 'pa'):
-                        net = engine.Model(model, args.threads)
+                    if model.rstrip('5') in ('mms', 'pa'):
+                        net = engine.Model(model.rstrip('5'), args.threads)
                     else:
                         import adapt
                         net = adapt.AdaptedModel(model, args.threads)
                 started = time.time()
+                engine.CTX = (5 if model.endswith('5') else 1) * engine.SR
                 pcm = audio(item, kind)
                 em = net.emissions(pcm)
                 out.parent.mkdir(parents=True, exist_ok=True)

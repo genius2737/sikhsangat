@@ -150,10 +150,12 @@ class Text(unittest.TestCase):
 
 
 class Chunks(unittest.TestCase):
-    def test_words_are_not_lost_where_one_piece_of_audio_ends_and_the_next_begins(self):
+    def test_with_5_s_of_context_no_words_are_lost_where_a_piece_ends(self):
         """The int8 aligner sometimes hears nothing in the last seconds of the audio it is given (seen on
-        b55d12584f95: 4 s). A piece must carry enough audio after the part that is kept."""
+        b55d12584f95: 4 s). With 5 s of context (opt-in) those seconds are not part of what is kept."""
         import engine
+        self.addCleanup(setattr, engine, 'CTX', engine.CTX)
+        engine.CTX = 5 * engine.SR
 
         class Deaf:
             def run(self, _, feed):

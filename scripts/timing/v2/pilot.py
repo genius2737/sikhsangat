@@ -56,7 +56,7 @@ def run():
             continue
         code = ("import sys,v2common as v;v.below_normal();import track,argparse;"
                 "track.process(argparse.Namespace(id=sys.argv[1],threads=2,review=False,deploy=False,keep_emissions=True,fail=False,separate=False))")
-        r = subprocess.run([sys.executable, '-c', code, tid], cwd=str(v.HERE), env=dict(os.environ, TIMING_HOME=str(PILOT), PYTHONDONTWRITEBYTECODE='1'))
+        r = subprocess.run([sys.executable, '-c', code, tid], cwd=str(v.HERE), env=dict(os.environ, TIMING_HOME=str(PILOT), TIMING_CONTEXT_S='5', PYTHONDONTWRITEBYTECODE='1'))
         if r.returncode:
             print(tid, 'did not finish', flush=True)
 
