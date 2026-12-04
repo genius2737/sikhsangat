@@ -104,6 +104,53 @@ Models in `TIMING_HOME\models`: `model_int8.onnx` (HuggingFace `Corvo007/mms-300
 `pa-xlsr\` (`onnx/model.onnx`, `vocab.json`). Then `python texts.py` once, and `-Action manifest`.
 Tests: `python test_timing.py` (aligner on synthetic input, checks, text rules) and `npm run test:timing`.
 
+## Kirtan with the vocals separated (`run-kirtan.ps1`)
+
+The first kirtan pilot (above) passed nothing: the two models disagreed under the instruments. Kirtan tracks are now
+done with the voice taken out first:
+
+1. `separate.py`: Demucs `htdemucs` (MIT licence), a minute at a time with 4 s of context each side. Its own Python
+   (`TIMING_HOME\sep-venv`), so the packages of a run in progress are never changed. CPU on this PC (the Quadro 600 is
+   too old for CUDA); a CUDA GPU is used if the installed torch can see one.
+2. `stems.py`: the stem goes to `L:\timing-work\<id>\vocals.wav`, is refused if its length differs from the
+   recording's by more than 0.1 s, is decoded and **deleted** (also when anything fails).
+3. `track.py --separate`: the shabad search, both models and the checks hear the stem. **The checks and tolerances are
+   the ones in the table above, unchanged.** A track that fails them stays unverified. The timing file's `method`
+   says the vocals were separated; the audio itself is never changed.
+
+**Pilot with separation (4 Dec 2026), 5 recordings, 46 minutes of audio: none passed.** All five stayed unverified:
+one shabad could not be identified, and the other four had 73%, 62%, 55% and 24% of word starts agreeing within
+250 ms (85% is needed). One of them was also in the first pilot and went from 62% to 73%. Speed on this PC: 0.93 s of
+work per second of audio (about 60% of it separation), so the 639 h of kirtan need about 600 h, 25 days without a
+break. Five recordings are too few to say what share of the whole set will pass; it may be very small.
+
+The two models now share one more thing (the same stem), so their agreement is a little less independent than on the
+original recording. Nothing is checked by ear.
+
+```
+$k = 'I:\Gurbani App Data\timing\app-kirtan\scripts\timing\run-kirtan.ps1'
+powershell -ExecutionPolicy Bypass -File $k -Action status   # running or waiting, current track, counts, time left
+powershell -ExecutionPolicy Bypass -File $k -Action stop     # after the current track  (-Now: at once)
+powershell -ExecutionPolicy Bypass -File $k -Action start    # start or resume, hidden and detached, publishes what passes
+```
+
+- **Waits first**: while the paath-only run holds `state\run.lock`, or any of its recordings has no checkpoint, the
+  kirtan run only sleeps. It checks again before every track.
+- **Resume**: `state\status\<id>.json` after every track. A kirtan result made without separation is made again (the
+  old one is kept in `state\status-without-separation`).
+- Its own lock (`state\kirtan.lock`), `state\STOP-kirtan`, `logs\kirtan-progress.log`, `logs\kirtan-errors.log`.
+- 3 tries per track, then `failed` (`-RetryFailed`). It stops and writes why into `STATUS.md` after 5 failed tracks in a
+  row, or when the stems folder or 2 GB of free space is missing.
+- The set is every manifest row of category `kirtan` with audio. Sung banis ("(sung)" categories) are not in it.
+- It does not restart by itself after Windows restarts: use `-Action start` again.
+
+Setting up the separator on another PC: `python -m venv TIMING_HOME\sep-venv`, then in it
+`pip install torch torchaudio --index-url https://download.pytorch.org/whl/cpu` and `pip install demucs numpy`
+(here: torch 2.15.0, demucs 4.1.0). The model downloads on first use into `TIMING_HOME\models\demucs-hf`.
+
+Tests (timing venv): `python scripts\timing\test_kirtan.py` (stitching, stem deletion, summary) and
+`python scripts\timing\test_run_kirtan.py` (the real runner on a temporary folder: waiting, STOP, resume, lock, retries).
+
 ## Limits
 
 - Giani Mehnga Singh's Sehaj Paath (143 tracks): no audio here (SikhNet offers play only), so blocked. The pipeline

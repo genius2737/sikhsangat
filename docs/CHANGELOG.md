@@ -1,5 +1,11 @@
 # Changelog
 
+## Kirtan word timing with separated vocals (`feature/kirtan-timing`)
+
+`scripts/timing/run-kirtan.ps1` times the kirtan recordings with the voice separated first (Demucs htdemucs), after the
+paath-only run finishes. Same checks and tiers; what fails stays unverified. The 5-track pilot passed none.
+Notes: docs/TIMING-FULL-RUN.md.
+
 ## Sehaj Paath - Giani Mehnga Singh (`feature/sehaj-mehnga-singh`)
 
 143 entries under their exact SikhNet names in Guru Granth Sahib, each opening its Ang text; the Ang reader lists the
