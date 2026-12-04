@@ -6,6 +6,12 @@
 paath-only run finishes. Same checks and tiers; what fails stays unverified. The 5-track pilot passed none.
 Notes: docs/TIMING-FULL-RUN.md.
 
+## Sehaj Paath audio in the app and in the timing run (`feature/mehnga-audio`)
+
+The 143 link rows now play the owner's copies of Giani Mehnga Singh's recordings inside the app, through the new
+`GET /api/sehaj/audio/<file>` (folder `SEHAJ_AUDIO_DIR`). Licence note names the GurmatVeechar.com source folder. The
+timing inventory has all 143 with audio and BaniDB text by Ang; `-PlainPaathOnly` includes them. Tolerances unchanged.
+
 ## Sehaj Paath - Giani Mehnga Singh (`feature/sehaj-mehnga-singh`)
 
 143 entries under their exact SikhNet names in Guru Granth Sahib, each opening its Ang text; the Ang reader lists the

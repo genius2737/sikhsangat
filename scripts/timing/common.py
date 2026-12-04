@@ -7,6 +7,7 @@ from pathlib import Path
 ROOT = Path(os.environ.get('TIMING_APPROOT', r'I:\Gurbani App Data'))
 HOME = Path(os.environ.get('TIMING_HOME', str(ROOT / 'timing')))
 AUDIO = Path(os.environ.get('TIMING_AUDIO', str(ROOT / 'audio-library' / 'files')))
+SEHAJ_AUDIO = Path(os.environ.get('TIMING_SEHAJ_AUDIO', str(ROOT / 'audio-library' / 'sehaj-paath-mehnga-singh')))
 DATA = Path(os.environ.get('TIMING_DATA', str(ROOT / 'sangat-saathi-work' / 'data' / 'backend')))
 BACKUP = Path(os.environ.get('TIMING_BACKUP', str(ROOT / '_backup-timing')))
 SCRIPTS = Path(__file__).resolve().parent

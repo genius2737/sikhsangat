@@ -2,14 +2,16 @@
 Writes TIMING_HOME/manifest.csv, manifest-summary.json and state/duplicates.json. Reads audio only."""
 import csv
 import json
+import os
 import subprocess
 import sys
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 
 import engine
+import sehaj
 from classify import GROUP_RANK, classify
-from common import AUDIO, DATA, HOME, REMOVED, SCRIPTS, STATUS, read_json, write_json
+from common import AUDIO, DATA, HOME, REMOVED, STATUS, read_json, write_json
 
 COLS = ['order', 'id', 'category', 'group', 'heading', 'title', 'artist', 'album', 'duration_s', 'sha256', 'duplicate_of',
         'text_available', 'text', 'current_timing', 'status', 'tier', 'reason']
@@ -23,8 +25,8 @@ def probe(path):
         return None
 
 
-def file_facts(cache, tid):  # the cache is saved as it grows, so a stopped run goes on
-    path = AUDIO / f'{tid}.mp3'
+def file_facts(cache, tid, path=None):  # the cache is saved as it grows, so a stopped run goes on
+    path = path or AUDIO / f'{tid}.mp3'
     if not path.exists():
         return None
     st = path.stat()
@@ -56,7 +58,6 @@ def build():
             if n % 100 == 0:
                 write_json(HOME / 'state' / 'file-facts.json', cache)
                 print(f'{n} of {len(tracks)} files read', file=sys.stderr, flush=True)
-    write_json(HOME / 'state' / 'file-facts.json', {k: v for k, v in facts.items() if v})
 
     rows = []
     for t in tracks:
@@ -76,16 +77,21 @@ def build():
                          artist=t['artist'], album=t.get('album', ''), duration_s=f['duration'] if f else '',
                          sha256=f['sha256'] if f else '', duplicate_of='', text_available='yes' if target else 'no', text=text,
                          current_timing=current_timing(t['id']), status=status, tier=tier, reason=reason))
-    # Giani Mehnga Singh's Sehaj Paath: listed by the app, but SikhNet offers no download, so there is no audio here.
-    seed = read_json(SCRIPTS.parent.parent / 'src' / 'data' / 'seed' / 'sehaj_mehnga.json')
-    for m in seed['tracks']:
-        mm, ss = m['duration'].split(':')[-2:]
-        hours = m['duration'].split(':')[:-2]
-        rows.append(dict(id=f"mehnga-{m['no']:03d}", category='Guru Granth Sahib paath (by Ang)', group='sggs', heading='Sehaj Paath',
-                         title=m['original_name'], artist=seed['reciter'], album=seed['title'],
-                         duration_s=int(hours[0] if hours else 0) * 3600 + int(mm) * 60 + int(ss), sha256='', duplicate_of='',
-                         text_available='yes', text=f"SGGS Ang {m['angFrom']}-{m['angTo']}", current_timing='none', status='blocked', tier='',
-                         reason='no audio: SikhNet offers play only (see audio-library\\sehaj-paath-mehnga-singh\\MANIFEST.csv)'))
+    # Giani Mehnga Singh's Sehaj Paath: not in the Library; the owner's files, with the text by Ang (sehaj.py).
+    for t in sehaj.tracks():
+        info = classify(t)
+        f = file_facts(cache, t['id'], sehaj.source_path(t))
+        if f:
+            cache[t['id']] = f
+        status, tier, reason = ('not-started', '', '') if f else ('blocked', '', 'no audio file on this PC')
+        done = read_json(STATUS / f"{t['id']}.json")
+        if done:
+            status, tier, reason = done['status'], done.get('tier', ''), done.get('reason', '')
+        rows.append(dict(id=t['id'], category=info['category'], group=info['group'], heading=t['heading'], title=t['title'],
+                         artist=t['artist'], album=t['album'], duration_s=f['duration'] if f else '', sha256=f['sha256'] if f else '',
+                         duplicate_of='', text_available='yes', text=f"SGGS Ang {t['angs'][0]}-{t['angs'][1]}",
+                         current_timing=current_timing(t['id']), status=status, tier=tier, reason=reason))
+    write_json(HOME / 'state' / 'file-facts.json', {k: v for k, v in cache.items() if v})
 
     # Nitnem banis, Guru Granth Sahib, Dasam Granth, kirtan, then the rest; shorter first inside a group.
     rows.sort(key=lambda r: (GROUP_RANK[r['group']], str(r['category']), float(r['duration_s'] or 0), r['id']))
@@ -98,10 +104,12 @@ def build():
             else:
                 first[r['sha256']] = r['id']
     write_json(HOME / 'state' / 'duplicates.json', dups)
-    with open(HOME / 'manifest.csv', 'w', encoding='utf-8-sig', newline='') as f:
+    # Written beside, then renamed over: another run may be reading it.
+    with open(HOME / 'manifest.csv.tmp', 'w', encoding='utf-8-sig', newline='') as f:
         w = csv.DictWriter(f, COLS, extrasaction='ignore')
         w.writeheader()
         w.writerows(rows)
+    os.replace(HOME / 'manifest.csv.tmp', HOME / 'manifest.csv')
     hours = lambda rs: round(sum(float(r['duration_s'] or 0) for r in rs) / 3600, 1)
     todo = [r for r in rows if r['status'] == 'not-started']
     summary = dict(tracks=len(rows), with_audio=sum(1 for r in rows if r['sha256']), hours_with_audio=hours([r for r in rows if r['sha256']]),

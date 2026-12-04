@@ -59,6 +59,27 @@ def bani(bani_id):
     return data
 
 
+def ang(number):
+    """One Ang of Sri Guru Granth Sahib Ji, line by line, kept under TIMING_HOME/text."""
+    path = TEXT / f'ang-{number}.json'
+    lines = read_json(path)
+    if lines is None:
+        lines = []
+        for item in get(f'{API}/angs/{number}/G').get('page', []):
+            gur = item.get('verse', {}).get('unicode')
+            if gur:
+                lines.append(dict(id=item.get('verseId'), shabad=item.get('shabadId'), ang=number, line=item.get('lineNo'), gur=gur))
+        if not lines:
+            raise RuntimeError(f'BaniDB returned no text for Ang {number}')
+        write_json(path, lines)
+        time.sleep(0.3)
+    return lines
+
+
+def ang_range(first, last):
+    return [x for number in range(first, last + 1) for x in ang(number)]
+
+
 _sggs = None
 
 
@@ -79,6 +100,12 @@ def as_aligner_lines(lines):
 
 
 if __name__ == '__main__':
+    if sys.argv[1:] == ['angs']:  # every Ang once, so a long run does not depend on the network
+        for n in range(1, 1431):
+            ang(n)
+            if n % 100 == 0 or n == 1430:
+                print('Ang', n, flush=True)
+        sys.exit(0)
     from classify import BANI_IDS
     for i in sorted(BANI_IDS):
         d = bani(i)

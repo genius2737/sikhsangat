@@ -71,6 +71,7 @@ const PORT = Number(process.env.PORT || 4000);
 const SEED_DIR = path.join(__dirname, '..', 'src', 'data', 'seed');
 const DATA_DIR = process.env.DATA_DIR || path.join(__dirname, 'data');
 const loudness = require('./loudness').store(DATA_DIR);
+const sehajAudio = require('./sehaj').audio(process.env.SEHAJ_AUDIO_DIR || path.join(DATA_DIR, 'sehaj-audio'));
 // FRAMECHECK_ALLOW_PRIVATE=1 is for the tests only (their stand-in sites run on this machine).
 const frameCheck = require('./framecheck').create({ dataDir: DATA_DIR, allowPrivate: process.env.FRAMECHECK_ALLOW_PRIVATE === '1' });
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || 'change-me';
@@ -382,7 +383,7 @@ const CONFIG_FIELDS = [
   { key: 'feat_hukamnama', label: 'Feature: Hukamnama', type: 'select', options: ['on', 'off'] },
   { key: 'feat_nitnem', label: 'Feature: Nitnem', type: 'select', options: ['on', 'off'] },
   { key: 'feat_sggs', label: 'Feature: Guru Granth Sahib reader', type: 'select', options: ['on', 'off'] },
-  { key: 'feat_sehaj', label: 'Feature: Sehaj Paath - Giani Mehnga Singh (in Guru Granth Sahib; SikhNet pages by Ang, no audio held)', type: 'select', options: ['on', 'off'] },
+  { key: 'feat_sehaj', label: 'Feature: Sehaj Paath - Giani Mehnga Singh (in Guru Granth Sahib; plays the files in SEHAJ_AUDIO_DIR)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_listen', label: 'Feature: Radio & Kirtan', type: 'select', options: ['on', 'off'] },
   { key: 'feat_simran', label: 'Feature: Simran counter', type: 'select', options: ['on', 'off'] },
   { key: 'feat_sakhis', label: 'Feature: Sakhis', type: 'select', options: ['on', 'off'] },
@@ -513,7 +514,7 @@ function saveLibrarySetting(change) {
 const wordsDir = path.join(DATA_DIR, 'wordsync');
 const wordsCache = new Map();
 function timingsFile(id) {
-  if (!/^[0-9a-f]{12}$/.test(id)) return null;
+  if (!/^([0-9a-f]{12}|mehnga-\d{3})$/.test(id)) return null; // mehnga-NNN: Sehaj Paath (backend/sehaj.js)
   const f = path.join(wordsDir, id + '.json'), m = mtimeOf(f);
   if (!m) { wordsCache.delete(id); return null; }
   const c = wordsCache.get(id);
@@ -899,6 +900,15 @@ const server = http.createServer(async (req, res) => {
       const out = { version: version(), config: review.publicConfig(askApi.keySet() ? config : { ...config, feat_ask_ai: 'off' }) };
       for (const c of Object.keys(SCHEMA)) if (!NOT_IN_CONTENT.includes(c)) out[c] = publicRows(c);
       return send(res, 200, out);
+    }
+    // Sehaj Paath - Giani Mehnga Singh (feat_sehaj): its audio from the owner's folder, and its published word timings.
+    // The timings use the Library's address so the app reads them like any other track's, whatever the Library switch.
+    if ((req.method === 'GET' || req.method === 'HEAD') && parts[1] === 'sehaj' && parts[2] === 'audio' && parts.length === 4) {
+      return loadConfig().feat_sehaj === 'on' ? sehajAudio(req, res, parts[3]) : send(res, 404, { error: 'Sehaj Paath is turned off' });
+    }
+    if (req.method === 'GET' && parts[1] === 'library' && parts[2] === 'track' && /^mehnga-\d{3}$/.test(parts[3] || '') && parts[4] === 'words' && parts.length === 5) {
+      const w = loadConfig().feat_sehaj === 'on' ? trackWords(parts[3]) : null;
+      return w ? sendCached(req, res, w) : send(res, 404, { error: 'No word timings for this track' });
     }
     if (req.method === 'GET' && parts[1] === 'library') return libraryRoute(req, res, parts, url);
     // Even volume: measured loudness numbers (backend/loudness.js), while the Library or the Kirtan library is on.
