@@ -14,6 +14,7 @@ import { useMiniPlayerSpace } from '@/listen/placement';
 import { useContent } from '@/content';
 import { router } from 'expo-router';
 import { KARAOKE_SCREEN, UNKNOWN_ARTIST, artistSpoken, authorLine, karaokeDetail, toListenItem, type LibraryTrack } from './logic';
+import { timingLabel } from './karaokeLabel';
 import { deleteOffline, saveForOffline, useOffline } from './offline';
 import type { Load } from './hooks';
 import { openLink } from '@/links/open';
@@ -43,6 +44,7 @@ function IconButton({ icon, label, onPress, color, busy }: { icon: React.Compone
 // Title, artist, the grey source line with "Open original page", play/pause and Save for offline.
 // `queue` is the album (or saved list) the track belongs to, for next/previous; leave it out for single tracks.
 export function TrackRow({ track, queue, index, first, last, showArtist = true }: { track: LibraryTrack; queue?: LibraryTrack[]; index: number; first: boolean; last: boolean; showArtist?: boolean }) {
+  const { on } = useContent();
   const t = useTheme();
   const { item: current, phase, play, playList, toggle, stop } = useListen();
   const off = useOffline();
@@ -105,6 +107,7 @@ export function TrackRow({ track, queue, index, first, last, showArtist = true }
             <Text style={[type.small, { color: t.ink, textDecorationLine: 'underline' }]}>Sing karaoke</Text>
           </Pressable>
         ) : null}
+        {track.karaoke && on('karaoke_library') ? <Text style={[type.small, { color: t.sub }]}>{timingLabel(track.karaoke, false)}</Text> : null}
         {track.page ? (
           <Pressable onPress={() => openPage(track.page)} accessibilityRole="link" accessibilityLabel={`Open original page for ${track.title} on SikhLive.com`}
             style={{ minHeight: MIN_TOUCH, justifyContent: 'center', paddingHorizontal: 8 }}>
