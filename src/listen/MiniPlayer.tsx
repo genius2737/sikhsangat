@@ -12,6 +12,7 @@ import { useContent } from '@/content';
 import { MINI_PLAYER_HEIGHT, useMiniPlayerPlacement } from './placement';
 import { BoundedVolumePanel, VolumeButton } from './VolumeControl';
 import { openLink } from '@/links/open';
+import SeekTen from './SeekTen';
 
 export default function MiniPlayer() {
   const t = useTheme();
@@ -64,6 +65,7 @@ export default function MiniPlayer() {
         >
           {busy ? <ActivityIndicator color={t.onNavy} /> : <Ionicons name={phase === 'error' ? 'refresh' : on ? 'pause' : 'play'} size={26} color={t.onNavy} />}
         </Pressable>
+        {station ? null : <SeekTen />}
         <VolumeButton compact open={showVolume} onPress={() => setShowVolume(!showVolume)} />
         {station ? (
           <Pressable onPress={() => openLink(item.page!, { title: item.title })} accessibilityRole="link" accessibilityLabel={`${PLAY_TEXT.openOnSite}: ${item.title}`} hitSlop={4} style={{ width: MIN_TOUCH, height: MIN_TOUCH, alignItems: 'center', justifyContent: 'center' }}>
