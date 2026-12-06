@@ -6,7 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useApp } from './store';
 import { FONT_STEP, MAX_FONT, MIN_FONT, clampFont } from './settings';
 import { Button, Pill, fonts, type, useA11yPass, useTheme } from './ui';
-import { decorative, gurmukhiLang } from './a11y';
+import { decorative, gurmukhiLang, verseRowRole } from './a11y';
 import type { Verse } from './api/banidb';
 import { SPEEDS, SPEED_LABELS, markFinished, savePosition, setSpeed, useReaderState } from './readerState';
 import { atEnd, offsetFor, positionAt, type VerseBox } from './reader/position';
@@ -366,6 +366,7 @@ const VerseRow = memo(function VerseRow({ v, i, word, followed, fontSize, englis
       onPress={onTap ? () => onTap(i) : undefined}
       accessibilityState={followed || lineLit ? { selected: true } : undefined}
       onLongPress={() => onCopy(v)}
+      {...verseRowRole(a11y, !!onTap)}
       accessibilityHint="Long press to copy this verse"
       onLayout={(e) => onLayoutAt(i, e)}
     >

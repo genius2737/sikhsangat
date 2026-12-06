@@ -19,7 +19,7 @@ import { NotoSansDevanagari_400Regular } from '@expo-google-fonts/noto-sans-deva
 import { useDark } from './store';
 import { useContent } from './content';
 import { useMiniPlayerSpace } from './listen/placement';
-import { A11Y_FLAG, decorative, gurmukhiLang } from './a11y';
+import { A11Y_FLAG, decorative, gurmukhiLang, iconTextColor, pillLabel } from './a11y';
 
 // ---------- Colour tokens ----------
 // Keys up to onPrimary are the original palette shape; keep them, other screens use them.
@@ -282,6 +282,12 @@ export function useA11yPass() {
   return on(A11Y_FLAG);
 }
 
+// Darker marigold for small text that used t.icon (feat_a11y_pass); the plain icon colour when the switch is off.
+export function useIconText() {
+  const t = useTheme();
+  return iconTextColor(useA11yPass(), t.icon);
+}
+
 export function IconChip({ icon, tone = 'sand', size = 44 }: { icon: IconName; tone?: 'sand' | 'mint' | 'navy' | 'accent'; size?: number }) {
   const t = useTheme();
   const a11y = useA11yPass();
@@ -342,7 +348,7 @@ export function Pill({ label, active, onPress, icon, accessibilityLabel, disable
       disabled={disabled}
       accessibilityRole="button"
       accessibilityState={{ selected: !!active, disabled: !!disabled }}
-      accessibilityLabel={accessibilityLabel}
+      accessibilityLabel={pillLabel(a11y, label, accessibilityLabel, icon)}
       style={({ pressed }) => [styles.pill, { backgroundColor: active ? t.primary : t.card, borderColor: active ? t.primary : t.line }, pressed && styles.pressed, disabled && styles.disabled]}
     >
       {icon ? <Ionicons name={icon} size={16} color={active ? fg : t.icon} {...decorative(a11y)} /> : null}

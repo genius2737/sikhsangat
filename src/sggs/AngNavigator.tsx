@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Platform, Text, View } from 'react-native';
 import { TextBox } from '@/keyboard/Keyboard';
-import { Pill, type, useTheme } from '@/ui';
+import { Pill, type, useIconText, useTheme } from '@/ui';
 import { FIRST_ANG, LAST_ANG, parseAng } from './ang';
 import { AngSlider } from './AngSlider';
 
@@ -14,6 +14,7 @@ const ANG_BOX_W = 132;
 const ANG_BOX_COMPACT_W = 108;
 export function AngField({ value, onGo, compact }: { value?: number; onGo: (ang: number) => void; compact?: boolean }) {
   const t = useTheme();
+  const it = useIconText();
   const [text, setText] = useState(value ? String(value) : '');
   const [err, setErr] = useState('');
   useEffect(() => { if (value) { setText(String(value)); setErr(''); } }, [value]);
@@ -41,7 +42,7 @@ export function AngField({ value, onGo, compact }: { value?: number; onGo: (ang:
         />
         {compact ? null : <Pill label="Go" accessibilityLabel="Open this Ang" onPress={go} />}
       </View>
-      {err ? <Text accessibilityLiveRegion="polite" style={[type.small, { color: t.icon, marginTop: 4 }]}>{err}</Text> : null}
+      {err ? <Text accessibilityLiveRegion="polite" style={[type.small, { color: it, marginTop: 4 }]}>{err}</Text> : null}
     </View>
   );
 }
