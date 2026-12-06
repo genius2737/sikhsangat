@@ -53,6 +53,7 @@
     "test:accounts": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/accounts/logic.test.mjs",
     "test:voice": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/voice/logic.test.mjs",
     "test:amritvela": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/amritvela/logic.test.mjs",
+    "test:a11y": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/a11y.test.mjs",
     "test:radio": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/radio/logic.test.mjs",
     "test:review": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/review/logic.test.mjs",
     "test:vyakhya": "node backend/vyakhya.test.js && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/vyakhya/logic.test.mjs",

@@ -7,7 +7,8 @@ import * as SplashScreen from 'expo-splash-screen';
 import * as ScreenOrientation from 'expo-screen-orientation';
 import { AppProvider, useApp } from '@/store';
 import { ContentProvider } from '@/content';
-import { appFonts, fonts, useTheme } from '@/ui';
+import { appFonts, fonts, useA11yPass, useTheme } from '@/ui';
+import { setFocusRing } from '@/a11y';
 import { removeOldCache } from '@/api/banidb';
 import { ListenProvider } from '@/listen/PlayerProvider';
 import MiniPlayer from '@/listen/MiniPlayer';
@@ -34,6 +35,9 @@ const SEARCH_ON_SCREENS = new Set([
 function Shell() {
   const { state } = useApp();
   const t = useTheme();
+  // Accessibility pass (feat_a11y_pass): a clear keyboard focus ring on the web.
+  const a11y = useA11yPass();
+  useEffect(() => { if (Platform.OS === 'web') setFocusRing(a11y); }, [a11y]);
   // Here, not in Root: Shell renders the Stack, so the navigator exists when a tapped reminder calls router.push.
   useEffect(() => listenForNotificationTaps(), []);
   // Save my progress online: while signed in, progress is saved when the app goes to the background.

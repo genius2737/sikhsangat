@@ -19,6 +19,7 @@ import { NotoSansDevanagari_400Regular } from '@expo-google-fonts/noto-sans-deva
 import { useDark } from './store';
 import { useContent } from './content';
 import { useMiniPlayerSpace } from './listen/placement';
+import { A11Y_FLAG, decorative, gurmukhiLang } from './a11y';
 
 // ---------- Colour tokens ----------
 // Keys up to onPrimary are the original palette shape; keep them, other screens use them.
@@ -250,8 +251,9 @@ export function P({ children, muted, style }: { children: React.ReactNode; muted
 // Any Gurmukhi text: Noto Sans Gurmukhi with room for matras above and below.
 export function GText({ children, size = 20, bold, muted, style }: { children: React.ReactNode; size?: number; bold?: boolean; muted?: boolean; style?: StyleProp<TextStyle> }) {
   const c = useInk();
+  const a11y = useA11yPass();
   return (
-    <Text style={[{ fontFamily: bold ? fonts.gurmukhiBold : fonts.gurmukhi, fontSize: size, lineHeight: Math.round(size * 1.6), color: muted ? c.sub : c.ink }, style]}>
+    <Text {...(gurmukhiLang(a11y) as object)} style={[{ fontFamily: bold ? fonts.gurmukhiBold : fonts.gurmukhi, fontSize: size, lineHeight: Math.round(size * 1.6), color: muted ? c.sub : c.ink }, style]}>
       {children}
     </Text>
   );
@@ -274,12 +276,19 @@ export function SectionTitle({ title, action, onAction }: { title: string; actio
 
 export type IconName = keyof typeof Ionicons.glyphMap;
 
+// Accessibility pass switch (feat_a11y_pass, off by default).
+export function useA11yPass() {
+  const { on } = useContent();
+  return on(A11Y_FLAG);
+}
+
 export function IconChip({ icon, tone = 'sand', size = 44 }: { icon: IconName; tone?: 'sand' | 'mint' | 'navy' | 'accent'; size?: number }) {
   const t = useTheme();
+  const a11y = useA11yPass();
   const bg = tone === 'mint' ? t.mint : tone === 'navy' ? t.navy : tone === 'accent' ? t.accent : t.sand;
   const fg = tone === 'navy' ? t.accent : tone === 'accent' ? t.onAccent : t.icon;
   return (
-    <View style={{ width: size, height: size, borderRadius: size * 0.32, backgroundColor: bg, alignItems: 'center', justifyContent: 'center' }}>
+    <View {...decorative(a11y)} style={{ width: size, height: size, borderRadius: size * 0.32, backgroundColor: bg, alignItems: 'center', justifyContent: 'center' }}>
       <Ionicons name={icon} size={Math.round(size * 0.5)} color={fg} />
     </View>
   );
@@ -303,6 +312,7 @@ export function Tile({ icon, label, href, onPress }: { icon: IconName; label: st
 export function Button({ title, onPress, tone = 'primary', icon, style, disabled, accessibilityLabel }: { title: string; onPress: () => void; tone?: 'primary' | 'ghost' | 'accent'; icon?: IconName; style?: StyleProp<ViewStyle>; disabled?: boolean; accessibilityLabel?: string }) {
   const t = useTheme();
   const navy = useContext(OnNavy);
+  const a11y = useA11yPass();
   const look =
     tone === 'accent' ? { bg: t.accent, fg: t.onAccent, border: t.accent }
     : tone === 'ghost' ? { bg: 'transparent', fg: navy ? t.onNavy : t.ink, border: navy ? t.onNavySub : t.line }
@@ -317,7 +327,7 @@ export function Button({ title, onPress, tone = 'primary', icon, style, disabled
       style={({ pressed }) => [styles.btn, { backgroundColor: look.bg, borderColor: look.border }, style, pressed && styles.pressed, disabled && styles.disabled]}
     >
       <Text style={[type.bodyStrong, { color: look.fg }]}>{title}</Text>
-      {icon ? <Ionicons name={icon} size={18} color={look.fg} /> : null}
+      {icon ? <Ionicons name={icon} size={18} color={look.fg} {...decorative(a11y)} /> : null}
     </Pressable>
   );
 }
@@ -325,6 +335,7 @@ export function Button({ title, onPress, tone = 'primary', icon, style, disabled
 export function Pill({ label, active, onPress, icon, accessibilityLabel, disabled }: { label: string; active?: boolean; onPress: () => void; icon?: IconName; accessibilityLabel?: string; disabled?: boolean }) {
   const t = useTheme();
   const fg = active ? t.onPrimary : t.ink;
+  const a11y = useA11yPass();
   return (
     <Pressable
       onPress={onPress}
@@ -334,7 +345,7 @@ export function Pill({ label, active, onPress, icon, accessibilityLabel, disable
       accessibilityLabel={accessibilityLabel}
       style={({ pressed }) => [styles.pill, { backgroundColor: active ? t.primary : t.card, borderColor: active ? t.primary : t.line }, pressed && styles.pressed, disabled && styles.disabled]}
     >
-      {icon ? <Ionicons name={icon} size={16} color={active ? fg : t.icon} /> : null}
+      {icon ? <Ionicons name={icon} size={16} color={active ? fg : t.icon} {...decorative(a11y)} /> : null}
       {label ? <Text style={[type.label, { color: fg }]}>{label}</Text> : null}
     </Pressable>
   );
