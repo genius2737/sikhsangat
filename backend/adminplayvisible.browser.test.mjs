@@ -170,6 +170,14 @@ const headOf = (l) => l.head || '#main .bar';
         ok(s.found && s.pageWide <= vp.width, `${vp.label}: ${l.name}: the page does not scroll sideways (${s.pageWide} <= ${vp.width})`);
       }
 
+      if (vp.phone) {
+        // 360 px, the narrowest common phone: the Library page's two cards (Headings, Licence notes) were 11 px too wide.
+        await page.setViewportSize({ width: 360, height: 740 });
+        await open(page, LISTS.find((l) => l.name === 'Library tracks'));
+        const wide = await page.evaluate(() => document.documentElement.scrollWidth);
+        ok(wide <= 360, `phone 360 x 740: the Library page does not scroll sideways (${wide} <= 360)`);
+        await page.setViewportSize({ width: vp.width, height: vp.height });
+      }
       if (!vp.phone) {
         // The long radio row: Play, Preview and Edit all on screen, and still there with the Preview panel open.
         await open(page, LISTS[0]);

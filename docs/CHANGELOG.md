@@ -6,7 +6,7 @@
 - Amritvela, Watch while the channel is not live: recent videos now show (it said the video could not be shown).
 - Website on a plain http server (a preview on this PC): the server’s own recordings play (Sehaj Paath did not).
 - A screen without a title of its own says Sangat Saathi, not its file name.
-- Dashboard on a phone: choosing a page in the menu brings the page up.
+- Dashboard on a phone: choosing a page in the menu brings the page up; the Library page no longer scrolls sideways at 360 px.
 
 ## TV notice works with no JavaScript (`feature/tv-gate-noscript`)
 
