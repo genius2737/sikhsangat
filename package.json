@@ -84,6 +84,7 @@
     "test:tv-soak": "node tv/tests/soak.test.mjs",
     "test:search": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/search/logic.test.mjs",
     "search:banis": "node scripts/search/make-banis.mjs",
+    "test:three-scripts": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/scripts/logic.test.mjs",
     "test:keyboard": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/keyboard/logic.test.mjs && node backend/keyboard.test.js && node backend/adminkeyboard.browser.test.mjs",
     "test:admin-search": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON backend/adminsearch.test.js",
     "test:ask-ai": "node backend/ask.test.js && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/ask/logic.test.mjs",

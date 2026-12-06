@@ -416,6 +416,7 @@ const CONFIG_FIELDS = [
   // Daily Hukamnama (backend/dailyhukamnama.js): SGPC's date, Ang and audio links, text from BaniDB; audio never stored here.
   { key: 'feat_daily_hukamnama', label: "Feature: Today's Hukamnama (Sri Harmandir Sahib: SGPC audio link with credit, text from BaniDB, karaoke, archive)", type: 'select', options: ['on', 'off'] },
   { key: 'feat_keyboard', label: 'Feature: In-app keyboard (English, Hindi and Punjabi keys on every text box, with Phonetic typing)', type: 'select', options: ['on', 'off'] },
+  { key: 'feat_three_scripts', label: 'Feature: Three scripts in the reader and Nitnem (Gurmukhi, Roman, Devanagari, with BaniDB meanings)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_admin_search', label: 'Feature: Admin search (this dashboard: one search box for every list)', type: 'select', options: ['on', 'off'] },
   // Audio clean (backend/audiocleanpage.js): only the dashboard's A and B review page; the cleaning is a PC tool
   // (scripts/audio-clean), and this server never receives, serves or stores the audio.
