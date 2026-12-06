@@ -1,5 +1,13 @@
 # Changelog
 
+## Bugs found testing every screen (`fix/overnight-screen-bugs`)
+
+- Bottom tabs from 768 px wide: the label stays under the icon; the highlight used to cover it.
+- Amritvela, Watch while the channel is not live: recent videos now show (it said the video could not be shown).
+- Website on a plain http server (a preview on this PC): the server’s own recordings play (Sehaj Paath did not).
+- A screen without a title of its own says Sangat Saathi, not its file name.
+- Dashboard on a phone: choosing a page in the menu brings the page up.
+
 ## TV notice works with no JavaScript (`feature/tv-gate-noscript`)
 
 On a real LG TV the "Before you start" notice showed with a focus ring on OK, but OK did nothing. The notice was
