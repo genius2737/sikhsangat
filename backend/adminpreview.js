@@ -592,6 +592,8 @@
         'Settings in the app: use it on every box (the phone keyboard is the default); the last language is remembered on the phone only',
         'Text typed this way finds the same results in Search (typo tolerant) and saves as standard Unicode',
       ] },
+    { flag: 'feat_practice_score', open: 'library', note: 'No API: the scoring runs on the phone. Needs a Punjabi speech recogniser (not in the app yet); without one the words show as not checked.',
+      works: ['After a sing-along take in Library karaoke, the words sung are compared with the shabad line by line', 'Missed words are named; words lead the score, timing and pitch refine it', 'No overall score while the words are not checked', 'Nothing is uploaded'] },
     // Admin search lives in this dashboard, not in the app: its test is signed in (signedIn), and it answers 404 while off.
     { flag: 'feat_admin_search', open: '', admin: true, offStatus: 404, api: { url: '/api/admin/search?q=sakhi&limit=1', signedIn: true, count: (j) => ((j && j.groups) || []).length },
       works: ['The search box at the top of the menu (press /) searches every list at once: Gurmukhi, roman or Hindi letters, any case, accents and small typos',
