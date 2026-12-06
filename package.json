@@ -72,6 +72,7 @@
     "test:official-links": "node backend/officiallinks.test.js && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/officiallinks/logic.test.mjs",
     "test:smoke": "node scripts/smoke-web.mjs",
     "test:player-web": "node scripts/player-web.test.mjs",
+    "test:admin-edit": "node backend/adminedit.test.js && node backend/adminedit.browser.test.mjs",
     "test:admin-play": "node backend/adminplay.test.js && node backend/adminplay.browser.test.mjs && node backend/adminplayvisible.browser.test.mjs",
     "test:radio-24h": "node backend/radio24h.test.js",
     "test:link-check": "node backend/linkcheck.test.js",
