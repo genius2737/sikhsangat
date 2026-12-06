@@ -48,7 +48,7 @@ const ok = (c, msg) => { if (!c) { console.error('FAIL:', msg); fail = true; } e
 
 const PW = 'testpw-edit-browser';
 const dir = mkdtempSync(join(tmpdir(), 'ss-edit-be-'));
-const port = 6600 + Math.floor(Math.random() * 90);
+const port = 7200 + Math.floor(Math.random() * 90); // not the 6665-6669 range: fetch refuses those ports
 const base = `http://localhost:${port}`;
 const srv = spawn(process.execPath, ['server.js'], { cwd: HERE, env: { ...process.env, PORT: String(port), DATA_DIR: dir, ADMIN_PASSWORD: PW }, stdio: 'ignore' });
 const api = async (m, p, b, t) => {
