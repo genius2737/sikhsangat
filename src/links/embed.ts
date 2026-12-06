@@ -11,6 +11,13 @@ export type { Resolved, ResolveOpts, MediaKind } from '../../backend/mediaresolv
 export type Embed = EmbedHit | MapHit;
 
 export const { YOUTUBE_CHANNELS, EMBED_ALLOWLIST, EMBED_ORIGINS, FRAME_SANDBOX, FRAME_REFERRER, CSP_FRAME_SRC, CSP_MEDIA_SRC, REASON } = R;
+// The website's Content-Security-Policy (csp.web.ts). Media is https only, except from the app's own server when that is
+// plain http (the preview on this PC): without it the server's own recordings could not play there.
+export function webCsp(apiUrl: string): string {
+  const own = /^http:\/\/[a-z0-9.-]+(:\d+)?\/?$/i.test(apiUrl) ? ` ${apiUrl.replace(/\/$/, '')}` : '';
+  return `${CSP_FRAME_SRC}; ${CSP_MEDIA_SRC}${own}`;
+}
+
 export const youtubeLive = R.youtubeLive;
 export const youtubeUploads = R.youtubeUploads;
 export const mapEmbed = R.mapEmbed;

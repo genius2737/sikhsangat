@@ -158,6 +158,11 @@ const headOf = (l) => l.head || '#main .bar';
 
       for (const l of LISTS) {
         await open(page, l);
+        // Phone: the menu is about two screens tall and sits above the page, so choosing a page must bring it up.
+        if (vp.phone && !l.via) {
+          const top = await page.evaluate(() => Math.round(document.querySelector('#main').getBoundingClientRect().top));
+          ok(top >= -2 && top < 120, `${vp.label}: ${l.name}: choosing it in the menu shows the page (its top is at y ${top})`);
+        }
         const s = await playSpot(page, scopeOf(l), vp.phone ? headOf(l) : null);
         // ADMIN_PLAY_SHOTS=<folder outside the repo>: a screenshot of each list's first screen, to look at by eye.
         if (process.env.ADMIN_PLAY_SHOTS) await page.screenshot({ path: join(process.env.ADMIN_PLAY_SHOTS, `${vp.width}-${l.k || l.nav.slice(4)}.png`) });
