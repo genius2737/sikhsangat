@@ -1,5 +1,15 @@
 # Changelog
 
+## Louder boost for quiet recordings (`feature/louder`)
+
+A "Louder boost" switch in the Volume panel, off by default. When on, the sound is led through +6 dB of gain, a
+compressor and a hard ceiling that no sample passes. Off, the player is not touched. A server that does not let the
+page read its audio is left as it was (so it is never silenced), and the panel says it cannot be boosted.
+
+Limits: the website only (computer and Android browsers), not the phone app, iPhone or iPad. Not tried on a real phone
+or judged by ear, and playing with the screen off while it is on is not tested. Tests: `npm run test:volume`,
+`npm run test:louder-web`.
+
 ## TV notice works with no JavaScript (`feature/tv-gate-noscript`)
 
 On a real LG TV the "Before you start" notice showed with a focus ring on OK, but OK did nothing. The notice was
