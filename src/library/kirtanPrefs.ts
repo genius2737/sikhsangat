@@ -5,6 +5,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useEffect, useState } from 'react';
 import { DEFAULT_KIRTAN_PREFS, cleanKirtanPrefs, type KirtanPrefs } from './kirtansync';
 import { DEFAULT_TEXT_PREFS, cleanTextPrefs, type TextPrefs } from './kirtanText';
+import { DEFAULT_ROW_PREFS, cleanRowPrefs, type RowPrefs } from './rowsLogic';
 
 const KEY = 'sangat.kirtanLines.v1';
 let state: KirtanPrefs = { ...DEFAULT_KIRTAN_PREFS };
@@ -56,4 +57,29 @@ export function useKirtanPrefs(): KirtanPrefs {
     return () => { listeners.delete(l); };
   }, []);
   return state;
+}
+
+// Karaoke in three languages (feat_karaoke_scripts, src/library/rowsLogic.ts): which extra rows are on, one switch
+// per row, kept on this phone. Default: Gurmukhi plus the English meaning. Same pattern as the stores above.
+const ROWS_KEY = 'sangat.karaokeRows.v1';
+let rows: RowPrefs = { ...DEFAULT_ROW_PREFS };
+const rowListeners = new Set<() => void>();
+let rowsLoaded = false;
+export function setRowPrefs(next: RowPrefs) {
+  rows = cleanRowPrefs(next);
+  rowListeners.forEach((l) => l());
+  AsyncStorage.setItem(ROWS_KEY, JSON.stringify(rows)).catch(() => {});
+}
+export function useRowPrefs(): RowPrefs {
+  const [, tick] = useState(0);
+  useEffect(() => {
+    if (!rowsLoaded) {
+      rowsLoaded = true;
+      AsyncStorage.getItem(ROWS_KEY).then((raw) => { if (raw) { rows = cleanRowPrefs(raw); rowListeners.forEach((l) => l()); } }).catch(() => {});
+    }
+    const l = () => tick((n) => n + 1);
+    rowListeners.add(l);
+    return () => { rowListeners.delete(l); };
+  }, []);
+  return rows;
 }

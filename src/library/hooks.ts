@@ -7,7 +7,8 @@ import {
 } from './logic';
 import { parseWords, type WordTimings } from './wordsync';
 import { parseKirtanLines, type KirtanTimings } from './kirtansync';
-import { aidsFromShabad, shabadsOf, type LineAids } from './kirtanText';
+import { aidsFromPage, aidsFromShabad, shabadsOf, type LineAids } from './kirtanText';
+import { angUrl, angsAhead, wantOfAng } from './rowsLogic';
 import { fetchJson } from '@/api/banidb';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { HttpError, getJson, linesPath, wordsPath } from './api';
@@ -194,4 +195,46 @@ export function useKirtanAids(tm: KirtanTimings | null, wanted: boolean): AidsSt
   // A different track (or none) never shows the last track's aids.
   if (!tm || !wanted) return NO_AIDS;
   return st;
+}
+
+// Karaoke in three languages for word-timed (paath) tracks (feat_karaoke_scripts): BaniDB's answer for the ang being
+// sung and the next ones, fetched ahead so the lines are ready before they are sung. Each ang is fetched once, kept in
+// memory and on the phone (works offline after the first time); a failed ang is retried on the next call, never
+// invented. Lines whose Gurmukhi is not exactly BaniDB's get nothing (src/library/kirtanText.ts aidsFromPage).
+type AngAids = { aids: Map<number, LineAids>; used: Set<string> };
+const angCache = new Map<string, AngAids>(); // by track and ang: which lines match depends on the track
+const angBusy = new Set<string>();
+export function useAngAids(tm: WordTimings | null, focus: number, wanted: boolean): { get: (ang: number | null, line: number | null) => LineAids | null | undefined; used: Set<string>; loading: boolean } {
+  const [, tick] = useState(0);
+  const angs = tm && wanted ? angsAhead(tm.lines, focus) : [];
+  const key = (a: number) => `${tm?.id}:${a}`;
+  const need = angs.filter((a) => !angCache.has(key(a)));
+  useEffect(() => {
+    if (!tm || !wanted) return;
+    let live = true;
+    for (const ang of angsAhead(tm.lines, focus)) {
+      const ck = key(ang);
+      if (angCache.has(ck) || angBusy.has(ck)) continue;
+      angBusy.add(ck);
+      const k = `banidb:kang:${ang}`;
+      (async () => {
+        let raw: unknown = null;
+        try { raw = await fetchJson(angUrl(ang)); AsyncStorage.setItem(k, JSON.stringify(raw)).catch(() => {}); }
+        catch { try { const c = await AsyncStorage.getItem(k); raw = c ? JSON.parse(c) : null; } catch { raw = null; } }
+        if (raw) {
+          const used = new Set<string>();
+          angCache.set(ck, { aids: aidsFromPage(raw, wantOfAng(tm.lines, ang), used), used });
+        }
+      })().finally(() => { angBusy.delete(ck); if (live) tick((n) => n + 1); });
+    }
+    return () => { live = false; };
+  }, [tm, wanted, angs.join(',')]); // eslint-disable-line react-hooks/exhaustive-deps
+  const used = new Set<string>();
+  angs.forEach((a) => angCache.get(key(a))?.used.forEach((u) => used.add(u)));
+  return {
+    // undefined: this ang is not loaded (yet); null: loaded, but BaniDB has no matching line
+    get: (ang, line) => { const c = ang != null && line != null ? angCache.get(key(ang)) : undefined; return c ? c.aids.get(line as number) ?? null : undefined; },
+    used,
+    loading: wanted && need.length > 0,
+  };
 }

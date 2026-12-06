@@ -6,7 +6,11 @@ import { ScrollView, Text, View } from 'react-native';
 import { fonts, type, useTheme } from '@/ui';
 import { useContent } from '@/content';
 import { useListen } from '@/listen/PlayerProvider';
-import { useWords } from './hooks';
+import { useAngAids, useWords } from './hooks';
+import { LineRows, RowToggles } from './ThreeLanguageRows';
+import { buildRows, rowsCredit, TOGGLE_KEYS, type RowPrefs } from './rowsLogic';
+import { setRowPrefs, useRowPrefs } from './kirtanPrefs';
+import type { LineAids } from './kirtanText';
 import { NOT_VERIFIED_NOTE } from './karaokeLabel';
 import { currentWord, estimateTime, focusLine, lineState, wordState, type SyncLine, type WordState } from './wordsync';
 
@@ -43,17 +47,31 @@ const Line = memo(function Line({ line, state, t, cur, colors }: { line: SyncLin
   );
 });
 
+// The extra rows under a Gurmukhi line; nothing until BaniDB's answer for its ang is in (a is undefined), so a line
+// never says "not available" before it has been asked. How they light: litFor in src/library/rowsLogic.ts.
+function ExtraRows({ line, a, rp, active, word }: { line: SyncLine; a: LineAids | null | undefined; rp: RowPrefs; active: boolean; word: number | null }) {
+  if (a === undefined) return null;
+  const gur = line.words.map((w) => w.w).join(' ');
+  const rows = buildRows(gur, a ?? undefined, rp);
+  if (rows.length < 2) return null;
+  return <LineRows rows={rows} gur={gur} active={active} word={word} size={20} gurRow={false} />;
+}
+
 export default function SyncedText() {
   const t = useTheme();
   const { on } = useContent();
   const { item, phase, currentTime } = useListen();
   const id = on('library') && item?.kind === 'library' ? item.id : null;
   const tm = useWords(id);
+  // Karaoke in three languages (feat_karaoke_scripts): rows under each Gurmukhi line, from BaniDB for the same line.
+  const three = on('karaoke_scripts');
+  const rp = useRowPrefs();
   const now = usePlaybackTime(currentTime, phase === 'playing');
   const scroll = useRef<ScrollView>(null);
   const ys = useRef<number[]>([]);
   const userAt = useRef(0);
   const focus = tm ? focusLine(tm, now) : 0;
+  const angAids = useAngAids(tm, focus, three && TOGGLE_KEYS.some((k) => rp[k]));
   const colors = useMemo<Record<WordState, string>>(() => ({ current: t.accent, past: MAROON, next: t.onNavy }), [t.accent, t.onNavy]);
 
   useEffect(() => {
@@ -71,6 +89,8 @@ export default function SyncedText() {
         Gurbani, lit as it is sung. Text: BaniDB.
       </Text>
       {on('karaoke_library') && !tm.verified ? <Text style={[type.small, { color: t.onNavySub, marginBottom: 6 }]}>{NOT_VERIFIED_NOTE}</Text> : null}
+      {three ? <RowToggles prefs={rp} onChange={setRowPrefs} /> : null}
+      {three && angAids.used.size ? <Text style={[type.small, { color: t.onNavySub, marginBottom: 6 }]}>{rowsCredit(angAids.used, rp)}</Text> : null}
       <ScrollView
         ref={scroll}
         style={{ maxHeight: PANEL_HEIGHT }}
@@ -83,6 +103,7 @@ export default function SyncedText() {
           return (
             <View key={i} onLayout={(e) => { ys.current[i] = e.nativeEvent.layout.y; }} style={{ paddingVertical: 3 }}>
               <Line line={l} state={state} t={state === 'active' ? now : 0} cur={cur && cur[0] === i ? cur[1] : -1} colors={colors} />
+              {three ? <ExtraRows line={l} a={angAids.get(l.ang, l.line)} rp={rp} active={state === 'active'} word={cur && cur[0] === i ? cur[1] : null} /> : null}
             </View>
           );
         })}
