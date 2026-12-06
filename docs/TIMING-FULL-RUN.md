@@ -90,6 +90,15 @@ Three recordings chosen before any result (`mehnga-003`, `072`, `142`), nothing 
 The gate asks for the 150 ms share and half the recordings aligned. Pooled, the pilot is below the 98% within 500 ms
 that each recording needs for word timing, so only one of the three earned it. Nobody listened to any of them.
 
+## Pilot, Nitnem and Guru Granth Sahib bani tracks, 6 December 2026: gate FAILED, nothing re-run
+
+The Mehnga fix (`TIMING_CONTEXT_S=5` and `TIMING_OPENING_MATCH=1`) on 10 tracks that had not passed (needs-review or unverified), with 5 passing tracks as controls. Tolerances unchanged; nothing published. The rule was: re-run the rest only if at least 5 of the 10 pass and no control gets worse.
+
+- Passed: **1 of 10** (`cb36e5546273`, Sukhmani Sahib part 1, line-level). 6 stayed needs-review and 3 stayed unverified.
+- Controls: none worse. `8098bd34e823` rose from line-level to verified-word; the other 4 kept their tier.
+- The one that passed was the only recording of a part of a bani, the only kind the opening-line match changes. For whole banis only the 5 s context applies.
+- Reasons left on the 9: words of the text not found in the audio, and the two models disagreeing. 105 bani tracks had not passed before this pilot; 15 of them are exact duplicates.
+
 ## Running it (PowerShell, on the PC)
 
 ```
