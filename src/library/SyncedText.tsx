@@ -3,7 +3,8 @@
 // without them, or for words marked not sung, nothing is lit and nothing is said. Keeps the sung line in view.
 import React, { memo, useEffect, useMemo, useRef, useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
-import { fonts, type, useTheme } from '@/ui';
+import { fonts, type, useMotionOff, useTheme } from '@/ui';
+import { scrollAnimated } from '@/a11y';
 import { useContent } from '@/content';
 import { useListen } from '@/listen/PlayerProvider';
 import { useWords } from './hooks';
@@ -44,6 +45,7 @@ const Line = memo(function Line({ line, state, t, cur, colors }: { line: SyncLin
 
 export default function SyncedText() {
   const t = useTheme();
+  const still = useMotionOff();
   const { on } = useContent();
   const { item, phase, currentTime } = useListen();
   const id = on('library') && item?.kind === 'library' ? item.id : null;
@@ -58,8 +60,8 @@ export default function SyncedText() {
   useEffect(() => {
     const y = ys.current[focus];
     if (!tm || y == null || Date.now() - userAt.current < USER_SCROLL_PAUSE_MS) return;
-    scroll.current?.scrollTo({ y: Math.max(0, y - 40), animated: true });
-  }, [tm, focus]);
+    scroll.current?.scrollTo({ y: Math.max(0, y - 40), animated: scrollAnimated(still) });
+  }, [tm, focus, still]);
 
   if (!tm) return null;
   const cur = currentWord(tm, now);

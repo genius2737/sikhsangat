@@ -10,7 +10,8 @@ import { useKeepAwake } from 'expo-keep-awake';
 import * as Clipboard from 'expo-clipboard';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Button, MIN_TOUCH, fonts, type, type IconName, type Palette } from '@/ui';
+import { Button, MIN_TOUCH, fonts, type, type IconName, type Palette, useMotionOff } from '@/ui';
+import { scrollAnimated } from '@/a11y';
 import { useContent } from '@/content';
 import {
   FAV_ID, SIZE_STEP, SPEEDS, SPEED_NAMES, addToList, clampSize, createList, credits, inList, lineAt, listById, newListId, pushRecent,
@@ -58,6 +59,7 @@ function Reading({ id, listId }: { id: number; listId: string }) {
   const textTop = useRef(0);
   const ownUntil = useRef(0);
   const userAt = useRef(0);
+  const still = useMotionOff();
 
   useEffect(() => {
     let live = true;
@@ -73,7 +75,7 @@ function Reading({ id, listId }: { id: number; listId: string }) {
   const say = (m: string) => { setToast(m); setTimeout(() => setToast(''), 1600); };
   const scrollOwn = (to: number, animated = false) => {
     ownUntil.current = Date.now() + (animated ? 800 : 250);
-    ref.current?.scrollTo({ y: to, animated });
+    ref.current?.scrollTo({ y: to, animated: scrollAnimated(still, animated) });
     y.current = to;
   };
   // Lines are laid out inside the text block; this is where a line sits in the scroll view.

@@ -7,8 +7,8 @@ import * as SplashScreen from 'expo-splash-screen';
 import * as ScreenOrientation from 'expo-screen-orientation';
 import { AppProvider, useApp } from '@/store';
 import { ContentProvider } from '@/content';
-import { appFonts, fonts, useA11yPass, useTheme } from '@/ui';
-import { setFocusRing } from '@/a11y';
+import { appFonts, fonts, useA11yPass, useMotionOff, useTheme } from '@/ui';
+import { setFocusRing, setReducedMotionCss, stackAnimation } from '@/a11y';
 import { removeOldCache } from '@/api/banidb';
 import { ListenProvider } from '@/listen/PlayerProvider';
 import MiniPlayer from '@/listen/MiniPlayer';
@@ -38,6 +38,9 @@ function Shell() {
   // Accessibility pass (feat_a11y_pass): a clear keyboard focus ring on the web.
   const a11y = useA11yPass();
   useEffect(() => { if (Platform.OS === 'web') setFocusRing(a11y); }, [a11y]);
+  // Reduced motion (feat_reduced_motion): no screen transitions, no CSS animation or smooth scroll while the device asks for it.
+  const still = useMotionOff();
+  useEffect(() => { if (Platform.OS === 'web') setReducedMotionCss(still); }, [still]);
   // Here, not in Root: Shell renders the Stack, so the navigator exists when a tapped reminder calls router.push.
   useEffect(() => listenForNotificationTaps(), []);
   // Save my progress online: while signed in, progress is saved when the app goes to the background.
@@ -55,6 +58,7 @@ function Shell() {
           headerTintColor: t.ink,
           headerStyle: { backgroundColor: t.bg },
           headerShadowVisible: false,
+          animation: stackAnimation(still),
           headerTitleStyle: { fontFamily: fonts.serif, fontSize: 18 },
           headerBackButtonDisplayMode: 'minimal',
           contentStyle: { backgroundColor: t.bg },

@@ -1,7 +1,7 @@
 // Tests for the accessibility pass (src/a11y.ts, feat_a11y_pass). Run: npm run test:a11y
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { FOCUS_STYLE_ID, ICON_TEXT_LIGHT, contrastRatio, decorative, iconTextColor, pillLabel, verseRowRole, gurmukhiLang, hitSlopFor, setFocusRing } from './a11y.ts';
+import { FOCUS_STYLE_ID, ICON_TEXT_LIGHT, contrastRatio, decorative, iconTextColor, pillLabel, verseRowRole, gurmukhiLang, hitSlopFor, setFocusRing, REDUCED_MOTION_FLAG, REDUCED_MOTION_STYLE_ID, REDUCED_MOTION_CSS, motionOff, scrollAnimated, stackAnimation, modalAnimation, setReducedMotionCss } from './a11y.ts';
 
 let n = 0;
 const test = (name, fn) => { try { fn(); n++; } catch (e) { console.error('FAIL ' + name, e); process.exitCode = 1; } };
@@ -62,5 +62,42 @@ test('verse rows get a role only when on', () => {
 test('wiring: Reader and Pill use the helpers, Gurbani text untouched', () => {
   assert.match(readFileSync(new URL('./Reader.tsx', import.meta.url), 'utf8'), /verseRowRole[(]a11y/);
   assert.match(readFileSync(new URL('./ui.tsx', import.meta.url), 'utf8'), /pillLabel[(]a11y/);
+});
+
+// ---- Reduced motion (feat_reduced_motion) ----
+test("reduced motion: needs the switch AND the system setting", () => {
+  assert.equal(REDUCED_MOTION_FLAG, "reduced_motion");
+  assert.equal(motionOff(false, true), false);
+  assert.equal(motionOff(true, false), false);
+  assert.equal(motionOff(true, true), true);
+});
+test("reduced motion: helpers leave everything alone while motion is on", () => {
+  assert.equal(scrollAnimated(false, true), true);
+  assert.equal(scrollAnimated(false, false), false);
+  assert.equal(stackAnimation(false), undefined);
+  assert.equal(modalAnimation(false, "slide"), "slide");
+});
+test("reduced motion: off removes scroll easing, transitions and modal slides", () => {
+  assert.equal(scrollAnimated(true, true), false);
+  assert.equal(stackAnimation(true), "none");
+  assert.equal(modalAnimation(true, "fade"), "none");
+});
+test("reduced motion: web style tag is added once and removed", () => {
+  const els = new Map();
+  const doc = { head: { appendChild: (e) => els.set(e.id, e) }, getElementById: (id) => els.get(id) ?? null,
+    createElement: () => ({ id: "", textContent: "", remove() { els.delete(this.id); } }) };
+  setReducedMotionCss(true, doc); setReducedMotionCss(true, doc);
+  assert.equal(els.size, 1);
+  assert.equal(els.get(REDUCED_MOTION_STYLE_ID).textContent, REDUCED_MOTION_CSS);
+  setReducedMotionCss(false, doc);
+  assert.equal(els.size, 0);
+  setReducedMotionCss(true, null);
+});
+test("reduced motion: wiring in layout, reader, synced text", () => {
+  const rd = (p) => readFileSync(new URL(p, import.meta.url), "utf8");
+  assert.match(rd("../app/_layout.tsx"), /stackAnimation[(]still/);
+  assert.match(rd("./Reader.tsx"), /scrollAnimated[(]still/);
+  assert.match(rd("./library/SyncedText.tsx"), /scrollAnimated[(]still/);
+  assert.match(rd("../app/pothi/shabad.tsx"), /scrollAnimated[(]still/);
 });
 console.log(`a11y: ${n} passed`);
