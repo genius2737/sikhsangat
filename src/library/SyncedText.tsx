@@ -6,7 +6,7 @@ import { ScrollView, Text, View } from 'react-native';
 import { fonts, type, useTheme } from '@/ui';
 import { useContent } from '@/content';
 import { useListen } from '@/listen/PlayerProvider';
-import { useWords } from './hooks';
+import { useWordsState } from './hooks';
 import { TIER_NOTE, currentWord, estimateTime, focusLine, lineState, wordState, type SyncLine, type WordState } from './wordsync';
 
 // Maroon lightened so it reads on the navy card (about 5:1); a dark maroon would vanish there.
@@ -42,13 +42,15 @@ const Line = memo(function Line({ line, state, t, cur, colors, whole }: { line: 
   );
 });
 
+export const NOT_VERIFIED = 'Word timing for this recording is not verified, so no words are lit.';
+
 export default function SyncedText() {
   const t = useTheme();
   const { on } = useContent();
   const { item, phase, currentTime } = useListen();
   // Sehaj Paath recordings have their own switch (feat_sehaj).
   const id = (on('library') && item?.kind === 'library') || (on('sehaj') && item?.kind === 'sehaj') ? item.id : null;
-  const tm = useWords(id);
+  const { tm, none } = useWordsState(id);
   const now = usePlaybackTime(currentTime, phase === 'playing');
   const scroll = useRef<ScrollView>(null);
   const ys = useRef<number[]>([]);
@@ -62,7 +64,10 @@ export default function SyncedText() {
     scroll.current?.scrollTo({ y: Math.max(0, y - 40), animated: true });
   }, [tm, focus]);
 
-  if (!tm) return null;
+  // A Sehaj Paath recording whose word timing did not pass the automatic checks: say so, light nothing.
+  if (!tm) return none && item?.kind === 'sehaj' ? (
+    <Text style={[type.small, { color: t.onNavySub, marginTop: 16 }]}>{NOT_VERIFIED}</Text>
+  ) : null;
   const cur = currentWord(tm, now);
 
   return (
