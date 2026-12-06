@@ -120,6 +120,28 @@ class OpeningLine(unittest.TestCase):
     def test_silence_starts_at_the_top(self):
         self.assertEqual(track.opening_line(self.heard([]), self.LINES, 6), 0)
 
+    def picked_start(self, partial, opening_match):
+        """pick_bani's starting line; each of the two guesses answers with its own line, to see which one was asked."""
+        verses = [dict(id=n, gur=' '.join(ln['words']), shabad=1, ang=1, line=n) for n, ln in enumerate(self.LINES)]
+        real = texts.bani, sehaj.OPENING_MATCH, track.start_guess, track.opening_line
+        texts.bani = lambda bani_id: dict(name='x', english='x', variants=dict(long=verses))
+        sehaj.OPENING_MATCH = opening_match
+        track.start_guess = lambda em, lines, among=None: 1
+        track.opening_line = lambda em, lines, among, seconds=30: 3 if among == len(lines) else -1
+        try:
+            return track.pick_bani(self.heard([3, 4, 5]), dict(type='bani', ids=[31], mode='paath', partial=partial))['start']
+        finally:
+            texts.bani, sehaj.OPENING_MATCH, track.start_guess, track.opening_line = real
+
+    def test_a_part_of_a_bani_uses_the_opening_match_when_asked(self):
+        self.assertEqual(self.picked_start(True, True), 3)
+
+    def test_without_the_switch_a_part_of_a_bani_is_guessed_as_before(self):
+        self.assertEqual(self.picked_start(True, False), 1)
+
+    def test_a_whole_bani_starts_at_the_top_either_way(self):
+        self.assertEqual((self.picked_start(False, True), self.picked_start(False, False)), (0, 0))
+
 
 class Boundaries(unittest.TestCase):
     """Three Angs of two lines of two words; (line, word, start, end, conf, occurrence)."""
