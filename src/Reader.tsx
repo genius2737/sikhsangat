@@ -6,6 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useApp } from './store';
 import { useContent } from './content';
 import { canHideGurmukhi, haveScripts } from './scripts/logic';
+import { scriptsViewOn } from './library/rowsLogic';
 import { FONT_STEP, MAX_FONT, MIN_FONT, clampFont } from './settings';
 import { Button, Pill, fonts, type, useTheme } from './ui';
 import type { Verse } from './api/banidb';
@@ -50,7 +51,8 @@ export function Reader({ id, load, header, baniId, aids, follow: followProp, sec
   const { state, setSetting, markRead, toggleFav, isFav } = useApp();
   const rs = useReaderState();
   const s = state.settings;
-  const three = useContent().on('three_scripts');
+  const { on: onFlag } = useContent();
+  const three = scriptsViewOn(onFlag('three_scripts'), onFlag('karaoke_scripts')); // feat_three_scripts or feat_karaoke_scripts
   const [verses, setVerses] = useState<Verse[] | null>(null);
   const [err, setErr] = useState('');
   const [auto, setAuto] = useState(false);
