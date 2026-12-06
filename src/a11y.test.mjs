@@ -63,4 +63,11 @@ test('wiring: Reader and Pill use the helpers, Gurbani text untouched', () => {
   assert.match(readFileSync(new URL('./Reader.tsx', import.meta.url), 'utf8'), /verseRowRole[(]a11y/);
   assert.match(readFileSync(new URL('./ui.tsx', import.meta.url), 'utf8'), /pillLabel[(]a11y/);
 });
+test('pothi shabad About label uses the darker icon text colour (job 27)', () => {
+  const s = readFileSync(new URL('../app/pothi/shabad.tsx', import.meta.url), 'utf8');
+  assert.match(s, /useIconText\(\)/);
+  assert.match(s, /color: iconText \}\]\}>\{S\.about\}/);
+  // t.icon stays for real icons and spinners only, never as Text colour
+  assert.equal((s.match(/<Text[^\n]*color: t\.icon/g) || []).length, 0);
+});
 console.log(`a11y: ${n} passed`);
