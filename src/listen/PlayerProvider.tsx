@@ -11,9 +11,9 @@ import {
 } from './logic';
 import { reportFailure } from './report';
 import { DEFAULT_VOLUME, VOLUME_KEY, effectiveGain, parseVolume, setLevel, trackGain as gainFor, volumeSupportOf, type VolumeSetting, type VolumeSupport } from './volume';
-import { API_URL } from '@/content';
+import { API_URL, useContent } from '@/content';
 import {
-  DEFAULT_END, END_OF_LIST, MAX_SKIPS, RESTART_AT, SEEK_STEP, STOP_AFTER_SKIPS, afterFailure, backTo, nextOf, onEnd, parseModes, prevOf, pushHistory, skipNote,
+  DEFAULT_END, END_OF_LIST, effectiveMode, MAX_SKIPS, RESTART_AT, SEEK_STEP, STOP_AFTER_SKIPS, afterFailure, backTo, nextOf, onEnd, parseModes, prevOf, pushHistory, skipNote,
   type Collection, type EndMode, type EndModes,
 } from './queue';
 
@@ -47,6 +47,7 @@ type Listen = {
   hasPrev: boolean;
   queue: ListenItem[];
   collection: Collection;
+  repeatAll: boolean; // feat_repeat_all is on: the Repeat all choice is offered
   endMode: EndMode; // what happens when the current recording ends, for this collection
   setEndMode: (m: EndMode) => void;
   note: string | null; // "Skipped a track that would not play", "End of the list.", the stop message after MAX_SKIPS
@@ -106,6 +107,9 @@ export function ListenProvider({ children }: { children: React.ReactNode }) {
   const collectionRef = useRef<Collection>('other');
   const [modes, setModes] = useState<EndModes>(DEFAULT_END);
   const modesRef = useRef<EndModes>(DEFAULT_END);
+  const repeatAll = useContent().on('feat_repeat_all');
+  const allowAllRef = useRef(false);
+  allowAllRef.current = repeatAll;
   const loadedModes = useRef(false);
   const historyRef = useRef<string[]>([]);
   const failedRef = useRef<Set<string>>(new Set());
@@ -142,7 +146,7 @@ export function ListenProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     AsyncStorage.getItem(MODES_KEY)
-      .then((raw) => { const m = parseModes(raw); modesRef.current = m; setModes(m); })
+      .then((raw) => { const m = parseModes(raw, true); modesRef.current = m; setModes(m); })
       .catch(() => {})
       .finally(() => { loadedModes.current = true; });
   }, []);
@@ -415,7 +419,7 @@ export function ListenProvider({ children }: { children: React.ReactNode }) {
     if (opts?.auto) { skipsRef.current = 0; setNote(null); start(it, true); } else play(it);
   }, [play, start]);
 
-  const modeNow = () => modesRef.current[collectionRef.current];
+  const modeNow = () => effectiveMode(modesRef.current[collectionRef.current], allowAllRef.current);
   const pickArgs = () => ({ queue: queueRef.current, current: itemRef.current, history: historyRef.current, failed: failedRef.current });
 
   const setEndMode = useCallback((m: EndMode) => {
@@ -490,7 +494,7 @@ export function ListenProvider({ children }: { children: React.ReactNode }) {
     if (autoRef.current && skipsRef.current >= MAX_SKIPS) setNote(STOP_AFTER_SKIPS);
   }, [phase, item, attempt, start]);
 
-  const endMode = modes[collection];
+  const endMode = effectiveMode(modes[collection], repeatAll);
   const probe = { queue, current: item, history: historyRef.current, failed: failedRef.current, rand: () => 0 };
   const hasNext = !!nextOf(endMode, probe);
   const hasPrev = !!prevOf(endMode, probe);
@@ -634,10 +638,10 @@ export function ListenProvider({ children }: { children: React.ReactNode }) {
     duration: status?.duration ?? 0,
     sleepEndsAt, sleepMinutes, sleptAt, saved,
     play, toggle, pause, stop, retry, seekBy, setSleep, setTab,
-    seekTo, hasNext, hasPrev, queue, collection, endMode, setEndMode, note, playList, playAt, next, prev,
+    seekTo, hasNext, hasPrev, queue, collection, endMode, repeatAll, setEndMode, note, playList, playAt, next, prev,
     volume, setVolume, playFrom,
     appVolume: vol.level, muted: vol.muted, setAppVolume, setMuted, volumeSupport, evenVolume: vol.even, setEvenVolume, trackGain, loudness,
-  }), [vol, setAppVolume, setMuted, volumeSupport, setEvenVolume, trackGain, loudness.state, measured, item, phase, error, stalled, status?.currentTime, status?.duration, sleepEndsAt, sleepMinutes, sleptAt, saved, play, toggle, pause, stop, retry, seekBy, setSleep, setTab, seekTo, hasNext, hasPrev, queue, collection, endMode, setEndMode, note, playList, playAt, next, prev, volume, setVolume, playFrom, retrying]);
+  }), [vol, setAppVolume, setMuted, volumeSupport, setEvenVolume, trackGain, loudness.state, measured, item, phase, error, stalled, status?.currentTime, status?.duration, sleepEndsAt, sleepMinutes, sleptAt, saved, play, toggle, pause, stop, retry, seekBy, setSleep, setTab, seekTo, hasNext, hasPrev, queue, collection, endMode, repeatAll, setEndMode, note, playList, playAt, next, prev, volume, setVolume, playFrom, retrying]);
 
   return <C.Provider value={value}>{children}</C.Provider>;
 }

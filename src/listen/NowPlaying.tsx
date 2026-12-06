@@ -5,7 +5,7 @@ import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-nati
 import { Ionicons } from '@expo/vector-icons';
 import { Button, Card, MIN_TOUCH, Pill, Row, fonts, type, useTheme } from '@/ui';
 import { useListen, SEEK_SECONDS } from './PlayerProvider';
-import { END_MODES, END_TEXT, SEEK_TEXT, type EndMode } from './queue';
+import { END_MODES, END_MODES_ALL, END_TEXT, SEEK_TEXT, type EndMode } from './queue';
 import { useRagi, type RagiNav } from './useRagi';
 import { filterRagis } from './ragi';
 import { TextBox } from '@/keyboard/Keyboard';
@@ -21,7 +21,7 @@ import { openLink } from '@/links/open';
 
 export default function NowPlaying() {
   const t = useTheme();
-  const { item, phase, error, stalled, retrying, currentTime, duration, sleepEndsAt, sleepMinutes, sleptAt, toggle, stop, retry, seekBy, seekTo, setSleep, hasNext, hasPrev, next, prev, queue, endMode, setEndMode, note, playAt, collection } = useListen();
+  const { item, phase, error, stalled, retrying, currentTime, duration, sleepEndsAt, sleepMinutes, sleptAt, toggle, stop, retry, seekBy, seekTo, setSleep, hasNext, hasPrev, next, prev, queue, endMode, setEndMode, repeatAll, note, playAt, collection } = useListen();
   const now = useNow(sleepEndsAt != null);
   const [showQueue, setShowQueue] = React.useState(false);
   const [picking, setPicking] = React.useState(false);
@@ -193,7 +193,7 @@ export default function NowPlaying() {
           <Text style={[type.label, { color: t.onNavy, marginBottom: 10 }]}>When this ends</Text>
           {/* One choice, shown as radio buttons. A single track (no list) can only repeat or stop. */}
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }} accessibilityRole="radiogroup">
-            {(queued ? END_MODES : (['repeat', 'stop'] as const)).map((m) => {
+            {(queued ? (repeatAll ? END_MODES_ALL : END_MODES) : (['repeat', 'stop'] as const)).map((m) => {
               const sel = queued ? endMode === m : (m === 'repeat') === (endMode === 'repeat');
               return modeBtn(END_TEXT[m].label, `When this ends: ${END_TEXT[m].label}. ${END_TEXT[m].note}`, () => setEndMode(m), sel);
             })}
