@@ -1,55 +1,13 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { AppState } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { clampGoal, cleanDays, cleanGoals, cleanNote, dayKey } from './simran/logic';
-import { cleanNumbers, cleanSettings, DEFAULT_SETTINGS, type Settings } from './settings';
+import { dayKey } from './simran/logic';
+import type { Settings } from './settings';
+import { DEFAULT, migrate, type State } from './storeMigrate.ts';
 
 export type { Settings } from './settings';
 
-type State = {
-  version: number;
-  settings: Settings;
-  favorites: string[]; // keys like "bani:2", "ang:12", "hukamnama"
-  simran: Record<string, number>; // yyyy-mm-dd (local date) -> count
-  simranGoals: Record<string, number>; // yyyy-mm-dd -> the goal that day, so changing the goal doesn't rewrite history
-  progress: Record<string, number>; // reader key -> scroll offset
-  lastRead: Record<string, number>; // reader key -> when it was last opened or scrolled (ms since epoch)
-};
-
-const VERSION = 2;
-
-const DEFAULT: State = {
-  version: VERSION,
-  settings: DEFAULT_SETTINGS,
-  favorites: [],
-  simran: {},
-  simranGoals: {},
-  progress: {},
-  lastRead: {},
-};
-
 const KEY = 'sangat-saathi:v1'; // the key stays the same across versions; `version` inside says what shape it is
-
-// Loads saved data of any version. v1 (no version field) had the same shape minus the Simran extras;
-// its day keys were UTC dates and are kept as they are (only taps made before 05:30 IST landed a day early).
-// Anything malformed (wrong types, NaN, out of range) falls back to the default rather than crashing the app.
-function migrate(raw: unknown): State {
-  const saved = (raw && typeof raw === 'object' ? raw : {}) as Partial<State>;
-  const settings = cleanSettings(saved.settings);
-  settings.simranGoal = clampGoal(settings.simranGoal) ?? DEFAULT.settings.simranGoal;
-  settings.simranNote = cleanNote(settings.simranNote);
-  return {
-    ...DEFAULT,
-    ...saved,
-    version: VERSION,
-    settings,
-    favorites: Array.isArray(saved.favorites) ? [...new Set(saved.favorites.filter((f) => typeof f === 'string'))] : [],
-    simran: cleanDays(saved.simran),
-    simranGoals: cleanGoals(saved.simranGoals),
-    progress: cleanNumbers(saved.progress),
-    lastRead: cleanNumbers(saved.lastRead),
-  };
-}
 
 type Ctx = {
   state: State;
