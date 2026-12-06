@@ -556,6 +556,8 @@
         'Every topic opens its own page, with credit', 'Dashboard: Play and Check link on every row of History: official links'] },
     { flag: 'feat_paath_audio', open: 'paath', counts: ['bani_audio'], api: { url: '/api/bani_audio', count: arr },
       works: ['Listen on every bani opens the official player, with credit', 'Follow along at an adjustable speed, or word sync where a graded timing exists', 'Paath audio in More, in the same folders as the banis'] },
+    { flag: 'feat_bani_folders', open: 'paath', counts: ['bani_audio'], api: { url: '/api/bani_audio', count: arr }, note: 'Needs Paath audio on as well.',
+      works: ['Paath audio lists one folder per bani (Nitnem always, any other bani once it has a recording), even with one reciter', 'Opening a folder shows every reciter version, grouped by reciter'] },
     // Today's Hukamnama: 404 while off. The archive answers once the first day is saved (06:00 IST, or Refetch here).
     { flag: 'feat_daily_hukamnama', open: 'daily-hukamnama', offStatus: 404, api: { url: '/api/hukamnama/archive?limit=1', count: (j) => (j && Number(j.total)) || 0 },
       note: 'Fetched at 06:00 IST (retries 06:30, 07:00, 08:00) while the switch is on; Refetch a day on the Daily Hukamnama page.',

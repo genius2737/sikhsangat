@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import {
   DASAM_IDS, DEFAULT_WPM, FIXED_ORDER, FOLDER_NAMES, LANGS, MAX_WPM, MIN_LINE_MS, MIN_WPM, NITNEM_IDS, TEXT,
+  baniFolders, folderFor, versionsText,
   clampWpm, cleanItems, creditLine, folderOf, groupByFolder, itemsFor, karaokeMode, lineAt, lineMs, paceSchedule, rescale,
   timedSchedule, timesFit, totalMs, wordCount, youtubeId,
 } from './logic.ts';
@@ -136,6 +137,28 @@ test('wiring: switch off by default, Reader and bani screen use it, no audio is 
   assert.match(read('./components.tsx'), /openLink\(url\)/, 'official pages open in the in-app viewer (request D)');
   assert.doesNotMatch(app, /expo-file-system|downloadAsync|createDownloadResumable|useAudioPlayer|expo-audio/);
   assert.doesNotMatch(read('../../backend/paathaudio.js'), /require\(['"](https?|fs|child_process)['"]\)/);
+});
+
+test('bani folders: one per bani, even with one reciter; Nitnem always; reciters grouped', () => {
+  const items = [
+    item({ id: 'a', baniId: 2, artist: 'Chardikala Jatha' }), item({ id: 'b', baniId: 2, artist: 'chardikala  jatha' }), item({ id: 'c', baniId: 2, artist: 'Bibi Jaskiran Kaur' }),
+    item({ id: 'd', baniId: 90, artist: 'Bhai Someone' }), item({ id: 'e', baniId: 31, artist: '' }),
+  ];
+  const f = baniFolders(items);
+  assert.deepEqual(f.map((x) => x.baniId), [2, 4, 6, 9, 10, 21, 23, 31, 90]);
+  assert.equal(f[0].reciters.length, 2); assert.equal(f[0].reciters[0].versions.length, 2); assert.equal(f[0].count, 3);
+  assert.equal(f[1].count, 0); assert.deepEqual(f[1].reciters, []);
+  assert.equal(folderFor(items, 90).reciters.length, 1); assert.equal(folderFor(items, 31).reciters[0].name, 'Unknown reciter');
+  assert.equal(folderFor(items, 999), null);
+  assert.equal(f.reduce((n, x) => n + x.count, 0), items.length);
+  assert.equal(versionsText(1, 'en'), '1 recording'); assert.equal(versionsText(2, 'en'), '2 recordings');
+});
+
+test('bani folders are behind feat_bani_folders, default off', () => {
+  assert.match(read('../content.tsx'), /feat_bani_folders: 'off'/);
+  assert.match(read('../../backend/server.js'), /key: 'feat_bani_folders'/);
+  assert.match(read('../../app/paath/index.tsx'), /on\('bani_folders'\)/);
+  assert.match(read('../../app/paath/bani.tsx'), /on\('bani_folders'\)/);
 });
 
 let failed = 0;
