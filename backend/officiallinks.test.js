@@ -1,6 +1,7 @@
 // Tests for the official links (backend/officiallinks.js): the seven starter lists (one per folder) from SikhNet Play and SikhLive.com,
 // their rules (links only, credit, owner to ask, no media files), the counts, the switches, the dashboard lists with
 // Play and Check link, /api/links/:list and the seed. Run: node officiallinks.test.js (npm run test:official-links).
+const { pickPort } = require('./testport.js');
 const assert = require('assert/strict');
 const fs = require('fs'); const os = require('os'); const path = require('path');
 const { spawn, execFileSync } = require('child_process');
@@ -278,7 +279,7 @@ test('nothing is downloaded, stored, copied or proxied', () => {
 // ---------- the server ----------
 async function serverTests() {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ss-links-'));
-  const port = 6100 + Math.floor(Math.random() * 90), base = `http://localhost:${port}`;
+  const port = pickPort(6100, 90), base = `http://localhost:${port}`;
   const srv = spawn(process.execPath, ['server.js'], { cwd: __dirname, env: { ...process.env, PORT: port, DATA_DIR: dir, ADMIN_PASSWORD: 'testpw-ol' }, stdio: ['ignore', 'pipe', 'pipe'] });
   let logs = ''; srv.stdout.on('data', (d) => logs += d); srv.stderr.on('data', (d) => logs += d);
   const j = async (m, p, b, t) => {

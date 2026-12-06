@@ -177,6 +177,8 @@
     .bar .tools { flex:1 1 100%; flex-wrap:wrap; }
     .bar .tools select { flex:1 1 140px; }
     .bar .tools .search { flex:1 1 100%; }
+    /* Filter drop-downs in a button row sit two to a line, so the first row of a long list stays on the first screen. */
+    .pills select { width:auto; flex:1 1 140px; min-width:0; }
   }
   tr.moved { animation:flash 1s ease-out; }
   @keyframes flash { from { background:var(--marigold-soft); } to { background:transparent; } }

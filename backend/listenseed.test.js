@@ -1,6 +1,7 @@
 // Tests for the Radio stations and Kirtan library lists: backend/listenseed.js, the starter files, the seed script
 // (npm run seed:radio, seed:kirtan), the link check result, the server (fresh start, hidden rows, the dashboard list)
 // and Play / Preview. Run: node listenseed.test.js (npm run test:listen-lists from the repo root).
+const { pickPort } = require('./testport.js');
 const assert = require('assert/strict');
 const fs = require('fs'); const os = require('os'); const path = require('path');
 const { spawn, spawnSync } = require('child_process');
@@ -188,7 +189,7 @@ test('Play / Preview: official-page rows open the source with credit; the Amritv
 // ---------- the server ----------
 async function serverTests() {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ss-listen-srv-'));
-  const port = 5800 + Math.floor(Math.random() * 90), base = `http://localhost:${port}`;
+  const port = pickPort(5800, 90), base = `http://localhost:${port}`;
   const srv = spawn(process.execPath, ['server.js'], { cwd: __dirname, env: { ...process.env, PORT: port, DATA_DIR: dir, ADMIN_PASSWORD: 'testpw-listen' }, stdio: ['ignore', 'pipe', 'pipe'] });
   let logs = ''; srv.stdout.on('data', (d) => logs += d); srv.stderr.on('data', (d) => logs += d);
   const j = async (m, p, b, t) => {

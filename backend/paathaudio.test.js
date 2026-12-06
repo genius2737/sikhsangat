@@ -1,5 +1,6 @@
 // Paath audio (backend/paathaudio.js): the bani_audio list, its checks, what the app may see, and the dashboard's
 // Play / Preview / Approve. Run: node paathaudio.test.js (from backend/). Part of npm run test:paath.
+const { pickPort } = require('./testport.js');
 const { spawn } = require('child_process');
 const fs = require('fs'); const os = require('os'); const path = require('path');
 const P = require('./paathaudio');
@@ -54,7 +55,7 @@ ok(require('./adminplay').LIST_KINDS.bani_audio === 'bani_audio' && /const PLAY_
 
 // ---------- the endpoints ----------
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ss-paath-'));
-const port = 6100 + Math.floor(Math.random() * 90), base = `http://localhost:${port}`;
+const port = pickPort(6100, 90), base = `http://localhost:${port}`;
 const srv = spawn('node', ['server.js'], { cwd: __dirname, env: { ...process.env, PORT: port, DATA_DIR: dir, ADMIN_PASSWORD: 'testpw-paath' }, stdio: ['ignore', 'pipe', 'pipe'] });
 let logs = ''; srv.stdout.on('data', (d) => logs += d); srv.stderr.on('data', (d) => logs += d);
 const j = async (m, p, b, t) => {
