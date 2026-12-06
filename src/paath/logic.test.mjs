@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import {
   DASAM_IDS, DEFAULT_WPM, FIXED_ORDER, FOLDER_NAMES, LANGS, MAX_WPM, MIN_LINE_MS, MIN_WPM, NITNEM_IDS, TEXT,
-  baniFolders, folderFor, versionsText,
+  baniFolders, folderFor, versionsText, MY_NITNEM_MAX, addToMyNitnem, cleanMyNitnem, inMyNitnem, myNitnemView, removeFromMyNitnem,
   clampWpm, cleanItems, creditLine, folderOf, groupByFolder, itemsFor, karaokeMode, lineAt, lineMs, paceSchedule, rescale,
   timedSchedule, timesFit, totalMs, wordCount, youtubeId,
 } from './logic.ts';
@@ -159,6 +159,31 @@ test('bani folders are behind feat_bani_folders, default off', () => {
   assert.match(read('../../backend/server.js'), /key: 'feat_bani_folders'/);
   assert.match(read('../../app/paath/index.tsx'), /on\('bani_folders'\)/);
   assert.match(read('../../app/paath/bani.tsx'), /on\('bani_folders'\)/);
+});
+
+test('my Nitnem: add, remove, no repeats, junk dropped, capped', () => {
+  const a = item({ id: 'a', baniId: 2 }); const b = item({ id: 'b', baniId: 2 });
+  let l = addToMyNitnem([], a); l = addToMyNitnem(l, a); l = addToMyNitnem(l, b);
+  assert.deepEqual(l.map((e) => e.itemId), ['a', 'b']); assert.ok(inMyNitnem(l, 'a'));
+  assert.deepEqual(removeFromMyNitnem(l, 'a').map((e) => e.itemId), ['b']);
+  assert.deepEqual(cleanMyNitnem([null, { baniId: 'x', itemId: 'q' }, { baniId: 2, itemId: '' }, { baniId: 2, itemId: 'k' }, { baniId: 3, itemId: 'k' }]), [{ baniId: 2, itemId: 'k' }]);
+  assert.deepEqual(cleanMyNitnem('nope'), []);
+  assert.equal(cleanMyNitnem(Array.from({ length: 100 }, (_, i) => ({ baniId: 2, itemId: 'i' + i }))).length, MY_NITNEM_MAX);
+});
+
+test('my Nitnem view: grouped per bani and reciter; withdrawn recordings drop out', () => {
+  const items = [item({ id: 'a', baniId: 2, artist: 'Chardikala Jatha' }), item({ id: 'b', baniId: 21, artist: 'Bibi Jaskiran Kaur' }), item({ id: 'c', baniId: 2, artist: 'chardikala jatha' })];
+  const v = myNitnemView([{ baniId: 21, itemId: 'b' }, { baniId: 2, itemId: 'a' }, { baniId: 2, itemId: 'gone' }, { baniId: 2, itemId: 'c' }], items);
+  assert.deepEqual(v.map((x) => x.baniId), [21, 2]);
+  assert.equal(v[1].reciters.length, 1); assert.equal(v[1].reciters[0].versions.length, 2);
+  assert.deepEqual(myNitnemView([], items), []);
+});
+
+test('my Nitnem is behind feat_my_nitnem, default off', () => {
+  assert.match(read('../content.tsx'), /feat_my_nitnem: 'off'/);
+  assert.match(read('../../backend/server.js'), /key: 'feat_my_nitnem'/);
+  assert.match(read('../../app/paath/mynitnem.tsx'), /on\('my_nitnem'\)/);
+  assert.match(read('./components.tsx'), /on\('my_nitnem'\)/);
 });
 
 let failed = 0;
