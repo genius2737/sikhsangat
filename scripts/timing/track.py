@@ -4,6 +4,7 @@ usage: python track.py <id> [--threads N] [--review] [--deploy] [--keep-emission
 Exit 0: finished (whatever the verdict, it is in state/status/<id>.json). Anything else: it failed and may be retried.
 """
 import argparse
+import difflib
 import json
 import os
 import shutil
@@ -20,8 +21,8 @@ import review
 import sehaj
 import texts
 from classify import classify
-from common import (AUDIO, BACKUP, DATA, FRAME, HOME, KWORK, OUT, REMOVED, REVIEW, SCRIPTS, STATUS, WORK, is_marker,
-                    mms_tokens, pa_tokens, read_json, words_of, write_json)
+from common import (AUDIO, BACKUP, DATA, FRAME, HOME, KWORK, MMS_VOCAB, OUT, REMOVED, REVIEW, SCRIPTS, STATUS, WORK, is_marker,
+                    mms_tokens, pa_tokens, read_json, romanize, words_of, write_json)
 
 RAHAO = 'ਰਹਾਉ'
 METHOD = ('line-graph CTC Viterbi on the exact BaniDB text (repeats and pauses kept); mms-300m forced aligner (int8), '
@@ -77,6 +78,21 @@ def start_guess(em, lines, among=None):
     return best if scores[best] > scores[0] + 0.05 else 0
 
 
+def opening_line(em, lines, among, seconds=30):
+    """By Ang: the line (of the first `among`) whose text from there matches the first 30 s heard, letter by letter.
+    start_guess (which counts letter triples over two minutes) cannot tell neighbouring lines apart; on a shared first Ang
+    it started some recordings tens of lines off (docs/MEHNGA-QA.md). The first line is kept unless another is clearly better."""
+    inv = {v: k for k, v in MMS_VOCAB.items()}
+    ids = em[:seconds * 50].argmax(axis=1)
+    heard = ''.join(inv[int(i)] for k, i in enumerate(ids) if i > 3 and (k == 0 or ids[k - 1] != i))
+    if len(heard) < 20:
+        return 0
+    rom = [''.join(romanize(w) for w in ln['words'] if not is_marker(w)) for ln in lines]
+    scores = [difflib.SequenceMatcher(None, heard, ''.join(rom[s:s + 30])[:len(heard)], autojunk=False).ratio() for s in range(among)]
+    best = int(np.argmax(scores))
+    return best if scores[best] > scores[0] + 0.05 else 0
+
+
 def run_align(em, lines, tokenize, silent, mode, start, band):
     units = align.build_units(lines, tokenize, silent)
     over = {} if band is None else dict(band=band)
@@ -118,8 +134,11 @@ def pick_angs(em, target):
     first, last = target['angs']
     verses = texts.ang_range(first, last)
     lines = texts.as_aligner_lines(verses)
+    if sehaj.READ_HEADINGS:
+        lines = sehaj.as_read(lines)
     on_first = sum(1 for v in verses if v['ang'] == first)
-    start = start_guess(em, lines, on_first) if target['shared'][0] else 0
+    guess = opening_line if sehaj.OPENING_MATCH else start_guess
+    start = guess(em, lines, on_first) if target['shared'][0] else 0
     occ, _ = run_align(em, lines, mms_tokens, silent_paath, 'paath', start, None)
     return dict(occ=occ, lines=lines, verses=verses, start=start, band=None, silent=silent_paath, variant=f'angs {first}-{last}',
                 name=f'Sri Guru Granth Sahib Ji, Ang {first}-{last} [BaniDB Angs]')
@@ -199,6 +218,11 @@ def deploy(track_id, data):
 
 
 def finish(track_id, **fields):
+    fields['context_s'] = engine.CTX // engine.SR  # which chunking made this result (docs/TIMING-V2.md)
+    if sehaj.READ_HEADINGS and sehaj.is_sehaj(track_id):
+        fields['read_headings'] = True
+    if sehaj.OPENING_MATCH and sehaj.is_sehaj(track_id):
+        fields['opening_match'] = True
     write_json(STATUS / f'{track_id}.json', dict(id=track_id, finished=time.strftime('%Y-%m-%d %H:%M:%S'), **fields), indent=1)
     print(track_id, fields.get('status'), fields.get('tier', ''), fields.get('reason', ''), flush=True)
 

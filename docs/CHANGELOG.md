@@ -1,5 +1,10 @@
 # Changelog
 
+## Mehnga Singh paath timing checks (`feature/mehnga-qa`)
+
+Why recordings did not pass, two opt-in decoding fixes (5 s context, opening-line match) and a listen list. Nothing
+published; tolerances unchanged. docs/MEHNGA-QA.md.
+
 ## Sehaj Paath audio in the app and in the timing run (`feature/mehnga-audio`)
 
 The 143 link rows now play the owner's copies of Giani Mehnga Singh's recordings inside the app, through the new

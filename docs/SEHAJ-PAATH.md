@@ -31,7 +31,9 @@ Neighbouring recordings often share a boundary Ang (for example Ang 22). On that
 
 - `SGGS Ang-0695-0705.mp3` is the file of the entry titled `SGGS Ang-0696-0705`. The title and the file name are both
   kept as they were. The timing text is Ang 696 to 705.
-- `SGGS Ang-0460-0470.mp3` is 19:05 long; SikhNet listed 35:08 for this entry. It may be incomplete.
+- `SGGS Ang-0460-0470.mp3` is 19:05 long where SikhNet lists 35:08. It is complete but plays 1.84 times too fast (a
+  24 kHz recording saved as 44.1 kHz). A corrected copy is in `audio-library\sehaj-paath-mehnga-singh-corrected`; the app
+  still plays the original (docs/MEHNGA-QA.md).
 
 ## Word timing
 
