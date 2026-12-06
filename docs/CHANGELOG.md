@@ -1,5 +1,12 @@
 # Changelog
 
+## Four small fixes (`fix/polish-small-bugs`)
+
+- Artist page opened with no artist in the address: says "Nothing here right now" instead of spinning for ever.
+- Album page with no name: the line under the title is "190 tracks", not " - 190 tracks".
+- Wide website windows: pages sit in a centred column (960 px at most); phones are unchanged.
+- Videos page on the website: no longer says other pages open inside the app (they are hidden there); the phone app text is unchanged.
+
 ## TV notice works with no JavaScript (`feature/tv-gate-noscript`)
 
 On a real LG TV the "Before you start" notice showed with a focus ring on OK, but OK did nothing. The notice was

@@ -33,6 +33,7 @@
     "test:ragi": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/listen/ragi.test.mjs",
     "test:names": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/names/logic.test.mjs",
     "test:sakhis": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/sakhis/logic.test.mjs",
+    "test:layout": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/layout.test.mjs",
     "test:library": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/library/logic.test.mjs",
     "test:learn": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/learn/logic.test.mjs",
     "test:course": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/learn/course.test.mjs",

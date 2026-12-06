@@ -2,7 +2,7 @@
 // albums, then tracks 50 at a time. Answers are kept in memory for this session, so going back costs no data.
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
-  MIN_SEARCH, PAGE_SIZE, appendPage, hasMore, parseAlbums, parseArtists, parseBaniTracks, parseHeadings, parseTracks, tracksQuery,
+  MIN_SEARCH, PAGE_SIZE, appendPage, hasMore, loadingFor, parseAlbums, parseArtists, parseBaniTracks, parseHeadings, parseTracks, tracksQuery,
   type LibraryAlbum, type LibraryArtist, type LibraryHeading, type LibraryTrack,
 } from './logic';
 import { parseWords, type WordTimings } from './wordsync';
@@ -24,7 +24,7 @@ const cache = new Map<string, unknown>();
 // One cached GET. `path` null means "nothing to load yet".
 function useGet<T>(path: string | null, parse: (raw: unknown) => T, empty: T) {
   const [data, setData] = useState<T>(() => (path && cache.has(path) ? parse(cache.get(path)) : empty));
-  const [load, setLoad] = useState<Load>(() => (path && cache.has(path) ? 'ready' : 'loading'));
+  const [load, setLoad] = useState<Load>(() => loadingFor(path, !!path && cache.has(path)));
   const current = useRef(path);
   const reload = useCallback(async () => {
     if (!path) return;
@@ -40,7 +40,7 @@ function useGet<T>(path: string | null, parse: (raw: unknown) => T, empty: T) {
   }, [path]); // parse is a module-level function at every call site
   useEffect(() => {
     current.current = path;
-    if (path && cache.has(path)) { setData(parse(cache.get(path))); setLoad('ready'); } else { setData(empty); reload(); }
+    if (path && cache.has(path)) { setData(parse(cache.get(path))); setLoad('ready'); } else { setData(empty); setLoad(loadingFor(path, false)); reload(); }
   }, [path, reload]);
   return { data, load, reload };
 }

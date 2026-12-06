@@ -111,6 +111,13 @@ export const toListenItem = (t: LibraryTrack, localUri?: string | null): ListenI
 export const KARAOKE_SCREEN = '/library/karaoke';
 export const karaokeDetail = (k: Karaoke) => (k === 'lines' ? 'lines light up as they are sung' : k === 'words' ? 'words light up as they are read' : '');
 export const albumLabel = (name: string) => name || 'Singles';
+// The line under an album's title: who it is by, and how many tracks once they are counted. Either part can be missing
+// (a page opened with no name must not start with a dash).
+export const albumSubtitle = (name: string, count: number | null) =>
+  [String(name || '').trim(), count === null ? '' : plural(count, 'track')].filter(Boolean).join(' - ');
+// What a screen shows while it waits for something to load: a page with nothing to ask for (no artist in the address)
+// is never "loading", or it would spin for ever.
+export const loadingFor = (path: string | null, cached: boolean): 'loading' | 'ready' => (!path || cached ? 'ready' : 'loading');
 export const plural = (n: number, one: string, many = one + 's') => `${n.toLocaleString()} ${n === 1 ? one : many}`;
 export const artistDetail = (a: LibraryArtist) => `${plural(a.count, 'track')}${a.albums > 1 ? ` - ${plural(a.albums, 'album')}` : ''}`;
 
