@@ -9,9 +9,13 @@ import { LetterGrid } from '@/gurmukhi/LetterGrid';
 import { LetterDetail } from '@/gurmukhi/LetterDetail';
 import { Practice } from '@/gurmukhi/Practice';
 import { ROUND_LENGTH } from '@/gurmukhi/quiz';
+import { useContent } from '@/content';
+import { progressCardSvg, cardFileName } from '@/sharecard/logic';
+import { shareCard } from '@/sharecard/share';
 
 export default function Gurmukhi() {
   const t = useTheme();
+  const { on } = useContent();
   const { progress, toggleLearned, recordScore } = useGurmukhiProgress();
   const [mode, setMode] = useState<'letters' | 'practice'>('letters');
   const [open, setOpen] = useState<number | null>(null);
@@ -28,6 +32,7 @@ export default function Gurmukhi() {
         <View style={{ marginVertical: 10 }}>
           <ProgressBar value={learnedCount / LETTERS.length} />
         </View>
+        {on('feat_share_card') ? <Button title="Share picture" tone="ghost" onPress={() => { shareCard(progressCardSvg({ title: 'Learn Gurmukhi', done: learnedCount, total: LETTERS.length, line: progress.rounds ? `Best practice score: ${progress.best} / ${ROUND_LENGTH}` : undefined }), cardFileName('progress')).catch(() => {}); }} /> : null}
         <P muted>{progress.rounds ? `Best practice score: ${progress.best} / ${ROUND_LENGTH}` : 'No practice rounds yet.'}</P>
       </Card>
 
