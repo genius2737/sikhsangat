@@ -51,8 +51,8 @@ export function Reader({ id, load, header, baniId, aids, follow: followProp, sec
   const { state, setSetting, markRead, toggleFav, isFav } = useApp();
   const rs = useReaderState();
   const s = state.settings;
-  const { on: onFlag } = useContent();
-  const three = scriptsViewOn(onFlag('three_scripts'), onFlag('karaoke_scripts')); // feat_three_scripts or feat_karaoke_scripts
+  const { on } = useContent();
+  const three = scriptsViewOn(on('three_scripts'), on('karaoke_scripts')); // feat_three_scripts or feat_karaoke_scripts
   const [verses, setVerses] = useState<Verse[] | null>(null);
   const [err, setErr] = useState('');
   const [auto, setAuto] = useState(false);
