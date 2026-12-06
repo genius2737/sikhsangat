@@ -509,6 +509,7 @@
       works: ['Ten levels for every age group', 'Five bubble games from the Learn: words, sentences and passages lists'] },
     { flag: 'feat_harmonium', open: 'harmonium', counts: ['harmonium_lessons', 'harmonium_exercises', 'harmonium_melodies'], api: { url: '/api/harmonium_lessons', count: arr },
       works: ['Playable keyboard with drone and metronome', 'Lessons H1 to H10', 'Exercises and melodies play from their notation'] },
+    { flag: 'feat_harmonium_tutor_landscape', open: 'harmonium', note: 'No API: a Tutor button on the sideways Harmonium screens. Needs Learn Harmonium on.', works: ['Tutor button on the landscape bar', 'One line: the key to press next, or what the wrong key was'] },
     { flag: 'feat_familytree', open: 'familytree', works: ['People, parents, children and spouses', 'Punjabi relation names', 'Kept on the phone only (no API)'] },
     { flag: 'feat_pothi', open: 'pothi', api: { url: '/api/pothi/shabad/1/tracks' }, offStatus: 404,
       works: ['Find a Shabad by first letters, words, Ang or raag', 'Read it with translations from BaniDB', 'Play along with attached Library tracks', 'Dashboard: Play and Preview on every track in Kirtan Pothi tracks'] },
