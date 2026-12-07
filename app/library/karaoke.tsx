@@ -7,15 +7,12 @@ import { ScrollView, Text } from 'react-native';
 import { Stack, router } from 'expo-router';
 import { type, useTheme } from '@/ui';
 import NowPlaying from '@/listen/NowPlaying';
-import { useContent } from '@/content';
 import { useListen } from '@/listen/PlayerProvider';
 import { LibraryOff, Notice, useLibraryOn, useListStyle } from '@/library/components';
 
 export default function LibraryKaraoke() {
   const t = useTheme();
-  const { on } = useContent();
-  // With feat_karaoke_library, any timed track opens here, also when only the Kirtan library is on.
-  const enabled = useLibraryOn() || (on('karaoke_library') && on('kirtan_library'));
+  const enabled = useLibraryOn();
   const list = useListStyle();
   const { item } = useListen();
   const playing = item?.kind === 'library';

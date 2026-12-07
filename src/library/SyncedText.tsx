@@ -7,7 +7,6 @@ import { fonts, type, useTheme } from '@/ui';
 import { useContent } from '@/content';
 import { useListen } from '@/listen/PlayerProvider';
 import { useWords } from './hooks';
-import { NOT_VERIFIED_NOTE } from './karaokeLabel';
 import { currentWord, estimateTime, focusLine, lineState, wordState, type SyncLine, type WordState } from './wordsync';
 
 // Maroon lightened so it reads on the navy card (about 5:1); a dark maroon would vanish there.
@@ -70,7 +69,6 @@ export default function SyncedText() {
       <Text style={[type.small, { color: t.onNavySub, marginBottom: 6 }]} numberOfLines={2}>
         Gurbani, lit as it is sung. Text: BaniDB.
       </Text>
-      {on('karaoke_library') && !tm.verified ? <Text style={[type.small, { color: t.onNavySub, marginBottom: 6 }]}>{NOT_VERIFIED_NOTE}</Text> : null}
       <ScrollView
         ref={scroll}
         style={{ maxHeight: PANEL_HEIGHT }}
