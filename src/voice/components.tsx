@@ -122,19 +122,19 @@ export function HearClip({ clip }: { clip: Clip }) {
 }
 
 // ---------- one piece per screen ----------
-// Learn Punjabi: one page of a course step.
+// Learn Gurmukhi / Punjabi: one page of a course step.
 export function LearnPageVoice({ step, index, page, last, scale }: { step: StepSpec; index: number; page: Page; last: boolean; scale?: number }) {
   const voice = useVoice(`learn:${step.id}:${index}`, (lang) => punjabiPage(step, index, page, last, lang, V, LETTERS));
   const clips = useMemo(() => pageClips(step, index, page, CLIPS), [step, index, page]);
   return <VoiceBar voice={voice} clips={clips} scale={scale} />;
 }
-// Learn Punjabi: a game's intro, when it opens.
+// Learn Gurmukhi / Punjabi: a game's intro, when it opens.
 export function GameIntroVoice({ game }: { game: string }) {
   const g = GAMES.find((y) => y.id === game);
   const voice = useVoice(`game:${game}`, (lang) => (g ? gameIntro(g.id, g.title, g.about, lang, V) : NO_ITEMS));
   return <View style={{ marginBottom: 12 }}><VoiceBar voice={voice} /></View>;
 }
-// Learn Punjabi: the coach's hint after a miss. Only a short line, shown when the tutor is on.
+// Learn Gurmukhi / Punjabi: the coach's hint after a miss. Only a short line, shown when the tutor is on.
 export function CoachVoice({ note }: { note: CoachNote }) {
   const key = `${note.focus}:${note.why}:${note.showMe}:${!!note.big}`;
   const voice = useVoice(`coach:${key}`, (lang) => coachLines(note, lang, V));

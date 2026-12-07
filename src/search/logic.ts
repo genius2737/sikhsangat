@@ -302,7 +302,7 @@ export const titleOf = (it: Item, lang: Lang) => (it.label ? t(it.label, lang) :
 
 // ---------- screens (direct jump) ----------
 
-type Dest = { id: string; label: L; href: string; params?: Record<string, string>; flag: string | null; server?: boolean; source?: SourceId; withSources?: { href: string; params?: Record<string, string> }; words: string[] };
+type Dest = { id: string; label: L; href: string; params?: Record<string, string>; flag: string | null; alsoFlag?: string; server?: boolean; source?: SourceId; withSources?: { href: string; params?: Record<string, string> }; words: string[] };
 // `flag` is the switch the screen needs (feat_<flag>); `server` means it also needs EXPO_PUBLIC_API_URL in this build.
 // `withSources` is where the row opens instead while Granths and Banis (feat_sources) is on.
 // `words` are other names people use, in English, Punjabi and Hindi (and roman Punjabi).
@@ -327,8 +327,7 @@ export const DESTINATIONS: Dest[] = [
   { id: 'radio', href: '/radio', flag: 'radio', label: { en: 'Radio', pa: 'ਰੇਡੀਓ', hi: 'रेडियो' }, words: ['live kirtan', 'sikhnet', 'live radio', 'ਲਾਈਵ ਕੀਰਤਨ', 'लाइव कीर्तन'] },
   { id: 'amritvela', href: '/amritvela', flag: 'amritvela', label: { en: 'Amritvela Trust', pa: 'ਅੰਮ੍ਰਿਤ ਵੇਲਾ ਟਰੱਸਟ', hi: 'अमृत वेला ट्रस्ट' }, words: ['amritvela', 'amrit vela', 'ਅੰਮ੍ਰਿਤ ਵੇਲਾ', 'अमृत वेला', 'अमृतवेला'] },
   { id: 'names', href: '/names', flag: 'names', label: { en: 'Baby names', pa: 'ਬੱਚਿਆਂ ਦੇ ਨਾਮ', hi: 'बच्चों के नाम' }, words: ['names', 'naam karan', 'naamkaran', 'sikh names', 'punjabi names', 'ਨਾਮ', 'ਨਾਮਕਰਨ', 'नाम', 'नामकरण'] },
-  { id: 'learn', href: '/learn', flag: 'games', label: { en: 'Learn Punjabi (games)', pa: 'ਪੰਜਾਬੀ ਸਿੱਖੋ (ਖੇਡਾਂ)', hi: 'पंजाबी सीखें (खेल)' }, words: ['learn', 'games', 'game', 'learn punjabi', 'punjabi games', 'bubble games', 'sikho', 'ਖੇਡਾਂ', 'ਸਿੱਖੋ', 'खेल', 'सीखें'] },
-  { id: 'gurmukhi', href: '/gurmukhi', flag: 'gurmukhi', label: { en: 'Learn Gurmukhi', pa: 'ਗੁਰਮੁਖੀ ਸਿੱਖੋ', hi: 'गुरमुखी सीखें' }, words: ['gurmukhi', 'painti', 'alphabet', 'letters', 'akhar', 'ਪੈਂਤੀ', 'ਗੁਰਮੁਖੀ', 'ਅੱਖਰ', 'गुरमुखी', 'पैंती'] },
+  { id: 'learn', href: '/learn', flag: 'games', alsoFlag: 'gurmukhi', label: { en: 'Learn Gurmukhi / Punjabi', pa: 'ਗੁਰਮੁਖੀ / ਪੰਜਾਬੀ ਸਿੱਖੋ', hi: 'गुरमुखी / पंजाबी सीखें' }, words: ['learn', 'games', 'game', 'learn punjabi', 'learn gurmukhi', 'punjabi games', 'bubble games', 'sikho', 'gurmukhi', 'punjabi', 'painti', 'alphabet', 'letters', 'akhar', 'ਖੇਡਾਂ', 'ਸਿੱਖੋ', 'ਪੈਂਤੀ', 'ਗੁਰਮੁਖੀ', 'ਅੱਖਰ', 'खेल', 'सीखें', 'गुरमुखी', 'पैंती'] },
   { id: 'harmonium', href: '/harmonium', flag: 'harmonium', label: { en: 'Harmonium', pa: 'ਹਾਰਮੋਨੀਅਮ', hi: 'हारमोनियम' }, words: ['learn harmonium', 'baaja', 'vaja', 'peti', 'keyboard', 'ਵਾਜਾ', 'ਬਾਜਾ', 'बाजा', 'पेटी'] },
   { id: 'library', href: '/library', flag: 'library', server: true, label: { en: 'Library', pa: 'ਲਾਇਬ੍ਰੇਰੀ', hi: 'लाइब्रेरी' }, words: ['kirtan', 'katha', 'dhadi', 'audio', 'sikhlive', 'ਕੀਰਤਨ', 'ਕਥਾ', 'ਢਾਡੀ', 'कीर्तन', 'कथा'] },
   { id: 'pothi', href: '/pothi', flag: 'pothi', label: { en: 'Kirtan Pothi', pa: 'ਕੀਰਤਨ ਪੋਥੀ', hi: 'कीर्तन पोथी' }, words: ['pothi', 'find a shabad', 'shabad', 'my gutka', 'ਪੋਥੀ', 'ਸ਼ਬਦ', 'पोथी', 'शबद'] },
@@ -346,7 +345,7 @@ export const DESTINATIONS: Dest[] = [
 
 export function destinationItems(on: (flag: string) => boolean, hasServer: boolean): Item[] {
   const sources = on('sources');
-  return DESTINATIONS.filter((d) => (!d.flag || on(d.flag)) && (!d.server || hasServer)).map((d) => {
+  return DESTINATIONS.filter((d) => (!d.flag || on(d.flag) || (!!d.alsoFlag && on(d.alsoFlag))) && (!d.server || hasServer)).map((d) => {
     const w = sources ? d.withSources : undefined;
     const target: Target = w ? { pathname: w.href, ...(w.params ? { params: w.params } : {}) }
       : d.source ? { source: d.source } : { pathname: d.href, ...(d.params ? { params: d.params } : {}) };
@@ -580,14 +579,22 @@ const cleanParams = (p: unknown): Record<string, string> | undefined => {
 const cleanL = (v: any): L | undefined => (v && typeof v.en === 'string' ? { en: v.en, pa: str(v.pa) || v.en, hi: str(v.hi) || v.en } : undefined);
 
 // Saved history of any shape; anything malformed is dropped rather than crashing the screen.
+// Two learning sections became one (Learn Gurmukhi / Punjabi): what was saved about either now points to it.
+function oneLearnSection(o: any) {
+  if (o?.key !== 'go:gurmukhi' && o?.key !== 'go:learn') return o;
+  const d = DESTINATIONS.find((x) => x.id === 'learn')!;
+  return { ...o, key: 'go:learn', title: d.label.en, label: d.label, pathname: d.href };
+}
 export function parseHistory(raw: string | null): History {
   let j: any = null;
   try { j = raw ? JSON.parse(raw) : null; } catch { j = null; }
   if (!j || typeof j !== 'object') return { ...EMPTY_HISTORY, recent: [], opened: [] };
   const recent = rows(j.recent).filter((s) => typeof s === 'string' && s.trim()).map((s: string) => s.trim().slice(0, 100)).slice(0, MAX_RECENT);
   const opened: Opened[] = rows(j.opened)
+    .map(oneLearnSection)
     .filter((o) => o && typeof o.key === 'string' && typeof o.title === 'string' && typeof o.pathname === 'string' && o.pathname.startsWith('/') && Number.isFinite(o.at) && KINDS.includes(o.kind))
     .map((o) => ({ key: o.key, title: o.title.slice(0, 200), kind: o.kind, pathname: o.pathname, at: o.at, ...(cleanParams(o.params) ? { params: cleanParams(o.params) } : {}), ...(cleanL(o.label) ? { label: cleanL(o.label) } : {}) }))
+    .filter((o, i, all) => all.findIndex((x) => x.key === o.key) === i)
     .slice(0, MAX_OPENED);
   return { recent, opened, lang: LANGS.includes(j.lang) ? j.lang : null };
 }

@@ -2,6 +2,7 @@
 // saved BaniDB answer, the 06:00 / 06:30 / 07:00 / 08:00 IST schedule, the record per date and the archive, and the
 // endpoints. No network: fetch is replaced in the unit part, and the server part points the server at a local stub
 // that serves the same samples. Run: node dailyhukamnama.test.js (also in npm test and npm run test:daily-hukamnama).
+const { pickPort } = require('./testport.js');
 const fs = require('fs'), os = require('os'), path = require('path'), http = require('http');
 const { spawn } = require('child_process');
 const H = require('./dailyhukamnama');
@@ -171,7 +172,7 @@ function fakeNet(routes) {
   await new Promise((x) => stub.listen(0, '127.0.0.1', x));
   const sp = stub.address().port;
   const sdir = fs.mkdtempSync(path.join(os.tmpdir(), 'ss-hukam-srv-'));
-  const port = 6300 + Math.floor(Math.random() * 200), base = `http://localhost:${port}`;
+  const port = pickPort(6300, 200), base = `http://localhost:${port}`;
   const srv = spawn('node', ['server.js'], { cwd: __dirname, stdio: ['ignore', 'pipe', 'pipe'], env: { ...process.env, PORT: port, DATA_DIR: sdir, ADMIN_PASSWORD: 'testpw-hukam',
     HUKAMNAMA_SCHEDULER: 'off', HUKAMNAMA_SGPC_URL: `http://127.0.0.1:${sp}/index.php`, HUKAMNAMA_BANIDB_URL: `http://127.0.0.1:${sp}/v2` } });
   let logs = ''; srv.stdout.on('data', (d) => logs += d); srv.stderr.on('data', (d) => logs += d);

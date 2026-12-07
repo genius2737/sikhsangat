@@ -1,4 +1,4 @@
-// Tests for the Learn Punjabi coach in src/learn/coach.ts. Run: npm run test:coach (Node 22.18+)
+// Tests for the Learn Gurmukhi / Punjabi coach in src/learn/coach.ts. Run: npm run test:coach (Node 22.18+)
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { LETTERS, SIGNS, VOWELS } from '../data/gurmukhi.ts';

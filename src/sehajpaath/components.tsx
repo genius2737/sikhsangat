@@ -1,0 +1,70 @@
+// Sehaj Paath - Giani Mehnga Singh (feat_sehaj): one entry's row, and the entries that read one Ang.
+// Play uses the app's own player (inside the app); tapping the name reads the Ang text.
+import React, { useState } from 'react';
+import { Pressable, Text, View } from 'react-native';
+import { router, type Href } from 'expo-router';
+import { ListGroup, MIN_TOUCH, Pill, type, useTheme } from '@/ui';
+import { API_URL } from '@/content';
+import { useListen } from '@/listen/PlayerProvider';
+import type { ListenItem } from '@/listen/logic';
+import data from '@/data/seed/sehaj_mehnga.json';
+import { LICENCE, TEXT, TITLE, angHref, angLabel, cleanTracks, listenItem, sharedAngs, tracksForAng, type Track } from './logic';
+
+export const TRACKS = cleanTracks(data);
+// The whole paath in order, so Next and Previous move through it.
+const ITEMS = TRACKS.map((t) => listenItem(API_URL, t)).filter((x): x is ListenItem => !!x);
+
+export function TrackRow({ track, onAng }: { track: Track; onAng?: () => void }) {
+  const t = useTheme();
+  const { item, phase, playList, toggle } = useListen();
+  const shared = sharedAngs(TRACKS, track);
+  const detail = [angLabel(track), track.duration, track.timing].join(' · ');
+  const index = ITEMS.findIndex((x) => x.title === track.original_name);
+  const mine = index >= 0 && item?.key === ITEMS[index].key;
+  const playing = mine && (phase === 'playing' || phase === 'loading' || phase === 'buffering');
+  return (
+    <View style={{ paddingHorizontal: 16, paddingVertical: 10, gap: 8 }}>
+      <Pressable
+        onPress={onAng || (() => router.push(angHref(track) as Href))}
+        accessibilityRole="button"
+        accessibilityLabel={`${track.original_name}. ${detail}. Read Ang ${track.angFrom}`}
+        style={({ pressed }) => ({ minHeight: MIN_TOUCH, justifyContent: 'center', opacity: pressed ? 0.7 : 1 })}
+      >
+        <Text style={[type.label, { color: t.ink, fontSize: 16 }]}>{track.original_name}</Text>
+        <Text style={[type.small, { color: t.sub }]}>{detail}</Text>
+        {shared.length ? <Text style={[type.small, { color: t.sub }]}>{`Also in another recording: Ang ${shared.join(' and ')}`}</Text> : null}
+      </Pressable>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8 }}>
+        {index >= 0 ? (
+          <Pill label={playing ? TEXT.pause : TEXT.play} icon={playing ? 'pause-circle-outline' : 'play-circle-outline'}
+            accessibilityLabel={`${playing ? TEXT.pause : TEXT.play}: ${track.original_name}`}
+            onPress={() => { if (mine && phase !== 'error') toggle(); else playList(ITEMS, index); }} />
+        ) : <Text style={[type.small, { color: t.sub }]}>{TEXT.noServer}</Text>}
+      </View>
+    </View>
+  );
+}
+
+// Under an Ang's heading in the reader: the recording that reads it, or both on a shared boundary Ang. Folded behind
+// one button, so the Gurbani stays at the top of the page.
+export function SehajForAng({ ang, onGo }: { ang: number; onGo: (ang: number) => void }) {
+  const t = useTheme();
+  const [open, setOpen] = useState(false);
+  const tracks = tracksForAng(TRACKS, ang);
+  if (!tracks.length) return null;
+  const label = `Sehaj Paath: ${tracks.length === 1 ? '1 recording' : `${tracks.length} recordings`} of this Ang`;
+  return (
+    <View style={{ marginBottom: 18, gap: 8 }}>
+      <View style={{ flexDirection: 'row' }}>
+        <Pill label={label} icon={open ? 'chevron-up' : 'chevron-down'} accessibilityLabel={`${label}, ${TITLE}. ${open ? 'Hide' : 'Show'}`} onPress={() => setOpen(!open)} />
+      </View>
+      {open ? (
+        <>
+          <Text accessibilityRole="header" style={[type.overline, { color: t.sub }]}>{TITLE}</Text>
+          <ListGroup>{tracks.map((x) => <TrackRow key={x.no} track={x} onAng={() => onGo(x.angFrom)} />)}</ListGroup>
+          <Text style={[type.small, { color: t.sub }]}>{LICENCE}</Text>
+        </>
+      ) : null}
+    </View>
+  );
+}

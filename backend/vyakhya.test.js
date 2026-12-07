@@ -1,5 +1,6 @@
 // Vyakhya backend tests: the collections, their checks, the public view, coverage and the seed. Run: npm run test:vyakhya
 // (also part of `npm test --prefix backend`). Starts the server on a temporary data folder; nothing touches backend/data/.
+const { pickPort } = require('./testport.js');
 const { spawn } = require('child_process');
 const fs = require('fs'); const os = require('os'); const path = require('path');
 const V = require('./vyakhya');
@@ -63,7 +64,7 @@ ok(new Set(SEED.map((r) => r.id)).size === SEED.length && new Set(SEED.map((r) =
 
 // ---------- the server ----------
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ss-vy-'));
-const port = 4900 + Math.floor(Math.random() * 90);
+const port = pickPort(4900, 90);
 const base = `http://localhost:${port}`;
 const srv = spawn(process.execPath, ['server.js'], { cwd: __dirname, env: { ...process.env, PORT: port, DATA_DIR: dir, ADMIN_PASSWORD: 'testpw' }, stdio: ['ignore', 'pipe', 'pipe'] });
 let logs = ''; srv.stdout.on('data', (d) => logs += d); srv.stderr.on('data', (d) => logs += d);
