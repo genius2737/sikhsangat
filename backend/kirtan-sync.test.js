@@ -2,6 +2,7 @@
 // paath word timings and every other route are unchanged. Run: npm run test:kirtan-sync (also part of
 // `npm test --prefix backend`). Starts the server on a temporary data folder; nothing touches backend/data/.
 // Test lines are placeholder words, not Gurbani (scripts/kirtan-sync/sample/kirtan-file.json).
+const { pickPort } = require('./testport.js');
 const { spawn } = require('child_process');
 const fs = require('fs'); const os = require('os'); const path = require('path');
 const K = require('./kirtanlines');
@@ -51,7 +52,7 @@ const w = (x, start, end) => ({ w: x, start, end, conf: -0.4, sung: true });
 const paath = { id: p1, bani_or_shabad: 'Test bani', method: 'paath', avg_conf: -0.5, sequence: [{ ang: 1, line: 1, words: [w('aa', 1, 2), w('bb', 2, 3)] }] };
 fs.writeFileSync(path.join(wdir, p1 + '.json'), JSON.stringify(paath));
 
-const port = 4900 + Math.floor(Math.random() * 90);
+const port = pickPort(4900, 90);
 const base = `http://localhost:${port}`;
 const srv = spawn(process.execPath, ['server.js'], { cwd: __dirname, env: { ...process.env, PORT: port, DATA_DIR: dir, ADMIN_PASSWORD: 'testpw' }, stdio: ['ignore', 'pipe', 'pipe'] });
 let logs = ''; srv.stdout.on('data', (d) => logs += d); srv.stderr.on('data', (d) => logs += d);

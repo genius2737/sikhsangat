@@ -1,6 +1,7 @@
 // Audio clean (feat_audio_clean): the dashboard's A and B page (backend/audiocleanpage.js) reads exactly what the PC
 // tool (scripts/audio-clean/audio-clean.cjs) writes, and its decisions file is what the tool's apply step reads; the
 // switch is off by default; the dashboard may play local blob: audio; and the server has no audio clean route at all.
+const { pickPort } = require('./testport.js');
 const fs = require('fs'); const os = require('os'); const path = require('path');
 const { spawn } = require('child_process');
 const P = require('./audiocleanpage.js');
@@ -67,7 +68,7 @@ ok(page.length > 1000 && !/api\(\s*'(POST|PUT)'/.test(page) && !/fetch\(/.test(p
 
 (async () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ss-audioclean-srv-'));
-  const port = 5600 + Math.floor(Math.random() * 300), base = `http://localhost:${port}`;
+  const port = pickPort(5600, 300), base = `http://localhost:${port}`;
   const srv = spawn('node', ['server.js'], { cwd: __dirname, env: { ...process.env, PORT: port, DATA_DIR: dir, ADMIN_PASSWORD: 'testpw' }, stdio: ['ignore', 'pipe', 'pipe'] });
   let logs = ''; srv.stdout.on('data', (d) => logs += d); srv.stderr.on('data', (d) => logs += d);
   try {

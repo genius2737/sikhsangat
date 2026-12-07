@@ -3,6 +3,7 @@
 // list is searched with a limit and a full count, account names are never searched, and the endpoint is admin-only,
 // off by default and never cached. Run: npm run test:admin-search (also part of `npm test --prefix backend`).
 // Needs Node 22.18+ (imports the app's .ts). Starts the server on a temporary data folder; nothing touches backend/data/.
+const { pickPort } = require('./testport.js');
 const { spawn } = require('child_process');
 const fs = require('fs'); const os = require('os'); const path = require('path');
 const { pathToFileURL } = require('url');
@@ -95,7 +96,7 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   const TRACKS = [track('Kirtan/T/mere-man.mp3', { title: 'Mere Man Lochai Gur Darshan Taaee' }), track('Kirtan/T/hidden.mp3', { title: 'Hidden Sukhmani Track', approved: false })];
   for (let n = 0; n < 300; n++) TRACKS.push(track(`Kirtan/T/${n}.mp3`));
   fs.writeFileSync(path.join(dir, 'library.json'), JSON.stringify(L.makeLibrary(TRACKS)));
-  const port = 5600 + Math.floor(Math.random() * 300), base = `http://localhost:${port}`;
+  const port = pickPort(5600, 300), base = `http://localhost:${port}`;
   const srv = spawn('node', ['server.js'], { cwd: __dirname, env: { ...process.env, PORT: port, DATA_DIR: dir, ADMIN_PASSWORD: 'testpw' }, stdio: ['ignore', 'pipe', 'pipe'] });
   let logs = ''; srv.stdout.on('data', (d) => logs += d); srv.stderr.on('data', (d) => logs += d);
   try {

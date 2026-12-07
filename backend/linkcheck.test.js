@@ -1,6 +1,7 @@
 // Check link (backend/linkcheck.js) and POST /api/admin/check-links: the HTTP result from the headers alone, redirects
 // followed, private addresses refused, admin only. A local test server stands in for the sources (a page, a 404, a
 // redirect and a stream that never ends), so no outside site is contacted. Run: node backend/linkcheck.test.js.
+const { pickPort } = require('./testport.js');
 const http = require('http');
 const { spawn } = require('child_process');
 const fs = require('fs'); const os = require('os'); const path = require('path');
@@ -55,7 +56,7 @@ const src = http.createServer((req, res) => {
 
   // ---------- the endpoint: admin only ----------
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ss-linkcheck-'));
-  const port = 18000 + Math.floor(Math.random() * 1000);
+  const port = pickPort(18000, 1000);
   const srv = spawn(process.execPath, ['server.js'], { cwd: __dirname, env: { ...process.env, PORT: String(port), DATA_DIR: dir, ADMIN_PASSWORD: 'test-pass-123' }, stdio: 'ignore' });
   const j = async (method, p, b, tok) => {
     const res = await fetch(`http://127.0.0.1:${port}/api${p}`, { method, headers: { 'Content-Type': 'application/json', ...(tok ? { Authorization: `Bearer ${tok}` } : {}) }, body: b ? JSON.stringify(b) : undefined });

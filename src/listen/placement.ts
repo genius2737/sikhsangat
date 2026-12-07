@@ -34,7 +34,7 @@ export function useMiniPlayerPlacement() {
   // Also on the harmonium's playing screens, where the keyboard sits along the bottom edge (they pause Listen anyway).
   const harmoniumKeys = segments[0] === 'harmonium' && (segments[1] === 'play' || segments[1] === 'instrument');
   // The Vyakhya screens show the full player for a katha recording, like the Library screens.
-  const visible = !!item && !(inTabs && segments[1] === 'listen') && !(segments[0] === 'library' && item.kind === 'library') && !(segments[0] === 'vyakhya' && item.kind === 'vyakhya') && item.key !== inline && !harmoniumKeys
+  const visible = !!item && !(inTabs && segments[1] === 'listen') && !(segments[0] === 'library' && item.kind === 'library') && !(segments[0] === 'vyakhya' && item.kind === 'vyakhya') && !(segments[0] === 'sehaj-paath' && item.kind === 'sehaj') && item.key !== inline && !harmoniumKeys
     // The Radio screen shows the full player for a station it started.
     && !(segments[0] === 'radio' && !!item.report);
   return { visible, bottom: (inTabs ? tabBarHeight(insets.bottom) : insets.bottom) + MINI_PLAYER_GAP };

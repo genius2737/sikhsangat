@@ -6,14 +6,23 @@
 import React, { useEffect, useRef } from 'react';
 import { View } from 'react-native';
 import { FRAME_REFERRER, FRAME_SANDBOX, isAllowedEmbed, isMapEmbed } from '@/links/embed';
+import { youtubeListenMessage, youtubeVolumeMessage } from '@/radio/logic';
 
 export const EMBED_HEIGHT = 170;
 const LOAD_MS = 20000;
 
-export default function OfficialEmbed({ url, title, onFailed, height = EMBED_HEIGHT, label }: { url: string; title: string; onFailed: () => void; height?: number; label?: string }) {
+export default function OfficialEmbed({ url, title, onFailed, height = EMBED_HEIGHT, label, youtubeVolume }: { url: string; title: string; onFailed: () => void; height?: number; label?: string; youtubeVolume?: number }) {
   const allowed = isAllowedEmbed(url) || isMapEmbed(url);
   const loaded = useRef(false);
   const failed = useRef(onFailed);
+  const frame = useRef<HTMLIFrameElement | null>(null);
+  // Radio volume (feat_radio_volume): YouTube's own player API, 0-100. Sent on load and whenever the level changes.
+  const sendVolume = () => {
+    const w = frame.current?.contentWindow;
+    if (!w || youtubeVolume == null) return;
+    w.postMessage(youtubeListenMessage(), '*'); w.postMessage(youtubeVolumeMessage(youtubeVolume), '*');
+  };
+  useEffect(() => { sendVolume(); }, [youtubeVolume]); // eslint-disable-line react-hooks/exhaustive-deps
   failed.current = onFailed;
   useEffect(() => {
     if (!allowed) { failed.current(); return; }
@@ -27,7 +36,8 @@ export default function OfficialEmbed({ url, title, onFailed, height = EMBED_HEI
       {React.createElement('iframe', {
         src: url,
         title: label || `${title}: official player`,
-        onLoad: () => { loaded.current = true; },
+        ref: frame,
+        onLoad: () => { loaded.current = true; sendVolume(); setTimeout(sendVolume, 1500); },
         referrerPolicy: FRAME_REFERRER,
         sandbox: FRAME_SANDBOX,
         allow: 'encrypted-media; fullscreen; picture-in-picture',

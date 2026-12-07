@@ -23,7 +23,7 @@ export default function VoiceSettings() {
     <Screen>
       <Stack.Screen options={{ title: 'Voice Tutor' }} />
       <Card>
-        <P>The Voice Tutor reads each lesson step aloud in Learn Harmonium (Start here) and Learn Punjabi, and shows the same words on screen with the sentence being spoken lit up.</P>
+        <P>The Voice Tutor reads each lesson step aloud in Learn Harmonium (Start here) and Learn Gurmukhi / Punjabi, and shows the same words on screen with the sentence being spoken lit up.</P>
         <View style={{ marginTop: 10 }}>
           {row('Voice Tutor', 'Off by default. Remembered on this phone.', prefs.on, (v) => setPrefs({ on: v }))}
           {row('Auto-read', 'Reads each step by itself, says what to do next, then waits for you.', prefs.auto, (v) => setPrefs({ auto: v }))}
