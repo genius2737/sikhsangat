@@ -131,6 +131,30 @@ export function groupByFolder(items: PaathItem[]): FolderGroup[] {
   return [...FIXED_ORDER, ...rest].filter((f) => groups.has(f)).map((f) => groups.get(f)!);
 }
 
+// ---------- one folder per bani (feat_bani_folders) ----------
+// Every bani is its own folder, even with one reciter. The folder holds every version, grouped by reciter. The seven
+// Nitnem banis always have a folder (with a note while empty); any other bani gets one once it has a recording.
+export type Reciter = { name: string; versions: PaathItem[] };
+export type BaniFolder = { baniId: number; folder: FolderId; reciters: Reciter[]; count: number };
+const reciterKey = (s: string) => s.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+export function baniFolders(items: PaathItem[]): BaniFolder[] {
+  const byBani = new Map<number, PaathItem[]>(NITNEM_IDS.map((id) => [id, []]));
+  for (const x of items) { if (!byBani.has(x.baniId)) byBani.set(x.baniId, []); byBani.get(x.baniId)!.push(x); }
+  const rank = (id: number) => (NITNEM_IDS.includes(id) ? NITNEM_IDS.indexOf(id) - 1000 : id);
+  const folderRank = (f: FolderId) => { const i = FIXED_ORDER.indexOf(f); return i < 0 ? FIXED_ORDER.length : i; };
+  return [...byBani.keys()].map((baniId) => {
+    const reciters: Reciter[] = [];
+    for (const x of byBani.get(baniId)!) {
+      const name = x.artist || 'Unknown reciter';
+      const hit = reciters.find((r) => reciterKey(r.name) === reciterKey(name));
+      if (hit) hit.versions.push(x); else reciters.push({ name, versions: [x] });
+    }
+    return { baniId, folder: folderOf(baniId), reciters, count: byBani.get(baniId)!.length };
+  }).sort((a, b) => folderRank(a.folder) - folderRank(b.folder) || rank(a.baniId) - rank(b.baniId));
+}
+export const folderFor = (items: PaathItem[], baniId: number): BaniFolder | null => baniFolders(items).find((f) => f.baniId === baniId) ?? null;
+export const versionsText = (n: number, lang: Lang) => (lang === 'pa' ? `${n} ਰਿਕਾਰਡਿੰਗਾਂ` : lang === 'hi' ? `${n} रिकॉर्डिंग` : `${n} ${n === 1 ? 'recording' : 'recordings'}`);
+
 // A YouTube video link -> its video id (same rule as youtubeEmbed in backend/adminplay.js), else ''.
 export function youtubeId(url: string): string {
   const m = /^https:\/\/(?:www\.|m\.)?(?:youtube\.com\/(?:watch\?(?:[^#\s]*&)?v=|live\/|embed\/)|youtu\.be\/)([A-Za-z0-9_-]{11})(?:[?&#][^\s]*)?$/.exec(str(url));

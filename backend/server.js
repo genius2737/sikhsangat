@@ -417,6 +417,7 @@ const CONFIG_FIELDS = [
   { key: 'feat_dhadi', label: 'Feature: Dhadi Vaar and SikhSong (official SikhLive.com and SikhNet Play links)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_history', label: 'Feature: Sikh History (the 10 Guru Sahib, the Gurus family and early Sikhs, early Gursikhs, chronology, the Bhagats, Sikh life)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_paath_audio', label: 'Feature: Paath audio (Listen on the official player, and Follow along on every bani)', type: 'select', options: ['on', 'off'] },
+  { key: 'feat_bani_folders', label: 'Feature: One folder per bani in Paath audio (every reciter version inside; needs Paath audio on)', type: 'select', options: ['on', 'off'] },
   // Daily Hukamnama (backend/dailyhukamnama.js): SGPC's date, Ang and audio links, text from BaniDB; audio never stored here.
   { key: 'feat_daily_hukamnama', label: "Feature: Today's Hukamnama (Sri Harmandir Sahib: SGPC audio link with credit, text from BaniDB, karaoke, archive)", type: 'select', options: ['on', 'off'] },
   { key: 'feat_keyboard', label: 'Feature: In-app keyboard (English, Hindi and Punjabi keys on every text box, with Phonetic typing)', type: 'select', options: ['on', 'off'] },
