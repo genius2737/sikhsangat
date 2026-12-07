@@ -110,6 +110,8 @@ test('saved-for-offline list: parse, add (newest first, once), remove, safe file
   const a = { ...parseTrack(track('aaaaaaaaaaaa')), file: 'file:///doc/library-audio/aaaaaaaaaaaa.mp3', savedAt: 1 };
   const raw = JSON.stringify([a, { ...a, id: 'bbbbbbbbbbbb', file: 'https://not-local/x.mp3' }, { junk: 1 }]);
   assert.deepEqual(parseSavedTracks(raw).map((s) => s.id), ['aaaaaaaaaaaa']);
+  // a recording the owner removed (backend/removed.js) is not listed again, even if this phone saved it
+  assert.deepEqual(parseSavedTracks(JSON.stringify([{ ...a, id: 'c01b4fcb7999' }, a])).map((s) => s.id), ['aaaaaaaaaaaa']);
   assert.deepEqual(parseSavedTracks('not json'), []);
   assert.deepEqual(parseSavedTracks(null), []);
   const b = { ...a, id: 'bbbbbbbbbbbb', savedAt: 2 };
