@@ -1,5 +1,14 @@
 # Changelog
 
+## Dashboard add, edit and delete checked (`fix/dashboard-edit-checks`)
+
+Tried on a copy of the preview data in a temp folder, in a real browser at 1280 and 360 px, and through the API on all 29 lists. Add, edit, save, delete, cancel, reload and ordering all worked. Two small faults fixed:
+
+- A request over the size limit (1 MB; 20 MB for import) now gets a plain "Request too large" (413) that the dashboard shows. It used to cut the connection, which looked like "Failed to fetch".
+- A field sent as a list or object (not possible from the dashboard, only from a script) is refused; it used to be saved as "[object Object]".
+
+Tests: `npm run test:admin-edit` (API and browser).
+
 ## Four small fixes (`fix/polish-small-bugs`)
 
 - Artist page opened with no artist in the address: says "Nothing here right now" instead of spinning for ever.

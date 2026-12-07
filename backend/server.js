@@ -677,10 +677,17 @@ const send = (res, code, obj, extra = {}) => {
   res.end(JSON.stringify(obj));
 };
 // Parse errors stay generic: Node's JSON.parse message quotes the input, which could be a password.
+const DRAIN_EXTRA = 8_000_000;
 function body(req, limit = 1_000_000) {
   return new Promise((resolve, reject) => {
-    let n = 0; const chunks = [];
-    req.on('data', (c) => { n += c.length; if (n > limit) { reject(new Error('Request too large')); req.destroy(); } else chunks.push(c); });
+    let n = 0, tooBig = false; const chunks = [];
+    // Too large: answer 413 (the dashboard shows the message) instead of cutting the connection, which looked like "Failed to fetch".
+    // What is still coming is read and dropped; the connection is cut only if it keeps going far past the limit.
+    req.on('data', (c) => {
+      n += c.length;
+      if (n > limit + DRAIN_EXTRA) return req.destroy();
+      if (n > limit) { chunks.length = 0; if (!tooBig) { tooBig = true; reject(Object.assign(new Error('Request too large'), { status: 413 })); } } else if (!tooBig) chunks.push(c);
+    });
     req.on('end', () => { let v; try { v = JSON.parse(Buffer.concat(chunks).toString() || '{}'); } catch { return reject(new Error('Invalid JSON')); } if (!v || typeof v !== 'object') return reject(new Error('Expected a JSON object')); resolve(v); }); // audit L8: null or a bare value is refused plainly
   });
 }
@@ -690,7 +697,10 @@ function clean(c, input) {
   const out = {};
   if (!input || typeof input !== 'object' || Array.isArray(input)) throw new Error('Expected an object');
   for (const f of SCHEMA[c].fields) {
-    let v = input[f.key]; v = v == null ? '' : String(v).trim().slice(0, f.type === 'textarea' ? 20000 : 500);
+    let v = input[f.key];
+    // A list or object is never a field's text (String() would store "[object Object]"). Booleans and numbers are fine.
+    if (v !== null && typeof v === 'object') throw fieldError(f.key, `${f.label} must be text`);
+    v = v == null ? '' : String(v).trim().slice(0, f.type === 'textarea' ? 20000 : 500);
     if (!v && f.default) v = f.default;
     if (f.required && !v) throw fieldError(f.key, `${f.label} is required`);
     if (f.type === 'url' && v && !/^https?:\/\//i.test(v)) throw fieldError(f.key, `${f.label} must start with http(s)://`);
@@ -1153,7 +1163,7 @@ const server = http.createServer(async (req, res) => {
     }
     send(res, 404, { error: 'not found' });
   } catch (e) {
-    send(res, 400, { error: e.message || 'bad request', ...(e.field ? { field: e.field } : {}) });
+    send(res, e.status === 413 ? 413 : 400, { error: e.message || 'bad request', ...(e.field ? { field: e.field } : {}) });
   }
 });
 

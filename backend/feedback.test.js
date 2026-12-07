@@ -68,7 +68,7 @@ const msg = (over = {}) => ({ category: 'gurbani', text: 'Japji Sahib pauri 3 ha
   r = await j('POST', '/api/feedback', msg({ category: 'nope' })); ok(r.s === 400 && r.j.field === 'category', 'an unknown category is refused with its field');
   r = await j('POST', '/api/feedback', msg({ text: 'x'.repeat(1001) })); ok(r.s === 400 && r.j.field === 'text', 'over 1000 characters is refused');
   r = await j('POST', '/api/feedback', null, null, '{"category":"bug","text":"' + 'x'.repeat(9000) + '"}').catch(() => ({ s: 0 }));
-  ok(r.s === 400 || r.s === 0, 'a body over the size limit is refused');
+  ok(r.s === 400 || r.s === 413 || r.s === 0, 'a body over the size limit is refused');
   r = await j('GET', '/api/feedback/anything'); ok(r.s === 404, 'no public way to read feedback');
 
   const stored = JSON.parse(fs.readFileSync(path.join(dir, 'feedback.json'), 'utf8'));
