@@ -48,6 +48,8 @@ function Shell() {
       <StatusBar style={state.settings.dark ? 'light' : 'dark'} />
       <Stack
         screenOptions={({ route }) => ({
+          // For a screen that names no title of its own (a list that is gone, a switched-off screen): never its file name.
+          title: 'Sangat Saathi',
           headerTintColor: t.ink,
           headerStyle: { backgroundColor: t.bg },
           headerShadowVisible: false,

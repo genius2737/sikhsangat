@@ -95,7 +95,7 @@ test('the player page loads the live embed first, then the uploads embed as the 
   assert.ok(HTML.includes(JSON.stringify(UPLOADS_EMBED_URL).slice(1, -1)));
   assert.match(HTML, /show\(C\.live\)/);
   assert.match(HTML, /mode = 'recent'; show\(C\.recent\)/);
-  assert.match(HTML, /onError: fail/);
+  assert.match(HTML, /onError: function \(\) \{ if \(mine === attempt\) fail\(\); \}/);
 });
 test('the player page only reports live when YouTube says the video is live', () => {
   assert.match(HTML, /d\.video_id && d\.isLive === true\) send\('live'\); else fail\(\)/);
@@ -117,6 +117,40 @@ test('the player page talks to the WebView or to its parent frame, with our sour
 test('the player page in a real JS engine: its script parses', () => {
   const script = HTML.match(/<script>([\s\S]*?)<\/script>/)[1];
   new Function(script);
+});
+
+// The page's script run against a stand-in for YouTube. Checked against YouTube's real player on 6 Dec 2026: a live
+// embed that is not live says "ready" and then also reports error 150, after the page has moved on to recent videos.
+function runPlayerPage() {
+  const sent = [], players = [];
+  const iframe = (id) => ({ id, src: '', cloneNode: () => iframe(id), parentNode: { replaceChild: (next) => { frame = next; } } });
+  let frame = iframe('yt');
+  const window = { parent: { postMessage: (m) => sent.push(JSON.parse(m).mode) }, addEventListener() {} };
+  window.YT = { Player: function (el, opts) { const p = { el, events: opts.events, video: {}, getVideoData: () => p.video }; players.push(p); return p; } };
+  const document = { getElementById: () => frame, createElement: () => ({}), head: { appendChild() {} } };
+  new Function('window', 'document', 'location', 'setTimeout', 'clearTimeout', HTML.match(/<script>([\s\S]*?)<\/script>/)[1])(
+    window, document, { origin: 'http://localhost' }, () => 1, () => {});
+  window.onYouTubeIframeAPIReady();
+  return { sent, players };
+}
+test('not live: the old live player’s late error does not count against the recent videos', () => {
+  const { sent, players } = runPlayerPage();
+  const live = players[0];
+  live.video = { video_id: 'live_stream', isLive: false };
+  live.events.onReady();
+  live.events.onError({ data: 150 });
+  assert.deepEqual(sent, [], 'nothing has failed yet');
+  assert.equal(players.length, 2);
+  assert.notEqual(players[1].el, live.el, 'the recent videos get a frame of their own');
+  assert.ok(players[1].el.src.startsWith(UPLOADS_EMBED_URL));
+  players[1].events.onReady();
+  assert.deepEqual(sent, ['recent']);
+});
+test('failed only when the recent videos fail too', () => {
+  const { sent, players } = runPlayerPage();
+  players[0].events.onError({ data: 150 });
+  players[1].events.onError({ data: 150 });
+  assert.deepEqual(sent, ['failed']);
 });
 
 // ---------- messages and modes ----------

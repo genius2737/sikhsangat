@@ -20,7 +20,7 @@ test('title, reciter and the licence note naming the source folder', () => {
   assert.equal(LICENCE, `Shared with the owner's confirmation; source ${SOURCE_FOLDER}`);
   assert.equal(data.title, TITLE);
   assert.equal(data.licence, LICENCE);
-  assert.equal(TIMING, 'timing: not aligned yet');
+  assert.equal(TIMING, 'timing: shown in the player when verified');
 });
 
 test('all 143 entries keep their titles and Ang ranges, with an exact file name and no link', () => {
