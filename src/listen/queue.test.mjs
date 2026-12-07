@@ -139,4 +139,25 @@ test('wiring: the player and the Kirtan library use the queue', () => {
   assert.match(view, /collection: 'kirtan'/);
 });
 
+test('repeat all: loops the list, Next and Previous wrap, failed ones are skipped', () => {
+  assert.equal(Q.onEnd('all', { queue: list, current: list[0] }).id, 'b');
+  assert.equal(Q.onEnd('all', { queue: list, current: list[4] }).id, 'a', 'after the last, the first');
+  assert.equal(Q.onEnd('all', { queue: list, current: list[4], failed: new Set(['library:a']) }).id, 'b');
+  assert.equal(Q.nextOf('all', { queue: list, current: list[4] }).id, 'a');
+  assert.equal(Q.prevOf('all', { queue: list, current: list[0] }).id, 'e', 'before the first, the last');
+  assert.equal(Q.onEnd('all', { queue: [list[0]], current: list[0] }).id, 'a', 'one track repeats');
+  assert.equal(Q.onEnd('all', { queue: [], current: null }), null);
+});
+
+test('repeat all exists only with feat_repeat_all', () => {
+  assert.equal(Q.effectiveMode('all', false), 'next');
+  assert.equal(Q.effectiveMode('all', true), 'all');
+  assert.equal(Q.effectiveMode('shuffle', false), 'shuffle');
+  assert.equal(Q.parseModes('{"kirtan":"all"}').kirtan, 'shuffle', 'rejected while off');
+  assert.equal(Q.parseModes('{"kirtan":"all"}', true).kirtan, 'all');
+  assert.ok(!Q.END_MODES.includes('all') && Q.END_MODES_ALL.includes('all'));
+  assert.match(readFileSync(join(ROOT, 'src/content.tsx'), 'utf8'), /feat_repeat_all: 'off'/);
+  assert.match(readFileSync(join(ROOT, 'backend/server.js'), 'utf8'), /key: 'feat_repeat_all'/);
+  assert.match(readFileSync(join(ROOT, 'src/listen/PlayerProvider.tsx'), 'utf8'), /\.on\('repeat_all'\)/, 'on() adds feat_ itself');
+});
 console.log(`\n${n} queue tests passed`);

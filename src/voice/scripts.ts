@@ -283,7 +283,7 @@ export const LINES = {
   },
 };
 
-// ---------- Learn Punjabi ----------
+// ---------- Learn Gurmukhi / Punjabi ----------
 // Gurmukhi letter names in Devanagari, so the Hindi voice can say them (allowed: letter names only, never words).
 export const LETTER_NAME_HI: Record<string, string> = {
   'ੳ': 'ऊड़ा', 'ਅ': 'ऐड़ा', 'ੲ': 'ईड़ी', 'ਸ': 'ससा', 'ਹ': 'हाहा',
@@ -402,7 +402,7 @@ export const GAME_HI: Record<string, string> = {
 };
 export const GAME_END = { hi: 'आराम से खेलिए। कुछ छूट जाए तो कोच मदद करेगा।', en: 'Take your time. If something goes wrong, the coach will help.' };
 
-// The coach's hint after a miss in Learn Punjabi.
+// The coach's hint after a miss in Learn Gurmukhi / Punjabi.
 export const COACH_HI = {
   cheer: ['कोई बात नहीं, ऐसे ही सीखते हैं।', 'अच्छी कोशिश। आप क़रीब पहुँच रहे हैं।', 'चलते रहिए। ये दोनों सबको उलझाते हैं।'],
   letter: (name: string) => `ढूँढना है: ${name}।`,

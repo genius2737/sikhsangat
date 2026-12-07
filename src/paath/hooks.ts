@@ -4,8 +4,8 @@ import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useContent } from '@/content';
 import {
-  DEFAULT_WPM, clampWpm, cleanItems, isLang, itemsFor, karaokeMode, lineAt, paceSchedule, rescale, timedSchedule, timesFit, totalMs,
-  type Lang, type Mode, type PaathItem,
+  DEFAULT_WPM, addToMyNitnem, cleanMyNitnem, clampWpm, cleanItems, isLang, itemsFor, karaokeMode, lineAt, paceSchedule, rescale, timedSchedule, timesFit, totalMs,
+  removeFromMyNitnem, type Lang, type Mode, type MyNitnemEntry, type PaathItem,
 } from './logic';
 
 // ---------- per-phone preferences: label language and words a minute ----------
@@ -34,6 +34,35 @@ export function usePaathPrefs() {
   useEffect(loadPrefs, []);
   const p = useSyncExternalStore((f) => { subs.add(f); return () => { subs.delete(f); }; }, () => prefs);
   return { ...p, setLang: (lang: Lang) => setPrefs({ lang }), setWpm: (wpm: number) => setPrefs({ wpm: clampWpm(wpm) }) };
+}
+
+// ---------- my Nitnem (feat_my_nitnem): the person's own list, kept on the phone ----------
+const MY_KEY = 'sangat-saathi:my-nitnem:v1';
+let mine: MyNitnemEntry[] = [];
+let mineLoaded = false;
+const mineSubs = new Set<() => void>();
+function loadMine() {
+  if (mineLoaded) return;
+  mineLoaded = true;
+  AsyncStorage.getItem(MY_KEY).then((s) => {
+    if (!s) return;
+    mine = cleanMyNitnem(JSON.parse(s));
+    mineSubs.forEach((f) => f());
+  }).catch(() => {});
+}
+function setMine(next: MyNitnemEntry[]) {
+  mine = next;
+  mineSubs.forEach((f) => f());
+  AsyncStorage.setItem(MY_KEY, JSON.stringify(mine)).catch(() => {});
+}
+export function useMyNitnem() {
+  useEffect(loadMine, []);
+  const list = useSyncExternalStore((f) => { mineSubs.add(f); return () => { mineSubs.delete(f); }; }, () => mine);
+  return {
+    list,
+    add: (item: Pick<PaathItem, 'id' | 'baniId'>) => setMine(addToMyNitnem(mine, item)),
+    remove: (itemId: string) => setMine(removeFromMyNitnem(mine, itemId)),
+  };
 }
 
 // ---------- the approved recordings ----------

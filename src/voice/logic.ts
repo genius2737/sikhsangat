@@ -185,7 +185,7 @@ export function harmoniumRecap(step: CourseStep, last: boolean, lang: Lang, v: V
   return [...toItems([L.welldone, hi ? hi.recap : step.recap]), ...toItems([last ? L.allDone : L.nextStep], 'next')];
 }
 
-// ---------- Learn Punjabi ----------
+// ---------- Learn Gurmukhi / Punjabi ----------
 // A Gurmukhi letter as the Devanagari letter with the same sound (only for letters: the Hindi voice says their
 // names and plain sounds, never Punjabi words).
 export function toDevanagari(glyph: string): string {

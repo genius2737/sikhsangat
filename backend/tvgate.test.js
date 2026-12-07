@@ -8,6 +8,7 @@
 //  - every script /tv loads parses as ES5, none is a module, and nothing outside the TV folder is served.
 //   node tvgate.test.js
 'use strict';
+const { pickPort } = require('./testport.js');
 const assert = require('assert');
 const { execFileSync, spawn } = require('child_process');
 const fs = require('fs');
@@ -41,7 +42,7 @@ const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'ss-tvgate-'));
 const web = path.join(tmp, 'tv');
 execFileSync(process.execPath, [path.join(ROOT, 'tv', 'scripts', 'copy-app.js'), web, '--api', 'http://localhost:1'], { stdio: 'ignore' });
 const data = path.join(tmp, 'data'); fs.mkdirSync(data);
-const PORT = 6100 + Math.floor(Math.random() * 400);
+const PORT = pickPort(6100, 400);
 const srv = spawn(process.execPath, ['server.js'], {
   cwd: __dirname, stdio: 'ignore',
   env: { ...process.env, PORT: String(PORT), DATA_DIR: data, ADMIN_PASSWORD: 'testpw', TV_WEB_DIR: web, HUKAMNAMA_SCHEDULER: 'off' },
