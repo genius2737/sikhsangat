@@ -47,3 +47,55 @@ while the PC stays the server.
 7. Turn off the quick tunnel.
 
 **Needs the owner:** choosing the domain and provider, the payment, and the DNS change.
+
+
+## Plan and rough costs (web search, December 2026)
+
+Prices are from third-party pages and move often. **Check each provider's own pricing page before paying.**
+
+| Item | Rough cost | Note |
+|---|---|---|
+| Domain (`.org`, Cloudflare Registrar) | about 8.50 USD first year, about 11.20 a year after | Sold at the registry price; `.org` wholesale rose in June 2026 |
+| Option A, named Cloudflare Tunnel | 0 USD | Not priced in the search; confirm on Cloudflare's page |
+| Option B, VPS | Hetzner CX22 about 4.35 to 4.50 EUR a month after the 2026 rise; DigitalOcean from about 6 USD a month | Sources disagree on exact figures |
+| Option C, Fly.io | about 2 to 5 USD a month for a small machine, plus about 0.02 USD per GB out | No free tier; a persistent volume costs extra |
+| Option C, Render | not found in search | Check the pricing page |
+| Option D, Cloudflare Pages | free | Limits not checked in the search |
+
+**Likely yearly total for B plus D:** about 60 to 85 USD (server 50 to 72, domain 9 to 11, site free).
+
+Sources: [Hetzner price notes](https://findstack.com/resources/hetzner-price-increase-2026),
+[VPS comparison](https://apicalculators.com/blog/cloud-vps-cost-comparison-2026),
+[Hetzner vs DigitalOcean](https://findstack.com/resources/hetzner-vs-digitalocean),
+[.org prices](https://costgoat.com/compare/domains/org),
+[Cloudflare .org](https://www.cloudflare.com/application-services/products/registrar/buy-org-domains).
+
+### Phases
+
+1. **Now (free):** Option A. A fixed `api.<domain>` for the PC. Needs only the domain.
+2. **Soon:** Option B. Follow docs/DEPLOY.md, then the checklist above. Run both servers side by side for a week,
+   then switch the app address.
+3. **With the store release:** Option D for the website and the public privacy page.
+
+### Backups and uptime
+
+Daily copy of `backend/data/` to a second place (docs/DEPLOY.md section 7). Free uptime check (for example UptimeRobot)
+on `https://api.<domain>/health`. Never touch `audio-library\files`; audio hosting is covered in docs/AUDIO-HOSTING.md.
+
+## Privacy policy outline for the fixed address
+
+The full draft is docs/PRIVACY-TEMPLATE.md. Fixed hosting adds these points to it:
+
+1. **Who we are and contact:** owner name, email, postal address if required.
+2. **What is stored on the phone only:** settings, favourites, progress, family tree, recordings.
+3. **What our server holds:** feedback, optional account (hashes only), news-alert tokens, daily counts. Nothing else.
+4. **Server logs (new):** the host and Caddy see IP addresses. State the retention (for example 30 days) and set it.
+5. **Third parties:** BaniDB, OpenStreetMap services, official players, Anthropic (Ask feature), the hosting
+   provider and Cloudflare (DNS, tunnel or Pages). Name each and link its policy.
+6. **Where data is kept:** the server's country. Note transfers if users are in the EU or UK.
+7. **Retention and deletion:** how long feedback is kept, and how to delete an account.
+8. **Security:** https everywhere, hashed passwords, backups encrypted or private.
+9. **Children, changes, contact:** as in the template.
+
+Publish it at `https://<domain>/privacy` and put that address into Google Play and App Store Connect
+(docs/STORE-SETUP.md). Have it checked before release; this is not legal advice.
