@@ -92,3 +92,13 @@ export function rowsCredit(used: Iterable<string>, prefs: RowPrefs): string {
   const keys = [...new Set([...used].filter((k) => on.includes(k.split('.')[0])))];
   return keys.length ? `Text and meanings: BaniDB (${keys.join(', ')})` : 'Text and meanings: BaniDB';
 }
+
+// ---- One switch for every audio screen ----
+// feat_karaoke_scripts also turns on the scripts and meanings controls of the Reader, which is where Nitnem, bani
+// folders, Sehaj Paath and Guru Granth Sahib by Ang are read and played (its own switch, feat_three_scripts, still works).
+export const scriptsViewOn = (threeScripts: boolean, karaokeScripts: boolean) => !!threeScripts || !!karaokeScripts;
+
+// Which BaniDB text view an item gets in the shared player: only Library tracks, and only when the server has timing for
+// them. Katha, speeches, dhadi, radio and other audio have no BaniDB text, so they get nothing (no toggles, no empty box).
+export type Timing = '' | 'lines' | 'words';
+export const textViewFor = (kind: string, timing: Timing): 'lines' | 'words' | null => (kind === 'library' && (timing === 'lines' || timing === 'words') ? timing : null);
