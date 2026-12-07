@@ -13,8 +13,9 @@
 
 export const VOLUME_KEY = 'sangat-saathi:volume:v1';
 export const VOLUME_STEP = 0.1;
-export const DEFAULT_VOLUME = { level: 1, muted: false, even: true };
-export type VolumeSetting = { level: number; muted: boolean; even: boolean };
+// boost: the Louder switch (src/listen/boost.ts), off unless the listener turns it on.
+export const DEFAULT_VOLUME = { level: 1, muted: false, even: true, boost: false };
+export type VolumeSetting = { level: number; muted: boolean; even: boolean; boost: boolean };
 
 const clamp01 = (v: number) => (Number.isFinite(v) ? Math.max(0, Math.min(1, v)) : 1);
 // Whole percent, so ten taps of + from 0 land on exactly 1 and the label never reads 99%.
@@ -29,6 +30,7 @@ export function parseVolume(raw: string | null | undefined): VolumeSetting {
       level: typeof o.level === 'number' ? round(o.level) : DEFAULT_VOLUME.level,
       muted: o.muted === true,
       even: o.even !== false,
+      boost: o.boost === true,
     };
   } catch {
     return { ...DEFAULT_VOLUME };
@@ -72,6 +74,9 @@ export const VOLUME_TEXT = {
   iosWeb: "On iPhone and iPad the browser uses only the phone's side buttons for volume, so this page cannot set a level. Mute works.",
   evenOn: 'Even volume',
   evenNote: 'Turns louder recordings down to match the others. It cannot make a quiet one louder.',
+  boostName: 'Louder boost',
+  boostNote: 'Makes quiet recordings louder, with a limiter so loud parts do not distort badly. Background noise gets louder too. Start with your volume low.',
+  boostBlocked: 'This recording cannot be boosted here, so it plays at its normal level.',
 };
 
 // --- Even volume (request B) ---

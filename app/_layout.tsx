@@ -79,6 +79,7 @@ function Shell() {
         <Stack.Screen name="view" options={{ title: 'Page' }} />
         <Stack.Screen name="vyakhya/index" options={{ title: 'Vyakhya' }} />
         <Stack.Screen name="paath/index" options={{ title: 'Paath audio' }} />
+        <Stack.Screen name="sehaj-paath" options={{ title: 'Sehaj Paath' }} />
         <Stack.Screen name="vyakhya/topic" options={{ title: 'Vyakhya' }} />
         <Stack.Screen name="favorites" options={{ title: 'Saved' }} />
         <Stack.Screen name="calendar" options={{ title: 'Calendar' }} />

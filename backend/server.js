@@ -13,7 +13,7 @@
 //              GET|POST /api/feedback (Send feedback, feat_feedback; see backend/feedback.js)
 //              GET /api/kirtan-library?raga=&ragi=&q=&from=&source=&play=&karaoke=&offset=&limit= (Kirtan library by raga and ragi, feat_kirtan_library; see backend/kirtanlibrary.js)
 //              GET /api/links/:list (official SikhNet and SikhLive.com links, one list per folder: kirtan_links, katha_links,
-//                videos_links, speeches_links, dhadi_links, paath_links, history_links; each behind its switch;
+//                videos_links, speeches_links, dhadi_links, paath_links, history_links, amritvela_links; each behind its switch;
 //                see backend/officiallinks.js)
 //              GET /api/bani_audio (Paath audio, feat_paath_audio: approved links to official players only; see backend/paathaudio.js)
 //              GET|POST /api/ask, POST /api/ask/feedback (Ask Sangat Saathi, feat_ask_ai and ASK_AI_KEY; see backend/ask.js)
@@ -71,6 +71,7 @@ const PORT = Number(process.env.PORT || 4000);
 const SEED_DIR = path.join(__dirname, '..', 'src', 'data', 'seed');
 const DATA_DIR = process.env.DATA_DIR || path.join(__dirname, 'data');
 const loudness = require('./loudness').store(DATA_DIR);
+const sehajAudio = require('./sehaj').audio(process.env.SEHAJ_AUDIO_DIR || path.join(DATA_DIR, 'sehaj-audio'));
 // FRAMECHECK_ALLOW_PRIVATE=1 is for the tests only (their stand-in sites run on this machine).
 const frameCheck = require('./framecheck').create({ dataDir: DATA_DIR, allowPrivate: process.env.FRAMECHECK_ALLOW_PRIVATE === '1' });
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || 'change-me';
@@ -382,6 +383,7 @@ const CONFIG_FIELDS = [
   { key: 'feat_hukamnama', label: 'Feature: Hukamnama', type: 'select', options: ['on', 'off'] },
   { key: 'feat_nitnem', label: 'Feature: Nitnem', type: 'select', options: ['on', 'off'] },
   { key: 'feat_sggs', label: 'Feature: Guru Granth Sahib reader', type: 'select', options: ['on', 'off'] },
+  { key: 'feat_sehaj', label: 'Feature: Sehaj Paath - Giani Mehnga Singh (in Guru Granth Sahib; plays the files in SEHAJ_AUDIO_DIR)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_listen', label: 'Feature: Radio & Kirtan', type: 'select', options: ['on', 'off'] },
   { key: 'feat_simran', label: 'Feature: Simran counter', type: 'select', options: ['on', 'off'] },
   { key: 'feat_sakhis', label: 'Feature: Sakhis', type: 'select', options: ['on', 'off'] },
@@ -400,6 +402,8 @@ const CONFIG_FIELDS = [
   { key: 'feat_voice', label: 'Feature: Voice Tutor (lessons read aloud in Hindi)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_amritvela', label: 'Feature: Amritvela Trust (their YouTube channel, in the official YouTube player)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_radio', label: 'Feature: Radio (SikhNet, Gurdwara, SGPC and other Sikh and Punjabi stations; official https streams play in the app, others open their own websites)', type: 'select', options: ['on', 'off'] },
+  { key: 'feat_radio_volume', label: 'Feature: Radio volume (the app’s Volume on every Radio station player: streams, and YouTube station players on the web)', type: 'select', options: ['on', 'off'] },
+  { key: 'feat_admin_volume', label: 'Feature: Dashboard player volume (a volume slider and Mute in the player bar, including the Kirtan library)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_vyakhya', label: 'Feature: Vyakhya (katha of each bani and Ang, linked from its source)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_feedback', label: 'Feature: Send feedback (granthi ji and reviewers suggest changes)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_kirtan_library', label: 'Feature: Kirtan library (recorded kirtan by raga and by ragi)', type: 'select', options: ['on', 'off'] },
@@ -441,6 +445,8 @@ const CONFIG_FIELDS = [
 // Shipped and on by default too: the Kirtan library (Listen > Kirtan and More > Kirtan library), Katha and Videos.
 const MVP_ON = ['feat_hukamnama', 'feat_nitnem', 'feat_simran', 'feat_sakhis', 'feat_sggs', 'feat_gurus', 'feat_gurdwaras', 'feat_names',
   'feat_kirtan_library', 'feat_katha', 'feat_videos', 'feat_history',
+  // On since 2026-12-03 (owner request): the Sehaj entries (Giani Mehnga Singh) in Guru Granth Sahib.
+  'feat_sehaj',
   // On since 2026-11-29: the owner reports Amritvela Trust's permission (docs/AMRITVELA.md). Official players only.
   'feat_amritvela'];
 const CONFIG_DEFAULT = Object.fromEntries(CONFIG_FIELDS.map((f) => [f.key,
@@ -510,7 +516,7 @@ function saveLibrarySetting(change) {
 const wordsDir = path.join(DATA_DIR, 'wordsync');
 const wordsCache = new Map();
 function timingsFile(id) {
-  if (!/^[0-9a-f]{12}$/.test(id)) return null;
+  if (!/^([0-9a-f]{12}|mehnga-\d{3})$/.test(id)) return null; // mehnga-NNN: Sehaj Paath (backend/sehaj.js)
   const f = path.join(wordsDir, id + '.json'), m = mtimeOf(f);
   if (!m) { wordsCache.delete(id); return null; }
   const c = wordsCache.get(id);
@@ -896,6 +902,15 @@ const server = http.createServer(async (req, res) => {
       const out = { version: version(), config: review.publicConfig(askApi.keySet() ? config : { ...config, feat_ask_ai: 'off' }) };
       for (const c of Object.keys(SCHEMA)) if (!NOT_IN_CONTENT.includes(c)) out[c] = publicRows(c);
       return send(res, 200, out);
+    }
+    // Sehaj Paath - Giani Mehnga Singh (feat_sehaj): its audio from the owner's folder, and its published word timings.
+    // The timings use the Library's address so the app reads them like any other track's, whatever the Library switch.
+    if ((req.method === 'GET' || req.method === 'HEAD') && parts[1] === 'sehaj' && parts[2] === 'audio' && parts.length === 4) {
+      return loadConfig().feat_sehaj === 'on' ? sehajAudio(req, res, parts[3]) : send(res, 404, { error: 'Sehaj Paath is turned off' });
+    }
+    if (req.method === 'GET' && parts[1] === 'library' && parts[2] === 'track' && /^mehnga-\d{3}$/.test(parts[3] || '') && parts[4] === 'words' && parts.length === 5) {
+      const w = loadConfig().feat_sehaj === 'on' ? trackWords(parts[3]) : null;
+      return w ? sendCached(req, res, w) : send(res, 404, { error: 'No word timings for this track' });
     }
     if (req.method === 'GET' && parts[1] === 'library') return libraryRoute(req, res, parts, url);
     // Even volume: measured loudness numbers (backend/loudness.js), while the Library or the Kirtan library is on.

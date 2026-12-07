@@ -11,7 +11,8 @@ import { useContent } from '@/content';
 import { useListen } from '@/listen/PlayerProvider';
 import { useKirtanLines } from './hooks';
 import { usePlaybackTime } from './SyncedText';
-import { KIRTAN_SIZES, NEXT_SCALE, kirtanAt, lineText, stepSize } from './kirtansync';
+import { KIRTAN_SIZES, NEXT_SCALE, kirtanAt, kirtanWord, lineText, stepSize } from './kirtansync';
+import { TIER_NOTE } from './wordsync';
 import { setKirtanPrefs, setTextPrefs, useKirtanPrefs, useTextPrefs } from './kirtanPrefs';
 import { useKirtanAids } from './hooks';
 import KirtanPractice from './KirtanPractice';
@@ -22,7 +23,7 @@ import {
 } from './kirtanText';
 
 const LINE_HEIGHT = 1.55;
-// Kirtan timings are per line, found by an automatic audio check (grade A or B), never word by word.
+// Most kirtan timings are per line only, found by an automatic audio check. Words light only where the word checks passed.
 export const TIMING_NOTE = 'Timing is line by line, not word by word, from an automatic audio check (not listened through).';
 
 export default function KirtanLines() {
@@ -44,6 +45,8 @@ export default function KirtanLines() {
 
   const view = kirtanAt(tm, now);
   const cur = lineText(tm, view.current), next = lineText(tm, view.next);
+  const words = view.current >= 0 ? tm.sequence[view.current].words : undefined;
+  const word = kirtanWord(tm, view.current, now);
   const curId = view.current >= 0 ? tm.sequence[view.current].lineId : -1;
   const nextId = view.next >= 0 ? tm.sequence[view.next].lineId : -1;
   const curRows = cur ? rowsFor(cur, aids.aids.get(curId), tp.scripts, tp.meanings) : null;
@@ -81,7 +84,7 @@ export default function KirtanLines() {
     <View style={{ marginTop: 16, borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.12)', paddingTop: 8 }}>
       <SwitchRow
         label="Show lines"
-        detail={`The Gurbani line being sung, and the next one. Text: BaniDB. ${TIMING_NOTE}`}
+        detail={`The Gurbani line being sung, and the next one. Text: BaniDB. ${tm.tier === 'verified-word' ? '' : `${TIMING_NOTE} `}${TIER_NOTE[tm.tier]}`}
         value={prefs.show}
         onChange={(v) => setKirtanPrefs({ show: v })}
         labelStyle={{ color: t.onNavy }}
@@ -114,7 +117,9 @@ export default function KirtanLines() {
               const color = r.kind === 'meaning' ? t.onNavy : view.lit ? t.accent : t.onNavySub;
               return (
                 <Text key={`${r.kind}:${r.key}`} style={{ fontFamily: fontOf(r.key), fontSize: fs, lineHeight: Math.round(fs * LINE_HEIGHT), color, marginTop: i === 0 ? 0 : 4 }}>
-                  {r.text}
+                  {r.kind === 'script' && r.key === 'gurmukhi' && words && view.lit
+                    ? words.map((w, j) => <Text key={j} style={{ color: j === word ? t.accent : t.onNavy }}>{j ? ' ' : ''}{w.w}</Text>)
+                    : r.text}
                 </Text>
               );
             }) : null}
