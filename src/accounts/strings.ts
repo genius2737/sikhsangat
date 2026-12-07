@@ -3,14 +3,14 @@
 
 export const S = {
   title: 'Save my progress online',
-  intro: 'Carry your Learn Harmonium and Learn Punjabi progress to a new phone. This is optional: the app works fully without an account, and your progress stays on this phone unless you sign in here.',
+  intro: 'Carry your Learn Harmonium and Learn Gurmukhi / Punjabi progress to a new phone. This is optional: the app works fully without an account, and your progress stays on this phone unless you sign in here.',
   notOn: 'Saving progress online is not switched on yet.',
   noServer: 'This app is not connected to a server, so progress can only be kept on this phone.',
 
   // privacy notice, shown before signing up
   privacyTitle: 'Before you start',
   privacy: [
-    'We keep your username, your password (scrambled, so nobody can read it) and your learning progress: lessons done, scores and mistakes to practise in Learn Harmonium and Learn Punjabi.',
+    'We keep your username, your password (scrambled, so nobody can read it) and your learning progress: lessons done, scores and mistakes to practise in Learn Harmonium and Learn Gurmukhi / Punjabi.',
     'We never keep your Family Tree, your recordings, your settings or anything else on this phone.',
     'No emails are sent, so there is no email reset. Keep your recovery code safe instead.',
     'You can download everything we keep, or delete your account, here at any time.',
@@ -56,7 +56,7 @@ export const S = {
   signedInAs: (name: string) => `Signed in as ${name}`,
   savedAt: (when: string) => `Last saved ${when}`,
   neverSaved: 'Not saved online yet.',
-  whatSaved: (h: number, p: number) => `Saved online: ${h} harmonium lesson${h === 1 ? '' : 's'} passed, Learn Punjabi level ${p || 1}.`,
+  whatSaved: (h: number, p: number) => `Saved online: ${h} harmonium lesson${h === 1 ? '' : 's'} passed, Learn Gurmukhi / Punjabi level ${p || 1}.`,
   saveNow: 'Save now',
   saved: 'Your progress is saved.',
   saving: 'Saving…',

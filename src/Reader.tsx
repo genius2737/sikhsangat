@@ -1,9 +1,14 @@
 import React, { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, AppState, Pressable, ScrollView, Text, View, type LayoutChangeEvent } from 'react-native';
+import { ActivityIndicator, Alert, AppState, Pressable, ScrollView, Text, View, type LayoutChangeEvent } from 'react-native';
 import * as Clipboard from 'expo-clipboard';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useApp } from './store';
+import { useContent } from './content';
+import { canHideGurmukhi, haveScripts } from './scripts/logic';
+import { scriptsViewOn } from './library/rowsLogic';
+import { verseCardSvg, cardFileName } from './sharecard/logic';
+import { shareCard } from './sharecard/share';
 import { FONT_STEP, MAX_FONT, MIN_FONT, clampFont } from './settings';
 import { Button, Pill, fonts, type, useA11yPass, useTheme } from './ui';
 import { decorative, gurmukhiLang } from './a11y';
@@ -49,6 +54,8 @@ export function Reader({ id, load, header, baniId, aids, follow: followProp, sec
   const { state, setSetting, markRead, toggleFav, isFav } = useApp();
   const rs = useReaderState();
   const s = state.settings;
+  const { on } = useContent();
+  const three = scriptsViewOn(on('three_scripts'), on('karaoke_scripts')); // feat_three_scripts or feat_karaoke_scripts
   const [verses, setVerses] = useState<Verse[] | null>(null);
   const [err, setErr] = useState('');
   const [auto, setAuto] = useState(false);
@@ -72,6 +79,9 @@ export function Reader({ id, load, header, baniId, aids, follow: followProp, sec
   const lines = useMemo(() => verses?.map((v) => v.gurmukhi) ?? null, [verses]);
   // Which Hindi aids BaniDB returned for this text (readers without their own aids: SGGS, Nitnem, Hukamnama).
   const has = useMemo(() => ({ hindi: !!verses?.some((v) => v.hindi), hindiTranslit: !!verses?.some((v) => v.hindiTranslit) }), [verses]);
+  // Three scripts (feat_three_scripts): which of Roman, Devanagari and the meanings BaniDB returned for this text.
+  const hv = useMemo(() => haveScripts(verses), [verses]);
+  const gurmukhiOn = !three || s.gurmukhi || !canHideGurmukhi(hv, s.translit, s.hindiTranslit);
   const fa = useFollowAlong(baniId, lines, audio.tracks.length > 0);
   // The Granths reading-pace Follow along steps aside where Paath audio's Follow along is on, so only one line is lit.
   const along = fa.enabled ? undefined : followProp;
@@ -127,7 +137,7 @@ export function Reader({ id, load, header, baniId, aids, follow: followProp, sec
   // Keep the same verse on screen when text size or the English / Roman / Larivaar toggles change the layout.
   useEffect(() => {
     if (restored.current && verses?.length && !target.current) aimAt(positionAt(boxes.current, y.current));
-  }, [s.fontSize, s.english, s.translit, s.hindi, s.hindiTranslit, s.larivaar, aids?.shown.english, aids?.shown.translit, aids?.shown.punjabi, aids?.shown.hindi, aids?.shown.hindiTranslit]);
+  }, [s.fontSize, s.english, s.translit, s.hindi, s.hindiTranslit, s.gurmukhi, s.larivaar, aids?.shown.english, aids?.shown.translit, aids?.shown.punjabi, aids?.shown.hindi, aids?.shown.hindiTranslit]);
 
   const persist = () => {
     if (!restored.current || !verses?.length || target.current) return;
@@ -216,6 +226,15 @@ export function Reader({ id, load, header, baniId, aids, follow: followProp, sec
     scrollOwn(Math.max(0, Math.min(b.y - h * 0.25, view.current.content - h)), true);
   }, [audio.focus, audio.playing, auto, follow]);
 
+  // Share as a picture (feat_share_card, off): a long press offers Copy or Share picture.
+  const pick = (v: Verse) => {
+    if (!on('share_card')) return copy(v);
+    Alert.alert('Verse', undefined, [
+      { text: 'Copy', onPress: () => { copy(v); } },
+      { text: 'Share picture', onPress: () => { shareCard(verseCardSvg({ gurmukhi: v.gurmukhi, english: v.english, ang: v.ang }), cardFileName('verse')).catch(() => Alert.alert('Could not make the picture.')); } },
+      { text: 'Cancel', style: 'cancel' },
+    ]);
+  };
   const copy = async (v: Verse) => {
     const sh = aids?.shown;
     const text = [s.larivaar ? v.gurmukhi.replace(/\s+/g, '') : v.gurmukhi,
@@ -239,7 +258,9 @@ export function Reader({ id, load, header, baniId, aids, follow: followProp, sec
   const onVerseLayout = useCallback((i: number, e: LayoutChangeEvent) => layoutRef.current(i, e), []);
   const copyRef = useRef(copy);
   copyRef.current = copy;
-  const onCopy = useCallback((v: Verse) => { copyRef.current(v); }, []);
+  const pickRef = useRef(pick);
+  pickRef.current = pick;
+  const onCopy = useCallback((v: Verse) => { pickRef.current(v); }, []);
 
   const speedIdx = Math.max(0, SPEEDS.indexOf(speed as (typeof SPEEDS)[number]));
 
@@ -252,11 +273,13 @@ export function Reader({ id, load, header, baniId, aids, follow: followProp, sec
           {/* A tick as well as the fill, so on and off don't rely on colour alone. */}
           {aids ? aids.options.map((o) => <Pill key={o.key} label={o.label} icon={o.on ? 'checkmark' : undefined} active={o.on} onPress={o.toggle} />) : (
             <>
+              {/* Three scripts (feat_three_scripts): Gurmukhi can be hidden while Roman or Devanagari is on. */}
+              {three ? <Pill label="Gurmukhi" icon={gurmukhiOn ? 'checkmark' : undefined} active={gurmukhiOn} onPress={() => setSetting('gurmukhi', !gurmukhiOn)} disabled={gurmukhiOn && !canHideGurmukhi(hv, s.translit, s.hindiTranslit)} /> : null}
               <Pill label="English" icon={s.english ? 'checkmark' : undefined} active={s.english} onPress={() => setSetting('english', !s.english)} />
               <Pill label="Roman" icon={s.translit ? 'checkmark' : undefined} active={s.translit} onPress={() => setSetting('translit', !s.translit)} />
               {/* Hindi meaning and Hindi (Devanagari) transliteration, only when BaniDB returned them for this text. */}
               {has.hindi ? <Pill label="Hindi meaning" icon={s.hindi ? 'checkmark' : undefined} active={s.hindi} onPress={() => setSetting('hindi', !s.hindi)} /> : null}
-              {has.hindiTranslit ? <Pill label="Hindi script" accessibilityLabel="Hindi transliteration (Devanagari)" icon={s.hindiTranslit ? 'checkmark' : undefined} active={s.hindiTranslit} onPress={() => setSetting('hindiTranslit', !s.hindiTranslit)} /> : null}
+              {has.hindiTranslit ? <Pill label={three ? 'Devanagari' : 'Hindi script'} accessibilityLabel="Hindi transliteration (Devanagari)" icon={s.hindiTranslit ? 'checkmark' : undefined} active={s.hindiTranslit} onPress={() => setSetting('hindiTranslit', !s.hindiTranslit)} /> : null}
             </>
           )}
           <Pill label={L.larivaar} icon={s.larivaar ? 'checkmark' : undefined} active={s.larivaar} onPress={() => setSetting('larivaar', !s.larivaar)} />
@@ -299,7 +322,7 @@ export function Reader({ id, load, header, baniId, aids, follow: followProp, sec
             v={v}
             i={i}
             word={audio.word && audio.word[0] === i ? audio.word[1] : -1}
-            followed={fa.line === i}
+            followed={fa.line === i || audio.line === i}
             fontSize={s.fontSize}
             english={aids ? aids.shown.english : s.english}
             translit={aids ? aids.shown.translit : s.translit}
@@ -307,6 +330,7 @@ export function Reader({ id, load, header, baniId, aids, follow: followProp, sec
             hindi={aids ? !!aids.shown.hindi : s.hindi && has.hindi}
             hindiTranslit={aids ? !!aids.shown.hindiTranslit : s.hindiTranslit && has.hindiTranslit}
             larivaar={s.larivaar}
+            gurmukhi={gurmukhiOn}
             lit={!!along && i === hl}
             onLayoutAt={onVerseLayout}
             onCopy={onCopy}
@@ -348,8 +372,8 @@ export function Reader({ id, load, header, baniId, aids, follow: followProp, sec
 // `word` indexes the verse's words as split by verseWords; the lit word gets the marigold fill, in larivaar too.
 // `followed`: the line Follow along (Paath audio) has reached, marked with a marigold bar and a light fill.
 // `lit` is the Granths Follow along highlight (a whole line, at reading pace); `onTap` moves it to this line.
-const VerseRow = memo(function VerseRow({ v, i, word, followed, fontSize, english, translit, punjabi, hindi, hindiTranslit, larivaar, lit: lineLit, onLayoutAt, onCopy, onTap }: {
-  v: Verse; i: number; word: number; followed?: boolean; fontSize: number; english: boolean; translit: boolean; punjabi?: boolean; hindi?: boolean; hindiTranslit?: boolean; larivaar: boolean; lit?: boolean;
+const VerseRow = memo(function VerseRow({ v, i, word, followed, fontSize, english, translit, punjabi, hindi, hindiTranslit, larivaar, lit: lineLit, onLayoutAt, onCopy, onTap, gurmukhi = true }: {
+  v: Verse; i: number; word: number; followed?: boolean; fontSize: number; english: boolean; translit: boolean; punjabi?: boolean; hindi?: boolean; hindiTranslit?: boolean; larivaar: boolean; lit?: boolean; gurmukhi?: boolean;
   onLayoutAt: (i: number, e: LayoutChangeEvent) => void; onCopy: (v: Verse) => void; onTap?: (i: number) => void;
 }) {
   const t = useTheme();
@@ -369,7 +393,7 @@ const VerseRow = memo(function VerseRow({ v, i, word, followed, fontSize, englis
       accessibilityHint="Long press to copy this verse"
       onLayout={(e) => onLayoutAt(i, e)}
     >
-      <Text {...(gurmukhiLang(a11y) as object)} style={{ color: t.ink, fontFamily: fonts.gurmukhiBold, fontSize, lineHeight: Math.round(fontSize * 1.75) }}>
+      {gurmukhi ? <Text {...(gurmukhiLang(a11y) as object)} style={{ color: t.ink, fontFamily: fonts.gurmukhiBold, fontSize, lineHeight: Math.round(fontSize * 1.75) }}>
         {lit < 0
           ? (larivaar ? v.gurmukhi.replace(/\s+/g, '') : v.gurmukhi)
           : shown.map((w, k) => (
@@ -378,7 +402,7 @@ const VerseRow = memo(function VerseRow({ v, i, word, followed, fontSize, englis
               <Text style={k === lit ? { backgroundColor: t.accent, color: t.onAccent } : undefined}>{w}</Text>
             </React.Fragment>
           ))}
-      </Text>
+      </Text> : null}
       {translit && v.translit ? <Text style={{ color: t.sub, fontFamily: fonts.medium, fontSize: sub, lineHeight: Math.round(sub * 1.5), marginTop: 6 }}>{v.translit}</Text> : null}
       {hindiTranslit && v.hindiTranslit ? <Text style={{ color: t.sub, fontFamily: fonts.medium, fontSize: sub, lineHeight: Math.round(sub * 1.6), marginTop: 6 }}>{v.hindiTranslit}</Text> : null}
       {punjabi && v.punjabi ? <Text style={{ color: t.sub, fontFamily: fonts.gurmukhi, fontSize: sub, lineHeight: Math.round(sub * 1.7), marginTop: 6 }}>{v.punjabi}</Text> : null}

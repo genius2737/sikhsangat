@@ -3,6 +3,7 @@
 This is a plan, not a setup. Nothing here is switched on or paid for yet. Today the app does not host any audio. It plays
 each recording from its source's own https address (SikhLive.com, SikhNet, SGPC and others), and the server never stores,
 re-encodes or proxies audio.
+One exception: the Sehaj Paath of Giani Mehnga Singh is played from a folder on the server (docs/SEHAJ-PAATH.md).
 
 This page explains how to host our own copies once the owner has permission for them: the volume-normalised Library
 copies, and recordings such as the Amritvela Trust set.
@@ -56,8 +57,9 @@ louder. Normalised copies would fix that, but only for recordings we are allowed
 
 ## 4. The Amritvela Trust source
 
-Source name: **Amritvela Trust**. Folder on the owner's PC: `I:\Gurbani App Data\audio-library\amritvela` (it does not
-exist yet; nothing was read from it in this job).
+Source name: **Amritvela Trust**. Folder on the owner's PC: `I:\Gurbani App Data\audio-library\amritvela` It holds no audio
+(2 Dec 2026: only `MANIFEST.csv`; docs/AMRITVELA.md). Nothing from it is served until the owner writes "permission
+received" in `PERMISSION.txt` inside it.
 
 It cannot be published until a permission note is recorded:
 

@@ -1,6 +1,6 @@
 # Save my progress online (`feat_accounts`)
 
-Optional accounts so a learner can carry **Learn Harmonium** and **Learn Punjabi** progress (lessons done, mastery
+Optional accounts so a learner can carry **Learn Harmonium** and **Learn Gurmukhi / Punjabi** progress (lessons done, mastery
 scores, mistakes to practise) to a new phone. Off by default: switch it on in the dashboard under App settings > Extras.
 
 - **Optional.** The app works fully without an account. Progress is kept on the phone, and nothing leaves it unless

@@ -1,4 +1,4 @@
-// Save my progress online (feat_accounts): an optional account that carries Learn Harmonium and Learn Punjabi progress
+// Save my progress online (feat_accounts): an optional account that carries Learn Harmonium and Learn Gurmukhi / Punjabi progress
 // to a new phone. Without it the app works fully and progress stays on this phone.
 import React, { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, Text, View } from 'react-native';
