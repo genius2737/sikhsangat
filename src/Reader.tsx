@@ -6,7 +6,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useApp } from './store';
 import { useContent } from './content';
 import { canHideGurmukhi, haveScripts } from './scripts/logic';
-import { scriptsViewOn } from './library/rowsLogic';
+import { MEANING_ORDER, ROW_LABEL, scriptsViewOn, toggleMeaningRow } from './library/rowsLogic';
+import { setMeaningPrefs, useMeaningPrefs } from './library/kirtanPrefs';
 import { verseCardSvg, cardFileName } from './sharecard/logic';
 import { shareCard } from './sharecard/share';
 import { FONT_STEP, MAX_FONT, MIN_FONT, clampFont } from './settings';
@@ -57,6 +58,9 @@ export function Reader({ id, load, header, baniId, aids, follow: followProp, sec
   const s = state.settings;
   const { on } = useContent();
   const three = scriptsViewOn(on('three_scripts'), on('karaoke_scripts')); // feat_three_scripts or feat_karaoke_scripts
+  // Punjabi meaning first (feat_meanings_punjabi): the three meaning switches, shared with the karaoke views.
+  const meaningsFirst = on('meanings_punjabi') && three;
+  const mp = useMeaningPrefs(meaningsFirst);
   const [verses, setVerses] = useState<Verse[] | null>(null);
   const [err, setErr] = useState('');
   const [auto, setAuto] = useState(false);
@@ -138,7 +142,7 @@ export function Reader({ id, load, header, baniId, aids, follow: followProp, sec
   // Keep the same verse on screen when text size or the English / Roman / Larivaar toggles change the layout.
   useEffect(() => {
     if (restored.current && verses?.length && !target.current) aimAt(positionAt(boxes.current, y.current));
-  }, [s.fontSize, s.english, s.translit, s.hindi, s.hindiTranslit, s.gurmukhi, s.larivaar, aids?.shown.english, aids?.shown.translit, aids?.shown.punjabi, aids?.shown.hindi, aids?.shown.hindiTranslit]);
+  }, [s.fontSize, s.english, s.translit, s.hindi, s.hindiTranslit, s.gurmukhi, s.larivaar, aids?.shown.english, aids?.shown.translit, aids?.shown.punjabi, aids?.shown.hindi, aids?.shown.hindiTranslit, mp?.pa, mp?.hi, mp?.en]);
 
   const persist = () => {
     if (!restored.current || !verses?.length || target.current) return;
@@ -238,9 +242,12 @@ export function Reader({ id, load, header, baniId, aids, follow: followProp, sec
   };
   const copy = async (v: Verse) => {
     const sh = aids?.shown;
+    const words = [(sh ? sh.translit : s.translit) ? v.translit : '', (sh ? sh.hindiTranslit : s.hindiTranslit) ? v.hindiTranslit ?? '' : ''];
+    const pa = (sh ? sh.punjabi : mp?.pa) ? v.punjabi ?? '' : '';
+    const en = (sh ? sh.english : mp ? mp.en : s.english) ? v.english : '';
+    const hi = (sh ? sh.hindi : mp ? mp.hi : s.hindi) ? v.hindi ?? '' : '';
     const text = [s.larivaar ? v.gurmukhi.replace(/\s+/g, '') : v.gurmukhi,
-      (sh ? sh.translit : s.translit) ? v.translit : '', (sh ? sh.hindiTranslit : s.hindiTranslit) ? v.hindiTranslit ?? '' : '',
-      sh?.punjabi ? v.punjabi ?? '' : '', (sh ? sh.english : s.english) ? v.english : '', (sh ? sh.hindi : s.hindi) ? v.hindi ?? '' : ''].filter(Boolean).join('\n');
+      ...(on('meanings_punjabi') ? [pa, hi, en, ...words] : [...words, pa, en, hi])].filter(Boolean).join('\n');
     try {
       await Clipboard.setStringAsync(text);
       setCopied(true);
@@ -276,10 +283,11 @@ export function Reader({ id, load, header, baniId, aids, follow: followProp, sec
             <>
               {/* Three scripts (feat_three_scripts): Gurmukhi can be hidden while Roman or Devanagari is on. */}
               {three ? <Pill label="Gurmukhi" icon={gurmukhiOn ? 'checkmark' : undefined} active={gurmukhiOn} onPress={() => setSetting('gurmukhi', !gurmukhiOn)} disabled={gurmukhiOn && !canHideGurmukhi(hv, s.translit, s.hindiTranslit)} /> : null}
-              <Pill label="English" icon={s.english ? 'checkmark' : undefined} active={s.english} onPress={() => setSetting('english', !s.english)} />
+              {mp ? MEANING_ORDER.map((k) => <Pill key={k} label={ROW_LABEL[k].label} accessibilityLabel={ROW_LABEL[k].a11y} icon={mp[k] ? 'checkmark' : undefined} active={mp[k]} onPress={() => setMeaningPrefs(toggleMeaningRow(mp, k))} />)
+                : <Pill label="English" icon={s.english ? 'checkmark' : undefined} active={s.english} onPress={() => setSetting('english', !s.english)} />}
               <Pill label="Roman" icon={s.translit ? 'checkmark' : undefined} active={s.translit} onPress={() => setSetting('translit', !s.translit)} />
               {/* Hindi meaning and Hindi (Devanagari) transliteration, only when BaniDB returned them for this text. */}
-              {has.hindi ? <Pill label="Hindi meaning" icon={s.hindi ? 'checkmark' : undefined} active={s.hindi} onPress={() => setSetting('hindi', !s.hindi)} /> : null}
+              {has.hindi && !mp ? <Pill label="Hindi meaning" icon={s.hindi ? 'checkmark' : undefined} active={s.hindi} onPress={() => setSetting('hindi', !s.hindi)} /> : null}
               {has.hindiTranslit ? <Pill label={three ? 'Devanagari' : 'Hindi script'} accessibilityLabel="Hindi transliteration (Devanagari)" icon={s.hindiTranslit ? 'checkmark' : undefined} active={s.hindiTranslit} onPress={() => setSetting('hindiTranslit', !s.hindiTranslit)} /> : null}
             </>
           )}
@@ -325,13 +333,14 @@ export function Reader({ id, load, header, baniId, aids, follow: followProp, sec
             word={audio.word && audio.word[0] === i ? audio.word[1] : -1}
             followed={fa.line === i || audio.line === i}
             fontSize={s.fontSize}
-            english={aids ? aids.shown.english : s.english}
+            english={aids ? aids.shown.english : mp ? mp.en : s.english}
             translit={aids ? aids.shown.translit : s.translit}
-            punjabi={!!aids?.shown.punjabi}
-            hindi={aids ? !!aids.shown.hindi : s.hindi && has.hindi}
+            punjabi={aids ? !!aids.shown.punjabi : !!mp?.pa}
+            hindi={aids ? !!aids.shown.hindi : mp ? mp.hi : s.hindi && has.hindi}
             hindiTranslit={aids ? !!aids.shown.hindiTranslit : s.hindiTranslit && has.hindiTranslit}
             larivaar={s.larivaar}
             gurmukhi={gurmukhiOn}
+            meaningsFirst={on('meanings_punjabi')}
             lit={!!along && i === hl}
             onLayoutAt={onVerseLayout}
             onCopy={onCopy}
@@ -373,8 +382,8 @@ export function Reader({ id, load, header, baniId, aids, follow: followProp, sec
 // `word` indexes the verse's words as split by verseWords; the lit word gets the marigold fill, in larivaar too.
 // `followed`: the line Follow along (Paath audio) has reached, marked with a marigold bar and a light fill.
 // `lit` is the Granths Follow along highlight (a whole line, at reading pace); `onTap` moves it to this line.
-const VerseRow = memo(function VerseRow({ v, i, word, followed, fontSize, english, translit, punjabi, hindi, hindiTranslit, larivaar, lit: lineLit, onLayoutAt, onCopy, onTap, gurmukhi = true }: {
-  v: Verse; i: number; word: number; followed?: boolean; fontSize: number; english: boolean; translit: boolean; punjabi?: boolean; hindi?: boolean; hindiTranslit?: boolean; larivaar: boolean; lit?: boolean; gurmukhi?: boolean;
+const VerseRow = memo(function VerseRow({ v, i, word, followed, fontSize, english, translit, punjabi, hindi, hindiTranslit, larivaar, lit: lineLit, onLayoutAt, onCopy, onTap, gurmukhi = true, meaningsFirst }: {
+  v: Verse; i: number; word: number; followed?: boolean; fontSize: number; english: boolean; translit: boolean; punjabi?: boolean; hindi?: boolean; hindiTranslit?: boolean; larivaar: boolean; lit?: boolean; gurmukhi?: boolean; meaningsFirst?: boolean;
   onLayoutAt: (i: number, e: LayoutChangeEvent) => void; onCopy: (v: Verse) => void; onTap?: (i: number) => void;
 }) {
   const t = useTheme();
@@ -383,6 +392,11 @@ const VerseRow = memo(function VerseRow({ v, i, word, followed, fontSize, englis
   const shown = v.gurmukhi.split(/\s+/).filter(Boolean);
   // Only when the displayed words line up one to one with the matched words; otherwise nothing is lit.
   const lit = word >= 0 && word < shown.length && shown.length === verseWords(v.gurmukhi).length ? word : -1;
+  const roman = translit && v.translit ? <Text style={{ color: t.sub, fontFamily: fonts.medium, fontSize: sub, lineHeight: Math.round(sub * 1.5), marginTop: 6 }}>{v.translit}</Text> : null;
+  const devanagari = hindiTranslit && v.hindiTranslit ? <Text style={{ color: t.sub, fontFamily: fonts.medium, fontSize: sub, lineHeight: Math.round(sub * 1.6), marginTop: 6 }}>{v.hindiTranslit}</Text> : null;
+  const pa = punjabi && v.punjabi ? <Text style={{ color: t.sub, fontFamily: fonts.gurmukhi, fontSize: sub, lineHeight: Math.round(sub * 1.7), marginTop: 6 }}>{v.punjabi}</Text> : null;
+  const en = english && v.english ? <Text style={{ color: t.sub, fontFamily: fonts.body, fontSize: sub, lineHeight: Math.round(sub * 1.55), marginTop: 6 }}>{v.english}</Text> : null;
+  const hi = hindi && v.hindi ? <Text style={{ color: t.sub, fontFamily: fonts.body, fontSize: sub, lineHeight: Math.round(sub * 1.6), marginTop: 6 }}>{v.hindi}</Text> : null;
   return (
     <Pressable
       style={followed
@@ -405,11 +419,7 @@ const VerseRow = memo(function VerseRow({ v, i, word, followed, fontSize, englis
             </React.Fragment>
           ))}
       </Text> : null}
-      {translit && v.translit ? <Text style={{ color: t.sub, fontFamily: fonts.medium, fontSize: sub, lineHeight: Math.round(sub * 1.5), marginTop: 6 }}>{v.translit}</Text> : null}
-      {hindiTranslit && v.hindiTranslit ? <Text style={{ color: t.sub, fontFamily: fonts.medium, fontSize: sub, lineHeight: Math.round(sub * 1.6), marginTop: 6 }}>{v.hindiTranslit}</Text> : null}
-      {punjabi && v.punjabi ? <Text style={{ color: t.sub, fontFamily: fonts.gurmukhi, fontSize: sub, lineHeight: Math.round(sub * 1.7), marginTop: 6 }}>{v.punjabi}</Text> : null}
-      {english && v.english ? <Text style={{ color: t.sub, fontFamily: fonts.body, fontSize: sub, lineHeight: Math.round(sub * 1.55), marginTop: 6 }}>{v.english}</Text> : null}
-      {hindi && v.hindi ? <Text style={{ color: t.sub, fontFamily: fonts.body, fontSize: sub, lineHeight: Math.round(sub * 1.6), marginTop: 6 }}>{v.hindi}</Text> : null}
+      {meaningsFirst ? <>{pa}{hi}{en}{roman}{devanagari}</> : <>{roman}{devanagari}{pa}{en}{hi}</>}
     </Pressable>
   );
 });
