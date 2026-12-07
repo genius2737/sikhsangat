@@ -15,6 +15,7 @@ import SeekBar from './SeekBar';
 import { VolumeButton, VolumePanel } from './VolumeControl';
 import SyncedText from '@/library/SyncedText';
 import KirtanLines from '@/library/KirtanLines';
+import OpenKaraoke from '@/library/OpenKaraoke';
 import { PLAY_TEXT, SLEEP_MINUTES, formatRemaining, friendlyError, isRecording, phaseLabel, subtitle } from './logic';
 import { openLink } from '@/links/open';
 
@@ -187,6 +188,7 @@ export default function NowPlaying() {
       ) : null}
       {item.kind === 'library' ? <SyncedText /> : null}
       {item.kind === 'library' ? <KirtanLines /> : null}
+      {item.kind === 'library' ? <OpenKaraoke /> : null}
 
       {kirtan ? (
         <View style={{ marginTop: 18, borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.12)', paddingTop: 14 }}>
