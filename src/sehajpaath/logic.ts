@@ -10,7 +10,8 @@ export const TITLE = 'Sehaj Paath - Giani Mehnga Singh';
 export const RECITER = 'Giani Mehnga Singh';
 export const SOURCE_FOLDER = 'GurmatVeechar.com folder Gurbani_Ucharan/Bhai_Mehnga_Singh';
 export const LICENCE = `Shared with the owner's confirmation; source ${SOURCE_FOLDER}`;
-export const TIMING = 'timing: not aligned yet';
+// Which recordings light their words depends on the server's timing files, so the row says where to look.
+export const TIMING = 'timing: shown in the player when verified';
 
 export const TEXT = {
   play: 'Play',
