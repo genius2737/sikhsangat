@@ -961,18 +961,20 @@
     if (screen === 'session') {
       undim();
       // Stop is always one press away: Back, red or Stop.
-      if (k === 'back' || k === 'red' || k === 'stop') return stopSession();
-      if (k === 'green' || k === 'playpause') return setPaused(!sess.paused);
-      if (k === 'pause') return setPaused(true);
-      if (k === 'play') return setPaused(false);
-      if (k === 'up' || k === 'down' || k === 'left' || k === 'right') return move(k);
+      var sa = L.sessionAction(k);
+      if (sa === 'stop') return stopSession();
+      if (sa === 'toggle') return setPaused(!sess.paused);
+      if (sa === 'pause') return setPaused(true);
+      if (sa === 'play') return setPaused(false);
+      if (sa === 'move') return move(k);
       return;
     }
     if (k === 'back') {
-      if (screen === 'home' || screen === 'warn') return exitApp();
-      if (screen === 'type') return typeCancel();
-      if (screen === 'edit') { confirmAct = ''; return openMine('open:' + editId); }
-      return goHome(screen === 'settings' ? 'settings' : screen === 'look' ? 'look' : screen === 'mine' ? 'mine' : 'start');
+      var br = L.backRoute(screen);
+      if (br.kind === 'exit') return exitApp();
+      if (br.kind === 'type') return typeCancel();
+      if (br.kind === 'edit') { confirmAct = ''; return openMine('open:' + editId); }
+      return goHome(br.focus);
     }
     if (k === 'up' || k === 'down' || k === 'left' || k === 'right') return move(k);
     // The red button stops the words over other apps (Android TV), from the home screen and the look screen.

@@ -1,0 +1,68 @@
+# Feature switches (feat_*)
+
+Every `feat_*` switch in the repo, with its default, the file that reads it, and a one-line purpose.
+
+## How defaults work
+
+- Switches are set in the admin dashboard and stored in `config.json`. Missing values fall back to `CONFIG_DEFAULT` in `backend/server.js`.
+- `CONFIG_FIELDS` (`backend/server.js`) lists each switch with its label. A switch is `on` by default only if it is in `MVP_ON` (same file). Every other `CONFIG_FIELDS` switch is `off`.
+- Review-gated switches come from `FLAGS` in `backend/review.js`. Their default is `review`: shown only in the preview build (`REVIEW_BUILD=1`), never to public users. Set `on` once approved.
+- The app reads the switch values through `/api/config`. Backend readers check `config.feat_*` directly.
+- The app also keeps its own fallback in `DEFAULT_CONFIG` (`src/content.tsx`). It is used before the server config arrives. Its `on()` helper treats a missing `feat_*` key as `on`, so a switch absent from the server config is shown. Keep both lists in step when a switch's default changes.
+
+## Defaults on (13)
+
+`feat_hukamnama`, `feat_nitnem`, `feat_simran`, `feat_sakhis`, `feat_sggs`, `feat_gurus`, `feat_gurdwaras`, `feat_names`, `feat_kirtan_library`, `feat_katha`, `feat_videos`, `feat_history`, `feat_amritvela`
+
+## Switch list (46)
+
+"Read by" gives the main file(s) that check the switch. `backend/server.js` defines every switch and its default.
+
+| Switch | Default | Read by | Purpose |
+|---|---|---|---|
+| `feat_hukamnama` | on | `backend/server.js`, `src/content.tsx` | Hukamnama screen and today's hukamnama. |
+| `feat_nitnem` | on | `backend/server.js`, `src/content.tsx` | Nitnem prayers section. |
+| `feat_simran` | on | `backend/server.js`, `src/content.tsx` | Simran counter with a daily goal. |
+| `feat_sakhis` | on | `backend/server.js`, `src/content.tsx` | Sakhis (stories of the Gurus). |
+| `feat_sggs` | on | `app/sggs.tsx`, `backend/server.js` | Guru Granth Sahib reader. |
+| `feat_gurus` | on | `app/gurus.tsx`, `backend/server.js` | Timeline and summaries of the ten Gurus. |
+| `feat_gurdwaras` | on | `app/gurdwaras.tsx`, `backend/server.js` | Gurdwara finder. |
+| `feat_names` | on | `backend/server.js`, `src/content.tsx` | Baby names. |
+| `feat_kirtan_library` | on | `backend/kirtanlibrary.js`, `app/kirtan-library.tsx` | Kirtan library by raga and by ragi. |
+| `feat_katha` | on | `app/katha.tsx`, `backend/officiallinks.js` | Katha: official SikhNet and SikhLive.com links. |
+| `feat_videos` | on | `app/videos.tsx`, `backend/officiallinks.js` | Videos: official SikhLive.com links. |
+| `feat_history` | on | `app/history.tsx`, `backend/officiallinks.js` | Sikh History folder. |
+| `feat_amritvela` | on | `src/amritvela/logic.ts`, `backend/server.js` | Amritvela Trust channel in the official YouTube player. |
+| `feat_listen` | off | `app/(tabs)/listen.tsx`, `src/listen/logic.ts` | Radio and Kirtan on the Listen tab. |
+| `feat_calendar` | off | `backend/server.js`, `src/content.tsx` | Calendar of Gurpurabs and events, with reminders. |
+| `feat_gurmukhi` | off | `backend/server.js`, `src/content.tsx` | Learn Gurmukhi letter by letter. |
+| `feat_library` | off | `backend/pothi.js`, `backend/server.js` | Library screen (SikhLive.com audio). |
+| `feat_games` | off | `backend/server.js`, `src/content.tsx` | Learn Punjabi levels and games. |
+| `feat_harmonium` | off | `backend/harmonium.js`, `backend/server.js` | Learn Harmonium. |
+| `feat_familytree` | off | `backend/server.js`, `src/content.tsx` | Family tree, kept on the phone only. |
+| `feat_pothi` | off | `backend/pothi.js`, `backend/server.js` | Kirtan Pothi: find a shabad, read along with its kirtan. |
+| `feat_affirmations` | off | `backend/server.js`, `src/content.tsx` | Subliminal affirmations. |
+| `feat_accounts` | off | `app/account.tsx`, `backend/accounts.js` | Optional accounts to save progress online. |
+| `feat_voice` | off | `backend/server.js`, `src/content.tsx` | Voice Tutor: lessons read aloud in Hindi. |
+| `feat_radio` | off | `app/(tabs)/listen.tsx`, `src/radio/logic.ts` | Radio stations (official https streams or the station's own site). |
+| `feat_vyakhya` | off | `backend/vyakhya.js`, `app/bani/[id].tsx` | Vyakhya: katha links by bani and Ang. |
+| `feat_feedback` | off | `app/feedback.tsx`, `backend/feedback.js` | Send feedback to the reviewers. |
+| `feat_search` | off | `app/search.tsx`, `src/search/logic.ts` | One search for the whole app. |
+| `feat_sources` | off | `app/granths/index.tsx`, `backend/officiallinks.js` | Granths and Banis: every BaniDB source. |
+| `feat_speeches` | off | `app/speeches.tsx`, `backend/officiallinks.js` | Speeches: official SikhLive.com links. |
+| `feat_dhadi` | off | `app/dhadi.tsx`, `backend/officiallinks.js` | Dhadi Vaar and SikhSong: official links. |
+| `feat_paath_audio` | off | `backend/paathaudio.js`, `app/paath/index.tsx` | Paath audio: listen on the official player, and follow along. |
+| `feat_daily_hukamnama` | off | `backend/dailyhukamnama.js`, `app/daily-hukamnama.tsx` | Today's Hukamnama: SGPC audio link with credit, text, archive. |
+| `feat_keyboard` | off | `src/keyboard/Keyboard.tsx`, `app/_layout.tsx` | In-app keyboard (English, Hindi, Punjabi) on text boxes. |
+| `feat_admin_search` | off | `backend/adminsearch.js`, `backend/server.js` | Dashboard: one search box for every list. |
+| `feat_audio_clean` | off | `backend/audiocleanpage.js`, `backend/server.js` | Dashboard: A and B review page for cleaned audio. |
+| `feat_ask_ai` | off | `backend/ask.js`, `app/ask.tsx` | Ask Sangat Saathi (answers with citations; needs `ASK_AI_KEY`). |
+| `feat_news` | off | `backend/news.js`, `app/news.tsx` | News headlines from Punjabi and Sikh papers. |
+| `feat_news_alerts` | off | `backend/newspush.js`, `backend/news.js` | News alerts, at most 2 a day (needs `ASK_AI_KEY` and a push key). |
+| `feat_sakhis_more` | review | `backend/review.js`, `app/sakhis.tsx` | Punjabi and Hindi sakhis, and the new sakhis. |
+| `feat_historic_gurdwaras` | review | `backend/review.js`, `app/historic-gurdwaras.tsx` | Historical Gurdwaras of India and Pakistan. |
+| `feat_personalities` | review | `backend/review.js`, `app/personalities.tsx` | Sikh personalities and martyrs. |
+| `feat_sikh_terms` | review | `backend/review.js`, `app/terms.tsx` | Sikh terms and meanings. |
+| `feat_about_sikhism` | review | `backend/review.js`, `app/about-sikhism.tsx` | About Sikhism introduction. |
+| `feat_sangrand` | review | `backend/review.js`, `app/sangrand.tsx` | Sangrand Hukamnama on the Hukamnama screen. |
+| `feat_gatka_turban` | review | `backend/review.js`, `src/officiallinks/logic.ts` | Gatka and turban tying videos (official embeds, with credit). |

@@ -13,6 +13,7 @@
 // at its own level and is listed as "too quiet to reach".
 const fs = require('fs');
 const path = require('path');
+const { isRemovedTrack } = require('../../backend/removed');
 
 const arg = (k, d) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : d; };
 const FLOOR = -24;
@@ -32,7 +33,8 @@ function chooseTarget(values) {
 }
 
 // failedIds: recordings the run gave up on (dead links, after its retries), read from the run's state.json.
-function summarise(tracks, results, failedIds = new Set()) {
+function summarise(allTracks, results, failedIds = new Set()) {
+  const tracks = allTracks.filter((t) => !isRemovedTrack(t.id)); // removed by the owner (backend/removed.js)
   const approved = tracks.filter((t) => t.approved);
   const byId = new Map(results.map((r) => [r.id, r]));
   const measured = [], silent = [], noLoud = [], missing = [], failed = [];

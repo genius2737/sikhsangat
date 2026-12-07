@@ -57,8 +57,9 @@ louder. Normalised copies would fix that, but only for recordings we are allowed
 
 ## 4. The Amritvela Trust source
 
-Source name: **Amritvela Trust**. Folder on the owner's PC: `I:\Gurbani App Data\audio-library\amritvela` (it does not
-exist yet; nothing was read from it in this job).
+Source name: **Amritvela Trust**. Folder on the owner's PC: `I:\Gurbani App Data\audio-library\amritvela` It holds no audio
+(2 Dec 2026: only `MANIFEST.csv`; docs/AMRITVELA.md). Nothing from it is served until the owner writes "permission
+received" in `PERMISSION.txt` inside it.
 
 It cannot be published until a permission note is recorded:
 
