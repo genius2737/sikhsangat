@@ -1,8 +1,8 @@
 #!/usr/bin/env node
-// Adds the starter official links (SikhNet Play and SikhLive.com) from src/data/seed/<list>.json to the dashboard's own
+// Adds the starter official links (SikhNet Play, SikhLive.com and the Amritvela Trust recordings) from src/data/seed/<list>.json to the dashboard's own
 // lists (DATA_DIR/<list>.json). A new server copies them by itself on first start; this is for a server that already ran.
 //
-//   npm run seed:links            (all seven lists, one per folder)
+//   npm run seed:links            (all the lists, one per folder)
 //   node backend/scripts/seed-links.js katha_links [--dry]
 //
 // Safe to run any number of times (mergeSeed in backend/listenseed.js): rows the owner edited, hid or deleted are never
@@ -11,7 +11,7 @@
 const fs = require('fs');
 const path = require('path');
 const { mergeSeed } = require('../listenseed');
-const { NAMES, problems } = require('../officiallinks');
+const { NAMES, nameKeyOf, problems } = require('../officiallinks');
 const { moveStoredLinks } = require('../linksmove');
 
 const DRY = process.argv.includes('--dry');
@@ -28,7 +28,7 @@ function seedOne(list) {
   const FILE = path.join(DATA_DIR, `${list}.json`), APPLIED = path.join(DATA_DIR, `${list}-seed.json`);
   const stored = readJson(FILE, []);
   if (!Array.isArray(stored)) throw new Error(`${FILE} must be a list`);
-  const r = mergeSeed(stored, seed, readJson(APPLIED, { applied: {} }).applied);
+  const r = mergeSeed(stored, seed, readJson(APPLIED, { applied: {} }).applied, { nameKey: nameKeyOf(list) });
   console.log(`${list}: ${r.added} added, ${r.updated} refreshed, ${r.removed} taken out, ${r.kept} kept as the owner left them; ${r.rows.length} stored.`);
   if (DRY) return false;
   fs.mkdirSync(DATA_DIR, { recursive: true });

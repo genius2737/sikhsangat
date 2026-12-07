@@ -177,6 +177,8 @@
     .bar .tools { flex:1 1 100%; flex-wrap:wrap; }
     .bar .tools select { flex:1 1 140px; }
     .bar .tools .search { flex:1 1 100%; }
+    /* Filter drop-downs in a button row sit two to a line, so the first row of a long list stays on the first screen. */
+    .pills select { width:auto; flex:1 1 140px; min-width:0; }
   }
   tr.moved { animation:flash 1s ease-out; }
   @keyframes flash { from { background:var(--marigold-soft); } to { background:transparent; } }
@@ -277,6 +279,8 @@
   .pl-meta b { display:block; font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   .pl-by { display:block; font-size:13px; color:var(--on-navy-mute); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   .pl-seek { display:flex; gap:8px; align-items:center; flex:2 1 260px; font-size:13px; font-variant-numeric:tabular-nums; color:var(--on-navy-mute); }
+  .pl-vol { display:flex; gap:8px; align-items:center; font-size:13px; font-variant-numeric:tabular-nums; color:var(--on-navy-mute); }
+  .pl-vol input { width:110px; min-height:32px; padding:0; border:0; background:transparent; accent-color:var(--marigold); box-shadow:none; }
   .pl-seek input { flex:1; min-height:32px; padding:0; border:0; background:transparent; accent-color:var(--marigold); box-shadow:none; }
   .pl-note { max-width:1240px; margin:6px auto 0; font-size:13px; color:var(--marigold); }
   .pl-note:empty { display:none; }
@@ -470,6 +474,7 @@
     <button type="button" id="plToggle" aria-label="Play">&#9654; Play</button>
     <div class="pl-meta"><b id="plTitle"></b><span class="pl-by" id="plBy"></span></div>
     <div class="pl-seek" id="plSeekWrap"><span id="plNow">0:00</span><input type="range" id="plSeek" min="0" max="0" step="1" value="0" aria-label="Seek"><span id="plDur">--:--</span></div>
+    <div class="pl-vol" id="plVol" hidden><button type="button" id="plMute" aria-pressed="false" aria-label="Mute">Mute</button><input type="range" id="plVolume" min="0" max="100" step="5" value="100" aria-label="Volume" aria-valuetext="100%"><span id="plVolPct" aria-hidden="true">100%</span></div>
     <a class="btn" id="plOpen" data-inapp>Open source &#8599;</a>
     <button type="button" id="plStop" aria-label="Stop and close the player">&#9632; Stop</button>
   </div>
@@ -540,6 +545,7 @@ const FEATURE_INFO = {
   feat_simran: 'A tap counter for Naam Simran with daily history.',
   feat_sakhis: 'Short stories from Sikh history, written in your own words.',
   feat_sggs: 'Read Sri Guru Granth Sahib Ji by Ang, with bookmarks, first-letter search and recent Angs offline.',
+  feat_sehaj: 'Sehaj Paath - Giani Mehnga Singh, in Guru Granth Sahib: one entry per recording with its Angs. Plays inside the app from the files in the server\'s SEHAJ_AUDIO_DIR folder.',
   feat_listen: 'Radio stations and the Kirtan library (licensed audio only).',
   feat_gurus: 'The ten Gurus: timeline, life summaries, key teachings and related sakhis.',
   feat_calendar: 'Gurpurabs and other dates in the calendar.',
@@ -571,6 +577,8 @@ const FEATURE_INFO = {
   feat_news: "News: headlines from SGPC (official), Rozana Spokesman, Nawan Zamana and Sikh Siyasat News, read every 30 minutes from each paper's own RSS feed. Title, a short snippet, the paper and the time only: no article text or images are copied, and a tap opens the paper's own page with credit. Topics and sources are chosen in the app and kept on the phone. Sources are switched on or off on the News and alerts page.",
   feat_news_alerts: "News alerts: a small model (ASK_AI_NEWS_MODEL, with ASK_AI_KEY) picks only official Akal Takht, SGPC or Darbar Sahib announcements, Gurpurab or Sangrand date changes, emergencies affecting Gurdwaras or Sikh safety, and major community events, from an official source or 2 papers; never opinion, politics, crime gossip or rumours. The alert is the paper's own headline and name. At most 2 a day, none 22:00 to 06:00 IST, no duplicates, 10 minutes to Reject, and Pause all, on the News and alerts page with its log. Needs a push key (EXPO_ACCESS_TOKEN, VAPID keys); only an anonymous push token is kept per phone.",
   feat_keyboard: 'In-app keyboard: a small globe in every text box (in the app and in this dashboard) opens English, Hindi (InScript style, with matras and conjuncts) and Punjabi (Gurmukhi, with matras, adhak, tippi, bindi and the nukta letters) keys, with a language key, Shift, numbers and symbols. Phonetic typing turns English letters into Gurmukhi or Devanagari while typing (vaahiguroo gives ਵਾਹਿਗੁਰੂ). In the app, Settings can make it the keyboard for every box; the phone keyboard stays the default. The last language is remembered on the phone only; nothing is sent to the server. Switch on after a Punjabi and a Hindi speaker have typed with it.',
+  feat_radio_volume: "Radio volume: the app's Volume (slider, Quieter / Louder, Mute) on every Radio station player: a stream in the shared player, and a YouTube station player on the web. Another provider's embedded player keeps its own volume control, and the screen says so. It changes only the app's sound, never the phone's volume. Off by default.",
+  feat_admin_volume: "Dashboard player volume: a Mute button and a volume slider in the player bar at the bottom of this dashboard (every list that plays, including the Kirtan library). Only this browser tab's player, remembered in this browser. Off by default.",
   feat_audio_clean: 'Audio clean (this dashboard only, not the app): review the cleaned copies made by the PC tool scripts/audio-clean, which is never part of this server. The tool reads owner-held files (owner-permitted recordings and the app\'s own sounds) in D:\\Claude\\own-audio and writes cleaned copies to D:\\Claude\\clean with one gentle chain (highpass 80 Hz, lowpass 12 kHz, light afftdn noise reduction, loudnorm), never pitch, speed, tempo, formant or voice effects; originals never change. A copy whose length moved more than 0.5 percent or whose voice band lost its share is rejected and the original kept. The Audio clean page in the menu opens both folders from this PC in the browser: A (before) and B (after) players, the report\'s loudness and noise floor, and Approve or Reject for each file, kept in this browser until you download the decisions file for the tool. Link-only audio (kirtan, katha, radio) is never opened, fetched or processed, and no audio is uploaded, served or stored here.',
   feat_daily_hukamnama: "Today's Hukamnama: the daily Hukamnama of Sachkhand Sri Harmandir Sahib with its audio. At 06:00 IST (retries at 06:30, 07:00 and 08:00 while the day is not complete) this server makes one request to the SGPC page (hs.sgpc.net) and reads only the date, the Ang and the links labelled Hukamnama Audio and Katha Audio; the text (Gurmukhi, transliteration, English, Punjabi, Hindi) comes from BaniDB, never from the SGPC page. One record per date is kept as the archive. The app plays the SGPC link itself with SGPC named, and shows the text alone if it fails; the server never downloads, stores or proxies audio. Lines light in time only where the owner's PC (scripts/daily-hukamnama.ps1) made graded A or B line timings for that day; otherwise Follow along. Permission from SGPC to link their audio is the owner's job. The Daily Hukamnama page in the menu shows every day and refetches one.",
   feat_familytree: 'Family tree: people, parents, children, spouses, contact notes and Punjabi relation names. Everything stays on the phone (no server, no account); backup files and the PDF are made on the phone. Switch on after a Punjabi speaker has checked the relation names.',
@@ -781,14 +789,32 @@ function playerAudio() {
     if (!a.getAttribute('src')) return;
     note(AP.NOTE.failed); $('#plToggle').disabled = true; syncPlayButtons();
   });
-  player.audio = a; return a;
+  player.audio = a; applyVolume(); return a;
 }
+// Volume in the player bar (feat_admin_volume, off by default): the slider and Mute change this tab's player only, and are
+// remembered in this browser. Off, the bar has no volume control and the audio plays at its own level, as before.
+const adminVolumeOn = () => !!(stats && stats.config && stats.config.feat_admin_volume === 'on');
+const vol = { level: 1, muted: false };
+try { const v = JSON.parse(localStorage.getItem('ss_admin_volume') || 'null'); if (v && Number.isFinite(v.level)) { vol.level = Math.max(0, Math.min(1, v.level)); vol.muted = !!v.muted; } } catch {}
+function applyVolume() {
+  const on = adminVolumeOn(), a = player.audio;
+  if (a) { a.volume = on ? vol.level : 1; a.muted = on ? vol.muted : false; }
+  const box = $('#plVol'); if (!box) return;
+  box.hidden = !(on && player.info && player.info.mode === 'audio');
+  const pct = Math.round(vol.level * 100) + '%';
+  $('#plVolume').value = String(Math.round(vol.level * 100)); $('#plVolume').setAttribute('aria-valuetext', vol.muted ? 'Muted' : pct);
+  $('#plVolPct').textContent = vol.muted ? 'Muted' : pct;
+  $('#plMute').setAttribute('aria-pressed', String(vol.muted)); $('#plMute').textContent = vol.muted ? 'Unmute' : 'Mute'; $('#plMute').setAttribute('aria-label', vol.muted ? 'Unmute' : 'Mute');
+}
+function saveVolume() { try { localStorage.setItem('ss_admin_volume', JSON.stringify(vol)); } catch {} applyVolume(); }
+$('#plVolume').addEventListener('input', (e) => { vol.level = Number(e.target.value) / 100; if (vol.level > 0) vol.muted = false; saveVolume(); });
+$('#plMute').addEventListener('click', () => { vol.muted = !vol.muted; saveVolume(); });
 function stopPlayer() {
   if (player.stopSound) { const s = player.stopSound; player.stopSound = null; try { s(); } catch {} }
   if (player.audio) { player.audio.pause(); player.audio.removeAttribute('src'); player.audio.load(); }
   $('#plEmbed').innerHTML = ''; $('#plEmbed').hidden = true; $('#plLines').innerHTML = ''; $('#plLines').hidden = true;
   $('#plStage').hidden = true; $('#plWord').textContent = '';
-  $('#player').hidden = true; document.body.classList.remove('has-player');
+  $('#player').hidden = true; document.body.classList.remove('has-player'); $('#plVol').hidden = true;
   player.key = ''; player.info = null; player.row = null; player.lines = null; player.lit = -2;
   syncPlayButtons();
 }
@@ -820,7 +846,7 @@ async function playRow(kind, row) {
   $('#plToggle').hidden = info.mode !== 'audio'; $('#plSeekWrap').hidden = true;
   $('#plNow').textContent = '0:00'; $('#plDur').textContent = '--:--'; $('#plSeek').value = '0';
   if (info.mode === 'audio') {
-    const a = playerAudio(); a.src = info.src;
+    const a = playerAudio(); a.src = info.src; applyVolume();
     a.play().catch((e) => { if (e && e.name !== 'AbortError' && player.key === key) { $('#plNote').textContent = AP.NOTE.failed; $('#plToggle').disabled = true; } });
   } else if (info.mode === 'embed') {
     const f = document.createElement('iframe');
@@ -1724,9 +1750,9 @@ function wordsCard(L) {
     const name = w.title ? `${esc(w.title)}<div class="hint">${esc(w.artist)}</div>` : `<span class="hint">${esc(w.id)} (not in the library)</span>`;
     if (w.error) return `<tr><td>${name}</td><td colspan="3"><span class="hint">File refused: ${esc(w.error)}</span></td><td></td></tr>`;
     // Kirtan line timings (the kirtan batch): one line lit at a time; only grade A or B and deployable reach the app.
-    if (w.kind === 'kirtan') return `<tr><td>${name}</td><td>${esc(w.text)}<div class="hint">Kirtan lines, grade ${esc(w.grade)}${w.served ? '' : ' (not shown in the app: needs grade A or B and deployable yes)'}. ${esc(w.method)}</div></td><td>${Number(w.avgConf).toFixed(2)}</td><td>${Number(w.occurrences).toLocaleString()} sung line occurrences</td>
+    if (w.kind === 'kirtan') return `<tr><td>${name}</td><td>${esc(w.text)}<div class="hint">Timing check: ${esc(w.tier)}. Kirtan lines, grade ${esc(w.grade)}${w.served ? '' : ' (not shown in the app: needs grade A or B and deployable yes)'}. ${esc(w.method)}</div></td><td>${Number(w.avgConf).toFixed(2)}</td><td>${Number(w.occurrences).toLocaleString()} sung line occurrences</td>
       <td><label class="switch" style="margin:0"><input type="checkbox" role="switch" data-words="${esc(w.id)}" aria-label="Show kirtan lines for ${esc(w.title || w.id)} in the app" ${w.hidden ? '' : 'checked'}><span></span></label></td></tr>`;
-    return `<tr><td>${name}</td><td>${esc(w.text)}<div class="hint">${esc(w.method)}</div></td><td>${Number(w.avgConf).toFixed(2)}</td><td>${w.notSung.toLocaleString()} of ${w.words.toLocaleString()} (${pct(w.notSung, w.words)}%)</td>
+    return `<tr><td>${name}</td><td>${esc(w.text)}<div class="hint">Timing check: ${esc(w.tier)}. ${esc(w.method)}</div></td><td>${Number(w.avgConf).toFixed(2)}</td><td>${w.notSung.toLocaleString()} of ${w.words.toLocaleString()} (${pct(w.notSung, w.words)}%)</td>
       <td><label class="switch" style="margin:0"><input type="checkbox" role="switch" data-words="${esc(w.id)}" aria-label="Highlight words for ${esc(w.title || w.id)} in the app" ${w.hidden ? '' : 'checked'}><span></span></label></td></tr>`;
   }).join('');
   return `<div class="card section"><h2>Word timings</h2>

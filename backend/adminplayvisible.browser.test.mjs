@@ -14,6 +14,8 @@
 //
 // Playwright and Chromium are installed once into a folder outside the repo (<os temp>/sangat-saathi-smoke, or
 // SMOKE_DIR), shared with npm run test:smoke, so they never touch package.json. Nothing touches backend/data/.
+import { createRequire as _cr } from 'node:module';
+const { pickPort } = _cr(import.meta.url)('./testport.js');
 import { execFileSync, spawn } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
@@ -64,7 +66,7 @@ const track = (n) => L.cleanTrack({ id: L.trackId(`https://sikhlive.com/test/vis
 const tracks = [track(1), track(2)];
 writeFileSync(join(dir, 'library.json'), JSON.stringify(L.makeLibrary(tracks)));
 
-const port = 6600 + Math.floor(Math.random() * 90);
+const port = pickPort(6600, 90);
 const base = `http://localhost:${port}`;
 const srv = spawn(process.execPath, ['server.js'], { cwd: HERE, env: { ...process.env, PORT: String(port), DATA_DIR: dir, ADMIN_PASSWORD: PW }, stdio: 'ignore' });
 const api = async (m, p, b, t) => {

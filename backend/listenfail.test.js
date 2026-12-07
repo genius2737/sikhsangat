@@ -1,5 +1,6 @@
 // Tests for backend/listenfail.js (in-app play failures, feat_radio) and the app's view of official streams.
 // Run: node backend/listenfail.test.js (also in npm test --prefix backend and npm run test:radio-inapp)
+const { pickPort } = require('./testport.js');
 const assert = require('assert/strict');
 const fs = require('fs'); const os = require('os'); const path = require('path');
 const { spawn } = require('child_process');
@@ -43,7 +44,7 @@ test('the reason words match the app (src/listen/logic.ts failReason)', () => {
 
 async function serverTests() {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ss-listenfail-'));
-  const port = 5900 + Math.floor(Math.random() * 90), base = `http://localhost:${port}`;
+  const port = pickPort(5900, 90), base = `http://localhost:${port}`;
   const srv = spawn(process.execPath, ['server.js'], { cwd: __dirname, env: { ...process.env, PORT: port, DATA_DIR: dir, ADMIN_PASSWORD: 'testpw-fail' }, stdio: ['ignore', 'pipe', 'pipe'] });
   let logs = ''; srv.stdout.on('data', (d) => logs += d); srv.stderr.on('data', (d) => logs += d);
   const j = async (m, p, b, t) => {
