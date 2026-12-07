@@ -382,6 +382,7 @@ const CONFIG_FIELDS = [
   { key: 'feat_hukamnama', label: 'Feature: Hukamnama', type: 'select', options: ['on', 'off'] },
   { key: 'feat_nitnem', label: 'Feature: Nitnem', type: 'select', options: ['on', 'off'] },
   { key: 'feat_sggs', label: 'Feature: Guru Granth Sahib reader', type: 'select', options: ['on', 'off'] },
+  { key: 'feat_sehaj', label: 'Feature: Sehaj Paath - Giani Mehnga Singh (in Guru Granth Sahib; SikhNet pages by Ang, no audio held)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_listen', label: 'Feature: Radio & Kirtan', type: 'select', options: ['on', 'off'] },
   { key: 'feat_simran', label: 'Feature: Simran counter', type: 'select', options: ['on', 'off'] },
   { key: 'feat_sakhis', label: 'Feature: Sakhis', type: 'select', options: ['on', 'off'] },
@@ -443,6 +444,8 @@ const CONFIG_FIELDS = [
 // Shipped and on by default too: the Kirtan library (Listen > Kirtan and More > Kirtan library), Katha and Videos.
 const MVP_ON = ['feat_hukamnama', 'feat_nitnem', 'feat_simran', 'feat_sakhis', 'feat_sggs', 'feat_gurus', 'feat_gurdwaras', 'feat_names',
   'feat_kirtan_library', 'feat_katha', 'feat_videos', 'feat_history',
+  // On since 2026-12-03 (owner request): the Sehaj entries (Giani Mehnga Singh) in Guru Granth Sahib.
+  'feat_sehaj',
   // On since 2026-11-29: the owner reports Amritvela Trust's permission (docs/AMRITVELA.md). Official players only.
   'feat_amritvela'];
 const CONFIG_DEFAULT = Object.fromEntries(CONFIG_FIELDS.map((f) => [f.key,
