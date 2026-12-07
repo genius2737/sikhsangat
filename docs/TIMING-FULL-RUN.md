@@ -1,0 +1,112 @@
+# Word timing for every recording (`scripts/timing`)
+
+Replaces the older word-sync and kirtan-line batches for new timing files. Everything runs as local programs on the
+owner's PC. Source audio is only read.
+
+## Method
+
+1. **Text**: the app's own text, BaniDB. A bani recording is matched by its title (`classify.py`); a kirtan track's
+   shabad is identified from the audio and title with the method of `docs/KIRTAN-SYNC.md` (only grade A or B is
+   used). No text, no timing: katha, dhadi and unrecognised titles are `blocked: no text`.
+2. **Two acoustic models**, each with its own alphabet:
+   - mms-300m forced aligner (int8 ONNX, romanized letters): gives the times;
+   - Punjabi wav2vec2 XLSR-53 (`XDcobra/wav2vec2-large-xlsr-53-punjabi-ONNX`, Apache-2.0, Gurmukhi letters): the check.
+3. **Line-graph CTC Viterbi** (`align.py`), run separately on each model. Lines may repeat or come back; a filler
+   state takes silence, intros, music and speech. Paath: whole lines, in order. Kirtan: refrains and part lines.
+   Every time is a frame where the model heard the letter. **Nothing is evenly spaced or estimated from length.**
+
+## Tolerances (`qa.py`; the numbers were written before the first recording was run and not changed)
+
+"Agree" means the second model, decoded on its own, starts the same word within the limit.
+
+| Check, per recording | Paath | Kirtan |
+| --- | --- | --- |
+| Word starts agreeing | 90% within 150 ms | 85% within 250 ms |
+| Wide limit | 98% within 500 ms | 95% within 1 s |
+| Words in a row beyond the wide limit | fewer than 5 | fewer than 8 |
+| Drift: each tenth of the recording | 80% agree, median within 100 ms of the whole | 70%, 150 ms |
+| Second model's words also placed by the first | 95% | 90% |
+| Overlapping or backwards words | none | none |
+| Skipped words | every word of the text, in order (an unsaid opening invocation is allowed and counted; a part recording: one unbroken stretch) | none inside a sung line |
+| Heard sound with no line, in one place | at most 20 s | at most 60 s |
+| Heard sound inside timed lines | 90% | 60% |
+| Confidence | median at least -1.5, at most 5% below -3 | same |
+| Seeking | constant bitrate, or a Xing/VBRI table | same |
+
+Outcome:
+
+| Result | status / tier | In the app |
+| --- | --- | --- |
+| All checks pass | `aligned` / `verified-word` | words light one by one |
+| Word checks fail, but 90% of line starts agree within 1 s and nothing is skipped or overlapping | `aligned` / `line-level` | the whole line lights |
+| 70% of line starts agree | `needs-review` | not published |
+| Less | `unverified` | not published |
+| No text or no audio | `blocked` | unchanged |
+| 3 failed tries | `failed` | unchanged |
+
+Only `aligned` files are written to `DATA_DIR/wordsync`. A recording that does not pass keeps whatever it had; every
+file without a tier (all older ones) is shown with "Highlighting is not verified for this recording and may drift."
+
+**Gate before the full run** (`gate.py`): over the pilot, both groups must reach their word-start share, and at least
+half of each group's recordings must come out aligned.
+
+## What is checked and what is not
+
+- **Automatic**: everything in the table, a model-free comparison of line starts after a quiet moment with the sound's
+  own onset (reported, not a pass condition), and random seeking against the app's own highlighter (`seek-check.mjs`).
+- **Listened to: nothing.** Two models agreeing is evidence, not ground truth. The review pages are for a check by ear.
+
+## Pilot, 3 December 2026: gate FAILED, full run not started
+
+22 recordings (13 recited paath, 9 kirtan or sung). Nothing was published to the app. No Mehnga Singh example (no audio).
+
+| Group | Result | Aligned | Words | Word starts agreeing |
+| --- | --- | --- | --- | --- |
+| Paath | **PASS** | 7 of 13 (3 verified-word, 4 line-level; 5 needs-review, 1 unverified) | 18,833 | 91.7% within 150 ms (needs 90%), 93.1% within 500 ms |
+| Kirtan | **FAIL** | 0 of 9 (3 shabad not identified, 6 failed the checks) | 936 | 42.2% within 250 ms (needs 85%), 44.3% within 1 s |
+
+- Paath: where both models place a word, the median difference is 40 to 60 ms. The failures are stretches one decoding
+  drops or places elsewhere, and words left unplaced.
+- Kirtan: the two decodings mostly disagree about which line is being sung. Without a human check it is not known which
+  of them, if either, is right.
+- **Not blind:** the paath decoder costs were tuned on three of the pilot's paath recordings (`6a402bd0a10d`,
+  `9fa0cf3ebab3`, `a98574cd6a57`), the rule allowing an unsaid opening invocation was added after seeing them, and the
+  gate itself (`gate.py`) was written while the pilot was running. The paath pass is narrow; treat it with care.
+- Workflow test: forced failure (3 tries, then `failed`), second copy refused, STOP, resume, retry of the failed track,
+  detached start (with an already finished track). Seek check: 12 files, 6,000 random jumps, no wrong word.
+- Review pages: `TIMING_HOMEeview\<id>.html` (19; none for the 3 unidentified shabads). Nobody has listened to them.
+
+## Running it (PowerShell, on the PC)
+
+```
+$t = 'I:\Gurbani App Data\timing\app\scripts\timing\run-timing.ps1'
+powershell -ExecutionPolicy Bypass -File $t -Action status          # running? current track, counts, hours left
+powershell -ExecutionPolicy Bypass -File $t -Action stop            # after the current track  (-Now: at once)
+powershell -ExecutionPolicy Bypass -File $t -Action start           # start or resume, hidden and detached
+powershell -ExecutionPolicy Bypass -File $t -Action run -Ids a,b -Review   # chosen tracks, in this window
+powershell -ExecutionPolicy Bypass -File $t -Action start -PlainPaathOnly # recited banis only (142 tracks, 43 h of audio)
+```
+
+`-Action start` copies the scripts to `TIMING_HOME\app` first (start it from the repo once, or from there to resume).
+The checkpoint is `state\status\<id>.json`, written after every track; a stopped or killed run goes on from there.
+One copy at a time (`state\run.lock`), below-normal priority, Windows kept awake, 2 retries then `failed`
+(`-RetryFailed`). Logs: `logs\progress.log`, `logs\errors.log`, `logs\track\<id>.log`. Results: `results.csv`,
+`summary.txt`. The existing timing files are copied to `_backup-timing\wordsync-original` before the first publish,
+and each replaced file to `_backup-timing\replaced`.
+
+The PC must stay on, not sleeping, with the I: drive attached. Network is used only for the kirtan title search
+(BaniDB); without it the shabad is found from the audio alone.
+
+## Setting up on another PC
+
+Python 3.12 venv in `TIMING_HOME\venv` with `numpy onnxruntime numba huggingface_hub`; ffmpeg and node on PATH.
+Models in `TIMING_HOME\models`: `model_int8.onnx` (HuggingFace `Corvo007/mms-300m-1130-forced-aligner-int8`) and
+`pa-xlsr\` (`onnx/model.onnx`, `vocab.json`). Then `python texts.py` once, and `-Action manifest`.
+Tests: `python test_timing.py` (aligner on synthetic input, checks, text rules) and `npm run test:timing`.
+
+## Limits
+
+- Giani Mehnga Singh's Sehaj Paath (143 tracks): no audio here (SikhNet offers play only), so blocked. The pipeline
+  has no "by Ang" target yet; add one when the files arrive.
+- Exact duplicate files (same hash) share timing; different performances never do.
+- A very fast recitation can be unreadable to both models; it ends `unverified`.

@@ -239,12 +239,14 @@ function checkWords(raw, id) {
   });
   const out = { id, bani_or_shabad: text('bani_or_shabad'), method: text('method'), avg_conf: raw.avg_conf, sequence };
   if (isNum(raw.threshold)) out.threshold = raw.threshold;
+  // What the automatic checks of scripts/timing found; a file without it was never checked that way.
+  if (raw.tier === 'verified-word' || raw.tier === 'line-level') out.tier = raw.tier;
   return out;
 }
 // One line for the dashboard.
 function wordsSummary(w) {
   const all = w.sequence.flatMap((l) => l.words);
-  return { id: w.id, text: w.bani_or_shabad, method: w.method, avgConf: w.avg_conf, words: all.length, notSung: all.filter((x) => !x.sung).length, lines: w.sequence.length };
+  return { id: w.id, tier: w.tier || 'unverified', text: w.bani_or_shabad, method: w.method, avgConf: w.avg_conf, words: all.length, notSung: all.filter((x) => !x.sung).length, lines: w.sequence.length };
 }
 
 // The BaniDB bani a timings file follows, for the reader's audio bar. The alignment job names it like
