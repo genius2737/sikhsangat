@@ -2,6 +2,7 @@
 // and in a browser, the dashboard inlines them with the panel (backend/adminkeyboard.js), and the switch is off by
 // default and reaches the app. The panel itself is driven in a real browser by adminkeyboard.browser.test.mjs.
 //   node backend/keyboard.test.js   (part of npm test in backend/ and of npm run test:keyboard)
+const { pickPort } = require('./testport.js');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
@@ -46,7 +47,7 @@ ok(!/fetch\(|XMLHttpRequest|localStorage|sessionStorage/.test(fs.readFileSync(pa
 
 // ---------- the server ----------
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ss-keyboard-'));
-const port = 6300 + Math.floor(Math.random() * 90), base = `http://localhost:${port}`;
+const port = pickPort(6300, 90), base = `http://localhost:${port}`;
 const srv = spawn('node', ['server.js'], { cwd: __dirname, env: { ...process.env, PORT: port, DATA_DIR: dir, ADMIN_PASSWORD: 'testpw-keyboard' }, stdio: ['ignore', 'pipe', 'pipe'] });
 let logs = ''; srv.stdout.on('data', (d) => logs += d); srv.stderr.on('data', (d) => logs += d);
 const j = async (m, p, b, t) => {

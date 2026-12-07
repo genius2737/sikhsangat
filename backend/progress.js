@@ -2,7 +2,7 @@
 // Zero dependencies. Used by the server (backend/accounts.js) and by the app (src/accounts/sync.ts), so both follow
 // exactly the same rule.
 //
-// Only learning progress is synced: Learn Harmonium and Learn Punjabi (lessons done, mastery scores, mistakes to
+// Only learning progress is synced: Learn Harmonium and Learn Gurmukhi / Punjabi (lessons done, mastery scores, mistakes to
 // practise). Settings and choices (sound, drone, age group, slow mode...) stay on each phone, and so does everything
 // else in the app. The Family Tree is never synced: personal details about relatives stay on the phone.
 //
@@ -21,7 +21,7 @@ const SECTIONS = {
   learn_course: 'sangat-saathi:learn:course:v1',
   learn_adapt: 'sangat-saathi:learn:adapt:v1',
   learn_coach: 'sangat-saathi:learn:coach:v1',
-  gurmukhi: 'sangat-saathi:gurmukhi:v1',
+  gurmukhi: 'sangat-saathi:learn:letters:v1', // the section name stays: older apps and saved accounts use it
 };
 const MAX_BYTES = 1_500_000; // one person's progress, as JSON
 const MAX_KEYS = 5000; // entries in one list of items
@@ -99,7 +99,7 @@ const harmoniumMisses = {
   pick: (v) => { const o = obj(v); return { notes: missCounts(o.notes), steps: missCounts(o.steps) }; },
   merge: (r, l, b) => ({ notes: counts(r.notes, l.notes, b.notes, 99), steps: counts(r.steps, l.steps, b.steps, 99) }),
 };
-// Learn Punjabi levels: answers per level (1 right, 0 not yet). The list with more right answers is kept.
+// Learn Gurmukhi / Punjabi levels: answers per level (1 right, 0 not yet). The list with more right answers is kept.
 const rightShare = (a) => (a.length ? a.reduce((s, x) => s + x, 0) / a.length : 0);
 const betterAnswers = (r, l) => { const d = rightShare(r) - rightShare(l); return d > 0 ? r : d < 0 ? l : r.length > l.length ? r : l; };
 const learn = {

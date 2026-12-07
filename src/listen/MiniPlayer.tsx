@@ -12,6 +12,7 @@ import { useContent } from '@/content';
 import { MINI_PLAYER_HEIGHT, useMiniPlayerPlacement } from './placement';
 import { BoundedVolumePanel, VolumeButton } from './VolumeControl';
 import { openLink } from '@/links/open';
+import SeekTen from './SeekTen';
 
 export default function MiniPlayer() {
   const t = useTheme();
@@ -28,7 +29,7 @@ export default function MiniPlayer() {
   const station = !!item.report && !!item.page;
   const line = phase === 'error' ? "Couldn't play · tap to retry" : station && phase === 'playing' ? item.credit || phaseLabel[phase] : phase === 'paused' ? subtitle(item) : phaseLabel[phase];
   // Stations play from the Listen tab or the Radio screen; the bar opens whichever the app shows.
-  const home = item.kind === 'library' ? '/library' : item.kind === 'vyakhya' ? '/vyakhya' : station && !featureOn('listen') ? '/radio' : '/listen';
+  const home = item.kind === 'library' ? '/library' : item.kind === 'vyakhya' ? '/vyakhya' : item.kind === 'sehaj' ? '/sehaj-paath' : station && !featureOn('listen') ? '/radio' : '/listen';
   return (
     <View pointerEvents="box-none" style={{ position: 'absolute', left: 12, right: 12, bottom }}>
       {/* The volume panel opens above the bar, on the same navy, and stays until Volume is tapped again. */}
@@ -64,6 +65,7 @@ export default function MiniPlayer() {
         >
           {busy ? <ActivityIndicator color={t.onNavy} /> : <Ionicons name={phase === 'error' ? 'refresh' : on ? 'pause' : 'play'} size={26} color={t.onNavy} />}
         </Pressable>
+        {station ? null : <SeekTen />}
         <VolumeButton compact open={showVolume} onPress={() => setShowVolume(!showVolume)} />
         {station ? (
           <Pressable onPress={() => openLink(item.page!, { title: item.title })} accessibilityRole="link" accessibilityLabel={`${PLAY_TEXT.openOnSite}: ${item.title}`} hitSlop={4} style={{ width: MIN_TOUCH, height: MIN_TOUCH, alignItems: 'center', justifyContent: 'center' }}>

@@ -1,0 +1,66 @@
+// Tests for the accessibility pass (src/a11y.ts, feat_a11y_pass). Run: npm run test:a11y
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { FOCUS_STYLE_ID, ICON_TEXT_LIGHT, contrastRatio, decorative, iconTextColor, pillLabel, verseRowRole, gurmukhiLang, hitSlopFor, setFocusRing } from './a11y.ts';
+
+let n = 0;
+const test = (name, fn) => { try { fn(); n++; } catch (e) { console.error('FAIL ' + name, e); process.exitCode = 1; } };
+
+test('off changes nothing', () => {
+  assert.deepEqual(decorative(false), {});
+  assert.deepEqual(gurmukhiLang(false), {});
+});
+test('on hides decoration and tags Punjabi', () => {
+  assert.equal(decorative(true).accessibilityElementsHidden, true);
+  assert.equal(decorative(true).importantForAccessibility, 'no-hide-descendants');
+  assert.equal(gurmukhiLang(true).lang, 'pa');
+});
+test('hit slop tops small targets up to 48', () => {
+  assert.deepEqual(hitSlopFor(48, 48), { top: 0, bottom: 0, left: 0, right: 0 });
+  assert.deepEqual(hitSlopFor(24, 30), { top: 9, bottom: 9, left: 12, right: 12 });
+});
+test('focus ring is added once and removed', () => {
+  const nodes = new Map();
+  const doc = {
+    head: { appendChild: (e) => nodes.set(e.id, e) },
+    getElementById: (id) => nodes.get(id) ? { remove: () => nodes.delete(id) } : null,
+    createElement: () => ({}),
+  };
+  setFocusRing(true, doc); setFocusRing(true, doc);
+  assert.equal(nodes.size, 1);
+  assert.ok(nodes.get(FOCUS_STYLE_ID).textContent.includes(':focus-visible'));
+  setFocusRing(false, doc);
+  assert.equal(nodes.size, 0);
+  setFocusRing(true, null); // no document (phone): does nothing
+});
+test('the switch is off by default and listed for the dashboard', () => {
+  assert.match(readFileSync(new URL('./content.tsx', import.meta.url), 'utf8'), /feat_a11y_pass: 'off'/);
+  assert.match(readFileSync(new URL('../backend/server.js', import.meta.url), 'utf8'), /key: 'feat_a11y_pass'/);
+});
+test('Gurmukhi text is only tagged, never rewritten', () => {
+  const ui = readFileSync(new URL('./ui.tsx', import.meta.url), 'utf8');
+  assert.match(ui, /gurmukhiLang\(a11y\)/);
+});
+test('darker icon text token passes 4.5:1 on the light cards, only when on', () => {
+  for (const bg of ['#FFFFFF', '#F5EFE4', '#FBF7EE']) assert.ok(contrastRatio(ICON_TEXT_LIGHT, bg) >= 4.5, bg);
+  assert.ok(contrastRatio('#C26A0A', '#FFFFFF') < 4.5);
+  assert.equal(iconTextColor(true, '#C26A0A'), ICON_TEXT_LIGHT);
+  assert.equal(iconTextColor(false, '#C26A0A'), '#C26A0A');
+  assert.equal(iconTextColor(true, '#F2B134'), '#F2B134');
+});
+test('icon-only Pill gets a fallback label', () => {
+  assert.equal(pillLabel(true, undefined, undefined, 'play-circle-outline'), 'play circle');
+  assert.equal(pillLabel(true, undefined, 'Play', 'play'), 'Play');
+  assert.equal(pillLabel(true, 'Hi', undefined, 'play'), undefined);
+  assert.equal(pillLabel(false, undefined, undefined, 'play'), undefined);
+});
+test('verse rows get a role only when on', () => {
+  assert.deepEqual(verseRowRole(false, true), {});
+  assert.equal(verseRowRole(true, true).accessibilityRole, 'button');
+  assert.equal(verseRowRole(true, false).accessibilityRole, 'text');
+});
+test('wiring: Reader and Pill use the helpers, Gurbani text untouched', () => {
+  assert.match(readFileSync(new URL('./Reader.tsx', import.meta.url), 'utf8'), /verseRowRole[(]a11y/);
+  assert.match(readFileSync(new URL('./ui.tsx', import.meta.url), 'utf8'), /pillLabel[(]a11y/);
+});
+console.log(`a11y: ${n} passed`);

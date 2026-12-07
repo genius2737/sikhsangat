@@ -8,6 +8,7 @@ import speechesLinks from '@/data/seed/speeches_links.json';
 import dhadiLinks from '@/data/seed/dhadi_links.json';
 import paathLinks from '@/data/seed/paath_links.json';
 import historyLinks from '@/data/seed/history_links.json';
+import amritvelaLinks from '@/data/seed/amritvela_links.json';
 import { bundled, cleanRows, type LinkRow, type ListId } from './logic';
 
 // GET /api/links/:list, asked again when the content version changes and kept on the phone for offline use. Until the
@@ -15,7 +16,7 @@ import { bundled, cleanRows, type LinkRow, type ListId } from './logic';
 // owner switched the list off on the server: the screen then shows nothing from it.
 const BUNDLED: Record<ListId, unknown[]> = {
   kirtan_links: kirtanLinks, katha_links: kathaLinks, videos_links: videosLinks, speeches_links: speechesLinks, dhadi_links: dhadiLinks,
-  paath_links: paathLinks, history_links: historyLinks,
+  paath_links: paathLinks, history_links: historyLinks, amritvela_links: amritvelaLinks,
 };
 const KEY = (list: ListId) => `sangat-saathi:links:${list}:v1`;
 export type LinksState = 'bundled' | 'saved' | 'ready' | 'off';

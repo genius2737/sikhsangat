@@ -3,7 +3,8 @@ import { Pressable, ScrollView, Text, View } from 'react-native';
 import { TextBox } from '@/keyboard/Keyboard';
 import { router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
-import { Card, ListGroup, ListItem, MIN_TOUCH, Pill, Screen, SectionTitle, fonts, radius, type, useTheme } from '@/ui';
+import { Card, ListGroup, ListItem, MIN_TOUCH, Pill, Screen, SectionTitle, fonts, radius, type, useA11yPass, useTheme } from '@/ui';
+import { decorative } from '@/a11y';
 import { API_URL, useContent } from '@/content';
 import { useListen } from '@/listen/PlayerProvider';
 import { useListenItems } from '@/listen/hooks';
@@ -21,6 +22,7 @@ const SEGMENTS: { key: ListenKind; label: string; icon: 'radio' | 'musical-notes
 
 export default function Listen() {
   const t = useTheme();
+  const a11y = useA11yPass();
   const { radio, kirtan, radioLinks, kirtanLinks } = useListenItems();
   const { on } = useContent();
   const { item: current, phase, saved, play, playList, toggle, pause, setTab } = useListen();
@@ -130,10 +132,11 @@ export default function Listen() {
               key={s.key}
               onPress={() => choose(s.key)}
               accessibilityRole="tab"
+              accessibilityLabel={a11y ? s.label : undefined}
               accessibilityState={{ selected: sel }}
               style={{ flex: 1, minHeight: MIN_TOUCH, borderRadius: radius.pill, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, backgroundColor: sel ? t.primary : 'transparent' }}
             >
-              <Ionicons name={s.icon} size={16} color={sel ? t.onPrimary : t.icon} />
+              <Ionicons name={s.icon} size={16} color={sel ? t.onPrimary : t.icon} {...decorative(a11y)} />
               <Text style={[type.label, { color: sel ? t.onPrimary : t.ink }]}>{s.label}</Text>
             </Pressable>
           );

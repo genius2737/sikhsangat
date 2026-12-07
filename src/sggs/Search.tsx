@@ -3,7 +3,7 @@ import { ActivityIndicator, Pressable, Text, View } from 'react-native';
 import { TextBox } from '@/keyboard/Keyboard';
 import { Ionicons } from '@expo/vector-icons';
 import { searchFirstLettersPage, type SearchHit } from '@/api/banidb';
-import { Button, fonts, type, useTheme } from '@/ui';
+import { Button, fonts, type, useIconText, useTheme } from '@/ui';
 import { MIN_QUERY, cleanQuery } from './ang';
 
 const DEBOUNCE_MS = 450;
@@ -19,6 +19,7 @@ type Status =
 // Each result shows the line and its Ang; tapping one calls onOpen.
 export function FirstLetterSearch({ onOpen }: { onOpen: (hit: SearchHit) => void }) {
   const t = useTheme();
+  const it = useIconText();
   const [text, setText] = useState('');
   const [status, setStatus] = useState<Status>({ kind: 'idle' });
   const [attempt, setAttempt] = useState(0);
@@ -115,7 +116,7 @@ export function FirstLetterSearch({ onOpen }: { onOpen: (hit: SearchHit) => void
 
       {status.kind === 'done' && status.page < status.pages ? (
         <View style={{ marginTop: 8 }}>
-          {status.more === 'error' ? <Text style={[type.small, { color: t.icon, marginBottom: 6 }]}>Could not load more. Check your connection.</Text> : null}
+          {status.more === 'error' ? <Text style={[type.small, { color: it, marginBottom: 6 }]}>Could not load more. Check your connection.</Text> : null}
           {status.more === 'loading' ? <ActivityIndicator color={t.icon} /> : <Button title="Show more" tone="ghost" onPress={more} />}
         </View>
       ) : null}

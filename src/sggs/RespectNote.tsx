@@ -1,6 +1,6 @@
 import React from 'react';
 import { Modal, ScrollView, Text, View } from 'react-native';
-import { Button, GText, type, useTheme } from '@/ui';
+import { Button, GText, type, useIconText, useTheme } from '@/ui';
 
 const POINTS = [
   'Gurbani is the living word of the Guru. Read it with love and a calm mind.',
@@ -12,6 +12,7 @@ const POINTS = [
 // Shown once, the first time the reader is opened.
 export function RespectNote({ visible, onClose }: { visible: boolean; onClose: () => void }) {
   const t = useTheme();
+  const it = useIconText();
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
       <View style={{ flex: 1, backgroundColor: 'rgba(12,23,24,0.55)', justifyContent: 'center', padding: 20 }}>
@@ -21,7 +22,7 @@ export function RespectNote({ visible, onClose }: { visible: boolean; onClose: (
             <Text accessibilityRole="header" style={[type.title, { color: t.ink, textAlign: 'center', marginBottom: 14 }]}>Respect while reading</Text>
             {POINTS.map((p) => (
               <View key={p} style={{ flexDirection: 'row', gap: 10, marginBottom: 10 }}>
-                <Text style={[type.body, { color: t.icon }]}>{'•'}</Text>
+                <Text style={[type.body, { color: it }]}>{'•'}</Text>
                 <Text style={[type.body, { color: t.ink, flex: 1 }]}>{p}</Text>
               </View>
             ))}

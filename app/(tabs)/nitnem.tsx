@@ -2,10 +2,12 @@ import React, { useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
-import { Card, GText, GURMUKHI_LINE, Pill, ProgressBar, Screen, type, useTheme } from '@/ui';
+import { Card, GText, GURMUKHI_LINE, Pill, ProgressBar, Screen, type, useA11yPass, useTheme } from '@/ui';
+import { decorative } from '@/a11y';
 import { NITNEM } from '@/data/nitnem';
 import { readToday, useReaderState } from '@/readerState';
 import { fraction } from '@/reader/position';
+import { useContent } from '@/content';
 import { FeedbackLink } from '@/feedback/FeedbackLink';
 
 const FILTERS = ['All', 'Morning', 'Evening', 'Night'] as const;
@@ -13,8 +15,10 @@ type Filter = (typeof FILTERS)[number];
 
 export default function Nitnem() {
   const t = useTheme();
+  const a11y = useA11yPass();
   const [filter, setFilter] = useState<Filter>('All');
   const { state: rs } = useReaderState();
+  const { on } = useContent();
   const doneCount = NITNEM.filter((b) => readToday(rs, 'bani:' + b.id)).length;
   const list = NITNEM.filter((b) => filter === 'All' || b.when === filter);
   const tint = (when: string) => (when === 'Morning' ? t.sand : when === 'Evening' ? t.mint : t.line);
@@ -22,6 +26,7 @@ export default function Nitnem() {
     <Screen>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingBottom: 16 }}>
         {FILTERS.map((f) => <Pill key={f} label={f} active={filter === f} onPress={() => setFilter(f)} />)}
+        {on('paath_audio') && on('my_nitnem') ? <Pill label="My Nitnem" icon="list" onPress={() => router.push('/paath/mynitnem')} /> : null}
       </ScrollView>
       <Text style={[type.label, { color: t.sub, marginBottom: 12 }]}>{`Read today: ${doneCount} of ${NITNEM.length}`}</Text>
       {list.map((b) => {
@@ -48,7 +53,7 @@ export default function Nitnem() {
               <Text style={[type.small, { color: t.sub }]}>{status ? `${b.when} · ${status}` : b.when}</Text>
               {pct > 0 && !done ? <View style={{ marginTop: 6 }}><ProgressBar value={pct} /></View> : null}
             </View>
-            {done ? <Ionicons name="checkmark-circle" size={22} color={t.icon} /> : <Ionicons name="chevron-forward" size={20} color={t.sub} />}
+            {done ? <Ionicons name="checkmark-circle" size={22} color={t.icon} {...decorative(a11y)} /> : <Ionicons name="chevron-forward" size={20} color={t.sub} {...decorative(a11y)} />}
           </Card>
         );
       })}

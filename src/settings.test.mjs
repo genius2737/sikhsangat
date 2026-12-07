@@ -1,6 +1,6 @@
 // Tests for cleaning saved settings and content. Run: npm run test:settings   (Node 22.18+ runs the .ts imports directly)
 import assert from 'node:assert/strict';
-import { DEFAULT_SETTINGS, MAX_FONT, MIN_FONT, clampFont, cleanNumbers, cleanSettings } from './settings.ts';
+import { DEFAULT_SETTINGS, FONT_STEP, MAX_FONT, MIN_FONT, clampFont, cleanNumbers, cleanSettings } from './settings.ts';
 import { mergeContent } from './contentMerge.ts';
 
 let passed = 0;
@@ -122,6 +122,39 @@ test('no text is set smaller than 12 px (audit M9)', () => {
 
 test('switches are whole-row SwitchRow or SwitchKnob, never a bare React Native Switch (audit M10)', () => {
   for (const [p, s] of sources) assert.ok(!/<Switch[\s>]/.test(s), p);
+});
+
+// --- Settings: more gaps (job 21, tests only) ---
+test('the font step moves the size, and the size stays inside the limits at both ends', () => {
+  assert.ok(Number.isInteger(FONT_STEP) && FONT_STEP > 0);
+  assert.equal(clampFont(MAX_FONT + FONT_STEP), MAX_FONT);
+  assert.equal(clampFont(MIN_FONT - FONT_STEP), MIN_FONT);
+  assert.equal(clampFont(DEFAULT_SETTINGS.fontSize + FONT_STEP), DEFAULT_SETTINGS.fontSize + FONT_STEP);
+  assert.equal(clampFont(Infinity), MAX_FONT);
+  assert.equal(clampFont(-Infinity), MIN_FONT);
+});
+test('the default size is inside the limits', () => {
+  assert.ok(DEFAULT_SETTINGS.fontSize >= MIN_FONT && DEFAULT_SETTINGS.fontSize <= MAX_FONT);
+});
+test('cleaning twice changes nothing', () => {
+  const once = cleanSettings({ ...DEFAULT_SETTINGS, fontSize: 9999, dark: true, reminderHour: 99 });
+  assert.deepEqual(cleanSettings(once), once);
+});
+test('an out-of-range saved font size never ends up outside the limits', () => {
+  for (const v of [9999, 1, -5]) {
+    const f = cleanSettings({ fontSize: v }).fontSize;
+    assert.ok(f >= MIN_FONT && f <= MAX_FONT, String(v));
+  }
+});
+test('unknown saved keys are dropped', () => {
+  assert.ok(!('hacked' in cleanSettings({ hacked: true })));
+});
+test('cleanNumbers keeps only finite numbers and does not change its input', () => {
+  const raw = { a: 1, b: 'x', c: NaN, d: Infinity, e: -3 };
+  const copy = { ...raw };
+  assert.deepEqual(cleanNumbers(raw), { a: 1, e: -3 });
+  assert.deepEqual(raw, copy);
+  for (const bad of [null, undefined, 'x', 5, []]) assert.deepEqual(cleanNumbers(bad), {});
 });
 
 console.log(`${passed} settings and content tests passed`);
