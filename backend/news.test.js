@@ -1,6 +1,7 @@
 // News and news alerts (backend/news.js, backend/newspush.js) with fixture feeds (scripts/samples/news), a fake model,
 // a fake Expo push service and a fake Web Push service. No real key and no internet are needed.
 // Run: node news.test.js (from backend/). Part of npm test and npm run test:news.
+const { pickPort } = require('./testport.js');
 const fs = require('fs'); const os = require('os'); const path = require('path'); const crypto = require('crypto');
 const http = require('http');
 const { spawn } = require('child_process');
@@ -306,7 +307,7 @@ async function serverTest() {
   const fp = feeds.address().port;
   const override = Object.fromEntries(N.SOURCES.map((s) => [s.id, `http://127.0.0.1:${fp}/${s.id}.xml`]));
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ss-news-srv-'));
-  const port = 5600 + Math.floor(Math.random() * 300), base = `http://localhost:${port}`;
+  const port = pickPort(5600, 300), base = `http://localhost:${port}`;
   const env = { ...process.env, PORT: port, DATA_DIR: dir, ADMIN_PASSWORD: 'testpw', NEWS_FEEDS_OVERRIDE: JSON.stringify(override), NEWS_FIRST_POLL_MS: '600000' };
   delete env.ASK_AI_KEY; delete env.EXPO_ACCESS_TOKEN; delete env.VAPID_PRIVATE_KEY;
   const srv = spawn('node', ['server.js'], { cwd: __dirname, env, stdio: ['ignore', 'pipe', 'pipe'] });

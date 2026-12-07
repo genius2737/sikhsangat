@@ -2,6 +2,7 @@
 // the others are hidden (never deleted) with twentyFourSeven false and a note; a reseed never shows a hidden station
 // again; the dashboard's filter Hidden (not 24h), its counter and its one-click Show; the app gets shown rows only.
 // Run: node backend/radio24h.test.js (npm run test:radio-24h from the repo root; also part of npm test --prefix backend).
+const { pickPort } = require('./testport.js');
 const assert = require('assert/strict');
 const fs = require('fs'); const os = require('os'); const path = require('path');
 const { spawn, spawnSync } = require('child_process');
@@ -114,7 +115,7 @@ test('admin.html: the Radio counter ("18 shown, 42 hidden"), Show on hidden rows
 // ---------- the server ----------
 async function serverTests() {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ss-radio24-srv-'));
-  const port = 5900 + Math.floor(Math.random() * 90), base = `http://localhost:${port}`;
+  const port = pickPort(5900, 90), base = `http://localhost:${port}`;
   const srv = spawn(process.execPath, ['server.js'], { cwd: __dirname, env: { ...process.env, PORT: port, DATA_DIR: dir, ADMIN_PASSWORD: 'testpw-radio24' }, stdio: ['ignore', 'pipe', 'pipe'] });
   const j = async (m, p, b, t) => {
     const r = await fetch(base + p, { method: m, headers: { 'Content-Type': 'application/json', ...(t ? { Authorization: 'Bearer ' + t } : {}) }, body: b ? JSON.stringify(b) : undefined });
