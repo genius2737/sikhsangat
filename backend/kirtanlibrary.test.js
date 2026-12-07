@@ -1,6 +1,7 @@
 // Tests for the Kirtan library by raga and by ragi (backend/kirtanlibrary.js, feat_kirtan_library): the 31 ragas and
 // their Ang ranges, how a recording gets its raga, the live-feed rule, the filters and the two endpoints.
 // Run: node kirtanlibrary.test.js (npm run test:kirtan-library from the repo root).
+const { pickPort } = require('./testport.js');
 const assert = require('assert/strict');
 const fs = require('fs'); const os = require('os'); const path = require('path');
 const { spawn } = require('child_process');
@@ -219,7 +220,7 @@ async function serverTests() {
   fs.writeFileSync(path.join(dir, 'wordsync', 'aaaaaaaaaaa1.json'), JSON.stringify({ ...sample, id: 'aaaaaaaaaaa1', grade: 'A', deployable: 'yes' }));
   fs.writeFileSync(path.join(dir, 'wordsync', 'aaaaaaaaaaa2.json'), JSON.stringify({ ...sample, id: 'aaaaaaaaaaa2', grade: 'C', deployable: 'no' }));
   fs.writeFileSync(path.join(dir, 'pothi.json'), JSON.stringify({ format: 'sangat-saathi-pothi', shabads: { 1500: { label: 'asa', source: 'G', first: 'ਆਸਾ', ang: 360, tracks: ['aaaaaaaaaaa1'], suggested: [], rejected: [], offered: [], owner: true } } }));
-  const port = 5900 + Math.floor(Math.random() * 90), base = `http://localhost:${port}`;
+  const port = pickPort(5900, 90), base = `http://localhost:${port}`;
   const srv = spawn(process.execPath, ['server.js'], { cwd: __dirname, env: { ...process.env, PORT: port, DATA_DIR: dir, ADMIN_PASSWORD: 'testpw-kl' }, stdio: ['ignore', 'pipe', 'pipe'] });
   let logs = ''; srv.stdout.on('data', (d) => logs += d); srv.stderr.on('data', (d) => logs += d);
   const j = async (m, p, b, t) => {

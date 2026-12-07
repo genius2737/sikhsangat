@@ -1,4 +1,4 @@
-// The adaptive games: every Learn Punjabi game gets harder by itself when the learner does well and easier when
+// The adaptive games: every Learn Gurmukhi / Punjabi game gets harder by itself when the learner does well and easier when
 // they struggle. A mastery score is kept for each letter, vowel sign, word and sentence (the item) and for each game
 // (the skill), from recent answers: right or not, and quick or not. Fluent items are marked mastered, the learner is
 // asked before new items come in, and mastered items come back now and then so they are not forgotten.

@@ -1,6 +1,7 @@
 // Pure helpers for the Library (SikhLive.com audio). No React, no native modules, so they run under plain Node tests.
 // The app keeps text only (title, artist, album, links) and streams each https link. A track is stored on the phone
 // only when the person taps "Save for offline".
+import { isRemovedTrack } from '../../backend/removed.js';
 import type { ListenItem } from '../listen/logic';
 
 export const MIN_SEARCH = 2;
@@ -111,6 +112,13 @@ export const toListenItem = (t: LibraryTrack, localUri?: string | null): ListenI
 export const KARAOKE_SCREEN = '/library/karaoke';
 export const karaokeDetail = (k: Karaoke) => (k === 'lines' ? 'lines light up as they are sung' : k === 'words' ? 'words light up as they are read' : '');
 export const albumLabel = (name: string) => name || 'Singles';
+// The line under an album's title: who it is by, and how many tracks once they are counted. Either part can be missing
+// (a page opened with no name must not start with a dash).
+export const albumSubtitle = (name: string, count: number | null) =>
+  [String(name || '').trim(), count === null ? '' : plural(count, 'track')].filter(Boolean).join(' - ');
+// What a screen shows while it waits for something to load: a page with nothing to ask for (no artist in the address)
+// is never "loading", or it would spin for ever.
+export const loadingFor = (path: string | null, cached: boolean): 'loading' | 'ready' => (!path || cached ? 'ready' : 'loading');
 export const plural = (n: number, one: string, many = one + 's') => `${n.toLocaleString()} ${n === 1 ? one : many}`;
 export const artistDetail = (a: LibraryArtist) => `${plural(a.count, 'track')}${a.albums > 1 ? ` - ${plural(a.albums, 'album')}` : ''}`;
 
@@ -133,7 +141,8 @@ export function parseSavedTracks(raw: string | null): SavedTrack[] {
         const karaoke: Karaoke = words ? 'words' : '';
         return t && file ? { ...t, karaoke, file, savedAt: num(s.savedAt), words, bani: words ? baniNum(s.bani) : null } : null;
       })
-      .filter((x): x is SavedTrack => !!x);
+      // A copy saved before the owner removed the recording is dropped too, so it leaves no play button behind.
+      .filter((x): x is SavedTrack => !!x && !isRemovedTrack(x.id));
   } catch {
     return [];
   }

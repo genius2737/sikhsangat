@@ -1,6 +1,7 @@
 // Even volume on the server and the PC scripts: the loudness file check, GET /api/loudness and /api/loudness/:id, the
 // ffmpeg summary parser, the target rule and the report counts. Run: node backend/loudness.test.js (part of `npm test`).
 // Starts the server on a temporary data folder; nothing touches backend/data/ or the live data folder.
+const { pickPort } = require('./testport.js');
 const { spawn } = require('child_process');
 const fs = require('fs'); const os = require('os'); const path = require('path');
 const Ld = require('./loudness');
@@ -55,7 +56,7 @@ ok(s2.missing.length === 0 && s2.failed.length === 1 && /Failed \(the run gave u
 // ---------- the server ----------
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ss-loud-'));
 fs.writeFileSync(path.join(dir, 'config.json'), JSON.stringify({ feat_library: 'on' }));
-const port = 4900 + Math.floor(Math.random() * 90);
+const port = pickPort(4900, 90);
 const base = `http://localhost:${port}`;
 const srv = spawn(process.execPath, ['server.js'], { cwd: __dirname, env: { ...process.env, PORT: port, DATA_DIR: dir, ADMIN_PASSWORD: 'testpw' }, stdio: ['ignore', 'pipe', 'pipe'] });
 let logs = ''; srv.stdout.on('data', (x) => logs += x); srv.stderr.on('data', (x) => logs += x);

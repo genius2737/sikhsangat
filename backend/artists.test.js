@@ -1,6 +1,7 @@
 // Artist and author tests: the automatic rules, the dashboard's edits, bulk paste, the public views, export and import.
 // Run: npm run test:artists (also part of `npm test --prefix backend`). Starts the server on a temporary data folder;
 // nothing touches backend/data/. Links are placeholder paths on the real host; nothing is fetched.
+const { pickPort } = require('./testport.js');
 const { spawn } = require('child_process');
 const fs = require('fs'); const os = require('os'); const path = require('path');
 const A = require('./artists');
@@ -101,7 +102,7 @@ ok(A.applyBulk({}, [{ id: id1, artist: 'A Singh' }, { id: id2, artist: 'B Singh'
 // ---------- the server ----------
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ss-artists-'));
 fs.writeFileSync(path.join(dir, 'library.json'), JSON.stringify(L.makeLibrary(TRACKS)));
-const port = 4800 + Math.floor(Math.random() * 90);
+const port = pickPort(4800, 90);
 const base = `http://localhost:${port}`;
 const srv = spawn(process.execPath, ['server.js'], { cwd: __dirname, env: { ...process.env, PORT: port, DATA_DIR: dir, ADMIN_PASSWORD: 'testpw' }, stdio: ['ignore', 'pipe', 'pipe'] });
 let logs = ''; srv.stdout.on('data', (d) => logs += d); srv.stderr.on('data', (d) => logs += d);

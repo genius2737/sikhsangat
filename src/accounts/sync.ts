@@ -10,6 +10,7 @@ import { API_URL, useContent } from '@/content';
 import type { Summary } from '../../backend/progress.js';
 import { afterSync, cleanCode, collect, endsSession, parseBase, parseSession, problem, Session, signedIn, SYNC_KEYS } from './logic';
 import { synced } from './registry';
+import { migrateLettersProgress } from '@/learn/lettersMigrate';
 import { S } from './strings';
 
 const SESSION_KEY = 'sangat-saathi:account:v1';
@@ -102,6 +103,7 @@ export function saveNow(): Promise<void> {
       if (!signedIn(session)) throw new AccountError(S.expired);
       const token = session.token;
       const read = async () => Object.fromEntries(await AsyncStorage.multiGet(SYNC_KEYS));
+      await migrateLettersProgress(AsyncStorage); // progress saved under the old key is sent too
       const before = await read();
       const sent = collect(before);
       const base = parseBase(await AsyncStorage.getItem(BASE_KEY).catch(() => null));
