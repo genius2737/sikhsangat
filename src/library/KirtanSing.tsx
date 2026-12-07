@@ -20,6 +20,8 @@ import {
   MAX_TAKE_S, SAMPLE_MS, feedbackOf, overallScore, stepVolume, timingOf, type LevelSample, type TimingResult,
 } from './singing';
 import { startAlong, stopAlong, type AlongEvent } from './alongLog';
+import { useContent } from '@/content';
+import { recognise, wordFeedback, wordScore, practiceOverall, type WordResult } from './practiceScore';
 import { canMixHarmonium, exportTake as writeExport, type ExportChoice } from './exportTake';
 
 const PLAYBACK = { playsInSilentMode: true, shouldPlayInBackground: true, interruptionMode: 'doNotMix', interruptionModeAndroid: 'doNotMix', allowsRecording: false, shouldRouteThroughEarpiece: false } as const;
@@ -42,6 +44,9 @@ export default function KirtanSing({ tm, current, now, onRecording }: { tm: Kirt
   const [problem, setProblem] = useState<string | null>(null);
   const [take, setTake] = useState<{ uri: string; from: number; to: number; result: TimingResult; at: Date; along: AlongEvent[] } | null>(null);
   const [choice, setChoice] = useState<ExportChoice>('voice');
+  // Practice score (feat_practice_score, off): word accuracy of the take, when a recogniser is plugged in.
+  const scoreOn = useContent().on('practice_score');
+  const [words, setWords] = useState<WordResult | null>(null);
   const [trackVol, setTrackVol] = useState(0.5);
   const [voiceVol, setVoiceVol] = useState(1);
   const [exported, setExported] = useState<string | null>(null);
@@ -183,7 +188,12 @@ export default function KirtanSing({ tm, current, now, onRecording }: { tm: Kirt
     if (!uri) { setProblem('Nothing was recorded. Try again.'); setPhase('idle'); return; }
     setTake({ uri, from: from.current, to, result: timingOf(tm, samples.current, from.current, to, { harmonium: along.some((e) => e.d === 1) }), at: new Date(), along });
     setChoice('voice');
+    setWords(null);
     setPhase('take');
+    if (scoreOn) {
+      const rec = await recognise({ uri, from: from.current, to, lang: 'pa' });
+      if (rec && live.current && takeToken.current === tok) setWords(wordScore(tm, rec, from.current, to));
+    }
   }
 
   const hear = async () => {
@@ -248,7 +258,7 @@ export default function KirtanSing({ tm, current, now, onRecording }: { tm: Kirt
   // What the singer sings over (brief 9): every Library kirtan recording here is the ragi's full recording with their
   // voice; one is listed as instrumental. No backing track without the voice exists, and the app separates no voices.
   const instrumental = /instrumental/i.test(`${listen.item?.title || ''} ${(listen.item as { album?: string } | null)?.album || ''}`);
-  const overall = r ? overallScore({ words: null, timing: r.score, pitch: null }) : null;
+  const overall = r ? (scoreOn ? practiceOverall(words, r, null) : overallScore({ words: null, timing: r.score, pitch: null })) : null;
   return (
     <View style={{ marginTop: 16 }}>
       <Text style={[type.label, { color: t.onNavy, marginBottom: 4 }]}>Sing and record</Text>
@@ -281,7 +291,12 @@ export default function KirtanSing({ tm, current, now, onRecording }: { tm: Kirt
         <View style={{ marginTop: 10, gap: 4 }} accessibilityLabel="Feedback on your take">
           <Text style={[type.small, { color: t.onNavy }]}>Take: {clock(take.from)} to {clock(take.to)}</Text>
           <Text style={[type.small, { color: t.onNavy }]}>Timing: {r.leak ? 'not scored: the microphone heard the track or the room' : r.score == null ? 'not scored' : `${r.score} / 100 (${r.sungLines} of ${r.totalLines} lines sung along)`}</Text>
-          <Text style={[type.small, { color: t.onNavySub }]}>Words: not checked on this device. {overall?.why}</Text>
+          {words ? (
+            <>
+              <Text style={[type.small, { color: t.onNavy }]}>Words: {words.score == null ? 'not scored' : `${words.score} / 100`}{overall?.score != null ? `. Overall: ${overall.score} / 100` : ''}</Text>
+              {wordFeedback(words).map((f) => <Text key={f} style={[type.small, { color: t.onNavy }]}>{f}</Text>)}
+            </>
+          ) : <Text style={[type.small, { color: t.onNavySub }]}>Words: not checked on this device. {overall?.why}</Text>}
           {feedbackOf(r).map((f) => <Text key={f} style={[type.small, { color: t.onNavy }]}>{f}</Text>)}
           {take && phase !== 'recording' ? (
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>

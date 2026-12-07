@@ -41,6 +41,7 @@ const ALLOWED = [
   ['src/familytree/files.ts', /createElement\('a'\)/, 'saves the person\'s own family tree file (a download made on the device)'],
   ['src/accounts/sync.ts', /createElement\('a'\)/, 'saves the person\'s own progress file (a download made on the device)'],
   ['src/library/exportTake.ts', /createElement\('a'\)/, 'saves the singer\'s own take (a download made on the device)'],
+  ['src/sharecard/share.ts', /createElement\('a'\)/, 'saves the share picture made on the device (a download, web only)'],
   ['public/news-sw.js', /clients\.openWindow\(/, 'a news alert tap opens the app\'s own viewer (a path inside the app)'],
   ['tv/app/index.html', /location\.replace\(p \+ '\/' \+ location\.search/, 'the TV page moves /tv to /tv/ on our own server (the same page, never another site)'],
 ];
@@ -154,7 +155,7 @@ ok(/isAllowedEmbed\(url\)/.test(read(path.join(ROOT, 'src/listen/OfficialEmbed.t
 // 4. No media control falls back to opening a page when something does not play.
 ok(!/Open original page/.test(code(read(path.join(ROOT, 'src/listen/NowPlaying.tsx')))), 'the player offers no page to open when a track fails');
 // 5. The website, the dashboard and /tv carry the frame allowlist as their CSP.
-ok(/installCsp\(\);/.test(read(path.join(ROOT, 'app/_layout.tsx'))) && /CSP_FRAME_SRC/.test(read(path.join(ROOT, 'src/links/csp.web.ts'))), 'the website sets the frame and media CSP at start-up');
+ok(/installCsp\(\);/.test(read(path.join(ROOT, 'app/_layout.tsx'))) && read(path.join(ROOT, 'src/links/csp.web.ts')).includes('webCsp(') && /CSP_FRAME_SRC.*CSP_MEDIA_SRC/.test(read(path.join(ROOT, 'src/links/embed.ts'))), 'the website sets the frame and media CSP at start-up');
 ok(/media\.CSP_FRAME_SRC/.test(read(path.join(ROOT, 'backend/server.js'))) && /media\.CSP_FRAME_SRC/.test(read(path.join(ROOT, 'backend/tvgate.js'))), 'the dashboard and /tv send the same frame allowlist');
 
 if (fail) process.exit(1);

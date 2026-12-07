@@ -1,6 +1,6 @@
-# Learn Punjabi: adaptive games
+# Learn Gurmukhi / Punjabi: adaptive games
 
-Every Learn Punjabi game now changes its difficulty by itself. Still behind `feat_games` (off by default). Rule-based and on the phone only: no network, no AI service, nothing sent anywhere.
+Every Learn Gurmukhi / Punjabi game now changes its difficulty by itself. Still behind `feat_games` (off by default). Rule-based and on the phone only: no network, no AI service, nothing sent anywhere.
 
 ## What the learner sees
 
@@ -19,7 +19,7 @@ Every Learn Punjabi game now changes its difficulty by itself. Still behind `fea
   - **Yes** opens the next 2 items, says which ("New for you: ਗ, ਘ") and they come up in the questions still to come.
   - **Keep practising here** is saved, and the question comes back after 10 more right answers (with "Last time you chose to keep practising here. That is fine too.").
 - **Mixed back in**: about 1 question in 5 is a mastered item, never the first question of a round. Items the coach saw missed come first, then the weakest.
-- **My progress** (Learn Punjabi home, under the games, and at the end of every game): each game's tier and score, how many items are open and mastered, the learner's last choice, and a chip for every open item with its score (a tick when mastered). Levels and course steps show their tier. "Start the scores again" clears only these scores.
+- **My progress** (Learn Gurmukhi / Punjabi home, under the games, and at the end of every game): each game's tier and score, how many items are open and mastered, the learner's last choice, and a chip for every open item with its score (a tick when mastered). Levels and course steps show their tier. "Start the scores again" clears only these scores.
 
 ## Where it applies
 

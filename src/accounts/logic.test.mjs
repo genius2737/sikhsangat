@@ -11,14 +11,14 @@ const HARMONIUM_KEY = 'sangat-saathi:harmonium:v1', RECORDINGS_KEY = 'sangat-saa
 let n = 0;
 const test = (name, fn) => { fn(); n++; console.log('ok  :', name); };
 
-test('the synced keys are the harmonium and Learn Punjabi progress keys, and never the Family Tree', () => {
+test('the synced keys are the harmonium and Learn Gurmukhi / Punjabi progress keys, and never the Family Tree', () => {
   assert.ok(SYNC_KEYS.includes('sangat-saathi:harmonium:v1') && SYNC_KEYS.includes('sangat-saathi:learn:v1') && SYNC_KEYS.includes('sangat-saathi:learn:coach:v1'));
   for (const k of NEVER_SYNCED) assert.ok(!SYNC_KEYS.includes(k), k);
   assert.ok(SYNC_KEYS.every((k) => !/familytree|recordings|reader|reminder|listen|pothi|content/.test(k)));
   // The store files name the same keys.
   const src = (f) => readFileSync(new URL(f, import.meta.url), 'utf8');
   for (const [f, k] of [['../learn/hooks.ts', 'sangat-saathi:learn:v1'], ['../learn/hooks.ts', 'sangat-saathi:learn:course:v1'], ['../learn/adaptStore.ts', 'sangat-saathi:learn:adapt:v1'],
-    ['../learn/coachStore.ts', 'sangat-saathi:learn:coach:v1'], ['../harmonium/coachUi.tsx', 'sangat-saathi:harmonium:misses:v1'], ['../gurmukhiProgress.ts', 'sangat-saathi:gurmukhi:v1'],
+    ['../learn/coachStore.ts', 'sangat-saathi:learn:coach:v1'], ['../harmonium/coachUi.tsx', 'sangat-saathi:harmonium:misses:v1'], ['../learn/lettersMigrate.ts', 'sangat-saathi:learn:letters:v1'],
     ['../harmonium/hooks.ts', 'sangat-saathi:harmonium:v1']]) assert.ok(src(f).includes(`'${k}'`), `${f} uses ${k}`);
   assert.ok(src('../familytree/hooks.ts').includes("'sangat-saathi:familytree:v1'"));
 });
@@ -63,7 +63,7 @@ test('writes: merged progress goes over what the phone has, keeping its settings
   const w = writes(raws, { harmonium: { reached: 5, passed: ['H1'], pieces: {}, steps: ['x'], days: [] }, gurmukhi: { learned: ['ੳ'], best: 4, rounds: 1 } });
   const h = JSON.parse(w[HARMONIUM_KEY]);
   assert.equal(h.reached, 5); assert.deepEqual(h.settings, { volume: 0.2 }); assert.equal(h.v, 1);
-  assert.deepEqual(JSON.parse(w['sangat-saathi:gurmukhi:v1']).learned, ['ੳ']);
+  assert.deepEqual(JSON.parse(w['sangat-saathi:learn:letters:v1']).learned, ['ੳ']);
   assert.deepEqual(Object.keys(writes({ [HARMONIUM_KEY]: w[HARMONIUM_KEY] }, { harmonium: JSON.parse(w[HARMONIUM_KEY]) })), [], 'nothing to write when nothing changed');
 });
 
