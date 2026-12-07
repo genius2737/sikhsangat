@@ -160,6 +160,11 @@ const headOf = (l) => l.head || '#main .bar';
 
       for (const l of LISTS) {
         await open(page, l);
+        // Phone: the menu is about two screens tall and sits above the page, so choosing a page must bring it up.
+        if (vp.phone && !l.via) {
+          const top = await page.evaluate(() => Math.round(document.querySelector('#main').getBoundingClientRect().top));
+          ok(top >= -2 && top < 120, `${vp.label}: ${l.name}: choosing it in the menu shows the page (its top is at y ${top})`);
+        }
         const s = await playSpot(page, scopeOf(l), vp.phone ? headOf(l) : null);
         // ADMIN_PLAY_SHOTS=<folder outside the repo>: a screenshot of each list's first screen, to look at by eye.
         if (process.env.ADMIN_PLAY_SHOTS) await page.screenshot({ path: join(process.env.ADMIN_PLAY_SHOTS, `${vp.width}-${l.k || l.nav.slice(4)}.png`) });
@@ -167,6 +172,14 @@ const headOf = (l) => l.head || '#main .bar';
         ok(s.found && s.pageWide <= vp.width, `${vp.label}: ${l.name}: the page does not scroll sideways (${s.pageWide} <= ${vp.width})`);
       }
 
+      if (vp.phone) {
+        // 360 px, the narrowest common phone: the Library page's two cards (Headings, Licence notes) were 11 px too wide.
+        await page.setViewportSize({ width: 360, height: 740 });
+        await open(page, LISTS.find((l) => l.name === 'Library tracks'));
+        const wide = await page.evaluate(() => document.documentElement.scrollWidth);
+        ok(wide <= 360, `phone 360 x 740: the Library page does not scroll sideways (${wide} <= 360)`);
+        await page.setViewportSize({ width: vp.width, height: vp.height });
+      }
       if (!vp.phone) {
         // The long radio row: Play, Preview and Edit all on screen, and still there with the Preview panel open.
         await open(page, LISTS[0]);

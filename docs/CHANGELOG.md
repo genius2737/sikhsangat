@@ -1,5 +1,13 @@
 # Changelog
 
+## Bugs found testing every screen (`fix/overnight-screen-bugs`)
+
+- Bottom tabs from 768 px wide: the label stays under the icon; the highlight used to cover it.
+- Amritvela, Watch while the channel is not live: recent videos now show (it said the video could not be shown).
+- Website on a plain http server (a preview on this PC): the server’s own recordings play (Sehaj Paath did not).
+- A screen without a title of its own says Sangat Saathi, not its file name.
+- Dashboard on a phone: choosing a page in the menu brings the page up; the Library page no longer scrolls sideways at 360 px.
+
 ## Mehnga Singh paath timing checks (`feature/mehnga-qa`)
 
 Why recordings did not pass, two opt-in decoding fixes (5 s context, opening-line match) and a listen list. Nothing
