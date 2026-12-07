@@ -155,6 +155,51 @@ export function baniFolders(items: PaathItem[]): BaniFolder[] {
 export const folderFor = (items: PaathItem[], baniId: number): BaniFolder | null => baniFolders(items).find((f) => f.baniId === baniId) ?? null;
 export const versionsText = (n: number, lang: Lang) => (lang === 'pa' ? `${n} ਰਿਕਾਰਡਿੰਗਾਂ` : lang === 'hi' ? `${n} रिकॉर्डिंग` : `${n} ${n === 1 ? 'recording' : 'recordings'}`);
 
+// ---------- my Nitnem (feat_my_nitnem) ----------
+// The person's own daily list: any bani, by any reciter, one chosen recording per entry. Kept on the phone as ids only
+// (the recording's id and bani id); names and links come from the approved list each time, so a recording that is
+// later withdrawn simply drops out of the list.
+export type MyNitnemEntry = { baniId: number; itemId: string };
+export const MY_NITNEM_MAX = 60;
+export function cleanMyNitnem(raw: unknown): MyNitnemEntry[] {
+  const seen = new Set<string>();
+  const out: MyNitnemEntry[] = [];
+  for (const r of Array.isArray(raw) ? raw : []) {
+    const baniId = Number((r as any)?.baniId); const itemId = str((r as any)?.itemId);
+    if (!Number.isInteger(baniId) || baniId <= 0 || !itemId || seen.has(itemId)) continue;
+    seen.add(itemId); out.push({ baniId, itemId });
+    if (out.length >= MY_NITNEM_MAX) break;
+  }
+  return out;
+}
+export const inMyNitnem = (list: MyNitnemEntry[], itemId: string) => list.some((e) => e.itemId === itemId);
+export const addToMyNitnem = (list: MyNitnemEntry[], item: Pick<PaathItem, 'id' | 'baniId'>): MyNitnemEntry[] =>
+  inMyNitnem(list, item.id) ? list : cleanMyNitnem([...list, { baniId: item.baniId, itemId: item.id }]);
+export const removeFromMyNitnem = (list: MyNitnemEntry[], itemId: string): MyNitnemEntry[] => list.filter((e) => e.itemId !== itemId);
+// The list as the screen shows it: one block per bani in the order the person added the bani, each with the chosen
+// reciters (grouped, same reciter spelled alike counts once). Entries whose recording is no longer approved are left out.
+export type MyNitnemBani = { baniId: number; reciters: Reciter[] };
+export function myNitnemView(list: MyNitnemEntry[], items: PaathItem[]): MyNitnemBani[] {
+  const byId = new Map(items.map((x) => [x.id, x]));
+  const out: MyNitnemBani[] = [];
+  for (const e of list) {
+    const x = byId.get(e.itemId);
+    if (!x) continue;
+    let b = out.find((o) => o.baniId === x.baniId);
+    if (!b) { b = { baniId: x.baniId, reciters: [] }; out.push(b); }
+    const name = x.artist || 'Unknown reciter';
+    const hit = b.reciters.find((r) => reciterKey(r.name) === reciterKey(name));
+    if (hit) hit.versions.push(x); else b.reciters.push({ name, versions: [x] });
+  }
+  return out;
+}
+export const MY_TEXT = {
+  add: { pa: 'ਮੇਰੇ ਨਿਤਨੇਮ ਵਿੱਚ ਜੋੜੋ', en: 'Add to my Nitnem', hi: 'मेरे नितनेम में जोड़ें' },
+  remove: { pa: 'ਮੇਰੇ ਨਿਤਨੇਮ ਵਿੱਚੋਂ ਹਟਾਓ', en: 'Remove from my Nitnem', hi: 'मेरे नितनेम से हटाएं' },
+  title: { pa: 'ਮੇਰਾ ਨਿਤਨੇਮ', en: 'My Nitnem', hi: 'मेरा नितनेम' },
+  empty: { pa: 'ਅਜੇ ਕੁਝ ਨਹੀਂ ਜੋੜਿਆ। ਕਿਸੇ ਬਾਣੀ ਦੇ ਫੋਲਡਰ ਵਿੱਚ "ਮੇਰੇ ਨਿਤਨੇਮ ਵਿੱਚ ਜੋੜੋ" ਦਬਾਓ।', en: 'Nothing added yet. Press "Add to my Nitnem" on a recording in any bani folder.', hi: 'अभी कुछ नहीं जोड़ा। किसी बाणी के फोल्डर में "मेरे नितनेम में जोड़ें" दबाएं।' },
+} as const;
+
 // A YouTube video link -> its video id (same rule as youtubeEmbed in backend/adminplay.js), else ''.
 export function youtubeId(url: string): string {
   const m = /^https:\/\/(?:www\.|m\.)?(?:youtube\.com\/(?:watch\?(?:[^#\s]*&)?v=|live\/|embed\/)|youtu\.be\/)([A-Za-z0-9_-]{11})(?:[?&#][^\s]*)?$/.exec(str(url));

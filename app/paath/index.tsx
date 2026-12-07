@@ -3,7 +3,7 @@ import { Text, View } from 'react-native';
 import { router, Stack } from 'expo-router';
 import { Card, ListGroup, ListItem, P, Pill, Screen, SectionTitle, typo, useTheme } from '@/ui';
 import { NITNEM } from '@/data/nitnem';
-import { FOLDER_NAMES, baniFolders, baniName, groupByFolder, tr, versionsText, type FolderGroup } from '@/paath/logic';
+import { FOLDER_NAMES, MY_TEXT, baniFolders, baniName, groupByFolder, tr, versionsText, type FolderGroup } from '@/paath/logic';
 import { usePaathItems, usePaathPrefs } from '@/paath/hooks';
 import { LangPicker, ListenRow } from '@/paath/components';
 import { useContent } from '@/content';
@@ -32,6 +32,7 @@ export default function PaathAudio() {
       <Stack.Screen options={{ title }} />
       <Card>
         <LangPicker lang={lang} setLang={setLang} />
+        {on('my_nitnem') ? <View style={{ marginTop: 10 }}><Pill label={MY_TEXT.title[lang]} icon="list" onPress={() => router.push('/paath/mynitnem')} /></View> : null}
         <Text style={[typo('small', tr('linksOnly', lang)), { color: t.sub, marginTop: 10 }]}>{tr('linksOnly', lang)}</Text>
       </Card>
       {!groups.length && !perBani.length ? <Card style={{ marginTop: 16 }}><Text style={[typo('body', tr('empty', lang)), { color: t.ink }]}>{tr('empty', lang)}</Text></Card> : null}
