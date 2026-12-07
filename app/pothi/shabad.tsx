@@ -10,8 +10,8 @@ import { useKeepAwake } from 'expo-keep-awake';
 import * as Clipboard from 'expo-clipboard';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Button, MIN_TOUCH, fonts, type, useIconText, useMotionOff, type IconName, type Palette } from '@/ui';
-import { scrollAnimated } from '@/a11y';
+import { Button, MIN_TOUCH, fonts, type, useA11yPass, useMotionOff, type IconName, type Palette } from '@/ui';
+import { scrollAnimated, iconTextColor } from '@/a11y';
 import { useContent } from '@/content';
 import {
   FAV_ID, SIZE_STEP, SPEEDS, SPEED_NAMES, addToList, clampSize, createList, credits, inList, lineAt, listById, newListId, pushRecent,
@@ -41,7 +41,7 @@ function Reading({ id, listId }: { id: number; listId: string }) {
   const st = usePothi();
   const p = st.prefs;
   const t = useReadingTheme(p.night);
-  const iconText = useIconText();
+  const iconText = iconTextColor(useA11yPass(), t.icon); // the pothi's theme: night reading has its own
   const [shabad, setShabad] = useState<PothiShabad | null>(null);
   const [fromPhone, setFromPhone] = useState(false);
   const [err, setErr] = useState(false);
