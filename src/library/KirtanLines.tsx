@@ -10,6 +10,7 @@ import { MIN_TOUCH, SwitchRow, fonts, type, useTheme } from '@/ui';
 import { useContent } from '@/content';
 import { useListen } from '@/listen/PlayerProvider';
 import { useKirtanLines } from './hooks';
+import { NOT_VERIFIED_LABEL } from './karaokeLabel';
 import { usePlaybackTime } from './SyncedText';
 import { KIRTAN_SIZES, NEXT_SCALE, kirtanAt, kirtanWord, lineText, stepSize } from './kirtansync';
 import { TIER_NOTE } from './wordsync';
@@ -84,7 +85,7 @@ export default function KirtanLines() {
     <View style={{ marginTop: 16, borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.12)', paddingTop: 8 }}>
       <SwitchRow
         label="Show lines"
-        detail={`The Gurbani line being sung, and the next one. Text: BaniDB. ${tm.tier === 'verified-word' ? '' : `${TIMING_NOTE} `}${TIER_NOTE[tm.tier]}`}
+        detail={`The Gurbani line being sung, and the next one. Text: BaniDB. ${tm.tier === 'verified-word' ? '' : `${TIMING_NOTE} `}${TIER_NOTE[tm.tier]}${on('karaoke_library') ? ` ${NOT_VERIFIED_LABEL}.` : ''}`}
         value={prefs.show}
         onChange={(v) => setKirtanPrefs({ show: v })}
         labelStyle={{ color: t.onNavy }}

@@ -1,5 +1,10 @@
 # Changelog
 
+## Karaoke from the Library (`feat_karaoke_library`, off by default)
+
+Open karaoke from the Library and any timed track; timing that was not checked by ear says so. This is PR #110
+again, after its revert, now with its Feature check row. Test: `npm run test:karaoke-library`.
+
 ## Learn Gurmukhi / Punjabi: one section (`feature/learn-merge`)
 
 Learn Gurmukhi and Learn Punjabi are now one section, **Learn Gurmukhi / Punjabi**: one entry on Home, More and search, with Alphabet and sounds first, then the course and levels. `/gurmukhi` redirects to `/learn/letters`. Letters progress moves to `sangat-saathi:learn:letters:v1`. `feat_games` switches the whole section; `feat_gurmukhi` alone shows only the letters. Both are still off by default. `docs/LEARN-PUNJABI.md` is now `docs/LEARN-GURMUKHI-PUNJABI.md`.

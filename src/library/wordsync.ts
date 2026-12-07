@@ -19,6 +19,7 @@ export type WordTimings = {
   id: string;
   tier: Tier;
   text: string; // which bani or shabad, as the alignment job named it
+  verified: boolean; // the file says the timing was checked by ear; absent means not verified
   lines: SyncLine[];
   starts: number[]; // start of every sung word, in order (for the search in currentWord)
   at: [number, number][]; // [line, word] of every sung word, same order
@@ -59,7 +60,7 @@ export function parseWords(raw: unknown, id: string): WordTimings | null {
     lines.push({ ang: int(l.ang), line: int(l.line), words, start: words[0].start, end: Math.max(...words.map((w) => w.end)) });
   }
   if (!starts.length) return null;
-  return { id, tier: tierOf(r.tier), text: typeof r.bani_or_shabad === 'string' ? r.bani_or_shabad : '', lines, starts, at };
+  return { id, tier: tierOf(r.tier), text: typeof r.bani_or_shabad === 'string' ? r.bani_or_shabad : '', verified: r.verified === true, lines, starts, at };
 }
 
 // The copy saved with an offline track is read as text and checked exactly like the server's answer (null if it is
