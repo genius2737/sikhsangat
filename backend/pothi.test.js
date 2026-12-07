@@ -1,5 +1,6 @@
 // Kirtan Pothi backend tests: title matching (backend/pothi.js) and the endpoints on a real server in a temp dir.
 // Run: node pothi.test.js (from backend/). Part of npm test.
+const { pickPort } = require('./testport.js');
 const { spawn } = require('child_process');
 const fs = require('fs'); const os = require('os'); const path = require('path');
 const P = require('./pothi');
@@ -40,7 +41,7 @@ ok(Object.keys(P.cleanLinks({ shabads: { 5: { tracks: ['zz'] }, x: { tracks: ['a
 
 // ---------- the endpoints ----------
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ss-pothi-'));
-const port = 4950 + Math.floor(Math.random() * 40);
+const port = pickPort(4950, 40);
 const base = `http://localhost:${port}`;
 const u = (n) => `https://sikhlive.com/audio/${n}.mp3`;
 const rows = [

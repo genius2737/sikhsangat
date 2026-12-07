@@ -6,13 +6,13 @@ import { useContent } from '@/content';
 import { AGE_GROUPS, AgeGroup, Experience } from './logic';
 import { useLook } from './hooks';
 
-// Shown instead of a Learn Punjabi screen while the feature is switched off (e.g. an old link).
+// Shown instead of a Learn Gurmukhi / Punjabi screen while the feature is switched off (e.g. an old link).
 export function GamesGate({ children }: { children: React.ReactNode }) {
   const { on } = useContent();
   if (on('games')) return <>{children}</>;
   return (
     <Screen>
-      <Card><P>Learn Punjabi is not switched on yet.</P></Card>
+      <Card><P>Learn Gurmukhi / Punjabi is not switched on yet.</P></Card>
     </Screen>
   );
 }
@@ -49,7 +49,7 @@ export function AgePicker({ value, onPick, x }: { value: AgeGroup | null; onPick
   );
 }
 
-// An on/off row for the Learn Punjabi settings.
+// An on/off row for the Learn Gurmukhi / Punjabi settings.
 export function SwitchRow({ label, detail, value, onChange, x }: { label: string; detail?: string; value: boolean; onChange: (v: boolean) => void; x: Experience }) {
   const look = useLook(x);
   const { t } = look;

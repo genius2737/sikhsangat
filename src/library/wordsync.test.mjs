@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import {
   DASAM_BANIS, HOLD_SECONDS, MATCH_LOOKAHEAD, MAX_EXTRAPOLATE, MIXED_BANIS, currentWord, estimateTime, focusLine, isSggsPlace, lineState, matchVerses, orderOnly,
-  parseSavedWords, parseWords, readerFocus, readerWord, sggsAng, verseWords, wordState,
+  parseSavedWords, parseWords, readerFocus, readerLine, readerWord, sggsAng, verseWords, wordState,
 } from './wordsync.ts';
 
 let n = 0;
@@ -277,6 +277,38 @@ test('parseSavedWords: the copy kept for offline is checked like the server answ
   assert.equal(parseSavedWords(text.slice(0, 40), 'abcdef123456'), null); // cut short
   assert.equal(parseSavedWords('', 'abcdef123456'), null);
   assert.equal(parseSavedWords('null', 'abcdef123456'), null);
+});
+
+test('tier: a file the automatic checks never saw is unverified; only the two checked tiers are believed', () => {
+  assert.equal(parseWords(file(), 'abcdef123456').tier, 'unverified');
+  assert.equal(parseWords(file({ tier: 'perfect' }), 'abcdef123456').tier, 'unverified');
+  assert.equal(parseWords(file({ tier: 'verified-word' }), 'abcdef123456').tier, 'verified-word');
+});
+
+test('line-level timings light the verse whole, never a word', () => {
+  const verses = [{ gurmukhi: 'aa bb cc dd', ang: 1, line: 1 }, { gurmukhi: 'ee ff ||1||', ang: 1, line: 2 }];
+  const line = parseWords(file({ tier: 'line-level' }), 'abcdef123456');
+  const m = matchVerses(line, verses);
+  assert.equal(readerWord(line, m, 20.2), null);
+  assert.equal(readerLine(line, m, 20.2), 1);
+  assert.equal(readerLine(line, m, 5), -1);
+  const word = parseWords(file({ tier: 'verified-word' }), 'abcdef123456');
+  assert.equal(readerLine(word, matchVerses(word, verses), 20.2), -1);
+});
+
+test('a line said again lights the same verse again', () => {
+  const tm = parseWords(file(), 'abcdef123456');
+  const m = matchVerses(tm, [{ gurmukhi: 'aa bb cc dd', ang: 1, line: 1 }, { gurmukhi: 'ee ff ||1||', ang: 1, line: 2 }]);
+  assert.equal(m.verseOf[0], 0);
+  assert.deepEqual(readerWord(parseWords(file({ sequence: [file().sequence[0], file().sequence[1], { ...file().sequence[0], words: file().sequence[0].words.map((x) => ({ ...x, start: x.start + 20, end: x.end + 20 })) }] }), 'abcdef123456'), matchVerses(parseWords(file({ sequence: [file().sequence[0], file().sequence[1], file().sequence[0]] }), 'abcdef123456'), [{ gurmukhi: 'aa bb cc dd', ang: 1, line: 1 }, { gurmukhi: 'ee ff ||1||', ang: 1, line: 2 }]), 30.2), [0, 0]);
+});
+
+test('after a seek the lit word depends only on the time, not on what was lit before', () => {
+  const tm = parseWords(file(), 'abcdef123456');
+  const times = Array.from({ length: 400 }, (_, i) => ((i * 7919) % 400) / 10);
+  const jumped = times.map((t) => JSON.stringify(currentWord(tm, t)));
+  const inOrder = new Map([...times].sort((a, b) => a - b).map((t) => [t, JSON.stringify(currentWord(tm, t))]));
+  times.forEach((t, i) => assert.equal(jumped[i], inOrder.get(t)));
 });
 
 console.log(`${n} wordsync tests passed`);

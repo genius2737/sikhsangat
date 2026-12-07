@@ -41,6 +41,8 @@ The Kirtan library list holds kirtan only. Katha, its orators and kirtan with ka
 Paath folder; History opens the existing Gurus timeline for the Gurus. No second Paath, Gurus or history folder was made.
 The tables below describe the first 727 links as found on 2026-11-26.
 
+**Amritvela Trust recordings** (`amritvela_links`, added 2 Dec 2026) is an eighth list with its own rules (single recordings, its own licence note and sites), shown on the Amritvela Trust screen. See docs/AMRITVELA.md.
+
 ## What was found, and how many links (checked 2026-11-26)
 
 **SikhNet Play** (32 links): all 31 collections on the Browse page and the **Artists Directory**

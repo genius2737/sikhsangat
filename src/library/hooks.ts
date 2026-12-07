@@ -2,12 +2,13 @@
 // albums, then tracks 50 at a time. Answers are kept in memory for this session, so going back costs no data.
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
-  MIN_SEARCH, PAGE_SIZE, appendPage, hasMore, parseAlbums, parseArtists, parseBaniTracks, parseHeadings, parseTracks, tracksQuery,
+  MIN_SEARCH, PAGE_SIZE, appendPage, hasMore, loadingFor, parseAlbums, parseArtists, parseBaniTracks, parseHeadings, parseTracks, tracksQuery,
   type LibraryAlbum, type LibraryArtist, type LibraryHeading, type LibraryTrack,
 } from './logic';
 import { parseWords, type WordTimings } from './wordsync';
 import { parseKirtanLines, type KirtanTimings } from './kirtansync';
-import { aidsFromShabad, shabadsOf, type LineAids } from './kirtanText';
+import { aidsFromPage, aidsFromShabad, shabadsOf, type LineAids } from './kirtanText';
+import { angUrl, angsAhead, wantOfAng } from './rowsLogic';
 import { fetchJson } from '@/api/banidb';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { HttpError, getJson, linesPath, wordsPath } from './api';
@@ -24,7 +25,7 @@ const cache = new Map<string, unknown>();
 // One cached GET. `path` null means "nothing to load yet".
 function useGet<T>(path: string | null, parse: (raw: unknown) => T, empty: T) {
   const [data, setData] = useState<T>(() => (path && cache.has(path) ? parse(cache.get(path)) : empty));
-  const [load, setLoad] = useState<Load>(() => (path && cache.has(path) ? 'ready' : 'loading'));
+  const [load, setLoad] = useState<Load>(() => loadingFor(path, !!path && cache.has(path)));
   const current = useRef(path);
   const reload = useCallback(async () => {
     if (!path) return;
@@ -40,7 +41,7 @@ function useGet<T>(path: string | null, parse: (raw: unknown) => T, empty: T) {
   }, [path]); // parse is a module-level function at every call site
   useEffect(() => {
     current.current = path;
-    if (path && cache.has(path)) { setData(parse(cache.get(path))); setLoad('ready'); } else { setData(empty); reload(); }
+    if (path && cache.has(path)) { setData(parse(cache.get(path))); setLoad('ready'); } else { setData(empty); setLoad(loadingFor(path, false)); reload(); }
   }, [path, reload]);
   return { data, load, reload };
 }
@@ -113,31 +114,34 @@ export const useBaniTracks = (baniId: number | null) =>
 // or hidden in the dashboard) is kept for the session and removes the saved copy; no connection is not kept, so the
 // next play asks again. Either way the player just shows no text.
 const wordsCache = new Map<string, WordTimings | null>();
-export function useWords(id: string | null): WordTimings | null {
+export const useWords = (id: string | null): WordTimings | null => useWordsState(id).tm;
+// The same, plus whether the server said there are none (a 404): true only after it answered, never while it loads.
+export function useWordsState(id: string | null): { tm: WordTimings | null; none: boolean } {
   const [tm, setTm] = useState<WordTimings | null>(() => (id && wordsCache.get(id)) || null);
+  const [none, setNone] = useState(() => !!id && wordsCache.get(id) === null);
   useEffect(() => {
-    if (!id) { setTm(null); return; }
-    if (wordsCache.has(id)) { setTm(wordsCache.get(id) ?? null); return; }
+    if (!id) { setTm(null); setNone(false); return; }
+    if (wordsCache.has(id)) { const v = wordsCache.get(id) ?? null; setTm(v); setNone(v === null); return; }
     let live = true, fresh = false;
-    setTm(null);
+    setTm(null); setNone(false);
     readSavedWords(id).then((v) => { if (live && !fresh && v) setTm(v); });
     getJson(wordsPath(id)).then(
       (raw) => {
         const v = parseWords(raw, id);
         fresh = true; wordsCache.set(id, v);
-        if (live) setTm(v);
+        if (live) { setTm(v); setNone(v === null); }
         if (v) keepWords(id, raw);
       },
       (e) => {
         if (!(e instanceof HttpError && e.status === 404)) return;
         fresh = true; wordsCache.set(id, null);
-        if (live) setTm(null);
+        if (live) { setTm(null); setNone(true); }
         dropSavedWords(id);
       },
     );
     return () => { live = false; };
   }, [id]);
-  return tm;
+  return { tm, none };
 }
 
 // Kirtan line timings for the track that is playing (null: none, which is most tracks). Kept for the session; a 404
@@ -194,4 +198,46 @@ export function useKirtanAids(tm: KirtanTimings | null, wanted: boolean): AidsSt
   // A different track (or none) never shows the last track's aids.
   if (!tm || !wanted) return NO_AIDS;
   return st;
+}
+
+// Karaoke in three languages for word-timed (paath) tracks (feat_karaoke_scripts): BaniDB's answer for the ang being
+// sung and the next ones, fetched ahead so the lines are ready before they are sung. Each ang is fetched once, kept in
+// memory and on the phone (works offline after the first time); a failed ang is retried on the next call, never
+// invented. Lines whose Gurmukhi is not exactly BaniDB's get nothing (src/library/kirtanText.ts aidsFromPage).
+type AngAids = { aids: Map<number, LineAids>; used: Set<string> };
+const angCache = new Map<string, AngAids>(); // by track and ang: which lines match depends on the track
+const angBusy = new Set<string>();
+export function useAngAids(tm: WordTimings | null, focus: number, wanted: boolean): { get: (ang: number | null, line: number | null) => LineAids | null | undefined; used: Set<string>; loading: boolean } {
+  const [, tick] = useState(0);
+  const angs = tm && wanted ? angsAhead(tm.lines, focus) : [];
+  const key = (a: number) => `${tm?.id}:${a}`;
+  const need = angs.filter((a) => !angCache.has(key(a)));
+  useEffect(() => {
+    if (!tm || !wanted) return;
+    let live = true;
+    for (const ang of angsAhead(tm.lines, focus)) {
+      const ck = key(ang);
+      if (angCache.has(ck) || angBusy.has(ck)) continue;
+      angBusy.add(ck);
+      const k = `banidb:kang:${ang}`;
+      (async () => {
+        let raw: unknown = null;
+        try { raw = await fetchJson(angUrl(ang)); AsyncStorage.setItem(k, JSON.stringify(raw)).catch(() => {}); }
+        catch { try { const c = await AsyncStorage.getItem(k); raw = c ? JSON.parse(c) : null; } catch { raw = null; } }
+        if (raw) {
+          const used = new Set<string>();
+          angCache.set(ck, { aids: aidsFromPage(raw, wantOfAng(tm.lines, ang), used), used });
+        }
+      })().finally(() => { angBusy.delete(ck); if (live) tick((n) => n + 1); });
+    }
+    return () => { live = false; };
+  }, [tm, wanted, angs.join(',')]); // eslint-disable-line react-hooks/exhaustive-deps
+  const used = new Set<string>();
+  angs.forEach((a) => angCache.get(key(a))?.used.forEach((u) => used.add(u)));
+  return {
+    // undefined: this ang is not loaded (yet); null: loaded, but BaniDB has no matching line
+    get: (ang, line) => { const c = ang != null && line != null ? angCache.get(key(ang)) : undefined; return c ? c.aids.get(line as number) ?? null : undefined; },
+    used,
+    loading: wanted && need.length > 0,
+  };
 }

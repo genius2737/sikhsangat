@@ -28,7 +28,7 @@ export type Content = {
   version: number;
   config: Config;
   gurus: any[]; sakhis: any[]; names: any[]; events: any[]; radio: any[]; kirtan: any[]; announcements: any[];
-  learn_words: any[]; learn_sentences: any[]; learn_passages: any[]; // Learn Punjabi, cleaned in src/learn/logic.ts
+  learn_words: any[]; learn_sentences: any[]; learn_passages: any[]; // Learn Gurmukhi / Punjabi, cleaned in src/learn/logic.ts
   harmonium_lessons: any[]; harmonium_exercises: any[]; harmonium_melodies: any[]; // Learn Harmonium, cleaned in src/harmonium/logic.ts
   vyakhya: any[]; sources: any[]; // Vyakhya links and their sources, cleaned in src/vyakhya/logic.ts
   bani_audio: any[]; // Paath audio: approved links to official players, cleaned in src/paath/logic.ts
@@ -41,12 +41,20 @@ export type Content = {
 const DEFAULT_CONFIG: Config = {
   appName: 'Sangat Saathi', tagline: 'Your companion on the path', accent: '#F2B134', maintenance: '',
   feat_hukamnama: 'on', feat_nitnem: 'on', feat_simran: 'on', feat_sakhis: 'on',
-  feat_sggs: 'on', feat_gurus: 'on', feat_gurdwaras: 'on', feat_names: 'on',
+  feat_sggs: 'on', feat_sehaj: 'on', feat_gurus: 'on', feat_gurdwaras: 'on', feat_names: 'on',
   // Shipped and on by default: the Kirtan library (Listen > Kirtan and More), Katha and Videos (docs/MEDIA-FOLDERS.md), and
   // the one Sikh History folder (Home and More; docs/SIKH-HISTORY.md).
   feat_kirtan_library: 'on', feat_katha: 'on', feat_videos: 'on', feat_history: 'on',
-  feat_listen: 'off', feat_calendar: 'off', feat_gurmukhi: 'off', feat_library: 'off', feat_games: 'off', feat_harmonium: 'off', feat_familytree: 'off', feat_pothi: 'off', feat_affirmations: 'off', feat_accounts: 'off', feat_voice: 'off', feat_amritvela: 'on', feat_radio: 'off', feat_vyakhya: 'off', feat_feedback: 'off', feat_sources: 'off', feat_search: 'off', feat_paath_audio: 'off', feat_keyboard: 'off', feat_a11y_pass: 'off',
+  feat_listen: 'off', feat_calendar: 'off', feat_gurmukhi: 'off', feat_library: 'off', feat_games: 'off', feat_harmonium: 'off', feat_familytree: 'off', feat_pothi: 'off', feat_affirmations: 'off', feat_accounts: 'off', feat_voice: 'off', feat_amritvela: 'on', feat_radio: 'off', feat_radio_volume: 'off', feat_admin_volume: 'off', feat_vyakhya: 'off', feat_feedback: 'off', feat_sources: 'off', feat_search: 'off', feat_paath_audio: 'off', feat_bani_folders: 'off', feat_my_nitnem: 'off', feat_keyboard: 'off', feat_three_scripts: 'off', // Gurmukhi, Roman and Devanagari lines with meanings, switchable in the reader and Nitnem
+  feat_seek10: 'off', // Back 10 s / Forward 10 s on the mini player and the reader's audio bar (the full player has them already)
+  feat_repeat_all: 'off',
+  feat_practice_score: 'off',
+  feat_harmonium_tutor_landscape: 'off',
+  feat_share_card: 'off',
+  feat_a11y_pass: 'off',
   feat_daily_hukamnama: 'off', // Today's Hukamnama with SGPC's audio link (needs the server: the record per date is made there)
+  feat_karaoke_scripts: 'off', // karaoke in three languages: Hindi words, Roman words, English and Hindi meaning under each Gurmukhi line, from BaniDB
+  feat_karaoke_library: 'off', // word by word karaoke opens from the Library and any timed track; tracks without verified timing say so
   feat_admin_search: 'off', // the dashboard's Admin search; the app itself has no use for it
   feat_audio_clean: 'off', // the dashboard's Audio clean review page (A and B); the app itself has no use for it
   feat_news: 'off', feat_news_alerts: 'off', // News headlines, and the rare AI-chosen alerts (docs/NEWS.md)

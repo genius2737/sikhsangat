@@ -177,6 +177,15 @@ export function wrongKeyHint(want: number, got: number): string {
   return `You pressed ${noteName(got)}. The next note is ${noteName(want)}, ${whereFrom(want, got)}.`;
 }
 
+// Tutor mode on the sideways screens (feat_harmonium_tutor_landscape): the one line shown above the keys.
+// `want` is the key the screen is lit on (null when nothing is lit), `got` the last key pressed (null before any).
+export function tutorLine(want: number | null, got: number | null): { say: string; ok: boolean } {
+  if (want == null) return { say: 'Press any key. Nothing is lit on this screen.', ok: true };
+  if (got == null) return { say: `Press ${noteName(want)} (${octaveWord(want)} octave), the lit key.`, ok: false };
+  if (got === want) return { say: `${noteName(want)}: right. Well done.`, ok: true };
+  return { say: wrongKeyHint(want, got), ok: false };
+}
+
 // Misses on the note being learned now set how much help comes: 1 a hint, 2 the key is lit brighter and the
 // note is played again slowly, 3 or more Show me is offered (play it slowly with the lights, then try again).
 export const SLOW_AFTER = 2, SHOW_AFTER = 3;

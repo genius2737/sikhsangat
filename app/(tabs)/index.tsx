@@ -4,6 +4,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { Button, Card, fonts, IconChip, P, ProgressBar, Row, Screen, SectionTitle, Tile, type, useTheme } from '@/ui';
 import { API_URL, useContent } from '@/content';
+import { LEARN_TITLE, learnOn } from '@/learn/section';
 import { useApp, todayKey } from '@/store';
 import { NITNEM } from '@/data/nitnem';
 import { useReaderState } from '@/readerState';
@@ -162,9 +163,8 @@ export default function Home() {
         {on('history') ? <Tile icon="library-outline" label="Sikh History" href="/history" /> : null}
         {on('calendar') ? <Tile icon="calendar" label="Calendar" href="/calendar" /> : null}
         {on('gurdwaras') ? <Tile icon="location" label="Gurdwaras" href="/gurdwaras" /> : null}
-        {on('gurmukhi') ? <Tile icon="text" label="Learn Gurmukhi" href="/gurmukhi" /> : null}
+        {learnOn(on) ? <Tile icon="text" label={LEARN_TITLE} href="/learn" /> : null}
         {on('names') ? <Tile icon="happy" label="Baby names" href="/names" /> : null}
-        {on('games') ? <Tile icon="extension-puzzle" label="Learn Punjabi" href="/learn" /> : null}
         {on('harmonium') ? <Tile icon="musical-notes" label="Learn Harmonium" href="/harmonium" /> : null}
         {on('familytree') ? <Tile icon="git-network" label="Family tree" href="/familytree" /> : null}
       </Row>

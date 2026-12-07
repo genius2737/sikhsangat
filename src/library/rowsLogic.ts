@@ -1,0 +1,104 @@
+// Karaoke in three languages (feat_karaoke_scripts, off by default): under each Gurmukhi line of a kirtan or paath
+// track, BaniDB's Hindi (Devanagari) words, Roman words, English meaning and Hindi meaning for that same line. Pure
+// (no React, no native modules), so it runs under plain Node tests (src/library/rowsLogic.test.mjs).
+//
+// Gurmukhi is always shown. Each other row has its own switch, remembered per person; the default is Gurmukhi plus the
+// English meaning. Nothing is edited or invented: a row BaniDB has no text for is marked missing, and the screen says
+// "not available" for it. The line being sung is lit in every row. Kirtan timing is per line, so the whole line is lit;
+// where the timing is word by word (paath), Roman and Devanagari light word by word, but only when their word count
+// equals the Gurmukhi line's, otherwise the whole line is lit.
+import { norm, type LineAids } from './kirtanText.ts';
+import { isSggsPlace } from './wordsync.ts';
+
+export type RowKey = 'gurmukhi' | 'devanagari' | 'roman' | 'en' | 'hi';
+export const ROW_ORDER: RowKey[] = ['gurmukhi', 'devanagari', 'roman', 'en', 'hi'];
+export const ROW_KIND: Record<RowKey, 'script' | 'meaning'> = { gurmukhi: 'script', devanagari: 'script', roman: 'script', en: 'meaning', hi: 'meaning' };
+export const ROW_LABEL: Record<RowKey, { label: string; a11y: string }> = {
+  gurmukhi: { label: 'ਗੁਰਮੁਖੀ', a11y: 'Gurmukhi, always shown' },
+  devanagari: { label: 'हिन्दी शब्द', a11y: 'Hindi words in Devanagari' },
+  roman: { label: 'Roman', a11y: 'Words in Roman letters' },
+  en: { label: 'English meaning', a11y: 'English meaning' },
+  hi: { label: 'हिन्दी अर्थ', a11y: 'Hindi meaning' },
+};
+export const NOT_AVAILABLE = 'not available';
+
+// The switches of the extra rows (Gurmukhi has none).
+export type RowPrefs = { devanagari: boolean; roman: boolean; en: boolean; hi: boolean };
+export const DEFAULT_ROW_PREFS: RowPrefs = { devanagari: false, roman: false, en: true, hi: false };
+export const TOGGLE_KEYS = ['devanagari', 'roman', 'en', 'hi'] as const;
+export type ToggleKey = (typeof TOGGLE_KEYS)[number];
+
+// Saved choices of any version (an object or its JSON text), every value checked; anything else is the default.
+export function cleanRowPrefs(raw: unknown): RowPrefs {
+  let r: any = raw;
+  if (typeof raw === 'string') { try { r = JSON.parse(raw); } catch { r = null; } }
+  if (!r || typeof r !== 'object') return { ...DEFAULT_ROW_PREFS };
+  const out = { ...DEFAULT_ROW_PREFS };
+  for (const k of TOGGLE_KEYS) if (typeof r[k] === 'boolean') out[k] = r[k];
+  return out;
+}
+export const toggleRow = (p: RowPrefs, k: ToggleKey): RowPrefs => ({ ...p, [k]: !p[k] });
+
+// One row of a line. `text` is BaniDB's text unchanged; a missing row has no text.
+export type LineRow = { key: RowKey; kind: 'script' | 'meaning'; text: string; missing: boolean };
+
+// The rows for one line, in a fixed order, for the rows that are on. `gur` is the Gurmukhi of the timing file.
+export function buildRows(gur: string, aids: LineAids | undefined, prefs: RowPrefs): LineRow[] {
+  const rows: LineRow[] = [{ key: 'gurmukhi', kind: 'script', text: gur, missing: false }];
+  for (const k of TOGGLE_KEYS) {
+    if (!prefs[k]) continue;
+    const text = aids?.[k] ?? '';
+    rows.push({ key: k, kind: ROW_KIND[k], text, missing: !text });
+  }
+  return rows;
+}
+
+export const splitWords = (s: string): string[] => norm(s).split(/\s+/).filter(Boolean);
+export const sameWordCount = (a: string, b: string) => { const n = splitWords(a).length; return n > 0 && n === splitWords(b).length; };
+
+// How to light a row. `active`: this line is the one being sung. `word`: index of the word being sung when the timing is
+// word by word (else null). A Roman or Devanagari row lights word by word only when its word count equals the Gurmukhi
+// line's; every other case lights the whole line (or nothing when the line is not the current one).
+export type Lit = { whole: boolean; word: number };
+export function litFor(row: LineRow, gur: string, active: boolean, word: number | null): Lit {
+  if (!active || row.missing) return { whole: false, word: -1 };
+  const wordByWord = word != null && word >= 0 && (row.key === 'roman' || row.key === 'devanagari') && sameWordCount(gur, row.text);
+  return wordByWord ? { whole: false, word: word as number } : { whole: true, word: -1 };
+}
+
+// ---- Ahead-of-time fetching for word-timed (paath) tracks: BaniDB's ang answers, one per ang ----
+export const AHEAD_ANGS = 2;
+// The angs to have loaded when the singer is at line `focus`: its own ang and the next AHEAD_ANGS different ones after it
+// (SGGS angs only, in the order they come in the track).
+export function angsAhead(lines: { ang: number | null; line: number | null }[], focus: number, ahead = AHEAD_ANGS): number[] {
+  const out: number[] = [];
+  for (let i = Math.max(0, focus); i < lines.length && out.length < ahead + 1; i++) {
+    const { ang, line } = lines[i];
+    if (isSggsPlace(ang, line) && !out.includes(ang as number)) out.push(ang as number);
+  }
+  return out;
+}
+// What to ask BaniDB's ang answer for: line number -> the line's Gurmukhi (the words of the timing file joined).
+export function wantOfAng(lines: { ang: number | null; line: number | null; words: { w: string }[] }[], ang: number): Map<number, string> {
+  const m = new Map<number, string>();
+  for (const l of lines) if (l.ang === ang && isSggsPlace(l.ang, l.line) && !m.has(l.line as number)) m.set(l.line as number, l.words.map((w) => w.w).join(' '));
+  return m;
+}
+export const angUrl = (ang: number) => `https://api.banidb.com/v2/angs/${ang}/G`;
+
+// The credit line for the rows that are on: the translation keys used, by BaniDB's own names.
+export function rowsCredit(used: Iterable<string>, prefs: RowPrefs): string {
+  const on = [prefs.en ? 'en' : '', prefs.hi ? 'hi' : ''].filter(Boolean);
+  const keys = [...new Set([...used].filter((k) => on.includes(k.split('.')[0])))];
+  return keys.length ? `Text and meanings: BaniDB (${keys.join(', ')})` : 'Text and meanings: BaniDB';
+}
+
+// ---- One switch for every audio screen ----
+// feat_karaoke_scripts also turns on the scripts and meanings controls of the Reader, which is where Nitnem, bani
+// folders, Sehaj Paath and Guru Granth Sahib by Ang are read and played (its own switch, feat_three_scripts, still works).
+export const scriptsViewOn = (threeScripts: boolean, karaokeScripts: boolean) => !!threeScripts || !!karaokeScripts;
+
+// Which BaniDB text view an item gets in the shared player: only Library tracks, and only when the server has timing for
+// them. Katha, speeches, dhadi, radio and other audio have no BaniDB text, so they get nothing (no toggles, no empty box).
+export type Timing = '' | 'lines' | 'words';
+export const textViewFor = (kind: string, timing: Timing): 'lines' | 'words' | null => (kind === 'library' && (timing === 'lines' || timing === 'words') ? timing : null);

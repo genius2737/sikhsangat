@@ -1,0 +1,119 @@
+// Tests for karaoke in three languages (src/library/rowsLogic.ts, feat_karaoke_scripts). Run: npm run test:karaoke-scripts
+// The sample uses placeholder words in the shape of BaniDB's live answers (field names checked against api.banidb.com).
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import * as R from './rowsLogic.ts';
+import { aidsFromPage, aidsFromShabad, aidsOfVerse } from './kirtanText.ts';
+
+const ROOT = fileURLToPath(new URL('../..', import.meta.url));
+let n = 0;
+const test = (name, fn) => { fn(); n++; console.log(`ok  : ${name}`); };
+const verse = (id, line, uni, tl = {}, tr = {}) => ({
+  verseId: id, lineNo: line, verse: { unicode: uni },
+  transliteration: { english: `roman ${id}`, hindi: `देव ${id}`, ...tl },
+  translation: { en: { bdb: `english ${id}` }, pu: { ss: { unicode: `ਪੰਜਾਬੀ ${id}` } }, hi: { ss: `हिंदी ${id}` }, ...tr },
+});
+
+test('defaults: Gurmukhi plus English meaning; each extra row has its own switch', () => {
+  assert.deepEqual(R.DEFAULT_ROW_PREFS, { devanagari: false, roman: false, en: true, hi: false });
+  const p = R.toggleRow(R.toggleRow(R.DEFAULT_ROW_PREFS, 'roman'), 'en');
+  assert.deepEqual(p, { devanagari: false, roman: true, en: false, hi: false });
+  assert.deepEqual(R.TOGGLE_KEYS, ['devanagari', 'roman', 'en', 'hi']);
+});
+
+test('saved choices are cleaned: bad data gives the defaults, good values are kept', () => {
+  assert.deepEqual(R.cleanRowPrefs(null), R.DEFAULT_ROW_PREFS);
+  assert.deepEqual(R.cleanRowPrefs('{nope'), R.DEFAULT_ROW_PREFS);
+  assert.deepEqual(R.cleanRowPrefs({ roman: 'yes', hi: true, en: false }), { devanagari: false, roman: false, en: false, hi: true });
+  assert.deepEqual(R.cleanRowPrefs(JSON.stringify({ devanagari: true })), { devanagari: true, roman: false, en: true, hi: false });
+});
+
+test('rows come in a fixed order, Gurmukhi always first; a row with no text is marked missing, never invented', () => {
+  const all = { devanagari: true, roman: true, en: true, hi: true };
+  const rows = R.buildRows('ਕਖ ਗਘ', { roman: 'kakh gagh', en: 'english' }, all);
+  assert.deepEqual(rows.map((r) => r.key), ['gurmukhi', 'devanagari', 'roman', 'en', 'hi']);
+  assert.equal(rows[0].text, 'ਕਖ ਗਘ');
+  assert.deepEqual(rows.filter((r) => r.missing).map((r) => r.key), ['devanagari', 'hi']);
+  assert.ok(rows.filter((r) => r.missing).every((r) => r.text === ''));
+  assert.deepEqual(R.buildRows('ਕਖ', undefined, R.DEFAULT_ROW_PREFS).map((r) => [r.key, r.missing]), [['gurmukhi', false], ['en', true]]);
+  assert.equal(R.NOT_AVAILABLE, 'not available');
+});
+
+test('the current line is lit in all rows; a line that is not current is lit in none', () => {
+  const rows = R.buildRows('ਕਖ ਗਘ', { devanagari: 'क ख', roman: 'kakh gagh', en: 'e', hi: 'ह' }, { devanagari: true, roman: true, en: true, hi: true });
+  for (const r of rows) assert.deepEqual(R.litFor(r, 'ਕਖ ਗਘ', true, null), { whole: true, word: -1 }, r.key);
+  for (const r of rows) assert.deepEqual(R.litFor(r, 'ਕਖ ਗਘ', false, 1), { whole: false, word: -1 }, r.key);
+});
+
+test('word by word in Roman and Devanagari only when the word count matches the Gurmukhi line', () => {
+  const gur = 'ਕਖ ਗਘ ਙਚ';
+  const rows = R.buildRows(gur, { roman: 'a b c', devanagari: 'अ ब', en: 'one two three', hi: 'x y z' }, { devanagari: true, roman: true, en: true, hi: true });
+  const by = Object.fromEntries(rows.map((r) => [r.key, r]));
+  assert.deepEqual(R.litFor(by.roman, gur, true, 1), { whole: false, word: 1 }, 'same count: word by word');
+  assert.deepEqual(R.litFor(by.devanagari, gur, true, 1), { whole: true, word: -1 }, 'different count: the whole line');
+  assert.deepEqual(R.litFor(by.en, gur, true, 1), { whole: true, word: -1 }, 'meanings light the whole line');
+  assert.deepEqual(R.litFor(by.hi, gur, true, 1), { whole: true, word: -1 });
+  assert.deepEqual(R.litFor(by.roman, gur, true, null), { whole: true, word: -1 }, 'kirtan timing is per line: the whole line');
+  assert.equal(R.sameWordCount('a  b', 'x y'), true);
+  assert.equal(R.sameWordCount('', ''), false);
+});
+
+test('a missing row is never lit', () => {
+  const [, en] = R.buildRows('ਕਖ', undefined, R.DEFAULT_ROW_PREFS);
+  assert.deepEqual(R.litFor(en, 'ਕਖ', true, null), { whole: false, word: -1 });
+});
+
+test('BaniDB field names: transliteration.english/.hindi, translation.en/pu/hi; text kept exactly', () => {
+  const v = verse(1, 1, 'ੴ ਸਤਿ ਨਾਮੁ', { hindi: 'ੴ सति नामु' });
+  const a = aidsOfVerse(v);
+  assert.equal(a.roman, 'roman 1');
+  assert.equal(a.devanagari, 'ੴ सति नामु', 'Devanagari line with the ੴ sign is BaniDB\'s Devanagari, kept exactly');
+  assert.equal(a.en, 'english 1');
+  assert.equal(a.hi, 'हिंदी 1');
+  assert.equal(aidsOfVerse(verse(2, 2, 'ਕਖ', { hindi: 'ਕਖ ਗਘ' })).devanagari, undefined, 'a Gurmukhi "Hindi" line is not Devanagari');
+});
+
+test('ang answers (word-timed paath): aids only for lines whose Gurmukhi matches exactly, by line number', () => {
+  const page = { page: [verse(1, 1, 'ਕਖ ਗਘ ॥'), verse(2, 2, 'ਚਛ ਜਝ ॥'), verse(3, 3, 'ਟਠ ਡਢ ॥')] };
+  const used = new Set();
+  const m = aidsFromPage(page, new Map([[1, 'ਕਖ ਗਘ ॥'], [2, 'ਹੋਰ ਲਾਈਨ ॥'], [3, 'ਟਠ  ਡਢ ॥']]), used);
+  assert.equal(m.get(1).en, 'english 1');
+  assert.equal(m.has(2), false, 'different text: nothing from it');
+  assert.ok(m.has(3), 'spacing does not matter');
+  assert.ok(used.has('en.bdb'));
+  assert.equal(aidsFromPage(null, new Map([[1, 'x']])).size, 0);
+  assert.equal(aidsFromShabad({ verses: [verse(7, 1, 'ਕਖ')] }, new Map([[7, 'ਕਖ']])).get(7).roman, 'roman 7');
+});
+
+test('ahead-of-time fetch: the current ang and the next ones, SGGS only, once each', () => {
+  const lines = [[5, 1], [5, 2], [6, 1], [6, 2], [7, 1], [8, 1], [9, 1]].map(([ang, line]) => ({ ang, line, words: [{ w: 'ਕਖ' }] }));
+  assert.deepEqual(R.angsAhead(lines, 0), [5, 6, 7]);
+  assert.deepEqual(R.angsAhead(lines, 3), [6, 7, 8]);
+  assert.deepEqual(R.angsAhead(lines, 6), [9]);
+  assert.deepEqual(R.angsAhead([{ ang: 5000, line: 40000 }, { ang: null, line: null }], 0), [], 'not an SGGS place: nothing to ask');
+  assert.deepEqual([...R.wantOfAng(lines, 5)], [[1, 'ਕਖ'], [2, 'ਕਖ']]);
+  assert.equal(R.angUrl(12), 'https://api.banidb.com/v2/angs/12/G');
+});
+
+test('the credit names BaniDB and the meaning keys used by the rows that are on', () => {
+  assert.equal(R.rowsCredit(new Set(['en.bdb', 'hi.ss', 'pa.ss']), R.DEFAULT_ROW_PREFS), 'Text and meanings: BaniDB (en.bdb)');
+  assert.equal(R.rowsCredit([], { devanagari: true, roman: false, en: false, hi: false }), 'Text and meanings: BaniDB');
+});
+
+test('wiring: behind feat_karaoke_scripts (default off), remembered per person, kirtan keeps its not verified label, no playback changes', () => {
+  const content = readFileSync(join(ROOT, 'src/content.tsx'), 'utf8');
+  assert.match(content, /feat_karaoke_scripts: 'off'/);
+  assert.match(readFileSync(join(ROOT, 'backend/server.js'), 'utf8'), /key: 'feat_karaoke_scripts'/);
+  for (const f of ['KirtanLines', 'SyncedText']) {
+    const ui = readFileSync(join(ROOT, `src/library/${f}.tsx`), 'utf8');
+    assert.match(ui, /on\('karaoke_scripts'\)/, f);
+    assert.match(ui, /setRowPrefs/, f);
+    assert.doesNotMatch(ui, /seekTo|seekBy|\.play\(|toggle\(/, f);
+  }
+  assert.match(readFileSync(join(ROOT, 'src/library/KirtanLines.tsx'), 'utf8'), /NOT_VERIFIED_LABEL/);
+  assert.match(readFileSync(join(ROOT, 'src/library/kirtanPrefs.ts'), 'utf8'), /sangat\.karaokeRows\.v1/);
+});
+
+console.log(`\n${n} karaoke scripts tests passed`);
