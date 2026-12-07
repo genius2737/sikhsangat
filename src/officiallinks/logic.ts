@@ -38,6 +38,7 @@ export const TEXT = {
   kathaIntro: 'Katha, every orator (katha vaachak) and kirtan with katha from SikhNet Play and SikhLive.com. Each name shows the source’s own page inside the app.',
   kathaOff: 'Katha is not switched on in this version of the app.',
   videosTitle: 'Videos',
+  videosIntroWeb: 'Videos from SikhLive.com: the Golden Temple, katha video series and Sikh song videos. A video with an official player plays here. The other official pages cannot be shown inside a website, so they are not listed here; the phone app shows them inside the app.',
   videosIntro: 'Videos from SikhLive.com: the Golden Temple, katha video series and Sikh song videos. A video with an official player plays here; any other name shows the official page inside the app.',
   videosOff: 'Videos is not switched on in this version of the app.',
   speechesTitle: 'Speeches',
@@ -121,6 +122,9 @@ export const FIRST_ROWS = 8;
 // that player inside the app; anything else is a page, not something we can play: it is read in the app's own page
 // viewer and never called Play (owner's choice, 2 Dec 2026). The dashboard lists those rows under Cannot play inside.
 export const tapAction = (r: LinkRow): 'play' | 'embed' | 'open' => (r.stream && isHttps(r.stream) ? 'play' : resolveMedia(r.url).kind === 'official-embed' ? 'embed' : 'open');
+// The Videos page's opening words: the website cannot show pages that forbid it (they are hidden there), so it must not
+// say they open inside the app.
+export const videosIntroFor = (os: string) => (os === 'web' ? TEXT.videosIntroWeb : TEXT.videosIntro);
 export const buttonText = (r: LinkRow) => (tapAction(r) === 'open' ? TEXT.opens : TEXT.plays);
 export const detailOf = (r: LinkRow) => [r.year || '', r.event || '', r.duration || '', r.group && r.group !== r.section ? r.group : '', r.site].filter(Boolean).join(' · ');
 

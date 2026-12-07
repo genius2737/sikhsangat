@@ -1,5 +1,12 @@
 # Changelog
 
+## Four small fixes (`fix/polish-small-bugs`)
+
+- Artist page opened with no artist in the address: says "Nothing here right now" instead of spinning for ever.
+- Album page with no name: the line under the title is "190 tracks", not " - 190 tracks".
+- Wide website windows: pages sit in a centred column (960 px at most); phones are unchanged.
+- Videos page on the website: no longer says other pages open inside the app (they are hidden there); the phone app text is unchanged.
+
 ## Bugs found testing every screen (`fix/overnight-screen-bugs`)
 
 - Bottom tabs from 768 px wide: the label stays under the icon; the highlight used to cover it.
