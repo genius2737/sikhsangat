@@ -14,12 +14,16 @@ TMP = Path(tempfile.mkdtemp(prefix='timing-sehaj-'))
 os.environ['TIMING_HOME'] = str(TMP / 'home')
 os.environ['TIMING_SEHAJ_AUDIO'] = str(TMP / 'audio')
 
+import numpy as np  # noqa: E402
+
+import align  # noqa: E402
 import gate  # noqa: E402
 import qa  # noqa: E402
 import sehaj  # noqa: E402
 import texts  # noqa: E402
+import track  # noqa: E402
 from classify import classify  # noqa: E402
-from common import STATUS, WORK, write_json  # noqa: E402
+from common import STATUS, WORK, is_marker, mms_tokens, write_json  # noqa: E402
 
 
 class Tracks(unittest.TestCase):
@@ -68,6 +72,53 @@ class Text(unittest.TestCase):
                 texts.ang_range(9, 9)
         finally:
             texts.get = real
+
+
+class HeadingsAsRead(unittest.TestCase):
+    """He reads the number after Mahalla / Ghar as an ordinal word, and the abbreviation as the whole word."""
+
+    LINES = [dict(words=['ਸਿਰੀਰਾਗੁ', 'ਮਹਲਾ', '੩', 'ਘਰੁ', '੧', '॥']), dict(words=['ਮਃ', '੫', '॥']), dict(words=['ਨਾਮੁ', '੧', '॥'])]
+
+    def test_what_the_aligner_listens_for(self):
+        said = [ln['say'] for ln in sehaj.as_read(self.LINES)]
+        self.assertEqual(said[0][1], ['ਮਹਲਾ', 'ਤੀਜਾ'])
+        self.assertEqual(said[0][3], ['ਘਰੁ', 'ਪਹਿਲਾ'])
+        self.assertEqual(said[1][0], ['ਮਹਲਾ', 'ਪੰਜਵਾ'])
+        self.assertEqual(said[2], [['ਨਾਮੁ'], ['੧'], ['॥']])  # a verse number is not touched
+
+    def test_the_text_is_not_changed_and_numbers_stay_silent(self):
+        lines = sehaj.as_read(self.LINES)
+        self.assertEqual([ln['words'] for ln in lines], [ln['words'] for ln in self.LINES])
+        units = align.build_units(lines, mms_tokens, is_marker)
+        self.assertEqual(sorted(set(units[0]['own'])), [0, 1, 3])  # the same words are placed as before
+        self.assertEqual(units[0]['toks'][units[0]['own'].index(1):][:len(mms_tokens('ਮਹਲਾ') + mms_tokens('ਤੀਜਾ'))],
+                         mms_tokens('ਮਹਲਾ') + mms_tokens('ਤੀਜਾ'))
+        self.assertEqual(units[2]['toks'], mms_tokens('ਨਾਮੁ'))
+
+
+class OpeningLine(unittest.TestCase):
+    """A recording that shares its first Ang may start part way down it: find the line from what is heard at first."""
+    LINES = [dict(words=w.split()) for w in ('ਸੋਰਠਿ ਮਹਲਾ ੫ ॥', 'ਗੁਰ ਪੂਰੈ ਕੀਤੀ ਪੂਰੀ ॥', 'ਪ੍ਰਭੁ ਰਵਿ ਰਹਿਆ ਭਰਪੂਰੀ ॥', 'ਸੋਰਠਿ ਮਹਲਾ ੫ ॥',
+                                             'ਦੁਖ ਭੰਜਨ ਤੇਰਾ ਨਾਮੁ ਜੀ ॥', 'ਆਠ ਪਹਰ ਆਰਾਧੀਐ ਪੂਰਨ ਸਤਿਗੁਰ ਗਿਆਨੁ ॥')]
+
+    def heard(self, lines):
+        """Letter scores that spell these lines, each letter two frames and a blank."""
+        ids = [t for i in lines for w in self.LINES[i]['words'] if not is_marker(w) for t in mms_tokens(w)]
+        em = np.full((len(ids) * 3 + 100, 32), -12.0, np.float32)
+        em[:, 0] = -0.01
+        for k, t in enumerate(ids):
+            em[3 * k:3 * k + 2, t] = -0.01
+            em[3 * k:3 * k + 2, 0] = -12.0
+        return em
+
+    def test_it_starts_at_the_later_heading_that_is_followed_by_what_is_heard(self):
+        self.assertEqual(track.opening_line(self.heard([3, 4, 5]), self.LINES, 6), 3)
+
+    def test_from_the_top_when_that_is_what_is_heard(self):
+        self.assertEqual(track.opening_line(self.heard([0, 1, 2, 3]), self.LINES, 6), 0)
+
+    def test_silence_starts_at_the_top(self):
+        self.assertEqual(track.opening_line(self.heard([]), self.LINES, 6), 0)
 
 
 class Boundaries(unittest.TestCase):

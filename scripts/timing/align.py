@@ -30,9 +30,10 @@ def build_units(lines, tokenize, silent=lambda w: False):
         for wi, w in enumerate(ln['words']):
             if silent(w):
                 continue
-            for t in tokenize(w):
-                toks.append(t)
-                own.append(wi)
+            for part in ln['say'][wi] if 'say' in ln else (w,):  # 'say': what is read where it differs from what is written
+                for t in tokenize(part):
+                    toks.append(t)
+                    own.append(wi)
         if toks:
             units.append(dict(line=li, toks=toks, own=own, shabad=ln.get('shabad') or 0, refrain=bool(ln.get('refrain'))))
     return units

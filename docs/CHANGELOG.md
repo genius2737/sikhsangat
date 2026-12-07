@@ -1,5 +1,10 @@
 # Changelog
 
+## Mehnga Singh paath timing checks (`feature/mehnga-qa`)
+
+Why recordings did not pass, two opt-in decoding fixes (5 s context, opening-line match) and a listen list. Nothing
+published; tolerances unchanged. docs/MEHNGA-QA.md.
+
 ## Word timing, second attempt (`feature/kirtan-timing-v2`)
 
 No kirtan method passed and no full run was started. Added: a correction mode on the review pages, a 30-clip listening
