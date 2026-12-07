@@ -81,7 +81,7 @@
     "test:admin-preview": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON backend/adminpreview.test.js",
     "preview:affirmations": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON backend/scripts/make-preview-affirmations.js",
     "test:feedback": "node backend/feedback.test.js && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/feedback/logic.test.mjs",
-    "test:tv": "node backend/tvsync.test.js && node backend/tvgate.test.js && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON tv/tests/logic.test.mjs && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON tv/tests/phone.test.mjs && node tv/tests/browser.test.mjs && node tv/tests/gate.test.mjs",
+    "test:tv": "node backend/tvsync.test.js && node backend/tvgate.test.js && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON tv/tests/logic.test.mjs && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON tv/tests/phone.test.mjs && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON tv/tests/remote.test.mjs && node tv/tests/browser.test.mjs && node tv/tests/gate.test.mjs",
     "test:tv-android": "node tv-android/tests/bridge.test.mjs",
     "test:tv-soak": "node tv/tests/soak.test.mjs",
     "test:search": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/search/logic.test.mjs",
