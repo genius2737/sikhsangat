@@ -10,6 +10,8 @@ import {
   type ListenItem, type ListenKind, type Phase, type Saved,
 } from './logic';
 import { reportFailure } from './report';
+import type { BoostState } from './boost';
+import { applyBoost, primeBoost, boostAvailable } from './boostAudio';
 import { DEFAULT_VOLUME, VOLUME_KEY, effectiveGain, parseVolume, setLevel, trackGain as gainFor, volumeSupportOf, type VolumeSetting, type VolumeSupport } from './volume';
 import { API_URL, useContent } from '@/content';
 import {
@@ -67,6 +69,10 @@ type Listen = {
   evenVolume: boolean; // the Even volume switch (request B), on by default
   setEvenVolume: (on: boolean) => void;
   trackGain: number; // the even-volume gain applied to the current recording, 1 when off or not measured
+  boost: boolean; // the Louder switch (src/listen/boost.ts), off by default
+  setBoost: (on: boolean) => void;
+  boostAvailable: boolean; // the website on a computer or Android; not the phone app or iPhone / iPad
+  boostState: BoostState; // 'blocked': on, but this recording cannot be boosted
   // What is known about the current recording's loudness: measured (with its numbers), not measured, still asking, or
   // not a recording that can be measured (radio, a station, a non-Library list).
   loudness: { state: 'measured'; lufs: number; target: number } | { state: 'not-measured' | 'asking' | 'unavailable' | 'n/a' };
@@ -107,7 +113,7 @@ export function ListenProvider({ children }: { children: React.ReactNode }) {
   const collectionRef = useRef<Collection>('other');
   const [modes, setModes] = useState<EndModes>(DEFAULT_END);
   const modesRef = useRef<EndModes>(DEFAULT_END);
-  const repeatAll = useContent().on('feat_repeat_all');
+  const repeatAll = useContent().on('repeat_all'); // on() adds the feat_ prefix itself
   const allowAllRef = useRef(false);
   allowAllRef.current = repeatAll;
   const loadedModes = useRef(false);
@@ -543,6 +549,9 @@ export function ListenProvider({ children }: { children: React.ReactNode }) {
   const setAppVolume = useCallback((v: number) => saveVol((c) => ({ ...c, level: setLevel(v), muted: false })), [saveVol]);
   const setMuted = useCallback((m: boolean) => saveVol((c) => ({ ...c, muted: m })), [saveVol]);
   const setEvenVolume = useCallback((on: boolean) => saveVol((c) => ({ ...c, even: on })), [saveVol]);
+  // primeBoost runs inside the press, which is when a browser lets an audio engine start.
+  const setBoost = useCallback((on: boolean) => { if (on) primeBoost(); saveVol((c) => ({ ...c, boost: on })); }, [saveVol]);
+  const [boostState, setBoostState] = useState<BoostState>('off');
   const volumeSupport = useMemo<VolumeSupport>(() => volumeSupportOf({
     os: Platform.OS,
     userAgent: typeof navigator !== 'undefined' ? navigator.userAgent : '',
@@ -609,6 +618,13 @@ export function ListenProvider({ children }: { children: React.ReactNode }) {
     try { player.volume = gain; } catch {}
     try { player.muted = mutedNow; } catch {}
   }, [item, attempt, player, gain, mutedNow]);
+  // Louder, after the level above: nothing at all happens to the player until the switch has been turned on.
+  const canBoost = boostAvailable(volumeSupport);
+  useEffect(() => {
+    let live = true;
+    applyBoost(player, canBoost && vol.boost && !!item).then((s) => { if (live) setBoostState(s); });
+    return () => { live = false; };
+  }, [item, attempt, player, vol.boost, canBoost]);
   // When the silent hold ends near the start, go back to the very start, so the opening words heard while silent are
   // not lost (review of 8181f90).
   const wasHolding = useRef<string | null>(null);
@@ -641,7 +657,8 @@ export function ListenProvider({ children }: { children: React.ReactNode }) {
     seekTo, hasNext, hasPrev, queue, collection, endMode, repeatAll, setEndMode, note, playList, playAt, next, prev,
     volume, setVolume, playFrom,
     appVolume: vol.level, muted: vol.muted, setAppVolume, setMuted, volumeSupport, evenVolume: vol.even, setEvenVolume, trackGain, loudness,
-  }), [vol, setAppVolume, setMuted, volumeSupport, setEvenVolume, trackGain, loudness.state, measured, item, phase, error, stalled, status?.currentTime, status?.duration, sleepEndsAt, sleepMinutes, sleptAt, saved, play, toggle, pause, stop, retry, seekBy, setSleep, setTab, seekTo, hasNext, hasPrev, queue, collection, endMode, repeatAll, setEndMode, note, playList, playAt, next, prev, volume, setVolume, playFrom, retrying]);
+    boost: vol.boost, setBoost, boostAvailable: canBoost, boostState,
+  }), [vol, setAppVolume, setMuted, volumeSupport, setEvenVolume, trackGain, setBoost, canBoost, boostState, loudness.state, measured, item, phase, error, stalled, status?.currentTime, status?.duration, sleepEndsAt, sleepMinutes, sleptAt, saved, play, toggle, pause, stop, retry, seekBy, setSleep, setTab, seekTo, hasNext, hasPrev, queue, collection, endMode, repeatAll, setEndMode, note, playList, playAt, next, prev, volume, setVolume, playFrom, retrying]);
 
   return <C.Provider value={value}>{children}</C.Provider>;
 }

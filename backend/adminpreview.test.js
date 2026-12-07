@@ -4,6 +4,7 @@
 // and the admin-only endpoint GET /api/admin/preview/affirmations. Nothing is downloaded, stored or proxied.
 // Run: npm run test:admin-preview (also part of `npm test --prefix backend`). Needs Node 22.18+ (imports the app's .ts).
 // Starts the server on a temporary data folder; nothing touches backend/data/.
+const { pickPort } = require('./testport.js');
 const { spawn } = require('child_process');
 const fs = require('fs'); const os = require('os'); const path = require('path');
 const { pathToFileURL } = require('url');
@@ -179,7 +180,7 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
   // ---------- the server ----------
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ss-preview-'));
-  const port = 5300 + Math.floor(Math.random() * 300), base = `http://localhost:${port}`;
+  const port = pickPort(5300, 300), base = `http://localhost:${port}`;
   const srv = spawn('node', ['server.js'], { cwd: __dirname, env: { ...process.env, PORT: port, DATA_DIR: dir, ADMIN_PASSWORD: 'testpw' }, stdio: ['ignore', 'pipe', 'pipe'] });
   let logs = ''; srv.stdout.on('data', (d) => logs += d); srv.stderr.on('data', (d) => logs += d);
   try {

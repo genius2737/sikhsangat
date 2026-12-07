@@ -13,7 +13,7 @@ import {
   recordPiece, toExercises, toLessons, toMelodies, MAX_RECORDINGS,
 } from './logic';
 
-// ---------- saved progress: on this device (copied online only when signed in to Save my progress online; the learner's age group is Learn Punjabi's) ----------
+// ---------- saved progress: on this device (copied online only when signed in to Save my progress online; the learner's age group is Learn Gurmukhi / Punjabi's) ----------
 export const HARMONIUM_KEY = 'sangat-saathi:harmonium:v1';
 export const RECORDINGS_KEY = 'sangat-saathi:harmonium:recordings:v1';
 
@@ -77,7 +77,7 @@ export function useHarmoniumData() {
   }, [content.harmonium_lessons, content.harmonium_exercises, content.harmonium_melodies]);
 }
 
-// ---------- how it feels for this learner (Learn Punjabi's age group and switches) ----------
+// ---------- how it feels for this learner (Learn Gurmukhi / Punjabi's age group and switches) ----------
 export function useFeel() {
   const x = useExperience();
   return useMemo(() => ({ x, f: feel(x) }), [x]);

@@ -15,6 +15,7 @@ import SeekBar from './SeekBar';
 import { VolumeButton, VolumePanel } from './VolumeControl';
 import SyncedText from '@/library/SyncedText';
 import KirtanLines from '@/library/KirtanLines';
+import OpenKaraoke from '@/library/OpenKaraoke';
 import { PLAY_TEXT, SLEEP_MINUTES, formatRemaining, friendlyError, isRecording, phaseLabel, subtitle } from './logic';
 import { openLink } from '@/links/open';
 
@@ -92,7 +93,7 @@ export default function NowPlaying() {
     <Card tone="navy" style={{ marginBottom: 20 }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
         <Ionicons name={kirtan ? 'musical-notes' : 'radio'} size={16} color={t.accent} />
-        <Text style={[type.overline, { color: t.onNavySub, flex: 1 }]}>{item.kind === 'library' ? 'LIBRARY' : item.kind === 'vyakhya' ? 'VYAKHYA' : kirtan ? 'KIRTAN' : 'LIVE RADIO'}</Text>
+        <Text style={[type.overline, { color: t.onNavySub, flex: 1 }]}>{item.kind === 'library' ? 'LIBRARY' : item.kind === 'vyakhya' ? 'VYAKHYA' : item.kind === 'sehaj' ? 'SEHAJ PAATH' : kirtan ? 'KIRTAN' : 'LIVE RADIO'}</Text>
         <VolumeButton open={showVolume} onPress={() => setShowVolume(!showVolume)} />
         <Pressable onPress={stop} accessibilityRole="button" accessibilityLabel="Stop and close player" hitSlop={8} style={{ minWidth: MIN_TOUCH, minHeight: MIN_TOUCH, alignItems: 'flex-end', justifyContent: 'center' }}>
           <Ionicons name="close" size={22} color={t.onNavySub} />
@@ -173,7 +174,7 @@ export default function NowPlaying() {
       {phase === 'error' || stalled ? <Button title="Try again" tone="ghost" icon="refresh" onPress={retry} style={{ marginTop: 16 }} /> : null}
       {phase === 'error' && queued && hasNext ? <Button title="Play next track" tone="ghost" icon="play-skip-forward" onPress={next} style={{ marginTop: 8 }} /> : null}
       {/* No page link when something fails: a source that does not play here is never opened instead (owner v5, part 1.4). */}
-      {(item.kind === 'library' || item.kind === 'vyakhya') && item.credit ? <Text style={[type.small, { color: t.onNavySub, marginTop: 12 }]}>{item.credit}</Text> : null}
+      {(item.kind === 'library' || item.kind === 'vyakhya' || item.kind === 'sehaj') && item.credit ? <Text style={[type.small, { color: t.onNavySub, marginTop: 12 }]}>{item.credit}</Text> : null}
       {station ? (
         // An official station stream: the credit, and the station's own site (always offered, small, beside the credit).
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 12 }}>
@@ -185,8 +186,9 @@ export default function NowPlaying() {
           </Pressable>
         </View>
       ) : null}
-      {item.kind === 'library' ? <SyncedText /> : null}
+      {item.kind === 'library' || item.kind === 'sehaj' ? <SyncedText /> : null}
       {item.kind === 'library' ? <KirtanLines /> : null}
+      {item.kind === 'library' ? <OpenKaraoke /> : null}
 
       {kirtan ? (
         <View style={{ marginTop: 18, borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.12)', paddingTop: 14 }}>

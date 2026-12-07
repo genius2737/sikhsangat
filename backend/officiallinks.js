@@ -1,4 +1,4 @@
-// Official links (SikhNet Play and SikhLive.com): seven dashboard lists of deep links to the sources' own pages, with
+// Official links: eight dashboard lists of deep links to the sources' own pages, with
 // credit, one per folder of the app. See docs/OFFICIAL-LINKS.md and docs/MEDIA-FOLDERS.md.
 //
 //   kirtan_links    Kirtan library: kirtan only, every ragi and jatha as a browse entry   (feat_sources)
@@ -8,6 +8,11 @@
 //   dhadi_links     Dhadi Vaar and SikhSong: one folder, two sections                      (feat_dhadi)
 //   paath_links     Paath: the remaining paath pages, in the existing Paath folder         (feat_sources)
 //   history_links   History: the History folder, built on the existing Gurus history       (feat_history)
+//   amritvela_links Amritvela Trust: recordings of Bhai Gurpreet Singh on the Amritvela screen (feat_amritvela)
+//
+// amritvela_links (owner, 2 Dec 2026; docs/AMRITVELA.md) also keeps each recording's date or event and duration, its
+// licence note is "Permission pending from Amritvela Trust", and two rows are the same only when the link matches, or
+// the name and the duration both match.
 //
 // The earlier media_links list (Videos, Speeches, Dhadi Vaar and SikhSong together) was split into videos_links,
 // speeches_links and dhadi_links: MOVED says where each of its sections went, and backend/linksmove.js moves the rows a
@@ -34,7 +39,7 @@ const HISTORY_SECTIONS = ['The 10 Guru Sahib', 'Gurus family and early Sikhs', '
 // that publishes it was checked: its check then reads "Listed on the live <menu> (HTTP 2xx, date)...".
 const LIVE_CHECK = /^(HTTP [23]\d\d\b|Listed on the live .+ \(HTTP [23]\d\d\b)/;
 
-// The seven lists, one per folder, in the order the dashboard shows them. sections: the tabs the app groups rows by.
+// The lists, one per folder, in the order the dashboard shows them. sections: the tabs the app groups rows by.
 const LISTS = {
   kirtan_links: { label: 'Kirtan library: official links', flag: 'feat_sources', sections: ['Listen', 'Simran', 'Browse by artist'],
     where: 'Kirtan library (More > Kirtan library), under Official collections' },
@@ -49,6 +54,10 @@ const LISTS = {
   paath_links: { label: 'Paath: official links', flag: 'feat_sources', sections: ['Paath'], where: 'Paath (More > Paath audio), under Official paath pages' },
   history_links: { label: 'Sikh History: official links', flag: 'feat_history', where: 'Sikh History (Home > Sikh History, More > Sikh History)',
     sections: HISTORY_SECTIONS },
+  amritvela_links: { label: 'Amritvela Trust: links', flag: 'feat_amritvela', sections: ['SikhNet', 'Apple Music', 'YouTube', 'SoundCloud', 'Other sites'],
+    where: 'Amritvela Trust (More > Amritvela Trust), under Recordings',
+    license: 'Permission pending from Amritvela Trust', recordings: true,
+    sites: ['SikhNet', 'Apple Music', 'YouTube', 'SoundCloud', 'Spotify', 'JioSaavn', 'Deezer', 'Amazon Music', 'Other'] },
 };
 const NAMES = Object.keys(LISTS);
 // A list that was split: section -> the list that holds those rows now (backend/linksmove.js moves stored rows).
@@ -68,7 +77,9 @@ function fields(list) {
     { key: 'section', label: 'Section', type: 'select', options: def.sections, required: true },
     { key: 'group', label: 'Sub-section', type: 'text', hint: 'The artist, jatha, reader, topic or collection group the app lists it under.' },
     { key: 'year', label: 'Year (History chronology)', type: 'text', hint: 'The year of the event, e.g. 1699, or a decade such as 1740s. The app shows it beside the name.' },
-    { key: 'site', label: 'Site', type: 'select', options: SITES },
+    { key: 'site', label: 'Site', type: 'select', options: def.sites || SITES },
+    ...(def.recordings ? [{ key: 'event', label: 'Date or event', type: 'text', hint: 'Only what the source says, e.g. 22 Oct 2020, Chaliya 2020 Day 3.' },
+      { key: 'duration', label: 'Duration', type: 'text', hint: 'As the source gives it, e.g. 43:09 or 1:08:07. Blank when it gives none.' }] : []),
     { key: 'url', label: 'Official page (https)', type: 'url', required: true },
     { key: 'credit', label: 'Credit to the source (shown in the app)', type: 'text', required: true },
     { key: 'opens', label: 'Opens', type: 'select', options: OPENS, hint: OPENS_HINT },
@@ -129,11 +140,17 @@ const urlKey = (u) => s(u).toLowerCase().replace(/^https?:\/\//, '').replace(/^w
 const nameKey = (n) => s(n).toLowerCase().normalize('NFC').replace(/[^a-z0-9਀-੿]+/g, '');
 const MEDIA_FILE = /\.(mp3|m4a|aac|ogg|opus|wav|m3u8?|pls|mp4|webm|flv|wmv|avi|mov)(\?|$)/i;
 
+// When two rows of a list count as the same name. Recordings: name and duration together (one shabad is often sung
+// many times); without a duration only the link tells them apart. undefined: the usual name rule (mergeSeed).
+const nameKeyOf = (list) => (LISTS[list] && LISTS[list].recordings
+  ? (r) => (s(r && r.duration) ? `${nameKey(r.title)}|${s(r.duration)}` : urlKey(r && r.url))
+  : undefined);
+
 // Problems in a starter list (the seed script refuses to run with any; the tests check the shipped files).
 function problems(rows, list) {
   const def = LISTS[list];
   if (!def) return [`unknown list ${list}`];
-  const all = fields(list), out = [], ids = new Set(), urls = new Map(), names = new Map();
+  const all = fields(list), out = [], ids = new Set(), urls = new Map(), names = new Map(), same = nameKeyOf(list);
   for (const r of Array.isArray(rows) ? rows : [null]) {
     if (!r || typeof r !== 'object') { out.push('a row is not an object'); continue; }
     const who = `${r.id} ${s(r.title)}`;
@@ -148,7 +165,7 @@ function problems(rows, list) {
     }
     for (const k of Object.keys(r)) if (k !== 'id' && !all.some((f) => f.key === k)) out.push(`${who}: unknown field ${k}`);
     if (r.opens !== 'official page') out.push(`${who}: starter rows open the official page only`);
-    if (r.license !== OWNER_TO_ASK) out.push(`${who}: the license field must say "${OWNER_TO_ASK}"`);
+    if (r.license !== (def.license || OWNER_TO_ASK)) out.push(`${who}: the license field must say "${def.license || OWNER_TO_ASK}"`);
     for (const k of ['site', 'status', 'checked', 'checkedOn']) if (!s(r[k])) out.push(`${who}: no ${k}`);
     if (r.checkedOn && !/^\d{4}-\d{2}-\d{2}$/.test(r.checkedOn)) out.push(`${who}: checkedOn must be YYYY-MM-DD`);
     if (MEDIA_FILE.test(s(r.url))) out.push(`${who}: a row links a page, never an audio or video file`);
@@ -157,7 +174,7 @@ function problems(rows, list) {
     // A link that failed its check stays out of the app: shown needs a live answer (HTTP 2xx or 3xx).
     if (r.year && !/^\d{4}s?$/.test(s(r.year))) out.push(`${who}: year must be like 1699 or 1740s`);
     if (s(r.status) === 'shown' && !LIVE_CHECK.test(s(r.checked))) out.push(`${who}: shown, but its link check is "${s(r.checked)}": set it to needs review`);
-    const u = urlKey(r.url), n = `${s(r.site)}|${nameKey(r.title)}`; // one name per site: the same ragi may have a page on each
+    const u = urlKey(r.url), n = `${s(r.site)}|${same ? same(r) : nameKey(r.title)}`; // one name per site: the same ragi may have a page on each
     if (urls.has(u)) out.push(`${who}: same link as ${urls.get(u)}`);
     if (names.has(n)) out.push(`${who}: same name as ${names.get(n)}`);
     urls.set(u, who); names.set(n, who);
@@ -198,4 +215,4 @@ function placeRows(list, rows, seedRows) {
   return { rows: out, placed };
 }
 
-module.exports = { OWNER_TO_ASK, STATUS, OPENS, SITES, HISTORY_SECTIONS, LIVE_CHECK, LISTS, NAMES, MOVED, fields, isShown, publicRow, publicView, appView, counts, problems, splitMoved, placeRows };
+module.exports = { OWNER_TO_ASK, STATUS, OPENS, SITES, HISTORY_SECTIONS, LIVE_CHECK, LISTS, NAMES, MOVED, nameKeyOf, fields, isShown, publicRow, publicView, appView, counts, problems, splitMoved, placeRows };

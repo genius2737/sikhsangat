@@ -158,5 +158,6 @@ test('repeat all exists only with feat_repeat_all', () => {
   assert.ok(!Q.END_MODES.includes('all') && Q.END_MODES_ALL.includes('all'));
   assert.match(readFileSync(join(ROOT, 'src/content.tsx'), 'utf8'), /feat_repeat_all: 'off'/);
   assert.match(readFileSync(join(ROOT, 'backend/server.js'), 'utf8'), /key: 'feat_repeat_all'/);
+  assert.match(readFileSync(join(ROOT, 'src/listen/PlayerProvider.tsx'), 'utf8'), /\.on\('repeat_all'\)/, 'on() adds feat_ itself');
 });
 console.log(`\n${n} queue tests passed`);

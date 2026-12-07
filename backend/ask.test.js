@@ -1,6 +1,7 @@
 // Ask Sangat Saathi (backend/ask.js): retrieval, the answer checks, limits, and the endpoints, with a fake model and a
 // fake BaniDB on this computer. No real key and no internet are needed.
 // Run: node ask.test.js (from backend/). Part of npm test and npm run test:ask-ai.
+const { pickPort } = require('./testport.js');
 const http = require('http');
 const { spawn } = require('child_process');
 const fs = require('fs'); const os = require('os'); const path = require('path');
@@ -118,7 +119,7 @@ const fake = http.createServer((req, res) => {
 
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ss-ask-'));
 const dirNoKey = fs.mkdtempSync(path.join(os.tmpdir(), 'ss-ask-nokey-'));
-const port = 6000 + Math.floor(Math.random() * 90), base = `http://localhost:${port}`;
+const port = pickPort(6000, 90), base = `http://localhost:${port}`;
 const port2 = port + 100, base2 = `http://localhost:${port2}`;
 let logs = '', srv, srv2;
 const j = async (b, m, p, body, t) => {
