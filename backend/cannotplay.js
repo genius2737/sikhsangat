@@ -2,7 +2,7 @@
 // itself, with the reason, for the dashboard page of the same name. A source is never opened outside instead.
 // Decided by the one media resolver (backend/mediaresolve.js), row by row, the same way the app decides.
 //   - Radio: a station with no https stream and no allowed official player is not listed in the app at all.
-//   - Media link lists (Kirtan, Katha, Videos, Speeches, Dhadi, Paath): a row that is a page, not a stream or an allowed
+//   - Media link lists (Kirtan, Katha, Videos, Speeches, Dhadi, Paath, Amritvela Trust): a row that is a page, not a stream or an allowed
 //     player, stays listed as "Read the page here" (owner's choice, 2 Dec 2026) and never says Play.
 //   - Sikh History pages are reading pages, not media; on the website the sites that refuse to be shown are hidden.
 // Zero dependencies; used by server.js, tested by backend/cannotplay.test.js.
@@ -16,7 +16,7 @@ const hostOf = (u) => { try { return new URL(u).hostname.replace(/^www\./, ''); 
 
 // Sites whose pages the website does not list (copy of WEB_HIDDEN_HOSTS in src/links/logic.ts; the test checks it).
 const WEB_HIDDEN_HOSTS = ['sikh-history.com', 'akj.org', 'redfm.ca', 'punjabiradiousa.com', 'sikhradio.com'];
-const MEDIA_LISTS = ['kirtan_links', 'katha_links', 'videos_links', 'speeches_links', 'dhadi_links', 'paath_links'];
+const MEDIA_LISTS = ['kirtan_links', 'katha_links', 'videos_links', 'speeches_links', 'dhadi_links', 'paath_links', 'amritvela_links'];
 
 const WHY = {
   noStream: 'The station publishes no direct audio stream we can play, and no allowed official player. Its own page is a website player, which would mean opening another site.',
