@@ -5,6 +5,7 @@ const fs = require('fs');
 const path = require('path');
 const artists = require('./artists');
 const adminplay = require('./adminplay');
+const { isRemovedTrack } = require('./removed');
 
 const FORMAT = 'sangat-saathi-library';
 // The order headings are shown in the app. Unknown headings go after these, sorted.
@@ -178,6 +179,8 @@ function cleanRows(rows, { hosts = ALLOWED_HOSTS, aliases } = {}) {
       }, hosts);
     } catch (e) { skipped.push({ row, reason: e.message }); return; }
     t = fixCategoryArtist(t);
+    // Recordings the owner removed are never imported again (backend/removed.js).
+    if (isRemovedTrack(t.id)) { skipped.push({ row, reason: 'removed by the owner' }); return; }
     if (seen.has(t.id)) { skipped.push({ row, reason: 'duplicate link' }); return; }
     seen.add(t.id); tracks.push({ ...t, order: i });
   });
@@ -195,7 +198,8 @@ function makeLibrary(tracks, source = 'SikhLive.com') {
 function checkLibrary(lib) {
   if (!lib || lib.format !== FORMAT || !Array.isArray(lib.tracks)) throw new Error('Not a Sangat Saathi library file');
   const ids = new Set();
-  const tracks = lib.tracks.map((r, i) => {
+  // An older library.json may still list recordings the owner removed: they are left out, never served.
+  const tracks = lib.tracks.filter((r) => !isRemovedTrack(r?.id)).map((r, i) => {
     let t; try { t = fixCategoryArtist(cleanTrack(r)); } catch (e) { throw new Error(`Track #${i + 1}: ${e.message}`); }
     if (ids.has(t.id)) throw new Error(`Track #${i + 1}: duplicate id "${t.id}"`);
     ids.add(t.id); return t;
@@ -235,12 +239,14 @@ function checkWords(raw, id) {
   });
   const out = { id, bani_or_shabad: text('bani_or_shabad'), method: text('method'), avg_conf: raw.avg_conf, sequence };
   if (isNum(raw.threshold)) out.threshold = raw.threshold;
+  // What the automatic checks of scripts/timing found; a file without it was never checked that way.
+  if (raw.tier === 'verified-word' || raw.tier === 'line-level') out.tier = raw.tier;
   return out;
 }
 // One line for the dashboard.
 function wordsSummary(w) {
   const all = w.sequence.flatMap((l) => l.words);
-  return { id: w.id, text: w.bani_or_shabad, method: w.method, avgConf: w.avg_conf, words: all.length, notSung: all.filter((x) => !x.sung).length, lines: w.sequence.length };
+  return { id: w.id, tier: w.tier || 'unverified', text: w.bani_or_shabad, method: w.method, avgConf: w.avg_conf, words: all.length, notSung: all.filter((x) => !x.sung).length, lines: w.sequence.length };
 }
 
 // The BaniDB bani a timings file follows, for the reader's audio bar. The alignment job names it like

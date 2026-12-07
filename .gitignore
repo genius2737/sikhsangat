@@ -5,6 +5,7 @@ dist/
 .DS_Store
 .env
 backend/data/
+__pycache__/
 .expo/
 dist/
 *.zip

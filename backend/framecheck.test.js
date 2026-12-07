@@ -1,5 +1,6 @@
 // The frame check (backend/framecheck.js) and GET /api/framecheck. Run: node backend/framecheck.test.js (in npm test).
 // Uses stand-in sites on this machine; nothing outside is fetched.
+const { pickPort } = require('./testport.js');
 const http = require('http');
 const { spawn } = require('child_process');
 const fs = require('fs'); const os = require('os'); const path = require('path');
@@ -64,7 +65,7 @@ const site = http.createServer((req, res) => {
   ok((await strict2.check('http://127.0.0.1/x')).body.framing === 'unknown' && (await strict2.check('http://localhost/x')).body.framing === 'unknown', 'without the test switch, this machine is never fetched, even if a list names it');
 
   // ---------- the route ----------
-  const port = 4990 + Math.floor(Math.random() * 9);
+  const port = pickPort(4990, 9);
   fs.writeFileSync(path.join(dir, 'config.json'), '{}');
   const srv = spawn(process.execPath, ['server.js'], { cwd: __dirname, env: { ...process.env, PORT: port, DATA_DIR: dir, ADMIN_PASSWORD: 'testpw', FRAMECHECK_ALLOW_PRIVATE: '1' }, stdio: ['ignore', 'pipe', 'pipe'] });
   let logs = ''; srv.stdout.on('data', (x) => logs += x); srv.stderr.on('data', (x) => logs += x);

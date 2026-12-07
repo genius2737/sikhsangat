@@ -1,6 +1,6 @@
 # Voice Tutor (`feat_voice`)
 
-An optional voice that reads each lesson step aloud, step by step, in **Learn Harmonium (Start here)** and **Learn Punjabi** (course steps, game intros and coach hints). The same words are shown on screen, and the sentence being spoken is lit up. It is free and works on the phone: it uses the phone's own text-to-speech through `expo-speech`. Nothing is downloaded, recorded, stored on a server or sent anywhere.
+An optional voice that reads each lesson step aloud, step by step, in **Learn Harmonium (Start here)** and **Learn Gurmukhi / Punjabi** (course steps, game intros and coach hints). The same words are shown on screen, and the sentence being spoken is lit up. It is free and works on the phone: it uses the phone's own text-to-speech through `expo-speech`. Nothing is downloaded, recorded, stored on a server or sent anywhere.
 
 **Off by default, twice over.** `feat_voice` is not in `MVP_ON` (`backend/server.js`) and is `'off'` in `DEFAULT_CONFIG` (`src/content.tsx`). When the dashboard switch is on, the Voice Tutor itself is still off on each phone until the person turns it on (in a step, or in More > Voice Tutor). That choice is remembered on the phone (AsyncStorage `sangat-saathi:voice:v1`).
 
@@ -18,9 +18,9 @@ An optional voice that reads each lesson step aloud, step by step, in **Learn Ha
 | Start here step, learn part | the explanation, then "press Now you try" |
 | Start here, Now you try | what to do, then the next key ("अब रे दबाइए"), part, tick line or bellows stroke; after a slip, kind words and the key again |
 | Start here, at the end | well done, the one-line recap, then Next |
-| Learn Punjabi step pages | the page in plain Hindi, then "Next" or "start the quick check"; letter pages say the letter's name |
-| Learn Punjabi games | the game's intro when it opens |
-| Learn Punjabi coach | after a miss: what to look for by name, what was picked, how to tell them apart, Show me |
+| Learn Gurmukhi / Punjabi step pages | the page in plain Hindi, then "Next" or "start the quick check"; letter pages say the letter's name |
+| Learn Gurmukhi / Punjabi games | the game's intro when it opens |
+| Learn Gurmukhi / Punjabi coach | after a miss: what to look for by name, what was picked, how to tell them apart, Show me |
 
 ## When it stays quiet
 

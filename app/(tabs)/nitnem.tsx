@@ -7,6 +7,7 @@ import { decorative } from '@/a11y';
 import { NITNEM } from '@/data/nitnem';
 import { readToday, useReaderState } from '@/readerState';
 import { fraction } from '@/reader/position';
+import { useContent } from '@/content';
 import { FeedbackLink } from '@/feedback/FeedbackLink';
 
 const FILTERS = ['All', 'Morning', 'Evening', 'Night'] as const;
@@ -17,6 +18,7 @@ export default function Nitnem() {
   const a11y = useA11yPass();
   const [filter, setFilter] = useState<Filter>('All');
   const { state: rs } = useReaderState();
+  const { on } = useContent();
   const doneCount = NITNEM.filter((b) => readToday(rs, 'bani:' + b.id)).length;
   const list = NITNEM.filter((b) => filter === 'All' || b.when === filter);
   const tint = (when: string) => (when === 'Morning' ? t.sand : when === 'Evening' ? t.mint : t.line);
@@ -24,6 +26,7 @@ export default function Nitnem() {
     <Screen>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingBottom: 16 }}>
         {FILTERS.map((f) => <Pill key={f} label={f} active={filter === f} onPress={() => setFilter(f)} />)}
+        {on('paath_audio') && on('my_nitnem') ? <Pill label="My Nitnem" icon="list" onPress={() => router.push('/paath/mynitnem')} /> : null}
       </ScrollView>
       <Text style={[type.label, { color: t.sub, marginBottom: 12 }]}>{`Read today: ${doneCount} of ${NITNEM.length}`}</Text>
       {list.map((b) => {

@@ -75,7 +75,7 @@ async function download(row, dir) {
   const f = path.join(dir, 'audio.mp3'), part = f + '.part';
   for (let k = 1; k <= 3; k++) {
     try {
-      const r = await fetch(row.AudioUrl, { headers: { 'User-Agent': 'SangatSaathi-kirtan-sync/1.0' } });
+      const r = await fetch(row.AudioUrl, { headers: { 'User-Agent': 'kirtan-sync/1.0' } });
       if (!r.ok) throw new Error('HTTP ' + r.status);
       const ws = fs.createWriteStream(part);
       for await (const chunk of r.body) if (!ws.write(chunk)) await new Promise((x) => ws.once('drain', x));

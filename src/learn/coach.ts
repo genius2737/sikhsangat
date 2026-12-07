@@ -1,4 +1,4 @@
-// The Learn Punjabi coach: on a wrong answer it says, in plain words, what the learner picked, how to tell it apart,
+// The Learn Gurmukhi / Punjabi coach: on a wrong answer it says, in plain words, what the learner picked, how to tell it apart,
 // and (after more tries) shows the letter large and offers Show me. It also remembers which letters and signs were
 // missed, on this phone only, for the Practice what I missed review.
 // Pure functions only, like ./logic.ts: letter data and the two Gurmukhi helpers come in as arguments (CoachData),

@@ -34,7 +34,7 @@ export function VolumeButton({ open, onPress, compact, support }: { open: boolea
 
 export function VolumePanel({ showEven = true, note, support, limitText }: { showEven?: boolean; note?: string; support?: PanelSupport; limitText?: string }) {
   const t = useTheme();
-  const { appVolume, muted, setAppVolume, setMuted, volumeSupport, evenVolume, setEvenVolume, trackGain, item, loudness } = useListen();
+  const { appVolume, muted, setAppVolume, setMuted, volumeSupport, evenVolume, setEvenVolume, trackGain, item, loudness, boost, setBoost, boostAvailable, boostState } = useListen();
   const width = useRef(1);
   const [drag, setDrag] = useState<number | null>(null);
   const sup = support ?? volumeSupport;
@@ -125,6 +125,19 @@ export function VolumePanel({ showEven = true, note, support, limitText }: { sho
           </Pressable>
           <Text style={[type.small, { color: t.onNavySub }]}>{VOLUME_TEXT.evenNote}</Text>
           {item ? <Text testID="even-volume-state" style={[type.small, { color: t.onNavySub }]}>{evenNoteFor(loudness, evenVolume, trackGain, full)}</Text> : null}
+        </View>
+      ) : null}
+      {showEven && boostAvailable ? (
+        <View style={{ borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.12)', paddingTop: 10, gap: 4 }}>
+          <Pressable onPress={() => setBoost(!boost)} accessibilityRole="switch" accessibilityLabel={`${VOLUME_TEXT.boostName}. ${VOLUME_TEXT.boostNote}`} accessibilityState={{ checked: boost }} aria-checked={boost}
+            style={({ pressed }) => [{ minHeight: MIN_TOUCH, flexDirection: 'row', alignItems: 'center', gap: 10 }, pressed && { opacity: 0.85 }]}>
+            <View style={{ width: 44, height: 26, borderRadius: 13, padding: 3, backgroundColor: boost ? t.accent : 'rgba(255,255,255,0.2)', alignItems: boost ? 'flex-end' : 'flex-start' }}>
+              <View style={{ width: 20, height: 20, borderRadius: 10, backgroundColor: boost ? t.onAccent : t.onNavy }} />
+            </View>
+            <Text style={[type.label, { color: t.onNavy, flex: 1 }]}>{VOLUME_TEXT.boostName} {boost ? 'on' : 'off'}</Text>
+          </Pressable>
+          <Text style={[type.small, { color: t.onNavySub }]}>{VOLUME_TEXT.boostNote}</Text>
+          {boost && item && boostState === 'blocked' ? <Text testID="boost-blocked" style={[type.small, { color: t.onNavy }]}>{VOLUME_TEXT.boostBlocked}</Text> : null}
         </View>
       ) : null}
     </View>

@@ -5,7 +5,7 @@ import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-nati
 import { Ionicons } from '@expo/vector-icons';
 import { Button, Card, MIN_TOUCH, Pill, Row, fonts, type, useTheme } from '@/ui';
 import { useListen, SEEK_SECONDS } from './PlayerProvider';
-import { END_MODES, END_TEXT, SEEK_TEXT, type EndMode } from './queue';
+import { END_MODES, END_MODES_ALL, END_TEXT, SEEK_TEXT, type EndMode } from './queue';
 import { useRagi, type RagiNav } from './useRagi';
 import { filterRagis } from './ragi';
 import { TextBox } from '@/keyboard/Keyboard';
@@ -15,13 +15,14 @@ import SeekBar from './SeekBar';
 import { VolumeButton, VolumePanel } from './VolumeControl';
 import SyncedText from '@/library/SyncedText';
 import KirtanLines from '@/library/KirtanLines';
+import OpenKaraoke from '@/library/OpenKaraoke';
 import { PLAY_TEXT, SLEEP_MINUTES, formatRemaining, friendlyError, isRecording, phaseLabel, subtitle } from './logic';
 import { openLink } from '@/links/open';
 
 
 export default function NowPlaying() {
   const t = useTheme();
-  const { item, phase, error, stalled, retrying, currentTime, duration, sleepEndsAt, sleepMinutes, sleptAt, toggle, stop, retry, seekBy, seekTo, setSleep, hasNext, hasPrev, next, prev, queue, endMode, setEndMode, note, playAt, collection } = useListen();
+  const { item, phase, error, stalled, retrying, currentTime, duration, sleepEndsAt, sleepMinutes, sleptAt, toggle, stop, retry, seekBy, seekTo, setSleep, hasNext, hasPrev, next, prev, queue, endMode, setEndMode, repeatAll, note, playAt, collection } = useListen();
   const now = useNow(sleepEndsAt != null);
   const [showQueue, setShowQueue] = React.useState(false);
   const [picking, setPicking] = React.useState(false);
@@ -92,7 +93,7 @@ export default function NowPlaying() {
     <Card tone="navy" style={{ marginBottom: 20 }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
         <Ionicons name={kirtan ? 'musical-notes' : 'radio'} size={16} color={t.accent} />
-        <Text style={[type.overline, { color: t.onNavySub, flex: 1 }]}>{item.kind === 'library' ? 'LIBRARY' : item.kind === 'vyakhya' ? 'VYAKHYA' : kirtan ? 'KIRTAN' : 'LIVE RADIO'}</Text>
+        <Text style={[type.overline, { color: t.onNavySub, flex: 1 }]}>{item.kind === 'library' ? 'LIBRARY' : item.kind === 'vyakhya' ? 'VYAKHYA' : item.kind === 'sehaj' ? 'SEHAJ PAATH' : kirtan ? 'KIRTAN' : 'LIVE RADIO'}</Text>
         <VolumeButton open={showVolume} onPress={() => setShowVolume(!showVolume)} />
         <Pressable onPress={stop} accessibilityRole="button" accessibilityLabel="Stop and close player" hitSlop={8} style={{ minWidth: MIN_TOUCH, minHeight: MIN_TOUCH, alignItems: 'flex-end', justifyContent: 'center' }}>
           <Ionicons name="close" size={22} color={t.onNavySub} />
@@ -173,7 +174,7 @@ export default function NowPlaying() {
       {phase === 'error' || stalled ? <Button title="Try again" tone="ghost" icon="refresh" onPress={retry} style={{ marginTop: 16 }} /> : null}
       {phase === 'error' && queued && hasNext ? <Button title="Play next track" tone="ghost" icon="play-skip-forward" onPress={next} style={{ marginTop: 8 }} /> : null}
       {/* No page link when something fails: a source that does not play here is never opened instead (owner v5, part 1.4). */}
-      {(item.kind === 'library' || item.kind === 'vyakhya') && item.credit ? <Text style={[type.small, { color: t.onNavySub, marginTop: 12 }]}>{item.credit}</Text> : null}
+      {(item.kind === 'library' || item.kind === 'vyakhya' || item.kind === 'sehaj') && item.credit ? <Text style={[type.small, { color: t.onNavySub, marginTop: 12 }]}>{item.credit}</Text> : null}
       {station ? (
         // An official station stream: the credit, and the station's own site (always offered, small, beside the credit).
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 12 }}>
@@ -185,15 +186,16 @@ export default function NowPlaying() {
           </Pressable>
         </View>
       ) : null}
-      {item.kind === 'library' ? <SyncedText /> : null}
+      {item.kind === 'library' || item.kind === 'sehaj' ? <SyncedText /> : null}
       {item.kind === 'library' ? <KirtanLines /> : null}
+      {item.kind === 'library' ? <OpenKaraoke /> : null}
 
       {kirtan ? (
         <View style={{ marginTop: 18, borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.12)', paddingTop: 14 }}>
           <Text style={[type.label, { color: t.onNavy, marginBottom: 10 }]}>When this ends</Text>
           {/* One choice, shown as radio buttons. A single track (no list) can only repeat or stop. */}
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }} accessibilityRole="radiogroup">
-            {(queued ? END_MODES : (['repeat', 'stop'] as const)).map((m) => {
+            {(queued ? (repeatAll ? END_MODES_ALL : END_MODES) : (['repeat', 'stop'] as const)).map((m) => {
               const sel = queued ? endMode === m : (m === 'repeat') === (endMode === 'repeat');
               return modeBtn(END_TEXT[m].label, `When this ends: ${END_TEXT[m].label}. ${END_TEXT[m].note}`, () => setEndMode(m), sel);
             })}

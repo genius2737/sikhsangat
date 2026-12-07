@@ -3,6 +3,7 @@ import { Pressable, Text, View } from 'react-native';
 import { Href, router } from 'expo-router';
 import { IconChip, IconName, ListGroup, ListItem, Screen, SectionTitle, type, useTheme } from '@/ui';
 import { API_URL, useContent } from '@/content';
+import { LEARN_TITLE, learnOn } from '@/learn/section';
 
 function FeatureCard({ icon, label, detail, href, tone }: { icon: IconName; label: string; detail: string; href: Href; tone?: 'sand' | 'mint' }) {
   const t = useTheme();
@@ -37,8 +38,7 @@ export default function More() {
         {on('history') ? <FeatureCard icon="library-outline" label="Sikh History" detail="Gurus, family, Gursikhs, Bhagats, Sikh life" href="/history" tone="sand" /> : null}
         {on('calendar') ? <FeatureCard icon="calendar" label="Calendar" detail="Gurpurabs and days" href="/calendar" /> : null}
         {on('gurdwaras') ? <FeatureCard icon="location" label="Gurdwaras" detail="Find one nearby" href="/gurdwaras" /> : null}
-        {on('gurmukhi') ? <FeatureCard icon="text" label="Gurmukhi" detail="Learn the letters" href="/gurmukhi" tone="mint" /> : null}
-        {on('games') ? <FeatureCard icon="extension-puzzle" label="Learn Punjabi" detail="Levels and bubble games" href="/learn" /> : null}
+        {learnOn(on) ? <FeatureCard icon="text" label={LEARN_TITLE} detail="Letters, words, reading and games" href="/learn" tone="mint" /> : null}
         {on('harmonium') ? <FeatureCard icon="musical-notes" label="Learn Harmonium" detail="Keys, lessons and tunes" href="/harmonium" tone="mint" /> : null}
         {on('names') ? <FeatureCard icon="happy" label="Baby names" detail="Names and meanings" href="/names" tone="mint" /> : null}
         {on('pothi') ? <FeatureCard icon="book" label="Kirtan Pothi" detail="Find a Shabad, read along" href="/pothi" tone="mint" /> : null}

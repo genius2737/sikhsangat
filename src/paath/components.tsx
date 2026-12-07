@@ -5,8 +5,9 @@ import React from 'react';
 import { Linking, Pressable, ScrollView, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { MIN_TOUCH, Pill, type, typo, useTheme } from '@/ui';
-import { LANGS, LANG_NAMES, MAX_WPM, MIN_WPM, WPM_STEP, creditLine, tr, type Lang, type PaathItem } from './logic';
-import { usePaathItems, usePaathPrefs, type FollowAlong } from './hooks';
+import { LANGS, LANG_NAMES, MAX_WPM, MY_TEXT, MIN_WPM, WPM_STEP, creditLine, tr, type Lang, type PaathItem } from './logic';
+import { useContent } from '@/content';
+import { useMyNitnem, usePaathItems, usePaathPrefs, type FollowAlong } from './hooks';
 import { openLink } from '@/links/open';
 
 const open = (url: string) => { openLink(url); };
@@ -19,9 +20,29 @@ export function LangPicker({ lang, setLang }: { lang: Lang; setLang: (l: Lang) =
   );
 }
 
+// feat_my_nitnem: Add to / Remove from my Nitnem, under a recording.
+export function MyNitnemButton({ item, lang }: { item: PaathItem; lang: Lang }) {
+  const { on } = useContent();
+  const { list, add, remove } = useMyNitnem();
+  if (!on('my_nitnem')) return null;
+  const has = list.some((e) => e.itemId === item.id);
+  return (
+    <View style={{ alignSelf: 'flex-start', paddingBottom: 6 }}>
+      <Pill
+        label={has ? MY_TEXT.remove[lang] : MY_TEXT.add[lang]}
+        icon={has ? 'checkmark' : 'add'}
+        active={has}
+        accessibilityLabel={`${has ? MY_TEXT.remove[lang] : MY_TEXT.add[lang]}: ${item.title}, ${creditLine(item)}`}
+        onPress={() => (has ? remove(item.id) : add(item))}
+      />
+    </View>
+  );
+}
+
 export function ListenRow({ item, lang }: { item: PaathItem; lang: Lang }) {
   const t = useTheme();
   return (
+    <View>
     <Pressable
       onPress={() => open(item.url)}
       accessibilityRole="link"
@@ -37,6 +58,8 @@ export function ListenRow({ item, lang }: { item: PaathItem; lang: Lang }) {
       </View>
       <Ionicons name="open-outline" size={18} color={t.icon} accessibilityElementsHidden importantForAccessibility="no" />
     </Pressable>
+    <MyNitnemButton item={item} lang={lang} />
+    </View>
   );
 }
 

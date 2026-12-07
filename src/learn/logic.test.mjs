@@ -44,7 +44,7 @@ test('bad admin rows are dropped, not thrown', () => {
   assert.deepEqual(p[0].lines.map((l) => l.english), ['', '']);
   assert.deepEqual(p[0].glossary, { 'ਘਰ': 'home' });
 });
-test('no Gurbani in the Learn Punjabi seed (spot check for common Gurbani lines)', () => {
+test('no Gurbani in the Learn Gurmukhi / Punjabi seed (spot check for common Gurbani lines)', () => {
   const all = JSON.stringify([seed('learn_words'), seed('learn_sentences'), seed('learn_passages')]);
   for (const g of ['ੴ', 'ਸਤਿ ਨਾਮੁ', 'ਕਰਤਾ ਪੁਰਖੁ', 'ਵਾਹਿਗੁਰੂ ਜੀ ਕਾ ਖਾਲਸਾ']) assert.ok(!all.includes(g), g);
 });

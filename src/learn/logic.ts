@@ -1,4 +1,4 @@
-// Learn Punjabi: levels, rounds, answer checking, spaced repetition, streak, placement and saved data.
+// Learn Gurmukhi / Punjabi: levels, rounds, answer checking, spaced repetition, streak, placement and saved data.
 // Pure functions only (no React, no storage), so src/learn/logic.test.mjs can run them in Node.
 // Letter data comes in as arguments (see LearnData), which keeps this file free of value imports.
 import type { Letter, Sign, VowelSign } from '../data/gurmukhi';

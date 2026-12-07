@@ -14,6 +14,8 @@ import * as audio from './audio';
 import { useFeel, useHarmonium, useInstrument } from './hooks';
 import { Keyboard } from './Keyboard';
 import { BAR_H, GUTTER, landscapeLayout } from './landscape';
+import { tutorLine } from './coach';
+import { useContent } from '@/content';
 import { midiOf } from './logic';
 import { useSideways } from './orientation';
 
@@ -49,6 +51,12 @@ export function PlayingScreen({ title, children, lit, onDown, onUp }: {
   const { width, height } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const [panel, setPanel] = useState(true);
+  // Tutor mode (feat_harmonium_tutor_landscape, off by default): a Tutor button on the sideways bar and one line above the keys.
+  const { on } = useContent();
+  const tutorAvailable = on('harmonium_tutor_landscape');
+  const [tutor, setTutor] = useState(false);
+  const [lastKey, setLastKey] = useState<number | null>(null);
+  const pressed = (k: number) => { if (tutor) setLastKey(k); onDown(k); };
   const wide = width > height;
   const focus = lit && lit.length ? lit[0] : null;
   const s = Math.min(x.textScale, 1.3);
@@ -89,6 +97,7 @@ export function PlayingScreen({ title, children, lit, onDown, onUp }: {
       <View style={{ height: BAR_H + insets.top, paddingTop: insets.top, paddingLeft: GUTTER + insets.left, paddingRight: GUTTER + insets.right, paddingBottom: BAR_H - MIN_TOUCH, flexDirection: 'row', alignItems: 'center', gap: 10 }}>
         {barBtn('arrow-back', '', 'Back', goBack)}
         <Text accessibilityRole="header" numberOfLines={1} style={[type.heading, { flex: 1, color: t.ink, fontSize: 17 * s }]}>{title}</Text>
+        {tutorAvailable ? barBtn('school-outline', 'Tutor', tutor ? 'Turn tutor off' : 'Turn tutor on', () => { setTutor((v) => !v); setLastKey(null); }, tutor) : null}
         {barBtn('options-outline', 'Settings', panel ? 'Hide settings and lesson' : 'Show settings and lesson', () => setPanel((p) => !p), panel)}
       </View>
       {panel ? (
@@ -96,13 +105,25 @@ export function PlayingScreen({ title, children, lit, onDown, onUp }: {
           {children}
         </ScrollView>
       ) : null}
+      {tutorAvailable && tutor ? <TutorLine want={focus} got={lastKey} textScale={s} /> : null}
       <View style={{ flex: 1, justifyContent: 'flex-end', paddingTop: GUTTER, paddingLeft: L.padLeft, paddingRight: L.padRight, paddingBottom: GUTTER + insets.bottom, borderTopWidth: panel ? 1 : 0, borderColor: t.line }}>
         <Keyboard
           whiteW={L.whiteW} keyH={L.keyH} labels={state.settings.labels} shift={state.settings.shift}
           lit={lit} focus={focus} highContrast={f.highContrast} textScale={x.textScale} compact strip={!L.fitsAll}
-          onDown={onDown} onUp={onUp}
+          onDown={pressed} onUp={onUp}
         />
       </View>
+    </View>
+  );
+}
+
+// One plain line above the keys: the key to press next, or what the last key was. Screen readers read it when it changes.
+function TutorLine({ want, got, textScale }: { want: number | null; got: number | null; textScale: number }) {
+  const t = useTheme();
+  const v = tutorLine(want, got);
+  return (
+    <View accessibilityLiveRegion="polite" style={{ minHeight: MIN_TOUCH, justifyContent: 'center', paddingHorizontal: 16, backgroundColor: v.ok ? t.sand : t.card, borderTopWidth: 1, borderColor: t.line }}>
+      <Text style={[type.label, { color: t.ink, fontSize: 15 * textScale }]}>{v.say}</Text>
     </View>
   );
 }
