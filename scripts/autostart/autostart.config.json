@@ -1,0 +1,12 @@
+﻿{
+  "feat_autostart": false,
+  "baseDir": "I:\\Gurbani App Data",
+  "repoDir": "I:\\Gurbani App Data\\sangat-saathi-work\\sangat-saathi",
+  "previewDir": "I:\\Gurbani App Data\\preview",
+  "tempDir": "L:\\temp",
+  "backendPort": 4001,
+  "webPort": 8090,
+  "cloudflared": "C:\\Program Files (x86)\\cloudflared\\cloudflared.exe",
+  "taskName": "SangatSaathi-Autostart",
+  "shareLinkFile": "I:\\Gurbani App Data\\preview\\SHARE-LINK.txt"
+}
