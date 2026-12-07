@@ -23,7 +23,7 @@ it). The native form no longer depends on it. Notes: docs/TV.md, "The Before you
 - **Server** (`backend/tvgate.js`, `GET /tv`): `?ack=1` sets `tv_ack=1` (1 year, SameSite=Lax) and renders without the
   notice; with the cookie it stays away, without it it is back. The warning text is unchanged, word for word.
 - **Debug box**: an inline ES5 script shows any error, failed file and `js:ok build:<id>` at the bottom of the screen.
-  On by default for now; `?debug=0` turns it off.
+  Off by default; only `?debug=1` shows it.
 - **Caching**: the page is `no-store`; `copy-app.js` gives JS and CSS content-hashed names.
 - **Tests**: `backend/tvgate.test.js` and `tv/tests/gate.test.mjs` (JavaScript disabled, a broken app.js, JavaScript on).
 
