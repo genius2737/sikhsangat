@@ -111,6 +111,11 @@ def opening_line(em, lines, among, seconds=30):
     return best if scores[best] > scores[0] + 0.05 else 0
 
 
+def part_start(em, lines):
+    """The line a part of a bani starts on. With TIMING_OPENING_MATCH, by the first 30 s heard (opening_line)."""
+    return opening_line(em, lines, len(lines)) if sehaj.OPENING_MATCH else start_guess(em, lines)
+
+
 def run_align(em, lines, tokenize, silent, mode, start, band):
     units = align.build_units(lines, tokenize, silent)
     over = {} if band is None else dict(band=band)
@@ -137,7 +142,7 @@ def pick_bani(em, target):
                 continue
             seen.append(key)
             lines = texts.as_aligner_lines(verses)
-            start = start_guess(em, lines) if target.get('partial') else 0
+            start = part_start(em, lines) if target.get('partial') else 0
             band = 40 if target['mode'] == 'kirtan' else None
             occ, gain = run_align(em, lines, mms_tokens, silent, target['mode'], start, band)
             if best is None or gain > best['gain']:
@@ -241,7 +246,7 @@ def finish(track_id, separate=False, **fields):
     fields['context_s'] = engine.CTX // engine.SR  # which chunking made this result (docs/TIMING-V2.md)
     if sehaj.READ_HEADINGS and sehaj.is_sehaj(track_id):
         fields['read_headings'] = True
-    if sehaj.OPENING_MATCH and sehaj.is_sehaj(track_id):
+    if sehaj.OPENING_MATCH:
         fields['opening_match'] = True
     write_json(STATUS / f'{track_id}.json', dict(id=track_id, finished=time.strftime('%Y-%m-%d %H:%M:%S'), **fields), indent=1)
     print(track_id, fields.get('status'), fields.get('tier', ''), fields.get('reason', ''), flush=True)
