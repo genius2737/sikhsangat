@@ -4,10 +4,14 @@
 // line with its start and end. The player shows the line being sung, large and lit, and the next one smaller.
 // A track without such a file plays as before, with no text.
 
+import type { SyncWord, Tier } from './wordsync';
+
 export type KirtanLine = { id: number; shabad: number | null; ang: number | null; line: number | null; gur: string };
-export type KirtanOccurrence = { lineId: number; start: number; end: number };
+// words: only for files whose word timing passed the automatic checks (scripts/timing).
+export type KirtanOccurrence = { lineId: number; start: number; end: number; words?: SyncWord[] };
 export type KirtanTimings = {
   id: string;
+  tier: Tier;
   text: string; // which shabad, as the batch named it
   lines: Map<number, KirtanLine>;
   sequence: KirtanOccurrence[]; // in time order, never overlapping
@@ -42,15 +46,19 @@ export function parseKirtanLines(raw: unknown, id: string): KirtanTimings | null
     lines.set(l.id, { id: l.id, shabad: int(l.shabad), ang: int(l.ang), line: int(l.line), gur: l.gur.normalize('NFC').trim() });
   }
   const sequence: KirtanOccurrence[] = [];
+  const tier: Tier = r.tier === 'verified-word' || r.tier === 'line-level' ? r.tier : 'unverified';
   let last = 0;
   for (const o of r.sequence.slice(0, MAX_SEQUENCE)) {
     if (!o || !lines.has(o.line_id) || !fin(o.start) || !fin(o.end) || o.end <= o.start || o.start < last - 0.05) continue;
     const start = Math.max(0, o.start);
-    sequence.push({ lineId: o.line_id, start, end: o.end });
+    const words: SyncWord[] = tier === 'verified-word' && Array.isArray(o.words)
+      ? o.words.filter((x: any) => x && typeof x.w === 'string' && fin(x.start) && fin(x.end)).map((x: any) => ({ w: x.w, start: x.start, end: x.end, sung: x.sung === true }))
+      : [];
+    sequence.push(words.length ? { lineId: o.line_id, start, end: o.end, words } : { lineId: o.line_id, start, end: o.end });
     last = o.end;
   }
   if (!sequence.length) return null;
-  return { id, text: typeof r.bani_or_shabad === 'string' ? r.bani_or_shabad : '', lines, sequence };
+  return { id, tier, text: typeof r.bani_or_shabad === 'string' ? r.bani_or_shabad : '', lines, sequence };
 }
 
 // Index of the last occurrence that began at or before t, or -1.
@@ -75,6 +83,16 @@ export function kirtanAt(tm: KirtanTimings, t: number): KirtanView {
 }
 
 export const lineText = (tm: KirtanTimings, k: number) => (k >= 0 && k < tm.sequence.length ? tm.lines.get(tm.sequence[k].lineId)?.gur ?? '' : '');
+
+// The word being sung at time t in occurrence k, as an index into its words, or -1. A word stays lit until the next
+// one starts, within the line.
+export function kirtanWord(tm: KirtanTimings, k: number, t: number): number {
+  const words = tm.sequence[k]?.words;
+  if (!words || t >= tm.sequence[k].end + LINE_HOLD_SECONDS) return -1;
+  let at = -1;
+  words.forEach((w, i) => { if (w.sung && w.start <= t) at = i; });
+  return at;
+}
 
 // ---------- practising a part ----------
 // A part is a span of sung occurrences (indices into sequence, from <= to). It plays from a little before its first line

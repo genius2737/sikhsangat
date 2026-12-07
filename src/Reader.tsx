@@ -308,7 +308,7 @@ export function Reader({ id, load, header, baniId, aids, follow: followProp, sec
             v={v}
             i={i}
             word={audio.word && audio.word[0] === i ? audio.word[1] : -1}
-            followed={fa.line === i}
+            followed={fa.line === i || audio.line === i}
             fontSize={s.fontSize}
             english={aids ? aids.shown.english : s.english}
             translit={aids ? aids.shown.translit : s.translit}

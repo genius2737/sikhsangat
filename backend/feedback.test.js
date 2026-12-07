@@ -1,5 +1,6 @@
 // Send feedback (backend/feedback.js): the public POST, its limits, and the dashboard's Feedback inbox.
 // Run: node feedback.test.js (from backend/). Part of npm test.
+const { pickPort } = require('./testport.js');
 const { spawn } = require('child_process');
 const fs = require('fs'); const os = require('os'); const path = require('path');
 const F = require('./feedback');
@@ -33,7 +34,7 @@ const throws = (fn) => { try { fn(); return null; } catch (e) { return e; } };
 
 // ---------- the endpoints ----------
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ss-feedback-'));
-const port = 5900 + Math.floor(Math.random() * 90), base = `http://localhost:${port}`;
+const port = pickPort(5900, 90), base = `http://localhost:${port}`;
 const srv = spawn('node', ['server.js'], { cwd: __dirname, env: { ...process.env, PORT: port, DATA_DIR: dir, ADMIN_PASSWORD: 'testpw-feedback' }, stdio: ['ignore', 'pipe', 'pipe'] });
 let logs = ''; srv.stdout.on('data', (d) => logs += d); srv.stderr.on('data', (d) => logs += d);
 const j = async (m, p, b, t, raw) => {
@@ -67,7 +68,7 @@ const msg = (over = {}) => ({ category: 'gurbani', text: 'Japji Sahib pauri 3 ha
   r = await j('POST', '/api/feedback', msg({ category: 'nope' })); ok(r.s === 400 && r.j.field === 'category', 'an unknown category is refused with its field');
   r = await j('POST', '/api/feedback', msg({ text: 'x'.repeat(1001) })); ok(r.s === 400 && r.j.field === 'text', 'over 1000 characters is refused');
   r = await j('POST', '/api/feedback', null, null, '{"category":"bug","text":"' + 'x'.repeat(9000) + '"}').catch(() => ({ s: 0 }));
-  ok(r.s === 400 || r.s === 0, 'a body over the size limit is refused');
+  ok(r.s === 400 || r.s === 413 || r.s === 0, 'a body over the size limit is refused');
   r = await j('GET', '/api/feedback/anything'); ok(r.s === 404, 'no public way to read feedback');
 
   const stored = JSON.parse(fs.readFileSync(path.join(dir, 'feedback.json'), 'utf8'));

@@ -1,5 +1,6 @@
 // TV app backend (backend/tvsync.js): the dashboard's TV lists collection and Send to TV copies under a TV code.
 // Run: node tvsync.test.js (from backend/). Part of npm test.
+const { pickPort } = require('./testport.js');
 const { spawn } = require('child_process');
 const fs = require('fs'); const os = require('os'); const path = require('path');
 const T = require('./tvsync');
@@ -27,7 +28,7 @@ const ok = (c, msg) => { if (!c) { console.error('FAIL:', msg); fail = true; } e
 const tmp = [];
 function start(env = {}) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ss-tv-')); tmp.push(dir);
-  const port = 5000 + Math.floor(Math.random() * 900);
+  const port = pickPort(5000, 900);
   const srv = spawn('node', ['server.js'], { cwd: __dirname, env: { ...process.env, PORT: port, DATA_DIR: dir, ADMIN_PASSWORD: 'testpw', ...env }, stdio: ['ignore', 'pipe', 'pipe'] });
   const s = { dir, srv, logs: '', base: `http://localhost:${port}` };
   srv.stdout.on('data', (d) => s.logs += d); srv.stderr.on('data', (d) => s.logs += d);
@@ -89,9 +90,9 @@ const one = start(), two = start({ TV_KEEP_MS: '1500' });
   ok(r.s === 200 && r.j.lines.length === 2 && r.j.name === 'my WORDS', 'the copy can be edited on its own');
   ok((await j('GET', `/api/tv/${CODE}/lists`)).j.lists[0].lines[0] === 'Edited line one', 'the TV gets the edited text');
   r = await j('POST', `/api/tv/${CODE}/lists`, { name: 'Long', lines: ['x'.repeat(141)] }); ok(r.s === 400 && r.j.field === 'lines', 'Send to TV: line length limit');
-  // Too big: the server stops reading, so the answer is a 400 or a closed connection, never a stored copy.
+  // Too big: the server stops reading, so the answer is a 400, a 413 or a closed connection, never a stored copy.
   r = await j('POST', `/api/tv/${CODE}/lists`, null, null, '{"name":"' + 'x'.repeat(70000) + '"}').catch(() => ({ s: 0 }));
-  ok((r.s === 400 || r.s === 0) && (await j('GET', `/api/tv/${CODE}/lists`)).j.lists.length === 1, 'Send to TV: body size limit');
+  ok((r.s === 400 || r.s === 413 || r.s === 0) && (await j('GET', `/api/tv/${CODE}/lists`)).j.lists.length === 1, 'Send to TV: body size limit');
   r = await j('POST', `/api/tv/${CODE}/lists`, { name: 'Empty', lines: [] }); ok(r.s === 400, 'Send to TV: an empty list is refused');
   r = await j('PUT', `/api/tv/${CODE}/lists/nope`, { lines: ['a'] }); ok(r.s === 404, 'editing a copy that is not there: 404');
   r = await j('POST', `/api/tv/${CODE}/lists`, { name: 'Second', lines: ['b'] });

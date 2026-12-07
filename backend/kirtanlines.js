@@ -6,7 +6,7 @@
 //     sequence: [{ line_id, ang, line, start, end, conf }] } every sung line occurrence, in time order
 // Checked on every read (zero dependencies, also used by the batch before it writes), so a hand-edited file can never
 // break the app. The app is only ever given files graded A or B and marked deployable.
-const LIMITS = { lines: 600, sequence: 5000, gur: 1000, text: 300 };
+const LIMITS = { lines: 600, sequence: 5000, words: 200, gur: 1000, text: 300 };
 const isNum = (v) => typeof v === 'number' && Number.isFinite(v);
 const isInt = (v) => typeof v === 'number' && Number.isInteger(v);
 const err = (field, message) => Object.assign(new Error(message), { field });
@@ -43,10 +43,17 @@ function checkKirtanLines(raw, id) {
     if (!isNum(o.conf)) throw err('sequence', `${at}: conf must be a number`);
     last = o.end;
     const l = byId.get(o.line_id);
-    return { line_id: o.line_id, ang: l.ang, line: l.line, start: o.start, end: o.end, conf: o.conf };
+    const occurrence = { line_id: o.line_id, ang: l.ang, line: l.line, start: o.start, end: o.end, conf: o.conf };
+    // Word times inside the line, from scripts/timing. Only whole, sensible lists are passed on.
+    if (o.words !== undefined) {
+      if (!Array.isArray(o.words) || o.words.length > LIMITS.words || !o.words.every((w) => w && typeof w.w === 'string' && w.w.length <= 100 && isNum(w.start) && isNum(w.end) && w.end >= w.start)) throw err('sequence', `${at}: words must be a list of { w, start, end }`);
+      occurrence.words = o.words.map((w) => ({ w: w.w, start: w.start, end: w.end, conf: isNum(w.conf) ? w.conf : 0, sung: w.sung === true }));
+    }
+    return occurrence;
   });
   const out = { id, kind: 'kirtan', bani_or_shabad: text('bani_or_shabad'), method: text('method'), avg_conf: raw.avg_conf, grade: raw.grade, deployable: raw.deployable, lines, sequence };
   if (isNum(raw.threshold)) out.threshold = raw.threshold;
+  if (raw.tier === 'verified-word' || raw.tier === 'line-level') out.tier = raw.tier;
   if (isNum(raw.duration) && raw.duration > 0) out.duration = raw.duration;
   return out;
 }
@@ -56,7 +63,7 @@ const servable = (k) => !!k && (k.grade === 'A' || k.grade === 'B') && k.deploya
 
 // One line for the dashboard.
 const kirtanSummary = (k) => ({
-  id: k.id, kind: 'kirtan', text: k.bani_or_shabad, method: k.method, avgConf: k.avg_conf, grade: k.grade, deployable: k.deployable,
+  id: k.id, kind: 'kirtan', tier: k.tier || 'unverified', text: k.bani_or_shabad, method: k.method, avgConf: k.avg_conf, grade: k.grade, deployable: k.deployable,
   occurrences: k.sequence.length, lines: k.lines.length, served: servable(k),
 });
 

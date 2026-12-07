@@ -122,4 +122,16 @@ test('a one-line quotation from another Shabad is folded in, not a stop for Next
   assert.deepEqual(K.shabadRuns(mk([[1, 5, 9], [3, 10, 30], [2, 31, 40], [1, 41, 45]])).map((r) => r.shabad), [10, 20, 10]);
 });
 
+test('word times inside a line are used only when the file passed the word checks', () => {
+  const words = [{ w: 'aa', start: 1, end: 2, sung: true }, { w: 'bb', start: 2.5, end: 3, sung: true }];
+  const raw = file();
+  raw.sequence = raw.sequence.map((o, i) => (i ? o : { ...o, words }));
+  assert.equal(parseKirtanLines(raw, ID).tier, 'unverified');
+  assert.equal(parseKirtanLines(raw, ID).sequence[0].words, undefined);
+  assert.equal(parseKirtanLines({ ...raw, tier: 'line-level' }, ID).sequence[0].words, undefined);
+  const tm = parseKirtanLines({ ...raw, tier: 'verified-word' }, ID);
+  assert.deepEqual([0.5, 1.2, 2.6].map((t) => K.kirtanWord(tm, 0, t)), [-1, 0, 1]);
+  assert.equal(K.kirtanWord(tm, 1, 100), -1);
+});
+
 console.log(`\n${n} kirtan-sync app tests passed`);

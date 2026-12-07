@@ -6,13 +6,13 @@ import { ScrollView, Text, View } from 'react-native';
 import { fonts, type, useTheme } from '@/ui';
 import { useContent } from '@/content';
 import { useListen } from '@/listen/PlayerProvider';
-import { useAngAids, useWords } from './hooks';
+import { useAngAids, useWordsState } from './hooks';
 import { LineRows, RowToggles } from './ThreeLanguageRows';
 import { buildRows, rowsCredit, TOGGLE_KEYS, type RowPrefs } from './rowsLogic';
 import { setRowPrefs, useRowPrefs } from './kirtanPrefs';
 import type { LineAids } from './kirtanText';
 import { NOT_VERIFIED_NOTE } from './karaokeLabel';
-import { currentWord, estimateTime, focusLine, lineState, wordState, type SyncLine, type WordState } from './wordsync';
+import { TIER_NOTE, currentWord, estimateTime, focusLine, lineState, wordState, type SyncLine, type WordState } from './wordsync';
 
 // Maroon lightened so it reads on the navy card (about 5:1); a dark maroon would vanish there.
 const MAROON = '#D98A96';
@@ -35,17 +35,19 @@ export function usePlaybackTime(reported: number, playing: boolean) {
 }
 
 // Lines wholly before or after the current time get a fixed colour and don't re-render as the time moves.
-const Line = memo(function Line({ line, state, t, cur, colors }: { line: SyncLine; state: 'past' | 'next' | 'active'; t: number; cur: number; colors: Record<WordState, string> }) {
+const Line = memo(function Line({ line, state, t, cur, colors, whole }: { line: SyncLine; state: 'past' | 'next' | 'active'; t: number; cur: number; colors: Record<WordState, string>; whole: boolean }) {
   return (
     <Text style={{ fontFamily: fonts.gurmukhi, fontSize: 20, lineHeight: 34, color: state === 'past' ? colors.past : colors.next }}>
       {state === 'active'
         ? line.words.map((w, i) => (
-          <Text key={i} style={{ color: colors[wordState(w, t, i === cur)] }}>{i ? ' ' : ''}{w.w}</Text>
+          <Text key={i} style={{ color: whole ? colors.current : colors[wordState(w, t, i === cur)] }}>{i ? ' ' : ''}{w.w}</Text>
         ))
         : line.words.map((w) => w.w).join(' ')}
     </Text>
   );
 });
+
+export const NOT_VERIFIED = 'Word timing for this recording is not verified, so no words are lit.';
 
 // The extra rows under a Gurmukhi line; nothing until BaniDB's answer for its ang is in (a is undefined), so a line
 // never says "not available" before it has been asked. How they light: litFor in src/library/rowsLogic.ts.
@@ -61,8 +63,9 @@ export default function SyncedText() {
   const t = useTheme();
   const { on } = useContent();
   const { item, phase, currentTime } = useListen();
-  const id = on('library') && item?.kind === 'library' ? item.id : null;
-  const tm = useWords(id);
+  // Sehaj Paath recordings have their own switch (feat_sehaj).
+  const id = (on('library') && item?.kind === 'library') || (on('sehaj') && item?.kind === 'sehaj') ? item.id : null;
+  const { tm, none } = useWordsState(id);
   // Karaoke in three languages (feat_karaoke_scripts): rows under each Gurmukhi line, from BaniDB for the same line.
   const three = on('karaoke_scripts');
   const rp = useRowPrefs();
@@ -80,13 +83,16 @@ export default function SyncedText() {
     scroll.current?.scrollTo({ y: Math.max(0, y - 40), animated: true });
   }, [tm, focus]);
 
-  if (!tm) return null;
+  // A Sehaj Paath recording whose word timing did not pass the automatic checks: say so, light nothing.
+  if (!tm) return none && item?.kind === 'sehaj' ? (
+    <Text style={[type.small, { color: t.onNavySub, marginTop: 16 }]}>{NOT_VERIFIED}</Text>
+  ) : null;
   const cur = currentWord(tm, now);
 
   return (
     <View style={{ marginTop: 16, borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.12)', paddingTop: 12 }}>
-      <Text style={[type.small, { color: t.onNavySub, marginBottom: 6 }]} numberOfLines={2}>
-        Gurbani, lit as it is sung. Text: BaniDB.
+      <Text style={[type.small, { color: t.onNavySub, marginBottom: 6 }]} numberOfLines={3}>
+        Gurbani, lit as it is sung. Text: BaniDB. {TIER_NOTE[tm.tier]}
       </Text>
       {on('karaoke_library') && !tm.verified ? <Text style={[type.small, { color: t.onNavySub, marginBottom: 6 }]}>{NOT_VERIFIED_NOTE}</Text> : null}
       {three ? <RowToggles prefs={rp} onChange={setRowPrefs} /> : null}
@@ -102,7 +108,7 @@ export default function SyncedText() {
           const state = lineState(l, now, i === focus);
           return (
             <View key={i} onLayout={(e) => { ys.current[i] = e.nativeEvent.layout.y; }} style={{ paddingVertical: 3 }}>
-              <Line line={l} state={state} t={state === 'active' ? now : 0} cur={cur && cur[0] === i ? cur[1] : -1} colors={colors} />
+              <Line line={l} state={state} t={state === 'active' ? now : 0} cur={cur && cur[0] === i ? cur[1] : -1} colors={colors} whole={tm.tier === 'line-level' && !!cur && cur[0] === i} />
               {three ? <ExtraRows line={l} a={angAids.get(l.ang, l.line)} rp={rp} active={state === 'active'} word={cur && cur[0] === i ? cur[1] : null} /> : null}
             </View>
           );

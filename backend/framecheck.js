@@ -24,7 +24,7 @@ const path = require('path');
 // Sites the app's code links to that are not in any data list (Amritvela, maps credit, BaniDB, the Hukamnama source).
 const KNOWN_SITES = ['youtube.com', 'soundcloud.com', 'openstreetmap.org', 'amritvela.org', 'banidb.com', 'sgpc.net', 'sikhnet.com'];
 // The content lists the owner publishes (dashboard rows included). Never feedback, logs, accounts or the like.
-const CONTENT_FILES = ['history_links', 'katha_links', 'kirtan_links', 'dhadi_links', 'speeches_links', 'videos_links', 'paath_links',
+const CONTENT_FILES = ['history_links', 'katha_links', 'kirtan_links', 'dhadi_links', 'speeches_links', 'videos_links', 'paath_links', 'amritvela_links',
   'vyakhya', 'sources', 'radio', 'kirtan', 'bani_audio', 'news', 'library', 'announcements', 'events'];
 const TTL_MS = 12 * 3600 * 1000;
 const TTL_UNKNOWN_MS = 10 * 60 * 1000;
