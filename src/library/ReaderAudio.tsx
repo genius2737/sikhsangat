@@ -12,6 +12,7 @@ import { useListen } from '@/listen/PlayerProvider';
 import { useInlinePlayer } from '@/listen/placement';
 import { BoundedVolumePanel, VolumeButton } from '@/listen/VolumeControl';
 import SeekBar from '@/listen/SeekBar';
+import SeekTen from '@/listen/SeekTen';
 import type { Verse } from '@/api/banidb';
 import { useBaniTracks, useWords } from './hooks';
 import { useOffline } from './offline';
@@ -140,6 +141,7 @@ export function ReaderAudioBar({ audio, onPlay }: { audio: ReaderAudio; onPlay: 
             </Text>
           )}
         </View>
+        {mine ? <SeekTen /> : null}
         <VolumeButton compact open={showVolume} onPress={() => setShowVolume(!showVolume)} />
       </View>
       {showVolume ? <BoundedVolumePanel /> : null}
