@@ -1,5 +1,6 @@
 // Official embed players for outside links (src/links/embed.ts). Run: npm run test:links
 import { embedFor, embedHeight, mapEmbed, resolveMedia, webCsp, YOUTUBE_CHANNELS } from './embed.ts';
+import { apiBase } from '../apiBase.ts';
 
 let fail = 0;
 const ok = (c, msg) => { if (c) console.log('ok  :', msg); else { console.error('FAIL:', msg); fail++; } };
@@ -11,6 +12,12 @@ ok(media('https://api.example.org') === "media-src 'self' https: blob: data:" &&
 ok(media('http://localhost:4001/') === "media-src 'self' https: blob: data: http://localhost:4001", 'http server: that one origin may play, nothing else over http');
 ok(media('http://localhost:4001; script-src *') === "media-src 'self' https: blob: data:" && media('not an address') === "media-src 'self' https: blob: data:", 'a bad address adds nothing to the rules');
 ok(webCsp('http://localhost:4001').startsWith("frame-src 'self' https://www.youtube-nocookie.com "), 'the frame rule is unchanged');
+
+// The server address built into the app (src/apiBase.ts). "page-origin" is for preview builds only: the API is then on
+// the same address as the page.
+ok(apiBase('https://api.example.org/', 'https://web.example.org') === 'https://api.example.org' && apiBase(undefined, 'https://web.example.org') === '', 'an address, or none, is used as built');
+ok(apiBase('page-origin', 'https://web.example.org') === 'https://web.example.org' && apiBase('page-origin', 'http://localhost:8090') === 'http://localhost:8090', 'page-origin: the address the page came from');
+ok(apiBase('page-origin', undefined) === '' && apiBase('page-origin', 'null') === '' && apiBase('page-origin', 'file://') === '', 'page-origin with no web page (phone, file): no server');
 
 const yt = embedFor('https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=10');
 ok(yt?.provider === 'YouTube' && yt.url.startsWith('https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ?') && /autoplay=0/.test(yt.url), 'YouTube watch link -> youtube-nocookie embed, no autoplay');
