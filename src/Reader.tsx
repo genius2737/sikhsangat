@@ -10,7 +10,8 @@ import { scriptsViewOn } from './library/rowsLogic';
 import { verseCardSvg, cardFileName } from './sharecard/logic';
 import { shareCard } from './sharecard/share';
 import { FONT_STEP, MAX_FONT, MIN_FONT, clampFont } from './settings';
-import { Button, Pill, fonts, type, useTheme } from './ui';
+import { Button, Pill, fonts, type, useA11yPass, useTheme } from './ui';
+import { decorative, gurmukhiLang } from './a11y';
 import type { Verse } from './api/banidb';
 import { SPEEDS, SPEED_LABELS, markFinished, savePosition, setSpeed, useReaderState } from './readerState';
 import { atEnd, offsetFor, positionAt, type VerseBox } from './reader/position';
@@ -376,6 +377,7 @@ const VerseRow = memo(function VerseRow({ v, i, word, followed, fontSize, englis
   onLayoutAt: (i: number, e: LayoutChangeEvent) => void; onCopy: (v: Verse) => void; onTap?: (i: number) => void;
 }) {
   const t = useTheme();
+  const a11y = useA11yPass();
   const sub = Math.max(14, fontSize * 0.6);
   const shown = v.gurmukhi.split(/\s+/).filter(Boolean);
   // Only when the displayed words line up one to one with the matched words; otherwise nothing is lit.
@@ -391,7 +393,7 @@ const VerseRow = memo(function VerseRow({ v, i, word, followed, fontSize, englis
       accessibilityHint="Long press to copy this verse"
       onLayout={(e) => onLayoutAt(i, e)}
     >
-      {gurmukhi ? <Text style={{ color: t.ink, fontFamily: fonts.gurmukhiBold, fontSize, lineHeight: Math.round(fontSize * 1.75) }}>
+      {gurmukhi ? <Text {...(gurmukhiLang(a11y) as object)} style={{ color: t.ink, fontFamily: fonts.gurmukhiBold, fontSize, lineHeight: Math.round(fontSize * 1.75) }}>
         {lit < 0
           ? (larivaar ? v.gurmukhi.replace(/\s+/g, '') : v.gurmukhi)
           : shown.map((w, k) => (
@@ -412,15 +414,17 @@ const VerseRow = memo(function VerseRow({ v, i, word, followed, fontSize, englis
 
 function BarButton({ icon, label, active, onPress, onLongPress }: { icon: keyof typeof Ionicons.glyphMap; label: string; active: boolean; onPress: () => void; onLongPress?: () => void }) {
   const t = useTheme();
+  const a11y = useA11yPass();
   return (
     <Pressable
       onPress={onPress}
       onLongPress={onLongPress}
       accessibilityRole="button"
+      accessibilityLabel={a11y ? label : undefined}
       accessibilityState={{ selected: active }}
       style={({ pressed }) => ({ flex: 1, minHeight: 48, borderRadius: 999, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, backgroundColor: active ? t.accent : t.card, borderWidth: 1, borderColor: active ? t.accent : t.line, opacity: pressed ? 0.85 : 1 })}
     >
-      <Ionicons name={icon} size={18} color={active ? t.onAccent : t.icon} />
+      <Ionicons name={icon} size={18} color={active ? t.onAccent : t.icon} {...decorative(a11y)} />
       <Text style={[type.label, { color: active ? t.onAccent : t.ink }]}>{label}</Text>
     </Pressable>
   );

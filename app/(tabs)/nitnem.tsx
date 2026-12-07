@@ -2,7 +2,8 @@ import React, { useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
-import { Card, GText, GURMUKHI_LINE, Pill, ProgressBar, Screen, type, useTheme } from '@/ui';
+import { Card, GText, GURMUKHI_LINE, Pill, ProgressBar, Screen, type, useA11yPass, useTheme } from '@/ui';
+import { decorative } from '@/a11y';
 import { NITNEM } from '@/data/nitnem';
 import { readToday, useReaderState } from '@/readerState';
 import { fraction } from '@/reader/position';
@@ -14,6 +15,7 @@ type Filter = (typeof FILTERS)[number];
 
 export default function Nitnem() {
   const t = useTheme();
+  const a11y = useA11yPass();
   const [filter, setFilter] = useState<Filter>('All');
   const { state: rs } = useReaderState();
   const { on } = useContent();
@@ -51,7 +53,7 @@ export default function Nitnem() {
               <Text style={[type.small, { color: t.sub }]}>{status ? `${b.when} · ${status}` : b.when}</Text>
               {pct > 0 && !done ? <View style={{ marginTop: 6 }}><ProgressBar value={pct} /></View> : null}
             </View>
-            {done ? <Ionicons name="checkmark-circle" size={22} color={t.icon} /> : <Ionicons name="chevron-forward" size={20} color={t.sub} />}
+            {done ? <Ionicons name="checkmark-circle" size={22} color={t.icon} {...decorative(a11y)} /> : <Ionicons name="chevron-forward" size={20} color={t.sub} {...decorative(a11y)} />}
           </Card>
         );
       })}
