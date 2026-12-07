@@ -154,7 +154,7 @@ ok(/isAllowedEmbed\(url\)/.test(read(path.join(ROOT, 'src/listen/OfficialEmbed.t
 // 4. No media control falls back to opening a page when something does not play.
 ok(!/Open original page/.test(code(read(path.join(ROOT, 'src/listen/NowPlaying.tsx')))), 'the player offers no page to open when a track fails');
 // 5. The website, the dashboard and /tv carry the frame allowlist as their CSP.
-ok(/installCsp\(\);/.test(read(path.join(ROOT, 'app/_layout.tsx'))) && /CSP_FRAME_SRC/.test(read(path.join(ROOT, 'src/links/csp.web.ts'))), 'the website sets the frame and media CSP at start-up');
+ok(/installCsp\(\);/.test(read(path.join(ROOT, 'app/_layout.tsx'))) && read(path.join(ROOT, 'src/links/csp.web.ts')).includes('webCsp(') && /CSP_FRAME_SRC.*CSP_MEDIA_SRC/.test(read(path.join(ROOT, 'src/links/embed.ts'))), 'the website sets the frame and media CSP at start-up');
 ok(/media\.CSP_FRAME_SRC/.test(read(path.join(ROOT, 'backend/server.js'))) && /media\.CSP_FRAME_SRC/.test(read(path.join(ROOT, 'backend/tvgate.js'))), 'the dashboard and /tv send the same frame allowlist');
 
 if (fail) process.exit(1);

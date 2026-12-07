@@ -113,31 +113,34 @@ export const useBaniTracks = (baniId: number | null) =>
 // or hidden in the dashboard) is kept for the session and removes the saved copy; no connection is not kept, so the
 // next play asks again. Either way the player just shows no text.
 const wordsCache = new Map<string, WordTimings | null>();
-export function useWords(id: string | null): WordTimings | null {
+export const useWords = (id: string | null): WordTimings | null => useWordsState(id).tm;
+// The same, plus whether the server said there are none (a 404): true only after it answered, never while it loads.
+export function useWordsState(id: string | null): { tm: WordTimings | null; none: boolean } {
   const [tm, setTm] = useState<WordTimings | null>(() => (id && wordsCache.get(id)) || null);
+  const [none, setNone] = useState(() => !!id && wordsCache.get(id) === null);
   useEffect(() => {
-    if (!id) { setTm(null); return; }
-    if (wordsCache.has(id)) { setTm(wordsCache.get(id) ?? null); return; }
+    if (!id) { setTm(null); setNone(false); return; }
+    if (wordsCache.has(id)) { const v = wordsCache.get(id) ?? null; setTm(v); setNone(v === null); return; }
     let live = true, fresh = false;
-    setTm(null);
+    setTm(null); setNone(false);
     readSavedWords(id).then((v) => { if (live && !fresh && v) setTm(v); });
     getJson(wordsPath(id)).then(
       (raw) => {
         const v = parseWords(raw, id);
         fresh = true; wordsCache.set(id, v);
-        if (live) setTm(v);
+        if (live) { setTm(v); setNone(v === null); }
         if (v) keepWords(id, raw);
       },
       (e) => {
         if (!(e instanceof HttpError && e.status === 404)) return;
         fresh = true; wordsCache.set(id, null);
-        if (live) setTm(null);
+        if (live) { setTm(null); setNone(true); }
         dropSavedWords(id);
       },
     );
     return () => { live = false; };
   }, [id]);
-  return tm;
+  return { tm, none };
 }
 
 // Kirtan line timings for the track that is playing (null: none, which is most tracks). Kept for the session; a 404

@@ -127,6 +127,18 @@ test('the Videos page text on the website does not say other pages open inside t
   assert.ok(read('../../app/videos.tsx').includes('videosIntroFor(Platform.OS)'));
 });
 
+test('Amritvela Trust: recordings show their date or event and duration, on the Amritvela screen', () => {
+  const rows = bundled(seed('amritvela_links'));
+  assert.ok(rows.length > 250);
+  assert.deepEqual(sectionsOf('amritvela_links', rows), ['SikhNet', 'Apple Music', 'YouTube'], 'SoundCloud and other sites wait for review');
+  const day = rows.find((r) => r.event === '20 Oct 2020, Chaliya 2020 Day 1');
+  assert.equal(detailOf(day), `20 Oct 2020, Chaliya 2020 Day 1 · ${day.duration} · ${day.group} · SikhNet`);
+  assert.equal(buttonText(day), 'Read the page here');
+  assert.equal(buttonText(rows.find((r) => r.site === 'Apple Music')), 'Plays here');
+  assert.ok(matches(day, 'chaliya day 1'));
+  assert.match(read('../../app/amritvela.tsx'), /<OfficialLinks list="amritvela_links"/);
+});
+
 let n = 0;
 for (const [name, fn] of tests) { fn(); n++; console.log('ok  :', name); }
 console.log(`\n${n} official links app tests passed`);

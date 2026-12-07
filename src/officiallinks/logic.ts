@@ -5,8 +5,8 @@
 // Plain TypeScript with no React Native imports, so `npm run test:official-links` can load it in Node.
 import { resolveMedia } from '../links/embed.ts';
 
-export type ListId = 'kirtan_links' | 'katha_links' | 'videos_links' | 'speeches_links' | 'dhadi_links' | 'paath_links' | 'history_links';
-export type LinkRow = { id: string; title: string; section: string; group: string; site: string; url: string; credit: string; stream?: string; year?: string };
+export type ListId = 'kirtan_links' | 'katha_links' | 'videos_links' | 'speeches_links' | 'dhadi_links' | 'paath_links' | 'history_links' | 'amritvela_links';
+export type LinkRow = { id: string; title: string; section: string; group: string; site: string; url: string; credit: string; stream?: string; year?: string; event?: string; duration?: string };
 
 // Copies of LISTS in backend/officiallinks.js (the tests check they match): the switch and the sections of each list.
 export const LISTS: Record<ListId, { flag: string; sections: string[] }> = {
@@ -17,6 +17,7 @@ export const LISTS: Record<ListId, { flag: string; sections: string[] }> = {
   dhadi_links: { flag: 'dhadi', sections: ['Dhadi Vaar', 'SikhSong'] },
   paath_links: { flag: 'sources', sections: ['Paath'] },
   history_links: { flag: 'history', sections: ['The 10 Guru Sahib', 'Gurus family and early Sikhs', 'Early Gursikhs', 'Chronology', 'Bhakti movement and Bhagats', 'Sikh life', 'Warriors and martyrs'] },
+  amritvela_links: { flag: 'amritvela', sections: ['SikhNet', 'Apple Music', 'YouTube', 'SoundCloud', 'Other sites'] },
 };
 
 // Our own words. OPENS is the same as PLAY_TEXT.opensSite in src/listen/logic.ts (the tests check it).
@@ -53,6 +54,8 @@ export const TEXT = {
   historyGurusDetail: 'The timeline of the Gurus’ lives, written for this app',
   kirtanHeading: 'Official collections',
   paathHeading: 'Official paath pages',
+  amritvelaHeading: 'Recordings',
+  amritvelaIntro: 'Recordings of Bhai Gurpreet Singh (Rinku Veer Ji) on SikhNet Play, Apple Music, YouTube and other sites. Permission for these recordings from Amritvela Trust is pending. Nothing is copied to this app.',
 } as const;
 
 const str = (v: unknown) => (typeof v === 'string' ? v.trim() : '');
@@ -71,8 +74,8 @@ export function cleanRows(raw: unknown): LinkRow[] {
     if (!title || !isHttps(url) || seen.has(id)) continue;
     seen.add(id);
     const stream = str(r.stream);
-    const year = str(r.year);
-    out.push({ id, title, section: str(r.section), group: str(r.group), site: str(r.site), url, credit: str(r.credit), ...(isHttps(stream) ? { stream } : {}), ...(year ? { year } : {}) });
+    const year = str(r.year), event = str(r.event), duration = str(r.duration);
+    out.push({ id, title, section: str(r.section), group: str(r.group), site: str(r.site), url, credit: str(r.credit), ...(isHttps(stream) ? { stream } : {}), ...(year ? { year } : {}), ...(event ? { event } : {}), ...(duration ? { duration } : {}) });
   }
   return out;
 }
@@ -91,7 +94,7 @@ export const sectionLabel = (s: string, n: number) => `${s} · ${n}`;
 const fold = (s: string) => s.toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g, '');
 export function matches(r: LinkRow, q: string) {
   const words = fold(q).split(/\s+/).filter(Boolean);
-  const hay = fold(`${r.title} ${r.group} ${r.site}`);
+  const hay = fold(`${r.title} ${r.group} ${r.site} ${r.event || ''}`);
   return words.every((w) => hay.includes(w));
 }
 
@@ -123,7 +126,7 @@ export const tapAction = (r: LinkRow): 'play' | 'embed' | 'open' => (r.stream &&
 // say they open inside the app.
 export const videosIntroFor = (os: string) => (os === 'web' ? TEXT.videosIntroWeb : TEXT.videosIntro);
 export const buttonText = (r: LinkRow) => (tapAction(r) === 'open' ? TEXT.opens : TEXT.plays);
-export const detailOf = (r: LinkRow) => [r.year || '', r.group && r.group !== r.section ? r.group : '', r.site].filter(Boolean).join(' · ');
+export const detailOf = (r: LinkRow) => [r.year || '', r.event || '', r.duration || '', r.group && r.group !== r.section ? r.group : '', r.site].filter(Boolean).join(' · ');
 
 // The player's item for a row with a stream (the same shape as src/listen/logic.ts ListenItem).
 export function toPlayerItem(r: LinkRow) {

@@ -28,7 +28,7 @@ export default function MiniPlayer() {
   const station = !!item.report && !!item.page;
   const line = phase === 'error' ? "Couldn't play · tap to retry" : station && phase === 'playing' ? item.credit || phaseLabel[phase] : phase === 'paused' ? subtitle(item) : phaseLabel[phase];
   // Stations play from the Listen tab or the Radio screen; the bar opens whichever the app shows.
-  const home = item.kind === 'library' ? '/library' : item.kind === 'vyakhya' ? '/vyakhya' : station && !featureOn('listen') ? '/radio' : '/listen';
+  const home = item.kind === 'library' ? '/library' : item.kind === 'vyakhya' ? '/vyakhya' : item.kind === 'sehaj' ? '/sehaj-paath' : station && !featureOn('listen') ? '/radio' : '/listen';
   return (
     <View pointerEvents="box-none" style={{ position: 'absolute', left: 12, right: 12, bottom }}>
       {/* The volume panel opens above the bar, on the same navy, and stays until Volume is tapped again. */}

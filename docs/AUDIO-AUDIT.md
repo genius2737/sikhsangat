@@ -59,7 +59,8 @@ it on 9.5 s or more. The dead link (404) showed "Couldn't play. This track is no
 | 3b313f203c2e | Kirtan and Shabads / Harjinder Singh / Sawal Sunder Ramaiya | Ends at 571 of 721 s |
 | 8c96e846fefa | Kirtan and Shabads / Ravinder Singh / Jaahar Peer Jagat Guru Baba | Ends at 26 of 588 s |
 | b6b6c10023a0 | Dhadi and Vaaran / Kavishr Jarnail Singh Sabhrawa / Parsang Bibi Rajni | Ends at 1,427 of 3,099 s |
-| c01b4fcb7999 | Kirtan and Shabads / Jagjit Singh / Jaise Jal Te Budbuda | The MP3 does not decode |
+
+One of the 12 (an MP3 that did not decode) was removed from the app on 3 Dec 2026 as damaged, so 11 are listed.
 
 In the app a 404 track shows "Couldn't play" with Retry (seen in the sample), and continuous play skips it (at most 3
 in a row, then it stops and says so; `test:player-web`). A cut-short file plays until it ends early, then moves on. Nothing was deleted
