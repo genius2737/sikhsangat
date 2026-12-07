@@ -149,6 +149,30 @@ class Text(unittest.TestCase):
         self.assertEqual(differ[:5], [], f'{len(differ)} of {len(words)} words differ')
 
 
+class Chunks(unittest.TestCase):
+    def test_with_5_s_of_context_no_words_are_lost_where_a_piece_ends(self):
+        """The int8 aligner sometimes hears nothing in the last seconds of the audio it is given (seen on
+        b55d12584f95: 4 s). With 5 s of context (opt-in) those seconds are not part of what is kept."""
+        import engine
+        self.addCleanup(setattr, engine, 'CTX', engine.CTX)
+        engine.CTX = 5 * engine.SR
+
+        class Deaf:
+            def run(self, _, feed):
+                x = feed['input_values'][0]
+                logits = np.zeros((1, (len(x) - 400) // engine.HOP + 1, V), np.float32)
+                logits[0, :, 7] = 9.0  # a letter everywhere ...
+                logits[0, -200:, :] = 0.0
+                logits[0, -200:, 0] = 9.0  # ... except the last 4 seconds of the input
+                return [logits]
+
+        m = engine.Model.__new__(engine.Model)
+        m.kind, m.input, m.sess = 'mms', 'input_values', Deaf()
+        pcm = np.random.default_rng(1).normal(size=65 * engine.SR).astype(np.float32)
+        heard = m.emissions(pcm).argmax(axis=1)
+        self.assertTrue((heard[:60 * 50] == 7).all(), f'{int((heard[:60 * 50] != 7).sum())} frames lost')
+
+
 if __name__ == '__main__':
     sys.stdout.reconfigure(encoding='utf-8', errors='replace')
     unittest.main(verbosity=1)

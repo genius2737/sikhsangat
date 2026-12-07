@@ -1,9 +1,12 @@
 """One recording, start to end: text, two models, alignment, checks, timing file, review page, deploy.
 
-usage: python track.py <id> [--threads N] [--review] [--deploy] [--keep-emissions] [--fail]
+usage: python track.py <id> [--threads N] [--separate] [--review] [--deploy] [--keep-emissions] [--fail]
+--separate: both models, the shabad search and the checks hear the voice alone (stems.py); the file's times are the
+recording's own. The checks and their tolerances are the same.
 Exit 0: finished (whatever the verdict, it is in state/status/<id>.json). Anything else: it failed and may be retried.
 """
 import argparse
+import functools
 import json
 import os
 import shutil
@@ -18,6 +21,7 @@ import engine
 import qa
 import review
 import sehaj
+import stems
 import texts
 from classify import classify
 from common import (AUDIO, BACKUP, DATA, FRAME, HOME, KWORK, OUT, REMOVED, REVIEW, SCRIPTS, STATUS, WORK, is_marker,
@@ -26,6 +30,20 @@ from common import (AUDIO, BACKUP, DATA, FRAME, HOME, KWORK, OUT, REMOVED, REVIE
 RAHAO = 'ਰਹਾਉ'
 METHOD = ('line-graph CTC Viterbi on the exact BaniDB text (repeats and pauses kept); mms-300m forced aligner (int8), '
           'checked against a separately decoded Punjabi wav2vec2-xlsr-53; v1')
+
+
+def method(separate):
+    return METHOD + ('; on the vocals alone (Demucs htdemucs)' if separate else '')
+
+
+def shareable(first, separate):
+    """May a duplicate of this recording take over its result? Not one made the other way."""
+    return bool(first) and first.get('status') in ('aligned', 'needs-review', 'unverified') and (bool(first.get('separated')) or not separate)
+
+
+def too_long(error):
+    """align.py's own refusal: the same every time, unlike a machine that is out of memory just now."""
+    return str(error).startswith('too long for one pass')
 
 
 def library_track(track_id):
@@ -167,8 +185,8 @@ def public(w):
     return {k: w[k] for k in ('w', 'start', 'end', 'conf', 'sung')}
 
 
-def timing_file(track_id, picked, seq, metrics, tier, duration, kirtan_lines):
-    base = dict(id=track_id, method=METHOD, avg_conf=metrics['avg_conf'], threshold=qa.BAD_CONF, duration=duration, tier=tier,
+def timing_file(track_id, picked, seq, metrics, tier, duration, kirtan_lines, separate=False):
+    base = dict(id=track_id, method=method(separate), avg_conf=metrics['avg_conf'], threshold=qa.BAD_CONF, duration=duration, tier=tier,
                 qa=dict(agree=metrics['agree'], median_abs_diff_s=metrics['median_abs_diff_s'], line_agree=metrics['line_agree'], listened=False))
     if not kirtan_lines:
         sequence = []
@@ -198,7 +216,10 @@ def deploy(track_id, data):
     write_json(target, data)
 
 
-def finish(track_id, **fields):
+def finish(track_id, separate=False, **fields):
+    if separate:
+        fields['separated'] = True
+    fields['context_s'] = engine.CTX // engine.SR  # which chunking made this result (docs/TIMING-V2.md)
     write_json(STATUS / f'{track_id}.json', dict(id=track_id, finished=time.strftime('%Y-%m-%d %H:%M:%S'), **fields), indent=1)
     print(track_id, fields.get('status'), fields.get('tier', ''), fields.get('reason', ''), flush=True)
 
@@ -206,28 +227,29 @@ def finish(track_id, **fields):
 def process(args):
     t0 = time.time()
     tid = args.id
+    done = functools.partial(finish, tid, args.separate)
     if tid in REMOVED:
         raise SystemExit(f'{tid} was removed and is never processed')
     by_ang = sehaj.is_sehaj(tid)
     track = sehaj.track(tid) if by_ang else library_track(tid)
     info = classify(track)
     if info['target'] is None:
-        return finish(tid, status='blocked', reason=info['reason'])
+        return done(status='blocked', reason=info['reason'])
     source = sehaj.source_path(track) if by_ang else AUDIO / f'{tid}.mp3'
     if not source.exists():
-        return finish(tid, status='blocked', reason='no audio file on this PC')
+        return done(status='blocked', reason='no audio file on this PC')
 
     # Exact duplicate audio shares timing (the manifest names the first copy); a different performance never does.
     dup = (read_json(HOME / 'state' / 'duplicates.json', {}) or {}).get(tid)
     first = read_json(STATUS / f'{dup}.json') if dup else None
-    if first and first.get('status') in ('aligned', 'needs-review', 'unverified'):
+    if shareable(first, args.separate):
         data = read_json(OUT / f'{dup}.json')
         if data and engine.sha256(source) == engine.sha256(AUDIO / f'{dup}.mp3'):
             data['id'] = tid
             write_json(OUT / f'{tid}.json', data)
             if args.deploy and first['status'] == 'aligned':
                 deploy(tid, data)
-            return finish(tid, status=first['status'], tier=first.get('tier'), reason=f'same audio as {dup}', shared_with=dup,
+            return done(status=first['status'], tier=first.get('tier'), reason=f'same audio as {dup}', shared_with=dup,
                           published=bool(args.deploy and first['status'] == 'aligned'))
 
     work = WORK / tid
@@ -235,10 +257,15 @@ def process(args):
     facts = engine.mp3_facts(source)
     pcm = engine.decode(source)
     duration = round(len(pcm) / engine.SR, 2)
+    separate_seconds = None
+    if args.separate:
+        started = time.time()
+        pcm = stems.vocal_pcm(tid, source, args.threads, len(pcm))
+        separate_seconds = round(time.time() - started)
     db = engine.levels(pcm)
     emis = {}
     for kind in ('mms', 'pa'):
-        cache = work / f'emis-{kind}.npy'
+        cache = work / f"emis-{kind}{'-vocals' if args.separate else ''}.npy"
         if cache.exists():
             emis[kind] = np.load(cache)
         else:
@@ -257,7 +284,7 @@ def process(args):
     else:
         found = pick_shabad(track, emis['mms'], work)
         if not found['lines'] or found['grade'] not in ('A', 'B'):
-            return finish(tid, status='unverified', tier='unverified', reason=f"the shabad sung could not be identified with confidence (grade {found['grade']})",
+            return done(status='unverified', tier='unverified', reason=f"the shabad sung could not be identified with confidence (grade {found['grade']})",
                           shabads=found['shabads'], seconds=round(time.time() - t0))
         verses = found['lines']
         lines = [dict(words=v['words'], shabad=v['shabad'], refrain=v['refrain']) for v in verses]
@@ -276,12 +303,12 @@ def process(args):
     metrics['mp3'] = facts
     metrics['duration_decoded_s'] = duration
     report = dict(id=tid, title=track.get('title'), artist=track.get('artist'), album=track.get('album'), category=info['category'],
-                  mode=mode, text=picked['variant'], tier=tier, status=status, reasons=reasons, metrics=metrics, listened=False)
+                  mode=mode, text=picked['variant'], tier=tier, separated=args.separate, status=status, reasons=reasons, metrics=metrics, listened=False)
     write_json(work / 'report.json', report, indent=1)
 
     if occ:
         seq = sequence_words(occ, picked['lines'], diffs, qa.TOL[mode]['wide'], tier)
-        data = timing_file(tid, picked, seq, metrics, tier, duration, target['type'] == 'shabad')
+        data = timing_file(tid, picked, seq, metrics, tier, duration, target['type'] == 'shabad', args.separate)
         write_json(OUT / f'{tid}.json', data)
         if args.review:
             shown = [dict(start=next((w['start'] for w in ws if w['placed']), 0),
@@ -292,10 +319,10 @@ def process(args):
                          shown, report, pcm, duration)
         if args.deploy and status == 'aligned':
             deploy(tid, data)
-    finish(tid, status=status, tier=tier, reason='; '.join(reasons), text=picked['variant'], duration=duration,
+    done(status=status, tier=tier, reason='; '.join(reasons), text=picked['variant'], duration=duration,
            published=bool(args.deploy and status == 'aligned' and occ),
            agree=metrics.get('agree'), median_abs_diff_s=metrics.get('median_abs_diff_s'), line_agree=metrics.get('line_agree'),
-           seconds=round(time.time() - t0))
+           seconds=round(time.time() - t0), separate_seconds=separate_seconds)
 
 
 if __name__ == '__main__':
@@ -307,4 +334,11 @@ if __name__ == '__main__':
     ap.add_argument('--deploy', action='store_true')
     ap.add_argument('--keep-emissions', action='store_true')
     ap.add_argument('--fail', action='store_true')
-    process(ap.parse_args())
+    ap.add_argument('--separate', action='store_true')
+    args = ap.parse_args()
+    try:
+        process(args)
+    except MemoryError as e:
+        if not too_long(e):
+            raise
+        finish(args.id, args.separate, status='unverified', tier='unverified', reason=f'the recording is {e}')
