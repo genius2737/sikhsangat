@@ -102,6 +102,17 @@ test('the credit names BaniDB and the meaning keys used by the rows that are on'
   assert.equal(R.rowsCredit([], { devanagari: true, roman: false, en: false, hi: false }), 'Text and meanings: BaniDB');
 });
 
+test('the ang cache keeps only the 50 used most recently', () => {
+  const c = new Map();
+  for (let a = 1; a <= 60; a++) R.keepRecent(c, `t:${a}`, a);
+  assert.equal(R.ANG_CACHE_MAX, 50);
+  assert.equal(c.size, 50);
+  assert.ok(!c.has('t:10') && c.has('t:11') && c.has('t:60'));
+  R.keepRecent(c, 't:11', 11); // used again, so the next one in line goes instead
+  R.keepRecent(c, 't:61', 61);
+  assert.ok(c.has('t:11') && !c.has('t:12'));
+});
+
 test('wiring: behind feat_karaoke_scripts (default off), remembered per person, kirtan keeps its not verified label, no playback changes', () => {
   const content = readFileSync(join(ROOT, 'src/content.tsx'), 'utf8');
   assert.match(content, /feat_karaoke_scripts: 'off'/);
