@@ -11,6 +11,8 @@
 // Playwright and Chromium are installed once into a folder outside the repo (<os temp>/sangat-saathi-smoke, or
 // SMOKE_DIR), shared with npm run test:smoke, so they never touch package.json. Nothing touches backend/data/.
 // The "audio" is a second of silence made by this test and answered inside the browser for https://audio.test/.
+import { createRequire as _cr } from 'node:module';
+const { pickPort } = _cr(import.meta.url)('./testport.js');
 import { execFileSync, spawn } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
@@ -69,7 +71,7 @@ const dir = mkdtempSync(join(tmpdir(), 'ss-play-be-'));
 const track = (n) => L.cleanTrack({ id: L.trackId(`https://sikhlive.com/test/lib-${n}.mp3`), heading: 'Kirtan and Shabads', artist: 'Test Singh', album: 'A', title: `Library test ${n}`, url: `https://sikhlive.com/test/lib-${n}.mp3`, page: '', credit: 'Source: test', license: '', approved: true });
 writeFileSync(join(dir, 'library.json'), JSON.stringify(L.makeLibrary([track(1), track(2)])));
 
-const port = 6500 + Math.floor(Math.random() * 90);
+const port = pickPort(6500, 90);
 const base = `http://localhost:${port}`;
 const srv = spawn(process.execPath, ['server.js'], { cwd: HERE, env: { ...process.env, PORT: String(port), DATA_DIR: dir, ADMIN_PASSWORD: PW }, stdio: 'ignore' });
 const api = async (m, p, b, t) => {
@@ -223,7 +225,7 @@ async function openList(page, k, filter) {
     ok((await rowButtons(page, '#main tr:has-text("Live stream")')).join() === `${PLAY},Preview,Check link`, 'amritvela: Play beside Preview, then Check link');
     await page.click('#main tr:has-text("Live stream") button.play');
     await wait(200);
-    ok(/youtube\.com\/embed/.test(await page.getAttribute('#plEmbed iframe', 'src') || '') && /Amritvela/.test(await title(page)), 'amritvela: the official embed shows in the bar (switched from the Library track)');
+    ok(/youtube-nocookie\.com\/embed/.test(await page.getAttribute('#plEmbed iframe', 'src') || '') && /Amritvela/.test(await title(page)), 'amritvela: the official embed shows in the bar (switched from the Library track)');
     await page.click('#plStop');
 
     // ---------- Search results ----------

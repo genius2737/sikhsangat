@@ -10,9 +10,13 @@ import { MIN_TOUCH, SwitchRow, fonts, type, useTheme } from '@/ui';
 import { useContent } from '@/content';
 import { useListen } from '@/listen/PlayerProvider';
 import { useKirtanLines } from './hooks';
+import { NOT_VERIFIED_LABEL } from './karaokeLabel';
 import { usePlaybackTime } from './SyncedText';
-import { KIRTAN_SIZES, NEXT_SCALE, kirtanAt, lineText, stepSize } from './kirtansync';
-import { setKirtanPrefs, setTextPrefs, useKirtanPrefs, useTextPrefs } from './kirtanPrefs';
+import { KIRTAN_SIZES, NEXT_SCALE, kirtanAt, kirtanWord, lineText, stepSize } from './kirtansync';
+import { TIER_NOTE } from './wordsync';
+import { setKirtanPrefs, setRowPrefs, setTextPrefs, useKirtanPrefs, useRowPrefs, useTextPrefs } from './kirtanPrefs';
+import { LineRows, RowToggles } from './ThreeLanguageRows';
+import { buildRows, rowsCredit, TOGGLE_KEYS } from './rowsLogic';
 import { useKirtanAids } from './hooks';
 import KirtanPractice from './KirtanPractice';
 import KirtanSing from './KirtanSing';
@@ -22,7 +26,7 @@ import {
 } from './kirtanText';
 
 const LINE_HEIGHT = 1.55;
-// Kirtan timings are per line, found by an automatic audio check (grade A or B), never word by word.
+// Most kirtan timings are per line only, found by an automatic audio check. Words light only where the word checks passed.
 export const TIMING_NOTE = 'Timing is line by line, not word by word, from an automatic audio check (not listened through).';
 
 export default function KirtanLines() {
@@ -35,7 +39,10 @@ export default function KirtanLines() {
   const tm = useKirtanLines(id);
   const prefs = useKirtanPrefs();
   const tp = useTextPrefs();
-  const needAids = tp.meanings.length > 0 || tp.scripts.some((x) => x !== 'gurmukhi');
+  // Karaoke in three languages (feat_karaoke_scripts): one switch per extra row, Gurmukhi plus English meaning by default.
+  const three = on('karaoke_scripts');
+  const rp = useRowPrefs();
+  const needAids = three ? TOGGLE_KEYS.some((k) => rp[k]) : tp.meanings.length > 0 || tp.scripts.some((x) => x !== 'gurmukhi');
   const aids = useKirtanAids(tm, prefs.show && needAids);
   const now = usePlaybackTime(currentTime, phase === 'playing');
   const focused = useIsFocused();
@@ -44,13 +51,17 @@ export default function KirtanLines() {
 
   const view = kirtanAt(tm, now);
   const cur = lineText(tm, view.current), next = lineText(tm, view.next);
+  const words = view.current >= 0 ? tm.sequence[view.current].words : undefined;
+  const word = kirtanWord(tm, view.current, now);
   const curId = view.current >= 0 ? tm.sequence[view.current].lineId : -1;
   const nextId = view.next >= 0 ? tm.sequence[view.next].lineId : -1;
   const curRows = cur ? rowsFor(cur, aids.aids.get(curId), tp.scripts, tp.meanings) : null;
   const nextRows = next ? rowsFor(next, aids.aids.get(nextId), tp.scripts, []) : null;
   // The next line in the first chosen script that has text (Gurmukhi is always there).
   const nextLine = nextRows ? (nextRows.rows[0] ?? { kind: 'script', key: 'gurmukhi', text: next }) : null;
-  const credit = aidsCredit(aids.used, tp);
+  const credit = three ? rowsCredit(aids.used, rp) : aidsCredit(aids.used, tp);
+  // While BaniDB's answer is still coming, only the rows that exist are drawn, so nothing says "not available" too early.
+  const rows3 = three && cur ? buildRows(cur, aids.aids.get(curId), rp).filter((r) => !r.missing || aids.state === 'ready') : null;
   const fontOf = (key: string) => (key === 'gurmukhi' || key === 'pa' ? fonts.gurmukhi : key === 'devanagari' || key === 'hi' ? fonts.devanagari : fonts.medium);
   const size = prefs.size, nextSize = Math.round(size * NEXT_SCALE);
   const smallest = size === KIRTAN_SIZES[0], largest = size === KIRTAN_SIZES[KIRTAN_SIZES.length - 1];
@@ -81,7 +92,7 @@ export default function KirtanLines() {
     <View style={{ marginTop: 16, borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.12)', paddingTop: 8 }}>
       <SwitchRow
         label="Show lines"
-        detail={`The Gurbani line being sung, and the next one. Text: BaniDB. ${TIMING_NOTE}`}
+        detail={`The Gurbani line being sung, and the next one. Text: BaniDB. ${tm.tier === 'verified-word' ? '' : `${TIMING_NOTE} `}${TIER_NOTE[tm.tier]}${on('karaoke_library') ? ` ${NOT_VERIFIED_LABEL}.` : ''}`}
         value={prefs.show}
         onChange={(v) => setKirtanPrefs({ show: v })}
         labelStyle={{ color: t.onNavy }}
@@ -94,6 +105,13 @@ export default function KirtanLines() {
             {sizeButton('A-', 'Smaller Gurbani text', -1, smallest)}
             {sizeButton('A+', 'Larger Gurbani text', 1, largest)}
           </View>
+          {three ? (
+            <>
+              <Text style={[type.small, { color: t.onNavySub, marginBottom: 6 }]}>Rows under each Gurmukhi line (each on or off)</Text>
+              <RowToggles prefs={rp} onChange={setRowPrefs} />
+            </>
+          ) : (
+            <>
           <Text style={[type.small, { color: t.onNavySub, marginBottom: 6 }]}>Read in (one or more)</Text>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 10 }}>
             {SCRIPTS.map((sc) => chip(SCRIPT_TEXT[sc].label, SCRIPT_TEXT[sc].a11y, tp.scripts.includes(sc), () => setTextPrefs(toggleScript(tp, sc)), fontOf(sc), tp.scripts.length === 1 && tp.scripts[0] === sc))}
@@ -103,18 +121,23 @@ export default function KirtanLines() {
             {chip('None', 'No meanings', tp.meanings.length === 0, () => setTextPrefs({ ...tp, meanings: [] }), fonts.medium)}
             {MEANINGS.map((m) => chip(MEANING_TEXT[m].label, MEANING_TEXT[m].a11y, tp.meanings.includes(m), () => setTextPrefs(toggleMeaning(tp, m)), fontOf(m)))}
           </View>
+            </>
+          )}
           <View
             accessible
-            accessibilityLabel={cur ? `${view.lit ? 'Being sung' : 'Last sung'}: ${(curRows?.rows ?? []).map((r) => r.text).join('. ')}${next ? `. Next: ${next}` : ''}` : next ? `Next line: ${next}` : 'Gurbani lines'}
+            accessibilityLabel={cur ? `${view.lit ? 'Being sung' : 'Last sung'}: ${(rows3 ?? curRows?.rows ?? []).filter((r) => !('missing' in r && r.missing)).map((r) => r.text).join('. ')}${next ? `. Next: ${next}` : ''}` : next ? `Next line: ${next}` : 'Gurbani lines'}
             style={{ minHeight: Math.round(size * LINE_HEIGHT * 2 + nextSize * LINE_HEIGHT * 2) }}
           >
-            {curRows ? curRows.rows.map((r, i) => {
+            {rows3 ? <LineRows rows={rows3} gur={cur} active={view.lit} word={null} size={size} /> : null}
+            {!three && curRows ? curRows.rows.map((r, i) => {
               // The first script row is the large lit line; other scripts a little smaller; meanings smaller again.
               const fs = r.kind === 'meaning' ? Math.max(15, Math.round(size * 0.55)) : i === 0 ? size : Math.round(size * 0.72);
               const color = r.kind === 'meaning' ? t.onNavy : view.lit ? t.accent : t.onNavySub;
               return (
                 <Text key={`${r.kind}:${r.key}`} style={{ fontFamily: fontOf(r.key), fontSize: fs, lineHeight: Math.round(fs * LINE_HEIGHT), color, marginTop: i === 0 ? 0 : 4 }}>
-                  {r.text}
+                  {r.kind === 'script' && r.key === 'gurmukhi' && words && view.lit
+                    ? words.map((w, j) => <Text key={j} style={{ color: j === word ? t.accent : t.onNavy }}>{j ? ' ' : ''}{w.w}</Text>)
+                    : r.text}
                 </Text>
               );
             }) : null}
@@ -126,7 +149,7 @@ export default function KirtanLines() {
           </View>
           {needAids && aids.state === 'loading' ? <Text style={[type.small, { color: t.onNavySub, marginTop: 6 }]}>Loading the transliteration and meanings…</Text> : null}
           {needAids && aids.state === 'offline' ? <Text style={[type.small, { color: t.onNavySub, marginTop: 6 }]}>The transliteration and meanings need the internet the first time. The Gurmukhi is shown.</Text> : null}
-          {needAids && aids.state === 'ready' && curRows && curRows.missing.length ? (
+          {needAids && !three && aids.state === 'ready' && curRows && curRows.missing.length ? (
             <Text style={[type.small, { color: t.onNavySub, marginTop: 6 }]}>Not available for this line: {curRows.missing.map((k) => (k in SCRIPT_TEXT ? SCRIPT_TEXT[k as Script].a11y : MEANING_TEXT[k as Meaning].a11y)).join(', ')}.</Text>
           ) : null}
           {needAids && credit ? <Text style={[type.small, { color: t.onNavySub, marginTop: 6 }]}>{credit}</Text> : null}

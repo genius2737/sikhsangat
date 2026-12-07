@@ -13,7 +13,7 @@
 //              GET|POST /api/feedback (Send feedback, feat_feedback; see backend/feedback.js)
 //              GET /api/kirtan-library?raga=&ragi=&q=&from=&source=&play=&karaoke=&offset=&limit= (Kirtan library by raga and ragi, feat_kirtan_library; see backend/kirtanlibrary.js)
 //              GET /api/links/:list (official SikhNet and SikhLive.com links, one list per folder: kirtan_links, katha_links,
-//                videos_links, speeches_links, dhadi_links, paath_links, history_links; each behind its switch;
+//                videos_links, speeches_links, dhadi_links, paath_links, history_links, amritvela_links; each behind its switch;
 //                see backend/officiallinks.js)
 //              GET /api/bani_audio (Paath audio, feat_paath_audio: approved links to official players only; see backend/paathaudio.js)
 //              GET|POST /api/ask, POST /api/ask/feedback (Ask Sangat Saathi, feat_ask_ai and ASK_AI_KEY; see backend/ask.js)
@@ -71,6 +71,7 @@ const PORT = Number(process.env.PORT || 4000);
 const SEED_DIR = path.join(__dirname, '..', 'src', 'data', 'seed');
 const DATA_DIR = process.env.DATA_DIR || path.join(__dirname, 'data');
 const loudness = require('./loudness').store(DATA_DIR);
+const sehajAudio = require('./sehaj').audio(process.env.SEHAJ_AUDIO_DIR || path.join(DATA_DIR, 'sehaj-audio'));
 // FRAMECHECK_ALLOW_PRIVATE=1 is for the tests only (their stand-in sites run on this machine).
 const frameCheck = require('./framecheck').create({ dataDir: DATA_DIR, allowPrivate: process.env.FRAMECHECK_ALLOW_PRIVATE === '1' });
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || 'change-me';
@@ -101,7 +102,7 @@ fs.mkdirSync(DATA_DIR, { recursive: true });
 // Official links: rows stored before the media folders were split move to their own folder lists (backend/linksmove.js).
 { const m = require('./linksmove').moveStoredLinks(DATA_DIR, SEED_DIR); if (m.changed) console.log('Official links moved to their folders:', JSON.stringify({ moved: m.moved, placed: m.placed })); }
 
-// Learn Punjabi content rules. No Gurbani text goes in these collections unless it has been checked against BaniDB.
+// Learn Gurmukhi / Punjabi content rules. No Gurbani text goes in these collections unless it has been checked against BaniDB.
 const LEARN_THEMES = ['greetings', 'family', 'body', 'food', 'animals', 'nature', 'home', 'clothes', 'colours', 'numbers', 'time', 'actions', 'feelings', 'places', 'sangat', 'school', 'travel', 'other'];
 const REVIEW_OPTIONS = ['needs review', 'checked'];
 // New history and learning items (sakhis, historical Gurdwaras, personalities, terms, About Sikhism): also 'hidden'
@@ -261,7 +262,7 @@ const SCHEMA = {
     { key: 'letter', label: 'First Gurmukhi letter, for Naam Karan (blank = from the Gurmukhi spelling)', type: 'select', options: babyNames.AKHAR, check: babyNames.checkLetter, blankLabel: 'From the Gurmukhi spelling' },
     { key: 'origin', label: 'Origin (e.g. Gurbani word, Sikh history, Punjabi tradition)', type: 'text' },
     { key: 'review', label: 'Checked by a Punjabi speaker?', type: 'select', options: REVIEW_OPTIONS, hint: 'Set to checked only after a Punjabi speaker has read the Gurmukhi, the roman spelling and the meaning.' } ] },
-  // Learn Punjabi (feat_games). Every seed row says "needs review" until a Punjabi speaker checks it.
+  // Learn Gurmukhi / Punjabi (feat_games). Every seed row says "needs review" until a Punjabi speaker checks it.
   learn_words: { label: 'Learn: words', fields: [
     { key: 'gurmukhi', label: 'Word in Gurmukhi', type: 'text', required: true, check: (v) => gurmukhiOnly(v, 'The word') },
     { key: 'roman', label: 'Roman spelling (e.g. paani)', type: 'text', required: true },
@@ -382,16 +383,19 @@ const CONFIG_FIELDS = [
   { key: 'feat_hukamnama', label: 'Feature: Hukamnama', type: 'select', options: ['on', 'off'] },
   { key: 'feat_nitnem', label: 'Feature: Nitnem', type: 'select', options: ['on', 'off'] },
   { key: 'feat_sggs', label: 'Feature: Guru Granth Sahib reader', type: 'select', options: ['on', 'off'] },
+  { key: 'feat_sehaj', label: 'Feature: Sehaj Paath - Giani Mehnga Singh (in Guru Granth Sahib; plays the files in SEHAJ_AUDIO_DIR)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_listen', label: 'Feature: Radio & Kirtan', type: 'select', options: ['on', 'off'] },
   { key: 'feat_simran', label: 'Feature: Simran counter', type: 'select', options: ['on', 'off'] },
   { key: 'feat_sakhis', label: 'Feature: Sakhis', type: 'select', options: ['on', 'off'] },
   { key: 'feat_gurus', label: 'Feature: Gurus', type: 'select', options: ['on', 'off'] },
   { key: 'feat_calendar', label: 'Feature: Calendar', type: 'select', options: ['on', 'off'] },
   { key: 'feat_gurdwaras', label: 'Feature: Gurdwara finder', type: 'select', options: ['on', 'off'] },
-  { key: 'feat_gurmukhi', label: 'Feature: Learn Gurmukhi', type: 'select', options: ['on', 'off'] },
+  { key: 'feat_gurmukhi', label: 'Feature: Learn Gurmukhi / Punjabi (letters only)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_names', label: 'Feature: Baby names', type: 'select', options: ['on', 'off'] },
   { key: 'feat_library', label: 'Feature: Library (SikhLive.com audio)', type: 'select', options: ['on', 'off'] },
-  { key: 'feat_games', label: 'Feature: Learn Punjabi (levels and games)', type: 'select', options: ['on', 'off'] },
+  { key: 'feat_karaoke_library', label: 'Feature: Karaoke from the Library and any timed track (not verified label)', type: 'select', options: ['on', 'off'] },
+  { key: 'feat_karaoke_scripts', label: 'Feature: Karaoke in three languages (Hindi and Roman words, English and Hindi meaning under each line)', type: 'select', options: ['on', 'off'] },
+  { key: 'feat_games', label: 'Feature: Learn Gurmukhi / Punjabi (whole section)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_harmonium', label: 'Feature: Learn Harmonium', type: 'select', options: ['on', 'off'] },
   { key: 'feat_familytree', label: 'Feature: Family tree (kept on the phone only)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_pothi', label: 'Feature: Kirtan Pothi (find a Shabad, read along with its kirtan)', type: 'select', options: ['on', 'off'] },
@@ -400,6 +404,8 @@ const CONFIG_FIELDS = [
   { key: 'feat_voice', label: 'Feature: Voice Tutor (lessons read aloud in Hindi)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_amritvela', label: 'Feature: Amritvela Trust (their YouTube channel, in the official YouTube player)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_radio', label: 'Feature: Radio (SikhNet, Gurdwara, SGPC and other Sikh and Punjabi stations; official https streams play in the app, others open their own websites)', type: 'select', options: ['on', 'off'] },
+  { key: 'feat_radio_volume', label: 'Feature: Radio volume (the app’s Volume on every Radio station player: streams, and YouTube station players on the web)', type: 'select', options: ['on', 'off'] },
+  { key: 'feat_admin_volume', label: 'Feature: Dashboard player volume (a volume slider and Mute in the player bar, including the Kirtan library)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_vyakhya', label: 'Feature: Vyakhya (katha of each bani and Ang, linked from its source)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_feedback', label: 'Feature: Send feedback (granthi ji and reviewers suggest changes)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_kirtan_library', label: 'Feature: Kirtan library (recorded kirtan by raga and by ragi)', type: 'select', options: ['on', 'off'] },
@@ -413,10 +419,16 @@ const CONFIG_FIELDS = [
   { key: 'feat_dhadi', label: 'Feature: Dhadi Vaar and SikhSong (official SikhLive.com and SikhNet Play links)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_history', label: 'Feature: Sikh History (the 10 Guru Sahib, the Gurus family and early Sikhs, early Gursikhs, chronology, the Bhagats, Sikh life)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_paath_audio', label: 'Feature: Paath audio (Listen on the official player, and Follow along on every bani)', type: 'select', options: ['on', 'off'] },
+  { key: 'feat_bani_folders', label: 'Feature: One folder per bani in Paath audio (every reciter version inside; needs Paath audio on)', type: 'select', options: ['on', 'off'] },
+  { key: 'feat_my_nitnem', label: 'Feature: Add to my Nitnem (the person builds a daily list of banis, each with the reciters they chose; needs Paath audio on)', type: 'select', options: ['on', 'off'] },
   // Daily Hukamnama (backend/dailyhukamnama.js): SGPC's date, Ang and audio links, text from BaniDB; audio never stored here.
   { key: 'feat_daily_hukamnama', label: "Feature: Today's Hukamnama (Sri Harmandir Sahib: SGPC audio link with credit, text from BaniDB, karaoke, archive)", type: 'select', options: ['on', 'off'] },
+  { key: 'feat_seek10', label: 'Feature: Back 10 s and Forward 10 s buttons on the mini player and the reader audio bar', type: 'select', options: ['on', 'off'] },
+  { key: 'feat_repeat_all', label: 'Feature: Repeat all (the player can loop the whole list; Next and Previous wrap round)', type: 'select', options: ['on', 'off'] },
+  { key: 'feat_practice_score', label: 'Feature: Practice score (word accuracy of a sing-along take, in Library karaoke)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_harmonium_tutor_landscape', label: 'Feature: Harmonium tutor in landscape (a Tutor button on the sideways playing screens: says which key to press next and what a wrong key was)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_keyboard', label: 'Feature: In-app keyboard (English, Hindi and Punjabi keys on every text box, with Phonetic typing)', type: 'select', options: ['on', 'off'] },
+  { key: 'feat_three_scripts', label: 'Feature: Three scripts in the reader and Nitnem (Gurmukhi, Roman, Devanagari, with BaniDB meanings)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_admin_search', label: 'Feature: Admin search (this dashboard: one search box for every list)', type: 'select', options: ['on', 'off'] },
   // Audio clean (backend/audiocleanpage.js): only the dashboard's A and B review page; the cleaning is a PC tool
   // (scripts/audio-clean), and this server never receives, serves or stores the audio.
@@ -442,6 +454,8 @@ const CONFIG_FIELDS = [
 // Shipped and on by default too: the Kirtan library (Listen > Kirtan and More > Kirtan library), Katha and Videos.
 const MVP_ON = ['feat_hukamnama', 'feat_nitnem', 'feat_simran', 'feat_sakhis', 'feat_sggs', 'feat_gurus', 'feat_gurdwaras', 'feat_names',
   'feat_kirtan_library', 'feat_katha', 'feat_videos', 'feat_history',
+  // On since 2026-12-03 (owner request): the Sehaj entries (Giani Mehnga Singh) in Guru Granth Sahib.
+  'feat_sehaj',
   // On since 2026-11-29: the owner reports Amritvela Trust's permission (docs/AMRITVELA.md). Official players only.
   'feat_amritvela'];
 const CONFIG_DEFAULT = Object.fromEntries(CONFIG_FIELDS.map((f) => [f.key,
@@ -511,7 +525,7 @@ function saveLibrarySetting(change) {
 const wordsDir = path.join(DATA_DIR, 'wordsync');
 const wordsCache = new Map();
 function timingsFile(id) {
-  if (!/^[0-9a-f]{12}$/.test(id)) return null;
+  if (!/^([0-9a-f]{12}|mehnga-\d{3})$/.test(id)) return null; // mehnga-NNN: Sehaj Paath (backend/sehaj.js)
   const f = path.join(wordsDir, id + '.json'), m = mtimeOf(f);
   if (!m) { wordsCache.delete(id); return null; }
   const c = wordsCache.get(id);
@@ -672,10 +686,17 @@ const send = (res, code, obj, extra = {}) => {
   res.end(JSON.stringify(obj));
 };
 // Parse errors stay generic: Node's JSON.parse message quotes the input, which could be a password.
+const DRAIN_EXTRA = 8_000_000;
 function body(req, limit = 1_000_000) {
   return new Promise((resolve, reject) => {
-    let n = 0; const chunks = [];
-    req.on('data', (c) => { n += c.length; if (n > limit) { reject(new Error('Request too large')); req.destroy(); } else chunks.push(c); });
+    let n = 0, tooBig = false; const chunks = [];
+    // Too large: answer 413 (the dashboard shows the message) instead of cutting the connection, which looked like "Failed to fetch".
+    // What is still coming is read and dropped; the connection is cut only if it keeps going far past the limit.
+    req.on('data', (c) => {
+      n += c.length;
+      if (n > limit + DRAIN_EXTRA) return req.destroy();
+      if (n > limit) { chunks.length = 0; if (!tooBig) { tooBig = true; reject(Object.assign(new Error('Request too large'), { status: 413 })); } } else if (!tooBig) chunks.push(c);
+    });
     req.on('end', () => { let v; try { v = JSON.parse(Buffer.concat(chunks).toString() || '{}'); } catch { return reject(new Error('Invalid JSON')); } if (!v || typeof v !== 'object') return reject(new Error('Expected a JSON object')); resolve(v); }); // audit L8: null or a bare value is refused plainly
   });
 }
@@ -685,7 +706,10 @@ function clean(c, input) {
   const out = {};
   if (!input || typeof input !== 'object' || Array.isArray(input)) throw new Error('Expected an object');
   for (const f of SCHEMA[c].fields) {
-    let v = input[f.key]; v = v == null ? '' : String(v).trim().slice(0, f.type === 'textarea' ? 20000 : 500);
+    let v = input[f.key];
+    // A list or object is never a field's text (String() would store "[object Object]"). Booleans and numbers are fine.
+    if (v !== null && typeof v === 'object') throw fieldError(f.key, `${f.label} must be text`);
+    v = v == null ? '' : String(v).trim().slice(0, f.type === 'textarea' ? 20000 : 500);
     if (!v && f.default) v = f.default;
     if (f.required && !v) throw fieldError(f.key, `${f.label} is required`);
     if (f.type === 'url' && v && !/^https?:\/\//i.test(v)) throw fieldError(f.key, `${f.label} must start with http(s)://`);
@@ -897,6 +921,15 @@ const server = http.createServer(async (req, res) => {
       const out = { version: version(), config: review.publicConfig(askApi.keySet() ? config : { ...config, feat_ask_ai: 'off' }) };
       for (const c of Object.keys(SCHEMA)) if (!NOT_IN_CONTENT.includes(c)) out[c] = publicRows(c);
       return send(res, 200, out);
+    }
+    // Sehaj Paath - Giani Mehnga Singh (feat_sehaj): its audio from the owner's folder, and its published word timings.
+    // The timings use the Library's address so the app reads them like any other track's, whatever the Library switch.
+    if ((req.method === 'GET' || req.method === 'HEAD') && parts[1] === 'sehaj' && parts[2] === 'audio' && parts.length === 4) {
+      return loadConfig().feat_sehaj === 'on' ? sehajAudio(req, res, parts[3]) : send(res, 404, { error: 'Sehaj Paath is turned off' });
+    }
+    if (req.method === 'GET' && parts[1] === 'library' && parts[2] === 'track' && /^mehnga-\d{3}$/.test(parts[3] || '') && parts[4] === 'words' && parts.length === 5) {
+      const w = loadConfig().feat_sehaj === 'on' ? trackWords(parts[3]) : null;
+      return w ? sendCached(req, res, w) : send(res, 404, { error: 'No word timings for this track' });
     }
     if (req.method === 'GET' && parts[1] === 'library') return libraryRoute(req, res, parts, url);
     // Even volume: measured loudness numbers (backend/loudness.js), while the Library or the Kirtan library is on.
@@ -1139,7 +1172,7 @@ const server = http.createServer(async (req, res) => {
     }
     send(res, 404, { error: 'not found' });
   } catch (e) {
-    send(res, 400, { error: e.message || 'bad request', ...(e.field ? { field: e.field } : {}) });
+    send(res, e.status === 413 ? 413 : 400, { error: e.message || 'bad request', ...(e.field ? { field: e.field } : {}) });
   }
 });
 

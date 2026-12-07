@@ -1,6 +1,6 @@
 // Learn Harmonium: keys and notes, the Sa selector, sargam notation, timing, play-along matching, lessons and saved data.
 // Pure functions only (no React, no audio, no storage), so src/harmonium/logic.test.mjs can run them in Node.
-// Age groups, the streak and day keys come from Learn Punjabi (src/learn/logic.ts), so both sections feel the same.
+// Age groups, the streak and day keys come from Learn Gurmukhi / Punjabi (src/learn/logic.ts), so both sections feel the same.
 // Only its types are imported here, which keeps this file loadable on its own in Node; src/harmonium/hooks.ts joins them up.
 import type { AgeGroup, Experience } from '../learn/logic';
 import type { CourseStep, PartId, Term } from './course';
@@ -251,7 +251,7 @@ export function matchPassed(m: Match, steps: Step[]): boolean {
 }
 
 // ---------- how the instrument feels for this learner ----------
-// Built on the Learn Punjabi experience: seniors get the largest keys and never a timer, little learners big keys.
+// Built on the Learn Gurmukhi / Punjabi experience: seniors get the largest keys and never a timer, little learners big keys.
 export type Feel = { whiteW: number; keyH: number; textScale: number; slowMode: boolean; pump: boolean; anyOctave: boolean; highContrast: boolean };
 export function feel(x: Experience): Feel {
   const big = x.age === 'seniors' ? 1.35 : x.age === 'little' ? 1.2 : 1;
@@ -314,7 +314,7 @@ export const toExercises = (rows: unknown) => toPieces(rows, 'exercise');
 export const toMelodies = (rows: unknown) => toPieces(rows, 'melody');
 export const piecesFor = (pieces: Piece[], code: string) => pieces.filter((p) => p.lesson === code);
 
-// ---------- saved progress (this phone only, like Learn Punjabi) ----------
+// ---------- saved progress (this phone only, like Learn Gurmukhi / Punjabi) ----------
 export type PieceState = { passed: boolean; tries: number; best: number }; // best: share of notes on time in slow mode
 export type HarmoniumState = {
   v: 1;

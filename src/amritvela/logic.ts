@@ -128,7 +128,7 @@ export function playerHtml(): string {
 (function () {
   var C = ${cfg};
   var frame = document.getElementById('yt');
-  var mode = 'live', player = null, timer = null, sent = '';
+  var mode = 'live', player = null, timer = null, sent = '', attempt = 0;
   var origin = /^https?:/.test(location.origin) ? '&origin=' + encodeURIComponent(location.origin) : '';
   function send(m) {
     if (m === sent) return;
@@ -140,10 +140,22 @@ export function playerHtml(): string {
   function arm() { clearTimeout(timer); timer = setTimeout(fail, C.wait); }
   function bind() {
     if (player || !window.YT || !window.YT.Player) return;
-    player = new window.YT.Player(frame, { host: 'https://www.youtube-nocookie.com', events: { onReady: ready, onError: fail } });
+    var mine = attempt;
+    player = new window.YT.Player(frame, { host: 'https://www.youtube-nocookie.com', events: {
+      onReady: function () { if (mine === attempt) ready(); },
+      onError: function () { if (mine === attempt) fail(); } } });
   }
+  // Each attempt has a frame of its own, and an earlier player's late events are ignored: YouTube's live embed says
+  // "ready" and then also reports an error, which used to be counted against the recent videos.
   function show(url) {
     player = null;
+    attempt += 1;
+    if (attempt > 1) {
+      var next = frame.cloneNode(false);
+      next.id = 'yt' + attempt;
+      frame.parentNode.replaceChild(next, frame);
+      frame = next;
+    }
     frame.src = url + origin;
     arm();
     bind();

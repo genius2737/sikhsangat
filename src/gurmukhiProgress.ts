@@ -1,45 +1,32 @@
 import { useCallback, useEffect, useState } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { onSynced } from '@/accounts/registry';
+import { LETTERS_KEY, LettersProgress, migrateLettersProgress, NO_LETTERS, OLD_LETTERS_KEY, parseLetters } from '@/learn/lettersMigrate';
 
-// Learn Gurmukhi progress lives in its own key, separate from the main store.
-export const GURMUKHI_KEY = 'sangat-saathi:gurmukhi:v1';
-
-export type GurmukhiProgress = { learned: string[]; best: number; rounds: number };
-const EMPTY: GurmukhiProgress = { learned: [], best: 0, rounds: 0 };
-
-function parse(raw: string | null): GurmukhiProgress {
-  if (!raw) return EMPTY;
-  try {
-    const p = JSON.parse(raw);
-    return {
-      learned: Array.isArray(p?.learned) ? p.learned.filter((g: unknown) => typeof g === 'string') : [],
-      best: typeof p?.best === 'number' ? p.best : 0,
-      rounds: typeof p?.rounds === 'number' ? p.rounds : 0,
-    };
-  } catch {
-    return EMPTY;
-  }
-}
+// Alphabet and sounds progress lives in its own key (src/learn/lettersMigrate.ts), separate from the main store.
+type GurmukhiProgress = LettersProgress;
 
 export function useGurmukhiProgress() {
-  const [progress, setProgress] = useState<GurmukhiProgress>(EMPTY);
+  const [progress, setProgress] = useState<GurmukhiProgress>(NO_LETTERS);
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
-    AsyncStorage.getItem(GURMUKHI_KEY)
+    // If the move fails (storage full, say) the old copy is still there to read.
+    migrateLettersProgress(AsyncStorage)
+      .catch(() => {})
+      .then(async () => (await AsyncStorage.getItem(LETTERS_KEY)) ?? AsyncStorage.getItem(OLD_LETTERS_KEY))
       .catch(() => null)
       .then((raw) => {
-        setProgress(parse(raw));
+        setProgress(parseLetters(raw));
         setReady(true);
       });
     // Save my progress online wrote a merged copy (already in storage): show it.
-    onSynced(GURMUKHI_KEY, (raw) => setProgress(parse(raw)));
+    onSynced(LETTERS_KEY, (raw) => setProgress(parseLetters(raw)));
   }, []);
 
   useEffect(() => {
     if (!ready) return;
-    AsyncStorage.setItem(GURMUKHI_KEY, JSON.stringify(progress)).catch(() => {});
+    AsyncStorage.setItem(LETTERS_KEY, JSON.stringify(progress)).catch(() => {});
   }, [progress, ready]);
 
   const toggleLearned = useCallback((glyph: string) => {
