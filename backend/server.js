@@ -13,7 +13,7 @@
 //              GET|POST /api/feedback (Send feedback, feat_feedback; see backend/feedback.js)
 //              GET /api/kirtan-library?raga=&ragi=&q=&from=&source=&play=&karaoke=&offset=&limit= (Kirtan library by raga and ragi, feat_kirtan_library; see backend/kirtanlibrary.js)
 //              GET /api/links/:list (official SikhNet and SikhLive.com links, one list per folder: kirtan_links, katha_links,
-//                videos_links, speeches_links, dhadi_links, paath_links, history_links; each behind its switch;
+//                videos_links, speeches_links, dhadi_links, paath_links, history_links, amritvela_links; each behind its switch;
 //                see backend/officiallinks.js)
 //              GET /api/bani_audio (Paath audio, feat_paath_audio: approved links to official players only; see backend/paathaudio.js)
 //              GET|POST /api/ask, POST /api/ask/feedback (Ask Sangat Saathi, feat_ask_ai and ASK_AI_KEY; see backend/ask.js)

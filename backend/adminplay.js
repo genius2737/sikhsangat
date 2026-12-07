@@ -183,7 +183,7 @@
   // admin.html draws its Play buttons from these, and the Feature check lists them.
   const LIST_KINDS = { radio: 'radio', kirtan: 'kirtan', vyakhya: 'vyakhya', bani_audio: 'bani_audio', harmonium_melodies: 'harmonium', harmonium_exercises: 'harmonium', tv_lists: 'tv',
     // Official links (backend/officiallinks.js): one list per folder of the app.
-    kirtan_links: 'links', katha_links: 'links', videos_links: 'links', speeches_links: 'links', dhadi_links: 'links', paath_links: 'links', history_links: 'links' };
+    kirtan_links: 'links', katha_links: 'links', videos_links: 'links', speeches_links: 'links', dhadi_links: 'links', paath_links: 'links', history_links: 'links', amritvela_links: 'links' };
   const PLAY_PAGES = [
     { id: '_library', label: 'Library (SikhLive): tracks', kind: 'library' },
     { id: '_kirtanlib', label: 'Kirtan library', kind: 'kirtan-library' },
