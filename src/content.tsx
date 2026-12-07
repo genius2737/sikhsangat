@@ -60,6 +60,7 @@ const DEFAULT_CONFIG: Config = {
   feat_audio_clean: 'off', // the dashboard's Audio clean review page (A and B); the app itself has no use for it
   feat_news: 'off', feat_news_alerts: 'off', // News headlines, and the rare AI-chosen alerts (docs/NEWS.md)
   feat_ask_ai: 'off', // Ask Sangat Saathi; the server also reports it off while it has no ASK_AI_KEY
+  feat_preview_stamp: 'off', // preview server only: the build line at the foot of the screen (src/PreviewStamp.tsx)
   feat_speeches: 'off', feat_dhadi: 'off', // Speeches, Dhadi Vaar and SikhSong: their own folders
   // Waiting for review (backend/review.js): the server sends 'review' only from the preview build, 'on' once approved.
   feat_sakhis_more: 'off', feat_historic_gurdwaras: 'off', feat_personalities: 'off', feat_sikh_terms: 'off',

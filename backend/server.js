@@ -432,6 +432,8 @@ const CONFIG_FIELDS = [
   { key: 'feat_three_scripts', label: 'Feature: Three scripts in the reader and Nitnem (Gurmukhi, Roman, Devanagari, with BaniDB meanings)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_a11y_pass', label: 'Feature: Accessibility pass (screen-reader labels, Punjabi language tag on Gurmukhi text, visible keyboard focus)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_reduced_motion', label: 'Feature: Reduced motion (no page transitions, animated scrolling or pulsing when the device asks for it)', type: 'select', options: ['on', 'off'] },
+  // Preview only: the line is sent only by a server that was also given PREVIEW_BUILD_INFO (the PC's preview scripts).
+  { key: 'feat_preview_stamp', label: 'Feature: Preview build line ("Built ..., commit ..." at the foot of the app and this dashboard; preview server only)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_admin_search', label: 'Feature: Admin search (this dashboard: one search box for every list)', type: 'select', options: ['on', 'off'] },
   // Audio clean (backend/audiocleanpage.js): only the dashboard's A and B review page; the cleaning is a PC tool
   // (scripts/audio-clean), and this server never receives, serves or stores the audio.
@@ -922,6 +924,7 @@ const server = http.createServer(async (req, res) => {
       // Ask Sangat Saathi stays hidden in the app while the server has no ASK_AI_KEY, even with its switch on.
       const config = loadConfig();
       const out = { version: version(), config: review.publicConfig(askApi.keySet() ? config : { ...config, feat_ask_ai: 'off' }) };
+      if (config.feat_preview_stamp === 'on' && process.env.PREVIEW_BUILD_INFO) out.config.preview_build = process.env.PREVIEW_BUILD_INFO;
       for (const c of Object.keys(SCHEMA)) if (!NOT_IN_CONTENT.includes(c)) out[c] = publicRows(c);
       return send(res, 200, out);
     }

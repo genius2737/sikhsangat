@@ -622,7 +622,9 @@
     { flag: 'feat_admin_volume', open: '', admin: true, note: 'No API: a volume slider and Mute in this dashboard’s player bar.',
       works: ['A volume slider and a Mute button in the player bar, for every list that plays, including the Kirtan library', 'Remembered in this browser; only this tab’s player changes', 'Off: the bar has no volume control and audio plays at its own level'] },
     // Audio clean: a page in this dashboard only. No API: the files are opened from this PC in the browser.
-    { flag: 'feat_audio_clean', open: '', admin: true, note: 'No API: the page opens the two folders on this PC in your browser. Nothing is uploaded, served or stored by the server.',
+    { flag: 'feat_preview_stamp', open: '', admin: true, note: 'No API of its own: the preview server adds the line to /api/content. A normal server shows nothing.',
+      works: ['In the preview: "Built ..., commit ..." at the foot of the app screen and of this dashboard', 'A plain refresh after an update shows the new time and commit', 'Switch off, or any server that is not the preview: no line'] },
+    { flag: 'feat_audio_clean', open: '', admin: true,note: 'No API: the page opens the two folders on this PC in your browser. Nothing is uploaded, served or stored by the server.',
       works: ['The PC tool (scripts/audio-clean) makes cleaned copies of owner-held files in D:\\Claude\\own-audio into D:\\Claude\\clean and writes audio-clean-report.csv; originals never change',
         'Gentle chain only: highpass 80 Hz, lowpass 12 kHz, light afftdn, loudnorm; no pitch, speed, tempo, formant or voice effects',
         'Safety check per file: length within 0.5 percent and the voice band kept, otherwise rejected and the original kept',

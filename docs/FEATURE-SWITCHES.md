@@ -14,7 +14,7 @@ Every `feat_*` switch in the repo, with its default, the file that reads it, and
 
 `feat_hukamnama`, `feat_nitnem`, `feat_simran`, `feat_sakhis`, `feat_sggs`, `feat_gurus`, `feat_gurdwaras`, `feat_names`, `feat_kirtan_library`, `feat_katha`, `feat_videos`, `feat_history`, `feat_amritvela`
 
-## Switch list (46)
+## Switch list (47)
 
 "Read by" gives the main file(s) that check the switch. `backend/server.js` defines every switch and its default.
 
@@ -57,6 +57,7 @@ Every `feat_*` switch in the repo, with its default, the file that reads it, and
 | `feat_admin_search` | off | `backend/adminsearch.js`, `backend/server.js` | Dashboard: one search box for every list. |
 | `feat_audio_clean` | off | `backend/audiocleanpage.js`, `backend/server.js` | Dashboard: A and B review page for cleaned audio. |
 | `feat_ask_ai` | off | `backend/ask.js`, `app/ask.tsx` | Ask Sangat Saathi (answers with citations; needs `ASK_AI_KEY`). |
+| `feat_preview_stamp` | off | `backend/server.js`, `src/PreviewStamp.tsx`, `backend/admin.html` | Preview only: "Built ..., commit ..." at the foot of the app and dashboard (needs `PREVIEW_BUILD_INFO` on the server). |
 | `feat_news` | off | `backend/news.js`, `app/news.tsx` | News headlines from Punjabi and Sikh papers. |
 | `feat_news_alerts` | off | `backend/newspush.js`, `backend/news.js` | News alerts, at most 2 a day (needs `ASK_AI_KEY` and a push key). |
 | `feat_sakhis_more` | review | `backend/review.js`, `app/sakhis.tsx` | Punjabi and Hindi sakhis, and the new sakhis. |
