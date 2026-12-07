@@ -52,6 +52,9 @@ def classify(track):
     title = (track.get('title') or '').lower()
     album = (track.get('album') or '').lower()
     both = f'{title} {album}'
+    if heading == 'Sehaj Paath':  # sehaj.py: the title is an Ang range, and the text is those Angs
+        target = dict(type='ang', mode='paath', partial=True, angs=track['angs'], shared=track['shared'])
+        return dict(category='Guru Granth Sahib paath (by Ang)', group='sggs', target=target)
     # "Kirtan Sohila" is the bani's name, not a sung performance.
     kirtan_style = bool(re.search(r'kirtan|keertan|classical|simren|live', re.sub(r'k[ie]+r?ta+n +(so|sho)[a-z]*', '', both)))
 

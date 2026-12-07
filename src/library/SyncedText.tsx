@@ -46,7 +46,8 @@ export default function SyncedText() {
   const t = useTheme();
   const { on } = useContent();
   const { item, phase, currentTime } = useListen();
-  const id = on('library') && item?.kind === 'library' ? item.id : null;
+  // Sehaj Paath recordings have their own switch (feat_sehaj).
+  const id = (on('library') && item?.kind === 'library') || (on('sehaj') && item?.kind === 'sehaj') ? item.id : null;
   const tm = useWords(id);
   const now = usePlaybackTime(currentTime, phase === 'playing');
   const scroll = useRef<ScrollView>(null);

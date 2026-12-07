@@ -7,8 +7,6 @@
 //   - Sikh History pages are reading pages, not media; on the website the sites that refuse to be shown are hidden.
 // Zero dependencies; used by server.js, tested by backend/cannotplay.test.js.
 const media = require('./mediaresolve');
-// Sehaj Paath - Giani Mehnga Singh: built into the app, not a dashboard list (docs/SEHAJ-PAATH.md).
-const SEHAJ = require('../src/data/seed/sehaj_mehnga.json');
 
 const s = (v) => (v == null ? '' : String(v)).trim();
 const shown = (r) => !!r && !['hidden', 'needs review'].includes(s(r.status));
@@ -49,16 +47,11 @@ function linkRow(r) {
 function report(load, labels = {}) {
   const items = [];
   const add = (list, r, hit, extra = {}) => items.push({
-    list, listLabel: labels[list] || (list === 'sehaj_paath' ? SEHAJ.title : list), id: s(r.id), title: s(r.title) || s(r.name), url: s(r.url), host: hostOf(s(r.url)),
+    list, listLabel: labels[list] || list, id: s(r.id), title: s(r.title) || s(r.name), url: s(r.url), host: hostOf(s(r.url)),
     reason: hit.reason, hiddenFromApp: hit.hiddenFromApp, hiddenOnWeb: !!extra.hiddenOnWeb || hit.hiddenFromApp, shownAs: hit.shownAs || '',
   });
   for (const r of load('radio').filter(shown)) { const hit = radioRow(r); if (hit) add('radio', r, hit); }
   for (const list of MEDIA_LISTS) for (const r of load(list).filter(shown)) { const hit = linkRow(r); if (hit) add(list, r, hit); }
-  for (const t of SEHAJ.tracks) {
-    const r = { id: `sehaj-${t.no}`, title: t.original_name, url: t.page };
-    const hit = linkRow(r);
-    if (hit) add('sehaj_paath', r, hit);
-  }
   for (const r of load('history_links').filter(shown)) {
     const h = hostOf(s(r.url));
     if (WEB_HIDDEN_HOSTS.some((b) => h === b || h.endsWith(`.${b}`))) add('history_links', r, { reason: WHY.history, hiddenFromApp: false, shownAs: 'Phone app only' }, { hiddenOnWeb: true });

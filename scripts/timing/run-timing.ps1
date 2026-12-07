@@ -93,8 +93,8 @@ function Get-Queue {
     $rows = foreach ($i in $want) { $rows | Where-Object { $_.id -eq $i } }
   }
   foreach ($r in $rows) {
-    if ($r.id -like 'mehnga-*') { continue }  # no audio on this PC
-    if ($PlainPaathOnly -and -not ($r.text -like 'BaniDB bani*' -and $r.category -notlike '*(sung)')) { continue }
+    # Recited paath: the banis, and the Sehaj Paath read by Ang (sehaj.py).
+    if ($PlainPaathOnly -and -not (($r.text -like 'BaniDB bani*' -or $r.text -like 'SGGS Ang*') -and $r.category -notlike '*(sung)')) { continue }
     $s = Read-Json (Join-Path $StatusDir "$($r.id).json")
     # Passed in a run that did not publish (a pilot): a publishing run does it again, so it reaches the app.
     $unpublished = $Deploy -and $s -and $s.status -eq 'aligned' -and -not $s.published
