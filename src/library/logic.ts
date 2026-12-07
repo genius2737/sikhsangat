@@ -1,6 +1,7 @@
 // Pure helpers for the Library (SikhLive.com audio). No React, no native modules, so they run under plain Node tests.
 // The app keeps text only (title, artist, album, links) and streams each https link. A track is stored on the phone
 // only when the person taps "Save for offline".
+import { isRemovedTrack } from '../../backend/removed.js';
 import type { ListenItem } from '../listen/logic';
 
 export const MIN_SEARCH = 2;
@@ -133,7 +134,8 @@ export function parseSavedTracks(raw: string | null): SavedTrack[] {
         const karaoke: Karaoke = words ? 'words' : '';
         return t && file ? { ...t, karaoke, file, savedAt: num(s.savedAt), words, bani: words ? baniNum(s.bani) : null } : null;
       })
-      .filter((x): x is SavedTrack => !!x);
+      // A copy saved before the owner removed the recording is dropped too, so it leaves no play button behind.
+      .filter((x): x is SavedTrack => !!x && !isRemovedTrack(x.id));
   } catch {
     return [];
   }

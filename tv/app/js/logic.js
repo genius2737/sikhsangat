@@ -481,6 +481,23 @@
     if (key && KEY_NAMES.hasOwnProperty(key)) return KEY_NAMES[key];
     return null;
   }
+  // What Back does on each screen: leave the app ('exit'), cancel typing ('type'), go back to the list ('edit'), or go to
+  // a screen ('home' with the section to focus). Same rules app.js used inline.
+  function backRoute(screen) {
+    if (screen === 'home' || screen === 'warn') return { kind: 'exit' };
+    if (screen === 'type') return { kind: 'type' };
+    if (screen === 'edit') return { kind: 'edit' };
+    return { kind: 'home', focus: screen === 'settings' ? 'settings' : screen === 'look' ? 'look' : screen === 'mine' ? 'mine' : 'start' };
+  }
+  // What a remote key does while the words are running: 'stop', 'toggle', 'pause', 'play', 'move' or null.
+  function sessionAction(k) {
+    if (k === 'back' || k === 'red' || k === 'stop') return 'stop';
+    if (k === 'green' || k === 'playpause') return 'toggle';
+    if (k === 'pause') return 'pause';
+    if (k === 'play') return 'play';
+    if (k === 'up' || k === 'down' || k === 'left' || k === 'right') return 'move';
+    return null;
+  }
   // Moving the focus with the arrows: the nearest item in that direction, preferring ones in line with the current one.
   // rects: [{ left, top, width, height }]. Returns the new index, or `from` when nothing lies that way.
   function pickNext(rects, from, dir) {
@@ -520,6 +537,6 @@
     safeInterval: safeInterval, flashPlan: flashPlan, opacityAt: opacityAt, positionAt: positionAt, flashLimiter: flashLimiter,
     maxPerSecond: maxPerSecond, remaining: remaining, placeAt: placeAt, wordPx: wordPx, percent: percent, sizeText: sizeText,
     mixFor: mixFor, soundNote: soundNote, overlayPayload: overlayPayload, typeKey: typeKey, backspace: backspace,
-    keyAction: keyAction, pickNext: pickNext
+    keyAction: keyAction, pickNext: pickNext, backRoute: backRoute, sessionAction: sessionAction
   };
 });
