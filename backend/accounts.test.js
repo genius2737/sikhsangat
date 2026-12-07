@@ -1,5 +1,6 @@
 // Save my progress online: the merge rule (backend/progress.js), password and code helpers (backend/accounts.js), and
 // the endpoints on a real server in a temp dir. Run: node accounts.test.js (from backend/). Part of npm test.
+const { pickPort } = require('./testport.js');
 const { spawn } = require('child_process');
 const fs = require('fs'); const os = require('os'); const path = require('path');
 const P = require('./progress');
@@ -82,7 +83,7 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const tmp = [];
 function start(env = {}) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ss-acc-')); tmp.push(dir);
-  const port = 5000 + Math.floor(Math.random() * 900);
+  const port = pickPort(5000, 900);
   const srv = spawn('node', ['server.js'], { cwd: __dirname, env: { ...process.env, PORT: port, DATA_DIR: dir, ADMIN_PASSWORD: 'testpw', ...env }, stdio: ['ignore', 'pipe', 'pipe'] });
   const s = { dir, srv, logs: '', base: `http://localhost:${port}` };
   srv.stdout.on('data', (d) => s.logs += d); srv.stderr.on('data', (d) => s.logs += d);

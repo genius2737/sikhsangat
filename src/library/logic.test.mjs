@@ -1,9 +1,10 @@
 // Tests for src/library/logic.ts and the library parts of src/listen/logic.ts.
 // Run: node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/library/logic.test.mjs (Node 22.18+)
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import {
   DEFAULT_CREDIT, KARAOKE_SCREEN, PAGE_SIZE, albumLabel, karaokeDetail, appendPage, artistDetail, filterArtists, hasMore, parseAlbums, parseArtists, parseBaniTracks, parseHeadings,
-  baniTag, parseSavedTracks, parseTrack, parseTracks, savedBaniTracks, savedFileName, savedWordsName, toListenItem, tracksQuery, withSaved, withoutSaved,
+  baniTag, parseSavedTracks, parseTrack, parseTracks, savedBaniTracks, savedFileName, savedWordsName, albumSubtitle, loadingFor, toListenItem, tracksQuery, withSaved, withoutSaved,
 } from './logic.ts';
 import { friendlyError, isRecording, parseSaved, queueStep, subtitle } from '../listen/logic.ts';
 
@@ -110,6 +111,8 @@ test('saved-for-offline list: parse, add (newest first, once), remove, safe file
   const a = { ...parseTrack(track('aaaaaaaaaaaa')), file: 'file:///doc/library-audio/aaaaaaaaaaaa.mp3', savedAt: 1 };
   const raw = JSON.stringify([a, { ...a, id: 'bbbbbbbbbbbb', file: 'https://not-local/x.mp3' }, { junk: 1 }]);
   assert.deepEqual(parseSavedTracks(raw).map((s) => s.id), ['aaaaaaaaaaaa']);
+  // a recording the owner removed (backend/removed.js) is not listed again, even if this phone saved it
+  assert.deepEqual(parseSavedTracks(JSON.stringify([{ ...a, id: 'c01b4fcb7999' }, a])).map((s) => s.id), ['aaaaaaaaaaaa']);
   assert.deepEqual(parseSavedTracks('not json'), []);
   assert.deepEqual(parseSavedTracks(null), []);
   const b = { ...a, id: 'bbbbbbbbbbbb', savedAt: 2 };
@@ -154,6 +157,24 @@ test('last played library track survives a restart', () => {
   const saved = parseSaved(JSON.stringify({ last: { key: 'library:c1', kind: 'library', title: 'Jap Ji Sahib', subtitle: 'Path Sahib', at: 1 }, tab: 'kirtan' }));
   assert.equal(saved.last.kind, 'library');
   assert.equal(parseSaved(JSON.stringify({ tab: 'library' })).tab, null);
+});
+
+test('an album page with no name does not start with a dash; a page with no count shows only the name', () => {
+  assert.equal(albumSubtitle('', 190), '190 tracks');
+  assert.equal(albumSubtitle('   ', 1), '1 track');
+  assert.equal(albumSubtitle('Ravinder Singh', 190), 'Ravinder Singh - 190 tracks');
+  assert.equal(albumSubtitle('Ravinder Singh', null), 'Ravinder Singh');
+  assert.equal(albumSubtitle('', null), '');
+  assert.doesNotMatch(albumSubtitle('', 5), /^s*-/);
+});
+
+test('a page with nothing to ask for (an artist page with no artist) never waits for ever', () => {
+  assert.equal(loadingFor(null, false), 'ready');
+  assert.equal(loadingFor('albums?artist=a', false), 'loading');
+  assert.equal(loadingFor('albums?artist=a', true), 'ready');
+  const hooks = readFileSync(new URL('./hooks.ts', import.meta.url), 'utf8');
+  assert.ok(hooks.includes('loadingFor(path, '), 'the shared loader uses it, both at the start and when the address changes');
+  assert.ok(hooks.includes('artist ? `albums?artist='), 'no artist in the address: nothing is requested');
 });
 
 console.log(`${n} library tests passed`);
