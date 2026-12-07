@@ -1,6 +1,22 @@
-# Learn Punjabi (`feat_games`)
+# Learn Gurmukhi / Punjabi (`feat_games`)
 
-Levels and bubble games for reading, writing, understanding and speaking Punjabi in Gurmukhi, for anyone from a small child to a grandparent. Everything is original: names, look (cream, navy, marigold), words, sentences and passages. **Off by default.** Switch it on in the dashboard (**App settings > Learn Punjabi**) only after a Punjabi speaker has checked the content (see the checklist at the end).
+Levels and bubble games for reading, writing, understanding and speaking Punjabi in Gurmukhi, for anyone from a small child to a grandparent. Everything is original: names, look (cream, navy, marigold), words, sentences and passages. **Off by default.** Switch it on in the dashboard (**App settings > Learn Gurmukhi / Punjabi**) only after a Punjabi speaker has checked the content (see the checklist at the end).
+
+## One section
+
+There were two sections, **Learn Gurmukhi** (letters and a practice quiz) and **Learn Punjabi** (course, levels and games). They are now one, with one tile on Home, one card on More and one search result.
+
+| What | Where |
+| --- | --- |
+| Section home | `/learn` (`app/learn/index.tsx`) |
+| Alphabet and sounds: letter grid, vowel signs, 10 question practice | `/learn/letters` (`app/learn/letters.tsx`) |
+| Old address `/gurmukhi` | redirects to `/learn/letters` |
+| Switches | `feat_games`: the whole section. `feat_gurmukhi`: only Alphabet and sounds, for when `feat_games` is off |
+| Saved letters progress | `sangat-saathi:learn:letters:v1`, moved from `sangat-saathi:gurmukhi:v1` on first use (`src/learn/lettersMigrate.ts`). The name inside Save my progress online is still `gurmukhi`, so saved accounts keep working |
+
+Order: alphabet and sounds, then the step by step course, then the levels (sounds, letters, signs, words, sentences, reading, writing, spelling, review).
+
+Both old sections read the same letter data, and no lesson was removed. The letter grid and vowel signs also appear in levels 1 to 3; those open level by level, while Alphabet and sounds is open to everyone. Test: `npm run test:learn-section`.
 
 ## Where things are
 | What | Where |
@@ -9,11 +25,11 @@ Levels and bubble games for reading, writing, understanding and speaking Punjabi
 | Games and round runner | `src/learn/games.tsx`, bubbles and prompt card in `src/learn/components.tsx` |
 | All rules (pure, tested) | `src/learn/logic.ts`, tests in `src/learn/logic.test.mjs` (`npm run test:learn`) |
 | Saved progress, content, speech | `src/learn/hooks.ts` |
-| Letters, vowel signs, special signs | `src/data/gurmukhi.ts` (shared with Learn Gurmukhi) |
+| Letters, vowel signs, special signs | `src/data/gurmukhi.ts` (shared with Alphabet and sounds) |
 | Words, sentences, passages | `src/data/seed/learn_*.json`, edited in the dashboard as **Learn: words / sentences / passages** |
 
 ## Step by step from zero (`app/learn/course.tsx`, `step.tsx`)
-A course for someone who has never seen Gurmukhi, reached from the **Step by step from zero** card on the Learn Punjabi home. 27 numbered steps, each opening only when the one before it passes its quick check:
+A course for someone who has never seen Gurmukhi, reached from the **Step by step from zero** card on the Learn Gurmukhi / Punjabi home. 27 numbered steps, each opening only when the one before it passes its quick check:
 
 1. What Gurmukhi is (left to right, the top line, letters and signs, how the course works)
 2. Ura, Aira, Eri (ੳ ਅ ੲ, the vowel carriers)

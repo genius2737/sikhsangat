@@ -502,7 +502,7 @@
     { flag: 'feat_calendar', open: 'calendar', counts: ['events'], api: { url: '/api/events', count: arr }, works: ['Upcoming Gurpurabs with countdown', 'Month view with coloured dots', 'Reminders at 8 am'] },
     { flag: 'feat_gurdwaras', open: 'gurdwaras', api: { url: `https://overpass-api.de/api/interpreter?data=${encodeURIComponent('[out:json][timeout:10];node(1);out ids;')}`, external: 'OpenStreetMap' },
       works: ['Asks for location, then lists Gurdwaras nearby', 'Search a city instead', 'Directions open the map app'] },
-    { flag: 'feat_gurmukhi', open: 'gurmukhi', works: ['Every letter of the Gurmukhi script, one by one', 'Progress stays on the phone (no API)'] },
+    { flag: 'feat_gurmukhi', open: 'learn/letters', works: ['Every letter of the Gurmukhi script, one by one', 'Progress stays on the phone (no API)'] },
     { flag: 'feat_names', open: 'names', counts: ['names'], api: { url: '/api/names?limit=1', count: (j) => (j && Number(j.total)) || 0 },
       works: ['Search names, also by roman spelling', 'Gender and first-letter filters', 'Pages of 50 and a shortlist'] },
     { flag: 'feat_library', open: 'library', library: true, api: { url: '/api/library/headings', count: (j) => (Array.isArray(j) ? j : (j && j.headings) || []).length }, offStatus: 404,

@@ -35,7 +35,7 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
     learn_adapt: { items: { k1: { r: [[1, 1, 4], [1, 1, 4]], m: false }, k2: { r: [[1, 1, 3]], m: false } },
       tracks: { letters: { tier: 4, run: [], best: 4, rights: 30, intro: 4, movedAt: 0, askAt: 0, choice: 'go' } } } };
   const m = P.merge(server, phone, {});
-  ok(m.learn.reached === 6 && m.learn.placed === 5, 'merge: Learn Punjabi keeps the furthest level and placement');
+  ok(m.learn.reached === 6 && m.learn.placed === 5, 'merge: Learn Gurmukhi / Punjabi keeps the furthest level and placement');
   ok(same(m.learn.answers['1'], [1, 1, 1, 0]) && same(m.learn.answers['2'], [1, 1, 1]), 'merge: each level keeps the answers with more right');
   ok(m.learn.items.a.box === 4 && m.learn.items.b.box === 3 && m.learn.items.c, 'merge: each word or letter keeps its best mastery (higher review box)');
   ok(!('age' in m.learn) && !('mode' in m.learn), 'merge: age group and slow mode stay on each phone');
@@ -59,7 +59,7 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 {
   const m = P.merge({}, { familytree: { people: [{ name: 'Nani ji', phone: '123' }] }, 'sangat-saathi:familytree:v1': 'x', gurmukhi: { learned: ['ੳ'], best: 7, rounds: 2 } }, {});
   ok(!JSON.stringify(m).includes('Nani') && Object.keys(m).join() === 'gurmukhi', 'merge: the Family Tree (and anything unknown) is never kept');
-  ok(same(P.merge({ gurmukhi: { learned: ['ਅ'], best: 9, rounds: 1 } }, { gurmukhi: { learned: ['ੳ'], best: 7, rounds: 2 } }, {}).gurmukhi, { learned: ['ੳ', 'ਅ'], best: 9, rounds: 2 }), 'merge: Learn Gurmukhi letters learned on either copy, best score');
+  ok(same(P.merge({ gurmukhi: { learned: ['ਅ'], best: 9, rounds: 1 } }, { gurmukhi: { learned: ['ੳ'], best: 7, rounds: 2 } }, {}).gurmukhi, { learned: ['ੳ', 'ਅ'], best: 9, rounds: 2 }), 'merge: Alphabet and sounds letters learned on either copy, best score');
   let threw = false;
   try { for (const junk of [null, 1, 'x', [], { harmonium: 'x', learn: [], learn_adapt: { items: { a: { r: 'x' } } } }, { learn: { items: { __proto__: 1, a: { due: 'no' } }, answers: { 99: [1] } } }]) P.merge(junk, junk, junk); } catch { threw = true; }
   ok(!threw && same(P.merge(null, { learn: { reached: 99, answers: { 99: [1] } } }, 'x').learn.reached, 10), 'merge: bad input is cleaned, never thrown');

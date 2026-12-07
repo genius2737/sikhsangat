@@ -46,7 +46,7 @@ test('every Start here step has a Hindi script, with a tick line for each check'
   }
   assert.deepEqual(Object.keys(V.HARMONIUM_HI).sort(), HCOURSE.map((s) => s.id).sort(), 'no scripts for steps that do not exist');
 });
-test('every Learn Punjabi step has a Hindi script for each of its written pages', () => {
+test('every Learn Gurmukhi / Punjabi step has a Hindi script for each of its written pages', () => {
   for (const s of COURSE) {
     const pages = V.PUNJABI_HI[s.id];
     assert.ok(pages, s.id);
@@ -158,7 +158,7 @@ test('every Start here step, in both voices, says something and never Gurmukhi o
   }
 });
 
-// ---------- Learn Punjabi ----------
+// ---------- Learn Gurmukhi / Punjabi ----------
 const pagesOf = (i) => stepPages(d, i);
 test('every page of every course step has a script in both voices that ends with what to do next', () => {
   COURSE.forEach((s, i) => {
