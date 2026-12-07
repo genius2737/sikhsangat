@@ -25,6 +25,16 @@ timing inventory has all 143 with audio and BaniDB text by Ang; `-PlainPaathOnly
 recording(s) of that Ang. Link rows only: SikhNet offers no download for these tracks. New switch `feat_sehaj`,
 on. Notes: docs/SEHAJ-PAATH.md.
 
+## Louder boost for quiet recordings (`feature/louder`)
+
+A "Louder boost" switch in the Volume panel, off by default. When on, the sound is led through +6 dB of gain, a
+compressor and a hard ceiling that no sample passes. Off, the player is not touched. A server that does not let the
+page read its audio is left as it was (so it is never silenced), and the panel says it cannot be boosted.
+
+Limits: the website only (computer and Android browsers), not the phone app, iPhone or iPad. Not tried on a real phone
+or judged by ear, and playing with the screen off while it is on is not tested. Tests: `npm run test:volume`,
+`npm run test:louder-web`.
+
 ## TV notice works with no JavaScript (`feature/tv-gate-noscript`)
 
 On a real LG TV the "Before you start" notice showed with a focus ring on OK, but OK did nothing. The notice was
@@ -38,7 +48,7 @@ it). The native form no longer depends on it. Notes: docs/TV.md, "The Before you
 - **Server** (`backend/tvgate.js`, `GET /tv`): `?ack=1` sets `tv_ack=1` (1 year, SameSite=Lax) and renders without the
   notice; with the cookie it stays away, without it it is back. The warning text is unchanged, word for word.
 - **Debug box**: an inline ES5 script shows any error, failed file and `js:ok build:<id>` at the bottom of the screen.
-  On by default for now; `?debug=0` turns it off.
+  Off by default; only `?debug=1` shows it.
 - **Caching**: the page is `no-store`; `copy-app.js` gives JS and CSS content-hashed names.
 - **Tests**: `backend/tvgate.test.js` and `tv/tests/gate.test.mjs` (JavaScript disabled, a broken app.js, JavaScript on).
 
@@ -238,6 +248,7 @@ The server (`backend/dailyhukamnama.js`) runs at 06:00 IST, with retries at 06:3
 Karaoke is made on the owner's PC. `scripts\daily-hukamnama.ps1` runs from Task Scheduler at 06:15, repeating until 08:15, and `-Register` sets the task up. It downloads the audio to `D:\Claude\hukamnama`, aligns the BaniDB lines with the wordsync tools in `C:\SGGS_Work\wordsync` and grades the result. It writes only the line timings file for the date (the kirtan timings format, id `hukamnama-<date>`), then deletes the audio and logs. With grade A or B timings the lines light in time with the audio; otherwise Follow along lights them at a reading pace.
 
 The dashboard has a **Daily Hukamnama** page: every saved day with its links, Ang check and karaoke grade, a Refetch for any date, and the attempt log. It also gets a Feature check row. New endpoints: `GET /api/hukamnama/today`, `/api/hukamnama/YYYY-MM-DD`, `/api/hukamnama/archive`, `GET /api/admin/hukamnama[/YYYY-MM-DD]` and `POST /api/admin/hukamnama/refetch`. Permission from SGPC to link their audio is the owner's job. Notes: `docs/DAILY-HUKAMNAMA.md`. Tests: `npm run test:daily-hukamnama` (a saved sample page, no network).
+
 ## News and news alerts (`feature/news`)
 
 A **News** screen (behind `feat_news`, off by default) shows headlines from Punjabi and Sikh papers whose feeds were checked as live: SGPC (official), Rozana Spokesman, Nawan Zamana and Sikh Siyasat News. Ajit, Jagbani, Punjabi Tribune and Punjabi Jagran have no feed, and Sikh24's feed has had nothing new since 2021, so they are left out. Only headlines are kept: title, short snippet, link, source and time. No article text and no images are kept, and every item opens the paper's own page and names the paper. The server reads each feed every 30 minutes, politely. **Alerts** (behind `feat_news_alerts`, off by default): a small Anthropic model (`ASK_AI_KEY`, `ASK_AI_NEWS_MODEL`) picks only official Akal Takht, SGPC or Darbar Sahib announcements, Gurpurab or Sangrand date changes, emergencies and major community events. An alert needs the official source or 2 papers. The alert text is the paper's own headline and name, never AI text. Guardrails: at most 2 a day, quiet hours 22:00 to 06:00 IST, no duplicates, a 10 minute cancel window, Pause all and an audit log. The dashboard page **News and alerts** has Approve, Reject and Send now, and source switches. Delivery is Expo push and Web Push (VAPID, plain Node), with keys from environment variables only. The app keeps its choices on the phone, and only an anonymous push token, which can be deleted, goes to the server. Notes: `docs/NEWS.md`. Tests: `npm run test:news`.

@@ -11,6 +11,8 @@ import AmritvelaPlayer from '@/amritvela/Player';
 import SoundPlayer from '@/amritvela/SoundPlayer';
 import { EmbedVolume, useEmbedVolume } from '@/listen/VolumeControl';
 import { openLink } from '@/links/open';
+import { OfficialLinks } from '@/officiallinks/OfficialLinks';
+import { TEXT as LINKS } from '@/officiallinks/logic';
 
 // Amritvela Trust: watch the trust's own YouTube channel here, in YouTube's official embedded player.
 // The screen opens with a plain Watch button; the player loads only after that tap, and nothing plays
@@ -111,6 +113,8 @@ export default function Amritvela() {
         <Text accessibilityRole="header" style={[type.heading, { color: t.ink, marginBottom: 4 }]}>More from the trust</Text>
         {OUTSIDE_LINKS.map(linkRow)}
       </Card>
+
+      <OfficialLinks list="amritvela_links" heading={LINKS.amritvelaHeading} intro={LINKS.amritvelaIntro} />
 
       <Card tone="mint" style={{ marginTop: 12 }}>
         <P muted>{TEXT.credit}</P>

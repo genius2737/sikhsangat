@@ -253,7 +253,7 @@ async function main() {
       await go('/');
       await btn('Sikh History').click();
       await page.waitForURL(/\/history/, { timeout: 10000 });
-      const rows = page.getByRole('link', { name: /Opens/ }).or(page.getByRole('button', { name: /Opens/ }));
+      const rows = page.getByRole('link', { name: /Read the page here/ }).or(page.getByRole('button', { name: /Plays here/ }));
       assert(await rows.count() >= 1, 'no rows');
       const pages = context.pages().length;
       await rows.first().click();
