@@ -4,7 +4,7 @@ import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-nati
 import { TextBox } from '@/keyboard/Keyboard';
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
-import { Button, Pill, fonts, type, useTheme } from '@/ui';
+import { Button, Pill, fonts, type, useIconText, useTheme } from '@/ui';
 import type { ReaderAids, ReaderFollow, ReaderText } from '@/Reader';
 import { cleanQuery, MIN_QUERY } from '@/sggs/ang';
 import { search, setLang, setPace, toggleAid, useSources, type Aid } from './api';
@@ -105,6 +105,7 @@ const DEBOUNCE_MS = 450;
 // One search box across every source, with a source filter. Each result carries its source label.
 export function SourceSearch() {
   const t = useTheme();
+  const it = useIconText();
   const { L, lang } = useStrings();
   const [text, setText] = useState('');
   const [src, setSrc] = useState<SearchSource>('all');
@@ -187,7 +188,7 @@ export function SourceSearch() {
       }) : null}
       {status.kind === 'done' && status.page < status.pages ? (
         <View style={{ marginTop: 8 }}>
-          {status.more === 'error' ? <Text style={[type.small, { color: t.icon, marginBottom: 6 }]}>{L.problems.offline}</Text> : null}
+          {status.more === 'error' ? <Text style={[type.small, { color: it, marginBottom: 6 }]}>{L.problems.offline}</Text> : null}
           {status.more === 'loading' ? <ActivityIndicator color={t.icon} /> : <Button title={L.more} tone="ghost" onPress={more} />}
         </View>
       ) : null}
@@ -198,6 +199,7 @@ export function SourceSearch() {
 // A number field for page-numbered sources (Dasam Bani pages).
 export function PageField({ first, last, onGo }: { first: number; last: number; onGo: (n: number) => void }) {
   const t = useTheme();
+  const it = useIconText();
   const { L } = useStrings();
   const [v, setV] = useState('');
   const [bad, setBad] = useState(false);
@@ -214,7 +216,7 @@ export function PageField({ first, last, onGo }: { first: number; last: number; 
           style={{ flex: 1, minHeight: 48, borderWidth: 1, borderColor: t.line, borderRadius: 999, paddingHorizontal: 16, color: t.ink, backgroundColor: t.card, fontFamily: fonts.body, fontSize: 16 }} />
         <Button title={L.goPage} onPress={go} />
       </View>
-      {bad ? <Text style={[type.small, { color: t.icon, marginTop: 6 }]} accessibilityLiveRegion="polite">{L.badPage(first, last)}</Text> : null}
+      {bad ? <Text style={[type.small, { color: it, marginTop: 6 }]} accessibilityLiveRegion="polite">{L.badPage(first, last)}</Text> : null}
     </View>
   );
 }

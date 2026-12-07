@@ -2,7 +2,7 @@
 import React from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { router, Stack } from 'expo-router';
-import { Button, IconChip, ListGroup, ListItem, P, Screen, SectionTitle, type, useTheme, type IconName } from '@/ui';
+import { Button, IconChip, ListGroup, ListItem, P, Screen, SectionTitle, type, useIconText, useTheme, type IconName } from '@/ui';
 import { useContent } from '@/content';
 import { THEMES, countByTheme, type Source, type ThemeId } from '@/affirmations/logic';
 import { WORDS } from '@/affirmations/words';
@@ -19,6 +19,7 @@ const startPlaying =(source: Source) => { update((s) => ({ ...s, source })); rou
 
 export default function Affirmations() {
   const t = useTheme();
+  const it = useIconText();
   const { on } = useContent();
   const st = useAffirmations();
   if (!on('affirmations')) return <AffOff />;
@@ -27,7 +28,7 @@ export default function Affirmations() {
     <>
       <Stack.Screen options={{ title: S.title }} />
       <Screen>
-        <Text style={[type.overline, { color: t.icon }]}>{S.subtitle.toUpperCase()}</Text>
+        <Text style={[type.overline, { color: it }]}>{S.subtitle.toUpperCase()}</Text>
         <P muted style={{ marginTop: 4, marginBottom: 12 }}>{S.intro}</P>
         {!ready ? <FirstNote /> : null}
 

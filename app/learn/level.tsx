@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
-import { Button, Card, fonts, GText, H, MIN_TOUCH, P, Pill, ProgressBar, radius, Row, Screen, SectionTitle, type, useTheme } from '@/ui';
+import { Button, Card, fonts, GText, H, MIN_TOUCH, P, Pill, ProgressBar, radius, Row, Screen, SectionTitle, type, useIconText, useTheme } from '@/ui';
 import { useExperience, useLearn, useLearnData, useLook, useSpeech } from '@/learn/hooks';
 import { HearIt } from '@/learn/components';
 import { LAST_LEVEL, LEVELS, mastery, MASTERY_WINDOW, UNLOCK_AT } from '@/learn/logic';
@@ -13,6 +13,7 @@ export default function LevelScreen() {
 
 function LevelPage() {
   const t = useTheme();
+  const it = useIconText();
   const { n: raw } = useLocalSearchParams<{ n?: string }>();
   const n = Math.min(LAST_LEVEL, Math.max(1, Number(raw) || 1));
   const level = LEVELS[n - 1];
@@ -29,7 +30,7 @@ function LevelPage() {
     <Screen>
       <Stack.Screen options={{ title: `Level ${n}: ${level.title}` }} />
       <Card>
-        <Text style={[type.overline, { color: t.icon }]}>LEVEL {n} OF {LAST_LEVEL}</Text>
+        <Text style={[type.overline, { color: it }]}>LEVEL {n} OF {LAST_LEVEL}</Text>
         <Text accessibilityRole="header" style={{ fontFamily: fonts.serifBold, color: t.ink, fontSize: 26 * s, lineHeight: 34 * s, marginTop: 4 }}>{level.title}</Text>
         <GText size={24 * s} muted>{level.gurmukhi}</GText>
         <P style={{ fontSize: 15 * s, lineHeight: 22 * s }}>{level.about}</P>

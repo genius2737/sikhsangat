@@ -37,3 +37,34 @@ export function hitSlopFor(width: number, height: number, min = 48) {
   const w = Math.max(0, Math.ceil((min - width) / 2));
   return { top: h, bottom: h, left: w, right: w };
 }
+
+// ---- Follow-up (job 24) ----
+// t.icon (#C26A0A) is a fine icon colour but only 3.3-3.9:1 as small text on the light cards. Where it is used as
+// small text, the switch swaps in a darker marigold that passes 4.5:1. Dark mode's icon colour already passes.
+export const ICON_TEXT_LIGHT = '#8A4A06';
+export function iconTextColor(on: boolean, iconColor: string) {
+  return on && iconColor.toUpperCase() === '#C26A0A' ? ICON_TEXT_LIGHT : iconColor;
+}
+
+// WCAG contrast ratio of two #RRGGBB colours (used by the test to prove the darker token passes).
+export function contrastRatio(a: string, b: string) {
+  const lum = (hex: string) => {
+    const [r, g, bl] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255)
+      .map((c) => (c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4)));
+    return 0.2126 * r + 0.7152 * g + 0.0722 * bl;
+  };
+  const [hi, lo] = [lum(a), lum(b)].sort((x, y) => y - x);
+  return (hi + 0.05) / (lo + 0.05);
+}
+
+// An icon-only Pill whose caller gave no label gets one made from the icon name ("play-circle-outline" -> "play circle").
+export function pillLabel(on: boolean, label: string | undefined, accessibilityLabel: string | undefined, icon: string | undefined) {
+  if (accessibilityLabel) return accessibilityLabel;
+  if (!on || label || !icon) return undefined;
+  return icon.replace(/-(outline|sharp)$/, '').replace(/-/g, ' ');
+}
+
+// Reader verse rows: a row you can tap is a button, a plain one is text. Only the role is added; the verse is untouched.
+export function verseRowRole(on: boolean, tappable: boolean) {
+  return on ? ({ accessibilityRole: tappable ? 'button' : 'text' } as const) : ({} as const);
+}
