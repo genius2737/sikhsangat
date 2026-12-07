@@ -25,7 +25,7 @@ const lines = (rows: string[], x: number, y: number, size: number, gap: number, 
   rows.map((r, i) => `<text x="${x}" y="${y + i * gap}" font-size="${size}" font-family="${font}" font-weight="${weight}" fill="${fill}" text-anchor="middle">${esc(r)}</text>`).join('');
 
 function frame(inner: string, caption: string): string {
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${CARD_W}" viewBox="0 0 ${CARD_W} ${CARD_H}">`
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${CARD_W}" height="${CARD_H}" viewBox="0 0 ${CARD_W} ${CARD_H}">`
     + `<rect width="${CARD_W}" height="${CARD_H}" fill="${CREAM}"/>`
     + `<rect x="0" y="0" width="${CARD_W}" height="150" fill="${NAVY}"/>`
     + `<text x="${CARD_W / 2}" y="94" font-size="48" font-family="${LATIN_FONT}" font-weight="700" fill="${CREAM}" text-anchor="middle">${esc(APP_NAME)}</text>`
@@ -36,11 +36,14 @@ function frame(inner: string, caption: string): string {
     + `</svg>`;
 }
 
+// At most max rows; a cut text ends with a mark, so nobody takes a part for the whole verse.
+const clip = (rows: string[], max: number) => rows.length > max ? [...rows.slice(0, max - 1), rows[max - 1] + ' …'] : rows;
+
 export type CardVerse = { gurmukhi: string; english?: string; ang?: number };
 
 export function verseCardSvg(v: CardVerse): string {
-  const g = wrap(v.gurmukhi, 22).slice(0, 6);
-  const e = v.english ? wrap(v.english, 46).slice(0, 6) : [];
+  const g = clip(wrap(v.gurmukhi, 22), 6);
+  const e = v.english ? clip(wrap(v.english, 46), 6) : [];
   const gy = 330, gGap = 120;
   const ey = gy + g.length * gGap + 40;
   const inner = lines(g, CARD_W / 2, gy, 84, gGap, NAVY, GURMUKHI_FONT, 700)
@@ -63,3 +66,20 @@ export function progressCardSvg(p: CardProgress): string {
 
 export const cardFileName = (kind: 'verse' | 'progress', when = new Date()) =>
   `sangat-saathi-${kind}-${when.getFullYear()}${String(when.getMonth() + 1).padStart(2, '0')}${String(when.getDate()).padStart(2, '0')}`;
+
+// Phones: this page draws the card on a canvas and posts it back as a PNG data address ('error' if it cannot).
+export const rasterHtml = (svg: string) => `<!doctype html><meta charset="utf-8"><body><script>
+var send = function (m) { window.ReactNativeWebView.postMessage(m); };
+var img = new Image();
+img.onload = function () {
+  try {
+    var c = document.createElement('canvas'); c.width = ${CARD_W}; c.height = ${CARD_H};
+    c.getContext('2d').drawImage(img, 0, 0, ${CARD_W}, ${CARD_H});
+    send(c.toDataURL('image/png'));
+  } catch (e) { send('error'); }
+};
+img.onerror = function () { send('error'); };
+img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(${JSON.stringify(svg).replace(/</g, '\\u003c')});
+</script>`;
+
+export const pngBase64 = (message: string) => message.startsWith('data:image/png;base64,') ? message.slice(22) : null;
