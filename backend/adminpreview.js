@@ -495,6 +495,8 @@
       works: ['Any Ang from 1 to 1430 opens', 'First-letter search', 'Bookmarks and recent Angs offline'] },
     { flag: 'feat_sehaj', open: 'sehaj-paath', note: 'The 143 entries are built into the app. The server plays their audio from the folder named in SEHAJ_AUDIO_DIR.',
       works: ['143 entries under their exact names, in Guru Granth Sahib', 'Each opens its Ang text', 'Play plays the recording inside the app'] },
+    { flag: 'feat_sehaj_speed_fix', open: 'sehaj-paath', note: 'Needs SEHAJ_CORRECTED_DIR on the server, with the copies and corrected.json.',
+      works: ['A recording with a corrected copy plays that copy', 'Its word highlighting is scaled and marked not verified', 'The others play as before'] },
     { flag: 'feat_simran', open: '(tabs)/simran', works: ['Tap to count, with a daily goal', 'Last 7 days and streak', 'Everything stays on the phone (no API)'] },
     { flag: 'feat_sakhis', open: 'sakhis', counts: ['sakhis'], api: { url: '/api/sakhis', count: arr }, works: ['Story of the day on Home', 'Search and filter by Guru', 'Text size and share'] },
     { flag: 'feat_gurus', open: 'gurus', counts: ['gurus'], api: { url: '/api/gurus', count: arr }, works: ['Timeline of the ten Gurus', 'Life summary and key teachings', 'Related sakhis'] },
