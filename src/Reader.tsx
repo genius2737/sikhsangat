@@ -1,5 +1,5 @@
 import React, { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, AppState, Pressable, ScrollView, Text, View, type LayoutChangeEvent } from 'react-native';
+import { ActivityIndicator, Alert, AppState, Pressable, ScrollView, Text, View, type LayoutChangeEvent } from 'react-native';
 import * as Clipboard from 'expo-clipboard';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -7,6 +7,8 @@ import { useApp } from './store';
 import { useContent } from './content';
 import { canHideGurmukhi, haveScripts } from './scripts/logic';
 import { scriptsViewOn } from './library/rowsLogic';
+import { verseCardSvg, cardFileName } from './sharecard/logic';
+import { shareCard } from './sharecard/share';
 import { FONT_STEP, MAX_FONT, MIN_FONT, clampFont } from './settings';
 import { Button, Pill, fonts, type, useTheme } from './ui';
 import type { Verse } from './api/banidb';
@@ -223,6 +225,15 @@ export function Reader({ id, load, header, baniId, aids, follow: followProp, sec
     scrollOwn(Math.max(0, Math.min(b.y - h * 0.25, view.current.content - h)), true);
   }, [audio.focus, audio.playing, auto, follow]);
 
+  // Share as a picture (feat_share_card, off): a long press offers Copy or Share picture.
+  const pick = (v: Verse) => {
+    if (!on('share_card')) return copy(v);
+    Alert.alert('Verse', undefined, [
+      { text: 'Copy', onPress: () => { copy(v); } },
+      { text: 'Share picture', onPress: () => { shareCard(verseCardSvg({ gurmukhi: v.gurmukhi, english: v.english, ang: v.ang }), cardFileName('verse')).catch(() => Alert.alert('Could not make the picture.')); } },
+      { text: 'Cancel', style: 'cancel' },
+    ]);
+  };
   const copy = async (v: Verse) => {
     const sh = aids?.shown;
     const text = [s.larivaar ? v.gurmukhi.replace(/\s+/g, '') : v.gurmukhi,
@@ -246,7 +257,9 @@ export function Reader({ id, load, header, baniId, aids, follow: followProp, sec
   const onVerseLayout = useCallback((i: number, e: LayoutChangeEvent) => layoutRef.current(i, e), []);
   const copyRef = useRef(copy);
   copyRef.current = copy;
-  const onCopy = useCallback((v: Verse) => { copyRef.current(v); }, []);
+  const pickRef = useRef(pick);
+  pickRef.current = pick;
+  const onCopy = useCallback((v: Verse) => { pickRef.current(v); }, []);
 
   const speedIdx = Math.max(0, SPEEDS.indexOf(speed as (typeof SPEEDS)[number]));
 

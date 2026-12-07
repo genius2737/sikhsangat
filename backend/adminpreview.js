@@ -569,6 +569,8 @@
       works: ['Open karaoke from the Library and from any playing track that has word or line timing', 'Timing that was not checked by ear says "Timing not verified"', 'Off: no Open karaoke button and no label'] },
     { flag: 'feat_karaoke_scripts', open: 'library', library: true, note: 'Needs the Library on as well. No API of its own: the extra lines and meanings come from BaniDB for the same Gurbani line.',
       works: ['Under each Gurmukhi line: Hindi words, Roman words, and the English and Hindi meaning, each switched on or off', 'A meaning BaniDB does not have says not available', 'Off: only the Gurmukhi karaoke'] },
+    { flag: 'feat_share_card', open: 'sggs', note: 'No API: the picture is made on the phone. Long press a verse, or use the button on Learn Gurmukhi / Punjabi, Alphabet and sounds.',
+      works: ['Long press a verse: Copy or Share picture', 'Alphabet and sounds progress card has Share picture', 'Switch off: a long press only copies and there is no button'] },
     // Today's Hukamnama: 404 while off. The archive answers once the first day is saved (06:00 IST, or Refetch here).
     { flag: 'feat_daily_hukamnama', open: 'daily-hukamnama', offStatus: 404, api: { url: '/api/hukamnama/archive?limit=1', count: (j) => (j && Number(j.total)) || 0 },
       note: 'Fetched at 06:00 IST (retries 06:30, 07:00, 08:00) while the switch is on; Refetch a day on the Daily Hukamnama page.',
