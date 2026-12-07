@@ -10,7 +10,7 @@ import { useKeepAwake } from 'expo-keep-awake';
 import * as Clipboard from 'expo-clipboard';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Button, MIN_TOUCH, fonts, type, type IconName, type Palette, useMotionOff } from '@/ui';
+import { Button, MIN_TOUCH, fonts, type, useIconText, useMotionOff, type IconName, type Palette } from '@/ui';
 import { scrollAnimated } from '@/a11y';
 import { useContent } from '@/content';
 import {
@@ -41,6 +41,7 @@ function Reading({ id, listId }: { id: number; listId: string }) {
   const st = usePothi();
   const p = st.prefs;
   const t = useReadingTheme(p.night);
+  const iconText = useIconText();
   const [shabad, setShabad] = useState<PothiShabad | null>(null);
   const [fromPhone, setFromPhone] = useState(false);
   const [err, setErr] = useState(false);
@@ -160,7 +161,7 @@ function Reading({ id, listId }: { id: number; listId: string }) {
         >
           <Text style={[type.small, { color: t.sub }]}>{[shabad.ang ? S.ang(shabad.ang) : '', shabad.raag, shabad.writer].filter(Boolean).join(' · ')}{fromPhone ? ` · ${S.fromPhone}` : ''}</Text>
           <Pressable onPress={() => setAbout(!about)} accessibilityRole="button" accessibilityState={{ expanded: about }} style={{ minHeight: MIN_TOUCH, justifyContent: 'center' }}>
-            <Text style={[type.label, { color: t.icon }]}>{S.about} {about ? '▴' : '▾'}</Text>
+            <Text style={[type.label, { color: iconText }]}>{S.about} {about ? '▴' : '▾'}</Text>
           </Pressable>
           {about ? (
             <View style={{ borderRadius: 14, borderWidth: 1, borderColor: t.line, backgroundColor: t.card, padding: 14, marginBottom: 12, gap: 6 }}>

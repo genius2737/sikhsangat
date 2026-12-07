@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { BackHandler, ScrollView, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { Stack, useLocalSearchParams } from 'expo-router';
+import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { Reader } from '@/Reader';
 import type { SearchHit } from '@/api/banidb';
 import { useApp } from '@/store';
@@ -15,6 +15,9 @@ import { Card, GText, Pill, Row, SectionTitle, type, useTheme } from '@/ui';
 import { angTopic } from '@/vyakhya/logic';
 import { VyakhyaPanel } from '@/vyakhya/Panel';
 import { FeedbackLink } from '@/feedback/FeedbackLink';
+import { useContent } from '@/content';
+import { SehajForAng } from '@/sehajpaath/components';
+import { TITLE as SEHAJ_TITLE } from '@/sehajpaath/logic';
 
 const when = (ms: number) => {
   const d = new Date(ms);
@@ -25,6 +28,7 @@ const when = (ms: number) => {
 export default function Sggs() {
   const t = useTheme();
   const { state } = useApp();
+  const { on } = useContent();
   const { state: ss, ready } = useSggsState();
   const params = useLocalSearchParams<{ ang?: string }>();
   const linked = parseAng(params.ang ?? '');
@@ -77,6 +81,8 @@ export default function Sggs() {
               {/* Vyakhya (feat_vyakhya, off by default): Path only / Path with vyakhya for this Ang. */}
               <VyakhyaPanel topic={angTopic(ang)} ang={ang} inReader />
               <FeedbackLink screen="ang" style={{ marginTop: 0, marginBottom: 16 }} />
+              {/* Sehaj Paath (feat_sehaj): the recording of this Ang, or both on a shared boundary Ang. */}
+              {on('sehaj') ? <SehajForAng ang={ang} onGo={setAng} /> : null}
             </>
           }
         />
@@ -111,6 +117,16 @@ export default function Sggs() {
           <Ionicons name="arrow-forward-circle" size={32} color={t.icon} />
         </Card>
       )}
+
+      {on('sehaj') ? (
+        <>
+          <SectionTitle title="Paath" />
+          <Card onPress={() => router.push('/sehaj-paath')} accessibilityLabel={SEHAJ_TITLE} style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+            <Text style={[type.heading, { color: t.ink, flex: 1 }]}>{SEHAJ_TITLE}</Text>
+            <Ionicons name="arrow-forward-circle" size={32} color={t.icon} />
+          </Card>
+        </>
+      ) : null}
 
       <SectionTitle title="Go to an Ang" />
       <AngField onGo={setAng} />

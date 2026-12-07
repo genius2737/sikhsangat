@@ -9,6 +9,8 @@
 //
 // Playwright and Chromium are installed once into a folder outside the repo (<os temp>/sangat-saathi-smoke, or
 // SMOKE_DIR), shared with npm run test:smoke, so they never touch package.json.
+import { createRequire as _cr } from 'node:module';
+const { pickPort } = _cr(import.meta.url)('./testport.js');
 import { execFileSync, spawn } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
@@ -51,7 +53,7 @@ const ok = (c, msg) => { count++; if (!c) { console.error('FAIL:', msg); fail = 
 
 const PW = 'testpw-kb-browser';
 const dir = mkdtempSync(join(tmpdir(), 'ss-kb-be-'));
-const port = 6400 + Math.floor(Math.random() * 90);
+const port = pickPort(6400, 90);
 const base = `http://localhost:${port}`;
 const srv = spawn(process.execPath, ['server.js'], { cwd: HERE, env: { ...process.env, PORT: String(port), DATA_DIR: dir, ADMIN_PASSWORD: PW }, stdio: 'ignore' });
 const api = async (m, p, b, t) => {

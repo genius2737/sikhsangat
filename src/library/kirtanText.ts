@@ -37,7 +37,7 @@ export const TRANSLATORS: Record<string, string> = {
 
 const s = (v: unknown) => (typeof v === 'string' ? v.trim() : '');
 const uni = (v: any) => s(v && typeof v === 'object' ? v.unicode : v);
-const norm = (g: string) => g.normalize('NFC').replace(/\s+/g, ' ').trim();
+export const norm = (g: string) => g.normalize('NFC').replace(/\s+/g, ' ').trim();
 
 // The first non-empty of the keys, with which key it was.
 function first(o: any, keys: string[], get: (v: any) => string = s): [string, string] | null {
@@ -45,8 +45,29 @@ function first(o: any, keys: string[], get: (v: any) => string = s): [string, st
   return null;
 }
 
-// Aids per BaniDB line id from GET /v2/shabads/:id, for the lines whose Gurmukhi matches exactly. `used` collects the
-// translation keys used (for the credit line).
+// The aids of one BaniDB verse (field names checked against the live API: transliteration.english / .hindi,
+// translation.pu.<k>.unicode, translation.hi.<k>, translation.en.<k>).  collects the translation keys used.
+export function aidsOfVerse(v: any, used: Set<string> = new Set()): LineAids {
+  const tl = v?.transliteration ?? {}, tr = v?.translation ?? {};
+  const a: LineAids = {};
+  const roman = first(tl, ['english', 'en']);
+  if (roman) a.roman = roman[0];
+  const dev = first(tl, ['hindi', 'hi']);
+  // BaniDB sometimes fills the Hindi transliteration with Gurmukhi; that is not Devanagari. A line that is Devanagari with
+  // a single Gurmukhi sign in it (the first line of Japji Sahib starts with ੴ) is still BaniDB's Devanagari line.
+  if (dev && isDevanagari(dev[0])) a.devanagari = dev[0];
+  const pa = first(tr.pu, ['ss', 'ft', 'bdb'], uni);
+  if (pa) { a.pa = pa[0]; used.add(`pa.${pa[1]}`); }
+  const hi = first(tr.hi, ['ss', 'sts']);
+  if (hi) { a.hi = hi[0]; used.add(`hi.${hi[1]}`); }
+  const en = first(tr.en, ['bdb', 'ssk', 'ms']);
+  if (en) { a.en = en[0]; used.add(`en.${en[1]}`); }
+  return a;
+}
+const count = (s: string, re: RegExp) => (s.match(re) ?? []).length;
+const isDevanagari = (t: string) => count(t, /[ऀ-ॿ]/g) > count(t, /[਀-੿]/g);
+
+// Aids per BaniDB line id from GET /v2/shabads/:id, for the lines whose Gurmukhi matches exactly.
 export function aidsFromShabad(raw: unknown, want: Map<number, string>, used: Set<string> = new Set()): Map<number, LineAids> {
   const out = new Map<number, LineAids>();
   const verses = raw && typeof raw === 'object' && Array.isArray((raw as any).verses) ? (raw as any).verses : [];
@@ -54,20 +75,21 @@ export function aidsFromShabad(raw: unknown, want: Map<number, string>, used: Se
     const id = v?.verseId;
     if (!Number.isInteger(id) || !want.has(id)) continue;
     if (norm(s(v?.verse?.unicode)) !== norm(want.get(id)!)) continue; // not the same line: use nothing from it
-    const tl = v?.transliteration ?? {}, tr = v?.translation ?? {};
-    const a: LineAids = {};
-    const roman = first(tl, ['english', 'en']);
-    if (roman) a.roman = roman[0];
-    const dev = first(tl, ['hindi', 'hi']);
-    // BaniDB sometimes fills the Hindi transliteration with Gurmukhi; that is not Devanagari.
-    if (dev && /[ऀ-ॿ]/.test(dev[0]) && !/[਀-੿]/.test(dev[0])) a.devanagari = dev[0];
-    const pa = first(tr.pu, ['ss', 'ft', 'bdb'], uni);
-    if (pa) { a.pa = pa[0]; used.add(`pa.${pa[1]}`); }
-    const hi = first(tr.hi, ['ss', 'sts']);
-    if (hi) { a.hi = hi[0]; used.add(`hi.${hi[1]}`); }
-    const en = first(tr.en, ['bdb', 'ssk', 'ms']);
-    if (en) { a.en = en[0]; used.add(`en.${en[1]}`); }
-    out.set(id, a);
+    out.set(id, aidsOfVerse(v, used));
+  }
+  return out;
+}
+
+// Aids per line number of an ang from GET /v2/angs/:ang/G (the answer's page list), for the lines whose Gurmukhi matches
+// exactly. Used by the word-timed paath tracks, which know the ang and line but not BaniDB's verse id.
+export function aidsFromPage(raw: unknown, want: Map<number, string>, used: Set<string> = new Set()): Map<number, LineAids> {
+  const out = new Map<number, LineAids>();
+  const verses = raw && typeof raw === 'object' && Array.isArray((raw as any).page) ? (raw as any).page : [];
+  for (const v of verses) {
+    const n = v?.lineNo;
+    if (!Number.isInteger(n) || !want.has(n) || out.has(n)) continue;
+    if (norm(s(v?.verse?.unicode)) !== norm(want.get(n)!)) continue;
+    out.set(n, aidsOfVerse(v, used));
   }
   return out;
 }

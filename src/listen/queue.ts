@@ -11,8 +11,12 @@
 // the end of a recording. Skipping a track is never the same as seeking inside one (that is seekBy / seekTo).
 import type { ListenItem } from './logic';
 
-export type EndMode = 'next' | 'shuffle' | 'repeat' | 'stop';
+export type EndMode = 'next' | 'shuffle' | 'repeat' | 'all' | 'stop';
 export const END_MODES: EndMode[] = ['next', 'shuffle', 'repeat', 'stop'];
+// With feat_repeat_all on, the list can also loop: after its last one the first plays again.
+export const END_MODES_ALL: EndMode[] = ['next', 'shuffle', 'repeat', 'all', 'stop'];
+// Repeat all only exists while feat_repeat_all is on; a saved or stale 'all' plays as Play next otherwise.
+export const effectiveMode = (m: EndMode, allowAll: boolean): EndMode => (m === 'all' && !allowAll ? 'next' : m);
 // Kirtan is for continuous listening, so it shuffles by default. Paath keeps its passage order. Katha, vyakhya and
 // anything else keep the order they were listed in.
 export type Collection = 'kirtan' | 'paath' | 'other';
@@ -22,6 +26,7 @@ export const END_TEXT: Record<EndMode, { label: string; note: string }> = {
   next: { label: 'Play next', note: 'When this ends, the next one in the list plays. The list stops at its end.' },
   shuffle: { label: 'Shuffle', note: 'When this ends, another one from the list plays at random. Recent ones are not picked again.' },
   repeat: { label: 'Repeat this', note: 'This one plays again each time it ends, until you change this.' },
+  all: { label: 'Repeat all', note: 'When this ends, the next one in the list plays. After the last one the list starts again.' },
   stop: { label: 'Stop', note: 'Playback stops when this one ends.' },
 };
 
@@ -50,6 +55,14 @@ function inOrder(queue: ListenItem[], current: ListenItem | null, failed: Readon
   return null;
 }
 
+// Repeat all: past the end (or before the start) the list wraps round; null only when nothing usable is left.
+function wrapped(queue: ListenItem[], current: ListenItem | null, failed: ReadonlySet<string> | undefined, step: 1 | -1) {
+  const hit = inOrder(queue, current, failed, step);
+  if (hit) return hit;
+  const ok = usable(queue, failed);
+  return ok.length ? (step === 1 ? ok[0] : ok[ok.length - 1]) : null;
+}
+
 function shuffled({ queue, current, history = [], failed, rand = Math.random }: Pick) {
   const cands = usable(queue, failed).filter((x) => !current || x.key !== current.key);
   if (!cands.length) return null; // only this one (or nothing) left: never pick the same one again in shuffle
@@ -67,17 +80,20 @@ function shuffled({ queue, current, history = [], failed, rand = Math.random }: 
 export function onEnd(mode: EndMode, p: Pick): ListenItem | null {
   if (mode === 'stop') return null;
   if (mode === 'repeat') return p.current && !(p.failed && p.failed.has(p.current.key)) ? p.current : null;
+  if (mode === 'all') return wrapped(p.queue, p.current, p.failed, 1);
   if (mode === 'shuffle') return shuffled(p);
   return inOrder(p.queue, p.current, p.failed, 1);
 }
 
 // The Next button.
 export function nextOf(mode: EndMode, p: Pick): ListenItem | null {
+  if (mode === 'all') return wrapped(p.queue, p.current, p.failed, 1);
   return mode === 'shuffle' ? shuffled(p) : inOrder(p.queue, p.current, p.failed, 1);
 }
 
 // The Previous button: in shuffle, the one played before this (from the history); otherwise the list's previous one.
 export function prevOf(mode: EndMode, p: Pick): ListenItem | null {
+  if (mode === 'all') return wrapped(p.queue, p.current, p.failed, -1);
   if (mode !== 'shuffle') return inOrder(p.queue, p.current, p.failed, -1);
   const inQueue = new Map(p.queue.map((x) => [x.key, x]));
   const h = p.history || [];
@@ -113,12 +129,12 @@ export function backTo(h: string[], key: string): string[] {
 
 // Saved choices per collection, checked on read (bad data falls back to the defaults).
 export type EndModes = Record<Collection, EndMode>;
-export function parseModes(raw: string | null | undefined): EndModes {
+export function parseModes(raw: string | null | undefined, allowAll = false): EndModes {
   const out: EndModes = { ...DEFAULT_END };
   try {
     const v = raw ? JSON.parse(raw) : null;
     if (v && typeof v === 'object') {
-      for (const c of Object.keys(DEFAULT_END) as Collection[]) if (END_MODES.includes(v[c])) out[c] = v[c];
+      for (const c of Object.keys(DEFAULT_END) as Collection[]) if ((allowAll ? END_MODES_ALL : END_MODES).includes(v[c])) out[c] = v[c];
     }
   } catch {}
   return out;

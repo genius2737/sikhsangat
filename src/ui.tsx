@@ -318,7 +318,7 @@ export function Tile({ icon, label, href, onPress }: { icon: IconName; label: st
       style={({ pressed }) => [styles.tile, { backgroundColor: t.card, borderColor: t.line }, pressed && styles.pressed]}
     >
       <IconChip icon={icon} />
-      <Text numberOfLines={2} style={[type.label, { color: t.ink, marginTop: 10, textAlign: 'center' }]}>{label}</Text>
+      <Text numberOfLines={3} style={[type.label, { color: t.ink, marginTop: 10, textAlign: 'center' }]}>{label}</Text>
     </Pressable>
   );
 }
