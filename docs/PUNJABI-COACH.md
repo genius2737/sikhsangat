@@ -1,6 +1,6 @@
-# Learn Punjabi coach
+# Learn Gurmukhi / Punjabi coach
 
-A coach built into every Learn Punjabi question: the step-by-step course (quick checks, games, Time to review), the levels, the placement check and the Games list. It is part of Learn Punjabi, so it stays behind `feat_games` (off by default). No new switch.
+A coach built into every Learn Gurmukhi / Punjabi question: the step-by-step course (quick checks, games, Time to review), the levels, the placement check and the Games list. It is part of Learn Gurmukhi / Punjabi, so it stays behind `feat_games` (off by default). No new switch.
 
 Everything runs on the phone. The coach is a fixed set of rules and a table: no AI service, no paid API, no network. Nothing is recorded or uploaded. The list of missed letters is saved only on the phone (`sangat-saathi:learn:coach:v1`).
 
@@ -19,7 +19,7 @@ Tracing and Speak are not coached: tracing only checks coverage, and speaking is
 
 ## Practice what I missed
 
-The first miss in a question adds that letter, vowel sign or sign to the list (up to 5 times each). A right answer at the first try removes one; at zero it leaves the list. A **Practice what I missed** card shows on the Learn Punjabi home, the Step by step screen and after a quick check when something is waiting. Each question puts the missed item next to the ones it is easy to mix up with ("Find tainka (ṭainkā)" with ਟ, ਤ and ਠ among the bubbles). From the course it only uses what has been taught so far. The list can be cleared on that screen.
+The first miss in a question adds that letter, vowel sign or sign to the list (up to 5 times each). A right answer at the first try removes one; at zero it leaves the list. A **Practice what I missed** card shows on the Learn Gurmukhi / Punjabi home, the Step by step screen and after a quick check when something is waiting. Each question puts the missed item next to the ones it is easy to mix up with ("Find tainka (ṭainkā)" with ਟ, ਤ and ਠ among the bubbles). From the course it only uses what has been taught so far. The list can be cleared on that screen.
 
 ## Files
 

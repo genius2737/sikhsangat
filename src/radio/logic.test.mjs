@@ -1,6 +1,7 @@
 // Tests for Radio (src/radio/logic.ts and app/radio.tsx). Run: npm run test:radio
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { radioVolumeMode, withJsApi, youtubeVolumeMessage } from './logic.ts';
 import { creditText, GURDWARA_CHANNELS, IN_APP_TEXT, playsHere, rowAction, SIKHNET_CHANNELS, stationGroups, stationItem, TEXT, visibleGroups } from './logic.ts';
 import { embedFor } from '../links/embed.ts';
 import { PLAY_TEXT, linkItems, linkToItem } from '../listen/logic.ts';
@@ -196,6 +197,32 @@ test('the dashboard script still parses', () => {
   const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1]);
   assert.ok(scripts.length > 0);
   for (const s of scripts) new Function(s);
+});
+
+
+const YT = 'https://www.youtube-nocookie.com/embed/live_stream?channel=UC123';
+test('radio volume: off by default, bar for streams, YouTube on the web only, own for other embeds', () => {
+  assert.equal(radioVolumeMode(false, { stream: 'https://x.example/live' }, 'web'), 'none');
+  assert.equal(radioVolumeMode(true, { stream: 'https://x.example/live' }, 'ios'), 'bar');
+  assert.equal(radioVolumeMode(true, { embed: YT }, 'web'), 'youtube');
+  assert.equal(radioVolumeMode(true, { embed: YT }, 'android'), 'own');
+  assert.equal(radioVolumeMode(true, { embed: 'https://w.soundcloud.com/player/?url=x' }, 'web'), 'own');
+  assert.equal(radioVolumeMode(true, {}, 'web'), 'none');
+});
+test('radio volume: YouTube messages are clamped and the API switch is added once', () => {
+  assert.equal(JSON.parse(youtubeVolumeMessage(150)).args[0], 100);
+  assert.equal(JSON.parse(youtubeVolumeMessage(-5)).args[0], 0);
+  assert.equal(withJsApi(YT), YT + '&enablejsapi=1');
+  assert.equal(withJsApi(withJsApi(YT)), YT + '&enablejsapi=1');
+});
+test('radio volume and dashboard volume are switches, off by default, and the screens only use them when on', () => {
+  const content = readFileSync(new URL('../content.tsx', import.meta.url), 'utf8');
+  const server = readFileSync(new URL('../../backend/server.js', import.meta.url), 'utf8');
+  const admin = readFileSync(new URL('../../backend/admin.html', import.meta.url), 'utf8');
+  assert.match(content, /feat_radio_volume: 'off'/); assert.match(content, /feat_admin_volume: 'off'/);
+  for (const k of ['feat_radio_volume', 'feat_admin_volume']) { assert.ok(server.includes(`key: '${k}'`)); assert.ok(!/MVP_ON = \[[^\]]*feat_(radio|admin)_volume/.test(server)); }
+  assert.ok(admin.includes("stats.config.feat_admin_volume === 'on'") && admin.includes('id="plVolume"'));
+  assert.ok(readFileSync(new URL('../../app/radio.tsx', import.meta.url), 'utf8').includes("feat_radio_volume === 'on'"));
 });
 
 for (const [name, fn] of tests) { await fn(); n++; console.log('ok  :', name); }

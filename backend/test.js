@@ -44,7 +44,7 @@ function runOtherTests() {
   r = await j('DELETE', '/api/admin/sakhis/' + id, null, t); ok(r.s === 200, 'delete');
 
   // sakhis: optional lesson field
-  r = await j('GET', '/api/admin/review', null, t); ok(r.s === 200 && r.j.feat_games > 0 && !('feat_sakhis' in r.j), 'dashboard: counts unchecked Learn rows so switching Learn Punjabi on warns first (audit H4)');
+  r = await j('GET', '/api/admin/review', null, t); ok(r.s === 200 && r.j.feat_games > 0 && !('feat_sakhis' in r.j), 'dashboard: counts unchecked Learn rows so switching Learn Gurmukhi / Punjabi on warns first (audit H4)');
   r = await j('GET', '/api/admin/review'); ok(r.s === 401, 'dashboard: the review counts need a sign-in');
   r = await j('GET', '/api/admin/schema', null, t); const sf = r.j.collections.sakhis.fields.find((f) => f.key === 'lesson');
   ok(sf && !sf.required && sf.type === 'textarea', 'sakhis schema has an optional lesson field');
@@ -101,13 +101,13 @@ function runOtherTests() {
     r = await j('GET', '/api/admin/review', null, t); ok(r.j.feat_names > 900, 'dashboard: unchecked names counted for the Baby names switch');
   }
 
-  // Learn Punjabi (feat_games): seed content, its rules and the feature link
+  // Learn Gurmukhi / Punjabi (feat_games): seed content, its rules and the feature link
   r = await j('GET', '/api/content');
   ok(r.j.learn_words.length >= 150 && r.j.learn_sentences.length >= 60 && r.j.learn_passages.length >= 8, 'seed has 150+ words, 60+ sentences, 8+ passages');
-  ok(['learn_words', 'learn_sentences', 'learn_passages'].every((c) => r.j[c].every((x) => x.review === 'needs review')), 'every Learn Punjabi seed item is marked needs review');
+  ok(['learn_words', 'learn_sentences', 'learn_passages'].every((c) => r.j[c].every((x) => x.review === 'needs review')), 'every Learn Gurmukhi / Punjabi seed item is marked needs review');
   ok(r.j.learn_words.every((w) => w.gurmukhi && w.roman && w.english && w.emoji && w.theme) && new Set(r.j.learn_words.map((w) => w.gurmukhi)).size === r.j.learn_words.length, 'seed words have Gurmukhi, roman, English, emoji and theme, no duplicates');
   r = await j('GET', '/api/admin/schema', null, t);
-  ok(['learn_words', 'learn_sentences', 'learn_passages'].every((c) => r.j.collectionFeature[c] === 'feat_games') && !r.j.mvpOn.includes('feat_games') && r.j.configFields.some((f) => f.key === 'feat_games'), 'Learn Punjabi lists belong to feat_games, which is not an MVP switch');
+  ok(['learn_words', 'learn_sentences', 'learn_passages'].every((c) => r.j.collectionFeature[c] === 'feat_games') && !r.j.mvpOn.includes('feat_games') && r.j.configFields.some((f) => f.key === 'feat_games'), 'Learn Gurmukhi / Punjabi lists belong to feat_games, which is not an MVP switch');
   ok(r.j.collections.learn_words.fields.find((f) => f.key === 'review').options.join() === 'needs review,checked', 'review select: needs review or checked');
   {
     const bad = async (c, row, field, msg) => { const x = await j('POST', '/api/admin/' + c, row, t); ok(x.s === 400 && x.j.field === field, msg); };
@@ -130,9 +130,9 @@ function runOtherTests() {
     await j('DELETE', '/api/admin/learn_passages/' + r.j.id, null, t);
   }
   r = await j('GET', '/api/admin/export', null, t);
-  ok(r.j.collections.learn_words.length >= 150 && r.j.collections.learn_passages.length >= 8, 'export includes the Learn Punjabi lists');
+  ok(r.j.collections.learn_words.length >= 150 && r.j.collections.learn_passages.length >= 8, 'export includes the Learn Gurmukhi / Punjabi lists');
   r = await j('POST', '/api/admin/import', { format: 'sangat-saathi-content', collections: { learn_sentences: [{ gurmukhi: 'ਮੈਂ ਠੀਕ ਹਾਂ।', split: 'ਮੈਂ|ਠੀਕ', roman: 'x', english: 'x', theme: 'other' }] } }, t);
-  ok(r.s === 400 && /Learn: sentences #1/.test(r.j.error), 'import checks Learn Punjabi rows with the same rules');
+  ok(r.s === 400 && /Learn: sentences #1/.test(r.j.error), 'import checks Learn Gurmukhi / Punjabi rows with the same rules');
 
   // Learn Harmonium (feat_harmonium): seed content, notation and rights rules, the feature link, import and export
   r = await j('GET', '/api/content');

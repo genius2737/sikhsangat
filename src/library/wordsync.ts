@@ -5,8 +5,19 @@
 
 export type SyncWord = { w: string; start: number; end: number; sung: boolean };
 export type SyncLine = { ang: number | null; line: number | null; words: SyncWord[]; start: number; end: number };
+// What the automatic checks found (scripts/timing): words in time, only lines in time, or not checked at all
+// (every older file). None of it was checked by ear.
+export type Tier = 'verified-word' | 'line-level' | 'unverified';
+export const tierOf = (v: unknown): Tier => (v === 'verified-word' || v === 'line-level' ? v : 'unverified');
+export const TIER_NOTE: Record<Tier, string> = {
+  'verified-word': 'Word timing passed automatic checks (not checked by ear).',
+  'line-level': 'Line timing only: the words could not be checked one by one.',
+  unverified: 'Highlighting is not verified for this recording and may drift.',
+};
+
 export type WordTimings = {
   id: string;
+  tier: Tier;
   text: string; // which bani or shabad, as the alignment job named it
   verified: boolean; // the file says the timing was checked by ear; absent means not verified
   lines: SyncLine[];
@@ -49,7 +60,7 @@ export function parseWords(raw: unknown, id: string): WordTimings | null {
     lines.push({ ang: int(l.ang), line: int(l.line), words, start: words[0].start, end: Math.max(...words.map((w) => w.end)) });
   }
   if (!starts.length) return null;
-  return { id, text: typeof r.bani_or_shabad === 'string' ? r.bani_or_shabad : '', verified: r.verified === true, lines, starts, at };
+  return { id, tier: tierOf(r.tier), text: typeof r.bani_or_shabad === 'string' ? r.bani_or_shabad : '', verified: r.verified === true, lines, starts, at };
 }
 
 // The copy saved with an offline track is read as text and checked exactly like the server's answer (null if it is
@@ -126,6 +137,8 @@ export type VerseMatch = {
 
 // Lines the matcher may skip in the timings (a repeat, a line the reader leaves out) before giving up on a verse.
 export const MATCH_LOOKAHEAD = 4;
+// How far back a repeated line looks for the first time it was said.
+export const REPEAT_LOOKBACK = 12;
 
 // BaniDB bani ids (GET /v2/banis): Jaap Sahib, Tav Prasad Savaiye (Sravag Sudh, Deenan Kee) and Benti Chaupai Sahib
 // are all Dasam Granth; Rehras Sahib mixes SGGS and Dasam Granth lines.
@@ -183,6 +196,12 @@ export function matchVerses(tm: WordTimings, verses: ReaderVerse[], baniId?: num
     if (j == null) return;
     verseOf[j] = vi; next = j + 1; matched++;
   });
+  tm.lines.forEach((l, j) => {
+    if (verseOf[j] >= 0) return;
+    for (let i = j - 1; i >= Math.max(0, j - REPEAT_LOOKBACK); i--) {
+      if (verseOf[i] >= 0 && l.ang === tm.lines[i].ang && l.line === tm.lines[i].line && lineWords[i].join(' ') === lineWords[j].join(' ')) { verseOf[j] = verseOf[i]; break; }
+    }
+  });
   let last = -1;
   const focusOf = verseOf.map((v) => (last = v >= 0 ? v : last));
   return { verseOf, focusOf, matched };
@@ -190,10 +209,18 @@ export function matchVerses(tm: WordTimings, verses: ReaderVerse[], baniId?: num
 
 // The reader's lit word at time t: [verse, word index in verseWords(verse.gurmukhi)], or null.
 export function readerWord(tm: WordTimings, m: VerseMatch, t: number): [number, number] | null {
+  if (tm.tier === 'line-level') return null; // only the line is known: see readerLine
   const cur = currentWord(tm, t);
   if (!cur) return null;
   const v = m.verseOf[cur[0]];
   return v >= 0 ? [v, cur[1]] : null;
+}
+
+// Line-level timings: the verse being sung, lit whole, or -1.
+export function readerLine(tm: WordTimings, m: VerseMatch, t: number): number {
+  if (tm.tier !== 'line-level') return -1;
+  const cur = currentWord(tm, t);
+  return cur ? m.verseOf[cur[0]] : -1;
 }
 
 // The verse to keep in view while playing (-1 before the first matched line).
