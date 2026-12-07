@@ -1,5 +1,6 @@
 // Send feedback (backend/feedback.js): the public POST, its limits, and the dashboard's Feedback inbox.
 // Run: node feedback.test.js (from backend/). Part of npm test.
+const { pickPort } = require('./testport.js');
 const { spawn } = require('child_process');
 const fs = require('fs'); const os = require('os'); const path = require('path');
 const F = require('./feedback');
@@ -33,7 +34,7 @@ const throws = (fn) => { try { fn(); return null; } catch (e) { return e; } };
 
 // ---------- the endpoints ----------
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ss-feedback-'));
-const port = 5900 + Math.floor(Math.random() * 90), base = `http://localhost:${port}`;
+const port = pickPort(5900, 90), base = `http://localhost:${port}`;
 const srv = spawn('node', ['server.js'], { cwd: __dirname, env: { ...process.env, PORT: port, DATA_DIR: dir, ADMIN_PASSWORD: 'testpw-feedback' }, stdio: ['ignore', 'pipe', 'pipe'] });
 let logs = ''; srv.stdout.on('data', (d) => logs += d); srv.stderr.on('data', (d) => logs += d);
 const j = async (m, p, b, t, raw) => {

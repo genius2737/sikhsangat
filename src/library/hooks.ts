@@ -2,7 +2,7 @@
 // albums, then tracks 50 at a time. Answers are kept in memory for this session, so going back costs no data.
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
-  MIN_SEARCH, PAGE_SIZE, appendPage, hasMore, parseAlbums, parseArtists, parseBaniTracks, parseHeadings, parseTracks, tracksQuery,
+  MIN_SEARCH, PAGE_SIZE, appendPage, hasMore, loadingFor, parseAlbums, parseArtists, parseBaniTracks, parseHeadings, parseTracks, tracksQuery,
   type LibraryAlbum, type LibraryArtist, type LibraryHeading, type LibraryTrack,
 } from './logic';
 import { parseWords, type WordTimings } from './wordsync';
@@ -24,7 +24,7 @@ const cache = new Map<string, unknown>();
 // One cached GET. `path` null means "nothing to load yet".
 function useGet<T>(path: string | null, parse: (raw: unknown) => T, empty: T) {
   const [data, setData] = useState<T>(() => (path && cache.has(path) ? parse(cache.get(path)) : empty));
-  const [load, setLoad] = useState<Load>(() => (path && cache.has(path) ? 'ready' : 'loading'));
+  const [load, setLoad] = useState<Load>(() => loadingFor(path, !!path && cache.has(path)));
   const current = useRef(path);
   const reload = useCallback(async () => {
     if (!path) return;
@@ -40,7 +40,7 @@ function useGet<T>(path: string | null, parse: (raw: unknown) => T, empty: T) {
   }, [path]); // parse is a module-level function at every call site
   useEffect(() => {
     current.current = path;
-    if (path && cache.has(path)) { setData(parse(cache.get(path))); setLoad('ready'); } else { setData(empty); reload(); }
+    if (path && cache.has(path)) { setData(parse(cache.get(path))); setLoad('ready'); } else { setData(empty); setLoad(loadingFor(path, false)); reload(); }
   }, [path, reload]);
   return { data, load, reload };
 }
@@ -113,31 +113,34 @@ export const useBaniTracks = (baniId: number | null) =>
 // or hidden in the dashboard) is kept for the session and removes the saved copy; no connection is not kept, so the
 // next play asks again. Either way the player just shows no text.
 const wordsCache = new Map<string, WordTimings | null>();
-export function useWords(id: string | null): WordTimings | null {
+export const useWords = (id: string | null): WordTimings | null => useWordsState(id).tm;
+// The same, plus whether the server said there are none (a 404): true only after it answered, never while it loads.
+export function useWordsState(id: string | null): { tm: WordTimings | null; none: boolean } {
   const [tm, setTm] = useState<WordTimings | null>(() => (id && wordsCache.get(id)) || null);
+  const [none, setNone] = useState(() => !!id && wordsCache.get(id) === null);
   useEffect(() => {
-    if (!id) { setTm(null); return; }
-    if (wordsCache.has(id)) { setTm(wordsCache.get(id) ?? null); return; }
+    if (!id) { setTm(null); setNone(false); return; }
+    if (wordsCache.has(id)) { const v = wordsCache.get(id) ?? null; setTm(v); setNone(v === null); return; }
     let live = true, fresh = false;
-    setTm(null);
+    setTm(null); setNone(false);
     readSavedWords(id).then((v) => { if (live && !fresh && v) setTm(v); });
     getJson(wordsPath(id)).then(
       (raw) => {
         const v = parseWords(raw, id);
         fresh = true; wordsCache.set(id, v);
-        if (live) setTm(v);
+        if (live) { setTm(v); setNone(v === null); }
         if (v) keepWords(id, raw);
       },
       (e) => {
         if (!(e instanceof HttpError && e.status === 404)) return;
         fresh = true; wordsCache.set(id, null);
-        if (live) setTm(null);
+        if (live) { setTm(null); setNone(true); }
         dropSavedWords(id);
       },
     );
     return () => { live = false; };
   }, [id]);
-  return tm;
+  return { tm, none };
 }
 
 // Kirtan line timings for the track that is playing (null: none, which is most tracks). Kept for the session; a 404
