@@ -7,10 +7,10 @@ let n = 0;
 const test = (name, fn) => { fn(); n++; console.log(`ok  : ${name}`); };
 
 test('saved setting: defaults, bad input, clamped, Even volume on unless turned off', () => {
-  assert.deepEqual(V.parseVolume(null), { level: 1, muted: false, even: true });
-  assert.deepEqual(V.parseVolume('not json'), { level: 1, muted: false, even: true });
-  assert.deepEqual(V.parseVolume('null'), { level: 1, muted: false, even: true });
-  assert.deepEqual(V.parseVolume('{"level":0.4,"muted":true,"even":false}'), { level: 0.4, muted: true, even: false });
+  assert.deepEqual(V.parseVolume(null), { level: 1, muted: false, even: true, boost: false });
+  assert.deepEqual(V.parseVolume('not json'), { level: 1, muted: false, even: true, boost: false });
+  assert.deepEqual(V.parseVolume('null'), { level: 1, muted: false, even: true, boost: false });
+  assert.deepEqual(V.parseVolume('{"level":0.4,"muted":true,"even":false}'), { level: 0.4, muted: true, even: false, boost: false });
   assert.equal(V.parseVolume('{"level":7}').level, 1);
   assert.equal(V.parseVolume('{"level":-2}').level, 0);
   assert.equal(V.parseVolume('{"level":"x"}').level, 1);
