@@ -562,6 +562,8 @@
       works: ['Paath audio lists one folder per bani (Nitnem always, any other bani once it has a recording), even with one reciter', 'Opening a folder shows every reciter version, grouped by reciter'] },
     { flag: 'feat_my_nitnem', open: 'paath', counts: ['bani_audio'], api: { url: '/api/bani_audio', count: arr }, note: 'Needs Paath audio on as well.',
       works: ['Add to my Nitnem on every recording, and Remove', 'My Nitnem lists the chosen banis, with the reciters picked for each'] },
+    { flag: 'feat_three_scripts', open: '(tabs)/nitnem', note: 'No API: Roman and Devanagari lines and the meanings come from BaniDB, shown in the app.',
+      works: ['Nitnem and the reader can show Gurmukhi, Roman and Devanagari lines, each switched on or off', 'Meanings as BaniDB gives them', 'Off: the reader is as it was'] },
     // Today's Hukamnama: 404 while off. The archive answers once the first day is saved (06:00 IST, or Refetch here).
     { flag: 'feat_daily_hukamnama', open: 'daily-hukamnama', offStatus: 404, api: { url: '/api/hukamnama/archive?limit=1', count: (j) => (j && Number(j.total)) || 0 },
       note: 'Fetched at 06:00 IST (retries 06:30, 07:00, 08:00) while the switch is on; Refetch a day on the Daily Hukamnama page.',
