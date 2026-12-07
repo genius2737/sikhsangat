@@ -52,6 +52,7 @@ const DEFAULT_CONFIG: Config = {
   feat_harmonium_tutor_landscape: 'off',
   feat_share_card: 'off',
   feat_a11y_pass: 'off',
+  feat_reduced_motion: 'off',
   feat_daily_hukamnama: 'off', // Today's Hukamnama with SGPC's audio link (needs the server: the record per date is made there)
   feat_karaoke_scripts: 'off', // karaoke in three languages: Hindi words, Roman words, English and Hindi meaning under each Gurmukhi line, from BaniDB
   feat_karaoke_library: 'off', // word by word karaoke opens from the Library and any timed track; tracks without verified timing say so

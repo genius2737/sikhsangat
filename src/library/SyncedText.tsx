@@ -3,7 +3,8 @@
 // without them, or for words marked not sung, nothing is lit and nothing is said. Keeps the sung line in view.
 import React, { memo, useEffect, useMemo, useRef, useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
-import { fonts, type, useTheme } from '@/ui';
+import { fonts, type, useMotionOff, useTheme } from '@/ui';
+import { scrollAnimated } from '@/a11y';
 import { useContent } from '@/content';
 import { useListen } from '@/listen/PlayerProvider';
 import { useAngAids, useWordsState } from './hooks';
@@ -61,6 +62,7 @@ function ExtraRows({ line, a, rp, active, word }: { line: SyncLine; a: LineAids 
 
 export default function SyncedText() {
   const t = useTheme();
+  const still = useMotionOff();
   const { on } = useContent();
   const { item, phase, currentTime } = useListen();
   // Sehaj Paath recordings have their own switch (feat_sehaj).
@@ -80,8 +82,8 @@ export default function SyncedText() {
   useEffect(() => {
     const y = ys.current[focus];
     if (!tm || y == null || Date.now() - userAt.current < USER_SCROLL_PAUSE_MS) return;
-    scroll.current?.scrollTo({ y: Math.max(0, y - 40), animated: true });
-  }, [tm, focus]);
+    scroll.current?.scrollTo({ y: Math.max(0, y - 40), animated: scrollAnimated(still) });
+  }, [tm, focus, still]);
 
   // A Sehaj Paath recording whose word timing did not pass the automatic checks: say so, light nothing.
   if (!tm) return none && item?.kind === 'sehaj' ? (

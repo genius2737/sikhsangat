@@ -10,8 +10,8 @@ import { scriptsViewOn } from './library/rowsLogic';
 import { verseCardSvg, cardFileName } from './sharecard/logic';
 import { shareCard } from './sharecard/share';
 import { FONT_STEP, MAX_FONT, MIN_FONT, clampFont } from './settings';
-import { Button, Pill, fonts, type, useA11yPass, useTheme } from './ui';
-import { decorative, gurmukhiLang, verseRowRole } from './a11y';
+import { Button, Pill, fonts, type, useA11yPass, useMotionOff, useTheme } from './ui';
+import { decorative, gurmukhiLang, scrollAnimated, verseRowRole } from './a11y';
 import type { Verse } from './api/banidb';
 import { SPEEDS, SPEED_LABELS, markFinished, savePosition, setSpeed, useReaderState } from './readerState';
 import { atEnd, offsetFor, positionAt, type VerseBox } from './reader/position';
@@ -50,6 +50,7 @@ export function Reader({ id, load, header, baniId, aids, follow: followProp, sec
 }) {
   const L = { ...TEXT, ...text };
   const t = useTheme();
+  const still = useMotionOff();
   const insets = useSafeAreaInsets();
   const { state, setSetting, markRead, toggleFav, isFav } = useApp();
   const rs = useReaderState();
@@ -92,7 +93,7 @@ export function Reader({ id, load, header, baniId, aids, follow: followProp, sec
   const [follow, setFollow] = useState(0);
   const scrollOwn = (to: number, animated = false) => {
     ownUntil.current = Date.now() + (animated ? 800 : 250);
-    ref.current?.scrollTo({ y: to, animated });
+    ref.current?.scrollTo({ y: to, animated: scrollAnimated(still, animated) });
     y.current = to;
   };
   // A hand scroll pauses following; it catches up once the pause is over.

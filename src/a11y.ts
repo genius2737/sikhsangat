@@ -68,3 +68,43 @@ export function pillLabel(on: boolean, label: string | undefined, accessibilityL
 export function verseRowRole(on: boolean, tappable: boolean) {
   return on ? ({ accessibilityRole: tappable ? 'button' : 'text' } as const) : ({} as const);
 }
+
+// ---- Reduced motion (job 31, feat_reduced_motion, off by default) ----
+// When the switch is on AND the device asks for reduced motion, non-essential animation goes: screen transitions,
+// animated scrolling (reader auto-scroll, follow-along), modal slides and pulsing. Gurbani text is never touched.
+export const REDUCED_MOTION_FLAG = 'reduced_motion';
+
+// Motion is switched off only when the feature is on and the system asks for it.
+export function motionOff(on: boolean, systemReduce: boolean) {
+  return on && systemReduce;
+}
+
+// `animated` flag for ScrollView.scrollTo: the caller's wish, unless motion is off.
+export function scrollAnimated(off: boolean, wanted = true) {
+  return off ? false : wanted;
+}
+
+// Stack screen transition: 'none' when motion is off, otherwise undefined (the navigator's own default).
+export function stackAnimation(off: boolean) {
+  return off ? ('none' as const) : undefined;
+}
+
+// Modal animation type: 'none' when motion is off, otherwise what the screen asked for.
+export function modalAnimation<T extends 'none' | 'slide' | 'fade'>(off: boolean, type: T): T | 'none' {
+  return off ? 'none' : type;
+}
+
+// Web: also stops CSS transitions, CSS animations (pulsing) and smooth scrolling.
+export const REDUCED_MOTION_CSS = '*,*::before,*::after{animation-duration:0.01ms!important;animation-iteration-count:1!important;transition-duration:0.01ms!important;scroll-behavior:auto!important;}';
+export const REDUCED_MOTION_STYLE_ID = 'ss-a11y-reduced-motion';
+
+export function setReducedMotionCss(off: boolean, doc: any = typeof document !== 'undefined' ? document : null) {
+  if (!doc) return;
+  const old = doc.getElementById(REDUCED_MOTION_STYLE_ID);
+  if (!off) { if (old) old.remove(); return; }
+  if (old) return;
+  const s = doc.createElement('style');
+  s.id = REDUCED_MOTION_STYLE_ID;
+  s.textContent = REDUCED_MOTION_CSS;
+  doc.head.appendChild(s);
+}

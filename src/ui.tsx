@@ -19,7 +19,8 @@ import { NotoSansDevanagari_400Regular } from '@expo-google-fonts/noto-sans-deva
 import { useDark } from './store';
 import { useContent } from './content';
 import { useMiniPlayerSpace } from './listen/placement';
-import { A11Y_FLAG, decorative, gurmukhiLang, iconTextColor, pillLabel } from './a11y';
+import { A11Y_FLAG, REDUCED_MOTION_FLAG, decorative, gurmukhiLang, iconTextColor, motionOff, pillLabel } from './a11y';
+import { useReducedMotion } from './simran/hooks';
 
 // ---------- Colour tokens ----------
 // Keys up to onPrimary are the original palette shape; keep them, other screens use them.
@@ -280,6 +281,13 @@ export type IconName = keyof typeof Ionicons.glyphMap;
 export function useA11yPass() {
   const { on } = useContent();
   return on(A11Y_FLAG);
+}
+
+// Reduced motion (feat_reduced_motion, off by default): true when the switch is on and the device asks for less motion.
+export function useMotionOff() {
+  const { on } = useContent();
+  const system = useReducedMotion();
+  return motionOff(on(REDUCED_MOTION_FLAG), system);
 }
 
 // Darker marigold for small text that used t.icon (feat_a11y_pass); the plain icon colour when the switch is off.
