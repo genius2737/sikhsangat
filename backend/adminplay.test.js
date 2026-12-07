@@ -3,6 +3,7 @@
 // GET /api/admin/library/tracks and /api/admin/library/track/:id/lines. Nothing is downloaded or proxied: the
 // server only returns links and text. Run: npm run test:admin-play (also part of `npm test --prefix backend`).
 // Starts the server on a temporary data folder; nothing touches backend/data/. Test lines are placeholder words.
+const { pickPort } = require('./testport.js');
 const { spawn } = require('child_process');
 const fs = require('fs'); const os = require('os'); const path = require('path');
 const P = require('./adminplay');
@@ -165,7 +166,7 @@ const sample = () => JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'scri
 fs.writeFileSync(path.join(wdir, k1 + '.json'), JSON.stringify({ ...sample(), id: k1 }));
 fs.writeFileSync(path.join(wdir, k2 + '.json'), JSON.stringify({ ...sample(), id: k2, grade: 'C', deployable: 'no' }));
 
-const port = 4900 + Math.floor(Math.random() * 90);
+const port = pickPort(4900, 90);
 const base = `http://localhost:${port}`;
 const srv = spawn(process.execPath, ['server.js'], { cwd: __dirname, env: { ...process.env, PORT: port, DATA_DIR: dir, ADMIN_PASSWORD: 'testpw' }, stdio: ['ignore', 'pipe', 'pipe'] });
 let logs = ''; srv.stdout.on('data', (d) => logs += d); srv.stderr.on('data', (d) => logs += d);

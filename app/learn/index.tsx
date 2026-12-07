@@ -7,9 +7,31 @@ import { useExperience, useLearn, useLearnData, useLook, useToday } from '@/lear
 import { AGE_GROUPS, GAMES, LEVELS, mastery, todaySummary, UNLOCK_AT } from '@/learn/logic';
 import { AgePicker, GamesGate, SwitchRow } from '@/learn/screens';
 import { MissedCard } from '@/learn/CoachCard';
+import { LEARN_TITLE } from '@/learn/section';
+import { useContent } from '@/content';
 
 export default function LearnHome() {
+  const { on } = useContent();
+  // Only the letters switched on (feat_gurmukhi without feat_games): the section holds just Alphabet and sounds.
+  if (!on('games') && on('gurmukhi')) return <Screen><Stack.Screen options={{ title: LEARN_TITLE }} /><LettersCard s={1} /></Screen>;
   return <GamesGate><Home /></GamesGate>;
+}
+
+// The first lesson: the 35 letters, vowel signs and letter practice. Open to everyone, with no level to reach first.
+function LettersCard({ s }: { s: number }) {
+  const t = useTheme();
+  return (
+    <Card tone="sand" onPress={() => router.push('/learn/letters')} accessibilityLabel="Alphabet and sounds. The 35 letters, the vowel signs and letter practice.">
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+        <IconChip icon="text" tone="accent" />
+        <View style={{ flex: 1 }}>
+          <Text style={[type.heading, { color: t.ink, fontSize: 18 * s }]}>Alphabet and sounds</Text>
+          <P style={{ fontSize: 15 * s, lineHeight: 22 * s }}>The 35 letters, the vowel signs and letter practice.</P>
+        </View>
+        <Ionicons name="chevron-forward" size={20} color={t.sub} />
+      </View>
+    </Card>
+  );
 }
 
 function Home() {
@@ -21,14 +43,15 @@ function Home() {
   const today = useToday();
   const [changingAge, setChangingAge] = useState(false);
   const [confirmReset, setConfirmReset] = useState(false);
-  if (!ready) return <Screen><Stack.Screen options={{ title: 'Learn Punjabi' }} /></Screen>;
+  if (!ready) return <Screen><Stack.Screen options={{ title: LEARN_TITLE }} /></Screen>;
 
   // First open: who is learning?
   if (!state.age) {
     return (
       <Screen>
-        <Stack.Screen options={{ title: 'Learn Punjabi' }} />
-        <GText size={34} bold>ਪੰਜਾਬੀ ਸਿੱਖੋ</GText>
+        <Stack.Screen options={{ title: LEARN_TITLE }} />
+        <GText size={34} bold>ਗੁਰਮੁਖੀ / ਪੰਜਾਬੀ ਸਿੱਖੋ</GText>
+        <LettersCard s={x.textScale} />
         <H>Who is learning?</H>
         <P muted style={{ marginBottom: 14 }}>The levels are the same for everyone; this changes text size, pace, pictures and hints. It is saved on this phone only, with no account, and you can change it any time.</P>
         <AgePicker value={null} onPick={(age) => update({ age })} x={x} />
@@ -43,7 +66,7 @@ function Home() {
   const s = x.textScale;
   return (
     <Screen>
-      <Stack.Screen options={{ title: 'Learn Punjabi' }} />
+      <Stack.Screen options={{ title: LEARN_TITLE }} />
 
       <Card tone="navy" style={{ padding: 18 }}>
         <Text style={[type.overline, { color: t.accent }]}>TODAY</Text>
@@ -61,6 +84,8 @@ function Home() {
           <Button title={`Continue: Level ${state.reached}`} tone="accent" icon="arrow-forward" onPress={() => router.push(`/learn/level?n=${state.reached}`)} />
         </View>
       </Card>
+
+      <LettersCard s={s} />
 
       <Card tone="sand" onPress={() => router.push('/learn/course')} accessibilityLabel="Step by step from zero. Learn Gurmukhi one small step at a time, up to the Mool Mantar.">
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
@@ -151,7 +176,7 @@ function Home() {
         </Pressable>
         {confirmReset ? (
           <View style={{ gap: 8, paddingVertical: 8 }}>
-            <P style={{ fontSize: 15 * s }}>Clear all Learn Punjabi progress on this phone? Levels go back to Level 1.</P>
+            <P style={{ fontSize: 15 * s }}>Clear all Learn Gurmukhi / Punjabi progress on this phone? Levels go back to Level 1.</P>
             <View style={{ flexDirection: 'row', gap: 10 }}>
               <Button title="Clear progress" onPress={() => { reset(); setConfirmReset(false); }} style={{ flex: 1 }} />
               <Button title="Keep it" tone="ghost" onPress={() => setConfirmReset(false)} style={{ flex: 1 }} />

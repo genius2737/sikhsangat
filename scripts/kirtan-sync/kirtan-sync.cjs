@@ -15,7 +15,7 @@ const KDIR = path.join(WORK, 'kirtan');
 const INDEX = path.join(KDIR, 'sggs-lines.json');
 const DATA_DIR = process.env.DATA_DIR || 'C:/Users/Welcome/sangat-saathi-work/data/backend';
 const LAST_ANG = 1430;
-const UA = { 'User-Agent': 'SangatSaathi-kirtan-sync/1.0', Accept: 'application/json' };
+const UA = { 'User-Agent': 'kirtan-sync/1.0', Accept: 'application/json' };
 
 const readJson = (f) => JSON.parse(fs.readFileSync(f, 'utf8'));
 async function get(url, tries = 3) {

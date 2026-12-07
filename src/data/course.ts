@@ -1,6 +1,6 @@
-// Learn Punjabi course: the words on each step, written for someone who has never seen Gurmukhi.
+// Learn Gurmukhi / Punjabi course: the words on each step, written for someone who has never seen Gurmukhi.
 // NEEDS REVIEW BY A PUNJABI SPEAKER: every Gurmukhi word, Roman spelling, meaning and pronunciation note in this file
-// (see docs/LEARN-PUNJABI.md, "Course checklist"). All of it is written for this app; nothing is copied.
+// (see docs/LEARN-GURMUKHI-PUNJABI.md, "Course checklist"). All of it is written for this app; nothing is copied.
 // The Mool Mantar text was checked against BaniDB (api.banidb.com/v2/angs/1, verse 1) on 2026-10-25.
 // Letter names, sounds and example words come from ./gurmukhi.ts.
 

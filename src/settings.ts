@@ -9,6 +9,7 @@ export type Settings = {
   punjabi: boolean;
   hindi: boolean; // Hindi meaning in the SGGS, Nitnem and Hukamnama readers, where BaniDB has it
   hindiTranslit: boolean; // Hindi (Devanagari) transliteration, same readers
+  gurmukhi: boolean; // Gurmukhi line shown (feat_three_scripts lets it be hidden while Roman or Devanagari is on)
   larivaar: boolean;
   dark: boolean;
   hukamReminder: boolean;
@@ -32,6 +33,7 @@ export const DEFAULT_SETTINGS: Settings = {
   punjabi: false,
   hindi: false,
   hindiTranslit: false,
+  gurmukhi: true,
   larivaar: false,
   dark: false,
   hukamReminder: false,
@@ -67,6 +69,7 @@ export function cleanSettings(raw: unknown): Settings {
     punjabi: bool('punjabi'),
     hindi: bool('hindi'),
     hindiTranslit: bool('hindiTranslit'),
+    gurmukhi: s.gurmukhi === false ? false : true,
     larivaar: bool('larivaar'),
     dark: bool('dark'),
     hukamReminder: bool('hukamReminder'),

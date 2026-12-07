@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { Platform } from 'react-native';
+import { Platform, View } from 'react-native';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useFonts } from 'expo-font';
@@ -15,10 +15,12 @@ import { useAutoSave } from '@/accounts/sync';
 import { useVyakhyaResume } from '@/vyakhya/store';
 import { useOpenTracker } from '@/search/hooks';
 import { SearchButton } from '@/search/SearchButton';
+import { LEARN_TITLE } from '@/learn/section';
 import { KeyboardArea } from '@/keyboard/Keyboard';
 // Also registers the foreground handler, so reminders show while the app is open.
 import { listenForNotificationTaps, syncRemindersOnStart } from '@/notifications';
 import { installCsp } from '@/links/csp';
+import { pageFrame } from '@/layout';
 
 // The website's frame and media rules (owner v5, part 1.3): before any screen can draw a frame.
 installCsp();
@@ -27,7 +29,7 @@ SplashScreen.preventAutoHideAsync().catch(() => {});
 
 // The main screens (each feature's first screen) get the search button in their top bar.
 const SEARCH_ON_SCREENS = new Set([
-  'sggs', 'hukamnama', 'sakhis', 'gurus', 'calendar', 'names', 'gurdwaras', 'gurmukhi', 'favorites', 'radio', 'amritvela',
+  'sggs', 'hukamnama', 'sakhis', 'gurus', 'calendar', 'names', 'gurdwaras', 'learn/letters', 'favorites', 'radio', 'amritvela',
   'vyakhya/index', 'learn/index', 'harmonium/index', 'library/index', 'familytree/index', 'pothi/index', 'affirmations/index', 'granths/index',
 ]);
 
@@ -46,8 +48,12 @@ function Shell() {
     // In-app keyboard (feat_keyboard): its panel sits under every screen while a box is typed into; nothing while off.
     <KeyboardArea style={{ backgroundColor: t.bg }}>
       <StatusBar style={state.settings.dark ? 'light' : 'dark'} />
+      {/* A wide website window: the app sits in a centred column (src/layout.ts); nothing changes on a phone. */}
+      <View style={pageFrame(Platform.OS)}>
       <Stack
         screenOptions={({ route }) => ({
+          // For a screen that names no title of its own (a list that is gone, a switched-off screen): never its file name.
+          title: 'Sangat Saathi',
           headerTintColor: t.ink,
           headerStyle: { backgroundColor: t.bg },
           headerShadowVisible: false,
@@ -79,14 +85,18 @@ function Shell() {
         <Stack.Screen name="view" options={{ title: 'Page' }} />
         <Stack.Screen name="vyakhya/index" options={{ title: 'Vyakhya' }} />
         <Stack.Screen name="paath/index" options={{ title: 'Paath audio' }} />
+        <Stack.Screen name="sehaj-paath" options={{ title: 'Sehaj Paath' }} />
+        <Stack.Screen name="paath/bani" options={{ title: 'Bani folder' }} />
+        <Stack.Screen name="paath/mynitnem" options={{ title: 'My Nitnem' }} />
         <Stack.Screen name="vyakhya/topic" options={{ title: 'Vyakhya' }} />
         <Stack.Screen name="favorites" options={{ title: 'Saved' }} />
         <Stack.Screen name="calendar" options={{ title: 'Calendar' }} />
         <Stack.Screen name="gurus" options={{ title: 'The Gurus' }} />
         <Stack.Screen name="names" options={{ title: 'Baby names' }} />
         <Stack.Screen name="gurdwaras" options={{ title: 'Gurdwaras' }} />
-        <Stack.Screen name="gurmukhi" options={{ title: 'Learn Gurmukhi' }} />
-        <Stack.Screen name="learn/index" options={{ title: 'Learn Punjabi' }} />
+        <Stack.Screen name="gurmukhi" options={{ headerShown: false }} />
+        <Stack.Screen name="learn/index" options={{ title: LEARN_TITLE }} />
+        <Stack.Screen name="learn/letters" options={{ title: 'Alphabet and sounds' }} />
         <Stack.Screen name="learn/level" options={{ title: '' }} />
         <Stack.Screen name="learn/play" options={{ title: '' }} />
         <Stack.Screen name="learn/placement" options={{ title: 'Find your level' }} />
@@ -117,6 +127,7 @@ function Shell() {
         <Stack.Screen name="granths/rehat" options={{ title: '' }} />
       </Stack>
       <MiniPlayer />
+      </View>
     </KeyboardArea>
   );
 }

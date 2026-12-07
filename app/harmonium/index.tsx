@@ -29,13 +29,13 @@ function Home() {
   const [confirmReset, setConfirmReset] = useState(false);
   if (!ready || !learn.ready) return <Screen><Stack.Screen options={{ title: 'Learn Harmonium' }} /></Screen>;
 
-  // First open: the same question as Learn Punjabi, and the answer is shared with it.
+  // First open: the same question as Learn Gurmukhi / Punjabi, and the answer is shared with it.
   if (!learn.state.age) {
     return (
       <Screen>
         <Stack.Screen options={{ title: 'Learn Harmonium' }} />
         <H>Who is learning?</H>
-        <P muted style={{ marginBottom: 14 }}>The lessons are the same for everyone; this changes the size of the keys and text, the pace and the hints. It is saved on this phone only, shared with Learn Punjabi, and you can change it any time.</P>
+        <P muted style={{ marginBottom: 14 }}>The lessons are the same for everyone; this changes the size of the keys and text, the pace and the hints. It is saved on this phone only, shared with Learn Gurmukhi / Punjabi, and you can change it any time.</P>
         <AgePicker value={null} onPick={(age) => learn.update({ age })} x={x} />
       </Screen>
     );
@@ -126,7 +126,7 @@ function Home() {
         <Pressable onPress={() => setChangingAge(!changingAge)} accessibilityRole="button" accessibilityLabel={`Learner: ${ageLabel}. ${changingAge ? 'Close' : 'Change'}`} style={{ flexDirection: 'row', alignItems: 'center', minHeight: 56 }}>
           <View style={{ flex: 1 }}>
             <Text style={[type.bodyStrong, { color: t.ink, fontSize: 15 * s }]}>Learner</Text>
-            <Text style={[type.small, { color: look.sub, fontSize: 13 * s }]}>{ageLabel} (shared with Learn Punjabi)</Text>
+            <Text style={[type.small, { color: look.sub, fontSize: 13 * s }]}>{ageLabel} (shared with Learn Gurmukhi / Punjabi)</Text>
           </View>
           <Text style={[type.label, { color: t.ink }]}>{changingAge ? 'Close' : 'Change'}</Text>
         </Pressable>

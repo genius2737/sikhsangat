@@ -17,7 +17,7 @@ import type { Verse } from '@/api/banidb';
 import { useBaniTracks, useWords } from './hooks';
 import { useOffline } from './offline';
 import { artistLine, artistName, artistSpoken, savedBaniTracks, toListenItem, type LibraryTrack } from './logic';
-import { estimateTime, matchVerses, readerFocus, readerWord } from './wordsync';
+import { TIER_NOTE, estimateTime, matchVerses, readerFocus, readerLine, readerWord, type Tier } from './wordsync';
 
 const TICK_MS = 100;
 
@@ -29,11 +29,13 @@ export type ReaderAudio = {
   playing: boolean;
   word: [number, number] | null; // [verse, word] being sung, in the reader's verses
   focus: number; // verse to keep in view while playing, -1 for none
+  line: number; // verse lit whole (line-level timings), -1 for none
+  tier: Tier | null; // of the loaded timings
 };
 
-type Lit = { word: [number, number] | null; focus: number };
-const NONE: Lit = { word: null, focus: -1 };
-const sameLit = (a: Lit, b: Lit) => a.focus === b.focus && (a.word === b.word || (!!a.word && !!b.word && a.word[0] === b.word[0] && a.word[1] === b.word[1]));
+type Lit = { word: [number, number] | null; focus: number; line: number };
+const NONE: Lit = { word: null, focus: -1, line: -1 };
+const sameLit = (a: Lit, b: Lit) => a.focus === b.focus && a.line === b.line && (a.word === b.word || (!!a.word && !!b.word && a.word[0] === b.word[0] && a.word[1] === b.word[1]));
 
 export function useReaderAudio(baniId: number | null, verses: Verse[] | null): ReaderAudio {
   const { on } = useContent();
@@ -63,7 +65,7 @@ export function useReaderAudio(baniId: number | null, verses: Verse[] | null): R
     if (!mine || !tm || !match) { setLit(NONE); return; }
     const step = () => {
       const t = estimateTime(anchor.current.pos, anchor.current.at, Date.now(), playing);
-      const next = { word: readerWord(tm, match, t), focus: readerFocus(tm, match, t) };
+      const next = { word: readerWord(tm, match, t), focus: readerFocus(tm, match, t), line: readerLine(tm, match, t) };
       setLit((cur) => (sameLit(cur, next) ? cur : next));
     };
     step();
@@ -72,7 +74,7 @@ export function useReaderAudio(baniId: number | null, verses: Verse[] | null): R
     return () => clearInterval(id);
   }, [mine, tm, match, playing, currentTime]);
 
-  return { tracks, track, pick: setPicked, mine, playing, word: lit.word, focus: lit.focus };
+  return { tracks, track, pick: setPicked, mine, playing, word: lit.word, focus: lit.focus, line: lit.line, tier: tm?.tier ?? null };
 }
 
 const clock = (s: number) => { const n = Math.max(0, Math.floor(s)); return `${Math.floor(n / 60)}:${String(n % 60).padStart(2, '0')}`; };
@@ -144,6 +146,7 @@ export function ReaderAudioBar({ audio, onPlay }: { audio: ReaderAudio; onPlay: 
       </View>
       {showVolume ? <BoundedVolumePanel /> : null}
       <Text style={[type.small, { color: t.onNavySub, marginTop: 2 }]} numberOfLines={1}>{`${artistLine(track)} · ${track.credit}`}</Text>
+      {audio.tier ? <Text style={[type.small, { color: t.onNavySub }]}>{TIER_NOTE[audio.tier]}</Text> : null}
     </View>
   );
 }

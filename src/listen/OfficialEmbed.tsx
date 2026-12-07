@@ -11,7 +11,7 @@ import { embedMayLoad, isAllowedEmbed, isMapEmbed } from '@/links/embed';
 
 export const EMBED_HEIGHT = 170;
 
-export default function OfficialEmbed({ url, title, onFailed, height = EMBED_HEIGHT, label }: { url: string; title: string; onFailed: () => void; height?: number; label?: string }) {
+export default function OfficialEmbed({ url, title, onFailed, height = EMBED_HEIGHT, label }: { url: string; title: string; onFailed: () => void; height?: number; label?: string; youtubeVolume?: number /* web only (OfficialEmbed.web.tsx) */ }) {
   const allowed = isAllowedEmbed(url) || isMapEmbed(url);
   // A player address off the allowlist is never loaded: the caller shows its "cannot play here" note.
   React.useEffect(() => { if (!allowed) onFailed(); }, [allowed, url]); // eslint-disable-line react-hooks/exhaustive-deps
