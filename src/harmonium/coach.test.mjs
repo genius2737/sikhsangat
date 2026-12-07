@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import {
   CHEER_PA, Collector, EMPTY_MISSES, HOLD, IN_TUNE, START_LISTENING, WINDOW, centsOff, cheer, coachMiss, detectPitch, drillTargets,
   finishWords, harmoniumScore, hzOfKey, judgePitch, listenStep, logFixed, logMiss, logStepClean, missLabel, missedList, nearestNote, noteName, parseMisses,
-  toMono, whereFrom, wrongKeyHint,
+  toMono, tutorLine, whereFrom, wrongKeyHint,
 } from './coach.ts';
 
 let n = 0;
@@ -199,6 +199,15 @@ test('the harmonium score is right presses out of all presses, and says it is th
   assert.equal(harmoniumScore(-3, 2).score, null);
   assert.match(harmoniumScore(12, 2).words, /^Harmonium score: 86 \/ 100 \(12 notes, 2 slips\)\. Your playing only; singing is scored on its own\.$/);
   assert.match(harmoniumScore(1, 1).words, /1 note, 1 slip/);
+});
+
+test('tutor line: next key, right, wrong, nothing lit', () => {
+  assert.equal(tutorLine(null, null).ok, true);
+  assert.ok(tutorLine(16, null).say.startsWith("Press Ga (middle octave)"));
+  assert.equal(tutorLine(16, null).ok, false);
+  assert.deepEqual(tutorLine(16, 16), { say: 'Ga: right. Well done.', ok: true });
+  assert.equal(tutorLine(16, 12).say, wrongKeyHint(16, 12));
+  assert.equal(tutorLine(16, 12).ok, false);
 });
 
 console.log(`\n${n} coach tests passed`);

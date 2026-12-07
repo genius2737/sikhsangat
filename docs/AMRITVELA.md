@@ -19,6 +19,21 @@ A screen where people can watch Amritvela Trust's own YouTube channel, **AMRITVE
 
 Plain links, each opened on 2026-11-29: YouTube AMRITVELA TRUST LIVE; YouTube **Amritvela TV (24x7)** (`UC2AHnxSbmtaKrk74noBMv-Q`, listed as official on the trust's SoundCloud profile); the SoundCloud account; **Apple Music** artist 1731451338 (Apple's lookup API gives this artist for the albums, each credited and (P) to "Bhai Gurpreet Singh Rinku Veerji Amritvela Trust"); the SoundCloud station (automatic). Each row is a 44 px link with a name that says it opens outside the app.
 
+## Recordings: links list `amritvela_links` (added 2 Dec 2026)
+
+Under **Recordings** on the screen: links to recordings of Bhai Gurpreet Singh (Rinku Veer Ji), each with the date or event its title gives, its duration where the source gives one, the source site and address. Links only. Starter list `src/data/seed/amritvela_links.json` (`npm run seed:links`, safe to run again), dashboard list **Amritvela Trust: links**, same switch as the screen.
+
+- **Licence note on every row: "Permission pending from Amritvela Trust"** (owner's instruction of 2 Dec 2026). No Library track or Library licence note was added.
+- **Open question for the owner:** the section above and the screen's credit line record the trust's permission as *reported* on 29 Nov 2026. This list says *pending*. Neither wording was changed to match the other.
+- Duplicates: a row is left out when its address is already listed (here or in another list), or its name and duration match a row already listed.
+- Players: YouTube, SoundCloud, Spotify and Apple Music addresses use the official embeds (`backend/mediaresolve.js`). SikhNet, JioSaavn, Deezer and Amazon pages say **Read the page here**.
+- **Waiting for review** (not shown until the owner shows them): every SoundCloud row (SoundCloud's robots.txt bars AI agents, so none was opened; the addresses and names are from web search), uploads by other accounts, and the Spotify, JioSaavn, Deezer and Amazon rows.
+- Not complete: SoundCloud and the YouTube channel could not be listed track by track. No Trust website that answers was found.
+
+### Downloaded audio: none
+
+Downloads were allowed only where a source shows its own Download button or link. SikhNet Play showed none (2 Dec 2026), SoundCloud could not be checked, and nothing is ever taken from YouTube. `I:\Gurbani App Data\audio-library\amritvela\MANIFEST.csv` lists each link as `skipped-no-download`. That folder is outside the repo and the app; nothing serves it. It must stay unserved until the owner writes "permission received" in `PERMISSION.txt` inside it.
+
 ## The channel
 
 | | |

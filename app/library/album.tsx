@@ -5,7 +5,7 @@ import { FlatList, Text } from 'react-native';
 import { Stack, useLocalSearchParams } from 'expo-router';
 import { type, useTheme } from '@/ui';
 import { useTracks } from '@/library/hooks';
-import { albumLabel, plural } from '@/library/logic';
+import { albumLabel, albumSubtitle } from '@/library/logic';
 import { LibraryHeader, LibraryOff, LoadState, PageFooter, TrackRow, useLibraryOn, useListStyle } from '@/library/components';
 
 export default function Album() {
@@ -30,7 +30,7 @@ export default function Album() {
           <LibraryHeader>
             <Text accessibilityRole="header" style={[type.title, { color: t.ink }]}>{every ? 'All tracks' : albumLabel(String(album))}</Text>
             <Text style={[type.label, { color: t.sub, marginTop: 4, marginBottom: 12 }]}>
-              {String(name)}{tracks.load === 'ready' ? ` - ${plural(tracks.total, 'track')}` : ''}
+              {albumSubtitle(String(name), tracks.load === 'ready' ? tracks.total : null)}
             </Text>
             {tracks.load === 'ready' && !tracks.total ? <Text style={[type.body, { color: t.sub }]}>Nothing here right now.</Text> : null}
             {tracks.load !== 'ready' ? <LoadState load={tracks.load} retry={tracks.reload} what="tracks" /> : null}

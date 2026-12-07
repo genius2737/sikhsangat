@@ -185,6 +185,35 @@ async function keyboardCheck(browser, origin) {
   return problems;
 }
 
+// ---------- the bottom tabs at every width ----------
+// From 768 px React Navigation puts a tab's label beside its icon, where the highlight behind the icon covered it.
+async function tabBarCheck(browser, origin) {
+  const problems = [];
+  for (const width of [360, 768, 1366]) {
+    const context = await browser.newContext({ viewport: { width, height: 800 }, serviceWorkers: 'block' });
+    await context.route('**/*', (r) => (r.request().url().startsWith(origin) ? r.continue() : r.abort('internetdisconnected')));
+    const page = await context.newPage();
+    try {
+      await page.goto(origin + '/', { waitUntil: 'load', timeout: 30000 });
+      await page.waitForTimeout(SETTLE_MS);
+      const covered = await page.$$eval('[role="tablist"] [role="tab"]', (tabs) => tabs.map((tab) => {
+        const label = [...tab.querySelectorAll('*')].find((el) => !el.childElementCount && /^[A-Z][a-z]+$/.test(el.textContent));
+        const pill = [...tab.querySelectorAll('div')].find((el) => el.style.width === '60px' || getComputedStyle(el).width === '60px');
+        if (!label || !pill) return 'tab without a label or highlight';
+        const a = label.getBoundingClientRect(), b = pill.getBoundingClientRect();
+        return a.left < b.right && b.left < a.right && a.top < b.bottom - 1 && b.top < a.bottom ? label.textContent : '';
+      }).filter(Boolean));
+      const count = await page.locator('[role="tablist"] [role="tab"]').count();
+      if (!count) problems.push(`${width} px: no tabs found`);
+      if (covered.length) problems.push(`${width} px: highlight over the label of ${covered.join(', ')}`);
+    } catch (e) {
+      problems.push(`${width} px: ${e.message.split('\n')[0]}`);
+    }
+    await context.close();
+  }
+  return problems;
+}
+
 // ---------- 6. Open each route ----------
 async function main() {
   const list = routes();
@@ -216,6 +245,9 @@ async function main() {
         const text = (await page.locator('body').innerText({ timeout: 5000 }).catch(() => '')).trim();
         if (!text) problems.push('the page rendered nothing');
         if (/Something went wrong|Unmatched Route|This screen doesn't exist/i.test(text)) problems.push(`error screen: ${text.slice(0, 120).replace(/\s+/g, ' ')}`);
+        // A screen without a title of its own shows its file name in the top bar ("affirmations/list").
+        const file = route.slice(1);
+        if (file.includes('/') && text.split('\n').some((line) => line.trim() === file)) problems.push(`the top bar shows the file name "${file}"`);
       } catch (e) {
         problems.push(`could not open: ${e.message.split('\n')[0]}`);
       }
@@ -223,6 +255,9 @@ async function main() {
       if (problems.length) { failures.push({ route, problems }); console.log(`FAIL: ${route}`); problems.forEach((p) => console.log(`        ${p}`)); }
       else console.log(`ok  : ${route}`);
     }
+    const tabs = await tabBarCheck(browser, origin);
+    if (tabs.length) { failures.push({ route: 'bottom tabs', problems: tabs }); console.log('FAIL: bottom tabs'); tabs.forEach((p) => console.log(`        ${p}`)); }
+    else console.log('ok  : bottom tabs keep their label clear of the highlight, phone to desktop');
     const kb = await keyboardCheck(browser, origin);
     if (kb.length) { failures.push({ route: 'in-app keyboard', problems: kb }); console.log('FAIL: in-app keyboard (feat_keyboard on)'); kb.forEach((p) => console.log(`        ${p}`)); }
     else console.log('ok  : in-app keyboard (feat_keyboard on)');

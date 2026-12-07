@@ -2,7 +2,8 @@ import React, { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { router, Stack } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
-import { Card, fonts, IconChip, ListGroup, P, Screen, SectionTitle, type, useTheme } from '@/ui';
+import { Card, fonts, IconChip, ListGroup, P, Screen, SectionTitle, type, useA11yPass, useTheme } from '@/ui';
+import { decorative, gurmukhiLang } from '@/a11y';
 import { useContent } from '@/content';
 import { RADIO_GROUP, SCREEN_HREF } from '@/amritvela/logic';
 import { creditText, rowAction, stationGroups, stationItem, TEXT, type AmritvelaParts, type RadioRow } from '@/radio/logic';
@@ -11,6 +12,7 @@ import { useRadioRows } from '@/listen/hooks';
 import NowPlaying from '@/listen/NowPlaying';
 import EmbedCard, { type EmbedStation } from '@/listen/EmbedCard';
 import { phaseLabel } from '@/listen/logic';
+import { VolumeButton, VolumePanel } from '@/listen/VolumeControl';
 
 // The Amritvela row reuses the group and screen address from src/amritvela/logic.ts.
 const AMRITVELA: AmritvelaParts = { group: RADIO_GROUP, href: SCREEN_HREF };
@@ -22,10 +24,13 @@ const AMRITVELA: AmritvelaParts = { group: RADIO_GROUP, href: SCREEN_HREF };
 // person taps, and nothing is downloaded or stored here. docs/RADIO.md lists what plays and what does not.
 export default function Radio() {
   const t = useTheme();
-  const { on } = useContent();
+  const a11y = useA11yPass();
+  const { on, content } = useContent();
   const radioRows = useRadioRows();
   const [embedFor, setEmbedFor] = useState<EmbedStation | null>(null);
   const { item: current, phase, play, toggle, pause } = useListen();
+  const [showVolume, setShowVolume] = useState(false);
+  const volumeOn = content.config.feat_radio_volume === 'on'; // off by default (on() treats a missing switch as on)
   if (!on('radio')) return <Screen><Stack.Screen options={{ title: TEXT.title }} /><Card><P>{TEXT.off}</P></Card></Screen>;
 
 
@@ -53,10 +58,10 @@ export default function Radio() {
       <IconChip icon={row.target === 'amritvela' ? 'play-outline' : 'radio-outline'} size={36} />
       <View style={{ flex: 1 }}>
         <Text style={[type.label, { color: t.ink, fontSize: 16 }]}>{row.label}</Text>
-        {row.gurmukhi ? <Text style={{ fontFamily: fonts.gurmukhi, fontSize: 15, color: t.ink }}>{row.gurmukhi}</Text> : null}
+        {row.gurmukhi ? <Text {...(gurmukhiLang(a11y) as object)} style={{ fontFamily: fonts.gurmukhi, fontSize: 15, color: t.ink }}>{row.gurmukhi}</Text> : null}
         <Text style={[type.small, { color: t.sub }]}>{state ? `${state} · ${row.detail}` : row.detail}</Text>
       </View>
-      <Ionicons name={icon} size={it ? 30 : 18} color={isCurrent ? t.icon : t.sub} />
+      <Ionicons name={icon} size={it ? 30 : 18} color={isCurrent ? t.icon : t.sub} {...decorative(a11y)} />
     </Pressable>
     );
   };
@@ -66,7 +71,16 @@ export default function Radio() {
     <Screen>
       <Stack.Screen options={{ title: TEXT.title }} />
       {current?.report ? <NowPlaying /> : null}
-      {embedFor ? <EmbedCard key={embedFor.id} station={embedFor} onClose={() => setEmbedFor(null)} /> : null}
+      {volumeOn && current?.kind === 'radio' && !embedFor ? (
+        <Card tone="navy" style={{ marginBottom: 20 }}>
+          <View testID="radio-stream-volume" style={{ gap: 8 }}>
+            <Text style={[type.small, { color: t.onNavySub }]} numberOfLines={1}>{current.title}</Text>
+            <View style={{ flexDirection: 'row' }}><VolumeButton open={showVolume} onPress={() => setShowVolume(!showVolume)} /></View>
+            {showVolume ? <VolumePanel /> : null}
+          </View>
+        </Card>
+      ) : null}
+      {embedFor ? <EmbedCard key={embedFor.id} station={embedFor} volumeOn={volumeOn} onClose={() => setEmbedFor(null)} /> : null}
       <Card>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
           <IconChip icon="radio" />
