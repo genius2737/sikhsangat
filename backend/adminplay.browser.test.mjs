@@ -223,7 +223,7 @@ async function openList(page, k, filter) {
     ok((await rowButtons(page, '#main tr:has-text("Live stream")')).join() === `${PLAY},Preview,Check link`, 'amritvela: Play beside Preview, then Check link');
     await page.click('#main tr:has-text("Live stream") button.play');
     await wait(200);
-    ok(/youtube\.com\/embed/.test(await page.getAttribute('#plEmbed iframe', 'src') || '') && /Amritvela/.test(await title(page)), 'amritvela: the official embed shows in the bar (switched from the Library track)');
+    ok(/youtube-nocookie\.com\/embed/.test(await page.getAttribute('#plEmbed iframe', 'src') || '') && /Amritvela/.test(await title(page)), 'amritvela: the official embed shows in the bar (switched from the Library track)');
     await page.click('#plStop');
 
     // ---------- Search results ----------

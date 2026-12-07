@@ -85,7 +85,9 @@ heading, artist, title) is in `G:\Gurbani App Data\loudness-run\loudness-report.
 | 3b313f203c2e | Kirtan and Shabads | Harjinder Singh | Sawal Sunder Ramaiya | Stream ended at 571 of 721 s |
 | 8c96e846fefa | Kirtan and Shabads | Ravinder Singh (Hazoori Ragi Sri Darbar Sahib Amritsar) | Jaahar Peer Jagat Guru Baba | Stream ended at 26 of 588 s |
 | b6b6c10023a0 | Dhadi and Vaaran | Kavishr Jarnail Singh Sabhrawa | Parsang Bibi Rajni | Stream ended at 1,427 of 3,099 s |
-| c01b4fcb7999 | Kirtan and Shabads | Jagjit Singh | Jaise Jal Te Budbuda (Guru Tegh Bahadur) | The MP3 would not decode (ffmpeg error) |
+
+One of the 12 (an MP3 that would not decode) was removed from the app on 3 Dec 2026 as damaged, so 11 are listed. The
+counts and numbers above are those of the 30 Nov run.
 
 The 6 dead links will not play in the app either. The 5 cut-short streams ended at the same point on all 3 tries,
 so the files on the site are probably damaged or shorter than their headers say. Options for the owner: hide those

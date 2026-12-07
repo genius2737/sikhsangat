@@ -128,12 +128,14 @@ function fingerprint(r) {
 //   - a row the seed wrote that has since left the starter list (the live feeds moved from Kirtan library to Radio
 //     stations) is taken out, but only when nobody touched it: a row the owner edited stays.
 // Returns { rows, added, updated, kept, removed, applied }. The inputs are not changed.
-function mergeSeed(stored, seed, applied = {}) {
+// opts.nameKey(row): what counts as the same name, for lists where one name has many rows (default: the name alone).
+function mergeSeed(stored, seed, applied = {}, opts = {}) {
+  const keyOf = opts.nameKey || ((r) => nameKey(titleOf(r)));
   const done = { ...(applied && typeof applied === 'object' && !Array.isArray(applied) ? applied : {}) };
   const rows = Array.isArray(stored) ? stored.slice() : [];
   const index = new Map(rows.map((r, i) => [s(r && r.id), i]));
   const urls = new Set(rows.map((r) => urlKey(r && r.url)).filter(Boolean));
-  const names = new Set(rows.map((r) => nameKey(titleOf(r))).filter(Boolean));
+  const names = new Set(rows.map((r) => keyOf(r)).filter(Boolean));
   let added = 0, updated = 0, kept = 0;
   for (const row of Array.isArray(seed) ? seed : []) {
     if (!row || !row.id || !titleOf(row) || !row.url) continue;
@@ -151,9 +153,9 @@ function mergeSeed(stored, seed, applied = {}) {
       continue;
     }
     if (done[row.id]) { kept++; continue; }
-    if (urls.has(urlKey(row.url)) || names.has(nameKey(titleOf(row)))) { kept++; done[row.id] = fp; continue; }
+    if (urls.has(urlKey(row.url)) || names.has(keyOf(row))) { kept++; done[row.id] = fp; continue; }
     rows.push({ ...row });
-    index.set(row.id, rows.length - 1); urls.add(urlKey(row.url)); names.add(nameKey(titleOf(row)));
+    index.set(row.id, rows.length - 1); urls.add(urlKey(row.url)); names.add(keyOf(row));
     done[row.id] = fp;
     added++;
   }

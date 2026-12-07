@@ -249,3 +249,24 @@ export function stationItem(row: RadioRow): ListenItem | null {
 
 // (openRow and failedText, which opened a station's website, were removed on 30 Nov 2026: only stations that play
 // inside the app are listed now.)
+
+// ---------- Volume on Radio (feat_radio_volume, off by default) ----------
+// 'bar': an https stream plays in the app's shared player, so the app's own Volume (src/listen/VolumeControl.tsx) is shown
+// on this screen too. 'youtube': a YouTube embed on the web is set through YouTube's own player API (postMessage). 'own':
+// any other station embed (SoundCloud, Spotify, Apple Music, or YouTube on a phone) has no volume the app can reach, so the
+// screen says so and the provider's own control stays. 'none': the switch is off, or the row plays nothing here.
+export type RadioVolumeMode = 'none' | 'bar' | 'youtube' | 'own';
+export function radioVolumeMode(flagOn: boolean, row: Pick<RadioRow, 'stream' | 'embed'>, os: string): RadioVolumeMode {
+  if (!flagOn) return 'none';
+  if (row.stream) return 'bar';
+  if (!row.embed) return 'none';
+  return os === 'web' && /^https:\/\/www\.youtube-nocookie\.com\/embed\//.test(row.embed) ? 'youtube' : 'own';
+}
+// The same embed address with YouTube's player API switched on (needed to set its volume); nothing else changes.
+export const withJsApi = (url: string) => (/[?&]enablejsapi=1\b/.test(url) ? url : url + (url.includes('?') ? '&' : '?') + 'enablejsapi=1');
+// What YouTube's frame accepts to set its volume (0-100).
+export const youtubeVolumeMessage = (level: number) => JSON.stringify({ event: 'command', func: 'setVolume', args: [Math.max(0, Math.min(100, Math.round(level)))] });
+export const youtubeListenMessage = () => JSON.stringify({ event: 'listening', id: 1, channel: 'widget' });
+export const RADIO_VOLUME_TEXT = {
+  own: "This station's player has its own volume control. The app's Volume does not reach it here: use the player's control or your phone's buttons.",
+};
