@@ -4,6 +4,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { fonts, MIN_TOUCH, radius, type } from '@/ui';
 import type { Experience, Prompt } from './logic';
 import { useLook } from './hooks';
+import { pressedState } from '@/a11y';
 
 export type BubbleState = 'idle' | 'chosen' | 'right' | 'tried' | 'faded' | 'hint';
 
@@ -52,7 +53,7 @@ export function Bubble({ text, gurmukhi, x, state = 'idle', onPress, onPressDone
         disabled={!pressable}
         accessibilityRole="button"
         accessibilityLabel={(label ?? text) + status}
-        accessibilityState={{ disabled, selected: state === 'chosen' }}
+        accessibilityState={{ disabled, selected: state === 'chosen' }} {...pressedState(state === 'chosen')}
         style={({ pressed }) => ({
           minWidth: Math.max(MIN_TOUCH, short ? base : 0),
           minHeight: Math.max(MIN_TOUCH, base),

@@ -59,7 +59,7 @@ function Privacy({ agreed, onAgree }: { agreed: boolean; onAgree: (v: boolean) =
     <Card tone="sand">
       <Text style={[type.label, { color: t.ink, marginBottom: 6 }]}>{S.privacyTitle}</Text>
       {S.privacy.map((line) => <P key={line} style={{ fontSize: 15, marginBottom: 6 }}>{`•  ${line}`}</P>)}
-      <Pressable onPress={() => onAgree(!agreed)} accessibilityRole="checkbox" accessibilityState={{ checked: agreed }} accessibilityLabel={S.agree}
+      <Pressable onPress={() => onAgree(!agreed)} accessibilityRole="checkbox" accessibilityState={{ checked: agreed }} aria-checked={agreed} accessibilityLabel={S.agree}
         style={{ flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: MIN_TOUCH }}>
         <View style={{ width: 24, height: 24, borderRadius: 6, borderWidth: 2, borderColor: t.ink, backgroundColor: agreed ? t.accent : 'transparent', alignItems: 'center', justifyContent: 'center' }}>
           {agreed ? <Text style={{ color: t.onAccent, fontWeight: '700' }}>✓</Text> : null}

@@ -18,6 +18,7 @@ import { useBaniTracks, useWords } from './hooks';
 import { useOffline } from './offline';
 import { artistLine, artistName, artistSpoken, savedBaniTracks, toListenItem, type LibraryTrack } from './logic';
 import { TIER_NOTE, estimateTime, matchVerses, readerFocus, readerLine, readerWord, type Tier } from './wordsync';
+import { pressedState } from '@/a11y';
 
 const TICK_MS = 100;
 
@@ -113,7 +114,7 @@ export function ReaderAudioBar({ audio, onPlay }: { audio: ReaderAudio; onPlay: 
                 key={x.id}
                 onPress={() => audio.pick(x.id)}
                 accessibilityRole="button"
-                accessibilityState={{ selected: sel }}
+                accessibilityState={{ selected: sel }} {...pressedState(sel)}
                 accessibilityLabel={`Recording: ${x.title}, ${artistSpoken(x.artist)}${extra ? `, ${extra}` : x.album && x.album !== x.title ? `, ${x.album}` : ''}`}
                 style={({ pressed }) => ({ minHeight: MIN_TOUCH, paddingHorizontal: 14, borderRadius: 999, justifyContent: 'center', borderWidth: 1, borderColor: sel ? t.accent : t.onNavySub, backgroundColor: sel ? t.accent : 'transparent', opacity: pressed ? 0.85 : 1 })}
               >

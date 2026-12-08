@@ -15,6 +15,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { fonts, MIN_TOUCH, useTheme } from '@/ui';
 import { useContent } from '@/content';
+import { pressedState } from '@/a11y';
 import { useApp } from '@/store';
 import {
   KB_TEXT, LANG_LABEL, LANG_NAME, backspace, boxKind, isMark, keyFace, keysFor, nextLang, previewOf, scriptOf,
@@ -354,7 +355,7 @@ export const TextBox = forwardRef<TextInput, TextBoxProps>(function TextBox({ in
         onPress={toggle}
         accessibilityRole="button"
         accessibilityLabel={active ? KB_TEXT.globeClose : KB_TEXT.globe}
-        accessibilityState={{ selected: active }}
+        accessibilityState={{ selected: active }} {...pressedState(active)}
         testID="kb-globe"
         style={[s.globe, props.multiline ? { height: MIN_TOUCH } : { bottom: 0 }]}
       >

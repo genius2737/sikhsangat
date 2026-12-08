@@ -21,6 +21,7 @@ import { ReaderAudioBar, useReaderAudio } from './library/ReaderAudio';
 import { verseWords } from './library/wordsync';
 import { useFollowAlong } from './paath/hooks';
 import { FollowBar } from './paath/components';
+import { pressedState } from '@/a11y';
 
 // A spot to scroll back to: a verse and how far into it, or a raw offset saved by older builds in the main store.
 type Target = { verse: number; ratio: number } | { y: number };
@@ -441,7 +442,7 @@ function BarButton({ icon, label, active, onPress, onLongPress }: { icon: keyof 
       onLongPress={onLongPress}
       accessibilityRole="button"
       accessibilityLabel={a11y ? label : undefined}
-      accessibilityState={{ selected: active }}
+      accessibilityState={{ selected: active }} {...pressedState(active)}
       style={({ pressed }) => ({ flex: 1, minHeight: 48, borderRadius: 999, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, backgroundColor: active ? t.accent : t.card, borderWidth: 1, borderColor: active ? t.accent : t.line, opacity: pressed ? 0.85 : 1 })}
     >
       <Ionicons name={icon} size={18} color={active ? t.onAccent : t.icon} {...decorative(a11y)} />

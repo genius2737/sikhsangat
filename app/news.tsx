@@ -97,7 +97,7 @@ export default function NewsScreen() {
         </Row>
       ) : null}
 
-      <Pressable onPress={() => setShowChoices(!showChoices)} accessibilityRole="button" accessibilityState={{ expanded: showChoices }}
+      <Pressable onPress={() => setShowChoices(!showChoices)} accessibilityRole="button" accessibilityState={{ expanded: showChoices }} aria-expanded={showChoices}
         style={({ pressed }) => ({ minHeight: MIN_TOUCH, justifyContent: 'center', marginTop: 8, opacity: pressed ? 0.85 : 1 })}>
         <Text style={[type.bodyStrong, { color: t.icon }]}>{`${T.choose} ${showChoices ? '▴' : '▾'}`}</Text>
       </Pressable>

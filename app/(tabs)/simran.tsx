@@ -11,6 +11,7 @@ import { WeekBars } from '@/simran/WeekBars';
 import { BreathRing } from '@/simran/BreathRing';
 import { useMiniPlayerSpace } from '@/listen/placement';
 import { FeedbackLink } from '@/feedback/FeedbackLink';
+import { pressedState } from '@/a11y';
 
 const LINE = 'rgba(245,239,228,0.35)';
 
@@ -217,7 +218,7 @@ function GoalPill({ label, active, onPress }: { label: string; active: boolean; 
     <Pressable
       onPress={onPress}
       accessibilityRole="button"
-      accessibilityState={{ selected: active }}
+      accessibilityState={{ selected: active }} {...pressedState(active)}
       accessibilityLabel={`Goal ${label}`}
       style={{ minHeight: 44, minWidth: 60, paddingHorizontal: 16, borderRadius: 999, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: active ? t.accent : LINE, backgroundColor: active ? t.accent : 'transparent' }}
     >

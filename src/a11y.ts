@@ -108,3 +108,9 @@ export function setReducedMotionCss(off: boolean, doc: any = typeof document !==
   s.textContent = REDUCED_MOTION_CSS;
   doc.head.appendChild(s);
 }
+
+// A chosen chip or toggle button, for the web (React Native web ignores accessibilityState; phones use that).
+// A plain button (nothing to choose) gets nothing.
+export function pressedState(on: boolean | undefined): object {
+  return on === undefined ? {} : { 'aria-pressed': !!on };
+}

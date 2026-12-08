@@ -18,6 +18,7 @@ import { estimateTime, matchVerses, readerFocus } from '@/library/wordsync';
 import { pickTrack, type PothiShabad, type PothiTrack } from './logic';
 import { fetchTracks } from './api';
 import { PA, S } from './strings';
+import { pressedState } from '@/a11y';
 
 const TICK_MS = 100;
 
@@ -94,7 +95,7 @@ export function KirtanBar({ pa, t, onPlay }: { pa: PlayAlong; t: Palette; onPlay
                 key={x.id}
                 onPress={() => pa.pick(x.id)}
                 accessibilityRole="button"
-                accessibilityState={{ selected: sel }}
+                accessibilityState={{ selected: sel }} {...pressedState(sel)}
                 accessibilityLabel={`${x.attached ? '' : `${S.suggested}: `}${x.title}, ${artistSpoken(x.artist)}`}
                 style={({ pressed }) => ({ minHeight: MIN_TOUCH, paddingHorizontal: 14, borderRadius: 999, justifyContent: 'center', borderWidth: 1, borderColor: sel ? t.accent : t.onNavySub, backgroundColor: sel ? t.accent : 'transparent', opacity: pressed ? 0.85 : 1 })}
               >

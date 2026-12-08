@@ -9,6 +9,7 @@ import { Sakhi as Story, TEXT_SIZES, favKey, neighbours, paragraphs, shareText, 
 import { useSakhiTextSize, useSakhis } from '@/sakhis/hooks';
 import { LangPills, ReviewNote, Sources, useLang, useSection } from '@/review/components';
 import { FLAG, sakhiIn, sakhiLangs, sourcesList } from '@/review/logic';
+import { pressedState } from '@/a11y';
 
 // Round 44px icon button for the navy header.
 function HeaderAction({ icon, label, onPress, disabled, selected }: { icon: IconName; label: string; onPress: () => void; disabled?: boolean; selected?: boolean }) {
@@ -19,7 +20,7 @@ function HeaderAction({ icon, label, onPress, disabled, selected }: { icon: Icon
       disabled={disabled}
       accessibilityRole="button"
       accessibilityLabel={label}
-      accessibilityState={{ disabled: !!disabled, selected: selected }}
+      accessibilityState={{ disabled: !!disabled, selected: selected }} {...pressedState(selected)}
       style={({ pressed }) => ({ width: MIN_TOUCH, height: MIN_TOUCH, borderRadius: MIN_TOUCH / 2, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: t.onNavySub, opacity: disabled ? 0.4 : pressed ? 0.7 : 1 })}
     >
       <Ionicons name={icon} size={20} color={selected ? t.accent : t.onNavy} />

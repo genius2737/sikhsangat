@@ -21,6 +21,7 @@ import { useContent } from './content';
 import { useMiniPlayerSpace } from './listen/placement';
 import { A11Y_FLAG, REDUCED_MOTION_FLAG, decorative, gurmukhiLang, iconTextColor, motionOff, pillLabel } from './a11y';
 import { useReducedMotion } from './simran/hooks';
+import { pressedState } from '@/a11y';
 
 // ---------- Colour tokens ----------
 // Keys up to onPrimary are the original palette shape; keep them, other screens use them.
@@ -355,7 +356,7 @@ export function Pill({ label, active, onPress, icon, accessibilityLabel, disable
       onPress={onPress}
       disabled={disabled}
       accessibilityRole="button"
-      accessibilityState={{ selected: !!active, disabled: !!disabled }}
+      accessibilityState={{ selected: !!active, disabled: !!disabled }} {...pressedState(active)}
       accessibilityLabel={pillLabel(a11y, label, accessibilityLabel, icon)}
       style={({ pressed }) => [styles.pill, { backgroundColor: active ? t.primary : t.card, borderColor: active ? t.primary : t.line }, pressed && styles.pressed, disabled && styles.disabled]}
     >
