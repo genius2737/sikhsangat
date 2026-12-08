@@ -23,9 +23,10 @@ export function AffOff() {
 
 // Shown once, before anything plays: what this is for, and what it is not.
 export function FirstNote() {
+  const t = useTheme();
   return (
     <Card tone="sand" accessibilityLabel={S.firstNoteTitle}>
-      <Text accessibilityRole="header" style={[type.heading, { marginBottom: 6 }]}>{S.firstNoteTitle}</Text>
+      <Text accessibilityRole="header" style={[type.heading, { color: t.ink, marginBottom: 6 }]}>{S.firstNoteTitle}</Text>
       <P>{S.firstNote}</P>
       <Button title={S.firstNoteOk} icon="checkmark" onPress={() => setPrefs({ noteSeen: true })} style={{ marginTop: 12, alignSelf: 'flex-start' }} />
     </Card>
@@ -34,9 +35,10 @@ export function FirstNote() {
 
 // Shown once, before Silent mode's flashing words ever play: a photosensitivity warning that must be accepted.
 export function FlashNote() {
+  const t = useTheme();
   return (
     <Card tone="sand" accessibilityLabel={S.flashWarningTitle}>
-      <Text accessibilityRole="header" style={[type.heading, { marginBottom: 6 }]}>{S.flashWarningTitle}</Text>
+      <Text accessibilityRole="header" style={[type.heading, { color: t.ink, marginBottom: 6 }]}>{S.flashWarningTitle}</Text>
       <P>{S.flashWarning}</P>
       <Button title={S.flashWarningOk} icon="checkmark" onPress={() => setPrefs({ flashNoteSeen: true })} style={{ marginTop: 12, alignSelf: 'flex-start' }} />
     </Card>
