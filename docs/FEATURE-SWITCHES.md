@@ -54,6 +54,7 @@ Every `feat_*` switch in the repo, with its default, the file that reads it, and
 | `feat_paath_audio` | off | `backend/paathaudio.js`, `app/paath/index.tsx` | Paath audio: listen on the official player, and follow along. |
 | `feat_daily_hukamnama` | off | `backend/dailyhukamnama.js`, `app/daily-hukamnama.tsx` | Today's Hukamnama: SGPC audio link with credit, text, archive. |
 | `feat_keyboard` | off | `src/keyboard/Keyboard.tsx`, `app/_layout.tsx` | In-app keyboard (English, Hindi, Punjabi) on text boxes. |
+| `feat_keypads` | off | `src/keyboard/LangSwitcher.tsx`, `app/pothi/index.tsx` | Punjabi, English and Hindi switcher on the Pothi and every in-app keyboard. |
 | `feat_admin_search` | off | `backend/adminsearch.js`, `backend/server.js` | Dashboard: one search box for every list. |
 | `feat_audio_clean` | off | `backend/audiocleanpage.js`, `backend/server.js` | Dashboard: A and B review page for cleaned audio. |
 | `feat_ask_ai` | off | `backend/ask.js`, `app/ask.tsx` | Ask Sangat Saathi (answers with citations; needs `ASK_AI_KEY`). |

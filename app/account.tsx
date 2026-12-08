@@ -16,9 +16,10 @@ type Mode = 'start' | 'signup' | 'signin' | 'recover';
 const msg = (m: Message | '') => (m ? (S[m] as string) : '');
 const errText = (e: unknown) => (e instanceof AccountError ? e.message : S.failed);
 
-function Field({ label, help, value, onChange, error, secret, autoComplete }: {
+function Field({ label, help, value, onChange, error, secret, autoComplete, latin }: {
   label: string; help?: string; value: string; onChange: (v: string) => void; error?: string; secret?: boolean;
   autoComplete?: 'username' | 'password' | 'new-password' | 'off';
+  latin?: boolean; // a code in English letters: the in-app keyboard opens on English
 }) {
   const t = useTheme();
   const [shown, setShown] = useState(false);
@@ -35,6 +36,7 @@ function Field({ label, help, value, onChange, error, secret, autoComplete }: {
           autoCapitalize="none"
           autoCorrect={false}
           autoComplete={autoComplete}
+          keyboardType={latin ? 'ascii-capable' : undefined}
           maxLength={secret ? 200 : 100}
           style={[type.body, { flex: 1, color: t.ink, minHeight: MIN_TOUCH, borderWidth: 1, borderColor: error ? t.ink : t.line, borderRadius: 12, paddingHorizontal: 12, paddingVertical: 10 }]}
         />
@@ -194,7 +196,7 @@ function Forms({ onCode }: { onCode: (c: string) => void }) {
       {session && mode === 'signin' ? <P style={{ marginBottom: 10 }}>{S.expired}</P> : null}
       <Card>
         <Field label={S.username} help={mode === 'signup' ? S.usernameHelp : undefined} value={name} onChange={setName} error={errs.name} autoComplete="username" />
-        {mode === 'recover' ? <Field label={S.code} help={S.codeHelp} value={code} onChange={setCode} error={errs.code} autoComplete="off" /> : null}
+        {mode === 'recover' ? <Field label={S.code} help={S.codeHelp} value={code} onChange={setCode} error={errs.code} autoComplete="off" latin /> : null}
         <Field label={mode === 'recover' ? S.newPassword : S.password} help={mode === 'signin' ? undefined : S.passwordHelp} value={pw} onChange={setPw} error={errs.pw} secret
           autoComplete={mode === 'signin' ? 'password' : 'new-password'} />
         {mode === 'signup' ? <Field label={S.passwordAgain} value={pw2} onChange={setPw2} secret autoComplete="new-password" /> : null}

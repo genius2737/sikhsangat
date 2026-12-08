@@ -581,6 +581,7 @@ const FEATURE_INFO = {
   feat_harmonium_tutor_landscape: 'Harmonium tutor in landscape: needs Learn Harmonium on. A Tutor button on the sideways playing screens shows one line: the key to press next, and a plain hint when a different key is pressed. Nothing is recorded.',
   feat_a11y_pass: 'Accessibility pass: icons that only decorate are hidden from screen readers, Gurmukhi text is tagged as Punjabi on the web so screen readers pick the right voice, buttons on Listen and the Reader get explicit labels, and keyboard focus gets a clear ring on the web. No Gurbani text changes. Switch on after a quick screen-reader check.',
   feat_reduced_motion: 'Reduced motion: when the phone or browser asks for reduced motion, screen transitions, animated scrolling (reader auto-scroll, follow-along) and CSS pulsing are turned off. Gurbani text is never changed. Does nothing while off or when the device has not asked for it.',
+  feat_keypads: 'Three keypads: a Punjabi, English and Hindi switcher on the Pothi letter keypad and on every in-app keyboard (app and this dashboard). Punjabi comes first, the last choice is remembered on the device, and Hindi typing finds Gurbani. The full typing keyboards also need In-app keyboard on.',
   feat_keyboard: 'In-app keyboard: a small globe in every text box (in the app and in this dashboard) opens English, Hindi (InScript style, with matras and conjuncts) and Punjabi (Gurmukhi, with matras, adhak, tippi, bindi and the nukta letters) keys, with a language key, Shift, numbers and symbols. Phonetic typing turns English letters into Gurmukhi or Devanagari while typing (vaahiguroo gives ਵਾਹਿਗੁਰੂ). In the app, Settings can make it the keyboard for every box; the phone keyboard stays the default. The last language is remembered on the phone only; nothing is sent to the server. Switch on after a Punjabi and a Hindi speaker have typed with it.',
   feat_radio_volume: "Radio volume: the app's Volume (slider, Quieter / Louder, Mute) on every Radio station player: a stream in the shared player, and a YouTube station player on the web. Another provider's embedded player keeps its own volume control, and the screen says so. It changes only the app's sound, never the phone's volume. Off by default.",
   feat_admin_volume: "Dashboard player volume: a Mute button and a volume slider in the player bar at the bottom of this dashboard (every list that plays, including the Kirtan library). Only this browser tab's player, remembered in this browser. Off by default.",
@@ -673,7 +674,7 @@ const flagLabel = (key) => { const f = schema.configFields.find((x) => x.key ===
 async function refreshStats() {
   try { stats = await api('GET', '/admin/stats'); } catch { return; }
   // In-app keyboard (feat_keyboard): the globe and panel on this dashboard's text boxes follow the app switch.
-  if (window.AdminKeyboard) AdminKeyboard.setEnabled(stats.config.feat_keyboard === 'on');
+  if (window.AdminKeyboard) { AdminKeyboard.setThree(stats.config.feat_keypads === 'on'); AdminKeyboard.setEnabled(stats.config.feat_keyboard === 'on'); }
   for (const [k, n] of Object.entries(stats.counts)) { const el = $(`[data-count="${k}"]`); if (el) el.textContent = n; }
   for (const k of Object.keys(schema.collections)) {
     const el = $(`[data-dot="${k}"]`), f = schema.collectionFeature[k]; if (!el) continue;
@@ -2420,7 +2421,7 @@ async function showTvCodes() {
       <p class="hint">Each copy is plain text, kept ${esc(a.keepDays)} days after it was last sent, then deleted by itself. There are no accounts, and this page never shows the lists themselves. The TV lists you edit here are in TV: affirmation lists.</p></div>
     <div class="card section"><h2>Delete on request</h2>
       <p class="hint">If someone asks for their TV's lists to be deleted, type the 6-character code shown on their TV. (They can also do it themselves on the TV: Settings, Delete this TV's lists from the server.)</p>
-      <label for="tvCode">TV code</label><div class="accentrow"><input id="tvCode" maxlength="9" autocomplete="off" spellcheck="false" placeholder="e.g. AB3K9Q" style="text-transform:uppercase">
+      <label for="tvCode">TV code</label><div class="accentrow"><input id="tvCode" maxlength="9" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="e.g. AB3K9Q" style="text-transform:uppercase">
       <button class="danger" id="tvDelete">Delete this code's lists</button></div></div>`;
   $('#tvDelete').onclick = async () => {
     const code = $('#tvCode').value.toUpperCase().replace(/[\s-]/g, '');
@@ -2690,7 +2691,7 @@ async function showSettings() {
   const fid = (f) => 'c-' + f.key;
   const plain = (f) => {
     if (f.key === 'accent') return `<label for="${fid(f)}">${esc(f.label)}</label><div class="accentrow"><input type="color" id="accentPick" aria-label="Pick accent colour" value="${esc(cleanAccent(cfg.accent))}">
-      <input id="${fid(f)}" name="accent" value="${esc(cfg.accent === LEGACY_ACCENT ? DEFAULT_ACCENT : cfg.accent)}" maxlength="7" spellcheck="false" placeholder="${DEFAULT_ACCENT}" aria-describedby="${fid(f)}-err ${fid(f)}-hint"></div><div class="ferr" id="${fid(f)}-err" role="alert"></div><p class="hint" id="${fid(f)}-hint">Leave empty for the default marigold. The app may lighten or darken the colour so text stays readable; the preview shows exactly what it uses.</p>`;
+      <input id="${fid(f)}" name="accent" data-latin value="${esc(cfg.accent === LEGACY_ACCENT ? DEFAULT_ACCENT : cfg.accent)}" maxlength="7" spellcheck="false" placeholder="${DEFAULT_ACCENT}" aria-describedby="${fid(f)}-err ${fid(f)}-hint"></div><div class="ferr" id="${fid(f)}-err" role="alert"></div><p class="hint" id="${fid(f)}-hint">Leave empty for the default marigold. The app may lighten or darken the colour so text stays readable; the preview shows exactly what it uses.</p>`;
     return `<label for="${fid(f)}">${esc(f.label)}</label>${fieldHtml(f, cfg[f.key], fid(f))}<div class="ferr" id="${fid(f)}-err" role="alert"></div>`;
   };
   const unchecked = (f) => (Number(review[f.key]) > 0 ? `<span class="hint" style="color:var(--danger);font-weight:600">${esc(String(review[f.key]))} rows are still marked "needs review". Switch this on only after ${f.key === 'feat_vyakhya' ? 'a granthi has checked the links' : f.key === 'feat_calendar' ? 'a granthi has confirmed those days' : 'a Punjabi speaker has checked them'}.</span>` : '');

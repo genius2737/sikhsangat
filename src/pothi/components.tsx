@@ -4,7 +4,7 @@ import { Pressable, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { MIN_TOUCH, Button, accentPalette, dark, fonts, type, useTheme, type IconName, type Palette } from '@/ui';
 import { useContent } from '@/content';
-import { KEYBOARD_ROWS, type ShabadRef } from './logic';
+import type { ShabadRef } from './logic';
 import { S } from './strings';
 
 // Night mode darkens the reading screen only, whatever the app's own theme is.
@@ -17,33 +17,6 @@ export function useReadingTheme(night: boolean): Palette {
 export function PothiOff() {
   const t = useTheme();
   return <View style={{ padding: 20 }}><Text style={[type.body, { color: t.ink }]}>{S.notOn}</Text></View>;
-}
-
-// The Gurmukhi letter keyboard for first-letter search. Letters are big enough to tap (44 px or more).
-export function LetterKeyboard({ onKey, onBack, onClear }: { onKey: (k: string) => void; onBack: () => void; onClear: () => void }) {
-  const t = useTheme();
-  const key = (label: React.ReactNode, onPress: () => void, a11y: string, wide = false) => (
-    <Pressable
-      key={a11y}
-      onPress={onPress}
-      accessibilityRole="button"
-      accessibilityLabel={a11y}
-      style={({ pressed }) => ({ flex: wide ? 2 : 1, minHeight: 48, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: pressed ? t.sand : t.card, borderWidth: 1, borderColor: t.line })}
-    >
-      {typeof label === 'string' ? <Text style={{ fontFamily: fonts.gurmukhiBold, fontSize: 22, color: t.ink }}>{label}</Text> : label}
-    </Pressable>
-  );
-  return (
-    <View style={{ gap: 6 }} accessibilityLabel="Gurmukhi letters">
-      {KEYBOARD_ROWS.map((row, i) => (
-        <View key={i} style={{ flexDirection: 'row', gap: 6 }}>{row.map((k) => key(k, () => onKey(k), k))}</View>
-      ))}
-      <View style={{ flexDirection: 'row', gap: 6 }}>
-        {key(<Text style={[type.label, { color: t.ink }]}>{S.space}</Text>, onClear, S.space, true)}
-        {key(<Ionicons name="backspace-outline" size={22} color={t.icon} />, onBack, S.backspace, true)}
-      </View>
-    </View>
-  );
 }
 
 // One Shabad in a list: its first line in Gurmukhi, the roman under it, and where it is.

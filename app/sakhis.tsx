@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { Pressable, RefreshControl, ScrollView, Text, View } from 'react-native';
 import { TextBox } from '@/keyboard/Keyboard';
+import { searchAny } from '@/keyboard/logic';
 import { Ionicons } from '@expo/vector-icons';
 import { router, Stack } from 'expo-router';
 import { Button, Card, MIN_TOUCH, P, Pill, fonts, radius, readingTime, type, useLightStatusBar, useTheme } from '@/ui';
@@ -16,7 +17,8 @@ export default function Sakhis() {
   const t = useTheme();
   const { isFav } = useApp();
   const sakhis = useSakhis();
-  const { refresh } = useContent();
+  const { refresh, on } = useContent();
+  const three = on('keypads');
   const [refreshing, setRefreshing] = useState(false);
   const pull = async () => { setRefreshing(true); try { await refresh(); } finally { setRefreshing(false); } };
   const [query, setQuery] = useState('');
@@ -24,7 +26,7 @@ export default function Sakhis() {
   const persons = useMemo(() => people(sakhis), [sakhis]);
   // A person can disappear after an admin edit; fall back to everyone rather than an empty list.
   const active = person === ALL || persons.includes(person) ? person : ALL;
-  const shown = useMemo(() => filterSakhis(sakhis, query, active), [sakhis, query, active]);
+  const shown = useMemo(() => searchAny(three, query, (q) => filterSakhis(sakhis, q, active)), [three, sakhis, query, active]);
   const filtered = query.trim() !== '' || active !== ALL;
   // Punjabi and Hindi, and the new stories (feat_sakhis_more): only while the server sends them.
   const more = useSection(FLAG.sakhisMore);

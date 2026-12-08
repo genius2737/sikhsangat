@@ -60,10 +60,10 @@ const api = async (m, p, b, t) => {
   const r = await fetch(base + p, { method: m, headers: { 'Content-Type': 'application/json', ...(t ? { Authorization: 'Bearer ' + t } : {}) }, body: b ? JSON.stringify(b) : undefined });
   return r.json().catch(() => ({}));
 };
-async function setSwitch(value) {
+async function setSwitch(value, name = 'feat_keyboard') {
   const t = (await api('POST', '/api/admin/login', { password: PW })).token;
   const cfg = await api('GET', '/api/admin/config', null, t);
-  await api('PUT', '/api/admin/config', { ...cfg, feat_keyboard: value }, t);
+  await api('PUT', '/api/admin/config', { ...cfg, [name]: value }, t);
 }
 
 async function signIn(browser, opts) {
@@ -174,6 +174,31 @@ const fn = (page, a) => page.click(`#kbPanel button[data-kb="${a}"]`);
       await page.tap('#kbPanel button[data-kb="hide"]');
       ok(await page.getAttribute('#q', 'inputmode') === null, "phone: closing gives the phone's keyboard back");
       ok(errors.length === 0, `phone: no console errors ${errors.join(' | ')}`);
+      await context.close();
+    }
+
+    // ---------- three keypads (feat_keypads): the switcher, phone and desktop ----------
+    await setSwitch('on', 'feat_keypads');
+    for (const width of [390, 1280]) {
+      const { context, page, errors } = await signIn(browser, { viewport: { width, height: 844 } });
+      const open = async () => { await page.click('#q'); await page.click('#kbGlobe'); await page.waitForSelector('#kbPanel [data-switcher]', { timeout: 5000 }); };
+      const chosen = () => page.$eval('#kbPanel [data-switcher] [aria-pressed="true"]', (b) => b.getAttribute('data-key'));
+      await open();
+      ok((await page.$$('#kbPanel [data-switcher] button')).length === 3 && await chosen() === 'pa', `${width} px: three buttons, Punjabi first`);
+      await page.click('#kbPanel [data-kb="setlang"][data-key="hi"]');
+      await key(page, 'क');
+      ok(await value(page) === 'क' && await page.getAttribute('#q', 'lang') === 'hi', `${width} px: Hindi keys type, and the box says it holds Hindi`);
+      await page.fill('#q', '');
+      await page.click('#q');
+      await page.keyboard.type('Ab 1,.x');
+      await page.keyboard.press('Backspace');
+      ok(await value(page) === 'Ab 1,.', `${width} px: the real keyboard still types, with the panel open`);
+      await page.reload({ waitUntil: 'load' });
+      await page.waitForSelector('#q', { timeout: 15000 });
+      await wait(300);
+      await open();
+      ok(await chosen() === 'hi', `${width} px: the choice is remembered in this browser`);
+      ok(errors.length === 0, `${width} px: no console errors ${errors.join(' | ')}`);
       await context.close();
     }
   } catch (e) {

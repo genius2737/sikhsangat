@@ -8,6 +8,8 @@ import { IconChip, type IconName, type, useTheme } from '@/ui';
 import { searchReady, useHeadings, useTracks } from '@/library/hooks';
 import { plural, type LibraryHeading } from '@/library/logic';
 import { useOffline } from '@/library/offline';
+import { useContent } from '@/content';
+import { toGurmukhi } from '@/keyboard/logic';
 import { LibraryHeader, LibraryOff, LoadState, PageFooter, SearchBox, TrackRow, useLibraryOn, useListStyle } from '@/library/components';
 
 const ICONS: Record<string, IconName> = {
@@ -38,7 +40,8 @@ export default function Library() {
   const off = useOffline();
   const [query, setQuery] = useState('');
   const searching = searchReady(query);
-  const search = useTracks({ q: query.trim() }, enabled && searching);
+  const three = useContent().on('keypads');
+  const search = useTracks({ q: three ? toGurmukhi(query.trim()) : query.trim() }, enabled && searching);
 
   if (!enabled) return <FlatList {...list} data={[]} renderItem={null} ListHeaderComponent={<LibraryOff />} />;
 

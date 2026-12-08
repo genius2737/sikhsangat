@@ -1,6 +1,8 @@
 import React, { useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, Pressable, RefreshControl, ScrollView, Share, Text, View } from 'react-native';
 import { TextBox } from '@/keyboard/Keyboard';
+import { LangHint } from '@/keyboard/LangSwitcher';
+import { toGurmukhi } from '@/keyboard/logic';
 import { Ionicons } from '@expo/vector-icons';
 import { Stack } from 'expo-router';
 import { Button, GText, MIN_TOUCH, P, Pill, fonts, radius, type, useLightStatusBar, useTheme } from '@/ui';
@@ -14,7 +16,7 @@ import { NameDetail } from '@/names/NameDetail';
 export default function Names() {
   const t = useTheme();
   const { state } = useApp();
-  const { refresh } = useContent();
+  const { refresh, on } = useContent();
   const [refreshing, setRefreshing] = useState(false);
   const [query, setQuery] = useState('');
   const [gender, setGender] = useState<GenderFilter>('all');
@@ -22,7 +24,7 @@ export default function Names() {
   const [view, setView] = useState<'all' | 'shortlist'>('all');
   const [openId, setOpenId] = useState<string | null>(null);
   // One page of names at a time (50), from the server or the bundled list; more load as you scroll.
-  const search = useNameSearch(query, gender, letter);
+  const search = useNameSearch(on('keypads') ? toGurmukhi(query) : query, gender, letter);
   const groups = useMemo(() => sections(search.names), [search.names]);
   const favIds = shortlistIds(state.favorites);
   const byId = useNamesById(favIds);
@@ -62,6 +64,7 @@ export default function Names() {
           <Text accessibilityRole="header" style={[type.display, { color: t.onNavy, marginTop: 6 }]}>Baby names</Text>
           <Text style={[type.body, { color: t.onNavySub, marginTop: 4 }]}>Names with meanings, to choose with love.</Text>
           {all ? (
+            <>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 18, minHeight: MIN_TOUCH + 4, paddingLeft: 14, borderRadius: radius.chip, backgroundColor: t.card }}>
               <Ionicons name="search" size={18} color={t.icon} />
               <TextBox
@@ -81,6 +84,8 @@ export default function Names() {
                 </Pressable>
               ) : null}
             </View>
+              <LangHint color={t.onNavySub} />
+            </>
           ) : null}
         </View>
 

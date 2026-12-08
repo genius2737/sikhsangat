@@ -4,6 +4,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { Stack } from 'expo-router';
 import { Button, Card, H, MIN_TOUCH, P, Pill, fonts, radius, type, useTheme } from '@/ui';
 import { TextBox } from '@/keyboard/Keyboard';
+import { searchAny } from '@/keyboard/logic';
 import { useContent } from '@/content';
 import { openLink } from '@/links/open';
 import { mapPage } from '@/links/embed';
@@ -15,12 +16,13 @@ import { COUNTRIES, FLAG, filterHistoric, paragraphs, toHistoric, type HistoricG
 // words with its sources; Map shows OpenStreetMap's own map of the place inside the app (the viewer's official embed).
 export default function HistoricGurdwaras() {
   const t = useTheme();
-  const { content } = useContent();
+  const { content, on } = useContent();
+  const three = on('keypads');
   const all = useMemo(() => toHistoric(content.historic_gurdwaras), [content.historic_gurdwaras]);
   const [q, setQ] = useState('');
   const [country, setCountry] = useState<string>('All');
   const [open, setOpen] = useState<string | null>(null);
-  const list = useMemo(() => filterHistoric(all, q, country), [all, q, country]);
+  const list = useMemo(() => searchAny(three, q, (s) => filterHistoric(all, s, country)), [three, all, q, country]);
   return (
     <ScrollView style={{ flex: 1, backgroundColor: t.bg }} contentContainerStyle={{ padding: 20, paddingBottom: 48 }} keyboardShouldPersistTaps="handled">
       <Stack.Screen options={{ title: 'Historical Gurdwaras' }} />

@@ -7,7 +7,7 @@ import {
   addToList, angOf, cleanLetters, cleanPrefs, cleanState, cleanWords, createList, credits, deleteList, firstLetters, inList, keptIds,
   letterOf, lineAt, listById, listsWith, matchLines, matchesLetters, move, moveItem, moveList, newListId, parseAngShabads, parseSavedShabad,
   parseSearch, parseShabad, parseTracks, pickTrack, pushRecent, refOf, removeFromList, renameList, searchSaved, shareText, stepInList,
-  titleLine, toggleFavourite, wordsMode, wordsQuery, SOURCES, parseKirtanList, filterKirtan,
+  titleLine, toggleFavourite, wordsMode, wordsQuery, SOURCES, parseKirtanList, filterKirtan, letterQuery, addLetter, dropLetter,
 } from './logic.ts';
 import { matchVerses, readerFocus } from '../library/wordsync.ts';
 
@@ -280,5 +280,23 @@ test('every source has its own label: Bhai Gurdas Ji (B) and Bhai Gurdas Singh J
   const backend = readFileSync(new URL('../../backend/pothi.js', import.meta.url), 'utf8');
   for (const l of labels) assert.ok(backend.includes(`'${l}'`), `backend/pothi.js lacks the label ${l}`);
 });
+
+test('first letters from any of the three keypads: Gurmukhi and Devanagari search Gurmukhi, English searches roman', () => {
+  assert.deepEqual(letterQuery('ਸਨਕ'), { roman: false, q: 'ਸਨਕ', count: 3 });
+  assert.deepEqual(letterQuery('स न क'), { roman: false, q: 'ਸਨਕ', count: 3 });
+  assert.deepEqual(letterQuery('उअइ'), { roman: false, q: 'ੳਅੲ', count: 3 });
+  assert.deepEqual(letterQuery('SnK, 1'), { roman: true, q: 's n k', count: 3 });
+  assert.deepEqual(letterQuery('wg'), { roman: true, q: 'v g', count: 2 });
+  assert.deepEqual(letterQuery(''), { roman: false, q: '', count: 0 });
+});
+test('a keypad key adds a letter; a letter of the other family starts again; Delete takes a dotted letter whole', () => {
+  assert.equal(addLetter('ਸ', 'ਨ'), 'ਸਨ');
+  assert.equal(addLetter('ਸ', 'क'), 'ਸक');
+  assert.equal(addLetter('ਸਨ', 'k'), 'k');
+  assert.equal(addLetter('sn', 'ਕ'), 'ਕ');
+  assert.equal(dropLetter('क' + 'ड़'.normalize('NFC')), 'क');
+  assert.equal(dropLetter('sn'), 's');
+});
+test('Devanagari digits open an Ang too', () => assert.equal(angOf('७००'), 700));
 
 console.log(`\n${n} tests passed`);

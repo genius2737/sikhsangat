@@ -2,6 +2,9 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-native';
 import { TextBox } from '@/keyboard/Keyboard';
+import { LangHint } from '@/keyboard/LangSwitcher';
+import { useContent } from '@/content';
+import { asciiDigits, toGurmukhi } from '@/keyboard/logic';
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { Button, Pill, fonts, type, useIconText, useTheme } from '@/ui';
@@ -111,7 +114,8 @@ export function SourceSearch() {
   const [src, setSrc] = useState<SearchSource>('all');
   const [status, setStatus] = useState<Status>({ kind: 'idle' });
   const [attempt, setAttempt] = useState(0);
-  const q = cleanQuery(text);
+  const { on } = useContent();
+  const q = cleanQuery(on('keypads') ? toGurmukhi(text) : text);
   const current = useRef('');
   const key = `${src}|${q}`;
 
@@ -157,6 +161,7 @@ export function SourceSearch() {
           </Pressable>
         ) : null}
       </View>
+      <LangHint />
       <View accessibilityLiveRegion="polite" style={{ marginTop: 10 }}>
         {status.kind === 'idle' ? <Text style={[type.small, { color: t.sub }]}>{L.searchHelp}</Text> : null}
         {status.kind === 'short' ? <Text style={[type.small, { color: t.sub }]}>{L.searchShort}</Text> : null}
@@ -204,7 +209,7 @@ export function PageField({ first, last, onGo }: { first: number; last: number; 
   const [v, setV] = useState('');
   const [bad, setBad] = useState(false);
   const go = () => {
-    const n = Number(v.replace(/[੦-੯]/g, (d) => String(d.charCodeAt(0) - 0x0a66)).trim());
+    const n = Number(asciiDigits(v).trim());
     if (!Number.isInteger(n) || n < first || n > last) { setBad(true); return; }
     setBad(false); onGo(n);
   };

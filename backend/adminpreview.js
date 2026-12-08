@@ -602,6 +602,14 @@
         'The alert is the paper\'s own headline and name, and opens the paper\'s page',
         'At most 2 a day, none 22:00 to 06:00 IST, no duplicates, 10 minutes to Reject; Pause all; the News page logs every step with its reason'] },
     { flag: 'feat_repeat_all', open: '(tabs)/listen', note: 'No API: a Repeat all choice under When this ends in the player (needs Listen on and a list of 2 or more tracks).', works: ['Repeat all loops the list: after the last track the first plays', 'Next on the last track and Previous on the first wrap round', 'Switch off: Repeat all is gone and a saved choice plays as Play next'] },
+    { flag: 'feat_keypads', open: 'pothi', note: 'No API: built into the app and this dashboard. Needs Kirtan Pothi on for the letter keypad, and In-app keyboard on for the typing keyboards.',
+      works: [
+        'Kirtan Pothi, Letters: a Punjabi, English and Hindi switcher; Punjabi first; the last choice is remembered on the device',
+        'The letters box also takes the phone or computer keyboard, in any of the three scripts',
+        'Every in-app keyboard (app and dashboard) shows the same three buttons',
+        'Hindi typing finds Gurbani (Pothi, Ang search, other sources); Gurbani itself is never changed',
+        'Switch off: everything is as before',
+      ] },
     { flag: 'feat_keyboard', open: 'sakhis', note: 'No API: the keys are built into the app and into this dashboard. With the switch on, try the globe in any text box here (search, forms) and in the app.',
       works: [
         'A globe in every text box opens the in-app keyboard: English (QWERTY), Hindi (InScript style, matras and conjuncts such as क्ष त्र ज्ञ) and Punjabi (Gurmukhi, with matras, adhak, tippi, bindi and ਸ਼ ਖ਼ ਗ਼ ਜ਼ ਫ਼ ਲ਼)',

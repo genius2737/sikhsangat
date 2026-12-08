@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { ActivityIndicator, Pressable, Text, View } from 'react-native';
 import { Stack, router, type Href } from 'expo-router';
 import { TextBox } from '@/keyboard/Keyboard';
+import { LangHint } from '@/keyboard/LangSwitcher';
 import { Button, Card, MIN_TOUCH, P, Pill, Row, Screen, SectionTitle, fonts, type, useTheme } from '@/ui';
 import { API_URL, useContent } from '@/content';
 import { LANGS, LANG_LABEL, MAX_QUESTION, TEXT, citationTarget, detectLanguage, parseAnswer, questionError, splitAnswer, thumbsDownBody, type Answer, type Lang, type Source } from '@/ask/logic';
@@ -83,6 +84,7 @@ export default function Ask() {
         textAlignVertical="top"
         style={[type.body, pa(detectLanguage(question)), { color: t.ink, minHeight: 96, marginTop: 14, borderWidth: 1, borderColor: error ? t.ink : t.line, borderRadius: 12, paddingHorizontal: 12, paddingVertical: 10, backgroundColor: t.card }]}
       />
+      <LangHint />
       <Text style={[type.small, { color: t.sub, marginTop: 4, textAlign: 'right' }]}>{`${question.length} / ${MAX_QUESTION}`}</Text>
       {error ? <Text accessibilityLiveRegion="polite" style={[type.small, { color: t.ink, fontWeight: '700', marginTop: 6 }]}>{error}</Text> : null}
       <View style={{ marginTop: 12, flexDirection: 'row', alignItems: 'center', gap: 12 }}>

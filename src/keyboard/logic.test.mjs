@@ -5,6 +5,7 @@ import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import * as K from './logic.ts';
+import { parseAng } from '../sggs/ang.ts';
 import { buildIndex, fold, keyOf, searchIndex } from '../search/logic.ts';
 
 let passed = 0;
@@ -271,10 +272,76 @@ test('fonts with the letters: Noto Sans Gurmukhi and Devanagari in the app and t
   assert.match(admin, /family=Noto\+Sans\+Gurmukhi[^"]*family=Noto\+Sans\+Devanagari/);
   assert.match(admin, /--sans:[^;]*'Noto Sans Gurmukhi', 'Noto Sans Devanagari'/);
 });
-test('the language is remembered on the phone only, never on the web', () => {
+test('without feat_keypads the language is remembered on the phone only, never on the web', () => {
   const prefs = read('src/keyboard/prefs.ts');
   assert.match(prefs, /REMEMBERS = Platform\.OS !== 'web'/);
-  assert.match(prefs, /if \(!REMEMBERS\) return;/);
+  assert.match(prefs, /if \(!REMEMBERS && !three\) return;/);
 });
+
+// ---------- three keypads (feat_keypads) ----------
+test('the switcher offers Punjabi, English and Hindi, in that order, with its own names', () => {
+  assert.deepEqual(K.SWITCHER, ['pa', 'en', 'hi']);
+  assert.deepEqual(K.SWITCHER.map((l) => K.SWITCH_LABEL[l]), ['ਪੰਜਾਬੀ', 'English', 'हिन्दी']);
+});
+test('the switcher: Punjabi is the default, the last choice is kept, a latin or number box still opens in English', () => {
+  assert.equal(K.cleanPrefs(null, 'pa').lang, 'pa');
+  assert.equal(K.cleanPrefs({ lang: 'xx' }, 'pa').lang, 'pa');
+  assert.equal(K.cleanPrefs({ lang: 'hi' }, 'pa').lang, 'hi');
+  assert.equal(K.cleanPrefs(null).lang, 'en', 'switch off: as before');
+  assert.equal(K.startFor(null, 'text', 'pa').lang, 'pa');
+  assert.equal(K.startFor({ lang: 'hi' }, 'text', 'pa').lang, 'hi');
+  assert.equal(K.startFor({ lang: 'hi' }, 'latin', 'pa').lang, 'en');
+  assert.equal(K.startFor({ lang: 'hi' }, 'number', 'pa').page, 'symbols');
+});
+test('a box for capital codes (TV code) opens in English', () => {
+  assert.equal(K.boxKind({ autoCapitalize: 'characters' }), 'latin');
+});
+test('the letter keypads: 35 Gurmukhi letters, the matching Devanagari ones, and QWERTY', () => {
+  const flat = (l) => K.LETTER_ROWS[l].flat();
+  assert.equal(flat('pa').length, 35);
+  assert.equal(flat('hi').length, 35);
+  assert.deepEqual(K.LETTER_ROWS.en, K.LAYOUTS.en.base);
+  for (const l of K.SWITCHER) for (const k of flat(l)) assert.equal(k, k.normalize('NFC'));
+});
+test('Devanagari becomes Gurmukhi for searching; other text is left alone', () => {
+  assert.equal(K.toGurmukhi('मेरे मन'), 'ਮੇਰੇ ਮਨ');
+  assert.equal(K.toGurmukhi('संगत'), 'ਸੰਗਤ');
+  assert.equal(K.toGurmukhi('शबद ड़'), 'ਸ਼ਬਦ ੜ'.normalize('NFC'));
+  assert.equal(K.toGurmukhi('ਸਚੁ ॥ mere 12'), 'ਸਚੁ ॥ mere 12');
+});
+test('Gurmukhi and Devanagari digits count as numbers', () => {
+  assert.equal(K.asciiDigits('੧੪੩੦ / १२ / 7'), '1430 / 12 / 7');
+});
+test('feat_keypads: off by default everywhere, on the Feature check page', () => {
+  assert.match(read('src/content.tsx'), /feat_keypads: 'off'/);
+  const server = read('backend/server.js');
+  assert.match(server, /key: 'feat_keypads', label: 'Feature: Three keypads[^']*', type: 'select', options: \['on', 'off'\]/);
+  assert.ok(!/MVP_ON = \[[^\]]*feat_keypads/.test(server), 'not on by default');
+  assert.match(read('backend/admin.html'), /feat_keypads: 'Three keypads:/);
+  assert.match(read('backend/adminpreview.js'), /flag: 'feat_keypads', open: 'pothi'/);
+});
+test('one switcher component, used by the typing panel and the Pothi letter keypad', () => {
+  assert.match(read('src/keyboard/Keyboard.tsx'), /<LangSwitcher\b/);
+  assert.match(read('app/pothi/index.tsx'), /<LangSwitcher\b/);
+  const makers = sources.filter(([, s]) => /function LangSwitcher\b/.test(s)).map(([p]) => p);
+  assert.deepEqual(makers, ['src/keyboard/LangSwitcher.tsx']);
+});
+
+test('a search typed in Hindi falls back to Gurmukhi, only when the switch is on and nothing was found', () => {
+  const data = ['ਹਰਜੀਤ', 'लंगर'];
+  const find = (q) => data.filter((d) => d.includes(q));
+  assert.deepEqual(K.searchAny(true, 'हरजीत', find), ['ਹਰਜੀਤ']);
+  assert.deepEqual(K.searchAny(false, 'हरजीत', find), []);
+  assert.deepEqual(K.searchAny(true, 'लंगर', find), ['लंगर'], 'Hindi data is still found as typed');
+});
+test('date boxes (numbers and punctuation) open on the digits, in English', () => {
+  assert.equal(K.boxKind({ keyboardType: 'numbers-and-punctuation' }), 'number');
+});
+test('the search boxes that take any script say so, and codes open in English', () => {
+  for (const f of ['src/library/components.tsx', 'src/familytree/components.tsx', 'app/names.tsx', 'app/ask.tsx', 'app/feedback.tsx', 'app/search.tsx']) assert.match(read(f), /<LangHint\b/, f);
+  assert.match(read('app/account.tsx'), /keyboardType=\{latin \? 'ascii-capable'/);
+});
+
+test('the Ang box takes Hindi digits too', () => assert.deepEqual(parseAng('७००'), { ang: 700 }));
 
 console.log(`${passed} keyboard tests passed`);

@@ -4,6 +4,14 @@ An on-screen keyboard with English, Hindi (Devanagari) and Punjabi (Gurmukhi) ke
 
 While the switch is off, nothing changes: every box is a plain `TextInput`.
 
+## Three keypads (`feat_keypads`, off by default)
+
+- One switcher, `src/keyboard/LangSwitcher.tsx` (ਪੰਜਾਬੀ, English, हिन्दी), on the Pothi letter keypad (`src/keyboard/LetterPad.tsx`) and on the typing panel; the dashboard panel draws the same three buttons. It replaces the "next language" key.
+- Punjabi is the default. The last choice is remembered on the device, on the web too (`sangat-saathi:keyboard:v1`; dashboard `ss-admin-keypad` in this browser). This overrides "Where it is remembered" below.
+- Boxes that use the phone's own keyboard get the script's font and, on the web, a `lang` attribute; some show a one-line hint (`<LangHint />`).
+- A search typed in Hindi also looks for the Gurmukhi spelling (`toGurmukhi`, `searchAny`). Shown text is never converted.
+- The Pothi letter keypad needs `feat_pothi`; the typing panel needs `feat_keyboard` as well.
+
 ## What people see
 
 - **A small globe at the right end of every text box.** It opens the in-app keyboard for that box; tapping it again closes the panel and gives the phone's own keyboard back.

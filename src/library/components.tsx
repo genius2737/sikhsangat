@@ -4,6 +4,7 @@ import React from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View, type ViewStyle } from 'react-native';
 import { confirmAction } from '@/ask';
 import { TextBox } from '@/keyboard/Keyboard';
+import { LangHint } from '@/keyboard/LangSwitcher';
 import { Ionicons } from '@expo/vector-icons';
 import { Button, Card, MIN_TOUCH, fonts, radius, type, useTheme, type Palette } from '@/ui';
 import NowPlaying from '@/listen/NowPlaying';
@@ -122,7 +123,8 @@ export function TrackRow({ track, queue, index, first, last, showArtist = true }
 export function SearchBox({ value, onChange, placeholder }: { value: string; onChange: (v: string) => void; placeholder: string }) {
   const t = useTheme();
   return (
-    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: t.card, borderColor: t.line, borderWidth: 1, borderRadius: radius.chip, paddingLeft: 12, minHeight: MIN_TOUCH + 4, marginBottom: 12 }}>
+    <View style={{ marginBottom: 12 }}>
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: t.card, borderColor: t.line, borderWidth: 1, borderRadius: radius.chip, paddingLeft: 12, minHeight: MIN_TOUCH + 4 }}>
       <Ionicons name="search" size={18} color={t.sub} />
       <TextBox
         value={value}
@@ -139,6 +141,8 @@ export function SearchBox({ value, onChange, placeholder }: { value: string; onC
           <Ionicons name="close-circle" size={18} color={t.sub} />
         </Pressable>
       ) : null}
+    </View>
+    <LangHint />
     </View>
   );
 }

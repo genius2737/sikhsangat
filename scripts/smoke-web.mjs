@@ -214,6 +214,71 @@ async function tabBarCheck(browser, origin) {
   return problems;
 }
 
+// ---------- the three keypads (feat_keypads), phone and desktop widths ----------
+async function keypadsCheck(browser, origin) {
+  const problems = [];
+  for (const width of [390, 1280]) {
+    const context = await browser.newContext({ viewport: { width, height: 900 }, serviceWorkers: 'block' });
+    await context.route('**/*', (r) => (r.request().url().startsWith(origin) ? r.continue() : r.abort('internetdisconnected')));
+    await context.addInitScript(() => {
+      try { localStorage.setItem('sangat-saathi:content:v1', JSON.stringify({ config: { feat_keypads: 'on', feat_keyboard: 'on', feat_pothi: 'on' } })); } catch {}
+    });
+    const page = await context.newPage();
+    page.on('pageerror', (e) => problems.push(`${width} px: page error: ${e.message}`));
+    page.on('console', (m) => { if (m.type() === 'error' && !/^Failed to load resource/.test(m.text())) problems.push(`${width} px: console error: ${m.text()}`); });
+    const step = async (name, fn) => { try { await fn(); } catch (e) { problems.push(`${width} px: ${name}: ${e.message.split('\n')[0]}`); } };
+    const at = (id) => page.locator(`[data-testid="${id}"]`).first();
+    const box = at('pothi-letters');
+    const holds = async (b, want) => { const v = await b.inputValue(); if (v !== want) throw new Error(`the box has "${v}", wanted "${want}"`); };
+    const checked = async (l) => { if (await at(`kb-switch-${l}`).getAttribute('aria-checked') !== 'true') throw new Error(`${l} is not chosen`); };
+    const open = async (path) => { await page.goto(origin + path, { waitUntil: 'load', timeout: 30000 }); await page.waitForTimeout(SETTLE_MS); };
+    await open('/pothi');
+    await step('Punjabi is the default', async () => { await checked('pa'); await at('pad-key-ੳ').waitFor({ timeout: 5000 }); });
+    await step('Hindi and English keypads', async () => {
+      await at('kb-switch-hi').click();
+      await at('pad-key-क').click();
+      await holds(box, 'क');
+      await at('kb-switch-en').click();
+      await at('pad-key-s').click();
+      await at('pad-key-n').click();
+      await holds(box, 'sn');
+    });
+    await step('a keypad key leaves the focus in the box', async () => {
+      await box.click();
+      await at('pad-key-k').click();
+      if (!(await box.evaluate((el) => el === document.activeElement))) throw new Error('the box lost the focus');
+    });
+    await step('a real keyboard: Shift, space, Backspace, numbers, punctuation, Enter', async () => {
+      await box.fill('');
+      await box.click();
+      await page.keyboard.press('Shift+A');
+      await page.keyboard.type('b c1,.?x');
+      await page.keyboard.press('Backspace');
+      await page.keyboard.press('Enter');
+      await holds(box, 'Ab c1,.?');
+    });
+    await step('a real keyboard in Gurmukhi and Hindi', async () => {
+      await box.fill('');
+      await box.click();
+      await page.keyboard.insertText('ਸਨ क');
+      await holds(box, 'ਸਨ क');
+    });
+    await step('the choice is remembered', async () => { await open('/pothi'); await checked('en'); });
+    await step('the typing panel has the same switcher and choice', async () => {
+      await open('/sakhis');
+      await at('kb-globe').click();
+      await checked('en');
+      await at('kb-switch-hi').click();
+      await at('kb-key-क').waitFor({ timeout: 5000 });
+      await open('/pothi');
+      await checked('hi');
+    });
+    if (process.env.KEYPAD_SHOTS) await step('screenshot', async () => { await page.screenshot({ path: join(process.env.KEYPAD_SHOTS, `pothi-${width}.png`) }); });
+    await context.close();
+  }
+  return problems;
+}
+
 // ---------- 6. Open each route ----------
 async function main() {
   const list = routes();
@@ -261,6 +326,9 @@ async function main() {
     const kb = await keyboardCheck(browser, origin);
     if (kb.length) { failures.push({ route: 'in-app keyboard', problems: kb }); console.log('FAIL: in-app keyboard (feat_keyboard on)'); kb.forEach((p) => console.log(`        ${p}`)); }
     else console.log('ok  : in-app keyboard (feat_keyboard on)');
+    const pads = await keypadsCheck(browser, origin);
+    if (pads.length) { failures.push({ route: 'three keypads', problems: pads }); console.log('FAIL: three keypads (feat_keypads on)'); pads.forEach((p) => console.log(`        ${p}`)); }
+    else console.log('ok  : three keypads (feat_keypads on), phone and desktop');
   } finally {
     await browser.close();
     server.close();

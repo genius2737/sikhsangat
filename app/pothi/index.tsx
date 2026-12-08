@@ -3,14 +3,18 @@
 import React, { useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-native';
 import { TextBox } from '@/keyboard/Keyboard';
+import { LangHint, LangSwitcher, fontFor } from '@/keyboard/LangSwitcher';
+import { LetterPad } from '@/keyboard/LetterPad';
+import { useKeypadPrefs } from '@/keyboard/prefs';
+import { toGurmukhi } from '@/keyboard/logic';
 import { router, Stack } from 'expo-router';
 import { Button, GText, ListGroup, ListItem, MIN_TOUCH, Pill, SectionTitle, fonts, type, useTheme } from '@/ui';
 import { useContent } from '@/content';
 import { useMiniPlayerSpace } from '@/listen/placement';
-import { FAV_ID, MIN_LETTERS, MIN_WORDS_CHARS, RAAGS, angOf, cleanLetters, cleanWords, clearRecent, filterKirtan, listById, raagById, wordsMode, wordsQuery, type ShabadRef } from '@/pothi/logic';
+import { FAV_ID, MIN_LETTERS, MIN_WORDS_CHARS, RAAGS, addLetter, angOf, cleanWords, dropLetter, letterQuery, clearRecent, filterKirtan, listById, raagById, wordsMode, wordsQuery, type ShabadRef } from '@/pothi/logic';
 import { useAng, useKirtanList, useSearch, type Found } from '@/pothi/hooks';
 import { update, usePothi } from '@/pothi/storage';
-import { LetterKeyboard, Message, PothiOff, ShabadRow, Tabs } from '@/pothi/components';
+import { Message, PothiOff, ShabadRow, Tabs } from '@/pothi/components';
 import { PA, S } from '@/pothi/strings';
 
 type Mode = 'letters' | 'words' | 'ang' | 'raag';
@@ -33,11 +37,16 @@ export default function Pothi() {
   const [raag, setRaag] = useState<number | null>(null);
   const [allRecent, setAllRecent] = useState(false);
 
-  const lq = cleanLetters(letters);
-  const wq = cleanWords(words);
+  // Three keypads (feat_keypads): Punjabi (the default), English and Hindi, with the last one remembered.
+  const three = on('keypads');
+  const [kb, setKb] = useKeypadPrefs(three, three);
+  const pad = three ? kb.lang : 'pa';
+  const lq = letterQuery(letters);
+  const roman = three && lq.roman; // without the switch the box only ever holds Gurmukhi
+  const wq = cleanWords(three ? toGurmukhi(words) : words);
   const wordsQ = wordsQuery(wq, english);
-  const kind = mode === 'words' ? wordsQ.kind : anywhere ? 'lettersAnywhere' : 'letters';
-  const q = mode === 'letters' ? (lq.length >= MIN_LETTERS ? lq : '') : mode === 'words' ? (wq.length >= MIN_WORDS_CHARS ? wordsQ.q : '') : '';
+  const kind = mode === 'words' ? wordsQ.kind : roman ? 'roman' : anywhere ? 'lettersAnywhere' : 'letters';
+  const q = mode === 'letters' ? (lq.count >= MIN_LETTERS ? lq.q : '') : mode === 'words' ? (wq.length >= MIN_WORDS_CHARS ? wordsQ.q : '') : '';
   const search = useSearch(kind, q, raag);
   const angLoad = useAng(mode === 'ang' ? ang : null);
   const fav = listById(st, FAV_ID);
@@ -67,16 +76,37 @@ export default function Pothi() {
 
         {mode === 'letters' ? (
           <View style={{ marginTop: 12, gap: 10 }}>
-            <Text style={[type.small, { color: t.sub }]}>{S.lettersHelp}</Text>
-            <View accessibilityLiveRegion="polite" accessibilityLabel={lq ? `Letters: ${[...lq].join(' ')}` : 'No letters yet'} style={{ minHeight: 56, borderRadius: 16, borderWidth: 1, borderColor: t.line, backgroundColor: t.card, justifyContent: 'center', paddingHorizontal: 16 }}>
-              <Text style={{ fontFamily: fonts.gurmukhiBold, fontSize: 26, letterSpacing: 6, color: lq ? t.ink : t.sub }}>{lq ? [...lq].join(' ') : '…'}</Text>
-            </View>
-            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-              <Pill label={S.lettersStart} active={!anywhere} onPress={() => setAnywhere(false)} />
-              <Pill label={S.lettersAnywhere} active={anywhere} onPress={() => setAnywhere(true)} />
-            </View>
-            <LetterKeyboard onKey={(k) => setLetters((s) => (cleanLetters(s) + k).slice(0, 20))} onBack={() => setLetters((s) => [...cleanLetters(s)].slice(0, -1).join(''))} onClear={() => setLetters('')} />
-            {lq.length === 1 ? <Message text={S.tooShort} /> : null}
+            {three ? <LangSwitcher value={pad} onChange={(lang) => setKb({ ...kb, lang })} /> : null}
+            <Text style={[type.small, { color: t.sub }]}>{pad === 'en' ? S.lettersHelpEn : pad === 'hi' ? S.lettersHelpHi : S.lettersHelp}</Text>
+            {three ? (
+              // A real box, so the phone's or computer's own keyboard types the letters too.
+              <TextBox
+                testID="pothi-letters"
+                inAppKeyboard={false}
+                value={letters}
+                onChangeText={setLetters}
+                maxLength={40}
+                autoCorrect={false}
+                autoCapitalize="none"
+                returnKeyType="search"
+                placeholder="…"
+                placeholderTextColor={t.sub}
+                accessibilityLabel={S.lettersBox}
+                style={{ minHeight: 56, borderRadius: 16, borderWidth: 1, borderColor: t.line, backgroundColor: t.card, paddingHorizontal: 16, fontFamily: pad === 'pa' ? fonts.gurmukhiBold : fontFor(pad), fontSize: 26, letterSpacing: 6, color: t.ink }}
+              />
+            ) : (
+              <View accessibilityLiveRegion="polite" accessibilityLabel={lq.count ? `Letters: ${[...lq.q].join(' ')}` : 'No letters yet'} style={{ minHeight: 56, borderRadius: 16, borderWidth: 1, borderColor: t.line, backgroundColor: t.card, justifyContent: 'center', paddingHorizontal: 16 }}>
+                <Text style={{ fontFamily: fonts.gurmukhiBold, fontSize: 26, letterSpacing: 6, color: lq.count ? t.ink : t.sub }}>{lq.count ? [...lq.q].join(' ') : '…'}</Text>
+              </View>
+            )}
+            {roman ? <Text style={[type.small, { color: t.sub }]}>{S.lettersRoman}</Text> : (
+              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+                <Pill label={S.lettersStart} active={!anywhere} onPress={() => setAnywhere(false)} />
+                <Pill label={S.lettersAnywhere} active={anywhere} onPress={() => setAnywhere(true)} />
+              </View>
+            )}
+            <LetterPad lang={pad} labels={{ clear: S.space, backspace: S.backspace }} onKey={(k) => setLetters((s) => addLetter(s, k))} onBack={() => setLetters(dropLetter)} onClear={() => setLetters('')} />
+            {lq.count === 1 ? <Message text={S.tooShort} /> : null}
             <Results found={search.found} more={search.more} retry={search.retry} />
           </View>
         ) : null}
@@ -95,6 +125,7 @@ export default function Pothi() {
               accessibilityLabel={S.byWords}
               style={{ minHeight: 52, borderRadius: 16, borderWidth: 1, borderColor: t.line, backgroundColor: t.card, paddingHorizontal: 16, color: t.ink, fontFamily: fonts.gurmukhi, fontSize: 18 }}
             />
+            <LangHint />
             {wordsMode(wq, false) !== 'gurmukhi' ? <View style={{ flexDirection: 'row' }}><Pill label={S.wordsEnglish} active={english} onPress={() => setEnglish(!english)} /></View> : null}
             <Results found={search.found} more={search.more} retry={search.retry} />
           </View>
