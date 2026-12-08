@@ -5,6 +5,7 @@ import { StatusBar } from 'expo-status-bar';
 import { useFonts } from 'expo-font';
 import * as SplashScreen from 'expo-splash-screen';
 import * as ScreenOrientation from 'expo-screen-orientation';
+import { PreviewStamp } from '@/PreviewStamp';
 import { AppProvider, useApp } from '@/store';
 import { ContentProvider } from '@/content';
 import { appFonts, fonts, useA11yPass, useMotionOff, useTheme } from '@/ui';
@@ -157,6 +158,7 @@ export default function Root() {
       <ContentProvider>
         <ListenProvider>
           <Shell />
+          <PreviewStamp />
         </ListenProvider>
       </ContentProvider>
     </AppProvider>
