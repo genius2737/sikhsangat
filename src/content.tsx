@@ -1,6 +1,7 @@
 // Loads admin-managed content from the backend, caches it, and falls back to bundled seed data.
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { apiBase } from './apiBase';
 import gurus from './data/seed/gurus.json';
 import sakhis from './data/seed/sakhis.json';
 import names from './data/seed/names.json';
@@ -21,7 +22,7 @@ import { mergeContent } from './contentMerge';
 import { approvedSakhis } from './review/bundle';
 
 // Set EXPO_PUBLIC_API_URL in .env (e.g. https://your-server.com). Empty = offline/bundled mode.
-export const API_URL = (process.env.EXPO_PUBLIC_API_URL || '').replace(/\/$/, '');
+export const API_URL = apiBase(process.env.EXPO_PUBLIC_API_URL, typeof window !== 'undefined' ? window.location?.origin : undefined);
 
 export type Config = Record<string, string>;
 export type Content = {
