@@ -56,7 +56,7 @@ const DEFAULT_CONFIG: Config = {
   feat_daily_hukamnama: 'off', // Today's Hukamnama with SGPC's audio link (needs the server: the record per date is made there)
   feat_karaoke_scripts: 'off', // karaoke in three languages: Hindi words, Roman words, English and Hindi meaning under each Gurmukhi line, from BaniDB
   feat_karaoke_library: 'off', // word by word karaoke opens from the Library and any timed track; tracks without verified timing say so
-  feat_admin_search: 'off', // the dashboard's Admin search; the app itself has no use for it
+  feat_admin_search: 'off', feat_admin_parity: 'off', // the dashboard's Admin search; the app itself has no use for it
   feat_audio_clean: 'off', // the dashboard's Audio clean review page (A and B); the app itself has no use for it
   feat_news: 'off', feat_news_alerts: 'off', // News headlines, and the rare AI-chosen alerts (docs/NEWS.md)
   feat_ask_ai: 'off', // Ask Sangat Saathi; the server also reports it off while it has no ASK_AI_KEY

@@ -58,6 +58,7 @@ const paathaudio = require('./paathaudio');
 const listen = require('./listenseed');
 const review = require('./review');
 const kirtanLib = require('./kirtanlibrary');
+const rowHide = require('./rowhide');
 const adminsearch = require('./adminsearch');
 const ask = require('./ask');
 const dailyHukamnama = require('./dailyhukamnama');
@@ -433,6 +434,7 @@ const CONFIG_FIELDS = [
   { key: 'feat_a11y_pass', label: 'Feature: Accessibility pass (screen-reader labels, Punjabi language tag on Gurmukhi text, visible keyboard focus)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_reduced_motion', label: 'Feature: Reduced motion (no page transitions, animated scrolling or pulsing when the device asks for it)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_admin_search', label: 'Feature: Admin search (this dashboard: one search box for every list)', type: 'select', options: ['on', 'off'] },
+  { key: 'feat_admin_parity', label: 'Feature: Admin parity (this dashboard: Kirtan library search, grade and sort; search on long tables; Hide / Show for tracks and rows)', type: 'select', options: ['on', 'off'] },
   // Audio clean (backend/audiocleanpage.js): only the dashboard's A and B review page; the cleaning is a PC tool
   // (scripts/audio-clean), and this server never receives, serves or stores the audio.
   { key: 'feat_audio_clean', label: 'Feature: Audio clean (this dashboard: listen before and after, Approve or Reject cleaned copies)', type: 'select', options: ['on', 'off'] },
@@ -724,6 +726,15 @@ function clean(c, input) {
   if (SCHEMA[c].check) { const e = SCHEMA[c].check(out); if (e) throw fieldError(e.field, e.msg); }
   return out;
 }
+// Rows hidden one by one in the dashboard (backend/rowhide.js, DATA_DIR/hidden.json).
+const hiddenFile = path.join(DATA_DIR, 'hidden.json');
+function hiddenRows() { try { return rowHide.clean(JSON.parse(fs.readFileSync(hiddenFile, 'utf8'))); } catch { return {}; } }
+function saveHiddenRows(h) {
+  fs.writeFileSync(hiddenFile + '.tmp', JSON.stringify(h, null, 2));
+  fs.renameSync(hiddenFile + '.tmp', hiddenFile);
+  fs.writeFileSync(path.join(DATA_DIR, 'version.json'), JSON.stringify({ version: Date.now() }));
+}
+const shownRows = (c) => rowHide.visible(hiddenRows(), c, load(c));
 // What the app may read of a collection: Vyakhya rows without hidden ones, sources without their permission notes.
 const vyakhyaView = () => vyakhya.publicView(load('vyakhya'), load('sources'));
 function publicRows(c) {
@@ -735,6 +746,7 @@ function publicRows(c) {
   if (c === 'radio' || c === 'kirtan') return listen.publicView(load(c), c);
   if (officialLinks.LISTS[c]) return officialLinks.publicView(load(c));
   // Sections waiting for review (backend/review.js): left out unless their switch shows them on this server.
+  if (rowHide.HIDEABLE.includes(c)) return review.gateRows(c, shownRows(c), loadConfig());
   return review.gateRows(c, load(c), loadConfig());
 }
 const newId = () => crypto.randomBytes(5).toString('hex');
@@ -981,7 +993,7 @@ const server = http.createServer(async (req, res) => {
     if (req.method === 'GET' && parts[1] === 'names' && !parts[2]) {
       const q = babyNames.parseQuery(url.searchParams);
       if (q.error) return send(res, 400, { error: q.error, field: q.field });
-      return sendCached(req, res, { version: version(), ...babyNames.queryNames(load('names'), q.opts) });
+      return sendCached(req, res, { version: version(), ...babyNames.queryNames(shownRows('names'), q.opts) });
     }
     if (req.method === 'GET' && SCHEMA[parts[1]]) return send(res, 200, publicRows(parts[1]));
 
@@ -998,7 +1010,7 @@ const server = http.createServer(async (req, res) => {
       const tok = (req.headers.authorization || '').replace('Bearer ', '');
       if (!validToken(tok)) return send(res, 401, { error: 'Unauthorized' });
       if (parts[2] === 'logout-all' && req.method === 'POST') { rotateSecret(); return send(res, 200, { ok: true }); }
-      if (parts[2] === 'schema') return send(res, 200, { collections: SCHEMA, configFields: CONFIG_FIELDS, mvpOn: MVP_ON, orderable: ORDERABLE, collectionFeature: COLLECTION_FEATURE });
+      if (parts[2] === 'schema') return send(res, 200, { collections: SCHEMA, configFields: CONFIG_FIELDS, mvpOn: MVP_ON, orderable: ORDERABLE, collectionFeature: COLLECTION_FEATURE, hideable: rowHide.HIDEABLE });
       if (parts[2] === 'stats') return send(res, 200, { version: version(), counts: Object.fromEntries(Object.keys(SCHEMA).map((c) => [c, load(c).length])), library: library() ? library().count : 0, kirtanLibrary: (() => { try { return kirtanEntries({ withLibrary: true }).length; } catch { return null; } })(), accounts: accountsApi.counts().accounts, feedbackNew: feedbackApi.counts().new, config: loadConfig() });
       if (parts[2] === 'accounts' && req.method === 'GET') return send(res, 200, accountsApi.counts());
       if (parts[2] === 'tv-codes') return tvApi.adminRoute(req, res, parts);
@@ -1015,7 +1027,10 @@ const server = http.createServer(async (req, res) => {
         const q = kirtanLib.parseQuery(url.searchParams);
         if (q.error) return send(res, 400, { error: q.error, field: q.field });
         const entries = kirtanLib.markKaraoke(kirtanEntries({ withLibrary: true }), karaokeGrades());
-        const page = kirtanLib.query(entries, q.opts);
+        // hidden=1: the Library kirtan tracks hidden one by one (feat_admin_parity), searched the same way.
+        const index = library();
+        const hidden = index ? kirtanLib.buildEntries({ tracks: index.hiddenByTrack() }) : [];
+        const page = kirtanLib.query(url.searchParams.get('hidden') === '1' ? hidden : entries, q.opts);
         const rows = load('kirtan');
         const config = loadConfig();
         return send(res, 200, {
@@ -1024,7 +1039,7 @@ const server = http.createServer(async (req, res) => {
           from: { list: entries.filter((e) => e.from === 'list').length, library: entries.filter((e) => e.from === 'library').length },
           via: entries.reduce((m, e) => { m[e.via || 'none'] = (m[e.via || 'none'] || 0) + 1; return m; }, {}),
           live: rows.filter(kirtanLib.isLiveFeed).map((r) => ({ id: r.id, title: r.title, url: r.url })),
-          notShown: rows.filter((r) => !listen.isShown(r)).length,
+          notShown: rows.filter((r) => !listen.isShown(r)).length, hiddenTracks: hidden.length,
           portals: kirtanLib.portals(entries).map((e) => ({ ...kirtanLib.publicEntry(e), row: e.row })),
           featureOn: config.feat_kirtan_library === 'on', libraryOn: config.feat_library === 'on', labels: kirtanLib.LABELS, unknown: kirtanLib.UNKNOWN,
         });
@@ -1032,9 +1047,24 @@ const server = http.createServer(async (req, res) => {
       if (parts[2] === 'library' && !parts[3]) {
         // PUT body: { kind: 'heading' | 'artist', name, value: true | false | null }, { kind: 'licence', name: <Credit>, value: note }
         // or { kind: 'words', name: <track id>, value: false (hide its word timings) | null (show) }
-        if (req.method === 'PUT') saveLibrarySetting(await body(req));
+        if (req.method === 'PUT') {
+          const change = await body(req);
+          // Hiding one track is part of Admin parity; showing it again always works.
+          if (change.kind === 'track' && change.value === false && loadConfig().feat_admin_parity !== 'on') return send(res, 404, { error: 'Switch on Admin parity in App settings to hide one track.' });
+          saveLibrarySetting(change);
+        }
         const index = library();
         return send(res, 200, { error: lib.error, ...(index ? index.admin() : { count: 0, shown: 0, importedAt: '', settings: librarySettings(), headings: [], artists: [], sources: [] }), words: wordsAdmin() });
+      }
+      // Hide / Show one row of a list with no hide of its own (backend/rowhide.js).
+      //   GET /api/admin/hidden -> { collection: [ids] }     PUT /api/admin/hidden { collection, id, hidden: true | false }
+      if (parts[2] === 'hidden' && !parts[3]) {
+        if (req.method === 'PUT') {
+          const b = await body(req);
+          if (b.hidden === true && loadConfig().feat_admin_parity !== 'on') return send(res, 404, { error: 'Switch on Admin parity in App settings to hide rows.' });
+          saveHiddenRows(rowHide.set(hiddenRows(), String(b.collection || ''), b.id, b.hidden === true));
+        } else if (req.method !== 'GET') return send(res, 404, { error: 'not found' });
+        return send(res, 200, hiddenRows(), { 'Cache-Control': 'no-store' });
       }
       // Play / Preview (backend/adminplay.js): every track a page at a time, with its kirtan line timings grade, and the
       // timings themselves for one track (grade A or B, even before it is deployable, so the owner can check it by ear).
