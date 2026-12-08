@@ -104,6 +104,7 @@
     "test:three-scripts": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/scripts/logic.test.mjs",
     "test:keyboard": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/keyboard/logic.test.mjs && node backend/keyboard.test.js && node backend/adminkeyboard.browser.test.mjs",
     "test:admin-search": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON backend/adminsearch.test.js",
+    "test:admin-lists": "node backend/adminlists.test.js",
     "test:ask-ai": "node backend/ask.test.js && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/ask/logic.test.mjs",
     "test:news": "node backend/news.test.js && node backend/newsown.test.js && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/news/logic.test.mjs",
     "search:admin-banis": "node -e \"require('fs').copyFileSync('src/search/banis.json', 'backend/search-banis.json')\"",
