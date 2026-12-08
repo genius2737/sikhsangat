@@ -4,6 +4,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { Stack } from 'expo-router';
 import { Card, H, MIN_TOUCH, P, Pill, fonts, radius, type, useTheme } from '@/ui';
 import { TextBox } from '@/keyboard/Keyboard';
+import { searchAny } from '@/keyboard/logic';
 import { useContent } from '@/content';
 import { ReviewGate, Sources } from '@/review/components';
 import { FLAG, filterPersonalities, paragraphs, toPersonalities } from '@/review/logic';
@@ -12,13 +13,14 @@ import { FLAG, filterPersonalities, paragraphs, toPersonalities } from '@/review
 // our own short pages, each with its sources. The official Warriors and martyrs links stay in the History folder.
 export default function Personalities() {
   const t = useTheme();
-  const { content } = useContent();
+  const { content, on } = useContent();
+  const three = on('keypads');
   const all = useMemo(() => toPersonalities(content.personalities), [content.personalities]);
   const kinds = useMemo(() => ['All', ...new Set(all.map((p) => p.kind).filter(Boolean))], [all]);
   const [q, setQ] = useState('');
   const [kind, setKind] = useState('All');
   const [open, setOpen] = useState<string | null>(null);
-  const list = useMemo(() => filterPersonalities(all, q, kinds.includes(kind) ? kind : 'All'), [all, q, kind, kinds]);
+  const list = useMemo(() => searchAny(three, q, (s) => filterPersonalities(all, s, kinds.includes(kind) ? kind : 'All')), [three, all, q, kind, kinds]);
   return (
     <ScrollView style={{ flex: 1, backgroundColor: t.bg }} contentContainerStyle={{ padding: 20, paddingBottom: 48 }} keyboardShouldPersistTaps="handled">
       <Stack.Screen options={{ title: 'Personalities and martyrs' }} />

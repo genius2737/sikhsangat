@@ -4,6 +4,8 @@
 // a panel docked at the bottom of the page. Keys type at the cursor and fire the box's own input event, so the
 // dashboard's search boxes and forms react as they do to typing. On a phone the browser's own keyboard stays down while
 // the panel is open. Nothing is saved: the language starts at English each time the dashboard opens.
+// With the three keypads on (feat_keypads, setThree): a Punjabi, English and Hindi switcher in the panel, Punjabi first,
+// the choice remembered in this browser only, and each box marked with the language it holds.
 // Zero dependencies, no network. Inlined into admin.html by sendAdmin (browser: window.AdminKeyboard, made from
 // window.SSKeyboard); in Node it exports the factory, so backend/keyboard.test.js can drive it with a stand-in page.
 (function (root, factory) {
@@ -23,6 +25,12 @@
   }
   const latinBox = (el) => ['url', 'email', 'password', 'tel'].includes(String(el.getAttribute('type') || '').toLowerCase()) ||
     /^(email|username|current-password|new-password|url)$/.test(String(el.getAttribute('autocomplete') || ''));
+  // Codes, colours and numbers, which only take English letters or digits.
+  const codeBox = (el) => ['numeric', 'decimal'].includes(el.getAttribute('data-kbmode') || el.getAttribute('inputmode')) ||
+    el.getAttribute('autocapitalize') === 'characters' || el.hasAttribute('data-latin');
+  const STORE = 'ss-admin-keypad';
+  let three = false, choice = 'pa';
+  const marked = new WeakMap(); // boxes whose lang attribute this file set, with what it was before
 
   const CSS = `
   #kbGlobe{position:fixed;z-index:2147483000;width:36px;height:36px;border:0;border-radius:10px;background:transparent;color:var(--mute,#5B6A70);cursor:pointer;display:none;align-items:center;justify-content:center;font-size:18px;line-height:1}
@@ -79,7 +87,12 @@
     ensure();
     if (target && target !== el) restoreMode();
     target = el; roman = '';
-    if (latinBox(el)) { lang = 'en'; phonetic = false; }
+    if (three) {
+      // A box that says it is Punjabi or Hindi opens on it; codes open on English; everything else on the last choice.
+      const own = marked.has(el) ? marked.get(el) : el.getAttribute('lang');
+      lang = latinBox(el) || codeBox(el) ? 'en' : own === 'pa' || own === 'hi' ? own : choice;
+      if (lang === 'en') phonetic = false;
+    } else if (latinBox(el)) { lang = 'en'; phonetic = false; }
     page = 'base';
     // On a phone, the browser's own keyboard stays down while the panel types.
     savedMode = el.getAttribute('inputmode');
@@ -152,6 +165,7 @@
     const text = secure ? '•'.repeat([...target.value].length) : target.value.replace(/\s*\n\s*/g, ' ⏎ ');
     let html = `<div class="kb-in"><div class="kb-head"><span>Typing in ${esc(K.LANG_NAME[lang])}${phonetic && lang !== 'en' ? ' (Phonetic)' : ''}</span>` +
       `<span class="kb-prev" dir="auto">${esc(text)}</span>${button('⌄', 'hide', 'kb-hide', 'Hide keyboard')}</div>`;
+    if (three) html += `<div class="kb-row" data-switcher>${K.SWITCHER.map((l) => button(K.SWITCH_LABEL[l], 'setlang', '', K.LANG_NAME[l], l === lang, l)).join('')}</div>`;
     rows.forEach((r, i) => {
       const last = i === rows.length - 1;
       html += '<div class="kb-row">';
@@ -162,7 +176,7 @@
     });
     html += '<div class="kb-row">' +
       button(page === 'symbols' ? (lang === 'pa' ? 'ਕਖ' : lang === 'hi' ? 'कख' : 'abc') : '?123', 'symbols', 'fn', page === 'symbols' ? 'Letters' : 'Numbers and symbols') +
-      button(`🌐 ${K.LANG_LABEL[next]}`, 'lang', 'fn', `Language, now changes to ${K.LANG_NAME[next]}`) +
+      (three ? '' : button(`🌐 ${K.LANG_LABEL[next]}`, 'lang', 'fn', `Language, now changes to ${K.LANG_NAME[next]}`)) +
       (lang !== 'en' ? button(lang === 'pa' ? 'a→ਅ' : 'a→अ', 'phonetic', 'fn', phonetic ? 'Phonetic typing is on: type in English letters' : 'Phonetic typing is off', phonetic) : '') +
       button(' ', 'space', '', 'Space').replace('class=""', 'class="" style="flex-grow:3.5"') +
       button(target.tagName.toLowerCase() === 'textarea' ? '↵' : '⏎', 'enter', 'fn', target.tagName.toLowerCase() === 'textarea' ? 'New line' : 'Enter') +
@@ -183,7 +197,11 @@
     else if (a === 'symbols') { page = page === 'symbols' ? 'base' : 'symbols'; render(); }
     else if (a === 'lang') { lang = K.nextLang(lang); page = 'base'; roman = ''; render(); }
     else if (a === 'phonetic') { phonetic = !phonetic; page = 'base'; roman = ''; render(); }
-  }
+    else if (a === 'setlang') {
+      lang = b.getAttribute('data-key'); page = 'base'; roman = '';
+      if (!latinBox(target) && !codeBox(target)) remember(lang);
+      render();
+    }  }
 
   function onFocusIn(e) {
     if (!enabled) return;
@@ -197,6 +215,49 @@
   function onKey(e) { if (target && e.target === target && e.isTrusted) roman = ''; } // typed on a real keyboard
   function onMove() { placeGlobe(panel ? target : hoverEl && hoverEl.isConnected ? hoverEl : active()); }
   function onEscape(e) { if (panel && e.key === 'Escape') close(); }
+
+  // ---------- three keypads ----------
+  function remember(l) {
+    choice = l;
+    try { win.localStorage.setItem(STORE, l); } catch { /* private window */ }
+  }
+  // Say which language a box holds (font, spelling, screen readers); put back what it had when it is English again.
+  function mark(e) {
+    const el = e.target;
+    if (!eligible(el)) return;
+    const script = K.scriptOf(el.value);
+    if (script) {
+      if (!marked.has(el)) marked.set(el, el.getAttribute('lang'));
+      el.setAttribute('lang', script);
+    } else if (marked.has(el)) {
+      const was = marked.get(el);
+      if (was === null) el.removeAttribute('lang'); else el.setAttribute('lang', was);
+      marked.delete(el);
+    }
+  }
+  const HINT = ' (ਪੰਜਾਬੀ, English, हिन्दी)';
+  function hint(on) {
+    const q = doc.getElementById && doc.getElementById('gq');
+    if (!q) return;
+    const plain = String(q.getAttribute('placeholder') || '').replace(HINT, '');
+    q.setAttribute('placeholder', on ? plain + HINT : plain);
+  }
+  function setThree(on) {
+    const want = !!on;
+    if (want === three) return;
+    three = want;
+    if (three) {
+      try { const l = win.localStorage.getItem(STORE); choice = K.SWITCHER.includes(l) ? l : 'pa'; } catch { choice = 'pa'; }
+      doc.addEventListener('input', mark);
+      doc.addEventListener('focusin', mark);
+    } else {
+      doc.removeEventListener('input', mark);
+      doc.removeEventListener('focusin', mark);
+      lang = 'en';
+    }
+    hint(three);
+    if (panel) render();
+  }
 
   // Turn the keyboard on or off (from the dashboard's copy of the app settings).
   function setEnabled(on) {
@@ -224,5 +285,5 @@
     }
   }
 
-  return { setEnabled, open, close, press, eligible, isOpen: () => !!panel, state: () => ({ enabled, lang, page, phonetic, roman }) };
+  return { setEnabled, setThree, open, close, press, eligible, isOpen: () => !!panel, state: () => ({ enabled, lang, page, phonetic, roman }) };
 }));

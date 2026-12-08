@@ -5,6 +5,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Keyboard, Pressable, ScrollView, Text, View } from 'react-native';
 import { TextBox } from '@/keyboard/Keyboard';
+import { LangHint } from '@/keyboard/LangSwitcher';
 import { Ionicons } from '@expo/vector-icons';
 import { router, Stack, useLocalSearchParams, type Href } from 'expo-router';
 import { Card, GText, ListGroup, Pill, Screen, SectionTitle, fonts, type, typo, useTheme, MIN_TOUCH } from '@/ui';
@@ -99,6 +100,7 @@ export default function SearchScreen() {
             </Pressable>
           ) : null}
         </View>
+        <LangHint />
 
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingTop: 12 }} accessibilityLabel={tr(S.language, lang)}>
           {LANGS.map((l) => <Pill key={l} label={LANG_NAME[l]} active={lang === l} onPress={() => h.setLang(l)} accessibilityLabel={`${tr(S.language, l)}: ${LANG_NAME[l]}`} />)}

@@ -1,6 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Pressable, Text, View } from 'react-native';
 import { TextBox } from '@/keyboard/Keyboard';
+import { LangHint } from '@/keyboard/LangSwitcher';
+import { toGurmukhi } from '@/keyboard/logic';
+import { useContent } from '@/content';
 import { Ionicons } from '@expo/vector-icons';
 import { searchFirstLettersPage, type SearchHit } from '@/api/banidb';
 import { Button, fonts, type, useIconText, useTheme } from '@/ui';
@@ -23,7 +26,8 @@ export function FirstLetterSearch({ onOpen }: { onOpen: (hit: SearchHit) => void
   const [text, setText] = useState('');
   const [status, setStatus] = useState<Status>({ kind: 'idle' });
   const [attempt, setAttempt] = useState(0);
-  const q = cleanQuery(text);
+  const { on } = useContent();
+  const q = cleanQuery(on('keypads') ? toGurmukhi(text) : text);
   // Answers that arrive after the query changed are dropped.
   const current = useRef('');
 
@@ -75,6 +79,7 @@ export function FirstLetterSearch({ onOpen }: { onOpen: (hit: SearchHit) => void
         ) : null}
       </View>
 
+      <LangHint />
       <View accessibilityLiveRegion="polite" style={{ marginTop: 10 }}>
         {status.kind === 'idle' ? (
           <Text style={[type.small, { color: t.sub }]}>Type the first letter of each word of a line, in Gurmukhi (ਸਨਕਪ) or with a GurbaniAkhar keyboard (snkp).</Text>

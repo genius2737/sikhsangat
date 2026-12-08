@@ -2,6 +2,8 @@ import React, { memo, useCallback, useEffect, useMemo, useRef, useState } from '
 import { FlatList, PanResponder, Pressable, ScrollView, Text, View, useWindowDimensions } from 'react-native';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
+import { useContent } from '@/content';
+import { searchAny } from '@/keyboard/logic';
 import { IconName, MIN_TOUCH, radius, type } from '@/ui';
 import { BigButton, cardWidth, FamilyGate, Field, Notice, NotFound, PersonCard, relationText, SwitchRow, T } from '@/familytree/components';
 import { currentTree, useFamily, useLook, type Look } from '@/familytree/hooks';
@@ -30,6 +32,7 @@ function TreeView() {
   const { width: winW } = useWindowDimensions();
   const [zoom, setZoom] = useState(1);
   const [q, setQ] = useState('');
+  const three = useContent().on('keypads');
   const [panel, setPanel] = useState(false);
   const [msg, setMsg] = useState<{ text: string; bad?: boolean }>({ text: '' });
   const [height, setHeight] = useState(0);
@@ -46,7 +49,7 @@ function TreeView() {
   const idx = useMemo(() => (tree ? indexTree(tree) : null), [tree]);
   const L = useMemo(() => (tree && idx ? layout(tree, tree.rootId, tree.collapsed, idx) : null), [tree, idx]);
   const rels = useMemo(() => (tree && idx ? relationsFrom(tree, tree.meId, idx) : new Map<string, Relation>()), [tree, idx]);
-  const results = useMemo(() => (tree && q.trim() ? searchPeople(tree, q) : []), [tree, q]);
+  const results = useMemo(() => (tree && q.trim() ? searchAny(three, q, (s) => searchPeople(tree, s)) : []), [three, tree, q]);
 
   // Pinch with two fingers to zoom (Android, iPhone and touch screens); the buttons do the same.
   const zoomRef = useRef(zoom);

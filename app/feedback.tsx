@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { ActivityIndicator, Text, View } from 'react-native';
 import { TextBox } from '@/keyboard/Keyboard';
+import { LangHint } from '@/keyboard/LangSwitcher';
 import { Stack, router, useLocalSearchParams } from 'expo-router';
 import Constants from 'expo-constants';
 import { Button, Card, MIN_TOUCH, P, Pill, Row, Screen, type, useTheme } from '@/ui';
@@ -92,6 +93,7 @@ export default function Feedback() {
         textAlignVertical="top"
         style={[...input(error?.field === 'text'), { minHeight: 140 }]}
       />
+      <LangHint />
       <Text style={[type.small, { color: t.sub, marginTop: 4, textAlign: 'right' }]}>{`${draft.text.length} / ${MAX_TEXT}`}</Text>
       {fieldError('text')}
 

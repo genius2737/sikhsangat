@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { TextBox } from '@/keyboard/Keyboard';
+import { searchAny } from '@/keyboard/logic';
 import { router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { Card, ListGroup, ListItem, MIN_TOUCH, Pill, Screen, SectionTitle, fonts, radius, type, useA11yPass, useTheme } from '@/ui';
@@ -58,7 +59,7 @@ export default function Listen() {
   // A filter value the owner has since removed would hide everything; fall back to All.
   useEffect(() => { if (theme !== ALL && !themes.includes(theme)) setTheme(ALL); }, [themes, theme]);
   useEffect(() => { if (artist !== ALL && !artists.includes(artist)) setArtist(ALL); }, [artists, artist]);
-  const shown = useMemo(() => filterKirtan(kirtan, { query, theme, artist }), [kirtan, query, theme, artist]);
+  const shown = useMemo(() => searchAny(on('keypads'), query, (q) => filterKirtan(kirtan, { query: q, theme, artist })), [on, kirtan, query, theme, artist]);
   const filtered = !!query.trim() || theme !== ALL || artist !== ALL;
 
   const row = (it: ListenItem) => {

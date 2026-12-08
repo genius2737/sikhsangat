@@ -1,6 +1,8 @@
 import React, { memo, useState } from 'react';
 import { Image, Pressable, Text, View } from 'react-native';
 import { TextBox } from '@/keyboard/Keyboard';
+import { LangHint } from '@/keyboard/LangSwitcher';
+import { asciiDigits } from '@/keyboard/logic';
 import { Ionicons } from '@expo/vector-icons';
 import { Card, fonts, IconName, MIN_TOUCH, P, radius, Screen, type, typo } from '@/ui';
 import { useContent } from '@/content';
@@ -63,12 +65,15 @@ export function Field({ label, value, onChange, hint, placeholder, keyboard, mul
 }) {
   const look = useLook();
   const { t } = look;
+  const { on } = useContent();
+  // Date and phone boxes take Gurmukhi and Hindi digits too (feat_keypads).
+  const change = keyboard && keyboard !== 'default' && on('keypads') ? (v: string) => onChange(asciiDigits(v)) : onChange;
   return (
     <View style={{ marginBottom: 14 }}>
       <Text style={[type.label, { color: look.ink, fontSize: look.fs(15), lineHeight: look.fs(20), marginBottom: 6 }]}>{label}</Text>
       <TextBox
         value={value}
-        onChangeText={onChange}
+        onChangeText={change}
         placeholder={placeholder}
         placeholderTextColor={look.sub}
         keyboardType={keyboard}
@@ -83,6 +88,7 @@ export function Field({ label, value, onChange, hint, placeholder, keyboard, mul
           fontFamily: gurmukhi ? fonts.gurmukhi : fonts.body, fontSize: look.fs(gurmukhi ? 18 : 16),
         }}
       />
+      {!keyboard || keyboard === 'default' ? <LangHint color={look.sub} /> : null}
       {error ? <Text accessibilityLiveRegion="polite" style={[type.small, { color: '#B3261E', fontSize: look.fs(13), lineHeight: look.fs(18), marginTop: 4 }]}>{error}</Text>
         : hint ? <Text style={[type.small, { color: look.sub, fontSize: look.fs(13), lineHeight: look.fs(18), marginTop: 4 }]}>{hint}</Text> : null}
     </View>

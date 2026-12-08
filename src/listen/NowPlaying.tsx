@@ -9,6 +9,9 @@ import { END_MODES, END_MODES_ALL, END_TEXT, SEEK_TEXT, type EndMode } from './q
 import { useRagi, type RagiNav } from './useRagi';
 import { filterRagis } from './ragi';
 import { TextBox } from '@/keyboard/Keyboard';
+import { LangHint } from '@/keyboard/LangSwitcher';
+import { searchAny } from '@/keyboard/logic';
+import { useContent } from '@/content';
 import type { ListenItem } from './logic';
 import { useNow } from './hooks';
 import SeekBar from './SeekBar';
@@ -226,12 +229,14 @@ export default function NowPlaying() {
 function RagiPicker({ nav, onDone }: { nav: RagiNav; onDone: () => void }) {
   const t = useTheme();
   const [q, setQ] = React.useState('');
-  const rows = filterRagis(nav.list, q);
+  const three = useContent().on('keypads');
+  const rows = searchAny(three, q, (s) => filterRagis(nav.list, s));
   return (
     <View style={{ marginTop: 8, padding: 10, borderRadius: 16, borderWidth: 1, borderColor: 'rgba(255,255,255,0.18)' }}>
       <TextBox value={q} onChangeText={setQ} placeholder={`Search ${nav.list.length} ${nav.word.one}s`} placeholderTextColor={t.onNavySub}
         accessibilityLabel={`Search the ${nav.word.one} list`} autoCorrect={false}
         style={{ minHeight: MIN_TOUCH, color: t.onNavy, fontFamily: fonts.body, fontSize: 16, borderBottomWidth: 1, borderBottomColor: t.onNavySub, paddingHorizontal: 4 }} />
+      <LangHint color={t.onNavySub} />
       {!rows.length ? <Text style={[type.small, { color: t.onNavySub, marginTop: 8 }]}>No {nav.word.one} matches “{q}”.</Text> : null}
       <View style={{ maxHeight: 320, marginTop: 4 }}>
         <ScrollView nestedScrollEnabled keyboardShouldPersistTaps="handled">

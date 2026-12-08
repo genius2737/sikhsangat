@@ -1,6 +1,8 @@
 import React, { useMemo, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
+import { useContent } from '@/content';
+import { searchAny } from '@/keyboard/logic';
 import { Card, Screen, SectionTitle } from '@/ui';
 import { Avatar, BigButton, Choice, FamilyGate, Field, GurmukhiName, Notice, NotFound, T } from '@/familytree/components';
 import { useFamily, useLook } from '@/familytree/hooks';
@@ -36,6 +38,7 @@ function Edit() {
   const [err, setErr] = useState<{ name?: string; born?: string; died?: string; top?: string }>({});
   const [picking, setPicking] = useState(false);
   const [q, setQ] = useState('');
+  const three = useContent().on('keypads');
   const candidates = useMemo(() => (tree && of && rel && picking ? linkCandidates(tree, of.id, rel) : []), [tree, of, rel, picking]);
   if (!ready) return <Screen><Stack.Screen options={{ title: '' }} /></Screen>;
   if (!tree || (!editing && !(of && rel))) return <NotFound />;
@@ -80,7 +83,7 @@ function Edit() {
     }
   };
   const cancel = () => { if (f.photo && f.photo !== editing?.photo) deletePhoto(f.photo); router.back(); };
-  const shown = q.trim() ? searchPeople(tree, q, 200).filter((x) => candidates.includes(x)) : candidates.slice(0, 60);
+  const shown = q.trim() ? searchAny(three, q, (s) => searchPeople(tree, s, 200)).filter((x) => candidates.includes(x)) : candidates.slice(0, 60);
 
   return (
     <Screen>

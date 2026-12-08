@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Animated, Pressable, ScrollView, Text, View, useWindowDimensions } from 'react-native';
 import { TextBox } from '@/keyboard/Keyboard';
+import { asciiDigits } from '@/keyboard/logic';
 import * as Haptics from 'expo-haptics';
 import { useApp } from '@/store';
 import { ProgressBar, Row, SwitchRow, fonts, type, useLightStatusBar, useTheme } from '@/ui';
@@ -190,7 +191,7 @@ function GoalEditor({ initial, onSave, onCancel }: { initial?: number; onSave: (
     <View style={{ width: '100%', maxWidth: 320, alignItems: 'center', marginBottom: 12 }}>
       <TextBox
         value={text}
-        onChangeText={(s) => setText(s.replace(/[^0-9]/g, ''))}
+        onChangeText={(s) => setText(asciiDigits(s).replace(/[^0-9]/g, ''))}
         keyboardType="number-pad"
         maxLength={6}
         autoFocus

@@ -6,6 +6,8 @@ import { Ionicons } from '@expo/vector-icons';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { MIN_TOUCH, fonts, type, useTheme } from '@/ui';
 import { useArtists } from '@/library/hooks';
+import { useContent } from '@/content';
+import { searchAny } from '@/keyboard/logic';
 import { artistDetail, artistName, filterArtists, plural } from '@/library/logic';
 import { LibraryHeader, LibraryOff, LoadState, SearchBox, frame, useLibraryOn, useListStyle } from '@/library/components';
 
@@ -16,7 +18,8 @@ export default function Artists() {
   const { heading = '' } = useLocalSearchParams<{ heading: string }>();
   const artists = useArtists(String(heading));
   const [query, setQuery] = useState('');
-  const shown = useMemo(() => filterArtists(artists.data, query), [artists.data, query]);
+  const three = useContent().on('keypads');
+  const shown = useMemo(() => searchAny(three, query, (q) => filterArtists(artists.data, q)), [three, artists.data, query]);
   if (!enabled) return <FlatList {...list} data={[]} renderItem={null} ListHeaderComponent={<LibraryOff />} />;
   return (
     <>
