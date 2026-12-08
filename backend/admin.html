@@ -1390,6 +1390,18 @@ async function runCheck(f, on) {
   } catch { return AV.checkResult(f, 0, null, { on }); }
   finally { clearTimeout(timer); }
 }
+// A search box over a long page of settings or features (feat_admin_search): rows that do not match are hidden, and so
+// is a card left with none. Searching changes and saves nothing.
+const findBox = (id, label) => (searchOn() ? `<div class="search" role="search"><input type="search" id="${id}" placeholder="${label}" aria-label="${label}" autocomplete="off"><p class="hint" id="${id}None" role="status" hidden>No results.</p></div>` : '');
+function wireFind(id, rows) {
+  const box = $('#' + id); if (!box) return;
+  box.oninput = () => {
+    const q = box.value.trim().toLowerCase(), all = [...document.querySelectorAll(rows)];
+    for (const el of all) el.hidden = !!q && !`${el.textContent} ${el.dataset.find || ''}`.toLowerCase().includes(q);
+    for (const card of document.querySelectorAll('#cfg .card.section')) card.hidden = !!q && !!card.querySelector('[data-find]') && !card.querySelector('[data-find]:not([hidden])');
+    $('#' + id + 'None').hidden = all.some((el) => !el.hidden);
+  };
+}
 async function showFeatureCheck() {
   current = '_features'; mark('_features');
   await refreshStats();
@@ -1420,9 +1432,9 @@ async function showFeatureCheck() {
     return `<span class="fc-state fc-${r.state}">${esc(FC_LABEL[r.state])}${r.status ? ` · HTTP ${r.status}` : ''}</span>${r.count != null ? ` <span class="hint">${Number(r.count).toLocaleString()} item${r.count === 1 ? '' : 's'}</span>` : ''}${r.note ? `<div class="hint">${esc(r.note)}</div>` : ''}${where}`;
   };
   $('#main').innerHTML = `<div class="bar"><div><h1>Feature check</h1><div class="sub">Every switch, what is behind it, and a live test of the public API it uses, as a phone would call it.</div></div>
-      <div class="tools"><button id="fcAgain">Test again</button></div></div>
+      <div class="tools">${findBox('fcFind', 'Search features')}<button id="fcAgain">Test again</button></div></div>
     <div class="fc-sum" id="fcSum" aria-live="polite">${summary()}</div>
-    <div class="card"><div class="tablewrap"><table><thead><tr><th scope="col">Feature</th><th scope="col">Switch</th><th scope="col">Items</th><th scope="col">Live test</th><th scope="col">What should work</th></tr></thead><tbody>
+    <div class="card" id="fcTable"><div class="tablewrap"><table><thead><tr><th scope="col">Feature</th><th scope="col">Switch</th><th scope="col">Items</th><th scope="col">Live test</th><th scope="col">What should work</th></tr></thead><tbody>
     ${list.map((f, i) => `<tr><td><b>${esc(f.tv ? 'TV app: affirmation lists' : flagLabel(f.flag))}</b>${f.open ? `<div><a href="${esc(AV.openLink(f.open))}" title="Opens this screen on a phone or emulator with the app installed">Open in app</a></div>` : f.tv ? '<div class="hint">On the TV app</div>' : f.admin ? '<div class="hint">In this dashboard</div>' : ''}</td>
       <td>${f.tv ? '<span class="hint">No switch</span>' : `<span class="fc-state ${isOn(f) ? 'fc-ok' : 'fc-off'}">${isOn(f) ? 'On' : 'Off'}</span>`}</td>
       <td>${items(f)}</td><td id="fc-${i}" style="min-width:200px">${cell(i)}</td>
@@ -1430,6 +1442,7 @@ async function showFeatureCheck() {
     </tbody></table></div></div>
     <p class="hint foot">Empty means the API answered with nothing in it; Off means the switch is off and the API says so on purpose. Tests run in your browser: same-server ones without your dashboard sign-in, BaniDB and OpenStreetMap straight from those services. Nothing is changed.</p>
     <div class="card section" id="fcPlay" aria-live="polite"><h2>Play in list rows</h2><p class="hint">Checking every list…</p></div>`;
+  wireFind('fcFind', '#fcTable tbody tr');
   playCheck();
   const run = async () => {
     results.forEach((r, i) => { results[i] = { state: 'wait' }; const el = $(`#fc-${i}`); if (el) el.innerHTML = cell(i); });
@@ -1453,7 +1466,8 @@ async function showFeatureCheck() {
 // Feature check, Play in list rows: every list in this dashboard, whether its rows get a Play button beside Preview
 // (AP.LIST_KINDS and AP.PLAY_PAGES, the same tables that draw the buttons), how it plays, and how many rows have one now.
 // Reads only; nothing plays here.
-const listUrl = (k) => { const def = schema.collections[k]; return (def.private || def.adminList || k === 'vyakhya' ? '/admin/' : '/') + k; };
+// Always the dashboard's own address: the app's one leaves out hidden and in-review rows (and the sakhis' Punjabi and Hindi).
+  const listUrl = (k) => '/admin/' + k;
 async function playCheck() {
   const lists = [
     ...Object.keys(schema.collections).map((id) => ({ id, label: schema.collections[id].label, kind: AP.LIST_KINDS[id] || '' })),
@@ -2685,7 +2699,9 @@ async function showSettings() {
   const fields = schema.configFields;
   // The Ask Sangat Saathi limits get their own card (they are also on the Ask Sangat Saathi page).
   const isAskLimit = (f) => f.key.startsWith('ask_ai_');
-  const switches = fields.filter(isSwitch), general = fields.filter((f) => !isSwitch(f) && !isAskLimit(f)), askLimits = fields.filter(isAskLimit);
+  const switches = fields.filter(isSwitch), askLimits = fields.filter(isAskLimit);
+  const reviewSw = fields.filter((f) => !isSwitch(f) && /^feat_/.test(f.key)), general = fields.filter((f) => !isSwitch(f) && !isAskLimit(f) && !/^feat_/.test(f.key));
+  const found = (f) => `<div data-find="${esc(f.key)}">${plain(f)}</div>`;
   const mvp = switches.filter((f) => schema.mvpOn.includes(f.key)), extras = switches.filter((f) => !schema.mvpOn.includes(f.key));
   const fid = (f) => 'c-' + f.key;
   const plain = (f) => {
@@ -2694,16 +2710,17 @@ async function showSettings() {
     return `<label for="${fid(f)}">${esc(f.label)}</label>${fieldHtml(f, cfg[f.key], fid(f))}<div class="ferr" id="${fid(f)}-err" role="alert"></div>`;
   };
   const unchecked = (f) => (Number(review[f.key]) > 0 ? `<span class="hint" style="color:var(--danger);font-weight:600">${esc(String(review[f.key]))} rows are still marked "needs review". Switch this on only after ${f.key === 'feat_vyakhya' ? 'a granthi has checked the links' : f.key === 'feat_calendar' ? 'a granthi has confirmed those days' : 'a Punjabi speaker has checked them'}.</span>` : '');
-  const sw = (f) => `<div class="switch-row"><div><b id="${fid(f)}-l">${esc(flagLabel(f.key))}</b>${FEATURE_INFO[f.key] ? `<span class="hint">${esc(FEATURE_INFO[f.key])}</span>` : ''}${unchecked(f)}</div>
+  const sw = (f) => `<div class="switch-row" data-find="${esc(f.key)}"><div><b id="${fid(f)}-l">${esc(flagLabel(f.key))}</b>${FEATURE_INFO[f.key] ? `<span class="hint">${esc(FEATURE_INFO[f.key])}</span>` : ''}${unchecked(f)}</div>
     <label class="switch" style="margin:0"><input type="checkbox" role="switch" name="${esc(f.key)}" id="${fid(f)}" aria-labelledby="${fid(f)}-l" ${cfg[f.key] === 'on' ? 'checked' : ''}><span></span></label></div>`;
-  $('#main').innerHTML = `<div class="bar"><div><h1>App settings</h1><div class="sub">Branding and which features the app shows.</div></div></div>
+  $('#main').innerHTML = `<div class="bar"><div><h1>App settings</h1><div class="sub">Branding and which features the app shows.</div></div>${findBox('cfgFind', 'Search settings')}</div>
     <form id="cfg" novalidate>
       <div class="grid2">
         <div>
-          <div class="card section"><h2>Branding</h2>${general.map(plain).join('')}</div>
+          <div class="card section"><h2>Branding</h2>${general.map(found).join('')}</div>
+          ${reviewSw.length ? `<div class="card section"><h2>Waiting for review</h2><p class="hint">review: only a preview server shows it. on: everyone. off: nobody.</p>${reviewSw.map(found).join('')}</div>` : ''}
           <div class="card section"><h2>MVP features</h2><p class="hint">The core of the first release. On by default.</p>${mvp.map(sw).join('') || '<p class="hint">None.</p>'}</div>
           <div class="card section"><h2>Extras</h2><p class="hint">Turned on as each feature is finished. Turning one on shows it in the app's menu on next refresh.</p>${extras.map(sw).join('') || '<p class="hint">None.</p>'}</div>
-          ${askLimits.length ? `<div class="card section"><h2>Ask Sangat Saathi limits</h2><p class="hint">Whole numbers. 0 means nobody can ask. Usage counts and a Preview are on the Ask Sangat Saathi page.</p>${askLimits.map(plain).join('')}</div>` : ''}
+          ${askLimits.length ? `<div class="card section"><h2>Ask Sangat Saathi limits</h2><p class="hint">Whole numbers. 0 means nobody can ask. Usage counts and a Preview are on the Ask Sangat Saathi page.</p>${askLimits.map(found).join('')}</div>` : ''}
         </div>
         <div class="card preview" aria-label="Live preview">
           <h2>Live preview</h2>
@@ -2713,6 +2730,7 @@ async function showSettings() {
       </div>
       <div class="savebar" id="savebar"><span><b>Unsaved changes</b> <span class="err" id="cfgErr" role="alert"></span></span><span style="display:flex;gap:8px"><button type="button" id="resetCfg">Undo</button><button type="button" class="primary" id="saveCfg">Save settings</button></span></div>
     </form>`;
+  wireFind('cfgFind', '#cfg [data-find]');
   const form = $('#cfg');
   const read = () => Object.fromEntries(fields.map((f) => [f.key, isSwitch(f) ? (form.elements[f.key].checked ? 'on' : 'off') : form.elements[f.key].value]));
   const initial = JSON.stringify(read());
