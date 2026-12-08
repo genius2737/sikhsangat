@@ -65,7 +65,8 @@ test('wiring: Reader and Pill use the helpers, Gurbani text untouched', () => {
 });
 test('pothi shabad About label uses the darker icon text colour (job 27)', () => {
   const s = readFileSync(new URL('../app/pothi/shabad.tsx', import.meta.url), 'utf8');
-  assert.match(s, /useIconText\(\)/);
+  // from the pothi's own theme, so night reading with a light app stays readable
+  assert.match(s, /iconText = iconTextColor\(useA11yPass\(\), t\.icon\)/);
   assert.match(s, /color: iconText \}\]\}>\{S\.about\}/);
   // t.icon stays for real icons and spinners only, never as Text colour
   assert.equal((s.match(/<Text[^\n]*color: t\.icon/g) || []).length, 0);
