@@ -8,7 +8,7 @@ export const REVIEW = { pa: 'needs-review', hi: 'needs-review' } as const;
 type Strings = {
   title: string; intro: string; notOn: string; credit: string; creditNote: string;
   language: string; search: string; searchHelp: string; searchShort: string; searching: string; noHits: string; results: (n: number) => string;
-  more: string; retry: string; all: string; keertanSearch: string;
+  more: string; retry: string; all: string; keertanSearch: string; filterList: string; filterNone: string;
   sggs: string; sggsDetail: string; dasam: string; dasamDetail: string; chandi: string; chandiDetail: string; banis: string; banisDetail: (n: number) => string;
   bhaiGurdas: string; bhaiGurdasSingh: string; bhaiGurdasDetail: string; bhaiGurdasSinghDetail: string; nandLal: string; keertan: string; rehit: string; rehitDetail: string; maryadas: string;
   vaarN: (n: number) => string; opening: string; pageN: (n: number) => string; sectionN: (n: number) => string; goPage: string; pagePlaceholder: (a: number, b: number) => string; badPage: (a: number, b: number) => string;
@@ -28,6 +28,7 @@ export const S: Record<Lang, Strings> = {
     credit: 'Text courtesy of BaniDB (banidb.com).',
     creditNote: 'All texts here come from BaniDB, read live and kept on this phone only for offline reading.',
     language: 'Language',
+    filterList: 'Search this list', filterNone: 'Nothing matches.',
     search: 'Search by first letters',
     searchHelp: 'Type the first letter of each word of a line, in Gurmukhi (ਸਨਕਪ) or with a GurbaniAkhar keyboard (snkp).',
     searchShort: 'Type at least 2 letters.',
@@ -69,6 +70,7 @@ export const S: Record<Lang, Strings> = {
     credit: 'ਲਿਖਤ BaniDB (banidb.com) ਦੇ ਸਹਿਯੋਗ ਨਾਲ।',
     creditNote: 'ਇੱਥੇ ਸਾਰੀਆਂ ਲਿਖਤਾਂ BaniDB ਤੋਂ ਆਉਂਦੀਆਂ ਹਨ, ਅਤੇ ਬਿਨਾਂ ਇੰਟਰਨੈੱਟ ਪੜ੍ਹਨ ਲਈ ਸਿਰਫ਼ ਇਸ ਫ਼ੋਨ ਤੇ ਰੱਖੀਆਂ ਜਾਂਦੀਆਂ ਹਨ।',
     language: 'ਭਾਸ਼ਾ',
+    filterList: 'ਇਸ ਸੂਚੀ ਵਿੱਚ ਖੋਜੋ', filterNone: 'ਕੁਝ ਨਹੀਂ ਮਿਲਿਆ।',
     search: 'ਪਹਿਲੇ ਅੱਖਰਾਂ ਨਾਲ ਖੋਜੋ',
     searchHelp: 'ਪੰਕਤੀ ਦੇ ਹਰ ਸ਼ਬਦ ਦਾ ਪਹਿਲਾ ਅੱਖਰ ਲਿਖੋ, ਗੁਰਮੁਖੀ ਵਿੱਚ (ਸਨਕਪ) ਜਾਂ GurbaniAkhar ਕੀਬੋਰਡ ਨਾਲ (snkp)।',
     searchShort: 'ਘੱਟੋ-ਘੱਟ 2 ਅੱਖਰ ਲਿਖੋ।',
@@ -109,6 +111,7 @@ export const S: Record<Lang, Strings> = {
     credit: 'पाठ BaniDB (banidb.com) के सौजन्य से।',
     creditNote: 'यहाँ सभी पाठ BaniDB से आते हैं, और बिना इंटरनेट पढ़ने के लिए सिर्फ़ इसी फ़ोन पर रखे जाते हैं।',
     language: 'भाषा',
+    filterList: 'इस सूची में खोजें', filterNone: 'कुछ नहीं मिला।',
     search: 'पहले अक्षरों से खोजें',
     searchHelp: 'पंक्ति के हर शब्द का पहला अक्षर लिखें, गुरमुखी में (ਸਨਕਪ) या GurbaniAkhar कीबोर्ड से (snkp)।',
     searchShort: 'कम से कम 2 अक्षर लिखें।',
