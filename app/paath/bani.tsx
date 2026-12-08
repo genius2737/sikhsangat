@@ -18,6 +18,8 @@ export default function BaniFolderScreen() {
   const { lang, setLang } = usePaathPrefs();
   const name = NITNEM.find((b) => b.id === baniId)?.title ?? baniName(baniId);
   if (!enabled || !on('bani_folders')) return <Screen><Stack.Screen options={{ title: 'Bani folder' }} /><Card><P>Bani folders are not switched on.</P></Card></Screen>;
+  // An address without a bani (a cut-off link) said "Bani NaN".
+  if (!(baniId > 0)) return <Screen><Stack.Screen options={{ title: 'Bani folder' }} /><Card><P>Choose a bani from Paath audio.</P><View style={{ marginTop: 10 }}><Pill label="Paath audio" icon="list-outline" onPress={() => router.replace('/paath')} /></View></Card></Screen>;
   const folder = folderFor(items, baniId);
   return (
     <Screen>
