@@ -33,6 +33,8 @@ export default function Affirmations() {
         {!ready ? <FirstNote /> : null}
 
         <SectionTitle title={S.themes} />
+        {/* The themes are greyed until the note is read: say why. */}
+        {!ready ? <P muted>{S.startAfterNote}</P> : null}
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 12 }}>
           {THEMES.map((th) => (
             <View key={th} style={{ width: '48%', borderRadius: 20, borderWidth: 1, borderColor: t.line, backgroundColor: t.card, overflow: 'hidden' }}>

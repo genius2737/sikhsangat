@@ -75,7 +75,7 @@ export default function Play() {
       <StatusBar style={prefs.dark || prefs.scheme === 'navy' ? 'light' : 'dark'} />
       {p.playing && prefs.keepAwake ? <Awake /> : null}
       <ScrollView style={{ flex: 1, backgroundColor: ink.bg }} contentContainerStyle={{ padding: 20, paddingBottom: insets.bottom + 40 }}>
-        {!prefs.noteSeen ? <FirstNote /> : null}
+        {!prefs.noteSeen ? <><FirstNote /><Text style={[type.small, { color: ink.fg, textAlign: 'center', marginTop: 8 }]}>{S.startAfterNote}</Text></> : null}
         {needFlashNote ? <FlashNote /> : null}
         {p.volumes.mode === 'silent' ? <Text style={[type.small, { color: ink.sub, textAlign: 'center', marginBottom: 8 }]}>{MODE_TEXT.silent.label}. {S.silentLabel}</Text> : null}
 
