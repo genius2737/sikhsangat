@@ -81,7 +81,7 @@
     "test:kirtan-library": "node backend/kirtanlibrary.test.js && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/kirtanlibrary/logic.test.mjs",
     "test:listen-kirtan-library": "node backend/listenkirtan.test.js",
     "test:artists": "node backend/artists.test.js && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/library/artists.test.mjs",
-    "test:kirtan-sync": "node backend/kirtan-sync.test.js && node scripts/kirtan-sync/kirtan-sync.test.cjs && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/library/kirtansync.test.mjs",
+    "test:kirtan-sync": "node backend/kirtan-sync.test.js && node scripts/kirtan-sync/kirtan-sync.test.cjs && node --test scripts/kirtan-sync/grade-report.test.cjs &&node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/library/kirtansync.test.mjs",
     "test:sources": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/sources/logic.test.mjs",
     "test:official-links": "node backend/officiallinks.test.js && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/officiallinks/logic.test.mjs",
     "test:smoke": "node scripts/smoke-web.mjs",
