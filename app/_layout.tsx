@@ -28,6 +28,10 @@ installCsp();
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
+// A screen opened by its own address (a link, a reload on the website, a tapped reminder) still has Home under it, so
+// the top bar shows Back and every Back button has somewhere to go.
+export const unstable_settings = { initialRouteName: '(tabs)' };
+
 // The main screens (each feature's first screen) get the search button in their top bar.
 const SEARCH_ON_SCREENS = new Set([
   'sggs', 'hukamnama', 'sakhis', 'gurus', 'calendar', 'names', 'gurdwaras', 'learn/letters', 'favorites', 'radio', 'amritvela',
@@ -73,7 +77,7 @@ function Shell() {
           ...(SEARCH_ON_SCREENS.has(route.name) ? { headerRight: () => <SearchButton /> } : {}),
         })}
       >
-        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+        <Stack.Screen name="(tabs)" options={{ title: 'Home', headerShown: false }} />
         <Stack.Screen name="search" options={{ title: 'Search' }} />
         <Stack.Screen name="settings" options={{ title: 'Settings' }} />
         <Stack.Screen name="account" options={{ title: 'My progress online' }} />
