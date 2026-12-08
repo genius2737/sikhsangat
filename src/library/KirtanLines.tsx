@@ -14,9 +14,9 @@ import { NOT_VERIFIED_LABEL } from './karaokeLabel';
 import { usePlaybackTime } from './SyncedText';
 import { KIRTAN_SIZES, NEXT_SCALE, kirtanAt, kirtanWord, lineText, stepSize } from './kirtansync';
 import { TIER_NOTE } from './wordsync';
-import { setKirtanPrefs, setRowPrefs, setTextPrefs, useKirtanPrefs, useRowPrefs, useTextPrefs } from './kirtanPrefs';
+import { setKirtanPrefs, setRowPrefs, setTextPrefs, useKirtanPrefs, useMeaningPrefs, useRowPrefs, useTextPrefs } from './kirtanPrefs';
 import { LineRows, RowToggles } from './ThreeLanguageRows';
-import { buildRows, rowsCredit, TOGGLE_KEYS } from './rowsLogic';
+import { buildRows, rowsCredit, rowsWanted } from './rowsLogic';
 import { useKirtanAids } from './hooks';
 import KirtanPractice from './KirtanPractice';
 import KirtanSing from './KirtanSing';
@@ -42,7 +42,8 @@ export default function KirtanLines() {
   // Karaoke in three languages (feat_karaoke_scripts): one switch per extra row, Gurmukhi plus English meaning by default.
   const three = on('karaoke_scripts');
   const rp = useRowPrefs();
-  const needAids = three ? TOGGLE_KEYS.some((k) => rp[k]) : tp.meanings.length > 0 || tp.scripts.some((x) => x !== 'gurmukhi');
+  const mp = useMeaningPrefs(on('meanings_punjabi')); // Punjabi, Hindi, English first (feat_meanings_punjabi)
+  const needAids = three ? rowsWanted(rp, mp) : tp.meanings.length > 0 || tp.scripts.some((x) => x !== 'gurmukhi');
   const aids = useKirtanAids(tm, prefs.show && needAids);
   const now = usePlaybackTime(currentTime, phase === 'playing');
   const focused = useIsFocused();
@@ -59,9 +60,9 @@ export default function KirtanLines() {
   const nextRows = next ? rowsFor(next, aids.aids.get(nextId), tp.scripts, []) : null;
   // The next line in the first chosen script that has text (Gurmukhi is always there).
   const nextLine = nextRows ? (nextRows.rows[0] ?? { kind: 'script', key: 'gurmukhi', text: next }) : null;
-  const credit = three ? rowsCredit(aids.used, rp) : aidsCredit(aids.used, tp);
+  const credit = three ? rowsCredit(aids.used, rp, mp) : aidsCredit(aids.used, tp);
   // While BaniDB's answer is still coming, only the rows that exist are drawn, so nothing says "not available" too early.
-  const rows3 = three && cur ? buildRows(cur, aids.aids.get(curId), rp).filter((r) => !r.missing || aids.state === 'ready') : null;
+  const rows3 = three && cur ? buildRows(cur, aids.aids.get(curId), rp, mp).filter((r) => !r.missing || aids.state === 'ready') : null;
   const fontOf = (key: string) => (key === 'gurmukhi' || key === 'pa' ? fonts.gurmukhi : key === 'devanagari' || key === 'hi' ? fonts.devanagari : fonts.medium);
   const size = prefs.size, nextSize = Math.round(size * NEXT_SCALE);
   const smallest = size === KIRTAN_SIZES[0], largest = size === KIRTAN_SIZES[KIRTAN_SIZES.length - 1];
@@ -108,7 +109,7 @@ export default function KirtanLines() {
           {three ? (
             <>
               <Text style={[type.small, { color: t.onNavySub, marginBottom: 6 }]}>Rows under each Gurmukhi line (each on or off)</Text>
-              <RowToggles prefs={rp} onChange={setRowPrefs} />
+              <RowToggles prefs={rp} onChange={setRowPrefs} meanings={mp} />
             </>
           ) : (
             <>
