@@ -2,7 +2,8 @@
 // text size, night mode, screen kept on, copy and share as text, and the kirtan bar. With ?list=<id> it can open the
 // next Shabad in that list.
 import React, { memo, useCallback, useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Modal, Pressable, ScrollView, Share, Text, View, type LayoutChangeEvent } from 'react-native';
+import { ActivityIndicator, Modal, Pressable, ScrollView, Text, View, type LayoutChangeEvent } from 'react-native';
+import { shareWords } from '@/share';
 import { KeyboardArea, TextBox } from '@/keyboard/Keyboard';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
@@ -127,7 +128,7 @@ function Reading({ id, listId }: { id: number; listId: string }) {
   const openIn = (to: number, inListId = listId) => router.replace({ pathname: '/pothi/shabad', params: inListId ? { id: String(to), list: inListId } : { id: String(to) } });
 
   const copy = async () => { if (!shabad) return; try { await Clipboard.setStringAsync(shareText(shabad, p)); say(S.copied); } catch {} };
-  const share = () => { if (shabad) Share.share({ message: shareText(shabad, p) }).catch(() => {}); };
+  const share = () => { if (shabad) shareWords({ message: shareText(shabad, p) }); };
 
   return (
     <View style={{ flex: 1, backgroundColor: t.reader }}>

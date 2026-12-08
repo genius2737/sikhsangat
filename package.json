@@ -58,6 +58,7 @@
     "test:player": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/listen/player.test.mjs",
     "test:nitnem": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/data/nitnem.test.mjs",
     "test:share": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/links/share.test.mjs",
+    "test:share-words": "node scripts/links/share-words.test.mjs",
     "test:audio-route": "node backend/audioroute.test.js",
     "test:settings": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/settings.test.mjs",
     "test:store-migrate": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/storeMigrate.test.mjs",

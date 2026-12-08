@@ -1,5 +1,6 @@
 import React, { useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, Pressable, RefreshControl, ScrollView, Share, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, RefreshControl, ScrollView, Text, View } from 'react-native';
+import { shareWords } from '@/share';
 import { TextBox } from '@/keyboard/Keyboard';
 import { Ionicons } from '@expo/vector-icons';
 import { Stack } from 'expo-router';
@@ -35,7 +36,7 @@ export default function Names() {
   useLightStatusBar();
 
   const pull = async () => { setRefreshing(true); try { await refresh(); } finally { setRefreshing(false); } };
-  const shareList = () => { Share.share({ title: 'Baby name shortlist', message: shareShortlistText(mine) }).catch(() => {}); };
+  const shareList = () => { shareWords({ title: 'Baby name shortlist', message: shareShortlistText(mine) }); };
   const clearAll = () => { setQuery(''); setGender('all'); setLetter(''); };
   // Load the next page when the end of the list comes near.
   const nearEnd = (e: { nativeEvent: { layoutMeasurement: { height: number }; contentOffset: { y: number }; contentSize: { height: number } } }) => {
