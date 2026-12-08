@@ -576,6 +576,8 @@
         'A line with no Punjabi meaning in BaniDB has no Punjabi row', 'Off: rows and switches as before'] },
     { flag: 'feat_share_card', open: 'sggs', note: 'No API: the picture is made on the phone. Long press a verse, or use the button on Learn Gurmukhi / Punjabi, Alphabet and sounds.',
       works: ['Long press a verse: Copy or Share picture', 'Alphabet and sounds progress card has Share picture', 'Switch off: a long press only copies and there is no button'] },
+    { flag: 'feat_list_search', open: 'sehaj-paath', note: 'No API of its own: the screens search the list they already have.',
+      works: ['Sehaj Paath: type an Ang number to see its recording', 'Amrit Keertan, Karaoke and News have a search box', 'Switch off: no search box'] },
     { flag: 'feat_reduced_motion', open: 'pothi', note: 'No API: acts only when the switch is on and the phone or browser also asks for reduced motion.',
       works: ['Screen changes and pop-ups appear without sliding', 'The reader, the Library lines and the Pothi shabad scroll without easing', 'Switch off, or no system setting: motion as before'] },
     // Today's Hukamnama: 404 while off. The archive answers once the first day is saved (06:00 IST, or Refetch here).

@@ -11,6 +11,8 @@ import { API_URL, useContent } from '@/content';
 import { DEFAULT_PREFS, PREFS_KEY, TEXT as T, cleanPrefs, hasGurmukhi, parseNews, timeAgo, toggle, visibleItems, type Item, type News, type Prefs } from '@/news/logic';
 import { canGetAlerts, turnOffAlerts, turnOnAlerts } from '@/news/push';
 import { openLink } from '@/links/open';
+import { SearchBox } from '@/library/components';
+import { LIST_SEARCH_FLAG, listMatches } from '@/search/listFilter';
 
 async function load(): Promise<News | null> {
   const ctl = new AbortController(); const timer = setTimeout(() => ctl.abort(), 15000);
@@ -31,6 +33,7 @@ export default function NewsScreen() {
   const [alertNote, setAlertNote] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [linkError, setLinkError] = useState(false);
+  const [q, setQ] = useState('');
   const enabled = on('news') && !!API_URL;
 
   const refresh = useCallback(async () => {
@@ -71,7 +74,9 @@ export default function NewsScreen() {
     } finally { setBusy(false); }
   };
 
-  const items = news ? visibleItems(news.items, prefs, topic) : [];
+  const search = on(LIST_SEARCH_FLAG);
+  const visible = news ? visibleItems(news.items, prefs, topic) : [];
+  const items = search ? visible.filter((i) => listMatches(q, i.title, i.snippet, i.sourceName)) : visible;
   const topics = news ? news.topics.filter((x) => !prefs.hiddenTopics.includes(x.id)) : [];
   const alertsPossible = !!news && on('news_alerts') && canGetAlerts(news.alerts);
 
@@ -138,7 +143,8 @@ export default function NewsScreen() {
       {news ? (
         <>
           <SectionTitle title={news.fetchedAt ? T.updated(timeAgo(news.fetchedAt, Date.now())) : T.title} action={state === 'loading' ? undefined : T.refresh} onAction={refresh} />
-          {items.length === 0 ? <Card><P>{T.empty}</P></Card> : (
+          {search ? <SearchBox value={q} onChange={setQ} placeholder="Search headlines" /> : null}
+          {items.length === 0 ? <Card><P>{search && q.trim() && visible.length ? 'Nothing matches.' : T.empty}</P></Card> : (
             <ListGroup>
               {items.map((i) => {
                 const g = hasGurmukhi(i.title);
