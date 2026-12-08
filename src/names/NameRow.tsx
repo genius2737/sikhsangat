@@ -4,6 +4,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { GText, MIN_TOUCH, radius, type, useTheme } from '@/ui';
 import { useApp } from '@/store';
 import { type BabyName, favKey, genderLabel } from './logic';
+import { pressedState } from '@/a11y';
 
 // A card holding a group of name rows (one A to Z section, or the shortlist).
 export function NameGroup({ children }: { children: React.ReactNode }) {
@@ -43,7 +44,7 @@ export function NameRow({ n, onOpen }: { n: BabyName; onOpen: () => void }) {
       <Pressable
         onPress={() => toggleFav(favKey(n.id))}
         accessibilityRole="button"
-        accessibilityState={{ selected: saved }}
+        accessibilityState={{ selected: saved }} {...pressedState(saved)}
         accessibilityLabel={saved ? `Remove ${n.name} from shortlist` : `Add ${n.name} to shortlist`}
         style={({ pressed }) => [{ width: MIN_TOUCH + 8, minHeight: MIN_TOUCH + 20, alignItems: 'center', justifyContent: 'center' }, pressed && { opacity: 0.6 }]}
       >

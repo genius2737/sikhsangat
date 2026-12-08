@@ -18,6 +18,7 @@ import { setPrefs, useAffirmations } from '@/affirmations/storage';
 import { useAffirmationPlayer, type Player } from '@/affirmations/player';
 import { AffOff, FirstNote, FlashNote } from '@/affirmations/components';
 import { MODE_TEXT, S, THEME_TEXT, VOICE_TEXT } from '@/affirmations/strings';
+import { pressedState } from '@/a11y';
 
 function Awake() { useKeepAwake('affirmations'); return null; }
 type Ink = ReturnType<typeof colours>;
@@ -34,7 +35,7 @@ function Ctl({ icon, label, onPress, ink, big, disabled }: { icon: keyof typeof 
 
 function Chip({ label, active, onPress, ink, a11y }: { label: string; active?: boolean; onPress: () => void; ink: Ink; a11y?: string }) {
   return (
-    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={a11y ?? label} accessibilityState={{ selected: !!active }}
+    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={a11y ?? label} accessibilityState={{ selected: !!active }} {...pressedState(active)}
       style={({ pressed }) => ({ minHeight: MIN_TOUCH, minWidth: MIN_TOUCH, paddingHorizontal: 14, borderRadius: 999, borderWidth: 1, borderColor: active ? ink.fg : ink.sub, backgroundColor: active ? ink.fg : 'transparent', alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.7 : 1 })}>
       <Text style={[type.label, { color: active ? ink.bg : ink.fg }]}>{label}</Text>
     </Pressable>

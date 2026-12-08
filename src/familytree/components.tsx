@@ -111,7 +111,7 @@ export function Choice<V extends string>({ label, value, options, onChange }: { 
               key={o.value}
               onPress={() => onChange(o.value)}
               accessibilityRole="radio"
-              accessibilityState={{ checked: on }}
+              accessibilityState={{ checked: on }} aria-checked={on}
               style={({ pressed }) => ({
                 minHeight: Math.max(MIN_TOUCH, look.fs(44)), paddingHorizontal: 18, borderRadius: radius.pill, borderWidth: on ? 2 : look.border,
                 borderColor: on ? t.primary : look.line, backgroundColor: on ? t.primary : t.card, alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.85 : 1,
@@ -133,7 +133,7 @@ export function SwitchRow({ label, detail, value, onChange }: { label: string; d
     <Pressable
       onPress={() => onChange(!value)}
       accessibilityRole="switch"
-      accessibilityState={{ checked: value }}
+      accessibilityState={{ checked: value }} aria-checked={value}
       accessibilityLabel={label}
       style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 56, paddingVertical: 8, opacity: pressed ? 0.85 : 1 })}
     >
@@ -225,7 +225,7 @@ export const PersonCard = memo(function PersonCard({ p, rel, zoom, look, spouse,
         <Pressable
           onPress={() => onToggle(p.id)}
           accessibilityRole="button"
-          accessibilityState={{ expanded: folded === undefined }}
+          accessibilityState={{ expanded: folded === undefined }} aria-expanded={folded === undefined}
           accessibilityLabel={folded !== undefined ? S.branchFolded(name, folded) : S.branchOpen(name)}
           hitSlop={4}
           style={({ pressed }) => ({ minHeight: MIN_TOUCH, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 4, opacity: pressed ? 0.7 : 1 })}

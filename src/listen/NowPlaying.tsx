@@ -18,6 +18,7 @@ import KirtanLines from '@/library/KirtanLines';
 import OpenKaraoke from '@/library/OpenKaraoke';
 import { PLAY_TEXT, SLEEP_MINUTES, formatRemaining, friendlyError, isRecording, phaseLabel, subtitle } from './logic';
 import { openLink } from '@/links/open';
+import { pressedState } from '@/a11y';
 
 
 export default function NowPlaying() {
@@ -103,7 +104,7 @@ export default function NowPlaying() {
       <Text style={[type.title, { color: t.onNavy }]} numberOfLines={2}>{item.title}</Text>
       {ragi.supported ? (
         // The ragi's name opens the searchable list of every ragi in this collection.
-        <Pressable onPress={() => setPicking(!picking)} accessibilityRole="button" accessibilityState={{ expanded: picking }}
+        <Pressable onPress={() => setPicking(!picking)} accessibilityRole="button" accessibilityState={{ expanded: picking }} aria-expanded={picking}
           accessibilityLabel={`${subtitle(item)}. ${picking ? `Hide the ${ragi.word.one} list` : `Choose another ${ragi.word.one} from the list of ${ragi.list.length}`}`}
           style={({ pressed }) => ({ minHeight: MIN_TOUCH, flexDirection: 'row', alignItems: 'center', gap: 6, opacity: pressed ? 0.7 : 1 })}>
           <Text style={[type.small, { color: t.onNavy, textDecorationLine: 'underline', flexShrink: 1 }]} numberOfLines={1}>{subtitle(item)}</Text>
@@ -240,7 +241,7 @@ function RagiPicker({ nav, onDone }: { nav: RagiNav; onDone: () => void }) {
             return (
               <Pressable key={r.id} onPress={() => { if (!cur) nav.choose(r); onDone(); }} disabled={nav.busy} accessibilityRole="button" accessibilityState={{ selected: cur }}
                 accessibilityLabel={`${cur ? 'Playing now: ' : 'Play '}${r.name}, ${r.count} recording${r.count === 1 ? '' : 's'}`}
-                style={({ pressed }) => [{ minHeight: MIN_TOUCH, flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 6, borderBottomWidth: 1, borderBottomColor: 'rgba(255,255,255,0.08)' }, pressed && { opacity: 0.8 }]}>
+                style={({ pressed }) => [{ minHeight: MIN_TOUCH, flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 6, borderBottomWidth: 1, borderBottomColor: 'rgba(255,255,255,0.08)' }, pressed && { opacity: 0.8 }]} {...pressedState(cur)}>
                 <Text style={[type.body, { color: cur ? t.accent : t.onNavy, flex: 1 }]} numberOfLines={2}>{r.name}</Text>
                 <Text style={[type.small, { color: t.onNavySub }]}>{r.count}</Text>
               </Pressable>
@@ -267,7 +268,7 @@ const QueueList = React.memo(function QueueList({ queue, currentKey, onPick }: {
         const i = from + j;
         const cur = q.key === currentKey;
         return (
-          <Pressable key={q.key} onPress={() => onPick(q.key)} accessibilityRole="button" accessibilityState={{ selected: cur }}
+          <Pressable key={q.key} onPress={() => onPick(q.key)} accessibilityRole="button" accessibilityState={{ selected: cur }} {...pressedState(cur)}
             accessibilityLabel={`${cur ? 'Playing now: ' : 'Play '}${q.title}${q.artist ? `, ${q.artist}` : ''}`}
             style={({ pressed }) => [{ minHeight: MIN_TOUCH, flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 6, borderBottomWidth: 1, borderBottomColor: 'rgba(255,255,255,0.08)' }, pressed && { opacity: 0.8 }]}>
             <Text style={[type.small, { color: t.onNavySub, width: 32, textAlign: 'right' }]}>{i + 1}</Text>

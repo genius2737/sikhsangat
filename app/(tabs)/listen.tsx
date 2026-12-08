@@ -133,7 +133,7 @@ export default function Listen() {
               onPress={() => choose(s.key)}
               accessibilityRole="tab"
               accessibilityLabel={a11y ? s.label : undefined}
-              accessibilityState={{ selected: sel }}
+              accessibilityState={{ selected: sel }} aria-selected={sel}
               style={{ flex: 1, minHeight: MIN_TOUCH, borderRadius: radius.pill, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, backgroundColor: sel ? t.primary : 'transparent' }}
             >
               <Ionicons name={s.icon} size={16} color={sel ? t.onPrimary : t.icon} {...decorative(a11y)} />

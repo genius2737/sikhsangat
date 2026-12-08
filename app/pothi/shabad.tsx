@@ -21,6 +21,7 @@ import { loadShabad, update, usePothi } from '@/pothi/storage';
 import { KirtanBar, usePlayAlong } from '@/pothi/PlayAlong';
 import { PothiOff, useReadingTheme } from '@/pothi/components';
 import { S } from '@/pothi/strings';
+import { pressedState } from '@/a11y';
 
 const USER_SCROLL_PAUSE_MS = 5000;
 type Box = { y: number; h: number };
@@ -160,7 +161,7 @@ function Reading({ id, listId }: { id: number; listId: string }) {
           contentContainerStyle={{ paddingHorizontal: 22, paddingTop: 16, paddingBottom: 40 }}
         >
           <Text style={[type.small, { color: t.sub }]}>{[shabad.ang ? S.ang(shabad.ang) : '', shabad.raag, shabad.writer].filter(Boolean).join(' · ')}{fromPhone ? ` · ${S.fromPhone}` : ''}</Text>
-          <Pressable onPress={() => setAbout(!about)} accessibilityRole="button" accessibilityState={{ expanded: about }} style={{ minHeight: MIN_TOUCH, justifyContent: 'center' }}>
+          <Pressable onPress={() => setAbout(!about)} accessibilityRole="button" accessibilityState={{ expanded: about }} aria-expanded={about} style={{ minHeight: MIN_TOUCH, justifyContent: 'center' }}>
             <Text style={[type.label, { color: iconText }]}>{S.about} {about ? '▴' : '▾'}</Text>
           </Pressable>
           {about ? (
@@ -232,7 +233,7 @@ const LineRow = memo(function LineRow({ l, i, lit, t, size, larivaar, roman, eng
       onPress={() => onTap(i)}
       onLayout={(e) => onLayoutAt(i, e)}
       accessibilityHint={S.tapLine}
-      accessibilityState={{ selected: lit }}
+      accessibilityState={{ selected: lit }} {...pressedState(lit)}
       style={{ marginBottom: 14, paddingVertical: 6, paddingHorizontal: 8, marginHorizontal: -8, borderRadius: 12, backgroundColor: lit ? t.sand : 'transparent', borderLeftWidth: 4, borderLeftColor: lit ? t.accent : 'transparent' }}
     >
       <Text style={{ color: t.ink, fontFamily: fonts.gurmukhiBold, fontSize: size, lineHeight: Math.round(size * 1.7) }}>{larivaar ? l.larivaar : l.gurmukhi}</Text>
@@ -249,7 +250,7 @@ function Chip({ t, label, a11y, active, icon, onPress }: { t: Palette; label: st
       onPress={onPress}
       accessibilityRole="button"
       accessibilityLabel={a11y ?? label}
-      accessibilityState={{ selected: !!active }}
+      accessibilityState={{ selected: !!active }} {...pressedState(active)}
       style={({ pressed }) => ({ minHeight: MIN_TOUCH, paddingHorizontal: 14, borderRadius: 999, flexDirection: 'row', gap: 6, alignItems: 'center', backgroundColor: active ? t.navy : t.card, borderWidth: 1, borderColor: active ? t.navy : t.line, opacity: pressed ? 0.85 : 1 })}
     >
       {icon ? <Ionicons name={icon} size={16} color={active ? t.onNavy : t.icon} /> : null}
@@ -265,7 +266,7 @@ function BarButton({ t, icon, label, a11y, active, disabled, onPress }: { t: Pal
       disabled={disabled}
       accessibilityRole="button"
       accessibilityLabel={a11y ?? label}
-      accessibilityState={{ selected: !!active, disabled: !!disabled }}
+      accessibilityState={{ selected: !!active, disabled: !!disabled }} {...pressedState(active)}
       style={({ pressed }) => ({ flex: 1, minHeight: 48, borderRadius: 14, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4, gap: 2, backgroundColor: active ? t.accent : t.card, borderWidth: 1, borderColor: active ? t.accent : t.line, opacity: disabled ? 0.4 : pressed ? 0.85 : 1 })}
     >
       <Ionicons name={icon} size={18} color={active ? t.onAccent : t.icon} />
@@ -303,7 +304,7 @@ function ListPicker({ visible, onClose, shabad, t, say }: { visible: boolean; on
             {st.lists.map((l) => {
               const has = inList(st, l.id, r.id);
               return (
-                <Pressable key={l.id} onPress={() => toggle(l.id, l.name)} accessibilityRole="checkbox" accessibilityState={{ checked: has }}
+                <Pressable key={l.id} onPress={() => toggle(l.id, l.name)} accessibilityRole="checkbox" accessibilityState={{ checked: has }} aria-checked={has}
                   style={({ pressed }) => ({ minHeight: 52, flexDirection: 'row', alignItems: 'center', gap: 12, borderBottomWidth: 1, borderBottomColor: t.line, opacity: pressed ? 0.7 : 1 })}>
                   <Ionicons name={has ? 'checkbox' : 'square-outline'} size={24} color={t.icon} />
                   <Text style={[type.bodyStrong, { color: t.ink, flex: 1 }]}>{l.name}</Text>

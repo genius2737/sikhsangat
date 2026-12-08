@@ -30,7 +30,7 @@ export function AgePicker({ value, onPick, x }: { value: AgeGroup | null; onPick
             key={g.id}
             onPress={() => onPick(g.id)}
             accessibilityRole="radio"
-            accessibilityState={{ checked: on }}
+            accessibilityState={{ checked: on }} aria-checked={on}
             accessibilityLabel={`${g.label}, ${g.range}. ${g.blurb}`}
             style={({ pressed }) => ({
               flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: MIN_TOUCH + 20, padding: 14, borderRadius: radius.card,
@@ -57,7 +57,7 @@ export function SwitchRow({ label, detail, value, onChange, x }: { label: string
     <Pressable
       onPress={() => onChange(!value)}
       accessibilityRole="switch"
-      accessibilityState={{ checked: value }}
+      accessibilityState={{ checked: value }} aria-checked={value}
       accessibilityLabel={label}
       style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 56, paddingVertical: 8, opacity: pressed ? 0.85 : 1 })}
     >

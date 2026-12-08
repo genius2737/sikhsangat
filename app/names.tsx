@@ -10,6 +10,7 @@ import { AKHAR, GENDER_FILTERS, type GenderFilter, type BabyName, sections, shar
 import { useNameSearch, useNamesById } from '@/names/hooks';
 import { NameGroup, NameRow } from '@/names/NameRow';
 import { NameDetail } from '@/names/NameDetail';
+import { pressedState } from '@/a11y';
 
 export default function Names() {
   const t = useTheme();
@@ -163,7 +164,7 @@ function LetterChip({ label, gurmukhi, active, onPress, a11y }: { label: string;
   const t = useTheme();
   const fg = active ? t.onPrimary : t.ink;
   return (
-    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={a11y} accessibilityState={{ selected: active }}
+    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={a11y} accessibilityState={{ selected: active }} {...pressedState(active)}
       style={({ pressed }) => [{ minWidth: MIN_TOUCH, height: MIN_TOUCH, paddingHorizontal: 10, alignItems: 'center', justifyContent: 'center', borderRadius: radius.chip, borderWidth: 1,
         backgroundColor: active ? t.primary : t.card, borderColor: active ? t.primary : t.line }, pressed && { opacity: 0.7 }]}>
       {gurmukhi ? <GText size={20} style={{ color: fg, lineHeight: 28 }}>{label}</GText> : <Text style={[type.bodyStrong, { color: fg }]}>{label}</Text>}

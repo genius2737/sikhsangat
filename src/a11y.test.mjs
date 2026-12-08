@@ -1,7 +1,7 @@
 // Tests for the accessibility pass (src/a11y.ts, feat_a11y_pass). Run: npm run test:a11y
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
-import { FOCUS_STYLE_ID, ICON_TEXT_LIGHT, contrastRatio, decorative, iconTextColor, pillLabel, verseRowRole, gurmukhiLang, hitSlopFor, setFocusRing, REDUCED_MOTION_FLAG, REDUCED_MOTION_STYLE_ID, REDUCED_MOTION_CSS, motionOff, scrollAnimated, stackAnimation, modalAnimation, setReducedMotionCss } from './a11y.ts';
+import { readdirSync, readFileSync } from 'node:fs';
+import { FOCUS_STYLE_ID, ICON_TEXT_LIGHT, contrastRatio, decorative, iconTextColor, pillLabel, verseRowRole, gurmukhiLang, hitSlopFor, setFocusRing, REDUCED_MOTION_FLAG, REDUCED_MOTION_STYLE_ID, REDUCED_MOTION_CSS, motionOff, scrollAnimated, stackAnimation, modalAnimation, setReducedMotionCss, pressedState } from './a11y.ts';
 
 let n = 0;
 const test = (name, fn) => { try { fn(); n++; } catch (e) { console.error('FAIL ' + name, e); process.exitCode = 1; } };
@@ -106,5 +106,27 @@ test("reduced motion: wiring in layout, reader, synced text", () => {
   assert.match(rd("./Reader.tsx"), /scrollAnimated[(]still/);
   assert.match(rd("./library/SyncedText.tsx"), /scrollAnimated[(]still/);
   assert.match(rd("../app/pothi/shabad.tsx"), /scrollAnimated[(]still/);
+});
+test('a chosen chip says so on the web; a plain button says nothing', () => {
+  assert.deepEqual(pressedState(true), { 'aria-pressed': true });
+  assert.deepEqual(pressedState(false), { 'aria-pressed': false });
+  assert.deepEqual(pressedState(undefined), {});
+});
+test('every checked, selected or open state has the aria prop the web reads', () => {
+  // Left out on purpose: a lit harmonium key has its own hint; the spoken word in the Voice Tutor is not a control.
+  const skip = ['harmonium/Keyboard.tsx', 'voice/components.tsx'];
+  const missing = [];
+  for (const dir of ['../app/', './']) {
+    for (const f of readdirSync(new URL(dir, import.meta.url), { recursive: true })) {
+      const name = String(f).replace(/\\/g, '/');
+      if (!name.endsWith('.tsx') || skip.includes(name)) continue;
+      const text = readFileSync(new URL(dir + name, import.meta.url), 'utf8');
+      for (const m of text.matchAll(/accessibilityState=\{\{[^{}]*\b(checked|selected|expanded)\b[^{}]*\}\}/g)) {
+        const near = text.slice(Math.max(0, m.index - 300), m.index + 500);
+        if (!/aria-checked|aria-selected|aria-expanded|pressedState\(/.test(near)) missing.push(`${name}: ${m[0]}`);
+      }
+    }
+  }
+  assert.deepEqual(missing, []);
 });
 console.log(`a11y: ${n} passed`);

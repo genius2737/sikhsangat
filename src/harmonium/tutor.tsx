@@ -195,7 +195,7 @@ export function CheckList({ checks, at, onTap, x }: { checks: string[]; at: numb
       {checks.map((c, i) => {
         const done = i < at, glow = i === at;
         return (
-          <Pressable key={i} onPress={() => onTap(i)} accessibilityRole="checkbox" accessibilityState={{ checked: done }} accessibilityLabel={c}
+          <Pressable key={i} onPress={() => onTap(i)} accessibilityRole="checkbox" accessibilityState={{ checked: done }} aria-checked={done} accessibilityLabel={c}
             style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 64, padding: 12, borderRadius: radius.card, borderWidth: glow ? 4 : 1, borderColor: glow ? t.accent : t.line, backgroundColor: done ? t.mint : t.card, opacity: pressed ? 0.85 : 1 })}>
             <Ionicons name={done ? 'checkbox' : 'square-outline'} size={30} color={t.ink} />
             <Text style={[type.body, { flex: 1, color: t.ink, fontSize: big(x, 18), lineHeight: big(x, 25) }]}>{c}</Text>

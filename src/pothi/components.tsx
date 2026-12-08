@@ -79,7 +79,7 @@ export function Tabs<K extends string>({ value, options, onChange }: { value: K;
             key={k}
             onPress={() => onChange(k)}
             accessibilityRole="tab"
-            accessibilityState={{ selected: sel }}
+            accessibilityState={{ selected: sel }} aria-selected={sel}
             style={{ flex: 1, minWidth: 0, minHeight: MIN_TOUCH, paddingHorizontal: 4, borderRadius: 999, alignItems: 'center', justifyContent: 'center', backgroundColor: sel ? t.navy : 'transparent' }}
           >
             <Text style={[type.label, { color: sel ? t.onNavy : t.ink }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.85}>{label}</Text>

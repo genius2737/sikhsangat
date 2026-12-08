@@ -22,6 +22,7 @@ import {
 } from './logic';
 import { useVyakhyaSaved } from './store';
 import { openLink } from '@/links/open';
+import { pressedState } from '@/a11y';
 
 // The items the app may show (server rows, or the bundled seed when offline).
 export function useVyakhyaItems() {
@@ -46,7 +47,7 @@ export function VyakhyaPanel({ topic, ang, baniId, inReader, language }: { topic
                 key={m}
                 onPress={() => setMode(m)}
                 accessibilityRole="radio"
-                accessibilityState={{ selected: sel, checked: sel }}
+                accessibilityState={{ selected: sel, checked: sel }} aria-checked={sel}
                 accessibilityLabel={m === 'vyakhya' ? `${label}. ${TEXT.modeHint}` : label}
                 style={({ pressed }) => ({ flex: 1, minHeight: 52, borderRadius: 16, paddingHorizontal: 12, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, borderWidth: 1, borderColor: sel ? t.primary : t.line, backgroundColor: sel ? t.primary : t.card, opacity: pressed ? 0.85 : 1 })}
               >
@@ -133,7 +134,7 @@ function Body({ topic, ang, baniId, inReader, language }: { topic: Topic; ang?: 
                       key={x.key}
                       onPress={() => setSpeaker(topic.key, x.speaker)}
                       accessibilityRole="button"
-                      accessibilityState={{ selected: sel }}
+                      accessibilityState={{ selected: sel }} {...pressedState(sel)}
                       accessibilityLabel={`Speaker: ${x.speaker}, from ${x.source}`}
                       style={({ pressed }) => ({ minHeight: MIN_TOUCH, paddingHorizontal: 14, borderRadius: 999, justifyContent: 'center', borderWidth: 1, borderColor: sel ? t.accent : t.onNavySub, backgroundColor: sel ? t.accent : 'transparent', opacity: pressed ? 0.85 : 1 })}
                     >
@@ -214,7 +215,7 @@ function NavyPill({ label, active, onPress, a11y }: { label: string; active: boo
     <Pressable
       onPress={onPress}
       accessibilityRole="button"
-      accessibilityState={{ selected: active }}
+      accessibilityState={{ selected: active }} {...pressedState(active)}
       accessibilityLabel={a11y}
       style={({ pressed }) => ({ minHeight: MIN_TOUCH, paddingHorizontal: 14, borderRadius: 999, justifyContent: 'center', borderWidth: 1, borderColor: active ? t.accent : t.onNavySub, backgroundColor: active ? t.accent : 'transparent', opacity: pressed ? 0.85 : 1 })}
     >

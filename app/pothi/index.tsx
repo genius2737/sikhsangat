@@ -139,7 +139,7 @@ export default function Pothi() {
               const sel = r.id === raag;
               return (
                 <View key={r.id} style={{ borderRadius: 16, borderWidth: 1, borderColor: sel ? t.accent : t.line, backgroundColor: t.card, overflow: 'hidden' }}>
-                  <Pressable onPress={() => setRaag(sel ? null : r.id)} accessibilityRole="button" accessibilityState={{ expanded: sel }} accessibilityLabel={`${r.english}, ${S.raagAngs(r.from, r.to)}`}
+                  <Pressable onPress={() => setRaag(sel ? null : r.id)} accessibilityRole="button" accessibilityState={{ expanded: sel }} aria-expanded={sel} accessibilityLabel={`${r.english}, ${S.raagAngs(r.from, r.to)}`}
                     style={({ pressed }) => ({ minHeight: MIN_TOUCH, padding: 14, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', opacity: pressed ? 0.8 : 1 })}>
                     <View>
                       <Text style={[type.bodyStrong, { color: t.ink }]}>{r.english}</Text>
