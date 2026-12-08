@@ -2,10 +2,11 @@
 import React from 'react';
 import { FlatList, Pressable, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { router, Stack, useLocalSearchParams } from 'expo-router';
+import { router, Stack, useLocalSearchParams, useNavigation } from 'expo-router';
 import { MIN_TOUCH, fonts, type, useTheme } from '@/ui';
 import { useAlbums } from '@/library/hooks';
 import { UNKNOWN_ARTIST, UNKNOWN_ARTIST_ID, albumLabel, plural } from '@/library/logic';
+import { ragiAddress, type RagiShown } from '@/listen/ragi';
 import { LibraryHeader, LibraryOff, LoadState, frame, useLibraryOn, useListStyle } from '@/library/components';
 
 export default function Artist() {
@@ -18,6 +19,9 @@ export default function Artist() {
   const rows = albums.data.albums;
   const total = rows.reduce((n, a) => n + a.count, 0);
   const openAll = () => router.push({ pathname: '/library/album', params: { artist: String(artist), name: title, all: '1', heading: String(heading) } });
+  // Another ragi chosen on the player card: this page shows their albums.
+  const navigation = useNavigation();
+  const ragiPage = { artist: String(artist), list: { album: null }, follow: (g: RagiShown) => { if (navigation.isFocused()) router.push(ragiAddress('artist', g)); } };
   if (!enabled) return <FlatList {...list} data={[]} renderItem={null} ListHeaderComponent={<LibraryOff />} />;
   return (
     <>
@@ -44,7 +48,7 @@ export default function Artist() {
           </View>
         )}
         ListHeaderComponent={
-          <LibraryHeader>
+          <LibraryHeader ragiPage={ragiPage}>
             <Text accessibilityRole="header" style={[type.title, { color: t.ink }]}>{title}</Text>
             {albums.data.gurmukhi ? <Text style={{ fontFamily: fonts.gurmukhi, fontSize: 18, lineHeight: 30, color: t.sub }}>{albums.data.gurmukhi}</Text> : null}
             {albums.load === 'ready' ? (

@@ -82,12 +82,13 @@ const LINES = { id: 't0', kind: 'kirtan', grade: 'A', deployable: 'yes', bani_or
 const SHABAD = { verses: [{ verseId: 1, shabadId: 9, verse: { unicode: 'ਕਖ ਗਘ ॥' }, transliteration: { english: 'kakh gagh', hindi: 'कख गघ' }, translation: { en: { bdb: 'test meaning in English' }, pu: { ss: { unicode: 'ਪਰਖ ਅਰਥ' } }, hi: { ss: 'परख अर्थ' } } }] };
 let bani = 0;
 let libOn = false;
+let byRagi = false; // the Kirtan library answers with these two ragis' rows
 let harmOn = false;
 const libTrack = (i, extra = {}) => ({ id: `t${i}`, title: TITLES[i], artist: 'Test Ragi', artistId: 'test-ragi', album: 'A', heading: 'Kirtan and Shabads',
   url: `${MEDIA}/audio/t${i}.wav`, page: '', credit: 'Test credit', license: 'test', ...extra });
 const ALBUM = { version: 'v', total: 2, offset: 0, limit: 50, tracks: [libTrack(0, { karaoke: 'lines' }), libTrack(1)] };
 // A second ragi in the same heading, with one recording, for Next / Previous Ragi and the picker.
-const OTHER = { version: 'v', total: 1, offset: 0, limit: 50, tracks: [{ ...libTrack(0), id: 'o0', title: 'Other One', artist: 'Other Ragi', artistId: 'other-ragi', url: `${MEDIA}/audio/o0.wav` }] };
+const OTHER = { version: 'v', total: 1, offset: 0, limit: 50, tracks: [{ ...libTrack(0), id: 'o0', title: 'Other One', artist: 'Other Ragi', artistId: 'other-ragi', album: 'B', url: `${MEDIA}/audio/o0.wav` }] };
 const RAGIS = [{ id: 'other-ragi', name: 'Other Ragi', count: 1, albums: 1 }, { id: 'test-ragi', name: 'Test Ragi', count: 2, albums: 1 }, { id: 'unknown-artist', name: '', count: 9, albums: 1 }];
 let oneRagi = false;
 
@@ -132,11 +133,20 @@ async function main() {
       }
       if (path === '/api/library/track/t0/lines') return r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(LINES), headers: { 'Access-Control-Allow-Origin': '*' } });
       // The Library album check (last): the Library switched on, one album with a karaoke track and a plain one.
-      if (libOn && path === '/api/content') return r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ config: { feat_library: 'on' } }), headers: { 'Access-Control-Allow-Origin': '*' } });
+      if (libOn && path === '/api/content') return r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ config: { feat_library: 'on', feat_kirtan_library: 'on' } }), headers: { 'Access-Control-Allow-Origin': '*' } });
       // Play harmonium along (C-4): Learn Harmonium switched on.
       if (harmOn && path === '/api/content') return r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ config: { feat_harmonium: 'on' } }), headers: { 'Access-Control-Allow-Origin': '*' } });
       const json = (v) => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(v), headers: { 'Access-Control-Allow-Origin': '*' } });
-      if (libOn && path === '/api/library/tracks') return json(new URL(u).searchParams.get('artist') === 'other-ragi' ? OTHER : ALBUM);
+      if (libOn && path === '/api/library/tracks') {
+        const q = new URL(u).searchParams;
+        const all = q.get('artist') === 'other-ragi' ? OTHER : ALBUM;
+        const tracks = all.tracks.filter((t) => !q.has('album') || t.album === q.get('album'));
+        return json({ ...all, tracks, total: tracks.length });
+      }
+      if (libOn && path === '/api/library/albums') {
+        const other = new URL(u).searchParams.get('artist') === 'other-ragi';
+        return json({ version: 'v', artist: other ? 'Other Ragi' : 'Test Ragi', albums: [other ? { name: 'B', count: 1 } : { name: 'A', count: 2 }] });
+      }
       // Next Ragi: each track's ragi and heading, and every ragi in the heading (two, or one for the "only one" check).
       if (libOn && path.startsWith('/api/library/track/') && !path.endsWith('/lines')) {
         const tid = path.split('/')[4];
@@ -148,7 +158,13 @@ async function main() {
       // (-25: too quiet to reach the target, left alone); the others not measured (404).
       if (path === '/api/loudness/t1') return json({ id: 't1', lufs: -10, peak: 0.5, target: -20 });
       if (path === '/api/loudness/t0') return json({ id: 't0', lufs: -25, peak: -4, target: -20 });
-      if (path === '/api/kirtan-library') return r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(PAGE), headers: { 'Access-Control-Allow-Origin': '*' } });
+      if (path === '/api/kirtan-library') {
+        const ragi = new URL(u).searchParams.get('ragi');
+        if (!byRagi) return json(PAGE);
+        const rows = [...ALBUM.tracks, ...OTHER.tracks].filter((t) => !ragi || t.artist === ragi)
+          .map((t) => ({ ...entry(t.title, 0), id: `library:${t.id}`, trackId: t.id, ragi: t.artist, audio: t.url }));
+        return json({ ...PAGE, ragis: [{ name: 'Other Ragi', count: 1 }, { name: 'Test Ragi', count: 2 }], total: rows.length, items: rows });
+      }
       return r.fulfill({ status: 404, contentType: 'application/json', body: '{}', headers: { 'Access-Control-Allow-Origin': '*' } });
     });
     const page = await context.newPage();
@@ -487,6 +503,73 @@ async function main() {
       await p5.getByRole('button', { name: /^Play Other Ragi/ }).click();
       await has(/Other One/);
       await p5.close();
+    });
+
+    const albumUrl = '/library/album?artist=test-ragi&name=Test%20Ragi&album=A&heading=Kirtan%20and%20Shabads';
+    const shows = (p, name) => p.getByRole('button', { name, exact: true }).first().isVisible();
+    const at = (p, re) => p.waitForURL(re, { timeout: 8000 }).catch(() => { throw new Error(`the page did not follow the ragi: ${p.url()}`); });
+
+    await check('album page: another ragi changes the heading, track list, address and queue together; back and forward work', async () => {
+      const p = await context.newPage();
+      await p.goto(origin + albumUrl, { waitUntil: 'load', timeout: 30000 });
+      await p.getByRole('button', { name: 'Play Track Two', exact: true }).first().click();
+      await p.getByRole('button', { name: /^Next ragi: / }).click();
+      await at(p, /artist=other-ragi/);
+      assert(/all=1/.test(p.url()) && !/album=A/.test(p.url()), `Other Ragi has no album A, want all their recordings: ${p.url()}`);
+      await p.getByRole('button', { name: 'Play Other One', exact: true }).or(p.getByRole('button', { name: 'Pause Other One', exact: true })).first().waitFor({ timeout: 8000 });
+      await p.getByText('Other Ragi - 1 track').waitFor({ timeout: 8000 });
+      assert(!(await shows(p, 'Play Track Two')), "the first ragi's tracks are still listed");
+      await p.goBack();
+      await at(p, /artist=test-ragi/);
+      await p.getByRole('button', { name: 'Play Track Two', exact: true }).first().waitFor({ timeout: 8000 });
+      assert(!(await shows(p, 'Play Other One')), "the second ragi's tracks are listed on the first ragi's page");
+      await p.goForward();
+      await at(p, /artist=other-ragi/);
+      await p.getByText('Other Ragi - 1 track').waitFor({ timeout: 8000 });
+      // The picker, back to the first ragi: Test Ragi has no album named like this "All tracks" page, so all of theirs.
+      await p.getByRole('button', { name: /Choose another ragi/ }).first().click();
+      await p.getByRole('button', { name: /^Play Test Ragi/ }).click();
+      await at(p, /artist=test-ragi/);
+      await p.getByText('Test Ragi - 2 tracks').last().waitFor({ timeout: 8000 });
+      await p.close();
+    });
+
+    await check("album page: an album the ragi does not have shows that ragi's albums", async () => {
+      const p = await context.newPage();
+      await p.goto(origin + '/library/album?artist=other-ragi&name=Other%20Ragi&album=A&heading=Kirtan%20and%20Shabads', { waitUntil: 'load', timeout: 30000 });
+      await at(p, /\/library\/artist\?/);
+      await p.getByRole('button', { name: 'B, 1 track' }).waitFor({ timeout: 8000 });
+      await p.close();
+    });
+
+    await check("artist page: another ragi shows that ragi's albums", async () => {
+      const p = await context.newPage();
+      await p.goto(origin + '/library/artist?artist=test-ragi&name=Test%20Ragi&heading=Kirtan%20and%20Shabads', { waitUntil: 'load', timeout: 30000 });
+      // A fresh load has no player: start a track from the album, then come back by the app's own history.
+      await p.getByRole('button', { name: 'A, 2 tracks' }).click();
+      await p.getByRole('button', { name: 'Play Track Two', exact: true }).first().click();
+      await p.goBack();
+      await p.getByRole('button', { name: /^Next ragi: / }).first().click();
+      await at(p, /\/library\/artist\?.*artist=other-ragi/);
+      await p.getByRole('button', { name: 'B, 1 track' }).waitFor({ timeout: 8000 });
+      await p.close();
+    });
+
+    await check('Listen, Kirtan library by ragi: another ragi changes the filter and its list', async () => {
+      byRagi = true;
+      const p = await context.newPage();
+      await p.goto(origin + '/listen', { waitUntil: 'load', timeout: 30000 });
+      await p.getByRole('tab', { name: /Kirtan/ }).click();
+      await p.getByText('English', { exact: true }).first().click();
+      await p.getByText('By ragi', { exact: false }).first().click();
+      await p.getByRole('button', { name: /^Test Ragi\./ }).click();
+      await p.getByRole('button', { name: 'Play: Track Two', exact: true }).click();
+      await p.getByRole('button', { name: /^Next ragi: / }).click();
+      await p.getByRole('heading', { name: 'Other Ragi' }).waitFor({ timeout: 8000 })
+        .catch(() => { throw new Error('the ragi filter did not follow the player'); });
+      assert(!(await shows(p, 'Play: Track Two')), "the first ragi's tracks are still listed");
+      byRagi = false;
+      await p.close();
     });
 
     await check('only one ragi in the heading: the ragi buttons are off and say why', async () => {

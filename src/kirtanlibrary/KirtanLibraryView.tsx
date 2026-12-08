@@ -24,7 +24,7 @@ type Mode = 'raga' | 'ragi' | 'source' | 'all';
 // Two places show it, from the same data (GET /api/kirtan-library): More > Kirtan library (app/kirtan-library.tsx,
 // Portals at the top) and the Kirtan tab of Listen (app/(tabs)/listen.tsx, `embedded`: the tracks first, the Portals
 // as a short section at the bottom). The caller checks on('kirtan_library') and wraps it in its own Screen.
-export function KirtanLibraryView({ embedded = false, langState }: { embedded?: boolean; langState?: [Lang, (l: Lang) => void] }) {
+export function KirtanLibraryView({ embedded = false, langState, playerRagi }: { embedded?: boolean; langState?: [Lang, (l: Lang) => void]; playerRagi?: { name: string } | null }) {
   const th = useTheme();
   const { on } = useContent();
   const { item: current, play, playList, toggle } = useListen();
@@ -38,14 +38,16 @@ export function KirtanLibraryView({ embedded = false, langState }: { embedded?: 
   const [q, setQ] = useState('');
   const [karaoke, setKaraoke] = useState(false);
   const [failed, setFailed] = useState('');
-  const { page, items, state, loadMore, loadingMore, hasMore } = useKirtanLibrary({ raga, ragi, source, q, karaoke });
+  const { page, fresh, items, state, loadMore, loadingMore, hasMore } = useKirtanLibrary({ raga, ragi, source, q, karaoke });
+  // Another ragi chosen on the player card while one ragi's recordings are listed: list the new one's.
+  React.useEffect(() => { if (playerRagi) setRagi((cur) => (cur ? playerRagi.name : cur)); }, [playerRagi]);
   const groups = useMemo(() => ragaGroups(page, lang), [page, lang]);
   // The Portals arrive with the unfiltered first page; keep the last ones seen while a filter is on.
   const [portals, setPortals] = useState<KirtanEntry[]>([]);
   React.useEffect(() => { if (page && page.portals.length) setPortals(page.portals); }, [page]);
   const picked = !!(raga || ragi || source || q.trim() || karaoke || mode === 'all');
   // The Listen tab shows the first ten recordings (Portals left out: they have their own section) before the browse.
-  const first = useMemo(() => (embedded && page ? page.items.filter((e) => e.from === 'library').slice(0, 10) : []), [embedded, page]);
+  const first = useMemo(() => (embedded && fresh && page ? page.items.filter((e) => e.from === 'library').slice(0, 10) : []), [embedded, fresh, page]);
 
   // The queue for a tap: every playable recording of the list loaded on this screen (the list the row is in), so the
   // player plays on to another Shabad when one ends (shuffle by default for kirtan, src/listen/queue.ts).
@@ -202,12 +204,12 @@ export function KirtanLibraryView({ embedded = false, langState }: { embedded?: 
             <Text accessibilityRole="header" style={[type.heading, { color: th.ink, flex: 1 }, lang === 'pa' ? { fontFamily: fonts.gurmukhi } : null]}>{pickedTitle}</Text>
           </View>
           {pickedRaga ? <Text style={[type.small, { color: th.sub, marginTop: 4 }]}>{angRange(pickedRaga, lang)}</Text> : null}
-          {page ? <Text style={[type.label, { color: th.sub, marginVertical: 8 }]}>{`${page.total.toLocaleString()} ${L.recordings}`}</Text> : null}
+          {fresh && page ? <Text style={[type.label, { color: th.sub, marginVertical: 8 }]}>{`${page.total.toLocaleString()} ${L.recordings}`}</Text> : null}
           {items.length ? <ListGroup>{items.map(entry)}</ListGroup> : state === 'ready' ? <Card><P muted>{L.noResults}</P></Card> : null}
           {hasMore ? <Button title={loadingMore ? L.loading : L.more} tone="ghost" onPress={loadMore} disabled={loadingMore} style={{ marginTop: 12 }} /> : null}
         </View>
       ) : null}
-      {state === 'loading' && !page ? <Card style={{ marginTop: 12 }}><P muted>{L.loading}</P></Card> : null}
+      {state === 'loading' && (!page || (picked && !fresh)) ? <Card style={{ marginTop: 12 }}><P muted>{L.loading}</P></Card> : null}
       {embedded ? portalSection : null}
       {/* Official SikhNet Play and SikhLive.com kirtan collections and artists A to Z (feat_sources; src/officiallinks). */}
       {!picked && on('sources') ? <OfficialLinks list="kirtan_links" heading={LINKS.kirtanHeading} /> : null}

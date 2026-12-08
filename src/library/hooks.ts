@@ -66,6 +66,7 @@ export function useTracks(p: { heading?: string; artist?: string; album?: string
   const [load, setLoad] = useState<Load>('loading');
   const [more, setMore] = useState<'idle' | 'loading' | 'error'>('idle');
   const key = useRef('');
+  const [answered, setAnswered] = useState<string | null>(null); // the filters the server has answered
   const shown = useRef<LibraryTrack[]>([]);
 
   const fetchPage = useCallback(async (k: string, offset: number) => {
@@ -83,7 +84,7 @@ export function useTracks(p: { heading?: string; artist?: string; album?: string
     const k = `${base}#${Date.now()}`;
     key.current = k; shown.current = [];
     setTracks([]); setTotal(0); setMore('idle'); setLoad('loading');
-    fetchPage(k, 0).then(() => { if (key.current === k) setLoad('ready'); }, (e) => { if (key.current === k) setLoad(loadOf(e)); });
+    fetchPage(k, 0).then(() => { if (key.current === k) { setLoad('ready'); setAnswered(base); } }, (e) => { if (key.current === k) setLoad(loadOf(e)); });
   }, [base, fetchPage]);
 
   useEffect(() => {
@@ -99,7 +100,7 @@ export function useTracks(p: { heading?: string; artist?: string; album?: string
     fetchPage(k, shown.current.length).then(() => { if (key.current === k) setMore('idle'); }, () => { if (key.current === k) setMore('error'); });
   }, [load, more, total, fetchPage]);
 
-  return { tracks, total, load, more, loadMore, reload, canLoadMore: load === 'ready' && hasMore(tracks.length, total) };
+  return { tracks, total, answered: answered === base, load, more, loadMore, reload, canLoadMore: load === 'ready' && hasMore(tracks.length, total) };
 }
 
 export const searchReady = (q: string) => q.trim().length >= MIN_SEARCH;
