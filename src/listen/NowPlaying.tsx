@@ -6,7 +6,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { Button, Card, MIN_TOUCH, Pill, Row, fonts, type, useTheme } from '@/ui';
 import { useListen, SEEK_SECONDS } from './PlayerProvider';
 import { END_MODES, END_MODES_ALL, END_TEXT, SEEK_TEXT, type EndMode } from './queue';
-import { useRagi, type RagiNav } from './useRagi';
+import { useRagi, type RagiNav, type RagiPage } from './useRagi';
 import { filterRagis } from './ragi';
 import { TextBox } from '@/keyboard/Keyboard';
 import { LangHint } from '@/keyboard/LangSwitcher';
@@ -23,14 +23,14 @@ import { PLAY_TEXT, SLEEP_MINUTES, formatRemaining, friendlyError, isRecording, 
 import { openLink } from '@/links/open';
 
 
-export default function NowPlaying() {
+export default function NowPlaying({ ragiPage }: { ragiPage?: RagiPage } = {}) {
   const t = useTheme();
   const { item, phase, error, stalled, retrying, currentTime, duration, sleepEndsAt, sleepMinutes, sleptAt, toggle, stop, retry, seekBy, seekTo, setSleep, hasNext, hasPrev, next, prev, queue, endMode, setEndMode, repeatAll, note, playAt, collection } = useListen();
   const now = useNow(sleepEndsAt != null);
   const [showQueue, setShowQueue] = React.useState(false);
   const [picking, setPicking] = React.useState(false);
   const [showVolume, setShowVolume] = React.useState(false);
-  const ragi = useRagi();
+  const ragi = useRagi(ragiPage);
   // Turning Shuffle or Repeat off goes back to what was chosen before it (Play next, Shuffle or Stop).
   const seen = React.useRef<EndMode>(endMode);
   const before = React.useRef<EndMode>('next');
@@ -243,7 +243,7 @@ function RagiPicker({ nav, onDone }: { nav: RagiNav; onDone: () => void }) {
           {rows.map((r) => {
             const cur = nav.current?.id === r.id;
             return (
-              <Pressable key={r.id} onPress={() => { if (!cur) nav.choose(r); onDone(); }} disabled={nav.busy} accessibilityRole="button" accessibilityState={{ selected: cur }}
+              <Pressable key={r.id} onPress={() => { if (!nav.shown(r)) nav.choose(r); onDone(); }} disabled={nav.busy} accessibilityRole="button" accessibilityState={{ selected: cur }}
                 accessibilityLabel={`${cur ? 'Playing now: ' : 'Play '}${r.name}, ${r.count} recording${r.count === 1 ? '' : 's'}`}
                 style={({ pressed }) => [{ minHeight: MIN_TOUCH, flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 6, borderBottomWidth: 1, borderBottomColor: 'rgba(255,255,255,0.08)' }, pressed && { opacity: 0.8 }]}>
                 <Text style={[type.body, { color: cur ? t.accent : t.onNavy, flex: 1 }]} numberOfLines={2}>{r.name}</Text>

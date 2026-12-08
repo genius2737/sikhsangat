@@ -33,6 +33,7 @@ export default function Listen() {
   // search, Karaoke, Play in the player bar), the same view and data as More > Kirtan library. Its Portals section holds
   // the Kirtan library list rows, so the old list and links below are not shown twice.
   const libraryHere = on('kirtan_library') && !!API_URL;
+  const [playerRagi, setPlayerRagi] = useState<{ name: string } | null>(null); // a ragi chosen on the player card
   const [embedFor, setEmbedFor] = useState<EmbedStation | null>(null);
   // First visit: whichever segment has content. After that, the last one chosen.
   const [tab, setLocalTab] = useState<ListenKind>(() => saved.tab ?? (radio.length || radioLinks.length || !(kirtan.length || kirtanLinks.length) ? 'radio' : 'kirtan'));
@@ -122,7 +123,7 @@ export default function Listen() {
 
   return (
     <Screen>
-      <NowPlaying />
+      <NowPlaying ragiPage={{ follow: setPlayerRagi }} />
       {embedFor ? <EmbedCard key={embedFor.id} station={embedFor} onClose={() => setEmbedFor(null)} /> : null}
 
       <View accessibilityRole="tablist" style={{ flexDirection: 'row', backgroundColor: t.card, borderColor: t.line, borderWidth: 1, borderRadius: radius.pill, padding: 4, marginBottom: 16 }}>
@@ -145,7 +146,7 @@ export default function Listen() {
       </View>
 
       {tab === 'kirtan' && libraryHere ? (
-        <KirtanLibraryView embedded />
+        <KirtanLibraryView embedded playerRagi={playerRagi} />
       ) : list.length === 0 && links.length === 0 ? (
         <Card tone="sand">
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 8 }}>

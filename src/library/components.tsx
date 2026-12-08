@@ -8,6 +8,7 @@ import { LangHint } from '@/keyboard/LangSwitcher';
 import { Ionicons } from '@expo/vector-icons';
 import { Button, Card, MIN_TOUCH, fonts, radius, type, useTheme, type Palette } from '@/ui';
 import NowPlaying from '@/listen/NowPlaying';
+import type { RagiPage } from '@/listen/useRagi';
 import { useListen } from '@/listen/PlayerProvider';
 import { phaseLabel } from '@/listen/logic';
 import { collectionOf } from '@/listen/queue';
@@ -189,11 +190,11 @@ export function PageFooter({ more, canLoadMore, loadMore, shown, total }: { more
 }
 
 // Every Library screen: the player card while a library track is loaded, and a stop sign when the feature is off.
-export function LibraryHeader({ children }: { children?: React.ReactNode }) {
+export function LibraryHeader({ children, ragiPage }: { children?: React.ReactNode; ragiPage?: RagiPage }) {
   const { item } = useListen();
   return (
     <View>
-      {item?.kind === 'library' ? <NowPlaying /> : null}
+      {item?.kind === 'library' ? <NowPlaying ragiPage={ragiPage} /> : null}
       {children}
     </View>
   );
