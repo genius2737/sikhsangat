@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { Modal, Platform, Pressable, ScrollView, Share, Text, View } from 'react-native';
+import { Modal, Platform, Pressable, ScrollView, Text, View } from 'react-native';
+import { shareWords } from '@/share';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Button, Card, GText, MIN_TOUCH, P, type, useTheme } from '@/ui';
@@ -16,7 +17,7 @@ export function NameDetail({ name, onClose }: { name: BabyName | null; onClose: 
   useEffect(() => { if (name) setShown(name); }, [name]);
   const n = name ?? shown;
   const saved = n ? isFav(favKey(n.id)) : false;
-  const share = () => { if (n) Share.share({ title: n.name, message: shareText(n) }).catch(() => {}); };
+  const share = () => { if (n) shareWords({ title: n.name, message: shareText(n) }); };
   const top = Platform.OS === 'ios' ? 8 : insets.top + 8;
   return (
     <Modal visible={!!name} animationType="slide" presentationStyle="pageSheet" onRequestClose={onClose}>

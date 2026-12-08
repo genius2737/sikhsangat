@@ -1,5 +1,6 @@
 import React from 'react';
-import { Pressable, Share, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
+import { shareWords } from '@/share';
 import { Ionicons } from '@expo/vector-icons';
 import { router, useLocalSearchParams, Stack } from 'expo-router';
 import { Button, Card, IconChip, IconName, MIN_TOUCH, P, Screen, fonts, radius, readingTime, type, useLightStatusBar, useTheme } from '@/ui';
@@ -68,7 +69,7 @@ export default function Sakhi() {
   const text = sakhiIn({ ...s, ...s.extra }, langs.includes(lang) ? lang : 'en');
   const { prev, next } = neighbours(sakhis, s.id);
   const saved = isFav(favKey(s.id));
-  const share = () => { Share.share({ title: s.title, message: shareText(s) }).catch(() => {}); };
+  const share = () => { shareWords({ title: s.title, message: shareText(s) }); };
   return (
     <Screen padded={false} bg={t.reader}>
       {header}
