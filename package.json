@@ -28,6 +28,7 @@
     "test:queue": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/listen/queue.test.mjs",
     "test:links": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/links/logic.test.mjs && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/links/embed.test.mjs && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/links/no-direct-open.test.mjs && node backend/framecheck.test.js",
     "test:links-web": "node scripts/links-web.test.mjs",
+    "test:deep-link-back": "node scripts/links/deep-link-back.test.mjs",
     "test:review-web": "node scripts/review-news-web.test.mjs",
     "test:journeys-web": "node scripts/journeys-web.test.mjs",
     "test:volume": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/listen/volume.test.mjs && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/listen/boost.test.mjs",
