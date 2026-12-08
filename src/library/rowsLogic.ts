@@ -111,6 +111,14 @@ export function wantOfAng(lines: { ang: number | null; line: number | null; word
   for (const l of lines) if (l.ang === ang && isSggsPlace(l.ang, l.line) && !m.has(l.line as number)) m.set(l.line as number, l.words.map((w) => w.w).join(' '));
   return m;
 }
+// The angs held in memory: the 50 used most recently. Older ones are read again from the phone's copy when needed.
+export const ANG_CACHE_MAX = 50;
+export function keepRecent<T>(cache: Map<string, T>, key: string, value: T, max = ANG_CACHE_MAX): void {
+  cache.delete(key); // a Map keeps the order of insertion, so adding again makes it the newest
+  cache.set(key, value);
+  for (const old of cache.keys()) { if (cache.size <= max) break; cache.delete(old); }
+}
+
 export const angUrl = (ang: number) => `https://api.banidb.com/v2/angs/${ang}/G`;
 
 // The credit line for the rows that are on: the translation keys used, by BaniDB's own names.

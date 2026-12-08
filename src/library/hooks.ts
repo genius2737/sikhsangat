@@ -8,7 +8,7 @@ import {
 import { parseWords, type WordTimings } from './wordsync';
 import { parseKirtanLines, type KirtanTimings } from './kirtansync';
 import { aidsFromPage, aidsFromShabad, shabadsOf, type LineAids } from './kirtanText';
-import { angUrl, angsAhead, wantOfAng } from './rowsLogic';
+import { angUrl, angsAhead, wantOfAng, keepRecent } from './rowsLogic';
 import { fetchJson } from '@/api/banidb';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { HttpError, getJson, linesPath, wordsPath } from './api';
@@ -217,7 +217,9 @@ export function useAngAids(tm: WordTimings | null, focus: number, wanted: boolea
     let live = true;
     for (const ang of angsAhead(tm.lines, focus)) {
       const ck = key(ang);
-      if (angCache.has(ck) || angBusy.has(ck)) continue;
+      const held = angCache.get(ck);
+      if (held) keepRecent(angCache, ck, held); // still playing: not the next to be dropped
+      if (held || angBusy.has(ck)) continue;
       angBusy.add(ck);
       const k = `banidb:kang:${ang}`;
       (async () => {
@@ -226,7 +228,7 @@ export function useAngAids(tm: WordTimings | null, focus: number, wanted: boolea
         catch { try { const c = await AsyncStorage.getItem(k); raw = c ? JSON.parse(c) : null; } catch { raw = null; } }
         if (raw) {
           const used = new Set<string>();
-          angCache.set(ck, { aids: aidsFromPage(raw, wantOfAng(tm.lines, ang), used), used });
+          keepRecent(angCache, ck, { aids: aidsFromPage(raw, wantOfAng(tm.lines, ang), used), used });
         }
       })().finally(() => { angBusy.delete(ck); if (live) tick((n) => n + 1); });
     }
