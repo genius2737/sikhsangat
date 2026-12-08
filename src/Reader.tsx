@@ -1,5 +1,5 @@
 import React, { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, Alert, AppState, Pressable, ScrollView, Text, View, type LayoutChangeEvent } from 'react-native';
+import { ActivityIndicator, Alert, AppState, Platform, Pressable, ScrollView, Text, View, type LayoutChangeEvent } from 'react-native';
 import * as Clipboard from 'expo-clipboard';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -10,6 +10,7 @@ import { MEANING_ORDER, ROW_LABEL, scriptsViewOn, toggleMeaningRow } from './lib
 import { setMeaningPrefs, useMeaningPrefs } from './library/kirtanPrefs';
 import { verseCardSvg, cardFileName } from './sharecard/logic';
 import { shareCard } from './sharecard/share';
+import { confirmAction, tell } from './ask';
 import { FONT_STEP, MAX_FONT, MIN_FONT, clampFont } from './settings';
 import { Button, Pill, fonts, type, useA11yPass, useMotionOff, useTheme } from './ui';
 import { decorative, gurmukhiLang, scrollAnimated, verseRowRole } from './a11y';
@@ -231,12 +232,19 @@ export function Reader({ id, load, header, baniId, aids, follow: followProp, sec
     scrollOwn(Math.max(0, Math.min(b.y - h * 0.25, view.current.content - h)), true);
   }, [audio.focus, audio.playing, auto, follow]);
 
-  // Share as a picture (feat_share_card, off): a long press offers Copy or Share picture.
-  const pick = (v: Verse) => {
+  // Share as a picture (feat_share_card, off): a long press offers Copy or Share picture. React Native web has no
+  // Alert box, so there the verse is copied first and then the browser asks about the picture.
+  const picture = (v: Verse) => { shareCard(verseCardSvg({ gurmukhi: v.gurmukhi, english: v.english, ang: v.ang }), cardFileName('verse')).catch(() => tell('Could not make the picture.')); };
+  const pick = async (v: Verse) => {
     if (!on('share_card')) return copy(v);
+    if (Platform.OS === 'web') {
+      await copy(v);
+      confirmAction('Verse copied', 'Save it as a picture too?', 'Save picture', () => picture(v));
+      return;
+    }
     Alert.alert('Verse', undefined, [
       { text: 'Copy', onPress: () => { copy(v); } },
-      { text: 'Share picture', onPress: () => { shareCard(verseCardSvg({ gurmukhi: v.gurmukhi, english: v.english, ang: v.ang }), cardFileName('verse')).catch(() => Alert.alert('Could not make the picture.')); } },
+      { text: 'Share picture', onPress: () => picture(v) },
       { text: 'Cancel', style: 'cancel' },
     ]);
   };

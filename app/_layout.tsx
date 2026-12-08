@@ -22,6 +22,7 @@ import { KeyboardArea } from '@/keyboard/Keyboard';
 import { listenForNotificationTaps, syncRemindersOnStart } from '@/notifications';
 import { installCsp } from '@/links/csp';
 import { pageFrame } from '@/layout';
+import { RasterHost } from '@/sharecard/raster';
 
 // The website's frame and media rules (owner v5, part 1.3): before any screen can draw a frame.
 installCsp();
@@ -135,6 +136,8 @@ function Shell() {
         <Stack.Screen name="granths/rehat" options={{ title: '' }} />
       </Stack>
       <MiniPlayer />
+      {/* Share cards on phones (feat_share_card): draws nothing until a picture is asked for. */}
+      <RasterHost />
       </View>
     </KeyboardArea>
   );
