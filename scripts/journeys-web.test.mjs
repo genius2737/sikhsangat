@@ -100,7 +100,7 @@ async function main() {
   if (!process.env.JOURNEY_DATA) {
     // Fresh data: every feature switch on, as in the owner's dashboard, so each screen is reachable from Home and More.
     const src = readFileSync(join(ROOT, 'src', 'content.tsx'), 'utf8');
-    const flags = [...new Set([...src.matchAll(/\b(feat_[a-z_]+)\b/g)].map((m) => m[1]))];
+    const flags = [...new Set([...src.matchAll(/\b(feat_[a-z0-9_]+)\b/g)].map((m) => m[1]))];
     writeFileSync(join(data, 'config.json'), JSON.stringify(Object.fromEntries(flags.map((f) => [f, 'on'])), null, 2));
   }
   if (process.env.JOURNEY_DATA) {
