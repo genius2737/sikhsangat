@@ -5,7 +5,8 @@ import { ActivityIndicator, Pressable, Text, View } from 'react-native';
 import { tell } from '@/ask';
 import { TextBox } from '@/keyboard/Keyboard';
 import * as Clipboard from 'expo-clipboard';
-import { Button, Card, fonts, H, MIN_TOUCH, P, Screen, type, useTheme } from '@/ui';
+import { Button, Card, fonts, H, ListGroup, ListItem, MIN_TOUCH, P, radius, Screen, type, useTheme } from '@/ui';
+import { Icon } from '@/art/Icon';
 import { API_URL, useContent } from '@/content';
 import { checkCode, checkPassword, checkUsername, summaryNumbers, when, type Message } from '@/accounts/logic';
 import { accountInfo, AccountError, deleteAccount, downloadMyData, recover, saveNow, signIn, signOut, signUp, useAccount } from '@/accounts/sync';
@@ -38,7 +39,7 @@ function Field({ label, help, value, onChange, error, secret, autoComplete, lati
           autoComplete={autoComplete}
           keyboardType={latin ? 'ascii-capable' : undefined}
           maxLength={secret ? 200 : 100}
-          style={[type.body, { flex: 1, color: t.ink, minHeight: MIN_TOUCH, borderWidth: 1, borderColor: error ? t.ink : t.line, borderRadius: 12, paddingHorizontal: 12, paddingVertical: 10 }]}
+          style={[type.body, { flex: 1, color: t.ink, minHeight: MIN_TOUCH, borderWidth: 1, borderColor: error ? t.danger : t.line, borderRadius: radius.chip, backgroundColor: t.card, paddingHorizontal: 12, paddingVertical: 10 }]}
         />
         {secret ? (
           <Pressable onPress={() => setShown(!shown)} accessibilityRole="button" accessibilityLabel={shown ? S.hide : S.show}
@@ -48,7 +49,7 @@ function Field({ label, help, value, onChange, error, secret, autoComplete, lati
         ) : null}
       </View>
       {help ? <P muted style={{ fontSize: 13, marginTop: 4 }}>{help}</P> : null}
-      {error ? <Text accessibilityLiveRegion="polite" style={[type.body, { color: t.ink, fontSize: 14, marginTop: 4 }]}>{error}</Text> : null}
+      {error ? <Text accessibilityLiveRegion="polite" style={[type.body, { color: t.danger, fontSize: 14, marginTop: 4 }]}>{error}</Text> : null}
     </View>
   );
 }
@@ -62,9 +63,9 @@ function Privacy({ agreed, onAgree }: { agreed: boolean; onAgree: (v: boolean) =
       <Pressable onPress={() => onAgree(!agreed)} accessibilityRole="checkbox" accessibilityState={{ checked: agreed }} aria-checked={agreed} accessibilityLabel={S.agree}
         style={{ flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: MIN_TOUCH }}>
         <View style={{ width: 24, height: 24, borderRadius: 6, borderWidth: 2, borderColor: t.ink, backgroundColor: agreed ? t.accent : 'transparent', alignItems: 'center', justifyContent: 'center' }}>
-          {agreed ? <Text style={{ color: t.onAccent, fontWeight: '700' }}>✓</Text> : null}
+          {agreed ? <Icon name="checkmark" size={18} color={t.onAccent} /> : null}
         </View>
-        <Text style={[type.body, { color: t.ink }]}>{S.agree}</Text>
+        <Text style={[type.body, { color: t.ink, flex: 1 }]}>{S.agree}</Text>
       </Pressable>
     </Card>
   );
@@ -111,24 +112,21 @@ function SignedIn() {
   const n = summaryNumbers(summary);
   return (
     <>
-      <Card>
-        <Text style={[type.label, { color: t.ink }]}>{S.signedInAs(session.username)}</Text>
+      <View style={{ marginBottom: 20 }}>
+        <Text accessibilityRole="header" style={[type.heading, { color: t.ink }]}>{S.signedInAs(session.username)}</Text>
         <P muted style={{ marginTop: 4 }}>{session.syncedAt ? S.savedAt(when(session.syncedAt)) : S.neverSaved}</P>
         {summary ? <P muted style={{ fontSize: 14 }}>{S.whatSaved(n.harmonium, n.punjabi)}</P> : null}
         {live ? <Button title={busy === 'save' ? S.saving : S.saveNow} icon="cloud-upload-outline" disabled={!!busy} style={{ marginTop: 12 }}
           onPress={() => run('save', saveNow, S.saved).then(refreshInfo)} accessibilityLabel={S.saveNow} /> : <P style={{ marginTop: 8 }}>{S.off}</P>}
         {note ? <Text accessibilityLiveRegion="polite" style={[type.body, { color: t.ink, marginTop: 8 }]}>{note}</Text> : null}
-        {err && !deleting ? <Text accessibilityLiveRegion="polite" style={[type.body, { color: t.ink, marginTop: 8 }]}>{err}</Text> : null}
+        {err && !deleting ? <Text accessibilityLiveRegion="polite" style={[type.body, { color: t.danger, marginTop: 8 }]}>{err}</Text> : null}
         <P muted style={{ fontSize: 13, marginTop: 10 }}>{S.autoNote}</P>
-      </Card>
-      <Card onPress={() => run('download', downloadMyData)} accessibilityLabel={S.download}>
-        <P>{S.download}</P>
-        <P muted style={{ fontSize: 13 }}>{S.downloadHelp}</P>
-      </Card>
-      <Card onPress={() => run('out', signOut)} accessibilityLabel={S.signOut}>
-        <P>{S.signOut}</P>
-        <P muted style={{ fontSize: 13 }}>{S.signOutHelp}</P>
-      </Card>
+      </View>
+      <ListGroup>
+        <ListItem icon="download" label={S.download} detail={S.downloadHelp} onPress={() => run('download', downloadMyData)} />
+        <ListItem icon="log-out-outline" label={S.signOut} detail={S.signOutHelp} onPress={() => run('out', signOut)} />
+        {deleting ? null : <ListItem icon="trash-outline" label={S.deleteTitle} detail={S.deleteHelp} onPress={() => { setDeleting(true); setErr(''); }} />}
+      </ListGroup>
       {deleting ? (
         <Card>
           <Text style={[type.label, { color: t.ink, marginBottom: 6 }]}>{S.deleteTitle}</Text>
@@ -139,12 +137,7 @@ function SignedIn() {
           })} />
           <Button title={S.cancel} tone="ghost" style={{ marginTop: 8 }} onPress={() => { setDeleting(false); setPw(''); setErr(''); }} />
         </Card>
-      ) : (
-        <Card onPress={() => { setDeleting(true); setErr(''); }} accessibilityLabel={S.deleteTitle}>
-          <P>{S.deleteTitle}</P>
-          <P muted style={{ fontSize: 13 }}>{S.deleteHelp}</P>
-        </Card>
-      )}
+      ) : null}
       {busy && busy !== 'save' && busy !== 'delete' ? <ActivityIndicator style={{ marginTop: 8 }} /> : null}
     </>
   );
@@ -194,15 +187,15 @@ function Forms({ onCode }: { onCode: (c: string) => void }) {
       <H>{title}{mode === 'signin' ? `  ${PA.signIn}` : ''}</H>
       {mode === 'signup' ? <Privacy agreed={agreed} onAgree={setAgreed} /> : null}
       {session && mode === 'signin' ? <P style={{ marginBottom: 10 }}>{S.expired}</P> : null}
-      <Card>
+      <View>
         <Field label={S.username} help={mode === 'signup' ? S.usernameHelp : undefined} value={name} onChange={setName} error={errs.name} autoComplete="username" />
         {mode === 'recover' ? <Field label={S.code} help={S.codeHelp} value={code} onChange={setCode} error={errs.code} autoComplete="off" latin /> : null}
         <Field label={mode === 'recover' ? S.newPassword : S.password} help={mode === 'signin' ? undefined : S.passwordHelp} value={pw} onChange={setPw} error={errs.pw} secret
           autoComplete={mode === 'signin' ? 'password' : 'new-password'} />
         {mode === 'signup' ? <Field label={S.passwordAgain} value={pw2} onChange={setPw2} secret autoComplete="new-password" /> : null}
-        {errs.form ? <Text accessibilityLiveRegion="polite" style={[type.body, { color: t.ink, marginBottom: 10 }]}>{errs.form}</Text> : null}
+        {errs.form ? <Text accessibilityLiveRegion="polite" style={[type.body, { color: t.danger, marginBottom: 10 }]}>{errs.form}</Text> : null}
         <Button title={busy ? S.working : mode === 'signup' ? S.signUp : mode === 'recover' ? S.reset : S.signIn} disabled={busy} onPress={submit} />
-      </Card>
+      </View>
       {mode === 'signin' ? <Button title={S.forgot} tone="ghost" onPress={() => go('recover')} style={{ marginTop: 4 }} /> : null}
       <Button title={S.back} tone="ghost" onPress={() => go(mode === 'recover' ? 'signin' : 'start')} style={{ marginTop: 4 }} />
     </>
