@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { Ionicons } from '@expo/vector-icons';
+import { Icon } from '@/art/Icon';
 import { Card, P, Pill, type, useTheme } from '@/ui';
 import { useContent } from '@/content';
 import { isLang, LANGS, REVIEW_TEXT, type Lang } from './logic';
@@ -18,7 +18,7 @@ export function ReviewNote() {
   return (
     <Card tone="sand" accessibilityLabel={`${REVIEW_TEXT.title}. ${REVIEW_TEXT.body}`}>
       <View style={{ flexDirection: 'row', gap: 10, alignItems: 'flex-start' }}>
-        <Ionicons name="hourglass-outline" size={20} color={t.icon} />
+        <Icon name="hourglass-outline" size={20} color={t.icon} />
         <View style={{ flex: 1 }}>
           <Text style={[type.label, { color: t.ink }]}>{REVIEW_TEXT.title}</Text>
           <Text style={[type.small, { color: t.sub, marginTop: 2 }]}>{REVIEW_TEXT.body}</Text>

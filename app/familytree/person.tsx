@@ -1,10 +1,10 @@
 import React, { useMemo, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
-import { Ionicons } from '@expo/vector-icons';
-import { Card, MIN_TOUCH, Screen, SectionTitle } from '@/ui';
+import { MIN_TOUCH, Screen, SectionTitle } from '@/ui';
+import { Icon } from '@/art/Icon';
 import { dayKey } from '@/simran/logic';
-import { Avatar, BigButton, FamilyGate, Field, Notice, NotFound, relationText, T } from '@/familytree/components';
+import { Avatar, BigButton, Block, FamilyGate, Field, Notice, NotFound, relationText, T } from '@/familytree/components';
 import { useFamily, useLook } from '@/familytree/hooks';
 import {
   addNote, childrenOf, cleanDate, displayName, indexTree, lifeYears, relationsFrom, removeNote, removePerson, siblingsOf, unlinkParent, unlinkSpouse, type Tree,
@@ -69,12 +69,12 @@ function Person() {
                 <T>{nameOf(x)}{half?.has(x) ? ` (${S.half})` : ''}</T>
                 <T muted size={13}>{[r.pa && `${r.pa} · ${r.roman}`, r.english, lifeYears(tree.people[x])].filter(Boolean).join(' · ')}</T>
               </View>
-              <Ionicons name="chevron-forward" size={18} color={look.sub} />
+              <Icon name="chevron-forward" size={18} color={look.sub} />
             </Pressable>
             {unlink ? (
               <Pressable onPress={() => unlink(x)} accessibilityRole="button" accessibilityLabel={`${S.unlink} ${nameOf(x)}`} hitSlop={6}
                 style={({ pressed }) => ({ minHeight: MIN_TOUCH, minWidth: MIN_TOUCH, alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.6 : 1 })}>
-                <Ionicons name="unlink" size={20} color={look.sub} />
+                <Icon name="unlink" size={20} color={look.sub} />
               </Pressable>
             ) : null}
           </View>
@@ -87,7 +87,7 @@ function Person() {
     <Screen>
       <Stack.Screen options={{ title: name }} />
       <Notice text={msg.text} bad={msg.bad} />
-      <Card style={{ alignItems: 'center' }}>
+      <View style={{ alignItems: 'center', paddingBottom: 8 }}>
         <Avatar p={p} size={look.fs(96)} />
         <T bold size={22} style={{ marginTop: 8, textAlign: 'center' }}>{name}</T>
         {p.gurmukhi && p.name ? <T size={20} style={{ textAlign: 'center' }}>{p.gurmukhi}</T> : null}
@@ -104,10 +104,10 @@ function Person() {
           )}
           <T muted size={12} style={{ textAlign: 'center', marginTop: 4 }}>{S.reviewNote}</T>
         </View>
-      </Card>
+      </View>
 
       <SectionTitle title={S.contact} />
-      <Card>
+      <Block>
         {p.phone ? (
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
             {/* The number can be selected and copied; the app no longer hands it to the phone dialler (owner, 30 Nov 2026:
@@ -116,7 +116,7 @@ function Person() {
           </View>
         ) : <T muted>{S.noPhone}</T>}
         {p.place ? <T muted style={{ marginTop: 6 }}>{S.place}: {p.place}</T> : null}
-      </Card>
+      </Block>
 
       <SectionTitle title={S.add} />
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 10 }}>
@@ -126,15 +126,15 @@ function Person() {
       </View>
 
       <SectionTitle title={S.relatives} />
-      <Card>
+      <Block>
         <People title={S.parents} ids={p.parents} unlink={(x) => save(unlinkParent(tree, p.id, x))} />
         <People title={S.spouses} ids={p.spouses} unlink={(x) => save(unlinkSpouse(tree, p.id, x))} />
         <People title={S.children} ids={kids} />
         <People title={S.siblings} ids={sibs.map((s) => s.id)} half={new Set(sibs.filter((s) => s.half).map((s) => s.id))} />
-      </Card>
+      </Block>
 
       <SectionTitle title={S.notes} />
-      <Card>
+      <Block>
         <T muted size={14} style={{ marginBottom: 10 }}>{S.notesHint}</T>
         <Field label={S.noteDate} value={noteDate} onChange={(v) => { setNoteDate(v); setNoteErr(''); }} hint={S.noteDateHint} keyboard="numbers-and-punctuation" error={noteErr} />
         <Field label={S.noteText} value={noteText} onChange={setNoteText} multiline />
@@ -151,12 +151,12 @@ function Person() {
               </View>
               <Pressable onPress={() => save(removeNote(tree, p.id, n.id))} accessibilityRole="button" accessibilityLabel={`${S.deleteNote}: ${n.text}`} hitSlop={6}
                 style={({ pressed }) => ({ minHeight: MIN_TOUCH, minWidth: MIN_TOUCH, alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.6 : 1 })}>
-                <Ionicons name="trash-outline" size={20} color={look.sub} />
+                <Icon name="trash-outline" size={20} color={look.sub} />
               </Pressable>
             </View>
           ))}
         </View>
-      </Card>
+      </Block>
 
       <SectionTitle title={S.details} />
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 10 }}>
@@ -166,13 +166,13 @@ function Person() {
       </View>
       <View style={{ marginTop: 16 }}>
         {confirm ? (
-          <Card>
+          <Block>
             <T>{S.removeAsk(name)}</T>
             <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: 10 }}>
               <BigButton label={S.yesRemove} icon="trash" tone="danger" onPress={remove} />
               <BigButton label={S.cancel} onPress={() => setConfirm(false)} />
             </View>
-          </Card>
+          </Block>
         ) : <BigButton wide label={S.remove} icon="trash-outline" tone="danger" onPress={() => setConfirm(true)} />}
       </View>
     </Screen>

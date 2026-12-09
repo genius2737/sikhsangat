@@ -5,7 +5,6 @@ import { AccessibilityInfo, Animated, Modal, Pressable, ScrollView, Text, View }
 import { router, Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useKeepAwake } from 'expo-keep-awake';
-import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { MIN_TOUCH, fonts, type } from '@/ui';
 import { useContent } from '@/content';
@@ -19,16 +18,17 @@ import { useAffirmationPlayer, type Player } from '@/affirmations/player';
 import { AffOff, FirstNote, FlashNote } from '@/affirmations/components';
 import { MODE_TEXT, S, THEME_TEXT, VOICE_TEXT } from '@/affirmations/strings';
 import { pressedState } from '@/a11y';
+import { Icon, type IconName } from '@/art/Icon';
 
 function Awake() { useKeepAwake('affirmations'); return null; }
 type Ink = ReturnType<typeof colours>;
 
-function Ctl({ icon, label, onPress, ink, big, disabled }: { icon: keyof typeof Ionicons.glyphMap; label: string; onPress: () => void; ink: Ink; big?: boolean; disabled?: boolean }) {
+function Ctl({ icon, label, onPress, ink, big, disabled }: { icon: IconName; label: string; onPress: () => void; ink: Ink; big?: boolean; disabled?: boolean }) {
   const size = big ? 72 : MIN_TOUCH + 4;
   return (
     <Pressable onPress={onPress} disabled={disabled} accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ disabled: !!disabled }}
       style={({ pressed }) => ({ width: size, height: size, borderRadius: 999, alignItems: 'center', justifyContent: 'center', borderWidth: big ? 0 : 1, borderColor: ink.sub, backgroundColor: big ? ink.fg : 'transparent', opacity: disabled ? 0.35 : pressed ? 0.7 : 1 })}>
-      <Ionicons name={icon} size={big ? 34 : 22} color={big ? ink.bg : ink.fg} />
+      <Icon name={icon} size={big ? 34 : 22} color={big ? ink.bg : ink.fg} />
     </Pressable>
   );
 }

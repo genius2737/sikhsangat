@@ -28,12 +28,12 @@ export default function MyLists() {
       <Screen>
         <P muted style={{ marginBottom: 16 }}>{S.myListsDetail}.</P>
         {st.lists.map((l, i) => (
-          <View key={l.id} style={{ flexDirection: 'row', alignItems: 'center', borderRadius: 16, borderWidth: 1, borderColor: t.line, backgroundColor: t.card, marginBottom: 10, paddingRight: 4 }}>
+          <View key={l.id} style={{ flexDirection: 'row', alignItems: 'center', borderBottomWidth: 1, borderBottomColor: t.line }}>
             <Pressable
               onPress={() => router.push({ pathname: '/affirmations/list', params: { id: l.id } })}
               accessibilityRole="button"
               accessibilityLabel={`${l.name}, ${S.lines(l.items.length)}`}
-              style={({ pressed }) => ({ flex: 1, minHeight: 56, padding: 14, opacity: pressed ? 0.8 : 1 })}
+              style={({ pressed }) => ({ flex: 1, minHeight: 64, paddingVertical: 14, paddingRight: 8, opacity: pressed ? 0.8 : 1 })}
             >
               <Text style={[type.bodyStrong, { color: t.ink }]}>{l.name}</Text>
               <Text style={[type.small, { color: t.sub }]}>{S.lines(l.items.length)}</Text>
