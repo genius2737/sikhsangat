@@ -124,7 +124,7 @@ function SignedIn() {
       </View>
       <ListGroup>
         <ListItem icon="download" label={S.download} detail={S.downloadHelp} onPress={() => run('download', downloadMyData)} />
-        <ListItem icon="log-out-outline" label={S.signOut} detail={S.signOutHelp} onPress={() => run('out', signOut)} />
+        <ListItem icon="arrow-forward" label={S.signOut} detail={S.signOutHelp} onPress={() => run('out', signOut)} />
         {deleting ? null : <ListItem icon="trash-outline" label={S.deleteTitle} detail={S.deleteHelp} onPress={() => { setDeleting(true); setErr(''); }} />}
       </ListGroup>
       {deleting ? (
