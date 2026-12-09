@@ -12,7 +12,6 @@ import { StoryCard } from '@/news/StoryCard';
 import { openLink } from '@/links/open';
 
 export default function NewsItem() {
-  const t = useTheme();
   const { on } = useContent();
   const { id } = useLocalSearchParams<{ id?: string }>();
   const [item, setItem] = useState<Item | null | 'loading'>('loading');

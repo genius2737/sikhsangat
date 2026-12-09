@@ -4,6 +4,8 @@ import React from 'react';
 import { ScrollView, Text, View } from 'react-native';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { GText, ListGroup, ListItem, Pill, SectionTitle, type, useTheme, column } from '@/ui';
+import { StateNote } from '@/page/parts';
+import { EmptySaved } from '@/art';
 import { useContent } from '@/content';
 import { getMaryadas } from '@/sources/api';
 import { CHANDI_DI_VAAR, DASAM_STARTS, PAGES, SHABAD_RUNS, SOURCES, isSourceId, type SourceId } from '@/sources/logic';
@@ -23,7 +25,7 @@ export default function Source() {
     return (
       <ScrollView style={{ flex: 1, backgroundColor: t.bg }} contentContainerStyle={[column, { padding: 20 }]}>
         <Stack.Screen options={{ title: L.title }} />
-        <Text style={[type.body, { color: t.ink }]}>{on('sources') ? L.problems.missing : L.notOn}</Text>
+        <StateNote art={EmptySaved} body={on('sources') ? L.problems.missing : L.notOn} />
       </ScrollView>
     );
   }

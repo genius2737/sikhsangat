@@ -4,6 +4,8 @@ import React from 'react';
 import { ScrollView, Text } from 'react-native';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { ListGroup, ListItem, type, typo, useTheme, column } from '@/ui';
+import { StateNote } from '@/page/parts';
+import { EmptySaved } from '@/art';
 import { useContent } from '@/content';
 import { getChapter, getChapters, getMaryadas, setLast } from '@/sources/api';
 import { Loading, useLoad, useStrings } from '@/sources/components';
@@ -19,7 +21,7 @@ export default function Rehat() {
   const names = useLoad(() => getMaryadas(), []);
   const list = useLoad(() => (id ? getChapters(id) : Promise.resolve(null)), [id]);
   const text = useLoad(() => (id && ch ? getChapter(id, ch) : Promise.resolve(null)), [id, ch]);
-  if (!on('sources') || !id) return <ScrollView style={{ flex: 1, backgroundColor: t.bg }} contentContainerStyle={[column, { padding: 20 }]}><Text style={[type.body, { color: t.ink }]}>{on('sources') ? L.problems.missing : L.notOn}</Text></ScrollView>;
+  if (!on('sources') || !id) return <ScrollView style={{ flex: 1, backgroundColor: t.bg }} contentContainerStyle={[column, { padding: 20 }]}><StateNote art={EmptySaved} body={on('sources') ? L.problems.missing : L.notOn} /></ScrollView>;
   const name = names.data?.value.find((m) => m.id === id)?.name ?? L.maryadas;
   const chName = list.data?.value.find((c) => c.id === ch)?.name;
   return (

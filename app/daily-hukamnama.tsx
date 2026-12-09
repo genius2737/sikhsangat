@@ -131,12 +131,7 @@ export default function DailyHukamnama() {
       {loading && !day ? <StateNote kind="loading" body="Loading…" /> : null}
 
       {problem && !day ? (
-        <View style={{ alignItems: 'center', gap: 16, paddingVertical: 24 }}>
-          <EmptyOffline style={{ maxWidth: 200 }} />
-          <Text accessibilityLiveRegion="polite" style={[typo('body', tr(problemText, lang)), { color: t.ink, textAlign: 'center' }]}>{tr(problemText, lang)}</Text>
-          {problem === 'noserver' ? <Button title={tr('openBanidb', lang)} icon="arrow-forward" onPress={() => router.push('/hukamnama')} />
-            : <Button title={tr('retry', lang)} icon="refresh" onPress={load} />}
-        </View>
+        <StateNote kind="error" art={EmptyOffline} body={tr(problemText, lang)} action={problem === 'noserver' ? tr('openBanidb', lang) : tr('retry', lang)} onAction={problem === 'noserver' ? () => router.push('/hukamnama') : load} />
       ) : null}
 
       {day ? (

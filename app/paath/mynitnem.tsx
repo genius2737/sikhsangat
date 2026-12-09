@@ -1,7 +1,8 @@
 import React from 'react';
 import { Text, View } from 'react-native';
 import { router, Stack } from 'expo-router';
-import { Button, column, ListGroup, P, Pill, Screen, SectionTitle, typo, useTheme } from '@/ui';
+import { column, ListGroup, Pill, Screen, SectionTitle, typo, useTheme } from '@/ui';
+import { StateNote } from '@/page/parts';
 import { EmptySaved } from '@/art/objects';
 import { NITNEM } from '@/data/nitnem';
 import { MY_TEXT, baniName, myNitnemView, tr, versionsText } from '@/paath/logic';
@@ -16,18 +17,14 @@ export default function MyNitnemScreen() {
   const { enabled, items } = usePaathItems();
   const { list } = useMyNitnem();
   const { lang, setLang } = usePaathPrefs();
-  if (!enabled || !on('my_nitnem')) return <Screen style={column}><Stack.Screen options={{ title: 'My Nitnem' }} /><P style={{ textAlign: 'center' }}>My Nitnem is not switched on.</P></Screen>;
+  if (!enabled || !on('my_nitnem')) return <Screen style={column}><Stack.Screen options={{ title: 'My Nitnem' }} /><StateNote art={EmptySaved} body="My Nitnem is not switched on." /></Screen>;
   const view = myNitnemView(list, items);
   return (
     <Screen style={column}>
       <Stack.Screen options={{ title: MY_TEXT.title[lang] }} />
       <View style={{ alignItems: 'center' }}><LangPicker lang={lang} setLang={setLang} /></View>
       {!view.length ? (
-        <View style={{ alignItems: 'center', gap: 16, paddingVertical: 32 }}>
-          <EmptySaved style={{ maxWidth: 200 }} />
-          <Text style={[typo('body', MY_TEXT.empty[lang]), { color: t.ink, textAlign: 'center' }]}>{MY_TEXT.empty[lang]}</Text>
-          <Button title={tr('paathAudio', lang)} icon="arrow-forward" tone="accent" onPress={() => router.push('/paath')} />
-        </View>
+        <StateNote art={EmptySaved} body={MY_TEXT.empty[lang]} action={tr('paathAudio', lang)} onAction={() => router.push('/paath')} />
       ) : null}
       {view.map((b) => {
         const name = NITNEM.find((x) => x.id === b.baniId)?.title ?? baniName(b.baniId);

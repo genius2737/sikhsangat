@@ -155,7 +155,6 @@ export function Notice({ art = EmptyListen, title, body, action, onAction }: { a
 
 // The standard state for a load that isn't ready: a spinner, or why it failed with a retry.
 export function LoadState({ load, retry, what }: { load: Load; retry: () => void; what: string }) {
-  const t = useTheme();
   if (load === 'loading') return <StateNote kind="loading" body={`Loading ${what}…`} />;
   if (load === 'offline') return <Notice art={EmptyOffline} title="No internet connection" body={`Connect to load ${what}. Tracks saved for offline still play from Saved for offline.`} action="Try again" onAction={retry} />;
   if (load === 'error') return <Notice art={EmptyOffline} title={`Couldn't load ${what}`} body="The server didn't answer properly. Try again in a moment." action="Try again" onAction={retry} />;

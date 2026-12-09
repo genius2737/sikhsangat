@@ -2,6 +2,8 @@ import React from 'react';
 import { Text, View } from 'react-native';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { Button, column, ListGroup, P, Pill, Screen, SectionTitle, typo, useTheme } from '@/ui';
+import { StateNote } from '@/page/parts';
+import { EmptySaved } from '@/art';
 import { EmptyListen } from '@/art/objects';
 import { NITNEM } from '@/data/nitnem';
 import { baniName, folderFor, tr, versionsText } from '@/paath/logic';
@@ -18,7 +20,7 @@ export default function BaniFolderScreen() {
   const { enabled, items } = usePaathItems();
   const { lang, setLang } = usePaathPrefs();
   const name = NITNEM.find((b) => b.id === baniId)?.title ?? baniName(baniId);
-  if (!enabled || !on('bani_folders')) return <Screen style={column}><Stack.Screen options={{ title: 'Bani folder' }} /><P style={{ textAlign: 'center' }}>Bani folders are not switched on.</P></Screen>;
+  if (!enabled || !on('bani_folders')) return <Screen style={column}><Stack.Screen options={{ title: 'Bani folder' }} /><StateNote art={EmptySaved} body="Bani folders are not switched on." /></Screen>;
   // An address without a bani (a cut-off link) said "Bani NaN".
   if (!(baniId > 0)) return <Screen style={column}><Stack.Screen options={{ title: 'Bani folder' }} /><P style={{ textAlign: 'center' }}>Choose a bani from Paath audio.</P><View style={{ marginTop: 12, alignItems: 'center' }}><Pill label="Paath audio" icon="list-outline" onPress={() => router.replace('/paath')} /></View></Screen>;
   const folder = folderFor(items, baniId);
@@ -31,10 +33,7 @@ export default function BaniFolderScreen() {
         <Text style={[typo('small', tr('linksOnly', lang)), { color: t.sub, textAlign: 'center' }]}>{tr('linksOnly', lang)}</Text>
       </View>
       {!folder || !folder.count ? (
-        <View style={{ alignItems: 'center', gap: 16, paddingVertical: 24 }}>
-          <EmptyListen style={{ maxWidth: 120 }} />
-          <Text style={[typo('body', tr('noAudio', lang)), { color: t.ink, textAlign: 'center' }]}>{tr('noAudio', lang)}</Text>
-        </View>
+        <StateNote art={EmptyListen} body={tr('noAudio', lang)} />
       ) : null}
       {folder?.reciters.map((r) => (
         <View key={r.name}>

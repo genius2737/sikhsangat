@@ -9,7 +9,8 @@ import React, { useMemo, useState } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
-import { MIN_TOUCH, Pill, Row, type, useTheme, radius } from '@/ui';
+import { MIN_TOUCH, Row, type, useTheme, radius, raised } from '@/ui';
+import { Tabs } from '@/listen/page';
 import { useContent } from '@/content';
 import { useListen } from '@/listen/PlayerProvider';
 import { SLEEP_MINUTES } from '@/listen/logic';
@@ -31,7 +32,6 @@ export function useVyakhyaItems() {
 }
 
 export function VyakhyaPanel({ topic, ang, baniId, inReader, language }: { topic: Topic; ang?: number; baniId?: number; inReader?: boolean; language?: string }) {
-  const t = useTheme();
   const { on } = useContent();
   const { saved, setMode } = useVyakhyaSaved();
   if (!on('vyakhya')) return null;
@@ -39,24 +39,7 @@ export function VyakhyaPanel({ topic, ang, baniId, inReader, language }: { topic
   return (
     <View style={{ marginBottom: inReader ? 22 : 0 }}>
       {inReader ? (
-        <View accessibilityRole="radiogroup" accessibilityLabel="How to listen" style={{ flexDirection: 'row', gap: 8, marginBottom: withVyakhya ? 10 : 0 }}>
-          {([['path', TEXT.modePath, 'book-outline'], ['vyakhya', TEXT.modeVyakhya, 'headset-outline']] as const).map(([m, label, icon]) => {
-            const sel = saved.mode === m;
-            return (
-              <Pressable
-                key={m}
-                onPress={() => setMode(m)}
-                accessibilityRole="radio"
-                accessibilityState={{ selected: sel, checked: sel }} aria-checked={sel}
-                accessibilityLabel={m === 'vyakhya' ? `${label}. ${TEXT.modeHint}` : label}
-                style={({ pressed }) => ({ flex: 1, minHeight: 52, borderRadius: radius.chip, paddingHorizontal: 12, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, borderWidth: 1, borderColor: sel ? t.primary : t.line, backgroundColor: sel ? t.primary : t.card, opacity: pressed ? 0.85 : 1 })}
-              >
-                <Ionicons name={sel ? 'checkmark-circle' : icon} size={18} color={sel ? t.onPrimary : t.icon} />
-                <Text style={[type.label, { color: sel ? t.onPrimary : t.ink }]}>{label}</Text>
-              </Pressable>
-            );
-          })}
-        </View>
+        <Tabs fill items={[{ key: 'path', label: TEXT.modePath, icon: 'book-outline', a11y: TEXT.modePath }, { key: 'vyakhya', label: TEXT.modeVyakhya, icon: 'headset-outline', a11y: `${TEXT.modeVyakhya}. ${TEXT.modeHint}` }]} value={saved.mode} onChange={setMode} style={{ marginBottom: withVyakhya ? 12 : 0 }} />
       ) : null}
       {withVyakhya ? <Body topic={topic} ang={ang} baniId={baniId} inReader={inReader} language={language} /> : null}
     </View>
@@ -96,7 +79,7 @@ function Body({ topic, ang, baniId, inReader, language }: { topic: Topic; ang?: 
 
   if (!list.length) {
     return (
-      <View style={{ borderRadius: radius.card, borderWidth: 1, borderColor: t.line, backgroundColor: t.card, padding: 16, gap: 10 }} accessibilityLiveRegion="polite">
+      <View style={[raised(t), { padding: 16, gap: 10 }]} accessibilityLiveRegion="polite">
         <Text style={[type.body, { color: t.ink }]}>{TEXT.noneHere}</Text>
         {inReader ? <SmallLink label="See all vyakhya" onPress={() => router.push('/vyakhya')} /> : null}
       </View>

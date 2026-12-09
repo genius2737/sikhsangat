@@ -17,6 +17,7 @@ import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { openMenuOnUse } from './adminmenu.helper.mjs';
 
 if (process.env.KEYBOARD_SKIP_BROWSER === '1') { console.log('Keyboard browser test skipped (KEYBOARD_SKIP_BROWSER=1)'); process.exit(0); }
 
@@ -70,7 +71,7 @@ async function signIn(browser, opts) {
   const context = await browser.newContext(opts);
   // Google Fonts and anything else outside the test server are blocked, so the run is the same offline.
   await context.route('**/*', (r) => (r.request().url().startsWith(base) ? r.continue() : r.abort('internetdisconnected')));
-  const page = await context.newPage();
+  const page = openMenuOnUse(await context.newPage());
   const errors = [];
   page.on('pageerror', (e) => errors.push(`page error: ${e.message}`));
   page.on('console', (m) => { if (m.type() === 'error' && !/^Failed to load resource/.test(m.text())) errors.push(`console error: ${m.text()}`); });

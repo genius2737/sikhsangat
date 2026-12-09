@@ -1,9 +1,11 @@
 // Granths and Banis (feat_sources, off by default): one place for every text BaniDB serves, each under its own
 // labelled entry, and one search across all of them with the source named on every result.
 import React from 'react';
-import { ScrollView, Text, View } from 'react-native';
+import { ScrollView, Text } from 'react-native';
 import { router, Stack } from 'expo-router';
-import { ArchGrid, ArchTile, SectionTitle, type, typo, useTheme, column } from '@/ui';
+import { ArchGrid, ArchTile, SectionTitle, typo, useTheme, column } from '@/ui';
+import { StateNote } from '@/page/parts';
+import { EmptySaved } from '@/art';
 import { useContent } from '@/content';
 import { API_BANI_COUNT, CHANDI_DI_VAAR } from '@/sources/logic';
 import { LangPicker, SourceSearch, openTarget, useStrings } from '@/sources/components';
@@ -17,7 +19,7 @@ export default function Granths() {
     return (
       <ScrollView style={{ flex: 1, backgroundColor: t.bg }} contentContainerStyle={[column, { padding: 20 }]}>
         <Stack.Screen options={{ title: L.title }} />
-        <Text style={[type.body, { color: t.ink }]}>{L.notOn}</Text>
+        <StateNote art={EmptySaved} body={L.notOn} />
       </ScrollView>
     );
   }

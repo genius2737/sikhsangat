@@ -13,7 +13,7 @@ import { verseCardSvg, cardFileName } from './sharecard/logic';
 import { shareCard } from './sharecard/share';
 import { confirmAction, tell } from './ask';
 import { FONT_STEP, MAX_FONT, MIN_FONT, clampFont } from './settings';
-import { Button, GURMUKHI_LINE, Pill, fonts, type, typo, useA11yPass, useMotionOff, useTheme, radius, column } from './ui';
+import { GURMUKHI_LINE, Pill, fonts, type, typo, useA11yPass, useMotionOff, useTheme, radius, column } from './ui';
 import { StateNote } from './page/parts';
 import { decorative, gurmukhiLang, scrollAnimated, verseRowRole } from './a11y';
 import type { Verse } from './api/banidb';
@@ -308,11 +308,7 @@ export function Reader({ id, load, header, footer, panel, baniId, aids, follow: 
   return (
     <View style={{ flex: 1, backgroundColor: t.reader }}>
       {err ? (
-        <View style={[COLUMN, { padding: 24 }]} accessibilityLiveRegion="polite">
-          <EmptyOffline style={{ maxWidth: 220, alignSelf: 'center', marginBottom: 16 }} />
-          <Text style={[typo('body', err), { color: t.ink, textAlign: 'center', marginBottom: 16 }]}>{err}</Text>
-          <Button title={L.retry} onPress={() => setAttempt((n) => n + 1)} />
-        </View>
+        <StateNote kind="error" art={EmptyOffline} body={err} action={L.retry} onAction={() => setAttempt((n) => n + 1)} style={COLUMN} />
       ) : null}
       {!verses && !err ? <StateNote kind="loading" body="Loading…" /> : null}
       <ScrollView

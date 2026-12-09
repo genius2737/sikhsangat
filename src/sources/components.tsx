@@ -9,7 +9,7 @@ import { Icon } from '@/art/Icon';
 import { EmptySearch } from '@/art/objects';
 import { NO_OUTLINE, frame } from '@/focusRing';
 import { router } from 'expo-router';
-import { Button, GURMUKHI_LINE, Pill, fonts, radius, type, typo, useIconText, useTheme, MIN_TOUCH } from '@/ui';
+import { Button, GURMUKHI_LINE, Pill, fonts, radius, type, useIconText, useTheme, MIN_TOUCH } from '@/ui';
 import { StateNote } from '@/page/parts';
 import type { ReaderAids, ReaderFollow, ReaderText } from '@/Reader';
 import { cleanQuery, MIN_QUERY } from '@/sggs/ang';
@@ -64,7 +64,6 @@ export function useLoad<T>(run: () => Promise<T>, deps: unknown[]) {
   return { data, err, retry: () => setN((x) => x + 1) };
 }
 export function Loading({ err, retry }: { err: unknown; retry: () => void }) {
-  const t = useTheme();
   const { L } = useStrings();
   if (err) return <Message text={L.problems[problemOf(err)]} onRetry={retry} retry={L.retry} />;
   return <StateNote kind="loading" body="Loading…" />;
@@ -167,10 +166,7 @@ export function SourceSearch() {
         {status.kind === 'loading' ? <ActivityIndicator style={{ marginTop: 8 }} color={t.icon} accessibilityLabel={L.searching} /> : null}
         {status.kind === 'error' ? <Message text={L.problems[problemOf(status.e)]} onRetry={() => setAttempt((n) => n + 1)} retry={L.retry} /> : null}
         {status.kind === 'done' && !status.hits.length ? (
-          <View style={{ alignItems: 'center', gap: 12, paddingVertical: 12 }}>
-            <EmptySearch style={{ width: '100%', maxWidth: 160 }} />
-            <Text style={[typo('body', L.noHits), { color: t.sub, textAlign: 'center' }]}>{src === 'A' ? L.keertanSearch : L.noHits}</Text>
-          </View>
+          <StateNote art={EmptySearch} body={src === 'A' ? L.keertanSearch : L.noHits} />
         ) : null}
         {status.kind === 'done' && status.hits.length ? <Text style={[type.small, { color: t.sub, marginBottom: 6 }]}>{L.results(status.total)}</Text> : null}
       </View>

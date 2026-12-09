@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Text, View } from 'react-native';
 import { Stack } from 'expo-router';
 import { P, Screen, SectionTitle, ListGroup, type, typo, useTheme, column } from '@/ui';
+import { StateNote } from '@/page/parts';
 import { EmptySearch } from '@/art/objects';
 import { useContent } from '@/content';
 import NowPlaying from '@/listen/NowPlaying';
@@ -34,10 +35,7 @@ export default function SehajPaath() {
       <Text style={[typo('body', TEXT.intro), { color: t.sub, marginTop: 4, marginBottom: 12 }]}>{TEXT.intro}</Text>
       {search ? <SearchBox value={q} onChange={setQ} placeholder="Search by Ang number or name" /> : null}
       {!shown.length ? (
-        <View style={{ alignItems: 'center', gap: 12, paddingVertical: 24 }}>
-          <EmptySearch style={{ width: '100%', maxWidth: 180 }} />
-          <P muted style={{ textAlign: 'center' }}>Nothing matches.</P>
-        </View>
+        <StateNote art={EmptySearch} body="Nothing matches." />
       ) : null}
       {blocks.map((b) => (
         <View key={b} style={{ marginTop: 8 }}>

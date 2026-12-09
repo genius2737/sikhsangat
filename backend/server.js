@@ -35,6 +35,7 @@
 //              PUT /api/admin/:collection/order, POST|PUT|DELETE /api/admin/:collection[/:id]
 // Dashboard:   GET /admin
 const http = require('http');
+const adminProbe = require('./adminprobe');
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
@@ -1033,20 +1034,11 @@ const server = http.createServer(async (req, res) => {
       if (parts[2] === 'logout-all' && req.method === 'POST') { rotateSecret(); return send(res, 200, { ok: true }); }
       if (parts[2] === 'schema') return send(res, 200, { collections: SCHEMA, configFields: CONFIG_FIELDS, mvpOn: MVP_ON, orderable: ORDERABLE, collectionFeature: COLLECTION_FEATURE, hideable: rowHide.HIDEABLE });
       if (parts[2] === 'stats') return send(res, 200, { version: version(), counts: Object.fromEntries(Object.keys(SCHEMA).map((c) => [c, load(c).length])), library: library() ? library().count : 0, kirtanLibrary: (() => { try { return kirtanEntries({ withLibrary: true }).length; } catch { return null; } })(), accounts: accountsApi.counts().accounts, feedbackNew: feedbackApi.counts().new, config: loadConfig() });
-      // Feature check (job 71): the dashboard tests a public address through the server, so a 404 or 401 that the test
-      // expects is an answer in the page, not an error in the browser's console. Public /api/ addresses only, no sign-in sent.
+      // Feature check (job 71): the dashboard tests a public address through the server (backend/adminprobe.js).
       if (parts[2] === 'probe' && req.method === 'POST') {
         const { url: target = '' } = await body(req);
-        if (typeof target !== 'string' || target.length > 300 || target.includes('..') || !/^\/api\/(?!admin(?:\/|$))[\w\-./?=&%,]*$/.test(target)) return send(res, 400, { error: 'Only public /api/ addresses can be tested' });
-        return await new Promise((done) => {
-          const rq = http.get({ host: '127.0.0.1', port: PORT, path: target, headers: { Accept: 'application/json' }, timeout: 12000 }, (r) => {
-            const chunks = []; let size = 0;
-            r.on('data', (c) => { size += c.length; if (size <= 2e6) chunks.push(c); });
-            r.on('end', () => { let json = null; try { if (size <= 2e6) json = JSON.parse(Buffer.concat(chunks).toString('utf8')); } catch {} done(send(res, 200, { status: r.statusCode, json })); });
-          });
-          rq.on('timeout', () => rq.destroy(new Error('timeout')));
-          rq.on('error', () => done(send(res, 200, { status: 0, json: null })));
-        });
+        if (!adminProbe.valid(target)) return send(res, 400, { error: 'Only public /api/ addresses can be tested' });
+        return send(res, 200, await adminProbe.probe(PORT, target));
       }
       if (parts[2] === 'accounts' && req.method === 'GET') return send(res, 200, accountsApi.counts());
       if (parts[2] === 'tv-codes') return tvApi.adminRoute(req, res, parts);

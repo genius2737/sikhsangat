@@ -2,6 +2,7 @@
 import React from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { GURMUKHI_LINE, MIN_TOUCH, Button, accentPalette, dark, fonts, radius, type, useTheme, type IconName, type Palette, column } from '@/ui';
+import { StateNote } from '@/page/parts';
 import { Icon } from '@/art/Icon';
 import { EmptyOffline, EmptySaved, EmptySearch } from '@/art/objects';
 import { useContent } from '@/content';
@@ -19,8 +20,7 @@ export function useReadingTheme(night: boolean): Palette {
 }
 
 export function PothiOff() {
-  const t = useTheme();
-  return <View style={[COLUMN, { padding: 20 }]}><Text style={[type.body, { color: t.ink }]}>{S.notOn}</Text></View>;
+  return <View style={[COLUMN, { padding: 20 }]}><StateNote art={EmptySaved} body={S.notOn} /></View>;
 }
 
 // One Shabad in a list: its first line in Gurmukhi, the roman under it, and where it is.

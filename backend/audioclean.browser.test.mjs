@@ -17,6 +17,7 @@ import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { openMenuOnUse } from './adminmenu.helper.mjs';
 
 if (process.env.AUDIOCLEAN_SKIP_BROWSER === '1') { console.log('Audio clean browser test skipped (AUDIOCLEAN_SKIP_BROWSER=1)'); process.exit(0); }
 
@@ -91,7 +92,7 @@ async function setSwitch(value) {
   await api('PUT', '/api/admin/config', { ...cfg, feat_audio_clean: value }, t);
 }
 async function signIn(context) {
-  const page = await context.newPage();
+  const page = openMenuOnUse(await context.newPage());
   const errors = [], sent = [];
   page.on('pageerror', (e) => errors.push(`page error: ${e.message}`));
   page.on('console', (x) => { if (x.type() === 'error' && !/^Failed to load resource/.test(x.text())) errors.push(`console error: ${x.text()}`); });

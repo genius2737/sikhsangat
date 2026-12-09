@@ -35,7 +35,6 @@ export function ReviewNote({ compact }: { compact?: boolean }) {
 
 // Switch for the day-before reminder. Shows why if it could not be turned on.
 export function ReminderSwitch({ event, onMessage }: { event: CalEvent; onMessage: (m: string) => void }) {
-  const t = useTheme();
   const { isOn, toggle } = useEventReminders();
   const [busy, setBusy] = useState(false);
   const on = isOn(event.id);

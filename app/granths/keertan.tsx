@@ -4,6 +4,8 @@ import React, { useEffect, useState } from 'react';
 import { ScrollView, Text } from 'react-native';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { GText, ListGroup, ListItem, type, useTheme, column } from '@/ui';
+import { StateNote } from '@/page/parts';
+import { EmptySaved } from '@/art';
 import { useContent } from '@/content';
 import { getKeertanHeaders, getKeertanIndex } from '@/sources/api';
 import { Loading, openTarget, useLoad, useStrings } from '@/sources/components';
@@ -26,7 +28,7 @@ export default function Keertan() {
   const shabads = index.data?.value.filter((x) => listMatches(query, x.gurmukhi)) ?? [];
   const headings = (heads.data?.value ?? []).map((h, i) => ({ h, i })).filter(({ h, i }) => listMatches(query, `${i + 1}.`, h.gurmukhi, h.translit));
   const none = !!query.trim() && (header ? !!index.data && !shabads.length : !!heads.data && !headings.length);
-  if (!on('sources')) return <ScrollView style={{ flex: 1, backgroundColor: t.bg }} contentContainerStyle={[column, { padding: 20 }]}><Text style={[type.body, { color: t.ink }]}>{L.notOn}</Text></ScrollView>;
+  if (!on('sources')) return <ScrollView style={{ flex: 1, backgroundColor: t.bg }} contentContainerStyle={[column, { padding: 20 }]}><StateNote art={EmptySaved} body={L.notOn} /></ScrollView>;
   const title = header ? heads.data?.value.find((h) => h.id === header)?.gurmukhi : null;
   return (
     <ScrollView style={{ flex: 1, backgroundColor: t.bg }} contentContainerStyle={[column, { padding: 20, paddingBottom: 48 }]}>

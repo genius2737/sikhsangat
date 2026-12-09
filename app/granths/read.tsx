@@ -6,7 +6,9 @@ import React, { useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { Reader } from '@/Reader';
-import { GText, Pill, typo, type, useTheme, column } from '@/ui';
+import { GText, Pill, typo, useTheme, column } from '@/ui';
+import { StateNote } from '@/page/parts';
+import { EmptySaved } from '@/art';
 import { useContent } from '@/content';
 import { savePosition } from '@/readerState';
 import { baniText, getBani, getKeertanShabad, getPage, getShabad, setLast } from '@/sources/api';
@@ -35,7 +37,7 @@ export default function Read() {
     return (
       <ScrollView style={{ flex: 1, backgroundColor: t.bg }} contentContainerStyle={[column, { padding: 20 }]}>
         <Stack.Screen options={{ title: L.title }} />
-        <Text style={[type.body, { color: t.ink }]}>{on('sources') ? L.problems.missing : L.notOn}</Text>
+        <StateNote art={EmptySaved} body={on('sources') ? L.problems.missing : L.notOn} />
       </ScrollView>
     );
   }

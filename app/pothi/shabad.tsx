@@ -151,11 +151,7 @@ function Reading({ id, listId }: { id: number; listId: string }) {
       {p.night ? <StatusBar style="light" /> : null}
       {p.awake ? <Awake /> : null}
       {err ? (
-        <View style={[COLUMN, { padding: 24, gap: 16, alignItems: 'center' }]} accessibilityLiveRegion="polite">
-          <EmptyOffline style={{ width: '100%', maxWidth: 220 }} />
-          <Text style={[type.body, { color: t.ink, textAlign: 'center' }]}>{S.loadError}</Text>
-          <Button title={S.retry} onPress={() => setAttempt((n) => n + 1)} />
-        </View>
+        <StateNote kind="error" art={EmptyOffline} body={S.loadError} action={S.retry} onAction={() => setAttempt((n) => n + 1)} style={COLUMN} />
       ) : null}
       {!shabad && !err ? <StateNote kind="loading" body={S.loading} /> : null}
       {shabad ? (
