@@ -4,28 +4,17 @@ These rules apply to every screen of the app, the website, the TV page and the d
 them is not merged. The Design canvas is still the source of truth for layouts; this page holds the rules that do not
 change from screen to screen.
 
-## Colour: warm paper and ink
+## Colour and type (job 69, 9 December 2026)
 
-| Role | Light | Dark | In code (`src/ui.tsx`) |
-|---|---|---|---|
-| Paper (page background) | #F5EFE4 | #0C1718 | `bg` |
-| Reading paper | #FBF7EE | #0F1D1F | `reader` |
-| Card | #FFFFFF | #13262A | `card` |
-| Ink (text) | #12303F | #F2EBDD | `ink` |
-| Soft ink (secondary text) | #4F6470 | #9DB0B1 | `sub` |
-| Rule lines | #E4DAC8 | #22393D | `line` |
-| Navy (hero blocks) | #12303F | #12303F | `navy` |
-| Marigold (accent, never body text) | #F2B134 | #F2B134 | `accent` |
-| Deep marigold (icons only) | #C26A0A | #F2B134 | `icon` |
+All values live in `src/theme.ts`; DESIGN.md explains them. Warm white paper, soft gold, deep navy ink; dark mode is
+night navy with parchment ink for reading before dawn. Soft gold is for the one main action, the chosen state and
+ornament, never for body text (`icon` is the deep gold for icons and small marks).
 
-- Text is ink on paper, or paper on navy. Marigold is for accents and the one main action, not for paragraphs.
 - Use the theme keys, never a new hex value in a screen.
-
-## Type
-
-- Fraunces for headings, DM Sans for text, Noto Sans Gurmukhi for Gurmukhi (`fonts` in `src/ui.tsx`).
-- **Gurmukhi line height: at least 1.9 times the font size.** Use `GURMUKHI_LINE(size)` from `src/ui.tsx`. The vowel
-  signs above and below the letters need the room, or lines touch.
+- Tiro Gurmukhi for headings and Gurbani, Mukta Mahee / Mukta for interface text, translations and Hindi
+  (`fonts` in `src/theme.ts`, files and licences in `assets/fonts`).
+- **Gurmukhi line height: at least 1.9 times the font size.** Use `GURMUKHI_LINE(size)`. The vowel signs above and
+  below the letters need the room, or lines touch.
 - Text follows the person's text size setting. Never fix a height that cuts text off.
 
 ## Touch
@@ -36,16 +25,19 @@ change from screen to screen.
 
 ## Surfaces
 
-- **No shadows and no gradients.** Separate things with a 1 px rule line (`line`) or a change of surface (card on
-  paper, paper on navy).
-- Rounded corners from `radius` in `src/ui.tsx`.
+- **No gradients.** Separate things with space first, then a 1 px rule line (`line`), then a wash (`sunk`, `sand`).
+- **One calm shadow** (`shadow` in `src/theme.ts`), only for things that float above the page: sheets, menus, the
+  mini player if a screen job chooses. Never on lists or ordinary cards.
+- Rounded corners from `radius`.
 
 ## Content
 
 - **No emoji**, anywhere: in the app, notifications, the dashboard, the store listing or the docs.
 - **Never use a sacred symbol as decoration**: no Khanda, no Ik Onkar (ੴ) and no Gurmukhi Gurbani as a logo, icon,
   watermark, bullet, background or loading sign. Gurbani appears only as Gurbani, to be read, with respect.
-- No figurative images of the Gurus.
+- No figurative images of the Gurus or of any Sikh historical figure. Illustrations of architecture, objects and the
+  sangat (faceless, heads covered, shown with respect) are allowed, only from `src/art` in its one style. Guru Granth
+  Sahib Ji is never drawn as a decorative object.
 - **No streaks.** Practice is not a game: no "days in a row" counters, no broken-streak messages, no badges for
   keeping one up. Progress may be shown plainly (for example "12 of 40 pauris read").
 - Our own words only. Nothing copied from another app or website. No photos, audio or articles without permission.

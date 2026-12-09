@@ -96,8 +96,8 @@ Our own, in `src/art/glyphs.ts`: 24 grid, 1.7 stroke, round ends. `<Icon>` takes
 
 ## Illustration
 
-One style, **fine line and gold leaf**: a single 1.4 line, flat soft-gold fills, no gradients, no texture, theme
-colours only (`artLine`, `artFill`, `artFill2`, `artSky`). Architecture is exactly mirrored. One component per
+One style, **fine line and soft gold wash** (owner's choice, 9 December): a single 1.4 line, flat soft-gold washes inside
+it, no gradients, no texture, theme colours only (`artLine`, `artFill`, `artFill2`, `artSky`). Architecture is exactly mirrored. One component per
 picture, so an illustrator's drawing can replace any of them without touching a screen.
 
 | Use | Components |

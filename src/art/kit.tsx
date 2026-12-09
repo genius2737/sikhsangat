@@ -1,4 +1,4 @@
-// Shared parts of the illustrations. One style (DESIGN.md, "fine line and gold leaf"): a single fine line, flat soft
+// Shared parts of the illustrations. One style (DESIGN.md, "fine line and soft gold wash"): a single fine line, flat soft
 // gold fills, no gradients, colours from the theme only, so every piece works in light and dark.
 import React from 'react';
 import { StyleProp, View, ViewStyle } from 'react-native';
