@@ -114,7 +114,8 @@ test('the screens: one folder each, behind its own switch; kirtan and paath insi
   assert.match(cfg, /feat_katha: 'on', feat_videos: 'on', feat_history: 'on'/, 'Katha, Videos and Sikh History are shipped: on by default in the app too');
   assert.match(cfg, /feat_speeches: 'off', feat_dhadi: 'off'/);
   const comp = read('./OfficialLinks.tsx');
-  assert.match(comp, /from '@\/keyboard\/Keyboard'/, 'the search box is the app TextBox');
+  assert.match(comp, /<SearchBox /, "the search box is the app's search box");
+  assert.match(read('../library/components.tsx'), /export function SearchBox[\s\S]*?<TextBox/, 'and that box is the app TextBox');
   assert.doesNotMatch(comp, /\bTextInput\b/);
 });
 
