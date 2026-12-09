@@ -12,6 +12,7 @@ import * as Clipboard from 'expo-clipboard';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Button, MIN_TOUCH, fonts, type, useA11yPass, useMotionOff, type IconName, type Palette } from '@/ui';
+import { Icon } from '@/art/Icon';
 import { scrollAnimated, iconTextColor } from '@/a11y';
 import { useContent } from '@/content';
 import {
@@ -254,7 +255,7 @@ function Chip({ t, label, a11y, active, icon, onPress }: { t: Palette; label: st
       accessibilityState={{ selected: !!active }} {...pressedState(active)}
       style={({ pressed }) => ({ minHeight: MIN_TOUCH, paddingHorizontal: 14, borderRadius: 999, flexDirection: 'row', gap: 6, alignItems: 'center', backgroundColor: active ? t.navy : t.card, borderWidth: 1, borderColor: active ? t.navy : t.line, opacity: pressed ? 0.85 : 1 })}
     >
-      {icon ? <Ionicons name={icon} size={16} color={active ? t.onNavy : t.icon} /> : null}
+      {icon ? <Icon name={icon} size={16} color={active ? t.onNavy : t.icon} /> : null}
       <Text style={[type.label, { color: active ? t.onNavy : t.ink }]}>{label}</Text>
     </Pressable>
   );
@@ -270,7 +271,7 @@ function BarButton({ t, icon, label, a11y, active, disabled, onPress }: { t: Pal
       accessibilityState={{ selected: !!active, disabled: !!disabled }} {...pressedState(active)}
       style={({ pressed }) => ({ flex: 1, minHeight: 48, borderRadius: 14, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4, gap: 2, backgroundColor: active ? t.accent : t.card, borderWidth: 1, borderColor: active ? t.accent : t.line, opacity: disabled ? 0.4 : pressed ? 0.85 : 1 })}
     >
-      <Ionicons name={icon} size={18} color={active ? t.onAccent : t.icon} />
+      <Icon name={icon} size={18} color={active ? t.onAccent : t.icon} />
       <Text style={[type.small, { color: active ? t.onAccent : t.ink, textAlign: 'center' }]} numberOfLines={1}>{label}</Text>
     </Pressable>
   );

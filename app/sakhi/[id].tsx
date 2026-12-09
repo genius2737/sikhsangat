@@ -4,6 +4,7 @@ import { shareWords } from '@/share';
 import { Ionicons } from '@expo/vector-icons';
 import { router, useLocalSearchParams, Stack } from 'expo-router';
 import { Button, Card, IconChip, IconName, MIN_TOUCH, P, Screen, fonts, radius, readingTime, type, useLightStatusBar, useTheme } from '@/ui';
+import { Icon } from '@/art/Icon';
 import { useApp } from '@/store';
 import { Sakhi as Story, TEXT_SIZES, favKey, neighbours, paragraphs, shareText, stepTextSize } from '@/sakhis/logic';
 import { useSakhiTextSize, useSakhis } from '@/sakhis/hooks';
@@ -23,7 +24,7 @@ function HeaderAction({ icon, label, onPress, disabled, selected }: { icon: Icon
       accessibilityState={{ disabled: !!disabled, selected: selected }} {...pressedState(selected)}
       style={({ pressed }) => ({ width: MIN_TOUCH, height: MIN_TOUCH, borderRadius: MIN_TOUCH / 2, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: t.onNavySub, opacity: disabled ? 0.4 : pressed ? 0.7 : 1 })}
     >
-      <Ionicons name={icon} size={20} color={selected ? t.accent : t.onNavy} />
+      <Icon name={icon} size={20} color={selected ? t.accent : t.onNavy} />
     </Pressable>
   );
 }

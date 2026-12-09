@@ -3,12 +3,12 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, FlatList, Modal, Pressable, Text, View } from 'react-native';
 import { KeyboardArea, TextBox } from '@/keyboard/Keyboard';
-import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
   RecordingPresets, getRecordingPermissionsAsync, requestRecordingPermissionsAsync, setAudioModeAsync, useAudioPlayer, useAudioRecorder,
 } from 'expo-audio';
 import { Button, Card, MIN_TOUCH, P, Pill, SwitchRow, fonts, type, useTheme, type IconName } from '@/ui';
+import { Icon } from '@/art/Icon';
 import { API_URL, useContent } from '@/content';
 import { useListen } from '@/listen/PlayerProvider';
 import { useTracks, searchReady } from '@/library/hooks';
@@ -71,7 +71,7 @@ export function RoundButton({ icon, label, onPress, disabled, color, size = MIN_
   return (
     <Pressable onPress={onPress} disabled={disabled} accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ disabled: !!disabled }} hitSlop={4}
       style={({ pressed }) => ({ width: size, height: size, borderRadius: 999, alignItems: 'center', justifyContent: 'center', opacity: disabled ? 0.3 : pressed ? 0.6 : 1 })}>
-      <Ionicons name={icon} size={Math.round(size * 0.5)} color={color ?? t.icon} />
+      <Icon name={icon} size={Math.round(size * 0.5)} color={color ?? t.icon} />
     </Pressable>
   );
 }

@@ -1,10 +1,10 @@
 import React, { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { FlatList, PanResponder, Pressable, ScrollView, Text, View, useWindowDimensions } from 'react-native';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
-import { Ionicons } from '@expo/vector-icons';
 import { useContent } from '@/content';
 import { searchAny } from '@/keyboard/logic';
 import { IconName, MIN_TOUCH, radius, type } from '@/ui';
+import { Icon } from '@/art/Icon';
 import { BigButton, cardWidth, FamilyGate, Field, Notice, NotFound, PersonCard, relationText, SwitchRow, T } from '@/familytree/components';
 import { currentTree, useFamily, useLook, type Look } from '@/familytree/hooks';
 import {
@@ -174,7 +174,7 @@ function Tool({ icon, label, onPress, look, disabled }: { icon: IconName; label:
         minHeight: Math.max(MIN_TOUCH, look.fs(44)), paddingHorizontal: 12, borderRadius: radius.pill, borderWidth: look.border, borderColor: look.line, backgroundColor: t.card,
         flexDirection: 'row', alignItems: 'center', gap: 6, opacity: disabled ? 0.45 : pressed ? 0.8 : 1,
       })}>
-      <Ionicons name={icon} size={look.fs(18)} color={t.icon} />
+      <Icon name={icon} size={look.fs(18)} color={t.icon} />
       <Text style={[type.label, { color: t.ink, fontSize: look.fs(14) }]}>{label}</Text>
     </Pressable>
   );
