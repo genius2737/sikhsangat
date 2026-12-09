@@ -2,17 +2,17 @@
 // text size, night mode, screen kept on, copy and share as text, and the kirtan bar. With ?list=<id> it can open the
 // next Shabad in that list.
 import React, { memo, useCallback, useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Modal, Pressable, ScrollView, Text, View, type LayoutChangeEvent } from 'react-native';
+import { ActivityIndicator, BackHandler, Modal, Platform, Pressable, ScrollView, Text, View, type LayoutChangeEvent } from 'react-native';
 import { shareWords } from '@/share';
 import { KeyboardArea, TextBox } from '@/keyboard/Keyboard';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useKeepAwake } from 'expo-keep-awake';
 import * as Clipboard from 'expo-clipboard';
-import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Button, MIN_TOUCH, fonts, type, useA11yPass, useMotionOff, type IconName, type Palette } from '@/ui';
+import { Button, GURMUKHI_LINE, MIN_TOUCH, fonts, radius, type, useA11yPass, useMotionOff, type IconName, type Palette } from '@/ui';
 import { Icon } from '@/art/Icon';
+import { EmptyOffline } from '@/art/objects';
 import { scrollAnimated, iconTextColor } from '@/a11y';
 import { useContent } from '@/content';
 import {
@@ -21,7 +21,7 @@ import {
 } from '@/pothi/logic';
 import { loadShabad, update, usePothi } from '@/pothi/storage';
 import { KirtanBar, usePlayAlong } from '@/pothi/PlayAlong';
-import { PothiOff, useReadingTheme } from '@/pothi/components';
+import { COLUMN, PothiOff, useReadingTheme } from '@/pothi/components';
 import { S } from '@/pothi/strings';
 import { pressedState } from '@/a11y';
 
@@ -50,6 +50,18 @@ function Reading({ id, listId }: { id: number; listId: string }) {
   const [err, setErr] = useState(false);
   const [attempt, setAttempt] = useState(0);
   const [about, setAbout] = useState(false);
+  // Display choices and the Shabad's actions wait behind the bar's Text and More, so the Shabad has the page.
+  const [panel, setPanel] = useState<'text' | 'more' | null>(null);
+  useEffect(() => {
+    if (!panel) return;
+    if (Platform.OS === 'web') {
+      const key = (e: KeyboardEvent) => { if (e.key === 'Escape') setPanel(null); };
+      window.addEventListener('keydown', key);
+      return () => window.removeEventListener('keydown', key);
+    }
+    const sub = BackHandler.addEventListener('hardwareBackPress', () => { setPanel(null); return true; });
+    return () => sub.remove();
+  }, [panel]);
   const [picker, setPicker] = useState(false);
   const [toast, setToast] = useState('');
   const [hl, setHl] = useState(-1); // highlighted line without timings (tap or auto-scroll)
@@ -137,20 +149,13 @@ function Reading({ id, listId }: { id: number; listId: string }) {
       <Stack.Screen options={{ title: ref0 ? (shabad?.ang ? S.ang(shabad.ang) : S.title) : '', headerStyle: { backgroundColor: t.bg }, headerTintColor: t.ink }} />
       {p.night ? <StatusBar style="light" /> : null}
       {p.awake ? <Awake /> : null}
-      <View style={{ borderBottomWidth: 1, borderBottomColor: t.line, backgroundColor: t.bg }}>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingHorizontal: 16, paddingVertical: 10 }}>
-          <Chip t={t} label="A−" a11y={S.smaller} onPress={() => setPref('size', clampSize(p.size - SIZE_STEP))} />
-          <Chip t={t} label="A+" a11y={S.larger} onPress={() => setPref('size', clampSize(p.size + SIZE_STEP))} />
-          <Chip t={t} label={p.larivaar ? S.larivaar : S.padched} a11y={`${p.larivaar ? S.larivaar : S.padched}. ${S.larivaarHelp}`} active={p.larivaar} onPress={() => setPref('larivaar', !p.larivaar)} />
-          <Chip t={t} label={S.roman} active={p.roman} onPress={() => setPref('roman', !p.roman)} />
-          <Chip t={t} label={S.english} active={p.english} onPress={() => setPref('english', !p.english)} />
-          <Chip t={t} label={S.punjabi} active={p.punjabi} onPress={() => setPref('punjabi', !p.punjabi)} />
-          <Chip t={t} label={S.night} icon="moon" active={p.night} onPress={() => setPref('night', !p.night)} />
-          <Chip t={t} label={S.awake} icon="sunny" active={p.awake} onPress={() => setPref('awake', !p.awake)} />
-        </ScrollView>
-      </View>
-
-      {err ? <View style={{ padding: 20, gap: 12 }}><Text style={[type.body, { color: t.ink }]}>{S.loadError}</Text><Button title={S.retry} onPress={() => setAttempt((n) => n + 1)} /></View> : null}
+      {err ? (
+        <View style={[COLUMN, { padding: 24, gap: 16, alignItems: 'center' }]} accessibilityLiveRegion="polite">
+          <EmptyOffline style={{ width: '100%', maxWidth: 220 }} />
+          <Text style={[type.body, { color: t.ink, textAlign: 'center' }]}>{S.loadError}</Text>
+          <Button title={S.retry} onPress={() => setAttempt((n) => n + 1)} />
+        </View>
+      ) : null}
       {!shabad && !err ? <View style={{ padding: 30, alignItems: 'center', gap: 10 }}><ActivityIndicator color={t.icon} /><Text style={[type.small, { color: t.sub }]}>{S.loading}</Text></View> : null}
       {shabad ? (
         <ScrollView
@@ -159,15 +164,16 @@ function Reading({ id, listId }: { id: number; listId: string }) {
           onLayout={(e) => { view.current.h = e.nativeEvent.layout.height; }}
           onContentSizeChange={(_, h) => { view.current.content = h; }}
           onScroll={(e) => { y.current = e.nativeEvent.contentOffset.y; if (Date.now() > ownUntil.current) userAt.current = Date.now(); }}
-          onScrollBeginDrag={() => { userAt.current = Date.now(); }}
-          contentContainerStyle={{ paddingHorizontal: 22, paddingTop: 16, paddingBottom: 40 }}
+          onScrollBeginDrag={() => { userAt.current = Date.now(); setPanel(null); }}
+          contentContainerStyle={[COLUMN, { paddingHorizontal: 24, paddingTop: 16, paddingBottom: 56 }]}
         >
-          <Text style={[type.small, { color: t.sub }]}>{[shabad.ang ? S.ang(shabad.ang) : '', shabad.raag, shabad.writer].filter(Boolean).join(' · ')}{fromPhone ? ` · ${S.fromPhone}` : ''}</Text>
-          <Pressable onPress={() => setAbout(!about)} accessibilityRole="button" accessibilityState={{ expanded: about }} aria-expanded={about} style={{ minHeight: MIN_TOUCH, justifyContent: 'center' }}>
-            <Text style={[type.label, { color: iconText }]}>{S.about} {about ? '▴' : '▾'}</Text>
+          <Text style={[type.small, { color: t.sub, textAlign: 'center' }]}>{[shabad.ang ? S.ang(shabad.ang) : '', shabad.raag, shabad.writer].filter(Boolean).join(' · ')}{fromPhone ? ` · ${S.fromPhone}` : ''}</Text>
+          <Pressable onPress={() => setAbout(!about)} accessibilityRole="button" accessibilityState={{ expanded: about }} aria-expanded={about} style={{ minHeight: MIN_TOUCH, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 }}>
+            <Text style={[type.label, { color: iconText }]}>{S.about}</Text>
+            <Icon name={about ? 'chevron-up' : 'chevron-down'} size={16} color={t.icon} />
           </Pressable>
           {about ? (
-            <View style={{ borderRadius: 14, borderWidth: 1, borderColor: t.line, backgroundColor: t.card, padding: 14, marginBottom: 12, gap: 6 }}>
+            <View style={{ borderTopWidth: 1, borderBottomWidth: 1, borderColor: t.line, paddingVertical: 12, marginBottom: 16, gap: 6 }}>
               <Text style={[type.body, { color: t.ink }]} selectable>{S.shabadNo(shabad.id)}</Text>
               <Text style={[type.small, { color: t.sub }]}>{S.larivaarHelp}</Text>
               <Text style={[type.small, { color: t.sub }]}>{S.respect}</Text>
@@ -191,31 +197,50 @@ function Reading({ id, listId }: { id: number; listId: string }) {
       ) : null}
 
       {toast ? (
-        <View pointerEvents="none" accessibilityLiveRegion="polite" style={{ position: 'absolute', alignSelf: 'center', bottom: Math.max(insets.bottom, 10) + 140, paddingHorizontal: 16, paddingVertical: 10, borderRadius: 999, backgroundColor: t.navy }}>
+        <View pointerEvents="none" accessibilityLiveRegion="polite" style={{ position: 'absolute', alignSelf: 'center', bottom: Math.max(insets.bottom, 10) + 90, paddingHorizontal: 16, paddingVertical: 10, borderRadius: 999, backgroundColor: t.navy }}>
           <Text style={[type.label, { color: t.onNavy }]}>{toast}</Text>
         </View>
       ) : null}
 
       <KirtanBar pa={pa} t={t} onPlay={() => { userAt.current = 0; }} />
-      {shabad && !following ? (
-        <View style={{ flexDirection: 'row', gap: 8, paddingHorizontal: 16, paddingTop: 8, backgroundColor: t.bg, borderTopWidth: 1, borderTopColor: t.line }}>
-          <BarButton t={t} icon={auto ? 'pause' : 'arrow-down'} label={auto ? S.stopScroll : S.autoScroll} active={auto} onPress={() => setAuto(!auto)} />
-          <BarButton t={t} icon="speedometer" label={SPEED_NAMES[p.speed]} a11y={`${S.speed(SPEED_NAMES[p.speed])}. Tap to change.`} onPress={() => setPref('speed', (p.speed + 1) % SPEEDS.length)} />
-        </View>
+      {shabad && panel ? (
+        <ScrollView style={{ flexGrow: 0, flexShrink: 0, maxHeight: '55%', borderTopWidth: 1, borderTopColor: t.line, backgroundColor: t.bg }} contentContainerStyle={[COLUMN, { flexDirection: 'row', flexWrap: 'wrap', gap: 8, padding: 16 }]}>
+          {panel === 'text' ? (
+            <>
+              <Chip t={t} label="A−" a11y={S.smaller} onPress={() => setPref('size', clampSize(p.size - SIZE_STEP))} />
+              <Chip t={t} label="A+" a11y={S.larger} onPress={() => setPref('size', clampSize(p.size + SIZE_STEP))} />
+              <Chip t={t} label={p.larivaar ? S.larivaar : S.padched} a11y={`${p.larivaar ? S.larivaar : S.padched}. ${S.larivaarHelp}`} active={p.larivaar} onPress={() => setPref('larivaar', !p.larivaar)} />
+              <Chip t={t} label={S.roman} active={p.roman} onPress={() => setPref('roman', !p.roman)} />
+              <Chip t={t} label={S.english} active={p.english} onPress={() => setPref('english', !p.english)} />
+              <Chip t={t} label={S.punjabi} active={p.punjabi} onPress={() => setPref('punjabi', !p.punjabi)} />
+              <Chip t={t} label={S.night} icon="moon" active={p.night} onPress={() => setPref('night', !p.night)} />
+              <Chip t={t} label={S.awake} icon="sunny" active={p.awake} onPress={() => setPref('awake', !p.awake)} />
+              <Chip t={t} label={`Speed: ${SPEED_NAMES[p.speed]}`} icon="speedometer" a11y={`${S.speed(SPEED_NAMES[p.speed])}. Tap to change.`} onPress={() => setPref('speed', (p.speed + 1) % SPEEDS.length)} />
+            </>
+          ) : (
+            <>
+              <Chip t={t} label={S.addToList} icon="add-circle-outline" onPress={() => { setPanel(null); setPicker(true); }} />
+              <Chip t={t} label={S.copy} icon="copy-outline" onPress={copy} />
+              <Chip t={t} label={S.share} icon="share-outline" onPress={share} />
+            </>
+          )}
+        </ScrollView>
       ) : null}
       {shabad ? (
-        <View style={{ paddingHorizontal: 16, paddingTop: 8, paddingBottom: Math.max(insets.bottom, 10), backgroundColor: t.bg, borderTopWidth: following ? 1 : 0, borderTopColor: t.line, gap: 8 }}>
-          {list ? (
-            <View style={{ flexDirection: 'row', gap: 8 }}>
-              <BarButton t={t} icon="chevron-back" label={S.prevInList(list.name)} disabled={!prev} onPress={() => prev && openIn(prev.id)} />
-              <BarButton t={t} icon="chevron-forward" label={next ? S.nextInList(list.name) : S.endOfList} disabled={!next} onPress={() => next && openIn(next.id)} />
+        <View style={{ paddingTop: 6, paddingBottom: Math.max(insets.bottom, 6), backgroundColor: t.bg, borderTopWidth: 1, borderTopColor: t.line }}>
+          <View style={[COLUMN, { paddingHorizontal: 8, gap: 4 }]}>
+            {list ? (
+              <View style={{ flexDirection: 'row', gap: 4 }}>
+                <BarButton t={t} icon="chevron-back" label={S.prevInList(list.name)} disabled={!prev} onPress={() => prev && openIn(prev.id)} />
+                <BarButton t={t} icon="chevron-forward" label={next ? S.nextInList(list.name) : S.endOfList} disabled={!next} onPress={() => next && openIn(next.id)} />
+              </View>
+            ) : null}
+            <View style={{ flexDirection: 'row', gap: 4 }}>
+              {!following ? <BarButton t={t} icon={auto ? 'pause' : 'arrow-down'} label={auto ? S.stopScroll : S.autoScroll} active={auto} onPress={() => setAuto(!auto)} /> : null}
+              <BarButton t={t} icon="text" label={S.textButton} a11y={S.textButtonLabel} active={panel === 'text'} expanded={panel === 'text'} onPress={() => setPanel(panel === 'text' ? null : 'text')} />
+              <BarButton t={t} icon={fav ? 'heart' : 'heart-outline'} label={S.favourite} a11y={fav ? S.unfavourite : S.favourite} active={fav} onPress={() => ref0 && update((s) => toggleFavourite(s, ref0))} />
+              <BarButton t={t} icon="list" label={S.moreButton} a11y={S.moreButtonLabel} active={panel === 'more'} expanded={panel === 'more'} onPress={() => setPanel(panel === 'more' ? null : 'more')} />
             </View>
-          ) : null}
-          <View style={{ flexDirection: 'row', gap: 8 }}>
-            <BarButton t={t} icon={fav ? 'heart' : 'heart-outline'} label={S.favourite} a11y={fav ? S.unfavourite : S.favourite} active={fav} onPress={() => ref0 && update((s) => toggleFavourite(s, ref0))} />
-            <BarButton t={t} icon="add-circle-outline" label={S.addToList} onPress={() => setPicker(true)} />
-            <BarButton t={t} icon="copy-outline" label={S.copy} onPress={copy} />
-            <BarButton t={t} icon="share-outline" label={S.share} onPress={share} />
           </View>
         </View>
       ) : null}
@@ -236,12 +261,12 @@ const LineRow = memo(function LineRow({ l, i, lit, t, size, larivaar, roman, eng
       onLayout={(e) => onLayoutAt(i, e)}
       accessibilityHint={S.tapLine}
       accessibilityState={{ selected: lit }} {...pressedState(lit)}
-      style={{ marginBottom: 14, paddingVertical: 6, paddingHorizontal: 8, marginHorizontal: -8, borderRadius: 12, backgroundColor: lit ? t.sand : 'transparent', borderLeftWidth: 4, borderLeftColor: lit ? t.accent : 'transparent' }}
+      style={{ marginBottom: 18, paddingVertical: 5, paddingHorizontal: 11, marginHorizontal: -12, borderRadius: radius.chip, borderWidth: 1, borderColor: lit ? t.gold : 'transparent', backgroundColor: lit ? t.sand : 'transparent' }}
     >
-      <Text style={{ color: t.ink, fontFamily: fonts.gurmukhiBold, fontSize: size, lineHeight: Math.round(size * 1.7) }}>{larivaar ? l.larivaar : l.gurmukhi}</Text>
-      {roman && l.roman ? <Text style={{ color: t.sub, fontFamily: fonts.medium, fontSize: sub, lineHeight: Math.round(sub * 1.5), marginTop: 4 }}>{l.roman}</Text> : null}
-      {punjabi && l.punjabi ? <Text style={{ color: t.ink, fontFamily: fonts.gurmukhi, fontSize: sub, lineHeight: Math.round(sub * 1.7), marginTop: 4 }}>{l.punjabi}</Text> : null}
-      {english && l.english ? <Text style={{ color: t.sub, fontFamily: fonts.body, fontSize: sub, lineHeight: Math.round(sub * 1.55), marginTop: 4 }}>{l.english}</Text> : null}
+      <Text style={{ color: t.ink, fontFamily: fonts.gurmukhiBold, fontSize: size, lineHeight: GURMUKHI_LINE(size) }}>{larivaar ? l.larivaar : l.gurmukhi}</Text>
+      {roman && l.roman ? <Text style={{ color: lit ? t.ink : t.sub, fontFamily: fonts.medium, fontSize: sub, lineHeight: Math.round(sub * 1.5), marginTop: 4 }}>{l.roman}</Text> : null}
+      {punjabi && l.punjabi ? <Text style={{ color: t.ink, fontFamily: fonts.gurmukhi, fontSize: sub, lineHeight: GURMUKHI_LINE(sub), marginTop: 4 }}>{l.punjabi}</Text> : null}
+      {english && l.english ? <Text style={{ color: lit ? t.ink : t.sub, fontFamily: fonts.body, fontSize: sub, lineHeight: Math.round(sub * 1.55), marginTop: 4 }}>{l.english}</Text> : null}
     </Pressable>
   );
 });
@@ -253,26 +278,26 @@ function Chip({ t, label, a11y, active, icon, onPress }: { t: Palette; label: st
       accessibilityRole="button"
       accessibilityLabel={a11y ?? label}
       accessibilityState={{ selected: !!active }} {...pressedState(active)}
-      style={({ pressed }) => ({ minHeight: MIN_TOUCH, paddingHorizontal: 14, borderRadius: 999, flexDirection: 'row', gap: 6, alignItems: 'center', backgroundColor: active ? t.navy : t.card, borderWidth: 1, borderColor: active ? t.navy : t.line, opacity: pressed ? 0.85 : 1 })}
+      style={({ pressed }) => ({ minHeight: MIN_TOUCH, paddingHorizontal: 14, borderRadius: 999, flexDirection: 'row', gap: 6, alignItems: 'center', backgroundColor: active ? t.primary : t.card, borderWidth: 1, borderColor: active ? t.primary : t.line, opacity: pressed ? 0.85 : 1 })}
     >
-      {icon ? <Icon name={icon} size={16} color={active ? t.onNavy : t.icon} /> : null}
-      <Text style={[type.label, { color: active ? t.onNavy : t.ink }]}>{label}</Text>
+      {icon ? <Icon name={icon} size={16} color={active ? t.onPrimary : t.icon} /> : null}
+      <Text style={[type.label, { color: active ? t.onPrimary : t.ink }]}>{label}</Text>
     </Pressable>
   );
 }
 
-function BarButton({ t, icon, label, a11y, active, disabled, onPress }: { t: Palette; icon: IconName; label: string; a11y?: string; active?: boolean; disabled?: boolean; onPress: () => void }) {
+function BarButton({ t, icon, label, a11y, active, expanded, disabled, onPress }: { t: Palette; icon: IconName; label: string; a11y?: string; active?: boolean; expanded?: boolean; disabled?: boolean; onPress: () => void }) {
   return (
     <Pressable
       onPress={onPress}
       disabled={disabled}
       accessibilityRole="button"
       accessibilityLabel={a11y ?? label}
-      accessibilityState={{ selected: !!active, disabled: !!disabled }} {...pressedState(active)}
-      style={({ pressed }) => ({ flex: 1, minHeight: 48, borderRadius: 14, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4, gap: 2, backgroundColor: active ? t.accent : t.card, borderWidth: 1, borderColor: active ? t.accent : t.line, opacity: disabled ? 0.4 : pressed ? 0.85 : 1 })}
+      accessibilityState={{ selected: !!active, disabled: !!disabled, expanded }} aria-expanded={expanded} {...(expanded === undefined ? pressedState(active) : {})}
+      style={({ pressed }) => ({ flex: 1, minHeight: 52, borderRadius: 14, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4, gap: 2, backgroundColor: active ? t.sand : 'transparent', opacity: disabled ? 0.4 : pressed ? 0.6 : 1 })}
     >
-      <Icon name={icon} size={18} color={active ? t.onAccent : t.icon} />
-      <Text style={[type.small, { color: active ? t.onAccent : t.ink, textAlign: 'center' }]} numberOfLines={1}>{label}</Text>
+      <Icon name={icon} size={20} color={active ? t.ink : t.icon} />
+      <Text style={[type.small, { color: t.ink, textAlign: 'center' }]} numberOfLines={1}>{label}</Text>
     </Pressable>
   );
 }
@@ -299,7 +324,7 @@ function ListPicker({ visible, onClose, shabad, t, say }: { visible: boolean; on
       {/* A Modal draws above the app, so it holds its own in-app keyboard (feat_keyboard). */}
       <KeyboardArea>
       <View style={{ flex: 1, backgroundColor: 'rgba(12,23,24,0.55)', justifyContent: 'flex-end' }}>
-        <View accessibilityViewIsModal style={{ backgroundColor: t.bg, borderTopLeftRadius: 24, borderTopRightRadius: 24, padding: 20, maxHeight: '80%' }}>
+        <View accessibilityViewIsModal style={[COLUMN, { backgroundColor: t.bg, borderTopLeftRadius: radius.sheet, borderTopRightRadius: radius.sheet, padding: 20, maxHeight: '80%' }]}>
           <Text accessibilityRole="header" style={[type.title, { color: t.ink, marginBottom: 6 }]}>{S.pickList}</Text>
           <Text style={[type.small, { color: t.sub, marginBottom: 10 }]}>{S.savedOffline}</Text>
           <ScrollView keyboardShouldPersistTaps="handled">
@@ -308,7 +333,7 @@ function ListPicker({ visible, onClose, shabad, t, say }: { visible: boolean; on
               return (
                 <Pressable key={l.id} onPress={() => toggle(l.id, l.name)} accessibilityRole="checkbox" accessibilityState={{ checked: has }} aria-checked={has}
                   style={({ pressed }) => ({ minHeight: 52, flexDirection: 'row', alignItems: 'center', gap: 12, borderBottomWidth: 1, borderBottomColor: t.line, opacity: pressed ? 0.7 : 1 })}>
-                  <Ionicons name={has ? 'checkbox' : 'square-outline'} size={24} color={t.icon} />
+                  <Icon name={has ? 'checkbox' : 'square-outline'} size={24} color={t.icon} />
                   <Text style={[type.bodyStrong, { color: t.ink, flex: 1 }]}>{l.name}</Text>
                   <Text style={[type.small, { color: t.sub }]}>{S.shabads(l.items.length)}</Text>
                 </Pressable>

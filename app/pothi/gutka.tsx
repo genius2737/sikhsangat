@@ -3,12 +3,12 @@ import React, { useState } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { TextBox } from '@/keyboard/Keyboard';
 import { router, Stack } from 'expo-router';
-import { Button, GText, MIN_TOUCH, fonts, type, useTheme } from '@/ui';
+import { Button, GText, MIN_TOUCH, fonts, radius, type, useTheme } from '@/ui';
 import { useContent } from '@/content';
 import { useMiniPlayerSpace } from '@/listen/placement';
 import { FAV_ID, createList, moveList, newListId } from '@/pothi/logic';
 import { update, usePothi } from '@/pothi/storage';
-import { IconButton, PothiOff } from '@/pothi/components';
+import { COLUMN, IconButton, PothiOff } from '@/pothi/components';
 import { PA, S } from '@/pothi/strings';
 
 export default function Gutka() {
@@ -27,16 +27,16 @@ export default function Gutka() {
   return (
     <>
       <Stack.Screen options={{ title: S.myGutka }} />
-      <ScrollView style={{ flex: 1, backgroundColor: t.bg }} keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: 20, paddingBottom: 48 + extra }}>
+      <ScrollView style={{ flex: 1, backgroundColor: t.bg }} keyboardShouldPersistTaps="handled" contentContainerStyle={[COLUMN, { padding: 20, paddingBottom: 48 + extra }]}>
         <GText size={20} bold>{PA.myGutka}</GText>
         <Text style={[type.body, { color: t.sub, marginBottom: 16 }]}>{S.myGutkaDetail}. {S.savedOffline}</Text>
         {st.lists.map((l, i) => (
-          <View key={l.id} style={{ flexDirection: 'row', alignItems: 'center', borderRadius: 16, borderWidth: 1, borderColor: t.line, backgroundColor: t.card, marginBottom: 10, paddingRight: 4 }}>
+          <View key={l.id} style={{ flexDirection: 'row', alignItems: 'center', borderBottomWidth: 1, borderBottomColor: t.line }}>
             <Pressable
               onPress={() => router.push({ pathname: '/pothi/list', params: { id: l.id } })}
               accessibilityRole="button"
               accessibilityLabel={`${l.name}, ${S.shabads(l.items.length)}`}
-              style={({ pressed }) => ({ flex: 1, minHeight: 56, padding: 14, opacity: pressed ? 0.8 : 1 })}
+              style={({ pressed }) => ({ flex: 1, minHeight: 64, paddingVertical: 12, justifyContent: 'center', opacity: pressed ? 0.6 : 1 })}
             >
               <Text style={[type.bodyStrong, { color: t.ink }]}>{l.id === FAV_ID ? `${S.favourites} · ${PA.favourites}` : l.name}</Text>
               <Text style={[type.small, { color: t.sub }]}>{S.shabads(l.items.length)}</Text>
@@ -49,10 +49,10 @@ export default function Gutka() {
             ) : null}
           </View>
         ))}
-        <Text style={[type.label, { color: t.ink, marginTop: 14, marginBottom: 6 }]}>{S.newListName}</Text>
+        <Text style={[type.label, { color: t.ink, marginTop: 24, marginBottom: 8 }]}>{S.newListName}</Text>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, alignItems: 'center' }}>
           <TextBox value={name} onChangeText={setName} onSubmitEditing={make} placeholder={S.newListHint} placeholderTextColor={t.sub} maxLength={40} accessibilityLabel={S.newListName}
-            style={{ flexGrow: 1, flexBasis: 180, minWidth: 0, minHeight: MIN_TOUCH + 4, borderRadius: 14, borderWidth: 1, borderColor: t.line, backgroundColor: t.card, paddingHorizontal: 14, color: t.ink, fontFamily: fonts.body, fontSize: 16 }} />
+            style={{ flexGrow: 1, flexBasis: 180, minWidth: 0, minHeight: MIN_TOUCH + 4, borderRadius: radius.chip, borderWidth: 1, borderColor: t.line, backgroundColor: t.card, paddingHorizontal: 14, color: t.ink, fontFamily: fonts.body, fontSize: 16 }} />
           <Button title={S.create} icon="add" onPress={make} disabled={!name.trim()} />
         </View>
       </ScrollView>
