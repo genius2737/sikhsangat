@@ -1,6 +1,10 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { BackHandler, ScrollView, Text, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { BackHandler, Pressable, ScrollView, Text, View } from 'react-native';
+import { Icon } from '@/art/Icon';
+import { ArchCrown } from '@/art/ornament';
+import { Fold } from '@/reader/Fold';
+import { AngSlider } from '@/sggs/AngSlider';
+import { useVyakhyaSaved } from '@/vyakhya/store';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { Reader } from '@/Reader';
 import type { SearchHit } from '@/api/banidb';
@@ -11,7 +15,7 @@ import { LAST_ANG, parseAng } from '@/sggs/ang';
 import { AngField, AngNavigator } from '@/sggs/AngNavigator';
 import { FirstLetterSearch } from '@/sggs/Search';
 import { RespectNote } from '@/sggs/RespectNote';
-import { Card, GText, Pill, Row, SectionTitle, type, useTheme } from '@/ui';
+import { GText, ListGroup, ListItem, Pill, Row, SectionTitle, radius, type, useTheme } from '@/ui';
 import { angTopic } from '@/vyakhya/logic';
 import { VyakhyaPanel } from '@/vyakhya/Panel';
 import { FeedbackLink } from '@/feedback/FeedbackLink';
@@ -30,6 +34,7 @@ export default function Sggs() {
   const { state } = useApp();
   const { on } = useContent();
   const { state: ss, ready } = useSggsState();
+  const { saved: vy } = useVyakhyaSaved();
   const params = useLocalSearchParams<{ ang?: string }>();
   const linked = parseAng(params.ang ?? '');
   const linkedAng = 'ang' in linked ? linked.ang : null;
@@ -75,16 +80,21 @@ export default function Sggs() {
           load={() => loadAng(ang).then((v) => { setLastAng(ang); prefetchAng(ang + 1); return v; })}
           header={
             <>
-              <Text style={[type.overline, { color: t.sub, marginBottom: 18 }]}>
-                {`ANG ${ang} OF ${LAST_ANG}${isAngSaved(ss, ang) ? '  ·  SAVED FOR OFFLINE' : ''}`}
+              <Text style={[type.small, { color: t.sub, textAlign: 'center', marginBottom: 16 }]}>
+                {`Ang ${ang} of ${LAST_ANG}${isAngSaved(ss, ang) ? '  ·  saved for offline' : ''}`}
               </Text>
-              {/* Vyakhya (feat_vyakhya, off by default): Path only / Path with vyakhya for this Ang. */}
-              <VyakhyaPanel topic={angTopic(ang)} ang={ang} inReader />
-              <FeedbackLink screen="ang" style={{ marginTop: 0, marginBottom: 16 }} />
-              {/* Sehaj Paath (feat_sehaj): the recording of this Ang, or both on a shared boundary Ang. */}
-              {on('sehaj') ? <SehajForAng ang={ang} onGo={setAng} /> : null}
+              {on('vyakhya') || on('sehaj') ? (
+                <Fold key={ang} label={on('sehaj') && on('vyakhya') ? 'Listen and vyakhya' : on('sehaj') ? 'Listen' : 'Vyakhya'} startOpen={on('vyakhya') && vy.mode === 'vyakhya'}>
+                  {/* Vyakhya (feat_vyakhya, off by default): Path only / Path with vyakhya for this Ang. */}
+                  <VyakhyaPanel topic={angTopic(ang)} ang={ang} inReader />
+                  {/* Sehaj Paath (feat_sehaj): the recording of this Ang, or both on a shared boundary Ang. */}
+                  {on('sehaj') ? <SehajForAng ang={ang} onGo={setAng} flat /> : null}
+                </Fold>
+              ) : null}
             </>
           }
+          footer={<FeedbackLink screen="ang" />}
+          panel={<AngSlider value={ang} onChange={(n) => n !== ang && setAng(n)} />}
         />
       </View>
     );
@@ -96,36 +106,33 @@ export default function Sggs() {
     .sort((a, b) => a - b);
 
   return (
-    <ScrollView style={{ flex: 1, backgroundColor: t.bg }} contentContainerStyle={{ padding: 20, paddingBottom: 48 }} keyboardShouldPersistTaps="handled">
+    <ScrollView style={{ flex: 1, backgroundColor: t.bg }} contentContainerStyle={{ width: '100%', maxWidth: 640, alignSelf: 'center', padding: 20, paddingBottom: 48 }} keyboardShouldPersistTaps="handled">
       <Stack.Screen options={{ title: 'Guru Granth Sahib' }} />
       {note}
-      <GText size={24} bold style={{ lineHeight: 40 }}>ਸ੍ਰੀ ਗੁਰੂ ਗ੍ਰੰਥ ਸਾਹਿਬ ਜੀ</GText>
-      <Text style={[type.body, { color: t.sub, marginBottom: 16 }]}>{`Read by Ang, 1 to ${LAST_ANG}.`}</Text>
+      <ArchCrown style={{ maxWidth: 360, alignSelf: 'center' }} />
+      <GText size={26} bold style={{ textAlign: 'center' }}>ਸ੍ਰੀ ਗੁਰੂ ਗ੍ਰੰਥ ਸਾਹਿਬ ਜੀ</GText>
+      <Text style={[type.body, { color: t.sub, textAlign: 'center', marginBottom: 24 }]}>{`Read by Ang, 1 to ${LAST_ANG}.`}</Text>
 
-      {ready && ss.lastAng ? (
-        <Card tone="navy" onPress={() => setAng(ss.lastAng)} accessibilityLabel={`Continue from Ang ${ss.lastAng}`} style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-          <View style={{ flex: 1 }}>
-            <Text style={[type.overline, { color: t.onNavySub }]}>CONTINUE</Text>
-            <Text style={[type.title, { color: t.onNavy }]}>{`Continue from Ang ${ss.lastAng}`}</Text>
-            {ss.lastAt ? <Text style={[type.small, { color: t.onNavySub }]}>{`Last read ${when(ss.lastAt)}`}</Text> : null}
-          </View>
-          <Ionicons name="arrow-forward-circle" size={32} color={t.accent} />
-        </Card>
-      ) : (
-        <Card tone="sand" onPress={() => setAng(1)} accessibilityLabel="Begin at Ang 1" style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-          <Text style={[type.heading, { color: t.ink, flex: 1 }]}>Begin at Ang 1</Text>
-          <Ionicons name="arrow-forward-circle" size={32} color={t.icon} />
-        </Card>
-      )}
+      {/* One thing to do now: go back to where you were, or begin. */}
+      <Pressable
+        onPress={() => setAng(ready && ss.lastAng ? ss.lastAng : 1)}
+        accessibilityRole="button"
+        accessibilityLabel={ready && ss.lastAng ? `Continue from Ang ${ss.lastAng}` : 'Begin at Ang 1'}
+        style={({ pressed }) => ({ minHeight: 72, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 20, paddingVertical: 14, borderRadius: radius.card, backgroundColor: t.sand, opacity: pressed ? 0.8 : 1 })}
+      >
+        <View style={{ flex: 1 }}>
+          <Text style={[type.title, { color: t.ink }]}>{ready && ss.lastAng ? `Continue from Ang ${ss.lastAng}` : 'Begin at Ang 1'}</Text>
+          {ready && ss.lastAng && ss.lastAt ? <Text style={[type.small, { color: t.ink }]}>{`Last read ${when(ss.lastAt)}`}</Text> : null}
+        </View>
+        <Icon name="arrow-forward" size={24} color={t.ink} />
+      </Pressable>
 
       {on('sehaj') ? (
-        <>
-          <SectionTitle title="Paath" />
-          <Card onPress={() => router.push('/sehaj-paath')} accessibilityLabel={SEHAJ_TITLE} style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-            <Text style={[type.heading, { color: t.ink, flex: 1 }]}>{SEHAJ_TITLE}</Text>
-            <Ionicons name="arrow-forward-circle" size={32} color={t.icon} />
-          </Card>
-        </>
+        <View style={{ marginTop: 16 }}>
+          <ListGroup>
+            <ListItem icon="headset" label={SEHAJ_TITLE} onPress={() => router.push('/sehaj-paath')} />
+          </ListGroup>
+        </View>
       ) : null}
 
       <SectionTitle title="Go to an Ang" />

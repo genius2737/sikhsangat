@@ -7,15 +7,29 @@ import { baniTopic } from '@/vyakhya/logic';
 import { VyakhyaPanel } from '@/vyakhya/Panel';
 import { FeedbackLink } from '@/feedback/FeedbackLink';
 import { ListenPanel } from '@/paath/components';
+import { Fold } from '@/reader/Fold';
+import { usePaathPrefs } from '@/paath/hooks';
+import { tr } from '@/paath/logic';
+import { useVyakhyaSaved } from '@/vyakhya/store';
+import { useContent } from '@/content';
 
 export default function BaniScreen() {
   const { id, title } = useLocalSearchParams<{ id: string; title?: string }>();
   // Vyakhya (feat_vyakhya, off by default): Path only / Path with vyakhya above the text of each Nitnem bani.
   const bani = NITNEM.find((b) => b.id === Number(id));
-  const header = bani ? <VyakhyaPanel topic={baniTopic(bani)} baniId={bani.id} inReader /> : undefined;
+  const { on } = useContent();
+  const { lang } = usePaathPrefs();
+  const { saved } = useVyakhyaSaved();
+  // Paath audio (feat_paath_audio, off by default): Listen on the official player. Both stay folded, so the bani
+  // starts at the top of the page; someone who reads with vyakhya finds it open.
+  const paath = on('paath_audio') && Number(id) > 0;
+  const vyakhya = on('vyakhya') && !!bani;
+  const header = paath || vyakhya ? (
+    <Fold label={[paath ? tr('listenTitle', lang) : null, vyakhya ? 'Vyakhya' : null].filter(Boolean).join(' · ')} startOpen={vyakhya && saved.mode === 'vyakhya'}>
+      {paath ? <ListenPanel baniId={Number(id)} /> : null}
+      {vyakhya ? <VyakhyaPanel topic={baniTopic(bani)} baniId={bani.id} inReader /> : null}
+    </Fold>
+  ) : undefined;
   // Send feedback (feat_feedback, off by default): the link renders nothing while it is off.
-  // Paath audio (feat_paath_audio, off by default): Listen on the official player; renders nothing while it is off.
-  const listen = Number(id) > 0 ? <ListenPanel baniId={Number(id)} /> : null;
-  const withFeedback = <>{listen}{header}<FeedbackLink screen="bani" style={{ marginTop: 0, marginBottom: 16 }} /></>;
-  return (<><Stack.Screen options={{ title: title || 'Bani' }} /><Reader id={'bani:' + id} load={() => getBani(Number(id))} baniId={Number(id) || undefined} header={withFeedback} /></>);
+  return (<><Stack.Screen options={{ title: title || 'Bani' }} /><Reader id={'bani:' + id} load={() => getBani(Number(id))} baniId={Number(id) || undefined} header={header} footer={<FeedbackLink screen="bani" />} /></>);
 }

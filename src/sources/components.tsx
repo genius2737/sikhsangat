@@ -89,7 +89,7 @@ export function useReaderExtras(verses: SourceVerse[] | null) {
     start: L.follow, stop: L.followStop, note: L.followNote, next: L.nextLine, paceLabel: L.paceLabel,
     pace: state.pace, paces: PACES, paceName: (p) => L.pace(p as (typeof PACES)[number]), setPace: (p) => setPace(p as (typeof PACES)[number]), lineMs,
   };
-  const text: Partial<ReaderText> = { credit: L.credit, retry: L.retry, noText: L.noText, sections: L.sections, larivaar: L.aids.larivaar };
+  const text: Partial<ReaderText> = { credit: L.credit, retry: L.retry, noText: L.noText, sections: L.sections, larivaar: L.aids.larivaar, options: L.textOptions, optionsLabel: L.textOptionsLabel };
   return { aids, follow, text, errorOf: (e: unknown) => L.problems[problemOf(e)] };
 }
 

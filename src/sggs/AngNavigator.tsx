@@ -3,7 +3,6 @@ import { Platform, Text, View } from 'react-native';
 import { TextBox } from '@/keyboard/Keyboard';
 import { Pill, type, useIconText, useTheme } from '@/ui';
 import { FIRST_ANG, LAST_ANG, parseAng } from './ang';
-import { AngSlider } from './AngSlider';
 
 // A jump-to-Ang field. Shows why an entry was refused instead of quietly clamping it.
 // The in-app keyboard's globe takes 44 px inside the box; at 84 px only about 26 px was left to type in and the globe
@@ -47,19 +46,18 @@ export function AngField({ value, onGo, compact }: { value?: number; onGo: (ang:
   );
 }
 
-// Previous / jump / next on one row, with a slider under it.
+// Previous / jump / next on one row (the slider sits in the reader's reading options).
 export function AngNavigator({ ang, onGo, right }: { ang: number; onGo: (ang: number) => void; right?: React.ReactNode }) {
   const t = useTheme();
   return (
-    <View style={{ paddingHorizontal: 16, paddingTop: 10, paddingBottom: 2, backgroundColor: t.bg, borderBottomWidth: 1, borderBottomColor: t.line }}>
-      <View style={{ flexDirection: 'row', gap: 8, alignItems: 'flex-start' }}>
+    <View style={{ paddingHorizontal: 16, paddingVertical: 6, backgroundColor: t.reader, borderBottomWidth: 1, borderBottomColor: t.line }}>
+      <View style={{ flexDirection: 'row', gap: 8, alignItems: 'flex-start', width: '100%', maxWidth: 640, alignSelf: 'center' }}>
         <Pill label="" icon="chevron-back" accessibilityLabel={ang > FIRST_ANG ? `Previous Ang, ${ang - 1}` : 'Previous Ang (this is the first)'} onPress={() => ang > FIRST_ANG && onGo(ang - 1)} />
         <AngField value={ang} onGo={onGo} compact />
         <Pill label="" icon="chevron-forward" accessibilityLabel={ang < LAST_ANG ? `Next Ang, ${ang + 1}` : 'Next Ang (this is the last)'} onPress={() => ang < LAST_ANG && onGo(ang + 1)} />
         <View style={{ flex: 1 }} />
         {right}
       </View>
-      <AngSlider value={ang} onChange={(n) => n !== ang && onGo(n)} />
     </View>
   );
 }

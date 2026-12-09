@@ -70,8 +70,7 @@ export function ListenPanel({ baniId }: { baniId: number }) {
   const { lang, setLang } = usePaathPrefs();
   if (!enabled) return null;
   return (
-    <View style={{ marginBottom: 20, padding: 16, borderRadius: 20, borderWidth: 1, borderColor: t.line, backgroundColor: t.card, gap: 8 }}>
-      <Text style={[typo('bodyStrong', tr('listenTitle', lang)), { color: t.ink }]}>{tr('listenTitle', lang)}</Text>
+    <View style={{ gap: 8, marginBottom: 16 }}>
       <LangPicker lang={lang} setLang={setLang} />
       {items.length ? items.map((x) => <ListenRow key={x.id} item={x} lang={lang} />) : <Text style={[typo('small', tr('noAudio', lang)), { color: t.sub }]}>{tr('noAudio', lang)}</Text>}
       {items.length ? <Text style={[typo('small', tr('linksOnly', lang)), { color: t.sub }]}>{tr('linksOnly', lang)}</Text> : null}
@@ -79,8 +78,8 @@ export function ListenPanel({ baniId }: { baniId: number }) {
   );
 }
 
-// Under the text: Follow along at a chosen speed, or by a recording's line times. Hidden while word sync is in use
-// (the reader's audio bar lights the words then).
+// Under the text: Follow along's speed, or a recording's line times (start and pause sit in the reader's bottom bar).
+// Hidden while word sync is in use (the reader's audio bar lights the words then).
 export function FollowBar({ fa }: { fa: FollowAlong }) {
   const t = useTheme();
   if (!fa.enabled) return null;
@@ -92,12 +91,6 @@ export function FollowBar({ fa }: { fa: FollowAlong }) {
   return (
     <View style={{ borderTopWidth: 1, borderTopColor: t.line, backgroundColor: t.bg, paddingTop: 8 }} accessibilityLabel={tr('follow', L)}>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingHorizontal: 16, alignItems: 'center' }}>
-        <Pill
-          label={fa.running ? tr('pause', L) : fa.started ? tr('resume', L) : tr('follow', L)}
-          icon={fa.running ? 'pause' : 'play'}
-          active={fa.running}
-          onPress={fa.toggle}
-        />
         {fa.started ? <Pill label={tr('restart', L)} icon="refresh" onPress={fa.restart} /> : null}
         {!timed ? (
           <>
