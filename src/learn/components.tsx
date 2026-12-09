@@ -186,3 +186,34 @@ export function LHeading({ x, children, style }: { x?: Experience; children: Rea
   const s = x?.textScale ?? 1;
   return <Text accessibilityRole="header" style={[type.heading, { color: t.ink, fontSize: 20 * s, lineHeight: 28 * s, marginTop: 28, marginBottom: 8 }, style]}>{children}</Text>;
 }
+
+// One step of a course drawn as a path: its mark on a thread that runs to the step before and after.
+export function PathStep({ x, n, title, done, open, current, first, last, label, onPress, children }: {
+  x: Experience; n: number; title: string; done: boolean; open: boolean; current?: boolean; first?: boolean; last?: boolean;
+  label: string; onPress: () => void; children?: React.ReactNode;
+}) {
+  const look = useLook(x);
+  const { t } = look;
+  const s = Math.min(x.textScale, 1.45);
+  return (
+    <Pressable
+      disabled={!open}
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityState={{ disabled: !open }}
+      accessibilityLabel={label}
+      style={({ pressed }) => ({ flexDirection: 'row', gap: 14, minHeight: MIN_TOUCH + 20, paddingHorizontal: 8, borderRadius: radius.chip, backgroundColor: current || pressed ? t.sand : 'transparent' })}
+    >
+      <View style={{ alignItems: 'center', width: 40 }}>
+        <View style={{ width: 1, height: 10, backgroundColor: first ? 'transparent' : look.line }} />
+        <StepMark n={n} done={done} open={open} />
+        <View style={{ width: 1, flex: 1, minHeight: 10, backgroundColor: last ? 'transparent' : look.line }} />
+      </View>
+      <View style={{ flex: 1, justifyContent: 'center', paddingVertical: 12 }}>
+        <Text style={[type.bodyStrong, { color: open ? t.ink : look.sub, fontSize: 16 * s, lineHeight: 24 * s }]}>{title}</Text>
+        {children}
+      </View>
+      {open ? <View style={{ alignSelf: 'center' }}><Icon name="chevron-forward" size={18} color={look.sub} /></View> : null}
+    </Pressable>
+  );
+}

@@ -2,7 +2,7 @@
 // turns a wrong key into a kind, specific hint. The rules are in src/harmonium/coach.ts.
 import React, { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { Text, View } from 'react-native';
-import { Button, Card, fonts, P, radius, type, useTheme } from '@/ui';
+import { Button, fonts, GURMUKHI_LINE, P, radius, type, useTheme } from '@/ui';
 import type { Experience } from '@/learn/logic';
 import {
   cheer, CHEER_PA, coachMiss, EMPTY_MISSES, Help, IN_TUNE, judgePitch, listenStep, logFixed, logMiss, logStepClean, MissLog, nearestNote,
@@ -126,8 +126,8 @@ export function ListenToMe({ target, shift, paused, onHeard, x, free }: {
   const size = (n: number) => ({ fontSize: big(x, n), lineHeight: big(x, Math.round(n * 1.4)) });
 
   return (
-    <Card tone="sand" style={{ marginTop: 12 }}>
-      <Text style={[type.overline, { color: t.ink, fontSize: big(x, 12) }]}>LISTEN TO ME (OPTIONAL)</Text>
+    <View style={{ backgroundColor: t.sand, borderRadius: radius.card, padding: 14, marginTop: 12 }}>
+      <Text accessibilityRole="header" style={[type.bodyStrong, { color: t.ink, fontSize: big(x, 16) }]}>Listen to me (optional)</Text>
       {phase === 'off' ? (
         <>
           <P style={{ ...size(16), marginTop: 4 }}>{free ? 'Sing or play a real harmonium near the phone, and it tells you which note it hears. Press a key first to check that note.' : 'Sing or play the note on a real harmonium near the phone, and it tells you if it is right.'}</P>
@@ -165,7 +165,7 @@ export function ListenToMe({ target, shift, paused, onHeard, x, free }: {
           <View style={{ marginTop: 8 }}><Button title="Stop listening" icon="mic-off" tone="ghost" onPress={stop} /></View>
         </>
       ) : null}
-    </Card>
+    </View>
   );
 }
 
@@ -201,7 +201,7 @@ export function Shabaash({ x }: { x: Experience }) {
   const t = useTheme();
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 8, marginTop: 6 }}>
-      <Text style={{ fontFamily: fonts.gurmukhi, color: t.ink, fontSize: big(x, 20), lineHeight: big(x, 30) }}>{CHEER_PA.pa}</Text>
+      <Text style={{ fontFamily: fonts.gurmukhi, color: t.ink, fontSize: big(x, 20), lineHeight: GURMUKHI_LINE(big(x, 20)) }}>{CHEER_PA.pa}</Text>
       <Text style={[type.small, { color: t.ink, fontSize: big(x, 14) }]}>{`(${CHEER_PA.say}: ${CHEER_PA.means})`}</Text>
       <Text style={[type.small, { color: t.sub, fontSize: big(x, 12) }]}>{`Punjabi: ${CHEER_PA.review}`}</Text>
     </View>

@@ -1,7 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
-import { Card, MIN_TOUCH, P, Pill, radius, Screen, type, useTheme } from '@/ui';
+import { MIN_TOUCH, Pill, radius, Screen, type, useTheme } from '@/ui';
+import { Icon } from '@/art/Icon';
+import { LearnPhatti } from '@/art';
+import { StateNote } from '@/listen/page';
 import { useContent } from '@/content';
 import type { Experience } from '@/learn/logic';
 import { SwitchRow } from '@/learn/screens';
@@ -17,7 +19,7 @@ export function HarmoniumGate({ children }: { children: React.ReactNode }) {
   if (on('harmonium')) return <>{children}</>;
   return (
     <Screen>
-      <Card><P>Learn Harmonium is not switched on yet.</P></Card>
+      <StateNote art={LearnPhatti} body="Learn Harmonium is not switched on yet." />
     </Screen>
   );
 }
@@ -26,7 +28,7 @@ const scaled = (x: Experience, n: number) => n * Math.min(x.textScale, 1.35);
 
 function Label({ children, x }: { children: React.ReactNode; x: Experience }) {
   const t = useTheme();
-  return <Text style={[type.overline, { color: x.highContrast ? t.ink : t.sub, marginTop: 14, marginBottom: 6, fontSize: scaled(x, 13) }]}>{children}</Text>;
+  return <Text accessibilityRole="header" style={[type.bodyStrong, { color: t.ink, marginTop: 18, marginBottom: 6, fontSize: scaled(x, 16) }]}>{children}</Text>;
 }
 
 // Sargam, Western or no names on the keys.
@@ -34,7 +36,7 @@ export function LabelPicker({ x }: { x: Experience }) {
   const { state, settings } = useHarmonium();
   return (
     <View>
-      <Label x={x}>KEY NAMES</Label>
+      <Label x={x}>Key names</Label>
       <View accessibilityRole="radiogroup" style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>
         {LABELS.map((l) => <Pill key={l.id} label={l.label} active={state.settings.labels === l.id} onPress={() => settings({ labels: l.id })} accessibilityLabel={`Key names: ${l.label}`} />)}
       </View>
@@ -52,12 +54,12 @@ export function SaPicker({ x }: { x: Experience }) {
   const btn = (icon: 'remove' | 'add', label: string, onPress: () => void, disabled: boolean) => (
     <Pressable onPress={onPress} disabled={disabled} accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ disabled }}
       style={({ pressed }) => ({ width: MIN_TOUCH + 4, height: MIN_TOUCH + 4, borderRadius: 999, alignItems: 'center', justifyContent: 'center', borderWidth: x.highContrast ? 2 : 1, borderColor: t.line, backgroundColor: t.card, opacity: disabled ? 0.4 : pressed ? 0.8 : 1 })}>
-      <Ionicons name={icon} size={22} color={t.ink} />
+      <Icon name={icon} size={22} color={t.ink} />
     </Pressable>
   );
   return (
     <View>
-      <Label x={x}>SA (SCALE)</Label>
+      <Label x={x}>Sa (scale)</Label>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
         {btn('remove', 'Lower Sa by one step', () => pick(i - 1), i <= 0)}
         <View accessible accessibilityRole="adjustable" accessibilityLabel="Sa sounds at" accessibilityValue={{ text: SA_OPTIONS[i]?.spoken ?? 'C' }}
@@ -95,7 +97,7 @@ export function Bellows({ x, allowPump, onLevel }: { x: Experience; allowPump: b
   const shown = pump ? air : vol;
   return (
     <View>
-      <Label x={x}>{pump ? 'BELLOWS: PUMP TO ADD AIR' : 'BELLOWS (VOLUME)'}</Label>
+      <Label x={x}>{pump ? 'Bellows: pump to add air' : 'Bellows (volume)'}</Label>
       <View
         onLayout={(e) => { width.current = Math.max(1, e.nativeEvent.layout.width); }}
         onStartShouldSetResponder={() => true}
@@ -137,7 +139,7 @@ export function DroneControls({ x }: { x: Experience }) {
   const s = state.settings;
   return (
     <View>
-      <Label x={x}>DRONE</Label>
+      <Label x={x}>Drone</Label>
       <View style={{ flexDirection: 'row', gap: 8 }}>
         <Pill label="Sa" icon={s.droneSa ? 'radio-button-on' : 'radio-button-off'} active={s.droneSa} onPress={() => settings({ droneSa: !s.droneSa })} accessibilityLabel={`Sa drone ${s.droneSa ? 'on' : 'off'}`} />
         <Pill label="Pa" icon={s.dronePa ? 'radio-button-on' : 'radio-button-off'} active={s.dronePa} onPress={() => settings({ dronePa: !s.dronePa })} accessibilityLabel={`Pa drone ${s.dronePa ? 'on' : 'off'}`} />
@@ -179,7 +181,7 @@ export function Metronome({ x, showTaal = true }: { x: Experience; showTaal?: bo
   const setBpm = (n: number) => settings({ bpm: clampBpm(n) });
   return (
     <View>
-      <Label x={x}>METRONOME</Label>
+      <Label x={x}>Metronome</Label>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
         <Pill label="" icon="remove" onPress={() => setBpm(bpm - 5)} accessibilityLabel="Slower" />
         <View accessible accessibilityRole="adjustable" accessibilityLabel="Tempo" accessibilityValue={{ text: `${bpm} beats per minute` }}
@@ -221,7 +223,7 @@ export function TaalGuide({ id, beat, x }: { id: TaalId; beat: number; x: Experi
           return (
             <View key={i} accessible accessibilityLabel={`Beat ${b.n}${b.sam ? ', sam' : ''}: ${b.action === 'clap' ? 'clap' : b.action === 'wave' ? 'wave' : 'tap'}`}
               style={{ width: size, height: size + 14, borderRadius: radius.chip, alignItems: 'center', justifyContent: 'center', backgroundColor: now ? t.accent : b.sam ? t.sand : t.card, borderWidth: x.highContrast ? 2 : 1, borderColor: now ? t.ink : t.line }}>
-              <Ionicons name={icon} size={18} color={now ? t.onAccent : t.ink} />
+              <Icon name={icon} size={18} color={now ? t.onAccent : t.ink} />
               <Text style={[type.small, { color: now ? t.onAccent : t.ink, fontSize: 12 }]}>{b.n}</Text>
             </View>
           );
