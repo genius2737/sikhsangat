@@ -123,6 +123,7 @@ function SignedIn() {
         <P muted style={{ fontSize: 13, marginTop: 10 }}>{S.autoNote}</P>
       </View>
       <ListGroup>
+        {on('points') ? <ListItem icon="diya" label="Seva and streak" detail="Your diya, points and the sangat board" href="/seva" /> : null}
         <ListItem icon="download" label={S.download} detail={S.downloadHelp} onPress={() => run('download', downloadMyData)} />
         <ListItem icon="arrow-forward" label={S.signOut} detail={S.signOutHelp} onPress={() => run('out', signOut)} />
         {deleting ? null : <ListItem icon="trash-outline" label={S.deleteTitle} detail={S.deleteHelp} onPress={() => { setDeleting(true); setErr(''); }} />}

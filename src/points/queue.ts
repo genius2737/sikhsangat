@@ -7,15 +7,22 @@ export const KEY = 'sangat-saathi:points:v1'; // { events: PointsEvent[], sent: 
 export const MAX_EVENTS = 2000; // oldest first out
 export const BATCH = 100; // the server takes at most 100 events a call
 
-export type Local = { events: PointsEvent[]; sent: string[] };
-export const empty = (): Local => ({ events: [], sent: [] });
+// `time` is the reading or counting time gathered towards the next paath or mala; `malas` how many of a day's malas
+// have been taken into account; `owner` the account the events on this phone belong to ('' while a guest).
+export type Local = { events: PointsEvent[]; sent: string[]; owner: string; time: Record<string, { sec: number; at: number }>; malas: Record<string, number> };
+export const empty = (): Local => ({ events: [], sent: [], owner: '', time: {}, malas: {} });
+const KEEP_TIME_MS = 12 * 3600000; // a paath left half read is not finished days later on yesterday's time
+const MAX_STEP = 60; // seconds one gap between two taps, or one tick, may add
 
 export function parse(raw: string | null | undefined): Local {
   try {
     const v = JSON.parse(raw || '');
     const events = Array.isArray(v.events) ? v.events.filter((e: any) => e && typeof e.id === 'string' && Number.isFinite(e.ts)).slice(-MAX_EVENTS) : [];
     const sent = Array.isArray(v.sent) ? v.sent.filter((s: unknown) => typeof s === 'string').slice(-MAX_EVENTS) : [];
-    return { events, sent };
+    const time: Local['time'] = {}, malas: Local['malas'] = {};
+    for (const [k, x] of Object.entries<any>(v.time || {}).slice(0, 200)) if (x && Number.isFinite(x.sec) && Number.isFinite(x.at)) time[k] = { sec: x.sec, at: x.at };
+    for (const [k, n] of Object.entries<any>(v.malas || {}).slice(-60)) if (Number.isFinite(n)) malas[k] = n;
+    return { events, sent, owner: typeof v.owner === 'string' ? v.owner : '', time, malas };
   } catch { return empty(); }
 }
 
@@ -34,6 +41,49 @@ export function record(local: Local, e: PointsEvent, cfg: PointsConfig = DEFAULT
   return { ...local, events: [...local.events, e].slice(-MAX_EVENTS) };
 }
 
+export const timeKey = (type: 'paath' | 'mala', baniId?: number) => (type === 'mala' ? 'mala' : `b${baniId}`);
+
+// Adds time spent reading a bani, or counting towards a mala.
+export function spend(local: Local, key: string, sec: number, now = Date.now()): Local {
+  const old = local.time[key];
+  const had = old && now - old.at < KEEP_TIME_MS ? old.sec : 0;
+  return { ...local, time: { ...local.time, [key]: { sec: had + Math.max(0, Math.min(MAX_STEP, sec)), at: now } } };
+}
+// The time since the last tap or tick of `key` (0 for the first).
+export const since = (local: Local, key: string, now = Date.now()) => {
+  const old = local.time[key];
+  return old ? Math.max(0, Math.min(MAX_STEP, (now - old.at) / 1000)) : 0;
+};
+
+// Finishes a paath or mala with the time gathered for it. The time cannot reach back over the one finished before it
+// (the server refuses two at once). Unchanged when there has not been time enough; the time is used up when it counts.
+export function finish(local: Local, type: 'paath' | 'mala', baniId: number | undefined, cfg: PointsConfig = DEFAULT_CONFIG, now = Date.now()): Local {
+  const key = timeKey(type, baniId);
+  const last = local.events.reduce((m, e) => (e.ts <= now && e.ts > m ? e.ts : m), 0);
+  const sec = Math.min(local.time[key]?.sec ?? 0, last ? (now - last) / 1000 : Infinity);
+  const next = record(local, makeEvent(type, Math.floor(sec), baniId, now), cfg, now);
+  if (next === local) return local;
+  const { [key]: _used, ...time } = next.time;
+  return { ...next, time };
+}
+
+// The Simran count of `day` is now `count`. A mala is complete at every 108; each is taken once, so undo and count
+// again does not count it twice. One finished too fast does not count.
+export function countMalas(local: Local, day: string, count: number, cfg: PointsConfig = DEFAULT_CONFIG, now = Date.now()): Local {
+  const full = Math.floor(count / 108);
+  if (full <= (local.malas[day] ?? 0)) return local;
+  const done = finish(local, 'mala', undefined, cfg, now);
+  const { mala: _used, ...time } = done.time;
+  return { ...done, time, malas: { ...done.malas, [day]: full } };
+}
+// "Reset today" in Simran starts today's malas from 0 again.
+export const resetMalas = (local: Local, day: string): Local => ({ ...local, malas: { ...local.malas, [day]: 0 } });
+
+// The sign-in offer: events made before this account, which the person has neither moved nor kept on the phone.
+export const needsOffer = (local: Local, username: string) => local.owner !== username && unsent(local).length > 0;
+export const moveTo = (local: Local, username: string): Local => ({ ...local, owner: username });
+export const keepHere = (local: Local, username: string): Local => ({ ...local, owner: username, sent: [...new Set([...local.sent, ...local.events.map((e) => e.id)])].slice(-MAX_EVENTS) });
+
 // What still has to go to the server, in batches.
 export const unsent = (local: Local): PointsEvent[] => { const s = new Set(local.sent); return local.events.filter((e) => !s.has(e.id)); };
 export const nextBatch = (local: Local): PointsEvent[] => unsent(local).slice(0, BATCH);
@@ -42,10 +92,9 @@ export const nextBatch = (local: Local): PointsEvent[] => unsent(local).slice(0,
 // again. A refused event is also dropped from the list, so a refused one never keeps points on the phone.
 export function afterSend(local: Local, sentIds: string[], rejectedIds: string[] = []): Local {
   const gone = new Set(rejectedIds);
-  return { events: local.events.filter((e) => !gone.has(e.id)), sent: [...new Set([...local.sent, ...sentIds])].slice(-MAX_EVENTS) };
+  return { ...local, events: local.events.filter((e) => !gone.has(e.id)), sent: [...new Set([...local.sent, ...sentIds])].slice(-MAX_EVENTS) };
 }
 
 // Guest points shown on the phone, worked out the same way as the server.
 export const guestPoints = (local: Local, cfg: PointsConfig = DEFAULT_CONFIG, now = Date.now()): Result => compute(local.events, cfg, { now });
-// After sign-in the phone's guest events are all offered: the person chooses; "move" is to send them, "keep" leaves them here.
 export const offerCount = (local: Local) => unsent(local).length;

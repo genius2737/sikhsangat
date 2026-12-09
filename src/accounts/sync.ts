@@ -32,6 +32,8 @@ async function setSession(next: Session | null) {
   else await AsyncStorage.multiRemove([SESSION_KEY, BASE_KEY]).catch(() => {});
 }
 const subscribe = (l: () => void) => { listeners.add(l); load(); return () => { listeners.delete(l); }; };
+// The session for code outside a component (points sync).
+export const currentSession = () => load().then(() => session);
 export function useAccount() {
   const s = useSyncExternalStore(subscribe, () => session);
   const ready = useSyncExternalStore(subscribe, () => loaded);
@@ -41,12 +43,12 @@ export function useAccount() {
 // ---------- talking to the server ----------
 export class AccountError extends Error {}
 const say = (status: number, body: any) => { const m = problem(status, body); return new AccountError(m in S ? (S as any)[m] : m); };
-async function call(method: string, path: string, body?: unknown, token?: string): Promise<any> {
+export async function call(method: string, path: string, body?: unknown, token?: string, base = '/api/account'): Promise<any> {
   let status = 0, json: any = null;
   try {
     const ctl = new AbortController();
     const timer = setTimeout(() => ctl.abort(), 20000);
-    const r = await fetch(`${API_URL}/api/account${path}`, {
+    const r = await fetch(`${API_URL}${base}${path}`, {
       method, signal: ctl.signal,
       headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
       body: body === undefined ? undefined : JSON.stringify(body),

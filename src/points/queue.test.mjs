@@ -1,6 +1,6 @@
 // Tests for the phone's points queue (src/points/queue.ts). Run: npm run test:points (Node 22.18+)
 import assert from 'node:assert/strict';
-import { MAX_EVENTS, afterSend, guestPoints, makeEvent, nextBatch, offerCount, parse, record, empty, unsent } from './queue.ts';
+import { MAX_EVENTS, afterSend, guestPoints, makeEvent, nextBatch, offerCount, parse, record, empty, unsent, since, spend, timeKey, finish, countMalas, resetMalas, needsOffer, moveTo, keepHere } from './queue.ts';
 
 let n = 0;
 const test = (name, fn) => { fn(); n++; console.log('ok  :', name); };
@@ -40,5 +40,46 @@ test('the list is capped and bad saved text gives an empty list', () => {
   assert.equal(parse('{{').events.length, 0);
   const big = JSON.stringify({ events: Array.from({ length: MAX_EVENTS + 50 }, (_, i) => ({ id: 'd' + i, ts: now })), sent: [] });
   assert.equal(parse(big).events.length, MAX_EVENTS);
+});
+// ---------- finishing a paath or a mala ----------
+const read = (l, key, mins, from = now) => { for (let i = 0; i <= mins * 4; i++) l = spend(l, key, i ? since(l, key, from + i * 15000) : 0, from + i * 15000); return l; };
+test('a paath counts only after enough reading time', () => {
+  let l = read(empty(), timeKey('paath', 2), 3);
+  assert.equal(finish(l, 'paath', 2, undefined, now + 3 * 60000).events.length, 0);
+  l = read(l, timeKey('paath', 2), 8, now + 3 * 60000);
+  l = finish(l, 'paath', 2, undefined, now + 11 * 60000);
+  assert.equal(l.events.length, 1);
+  assert.equal(l.time.b2, undefined);
+  assert.equal(finish(l, 'paath', 2, undefined, now + 11 * 60000).events.length, 1);
+});
+test('time cannot reach back over the one finished before', () => {
+  let l = read(empty(), 'b9', 5);
+  l = read(l, 'mala', 5);
+  l = finish(l, 'mala', undefined, undefined, now + 5 * 60000);
+  assert.equal(finish(l, 'paath', 9, undefined, now + 6 * 60000).events.length, 1);
+});
+test('a mala counts once at 108, and not again after undo', () => {
+  let l = read(empty(), 'mala', 3);
+  l = countMalas(l, 'd', 107, undefined, now + 3 * 60000);
+  assert.equal(l.events.length, 0);
+  l = countMalas(l, 'd', 108, undefined, now + 3 * 60000);
+  l = countMalas(l, 'd', 107, undefined, now + 3 * 60000);
+  l = countMalas(read(l, 'mala', 3, now + 4 * 60000), 'd', 108, undefined, now + 7 * 60000);
+  assert.equal(l.events.length, 1);
+  l = countMalas(resetMalas(l, 'd'), 'd', 108, undefined, now + 20 * 60000);
+  assert.equal(l.malas.d, 1);
+});
+test('a mala counted too fast does not count', () => {
+  const l = countMalas(spend(empty(), 'mala', 30, now), 'd', 108, undefined, now);
+  assert.equal(l.events.length, 0);
+});
+test('the sign-in offer: move them, or keep them on the phone', () => {
+  const l = record(empty(), japji('eeeeeeeee1'), undefined, now);
+  assert.equal(needsOffer(l, 'asha'), true);
+  assert.equal(unsent(moveTo(l, 'asha')).length, 1);
+  const kept = keepHere(l, 'asha');
+  assert.equal(unsent(kept).length, 0);
+  assert.equal(kept.events.length, 1);
+  assert.equal(parse(JSON.stringify(kept)).owner, 'asha');
 });
 console.log(n + ' tests passed');

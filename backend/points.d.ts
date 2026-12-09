@@ -7,8 +7,13 @@ export type PointsConfig = {
   streak: { bonusCapDays: number; graceDay: boolean };
 };
 export type PointsEvent = { id: string; type: 'paath' | 'mala'; baniId?: number; ts: number; durationSec: number; tz: string; tzOffsetMin: number };
-export type Ledger = { ts: number; day: string; kind: 'paath' | 'mala' | 'streak'; points: number; amritvela?: boolean };
-export type Result = { ledger: Ledger[]; total: number; today: number; streak: { current: number; longest: number; activeDays: number; lastDay: string | null } };
+export type Ledger = { ts: number; day: string; kind: 'paath' | 'mala' | 'streak'; points: number; amritvela?: boolean; bonus?: number };
+export type Streak = { current: number; longest: number; activeDays: number; lastDay: string | null };
+export type Result = { ledger: Ledger[]; total: number; today: number; streak: Streak; day: string; done: Record<string, { paath: number; mala: number }> };
+export type Breakdown = { paath: number; mala: number; streak: number; amritvela: number; total: number };
+export type Overview = { day: string; streak: Streak; today: { points: number; paath: number; mala: number }; breakdown: { week: Breakdown; month: Breakdown; all: Breakdown }; days: string[] };
+export function breakdown(ledger: Ledger[], from?: number): Breakdown;
+export function overview(result: Result, now?: number): Overview;
 export const DEFAULT_CONFIG: PointsConfig;
 export function cleanConfig(input: unknown): PointsConfig;
 export function cleanEvent(raw: unknown, cfg: PointsConfig, now?: number): PointsEvent | { id?: string; reject: string };

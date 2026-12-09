@@ -88,7 +88,14 @@ Without an account the phone keeps its own list of events (`src/points/queue.ts`
 using the same formula. After signing in, the app can offer to **move** them: it sends the saved events (same endpoint, same checks;
 events older than 14 days are refused). Events done offline are queued and sent when the phone is online; a sent id is never sent twice.
 
+## Screens
+
+In the app: `/seva` (Home, More and Account lead there) and `/seva/board`. A paath is counted by the bani reader when it is read
+to the end after its shortest time; a mala by the Simran counter at every 108. In the dashboard: Seva points (formula,
+calculator, leaderboard). The app sends no reminders about the streak.
+
 ## Design note
 
-`CLAUDE.md` and `docs/DESIGN-RULES.md` say "no streaks" in the app's look. The owner has asked for a streak in the points design, so the
-backend counts it. How (and whether) it is shown is for job 68 and the owner to settle: use calm wording, no flames or pressure.
+Gentle streaks and points are allowed on the Seva and streak screens, Simran and Learn. A streak is shown as a lit diya,
+never as a score, never with red or shaming wording, and a missed day is never punished.
+(Owner, 9 December 2026; docs/DESIGN-RULES.md.)
