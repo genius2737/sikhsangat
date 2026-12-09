@@ -30,5 +30,8 @@ for (const [copy, app, isDark] of [[ctx.L, light, false], [ctx.D, dark, true]]) 
 }
 console.log('ok  : the dashboard preview matches the app');
 
+// App settings once used a name that did not exist, so the page never drew.
+assert.ok(!/LEGACY_ACCENT\b/.test(html), 'App settings uses LEGACY_ACCENTS');
+
 assert.ok(type.gurmukhi.lineHeight >= type.gurmukhi.fontSize * 1.9);
 console.log('ok  : Gurmukhi line height');
