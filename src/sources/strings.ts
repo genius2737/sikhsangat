@@ -12,7 +12,7 @@ type Strings = {
   sggs: string; sggsDetail: string; dasam: string; dasamDetail: string; chandi: string; chandiDetail: string; banis: string; banisDetail: (n: number) => string;
   bhaiGurdas: string; bhaiGurdasSingh: string; bhaiGurdasDetail: string; bhaiGurdasSinghDetail: string; nandLal: string; keertan: string; rehit: string; rehitDetail: string; maryadas: string;
   vaarN: (n: number) => string; opening: string; pageN: (n: number) => string; sectionN: (n: number) => string; goPage: string; pagePlaceholder: (a: number, b: number) => string; badPage: (a: number, b: number) => string;
-  starts: string; continueAt: (s: string) => string; begin: string; prev: string; next: string; sections: string; version: string;
+  starts: string; continueAt: (s: string) => string; begin: string; prev: string; next: string; sections: string; version: string; textOptions: string; textOptionsLabel: string;
   lengths: Record<'s' | 'm' | 't' | 'xt', string>;
   folders: Record<FolderId, string>; needsReview: string;
   aids: { punjabi: string; english: string; hindi: string; hindiTranslit: string; translit: string; larivaar: string };
@@ -48,7 +48,7 @@ export const S: Record<Lang, Strings> = {
     rehit: 'Rehitnamas and other Panthic writings', rehitDetail: 'BaniDB source R, and the Rehat Maryada texts BaniDB serves', maryadas: 'Rehat Maryada texts',
     vaarN: (n) => `Vaar ${n}`, opening: 'Opening lines', pageN: (n) => `Page ${n}`, sectionN: (n) => `Section ${n}`,
     goPage: 'Go', pagePlaceholder: (a, b) => `Page, ${a} to ${b}`, badPage: (a, b) => `Type a number from ${a} to ${b}.`,
-    starts: 'Where some texts begin', continueAt: (s) => `Continue: ${s}`, begin: 'Begin', prev: 'Previous', next: 'Next', sections: 'Go to a section', version: 'Version',
+    starts: 'Where some texts begin', continueAt: (s) => `Continue: ${s}`, begin: 'Begin', prev: 'Previous', next: 'Next', sections: 'Go to a section', version: 'Version', textOptions: 'Text', textOptionsLabel: 'Reading options',
     lengths: { s: 'SGPC', m: 'Medium', t: 'Taksal', xt: 'Buddha Dal (longest)' },
     folders: { nitnem: 'Nitnem', sukhmani: 'Sukhmani Sahib', dasam: 'Dasam Bani', vaaran: 'Vaaran', baarahmaha: 'Baarah Maha', other: 'Other banis', saloks: 'Saloks', raags: 'Banis by raag', savaiye: 'Savaiye' },
     needsReview: 'Folder to be confirmed',
@@ -89,7 +89,7 @@ export const S: Record<Lang, Strings> = {
     rehit: 'ਰਹਿਤਨਾਮੇ ਅਤੇ ਹੋਰ ਪੰਥਕ ਲਿਖਤਾਂ', rehitDetail: 'BaniDB ਸਰੋਤ R, ਅਤੇ BaniDB ਦੇ ਰਹਿਤ ਮਰਯਾਦਾ ਪਾਠ', maryadas: 'ਰਹਿਤ ਮਰਯਾਦਾ ਪਾਠ',
     vaarN: (n) => `ਵਾਰ ${n}`, opening: 'ਆਰੰਭਕ ਪੰਕਤੀਆਂ', pageN: (n) => `ਪੰਨਾ ${n}`, sectionN: (n) => `ਭਾਗ ${n}`,
     goPage: 'ਜਾਓ', pagePlaceholder: (a, b) => `ਪੰਨਾ, ${a} ਤੋਂ ${b}`, badPage: (a, b) => `${a} ਤੋਂ ${b} ਤੱਕ ਨੰਬਰ ਲਿਖੋ।`,
-    starts: 'ਕੁਝ ਲਿਖਤਾਂ ਕਿੱਥੋਂ ਸ਼ੁਰੂ ਹੁੰਦੀਆਂ ਹਨ', continueAt: (s) => `ਜਾਰੀ ਰੱਖੋ: ${s}`, begin: 'ਸ਼ੁਰੂ ਕਰੋ', prev: 'ਪਿਛਲਾ', next: 'ਅਗਲਾ', sections: 'ਭਾਗ ਤੇ ਜਾਓ', version: 'ਰੂਪ',
+    starts: 'ਕੁਝ ਲਿਖਤਾਂ ਕਿੱਥੋਂ ਸ਼ੁਰੂ ਹੁੰਦੀਆਂ ਹਨ', continueAt: (s) => `ਜਾਰੀ ਰੱਖੋ: ${s}`, begin: 'ਸ਼ੁਰੂ ਕਰੋ', prev: 'ਪਿਛਲਾ', next: 'ਅਗਲਾ', sections: 'ਭਾਗ ਤੇ ਜਾਓ', version: 'ਰੂਪ', textOptions: 'ਅੱਖਰ', textOptionsLabel: 'ਪੜ੍ਹਨ ਦੀਆਂ ਚੋਣਾਂ',
     lengths: { s: 'SGPC', m: 'ਦਰਮਿਆਨਾ', t: 'ਟਕਸਾਲ', xt: 'ਬੁੱਢਾ ਦਲ (ਸਭ ਤੋਂ ਲੰਮਾ)' },
     folders: { nitnem: 'ਨਿਤਨੇਮ', sukhmani: 'ਸੁਖਮਨੀ ਸਾਹਿਬ', dasam: 'ਦਸਮ ਬਾਣੀ', vaaran: 'ਵਾਰਾਂ', baarahmaha: 'ਬਾਰਹ ਮਾਹਾ', other: 'ਹੋਰ ਬਾਣੀਆਂ', saloks: 'ਸਲੋਕ', raags: 'ਰਾਗ ਅਨੁਸਾਰ ਬਾਣੀਆਂ', savaiye: 'ਸਵਈਏ' },
     needsReview: 'ਫੋਲਡਰ ਦੀ ਪੁਸ਼ਟੀ ਬਾਕੀ',
@@ -130,7 +130,7 @@ export const S: Record<Lang, Strings> = {
     rehit: 'रहितनामे और अन्य पंथक लिखतें', rehitDetail: 'BaniDB स्रोत R, और BaniDB के रहित मर्यादा पाठ', maryadas: 'रहित मर्यादा पाठ',
     vaarN: (n) => `वार ${n}`, opening: 'आरंभिक पंक्तियाँ', pageN: (n) => `पृष्ठ ${n}`, sectionN: (n) => `भाग ${n}`,
     goPage: 'जाएँ', pagePlaceholder: (a, b) => `पृष्ठ, ${a} से ${b}`, badPage: (a, b) => `${a} से ${b} तक संख्या लिखें।`,
-    starts: 'कुछ पाठ कहाँ से शुरू होते हैं', continueAt: (s) => `जारी रखें: ${s}`, begin: 'शुरू करें', prev: 'पिछला', next: 'अगला', sections: 'भाग पर जाएँ', version: 'रूप',
+    starts: 'कुछ पाठ कहाँ से शुरू होते हैं', continueAt: (s) => `जारी रखें: ${s}`, begin: 'शुरू करें', prev: 'पिछला', next: 'अगला', sections: 'भाग पर जाएँ', version: 'रूप', textOptions: 'अक्षर', textOptionsLabel: 'पढ़ने के विकल्प',
     lengths: { s: 'SGPC', m: 'मध्यम', t: 'टकसाल', xt: 'बुड्ढा दल (सबसे लंबा)' },
     folders: { nitnem: 'नितनेम', sukhmani: 'सुखमनी साहिब', dasam: 'दसम बाणी', vaaran: 'वारां', baarahmaha: 'बारह माहा', other: 'अन्य बाणियाँ', saloks: 'सलोक', raags: 'राग के अनुसार बाणियाँ', savaiye: 'सवैये' },
     needsReview: 'फ़ोल्डर की पुष्टि बाकी',

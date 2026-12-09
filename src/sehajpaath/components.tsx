@@ -46,8 +46,8 @@ export function TrackRow({ track, onAng }: { track: Track; onAng?: () => void })
 }
 
 // Under an Ang's heading in the reader: the recording that reads it, or both on a shared boundary Ang. Folded behind
-// one button, so the Gurbani stays at the top of the page.
-export function SehajForAng({ ang, onGo }: { ang: number; onGo: (ang: number) => void }) {
+// one button, so the Gurbani stays at the top of the page; `flat` when it already sits inside a fold.
+export function SehajForAng({ ang, onGo, flat }: { ang: number; onGo: (ang: number) => void; flat?: boolean }) {
   const t = useTheme();
   const [open, setOpen] = useState(false);
   const tracks = tracksForAng(TRACKS, ang);
@@ -55,10 +55,12 @@ export function SehajForAng({ ang, onGo }: { ang: number; onGo: (ang: number) =>
   const label = `Sehaj Paath: ${tracks.length === 1 ? '1 recording' : `${tracks.length} recordings`} of this Ang`;
   return (
     <View style={{ marginBottom: 18, gap: 8 }}>
-      <View style={{ flexDirection: 'row' }}>
-        <Pill label={label} icon={open ? 'chevron-up' : 'chevron-down'} accessibilityLabel={`${label}, ${TITLE}. ${open ? 'Hide' : 'Show'}`} onPress={() => setOpen(!open)} />
-      </View>
-      {open ? (
+      {flat ? null : (
+        <View style={{ flexDirection: 'row' }}>
+          <Pill label={label} icon={open ? 'chevron-up' : 'chevron-down'} accessibilityLabel={`${label}, ${TITLE}. ${open ? 'Hide' : 'Show'}`} onPress={() => setOpen(!open)} />
+        </View>
+      )}
+      {flat || open ? (
         <>
           <Text accessibilityRole="header" style={[type.overline, { color: t.sub }]}>{TITLE}</Text>
           <ListGroup>{tracks.map((x) => <TrackRow key={x.no} track={x} onAng={() => onGo(x.angFrom)} />)}</ListGroup>

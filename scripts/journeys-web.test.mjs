@@ -174,6 +174,11 @@ async function main() {
       await go('/hukamnama');
       await dismissRespect();
       await page.waitForFunction(() => /[\u0A00-\u0A7F]{3}/.test(document.body.innerText), null, { timeout: 20000 });
+      await btn('Reading options').click(); // text size and scripts wait behind this button
+      const larger = await btn(/^Larger text, now \d+/).boundingBox();
+      const bar = await btn('Reading options').boundingBox();
+      const shown = await page.evaluate(([x, y]) => document.elementFromPoint(x, y)?.closest('[aria-label]')?.getAttribute('aria-label') || '', [larger.x + larger.width / 2, larger.y + larger.height / 2]);
+      assert(larger.y + larger.height <= bar.y && /^Larger text/.test(shown), `the reading options are covered or off screen (${Math.round(larger.y)}, bar at ${Math.round(bar.y)}, "${shown}")`);
       const size = await btn(/^Larger text, now \d+/).getAttribute('aria-label');
       const n = Number(/now (\d+)/.exec(size)[1]);
       await btn(/^Larger text/).click();
@@ -181,7 +186,7 @@ async function main() {
       await btn(/^Smaller text/).click();
       const before = await body();
       // BaniDB's English for this Hukamnama: lines of English words between the Gurmukhi lines.
-      const english = (before.split(/ANG \d+/)[1] || '').split(/[਀-੿]+/).filter((x) => /[a-z]{3,} [a-z]{3,} [a-z]{3,}/i.test(x)).length;
+      const english = (before.split(/ANG \d+/i)[1] || '').split(/[਀-੿]+/).filter((x) => /[a-z]{3,} [a-z]{3,} [a-z]{3,}/i.test(x)).length;
       assert(english >= 3, `no English translation shown (${english} English lines)`);
       await page.getByRole('switch', { name: /English/ }).or(page.getByRole('button', { name: /English/ })).first().click();
       await page.waitForTimeout(500);
@@ -439,6 +444,9 @@ async function main() {
       await page.waitForURL(/\/bani\//, { timeout: 10000 });
       await dismissRespect();
       await page.waitForFunction(() => /[\u0A00-\u0A7F]{3}/.test(document.body.innerText), null, { timeout: 20000 });
+      // The recordings wait in a fold above the text.
+      const fold = btn(/^(\u0A2A\u0A3E\u0A20 \u0A38\u0A41\u0A23\u0A4B|Listen to the paath)/);
+      if (await fold.count() && (await fold.getAttribute('aria-expanded')) !== 'true') await fold.click();
       const t = await body();
       // The official-recording note (src/paath/logic.ts noAudio) says "official", in any of its three languages, and
       // never the old "no recording for this bani" line.
