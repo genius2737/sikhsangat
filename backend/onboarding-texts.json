@@ -1,0 +1,365 @@
+{
+ "_note": "The words of the welcome tour (feat_onboarding). One file for the app and the dashboard: the app reads it as its built-in text, the dashboard's Welcome texts page edits a copy per language on the server. Punjabi and Hindi lines were written for this job and are not yet read by a native speaker.",
+ "keys": [
+  {
+   "key": "skip",
+   "group": "Buttons",
+   "label": "Skip"
+  },
+  {
+   "key": "back",
+   "group": "Buttons",
+   "label": "Back"
+  },
+  {
+   "key": "next",
+   "group": "Buttons",
+   "label": "Next"
+  },
+  {
+   "key": "done",
+   "group": "Buttons",
+   "label": "Finish"
+  },
+  {
+   "key": "step",
+   "group": "Buttons",
+   "label": "Step counter ({n} and {total} are filled in)"
+  },
+  {
+   "key": "language_title",
+   "group": "Language",
+   "label": "Language: heading"
+  },
+  {
+   "key": "language_body",
+   "group": "Language",
+   "label": "Language: help line"
+  },
+  {
+   "key": "size_title",
+   "group": "Text size",
+   "label": "Text size: heading"
+  },
+  {
+   "key": "size_body",
+   "group": "Text size",
+   "label": "Text size: help line"
+  },
+  {
+   "key": "size_smaller",
+   "group": "Text size",
+   "label": "Smaller button"
+  },
+  {
+   "key": "size_larger",
+   "group": "Text size",
+   "label": "Larger button"
+  },
+  {
+   "key": "reminders_title",
+   "group": "Reminders",
+   "label": "Reminders: heading"
+  },
+  {
+   "key": "reminders_body",
+   "group": "Reminders",
+   "label": "Reminders: help line"
+  },
+  {
+   "key": "reminders_amritvela",
+   "group": "Reminders",
+   "label": "Amritvela and Nitnem reminder"
+  },
+  {
+   "key": "tour_nitnem_title",
+   "group": "Tour",
+   "label": "Nitnem card: heading"
+  },
+  {
+   "key": "tour_nitnem_body",
+   "group": "Tour",
+   "label": "Nitnem card: text"
+  },
+  {
+   "key": "tour_listen_title",
+   "group": "Tour",
+   "label": "Listen card: heading"
+  },
+  {
+   "key": "tour_listen_body",
+   "group": "Tour",
+   "label": "Listen card: text"
+  },
+  {
+   "key": "tour_simran_title",
+   "group": "Tour",
+   "label": "Simran card: heading"
+  },
+  {
+   "key": "tour_simran_body",
+   "group": "Tour",
+   "label": "Simran card: text"
+  },
+  {
+   "key": "tour_pothi_title",
+   "group": "Tour",
+   "label": "Pothi card: heading"
+  },
+  {
+   "key": "tour_pothi_body",
+   "group": "Tour",
+   "label": "Pothi card: text"
+  },
+  {
+   "key": "tour_learn_title",
+   "group": "Tour",
+   "label": "Learn card: heading"
+  },
+  {
+   "key": "tour_learn_body",
+   "group": "Tour",
+   "label": "Learn card: text"
+  },
+  {
+   "key": "respect_title",
+   "group": "Respect",
+   "label": "Respect: heading"
+  },
+  {
+   "key": "respect_1",
+   "group": "Respect",
+   "label": "Respect note 1"
+  },
+  {
+   "key": "respect_2",
+   "group": "Respect",
+   "label": "Respect note 2"
+  },
+  {
+   "key": "respect_3",
+   "group": "Respect",
+   "label": "Respect note 3"
+  },
+  {
+   "key": "respect_4",
+   "group": "Respect",
+   "label": "Respect note 4"
+  },
+  {
+   "key": "welcome_title",
+   "group": "Welcome screen",
+   "label": "Welcome: heading"
+  },
+  {
+   "key": "welcome_body",
+   "group": "Welcome screen",
+   "label": "Welcome: help line"
+  },
+  {
+   "key": "welcome_guest",
+   "group": "Welcome screen",
+   "label": "Continue as guest"
+  },
+  {
+   "key": "welcome_google",
+   "group": "Welcome screen",
+   "label": "Sign in with Google"
+  },
+  {
+   "key": "welcome_apple",
+   "group": "Welcome screen",
+   "label": "Sign in with Apple (iPhone only)"
+  },
+  {
+   "key": "welcome_username",
+   "group": "Welcome screen",
+   "label": "Sign in with username"
+  },
+  {
+   "key": "welcome_soon",
+   "group": "Welcome screen",
+   "label": "Coming soon"
+  },
+  {
+   "key": "perm_notifications_title",
+   "group": "Permissions",
+   "label": "Notifications: heading"
+  },
+  {
+   "key": "perm_notifications_body",
+   "group": "Permissions",
+   "label": "Notifications: why we ask"
+  },
+  {
+   "key": "perm_location_title",
+   "group": "Permissions",
+   "label": "Location: heading"
+  },
+  {
+   "key": "perm_location_body",
+   "group": "Permissions",
+   "label": "Location: why we ask"
+  },
+  {
+   "key": "perm_microphone_title",
+   "group": "Permissions",
+   "label": "Microphone: heading"
+  },
+  {
+   "key": "perm_microphone_body",
+   "group": "Permissions",
+   "label": "Microphone: why we ask"
+  },
+  {
+   "key": "perm_continue",
+   "group": "Permissions",
+   "label": "Continue button"
+  },
+  {
+   "key": "perm_notnow",
+   "group": "Permissions",
+   "label": "Not now button"
+  }
+ ],
+ "texts": {
+  "en": {
+   "skip": "Skip",
+   "back": "Back",
+   "next": "Next",
+   "done": "Finish",
+   "step": "Step {n} of {total}",
+   "language_title": "Choose your language",
+   "language_body": "The words of the app and the order of the meanings follow your choice. You can change it later in Settings.",
+   "size_title": "Text size",
+   "size_body": "Choose a size that is easy on the eyes. This is how Gurbani will look in the readers.",
+   "size_smaller": "Smaller",
+   "size_larger": "Larger",
+   "reminders_title": "Reminders",
+   "reminders_body": "A gentle reminder at a time you choose. This is optional. Your phone is asked for permission only after you have read why.",
+   "reminders_amritvela": "Amritvela and Nitnem reminder",
+   "tour_nitnem_title": "Nitnem",
+   "tour_nitnem_body": "Your daily banis in order, each with a Gurmukhi line, a transliteration and a meaning.",
+   "tour_listen_title": "Listen",
+   "tour_listen_body": "Kirtan and paath to listen to, with the words alongside. Nothing plays by itself.",
+   "tour_simran_title": "Simran",
+   "tour_simran_body": "A quiet counter for Naam Simran, with a goal you set yourself.",
+   "tour_pothi_title": "Pothi",
+   "tour_pothi_body": "Find a shabad and read it along with its kirtan.",
+   "tour_learn_title": "Learn",
+   "tour_learn_body": "Gurmukhi letters and words, step by step, for children and grown-ups.",
+   "respect_title": "A word on respect",
+   "respect_1": "Cover your head when you read or listen to Gurbani.",
+   "respect_2": "Keep Gurbani in a clean place, and do not take it into unclean places.",
+   "respect_3": "Do not share Gurbani text casually. Send it with care.",
+   "respect_4": "The audio and the text here are for devotion.",
+   "welcome_title": "Waheguru Ji Ka Khalsa",
+   "welcome_body": "Choose how you would like to begin. You can sign in later from More.",
+   "welcome_guest": "Continue as guest",
+   "welcome_google": "Sign in with Google",
+   "welcome_apple": "Sign in with Apple",
+   "welcome_username": "Sign in with username",
+   "welcome_soon": "Coming soon",
+   "perm_notifications_title": "Reminders need your permission",
+   "perm_notifications_body": "To show your Amritvela and Nitnem reminders, your phone will ask if Sangat Saathi may send notifications. We send only the reminders you choose.",
+   "perm_location_title": "Finding a Gurdwara near you",
+   "perm_location_body": "To list Gurdwaras close to you, your phone will ask for your location. It is used for this search only and is not kept.",
+   "perm_microphone_title": "Using the microphone",
+   "perm_microphone_body": "To record your own singing or to listen to a note, your phone will ask to use the microphone. Nothing is sent anywhere.",
+   "perm_continue": "Continue",
+   "perm_notnow": "Not now"
+  },
+  "pa": {
+   "skip": "ਛੱਡੋ",
+   "back": "ਪਿੱਛੇ",
+   "next": "ਅੱਗੇ",
+   "done": "ਮੁਕੰਮਲ",
+   "step": "ਕਦਮ {n} / {total}",
+   "language_title": "ਆਪਣੀ ਭਾਸ਼ਾ ਚੁਣੋ",
+   "language_body": "ਐਪ ਦੇ ਸ਼ਬਦ ਅਤੇ ਅਰਥਾਂ ਦਾ ਕ੍ਰਮ ਤੁਹਾਡੀ ਚੋਣ ਅਨੁਸਾਰ ਹੋਵੇਗਾ। ਬਾਅਦ ਵਿੱਚ ਸੈਟਿੰਗਜ਼ ਵਿੱਚ ਬਦਲ ਸਕਦੇ ਹੋ।",
+   "size_title": "ਅੱਖਰਾਂ ਦਾ ਆਕਾਰ",
+   "size_body": "ਅਜਿਹਾ ਆਕਾਰ ਚੁਣੋ ਜੋ ਅੱਖਾਂ ਨੂੰ ਸੁਖਾਲਾ ਲੱਗੇ। ਪਾਠ ਵਿੱਚ ਗੁਰਬਾਣੀ ਇਸ ਤਰ੍ਹਾਂ ਦਿਸੇਗੀ।",
+   "size_smaller": "ਛੋਟਾ",
+   "size_larger": "ਵੱਡਾ",
+   "reminders_title": "ਯਾਦ-ਦਹਾਨੀਆਂ",
+   "reminders_body": "ਤੁਹਾਡੇ ਚੁਣੇ ਸਮੇਂ ਤੇ ਇੱਕ ਨਰਮ ਯਾਦ-ਦਹਾਨੀ। ਇਹ ਆਪਣੀ ਮਰਜ਼ੀ ਨਾਲ ਹੈ। ਕਾਰਨ ਪੜ੍ਹਨ ਮਗਰੋਂ ਹੀ ਫ਼ੋਨ ਤੋਂ ਇਜਾਜ਼ਤ ਮੰਗੀ ਜਾਵੇਗੀ।",
+   "reminders_amritvela": "ਅੰਮ੍ਰਿਤ ਵੇਲੇ ਅਤੇ ਨਿੱਤਨੇਮ ਦੀ ਯਾਦ-ਦਹਾਨੀ",
+   "tour_nitnem_title": "ਨਿੱਤਨੇਮ",
+   "tour_nitnem_body": "ਤੁਹਾਡੀਆਂ ਰੋਜ਼ਾਨਾ ਬਾਣੀਆਂ ਕ੍ਰਮ ਅਨੁਸਾਰ, ਹਰ ਇੱਕ ਨਾਲ ਗੁਰਮੁਖੀ ਪੰਗਤੀ, ਲਿਪੀਅੰਤਰ ਅਤੇ ਅਰਥ।",
+   "tour_listen_title": "ਸੁਣੋ",
+   "tour_listen_body": "ਕੀਰਤਨ ਅਤੇ ਪਾਠ ਸੁਣੋ, ਨਾਲ ਸ਼ਬਦ ਵੀ ਦਿਸਦੇ ਹਨ। ਕੁਝ ਵੀ ਆਪਣੇ-ਆਪ ਨਹੀਂ ਚੱਲਦਾ।",
+   "tour_simran_title": "ਸਿਮਰਨ",
+   "tour_simran_body": "ਨਾਮ ਸਿਮਰਨ ਲਈ ਇੱਕ ਸ਼ਾਂਤ ਗਿਣਤੀ, ਆਪਣੇ ਮਿੱਥੇ ਟੀਚੇ ਨਾਲ।",
+   "tour_pothi_title": "ਪੋਥੀ",
+   "tour_pothi_body": "ਸ਼ਬਦ ਲੱਭੋ ਅਤੇ ਉਸ ਦੇ ਕੀਰਤਨ ਨਾਲ ਪੜ੍ਹੋ।",
+   "tour_learn_title": "ਸਿੱਖੋ",
+   "tour_learn_body": "ਗੁਰਮੁਖੀ ਅੱਖਰ ਅਤੇ ਸ਼ਬਦ, ਕਦਮ-ਦਰ-ਕਦਮ, ਬੱਚਿਆਂ ਅਤੇ ਵੱਡਿਆਂ ਲਈ।",
+   "respect_title": "ਸਤਿਕਾਰ ਬਾਰੇ ਇੱਕ ਗੱਲ",
+   "respect_1": "ਗੁਰਬਾਣੀ ਪੜ੍ਹਦੇ ਜਾਂ ਸੁਣਦੇ ਸਮੇਂ ਸਿਰ ਢੱਕੋ।",
+   "respect_2": "ਗੁਰਬਾਣੀ ਨੂੰ ਸਾਫ਼ ਥਾਂ ਤੇ ਰੱਖੋ, ਅਪਵਿੱਤਰ ਥਾਵਾਂ ਤੇ ਨਾ ਲੈ ਜਾਓ।",
+   "respect_3": "ਗੁਰਬਾਣੀ ਦਾ ਪਾਠ ਆਮ ਤੌਰ ਤੇ ਸਾਂਝਾ ਨਾ ਕਰੋ। ਸੋਚ-ਸਮਝ ਕੇ ਭੇਜੋ।",
+   "respect_4": "ਇੱਥੋਂ ਦੀ ਆਡੀਓ ਅਤੇ ਪਾਠ ਭਗਤੀ ਲਈ ਹਨ।",
+   "welcome_title": "ਵਾਹਿਗੁਰੂ ਜੀ ਕਾ ਖ਼ਾਲਸਾ",
+   "welcome_body": "ਚੁਣੋ ਕਿ ਤੁਸੀਂ ਕਿਵੇਂ ਸ਼ੁਰੂ ਕਰਨਾ ਚਾਹੁੰਦੇ ਹੋ। ਸਾਈਨ ਇਨ ਬਾਅਦ ਵਿੱਚ ‘ਹੋਰ’ ਤੋਂ ਵੀ ਹੋ ਸਕਦਾ ਹੈ।",
+   "welcome_guest": "ਮਹਿਮਾਨ ਵਜੋਂ ਜਾਰੀ ਰੱਖੋ",
+   "welcome_google": "Google ਨਾਲ ਸਾਈਨ ਇਨ",
+   "welcome_apple": "Apple ਨਾਲ ਸਾਈਨ ਇਨ",
+   "welcome_username": "ਯੂਜ਼ਰਨੇਮ ਨਾਲ ਸਾਈਨ ਇਨ",
+   "welcome_soon": "ਜਲਦੀ ਆ ਰਿਹਾ ਹੈ",
+   "perm_notifications_title": "ਯਾਦ-ਦਹਾਨੀਆਂ ਲਈ ਇਜਾਜ਼ਤ ਚਾਹੀਦੀ ਹੈ",
+   "perm_notifications_body": "ਅੰਮ੍ਰਿਤ ਵੇਲੇ ਅਤੇ ਨਿੱਤਨੇਮ ਦੀਆਂ ਯਾਦ-ਦਹਾਨੀਆਂ ਦਿਖਾਉਣ ਲਈ ਤੁਹਾਡਾ ਫ਼ੋਨ ਪੁੱਛੇਗਾ ਕਿ ਸੰਗਤ ਸਾਥੀ ਸੂਚਨਾਵਾਂ ਭੇਜ ਸਕਦਾ ਹੈ ਜਾਂ ਨਹੀਂ। ਅਸੀਂ ਸਿਰਫ਼ ਉਹੀ ਯਾਦ-ਦਹਾਨੀਆਂ ਭੇਜਦੇ ਹਾਂ ਜੋ ਤੁਸੀਂ ਚੁਣੋ।",
+   "perm_location_title": "ਨੇੜੇ ਦਾ ਗੁਰਦੁਆਰਾ ਲੱਭਣਾ",
+   "perm_location_body": "ਨੇੜਲੇ ਗੁਰਦੁਆਰੇ ਦਿਖਾਉਣ ਲਈ ਤੁਹਾਡਾ ਫ਼ੋਨ ਤੁਹਾਡੀ ਥਾਂ ਪੁੱਛੇਗਾ। ਇਹ ਸਿਰਫ਼ ਇਸ ਖੋਜ ਲਈ ਵਰਤੀ ਜਾਂਦੀ ਹੈ, ਸਾਂਭੀ ਨਹੀਂ ਜਾਂਦੀ।",
+   "perm_microphone_title": "ਮਾਈਕ੍ਰੋਫ਼ੋਨ ਦੀ ਵਰਤੋਂ",
+   "perm_microphone_body": "ਆਪਣਾ ਗਾਇਨ ਰਿਕਾਰਡ ਕਰਨ ਜਾਂ ਸੁਰ ਸੁਣਨ ਲਈ ਤੁਹਾਡਾ ਫ਼ੋਨ ਮਾਈਕ੍ਰੋਫ਼ੋਨ ਵਰਤਣ ਦੀ ਇਜਾਜ਼ਤ ਮੰਗੇਗਾ। ਕੁਝ ਵੀ ਕਿਤੇ ਨਹੀਂ ਭੇਜਿਆ ਜਾਂਦਾ।",
+   "perm_continue": "ਜਾਰੀ ਰੱਖੋ",
+   "perm_notnow": "ਹੁਣੇ ਨਹੀਂ"
+  },
+  "hi": {
+   "skip": "छोड़ें",
+   "back": "पीछे",
+   "next": "आगे",
+   "done": "पूरा करें",
+   "step": "चरण {n} / {total}",
+   "language_title": "अपनी भाषा चुनें",
+   "language_body": "ऐप के शब्द और अर्थों का क्रम आपकी पसंद के अनुसार होगा। बाद में सेटिंग्स में बदल सकते हैं।",
+   "size_title": "अक्षरों का आकार",
+   "size_body": "ऐसा आकार चुनें जो आँखों को आसान लगे। पाठ में गुरबाणी इसी तरह दिखेगी।",
+   "size_smaller": "छोटा",
+   "size_larger": "बड़ा",
+   "reminders_title": "याद दिलाने वाले संदेश",
+   "reminders_body": "आपके चुने समय पर एक कोमल याद। यह वैकल्पिक है। कारण पढ़ने के बाद ही फ़ोन से अनुमति माँगी जाएगी।",
+   "reminders_amritvela": "अमृत वेला और नित्यनेम की याद",
+   "tour_nitnem_title": "नित्यनेम",
+   "tour_nitnem_body": "आपकी रोज़ की बाणियाँ क्रम से, हर एक के साथ गुरमुखी पंक्ति, लिप्यंतरण और अर्थ।",
+   "tour_listen_title": "सुनें",
+   "tour_listen_body": "कीर्तन और पाठ सुनें, साथ में शब्द भी दिखते हैं। कुछ भी अपने-आप नहीं चलता।",
+   "tour_simran_title": "सिमरन",
+   "tour_simran_body": "नाम सिमरन के लिए एक शांत गिनती, आपके अपने तय किए लक्ष्य के साथ।",
+   "tour_pothi_title": "पोथी",
+   "tour_pothi_body": "शबद खोजें और उसके कीर्तन के साथ पढ़ें।",
+   "tour_learn_title": "सीखें",
+   "tour_learn_body": "गुरमुखी अक्षर और शब्द, कदम-दर-कदम, बच्चों और बड़ों के लिए।",
+   "respect_title": "सम्मान के बारे में एक बात",
+   "respect_1": "गुरबाणी पढ़ते या सुनते समय सिर ढकें।",
+   "respect_2": "गुरबाणी को साफ़ जगह पर रखें, अपवित्र जगहों पर न ले जाएँ।",
+   "respect_3": "गुरबाणी का पाठ यूँ ही साझा न करें। सोच-समझकर भेजें।",
+   "respect_4": "यहाँ का ऑडियो और पाठ भक्ति के लिए हैं।",
+   "welcome_title": "वाहिगुरू जी का खालसा",
+   "welcome_body": "चुनें कि आप कैसे शुरू करना चाहेंगे। साइन इन बाद में ‘और’ से भी हो सकता है।",
+   "welcome_guest": "अतिथि के रूप में जारी रखें",
+   "welcome_google": "Google से साइन इन",
+   "welcome_apple": "Apple से साइन इन",
+   "welcome_username": "यूज़रनेम से साइन इन",
+   "welcome_soon": "जल्द आ रहा है",
+   "perm_notifications_title": "याद दिलाने के लिए अनुमति चाहिए",
+   "perm_notifications_body": "अमृत वेला और नित्यनेम की याद दिखाने के लिए आपका फ़ोन पूछेगा कि संगत साथी सूचनाएँ भेज सकता है या नहीं। हम केवल वही याद भेजते हैं जो आप चुनें।",
+   "perm_location_title": "पास का गुरुद्वारा खोजना",
+   "perm_location_body": "पास के गुरुद्वारे दिखाने के लिए आपका फ़ोन आपकी जगह पूछेगा। यह केवल इस खोज के लिए इस्तेमाल होती है, सहेजी नहीं जाती।",
+   "perm_microphone_title": "माइक्रोफ़ोन का उपयोग",
+   "perm_microphone_body": "अपना गायन रिकॉर्ड करने या सुर सुनने के लिए आपका फ़ोन माइक्रोफ़ोन की अनुमति माँगेगा। कुछ भी कहीं नहीं भेजा जाता।",
+   "perm_continue": "जारी रखें",
+   "perm_notnow": "अभी नहीं"
+  }
+ }
+}
