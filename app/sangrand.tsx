@@ -1,14 +1,15 @@
 import React, { useCallback, useMemo, useState } from 'react';
-import { ScrollView, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { Stack } from 'expo-router';
 import { Reader } from '@/Reader';
 import { getBani } from '@/api/banidb';
-import { Button, P, fonts, type, useTheme } from '@/ui';
+import { Button, column, GText, Screen, type, useTheme } from '@/ui';
+import { ArchCrown } from '@/art/ornament';
 import { useContent } from '@/content';
 import { useListen } from '@/listen/PlayerProvider';
 import OfficialEmbed from '@/listen/OfficialEmbed';
 import { isAllowedEmbed } from '@/links/embed';
-import { ReviewGate } from '@/review/components';
+import { ReviewGate, useSection } from '@/review/components';
 import { BARAH_MAHA_BANI, FLAG, pauriOfMonth, pauriRange } from '@/review/logic';
 import { sangrandNow } from '@/review/sangrand';
 
@@ -28,6 +29,7 @@ const longDate = (y: number, m: number, d: number) => new Date(y, m - 1, d).toLo
 
 export default function Sangrand() {
   const t = useTheme();
+  const { shown } = useSection(FLAG.sangrand);
   const now = useMemo(() => sangrandNow(), []);
   const load = useCallback(async () => {
     const verses = await getBani(BARAH_MAHA_BANI);
@@ -35,21 +37,25 @@ export default function Sangrand() {
     if (!r) throw new Error('The month could not be found in Barah Maha');
     return verses.slice(r[0], r[1] + 1);
   }, [now.month]);
+  // The head of the reading: which month begins, in both scripts, and what is read.
+  const centre = { textAlign: 'center' } as const;
   const header = (
-    <View style={{ marginBottom: 20 }}>
-      <Text style={[type.overline, { color: t.sub }]}>{`SANGRAND · ${now.name.toUpperCase()}`}</Text>
-      <Text style={[type.title, { color: t.ink, marginTop: 6 }]}>{now.isToday ? `Today is the Sangrand of ${now.name}` : `${now.name} began on ${longDate(now.sangrand.y, now.sangrand.m, now.sangrand.d)}`}</Text>
-      <Text style={[type.body, { color: t.ink, fontFamily: fonts.gurmukhi, marginTop: 4 }]}>{`${now.gurmukhi} ਦੀ ਸੰਗਰਾਂਦ`}</Text>
-      <Text style={[type.small, { color: t.sub, marginTop: 6 }]}>Barah Maha Majh, Guru Arjan Dev Ji (Ang 133 to 136): the pauri for this month. Text from BaniDB.</Text>
+    <View style={{ marginBottom: 20, alignItems: 'center' }}>
+      <ArchCrown style={{ maxWidth: 320, alignSelf: 'center' }} />
+      <Text accessibilityRole="header" style={[type.title, centre, { color: t.ink, marginTop: 4 }]}>{now.isToday ? `Today is the Sangrand of ${now.name}` : `${now.name} began on ${longDate(now.sangrand.y, now.sangrand.m, now.sangrand.d)}`}</Text>
+      <GText size={20} style={[centre, { marginTop: 4 }]}>{`${now.gurmukhi} ਦੀ ਸੰਗਰਾਂਦ`}</GText>
+      <Text style={[type.body, centre, { color: t.ink, marginTop: 8 }]}>The month's reading, as read in the gurdwara on Sangrand.</Text>
+      <Text style={[type.small, centre, { color: t.sub, marginTop: 6 }]}>Barah Maha Majh, Guru Arjan Dev Ji (Ang 133 to 136): the pauri for this month. Text from BaniDB.</Text>
       <SangrandAudio monthKey={now.sangrandKey} />
     </View>
   );
+  const gate = (child: React.ReactNode) => <ReviewGate flag={FLAG.sangrand} name="Sangrand">{child}</ReviewGate>;
+  // Switched off: the gate's own message, with the page's margins.
+  if (!shown) return <Screen style={column}><Stack.Screen options={{ title: 'Sangrand' }} />{gate(null)}</Screen>;
   return (
     <View style={{ flex: 1, backgroundColor: t.bg }}>
       <Stack.Screen options={{ title: 'Sangrand' }} />
-      <SangrandGate>
-        <Reader id={'sangrand:' + now.sangrandKey} load={load} header={header} />
-      </SangrandGate>
+      {gate(<View style={{ flex: 1 }}><Reader id={'sangrand:' + now.sangrandKey} load={load} header={header} /></View>)}
     </View>
   );
 }
@@ -69,7 +75,7 @@ function SangrandAudio({ monthKey }: { monthKey: string }) {
   const mine = listen.item?.key === key;
   const playing = mine && listen.phase !== 'paused' && listen.phase !== 'error';
   return (
-    <View style={{ marginTop: 12, alignSelf: 'flex-start' }}>
+    <View style={{ marginTop: 12, alignItems: 'center' }}>
       <Button
         title={playing ? SANGRAND_TEXT.pause : SANGRAND_TEXT.listen}
         icon={playing ? 'pause' : 'play'}
@@ -77,17 +83,5 @@ function SangrandAudio({ monthKey }: { monthKey: string }) {
       />
       {mine && listen.phase === 'error' ? <Text style={[type.small, { color: t.sub, marginTop: 6 }]}>{SANGRAND_TEXT.failed}</Text> : null}
     </View>
-  );
-}
-
-// The reader fills the screen; the gate's own note and the off message sit above it in a small scroll area.
-function SangrandGate({ children }: { children: React.ReactNode }) {
-  return (
-    <ReviewGate flag={FLAG.sangrand} name="Sangrand">
-      <ScrollView style={{ flexGrow: 0, maxHeight: 140 }} contentContainerStyle={{ padding: 16, paddingBottom: 0 }}>
-        <P muted>The month's reading, as read in the gurdwara on Sangrand.</P>
-      </ScrollView>
-      <View style={{ flex: 1 }}>{children}</View>
-    </ReviewGate>
   );
 }

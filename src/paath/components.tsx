@@ -3,7 +3,7 @@
 // the app never downloads, stores or proxies the audio.
 import React from 'react';
 import { Linking, Pressable, ScrollView, Text, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { Icon } from '@/art/Icon';
 import { MIN_TOUCH, Pill, type, typo, useTheme } from '@/ui';
 import { LANGS, LANG_NAMES, MAX_WPM, MY_TEXT, MIN_WPM, WPM_STEP, creditLine, tr, type Lang, type PaathItem } from './logic';
 import { useContent } from '@/content';
@@ -49,14 +49,14 @@ export function ListenRow({ item, lang }: { item: PaathItem; lang: Lang }) {
       accessibilityLabel={`${tr('listen', lang)}: ${item.title}, ${creditLine(item)}. ${tr('opensOfficial', lang)}`}
       style={({ pressed }) => ({ minHeight: MIN_TOUCH, flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10, opacity: pressed ? 0.7 : 1 })}
     >
-      <View style={{ width: MIN_TOUCH, height: MIN_TOUCH, borderRadius: 999, backgroundColor: t.accent, alignItems: 'center', justifyContent: 'center' }}>
-        <Ionicons name="headset" size={20} color={t.onAccent} />
+      <View style={{ width: 40, height: 40, borderRadius: 20, borderWidth: 1, borderColor: t.gold, alignItems: 'center', justifyContent: 'center' }}>
+        <Icon name="headset" size={20} color={t.icon} />
       </View>
       <View style={{ flex: 1, minWidth: 0 }}>
-        <Text style={[type.label, { color: t.ink }]} numberOfLines={2}>{item.title}</Text>
-        <Text style={[type.small, { color: t.sub }]} numberOfLines={2}>{creditLine(item)}</Text>
+        <Text style={[typo('label', item.title), { color: t.ink }]} numberOfLines={2}>{item.title}</Text>
+        <Text style={[typo('small', creditLine(item)), { color: t.sub }]} numberOfLines={2}>{creditLine(item)}</Text>
       </View>
-      <Ionicons name="open-outline" size={18} color={t.icon} accessibilityElementsHidden importantForAccessibility="no" />
+      <View accessibilityElementsHidden importantForAccessibility="no"><Icon name="open-outline" size={18} color={t.sub} /></View>
     </Pressable>
     <MyNitnemButton item={item} lang={lang} />
     </View>
