@@ -10,17 +10,18 @@ function Seated({ x, y, s = 1, cover, tone }: { x: number; y: number; s?: number
   const f = a[tone];
   return (
     <G transform={`translate(${x} ${y}) scale(${s})`}>
-      <Path d="M-27 0C-30 -6 -24 -9 -21 -12C-21 -34 -13 -42 0 -42S21 -34 21 -12C24 -9 30 -6 27 0Z" fill={f} stroke={a.line} />
+      <Path d="M-34 0C-36 -8 -29 -12 -23 -15C-22 -31 -14 -40 0 -40S22 -31 23 -15C29 -12 36 -8 34 0Z" fill={f} stroke={a.line} />
+      {/* the head and its covering as one soft shape, no face or features */}
       {cover === 'dastar' ? (
         <G>
-          <Circle cx={0} cy={-49} r={9} fill={a.card} stroke={a.line} />
-          <Path d="M-11 -51C-13 -66 -4 -69 0 -69S13 -66 11 -51C4 -55 -4 -55 -11 -51Z" fill={a.deep} stroke={a.line} />
-          <Path d="M-10 -58Q0 -66 10 -60" fill="none" stroke={a.line} />
+          <Path d="M-5 -39V-45H5V-39" fill={f} stroke={a.line} />
+          <Path d="M-13 -44C-15 -56 -10 -66 0 -67C10 -66 15 -56 13 -44C6 -47 -6 -47 -13 -44Z" fill={a.deep} stroke={a.line} />
+          <Path d="M-12 -52Q-2 -62 12 -58M-13 -46Q2 -56 13 -50" fill="none" stroke={a.line} />
         </G>
       ) : (
         <G>
-          <Path d="M-17 -20C-12 -34 -14 -64 0 -64S12 -34 17 -20C6 -26 -6 -26 -17 -20Z" fill={a.card} stroke={a.line} />
-          <Path d="M0 -64C-5 -50 -6 -36 -5 -24" fill="none" stroke={a.line} />
+          <Path d="M-24 -16C-20 -30 -15 -40 -13 -50C-12 -60 -7 -65 0 -65S12 -60 13 -50C15 -40 20 -30 24 -16C10 -24 -10 -24 -24 -16Z" fill={tone === 'deep' ? a.fill : a.deep} stroke={a.line} />
+          <Path d="M-9 -52C-6 -46 6 -46 9 -52" fill="none" stroke={a.line} />
         </G>
       )}
     </G>
@@ -52,15 +53,16 @@ function Singer({ x, y, cover }: { x: number; y: number; cover: 'dastar' | 'chun
   return (
     <G transform={`translate(${x} ${y})`}>
       <Path d="M-38 0C-40 -14 -26 -16 -22 -20C-22 -50 -14 -58 0 -58S22 -50 22 -20C26 -16 40 -14 38 0Z" fill={a.fill} stroke={a.line} />
-      {cover === 'chunni' ? <Path d="M-24 -22C-14 -44 -18 -90 0 -90S14 -44 24 -22C10 -34 -10 -34 -24 -22Z" fill={a.deep} stroke={a.line} /> : null}
-      <Path d="M-10 -70a10 11 0 0 0 20 0v-6h-20Z" fill={a.card} stroke={a.line} />
-      {cover === 'dastar' ? (
+      <Path d="M-6 -58V-63H6V-58" fill={a.fill} stroke={a.line} />
+      {cover === 'chunni' ? (
+        <Path d="M-24 -22C-20 -40 -14 -50 -12 -68C-11 -80 -6 -86 0 -86S11 -80 12 -68C14 -50 20 -40 24 -22C10 -32 -10 -32 -24 -22Z" fill={a.deep} stroke={a.line} />
+      ) : (
         <G>
-          <Path d="M-13 -73C-16 -90 -5 -94 0 -94S16 -90 13 -73C5 -80 -5 -80 -13 -73Z" fill={a.deep} stroke={a.line} />
+          <Path d="M-10 -63C-11 -70 -9 -74 -9 -74H9C9 -74 11 -70 10 -63C5 -60 -5 -60 -10 -63Z" fill={a.fill} stroke={a.line} />
+          <Path d="M-13 -73C-16 -90 -5 -94 0 -94S16 -90 13 -73C5 -78 -5 -78 -13 -73Z" fill={a.deep} stroke={a.line} />
           <Path d="M-12 -80L0 -88L12 -80" fill="none" stroke={a.line} />
-          <Path d="M-10 -68C-12 -54 -5 -46 0 -46S12 -54 10 -68C5 -62 -5 -62 -10 -68Z" fill={a.paper} stroke={a.line} />
         </G>
-      ) : null}
+      )}
     </G>
   );
 }
@@ -100,7 +102,7 @@ export function SangatSeva(p: ArtProps) {
       <Seated x={172} y={174} cover="dastar" tone="deep" />
       {/* standing sevadar, side view, bent to pour; the long kurta reaches the floor */}
       <Path d="M236 174L244 108C246 92 252 82 264 82S280 94 278 112L282 174Z" fill={a.fill} stroke={a.line} />
-      <Circle cx={250} cy={76} r={10} fill={a.card} stroke={a.line} />
+      <Circle cx={250} cy={76} r={10} fill={a.fill} stroke={a.line} />
       <Path d="M240 76C236 60 248 55 256 57S266 68 262 76C256 68 248 68 240 76Z" fill={a.deep} stroke={a.line} />
       <Path d="M256 96C244 108 232 116 220 118" fill="none" stroke={a.line} />
       <Path d="M206 118H226L222 138H210ZM208 118q8-14 16 0" fill={a.deep} stroke={a.line} />

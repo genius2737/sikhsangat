@@ -35,16 +35,23 @@ export function OnboardWelcome(p: ArtProps) {
   );
 }
 
-// Reading: the pothi at rest under its rumala on a raised stand, a lamp beside it. Nothing of the text is drawn.
+// Reading: first light through an arched window onto an empty rehal (folding reading stand) with a folded rumal laid
+// over it, and a lamp. No book or text is drawn: the reading itself is never decoration.
 export function OnboardRead(p: ArtProps) {
   const a = useArt();
   return (
     <Art w={320} h={240} {...p}>
       <Path d={archPath(160, 208, 130, 60)} fill={a.sky} stroke={a.line} />
-      <Path d="M70 164H206V176H70ZM82 176V208M194 176V208M82 196H194" fill={a.fill} stroke={a.line} />
-      <Path d="M92 164C96 128 112 112 138 112S180 128 184 164Q173 154 161 164Q150 154 138 164Q126 154 115 164Q104 154 92 164Z" fill={a.deep} stroke={a.line} />
-      <Path d="M138 112C124 126 118 142 115 158M138 112C152 126 158 142 161 158" fill="none" stroke={a.line} />
-      <Lamp x={248} y={188} s={0.8} />
+      <Path d={archPath(160, 136, 34, 30)} fill={a.paper} stroke={a.line} />
+      <Path d="M160 136V58M126 106H194" stroke={a.line} />
+      <Path d="M128 136a32 32 0 0 1 64 0Z" fill={a.fill} stroke="none" />
+      {/* rehal: two boards crossing in an X */}
+      <Path d="M112 208L172 160M208 208L148 160" stroke={a.line} />
+      <Path d="M106 176L160 150L214 176L208 184L160 160L112 184Z" fill={a.deep} stroke={a.line} />
+      {/* folded rumal draped over the stand */}
+      <Path d="M122 170L160 152L198 170L196 186Q178 180 160 188Q142 180 124 186Z" fill={a.fill} stroke={a.line} />
+      <Path d="M140 170L160 160L180 170" fill="none" stroke={a.line} />
+      <Lamp x={256} y={196} s={0.7} />
       <Path d="M30 208H290" stroke={a.line} />
     </Art>
   );
@@ -58,8 +65,9 @@ function RababShape() {
       <Path d="M-7 -88V-150H7V-88" fill={a.deep} stroke={a.line} />
       <Path d="M-7 -150C-8 -166 4 -172 14 -166C10 -164 7 -158 7 -150Z" fill={a.fill} stroke={a.line} />
       <Path d="M-7 -140h-9M-7 -128h-9M7 -134h9" stroke={a.line} />
-      <Circle cx={0} cy={-32} r={9} fill={a.card} stroke={a.line} />
-      <Path d="M-3 -150L-5 -14M0 -150V-14M3 -150L5 -14M-10 -14H10" stroke={a.line} />
+      <Path d="M-27 -30C-27 -42 -14 -46 0 -46S27 -42 27 -30C27 -14 16 -5 0 -5S-27 -14 -27 -30Z" fill={a.card} stroke={a.line} />
+      <Path d="M-8 -22H8" stroke={a.line} />
+      <Path d="M-3 -150L-4 -22M0 -150V-22M3 -150L4 -22" stroke={a.line} />
     </G>
   );
 }
