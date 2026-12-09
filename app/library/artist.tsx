@@ -1,9 +1,9 @@
 // One artist's albums. Tap an album for its tracks, or "All tracks" for every track by the artist.
 import React from 'react';
 import { FlatList, Pressable, Text, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
 import { router, Stack, useLocalSearchParams, useNavigation } from 'expo-router';
-import { MIN_TOUCH, fonts, type, useTheme } from '@/ui';
+import { GURMUKHI_LINE, MIN_TOUCH, fonts, type, useTheme } from '@/ui';
+import { Icon } from '@/art/Icon';
 import { useAlbums } from '@/library/hooks';
 import { UNKNOWN_ARTIST, UNKNOWN_ARTIST_ID, albumLabel, plural } from '@/library/logic';
 import { ragiAddress, type RagiShown } from '@/listen/ragi';
@@ -36,21 +36,21 @@ export default function Artist() {
               onPress={() => router.push({ pathname: '/library/album', params: { artist: String(artist), name: title, album: a.name, heading: String(heading) } })}
               accessibilityRole="button"
               accessibilityLabel={`${albumLabel(a.name)}, ${plural(a.count, 'track')}`}
-              style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: MIN_TOUCH + 12, paddingHorizontal: 16, paddingVertical: 10, backgroundColor: pressed ? t.bg : undefined })}
+              style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: MIN_TOUCH + 12, paddingHorizontal: 6, paddingVertical: 10, backgroundColor: pressed ? t.sand : undefined })}
             >
-              <Ionicons name="albums-outline" size={20} color={t.icon} />
+              <Icon name="albums-outline" size={22} color={t.icon} />
               <View style={{ flex: 1 }}>
-                <Text numberOfLines={2} style={[type.label, { color: t.ink, fontSize: 16 }]}>{albumLabel(a.name)}</Text>
+                <Text numberOfLines={2} style={[type.bodyStrong, { color: t.ink }]}>{albumLabel(a.name)}</Text>
                 <Text style={[type.small, { color: t.sub }]}>{plural(a.count, 'track')}</Text>
               </View>
-              <Ionicons name="chevron-forward" size={18} color={t.sub} />
+              <Icon name="chevron-forward" size={18} color={t.sub} />
             </Pressable>
           </View>
         )}
         ListHeaderComponent={
           <LibraryHeader ragiPage={ragiPage}>
             <Text accessibilityRole="header" style={[type.title, { color: t.ink }]}>{title}</Text>
-            {albums.data.gurmukhi ? <Text style={{ fontFamily: fonts.gurmukhi, fontSize: 18, lineHeight: 30, color: t.sub }}>{albums.data.gurmukhi}</Text> : null}
+            {albums.data.gurmukhi ? <Text style={{ fontFamily: fonts.gurmukhi, fontSize: 18, lineHeight: GURMUKHI_LINE(18), color: t.sub }}>{albums.data.gurmukhi}</Text> : null}
             {albums.load === 'ready' ? (
               <>
                 <Text style={[type.label, { color: t.sub, marginTop: 4, marginBottom: 12 }]}>
@@ -62,14 +62,14 @@ export default function Artist() {
                       onPress={openAll}
                       accessibilityRole="button"
                       accessibilityLabel={`All tracks by ${title}, ${plural(total, 'track')}`}
-                      style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: MIN_TOUCH + 12, paddingHorizontal: 16, paddingVertical: 10, backgroundColor: pressed ? t.bg : undefined })}
+                      style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: MIN_TOUCH + 12, paddingHorizontal: 6, paddingVertical: 10, backgroundColor: pressed ? t.sand : undefined })}
                     >
-                      <Ionicons name="list" size={20} color={t.icon} />
+                      <Icon name="list" size={22} color={t.icon} />
                       <View style={{ flex: 1 }}>
-                        <Text style={[type.label, { color: t.ink, fontSize: 16 }]}>All tracks</Text>
+                        <Text style={[type.bodyStrong, { color: t.ink }]}>All tracks</Text>
                         <Text style={[type.small, { color: t.sub }]}>{plural(total, 'track')}</Text>
                       </View>
-                      <Ionicons name="chevron-forward" size={18} color={t.sub} />
+                      <Icon name="chevron-forward" size={18} color={t.sub} />
                     </Pressable>
                   </View>
                 ) : null}

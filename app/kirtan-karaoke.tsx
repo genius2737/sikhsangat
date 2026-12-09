@@ -1,7 +1,9 @@
 import React, { useState } from 'react';
 import { Stack } from 'expo-router';
 import { ActivityIndicator, View } from 'react-native';
-import { Button, Card, ListGroup, ListItem, P, Screen, SectionTitle } from '@/ui';
+import { Button, ListGroup, ListItem, Screen, SectionTitle } from '@/ui';
+import { EmptyListen, EmptyOffline, EmptySearch } from '@/art';
+import { Opener, StateNote } from '@/listen/page';
 import { useContent } from '@/content';
 import { useListen } from '@/listen/PlayerProvider';
 import NowPlaying from '@/listen/NowPlaying';
@@ -28,18 +30,18 @@ export default function KirtanKaraoke() {
   const lib = useKirtanLibrary({ ...FILTER, q: search ? q.trim() : '' });
   const tracks = lib.items.filter((e) => tapAction(e) === 'play' && !!e.karaoke);
   const sing = (i: number) => playList(tracks.map(toPlayerItem), i, { collection: 'kirtan' });
-  if (!on('kirtan_library')) return <Screen><Stack.Screen options={{ title: L.karaoke }} /><Card><P>{L.off}</P></Card></Screen>;
+  if (!on('kirtan_library')) return <Screen><Stack.Screen options={{ title: L.karaoke }} /><StateNote art={EmptyListen} body={L.off} /></Screen>;
   return (
     <Screen>
       <Stack.Screen options={{ title: L.karaoke }} />
-      {item ? <NowPlaying /> : <Card><P muted>Pick a recording below to sing along. {L.karaokeNote}</P></Card>}
+      {item ? <NowPlaying /> : <Opener art={EmptyListen} width={90}>{`Pick a recording below to sing along. ${L.karaokeNote}`}</Opener>}
       <SectionTitle title={`Recordings with karaoke lines${lib.page ? ` (${lib.page.karaoke.toLocaleString()})` : ''}`} />
       {search ? <SearchBox value={q} onChange={setQ} placeholder={L.search} /> : null}
-      {lib.state === 'loading' && !tracks.length ? <ActivityIndicator style={{ marginVertical: 16 }} /> : null}
+      {lib.state === 'loading' && !tracks.length ? <ActivityIndicator accessibilityLabel="Loading" style={{ marginVertical: 16 }} /> : null}
       {lib.state === 'offline' || lib.state === 'error' ? (
-        <Card><P muted>The list of karaoke recordings could not be loaded. Check the connection and open this screen again.</P></Card>
+        <StateNote art={EmptyOffline} body="The list of karaoke recordings could not be loaded. Check the connection and open this screen again." />
       ) : null}
-      {lib.state === 'ready' && !tracks.length ? <Card><P muted>{search && q.trim() ? L.noResults : 'No recording has karaoke lines yet.'}</P></Card> : null}
+      {lib.state === 'ready' && !tracks.length ? <StateNote art={search && q.trim() ? EmptySearch : undefined} body={search && q.trim() ? L.noResults : 'No recording has karaoke lines yet.'} /> : null}
       {tracks.length ? (
         <ListGroup>
           {tracks.map((e, i) => {

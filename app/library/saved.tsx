@@ -2,6 +2,8 @@
 import React from 'react';
 import { FlatList, Text } from 'react-native';
 import { type, useTheme } from '@/ui';
+import { EmptySaved } from '@/art';
+import { StateNote } from '@/listen/page';
 import { plural } from '@/library/logic';
 import { useOffline } from '@/library/offline';
 import { LibraryHeader, LibraryOff, TrackRow, useLibraryOn, useListStyle } from '@/library/components';
@@ -20,11 +22,11 @@ export default function Saved() {
       renderItem={({ item: s, index }) => <TrackRow track={s} queue={off.saved} index={index} first={index === 0} last={index === off.saved.length - 1} />}
       ListHeaderComponent={
         <LibraryHeader>
-          <Text style={[type.label, { color: t.sub, marginBottom: 12 }]}>
-            {off.saved.length
-              ? `${plural(off.saved.length, 'track')} on this phone. They play without internet. Tap the bin to delete one.`
-              : off.supported ? 'Nothing saved yet. Tap the download button on a track to keep it on this phone.' : 'Saving for offline works in the Android and iPhone apps.'}
-          </Text>
+          {off.saved.length ? (
+            <Text style={[type.label, { color: t.sub, marginBottom: 12 }]}>{`${plural(off.saved.length, 'track')} on this phone. They play without internet. Tap the bin to delete one.`}</Text>
+          ) : (
+            <StateNote art={EmptySaved} body={off.supported ? 'Nothing saved yet. Tap the download button on a track to keep it on this phone.' : 'Saving for offline works in the Android and iPhone apps.'} />
+          )}
         </LibraryHeader>
       }
     />

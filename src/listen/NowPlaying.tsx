@@ -2,8 +2,9 @@
 // next/previous (library albums), the Gurbani text lit word by word (library tracks with timings) and the sleep timer.
 import React from 'react';
 import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
-import { Button, Card, MIN_TOUCH, Pill, Row, fonts, type, useTheme } from '@/ui';
+import { Button, Card, MIN_TOUCH, Pill, Row, fonts, type, typo, useTheme } from '@/ui';
+import { Icon, type IconName } from '@/art/Icon';
+import { ArchCrown } from '@/art';
 import { useListen, SEEK_SECONDS } from './PlayerProvider';
 import { END_MODES, END_MODES_ALL, END_TEXT, SEEK_TEXT, type EndMode } from './queue';
 import { useRagi, type RagiNav, type RagiPage } from './useRagi';
@@ -48,7 +49,7 @@ export default function NowPlaying({ ragiPage }: { ragiPage?: RagiPage } = {}) {
   // A station's official stream (Radio stations, Kirtan library rows on feat_radio): credit line and Open on site.
   const station = !!item.report && !!item.page;
 
-  const round = (icon: React.ComponentProps<typeof Ionicons>['name'], label: string, onPress: () => void, big?: boolean, disabled?: boolean) => (
+  const round = (icon: IconName, label: string, onPress: () => void, big?: boolean, disabled?: boolean) => (
     <Pressable
       onPress={onPress}
       disabled={disabled}
@@ -57,7 +58,7 @@ export default function NowPlaying({ ragiPage }: { ragiPage?: RagiPage } = {}) {
       accessibilityState={{ disabled: !!disabled }}
       style={({ pressed }) => [{ opacity: disabled ? 0.4 : 1, width: big ? 64 : small, height: big ? 64 : small, borderRadius: 999, alignItems: 'center', justifyContent: 'center', backgroundColor: big ? t.accent : 'transparent', borderWidth: big ? 0 : 1, borderColor: t.onNavySub }, pressed && { opacity: 0.85 }]}
     >
-      {big && busy ? <ActivityIndicator color={t.onAccent} /> : <Ionicons name={icon} size={big ? 30 : 22} color={big ? t.onAccent : t.onNavy} />}
+      {big && busy ? <ActivityIndicator color={t.onAccent} /> : <Icon name={icon} size={big ? 30 : 22} color={big ? t.onAccent : t.onNavy} />}
     </Pressable>
   );
   // The end-of-track choice: radio buttons.
@@ -88,7 +89,7 @@ export default function NowPlaying({ ragiPage }: { ragiPage?: RagiPage } = {}) {
   const toggleBtn = (label: string, onNow: boolean, a11y: string, onPress: () => void) => (
     <Pressable key={label} onPress={onPress} accessibilityRole="switch" accessibilityLabel={a11y} accessibilityState={{ checked: onNow }} aria-checked={onNow}
       style={({ pressed }) => [{ minHeight: MIN_TOUCH, paddingHorizontal: 14, borderRadius: 999, flexDirection: 'row', alignItems: 'center', gap: 6, justifyContent: 'center', borderWidth: 1, borderColor: onNow ? t.accent : t.onNavySub, backgroundColor: onNow ? t.accent : 'transparent' }, pressed && { opacity: 0.85 }]}>
-      <Ionicons name={label === 'Shuffle' ? 'shuffle' : 'repeat'} size={18} color={onNow ? t.onAccent : t.onNavy} />
+      <Icon name={label === 'Shuffle' ? 'shuffle' : 'repeat'} size={18} color={onNow ? t.onAccent : t.onNavy} />
       <Text style={[type.label, { color: onNow ? t.onAccent : t.onNavy }]}>{label}{onNow ? ' on' : ''}</Text>
     </Pressable>
   );
@@ -96,34 +97,35 @@ export default function NowPlaying({ ragiPage }: { ragiPage?: RagiPage } = {}) {
   return (
     <Card tone="navy" style={{ marginBottom: 20 }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-        <Ionicons name={kirtan ? 'musical-notes' : 'radio'} size={16} color={t.accent} />
-        <Text style={[type.overline, { color: t.onNavySub, flex: 1 }]}>{item.kind === 'library' ? 'LIBRARY' : item.kind === 'vyakhya' ? 'VYAKHYA' : item.kind === 'sehaj' ? 'SEHAJ PAATH' : kirtan ? 'KIRTAN' : 'LIVE RADIO'}</Text>
+        <Icon name={kirtan ? 'musical-notes-outline' : 'radio-outline'} size={18} color={t.accent} />
+        <Text style={[type.label, { color: t.onNavySub, flex: 1 }]}>{item.kind === 'library' ? 'Library' : item.kind === 'vyakhya' ? 'Vyakhya' : item.kind === 'sehaj' ? 'Sehaj Paath' : kirtan ? 'Kirtan' : 'Live radio'}</Text>
         <VolumeButton open={showVolume} onPress={() => setShowVolume(!showVolume)} />
         <Pressable onPress={stop} accessibilityRole="button" accessibilityLabel="Stop and close player" hitSlop={8} style={{ minWidth: MIN_TOUCH, minHeight: MIN_TOUCH, alignItems: 'flex-end', justifyContent: 'center' }}>
-          <Ionicons name="close" size={22} color={t.onNavySub} />
+          <Icon name="close" size={22} color={t.onNavySub} />
         </Pressable>
       </View>
       {showVolume ? <VolumePanel /> : null}
-      <Text style={[type.title, { color: t.onNavy }]} numberOfLines={2}>{item.title}</Text>
+      <ArchCrown style={{ maxWidth: 200, alignSelf: 'center', marginBottom: 4 }} />
+      <Text style={[typo('title', item.title), { color: t.onNavy, textAlign: 'center' }]} numberOfLines={2}>{item.title}</Text>
       {ragi.supported ? (
         // The ragi's name opens the searchable list of every ragi in this collection.
         <Pressable onPress={() => setPicking(!picking)} accessibilityRole="button" accessibilityState={{ expanded: picking }} aria-expanded={picking}
           accessibilityLabel={`${subtitle(item)}. ${picking ? `Hide the ${ragi.word.one} list` : `Choose another ${ragi.word.one} from the list of ${ragi.list.length}`}`}
-          style={({ pressed }) => ({ minHeight: MIN_TOUCH, flexDirection: 'row', alignItems: 'center', gap: 6, opacity: pressed ? 0.7 : 1 })}>
+          style={({ pressed }) => ({ minHeight: MIN_TOUCH, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, opacity: pressed ? 0.7 : 1 })}>
           <Text style={[type.small, { color: t.onNavy, textDecorationLine: 'underline', flexShrink: 1 }]} numberOfLines={1}>{subtitle(item)}</Text>
-          <Ionicons name={picking ? 'chevron-up' : 'chevron-down'} size={16} color={t.onNavySub} />
+          <Icon name={picking ? 'chevron-up' : 'chevron-down'} size={16} color={t.onNavySub} />
         </Pressable>
-      ) : <Text style={[type.small, { color: t.onNavySub, marginTop: 2 }]} numberOfLines={1}>{subtitle(item)}</Text>}
+      ) : <Text style={[type.small, { color: t.onNavySub, marginTop: 2, textAlign: 'center' }]} numberOfLines={1}>{subtitle(item)}</Text>}
       {ragi.supported && picking ? <RagiPicker nav={ragi} onDone={() => setPicking(false)} /> : null}
       {item.kind === 'library' && (item.artistGurmukhi || item.author) ? (
-        <Text style={[type.small, { color: t.onNavySub, marginTop: 2 }]} numberOfLines={1}>
+        <Text style={[type.small, { color: t.onNavySub, marginTop: 2, textAlign: 'center' }]} numberOfLines={1}>
           {item.artist && item.artistGurmukhi ? <Text style={{ fontFamily: fonts.gurmukhi }}>{item.artistGurmukhi}</Text> : null}
           {item.artist && item.artistGurmukhi && item.author ? ' · ' : ''}
           {item.author ? `Bani: ${item.author}` : ''}
         </Text>
       ) : null}
 
-      <View accessibilityLiveRegion="polite" style={{ marginTop: 12 }}>
+      <View accessibilityLiveRegion="polite" style={{ marginTop: 12, alignItems: 'center' }}>
         {phase === 'error' ? (
           <View style={{ gap: 6 }}>
             <Text style={[type.bodyStrong, { color: t.accent }]}>{phaseLabel.error}</Text>
@@ -131,7 +133,7 @@ export default function NowPlaying({ ragiPage }: { ragiPage?: RagiPage } = {}) {
             {error && error !== 'timeout' ? <Text style={[type.small, { color: t.onNavySub }]} numberOfLines={2}>Details: {error}</Text> : null}
           </View>
         ) : (
-          <Text style={[type.label, { color: t.onNavySub }]}>
+          <Text style={[type.label, { color: t.onNavySub, textAlign: 'center' }]}>
             {sleptAt ? 'Paused by the sleep timer' : phaseLabel[phase]}
             {stalled ? ' · this is taking a while. A slow connection or a busy stream.' : ''}
           </Text>
@@ -185,7 +187,7 @@ export default function NowPlaying({ ragiPage }: { ragiPage?: RagiPage } = {}) {
           <Text style={[type.small, { color: t.onNavySub, flex: 1 }]}>{item.credit}</Text>
           <Pressable onPress={() => openLink(item.page!, { title: item.title })} accessibilityRole="link" accessibilityLabel={`${PLAY_TEXT.openOnSite}: ${item.title}`}
             style={{ minHeight: MIN_TOUCH, flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 12, borderRadius: 999, borderWidth: 1, borderColor: t.onNavySub }}>
-            <Ionicons name="open-outline" size={16} color={t.onNavy} />
+            <Icon name="open-outline" size={16} color={t.onNavy} />
             <Text style={[type.label, { color: t.onNavy }]}>{PLAY_TEXT.openOnSite}</Text>
           </Pressable>
         </View>
@@ -195,7 +197,7 @@ export default function NowPlaying({ ragiPage }: { ragiPage?: RagiPage } = {}) {
       {item.kind === 'library' ? <OpenKaraoke /> : null}
 
       {kirtan ? (
-        <View style={{ marginTop: 18, borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.12)', paddingTop: 14 }}>
+        <View style={{ marginTop: 18, borderTopWidth: 1, borderTopColor: t.onNavySub, paddingTop: 14 }}>
           <Text style={[type.label, { color: t.onNavy, marginBottom: 10 }]}>When this ends</Text>
           {/* One choice, shown as radio buttons. A single track (no list) can only repeat or stop. */}
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }} accessibilityRole="radiogroup">
@@ -209,9 +211,9 @@ export default function NowPlaying({ ragiPage }: { ragiPage?: RagiPage } = {}) {
         </View>
       ) : null}
 
-      <View style={{ marginTop: 18, borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.12)', paddingTop: 14 }}>
+      <View style={{ marginTop: 18, borderTopWidth: 1, borderTopColor: t.onNavySub, paddingTop: 14 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 10 }}>
-          <Ionicons name="moon-outline" size={16} color={t.accent} />
+          <Icon name="moon-outline" size={16} color={t.accent} />
           <Text style={[type.label, { color: t.onNavy, flex: 1 }]}>Sleep timer</Text>
           {sleepEndsAt != null ? <Text style={[type.label, { color: t.onNavySub }]} accessibilityLabel={`Stops in ${Math.ceil(sleepLeft / 60000)} minutes`}>Stops in {formatRemaining(sleepLeft)}</Text> : null}
         </View>
@@ -281,7 +283,7 @@ const QueueList = React.memo(function QueueList({ queue, currentKey, onPick }: {
               <Text style={[type.body, { color: cur ? t.accent : t.onNavy }]} numberOfLines={1}>{q.title}</Text>
               {q.artist ? <Text style={[type.small, { color: t.onNavySub }]} numberOfLines={1}>{q.artist}</Text> : null}
             </View>
-            {cur ? <Ionicons name="volume-high" size={16} color={t.accent} /> : null}
+            {cur ? <Icon name="volume-high" size={16} color={t.accent} /> : null}
           </Pressable>
         );
       })}

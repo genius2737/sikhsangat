@@ -2,9 +2,11 @@
 // Tracks with no known artist are grouped last as "Unknown artist"; they are never hidden.
 import React, { useMemo, useState } from 'react';
 import { FlatList, Pressable, Text, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
-import { MIN_TOUCH, fonts, type, useTheme } from '@/ui';
+import { GURMUKHI_LINE, MIN_TOUCH, fonts, type, useTheme } from '@/ui';
+import { Icon } from '@/art/Icon';
+import { EmptyListen, EmptySearch } from '@/art';
+import { StateNote } from '@/listen/page';
 import { useArtists } from '@/library/hooks';
 import { useContent } from '@/content';
 import { searchAny } from '@/keyboard/logic';
@@ -35,14 +37,14 @@ export default function Artists() {
               onPress={() => router.push({ pathname: '/library/artist', params: { artist: a.id, name: artistName(a.name), heading: String(heading) } })}
               accessibilityRole="button"
               accessibilityLabel={`${artistName(a.name)}, ${artistDetail(a)}`}
-              style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: MIN_TOUCH + 12, paddingHorizontal: 16, paddingVertical: 10, backgroundColor: pressed ? t.bg : undefined })}
+              style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: MIN_TOUCH + 12, paddingHorizontal: 6, paddingVertical: 10, backgroundColor: pressed ? t.sand : undefined })}
             >
               <View style={{ flex: 1 }}>
-                <Text numberOfLines={2} style={[type.label, { color: a.name ? t.ink : t.sub, fontSize: 16 }]}>{artistName(a.name)}</Text>
-                {a.gurmukhi ? <Text numberOfLines={1} style={{ fontFamily: fonts.gurmukhi, fontSize: 15, lineHeight: 24, color: t.sub }}>{a.gurmukhi}</Text> : null}
+                <Text numberOfLines={2} style={[type.bodyStrong, { color: a.name ? t.ink : t.sub }]}>{artistName(a.name)}</Text>
+                {a.gurmukhi ? <Text numberOfLines={1} style={{ fontFamily: fonts.gurmukhi, fontSize: 15, lineHeight: GURMUKHI_LINE(15), color: t.sub }}>{a.gurmukhi}</Text> : null}
                 <Text style={[type.small, { color: t.sub }]}>{artistDetail(a)}</Text>
               </View>
-              <Ionicons name="chevron-forward" size={18} color={t.sub} />
+              <Icon name="chevron-forward" size={18} color={t.sub} />
             </Pressable>
           </View>
         )}
@@ -54,7 +56,7 @@ export default function Artists() {
                 <Text style={[type.label, { color: t.sub, marginBottom: 8 }]}>
                   {query.trim() ? `${shown.length} of ${plural(artists.data.length, 'artist')}` : plural(artists.data.length, 'artist')}
                 </Text>
-                {!shown.length ? <Text style={[type.body, { color: t.sub }]}>{artists.data.length ? 'No artist matches that name.' : 'Nothing here right now.'}</Text> : null}
+                {!shown.length ? <StateNote art={artists.data.length ? EmptySearch : EmptyListen} body={artists.data.length ? 'No artist matches that name.' : 'Nothing here right now.'} /> : null}
               </>
             ) : <LoadState load={artists.load} retry={artists.reload} what="artists" />}
           </LibraryHeader>
