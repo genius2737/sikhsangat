@@ -1,12 +1,11 @@
 import React, { useRef, useState } from 'react';
 import { ActivityIndicator, Keyboard, ScrollView, Text, View } from 'react-native';
-import { TextBox } from '@/keyboard/Keyboard';
-import { Ionicons } from '@expo/vector-icons';
-import { Button, Card, H, MIN_TOUCH, P, Pill, Row, fonts, radius, type, useTheme } from '@/ui';
+import { Button, Card, H, ListGroup, ListItem, P, Pill, Row, type, useTheme } from '@/ui';
+import { EmptySearch } from '@/art';
+import { EmptyState, SearchField } from '@/page/parts';
 import { DEFAULT_RADIUS, FinderError, LOCATION_NOTICE, Origin, Place, RADII, errorText, findGurdwaras, geocodeCity, savedLabel } from '@/gurdwaras/logic';
 import { locate, locationPermission, useSavedResults } from '@/gurdwaras/hooks';
 import { OsmCredit, PlaceCard } from '@/gurdwaras/PlaceCard';
-import { router } from 'expo-router';
 import { useContent } from '@/content';
 import { FLAG } from '@/review/logic';
 
@@ -94,13 +93,12 @@ export default function Gurdwaras() {
       <P muted style={{ marginBottom: 16 }}>Find a Gurdwara nearby, see it on the map or share it with family.</P>
       {/* Historical Gurdwaras of India and Pakistan (feat_historic_gurdwaras, waiting for review: backend/review.js). */}
       {on(FLAG.historic) ? (
-        <Card onPress={() => router.push('/historic-gurdwaras' as never)} accessibilityLabel="Historical Gurdwaras of India and Pakistan">
-          <Text style={[type.label, { color: t.ink, fontSize: 16 }]}>Historical Gurdwaras</Text>
-          <Text style={[type.small, { color: t.sub }]}>India and Pakistan: their history, search and map</Text>
-        </Card>
+        <ListGroup>
+          <ListItem icon="business-outline" label="Historical Gurdwaras" detail="India and Pakistan: their history, search and map" href={'/historic-gurdwaras' as never} />
+        </ListGroup>
       ) : null}
 
-      <Text style={[type.overline, { color: t.sub, marginBottom: 8 }]}>SEARCH WITHIN</Text>
+      <Text style={[type.label, { color: t.ink, marginBottom: 8 }]}>Search within</Text>
       <Row style={{ marginBottom: 16 }}>
         {RADII.map((km) => (
           <Pill key={km} label={`${km} km`} active={radiusKm === km} onPress={() => pickRadius(km)} accessibilityLabel={`Search within ${km} kilometres`} />
@@ -124,29 +122,15 @@ export default function Gurdwaras() {
       )}
 
       {cityOpen ? (
-        <Card>
+        <View style={{ marginBottom: 12 }}>
           {cityNote ? <P style={{ marginBottom: 10 }}>{cityNote}</P> : null}
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: MIN_TOUCH + 4, paddingLeft: 14, borderRadius: radius.chip, borderWidth: 1, borderColor: t.line, backgroundColor: t.bg }}>
-            <Ionicons name="search" size={18} color={t.icon} />
-            <TextBox
-              value={city}
-              onChangeText={setCity}
-              onSubmitEditing={searchCity}
-              placeholder="City or town, e.g. Southall"
-              placeholderTextColor={t.sub}
-              accessibilityLabel="City or town"
-              returnKeyType="search"
-              autoCorrect={false}
-              autoFocus={!!cityNote}
-              style={{ flex: 1, fontFamily: fonts.body, fontSize: 16, color: t.ink, paddingVertical: 10 }}
-            />
-          </View>
+          <SearchField value={city} onChangeText={setCity} onSubmitEditing={searchCity} placeholder="City or town, e.g. Southall" accessibilityLabel="City or town" autoFocus={!!cityNote} />
           <View style={{ gap: 8, marginTop: 10 }}>
             <Button title="Search" onPress={searchCity} disabled={!!busy} />
             {/* Written steps, not a button: the app never opens another app, Settings included (30 Nov 2026). */}
             {blocked ? <Text style={[type.small, { color: t.sub }]}>To allow location later: open your phone's Settings, find Sangat Saathi, tap Location (or Permissions) and allow it.</Text> : null}
           </View>
-        </Card>
+        </View>
       ) : null}
 
       {busy ? (
@@ -177,10 +161,9 @@ export default function Gurdwaras() {
           )}
           {list.map((p) => <PlaceCard key={p.id} p={p} />)}
           {!list.length ? (
-            <Card>
-              <P>No Gurdwaras found {showingSaved ? 'in your last search' : shownFor} on OpenStreetMap.</P>
-              {radiusKm < 30 && !showingSaved ? <Button title="Search within 30 km" tone="ghost" style={{ marginTop: 10 }} onPress={() => pickRadius(30)} /> : null}
-            </Card>
+            <EmptyState art={EmptySearch} text={`No Gurdwaras found ${showingSaved ? 'in your last search' : shownFor} on OpenStreetMap.`}>
+              {radiusKm < 30 && !showingSaved ? <Button title="Search within 30 km" tone="ghost" onPress={() => pickRadius(30)} /> : null}
+            </EmptyState>
           ) : null}
           <P muted style={{ marginTop: 4, fontSize: 13 }}>Missing a Gurdwara? Anyone can add it on openstreetmap.org.</P>
         </View>

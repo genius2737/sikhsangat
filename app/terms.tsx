@@ -1,9 +1,9 @@
 import React, { useMemo, useState } from 'react';
-import { Pressable, ScrollView, Text, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { ScrollView, Text, View } from 'react-native';
 import { Stack } from 'expo-router';
-import { Card, H, MIN_TOUCH, P, fonts, radius, type, useTheme } from '@/ui';
-import { TextBox } from '@/keyboard/Keyboard';
+import { H, P, type, typo, useTheme } from '@/ui';
+import { EmptyOffline, EmptySearch } from '@/art';
+import { EmptyState, EntryRow, SearchField } from '@/page/parts';
 import { useContent } from '@/content';
 import { LangPills, ReviewGate, Sources, useLang } from '@/review/components';
 import { FLAG, filterTerms, termMeaning, toTerms } from '@/review/logic';
@@ -25,29 +25,20 @@ export default function Terms() {
       <P muted style={{ marginBottom: 12 }}>Words you hear at the gurdwara, explained simply. Search in English, ਪੰਜਾਬੀ or हिंदी.</P>
       <ReviewGate flag={FLAG.terms} name="Sikh terms">
         <LangPills lang={lang} onChange={setLang} />
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: MIN_TOUCH + 4, paddingLeft: 14, borderRadius: radius.chip, backgroundColor: t.card, borderWidth: 1, borderColor: t.line, marginVertical: 12 }}>
-          <Ionicons name="search" size={18} color={t.icon} />
-          <TextBox value={q} onChangeText={setQ} placeholder="Search a word" placeholderTextColor={t.sub} accessibilityLabel="Search Sikh terms"
-            returnKeyType="search" autoCorrect={false} autoCapitalize="none" style={{ flex: 1, fontFamily: fonts.body, fontSize: 16, color: t.ink, paddingVertical: 10 }} />
-          {q ? (
-            <Pressable onPress={() => setQ('')} accessibilityRole="button" accessibilityLabel="Clear search" style={{ width: MIN_TOUCH, height: MIN_TOUCH, alignItems: 'center', justifyContent: 'center' }}>
-              <Ionicons name="close-circle" size={20} color={t.sub} />
-            </Pressable>
-          ) : null}
-        </View>
+        <SearchField value={q} onChangeText={setQ} placeholder="Search a word" accessibilityLabel="Search Sikh terms" autoCapitalize="none" style={{ marginVertical: 12 }} />
         <Text accessibilityLiveRegion="polite" style={[type.small, { color: t.sub, marginBottom: 8 }]}>{list.length === 1 ? '1 term' : `${list.length} terms`}</Text>
         {list.map((x) => (
-          <Card key={x.id} onPress={() => setOpen(open === x.id ? null : x.id)} accessibilityLabel={`${x.term}: ${termMeaning(x, lang)}`}>
-            <View style={{ flexDirection: 'row', alignItems: 'baseline', flexWrap: 'wrap', gap: 10 }}>
+          <EntryRow key={x.id} label={`${x.term}: ${termMeaning(x, lang)}`} onPress={() => setOpen(open === x.id ? null : x.id)} expanded={open === x.id} mark={open === x.id ? 'chevron-up' : 'chevron-down'}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', columnGap: 10 }}>
               <Text style={[type.heading, { color: t.ink }]}>{x.term}</Text>
-              <Text style={[type.body, { color: t.ink, fontFamily: fonts.gurmukhi }]}>{x.gurmukhi}</Text>
-              {x.hindi ? <Text style={[type.body, { color: t.sub }]}>{x.hindi}</Text> : null}
+              <Text style={[typo('body', x.gurmukhi), { color: t.ink }]}>{x.gurmukhi}</Text>
+              {x.hindi ? <Text style={[typo('body', x.hindi), { color: t.sub }]}>{x.hindi}</Text> : null}
             </View>
-            <Text style={[type.body, { color: t.ink, marginTop: 6, fontFamily: lang === 'pa' ? fonts.gurmukhi : fonts.body }]}>{termMeaning(x, lang)}</Text>
+            <Text style={[typo('body', termMeaning(x, lang)), { color: t.ink, marginTop: 4 }]}>{termMeaning(x, lang)}</Text>
             {open === x.id ? <Sources list={x.sources} /> : null}
-          </Card>
+          </EntryRow>
         ))}
-        {all.length && !list.length ? <P muted>Nothing matches. Try another word.</P> : null}
+        {list.length ? null : <EmptyState art={all.length ? EmptySearch : EmptyOffline} text={all.length ? 'Nothing matches. Try another word.' : 'Nothing here yet. Connect to the internet, then open this page again.'} />}
       </ReviewGate>
     </ScrollView>
   );

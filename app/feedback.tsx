@@ -4,7 +4,9 @@ import { TextBox } from '@/keyboard/Keyboard';
 import { LangHint } from '@/keyboard/LangSwitcher';
 import { Stack, router, useLocalSearchParams } from 'expo-router';
 import Constants from 'expo-constants';
-import { Button, Card, MIN_TOUCH, P, Pill, Row, Screen, type, useTheme } from '@/ui';
+import { Button, MIN_TOUCH, P, Pill, radius, Row, Screen, type, useTheme } from '@/ui';
+import { Divider, EmptyOffline } from '@/art';
+import { EmptyState } from '@/page/parts';
 import { API_URL, useContent } from '@/content';
 import { CATEGORIES, MAX_CONTACT, MAX_TEXT, SCREENS, TEXT, buildPayload, draftError, languageCode, screenName, type Draft } from '@/feedback/logic';
 
@@ -26,17 +28,16 @@ export default function Feedback() {
   const language = languageCode(deviceLocale());
   const title = <Stack.Screen options={{ title: TEXT.title }} />;
 
-  if (!on('feedback')) return <Screen>{title}<Card><P>{TEXT.off}</P></Card></Screen>;
-  if (!API_URL) return <Screen>{title}<Card><P>{TEXT.noServer}</P></Card></Screen>;
+  if (!on('feedback')) return <Screen>{title}<EmptyState art={EmptyOffline} text={TEXT.off} /></Screen>;
+  if (!API_URL) return <Screen>{title}<EmptyState art={EmptyOffline} text={TEXT.noServer} /></Screen>;
 
   if (state === 'sent') {
     return (
       <Screen>
         {title}
-        <Card tone="mint">
-          <Text accessibilityLiveRegion="polite" style={[type.heading, { color: t.ink }]}>{TEXT.thanks}</Text>
-        </Card>
-        <Row style={{ marginTop: 16 }}>
+        <Text accessibilityLiveRegion="polite" style={[type.heading, { color: t.ink, textAlign: 'center', marginTop: 24 }]}>{TEXT.thanks}</Text>
+        <Divider />
+        <Row style={{ justifyContent: 'center' }}>
           <Button title={TEXT.again} tone="ghost" onPress={() => { setDraft({ category: '', text: '', contact: '' }); setState('idle'); }} />
           {router.canGoBack() ? <Button title="Done" onPress={() => router.back()} /> : null}
         </Row>
@@ -66,8 +67,8 @@ export default function Feedback() {
     setState('idle');
   };
 
-  const input = (bad: boolean) => [type.body, { color: t.ink, minHeight: MIN_TOUCH, borderWidth: 1, borderColor: bad ? t.ink : t.line, borderRadius: 12, paddingHorizontal: 12, paddingVertical: 10, backgroundColor: t.card }];
-  const fieldError = (k: string) => (error?.field === k ? <Text accessibilityLiveRegion="polite" style={[type.small, { color: t.ink, fontWeight: '700', marginTop: 6 }]}>{error.msg}</Text> : null);
+  const input = (bad: boolean) => [type.body, { color: t.ink, minHeight: MIN_TOUCH, borderWidth: 1, borderColor: bad ? t.danger : t.line, borderRadius: radius.chip, paddingHorizontal: 12, paddingVertical: 10, backgroundColor: t.card }];
+  const fieldError = (k: string) => (error?.field === k ? <Text accessibilityLiveRegion="polite" style={[type.small, { color: t.danger, marginTop: 6 }]}>{error.msg}</Text> : null);
 
   return (
     <Screen>
@@ -110,9 +111,7 @@ export default function Feedback() {
       <Text style={[type.small, { color: t.sub, marginTop: 4 }]}>{TEXT.contactHint}</Text>
       {fieldError('contact')}
 
-      <Card tone="sand" style={{ marginTop: 20 }}>
-        <Text style={[type.small, { color: t.ink }]}>{TEXT.privacy(SCREENS[screen], version, language)}</Text>
-      </Card>
+      <Text style={[type.small, { color: t.sub, marginTop: 20, paddingTop: 12, borderTopWidth: 1, borderTopColor: t.line }]}>{TEXT.privacy(SCREENS[screen], version, language)}</Text>
 
       {fieldError('form')}
       <View style={{ marginTop: 16, flexDirection: 'row', alignItems: 'center', gap: 12 }}>

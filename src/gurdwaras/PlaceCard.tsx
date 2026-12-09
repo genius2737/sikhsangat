@@ -1,6 +1,6 @@
 import React from 'react';
 import { Pressable, Text, View } from 'react-native';
-import { Card, IconName, MIN_TOUCH, radius, type, typo, useTheme } from '@/ui';
+import { IconName, MIN_TOUCH, radius, type, typo, useTheme } from '@/ui';
 import { Icon } from '@/art/Icon';
 import { Place, formatKm } from './logic';
 import { openMap, sharePlace } from './hooks';
@@ -24,7 +24,7 @@ function Action({ icon, label, onPress, a11y }: { icon: IconName; label: string;
 export function PlaceCard({ p }: { p: Place }) {
   const t = useTheme();
   return (
-    <Card>
+    <View style={{ paddingVertical: 14, borderBottomWidth: 1, borderBottomColor: t.line }}>
       <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 12 }}>
         <View style={{ flex: 1 }}>
           <Text style={[typo('heading', p.name), { color: t.ink }]}>{p.name}</Text>
@@ -37,7 +37,7 @@ export function PlaceCard({ p }: { p: Place }) {
         <Action icon="map-outline" label="Map" a11y={`${p.name} on the map, inside the app`} onPress={() => openMap(p)} />
         <Action icon="share-outline" label="Share" a11y={`Share ${p.name}`} onPress={() => sharePlace(p)} />
       </View>
-    </Card>
+    </View>
   );
 }
 

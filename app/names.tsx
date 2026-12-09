@@ -1,12 +1,12 @@
 import React, { useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, Pressable, RefreshControl, ScrollView, Text, View } from 'react-native';
 import { shareWords } from '@/share';
-import { TextBox } from '@/keyboard/Keyboard';
 import { LangHint } from '@/keyboard/LangSwitcher';
 import { toGurmukhi } from '@/keyboard/logic';
-import { Ionicons } from '@expo/vector-icons';
 import { Stack } from 'expo-router';
-import { Button, GText, MIN_TOUCH, P, Pill, fonts, radius, type, useLightStatusBar, useTheme } from '@/ui';
+import { Button, GText, MIN_TOUCH, Pill, radius, type, useTheme } from '@/ui';
+import { EmptySaved, EmptySearch } from '@/art';
+import { EmptyState, SearchField } from '@/page/parts';
 import { useApp } from '@/store';
 import { API_URL, useContent } from '@/content';
 import { AKHAR, GENDER_FILTERS, type GenderFilter, type BabyName, sections, shareShortlistText, shortlist, shortlistIds } from '@/names/logic';
@@ -36,7 +36,6 @@ export default function Names() {
   // The header count is the whole list: remembered from the last unfiltered answer.
   const allTotal = useRef(0);
   if (!filtered && !search.loading) allTotal.current = search.total;
-  useLightStatusBar();
 
   const pull = async () => { setRefreshing(true); try { await refresh(); } finally { setRefreshing(false); } };
   const shareList = () => { shareWords({ title: 'Baby name shortlist', message: shareShortlistText(mine) }); };
@@ -52,41 +51,22 @@ export default function Names() {
   const all = view === 'all';
   return (
     <>
-      <Stack.Screen options={{ title: '', headerStyle: { backgroundColor: t.navy }, headerTintColor: t.onNavy, headerShadowVisible: false }} />
+      <Stack.Screen options={{ title: '' }} />
       {/* Pull to refresh fetches the latest admin content (only when a backend is configured). */}
       <ScrollView
         style={{ flex: 1, backgroundColor: t.bg }}
         keyboardShouldPersistTaps="handled"
         onScroll={nearEnd}
         scrollEventThrottle={200}
-        refreshControl={API_URL ? <RefreshControl refreshing={refreshing} onRefresh={pull} tintColor={t.accent} colors={[t.navy]} /> : undefined}
+        refreshControl={API_URL ? <RefreshControl refreshing={refreshing} onRefresh={pull} tintColor={t.icon} colors={[t.icon]} /> : undefined}
       >
-        <View style={{ backgroundColor: t.navy, paddingHorizontal: 20, paddingTop: 4, paddingBottom: 28, borderBottomLeftRadius: 28, borderBottomRightRadius: 28 }}>
-          <Text style={[type.overline, { color: t.accent }]}>{allTotal.current ? `${allTotal.current} NAMES` : 'NAMES'}</Text>
-          <Text accessibilityRole="header" style={[type.display, { color: t.onNavy, marginTop: 6 }]}>Baby names</Text>
-          <Text style={[type.body, { color: t.onNavySub, marginTop: 4 }]}>Names with meanings, to choose with love.</Text>
+        <View style={{ paddingHorizontal: 20 }}>
+          <Text accessibilityRole="header" style={[type.display, { color: t.ink }]}>Baby names</Text>
+          <Text style={[type.body, { color: t.sub }]}>{`${allTotal.current ? `${allTotal.current} names` : 'Names'} with meanings, to choose with love.`}</Text>
           {all ? (
             <>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 18, minHeight: MIN_TOUCH + 4, paddingLeft: 14, borderRadius: radius.chip, backgroundColor: t.card }}>
-              <Ionicons name="search" size={18} color={t.icon} />
-              <TextBox
-                value={query}
-                onChangeText={setQuery}
-                placeholder="Search names or meanings"
-                placeholderTextColor={t.sub}
-                accessibilityLabel="Search names or meanings"
-                returnKeyType="search"
-                autoCorrect={false}
-                autoCapitalize="none"
-                style={{ flex: 1, fontFamily: fonts.body, fontSize: 16, color: t.ink, paddingVertical: 10 }}
-              />
-              {query ? (
-                <Pressable onPress={() => setQuery('')} accessibilityRole="button" accessibilityLabel="Clear search" style={{ width: MIN_TOUCH, height: MIN_TOUCH, alignItems: 'center', justifyContent: 'center' }}>
-                  <Ionicons name="close-circle" size={20} color={t.sub} />
-                </Pressable>
-              ) : null}
-            </View>
-              <LangHint color={t.onNavySub} />
+              <SearchField value={query} onChangeText={setQuery} placeholder="Search names or meanings" accessibilityLabel="Search names or meanings" autoCapitalize="none" style={{ marginTop: 16 }} />
+              <LangHint />
             </>
           ) : null}
         </View>
@@ -129,7 +109,7 @@ export default function Names() {
               ) : null}
               {groups.map((g) => (
                 <View key={g.letter} style={{ paddingTop: 12 }}>
-                  <Text accessibilityRole="header" style={[type.overline, { color: t.sub, marginBottom: 8, marginLeft: 4 }]}>{g.letter}</Text>
+                  <Text accessibilityRole="header" style={[type.title, { color: t.icon, marginBottom: 4 }]}>{g.letter}</Text>
                   <NameGroup>{g.names.map((n) => <NameRow key={n.id} n={n} onOpen={() => setOpenId(n.id)} />)}</NameGroup>
                 </View>
               ))}
@@ -139,11 +119,9 @@ export default function Names() {
                 </View>
               ) : null}
               {!search.loading && search.total === 0 ? (
-                <View style={{ alignItems: 'center', paddingVertical: 32, gap: 12 }}>
-                  <Ionicons name="happy-outline" size={32} color={t.icon} />
-                  <P muted style={{ textAlign: 'center' }}>{filtered ? 'No names match your search.' : 'No names yet.'}</P>
+                <EmptyState art={EmptySearch} text={filtered ? 'No names match your search.' : 'No names yet.'}>
                   {filtered ? <Button title="Show all names" tone="ghost" onPress={clearAll} /> : null}
-                </View>
+                </EmptyState>
               ) : null}
             </>
           ) : mine.length ? (
@@ -152,11 +130,9 @@ export default function Names() {
               <Button title="Share shortlist" icon="share-outline" tone="ghost" onPress={shareList} />
             </View>
           ) : (
-            <View style={{ alignItems: 'center', paddingVertical: 32, gap: 12 }}>
-              <Ionicons name="heart-outline" size={32} color={t.icon} />
-              <P muted style={{ textAlign: 'center' }}>Your shortlist is empty. Tap the heart next to any name to keep it here.</P>
+            <EmptyState art={EmptySaved} text="Your shortlist is empty. Tap the heart next to any name to keep it here.">
               <Button title="Browse names" tone="ghost" onPress={() => setView('all')} />
-            </View>
+            </EmptyState>
           )}
         </View>
       </ScrollView>
@@ -172,7 +148,7 @@ function LetterChip({ label, gurmukhi, active, onPress, a11y }: { label: string;
   return (
     <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={a11y} accessibilityState={{ selected: active }} {...pressedState(active)}
       style={({ pressed }) => [{ minWidth: MIN_TOUCH, height: MIN_TOUCH, paddingHorizontal: 10, alignItems: 'center', justifyContent: 'center', borderRadius: radius.chip, borderWidth: 1,
-        backgroundColor: active ? t.primary : t.card, borderColor: active ? t.primary : t.line }, pressed && { opacity: 0.7 }]}>
+        backgroundColor: active ? t.primary : 'transparent', borderColor: active ? t.primary : t.line }, pressed && { opacity: 0.7 }]}>
       {gurmukhi ? <GText size={20} style={{ color: fg, lineHeight: 28 }}>{label}</GText> : <Text style={[type.bodyStrong, { color: fg }]}>{label}</Text>}
     </Pressable>
   );

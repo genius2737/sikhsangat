@@ -1,10 +1,9 @@
 import React, { memo, useState } from 'react';
-import { Image, Pressable, Text, View } from 'react-native';
+import { Image, Pressable, StyleProp, Text, View, ViewStyle } from 'react-native';
 import { TextBox } from '@/keyboard/Keyboard';
 import { LangHint } from '@/keyboard/LangSwitcher';
 import { asciiDigits } from '@/keyboard/logic';
-import { Ionicons } from '@expo/vector-icons';
-import { Card, fonts, IconName, MIN_TOUCH, P, radius, Screen, type, typo } from '@/ui';
+import { fonts, IconName, MIN_TOUCH, P, radius, Screen, type, typo } from '@/ui';
 import { Icon } from '@/art/Icon';
 import { useContent } from '@/content';
 import { displayName, lifeYears, type Person, type Relation } from './logic';
@@ -15,11 +14,17 @@ import { S } from './strings';
 export function FamilyGate({ children }: { children: React.ReactNode }) {
   const { on } = useContent();
   if (on('familytree')) return <>{children}</>;
-  return <Screen><Card><P>{S.notOn}</P></Card></Screen>;
+  return <Screen><P>{S.notOn}</P></Screen>;
 }
 
 export function NotFound() {
-  return <Screen><Card><P>{S.notFound}</P></Card></Screen>;
+  return <Screen><P>{S.notFound}</P></Screen>;
+}
+
+// A part of a page: set off by a hairline, not boxed.
+export function Block({ children, style }: { children: React.ReactNode; style?: StyleProp<ViewStyle> }) {
+  const look = useLook();
+  return <View style={[{ borderTopWidth: look.border, borderTopColor: look.line, paddingVertical: 14 }, style]}>{children}</View>;
 }
 
 // Plain text, sized by the Large text setting.
@@ -39,7 +44,7 @@ export function BigButton({ label, icon, onPress, tone = 'card', wide, disabled 
   const { t } = look;
   const c = tone === 'primary' ? { bg: t.primary, fg: t.onPrimary, bd: t.primary }
     : tone === 'accent' ? { bg: t.accent, fg: t.onAccent, bd: t.accent }
-    : tone === 'danger' ? { bg: t.card, fg: '#B3261E', bd: '#B3261E' }
+    : tone === 'danger' ? { bg: t.card, fg: t.danger, bd: t.danger }
     : { bg: t.card, fg: t.ink, bd: look.line };
   return (
     <Pressable
@@ -84,13 +89,13 @@ export function Field({ label, value, onChange, hint, placeholder, keyboard, mul
         accessibilityLabel={label}
         accessibilityHint={hint}
         style={{
-          minHeight: multiline ? 88 : Math.max(MIN_TOUCH + 4, look.fs(48)), borderRadius: radius.chip, borderWidth: error ? 2 : look.border, borderColor: error ? '#B3261E' : look.line,
+          minHeight: multiline ? 88 : Math.max(MIN_TOUCH + 4, look.fs(48)), borderRadius: radius.chip, borderWidth: error ? 2 : look.border, borderColor: error ? t.danger : look.line,
           backgroundColor: t.card, color: t.ink, paddingHorizontal: 14, paddingVertical: 10, textAlignVertical: multiline ? 'top' : 'center',
           fontFamily: gurmukhi ? fonts.gurmukhi : fonts.body, fontSize: look.fs(gurmukhi ? 18 : 16),
         }}
       />
       {!keyboard || keyboard === 'default' ? <LangHint color={look.sub} /> : null}
-      {error ? <Text accessibilityLiveRegion="polite" style={[type.small, { color: '#B3261E', fontSize: look.fs(13), lineHeight: look.fs(18), marginTop: 4 }]}>{error}</Text>
+      {error ? <Text accessibilityLiveRegion="polite" style={[type.small, { color: t.danger, fontSize: look.fs(13), lineHeight: look.fs(18), marginTop: 4 }]}>{error}</Text>
         : hint ? <Text style={[type.small, { color: look.sub, fontSize: look.fs(13), lineHeight: look.fs(18), marginTop: 4 }]}>{hint}</Text> : null}
     </View>
   );
@@ -158,11 +163,11 @@ export function SwitchRow({ label, detail, value, onChange }: { label: string; d
 export function DisplayPrefs() {
   const { state, setPrefs } = useFamily();
   return (
-    <Card>
+    <Block>
       <T bold size={17}>{S.displayTitle}</T>
       <SwitchRow label={S.largeText} detail={S.largeTextDetail} value={state.prefs.largeText} onChange={(v) => setPrefs({ largeText: v })} />
       <SwitchRow label={S.highContrast} detail={S.highContrastDetail} value={state.prefs.highContrast} onChange={(v) => setPrefs({ highContrast: v })} />
-    </Card>
+    </Block>
   );
 }
 
@@ -172,8 +177,8 @@ export function Notice({ text, bad }: { text: string; bad?: boolean }) {
   const { t } = look;
   if (!text) return null;
   return (
-    <View accessibilityLiveRegion="polite" style={{ borderRadius: radius.chip, padding: 12, marginBottom: 12, backgroundColor: bad ? '#FBE4E2' : t.mint, borderWidth: look.highContrast ? 2 : 0, borderColor: t.ink }}>
-      <Text style={[type.body, { color: bad ? '#7A1C15' : t.ink, fontSize: look.fs(15), lineHeight: look.fs(21) }]}>{text}</Text>
+    <View accessibilityLiveRegion="polite" style={{ borderRadius: radius.chip, padding: 12, marginBottom: 12, backgroundColor: bad ? t.sand : t.mint, borderWidth: bad ? look.border : look.highContrast ? 2 : 0, borderColor: bad ? t.danger : t.ink }}>
+      <Text style={[type.body, { color: bad ? t.danger : t.ink, fontSize: look.fs(15), lineHeight: look.fs(21) }]}>{text}</Text>
     </View>
   );
 }
@@ -220,7 +225,7 @@ export const PersonCard = memo(function PersonCard({ p, rel, zoom, look, spouse,
           backgroundColor: spouse ? t.sand : t.card, padding: 8 * z, alignItems: 'center', opacity: pressed ? 0.85 : 1,
         })}
       >
-        {spouse ? <Ionicons name="heart" size={12 * z} color={t.icon} style={{ position: 'absolute', left: 6 * z, top: 6 * z }} /> : null}
+        {spouse ? <Icon name="heart" size={12 * z} color={t.icon} style={{ position: 'absolute', left: 6 * z, top: 6 * z }} /> : null}
         <Avatar p={p} size={40 * z} />
         <Text numberOfLines={2} style={[typo('bodyStrong', name), { color: t.ink, fontSize: 14 * z, lineHeight: (/[਀-੿]/.test(name) ? 22 : 18) * z, textAlign: 'center', marginTop: 4 * z }]}>{name}</Text>
         {p.gurmukhi && p.name ? <Text numberOfLines={1} style={{ fontFamily: fonts.gurmukhi, color: look.sub, fontSize: 13 * z, lineHeight: 21 * z }}>{p.gurmukhi}</Text> : null}
@@ -237,7 +242,7 @@ export const PersonCard = memo(function PersonCard({ p, rel, zoom, look, spouse,
           hitSlop={4}
           style={({ pressed }) => ({ minHeight: MIN_TOUCH, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 4, opacity: pressed ? 0.7 : 1 })}
         >
-          <Ionicons name={folded !== undefined ? 'chevron-down-circle' : 'chevron-up-circle-outline'} size={18 * z} color={folded !== undefined ? t.icon : look.sub} />
+          <Icon name={folded !== undefined ? 'chevron-down-circle' : 'chevron-up-circle-outline'} size={18 * z} color={folded !== undefined ? t.icon : look.sub} />
           <Text style={[type.small, { color: folded !== undefined ? t.ink : look.sub, fontSize: 12 * z }]}>{folded !== undefined ? S.showBranch(folded) : S.hideBranch}</Text>
         </Pressable>
       ) : <View style={{ height: MIN_TOUCH }} />}

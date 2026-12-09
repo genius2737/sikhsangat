@@ -3,8 +3,8 @@ import { Pressable, View } from 'react-native';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useContent } from '@/content';
 import { searchAny } from '@/keyboard/logic';
-import { Card, Screen, SectionTitle } from '@/ui';
-import { Avatar, BigButton, Choice, FamilyGate, Field, GurmukhiName, Notice, NotFound, T } from '@/familytree/components';
+import { Screen, SectionTitle } from '@/ui';
+import { Avatar, BigButton, Block, Choice, FamilyGate, Field, GurmukhiName, Notice, NotFound, T } from '@/familytree/components';
 import { useFamily, useLook } from '@/familytree/hooks';
 import {
   addRelative, cleanDate, dateProblem, displayName, Gender, lifeYears, link, linkCandidates, nameMissing, newId, REL_GENDER, searchPeople, updatePerson, type Person, type Rel,
@@ -124,7 +124,7 @@ function Edit() {
         <>
           <SectionTitle title={S.orExisting} />
           {!picking ? <BigButton wide label={S.chooseExisting} icon="people-outline" onPress={() => setPicking(true)} /> : (
-            <Card>
+            <Block>
               <Field label={S.search} value={q} onChange={setQ} placeholder={S.searchHint} />
               {shown.length === 0 ? <T muted>{S.noCandidates}</T> : shown.map((x) => {
                 const p = tree.people[x];
@@ -139,7 +139,7 @@ function Edit() {
                   </Pressable>
                 );
               })}
-            </Card>
+            </Block>
           )}
         </>
       ) : null}

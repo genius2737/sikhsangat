@@ -1,8 +1,8 @@
 import React, { useCallback, useMemo, useState } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect } from 'expo-router';
 import { GText, ListGroup, MIN_TOUCH, P, Pill, Screen, SectionTitle, type, useTheme } from '@/ui';
+import { Icon } from '@/art/Icon';
 import { CategoryDot, EventDetail, ReminderSwitch, ReviewNote, VerifyNote } from '@/calendar/EventDetail';
 import { useEventReminderSync, useEvents } from '@/calendar/hooks';
 import { addMonths, type CalEvent, CATEGORIES, CATEGORY_COLOR, countdown, eventsInMonth, FILTERS, type FilterKey, filterEvents, formatDate, monthGrid, monthTitle, NEXT_COUNT, nextEvents } from '@/calendar/logic';
@@ -15,8 +15,8 @@ function MonthButton({ icon, label, onPress }: { icon: 'chevron-back' | 'chevron
   const t = useTheme();
   return (
     <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={label} hitSlop={4}
-      style={({ pressed }) => [{ width: MIN_TOUCH, height: MIN_TOUCH, borderRadius: MIN_TOUCH / 2, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: t.line, backgroundColor: t.card }, pressed && { opacity: 0.7 }]}>
-      <Ionicons name={icon} size={20} color={t.ink} />
+      style={({ pressed }) => [{ width: MIN_TOUCH, height: MIN_TOUCH, borderRadius: MIN_TOUCH / 2, alignItems: 'center', justifyContent: 'center' }, pressed && { opacity: 0.7 }]}>
+      <Icon name={icon} size={22} color={t.icon} />
     </Pressable>
   );
 }
@@ -28,7 +28,7 @@ function EventRow({ event, date, days, onOpen, onMessage }: { event: CalEvent; d
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', paddingRight: 12 }}>
       <Pressable onPress={onOpen} accessibilityRole="button" accessibilityLabel={`${event.title}, ${event.category}, ${when}${event.needsReview ? ', day to be confirmed with your Gurdwara' : event.checked ? '' : ', date to be verified'}`}
-        style={({ pressed }) => [{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, paddingLeft: 16, minHeight: 60 }, pressed && { backgroundColor: t.bg }]}>
+        style={({ pressed }) => [{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, paddingLeft: 4, minHeight: 60 }, pressed && { backgroundColor: t.sand }]}>
         <CategoryDot event={event} size={10} />
         <View style={{ flex: 1 }}>
           <Text style={[type.label, { color: t.ink, fontSize: 16 }]}>{event.title}</Text>
@@ -89,10 +89,10 @@ export default function CalendarScreen() {
 
       <TypeFilter value={filter} onChange={(k) => { setFilter(k); setSelected(null); }} />
 
-      <View style={{ backgroundColor: t.card, borderColor: t.line, borderWidth: 1, borderRadius: 20, padding: 8, marginBottom: 12 }}>
+      <View style={{ borderColor: t.line, borderBottomWidth: 1, paddingBottom: 12, marginBottom: 12 }}>
         <View style={{ flexDirection: 'row' }}>
           {WEEKDAYS.map((d, i) => (
-            <Text key={i} accessibilityLabel={WEEKDAY_NAMES[i]} style={[type.overline, { flex: 1, textAlign: 'center', color: t.sub, paddingVertical: 6 }]}>{d}</Text>
+            <Text key={i} accessibilityLabel={WEEKDAY_NAMES[i]} style={[type.label, { flex: 1, textAlign: 'center', color: t.sub, paddingVertical: 6 }]}>{d}</Text>
           ))}
         </View>
         {weeks.map((week, w) => (
