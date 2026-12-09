@@ -46,8 +46,6 @@ export default function TabsLayout() {
           title: 'Simran',
           tabBarIcon: icon('mala'),
           href: on('simran') ? undefined : null,
-          headerStyle: { backgroundColor: t.navy },
-          headerTintColor: t.onNavy,
         }}
       />
       <Tabs.Screen name="more" options={{ title: 'More', tabBarIcon: icon('grid') }} />

@@ -5,7 +5,7 @@ import { HistoryDay, parseDayKey } from './logic';
 
 const BAR_H = 64;
 
-// Seven small bars, oldest on the left. A bar is full height at the day's goal; marigold when the goal was met.
+// Seven small bars, oldest on the left. A bar is full height at the day's goal; deep gold when the goal was met.
 export function WeekBars({ days, today }: { days: HistoryDay[]; today: string }) {
   const t = useTheme();
   const summary = days.map((d) => `${label(d.day, 'long')} ${d.count} of ${d.goal}${d.met ? ', goal reached' : ''}`).join('; ');
@@ -16,11 +16,11 @@ export function WeekBars({ days, today }: { days: HistoryDay[]; today: string })
         const isToday = d.day === today;
         return (
           <View key={d.day} style={{ alignItems: 'center', flex: 1 }}>
-            <Text style={[type.small, { color: t.onNavySub, fontSize: 12, marginBottom: 4 }]} numberOfLines={1}>{d.count || ''}</Text>
-            <View style={{ width: 18, height: BAR_H, borderRadius: 9, backgroundColor: 'rgba(245,239,228,0.12)', justifyContent: 'flex-end', overflow: 'hidden' }}>
-              <View style={{ height: d.count > 0 ? Math.max(4, Math.round(BAR_H * pct)) : 0, borderRadius: 9, backgroundColor: d.met ? t.accent : t.accent + '73' }} />
+            <Text style={[type.small, { color: t.sub, marginBottom: 4 }]} numberOfLines={1}>{d.count || ''}</Text>
+            <View style={{ width: 14, height: BAR_H, borderRadius: 7, backgroundColor: t.track, justifyContent: 'flex-end', overflow: 'hidden' }}>
+              <View style={{ height: d.count > 0 ? Math.max(4, Math.round(BAR_H * pct)) : 0, borderRadius: 7, backgroundColor: d.met ? t.icon : t.gold }} />
             </View>
-            <Text style={[type.label, { color: isToday ? t.accent : t.onNavySub, fontSize: 12, marginTop: 6 }]}>{label(d.day, 'short')}</Text>
+            <Text style={[type.label, { color: isToday ? t.ink : t.sub, marginTop: 6 }]}>{label(d.day, 'short')}</Text>
           </View>
         );
       })}
