@@ -125,7 +125,7 @@ export function Choice<V extends string>({ label, value, options, onChange }: { 
               accessibilityRole="radio"
               accessibilityState={{ checked: on }} aria-checked={on}
               style={({ pressed }) => ({
-                minHeight: Math.max(MIN_TOUCH, look.fs(44)), paddingHorizontal: 18, borderRadius: radius.pill, borderWidth: on ? 2 : look.border,
+                minHeight: Math.max(MIN_TOUCH, look.fs(44)), paddingHorizontal: 18, borderRadius: radius.control, borderWidth: on ? 2 : look.border,
                 borderColor: on ? t.primary : look.line, backgroundColor: on ? t.primary : t.card, alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.85 : 1,
               })}
             >
@@ -153,8 +153,8 @@ export function SwitchRow({ label, detail, value, onChange }: { label: string; d
         <T bold>{label}</T>
         {detail ? <T size={13} muted>{detail}</T> : null}
       </View>
-      <View style={{ width: 52, height: 30, borderRadius: 15, padding: 3, backgroundColor: value ? t.primary : t.track, alignItems: value ? 'flex-end' : 'flex-start', borderWidth: look.highContrast ? 2 : 0, borderColor: t.ink }}>
-        <View style={{ width: 24, height: 24, borderRadius: 12, backgroundColor: value ? t.onPrimary : t.card }} />
+      <View style={{ width: 52, height: 30, borderRadius: radius.round, padding: 3, backgroundColor: value ? t.primary : t.track, alignItems: value ? 'flex-end' : 'flex-start', borderWidth: look.highContrast ? 2 : 0, borderColor: t.ink }}>
+        <View style={{ width: 24, height: 24, borderRadius: radius.round, backgroundColor: value ? t.onPrimary : t.card }} />
       </View>
     </Pressable>
   );
@@ -221,7 +221,7 @@ export const PersonCard = memo(function PersonCard({ p, rel, zoom, look, spouse,
         accessibilityRole="button"
         accessibilityLabel={[name, p.gurmukhi && p.name ? p.gurmukhi : '', r.roman || r.english, years, spouse ? S.spouseMark : ''].filter(Boolean).join(', ')}
         style={({ pressed }) => ({
-          minHeight: MIN_TOUCH, borderRadius: 14 * zoom, borderWidth: me ? 2.5 : look.border, borderColor: me ? t.accent : look.line,
+          minHeight: MIN_TOUCH, borderRadius: radius.control * zoom, borderWidth: me ? 2.5 : look.border, borderColor: me ? t.accent : look.line,
           backgroundColor: spouse ? t.sand : t.card, padding: 8 * z, alignItems: 'center', opacity: pressed ? 0.85 : 1,
         })}
       >

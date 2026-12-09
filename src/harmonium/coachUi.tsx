@@ -176,11 +176,11 @@ function Meter({ cents }: { cents: number | null }) {
   const pos = cents == null ? null : 50 + Math.max(-1, Math.min(1, cents / 100)) * 45;
   return (
     <View accessible accessibilityLabel={cents == null ? 'No note heard' : right ? 'On the note' : cents < 0 ? 'Low' : 'High'}
-      style={{ height: 28, borderRadius: radius.pill, backgroundColor: t.track, marginTop: 8, justifyContent: 'center', overflow: 'hidden' }}>
+      style={{ height: 28, borderRadius: radius.round, backgroundColor: t.track, marginTop: 8, justifyContent: 'center', overflow: 'hidden' }}>
       <View style={{ position: 'absolute', left: `${50 - (IN_TUNE / 100) * 45}%`, width: `${(IN_TUNE / 100) * 90}%`, top: 0, bottom: 0, backgroundColor: t.mint }} />
       <Text style={{ position: 'absolute', left: 10, fontFamily: fonts.bold, color: t.sub, fontSize: 12 }}>low</Text>
       <Text style={{ position: 'absolute', right: 10, fontFamily: fonts.bold, color: t.sub, fontSize: 12 }}>high</Text>
-      {pos != null ? <View style={{ position: 'absolute', left: `${pos}%`, marginLeft: -11, width: 22, height: 22, borderRadius: 11, backgroundColor: right ? t.ink : t.accent }} /> : null}
+      {pos != null ? <View style={{ position: 'absolute', left: `${pos}%`, marginLeft: -11, width: 22, height: 22, borderRadius: radius.round, backgroundColor: right ? t.ink : t.accent }} /> : null}
     </View>
   );
 }

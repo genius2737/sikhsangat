@@ -53,7 +53,7 @@ export function SaPicker({ x }: { x: Experience }) {
   const pick = (n: number) => settings({ shift: SA_OPTIONS[Math.max(0, Math.min(SA_OPTIONS.length - 1, n))].shift });
   const btn = (icon: 'remove' | 'add', label: string, onPress: () => void, disabled: boolean) => (
     <Pressable onPress={onPress} disabled={disabled} accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ disabled }}
-      style={({ pressed }) => ({ width: MIN_TOUCH + 4, height: MIN_TOUCH + 4, borderRadius: 999, alignItems: 'center', justifyContent: 'center', borderWidth: x.highContrast ? 2 : 1, borderColor: t.line, backgroundColor: t.card, opacity: disabled ? 0.4 : pressed ? 0.8 : 1 })}>
+      style={({ pressed }) => ({ width: MIN_TOUCH + 4, height: MIN_TOUCH + 4, borderRadius: radius.round, alignItems: 'center', justifyContent: 'center', borderWidth: x.highContrast ? 2 : 1, borderColor: t.line, backgroundColor: t.card, opacity: disabled ? 0.4 : pressed ? 0.8 : 1 })}>
       <Icon name={icon} size={22} color={t.ink} />
     </Pressable>
   );
@@ -246,7 +246,7 @@ export function NotationView({ events, at, x }: { events: NoteEvent[]; at: numbe
         if (e.kind !== 'rest') step++;
         const done = e.kind !== 'rest' && step < at, next = e.kind !== 'rest' && step === at;
         return (
-          <View key={i} style={{ minWidth: 36, paddingHorizontal: 8, paddingVertical: 6, borderRadius: 10, alignItems: 'center', backgroundColor: next ? t.accent : t.card, borderWidth: x.highContrast ? 2 : 1, borderColor: next ? t.ink : t.line, opacity: done ? 0.45 : 1 }}>
+          <View key={i} style={{ minWidth: 36, paddingHorizontal: 8, paddingVertical: 6, borderRadius: radius.chip, alignItems: 'center', backgroundColor: next ? t.accent : t.card, borderWidth: x.highContrast ? 2 : 1, borderColor: next ? t.ink : t.line, opacity: done ? 0.45 : 1 }}>
             <NoteText e={e} color={next ? t.onAccent : t.ink} size={scaled(x, 16)} />
             {e.beats !== 1 ? <Text style={[type.small, { color: next ? t.onAccent : t.sub, fontSize: 13 }]}>{e.beats} beats</Text> : null}
           </View>
@@ -264,12 +264,12 @@ function NoteText({ e, color, size }: { e: NoteEvent; color: string; size: numbe
         return (
           <View key={i} style={{ alignItems: 'center' }}>
             <View style={{ height: 6, flexDirection: 'row', gap: 2 }}>
-              {oct > 0 ? Array.from({ length: oct }, (_, k) => <View key={k} style={{ width: 4, height: 4, borderRadius: 2, backgroundColor: color }} />) : null}
+              {oct > 0 ? Array.from({ length: oct }, (_, k) => <View key={k} style={{ width: 4, height: 4, borderRadius: radius.round, backgroundColor: color }} />) : null}
               {s.tivra ? <View style={{ width: 2, height: 6, backgroundColor: color }} /> : null}
             </View>
             <Text style={[type.bodyStrong, { color, fontSize: size, lineHeight: size + 4, textDecorationLine: s.komal ? 'underline' : 'none' }]}>{s.name}</Text>
             <View style={{ height: 6, flexDirection: 'row', gap: 2 }}>
-              {oct < 0 ? Array.from({ length: -oct }, (_, k) => <View key={k} style={{ width: 4, height: 4, borderRadius: 2, backgroundColor: color }} />) : null}
+              {oct < 0 ? Array.from({ length: -oct }, (_, k) => <View key={k} style={{ width: 4, height: 4, borderRadius: radius.round, backgroundColor: color }} />) : null}
             </View>
           </View>
         );

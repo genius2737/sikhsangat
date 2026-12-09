@@ -6,7 +6,7 @@
 import React, { useRef, useState } from 'react';
 import { Platform, Pressable, ScrollView, Text, View, useWindowDimensions, type GestureResponderEvent } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { MIN_TOUCH, type, useTheme } from '@/ui';
+import { MIN_TOUCH, type, useTheme, radius } from '@/ui';
 import { useListen } from './PlayerProvider';
 import { embedVolume } from '@/amritvela/logic';
 import { VOLUME_STEP, VOLUME_TEXT, embedSupportOf, percent, stepLevel, volumeLabel, type EmbedWho, type PanelSupport } from './volume';
@@ -24,7 +24,7 @@ export function VolumeButton({ open, onPress, compact, support }: { open: boolea
   const label = `${VOLUME_TEXT.button}, ${shown}. ${open ? 'Hide volume controls' : 'Show volume controls'}`;
   return (
     <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ expanded: open }} aria-expanded={open} hitSlop={4}
-      style={({ pressed }) => [{ minWidth: MIN_TOUCH, minHeight: MIN_TOUCH, paddingHorizontal: compact ? 0 : 12, borderRadius: 999, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6,
+      style={({ pressed }) => [{ minWidth: MIN_TOUCH, minHeight: MIN_TOUCH, paddingHorizontal: compact ? 0 : 12, borderRadius: radius.chip, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6,
         borderWidth: compact ? 0 : 1, borderColor: open ? t.accent : t.onNavySub, backgroundColor: !compact && open ? t.accent : 'transparent' }, pressed && { opacity: 0.85 }]}>
       <Ionicons name={volumeIcon(appVolume, muted)} size={compact ? 22 : 18} color={compact ? (open ? t.accent : t.onNavySub) : open ? t.onAccent : t.onNavy} />
       {compact ? null : <Text style={[type.label, { color: open ? t.onAccent : t.onNavy }]}>{VOLUME_TEXT.button} {shown}</Text>}
@@ -46,7 +46,7 @@ export function VolumePanel({ showEven = true, note, support, limitText }: { sho
   const square = (icon: IconName, label: string, a11y: string, onPress: () => void, disabled?: boolean, active?: boolean, toggle?: boolean) => (
     <Pressable onPress={onPress} disabled={disabled} accessibilityRole={toggle ? 'switch' : 'button'} accessibilityLabel={a11y}
       accessibilityState={toggle ? { disabled: !!disabled, checked: !!active } : { disabled: !!disabled }} {...(toggle ? { 'aria-checked': !!active } : {})}
-      style={({ pressed }) => [{ minWidth: MIN_TOUCH, minHeight: MIN_TOUCH, paddingHorizontal: 10, borderRadius: 14, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 4,
+      style={({ pressed }) => [{ minWidth: MIN_TOUCH, minHeight: MIN_TOUCH, paddingHorizontal: 10, borderRadius: radius.control, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 4,
         borderWidth: 1, borderColor: active ? t.accent : t.onNavySub, backgroundColor: active ? t.accent : 'transparent', opacity: disabled ? 0.4 : 1 }, pressed && { opacity: 0.85 }]}>
       <Ionicons name={icon} size={18} color={active ? t.onAccent : t.onNavy} />
       {label ? <Text style={[type.label, { color: active ? t.onAccent : t.onNavy }]}>{label}</Text> : null}
@@ -55,7 +55,7 @@ export function VolumePanel({ showEven = true, note, support, limitText }: { sho
   // Mute is an on / off switch for screen readers ("Mute, on").
   const muteBtn = () => square(muted ? 'volume-mute' : 'volume-high', VOLUME_TEXT.mute, muted ? `${VOLUME_TEXT.mute}. On: press to hear it again at ${percent(appVolume)}` : VOLUME_TEXT.mute, () => setMuted(!muted), false, muted, true);
   return (
-    <View testID="volume-panel" style={{ marginTop: 10, padding: 12, borderRadius: 16, borderWidth: 1, borderColor: 'rgba(255,255,255,0.18)', gap: 10 }}>
+    <View testID="volume-panel" style={{ marginTop: 10, padding: 12, borderRadius: radius.card, borderWidth: 1, borderColor: 'rgba(255,255,255,0.18)', gap: 10 }}>
       {full ? (
         <>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
@@ -92,9 +92,9 @@ export function VolumePanel({ showEven = true, note, support, limitText }: { sho
                 },
               } as object : {})}
             >
-              <View pointerEvents="none" style={{ height: 6, borderRadius: 3, backgroundColor: t.onNavySub }}>
-                <View style={{ width: `${shown * 100}%`, height: '100%', borderRadius: 3, backgroundColor: t.accent }} />
-                <View style={{ position: 'absolute', left: `${shown * 100}%`, top: -7, width: 20, height: 20, marginLeft: -10, borderRadius: 10, backgroundColor: t.accent }} />
+              <View pointerEvents="none" style={{ height: 6, borderRadius: radius.round, backgroundColor: t.onNavySub }}>
+                <View style={{ width: `${shown * 100}%`, height: '100%', borderRadius: radius.round, backgroundColor: t.accent }} />
+                <View style={{ position: 'absolute', left: `${shown * 100}%`, top: -7, width: 20, height: 20, marginLeft: -10, borderRadius: radius.round, backgroundColor: t.accent }} />
               </View>
             </View>
             {square('add', '', `${VOLUME_TEXT.louder}, now ${percent(appVolume)}`, () => setAppVolume(stepLevel(appVolume, 1)), appVolume >= 1)}
@@ -118,8 +118,8 @@ export function VolumePanel({ showEven = true, note, support, limitText }: { sho
         <View style={{ borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.12)', paddingTop: 10, gap: 4 }}>
           <Pressable onPress={() => setEvenVolume(!evenVolume)} accessibilityRole="switch" accessibilityLabel={`${VOLUME_TEXT.evenOn}. ${VOLUME_TEXT.evenNote}`} accessibilityState={{ checked: evenVolume }} aria-checked={evenVolume}
             style={({ pressed }) => [{ minHeight: MIN_TOUCH, flexDirection: 'row', alignItems: 'center', gap: 10 }, pressed && { opacity: 0.85 }]}>
-            <View style={{ width: 44, height: 26, borderRadius: 13, padding: 3, backgroundColor: evenVolume ? t.accent : 'rgba(255,255,255,0.2)', alignItems: evenVolume ? 'flex-end' : 'flex-start' }}>
-              <View style={{ width: 20, height: 20, borderRadius: 10, backgroundColor: evenVolume ? t.onAccent : t.onNavy }} />
+            <View style={{ width: 44, height: 26, borderRadius: radius.round, padding: 3, backgroundColor: evenVolume ? t.accent : 'rgba(255,255,255,0.2)', alignItems: evenVolume ? 'flex-end' : 'flex-start' }}>
+              <View style={{ width: 20, height: 20, borderRadius: radius.round, backgroundColor: evenVolume ? t.onAccent : t.onNavy }} />
             </View>
             <Text style={[type.label, { color: t.onNavy, flex: 1 }]}>{VOLUME_TEXT.evenOn} {evenVolume ? 'on' : 'off'}</Text>
           </Pressable>
@@ -131,8 +131,8 @@ export function VolumePanel({ showEven = true, note, support, limitText }: { sho
         <View style={{ borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.12)', paddingTop: 10, gap: 4 }}>
           <Pressable onPress={() => setBoost(!boost)} accessibilityRole="switch" accessibilityLabel={`${VOLUME_TEXT.boostName}. ${VOLUME_TEXT.boostNote}`} accessibilityState={{ checked: boost }} aria-checked={boost}
             style={({ pressed }) => [{ minHeight: MIN_TOUCH, flexDirection: 'row', alignItems: 'center', gap: 10 }, pressed && { opacity: 0.85 }]}>
-            <View style={{ width: 44, height: 26, borderRadius: 13, padding: 3, backgroundColor: boost ? t.accent : 'rgba(255,255,255,0.2)', alignItems: boost ? 'flex-end' : 'flex-start' }}>
-              <View style={{ width: 20, height: 20, borderRadius: 10, backgroundColor: boost ? t.onAccent : t.onNavy }} />
+            <View style={{ width: 44, height: 26, borderRadius: radius.round, padding: 3, backgroundColor: boost ? t.accent : 'rgba(255,255,255,0.2)', alignItems: boost ? 'flex-end' : 'flex-start' }}>
+              <View style={{ width: 20, height: 20, borderRadius: radius.round, backgroundColor: boost ? t.onAccent : t.onNavy }} />
             </View>
             <Text style={[type.label, { color: t.onNavy, flex: 1 }]}>{VOLUME_TEXT.boostName} {boost ? 'on' : 'off'}</Text>
           </Pressable>
@@ -187,7 +187,7 @@ export function EmbedVolume({ who }: { who: EmbedWho }) {
   const [open, setOpen] = useState(false);
   const support = embedSupportOf(who, Platform.OS, volumeSupport);
   return (
-    <View testID={`embed-volume-${who}`} style={{ marginTop: 10, padding: 8, borderRadius: 16, backgroundColor: t.navy }}>
+    <View testID={`embed-volume-${who}`} style={{ marginTop: 10, padding: 8, borderRadius: radius.card, backgroundColor: t.navy }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
         <VolumeButton open={open} onPress={() => setOpen(!open)} support={support} />
         <Text style={[type.small, { color: t.onNavySub, flex: 1 }]}>{support === 'none' ? `${who}'s player has its own volume here.` : `Sets ${who}'s own player volume.`}</Text>

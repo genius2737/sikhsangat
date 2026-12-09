@@ -1,7 +1,7 @@
 import React, { useCallback, useMemo, useState } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { useFocusEffect } from 'expo-router';
-import { GText, ListGroup, MIN_TOUCH, P, Pill, Screen, SectionTitle, type, useTheme } from '@/ui';
+import { GText, ListGroup, MIN_TOUCH, P, Pill, Screen, SectionTitle, type, useTheme, radius } from '@/ui';
 import { Icon } from '@/art/Icon';
 import { CategoryDot, EventDetail, ReminderSwitch, ReviewNote, VerifyNote } from '@/calendar/EventDetail';
 import { useEventReminderSync, useEvents } from '@/calendar/hooks';
@@ -15,7 +15,7 @@ function MonthButton({ icon, label, onPress }: { icon: 'chevron-back' | 'chevron
   const t = useTheme();
   return (
     <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={label} hitSlop={4}
-      style={({ pressed }) => [{ width: MIN_TOUCH, height: MIN_TOUCH, borderRadius: MIN_TOUCH / 2, alignItems: 'center', justifyContent: 'center' }, pressed && { opacity: 0.7 }]}>
+      style={({ pressed }) => [{ width: MIN_TOUCH, height: MIN_TOUCH, borderRadius: radius.round, alignItems: 'center', justifyContent: 'center' }, pressed && { opacity: 0.7 }]}>
       <Icon name={icon} size={22} color={t.icon} />
     </Pressable>
   );
@@ -28,7 +28,7 @@ function EventRow({ event, date, days, onOpen, onMessage }: { event: CalEvent; d
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', paddingRight: 12 }}>
       <Pressable onPress={onOpen} accessibilityRole="button" accessibilityLabel={`${event.title}, ${event.category}, ${when}${event.needsReview ? ', day to be confirmed with your Gurdwara' : event.checked ? '' : ', date to be verified'}`}
-        style={({ pressed }) => [{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, paddingLeft: 4, minHeight: 60 }, pressed && { backgroundColor: t.sand }]}>
+        style={({ pressed }) => [{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, paddingLeft: 4, minHeight: 60, borderRadius: radius.chip }, pressed && { backgroundColor: t.sand }]}>
         <CategoryDot event={event} size={10} />
         <View style={{ flex: 1 }}>
           <Text style={[type.label, { color: t.ink, fontSize: 16 }]}>{event.title}</Text>
@@ -107,7 +107,7 @@ export default function CalendarScreen() {
               return (
                 <Pressable key={i} onPress={() => setSelected(sel ? null : day)} disabled={!evs.length} accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ selected: sel, disabled: !evs.length }} {...pressedState(sel)}
                   style={{ flex: 1, height: 48, alignItems: 'center', justifyContent: 'center' }}>
-                  <View style={{ width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center', backgroundColor: sel ? t.primary : 'transparent', borderWidth: today && !sel ? 2 : 0, borderColor: t.accent }}>
+                  <View style={{ width: 34, height: 34, borderRadius: radius.round, alignItems: 'center', justifyContent: 'center', backgroundColor: sel ? t.primary : 'transparent', borderWidth: today && !sel ? 2 : 0, borderColor: t.accent }}>
                     <Text style={[evs.length ? type.bodyStrong : type.body, { color: sel ? t.onPrimary : t.ink }]}>{day}</Text>
                   </View>
                   <View style={{ flexDirection: 'row', gap: 2, height: 6, marginTop: 1 }}>
@@ -121,7 +121,7 @@ export default function CalendarScreen() {
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', columnGap: 16, rowGap: 4, paddingTop: 8 }} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
           {shownCats.map((c) => (
             <View key={c} style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-              <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: CATEGORY_COLOR[c] }} />
+              <View style={{ width: 8, height: 8, borderRadius: radius.round, backgroundColor: CATEGORY_COLOR[c] }} />
               <Text style={[type.small, { color: t.sub }]}>{c}</Text>
             </View>
           ))}

@@ -69,7 +69,7 @@ test('the screen: on by default, no live feeds, nothing downloaded or looped, 44
   assert.match(screen, /MIN_TOUCH/);
   assert.doesNotMatch(screen, /downloadAsync|FileSystem|isLooping|autoplay/i);
   const more = readFileSync(new URL('../../app/(tabs)/more.tsx', import.meta.url), 'utf8');
-  assert.match(more, /on\('kirtan_library'\) && API_URL \? <FeatureCard[^>]*href="\/kirtan-library"/);
+  assert.match(more, /on\('kirtan_library'\) && API_URL \? <ArchTile[^>]*href="\/kirtan-library"/);
 });
 
 test('karaoke: the badge only on Library tracks graded A or B; it plays the track and opens the existing karaoke view', () => {

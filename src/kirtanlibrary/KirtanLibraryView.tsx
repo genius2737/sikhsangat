@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { router } from 'expo-router';
-import { Button, fonts, GURMUKHI_LINE, ListGroup, MIN_TOUCH, Pill, SectionTitle, type, typo, useTheme } from '@/ui';
+import { Button, fonts, GURMUKHI_LINE, ListGroup, MIN_TOUCH, Pill, SectionTitle, type, typo, useTheme, radius } from '@/ui';
 import { Icon } from '@/art/Icon';
 import { EmptyOffline, EmptySearch, SangatKirtan } from '@/art';
 import { Credit, Opener, PlayMark, StateNote, Tabs } from '@/listen/page';
@@ -86,7 +86,7 @@ export function KirtanLibraryView({ embedded = false, langState, playerRagi }: {
         {LANGS.map((x) => <Pill key={x.id} label={x.label} active={lang === x.id} onPress={() => setLang(x.id)} accessibilityLabel={x.label} />)}
       </View>
       {embedded ? null : <Opener art={SangatKirtan} width={260}>{L.intro}</Opener>}
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 12, minHeight: MIN_TOUCH + 4, borderRadius: 999, borderWidth: 1, borderColor: th.line, backgroundColor: th.sunk, paddingHorizontal: 16 }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 12, minHeight: MIN_TOUCH + 4, borderRadius: radius.field, borderWidth: 1, borderColor: th.line, backgroundColor: th.sunk, paddingHorizontal: 16 }}>
         <Icon name="search" size={18} color={th.sub} />
         <TextBox value={q} onChangeText={setQ} placeholder={L.search} placeholderTextColor={th.sub} accessibilityLabel={L.search} returnKeyType="search"
           style={{ flex: 1, minHeight: MIN_TOUCH, color: th.ink, fontFamily: lang === 'pa' ? fonts.gurmukhi : fonts.body, fontSize: 16 }} />
@@ -106,7 +106,7 @@ export function KirtanLibraryView({ embedded = false, langState, playerRagi }: {
       {state === 'offline' ? <StateNote art={EmptyOffline} body={L.offline} /> : null}
       {state === 'error' ? <StateNote art={EmptyOffline} body={L.error} /> : null}
       {state === 'off' ? <StateNote body={L.off} /> : null}
-      {failed ? <Text accessibilityLiveRegion="polite" selectable style={[type.body, { color: th.ink, backgroundColor: th.sand, borderRadius: 12, padding: 12, marginTop: 12 }]}>{failed}</Text> : null}
+      {failed ? <Text accessibilityLiveRegion="polite" selectable style={[type.body, { color: th.ink, backgroundColor: th.sand, borderRadius: radius.card, padding: 12, marginTop: 12 }]}>{failed}</Text> : null}
     </>
   );
 

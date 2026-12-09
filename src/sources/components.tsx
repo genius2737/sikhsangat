@@ -49,7 +49,7 @@ export function SourceBadge({ src, lang }: { src: SourceId | null; lang: Lang })
   const t = useTheme();
   const name = src ? (lang === 'pa' ? SOURCES[src].pa : SOURCES[src].en) : '?';
   return (
-    <View style={{ alignSelf: 'flex-start', paddingHorizontal: 8, paddingVertical: 3, borderRadius: 999, backgroundColor: src === 'G' ? t.sand : t.mint, marginTop: 4 }}>
+    <View style={{ alignSelf: 'flex-start', paddingHorizontal: 8, paddingVertical: 3, borderRadius: radius.mark, backgroundColor: src === 'G' ? t.sand : t.mint, marginTop: 4 }}>
       <Text style={[type.overline, { color: t.ink }]}>{src ? `${src} · ${name}` : name}</Text>
     </View>
   );
@@ -151,7 +151,7 @@ export function SourceSearch() {
             accessibilityLabel={s === 'all' ? L.all : lang === 'pa' ? SOURCES[s].pa : SOURCES[s].en} onPress={() => setSrc(s)} />
         ))}
       </ScrollView>
-      <View style={[{ flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: t.card, borderRadius: radius.pill, minHeight: 48 }, frame(t, focused)]}>
+      <View style={[{ flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: t.card, borderRadius: radius.field, minHeight: 48 }, frame(t, focused)]}>
         <Icon name="search" size={18} color={t.icon} />
         <TextBox
           value={text} onChangeText={setText} placeholder="ਸਨਕਪ / snkp" placeholderTextColor={t.sub}
@@ -227,7 +227,7 @@ export function PageField({ first, last, onGo }: { first: number; last: number; 
       <View style={{ flexDirection: 'row', gap: 8 }}>
         <TextBox value={v} onChangeText={setV} onSubmitEditing={go} keyboardType="number-pad" returnKeyType="go" placeholder={L.pagePlaceholder(first, last)} placeholderTextColor={t.sub}
           accessibilityLabel={L.pagePlaceholder(first, last)}
-          style={{ flex: 1, minWidth: 0, minHeight: 48, borderWidth: 1, borderColor: t.line, borderRadius: radius.pill, paddingHorizontal: 16, color: t.ink, backgroundColor: t.card, fontFamily: fonts.body, fontSize: 16 }} />
+          style={{ flex: 1, minWidth: 0, minHeight: 48, borderWidth: 1, borderColor: t.line, borderRadius: radius.field, paddingHorizontal: 16, color: t.ink, backgroundColor: t.card, fontFamily: fonts.body, fontSize: 16 }} />
         <Button title={L.goPage} onPress={go} />
       </View>
       {bad ? <Text style={[type.small, { color: it, marginTop: 6 }]} accessibilityLiveRegion="polite">{L.badPage(first, last)}</Text> : null}

@@ -197,7 +197,7 @@ function Reading({ id, listId }: { id: number; listId: string }) {
       ) : null}
 
       {toast ? (
-        <View pointerEvents="none" accessibilityLiveRegion="polite" style={{ position: 'absolute', alignSelf: 'center', bottom: Math.max(insets.bottom, 10) + 90, paddingHorizontal: 16, paddingVertical: 10, borderRadius: 999, backgroundColor: t.navy }}>
+        <View pointerEvents="none" accessibilityLiveRegion="polite" style={{ position: 'absolute', alignSelf: 'center', bottom: Math.max(insets.bottom, 10) + 90, paddingHorizontal: 16, paddingVertical: 10, borderRadius: radius.control, backgroundColor: t.navy }}>
           <Text style={[type.label, { color: t.onNavy }]}>{toast}</Text>
         </View>
       ) : null}
@@ -278,7 +278,7 @@ function Chip({ t, label, a11y, active, icon, onPress }: { t: Palette; label: st
       accessibilityRole="button"
       accessibilityLabel={a11y ?? label}
       accessibilityState={{ selected: !!active }} {...pressedState(active)}
-      style={({ pressed }) => ({ minHeight: MIN_TOUCH, paddingHorizontal: 14, borderRadius: 999, flexDirection: 'row', gap: 6, alignItems: 'center', backgroundColor: active ? t.primary : t.card, borderWidth: 1, borderColor: active ? t.primary : t.line, opacity: pressed ? 0.85 : 1 })}
+      style={({ pressed }) => ({ minHeight: MIN_TOUCH, paddingHorizontal: 14, borderRadius: radius.chip, flexDirection: 'row', gap: 6, alignItems: 'center', backgroundColor: active ? t.primary : t.card, borderWidth: 1, borderColor: active ? t.primary : t.line, opacity: pressed ? 0.85 : 1 })}
     >
       {icon ? <Icon name={icon} size={16} color={active ? t.onPrimary : t.icon} /> : null}
       <Text style={[type.label, { color: active ? t.onPrimary : t.ink }]}>{label}</Text>
@@ -294,7 +294,7 @@ function BarButton({ t, icon, label, a11y, active, expanded, disabled, onPress }
       accessibilityRole="button"
       accessibilityLabel={a11y ?? label}
       accessibilityState={{ selected: !!active, disabled: !!disabled, expanded }} aria-expanded={expanded} {...(expanded === undefined ? pressedState(active) : {})}
-      style={({ pressed }) => ({ flex: 1, minHeight: 52, borderRadius: 14, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4, gap: 2, backgroundColor: active ? t.sand : 'transparent', opacity: disabled ? 0.4 : pressed ? 0.6 : 1 })}
+      style={({ pressed }) => ({ flex: 1, minHeight: 52, borderRadius: radius.chip, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4, gap: 2, backgroundColor: active ? t.sand : 'transparent', opacity: disabled ? 0.4 : pressed ? 0.6 : 1 })}
     >
       <Icon name={icon} size={20} color={active ? t.ink : t.icon} />
       <Text style={[type.small, { color: t.ink, textAlign: 'center' }]} numberOfLines={1}>{label}</Text>
@@ -341,7 +341,7 @@ function ListPicker({ visible, onClose, shabad, t, say }: { visible: boolean; on
             })}
             <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center', marginTop: 14 }}>
               <TextBox value={name} onChangeText={setName} onSubmitEditing={make} placeholder={S.newListHint} placeholderTextColor={t.sub} maxLength={40} accessibilityLabel={S.newListName}
-                style={{ flex: 1, minHeight: 48, borderRadius: 14, borderWidth: 1, borderColor: t.line, backgroundColor: t.card, paddingHorizontal: 14, color: t.ink, fontFamily: fonts.body, fontSize: 16 }} />
+                style={{ flex: 1, minHeight: 48, borderRadius: radius.field, borderWidth: 1, borderColor: t.line, backgroundColor: t.card, paddingHorizontal: 14, color: t.ink, fontFamily: fonts.body, fontSize: 16 }} />
               <Button title={S.newList} icon="add" onPress={make} />
             </View>
           </ScrollView>

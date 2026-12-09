@@ -3,7 +3,7 @@
 // Colours, faces and pictures come from the theme and src/art only.
 import React from 'react';
 import { Pressable, Text, View, type StyleProp, type ViewStyle } from 'react-native';
-import { Button, MIN_TOUCH, type, typo, useA11yPass, useTheme } from '@/ui';
+import { Button, MIN_TOUCH, type, typo, useA11yPass, useTheme, radius } from '@/ui';
 import { decorative, pressedState } from '@/a11y';
 import { Icon, type IconName } from '@/art/Icon';
 import type { ArtProps } from '@/art/kit';
@@ -73,7 +73,7 @@ export function PlayMark({ playing, current, icon }: { playing?: boolean; curren
   const t = useTheme();
   const a11y = useA11yPass();
   return (
-    <View {...decorative(a11y)} style={{ width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: current ? t.accent : t.gold, backgroundColor: current ? t.accent : 'transparent' }}>
+    <View {...decorative(a11y)} style={{ width: 40, height: 40, borderRadius: radius.round, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: current ? t.accent : t.gold, backgroundColor: current ? t.accent : 'transparent' }}>
       <Icon name={icon ?? (playing ? 'pause' : 'play')} size={18} color={current ? t.onAccent : t.icon} />
     </View>
   );

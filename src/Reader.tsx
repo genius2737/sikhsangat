@@ -13,7 +13,7 @@ import { verseCardSvg, cardFileName } from './sharecard/logic';
 import { shareCard } from './sharecard/share';
 import { confirmAction, tell } from './ask';
 import { FONT_STEP, MAX_FONT, MIN_FONT, clampFont } from './settings';
-import { Button, GURMUKHI_LINE, Pill, fonts, type, typo, useA11yPass, useMotionOff, useTheme } from './ui';
+import { Button, GURMUKHI_LINE, Pill, fonts, type, typo, useA11yPass, useMotionOff, useTheme, radius } from './ui';
 import { decorative, gurmukhiLang, scrollAnimated, verseRowRole } from './a11y';
 import type { Verse } from './api/banidb';
 import { SPEEDS, SPEED_LABELS, markFinished, savePosition, setSpeed, useReaderState } from './readerState';
@@ -363,7 +363,7 @@ export function Reader({ id, load, header, footer, panel, baniId, aids, follow: 
         {verses ? footer : null}
       </ScrollView>
       {copied ? (
-        <View pointerEvents="none" accessibilityLiveRegion="polite" style={{ position: 'absolute', alignSelf: 'center', bottom: Math.max(insets.bottom, 10) + 80, paddingHorizontal: 16, paddingVertical: 10, borderRadius: 999, backgroundColor: t.navy }}>
+        <View pointerEvents="none" accessibilityLiveRegion="polite" style={{ position: 'absolute', alignSelf: 'center', bottom: Math.max(insets.bottom, 10) + 80, paddingHorizontal: 16, paddingVertical: 10, borderRadius: radius.control, backgroundColor: t.navy }}>
           <Text style={[type.label, { color: t.onNavy }]}>Verse copied</Text>
         </View>
       ) : null}
@@ -445,7 +445,7 @@ const VerseRow = memo(function VerseRow({ v, i, word, followed, fontSize, englis
   const hi = hindi && v.hindi ? <Text style={{ color: soft, fontFamily: fonts.body, fontSize: sub, lineHeight: Math.round(sub * 1.6), marginTop: 6 }}>{v.hindi}</Text> : null;
   return (
     <Pressable
-      style={[{ marginBottom: 28 }, (followed || lineLit) && { marginHorizontal: -12, paddingHorizontal: 11, paddingVertical: 5, borderWidth: 1, borderColor: t.gold, borderRadius: 12, backgroundColor: t.sand }]}
+      style={[{ marginBottom: 28 }, (followed || lineLit) && { marginHorizontal: -12, paddingHorizontal: 11, paddingVertical: 5, borderWidth: 1, borderColor: t.gold, borderRadius: radius.chip, backgroundColor: t.sand }]}
       onPress={onTap ? () => onTap(i) : undefined}
       accessibilityState={followed || lineLit ? { selected: true } : undefined}
       onLongPress={() => onCopy(v)}
@@ -478,7 +478,7 @@ function BarButton({ icon, label, name, active, expanded, onPress, onLongPress }
       accessibilityRole="button"
       accessibilityLabel={name ?? (a11y ? label : undefined)}
       accessibilityState={{ selected: active, expanded }} aria-expanded={expanded} {...(expanded === undefined ? pressedState(active) : {})}
-      style={({ pressed }) => ({ flex: 1, minHeight: 52, borderRadius: 14, alignItems: 'center', justifyContent: 'center', gap: 2, paddingHorizontal: 4, backgroundColor: active ? t.sand : 'transparent', opacity: pressed ? 0.6 : 1 })}
+      style={({ pressed }) => ({ flex: 1, minHeight: 52, borderRadius: radius.chip, alignItems: 'center', justifyContent: 'center', gap: 2, paddingHorizontal: 4, backgroundColor: active ? t.sand : 'transparent', opacity: pressed ? 0.6 : 1 })}
     >
       <View {...decorative(a11y)}><Icon name={icon} size={20} color={active ? t.ink : t.icon} /></View>
       <Text style={[typo('small', label), { color: t.ink }]} numberOfLines={1}>{label}</Text>

@@ -4,7 +4,7 @@
 // that is playing; it never changes the track.
 import React, { useEffect, useRef, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
-import { MIN_TOUCH, fonts, type, useTheme } from '@/ui';
+import { MIN_TOUCH, fonts, type, useTheme, radius } from '@/ui';
 import { useListen } from '@/listen/PlayerProvider';
 import { JUMP_LEAD, clock, lineText, partBounds, partOf, partSeek, runIndex, runLabel, shabadJump, shabadRuns, type KirtanTimings, type Part } from './kirtansync';
 
@@ -40,7 +40,7 @@ export default function KirtanPractice({ tm, current, now, recording = false }: 
   };
   const btn = (label: string, a11y: string, onPress: () => void, disabled = false) => (
     <Pressable key={label} onPress={onPress} disabled={disabled} accessibilityRole="button" accessibilityLabel={a11y} accessibilityState={{ disabled }}
-      style={({ pressed }) => [{ minHeight: MIN_TOUCH, paddingHorizontal: 14, borderRadius: 999, borderWidth: 1, borderColor: t.onNavySub, alignItems: 'center', justifyContent: 'center', opacity: disabled ? 0.4 : 1 }, pressed && { opacity: 0.85 }]}>
+      style={({ pressed }) => [{ minHeight: MIN_TOUCH, paddingHorizontal: 14, borderRadius: radius.chip, borderWidth: 1, borderColor: t.onNavySub, alignItems: 'center', justifyContent: 'center', opacity: disabled ? 0.4 : 1 }, pressed && { opacity: 0.85 }]}>
       <Text style={[type.label, { color: t.onNavy }]}>{label}</Text>
     </Pressable>
   );

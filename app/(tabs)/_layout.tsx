@@ -4,7 +4,7 @@ import { View } from 'react-native';
 import { Tabs } from 'expo-router';
 import { Icon, IconName } from '@/art/Icon';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { fonts, useTheme } from '@/ui';
+import { fonts, useTheme, radius } from '@/ui';
 import { useContent } from '@/content';
 import { SearchButton } from '@/search/SearchButton';
 
@@ -14,7 +14,7 @@ export default function TabsLayout() {
   const { on } = useContent();
   // A soft gold wash behind the chosen tab's icon.
   const icon = (name: IconName) => ({ focused }: { focused: boolean; color: ColorValue; size: number }) => (
-    <View style={{ width: 56, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center', backgroundColor: focused ? t.sand : 'transparent' }}>
+    <View style={{ width: 56, height: 32, borderRadius: radius.round, alignItems: 'center', justifyContent: 'center', backgroundColor: focused ? t.sand : 'transparent' }}>
       <Icon name={name} size={23} color={focused ? t.ink : t.sub} />
     </View>
   );

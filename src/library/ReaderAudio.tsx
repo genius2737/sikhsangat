@@ -6,7 +6,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { MIN_TOUCH, type, useTheme } from '@/ui';
+import { MIN_TOUCH, type, useTheme, radius } from '@/ui';
 import { useContent } from '@/content';
 import { useListen } from '@/listen/PlayerProvider';
 import { useInlinePlayer } from '@/listen/placement';
@@ -101,7 +101,7 @@ export function ReaderAudioBar({ audio, onPlay }: { audio: ReaderAudio; onPlay: 
   };
 
   return (
-    <View accessibilityLabel="Listen along" style={{ backgroundColor: t.navy, paddingHorizontal: 16, paddingTop: 8, paddingBottom: 6 }}>
+    <View accessibilityLabel="Listen along" style={{ backgroundColor: t.navy, borderTopLeftRadius: radius.sheet, borderTopRightRadius: radius.sheet, paddingHorizontal: 16, paddingTop: 8, paddingBottom: 6 }}>
       {several ? (
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingBottom: 6 }}>
           {tracks.map((x) => {
@@ -116,7 +116,7 @@ export function ReaderAudioBar({ audio, onPlay }: { audio: ReaderAudio; onPlay: 
                 accessibilityRole="button"
                 accessibilityState={{ selected: sel }} {...pressedState(sel)}
                 accessibilityLabel={`Recording: ${x.title}, ${artistSpoken(x.artist)}${extra ? `, ${extra}` : x.album && x.album !== x.title ? `, ${x.album}` : ''}`}
-                style={({ pressed }) => ({ minHeight: MIN_TOUCH, paddingHorizontal: 14, borderRadius: 999, justifyContent: 'center', borderWidth: 1, borderColor: sel ? t.accent : t.onNavySub, backgroundColor: sel ? t.accent : 'transparent', opacity: pressed ? 0.85 : 1 })}
+                style={({ pressed }) => ({ minHeight: MIN_TOUCH, paddingHorizontal: 14, borderRadius: radius.chip, justifyContent: 'center', borderWidth: 1, borderColor: sel ? t.accent : t.onNavySub, backgroundColor: sel ? t.accent : 'transparent', opacity: pressed ? 0.85 : 1 })}
               >
                 <Text style={[type.label, { color: sel ? t.onAccent : t.onNavy }]} numberOfLines={1}>{`${artistName(x.artist)} · ${x.title}${extra ? ` · ${extra}` : ''}`}</Text>
               </Pressable>
@@ -129,7 +129,7 @@ export function ReaderAudioBar({ audio, onPlay }: { audio: ReaderAudio; onPlay: 
           onPress={press}
           accessibilityRole="button"
           accessibilityLabel={failed ? `Try playing ${name} again` : on ? `Pause ${name}` : `Play ${name}`}
-          style={({ pressed }) => ({ width: 48, height: 48, borderRadius: 999, alignItems: 'center', justifyContent: 'center', backgroundColor: t.accent, opacity: pressed ? 0.85 : 1 })}
+          style={({ pressed }) => ({ width: 48, height: 48, borderRadius: radius.round, alignItems: 'center', justifyContent: 'center', backgroundColor: t.accent, opacity: pressed ? 0.85 : 1 })}
         >
           {busy ? <ActivityIndicator color={t.onAccent} /> : <Ionicons name={failed ? 'refresh' : on ? 'pause' : 'play'} size={24} color={t.onAccent} />}
         </Pressable>

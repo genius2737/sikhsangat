@@ -1,7 +1,7 @@
 import React from 'react';
 import { Text, View } from 'react-native';
 import { router, Stack } from 'expo-router';
-import { column, ListGroup, ListItem, P, Pill, Screen, SectionTitle, typo, useTheme } from '@/ui';
+import { ArchGrid, ArchTile, column, ListGroup, P, Pill, Screen, SectionTitle, typo, useTheme } from '@/ui';
 import { EmptyListen, OnboardListen } from '@/art/objects';
 import { NITNEM } from '@/data/nitnem';
 import { FOLDER_NAMES, MY_TEXT, baniFolders, baniName, groupByFolder, tr, versionsText, type FolderGroup } from '@/paath/logic';
@@ -45,16 +45,17 @@ export default function PaathAudio() {
       {[...new Set(perBani.map((f) => f.folder))].map((folder) => (
         <View key={folder}>
           <SectionTitle title={FOLDER_NAMES[folder][lang]} />
-          <ListGroup>
+          <ArchGrid>
             {perBani.filter((f) => f.folder === folder).map((f) => (
-              <ListItem
+              <ArchTile
                 key={f.baniId}
+                icon="headset"
                 label={nameOf(f.baniId)}
                 detail={versionsText(f.count, lang)}
                 onPress={() => router.push({ pathname: '/paath/bani', params: { id: String(f.baniId) } })}
               />
             ))}
-          </ListGroup>
+          </ArchGrid>
         </View>
       ))}
       {groups.map((g) => (

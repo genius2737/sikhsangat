@@ -1,7 +1,7 @@
 // The one theme file (DESIGN.md): colours, accent rules, type, spacing, radii, shadow and motion. Screens read these
 // through '@/ui' (useTheme and friends) and never carry their own colour values. No React here, so tests import it.
 // The dashboard keeps a copy of the palettes and accent rules (backend/admin.html); backend/test.js checks they match.
-import type { TextStyle } from 'react-native';
+import type { TextStyle, ViewStyle } from 'react-native';
 
 // ---------- Colour ----------
 // Warm white paper, soft gold, deep navy ink. Keys up to `track` are the original palette shape; screens use them.
@@ -11,6 +11,7 @@ export const light = {
   ink: '#172A3D',
   sub: '#52606C',
   line: '#E9E0CC',
+  edge: '#D6C8A2', // the thicker bottom edge of a raised card or tile: depth without a shadow
   primary: '#172A3D',
   accent: '#E3C06E', // soft gold: fills and the one main action, never text on paper
   onPrimary: '#FDFAF3',
@@ -40,6 +41,7 @@ export const dark: Palette = {
   ink: '#EBE3D0',
   sub: '#A3ADB9',
   line: '#283244',
+  edge: '#3B495F',
   primary: '#E3C06E',
   accent: '#E3C06E',
   onPrimary: '#141B26',
@@ -160,7 +162,28 @@ export const GURMUKHI_LINE = (size: number) => Math.ceil(size * GURMUKHI_LINE_RA
 
 // ---------- Space, shape, depth ----------
 export const space = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24, xxl: 36, xxxl: 56 };
-export const radius = { card: 18, chip: 12, pill: 999, sheet: 28 };
+// The radius scale (job 70). Screens take every corner from here and never write a number of their own; nothing a
+// person can see has a sharp corner. `round` is for circles (avatars, icon seats, dots) and bars, whose corners are
+// half their height.
+export const radius = {
+  tile: 40, // the arch on an entry tile (phone); `tileArch(width)` scales it up on wide screens
+  tileBase: 14, // the soft base of an entry tile
+  card: 16, // a raised paper card
+  control: 14, // buttons: soft rounded rectangles, not pills
+  field: 12, // text fields and search boxes
+  chip: 12, // chips, tabs and filters
+  sheet: 24, // the top corners of a bottom sheet or dialog
+  mark: 8, // small marks and badges
+  round: 999, // circles, dots and bars
+};
+// Depth without a shadow: a card or tile gets a thicker bottom edge in the stronger line colour (`edge` in the palette).
+export const edge = { width: 3, line: 1 };
+// The arch of an entry tile in proportion to its width: 40 on a phone tile, up to 56 on a wide screen.
+export const tileArch = (width: number) => Math.max(radius.tile, Math.min(56, Math.round(width * 0.24)));
+// The surface of a raised paper card or tile: 16 px corners (a tile passes its own), a thin line and the thick bottom edge.
+export function raised(p: Palette, fill: string = p.card): ViewStyle {
+  return { backgroundColor: fill, borderRadius: radius.card, borderWidth: edge.line, borderColor: p.line, borderBottomWidth: edge.width, borderBottomColor: p.edge };
+}
 export const MIN_TOUCH = 48; // touch targets: at least 48 px (owner v5, part 2.9; docs/DESIGN-RULES.md)
 // A page's reading column: full width on a phone, centred and narrow enough to read on a wide web screen.
 export const column = { width: '100%', maxWidth: 640, alignSelf: 'center' } as const;

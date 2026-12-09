@@ -1,5 +1,9 @@
 # Changelog
 
+## Card and box shapes (job 70, `feature/redesign-70-card-shapes`)
+
+No sharp corners anywhere. Entries (More, Home, Nitnem, Paath, Granths, Learn) are arch-top tiles from one shared `ArchTile` / `ArchGrid` in `src/ui.tsx`; cards and list blocks are raised paper cards (16 px corners, a thin line and a 3 px bottom edge, no shadow); buttons are 14 px soft rectangles, not pills; chips, tabs and fields 12; sheets 24; marks 8. Every radius and the edge are tokens in `src/theme.ts` and the dashboard has the same scale as CSS variables. Behaviour and feature switches are unchanged. Test: `node scripts/test-design-rules.mjs`. Undo: revert the PR.
+
 ## Karaoke from the Library (`feat_karaoke_library`, off by default)
 
 Open karaoke from the Library and any timed track; timing that was not checked by ear says so. This is PR #110

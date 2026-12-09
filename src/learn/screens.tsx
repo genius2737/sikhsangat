@@ -1,6 +1,6 @@
 import React from 'react';
 import { Pressable, Text, View } from 'react-native';
-import { MIN_TOUCH, Screen, SwitchKnob, type } from '@/ui';
+import { MIN_TOUCH, raised, Screen, SwitchKnob, type } from '@/ui';
 import { Icon } from '@/art/Icon';
 import { LearnPhatti } from '@/art';
 import { StateNote } from '@/listen/page';
@@ -24,7 +24,8 @@ export function AgePicker({ value, onPick, x }: { value: AgeGroup | null; onPick
   const look = useLook(x);
   const { t } = look;
   return (
-    <View accessibilityRole="radiogroup" style={{ borderTopWidth: look.border, borderTopColor: look.line }}>
+    <View accessibilityRole="radiogroup" style={[raised(t), { overflow: 'hidden' }]}>
+      <View style={{ marginBottom: -look.border }}>
       {AGE_GROUPS.map((g) => {
         const on = value === g.id;
         return (
@@ -47,6 +48,7 @@ export function AgePicker({ value, onPick, x }: { value: AgeGroup | null; onPick
           </Pressable>
         );
       })}
+      </View>
     </View>
   );
 }

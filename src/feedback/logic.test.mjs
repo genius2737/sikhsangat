@@ -72,7 +72,7 @@ test('app/feedback.tsx: off unless feat_feedback is on, sends buildPayload only,
   assert.doesNotMatch(s, /expo-location|expo-device|getUniqueId|installationId|deviceId|sessionId/, 'no device identifiers or location');
 });
 test('More has a Send feedback item behind the switch, and the link component is behind it too', () => {
-  assert.match(read('../../app/(tabs)/more.tsx'), /on\('feedback'\) && API_URL \? <ListItem icon="chatbox-ellipses" label="Send feedback"/);
+  assert.match(read('../../app/(tabs)/more.tsx'), /on\('feedback'\) && API_URL \? <ArchTile icon="chatbox-ellipses" label="Send feedback"/);
   assert.match(read('./FeedbackLink.tsx'), /if \(!on\('feedback'\) \|\| !API_URL\) return null;/);
 });
 test('each main screen has the small link, with a known screen name', () => {

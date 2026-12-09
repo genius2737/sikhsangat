@@ -5,7 +5,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-native';
 import { Icon } from '@/art/Icon';
-import { MIN_TOUCH, type, type Palette } from '@/ui';
+import { MIN_TOUCH, type, type Palette, radius } from '@/ui';
 import { API_URL, useContent } from '@/content';
 import { useListen } from '@/listen/PlayerProvider';
 import { useInlinePlayer } from '@/listen/placement';
@@ -85,7 +85,7 @@ export function KirtanBar({ pa, t, onPlay }: { pa: PlayAlong; t: Palette; onPlay
     if (mine) toggle(); else play(toListenItem(asLibrary(track), off.fileFor(track.id)));
   };
   return (
-    <View accessibilityLabel={S.listen} style={{ backgroundColor: t.navy, paddingHorizontal: 16, paddingTop: 8, paddingBottom: 6 }}>
+    <View accessibilityLabel={S.listen} style={{ backgroundColor: t.navy, borderTopLeftRadius: radius.sheet, borderTopRightRadius: radius.sheet, paddingHorizontal: 16, paddingTop: 8, paddingBottom: 6 }}>
       {tracks.length > 1 ? (
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingBottom: 6 }}>
           {tracks.map((x) => {
@@ -97,7 +97,7 @@ export function KirtanBar({ pa, t, onPlay }: { pa: PlayAlong; t: Palette; onPlay
                 accessibilityRole="button"
                 accessibilityState={{ selected: sel }} {...pressedState(sel)}
                 accessibilityLabel={`${x.attached ? '' : `${S.suggested}: `}${x.title}, ${artistSpoken(x.artist)}`}
-                style={({ pressed }) => ({ minHeight: MIN_TOUCH, paddingHorizontal: 14, borderRadius: 999, justifyContent: 'center', borderWidth: 1, borderColor: sel ? t.accent : t.onNavySub, backgroundColor: sel ? t.accent : 'transparent', opacity: pressed ? 0.85 : 1 })}
+                style={({ pressed }) => ({ minHeight: MIN_TOUCH, paddingHorizontal: 14, borderRadius: radius.chip, justifyContent: 'center', borderWidth: 1, borderColor: sel ? t.accent : t.onNavySub, backgroundColor: sel ? t.accent : 'transparent', opacity: pressed ? 0.85 : 1 })}
               >
                 <Text style={[type.label, { color: sel ? t.onAccent : t.onNavy }]} numberOfLines={1}>{x.attached ? '' : `${S.suggested} · `}{x.title} · {artistName(x.artist)}</Text>
               </Pressable>
@@ -110,7 +110,7 @@ export function KirtanBar({ pa, t, onPlay }: { pa: PlayAlong; t: Palette; onPlay
           onPress={press}
           accessibilityRole="button"
           accessibilityLabel={failed ? `Try playing ${track.title} again` : on ? `Pause ${track.title}` : `Play ${track.title}`}
-          style={({ pressed }) => ({ width: 48, height: 48, borderRadius: 999, alignItems: 'center', justifyContent: 'center', backgroundColor: t.accent, opacity: pressed ? 0.85 : 1 })}
+          style={({ pressed }) => ({ width: 48, height: 48, borderRadius: radius.round, alignItems: 'center', justifyContent: 'center', backgroundColor: t.accent, opacity: pressed ? 0.85 : 1 })}
         >
           {busy ? <ActivityIndicator color={t.onAccent} /> : <Icon name={failed ? 'refresh' : on ? 'pause' : 'play'} size={24} color={t.onAccent} />}
         </Pressable>

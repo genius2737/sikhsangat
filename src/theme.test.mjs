@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { runInNewContext } from 'node:vm';
-import { accentPalette, cleanAccent, contrast, dark, DEFAULT_ACCENT, light, type } from './theme.ts';
+import { accentPalette, cleanAccent, contrast, dark, DEFAULT_ACCENT, edge, light, radius, raised, tileArch, type } from './theme.ts';
 
 for (const [mode, p] of [['light', light], ['dark', dark]]) {
   const text = [['ink', 'bg'], ['ink', 'card'], ['ink', 'reader'], ['ink', 'sunk'], ['ink', 'sand'], ['ink', 'mint'], ['sub', 'bg'], ['sub', 'card'],
@@ -14,6 +14,19 @@ for (const [mode, p] of [['light', light], ['dark', dark]]) {
   assert.ok(contrast(p.artLine, p.bg) >= 3, `${mode}: illustration line`);
 }
 console.log('ok  : text pairs reach 4.5:1 in light and dark');
+
+// Shape (job 70): the radius scale, the depth edge, and the arch growing with the tile.
+assert.deepEqual(radius, { tile: 40, tileBase: 14, card: 16, control: 14, field: 12, chip: 12, sheet: 24, mark: 8, round: 999 });
+for (const [mode, p] of [['light', light], ['dark', dark]]) {
+  assert.ok(contrast(p.edge, p.card) >= 1.3, `${mode}: the card's bottom edge shows against the card`);
+  assert.ok(contrast(p.edge, p.card) > contrast(p.line, p.card), `${mode}: the bottom edge is stronger than the line`);
+  const r = raised(p);
+  assert.equal(r.borderRadius, 16); assert.equal(r.borderBottomWidth, edge.width); assert.equal(r.borderBottomColor, p.edge); assert.equal(r.borderColor, p.line);
+  assert.ok(!('boxShadow' in r) && !('shadowColor' in r), `${mode}: depth is not a shadow`);
+}
+assert.equal(edge.width, 3);
+assert.equal(tileArch(160), 40); assert.equal(tileArch(200), 48); assert.equal(tileArch(900), 56);
+console.log('ok  : radius scale, bottom edge and arch');
 
 for (const old of ['#F2B134', '#b7791f', '', null]) assert.equal(cleanAccent(old), DEFAULT_ACCENT);
 assert.equal(accentPalette(light, false, '#F2B134'), light);
@@ -37,7 +50,7 @@ assert.ok(!/LEGACY_ACCENT\b/.test(html), 'App settings uses LEGACY_ACCENTS');
 // The dashboard's own CSS variables are the theme's colours, in light and in dark.
 const vars = (from) => Object.fromEntries([...html.slice(from, html.indexOf('}', from)).matchAll(/--([\w-]+):(#[0-9A-Fa-f]{6})/g)].map((m) => [m[1], m[2]]));
 const KEYS = { bg: 'bg', card: 'card', sunk: 'sunk', ink: 'ink', mute: 'sub', line: 'line', primary: 'primary', 'on-primary': 'onPrimary', navy: 'navy', 'on-navy': 'onNavy', 'on-navy-mute': 'onNavySub',
-  marigold: 'accent', 'marigold-soft': 'sand', 'marigold-ink': 'icon', 'on-marigold': 'onAccent', gold: 'gold', mint: 'mint', danger: 'danger', 'art-line': 'artLine', 'art-fill': 'artFill', 'art-fill2': 'artFill2', 'art-sky': 'artSky' };
+  edge: 'edge', marigold: 'accent', 'marigold-soft': 'sand', 'marigold-ink': 'icon', 'on-marigold': 'onAccent', gold: 'gold', mint: 'mint', danger: 'danger', 'art-line': 'artLine', 'art-fill': 'artFill', 'art-fill2': 'artFill2', 'art-sky': 'artSky' };
 const lightVars = vars(html.indexOf(':root {'));
 for (const [from, p] of [[html.indexOf(':root {'), light], [html.indexOf(':root:not([data-theme="light"])'), dark], [html.indexOf(':root[data-theme="dark"]'), dark]]) {
   const css = { ...lightVars, ...vars(from) };

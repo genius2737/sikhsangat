@@ -81,7 +81,7 @@ export default function SearchScreen() {
     <>
       <Stack.Screen options={{ title: tr(S.title, lang) }} />
       <Screen style={{ width: '100%', maxWidth: 640, alignSelf: 'center' }}>
-        <View style={[{ flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: th.card, borderRadius: radius.pill, minHeight: 52 }, frame(th, focused)]}>
+        <View style={[{ flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: th.card, borderRadius: radius.field, minHeight: 52 }, frame(th, focused)]}>
           <Icon name="search" size={20} color={th.icon} />
           <TextBox
             value={text}

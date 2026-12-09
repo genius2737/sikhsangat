@@ -1,9 +1,8 @@
 import React from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { router, type Href } from 'expo-router';
-import { Button, column, fonts, ProgressBar, Screen, SectionTitle, type, useA11yPass, useTheme } from '@/ui';
-import { decorative } from '@/a11y';
-import { Icon, IconName } from '@/art/Icon';
+import { StyleSheet, Text, View } from 'react-native';
+import { router } from 'expo-router';
+import { ArchGrid, ArchTile, Button, column, fonts, ProgressBar, Screen, SectionTitle, type, useTheme, radius } from '@/ui';
+import { Icon } from '@/art/Icon';
 import { API_URL, useContent } from '@/content';
 import { HomeMorning } from '@/art/headers';
 import { LEARN_TITLE, learnOn } from '@/learn/section';
@@ -147,43 +146,25 @@ export default function Home() {
       <StoryOfTheDay />
 
       <SectionTitle title="Explore" />
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap' }}>
-        {on('news') && API_URL ? <Explore icon="newspaper" label="News" href="/news" /> : null}
-        {on('sggs') ? <Explore icon="library" label="Guru Granth Sahib" href="/sggs" /> : null}
-        {on('sakhis') ? <Explore icon="chatbubbles" label="Sakhis" href="/sakhis" /> : null}
-        {on('gurus') ? <Explore icon="people" label="The Gurus" href="/gurus" /> : null}
-        {on('history') ? <Explore icon="library-outline" label="Sikh History" href="/history" /> : null}
-        {on('calendar') ? <Explore icon="calendar" label="Calendar" href="/calendar" /> : null}
-        {on('gurdwaras') ? <Explore icon="location" label="Gurdwaras" href="/gurdwaras" /> : null}
-        {learnOn(on) ? <Explore icon="text" label={LEARN_TITLE} href="/learn" /> : null}
-        {on('names') ? <Explore icon="happy" label="Baby names" href="/names" /> : null}
-        {on('harmonium') ? <Explore icon="musical-notes" label="Learn Harmonium" href="/harmonium" /> : null}
-        {on('familytree') ? <Explore icon="git-network" label="Family tree" href="/familytree" /> : null}
-      </View>
+      <ArchGrid>
+        {on('news') && API_URL ? <ArchTile icon="newspaper" label="News" href="/news" /> : null}
+        {on('sggs') ? <ArchTile icon="library" label="Guru Granth Sahib" href="/sggs" /> : null}
+        {on('sakhis') ? <ArchTile icon="chatbubbles" label="Sakhis" href="/sakhis" /> : null}
+        {on('gurus') ? <ArchTile icon="people" label="The Gurus" href="/gurus" /> : null}
+        {on('history') ? <ArchTile icon="library-outline" label="Sikh History" href="/history" /> : null}
+        {on('calendar') ? <ArchTile icon="calendar" label="Calendar" href="/calendar" /> : null}
+        {on('gurdwaras') ? <ArchTile icon="location" label="Gurdwaras" href="/gurdwaras" /> : null}
+        {learnOn(on) ? <ArchTile icon="text" label={LEARN_TITLE} href="/learn" /> : null}
+        {on('names') ? <ArchTile icon="happy" label="Baby names" href="/names" /> : null}
+        {on('harmonium') ? <ArchTile icon="musical-notes" label="Learn Harmonium" href="/harmonium" /> : null}
+        {on('familytree') ? <ArchTile icon="git-network" label="Family tree" href="/familytree" /> : null}
+      </ArchGrid>
       <FeedbackLink screen="home" />
     </Screen>
   );
 }
 
-// Everything else, as a two-column index like the contents of a book.
-function Explore({ icon, label, href }: { icon: IconName; label: string; href: Href }) {
-  const t = useTheme();
-  const a11y = useA11yPass();
-  return (
-    <Pressable
-      onPress={() => router.push(href)}
-      accessibilityRole="button"
-      accessibilityLabel={label}
-      style={({ pressed }) => [styles.explore, { borderTopColor: t.line }, pressed && { backgroundColor: t.sand }]}
-    >
-      <View {...decorative(a11y)}><Icon name={icon} size={22} color={t.icon} /></View>
-      <Text style={[type.label, { color: t.ink, flex: 1 }]}>{label}</Text>
-    </Pressable>
-  );
-}
-
 const styles = StyleSheet.create({
   centred: { textAlign: 'center' },
-  note: { flexDirection: 'row', alignItems: 'flex-start', gap: 12, padding: 16, borderRadius: 12, marginTop: 16 },
-  explore: { width: '50%', flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 56, paddingVertical: 10, paddingRight: 12, borderTopWidth: StyleSheet.hairlineWidth },
+  note: { flexDirection: 'row', alignItems: 'flex-start', gap: 12, padding: 16, borderRadius: radius.card, marginTop: 16 },
 });

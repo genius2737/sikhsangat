@@ -13,7 +13,7 @@ import {
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { fonts, MIN_TOUCH, useTheme } from '@/ui';
+import { fonts, MIN_TOUCH, useTheme, radius } from '@/ui';
 import { useContent } from '@/content';
 import { pressedState } from '@/a11y';
 import { useApp } from '@/store';
@@ -370,6 +370,6 @@ const s = StyleSheet.create({
   inner: { width: '100%', maxWidth: 760, alignSelf: 'center' },
   head: { flexDirection: 'row', alignItems: 'center', paddingLeft: 6, minHeight: MIN_TOUCH },
   row: { flexDirection: 'row', marginBottom: 4, gap: 4 },
-  key: { minHeight: MIN_TOUCH, borderRadius: 8, borderWidth: StyleSheet.hairlineWidth, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 1 },
+  key: { minHeight: MIN_TOUCH, borderRadius: radius.chip, borderWidth: StyleSheet.hairlineWidth, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 1 },
   globe: { position: 'absolute', right: 0, top: 0, width: MIN_TOUCH, minHeight: MIN_TOUCH, alignItems: 'center', justifyContent: 'center' },
 });

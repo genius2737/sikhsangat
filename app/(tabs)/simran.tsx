@@ -4,7 +4,7 @@ import { TextBox } from '@/keyboard/Keyboard';
 import { asciiDigits } from '@/keyboard/logic';
 import * as Haptics from 'expo-haptics';
 import { useApp } from '@/store';
-import { Button, column, fonts, motion, Pill, ProgressBar, Row, Screen, SectionTitle, SwitchRow, type, typo, useTheme } from '@/ui';
+import { Button, column, fonts, motion, Pill, ProgressBar, Row, Screen, SectionTitle, SwitchRow, type, typo, useTheme, radius } from '@/ui';
 import { Divider } from '@/art/ornament';
 import { SimranSky } from '@/art/SimranSky';
 import { GOALS, NOTE_MAX, clampGoal, cleanNote, history, streak } from '@/simran/logic';
@@ -96,7 +96,7 @@ export default function Simran() {
         <Pill label="Reset today" onPress={() => setConfirmReset(true)} disabled={count <= 0} />
       </Row>
       {confirmReset ? (
-        <View accessibilityLiveRegion="polite" style={{ width: '100%', maxWidth: 320, alignItems: 'center', padding: 16, borderRadius: 18, backgroundColor: t.sand, marginTop: 12 }}>
+        <View accessibilityLiveRegion="polite" style={{ width: '100%', maxWidth: 320, alignItems: 'center', padding: 16, borderRadius: radius.card, backgroundColor: t.sand, marginTop: 12 }}>
           <Text style={[type.body, { color: t.ink, textAlign: 'center', marginBottom: 12 }]}>Reset today's count of {count} to 0?</Text>
           <Row style={{ justifyContent: 'center' }}>
             <Pill label="Cancel" onPress={() => setConfirmReset(false)} />
@@ -152,7 +152,7 @@ function NoteLine({ note, editing, setEditing, onSave }: { note: string; editing
           accessibilityLabel="Your line under the count"
           returnKeyType="done"
           onSubmitEditing={() => { onSave(cleanNote(draft)); setEditing(false); }}
-          style={[type.body, { width: '100%', minHeight: 48, color: t.ink, backgroundColor: t.card, borderWidth: 1, borderColor: t.line, borderRadius: 12, paddingHorizontal: 14, textAlign: 'center' }]}
+          style={[type.body, { width: '100%', minHeight: 48, color: t.ink, backgroundColor: t.card, borderWidth: 1, borderColor: t.line, borderRadius: radius.field, paddingHorizontal: 14, textAlign: 'center' }]}
         />
         <Row style={{ justifyContent: 'center', marginTop: 10 }}>
           <Pill label="Cancel" onPress={() => setEditing(false)} />
@@ -189,7 +189,7 @@ function GoalEditor({ initial, onSave, onCancel }: { initial?: number; onSave: (
         accessibilityLabel="Custom goal"
         returnKeyType="done"
         onSubmitEditing={save}
-        style={[type.bodyStrong, { width: 160, minHeight: 48, color: t.ink, backgroundColor: t.card, borderWidth: 1, borderColor: t.line, borderRadius: 12, paddingHorizontal: 14, textAlign: 'center' }]}
+        style={[type.bodyStrong, { width: 160, minHeight: 48, color: t.ink, backgroundColor: t.card, borderWidth: 1, borderColor: t.line, borderRadius: radius.field, paddingHorizontal: 14, textAlign: 'center' }]}
       />
       {text && n === null ? <Text style={[type.small, { color: t.sub, marginTop: 6 }]}>Choose a number from 1 to 100,000</Text> : null}
       <Row style={{ justifyContent: 'center', marginTop: 10 }}>

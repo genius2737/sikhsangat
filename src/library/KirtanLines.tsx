@@ -6,7 +6,7 @@
 import React, { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { useIsFocused } from 'expo-router';
-import { MIN_TOUCH, SwitchRow, fonts, type, useTheme } from '@/ui';
+import { MIN_TOUCH, SwitchRow, fonts, type, useTheme, radius } from '@/ui';
 import { useContent } from '@/content';
 import { useListen } from '@/listen/PlayerProvider';
 import { useKirtanLines } from './hooks';
@@ -74,7 +74,7 @@ export default function KirtanLines() {
       accessibilityRole="button"
       accessibilityLabel={a11y}
       accessibilityState={{ disabled }}
-      style={({ pressed }) => [{ minWidth: MIN_TOUCH, minHeight: MIN_TOUCH, borderRadius: 999, borderWidth: 1, borderColor: t.onNavySub, alignItems: 'center', justifyContent: 'center', opacity: disabled ? 0.4 : 1 }, pressed && { opacity: 0.85 }]}
+      style={({ pressed }) => [{ minWidth: MIN_TOUCH, minHeight: MIN_TOUCH, borderRadius: radius.round, borderWidth: 1, borderColor: t.onNavySub, alignItems: 'center', justifyContent: 'center', opacity: disabled ? 0.4 : 1 }, pressed && { opacity: 0.85 }]}
     >
       <Text style={[type.label, { color: t.onNavy }]}>{label}</Text>
     </Pressable>
@@ -84,7 +84,7 @@ export default function KirtanLines() {
     <Pressable key={label} onPress={onPress} accessibilityRole="checkbox" accessibilityLabel={a11y}
       accessibilityState={{ checked: active, disabled: locked }} aria-checked={active}
       accessibilityHint={locked ? 'At least one reading script stays on' : undefined}
-      style={({ pressed }) => [{ minHeight: MIN_TOUCH, paddingHorizontal: 14, borderRadius: 999, borderWidth: 1, alignItems: 'center', justifyContent: 'center', borderColor: active ? t.accent : t.onNavySub, backgroundColor: active ? t.accent : 'transparent' }, pressed && { opacity: 0.85 }]}>
+      style={({ pressed }) => [{ minHeight: MIN_TOUCH, paddingHorizontal: 14, borderRadius: radius.chip, borderWidth: 1, alignItems: 'center', justifyContent: 'center', borderColor: active ? t.accent : t.onNavySub, backgroundColor: active ? t.accent : 'transparent' }, pressed && { opacity: 0.85 }]}>
       <Text style={{ fontFamily, fontSize: 15, color: active ? t.onAccent : t.onNavy }}>{label}</Text>
     </Pressable>
   );

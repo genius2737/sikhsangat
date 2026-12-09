@@ -62,7 +62,7 @@ function Privacy({ agreed, onAgree }: { agreed: boolean; onAgree: (v: boolean) =
       {S.privacy.map((line) => <P key={line} style={{ fontSize: 15, marginBottom: 6 }}>{`•  ${line}`}</P>)}
       <Pressable onPress={() => onAgree(!agreed)} accessibilityRole="checkbox" accessibilityState={{ checked: agreed }} aria-checked={agreed} accessibilityLabel={S.agree}
         style={{ flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: MIN_TOUCH }}>
-        <View style={{ width: 24, height: 24, borderRadius: 6, borderWidth: 2, borderColor: t.ink, backgroundColor: agreed ? t.accent : 'transparent', alignItems: 'center', justifyContent: 'center' }}>
+        <View style={{ width: 24, height: 24, borderRadius: radius.mark, borderWidth: 2, borderColor: t.ink, backgroundColor: agreed ? t.accent : 'transparent', alignItems: 'center', justifyContent: 'center' }}>
           {agreed ? <Icon name="checkmark" size={18} color={t.onAccent} /> : null}
         </View>
         <Text style={[type.body, { color: t.ink, flex: 1 }]}>{S.agree}</Text>

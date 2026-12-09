@@ -33,7 +33,7 @@ function Progress() {
   const others = Object.keys(state.tracks).filter((k) => !shown.has(k)).sort();
   const dots = (tier: number) => (
     <View style={{ flexDirection: 'row', gap: 4 }}>
-      {TIERS.map((_, k) => <View key={k} style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: k <= tier ? t.accent : t.track }} />)}
+      {TIERS.map((_, k) => <View key={k} style={{ width: 10, height: 10, borderRadius: radius.round, backgroundColor: k <= tier ? t.accent : t.track }} />)}
     </View>
   );
 

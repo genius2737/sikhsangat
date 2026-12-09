@@ -3,7 +3,7 @@
 import React from 'react';
 import { Pressable, Text } from 'react-native';
 import { router } from 'expo-router';
-import { MIN_TOUCH, type, useTheme } from '@/ui';
+import { MIN_TOUCH, type, useTheme, radius } from '@/ui';
 import { Icon } from '@/art/Icon';
 import { HomeRow } from '@/home/HomeRow';
 import { useContent } from '@/content';
@@ -30,7 +30,7 @@ export default function ContinueListening() {
           onPress={() => (isCurrent ? toggle() : play(it))}
           accessibilityRole="button"
           accessibilityLabel={playingNow ? `Pause ${it.title}` : `Play ${it.title}`}
-          style={({ pressed }) => [{ width: MIN_TOUCH, height: MIN_TOUCH, borderRadius: 999, backgroundColor: t.primary, alignItems: 'center', justifyContent: 'center', marginLeft: 12 }, pressed && { opacity: 0.85 }]}
+          style={({ pressed }) => [{ width: MIN_TOUCH, height: MIN_TOUCH, borderRadius: radius.round, backgroundColor: t.primary, alignItems: 'center', justifyContent: 'center', marginLeft: 12 }, pressed && { opacity: 0.85 }]}
         >
           <Icon name={playingNow ? 'pause' : 'play'} size={22} color={t.onPrimary} />
         </Pressable>

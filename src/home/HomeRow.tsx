@@ -1,8 +1,8 @@
-// One line of Home's "today" list: a drawn icon, the words, and what sits at the end. Rows on the page between
-// hairlines (DESIGN.md), not a box each.
+// One block of Home's "today" list: a drawn icon, the words, and what sits at the end, in a raised paper card
+// (DESIGN.md, Shapes): 16 px corners, a thin line and a thicker bottom edge.
 import React from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
-import { useA11yPass, useTheme } from '@/ui';
+import { raised, useA11yPass, useTheme } from '@/ui';
 import { decorative } from '@/a11y';
 import { Icon, IconName } from '@/art/Icon';
 
@@ -13,7 +13,7 @@ export function HomeRow({ icon, onPress, accessibilityLabel, right, children }: 
   const a11y = useA11yPass();
   return (
     // `right` sits beside the pressable, not inside it: a button inside a button cannot be reached on the web.
-    <View style={[styles.row, { borderTopColor: t.line }]}>
+    <View style={[styles.row, raised(t)]}>
       <Pressable
         onPress={onPress}
         accessibilityRole="button"
@@ -30,7 +30,7 @@ export function HomeRow({ icon, onPress, accessibilityLabel, right, children }: 
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row', alignItems: 'center', borderTopWidth: StyleSheet.hairlineWidth },
-  press: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 16, minHeight: 72, paddingVertical: 12 },
+  row: { flexDirection: 'row', alignItems: 'center', overflow: 'hidden', marginBottom: 12 },
+  press: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 16, minHeight: 72, paddingVertical: 12, paddingHorizontal: 16 },
   icon: { width: 28, alignItems: 'center' },
 });

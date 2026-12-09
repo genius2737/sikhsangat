@@ -189,7 +189,7 @@ const panel = read('./Panel.tsx'), store = read('./store.ts'), index = read('../
 const bani = read('../../app/bani/[id].tsx'), sggs = read('../../app/sggs.tsx'), more = read('../../app/(tabs)/more.tsx'), content = read('../content.tsx'), layout = read('../../app/_layout.tsx');
 test('switched off by default and wired like the other features', () => {
   assert.match(content, /feat_vyakhya: 'off'/);
-  assert.match(more, /on\('vyakhya'\) \? <FeatureCard[^>]+href="\/vyakhya"/);
+  assert.match(more, /on\('vyakhya'\) \? <ArchTile[^>]+href="\/vyakhya"/);
   assert.match(layout, /name="vyakhya\/index"/);
   assert.match(panel, /if \(!on\('vyakhya'\)\) return null;/);
   for (const s of [index, topicScreen]) assert.match(s, /if \(!on\('vyakhya'\)\) return <Screen>/);

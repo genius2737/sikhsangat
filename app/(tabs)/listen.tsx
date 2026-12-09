@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { searchAny } from '@/keyboard/logic';
 import { router } from 'expo-router';
-import { ListGroup, ListItem, MIN_TOUCH, Pill, Screen, SectionTitle, type, useTheme } from '@/ui';
+import { ListGroup, ListItem, MIN_TOUCH, Pill, Screen, SectionTitle, type, useTheme, radius } from '@/ui';
 import { Icon } from '@/art/Icon';
 import { EmptyListen, EmptySearch } from '@/art';
 import { Credit, PlayMark, StateNote, Tabs } from '@/listen/page';
@@ -150,7 +150,7 @@ export default function Listen() {
         <>
           <SectionTitle title={tab === 'radio' ? (radioOn ? 'Stations from their broadcasters' : 'Stations on their own sites') : 'Kirtan on official sites'} />
           {linkFailed ? (
-            <Text accessibilityLiveRegion="polite" style={[type.body, { color: t.ink, backgroundColor: t.sand, borderRadius: 12, padding: 12, marginBottom: 12 }]}>{linkFailed}</Text>
+            <Text accessibilityLiveRegion="polite" style={[type.body, { color: t.ink, backgroundColor: t.sand, borderRadius: radius.card, padding: 12, marginBottom: 12 }]}>{linkFailed}</Text>
           ) : null}
           <ListGroup>{links.map(linkRow)}</ListGroup>
           <Credit>{radioOn ? 'Those marked Plays here play in this app, straight from the broadcaster. The others open the source’s own website or player.' : 'These open on the source’s own website or player.'} Each is provided by the source named under it. We are not affiliated with them.</Credit>

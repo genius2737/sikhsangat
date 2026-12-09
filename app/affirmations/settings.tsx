@@ -2,7 +2,7 @@
 import React, { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { Stack } from 'expo-router';
-import { Button, Card, MIN_TOUCH, Screen, SectionTitle, type, useTheme } from '@/ui';
+import { Button, Card, MIN_TOUCH, Screen, SectionTitle, type, useTheme, radius } from '@/ui';
 import { useContent } from '@/content';
 import { formatTime, setFeatureDaily, type Permission } from '@/notifications';
 import {
@@ -108,7 +108,7 @@ export default function AffirmationSettings() {
             const sel = prefs.scheme === id;
             return (
               <Pressable key={id} onPress={() => setPrefs({ scheme: id })} accessibilityRole="button" accessibilityState={{ selected: sel }} {...pressedState(sel)} accessibilityLabel={`${S.colours}: ${SCHEME_TEXT[id]}`}
-                style={{ minWidth: 88, minHeight: MIN_TOUCH + 12, borderRadius: 14, borderWidth: sel ? 3 : 1, borderColor: sel ? t.primary : t.line, backgroundColor: c.bg, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 12 }}>
+                style={{ minWidth: 88, minHeight: MIN_TOUCH + 12, borderRadius: radius.control, borderWidth: sel ? 3 : 1, borderColor: sel ? t.primary : t.line, backgroundColor: c.bg, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 12 }}>
                 <Text style={[type.label, { color: c.fg }]}>{SCHEME_TEXT[id]}</Text>
               </Pressable>
             );

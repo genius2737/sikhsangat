@@ -124,7 +124,7 @@ export function SearchBox({ value, onChange, placeholder, label }: { value: stri
   const t = useTheme();
   return (
     <View style={{ marginBottom: 12 }}>
-    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: t.sunk, borderColor: t.line, borderWidth: 1, borderRadius: radius.pill, paddingLeft: 16, minHeight: MIN_TOUCH + 4 }}>
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: t.sunk, borderColor: t.line, borderWidth: 1, borderRadius: radius.field, paddingLeft: 16, minHeight: MIN_TOUCH + 4 }}>
       <Icon name="search" size={18} color={t.sub} />
       <TextBox
         value={value}
