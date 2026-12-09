@@ -122,6 +122,7 @@ function routes({ dataDir, send, body, config, clientIp }) {
   let dummy = null;
   const dummyHash = async () => (dummy ??= await hash(crypto.randomBytes(16).toString('hex')));
   const on = () => config().feat_accounts === 'on';
+  const hooks = {}; // set by the server: points (backend/pointsapi.js) joins Download my data and Delete account
 
   function startSession(user) {
     const now = Date.now();
@@ -224,7 +225,8 @@ function routes({ dataDir, send, body, config, clientIp }) {
       if (req.method === 'GET' && what === 'export') {
         const { user } = who(req);
         return send(res, 200, { format: 'sangat-saathi-my-data', exportedAt: new Date().toISOString(), username: user.name, createdAt: new Date(user.createdAt).toISOString(),
-          lastSaved: user.syncedAt ? new Date(user.syncedAt).toISOString() : null, progress: loadProgress(user.id) },
+          lastSaved: user.syncedAt ? new Date(user.syncedAt).toISOString() : null, progress: loadProgress(user.id),
+          ...(hooks.exportData && hooks.exportData(user.id) ? { points: hooks.exportData(user.id) } : {}) },
         { 'Cache-Control': 'no-store', 'Content-Disposition': 'attachment; filename="sangat-saathi-my-data.json"' });
       }
       if (req.method === 'DELETE' && !what) {
@@ -233,6 +235,7 @@ function routes({ dataDir, send, body, config, clientIp }) {
         if (typeof b.password !== 'string' || b.password.length > PW_MAX) throw fieldError('password', M.wrongPw, 403);
         await checkSecret(req, user.key, b.password, 'password', M.wrongPw, 403);
         fs.rmSync(progressFile(user.id), { force: true });
+        if (hooks.onDelete) hooks.onDelete(user.id);
         delete db.users[user.id]; saveUsers(); endSessions(user.id);
         return reply(200, { ok: true });
       }
@@ -257,7 +260,7 @@ function routes({ dataDir, send, body, config, clientIp }) {
     };
   }
 
-  return { publicRoute, counts };
+  return { publicRoute, counts, who, hooks };
 }
 
 module.exports = { routes, cleanName, checkPassword, normCode, newCode, hash, verify, SESSION_MS, PW_MIN };

@@ -46,6 +46,7 @@ Every `feat_*` switch in the repo, with its default, the file that reads it, and
 | `feat_voice` | off | `backend/server.js`, `src/content.tsx` | Voice Tutor: lessons read aloud in Hindi. |
 | `feat_radio` | off | `app/(tabs)/listen.tsx`, `src/radio/logic.ts` | Radio stations (official https streams or the station's own site). |
 | `feat_vyakhya` | off | `backend/vyakhya.js`, `app/bani/[id].tsx` | Vyakhya: katha links by bani and Ang. |
+| `feat_points` | off | `backend/points.js`, `backend/pointsapi.js`, `src/points` | Points, streak and opt-in leaderboard, worked out on the server (docs/POINTS-FORMULA.md). Backend only until job 68 adds the screens. |
 | `feat_feedback` | off | `app/feedback.tsx`, `backend/feedback.js` | Send feedback to the reviewers. |
 | `feat_search` | off | `app/search.tsx`, `src/search/logic.ts` | One search for the whole app. |
 | `feat_sources` | off | `app/granths/index.tsx`, `backend/officiallinks.js` | Granths and Banis: every BaniDB source. |

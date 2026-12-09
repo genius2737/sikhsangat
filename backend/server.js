@@ -64,6 +64,7 @@ const ask = require('./ask');
 const dailyHukamnama = require('./dailyhukamnama');
 const news = require('./news');
 const officialLinks = require('./officiallinks');
+const pointsApiMod = require('./pointsapi');
 // The one media resolver (owner v5, part 1.2): every media address gets native-audio, native-video, official-embed or blocked.
 const media = require('./mediaresolve');
 const cannotPlay = require('./cannotplay');
@@ -407,6 +408,7 @@ const CONFIG_FIELDS = [
   { key: 'feat_familytree', label: 'Feature: Family tree (kept on the phone only)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_pothi', label: 'Feature: Kirtan Pothi (find a Shabad, read along with its kirtan)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_affirmations', label: 'Feature: Subliminal Affirmation (Chardi Kala affirmations)', type: 'select', options: ['on', 'off'] },
+  { key: 'feat_points', label: 'Feature: Points, streak and leaderboard (worked out on the server from paaths and malas done; opt-in nickname board; formula in Points settings)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_accounts', label: 'Feature: Save my progress online (optional accounts)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_voice', label: 'Feature: Voice Tutor (lessons read aloud in Hindi)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_amritvela', label: 'Feature: Amritvela Trust (their YouTube channel, in the official YouTube player)', type: 'select', options: ['on', 'off'] },
@@ -882,6 +884,10 @@ function karaokeGrades() {
 
 // Save my progress online (backend/accounts.js): optional accounts that carry learning progress to a new phone.
 const accountsApi = accounts.routes({ dataDir: DATA_DIR, send, body, config: loadConfig, clientIp });
+// Points, streak and leaderboard (backend/pointsapi.js, feat_points): worked out here from events, never from a number the app sends.
+const pointsApi = pointsApiMod.routes({ dataDir: DATA_DIR, send, body, config: loadConfig, who: accountsApi.who, clientIp });
+accountsApi.hooks.exportData = pointsApi.exportFor;
+accountsApi.hooks.onDelete = pointsApi.deleteFor;
 
 // TV app (backend/tvsync.js): Send to TV copies kept under a TV code for 30 days.
 // TV_WEB_DIR: a folder made by tv/scripts/copy-app.js (hashed JS and CSS, the backend address); else tv/app as it is.
@@ -986,6 +992,7 @@ const server = http.createServer(async (req, res) => {
     }
     if (req.method === 'GET' && parts[1] === 'pothi') return pothiApi.publicRoute(req, res, parts, url);
     if (parts[1] === 'account') return await accountsApi.publicRoute(req, res, parts);
+    if (parts[1] === 'points') return await pointsApi.publicRoute(req, res, parts, url);
     if (parts[1] === 'tv') return await tvApi.publicRoute(req, res, parts);
     if (parts[1] === 'feedback') return await feedbackApi.publicRoute(req, res, parts);
     if (parts[1] === 'listen') return await listenFailApi.publicRoute(req, res, parts);
@@ -1039,6 +1046,7 @@ const server = http.createServer(async (req, res) => {
       if (parts[2] === 'accounts' && req.method === 'GET') return send(res, 200, accountsApi.counts());
       if (parts[2] === 'tv-codes') return tvApi.adminRoute(req, res, parts);
       if (parts[2] === 'feedback') return await feedbackApi.adminRoute(req, res, parts, url);
+      if (parts[2] === 'points') return await pointsApi.adminRoute(req, res, parts, url);
       if (parts[2] === 'listen-failures') return await listenFailApi.adminRoute(req, res, parts);
       if (parts[2] === 'ask') return await askApi.adminRoute(req, res, parts);
       if (parts[2] === 'hukamnama') return await hukamApi.adminRoute(req, res, parts);
