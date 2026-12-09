@@ -4,12 +4,12 @@ import React, { useState } from 'react';
 import { Modal, ScrollView, Text, View } from 'react-native';
 import { TextBox } from '@/keyboard/Keyboard';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
-import { Button, fonts, type, useTheme } from '@/ui';
+import { Button, fonts, radius, type, useTheme } from '@/ui';
 import { useContent } from '@/content';
 import { useMiniPlayerSpace } from '@/listen/placement';
 import { FAV_ID, deleteList, listById, moveItem, removeFromList, renameList } from '@/pothi/logic';
 import { update, usePothi } from '@/pothi/storage';
-import { IconButton, Message, PothiOff, ShabadRow } from '@/pothi/components';
+import { COLUMN, IconButton, Message, PothiOff, ShabadRow } from '@/pothi/components';
 import { S } from '@/pothi/strings';
 
 export default function ListScreen() {
@@ -23,7 +23,7 @@ export default function ListScreen() {
   const [name, setName] = useState('');
   const [asking, setAsking] = useState(false);
   if (!on('pothi')) return <PothiOff />;
-  if (!list) return <><Stack.Screen options={{ title: S.myGutka }} /><Message text={S.listGone} /></>; // audit L7
+  if (!list) return <><Stack.Screen options={{ title: S.myGutka }} /><View style={[COLUMN, { padding: 20 }]}><Message art="empty" text={S.listGone} /></View></>; // audit L7
   const isFav = list.id === FAV_ID;
   const rename = () => { update((s) => renameList(s, list.id, name)); setEditing(false); };
   const remove = () => { setAsking(false); update((s) => deleteList(s, list.id)); router.back(); };
@@ -31,16 +31,16 @@ export default function ListScreen() {
   return (
     <>
       <Stack.Screen options={{ title: isFav ? S.favourites : list.name }} />
-      <ScrollView style={{ flex: 1, backgroundColor: t.bg }} keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: 20, paddingBottom: 48 + extra }}>
+      <ScrollView style={{ flex: 1, backgroundColor: t.bg }} keyboardShouldPersistTaps="handled" contentContainerStyle={[COLUMN, { padding: 20, paddingBottom: 48 + extra }]}>
         <Text style={[type.small, { color: t.sub }]}>{S.shabads(list.items.length)} · {S.savedOffline}</Text>
         {editing ? (
           <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center', marginTop: 12 }}>
             <TextBox value={name} onChangeText={setName} onSubmitEditing={rename} autoFocus maxLength={40} accessibilityLabel={S.rename}
-              style={{ flex: 1, minHeight: 48, borderRadius: 14, borderWidth: 1, borderColor: t.line, backgroundColor: t.card, paddingHorizontal: 14, color: t.ink, fontFamily: fonts.body, fontSize: 16 }} />
+              style={{ flex: 1, minWidth: 0, minHeight: 48, borderRadius: radius.chip, borderWidth: 1, borderColor: t.line, backgroundColor: t.card, paddingHorizontal: 14, color: t.ink, fontFamily: fonts.body, fontSize: 16 }} />
             <Button title={S.done} onPress={rename} />
           </View>
         ) : null}
-        {!list.items.length ? <Message text={S.emptyList} /> : null}
+        {!list.items.length ? <Message art="empty" text={S.emptyList} /> : null}
         {list.items.map((r, i) => (
           <ShabadRow
             key={r.id}
@@ -64,7 +64,7 @@ export default function ListScreen() {
       </ScrollView>
       <Modal visible={asking} transparent animationType="fade" onRequestClose={() => setAsking(false)}>
         <View style={{ flex: 1, backgroundColor: 'rgba(12,23,24,0.55)', justifyContent: 'center', padding: 20 }}>
-          <View accessibilityViewIsModal style={{ backgroundColor: t.card, borderRadius: 24, padding: 22, gap: 14 }}>
+          <View accessibilityViewIsModal style={{ backgroundColor: t.card, borderRadius: radius.sheet, padding: 24, gap: 14, width: '100%', maxWidth: 480, alignSelf: 'center' }}>
             <Text style={[type.body, { color: t.ink }]}>{S.deleteAsk(list.name)}</Text>
             <Button title={S.yesDelete} onPress={remove} />
             <Button title={S.cancel} tone="ghost" onPress={() => setAsking(false)} />

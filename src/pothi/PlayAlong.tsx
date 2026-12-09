@@ -4,7 +4,7 @@
 // the Shabad screen offers auto-scroll and tap-a-line instead.
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { Icon } from '@/art/Icon';
 import { MIN_TOUCH, type, type Palette } from '@/ui';
 import { API_URL, useContent } from '@/content';
 import { useListen } from '@/listen/PlayerProvider';
@@ -112,7 +112,7 @@ export function KirtanBar({ pa, t, onPlay }: { pa: PlayAlong; t: Palette; onPlay
           accessibilityLabel={failed ? `Try playing ${track.title} again` : on ? `Pause ${track.title}` : `Play ${track.title}`}
           style={({ pressed }) => ({ width: 48, height: 48, borderRadius: 999, alignItems: 'center', justifyContent: 'center', backgroundColor: t.accent, opacity: pressed ? 0.85 : 1 })}
         >
-          {busy ? <ActivityIndicator color={t.onAccent} /> : <Ionicons name={failed ? 'refresh' : on ? 'pause' : 'play'} size={24} color={t.onAccent} />}
+          {busy ? <ActivityIndicator color={t.onAccent} /> : <Icon name={failed ? 'refresh' : on ? 'pause' : 'play'} size={24} color={t.onAccent} />}
         </Pressable>
         <View style={{ flex: 1, marginTop: mine && duration > 0 ? -12 : 0 }}>
           {mine && duration > 0 ? (
