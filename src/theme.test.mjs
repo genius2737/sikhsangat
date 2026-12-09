@@ -1,7 +1,8 @@
 // The theme's promises: readable pairs in both modes, old accent defaults follow the design, and the dashboard's copy
 // of the palettes matches. Run: node src/theme.test.mjs
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
 import { runInNewContext } from 'node:vm';
 import { accentPalette, cleanAccent, contrast, dark, DEFAULT_ACCENT, light, type } from './theme.ts';
 
@@ -29,6 +30,27 @@ for (const [copy, app, isDark] of [[ctx.L, light, false], [ctx.D, dark, true]]) 
   }
 }
 console.log('ok  : the dashboard preview matches the app');
+
+// App settings once used a name that did not exist, so the page never drew.
+assert.ok(!/LEGACY_ACCENT\b/.test(html), 'App settings uses LEGACY_ACCENTS');
+
+// The dashboard's own CSS variables are the theme's colours, in light and in dark.
+const vars = (from) => Object.fromEntries([...html.slice(from, html.indexOf('}', from)).matchAll(/--([\w-]+):(#[0-9A-Fa-f]{6})/g)].map((m) => [m[1], m[2]]));
+const KEYS = { bg: 'bg', card: 'card', sunk: 'sunk', ink: 'ink', mute: 'sub', line: 'line', primary: 'primary', 'on-primary': 'onPrimary', navy: 'navy', 'on-navy': 'onNavy', 'on-navy-mute': 'onNavySub',
+  marigold: 'accent', 'marigold-soft': 'sand', 'marigold-ink': 'icon', 'on-marigold': 'onAccent', gold: 'gold', mint: 'mint', danger: 'danger', 'art-line': 'artLine', 'art-fill': 'artFill', 'art-fill2': 'artFill2', 'art-sky': 'artSky' };
+const lightVars = vars(html.indexOf(':root {'));
+for (const [from, p] of [[html.indexOf(':root {'), light], [html.indexOf(':root:not([data-theme="light"])'), dark], [html.indexOf(':root[data-theme="dark"]'), dark]]) {
+  const css = { ...lightVars, ...vars(from) };
+  for (const [name, key] of Object.entries(KEYS)) assert.equal(css[name], p[key], `dashboard --${name} is theme ${key}`);
+}
+console.log('ok  : the dashboard wears the theme colours');
+
+// The dashboard's icons and pictures are made from src/art (needs typescript, so it is skipped without node_modules).
+if (existsSync(new URL('../node_modules/typescript', import.meta.url))) {
+  const { build, OUT } = createRequire(import.meta.url)('../scripts/make-admin-art.cjs');
+  assert.equal(readFileSync(OUT, 'utf8').replace(/\r\n/g, '\n'), build(), 'run node scripts/make-admin-art.cjs');
+  console.log('ok  : backend/adminart.js matches src/art');
+}
 
 assert.ok(type.gurmukhi.lineHeight >= type.gurmukhi.fontSize * 1.9);
 console.log('ok  : Gurmukhi line height');

@@ -193,6 +193,17 @@ function runOtherTests() {
   r = await j('GET', '/api/content'); ok(r.j.config.accent === '#0066cc' && r.j.config.feat_hukamnama === cfg0.feat_hukamnama, 'new accent visible to app');
   await j('PUT', '/api/admin/config', cfg0, t);
 
+  // the dashboard's fonts come from this server, by name only
+  {
+    const f = await fetch(base + '/api/fonts/MuktaMahee_400Regular.ttf');
+    ok(f.status === 200 && f.headers.get('content-type') === 'font/ttf' && (await f.arrayBuffer()).byteLength > 10000, 'dashboard font served');
+    const bad = await Promise.all(['nope.ttf', 'LICENSE-mukta.txt', '..%2F..%2Fbackend%2Fserver.js'].map((n) => fetch(base + '/api/fonts/' + n)));
+    ok(bad.every((x) => x.status === 404), 'no other file is served as a font');
+    const page = await fetch(base + '/admin');
+    const html = await page.text();
+    ok(page.headers.get('content-security-policy').includes("font-src 'self';") && !html.includes('fonts.googleapis') && html.includes('self.AdminArt'), 'dashboard uses its own fonts and the app art, no outside font host');
+  }
+
   // accent colour: the admin preview's rules (a copy of accentPalette in src/theme.ts) keep text readable
   {
     const html = fs.readFileSync(path.join(__dirname, 'admin.html'), 'utf8');

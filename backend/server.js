@@ -806,12 +806,23 @@ function importAll(input) {
   return { ok: true, counts: Object.fromEntries(Object.entries(staged).map(([c, r]) => [c, r.length])), config: !!config, libraryCredits: credits ? Object.keys(credits.tracks).length : null };
 }
 
+// The app's own faces (assets/fonts, SIL OFL), for the dashboard. Only these names are ever read.
+const ADMIN_FONTS = new Set(['TiroGurmukhi_400Regular', 'MuktaMahee_400Regular', 'MuktaMahee_500Medium', 'MuktaMahee_600SemiBold', 'Mukta_400Regular'].map((n) => `${n}.ttf`));
+function sendFont(res, name) {
+  const file = path.join(__dirname, '..', 'assets', 'fonts', name);
+  if (!ADMIN_FONTS.has(name) || !fs.existsSync(file)) return send(res, 404, { error: 'Not found' });
+  res.writeHead(200, { 'Content-Type': 'font/ttf', 'Cache-Control': 'public, max-age=604800', 'X-Content-Type-Options': 'nosniff' });
+  res.end(fs.readFileSync(file));
+}
+
 // The dashboard's inline script runs under a per-request nonce; nothing else may execute.
 function sendAdmin(res) {
   const nonce = crypto.randomBytes(16).toString('base64');
   // Play / Preview (backend/adminplay.js) is inlined, so the dashboard and the server decide playability with one copy.
   // Preview and Feature check (backend/adminpreview.js) too: item previews, the harmonium sound, affirmation timing.
   const html = fs.readFileSync(path.join(__dirname, 'admin.html'), 'utf8')
+    // The app's icons and pictures (backend/adminart.js, made from src/art by scripts/make-admin-art.cjs).
+    .replace('/* adminart.js */', () => fs.readFileSync(path.join(__dirname, 'adminart.js'), 'utf8'))
     // The one media resolver (backend/mediaresolve.js; owner v5): window.MediaResolve, used by AdminPlay and the
     // Cannot play inside page.
     .replace('/* mediaresolve.js */', () => fs.readFileSync(path.join(__dirname, 'mediaresolve.js'), 'utf8'))
@@ -825,7 +836,7 @@ function sendAdmin(res) {
     .replace(/<script>/g, `<script nonce="${nonce}">`);
   res.writeHead(200, {
     'Content-Type': 'text/html; charset=utf-8',
-    'Content-Security-Policy': `default-src 'self'; script-src 'nonce-${nonce}'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' ${adminpreview.CONNECT_SRC.join(' ')}; ${media.CSP_MEDIA_SRC} http:; ${media.CSP_FRAME_SRC}; frame-ancestors 'none'; base-uri 'none'; form-action 'none'`,
+    'Content-Security-Policy': `default-src 'self'; script-src 'nonce-${nonce}'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self' ${adminpreview.CONNECT_SRC.join(' ')}; ${media.CSP_MEDIA_SRC} http:; ${media.CSP_FRAME_SRC}; frame-ancestors 'none'; base-uri 'none'; form-action 'none'`,
     'X-Frame-Options': 'DENY', 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer', 'Cache-Control': 'no-store',
   });
   res.end(html);
@@ -932,6 +943,7 @@ const server = http.createServer(async (req, res) => {
     const parts = url.pathname.split('/').filter(Boolean);
 
     if (parts[0] === 'admin' || url.pathname === '/') return sendAdmin(res);
+    if (req.method === 'GET' && parts[0] === 'api' && parts[1] === 'fonts' && parts.length === 3) return sendFont(res, parts[2]);
     // The TV app's page (backend/tvgate.js): the photosensitivity notice is a native form, decided on the server.
     if (parts[0] === 'tv' && tvPage.handle(req, res)) return;
     if (parts[0] !== 'api') return send(res, 404, { error: 'not found' });

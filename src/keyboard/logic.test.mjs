@@ -263,14 +263,14 @@ test('the switch: off by default everywhere, on the Feature check page', () => {
   assert.match(read('backend/adminpreview.js'), /flag: 'feat_keyboard', open: 'sakhis'/);
   assert.match(read('app/settings.tsx'), /on\('keyboard'\) \?/);
 });
-test('fonts with the letters: bundled Gurmukhi and Devanagari in the app, Noto in the dashboard', () => {
+test('fonts with the letters: bundled Gurmukhi and Devanagari in the app and the dashboard', () => {
   const ui = read('src/ui.tsx'), theme = read('src/theme.ts');
   assert.match(theme, /gurmukhi: 'TiroGurmukhi_400Regular'/);
   assert.match(theme, /devanagari: 'Mukta_400Regular'/);
   for (const f of ['TiroGurmukhi_400Regular', 'Mukta_400Regular']) assert.ok(ui.includes(`require('../assets/fonts/${f}.ttf')`), f);
   const admin = read('backend/admin.html');
-  assert.match(admin, /family=Noto\+Sans\+Gurmukhi[^"]*family=Noto\+Sans\+Devanagari/);
-  assert.match(admin, /--sans:[^;]*'Noto Sans Gurmukhi', 'Noto Sans Devanagari'/);
+  for (const f of ['MuktaMahee_400Regular', 'Mukta_400Regular']) assert.ok(admin.includes(`url('/api/fonts/${f}.ttf')`), f);
+  assert.match(admin, /--sans:'Mukta Mahee', 'Mukta',/);
 });
 test('without feat_keypads the language is remembered on the phone only, never on the web', () => {
   const prefs = read('src/keyboard/prefs.ts');

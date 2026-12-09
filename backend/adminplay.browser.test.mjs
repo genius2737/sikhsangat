@@ -50,7 +50,7 @@ function loadPlaywright() {
 }
 
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
-const PLAY = '▶ Play'; // the row button's label
+const PLAY = 'Play'; // the row button's label (its icon is drawn, not text)
 let fail = false, count = 0;
 const ok = (c, msg) => { count++; if (!c) { console.error('FAIL:', msg); fail = true; } else console.log('ok  :', msg); };
 
