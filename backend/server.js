@@ -472,7 +472,7 @@ const MVP_ON = ['feat_hukamnama', 'feat_nitnem', 'feat_simran', 'feat_sakhis', '
   // On since 2026-11-29: the owner reports Amritvela Trust's permission (docs/AMRITVELA.md). Official players only.
   'feat_amritvela'];
 const CONFIG_DEFAULT = Object.fromEntries(CONFIG_FIELDS.map((f) => [f.key,
-  f.default != null ? f.default : f.key === 'appName' ? 'Sangat Saathi' : f.key === 'tagline' ? 'Your companion on the path' : f.key === 'accent' ? '#F2B134' : f.key === 'maintenance' ? '' : MVP_ON.includes(f.key) ? 'on' : 'off']));
+  f.default != null ? f.default : f.key === 'appName' ? 'Sangat Saathi' : f.key === 'tagline' ? 'Your companion on the path' : f.key === 'accent' ? '#E3C06E' : f.key === 'maintenance' ? '' : MVP_ON.includes(f.key) ? 'on' : 'off']));
 function loadConfig() {
   const f = path.join(DATA_DIR, 'config.json');
   try { return { ...CONFIG_DEFAULT, ...JSON.parse(fs.readFileSync(f, 'utf8')) }; } catch { return { ...CONFIG_DEFAULT }; }
@@ -482,7 +482,7 @@ function cleanConfig(input) {
   for (const f of CONFIG_FIELDS) {
     const v = input[f.key] == null ? CONFIG_DEFAULT[f.key] : String(input[f.key]).trim().slice(0, 300);
     if (f.type === 'select' && !f.options.includes(v)) throw fieldError(f.key, `${f.label} has an invalid value`);
-    if (f.key === 'accent' && !/^#[0-9a-fA-F]{6}$/.test(v)) throw fieldError(f.key, 'Accent must look like #F2B134');
+    if (f.key === 'accent' && !/^#[0-9a-fA-F]{6}$/.test(v)) throw fieldError(f.key, 'Accent must look like #E3C06E');
     if (f.check) { const msg = f.check(v); if (msg) throw fieldError(f.key, `${f.label}: ${msg}`); }
     out[f.key] = v;
   }

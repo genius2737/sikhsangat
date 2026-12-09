@@ -1,0 +1,34 @@
+// The theme's promises: readable pairs in both modes, old accent defaults follow the design, and the dashboard's copy
+// of the palettes matches. Run: node src/theme.test.mjs
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { runInNewContext } from 'node:vm';
+import { accentPalette, cleanAccent, contrast, dark, DEFAULT_ACCENT, light, type } from './theme.ts';
+
+for (const [mode, p] of [['light', light], ['dark', dark]]) {
+  const text = [['ink', 'bg'], ['ink', 'card'], ['ink', 'reader'], ['ink', 'sunk'], ['ink', 'sand'], ['ink', 'mint'], ['sub', 'bg'], ['sub', 'card'],
+    ['sub', 'sunk'], ['sub', 'sand'], ['icon', 'bg'], ['icon', 'card'], ['onPrimary', 'primary'], ['onAccent', 'accent'], ['onNavy', 'navy'],
+    ['onNavySub', 'navy'], ['accent', 'navy'], ['danger', 'bg']];
+  for (const [fg, bg] of text) assert.ok(contrast(p[fg], p[bg]) >= 4.5, `${mode}: ${fg} on ${bg} is ${contrast(p[fg], p[bg]).toFixed(2)}`);
+  assert.ok(contrast(p.artLine, p.bg) >= 3, `${mode}: illustration line`);
+}
+console.log('ok  : text pairs reach 4.5:1 in light and dark');
+
+for (const old of ['#F2B134', '#b7791f', '', null]) assert.equal(cleanAccent(old), DEFAULT_ACCENT);
+assert.equal(accentPalette(light, false, '#F2B134'), light);
+console.log('ok  : earlier default accents follow the design');
+
+const html = readFileSync(new URL('../backend/admin.html', import.meta.url), 'utf8');
+const ctx = {};
+runInNewContext(html.slice(html.indexOf('const DEFAULT_ACCENT'), html.indexOf('async function showSettings')) + ';this.L=APP_LIGHT;this.D=APP_DARK;this.p=accentPalette;', ctx);
+for (const [copy, app, isDark] of [[ctx.L, light, false], [ctx.D, dark, true]]) {
+  for (const k of Object.keys(copy)) assert.equal(copy[k], app[k], `dashboard ${isDark ? 'dark' : 'light'} ${k}`);
+  for (const v of ['#8B0000', '#FFFF00', '#0066CC', '#2E7D32', '#808080']) {
+    const mine = accentPalette(app, isDark, v), theirs = ctx.p(copy, isDark, v);
+    for (const k of ['accent', 'onAccent', 'icon', 'sand']) assert.equal(theirs[k], mine[k], `${v} ${k}`);
+  }
+}
+console.log('ok  : the dashboard preview matches the app');
+
+assert.ok(type.gurmukhi.lineHeight >= type.gurmukhi.fontSize * 1.9);
+console.log('ok  : Gurmukhi line height');

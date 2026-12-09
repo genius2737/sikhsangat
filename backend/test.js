@@ -30,7 +30,7 @@ function runOtherTests() {
   // Wait for the server to answer (up to 15 s), not a fixed 1.2 s: a busy PC starts it later.
   for (const t0 = Date.now(); Date.now() - t0 < 15000;) { try { await fetch(base + '/api/content'); break; } catch { await new Promise((r) => setTimeout(r, 200)); } }
   let r = await j('GET', '/api/content'); ok(r.s === 200 && r.j.config.feat_listen === 'off' && r.j.config.feat_hukamnama === 'on', 'content served with MVP flags');
-  ok(r.j.config.accent === '#F2B134', 'default accent is the design marigold');
+  ok(r.j.config.accent === '#E3C06E', 'default accent is the design soft gold');
   const defOn = ['hukamnama', 'nitnem', 'simran', 'sakhis', 'sggs', 'gurus', 'gurdwaras', 'names'], defOff = ['listen', 'calendar', 'gurmukhi', 'library', 'games', 'familytree'];
   ok(defOn.every((f) => r.j.config['feat_' + f] === 'on') && defOff.every((f) => r.j.config['feat_' + f] === 'off'), 'default switches: sggs, gurus, gurdwaras, names on; listen, calendar, gurmukhi, library, games, familytree off');
   r = await j('POST', '/api/admin/sakhis', { title: 'x', body: 'y' }); ok(r.s === 401, 'admin write needs auth');
@@ -193,12 +193,12 @@ function runOtherTests() {
   r = await j('GET', '/api/content'); ok(r.j.config.accent === '#0066cc' && r.j.config.feat_hukamnama === cfg0.feat_hukamnama, 'new accent visible to app');
   await j('PUT', '/api/admin/config', cfg0, t);
 
-  // accent colour: the admin preview's rules (a copy of accentPalette in src/ui.tsx) keep text readable
+  // accent colour: the admin preview's rules (a copy of accentPalette in src/theme.ts) keep text readable
   {
     const html = fs.readFileSync(path.join(__dirname, 'admin.html'), 'utf8');
     const ctx = {}; require('vm').runInNewContext(html.slice(html.indexOf('const DEFAULT_ACCENT'), html.indexOf('async function showSettings')) + ';this.p=accentPalette;this.L=APP_LIGHT;this.D=APP_DARK;this.c=contrast;', ctx);
     const pal = (v, dark) => ctx.p(dark ? ctx.D : ctx.L, dark, v);
-    ok(['', 'red', '#FFF', null, '#B7791F', '#f2b134'].every((v) => pal(v, false) === ctx.L && pal(v, true) === ctx.D), 'empty, invalid or legacy accent uses the default palette');
+    ok(['', 'red', '#FFF', null, '#B7791F', '#f2b134', '#e3c06e'].every((v) => pal(v, false) === ctx.L && pal(v, true) === ctx.D), 'empty, invalid or legacy accent uses the default palette');
     ok(pal('#8B0000', false).accent === '#B45B5B' && pal('#8B0000', false).onAccent === '#FFFFFF' && pal('#FFFF00', false).accent === '#CCCC00', 'accent adjusted as the app does');
     const samples = ['#000000', '#FFFFFF', '#12303F', '#0C1718', '#F5EFE4', '#808080', '#8B0000', '#FFFF00', '#0066CC', '#2E7D32'];
     for (let i = 0; i < 300; i++) samples.push('#' + ((i * 2654435761) >>> 8 & 0xffffff).toString(16).padStart(6, '0'));

@@ -42,7 +42,7 @@ test('Gurmukhi text is only tagged, never rewritten', () => {
   assert.match(ui, /gurmukhiLang\(a11y\)/);
 });
 test('darker icon text token passes 4.5:1 on the light cards, only when on', () => {
-  for (const bg of ['#FFFFFF', '#F5EFE4', '#FBF7EE']) assert.ok(contrastRatio(ICON_TEXT_LIGHT, bg) >= 4.5, bg);
+  for (const bg of ['#FFFFFF', '#FFFDF8', '#FBF8F1', '#FDFAF3']) assert.ok(contrastRatio(ICON_TEXT_LIGHT, bg) >= 4.5, bg);
   assert.ok(contrastRatio('#C26A0A', '#FFFFFF') < 4.5);
   assert.equal(iconTextColor(true, '#C26A0A'), ICON_TEXT_LIGHT);
   assert.equal(iconTextColor(false, '#C26A0A'), '#C26A0A');
