@@ -95,7 +95,8 @@ export const moveGuestEvents = (username: string) => change((l) => moveTo(l, use
 export const keepGuestEvents = (username: string) => change((l) => keepHere(l, username)).then(sync);
 
 // ---------- recording (the Simran counter and the bani reader) ----------
-const done = (changed: boolean) => { if (changed) sync(); };
+// A send already under way may have passed the new event by, so another follows it.
+const done = (changed: boolean) => { if (changed) (running ?? Promise.resolve()).then(sync); };
 export async function simranCounted(day: string, count: number) {
   await change((l) => spend(l, 'mala', since(l, 'mala')));
   const before = state.local.events.length;
