@@ -5,9 +5,11 @@ import { TextBox } from '@/keyboard/Keyboard';
 import { LangHint } from '@/keyboard/LangSwitcher';
 import { useContent } from '@/content';
 import { asciiDigits, toGurmukhi } from '@/keyboard/logic';
-import { Ionicons } from '@expo/vector-icons';
+import { Icon } from '@/art/Icon';
+import { EmptySearch } from '@/art/objects';
+import { NO_OUTLINE, frame } from '@/focusRing';
 import { router } from 'expo-router';
-import { Button, Pill, fonts, type, useIconText, useTheme } from '@/ui';
+import { Button, GURMUKHI_LINE, Pill, fonts, radius, type, typo, useIconText, useTheme } from '@/ui';
 import type { ReaderAids, ReaderFollow, ReaderText } from '@/Reader';
 import { cleanQuery, MIN_QUERY } from '@/sggs/ang';
 import { search, setLang, setPace, toggleAid, useSources, type Aid } from './api';
@@ -114,6 +116,7 @@ export function SourceSearch() {
   const [src, setSrc] = useState<SearchSource>('all');
   const [status, setStatus] = useState<Status>({ kind: 'idle' });
   const [attempt, setAttempt] = useState(0);
+  const [focused, setFocused] = useState(false);
   const { on } = useContent();
   const q = cleanQuery(on('keypads') ? toGurmukhi(text) : text);
   const current = useRef('');
@@ -148,16 +151,17 @@ export function SourceSearch() {
             accessibilityLabel={s === 'all' ? L.all : lang === 'pa' ? SOURCES[s].pa : SOURCES[s].en} onPress={() => setSrc(s)} />
         ))}
       </ScrollView>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, borderWidth: 1, borderColor: t.line, backgroundColor: t.card, borderRadius: 999, paddingLeft: 14, minHeight: 48 }}>
-        <Ionicons name="search" size={18} color={t.icon} />
+      <View style={[{ flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: t.card, borderRadius: radius.pill, minHeight: 48 }, frame(t, focused)]}>
+        <Icon name="search" size={18} color={t.icon} />
         <TextBox
           value={text} onChangeText={setText} placeholder="ਸਨਕਪ / snkp" placeholderTextColor={t.sub}
           autoCapitalize="none" autoCorrect={false} returnKeyType="search" accessibilityLabel={L.search}
-          style={{ flex: 1, color: t.ink, fontFamily: fonts.gurmukhi, fontSize: 17, minHeight: 46, paddingVertical: 0 }}
+          onFocus={() => setFocused(true)} onBlur={() => setFocused(false)}
+          style={[{ flex: 1, color: t.ink, fontFamily: fonts.gurmukhi, fontSize: 17, minHeight: 44, paddingVertical: 0 }, NO_OUTLINE]}
         />
         {text ? (
           <Pressable onPress={() => setText('')} accessibilityRole="button" accessibilityLabel="Clear" style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}>
-            <Ionicons name="close-circle" size={20} color={t.sub} />
+            <Icon name="close-circle" size={20} color={t.sub} />
           </Pressable>
         ) : null}
       </View>
@@ -167,7 +171,12 @@ export function SourceSearch() {
         {status.kind === 'short' ? <Text style={[type.small, { color: t.sub }]}>{L.searchShort}</Text> : null}
         {status.kind === 'loading' ? <ActivityIndicator style={{ marginTop: 8 }} color={t.icon} accessibilityLabel={L.searching} /> : null}
         {status.kind === 'error' ? <Message text={L.problems[problemOf(status.e)]} onRetry={() => setAttempt((n) => n + 1)} retry={L.retry} /> : null}
-        {status.kind === 'done' && !status.hits.length ? <Text style={[type.body, { color: t.sub }]}>{src === 'A' ? L.keertanSearch : L.noHits}</Text> : null}
+        {status.kind === 'done' && !status.hits.length ? (
+          <View style={{ alignItems: 'center', gap: 12, paddingVertical: 12 }}>
+            <EmptySearch style={{ width: '100%', maxWidth: 160 }} />
+            <Text style={[typo('body', L.noHits), { color: t.sub, textAlign: 'center' }]}>{src === 'A' ? L.keertanSearch : L.noHits}</Text>
+          </View>
+        ) : null}
         {status.kind === 'done' && status.hits.length ? <Text style={[type.small, { color: t.sub, marginBottom: 6 }]}>{L.results(status.total)}</Text> : null}
       </View>
       {status.kind === 'done' ? status.hits.map((h, i) => {
@@ -182,7 +191,7 @@ export function SourceSearch() {
             accessibilityLabel={`${h.gurmukhi}. ${h.source ? SOURCES[h.source].en : ''} ${where}`}
             style={({ pressed }) => ({ minHeight: 56, paddingVertical: 10, borderTopWidth: i ? 1 : 0, borderTopColor: t.line, opacity: pressed ? 0.7 : 1 })}
           >
-            <Text style={{ color: t.ink, fontFamily: fonts.gurmukhi, fontSize: 18, lineHeight: 30 }}>{h.gurmukhi}</Text>
+            <Text style={{ color: t.ink, fontFamily: fonts.gurmukhi, fontSize: 19, lineHeight: GURMUKHI_LINE(19) }}>{h.gurmukhi}</Text>
             {h.english ? <Text numberOfLines={2} style={[type.small, { color: t.sub }]}>{h.english}</Text> : null}
             <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}>
               <SourceBadge src={h.source} lang={lang} />
@@ -218,7 +227,7 @@ export function PageField({ first, last, onGo }: { first: number; last: number; 
       <View style={{ flexDirection: 'row', gap: 8 }}>
         <TextBox value={v} onChangeText={setV} onSubmitEditing={go} keyboardType="number-pad" returnKeyType="go" placeholder={L.pagePlaceholder(first, last)} placeholderTextColor={t.sub}
           accessibilityLabel={L.pagePlaceholder(first, last)}
-          style={{ flex: 1, minHeight: 48, borderWidth: 1, borderColor: t.line, borderRadius: 999, paddingHorizontal: 16, color: t.ink, backgroundColor: t.card, fontFamily: fonts.body, fontSize: 16 }} />
+          style={{ flex: 1, minWidth: 0, minHeight: 48, borderWidth: 1, borderColor: t.line, borderRadius: radius.pill, paddingHorizontal: 16, color: t.ink, backgroundColor: t.card, fontFamily: fonts.body, fontSize: 16 }} />
         <Button title={L.goPage} onPress={go} />
       </View>
       {bad ? <Text style={[type.small, { color: it, marginTop: 6 }]} accessibilityLiveRegion="polite">{L.badPage(first, last)}</Text> : null}

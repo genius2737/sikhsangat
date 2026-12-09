@@ -2,7 +2,6 @@
 import React from 'react';
 import { ScrollView, Text } from 'react-native';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
-import { Ionicons } from '@expo/vector-icons';
 import { ListGroup, ListItem, type, useTheme } from '@/ui';
 import { useContent } from '@/content';
 import { getBaniList } from '@/sources/api';
@@ -17,10 +16,10 @@ export default function Banis() {
   const { data, err, retry } = useLoad(() => getBaniList(), []);
   const open = data?.folders.find((f) => f.id === folder) ?? null;
 
-  if (!on('sources')) return <ScrollView style={{ flex: 1, backgroundColor: t.bg }} contentContainerStyle={{ padding: 20 }}><Text style={[type.body, { color: t.ink }]}>{L.notOn}</Text></ScrollView>;
+  if (!on('sources')) return <ScrollView style={{ flex: 1, backgroundColor: t.bg }} contentContainerStyle={[{ width: '100%', maxWidth: 640, alignSelf: 'center' }, { padding: 20 }]}><Text style={[type.body, { color: t.ink }]}>{L.notOn}</Text></ScrollView>;
 
   return (
-    <ScrollView style={{ flex: 1, backgroundColor: t.bg }} contentContainerStyle={{ padding: 20, paddingBottom: 48 }}>
+    <ScrollView style={{ flex: 1, backgroundColor: t.bg }} contentContainerStyle={[{ width: '100%', maxWidth: 640, alignSelf: 'center' }, { padding: 20, paddingBottom: 48 }]}>
       <Stack.Screen options={{ title: open ? L.folders[open.id as FolderId] : L.banis }} />
       {!data ? <Loading err={err} retry={retry} /> : open ? (
         <ListGroup>
@@ -39,11 +38,9 @@ export default function Banis() {
             {data.folders.map((f) => (
               <ListItem
                 key={f.id}
-                icon="folder"
                 label={L.folders[f.id]}
                 detail={`${f.banis.length}${f.needsReview ? ` · ${L.needsReview}` : ''}`}
                 onPress={() => router.push({ pathname: '/granths/banis', params: { folder: f.id } })}
-                right={<Ionicons name="chevron-forward" size={20} color={t.sub} />}
               />
             ))}
           </ListGroup>

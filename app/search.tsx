@@ -6,9 +6,11 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Keyboard, Pressable, ScrollView, Text, View } from 'react-native';
 import { TextBox } from '@/keyboard/Keyboard';
 import { LangHint } from '@/keyboard/LangSwitcher';
-import { Ionicons } from '@expo/vector-icons';
+import { Icon, type IconName } from '@/art/Icon';
+import { EmptySearch } from '@/art/objects';
+import { NO_OUTLINE, frame } from '@/focusRing';
 import { router, Stack, useLocalSearchParams, type Href } from 'expo-router';
-import { Card, GText, ListGroup, Pill, Screen, SectionTitle, fonts, type, typo, useTheme, MIN_TOUCH } from '@/ui';
+import { GText, GURMUKHI_LINE, ListGroup, Pill, Screen, SectionTitle, fonts, radius, type, typo, useTheme, MIN_TOUCH } from '@/ui';
 import { useContent } from '@/content';
 import { BANIS, useLocalIndex, useOnlineSearch, useSearchHistory } from '@/search/hooks';
 import {
@@ -31,6 +33,7 @@ export default function SearchScreen() {
   const [source, setSource] = useState<SourceFilter>(isSource(params.source) ? params.source : 'all');
   const [local, setLocal] = useState<Hit[]>([]);
   const [open, setOpen] = useState<Record<string, boolean>>({});
+  const [focused, setFocused] = useState(false);
   const getIndex = useLocalIndex();
   const query = text.trim();
 
@@ -77,9 +80,9 @@ export default function SearchScreen() {
   return (
     <>
       <Stack.Screen options={{ title: tr(S.title, lang) }} />
-      <Screen>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, borderWidth: 1, borderColor: th.line, backgroundColor: th.card, borderRadius: 999, paddingLeft: 16, minHeight: 52 }}>
-          <Ionicons name="search" size={20} color={th.icon} />
+      <Screen style={{ width: '100%', maxWidth: 640, alignSelf: 'center' }}>
+        <View style={[{ flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: th.card, borderRadius: radius.pill, minHeight: 52 }, frame(th, focused)]}>
+          <Icon name="search" size={20} color={th.icon} />
           <TextBox
             value={text}
             onChangeText={setText}
@@ -92,11 +95,13 @@ export default function SearchScreen() {
             returnKeyType="go"
             accessibilityLabel={tr(S.inputLabel, lang)}
             accessibilityHint={jump ? `${tr(S.jump, lang)}: ${titleOf(jump.item, lang)}` : undefined}
-            style={{ flex: 1, color: th.ink, fontFamily: fonts.body, fontSize: 17, minHeight: 50, paddingVertical: 0 }}
+            onFocus={() => setFocused(true)}
+            onBlur={() => setFocused(false)}
+            style={[{ flex: 1, color: th.ink, fontFamily: fonts.body, fontSize: 17, minHeight: 48, paddingVertical: 0 }, NO_OUTLINE]}
           />
           {text ? (
             <Pressable onPress={() => setText('')} accessibilityRole="button" accessibilityLabel={tr(S.clear, lang)} style={{ width: MIN_TOUCH, height: MIN_TOUCH, alignItems: 'center', justifyContent: 'center' }}>
-              <Ionicons name="close-circle" size={22} color={th.sub} />
+              <Icon name="close-circle" size={22} color={th.sub} />
             </Pressable>
           ) : null}
         </View>
@@ -144,22 +149,27 @@ export default function SearchScreen() {
         {!query && source === 'all' ? (
           <>
             {cont ? (
-              <Card onPress={() => reopen(cont)} accessibilityLabel={`${tr(S.continue, lang)}: ${openedTitle(cont, lang)}`} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 8 }}>
-                <Ionicons name="play-circle" size={30} color={th.icon} />
+              <Pressable onPress={() => reopen(cont)} accessibilityRole="button" accessibilityLabel={`${tr(S.continue, lang)}: ${openedTitle(cont, lang)}`}
+                style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 12, minHeight: 72, paddingHorizontal: 20, paddingVertical: 12, borderRadius: radius.card, backgroundColor: th.sand, opacity: pressed ? 0.8 : 1 })}>
                 <View style={{ flex: 1 }}>
-                  <Text style={[typo('label', tr(S.continue, lang)), { color: th.sub }]}>{tr(S.continue, lang)}</Text>
+                  <Text style={[typo('small', tr(S.continue, lang)), { color: th.ink }]}>{tr(S.continue, lang)}</Text>
                   <Text style={[typo('heading', openedTitle(cont, lang)), { color: th.ink }]}>{openedTitle(cont, lang)}</Text>
                 </View>
-                <Ionicons name="chevron-forward" size={18} color={th.sub} />
-              </Card>
+                <Icon name="arrow-forward" size={22} color={th.ink} />
+              </Pressable>
             ) : null}
-            {!h.history.recent.length && !h.history.opened.length ? <Text style={[typo('body', tr(S.hint, lang)), { color: th.sub, marginTop: 8 }]}>{tr(S.hint, lang)}</Text> : null}
+            {!h.history.recent.length && !h.history.opened.length ? (
+              <View style={{ alignItems: 'center', gap: 12, marginTop: 24 }}>
+                <EmptySearch style={{ width: '100%', maxWidth: 180 }} />
+                <Text style={[typo('body', tr(S.hint, lang)), { color: th.sub, textAlign: 'center' }]}>{tr(S.hint, lang)}</Text>
+              </View>
+            ) : null}
             {h.history.recent.length ? (
               <>
                 <SectionTitle title={tr(S.recent, lang)} />
                 <ListGroup>
                   {h.history.recent.map((r) => (
-                    <HistoryRow key={'r:' + r} icon="time-outline" label={r} lang={lang} onPress={() => setText(r)} onRemove={() => h.removeRecent(r)} />
+                    <HistoryRow key={'r:' + r} label={r} lang={lang} onPress={() => setText(r)} onRemove={() => h.removeRecent(r)} />
                   ))}
                 </ListGroup>
               </>
@@ -169,7 +179,7 @@ export default function SearchScreen() {
                 <SectionTitle title={tr(S.opened, lang)} />
                 <ListGroup>
                   {h.history.opened.map((o) => (
-                    <HistoryRow key={'o:' + o.key} icon="arrow-forward-circle-outline" label={openedTitle(o, lang)} detail={tr(GROUP[o.kind], lang)} lang={lang} onPress={() => reopen(o)} onRemove={() => h.removeOpened(o.key)} />
+                    <HistoryRow key={'o:' + o.key} label={openedTitle(o, lang)} detail={tr(GROUP[o.kind], lang)} lang={lang} onPress={() => reopen(o)} onRemove={() => h.removeOpened(o.key)} />
                   ))}
                 </ListGroup>
               </>
@@ -178,7 +188,7 @@ export default function SearchScreen() {
               <View style={{ alignItems: 'flex-start', marginTop: 4 }}><Pill label={tr(S.clearAll, lang)} icon="trash-outline" onPress={h.clear} /></View>
             ) : <Text style={[typo('small', tr(S.noHistory, lang)), { color: th.sub, marginTop: 8 }]}>{tr(S.noHistory, lang)}</Text>}
             <View style={{ flexDirection: 'row', gap: 8, marginTop: 20, alignItems: 'flex-start' }}>
-              <Ionicons name="lock-closed-outline" size={16} color={th.sub} style={{ marginTop: 2 }} />
+              <View style={{ marginTop: 2 }}><Icon name="lock-closed-outline" size={16} color={th.sub} /></View>
               <Text style={[typo('small', tr(S.privacy, lang)), { color: th.sub, flex: 1 }]}>{tr(S.privacy, lang)}</Text>
             </View>
           </>
@@ -219,12 +229,12 @@ function ResultRow({ it, lang, jump, onOpen }: { it: Item; lang: Lang; jump?: bo
     <>
       <View style={{ flex: 1 }}>
         <Text style={[typo('label', title), { color: th.ink, fontSize: 16 }]} numberOfLines={2}>{title}</Text>
-        {gurmukhi ? <GText size={16} muted style={{ lineHeight: 26 }}>{gurmukhi}</GText> : null}
+        {gurmukhi ? <GText size={17} muted>{gurmukhi}</GText> : null}
         {src ? <Text style={[typo('small', src), { color: th.icon }]}>{src}</Text> : null}
         {detail ? <Text style={[typo('small', detail), { color: th.sub }]} numberOfLines={2}>{detail}</Text> : null}
         {jump ? <Text style={[typo('small', tr(S.jump, lang)), { color: th.ink, marginTop: 2 }]}>{`↵ ${tr(S.jump, lang)}`}</Text> : null}
       </View>
-      {it.target ? <Ionicons name="chevron-forward" size={18} color={th.sub} /> : null}
+      {it.target ? <Icon name="chevron-forward" size={18} color={th.sub} /> : null}
     </>
   );
   const style = { flexDirection: 'row' as const, alignItems: 'center' as const, gap: 12, minHeight: 56, paddingHorizontal: 16, paddingVertical: 10, backgroundColor: jump ? th.sand : undefined };
@@ -236,19 +246,18 @@ function ResultRow({ it, lang, jump, onOpen }: { it: Item; lang: Lang; jump?: bo
   );
 }
 
-function HistoryRow({ icon, label, detail, lang, onPress, onRemove }: { icon: React.ComponentProps<typeof Ionicons>['name']; label: string; detail?: string; lang: Lang; onPress: () => void; onRemove: () => void }) {
+function HistoryRow({ label, detail, lang, onPress, onRemove }: { label: string; detail?: string; lang: Lang; onPress: () => void; onRemove: () => void }) {
   const th = useTheme();
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', minHeight: 56 }}>
       <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={detail ? `${label}, ${detail}` : label} style={({ pressed }) => ({ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 12, paddingLeft: 16, paddingVertical: 10, minHeight: 56, opacity: pressed ? 0.7 : 1 })}>
-        <Ionicons name={icon} size={20} color={th.icon} />
         <View style={{ flex: 1 }}>
           <Text style={[typo('label', label), { color: th.ink, fontSize: 16 }]} numberOfLines={1}>{label}</Text>
           {detail ? <Text style={[typo('small', detail), { color: th.sub }]}>{detail}</Text> : null}
         </View>
       </Pressable>
       <Pressable onPress={onRemove} accessibilityRole="button" accessibilityLabel={`${tr(S.removeFrom, lang)} ${label}`} style={{ width: 52, height: 52, alignItems: 'center', justifyContent: 'center' }}>
-        <Ionicons name="close" size={20} color={th.sub} />
+        <Icon name="close" size={20} color={th.sub} />
       </Pressable>
     </View>
   );
