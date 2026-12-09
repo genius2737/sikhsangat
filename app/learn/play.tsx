@@ -1,7 +1,9 @@
 import React, { useCallback, useMemo, useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
-import { Card, P, radius, type } from '@/ui';
+import { radius, type } from '@/ui';
+import { LearnPhatti } from '@/art';
+import { StateNote } from '@/listen/page';
 import { useMiniPlayerSpace } from '@/listen/placement';
 import { useCourse, useCourseData, useCourseExperience, useExperience, useLearn, useLearnData, useLook, useScreenReader, useSpeech, useToday } from '@/learn/hooks';
 import { Round, Solved } from '@/learn/games';
@@ -132,7 +134,7 @@ function Play() {
     <ScrollView scrollEnabled={scroll} style={{ flex: 1, backgroundColor: t.bg }} contentContainerStyle={{ padding: 20, paddingBottom: 48 + extra }} keyboardShouldPersistTaps="handled">
       <Stack.Screen options={{ title }} />
       {!ready ? null : locked ? (
-        <Card><P>{inCourse ? `This step is not open yet. Pass the quick check in step ${step} first.` : `This level is not open yet. Reach 80% in Level ${level - 1} first, or take the placement check.`}</P></Card>
+        <StateNote art={LearnPhatti} body={inCourse ? `This step is not open yet. Pass the quick check in step ${step} first.` : `This level is not open yet. Reach 80% in Level ${level - 1} first, or take the placement check.`} />
       ) : (
         <>
           <View

@@ -1,7 +1,8 @@
 import React, { useMemo, useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
 import { router, Stack } from 'expo-router';
-import { Button, Card, fonts, P, type } from '@/ui';
+import { Button, fonts, P, type } from '@/ui';
+import { LearnPhatti } from '@/art';
 import { useMiniPlayerSpace } from '@/listen/placement';
 import { useExperience, useLearn, useLearnData, useLook, useScreenReader, useSpeech } from '@/learn/hooks';
 import { Round, RoundResult } from '@/learn/games';
@@ -31,18 +32,19 @@ function Placement() {
     <ScrollView style={{ flex: 1, backgroundColor: look.t.bg }} contentContainerStyle={{ padding: 20, paddingBottom: 48 + extra }}>
       <Stack.Screen options={{ title: 'Find your level' }} />
       {step === 'intro' ? (
-        <Card>
+        <View>
+          <LearnPhatti style={{ maxWidth: 220, alignSelf: 'center', marginBottom: 16 }} />
           <Text accessibilityRole="header" style={[type.title, { color: look.ink, fontSize: 22 * s, lineHeight: 30 * s }]}>A short check</Text>
           <P style={{ fontSize: 15 * s, lineHeight: 22 * s, marginVertical: 8 }}>About 12 questions, from sounds up to sentences. There is no timer and nothing is lost: it only opens levels, and every earlier level stays open.</P>
           <View style={{ gap: 10 }}>
             <Button title="Start the check" onPress={() => setStep('quiz')} />
             <Button title="Not now" tone="ghost" onPress={() => router.back()} />
           </View>
-        </Card>
+        </View>
       ) : step === 'quiz' ? (
         <Round questions={questions} x={x} speech={speech} passages={data.passages} words={data.words} onFinish={finish} onExit={() => router.back()} stopwatch={false} screenReader={screenReader} onTouching={() => {}} />
       ) : (
-        <Card style={{ alignItems: 'center', paddingVertical: 24 }}>
+        <View style={{ alignItems: 'center', paddingVertical: 24 }}>
           <P muted>Suggested start</P>
           <Text style={{ fontFamily: fonts.serifBold, color: look.ink, fontSize: 40 * s, lineHeight: 52 * s }}>Level {result}</Text>
           <P style={{ fontSize: 16 * s, textAlign: 'center' }}>{LEVELS[result - 1].title}: {LEVELS[result - 1].about}</P>
@@ -51,7 +53,7 @@ function Placement() {
             <Button title={`Start at Level ${result}`} onPress={() => { place(result); router.replace(`/learn/level?n=${result}`); }} />
             <Button title="Start at Level 1 instead" tone="ghost" onPress={() => { place(1); router.replace('/learn/level?n=1'); }} />
           </View>
-        </Card>
+        </View>
       )}
     </ScrollView>
   );
