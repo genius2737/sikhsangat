@@ -3,7 +3,9 @@
 import React, { useEffect, useState } from 'react';
 import { ActivityIndicator, View } from 'react-native';
 import { Stack, useLocalSearchParams } from 'expo-router';
-import { Button, Card, P, Screen, useTheme } from '@/ui';
+import { Button, Screen, useTheme } from '@/ui';
+import { EmptySearch } from '@/art';
+import { StateNote } from '@/listen/page';
 import { API_URL, useContent } from '@/content';
 import { TEXT as T, parseNews, type Item } from '@/news/logic';
 import { StoryCard } from '@/news/StoryCard';
@@ -27,7 +29,7 @@ export default function NewsItem() {
     <Screen>
       <Stack.Screen options={{ title: T.title }} />
       {item === 'loading' ? <View style={{ padding: 24 }}><ActivityIndicator color={t.icon} /></View>
-        : !item ? <Card><P>{T.ownGone}</P></Card>
+        : !item ? <StateNote art={EmptySearch} body={T.ownGone} />
         : (
           <View style={{ gap: 12 }}>
             <StoryCard title={item.title} text={item.text} paper={item.sourceName} published={item.published} />

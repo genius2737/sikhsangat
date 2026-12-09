@@ -1,8 +1,10 @@
 import React, { useMemo, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
-import { TextBox } from '@/keyboard/Keyboard';
-import { Button, Card, IconChip, ListGroup, MIN_TOUCH, P, Pill, SectionTitle, type, useTheme } from '@/ui';
+import { Button, ListGroup, P, radius, SectionTitle, type, typo, useTheme } from '@/ui';
+import { Icon } from '@/art/Icon';
+import { EmptySearch } from '@/art';
+import { Credit, PlayMark, StateNote, Tabs } from '@/listen/page';
+import { SearchBox } from '@/library/components';
 import { useListen } from '@/listen/PlayerProvider';
 import { useOfficialLinks } from './hooks';
 import { useContent } from '@/content';
@@ -34,7 +36,7 @@ export function OfficialLinks({ list, heading, intro, sectionTop }: { list: List
   const { content } = useContent();
   const gatkaOn = list === 'videos_links' && ['on', 'review'].includes(String(content.config.feat_gatka_turban || ''));
   const gatkaEmpty = gatkaOn && !REVIEW_SECTIONS.some((s) => (counts[s] || 0) > 0);
-  if (!rows.length) return gatkaEmpty ? <Card style={{ marginTop: 12 }}><P muted>{TEXT.reviewEmpty}</P></Card> : null;
+  if (!rows.length) return gatkaEmpty ? <StateNote body={TEXT.reviewEmpty} /> : null;
 
   const tap = async (r: LinkRow) => {
     setFailed('');
@@ -49,19 +51,18 @@ export function OfficialLinks({ list, heading, intro, sectionTop }: { list: List
   const linkRow = (r: LinkRow) => {
     const plays = tapAction(r) === 'play';
     const playing = plays && !!current && current.key === toPlayerItem(r).key;
-    const detail = detailOf(r);
+    const detail = detailOf({ ...r, group: '' }); // the group is already the heading above the row
     return (
       <Pressable key={r.id} onPress={() => tap(r)} accessibilityRole={plays ? 'button' : 'link'}
         accessibilityLabel={`${r.title}${detail ? `. ${detail}` : ''}. ${buttonText(r)}`}
-        style={({ pressed }) => ({ minHeight: 56, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: th.line, backgroundColor: pressed ? th.bg : 'transparent' })}>
+        style={({ pressed }) => ({ minHeight: 56, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 6, paddingVertical: 12, backgroundColor: pressed ? th.sand : 'transparent' })}>
         <View style={{ flex: 1 }}>
-          <Text style={[type.label, { color: th.ink, fontSize: 16 }]}>{r.title}</Text>
-          {detail ? <Text style={[type.small, { color: th.sub }]}>{detail}</Text> : null}
+          <Text style={[typo('label', r.title), { color: th.ink, fontSize: 16 }]}>{r.title}</Text>
+          {/* What a tap does, in words, after the details (the same words as the Listen tab and Radio). */}
+          <Text style={[type.small, { color: th.sub }]}>{[detail, buttonText(r)].filter(Boolean).join(' · ')}</Text>
         </View>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, minHeight: MIN_TOUCH }}>
-          <Text style={[type.small, { color: th.sub }]}>{buttonText(r)}</Text>
-          <Ionicons name={plays ? (playing ? 'pause-circle' : 'play-circle') : tapAction(r) === 'embed' ? 'play-circle-outline' : 'document-text-outline'} size={18} color={th.sub} />
-        </View>
+        {plays ? <PlayMark playing={playing} current={playing} />
+          : <Icon name={tapAction(r) === 'embed' ? 'play-circle-outline' : 'document-text-outline'} size={20} color={th.icon} />}
       </Pressable>
     );
   };
@@ -69,36 +70,21 @@ export function OfficialLinks({ list, heading, intro, sectionTop }: { list: List
   return (
     <View style={{ marginTop: 16 }}>
       {heading ? <SectionTitle title={heading} /> : null}
-      {intro ? (
-        <Card>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-            <IconChip icon="document-text-outline" />
-            <P style={{ flex: 1 }}>{intro}</P>
-          </View>
-        </Card>
-      ) : null}
+      {intro ? <P muted>{intro}</P> : null}
       {sections.length > 1 && !q.trim() ? (
-        <View accessibilityRole="tablist" style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 12 }}>
-          {sections.map((s) => <Pill key={s} label={sectionLabel(s, counts[s] || 0)} active={active === s} onPress={() => setSection(s)} accessibilityLabel={`${s} section, ${counts[s] || 0}`} />)}
-        </View>
+        <Tabs role="button" items={sections.map((x) => ({ key: x, label: sectionLabel(x, counts[x] || 0), a11y: `${x} section, ${counts[x] || 0}` }))} value={active} onChange={setSection} style={{ marginBottom: 4 }} />
       ) : null}
       {!q.trim() && active && sectionTop && sectionTop[active] ? <View style={{ marginTop: 12 }}>{sectionTop[active]}</View> : null}
-      {rows.length > 12 ? (
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 12, minHeight: MIN_TOUCH, borderRadius: 14, borderWidth: 1, borderColor: th.line, backgroundColor: th.card, paddingHorizontal: 12 }}>
-          <Ionicons name="search" size={18} color={th.sub} />
-          <TextBox value={q} onChangeText={setQ} placeholder={TEXT.search} placeholderTextColor={th.sub} accessibilityLabel={TEXT.search} returnKeyType="search"
-            style={{ flex: 1, minHeight: MIN_TOUCH, color: th.ink, fontSize: 16 }} />
-        </View>
-      ) : null}
-      {failed ? <Card tone="sand" style={{ marginTop: 12 }}><Text accessibilityLiveRegion="polite" selectable style={[type.body, { color: th.ink }]}>{failed}</Text></Card> : null}
-      {!groups.length ? <Card style={{ marginTop: 12 }}><P muted>{TEXT.none}</P></Card> : null}
-      {gatkaEmpty && !q.trim() ? <Card style={{ marginTop: 12 }}><P muted>{TEXT.reviewEmpty}</P></Card> : null}
+      {rows.length > 12 ? <View style={{ marginTop: 14 }}><SearchBox value={q} onChange={setQ} placeholder={TEXT.search} /></View> : null}
+      {failed ? <View style={{ marginTop: 12, backgroundColor: th.sand, borderRadius: radius.chip, padding: 14 }}><Text accessibilityLiveRegion="polite" selectable style={[type.body, { color: th.ink }]}>{failed}</Text></View> : null}
+      {!groups.length ? <StateNote art={EmptySearch} body={TEXT.none} /> : null}
+      {gatkaEmpty && !q.trim() ? <StateNote body={TEXT.reviewEmpty} /> : null}
       {groups.map((g) => {
         const all = !!open[g.name] || !!q.trim();
         const shown = all ? g.rows : g.rows.slice(0, FIRST_ROWS);
         return (
-          <View key={g.name} style={{ marginTop: 12 }}>
-            <Text accessibilityRole="header" style={[type.overline, { color: th.sub, marginBottom: 6 }]}>{`${g.name} · ${g.rows.length}`}</Text>
+          <View key={g.name} style={{ marginTop: 20 }}>
+            <Text accessibilityRole="header" style={[typo('heading', g.name), { color: th.ink, fontSize: 18, marginBottom: 6 }]}>{`${g.name} · ${g.rows.length}`}</Text>
             <ListGroup>{shown.map(linkRow)}</ListGroup>
             {g.rows.length > FIRST_ROWS && !q.trim() ? (
               <Button title={all ? TEXT.showLess : `${TEXT.showAll} (${g.rows.length})`} tone="ghost" onPress={() => setOpen({ ...open, [g.name]: !all })} style={{ marginTop: 6 }} />
@@ -106,7 +92,7 @@ export function OfficialLinks({ list, heading, intro, sectionTop }: { list: List
           </View>
         );
       })}
-      <Card tone="mint" style={{ marginTop: 12 }}><P muted>{creditLine(rows)}</P></Card>
+      <Credit>{creditLine(rows)}</Credit>
     </View>
   );
 }
