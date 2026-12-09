@@ -1,8 +1,9 @@
 import React, { useMemo, useState } from 'react';
 import { Text, View } from 'react-native';
 import { router, Stack } from 'expo-router';
-import { Ionicons } from '@expo/vector-icons';
-import { Button, Card, fonts, GText, P, ProgressBar, radius, Screen, SectionTitle, type, useTheme } from '@/ui';
+import { Button, fonts, GText, GURMUKHI_LINE, P, ProgressBar, radius, Screen, type, useTheme } from '@/ui';
+import { Icon } from '@/art/Icon';
+import { LHeading } from '@/learn/components';
 import { useExperience, useLearn, useLearnData, useLook } from '@/learn/hooks';
 import { gamePool, GAMES, itemLabel, trackLabel } from '@/learn/logic';
 import { itemScore, masteredIn, START_OPEN, TIERS, TOP, trackScore } from '@/learn/adapt';
@@ -39,14 +40,12 @@ function Progress() {
   return (
     <Screen>
       <Stack.Screen options={{ title: 'My progress' }} />
-      <Card tone="navy" style={{ padding: 18 }}>
-        {/* NEEDS REVIEW BY A PUNJABI SPEAKER: the Gurmukhi title below. */}
-        <GText size={22 * s} style={{ color: t.onNavy }}>ਮੇਰੀ ਤਰੱਕੀ</GText>
-        <Text style={[type.body, { color: t.onNavy, fontSize: 15 * s, lineHeight: 22 * s, marginTop: 6 }]}>
-          Every game changes by itself as you play. Do well and it gets harder: quicker bubbles, more to choose from, look-alikes, then no help.
-          Find it hard and it gets easier again. New letters and words only come in when you say Yes.
-        </Text>
-      </Card>
+      {/* NEEDS REVIEW BY A PUNJABI SPEAKER: the Gurmukhi title below. */}
+      <GText size={26 * s}>ਮੇਰੀ ਤਰੱਕੀ</GText>
+      <Text style={[type.body, { color: t.ink, fontSize: 16 * s, lineHeight: 25 * s, marginTop: 6, marginBottom: 12 }]}>
+        Every game changes by itself as you play. Do well and it gets harder: quicker bubbles, more to choose from, look-alikes, then no help.
+        Find it hard and it gets easier again. New letters and words only come in when you say Yes.
+      </Text>
 
       {games.map(({ g, pool, id }) => {
         const tr = state.tracks[id];
@@ -55,12 +54,12 @@ function Progress() {
         const keys = pool.keys.slice(0, open);
         const done = masteredIn(state, keys);
         return (
-          <View key={id} style={{ backgroundColor: t.card, borderRadius: radius.card, borderWidth: look.border, borderColor: look.line, padding: 14, marginTop: 12, gap: 8 }}>
+          <View key={id} style={{ borderTopWidth: look.border, borderTopColor: look.line, paddingTop: 16, paddingBottom: 12, gap: 8 }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-              <Text accessibilityRole="header" style={[type.heading, { color: t.ink, flex: 1, fontSize: 17 * s }]}>{g.title}</Text>
+              <Text accessibilityRole="header" style={[type.heading, { color: t.ink, flex: 1, fontSize: 20 * s, lineHeight: 28 * s }]}>{g.title}</Text>
               {dots(tier)}
             </View>
-            <Text style={[type.small, { color: look.sub, fontSize: 13 * s, lineHeight: 18 * s }]}>
+            <Text style={[type.small, { color: look.sub, fontSize: 14 * s, lineHeight: 20 * s }]}>
               {tr ? `${TIERS[tier].name}: ${TIERS[tier].about}.` : 'Not played yet.'} {open} of {pool.keys.length} {pool.label} open, {done} mastered.
               {tr?.best === TOP ? ' You have reached the top level here.' : ''}
               {tr?.choice === 'stay' ? ' You chose to keep practising here; you will be asked again later.' : ''}
@@ -75,21 +74,21 @@ function Progress() {
                   return (
                     <View key={k} accessible accessibilityLabel={`${label}: ${rec?.m ? 'mastered' : `${Math.round(sc * 100)} percent`}`}
                       style={{ minWidth: 64, paddingHorizontal: 10, paddingVertical: 6, borderRadius: radius.chip, backgroundColor: rec?.m ? t.mint : t.sand, alignItems: 'center', gap: 4 }}>
-                      <Text style={{ fontFamily: fonts.gurmukhiBold, color: t.ink, fontSize: 20 * Math.min(s, 1.3), lineHeight: 32 * Math.min(s, 1.3) }}>{label}</Text>
-                      {rec?.m ? <Ionicons name="checkmark-circle" size={16} color={t.ink} /> : <View style={{ alignSelf: 'stretch' }}><ProgressBar value={sc} /></View>}
+                      <Text style={{ fontFamily: fonts.gurmukhiBold, color: t.ink, fontSize: 20 * Math.min(s, 1.3), lineHeight: GURMUKHI_LINE(20 * Math.min(s, 1.3)) }}>{label}</Text>
+                      {rec?.m ? <Icon name="checkmark-circle" size={16} color={t.ink} /> : <View style={{ alignSelf: 'stretch' }}><ProgressBar value={sc} /></View>}
                     </View>
                   );
                 })}
               </View>
             ) : null}
-            <Button title={tr ? 'Play' : 'Start'} tone="ghost" icon="play" onPress={() => router.push(`/learn/play?game=${g.id}`)} />
+            <Button title={tr ? 'Play' : 'Start'} tone="ghost" icon="play" onPress={() => router.push(`/learn/play?game=${g.id}`)} style={{ alignSelf: 'flex-start' }} accessibilityLabel={`${tr ? 'Play' : 'Start'} ${g.title}`} />
           </View>
         );
       })}
 
       {others.length ? (
         <>
-          <SectionTitle title="Levels and steps" />
+          <LHeading x={x}>Levels and steps</LHeading>
           {others.map((k) => {
             const tr = state.tracks[k];
             return (
@@ -103,7 +102,7 @@ function Progress() {
         </>
       ) : null}
 
-      <Card style={{ marginTop: 16 }}>
+      <View style={{ borderTopWidth: look.border, borderTopColor: look.line, paddingTop: 14, marginTop: 12, gap: 8 }}>
         <P muted style={{ fontSize: 14 * s, lineHeight: 20 * s }}>These scores are kept on this phone only. Nothing is sent anywhere.</P>
         {confirm ? (
           <View style={{ gap: 8, marginTop: 8 }}>
@@ -112,7 +111,7 @@ function Progress() {
             <Button title="Keep my scores" tone="ghost" onPress={() => setConfirm(false)} />
           </View>
         ) : <Button title="Start the scores again" tone="ghost" onPress={() => setConfirm(true)} />}
-      </Card>
+      </View>
     </Screen>
   );
 }
