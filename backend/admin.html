@@ -156,7 +156,7 @@
   .gs-hit { display:flex; align-items:center; flex-wrap:wrap; gap:4px 12px; padding:8px 0; border-top:1px solid var(--line); }
   .gs-hit:first-of-type { border-top:0; }
   .gs-hit .what { flex:1 1 240px; min-width:0; overflow-wrap:anywhere; }
-  .gs-hit .open { all:unset; cursor:pointer; font-weight:600; min-height:44px; display:inline-flex; align-items:center; overflow-wrap:anywhere; }
+  .gs-hit .open { all:unset; cursor:pointer; font-weight:600; min-width:44px; min-height:44px; display:inline-flex; align-items:center; overflow-wrap:anywhere; }
   .gs-hit .open:hover { text-decoration:underline; }
   .gs-hit .open:focus-visible { outline:2px solid var(--focus); outline-offset:2px; border-radius:4px; }
   .gs-hit .act { display:flex; gap:6px; flex-wrap:wrap; justify-content:flex-end; }
@@ -168,6 +168,9 @@
 
   /* table */
   .tablewrap { overflow-x:auto; position:relative; }
+  td input[type="checkbox"]:not([role="switch"]) { width:44px; min-width:44px; }
+  td .row-acts { min-width:190px; }
+  #fcTable td .hint { overflow-wrap:anywhere; }
   table { width:100%; border-collapse:collapse; font-variant-numeric:tabular-nums; }
   th, td { text-align:left; padding:8px 12px; border-bottom:1px solid var(--line); vertical-align:middle; }
   tbody tr:last-child td { border-bottom:0; }
@@ -195,8 +198,8 @@
   #tbl td.act .wrap { flex-wrap:wrap; width:max-content; max-width:400px; margin-left:auto; }
   #tbl td.act button.sm { padding:0 10px; }
   /* Narrower windows (a 1365 px laptop with the menu): text columns give up room first. */
-  @media (max-width:1500px) { #tbl td .cell { max-width:200px; } #tbl th, #tbl td { padding:6px 8px; } #tbl .lo2 { display:none; } }
-  @media (max-width:1100px) { #tbl td .cell { max-width:150px; } #tbl td.act .wrap { max-width:300px; } }
+  @media (max-width:1500px) { #tbl td .cell { max-width:200px; } #tbl th, #tbl td { padding:6px 8px; } #tbl td.act .wrap { max-width:290px; } #tbl .lo2 { display:none; } }
+  @media (max-width:1100px) { #tbl td .cell { max-width:150px; } }
   /* Phone width: each row is a block (name, one more column, then the buttons); the third and later columns are hidden. */
   @media (max-width:820px) {
     #tbl table, #tbl tbody, #tbl tr, #tbl td { display:block; width:auto; }
@@ -251,7 +254,9 @@
   .section { background:transparent; border:0; border-top:1px solid var(--line); border-radius:0; padding:4px 0 18px; margin-bottom:14px; }
   .section h2 { font-size:21px; padding-top:14px; }
   .section > .hint { margin:2px 0 6px; max-width:75ch; }
-  .accentrow { display:flex; gap:10px; }
+  .accentrow { display:flex; gap:10px; flex-wrap:wrap; }
+  .accentrow input:not([type="color"]) { flex:1 1 180px; width:auto; min-width:0; }
+  .accentrow button { flex:none; }
   .accentrow input[type="color"] { width:56px; flex:none; padding:4px; cursor:pointer; }
   .switch-row { display:flex; gap:16px; align-items:center; justify-content:space-between; padding:10px 0; border-bottom:1px solid var(--line); }
   .switch-row:last-child { border-bottom:0; }
@@ -449,12 +454,23 @@
     nav > .item { width:auto; flex:none; font-size:14px; }
     .status { width:100%; margin:0; padding-top:6px; display:flex; gap:12px; flex-wrap:wrap; align-items:center; }
     .status .pub { margin:0; }
-    main { padding:18px 16px 56px; min-height:100vh; }
+    main { padding:10px 16px 56px; min-height:100vh; }
+    .bar { margin-bottom:10px; gap:8px 12px; }
     .bar h1 { font-size:25px; }
+    main .sub { line-height:1.4; }
+    .notice { padding:8px 12px; margin-bottom:8px; }
     .search { width:100%; }
     .tools { width:100%; flex:1 1 100%; }
     .tools .search { flex:1; }
     td .cell { max-width:180px; }
+    table.stack, .stack tbody, .stack tr, .stack td, .stack tbody th { display:block; width:auto !important; }
+    .stack thead { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+    .stack tr { padding:8px 0; border-bottom:1px solid var(--line); }
+    .stack tr:last-child { border-bottom:0; }
+    .stack tr[hidden] { display:none; }
+    .stack tbody td { border:0; padding:3px 14px; text-align:left !important; white-space:normal !important; overflow-wrap:anywhere; }
+    .stack td[data-label]::before { content:attr(data-label) ": "; color:var(--mute); font-size:13px; }
+    .stack td:empty { display:none; }
   }
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration:.01ms !important; animation-delay:0s !important; transition-duration:.01ms !important; transition-delay:0s !important; } }
 </style>
@@ -2126,7 +2142,7 @@ function renderKirtanLib(soft) {
           return `${head ? `<tr><th colspan="5" scope="colgroup" style="text-align:left;background:var(--sunk)">${r ? `${r.n}. ${esc(rname(r))} <span class="hint">Angs ${r.start}&ndash;${r.end} &middot; ${n(r.count)}</span>` : `${esc(L.unknownRaga)} <span class="hint">${n(D.unknownRaga)}</span>`}</th></tr>` : ''}
           ${klTr(e, i, 'klpv')}
             <td><b>${esc(e.title)}</b>${e.gurmukhi ? `<div lang="pa">${esc(e.gurmukhi)}</div>` : ''}${e.album ? `<div class="hint">${esc(e.album)}</div>` : ''}${e.shabadId ? `<div class="hint">Shabad ${e.shabadId}</div>` : ''}${e.karaoke ? `<div><span class="badge ok" title="Kirtan line timings grade ${esc(e.karaoke)}: the app lights each line as it is sung">Karaoke &middot; ${esc(e.karaoke)}</span></div>` : ''}</td>
-            <td>${e.raga ? esc(ragaOf(e.raga)) : '<span class="hint">not known yet</span>'}${e.ang ? `<div class="hint">Ang ${e.ang}</div>` : ''}<div class="hint">${esc(viaLabel[e.via] || '')}</div></td>
+            <td style="min-width:110px">${e.raga ? esc(ragaOf(e.raga)) : '<span class="hint">not known yet</span>'}${e.ang ? `<div class="hint">Ang ${e.ang}</div>` : ''}<div class="hint">${esc(viaLabel[e.via] || '')}</div></td>
             <td>${esc(e.ragi || 'Not known')}${e.ragiGurmukhi ? `<div lang="pa">${esc(e.ragiGurmukhi)}</div>` : ''}</td>
             <td><span class="badge">${e.from === 'library' ? 'Library' : 'List'}</span> ${esc(e.source)}<div class="hint">${esc(e.credit)}</div><a href="${esc(e.url)}" data-inapp class="hint">Open source <span class="i i-open-outline" aria-hidden="true"></span></a></td></tr>`; }).join('')}
       </tbody></table></div>
@@ -3210,6 +3226,16 @@ fetch('/api/content').then((r) => r.json()).then((d) => {
 }).catch(() => {});
 
 if (token) boot(); else $('#pw').focus();
+// Phone width: name each cell after its column so the CSS above can show a table row as a block.
+// The main lists (#tbl) have their own phone layout.
+new MutationObserver(() => {
+  for (const t of $$('#main .tablewrap:not(#tbl) > table')) {
+    if (!t.tHead) continue;
+    t.classList.add('stack');
+    const names = [...t.tHead.rows[0].cells].map((th) => (th.querySelector('.sr') ? '' : th.textContent.trim()));
+    for (const body of t.tBodies) for (const tr of body.rows) [...tr.cells].forEach((td, i) => { if (td.colSpan === 1 && names[i]) td.dataset.label = names[i]; });
+  }
+}).observe($('#main'), { childList: true, subtree: true });
 </script>
 </body>
 </html>
