@@ -73,7 +73,7 @@ export default function Pothi() {
         <SectionTitle title={S.findTitle} />
         <Tabs<Mode> value={mode} onChange={setMode} options={[['letters', S.tabLetters], ['words', S.byWords], ['ang', S.byAng], ['raag', S.byRaag]]} />
         {chosenRaag && (mode === 'letters' || mode === 'words') ? (
-          <View style={{ flexDirection: 'row', marginTop: 10 }}><Pill label={`${S.inRaag(chosenRaag.english)}  ✕`} active accessibilityLabel={`${S.inRaag(chosenRaag.english)}. Tap to search all raags.`} onPress={() => setRaag(null)} /></View>
+          <View style={{ flexDirection: 'row', marginTop: 10 }}><Pill label={`${S.inRaag(chosenRaag.english)}  ×`} active accessibilityLabel={`${S.inRaag(chosenRaag.english)}. Tap to search all raags.`} onPress={() => setRaag(null)} /></View>
         ) : null}
 
         {mode === 'letters' ? (

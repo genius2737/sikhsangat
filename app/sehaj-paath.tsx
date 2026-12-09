@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Text, View } from 'react-native';
 import { Stack } from 'expo-router';
-import { P, Screen, SectionTitle, ListGroup, type, typo, useTheme } from '@/ui';
+import { P, Screen, SectionTitle, ListGroup, type, typo, useTheme, column } from '@/ui';
 import { EmptySearch } from '@/art/objects';
 import { useContent } from '@/content';
 import NowPlaying from '@/listen/NowPlaying';
@@ -14,7 +14,7 @@ import { LIST_SEARCH_FLAG, angTrackMatches } from '@/search/listFilter';
 // Sehaj Paath - Giani Mehnga Singh (feat_sehaj), from the Guru Granth Sahib section: one entry per recording,
 // under its exact name, with the Angs it reads. Shown in blocks of Angs so the long list is easy to move through.
 const BLOCK = 100;
-const COLUMN = { width: '100%', maxWidth: 640, alignSelf: 'center' } as const;
+const COLUMN = column;
 
 export default function SehajPaath() {
   const t = useTheme();

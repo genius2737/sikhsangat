@@ -3,7 +3,7 @@
 import React from 'react';
 import { ScrollView, Text } from 'react-native';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
-import { ListGroup, ListItem, type, typo, useTheme } from '@/ui';
+import { ListGroup, ListItem, type, typo, useTheme, column } from '@/ui';
 import { useContent } from '@/content';
 import { getChapter, getChapters, getMaryadas, setLast } from '@/sources/api';
 import { Loading, useLoad, useStrings } from '@/sources/components';
@@ -19,11 +19,11 @@ export default function Rehat() {
   const names = useLoad(() => getMaryadas(), []);
   const list = useLoad(() => (id ? getChapters(id) : Promise.resolve(null)), [id]);
   const text = useLoad(() => (id && ch ? getChapter(id, ch) : Promise.resolve(null)), [id, ch]);
-  if (!on('sources') || !id) return <ScrollView style={{ flex: 1, backgroundColor: t.bg }} contentContainerStyle={[{ width: '100%', maxWidth: 640, alignSelf: 'center' }, { padding: 20 }]}><Text style={[type.body, { color: t.ink }]}>{on('sources') ? L.problems.missing : L.notOn}</Text></ScrollView>;
+  if (!on('sources') || !id) return <ScrollView style={{ flex: 1, backgroundColor: t.bg }} contentContainerStyle={[column, { padding: 20 }]}><Text style={[type.body, { color: t.ink }]}>{on('sources') ? L.problems.missing : L.notOn}</Text></ScrollView>;
   const name = names.data?.value.find((m) => m.id === id)?.name ?? L.maryadas;
   const chName = list.data?.value.find((c) => c.id === ch)?.name;
   return (
-    <ScrollView style={{ flex: 1, backgroundColor: t.reader }} contentContainerStyle={[{ width: '100%', maxWidth: 640, alignSelf: 'center' }, { padding: 24, paddingBottom: 56 }]}>
+    <ScrollView style={{ flex: 1, backgroundColor: t.reader }} contentContainerStyle={[column, { padding: 24, paddingBottom: 56 }]}>
       <Stack.Screen options={{ title: chName ?? name }} />
       <Text accessibilityRole="header" style={[typo('heading', name), { color: t.ink, marginBottom: 12 }]}>{name}</Text>
       {ch ? (

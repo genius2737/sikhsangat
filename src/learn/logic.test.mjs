@@ -22,7 +22,7 @@ test('seed content loads clean: 150+ words, 60+ sentences, 8+ passages', () => {
   assert.equal(sentences.length, seed('learn_sentences').length);
   assert.equal(passages.length, seed('learn_passages').length);
   assert.ok(words.length >= 150 && sentences.length >= 60 && passages.length >= 8);
-  assert.ok(words.every((w) => w.roman && w.english && w.emoji && !w.checked), 'every word has roman, English and a picture, and is not yet checked');
+  assert.ok(words.every((w) => w.roman && w.english && !w.checked), 'every word has roman and English, and is not yet checked');
   assert.ok(passages.every((p) => p.lines.length >= 4 && p.lines.every((l) => l.english && l.roman) && Object.keys(p.glossary).length >= 5));
 });
 test('sentence word bubbles add up to the sentence; an explicit split is honoured', () => {
@@ -131,7 +131,7 @@ test('match: a pair is right only when both sides belong together', () => {
   const q = makeRound(5, data, experience('kids'), seeded(4)).find((q) => q.kind === 'match');
   const [a, b] = q.pairs;
   assert.ok(checkMatch(a, a.id, a.id) && !checkMatch(a, a.id, b.id));
-  assert.equal(new Set(q.pairs.map((p) => p.right)).size, q.pairs.length, 'pictures in a round are all different');
+  assert.equal(new Set(q.pairs.map((p) => p.right)).size, q.pairs.length, 'meanings in a round are all different');
 });
 
 // ---------- rounds and levels ----------
@@ -164,7 +164,7 @@ test('games: each of the five builds a round at any level reached', () => {
 // ---------- age settings ----------
 test('age groups change the experience, not the levels', () => {
   const little = experience('little'), senior = experience('seniors'), adult = experience('adults');
-  assert.ok(little.bubbles <= 3 && little.roundLength <= 5 && little.pictures && little.textScale > 1);
+  assert.ok(little.bubbles <= 3 && little.roundLength <= 5 && little.textScale > 1);
   assert.ok(senior.textScale >= little.textScale && senior.highContrast && !senior.motion && !senior.timerAllowed && senior.speechRate < 1 && senior.hintAfter === 1);
   assert.ok(senior.themes.includes('family') && senior.themes.includes('sangat'));
   assert.ok(adult.bubbles === 4 && adult.timerAllowed && !adult.highContrast);

@@ -105,17 +105,16 @@ function runOtherTests() {
   r = await j('GET', '/api/content');
   ok(r.j.learn_words.length >= 150 && r.j.learn_sentences.length >= 60 && r.j.learn_passages.length >= 8, 'seed has 150+ words, 60+ sentences, 8+ passages');
   ok(['learn_words', 'learn_sentences', 'learn_passages'].every((c) => r.j[c].every((x) => x.review === 'needs review')), 'every Learn Gurmukhi / Punjabi seed item is marked needs review');
-  ok(r.j.learn_words.every((w) => w.gurmukhi && w.roman && w.english && w.emoji && w.theme) && new Set(r.j.learn_words.map((w) => w.gurmukhi)).size === r.j.learn_words.length, 'seed words have Gurmukhi, roman, English, emoji and theme, no duplicates');
+  ok(r.j.learn_words.every((w) => w.gurmukhi && w.roman && w.english && w.theme) && new Set(r.j.learn_words.map((w) => w.gurmukhi)).size === r.j.learn_words.length, 'seed words have Gurmukhi, roman, English and theme, no duplicates');
   r = await j('GET', '/api/admin/schema', null, t);
   ok(['learn_words', 'learn_sentences', 'learn_passages'].every((c) => r.j.collectionFeature[c] === 'feat_games') && !r.j.mvpOn.includes('feat_games') && r.j.configFields.some((f) => f.key === 'feat_games'), 'Learn Gurmukhi / Punjabi lists belong to feat_games, which is not an MVP switch');
   ok(r.j.collections.learn_words.fields.find((f) => f.key === 'review').options.join() === 'needs review,checked', 'review select: needs review or checked');
   {
     const bad = async (c, row, field, msg) => { const x = await j('POST', '/api/admin/' + c, row, t); ok(x.s === 400 && x.j.field === field, msg); };
-    const w = { gurmukhi: 'ਪਾਣੀ', roman: 'paani', english: 'water', emoji: '💧', theme: 'food', review: 'needs review' };
+    const w = { gurmukhi: 'ਪਾਣੀ', roman: 'paani', english: 'water', theme: 'food', review: 'needs review' };
     await bad('learn_words', { ...w, gurmukhi: 'paani' }, 'gurmukhi', 'a word must be in Gurmukhi');
-    await bad('learn_words', { ...w, emoji: 'water' }, 'emoji', 'the picture must be an emoji, not letters');
     await bad('learn_words', { ...w, theme: 'space' }, 'theme', 'the theme must be one of the list');
-    r = await j('POST', '/api/admin/learn_words', { ...w, emoji: '1️⃣' }, t); ok(r.s === 201 && r.j.emoji === '1️⃣', 'keycap emoji allowed');
+    r = await j('POST', '/api/admin/learn_words', w, t); ok(r.s === 201, 'a word without a picture is saved');
     await j('DELETE', '/api/admin/learn_words/' + r.j.id, null, t);
     const s = { gurmukhi: 'ਸਤਿ ਸ੍ਰੀ ਅਕਾਲ ਜੀ।', roman: 'sat sri akaal ji', english: 'Hello', theme: 'greetings' };
     await bad('learn_sentences', { ...s, split: 'ਸਤਿ ਸ੍ਰੀ|ਜੀ' }, 'split', 'word bubbles must add up to the sentence');

@@ -1,7 +1,7 @@
 // Pieces shared by the Kirtan Pothi screens.
 import React from 'react';
 import { Pressable, Text, View } from 'react-native';
-import { GURMUKHI_LINE, MIN_TOUCH, Button, accentPalette, dark, fonts, radius, type, useTheme, type IconName, type Palette } from '@/ui';
+import { GURMUKHI_LINE, MIN_TOUCH, Button, accentPalette, dark, fonts, radius, type, useTheme, type IconName, type Palette, column } from '@/ui';
 import { Icon } from '@/art/Icon';
 import { EmptyOffline, EmptySaved, EmptySearch } from '@/art/objects';
 import { useContent } from '@/content';
@@ -9,7 +9,7 @@ import type { ShabadRef } from './logic';
 import { S } from './strings';
 
 // A readable column: full width on a phone, centred on a wide web screen.
-export const COLUMN = { width: '100%' as const, maxWidth: 640, alignSelf: 'center' as const };
+export const COLUMN = column;
 
 // Night mode darkens the reading screen only, whatever the app's own theme is.
 export function useReadingTheme(night: boolean): Palette {

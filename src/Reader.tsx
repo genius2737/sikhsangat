@@ -13,7 +13,7 @@ import { verseCardSvg, cardFileName } from './sharecard/logic';
 import { shareCard } from './sharecard/share';
 import { confirmAction, tell } from './ask';
 import { FONT_STEP, MAX_FONT, MIN_FONT, clampFont } from './settings';
-import { Button, GURMUKHI_LINE, Pill, fonts, type, typo, useA11yPass, useMotionOff, useTheme, radius } from './ui';
+import { Button, GURMUKHI_LINE, Pill, fonts, type, typo, useA11yPass, useMotionOff, useTheme, radius, column } from './ui';
 import { decorative, gurmukhiLang, scrollAnimated, verseRowRole } from './a11y';
 import type { Verse } from './api/banidb';
 import { SPEEDS, SPEED_LABELS, markFinished, savePosition, setSpeed, useReaderState } from './readerState';
@@ -48,7 +48,7 @@ export type ReaderText = { autoScroll: string; stopScroll: string; save: string;
 const TEXT: ReaderText = { autoScroll: 'Auto-scroll', stopScroll: 'Stop scroll', save: 'Save', saved: 'Saved', retry: 'Retry', noText: 'No text returned.', credit: 'Text courtesy of BaniDB (banidb.com).', sections: 'Go to a section', larivaar: 'Larivaar', options: 'Text', optionsLabel: 'Reading options' };
 
 // The reading column: on a wide screen the lines stay short enough to follow.
-const COLUMN = { width: '100%' as const, maxWidth: 640, alignSelf: 'center' as const };
+const COLUMN = column;
 
 // `header` renders above the first verse and scrolls with the text (e.g. the Hukamnama date and Ang).
 // `footer` renders after the text. `panel` adds the screen's own controls to the reading options.

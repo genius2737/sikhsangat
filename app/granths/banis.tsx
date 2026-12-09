@@ -2,7 +2,7 @@
 import React from 'react';
 import { ScrollView, Text } from 'react-native';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
-import { ListGroup, ListItem, type, useTheme } from '@/ui';
+import { ListGroup, ListItem, type, useTheme, column } from '@/ui';
 import { useContent } from '@/content';
 import { getBaniList } from '@/sources/api';
 import type { FolderId } from '@/sources/logic';
@@ -16,10 +16,10 @@ export default function Banis() {
   const { data, err, retry } = useLoad(() => getBaniList(), []);
   const open = data?.folders.find((f) => f.id === folder) ?? null;
 
-  if (!on('sources')) return <ScrollView style={{ flex: 1, backgroundColor: t.bg }} contentContainerStyle={[{ width: '100%', maxWidth: 640, alignSelf: 'center' }, { padding: 20 }]}><Text style={[type.body, { color: t.ink }]}>{L.notOn}</Text></ScrollView>;
+  if (!on('sources')) return <ScrollView style={{ flex: 1, backgroundColor: t.bg }} contentContainerStyle={[column, { padding: 20 }]}><Text style={[type.body, { color: t.ink }]}>{L.notOn}</Text></ScrollView>;
 
   return (
-    <ScrollView style={{ flex: 1, backgroundColor: t.bg }} contentContainerStyle={[{ width: '100%', maxWidth: 640, alignSelf: 'center' }, { padding: 20, paddingBottom: 48 }]}>
+    <ScrollView style={{ flex: 1, backgroundColor: t.bg }} contentContainerStyle={[column, { padding: 20, paddingBottom: 48 }]}>
       <Stack.Screen options={{ title: open ? L.folders[open.id as FolderId] : L.banis }} />
       {!data ? <Loading err={err} retry={retry} /> : open ? (
         <ListGroup>

@@ -10,7 +10,7 @@ import { Icon, type IconName } from '@/art/Icon';
 import { EmptySearch } from '@/art/objects';
 import { NO_OUTLINE, frame } from '@/focusRing';
 import { router, Stack, useLocalSearchParams, type Href } from 'expo-router';
-import { GText, GURMUKHI_LINE, ListGroup, Pill, Screen, SectionTitle, fonts, radius, type, typo, useTheme, MIN_TOUCH } from '@/ui';
+import { GText, GURMUKHI_LINE, ListGroup, Pill, Screen, SectionTitle, fonts, radius, type, typo, useTheme, MIN_TOUCH, column } from '@/ui';
 import { useContent } from '@/content';
 import { BANIS, useLocalIndex, useOnlineSearch, useSearchHistory } from '@/search/hooks';
 import {
@@ -80,7 +80,7 @@ export default function SearchScreen() {
   return (
     <>
       <Stack.Screen options={{ title: tr(S.title, lang) }} />
-      <Screen style={{ width: '100%', maxWidth: 640, alignSelf: 'center' }}>
+      <Screen style={column}>
         <View style={[{ flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: th.card, borderRadius: radius.field, minHeight: 52 }, frame(th, focused)]}>
           <Icon name="search" size={20} color={th.icon} />
           <TextBox

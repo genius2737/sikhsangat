@@ -130,8 +130,6 @@ function sameLines(v, gurmukhi, what) {
   return lines(v).length === n ? '' : `${what} needs ${n} line${n === 1 ? '' : 's'}, one for each Gurmukhi line`;
 }
 const checkGlossary = (v) => { const bad = lines(v).findIndex((l) => !/^[^=]+=[^=]+$/.test(l)); return bad < 0 ? '' : `Line ${bad + 1} must look like ਸ਼ਬਦ = meaning`; };
-// Keycap emoji (1️⃣) start with a digit, so only letters are refused.
-const checkEmoji = (v) => (v.length > 16 || /[A-Za-z਀-੿\s]/.test(v) ? 'Use one emoji picture, no letters' : '');
 // Learn Harmonium content rules. Tunes must be the owner's own or licensed: no notation of existing songs or shabads.
 const LESSON_CODES = ['H1', 'H2', 'H3', 'H4', 'H5', 'H6', 'H7', 'H8', 'H9', 'H10'];
 const NOTATION_HINT = "S R G M P D N natural, r g d n komal, M# tivra Ma; S' high, N, low; S:2 two beats, - hold one more beat, _ rest, S+G+P chord, | bar line. The full key is in the app (Learn Harmonium > Notation key).";
@@ -270,7 +268,6 @@ const SCHEMA = {
     { key: 'gurmukhi', label: 'Word in Gurmukhi', type: 'text', required: true, check: (v) => gurmukhiOnly(v, 'The word') },
     { key: 'roman', label: 'Roman spelling (e.g. paani)', type: 'text', required: true },
     { key: 'english', label: 'English meaning', type: 'text', required: true },
-    { key: 'emoji', label: 'Picture: one emoji (optional)', type: 'text', check: checkEmoji },
     { key: 'theme', label: 'Theme', type: 'select', options: LEARN_THEMES, required: true },
     { key: 'review', label: 'Checked by a Punjabi speaker?', type: 'select', options: REVIEW_OPTIONS, hint: REVIEW_HINT } ] },
   learn_sentences: { label: 'Learn: sentences', fields: [

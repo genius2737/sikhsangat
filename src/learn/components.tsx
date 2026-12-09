@@ -100,7 +100,6 @@ export function PromptCard({ prompt, x, speech, children }: { prompt: Prompt; x:
   const { t } = look;
   return (
     <View style={{ borderBottomColor: look.line, borderBottomWidth: look.border, paddingBottom: 16, alignItems: 'center', gap: 6, marginBottom: 14 }}>
-      {prompt.emoji ? <Text style={{ fontSize: 56 * x.textScale, lineHeight: 72 * x.textScale }} accessibilityLabel={prompt.english ? `Picture: ${prompt.english}` : undefined}>{prompt.emoji}</Text> : null}
       {prompt.gurmukhi ? <Text style={{ fontFamily: fonts.gurmukhiBold, color: t.ink, fontSize: 52 * x.textScale, lineHeight: GURMUKHI_LINE(52 * x.textScale), textAlign: 'center' }}>{prompt.gurmukhi}</Text> : null}
       <Text accessibilityRole="header" style={[type.heading, { color: t.ink, textAlign: 'center', fontSize: 18 * x.textScale, lineHeight: 26 * x.textScale }]}>{prompt.text}</Text>
       {prompt.english ? <Text style={[type.body, { color: look.sub, textAlign: 'center', fontSize: 15 * x.textScale, lineHeight: 22 * x.textScale }]}>{prompt.english}</Text> : null}
