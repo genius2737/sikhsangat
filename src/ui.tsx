@@ -137,7 +137,7 @@ export function SectionTitle({ title, action, onAction }: { title: string; actio
   const t = useTheme();
   return (
     <View style={styles.section}>
-      <Text accessibilityRole="header" style={[type.heading, { color: t.ink, flex: 1 }]}>{title}</Text>
+      <Text accessibilityRole="header" style={[typo('heading', title), { color: t.ink, flex: 1 }]}>{title}</Text>
       {action && onAction ? (
         <Pressable onPress={onAction} accessibilityRole="button" hitSlop={8} style={styles.sectionAction}>
           <Text style={[type.label, { color: t.ink }]}>{action}</Text>
@@ -264,7 +264,7 @@ export function ListItem({ icon, label, detail, href, onPress, right }: { icon?:
       {icon ? <View style={styles.itemIcon}><Icon name={icon} size={22} color={t.icon} /></View> : null}
       <View style={{ flex: 1 }}>
         <Text style={[typo('label', label), { color: t.ink, fontSize: 16 }]}>{label}</Text>
-        {detail ? <Text style={[type.small, { color: t.sub }]}>{detail}</Text> : null}
+        {detail ? <Text style={[typo('small', detail), { color: t.sub }]}>{detail}</Text> : null}
       </View>
       {right ?? (press ? <Icon name="chevron-forward" size={18} color={t.sub} /> : null)}
     </>

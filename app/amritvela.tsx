@@ -1,7 +1,10 @@
 import React, { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { Stack } from 'expo-router';
-import { Button, Card, H, IconChip, P, Screen, type, useTheme } from '@/ui';
+import { Button, column, P, Screen, SectionTitle, type, useTheme } from '@/ui';
+import { Icon } from '@/art/Icon';
+import { NitnemDawn } from '@/art/headers';
+import { Divider } from '@/art/ornament';
 import { useContent } from '@/content';
 import {
   modeText, nextMode, nextSoundMode, OUTSIDE_LINKS, SOUND_TEXT, TEXT,
@@ -26,7 +29,7 @@ export default function Amritvela() {
   const [sound, setSound] = useState<SoundMode>('idle');
   const ytVol = useEmbedVolume('YouTube');
   const scVol = useEmbedVolume('SoundCloud');
-  if (!on('amritvela')) return <Screen><Stack.Screen options={{ title: TEXT.title }} /><Card><P>{TEXT.off}</P></Card></Screen>;
+  if (!on('amritvela')) return <Screen style={column}><Stack.Screen options={{ title: TEXT.title }} /><P style={{ textAlign: 'center' }}>{TEXT.off}</P></Screen>;
 
   const report = (r: PlayerReport) => setMode((m) => nextMode(m, r));
   const watch = () => { setMode('loading'); };
@@ -35,37 +38,36 @@ export default function Amritvela() {
 
   const linkRow = (l: (typeof OUTSIDE_LINKS)[number]) => (
     <Pressable key={l.id} onPress={() => openLink(l.url, { title: l.label })} accessibilityRole="button" accessibilityLabel={`${l.label}. ${l.detail}. Plays here, in the provider's own player.`}
-      style={({ pressed }) => ({ minHeight: 44, paddingVertical: 8, opacity: pressed ? 0.6 : 1 })}>
-      <Text style={[type.label, { color: t.ink, textDecorationLine: 'underline' }]}>{l.label}</Text>
-      <Text style={[type.small, { color: t.sub }]}>{l.detail}</Text>
+      style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 44, paddingVertical: 12, borderTopWidth: 1, borderTopColor: t.line, backgroundColor: pressed ? t.sand : 'transparent' })}>
+      <View style={{ flex: 1 }}>
+        <Text style={[type.label, { color: t.ink }]}>{l.label}</Text>
+        <Text style={[type.small, { color: t.sub }]}>{l.detail}</Text>
+      </View>
+      <Icon name="chevron-forward" size={18} color={t.sub} />
     </Pressable>
   );
 
+  // Opens at dawn: the picture, who it is, then the one thing to do (Watch); listening and links follow.
   return (
-    <Screen>
+    <Screen style={column}>
       <Stack.Screen options={{ title: TEXT.title }} />
-      <Card>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-          <IconChip icon="radio" />
-          <View style={{ flex: 1 }}>
-            <H>{TEXT.title}</H>
-            <Text style={[type.small, { color: t.sub }]}>{TEXT.subtitle}</Text>
-          </View>
-        </View>
-        <P style={{ marginTop: 14 }}>{TEXT.about}</P>
-      </Card>
+      <NitnemDawn style={{ maxWidth: 360, alignSelf: 'center' }} />
+      <Text accessibilityRole="header" style={[type.title, { color: t.ink, textAlign: 'center', marginTop: 8 }]}>{TEXT.title}</Text>
+      <Text style={[type.small, { color: t.sub, textAlign: 'center' }]}>{TEXT.subtitle}</Text>
+      <P style={{ marginTop: 16, textAlign: 'center' }}>{TEXT.about}</P>
 
-      <Card style={{ marginTop: 12 }}>
+      <View style={{ marginTop: 20 }}>
         {mode === 'idle' ? (
           <>
-            <Text style={[type.body, { color: t.sub }]}>{TEXT.watchNote}</Text>
             <Button
               title={TEXT.watch}
               icon="play"
+              tone="accent"
               onPress={watch}
               accessibilityLabel={`${TEXT.watch}. ${TEXT.watchHint}`}
-              style={{ marginTop: 12, minHeight: 56 }}
+              style={{ minHeight: 56, alignSelf: 'center', minWidth: 200 }}
             />
+            <Text style={[type.small, { color: t.sub, textAlign: 'center', marginTop: 8 }]}>{TEXT.watchNote}</Text>
           </>
         ) : (
           <>
@@ -83,42 +85,37 @@ export default function Amritvela() {
             {mode === 'failed' ? <Button title={TEXT.retry} icon="refresh" tone="ghost" onPress={watch} style={{ minHeight: 56 }} /> : null}
           </>
         )}
-      </Card>
+      </View>
 
-      <Card style={{ marginTop: 12 }}>
-        <Text accessibilityRole="header" style={[type.heading, { color: t.ink }]}>{SOUND_TEXT.heading}</Text>
-        {sound === 'idle' ? (
-          <>
-            <Text style={[type.body, { color: t.sub, marginTop: 6 }]}>{SOUND_TEXT.note}</Text>
-            <Button title={SOUND_TEXT.listen} icon="musical-notes" onPress={() => setSound('loading')}
-              accessibilityLabel={`${SOUND_TEXT.listen}. ${SOUND_TEXT.listenHint}`} style={{ marginTop: 12, minHeight: 56 }} />
-          </>
-        ) : (
-          <>
-            {sound === 'loading' || sound === 'failed' ? (
-              <View accessibilityLiveRegion="polite" accessible style={{ marginVertical: 8 }}>
-                <Text style={[type.bodyStrong, { color: t.ink }]}>{sound === 'loading' ? SOUND_TEXT.loading : SOUND_TEXT.failed}</Text>
-                {sound === 'failed' ? <Text style={[type.small, { color: t.sub }]}>{SOUND_TEXT.failedDetail}</Text> : null}
-              </View>
-            ) : null}
-            {sound === 'loading' || sound === 'ready' ? <SoundPlayer volume={scVol} onReport={(r) => setSound((m) => nextSoundMode(m, r))} /> : null}
-            {sound === 'loading' || sound === 'ready' ? <EmbedVolume who="SoundCloud" /> : null}
-            {sound === 'failed' ? <Button title={TEXT.retry} icon="refresh" tone="ghost" onPress={() => setSound('loading')} style={{ minHeight: 56 }} /> : null}
-          </>
-        )}
-        <Text style={[type.small, { color: t.sub, marginTop: 8 }]}>{SOUND_TEXT.credit}</Text>
-      </Card>
+      <Divider />
+      <Text accessibilityRole="header" style={[type.heading, { color: t.ink }]}>{SOUND_TEXT.heading}</Text>
+      {sound === 'idle' ? (
+        <>
+          <Text style={[type.body, { color: t.sub, marginTop: 6 }]}>{SOUND_TEXT.note}</Text>
+          <Button title={SOUND_TEXT.listen} icon="musical-notes" tone="ghost" onPress={() => setSound('loading')}
+            accessibilityLabel={`${SOUND_TEXT.listen}. ${SOUND_TEXT.listenHint}`} style={{ marginTop: 12, minHeight: 56, alignSelf: 'flex-start', minWidth: 160 }} />
+        </>
+      ) : (
+        <>
+          {sound === 'loading' || sound === 'failed' ? (
+            <View accessibilityLiveRegion="polite" accessible style={{ marginVertical: 8 }}>
+              <Text style={[type.bodyStrong, { color: t.ink }]}>{sound === 'loading' ? SOUND_TEXT.loading : SOUND_TEXT.failed}</Text>
+              {sound === 'failed' ? <Text style={[type.small, { color: t.sub }]}>{SOUND_TEXT.failedDetail}</Text> : null}
+            </View>
+          ) : null}
+          {sound === 'loading' || sound === 'ready' ? <SoundPlayer volume={scVol} onReport={(r) => setSound((m) => nextSoundMode(m, r))} /> : null}
+          {sound === 'loading' || sound === 'ready' ? <EmbedVolume who="SoundCloud" /> : null}
+          {sound === 'failed' ? <Button title={TEXT.retry} icon="refresh" tone="ghost" onPress={() => setSound('loading')} style={{ minHeight: 56 }} /> : null}
+        </>
+      )}
+      <Text style={[type.small, { color: t.sub, marginTop: 8 }]}>{SOUND_TEXT.credit}</Text>
 
-      <Card style={{ marginTop: 12 }}>
-        <Text accessibilityRole="header" style={[type.heading, { color: t.ink, marginBottom: 4 }]}>More from the trust</Text>
-        {OUTSIDE_LINKS.map(linkRow)}
-      </Card>
+      <SectionTitle title="More from the trust" />
+      <View style={{ marginBottom: 16 }}>{OUTSIDE_LINKS.map(linkRow)}</View>
 
       <OfficialLinks list="amritvela_links" heading={LINKS.amritvelaHeading} intro={LINKS.amritvelaIntro} />
 
-      <Card tone="mint" style={{ marginTop: 12 }}>
-        <P muted>{TEXT.credit}</P>
-      </Card>
+      <Text style={[type.small, { color: t.sub, borderTopWidth: 1, borderTopColor: t.line, paddingTop: 12, marginTop: 20 }]}>{TEXT.credit}</Text>
     </Screen>
   );
 }

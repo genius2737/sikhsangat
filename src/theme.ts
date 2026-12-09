@@ -162,6 +162,8 @@ export const GURMUKHI_LINE = (size: number) => Math.ceil(size * GURMUKHI_LINE_RA
 export const space = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24, xxl: 36, xxxl: 56 };
 export const radius = { card: 18, chip: 12, pill: 999, sheet: 28 };
 export const MIN_TOUCH = 48; // touch targets: at least 48 px (owner v5, part 2.9; docs/DESIGN-RULES.md)
+// A page's reading column: full width on a phone, centred and narrow enough to read on a wide web screen.
+export const column = { width: '100%', maxWidth: 640, alignSelf: 'center' } as const;
 // One calm shadow, only for things that float above the page (sheets, menus, a raised card). Never on lists.
 export const shadow = { boxShadow: '0px 8px 24px rgba(42, 33, 14, 0.10)' };
 
