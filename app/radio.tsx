@@ -1,9 +1,11 @@
 import React, { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { router, Stack } from 'expo-router';
-import { Ionicons } from '@expo/vector-icons';
-import { Card, fonts, IconChip, ListGroup, P, Screen, SectionTitle, type, useA11yPass, useTheme } from '@/ui';
-import { decorative, gurmukhiLang } from '@/a11y';
+import { Card, fonts, GURMUKHI_LINE, ListGroup, Screen, SectionTitle, type, useA11yPass, useTheme } from '@/ui';
+import { gurmukhiLang } from '@/a11y';
+import { Icon } from '@/art/Icon';
+import { EmptyListen, OnboardListen } from '@/art';
+import { Credit, Opener, PlayMark, StateNote } from '@/listen/page';
 import { useContent } from '@/content';
 import { RADIO_GROUP, SCREEN_HREF } from '@/amritvela/logic';
 import { creditText, rowAction, stationGroups, stationItem, TEXT, type AmritvelaParts, type RadioRow } from '@/radio/logic';
@@ -31,7 +33,7 @@ export default function Radio() {
   const { item: current, phase, play, toggle, pause } = useListen();
   const [showVolume, setShowVolume] = useState(false);
   const volumeOn = content.config.feat_radio_volume === 'on'; // off by default (on() treats a missing switch as on)
-  if (!on('radio')) return <Screen><Stack.Screen options={{ title: TEXT.title }} /><Card><P>{TEXT.off}</P></Card></Screen>;
+  if (!on('radio')) return <Screen><Stack.Screen options={{ title: TEXT.title }} /><StateNote art={EmptyListen} body={TEXT.off} /></Screen>;
 
 
   const station = (row: RadioRow) => {
@@ -39,7 +41,7 @@ export default function Radio() {
     const isCurrent = !!it && current?.key === it.key;
     const active = isCurrent && phase !== 'paused' && phase !== 'error';
     const state = isCurrent ? (phase === 'error' ? "Couldn't play" : phaseLabel[phase]) : '';
-    const icon = it ? (active ? 'pause-circle' : 'play-circle') : row.embed ? 'radio-outline' : row.target === 'amritvela' ? 'chevron-forward' : 'open-outline';
+    const icon = row.embed ? 'radio-outline' : row.target === 'amritvela' ? 'chevron-forward' : 'open-outline';
     return (
     <Pressable
       key={row.id}
@@ -53,15 +55,14 @@ export default function Radio() {
       accessibilityRole="button"
       accessibilityLabel={row.accessibilityLabel}
       accessibilityHint={it ? (active ? 'Pauses the station' : 'Plays the station in this app') : row.detail}
-      style={({ pressed }) => ({ minHeight: 56, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: t.line, backgroundColor: pressed ? t.bg : 'transparent' })}
+      style={({ pressed }) => ({ minHeight: 56, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 6, paddingVertical: 12, backgroundColor: pressed ? t.sand : 'transparent' })}
     >
-      <IconChip icon={row.target === 'amritvela' ? 'play-outline' : 'radio-outline'} size={36} />
       <View style={{ flex: 1 }}>
-        <Text style={[type.label, { color: t.ink, fontSize: 16 }]}>{row.label}</Text>
-        {row.gurmukhi ? <Text {...(gurmukhiLang(a11y) as object)} style={{ fontFamily: fonts.gurmukhi, fontSize: 15, color: t.ink }}>{row.gurmukhi}</Text> : null}
+        <Text style={[type.bodyStrong, { color: t.ink }]}>{row.label}</Text>
+        {row.gurmukhi ? <Text {...(gurmukhiLang(a11y) as object)} style={{ fontFamily: fonts.gurmukhi, fontSize: 15, lineHeight: GURMUKHI_LINE(15), color: t.ink }}>{row.gurmukhi}</Text> : null}
         <Text style={[type.small, { color: t.sub }]}>{state ? `${state} · ${row.detail}` : row.detail}</Text>
       </View>
-      <Ionicons name={icon} size={it ? 30 : 18} color={isCurrent ? t.icon : t.sub} {...decorative(a11y)} />
+      {it ? <PlayMark playing={active} current={isCurrent} /> : <View style={{ width: 40, alignItems: 'center' }}><Icon name={icon} size={20} color={t.sub} /></View>}
     </Pressable>
     );
   };
@@ -81,21 +82,14 @@ export default function Radio() {
         </Card>
       ) : null}
       {embedFor ? <EmbedCard key={embedFor.id} station={embedFor} volumeOn={volumeOn} onClose={() => setEmbedFor(null)} /> : null}
-      <Card>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-          <IconChip icon="radio" />
-          <P style={{ flex: 1 }}>{TEXT.intro}</P>
-        </View>
-      </Card>
+      {current || embedFor ? null : <Opener art={OnboardListen} width={220}>{TEXT.intro}</Opener>}
       {groups.map((g) => (
         <View key={g.id}>
           <SectionTitle title={g.title} />
           <ListGroup>{g.rows.map(station)}</ListGroup>
         </View>
       ))}
-      <Card tone="mint" style={{ marginTop: 16 }}>
-        <P muted>{creditText(groups)}</P>
-      </Card>
+      <Credit>{creditText(groups)}</Credit>
     </Screen>
   );
 }

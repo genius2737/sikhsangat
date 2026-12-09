@@ -5,6 +5,8 @@ import React, { useEffect } from 'react';
 import { FlatList, Text } from 'react-native';
 import { router, Stack, useLocalSearchParams, useNavigation } from 'expo-router';
 import { type, useTheme } from '@/ui';
+import { EmptyListen } from '@/art';
+import { StateNote } from '@/listen/page';
 import { useTracks } from '@/library/hooks';
 import { albumLabel, albumSubtitle } from '@/library/logic';
 import { ragiAddress } from '@/listen/ragi';
@@ -47,7 +49,7 @@ export default function Album() {
             <Text style={[type.label, { color: t.sub, marginTop: 4, marginBottom: 12 }]}>
               {albumSubtitle(by, tracks.load === 'ready' ? tracks.total : null)}
             </Text>
-            {tracks.load === 'ready' && !tracks.total ? <Text style={[type.body, { color: t.sub }]}>Nothing here right now.</Text> : null}
+            {tracks.load === 'ready' && !tracks.total ? <StateNote art={EmptyListen} body="Nothing here right now." /> : null}
             {tracks.load !== 'ready' ? <LoadState load={tracks.load} retry={tracks.reload} what="tracks" /> : null}
           </LibraryHeader>
         }
