@@ -111,11 +111,13 @@ test('the tour covers every key the screens read (steps, tour cards, respect not
   for (let i = 1; i <= 4; i++) assert.ok(keys.has(`respect_${i}`));
 });
 
-test('the screens and switch: off by default, Skip on every step, Google disabled with Coming soon, no fake login', () => {
+test('the screens and switch: off by default, Skip on every step, Google disabled with Coming soon until it can work, no fake login', () => {
   assert.match(read('../content.tsx'), /feat_onboarding: 'off'/);
   const tour = read('../../app/onboarding.tsx'), welcome = read('../../app/welcome.tsx');
   assert.match(tour, /t\('skip'\)/); assert.match(tour, /t\('back'\)/);
-  assert.match(welcome, /welcome_google'\)\} tone="ghost" disabled/);
+  // Job 66: a real button only when the switch is on and the server has keys (useSocial); otherwise disabled.
+  assert.match(welcome, /useSocial\(flagOn && on\('social_login'\)\)/);
+  assert.match(welcome, /tone="ghost" disabled/);
   assert.match(welcome, /showApple\(Platform\.OS\)/);
   assert.doesNotMatch(welcome, /signInWithGoogle|GoogleSignin|auth\.google/);
   assert.match(read('../../app/settings.tsx'), /Repeat the welcome tour/);

@@ -649,6 +649,7 @@ const FEATURE_INFO = {
   feat_share_card: 'Share as a picture: long-press a verse in the reader, then Share picture, or use the button on Learn Gurmukhi. The web downloads a PNG; phones open the share sheet with the card. The verse is exactly as BaniDB gives it, with the app name.',
   feat_pothi: 'Kirtan Pothi: find a Shabad (first letters, words, Ang or raag), read it with translations from BaniDB, and play along with Library tracks attached under Kirtan Pothi tracks. Personal lists stay on the phone. Needs the Library on for the kirtan bar.',
   feat_affirmations: 'Subliminal Affirmation (Chardi Kala): 100 short affirmations in seven themes, shown one at a time, with an optional phone voice, the person\'s own recorded voice and a Library track as background sound (streamed, never stored). Lists and recordings stay on the phone. No Gurbani is looped. Switch on after a Punjabi speaker has checked the Punjabi lines.',
+  feat_social_login: 'Sign in with Google (and Apple on iPhone) as another way into the same account. Only the account number Google or Apple gives is kept: no name, email or photo. The buttons work once the keys are in (docs/LOGIN-SETUP.md); making new accounts this way also needs Save my progress online.',
   feat_accounts: 'Save my progress online: optional accounts (a username or email and a password) that carry Learn Harmonium and Learn Gurmukhi / Punjabi progress to a new phone. The app works fully without one. No email is sent, the Family Tree is never synced, and this dashboard sees only counts. Switched off: no new sign-ups or saving, but people can still download or delete their data.',
   feat_voice: 'Voice Tutor: reads each step of Learn Harmonium (Start here) and Learn Gurmukhi / Punjabi aloud with the phone\'s own free voice, in Hindi first or Indian English, with the words on screen. Nothing is downloaded or stored on the server. Gurbani and sacred words are never read aloud. Switch on after a native Hindi speaker has checked the Hindi script (src/voice/scripts.ts) and it has been tested on a real phone.',
   feat_amritvela: 'Amritvela Trust: watch the trust\'s own YouTube channel (AMRITVELA TRUST LIVE) inside the app, in YouTube\'s official embedded player only. A Watch button loads it; it shows the live stream when there is one, otherwise the channel\'s latest videos, and says which. Nothing autoplays, and nothing is scraped, downloaded, stored or proxied. Open on YouTube and a small link to the trust\'s own Amritvela app stay. Also the trust\'s own SoundCloud account in SoundCloud\'s official widget (Listen loads it; auto play, download, buying and sharing off) and plain outside links (YouTube, SoundCloud, Apple Music, and SoundCloud\'s automatic station, labelled as such). On by default since 29 Nov 2026: the owner reports the trust\'s permission (docs/AMRITVELA.md). Nothing is downloaded or re-hosted; recordings in our own Library need the original files from the trust.',
@@ -2604,6 +2605,11 @@ async function showAccounts() {
       ${row('Signed in on at least one phone', a.signedIn)}
       ${row('New in the last 30 days', a.newLast30Days)}
       ${row('Saved progress in the last 30 days', a.savedLast30Days)}
+    </div>
+    <div class="card section"><h2>Sign-in method</h2>
+      ${row('Username and password', a.withPassword)}
+      ${row('Google', a.withGoogle)}
+      ${row('Apple', a.withApple)}
     </div>
     <div class="card section"><h2>Privacy</h2><p class="hint">This page shows counts only. Usernames, passwords, recovery codes and learning progress are never shown here, and passwords are stored only as scrypt hashes. People delete their own account (and everything in it) from the app. The Family Tree is never synced.</p></div>`;
 }
