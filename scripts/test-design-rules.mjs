@@ -12,9 +12,9 @@ const read = (p) => readFileSync(join(ROOT, p), 'utf8');
 let n = 0;
 const ok = (fn, name) => { fn(); n++; console.log('ok  :', name); };
 
-const ui = read('src/ui.tsx');
+const theme = read('src/theme.ts');
 ok(() => {
-  const ratio = Number((ui.match(/GURMUKHI_LINE_RATIO = ([\d.]+)/) || [])[1]);
+  const ratio = Number((theme.match(/GURMUKHI_LINE_RATIO = ([\d.]+)/) || [])[1]);
   assert.ok(ratio >= 1.9, `ratio ${ratio}`);
   for (const f of ['app/(tabs)/nitnem.tsx', 'app/affirmations/list.tsx']) {
     const s = read(f);
@@ -24,7 +24,7 @@ ok(() => {
 }, 'Gurmukhi line height is at least 1.9 in Nitnem and the Affirmations list');
 
 ok(() => {
-  assert.ok(Number((ui.match(/export const MIN_TOUCH = (\d+)/) || [])[1]) >= 48);
+  assert.ok(Number((theme.match(/export const MIN_TOUCH = (\d+)/) || [])[1]) >= 48);
 }, 'touch targets: MIN_TOUCH is at least 48');
 
 // Emoji (pictographs and dingbats) in the app's, website's, TV page's and dashboard's own files.
@@ -48,7 +48,7 @@ ok(() => {
   const app = JSON.parse(read('app.json')).expo;
   assert.equal(app.icon, './assets/icon.png');
   assert.equal(app.android.adaptiveIcon.foregroundImage, './assets/adaptive-icon.png');
-  assert.equal(app.android.adaptiveIcon.backgroundColor, '#F5EFE4');
+  assert.equal(app.android.adaptiveIcon.backgroundColor, '#F5EFE4'); // the launcher icon is unchanged
   for (const f of ['assets/icon.png', 'assets/adaptive-icon.png', 'assets/favicon.png']) assert.ok(existsSync(join(ROOT, f)), f);
   // The icon file is the one the script draws (no hand-made or copied artwork).
   const { FILES } = createRequire(import.meta.url)('./icons/make-icons.cjs');

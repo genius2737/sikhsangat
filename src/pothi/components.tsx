@@ -1,8 +1,8 @@
 // Pieces shared by the Kirtan Pothi screens.
 import React from 'react';
 import { Pressable, Text, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
 import { MIN_TOUCH, Button, accentPalette, dark, fonts, type, useTheme, type IconName, type Palette } from '@/ui';
+import { Icon } from '@/art/Icon';
 import { useContent } from '@/content';
 import type { ShabadRef } from './logic';
 import { S } from './strings';
@@ -76,7 +76,7 @@ export function IconButton({ icon, label, onPress, disabled, color }: { icon: Ic
       hitSlop={4}
       style={({ pressed }) => ({ width: MIN_TOUCH, height: MIN_TOUCH, borderRadius: 999, alignItems: 'center', justifyContent: 'center', opacity: disabled ? 0.3 : pressed ? 0.6 : 1 })}
     >
-      <Ionicons name={icon} size={22} color={color ?? t.icon} />
+      <Icon name={icon} size={22} color={color ?? t.icon} />
     </Pressable>
   );
 }

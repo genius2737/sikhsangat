@@ -40,7 +40,7 @@ export type Content = {
 
 // MVP: only these features are on by default (matches backend/server.js).
 const DEFAULT_CONFIG: Config = {
-  appName: 'Sangat Saathi', tagline: 'Your companion on the path', accent: '#F2B134', maintenance: '',
+  appName: 'Sangat Saathi', tagline: 'Your companion on the path', accent: '#E3C06E', maintenance: '',
   feat_hukamnama: 'on', feat_nitnem: 'on', feat_simran: 'on', feat_sakhis: 'on',
   feat_sggs: 'on', feat_sehaj: 'on', feat_sehaj_speed_fix: 'off', feat_gurus: 'on', feat_gurdwaras: 'on', feat_names: 'on',
   // Shipped and on by default: the Kirtan library (Listen > Kirtan and More), Katha and Videos (docs/MEDIA-FOLDERS.md), and

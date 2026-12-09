@@ -71,7 +71,7 @@ function Shell() {
           headerStyle: { backgroundColor: t.bg },
           headerShadowVisible: false,
           animation: stackAnimation(still),
-          headerTitleStyle: { fontFamily: fonts.serif, fontSize: 18 },
+          headerTitleStyle: { fontFamily: fonts.serif, fontSize: 19 },
           headerBackButtonDisplayMode: 'minimal',
           contentStyle: { backgroundColor: t.bg },
           // The search button on the main screens; it renders nothing while feat_search is off. A screen that sets

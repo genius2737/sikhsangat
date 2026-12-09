@@ -263,11 +263,11 @@ test('the switch: off by default everywhere, on the Feature check page', () => {
   assert.match(read('backend/adminpreview.js'), /flag: 'feat_keyboard', open: 'sakhis'/);
   assert.match(read('app/settings.tsx'), /on\('keyboard'\) \?/);
 });
-test('fonts with the letters: Noto Sans Gurmukhi and Devanagari in the app and the dashboard', () => {
-  const ui = read('src/ui.tsx');
-  assert.match(ui, /NotoSansDevanagari_400Regular,\n?\s*\};/);
-  assert.match(ui, /devanagari: 'NotoSansDevanagari_400Regular'/);
-  assert.ok(JSON.parse(read('package.json')).dependencies['@expo-google-fonts/noto-sans-devanagari'], 'the font package');
+test('fonts with the letters: bundled Gurmukhi and Devanagari in the app, Noto in the dashboard', () => {
+  const ui = read('src/ui.tsx'), theme = read('src/theme.ts');
+  assert.match(theme, /gurmukhi: 'TiroGurmukhi_400Regular'/);
+  assert.match(theme, /devanagari: 'Mukta_400Regular'/);
+  for (const f of ['TiroGurmukhi_400Regular', 'Mukta_400Regular']) assert.ok(ui.includes(`require('../assets/fonts/${f}.ttf')`), f);
   const admin = read('backend/admin.html');
   assert.match(admin, /family=Noto\+Sans\+Gurmukhi[^"]*family=Noto\+Sans\+Devanagari/);
   assert.match(admin, /--sans:[^;]*'Noto Sans Gurmukhi', 'Noto Sans Devanagari'/);

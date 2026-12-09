@@ -4,6 +4,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { Button, Card, fonts, IconChip, P, ProgressBar, Row, Screen, SectionTitle, Tile, type, useTheme } from '@/ui';
 import { API_URL, useContent } from '@/content';
+import { HomeMorning } from '@/art/headers';
 import { LEARN_TITLE, learnOn } from '@/learn/section';
 import { useApp, todayKey } from '@/store';
 import { NITNEM } from '@/data/nitnem';
@@ -83,7 +84,8 @@ export default function Home() {
         <SearchButton />
       </View>
       <Text accessibilityRole="header" style={[type.display, { color: t.ink, marginTop: 2 }]}>{c.appName}</Text>
-      <P muted style={{ marginBottom: 18 }}>{c.tagline}</P>
+      <P muted>{c.tagline}</P>
+      <HomeMorning style={{ marginTop: 12, marginBottom: 20, maxWidth: 440, alignSelf: 'center' }} />
 
       {c.maintenance ? (
         <Card tone="sand" style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>

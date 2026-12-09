@@ -2,7 +2,7 @@ import React from 'react';
 import type { ColorValue } from 'react-native';
 import { View } from 'react-native';
 import { Tabs } from 'expo-router';
-import { Ionicons } from '@expo/vector-icons';
+import { Icon, IconName } from '@/art/Icon';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { fonts, useTheme } from '@/ui';
 import { useContent } from '@/content';
@@ -12,10 +12,10 @@ export default function TabsLayout() {
   const t = useTheme();
   const insets = useSafeAreaInsets();
   const { on } = useContent();
-  // Marigold pill behind the active icon; the icon itself stays navy on it for contrast.
-  const icon = (name: keyof typeof Ionicons.glyphMap, outline: keyof typeof Ionicons.glyphMap) => ({ focused }: { focused: boolean; color: ColorValue; size: number }) => (
-    <View style={{ width: 60, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center', backgroundColor: focused ? t.accent : 'transparent' }}>
-      <Ionicons name={focused ? name : outline} size={22} color={focused ? t.onAccent : t.sub} />
+  // A soft gold wash behind the chosen tab's icon.
+  const icon = (name: IconName) => ({ focused }: { focused: boolean; color: ColorValue; size: number }) => (
+    <View style={{ width: 56, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center', backgroundColor: focused ? t.sand : 'transparent' }}>
+      <Icon name={name} size={23} color={focused ? t.ink : t.sub} />
     </View>
   );
   return (
@@ -23,7 +23,7 @@ export default function TabsLayout() {
       screenOptions={{
         tabBarActiveTintColor: t.ink,
         tabBarInactiveTintColor: t.sub,
-        tabBarStyle: { backgroundColor: t.card, borderTopColor: t.line, height: 64 + Math.max(insets.bottom, 20), paddingTop: 10 },
+        tabBarStyle: { backgroundColor: t.bg, borderTopColor: t.line, height: 64 + Math.max(insets.bottom, 20), paddingTop: 10 },
         tabBarItemStyle: { minHeight: 44 },
         // Label under the icon at every width: beside it (the default from 768 px) the highlight covered the label.
         tabBarLabelPosition: 'below-icon',
@@ -37,20 +37,20 @@ export default function TabsLayout() {
         headerRight: ({ tintColor }) => <SearchButton color={tintColor} style={{ marginRight: 8 }} />,
       }}
     >
-      <Tabs.Screen name="index" options={{ title: 'Home', headerShown: false, tabBarIcon: icon('home', 'home-outline') }} />
-      <Tabs.Screen name="nitnem" options={{ title: 'Nitnem', tabBarIcon: icon('book', 'book-outline'), href: on('nitnem') ? undefined : null }} />
-      <Tabs.Screen name="listen" options={{ title: 'Listen', tabBarIcon: icon('musical-notes', 'musical-notes-outline'), href: on('listen') ? undefined : null }} />
+      <Tabs.Screen name="index" options={{ title: 'Home', headerShown: false, tabBarIcon: icon('home') }} />
+      <Tabs.Screen name="nitnem" options={{ title: 'Nitnem', tabBarIcon: icon('book'), href: on('nitnem') ? undefined : null }} />
+      <Tabs.Screen name="listen" options={{ title: 'Listen', tabBarIcon: icon('musical-notes'), href: on('listen') ? undefined : null }} />
       <Tabs.Screen
         name="simran"
         options={{
           title: 'Simran',
-          tabBarIcon: icon('radio-button-on', 'radio-button-on-outline'),
+          tabBarIcon: icon('mala'),
           href: on('simran') ? undefined : null,
           headerStyle: { backgroundColor: t.navy },
           headerTintColor: t.onNavy,
         }}
       />
-      <Tabs.Screen name="more" options={{ title: 'More', tabBarIcon: icon('grid', 'grid-outline') }} />
+      <Tabs.Screen name="more" options={{ title: 'More', tabBarIcon: icon('grid') }} />
     </Tabs>
   );
 }

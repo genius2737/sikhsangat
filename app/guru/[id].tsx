@@ -3,6 +3,7 @@ import { Pressable, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { router, useLocalSearchParams, Stack } from 'expo-router';
 import { Button, Card, IconChip, IconName, MIN_TOUCH, P, Screen, fonts, radius, readingTime, type, useLightStatusBar, useTheme } from '@/ui';
+import { Icon } from '@/art/Icon';
 import { useContent } from '@/content';
 import { useGurus } from '@/gurus/hooks';
 import { Guru as GuruRow, gurushipLabel, neighbours, paragraphs, relatedTo, teachingsList } from '@/gurus/logic';
@@ -16,7 +17,7 @@ function Fact({ icon, label, value }: { icon: IconName; label: string; value: st
   if (!value) return null;
   return (
     <View style={{ flexDirection: 'row', gap: 12, alignItems: 'flex-start', paddingVertical: 8 }}>
-      <Ionicons name={icon} size={18} color={t.icon} style={{ marginTop: 2 }} />
+      <Icon name={icon} size={18} color={t.icon} style={{ marginTop: 2 }} />
       <View style={{ flex: 1 }}>
         <Text style={[type.overline, { color: t.sub }]}>{label}</Text>
         <Text style={[type.body, { color: t.ink, marginTop: 2 }]}>{value}</Text>

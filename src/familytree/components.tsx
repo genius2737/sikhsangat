@@ -5,6 +5,7 @@ import { LangHint } from '@/keyboard/LangSwitcher';
 import { asciiDigits } from '@/keyboard/logic';
 import { Ionicons } from '@expo/vector-icons';
 import { Card, fonts, IconName, MIN_TOUCH, P, radius, Screen, type, typo } from '@/ui';
+import { Icon } from '@/art/Icon';
 import { useContent } from '@/content';
 import { displayName, lifeYears, type Person, type Relation } from './logic';
 import { useFamily, useLook, type Look } from './hooks';
@@ -53,7 +54,7 @@ export function BigButton({ label, icon, onPress, tone = 'card', wide, disabled 
         opacity: disabled ? 0.5 : pressed ? 0.85 : 1,
       })}
     >
-      {icon ? <Ionicons name={icon} size={look.fs(22)} color={tone === 'card' ? t.icon : c.fg} /> : null}
+      {icon ? <Icon name={icon} size={look.fs(22)} color={tone === 'card' ? t.icon : c.fg} /> : null}
       <Text style={[type.bodyStrong, { color: c.fg, fontSize: look.fs(16), lineHeight: look.fs(22), flexShrink: 1 }]}>{label}</Text>
     </Pressable>
   );

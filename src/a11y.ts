@@ -17,7 +17,7 @@ export function gurmukhiLang(on: boolean) {
 }
 
 // A clear ring around whatever has keyboard focus (web only; mouse and touch clicks keep the look they had).
-export const FOCUS_CSS = ':focus-visible{outline:3px solid #12303F;outline-offset:2px;box-shadow:0 0 0 5px #F2B134;}';
+export const FOCUS_CSS = ':focus-visible{outline:3px solid #172A3D;outline-offset:2px;box-shadow:0 0 0 5px #E3C06E;}';
 export const FOCUS_STYLE_ID = 'ss-a11y-focus';
 
 export function setFocusRing(on: boolean, doc: any = typeof document !== 'undefined' ? document : null) {
