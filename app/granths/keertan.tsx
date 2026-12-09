@@ -26,12 +26,12 @@ export default function Keertan() {
   const shabads = index.data?.value.filter((x) => listMatches(query, x.gurmukhi)) ?? [];
   const headings = (heads.data?.value ?? []).map((h, i) => ({ h, i })).filter(({ h, i }) => listMatches(query, `${i + 1}.`, h.gurmukhi, h.translit));
   const none = !!query.trim() && (header ? !!index.data && !shabads.length : !!heads.data && !headings.length);
-  if (!on('sources')) return <ScrollView style={{ flex: 1, backgroundColor: t.bg }} contentContainerStyle={{ padding: 20 }}><Text style={[type.body, { color: t.ink }]}>{L.notOn}</Text></ScrollView>;
+  if (!on('sources')) return <ScrollView style={{ flex: 1, backgroundColor: t.bg }} contentContainerStyle={[{ width: '100%', maxWidth: 640, alignSelf: 'center' }, { padding: 20 }]}><Text style={[type.body, { color: t.ink }]}>{L.notOn}</Text></ScrollView>;
   const title = header ? heads.data?.value.find((h) => h.id === header)?.gurmukhi : null;
   return (
-    <ScrollView style={{ flex: 1, backgroundColor: t.bg }} contentContainerStyle={{ padding: 20, paddingBottom: 48 }}>
+    <ScrollView style={{ flex: 1, backgroundColor: t.bg }} contentContainerStyle={[{ width: '100%', maxWidth: 640, alignSelf: 'center' }, { padding: 20, paddingBottom: 48 }]}>
       <Stack.Screen options={{ title: L.keertan }} />
-      <GText size={22} bold style={{ lineHeight: 36 }}>{title || 'ਅੰਮ੍ਰਿਤ ਕੀਰਤਨ'}</GText>
+      <GText size={26} bold>{title || 'ਅੰਮ੍ਰਿਤ ਕੀਰਤਨ'}</GText>
       <Text style={[type.small, { color: t.sub, marginBottom: 14 }]}>{L.keertanNote}</Text>
       {search ? <SearchBox value={q} onChange={setQ} placeholder={L.filterList} /> : null}
       {none ? <Text accessibilityLiveRegion="polite" style={[type.body, { color: t.sub }]}>{L.filterNone}</Text> : null}

@@ -3,7 +3,7 @@
 import React from 'react';
 import { ScrollView, Text } from 'react-native';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
-import { ListGroup, ListItem, type, useTheme } from '@/ui';
+import { ListGroup, ListItem, type, typo, useTheme } from '@/ui';
 import { useContent } from '@/content';
 import { getChapter, getChapters, getMaryadas, setLast } from '@/sources/api';
 import { Loading, useLoad, useStrings } from '@/sources/components';
@@ -19,19 +19,19 @@ export default function Rehat() {
   const names = useLoad(() => getMaryadas(), []);
   const list = useLoad(() => (id ? getChapters(id) : Promise.resolve(null)), [id]);
   const text = useLoad(() => (id && ch ? getChapter(id, ch) : Promise.resolve(null)), [id, ch]);
-  if (!on('sources') || !id) return <ScrollView style={{ flex: 1, backgroundColor: t.bg }} contentContainerStyle={{ padding: 20 }}><Text style={[type.body, { color: t.ink }]}>{on('sources') ? L.problems.missing : L.notOn}</Text></ScrollView>;
+  if (!on('sources') || !id) return <ScrollView style={{ flex: 1, backgroundColor: t.bg }} contentContainerStyle={[{ width: '100%', maxWidth: 640, alignSelf: 'center' }, { padding: 20 }]}><Text style={[type.body, { color: t.ink }]}>{on('sources') ? L.problems.missing : L.notOn}</Text></ScrollView>;
   const name = names.data?.value.find((m) => m.id === id)?.name ?? L.maryadas;
   const chName = list.data?.value.find((c) => c.id === ch)?.name;
   return (
-    <ScrollView style={{ flex: 1, backgroundColor: t.reader }} contentContainerStyle={{ padding: 22, paddingBottom: 48 }}>
+    <ScrollView style={{ flex: 1, backgroundColor: t.reader }} contentContainerStyle={[{ width: '100%', maxWidth: 640, alignSelf: 'center' }, { padding: 24, paddingBottom: 56 }]}>
       <Stack.Screen options={{ title: chName ?? name }} />
-      <Text style={[type.overline, { color: t.sub, marginBottom: 10 }]}>{name.toUpperCase()}</Text>
+      <Text accessibilityRole="header" style={[typo('heading', name), { color: t.ink, marginBottom: 12 }]}>{name}</Text>
       {ch ? (
         !text.data ? <Loading err={text.err} retry={text.retry} /> : (
           <>
             {text.data.fromCache ? <Text style={[type.small, { color: t.sub, marginBottom: 10 }]}>{L.offlineCopy}</Text> : null}
             {text.data.value.map((para, i) => (
-              <Text key={i} style={[type.body, { color: t.ink, fontSize: 17, lineHeight: 28, marginBottom: 12 }]}>{para}</Text>
+              <Text key={i} style={[typo('reading', para), { color: t.ink, marginBottom: 16 }]}>{para}</Text>
             ))}
           </>
         )
