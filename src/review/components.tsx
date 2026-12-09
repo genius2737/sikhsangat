@@ -43,11 +43,11 @@ export function useLang(key: string): [Lang, (l: Lang) => void] {
   const set = useCallback((l: Lang) => { setLang(l); AsyncStorage.setItem(k, l).catch(() => {}); }, [k]);
   return [lang, set];
 }
-export function LangPills({ lang, onChange, langs, onNavy }: { lang: Lang; onChange: (l: Lang) => void; langs?: Lang[]; onNavy?: boolean }) {
+export function LangPills({ lang, onChange, langs }: { lang: Lang; onChange: (l: Lang) => void; langs?: Lang[] }) {
   const shown = LANGS.filter((l) => !langs || langs.includes(l.key));
   if (shown.length < 2) return null;
   return (
-    <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingVertical: onNavy ? 0 : 4 }}>
+    <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingVertical: 4 }}>
       {shown.map((l) => <Pill key={l.key} label={l.label} active={lang === l.key} onPress={() => onChange(l.key)} accessibilityLabel={`Read in ${l.a11y}`} />)}
     </ScrollView>
   );

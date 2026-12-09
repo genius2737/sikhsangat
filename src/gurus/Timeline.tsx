@@ -5,7 +5,7 @@ import { Guru, TIMELINE, guruship, lifeYears, toFraction } from './logic';
 
 const LABEL_MIN = 16; // px a band needs before its number fits above it
 
-// Thin strip on the navy header: one band per guruship, 1469 to 1708. `active` highlights one Guru.
+// Thin strip under the page title: one band per guruship, 1469 to 1708. `active` highlights one Guru.
 export function TimelineStrip({ gurus, active }: { gurus: Guru[]; active?: string }) {
   const t = useTheme();
   const [width, setWidth] = useState(0);
@@ -21,30 +21,30 @@ export function TimelineStrip({ gurus, active }: { gurus: Guru[]; active?: strin
           const w = toFraction(p!.end) * width - left;
           if (w < LABEL_MIN && g.id !== active) return null;
           return (
-            <Text key={g.id} style={[type.overline, { position: 'absolute', left: left + w / 2 - 10, width: 20, textAlign: 'center', letterSpacing: 0, color: !active || g.id === active ? t.onNavy : t.onNavySub }]}>
+            <Text key={g.id} style={[type.overline, { position: 'absolute', left: left + w / 2 - 10, width: 20, textAlign: 'center', letterSpacing: 0, color: !active || g.id === active ? t.ink : t.sub }]}>
               {i + 1}
             </Text>
           );
         }) : null}
       </View>
-      <View style={{ height: 8, borderRadius: 4, overflow: 'hidden', backgroundColor: t.onNavySub, marginTop: 2 }}>
+      <View style={{ height: 8, borderRadius: 4, overflow: 'hidden', backgroundColor: t.track, marginTop: 2 }}>
         {width > 0 ? bands.map(({ g, i, p }) => {
           const left = toFraction(p!.start) * width;
           const w = Math.max(2, toFraction(p!.end) * width - left);
-          // Alternate marigold and cream so neighbours read apart; with a highlight, only that Guru is marigold.
-          const color = active ? (g.id === active ? t.accent : t.onNavySub) : i % 2 === 0 ? t.accent : t.onNavy;
-          return <View key={g.id} style={{ position: 'absolute', top: 0, bottom: 0, left, width: w, backgroundColor: color, borderRightWidth: 1, borderRightColor: t.navy }} />;
+          // Alternate the two golds so neighbours read apart; with a highlight, only that Guru is coloured.
+          const color = active ? (g.id === active ? t.icon : t.track) : i % 2 === 0 ? t.gold : t.accent;
+          return <View key={g.id} style={{ position: 'absolute', top: 0, bottom: 0, left, width: w, backgroundColor: color, borderRightWidth: 1, borderRightColor: t.bg }} />;
         }) : null}
       </View>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: 6 }}>
-        <Text style={[type.small, { color: t.onNavySub }]}>{TIMELINE.start}</Text>
-        <Text style={[type.small, { color: t.onNavySub }]}>{TIMELINE.end}</Text>
+        <Text style={[type.small, { color: t.sub }]}>{TIMELINE.start}</Text>
+        <Text style={[type.small, { color: t.sub }]}>{TIMELINE.end}</Text>
       </View>
     </View>
   );
 }
 
-// Tiny bar on each card: the Guru's lifetime, with the guruship drawn over it, on the same axis as the strip.
+// Tiny bar on each row: the Guru's lifetime, with the guruship drawn over it, on the same axis as the strip.
 export function LifeBar({ guru }: { guru: Guru }) {
   const t = useTheme();
   const { born, died } = lifeYears(guru);

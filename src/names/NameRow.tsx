@@ -1,17 +1,17 @@
 import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
-import { GText, MIN_TOUCH, radius, type, useTheme } from '@/ui';
+import { Icon } from '@/art/Icon';
+import { GText, MIN_TOUCH, type, useTheme } from '@/ui';
 import { useApp } from '@/store';
 import { type BabyName, favKey, genderLabel } from './logic';
 import { pressedState } from '@/a11y';
 
-// A card holding a group of name rows (one A to Z section, or the shortlist).
+// A group of name rows between hairlines (one A to Z section, or the shortlist).
 export function NameGroup({ children }: { children: React.ReactNode }) {
   const t = useTheme();
   const items = React.Children.toArray(children).filter(Boolean);
   return (
-    <View style={{ backgroundColor: t.card, borderColor: t.line, borderWidth: 1, borderRadius: radius.card, overflow: 'hidden' }}>
+    <View style={{ borderColor: t.line, borderTopWidth: StyleSheet.hairlineWidth, borderBottomWidth: StyleSheet.hairlineWidth }}>
       {items.map((c, i) => (
         <View key={i} style={i > 0 ? { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: t.line } : undefined}>{c}</View>
       ))}
@@ -31,7 +31,7 @@ export function NameRow({ n, onOpen }: { n: BabyName; onOpen: () => void }) {
         accessibilityRole="button"
         accessibilityLabel={`${n.name}, ${genderLabel(n.gender)}${n.meaning ? ', ' + n.meaning : ''}`}
         accessibilityHint="Shows the meaning and how to say it"
-        style={({ pressed }) => [{ flex: 1, minHeight: 64, paddingVertical: 10, paddingLeft: 16, justifyContent: 'center' }, pressed && { backgroundColor: t.bg }]}
+        style={({ pressed }) => [{ flex: 1, minHeight: 64, paddingVertical: 10, paddingLeft: 4, justifyContent: 'center' }, pressed && { backgroundColor: t.sand }]}
       >
         <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 8, flexWrap: 'wrap' }}>
           <Text style={[type.heading, { color: t.ink }]}>{n.name}</Text>
@@ -48,7 +48,7 @@ export function NameRow({ n, onOpen }: { n: BabyName; onOpen: () => void }) {
         accessibilityLabel={saved ? `Remove ${n.name} from shortlist` : `Add ${n.name} to shortlist`}
         style={({ pressed }) => [{ width: MIN_TOUCH + 8, minHeight: MIN_TOUCH + 20, alignItems: 'center', justifyContent: 'center' }, pressed && { opacity: 0.6 }]}
       >
-        <Ionicons name={saved ? 'heart' : 'heart-outline'} size={22} color={saved ? t.accent : t.icon} />
+        <Icon name={saved ? 'heart' : 'heart-outline'} size={22} color={t.icon} />
       </Pressable>
     </View>
   );

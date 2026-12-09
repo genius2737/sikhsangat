@@ -1,9 +1,10 @@
 import React from 'react';
 import { Pressable, Text, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
 import { router, useLocalSearchParams, Stack } from 'expo-router';
-import { Button, Card, IconChip, IconName, MIN_TOUCH, P, Screen, fonts, radius, readingTime, type, useLightStatusBar, useTheme } from '@/ui';
+import { Button, IconName, MIN_TOUCH, P, Screen, fonts, radius, readingTime, type, useTheme } from '@/ui';
 import { Icon } from '@/art/Icon';
+import { Divider } from '@/art';
+import { EntryRow } from '@/page/parts';
 import { useContent } from '@/content';
 import { useGurus } from '@/gurus/hooks';
 import { Guru as GuruRow, gurushipLabel, neighbours, paragraphs, relatedTo, teachingsList } from '@/gurus/logic';
@@ -16,10 +17,10 @@ function Fact({ icon, label, value }: { icon: IconName; label: string; value: st
   const t = useTheme();
   if (!value) return null;
   return (
-    <View style={{ flexDirection: 'row', gap: 12, alignItems: 'flex-start', paddingVertical: 8 }}>
+    <View style={{ flexDirection: 'row', gap: 12, alignItems: 'flex-start', paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: t.line }}>
       <Icon name={icon} size={18} color={t.icon} style={{ marginTop: 2 }} />
       <View style={{ flex: 1 }}>
-        <Text style={[type.overline, { color: t.sub }]}>{label}</Text>
+        <Text style={[type.small, { color: t.sub }]}>{label}</Text>
         <Text style={[type.body, { color: t.ink, marginTop: 2 }]}>{value}</Text>
       </View>
     </View>
@@ -31,17 +32,18 @@ function GuruLink({ guru, dir }: { guru: GuruRow | null; dir: 'prev' | 'next' })
   if (!guru) return <View style={{ flex: 1 }} />;
   const next = dir === 'next';
   return (
-    <Card
-      style={{ flex: 1, marginBottom: 0 }}
+    <Pressable
+      style={({ pressed }) => ({ flex: 1, minHeight: MIN_TOUCH, paddingVertical: 12, borderTopWidth: 1, borderTopColor: t.line, opacity: pressed ? 0.7 : 1 })}
+      accessibilityRole="button"
       accessibilityLabel={`${next ? 'Next' : 'Previous'} Guru: ${guru.name}`}
       onPress={() => router.replace({ pathname: '/guru/[id]', params: { id: guru.id } })}
     >
-      <View style={{ flexDirection: next ? 'row-reverse' : 'row', alignItems: 'center', gap: 4 }}>
-        <Ionicons name={next ? 'arrow-forward' : 'arrow-back'} size={16} color={t.icon} />
-        <Text style={[type.overline, { color: t.sub }]}>{next ? 'NEXT GURU' : 'PREVIOUS GURU'}</Text>
+      <View style={{ flexDirection: next ? 'row-reverse' : 'row', alignItems: 'center', gap: 6 }}>
+        <Icon name={next ? 'arrow-forward' : 'arrow-back'} size={16} color={t.icon} />
+        <Text style={[type.small, { color: t.sub }]}>{next ? 'Next Guru' : 'Previous Guru'}</Text>
       </View>
-      <Text numberOfLines={2} style={[type.label, { color: t.ink, marginTop: 6, textAlign: next ? 'right' : 'left' }]}>{guru.name}</Text>
-    </Card>
+      <Text numberOfLines={2} style={[type.label, { color: t.ink, marginTop: 4, textAlign: next ? 'right' : 'left' }]}>{guru.name}</Text>
+    </Pressable>
   );
 }
 
@@ -51,8 +53,7 @@ export default function Guru() {
   const gurus = useGurus();
   const sakhis = useSakhis();
   const { on } = useContent();
-  useLightStatusBar();
-  const header = <Stack.Screen options={{ title: '', headerStyle: { backgroundColor: t.navy }, headerTintColor: t.onNavy, headerShadowVisible: false }} />;
+  const header = <Stack.Screen options={{ title: '', headerStyle: { backgroundColor: t.reader } }} />;
   const index = gurus.findIndex((x) => x.id === id);
   const g = gurus[index];
   if (!g) return (
@@ -65,68 +66,57 @@ export default function Guru() {
   const { prev, next } = neighbours(gurus, g.id);
   const teachings = teachingsList(g.teachings);
   const related = on('sakhis') ? relatedTo(g, sakhis) : [];
+  const order = ORDINALS[index] ? `The ${ORDINALS[index].toLowerCase()} Guru` : '';
   return (
-    <Screen padded={false} bg={t.reader}>
+    <Screen bg={t.reader}>
       {header}
-      <View style={{ backgroundColor: t.navy, paddingHorizontal: 20, paddingTop: 4, paddingBottom: 24, borderBottomLeftRadius: 28, borderBottomRightRadius: 28 }}>
-        {ORDINALS[index] ? <Text style={[type.overline, { color: t.accent }]}>THE {ORDINALS[index].toUpperCase()} GURU</Text> : null}
-        <Text accessibilityRole="header" style={[type.display, { color: t.onNavy, marginTop: 8 }]}>{g.name}</Text>
-        {g.years ? <Text style={[type.body, { color: t.onNavySub, marginTop: 6, marginBottom: 18 }]}>{g.years}</Text> : <View style={{ height: 18 }} />}
-        <TimelineStrip gurus={gurus} active={g.id} />
+      <Text accessibilityRole="header" style={[type.display, { color: t.ink }]}>{g.name}</Text>
+      <Text style={[type.body, { color: t.sub, marginBottom: 20 }]}>{[order, g.years].filter(Boolean).join(' · ')}</Text>
+      <TimelineStrip gurus={gurus} active={g.id} />
+      {g.essence ? <Text style={[type.heading, { fontFamily: fonts.serifItalic, color: t.sub, marginTop: 20 }]}>{g.essence}</Text> : null}
+      <View style={{ marginTop: 16, borderTopWidth: 1, borderTopColor: t.line }}>
+        <Fact icon="calendar-outline" label="Born" value={g.born} />
+        <Fact icon="location-outline" label="Place of birth" value={g.place} />
+        <Fact icon="time-outline" label={index === 0 ? 'Guru (founder)' : 'Guruship'} value={gurushipLabel(g)} />
       </View>
-      <View style={{ paddingHorizontal: 20, paddingTop: 20, paddingBottom: 56 }}>
-        {g.essence ? <Text style={[type.title, { fontFamily: fonts.serifItalic, color: t.sub, fontSize: 19, marginBottom: 16 }]}>{g.essence}</Text> : null}
-        <Card style={{ paddingVertical: 8 }}>
-          <Fact icon="calendar-outline" label="BORN" value={g.born} />
-          <Fact icon="location-outline" label="PLACE OF BIRTH" value={g.place} />
-          <Fact icon="time-outline" label={index === 0 ? 'GURU (FOUNDER)' : 'GURUSHIP'} value={gurushipLabel(g)} />
-        </Card>
-        {g.summary ? (
-          <View style={{ marginTop: 8 }}>
-            <Text accessibilityRole="header" style={[type.title, { color: t.ink, marginBottom: 10 }]}>Life</Text>
-            {paragraphs(g.summary).map((p, i) => <P key={i} style={{ fontSize: 17, lineHeight: 28, marginBottom: 14 }}>{p}</P>)}
-          </View>
-        ) : null}
-        {teachings.length ? (
-          <Card tone="sand" style={{ marginTop: 4 }}>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 6 }}>
-              <IconChip icon="bulb-outline" tone="accent" size={36} />
-              <Text accessibilityRole="header" style={[type.overline, { color: t.ink }]}>KEY TEACHINGS</Text>
+      {g.summary ? (
+        <View style={{ marginTop: 28 }}>
+          <Text accessibilityRole="header" style={[type.title, { color: t.ink, marginBottom: 10 }]}>Life</Text>
+          {paragraphs(g.summary).map((p, i) => <P key={i} style={{ fontSize: 18, lineHeight: 30, marginBottom: 14 }}>{p}</P>)}
+        </View>
+      ) : null}
+      {teachings.length ? (
+        <View>
+          <Divider />
+          <Text accessibilityRole="header" style={[type.title, { color: t.ink, marginBottom: 4 }]}>Key teachings</Text>
+          {teachings.map((line, i) => (
+            <View key={i} style={{ flexDirection: 'row', gap: 12, marginTop: 10 }}>
+              <View style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: t.gold, marginTop: 12 }} />
+              <Text style={[type.reading, { color: t.ink, flex: 1 }]}>{line}</Text>
             </View>
-            {teachings.map((line, i) => (
-              <View key={i} style={{ flexDirection: 'row', gap: 10, marginTop: 8 }}>
-                <Text style={[type.body, { color: t.ink }]}>•</Text>
-                <Text style={[type.body, { color: t.ink, flex: 1 }]}>{line}</Text>
-              </View>
-            ))}
-          </Card>
-        ) : null}
-        {related.length ? (
-          <View style={{ marginTop: 16 }}>
-            <Text accessibilityRole="header" style={[type.title, { color: t.ink, marginBottom: 12 }]}>Related sakhis</Text>
-            {related.map((s) => (
-              <Card key={s.id} accessibilityLabel={`${s.title}, ${readingTime(s.body)}`} onPress={() => router.push({ pathname: '/sakhi/[id]', params: { id: s.id } })}>
-                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-                  <View style={{ flex: 1 }}>
-                    <Text style={[type.heading, { color: t.ink }]}>{s.title}</Text>
-                    {s.summary ? <Text numberOfLines={2} style={[type.small, { color: t.sub, marginTop: 4 }]}>{s.summary}</Text> : null}
-                  </View>
-                  <Ionicons name="chevron-forward" size={18} color={t.sub} />
-                </View>
-              </Card>
-            ))}
-          </View>
-        ) : null}
-        {prev || next ? (
-          <View style={{ flexDirection: 'row', gap: 12, marginTop: 16 }}>
-            <GuruLink guru={prev} dir="prev" />
-            <GuruLink guru={next} dir="next" />
-          </View>
-        ) : null}
-        <Pressable onPress={() => router.dismissTo('/gurus')} accessibilityRole="button" style={{ minHeight: MIN_TOUCH, alignItems: 'center', justifyContent: 'center', marginTop: 12, borderRadius: radius.pill }}>
-          <Text style={[type.label, { color: t.sub }]}>All Gurus</Text>
-        </Pressable>
-      </View>
+          ))}
+        </View>
+      ) : null}
+      {related.length ? (
+        <View style={{ marginTop: 28 }}>
+          <Text accessibilityRole="header" style={[type.title, { color: t.ink, marginBottom: 4 }]}>Related sakhis</Text>
+          {related.map((s) => (
+            <EntryRow key={s.id} label={`${s.title}, ${readingTime(s.body)}`} onPress={() => router.push({ pathname: '/sakhi/[id]', params: { id: s.id } })}>
+              <Text style={[type.heading, { color: t.ink }]}>{s.title}</Text>
+              {s.summary ? <Text numberOfLines={2} style={[type.small, { color: t.sub }]}>{s.summary}</Text> : null}
+            </EntryRow>
+          ))}
+        </View>
+      ) : null}
+      {prev || next ? (
+        <View style={{ flexDirection: 'row', gap: 20, marginTop: 28 }}>
+          <GuruLink guru={prev} dir="prev" />
+          <GuruLink guru={next} dir="next" />
+        </View>
+      ) : null}
+      <Pressable onPress={() => router.dismissTo('/gurus')} accessibilityRole="button" style={{ minHeight: MIN_TOUCH, alignItems: 'center', justifyContent: 'center', marginTop: 12, borderRadius: radius.pill }}>
+        <Text style={[type.label, { color: t.sub }]}>All Gurus</Text>
+      </Pressable>
     </Screen>
   );
 }
