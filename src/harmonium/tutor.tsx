@@ -3,8 +3,8 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { router } from 'expo-router';
-import { Ionicons } from '@expo/vector-icons';
-import { Card, fonts, MIN_TOUCH, radius, type, useTheme } from '@/ui';
+import { fonts, GURMUKHI_LINE, MIN_TOUCH, radius, type, useTheme } from '@/ui';
+import { Icon } from '@/art/Icon';
 import type { Experience } from '@/learn/logic';
 import * as audio from './audio';
 import { PA_REVIEW, PARTS, type PartId, type Term } from './course';
@@ -55,7 +55,7 @@ export function useDemo() {
 }
 
 // ---------- the drawn keyboard ----------
-// Whole octaves from Sa. Lit keys are marigold with their name; the key sounding during Listen is navy.
+// Whole octaves from Sa. Lit keys are soft gold with their name; the key sounding during Listen is navy.
 const NOW = KEY_COLORS.inkOnWhite;
 export function KeyDrawing({ keys, now, x }: { keys: number[]; now: number[] | null; x: Experience }) {
   const [w, setW] = useState(0);
@@ -92,7 +92,7 @@ export function KeyDrawing({ keys, now, x }: { keys: number[]; now: number[] | n
       style={{ height: h, borderRadius: radius.chip, backgroundColor: KEY_COLORS.black, overflow: 'hidden', marginVertical: 10 }}
     >
       {w ? rects.filter((r) => !r.black).map((r) => (
-        <View key={r.k} style={{ position: 'absolute', left: r.left, top: 0, width: whiteW, height: h, borderWidth: 1, borderColor: '#CFC3AA', borderBottomLeftRadius: 6, borderBottomRightRadius: 6, alignItems: 'center', justifyContent: 'flex-end', paddingBottom: 8, backgroundColor: on(r.k) ? NOW : lit(r.k) ? KEY_COLORS.lit : KEY_COLORS.white }}>
+        <View key={r.k} style={{ position: 'absolute', left: r.left, top: 0, width: whiteW, height: h, borderWidth: 1, borderColor: KEY_COLORS.edge, borderBottomLeftRadius: 6, borderBottomRightRadius: 6, alignItems: 'center', justifyContent: 'flex-end', paddingBottom: 8, backgroundColor: on(r.k) ? NOW : lit(r.k) ? KEY_COLORS.lit : KEY_COLORS.white }}>
           {r.k === MIDDLE_SA ? <View style={{ position: 'absolute', top: 0, left: 0, right: 0, height: 6, backgroundColor: KEY_COLORS.sa }} /> : null}
           {lit(r.k) || on(r.k) ? label(r.k, false) : null}
         </View>
@@ -107,6 +107,7 @@ export function KeyDrawing({ keys, now, x }: { keys: number[]; now: number[] | n
 }
 
 // ---------- the drawn harmonium: four parts that can glow and be tapped ----------
+// In the illustration style (DESIGN.md): fine lines and a soft gold wash, in the theme's art colours.
 export function HarmoniumDrawing({ glow, done, onTap, x }: { glow: PartId | null; done: PartId[]; onTap?: (p: PartId) => void; x: Experience }) {
   const t = useTheme();
   const part = (id: PartId, style: object, children: React.ReactNode) => {
@@ -118,28 +119,32 @@ export function HarmoniumDrawing({ glow, done, onTap, x }: { glow: PartId | null
         disabled={!onTap}
         accessibilityRole={onTap ? 'button' : undefined}
         accessibilityLabel={`${label}${g ? ', glowing: tap it' : d ? ', found' : ''}`}
-        style={({ pressed }) => [{ borderRadius: 10, borderWidth: g ? 4 : 1, borderColor: g ? t.accent : '#5B4630', opacity: pressed ? 0.8 : 1, minHeight: MIN_TOUCH, alignItems: 'center', justifyContent: 'center' }, style]}
+        style={({ pressed }) => [{ borderRadius: 10, borderWidth: g ? 4 : 1, borderColor: g ? t.ink : t.artLine, backgroundColor: g ? t.artFill2 : t.card, opacity: pressed ? 0.8 : 1, minHeight: MIN_TOUCH, alignItems: 'center', justifyContent: 'center' }, style]}
       >
         {children}
-        <Text style={{ fontFamily: fonts.bold, color: '#FBF7EE', fontSize: big(x, 15), marginTop: 2 }}>{d ? '✓ ' : ''}{label}</Text>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 4 }}>
+          {d ? <Icon name="checkmark" size={16} color={t.ink} /> : null}
+          <Text style={{ fontFamily: fonts.bold, color: t.ink, fontSize: big(x, 15) }}>{label}</Text>
+        </View>
       </Pressable>
     );
   };
+  const reed = (key: number, w: number, h: number) => <View key={key} style={{ width: w, height: h, borderRadius: w / 2, borderWidth: 1, borderColor: t.artLine }} />;
   return (
-    <View style={{ borderRadius: radius.card, backgroundColor: '#7A5534', padding: 10, gap: 8, marginVertical: 10 }}>
-      {part('bellows', { backgroundColor: '#3E2C1C', paddingVertical: 8 }, (
-        <View style={{ flexDirection: 'row', gap: 6 }}>{Array.from({ length: 10 }, (_, i) => <View key={i} style={{ width: 3, height: 22, backgroundColor: '#C9A877' }} />)}</View>
+    <View style={{ borderRadius: radius.card, backgroundColor: t.artFill, borderWidth: 1, borderColor: t.artLine, padding: 10, gap: 8, marginVertical: 10 }}>
+      {part('bellows', { paddingVertical: 8 }, (
+        <View style={{ flexDirection: 'row', gap: 6 }}>{Array.from({ length: 10 }, (_, i) => reed(i, 5, 22))}</View>
       ))}
       <View style={{ flexDirection: 'row', gap: 8 }}>
-        {part('stops', { flex: 3, backgroundColor: '#5B3F27', paddingVertical: 6 }, (
-          <View style={{ flexDirection: 'row', gap: 8 }}>{Array.from({ length: 4 }, (_, i) => <View key={i} style={{ width: 14, height: 14, borderRadius: 7, backgroundColor: '#E6D9BF' }} />)}</View>
+        {part('stops', { flex: 3, paddingVertical: 6 }, (
+          <View style={{ flexDirection: 'row', gap: 8 }}>{Array.from({ length: 4 }, (_, i) => reed(i, 14, 14))}</View>
         ))}
-        {part('drone', { flex: 2, backgroundColor: '#5B3F27', paddingVertical: 6 }, (
-          <View style={{ flexDirection: 'row', gap: 8 }}>{Array.from({ length: 2 }, (_, i) => <View key={i} style={{ width: 14, height: 14, borderRadius: 7, backgroundColor: KEY_COLORS.lit }} />)}</View>
+        {part('drone', { flex: 2, paddingVertical: 6 }, (
+          <View style={{ flexDirection: 'row', gap: 8 }}>{Array.from({ length: 2 }, (_, i) => <View key={i} style={{ width: 14, height: 14, borderRadius: 7, borderWidth: 1, borderColor: t.artLine, backgroundColor: KEY_COLORS.lit }} />)}</View>
         ))}
       </View>
-      {part('keys', { backgroundColor: KEY_COLORS.black, paddingVertical: 6 }, (
-        <View style={{ flexDirection: 'row' }}>{Array.from({ length: 10 }, (_, i) => <View key={i} style={{ width: 18, height: 30, backgroundColor: KEY_COLORS.white, borderWidth: 1, borderColor: '#CFC3AA' }} />)}</View>
+      {part('keys', { paddingVertical: 6 }, (
+        <View style={{ flexDirection: 'row' }}>{Array.from({ length: 10 }, (_, i) => <View key={i} style={{ width: 18, height: 30, backgroundColor: KEY_COLORS.white, borderWidth: 1, borderColor: KEY_COLORS.edge }} />)}</View>
       ))}
     </View>
   );
@@ -176,7 +181,7 @@ export function PumpPad({ count, total, onStroke, x }: { count: number; total: n
           {Array.from({ length: 12 }, (_, i) => <View key={i} style={{ width: 3, height: 56, backgroundColor: t.ink, opacity: 0.25 }} />)}
         </View>
         <View pointerEvents="none" style={{ position: 'absolute', left: `${Math.round(pos * 90)}%`, top: 18, width: 56, height: 56, borderRadius: 28, backgroundColor: t.accent, alignItems: 'center', justifyContent: 'center' }}>
-          <Ionicons name="swap-horizontal" size={26} color={t.onAccent} />
+          <Icon name="swap-horizontal" size={26} color={t.onAccent} />
         </View>
       </View>
       <View style={{ flexDirection: 'row', gap: 8, marginTop: 10, justifyContent: 'center' }}>
@@ -197,7 +202,7 @@ export function CheckList({ checks, at, onTap, x }: { checks: string[]; at: numb
         return (
           <Pressable key={i} onPress={() => onTap(i)} accessibilityRole="checkbox" accessibilityState={{ checked: done }} aria-checked={done} accessibilityLabel={c}
             style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 64, padding: 12, borderRadius: radius.card, borderWidth: glow ? 4 : 1, borderColor: glow ? t.accent : t.line, backgroundColor: done ? t.mint : t.card, opacity: pressed ? 0.85 : 1 })}>
-            <Ionicons name={done ? 'checkbox' : 'square-outline'} size={30} color={t.ink} />
+            <Icon name={done ? 'checkbox' : 'square-outline'} size={30} color={t.ink} />
             <Text style={[type.body, { flex: 1, color: t.ink, fontSize: big(x, 18), lineHeight: big(x, 25) }]}>{c}</Text>
           </Pressable>
         );
@@ -212,7 +217,7 @@ export function Gurmukhi({ text, x }: { text: string; x: Experience }) {
   const t = useTheme();
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 8, marginTop: 8 }}>
-      <Text style={{ fontFamily: fonts.gurmukhi, color: t.ink, fontSize: big(x, 22), lineHeight: big(x, 34) }}>{text}</Text>
+      <Text style={{ fontFamily: fonts.gurmukhi, color: t.ink, fontSize: big(x, 22), lineHeight: GURMUKHI_LINE(big(x, 22)) }}>{text}</Text>
       <Text style={[type.small, { color: t.sub, fontSize: big(x, 12) }]}>{`Punjabi: ${PA_REVIEW}`}</Text>
     </View>
   );
@@ -221,8 +226,8 @@ export function WordsBox({ title, terms, x, link }: { title: string; terms: Term
   const t = useTheme();
   if (!terms.length && !link) return null;
   return (
-    <Card tone="sand" style={{ marginTop: 12 }}>
-      <Text style={[type.overline, { color: t.ink, fontSize: big(x, 12) }]}>{title}</Text>
+    <View style={{ backgroundColor: t.sand, borderRadius: radius.card, padding: 14, marginTop: 12 }}>
+      <Text accessibilityRole="header" style={[type.bodyStrong, { color: t.ink, fontSize: big(x, 16) }]}>{title}</Text>
       {terms.map((g) => (
         <View key={g.id} style={{ marginTop: 8 }}>
           <Text style={[type.bodyStrong, { color: t.ink, fontSize: big(x, 18) }]}>{g.term}{g.pa ? <Text style={{ fontFamily: fonts.gurmukhi }}>{`  ${g.pa}`}</Text> : null}</Text>
@@ -231,11 +236,11 @@ export function WordsBox({ title, terms, x, link }: { title: string; terms: Term
       ))}
       {link ? (
         <Pressable onPress={() => router.push('/harmonium/glossary')} accessibilityRole="button" style={{ minHeight: MIN_TOUCH, flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 6 }}>
-          <Ionicons name="book" size={20} color={t.ink} />
+          <Icon name="book" size={20} color={t.ink} />
           <Text style={[type.bodyStrong, { color: t.ink, fontSize: big(x, 16) }]}>All the words, in plain English</Text>
         </Pressable>
       ) : null}
       {terms.some((g) => g.pa) ? <Text style={[type.small, { color: t.sub, marginTop: 6, fontSize: big(x, 12) }]}>{`Punjabi words: ${PA_REVIEW}.`}</Text> : null}
-    </Card>
+    </View>
   );
 }

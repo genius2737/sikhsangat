@@ -4,13 +4,15 @@
 // VoiceOver and TalkBack users play.
 import React, { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { GestureResponderEvent, LayoutChangeEvent, Platform, Pressable, ScrollView, Text, View, ViewStyle } from 'react-native';
-import { fonts, MIN_TOUCH, radius, type, useTheme } from '@/ui';
+import { fonts, light, MIN_TOUCH, radius, type, useTheme } from '@/ui';
 import { useScreenReader } from '@/learn/hooks';
 import { isBlack, KEY_COUNT, keyAt, keyboardLayout, keyLabel, keyName, keyX, Labels, MIDDLE_SA, type KeyRect } from './logic';
 
+// Ivory and navy keys with a soft gold light, the same in both themes: an instrument does not change colour at night.
 export const KEY_COLORS = {
-  white: '#FBF7EE', whiteDown: '#E6D9BF', black: '#1E2B33', blackDown: '#3E5868',
-  inkOnWhite: '#12303F', inkOnBlack: '#F5EFE4', lit: '#F2B134', litInk: '#12303F', sa: '#C26A0A',
+  white: light.card, whiteDown: light.track, black: light.navy, blackDown: light.sub,
+  inkOnWhite: light.ink, inkOnBlack: light.onNavy, lit: light.accent, litInk: light.onAccent, sa: light.icon,
+  edge: light.gold,
 };
 
 type Props = {
@@ -184,7 +186,7 @@ const Key = memo(function Key({ r, labels, shift, down, lit, highContrast, textS
   );
   const style = {
     position: 'absolute' as const, left: r.x, top: r.y, width: r.w, height: r.h, backgroundColor: bg,
-    borderWidth: highContrast ? 2 : 1, borderColor: r.black ? '#0B1418' : highContrast ? KEY_COLORS.inkOnWhite : '#CFC3AA',
+    borderWidth: highContrast ? 2 : 1, borderColor: r.black ? KEY_COLORS.black : highContrast ? KEY_COLORS.inkOnWhite : KEY_COLORS.edge,
     borderBottomLeftRadius: 8, borderBottomRightRadius: 8, alignItems: 'center' as const, justifyContent: 'flex-end' as const,
     paddingBottom: r.black ? 8 : 12, zIndex: r.black ? 2 : 1,
   };

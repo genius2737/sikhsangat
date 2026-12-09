@@ -1,7 +1,9 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Text, View } from 'react-native';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
-import { Button, Card, P, Pill, Screen, type, useTheme } from '@/ui';
+import { Button, P, Pill, radius, Screen, type, useTheme } from '@/ui';
+import { LearnPhatti } from '@/art';
+import { StateNote } from '@/listen/page';
 import { useLook } from '@/learn/hooks';
 import * as audio from '@/harmonium/audio';
 import { Bellows, DroneControls, HarmoniumGate, NotationView, TaalGuide } from '@/harmonium/components';
@@ -19,7 +21,7 @@ function Play() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const data = useHarmoniumData();
   const piece = data.pieces.find((p) => p.id === id);
-  if (!piece) return <Screen><Stack.Screen options={{ title: 'Practice' }} /><Card><P>This piece is not available.</P></Card></Screen>;
+  if (!piece) return <Screen><Stack.Screen options={{ title: 'Practice' }} /><StateNote art={LearnPhatti} body="This piece is not available." /></Screen>;
   return <PlayPiece key={piece.id} pieceId={piece.id} />;
 }
 
@@ -143,14 +145,14 @@ function PlayPiece({ pieceId }: { pieceId: string }) {
       {mode === 'slow' && tl ? <TaalGuide id={tl.id} beat={beat} x={x} /> : null}
 
       {match.done ? (
-        <Card tone={passed ? 'mint' : 'sand'} style={{ marginTop: 14 }}>
+        <View style={{ backgroundColor: passed ? t.mint : t.sand, borderRadius: radius.card, padding: 16, marginTop: 14 }}>
           <Text style={[type.heading, { color: t.ink, fontSize: 18 * Math.min(s, 1.3) }]}>{pieceMessage(x.age, match, steps)}</Text>
           {match.timed ? <P style={{ fontSize: 15 * s }}>{`${match.onTime} of ${match.timed} notes near the beat.`}</P> : null}
           <View style={{ gap: 10, marginTop: 8 }}>
             <Button title="Play again" icon="refresh" onPress={() => (mode === 'slow' ? slow() : restart('wait'))} />
             {lesson ? <Button title={`Back to ${lesson.code}`} tone="ghost" onPress={() => router.back()} /> : null}
           </View>
-        </Card>
+        </View>
       ) : (
         <Text accessibilityLiveRegion="polite" style={[type.bodyStrong, { color: t.ink, fontSize: 15 * s, marginTop: 12 }]}>
           {mode === 'listen' ? '' : `${match.i} of ${steps.length} notes played`}

@@ -2,8 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { router, Stack } from 'expo-router';
 import { Button, fonts, GURMUKHI_LINE, MIN_TOUCH, P, ProgressBar, radius, Screen, type, useTheme } from '@/ui';
-import { Icon } from '@/art/Icon';
-import { LHeading, StepMark } from '@/learn/components';
+import { LHeading, PathStep } from '@/learn/components';
 import { useCourse, useCourseData, useCourseExperience, useLook, useToday } from '@/learn/hooks';
 import { currentStep, stepOpen, weakKeys } from '@/learn/logic';
 import type { StepKind } from '@/data/course';
@@ -68,26 +67,21 @@ function Course() {
           return (
             <View key={st.id}>
               {heading ? <LHeading x={x}>{heading}</LHeading> : null}
-              <Pressable
-                disabled={!open}
+              <PathStep
+                x={x}
+                n={i + 1}
+                title={`${i + 1}. ${st.title}`}
+                done={passed}
+                open={open}
+                current={current}
+                first={!!heading}
+                last={last}
                 onPress={() => router.push(`/learn/step?n=${i}`)}
-                accessibilityRole="button"
-                accessibilityState={{ disabled: !open }}
-                accessibilityLabel={`Step ${i + 1}, ${st.title}. ${passed ? 'Passed.' : open ? 'Open.' : `Locked. Pass step ${i} to open it.`} ${st.summary}`}
-                style={({ pressed }) => ({ flexDirection: 'row', gap: 14, minHeight: MIN_TOUCH + 28, paddingHorizontal: 8, borderRadius: radius.chip, backgroundColor: current || pressed ? t.sand : 'transparent' })}
+                label={`Step ${i + 1}, ${st.title}. ${passed ? 'Passed.' : open ? 'Open.' : `Locked. Pass step ${i} to open it.`} ${st.summary}`}
               >
-                <View style={{ alignItems: 'center', width: 40 }}>
-                  <View style={{ width: 1, height: 12, backgroundColor: heading ? 'transparent' : look.line }} />
-                  <StepMark n={i + 1} done={passed} open={open} />
-                  <View style={{ width: 1, flex: 1, backgroundColor: last ? 'transparent' : look.line }} />
-                </View>
-                <View style={{ flex: 1, paddingVertical: 14 }}>
-                  <Text style={[type.bodyStrong, { color: open ? t.ink : look.sub, fontSize: 16 * s, lineHeight: 24 * s }]}>{i + 1}. {st.title}</Text>
-                  {st.gurmukhi ? <Text style={{ fontFamily: fonts.gurmukhi, color: look.sub, fontSize: 18 * s, lineHeight: GURMUKHI_LINE(18 * s) }}>{st.gurmukhi}</Text> : null}
-                  <Text style={[type.small, { color: look.sub, fontSize: 14 * s, lineHeight: 20 * s }]}>{open ? st.summary : `Opens when you pass step ${i}.`}</Text>
-                </View>
-                {open ? <View style={{ alignSelf: 'center' }}><Icon name="chevron-forward" size={18} color={look.sub} /></View> : null}
-              </Pressable>
+                {st.gurmukhi ? <Text style={{ fontFamily: fonts.gurmukhi, color: look.sub, fontSize: 18 * s, lineHeight: GURMUKHI_LINE(18 * s) }}>{st.gurmukhi}</Text> : null}
+                <Text style={[type.small, { color: look.sub, fontSize: 14 * s, lineHeight: 20 * s }]}>{open ? st.summary : `Opens when you pass step ${i}.`}</Text>
+              </PathStep>
             </View>
           );
         })}

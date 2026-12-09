@@ -8,8 +8,9 @@ import React, { useCallback, useRef, useState } from 'react';
 import { Pressable, ScrollView, Text, useWindowDimensions, View } from 'react-native';
 import { router, Stack } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Ionicons } from '@expo/vector-icons';
 import { Button, MIN_TOUCH, radius, type, useTheme } from '@/ui';
+import { Icon, type IconName } from '@/art/Icon';
+import { OnboardListen } from '@/art';
 import * as audio from './audio';
 import { useFeel, useHarmonium, useInstrument } from './hooks';
 import { Keyboard } from './Keyboard';
@@ -81,13 +82,13 @@ export function PlayingScreen({ title, children, lit, onDown, onUp }: {
   }
 
   const L = landscapeLayout({ width, height, insets, minWhite: f.whiteW, panel });
-  const barBtn = (icon: React.ComponentProps<typeof Ionicons>['name'], label: string, a11y: string, onPress: () => void, expanded?: boolean) => (
+  const barBtn = (icon: IconName, label: string, a11y: string, onPress: () => void, expanded?: boolean) => (
     <Pressable
       onPress={onPress} accessibilityRole="button" accessibilityLabel={a11y}
       accessibilityState={expanded == null ? undefined : { expanded }} hitSlop={4}
       style={({ pressed }) => ({ minWidth: MIN_TOUCH, height: MIN_TOUCH, paddingHorizontal: label ? 12 : 0, borderRadius: radius.pill, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, borderWidth: f.highContrast ? 2 : 1, borderColor: expanded ? t.ink : t.line, backgroundColor: expanded ? t.sand : t.card, opacity: pressed ? 0.8 : 1 })}
     >
-      <Ionicons name={icon} size={20} color={t.ink} />
+      <Icon name={icon} size={20} color={t.ink} />
       {label ? <Text style={[type.label, { color: t.ink, fontSize: 14 * s }]}>{label}</Text> : null}
     </Pressable>
   );
@@ -140,7 +141,8 @@ function TurnOverlay({ onTurn, onUpright, textScale }: { onTurn?: () => void; on
   const t = useTheme();
   return (
     <View accessibilityViewIsModal style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: t.bg, alignItems: 'center', justifyContent: 'center', padding: 24, gap: 14 }}>
-      <Ionicons name="phone-landscape-outline" size={64} color={t.ink} />
+      <OnboardListen style={{ maxWidth: 220 }} />
+      <Icon name="phone-landscape-outline" size={40} color={t.icon} />
       <Text accessibilityRole="header" style={[type.title, { color: t.ink, fontSize: 24 * textScale, textAlign: 'center' }]}>Turn your phone sideways</Text>
       <Text style={[type.body, { color: t.sub, fontSize: 16 * textScale, lineHeight: 23 * textScale, textAlign: 'center', maxWidth: 420 }]}>
         The harmonium plays sideways, so every key is wide enough to press. If it does not turn, check that rotation is not locked on your phone.
