@@ -2,7 +2,7 @@
 // underline tabs, the round play mark of a recording row and the credit line.
 // Colours, faces and pictures come from the theme and src/art only.
 import React from 'react';
-import { Pressable, Text, View, type StyleProp, type ViewStyle } from 'react-native';
+import { Pressable, ScrollView, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 import { MIN_TOUCH, type, typo, useA11yPass, useTheme, radius } from '@/ui';
 import { decorative, pressedState } from '@/a11y';
 import { Icon, type IconName } from '@/art/Icon';
@@ -23,14 +23,15 @@ export function Opener({ art: Art, width = 300, children }: { art?: Picture; wid
 
 export type Tab<K extends string> = { key: K; label: string; icon?: IconName; a11y?: string };
 
-// Words on the page with a gold rule under the chosen one: a choice of view, not a row of boxes.
+// Words on the page with a gold rule under the chosen one: a choice of view, not a row of boxes. One row that scrolls
+// sideways when the words do not fit (never a second line of tabs); `fill` shares the width equally instead.
 export function Tabs<K extends string>({ items, value, onChange, role = 'tab', fill, style }: {
   items: Tab<K>[]; value: K; onChange: (k: K) => void; role?: 'tab' | 'button'; fill?: boolean; style?: StyleProp<ViewStyle>;
 }) {
   const t = useTheme();
   const a11y = useA11yPass();
-  return (
-    <View accessibilityRole={role === 'tab' ? 'tablist' : undefined} style={[{ flexDirection: 'row', flexWrap: 'wrap', columnGap: fill ? 0 : 20, borderBottomWidth: 1, borderBottomColor: t.line }, style]}>
+  const row = (
+    <>
       {items.map((x) => {
         const sel = x.key === value;
         return (
@@ -48,6 +49,13 @@ export function Tabs<K extends string>({ items, value, onChange, role = 'tab', f
           </Pressable>
         );
       })}
+    </>
+  );
+  const frame = [{ borderBottomWidth: 1, borderBottomColor: t.line }, style];
+  if (fill) return <View accessibilityRole={role === 'tab' ? 'tablist' : undefined} style={[{ flexDirection: 'row' }, ...frame]}>{row}</View>;
+  return (
+    <View accessibilityRole={role === 'tab' ? 'tablist' : undefined} style={frame}>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ columnGap: 20 }}>{row}</ScrollView>
     </View>
   );
 }
