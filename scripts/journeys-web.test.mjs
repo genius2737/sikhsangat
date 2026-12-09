@@ -194,7 +194,7 @@ async function main() {
       assert(after.length < before.length - 200, 'English off did not hide the translation');
       await page.getByRole('switch', { name: /English/ }).or(page.getByRole('button', { name: /English/ })).first().click();
       await fits('hukamnama');
-      const save = page.getByRole('button', { name: /(^|\s)Save$/ }).last();
+      const save = page.getByRole('button', { name: /(^|\s)(Save|\u0A38\u0A70\u0A2D\u0A3E\u0A32\u0A4B|\u0938\u0939\u0947\u091C\u0947\u0902)$/ }).last();
       await save.click();
       await go('/favorites');
       const fav = await body();
@@ -468,7 +468,7 @@ async function main() {
         await page.waitForTimeout(1200);
         const u = page.url();
         const t = await body();
-        if (t.trim().length < 30 || u === origin + '/more') blank.push(`${n} (${u.replace(origin, '')})`);
+        if (t.trim().length < 30 || u === origin + '/more') blank.push(`${n} (${u.replace(origin, '')}) "${t.trim().slice(0, 40)}"`);
       }
       assert(!blank.length, `blank or did not open: ${blank.join(', ')}`);
     });
