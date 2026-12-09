@@ -38,7 +38,7 @@ export default function Amritvela() {
 
   const linkRow = (l: (typeof OUTSIDE_LINKS)[number]) => (
     <Pressable key={l.id} onPress={() => openLink(l.url, { title: l.label })} accessibilityRole="button" accessibilityLabel={`${l.label}. ${l.detail}. Plays here, in the provider's own player.`}
-      style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 60, paddingVertical: 12, borderTopWidth: 1, borderTopColor: t.line, backgroundColor: pressed ? t.sand : 'transparent' })}>
+      style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 44, paddingVertical: 12, borderTopWidth: 1, borderTopColor: t.line, backgroundColor: pressed ? t.sand : 'transparent' })}>
       <View style={{ flex: 1 }}>
         <Text style={[type.label, { color: t.ink }]}>{l.label}</Text>
         <Text style={[type.small, { color: t.sub }]}>{l.detail}</Text>

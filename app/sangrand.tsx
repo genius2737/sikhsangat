@@ -69,7 +69,7 @@ function SangrandAudio({ monthKey }: { monthKey: string }) {
   const title = String(content.config.sangrand_audio_title || '') || 'Sangrand reading';
   if (!url) return null;
   if (failed) return <Text style={[type.small, { color: t.sub, marginTop: 10 }]}>{SANGRAND_TEXT.failed}</Text>;
-  if (isAllowedEmbed(url)) return <View style={{ marginTop: 12 }}><OfficialEmbed url={url} title={title} onFailed={() => setFailed(true)} /></View>;
+  if (isAllowedEmbed(url)) return <View style={{ marginTop: 12, alignSelf: 'stretch' }}><OfficialEmbed url={url} title={title} onFailed={() => setFailed(true)} /></View>;
   if (!/^https:\/\//i.test(url)) return null;
   const key = `vyakhya:sangrand-${monthKey}`;
   const mine = listen.item?.key === key;
