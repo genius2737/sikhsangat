@@ -138,7 +138,7 @@ export default function NewsScreen() {
 
       {news ? (
         <>
-          <SectionTitle title={news.fetchedAt ? T.updated(timeAgo(news.fetchedAt, Date.now())) : T.title} action={state === 'loading' ? undefined : T.refresh} onAction={refresh} />
+          <SectionTitle title={news.fetchedAt ? T.updated(timeAgo(news.fetchedAt, Date.now())) : T.latest} action={state === 'loading' ? undefined : T.refresh} onAction={refresh} />
           {search ? <SearchBox value={q} onChange={setQ} placeholder="Search headlines" /> : null}
           {items.length === 0 ? <StateNote art={EmptySearch} body={search && q.trim() && visible.length ? 'Nothing matches.' : T.empty} /> : (
             <ListGroup>

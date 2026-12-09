@@ -9,7 +9,7 @@ import { Icon } from '@/art/Icon';
 import { EmptySearch } from '@/art/objects';
 import { NO_OUTLINE, frame } from '@/focusRing';
 import { router } from 'expo-router';
-import { Button, GURMUKHI_LINE, Pill, fonts, radius, type, typo, useIconText, useTheme } from '@/ui';
+import { Button, GURMUKHI_LINE, Pill, fonts, radius, type, typo, useIconText, useTheme, MIN_TOUCH } from '@/ui';
 import { StateNote } from '@/page/parts';
 import type { ReaderAids, ReaderFollow, ReaderText } from '@/Reader';
 import { cleanQuery, MIN_QUERY } from '@/sggs/ang';
@@ -155,7 +155,7 @@ export function SourceSearch() {
           style={[{ flex: 1, color: t.ink, fontFamily: fonts.gurmukhi, fontSize: 17, minHeight: 44, paddingVertical: 0 }, NO_OUTLINE]}
         />
         {text ? (
-          <Pressable onPress={() => setText('')} accessibilityRole="button" accessibilityLabel="Clear" style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}>
+          <Pressable onPress={() => setText('')} accessibilityRole="button" accessibilityLabel="Clear" style={{ width: MIN_TOUCH, height: MIN_TOUCH, alignItems: 'center', justifyContent: 'center' }}>
             <Icon name="close-circle" size={20} color={t.sub} />
           </Pressable>
         ) : null}

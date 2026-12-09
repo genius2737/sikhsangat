@@ -16,7 +16,7 @@ export function Opener({ art: Art, width = 300, children }: { art?: Picture; wid
   return (
     <View style={{ alignItems: 'center', marginBottom: 20 }}>
       {Art ? <Art style={{ maxWidth: width, marginBottom: children ? 14 : 0 }} /> : null}
-      {children ? <Text style={[typo('body', children), { color: t.sub, textAlign: 'center', maxWidth: 520 }]}>{children}</Text> : null}
+      {children ? <Text style={[typo('body', children), { color: t.sub, textAlign: 'left', alignSelf: 'flex-start', maxWidth: 480 }]}>{children}</Text> : null}
     </View>
   );
 }

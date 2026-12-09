@@ -84,4 +84,49 @@ ok(() => {
   assert.ok(!/border-radius:\s*(?:999px|99px)/.test(css), 'no pill buttons or chips in the dashboard');
 }, 'dashboard shapes use the same radius scale');
 
+// Job 71: rules the code must keep, checked over every screen and part (.tsx in app and src).
+const screens = sources.filter((f) => f.endsWith('.tsx'));
+const lines = (f) => read(f).split('\n');
+
+// Colours come from the theme. The only hex values left are a video's black letterbox, the white page of an embedded
+// player, the config default accent, and one word-state colour on the karaoke text.
+const HEX_OK = new Set(['src/amritvela/Player.tsx', 'src/amritvela/Player.web.tsx', 'src/listen/OfficialEmbed.tsx', 'src/listen/OfficialEmbed.web.tsx', 'src/content.tsx', 'src/library/SyncedText.tsx']);
+ok(() => {
+  const hits = screens.filter((f) => !HEX_OK.has(f.replace(/\\/g, '/')) && lines(f).some((l) => !/^\s*\/\//.test(l) && /#[0-9A-Fa-f]{6}\b|#[0-9A-Fa-f]{3}\b(?![0-9A-Za-z])/.test(l.replace(/'[^']*#[^']*'\s*\)?\s*:\s*false/, ''))));
+  assert.deepEqual(hits, [], `a raw hex colour in: ${hits.join(', ')}`);
+}, `no raw hex colour in ${screens.length} screens and parts`);
+
+// Dark mode: a screen never reads the system colour scheme itself (the app theme does), and never fixes navy or white.
+ok(() => {
+  const hits = screens.filter((f) => f.replace(/\\/g, '/') !== 'app/settings.tsx' && /useColorScheme|Appearance\.get/.test(read(f)));
+  assert.deepEqual(hits, [], `reads the system colour scheme: ${hits.join(', ')}`);
+}, 'no screen reads the system colour scheme itself');
+
+// Shape: the scale has a floor (a box is never below 12, a mark 8), and no screen fixes a reading column of its own.
+ok(() => {
+  const r = Object.fromEntries([...theme.match(/export const radius = \{([^}]*)\}/)[1].matchAll(/(\w+): (\d+)/g)].map((m) => [m[1], +m[2]]));
+  for (const k of ['card', 'control', 'chip', 'field', 'sheet']) assert.ok(r[k] >= 12, `radius.${k} is ${r[k]}, the floor is 12`);
+  assert.ok(r.mark >= 8 && r.tile >= 24, 'mark floor 8, arch tile large');
+  const cols = screens.filter((f) => lines(f).some((l) => /maxWidth: 640/.test(l)));
+  assert.deepEqual(cols, [], `a written 640 column in: ${cols.join(', ')}; use column from src/theme.ts`);
+}, 'radius scale keeps its floor; reading columns use the column token');
+
+// Touch (app): 48 px. A control that takes a press and fixes a height or minimum height below 48 fails.
+ok(() => {
+  const bad = [];
+  for (const f of screens) lines(f).forEach((l, i) => {
+    if (!/onPress|<Pressable|Pressable\b/.test(l)) return;
+    for (const m of l.matchAll(/(?:minHeight|minWidth|height|width): (\d+)/g)) if (+m[1] >= 20 && +m[1] < 48 && /min(Height|Width)|\bheight\b/.test(m[0]) ) bad.push(`${f}:${i + 1} ${m[0]}`);
+  });
+  assert.deepEqual(bad, [], `touch targets under 48: ${bad.join('; ')}`);
+}, 'no pressable fixes a height or minimum size under 48');
+
+// Dashboard (44): the same, in CSS: a control class never sets a min-height under 44.
+ok(() => {
+  const css = read('backend/admin.html').split('</style>')[0];
+  assert.ok(/--touch:\s*44px|min-height:\s*44px/.test(css), 'dashboard controls are 44 px');
+  const bad = [...css.matchAll(/(button|\.btn|select|input[^{]*|summary|\.chk)[^{]*\{[^}]*min-height:\s*(\d+)px/g)].filter((m) => +m[2] < 44).map((m) => m[0].slice(0, 60));
+  assert.deepEqual(bad, [], `dashboard controls under 44: ${bad.join('; ')}`);
+}, 'dashboard controls are at least 44 px');
+
 console.log(`\n${n} design rule tests passed`);

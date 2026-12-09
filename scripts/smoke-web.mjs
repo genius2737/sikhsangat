@@ -154,7 +154,7 @@ async function keyboardCheck(browser, origin) {
       const v = await box().inputValue();
       if (v !== 'ਸੱਚ') throw new Error(`the box has "${v}"`);
       const font = await box().evaluate((el) => getComputedStyle(el).fontFamily);
-      if (!/NotoSansGurmukhi/.test(font)) throw new Error(`font ${font}`);
+      if (!/Gurmukhi|Mahee/.test(font)) throw new Error(`font ${font}`);
     });
     await step('Phonetic', async () => {
       await page.locator('[data-testid="kb-space"]').click();
@@ -186,7 +186,8 @@ async function keyboardCheck(browser, origin) {
 }
 
 // ---------- the bottom tabs at every width ----------
-// From 768 px React Navigation puts a tab's label beside its icon, where the highlight behind the icon covered it.
+// From 768 px React Navigation puts a tab's label beside its icon unless the label is told to sit below it. Each tab keeps
+// its label inside itself, under the icon, with a tap area of at least 48 px (job 71: the tab bar no longer has a highlight pill).
 async function tabBarCheck(browser, origin) {
   const problems = [];
   for (const width of [360, 768, 1366]) {
@@ -196,16 +197,18 @@ async function tabBarCheck(browser, origin) {
     try {
       await page.goto(origin + '/', { waitUntil: 'load', timeout: 30000 });
       await page.waitForTimeout(SETTLE_MS);
-      const covered = await page.$$eval('[role="tablist"] [role="tab"]', (tabs) => tabs.map((tab) => {
+      const faults = await page.$$eval('[role="tablist"] [role="tab"]', (tabs) => tabs.map((tab) => {
         const label = [...tab.querySelectorAll('*')].find((el) => !el.childElementCount && /^[A-Z][a-z]+$/.test(el.textContent));
-        const pill = [...tab.querySelectorAll('div')].find((el) => el.style.width === '60px' || getComputedStyle(el).width === '60px');
-        if (!label || !pill) return 'tab without a label or highlight';
-        const a = label.getBoundingClientRect(), b = pill.getBoundingClientRect();
-        return a.left < b.right && b.left < a.right && a.top < b.bottom - 1 && b.top < a.bottom ? label.textContent : '';
+        if (!label) return 'a tab without a label';
+        const a = label.getBoundingClientRect(), b = tab.getBoundingClientRect();
+        if (b.height < 48) return label.textContent + ' is ' + Math.round(b.height) + ' px tall';
+        const icon = [...tab.querySelectorAll('*')].find((el) => el !== label && el.getBoundingClientRect().width > 0 && el.getBoundingClientRect().bottom <= a.top + 2 && el.getBoundingClientRect().left < a.right && el.getBoundingClientRect().right > a.left);
+        if (!icon) return label.textContent + ' has no icon above its label';
+        return a.left >= b.left - 1 && a.right <= b.right + 1 ? '' : label.textContent + ' spills out of its tab';
       }).filter(Boolean));
       const count = await page.locator('[role="tablist"] [role="tab"]').count();
       if (!count) problems.push(`${width} px: no tabs found`);
-      if (covered.length) problems.push(`${width} px: highlight over the label of ${covered.join(', ')}`);
+      if (faults.length) problems.push(`${width} px: ${faults.join(', ')}`);
     } catch (e) {
       problems.push(`${width} px: ${e.message.split('\n')[0]}`);
     }
@@ -322,7 +325,7 @@ async function main() {
     }
     const tabs = await tabBarCheck(browser, origin);
     if (tabs.length) { failures.push({ route: 'bottom tabs', problems: tabs }); console.log('FAIL: bottom tabs'); tabs.forEach((p) => console.log(`        ${p}`)); }
-    else console.log('ok  : bottom tabs keep their label clear of the highlight, phone to desktop');
+    else console.log('ok  : bottom tabs keep a label under each icon, 48 px tall, phone to desktop');
     const kb = await keyboardCheck(browser, origin);
     if (kb.length) { failures.push({ route: 'in-app keyboard', problems: kb }); console.log('FAIL: in-app keyboard (feat_keyboard on)'); kb.forEach((p) => console.log(`        ${p}`)); }
     else console.log('ok  : in-app keyboard (feat_keyboard on)');

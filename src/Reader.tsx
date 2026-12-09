@@ -24,6 +24,7 @@ import { verseWords } from './library/wordsync';
 import { useFollowAlong } from './paath/hooks';
 import { FollowBar } from './paath/components';
 import { tr } from './paath/logic';
+import { joinClosingMarks, spaceBefore } from './reader/closing';
 import { pressedState } from '@/a11y';
 
 // A spot to scroll back to: a verse and how far into it, or a raw offset saved by older builds in the main store.
@@ -409,15 +410,15 @@ export function Reader({ id, load, header, footer, panel, baniId, aids, follow: 
       ) : null}
       <View style={{ borderTopWidth: 1, borderTopColor: t.line, backgroundColor: t.bg, paddingBottom: Math.max(insets.bottom, 6) }}>
         <View style={[COLUMN, { flexDirection: 'row', gap: 4, paddingHorizontal: 8, paddingTop: 6 }]}>
-          <BarButton icon={auto ? 'pause' : 'play'} label={auto ? L.stopScroll : L.autoScroll} active={auto} onPress={() => { if (!auto) setFollowing(false); setAuto(!auto); }} />
+          <BarButton icon={auto ? 'pause' : 'play'} label={auto ? (text?.stopScroll ?? tr('barStop', fa.lang)) : (text?.autoScroll ?? tr('barAuto', fa.lang))} active={auto} onPress={() => { if (!auto) setFollowing(false); setAuto(!auto); }} />
           {fa.enabled && fa.mode !== 'wordsync' ? <BarButton icon={fa.running ? 'pause' : 'footsteps-outline'} label={followLabel} active={fa.running} onPress={() => { setFollowAsked(true); fa.toggle(); }} /> : null}
           {along ? (
             <BarButton icon={following ? 'pause' : 'footsteps-outline'} label={following ? along.stop : along.start} active={hl >= 0}
               onPress={() => (following ? setFollowing(false) : startFollow())}
               onLongPress={() => { setFollowing(false); setHl(-1); }} />
           ) : null}
-          <BarButton icon="text" label={L.options} name={L.optionsLabel} active={options} expanded={options} onPress={() => setOptions(!options)} />
-          <BarButton icon={saved ? 'bookmark' : 'bookmark-outline'} label={saved ? L.saved : L.save} active={saved} onPress={() => toggleFav(id)} />
+          <BarButton icon="text" label={text?.options ?? tr('barText', fa.lang)} name={L.optionsLabel} active={options} expanded={options} onPress={() => setOptions(!options)} />
+          <BarButton icon={saved ? 'bookmark' : 'bookmark-outline'} label={saved ? (text?.saved ?? tr('barSaved', fa.lang)) : (text?.save ?? tr('barSave', fa.lang))} active={saved} onPress={() => toggleFav(id)} />
         </View>
       </View>
     </View>
@@ -456,10 +457,10 @@ const VerseRow = memo(function VerseRow({ v, i, word, followed, fontSize, englis
     >
       {gurmukhi ? <Text {...(gurmukhiLang(a11y) as object)} style={{ color: t.ink, fontFamily: fonts.gurmukhiBold, fontSize, lineHeight: GURMUKHI_LINE(fontSize) }}>
         {lit < 0
-          ? (larivaar ? v.gurmukhi.replace(/\s+/g, '') : v.gurmukhi)
+          ? (larivaar ? v.gurmukhi.replace(/\s+/g, '') : joinClosingMarks(v.gurmukhi))
           : shown.map((w, k) => (
             <React.Fragment key={k}>
-              {k > 0 && !larivaar ? ' ' : null}
+              {k > 0 && !larivaar ? spaceBefore(shown, k) : null}
               <Text style={k === lit ? { backgroundColor: t.accent, color: t.onAccent } : undefined}>{w}</Text>
             </React.Fragment>
           ))}
