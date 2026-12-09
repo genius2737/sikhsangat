@@ -2,7 +2,7 @@ import React from 'react';
 import { router } from 'expo-router';
 import { Button, ListItem, Screen, type IconName } from '@/ui';
 import { EmptySaved } from '@/art';
-import { EmptyState, Group } from '@/page/parts';
+import { StateNote, Group } from '@/page/parts';
 import { useApp } from '@/store';
 import { NITNEM } from '@/data/nitnem';
 import { useSakhis } from '@/sakhis/hooks';
@@ -74,9 +74,9 @@ export default function Favorites() {
   return (
     <Screen>
       {items.length === 0 ? (
-        <EmptyState art={EmptySaved} text="Nothing saved yet. Tap “Save” inside any reader or story.">
+        <StateNote art={EmptySaved} body="Nothing saved yet. Tap “Save” inside any reader or story.">
           <Button title="Open Nitnem" tone="ghost" onPress={() => router.push('/nitnem')} />
-        </EmptyState>
+        </StateNote>
       ) : null}
       {groups.map((g) => (
         <Group key={g.kind} title={g.label}>

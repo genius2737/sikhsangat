@@ -5,7 +5,7 @@ import { TextBox } from '@/keyboard/Keyboard';
 import { LangHint } from '@/keyboard/LangSwitcher';
 import { Button, GURMUKHI_LINE, MIN_TOUCH, P, Pill, radius, Row, Screen, SectionTitle, fonts, type, useTheme } from '@/ui';
 import { EmptyOffline } from '@/art';
-import { EmptyState } from '@/page/parts';
+import { StateNote } from '@/page/parts';
 import { API_URL, useContent } from '@/content';
 import { LANGS, LANG_LABEL, MAX_QUESTION, TEXT, citationTarget, detectLanguage, parseAnswer, questionError, splitAnswer, thumbsDownBody, type Answer, type Lang, type Source } from '@/ask/logic';
 
@@ -37,8 +37,8 @@ export default function Ask() {
   const T = TEXT[lang];
   const title = <Stack.Screen options={{ title: T.title }} />;
 
-  if (!on('ask_ai')) return <Screen>{title}<EmptyState art={EmptyOffline} text={T.off} /></Screen>;
-  if (!API_URL) return <Screen>{title}<EmptyState art={EmptyOffline} text={T.noServer} /></Screen>;
+  if (!on('ask_ai')) return <Screen>{title}<StateNote art={EmptyOffline} body={T.off} /></Screen>;
+  if (!API_URL) return <Screen>{title}<StateNote art={EmptyOffline} body={T.noServer} /></Screen>;
 
   const send = async () => {
     const q = question.trim();

@@ -3,7 +3,7 @@ import { Text, View } from 'react-native';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { Button, P, Pill, radius, Screen, type, useTheme } from '@/ui';
 import { LearnPhatti } from '@/art';
-import { StateNote } from '@/listen/page';
+import { StateNote } from '@/page/parts';
 import { DroneControls, HarmoniumGate, Metronome, NotationView } from '@/harmonium/components';
 import { CHAPTERS, COURSE, GLOSSARY, type CourseStep, type PartId } from '@/harmonium/course';
 import { finishWords, harmoniumScore } from '@/harmonium/coach';

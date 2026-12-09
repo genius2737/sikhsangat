@@ -2,8 +2,8 @@ import React, { useMemo, useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
 import { Stack } from 'expo-router';
 import { Button, GText, H, P, Pill, type, useTheme } from '@/ui';
-import { EmptyOffline, EmptySearch } from '@/art';
-import { EmptyState, EntryRow, SearchField } from '@/page/parts';
+import { EmptySaved, EmptySearch } from '@/art';
+import { StateNote, EntryRow, SearchField } from '@/page/parts';
 import { searchAny } from '@/keyboard/logic';
 import { useContent } from '@/content';
 import { openLink } from '@/links/open';
@@ -35,7 +35,7 @@ export default function HistoricGurdwaras() {
         </View>
         <Text accessibilityLiveRegion="polite" style={[type.small, { color: t.sub, marginBottom: 8 }]}>{list.length === 1 ? '1 gurdwara' : `${list.length} gurdwaras`}</Text>
         {list.map((g) => <Place key={g.id} g={g} open={open === g.id} onToggle={() => setOpen(open === g.id ? null : g.id)} />)}
-        {list.length ? null : <EmptyState art={all.length ? EmptySearch : EmptyOffline} text={all.length ? 'Nothing matches. Try another word.' : 'Nothing here yet. Connect to the internet, then open this page again.'} />}
+        {list.length ? null : <StateNote art={all.length ? EmptySearch : EmptySaved} body={all.length ? 'Nothing matches. Try another word.' : 'Nothing has been published here yet. Please check back soon.'} />}
         <Text style={[type.small, { color: t.sub, marginTop: 8 }]}>Maps: © OpenStreetMap contributors.</Text>
       </ReviewGate>
     </ScrollView>

@@ -1,8 +1,9 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, Pressable, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Button, column, fonts, GText, GURMUKHI_LINE, hasGurmukhi, MIN_TOUCH, P, Pill, radius, Screen, SectionTitle, type, typo, useTheme } from '@/ui';
+import { StateNote } from '@/page/parts';
 import { Icon } from '@/art/Icon';
 import { EmptyOffline } from '@/art/objects';
 import { ArchCrown, Divider } from '@/art/ornament';
@@ -127,7 +128,7 @@ export default function DailyHukamnama() {
   return (
     <Screen style={column}>
       <Stack.Screen options={{ title }} />
-      {loading && !day ? <ActivityIndicator style={{ marginTop: 40 }} color={t.icon} accessibilityLabel="Loading" /> : null}
+      {loading && !day ? <StateNote kind="loading" body="Loading…" /> : null}
 
       {problem && !day ? (
         <View style={{ alignItems: 'center', gap: 16, paddingVertical: 24 }}>

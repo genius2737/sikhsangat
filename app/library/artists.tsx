@@ -6,7 +6,7 @@ import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { GURMUKHI_LINE, MIN_TOUCH, fonts, type, useTheme } from '@/ui';
 import { Icon } from '@/art/Icon';
 import { EmptyListen, EmptySearch } from '@/art';
-import { StateNote } from '@/listen/page';
+import { StateNote } from '@/page/parts';
 import { useArtists } from '@/library/hooks';
 import { useContent } from '@/content';
 import { searchAny } from '@/keyboard/logic';

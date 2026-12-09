@@ -6,7 +6,7 @@ import { Icon } from '@/art/Icon';
 import { LearnPhatti } from '@/art';
 import { useLook } from '@/learn/hooks';
 import { LearnRow, LHeading } from '@/learn/components';
-import { StateNote } from '@/listen/page';
+import { StateNote } from '@/page/parts';
 import { DroneControls, HarmoniumGate, Metronome } from '@/harmonium/components';
 import { useFeel, useHarmonium, useHarmoniumData, useInstrument } from '@/harmonium/hooks';
 import { COURSE } from '@/harmonium/course';

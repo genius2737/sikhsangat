@@ -2,8 +2,8 @@ import React, { useMemo } from 'react';
 import { ScrollView, Text, View } from 'react-native';
 import { Stack } from 'expo-router';
 import { H, P, fonts, type, useTheme } from '@/ui';
-import { Divider, EmptyOffline } from '@/art';
-import { EmptyState } from '@/page/parts';
+import { Divider, EmptySaved } from '@/art';
+import { StateNote } from '@/page/parts';
 import { useContent } from '@/content';
 import { LangPills, ReviewGate, Sources, useLang } from '@/review/components';
 import { FLAG, aboutIn, paragraphs } from '@/review/logic';
@@ -22,7 +22,7 @@ export default function AboutSikhism() {
       <H>{lang === 'pa' ? 'ਸਿੱਖ ਧਰਮ ਬਾਰੇ' : lang === 'hi' ? 'सिख धर्म के बारे में' : 'About Sikhism'}</H>
       <ReviewGate flag={FLAG.about} name="About Sikhism">
         <LangPills lang={lang} onChange={setLang} />
-        {parts.length ? null : <EmptyState art={EmptyOffline} text="Nothing here yet. Connect to the internet, then open this page again." />}
+        {parts.length ? null : <StateNote art={EmptySaved} body="Nothing has been published here yet. Please check back soon." />}
         {parts.map((p, n) => (
           <View key={p.id} style={{ marginTop: n ? 0 : 20 }}>
             {n ? <Divider /> : null}

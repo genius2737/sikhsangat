@@ -4,7 +4,7 @@ import { router, Stack } from 'expo-router';
 import { Card, Screen, SectionTitle } from '@/ui';
 import { Icon } from '@/art/Icon';
 import { OnboardSangat } from '@/art';
-import { EmptyState } from '@/page/parts';
+import { StateNote } from '@/page/parts';
 import { BigButton, Block, Choice, DisplayPrefs, FamilyGate, Field, GurmukhiName, Notice, T } from '@/familytree/components';
 import { useFamily, useLook } from '@/familytree/hooks';
 import { createTree, displayName, Gender, nameMissing, Tree } from '@/familytree/logic';
@@ -50,7 +50,7 @@ function Trees() {
       <Notice text={msg.text} bad={msg.bad} />
 
       <SectionTitle title={S.myTrees} />
-      {state.trees.length === 0 && !creating ? <EmptyState art={OnboardSangat} text={S.noTrees} /> : null}
+      {state.trees.length === 0 && !creating ? <StateNote art={OnboardSangat} body={S.noTrees} /> : null}
       {state.trees.map((t) => <TreeRow key={t.id} tree={t} onDelete={() => { Object.values(t.people).forEach((p) => p.photo && deletePhoto(p.photo)); deleteTree(t.id); }} onRename={(name) => saveTree({ ...t, name, updated: Date.now() })} />)}
 
       {creating ? (

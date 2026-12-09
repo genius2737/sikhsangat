@@ -10,6 +10,7 @@ import { EmptySearch } from '@/art/objects';
 import { NO_OUTLINE, frame } from '@/focusRing';
 import { router } from 'expo-router';
 import { Button, GURMUKHI_LINE, Pill, fonts, radius, type, typo, useIconText, useTheme } from '@/ui';
+import { StateNote } from '@/page/parts';
 import type { ReaderAids, ReaderFollow, ReaderText } from '@/Reader';
 import { cleanQuery, MIN_QUERY } from '@/sggs/ang';
 import { search, setLang, setPace, toggleAid, useSources, type Aid } from './api';
@@ -35,13 +36,7 @@ export function LangPicker() {
 }
 
 export function Message({ text, onRetry, retry }: { text: string; onRetry?: () => void; retry?: string }) {
-  const t = useTheme();
-  return (
-    <View accessibilityLiveRegion="polite" style={{ paddingVertical: 12 }}>
-      <Text style={[type.body, { color: t.ink, marginBottom: onRetry ? 10 : 0 }]}>{text}</Text>
-      {onRetry ? <Button title={retry ?? 'Try again'} tone="ghost" onPress={onRetry} /> : null}
-    </View>
-  );
+  return <StateNote kind="error" body={text} action={retry ?? 'Try again'} onAction={onRetry} />;
 }
 
 // A small label naming the source of a line, on every search result (never unlabelled mixing).
@@ -72,7 +67,7 @@ export function Loading({ err, retry }: { err: unknown; retry: () => void }) {
   const t = useTheme();
   const { L } = useStrings();
   if (err) return <Message text={L.problems[problemOf(err)]} onRetry={retry} retry={L.retry} />;
-  return <ActivityIndicator style={{ marginTop: 24 }} color={t.icon} accessibilityLabel="Loading" />;
+  return <StateNote kind="loading" body="Loading…" />;
 }
 
 export const openTarget = (t: Target, focus?: string) => router.push({ pathname: '/granths/read', params: { ...targetParams(t), ...(focus ? { focus } : {}) } });

@@ -6,7 +6,7 @@ import { Stack, router, useLocalSearchParams } from 'expo-router';
 import Constants from 'expo-constants';
 import { Button, MIN_TOUCH, P, Pill, radius, Row, Screen, type, useTheme } from '@/ui';
 import { Divider, EmptyOffline } from '@/art';
-import { EmptyState } from '@/page/parts';
+import { StateNote } from '@/page/parts';
 import { API_URL, useContent } from '@/content';
 import { CATEGORIES, MAX_CONTACT, MAX_TEXT, SCREENS, TEXT, buildPayload, draftError, languageCode, screenName, type Draft } from '@/feedback/logic';
 
@@ -28,8 +28,8 @@ export default function Feedback() {
   const language = languageCode(deviceLocale());
   const title = <Stack.Screen options={{ title: TEXT.title }} />;
 
-  if (!on('feedback')) return <Screen>{title}<EmptyState art={EmptyOffline} text={TEXT.off} /></Screen>;
-  if (!API_URL) return <Screen>{title}<EmptyState art={EmptyOffline} text={TEXT.noServer} /></Screen>;
+  if (!on('feedback')) return <Screen>{title}<StateNote art={EmptyOffline} body={TEXT.off} /></Screen>;
+  if (!API_URL) return <Screen>{title}<StateNote art={EmptyOffline} body={TEXT.noServer} /></Screen>;
 
   if (state === 'sent') {
     return (

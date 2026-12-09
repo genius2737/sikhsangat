@@ -2,7 +2,7 @@
 // text size, night mode, screen kept on, copy and share as text, and the kirtan bar. With ?list=<id> it can open the
 // next Shabad in that list.
 import React, { memo, useCallback, useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, BackHandler, Modal, Platform, Pressable, ScrollView, Text, View, type LayoutChangeEvent } from 'react-native';
+import { BackHandler, Modal, Platform, Pressable, ScrollView, Text, View, type LayoutChangeEvent } from 'react-native';
 import { shareWords } from '@/share';
 import { KeyboardArea, TextBox } from '@/keyboard/Keyboard';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
@@ -11,6 +11,7 @@ import { useKeepAwake } from 'expo-keep-awake';
 import * as Clipboard from 'expo-clipboard';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Button, GURMUKHI_LINE, MIN_TOUCH, fonts, radius, type, useA11yPass, useMotionOff, type IconName, type Palette } from '@/ui';
+import { StateNote } from '@/page/parts';
 import { Icon } from '@/art/Icon';
 import { EmptyOffline } from '@/art/objects';
 import { scrollAnimated, iconTextColor } from '@/a11y';
@@ -156,7 +157,7 @@ function Reading({ id, listId }: { id: number; listId: string }) {
           <Button title={S.retry} onPress={() => setAttempt((n) => n + 1)} />
         </View>
       ) : null}
-      {!shabad && !err ? <View style={{ padding: 30, alignItems: 'center', gap: 10 }}><ActivityIndicator color={t.icon} /><Text style={[type.small, { color: t.sub }]}>{S.loading}</Text></View> : null}
+      {!shabad && !err ? <StateNote kind="loading" body={S.loading} /> : null}
       {shabad ? (
         <ScrollView
           ref={ref}

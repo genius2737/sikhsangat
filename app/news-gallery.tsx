@@ -1,11 +1,11 @@
 // Photo Gallery under News (owner request v4, part 3e): photos the owner or an admin added in the dashboard, each with
 // its credit or permission note. It starts empty. Photos come only from our own server; none are taken from the papers.
 import React, { useEffect, useState } from 'react';
-import { ActivityIndicator, Image, Text, View, useWindowDimensions } from 'react-native';
+import { Image, Text, View, useWindowDimensions } from 'react-native';
 import { Stack } from 'expo-router';
 import { P, radius, Screen, type, typo, useTheme } from '@/ui';
 import { EmptyOffline, EmptySaved, EmptySearch } from '@/art';
-import { StateNote } from '@/listen/page';
+import { StateNote } from '@/page/parts';
 import { API_URL, useContent } from '@/content';
 import { TEXT as T, parseGallery, type Photo } from '@/news/logic';
 
@@ -30,7 +30,7 @@ export default function NewsGallery() {
     <Screen>
       {title}
       <P muted>{T.galleryIntro}</P>
-      {state === 'loading' ? <View style={{ padding: 24 }}><ActivityIndicator color={t.icon} /></View> : null}
+      {state === 'loading' ? <StateNote kind="loading" body="Loading…" /> : null}
       {state === 'failed' ? <StateNote art={EmptyOffline} body={T.failed} action={T.retry} onAction={load} /> : null}
       {state === 'ready' && photos && !photos.length ? <StateNote art={EmptySaved} body={T.galleryEmpty} /> : null}
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: 12, rowGap: 24, marginTop: 16 }}>

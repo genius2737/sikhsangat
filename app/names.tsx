@@ -1,12 +1,12 @@
 import React, { useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, Pressable, RefreshControl, ScrollView, Text, View } from 'react-native';
+import { Pressable, RefreshControl, ScrollView, Text, View } from 'react-native';
 import { shareWords } from '@/share';
 import { LangHint } from '@/keyboard/LangSwitcher';
 import { toGurmukhi } from '@/keyboard/logic';
 import { Stack } from 'expo-router';
 import { Button, GText, MIN_TOUCH, Pill, radius, type, useTheme } from '@/ui';
 import { EmptySaved, EmptySearch } from '@/art';
-import { EmptyState, SearchField } from '@/page/parts';
+import { StateNote, SearchField } from '@/page/parts';
 import { useApp } from '@/store';
 import { API_URL, useContent } from '@/content';
 import { AKHAR, GENDER_FILTERS, type GenderFilter, type BabyName, sections, shareShortlistText, shortlist, shortlistIds } from '@/names/logic';
@@ -101,7 +101,7 @@ export default function Names() {
           {all ? (
             <>
               {search.offline ? <Text style={[type.small, { color: t.sub, marginBottom: 4 }]}>Offline: showing the names saved in the app.</Text> : null}
-              {search.loading && !search.names.length ? <ActivityIndicator color={t.accent} style={{ marginVertical: 24 }} accessibilityLabel="Loading names" /> : null}
+              {search.loading && !search.names.length ? <StateNote kind="loading" body="Loading names…" /> : null}
               {filtered || search.hasMore ? (
                 <Text accessibilityLiveRegion="polite" style={[type.small, { color: t.sub, marginBottom: 4 }]}>
                   {search.total === 1 ? '1 name' : search.names.length < search.total ? `Showing ${search.names.length} of ${search.total} names` : `${search.total} names`}
@@ -119,9 +119,9 @@ export default function Names() {
                 </View>
               ) : null}
               {!search.loading && search.total === 0 ? (
-                <EmptyState art={EmptySearch} text={filtered ? 'No names match your search.' : 'No names yet.'}>
+                <StateNote art={EmptySearch} body={filtered ? 'No names match your search.' : 'No names yet.'}>
                   {filtered ? <Button title="Show all names" tone="ghost" onPress={clearAll} /> : null}
-                </EmptyState>
+                </StateNote>
               ) : null}
             </>
           ) : mine.length ? (
@@ -130,9 +130,9 @@ export default function Names() {
               <Button title="Share shortlist" icon="share-outline" tone="ghost" onPress={shareList} />
             </View>
           ) : (
-            <EmptyState art={EmptySaved} text="Your shortlist is empty. Tap the heart next to any name to keep it here.">
+            <StateNote art={EmptySaved} body="Your shortlist is empty. Tap the heart next to any name to keep it here.">
               <Button title="Browse names" tone="ghost" onPress={() => setView('all')} />
-            </EmptyState>
+            </StateNote>
           )}
         </View>
       </ScrollView>
