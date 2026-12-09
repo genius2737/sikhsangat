@@ -1,9 +1,9 @@
 import React, { useMemo, useState } from 'react';
-import { Pressable, ScrollView, Text, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { ScrollView, Text, View } from 'react-native';
 import { Stack } from 'expo-router';
-import { Card, H, MIN_TOUCH, P, Pill, fonts, radius, type, useTheme } from '@/ui';
-import { TextBox } from '@/keyboard/Keyboard';
+import { GText, H, P, Pill, type, useTheme } from '@/ui';
+import { EmptySearch } from '@/art';
+import { EmptyState, EntryRow, SearchField } from '@/page/parts';
 import { searchAny } from '@/keyboard/logic';
 import { useContent } from '@/content';
 import { ReviewGate, Sources } from '@/review/components';
@@ -27,42 +27,30 @@ export default function Personalities() {
       <H>Sikh personalities and martyrs</H>
       <P muted style={{ marginBottom: 12 }}>Short pages in our own words, with the sources the facts were checked in.</P>
       <ReviewGate flag={FLAG.personalities} name="Sikh personalities and martyrs">
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: MIN_TOUCH + 4, paddingLeft: 14, borderRadius: radius.chip, backgroundColor: t.card, borderWidth: 1, borderColor: t.line, marginBottom: 12 }}>
-          <Ionicons name="search" size={18} color={t.icon} />
-          <TextBox value={q} onChangeText={setQ} placeholder="Search names" placeholderTextColor={t.sub} accessibilityLabel="Search personalities and martyrs"
-            returnKeyType="search" autoCorrect={false} style={{ flex: 1, fontFamily: fonts.body, fontSize: 16, color: t.ink, paddingVertical: 10 }} />
-          {q ? (
-            <Pressable onPress={() => setQ('')} accessibilityRole="button" accessibilityLabel="Clear search" style={{ width: MIN_TOUCH, height: MIN_TOUCH, alignItems: 'center', justifyContent: 'center' }}>
-              <Ionicons name="close-circle" size={20} color={t.sub} />
-            </Pressable>
-          ) : null}
-        </View>
+        <SearchField value={q} onChangeText={setQ} placeholder="Search names" accessibilityLabel="Search personalities and martyrs" style={{ marginBottom: 12 }} />
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingBottom: 12 }}>
           {kinds.map((k) => <Pill key={k} label={k} active={kind === k} onPress={() => setKind(k)} />)}
         </ScrollView>
         {list.map((p) => {
           const isOpen = open === p.id;
           return (
-            <Card key={p.id} onPress={() => setOpen(isOpen ? null : p.id)} accessibilityLabel={`${p.name}${p.years ? ', ' + p.years : ''}. ${isOpen ? 'Hide' : 'Read'} the page`}>
-              <View style={{ flexDirection: 'row', gap: 12, alignItems: 'flex-start' }}>
-                <View style={{ flex: 1 }}>
-                  <Text style={[type.heading, { color: t.ink }]}>{p.name}</Text>
-                  {p.gurmukhi ? <Text style={[type.body, { color: t.ink, fontFamily: fonts.gurmukhi, marginTop: 2 }]}>{p.gurmukhi}</Text> : null}
-                  <Text style={[type.small, { color: t.sub, marginTop: 4 }]}>{[p.kind, p.years].filter(Boolean).join(' · ')}</Text>
-                  <Text style={[type.body, { color: t.ink, marginTop: 6 }]}>{p.summary}</Text>
-                </View>
-                <Ionicons name={isOpen ? 'chevron-up' : 'chevron-down'} size={18} color={t.sub} />
-              </View>
+            <View key={p.id}>
+              <EntryRow label={`${p.name}${p.years ? ', ' + p.years : ''}. ${isOpen ? 'Hide' : 'Read'} the page`} onPress={() => setOpen(isOpen ? null : p.id)} expanded={isOpen} mark={isOpen ? 'chevron-up' : 'chevron-down'}>
+                <Text style={[type.heading, { color: t.ink }]}>{p.name}</Text>
+                {p.gurmukhi ? <GText size={16}>{p.gurmukhi}</GText> : null}
+                <Text style={[type.small, { color: t.sub }]}>{[p.kind, p.years].filter(Boolean).join(' · ')}</Text>
+                <Text style={[type.body, { color: t.ink, marginTop: 4 }]}>{p.summary}</Text>
+              </EntryRow>
               {isOpen ? (
-                <View style={{ marginTop: 12 }}>
+                <View style={{ paddingVertical: 16, paddingHorizontal: 4, borderBottomWidth: 1, borderBottomColor: t.line }}>
                   {paragraphs(p.body).map((x, i) => <P key={i} style={{ marginBottom: 10 }}>{x}</P>)}
                   <Sources list={p.sources} />
                 </View>
               ) : null}
-            </Card>
+            </View>
           );
         })}
-        {all.length && !list.length ? <P muted>Nothing matches. Try another word.</P> : null}
+        {all.length && !list.length ? <EmptyState art={EmptySearch} text="Nothing matches. Try another word." /> : null}
       </ReviewGate>
     </ScrollView>
   );
