@@ -132,7 +132,9 @@ export const fonts = {
   medium: 'MuktaMahee_500Medium',
   bold: 'MuktaMahee_600SemiBold',
   gurmukhi: 'TiroGurmukhi_400Regular', // reading face
-  gurmukhiBold: 'MuktaMahee_700Bold',
+  // Gurbani shown "bold" in the readers is Tiro too: the reading face, larger rather than heavier (job 69).
+  gurmukhiBold: 'TiroGurmukhi_400Regular',
+  gurmukhiStrong: 'MuktaMahee_700Bold', // heavy Gurmukhi for interface marks and letter lessons, never Gurbani
   devanagari: 'Mukta_400Regular',
   devanagariSerif: 'TiroDevanagariHindi_400Regular', // Hindi reading and headings
 };

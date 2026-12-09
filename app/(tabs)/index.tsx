@@ -85,7 +85,7 @@ export default function Home() {
       </View>
       <Text accessibilityRole="header" style={[type.display, { color: t.ink, marginTop: 2 }]}>{c.appName}</Text>
       <P muted>{c.tagline}</P>
-      <HomeMorning style={{ marginTop: 12, marginBottom: 20 }} />
+      <HomeMorning style={{ marginTop: 12, marginBottom: 20, maxWidth: 440, alignSelf: 'center' }} />
 
       {c.maintenance ? (
         <Card tone="sand" style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>

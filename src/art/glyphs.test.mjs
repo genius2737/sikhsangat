@@ -14,7 +14,7 @@ const walk = (d) => {
     const p = join(d, e);
     if (statSync(p).isDirectory()) { if (e !== 'art') walk(p); continue; }
     if (!/\.tsx?$/.test(e)) continue;
-    for (const m of readFileSync(p, 'utf8').matchAll(/'([a-z]+(?:-[a-z]+)*)'/g)) if (m[1] in ionicons) used.add(m[1]);
+    for (const m of readFileSync(p, 'utf8').matchAll(/['"]([a-z]+(?:-[a-z]+)*)['"]/g)) if (m[1] in ionicons) used.add(m[1]);
   }
 };
 walk(join(ROOT, 'app'));
