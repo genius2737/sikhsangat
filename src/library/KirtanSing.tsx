@@ -9,6 +9,7 @@
 //  - The take is kept only until the next take or leaving the screen. Nothing is uploaded.
 import React, { useEffect, useRef, useState } from 'react';
 import { Platform, Pressable, Text, View } from 'react-native';
+import { explainFirst } from '@/onboarding/explain';
 import {
   RecordingPresets, requestRecordingPermissionsAsync, setAudioModeAsync, useAudioPlayer, useAudioRecorder,
 } from 'expo-audio';
@@ -146,7 +147,7 @@ export default function KirtanSing({ tm, current, now, onRecording }: { tm: Kirt
       listenRef.current.setVolume(1);
     };
     try {
-      const ok = (await requestRecordingPermissionsAsync()).granted;
+      const ok = (await explainFirst('microphone')) && (await requestRecordingPermissionsAsync()).granted;
       if (takeToken.current !== tok) return back();
       if (!ok) { setProblem('The microphone is not allowed. Allow it for this app (on a phone: Settings), then try again.'); return back(); }
       takePlayer.pause();

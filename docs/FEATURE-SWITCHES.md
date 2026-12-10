@@ -47,6 +47,8 @@ Every `feat_*` switch in the repo, with its default, the file that reads it, and
 | `feat_radio` | off | `app/(tabs)/listen.tsx`, `src/radio/logic.ts` | Radio stations (official https streams or the station's own site). |
 | `feat_vyakhya` | off | `backend/vyakhya.js`, `app/bani/[id].tsx` | Vyakhya: katha links by bani and Ang. |
 | `feat_feedback` | off | `app/feedback.tsx`, `backend/feedback.js` | Send feedback to the reviewers. |
+| `feat_social_login` | off | `src/accounts/social.ts`, `backend/sociallogin.js`, `backend/accounts.js` | Sign in with Google (and Apple on iPhone) into the same account. Needs the keys (`docs/LOGIN-SETUP.md`) and `feat_accounts`. |
+| `feat_onboarding` | off | `app/onboarding.tsx`, `app/welcome.tsx`, `src/onboarding`, `backend/onboarding.js` | First-launch tour, Welcome screen (guest, username, Google and Apple as Coming soon), permission explainers, Welcome texts in the dashboard. `onboarding_welcome` (once or signedout) says when Welcome returns. |
 | `feat_search` | off | `app/search.tsx`, `src/search/logic.ts` | One search for the whole app. |
 | `feat_sources` | off | `app/granths/index.tsx`, `backend/officiallinks.js` | Granths and Banis: every BaniDB source. |
 | `feat_speeches` | off | `app/speeches.tsx`, `backend/officiallinks.js` | Speeches: official SikhLive.com links. |

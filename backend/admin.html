@@ -525,6 +525,7 @@
     <button class="item" id="navAccounts"><span class="dot none" id="accDot"></span><span class="lbl">Accounts</span><span class="count" id="accCount">·</span></button>
     <button class="item" id="navTvCodes"><span class="lbl">TV codes</span></button>
     <button class="item" id="navFeedback"><span class="dot none" id="fbDot"></span><span class="lbl">Feedback</span><span class="count" id="fbCount" title="New feedback">·</span></button>
+    <button class="item" id="navOnboarding"><span class="lbl">Welcome texts</span></button>
     <button class="item" id="navAsk"><span class="lbl">Ask Sangat Saathi</span></button>
     <button class="item" id="navHukam"><span class="dot none" id="hukamDot"></span><span class="lbl">Daily Hukamnama</span></button>
     <button class="item" id="navNews"><span class="lbl">News and alerts</span></button>
@@ -669,10 +670,12 @@ const FEATURE_INFO = {
   feat_share_card: 'Share as a picture: long-press a verse in the reader, then Share picture, or use the button on Learn Gurmukhi. The web downloads a PNG; phones open the share sheet with the card. The verse is exactly as BaniDB gives it, with the app name.',
   feat_pothi: 'Kirtan Pothi: find a Shabad (first letters, words, Ang or raag), read it with translations from BaniDB, and play along with Library tracks attached under Kirtan Pothi tracks. Personal lists stay on the phone. Needs the Library on for the kirtan bar.',
   feat_affirmations: 'Subliminal Affirmation (Chardi Kala): 100 short affirmations in seven themes, shown one at a time, with an optional phone voice, the person\'s own recorded voice and a Library track as background sound (streamed, never stored). Lists and recordings stay on the phone. No Gurbani is looped. Switch on after a Punjabi speaker has checked the Punjabi lines.',
+  feat_social_login: 'Sign in with Google (and Apple on iPhone) as another way into the same account. Only the account number Google or Apple gives is kept: no name, email or photo. The buttons work once the keys are in (docs/LOGIN-SETUP.md); making new accounts this way also needs Save my progress online.',
   feat_accounts: 'Save my progress online: optional accounts (a username or email and a password) that carry Learn Harmonium and Learn Gurmukhi / Punjabi progress to a new phone. The app works fully without one. No email is sent, the Family Tree is never synced, and this dashboard sees only counts. Switched off: no new sign-ups or saving, but people can still download or delete their data.',
   feat_voice: 'Voice Tutor: reads each step of Learn Harmonium (Start here) and Learn Gurmukhi / Punjabi aloud with the phone\'s own free voice, in Hindi first or Indian English, with the words on screen. Nothing is downloaded or stored on the server. Gurbani and sacred words are never read aloud. Switch on after a native Hindi speaker has checked the Hindi script (src/voice/scripts.ts) and it has been tested on a real phone.',
   feat_amritvela: 'Amritvela Trust: watch the trust\'s own YouTube channel (AMRITVELA TRUST LIVE) inside the app, in YouTube\'s official embedded player only. A Watch button loads it; it shows the live stream when there is one, otherwise the channel\'s latest videos, and says which. Nothing autoplays, and nothing is scraped, downloaded, stored or proxied. Open on YouTube and a small link to the trust\'s own Amritvela app stay. Also the trust\'s own SoundCloud account in SoundCloud\'s official widget (Listen loads it; auto play, download, buying and sharing off) and plain outside links (YouTube, SoundCloud, Apple Music, and SoundCloud\'s automatic station, labelled as such). On by default since 29 Nov 2026: the owner reports the trust\'s permission (docs/AMRITVELA.md). Nothing is downloaded or re-hosted; recordings in our own Library need the original files from the trust.',
   feat_radio: 'Radio: the stations in the Radio stations list, in groups (SGPC Gurbani radio, SikhNet channels, Live Gurdwara channels, more stations, Amritvela); hidden and needs-review rows are left out, and while the list has none of a SikhNet kind the built-in names show. With Radio on, a station with an official https stream (the address its own page publishes) plays inside the app, on the Radio screen and on Listen > Radio and Kirtan: the app\'s player bar keeps playing across screens, with the station name, a Source credit and Open on site. The phone or browser connects straight to the broadcaster; nothing is downloaded, recorded, stored or proxied by our server. A station with no stream but an official embed player that allows framing shows that player in a frame; any other station keeps opening its own site, labelled Opens official site. Nothing plays until the listener taps it. If a stream fails, the app says so plainly with Open on site, and the failure is counted beside the row in Radio stations. The Amritvela row opens the in-app Amritvela screen (that row also needs feat_amritvela). The permission note on every starter row still says owner to ask (see docs/RADIO.md).',
+  feat_onboarding: 'Welcome tour and Welcome screen: the first time the app opens, a short tour (language, text size, an optional Amritvela and Nitnem reminder, five cards about Nitnem, Listen, Simran, Pothi and Learn, and a word on respect) with Skip and Back on every step, then a Welcome screen with Continue as guest, Sign in with username, and Sign in with Google (and Apple on iPhone), which show Coming soon until they exist. It can be repeated from Settings. A short explainer with Not now comes before the phone asks for notifications, location or the microphone. Edit every word in Welcome texts. Off: nothing changes.',
   feat_vyakhya: "Vyakhya: on every Nitnem bani and in the Guru Granth Sahib reader, a choice of Path only or Path with vyakhya (hear the bani, then its katha, one after the other). Audio katha comes first: a direct audio link streams in the app's own player (speaker picker, play next, resume, sleep timer); a page link opens the source's own player. Written vyakhya is only a small link to the source's own page for that Ang. A Vyakhya screen in More lists every bani and Ang range. Speaker and source are named on every item. Links only: no meanings of our own, no copied text, no audio downloaded, stored or proxied, nothing autoplays. The owner is asking each source for permission (see Vyakhya: sources and docs/AUDIT-FOLLOWUP.md); switch on once a granthi has checked the links.",
   feat_paath_audio: 'Paath audio: on every bani, Listen opens the official player or page (SikhNet, Amritvela Trust, official channels) with the reciter and source named, and a Paath audio screen in More lists them in the same folders as the banis. Karaoke: where a Library recording has graded A or B word timings the existing word highlight is used; everywhere else Follow along moves a line highlight at a speed you choose (no audio needed), or by a recording\'s own line times started together with its player. Links only: no audio is downloaded, stored or proxied. Only rows approved in Paath audio show.',
   feat_feedback: 'Send feedback: a Send feedback item in More and a small link on each main screen, for granthi ji and reviewers to suggest changes. A category (Gurbani or text mistake, Kirtan or audio problem, Translation or meaning, Bug, Idea), a message of up to 1000 characters and an optional name or contact. The app adds only the screen, the app version and the phone language: no device identifiers, location or account details, and the internet address is not stored. Plain text only, rate limited. Read it in the Feedback inbox.',
@@ -805,7 +808,7 @@ const MENU_GROUPS = [
   ['Daily and news', ['navHukam', 'navNews']],
   ['People', ['navAccounts', 'navFeedback', 'navAsk']],
   ['Checks', ['navPreviews', 'navReviewQ', 'navCannotPlay', 'navAudioClean']],
-  ['App', ['navSettings', 'navFeatures', 'navExport', 'navImport']],
+  ['App', ['navSettings', 'navOnboarding', 'navFeatures', 'navExport', 'navImport']],
 ];
 function groupMenu() {
   const menu = $('.menu'); if (!menu || menu.dataset.grouped) return; menu.dataset.grouped = '1';
@@ -851,7 +854,7 @@ function syncOnline() { $('#offline').hidden = navigator.onLine; }
 window.addEventListener('online', syncOnline); window.addEventListener('offline', syncOnline);
 function mark(k) {
   $$('nav .item').forEach((a) => {
-    const on = a.dataset.k === k || (k === '_settings' && a.id === 'navSettings') || (k === '_library' && a.id === 'navLibrary') || (k === '_pothi' && a.id === 'navPothi') || ((k === '_kirtanlib' || k === 'kirtan') && a.id === 'navKirtanLib') || (k === '_amritvela' && a.id === 'navAmritvela') || (k === '_previews' && a.id === 'navPreviews') || (k === '_features' && a.id === 'navFeatures') || (k === '_accounts' && a.id === 'navAccounts') || (k === '_tvcodes' && a.id === 'navTvCodes') || (k === '_feedback' && a.id === 'navFeedback') || (k === '_ask' && a.id === 'navAsk') || (k === '_news' && a.id === 'navNews') || (k === '_audioclean' && a.id === 'navAudioClean') || (k === '_hukam' && a.id === 'navHukam') || (k === '_reviewq' && a.id === 'navReviewQ') || (k === '_cannotplay' && a.id === 'navCannotPlay');
+    const on = a.dataset.k === k || (k === '_settings' && a.id === 'navSettings') || (k === '_library' && a.id === 'navLibrary') || (k === '_pothi' && a.id === 'navPothi') || ((k === '_kirtanlib' || k === 'kirtan') && a.id === 'navKirtanLib') || (k === '_amritvela' && a.id === 'navAmritvela') || (k === '_previews' && a.id === 'navPreviews') || (k === '_features' && a.id === 'navFeatures') || (k === '_accounts' && a.id === 'navAccounts') || (k === '_tvcodes' && a.id === 'navTvCodes') || (k === '_feedback' && a.id === 'navFeedback') || (k === '_onboarding' && a.id === 'navOnboarding') || (k === '_ask' && a.id === 'navAsk') || (k === '_news' && a.id === 'navNews') || (k === '_audioclean' && a.id === 'navAudioClean') || (k === '_hukam' && a.id === 'navHukam') || (k === '_reviewq' && a.id === 'navReviewQ') || (k === '_cannotplay' && a.id === 'navCannotPlay');
     a.classList.toggle('on', on); if (on) { a.setAttribute('aria-current', 'page'); const g = a.closest('details'); if (g) g.open = true; } else a.removeAttribute('aria-current');
   });
 }
@@ -2669,6 +2672,11 @@ async function showAccounts() {
       ${row('New in the last 30 days', a.newLast30Days)}
       ${row('Saved progress in the last 30 days', a.savedLast30Days)}
     </div>
+    <div class="card section"><h2>Sign-in method</h2>
+      ${row('Username and password', a.withPassword)}
+      ${row('Google', a.withGoogle)}
+      ${row('Apple', a.withApple)}
+    </div>
     <div class="card section"><h2>Privacy</h2><p class="hint">This page shows counts only. Usernames, passwords, recovery codes and learning progress are never shown here, and passwords are stored only as scrypt hashes. People delete their own account (and everything in it) from the app. The Family Tree is never synced.</p></div>`;
 }
 // TV codes (Send to TV copies, backend/tvsync.js): counts only, and deleting one TV's copies when someone asks.
@@ -2780,7 +2788,7 @@ async function showHukam() {
       ${rows ? `<div class="tablewrap"><table id="hkDays"><thead><tr><th scope="col">Date</th><th scope="col">Ang</th><th scope="col">Text (BaniDB)</th><th scope="col">Hukamnama Audio (SGPC)</th><th scope="col">Katha Audio</th><th scope="col">Karaoke</th><th scope="col">Fetched</th><th scope="col"><span class="sr">Refetch</span></th></tr></thead><tbody>${rows}</tbody></table></div>` : `<div class="card">${emptyState('EmptySaved', 'No day saved yet', 'Switch the feature on and wait for 06:00 IST, or Refetch today.')}</div>`}
       <p class="hint">Karaoke: line timings made on the owner's PC (scripts/daily-hukamnama.ps1, 06:15 IST) in DATA_DIR/hukamnama/timings. Only grade A or B and deployable timings reach the app; other days use Follow along.</p></div>
     ${logRows ? `<div class="card section"><h2>Last attempts</h2><div class="tablewrap"><table><thead><tr><th scope="col">When</th><th scope="col">Day</th><th scope="col">Why</th><th scope="col">BaniDB</th><th scope="col">SGPC</th><th scope="col">Result</th></tr></thead><tbody>${logRows}</tbody></table></div></div>` : ''}`;
-  const gs = $('#goSettings'); if (gs) { gs.onclick = () => go(showSettings); gs.onkeydown = (e) => { if (e.key === 'Enter') go(showSettings); }; }
+  const gs = $('#goSettings'); if (gs) { gs.onclick = () => showSettings(); gs.onkeydown = (e) => { if (e.key === 'Enter') go(showSettings); }; }
   tableSearch($('#hkDays'), 'hkDays', 'Search saved days by date or Ang');
   const refetch = async (date, btn) => {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return toast('Pick a date first.', true);
@@ -2893,6 +2901,29 @@ async function showNews() {
     };
   });
 }
+// Welcome texts (backend/onboarding.js): the words of the welcome tour, Welcome screen and permission explainers, per language.
+// An empty box puts the built-in words back. Plain text, 400 characters at most, checked again on the server.
+const obLangs = [['pa', 'Punjabi'], ['hi', 'Hindi'], ['en', 'English']];
+let obLang = 'pa';
+async function showOnboarding() {
+  current = '_onboarding'; mark('_onboarding');
+  let d; try { d = await api('GET', '/admin/onboarding'); } catch (e) { return pageError(e, showOnboarding); }
+  const groups = [...new Set(d.keys.map((k) => k.group))];
+  const row = (k) => `<div class="field"><label for="ob_${esc(k.key)}">${esc(k.label)}</label>
+      <input id="ob_${esc(k.key)}" data-key="${esc(k.key)}" lang="${obLang}" maxlength="${d.maxText}" value="${esc((d.edits[obLang] || {})[k.key] || '')}" placeholder="${esc(d.defaults[obLang][k.key] || '')}">
+      </div>`;
+  $('#main').innerHTML = `<div class="bar"><div><h1>Welcome texts</h1><div class="sub">The words of the welcome tour, the Welcome screen and the permission explainers. Leave a box empty to keep the built-in words (shown in grey).</div></div>
+      <div class="acts"><select id="obLang" aria-label="Language">${obLangs.map(([id, n]) => `<option value="${id}" ${id === obLang ? 'selected' : ''}>${n}</option>`).join('')}</select>
+      <button type="button" class="primary" id="obSave">Save ${obLangs.find(([id]) => id === obLang)[1]}</button></div></div>
+    ${d.on ? '' : `<div class="notice"><span class="i i-information-circle" aria-hidden="true"></span><div>The welcome tour is hidden in the app because <b>${esc(flagLabel('feat_onboarding'))}</b> is off. You can still edit the words. <a id="goSettings" tabindex="0">Open App settings</a></div></div>`}
+    ${groups.map((g) => `<div class="card section"><h2>${esc(g)}</h2>${d.keys.filter((k) => k.group === g).map(row).join('')}</div>`).join('')}`;
+  $('#obLang').onchange = (e) => { obLang = e.target.value; showOnboarding(); };
+  const gs = $('#goSettings'); if (gs) gs.onclick = () => showSettings();
+  $('#obSave').onclick = async () => {
+    const texts = {}; $$('#main input[data-key]').forEach((i) => { texts[i.dataset.key] = i.value; });
+    try { await api('PUT', '/admin/onboarding', { lang: obLang, texts }); toast('Welcome texts saved. They show in the app after a refresh.'); showOnboarding(); } catch (e) { toastErr(e); }
+  };
+}
 // Feedback inbox (backend/feedback.js): messages sent from the app's Send feedback screen. Newest first.
 // Everything shown is plain text, escaped again here. The CSV is fetched with the sign-in, then saved from the browser.
 const fbView = { category: '', status: '' };
@@ -2930,7 +2961,7 @@ async function showFeedback() {
   }
   $('#fbCat').onchange = (e) => { fbView.category = e.target.value; showFeedback(); };
   $('#fbStatus').onchange = (e) => { fbView.status = e.target.value; showFeedback(); };
-  const gs = $('#goSettings'); if (gs) { gs.onclick = () => go(showSettings); gs.onkeydown = (e) => { if (e.key === 'Enter') go(showSettings); }; }
+  const gs = $('#goSettings'); if (gs) { gs.onclick = () => showSettings(); gs.onkeydown = (e) => { if (e.key === 'Enter') go(showSettings); }; }
   $('#fbCsv').onclick = async () => {
     try {
       const r = await fetch('/api/admin/feedback/export.csv' + fbQuery(), { headers: { Authorization: 'Bearer ' + token } });
@@ -3151,7 +3182,7 @@ function showAudioClean() {
   if (!audioCleanOn()) {
     $('#main').innerHTML = `<div class="bar"><div><h1>Audio clean</h1></div></div>
       <div class="notice"><span class="i i-information-circle" aria-hidden="true"></span><div><b>${esc(flagLabel('feat_audio_clean'))}</b> is off. <a id="goSettings" tabindex="0">Open App settings</a></div></div>`;
-    const gs = $('#goSettings'); gs.onclick = () => go(showSettings); gs.onkeydown = (e) => { if (e.key === 'Enter') go(showSettings); };
+    const gs = $('#goSettings'); gs.onclick = () => showSettings(); gs.onkeydown = (e) => { if (e.key === 'Enter') go(showSettings); };
     return;
   }
   $('#main').innerHTML = `<div class="bar"><div><h1>Audio clean</h1><div class="sub">Listen to A (before) and B (after) for each cleaned copy, then Approve or Reject it.</div></div>
@@ -3265,6 +3296,7 @@ $('#navFeatures').onclick = () => go(showFeatureCheck);
 $('#navAccounts').onclick = () => go(showAccounts);
 $('#navTvCodes').onclick = () => go(showTvCodes);
 $('#navFeedback').onclick = () => go(showFeedback);
+$('#navOnboarding').onclick = () => go(showOnboarding);
 $('#navAsk').onclick = () => go(showAsk);
 $('#navHukam').onclick = () => go(showHukam);
 $('#navNews').onclick = () => go(showNews);

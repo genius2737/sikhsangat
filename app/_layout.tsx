@@ -24,6 +24,7 @@ import { listenForNotificationTaps, syncRemindersOnStart } from '@/notifications
 import { installCsp } from '@/links/csp';
 import { pageFrame } from '@/layout';
 import { RasterHost } from '@/sharecard/raster';
+import { OnboardingProvider } from '@/onboarding/store';
 
 // The website's frame and media rules (owner v5, part 1.3): before any screen can draw a frame.
 installCsp();
@@ -80,6 +81,8 @@ function Shell() {
         })}
       >
         <Stack.Screen name="(tabs)" options={{ title: 'Home', headerShown: false }} />
+        <Stack.Screen name="onboarding" options={{ headerShown: false, gestureEnabled: false }} />
+        <Stack.Screen name="welcome" options={{ headerShown: false, gestureEnabled: false }} />
         <Stack.Screen name="search" options={{ title: 'Search' }} />
         <Stack.Screen name="settings" options={{ title: 'Settings' }} />
         <Stack.Screen name="account" options={{ title: 'My progress online' }} />
@@ -160,10 +163,12 @@ export default function Root() {
   return (
     <AppProvider>
       <ContentProvider>
-        <ListenProvider>
-          <Shell />
-          <PreviewStamp />
-        </ListenProvider>
+        <OnboardingProvider>
+          <ListenProvider>
+            <Shell />
+            <PreviewStamp />
+          </ListenProvider>
+        </OnboardingProvider>
       </ContentProvider>
     </AppProvider>
   );
