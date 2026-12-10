@@ -8,18 +8,28 @@ import { GLYPHS, glyphFor, hasGlyph } from './glyphs.ts';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '../..');
 // The backend CI job installs no app packages; the name check then waits for a run with node_modules.
+const require = createRequire(import.meta.url);
 let ionicons = null;
-try { ionicons = createRequire(import.meta.url)('@expo/vector-icons/build/vendor/react-native-vector-icons/glyphmaps/Ionicons.json'); } catch {}
+try { ionicons = require('@expo/vector-icons/build/vendor/react-native-vector-icons/glyphmaps/Ionicons.json'); } catch {}
+// The strings written in the code, as TypeScript reads them: a quoted word in a comment is not an icon name.
+const strings = (file, code) => {
+  const ts = require('typescript');
+  const found = [];
+  const visit = (n) => { if (ts.isStringLiteralLike(n)) found.push(n.text); ts.forEachChild(n, visit); };
+  visit(ts.createSourceFile(file, code, ts.ScriptTarget.Latest, false));
+  return found;
+};
 const used = new Set();
 const walk = (d) => {
   for (const e of readdirSync(d)) {
     const p = join(d, e);
     if (statSync(p).isDirectory()) { if (e !== 'art') walk(p); continue; }
     if (!/\.tsx?$/.test(e)) continue;
-    for (const m of readFileSync(p, 'utf8').matchAll(/['"]([a-z]+(?:-[a-z]+)*)['"]/g)) if (m[1] in ionicons) used.add(m[1]);
+    for (const s of strings(p, readFileSync(p, 'utf8'))) if (Object.hasOwn(ionicons, s)) used.add(s);
   }
 };
 if (ionicons) {
+  assert.deepEqual(strings('a.tsx', '// a "move" in a comment\n/* "add" */ const a = <Icon name="home" size={on ? \'close\' : `star`} />;'), ['home', 'close', 'star']);
   walk(join(ROOT, 'app'));
   walk(join(ROOT, 'src'));
   assert.deepEqual([...used].filter((n) => !hasGlyph(n)).sort(), [], 'names with no drawing');
