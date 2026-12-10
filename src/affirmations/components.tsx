@@ -7,7 +7,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
   RecordingPresets, getRecordingPermissionsAsync, requestRecordingPermissionsAsync, setAudioModeAsync, useAudioPlayer, useAudioRecorder,
 } from 'expo-audio';
-import { Button, Card, MIN_TOUCH, P, Pill, SwitchRow, fonts, type, useTheme, type IconName } from '@/ui';
+import { Button, Card, MIN_TOUCH, P, Pill, SwitchRow, fonts, type, useTheme, type IconName, radius } from '@/ui';
 import { Icon } from '@/art/Icon';
 import { explainFirst } from '@/onboarding/explain';
 import { API_URL, useContent } from '@/content';
@@ -71,7 +71,7 @@ export function RoundButton({ icon, label, onPress, disabled, color, size = MIN_
   const t = useTheme();
   return (
     <Pressable onPress={onPress} disabled={disabled} accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ disabled: !!disabled }} hitSlop={4}
-      style={({ pressed }) => ({ width: size, height: size, borderRadius: 999, alignItems: 'center', justifyContent: 'center', opacity: disabled ? 0.3 : pressed ? 0.6 : 1 })}>
+      style={({ pressed }) => ({ width: size, height: size, borderRadius: radius.round, alignItems: 'center', justifyContent: 'center', opacity: disabled ? 0.3 : pressed ? 0.6 : 1 })}>
       <Icon name={icon} size={Math.round(size * 0.5)} color={color ?? t.icon} />
     </Pressable>
   );
@@ -120,7 +120,7 @@ export function BgPicker({ visible, onClose }: { visible: boolean; onClose: () =
         <Help>{S.bgHelp}</Help>
         {avail.library ? (
           <TextBox value={q} onChangeText={setQ} placeholder={S.bgSearchHint} placeholderTextColor={t.sub} accessibilityLabel={S.bgSearch} autoCorrect={false}
-            style={{ marginTop: 12, minHeight: MIN_TOUCH + 4, borderRadius: 14, borderWidth: 1, borderColor: t.line, backgroundColor: t.card, paddingHorizontal: 14, color: t.ink, fontFamily: fonts.body, fontSize: 16 }} />
+            style={{ marginTop: 12, minHeight: MIN_TOUCH + 4, borderRadius: radius.field, borderWidth: 1, borderColor: t.line, backgroundColor: t.card, paddingHorizontal: 14, color: t.ink, fontFamily: fonts.body, fontSize: 16 }} />
         ) : null}
         {ready && load === 'loading' ? <ActivityIndicator style={{ marginTop: 16 }} color={t.icon} /> : null}
         {ready && load === 'offline' ? <Help>{S.bgOffline}</Help> : null}
@@ -195,7 +195,7 @@ export function RecordSheet({ line, onClose }: { line: { id: string; text: strin
   return (
     <Modal visible={!!line} transparent animationType="fade" onRequestClose={close}>
       <View style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.45)', justifyContent: 'flex-end' }}>
-        <View style={{ backgroundColor: t.bg, borderTopLeftRadius: 24, borderTopRightRadius: 24, padding: 20, paddingBottom: 36 }}>
+        <View style={{ backgroundColor: t.bg, borderTopLeftRadius: radius.sheet, borderTopRightRadius: radius.sheet, padding: 20, paddingBottom: 36 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center' }}>
             <Text accessibilityRole="header" style={[type.heading, { color: t.ink, flex: 1 }]}>{S.record}</Text>
             <RoundButton icon="close" label={S.close} onPress={close} />

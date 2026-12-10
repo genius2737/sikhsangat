@@ -2,7 +2,7 @@
 // Plain responder events (no extra library), so it works the same on Android, iPhone and the web preview.
 import React, { useRef, useState } from 'react';
 import { Text, View, type GestureResponderEvent } from 'react-native';
-import { type, useTheme } from '@/ui';
+import { type, useTheme, radius } from '@/ui';
 import { formatRemaining } from './logic';
 
 const clock = (s: number) => formatRemaining(Math.max(0, s) * 1000);
@@ -35,9 +35,9 @@ export default function SeekBar({ currentTime, duration, onSeek }: { currentTime
         // 44px tall touch area around a thin track.
         style={{ height: 44, justifyContent: 'center' }}
       >
-        <View pointerEvents="none" style={{ height: 6, borderRadius: 3, backgroundColor: t.onNavySub, overflow: 'visible' }}>
-          <View style={{ width: `${pct * 100}%`, height: '100%', borderRadius: 3, backgroundColor: t.accent }} />
-          <View style={{ position: 'absolute', left: `${pct * 100}%`, top: -6, width: 18, height: 18, marginLeft: -9, borderRadius: 9, backgroundColor: t.accent }} />
+        <View pointerEvents="none" style={{ height: 6, borderRadius: radius.round, backgroundColor: t.onNavySub, overflow: 'visible' }}>
+          <View style={{ width: `${pct * 100}%`, height: '100%', borderRadius: radius.round, backgroundColor: t.accent }} />
+          <View style={{ position: 'absolute', left: `${pct * 100}%`, top: -6, width: 18, height: 18, marginLeft: -9, borderRadius: radius.round, backgroundColor: t.accent }} />
         </View>
       </View>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>

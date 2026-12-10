@@ -9,7 +9,7 @@ import React, { useMemo, useState } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
-import { MIN_TOUCH, Pill, Row, type, useTheme } from '@/ui';
+import { MIN_TOUCH, Pill, Row, type, useTheme, radius } from '@/ui';
 import { useContent } from '@/content';
 import { useListen } from '@/listen/PlayerProvider';
 import { SLEEP_MINUTES } from '@/listen/logic';
@@ -49,7 +49,7 @@ export function VyakhyaPanel({ topic, ang, baniId, inReader, language }: { topic
                 accessibilityRole="radio"
                 accessibilityState={{ selected: sel, checked: sel }} aria-checked={sel}
                 accessibilityLabel={m === 'vyakhya' ? `${label}. ${TEXT.modeHint}` : label}
-                style={({ pressed }) => ({ flex: 1, minHeight: 52, borderRadius: 16, paddingHorizontal: 12, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, borderWidth: 1, borderColor: sel ? t.primary : t.line, backgroundColor: sel ? t.primary : t.card, opacity: pressed ? 0.85 : 1 })}
+                style={({ pressed }) => ({ flex: 1, minHeight: 52, borderRadius: radius.chip, paddingHorizontal: 12, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, borderWidth: 1, borderColor: sel ? t.primary : t.line, backgroundColor: sel ? t.primary : t.card, opacity: pressed ? 0.85 : 1 })}
               >
                 <Ionicons name={sel ? 'checkmark-circle' : icon} size={18} color={sel ? t.onPrimary : t.icon} />
                 <Text style={[type.label, { color: sel ? t.onPrimary : t.ink }]}>{label}</Text>
@@ -96,7 +96,7 @@ function Body({ topic, ang, baniId, inReader, language }: { topic: Topic; ang?: 
 
   if (!list.length) {
     return (
-      <View style={{ borderRadius: 16, borderWidth: 1, borderColor: t.line, backgroundColor: t.card, padding: 16, gap: 10 }} accessibilityLiveRegion="polite">
+      <View style={{ borderRadius: radius.card, borderWidth: 1, borderColor: t.line, backgroundColor: t.card, padding: 16, gap: 10 }} accessibilityLiveRegion="polite">
         <Text style={[type.body, { color: t.ink }]}>{TEXT.noneHere}</Text>
         {inReader ? <SmallLink label="See all vyakhya" onPress={() => router.push('/vyakhya')} /> : null}
       </View>
@@ -104,14 +104,14 @@ function Body({ topic, ang, baniId, inReader, language }: { topic: Topic; ang?: 
   }
 
   return (
-    <View style={{ borderRadius: 20, backgroundColor: t.navy, padding: 16, gap: 12 }}>
+    <View style={{ borderRadius: radius.card, backgroundColor: t.navy, padding: 16, gap: 12 }}>
       {s ? (
         <>
           <Pressable
             onPress={() => (playingHere ? listen.toggle() : play(start, inReader === true && !!baniId))}
             accessibilityRole="button"
             accessibilityLabel={playingHere ? (listen.phase === 'playing' ? 'Pause vyakhya' : 'Play vyakhya') : `${pathTrack && inReader ? TEXT.listenPathFirst : TEXT.listen}, ${s.speaker}${at ? `, ${TEXT.resumeAt} ${clock(at)}` : ''}`}
-            style={({ pressed }) => ({ minHeight: 64, borderRadius: 18, backgroundColor: t.accent, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, opacity: pressed ? 0.85 : 1 })}
+            style={({ pressed }) => ({ minHeight: 64, borderRadius: radius.card, backgroundColor: t.accent, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, opacity: pressed ? 0.85 : 1 })}
           >
             <Ionicons name={playingHere && listen.phase === 'playing' ? 'pause-circle' : 'play-circle'} size={36} color={t.onAccent} />
             <View style={{ flex: 1 }}>
@@ -136,7 +136,7 @@ function Body({ topic, ang, baniId, inReader, language }: { topic: Topic; ang?: 
                       accessibilityRole="button"
                       accessibilityState={{ selected: sel }} {...pressedState(sel)}
                       accessibilityLabel={`Speaker: ${x.speaker}, from ${x.source}`}
-                      style={({ pressed }) => ({ minHeight: MIN_TOUCH, paddingHorizontal: 14, borderRadius: 999, justifyContent: 'center', borderWidth: 1, borderColor: sel ? t.accent : t.onNavySub, backgroundColor: sel ? t.accent : 'transparent', opacity: pressed ? 0.85 : 1 })}
+                      style={({ pressed }) => ({ minHeight: MIN_TOUCH, paddingHorizontal: 14, borderRadius: radius.chip, justifyContent: 'center', borderWidth: 1, borderColor: sel ? t.accent : t.onNavySub, backgroundColor: sel ? t.accent : 'transparent', opacity: pressed ? 0.85 : 1 })}
                     >
                       <Text style={[type.label, { color: sel ? t.onAccent : t.onNavy }]} numberOfLines={1}>{x.speaker}</Text>
                     </Pressable>
@@ -217,7 +217,7 @@ function NavyPill({ label, active, onPress, a11y }: { label: string; active: boo
       accessibilityRole="button"
       accessibilityState={{ selected: active }} {...pressedState(active)}
       accessibilityLabel={a11y}
-      style={({ pressed }) => ({ minHeight: MIN_TOUCH, paddingHorizontal: 14, borderRadius: 999, justifyContent: 'center', borderWidth: 1, borderColor: active ? t.accent : t.onNavySub, backgroundColor: active ? t.accent : 'transparent', opacity: pressed ? 0.85 : 1 })}
+      style={({ pressed }) => ({ minHeight: MIN_TOUCH, paddingHorizontal: 14, borderRadius: radius.chip, justifyContent: 'center', borderWidth: 1, borderColor: active ? t.accent : t.onNavySub, backgroundColor: active ? t.accent : 'transparent', opacity: pressed ? 0.85 : 1 })}
     >
       <Text style={[type.label, { color: active ? t.onAccent : t.onNavy }]}>{label}</Text>
     </Pressable>

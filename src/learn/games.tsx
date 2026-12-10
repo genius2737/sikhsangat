@@ -270,7 +270,7 @@ export function TraceGame({ q, x, speech, onSolved, solved, onTouching, screenRe
           <Text selectable={false} style={{ userSelect: 'none', fontFamily: fonts.gurmukhi, fontSize: h * (word ? 0.42 : 0.55), lineHeight: h * 0.95, color: t.line, opacity: (x.highContrast ? 1 : 0.9) * x.guide }}>{q.text}</Text>
         </View>
         <View pointerEvents="none" style={{ position: 'absolute', left: 0, top: 0, right: 0, bottom: 0 }}>
-          {dots.map((p, i) => <View key={i} style={{ position: 'absolute', left: p.x - 6, top: p.y - 6, width: 12, height: 12, borderRadius: 6, backgroundColor: t.icon }} />)}
+          {dots.map((p, i) => <View key={i} style={{ position: 'absolute', left: p.x - 6, top: p.y - 6, width: 12, height: 12, borderRadius: radius.round, backgroundColor: t.icon }} />)}
         </View>
       </View>
       <LText x={x} muted center style={{ marginTop: 8 }}>{x.guide < 1 ? 'The grey shape is fainter now, because you are getting good at this. ' : ''}This checks that you went over the shape, not your handwriting.</LText>
@@ -335,7 +335,7 @@ export function ReadPassage({ passage, words, x, speech, onDone, done }: { passa
                 onPress={() => setTapped(meaningOf(tok, passage, words) ?? 'none')}
                 accessibilityRole="button"
                 accessibilityLabel={`${tok}, show meaning`}
-                style={({ pressed }) => ({ minHeight: MIN_TOUCH, justifyContent: 'center', paddingHorizontal: 3, borderRadius: 8, backgroundColor: pressed ? t.sand : 'transparent' })}
+                style={({ pressed }) => ({ minHeight: MIN_TOUCH, justifyContent: 'center', paddingHorizontal: 3, borderRadius: radius.chip, backgroundColor: pressed ? t.sand : 'transparent' })}
               >
                 <Text style={{ fontFamily: fonts.gurmukhi, fontSize: size, lineHeight: GURMUKHI_LINE(size), color: look.ink }}>{tok}</Text>
               </Pressable>

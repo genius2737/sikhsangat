@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { Stack } from 'expo-router';
-import { Button, column, P, Screen, SectionTitle, type, useTheme } from '@/ui';
+import { Button, column, P, Screen, SectionTitle, type, useTheme, radius } from '@/ui';
 import { Icon } from '@/art/Icon';
 import { NitnemDawn } from '@/art/headers';
 import { Divider } from '@/art/ornament';
@@ -73,7 +73,7 @@ export default function Amritvela() {
           <>
             {status ? (
               <View accessibilityLiveRegion="polite" accessible style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 12 }}>
-                {mode === 'live' ? <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: t.accent }} /> : null}
+                {mode === 'live' ? <View style={{ width: 10, height: 10, borderRadius: radius.round, backgroundColor: t.accent }} /> : null}
                 <View style={{ flex: 1 }}>
                   <Text accessibilityRole="header" style={[type.bodyStrong, { color: t.ink }]}>{status.heading}</Text>
                   <Text style={[type.small, { color: t.sub }]}>{status.detail}</Text>

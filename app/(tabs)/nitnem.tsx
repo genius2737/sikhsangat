@@ -1,9 +1,9 @@
 import React, { useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, Text, View } from 'react-native';
 import { router } from 'expo-router';
-import { column, GText, GURMUKHI_LINE, Pill, ProgressBar, Screen, SectionTitle, type, useA11yPass, useTheme } from '@/ui';
+import { ArchGrid, ArchTile, column, Pill, ProgressBar, Screen, SectionTitle, type, useA11yPass, useTheme } from '@/ui';
 import { decorative } from '@/a11y';
-import { Icon } from '@/art/Icon';
+import { Icon, type IconName } from '@/art/Icon';
 import { NitnemDawn, NitnemDusk, NitnemNight, NitnemNoon } from '@/art/headers';
 import { NITNEM } from '@/data/nitnem';
 import { readToday, useReaderState } from '@/readerState';
@@ -14,6 +14,7 @@ import { FeedbackLink } from '@/feedback/FeedbackLink';
 const FILTERS = ['All', 'Morning', 'Evening', 'Night'] as const;
 type Filter = (typeof FILTERS)[number];
 const TIMES = ['Morning', 'Evening', 'Night'] as const;
+const WHEN_ICON: Record<string, IconName> = { Morning: 'sunny', Evening: 'diya', Night: 'moon' };
 const SKY = { Morning: NitnemDawn, Evening: NitnemDusk, Night: NitnemNight };
 // "All" shows the sky of the hour it is now.
 const skyNow = (h: number) => (h < 4 || h >= 20 ? NitnemNight : h < 11 ? NitnemDawn : h < 16 ? NitnemNoon : NitnemDusk);
@@ -38,33 +39,32 @@ export default function Nitnem() {
       {TIMES.filter((when) => filter === 'All' || filter === when).map((when) => (
         <View key={when}>
           <SectionTitle title={when} />
-          {NITNEM.filter((b) => b.when === when).map((b) => {
-            const g = b.gurmukhi;
-            const key = 'bani:' + b.id;
-            const done = readToday(rs, key);
-            const pos = rs.pos[key];
-            // Progress only for a reading in progress: a finished one starts again from the top.
-            const pct = pos && !pos.done ? fraction(pos) : 0;
-            const status = done ? 'Read today' : pct > 0 ? `${Math.max(1, Math.round(pct * 100))}% read` : '';
-            return (
-              <Pressable
-                key={b.id}
-                accessibilityRole="button"
-                accessibilityLabel={`${b.title}, ${b.when}${status ? ', ' + status : ''}`}
-                onPress={() => router.push({ pathname: '/bani/[id]', params: { id: String(b.id), title: b.title } })}
-                style={({ pressed }) => [styles.row, { borderTopColor: t.line }, pressed && { backgroundColor: t.sand }]}
-              >
-                <View style={{ flex: 1 }}>
-                  {g ? <GText size={22} style={{ lineHeight: GURMUKHI_LINE(22) }}>{g}</GText> : null}
-                  <Text style={[type.body, { color: t.sub }]}>{status ? `${b.title} · ${status}` : b.title}</Text>
-                  {pct > 0 && !done ? <View style={{ marginTop: 8 }}><ProgressBar value={pct} /></View> : null}
-                </View>
-                <View {...decorative(a11y)}>
-                  {done ? <Icon name="checkmark-circle" size={24} color={t.icon} /> : <Icon name="chevron-forward" size={20} color={t.sub} />}
-                </View>
-              </Pressable>
-            );
-          })}
+          <ArchGrid>
+            {NITNEM.filter((b) => b.when === when).map((b) => {
+              const key = 'bani:' + b.id;
+              const done = readToday(rs, key);
+              const pos = rs.pos[key];
+              // Progress only for a reading in progress: a finished one starts again from the top.
+              const pct = pos && !pos.done ? fraction(pos) : 0;
+              const status = done ? 'Read today' : pct > 0 ? `${Math.max(1, Math.round(pct * 100))}% read` : '';
+              return (
+                <ArchTile
+                  key={b.id}
+                  icon={WHEN_ICON[b.when] ?? 'sunny'}
+                  gurmukhi={b.gurmukhi || undefined}
+                  label={b.title}
+                  accessibilityLabel={`${b.title}, ${b.when}${status ? ', ' + status : ''}`}
+                  onPress={() => router.push({ pathname: '/bani/[id]', params: { id: String(b.id), title: b.title } })}
+                  footer={done ? (
+                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }} {...decorative(a11y)}>
+                      <Icon name="checkmark-circle" size={18} color={t.icon} />
+                      <Text style={[type.small, { color: t.sub }]}>{status}</Text>
+                    </View>
+                  ) : pct > 0 ? <View style={{ alignSelf: 'stretch' }}><ProgressBar value={pct} /></View> : undefined}
+                />
+              );
+            })}
+          </ArchGrid>
         </View>
       ))}
       <FeedbackLink screen="nitnem" />
@@ -72,6 +72,3 @@ export default function Nitnem() {
   );
 }
 
-const styles = StyleSheet.create({
-  row: { flexDirection: 'row', alignItems: 'center', gap: 16, minHeight: 72, paddingVertical: 12, borderTopWidth: StyleSheet.hairlineWidth },
-});

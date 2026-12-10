@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Modal, Platform, Pressable, ScrollView, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Card, GText, MIN_TOUCH, P, SwitchKnob, type, useTheme } from '@/ui';
+import { Card, GText, MIN_TOUCH, P, SwitchKnob, type, useTheme, radius } from '@/ui';
 import { useEventReminders } from './hooks';
 import { type CalEvent, CATEGORY_COLOR, countdown, daysUntil, formatDate, nextOccurrence, publicNote, REMINDER_HOUR, repeatLabel } from './logic';
 
@@ -71,7 +71,7 @@ export function EventDetail({ event, onClose }: { event: CalEvent | null; onClos
     <Modal visible={!!event} animationType="slide" presentationStyle="pageSheet" onRequestClose={onClose}>
       {e ? (
         <ScrollView style={{ flex: 1, backgroundColor: t.bg }} contentContainerStyle={{ paddingBottom: insets.bottom + 32 }}>
-          <View style={{ backgroundColor: t.navy, paddingHorizontal: 20, paddingTop: top, paddingBottom: 28, borderBottomLeftRadius: 28, borderBottomRightRadius: 28 }}>
+          <View style={{ backgroundColor: t.navy, paddingHorizontal: 20, paddingTop: top, paddingBottom: 28, borderBottomLeftRadius: radius.sheet, borderBottomRightRadius: radius.sheet }}>
             <Pressable onPress={onClose} accessibilityRole="button" accessibilityLabel="Close" hitSlop={4}
               style={{ alignSelf: 'flex-end', width: MIN_TOUCH, height: MIN_TOUCH, alignItems: 'center', justifyContent: 'center' }}>
               <Ionicons name="close" size={26} color={t.onNavy} />

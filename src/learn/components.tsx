@@ -58,7 +58,7 @@ export function Bubble({ text, gurmukhi, x, state = 'idle', onPress, onPressDone
           minWidth: Math.max(MIN_TOUCH, short ? base : 0),
           minHeight: Math.max(MIN_TOUCH, base),
           paddingHorizontal: short ? 6 : 18 * x.textScale,
-          borderRadius: radius.pill,
+          borderRadius: radius.control,
           backgroundColor: bg,
           borderWidth: state === 'tried' ? 2 : x.highContrast ? 3 : 2,
           borderStyle: state === 'tried' ? 'dashed' : 'solid',
@@ -86,7 +86,7 @@ export function HearIt({ text, speech, x, label = 'Hear it' }: { text?: string; 
       onPress={() => speech.speak(text)}
       accessibilityRole="button"
       accessibilityLabel={label}
-      style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: MIN_TOUCH + 4, paddingHorizontal: 16, borderRadius: radius.pill, backgroundColor: t.navy, opacity: pressed ? 0.85 : 1 })}
+      style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: MIN_TOUCH + 4, paddingHorizontal: 16, borderRadius: radius.control, backgroundColor: t.navy, opacity: pressed ? 0.85 : 1 })}
     >
       <Icon name="volume-high" size={20 * x.textScale} color={t.accent} />
       <Text style={[type.bodyStrong, { color: t.onNavy, fontSize: 15 * x.textScale }]}>{label}</Text>
@@ -131,7 +131,7 @@ export function GameButton({ title, icon, onPress, x, tone = 'ghost', disabled }
       disabled={disabled}
       accessibilityRole="button"
       accessibilityState={{ disabled: !!disabled }}
-      style={({ pressed }) => ({ minHeight: Math.max(48, 48 * x.textScale * 0.9), paddingHorizontal: 18, borderRadius: radius.pill, borderWidth: look.border, borderColor: c.b, backgroundColor: c.bg, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, opacity: disabled ? 0.45 : pressed ? 0.85 : 1 })}
+      style={({ pressed }) => ({ minHeight: Math.max(48, 48 * x.textScale * 0.9), paddingHorizontal: 18, borderRadius: radius.control, borderWidth: look.border, borderColor: c.b, backgroundColor: c.bg, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, opacity: disabled ? 0.45 : pressed ? 0.85 : 1 })}
     >
       {icon ? <Icon name={icon} size={18 * x.textScale} color={c.fg} /> : null}
       <Text style={[type.bodyStrong, { color: c.fg, fontSize: 15 * x.textScale }]}>{title}</Text>
@@ -160,7 +160,7 @@ export function LearnRow({ x, icon, left, title, extra, detail, children, label,
       {right ?? (onPress && !disabled ? <Icon name="chevron-forward" size={18} color={sub} /> : null)}
     </>
   );
-  const row = { flexDirection: 'row' as const, alignItems: 'center' as const, gap: 12, minHeight: MIN_TOUCH + 16, paddingVertical: 12, paddingHorizontal: 4, borderBottomWidth: x?.highContrast ? 2 : 1, borderBottomColor: x?.highContrast ? t.ink : t.line };
+  const row = { flexDirection: 'row' as const, alignItems: 'center' as const, gap: 12, minHeight: MIN_TOUCH + 16, paddingVertical: 12, paddingHorizontal: 4, borderRadius: radius.chip, borderBottomWidth: x?.highContrast ? 2 : 1, borderBottomColor: x?.highContrast ? t.ink : t.line };
   if (!onPress) return <View style={row}>{body}</View>;
   return (
     <Pressable onPress={onPress} disabled={disabled} accessibilityRole="button" accessibilityState={{ disabled: !!disabled }} accessibilityLabel={label ?? (detail ? `${title}. ${detail}` : title)}

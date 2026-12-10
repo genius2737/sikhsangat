@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Text, View } from 'react-native';
-import { type, useTheme } from '@/ui';
+import { type, useTheme, radius } from '@/ui';
 import { Guru, TIMELINE, guruship, lifeYears, toFraction } from './logic';
 
 const LABEL_MIN = 16; // px a band needs before its number fits above it
@@ -27,7 +27,7 @@ export function TimelineStrip({ gurus, active }: { gurus: Guru[]; active?: strin
           );
         }) : null}
       </View>
-      <View style={{ height: 8, borderRadius: 4, overflow: 'hidden', backgroundColor: t.track, marginTop: 2 }}>
+      <View style={{ height: 8, borderRadius: radius.round, overflow: 'hidden', backgroundColor: t.track, marginTop: 2 }}>
         {width > 0 ? bands.map(({ g, i, p }) => {
           const left = toFraction(p!.start) * width;
           const w = Math.max(2, toFraction(p!.end) * width - left);
@@ -53,7 +53,7 @@ export function LifeBar({ guru }: { guru: Guru }) {
   const pct = (y: number) => `${toFraction(y) * 100}%` as const;
   const span = (a: number, b: number) => ({ left: pct(a), width: `${Math.max(0.8, (toFraction(b) - toFraction(a)) * 100)}%` as const });
   return (
-    <View importantForAccessibility="no-hide-descendants" accessibilityElementsHidden style={{ height: 4, borderRadius: 2, backgroundColor: t.track, marginTop: 12, overflow: 'hidden' }}>
+    <View importantForAccessibility="no-hide-descendants" accessibilityElementsHidden style={{ height: 4, borderRadius: radius.round, backgroundColor: t.track, marginTop: 12, overflow: 'hidden' }}>
       <View style={[{ position: 'absolute', top: 0, bottom: 0, backgroundColor: t.ink, opacity: 0.25 }, span(born, died)]} />
       {p ? <View style={[{ position: 'absolute', top: 0, bottom: 0, backgroundColor: t.accent }, span(p.start, p.end)]} /> : null}
     </View>

@@ -40,7 +40,7 @@ export function TrackRow({ track, onAng }: { track: Track; onAng?: () => void })
           onPress={() => { if (mine && phase !== 'error') toggle(); else playList(ITEMS, index); }}
           accessibilityRole="button"
           accessibilityLabel={`${playing ? TEXT.pause : TEXT.play}: ${track.original_name}`}
-          style={({ pressed }) => ({ width: 56, height: 56, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center', backgroundColor: playing ? t.sand : 'transparent', opacity: pressed ? 0.6 : 1 })}
+          style={({ pressed }) => ({ width: 56, height: 56, borderRadius: radius.round, alignItems: 'center', justifyContent: 'center', backgroundColor: playing ? t.sand : 'transparent', opacity: pressed ? 0.6 : 1 })}
         >
           <Icon name={playing ? 'pause-circle-outline' : 'play-circle-outline'} size={32} color={t.icon} />
         </Pressable>

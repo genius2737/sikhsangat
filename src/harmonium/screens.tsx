@@ -86,7 +86,7 @@ export function PlayingScreen({ title, children, lit, onDown, onUp }: {
     <Pressable
       onPress={onPress} accessibilityRole="button" accessibilityLabel={a11y}
       accessibilityState={expanded == null ? undefined : { expanded }} hitSlop={4}
-      style={({ pressed }) => ({ minWidth: MIN_TOUCH, height: MIN_TOUCH, paddingHorizontal: label ? 12 : 0, borderRadius: radius.pill, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, borderWidth: f.highContrast ? 2 : 1, borderColor: expanded ? t.ink : t.line, backgroundColor: expanded ? t.sand : t.card, opacity: pressed ? 0.8 : 1 })}
+      style={({ pressed }) => ({ minWidth: MIN_TOUCH, height: MIN_TOUCH, paddingHorizontal: label ? 12 : 0, borderRadius: radius.control, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, borderWidth: f.highContrast ? 2 : 1, borderColor: expanded ? t.ink : t.line, backgroundColor: expanded ? t.sand : t.card, opacity: pressed ? 0.8 : 1 })}
     >
       <Icon name={icon} size={20} color={t.ink} />
       {label ? <Text style={[type.label, { color: t.ink, fontSize: 14 * s }]}>{label}</Text> : null}

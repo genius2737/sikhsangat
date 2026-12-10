@@ -171,7 +171,7 @@ function Tool({ icon, label, onPress, look, disabled }: { icon: IconName; label:
   return (
     <Pressable onPress={onPress} disabled={disabled} accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ disabled: !!disabled }}
       style={({ pressed }) => ({
-        minHeight: Math.max(MIN_TOUCH, look.fs(44)), paddingHorizontal: 12, borderRadius: radius.pill, borderWidth: look.border, borderColor: look.line, backgroundColor: t.card,
+        minHeight: Math.max(MIN_TOUCH, look.fs(44)), paddingHorizontal: 12, borderRadius: radius.control, borderWidth: look.border, borderColor: look.line, backgroundColor: t.card,
         flexDirection: 'row', alignItems: 'center', gap: 6, opacity: disabled ? 0.45 : pressed ? 0.8 : 1,
       })}>
       <Icon name={icon} size={look.fs(18)} color={t.icon} />

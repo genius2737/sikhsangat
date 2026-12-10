@@ -92,13 +92,13 @@ export function KeyDrawing({ keys, now, x }: { keys: number[]; now: number[] | n
       style={{ height: h, borderRadius: radius.chip, backgroundColor: KEY_COLORS.black, overflow: 'hidden', marginVertical: 10 }}
     >
       {w ? rects.filter((r) => !r.black).map((r) => (
-        <View key={r.k} style={{ position: 'absolute', left: r.left, top: 0, width: whiteW, height: h, borderWidth: 1, borderColor: KEY_COLORS.edge, borderBottomLeftRadius: 6, borderBottomRightRadius: 6, alignItems: 'center', justifyContent: 'flex-end', paddingBottom: 8, backgroundColor: on(r.k) ? NOW : lit(r.k) ? KEY_COLORS.lit : KEY_COLORS.white }}>
+        <View key={r.k} style={{ position: 'absolute', left: r.left, top: 0, width: whiteW, height: h, borderWidth: 1, borderColor: KEY_COLORS.edge, borderBottomLeftRadius: radius.mark, borderBottomRightRadius: radius.mark, alignItems: 'center', justifyContent: 'flex-end', paddingBottom: 8, backgroundColor: on(r.k) ? NOW : lit(r.k) ? KEY_COLORS.lit : KEY_COLORS.white }}>
           {r.k === MIDDLE_SA ? <View style={{ position: 'absolute', top: 0, left: 0, right: 0, height: 6, backgroundColor: KEY_COLORS.sa }} /> : null}
           {lit(r.k) || on(r.k) ? label(r.k, false) : null}
         </View>
       )) : null}
       {w ? rects.filter((r) => r.black).map((r) => (
-        <View key={r.k} style={{ position: 'absolute', left: r.left, top: 0, width: whiteW * 0.6, height: h * 0.58, borderBottomLeftRadius: 5, borderBottomRightRadius: 5, alignItems: 'center', justifyContent: 'flex-end', paddingBottom: 6, backgroundColor: on(r.k) ? NOW : lit(r.k) ? KEY_COLORS.lit : KEY_COLORS.black, borderWidth: on(r.k) ? 3 : lit(r.k) ? 2 : 0, borderColor: on(r.k) ? KEY_COLORS.lit : KEY_COLORS.black }}>
+        <View key={r.k} style={{ position: 'absolute', left: r.left, top: 0, width: whiteW * 0.6, height: h * 0.58, borderBottomLeftRadius: radius.mark, borderBottomRightRadius: radius.mark, alignItems: 'center', justifyContent: 'flex-end', paddingBottom: 6, backgroundColor: on(r.k) ? NOW : lit(r.k) ? KEY_COLORS.lit : KEY_COLORS.black, borderWidth: on(r.k) ? 3 : lit(r.k) ? 2 : 0, borderColor: on(r.k) ? KEY_COLORS.lit : KEY_COLORS.black }}>
           {lit(r.k) || on(r.k) ? label(r.k, true) : null}
         </View>
       )) : null}
@@ -119,7 +119,7 @@ export function HarmoniumDrawing({ glow, done, onTap, x }: { glow: PartId | null
         disabled={!onTap}
         accessibilityRole={onTap ? 'button' : undefined}
         accessibilityLabel={`${label}${g ? ', glowing: tap it' : d ? ', found' : ''}`}
-        style={({ pressed }) => [{ borderRadius: 10, borderWidth: g ? 4 : 1, borderColor: g ? t.ink : t.artLine, backgroundColor: g ? t.artFill2 : t.card, opacity: pressed ? 0.8 : 1, minHeight: MIN_TOUCH, alignItems: 'center', justifyContent: 'center' }, style]}
+        style={({ pressed }) => [{ borderRadius: radius.chip, borderWidth: g ? 4 : 1, borderColor: g ? t.ink : t.artLine, backgroundColor: g ? t.artFill2 : t.card, opacity: pressed ? 0.8 : 1, minHeight: MIN_TOUCH, alignItems: 'center', justifyContent: 'center' }, style]}
       >
         {children}
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 4 }}>
@@ -140,11 +140,11 @@ export function HarmoniumDrawing({ glow, done, onTap, x }: { glow: PartId | null
           <View style={{ flexDirection: 'row', gap: 8 }}>{Array.from({ length: 4 }, (_, i) => reed(i, 14, 14))}</View>
         ))}
         {part('drone', { flex: 2, paddingVertical: 6 }, (
-          <View style={{ flexDirection: 'row', gap: 8 }}>{Array.from({ length: 2 }, (_, i) => <View key={i} style={{ width: 14, height: 14, borderRadius: 7, borderWidth: 1, borderColor: t.artLine, backgroundColor: KEY_COLORS.lit }} />)}</View>
+          <View style={{ flexDirection: 'row', gap: 8 }}>{Array.from({ length: 2 }, (_, i) => <View key={i} style={{ width: 14, height: 14, borderRadius: radius.round, borderWidth: 1, borderColor: t.artLine, backgroundColor: KEY_COLORS.lit }} />)}</View>
         ))}
       </View>
       {part('keys', { paddingVertical: 6 }, (
-        <View style={{ flexDirection: 'row' }}>{Array.from({ length: 10 }, (_, i) => <View key={i} style={{ width: 18, height: 30, backgroundColor: KEY_COLORS.white, borderWidth: 1, borderColor: KEY_COLORS.edge }} />)}</View>
+        <View style={{ flexDirection: 'row' }}>{Array.from({ length: 10 }, (_, i) => <View key={i} style={{ width: 18, height: 30, backgroundColor: KEY_COLORS.white, borderWidth: 1, borderColor: KEY_COLORS.edge, borderBottomLeftRadius: radius.mark, borderBottomRightRadius: radius.mark }} />)}</View>
       ))}
     </View>
   );
@@ -180,12 +180,12 @@ export function PumpPad({ count, total, onStroke, x }: { count: number; total: n
         <View pointerEvents="none" style={{ flexDirection: 'row', justifyContent: 'space-evenly' }}>
           {Array.from({ length: 12 }, (_, i) => <View key={i} style={{ width: 3, height: 56, backgroundColor: t.ink, opacity: 0.25 }} />)}
         </View>
-        <View pointerEvents="none" style={{ position: 'absolute', left: `${Math.round(pos * 90)}%`, top: 18, width: 56, height: 56, borderRadius: 28, backgroundColor: t.accent, alignItems: 'center', justifyContent: 'center' }}>
+        <View pointerEvents="none" style={{ position: 'absolute', left: `${Math.round(pos * 90)}%`, top: 18, width: 56, height: 56, borderRadius: radius.round, backgroundColor: t.accent, alignItems: 'center', justifyContent: 'center' }}>
           <Icon name="swap-horizontal" size={26} color={t.onAccent} />
         </View>
       </View>
       <View style={{ flexDirection: 'row', gap: 8, marginTop: 10, justifyContent: 'center' }}>
-        {Array.from({ length: total }, (_, i) => <View key={i} style={{ width: 22, height: 22, borderRadius: 11, backgroundColor: i < count ? t.ink : t.track }} />)}
+        {Array.from({ length: total }, (_, i) => <View key={i} style={{ width: 22, height: 22, borderRadius: radius.round, backgroundColor: i < count ? t.ink : t.track }} />)}
       </View>
       <Text style={[type.bodyStrong, { color: t.ink, textAlign: 'center', marginTop: 6, fontSize: big(x, 17) }]}>{`${Math.min(count, total)} of ${total} strokes`}</Text>
     </View>

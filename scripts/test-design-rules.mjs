@@ -16,12 +16,15 @@ const theme = read('src/theme.ts');
 ok(() => {
   const ratio = Number((theme.match(/GURMUKHI_LINE_RATIO = ([\d.]+)/) || [])[1]);
   assert.ok(ratio >= 1.9, `ratio ${ratio}`);
-  for (const f of ['app/(tabs)/nitnem.tsx', 'app/affirmations/list.tsx']) {
+  for (const f of ['src/ui.tsx', 'app/affirmations/list.tsx']) {
     const s = read(f);
     assert.ok(/GURMUKHI_LINE\(/.test(s), `${f} uses GURMUKHI_LINE`);
     for (const m of s.matchAll(/fontSize: (\d+), lineHeight: (\d+)/g)) assert.ok(+m[2] >= +m[1] * 1.9, `${f}: line height ${m[2]} for size ${m[1]}`);
   }
-}, 'Gurmukhi line height is at least 1.9 in Nitnem and the Affirmations list');
+  // Nitnem shows each bani's Gurmukhi name through the arch tile, which sets it in GText (line height 1.9).
+  assert.ok(/<ArchTile[^>]*gurmukhi=/s.test(read('app/(tabs)/nitnem.tsx')), 'Nitnem tiles carry the Gurmukhi title');
+  assert.ok(/gurmukhi \? <GText/.test(read('src/ui.tsx')), 'the arch tile sets a Gurmukhi title in GText');
+}, 'Gurmukhi line height is at least 1.9 in the tiles and the Affirmations list');
 
 ok(() => {
   assert.ok(Number((theme.match(/export const MIN_TOUCH = (\d+)/) || [])[1]) >= 48);
@@ -56,5 +59,29 @@ ok(() => {
   const pixels = (buf) => { const parts = []; for (let i = 8; i < buf.length;) { const len = buf.readUInt32BE(i); if (buf.toString('latin1', i + 4, i + 8) === 'IDAT') parts.push(buf.subarray(i + 8, i + 8 + len)); i += 12 + len; } return inflateSync(Buffer.concat(parts)); };
   assert.ok(pixels(FILES['favicon.png']()).equals(pixels(readFileSync(join(ROOT, 'assets/favicon.png')))), 'favicon.png matches make-icons.cjs');
 }, 'store: icon, Android adaptive icon and favicon are set, and drawn by scripts/icons/make-icons.cjs');
+
+// Shapes (job 70): every corner comes from the radius scale in src/theme.ts; nothing has a sharp corner or a pill row.
+const sources = files.filter((f) => /^(app|src)\//.test(f.replace(/\\/g, '/')) && f.replace(/\\/g, '/') !== 'src/theme.ts');
+ok(() => {
+  const literal = /(?:border(?:Top|Bottom)?(?:Left|Right)?Radius): *\d/;
+  const hits = sources.filter((f) => read(f).split('\n').some((l) => literal.test(l) || /radius\.pill/.test(l)));
+  assert.deepEqual(hits, [], `a number or radius.pill as a corner in: ${hits.join(', ')}`);
+}, `no corner written as a number, and no radius.pill, in ${sources.length} app files`);
+
+ok(() => {
+  const ui = read('src/ui.tsx');
+  assert.ok(/export function ArchTile/.test(ui) && /export function ArchGrid/.test(ui), 'one shared arch tile and grid');
+  assert.ok(!/boxShadow|shadowColor|LinearGradient/.test(ui), 'no shadow or gradient in the shared components');
+  for (const f of ['app/(tabs)/more.tsx', 'app/(tabs)/index.tsx', 'app/(tabs)/nitnem.tsx', 'app/paath/index.tsx', 'app/granths/index.tsx', 'app/learn/index.tsx']) assert.ok(/<ArchTile/.test(read(f)), `${f} offers its entries as arch tiles`);
+}, 'entry tiles are the shared ArchTile on More, Home, Nitnem, Paath, Granths and Learn');
+
+ok(() => {
+  const css = read('backend/admin.html').split('</style>')[0];
+  const bad = [...css.matchAll(/border-radius:\s*(\d+)px/g)].map((m) => m[0]);
+  assert.deepEqual(bad, [], `dashboard corners written as pixels: ${bad.join(', ')}`);
+  assert.ok(/--r-card:16px; --r-control:14px; --r-field:12px; --r-chip:12px; --r-sheet:24px; --r-mark:8px; --r-round:999px; --edge-w:3px/.test(css), 'dashboard radius tokens match the app');
+  assert.ok(/\.card \{[^}]*border-bottom:var\(--edge-w\)[^}]*border-radius:var\(--r-card\)/.test(css), 'dashboard cards have the bottom edge');
+  assert.ok(!/border-radius:\s*(?:999px|99px)/.test(css), 'no pill buttons or chips in the dashboard');
+}, 'dashboard shapes use the same radius scale');
 
 console.log(`\n${n} design rule tests passed`);

@@ -22,7 +22,7 @@ function HeaderAction({ icon, label, onPress, disabled, selected }: { icon: Icon
       accessibilityRole="button"
       accessibilityLabel={label}
       accessibilityState={{ disabled: !!disabled, selected: selected }} {...pressedState(selected)}
-      style={({ pressed }) => ({ width: MIN_TOUCH, height: MIN_TOUCH, borderRadius: MIN_TOUCH / 2, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: t.line, opacity: disabled ? 0.4 : pressed ? 0.7 : 1 })}
+      style={({ pressed }) => ({ width: MIN_TOUCH, height: MIN_TOUCH, borderRadius: radius.round, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: t.line, opacity: disabled ? 0.4 : pressed ? 0.7 : 1 })}
     >
       <Icon name={icon} size={20} color={selected ? t.icon : t.ink} />
     </Pressable>
@@ -104,7 +104,7 @@ export default function Sakhi() {
           <StoryLink story={next} dir="next" />
         </View>
       ) : null}
-      <Pressable onPress={() => router.dismissTo('/sakhis')} accessibilityRole="button" style={{ minHeight: MIN_TOUCH, alignItems: 'center', justifyContent: 'center', marginTop: 12, borderRadius: radius.pill }}>
+      <Pressable onPress={() => router.dismissTo('/sakhis')} accessibilityRole="button" style={{ minHeight: MIN_TOUCH, alignItems: 'center', justifyContent: 'center', marginTop: 12, borderRadius: radius.control }}>
         <Text style={[type.label, { color: t.sub }]}>All stories</Text>
       </Pressable>
     </Screen>

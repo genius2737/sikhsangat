@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
-import { MIN_TOUCH, Screen, SectionTitle } from '@/ui';
+import { MIN_TOUCH, Screen, SectionTitle, radius } from '@/ui';
 import { Icon } from '@/art/Icon';
 import { dayKey } from '@/simran/logic';
 import { Avatar, BigButton, Block, FamilyGate, Field, Notice, NotFound, relationText, T } from '@/familytree/components';
@@ -143,7 +143,7 @@ function Person() {
           {p.notes.length === 0 ? <T muted>{S.noNotes}</T> : p.notes.map((n) => (
             <View key={n.id} style={{ flexDirection: 'row', gap: 10, paddingVertical: 8, borderTopWidth: 1, borderTopColor: look.line }}>
               <View style={{ width: 10, alignItems: 'center', paddingTop: 6 }}>
-                <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: look.t.accent }} />
+                <View style={{ width: 10, height: 10, borderRadius: radius.round, backgroundColor: look.t.accent }} />
               </View>
               <View style={{ flex: 1 }}>
                 <T bold size={14}>{n.date || S.undated}</T>

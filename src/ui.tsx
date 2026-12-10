@@ -1,5 +1,5 @@
-import React, { createContext, useCallback, useContext } from 'react';
-import { Pressable, ScrollView, StyleProp, StyleSheet, Text, TextStyle, View, ViewStyle } from 'react-native';
+import React, { createContext, useCallback, useContext, useState } from 'react';
+import { Pressable, ScrollView, StyleProp, StyleSheet, Text, TextStyle, useWindowDimensions, View, ViewStyle } from 'react-native';
 import { Icon, IconName } from './art/Icon';
 import { Href, router, useFocusEffect } from 'expo-router';
 import { setStatusBarStyle } from 'expo-status-bar';
@@ -13,7 +13,7 @@ import { pressedState } from '@/a11y';
 
 // ---------- Tokens ----------
 // Every value lives in ./theme (DESIGN.md); re-exported here so screens keep importing from '@/ui'.
-import { accentPalette, dark, fonts, GURMUKHI_LINE, light, MIN_TOUCH, Palette, radius, type, TypeVariant } from './theme';
+import { accentPalette, column, dark, edge, fonts, GURMUKHI_LINE, light, MIN_TOUCH, Palette, radius, raised, tileArch, type, TypeVariant } from './theme';
 export * from './theme';
 
 const themes = new Map<string, Palette>();
@@ -93,11 +93,13 @@ export type Tone = 'default' | 'navy' | 'mint' | 'sand';
 
 export function Card({ children, style, onPress, tone = 'default', accessibilityLabel }: { children: React.ReactNode; style?: StyleProp<ViewStyle>; onPress?: () => void; tone?: Tone; accessibilityLabel?: string }) {
   const t = useTheme();
-  const surface =
+  // A raised paper card: thin line all round and a thicker bottom edge. Depth comes from the edge and the surface step,
+  // never a shadow (docs/DESIGN-RULES.md). The navy block is its own step, so it takes no extra edge.
+  const surface: ViewStyle =
     tone === 'navy' ? { backgroundColor: t.navy, borderColor: t.navy }
-    : tone === 'mint' ? { backgroundColor: t.mint, borderColor: t.mint }
-    : tone === 'sand' ? { backgroundColor: t.sand, borderColor: t.sand }
-    : { backgroundColor: t.card, borderColor: t.line };
+    : tone === 'mint' ? raised(t, t.mint)
+    : tone === 'sand' ? raised(t, t.sand)
+    : raised(t);
   const inner = <OnNavy.Provider value={tone === 'navy'}>{children}</OnNavy.Provider>;
   if (!onPress) return <View style={[styles.card, surface, style]}>{inner}</View>;
   return (
@@ -169,31 +171,67 @@ export function useIconText() {
   return iconTextColor(useA11yPass(), t.icon);
 }
 
-// An icon in a round gold wash. Use sparingly: a row rarely needs one behind its icon.
+// An icon in a round gold wash: the seat of an entry tile. Icon seats stay round.
 export function IconChip({ icon, tone = 'sand', size = 44 }: { icon: IconName; tone?: 'sand' | 'mint' | 'navy' | 'accent'; size?: number }) {
   const t = useTheme();
   const a11y = useA11yPass();
   const bg = tone === 'mint' ? t.mint : tone === 'navy' ? t.navy : tone === 'accent' ? t.accent : t.sand;
   const fg = tone === 'navy' ? t.accent : tone === 'accent' ? t.onAccent : t.icon;
   return (
-    <View {...decorative(a11y)} style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: bg, alignItems: 'center', justifyContent: 'center' }}>
+    <View {...decorative(a11y)} style={{ width: size, height: size, borderRadius: radius.round, backgroundColor: bg, alignItems: 'center', justifyContent: 'center' }}>
       <Icon name={icon} size={Math.round(size * 0.55)} color={fg} />
     </View>
   );
 }
 
-export function Tile({ icon, label, href, onPress }: { icon: IconName; label: string; href?: Href; onPress?: () => void }) {
-  const t = useTheme();
+// ---------- Entry tiles (job 70) ----------
+// Every entry to a place in the app is one ArchTile in an ArchGrid: a gurdwara-arch top, a soft base, a round icon seat
+// in the gold wash and the label under it. Two columns on a phone, three on a wide screen; the arch grows with the tile.
+const TILE_GAP = 12;
+const scaled = (s: TextStyle, k: number): TextStyle => (k === 1 ? s : { ...s, fontSize: (s.fontSize ?? 16) * k, lineHeight: (s.lineHeight ?? 24) * k });
+const ArchContext = createContext({ cols: 2, arch: radius.tile });
+
+export function ArchGrid({ children }: { children: React.ReactNode }) {
+  const win = useWindowDimensions().width;
+  const [measured, setMeasured] = useState(0);
+  const avail = measured || Math.min(win - 40, column.maxWidth);
+  const cols = avail >= 520 ? 3 : 2;
+  const arch = tileArch(avail / cols - TILE_GAP);
+  const tiles = React.Children.toArray(children).filter(Boolean);
+  if (!tiles.length) return null;
   return (
-    <Pressable
-      onPress={onPress ?? (() => href && router.push(href))}
-      accessibilityRole="button"
-      accessibilityLabel={label}
-      style={({ pressed }) => [styles.tile, { backgroundColor: t.card, borderColor: t.line }, pressed && styles.pressed]}
-    >
-      <IconChip icon={icon} />
-      <Text numberOfLines={3} style={[type.label, { color: t.ink, marginTop: 10, textAlign: 'center' }]}>{label}</Text>
-    </Pressable>
+    <ArchContext.Provider value={{ cols, arch }}>
+      <View onLayout={(e) => setMeasured(e.nativeEvent.layout.width)} style={{ flexDirection: 'row', flexWrap: 'wrap', margin: -TILE_GAP / 2, marginBottom: TILE_GAP / 2 }}>{tiles}</View>
+    </ArchContext.Provider>
+  );
+}
+
+// `gurmukhi` puts a Gurmukhi title (a bani's name) under the seat, with `label` as the plain-language line below it.
+// `scale` follows a learner's text size (Learn).
+export function ArchTile({ icon, label, gurmukhi, detail, href, onPress, footer, accessibilityLabel, scale = 1 }: {
+  icon: IconName; label: string; gurmukhi?: string; detail?: string; href?: Href; onPress?: () => void; footer?: React.ReactNode; accessibilityLabel?: string; scale?: number;
+}) {
+  const t = useTheme();
+  const { cols, arch } = useContext(ArchContext);
+  const go = onPress ?? (href ? () => router.push(href) : undefined);
+  return (
+    <View style={{ width: `${100 / cols}%`, padding: TILE_GAP / 2 }}>
+      <Pressable
+        onPress={go}
+        accessibilityRole="button"
+        accessibilityLabel={accessibilityLabel ?? (detail ? `${label}, ${detail}` : label)}
+        style={({ pressed }) => [styles.tile, {
+          borderTopLeftRadius: arch, borderTopRightRadius: arch, borderBottomLeftRadius: radius.tileBase, borderBottomRightRadius: radius.tileBase,
+          borderColor: t.line, borderBottomColor: t.edge, backgroundColor: pressed ? t.sand : t.card,
+        }]}
+      >
+        <IconChip icon={icon} size={52} />
+        {gurmukhi ? <GText size={22 * scale} style={{ marginTop: 8, textAlign: 'center' }}>{gurmukhi}</GText> : null}
+        <Text style={[scaled(gurmukhi ? typo('small', label) : typo('label', label), scale), { color: gurmukhi ? t.sub : t.ink, marginTop: gurmukhi ? 0 : 10, textAlign: 'center' }]}>{label}</Text>
+        {detail ? <Text style={[scaled(typo('small', detail), scale), { color: t.sub, marginTop: 2, textAlign: 'center' }]}>{detail}</Text> : null}
+        {footer ? <View style={{ alignSelf: 'stretch', alignItems: 'center', marginTop: 8 }}>{footer}</View> : null}
+      </Pressable>
+    </View>
   );
 }
 
@@ -243,14 +281,15 @@ export function Row({ children, gap = 10, style }: { children: React.ReactNode; 
   return <View style={[{ flexDirection: 'row', flexWrap: 'wrap', gap }, style]}>{children}</View>;
 }
 
-// Grouped list: rows on the page between hairlines, not a box.
+// Grouped list: one raised paper card, its rows kept apart by thin dividers (not a box each).
 export function ListGroup({ children }: { children: React.ReactNode }) {
   const t = useTheme();
   const items = React.Children.toArray(children).filter(Boolean);
   return (
-    <View style={[styles.group, { borderColor: t.line }]}>
+    <View style={[styles.group, raised(t)]}>
       {items.map((c, i) => (
-        <View key={i} style={i > 0 ? { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: t.line } : undefined}>{c}</View>
+        // A ListItem pads itself; any other row (a switch row, say) gets the same inset from the card edge.
+        <View key={i} style={[i > 0 ? { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: t.line } : undefined, React.isValidElement(c) && c.type === ListItem ? undefined : { paddingHorizontal: 14 }]}>{c}</View>
       ))}
     </View>
   );
@@ -281,8 +320,8 @@ export function ProgressBar({ value, color, track }: { value: number; color?: st
   const t = useTheme();
   const pct = Math.max(0, Math.min(1, value || 0));
   return (
-    <View style={{ height: 8, borderRadius: 4, backgroundColor: track ?? t.track, overflow: 'hidden' }} accessibilityRole="progressbar" accessibilityValue={{ min: 0, max: 100, now: Math.round(pct * 100) }}>
-      <View style={{ width: `${pct * 100}%`, height: '100%', borderRadius: 4, backgroundColor: color ?? t.accent }} />
+    <View style={{ height: 8, borderRadius: radius.round, backgroundColor: track ?? t.track, overflow: 'hidden' }} accessibilityRole="progressbar" accessibilityValue={{ min: 0, max: 100, now: Math.round(pct * 100) }}>
+      <View style={{ width: `${pct * 100}%`, height: '100%', borderRadius: radius.round, backgroundColor: color ?? t.accent }} />
     </View>
   );
 }
@@ -296,8 +335,8 @@ export function SwitchKnob({ value, disabled, on, off, thumb }: { value: boolean
   const t = useTheme();
   return (
     <View importantForAccessibility="no-hide-descendants" accessibilityElementsHidden
-      style={{ width: 52, height: 32, borderRadius: 16, padding: 3, justifyContent: 'center', backgroundColor: value ? (on ?? t.accent) : (off ?? t.line), opacity: disabled ? 0.45 : 1 }}>
-      <View style={{ width: 26, height: 26, borderRadius: 13, backgroundColor: thumb ?? (value ? t.onAccent : t.card), alignSelf: value ? 'flex-end' : 'flex-start', borderWidth: value ? 0 : 1, borderColor: t.sub }} />
+      style={{ width: 52, height: 32, borderRadius: radius.round, padding: 3, justifyContent: 'center', backgroundColor: value ? (on ?? t.accent) : (off ?? t.line), opacity: disabled ? 0.45 : 1 }}>
+      <View style={{ width: 26, height: 26, borderRadius: radius.round, backgroundColor: thumb ?? (value ? t.onAccent : t.card), alignSelf: value ? 'flex-end' : 'flex-start', borderWidth: value ? 0 : 1, borderColor: t.sub }} />
     </View>
   );
 }
@@ -323,16 +362,16 @@ export function SwitchRow({ label, detail, value, onChange, disabled, labelStyle
 }
 
 const styles = StyleSheet.create({
-  card: { borderRadius: radius.card, borderWidth: 1, padding: 18, marginBottom: 12 },
+  card: { padding: 18, marginBottom: 12 },
   pressed: { opacity: 0.85 },
   disabled: { opacity: 0.4 },
   h: { marginBottom: 12, marginTop: 4 },
   section: { flexDirection: 'row', alignItems: 'center', marginTop: 24, marginBottom: 6, minHeight: MIN_TOUCH },
   sectionAction: { flexDirection: 'row', alignItems: 'center', gap: 2, minHeight: MIN_TOUCH, paddingLeft: 12 },
-  tile: { width: '31%', minHeight: 112, borderRadius: radius.card, borderWidth: 1, alignItems: 'center', justifyContent: 'center', padding: 10 },
-  btn: { minHeight: 48, paddingHorizontal: 22, borderRadius: radius.pill, borderWidth: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
-  pill: { minHeight: MIN_TOUCH, minWidth: MIN_TOUCH, paddingHorizontal: 16, borderRadius: radius.pill, borderWidth: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 },
-  group: { borderTopWidth: StyleSheet.hairlineWidth, borderBottomWidth: StyleSheet.hairlineWidth, marginBottom: 16 },
-  item: { flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 60, paddingHorizontal: 6, paddingVertical: 12 },
+  tile: { flex: 1, minHeight: 132, borderWidth: edge.line, borderBottomWidth: edge.width, alignItems: 'center', justifyContent: 'flex-start', paddingTop: 22, paddingBottom: 14, paddingHorizontal: 12 },
+  btn: { minHeight: 48, paddingHorizontal: 22, borderRadius: radius.control, borderWidth: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
+  pill: { minHeight: MIN_TOUCH, minWidth: MIN_TOUCH, paddingHorizontal: 16, borderRadius: radius.chip, borderWidth: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 },
+  group: { overflow: 'hidden', marginBottom: 16 },
+  item: { flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 60, paddingHorizontal: 14, paddingVertical: 12 },
   itemIcon: { width: 28, alignItems: 'center' },
 });

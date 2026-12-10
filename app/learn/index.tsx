@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { router, Stack } from 'expo-router';
-import { Button, fonts, GText, MIN_TOUCH, P, ProgressBar, Screen, type, useTheme } from '@/ui';
+import { ArchGrid, ArchTile, Button, fonts, GText, MIN_TOUCH, P, ProgressBar, raised, Screen, type, useTheme } from '@/ui';
 import { LearnPhatti } from '@/art';
 import { useExperience, useLearn, useLearnData, useLook, useToday } from '@/learn/hooks';
 import { AGE_GROUPS, GAMES, LEVELS, mastery, todaySummary, UNLOCK_AT } from '@/learn/logic';
@@ -17,13 +17,13 @@ import type { Experience } from '@/learn/logic';
 export default function LearnHome() {
   const { on } = useContent();
   // Only the letters switched on (feat_gurmukhi without feat_games): the section holds just Alphabet and sounds.
-  if (!on('games') && on('gurmukhi')) return <Screen><Stack.Screen options={{ title: LEARN_TITLE }} /><Opener art={LearnPhatti} width={260} /><LettersRow /></Screen>;
+  if (!on('games') && on('gurmukhi')) return <Screen><Stack.Screen options={{ title: LEARN_TITLE }} /><Opener art={LearnPhatti} width={260} /><ArchGrid><LettersRow /></ArchGrid></Screen>;
   return <GamesGate><Home /></GamesGate>;
 }
 
 // The first lesson: the 35 letters, vowel signs and letter practice. Open to everyone, with no level to reach first.
 function LettersRow({ x }: { x?: Experience }) {
-  return <LearnRow x={x} icon="text" title="Alphabet and sounds" detail="The 35 letters, the vowel signs and letter practice." onPress={() => router.push('/learn/letters')} />;
+  return <ArchTile scale={x?.textScale} icon="text" label="Alphabet and sounds" detail="The 35 letters, the vowel signs and letter practice." onPress={() => router.push('/learn/letters')} />;
 }
 
 function Home() {
@@ -48,7 +48,7 @@ function Home() {
         <P muted style={{ marginBottom: 14 }}>The levels are the same for everyone; this changes text size, pace, pictures and hints. It is saved on this phone only, with no account, and you can change it any time.</P>
         <AgePicker value={null} onPick={(age) => update({ age })} x={x} />
         <LHeading x={x}>Or start with the letters</LHeading>
-        <LettersRow x={x} />
+        <ArchGrid><LettersRow x={x} /></ArchGrid>
       </Screen>
     );
   }
@@ -77,9 +77,11 @@ function Home() {
         <Button title={`Continue: Level ${state.reached}`} tone="accent" icon="arrow-forward" onPress={() => router.push(`/learn/level?n=${state.reached}`)} style={{ marginTop: 14, alignSelf: 'stretch' }} />
       </View>
 
-      <View style={{ marginTop: 20, borderTopWidth: look.border, borderTopColor: look.line }}>
-        <LettersRow x={x} />
-        <LearnRow x={x} icon="school-outline" title="Step by step from zero" detail="Never read Gurmukhi before? Learn it one small step at a time, from the first letter to the Mool Mantar." onPress={() => router.push('/learn/course')} />
+      <View style={{ marginTop: 20 }}>
+        <ArchGrid>
+          <LettersRow x={x} />
+          <ArchTile scale={s} icon="school-outline" label="Step by step from zero" detail="Never read Gurmukhi before? Learn it one small step at a time, from the first letter to the Mool Mantar." onPress={() => router.push('/learn/course')} />
+        </ArchGrid>
       </View>
 
       <MissedCard scale={s} />
@@ -96,7 +98,8 @@ function Home() {
       ) : null}
 
       <LHeading x={x}>Your levels</LHeading>
-      <View accessibilityRole="list" style={{ borderTopWidth: look.border, borderTopColor: look.line }}>
+      <View accessibilityRole="list" style={[raised(t), { overflow: 'hidden', paddingHorizontal: 10 }]}>
+        <View style={{ marginBottom: -look.border }}>
         {LEVELS.map((l) => {
           const m = mastery(state, l.n), open = l.n <= state.reached, done = m >= UNLOCK_AT;
           return (
@@ -115,14 +118,15 @@ function Home() {
             </LearnRow>
           );
         })}
+        </View>
       </View>
 
       <LHeading x={x}>Games</LHeading>
       <P muted style={{ fontSize: 14 * s, lineHeight: 20 * s, marginBottom: 6 }}>Every game changes by itself: harder when you do well, easier when it is tricky.</P>
-      <View style={{ borderTopWidth: look.border, borderTopColor: look.line }}>
-        {GAMES.map((g) => <LearnRow key={g.id} x={x} icon={g.icon as IconName} title={g.title} detail={g.about} onPress={() => router.push(`/learn/play?game=${g.id}`)} />)}
-        <LearnRow x={x} icon="stats-chart-outline" title="My progress in the games" onPress={() => router.push('/learn/progress')} />
-      </View>
+      <ArchGrid>
+        {GAMES.map((g) => <ArchTile key={g.id} scale={s} icon={g.icon as IconName} label={g.title} detail={g.about} onPress={() => router.push(`/learn/play?game=${g.id}`)} />)}
+        <ArchTile scale={s} icon="stats-chart-outline" label="My progress in the games" onPress={() => router.push('/learn/progress')} />
+      </ArchGrid>
 
       <LHeading x={x}>Settings</LHeading>
       <View style={{ borderTopWidth: look.border, borderTopColor: look.line }}>

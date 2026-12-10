@@ -1,7 +1,7 @@
 import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Icon } from '@/art/Icon';
-import { GText, MIN_TOUCH, type, useTheme } from '@/ui';
+import { GText, MIN_TOUCH, radius, type, useTheme } from '@/ui';
 import { useApp } from '@/store';
 import { type BabyName, favKey, genderLabel } from './logic';
 import { pressedState } from '@/a11y';
@@ -31,7 +31,7 @@ export function NameRow({ n, onOpen }: { n: BabyName; onOpen: () => void }) {
         accessibilityRole="button"
         accessibilityLabel={`${n.name}, ${genderLabel(n.gender)}${n.meaning ? ', ' + n.meaning : ''}`}
         accessibilityHint="Shows the meaning and how to say it"
-        style={({ pressed }) => [{ flex: 1, minHeight: 64, paddingVertical: 10, paddingLeft: 4, justifyContent: 'center' }, pressed && { backgroundColor: t.sand }]}
+        style={({ pressed }) => [{ flex: 1, minHeight: 64, paddingVertical: 10, paddingLeft: 4, borderRadius: radius.chip, justifyContent: 'center' }, pressed && { backgroundColor: t.sand }]}
       >
         <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 8, flexWrap: 'wrap' }}>
           <Text style={[type.heading, { color: t.ink }]}>{n.name}</Text>

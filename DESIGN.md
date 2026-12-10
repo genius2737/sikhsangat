@@ -26,9 +26,15 @@ typography:
   label: { fontFamily: "Mukta Mahee", fontSize: "15px", fontWeight: 500, lineHeight: "21px" }
   gurmukhi: { fontFamily: "Tiro Gurmukhi", fontSize: "22px", lineHeight: "42px" }
 rounded:
+  tile: "40px"
+  tile-base: "14px"
+  card: "16px"
+  control: "14px"
+  field: "12px"
   chip: "12px"
-  card: "18px"
-  sheet: "28px"
+  sheet: "24px"
+  mark: "8px"
+  edge: "3px"
 spacing:
   xs: "4px"
   sm: "8px"
@@ -47,7 +53,8 @@ colour, a font name or a shadow of its own. The dashboard copies the palettes in
 ## Overview
 
 A manuscript page at Amritvela: quiet, warm, unhurried. The reading is the page; everything else sits in its margins.
-Not a dashboard: no grid of tiles, no stat blocks, no box around every line.
+Not a dashboard: no stat blocks, no box around every line. Places to go are arch tiles; groups of rows are one raised
+paper card.
 
 ## Colors
 
@@ -66,23 +73,44 @@ ornament. Deep gold is for icons. Sage and gold washes mark a quiet band. Dark m
 ## Layout
 
 - Space steps 4, 8, 12, 16, 24, 36, 56. Tight inside a group, wide between groups, more above a heading than below.
-- Separate with space first, then a hairline, then a wash. A card only for a thing you could pick up: one reading to
-  continue, one player, one sheet.
-- Each screen has its own shape: Home is a morning page (Hukamnama first, large); Nitnem is a day in order; readers
-  are text with controls tucked away; More and Settings are plain grouped lists.
+- Separate with space first, then a hairline, then a wash. A raised paper card holds a block you could pick up: one
+  reading to continue, one player, one group of rows. Rows inside a card keep thin dividers, never a box each.
+- Each screen has its own shape: Home is a morning page (Hukamnama first, large); Nitnem is a day in order, each bani
+  an arch tile; readers are text with controls tucked away; More is arch tiles in groups; Settings is raised cards of rows.
 - Wide web keeps a centred column (`src/layout.ts`).
 
 ## Elevation & Depth
 
-Flat. One calm shadow (`shadow`) only for things that float: sheets and menus. No gradients.
+Depth without shadows. A raised card or tile has a thin line all round and a thicker bottom edge (`edge`, 3 px, in the
+stronger line colour `edge` of the palette, light and dark); the rest of the depth is the surface step (paper, card,
+sunk, wash). One calm shadow (`shadow`) is kept only for things that float: sheets and menus. No gradients.
 
 ## Shapes
 
-Soft corners (12, 18, 28) and pills for actions. The pointed arch from the pictures may crown a page or sheet.
+Nothing has a sharp corner. Every radius is a token in `src/theme.ts` (`radius`); a screen never writes a number.
+
+| Token | px | Used for |
+|---|---|---|
+| `tile` | 40 (up to 56 on wide screens, `tileArch`) | the arch top of an entry tile |
+| `tileBase` | 14 | the soft base of an entry tile |
+| `card` | 16 | raised paper cards, list blocks, notes, pictures and frames |
+| `control` | 14 | buttons (soft rounded rectangles, not pills) |
+| `field` | 12 | text fields and search boxes |
+| `chip` | 12 | chips, tabs, filters, keys |
+| `sheet` | 24 | the top corners of bottom sheets, dialogs and bars |
+| `mark` | 8 | small marks and badges |
+| `round` | full | avatars, icon seats, dots, switches and bars |
+
+**Entry tile** (`ArchTile` in `ArchGrid`, `src/ui.tsx`): a gurdwara arch on top, a soft base, a round icon seat in the gold
+wash, the label under it, an optional detail line. Two columns on a phone, three on a wide screen, the arch growing with
+the tile. It is the only way a screen offers a place to go (More, Home, Nitnem, Paath, Granths, Learn). The label sits
+well under the curve and keeps the Gurmukhi line height of 1.9, so nothing clips. Pill-shaped rows were tried and rejected.
+Exceptions to the radius floor: thin divider lines, progress bars (half their height) and a full-bleed picture at a
+screen edge.
 
 ## Components
 
-`Screen`, `Card` (rare), `ListGroup` and `ListItem` (rows with hairlines, no box), `SectionTitle`, `Button`, `Pill`,
+`Screen`, `ArchGrid` and `ArchTile` (entries), `Card` and `ListGroup` (raised paper cards; `ListItem` rows inside keep hairlines), `SectionTitle`, `Button`, `Pill`,
 `SwitchRow`, `ProgressBar`, `GText`, `Icon`, `Divider`. Touch targets are 48 px.
 
 ## Motion
@@ -117,7 +145,7 @@ Granth Sahib Ji.
 ## Do's and Don'ts
 
 - Do put the text first and controls at the edge.
-- Do use whitespace and hairlines before boxes.
+- Do use whitespace and hairlines before boxes, and give a box that earns its place rounded corners and a bottom edge.
 - Don't draw a Guru or any Sikh historical figure, or Guru Granth Sahib Ji as ornament.
 - Don't use a Khanda, Ik Onkar or Gurbani as decoration, a logo or a loading sign.
 - Don't add emoji, streaks, a mascot, gradients, or a small label above a heading.

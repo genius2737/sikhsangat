@@ -6,7 +6,7 @@ import { toGurmukhi } from '@/keyboard/logic';
 import { useContent } from '@/content';
 import { Icon } from '@/art/Icon';
 import { searchFirstLettersPage, type SearchHit } from '@/api/banidb';
-import { Button, GURMUKHI_LINE, fonts, type, useIconText, useTheme } from '@/ui';
+import { Button, GURMUKHI_LINE, fonts, type, useIconText, useTheme, radius } from '@/ui';
 import { MIN_QUERY, cleanQuery } from './ang';
 
 const DEBOUNCE_MS = 450;
@@ -59,7 +59,7 @@ export function FirstLetterSearch({ onOpen }: { onOpen: (hit: SearchHit) => void
 
   return (
     <View>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, borderWidth: 1, borderColor: t.line, backgroundColor: t.card, borderRadius: 999, paddingLeft: 14, minHeight: 48 }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, borderWidth: 1, borderColor: t.line, backgroundColor: t.card, borderRadius: radius.field, paddingLeft: 14, minHeight: 48 }}>
         <Icon name="search" size={18} color={t.icon} />
         <TextBox
           value={text}

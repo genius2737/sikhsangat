@@ -1,6 +1,6 @@
 import React from 'react';
 import { Text, View } from 'react-native';
-import { type, useTheme } from '@/ui';
+import { type, useTheme, radius } from '@/ui';
 import { HistoryDay, parseDayKey } from './logic';
 
 const BAR_H = 64;
@@ -17,8 +17,8 @@ export function WeekBars({ days, today }: { days: HistoryDay[]; today: string })
         return (
           <View key={d.day} style={{ alignItems: 'center', flex: 1 }}>
             <Text style={[type.small, { color: t.sub, marginBottom: 4 }]} numberOfLines={1}>{d.count || ''}</Text>
-            <View style={{ width: 14, height: BAR_H, borderRadius: 7, backgroundColor: t.track, justifyContent: 'flex-end', overflow: 'hidden' }}>
-              <View style={{ height: d.count > 0 ? Math.max(4, Math.round(BAR_H * pct)) : 0, borderRadius: 7, backgroundColor: d.met ? t.icon : t.gold }} />
+            <View style={{ width: 14, height: BAR_H, borderRadius: radius.round, backgroundColor: t.track, justifyContent: 'flex-end', overflow: 'hidden' }}>
+              <View style={{ height: d.count > 0 ? Math.max(4, Math.round(BAR_H * pct)) : 0, borderRadius: radius.round, backgroundColor: d.met ? t.icon : t.gold }} />
             </View>
             <Text style={[type.label, { color: isToday ? t.ink : t.sub, marginTop: 6 }]}>{label(d.day, 'short')}</Text>
           </View>

@@ -5,7 +5,7 @@ import { ActivityIndicator, Pressable, Text, View, useWindowDimensions } from 'r
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
-import { MIN_TOUCH, type, useTheme } from '@/ui';
+import { MIN_TOUCH, type, useTheme, radius } from '@/ui';
 import { useListen } from './PlayerProvider';
 import { PLAY_TEXT, phaseLabel, subtitle } from './logic';
 import { useContent } from '@/content';
@@ -35,20 +35,20 @@ export default function MiniPlayer() {
       {/* The volume panel opens above the bar, on the same navy, and stays until Volume is tapped again. */}
       {showVolume ? (
         // On a short screen (a phone on its side) it scrolls inside the room above the bar instead of running off the top.
-        <View style={{ marginBottom: 8, borderRadius: 18, backgroundColor: t.navy, maxWidth: 520, width: '100%', alignSelf: 'center' }}>
+        <View style={{ marginBottom: 8, borderRadius: radius.card, backgroundColor: t.navy, maxWidth: 520, width: '100%', alignSelf: 'center' }}>
           <View style={{ paddingHorizontal: 4 }}>
             <BoundedVolumePanel room={Math.max(160, height - bottom - MINI_PLAYER_HEIGHT - 24 - insets.top)} />
           </View>
         </View>
       ) : null}
-      <View style={{ height: MINI_PLAYER_HEIGHT, borderRadius: 18, backgroundColor: t.navy, flexDirection: 'row', alignItems: 'center', paddingLeft: 12, paddingRight: 4, gap: 4 }}>
+      <View style={{ height: MINI_PLAYER_HEIGHT, borderRadius: radius.card, backgroundColor: t.navy, flexDirection: 'row', alignItems: 'center', paddingLeft: 12, paddingRight: 4, gap: 4 }}>
         <Pressable
           onPress={phase === 'error' ? retry : () => router.navigate(home as never)}
           accessibilityRole="button"
           accessibilityLabel={`${item.title}, ${phase === 'error' ? "couldn't play, retry" : phaseLabel[phase] || 'paused'}. Open player`}
           style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: MIN_TOUCH }}
         >
-          <View style={{ width: 40, height: 40, borderRadius: 12, backgroundColor: t.accent, alignItems: 'center', justifyContent: 'center' }}>
+          <View style={{ width: 40, height: 40, borderRadius: radius.chip, backgroundColor: t.accent, alignItems: 'center', justifyContent: 'center' }}>
             <Ionicons name={item.kind === 'radio' ? 'radio' : 'musical-notes'} size={20} color={t.onAccent} />
           </View>
           <View style={{ flex: 1 }}>

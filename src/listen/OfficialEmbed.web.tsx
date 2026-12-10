@@ -8,6 +8,7 @@ import { View } from 'react-native';
 import { FRAME_REFERRER, FRAME_SANDBOX, isAllowedEmbed, isMapEmbed } from '@/links/embed';
 import { youtubeListenMessage, youtubeVolumeMessage } from '@/radio/logic';
 
+import { radius } from '@/theme';
 export const EMBED_HEIGHT = 170;
 const LOAD_MS = 20000;
 
@@ -32,7 +33,7 @@ export default function OfficialEmbed({ url, title, onFailed, height = EMBED_HEI
   }, [url, allowed]);
   if (!allowed) return null;
   return (
-    <View style={{ width: '100%', height, borderRadius: 16, overflow: 'hidden', backgroundColor: '#fff' }}>
+    <View style={{ width: '100%', height, borderRadius: radius.card, overflow: 'hidden', backgroundColor: '#fff' }}>
       {React.createElement('iframe', {
         src: url,
         title: label || `${title}: official player`,

@@ -4,7 +4,7 @@
 import React from 'react';
 import { Linking, Pressable, ScrollView, Text, View } from 'react-native';
 import { Icon } from '@/art/Icon';
-import { MIN_TOUCH, Pill, type, typo, useTheme } from '@/ui';
+import { MIN_TOUCH, Pill, type, typo, useTheme, radius } from '@/ui';
 import { LANGS, LANG_NAMES, MAX_WPM, MY_TEXT, MIN_WPM, WPM_STEP, creditLine, tr, type Lang, type PaathItem } from './logic';
 import { useContent } from '@/content';
 import { useMyNitnem, usePaathItems, usePaathPrefs, type FollowAlong } from './hooks';
@@ -49,7 +49,7 @@ export function ListenRow({ item, lang }: { item: PaathItem; lang: Lang }) {
       accessibilityLabel={`${tr('listen', lang)}: ${item.title}, ${creditLine(item)}. ${tr('opensOfficial', lang)}`}
       style={({ pressed }) => ({ minHeight: MIN_TOUCH, flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10, opacity: pressed ? 0.7 : 1 })}
     >
-      <View style={{ width: 40, height: 40, borderRadius: 20, borderWidth: 1, borderColor: t.gold, alignItems: 'center', justifyContent: 'center' }}>
+      <View style={{ width: 40, height: 40, borderRadius: radius.round, borderWidth: 1, borderColor: t.gold, alignItems: 'center', justifyContent: 'center' }}>
         <Icon name="headset" size={20} color={t.icon} />
       </View>
       <View style={{ flex: 1, minWidth: 0 }}>

@@ -6,7 +6,7 @@ import { router, Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useKeepAwake } from 'expo-keep-awake';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { MIN_TOUCH, fonts, type } from '@/ui';
+import { MIN_TOUCH, fonts, type, radius } from '@/ui';
 import { useContent } from '@/content';
 import {
   SPEEDS, TEXT_MAX, TEXT_MIN, TEXT_STEP, clampTextSize, colours, flashOpacity, linesFor, percent, remaining, voiceIn,
@@ -27,7 +27,7 @@ function Ctl({ icon, label, onPress, ink, big, disabled }: { icon: IconName; lab
   const size = big ? 72 : MIN_TOUCH + 4;
   return (
     <Pressable onPress={onPress} disabled={disabled} accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ disabled: !!disabled }}
-      style={({ pressed }) => ({ width: size, height: size, borderRadius: 999, alignItems: 'center', justifyContent: 'center', borderWidth: big ? 0 : 1, borderColor: ink.sub, backgroundColor: big ? ink.fg : 'transparent', opacity: disabled ? 0.35 : pressed ? 0.7 : 1 })}>
+      style={({ pressed }) => ({ width: size, height: size, borderRadius: radius.round, alignItems: 'center', justifyContent: 'center', borderWidth: big ? 0 : 1, borderColor: ink.sub, backgroundColor: big ? ink.fg : 'transparent', opacity: disabled ? 0.35 : pressed ? 0.7 : 1 })}>
       <Icon name={icon} size={big ? 34 : 22} color={big ? ink.bg : ink.fg} />
     </Pressable>
   );
@@ -36,7 +36,7 @@ function Ctl({ icon, label, onPress, ink, big, disabled }: { icon: IconName; lab
 function Chip({ label, active, onPress, ink, a11y }: { label: string; active?: boolean; onPress: () => void; ink: Ink; a11y?: string }) {
   return (
     <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={a11y ?? label} accessibilityState={{ selected: !!active }} {...pressedState(active)}
-      style={({ pressed }) => ({ minHeight: MIN_TOUCH, minWidth: MIN_TOUCH, paddingHorizontal: 14, borderRadius: 999, borderWidth: 1, borderColor: active ? ink.fg : ink.sub, backgroundColor: active ? ink.fg : 'transparent', alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.7 : 1 })}>
+      style={({ pressed }) => ({ minHeight: MIN_TOUCH, minWidth: MIN_TOUCH, paddingHorizontal: 14, borderRadius: radius.chip, borderWidth: 1, borderColor: active ? ink.fg : ink.sub, backgroundColor: active ? ink.fg : 'transparent', alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.7 : 1 })}>
       <Text style={[type.label, { color: active ? ink.bg : ink.fg }]}>{label}</Text>
     </Pressable>
   );
@@ -128,7 +128,7 @@ function WordList({ order, current, ink, punjabi }: { order: Line[]; current?: s
         const now = l.id === current;
         return (
           <View key={l.id} accessibilityLabel={`${i + 1}. ${l.text}${now ? ', now showing' : ''}`}
-            style={{ flexDirection: 'row', gap: 10, paddingVertical: 8, paddingHorizontal: 10, borderRadius: 12, backgroundColor: now ? ink.fg : 'transparent' }}>
+            style={{ flexDirection: 'row', gap: 10, paddingVertical: 8, paddingHorizontal: 10, borderRadius: radius.chip, backgroundColor: now ? ink.fg : 'transparent' }}>
             <Text style={[type.small, { color: now ? ink.bg : ink.sub, minWidth: 22 }]}>{i + 1}</Text>
             <View style={{ flex: 1 }}>
               <Text style={[type.body, { color: now ? ink.bg : ink.fg }]}>{l.text}</Text>

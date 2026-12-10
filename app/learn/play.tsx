@@ -143,7 +143,7 @@ function Play() {
             style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 12, flexWrap: 'wrap' }}
           >
             <View style={{ flexDirection: 'row', gap: 4 }}>
-              {TIERS.map((_, k) => <View key={k} style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: k <= tier ? t.accent : t.track }} />)}
+              {TIERS.map((_, k) => <View key={k} style={{ width: 10, height: 10, borderRadius: radius.round, backgroundColor: k <= tier ? t.accent : t.track }} />)}
             </View>
             <Text style={[type.small, { color: t.sub, fontSize: 13 * ax.textScale }]}>
               {TIERS[tier].name}{pool ? ` · ${openNow} of ${pool.keys.length} ${pool.label} · ${masteredIn(adapt.state, pool.keys)} mastered` : ''}

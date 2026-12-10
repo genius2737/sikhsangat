@@ -3,7 +3,7 @@
 // their word count equals the Gurmukhi line's (src/library/rowsLogic.ts). A row BaniDB has no text for says so.
 import React from 'react';
 import { Pressable, Text, View } from 'react-native';
-import { MIN_TOUCH, fonts, type, useTheme } from '@/ui';
+import { MIN_TOUCH, fonts, type, useTheme, radius } from '@/ui';
 import { MEANING_ORDER, ROW_LABEL, NOT_AVAILABLE, TOGGLE_KEYS, WORD_KEYS, litFor, splitWords, toggleMeaningRow, toggleRow, type LineRow, type MeaningPrefs, type RowKey, type RowPrefs } from './rowsLogic';
 import { setMeaningPrefs } from './kirtanPrefs';
 
@@ -26,7 +26,7 @@ export function RowToggles({ prefs, onChange, meanings }: { prefs: RowPrefs; onC
           <Pressable key={k} onPress={flip} accessibilityRole="checkbox"
             accessibilityLabel={`${ROW_LABEL[k].a11y}, ${active ? 'shown' : 'hidden'}`}
             accessibilityState={{ checked: active }} aria-checked={active}
-            style={({ pressed }) => [{ minHeight: MIN_TOUCH, paddingHorizontal: 14, borderRadius: 999, borderWidth: 1, alignItems: 'center', justifyContent: 'center', borderColor: active ? t.accent : t.onNavySub, backgroundColor: active ? t.accent : 'transparent' }, pressed && { opacity: 0.85 }]}>
+            style={({ pressed }) => [{ minHeight: MIN_TOUCH, paddingHorizontal: 14, borderRadius: radius.chip, borderWidth: 1, alignItems: 'center', justifyContent: 'center', borderColor: active ? t.accent : t.onNavySub, backgroundColor: active ? t.accent : 'transparent' }, pressed && { opacity: 0.85 }]}>
             <Text style={{ fontFamily: rowFont(k), fontSize: 15, color: active ? t.onAccent : t.onNavy }}>{ROW_LABEL[k].label}</Text>
           </Pressable>
         );

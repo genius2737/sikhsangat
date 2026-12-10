@@ -1,6 +1,6 @@
 import React from 'react';
 import { Pressable, Text, View } from 'react-native';
-import { GText, type, useTheme } from '@/ui';
+import { GText, type, useTheme, radius } from '@/ui';
 import { Icon } from '@/art/Icon';
 import { LETTERS, type Letter } from '@/data/gurmukhi';
 
@@ -34,7 +34,7 @@ export function LetterGrid({ letters = LETTERS, learned = [], selected, scale = 
           >
             {known ? <Icon name="checkmark-circle" size={14} color={t.icon} style={{ position: 'absolute', top: 4, right: 4 }} /> : null}
             {/* The chosen letter also carries a gold rule, so it is not told by colour alone. */}
-            {on ? <View style={{ position: 'absolute', left: 8, right: 8, bottom: 3, height: 3, borderRadius: 2, backgroundColor: t.accent }} /> : null}
+            {on ? <View style={{ position: 'absolute', left: 8, right: 8, bottom: 3, height: 3, borderRadius: radius.round, backgroundColor: t.accent }} /> : null}
             <GText size={28 * scale}>{l.glyph}</GText>
             <Text style={[type.small, { color: t.sub, fontSize: 13, lineHeight: 16 }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.92}>
               {l.name}

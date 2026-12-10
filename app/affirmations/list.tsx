@@ -4,7 +4,7 @@ import React, { useState } from 'react';
 import { Text, View } from 'react-native';
 import { TextBox } from '@/keyboard/Keyboard';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
-import { Button, GURMUKHI_LINE, MIN_TOUCH, Screen, fonts, type, useTheme } from '@/ui';
+import { Button, GURMUKHI_LINE, MIN_TOUCH, Screen, fonts, type, useTheme, radius } from '@/ui';
 import { API_URL, useContent } from '@/content';
 import {
   MAX_ITEMS, MAX_NAME, MAX_TEXT, addItem, checkText, copyTheme, deleteList, editItem, isTheme, linesFor, moveItem, newId, removeItem, renameList,
@@ -17,7 +17,7 @@ import { Icon } from '@/art/Icon';
 import { S, THEME_TEXT } from '@/affirmations/strings';
 import { cleanTvCode, sendToTv } from '@/affirmations/tv';
 
-const input = (t: ReturnType<typeof useTheme>) => ({ flex: 1, minHeight: MIN_TOUCH + 4, borderRadius: 14, borderWidth: 1, borderColor: t.line, backgroundColor: t.card, paddingHorizontal: 14, color: t.ink, fontFamily: fonts.body, fontSize: 16 });
+const input = (t: ReturnType<typeof useTheme>) => ({ flex: 1, minHeight: MIN_TOUCH + 4, borderRadius: radius.field, borderWidth: 1, borderColor: t.line, backgroundColor: t.card, paddingHorizontal: 14, color: t.ink, fontFamily: fonts.body, fontSize: 16 });
 
 export default function AffirmationList() {
   const t = useTheme();

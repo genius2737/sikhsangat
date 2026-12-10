@@ -91,7 +91,7 @@ export default function Guru() {
           <Text accessibilityRole="header" style={[type.title, { color: t.ink, marginBottom: 4 }]}>Key teachings</Text>
           {teachings.map((line, i) => (
             <View key={i} style={{ flexDirection: 'row', gap: 12, marginTop: 10 }}>
-              <View style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: t.gold, marginTop: 12 }} />
+              <View style={{ width: 6, height: 6, borderRadius: radius.round, backgroundColor: t.gold, marginTop: 12 }} />
               <Text style={[type.reading, { color: t.ink, flex: 1 }]}>{line}</Text>
             </View>
           ))}
@@ -114,7 +114,7 @@ export default function Guru() {
           <GuruLink guru={next} dir="next" />
         </View>
       ) : null}
-      <Pressable onPress={() => router.dismissTo('/gurus')} accessibilityRole="button" style={{ minHeight: MIN_TOUCH, alignItems: 'center', justifyContent: 'center', marginTop: 12, borderRadius: radius.pill }}>
+      <Pressable onPress={() => router.dismissTo('/gurus')} accessibilityRole="button" style={{ minHeight: MIN_TOUCH, alignItems: 'center', justifyContent: 'center', marginTop: 12, borderRadius: radius.control }}>
         <Text style={[type.label, { color: t.sub }]}>All Gurus</Text>
       </Pressable>
     </Screen>

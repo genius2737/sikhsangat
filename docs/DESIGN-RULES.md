@@ -21,14 +21,32 @@ ornament, never for body text (`icon` is the deep gold for icons and small marks
 
 - **Every tap target is at least 48 x 48 px** (`MIN_TOUCH` in `src/ui.tsx`). A small icon gets padding or `hitSlop`
   up to 48.
+- **The dashboard (`backend/admin.html`) keeps controls at 44 px at least**, so it stays dense; search stays on every
+  list.
 - Every control has an accessible name.
 
 ## Surfaces
 
 - **No gradients.** Separate things with space first, then a 1 px rule line (`line`), then a wash (`sunk`, `sand`).
+- **Depth without shadows (job 70).** A card, list block or tile is a *raised paper card*: 16 px corners, a 1 px line
+  (`line`) and a 3 px bottom edge in the stronger line colour (`edge`, `raised()` in `src/theme.ts`). The depth comes from
+  that edge and the surface step (paper, card, sunk, wash), never from a shadow. List rows inside a card keep thin
+  dividers, not separate boxes.
 - **One calm shadow** (`shadow` in `src/theme.ts`), only for things that float above the page: sheets, menus, the
-  mini player if a screen job chooses. Never on lists or ordinary cards.
-- Rounded corners from `radius`.
+  mini player if a screen job chooses. Never on lists, cards or tiles.
+
+## Shape (job 70, 9 December 2026)
+
+- **No sharp corners anywhere**: no radius below 12 on a box, no radius 0 on a card, no square picture corners (a
+  full-bleed picture at a screen edge, a thin divider line and a progress bar are the only exceptions).
+- **Every corner is a token** from `radius` in `src/theme.ts`: `tile` 40 (the arch), `tileBase` 14, `card` 16, `control`
+  14, `field` 12, `chip` 12, `sheet` 24, `mark` 8, `round` for circles. A screen never writes a number
+  (`scripts/test-design-rules.mjs` fails the build if one does). The dashboard uses the same scale as CSS variables
+  (`--r-card`, `--r-control` and so on).
+- **Entries are arch tiles** (`ArchTile` in an `ArchGrid`): arch top, soft base, round icon seat in the gold wash, label
+  under it; two columns on a phone. Not pill rows. Gurmukhi in a tile keeps the 1.9 line height and sits below the curve.
+- **Buttons are soft rounded rectangles (14), not pills**; chips and tabs 12; text fields 12; bottom sheets and dialogs
+  24 on the top corners; small marks and badges 8. Avatars and icon seats stay round.
 
 ## Content
 
@@ -51,7 +69,7 @@ These were in the app before the rules were written down. They are listed here r
 |---|---|---|
 | `app/(tabs)/simran.tsx` (lines 69 and 119), `src/simran/logic.ts` `streak` | Simran shows "N day streak" and "Reach your goal today to start a streak" | Show "Goal reached on N of the last 7 days", or nothing |
 | `app/harmonium/index.tsx`, `src/harmonium/hooks.ts` `practiceStreak` | Learn Harmonium practice streak and "Two in a row end the streak" | Show practice days this week, with no streak |
-| `backend/admin.html` | The dashboard uses soft shadows on cards and focus rings | Rule lines only, if the owner wants the dashboard to follow the app's rules too |
+| `backend/admin.html` | The dashboard uses a soft shadow on the dialogs, the player and the preview panel | Rule lines and the bottom edge only, if the owner wants the dashboard to follow the app's rules too |
 
 Fixed on 2 December 2026:
 
