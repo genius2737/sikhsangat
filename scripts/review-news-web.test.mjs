@@ -51,9 +51,9 @@ const serveWeb = () => listen(createServer((req, res) => {
   res.writeHead(200, { 'Content-Type': TYPES[extname(f)] || 'application/octet-stream' });
   res.end(readFileSync(f));
 }));
-const FIX = join(ROOT, 'scripts', 'samples', 'news');
+const recentFeed = createRequire(import.meta.url)('./samples/news/recent.js');
 const serveFeeds = () => listen(createServer((req, res) => {
-  try { const x = readFileSync(join(FIX, req.url.replace(/^\/|\.xml$/g, '') + '.xml')); res.writeHead(200, { 'Content-Type': 'application/rss+xml' }); res.end(x); } catch { res.writeHead(404); res.end(); }
+  try { const x = recentFeed(req.url.replace(/^\/|\.xml$/g, '')); res.writeHead(200, { 'Content-Type': 'application/rss+xml' }); res.end(x); } catch { res.writeHead(404); res.end(); }
 }));
 
 const PW = 'review-web-test-pw';
