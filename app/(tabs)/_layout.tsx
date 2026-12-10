@@ -14,7 +14,7 @@ export default function TabsLayout() {
   const { on } = useContent();
   // A soft gold wash behind the chosen tab's icon.
   const icon = (name: IconName) => ({ focused }: { focused: boolean; color: ColorValue; size: number }) => (
-    <View style={{ width: 56, height: 32, borderRadius: radius.round, alignItems: 'center', justifyContent: 'center', backgroundColor: focused ? t.sand : 'transparent' }}>
+    <View style={{ width: '100%', height: 32, borderRadius: radius.round, alignItems: 'center', justifyContent: 'center', backgroundColor: focused ? t.sand : 'transparent' }}>
       <Icon name={name} size={23} color={focused ? t.ink : t.sub} />
     </View>
   );
@@ -25,6 +25,8 @@ export default function TabsLayout() {
         tabBarInactiveTintColor: t.sub,
         tabBarStyle: { backgroundColor: t.bg, borderTopColor: t.line, height: 64 + Math.max(insets.bottom, 20), paddingTop: 10 },
         tabBarItemStyle: { minHeight: MIN_TOUCH },
+        // The highlight is 56 wide, or as wide as the tab when that is narrower (200% zoom on a phone).
+        tabBarIconStyle: { width: '100%', maxWidth: 56 },
         // Label under the icon at every width: beside it (the default from 768 px) the highlight covered the label.
         tabBarLabelPosition: 'below-icon',
         tabBarLabelStyle: { fontFamily: fonts.medium, fontSize: 12, marginTop: 4 },
