@@ -60,8 +60,9 @@ ornament, never for body text (`icon` is the deep gold for icons and small marks
 - No figurative images of the Gurus or of any Sikh historical figure. Illustrations of architecture, objects and the
   sangat (faceless, heads covered, shown with respect) are allowed, only from `src/art` in its one style. Guru Granth
   Sahib Ji is never drawn as a decorative object.
-- **No streaks.** Practice is not a game: no "days in a row" counters, no broken-streak messages, no badges for
-  keeping one up. Progress may be shown plainly (for example "12 of 40 pauris read").
+- **Streaks, gently (owner, 9 December 2026).** Gentle streaks and points are allowed on the Seva and streak screens, Simran and Learn. A streak is shown as a lit diya,
+  never as a score, never with red or shaming wording, and a missed day is never punished. No badges.
+  Elsewhere progress is shown plainly (for example "12 of 40 pauris read").
 - Our own words only. Nothing copied from another app or website. No photos, audio or articles without permission.
 - Nothing autoplays, and nothing opens outside the app (docs/OPEN-INSIDE-APP.md).
 

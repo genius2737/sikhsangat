@@ -10,12 +10,14 @@
 //   GET  /api/points/leaderboard?period=week|month|season|all&country=&limit=   (only people who opted in)
 // * = needs the account token (backend/accounts.js).
 // Admin API (dashboard sign-in): GET|PUT /api/admin/points/config, GET /api/admin/points/top?period=&limit=,
-//   POST /api/admin/points/hide { id, hidden }, DELETE /api/admin/points/board/:id, POST /api/admin/points/season/reset,
+//   POST /api/admin/points/preview { config, paaths, malas, streakDays, amritvela }, POST /api/admin/points/hide { id, hidden }, DELETE /api/admin/points/board/:id, POST /api/admin/points/season/reset,
 //   GET /api/admin/points/export.csv?period=
 // Files in DATA_DIR/points (never committed): config.json, state.json (season), users/<account id>.json (events, profile).
 const fs = require('fs');
 const path = require('path');
 const P = require('./points');
+// Bani names for the dashboard's weights table.
+const banis = (() => { try { return require('./search-banis.json').banis.map(({ id, gurmukhi, en, hi }) => ({ id, gurmukhi, en, hi })); } catch { return []; } })();
 
 const MAX_EVENTS_PER_CALL = 100;
 const MAX_EVENTS_PER_USER = 20000;
@@ -111,7 +113,7 @@ function routes({ dataDir, send, body, config, who, clientIp }) {
   const rankOf = (id, period) => { const r = board(period).find((x) => x.id === id); return r ? r.rank : null; };
   const meView = (id) => {
     const u = userOf(id), s = sums(id);
-    return { ...s, profile: u.profile.optIn ? { optIn: true, nickname: u.profile.nickname, country: u.profile.country || '' } : { optIn: false }, hiddenByAdmin: !!u.hidden,
+    return { ...s, overview: P.overview(calc(id)), profile: u.profile.optIn ? { optIn: true, nickname: u.profile.nickname, country: u.profile.country || '' } : { optIn: false }, hiddenByAdmin: !!u.hidden,
       rank: u.profile.optIn && !u.hidden ? { week: rankOf(id, 'week'), month: rankOf(id, 'month'), season: rankOf(id, 'season'), all: rankOf(id, 'all') } : null };
   };
 
@@ -156,7 +158,7 @@ function routes({ dataDir, send, body, config, who, clientIp }) {
         const rows = board(period, country);
         let me = null;
         if (req.headers.authorization) { const { user } = who(req); me = rows.find((r) => r.id === user.id); me = me ? { rank: me.rank, points: me.points } : null; }
-        return reply(200, { period, country, total: rows.length, entries: rows.slice(0, limit).map(({ rank, nickname, country: c, points, streak }) => ({ rank, nickname, country: c, points, streak })), me });
+        return reply(200, { period, country, season: state.seasonNo, total: rows.length, entries: rows.slice(0, limit).map(({ rank, nickname, country: c, points, streak }) => ({ rank, nickname, country: c, points, streak })), me });
       }
       const { user } = who(req);
       if (req.method === 'GET' && what === 'me') return reply(200, meView(user.id));
@@ -190,7 +192,7 @@ function routes({ dataDir, send, body, config, who, clientIp }) {
       const what = parts[3] || '';
       const period = String(url.searchParams.get('period') || 'week');
       if (!PERIODS.includes(period)) throw err('period', 'Period must be week, month, season or all.');
-      if (req.method === 'GET' && what === 'config') return send(res, 200, { on: on(), config: cfg, defaults: P.DEFAULT_CONFIG, season: { no: state.seasonNo, start: state.seasonStart } }, { 'Cache-Control': 'no-store' });
+      if (req.method === 'GET' && what === 'config') return send(res, 200, { on: on(), config: cfg, defaults: P.DEFAULT_CONFIG, season: { no: state.seasonNo, start: state.seasonStart }, banis }, { 'Cache-Control': 'no-store' });
       if (req.method === 'PUT' && what === 'config') {
         cfg = P.cleanConfig(await body(req, 200_000));
         writeJson(path.join(dir, 'config.json'), cfg); version++; boardCache = new Map();
@@ -198,7 +200,15 @@ function routes({ dataDir, send, body, config, who, clientIp }) {
       }
       if (req.method === 'GET' && what === 'top') {
         const limit = Math.max(1, Math.min(500, parseInt(url.searchParams.get('limit'), 10) || 50));
-        return send(res, 200, { period, people: users.size, entries: adminRows(period).slice(0, limit) }, { 'Cache-Control': 'no-store' });
+        const words = String(url.searchParams.get('q') || '').slice(0, 60).toLowerCase().split(/\s+/).filter(Boolean);
+        const found = adminRows(period).map((r, i) => ({ ...r, place: i + 1 }))
+          .filter((r) => words.every((w) => `${r.nickname} ${r.country} ${r.id}`.toLowerCase().includes(w)));
+        return send(res, 200, { period, people: users.size, matches: found.length, entries: found.slice(0, limit) }, { 'Cache-Control': 'no-store' });
+      }
+      if (req.method === 'POST' && what === 'preview') {
+        // The unsaved form is scored as it stands, so the owner sees a change before saving it.
+        const b = await body(req, 200_000);
+        return send(res, 200, P.preview(P.cleanConfig(b && b.config), b || {}), { 'Cache-Control': 'no-store' });
       }
       if (req.method === 'POST' && what === 'hide') {
         const b = await body(req, 1000);

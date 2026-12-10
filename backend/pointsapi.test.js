@@ -44,6 +44,12 @@ const japji = (minsAgo, extra = {}) => ({ id: 'evt' + String(++n).padStart(8, '0
   r = await j('POST', '/api/points/events', { events: Array.from({ length: 101 }, () => japji(1)) }, a); ok(r.s === 400 && r.j.field === 'events', 'events: more than 100 in one call is refused');
   r = await j('POST', '/api/points/events', { events: [japji(5, { ts: now + 3600000 })] }, a); ok(r.j.rejected[0].reason === 'in the future', 'events: a time in the future is refused');
 
+  r = await j('GET', '/api/points/me', null, a);
+  ok(r.j.overview.breakdown.all.total === r.j.total && r.j.overview.days.length >= 1, 'me: carries the breakdown and the days for the Seva screen');
+  r = await j('POST', '/api/admin/points/preview', { config: { z: 7 }, malas: 1 }, t); ok(r.s === 200 && r.j.mala === 7, 'admin: the calculator scores the unsaved form');
+  r = await j('POST', '/api/admin/points/preview', { config: {} }); ok(r.s === 401, 'admin: the calculator needs sign-in');
+  r = await j('GET', '/api/admin/points/config', null, t); ok(r.j.banis.length > 100 && r.j.banis[0].en, 'admin: bani names come with the config');
+
   // privacy: nobody is on the board until they opt in
   r = await j('GET', '/api/points/leaderboard?period=all'); ok(r.s === 200 && r.j.entries.length === 0, 'leaderboard: empty until someone opts in');
   r = await j('PUT', '/api/points/profile', { optIn: true, nickname: 'asha@example.com' }, a); ok(r.s === 400 && r.j.field === 'nickname', 'profile: an email address is not a nickname');
@@ -57,6 +63,7 @@ const japji = (minsAgo, extra = {}) => ({ id: 'evt' + String(++n).padStart(8, '0
   r = await j('GET', '/api/points/leaderboard?period=year'); ok(r.s === 400, 'leaderboard: unknown period refused');
 
   // admin
+  r = await j('GET', '/api/admin/points/top?period=all&q=chardi', null, t); ok(r.j.matches === 1 && r.j.entries[0].place >= 1, 'admin: search the board by nickname');
   r = await j('GET', '/api/admin/points/top?period=all', null, t); ok(r.s === 200 && r.j.entries.length === 2 && !JSON.stringify(r.j).match(/asha|bikram/), 'admin: top list has ids and nicknames, no account names');
   const id = r.j.entries.find((x) => x.nickname === 'Chardi Kala').id;
   r = await j('POST', '/api/admin/points/hide', { id, hidden: true }, t); ok(r.s === 200, 'admin: hide a person');

@@ -44,6 +44,7 @@ export default function More() {
         {on('ask_ai') && API_URL ? <ArchTile icon="help-circle" label="Ask Sangat Saathi" detail="Answers from Gurbani, with sources" href="/ask" /> : null}
       </TileGroup>
       <TileGroup title="Your app">
+        {on('points') ? <ArchTile icon="diya" label="Seva and streak" detail="Your diya, days and sangat" href="/seva" /> : null}
         <ArchTile icon="bookmark" label="Saved" detail="Banis and Angs you saved" href="/favorites" />
         <ArchTile icon="settings" label="Settings" detail="Reading, appearance, reminders" href="/settings" />
         {on('voice') ? <ArchTile icon="volume-high" label="Voice Tutor" detail="Lessons read aloud in Hindi" href="/voice" /> : null}

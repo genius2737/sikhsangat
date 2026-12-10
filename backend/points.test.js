@@ -103,4 +103,17 @@ const total = (events, c = cfg, o = {}) => P.compute(events, c, { now: ist('2026
   ok(e && e.field === 'weights', 'config: a weight for a bad bani id is refused');
   ok(P.cleanConfig({ weights: { 2: 9 } }).weights[2] === 9 && P.cleanConfig({ weights: { 2: 9 } }).weights[9] === 2, 'config: one weight changed, the others kept');
 }
+// ---------- what the Seva screen and the dashboard calculator show ----------
+{
+  const now = ist('2026-12-03', '20:00');
+  const r = P.compute([ev('paath', ist('2026-12-03', '04:30')), ev('mala', ist('2026-12-02', '10:00'))], cfg, { now });
+  const o = P.overview(r, now);
+  ok(o.breakdown.all.paath === 5 && o.breakdown.all.amritvela === 3 && o.breakdown.all.mala === 2 && o.breakdown.all.streak === 3, 'overview: the Amritvela part is shown on its own');
+  ok(o.breakdown.all.total === r.total && o.breakdown.week.total === r.total, 'overview: the parts add up to the total');
+  ok(o.today.paath === 1 && o.today.mala === 0 && o.days.join() === '2026-12-02,2026-12-03', 'overview: today and the calendar days');
+  ok(P.preview(cfg, { paaths: [{ baniId: 2, count: 5 }], malas: 2, streakDays: 3 }).total === 15 + 4 + 3, 'preview: caps, malas and streak as in the formula');
+  ok(P.preview(cfg, { paaths: [{ baniId: 2, count: 1 }], amritvela: true }).amritvela === 3, 'preview: Amritvela bonus');
+  ok(P.preview(P.cleanConfig({ amritvela: { startMinute: 600, endMinute: 900 } }), { malas: 1 }).amritvela === 0, 'preview: outside the window when not asked for, whatever the window is');
+  ok(P.preview(cfg, {}).total === 0, 'preview: nothing done scores nothing');
+}
 process.exit(fail ? 1 : 0);

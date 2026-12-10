@@ -99,6 +99,15 @@ export function OnboardListen(p: ArtProps) {
   );
 }
 
+// The streak is a lamp, never a score: lit once today's paath or mala is done, resting (not red, not broken) otherwise.
+export function Diya({ lit, ...p }: ArtProps & { lit: boolean }) {
+  return (
+    <Art w={84} h={84} {...p}>
+      <Lamp x={42} y={62} lit={lit} />
+    </Art>
+  );
+}
+
 // Empty states. Small, quiet, one object each.
 export function EmptySaved(p: ArtProps) {
   return (

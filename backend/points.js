@@ -167,18 +167,21 @@ function cleanEvent(raw, cfg, now = Date.now()) {
 }
 
 // ---------- points and streak, from the events ----------
-// Ledger entries { ts, day, kind: 'paath' | 'mala' | 'streak', points, amritvela? } and the streak.
+// Ledger entries { ts, day, kind: 'paath' | 'mala' | 'streak', points, amritvela?, bonus? } and the streak. `bonus` is the
+// part of `points` that came from Amritvela. `done` counts what was finished on each local day (the calendar).
 function compute(events, cfg, { now = Date.now(), tz = '', tzOffsetMin = 0 } = {}) {
   const list = events.slice().sort((a, b) => a.ts - b.ts || (a.id < b.id ? -1 : 1));
   const ledger = [];
   const paathDone = new Map(); // day|bani -> count
   const malaDone = new Map();
   const firstOfDay = new Map(); // day -> ts of its first event
+  const finished = {}; // day -> { paath, mala }, capped ones too
   let last = null;
   for (const e of list) {
     const { day, minute } = localParts(e.ts, e.tz, e.tzOffsetMin);
     last = e;
     if (!firstOfDay.has(day)) firstOfDay.set(day, e.ts);
+    (finished[day] ||= { paath: 0, mala: 0 })[e.type]++;
     const key = e.type === 'paath' ? `${day}|${e.baniId}` : day;
     const done = e.type === 'paath' ? paathDone : malaDone;
     const n = done.get(key) || 0;
@@ -188,7 +191,7 @@ function compute(events, cfg, { now = Date.now(), tz = '', tzOffsetMin = 0 } = {
     const base = e.type === 'paath' ? cfg.x * weightOf(cfg, e.baniId) : cfg.z;
     const bonus = inAmritvela(cfg, minute);
     const points = bonus ? (cfg.amritvela.mode === 'multiplier' ? Math.round(base * cfg.amritvela.multiplier) : Math.round(base) + cfg.amritvela.flat) : Math.round(base);
-    if (points > 0) ledger.push({ ts: e.ts, day, kind: e.type, points, ...(bonus ? { amritvela: true } : {}) });
+    if (points > 0) ledger.push({ ts: e.ts, day, kind: e.type, points, ...(bonus ? { amritvela: true, bonus: points - Math.round(base) } : {}) });
   }
   // Streak: walk the active days in order. A gap of one missed day is forgiven once a month when graceDay is on.
   const days = [...firstOfDay.keys()].sort();
@@ -218,15 +221,60 @@ function compute(events, cfg, { now = Date.now(), tz = '', tzOffsetMin = 0 } = {
     else if (gap === 2 && cfg.streak.graceDay && !graced.has(gapMonth)) current = lastRun;
   }
   const total = ledger.reduce((s, x) => s + x.points, 0);
-  return { ledger, total, streak: { current, longest, activeDays: days.length, lastDay: prev }, today: todayTotals(ledger, localParts(now, tz || (last && last.tz) || '', tzOffsetMin || (last ? last.tzOffsetMin : 0)).day) };
+  const day = localParts(now, tz || (last && last.tz) || '', tzOffsetMin || (last ? last.tzOffsetMin : 0)).day;
+  return { ledger, total, streak: { current, longest, activeDays: days.length, lastDay: prev }, today: todayTotals(ledger, day), day, done: finished };
 }
 const todayTotals = (ledger, day) => ledger.filter((x) => x.day === day).reduce((s, x) => s + x.points, 0);
 
 // Points earned in [from, to) by ledger time.
 const pointsBetween = (ledger, from, to) => ledger.reduce((s, x) => (x.ts >= from && x.ts < to ? s + x.points : s), 0);
 
+// Points in [from, now] split the way the person reads them: paaths, simran malas, streak and the Amritvela bonus.
+function breakdown(ledger, from = 0) {
+  const out = { paath: 0, mala: 0, streak: 0, amritvela: 0, total: 0 };
+  for (const x of ledger) {
+    if (x.ts < from) continue;
+    out[x.kind] += x.points - (x.bonus || 0);
+    out.amritvela += x.bonus || 0;
+    out.total += x.points;
+  }
+  return out;
+}
+
+// What the Seva screen shows. The server sends it for an account; the phone works it out for a guest.
+function overview(result, now = Date.now()) {
+  const { ledger, streak, day, done } = result;
+  return {
+    day, streak,
+    today: { points: result.today, ...(done[day] || { paath: 0, mala: 0 }) },
+    breakdown: { week: breakdown(ledger, weekStart(now)), month: breakdown(ledger, monthStart(now)), all: breakdown(ledger) },
+    days: Object.keys(done).sort().slice(-400),
+  };
+}
+
+// The dashboard's "what would this person score": one day, through the same formula as everyone's points.
+// `streakDays` counts today. `paaths` is [{ baniId, count }].
+function preview(cfg, { paaths = [], malas = 0, streakDays = 1, amritvela = false } = {}) {
+  const whole = (v, hi) => Math.max(0, Math.min(hi, Math.floor(Number(v) || 0)));
+  const inWindow = cfg.amritvela.startMinute, a = cfg.amritvela;
+  let outside = 720;
+  for (const m of [720, 0, 1080, 360, 900, 180, a.endMinute % 1440]) if (!inAmritvela(cfg, m)) { outside = m; break; }
+  const minute = amritvela ? inWindow : outside;
+  const today = 20000 * DAY_MS + minute * 60000; // a fixed day, read in UTC
+  const make = (type, baniId, ts, i) => ({ id: `preview-${i}`, type, baniId, ts, durationSec: 0, tz: '', tzOffsetMin: 0 });
+  const events = [];
+  for (const p of (Array.isArray(paaths) ? paaths : []).slice(0, 50)) {
+    for (let i = whole(p && p.count, 100); i > 0; i--) events.push(make('paath', whole(p.baniId, 9999), today, events.length));
+  }
+  for (let i = whole(malas, 1000); i > 0; i--) events.push(make('mala', 0, today, events.length));
+  if (!events.length) return breakdown([]);
+  const before = whole(streakDays, 3650) - 1;
+  for (let d = 1; d <= before; d++) events.push(make('mala', 0, today - d * DAY_MS, events.length));
+  return breakdown(compute(events, cfg, { now: today }).ledger, today - (today % DAY_MS));
+}
+
 // Window starts, in UTC: this week (Monday 00:00) and this month (the 1st).
 function weekStart(now) { const d = new Date(now); d.setUTCHours(0, 0, 0, 0); return d.getTime() - ((d.getUTCDay() + 6) % 7) * DAY_MS; }
 function monthStart(now) { const d = new Date(now); return Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), 1); }
 
-module.exports = { DEFAULT_CONFIG, WEIGHTS, MIN_SECONDS, DAY_MS, MAX_AGE_MS, MAX_AHEAD_MS, cleanConfig, weightOf, minSecondsOf, zoneOk, localParts, inAmritvela, cleanEvent, compute, pointsBetween, weekStart, monthStart };
+module.exports = { DEFAULT_CONFIG, WEIGHTS, MIN_SECONDS, DAY_MS, MAX_AGE_MS, MAX_AHEAD_MS, cleanConfig, weightOf, minSecondsOf, zoneOk, localParts, inAmritvela, cleanEvent, compute, pointsBetween, breakdown, overview, preview, weekStart, monthStart };

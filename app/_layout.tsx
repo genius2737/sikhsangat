@@ -14,6 +14,7 @@ import { removeOldCache } from '@/api/banidb';
 import { ListenProvider } from '@/listen/PlayerProvider';
 import MiniPlayer from '@/listen/MiniPlayer';
 import { useAutoSave } from '@/accounts/sync';
+import { usePointsSync } from '@/points/store';
 import { useVyakhyaResume } from '@/vyakhya/store';
 import { useOpenTracker } from '@/search/hooks';
 import { SearchButton } from '@/search/SearchButton';
@@ -54,6 +55,8 @@ function Shell() {
   useEffect(() => listenForNotificationTaps(), []);
   // Save my progress online: while signed in, progress is saved when the app goes to the background.
   useAutoSave();
+  // Seva and streak (feat_points): sends what was done offline; nothing while it is off.
+  usePointsSync();
   // Vyakhya: katha recordings resume where they were left (does nothing for other audio).
   useVyakhyaResume();
   // Search (feat_search): notes the screens opened, for Recently opened. On this phone only; nothing while it is off.
@@ -84,6 +87,8 @@ function Shell() {
         <Stack.Screen name="onboarding" options={{ headerShown: false, gestureEnabled: false }} />
         <Stack.Screen name="welcome" options={{ headerShown: false, gestureEnabled: false }} />
         <Stack.Screen name="search" options={{ title: 'Search' }} />
+        <Stack.Screen name="seva/index" options={{ title: 'Seva and streak' }} />
+        <Stack.Screen name="seva/board" options={{ title: 'Sangat leaderboard' }} />
         <Stack.Screen name="settings" options={{ title: 'Settings' }} />
         <Stack.Screen name="account" options={{ title: 'My progress online' }} />
         <Stack.Screen name="voice" options={{ title: 'Voice Tutor' }} />
