@@ -21,8 +21,9 @@ ornament, never for body text (`icon` is the deep gold for icons and small marks
 
 - **Every tap target is at least 48 x 48 px** (`MIN_TOUCH` in `src/ui.tsx`). A small icon gets padding or `hitSlop`
   up to 48.
-- **The dashboard (`backend/admin.html`) keeps controls at 44 px at least**, so it stays dense; search stays on every
-  list.
+- **The dashboard (`backend/admin.html`) keeps every control at 44 x 44 px at least** (checkboxes and short titles in a
+  list get padding, not a smaller box), so it stays dense; search stays on every list. The app is 48, the dashboard 44:
+  two numbers, both checked by `scripts/test-design-rules.mjs`.
 - Every control has an accessible name.
 
 ## Surfaces
@@ -32,8 +33,11 @@ ornament, never for body text (`icon` is the deep gold for icons and small marks
   (`line`) and a 3 px bottom edge in the stronger line colour (`edge`, `raised()` in `src/theme.ts`). The depth comes from
   that edge and the surface step (paper, card, sunk, wash), never from a shadow. List rows inside a card keep thin
   dividers, not separate boxes.
-- **One calm shadow** (`shadow` in `src/theme.ts`), only for things that float above the page: sheets, menus, the
-  mini player if a screen job chooses. Never on lists, cards or tiles.
+- **One calm shadow** (`shadow` in `src/theme.ts`), only for things that float above the page: sheets, dialogs, menus
+  and the player bar. Never on lists, cards or tiles. The dashboard follows the same rule and the same shapes (job 70).
+- **Columns**: a reading column is the `column` token (`src/theme.ts`), never a written `maxWidth: 640`.
+- **Dark mode**: every surface takes its colours from the theme (`useTheme`), so it follows light and dark; no screen
+  reads the system colour scheme itself or uses a fixed navy or white.
 
 ## Shape (job 70, 9 December 2026)
 
@@ -69,7 +73,7 @@ These were in the app before the rules were written down. They are listed here r
 |---|---|---|
 | `app/(tabs)/simran.tsx` (lines 69 and 119), `src/simran/logic.ts` `streak` | Simran shows "N day streak" and "Reach your goal today to start a streak" | Show "Goal reached on N of the last 7 days", or nothing |
 | `app/harmonium/index.tsx`, `src/harmonium/hooks.ts` `practiceStreak` | Learn Harmonium practice streak and "Two in a row end the streak" | Show practice days this week, with no streak |
-| `backend/admin.html` | The dashboard uses a soft shadow on the dialogs, the player and the preview panel | Rule lines and the bottom edge only, if the owner wants the dashboard to follow the app's rules too |
+| `backend/admin.html` | (closed in job 71) The dashboard follows the shapes of job 70; a shadow is only on floating things (dialogs, menus, the player) | None |
 
 Fixed on 2 December 2026:
 
@@ -77,3 +81,5 @@ Fixed on 2 December 2026:
 - The mini player's shadow was removed.
 - `MIN_TOUCH` went from 44 to 48.
 - Gurmukhi line height is 1.9 in Nitnem and in the Affirmations list.
+
+Fixed on 9 December 2026 (job 71): no emoji left in Learn words or the dashboard's word form; the admin shadow row above.

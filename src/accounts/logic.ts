@@ -58,7 +58,9 @@ export function afterSync(server: Progress, now: Record<string, string | null | 
 }
 
 // ---------- the signed-in session kept on the phone ----------
-export type Session = { username: string; token: string; expiresAt: number; syncedAt: number };
+// account: the server's id for it. via: signed in with Google or Apple. paused: this phone already had progress when it
+// signed in and has not yet said to add it, so nothing is sent or changed until it does.
+export type Session = { username: string; token: string; expiresAt: number; syncedAt: number; account?: string; via?: Provider; paused?: boolean };
 export function parseSession(raw: string | null | undefined): Session | null {
   const p = parse(raw);
   if (!p || typeof p.username !== 'string' || !p.username) return null;
@@ -67,8 +69,27 @@ export function parseSession(raw: string | null | undefined): Session | null {
     token: typeof p.token === 'string' ? p.token : '',
     expiresAt: typeof p.expiresAt === 'number' ? p.expiresAt : 0,
     syncedAt: typeof p.syncedAt === 'number' ? p.syncedAt : 0,
+    ...(typeof p.account === 'string' ? { account: p.account.slice(0, 40) } : {}),
+    ...(p.via === 'google' || p.via === 'apple' ? { via: p.via } : {}),
+    ...(p.paused === true ? { paused: true } : {}),
   };
 }
+
+// ---------- Sign in with Google or Apple (feat_social_login) ----------
+export type Provider = 'google' | 'apple';
+export type SocialCredential = { provider: Provider; idToken: string; nonce: string; appleCode?: string };
+export type SocialConfig = { on: boolean; google: { web: string; ios: string; android: string } | null; apple: boolean };
+export const PROVIDER_NAMES: Record<Provider, string> = { google: 'Google', apple: 'Apple' };
+// Where Google sends the person back. The same addresses are written in docs/LOGIN-SETUP.md and app.json.
+export const appRedirect = (os: string, origin: string) => (os === 'web' ? `${origin}/account` : 'com.sangatsaathi.app:/oauthredirect');
+// Whether this phone holds learning progress of its own, which is only added to an account when the person says so.
+export function hasProgress(raws: Record<string, string | null | undefined>): boolean {
+  const empty = clean(Object.fromEntries(SECTION_NAMES.map((s) => [s, {}])));
+  return Object.entries(collect(raws)).some(([s, v]) => JSON.stringify(v) !== JSON.stringify(empty[s as Section]));
+}
+// Signing back in to the account this phone was already saving to does not ask again.
+export const mustAsk = (previous: Session | null, account: string, guest: boolean) =>
+  guest && !(previous?.account === account && !previous.paused);
 // Signed in: a token that has not run out. A session whose token ran out keeps the name, for signing in again.
 export const signedIn = (s: Session | null, now = Date.now()): s is Session => !!s && !!s.token && s.expiresAt > now;
 export const parseBase = (raw: string | null | undefined): Progress => clean(parse(raw) ?? {});

@@ -2,7 +2,7 @@ import React from 'react';
 import { Stack } from 'expo-router';
 import { Screen } from '@/ui';
 import { EmptyListen } from '@/art';
-import { StateNote } from '@/listen/page';
+import { StateNote } from '@/page/parts';
 import { useContent } from '@/content';
 import { useKirtanLang } from '@/kirtanlibrary/hooks';
 import { t as words } from '@/kirtanlibrary/logic';

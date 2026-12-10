@@ -1,11 +1,12 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Pressable, ScrollView, Text, View } from 'react-native';
+import { ScrollView, Text, View } from 'react-native';
 import { searchAny } from '@/keyboard/logic';
 import { router } from 'expo-router';
-import { ListGroup, ListItem, MIN_TOUCH, Pill, Screen, SectionTitle, type, useTheme, radius } from '@/ui';
+import { ListGroup, ListItem, Pill, Screen, SectionTitle, type, useTheme, radius } from '@/ui';
 import { Icon } from '@/art/Icon';
 import { EmptyListen, EmptySearch } from '@/art';
-import { Credit, PlayMark, StateNote, Tabs } from '@/listen/page';
+import { Credit, PlayMark, Tabs } from '@/listen/page';
+import { StateNote } from '@/page/parts';
 import { SearchBox } from '@/library/components';
 import { API_URL, useContent } from '@/content';
 import { useListen } from '@/listen/PlayerProvider';

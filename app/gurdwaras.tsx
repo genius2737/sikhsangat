@@ -2,7 +2,7 @@ import React, { useRef, useState } from 'react';
 import { ActivityIndicator, Keyboard, ScrollView, Text, View } from 'react-native';
 import { Button, Card, H, ListGroup, ListItem, P, Pill, Row, type, useTheme } from '@/ui';
 import { EmptySearch } from '@/art';
-import { EmptyState, SearchField } from '@/page/parts';
+import { StateNote, SearchField } from '@/page/parts';
 import { DEFAULT_RADIUS, FinderError, LOCATION_NOTICE, Origin, Place, RADII, errorText, findGurdwaras, geocodeCity, savedLabel } from '@/gurdwaras/logic';
 import { locate, locationPermission, useSavedResults } from '@/gurdwaras/hooks';
 import { OsmCredit, PlaceCard } from '@/gurdwaras/PlaceCard';
@@ -161,9 +161,9 @@ export default function Gurdwaras() {
           )}
           {list.map((p) => <PlaceCard key={p.id} p={p} />)}
           {!list.length ? (
-            <EmptyState art={EmptySearch} text={`No Gurdwaras found ${showingSaved ? 'in your last search' : shownFor} on OpenStreetMap.`}>
+            <StateNote art={EmptySearch} body={`No Gurdwaras found ${showingSaved ? 'in your last search' : shownFor} on OpenStreetMap.`}>
               {radiusKm < 30 && !showingSaved ? <Button title="Search within 30 km" tone="ghost" onPress={() => pickRadius(30)} /> : null}
-            </EmptyState>
+            </StateNote>
           ) : null}
           <P muted style={{ marginTop: 4, fontSize: 13 }}>Missing a Gurdwara? Anyone can add it on openstreetmap.org.</P>
         </View>

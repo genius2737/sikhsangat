@@ -3,7 +3,8 @@ import { Stack } from 'expo-router';
 import { Screen } from '@/ui';
 import { useContent } from '@/content';
 import { EmptyListen, OnboardListen, OnboardRead, OnboardSangat, SangatKirtan } from '@/art';
-import { Opener, StateNote } from '@/listen/page';
+import { Opener } from '@/listen/page';
+import { StateNote } from '@/page/parts';
 import { OfficialLinks } from './OfficialLinks';
 import { LISTS, type ListId } from './logic';
 

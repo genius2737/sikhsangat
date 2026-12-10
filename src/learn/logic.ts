@@ -9,7 +9,7 @@ export type AgeGroup = 'little' | 'kids' | 'teens' | 'adults' | 'seniors';
 export type Mode = 'easy' | 'normal';
 export const AGE_GROUPS: { id: AgeGroup; label: string; range: string; blurb: string }[] = [
   { id: 'little', label: 'Little learners', range: 'Ages 4 to 7', blurb: 'Pictures, short rounds, a few big bubbles' },
-  { id: 'kids', label: 'Kids', range: 'Ages 8 to 12', blurb: 'Bubble games with pictures and hints' },
+  { id: 'kids', label: 'Kids', range: 'Ages 8 to 12', blurb: 'Bubble games with hints' },
   { id: 'teens', label: 'Teens', range: 'Ages 13 to 17', blurb: 'Quicker rounds, more words and sentences' },
   { id: 'adults', label: 'Adults', range: 'Ages 18 to 59', blurb: 'Clear lessons at your own pace' },
   { id: 'seniors', label: 'Seniors', range: 'Ages 60 and over', blurb: 'Largest text, high contrast, slow and calm, never a timer' },
@@ -23,7 +23,6 @@ export type Experience = {
   pairs: number; // pairs in Match Pairs
   roundLength: number; // questions in a round
   textScale: number; // multiplies text and bubble sizes
-  pictures: boolean; // lead with the picture, not the English word
   highContrast: boolean;
   motion: boolean; // floating bubbles and pop effects
   timerAllowed: boolean; // the optional stopwatch can be switched on
@@ -38,11 +37,11 @@ export type Experience = {
 };
 
 const PROFILES: Record<AgeGroup, Omit<Experience, 'age' | 'easy' | 'floatMs' | 'hints' | 'lookAlike' | 'guide'>> = {
-  little: { bubbles: 3, pairs: 3, roundLength: 5, textScale: 1.3, pictures: true, highContrast: false, motion: true, timerAllowed: false, hintAfter: 1, speechRate: 0.8, themes: ['animals', 'food', 'colours', 'family', 'body', 'numbers'] },
-  kids: { bubbles: 4, pairs: 4, roundLength: 8, textScale: 1.1, pictures: true, highContrast: false, motion: true, timerAllowed: true, hintAfter: 2, speechRate: 0.9, themes: ['animals', 'food', 'school', 'family', 'colours', 'actions'] },
-  teens: { bubbles: 4, pairs: 5, roundLength: 10, textScale: 1, pictures: false, highContrast: false, motion: true, timerAllowed: true, hintAfter: 2, speechRate: 1, themes: ['school', 'feelings', 'actions', 'places', 'travel', 'time'] },
-  adults: { bubbles: 4, pairs: 5, roundLength: 10, textScale: 1, pictures: false, highContrast: false, motion: true, timerAllowed: true, hintAfter: 2, speechRate: 0.9, themes: ['family', 'home', 'food', 'places', 'time', 'sangat'] },
-  seniors: { bubbles: 3, pairs: 3, roundLength: 6, textScale: 1.45, pictures: false, highContrast: true, motion: false, timerAllowed: false, hintAfter: 1, speechRate: 0.7, themes: ['family', 'home', 'food', 'sangat', 'places', 'time'] },
+  little: { bubbles: 3, pairs: 3, roundLength: 5, textScale: 1.3, highContrast: false, motion: true, timerAllowed: false, hintAfter: 1, speechRate: 0.8, themes: ['animals', 'food', 'colours', 'family', 'body', 'numbers'] },
+  kids: { bubbles: 4, pairs: 4, roundLength: 8, textScale: 1.1, highContrast: false, motion: true, timerAllowed: true, hintAfter: 2, speechRate: 0.9, themes: ['animals', 'food', 'school', 'family', 'colours', 'actions'] },
+  teens: { bubbles: 4, pairs: 5, roundLength: 10, textScale: 1, highContrast: false, motion: true, timerAllowed: true, hintAfter: 2, speechRate: 1, themes: ['school', 'feelings', 'actions', 'places', 'travel', 'time'] },
+  adults: { bubbles: 4, pairs: 5, roundLength: 10, textScale: 1, highContrast: false, motion: true, timerAllowed: true, hintAfter: 2, speechRate: 0.9, themes: ['family', 'home', 'food', 'places', 'time', 'sangat'] },
+  seniors: { bubbles: 3, pairs: 3, roundLength: 6, textScale: 1.45, highContrast: true, motion: false, timerAllowed: false, hintAfter: 1, speechRate: 0.7, themes: ['family', 'home', 'food', 'sangat', 'places', 'time'] },
 };
 
 // The same levels for everyone; only this changes. Easy mode: one bubble fewer and a hint after the first miss.
@@ -92,7 +91,7 @@ export function roundMessage(age: AgeGroup, score: number, total: number): strin
 }
 
 // ---------- content (admin rows, cleaned) ----------
-export type Word = { id: string; gurmukhi: string; roman: string; english: string; emoji: string; theme: string; checked: boolean };
+export type Word = { id: string; gurmukhi: string; roman: string; english: string; theme: string; checked: boolean };
 export type Sentence = { id: string; gurmukhi: string; words: string[]; end: string; roman: string; english: string; theme: string; checked: boolean };
 export type PassageLine = { gurmukhi: string; roman: string; english: string };
 export type Passage = { id: string; title: string; titleEnglish: string; lines: PassageLine[]; glossary: Record<string, string>; checked: boolean };
@@ -121,7 +120,7 @@ export function toWords(rows: unknown): Word[] {
   const seen = new Set<string>();
   return rowsWithIds(rows).map((r) => ({
     id: str(r.id), gurmukhi: normalize(str(r.gurmukhi)), roman: str(r.roman), english: str(r.english),
-    emoji: str(r.emoji), theme: str(r.theme) || 'other', checked: r.review === 'checked',
+    theme: str(r.theme) || 'other', checked: r.review === 'checked',
   })).filter((w) => {
     if (!GURMUKHI.test(w.gurmukhi) || !w.english || seen.has(w.gurmukhi)) return false;
     seen.add(w.gurmukhi); return true;
@@ -218,7 +217,7 @@ export function scramble(texts: string[], rand: Rand): string[] | null {
 }
 
 // ---------- questions ----------
-export type Prompt = { text: string; gurmukhi?: string; emoji?: string; say?: string; english?: string };
+export type Prompt = { text: string; gurmukhi?: string; say?: string; english?: string };
 export type Option = { id: string; text: string; gurmukhi: boolean };
 export type Tile = { id: string; text: string };
 export type Pair = { id: string; key: string; left: string; right: string; leftG: boolean; rightG: boolean };
@@ -265,7 +264,7 @@ export const LEVELS: Level[] = [
   { n: 2, title: 'Letters', gurmukhi: 'ਅੱਖਰ', about: 'Know all 35 letters by name and shape.', skills: ['Read'], games: ['letter-pop', 'match-pairs'] },
   { n: 3, title: 'Vowel signs', gurmukhi: 'ਲਗਾਂ ਮਾਤਰਾਂ', about: 'Add the vowel signs (laga matra) to letters: ਕ, ਕਾ, ਕਿ, ਕੀ...', skills: ['Read', 'Speak'], games: ['letter-pop', 'match-pairs'] },
   { n: 4, title: 'Special signs', gurmukhi: 'ਬਿੰਦੀ, ਟਿੱਪੀ, ਅੱਧਕ', about: 'Bindi, tippi, adhak, joined letters and the dot at the foot.', skills: ['Read'], games: ['letter-pop', 'match-pairs'] },
-  { n: 5, title: 'Words', gurmukhi: 'ਸ਼ਬਦ', about: 'Everyday words by theme, with pictures.', skills: ['Read', 'Understand', 'Speak'], games: ['letter-pop', 'match-pairs'] },
+  { n: 5, title: 'Words', gurmukhi: 'ਸ਼ਬਦ', about: 'Everyday words by theme.', skills: ['Read', 'Understand', 'Speak'], games: ['letter-pop', 'match-pairs'] },
   { n: 6, title: 'Sentences', gurmukhi: 'ਵਾਕ', about: 'Put scrambled word bubbles in order to make a sentence.', skills: ['Read', 'Understand'], games: ['sentence-bubbles', 'letter-pop'] },
   { n: 7, title: 'Reading', gurmukhi: 'ਪੜ੍ਹਨਾ', about: 'Read short passages. Tap any word to see what it means.', skills: ['Read', 'Understand'], games: ['letter-pop'] },
   { n: 8, title: 'Writing', gurmukhi: 'ਲਿਖਣਾ', about: 'Trace letters and short words with your finger.', skills: ['Write'], games: ['trace-it'] },
@@ -291,17 +290,15 @@ function pickN<T>(pool: T[], n: number, rand: Rand, avoid: (x: T, chosen: T[]) =
   return out;
 }
 const opt = (id: string, text: string, gurmukhi: boolean): Option => ({ id, text, gurmukhi });
-const findEmoji = (d: LearnData, word: string) => d.words.find((w) => w.gurmukhi === normalize(word))?.emoji;
 
 function letterSound(d: LearnData, l: Letter, x: Experience, rand: Rand): Question {
   const sound = d.base[l.glyph] ?? l.roman;
   const others = pickN(common(d).filter((o) => o.glyph !== l.glyph), x.bubbles - 1, rand,
     (o, chosen) => [l, ...chosen].some((c) => plain(d.base[c.glyph] ?? '') === plain(d.base[o.glyph] ?? '')));
   const ex = l.examples[0];
-  const emoji = ex ? findEmoji(d, ex.word) : undefined;
   return {
     kind: 'pick', level: 1, key: 'letter:' + l.glyph,
-    prompt: { text: `Which letter says "${sound}"?`, english: l.sound, say: l.glyph, emoji: x.pictures ? emoji : undefined },
+    prompt: { text: `Which letter says "${sound}"?`, english: l.sound, say: l.glyph },
     options: shuffle([l, ...others], rand).map((o) => opt(o.glyph, o.glyph, true)), answer: l.glyph,
     explain: `${l.glyph} (${l.name}) says "${sound}"${ex ? `, as in ${ex.word} ${ex.roman}, ${ex.meaning}` : ''}.`,
   };
@@ -348,7 +345,7 @@ function wordQuestion(d: LearnData, w: Word, x: Experience, rand: Rand): Questio
   const others = pickN(d.words.filter((o) => o.id !== w.id), x.bubbles - 1, rand, (o, chosen) => [w, ...chosen].some((c) => c.english === o.english || c.gurmukhi === o.gurmukhi));
   return {
     kind: 'pick', level: 5, key: 'word:' + w.id,
-    prompt: x.pictures && w.emoji ? { text: 'Which word is this?', emoji: w.emoji, english: w.english, say: w.gurmukhi } : { text: `Which word means "${w.english}"?`, emoji: w.emoji || undefined, say: w.gurmukhi },
+    prompt: { text: `Which word means "${w.english}"?`, say: w.gurmukhi },
     options: shuffle([w, ...others], rand).map((o) => opt(o.id, o.gurmukhi, true)), answer: w.id,
     explain: `${w.gurmukhi} (${w.roman}) means ${w.english}.`,
   };
@@ -399,7 +396,7 @@ export function spellQuestion(w: Word, rand: Rand, level = 9): Question | null {
   if (!order) return null;
   return {
     kind: 'build', level, key: 'spell:' + w.id, joiner: '',
-    prompt: { text: 'Build the word', emoji: w.emoji || undefined, english: w.english, say: w.gurmukhi },
+    prompt: { text: 'Build the word', english: w.english, say: w.gurmukhi },
     tiles: order.map((text, i) => ({ id: `t${i}`, text })), answer: parts,
   };
 }
@@ -416,9 +413,8 @@ function matchSigns(d: LearnData, x: Experience, rand: Rand): Question {
   return { kind: 'match', level: 4, key: 'match', prompt: { text: 'Match each sign to its name' }, pairs: ss.map((s) => ({ id: s.id, key: 'sign:' + s.id, left: s.shown, right: s.name, leftG: true, rightG: false })) };
 }
 function matchWords(d: LearnData, x: Experience, rand: Rand, pool?: Word[]): Question {
-  const ws = pickN(pool ?? wordPool(d, x, rand), x.pairs, rand, (o, c) => c.some((y) => y.english === o.english || (!!o.emoji && y.emoji === o.emoji)));
-  const right = (w: Word) => (x.pictures && w.emoji ? w.emoji : w.english);
-  return { kind: 'match', level: 5, key: 'match', prompt: { text: x.pictures ? 'Match each word to its picture' : 'Match each word to its meaning' }, pairs: ws.map((w) => ({ id: w.id, key: 'word:' + w.id, left: w.gurmukhi, right: right(w), leftG: true, rightG: false })) };
+  const ws = pickN(pool ?? wordPool(d, x, rand), x.pairs, rand, (o, c) => c.some((y) => y.english === o.english));
+  return { kind: 'match', level: 5, key: 'match', prompt: { text: 'Match each word to its meaning' }, pairs: ws.map((w) => ({ id: w.id, key: 'word:' + w.id, left: w.gurmukhi, right: w.english, leftG: true, rightG: false })) };
 }
 function speakQuestion(item: { key: string; text: string; roman: string; english?: string }, level: number): Question {
   return { kind: 'speak', level, key: item.key, prompt: { text: 'Listen, then say it out loud', english: item.english, say: item.text }, text: item.text, roman: item.roman };
@@ -579,12 +575,12 @@ export function gameQuestion(game: GameId, keys: string[], reached: number, d: L
         const l = k.startsWith('letter:') ? letter(idOf(k)) : undefined, v = k.startsWith('vowel:') ? vowel(idOf(k)) : undefined, w = k.startsWith('word:') ? word(idOf(k)) : undefined;
         const pair: Pair | null = l ? { id: l.glyph, key: k, left: l.glyph, right: l.name, leftG: true, rightG: false }
           : v ? { id: v.name, key: k, left: 'ਕ' + v.sign, right: v.name, leftG: true, rightG: false }
-          : w ? { id: w.id, key: k, left: w.gurmukhi, right: x.pictures && w.emoji ? w.emoji : w.english, leftG: true, rightG: false } : null;
+          : w ? { id: w.id, key: k, left: w.gurmukhi, right: w.english, leftG: true, rightG: false } : null;
         // Two letters can share a name (ਡ and ਦ are both dadda), and two words a meaning, so those never meet here.
         if (pair && !pairs.some((p) => p.id === pair.id || p.right === pair.right)) pairs.push(pair);
       }
       if (pairs.length < 2) return null;
-      const text = kind === 'letter' ? 'Match each letter to its name' : kind === 'vowel' ? 'Match each vowel sign to its name' : x.pictures ? 'Match each word to its picture' : 'Match each word to its meaning';
+      const text = kind === 'letter' ? 'Match each letter to its name' : kind === 'vowel' ? 'Match each vowel sign to its name' : 'Match each word to its meaning';
       return { kind: 'match', level: kind === 'letter' ? 2 : kind === 'vowel' ? 3 : 5, key: 'match', prompt: { text }, pairs };
     }
     case 'sentence-bubbles': { const s = d.sentences.find((y) => y.id === id); return s ? sentenceOrder(s, rand) : null; }
@@ -850,7 +846,7 @@ export function courseWords(d: LearnData): Word[] {
     const g = normalize(e.word);
     if (seen.has(g)) return;
     seen.add(g);
-    extra.push({ id: 'ex-' + g, gurmukhi: g, roman: e.roman, english: e.meaning, emoji: '', theme: 'examples', checked: false });
+    extra.push({ id: 'ex-' + g, gurmukhi: g, roman: e.roman, english: e.meaning, theme: 'examples', checked: false });
   };
   for (const l of d.letters) l.examples.forEach(add);
   for (const v of d.vowels) add(v.example);
@@ -934,7 +930,7 @@ function cWord(w: Word, pool: Word[], x: Experience, rand: Rand, level: number, 
   if (!others.length) return null;
   const opts = shuffle([w, ...others], rand);
   return flip
-    ? { kind: 'pick', level, key, prompt: { text: `Which word means "${w.english}"?`, emoji: w.emoji || undefined, say: w.gurmukhi }, options: opts.map((o) => opt(o.id, o.gurmukhi, true)), answer: w.id, explain: `${w.gurmukhi} (${w.roman}) means ${w.english}.` }
+    ? { kind: 'pick', level, key, prompt: { text: `Which word means "${w.english}"?`, say: w.gurmukhi }, options: opts.map((o) => opt(o.id, o.gurmukhi, true)), answer: w.id, explain: `${w.gurmukhi} (${w.roman}) means ${w.english}.` }
     : { kind: 'pick', level, key, prompt: { text: 'What does this word mean?', gurmukhi: w.gurmukhi, say: w.gurmukhi }, options: opts.map((o) => opt(o.id, o.english, false)), answer: w.id, explain: `${w.gurmukhi} is "${w.roman}": ${w.english}.` };
 }
 const SIGN_NAME: Record<string, string> = { bindi: 'bindi', tippi: 'tippi', adhak: 'addak', pairin: 'a pairin letter' };
@@ -951,7 +947,7 @@ function cSignWord(sign: string, words: Word[], x: Experience, rand: Rand, level
 }
 // A question about a Gurbani word or the Mool Mantar (only the course's reading pages, check and review have them).
 export const isGurbaniKey = (key: string) => key.startsWith('gword:') || key.startsWith('mool:');
-const asWord = (g: GurbaniWord): Word => ({ id: g.id, gurmukhi: g.gurmukhi, roman: g.roman, english: g.english, emoji: '', theme: 'gurbani', checked: false });
+const asWord = (g: GurbaniWord): Word => ({ id: g.id, gurmukhi: g.gurmukhi, roman: g.roman, english: g.english, theme: 'gurbani', checked: false });
 // The Mool Mantar in short runs of words, to put in order.
 export const MOOL_RUNS = [[0, 1, 2, 3], [4, 5, 6], [7, 8, 9, 10], [11, 12]];
 function moolOrder(d: CourseData, run: number[], rand: Rand, level: number): Question | null {

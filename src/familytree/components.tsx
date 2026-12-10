@@ -3,7 +3,9 @@ import { Image, Pressable, StyleProp, Text, View, ViewStyle } from 'react-native
 import { TextBox } from '@/keyboard/Keyboard';
 import { LangHint } from '@/keyboard/LangSwitcher';
 import { asciiDigits } from '@/keyboard/logic';
-import { fonts, IconName, MIN_TOUCH, P, radius, Screen, type, typo } from '@/ui';
+import { edge, fonts, IconName, MIN_TOUCH, P, radius, Screen, type, typo } from '@/ui';
+import { StateNote } from '@/page/parts';
+import { EmptySaved } from '@/art';
 import { Icon } from '@/art/Icon';
 import { useContent } from '@/content';
 import { displayName, lifeYears, type Person, type Relation } from './logic';
@@ -14,7 +16,7 @@ import { S } from './strings';
 export function FamilyGate({ children }: { children: React.ReactNode }) {
   const { on } = useContent();
   if (on('familytree')) return <>{children}</>;
-  return <Screen><P>{S.notOn}</P></Screen>;
+  return <Screen><StateNote art={EmptySaved} body={S.notOn} /></Screen>;
 }
 
 export function NotFound() {
@@ -54,7 +56,7 @@ export function BigButton({ label, icon, onPress, tone = 'card', wide, disabled 
       accessibilityLabel={label}
       accessibilityState={{ disabled: !!disabled }}
       style={({ pressed }) => ({
-        width: wide ? '100%' : '48%', minHeight: Math.max(56, look.fs(56)), borderRadius: radius.chip, borderWidth: look.border, borderColor: c.bd, backgroundColor: c.bg,
+        width: wide ? '100%' : '48%', minHeight: Math.max(56, look.fs(56)), borderRadius: radius.chip, borderWidth: look.border, borderColor: c.bd, borderBottomWidth: edge.width, borderBottomColor: look.highContrast ? c.bd : t.edge, backgroundColor: c.bg,
         flexDirection: 'row', alignItems: 'center', justifyContent: wide ? 'center' : 'flex-start', gap: 10, paddingHorizontal: 14, paddingVertical: 10,
         opacity: disabled ? 0.5 : pressed ? 0.85 : 1,
       })}
@@ -221,7 +223,7 @@ export const PersonCard = memo(function PersonCard({ p, rel, zoom, look, spouse,
         accessibilityRole="button"
         accessibilityLabel={[name, p.gurmukhi && p.name ? p.gurmukhi : '', r.roman || r.english, years, spouse ? S.spouseMark : ''].filter(Boolean).join(', ')}
         style={({ pressed }) => ({
-          minHeight: MIN_TOUCH, borderRadius: radius.control * zoom, borderWidth: me ? 2.5 : look.border, borderColor: me ? t.accent : look.line,
+          minHeight: MIN_TOUCH, borderRadius: radius.control * zoom, borderWidth: me ? 2.5 : look.border, borderColor: me ? t.accent : look.line, borderBottomWidth: me ? 4 : edge.width, borderBottomColor: me ? t.accent : look.highContrast ? look.line : t.edge,
           backgroundColor: spouse ? t.sand : t.card, padding: 8 * z, alignItems: 'center', opacity: pressed ? 0.85 : 1,
         })}
       >

@@ -1,5 +1,9 @@
 # Changelog
 
+## Redesign cleanup (job 71, `feature/redesign-71-cleanup`)
+
+Rules and code agree: no emoji left (Learn words, the dashboard's word form, the admin keyboard key); touch targets 48 px in the app and 44 px in the dashboard (tick boxes included); every reading column is the `column` token. One `StateNote` (`src/page/parts.tsx`) for every empty, switched-off, loading and error state; knowledge pages say nothing is published yet, not "connect to the internet". The Affirmation player follows the app theme in dark. Tabs are one scrolling row. The reader's bottom bar uses one language; "1 ਰਿਕਾਰਡਿੰਗ". The page title shows once (News, About Sikhism, Historical Gurdwaras). A verse's closing mark joins the last word (display only). Dashboard: the menu is seven groups with a "Find a page" box, and Feature check tests public addresses through the server (`POST /api/admin/probe`) so the console stays clean. Tests: design rules (hex, system colour scheme, radius floor, 640, touch 48 / 44) now run in `npm test` and `test:theme`; `src/learn/rows.test.mjs` renders the shared Learn rows; smoke tests match the new tab bar and fonts.
+
 ## Card and box shapes (job 70, `feature/redesign-70-card-shapes`)
 
 No sharp corners anywhere. Entries (More, Home, Nitnem, Paath, Granths, Learn) are arch-top tiles from one shared `ArchTile` / `ArchGrid` in `src/ui.tsx`; cards and list blocks are raised paper cards (16 px corners, a thin line and a 3 px bottom edge, no shadow); buttons are 14 px soft rectangles, not pills; chips, tabs and fields 12; sheets 24; marks 8. Every radius and the edge are tokens in `src/theme.ts` and the dashboard has the same scale as CSS variables. Behaviour and feature switches are unchanged. Test: `node scripts/test-design-rules.mjs`. Undo: revert the PR.

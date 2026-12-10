@@ -366,7 +366,7 @@ const styles = StyleSheet.create({
   pressed: { opacity: 0.85 },
   disabled: { opacity: 0.4 },
   h: { marginBottom: 12, marginTop: 4 },
-  section: { flexDirection: 'row', alignItems: 'center', marginTop: 24, marginBottom: 6, minHeight: MIN_TOUCH },
+  section: { flexDirection: 'row', alignItems: 'center', marginTop: 16, marginBottom: 6, minHeight: MIN_TOUCH },
   sectionAction: { flexDirection: 'row', alignItems: 'center', gap: 2, minHeight: MIN_TOUCH, paddingLeft: 12 },
   tile: { flex: 1, minHeight: 132, borderWidth: edge.line, borderBottomWidth: edge.width, alignItems: 'center', justifyContent: 'flex-start', paddingTop: 22, paddingBottom: 14, paddingHorizontal: 12 },
   btn: { minHeight: 48, paddingHorizontal: 22, borderRadius: radius.control, borderWidth: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },

@@ -5,7 +5,8 @@ import { Card, fonts, GURMUKHI_LINE, ListGroup, Screen, SectionTitle, type, useA
 import { gurmukhiLang } from '@/a11y';
 import { Icon } from '@/art/Icon';
 import { EmptyListen, OnboardListen } from '@/art';
-import { Credit, Opener, PlayMark, StateNote } from '@/listen/page';
+import { Credit, Opener, PlayMark } from '@/listen/page';
+import { StateNote } from '@/page/parts';
 import { useContent } from '@/content';
 import { RADIO_GROUP, SCREEN_HREF } from '@/amritvela/logic';
 import { creditText, rowAction, stationGroups, stationItem, TEXT, type AmritvelaParts, type RadioRow } from '@/radio/logic';

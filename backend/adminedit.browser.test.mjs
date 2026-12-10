@@ -12,6 +12,7 @@ import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { openMenuOnUse } from './adminmenu.helper.mjs';
 
 if (process.env.ADMIN_EDIT_SKIP_BROWSER === '1') { console.log('Admin edit browser test skipped (ADMIN_EDIT_SKIP_BROWSER=1)'); process.exit(0); }
 
@@ -67,7 +68,7 @@ const api = async (m, p, b, t) => {
       const w = vp.width, tag = 'Zzedit' + w;
       const ctx = await browser.newContext({ viewport: vp });
       await ctx.route('**/*', (r) => (r.request().url().startsWith(base) ? r.continue() : r.abort('internetdisconnected')));
-      const page = await ctx.newPage();
+      const page = openMenuOnUse(await ctx.newPage());
       const errors = [];
       page.on('pageerror', (e) => errors.push('page error: ' + e.message));
       page.on('console', (m) => { if (m.type() === 'error' && !/^Failed to load resource/.test(m.text())) errors.push('console error: ' + m.text()); });
@@ -76,7 +77,7 @@ const api = async (m, p, b, t) => {
       await page.waitForSelector('#q', { timeout: 15000 });
       const openList = async (k) => {
         await page.evaluate(() => { const x = document.querySelector('#tbl'); if (x) x.dataset.old = '1'; });
-        await page.click(`#navList [data-k="${k}"]`);
+        await page.click(`nav [data-k="${k}"]`);
         await page.waitForSelector('#tbl:not([data-old])', { timeout: 10000 }); await wait(150);
       };
       const row = `#tbl tr[data-id]:has-text("${tag}")`;

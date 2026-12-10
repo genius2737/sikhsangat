@@ -1,18 +1,17 @@
 // One of the owner's own News items (owner request v4, part 3d): our own card with its full text, inside the app.
 // Opened from app/news.tsx. If the item has a link, it opens in the in-app viewer like every other link.
 import React, { useEffect, useState } from 'react';
-import { ActivityIndicator, View } from 'react-native';
+import { View } from 'react-native';
 import { Stack, useLocalSearchParams } from 'expo-router';
 import { Button, Screen, useTheme } from '@/ui';
 import { EmptySearch } from '@/art';
-import { StateNote } from '@/listen/page';
+import { StateNote } from '@/page/parts';
 import { API_URL, useContent } from '@/content';
 import { TEXT as T, parseNews, type Item } from '@/news/logic';
 import { StoryCard } from '@/news/StoryCard';
 import { openLink } from '@/links/open';
 
 export default function NewsItem() {
-  const t = useTheme();
   const { on } = useContent();
   const { id } = useLocalSearchParams<{ id?: string }>();
   const [item, setItem] = useState<Item | null | 'loading'>('loading');
@@ -28,7 +27,7 @@ export default function NewsItem() {
   return (
     <Screen>
       <Stack.Screen options={{ title: T.title }} />
-      {item === 'loading' ? <View style={{ padding: 24 }}><ActivityIndicator color={t.icon} /></View>
+      {item === 'loading' ? <StateNote kind="loading" body="Loading…" />
         : !item ? <StateNote art={EmptySearch} body={T.ownGone} />
         : (
           <View style={{ gap: 12 }}>

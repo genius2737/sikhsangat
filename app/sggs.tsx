@@ -15,7 +15,7 @@ import { LAST_ANG, parseAng } from '@/sggs/ang';
 import { AngField, AngNavigator } from '@/sggs/AngNavigator';
 import { FirstLetterSearch } from '@/sggs/Search';
 import { RespectNote } from '@/sggs/RespectNote';
-import { GText, ListGroup, ListItem, Pill, Row, SectionTitle, radius, type, useTheme } from '@/ui';
+import { GText, ListGroup, ListItem, Pill, Row, SectionTitle, radius, type, useTheme, column } from '@/ui';
 import { angTopic } from '@/vyakhya/logic';
 import { VyakhyaPanel } from '@/vyakhya/Panel';
 import { FeedbackLink } from '@/feedback/FeedbackLink';
@@ -106,7 +106,7 @@ export default function Sggs() {
     .sort((a, b) => a - b);
 
   return (
-    <ScrollView style={{ flex: 1, backgroundColor: t.bg }} contentContainerStyle={{ width: '100%', maxWidth: 640, alignSelf: 'center', padding: 20, paddingBottom: 48 }} keyboardShouldPersistTaps="handled">
+    <ScrollView style={{ flex: 1, backgroundColor: t.bg }} contentContainerStyle={{ ...column, padding: 20, paddingBottom: 48 }} keyboardShouldPersistTaps="handled">
       <Stack.Screen options={{ title: 'Guru Granth Sahib' }} />
       {note}
       <ArchCrown style={{ maxWidth: 360, alignSelf: 'center' }} />

@@ -2,8 +2,8 @@ import React, { useMemo, useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
 import { Stack } from 'expo-router';
 import { H, P, type, typo, useTheme } from '@/ui';
-import { EmptyOffline, EmptySearch } from '@/art';
-import { EmptyState, EntryRow, SearchField } from '@/page/parts';
+import { EmptySaved, EmptySearch } from '@/art';
+import { StateNote, EntryRow, SearchField } from '@/page/parts';
 import { useContent } from '@/content';
 import { LangPills, ReviewGate, Sources, useLang } from '@/review/components';
 import { FLAG, filterTerms, termMeaning, toTerms } from '@/review/logic';
@@ -38,7 +38,7 @@ export default function Terms() {
             {open === x.id ? <Sources list={x.sources} /> : null}
           </EntryRow>
         ))}
-        {list.length ? null : <EmptyState art={all.length ? EmptySearch : EmptyOffline} text={all.length ? 'Nothing matches. Try another word.' : 'Nothing here yet. Connect to the internet, then open this page again.'} />}
+        {list.length ? null : <StateNote art={all.length ? EmptySearch : EmptySaved} body={all.length ? 'Nothing matches. Try another word.' : 'Nothing has been published here yet. Please check back soon.'} />}
       </ReviewGate>
     </ScrollView>
   );

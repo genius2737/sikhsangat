@@ -2,8 +2,8 @@ import React, { useMemo, useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
 import { Stack } from 'expo-router';
 import { GText, H, P, Pill, type, useTheme } from '@/ui';
-import { EmptyOffline, EmptySearch } from '@/art';
-import { EmptyState, EntryRow, SearchField } from '@/page/parts';
+import { EmptySaved, EmptySearch } from '@/art';
+import { StateNote, EntryRow, SearchField } from '@/page/parts';
 import { searchAny } from '@/keyboard/logic';
 import { useContent } from '@/content';
 import { ReviewGate, Sources } from '@/review/components';
@@ -50,7 +50,7 @@ export default function Personalities() {
             </View>
           );
         })}
-        {list.length ? null : <EmptyState art={all.length ? EmptySearch : EmptyOffline} text={all.length ? 'Nothing matches. Try another word.' : 'Nothing here yet. Connect to the internet, then open this page again.'} />}
+        {list.length ? null : <StateNote art={all.length ? EmptySearch : EmptySaved} body={all.length ? 'Nothing matches. Try another word.' : 'Nothing has been published here yet. Please check back soon.'} />}
       </ReviewGate>
     </ScrollView>
   );

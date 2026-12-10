@@ -20,7 +20,8 @@ This policy explains what happens to your information when you use it.
 
 ## The short version
 
-- You do not need an account. We do not ask for your name, email or phone number.
+- You do not need an account. We do not ask for your name, email or phone number, even if you sign in with Google or
+  Apple.
 - What you save in the app (favourites, reading progress, Simran counts, reminders, settings, your family tree) stays
   **on your phone**.
 - We do not use analytics, advertising or tracking, and we do not sell or share personal data.
@@ -80,6 +81,12 @@ and row), so the owner can check it. Nothing about you is included.
 **Save my progress online (optional account).** If you make an account, our server keeps the username you choose,
 your password and a recovery code (stored only as scrambled hashes), and your learning progress. You can download or
 delete everything from the app at any time.
+
+**Sign in with Google or Apple (optional).** If you choose it, Google or Apple confirms to our server who you are with
+an account number made for this purpose. We keep that number with your learning progress, and nothing else: not your
+name, email address, photo or password. Google or Apple learns that you signed in to this app, under their own privacy
+policies. You can add or remove this sign-in on the account screen; deleting your account removes it and everything
+saved.
 
 ## Notifications
 

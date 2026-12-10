@@ -9,7 +9,8 @@ import { Icon } from '@/art/Icon';
 import { EmptySearch } from '@/art/objects';
 import { NO_OUTLINE, frame } from '@/focusRing';
 import { router } from 'expo-router';
-import { Button, GURMUKHI_LINE, Pill, fonts, radius, type, typo, useIconText, useTheme } from '@/ui';
+import { Button, GURMUKHI_LINE, Pill, fonts, radius, type, useIconText, useTheme, MIN_TOUCH } from '@/ui';
+import { StateNote } from '@/page/parts';
 import type { ReaderAids, ReaderFollow, ReaderText } from '@/Reader';
 import { cleanQuery, MIN_QUERY } from '@/sggs/ang';
 import { search, setLang, setPace, toggleAid, useSources, type Aid } from './api';
@@ -35,13 +36,7 @@ export function LangPicker() {
 }
 
 export function Message({ text, onRetry, retry }: { text: string; onRetry?: () => void; retry?: string }) {
-  const t = useTheme();
-  return (
-    <View accessibilityLiveRegion="polite" style={{ paddingVertical: 12 }}>
-      <Text style={[type.body, { color: t.ink, marginBottom: onRetry ? 10 : 0 }]}>{text}</Text>
-      {onRetry ? <Button title={retry ?? 'Try again'} tone="ghost" onPress={onRetry} /> : null}
-    </View>
-  );
+  return <StateNote kind="error" body={text} action={retry ?? 'Try again'} onAction={onRetry} />;
 }
 
 // A small label naming the source of a line, on every search result (never unlabelled mixing).
@@ -69,10 +64,9 @@ export function useLoad<T>(run: () => Promise<T>, deps: unknown[]) {
   return { data, err, retry: () => setN((x) => x + 1) };
 }
 export function Loading({ err, retry }: { err: unknown; retry: () => void }) {
-  const t = useTheme();
   const { L } = useStrings();
   if (err) return <Message text={L.problems[problemOf(err)]} onRetry={retry} retry={L.retry} />;
-  return <ActivityIndicator style={{ marginTop: 24 }} color={t.icon} accessibilityLabel="Loading" />;
+  return <StateNote kind="loading" body="Loading…" />;
 }
 
 export const openTarget = (t: Target, focus?: string) => router.push({ pathname: '/granths/read', params: { ...targetParams(t), ...(focus ? { focus } : {}) } });
@@ -160,7 +154,7 @@ export function SourceSearch() {
           style={[{ flex: 1, color: t.ink, fontFamily: fonts.gurmukhi, fontSize: 17, minHeight: 44, paddingVertical: 0 }, NO_OUTLINE]}
         />
         {text ? (
-          <Pressable onPress={() => setText('')} accessibilityRole="button" accessibilityLabel="Clear" style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}>
+          <Pressable onPress={() => setText('')} accessibilityRole="button" accessibilityLabel="Clear" style={{ width: MIN_TOUCH, height: MIN_TOUCH, alignItems: 'center', justifyContent: 'center' }}>
             <Icon name="close-circle" size={20} color={t.sub} />
           </Pressable>
         ) : null}
@@ -172,10 +166,7 @@ export function SourceSearch() {
         {status.kind === 'loading' ? <ActivityIndicator style={{ marginTop: 8 }} color={t.icon} accessibilityLabel={L.searching} /> : null}
         {status.kind === 'error' ? <Message text={L.problems[problemOf(status.e)]} onRetry={() => setAttempt((n) => n + 1)} retry={L.retry} /> : null}
         {status.kind === 'done' && !status.hits.length ? (
-          <View style={{ alignItems: 'center', gap: 12, paddingVertical: 12 }}>
-            <EmptySearch style={{ width: '100%', maxWidth: 160 }} />
-            <Text style={[typo('body', L.noHits), { color: t.sub, textAlign: 'center' }]}>{src === 'A' ? L.keertanSearch : L.noHits}</Text>
-          </View>
+          <StateNote art={EmptySearch} body={src === 'A' ? L.keertanSearch : L.noHits} />
         ) : null}
         {status.kind === 'done' && status.hits.length ? <Text style={[type.small, { color: t.sub, marginBottom: 6 }]}>{L.results(status.total)}</Text> : null}
       </View>

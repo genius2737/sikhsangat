@@ -1,7 +1,9 @@
 import React from 'react';
 import { Text, View } from 'react-native';
 import { router, Stack } from 'expo-router';
-import { ArchGrid, ArchTile, column, ListGroup, P, Pill, Screen, SectionTitle, typo, useTheme } from '@/ui';
+import { ArchGrid, ArchTile, column, ListGroup, Pill, Screen, SectionTitle, typo, useTheme } from '@/ui';
+import { StateNote } from '@/page/parts';
+import { EmptySaved } from '@/art';
 import { EmptyListen, OnboardListen } from '@/art/objects';
 import { NITNEM } from '@/data/nitnem';
 import { FOLDER_NAMES, MY_TEXT, baniFolders, baniName, groupByFolder, tr, versionsText, type FolderGroup } from '@/paath/logic';
@@ -19,7 +21,7 @@ export default function PaathAudio() {
   const { lang, setLang } = usePaathPrefs();
   const { on } = useContent();
   const title = tr('paathAudio', lang);
-  if (!enabled) return <Screen style={column}><Stack.Screen options={{ title: 'Paath audio' }} /><P style={{ textAlign: 'center' }}>Paath audio is not switched on.</P></Screen>;
+  if (!enabled) return <Screen style={column}><Stack.Screen options={{ title: 'Paath audio' }} /><StateNote art={EmptySaved} body="Paath audio is not switched on." /></Screen>;
   // feat_bani_folders: one folder per bani (Nitnem always, any other bani once it has a recording), each opening to every reciter version.
   const folders = on('bani_folders');
   const groups: FolderGroup[] = folders ? [] : groupByFolder(items);
@@ -37,10 +39,7 @@ export default function PaathAudio() {
         <Text style={[typo('small', tr('linksOnly', lang)), { color: t.sub, textAlign: 'center' }]}>{tr('linksOnly', lang)}</Text>
       </View>
       {empty ? (
-        <View style={{ alignItems: 'center', gap: 16, paddingVertical: 24 }}>
-          <EmptyListen style={{ maxWidth: 120 }} />
-          <Text style={[typo('body', tr('empty', lang)), { color: t.ink, textAlign: 'center' }]}>{tr('empty', lang)}</Text>
-        </View>
+        <StateNote art={EmptyListen} body={tr('empty', lang)} />
       ) : null}
       {[...new Set(perBani.map((f) => f.folder))].map((folder) => (
         <View key={folder}>

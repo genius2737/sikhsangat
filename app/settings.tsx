@@ -5,6 +5,7 @@ import { TextBox } from '@/keyboard/Keyboard';
 import { Button, fonts, GURMUKHI_LINE, ListGroup, ListItem, MIN_TOUCH, P, Pill, radius, Row, Screen, SectionTitle, SwitchRow, useTheme, type } from '@/ui';
 import { Icon } from '@/art/Icon';
 import { useApp } from '@/store';
+import { useOnboarding } from '@/onboarding/store';
 import { useContent, API_URL } from '@/content';
 import { clearReaderState } from '@/readerState';
 import { clearLastAng } from '@/sggsState';
@@ -31,11 +32,11 @@ function TimePicker({ label, hour, minute, onChange }: { label: string; hour: nu
       onAccessibilityAction={(e) => by(e.nativeEvent.actionName === 'increment' ? 1 : -1)}
       style={{ alignItems: 'center' }}
     >
-      <Pressable onPress={() => by(1)} hitSlop={4} style={{ width: MIN_TOUCH, height: MIN_TOUCH, alignItems: 'center', justifyContent: 'center' }}>
+      <Pressable onPress={() => by(1)} accessibilityRole="button" accessibilityLabel={`${label} ${name}, later`} hitSlop={4} style={{ width: MIN_TOUCH, height: MIN_TOUCH, alignItems: 'center', justifyContent: 'center' }}>
         <Icon name="chevron-up" size={22} color={t.icon} />
       </Pressable>
       <Text style={[type.title, { color: t.ink, fontSize: 30, lineHeight: 38 }]}>{String(value).padStart(2, '0')}</Text>
-      <Pressable onPress={() => by(-1)} hitSlop={4} style={{ width: MIN_TOUCH, height: MIN_TOUCH, alignItems: 'center', justifyContent: 'center' }}>
+      <Pressable onPress={() => by(-1)} accessibilityRole="button" accessibilityLabel={`${label} ${name}, earlier`} hitSlop={4} style={{ width: MIN_TOUCH, height: MIN_TOUCH, alignItems: 'center', justifyContent: 'center' }}>
         <Icon name="chevron-down" size={22} color={t.icon} />
       </Pressable>
     </View>
@@ -155,6 +156,7 @@ export default function Settings() {
   const { state, setSetting, clearProgress } = useApp();
   const { refresh, online, on } = useContent();
   const s = state.settings;
+  const tour = useOnboarding();
   return (
     <Screen>
       <SectionTitle title="Reading" />
@@ -165,6 +167,11 @@ export default function Settings() {
         <Toggle label="Larivaar" value={s.larivaar} onChange={(v) => setSetting('larivaar', v)} />
         <ListItem label="Reset reading progress" detail="Start every bani and Ang from the beginning." onPress={() => confirmResetReading(clearProgress)} />
       </ListGroup>
+      {tour.flagOn ? (
+        <ListGroup>
+          <ListItem icon="refresh" label="Repeat the welcome tour" detail="Language, text size, reminders and a short tour of the app." onPress={tour.restart} />
+        </ListGroup>
+      ) : null}
       <SectionTitle title="Appearance" />
       <ListGroup>
         <Toggle label="Dark mode" value={s.dark} onChange={(v) => setSetting('dark', v)} />

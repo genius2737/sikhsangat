@@ -3,13 +3,14 @@
 // cannot be shown. The owner's own items open our card with their text. Photo Gallery: app/news-gallery.tsx.
 // The person's choices (topics, sources, alerts on or off) are kept on this phone only.
 import React, { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, Pressable, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 import { Stack, router } from 'expo-router';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { GURMUKHI_LINE, ListGroup, ListItem, MIN_TOUCH, P, Screen, SectionTitle, SwitchRow, fonts, type, typo, useTheme } from '@/ui';
 import { Icon } from '@/art/Icon';
 import { EmptyOffline, EmptySearch } from '@/art';
-import { Credit, StateNote, Tabs } from '@/listen/page';
+import { Credit, Tabs } from '@/listen/page';
+import { StateNote } from '@/page/parts';
 import { API_URL, useContent } from '@/content';
 import { DEFAULT_PREFS, PREFS_KEY, TEXT as T, cleanPrefs, hasGurmukhi, parseNews, timeAgo, toggle, visibleItems, type Item, type News, type Prefs } from '@/news/logic';
 import { canGetAlerts, turnOffAlerts, turnOnAlerts } from '@/news/push';
@@ -128,7 +129,7 @@ export default function NewsScreen() {
       ) : null}
 
       {state === 'loading' && !news ? (
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 16 }}><ActivityIndicator color={t.icon} /><P muted>{T.loading}</P></View>
+        <StateNote kind="loading" body={T.loading} />
       ) : null}
       {state === 'failed' ? (
         <StateNote art={EmptyOffline} body={T.failed} action={T.retry} onAction={refresh} />
@@ -137,7 +138,7 @@ export default function NewsScreen() {
 
       {news ? (
         <>
-          <SectionTitle title={news.fetchedAt ? T.updated(timeAgo(news.fetchedAt, Date.now())) : T.title} action={state === 'loading' ? undefined : T.refresh} onAction={refresh} />
+          <SectionTitle title={news.fetchedAt ? T.updated(timeAgo(news.fetchedAt, Date.now())) : T.latest} action={state === 'loading' ? undefined : T.refresh} onAction={refresh} />
           {search ? <SearchBox value={q} onChange={setQ} placeholder="Search headlines" /> : null}
           {items.length === 0 ? <StateNote art={EmptySearch} body={search && q.trim() && visible.length ? 'Nothing matches.' : T.empty} /> : (
             <ListGroup>

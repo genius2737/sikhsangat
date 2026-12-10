@@ -6,7 +6,7 @@ import { FlatList, Text } from 'react-native';
 import { router, Stack, useLocalSearchParams, useNavigation } from 'expo-router';
 import { type, useTheme } from '@/ui';
 import { EmptyListen } from '@/art';
-import { StateNote } from '@/listen/page';
+import { StateNote } from '@/page/parts';
 import { useTracks } from '@/library/hooks';
 import { albumLabel, albumSubtitle } from '@/library/logic';
 import { ragiAddress } from '@/listen/ragi';
