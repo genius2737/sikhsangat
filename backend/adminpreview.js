@@ -534,7 +534,9 @@
       works: ['Search button in the top bar of the main screens', 'Typing Harmonium, Nitnem or Chandi di Vaar and pressing Enter opens it', 'Results grouped by type, each bani and Gurbani line with its source', 'History stays on the phone; remove one or clear all'] },
     { flag: 'feat_feedback', open: 'feedback', feedback: true, api: { url: '/api/feedback', count: (j) => ((j && j.categories) || []).length }, offStatus: 404,
       works: ['Send feedback in More and a small link on each main screen', 'Five categories, up to 1000 characters, optional name or contact', 'Read and sort it in the Feedback inbox here'] },
-    { flag: 'feat_onboarding', open: 'onboarding', api: { url: '/api/onboarding', count: (j) => Object.keys((j && j.edits) || {}).length }, offStatus: 404,
+    { flag: 'feat_points', admin: true, api: { url: '/api/points/config', count: (j) => (j && j.on ? 1 : 0) }, offStatus: 404,
+      works: ['Points are worked out on the server from paaths and malas done; a number sent by the app is ignored', 'Opt-in nickname leaderboard: week, month, season, all', 'Download my data and Delete account include points', 'Formula, board and season reset through the admin API'] },
+    { flag: 'feat_onboarding', open: 'onboarding',api: { url: '/api/onboarding', count: (j) => Object.keys((j && j.edits) || {}).length }, offStatus: 404,
       works: ['First launch: language, text size, an optional reminder, five tour cards and a word on respect, with Skip and Back on every step', 'Welcome screen: Continue as guest, Sign in with username; Google and Apple show Coming soon until Sign in with Google and Apple is on and has its keys', 'Repeat the tour from Settings', 'A short explainer with Not now before the phone asks for notifications, location or the microphone', 'Edit every word in Welcome texts here'] },
     { flag: 'feat_sources', open: 'granths', api: { url: `${BANIDB}/banis`, external: 'BaniDB', count: arr, detail: (j) => sourcesCheck(j) },
       works: [
