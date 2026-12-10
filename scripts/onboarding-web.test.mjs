@@ -1,0 +1,183 @@
+#!/usr/bin/env node
+// Welcome tour in the web build (feat_onboarding): every button pressed, at phone width (390) and desktop width (1280).
+//
+//   npm run test:onboarding-web
+//
+// Reuses the smoke test's Playwright and Chromium (SMOKE_DIR, outside the repo; run npm run test:smoke once first). The web
+// build points at http://api.test, which this script answers itself: the switch on or off, and no real server is touched.
+// ONBOARD_SKIP_BUILD=1 reuses the last build.
+import { execFileSync } from 'node:child_process';
+import { createServer } from 'node:http';
+import { existsSync, readFileSync, statSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import { tmpdir } from 'node:os';
+import { dirname, extname, join, resolve, sep } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const WORK = resolve(process.env.SMOKE_DIR || join(tmpdir(), 'sangat-saathi-smoke'));
+const WEB = join(WORK, 'web-onboarding');
+const API = 'http://api.test';
+const isWin = process.platform === 'win32';
+if (WORK === ROOT || WORK.startsWith(ROOT + sep)) { console.error('SMOKE_DIR must be outside the repo'); process.exit(1); }
+
+const quote = (a) => (/^[\w@./:=-]+$/.test(a) ? a : `"${a.replace(/"/g, '\\"')}"`);
+if (!(process.env.ONBOARD_SKIP_BUILD === '1' && existsSync(join(WEB, 'index.html')))) {
+  console.log(`Building the web app into ${WEB}`);
+  const env = { ...process.env, EXPO_PUBLIC_API_URL: API };
+  const args = ['expo', 'export', '--platform', 'web', '--output-dir', WEB, '--clear'];
+  if (isWin) execFileSync(['npx', ...args].map(quote).join(' '), { stdio: 'inherit', shell: true, cwd: ROOT, env });
+  else execFileSync('npx', args, { stdio: 'inherit', cwd: ROOT, env });
+}
+const req = createRequire(join(WORK, 'tools', 'package.json'));
+process.env.PLAYWRIGHT_BROWSERS_PATH = join(WORK, 'browsers');
+const pw = await import(pathToFileURL(req.resolve('playwright')).href);
+const { chromium } = pw.chromium ? pw : pw.default;
+
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.ttf': 'font/ttf', '.ico': 'image/x-icon', '.svg': 'image/svg+xml' };
+const server = createServer((rq, res) => {
+  const p = decodeURIComponent((rq.url || '/').split('?')[0]);
+  let f = join(WEB, p);
+  if (!f.startsWith(WEB) || !existsSync(f) || statSync(f).isDirectory()) f = existsSync(join(WEB, p + '.html')) ? join(WEB, p + '.html') : join(WEB, 'index.html');
+  res.writeHead(200, { 'Content-Type': TYPES[extname(f)] || 'application/octet-stream' });
+  res.end(readFileSync(f));
+});
+await new Promise((ok) => server.listen(0, '127.0.0.1', ok));
+const origin = `http://127.0.0.1:${server.address().port}`;
+
+let failed = 0, n = 0;
+const check = (cond, msg) => { n++; if (cond) console.log('ok  :', msg); else { failed++; console.error('FAIL:', msg); } };
+const json = (body) => ({ status: 200, contentType: 'application/json', body: JSON.stringify(body) });
+
+async function open(browser, { on, width }) {
+  const ctx = await browser.newContext({ viewport: { width, height: width < 600 ? 800 : 900 } });
+  const page = await ctx.newPage();
+  const errors = [];
+  page.on('console', (m) => { if (m.type() === 'error' && !/api\.test|net::ERR|Failed to load resource/.test(m.text())) errors.push(m.text()); });
+  page.on('pageerror', (e) => errors.push(String(e)));
+  await page.route(/^https?:\/\/(?!127\.0\.0\.1)/, (r) => {
+    const u = new URL(r.request().url());
+    if (u.host !== 'api.test') return r.abort();
+    if (u.pathname === '/api/content') return r.fulfill(json({ version: 1, config: { feat_onboarding: on ? 'on' : 'off', feat_accounts: 'on' } }));
+    if (u.pathname === '/api/onboarding') return on ? r.fulfill(json({ on: true, edits: { en: { welcome_guest: 'Carry on as a guest' }, pa: {}, hi: {} } })) : r.fulfill({ status: 404, body: '{}' });
+    return r.fulfill({ status: 404, body: '{}' });
+  });
+  return { ctx, page, errors };
+}
+const btn = (page, name) => page.getByRole('button', { name, exact: false }).first();
+const noSideScroll = (page) => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1);
+const path = (page) => new URL(page.url()).pathname;
+const shot = (page, name) => (process.env.ONBOARD_SHOTS ? page.screenshot({ path: join(process.env.ONBOARD_SHOTS, `${name}.png`) }) : null);
+const settle = (page, ms = 700) => page.waitForTimeout(ms);
+
+const browser = await chromium.launch();
+try {
+  for (const width of [390, 1280]) {
+    console.log(`\n== width ${width}, switch on ==`);
+    const { ctx, page, errors } = await open(browser, { on: true, width });
+    await page.goto(origin + '/', { waitUntil: 'load' });
+    await page.waitForURL(/\/onboarding/, { timeout: 20000 });
+    check(path(page) === '/onboarding', 'first launch goes to the tour');
+    check(await page.getByText('Step 1 of 9').isVisible(), 'step counter shows');
+    check(await btn(page, 'Skip').isVisible() && await btn(page, 'Back').count() === 1, 'Skip and Back are there on the first step');
+    check(await noSideScroll(page), 'language step does not scroll sideways');
+    await shot(page, `${width}-1-language`);
+
+    // Language: Punjabi changes the words straight away.
+    await page.getByRole('radio', { name: 'ਪੰਜਾਬੀ' }).click(); await settle(page, 300);
+    check(await page.getByText('ਆਪਣੀ ਭਾਸ਼ਾ ਚੁਣੋ').isVisible(), 'choosing Punjabi shows the Punjabi words');
+    await page.getByRole('radio', { name: 'English' }).click(); await settle(page, 300);
+    check(await page.getByText('Choose your language').isVisible(), 'English brings the English words back');
+
+    await btn(page, 'Next').click(); await settle(page, 300);
+    check(await page.getByText('Step 2 of 9').isVisible(), 'Next moves to text size');
+    check(await page.getByText('ਸੋਚੈ ਸੋਚਿ ਨ ਹੋਵਈ ਜੇ ਸੋਚੀ ਲਖ ਵਾਰ ॥').isVisible(), 'the Gurmukhi sample line shows exactly');
+    const size = async () => (await page.getByText('ਸੋਚੈ ਸੋਚਿ ਨ ਹੋਵਈ').evaluate((e) => parseFloat(getComputedStyle(e).fontSize)));
+    await shot(page, `${width}-2-size`);
+    const before = await size();
+    await btn(page, 'Larger').click(); await settle(page, 300);
+    check(await size() > before, 'Larger makes the preview bigger');
+    await btn(page, 'Smaller').click(); await btn(page, 'Smaller').click(); await settle(page, 300);
+    check(await size() < before, 'Smaller makes it smaller');
+
+    await btn(page, 'Back').click(); await settle(page, 300);
+    check(await page.getByText('Step 1 of 9').isVisible(), 'Back returns to the language step');
+    await btn(page, 'Next').click(); await btn(page, 'Next').click(); await settle(page, 400);
+    check(await page.getByText('Step 3 of 9').isVisible(), 'reminders step');
+
+    // Reminders: a web page cannot send a reminder while closed, so the switch only answers; the step must keep working.
+    await page.getByRole('switch').first().click(); await settle(page, 700);
+    check(await btn(page, 'Next').isVisible(), 'the reminder switch can be pressed and the step keeps working');
+
+    for (const [i, word] of [[4, 'Nitnem'], [5, 'Listen'], [6, 'Simran'], [7, 'Pothi'], [8, 'Learn']]) {
+      await btn(page, 'Next').click(); await settle(page, 300);
+      if (i === 5) await shot(page, `${width}-tour-listen`);
+      check(await page.getByText(`Step ${i} of 9`).isVisible() && await page.getByRole('heading', { name: word }).isVisible(), `tour card: ${word}`);
+    }
+    await btn(page, 'Next').click(); await settle(page, 300);
+    check(await page.getByText('Cover your head when you read or listen to Gurbani.').isVisible(), 'the respect notes show');
+    check(await noSideScroll(page), 'respect step does not scroll sideways');
+    await shot(page, `${width}-3-respect`);
+    await btn(page, 'Finish').click();
+    await page.waitForURL(/\/welcome/, { timeout: 10000 });
+    check(path(page) === '/welcome', 'Finish goes to Welcome');
+
+    check(await btn(page, 'Carry on as a guest').isVisible(), "the dashboard's edited words show (Continue as guest)");
+    const google = btn(page, 'Sign in with Google');
+    check(await google.isDisabled(), 'Sign in with Google is disabled');
+    check(await page.getByText('Coming soon').first().isVisible(), 'Coming soon is shown');
+    check(await btn(page, 'Sign in with Apple').count() === 0, 'no Apple button off iPhone');
+    check(await btn(page, 'Sign in with username').isVisible(), 'Sign in with username is there');
+    check(await noSideScroll(page), 'Welcome does not scroll sideways');
+    await shot(page, `${width}-4-welcome`);
+
+    await btn(page, 'Sign in with username').click(); await page.waitForURL(/\/account/, { timeout: 10000 });
+    check(path(page) === '/account', 'Sign in with username opens the account screen');
+    await page.getByRole('link', { name: /back/i }).or(page.getByRole('button', { name: /back/i })).first().click(); await settle(page, 800);
+    check(path(page) === '/' , `Back from the account screen reaches Home, not the tour (at ${path(page)})`);
+
+    await page.reload({ waitUntil: 'load' }); await settle(page, 1500);
+    check(path(page) === '/', `after a reload the tour is not shown again (at ${path(page)})`);
+
+    // Repeat from Settings.
+    await page.goto(origin + '/settings', { waitUntil: 'load' }); await settle(page, 1200);
+    await page.getByText('Repeat the welcome tour').first().click();
+    await page.waitForURL(/\/onboarding/, { timeout: 10000 });
+    check(await page.getByText('Step 1 of 9').isVisible(), 'Repeat the welcome tour opens the tour again');
+    await btn(page, 'Skip').click(); await settle(page, 1000);
+    check(path(page) !== '/onboarding', 'Skip leaves the tour');
+    check(errors.length === 0, `no console errors (${errors.slice(0, 2).join(' | ')})`);
+    await ctx.close();
+  }
+
+  console.log('\n== guest path, fresh phone ==');
+  {
+    const { ctx, page, errors } = await open(browser, { on: true, width: 390 });
+    await page.goto(origin + '/', { waitUntil: 'load' });
+    await page.waitForURL(/\/onboarding/, { timeout: 20000 });
+    await btn(page, 'Skip').click();
+    await page.waitForURL(/\/welcome/, { timeout: 10000 });
+    await btn(page, 'Carry on as a guest').click(); await settle(page, 1000);
+    check(path(page) === '/' && await page.getByText('Nitnem').first().isVisible(), 'Skip, then Continue as guest, lands on Home with everything there');
+    check(errors.length === 0, 'no console errors on the guest path');
+    await ctx.close();
+  }
+
+  console.log('\n== switch off ==');
+  {
+    const { ctx, page, errors } = await open(browser, { on: false, width: 390 });
+    await page.goto(origin + '/', { waitUntil: 'load' }); await settle(page, 2500);
+    check(path(page) === '/', 'off: Home opens straight away, no tour');
+    await page.goto(origin + '/settings', { waitUntil: 'load' }); await settle(page, 1200);
+    check(await page.getByText('Repeat the welcome tour').count() === 0, 'off: no Repeat the welcome tour row');
+    await page.goto(origin + '/onboarding', { waitUntil: 'load' }); await settle(page, 2000);
+    check(path(page) === '/', 'off: the tour address sends back to Home');
+    check(errors.length === 0, 'no console errors while off');
+    await ctx.close();
+  }
+} finally {
+  await browser.close();
+  server.close();
+}
+console.log(`\n${n - failed} of ${n} checks passed`);
+process.exit(failed ? 1 : 0);

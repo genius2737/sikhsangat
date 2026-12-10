@@ -3,7 +3,7 @@
 export { Icon, type IconName } from './Icon';
 export { HomeMorning, NitnemDawn, NitnemNoon, NitnemDusk, NitnemNight } from './headers';
 export { SimranSky } from './SimranSky';
-export { OnboardWelcome, OnboardRead, OnboardListen, EmptySaved, EmptySearch, EmptyOffline, EmptyListen, LearnPhatti } from './objects';
+export { OnboardWelcome, OnboardRead, OnboardListen, EmptySaved, EmptySearch, EmptyOffline, EmptyListen, LearnPhatti, Diya } from './objects';
 export { OnboardSangat, SangatKirtan, SangatSeva } from './sangat';
 export { Divider, ArchCrown, LeafBorder } from './ornament';
 export type { ArtProps } from './kit';

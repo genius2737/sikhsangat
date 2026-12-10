@@ -1,5 +1,9 @@
 # Changelog
 
+## Seva and streak (job 68, `feature/68-streak-leaderboard-ui`, `feat_points`, off)
+
+A Seva and streak screen (a lit diya, today, points with every part explained, a calendar) and a sangat leaderboard by nickname, in Punjabi, English and Hindi. A bani counts when read to the end after its shortest time, a mala at every 108; offline and guest records are kept on the phone. Dashboard page Seva points: formula, weights, calculator, leaderboard with search, hide, remove, season reset and CSV. The design rules now allow gentle streaks (owner, 9 December).
+
 ## Redesign cleanup (job 71, `feature/redesign-71-cleanup`)
 
 Rules and code agree: no emoji left (Learn words, the dashboard's word form, the admin keyboard key); touch targets 48 px in the app and 44 px in the dashboard (tick boxes included); every reading column is the `column` token. One `StateNote` (`src/page/parts.tsx`) for every empty, switched-off, loading and error state; knowledge pages say nothing is published yet, not "connect to the internet". The Affirmation player follows the app theme in dark. Tabs are one scrolling row. The reader's bottom bar uses one language; "1 ਰਿਕਾਰਡਿੰਗ". The page title shows once (News, About Sikhism, Historical Gurdwaras). A verse's closing mark joins the last word (display only). Dashboard: the menu is seven groups with a "Find a page" box, and Feature check tests public addresses through the server (`POST /api/admin/probe`) so the console stays clean. Tests: design rules (hex, system colour scheme, radius floor, 640, touch 48 / 44) now run in `npm test` and `test:theme`; `src/learn/rows.test.mjs` renders the shared Learn rows; smoke tests match the new tab bar and fonts.

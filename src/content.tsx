@@ -46,7 +46,7 @@ const DEFAULT_CONFIG: Config = {
   // Shipped and on by default: the Kirtan library (Listen > Kirtan and More), Katha and Videos (docs/MEDIA-FOLDERS.md), and
   // the one Sikh History folder (Home and More; docs/SIKH-HISTORY.md).
   feat_kirtan_library: 'on', feat_katha: 'on', feat_videos: 'on', feat_history: 'on',
-  feat_listen: 'off', feat_calendar: 'off', feat_gurmukhi: 'off', feat_library: 'off', feat_games: 'off', feat_harmonium: 'off', feat_familytree: 'off', feat_pothi: 'off', feat_affirmations: 'off', feat_accounts: 'off', feat_voice: 'off', feat_amritvela: 'on', feat_radio: 'off', feat_radio_volume: 'off', feat_admin_volume: 'off', feat_vyakhya: 'off', feat_feedback: 'off', feat_sources: 'off', feat_search: 'off', feat_paath_audio: 'off', feat_bani_folders: 'off', feat_my_nitnem: 'off', feat_keyboard: 'off', feat_keypads: 'off', feat_three_scripts: 'off', // Gurmukhi, Roman and Devanagari lines with meanings, switchable in the reader and Nitnem
+  feat_listen: 'off', feat_calendar: 'off', feat_gurmukhi: 'off', feat_library: 'off', feat_games: 'off', feat_harmonium: 'off', feat_familytree: 'off', feat_pothi: 'off', feat_affirmations: 'off', feat_accounts: 'off', feat_social_login: 'off', feat_points: 'off', feat_voice: 'off', feat_amritvela: 'on', feat_radio: 'off', feat_radio_volume: 'off', feat_admin_volume: 'off', feat_vyakhya: 'off', feat_feedback: 'off', feat_sources: 'off', feat_search: 'off', feat_paath_audio: 'off', feat_bani_folders: 'off', feat_my_nitnem: 'off', feat_keyboard: 'off', feat_keypads: 'off', feat_three_scripts: 'off', // Gurmukhi, Roman and Devanagari lines with meanings, switchable in the reader and Nitnem
   feat_seek10: 'off', // Back 10 s / Forward 10 s on the mini player and the reader's audio bar (the full player has them already)
   feat_repeat_all: 'off',
   feat_practice_score: 'off',
@@ -67,6 +67,7 @@ const DEFAULT_CONFIG: Config = {
   feat_speeches: 'off', feat_dhadi: 'off', // Speeches, Dhadi Vaar and SikhSong: their own folders
   // Waiting for review (backend/review.js): the server sends 'review' only from the preview build, 'on' once approved.
   feat_sakhis_more: 'off', feat_historic_gurdwaras: 'off', feat_personalities: 'off', feat_sikh_terms: 'off',
+  feat_onboarding: 'off', onboarding_welcome: 'once', // welcome tour and Welcome screen (src/onboarding); onboarding_welcome 'signedout' shows Welcome on every start while signed out
   feat_about_sikhism: 'off', feat_sangrand: 'off', feat_gatka_turban: 'off',
 };
 const BUNDLED: Content = {

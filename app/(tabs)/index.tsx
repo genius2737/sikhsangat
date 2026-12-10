@@ -17,6 +17,7 @@ import StoryOfTheDay from '@/home/StoryOfTheDay';
 import ContinueListening from '@/listen/ContinueListening';
 import { FeedbackLink } from '@/feedback/FeedbackLink';
 import { SearchButton } from '@/search/SearchButton';
+import { SevaLink } from '@/points/SevaLink';
 
 const greeting = (h: number) => (h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening');
 
@@ -133,6 +134,7 @@ export default function Home() {
             <ProgressBar value={done / goal} />
           </HomeRow>
         ) : null}
+        <SevaLink />
         <ContinueListening />
         <NextUp />
         {/* News (owner request v4, part 3a): easy to find from Home, on phones and on the desktop web alike. */}

@@ -219,6 +219,9 @@
   /* Narrower windows (a 1365 px laptop with the menu): text columns give up room first. */
   @media (max-width:1500px) { #tbl td .cell { max-width:200px; } #tbl th, #tbl td { padding:6px 8px; } #tbl td.act .wrap { max-width:290px; } #tbl .lo2 { display:none; } }
   @media (max-width:1100px) { #tbl td .cell { max-width:150px; } }
+  /* Seva points leaderboard: on a phone the country and day columns give way, so Hide and Remove stay in view. */
+  @media (max-width:600px) { #ptRows .ptx { display:none; } #ptRows th, #ptRows td { padding:6px 4px; } #ptRows td.act .wrap { flex-direction:column; } }
+  @media (max-width:600px) { #ptForm th, #ptForm td { padding:6px 4px; white-space:normal; } #ptForm td .ptW { width:60px !important; } #ptForm td .ptS { width:84px !important; } }
   /* Phone width: each row is a block (name, one more column, then the buttons); the third and later columns are hidden. */
   @media (max-width:820px) {
     #tbl table, #tbl tbody, #tbl tr, #tbl td { display:block; width:auto; }
@@ -524,7 +527,9 @@
     <button class="item" id="navPreviews"><span class="lbl">App screens (Preview)</span></button>
     <button class="item" id="navAccounts"><span class="dot none" id="accDot"></span><span class="lbl">Accounts</span><span class="count" id="accCount">·</span></button>
     <button class="item" id="navTvCodes"><span class="lbl">TV codes</span></button>
+    <button class="item" id="navPoints"><span class="dot none" id="ptDot"></span><span class="lbl">Seva points</span></button>
     <button class="item" id="navFeedback"><span class="dot none" id="fbDot"></span><span class="lbl">Feedback</span><span class="count" id="fbCount" title="New feedback">·</span></button>
+    <button class="item" id="navOnboarding"><span class="lbl">Welcome texts</span></button>
     <button class="item" id="navAsk"><span class="lbl">Ask Sangat Saathi</span></button>
     <button class="item" id="navHukam"><span class="dot none" id="hukamDot"></span><span class="lbl">Daily Hukamnama</span></button>
     <button class="item" id="navNews"><span class="lbl">News and alerts</span></button>
@@ -669,10 +674,12 @@ const FEATURE_INFO = {
   feat_share_card: 'Share as a picture: long-press a verse in the reader, then Share picture, or use the button on Learn Gurmukhi. The web downloads a PNG; phones open the share sheet with the card. The verse is exactly as BaniDB gives it, with the app name.',
   feat_pothi: 'Kirtan Pothi: find a Shabad (first letters, words, Ang or raag), read it with translations from BaniDB, and play along with Library tracks attached under Kirtan Pothi tracks. Personal lists stay on the phone. Needs the Library on for the kirtan bar.',
   feat_affirmations: 'Subliminal Affirmation (Chardi Kala): 100 short affirmations in seven themes, shown one at a time, with an optional phone voice, the person\'s own recorded voice and a Library track as background sound (streamed, never stored). Lists and recordings stay on the phone. No Gurbani is looped. Switch on after a Punjabi speaker has checked the Punjabi lines.',
+  feat_social_login: 'Sign in with Google (and Apple on iPhone) as another way into the same account. Only the account number Google or Apple gives is kept: no name, email or photo. The buttons work once the keys are in (docs/LOGIN-SETUP.md); making new accounts this way also needs Save my progress online.',
   feat_accounts: 'Save my progress online: optional accounts (a username or email and a password) that carry Learn Harmonium and Learn Gurmukhi / Punjabi progress to a new phone. The app works fully without one. No email is sent, the Family Tree is never synced, and this dashboard sees only counts. Switched off: no new sign-ups or saving, but people can still download or delete their data.',
   feat_voice: 'Voice Tutor: reads each step of Learn Harmonium (Start here) and Learn Gurmukhi / Punjabi aloud with the phone\'s own free voice, in Hindi first or Indian English, with the words on screen. Nothing is downloaded or stored on the server. Gurbani and sacred words are never read aloud. Switch on after a native Hindi speaker has checked the Hindi script (src/voice/scripts.ts) and it has been tested on a real phone.',
   feat_amritvela: 'Amritvela Trust: watch the trust\'s own YouTube channel (AMRITVELA TRUST LIVE) inside the app, in YouTube\'s official embedded player only. A Watch button loads it; it shows the live stream when there is one, otherwise the channel\'s latest videos, and says which. Nothing autoplays, and nothing is scraped, downloaded, stored or proxied. Open on YouTube and a small link to the trust\'s own Amritvela app stay. Also the trust\'s own SoundCloud account in SoundCloud\'s official widget (Listen loads it; auto play, download, buying and sharing off) and plain outside links (YouTube, SoundCloud, Apple Music, and SoundCloud\'s automatic station, labelled as such). On by default since 29 Nov 2026: the owner reports the trust\'s permission (docs/AMRITVELA.md). Nothing is downloaded or re-hosted; recordings in our own Library need the original files from the trust.',
   feat_radio: 'Radio: the stations in the Radio stations list, in groups (SGPC Gurbani radio, SikhNet channels, Live Gurdwara channels, more stations, Amritvela); hidden and needs-review rows are left out, and while the list has none of a SikhNet kind the built-in names show. With Radio on, a station with an official https stream (the address its own page publishes) plays inside the app, on the Radio screen and on Listen > Radio and Kirtan: the app\'s player bar keeps playing across screens, with the station name, a Source credit and Open on site. The phone or browser connects straight to the broadcaster; nothing is downloaded, recorded, stored or proxied by our server. A station with no stream but an official embed player that allows framing shows that player in a frame; any other station keeps opening its own site, labelled Opens official site. Nothing plays until the listener taps it. If a stream fails, the app says so plainly with Open on site, and the failure is counted beside the row in Radio stations. The Amritvela row opens the in-app Amritvela screen (that row also needs feat_amritvela). The permission note on every starter row still says owner to ask (see docs/RADIO.md).',
+  feat_onboarding: 'Welcome tour and Welcome screen: the first time the app opens, a short tour (language, text size, an optional Amritvela and Nitnem reminder, five cards about Nitnem, Listen, Simran, Pothi and Learn, and a word on respect) with Skip and Back on every step, then a Welcome screen with Continue as guest, Sign in with username, and Sign in with Google (and Apple on iPhone), which show Coming soon until they exist. It can be repeated from Settings. A short explainer with Not now comes before the phone asks for notifications, location or the microphone. Edit every word in Welcome texts. Off: nothing changes.',
   feat_vyakhya: "Vyakhya: on every Nitnem bani and in the Guru Granth Sahib reader, a choice of Path only or Path with vyakhya (hear the bani, then its katha, one after the other). Audio katha comes first: a direct audio link streams in the app's own player (speaker picker, play next, resume, sleep timer); a page link opens the source's own player. Written vyakhya is only a small link to the source's own page for that Ang. A Vyakhya screen in More lists every bani and Ang range. Speaker and source are named on every item. Links only: no meanings of our own, no copied text, no audio downloaded, stored or proxied, nothing autoplays. The owner is asking each source for permission (see Vyakhya: sources and docs/AUDIT-FOLLOWUP.md); switch on once a granthi has checked the links.",
   feat_paath_audio: 'Paath audio: on every bani, Listen opens the official player or page (SikhNet, Amritvela Trust, official channels) with the reciter and source named, and a Paath audio screen in More lists them in the same folders as the banis. Karaoke: where a Library recording has graded A or B word timings the existing word highlight is used; everywhere else Follow along moves a line highlight at a speed you choose (no audio needed), or by a recording\'s own line times started together with its player. Links only: no audio is downloaded, stored or proxied. Only rows approved in Paath audio show.',
   feat_feedback: 'Send feedback: a Send feedback item in More and a small link on each main screen, for granthi ji and reviewers to suggest changes. A category (Gurbani or text mistake, Kirtan or audio problem, Translation or meaning, Bug, Idea), a message of up to 1000 characters and an optional name or contact. The app adds only the screen, the app version and the phone language: no device identifiers, location or account details, and the internet address is not stored. Plain text only, rate limited. Read it in the Feedback inbox.',
@@ -751,6 +758,179 @@ async function login() {
   finally { $('#loginBtn').disabled = false; }
 }
 
+// Seva points (backend/pointsapi.js, feat_points): the formula every point is worked out from, a calculator that scores
+// the form as it stands (before saving), and the sangat leaderboard.
+const ptView = { tab: 'formula', period: 'week', q: '', data: null };
+const PT_PERIODS = [['week', 'This week'], ['month', 'This month'], ['season', 'This season'], ['all', 'All time']];
+const ptClock = (m) => `${String(Math.floor((m % 1440) / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
+const ptMinutes = (v) => { const [h, m] = String(v || '').split(':').map(Number); return h * 60 + m; };
+// [id, label, path in the config, lowest, highest, step]
+const PT_NUMBERS = [
+  ['ptX', 'x: points for one paath, times the bani weight', ['x'], 0, 1000, 'any'],
+  ['ptY', 'y: points for each day in the streak', ['y'], 0, 1000, 'any'],
+  ['ptZ', 'z: points for one mala of 108', ['z'], 0, 1000, 'any'],
+  ['ptCap', 'Streak bonus counts up to this many days', ['streak', 'bonusCapDays'], 0, 3650, 1],
+  ['ptCapP', 'Readings of one bani that earn points in a day', ['caps', 'paathPerBani'], 0, 100, 1],
+  ['ptCapM', 'Malas that earn points in a day', ['caps', 'malasPerDay'], 0, 1000, 1],
+  ['ptDef', 'Weight of a bani that has none', ['defaultWeight'], 0, 100, 1],
+  ['ptMinM', 'Shortest believable mala, in seconds', ['minMalaSeconds'], 0, 3600, 1],
+  ['ptMinW', 'Shortest paath: seconds for each unit of weight (banis with no time below)', ['minSecondsPerWeight'], 0, 3600, 1],
+];
+async function showPoints() {
+  current = '_points'; mark('_points'); settingsDirty = false;
+  let d; try { d = await api('GET', '/admin/points/config'); } catch (e) { return pageError(e, showPoints); }
+  ptView.data = d;
+  $('#main').innerHTML = `<div class="bar"><div><h1>Seva points</h1><div class="sub">The formula behind every point, and the sangat leaderboard. Season ${Number(d.season.no)}.</div></div>
+      <div class="tools pills" role="group" aria-label="Seva points page">${[['formula', 'Formula'], ['board', 'Leaderboard']].map(([k, l]) => `<button type="button" data-pttab="${k}" aria-pressed="${ptView.tab === k}" class="${ptView.tab === k ? 'primary' : ''}">${l}</button>`).join('')}</div></div>
+    ${d.on ? '' : `<div class="notice"><span class="i i-information-circle" aria-hidden="true"></span><div>Seva and streak is hidden in the app because <b>${esc(flagLabel('feat_points'))}</b> is off. <a id="goSettings" tabindex="0">Open App settings</a></div></div>`}
+    <div id="ptBody"></div>`;
+  $$('[data-pttab]').forEach((b) => b.onclick = () => go(() => { ptView.tab = b.dataset.pttab; return showPoints(); }));
+  const gs = $('#goSettings'); if (gs) { gs.onclick = () => go(showSettings); gs.onkeydown = (e) => { if (e.key === 'Enter') go(showSettings); }; }
+  if (ptView.tab === 'formula') ptFormula(d.config); else await ptBoard();
+}
+function ptFormula(cfg) {
+  const d = ptView.data;
+  const get = (path) => path.reduce((o, k) => o[k], cfg);
+  const num = (id, label, value, lo, hi, step) => `<div><label for="${id}">${esc(label)}</label><input id="${id}" type="number" inputmode="decimal" min="${lo}" max="${hi}" step="${step}" value="${esc(value)}" required></div>`;
+  const check = (id, label, on) => `<label class="chk" style="display:flex;gap:10px;align-items:center;min-height:44px"><input type="checkbox" id="${id}" ${on ? 'checked' : ''}> ${esc(label)}</label>`;
+  const grid = 'display:grid;grid-template-columns:repeat(auto-fill,minmax(min(240px,100%),1fr));gap:12px 16px;align-items:end';
+  const baniName = (b) => `${b.en || b.id} · ${b.gurmukhi || ''}`;
+  const a = cfg.amritvela;
+  $('#ptBody').innerHTML = `<form id="ptForm" novalidate>
+    <div class="card section"><h2>Numbers</h2><p class="hint">Proposed values until you approve them. A change applies to everyone's points, past days too, as soon as it is saved.</p>
+      <div style="${grid}">${PT_NUMBERS.map(([id, label, path, lo, hi, step]) => num(id, label, get(path), lo, hi, step)).join('')}</div>
+      ${check('ptGrace', 'Grace day: one missed day a month does not end the streak', cfg.streak.graceDay)}</div>
+    <div class="card section" style="margin-top:16px"><h2>Amritvela</h2>
+      ${check('ptAmOn', 'Extra points for what is finished in the Amritvela window (the person\'s own time)', a.on)}
+      <div style="${grid}">
+        <div><label for="ptAmFrom">From</label><input id="ptAmFrom" type="time" value="${ptClock(a.startMinute)}" required></div>
+        <div><label for="ptAmTo">To</label><input id="ptAmTo" type="time" value="${ptClock(a.endMinute)}" required></div>
+        <div><label for="ptAmMode">Kind of bonus</label><select id="ptAmMode"><option value="multiplier" ${a.mode === 'multiplier' ? 'selected' : ''}>Multiply the points</option><option value="flat" ${a.mode === 'flat' ? 'selected' : ''}>Add a fixed number</option></select></div>
+        ${num('ptAmMul', 'Multiply by', a.multiplier, 1, 10, 'any')}${num('ptAmFlat', 'Add this many', a.flat, 0, 1000, 1)}
+      </div></div>
+    <div class="card section" style="margin-top:16px"><h2>What would this person score?</h2><p class="hint">One day, worked out from the numbers on this page, saved or not.</p>
+      <div style="${grid}">
+        <div><label for="ptcBani">Bani</label><select id="ptcBani">${d.banis.map((b) => `<option value="${Number(b.id)}" ${b.id === 2 ? 'selected' : ''}>${esc(baniName(b))}</option>`).join('')}</select></div>
+        ${num('ptcTimes', 'Times read', 1, 0, 100, 1)}${num('ptcMalas', 'Malas', 1, 0, 1000, 1)}${num('ptcStreak', 'Days in a row, counting this one', 1, 1, 3650, 1)}
+        <div><label for="ptcBani2">Second bani</label><select id="ptcBani2">${d.banis.map((b) => `<option value="${Number(b.id)}" ${b.id === 9 ? 'selected' : ''}>${esc(baniName(b))}</option>`).join('')}</select></div>
+        ${num('ptcTimes2', 'Times read', 0, 0, 100, 1)}
+      </div>
+      ${check('ptcAm', 'Done in the Amritvela window', false)}
+      <p id="ptcOut" role="status" style="font-size:18px"></p></div>
+    <div class="card section" style="margin-top:16px"><h2>Weight of each bani</h2>
+      <p class="hint">A longer bani weighs more. Leave the shortest time empty to work it out from the weight. The times have not been checked by ear.</p>
+      <div class="search" style="margin-bottom:12px"><input id="ptFind" type="search" placeholder="Search banis" aria-label="Search banis by name or number" autocomplete="off"></div>
+      <div style="overflow:auto;max-height:420px;position:relative"><table><thead><tr><th>Bani</th><th>Weight</th><th>Shortest time (seconds)</th></tr></thead>
+        <tbody>${d.banis.map((b) => `<tr data-bani="${Number(b.id)}" data-find="${esc(`${b.id} ${b.en} ${b.gurmukhi} ${b.hi}`.toLowerCase())}"><td>${esc(b.en)}<div class="hint">${esc(b.gurmukhi)} · ${Number(b.id)}</div></td>
+          <td><input type="number" class="ptW" min="0" max="100" step="1" value="${esc(cfg.weights[b.id] ?? cfg.defaultWeight)}" aria-label="Weight of ${esc(b.en)}" style="width:92px" required></td>
+          <td><input type="number" class="ptS" min="0" max="86400" step="1" value="${esc(cfg.minSeconds[b.id] ?? '')}" aria-label="Shortest time of ${esc(b.en)}" placeholder="from weight" style="width:130px"></td></tr>`).join('')}</tbody></table></div>
+      <p class="hint" id="ptNone" hidden>No bani matches.</p></div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:16px"><button type="submit" class="primary">Save formula</button>
+      <button type="button" id="ptReset">Put back the proposed numbers</button><span class="ferr" id="ptErr" role="alert"></span></div>
+  </form>`;
+  const form = $('#ptForm');
+  let timer, seq = 0;
+  const score = () => { clearTimeout(timer); timer = setTimeout(async () => {
+    const mine = ++seq, out = $('#ptcOut'); if (!out) return;
+    try {
+      const r = await api('POST', '/admin/points/preview', { config: ptRead(), streakDays: Number($('#ptcStreak').value), malas: Number($('#ptcMalas').value), amritvela: $('#ptcAm').checked,
+        paaths: [[$('#ptcBani'), $('#ptcTimes')], [$('#ptcBani2'), $('#ptcTimes2')]].map(([b, c]) => ({ baniId: Number(b.value), count: Number(c.value) })) });
+      if (mine === seq) out.innerHTML = `<b>${Number(r.total)} points</b>: paath ${Number(r.paath)}, malas ${Number(r.mala)}, streak ${Number(r.streak)}, Amritvela bonus ${Number(r.amritvela)}`;
+    } catch (e) { if (mine === seq) out.textContent = e.message; }
+  }, 250); };
+  form.oninput = (e) => {
+    if (e.target.id === 'ptFind') return;
+    if (!e.target.id.startsWith('ptc')) { settingsDirty = true; $('#ptErr').textContent = ''; }
+    score();
+  };
+  $('#ptFind').oninput = (e) => {
+    const words = e.target.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    let shown = 0;
+    $$('[data-bani]', form).forEach((tr) => { tr.hidden = !words.every((w) => tr.dataset.find.includes(w)); if (!tr.hidden) shown++; });
+    $('#ptNone').hidden = shown > 0;
+  };
+  $('#ptReset').onclick = () => { ptFormula(d.defaults); settingsDirty = true; toast('Proposed numbers filled in. Save to use them.'); };
+  form.onsubmit = async (e) => {
+    e.preventDefault();
+    try {
+      const r = await api('PUT', '/admin/points/config', ptRead());
+      d.config = r.config; settingsDirty = false; ptFormula(r.config); toast('<span class="tick"><span class="i i-checkmark" aria-hidden="true"></span></span>Formula saved. The app uses it from now.');
+    } catch (x) { $('#ptErr').textContent = x.message; }
+  };
+  score();
+}
+// The form as a config. An empty box that must have a number is refused here, so it is never read as the default.
+function ptRead() {
+  const need = (el) => { if (el.value.trim() === '') throw new Error(`Fill in: ${el.getAttribute('aria-label') || el.labels[0].textContent}`); return Number(el.value); };
+  const cfg = { streak: { graceDay: $('#ptGrace').checked }, caps: {}, weights: {}, minSeconds: {},
+    amritvela: { on: $('#ptAmOn').checked, startMinute: ptMinutes($('#ptAmFrom').value), endMinute: ptMinutes($('#ptAmTo').value) || 1440, mode: $('#ptAmMode').value, multiplier: need($('#ptAmMul')), flat: need($('#ptAmFlat')) } };
+  for (const [id, , path] of PT_NUMBERS) { if (path.length === 1) cfg[path[0]] = need($('#' + id)); else cfg[path[0]][path[1]] = need($('#' + id)); }
+  $$('#ptForm [data-bani]').forEach((tr) => {
+    cfg.weights[tr.dataset.bani] = need($('.ptW', tr));
+    const s = $('.ptS', tr).value.trim(); if (s !== '') cfg.minSeconds[tr.dataset.bani] = Number(s);
+  });
+  return cfg;
+}
+async function ptBoard() {
+  $('#ptBody').innerHTML = `<div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px">
+      <select id="ptPeriod" aria-label="Which time" style="width:auto">${PT_PERIODS.map(([k, l]) => `<option value="${k}" ${k === ptView.period ? 'selected' : ''}>${l}</option>`).join('')}</select>
+      <div class="search" style="flex:1;min-width:200px"><input id="ptQ" type="search" placeholder="Search nickname or country" aria-label="Search the leaderboard" value="${esc(ptView.q)}" autocomplete="off"></div>
+      <button type="button" id="ptCsv">Export CSV</button><button type="button" class="danger" id="ptSeason">Start a new season</button></div>
+    <div id="ptRows" aria-live="polite"></div>
+    <p class="hint">Only nicknames and points are kept here, never account names. Hide takes a person off the app's board until you show them again. Remove makes them leave the board; their own points stay theirs.</p>`;
+  let timer;
+  $('#ptPeriod').onchange = (e) => { ptView.period = e.target.value; ptRows(); };
+  $('#ptQ').oninput = (e) => { ptView.q = e.target.value; clearTimeout(timer); timer = setTimeout(ptRows, 250); };
+  $('#ptCsv').onclick = async () => {
+    try {
+      const r = await fetch('/api/admin/points/export.csv?period=' + ptView.period, { headers: { Authorization: 'Bearer ' + token } });
+      if (r.status === 401) { logout(); throw new Error('Session expired. Please sign in again.'); }
+      if (!r.ok) throw new Error('Export failed');
+      const a = document.createElement('a'); a.href = URL.createObjectURL(await r.blob());
+      a.download = `sangat-saathi-points-${ptView.period}-${new Date().toISOString().slice(0, 10)}.csv`;
+      document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+      toast('Leaderboard exported');
+    } catch (e) { toastErr(e); }
+  };
+  $('#ptSeason').onclick = async () => {
+    if (!(await ask('Start a new season?', '<p>The season board starts again from zero for everyone. Nothing is deleted: all-time points, weeks and months stay. This cannot be undone.</p>', 'Start new season', true))) return;
+    try { const r = await api('POST', '/admin/points/season/reset'); toast(`Season ${Number(r.season)} has started`); showPoints(); } catch (e) { toastErr(e); }
+  };
+  await ptRows();
+}
+let ptSeq = 0;
+async function ptRows() {
+  const box = $('#ptRows'); if (!box) return;
+  const mine = ++ptSeq;
+  box.setAttribute('aria-busy', 'true');
+  let d;
+  try { d = await api('GET', `/admin/points/top?period=${ptView.period}&limit=200&q=${encodeURIComponent(ptView.q)}`); }
+  catch (e) {
+    if (mine !== ptSeq) return;
+    box.innerHTML = `<div role="alert">${emptyState('EmptyOffline', 'The leaderboard did not load', `<p>${esc(e.message)}</p><button type="button" id="ptRetry">Try again</button>`)}</div>`;
+    $('#ptRetry').onclick = ptRows; return;
+  }
+  if (mine !== ptSeq || !box.isConnected) return;
+  box.removeAttribute('aria-busy');
+  const name = (r) => r.nickname || 'Not on the board';
+  box.innerHTML = !d.entries.length ? `<div class="card">${emptyState(ptView.q ? 'EmptySearch' : 'EmptySaved', ptView.q ? 'Nothing matches' : 'No points for this time yet', `<p>${ptView.q ? 'Try fewer letters.' : 'People show here once a paath or mala is finished while signed in.'}</p>`)}</div>`
+    : `<p class="hint">${Number(d.matches).toLocaleString()} shown of ${Number(d.people).toLocaleString()} people${d.matches > d.entries.length ? `, the first ${d.entries.length} listed: search to narrow` : ''}.</p>
+    <div class="card" style="overflow-x:auto;position:relative"><table><thead><tr><th>Place</th><th>Nickname</th><th class="ptx">Country</th><th>Points</th><th class="ptx">Days in a row</th><th><span class="sr">Actions</span></th></tr></thead>
+    <tbody>${d.entries.map((r) => `<tr data-id="${esc(r.id)}" data-name="${esc(name(r))}"><td>${Number(r.place)}</td><td>${esc(name(r))}${r.hidden ? ' <span class="badge">Hidden</span>' : ''}</td><td class="ptx">${esc(r.country)}</td><td>${Number(r.points).toLocaleString()}</td><td class="ptx">${Number(r.streak)}</td>
+      <td class="act"><div class="wrap"><button type="button" class="sm" data-pthide="${r.hidden ? '0' : '1'}" aria-label="${r.hidden ? 'Show' : 'Hide'} ${esc(name(r))}">${r.hidden ? 'Show' : 'Hide'}</button>
+      ${r.nickname ? `<button type="button" class="sm danger" data-ptremove aria-label="Remove ${esc(name(r))} from the board">Remove</button>` : ''}</div></td></tr>`).join('')}</tbody></table></div>`;
+  $$('[data-pthide]', box).forEach((b) => b.onclick = async () => {
+    const tr = b.closest('tr'), hidden = b.dataset.pthide === '1';
+    try { await api('POST', '/admin/points/hide', { id: tr.dataset.id, hidden }); toast(hidden ? 'Hidden from the board' : 'Shown on the board'); ptRows(); } catch (e) { toastErr(e); }
+  });
+  $$('[data-ptremove]', box).forEach((b) => b.onclick = async () => {
+    const tr = b.closest('tr');
+    if (!(await ask('Remove from the board?', `<p><b>${esc(tr.dataset.name)}</b> leaves the leaderboard and would have to choose a nickname again to return. Their points are not deleted.</p>`, 'Remove', true))) return;
+    try { await api('DELETE', '/admin/points/board/' + encodeURIComponent(tr.dataset.id)); toast('Removed from the board'); ptRows(); } catch (e) { toastErr(e); }
+  });
+}
+$('#navPoints').onclick = () => go(showPoints);
+
 // ---------- Admin parity (feat_admin_parity, off by default) ----------
 const parityOn = () => !!(stats && stats.config && stats.config.feat_admin_parity === 'on');
 // A search box over a table already on the page: it only hides rows, nothing is reloaded. The words are kept per key,
@@ -803,9 +983,9 @@ const MENU_GROUPS = [
   ['Learning', ['learn_words', 'learn_sentences', 'learn_passages', 'harmonium_lessons', 'harmonium_exercises', 'harmonium_melodies', 'vyakhya', 'sources']],
   ['Listening', ['navKirtanLib', 'navLibrary', 'navPothi', 'navAmritvela', 'radio', 'bani_audio', 'tv_lists', 'navTvCodes']],
   ['Daily and news', ['navHukam', 'navNews']],
-  ['People', ['navAccounts', 'navFeedback', 'navAsk']],
+  ['People', ['navAccounts', 'navPoints', 'navFeedback', 'navAsk']],
   ['Checks', ['navPreviews', 'navReviewQ', 'navCannotPlay', 'navAudioClean']],
-  ['App', ['navSettings', 'navFeatures', 'navExport', 'navImport']],
+  ['App', ['navSettings', 'navOnboarding', 'navFeatures', 'navExport', 'navImport']],
 ];
 function groupMenu() {
   const menu = $('.menu'); if (!menu || menu.dataset.grouped) return; menu.dataset.grouped = '1';
@@ -835,7 +1015,7 @@ function groupMenu() {
   });
 }
 async function go(fn) {
-  if (settingsDirty && !(await ask('Leave without saving?', '<p>Your changes to App settings have not been saved.</p>', 'Discard changes', true))) return;
+  if (settingsDirty && !(await ask('Leave without saving?', '<p>Your changes on this page have not been saved.</p>', 'Discard changes', true))) return;
   settingsDirty = false; openPage(fn);
 }
 // A slow page shows as busy; one that cannot load says why and offers Try again.
@@ -851,7 +1031,7 @@ function syncOnline() { $('#offline').hidden = navigator.onLine; }
 window.addEventListener('online', syncOnline); window.addEventListener('offline', syncOnline);
 function mark(k) {
   $$('nav .item').forEach((a) => {
-    const on = a.dataset.k === k || (k === '_settings' && a.id === 'navSettings') || (k === '_library' && a.id === 'navLibrary') || (k === '_pothi' && a.id === 'navPothi') || ((k === '_kirtanlib' || k === 'kirtan') && a.id === 'navKirtanLib') || (k === '_amritvela' && a.id === 'navAmritvela') || (k === '_previews' && a.id === 'navPreviews') || (k === '_features' && a.id === 'navFeatures') || (k === '_accounts' && a.id === 'navAccounts') || (k === '_tvcodes' && a.id === 'navTvCodes') || (k === '_feedback' && a.id === 'navFeedback') || (k === '_ask' && a.id === 'navAsk') || (k === '_news' && a.id === 'navNews') || (k === '_audioclean' && a.id === 'navAudioClean') || (k === '_hukam' && a.id === 'navHukam') || (k === '_reviewq' && a.id === 'navReviewQ') || (k === '_cannotplay' && a.id === 'navCannotPlay');
+    const on = a.dataset.k === k || (k === '_settings' && a.id === 'navSettings') || (k === '_library' && a.id === 'navLibrary') || (k === '_pothi' && a.id === 'navPothi') || ((k === '_kirtanlib' || k === 'kirtan') && a.id === 'navKirtanLib') || (k === '_amritvela' && a.id === 'navAmritvela') || (k === '_previews' && a.id === 'navPreviews') || (k === '_features' && a.id === 'navFeatures') || (k === '_accounts' && a.id === 'navAccounts') || (k === '_tvcodes' && a.id === 'navTvCodes') || (k === '_feedback' && a.id === 'navFeedback') || (k === '_onboarding' && a.id === 'navOnboarding') || (k === '_ask' && a.id === 'navAsk') || (k === '_news' && a.id === 'navNews') || (k === '_audioclean' && a.id === 'navAudioClean') || (k === '_hukam' && a.id === 'navHukam') || (k === '_reviewq' && a.id === 'navReviewQ') || (k === '_cannotplay' && a.id === 'navCannotPlay') || (k === '_points' && a.id === 'navPoints');
     a.classList.toggle('on', on); if (on) { a.setAttribute('aria-current', 'page'); const g = a.closest('details'); if (g) g.open = true; } else a.removeAttribute('aria-current');
   });
 }
@@ -893,6 +1073,9 @@ async function refreshStats() {
   const hkOn = stats.config.feat_daily_hukamnama === 'on';
   $('#hukamDot').className = 'dot ' + (hkOn ? 'live' : 'off');
   $('#hukamDot').title = `${flagLabel('feat_daily_hukamnama')} is ${hkOn ? 'on' : 'off'} in the app`;
+  const ptOn = stats.config.feat_points === 'on';
+  $('#ptDot').className = 'dot ' + (ptOn ? 'live' : 'off');
+  $('#ptDot').title = `${flagLabel('feat_points')} is ${ptOn ? 'on' : 'off'} in the app`;
   const accOn = stats.config.feat_accounts === 'on';
   $('#accCount').textContent = stats.accounts ?? 0;
   $('#accDot').className = 'dot ' + (accOn ? 'live' : 'off');
@@ -2669,6 +2852,11 @@ async function showAccounts() {
       ${row('New in the last 30 days', a.newLast30Days)}
       ${row('Saved progress in the last 30 days', a.savedLast30Days)}
     </div>
+    <div class="card section"><h2>Sign-in method</h2>
+      ${row('Username and password', a.withPassword)}
+      ${row('Google', a.withGoogle)}
+      ${row('Apple', a.withApple)}
+    </div>
     <div class="card section"><h2>Privacy</h2><p class="hint">This page shows counts only. Usernames, passwords, recovery codes and learning progress are never shown here, and passwords are stored only as scrypt hashes. People delete their own account (and everything in it) from the app. The Family Tree is never synced.</p></div>`;
 }
 // TV codes (Send to TV copies, backend/tvsync.js): counts only, and deleting one TV's copies when someone asks.
@@ -2780,7 +2968,7 @@ async function showHukam() {
       ${rows ? `<div class="tablewrap"><table id="hkDays"><thead><tr><th scope="col">Date</th><th scope="col">Ang</th><th scope="col">Text (BaniDB)</th><th scope="col">Hukamnama Audio (SGPC)</th><th scope="col">Katha Audio</th><th scope="col">Karaoke</th><th scope="col">Fetched</th><th scope="col"><span class="sr">Refetch</span></th></tr></thead><tbody>${rows}</tbody></table></div>` : `<div class="card">${emptyState('EmptySaved', 'No day saved yet', 'Switch the feature on and wait for 06:00 IST, or Refetch today.')}</div>`}
       <p class="hint">Karaoke: line timings made on the owner's PC (scripts/daily-hukamnama.ps1, 06:15 IST) in DATA_DIR/hukamnama/timings. Only grade A or B and deployable timings reach the app; other days use Follow along.</p></div>
     ${logRows ? `<div class="card section"><h2>Last attempts</h2><div class="tablewrap"><table><thead><tr><th scope="col">When</th><th scope="col">Day</th><th scope="col">Why</th><th scope="col">BaniDB</th><th scope="col">SGPC</th><th scope="col">Result</th></tr></thead><tbody>${logRows}</tbody></table></div></div>` : ''}`;
-  const gs = $('#goSettings'); if (gs) { gs.onclick = () => go(showSettings); gs.onkeydown = (e) => { if (e.key === 'Enter') go(showSettings); }; }
+  const gs = $('#goSettings'); if (gs) { gs.onclick = () => showSettings(); gs.onkeydown = (e) => { if (e.key === 'Enter') go(showSettings); }; }
   tableSearch($('#hkDays'), 'hkDays', 'Search saved days by date or Ang');
   const refetch = async (date, btn) => {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return toast('Pick a date first.', true);
@@ -2893,6 +3081,29 @@ async function showNews() {
     };
   });
 }
+// Welcome texts (backend/onboarding.js): the words of the welcome tour, Welcome screen and permission explainers, per language.
+// An empty box puts the built-in words back. Plain text, 400 characters at most, checked again on the server.
+const obLangs = [['pa', 'Punjabi'], ['hi', 'Hindi'], ['en', 'English']];
+let obLang = 'pa';
+async function showOnboarding() {
+  current = '_onboarding'; mark('_onboarding');
+  let d; try { d = await api('GET', '/admin/onboarding'); } catch (e) { return pageError(e, showOnboarding); }
+  const groups = [...new Set(d.keys.map((k) => k.group))];
+  const row = (k) => `<div class="field"><label for="ob_${esc(k.key)}">${esc(k.label)}</label>
+      <input id="ob_${esc(k.key)}" data-key="${esc(k.key)}" lang="${obLang}" maxlength="${d.maxText}" value="${esc((d.edits[obLang] || {})[k.key] || '')}" placeholder="${esc(d.defaults[obLang][k.key] || '')}">
+      </div>`;
+  $('#main').innerHTML = `<div class="bar"><div><h1>Welcome texts</h1><div class="sub">The words of the welcome tour, the Welcome screen and the permission explainers. Leave a box empty to keep the built-in words (shown in grey).</div></div>
+      <div class="acts"><select id="obLang" aria-label="Language">${obLangs.map(([id, n]) => `<option value="${id}" ${id === obLang ? 'selected' : ''}>${n}</option>`).join('')}</select>
+      <button type="button" class="primary" id="obSave">Save ${obLangs.find(([id]) => id === obLang)[1]}</button></div></div>
+    ${d.on ? '' : `<div class="notice"><span class="i i-information-circle" aria-hidden="true"></span><div>The welcome tour is hidden in the app because <b>${esc(flagLabel('feat_onboarding'))}</b> is off. You can still edit the words. <a id="goSettings" tabindex="0">Open App settings</a></div></div>`}
+    ${groups.map((g) => `<div class="card section"><h2>${esc(g)}</h2>${d.keys.filter((k) => k.group === g).map(row).join('')}</div>`).join('')}`;
+  $('#obLang').onchange = (e) => { obLang = e.target.value; showOnboarding(); };
+  const gs = $('#goSettings'); if (gs) gs.onclick = () => showSettings();
+  $('#obSave').onclick = async () => {
+    const texts = {}; $$('#main input[data-key]').forEach((i) => { texts[i.dataset.key] = i.value; });
+    try { await api('PUT', '/admin/onboarding', { lang: obLang, texts }); toast('Welcome texts saved. They show in the app after a refresh.'); showOnboarding(); } catch (e) { toastErr(e); }
+  };
+}
 // Feedback inbox (backend/feedback.js): messages sent from the app's Send feedback screen. Newest first.
 // Everything shown is plain text, escaped again here. The CSV is fetched with the sign-in, then saved from the browser.
 const fbView = { category: '', status: '' };
@@ -2930,7 +3141,7 @@ async function showFeedback() {
   }
   $('#fbCat').onchange = (e) => { fbView.category = e.target.value; showFeedback(); };
   $('#fbStatus').onchange = (e) => { fbView.status = e.target.value; showFeedback(); };
-  const gs = $('#goSettings'); if (gs) { gs.onclick = () => go(showSettings); gs.onkeydown = (e) => { if (e.key === 'Enter') go(showSettings); }; }
+  const gs = $('#goSettings'); if (gs) { gs.onclick = () => showSettings(); gs.onkeydown = (e) => { if (e.key === 'Enter') go(showSettings); }; }
   $('#fbCsv').onclick = async () => {
     try {
       const r = await fetch('/api/admin/feedback/export.csv' + fbQuery(), { headers: { Authorization: 'Bearer ' + token } });
@@ -3151,7 +3362,7 @@ function showAudioClean() {
   if (!audioCleanOn()) {
     $('#main').innerHTML = `<div class="bar"><div><h1>Audio clean</h1></div></div>
       <div class="notice"><span class="i i-information-circle" aria-hidden="true"></span><div><b>${esc(flagLabel('feat_audio_clean'))}</b> is off. <a id="goSettings" tabindex="0">Open App settings</a></div></div>`;
-    const gs = $('#goSettings'); gs.onclick = () => go(showSettings); gs.onkeydown = (e) => { if (e.key === 'Enter') go(showSettings); };
+    const gs = $('#goSettings'); gs.onclick = () => showSettings(); gs.onkeydown = (e) => { if (e.key === 'Enter') go(showSettings); };
     return;
   }
   $('#main').innerHTML = `<div class="bar"><div><h1>Audio clean</h1><div class="sub">Listen to A (before) and B (after) for each cleaned copy, then Approve or Reject it.</div></div>
@@ -3265,6 +3476,7 @@ $('#navFeatures').onclick = () => go(showFeatureCheck);
 $('#navAccounts').onclick = () => go(showAccounts);
 $('#navTvCodes').onclick = () => go(showTvCodes);
 $('#navFeedback').onclick = () => go(showFeedback);
+$('#navOnboarding').onclick = () => go(showOnboarding);
 $('#navAsk').onclick = () => go(showAsk);
 $('#navHukam').onclick = () => go(showHukam);
 $('#navNews').onclick = () => go(showNews);

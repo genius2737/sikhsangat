@@ -11,12 +11,17 @@ import { GOALS, NOTE_MAX, clampGoal, cleanNote, history, streak } from '@/simran
 import { useKeepAwakeWhileFocused, useReducedMotion, useToday } from '@/simran/hooks';
 import { WeekBars } from '@/simran/WeekBars';
 import { FeedbackLink } from '@/feedback/FeedbackLink';
+import { useContent } from '@/content';
+import { simranCounted, simranReset } from '@/points/store';
+import { SevaLink } from '@/points/SevaLink';
 
 export default function Simran() {
   useKeepAwakeWhileFocused();
   const t = useTheme();
   const { state, addSimran, resetSimranToday, setSetting } = useApp();
   const today = useToday();
+  // Seva and streak (feat_points): each full mala counts there, and its gentle streak takes the place of the goal one.
+  const points = useContent().on('points');
   const reducedMotion = useReducedMotion();
   const count = state.simran[today] || 0;
   const goal = state.settings.simranGoal;
@@ -39,6 +44,7 @@ export default function Simran() {
     undo.current.push(n);
     setConfirmReset(false);
     addSimran(n);
+    if (points) simranCounted(today, count + n);
     if (count < goal && count + n >= goal) Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
     else Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
   };
@@ -61,7 +67,7 @@ export default function Simran() {
   return (
     <Screen style={[column, { alignItems: 'center' }]}>
       <Text style={[type.body, { color: t.sub }]}>
-        Today's goal: {goal}{days > 0 ? `  ·  ${days} day streak` : ''}
+        Today's goal: {goal}{days > 0 && !points ? `  ·  ${days} day streak` : ''}
       </Text>
 
       {/* The lamp and the number are one large place to tap; the sky warms as the count nears the goal. */}
@@ -100,7 +106,7 @@ export default function Simran() {
           <Text style={[type.body, { color: t.ink, textAlign: 'center', marginBottom: 12 }]}>Reset today's count of {count} to 0?</Text>
           <Row style={{ justifyContent: 'center' }}>
             <Pill label="Cancel" onPress={() => setConfirmReset(false)} />
-            <Button title="Reset" onPress={() => { resetSimranToday(); undo.current = []; setConfirmReset(false); Haptics.selectionAsync().catch(() => {}); }} />
+            <Button title="Reset" onPress={() => { resetSimranToday(); if (points) simranReset(today); undo.current = []; setConfirmReset(false); Haptics.selectionAsync().catch(() => {}); }} />
           </Row>
         </View>
       ) : null}
@@ -109,9 +115,11 @@ export default function Simran() {
         <Divider style={{ marginTop: 24, marginBottom: 0 }} />
         <SectionTitle title="Last 7 days" />
         <WeekBars days={week} today={today} />
-        <Text style={[type.small, { color: t.sub, marginTop: 12, textAlign: 'center' }]}>
-          {days === 0 ? 'Reach your goal today to start a streak.' : `Streak: ${days} ${days === 1 ? 'day' : 'days'} at goal`}
-        </Text>
+        {points ? <SevaLink /> : (
+          <Text style={[type.small, { color: t.sub, marginTop: 12, textAlign: 'center' }]}>
+            {days === 0 ? 'Reach your goal today to start a streak.' : `Streak: ${days} ${days === 1 ? 'day' : 'days'} at goal`}
+          </Text>
+        )}
 
         <SectionTitle title="Goal" />
         <Row style={{ marginBottom: 12 }}>

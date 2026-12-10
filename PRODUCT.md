@@ -22,7 +22,7 @@ finds today's reading at once, reads comfortably for a long time, and is not pul
 
 ## Positioning
 
-Daily practice in three scripts in one place, with no streaks, no feed and nothing that opens outside the app.
+Daily practice in three scripts in one place, with no feed, no pressure and nothing that opens outside the app.
 
 ## Operating Context
 
@@ -53,7 +53,8 @@ any.
 
 1. The text comes first; controls wait at the edge.
 2. One thing to do now, then everything else.
-3. Quiet over clever: nothing celebrates, nags or counts days in a row.
+3. Quiet over clever: nothing celebrates or nags. A gentle streak (a lit diya) and points are for encouragement only,
+   on the Seva and streak screens, Simran and Learn; a missed day is never punished.
 4. Punjabi, Hindi and English get equal care.
 
 ## Accessibility & Inclusion

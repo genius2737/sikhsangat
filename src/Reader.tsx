@@ -18,6 +18,7 @@ import { StateNote } from './page/parts';
 import { decorative, gurmukhiLang, scrollAnimated, verseRowRole } from './a11y';
 import type { Verse } from './api/banidb';
 import { SPEEDS, SPEED_LABELS, markFinished, savePosition, setSpeed, useReaderState } from './readerState';
+import { usePaathPoints } from './points/store';
 import { atEnd, offsetFor, positionAt, type VerseBox } from './reader/position';
 import { ReaderAudioBar, useReaderAudio } from './library/ReaderAudio';
 import { verseWords } from './library/wordsync';
@@ -168,8 +169,12 @@ export function Reader({ id, load, header, footer, panel, baniId, aids, follow: 
     if (restored.current && verses?.length && !target.current) aimAt(positionAt(boxes.current, y.current));
   }, [s.fontSize, s.english, s.translit, s.hindi, s.hindiTranslit, s.gurmukhi, s.larivaar, aids?.shown.english, aids?.shown.translit, aids?.shown.punjabi, aids?.shown.hindi, aids?.shown.hindiTranslit, mp?.pa, mp?.hi, mp?.en]);
 
+  // Seva and streak (feat_points): a bani read through to the end counts, not one only opened.
+  const countPaath = usePaathPoints(baniId, () => restored.current && !!verses?.length && !target.current && atEnd(y.current, view.current.h, view.current.content));
+
   const persist = () => {
     if (!restored.current || !verses?.length || target.current) return;
+    countPaath();
     if (atEnd(y.current, view.current.h, view.current.content)) {
       if (!finished.current) markFinished(id);
       finished.current = true;
