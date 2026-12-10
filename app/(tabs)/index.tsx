@@ -1,5 +1,5 @@
 import React from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { router } from 'expo-router';
 import { ArchGrid, ArchTile, Button, column, fonts, ProgressBar, Screen, SectionTitle, type, useTheme, radius } from '@/ui';
 import { Icon } from '@/art/Icon';
@@ -35,6 +35,7 @@ function readAgo(at: number) {
 // Home is a morning page: the picture and the day, today's Hukamnama, where you left off, then everything else.
 export default function Home() {
   const t = useTheme();
+  const { width } = useWindowDimensions();
   const { content, on } = useContent();
   const { state } = useApp();
   const { state: rs } = useReaderState();
@@ -110,7 +111,7 @@ export default function Home() {
         <View style={{ alignItems: 'center', marginTop: 36 }}>
           <Text accessibilityRole="header" style={[type.title, styles.centred, { color: t.ink }]}>Today's Hukamnama</Text>
           <Text style={[type.reading, styles.centred, { color: t.sub, marginTop: 4, marginBottom: 16 }]}>Begin the day with the daily message</Text>
-          <Button title="Read now" tone="accent" icon="arrow-forward" style={{ minWidth: 200 }} onPress={() => router.push(on('daily_hukamnama') && API_URL ? '/daily-hukamnama' : '/hukamnama')} />
+          <Button title="Read now" tone="accent" icon="arrow-forward" style={{ minWidth: Math.min(200, width - 40) }} onPress={() => router.push(on('daily_hukamnama') && API_URL ? '/daily-hukamnama' : '/hukamnama')} />
         </View>
       ) : null}
 
