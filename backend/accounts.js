@@ -16,13 +16,22 @@
 //   POST /api/account/sync *   { progress, base }            -> { progress, syncedAt }
 //   GET  /api/account/export * (Download my data)            -> { format, username, createdAt, syncedAt, progress }
 //   DELETE /api/account *      { password }                  -> { ok }  removes the account, its sessions and progress
+// Sign in with Google or Apple (feat_social_login, backend/sociallogin.js) is another way into the same accounts. Only the
+// provider's subject id is kept: users.<id>.google / .apple (pw and rc are empty on an account made this way).
+//   GET  /api/account/social                                  -> { on, google: { web, android, ios } | null, apple }
+//   POST /api/account/social/nonce                            -> { nonce } (one use)
+//   POST /api/account/social/signin { provider, idToken, nonce } -> { token, expiresAt, username, account } (201 if new)
+//   POST /api/account/social/link *  { provider, idToken, nonce, password } -> { methods }
+//   POST /api/account/social/unlink * { provider }            -> { methods }  (never the only way in)
+// Deleting an account made this way takes a fresh { provider, idToken, nonce } instead of a password.
 // With feat_accounts off, sign-up and sync are refused; signing in, downloading and deleting still work, so nobody's
 // data is ever stuck on the server.
-// Admin API: GET /api/admin/accounts -> counts only. The dashboard never sees names, passwords or progress.
+// Admin API: GET /api/admin/accounts -> counts only (also per sign-in method). The dashboard never sees names, passwords or progress.
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 const progress = require('./progress');
+const sociallogin = require('./sociallogin');
 
 const FORMAT = 'sangat-saathi-accounts';
 const SESSION_MS = Number(process.env.ACCOUNT_SESSION_MS) > 0 ? Number(process.env.ACCOUNT_SESSION_MS) : 30 * 24 * 3600 * 1000; // 30 days
@@ -51,7 +60,14 @@ const M = {
   signIn: 'Please sign in.',
   expired: 'Your sign-in has run out. Please sign in again.',
   big: 'This progress is too large to save.',
+  socialBad: 'That sign-in did not work. Please try again.',
+  socialNew: 'Making new accounts this way is switched off.',
+  socialUsed: 'That sign-in already belongs to another account.',
+  socialHas: 'This account already has that sign-in.',
+  socialOnly: 'This is your only way in. To remove it, delete the account.',
 };
+const PROVIDER_NAMES = { google: 'Google', apple: 'Apple' };
+const methodsOf = (u) => [u.pw && 'password', u.google && 'google', u.apple && 'apple'].filter(Boolean);
 const fieldError = (field, msg, status = 400) => Object.assign(new Error(msg), { field, status });
 
 // ---------- names, passwords, codes ----------
@@ -102,7 +118,8 @@ function limiter(max, windowMs) {
   };
 }
 
-function routes({ dataDir, send, body, config, clientIp }) {
+function routes({ dataDir, send, body, config, clientIp, social: socialOptions }) {
+  const provider = sociallogin.create({ dataDir, ...socialOptions });
   const accountsFile = path.join(dataDir, 'accounts.json');
   const sessionsFile = path.join(dataDir, 'account-sessions.json');
   const progressDir = path.join(dataDir, 'progress');
@@ -124,6 +141,62 @@ function routes({ dataDir, send, body, config, clientIp }) {
   const on = () => config().feat_accounts === 'on';
   const hooks = {}; // set by the server: points (backend/pointsapi.js) joins Download my data and Delete account
 
+  const socialOn = () => config().feat_social_login === 'on';
+  const bySubject = (p, sub) => Object.values(db.users).find((u) => u[p] === sub) || null;
+
+  // The subject id inside a fresh Google or Apple token. 403 (not 401) so a signed-in phone stays signed in.
+  async function checkSocial(req, b) {
+    const ip = clientIp(req);
+    if (ipFails.blocked(ip)) throw fieldError('social', M.locked, 429);
+    if (!Object.hasOwn(PROVIDER_NAMES, b.provider)) throw fieldError('social', M.socialBad, 403);
+    try { return await provider.verify(b.provider, b.idToken, b.nonce); } catch { ipFails.hit(ip); throw fieldError('social', M.socialBad, 403); }
+  }
+
+  async function socialRoute(req, res, what, reply) {
+    if (req.method === 'GET' && !what) return reply(200, { on: socialOn(), ...provider.publicConfig() });
+    if (req.method !== 'POST') return reply(404, { error: 'not found' });
+    if (what === 'nonce') return reply(200, { nonce: provider.nonce() });
+    // Signing in to an account that already has this sign-in works with the switch off too, like passwords do.
+    if (what === 'signin') {
+      const b = await body(req, 10_000);
+      const sub = await checkSocial(req, b);
+      let u = bySubject(b.provider, sub), made = false;
+      if (!u) {
+        if (!socialOn() || !on()) return reply(403, { error: M.socialNew });
+        const ip = clientIp(req);
+        if (signups.blocked(ip)) throw fieldError('social', M.tooMany, 429);
+        const id = crypto.randomBytes(9).toString('hex');
+        // The name is only a label. The key has no @ and a colon, so no typed username can ever match it.
+        u = db.users[id] = { id, name: `${PROVIDER_NAMES[b.provider]} account`, key: `social:${id}`, pw: '', rc: '', [b.provider]: sub, createdAt: Date.now(), syncedAt: 0 };
+        saveUsers(); signups.hit(ip); made = true;
+      }
+      return reply(made ? 201 : 200, startSession(u));
+    }
+    const { user } = who(req);
+    const b = await body(req, 10_000);
+    if (what === 'link') {
+      if (!socialOn()) return reply(403, { error: M.off, off: true });
+      // A password account proves it is still its owner, so a borrowed phone cannot add somebody else's sign-in.
+      if (user.pw) {
+        if (typeof b.password !== 'string' || b.password.length > PW_MAX) throw fieldError('password', M.wrongPw, 403);
+        await checkSecret(req, user.key, b.password, 'password', M.wrongPw, 403);
+      }
+      const sub = await checkSocial(req, b);
+      const other = bySubject(b.provider, sub);
+      if (other && other.id !== user.id) throw fieldError('social', M.socialUsed, 409);
+      if (user[b.provider] && user[b.provider] !== sub) throw fieldError('social', M.socialHas, 409);
+      user[b.provider] = sub; saveUsers();
+      return reply(200, { methods: methodsOf(user) });
+    }
+    if (what === 'unlink') {
+      if (!Object.hasOwn(PROVIDER_NAMES, b.provider) || !user[b.provider]) throw fieldError('social', M.socialBad);
+      if (methodsOf(user).length === 1) throw fieldError('social', M.socialOnly, 409);
+      delete user[b.provider]; saveUsers();
+      return reply(200, { methods: methodsOf(user) });
+    }
+    return reply(404, { error: 'not found' });
+  }
+
   function startSession(user) {
     const now = Date.now();
     for (const [k, s] of Object.entries(ss.sessions)) if (s.exp <= now) delete ss.sessions[k];
@@ -133,7 +206,7 @@ function routes({ dataDir, send, body, config, clientIp }) {
     const exp = now + SESSION_MS;
     ss.sessions[sha(token)] = { user: user.id, exp };
     saveSessions();
-    return { token, expiresAt: exp, username: user.name };
+    return { token, expiresAt: exp, username: user.name, account: user.id };
   }
   function endSessions(userId) {
     for (const [k, s] of Object.entries(ss.sessions)) if (s.user === userId) delete ss.sessions[k];
@@ -168,6 +241,7 @@ function routes({ dataDir, send, body, config, clientIp }) {
     const reply = (code, obj) => send(res, code, obj, { 'Cache-Control': 'no-store' });
     try {
       const what = parts[2] || '';
+      if (what === 'social') return await socialRoute(req, res, parts[3] || '', reply);
       if (req.method === 'POST' && what === 'signup') {
         if (!on()) return reply(403, { error: M.off, off: true });
         const b = await body(req, 10_000);
@@ -209,7 +283,7 @@ function routes({ dataDir, send, body, config, clientIp }) {
       }
       if (req.method === 'GET' && what === 'me') {
         const { user } = who(req);
-        return reply(200, { username: user.name, createdAt: user.createdAt, syncedAt: user.syncedAt || 0, on: on(), summary: progress.summary(loadProgress(user.id)) });
+        return reply(200, { username: user.name, createdAt: user.createdAt, syncedAt: user.syncedAt || 0, on: on(), summary: progress.summary(loadProgress(user.id)), methods: methodsOf(user) });
       }
       if (req.method === 'POST' && what === 'sync') {
         const { user } = who(req);
@@ -225,6 +299,7 @@ function routes({ dataDir, send, body, config, clientIp }) {
       if (req.method === 'GET' && what === 'export') {
         const { user } = who(req);
         return send(res, 200, { format: 'sangat-saathi-my-data', exportedAt: new Date().toISOString(), username: user.name, createdAt: new Date(user.createdAt).toISOString(),
+          signInMethods: methodsOf(user), ...(user.google ? { googleId: user.google } : {}), ...(user.apple ? { appleId: user.apple } : {}),
           lastSaved: user.syncedAt ? new Date(user.syncedAt).toISOString() : null, progress: loadProgress(user.id),
           ...(hooks.exportData && hooks.exportData(user.id) ? { points: hooks.exportData(user.id) } : {}) },
         { 'Cache-Control': 'no-store', 'Content-Disposition': 'attachment; filename="sangat-saathi-my-data.json"' });
@@ -232,8 +307,11 @@ function routes({ dataDir, send, body, config, clientIp }) {
       if (req.method === 'DELETE' && !what) {
         const { user } = who(req);
         const b = await body(req, 10_000);
-        if (typeof b.password !== 'string' || b.password.length > PW_MAX) throw fieldError('password', M.wrongPw, 403);
-        await checkSecret(req, user.key, b.password, 'password', M.wrongPw, 403);
+        if (user.pw) {
+          if (typeof b.password !== 'string' || b.password.length > PW_MAX) throw fieldError('password', M.wrongPw, 403);
+          await checkSecret(req, user.key, b.password, 'password', M.wrongPw, 403);
+        } else if ((await checkSocial(req, b)) !== user[b.provider]) throw fieldError('social', M.socialBad, 403);
+        if (user.apple && b.appleCode) await provider.revokeApple(b.appleCode);
         fs.rmSync(progressFile(user.id), { force: true });
         if (hooks.onDelete) hooks.onDelete(user.id);
         delete db.users[user.id]; saveUsers(); endSessions(user.id);
@@ -253,6 +331,9 @@ function routes({ dataDir, send, body, config, clientIp }) {
     return {
       on: on(),
       accounts: users.length,
+      withPassword: users.filter((u) => u.pw).length,
+      withGoogle: users.filter((u) => u.google).length,
+      withApple: users.filter((u) => u.apple).length,
       withProgress: users.filter((u) => u.syncedAt).length,
       signedIn: users.filter((u) => live.has(u.id)).length,
       newLast30Days: users.filter((u) => u.createdAt >= month).length,

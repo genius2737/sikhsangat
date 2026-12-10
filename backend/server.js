@@ -10,6 +10,7 @@
 //              /api/account/... (Save my progress online: sign up, sign in, sync, download, delete; see backend/accounts.js)
 //              GET /tv, /tv/* (the TV app's page; ?ack=1 sets the tv_ack cookie for its photosensitivity notice; see backend/tvgate.js)
 //              GET /api/tv_lists (the TV app's own lists), /api/tv/:code/... (Send to TV copies; see backend/tvsync.js)
+//              GET /api/onboarding (welcome tour texts, feat_onboarding; see backend/onboarding.js)
 //              GET|POST /api/feedback (Send feedback, feat_feedback; see backend/feedback.js)
 //              GET /api/kirtan-library?raga=&ragi=&q=&from=&source=&play=&karaoke=&offset=&limit= (Kirtan library by raga and ragi, feat_kirtan_library; see backend/kirtanlibrary.js)
 //              GET /api/links/:list (official SikhNet and SikhLive.com links, one list per folder: kirtan_links, katha_links,
@@ -54,6 +55,7 @@ const tvsync = require('./tvsync');
 const tvGate = require('./tvgate');
 const babyNames = require('./names');
 const feedback = require('./feedback');
+const onboarding = require('./onboarding');
 const listenfail = require('./listenfail');
 const paathaudio = require('./paathaudio');
 const listen = require('./listenseed');
@@ -415,6 +417,9 @@ const CONFIG_FIELDS = [
   { key: 'feat_admin_volume', label: 'Feature: Dashboard player volume (a volume slider and Mute in the player bar, including the Kirtan library)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_vyakhya', label: 'Feature: Vyakhya (katha of each bani and Ang, linked from its source)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_feedback', label: 'Feature: Send feedback (granthi ji and reviewers suggest changes)', type: 'select', options: ['on', 'off'] },
+  { key: 'feat_social_login', label: 'Feature: Sign in with Google and Apple (another way into the same account; needs the keys in docs/LOGIN-SETUP.md and Save my progress online)', type: 'select', options: ['on', 'off'] },
+  { key: 'feat_onboarding', label: 'Feature: Welcome tour and Welcome screen (first-launch tour of language, text size, reminders and the app; Continue as guest, Sign in; short explainers before the phone asks for permissions)', type: 'select', options: ['on', 'off'] },
+  { key: 'onboarding_welcome', label: 'Welcome screen: show it only after the tour (once), or on every start while signed out (signedout)', type: 'select', options: ['once', 'signedout'], default: 'once' },
   { key: 'feat_kirtan_library', label: 'Feature: Kirtan library (recorded kirtan by raga and by ragi)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_search', label: 'Feature: Search (one search for the whole app, history kept on the phone)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_sources', label: 'Feature: Granths and Banis (every BaniDB source, each under its own name)', type: 'select', options: ['on', 'off'] },
@@ -895,6 +900,9 @@ const tvApi = tvsync.routes({ dataDir: DATA_DIR, send, body, clientIp, keepMs: p
 // Send feedback (backend/feedback.js): messages from the app, kept in DATA_DIR/feedback.json for the Feedback inbox.
 const feedbackApi = feedback.routes({ dataDir: DATA_DIR, send, body, clientIp, config: loadConfig });
 
+// Welcome tour texts (backend/onboarding.js): the dashboard's edits per language, laid over the app's built-in words.
+const onboardingApi = onboarding.routes({ dataDir: DATA_DIR, send, body, config: loadConfig });
+
 // In-app play failures (backend/listenfail.js, feat_radio): a count per Radio station and Kirtan library row whose
 // official stream or embed player failed to play in the app, shown beside the row in the dashboard. Counts only.
 const listenFailApi = listenfail.routes({ dataDir: DATA_DIR, send, body, clientIp, config: loadConfig, rows: (c) => load(c), isShown: listen.isShown, isHttps: listen.isHttps });
@@ -993,6 +1001,7 @@ const server = http.createServer(async (req, res) => {
     if (parts[1] === 'points') return await pointsApi.publicRoute(req, res, parts, url);
     if (parts[1] === 'tv') return await tvApi.publicRoute(req, res, parts);
     if (parts[1] === 'feedback') return await feedbackApi.publicRoute(req, res, parts);
+    if (parts[1] === 'onboarding') return onboardingApi.publicRoute(req, res, parts);
     if (parts[1] === 'listen') return await listenFailApi.publicRoute(req, res, parts);
     if (parts[1] === 'ask') return await askApi.publicRoute(req, res, parts);
     if (parts[1] === 'hukamnama') return hukamApi.publicRoute(req, res, parts, url);
@@ -1051,6 +1060,7 @@ const server = http.createServer(async (req, res) => {
       if (parts[2] === 'tv-codes') return tvApi.adminRoute(req, res, parts);
       if (parts[2] === 'feedback') return await feedbackApi.adminRoute(req, res, parts, url);
       if (parts[2] === 'points') return await pointsApi.adminRoute(req, res, parts, url);
+      if (parts[2] === 'onboarding') return await onboardingApi.adminRoute(req, res, parts);
       if (parts[2] === 'listen-failures') return await listenFailApi.adminRoute(req, res, parts);
       if (parts[2] === 'ask') return await askApi.adminRoute(req, res, parts);
       if (parts[2] === 'hukamnama') return await hukamApi.adminRoute(req, res, parts);

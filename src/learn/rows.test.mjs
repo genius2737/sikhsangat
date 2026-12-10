@@ -10,7 +10,10 @@ import { fileURLToPath } from 'node:url';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const require = createRequire(join(ROOT, 'package.json'));
 const Module = require('node:module');
-const babel = require('@babel/core');
+// The backend CI job installs no app packages; this check then waits for a run with node_modules.
+let babel = null;
+try { babel = require('@babel/core'); } catch {}
+if (!babel) { console.log('skip: row render tests need the app packages (@babel/core)'); process.exit(0); }
 
 // Compile .ts and .tsx on the fly; the app's own '@/' paths and react-native resolve to src and react-native-web.
 const compile = (m, file) => {
