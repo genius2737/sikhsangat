@@ -113,6 +113,8 @@ async function main() {
   const browser = await chromium.launch({ headless: true });
   const context = await browser.newContext({ viewport: { width: 360, height: 740 }, serviceWorkers: 'block' });
   const errors = [];
+  // feat_onboarding is on with the rest; the welcome tour has its own test, so these journeys start with it done.
+  await context.addInitScript(() => { if (!localStorage.getItem('sangat-saathi:onboarding:v1')) localStorage.setItem('sangat-saathi:onboarding:v1', JSON.stringify({ done: true, lang: 'en', permissions: ['notifications', 'location', 'microphone'] })); });
   await context.route('**/*', async (r) => {
     const u = r.request().url();
     if (!u.startsWith(API)) return r.continue();
