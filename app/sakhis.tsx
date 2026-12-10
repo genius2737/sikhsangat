@@ -5,7 +5,7 @@ import { router, Stack } from 'expo-router';
 import { Button, Pill, readingTime, type, useTheme } from '@/ui';
 import { Icon } from '@/art/Icon';
 import { EmptySearch } from '@/art';
-import { EmptyState, EntryRow, SearchField } from '@/page/parts';
+import { StateNote, EntryRow, SearchField } from '@/page/parts';
 import { useApp } from '@/store';
 import { API_URL, useContent } from '@/content';
 import { ALL, favKey, filterSakhis, people } from '@/sakhis/logic';
@@ -69,9 +69,9 @@ export default function Sakhis() {
           </EntryRow>
         ); })}
         {shown.length === 0 ? (
-          <EmptyState art={EmptySearch} text={sakhis.length ? 'No stories match your search.' : 'No stories yet.'}>
+          <StateNote art={EmptySearch} body={sakhis.length ? 'No stories match your search.' : 'No stories yet.'}>
             {filtered ? <Button title="Show all stories" tone="ghost" onPress={() => { setQuery(''); setPerson(ALL); }} /> : null}
-          </EmptyState>
+          </StateNote>
         ) : null}
         <FeedbackLink screen="sakhis" />
       </View>

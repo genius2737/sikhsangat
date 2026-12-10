@@ -5,7 +5,7 @@ import { ActivityIndicator, Pressable, Text, View, useWindowDimensions } from 'r
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
-import { MIN_TOUCH, type, useTheme, radius } from '@/ui';
+import { MIN_TOUCH, type, useTheme, radius, edge } from '@/ui';
 import { useListen } from './PlayerProvider';
 import { PLAY_TEXT, phaseLabel, subtitle } from './logic';
 import { useContent } from '@/content';
@@ -23,6 +23,8 @@ export default function MiniPlayer() {
   const { height } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   if (!visible || !item) return null;
+  // The same raised card as every box (job 70): a thin line and a gold 3 px bottom edge, on the theme's navy.
+  const bar = { backgroundColor: t.navy, borderRadius: radius.card, borderWidth: edge.line, borderColor: t.navy, borderBottomWidth: edge.width, borderBottomColor: t.accent };
   const busy = phase === 'loading' || phase === 'buffering';
   const on = phase === 'playing' || busy;
   // An official station stream (feat_radio): its Source credit, and Open on site beside Play.
@@ -35,13 +37,13 @@ export default function MiniPlayer() {
       {/* The volume panel opens above the bar, on the same navy, and stays until Volume is tapped again. */}
       {showVolume ? (
         // On a short screen (a phone on its side) it scrolls inside the room above the bar instead of running off the top.
-        <View style={{ marginBottom: 8, borderRadius: radius.card, backgroundColor: t.navy, maxWidth: 520, width: '100%', alignSelf: 'center' }}>
+        <View style={[bar, { marginBottom: 8, maxWidth: 520, width: '100%', alignSelf: 'center' }]}>
           <View style={{ paddingHorizontal: 4 }}>
             <BoundedVolumePanel room={Math.max(160, height - bottom - MINI_PLAYER_HEIGHT - 24 - insets.top)} />
           </View>
         </View>
       ) : null}
-      <View style={{ height: MINI_PLAYER_HEIGHT, borderRadius: radius.card, backgroundColor: t.navy, flexDirection: 'row', alignItems: 'center', paddingLeft: 12, paddingRight: 4, gap: 4 }}>
+      <View style={[bar, { height: MINI_PLAYER_HEIGHT, flexDirection: 'row', alignItems: 'center', paddingLeft: 12, paddingRight: 4, gap: 4 }]}>
         <Pressable
           onPress={phase === 'error' ? retry : () => router.navigate(home as never)}
           accessibilityRole="button"

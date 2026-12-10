@@ -6,7 +6,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { usePathname, useRouter } from 'expo-router';
 import { API_URL, useContent } from '@/content';
 import { useAccount } from '@/accounts/sync';
-import { Button, P, radius, shadow, type, useTheme } from '@/ui';
+import { Button, column, P, radius, shadow, type, useTheme } from '@/ui';
 import { ArchCrown } from '@/art';
 import { cleanEdits, cleanSaved, DEFAULT_SAVED, fill, mergeTexts, needsExplainer, showOnboarding, showWelcome, withPermission, type Lang, type Permission, type Saved } from './logic';
 import { BUILT_IN, TEXT_KEYS } from './texts';
@@ -116,7 +116,7 @@ function Explainer({ asking, onAnswer }: { asking: Permission | null; onAnswer: 
   return (
     <Modal visible={!!asking} transparent animationType="fade" onRequestClose={() => onAnswer(false)} accessibilityViewIsModal>
       <View style={{ flex: 1, backgroundColor: 'rgba(15,21,32,0.55)', justifyContent: 'flex-end' }}>
-        <View style={[{ backgroundColor: th.card, borderTopLeftRadius: radius.sheet, borderTopRightRadius: radius.sheet, padding: 24, gap: 12, width: '100%', maxWidth: 640, alignSelf: 'center' }, shadow]}>
+        <View style={[{ backgroundColor: th.card, borderTopLeftRadius: radius.sheet, borderTopRightRadius: radius.sheet, padding: 24, gap: 12, ...column }, shadow]}>
           <ArchCrown style={{ alignSelf: 'center', width: 120 }} />
           <Text accessibilityRole="header" style={[type.title, { color: th.ink }]}>{asking ? t(`perm_${asking}_title`) : ''}</Text>
           <P>{asking ? t(`perm_${asking}_body`) : ''}</P>

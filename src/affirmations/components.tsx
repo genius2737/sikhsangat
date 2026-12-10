@@ -1,6 +1,6 @@
 // Pieces shared by the Subliminal Affirmation screens: the off message, the first-use note, small controls, the background
 // sound picker and the voice recorder.
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, FlatList, Modal, Pressable, Text, View } from 'react-native';
 import { KeyboardArea, TextBox } from '@/keyboard/Keyboard';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -8,6 +8,8 @@ import {
   RecordingPresets, getRecordingPermissionsAsync, requestRecordingPermissionsAsync, setAudioModeAsync, useAudioPlayer, useAudioRecorder,
 } from 'expo-audio';
 import { Button, Card, MIN_TOUCH, P, Pill, SwitchRow, fonts, type, useTheme, type IconName, radius } from '@/ui';
+import { StateNote } from '@/page/parts';
+import { EmptySaved } from '@/art';
 import { Icon } from '@/art/Icon';
 import { explainFirst } from '@/onboarding/explain';
 import { API_URL, useContent } from '@/content';
@@ -18,8 +20,7 @@ import { CAN_RECORD, deleteRecording, keepRecording, setPrefs, useAffirmations }
 import { S } from './strings';
 
 export function AffOff() {
-  const t = useTheme();
-  return <View style={{ padding: 20 }}><Text style={[type.body, { color: t.ink }]}>{S.notOn}</Text></View>;
+  return <View style={{ padding: 20 }}><StateNote art={EmptySaved} body={S.notOn} /></View>;
 }
 
 // Shown once, before anything plays: what this is for, and what it is not.

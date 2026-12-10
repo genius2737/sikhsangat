@@ -54,7 +54,7 @@ export default function Amritvela() {
       <NitnemDawn style={{ maxWidth: 360, alignSelf: 'center' }} />
       <Text accessibilityRole="header" style={[type.title, { color: t.ink, textAlign: 'center', marginTop: 8 }]}>{TEXT.title}</Text>
       <Text style={[type.small, { color: t.sub, textAlign: 'center' }]}>{TEXT.subtitle}</Text>
-      <P style={{ marginTop: 16, textAlign: 'center' }}>{TEXT.about}</P>
+      <P style={{ marginTop: 16, maxWidth: 480 }}>{TEXT.about}</P>
 
       <View style={{ marginTop: 20 }}>
         {mode === 'idle' ? (

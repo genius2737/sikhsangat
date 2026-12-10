@@ -3,7 +3,7 @@ import { Pressable, Text, View } from 'react-native';
 import { MIN_TOUCH, raised, Screen, SwitchKnob, type } from '@/ui';
 import { Icon } from '@/art/Icon';
 import { LearnPhatti } from '@/art';
-import { StateNote } from '@/listen/page';
+import { StateNote } from '@/page/parts';
 import { useContent } from '@/content';
 import { AGE_GROUPS, AgeGroup, Experience } from './logic';
 import { useLook } from './hooks';

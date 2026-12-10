@@ -4,7 +4,7 @@ import { View } from 'react-native';
 import { Tabs } from 'expo-router';
 import { Icon, IconName } from '@/art/Icon';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { fonts, useTheme, radius } from '@/ui';
+import { fonts, useTheme, radius, MIN_TOUCH } from '@/ui';
 import { useContent } from '@/content';
 import { SearchButton } from '@/search/SearchButton';
 
@@ -24,7 +24,7 @@ export default function TabsLayout() {
         tabBarActiveTintColor: t.ink,
         tabBarInactiveTintColor: t.sub,
         tabBarStyle: { backgroundColor: t.bg, borderTopColor: t.line, height: 64 + Math.max(insets.bottom, 20), paddingTop: 10 },
-        tabBarItemStyle: { minHeight: 44 },
+        tabBarItemStyle: { minHeight: MIN_TOUCH },
         // Label under the icon at every width: beside it (the default from 768 px) the highlight covered the label.
         tabBarLabelPosition: 'below-icon',
         tabBarLabelStyle: { fontFamily: fonts.medium, fontSize: 12, marginTop: 4 },

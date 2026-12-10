@@ -7,6 +7,7 @@ import { StatusBar } from 'expo-status-bar';
 import { useKeepAwake } from 'expo-keep-awake';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { MIN_TOUCH, fonts, type, radius } from '@/ui';
+import { useDark } from '@/store';
 import { useContent } from '@/content';
 import {
   SPEEDS, TEXT_MAX, TEXT_MIN, TEXT_STEP, clampTextSize, colours, flashOpacity, linesFor, percent, remaining, voiceIn,
@@ -46,7 +47,9 @@ export default function Play() {
   const { on } = useContent();
   const st = useAffirmations();
   const { prefs, recordings, source, lists } = st;
-  const ink = colours(prefs.scheme, prefs.dark);
+  const appDark = useDark(); // the player follows the app theme: a dark app never opens a light player
+  const dark = prefs.dark || appDark;
+  const ink = colours(prefs.scheme, dark);
   const insets = useSafeAreaInsets();
   const lines = useMemo(() => linesFor(source, WORDS, lists), [source, lists]);
   const p = useAffirmationPlayer(lines, prefs, recordings);
@@ -72,7 +75,7 @@ export default function Play() {
   return (
     <>
       <Stack.Screen options={{ title: name, headerStyle: { backgroundColor: ink.bg }, headerTintColor: ink.fg, contentStyle: { backgroundColor: ink.bg } }} />
-      <StatusBar style={prefs.dark || prefs.scheme === 'navy' ? 'light' : 'dark'} />
+      <StatusBar style={dark || prefs.scheme === 'navy' ? 'light' : 'dark'} />
       {p.playing && prefs.keepAwake ? <Awake /> : null}
       <ScrollView style={{ flex: 1, backgroundColor: ink.bg }} contentContainerStyle={{ padding: 20, paddingBottom: insets.bottom + 40 }}>
         {!prefs.noteSeen ? <><FirstNote /><Text style={[type.small, { color: ink.fg, textAlign: 'center', marginTop: 8 }]}>{S.startAfterNote}</Text></> : null}
@@ -108,7 +111,7 @@ export default function Play() {
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 8, marginTop: 8 }}>
           <Chip label="A−" onPress={() => setPrefs({ textSize: Math.max(TEXT_MIN, size - TEXT_STEP) })} ink={ink} a11y={S.smaller} />
           <Chip label="A+" onPress={() => setPrefs({ textSize: Math.min(TEXT_MAX, size + TEXT_STEP) })} ink={ink} a11y={S.bigger} />
-          <Chip label={S.darkMode} active={prefs.dark} onPress={() => setPrefs({ dark: !prefs.dark })} ink={ink} />
+          {appDark ? null : <Chip label={S.darkMode} active={prefs.dark} onPress={() => setPrefs({ dark: !prefs.dark })} ink={ink} />}
           <Chip label={S.nowPlaying} onPress={() => setPanel(true)} ink={ink} />
           <Chip label={S.soundAndLook} onPress={() => router.push('/affirmations/settings')} ink={ink} />
         </View>

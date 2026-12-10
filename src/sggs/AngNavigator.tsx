@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Platform, Text, View } from 'react-native';
 import { TextBox } from '@/keyboard/Keyboard';
-import { Pill, type, useIconText, useTheme, radius } from '@/ui';
+import { Pill, type, useIconText, useTheme, radius, column } from '@/ui';
 import { FIRST_ANG, LAST_ANG, parseAng } from './ang';
 
 // A jump-to-Ang field. Shows why an entry was refused instead of quietly clamping it.
@@ -51,7 +51,7 @@ export function AngNavigator({ ang, onGo, right }: { ang: number; onGo: (ang: nu
   const t = useTheme();
   return (
     <View style={{ paddingHorizontal: 16, paddingVertical: 6, backgroundColor: t.reader, borderBottomWidth: 1, borderBottomColor: t.line }}>
-      <View style={{ flexDirection: 'row', gap: 8, alignItems: 'flex-start', width: '100%', maxWidth: 640, alignSelf: 'center' }}>
+      <View style={{ flexDirection: 'row', gap: 8, alignItems: 'flex-start', ...column }}>
         <Pill label="" icon="chevron-back" accessibilityLabel={ang > FIRST_ANG ? `Previous Ang, ${ang - 1}` : 'Previous Ang (this is the first)'} onPress={() => ang > FIRST_ANG && onGo(ang - 1)} />
         <AngField value={ang} onGo={onGo} compact />
         <Pill label="" icon="chevron-forward" accessibilityLabel={ang < LAST_ANG ? `Next Ang, ${ang + 1}` : 'Next Ang (this is the last)'} onPress={() => ang < LAST_ANG && onGo(ang + 1)} />

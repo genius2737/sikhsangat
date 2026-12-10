@@ -3,7 +3,7 @@ import React from 'react';
 import { FlatList, Text } from 'react-native';
 import { type, useTheme } from '@/ui';
 import { EmptySaved } from '@/art';
-import { StateNote } from '@/listen/page';
+import { StateNote } from '@/page/parts';
 import { plural } from '@/library/logic';
 import { useOffline } from '@/library/offline';
 import { LibraryHeader, LibraryOff, TrackRow, useLibraryOn, useListStyle } from '@/library/components';

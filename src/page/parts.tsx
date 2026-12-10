@@ -1,11 +1,11 @@
 // Pieces the More, Settings, history and knowledge screens share (DESIGN.md): a search box, an empty state with one of
 // our drawings, and a titled group of hairline rows. Colours and type come from '@/ui' only.
 import React from 'react';
-import { Pressable, StyleProp, Text, TextInputProps, View, ViewStyle } from 'react-native';
+import { ActivityIndicator, Pressable, StyleProp, Text, TextInputProps, View, ViewStyle } from 'react-native';
 import { Icon, type IconName } from '@/art/Icon';
 import type { ArtProps } from '@/art';
 import { TextBox } from '@/keyboard/Keyboard';
-import { ArchGrid, ListGroup, MIN_TOUCH, radius, SectionTitle, type, useTheme } from '@/ui';
+import { ArchGrid, Button, ListGroup, MIN_TOUCH, radius, SectionTitle, type, typo, useTheme } from '@/ui';
 
 export function SearchField({ value, onChangeText, style, ...rest }: Omit<TextInputProps, 'style' | 'value' | 'onChangeText'> & { value: string; onChangeText: (v: string) => void; style?: StyleProp<ViewStyle> }) {
   const t = useTheme();
@@ -30,13 +30,20 @@ export function SearchField({ value, onChangeText, style, ...rest }: Omit<TextIn
   );
 }
 
-// Nothing to show: a drawing, one plain sentence, and what to do next.
-export function EmptyState({ art: Art, text, children }: { art: React.ComponentType<ArtProps>; text: string; children?: React.ReactNode }) {
+// The one part for every quiet state (job 71): nothing here, off, offline, failed or still loading. A drawing, a plain
+// heading and sentence, and when there is one the way on (a button) or `children`. A loading state shows a spinner and
+// its sentence; an error says what happened and offers the retry. Every screen uses this, none draws its own.
+export function StateNote({ art: Art, title, body, kind = 'empty', action, onAction, children, style }: {
+  art?: React.ComponentType<ArtProps>; title?: string; body?: string; kind?: 'empty' | 'loading' | 'error' | 'offline'; action?: string; onAction?: () => void;
+  children?: React.ReactNode; style?: StyleProp<ViewStyle>;
+}) {
   const t = useTheme();
   return (
-    <View style={{ alignItems: 'center', paddingVertical: 28, gap: 16 }}>
-      <View style={{ width: '100%', maxWidth: 220 }}><Art /></View>
-      <Text accessibilityLiveRegion="polite" style={[type.body, { color: t.sub, textAlign: 'center', maxWidth: 340 }]}>{text}</Text>
+    <View accessibilityLiveRegion="polite" style={[{ alignItems: 'center', paddingVertical: 24, paddingHorizontal: 8, gap: 12 }, style]}>
+      {kind === 'loading' ? <ActivityIndicator color={t.icon} accessibilityLabel={body ?? title ?? 'Loading'} /> : Art ? <View style={{ width: '100%', maxWidth: 180 }}><Art /></View> : null}
+      {title ? <Text accessibilityRole="header" style={[typo('heading', title), { color: t.ink, textAlign: 'center' }]}>{title}</Text> : null}
+      {body ? <Text style={[typo('body', body), { color: t.sub, textAlign: 'center', maxWidth: 360 }]}>{body}</Text> : null}
+      {action && onAction ? <Button title={action} tone="ghost" onPress={onAction} /> : null}
       {children}
     </View>
   );

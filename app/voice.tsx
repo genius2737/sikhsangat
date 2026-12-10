@@ -2,6 +2,8 @@ import React from 'react';
 import { Text, View } from 'react-native';
 import { Stack } from 'expo-router';
 import { Card, P, Pill, Screen, SwitchRow, type, useTheme } from '@/ui';
+import { StateNote } from '@/page/parts';
+import { EmptySaved } from '@/art';
 import { useContent } from '@/content';
 import * as V from '@/voice/scripts';
 import { LANGS, toItems } from '@/voice/logic';
@@ -15,7 +17,7 @@ export default function VoiceSettings() {
   const { on } = useContent();
   const sample = useVoice('sample', (lang) => toItems([V.SAMPLE[lang === 'hi-IN' ? 'hi' : 'en']]));
   const { prefs, setPrefs, status } = sample;
-  if (!on('voice')) return <Screen><Stack.Screen options={{ title: 'Voice Tutor' }} /><Card><P>The Voice Tutor is not switched on in this version of the app.</P></Card></Screen>;
+  if (!on('voice')) return <Screen><Stack.Screen options={{ title: 'Voice Tutor' }} /><StateNote art={EmptySaved} body="The Voice Tutor is not switched on in this version of the app." /></Screen>;
   const row = (label: string, detail: string, value: boolean, set: (v: boolean) => void) => (
     <SwitchRow label={label} detail={detail} value={value} onChange={set} labelStyle={type.bodyStrong} />
   );

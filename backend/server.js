@@ -20,7 +20,7 @@
 //              GET|POST /api/ask, POST /api/ask/feedback (Ask Sangat Saathi, feat_ask_ai and ASK_AI_KEY; see backend/ask.js)
 //              GET /api/hukamnama/today, /api/hukamnama/YYYY-MM-DD, /api/hukamnama/archive (Daily Hukamnama, feat_daily_hukamnama; see backend/dailyhukamnama.js)
 //              GET /api/news, POST|DELETE /api/news/push (News headlines, feat_news; alerts, feat_news_alerts; see backend/news.js)
-// Admin API:   POST /api/admin/login, POST /api/admin/logout-all, GET /api/admin/schema, GET /api/admin/stats,
+// Admin API:   POST /api/admin/login, POST /api/admin/logout-all, GET /api/admin/schema, GET /api/admin/stats, POST /api/admin/probe,
 //              GET /api/admin/library, PUT /api/admin/library (one switch or licence note),
 //              GET /api/admin/library/tracks (Play / Preview: every track, a page at a time), GET /api/admin/library/track/:id/lines,
 //              POST /api/admin/check-links (Check link: the HTTP result for up to 10 links; headers only, nothing kept),
@@ -36,6 +36,7 @@
 //              PUT /api/admin/:collection/order, POST|PUT|DELETE /api/admin/:collection[/:id]
 // Dashboard:   GET /admin
 const http = require('http');
+const adminProbe = require('./adminprobe');
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
@@ -132,8 +133,6 @@ function sameLines(v, gurmukhi, what) {
   return lines(v).length === n ? '' : `${what} needs ${n} line${n === 1 ? '' : 's'}, one for each Gurmukhi line`;
 }
 const checkGlossary = (v) => { const bad = lines(v).findIndex((l) => !/^[^=]+=[^=]+$/.test(l)); return bad < 0 ? '' : `Line ${bad + 1} must look like ਸ਼ਬਦ = meaning`; };
-// Keycap emoji (1️⃣) start with a digit, so only letters are refused.
-const checkEmoji = (v) => (v.length > 16 || /[A-Za-z਀-੿\s]/.test(v) ? 'Use one emoji picture, no letters' : '');
 // Learn Harmonium content rules. Tunes must be the owner's own or licensed: no notation of existing songs or shabads.
 const LESSON_CODES = ['H1', 'H2', 'H3', 'H4', 'H5', 'H6', 'H7', 'H8', 'H9', 'H10'];
 const NOTATION_HINT = "S R G M P D N natural, r g d n komal, M# tivra Ma; S' high, N, low; S:2 two beats, - hold one more beat, _ rest, S+G+P chord, | bar line. The full key is in the app (Learn Harmonium > Notation key).";
@@ -272,7 +271,6 @@ const SCHEMA = {
     { key: 'gurmukhi', label: 'Word in Gurmukhi', type: 'text', required: true, check: (v) => gurmukhiOnly(v, 'The word') },
     { key: 'roman', label: 'Roman spelling (e.g. paani)', type: 'text', required: true },
     { key: 'english', label: 'English meaning', type: 'text', required: true },
-    { key: 'emoji', label: 'Picture: one emoji (optional)', type: 'text', check: checkEmoji },
     { key: 'theme', label: 'Theme', type: 'select', options: LEARN_THEMES, required: true },
     { key: 'review', label: 'Checked by a Punjabi speaker?', type: 'select', options: REVIEW_OPTIONS, hint: REVIEW_HINT } ] },
   learn_sentences: { label: 'Learn: sentences', fields: [
@@ -1045,6 +1043,12 @@ const server = http.createServer(async (req, res) => {
       if (parts[2] === 'logout-all' && req.method === 'POST') { rotateSecret(); return send(res, 200, { ok: true }); }
       if (parts[2] === 'schema') return send(res, 200, { collections: SCHEMA, configFields: CONFIG_FIELDS, mvpOn: MVP_ON, orderable: ORDERABLE, collectionFeature: COLLECTION_FEATURE, hideable: rowHide.HIDEABLE });
       if (parts[2] === 'stats') return send(res, 200, { version: version(), counts: Object.fromEntries(Object.keys(SCHEMA).map((c) => [c, load(c).length])), library: library() ? library().count : 0, kirtanLibrary: (() => { try { return kirtanEntries({ withLibrary: true }).length; } catch { return null; } })(), accounts: accountsApi.counts().accounts, feedbackNew: feedbackApi.counts().new, config: loadConfig() });
+      // Feature check (job 71): the dashboard tests a public address through the server (backend/adminprobe.js).
+      if (parts[2] === 'probe' && req.method === 'POST') {
+        const { url: target = '' } = await body(req);
+        if (!adminProbe.valid(target)) return send(res, 400, { error: 'Only public /api/ addresses can be tested' });
+        return send(res, 200, await adminProbe.probe(PORT, target));
+      }
       if (parts[2] === 'accounts' && req.method === 'GET') return send(res, 200, accountsApi.counts());
       if (parts[2] === 'tv-codes') return tvApi.adminRoute(req, res, parts);
       if (parts[2] === 'feedback') return await feedbackApi.adminRoute(req, res, parts, url);

@@ -62,7 +62,7 @@
     globe = doc.createElement('button');
     globe.id = 'kbGlobe';
     globe.type = 'button';
-    globe.textContent = '🌐';
+    globe.textContent = 'ਅ A';
     globe.setAttribute('aria-label', 'In-app keyboard: English, Hindi and Punjabi');
     globe.setAttribute('aria-pressed', 'false');
     globe.addEventListener('mousedown', keep);
@@ -176,7 +176,7 @@
     });
     html += '<div class="kb-row">' +
       button(page === 'symbols' ? (lang === 'pa' ? 'ਕਖ' : lang === 'hi' ? 'कख' : 'abc') : '?123', 'symbols', 'fn', page === 'symbols' ? 'Letters' : 'Numbers and symbols') +
-      (three ? '' : button(`🌐 ${K.LANG_LABEL[next]}`, 'lang', 'fn', `Language, now changes to ${K.LANG_NAME[next]}`)) +
+      (three ? '' : button(`${K.LANG_LABEL[next]}`, 'lang', 'fn', `Language, now changes to ${K.LANG_NAME[next]}`)) +
       (lang !== 'en' ? button(lang === 'pa' ? 'a→ਅ' : 'a→अ', 'phonetic', 'fn', phonetic ? 'Phonetic typing is on: type in English letters' : 'Phonetic typing is off', phonetic) : '') +
       button(' ', 'space', '', 'Space').replace('class=""', 'class="" style="flex-grow:3.5"') +
       button(target.tagName.toLowerCase() === 'textarea' ? '↵' : '⏎', 'enter', 'fn', target.tagName.toLowerCase() === 'textarea' ? 'New line' : 'Enter') +

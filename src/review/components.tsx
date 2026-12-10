@@ -2,7 +2,9 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Icon } from '@/art/Icon';
-import { Card, P, Pill, type, useTheme } from '@/ui';
+import { Card, Pill, type, useTheme } from '@/ui';
+import { StateNote } from '@/page/parts';
+import { EmptySaved } from '@/art';
 import { useContent } from '@/content';
 import { isLang, LANGS, REVIEW_TEXT, type Lang } from './logic';
 
@@ -31,7 +33,7 @@ export function ReviewNote() {
 // A whole screen behind its switch: off says so; in review it shows the note first.
 export function ReviewGate({ flag, name, children }: { flag: string; name: string; children: React.ReactNode }) {
   const { shown, review } = useSection(flag);
-  if (!shown) return <P muted>{`${name} is not switched on in this version of the app.`}</P>;
+  if (!shown) return <StateNote art={EmptySaved} body={`${name} is not switched on in this version of the app.`} />;
   return <>{review ? <ReviewNote /> : null}{children}</>;
 }
 

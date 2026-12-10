@@ -6,7 +6,7 @@ import { toGurmukhi } from '@/keyboard/logic';
 import { useContent } from '@/content';
 import { Icon } from '@/art/Icon';
 import { searchFirstLettersPage, type SearchHit } from '@/api/banidb';
-import { Button, GURMUKHI_LINE, fonts, type, useIconText, useTheme, radius } from '@/ui';
+import { Button, GURMUKHI_LINE, fonts, type, useIconText, useTheme, radius, MIN_TOUCH } from '@/ui';
 import { MIN_QUERY, cleanQuery } from './ang';
 
 const DEBOUNCE_MS = 450;
@@ -73,7 +73,7 @@ export function FirstLetterSearch({ onOpen }: { onOpen: (hit: SearchHit) => void
           style={{ flex: 1, color: t.ink, fontFamily: fonts.gurmukhi, fontSize: 17, minHeight: 46, paddingVertical: 0 }}
         />
         {text ? (
-          <Pressable onPress={() => setText('')} accessibilityRole="button" accessibilityLabel="Clear search" style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}>
+          <Pressable onPress={() => setText('')} accessibilityRole="button" accessibilityLabel="Clear search" style={{ width: MIN_TOUCH, height: MIN_TOUCH, alignItems: 'center', justifyContent: 'center' }}>
             <Icon name="close-circle" size={20} color={t.sub} />
           </Pressable>
         ) : null}

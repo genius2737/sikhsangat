@@ -3,7 +3,7 @@ import { Pressable, Text, View } from 'react-native';
 import { MIN_TOUCH, Pill, radius, Screen, type, useTheme } from '@/ui';
 import { Icon } from '@/art/Icon';
 import { LearnPhatti } from '@/art';
-import { StateNote } from '@/listen/page';
+import { StateNote } from '@/page/parts';
 import { useContent } from '@/content';
 import type { Experience } from '@/learn/logic';
 import { SwitchRow } from '@/learn/screens';

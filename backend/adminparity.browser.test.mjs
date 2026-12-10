@@ -14,6 +14,7 @@ import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { openMenuOnUse } from './adminmenu.helper.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const WORK = resolve(process.env.SMOKE_DIR || join(tmpdir(), 'sangat-saathi-smoke'));
@@ -67,7 +68,7 @@ const api = async (m, p, b, t) => {
       const w = vp.width;
       const ctx = await browser.newContext({ viewport: vp });
       await ctx.route('**/*', (r) => (r.request().url().startsWith(base) ? r.continue() : r.abort('internetdisconnected')));
-      const page = await ctx.newPage();
+      const page = openMenuOnUse(await ctx.newPage());
       const errors = [];
       page.on('pageerror', (e) => errors.push('page error: ' + e.message));
       page.on('console', (m) => { if (m.type() === 'error' && !/^Failed to load resource/.test(m.text())) errors.push('console error: ' + m.text()); });

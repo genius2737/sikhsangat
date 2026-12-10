@@ -2,9 +2,9 @@
 // it. Both render nothing while the switch is off. Listen only opens the official page or player (the in-app viewer):
 // the app never downloads, stores or proxies the audio.
 import React from 'react';
-import { Linking, Pressable, ScrollView, Text, View } from 'react-native';
+import { Pressable, ScrollView, Text, View } from 'react-native';
 import { Icon } from '@/art/Icon';
-import { MIN_TOUCH, Pill, type, typo, useTheme, radius } from '@/ui';
+import { MIN_TOUCH, Pill, typo, useTheme, radius } from '@/ui';
 import { LANGS, LANG_NAMES, MAX_WPM, MY_TEXT, MIN_WPM, WPM_STEP, creditLine, tr, type Lang, type PaathItem } from './logic';
 import { useContent } from '@/content';
 import { useMyNitnem, usePaathItems, usePaathPrefs, type FollowAlong } from './hooks';

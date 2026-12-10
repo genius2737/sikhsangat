@@ -10,7 +10,7 @@
     "web": "expo start --web --port 8082",
     "typecheck": "node scripts/typecheck.cjs",
     "test": "npm --prefix backend test",
-    "test:theme": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/theme.test.mjs && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/art/glyphs.test.mjs",
+    "test:theme": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/theme.test.mjs && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/art/glyphs.test.mjs && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/test-design-rules.mjs && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/learn/rows.test.mjs && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/reader/closing.test.mjs",
     "test:simran": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/test-simran.mjs",
     "test:reader": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/test-reader.mjs",
     "test:calendar": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/calendar/logic.test.mjs && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/calendar/astro.test.mjs && node backend/calendar.test.js",

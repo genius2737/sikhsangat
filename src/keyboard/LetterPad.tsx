@@ -3,7 +3,7 @@
 import React, { useEffect, useRef } from 'react';
 import { Platform, Pressable, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { fonts, type, useTheme } from '@/ui';
+import { edge, fonts, MIN_TOUCH, radius, type, useTheme } from '@/ui';
 import { LETTER_ROWS, type Lang } from './logic';
 
 export function LetterPad({ lang = 'pa', labels, onKey, onBack, onClear }: {
@@ -27,7 +27,7 @@ export function LetterPad({ lang = 'pa', labels, onKey, onBack, onClear }: {
       accessibilityRole="button"
       accessibilityLabel={a11y}
       testID={`pad-key-${a11y}`}
-      style={({ pressed }) => ({ flex: wide ? 2 : 1, minHeight: 48, borderRadius: lang === 'en' ? 8 : 12, alignItems: 'center', justifyContent: 'center', backgroundColor: pressed ? t.sand : t.card, borderWidth: 1, borderColor: t.line })}
+      style={({ pressed }) => ({ flex: wide ? 2 : 1, minHeight: MIN_TOUCH, borderRadius: lang === 'en' ? radius.mark : radius.chip, alignItems: 'center', justifyContent: 'center', backgroundColor: pressed ? t.sand : t.card, borderWidth: 1, borderColor: t.line, borderBottomWidth: edge.width, borderBottomColor: t.edge })}
     >
       {typeof label === 'string' ? <Text style={{ fontFamily: font, fontSize: 22, color: t.ink }}>{label}</Text> : label}
     </Pressable>

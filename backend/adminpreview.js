@@ -398,7 +398,7 @@
           ${r.meaning ? `<p class="pv-lede ink">${esc(r.meaning)}</p>` : ''}${r.origin ? `<p class="pv-mute">${esc(r.origin)}</p>` : ''}
           ${r.letter || r.gurmukhi ? `<p class="pv-mute">Naam Karan letter: <span class="pv-gur sm">${esc(r.letter || s(r.gurmukhi).charAt(0))}</span></p>` : ''}${review(r)}</div>`;
       case 'learn_words':
-        return `<div class="pv-body pv-center">${r.emoji ? `<div class="pv-emoji">${esc(r.emoji)}</div>` : ''}<div class="pv-gur xl">${esc(r.gurmukhi)}</div>
+        return `<div class="pv-body pv-center"><div class="pv-gur xl">${esc(r.gurmukhi)}</div>
           <p class="pv-meta">${esc(r.roman)}</p><p class="pv-lede ink">${esc(r.english)}</p><p class="pv-mute">Theme: ${esc(r.theme)}</p>${review(r)}</div>`;
       case 'learn_sentences': {
         const words = s(r.split) ? s(r.split).split('|').map((w) => w.trim()).filter(Boolean) : s(r.gurmukhi).replace(/\s*[।?!.]+$/, '').split(/\s+/).filter(Boolean);

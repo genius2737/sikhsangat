@@ -109,7 +109,7 @@ function LearnPart({ n, speech }: { n: number; speech: { available: boolean; spe
           {themes.map((th) => <Pill key={th} label={th[0].toUpperCase() + th.slice(1)} active={th === shown} onPress={() => setTheme(th)} />)}
         </Row>
         {n === 5
-          ? d.words.filter((w) => w.theme === shown).map((w) => row(w.id, w.emoji || '·', [w.gurmukhi, `${w.roman}: ${w.english}`], w.gurmukhi))
+          ? d.words.filter((w) => w.theme === shown).map((w) => row(w.id, w.gurmukhi, [w.english, w.roman], w.gurmukhi))
           : d.sentences.filter((w) => w.theme === shown).map((w) => (
             <View key={w.id} style={{ paddingVertical: 12, borderBottomWidth: look.border, borderBottomColor: look.line }}>
               <GText size={22 * s}>{w.gurmukhi + w.end}</GText>

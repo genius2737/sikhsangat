@@ -2,7 +2,7 @@
 // letter keypad, and the small line under a box that takes all three.
 import React from 'react';
 import { Pressable, Text, View, type ColorValue } from 'react-native';
-import { fonts, MIN_TOUCH, type, useTheme, radius } from '@/ui';
+import { fonts, MIN_TOUCH, type, useTheme } from '@/ui';
 import { useContent } from '@/content';
 import { LANG_HINT, LANG_NAME, SWITCHER, SWITCH_LABEL, type Lang } from './logic';
 
@@ -23,9 +23,9 @@ export function LangSwitcher({ value, onChange }: { value: Lang; onChange: (l: L
             accessibilityLabel={LANG_NAME[l]}
             accessibilityState={{ checked: on, selected: on }}
             aria-checked={on}
-            style={{ flex: 1, minHeight: MIN_TOUCH, borderRadius: radius.chip, borderWidth: 1, borderColor: on ? t.accent : t.line, backgroundColor: on ? t.accent : t.card, alignItems: 'center', justifyContent: 'center' }}
+            style={{ flex: 1, minHeight: MIN_TOUCH, borderBottomWidth: 3, borderBottomColor: on ? t.accent : t.line, alignItems: 'center', justifyContent: 'center' }}
           >
-            <Text style={{ fontFamily: fontFor(l), fontSize: 16, lineHeight: 30, color: on ? t.onAccent : t.ink }}>{SWITCH_LABEL[l]}</Text>
+            <Text style={{ fontFamily: fontFor(l), fontSize: 16, lineHeight: 30, color: on ? t.ink : t.sub }}>{SWITCH_LABEL[l]}</Text>
           </Pressable>
         );
       })}

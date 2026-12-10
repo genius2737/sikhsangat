@@ -109,6 +109,18 @@
   .brand { padding:0 12px 14px; }
   .brand b { font-family:var(--serif); font-weight:400; font-size:21px; display:block; line-height:1.35; }
   .brand small { color:var(--mute); font-size:13px; }
+  /* The menu: seven groups that open and close, and a box that finds an item by name (job 71). */
+  .mfind { padding:4px 4px 8px; }
+  .mfind input { width:100%; }
+  .grp { border-top:1px solid var(--line); }
+  .grp > summary { list-style:none; display:flex; align-items:center; justify-content:space-between; gap:8px; min-height:44px; padding:0 12px; cursor:pointer; font-size:13px; font-weight:600; color:var(--marigold-ink); border-radius:var(--r-chip); }
+  .grp > summary::-webkit-details-marker { display:none; }
+  .grp > summary::after { content:''; width:8px; height:8px; border-right:2px solid currentColor; border-bottom:2px solid currentColor; transform:rotate(45deg); margin-bottom:3px; flex:none; }
+  .grp[open] > summary::after { transform:rotate(-135deg); margin-bottom:-3px; }
+  .grp > summary:focus-visible { outline:2px solid var(--focus); outline-offset:-2px; }
+  .grp > summary:hover { background:color-mix(in srgb, var(--marigold) 18%, transparent); }
+  .grp .gitems { display:flex; flex-direction:column; gap:1px; padding-bottom:6px; }
+  .mnone { padding:8px 12px; color:var(--mute); font-size:14px; }
   .navhead { font-size:13px; font-weight:600; color:var(--marigold-ink); padding:16px 12px 6px; margin-top:6px; border-top:1px solid var(--line); }
   nav .item { all:unset; box-sizing:border-box; display:flex; align-items:center; gap:10px; min-height:44px; padding:0 12px; border-radius:var(--r-chip); cursor:pointer; font-size:15px; line-height:1.3; width:100%; }
   nav .item:hover { background:color-mix(in srgb, var(--marigold) 18%, transparent); }
@@ -116,6 +128,8 @@
   nav .item.on { background:var(--marigold-soft); font-weight:600; }
   nav .item .lbl { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   .count { font-size:13px; font-variant-numeric:tabular-nums; color:var(--mute); }
+  /* Items with no dot line up with the ones that have one. */
+  nav .item > .lbl:first-child { margin-left:18px; }
   .dot { width:8px; height:8px; border-radius:50%; flex:none; position:relative; }
   .dot.live { background:var(--marigold-ink); }
   .dot.off { border:1.5px solid var(--mute); }
@@ -171,7 +185,9 @@
 
   /* table */
   .tablewrap { overflow-x:auto; position:relative; }
-  td input[type="checkbox"]:not([role="switch"]) { width:44px; min-width:44px; }
+  /* A tick box is a 44 x 44 target wherever it sits (Review queue picks, a label beside a box). */
+  input[type="checkbox"]:not([role="switch"]) { width:44px; min-width:44px; height:44px; min-height:44px; flex:none; }
+  label:has(> input[type="checkbox"]:not([role="switch"])) { display:inline-flex; align-items:center; gap:8px; min-height:44px; }
   td .row-acts { min-width:190px; }
   #fcTable td .hint { overflow-wrap:anywhere; }
   table { width:100%; border-collapse:collapse; font-variant-numeric:tabular-nums; }
@@ -389,7 +405,6 @@
   .pv-box { background:var(--app-sand); border-radius:var(--r-card); padding:12px 14px; margin-top:8px; }
   .pv-gur { font-family:var(--gurmukhi); font-size:24px; line-height:1.9; }
   .pv-gur.sm { font-size:17px; } .pv-gur.xl { font-size:44px; }
-  .pv-emoji { font-size:52px; line-height:1.2; }
   .pv-avatar { width:64px; height:64px; border-radius:50%; background:var(--app-navy); color:var(--app-gold); display:grid; place-items:center; margin:0 auto 8px; font-family:var(--serif); font-size:30px; }
   .pv-row { display:flex; gap:8px; align-items:center; }
   .pv-dot { width:10px; height:10px; border-radius:50%; flex:none; }
@@ -429,7 +444,7 @@
   .fc-works { margin:4px 0 0; padding-left:18px; font-size:14px; color:var(--mute); }
   .fc-sum { display:flex; gap:8px; flex-wrap:wrap; margin:0 0 14px; }
   /* Audio clean (feat_audio_clean): A and B players and Approve / Reject per file */
-  nav .item[hidden] { display:none; }
+  nav .item[hidden], nav .item.mhide { display:none; }
   .ac-pick { display:flex; gap:12px; flex-wrap:wrap; align-items:center; }
   .ac-pick label { margin:0; }
   .ac-ab { display:grid; grid-template-columns:auto minmax(200px, 1fr); gap:6px 10px; align-items:center; }
@@ -449,6 +464,9 @@
     .gsearch { padding-bottom:0; }
     .menu { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:2px; width:100%; max-height:38vh; overflow-y:auto; overscroll-behavior:contain; border-bottom:1px solid var(--line); padding-bottom:4px; }
     #navList { display:contents; }
+    .mfind { grid-column:1 / -1; }
+    .grp { grid-column:1 / -1; }
+    .grp .gitems { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); }
     .navhead { grid-column:1 / -1; margin:0; padding:8px 12px 2px; }
     .navhead:first-child { border-top:0; }
     .menu .item { gap:7px; padding:2px 8px; font-size:14px; }
@@ -777,8 +795,47 @@ async function boot() {
   // Kirtan library: one place. The sidebar item opens the whole library (every recorded track, by raga and ragi, with
   // the 10 Portals in their own section and filter); the Portals list itself opens from there (Edit the Portals).
   const kItem = $('#navList [data-k="kirtan"]'); if (kItem) kItem.replaceWith($('#navKirtanLib'));
+  groupMenu();
   await refreshStats();
   showList(Object.keys(schema.collections)[0]);
+}
+// The menu is about forty-five pages. They sit in seven groups that open and close, and a box finds one by name.
+// Items are moved, not copied, so every click handler, count and dot keeps working. A page not listed lands in "More".
+const MENU_GROUPS = [
+  ['Stories and reading', ['sakhis', 'historic_gurdwaras', 'personalities', 'sikh_terms', 'about_sikhism', 'gurus', 'names', 'events', 'announcements']],
+  ['Learning', ['learn_words', 'learn_sentences', 'learn_passages', 'harmonium_lessons', 'harmonium_exercises', 'harmonium_melodies', 'vyakhya', 'sources']],
+  ['Listening', ['navKirtanLib', 'navLibrary', 'navPothi', 'navAmritvela', 'radio', 'bani_audio', 'tv_lists', 'navTvCodes']],
+  ['Daily and news', ['navHukam', 'navNews']],
+  ['People', ['navAccounts', 'navFeedback', 'navAsk']],
+  ['Checks', ['navPreviews', 'navReviewQ', 'navCannotPlay', 'navAudioClean']],
+  ['App', ['navSettings', 'navOnboarding', 'navFeatures', 'navExport', 'navImport']],
+];
+function groupMenu() {
+  const menu = $('.menu'); if (!menu || menu.dataset.grouped) return; menu.dataset.grouped = '1';
+  const all = [...menu.querySelectorAll('.item')];
+  const find = (key) => all.find((a) => a.id === key || a.dataset.k === key);
+  const used = new Set();
+  const groups = MENU_GROUPS.map(([name, keys]) => [name, keys.map(find).filter((a) => a && !used.has(a) && used.add(a))]);
+  const rest = all.filter((a) => !used.has(a)); if (rest.length) groups.push(['More', rest]);
+  menu.innerHTML = '<div class="mfind"><input type="search" id="mq" placeholder="Find a page" aria-label="Find a page in the menu" autocomplete="off" spellcheck="false"></div>';
+  groups.forEach(([name, items], n) => {
+    const d = document.createElement('details'); d.className = 'grp'; d.open = n === 0;
+    const sm = document.createElement('summary'); sm.textContent = name; d.append(sm);
+    const box = document.createElement('div'); box.className = 'gitems'; box.append(...items); d.append(box); menu.append(d);
+  });
+  const none = document.createElement('div'); none.className = 'mnone'; none.textContent = 'No page has that name.'; none.hidden = true; menu.append(none);
+  const opened = new WeakMap();
+  $('#mq').addEventListener('input', (e) => {
+    const q = e.target.value.trim().toLowerCase(); let any = false;
+    menu.querySelectorAll('details.grp').forEach((d) => {
+      if (q && !opened.has(d)) opened.set(d, d.open); // remember how it was, to put it back when the box is cleared
+      let hit = 0;
+      d.querySelectorAll('.item').forEach((a) => { const m = !q || a.textContent.toLowerCase().includes(q); a.classList.toggle('mhide', !m); if (m) hit++; });
+      d.hidden = !!q && !hit; if (q) d.open = hit > 0; else if (opened.has(d)) { d.open = opened.get(d); opened.delete(d); }
+      any = any || hit > 0;
+    });
+    none.hidden = !q || any;
+  });
 }
 async function go(fn) {
   if (settingsDirty && !(await ask('Leave without saving?', '<p>Your changes to App settings have not been saved.</p>', 'Discard changes', true))) return;
@@ -798,7 +855,7 @@ window.addEventListener('online', syncOnline); window.addEventListener('offline'
 function mark(k) {
   $$('nav .item').forEach((a) => {
     const on = a.dataset.k === k || (k === '_settings' && a.id === 'navSettings') || (k === '_library' && a.id === 'navLibrary') || (k === '_pothi' && a.id === 'navPothi') || ((k === '_kirtanlib' || k === 'kirtan') && a.id === 'navKirtanLib') || (k === '_amritvela' && a.id === 'navAmritvela') || (k === '_previews' && a.id === 'navPreviews') || (k === '_features' && a.id === 'navFeatures') || (k === '_accounts' && a.id === 'navAccounts') || (k === '_tvcodes' && a.id === 'navTvCodes') || (k === '_feedback' && a.id === 'navFeedback') || (k === '_onboarding' && a.id === 'navOnboarding') || (k === '_ask' && a.id === 'navAsk') || (k === '_news' && a.id === 'navNews') || (k === '_audioclean' && a.id === 'navAudioClean') || (k === '_hukam' && a.id === 'navHukam') || (k === '_reviewq' && a.id === 'navReviewQ') || (k === '_cannotplay' && a.id === 'navCannotPlay');
-    a.classList.toggle('on', on); if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+    a.classList.toggle('on', on); if (on) { a.setAttribute('aria-current', 'page'); const g = a.closest('details'); if (g) g.open = true; } else a.removeAttribute('aria-current');
   });
 }
 const featureOn = (k) => { const f = schema.collectionFeature[k]; return !f || !stats || stats.config[f] !== 'off'; };
@@ -1314,7 +1371,7 @@ function affirmationExtra(app) {
     const speeds = Object.keys(app === 'tv' ? AV.TV.SPEEDS : AV.PHONE.SPEEDS);
     $('#pvTools').innerHTML = `<select id="pvMode" aria-label="Mode">${modes.map((m) => `<option value="${m}">${esc(MT[m].label)}</option>`).join('')}</select>
       <select id="pvSpeed" aria-label="Speed">${speeds.map((x) => `<option value="${x}" ${x === 'normal' ? 'selected' : ''}>${esc(x[0].toUpperCase() + x.slice(1))}</option>`).join('')}</select>
-      ${app === 'phone' ? '<label><input type="checkbox" id="pvVoice" checked style="width:auto;min-height:0"> Phone voice</label>' : ''}
+      ${app === 'phone' ? '<label><input type="checkbox" id="pvVoice" checked> Phone voice</label>' : ''}
       <label>Volume <input type="range" id="pvVol" min="0" max="1" step="0.05" value="1" aria-label="Preview volume (the app's caps still apply)"></label>
       <button type="button" class="primary" id="pvPlay" ${lines.length ? '' : 'disabled'}><span class="i i-play" aria-hidden="true"></span> Start</button><button type="button" class="stop" id="pvStop"><span class="i i-stop" aria-hidden="true"></span> Stop</button>`;
     $('#pvExtra').innerHTML = `<div class="pv-stage ${app}" aria-live="off"><span class="pv-word" id="pvWord"></span></div>
@@ -1449,7 +1506,7 @@ async function gamesScreen(row, seq) {
   const round = () => {
     const pickN = (list, n) => { const a = list.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a.slice(0, n); };
     const [ask0, ...others] = pickN(words, 3), choices = pickN([ask0, ...others], 3);
-    $('#pvBody').innerHTML = `<div class="pv-body pv-center"><div class="pv-over ink">WHICH ONE MEANS…</div>${ask0.emoji ? `<div class="pv-emoji">${esc(ask0.emoji)}</div>` : ''}<div class="pv-gur xl" lang="pa">${esc(ask0.gurmukhi)}</div>
+    $('#pvBody').innerHTML = `<div class="pv-body pv-center"><div class="pv-over ink">WHICH ONE MEANS…</div><div class="pv-gur xl" lang="pa">${esc(ask0.gurmukhi)}</div>
       <div class="pv-bubbles">${choices.map((c) => `<button type="button" class="pv-bubble" data-c="${esc(c.id)}">${esc(c.english)}</button>`).join('')}</div><p class="pv-meta" id="pvFeedback"></p>
       <button type="button" id="pvNext">Next word</button>${ask0.review === 'checked' ? '' : `<div>${'<span class="pv-badge warn">This word still needs review</span>'}</div>`}</div>`;
     $$('#pvBody [data-c]').forEach((b) => b.onclick = () => {
@@ -1518,6 +1575,12 @@ async function runCheck(f, on) {
   try {
     // The public request, exactly as a phone would make it: no dashboard sign-in is sent.
     // Admin search is a dashboard API, so its test is the one that sends the sign-in (signedIn).
+    // Same-server public addresses go through the dashboard's own server (POST /admin/probe): the answer, including an
+    // expected 401 or 404, comes back as data and nothing is logged as an error in the browser.
+    if (!a.external && !a.signedIn && !a.text && /^\/api\//.test(a.url)) {
+      const p = await api('POST', '/admin/probe', { url: a.url });
+      return AV.checkResult(f, p.status, p.json, { on });
+    }
     const r = await fetch(a.url, { signal: ctl.signal, cache: 'no-store', headers: { Accept: a.text ? 'text/plain' : 'application/json', ...(a.signedIn ? { Authorization: 'Bearer ' + token } : {}) } });
     const j = a.text ? (await r.text(), null) : await r.json().catch(() => null);
     return AV.checkResult(f, r.status, j, { on });
@@ -2722,7 +2785,7 @@ async function showHukam() {
       <p class="hint">Asks BaniDB for that day's text again. SGPC is asked too only for today (${esc(d.today)}, IST), because its page shows only the current Hukamnama, and at most once a minute. Good values already saved are kept if an attempt fails.</p>
       <label for="hkDate">Date</label><div class="accentrow"><input id="hkDate" type="date" value="${esc(d.today)}" max="${esc(d.today)}"><button type="button" class="primary" id="hkGo">Refetch</button></div></div>
     <div class="card section"><h2>Saved days (${d.days.length})</h2>
-      ${rows ? `<div class="tablewrap"><table id="hkDays"><thead><tr><th scope="col">Date</th><th scope="col">Ang</th><th scope="col">Text (BaniDB)</th><th scope="col">Hukamnama Audio (SGPC)</th><th scope="col">Katha Audio</th><th scope="col">Karaoke</th><th scope="col">Fetched</th><th scope="col"><span class="sr">Refetch</span></th></tr></thead><tbody>${rows}</tbody></table></div>` : '<p class="hint">No day saved yet. Switch the feature on and wait for 06:00 IST, or Refetch today.</p>'}
+      ${rows ? `<div class="tablewrap"><table id="hkDays"><thead><tr><th scope="col">Date</th><th scope="col">Ang</th><th scope="col">Text (BaniDB)</th><th scope="col">Hukamnama Audio (SGPC)</th><th scope="col">Katha Audio</th><th scope="col">Karaoke</th><th scope="col">Fetched</th><th scope="col"><span class="sr">Refetch</span></th></tr></thead><tbody>${rows}</tbody></table></div>` : `<div class="card">${emptyState('EmptySaved', 'No day saved yet', 'Switch the feature on and wait for 06:00 IST, or Refetch today.')}</div>`}
       <p class="hint">Karaoke: line timings made on the owner's PC (scripts/daily-hukamnama.ps1, 06:15 IST) in DATA_DIR/hukamnama/timings. Only grade A or B and deployable timings reach the app; other days use Follow along.</p></div>
     ${logRows ? `<div class="card section"><h2>Last attempts</h2><div class="tablewrap"><table><thead><tr><th scope="col">When</th><th scope="col">Day</th><th scope="col">Why</th><th scope="col">BaniDB</th><th scope="col">SGPC</th><th scope="col">Result</th></tr></thead><tbody>${logRows}</tbody></table></div></div>` : ''}`;
   const gs = $('#goSettings'); if (gs) { gs.onclick = () => showSettings(); gs.onkeydown = (e) => { if (e.key === 'Enter') go(showSettings); }; }
