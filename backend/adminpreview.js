@@ -532,6 +532,8 @@
       works: ['Search button in the top bar of the main screens', 'Typing Harmonium, Nitnem or Chandi di Vaar and pressing Enter opens it', 'Results grouped by type, each bani and Gurbani line with its source', 'History stays on the phone; remove one or clear all'] },
     { flag: 'feat_feedback', open: 'feedback', feedback: true, api: { url: '/api/feedback', count: (j) => ((j && j.categories) || []).length }, offStatus: 404,
       works: ['Send feedback in More and a small link on each main screen', 'Five categories, up to 1000 characters, optional name or contact', 'Read and sort it in the Feedback inbox here'] },
+    { flag: 'feat_onboarding', open: 'onboarding', api: { url: '/api/onboarding', count: (j) => Object.keys((j && j.edits) || {}).length }, offStatus: 404,
+      works: ['First launch: language, text size, an optional reminder, five tour cards and a word on respect, with Skip and Back on every step', 'Welcome screen: Continue as guest, Sign in with username; Google and Apple show Coming soon', 'Repeat the tour from Settings', 'A short explainer with Not now before the phone asks for notifications, location or the microphone', 'Edit every word in Welcome texts here'] },
     { flag: 'feat_sources', open: 'granths', api: { url: `${BANIDB}/banis`, external: 'BaniDB', count: arr, detail: (j) => sourcesCheck(j) },
       works: [
         'One Granths and Banis place: Sri Guru Granth Sahib Ji (G), Dasam Bani (D), Chandi di Vaar (bani 13), Banis in folders, Bhai Gurdas Ji (B), Bhai Gurdas Singh Ji (S), Bhai Nand Lal Ji (N), Amrit Keertan (A), Rehitnamas and other Panthic writings (R)',

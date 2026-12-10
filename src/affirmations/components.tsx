@@ -9,6 +9,7 @@ import {
 } from 'expo-audio';
 import { Button, Card, MIN_TOUCH, P, Pill, SwitchRow, fonts, type, useTheme, type IconName } from '@/ui';
 import { Icon } from '@/art/Icon';
+import { explainFirst } from '@/onboarding/explain';
 import { API_URL, useContent } from '@/content';
 import { useListen } from '@/listen/PlayerProvider';
 import { useTracks, searchReady } from '@/library/hooks';
@@ -165,7 +166,7 @@ export function RecordSheet({ line, onClose }: { line: { id: string; text: strin
     if (!line) return;
     setDenied(false);
     try {
-      const ok = (await getRecordingPermissionsAsync()).granted || (await requestRecordingPermissionsAsync()).granted;
+      const ok = (await getRecordingPermissionsAsync()).granted || ((await explainFirst('microphone')) && (await requestRecordingPermissionsAsync()).granted);
       if (!ok) { setDenied(true); return; }
       listen.pause();
       player.pause();

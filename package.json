@@ -100,6 +100,8 @@
     "test:radio-inapp": "node backend/listenfail.test.js && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/radio/logic.test.mjs && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/listen/logic.test.mjs",
     "test:admin-preview": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON backend/adminpreview.test.js",
     "preview:affirmations": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON backend/scripts/make-preview-affirmations.js",
+    "test:onboarding": "node backend/onboarding.test.js && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/onboarding/logic.test.mjs",
+    "test:onboarding-web": "node scripts/onboarding-web.test.mjs",
     "test:feedback": "node backend/feedback.test.js && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/feedback/logic.test.mjs",
     "test:tv": "node backend/tvsync.test.js && node backend/tvgate.test.js && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON tv/tests/logic.test.mjs && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON tv/tests/phone.test.mjs && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON tv/tests/remote.test.mjs && node tv/tests/browser.test.mjs && node tv/tests/gate.test.mjs",
     "test:tv-android": "node tv-android/tests/bridge.test.mjs",
