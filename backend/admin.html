@@ -713,10 +713,16 @@ const FEATURE_INFO = {
 const BRANDING = ['appName', 'tagline', 'accent', 'maintenance'];
 
 // ---------- plumbing ----------
+// Every page draws into the same #main. mark() counts the pages opened, and an answer a page asked for before the last
+// one was opened is dropped (never settled), so it cannot draw over, or break, the page on screen now.
+let pageSeq = 0;
+const ANY_PAGE = /^\/admin\/(schema|stats|library\/track\/)/; // the shell and the bottom player outlive a page
 async function api(method, path, body) {
+  const seq = pageSeq, left = () => method === 'GET' && seq !== pageSeq && !ANY_PAGE.test(path);
   const r = await fetch('/api' + path, { method, headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: 'Bearer ' + token } : {}) }, body: body === undefined ? undefined : JSON.stringify(body) })
-    .catch(() => { throw new Error('Could not reach the server. Check the connection and try again.'); });
-  const j = await r.json().catch(() => ({}));
+    .catch(() => { if (left()) return null; throw new Error('Could not reach the server. Check the connection and try again.'); });
+  const j = r ? await r.json().catch(() => ({})) : {};
+  if (left()) return new Promise(() => {});
   if (r.status === 401 && path !== '/admin/login') { logout(); throw new Error('Session expired. Please sign in again.'); }
   if (!r.ok) throw Object.assign(new Error(j.error || 'Request failed'), { field: j.field, errors: j.errors });
   return j;
@@ -1031,6 +1037,7 @@ function pageError(e, retry) {
 function syncOnline() { $('#offline').hidden = navigator.onLine; }
 window.addEventListener('online', syncOnline); window.addEventListener('offline', syncOnline);
 function mark(k) {
+  pageSeq++;
   $$('nav .item').forEach((a) => {
     const on = a.dataset.k === k || (k === '_settings' && a.id === 'navSettings') || (k === '_library' && a.id === 'navLibrary') || (k === '_pothi' && a.id === 'navPothi') || ((k === '_kirtanlib' || k === 'kirtan') && a.id === 'navKirtanLib') || (k === '_amritvela' && a.id === 'navAmritvela') || (k === '_previews' && a.id === 'navPreviews') || (k === '_features' && a.id === 'navFeatures') || (k === '_accounts' && a.id === 'navAccounts') || (k === '_tvcodes' && a.id === 'navTvCodes') || (k === '_feedback' && a.id === 'navFeedback') || (k === '_onboarding' && a.id === 'navOnboarding') || (k === '_ask' && a.id === 'navAsk') || (k === '_news' && a.id === 'navNews') || (k === '_audioclean' && a.id === 'navAudioClean') || (k === '_hukam' && a.id === 'navHukam') || (k === '_reviewq' && a.id === 'navReviewQ') || (k === '_cannotplay' && a.id === 'navCannotPlay') || (k === '_points' && a.id === 'navPoints');
     a.classList.toggle('on', on); if (on) { a.setAttribute('aria-current', 'page'); const g = a.closest('details'); if (g) g.open = true; } else a.removeAttribute('aria-current');
@@ -1922,7 +1929,7 @@ async function showList(k) {
     <p class="hint foot">${PLAY_KINDS[k] ? `Play (next to Preview): ${esc(AP.PLAY_HOW[PLAY_KINDS[k]])} Nothing is copied to our server. ` : ''}${orderable ? 'The app shows items in this order. Use the arrows to move them (clear search and sorting first). ' : ''}${searchOn() ? 'Press <kbd>/</kbd> to search every list; the small box filters this one.' : 'Press <kbd>/</kbd> to search.'} Changes reach the app the next time it refreshes (on open, and every few minutes).</p>`;
   $('#add').onclick = () => openForm(def, null);
   const gk = $('#goKirtanLib'); if (gk) { gk.onclick = () => go(showKirtanLib); gk.onkeydown = (e) => { if (e.key === 'Enter') go(showKirtanLib); }; }
-  const gs = $('#goSettings'); if (gs) { gs.onclick = () => showSettings(); gs.onkeydown = (e) => { if (e.key === 'Enter') showSettings(); }; }
+  const gs = $('#goSettings'); if (gs) { gs.onclick = () => go(showSettings); gs.onkeydown = (e) => { if (e.key === 'Enter') go(showSettings); }; }
   $('#q').oninput = (e) => { view.q = e.target.value; view.shown = PAGE_ROWS; renderTable(); };
   $$('[data-filter]').forEach((el) => el.onchange = () => { view.filters[el.dataset.filter] = el.value; view.shown = PAGE_ROWS; renderTable(); });
   renderTable();
@@ -1997,7 +2004,7 @@ function renderLibrary() {
       <p class="hint">The app stores only text (title, artist, album) and plays each track by streaming its https link from SikhLive.com. No audio is copied into the app, the server or git.</p>
       <p class="hint">On the server, from the <kbd>backend</kbd> folder: <kbd>node scripts/import-library.js /path/to/sikhlive-all.csv</kbd> (add <kbd>--dry-run</kbd> to check first). Switches and licence notes on this page are kept when you import again.</p>
     </div>`;
-  const gs = $('#goSettings'); if (gs) { gs.onclick = () => showSettings(); gs.onkeydown = (e) => { if (e.key === 'Enter') showSettings(); }; }
+  const gs = $('#goSettings'); if (gs) { gs.onclick = () => go(showSettings); gs.onkeydown = (e) => { if (e.key === 'Enter') go(showSettings); }; }
   const rowOf = (kind, i) => (kind === 'heading' ? L.headings : L.artists)[Number(i)];
   $$('#main input[data-kind]').forEach((el) => el.onchange = () => librarySet(el.dataset.kind, rowOf(el.dataset.kind, el.dataset.i).name, el.checked));
   $$('#main [data-reset]').forEach((el) => el.onclick = () => librarySet(el.dataset.reset, rowOf(el.dataset.reset, el.dataset.i).name, null));
@@ -2276,7 +2283,7 @@ function renderPothi() {
   $$('#main [data-pkey]').forEach((b) => b.onclick = () => { const x = ptMap.get(b.dataset.pkey.slice('library:'.length)); if (x) playRow('library', x); });
   $$('#main [data-pothipv]').forEach((b) => b.onclick = () => openPreview('library', ptMap.get(b.dataset.pothipv)));
   syncPlayButtons();
-  const gs = $('#goSettings'); if (gs) { gs.onclick = () => showSettings(); gs.onkeydown = (e) => { if (e.key === 'Enter') showSettings(); }; }
+  const gs = $('#goSettings'); if (gs) { gs.onclick = () => go(showSettings); gs.onkeydown = (e) => { if (e.key === 'Enter') go(showSettings); }; }
   const add = $('#pothiAdd'); if (add) add.onclick = () => pothiEdit(null);
   $$('#main [data-edit]').forEach((el) => el.onclick = () => pothiEdit(D.shabads.find((s) => String(s.shabadId) === el.dataset.edit)));
   $$('#main [data-pstatus]').forEach((el) => el.onclick = () => { pothiView.status = el.dataset.pstatus; pothiView.page = 0; renderPothi(); });
@@ -2969,7 +2976,7 @@ async function showHukam() {
       ${rows ? `<div class="tablewrap"><table id="hkDays"><thead><tr><th scope="col">Date</th><th scope="col">Ang</th><th scope="col">Text (BaniDB)</th><th scope="col">Hukamnama Audio (SGPC)</th><th scope="col">Katha Audio</th><th scope="col">Karaoke</th><th scope="col">Fetched</th><th scope="col"><span class="sr">Refetch</span></th></tr></thead><tbody>${rows}</tbody></table></div>` : `<div class="card">${emptyState('EmptySaved', 'No day saved yet', 'Switch the feature on and wait for 06:00 IST, or Refetch today.')}</div>`}
       <p class="hint">Karaoke: line timings made on the owner's PC (scripts/daily-hukamnama.ps1, 06:15 IST) in DATA_DIR/hukamnama/timings. Only grade A or B and deployable timings reach the app; other days use Follow along.</p></div>
     ${logRows ? `<div class="card section"><h2>Last attempts</h2><div class="tablewrap"><table><thead><tr><th scope="col">When</th><th scope="col">Day</th><th scope="col">Why</th><th scope="col">BaniDB</th><th scope="col">SGPC</th><th scope="col">Result</th></tr></thead><tbody>${logRows}</tbody></table></div></div>` : ''}`;
-  const gs = $('#goSettings'); if (gs) { gs.onclick = () => showSettings(); gs.onkeydown = (e) => { if (e.key === 'Enter') go(showSettings); }; }
+  const gs = $('#goSettings'); if (gs) { gs.onclick = () => go(showSettings); gs.onkeydown = (e) => { if (e.key === 'Enter') go(showSettings); }; }
   tableSearch($('#hkDays'), 'hkDays', 'Search saved days by date or Ang');
   const refetch = async (date, btn) => {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return toast('Pick a date first.', true);
@@ -3099,7 +3106,7 @@ async function showOnboarding() {
     ${d.on ? '' : `<div class="notice"><span class="i i-information-circle" aria-hidden="true"></span><div>The welcome tour is hidden in the app because <b>${esc(flagLabel('feat_onboarding'))}</b> is off. You can still edit the words. <a id="goSettings" tabindex="0">Open App settings</a></div></div>`}
     ${groups.map((g) => `<div class="card section"><h2>${esc(g)}</h2>${d.keys.filter((k) => k.group === g).map(row).join('')}</div>`).join('')}`;
   $('#obLang').onchange = (e) => { obLang = e.target.value; showOnboarding(); };
-  const gs = $('#goSettings'); if (gs) gs.onclick = () => showSettings();
+  const gs = $('#goSettings'); if (gs) gs.onclick = () => go(showSettings);
   $('#obSave').onclick = async () => {
     const texts = {}; $$('#main input[data-key]').forEach((i) => { texts[i.dataset.key] = i.value; });
     try { await api('PUT', '/admin/onboarding', { lang: obLang, texts }); toast('Welcome texts saved. They show in the app after a refresh.'); showOnboarding(); } catch (e) { toastErr(e); }
@@ -3142,7 +3149,7 @@ async function showFeedback() {
   }
   $('#fbCat').onchange = (e) => { fbView.category = e.target.value; showFeedback(); };
   $('#fbStatus').onchange = (e) => { fbView.status = e.target.value; showFeedback(); };
-  const gs = $('#goSettings'); if (gs) { gs.onclick = () => showSettings(); gs.onkeydown = (e) => { if (e.key === 'Enter') go(showSettings); }; }
+  const gs = $('#goSettings'); if (gs) { gs.onclick = () => go(showSettings); gs.onkeydown = (e) => { if (e.key === 'Enter') go(showSettings); }; }
   $('#fbCsv').onclick = async () => {
     try {
       const r = await fetch('/api/admin/feedback/export.csv' + fbQuery(), { headers: { Authorization: 'Bearer ' + token } });
@@ -3363,7 +3370,7 @@ function showAudioClean() {
   if (!audioCleanOn()) {
     $('#main').innerHTML = `<div class="bar"><div><h1>Audio clean</h1></div></div>
       <div class="notice"><span class="i i-information-circle" aria-hidden="true"></span><div><b>${esc(flagLabel('feat_audio_clean'))}</b> is off. <a id="goSettings" tabindex="0">Open App settings</a></div></div>`;
-    const gs = $('#goSettings'); gs.onclick = () => showSettings(); gs.onkeydown = (e) => { if (e.key === 'Enter') go(showSettings); };
+    const gs = $('#goSettings'); gs.onclick = () => go(showSettings); gs.onkeydown = (e) => { if (e.key === 'Enter') go(showSettings); };
     return;
   }
   $('#main').innerHTML = `<div class="bar"><div><h1>Audio clean</h1><div class="sub">Listen to A (before) and B (after) for each cleaned copy, then Approve or Reject it.</div></div>

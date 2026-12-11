@@ -64,6 +64,7 @@ export const S = {
   // reading
   loading: 'Opening the Shabad…',
   loadError: 'Could not open this Shabad. Check your internet connection and try again.',
+  missing: 'There is no Shabad at this link. Go back and pick another.',
   fromPhone: 'Saved on this phone',
   textSize: 'Text size',
   textButton: 'Text',

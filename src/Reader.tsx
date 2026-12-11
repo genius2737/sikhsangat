@@ -58,9 +58,9 @@ const COLUMN = column;
 // `header` renders above the first verse and scrolls with the text (e.g. the Hukamnama date and Ang).
 // `footer` renders after the text. `panel` adds the screen's own controls to the reading options.
 // `baniId` (BaniDB) offers a Library recording of the bani, when there is one with word timings, lit word by word.
-export function Reader({ id, load, header, footer, panel, baniId, aids, follow: followProp, sections, text, errorOf }: {
+export function Reader({ id, load, header, footer, panel, baniId, aids, follow: followProp, sections, text, errorOf, errorExtra }: {
   id: string; load: () => Promise<Verse[]>; header?: React.ReactNode; footer?: React.ReactNode; panel?: React.ReactNode; baniId?: number;
-  aids?: ReaderAids; follow?: ReaderFollow; sections?: { label: string; index: number }[]; text?: Partial<ReaderText>; errorOf?: (e: unknown) => string;
+  aids?: ReaderAids; follow?: ReaderFollow; sections?: { label: string; index: number }[]; text?: Partial<ReaderText>; errorOf?: (e: unknown) => string; errorExtra?: React.ReactNode;
 }) {
   const L = { ...TEXT, ...text };
   const t = useTheme();
@@ -319,6 +319,7 @@ export function Reader({ id, load, header, footer, panel, baniId, aids, follow: 
       {err ? (
         <StateNote kind="error" art={EmptyOffline} body={err} action={L.retry} onAction={() => setAttempt((n) => n + 1)} style={COLUMN} />
       ) : null}
+      {err ? errorExtra : null}
       {!verses && !err ? <StateNote kind="loading" body="Loading…" /> : null}
       <ScrollView
         ref={ref}

@@ -21,7 +21,7 @@ export default function Rehat() {
   const names = useLoad(() => getMaryadas(), []);
   const list = useLoad(() => (id ? getChapters(id) : Promise.resolve(null)), [id]);
   const text = useLoad(() => (id && ch ? getChapter(id, ch) : Promise.resolve(null)), [id, ch]);
-  if (!on('sources') || !id) return <ScrollView style={{ flex: 1, backgroundColor: t.bg }} contentContainerStyle={[column, { padding: 20 }]}><StateNote art={EmptySaved} body={on('sources') ? L.problems.missing : L.notOn} /></ScrollView>;
+  if (!on('sources') || !id) return <ScrollView style={{ flex: 1, backgroundColor: t.bg }} contentContainerStyle={[column, { padding: 20 }]}><StateNote art={EmptySaved} body={on('sources') ? L.badLink : L.notOn} /></ScrollView>;
   const name = names.data?.value.find((m) => m.id === id)?.name ?? L.maryadas;
   const chName = list.data?.value.find((c) => c.id === ch)?.name;
   return (

@@ -6,9 +6,9 @@
 //   /search/:q        -> { verses: [line] }
 // where line = { verseId, verse: { unicode }, translation: { en: { bdb, ssk, ms } }, transliteration: { en, english }, pageNo }
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { getJson } from './retry';
 
 const BASE = 'https://api.banidb.com/v2';
-const TIMEOUT_MS = 10_000;
 // ang and line (pageNo, lineNo) let the reader match a verse to a recording's word timings; copies cached before they
 // were kept don't have them. In Dasam Granth banis they are the Dasam Granth page and BaniDB's running line counter, not
 // an SGGS Ang: never show them as one (sggsAng in src/library/wordsync.ts tells the two apart).
@@ -42,25 +42,8 @@ export function toVerse(raw: any, i = 0): Verse {
   return v;
 }
 
-// One fetch with a 10 s timeout and a single retry. 4xx responses are not retried.
-export async function fetchJson(url: string): Promise<any> {
-  let last: unknown;
-  for (let attempt = 0; attempt < 2; attempt++) {
-    const ctl = new AbortController();
-    const timer = setTimeout(() => ctl.abort(), TIMEOUT_MS);
-    try {
-      const r = await fetch(url, { signal: ctl.signal, headers: { Accept: 'application/json' } });
-      if (!r.ok) throw Object.assign(new Error(`BaniDB ${r.status}`), { status: r.status, final: r.status < 500 });
-      return await r.json();
-    } catch (e) {
-      last = e;
-      if ((e as { final?: boolean } | null)?.final) break;
-    } finally {
-      clearTimeout(timer);
-    }
-  }
-  throw last;
-}
+// Every BaniDB request goes through here: 10 s limit, two retries, errors never cached (src/api/retry.ts).
+export const fetchJson = (url: string): Promise<any> => getJson(url);
 
 const read = async <T>(k: string): Promise<T | null> => {
   try { const s = await AsyncStorage.getItem('banidb:' + k); return s ? JSON.parse(s) : null; } catch { return null; }

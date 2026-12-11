@@ -129,6 +129,18 @@ const api = async (m, p, b, t) => {
         await page.keyboard.press('Escape'); await wait(200);
       }
       ok(errors.length === 0, `${w}px: no console errors` + (errors.length ? ': ' + errors.join(' / ') : ''));
+
+      // A slow answer for the page you left must not draw over, or break, the page you are on now.
+      if (w >= 700) {
+        for (const [slow, from, to, heading] of [['**/api/admin/sakhis', 'nav [data-k="sakhis"]', '#navPothi', 'Kirtan Pothi'], ['**/api/admin/pothi', '#navPothi', 'nav [data-k="sakhis"]', 'Sakhis']]) {
+          await ctx.route(slow, async (r) => { await wait(1200); await r.continue(); });
+          await page.click(from); await wait(100); await page.click(to); await wait(2500);
+          const h1 = await page.textContent('#main h1').catch(() => '');
+          ok(h1.includes(heading) && !(await page.textContent('#main')).includes('This page did not load') && !(await page.getAttribute('#main', 'aria-busy')),
+            `a late answer for ${from} leaves ${heading} on screen (shows "${h1}")`);
+          await ctx.unroute(slow);
+        }
+      }
       await ctx.close();
     }
   } finally { await browser.close(); }

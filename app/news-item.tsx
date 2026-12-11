@@ -4,7 +4,7 @@ import React, { useEffect, useState } from 'react';
 import { View } from 'react-native';
 import { Stack, useLocalSearchParams } from 'expo-router';
 import { Button, Screen, useTheme } from '@/ui';
-import { EmptySearch } from '@/art';
+import { EmptyOffline, EmptySearch } from '@/art';
 import { StateNote } from '@/page/parts';
 import { API_URL, useContent } from '@/content';
 import { TEXT as T, parseNews, type Item } from '@/news/logic';
@@ -14,20 +14,26 @@ import { openLink } from '@/links/open';
 export default function NewsItem() {
   const { on } = useContent();
   const { id } = useLocalSearchParams<{ id?: string }>();
-  const [item, setItem] = useState<Item | null | 'loading'>('loading');
+  const [item, setItem] = useState<Item | null | 'loading' | 'failed'>('loading');
+  const [attempt, setAttempt] = useState(0);
   useEffect(() => {
     if (!API_URL || !on('news')) { setItem(null); return; }
     let live = true;
-    fetch(`${API_URL}/api/news`).then((r) => (r.ok ? r.json() : null)).then((j) => {
-      const n = j ? parseNews(j) : null;
-      if (live) setItem(n?.items.find((x) => x.id === id && x.own) ?? null);
-    }).catch(() => { if (live) setItem(null); });
+    const ctl = new AbortController();
+    const timer = setTimeout(() => ctl.abort(), 10000);
+    setItem('loading');
+    // 'Gone' only when the list arrived and the story is not in it; anything else is a failed load.
+    fetch(`${API_URL}/api/news`, { signal: ctl.signal }).then((r) => (r.ok ? r.json() : Promise.reject())).then((j) => {
+      const news = parseNews(j);
+      if (live) setItem(news ? news.items.find((x) => x.id === id && x.own) ?? null : 'failed');
+    }).catch(() => { if (live) setItem('failed'); }).finally(() => clearTimeout(timer));
     return () => { live = false; };
-  }, [id, on]);
+  }, [id, on, attempt]);
   return (
     <Screen>
       <Stack.Screen options={{ title: T.title }} />
       {item === 'loading' ? <StateNote kind="loading" body="Loading…" />
+        : item === 'failed' ? <StateNote kind="error" art={EmptyOffline} body={T.failed} action={T.retry} onAction={() => setAttempt((n) => n + 1)} />
         : !item ? <StateNote art={EmptySearch} body={T.ownGone} />
         : (
           <View style={{ gap: 12 }}>

@@ -38,7 +38,7 @@ export default function Read() {
     return (
       <ScrollView style={{ flex: 1, backgroundColor: t.bg }} contentContainerStyle={[column, { padding: 20 }]}>
         <Stack.Screen options={{ title: L.title }} />
-        <StateNote art={EmptySaved} body={on('sources') ? L.problems.missing : L.notOn} />
+        <StateNote art={EmptySaved} body={on('sources') ? L.badLink : L.notOn} />
       </ScrollView>
     );
   }
@@ -108,6 +108,12 @@ export default function Read() {
         sections={info.sections}
         text={extras.text}
         errorOf={extras.errorOf}
+        errorExtra={
+          <View style={[column, { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 8, paddingHorizontal: 20 }]}>
+            <Pill label={SOURCES.G.en} icon="book-outline" onPress={() => router.push('/sggs')} />
+            <Pill label={L.title} icon="albums-outline" onPress={() => router.push('/granths')} />
+          </View>
+        }
         footer={info.prev || info.next ? (
           <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 8, marginTop: 16 }}>
             <Pill label={L.prev} icon="chevron-back" disabled={!info.prev} onPress={() => go(info.prev)} />

@@ -6,7 +6,7 @@ import type { FolderId, Lang, Pace, Problem, SourceId } from './logic';
 export const REVIEW = { pa: 'needs-review', hi: 'needs-review' } as const;
 
 type Strings = {
-  title: string; intro: string; notOn: string; credit: string; creditNote: string;
+  title: string; intro: string; notOn: string; badLink: string; credit: string; creditNote: string;
   language: string; search: string; searchHelp: string; searchShort: string; searching: string; noHits: string; results: (n: number) => string;
   more: string; retry: string; all: string; keertanSearch: string; filterList: string; filterNone: string;
   sggs: string; sggsDetail: string; dasam: string; dasamDetail: string; chandi: string; chandiDetail: string; banis: string; banisDetail: (n: number) => string;
@@ -24,7 +24,7 @@ export const S: Record<Lang, Strings> = {
   en: {
     title: 'Granths and Banis',
     intro: 'Read the texts BaniDB serves, each under its own name. One search across all of them, with the source on every result.',
-    notOn: 'Granths and Banis is not switched on yet.',
+    notOn: 'Granths and Banis is not switched on yet.', badLink: 'This link does not open a text. Pick one from the list.',
     credit: 'Text courtesy of BaniDB (banidb.com).',
     creditNote: 'All texts here come from BaniDB, read live and kept on this phone only for offline reading.',
     language: 'Language',
@@ -58,7 +58,7 @@ export const S: Record<Lang, Strings> = {
     problems: {
       busy: 'BaniDB is busy right now. Please wait a minute and try again.',
       missing: 'BaniDB does not have this. Go back and pick another.',
-      offline: 'Could not reach BaniDB. Check your connection and try again.',
+      offline: 'Could not load. Check your connection and try again.',
     },
     offlineCopy: 'Saved copy on this phone', noText: 'No text returned.',
     readAlongPothi: 'Read along with kirtan in Kirtan Pothi', keertanNote: 'Amrit Keertan headings in BaniDB order. Each shabad shows its own source.',
@@ -66,7 +66,7 @@ export const S: Record<Lang, Strings> = {
   pa: {
     title: 'ਗ੍ਰੰਥ ਅਤੇ ਬਾਣੀਆਂ',
     intro: 'BaniDB ਦੀਆਂ ਲਿਖਤਾਂ, ਹਰ ਇੱਕ ਆਪਣੇ ਨਾਂ ਹੇਠ। ਸਭ ਵਿੱਚ ਇੱਕੋ ਖੋਜ, ਹਰ ਨਤੀਜੇ ਨਾਲ ਉਸ ਦਾ ਸਰੋਤ।',
-    notOn: 'ਗ੍ਰੰਥ ਅਤੇ ਬਾਣੀਆਂ ਅਜੇ ਚਾਲੂ ਨਹੀਂ ਹੈ।',
+    notOn: 'ਗ੍ਰੰਥ ਅਤੇ ਬਾਣੀਆਂ ਅਜੇ ਚਾਲੂ ਨਹੀਂ ਹੈ।', badLink: 'ਇਹ ਲਿੰਕ ਕੋਈ ਲਿਖਤ ਨਹੀਂ ਖੋਲ੍ਹਦਾ। ਸੂਚੀ ਵਿੱਚੋਂ ਕੋਈ ਚੁਣੋ।',
     credit: 'ਲਿਖਤ BaniDB (banidb.com) ਦੇ ਸਹਿਯੋਗ ਨਾਲ।',
     creditNote: 'ਇੱਥੇ ਸਾਰੀਆਂ ਲਿਖਤਾਂ BaniDB ਤੋਂ ਆਉਂਦੀਆਂ ਹਨ, ਅਤੇ ਬਿਨਾਂ ਇੰਟਰਨੈੱਟ ਪੜ੍ਹਨ ਲਈ ਸਿਰਫ਼ ਇਸ ਫ਼ੋਨ ਤੇ ਰੱਖੀਆਂ ਜਾਂਦੀਆਂ ਹਨ।',
     language: 'ਭਾਸ਼ਾ',
@@ -99,7 +99,7 @@ export const S: Record<Lang, Strings> = {
     problems: {
       busy: 'BaniDB ਇਸ ਵੇਲੇ ਰੁੱਝਿਆ ਹੈ। ਕਿਰਪਾ ਕਰਕੇ ਇੱਕ ਮਿੰਟ ਰੁਕ ਕੇ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।',
       missing: 'BaniDB ਕੋਲ ਇਹ ਨਹੀਂ ਹੈ। ਵਾਪਸ ਜਾ ਕੇ ਕੋਈ ਹੋਰ ਚੁਣੋ।',
-      offline: 'BaniDB ਤੱਕ ਨਹੀਂ ਪਹੁੰਚ ਸਕੇ। ਇੰਟਰਨੈੱਟ ਵੇਖ ਕੇ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।',
+      offline: 'ਲੋਡ ਨਹੀਂ ਹੋ ਸਕਿਆ। ਇੰਟਰਨੈੱਟ ਵੇਖ ਕੇ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।',
     },
     offlineCopy: 'ਇਸ ਫ਼ੋਨ ਤੇ ਰੱਖੀ ਕਾਪੀ', noText: 'ਕੋਈ ਲਿਖਤ ਨਹੀਂ ਆਈ।',
     readAlongPothi: 'ਕੀਰਤਨ ਪੋਥੀ ਵਿੱਚ ਕੀਰਤਨ ਨਾਲ ਪੜ੍ਹੋ', keertanNote: 'BaniDB ਦੇ ਕ੍ਰਮ ਵਿੱਚ ਅੰਮ੍ਰਿਤ ਕੀਰਤਨ ਦੇ ਸਿਰਲੇਖ। ਹਰ ਸ਼ਬਦ ਆਪਣਾ ਸਰੋਤ ਦੱਸਦਾ ਹੈ।',
@@ -107,7 +107,7 @@ export const S: Record<Lang, Strings> = {
   hi: {
     title: 'ग्रंथ और बाणियाँ',
     intro: 'BaniDB के पाठ, हर एक अपने नाम से। सब में एक ही खोज, हर नतीजे के साथ उसका स्रोत।',
-    notOn: 'ग्रंथ और बाणियाँ अभी चालू नहीं है।',
+    notOn: 'ग्रंथ और बाणियाँ अभी चालू नहीं है।', badLink: 'यह लिंक कोई पाठ नहीं खोलता। सूची में से कुछ चुनें।',
     credit: 'पाठ BaniDB (banidb.com) के सौजन्य से।',
     creditNote: 'यहाँ सभी पाठ BaniDB से आते हैं, और बिना इंटरनेट पढ़ने के लिए सिर्फ़ इसी फ़ोन पर रखे जाते हैं।',
     language: 'भाषा',
@@ -140,7 +140,7 @@ export const S: Record<Lang, Strings> = {
     problems: {
       busy: 'BaniDB अभी व्यस्त है। कृपया एक मिनट रुककर फिर कोशिश करें।',
       missing: 'BaniDB के पास यह नहीं है। वापस जाकर कुछ और चुनें।',
-      offline: 'BaniDB तक नहीं पहुँच सके। इंटरनेट देखकर फिर कोशिश करें।',
+      offline: 'लोड नहीं हो सका। इंटरनेट देखकर फिर कोशिश करें।',
     },
     offlineCopy: 'इस फ़ोन पर रखी प्रति', noText: 'कोई पाठ नहीं आया।',
     readAlongPothi: 'कीर्तन पोथी में कीर्तन के साथ पढ़ें', keertanNote: 'BaniDB के क्रम में अमृत कीर्तन के शीर्षक। हर शबद अपना स्रोत बताता है।',
