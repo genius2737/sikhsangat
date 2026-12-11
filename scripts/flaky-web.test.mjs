@@ -118,6 +118,13 @@ await check('a News story that fails to load says so and loads on Try again, not
   await see('A story of our own');
 });
 
+await check('a link with no text in it says the link is wrong, not that BaniDB lacks it', {}, async ({ page, asked, text, see }) => {
+  await page.goto(`${origin}/granths/read`);
+  await see('This link does not open a text.');
+  assert.ok(!(await text()).includes(MISSING));
+  assert.equal(asked.length, 0);
+});
+
 await browser.close();
 server.close();
 console.log(failures ? `${failures} flaky-web checks failed` : 'flaky-web: all passed');

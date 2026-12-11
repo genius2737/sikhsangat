@@ -38,7 +38,7 @@ export default function Read() {
     return (
       <ScrollView style={{ flex: 1, backgroundColor: t.bg }} contentContainerStyle={[column, { padding: 20 }]}>
         <Stack.Screen options={{ title: L.title }} />
-        <StateNote art={EmptySaved} body={on('sources') ? L.problems.missing : L.notOn} />
+        <StateNote art={EmptySaved} body={on('sources') ? L.badLink : L.notOn} />
       </ScrollView>
     );
   }

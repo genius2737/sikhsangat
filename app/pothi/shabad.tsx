@@ -49,7 +49,7 @@ function Reading({ id, listId }: { id: number; listId: string }) {
   const iconText = iconTextColor(useA11yPass(), t.icon); // the pothi's theme: night reading has its own
   const [shabad, setShabad] = useState<PothiShabad | null>(null);
   const [fromPhone, setFromPhone] = useState(false);
-  const [err, setErr] = useState(false);
+  const [err, setErr] = useState<'' | 'load' | 'missing'>('');
   const [attempt, setAttempt] = useState(0);
   const [about, setAbout] = useState(false);
   // Display choices and the Shabad's actions wait behind the bar's Text and More, so the Shabad has the page.
@@ -81,10 +81,12 @@ function Reading({ id, listId }: { id: number; listId: string }) {
 
   useEffect(() => {
     let live = true;
-    setShabad(null); setErr(false);
+    setShabad(null); setErr('');
+    // A link without a Shabad number asks nothing; 'not found' is said only for that and for BaniDB's own 404.
+    if (!(Number.isInteger(id) && id > 0)) { setErr('missing'); return; }
     loadShabad(id).then(
       (r) => { if (!live) return; setShabad(r.shabad); setFromPhone(r.fromPhone); update((s) => pushRecent(s, refOf(r.shabad))); },
-      () => { if (live) setErr(true); },
+      (e) => { if (live) setErr((e as { status?: number } | null)?.status === 404 ? 'missing' : 'load'); },
     );
     return () => { live = false; };
   }, [id, attempt]);
@@ -152,7 +154,7 @@ function Reading({ id, listId }: { id: number; listId: string }) {
       {p.night ? <StatusBar style="light" /> : null}
       {p.awake ? <Awake /> : null}
       {err ? (
-        <StateNote kind="error" art={EmptyOffline} body={S.loadError} action={S.retry} onAction={() => setAttempt((n) => n + 1)} style={COLUMN} />
+        <StateNote kind="error" art={EmptyOffline} body={err === 'missing' ? S.missing : S.loadError} action={S.retry} onAction={() => setAttempt((n) => n + 1)} style={COLUMN} />
       ) : null}
       {!shabad && !err ? <StateNote kind="loading" body={S.loading} /> : null}
       {shabad ? (
