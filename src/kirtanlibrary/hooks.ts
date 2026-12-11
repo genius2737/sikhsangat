@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { useAppLang } from '@/onboarding/store';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { API_URL, useContent } from '@/content';
 import { cleanPage, filterKey, pageUrl, type KirtanEntry, type KirtanPage, type Lang } from './logic';
@@ -74,10 +75,11 @@ export function useKirtanLibrary(f: Filters) {
   return { page, fresh, items: fresh ? items : NONE, state, loadMore, loadingMore: more, hasMore: fresh && !!page && items.length < page.total };
 }
 
-// The language of the screen, remembered on the phone. Punjabi first.
+// The language of the screen: the app language until a chip is tapped, then the tapped one, remembered on the phone.
 export function useKirtanLang(): [Lang, (l: Lang) => void] {
-  const [lang, setLang] = useState<Lang>('pa');
+  const app = useAppLang();
+  const [picked, setLang] = useState<Lang | null>(null);
   useEffect(() => { AsyncStorage.getItem(LANG_KEY).then((v) => { if (v === 'pa' || v === 'en' || v === 'hi') setLang(v); }).catch(() => {}); }, []);
   const set = useCallback((l: Lang) => { setLang(l); AsyncStorage.setItem(LANG_KEY, l).catch(() => {}); }, []);
-  return [lang, set];
+  return [picked ?? app, set];
 }

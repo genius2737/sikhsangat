@@ -46,3 +46,10 @@ for (const [name, g] of Object.entries(GLYPHS)) {
 assert.equal(glyphFor('bookmark-outline').fill, undefined, 'outline is never solid');
 assert.ok(glyphFor('bookmark').fill, 'bookmark is solid when saved');
 console.log(`ok  : ${Object.keys(GLYPHS).length} drawings are well formed`);
+
+// No two entries on More share a drawing (job 74).
+const more = [...readFileSync(join(ROOT, 'app', '(tabs)', 'more.tsx'), 'utf8').matchAll(/<ArchTile icon="([^"]+)"/g)].map((m) => m[1]);
+assert.ok(more.length > 30, 'found the More tiles');
+const drawn = more.map((n) => JSON.stringify(glyphFor(n)));
+assert.deepEqual(more.filter((_, i) => drawn.indexOf(drawn[i]) !== i), [], 'More tiles that repeat an icon');
+console.log(`ok  : ${more.length} More tiles, each with its own drawing`);

@@ -6,6 +6,7 @@ import { Button, fonts, GURMUKHI_LINE, ListGroup, ListItem, MIN_TOUCH, P, Pill, 
 import { Icon } from '@/art/Icon';
 import { useApp } from '@/store';
 import { useOnboarding } from '@/onboarding/store';
+import { LANGS, LANG_NAMES } from '@/onboarding/logic';
 import { useContent, API_URL } from '@/content';
 import { clearReaderState } from '@/readerState';
 import { clearLastAng } from '@/sggsState';
@@ -168,9 +169,13 @@ export default function Settings() {
         <ListItem label="Reset reading progress" detail="Start every bani and Ang from the beginning." onPress={() => confirmResetReading(clearProgress)} />
       </ListGroup>
       {tour.flagOn ? (
+        <>
+        <SectionTitle title="App language" />
+        <Row style={{ marginBottom: 8 }}>{LANGS.map((l) => <Pill key={l} label={LANG_NAMES[l]} active={tour.saved.lang === l} icon={tour.saved.lang === l ? 'checkmark' : undefined} onPress={() => tour.setLang(l)} />)}</Row>
         <ListGroup>
           <ListItem icon="refresh" label="Repeat the welcome tour" detail="Language, text size, reminders and a short tour of the app." onPress={tour.restart} />
         </ListGroup>
+        </>
       ) : null}
       <SectionTitle title="Appearance" />
       <ListGroup>

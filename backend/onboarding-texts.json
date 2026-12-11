@@ -1,5 +1,5 @@
 {
- "_note": "The words of the welcome tour (feat_onboarding). One file for the app and the dashboard: the app reads it as its built-in text, the dashboard's Welcome texts page edits a copy per language on the server. Punjabi and Hindi lines were written for this job and are not yet read by a native speaker.",
+ "_note": "The words of the welcome tour (feat_onboarding). One file for the app and the dashboard: the app reads it as its built-in text, the dashboard's Welcome texts page edits a copy per language on the server. Punjabi and Hindi lines were written for this job and are not yet read by a native speaker (including the full greeting of welcome_title, job 74: native check needed). The greeting is one line here; the Welcome screen breaks it after the comma.",
  "keys": [
   {
    "key": "skip",
@@ -253,7 +253,7 @@
    "respect_2": "Keep Gurbani in a clean place, and do not take it into unclean places.",
    "respect_3": "Do not share Gurbani text casually. Send it with care.",
    "respect_4": "The audio and the text here are for devotion.",
-   "welcome_title": "Waheguru Ji Ka Khalsa",
+   "welcome_title": "Waheguru Ji Ka Khalsa, Waheguru Ji Ki Fateh",
    "welcome_body": "Choose how you would like to begin. You can sign in later from More.",
    "welcome_guest": "Continue as guest",
    "welcome_google": "Sign in with Google",
@@ -299,7 +299,7 @@
    "respect_2": "ਗੁਰਬਾਣੀ ਨੂੰ ਸਾਫ਼ ਥਾਂ ਤੇ ਰੱਖੋ, ਅਪਵਿੱਤਰ ਥਾਵਾਂ ਤੇ ਨਾ ਲੈ ਜਾਓ।",
    "respect_3": "ਗੁਰਬਾਣੀ ਦਾ ਪਾਠ ਆਮ ਤੌਰ ਤੇ ਸਾਂਝਾ ਨਾ ਕਰੋ। ਸੋਚ-ਸਮਝ ਕੇ ਭੇਜੋ।",
    "respect_4": "ਇੱਥੋਂ ਦੀ ਆਡੀਓ ਅਤੇ ਪਾਠ ਭਗਤੀ ਲਈ ਹਨ।",
-   "welcome_title": "ਵਾਹਿਗੁਰੂ ਜੀ ਕਾ ਖ਼ਾਲਸਾ",
+   "welcome_title": "ਵਾਹਿਗੁਰੂ ਜੀ ਕਾ ਖ਼ਾਲਸਾ, ਵਾਹਿਗੁਰੂ ਜੀ ਕੀ ਫ਼ਤਿਹ",
    "welcome_body": "ਚੁਣੋ ਕਿ ਤੁਸੀਂ ਕਿਵੇਂ ਸ਼ੁਰੂ ਕਰਨਾ ਚਾਹੁੰਦੇ ਹੋ। ਸਾਈਨ ਇਨ ਬਾਅਦ ਵਿੱਚ ‘ਹੋਰ’ ਤੋਂ ਵੀ ਹੋ ਸਕਦਾ ਹੈ।",
    "welcome_guest": "ਮਹਿਮਾਨ ਵਜੋਂ ਜਾਰੀ ਰੱਖੋ",
    "welcome_google": "Google ਨਾਲ ਸਾਈਨ ਇਨ",
@@ -345,7 +345,7 @@
    "respect_2": "गुरबाणी को साफ़ जगह पर रखें, अपवित्र जगहों पर न ले जाएँ।",
    "respect_3": "गुरबाणी का पाठ यूँ ही साझा न करें। सोच-समझकर भेजें।",
    "respect_4": "यहाँ का ऑडियो और पाठ भक्ति के लिए हैं।",
-   "welcome_title": "वाहिगुरू जी का खालसा",
+   "welcome_title": "वाहिगुरु जी का खालसा, वाहिगुरु जी की फ़तेह",
    "welcome_body": "चुनें कि आप कैसे शुरू करना चाहेंगे। साइन इन बाद में ‘और’ से भी हो सकता है।",
    "welcome_guest": "अतिथि के रूप में जारी रखें",
    "welcome_google": "Google से साइन इन",

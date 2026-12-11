@@ -2,6 +2,7 @@
 // groundwork of part 2.7. Run: node scripts/test-design-rules.mjs (part of backend npm test). No network.
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -129,4 +130,11 @@ ok(() => {
   assert.deepEqual(bad, [], `dashboard controls under 44: ${bad.join('; ')}`);
 }, 'dashboard controls are at least 44 px');
 
+ok(() => {
+  const page = readFileSync(join(ROOT, 'public', 'index.html'), 'utf8');
+  const fonts = [...page.matchAll(/\/assets\/assets\/fonts\/(\w+)\.([0-9a-f]{32})\.ttf/g)];
+  assert.ok(fonts.length >= 4, 'the web page preloads its first fonts');
+  for (const [, name, hash] of fonts) assert.equal(createHash('md5').update(readFileSync(join(ROOT, 'assets', 'fonts', name + '.ttf'))).digest('hex'), hash, `public/index.html has an old address for ${name}`);
+  assert.ok(page.indexOf('id="splash"') > 0 && page.indexOf('id="splash"') < page.indexOf('id="root"'), 'the splash is in the page before any script');
+}, 'web splash: preloaded fonts exist at the written address');
 console.log(`\n${n} design rule tests passed`);

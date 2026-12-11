@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Platform, View } from 'react-native';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
@@ -160,11 +160,22 @@ export default function Root() {
   useEffect(() => { removeOldCache(); syncRemindersOnStart(); }, []);
   // The app is upright; only the harmonium's playing screens lock sideways while open (src/harmonium/orientation.ts).
   useEffect(() => { if (Platform.OS !== 'web') ScreenOrientation.lockAsync(ScreenOrientation.OrientationLock.PORTRAIT_UP).catch(() => {}); }, []);
+  // On the web the fonts download: after 2 seconds the app draws with the browser's own face and swaps as they arrive.
+  const [waited, setWaited] = useState(false);
   useEffect(() => {
-    if (loaded || error) SplashScreen.hideAsync().catch(() => {});
-  }, [loaded, error]);
+    if (Platform.OS !== 'web') return;
+    const h = setTimeout(() => setWaited(true), 2000);
+    return () => clearTimeout(h);
+  }, []);
+  const ready = loaded || !!error || waited;
+  useEffect(() => {
+    if (!ready) return;
+    SplashScreen.hideAsync().catch(() => {});
+    // The web page's own splash (public/index.html).
+    if (Platform.OS === 'web') document.getElementById('splash')?.remove();
+  }, [ready]);
   // Keep the splash up until fonts are ready (if they fail, system fonts are used).
-  if (!loaded && !error) return null;
+  if (!ready) return null;
   return (
     <AppProvider>
       <ContentProvider>

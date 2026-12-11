@@ -7,7 +7,8 @@ import { Icon } from '@/art/Icon';
 import { MIN_TOUCH, Pill, typo, useTheme, radius } from '@/ui';
 import { LANGS, LANG_NAMES, MAX_WPM, MY_TEXT, MIN_WPM, WPM_STEP, creditLine, tr, type Lang, type PaathItem } from './logic';
 import { useContent } from '@/content';
-import { useMyNitnem, usePaathItems, usePaathPrefs, type FollowAlong } from './hooks';
+import { useMyNitnem, usePaathItems, type FollowAlong } from './hooks';
+import { useAppLang } from '@/onboarding/store';
 import { openLink } from '@/links/open';
 
 const open = (url: string) => { openLink(url); };
@@ -63,15 +64,14 @@ export function ListenRow({ item, lang }: { item: PaathItem; lang: Lang }) {
   );
 }
 
-// Above the text of a bani: Listen to each approved recording, and the label language.
+// Above the text of a bani: Listen to each approved recording, labelled in the app language like the rest of the reader.
 export function ListenPanel({ baniId }: { baniId: number }) {
   const t = useTheme();
   const { enabled, items } = usePaathItems(baniId);
-  const { lang, setLang } = usePaathPrefs();
+  const lang = useAppLang();
   if (!enabled) return null;
   return (
     <View style={{ gap: 8, marginBottom: 16 }}>
-      <LangPicker lang={lang} setLang={setLang} />
       {items.length ? items.map((x) => <ListenRow key={x.id} item={x} lang={lang} />) : <Text style={[typo('small', tr('noAudio', lang)), { color: t.sub }]}>{tr('noAudio', lang)}</Text>}
       {items.length ? <Text style={[typo('small', tr('linksOnly', lang)), { color: t.sub }]}>{tr('linksOnly', lang)}</Text> : null}
     </View>

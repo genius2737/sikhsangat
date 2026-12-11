@@ -17,6 +17,7 @@ import { useAng, useKirtanList, useSearch, type Found } from '@/pothi/hooks';
 import { update, usePothi } from '@/pothi/storage';
 import { COLUMN, Message, PothiOff, ShabadRow, Tabs } from '@/pothi/components';
 import { PA, S } from '@/pothi/strings';
+import { joinClosingMarks } from '@/reader/closing';
 
 type Mode = 'letters' | 'words' | 'ang' | 'raag';
 const open = (r: ShabadRef) => router.push({ pathname: '/pothi/shabad', params: { id: String(r.id) } });
@@ -176,7 +177,7 @@ export default function Pothi() {
                     style={({ pressed }) => ({ minHeight: MIN_TOUCH, paddingVertical: 10, paddingHorizontal: sel ? 12 : 0, gap: 12, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', opacity: pressed ? 0.7 : 1 })}>
                     <View style={{ flex: 1 }}>
                       <Text style={[type.bodyStrong, { color: t.ink }]}>{r.english}</Text>
-                      <Text style={{ fontFamily: fonts.gurmukhi, fontSize: 16, lineHeight: GURMUKHI_LINE(16), color: sel ? t.ink : t.sub }}>{r.gurmukhi}</Text>
+                      <Text style={{ fontFamily: fonts.gurmukhi, fontSize: 16, lineHeight: GURMUKHI_LINE(16), color: sel ? t.ink : t.sub }}>{joinClosingMarks(r.gurmukhi)}</Text>
                     </View>
                     <Text style={[type.small, { color: sel ? t.ink : t.sub }]}>{S.raagAngs(r.from, r.to)}</Text>
                   </Pressable>

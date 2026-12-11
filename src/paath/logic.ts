@@ -81,6 +81,18 @@ export const TEXT = {
   recordings: { pa: 'ਰਿਕਾਰਡਿੰਗਾਂ', en: 'recordings', hi: 'रिकॉर्डिंग' },
   empty: { pa: 'ਅਜੇ ਕੋਈ ਪ੍ਰਵਾਨਿਤ ਰਿਕਾਰਡਿੰਗ ਨਹੀਂ। ਹਰ ਬਾਣੀ ਵਿੱਚ ਨਾਲ ਪੜ੍ਹੋ ਮਿਲਦਾ ਹੈ।', en: 'No approved recordings yet. Follow along works in every bani.', hi: 'अभी कोई स्वीकृत रिकॉर्डिंग नहीं। हर बाणी में साथ पढ़ें उपलब्ध है।' },
   linksOnly: { pa: 'ਸਿਰਫ਼ ਲਿੰਕ: ਆਡੀਓ ਮਾਲਕ ਦੀ ਆਪਣੀ ਸਾਈਟ ਤੋਂ ਚਲਦਾ ਹੈ।', en: "Links only: the audio plays on its owner's own site.", hi: 'केवल लिंक: ऑडियो उसके मालिक की अपनी साइट से चलता है।' },
+  // NATIVE CHECK (job 74): the Punjabi and Hindi of the lines below are not yet read by a native speaker.
+  barOptions: { pa: 'ਪੜ੍ਹਨ ਦੀਆਂ ਚੋਣਾਂ', en: 'Reading options', hi: 'पढ़ने के विकल्प' },
+  vyakhya: { pa: 'ਵਿਆਖਿਆ', en: 'Vyakhya', hi: 'व्याख्या' },
+  meaningPa: { pa: 'ਪੰਜਾਬੀ', en: 'Punjabi', hi: 'पंजाबी' },
+  meaningEn: { pa: 'ਅੰਗਰੇਜ਼ੀ', en: 'English', hi: 'अंग्रेज़ी' },
+  meaningHi: { pa: 'ਹਿੰਦੀ', en: 'Hindi', hi: 'हिन्दी' },
+  rowGurmukhi: { pa: 'ਗੁਰਮੁਖੀ', en: 'Gurmukhi', hi: 'गुरमुखी' },
+  rowDevanagari: { pa: 'ਹਿੰਦੀ ਸ਼ਬਦ', en: 'Hindi words', hi: 'हिन्दी शब्द' },
+  rowRoman: { pa: 'ਰੋਮਨ', en: 'Roman', hi: 'रोमन' },
+  rowPa: { pa: 'ਪੰਜਾਬੀ ਅਰਥ', en: 'Punjabi meaning', hi: 'पंजाबी अर्थ' },
+  rowEn: { pa: 'ਅੰਗਰੇਜ਼ੀ ਅਰਥ', en: 'English meaning', hi: 'अंग्रेज़ी अर्थ' },
+  rowHi: { pa: 'ਹਿੰਦੀ ਅਰਥ', en: 'Hindi meaning', hi: 'हिन्दी अर्थ' },
 } as const;
 export type TextKey = keyof typeof TEXT;
 export const tr = (k: TextKey, lang: Lang) => TEXT[k][lang];

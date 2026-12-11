@@ -38,7 +38,7 @@ export default function Nitnem() {
       <Text style={[type.label, { color: t.sub, marginTop: 12, textAlign: 'center' }]}>{`Read today: ${doneCount} of ${NITNEM.length}`}</Text>
       {TIMES.filter((when) => filter === 'All' || filter === when).map((when) => (
         <View key={when}>
-          <SectionTitle title={when} />
+          <SectionTitle title={when} mark={WHEN_ICON[when]} />
           <ArchGrid>
             {NITNEM.filter((b) => b.when === when).map((b) => {
               const key = 'bani:' + b.id;
@@ -50,7 +50,6 @@ export default function Nitnem() {
               return (
                 <ArchTile
                   key={b.id}
-                  icon={WHEN_ICON[b.when] ?? 'sunny'}
                   gurmukhi={b.gurmukhi || undefined}
                   label={b.title}
                   accessibilityLabel={`${b.title}, ${b.when}${status ? ', ' + status : ''}`}

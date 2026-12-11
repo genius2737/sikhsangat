@@ -5,7 +5,7 @@ import { router } from 'expo-router';
 import { typo, useTheme } from '@/ui';
 import { HomeRow } from '@/home/HomeRow';
 import { useContent } from '@/content';
-import { usePaathPrefs } from '@/paath/hooks';
+import { useAppLang } from '@/onboarding/store';
 import { usePoints } from './store';
 import { WORDS } from './strings';
 
@@ -16,7 +16,7 @@ export function SevaLink() {
 
 function Row() {
   const t = useTheme();
-  const { lang } = usePaathPrefs();
+  const lang = useAppLang(); // Home speaks the app language, whatever chip was tapped on the Seva screen
   const w = WORDS[lang];
   const { overview } = usePoints();
   const lit = overview.today.paath + overview.today.mala > 0;

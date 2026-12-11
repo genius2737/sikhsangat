@@ -14,6 +14,7 @@ import { setRowPrefs, useMeaningPrefs, useRowPrefs } from './kirtanPrefs';
 import type { LineAids } from './kirtanText';
 import { NOT_VERIFIED_NOTE } from './karaokeLabel';
 import { TIER_NOTE, currentWord, estimateTime, focusLine, lineState, wordState, type SyncLine, type WordState } from './wordsync';
+import { joinClosingMarks, spaceBefore } from '@/reader/closing';
 
 // Maroon lightened so it reads on the navy card (about 5:1); a dark maroon would vanish there.
 const MAROON = '#D98A96';
@@ -37,13 +38,14 @@ export function usePlaybackTime(reported: number, playing: boolean) {
 
 // Lines wholly before or after the current time get a fixed colour and don't re-render as the time moves.
 const Line = memo(function Line({ line, state, t, cur, colors, whole }: { line: SyncLine; state: 'past' | 'next' | 'active'; t: number; cur: number; colors: Record<WordState, string>; whole: boolean }) {
+  const shown = line.words.map((w) => w.w);
   return (
     <Text style={{ fontFamily: fonts.gurmukhi, fontSize: 20, lineHeight: 34, color: state === 'past' ? colors.past : colors.next }}>
       {state === 'active'
         ? line.words.map((w, i) => (
-          <Text key={i} style={{ color: whole ? colors.current : colors[wordState(w, t, i === cur)] }}>{i ? ' ' : ''}{w.w}</Text>
+          <Text key={i} style={{ color: whole ? colors.current : colors[wordState(w, t, i === cur)] }}>{i ? spaceBefore(shown, i) : ''}{w.w}</Text>
         ))
-        : line.words.map((w) => w.w).join(' ')}
+        : joinClosingMarks(shown.join(' '))}
     </Text>
   );
 });

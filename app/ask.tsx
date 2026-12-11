@@ -8,6 +8,7 @@ import { EmptyOffline } from '@/art';
 import { StateNote } from '@/page/parts';
 import { API_URL, useContent } from '@/content';
 import { LANGS, LANG_LABEL, MAX_QUESTION, TEXT, citationTarget, detectLanguage, parseAnswer, questionError, splitAnswer, thumbsDownBody, type Answer, type Lang, type Source } from '@/ask/logic';
+import { joinClosingMarks } from '@/reader/closing';
 
 // Ask Sangat Saathi (feat_ask_ai, off by default; the server also hides it while it has no key). A question goes to
 // POST /api/ask, which finds the sources and writes the answer (backend/ask.js). Each [n] in the answer opens its
@@ -117,12 +118,12 @@ export default function Ask() {
                 <Text style={[type.label, { color: t.sub }]}>{`[${s.n}] ${s.label}${s.cited ? '' : ` · ${A.alsoFound}`}`}</Text>
                 {s.kind === 'gurbani' ? (
                   <>
-                    <Text style={{ fontFamily: fonts.gurmukhi, fontSize: 20, lineHeight: GURMUKHI_LINE(20), color: t.ink, marginTop: 4 }}>{s.gurmukhi}</Text>
+                    <Text style={{ fontFamily: fonts.gurmukhi, fontSize: 20, lineHeight: GURMUKHI_LINE(20), color: t.ink, marginTop: 4 }}>{joinClosingMarks(s.gurmukhi ?? '')}</Text>
                     {s.translit ? <Text style={[type.small, { color: t.sub }]}>{s.translit}</Text> : null}
                     {s.english ? <Text style={[type.small, { color: t.ink, marginTop: 4 }]}>{s.english}</Text> : null}
                   </>
                 ) : (
-                  <Text style={[type.heading, { color: t.ink, marginTop: 4 }]}>{s.title}{s.gurmukhi ? ` · ${s.gurmukhi}` : ''}</Text>
+                  <Text style={[type.heading, { color: t.ink, marginTop: 4 }]}>{s.title}{s.gurmukhi ? ` · ${joinClosingMarks(s.gurmukhi)}` : ''}</Text>
                 )}
                 <Text style={[type.small, { color: t.sub, marginTop: 4 }]}>{[s.ref, target ? A.opens + ' ›' : A.notLinked].filter(Boolean).join(' · ')}</Text>
               </Pressable>

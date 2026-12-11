@@ -24,7 +24,8 @@ import { ReaderAudioBar, useReaderAudio } from './library/ReaderAudio';
 import { verseWords } from './library/wordsync';
 import { useFollowAlong } from './paath/hooks';
 import { FollowBar } from './paath/components';
-import { tr } from './paath/logic';
+import { tr, type Lang } from './paath/logic';
+import { useAppLang } from './onboarding/store';
 import { joinClosingMarks, spaceBefore } from './reader/closing';
 import { pressedState } from '@/a11y';
 
@@ -68,6 +69,8 @@ export function Reader({ id, load, header, footer, panel, baniId, aids, follow: 
   const rs = useReaderState();
   const s = state.settings;
   const { on } = useContent();
+  // One interface language per screen: every label here is the app language, whatever meanings are switched on.
+  const lang = useAppLang();
   const three = scriptsViewOn(on('three_scripts'), on('karaoke_scripts')); // feat_three_scripts or feat_karaoke_scripts
   // Punjabi meaning first (feat_meanings_punjabi): the three meaning switches, shared with the karaoke views.
   const meaningsFirst = on('meanings_punjabi') && three;
@@ -356,6 +359,7 @@ export function Reader({ id, load, header, footer, panel, baniId, aids, follow: 
             larivaar={s.larivaar}
             gurmukhi={gurmukhiOn}
             meaningsFirst={on('meanings_punjabi')}
+            lang={lang}
             lit={!!along && i === hl}
             onLayoutAt={onVerseLayout}
             onCopy={onCopy}
@@ -391,7 +395,7 @@ export function Reader({ id, load, header, footer, panel, baniId, aids, follow: 
               <>
                 {/* Three scripts (feat_three_scripts): Gurmukhi can be hidden while Roman or Devanagari is on. */}
                 {three ? <Pill label="Gurmukhi" icon={gurmukhiOn ? 'checkmark' : undefined} active={gurmukhiOn} onPress={() => setSetting('gurmukhi', !gurmukhiOn)} disabled={gurmukhiOn && !canHideGurmukhi(hv, s.translit, s.hindiTranslit)} /> : null}
-                {mp ? MEANING_ORDER.map((k) => <Pill key={k} label={ROW_LABEL[k].label} accessibilityLabel={ROW_LABEL[k].a11y} icon={mp[k] ? 'checkmark' : undefined} active={mp[k]} onPress={() => setMeaningPrefs(toggleMeaningRow(mp, k))} />)
+                {mp ? MEANING_ORDER.map((k) => <Pill key={k} label={tr(ROW_LABEL[k].text, lang)} accessibilityLabel={ROW_LABEL[k].a11y} icon={mp[k] ? 'checkmark' : undefined} active={mp[k]} onPress={() => setMeaningPrefs(toggleMeaningRow(mp, k))} />)
                   : <Pill label="English" icon={s.english ? 'checkmark' : undefined} active={s.english} onPress={() => setSetting('english', !s.english)} />}
                 <Pill label="Roman" icon={s.translit ? 'checkmark' : undefined} active={s.translit} onPress={() => setSetting('translit', !s.translit)} />
                 {/* Hindi meaning and Hindi (Devanagari) transliteration, only when BaniDB returned them for this text. */}
@@ -418,7 +422,7 @@ export function Reader({ id, load, header, footer, panel, baniId, aids, follow: 
               onPress={() => (following ? setFollowing(false) : startFollow())}
               onLongPress={() => { setFollowing(false); setHl(-1); }} />
           ) : null}
-          <BarButton icon="text" label={text?.options ?? tr('barText', fa.lang)} name={L.optionsLabel} active={options} expanded={options} onPress={() => setOptions(!options)} />
+          <BarButton icon="text" label={text?.options ?? tr('barText', fa.lang)} name={text?.optionsLabel ?? tr('barOptions', lang)} active={options} expanded={options} onPress={() => setOptions(!options)} />
           <BarButton icon={saved ? 'bookmark' : 'bookmark-outline'} label={saved ? (text?.saved ?? tr('barSaved', fa.lang)) : (text?.save ?? tr('barSave', fa.lang))} active={saved} onPress={() => toggleFav(id)} />
         </View>
       </View>
@@ -430,8 +434,8 @@ export function Reader({ id, load, header, footer, panel, baniId, aids, follow: 
 // `word` indexes the verse's words as split by verseWords; the lit word gets the marigold fill, in larivaar too.
 // `followed`: the line Follow along (Paath audio) has reached, marked with a marigold bar and a light fill.
 // `lit` is the Granths Follow along highlight (a whole line, at reading pace); `onTap` moves it to this line.
-const VerseRow = memo(function VerseRow({ v, i, word, followed, fontSize, english, translit, punjabi, hindi, hindiTranslit, larivaar, lit: lineLit, onLayoutAt, onCopy, onTap, gurmukhi = true, meaningsFirst }: {
-  v: Verse; i: number; word: number; followed?: boolean; fontSize: number; english: boolean; translit: boolean; punjabi?: boolean; hindi?: boolean; hindiTranslit?: boolean; larivaar: boolean; lit?: boolean; gurmukhi?: boolean; meaningsFirst?: boolean;
+const VerseRow = memo(function VerseRow({ v, i, word, followed, fontSize, english, translit, punjabi, hindi, hindiTranslit, larivaar, lit: lineLit, onLayoutAt, onCopy, onTap, gurmukhi = true, meaningsFirst, lang }: {
+  v: Verse; i: number; word: number; followed?: boolean; fontSize: number; english: boolean; translit: boolean; punjabi?: boolean; hindi?: boolean; hindiTranslit?: boolean; larivaar: boolean; lit?: boolean; gurmukhi?: boolean; meaningsFirst?: boolean; lang: Lang;
   onLayoutAt: (i: number, e: LayoutChangeEvent) => void; onCopy: (v: Verse) => void; onTap?: (i: number) => void;
 }) {
   const t = useTheme();
@@ -441,11 +445,24 @@ const VerseRow = memo(function VerseRow({ v, i, word, followed, fontSize, englis
   // Only when the displayed words line up one to one with the matched words; otherwise nothing is lit.
   const lit = word >= 0 && word < shown.length && shown.length === verseWords(v.gurmukhi).length ? word : -1;
   const soft = followed || lineLit ? t.ink : t.sub;
-  const roman = translit && v.translit ? <Text style={{ color: soft, fontFamily: fonts.medium, fontSize: sub, lineHeight: Math.round(sub * 1.5), marginTop: 6 }}>{v.translit}</Text> : null;
-  const devanagari = hindiTranslit && v.hindiTranslit ? <Text style={{ color: soft, fontFamily: fonts.medium, fontSize: sub, lineHeight: Math.round(sub * 1.6), marginTop: 6 }}>{v.hindiTranslit}</Text> : null;
-  const pa = punjabi && v.punjabi ? <Text style={{ color: soft, fontFamily: fonts.gurmukhi, fontSize: sub, lineHeight: GURMUKHI_LINE(sub), marginTop: 6 }}>{v.punjabi}</Text> : null;
-  const en = english && v.english ? <Text style={{ color: soft, fontFamily: fonts.body, fontSize: sub, lineHeight: Math.round(sub * 1.55), marginTop: 6 }}>{v.english}</Text> : null;
-  const hi = hindi && v.hindi ? <Text style={{ color: soft, fontFamily: fonts.body, fontSize: sub, lineHeight: Math.round(sub * 1.6), marginTop: 6 }}>{v.hindi}</Text> : null;
+  // Latin lines at least 1.6, Gurmukhi and Devanagari at least 1.9.
+  const script = (on: boolean | undefined, words: string | undefined, line: number) => (on && words
+    ? <Text style={{ color: soft, fontFamily: fonts.medium, fontSize: sub, lineHeight: line, marginTop: 8 }}>{words}</Text> : null);
+  const roman = script(translit, v.translit, Math.ceil(sub * 1.6));
+  const devanagari = script(hindiTranslit, v.hindiTranslit, GURMUKHI_LINE(sub));
+  // Each meaning under a quiet label naming its language. The first one chosen reads at full strength, the others softer.
+  const meanings = [
+    { key: 'meaningPa' as const, on: !!punjabi, words: v.punjabi && joinClosingMarks(v.punjabi), font: fonts.gurmukhi, line: GURMUKHI_LINE(sub) },
+    { key: 'meaningEn' as const, on: english, words: v.english, font: fonts.body, line: Math.ceil(sub * 1.65) },
+    { key: 'meaningHi' as const, on: !!hindi, words: v.hindi, font: fonts.body, line: GURMUKHI_LINE(sub) },
+  ];
+  if (meaningsFirst) meanings.splice(1, 0, ...meanings.splice(2, 1)); // Punjabi, Hindi, English
+  const meant = meanings.filter((m) => m.on && m.words).map((m, k) => (
+    <View key={m.key} style={{ marginTop: 14 }}>
+      <Text style={[typo('small', tr(m.key, lang)), { color: t.sub }]}>{tr(m.key, lang)}</Text>
+      <Text style={{ color: k === 0 || soft === t.ink ? t.ink : t.sub, fontFamily: m.font, fontSize: sub, lineHeight: m.line }}>{m.words}</Text>
+    </View>
+  ));
   return (
     <Pressable
       style={[{ marginBottom: 28 }, (followed || lineLit) && { marginHorizontal: -12, paddingHorizontal: 11, paddingVertical: 5, borderWidth: 1, borderColor: t.gold, borderRadius: radius.chip, backgroundColor: t.sand }]}
@@ -466,7 +483,7 @@ const VerseRow = memo(function VerseRow({ v, i, word, followed, fontSize, englis
             </React.Fragment>
           ))}
       </Text> : null}
-      {meaningsFirst ? <>{pa}{hi}{en}{roman}{devanagari}</> : <>{roman}{devanagari}{pa}{en}{hi}</>}
+      {meaningsFirst ? <>{meant}{roman}{devanagari}</> : <>{roman}{devanagari}{meant}</>}
     </Pressable>
   );
 });

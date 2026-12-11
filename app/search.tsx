@@ -18,6 +18,7 @@ import {
   GROUP, LANGS, S, SOURCES, SOURCE_LABEL, arrange, baniItems, isSource, openedOf, searchIndex, t as tr, titleOf,
   type Group, type Hit, type Item, type Lang, type Opened, type SourceFilter,
 } from '@/search/logic';
+import { joinClosingMarks } from '@/reader/closing';
 
 const LANG_NAME: Record<Lang, string> = { en: 'English', pa: 'ਪੰਜਾਬੀ', hi: 'हिंदी' };
 const FIRST = 5;
@@ -226,7 +227,7 @@ function ResultRow({ it, lang, jump, onOpen }: { it: Item; lang: Lang; jump?: bo
   const body = (
     <>
       <View style={{ flex: 1 }}>
-        <Text style={[typo('label', title), { color: th.ink, fontSize: 16 }]} numberOfLines={2}>{title}</Text>
+        <Text style={[typo('label', title), { color: th.ink, fontSize: 16 }]} numberOfLines={2}>{joinClosingMarks(title)}</Text>
         {gurmukhi ? <GText size={17} muted>{gurmukhi}</GText> : null}
         {src ? <Text style={[typo('small', src), { color: th.icon }]}>{src}</Text> : null}
         {detail ? <Text style={[typo('small', detail), { color: th.sub }]} numberOfLines={2}>{detail}</Text> : null}

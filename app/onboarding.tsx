@@ -11,6 +11,7 @@ import { DEFAULT_REMINDERS, useReminders } from '@/notifications';
 import { MAX_FONT, MIN_FONT, FONT_STEP, clampFont } from '@/settings';
 import { useOnboarding } from '@/onboarding/store';
 import { LANGS, LANG_NAMES, STEPS, meaningSettings, nextStep, prevStep, stepFont, stepIndex, type Step } from '@/onboarding/logic';
+import { joinClosingMarks } from '@/reader/closing';
 
 // A line of Gurbani as BaniDB gives it, shown only so the size can be judged.
 const SAMPLE = 'ਸੋਚੈ ਸੋਚਿ ਨ ਹੋਵਈ ਜੇ ਸੋਚੀ ਲਖ ਵਾਰ ॥';
@@ -50,7 +51,7 @@ function Size() {
   return (
     <View style={{ gap: 14 }}>
       <View style={{ borderRadius: radius.card, backgroundColor: th.reader, borderWidth: 1, borderColor: th.line, padding: 16 }}>
-        <Text accessibilityLanguage="pa" style={{ fontFamily: type.gurmukhi.fontFamily, fontSize: f, lineHeight: GURMUKHI_LINE(f), color: th.ink }}>{SAMPLE}</Text>
+        <Text accessibilityLanguage="pa" style={{ fontFamily: type.gurmukhi.fontFamily, fontSize: f, lineHeight: GURMUKHI_LINE(f), color: th.ink }}>{joinClosingMarks(SAMPLE)}</Text>
       </View>
       <Row>
         <Button title={t('size_smaller')} tone="ghost" icon="remove" disabled={f <= MIN_FONT} onPress={() => setSetting('fontSize', stepFont(f, -1, MIN_FONT, MAX_FONT, FONT_STEP))} />

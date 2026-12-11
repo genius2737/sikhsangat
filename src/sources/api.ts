@@ -39,11 +39,12 @@ export type SourcesState = {
   lang: Lang;
   aids: Record<Aid, boolean>;
   pace: Pace;
+  picked: boolean; // a language chip was tapped; until then the screens follow the app language
   saved: string[]; // copy keys, most recently read first
   last: Record<string, { label: string; at: number }>; // per source / folder: the last text opened there
 };
 const DEFAULT: SourcesState = {
-  lang: 'en', aids: { punjabi: false, english: true, hindi: false, hindiTranslit: false, translit: false }, pace: 60, saved: [], last: {},
+  lang: 'en', aids: { punjabi: false, english: true, hindi: false, hindiTranslit: false, translit: false }, pace: 60, picked: false, saved: [], last: {},
 };
 let state: SourcesState = DEFAULT;
 let loading: Promise<void> | null = null;
@@ -69,6 +70,7 @@ function clean(raw: any): SourcesState {
     lang: (LANGS as string[]).includes(r.lang) ? r.lang : DEFAULT.lang,
     aids,
     pace: (PACES as readonly number[]).includes(r.pace) ? r.pace : DEFAULT.pace,
+    picked: r.picked === true,
     saved: Array.isArray(r.saved) ? r.saved.filter((k: unknown) => typeof k === 'string').slice(0, 200) : [],
     last,
   };
@@ -94,7 +96,7 @@ export function useSources() {
   const s = useSyncExternalStore((l) => { listeners.add(l); return () => listeners.delete(l); }, () => state, () => state);
   return { state: s, ready: loaded };
 }
-export const setLang = (lang: Lang) => update((s) => ({ ...s, lang }));
+export const setLang = (lang: Lang) => update((s) => ({ ...s, lang, picked: true }));
 export const toggleAid = (k: Aid) => update((s) => ({ ...s, aids: { ...s.aids, [k]: !s.aids[k] } }));
 export const setPace = (pace: Pace) => update((s) => ({ ...s, pace }));
 export const setLast = (where: string, label: string) => update((s) => ({ ...s, last: { ...s.last, [where]: { label, at: Date.now() } } }));

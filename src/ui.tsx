@@ -14,6 +14,7 @@ import { pressedState } from '@/a11y';
 // ---------- Tokens ----------
 // Every value lives in ./theme (DESIGN.md); re-exported here so screens keep importing from '@/ui'.
 import { accentPalette, column, dark, edge, fonts, GURMUKHI_LINE, light, MIN_TOUCH, Palette, radius, raised, tileArch, type, TypeVariant } from './theme';
+import { joinClosingMarks } from './reader/closing';
 export * from './theme';
 
 const themes = new Map<string, Palette>();
@@ -130,15 +131,18 @@ export function GText({ children, size = 20, bold, muted, style }: { children: R
   const a11y = useA11yPass();
   return (
     <Text {...(gurmukhiLang(a11y) as object)} style={[{ fontFamily: bold ? fonts.gurmukhiBold : fonts.gurmukhi, fontSize: size, lineHeight: GURMUKHI_LINE(size), color: muted ? c.sub : c.ink }, style]}>
-      {children}
+      {typeof children === 'string' ? joinClosingMarks(children) : children}
     </Text>
   );
 }
 
-export function SectionTitle({ title, action, onAction }: { title: string; action?: string; onAction?: () => void }) {
+// `mark` is one small drawing by a heading, for a group whose tiles carry no icon of their own.
+export function SectionTitle({ title, action, onAction, mark }: { title: string; action?: string; onAction?: () => void; mark?: IconName }) {
   const t = useTheme();
+  const a11y = useA11yPass();
   return (
     <View style={styles.section}>
+      {mark ? <View {...decorative(a11y)} style={{ marginRight: 8 }}><Icon name={mark} size={20} color={t.icon} /></View> : null}
       <Text accessibilityRole="header" style={[typo('heading', title), { color: t.ink, flex: 1 }]}>{title}</Text>
       {action && onAction ? (
         <Pressable onPress={onAction} accessibilityRole="button" hitSlop={8} style={styles.sectionAction}>
@@ -209,7 +213,7 @@ export function ArchGrid({ children }: { children: React.ReactNode }) {
 // `gurmukhi` puts a Gurmukhi title (a bani's name) under the seat, with `label` as the plain-language line below it.
 // `scale` follows a learner's text size (Learn).
 export function ArchTile({ icon, label, gurmukhi, detail, href, onPress, footer, accessibilityLabel, scale = 1 }: {
-  icon: IconName; label: string; gurmukhi?: string; detail?: string; href?: Href; onPress?: () => void; footer?: React.ReactNode; accessibilityLabel?: string; scale?: number;
+  icon?: IconName; label: string; gurmukhi?: string; detail?: string; href?: Href; onPress?: () => void; footer?: React.ReactNode; accessibilityLabel?: string; scale?: number;
 }) {
   const t = useTheme();
   const { cols, arch } = useContext(ArchContext);
@@ -223,11 +227,11 @@ export function ArchTile({ icon, label, gurmukhi, detail, href, onPress, footer,
         style={({ pressed }) => [styles.tile, {
           borderTopLeftRadius: arch, borderTopRightRadius: arch, borderBottomLeftRadius: radius.tileBase, borderBottomRightRadius: radius.tileBase,
           borderColor: t.line, borderBottomColor: t.edge, backgroundColor: pressed ? t.sand : t.card,
-        }]}
+        }, !icon && styles.tileWords]}
       >
-        <IconChip icon={icon} size={52} />
-        {gurmukhi ? <GText size={22 * scale} style={{ marginTop: 8, textAlign: 'center' }}>{gurmukhi}</GText> : null}
-        <Text style={[scaled(gurmukhi ? typo('small', label) : typo('label', label), scale), { color: gurmukhi ? t.sub : t.ink, marginTop: gurmukhi ? 0 : 10, textAlign: 'center' }]}>{label}</Text>
+        {icon ? <IconChip icon={icon} size={52} /> : null}
+        {gurmukhi ? <GText size={22 * scale} style={{ marginTop: icon ? 8 : 0, textAlign: 'center' }}>{gurmukhi}</GText> : null}
+        <Text style={[scaled(gurmukhi ? typo('small', label) : typo('label', label), scale), { color: gurmukhi ? t.sub : t.ink, marginTop: gurmukhi || !icon ? 0 : 10, textAlign: 'center' }]}>{label}</Text>
         {detail ? <Text style={[scaled(typo('small', detail), scale), { color: t.sub, marginTop: 2, textAlign: 'center' }]}>{detail}</Text> : null}
         {footer ? <View style={{ alignSelf: 'stretch', alignItems: 'center', marginTop: 8 }}>{footer}</View> : null}
       </Pressable>
@@ -369,6 +373,8 @@ const styles = StyleSheet.create({
   section: { flexDirection: 'row', alignItems: 'center', marginTop: 16, marginBottom: 6, minHeight: MIN_TOUCH },
   sectionAction: { flexDirection: 'row', alignItems: 'center', gap: 2, minHeight: MIN_TOUCH, paddingLeft: 12 },
   tile: { flex: 1, minHeight: 132, borderWidth: edge.line, borderBottomWidth: edge.width, alignItems: 'center', justifyContent: 'flex-start', paddingTop: 22, paddingBottom: 14, paddingHorizontal: 12 },
+  // A tile of words only: they sit in the middle, clear of the arch.
+  tileWords: { minHeight: 112, justifyContent: 'center', paddingTop: 20 },
   btn: { minHeight: 48, paddingHorizontal: 22, borderRadius: radius.control, borderWidth: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
   pill: { minHeight: MIN_TOUCH, minWidth: MIN_TOUCH, paddingHorizontal: 16, borderRadius: radius.chip, borderWidth: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 },
   group: { overflow: 'hidden', marginBottom: 16 },

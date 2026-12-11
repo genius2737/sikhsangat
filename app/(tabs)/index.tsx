@@ -154,12 +154,12 @@ export default function Home() {
         {on('sggs') ? <ArchTile icon="library" label="Guru Granth Sahib" href="/sggs" /> : null}
         {on('sakhis') ? <ArchTile icon="chatbubbles" label="Sakhis" href="/sakhis" /> : null}
         {on('gurus') ? <ArchTile icon="people" label="The Gurus" href="/gurus" /> : null}
-        {on('history') ? <ArchTile icon="library-outline" label="Sikh History" href="/history" /> : null}
+        {on('history') ? <ArchTile icon="time-outline" label="Sikh History" href="/history" /> : null}
         {on('calendar') ? <ArchTile icon="calendar" label="Calendar" href="/calendar" /> : null}
         {on('gurdwaras') ? <ArchTile icon="location" label="Gurdwaras" href="/gurdwaras" /> : null}
         {learnOn(on) ? <ArchTile icon="text" label={LEARN_TITLE} href="/learn" /> : null}
         {on('names') ? <ArchTile icon="happy" label="Baby names" href="/names" /> : null}
-        {on('harmonium') ? <ArchTile icon="musical-notes" label="Learn Harmonium" href="/harmonium" /> : null}
+        {on('harmonium') ? <ArchTile icon="vaja" label="Learn Harmonium" href="/harmonium" /> : null}
         {on('familytree') ? <ArchTile icon="git-network" label="Family tree" href="/familytree" /> : null}
       </ArchGrid>
       <FeedbackLink screen="home" />

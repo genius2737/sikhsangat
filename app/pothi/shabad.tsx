@@ -25,6 +25,7 @@ import { KirtanBar, usePlayAlong } from '@/pothi/PlayAlong';
 import { COLUMN, PothiOff, useReadingTheme } from '@/pothi/components';
 import { S } from '@/pothi/strings';
 import { pressedState } from '@/a11y';
+import { joinClosingMarks } from '@/reader/closing';
 
 const USER_SCROLL_PAUSE_MS = 5000;
 type Box = { y: number; h: number };
@@ -260,9 +261,9 @@ const LineRow = memo(function LineRow({ l, i, lit, t, size, larivaar, roman, eng
       accessibilityState={{ selected: lit }} {...pressedState(lit)}
       style={{ marginBottom: 18, paddingVertical: 5, paddingHorizontal: 11, marginHorizontal: -12, borderRadius: radius.chip, borderWidth: 1, borderColor: lit ? t.gold : 'transparent', backgroundColor: lit ? t.sand : 'transparent' }}
     >
-      <Text style={{ color: t.ink, fontFamily: fonts.gurmukhiBold, fontSize: size, lineHeight: GURMUKHI_LINE(size) }}>{larivaar ? l.larivaar : l.gurmukhi}</Text>
+      <Text style={{ color: t.ink, fontFamily: fonts.gurmukhiBold, fontSize: size, lineHeight: GURMUKHI_LINE(size) }}>{larivaar ? l.larivaar : joinClosingMarks(l.gurmukhi)}</Text>
       {roman && l.roman ? <Text style={{ color: lit ? t.ink : t.sub, fontFamily: fonts.medium, fontSize: sub, lineHeight: Math.round(sub * 1.5), marginTop: 4 }}>{l.roman}</Text> : null}
-      {punjabi && l.punjabi ? <Text style={{ color: t.ink, fontFamily: fonts.gurmukhi, fontSize: sub, lineHeight: GURMUKHI_LINE(sub), marginTop: 4 }}>{l.punjabi}</Text> : null}
+      {punjabi && l.punjabi ? <Text style={{ color: t.ink, fontFamily: fonts.gurmukhi, fontSize: sub, lineHeight: GURMUKHI_LINE(sub), marginTop: 4 }}>{joinClosingMarks(l.punjabi)}</Text> : null}
       {english && l.english ? <Text style={{ color: lit ? t.ink : t.sub, fontFamily: fonts.body, fontSize: sub, lineHeight: Math.round(sub * 1.55), marginTop: 4 }}>{l.english}</Text> : null}
     </Pressable>
   );
