@@ -35,11 +35,11 @@ await new Promise((ok) => server.listen(0, '127.0.0.1', ok));
 const origin = `http://127.0.0.1:${server.address().port}`;
 const browser = await chromium.launch();
 
-const CONTENT = { version: 1, config: { feat_sources: 'on', feat_onboarding: 'off' } };
+const CONTENT = { version: 1, config: { feat_sources: 'on', feat_news: 'on', feat_onboarding: 'off' } };
 const SHABAD = { shabadInfo: { shabadId: 3125, source: { sourceId: 'G' }, writer: { english: 'Guru Arjan Dev Ji' } }, verses: [{ verseId: 1, verse: { unicode: 'ਸਤਿ ਨਾਮੁ' } }] };
 let failures = 0;
 // bani: (url, n) => [status, body] for the n-th request, or null to drop the connection. content: ms before /api/content answers.
-async function check(name, { bani = () => [200, SHABAD], content = 0, contentFails = 0 }, fn) {
+async function check(name, { bani = () => [200, SHABAD], content = 0, contentFails = 0, api = () => null }, fn) {
   const context = await browser.newContext({ viewport: { width: 390, height: 800 }, serviceWorkers: 'block' });
   const asked = [];
   let contentAsked = 0;
@@ -57,7 +57,9 @@ async function check(name, { bani = () => [200, SHABAD], content = 0, contentFai
       await wait(content);
       return send(200, CONTENT);
     }
-    return u.startsWith(API) ? send(404, {}) : r.abort();
+    if (!u.startsWith(API)) return r.abort();
+    const a = api(u.slice(API.length));
+    return a ? send(...a) : send(404, {});
   });
   const page = await context.newPage();
   const text = () => page.evaluate(() => document.body.innerText.replace(/\s+/g, ' '));
@@ -104,6 +106,16 @@ await check('not found says so, once, and offers the other readers', { bani: () 
   assert.equal(asked.length, 1);
   await page.getByRole('button', { name: 'Sri Guru Granth Sahib Ji' }).click();
   await page.waitForURL(/\/sggs/, { timeout: 10000 });
+});
+
+let newsDown = true;
+const NEWS = { sources: [], items: [{ id: 'n1', own: true, title: 'A story of our own', text: 'Words.', sourceName: 'Sangat Saathi', published: '2026-12-01' }] };
+await check('a News story that fails to load says so and loads on Try again, not that it was removed', { api: (p) => (p.startsWith('/api/news') ? (newsDown ? [502, {}] : [200, NEWS]) : null) }, async ({ page, text, see }) => {
+  await page.goto(`${origin}/news-item?id=n1`);
+  await page.getByRole('button', { name: /Try again|Retry/ }).waitFor({ timeout: 20000 });
+  newsDown = false;
+  await page.getByRole('button', { name: /Try again|Retry/ }).click();
+  await see('A story of our own');
 });
 
 await browser.close();

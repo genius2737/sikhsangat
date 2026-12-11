@@ -191,7 +191,8 @@ export function useKirtanAids(tm: KirtanTimings | null, wanted: boolean): AidsSt
       if (raw) aidsFromShabad(raw, want, used).forEach((v, id) => aids.set(id, v));
       return !!raw;
     })).then((got) => {
-      if (got.some(Boolean)) aidsCache.set(tm.id, { aids, used });
+      // Kept for the session only when every shabad answered: a part answer is asked again on the next open.
+      if (got.every(Boolean)) aidsCache.set(tm.id, { aids, used });
       if (live) setSt({ aids, used, state: got.some(Boolean) ? 'ready' : 'offline' });
     });
     return () => { live = false; };
