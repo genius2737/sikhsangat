@@ -48,6 +48,15 @@ await test('a request that hangs is cut off by the time limit', async () => {
   await assert.rejects(getJson('u', { fetchFn: hang, wait: async () => {}, timeoutMs: 5 }), /aborted/);
 });
 
+// A long bani is several MB: once the server has answered, a slow download is not cut off at the short limit.
+await test('a slow download of a long text is allowed to finish', async () => {
+  const fetchFn = async (url, init) => ({
+    ok: true, status: 200,
+    json: () => new Promise((ok, no) => { const h = setTimeout(() => ok({ ok: 3 }), 40); init.signal.addEventListener('abort', () => { clearTimeout(h); no(new Error('aborted')); }); }),
+  });
+  assert.deepEqual(await getJson('u', { fetchFn, wait: async () => {}, timeoutMs: 5, bodyTimeoutMs: 500 }), { ok: 3 });
+});
+
 await test('only "not found" is called missing', () => {
   assert.equal(problemOf({ status: 404 }), 'missing');
   assert.equal(problemOf({ status: 429 }), 'busy');
