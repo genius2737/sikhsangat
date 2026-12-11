@@ -53,6 +53,7 @@ const DEFAULT_CONFIG: Config = {
   feat_harmonium_tutor_landscape: 'off',
   feat_share_card: 'off',
   feat_list_search: 'off', // search inside Sehaj Paath, Amrit Keertan, Karaoke and News
+  feat_search_scopes: 'off', // search everywhere or only in this section, a box in every long list (src/search/scopes.ts)
   feat_a11y_pass: 'off',
   feat_reduced_motion: 'off',
   feat_daily_hukamnama: 'off', // Today's Hukamnama with SGPC's audio link (needs the server: the record per date is made there)

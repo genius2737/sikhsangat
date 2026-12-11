@@ -18,6 +18,9 @@ import { KirtanLibraryView } from '@/kirtanlibrary/KirtanLibraryView';
 import { ALL, facet, filterKirtan, linkHost, linkPlay, linkSubtitle, linkToItem, PLAY_TEXT, phaseLabel, subtitle, type ListenItem, type ListenKind, type ListenLink } from '@/listen/logic';
 import { openLink as openOutside } from '@/links/open';
 import { ScrollRow } from '@/ScrollRow';
+import { ScopedBox, useScopeQuery, useScopesOn } from '@/search/Scoped';
+import { TEXT_OF } from '@/search/scopes';
+import { filterRows } from '@/search/logic';
 
 const SEGMENTS: { key: ListenKind; label: string; icon: 'radio-outline' | 'musical-notes-outline' }[] = [
   { key: 'radio', label: 'Radio', icon: 'radio-outline' },
@@ -54,7 +57,11 @@ export default function Listen() {
   useEffect(() => { if (saved.tab) setLocalTab(saved.tab); }, [saved.tab]);
   const choose = (k: ListenKind) => { setLocalTab(k); setTab(k); };
 
-  const [query, setQuery] = useState('');
+  const [typed, setTyped] = useState('');
+  const scopes = useScopesOn();
+  const find = useScopeQuery('listen-kirtan');
+  const query = scopes ? find.q : typed;
+  const setQuery = scopes ? find.setQuery : setTyped;
   const [theme, setTheme] = useState(ALL);
   const [artist, setArtist] = useState(ALL);
   const themes = useMemo(() => facet(kirtan, 'theme'), [kirtan]);
@@ -62,7 +69,9 @@ export default function Listen() {
   // A filter value the owner has since removed would hide everything; fall back to All.
   useEffect(() => { if (theme !== ALL && !themes.includes(theme)) setTheme(ALL); }, [themes, theme]);
   useEffect(() => { if (artist !== ALL && !artists.includes(artist)) setArtist(ALL); }, [artists, artist]);
-  const shown = useMemo(() => searchAny(on('keypads'), query, (q) => filterKirtan(kirtan, { query: q, theme, artist })), [on, kirtan, query, theme, artist]);
+  const shown = useMemo(() => (scopes && query
+    ? filterRows(filterKirtan(kirtan, { query: '', theme, artist }), query, TEXT_OF.track)
+    : searchAny(on('keypads'), query, (q) => filterKirtan(kirtan, { query: q, theme, artist }))), [scopes, on, kirtan, query, theme, artist]);
   const filtered = !!query.trim() || theme !== ALL || artist !== ALL;
 
   const row = (it: ListenItem) => {
@@ -137,13 +146,14 @@ export default function Listen() {
         radio.length ? <ListGroup>{radio.map(row)}</ListGroup> : null
       ) : kirtan.length === 0 ? null : (
         <>
-          <SearchBox value={query} onChange={setQuery} placeholder="Search by title" label="Search kirtan by title" />
+          {scopes ? <ScopedBox scope="kirtan" query={find.query} setQuery={find.setQuery} count={query ? shown.length : null} />
+            : <SearchBox value={typed} onChange={setTyped} placeholder="Search by title" label="Search kirtan by title" />}
           {facetRow('Theme', themes, theme, setTheme)}
           {facetRow('Artist', artists, artist, setArtist)}
           <Text style={[type.label, { color: t.sub, marginVertical: 8 }]}>{filtered ? `${shown.length} of ${kirtan.length}` : `${kirtan.length} recordings`}</Text>
           {shown.length ? (
             <ListGroup>{shown.map(row)}</ListGroup>
-          ) : (
+          ) : scopes && query ? null : (
             <StateNote art={EmptySearch} body="Nothing matches these filters." action="Clear filters" onAction={() => { setQuery(''); setTheme(ALL); setArtist(ALL); }} />
           )}
         </>

@@ -101,7 +101,9 @@ async function main() {
     // Fresh data: every feature switch on, as in the owner's dashboard, so each screen is reachable from Home and More.
     const src = readFileSync(join(ROOT, 'src', 'content.tsx'), 'utf8');
     const flags = [...new Set([...src.matchAll(/\b(feat_[a-z0-9_]+)\b/g)].map((m) => m[1]))];
-    writeFileSync(join(data, 'config.json'), JSON.stringify(Object.fromEntries(flags.map((f) => [f, 'on'])), null, 2));
+    // JOURNEY_OFF=feat_a,feat_b keeps those switches off (job 82: every journey with the search switch off).
+    const off = (process.env.JOURNEY_OFF || '').split(',').filter(Boolean);
+    writeFileSync(join(data, 'config.json'), JSON.stringify(Object.fromEntries(flags.map((f) => [f, off.includes(f) ? 'off' : 'on'])), null, 2));
   }
   if (process.env.JOURNEY_DATA) {
     // What the owner runs after this branch is merged (backend/calendar.js removes the first release's placeholders).
@@ -647,6 +649,68 @@ async function main() {
         await page.unroute(`${API}/api/library/bani/2/tracks`);
       }
     });
+
+    // Two search modes (feat_search_scopes, job 82), at phone and desktop width.
+    for (const [width, height] of (process.env.JOURNEY_OFF || '').includes('feat_search_scopes') ? [] : [[390, 800], [1280, 800]]) {
+      await check(`Search in two modes at ${width} px: a section's own box, its chip, everywhere with See all, words kept on back`, async () => {
+        await page.setViewportSize({ width, height });
+        const consoleErrors = [];
+        const note = (m) => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) consoleErrors.push(m.text().slice(0, 200)); };
+        page.on('console', note);
+        const shot = async (n) => { if (process.env.SHOT_DIR) await page.screenshot({ path: join(process.env.SHOT_DIR, `${n}-${width}.png`) }); };
+        const box = (name) => page.getByRole('textbox', { name }).first();
+        const stories = () => page.getByRole('button', { name: /min read$/ }).count();
+        try {
+          await go('/sakhis');
+          await box('Search in Sakhis').fill('ਲੰਗਰ');
+          await text(/^\d+ results$/).waitFor({ timeout: 5000 });
+          const n = await stories();
+          assert(n >= 1, 'Gurmukhi finds an English story');
+          await shot('sakhis-scoped');
+          await page.getByRole('button', { name: /^The |^First |Langar|Kitchen/ }).first().click();
+          await page.waitForURL(/\/sakhi\//, { timeout: 10000 });
+          await page.goBack();
+          await page.waitForTimeout(600);
+          assert((await box('Search in Sakhis').inputValue()) === 'ਲੰਗਰ', 'the words are kept on back');
+          await box('Search in Sakhis').fill('qqqqzzzz');
+          await text('No results').waitFor({ timeout: 5000 });
+          await btn('Clear search').click();
+          await box('Search in Sakhis').fill('langar');
+          await btn('Search everywhere').click();
+          await page.waitForURL(/\/search/, { timeout: 10000 });
+          await text(/^Sakhis \(\d+\)$/).waitFor({ timeout: 15000 });
+          await shot('search-all');
+          const found = Number((await text(/^Sakhis \(\d+\)$/).innerText()).match(/\d+/)[0]);
+          await btn(`See all ${found} in Sakhis`).click();
+          await page.waitForURL(/\/sakhis\?q=langar/, { timeout: 10000 });
+          // The screens below stay mounted in the stack: the newest match is the one on screen.
+          await page.getByText(new RegExp(`^${found === 1 ? '1 result' : found + ' results'}$`)).last().waitFor({ timeout: 5000 });
+          await go('/search?scope=names');
+          await page.getByRole('textbox', { name: 'Search in Baby names' }).fill('अमनदीप');
+          await text(/Amandeep/).waitFor({ timeout: 10000 });
+          await go('/kirtan-library');
+          await box('Search in Kirtan').fill('asa');
+          await text(/^[\d,]+ results$|^1 result$|^No results$/).waitFor({ timeout: 10000 });
+          await shot('kirtan-scoped');
+          await go('/calendar');
+          await box('Search in Calendar').fill('ਗੁਰਪੁਰਬ');
+          await text(/results$|^1 result$|^No results$/).waitFor({ timeout: 5000 });
+          await shot('calendar-scoped');
+          for (const [path, name] of [['/gurus', 'Search in Gurus'], ['/radio', 'Search in Radio'], ['/learn', 'Search in Learn'], ['/historic-gurdwaras', 'Search in Gurdwaras'], ['/katha', 'Search in Katha'], ['/granths/banis', 'Search in Banis']]) {
+            await go(path);
+            await box(name).waitFor({ timeout: 10000 });
+            await box(name).fill('a');
+            await page.waitForTimeout(500);
+            const wide = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+            assert(wide <= 1, `${path} scrolls sideways by ${wide}`);
+          }
+          assert(!consoleErrors.length, 'console errors: ' + consoleErrors.slice(0, 3).join(' | '));
+        } finally {
+          page.off('console', note);
+          await page.setViewportSize({ width: 360, height: 740 });
+        }
+      });
+    }
 
     await check('No uncaught page errors during the journeys', async () => {
       assert(!errors.length, errors.slice(0, 5).join(' | '));

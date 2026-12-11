@@ -8,6 +8,8 @@ import { useAlbums } from '@/library/hooks';
 import { UNKNOWN_ARTIST, UNKNOWN_ARTIST_ID, albumLabel, plural } from '@/library/logic';
 import { ragiAddress, type RagiShown } from '@/listen/ragi';
 import { LibraryHeader, LibraryOff, LoadState, frame, useLibraryOn, useListStyle } from '@/library/components';
+import { ScopedBox, useScoped } from '@/search/Scoped';
+import { TEXT_OF } from '@/search/scopes';
 
 export default function Artist() {
   const t = useTheme();
@@ -18,6 +20,7 @@ export default function Artist() {
   const title = String(artist) === UNKNOWN_ARTIST_ID ? UNKNOWN_ARTIST : albums.data.artist || String(name) || 'Artist';
   const rows = albums.data.albums;
   const total = rows.reduce((n, a) => n + a.count, 0);
+  const scoped = useScoped(`albums:${artist}`, rows, TEXT_OF.album);
   const openAll = () => router.push({ pathname: '/library/album', params: { artist: String(artist), name: title, all: '1', heading: String(heading) } });
   // Another ragi chosen on the player card: this page shows their albums.
   const navigation = useNavigation();
@@ -28,10 +31,10 @@ export default function Artist() {
       <Stack.Screen options={{ title: '' }} />
       <FlatList
         {...list}
-        data={albums.load === 'ready' ? rows : []}
+        data={albums.load === 'ready' ? scoped.shown : []}
         keyExtractor={(a, i) => `${i}:${a.name}`}
         renderItem={({ item: a, index }) => (
-          <View style={frame(t, index === 0, index === rows.length - 1)}>
+          <View style={frame(t, index === 0, index === scoped.shown.length - 1)}>
             <Pressable
               onPress={() => router.push({ pathname: '/library/album', params: { artist: String(artist), name: title, album: a.name, heading: String(heading) } })}
               accessibilityRole="button"
@@ -56,7 +59,8 @@ export default function Artist() {
                 <Text style={[type.label, { color: t.sub, marginTop: 4, marginBottom: 12 }]}>
                   {rows.length ? `${plural(rows.length, 'album')} - ${plural(total, 'track')}` : 'Nothing here right now.'}
                 </Text>
-                {rows.length > 1 ? (
+                {scoped.on && rows.length > 1 ? <ScopedBox scope="library" query={scoped.query} setQuery={scoped.setQuery} count={scoped.active ? scoped.shown.length : null} /> : null}
+                {rows.length > 1 && !scoped.active ? (
                   <View style={frame(t, true, true)}>
                     <Pressable
                       onPress={openAll}

@@ -14,6 +14,8 @@ import { FeedbackLink } from '@/feedback/FeedbackLink';
 import { LangPills, ReviewNote, useLang, useSection } from '@/review/components';
 import { FLAG, sakhiIn, sakhiLangs } from '@/review/logic';
 import { ScrollRow } from '@/ScrollRow';
+import { ScopedBox, useScoped } from '@/search/Scoped';
+import { TEXT_OF } from '@/search/scopes';
 
 export default function Sakhis() {
   const t = useTheme();
@@ -28,8 +30,12 @@ export default function Sakhis() {
   const persons = useMemo(() => people(sakhis), [sakhis]);
   // A person can disappear after an admin edit; fall back to everyone rather than an empty list.
   const active = person === ALL || persons.includes(person) ? person : ALL;
-  const shown = useMemo(() => searchAny(three, query, (q) => filterSakhis(sakhis, q, active)), [three, sakhis, query, active]);
-  const filtered = query.trim() !== '' || active !== ALL;
+  // feat_search_scopes: the section's own box, which also matches across scripts.
+  const ofPerson = useMemo(() => filterSakhis(sakhis, '', active), [sakhis, active]);
+  const scoped = useScoped('sakhis', ofPerson, TEXT_OF.sakhi);
+  const old = useMemo(() => searchAny(three, query, (q) => filterSakhis(sakhis, q, active)), [three, sakhis, query, active]);
+  const shown = scoped.on ? scoped.shown : old;
+  const filtered = (scoped.on ? scoped.active : query.trim() !== '') || active !== ALL;
   // Punjabi and Hindi, and the new stories (feat_sakhis_more): only while the server sends them.
   const more = useSection(FLAG.sakhisMore);
   const [lang, setLang] = useLang('sakhis');
@@ -46,7 +52,8 @@ export default function Sakhis() {
       <View style={{ paddingHorizontal: 20 }}>
         <Text accessibilityRole="header" style={[type.display, { color: t.ink }]}>Sakhis</Text>
         <Text style={[type.body, { color: t.sub }]}>{`${sakhis.length} stories from Sikh history, told simply.`}</Text>
-        <SearchField value={query} onChangeText={setQuery} placeholder="Search stories" accessibilityLabel="Search stories" style={{ marginTop: 16 }} />
+        {scoped.on ? <View style={{ marginTop: 16 }}><ScopedBox scope="sakhis" query={scoped.query} setQuery={scoped.setQuery} count={scoped.active ? shown.length : null} placeholder="Search stories" /></View>
+          : <SearchField value={query} onChangeText={setQuery} placeholder="Search stories" accessibilityLabel="Search stories" style={{ marginTop: 16 }} />}
       </View>
       {langs.length > 1 ? <View style={{ paddingHorizontal: 20, paddingTop: 16 }}><LangPills lang={shownLang} onChange={setLang} langs={langs} /></View> : null}
       {more.review ? <View style={{ paddingHorizontal: 20, paddingTop: 12 }}><ReviewNote /></View> : null}
@@ -58,7 +65,7 @@ export default function Sakhis() {
         </ScrollRow>
       ) : null}
       <View style={{ padding: 20, paddingBottom: 48 }}>
-        {filtered ? <Text accessibilityLiveRegion="polite" style={[type.small, { color: t.sub, marginBottom: 12 }]}>{shown.length === 1 ? '1 story' : `${shown.length} stories`}</Text> : null}
+        {filtered && !scoped.on ? <Text accessibilityLiveRegion="polite" style={[type.small, { color: t.sub, marginBottom: 12 }]}>{shown.length === 1 ? '1 story' : `${shown.length} stories`}</Text> : null}
         {shown.map((s) => { const x = sakhiIn({ ...s, ...s.extra }, shownLang); return (
           <EntryRow key={s.id} label={`${x.title}${s.guru ? ', ' + s.guru : ''}, ${readingTime(x.body)}`} onPress={() => router.push({ pathname: '/sakhi/[id]', params: { id: s.id } })}>
             <Text style={[type.heading, { color: t.ink }]}>{x.title}</Text>
@@ -69,9 +76,9 @@ export default function Sakhis() {
             </View>
           </EntryRow>
         ); })}
-        {shown.length === 0 ? (
+        {shown.length === 0 && !scoped.active ? (
           <StateNote art={EmptySearch} body={sakhis.length ? 'No stories match your search.' : 'No stories yet.'}>
-            {filtered ? <Button title="Show all stories" tone="ghost" onPress={() => { setQuery(''); setPerson(ALL); }} /> : null}
+            {filtered ? <Button title="Show all stories" tone="ghost" onPress={() => { setQuery(''); scoped.setQuery(''); setPerson(ALL); }} /> : null}
           </StateNote>
         ) : null}
         <FeedbackLink screen="sakhis" />

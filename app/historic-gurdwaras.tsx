@@ -10,6 +10,8 @@ import { openLink } from '@/links/open';
 import { mapPage } from '@/links/embed';
 import { ReviewGate, Sources } from '@/review/components';
 import { COUNTRIES, FLAG, filterHistoric, paragraphs, toHistoric, type HistoricGurdwara } from '@/review/logic';
+import { ScopedBox, useScoped } from '@/search/Scoped';
+import { TEXT_OF } from '@/search/scopes';
 
 // Historical Gurdwaras of India and Pakistan (feat_historic_gurdwaras, waiting for review: backend/review.js).
 // Part of the Gurdwaras folder (src/gurdwaras): opened from the Gurdwaras screen and from Sikh History. History in our own
@@ -22,19 +24,24 @@ export default function HistoricGurdwaras() {
   const [q, setQ] = useState('');
   const [country, setCountry] = useState<string>('All');
   const [open, setOpen] = useState<string | null>(null);
-  const list = useMemo(() => searchAny(three, q, (s) => filterHistoric(all, s, country)), [three, all, q, country]);
+  const inCountry = useMemo(() => filterHistoric(all, '', country), [all, country]);
+  const scoped = useScoped('gurdwaras', inCountry, TEXT_OF.gurdwara);
+  const old = useMemo(() => searchAny(three, q, (s) => filterHistoric(all, s, country)), [three, all, q, country]);
+  const list = scoped.on ? scoped.shown : old;
   return (
     <ScrollView style={{ flex: 1, backgroundColor: t.bg }} contentContainerStyle={{ padding: 20, paddingBottom: 48 }} keyboardShouldPersistTaps="handled">
       <Stack.Screen options={{ title: 'Historical Gurdwaras' }} />
       <P muted style={{ marginBottom: 12 }}>Gurdwaras of India and Pakistan linked with the Gurus and Sikh history, told in our own words.</P>
       <ReviewGate flag={FLAG.historic} name="Historical Gurdwaras">
-        <SearchField value={q} onChangeText={setQ} placeholder="Search by name, place or Guru" accessibilityLabel="Search historical gurdwaras" style={{ marginBottom: 12 }} />
+        {scoped.on ? <ScopedBox scope="gurdwaras" query={scoped.query} setQuery={scoped.setQuery} count={scoped.active ? list.length : null} /> : (
+          <SearchField value={q} onChangeText={setQ} placeholder="Search by name, place or Guru" accessibilityLabel="Search historical gurdwaras" style={{ marginBottom: 12 }} />
+        )}
         <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap', marginBottom: 12 }}>
           {COUNTRIES.map((c) => <Pill key={c} label={c} active={country === c} onPress={() => setCountry(c)} accessibilityLabel={c === 'All' ? 'All countries' : `Gurdwaras in ${c}`} />)}
         </View>
         <Text accessibilityLiveRegion="polite" style={[type.small, { color: t.sub, marginBottom: 8 }]}>{list.length === 1 ? '1 gurdwara' : `${list.length} gurdwaras`}</Text>
         {list.map((g) => <Place key={g.id} g={g} open={open === g.id} onToggle={() => setOpen(open === g.id ? null : g.id)} />)}
-        {list.length ? null : <StateNote art={all.length ? EmptySearch : EmptySaved} body={all.length ? 'Nothing matches. Try another word.' : 'Nothing has been published here yet. Please check back soon.'} />}
+        {list.length || scoped.active ? null : <StateNote art={all.length ? EmptySearch : EmptySaved} body={all.length ? 'Nothing matches. Try another word.' : 'Nothing has been published here yet. Please check back soon.'} />}
         <Text style={[type.small, { color: t.sub, marginTop: 8 }]}>Maps: © OpenStreetMap contributors.</Text>
       </ReviewGate>
     </ScrollView>

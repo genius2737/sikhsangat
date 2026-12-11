@@ -8,7 +8,7 @@ import { asciiDigits, toGurmukhi } from '@/keyboard/logic';
 import { Icon } from '@/art/Icon';
 import { EmptySearch } from '@/art/objects';
 import { NO_OUTLINE, frame } from '@/focusRing';
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { Button, GURMUKHI_LINE, Pill, fonts, radius, type, useIconText, useTheme, MIN_TOUCH } from '@/ui';
 import { StateNote } from '@/page/parts';
 import type { ReaderAids, ReaderFollow, ReaderText } from '@/Reader';
@@ -111,10 +111,12 @@ const DEBOUNCE_MS = 450;
 
 // One search box across every source, with a source filter. Each result carries its source label.
 export function SourceSearch() {
+  const given = useLocalSearchParams<{ q?: string }>().q; // See all, from the Search screen
   const t = useTheme();
   const it = useIconText();
   const { L, lang } = useStrings();
-  const [text, setText] = useState('');
+  const [text, setText] = useState(typeof given === 'string' ? given.slice(0, 100) : '');
+  useEffect(() => { if (typeof given === 'string') setText(given.slice(0, 100)); }, [given]);
   const [src, setSrc] = useState<SearchSource>('all');
   const [status, setStatus] = useState<Status>({ kind: 'idle' });
   const [attempt, setAttempt] = useState(0);

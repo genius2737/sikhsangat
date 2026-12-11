@@ -121,7 +121,7 @@ export function TrackRow({ track, queue, index, first, last, showArtist = true }
   );
 }
 
-export function SearchBox({ value, onChange, placeholder, label }: { value: string; onChange: (v: string) => void; placeholder: string; label?: string }) {
+export function SearchBox({ value, onChange, placeholder, label, clearLabel = 'Clear search' }: { value: string; onChange: (v: string) => void; placeholder: string; label?: string; clearLabel?: string }) {
   const t = useTheme();
   return (
     <View style={{ marginBottom: 12 }}>
@@ -138,7 +138,7 @@ export function SearchBox({ value, onChange, placeholder, label }: { value: stri
         style={{ flex: 1, minHeight: MIN_TOUCH, fontFamily: fonts.body, fontSize: 16, color: t.ink, paddingVertical: 10 }}
       />
       {value ? (
-        <Pressable onPress={() => onChange('')} accessibilityRole="button" accessibilityLabel="Clear search" style={{ width: MIN_TOUCH, height: MIN_TOUCH, alignItems: 'center', justifyContent: 'center' }}>
+        <Pressable onPress={() => onChange('')} accessibilityRole="button" accessibilityLabel={clearLabel} style={{ width: MIN_TOUCH, height: MIN_TOUCH, alignItems: 'center', justifyContent: 'center' }}>
           <Icon name="close-circle" size={18} color={t.sub} />
         </Pressable>
       ) : null}

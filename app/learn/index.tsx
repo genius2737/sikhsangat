@@ -8,6 +8,7 @@ import { AGE_GROUPS, GAMES, LEVELS, mastery, todaySummary, UNLOCK_AT } from '@/l
 import { AgePicker, GamesGate, SwitchRow } from '@/learn/screens';
 import { LearnRow, LHeading, StepMark } from '@/learn/components';
 import { MissedCard } from '@/learn/CoachCard';
+import { LearnSearch } from '@/learn/LearnSearch';
 import { LEARN_TITLE } from '@/learn/section';
 import { useContent } from '@/content';
 import { Opener } from '@/listen/page';
@@ -61,6 +62,8 @@ function Home() {
   return (
     <Screen>
       <Stack.Screen options={{ title: LEARN_TITLE }} />
+
+      <LearnSearch />
 
       {/* Today: where to carry on, then one quiet line of numbers. */}
       <View style={{ alignItems: 'center' }}>

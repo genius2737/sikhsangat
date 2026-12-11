@@ -12,6 +12,8 @@ import { useContent } from '@/content';
 import { searchAny } from '@/keyboard/logic';
 import { artistDetail, artistName, filterArtists, plural } from '@/library/logic';
 import { LibraryHeader, LibraryOff, LoadState, SearchBox, frame, useLibraryOn, useListStyle } from '@/library/components';
+import { ScopedBox, useScoped } from '@/search/Scoped';
+import { TEXT_OF } from '@/search/scopes';
 
 export default function Artists() {
   const t = useTheme();
@@ -21,7 +23,9 @@ export default function Artists() {
   const artists = useArtists(String(heading));
   const [query, setQuery] = useState('');
   const three = useContent().on('keypads');
-  const shown = useMemo(() => searchAny(three, query, (q) => filterArtists(artists.data, q)), [three, artists.data, query]);
+  const scoped = useScoped(`artists:${heading}`, artists.data, TEXT_OF.artist);
+  const old = useMemo(() => searchAny(three, query, (q) => filterArtists(artists.data, q)), [three, artists.data, query]);
+  const shown = scoped.on ? scoped.shown : old;
   if (!enabled) return <FlatList {...list} data={[]} renderItem={null} ListHeaderComponent={<LibraryOff />} />;
   return (
     <>
@@ -52,11 +56,12 @@ export default function Artists() {
           <LibraryHeader>
             {artists.load === 'ready' ? (
               <>
-                {artists.data.length > 8 ? <SearchBox value={query} onChange={setQuery} placeholder="Find an artist" /> : null}
+                {scoped.on ? <ScopedBox scope="library" query={scoped.query} setQuery={scoped.setQuery} count={scoped.active ? shown.length : null} />
+                  : artists.data.length > 8 ? <SearchBox value={query} onChange={setQuery} placeholder="Find an artist" /> : null}
                 <Text style={[type.label, { color: t.sub, marginBottom: 8 }]}>
                   {query.trim() ? `${shown.length} of ${plural(artists.data.length, 'artist')}` : plural(artists.data.length, 'artist')}
                 </Text>
-                {!shown.length ? <StateNote art={artists.data.length ? EmptySearch : EmptyListen} body={artists.data.length ? 'No artist matches that name.' : 'Nothing here right now.'} /> : null}
+                {!shown.length && !scoped.active ? <StateNote art={artists.data.length ? EmptySearch : EmptyListen} body={artists.data.length ? 'No artist matches that name.' : 'Nothing here right now.'} /> : null}
               </>
             ) : <LoadState load={artists.load} retry={artists.reload} what="artists" />}
           </LibraryHeader>

@@ -16,6 +16,8 @@ import NowPlaying from '@/listen/NowPlaying';
 import EmbedCard, { type EmbedStation } from '@/listen/EmbedCard';
 import { phaseLabel } from '@/listen/logic';
 import { VolumeButton, VolumePanel } from '@/listen/VolumeControl';
+import { ScopedBox, useScoped } from '@/search/Scoped';
+import { TEXT_OF } from '@/search/scopes';
 
 // The Amritvela row reuses the group and screen address from src/amritvela/logic.ts.
 const AMRITVELA: AmritvelaParts = { group: RADIO_GROUP, href: SCREEN_HREF };
@@ -33,6 +35,8 @@ export default function Radio() {
   const [embedFor, setEmbedFor] = useState<EmbedStation | null>(null);
   const { item: current, phase, play, toggle, pause } = useListen();
   const [showVolume, setShowVolume] = useState(false);
+  const all = stationGroups(radioRows, AMRITVELA, on('amritvela'));
+  const find = useScoped('radio', all.flatMap((g) => g.rows), TEXT_OF.radio);
   const volumeOn = content.config.feat_radio_volume === 'on'; // off by default (on() treats a missing switch as on)
   if (!on('radio')) return <Screen><Stack.Screen options={{ title: TEXT.title }} /><StateNote art={EmptyListen} body={TEXT.off} /></Screen>;
 
@@ -68,7 +72,7 @@ export default function Radio() {
     );
   };
 
-  const groups = stationGroups(radioRows, AMRITVELA, on('amritvela'));
+  const groups = find.active ? all.map((g) => ({ ...g, rows: g.rows.filter((r) => find.shown.includes(r)) })).filter((g) => g.rows.length) : all;
   return (
     <Screen>
       <Stack.Screen options={{ title: TEXT.title }} />
@@ -84,6 +88,7 @@ export default function Radio() {
       ) : null}
       {embedFor ? <EmbedCard key={embedFor.id} station={embedFor} volumeOn={volumeOn} onClose={() => setEmbedFor(null)} /> : null}
       {current || embedFor ? null : <Opener art={OnboardListen} width={220}>{TEXT.intro}</Opener>}
+      {find.on ? <ScopedBox scope="radio" query={find.query} setQuery={find.setQuery} count={find.active ? find.shown.length : null} /> : null}
       {groups.map((g) => (
         <View key={g.id}>
           <SectionTitle title={g.title} />

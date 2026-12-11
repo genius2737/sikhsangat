@@ -14,6 +14,7 @@ import { OfficialLinks } from '@/officiallinks/OfficialLinks';
 import { TEXT as LINKS } from '@/officiallinks/logic';
 import { KARAOKE_ROUTE, LANGS, RAGA_BY_ID, UNKNOWN, angRange, buttonLabel, entryDetail, hasKaraoke, ragaGroups, ragaName, ragiName, t as words, tapAction, toPlayerItem, type KirtanEntry, type Lang } from './logic';
 import { openLink } from '@/links/open';
+import { ScopedBox, useScopeQuery, useScopesOn } from '@/search/Scoped';
 
 type Mode = 'raga' | 'ragi' | 'source' | 'all';
 
@@ -38,7 +39,10 @@ export function KirtanLibraryView({ embedded = false, langState, playerRagi }: {
   const [raga, setRaga] = useState('');
   const [ragi, setRagi] = useState('');
   const [source, setSource] = useState('');
-  const [q, setQ] = useState('');
+  const [typed, setQ] = useState('');
+  const scopes = useScopesOn();
+  const find = useScopeQuery('kirtan', 0); // useKirtanLibrary waits for the pause
+  const q = scopes ? find.query : typed;
   const [karaoke, setKaraoke] = useState(false);
   const [failed, setFailed] = useState('');
   const { page, fresh, items, state, loadMore, loadingMore, hasMore } = useKirtanLibrary({ raga, ragi, source, q, karaoke });
@@ -87,11 +91,13 @@ export function KirtanLibraryView({ embedded = false, langState, playerRagi }: {
         {LANGS.map((x) => <Pill key={x.id} label={x.label} active={lang === x.id} onPress={() => setLang(x.id)} accessibilityLabel={x.label} />)}
       </View>
       {embedded ? null : <Opener art={SangatKirtan} width={260}>{L.intro}</Opener>}
+      {scopes ? <ScopedBox scope="kirtan" query={q} setQuery={find.setQuery} count={q.trim() && fresh && page ? page.total : null} searching={!!q.trim() && state === 'loading'} /> : (
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 12, minHeight: MIN_TOUCH + 4, borderRadius: radius.field, borderWidth: 1, borderColor: th.line, backgroundColor: th.sunk, paddingHorizontal: 16 }}>
         <Icon name="search" size={18} color={th.sub} />
         <TextBox value={q} onChangeText={setQ} placeholder={L.search} placeholderTextColor={th.sub} accessibilityLabel={L.search} returnKeyType="search"
           style={{ flex: 1, minHeight: MIN_TOUCH, color: th.ink, fontFamily: lang === 'pa' ? fonts.gurmukhi : fonts.body, fontSize: 16 }} />
       </View>
+      )}
       <Tabs<Mode> role="button" value={mode} onChange={pickMode} items={[
         { key: 'raga', label: L.byRaga },
         { key: 'ragi', label: L.byRagi },
@@ -208,7 +214,7 @@ export function KirtanLibraryView({ embedded = false, langState, playerRagi }: {
           </View>
           {pickedRaga ? <Text style={[type.small, { color: th.sub, marginTop: 4 }]}>{angRange(pickedRaga, lang)}</Text> : null}
           {fresh && page ? <Text style={[type.label, { color: th.sub, marginVertical: 8 }]}>{`${page.total.toLocaleString()} ${L.recordings}`}</Text> : null}
-          {items.length ? <ListGroup>{items.map(entry)}</ListGroup> : state === 'ready' ? <StateNote art={EmptySearch} body={L.noResults} /> : null}
+          {items.length ? <ListGroup>{items.map(entry)}</ListGroup> : state === 'ready' && !(scopes && q.trim()) ? <StateNote art={EmptySearch} body={L.noResults} /> : null}
           {hasMore ? <Button title={loadingMore ? L.loading : L.more} tone="ghost" onPress={loadMore} disabled={loadingMore} style={{ marginTop: 12 }} /> : null}
         </View>
       ) : null}

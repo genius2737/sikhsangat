@@ -14,6 +14,9 @@ import { openLink } from '@/links/open';
 import { Platform } from 'react-native';
 import { shownOn } from '@/links/logic';
 import { embedFor } from '@/links/embed';
+import { ScopedBox, useScopeQuery, useScopesOn } from '@/search/Scoped';
+import { TEXT_OF } from '@/search/scopes';
+import { filterRows } from '@/search/logic';
 
 // One list of official links (SikhNet Play, SikhLive.com), grouped by sub-section, with section tabs when the list has
 // more than one, a search box for longer lists, and the credit line. Used inside the Kirtan library, Katha, Videos and
@@ -29,11 +32,15 @@ export function OfficialLinks({ list, heading, intro, sectionTop }: { list: List
   const sections = useMemo(() => sectionsOf(list, rows), [list, rows]);
   const counts = useMemo(() => sectionCounts(rows), [rows]);
   const [section, setSection] = useState('');
-  const [q, setQ] = useState('');
+  const [typed, setQ] = useState('');
+  const scopes = useScopesOn();
+  const find = useScopeQuery(list);
+  const q = scopes ? find.q : typed;
   const [open, setOpen] = useState<Record<string, boolean>>({});
   const [failed, setFailed] = useState('');
   const active = sections.includes(section) ? section : sections.length > 1 ? sections[0] : '';
-  const groups = useMemo(() => groupsOf(rows, q.trim() ? '' : active, q), [rows, active, q]);
+  const found = useMemo(() => (scopes && q ? filterRows(rows, q, TEXT_OF.link) : null), [scopes, rows, q]);
+  const groups = useMemo(() => (found ? groupsOf(found, '') : groupsOf(rows, q.trim() ? '' : active, q)), [found, rows, active, q]);
   const { content } = useContent();
   const gatkaOn = list === 'videos_links' && ['on', 'review'].includes(String(content.config.feat_gatka_turban || ''));
   const gatkaEmpty = gatkaOn && !REVIEW_SECTIONS.some((s) => (counts[s] || 0) > 0);
@@ -76,9 +83,11 @@ export function OfficialLinks({ list, heading, intro, sectionTop }: { list: List
         <Tabs role="button" items={sections.map((x) => ({ key: x, label: sectionLabel(x, counts[x] || 0), a11y: `${x} section, ${counts[x] || 0}` }))} value={active} onChange={setSection} style={{ marginBottom: 4 }} />
       ) : null}
       {!q.trim() && active && sectionTop && sectionTop[active] ? <View style={{ marginTop: 12 }}>{sectionTop[active]}</View> : null}
-      {rows.length > 12 ? <View style={{ marginTop: 14 }}><SearchBox value={q} onChange={setQ} placeholder={TEXT.search} /></View> : null}
+      {scopes && list === 'katha_links' ? <View style={{ marginTop: 14 }}><ScopedBox scope="katha" query={find.query} setQuery={find.setQuery} count={found ? found.length : null} /></View>
+        : scopes && rows.length > 12 ? <View style={{ marginTop: 14 }}><ScopedBox name={{ en: TEXT.search, pa: TEXT.search, hi: TEXT.search }} query={find.query} setQuery={find.setQuery} count={found ? found.length : null} /></View>
+        : rows.length > 12 ? <View style={{ marginTop: 14 }}><SearchBox value={typed} onChange={setQ} placeholder={TEXT.search} /></View> : null}
       {failed ? <View style={{ marginTop: 12, backgroundColor: th.sand, borderRadius: radius.chip, padding: 14 }}><Text accessibilityLiveRegion="polite" selectable style={[type.body, { color: th.ink }]}>{failed}</Text></View> : null}
-      {!groups.length ? <StateNote art={EmptySearch} body={TEXT.none} /> : null}
+      {!groups.length && !scopes ? <StateNote art={EmptySearch} body={TEXT.none} /> : null}
       {gatkaEmpty && !q.trim() ? <StateNote body={TEXT.reviewEmpty} /> : null}
       {groups.map((g) => {
         const all = !!open[g.name] || !!q.trim();

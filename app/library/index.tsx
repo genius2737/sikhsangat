@@ -13,6 +13,7 @@ import { useOffline } from '@/library/offline';
 import { useContent } from '@/content';
 import { toGurmukhi } from '@/keyboard/logic';
 import { LibraryHeader, LibraryOff, LoadState, PageFooter, SearchBox, TrackRow, useLibraryOn, useListStyle } from '@/library/components';
+import { ScopedBox, useScopeQuery, useScopesOn } from '@/search/Scoped';
 
 const ICONS: Record<string, IconName> = {
   'Kirtan and Shabads': 'musical-notes-outline', 'Nitnem and Paths': 'book-outline', 'Katha and Vichar': 'chatbubbles-outline', 'Dhadi and Vaaran': 'flag-outline', 'Sikh Songs': 'mic-outline',
@@ -24,10 +25,14 @@ export default function Library() {
   const list = useListStyle();
   const headings = useHeadings();
   const off = useOffline();
-  const [query, setQuery] = useState('');
+  const [typed, setTyped] = useState('');
+  const scopes = useScopesOn();
+  const find = useScopeQuery('library', 300);
+  const query = scopes ? find.q : typed;
   const searching = searchReady(query);
   const three = useContent().on('keypads');
-  const search = useTracks({ q: three ? toGurmukhi(query.trim()) : query.trim() }, enabled && searching);
+  // With feat_search_scopes the server matches across scripts, so the words go as typed.
+  const search = useTracks({ q: three && !scopes ? toGurmukhi(query.trim()) : query.trim() }, enabled && searching);
 
   if (!enabled) return <FlatList {...list} data={[]} renderItem={null} ListHeaderComponent={<LibraryOff />} />;
 
@@ -41,10 +46,11 @@ export default function Library() {
 
   const header = (
     <LibraryHeader>
-      <SearchBox value={query} onChange={setQuery} placeholder="Search titles, artists and albums" />
+      {scopes ? <ScopedBox scope="library" query={find.query} setQuery={find.setQuery} count={searching && search.load === 'ready' ? search.total : null} searching={searching && search.load === 'loading'} />
+        : <SearchBox value={typed} onChange={setTyped} placeholder="Search titles, artists and albums" />}
       {searching ? (
         search.load === 'ready' ? (
-          search.total ? <Text style={[type.label, { color: t.sub, marginBottom: 8 }]}>{`${plural(search.total, 'track')} found`}</Text>
+          scopes ? null : search.total ? <Text style={[type.label, { color: t.sub, marginBottom: 8 }]}>{`${plural(search.total, 'track')} found`}</Text>
             : <StateNote art={EmptySearch} body={`Nothing matches "${query.trim()}".`} />
         ) : <LoadState load={search.load} retry={search.reload} what="search results" />
       ) : (
