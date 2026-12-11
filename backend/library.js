@@ -5,6 +5,7 @@ const fs = require('fs');
 const path = require('path');
 const artists = require('./artists');
 const adminplay = require('./adminplay');
+const { filterRows } = require('./searchkey.js');
 const { isRemovedTrack } = require('./removed');
 
 const FORMAT = 'sangat-saathi-library';
@@ -379,9 +380,11 @@ function buildIndex(lib, settings = EMPTY_SETTINGS, credits = {}) {
     },
     // Every word of q must appear in the title, artist or album. With q, best first: the whole phrase in the title, then
     // words that start a word in the title ("jap ji" finds "Jap Ji Sahib" before "Japatman"); ties keep the library order.
-    tracks({ heading = '', artist = '', album = null, q = '', offset = 0, limit = MAX_PAGE } = {}) {
+    tracks({ heading = '', artist = '', album = null, q = '', offset = 0, limit = MAX_PAGE, scoped = false } = {}) {
       const phrase = squash(q).toLowerCase(); const words = phrase ? phrase.split(' ') : [];
-      let hits = shown.filter((t) => (!heading || t.heading === heading) && (!artist || matchArtist(artist)(t)) && (album == null || t.album === album) && words.every((w) => t.hay.includes(w)));
+      let hits = shown.filter((t) => (!heading || t.heading === heading) && (!artist || matchArtist(artist)(t)) && (album == null || t.album === album) && (scoped || words.every((w) => t.hay.includes(w))));
+      // feat_search_scopes: across scripts, so a Gurmukhi or Hindi query finds a roman title and the other way round.
+      if (scoped && words.length) hits = filterRows(hits, q, (t) => `${t.hay} ${t.artistGurmukhi || ''}`);
       if (words.length) {
         const starts = words.map((w) => new RegExp('(^|[^a-z0-9])' + w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
         const score = (title) => (title.includes(phrase) ? words.length + 1 : 0) + starts.filter((re) => re.test(title)).length;

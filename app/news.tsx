@@ -17,6 +17,9 @@ import { canGetAlerts, turnOffAlerts, turnOnAlerts } from '@/news/push';
 import { openLink } from '@/links/open';
 import { SearchBox } from '@/library/components';
 import { LIST_SEARCH_FLAG, listMatches } from '@/search/listFilter';
+import { ScopedBox, useScopeQuery, useScopesOn } from '@/search/Scoped';
+import { TEXT_OF } from '@/search/scopes';
+import { filterRows } from '@/search/logic';
 
 async function load(): Promise<News | null> {
   const ctl = new AbortController(); const timer = setTimeout(() => ctl.abort(), 15000);
@@ -37,7 +40,9 @@ export default function NewsScreen() {
   const [alertNote, setAlertNote] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [linkError, setLinkError] = useState(false);
-  const [q, setQ] = useState('');
+  const [typed, setQ] = useState('');
+  const scopes = useScopesOn();
+  const find = useScopeQuery('news');
   const enabled = on('news') && !!API_URL;
 
   const refresh = useCallback(async () => {
@@ -78,9 +83,10 @@ export default function NewsScreen() {
     } finally { setBusy(false); }
   };
 
-  const search = on(LIST_SEARCH_FLAG);
+  const search = scopes || on(LIST_SEARCH_FLAG);
+  const q = scopes ? find.q : typed;
   const visible = news ? visibleItems(news.items, prefs, topic) : [];
-  const items = search ? visible.filter((i) => listMatches(q, i.title, i.snippet, i.sourceName)) : visible;
+  const items = !search || !q.trim() ? visible : scopes ? filterRows(visible, q, TEXT_OF.news) : visible.filter((i) => listMatches(q, i.title, i.snippet, i.sourceName));
   const topics = news ? news.topics.filter((x) => !prefs.hiddenTopics.includes(x.id)) : [];
   const alertsPossible = !!news && on('news_alerts') && canGetAlerts(news.alerts);
 
@@ -139,8 +145,9 @@ export default function NewsScreen() {
       {news ? (
         <>
           <SectionTitle title={news.fetchedAt ? T.updated(timeAgo(news.fetchedAt, Date.now())) : T.latest} action={state === 'loading' ? undefined : T.refresh} onAction={refresh} />
-          {search ? <SearchBox value={q} onChange={setQ} placeholder="Search headlines" /> : null}
-          {items.length === 0 ? <StateNote art={EmptySearch} body={search && q.trim() && visible.length ? 'Nothing matches.' : T.empty} /> : (
+          {scopes ? <ScopedBox scope="other" query={find.query} setQuery={find.setQuery} placeholder="Search headlines" count={q ? items.length : null} />
+            : search ? <SearchBox value={typed} onChange={setQ} placeholder="Search headlines" /> : null}
+          {items.length === 0 ? scopes && q ? null : <StateNote art={EmptySearch} body={search && q.trim() && visible.length ? 'Nothing matches.' : T.empty} /> : (
             <ListGroup>
               {items.map((i) => {
                 const g = hasGurmukhi(i.title);

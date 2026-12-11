@@ -10,16 +10,19 @@ import { Icon, type IconName } from '@/art/Icon';
 import { EmptySearch } from '@/art/objects';
 import { NO_OUTLINE, frame } from '@/focusRing';
 import { router, Stack, useLocalSearchParams, type Href } from 'expo-router';
-import { GText, ListGroup, Pill, Screen, SectionTitle, fonts, radius, type, typo, useTheme, MIN_TOUCH, column } from '@/ui';
+import { ListGroup, Pill, Screen, SectionTitle, fonts, radius, type, typo, useTheme, MIN_TOUCH, column } from '@/ui';
 import { StateNote } from '@/page/parts';
 import { useContent } from '@/content';
 import { BANIS, useLocalIndex, useOnlineSearch, useSearchHistory } from '@/search/hooks';
 import {
-  GROUP, LANGS, S, SOURCES, SOURCE_LABEL, arrange, baniItems, isSource, openedOf, searchIndex, t as tr, titleOf,
+  GROUP, LANGS, S, SOURCES, SOURCE_LABEL, arrange, baniItems, isSource, jumpOf, openedOf, searchIndex, t as tr, titleOf,
   type Group, type Hit, type Item, type Lang, type Opened, type SourceFilter,
 } from '@/search/logic';
-import { joinClosingMarks } from '@/reader/closing';
+import { ResultRow } from '@/search/ResultRow';
 import { ScrollRow } from '@/ScrollRow';
+import { useScopesOn } from '@/search/Scoped';
+import { ScopeChips, SectionResults } from '@/search/SectionResults';
+import { scopeById, searchIn, type ScopeId } from '@/search/scopes';
 
 const LANG_NAME: Record<Lang, string> = { en: 'English', pa: 'ਪੰਜਾਬੀ', hi: 'हिंदी' };
 const FIRST = 5;
@@ -29,7 +32,7 @@ const LOCAL_DEBOUNCE_MS = 120;
 export default function SearchScreen() {
   const th = useTheme();
   const { on } = useContent();
-  const params = useLocalSearchParams<{ source?: string; q?: string }>();
+  const params = useLocalSearchParams<{ source?: string; q?: string; scope?: string }>();
   const h = useSearchHistory();
   const lang = h.lang;
   const [text, setText] = useState(typeof params.q === 'string' ? params.q : '');
@@ -39,6 +42,12 @@ export default function SearchScreen() {
   const [focused, setFocused] = useState(false);
   const getIndex = useLocalIndex();
   const query = text.trim();
+  // feat_search_scopes: everywhere ('all') or one section; a section's search button arrives with its own chosen.
+  const scopes = useScopesOn();
+  const asked = scopeById(String(params.scope ?? ''))?.id ?? 'all';
+  const [scope, setScope] = useState<ScopeId | 'all'>(asked);
+  useEffect(() => { setScope(asked); if (typeof params.q === 'string') setText(params.q); }, [asked, params.q]);
+  const inScope = scopes && scope !== 'all' ? scopeById(scope)! : null;
 
   // Local results after a short pause; the index is built on the first search, not when the screen opens.
   useEffect(() => {
@@ -63,7 +72,7 @@ export default function SearchScreen() {
 
   const go = (it: Item) => {
     if (!it.target) return;
-    if ('source' in it.target) { setSource(it.target.source); setText(''); return; }
+    if ('source' in it.target) { setSource(it.target.source); setScope('all'); setText(''); return; }
     if (query) h.addRecent(query);
     const o = openedOf(it);
     if (o) h.addOpened(o);
@@ -90,13 +99,13 @@ export default function SearchScreen() {
             value={text}
             onChangeText={setText}
             onSubmitEditing={submit}
-            placeholder={tr(S.placeholder, lang)}
+            placeholder={inScope ? searchIn(inScope.label, lang) : tr(S.placeholder, lang)}
             placeholderTextColor={th.sub}
             autoFocus
             autoCapitalize="none"
             autoCorrect={false}
             returnKeyType="go"
-            accessibilityLabel={tr(S.inputLabel, lang)}
+            accessibilityLabel={inScope ? searchIn(inScope.label, lang) : tr(S.inputLabel, lang)}
             accessibilityHint={jump ? `${tr(S.jump, lang)}: ${titleOf(jump.item, lang)}` : undefined}
             onFocus={() => setFocused(true)}
             onBlur={() => setFocused(false)}
@@ -109,12 +118,13 @@ export default function SearchScreen() {
           ) : null}
         </View>
         <LangHint />
+        {scopes ? <ScopeChips scope={scope} lang={lang} onPick={setScope} /> : null}
 
         <ScrollRow contentContainerStyle={{ gap: 8, paddingTop: 12 }} accessibilityLabel={tr(S.language, lang)}>
           {LANGS.map((l) => <Pill key={l} label={LANG_NAME[l]} active={lang === l} onPress={() => h.setLang(l)} accessibilityLabel={`${tr(S.language, l)}: ${LANG_NAME[l]}`} />)}
         </ScrollRow>
 
-        {query || source !== 'all' ? (
+        {(query && (!scopes || scope === 'all' || scope === 'granths' || scope === 'banis')) || source !== 'all' ? (
           <View style={{ marginTop: 12 }}>
             <Text style={[typo('label', tr(S.sourceFilter, lang)), { color: th.sub, marginBottom: 6 }]}>{tr(S.sourceFilter, lang)}</Text>
             <ScrollRow compact contentContainerStyle={{ gap: 8 }}>
@@ -132,10 +142,14 @@ export default function SearchScreen() {
               {online.status === 'error' || online.status === 'offline' ? <Pill label={tr(S.retry, lang)} onPress={online.retry} icon="refresh" /> : null}
             </View>
           ) : null}
-          {nothing ? <Text style={[typo('body', tr(S.none, lang)), { color: th.ink, marginTop: 8 }]}>{tr(S.none, lang)}</Text> : null}
+          {nothing && !scopes ? <Text style={[typo('body', tr(S.none, lang)), { color: th.ink, marginTop: 8 }]}>{tr(S.none, lang)}</Text> : null}
         </View>
 
-        {query ? groups.map((g) => (
+        {query && scopes ? (
+          <SectionResults query={query} lang={lang} scope={scope} source={source} local={local} lines={online.lines} jump={jumpOf(local, query)} onOpen={go} onRecent={h.addRecent} />
+        ) : null}
+
+        {query && !scopes ? groups.map((g) => (
           <GroupBlock key={g.kind} g={g} lang={lang} jumpId={jump?.item.id ?? null} expanded={!!open[g.kind]} onToggle={() => setOpen((o) => ({ ...o, [g.kind]: !o[g.kind] }))} onOpen={go} />
         )) : null}
 
@@ -215,35 +229,6 @@ function GroupBlock({ g, lang, jumpId, expanded, onToggle, onOpen }: { g: Group;
 function CreditLine({ lang }: { lang: Lang }) {
   const th = useTheme();
   return <Text style={[typo('small', tr(S.credit, lang)), { color: th.sub, marginTop: -4, marginBottom: 8 }]}>{tr(S.credit, lang)}</Text>;
-}
-
-function ResultRow({ it, lang, jump, onOpen }: { it: Item; lang: Lang; jump?: boolean; onOpen: (it: Item) => void }) {
-  const th = useTheme();
-  const title = titleOf(it, lang);
-  const src = it.source ? tr(SOURCE_LABEL[it.source], lang) : '';
-  // Gurmukhi under the title, unless the title already is the Gurmukhi.
-  const gurmukhi = it.gurmukhi && it.gurmukhi !== title ? it.gurmukhi : '';
-  const detail = it.kind === 'line' && !it.target ? tr(S.noOpen, lang) : it.detail ?? '';
-  const spoken = [title, src, detail, jump ? tr(S.jump, lang) : ''].filter(Boolean).join('. ');
-  const body = (
-    <>
-      <View style={{ flex: 1 }}>
-        <Text style={[typo('label', title), { color: th.ink, fontSize: 16 }]} numberOfLines={2}>{joinClosingMarks(title)}</Text>
-        {gurmukhi ? <GText size={17} muted>{gurmukhi}</GText> : null}
-        {src ? <Text style={[typo('small', src), { color: th.icon }]}>{src}</Text> : null}
-        {detail ? <Text style={[typo('small', detail), { color: th.sub }]} numberOfLines={2}>{detail}</Text> : null}
-        {jump ? <Text style={[typo('small', tr(S.jump, lang)), { color: th.ink, marginTop: 2 }]}>{`↵ ${tr(S.jump, lang)}`}</Text> : null}
-      </View>
-      {it.target ? <Icon name="chevron-forward" size={18} color={th.sub} /> : null}
-    </>
-  );
-  const style = { flexDirection: 'row' as const, alignItems: 'center' as const, gap: 12, minHeight: 56, paddingHorizontal: 16, paddingVertical: 10, backgroundColor: jump ? th.sand : undefined };
-  if (!it.target) return <View accessible accessibilityLabel={spoken} style={style}>{body}</View>;
-  return (
-    <Pressable onPress={() => onOpen(it)} accessibilityRole="button" accessibilityLabel={spoken} style={({ pressed }) => [style, pressed && { opacity: 0.8 }]}>
-      {body}
-    </Pressable>
-  );
 }
 
 function HistoryRow({ label, detail, lang, onPress, onRemove }: { label: string; detail?: string; lang: Lang; onPress: () => void; onRemove: () => void }) {

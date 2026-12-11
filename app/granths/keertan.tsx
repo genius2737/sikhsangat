@@ -12,6 +12,8 @@ import { Loading, openTarget, useLoad, useStrings } from '@/sources/components';
 import { SearchBox } from '@/library/components';
 import { LIST_SEARCH_FLAG, listMatches } from '@/search/listFilter';
 import { joinClosingMarks } from '@/reader/closing';
+import { ScopedBox, useScopeQuery, useScopesOn } from '@/search/Scoped';
+import { filterRows } from '@/search/logic';
 
 export default function Keertan() {
   const t = useTheme();
@@ -22,12 +24,16 @@ export default function Keertan() {
   const heads = useLoad(() => getKeertanHeaders(), []);
   const index = useLoad(() => (header ? getKeertanIndex(header) : Promise.resolve(null)), [header]);
   // Search (feat_list_search): the headings, or the shabads under one heading.
-  const [q, setQ] = useState('');
+  const [typed, setQ] = useState('');
   useEffect(() => setQ(''), [header]);
-  const search = on(LIST_SEARCH_FLAG);
+  const scopes = useScopesOn();
+  const find = useScopeQuery(`keertan:${header ?? ''}`);
+  const q = scopes ? find.q : typed;
+  const search = scopes || on(LIST_SEARCH_FLAG);
   const query = search ? q : '';
-  const shabads = index.data?.value.filter((x) => listMatches(query, x.gurmukhi)) ?? [];
-  const headings = (heads.data?.value ?? []).map((h, i) => ({ h, i })).filter(({ h, i }) => listMatches(query, `${i + 1}.`, h.gurmukhi, h.translit));
+  const keep = <T,>(rows: T[], text: (r: T) => string) => (!query.trim() ? rows : scopes ? filterRows(rows, query, text) : rows.filter((r) => listMatches(query, text(r))));
+  const shabads = keep(index.data?.value ?? [], (x) => x.gurmukhi);
+  const headings = keep((heads.data?.value ?? []).map((h, i) => ({ h, i })), ({ h, i }) => `${i + 1}. ${h.gurmukhi} ${h.translit}`);
   const none = !!query.trim() && (header ? !!index.data && !shabads.length : !!heads.data && !headings.length);
   if (!on('sources')) return <ScrollView style={{ flex: 1, backgroundColor: t.bg }} contentContainerStyle={[column, { padding: 20 }]}><StateNote art={EmptySaved} body={L.notOn} /></ScrollView>;
   const title = header ? heads.data?.value.find((h) => h.id === header)?.gurmukhi : null;
@@ -36,8 +42,9 @@ export default function Keertan() {
       <Stack.Screen options={{ title: L.keertan }} />
       <GText size={26} bold>{title || 'ਅੰਮ੍ਰਿਤ ਕੀਰਤਨ'}</GText>
       <Text style={[type.small, { color: t.sub, marginBottom: 14 }]}>{L.keertanNote}</Text>
-      {search ? <SearchBox value={q} onChange={setQ} placeholder={L.filterList} /> : null}
-      {none ? <Text accessibilityLiveRegion="polite" style={[type.body, { color: t.sub }]}>{L.filterNone}</Text> : null}
+      {scopes ? <ScopedBox scope="granths" query={find.query} setQuery={find.setQuery} placeholder={L.filterList} count={q && (header ? index.data : heads.data) ? (header ? shabads.length : headings.length) : null} />
+        : search ? <SearchBox value={typed} onChange={setQ} placeholder={L.filterList} /> : null}
+      {none && !scopes ? <Text accessibilityLiveRegion="polite" style={[type.body, { color: t.sub }]}>{L.filterNone}</Text> : null}
       {header ? (
         !index.data ? <Loading err={index.err} retry={index.retry} /> : (
           <ListGroup>

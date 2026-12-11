@@ -2,20 +2,24 @@
 import React from 'react';
 import { Pressable, type ColorValue } from 'react-native';
 import { Icon } from '@/art/Icon';
-import { router } from 'expo-router';
+import { router, usePathname } from 'expo-router';
 import { useContent } from '@/content';
 import { MIN_TOUCH, useTheme } from '@/ui';
 import { S, t as tr } from './logic';
 import { useSearchHistory } from './hooks';
+import { SCOPES_FLAG, scopeOfPath } from './scopes';
 
 export function SearchButton({ color, style }: { color?: ColorValue; style?: object }) {
   const th = useTheme();
   const { on } = useContent();
   const { lang } = useSearchHistory();
+  const path = usePathname();
+  // feat_search_scopes: from a section, the Search screen starts in that section.
+  const scope = on(SCOPES_FLAG) ? scopeOfPath(path) : null;
   if (!on('search')) return null;
   return (
     <Pressable
-      onPress={() => router.push('/search')}
+      onPress={() => router.push(scope ? { pathname: '/search', params: { scope } } : '/search')}
       accessibilityRole="button"
       accessibilityLabel={tr(S.open, lang)}
       hitSlop={4}

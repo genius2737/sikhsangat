@@ -15,19 +15,24 @@ import { NameGroup, NameRow } from '@/names/NameRow';
 import { NameDetail } from '@/names/NameDetail';
 import { pressedState } from '@/a11y';
 import { ScrollRow } from '@/ScrollRow';
+import { ScopedBox, useScopeQuery, useScopesOn } from '@/search/Scoped';
 
 export default function Names() {
   const t = useTheme();
   const { state } = useApp();
   const { refresh, on } = useContent();
   const [refreshing, setRefreshing] = useState(false);
-  const [query, setQuery] = useState('');
+  const [typed, setTyped] = useState('');
+  const scopes = useScopesOn();
+  const find = useScopeQuery('names', 0); // useNameSearch waits for the pause
+  const query = scopes ? find.query : typed;
+  const setQuery = scopes ? find.setQuery : setTyped;
   const [gender, setGender] = useState<GenderFilter>('all');
   const [letter, setLetter] = useState('');
   const [view, setView] = useState<'all' | 'shortlist'>('all');
   const [openId, setOpenId] = useState<string | null>(null);
   // One page of names at a time (50), from the server or the bundled list; more load as you scroll.
-  const search = useNameSearch(on('keypads') ? toGurmukhi(query) : query, gender, letter);
+  const search = useNameSearch(on('keypads') && !scopes ? toGurmukhi(query) : query, gender, letter);
   const groups = useMemo(() => sections(search.names), [search.names]);
   const favIds = shortlistIds(state.favorites);
   const byId = useNamesById(favIds);
@@ -64,7 +69,9 @@ export default function Names() {
         <View style={{ paddingHorizontal: 20 }}>
           <Text accessibilityRole="header" style={[type.display, { color: t.ink }]}>Baby names</Text>
           <Text style={[type.body, { color: t.sub }]}>{`${allTotal.current ? `${allTotal.current} names` : 'Names'} with meanings, to choose with love.`}</Text>
-          {all ? (
+          {all && scopes ? (
+            <View style={{ marginTop: 16 }}><ScopedBox scope="names" placeholder="Search names or meanings" query={query} setQuery={setQuery} count={query.trim() && !search.loading ? search.total : null} searching={!!query.trim() && search.loading} /></View>
+          ) : all ? (
             <>
               <SearchField value={query} onChangeText={setQuery} placeholder="Search names or meanings" accessibilityLabel="Search names or meanings" autoCapitalize="none" style={{ marginTop: 16 }} />
               <LangHint />
@@ -103,7 +110,7 @@ export default function Names() {
             <>
               {search.offline ? <Text style={[type.small, { color: t.sub, marginBottom: 4 }]}>Offline: showing the names saved in the app.</Text> : null}
               {search.loading && !search.names.length ? <StateNote kind="loading" body="Loading names…" /> : null}
-              {filtered || search.hasMore ? (
+              {(filtered || search.hasMore) && !(scopes && query.trim()) ? (
                 <Text accessibilityLiveRegion="polite" style={[type.small, { color: t.sub, marginBottom: 4 }]}>
                   {search.total === 1 ? '1 name' : search.names.length < search.total ? `Showing ${search.names.length} of ${search.total} names` : `${search.total} names`}
                 </Text>
@@ -119,7 +126,7 @@ export default function Names() {
                   <Button title={search.loadingMore ? 'Loading…' : 'Show more names'} tone="ghost" disabled={search.loadingMore} onPress={() => { search.loadMore(); }} />
                 </View>
               ) : null}
-              {!search.loading && search.total === 0 ? (
+              {!search.loading && search.total === 0 && !(scopes && query.trim()) ? (
                 <StateNote art={EmptySearch} body={filtered ? 'No names match your search.' : 'No names yet.'}>
                   {filtered ? <Button title="Show all names" tone="ghost" onPress={clearAll} /> : null}
                 </StateNote>

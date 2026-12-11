@@ -7,10 +7,14 @@ import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { Button, fonts, radius, type, useTheme } from '@/ui';
 import { useContent } from '@/content';
 import { useMiniPlayerSpace } from '@/listen/placement';
-import { FAV_ID, deleteList, listById, moveItem, removeFromList, renameList } from '@/pothi/logic';
+import { FAV_ID, deleteList, listById, moveItem, removeFromList, renameList, type ShabadRef } from '@/pothi/logic';
 import { update, usePothi } from '@/pothi/storage';
 import { COLUMN, IconButton, Message, PothiOff, ShabadRow } from '@/pothi/components';
 import { S } from '@/pothi/strings';
+import { ScopedBox, useScoped } from '@/search/Scoped';
+import { TEXT_OF } from '@/search/scopes';
+
+const NO_ITEMS: ShabadRef[] = [];
 
 export default function ListScreen() {
   const t = useTheme();
@@ -22,6 +26,7 @@ export default function ListScreen() {
   const [editing, setEditing] = useState(false);
   const [name, setName] = useState('');
   const [asking, setAsking] = useState(false);
+  const find = useScoped(`pothi:${id}`, list?.items ?? NO_ITEMS, TEXT_OF.shabad);
   if (!on('pothi')) return <PothiOff />;
   if (!list) return <><Stack.Screen options={{ title: S.myGutka }} /><View style={[COLUMN, { padding: 20 }]}><Message art="empty" text={S.listGone} /></View></>; // audit L7
   const isFav = list.id === FAV_ID;
@@ -41,20 +46,21 @@ export default function ListScreen() {
           </View>
         ) : null}
         {!list.items.length ? <Message art="empty" text={S.emptyList} /> : null}
-        {list.items.map((r, i) => (
+        {find.on && list.items.length ? <ScopedBox name={{ en: 'Pothi', pa: 'ਪੋਥੀ', hi: 'पोथी' }} query={find.query} setQuery={find.setQuery} count={find.active ? find.shown.length : null} /> : null}
+        {find.shown.map((r) => { const i = list.items.indexOf(r); return (
           <ShabadRow
             key={r.id}
             r={r}
             onPress={() => router.push({ pathname: '/pothi/shabad', params: { id: String(r.id), list: list.id } })}
             right={(
               <View style={{ flexDirection: 'row' }}>
-                <IconButton icon="arrow-up" label={S.moveUp} disabled={i === 0} onPress={() => update((s) => moveItem(s, list.id, i, i - 1))} />
-                <IconButton icon="arrow-down" label={S.moveDown} disabled={i === list.items.length - 1} onPress={() => update((s) => moveItem(s, list.id, i, i + 1))} />
+                {find.active ? null : <IconButton icon="arrow-up" label={S.moveUp} disabled={i === 0} onPress={() => update((s) => moveItem(s, list.id, i, i - 1))} />}
+                {find.active ? null : <IconButton icon="arrow-down" label={S.moveDown} disabled={i === list.items.length - 1} onPress={() => update((s) => moveItem(s, list.id, i, i + 1))} />}
                 <IconButton icon="close" label={S.remove} onPress={() => update((s) => removeFromList(s, list.id, r.id))} />
               </View>
             )}
           />
-        ))}
+        ); })}
         {!isFav ? (
           <View style={{ flexDirection: 'row', gap: 10, marginTop: 20 }}>
             <Button title={S.rename} tone="ghost" icon="create-outline" onPress={() => { setName(list.name); setEditing(true); }} />

@@ -8,8 +8,11 @@ import { locate, locationPermission, useSavedResults } from '@/gurdwaras/hooks';
 import { OsmCredit, PlaceCard } from '@/gurdwaras/PlaceCard';
 import { useContent } from '@/content';
 import { FLAG } from '@/review/logic';
+import { ScopedBox, useScoped } from '@/search/Scoped';
+import { TEXT_OF } from '@/search/scopes';
 
 type Search = { origin: Origin; label: string };
+const NO_PLACES: Place[] = [];
 
 export default function Gurdwaras() {
   const t = useTheme();
@@ -86,6 +89,7 @@ export default function Gurdwaras() {
   // Fresh results from this visit, otherwise the saved ones from last time.
   const showingSaved = places === null && !!saved;
   const list = places ?? saved?.places ?? null;
+  const find = useScoped('gurdwaras-near', list ?? NO_PLACES, TEXT_OF.place);
 
   return (
     <ScrollView style={{ flex: 1, backgroundColor: t.bg }} contentContainerStyle={{ padding: 20, paddingBottom: 48 }} keyboardShouldPersistTaps="handled">
@@ -159,7 +163,8 @@ export default function Gurdwaras() {
               {list.length === 1 ? '1 Gurdwara' : `${list.length} Gurdwaras`} {shownFor}
             </Text>
           )}
-          {list.map((p) => <PlaceCard key={p.id} p={p} />)}
+          {find.on && list.length ? <ScopedBox scope="gurdwaras" query={find.query} setQuery={find.setQuery} count={find.active ? find.shown.length : null} /> : null}
+          {find.shown.map((p) => <PlaceCard key={p.id} p={p} />)}
           {!list.length ? (
             <StateNote art={EmptySearch} body={`No Gurdwaras found ${showingSaved ? 'in your last search' : shownFor} on OpenStreetMap.`}>
               {radiusKm < 30 && !showingSaved ? <Button title="Search within 30 km" tone="ghost" onPress={() => pickRadius(30)} /> : null}

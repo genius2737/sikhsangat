@@ -11,6 +11,8 @@ import { TRACKS, TrackRow } from '@/sehajpaath/components';
 import { LICENCE, TEXT, TITLE } from '@/sehajpaath/logic';
 import { SearchBox } from '@/library/components';
 import { LIST_SEARCH_FLAG, angTrackMatches } from '@/search/listFilter';
+import { ScopedBox, useScopeQuery, useScopesOn } from '@/search/Scoped';
+import { filterRows } from '@/search/logic';
 
 // Sehaj Paath - Giani Mehnga Singh (feat_sehaj), from the Guru Granth Sahib section: one entry per recording,
 // under its exact name, with the Angs it reads. Shown in blocks of Angs so the long list is easy to move through.
@@ -21,11 +23,15 @@ export default function SehajPaath() {
   const t = useTheme();
   const { on } = useContent();
   const { item } = useListen();
-  const [q, setQ] = useState('');
+  const [typed, setQ] = useState('');
+  const scopes = useScopesOn();
+  const find = useScopeQuery('sehaj');
   if (!on('sehaj')) return <Screen style={COLUMN}><Stack.Screen options={{ title: 'Sehaj Paath' }} /><P>{TEXT.off}</P></Screen>;
   // Search (feat_list_search): by Ang number or by the recording's name.
-  const search = on(LIST_SEARCH_FLAG);
-  const shown = search && q.trim() ? TRACKS.filter((x) => angTrackMatches(q, x)) : TRACKS;
+  const search = scopes || on(LIST_SEARCH_FLAG);
+  const q = scopes ? find.q : typed;
+  // A number is an Ang; words match the recording's name (across scripts with feat_search_scopes).
+  const shown = !search || !q.trim() ? TRACKS : scopes && !/^[\d੦-੯\s]+$/.test(q) ? filterRows(TRACKS, q, (x) => x.original_name) : TRACKS.filter((x) => angTrackMatches(q, x));
   const blocks = [...new Set(shown.map((x) => Math.floor((x.angFrom - 1) / BLOCK)))];
   return (
     <Screen style={COLUMN}>
@@ -33,8 +39,9 @@ export default function SehajPaath() {
       {item?.kind === 'sehaj' ? <NowPlaying /> : null}
       <Text accessibilityRole="header" style={[typo('title', TITLE), { color: t.ink }]}>{TITLE}</Text>
       <Text style={[typo('body', TEXT.intro), { color: t.sub, marginTop: 4, marginBottom: 12 }]}>{TEXT.intro}</Text>
-      {search ? <SearchBox value={q} onChange={setQ} placeholder="Search by Ang number or name" /> : null}
-      {!shown.length ? (
+      {scopes ? <ScopedBox scope="granths" query={find.query} setQuery={find.setQuery} placeholder="Search by Ang number or name" count={q ? shown.length : null} />
+        : search ? <SearchBox value={typed} onChange={setQ} placeholder="Search by Ang number or name" /> : null}
+      {!shown.length && !scopes ? (
         <StateNote art={EmptySearch} body="Nothing matches." />
       ) : null}
       {blocks.map((b) => (

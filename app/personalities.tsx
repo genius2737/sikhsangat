@@ -8,6 +8,9 @@ import { searchAny } from '@/keyboard/logic';
 import { useContent } from '@/content';
 import { ReviewGate, Sources } from '@/review/components';
 import { FLAG, filterPersonalities, paragraphs, toPersonalities } from '@/review/logic';
+import { useScopesOn } from '@/search/Scoped';
+import { TEXT_OF } from '@/search/scopes';
+import { filterRows } from '@/search/logic';
 import { ScrollRow } from '@/ScrollRow';
 
 // Sikh personalities and martyrs (feat_personalities, waiting for review: backend/review.js). Part of Sikh History:
@@ -21,7 +24,11 @@ export default function Personalities() {
   const [q, setQ] = useState('');
   const [kind, setKind] = useState('All');
   const [open, setOpen] = useState<string | null>(null);
-  const list = useMemo(() => searchAny(three, q, (s) => filterPersonalities(all, s, kinds.includes(kind) ? kind : 'All')), [three, all, q, kind, kinds]);
+  const scopes = useScopesOn();
+  const list = useMemo(() => {
+    const k = kinds.includes(kind) ? kind : 'All';
+    return scopes && q.trim() ? filterRows(filterPersonalities(all, '', k), q, TEXT_OF.person) : searchAny(three, q, (s) => filterPersonalities(all, s, k));
+  }, [scopes, three, all, q, kind, kinds]);
   return (
     <ScrollView style={{ flex: 1, backgroundColor: t.bg }} contentContainerStyle={{ padding: 20, paddingBottom: 48 }} keyboardShouldPersistTaps="handled">
       <Stack.Screen options={{ title: 'Personalities and martyrs' }} />

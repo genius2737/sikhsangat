@@ -16,6 +16,8 @@
 // No audio is downloaded, stored or proxied: each entry carries the source's own link, and Library tracks keep their
 // own https link on sikhlive.com, which the phone streams directly. Credit is on every entry.
 
+const { filterRows } = require('./searchkey.js');
+
 // The 31 ragas of Sri Guru Granth Sahib in SGGS order, with their Ang ranges. Source: BaniDB /v2/raags (checked
 // 2026-11-20), cross-checked with the raag sections of the Shabad OS database. Two of BaniDB's Start/End numbers
 // disagree with its own labels and with the Angs themselves: Maaroo starts on Ang 989 (the field says 889, which is
@@ -288,6 +290,8 @@ function counts(entries) {
   };
 }
 
+// scoped (feat_search_scopes): q also matches across scripts (Gurmukhi, roman and Hindi spellings meet, so a roman
+// query finds a Gurmukhi first line and the other way round); see searchkey.js.
 // Filters: raga (an id, "unknown" for not known yet, or '' for all), ragi (exact name; '' all), q (every word must
 // appear), from ('list' | 'library' | ''), karaoke (true: only entries with karaoke, see markKaraoke). Sorted by raga
 // in SGGS order, then Ang, then ragi, then title; list rows keep the owner's order inside each raga. The dashboard can
@@ -298,12 +302,12 @@ const SORTS = {
   ang: (a, b) => (a.ang || 1e9) - (b.ang || 1e9) || a.title.localeCompare(b.title),
   grade: (a, b) => (a.karaoke || 'Z').localeCompare(b.karaoke || 'Z') || a.title.localeCompare(b.title),
 };
-function query(entries, { raga = '', ragi = '', q = '', from = '', source = '', play = '', karaoke = false, grade = '', sort = '', offset = 0, limit = 50 } = {}) {
+function query(entries, { raga = '', ragi = '', q = '', from = '', source = '', play = '', karaoke = false, grade = '', sort = '', offset = 0, limit = 50, scoped = false } = {}) {
   const words = loose(q).split(/\s+/).filter(Boolean);
   const order = (e) => (e.raga ? RAGA_BY_ID.get(e.raga).n : 99);
   let hits = entries.filter((e) => (!raga || (raga === UNKNOWN ? !e.raga : e.raga === raga)) && (!ragi || e.ragi === ragi) && (!from || e.from === from)
     && (!source || e.source === source) && (!play || e.play === play) && (!karaoke || !!e.karaoke) && (!grade || e.karaoke === grade));
-  if (words.length) hits = hits.filter((e) => { const h = hay(e); return words.every((w) => h.includes(w)); });
+  if (words.length) hits = scoped ? filterRows(hits, q, hay) : hits.filter((e) => { const h = hay(e); return words.every((w) => h.includes(w)); });
   const isList = (e) => (e.from === 'list' ? 0 : 1);
   hits = hits.map((e, i) => ({ e, i })).sort((a, b) => order(a.e) - order(b.e) || isList(a.e) - isList(b.e)
     || (isList(a.e) === 0 ? a.i - b.i : 0)

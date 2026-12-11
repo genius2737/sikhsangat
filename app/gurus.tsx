@@ -9,11 +9,14 @@ import { FeedbackLink } from '@/feedback/FeedbackLink';
 import { useContent } from '@/content';
 import { TEXT as LINKS } from '@/officiallinks/logic';
 import { EntryRow } from '@/page/parts';
+import { ScopedBox, useScoped } from '@/search/Scoped';
+import { TEXT_OF } from '@/search/scopes';
 
 export default function Gurus() {
   const t = useTheme();
   const gurus = useGurus();
   const { on } = useContent();
+  const scoped = useScoped('gurus', gurus, TEXT_OF.guru);
   return (
     <Screen>
       <Stack.Screen options={{ title: '' }} />
@@ -22,7 +25,8 @@ export default function Gurus() {
       <Text style={[type.body, { color: t.sub, textAlign: 'center', marginTop: 4, marginBottom: 24 }]}>Ten lives, one light, passed from Guru to Guru.</Text>
       <TimelineStrip gurus={gurus} />
       <View style={{ marginTop: 16 }}>
-        {gurus.map((g, i) => (
+        {scoped.on ? <ScopedBox scope="gurus" query={scoped.query} setQuery={scoped.setQuery} count={scoped.active ? scoped.shown.length : null} /> : null}
+        {scoped.shown.map((g) => { const i = gurus.indexOf(g); return (
           <EntryRow key={g.id} label={`${i + 1}. ${g.name}, ${g.years}. ${g.essence}`} onPress={() => router.push({ pathname: '/guru/[id]', params: { id: g.id } })}>
             <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 14 }}>
               <Text style={[type.title, { color: t.icon, width: 32, textAlign: 'center' }]}>{i + 1}</Text>
@@ -34,7 +38,7 @@ export default function Gurus() {
               </View>
             </View>
           </EntryRow>
-        ))}
+        ); })}
       </View>
       {gurus.length === 0 ? <P muted style={{ textAlign: 'center', paddingVertical: 32 }}>No Gurus to show yet.</P> : null}
       {/* The rest of Sikh history (the Gurus' family, early Gursikhs, chronology, the Bhagats, Sikh life) is in the Sikh History folder

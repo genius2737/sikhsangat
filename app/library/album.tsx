@@ -7,10 +7,11 @@ import { router, Stack, useLocalSearchParams, useNavigation } from 'expo-router'
 import { type, useTheme } from '@/ui';
 import { EmptyListen } from '@/art';
 import { StateNote } from '@/page/parts';
-import { useTracks } from '@/library/hooks';
+import { searchReady, useTracks } from '@/library/hooks';
 import { albumLabel, albumSubtitle } from '@/library/logic';
 import { ragiAddress } from '@/listen/ragi';
 import { LibraryHeader, LibraryOff, LoadState, PageFooter, TrackRow, useLibraryOn, useListStyle } from '@/library/components';
+import { ScopedBox, useScopeQuery, useScopesOn } from '@/search/Scoped';
 
 export default function Album() {
   const t = useTheme();
@@ -18,7 +19,10 @@ export default function Album() {
   const list = useListStyle();
   const { artist = '', name = '', album = '', heading = '', all = '' } = useLocalSearchParams<{ artist: string; name?: string; album: string; heading?: string; all?: string }>();
   const every = String(all) === '1';
-  const tracks = useTracks({ artist: String(artist), album: every ? null : String(album), heading: String(heading) }, enabled);
+  const scopes = useScopesOn();
+  const find = useScopeQuery(`album:${artist}:${every ? '' : album}`, 300);
+  const q = scopes && searchReady(find.q) ? find.q : '';
+  const tracks = useTracks({ artist: String(artist), album: every ? null : String(album), heading: String(heading), ...(q ? { q } : {}) }, enabled);
   const navigation = useNavigation();
   const ragiPage = {
     artist: String(artist),
@@ -26,7 +30,7 @@ export default function Album() {
     follow: (g: Parameters<typeof ragiAddress>[1]) => { if (navigation.isFocused()) router.push(ragiAddress('album', g)); },
   };
   // An album this ragi does not have (an old link, an edited address): their albums instead.
-  const missing = enabled && !every && !!artist && tracks.answered && !tracks.total;
+  const missing = enabled && !every && !!artist && !q && tracks.answered && !tracks.total;
   useEffect(() => {
     if (missing) router.replace(ragiAddress('artist', { artistId: String(artist), name: String(name), heading: String(heading), album: null }));
   }, [missing, artist, name, heading]);
@@ -47,9 +51,10 @@ export default function Album() {
           <LibraryHeader ragiPage={ragiPage}>
             <Text accessibilityRole="header" style={[type.title, { color: t.ink }]}>{every ? 'All tracks' : albumLabel(String(album))}</Text>
             <Text style={[type.label, { color: t.sub, marginTop: 4, marginBottom: 12 }]}>
-              {albumSubtitle(by, tracks.load === 'ready' ? tracks.total : null)}
+              {albumSubtitle(by, tracks.load === 'ready' && !q ? tracks.total : null)}
             </Text>
-            {tracks.load === 'ready' && !tracks.total ? <StateNote art={EmptyListen} body="Nothing here right now." /> : null}
+            {scopes ? <ScopedBox scope="library" query={find.query} setQuery={find.setQuery} count={q && tracks.load === 'ready' ? tracks.total : null} searching={!!q && tracks.load === 'loading'} /> : null}
+            {tracks.load === 'ready' && !tracks.total && !q ? <StateNote art={EmptyListen} body="Nothing here right now." /> : null}
             {tracks.load !== 'ready' ? <LoadState load={tracks.load} retry={tracks.reload} what="tracks" /> : null}
           </LibraryHeader>
         }

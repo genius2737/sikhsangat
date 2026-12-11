@@ -5,9 +5,11 @@ import { GText, ListGroup, MIN_TOUCH, P, Pill, Screen, SectionTitle, type, useTh
 import { Icon } from '@/art/Icon';
 import { CategoryDot, EventDetail, ReminderSwitch, ReviewNote, VerifyNote } from '@/calendar/EventDetail';
 import { useEventReminderSync, useEvents } from '@/calendar/hooks';
-import { addMonths, type CalEvent, CATEGORIES, CATEGORY_COLOR, countdown, eventsInMonth, FILTERS, type FilterKey, filterEvents, formatDate, monthGrid, monthTitle, NEXT_COUNT, nextEvents } from '@/calendar/logic';
+import { addMonths, type CalEvent, CATEGORIES, CATEGORY_COLOR, countdown, eventsInMonth, FILTERS, type FilterKey, filterEvents, formatDate, monthGrid, monthTitle, NEXT_COUNT, nextEvents, upcoming } from '@/calendar/logic';
 import { pressedState } from '@/a11y';
 import { ScrollRow } from '@/ScrollRow';
+import { ScopedBox, useScoped } from '@/search/Scoped';
+import { TEXT_OF } from '@/search/scopes';
 
 const WEEKDAYS = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
 const WEEKDAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
@@ -65,6 +67,9 @@ export default function CalendarScreen() {
   const [selected, setSelected] = useState<number | null>(null);
   const [open, setOpen] = useState<CalEvent | null>(null);
   const [message, setMessage] = useState('');
+  // feat_search_scopes: every event of the chosen type, each at its next date.
+  const find = useScoped('calendar', events, TEXT_OF.event);
+  const found = useMemo(() => (find.active ? upcoming(find.shown, now, find.shown.length) : []), [find.active, find.shown, now]);
 
   const byDay = useMemo(() => eventsInMonth(events, view.year, view.month), [events, view]);
   const cells = useMemo(() => monthGrid(view.year, view.month), [view]);
@@ -89,6 +94,12 @@ export default function CalendarScreen() {
       ) : null}
 
       <TypeFilter value={filter} onChange={(k) => { setFilter(k); setSelected(null); }} />
+      {find.on ? <ScopedBox scope="calendar" query={find.query} setQuery={find.setQuery} count={find.active ? found.length : null} /> : null}
+      {find.active ? (found.length ? (
+        <ListGroup>
+          {found.map((o) => <EventRow key={o.event.id} event={o.event} date={o.date} days={o.days} onOpen={() => setOpen(o.event)} onMessage={setMessage} />)}
+        </ListGroup>
+      ) : null) : (<>
 
       <View style={{ borderColor: t.line, borderBottomWidth: 1, paddingBottom: 12, marginBottom: 12 }}>
         <View style={{ flexDirection: 'row' }}>
@@ -146,6 +157,7 @@ export default function CalendarScreen() {
           {list.map((o) => <EventRow key={o.event.id} event={o.event} date={o.date} days={o.days} onOpen={() => setOpen(o.event)} onMessage={setMessage} />)}
         </ListGroup>
       )}
+      </>)}
       <P muted style={{ marginTop: 12 }}>
         Dates are the day in India. Gurpurabs follow the 2003 Nanakshahi calendar; Puranmashi, Masya, Panchami and other lunar days are worked out by the app from the sun and moon. Where calendars differ, the event says so and gives the other date: please confirm with your local Gurdwara. The switch reminds you at 8 AM the day before.
       </P>
