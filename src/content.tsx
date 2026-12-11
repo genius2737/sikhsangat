@@ -1,5 +1,5 @@
 // Loads admin-managed content from the backend, caches it, and falls back to bundled seed data.
-import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { apiBase } from './apiBase';
 import gurus from './data/seed/gurus.json';
@@ -84,6 +84,8 @@ const BUNDLED: Content = {
 };
 const CACHE_KEY = 'sangat-saathi:content:v1';
 const REFRESH_MS = 5 * 60 * 1000;
+// Job 81: a failed fetch is asked again soon (a restarting backend), not only at the next five-minute refresh.
+const RETRY_MS = [3_000, 10_000, 30_000];
 
 type Ctx = { content: Content; refresh: () => Promise<void>; online: boolean; on: (feature: string) => boolean };
 const C = createContext<Ctx>({ content: BUNDLED, refresh: async () => {}, online: false, on: () => true });
@@ -91,6 +93,11 @@ const C = createContext<Ctx>({ content: BUNDLED, refresh: async () => {}, online
 export function ContentProvider({ children }: { children: React.ReactNode }) {
   const [content, setContent] = useState<Content>(BUNDLED);
   const [online, setOnline] = useState(false);
+  // Until the switches are known (the saved copy, or the first answer) nothing is drawn: the bundled defaults have most
+  // features off, so a first visit by a link said 'not switched on' and then changed its mind.
+  const [known, setKnown] = useState(!API_URL);
+  const failed = useRef(0);
+  const retry = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
   const refresh = useCallback(async () => {
     if (!API_URL) return;
@@ -103,23 +110,26 @@ export function ContentProvider({ children }: { children: React.ReactNode }) {
       const data = await r.json();
       setContent(mergeContent(BUNDLED, data));
       setOnline(true);
+      failed.current = 0;
       AsyncStorage.setItem(CACHE_KEY, JSON.stringify(data)).catch(() => {});
     } catch {
       setOnline(false); // keep whatever we have (cache or bundled)
+      clearTimeout(retry.current);
+      if (failed.current < RETRY_MS.length) retry.current = setTimeout(refresh, RETRY_MS[failed.current++]);
     }
   }, []);
 
   useEffect(() => {
     AsyncStorage.getItem(CACHE_KEY)
-      .then((s) => { if (s) setContent(mergeContent(BUNDLED, JSON.parse(s))); })
+      .then((s) => { if (s) { setContent(mergeContent(BUNDLED, JSON.parse(s))); setKnown(true); } })
       .catch(() => {})
-      .finally(refresh);
+      .finally(() => refresh().finally(() => setKnown(true)));
     const id = setInterval(refresh, REFRESH_MS);
-    return () => clearInterval(id);
+    return () => { clearInterval(id); clearTimeout(retry.current); };
   }, [refresh]);
 
   const on = useCallback((f: string) => (content.config['feat_' + f] ?? 'on') !== 'off', [content]);
   const value = useMemo(() => ({ content, refresh, online, on }), [content, refresh, online, on]);
-  return <C.Provider value={value}>{children}</C.Provider>;
+  return <C.Provider value={value}>{known ? children : null}</C.Provider>;
 }
 export const useContent = () => useContext(C);

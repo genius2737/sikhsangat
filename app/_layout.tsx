@@ -155,6 +155,16 @@ function Shell() {
     </KeyboardArea>
   );
 }
+// Drawn inside ContentProvider, so the splash stays until there is something true to show.
+function HideSplash() {
+  useEffect(() => {
+    SplashScreen.hideAsync().catch(() => {});
+    // The web page's own splash (public/index.html).
+    if (Platform.OS === 'web') document.getElementById('splash')?.remove();
+  }, []);
+  return null;
+}
+
 export default function Root() {
   const [loaded, error] = useFonts(appFonts);
   useEffect(() => { removeOldCache(); syncRemindersOnStart(); }, []);
@@ -168,17 +178,12 @@ export default function Root() {
     return () => clearTimeout(h);
   }, []);
   const ready = loaded || !!error || waited;
-  useEffect(() => {
-    if (!ready) return;
-    SplashScreen.hideAsync().catch(() => {});
-    // The web page's own splash (public/index.html).
-    if (Platform.OS === 'web') document.getElementById('splash')?.remove();
-  }, [ready]);
   // Keep the splash up until fonts are ready (if they fail, system fonts are used).
   if (!ready) return null;
   return (
     <AppProvider>
       <ContentProvider>
+        <HideSplash />
         <OnboardingProvider>
           <ListenProvider>
             <Shell />
