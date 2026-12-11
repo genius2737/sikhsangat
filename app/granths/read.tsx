@@ -108,6 +108,12 @@ export default function Read() {
         sections={info.sections}
         text={extras.text}
         errorOf={extras.errorOf}
+        errorExtra={
+          <View style={[column, { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 8, paddingHorizontal: 20 }]}>
+            <Pill label={SOURCES.G.en} icon="book-outline" onPress={() => router.push('/sggs')} />
+            <Pill label={L.title} icon="albums-outline" onPress={() => router.push('/granths')} />
+          </View>
+        }
         footer={info.prev || info.next ? (
           <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 8, marginTop: 16 }}>
             <Pill label={L.prev} icon="chevron-back" disabled={!info.prev} onPress={() => go(info.prev)} />

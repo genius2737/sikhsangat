@@ -58,7 +58,7 @@ export const S: Record<Lang, Strings> = {
     problems: {
       busy: 'BaniDB is busy right now. Please wait a minute and try again.',
       missing: 'BaniDB does not have this. Go back and pick another.',
-      offline: 'Could not reach BaniDB. Check your connection and try again.',
+      offline: 'Could not load. Check your connection and try again.',
     },
     offlineCopy: 'Saved copy on this phone', noText: 'No text returned.',
     readAlongPothi: 'Read along with kirtan in Kirtan Pothi', keertanNote: 'Amrit Keertan headings in BaniDB order. Each shabad shows its own source.',
@@ -99,7 +99,7 @@ export const S: Record<Lang, Strings> = {
     problems: {
       busy: 'BaniDB ਇਸ ਵੇਲੇ ਰੁੱਝਿਆ ਹੈ। ਕਿਰਪਾ ਕਰਕੇ ਇੱਕ ਮਿੰਟ ਰੁਕ ਕੇ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।',
       missing: 'BaniDB ਕੋਲ ਇਹ ਨਹੀਂ ਹੈ। ਵਾਪਸ ਜਾ ਕੇ ਕੋਈ ਹੋਰ ਚੁਣੋ।',
-      offline: 'BaniDB ਤੱਕ ਨਹੀਂ ਪਹੁੰਚ ਸਕੇ। ਇੰਟਰਨੈੱਟ ਵੇਖ ਕੇ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।',
+      offline: 'ਲੋਡ ਨਹੀਂ ਹੋ ਸਕਿਆ। ਇੰਟਰਨੈੱਟ ਵੇਖ ਕੇ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।',
     },
     offlineCopy: 'ਇਸ ਫ਼ੋਨ ਤੇ ਰੱਖੀ ਕਾਪੀ', noText: 'ਕੋਈ ਲਿਖਤ ਨਹੀਂ ਆਈ।',
     readAlongPothi: 'ਕੀਰਤਨ ਪੋਥੀ ਵਿੱਚ ਕੀਰਤਨ ਨਾਲ ਪੜ੍ਹੋ', keertanNote: 'BaniDB ਦੇ ਕ੍ਰਮ ਵਿੱਚ ਅੰਮ੍ਰਿਤ ਕੀਰਤਨ ਦੇ ਸਿਰਲੇਖ। ਹਰ ਸ਼ਬਦ ਆਪਣਾ ਸਰੋਤ ਦੱਸਦਾ ਹੈ।',
@@ -140,7 +140,7 @@ export const S: Record<Lang, Strings> = {
     problems: {
       busy: 'BaniDB अभी व्यस्त है। कृपया एक मिनट रुककर फिर कोशिश करें।',
       missing: 'BaniDB के पास यह नहीं है। वापस जाकर कुछ और चुनें।',
-      offline: 'BaniDB तक नहीं पहुँच सके। इंटरनेट देखकर फिर कोशिश करें।',
+      offline: 'लोड नहीं हो सका। इंटरनेट देखकर फिर कोशिश करें।',
     },
     offlineCopy: 'इस फ़ोन पर रखी प्रति', noText: 'कोई पाठ नहीं आया।',
     readAlongPothi: 'कीर्तन पोथी में कीर्तन के साथ पढ़ें', keertanNote: 'BaniDB के क्रम में अमृत कीर्तन के शीर्षक। हर शबद अपना स्रोत बताता है।',
