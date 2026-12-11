@@ -201,6 +201,12 @@ export const GLYPHS = {
   tv: line(box(3, 5, 18, 12, 2) + 'M8 20.500h8M12 17v3.500'),
   unlink: line('M10.500 7l2-2a4.200 4.200 0 0 1 6 6l-2 2M13.500 17l-2 2a4.200 4.200 0 0 1-6-6l2-2M4 4l16 16'),
   videocam: line(box(3, 6.5, 12.5, 11, 2) + 'M15.500 10.500l5.500-3v9l-5.500-3'),
+  // Listening (job 74): one drawing for each place, so no two entries on More look alike.
+  tanpura: line(circle(8.5, 16.5, 4.5) + 'M11.700 13.300L19 6M17.500 4.500l2.500 2.500M15.500 6.500l2 2' + dot(8.500, 16.500)),
+  vaja: line(box(3.500, 9, 17, 10, 2) + 'M3.500 13h17M7.500 13v6M12 13v6M16.500 13v6M6 9V6.500h12V9'),
+  'paath-audio': line('M3.500 5.500h9v13h-9ZM6 9.500h4M6 12.500h4M6 15.500h2M15.500 9c1.500 1.800 1.500 4.200 0 6M18.500 6.500c3 3.200 3 7.800 0 11'),
+  disc: line(RING + circle(12, 12, 2.5) + 'M12 6a6 6 0 0 0-6 6'),
+  sunrise: line('M3 18h18M7 18a5 5 0 0 1 10 0M12 6v3M5 10l2 2M19 10l-2 2'),
 } satisfies Record<string, Glyph>;
 
 type Base = keyof typeof GLYPHS;

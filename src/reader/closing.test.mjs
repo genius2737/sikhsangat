@@ -4,19 +4,22 @@ import { isClosingMark, joinClosingMarks, spaceBefore } from './closing.ts';
 
 let n = 0;
 const test = (name, fn) => { fn(); n++; console.log('ok  :', name); };
-const NB = ' ';
+const NB = '\u00a0';
 
-test('the mark is joined to the last word, the other spaces stay', () => {
-  assert.equal(joinClosingMarks('ਸਤਿ ਨਾਮੁ ॥'), `ਸਤਿ ਨਾਮੁ${NB}॥`);
-  assert.equal(joinClosingMarks('ਸਤਿ ਨਾਮੁ ॥੧॥'), `ਸਤਿ ਨਾਮੁ${NB}॥੧॥`);
-  assert.equal(joinClosingMarks('ਕਰਤਾ ਪੁਰਖੁ ।'), `ਕਰਤਾ ਪੁਰਖੁ${NB}।`);
+test('the mark and the last word are joined to the word before, the other spaces stay', () => {
+  assert.equal(joinClosingMarks('ਸਤਿ ਨਾਮੁ ਕਰਤਾ ॥'), `ਸਤਿ ਨਾਮੁ${NB}ਕਰਤਾ${NB}॥`);
+  assert.equal(joinClosingMarks('ਸਤਿ ਨਾਮੁ ॥੧॥'), `ਸਤਿ${NB}ਨਾਮੁ${NB}॥੧॥`);
+  assert.equal(joinClosingMarks('ਕਰਤਾ ਪੁਰਖੁ ।'), `ਕਰਤਾ${NB}ਪੁਰਖੁ${NB}।`);
+  assert.equal(joinClosingMarks('ਲਖ ਵਾਰ ॥ ਚੁਪੈ ਚੁਪ ਨ'), `ਲਖ${NB}ਵਾਰ${NB}॥ ਚੁਪੈ ਚੁਪ ਨ`);
 });
-test('a line without a mark is unchanged, and so is the letter content', () => {
+test('a line without a mark is unchanged, and the letters are never touched', () => {
   assert.equal(joinClosingMarks('ਸਤਿ ਨਾਮੁ'), 'ਸਤਿ ਨਾਮੁ');
-  assert.equal(joinClosingMarks('ਸਤਿ ਨਾਮੁ ॥').replace(new RegExp(NB, 'g'), ' '), 'ਸਤਿ ਨਾਮੁ ॥');
+  const line = 'ਸੋਚੈ ਸੋਚਿ ਨ ਹੋਵਈ ਜੇ ਸੋਚੀ ਲਖ ਵਾਰ ॥';
+  assert.equal(joinClosingMarks(line).replaceAll(NB, ' '), line);
 });
-test('word by word: a no-break space only before a mark', () => {
-  const w = ['ਸਤਿ', 'ਨਾਮੁ', '॥੧॥'];
-  assert.equal(spaceBefore(w, 1), ' '); assert.equal(spaceBefore(w, 2), NB); assert.equal(isClosingMark('॥'), true); assert.equal(isClosingMark('ਨਾਮੁ'), false);
+test('word by word: the same joins as the whole line', () => {
+  const w = ['ਸੋਚੀ', 'ਲਖ', 'ਵਾਰ', '॥੧॥'];
+  assert.deepEqual([1, 2, 3].map((k) => spaceBefore(w, k)), [' ', NB, NB]);
+  assert.equal(isClosingMark('॥'), true); assert.equal(isClosingMark('ਨਾਮੁ'), false);
 });
 console.log(`${n} closing mark tests passed`);

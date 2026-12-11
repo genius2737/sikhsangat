@@ -24,6 +24,7 @@ import KirtanHarmonium from './KirtanHarmonium';
 import {
   MEANINGS, MEANING_TEXT, SCRIPTS, SCRIPT_TEXT, aidsCredit, rowsFor, toggleMeaning, toggleScript, type Meaning, type Script,
 } from './kirtanText';
+import { joinClosingMarks, spaceBefore } from '@/reader/closing';
 
 const LINE_HEIGHT = 1.55;
 // Most kirtan timings are per line only, found by an automatic audio check. Words light only where the word checks passed.
@@ -137,14 +138,14 @@ export default function KirtanLines() {
               return (
                 <Text key={`${r.kind}:${r.key}`} style={{ fontFamily: fontOf(r.key), fontSize: fs, lineHeight: Math.round(fs * LINE_HEIGHT), color, marginTop: i === 0 ? 0 : 4 }}>
                   {r.kind === 'script' && r.key === 'gurmukhi' && words && view.lit
-                    ? words.map((w, j) => <Text key={j} style={{ color: j === word ? t.accent : t.onNavy }}>{j ? ' ' : ''}{w.w}</Text>)
-                    : r.text}
+                    ? words.map((w, j) => <Text key={j} style={{ color: j === word ? t.accent : t.onNavy }}>{j ? spaceBefore(words.map((x) => x.w), j) : ''}{w.w}</Text>)
+                    : joinClosingMarks(r.text)}
                 </Text>
               );
             }) : null}
             {nextLine ? (
               <Text style={{ fontFamily: fontOf(nextLine.key), fontSize: nextSize, lineHeight: Math.round(nextSize * LINE_HEIGHT), color: t.onNavySub, marginTop: 10 }}>
-                {nextLine.text}
+                {joinClosingMarks(nextLine.text)}
               </Text>
             ) : null}
           </View>

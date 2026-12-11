@@ -813,11 +813,15 @@ function importAll(input) {
 
 // The app's own faces (assets/fonts, SIL OFL), for the dashboard. Only these names are ever read.
 const ADMIN_FONTS = new Set(['TiroGurmukhi_400Regular', 'MuktaMahee_400Regular', 'MuktaMahee_500Medium', 'MuktaMahee_600SemiBold', 'Mukta_400Regular'].map((n) => `${n}.ttf`));
-function sendFont(res, name) {
+const gzFonts = new Map(); // at most the five names above
+function sendFont(req, res, name) {
   const file = path.join(__dirname, '..', 'assets', 'fonts', name);
   if (!ADMIN_FONTS.has(name) || !fs.existsSync(file)) return send(res, 404, { error: 'Not found' });
-  res.writeHead(200, { 'Content-Type': 'font/ttf', 'Cache-Control': 'public, max-age=604800', 'X-Content-Type-Options': 'nosniff' });
-  res.end(fs.readFileSync(file));
+  const head = { 'Content-Type': 'font/ttf', 'Cache-Control': 'public, max-age=604800', 'X-Content-Type-Options': 'nosniff', Vary: 'Accept-Encoding' };
+  if (!/\bgzip\b/.test(req.headers['accept-encoding'] || '')) { res.writeHead(200, head); return res.end(fs.readFileSync(file)); }
+  if (!gzFonts.has(name)) gzFonts.set(name, zlib.gzipSync(fs.readFileSync(file)));
+  res.writeHead(200, { ...head, 'Content-Encoding': 'gzip' });
+  res.end(gzFonts.get(name));
 }
 
 // The dashboard's inline script runs under a per-request nonce; nothing else may execute.
@@ -955,7 +959,7 @@ const server = http.createServer(async (req, res) => {
     const parts = url.pathname.split('/').filter(Boolean);
 
     if (parts[0] === 'admin' || url.pathname === '/') return sendAdmin(res);
-    if (req.method === 'GET' && parts[0] === 'api' && parts[1] === 'fonts' && parts.length === 3) return sendFont(res, parts[2]);
+    if (req.method === 'GET' && parts[0] === 'api' && parts[1] === 'fonts' && parts.length === 3) return sendFont(req, res, parts[2]);
     // The TV app's page (backend/tvgate.js): the photosensitivity notice is a native form, decided on the server.
     if (parts[0] === 'tv' && tvPage.handle(req, res)) return;
     if (parts[0] !== 'api') return send(res, 404, { error: 'not found' });

@@ -11,6 +11,7 @@ import { getKeertanHeaders, getKeertanIndex } from '@/sources/api';
 import { Loading, openTarget, useLoad, useStrings } from '@/sources/components';
 import { SearchBox } from '@/library/components';
 import { LIST_SEARCH_FLAG, listMatches } from '@/search/listFilter';
+import { joinClosingMarks } from '@/reader/closing';
 
 export default function Keertan() {
   const t = useTheme();
@@ -41,14 +42,14 @@ export default function Keertan() {
         !index.data ? <Loading err={index.err} retry={index.retry} /> : (
           <ListGroup>
             {shabads.map((x, i) => (
-              <ListItem key={`${x.shabadId}:${i}`} label={x.gurmukhi || `${x.shabadId}`} onPress={() => openTarget({ kind: 'keertan', n: x.shabadId })} />
+              <ListItem key={`${x.shabadId}:${i}`} label={joinClosingMarks(x.gurmukhi || `${x.shabadId}`)} onPress={() => openTarget({ kind: 'keertan', n: x.shabadId })} />
             ))}
           </ListGroup>
         )
       ) : !heads.data ? <Loading err={heads.err} retry={heads.retry} /> : (
         <ListGroup>
           {headings.map(({ h, i }) => (
-            <ListItem key={h.id} label={`${i + 1}. ${h.gurmukhi}`} detail={h.translit} onPress={() => router.push({ pathname: '/granths/keertan', params: { h: String(h.id) } })} />
+            <ListItem key={h.id} label={joinClosingMarks(`${i + 1}. ${h.gurmukhi}`)} detail={h.translit} onPress={() => router.push({ pathname: '/granths/keertan', params: { h: String(h.id) } })} />
           ))}
         </ListGroup>
       )}

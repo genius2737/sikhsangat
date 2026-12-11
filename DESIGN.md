@@ -101,6 +101,8 @@ Nothing has a sharp corner. Every radius is a token in `src/theme.ts` (`radius`)
 | `mark` | 8 | small marks and badges |
 | `round` | full | avatars, icon seats, dots, switches and bars |
 
+Tiles for banis (Nitnem, Paath audio) carry no icon seat: the Gurmukhi name leads and the group heading has the one small mark.
+
 **Entry tile** (`ArchTile` in `ArchGrid`, `src/ui.tsx`): a gurdwara arch on top, a soft base, a round icon seat in the gold
 wash, the label under it, an optional detail line. Two columns on a phone, three on a wide screen, the arch growing with
 the tile. It is the only way a screen offers a place to go (More, Home, Nitnem, Paath, Granths, Learn). The label sits

@@ -8,6 +8,7 @@ import { Icon } from '@/art/Icon';
 import { searchFirstLettersPage, type SearchHit } from '@/api/banidb';
 import { Button, GURMUKHI_LINE, fonts, type, useIconText, useTheme, radius, MIN_TOUCH } from '@/ui';
 import { MIN_QUERY, cleanQuery } from './ang';
+import { joinClosingMarks } from '@/reader/closing';
 
 const DEBOUNCE_MS = 450;
 
@@ -108,7 +109,7 @@ export function FirstLetterSearch({ onOpen }: { onOpen: (hit: SearchHit) => void
             style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 56, paddingVertical: 10, borderTopWidth: i ? 1 : 0, borderTopColor: t.line, opacity: pressed ? 0.7 : 1 })}
           >
             <View style={{ flex: 1 }}>
-              <Text style={{ color: t.ink, fontFamily: fonts.gurmukhi, fontSize: 20, lineHeight: GURMUKHI_LINE(20) }}>{h.gurmukhi}</Text>
+              <Text style={{ color: t.ink, fontFamily: fonts.gurmukhi, fontSize: 20, lineHeight: GURMUKHI_LINE(20) }}>{joinClosingMarks(h.gurmukhi)}</Text>
               {h.english ? <Text numberOfLines={2} style={[type.small, { color: t.sub }]}>{h.english}</Text> : null}
             </View>
             <Text style={[type.label, { color: t.sub }]}>{`Ang ${h.ang ?? '–'}`}</Text>

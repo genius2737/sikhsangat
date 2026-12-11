@@ -103,17 +103,20 @@ try {
     assert(!/Seva and streak|ਸੇਵਾ ਅਤੇ ਲੜੀ/.test(await body()), 'Home shows it while off');
     await go('/more');
     assert(!(await body()).includes('Seva and streak'), 'More shows it while off');
-    await go('/seva'); await see('ਚਾਲੂ ਨਹੀਂ');
-    await go('/seva/board'); await see('ਚਾਲੂ ਨਹੀਂ');
+    await go('/seva'); await see('not switched on');
+    await go('/seva/board'); await see('not switched on');
   });
 
   await setSwitches({ feat_points: 'on', feat_accounts: 'on' });
   // Short minimum times, so the run does not read Chaupai Sahib for its real minutes.
   await j('PUT', '/api/admin/points/config', { minSeconds: { 9: 5 }, minMalaSeconds: 2 }, admin);
 
-  await check('Punjabi first, and the choice of English holds on Home and More too', async () => {
+  await check('the app language first (English); a chip tapped on Seva holds there and never changes Home', async () => {
+    await go('/seva'); await see('Light your diya today');
+    await btn('ਪੰਜਾਬੀ').click(); await see('ਅੱਜ ਆਪਣਾ ਦੀਵਾ ਜਗਾਓ');
     await go('/seva'); await see('ਅੱਜ ਆਪਣਾ ਦੀਵਾ ਜਗਾਓ');
-    await btn('English').click(); await see('Light your diya today');
+    await go('/'); assert(/Seva and streak/.test(await body()) && !/ਸੇਵਾ/.test(await body()), 'Home left the app language');
+    await go('/seva'); await btn('English').click(); await see('Light your diya today');
   });
   await check('guest: Home and More lead there; an unlit diya, an empty calendar and no scolding words', async () => {
     await go('/');

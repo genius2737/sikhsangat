@@ -19,10 +19,15 @@ import {
   type Hit, type Lang, type SearchSource, type SourceId, type SourceVerse, type Target,
 } from './logic';
 import { S } from './strings';
+import { tr } from '@/paath/logic';
+import { useAppLang } from '@/onboarding/store';
+import { joinClosingMarks } from '@/reader/closing';
 
 export function useStrings() {
   const { state, ready } = useSources();
-  return { L: S[state.lang], lang: state.lang, state, ready };
+  const app = useAppLang();
+  const lang: Lang = state.picked ? state.lang : app;
+  return { L: S[lang], lang, state, ready };
 }
 
 export const LANG_NAME: Record<Lang, string> = { pa: 'ਪੰਜਾਬੀ', en: 'English', hi: 'हिन्दी' };
@@ -73,7 +78,7 @@ export const openTarget = (t: Target, focus?: string) => router.push({ pathname:
 
 // The Reader's extras for these screens: the aids BaniDB returned for this text, Follow along, and labels.
 export function useReaderExtras(verses: SourceVerse[] | null) {
-  const { L, state } = useStrings();
+  const { L, state, lang } = useStrings();
   const has = aidsOf(verses ?? []);
   const order: Aid[] = ['punjabi', 'english', 'hindi', 'hindiTranslit', 'translit'];
   const shown = { punjabi: has.punjabi && state.aids.punjabi, english: has.english && state.aids.english, hindi: has.hindi && state.aids.hindi, hindiTranslit: has.hindiTranslit && state.aids.hindiTranslit, translit: has.translit && state.aids.translit };
@@ -85,7 +90,9 @@ export function useReaderExtras(verses: SourceVerse[] | null) {
     start: L.follow, stop: L.followStop, note: L.followNote, next: L.nextLine, paceLabel: L.paceLabel,
     pace: state.pace, paces: PACES, paceName: (p) => L.pace(p as (typeof PACES)[number]), setPace: (p) => setPace(p as (typeof PACES)[number]), lineMs,
   };
-  const text: Partial<ReaderText> = { credit: L.credit, retry: L.retry, noText: L.noText, sections: L.sections, larivaar: L.aids.larivaar, options: L.textOptions, optionsLabel: L.textOptionsLabel };
+  const text: Partial<ReaderText> = { credit: L.credit, retry: L.retry, noText: L.noText, sections: L.sections, larivaar: L.aids.larivaar, options: L.textOptions, optionsLabel: L.textOptionsLabel,
+    // The bottom bar speaks the same language as the rest of this screen.
+    autoScroll: tr('barAuto', lang), stopScroll: tr('barStop', lang), save: tr('barSave', lang), saved: tr('barSaved', lang) };
   return { aids, follow, text, errorOf: (e: unknown) => L.problems[problemOf(e)] };
 }
 
@@ -182,7 +189,7 @@ export function SourceSearch() {
             accessibilityLabel={`${h.gurmukhi}. ${h.source ? SOURCES[h.source].en : ''} ${where}`}
             style={({ pressed }) => ({ minHeight: 56, paddingVertical: 10, borderTopWidth: i ? 1 : 0, borderTopColor: t.line, opacity: pressed ? 0.7 : 1 })}
           >
-            <Text style={{ color: t.ink, fontFamily: fonts.gurmukhi, fontSize: 19, lineHeight: GURMUKHI_LINE(19) }}>{h.gurmukhi}</Text>
+            <Text style={{ color: t.ink, fontFamily: fonts.gurmukhi, fontSize: 19, lineHeight: GURMUKHI_LINE(19) }}>{joinClosingMarks(h.gurmukhi)}</Text>
             {h.english ? <Text numberOfLines={2} style={[type.small, { color: t.sub }]}>{h.english}</Text> : null}
             <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}>
               <SourceBadge src={h.source} lang={lang} />

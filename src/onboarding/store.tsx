@@ -26,6 +26,9 @@ type Ctx = {
 };
 const C = createContext<Ctx>({ ready: false, flagOn: false, saved: DEFAULT_SAVED, t: (k) => k, setLang: () => {}, finish: () => {}, restart: () => {}, welcomeDone: () => {}, explain: async () => true });
 export const useOnboarding = () => useContext(C);
+// The one interface language of every screen: chosen in the welcome tour or Settings (English until chosen). The
+// meanings shown under Gurbani are their own settings.
+export const useAppLang = () => useContext(C).saved.lang;
 
 export function OnboardingProvider({ children }: { children: React.ReactNode }) {
   const { on, content } = useContent();

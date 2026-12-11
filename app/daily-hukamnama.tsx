@@ -15,8 +15,10 @@ import {
   LANGS, LANG_NAMES, aidsFor, cleanPrefs, dayLabel, followLines, indiaDate, isDate, karaokeMode, lineIndex, timingsId, tr,
   type ArchiveItem, type HukamDay, type Lang,
 } from '@/dailyhukamnama/logic';
+import { useAppLang } from '@/onboarding/store';
 import { NoServer, NotYet, loadArchive, loadDay } from '@/dailyhukamnama/api';
 import { openLink } from '@/links/open';
+import { joinClosingMarks } from '@/reader/closing';
 
 // Today's Hukamnama (feat_daily_hukamnama, off by default): the Hukamnama of Sachkhand Sri Harmandir Sahib for a date,
 // with its Ang, Play (the Hukamnama Audio) and Katha (the Katha Audio), both streamed from SGPC's own links with SGPC
@@ -28,8 +30,11 @@ const TICK_MS = 200;
 const meaningFace = { fontFamily: fonts.body, fontSize: 17, lineHeight: GURMUKHI_LINE(17) };
 
 function usePrefs() {
-  const [lang, setLangState] = useState<Lang>('pa');
-  useEffect(() => { AsyncStorage.getItem(PREFS_KEY).then((s) => setLangState(cleanPrefs(s).lang)).catch(() => {}); }, []);
+  const app = useAppLang();
+  // Only a tapped chip is saved; without one the screen follows the app language.
+  const [picked, setLangState] = useState<Lang | null>(null);
+  useEffect(() => { AsyncStorage.getItem(PREFS_KEY).then((s) => { if (s) setLangState(cleanPrefs(s).lang); }).catch(() => {}); }, []);
+  const lang = picked ?? app;
   const setLang = useCallback((l: Lang) => { setLangState(l); AsyncStorage.setItem(PREFS_KEY, JSON.stringify({ lang: l })).catch(() => {}); }, []);
   return { lang, setLang };
 }
@@ -191,7 +196,7 @@ export default function DailyHukamnama() {
                   accessibilityLabel={on ? `Now: ${l.gurmukhi}` : undefined}>
                   <GText size={l.heading ? 18 : 23} muted={l.heading} style={centre}>{l.gurmukhi}</GText>
                   {a.translit ? <Text style={[typo('small', a.translit), { color: t.sub, marginTop: 2, fontStyle: lang === 'en' ? 'italic' : 'normal' }]}>{a.translit}</Text> : null}
-                  {a.meaning ? <Text style={[typo('body', a.meaning), hasGurmukhi(a.meaning) && meaningFace, { color: t.sub, marginTop: 4 }]}>{a.meaning}</Text> : null}
+                  {a.meaning ? <Text style={[typo('body', a.meaning), hasGurmukhi(a.meaning) && meaningFace, { color: t.sub, marginTop: 4 }]}>{joinClosingMarks(a.meaning)}</Text> : null}
                 </View>
               );
             })}

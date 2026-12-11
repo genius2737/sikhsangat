@@ -43,12 +43,12 @@ export default function PaathAudio() {
       ) : null}
       {[...new Set(perBani.map((f) => f.folder))].map((folder) => (
         <View key={folder}>
-          <SectionTitle title={FOLDER_NAMES[folder][lang]} />
+          <SectionTitle title={FOLDER_NAMES[folder][lang]} mark="paath-audio" />
           <ArchGrid>
             {perBani.filter((f) => f.folder === folder).map((f) => (
               <ArchTile
                 key={f.baniId}
-                icon="headset"
+                gurmukhi={NITNEM.find((x) => x.id === f.baniId)?.gurmukhi}
                 label={nameOf(f.baniId)}
                 detail={versionsText(f.count, lang)}
                 onPress={() => router.push({ pathname: '/paath/bani', params: { id: String(f.baniId) } })}
@@ -59,7 +59,7 @@ export default function PaathAudio() {
       ))}
       {groups.map((g) => (
         <View key={g.id}>
-          <SectionTitle title={FOLDER_NAMES[g.id][lang]} />
+          <SectionTitle title={FOLDER_NAMES[g.id][lang]} mark="paath-audio" />
           {g.banis.map((b) => (
             <View key={b.baniId} style={{ marginBottom: 8 }}>
               <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 8 }}>

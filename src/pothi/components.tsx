@@ -8,6 +8,7 @@ import { EmptyOffline, EmptySaved, EmptySearch } from '@/art/objects';
 import { useContent } from '@/content';
 import type { ShabadRef } from './logic';
 import { S } from './strings';
+import { joinClosingMarks } from '@/reader/closing';
 
 // A readable column: full width on a phone, centred on a wide web screen.
 export const COLUMN = column;
@@ -35,7 +36,7 @@ export function ShabadRow({ r, onPress, line, right }: { r: ShabadRef; onPress: 
         accessibilityLabel={`${line || r.first}. ${where}`}
         style={({ pressed }) => ({ flex: 1, minHeight: MIN_TOUCH, paddingVertical: 12, opacity: pressed ? 0.7 : 1 })}
       >
-        <Text style={{ fontFamily: fonts.gurmukhi, fontSize: 19, lineHeight: GURMUKHI_LINE(19), color: t.ink }}>{line || r.first}</Text>
+        <Text style={{ fontFamily: fonts.gurmukhi, fontSize: 19, lineHeight: GURMUKHI_LINE(19), color: t.ink }}>{joinClosingMarks(line || r.first)}</Text>
         {r.roman && !line ? <Text style={[type.small, { color: t.sub }]} numberOfLines={1}>{r.roman}</Text> : null}
         {where ? <Text style={[type.small, { color: t.sub }]}>{where}</Text> : null}
       </Pressable>

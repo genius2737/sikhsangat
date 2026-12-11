@@ -1,6 +1,8 @@
 // Share cards (feat_share_card): a verse or a progress summary drawn as one picture with the app name.
 // Pure functions: they return SVG text. Gurmukhi is written through exactly as given (only XML-escaped).
 // Original design: cream page, navy band, marigold rule. No sacred symbol is used as decoration.
+import { joinClosingMarks } from '../reader/closing.ts';
+
 export const APP_NAME = 'Sangat Saathi';
 export const CARD_W = 1080;
 export const CARD_H = 1350;
@@ -14,7 +16,7 @@ export const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;')
 export function wrap(text: string, max: number): string[] {
   const out: string[] = [];
   let line = '';
-  for (const w of text.split(/\s+/).filter(Boolean)) {
+  for (const w of text.split(/[ \t\r\n]+/).filter(Boolean)) {
     if (line && (line + ' ' + w).length > max) { out.push(line); line = w; } else line = line ? line + ' ' + w : w;
   }
   if (line) out.push(line);
@@ -42,7 +44,7 @@ const clip = (rows: string[], max: number) => rows.length > max ? [...rows.slice
 export type CardVerse = { gurmukhi: string; english?: string; ang?: number };
 
 export function verseCardSvg(v: CardVerse): string {
-  const g = clip(wrap(v.gurmukhi, 22), 6);
+  const g = clip(wrap(joinClosingMarks(v.gurmukhi), 22), 6);
   const e = v.english ? clip(wrap(v.english, 46), 6) : [];
   const gy = 330, gGap = 120;
   const ey = gy + g.length * gGap + 40;

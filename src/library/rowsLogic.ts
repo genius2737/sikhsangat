@@ -9,17 +9,19 @@
 // equals the Gurmukhi line's, otherwise the whole line is lit.
 import { norm, type LineAids } from './kirtanText.ts';
 import { isSggsPlace } from './wordsync.ts';
+import type { TextKey } from '../paath/logic.ts';
 
 export type RowKey = 'gurmukhi' | 'devanagari' | 'roman' | 'pa' | 'en' | 'hi';
 export const ROW_ORDER: RowKey[] = ['gurmukhi', 'devanagari', 'roman', 'en', 'hi']; // without feat_meanings_punjabi
 export const ROW_KIND: Record<RowKey, 'script' | 'meaning'> = { gurmukhi: 'script', devanagari: 'script', roman: 'script', pa: 'meaning', en: 'meaning', hi: 'meaning' };
-export const ROW_LABEL: Record<RowKey, { label: string; a11y: string }> = {
-  gurmukhi: { label: 'ਗੁਰਮੁਖੀ', a11y: 'Gurmukhi, always shown' },
-  devanagari: { label: 'हिन्दी शब्द', a11y: 'Hindi words in Devanagari' },
-  roman: { label: 'Roman', a11y: 'Words in Roman letters' },
-  pa: { label: 'ਪੰਜਾਬੀ ਅਰਥ', a11y: 'Punjabi meaning' },
-  en: { label: 'English meaning', a11y: 'English meaning' },
-  hi: { label: 'हिन्दी अर्थ', a11y: 'Hindi meaning' },
+// `text` names the row's label in the app language (TEXT in src/paath/logic.ts).
+export const ROW_LABEL: Record<RowKey, { text: TextKey; a11y: string }> = {
+  gurmukhi: { text: 'rowGurmukhi', a11y: 'Gurmukhi, always shown' },
+  devanagari: { text: 'rowDevanagari', a11y: 'Hindi words in Devanagari' },
+  roman: { text: 'rowRoman', a11y: 'Words in Roman letters' },
+  pa: { text: 'rowPa', a11y: 'Punjabi meaning' },
+  en: { text: 'rowEn', a11y: 'English meaning' },
+  hi: { text: 'rowHi', a11y: 'Hindi meaning' },
 };
 export const NOT_AVAILABLE = 'not available';
 

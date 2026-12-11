@@ -236,7 +236,7 @@ function runOtherTests() {
     && ef.gurmukhi && ef.review && ef.review.options.join() === 'needs review,checked' && ef.review.blankLabel, 'events schema has category, Gurmukhi title, checked and review');
   ok(/lunar/i.test(ef.date.label) && /YYYY-MM-DD/.test(ef.date.label) && !('check' in ef.date), 'date label explains lunar dates, validator not sent to the dashboard');
   r = await j('GET', '/api/events'); ok(r.j.length > 150 && r.j.every((e) => e.checked === 'no' && !/VERIFY BEFORE PUBLISHING/i.test(e.note)), 'seed events (from /api/events) are marked unchecked, without owner-only wording in the note');
-  r = await j('GET', '/api/content'); ok(r.j.announcements.every((a) => !/admin dashboard|edit this message/i.test(`${a.title} ${a.body}`)), 'the seed announcement has no owner-only instructions (audit H3)');
+  r = await j('GET', '/api/content'); ok(r.j.announcements.length === 0, 'a new install has no announcement: no sample text on Home (job 74, audit H3)');
   { const raw = await fetch(base + '/api/account/signin', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: 'null' }); const rj = await raw.json(); ok(raw.status === 400 && rj.error === 'Expected a JSON object', 'a null body gets a plain 400, not a JS error (audit L8)'); }
   { const a = await j('POST', '/api/admin/announcements', { title: 'Draft', body: 'Not yet', active: 'no' }, t); const pub = await j('GET', '/api/announcements'); ok(pub.j.every((x) => x.active !== 'no') && !pub.j.some((x) => x.title === 'Draft'), 'GET /api/announcements leaves out drafts (audit L8)'); await j('DELETE', '/api/admin/announcements/' + a.j.id, null, t); }
   r = await j('POST', '/api/admin/events', { date: '04-14', title: 'Yearly', category: 'Gurpurab' }, t); const eid = r.j.id;

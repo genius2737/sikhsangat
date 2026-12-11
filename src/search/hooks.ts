@@ -20,6 +20,7 @@ import { useOffline } from '@/library/offline';
 import { getJson, HttpError } from '@/library/api';
 import { parseTracks, tracksQuery } from '@/library/logic';
 import banisFile from './banis.json';
+import { useOnboarding } from '@/onboarding/store';
 import {
   EMPTY_HISTORY, HISTORY_KEY, addOpened, addRecent, baniDbPlan, baniItems, buildIndex, clearHistory, describeRoute, destinationItems,
   eventItems, guruItems, langOf, lineItems, nameItems, parseBaniDbLines, parseHistory, radioItems, rankFound, removeOpened, removeRecent,
@@ -60,9 +61,11 @@ const deviceLang = (): Lang => {
 export function useSearchHistory() {
   ensureLoaded();
   const h = useSyncExternalStore(subscribe, () => history, () => history);
+  const tour = useOnboarding();
   return {
     history: h,
-    lang: h.lang ?? deviceLang(),
+    // The tapped chip, else the app language (the device's while the welcome tour, which asks for it, is off).
+    lang: h.lang ?? (tour.flagOn ? tour.saved.lang : deviceLang()),
     setLang: useCallback((lang: Lang) => update((x) => ({ ...x, lang })), []),
     addRecent: useCallback((q: string) => update((x) => addRecent(x, q)), []),
     addOpened: useCallback((o: Opened) => update((x) => addOpened(x, o)), []),

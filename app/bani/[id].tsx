@@ -8,7 +8,7 @@ import { VyakhyaPanel } from '@/vyakhya/Panel';
 import { FeedbackLink } from '@/feedback/FeedbackLink';
 import { ListenPanel } from '@/paath/components';
 import { Fold } from '@/reader/Fold';
-import { usePaathPrefs } from '@/paath/hooks';
+import { useAppLang } from '@/onboarding/store';
 import { tr } from '@/paath/logic';
 import { useVyakhyaSaved } from '@/vyakhya/store';
 import { useContent } from '@/content';
@@ -18,14 +18,14 @@ export default function BaniScreen() {
   // Vyakhya (feat_vyakhya, off by default): Path only / Path with vyakhya above the text of each Nitnem bani.
   const bani = NITNEM.find((b) => b.id === Number(id));
   const { on } = useContent();
-  const { lang } = usePaathPrefs();
+  const lang = useAppLang();
   const { saved } = useVyakhyaSaved();
   // Paath audio (feat_paath_audio, off by default): Listen on the official player. Both stay folded, so the bani
   // starts at the top of the page; someone who reads with vyakhya finds it open.
   const paath = on('paath_audio') && Number(id) > 0;
   const vyakhya = on('vyakhya') && !!bani;
   const header = paath || vyakhya ? (
-    <Fold label={[paath ? tr('listenTitle', lang) : null, vyakhya ? 'Vyakhya' : null].filter(Boolean).join(' · ')} startOpen={vyakhya && saved.mode === 'vyakhya'}>
+    <Fold label={[paath ? tr('listenTitle', lang) : null, vyakhya ? tr('vyakhya', lang) : null].filter(Boolean).join(' · ')} startOpen={vyakhya && saved.mode === 'vyakhya'}>
       {paath ? <ListenPanel baniId={Number(id)} /> : null}
       {vyakhya ? <VyakhyaPanel topic={baniTopic(bani)} baniId={bani.id} inReader /> : null}
     </Fold>

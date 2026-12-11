@@ -47,10 +47,28 @@ ornament, never for body text (`icon` is the deep gold for icons and small marks
   14, `field` 12, `chip` 12, `sheet` 24, `mark` 8, `round` for circles. A screen never writes a number
   (`scripts/test-design-rules.mjs` fails the build if one does). The dashboard uses the same scale as CSS variables
   (`--r-card`, `--r-control` and so on).
+- **Group tiles of banis** (Nitnem, Paath audio) carry no icon of their own: the Gurmukhi name leads, and one small mark
+  sits by the group heading. On More, no two entries share a drawing (`src/art/glyphs.test.mjs`).
 - **Entries are arch tiles** (`ArchTile` in an `ArchGrid`): arch top, soft base, round icon seat in the gold wash, label
   under it; two columns on a phone. Not pill rows. Gurmukhi in a tile keeps the 1.9 line height and sits below the curve.
 - **Buttons are soft rounded rectangles (14), not pills**; chips and tabs 12; text fields 12; bottom sheets and dialogs
   24 on the top corners; small marks and badges 8. Avatars and icon seats stay round.
+
+## Language (job 74)
+
+- **One interface language per screen.** The app language (welcome tour, or Settings, App language; English until
+  chosen) drives every label: `useAppLang()` in `src/onboarding/store.tsx`. A screen with its own language chips (Seva,
+  Paath audio, Granths, Daily Hukamnama, search, kirtan library) starts in the app language and keeps a tapped chip for
+  that screen only; Home and the readers always follow the app language.
+- Which meanings are shown under Gurbani is a separate setting. Each meaning carries a small label with its language,
+  the first at full strength and the others softer; Latin lines at least 1.6, Gurmukhi and Devanagari at least 1.9.
+- The closing mark never stands alone: every Text that shows Gurbani goes through `src/reader/closing.ts`.
+
+## Splash (job 74, website)
+
+`public/index.html` draws before any script: warm white (night navy only when the device asks, and only here), the app
+name in the heading face, the arch crown of `src/art` as inline SVG and a thin calm line, still under reduced motion.
+It preloads the first screen's three fonts. The app waits at most 2 seconds for fonts, then draws and swaps them in.
 
 ## Content
 

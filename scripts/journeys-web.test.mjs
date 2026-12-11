@@ -535,6 +535,49 @@ async function main() {
       assert(!/\/search/.test(page.url()), 'the result did not open');
     });
 
+    // Job 74: one interface language per screen, chosen in Settings.
+    await check('App language: an English app is English on Home and in a reader; Punjabi in Settings changes both, and back', async () => {
+      await go('/');
+      await text('Light your diya today').or(text('Your diya')).first().waitFor({ timeout: 10000 });
+      await go('/bani/2?title=Japji%20Sahib');
+      for (const name of ['Auto-scroll', 'Reading options', 'Save']) assert(await page.getByRole('button', { name: new RegExp(name) }).count(), `reader bar has no ${name}`);
+      assert(!/ਸਕ੍ਰੋਲ|ਲਿਖਤ|ਪਾਠ ਸੁਣੋ/.test(await body()), 'Punjabi interface words in an English reader');
+      await go('/settings');
+      await page.getByRole('button', { name: 'ਪੰਜਾਬੀ', exact: true }).first().click();
+      await go('/');
+      await text('ਸੇਵਾ').waitFor({ timeout: 10000 });
+      await go('/bani/2?title=Japji%20Sahib');
+      await text('ਸਕ੍ਰੋਲ').waitFor({ timeout: 20000 });
+      assert(!/Auto-scroll|Vyakhya/.test(await body()), 'English interface words in a Punjabi reader');
+      await go('/settings');
+      await page.getByRole('button', { name: 'English', exact: true }).first().click();
+    });
+
+    // Job 74: no screen leaves a blank band or cuts its last row off.
+    await check('375x812: Home, More, Nitnem, Listen, Settings and Seva scroll to their end with nothing cut off and no blank band', async () => {
+      await page.setViewportSize({ width: 375, height: 812 });
+      try {
+        for (const path of ['/', '/more', '/nitnem', '/listen', '/settings', '/seva']) {
+          await go(path);
+          await page.waitForTimeout(500);
+          const bad = await page.evaluate(() => {
+            const shown = (e) => e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden';
+            const boxes = [...document.querySelectorAll('div')].filter((e) => e.clientHeight > 300 && e.scrollHeight > e.clientHeight + 2 && shown(e));
+            const hidden = boxes.filter((e) => !/(auto|scroll)/.test(getComputedStyle(e).overflowY));
+            if (hidden.length) return 'a box that cannot be scrolled by hand holds more than it shows';
+            const s = boxes.pop();
+            if (!s) return '';
+            s.scrollTop = 1e7;
+            const end = s.getBoundingClientRect().bottom;
+            let last = 0;
+            for (const e of s.querySelectorAll('*')) { const r = e.getBoundingClientRect(); if (r.height && r.width && !e.children.length) last = Math.max(last, r.bottom); }
+            return end - last > 140 || last > end + 1 ? `the last thing ends ${Math.round(end - last)} px above the end of the screen` : '';
+          });
+          assert(!bad, `${path}: ${bad}`);
+        }
+      } finally { await page.setViewportSize({ width: 360, height: 740 }); }
+    });
+
     await check('No uncaught page errors during the journeys', async () => {
       assert(!errors.length, errors.slice(0, 5).join(' | '));
     });

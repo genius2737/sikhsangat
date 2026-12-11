@@ -24,6 +24,8 @@ export default function Welcome() {
   useEffect(() => { if (ready && !flagOn) router.replace('/'); }, [ready, flagOn]);
   if (!flagOn) return null;
   const soon = `${t('welcome_soon')}`;
+  // The full greeting, in two lines: the dashboard keeps it as one line with a comma between the halves.
+  const greeting = t('welcome_title').replace(/[,،]\s*/, ',\n');
   const guest = () => { welcomeDone(); router.replace('/'); };
   const username = () => { welcomeDone(); router.replace('/'); router.push('/account'); };
   // The account screen then shows who is signed in, and offers to add progress already on this phone.
@@ -33,7 +35,7 @@ export default function Welcome() {
     <Screen top>
       <View style={[column, { gap: 16 }]}>
         <OnboardWelcome style={{ alignSelf: 'center', maxWidth: 320 }} />
-        <Text accessibilityRole="header" style={[typo('display', t('welcome_title')), { color: th.ink }]}>{t('welcome_title')}</Text>
+        <Text accessibilityRole="header" style={[typo('title', greeting), { color: th.ink, textAlign: 'center' }]}>{greeting}</Text>
         <P muted>{t('welcome_body')}</P>
         <Button title={t('welcome_guest')} onPress={guest} />
         <Button title={t('welcome_username')} tone="ghost" icon="person" onPress={username} />

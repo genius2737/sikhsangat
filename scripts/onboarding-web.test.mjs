@@ -70,6 +70,35 @@ const path = (page) => new URL(page.url()).pathname;
 const shot = (page, name) => (process.env.ONBOARD_SHOTS ? page.screenshot({ path: join(process.env.ONBOARD_SHOTS, `${name}.png`) }) : null);
 const settle = (page, ms = 700) => page.waitForTimeout(ms);
 
+// The lines the sample is drawn on, as the browser wrapped it (job 74: the closing mark never stands alone).
+const drawnLines = (page) => page.getByText('ਸੋਚੈ ਸੋਚਿ ਨ ਹੋਵਈ').evaluate((el) => {
+  const node = el.firstChild, range = document.createRange(), lines = [];
+  let top = -1e9;
+  for (let i = 0; i < node.length; i++) {
+    range.setStart(node, i); range.setEnd(node, i + 1);
+    const r = range.getClientRects()[0];
+    if (!r || !r.width) continue;
+    if (r.top - top > r.height / 2) { lines.push(''); top = r.top; }
+    // A space drawn at a break has a box at the end of the line it ends.
+    lines[lines.length - 1] += node.data[i];
+  }
+  return lines.map((l) => l.trim()).filter(Boolean);
+});
+async function checkWraps(page, label) {
+  const size = page.viewportSize();
+  const bad = [];
+  for (const width of [300, 320, 360, 375, 390, 414, 480, 600, 768, 1024, 1280]) {
+    await page.setViewportSize({ width, height: 800 }); await settle(page, 250);
+    const lines = await drawnLines(page);
+    for (const l of lines) {
+      const words = l.split(/\s+/).filter((w) => !/^[॥।]|^[0-9੦-੯]+$/.test(w));
+      if (!words.length || (lines.length > 1 && /[॥।]/.test(l) && words.length < 2)) bad.push(`${width}: ${lines.join(' / ')}`);
+    }
+  }
+  await page.setViewportSize(size); await settle(page, 250);
+  check(!bad.length, `${label}: from 300 to 1280 wide no line holds only the closing mark, a number or one short word ${bad.slice(0, 3).join(' | ')}`);
+}
+
 const browser = await chromium.launch();
 try {
   for (const width of [390, 1280]) {
@@ -94,9 +123,13 @@ try {
     check(await page.getByText('ਸੋਚੈ ਸੋਚਿ ਨ ਹੋਵਈ ਜੇ ਸੋਚੀ ਲਖ ਵਾਰ ॥').isVisible(), 'the Gurmukhi sample line shows exactly');
     const size = async () => (await page.getByText('ਸੋਚੈ ਸੋਚਿ ਨ ਹੋਵਈ').evaluate((e) => parseFloat(getComputedStyle(e).fontSize)));
     await shot(page, `${width}-2-size`);
+    await checkWraps(page, 'sample at the starting size');
     const before = await size();
     await btn(page, 'Larger').click(); await settle(page, 300);
     check(await size() > before, 'Larger makes the preview bigger');
+    for (let i = 0; i < 20 && await btn(page, 'Larger').isEnabled(); i++) await btn(page, 'Larger').click();
+    await checkWraps(page, 'sample at the largest size');
+    for (let i = 0; i < 20 && await size() > before + 2; i++) await btn(page, 'Smaller').click();
     await btn(page, 'Smaller').click(); await btn(page, 'Smaller').click(); await settle(page, 300);
     check(await size() < before, 'Smaller makes it smaller');
 
@@ -123,6 +156,7 @@ try {
     check(path(page) === '/welcome', 'Finish goes to Welcome');
 
     check(await btn(page, 'Carry on as a guest').isVisible(), "the dashboard's edited words show (Continue as guest)");
+    check((await page.getByRole('heading').first().innerText()) === 'Waheguru Ji Ka Khalsa,\nWaheguru Ji Ki Fateh', 'the full greeting shows in two lines');
     const google = btn(page, 'Sign in with Google');
     check(await google.isDisabled(), 'Sign in with Google is disabled');
     check(await page.getByText('Coming soon').first().isVisible(), 'Coming soon is shown');
