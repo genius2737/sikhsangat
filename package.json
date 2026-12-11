@@ -29,6 +29,7 @@
     "test:workflow": "node scripts/workflow/workflow.test.cjs",
     "timing:audit": "node scripts/timing-audit/audit.cjs",
     "test:queue": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/listen/queue.test.mjs",
+    "test:sikhnet-play": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/sikhnetplay/logic.test.mjs",
     "test:links": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/links/logic.test.mjs && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/links/embed.test.mjs && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/links/no-direct-open.test.mjs && node backend/framecheck.test.js",
     "test:links-web": "node scripts/links-web.test.mjs",
     "test:deep-link-back": "node scripts/links/deep-link-back.test.mjs",
