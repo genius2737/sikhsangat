@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { ScrollView, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { searchAny } from '@/keyboard/logic';
 import { router } from 'expo-router';
 import { ListGroup, ListItem, Pill, Screen, SectionTitle, type, useTheme, radius } from '@/ui';
@@ -17,6 +17,7 @@ import { FeedbackLink } from '@/feedback/FeedbackLink';
 import { KirtanLibraryView } from '@/kirtanlibrary/KirtanLibraryView';
 import { ALL, facet, filterKirtan, linkHost, linkPlay, linkSubtitle, linkToItem, PLAY_TEXT, phaseLabel, subtitle, type ListenItem, type ListenKind, type ListenLink } from '@/listen/logic';
 import { openLink as openOutside } from '@/links/open';
+import { ScrollRow } from '@/ScrollRow';
 
 const SEGMENTS: { key: ListenKind; label: string; icon: 'radio-outline' | 'musical-notes-outline' }[] = [
   { key: 'radio', label: 'Radio', icon: 'radio-outline' },
@@ -85,11 +86,11 @@ export default function Listen() {
     values.length > 1 ? (
       <View style={{ marginBottom: 10 }}>
         <Text style={[type.label, { color: t.sub, marginBottom: 6 }]}>{label}</Text>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled" contentContainerStyle={{ gap: 8 }}>
+        <ScrollRow compact keyboardShouldPersistTaps="handled" contentContainerStyle={{ gap: 8 }}>
           {[ALL, ...values].map((v) => (
             <Pill key={v} label={v} active={value === v} onPress={() => set(v)} accessibilityLabel={`${label}: ${v}`} />
           ))}
-        </ScrollView>
+        </ScrollRow>
       </View>
     ) : null;
 

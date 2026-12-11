@@ -1,5 +1,5 @@
 import React, { useCallback, useMemo, useState } from 'react';
-import { Pressable, ScrollView, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 import { useFocusEffect } from 'expo-router';
 import { GText, ListGroup, MIN_TOUCH, P, Pill, Screen, SectionTitle, type, useTheme, radius } from '@/ui';
 import { Icon } from '@/art/Icon';
@@ -7,6 +7,7 @@ import { CategoryDot, EventDetail, ReminderSwitch, ReviewNote, VerifyNote } from
 import { useEventReminderSync, useEvents } from '@/calendar/hooks';
 import { addMonths, type CalEvent, CATEGORIES, CATEGORY_COLOR, countdown, eventsInMonth, FILTERS, type FilterKey, filterEvents, formatDate, monthGrid, monthTitle, NEXT_COUNT, nextEvents } from '@/calendar/logic';
 import { pressedState } from '@/a11y';
+import { ScrollRow } from '@/ScrollRow';
 
 const WEEKDAYS = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
 const WEEKDAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
@@ -45,10 +46,10 @@ function EventRow({ event, date, days, onOpen, onMessage }: { event: CalEvent; d
 // Type filter: one row of chips that scrolls sideways.
 function TypeFilter({ value, onChange }: { value: FilterKey; onChange: (k: FilterKey) => void }) {
   return (
-    <ScrollView horizontal showsHorizontalScrollIndicator={false} accessibilityLabel="Show events of type"
+    <ScrollRow accessibilityLabel="Show events of type"
       style={{ marginHorizontal: -20, marginBottom: 12 }} contentContainerStyle={{ gap: 8, paddingHorizontal: 20 }}>
       {FILTERS.map((f) => <Pill key={f.key} label={f.label} active={value === f.key} onPress={() => onChange(f.key)} accessibilityLabel={`${f.label} events`} />)}
-    </ScrollView>
+    </ScrollRow>
   );
 }
 

@@ -17,6 +17,7 @@ import {
   type BaniLength, type Section, type SourceId, type SourceVerse, type Target,
 } from '@/sources/logic';
 import { useReaderExtras, useStrings } from '@/sources/components';
+import { ScrollRow } from '@/ScrollRow';
 
 type Info = { title: string; sub: string; source: SourceId | null; prev: Target | null; next: Target | null; choices: BaniLength[]; fromCache: boolean; sections: Section[] };
 const EMPTY: Info = { title: '', sub: '', source: null, prev: null, next: null, choices: [], fromCache: false, sections: [] };
@@ -122,9 +123,9 @@ export default function Read() {
             {info.choices.length > 1 && len ? (
               <View style={{ marginTop: 12 }}>
                 <Text style={[typo('label', L.version), { color: t.sub, marginBottom: 6 }]}>{L.version}</Text>
-                <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
+                <ScrollRow contentContainerStyle={{ gap: 8 }}>
                   {info.choices.map((c) => <Pill key={c} label={L.lengths[c]} active={c === len} icon={c === len ? 'checkmark' : undefined} onPress={() => router.setParams({ len: c })} />)}
-                </ScrollView>
+                </ScrollRow>
               </View>
             ) : null}
             {pothi && shabadId ? (

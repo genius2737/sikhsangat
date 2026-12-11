@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ScrollView, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { ArchGrid, ArchTile, column, Pill, ProgressBar, Screen, SectionTitle, type, useA11yPass, useTheme } from '@/ui';
 import { decorative } from '@/a11y';
@@ -10,6 +10,7 @@ import { readToday, useReaderState } from '@/readerState';
 import { fraction } from '@/reader/position';
 import { useContent } from '@/content';
 import { FeedbackLink } from '@/feedback/FeedbackLink';
+import { ScrollRow } from '@/ScrollRow';
 
 const FILTERS = ['All', 'Morning', 'Evening', 'Night'] as const;
 type Filter = (typeof FILTERS)[number];
@@ -31,9 +32,9 @@ export default function Nitnem() {
   return (
     <Screen style={column}>
       <Sky style={{ maxWidth: 440, alignSelf: 'center', marginBottom: 12 }} />
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, flexGrow: 1, justifyContent: 'center' }}>
+      <ScrollRow contentContainerStyle={{ gap: 8, flexGrow: 1, justifyContent: 'center' }}>
         {FILTERS.map((f) => <Pill key={f} label={f} active={filter === f} onPress={() => setFilter(f)} />)}
-      </ScrollView>
+      </ScrollRow>
       {on('paath_audio') && on('my_nitnem') ? <View style={{ alignItems: 'center', marginTop: 8 }}><Pill label="My Nitnem" icon="list" onPress={() => router.push('/paath/mynitnem')} /></View> : null}
       <Text style={[type.label, { color: t.sub, marginTop: 12, textAlign: 'center' }]}>{`Read today: ${doneCount} of ${NITNEM.length}`}</Text>
       {TIMES.filter((when) => filter === 'All' || filter === when).map((when) => (

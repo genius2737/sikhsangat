@@ -1,5 +1,9 @@
 # Changelog
 
+## Arrows on sideways rows (job 80, `feature/80-scroll-rows`)
+
+Every sideways row (listen-along recordings, filters, pickers, tabs) is one `ScrollRow`: arrows and a fade only while there is more, the chosen chip kept in view, arrow keys on the web. Long chips are smaller and cut to one line, with the whole name for screen readers, on hover and on long press. The family tree canvas and the harmonium keyboard keep their own scrolling. No switch: a fix to existing rows. Test: `npm run test:scroll-row`, and the "Sideways rows" journey. Undo: revert the merge.
+
 ## Seva and streak (job 68, `feature/68-streak-leaderboard-ui`, `feat_points`, off)
 
 A Seva and streak screen (a lit diya, today, points with every part explained, a calendar) and a sangat leaderboard by nickname, in Punjabi, English and Hindi. A bani counts when read to the end after its shortest time, a mala at every 108; offline and guest records are kept on the phone. Dashboard page Seva points: formula, weights, calculator, leaderboard with search, hide, remove, season reset and CSV. The design rules now allow gentle streaks (owner, 9 December).

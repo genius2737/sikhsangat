@@ -1,6 +1,6 @@
 // Granths and Banis (feat_sources): pieces the screens share. Every label comes from ./strings in the chosen language.
 import React, { useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, Text, View } from 'react-native';
 import { TextBox } from '@/keyboard/Keyboard';
 import { LangHint } from '@/keyboard/LangSwitcher';
 import { useContent } from '@/content';
@@ -22,6 +22,7 @@ import { S } from './strings';
 import { tr } from '@/paath/logic';
 import { useAppLang } from '@/onboarding/store';
 import { joinClosingMarks } from '@/reader/closing';
+import { ScrollRow } from '@/ScrollRow';
 
 export function useStrings() {
   const { state, ready } = useSources();
@@ -146,12 +147,12 @@ export function SourceSearch() {
 
   return (
     <View>
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingBottom: 10 }}>
+      <ScrollRow contentContainerStyle={{ gap: 8, paddingBottom: 10 }}>
         {SEARCH_SOURCES.map((s) => (
           <Pill key={s} label={s === 'all' ? L.all : s} active={s === src} icon={s === src ? 'checkmark' : undefined}
             accessibilityLabel={s === 'all' ? L.all : lang === 'pa' ? SOURCES[s].pa : SOURCES[s].en} onPress={() => setSrc(s)} />
         ))}
-      </ScrollView>
+      </ScrollRow>
       <View style={[{ flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: t.card, borderRadius: radius.field, minHeight: 48 }, frame(t, focused)]}>
         <Icon name="search" size={18} color={t.icon} />
         <TextBox

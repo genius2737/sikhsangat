@@ -13,6 +13,7 @@ import { useSakhis } from '@/sakhis/hooks';
 import { FeedbackLink } from '@/feedback/FeedbackLink';
 import { LangPills, ReviewNote, useLang, useSection } from '@/review/components';
 import { FLAG, sakhiIn, sakhiLangs } from '@/review/logic';
+import { ScrollRow } from '@/ScrollRow';
 
 export default function Sakhis() {
   const t = useTheme();
@@ -50,11 +51,11 @@ export default function Sakhis() {
       {langs.length > 1 ? <View style={{ paddingHorizontal: 20, paddingTop: 16 }}><LangPills lang={shownLang} onChange={setLang} langs={langs} /></View> : null}
       {more.review ? <View style={{ paddingHorizontal: 20, paddingTop: 12 }}><ReviewNote /></View> : null}
       {persons.length > 1 ? (
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingHorizontal: 20, paddingTop: 16 }}>
+        <ScrollRow compact contentContainerStyle={{ gap: 8, paddingHorizontal: 20, paddingTop: 16 }}>
           {[ALL, ...persons].map((p) => (
             <Pill key={p} label={p} active={active === p} onPress={() => setPerson(p)} accessibilityLabel={p === ALL ? 'All stories' : `Stories about ${p}`} />
           ))}
-        </ScrollView>
+        </ScrollRow>
       ) : null}
       <View style={{ padding: 20, paddingBottom: 48 }}>
         {filtered ? <Text accessibilityLiveRegion="polite" style={[type.small, { color: t.sub, marginBottom: 12 }]}>{shown.length === 1 ? '1 story' : `${shown.length} stories`}</Text> : null}
