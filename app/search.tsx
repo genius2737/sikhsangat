@@ -3,7 +3,7 @@
 // (the keyboard's Go key) opens it. With nothing typed: Continue where you left off, recent searches and recently
 // opened screens, all kept on this phone only. See docs/SEARCH.md.
 import React, { useEffect, useMemo, useState } from 'react';
-import { Keyboard, Pressable, ScrollView, Text, View } from 'react-native';
+import { Keyboard, Pressable, Text, View } from 'react-native';
 import { TextBox } from '@/keyboard/Keyboard';
 import { LangHint } from '@/keyboard/LangSwitcher';
 import { Icon, type IconName } from '@/art/Icon';
@@ -19,6 +19,7 @@ import {
   type Group, type Hit, type Item, type Lang, type Opened, type SourceFilter,
 } from '@/search/logic';
 import { joinClosingMarks } from '@/reader/closing';
+import { ScrollRow } from '@/ScrollRow';
 
 const LANG_NAME: Record<Lang, string> = { en: 'English', pa: 'ਪੰਜਾਬੀ', hi: 'हिंदी' };
 const FIRST = 5;
@@ -109,18 +110,18 @@ export default function SearchScreen() {
         </View>
         <LangHint />
 
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingTop: 12 }} accessibilityLabel={tr(S.language, lang)}>
+        <ScrollRow contentContainerStyle={{ gap: 8, paddingTop: 12 }} accessibilityLabel={tr(S.language, lang)}>
           {LANGS.map((l) => <Pill key={l} label={LANG_NAME[l]} active={lang === l} onPress={() => h.setLang(l)} accessibilityLabel={`${tr(S.language, l)}: ${LANG_NAME[l]}`} />)}
-        </ScrollView>
+        </ScrollRow>
 
         {query || source !== 'all' ? (
           <View style={{ marginTop: 12 }}>
             <Text style={[typo('label', tr(S.sourceFilter, lang)), { color: th.sub, marginBottom: 6 }]}>{tr(S.sourceFilter, lang)}</Text>
-            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
+            <ScrollRow compact contentContainerStyle={{ gap: 8 }}>
               {(['all', ...SOURCES] as SourceFilter[]).map((s) => (
                 <Pill key={s} label={s === 'all' ? tr(SOURCE_LABEL.all, lang) : `${s} · ${tr(SOURCE_LABEL[s], lang)}`} active={source === s} onPress={() => setSource(s)} />
               ))}
-            </ScrollView>
+            </ScrollRow>
           </View>
         ) : null}
 

@@ -6,10 +6,10 @@
 //   - Read the written vyakhya: a small link to the source's own page for this Ang. Its text is never shown here.
 // Every item names its speaker and source. Nothing plays until a button is pressed.
 import React, { useMemo, useState } from 'react';
-import { Pressable, ScrollView, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
-import { MIN_TOUCH, Row, type, useTheme, radius, raised } from '@/ui';
+import { MIN_TOUCH, Row, type, useTheme, radius, raised, Pill } from '@/ui';
 import { Tabs } from '@/listen/page';
 import { useContent } from '@/content';
 import { useListen } from '@/listen/PlayerProvider';
@@ -24,6 +24,7 @@ import {
 import { useVyakhyaSaved } from './store';
 import { openLink } from '@/links/open';
 import { pressedState } from '@/a11y';
+import { ScrollRow } from '@/ScrollRow';
 
 // The items the app may show (server rows, or the bundled seed when offline).
 export function useVyakhyaItems() {
@@ -109,23 +110,12 @@ function Body({ topic, ang, baniId, inReader, language }: { topic: Topic; ang?: 
           {series.length > 1 ? (
             <View>
               <Text style={[type.overline, { color: t.onNavySub, marginBottom: 6 }]}>{TEXT.speaker.toUpperCase()}</Text>
-              <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
+              <ScrollRow compact navy contentContainerStyle={{ gap: 8 }}>
                 {series.map((x) => {
                   const sel = x.key === s.key;
-                  return (
-                    <Pressable
-                      key={x.key}
-                      onPress={() => setSpeaker(topic.key, x.speaker)}
-                      accessibilityRole="button"
-                      accessibilityState={{ selected: sel }} {...pressedState(sel)}
-                      accessibilityLabel={`Speaker: ${x.speaker}, from ${x.source}`}
-                      style={({ pressed }) => ({ minHeight: MIN_TOUCH, paddingHorizontal: 14, borderRadius: radius.chip, justifyContent: 'center', borderWidth: 1, borderColor: sel ? t.accent : t.onNavySub, backgroundColor: sel ? t.accent : 'transparent', opacity: pressed ? 0.85 : 1 })}
-                    >
-                      <Text style={[type.label, { color: sel ? t.onAccent : t.onNavy }]} numberOfLines={1}>{x.speaker}</Text>
-                    </Pressable>
-                  );
+                  return <Pill key={x.key} label={x.speaker} active={sel} onPress={() => setSpeaker(topic.key, x.speaker)} accessibilityLabel={`Speaker: ${x.speaker}, from ${x.source}`} />;
                 })}
-              </ScrollView>
+              </ScrollRow>
             </View>
           ) : null}
 

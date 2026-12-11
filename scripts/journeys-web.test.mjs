@@ -578,6 +578,76 @@ async function main() {
       } finally { await page.setViewportSize({ width: 360, height: 740 }); }
     });
 
+    // Sideways rows (job 80, src/ScrollRow.tsx): the listen-along recordings of Japji, given long names here.
+    await check('Sideways rows: arrows only where there is more, they and the keyboard move the row, long chips are short', async () => {
+      const names = ['Baba Baljeet Singh (Dadu Sahib Wale)', 'Giani Thakur Singh Ji', 'Bhai Tarlochan Singh Ji Ragi', 'Bhai Harjinder Singh Ji Srinagar Wale'];
+      const tracks = names.map((artist, i) => ({ id: `row${i}`, title: 'Jap Ji Sahib', artist, album: `Album ${i}`, audioUrl: `https://example.com/${i}.mp3`, credit: 'SikhLive.com' }));
+      await page.route(`${API}/api/library/bani/2/tracks`, (r) => r.fulfill({ status: 200, body: JSON.stringify(tracks), headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' } }));
+      const chips = page.getByRole('button', { name: /^Recording:/ });
+      const left = page.getByRole('button', { name: 'Scroll left' });
+      const right = page.getByRole('button', { name: 'Scroll right' });
+      const row = () => chips.first().evaluate((c) => { let e = c; while (e && !/(auto|scroll)/.test(getComputedStyle(e).overflowX)) e = e.parentElement; const r = e.getBoundingClientRect(); return { x: e.scrollLeft, view: e.clientWidth, all: e.scrollWidth, left: r.left, right: r.right }; });
+      try {
+        await go('/bani/2');
+        await dismissRespect();
+        await chips.first().waitFor({ timeout: 20000 });
+        await page.waitForTimeout(500);
+        if (process.env.SHOT_DIR) for (const [w, h] of [[390, 844], [1280, 800]]) {
+          await page.setViewportSize({ width: w, height: h });
+          await page.waitForTimeout(700);
+          await page.screenshot({ path: join(process.env.SHOT_DIR, `reader-${w}.png`) });
+        }
+        await page.setViewportSize({ width: 360, height: 740 });
+        await page.waitForTimeout(500);
+        assert((await right.count()) === 1 && (await left.count()) === 0, 'at the start there should be a right arrow only');
+        const box = await right.boundingBox();
+        assert(box.width >= 44 && box.height >= 44, `the arrow is ${box.width} x ${box.height}`);
+        const chip = await chips.first().boundingBox();
+        assert(chip.height >= 44, `a chip is only ${chip.height} high`);
+        const words = await chips.first().innerText();
+        assert(words.includes('…') && words.length <= 30, `the chip label is not shortened: ${words}`);
+        assert((await chips.first().getAttribute('aria-label')).includes(names[0]), 'the full name is not in the accessible label');
+        const start = await row();
+        await right.click();
+        await page.waitForTimeout(900);
+        const moved = await row();
+        assert(Math.abs(moved.x - Math.min(0.8 * start.view, start.all - start.view)) < 4, `the arrow moved ${moved.x} of ${start.view}`);
+        assert((await left.count()) === 1, 'no left arrow after moving right');
+        await left.click();
+        await page.waitForTimeout(900);
+        assert((await row()).x < 2 && (await left.count()) === 0, 'the left arrow did not go back');
+        await page.keyboard.press('Shift'); // a keyboard user: focus is drawn from here on
+        await chips.first().focus();
+        await page.keyboard.press('ArrowRight');
+        await page.waitForTimeout(300);
+        assert(await chips.nth(1).evaluate((e) => e === document.activeElement), 'ArrowRight did not move to the next chip');
+        await page.keyboard.press('End');
+        await page.waitForTimeout(500);
+        const end = await row();
+        const last = await chips.last().boundingBox();
+        assert(last.x >= end.left - 1 && last.x + last.width <= end.right + 1, 'the focused chip is not in view');
+        assert((await right.count()) === 0 && (await left.count()) === 1, 'at the end there should be a left arrow only');
+        // The chosen chip is brought clear of the arrows.
+        await page.keyboard.press('Home');
+        await page.waitForTimeout(500);
+        await chips.nth(1).click({ position: { x: 5, y: 24 } });
+        await page.waitForTimeout(700);
+        const now = await row();
+        const second = await chips.nth(1).boundingBox();
+        assert(second.x >= now.left - 1 && (second.x + second.width <= now.right - 47 || second.x <= now.left + 49), `the chosen chip is under an arrow (${Math.round(second.x)}..${Math.round(second.x + second.width)} of ${now.left}..${now.right})`);
+        await fits('reader with recordings');
+        // A row that fits has no arrows.
+        await page.setViewportSize({ width: 1280, height: 800 });
+        await go('/nitnem');
+        await btn('All').waitFor({ timeout: 10000 });
+        await page.waitForTimeout(500);
+        assert((await right.count()) === 0 && (await left.count()) === 0, 'arrows on a row that fits');
+      } finally {
+        await page.setViewportSize({ width: 360, height: 740 });
+        await page.unroute(`${API}/api/library/bani/2/tracks`);
+      }
+    });
+
     await check('No uncaught page errors during the journeys', async () => {
       assert(!errors.length, errors.slice(0, 5).join(' | '));
     });

@@ -28,6 +28,7 @@ import { tr, type Lang } from './paath/logic';
 import { useAppLang } from './onboarding/store';
 import { joinClosingMarks, spaceBefore } from './reader/closing';
 import { pressedState } from '@/a11y';
+import { ScrollRow } from '@/ScrollRow';
 
 // A spot to scroll back to: a verse and how far into it, or a raw offset saved by older builds in the main store.
 type Target = { verse: number; ratio: number } | { y: number };
@@ -334,12 +335,12 @@ export function Reader({ id, load, header, footer, panel, baniId, aids, follow: 
         {verses?.length && sections?.length ? (
           <View style={{ marginBottom: 24 }}>
             <Text style={[typo('label', L.sections), { color: t.sub, marginBottom: 8 }]}>{L.sections}</Text>
-            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
+            <ScrollRow compact contentContainerStyle={{ gap: 8 }}>
               {sections.filter((x) => x.index < verses.length).map((x, k) => (
-                <Pill key={x.index} label={x.label.length > 28 ? `${k + 1}. ${x.label.slice(0, 26)}…` : `${k + 1}. ${x.label}`} accessibilityLabel={x.label}
+                <Pill key={x.index} label={`${k + 1}. ${x.label}`} accessibilityLabel={x.label}
                   onPress={() => { userAt.current = 0; aimAt({ verse: x.index, ratio: 0 }); if (along && hl >= 0) setHl(x.index); }} />
               ))}
-            </ScrollView>
+            </ScrollRow>
           </View>
         ) : null}
         {verses?.length === 0 ? <Text style={[type.body, { color: t.sub }]}>{L.noText}</Text> : null}
@@ -379,10 +380,10 @@ export function Reader({ id, load, header, footer, panel, baniId, aids, follow: 
       {along && hl >= 0 ? (
         <View style={{ paddingHorizontal: 16, paddingTop: 10, borderTopWidth: 1, borderTopColor: t.line, backgroundColor: t.bg }}>
           <Text style={[type.small, { color: t.sub, marginBottom: 8 }]} accessibilityLiveRegion="polite">{along.note}</Text>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
+          <ScrollRow contentContainerStyle={{ gap: 8 }}>
             {along.paces.map((p) => <Pill key={p} label={`${along.paceLabel}: ${along.paceName(p)}`} active={p === along.pace} icon={p === along.pace ? 'checkmark' : undefined} onPress={() => along.setPace(p)} />)}
             <Pill label={along.next} icon="arrow-down" disabled={!verses || hl >= verses.length - 1} onPress={() => { userAt.current = 0; setHl((i) => Math.min(i + 1, (verses?.length ?? 1) - 1)); }} />
-          </ScrollView>
+          </ScrollRow>
         </View>
       ) : null}
       {options ? (

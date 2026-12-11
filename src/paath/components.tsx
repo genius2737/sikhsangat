@@ -2,7 +2,7 @@
 // it. Both render nothing while the switch is off. Listen only opens the official page or player (the in-app viewer):
 // the app never downloads, stores or proxies the audio.
 import React from 'react';
-import { Pressable, ScrollView, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 import { Icon } from '@/art/Icon';
 import { MIN_TOUCH, Pill, typo, useTheme, radius } from '@/ui';
 import { LANGS, LANG_NAMES, MAX_WPM, MY_TEXT, MIN_WPM, WPM_STEP, creditLine, tr, type Lang, type PaathItem } from './logic';
@@ -10,6 +10,7 @@ import { useContent } from '@/content';
 import { useMyNitnem, usePaathItems, type FollowAlong } from './hooks';
 import { useAppLang } from '@/onboarding/store';
 import { openLink } from '@/links/open';
+import { ScrollRow } from '@/ScrollRow';
 
 const open = (url: string) => { openLink(url); };
 
@@ -90,7 +91,7 @@ export function FollowBar({ fa }: { fa: FollowAlong }) {
   const timed = fa.mode === 'timed';
   return (
     <View style={{ borderTopWidth: 1, borderTopColor: t.line, backgroundColor: t.bg, paddingTop: 8 }} accessibilityLabel={tr('follow', L)}>
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingHorizontal: 16, alignItems: 'center' }}>
+      <ScrollRow compact contentContainerStyle={{ gap: 8, paddingHorizontal: 16, alignItems: 'center' }}>
         {fa.started ? <Pill label={tr('restart', L)} icon="refresh" onPress={fa.restart} /> : null}
         {!timed ? (
           <>
@@ -105,7 +106,7 @@ export function FollowBar({ fa }: { fa: FollowAlong }) {
             {fa.timedItems.map((x) => <Pill key={x.id} label={`${tr('timed', L)}: ${x.artist || x.title}`} active={fa.source === x.id} onPress={() => fa.setSource(x.id)} />)}
           </>
         ) : null}
-      </ScrollView>
+      </ScrollRow>
       <Text style={[typo('small', tr('pace', L)), { color: t.sub, paddingHorizontal: 16, paddingTop: 4 }]}>{timed ? tr('timedHint', L) : tr('pace', L)}</Text>
     </View>
   );

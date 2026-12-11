@@ -4,7 +4,7 @@ import { shareWords } from '@/share';
 import { LangHint } from '@/keyboard/LangSwitcher';
 import { toGurmukhi } from '@/keyboard/logic';
 import { Stack } from 'expo-router';
-import { Button, GText, MIN_TOUCH, Pill, radius, type, useTheme } from '@/ui';
+import { Button, GText, MIN_TOUCH, Pill, radius, type, useTheme, useReveal } from '@/ui';
 import { EmptySaved, EmptySearch } from '@/art';
 import { StateNote, SearchField } from '@/page/parts';
 import { useApp } from '@/store';
@@ -14,6 +14,7 @@ import { useNameSearch, useNamesById } from '@/names/hooks';
 import { NameGroup, NameRow } from '@/names/NameRow';
 import { NameDetail } from '@/names/NameDetail';
 import { pressedState } from '@/a11y';
+import { ScrollRow } from '@/ScrollRow';
 
 export default function Names() {
   const t = useTheme();
@@ -78,21 +79,21 @@ export default function Names() {
           </View>
           {all ? (
             <>
-              <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingHorizontal: 20 }}>
+              <ScrollRow contentContainerStyle={{ gap: 8, paddingHorizontal: 20 }}>
                 {GENDER_FILTERS.map((g) => (
                   <Pill key={g.value} label={g.label} active={gender === g.value} onPress={() => setGender(g.value)}
                     accessibilityLabel={g.value === 'all' ? 'All names' : g.value === 'U' ? 'Unisex names only' : `${g.label} names, including unisex`} />
                 ))}
-              </ScrollView>
+              </ScrollRow>
               {/* Naam Karan: the first letter of the Hukamnama gives the first letter of the name. */}
               <Text style={[type.small, { color: t.sub, paddingHorizontal: 20 }]}>First letter (from the Hukamnama at Naam Karan)</Text>
-              <ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled" contentContainerStyle={{ gap: 6, paddingHorizontal: 20 }}>
+              <ScrollRow keyboardShouldPersistTaps="handled" contentContainerStyle={{ gap: 6, paddingHorizontal: 20 }}>
                 <LetterChip label="All" active={!letter} onPress={() => setLetter('')} a11y="All first letters" />
                 {letters.map((l) => (
                   <LetterChip key={l} label={l} gurmukhi active={letter === l} onPress={() => setLetter(letter === l ? '' : l)}
                     a11y={`Names starting with ${l}${search.letters[l] ? `, ${search.letters[l]}` : ''}`} />
                 ))}
-              </ScrollView>
+              </ScrollRow>
             </>
           ) : null}
         </View>
@@ -144,9 +145,10 @@ export default function Names() {
 // One chip of the first-letter filter: a Gurmukhi letter (or "All"), at least 44 points to tap.
 function LetterChip({ label, gurmukhi, active, onPress, a11y }: { label: string; gurmukhi?: boolean; active: boolean; onPress: () => void; a11y: string }) {
   const t = useTheme();
+  const onLayout = useReveal(active);
   const fg = active ? t.onPrimary : t.ink;
   return (
-    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={a11y} accessibilityState={{ selected: active }} {...pressedState(active)}
+    <Pressable onLayout={onLayout} onPress={onPress} accessibilityRole="button" accessibilityLabel={a11y} accessibilityState={{ selected: active }} {...pressedState(active)}
       style={({ pressed }) => [{ minWidth: MIN_TOUCH, height: MIN_TOUCH, paddingHorizontal: 10, alignItems: 'center', justifyContent: 'center', borderRadius: radius.chip, borderWidth: 1,
         backgroundColor: active ? t.primary : 'transparent', borderColor: active ? t.primary : t.line }, pressed && { opacity: 0.7 }]}>
       {gurmukhi ? <GText size={20} style={{ color: fg, lineHeight: 28 }}>{label}</GText> : <Text style={[type.bodyStrong, { color: fg }]}>{label}</Text>}

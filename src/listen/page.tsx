@@ -2,11 +2,12 @@
 // underline tabs, the round play mark of a recording row and the credit line.
 // Colours, faces and pictures come from the theme and src/art only.
 import React from 'react';
-import { Pressable, ScrollView, Text, View, type StyleProp, type ViewStyle } from 'react-native';
-import { MIN_TOUCH, type, typo, useA11yPass, useTheme, radius } from '@/ui';
+import { Pressable, Text, View, type StyleProp, type ViewStyle } from 'react-native';
+import { MIN_TOUCH, type, typo, useA11yPass, useReveal, useTheme, radius } from '@/ui';
 import { decorative, pressedState } from '@/a11y';
 import { Icon, type IconName } from '@/art/Icon';
 import type { ArtProps } from '@/art/kit';
+import { ScrollRow } from '@/ScrollRow';
 
 type Picture = React.ComponentType<ArtProps>;
 
@@ -23,39 +24,38 @@ export function Opener({ art: Art, width = 300, children }: { art?: Picture; wid
 
 export type Tab<K extends string> = { key: K; label: string; icon?: IconName; a11y?: string };
 
+function TabButton<K extends string>({ x, sel, onPress, role, fill }: { x: Tab<K>; sel: boolean; onPress: () => void; role: 'tab' | 'button'; fill?: boolean }) {
+  const t = useTheme();
+  const a11y = useA11yPass();
+  const onLayout = useReveal(sel);
+  return (
+    <Pressable
+      onLayout={onLayout}
+      onPress={onPress}
+      accessibilityRole={role}
+      accessibilityLabel={x.a11y}
+      accessibilityState={{ selected: sel }}
+      {...(role === 'tab' ? { 'aria-selected': sel } : pressedState(sel))}
+      style={({ pressed }) => ({ flexGrow: fill ? 1 : 0, minHeight: MIN_TOUCH, minWidth: MIN_TOUCH, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, borderBottomWidth: 3, borderBottomColor: sel ? t.accent : 'transparent', opacity: pressed ? 0.7 : 1 })}
+    >
+      {x.icon ? <View {...decorative(a11y)}><Icon name={x.icon} size={18} color={sel ? t.icon : t.sub} /></View> : null}
+      <Text style={[typo('label', x.label), { color: sel ? t.ink : t.sub }]}>{x.label}</Text>
+    </Pressable>
+  );
+}
+
 // Words on the page with a gold rule under the chosen one: a choice of view, not a row of boxes. One row that scrolls
 // sideways when the words do not fit (never a second line of tabs); `fill` shares the width equally instead.
 export function Tabs<K extends string>({ items, value, onChange, role = 'tab', fill, style }: {
   items: Tab<K>[]; value: K; onChange: (k: K) => void; role?: 'tab' | 'button'; fill?: boolean; style?: StyleProp<ViewStyle>;
 }) {
   const t = useTheme();
-  const a11y = useA11yPass();
-  const row = (
-    <>
-      {items.map((x) => {
-        const sel = x.key === value;
-        return (
-          <Pressable
-            key={x.key}
-            onPress={() => onChange(x.key)}
-            accessibilityRole={role}
-            accessibilityLabel={x.a11y}
-            accessibilityState={{ selected: sel }}
-            {...(role === 'tab' ? { 'aria-selected': sel } : pressedState(sel))}
-            style={({ pressed }) => ({ flexGrow: fill ? 1 : 0, minHeight: MIN_TOUCH, minWidth: MIN_TOUCH, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, borderBottomWidth: 3, borderBottomColor: sel ? t.accent : 'transparent', opacity: pressed ? 0.7 : 1 })}
-          >
-            {x.icon ? <View {...decorative(a11y)}><Icon name={x.icon} size={18} color={sel ? t.icon : t.sub} /></View> : null}
-            <Text style={[typo('label', x.label), { color: sel ? t.ink : t.sub }]}>{x.label}</Text>
-          </Pressable>
-        );
-      })}
-    </>
-  );
+  const row = <>{items.map((x) => <TabButton key={x.key} x={x} sel={x.key === value} onPress={() => onChange(x.key)} role={role} fill={fill} />)}</>;
   const frame = [{ borderBottomWidth: 1, borderBottomColor: t.line }, style];
   if (fill) return <View accessibilityRole={role === 'tab' ? 'tablist' : undefined} style={[{ flexDirection: 'row' }, ...frame]}>{row}</View>;
   return (
     <View accessibilityRole={role === 'tab' ? 'tablist' : undefined} style={frame}>
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ columnGap: 20 }}>{row}</ScrollView>
+      <ScrollRow contentContainerStyle={{ columnGap: 20 }}>{row}</ScrollRow>
     </View>
   );
 }

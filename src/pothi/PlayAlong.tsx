@@ -3,9 +3,9 @@
 // offline in the Library). While a track with word timings plays, the line being sung is highlighted; without timings
 // the Shabad screen offers auto-scroll and tap-a-line instead.
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, Text, View } from 'react-native';
 import { Icon } from '@/art/Icon';
-import { MIN_TOUCH, type, type Palette, radius } from '@/ui';
+import { type, type Palette, radius, Pill } from '@/ui';
 import { API_URL, useContent } from '@/content';
 import { useListen } from '@/listen/PlayerProvider';
 import { useInlinePlayer } from '@/listen/placement';
@@ -18,7 +18,7 @@ import { estimateTime, matchVerses, readerFocus } from '@/library/wordsync';
 import { pickTrack, type PothiShabad, type PothiTrack } from './logic';
 import { fetchTracks } from './api';
 import { PA, S } from './strings';
-import { pressedState } from '@/a11y';
+import { ScrollRow } from '@/ScrollRow';
 
 const TICK_MS = 100;
 
@@ -87,23 +87,21 @@ export function KirtanBar({ pa, t, onPlay }: { pa: PlayAlong; t: Palette; onPlay
   return (
     <View accessibilityLabel={S.listen} style={{ backgroundColor: t.navy, borderTopLeftRadius: radius.sheet, borderTopRightRadius: radius.sheet, paddingHorizontal: 16, paddingTop: 8, paddingBottom: 6 }}>
       {tracks.length > 1 ? (
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingBottom: 6 }}>
+        <ScrollRow compact navy contentContainerStyle={{ gap: 8, paddingBottom: 6 }}>
           {tracks.map((x) => {
             const sel = x.id === track.id;
             return (
-              <Pressable
+              <Pill
                 key={x.id}
+                label={`${artistName(x.artist)} · ${x.title}`}
+                tail={x.attached ? '' : ` · ${S.suggested}`}
+                active={sel}
                 onPress={() => pa.pick(x.id)}
-                accessibilityRole="button"
-                accessibilityState={{ selected: sel }} {...pressedState(sel)}
                 accessibilityLabel={`${x.attached ? '' : `${S.suggested}: `}${x.title}, ${artistSpoken(x.artist)}`}
-                style={({ pressed }) => ({ minHeight: MIN_TOUCH, paddingHorizontal: 14, borderRadius: radius.chip, justifyContent: 'center', borderWidth: 1, borderColor: sel ? t.accent : t.onNavySub, backgroundColor: sel ? t.accent : 'transparent', opacity: pressed ? 0.85 : 1 })}
-              >
-                <Text style={[type.label, { color: sel ? t.onAccent : t.onNavy }]} numberOfLines={1}>{x.attached ? '' : `${S.suggested} · `}{x.title} · {artistName(x.artist)}</Text>
-              </Pressable>
+              />
             );
           })}
-        </ScrollView>
+        </ScrollRow>
       ) : null}
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
         <Pressable

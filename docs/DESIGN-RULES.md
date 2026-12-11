@@ -26,6 +26,14 @@ ornament, never for body text (`icon` is the deep gold for icons and small marks
   two numbers, both checked by `scripts/test-design-rules.mjs`.
 - Every control has an accessible name.
 
+## Sideways rows (job 80)
+
+- A row that scrolls sideways (chips, pickers, filters, tabs) is a `ScrollRow` (`src/ScrollRow.tsx`), never a bare
+  horizontal `ScrollView`: arrows and a stepped fade only while there is more that way, the chosen chip kept in view,
+  arrow keys on the web. `npm run test:scroll-row` fails a bare one.
+- Rows whose labels run long take `compact`: smaller chips (the target stays 48), one line cut after about 24
+  characters, the whole label in the accessible name, the web tooltip and on long press.
+
 ## Surfaces
 
 - **No gradients.** Separate things with space first, then a 1 px rule line (`line`), then a wash (`sunk`, `sand`).

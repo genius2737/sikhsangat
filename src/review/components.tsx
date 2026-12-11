@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { ScrollView, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Icon } from '@/art/Icon';
 import { Card, Pill, type, useTheme } from '@/ui';
@@ -7,6 +7,7 @@ import { StateNote } from '@/page/parts';
 import { EmptySaved } from '@/art';
 import { useContent } from '@/content';
 import { isLang, LANGS, REVIEW_TEXT, type Lang } from './logic';
+import { ScrollRow } from '@/ScrollRow';
 
 // Is this section shown, and is it still waiting for review? (The server sends "review" only to the preview build.)
 export function useSection(flag: string) {
@@ -49,9 +50,9 @@ export function LangPills({ lang, onChange, langs }: { lang: Lang; onChange: (l:
   const shown = LANGS.filter((l) => !langs || langs.includes(l.key));
   if (shown.length < 2) return null;
   return (
-    <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingVertical: 4 }}>
+    <ScrollRow contentContainerStyle={{ gap: 8, paddingVertical: 4 }}>
       {shown.map((l) => <Pill key={l.key} label={l.label} active={lang === l.key} onPress={() => onChange(l.key)} accessibilityLabel={`Read in ${l.a11y}`} />)}
-    </ScrollView>
+    </ScrollRow>
   );
 }
 

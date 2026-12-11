@@ -1,5 +1,5 @@
-import React, { createContext, useCallback, useContext, useState } from 'react';
-import { Pressable, ScrollView, StyleProp, StyleSheet, Text, TextStyle, useWindowDimensions, View, ViewStyle } from 'react-native';
+import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
+import { LayoutChangeEvent, Platform, Pressable, ScrollView, StyleProp, StyleSheet, Text, TextStyle, useWindowDimensions, View, ViewStyle } from 'react-native';
 import { Icon, IconName } from './art/Icon';
 import { Href, router, useFocusEffect } from 'expo-router';
 import { setStatusBarStyle } from 'expo-status-bar';
@@ -10,6 +10,7 @@ import { useMiniPlayerSpace } from './listen/placement';
 import { A11Y_FLAG, REDUCED_MOTION_FLAG, decorative, gurmukhiLang, iconTextColor, motionOff, pillLabel } from './a11y';
 import { useReducedMotion } from './simran/hooks';
 import { pressedState } from '@/a11y';
+import { shortLabel } from './scrollRowLogic';
 
 // ---------- Tokens ----------
 // Every value lives in ./theme (DESIGN.md); re-exported here so screens keep importing from '@/ui'.
@@ -262,21 +263,56 @@ export function Button({ title, onPress, tone = 'primary', icon, style, disabled
   );
 }
 
-export function Pill({ label, active, onPress, icon, accessibilityLabel, disabled }: { label: string; active?: boolean; onPress: () => void; icon?: IconName; accessibilityLabel?: string; disabled?: boolean }) {
+// What a sideways row (src/ScrollRow.tsx) tells the chips in it.
+export const RowContext = createContext<{ compact?: boolean; navy?: boolean; reveal?: (x: number, w: number) => void }>({});
+
+// onLayout for a chip or tab: the chosen one asks its row to keep it in view.
+export function useReveal(active: boolean | undefined) {
+  const { reveal } = useContext(RowContext);
+  const at = useRef<{ x: number; w: number } | null>(null);
+  useEffect(() => { if (active && at.current) reveal?.(at.current.x, at.current.w); }, [active, reveal]);
+  return (e: LayoutChangeEvent) => {
+    at.current = { x: e.nativeEvent.layout.x, w: e.nativeEvent.layout.width };
+    if (active) reveal?.(at.current.x, at.current.w);
+  };
+}
+
+// `tail` is kept whole after a shortened label (what tells two like chips apart). In a compact row the chip is drawn
+// smaller and a long label is cut to one short line; the whole label is its accessible name, its tooltip on the web and
+// what a long press shows.
+export function Pill({ label, active, onPress, icon, accessibilityLabel, disabled, tail = '' }: { label: string; active?: boolean; onPress: () => void; icon?: IconName; accessibilityLabel?: string; disabled?: boolean; tail?: string }) {
   const t = useTheme();
-  const fg = active ? t.onPrimary : t.ink;
+  const { compact, navy } = useContext(RowContext);
+  const fg = navy ? (active ? t.onAccent : t.onNavy) : active ? t.onPrimary : t.ink;
+  const fill = navy ? t.accent : t.primary;
+  const look = { backgroundColor: active ? fill : 'transparent', borderColor: active ? fill : navy ? t.onNavySub : t.line };
   const a11y = useA11yPass();
+  const onLayout = useReveal(active);
+  const [held, setHeld] = useState(false);
+  const whole = label + tail;
+  const short = compact ? shortLabel(label) : label;
+  const cut = short !== label;
+  const tip = useCallback((node: any) => { if (Platform.OS === 'web' && node) node.title = cut ? whole : ''; }, [cut, whole]);
+  const body = (
+    <>
+      {icon ? <View {...decorative(a11y)}><Icon name={icon} size={16} color={active ? fg : navy ? t.onNavy : t.icon} /></View> : null}
+      {label ? <Text numberOfLines={compact ? 1 : undefined} style={[compact ? typo('small', label) : type.label, { color: fg }]}>{(held ? label : short) + tail}</Text> : null}
+    </>
+  );
   return (
     <Pressable
+      ref={tip}
+      onLayout={onLayout}
       onPress={onPress}
+      onLongPress={cut ? () => setHeld(true) : undefined}
+      onPressOut={cut ? () => setHeld(false) : undefined}
       disabled={disabled}
       accessibilityRole="button"
       accessibilityState={{ selected: !!active, disabled: !!disabled }} {...pressedState(active)}
-      accessibilityLabel={pillLabel(a11y, label, accessibilityLabel, icon)}
-      style={({ pressed }) => [styles.pill, { backgroundColor: active ? t.primary : 'transparent', borderColor: active ? t.primary : t.line }, pressed && styles.pressed, disabled && styles.disabled]}
+      accessibilityLabel={pillLabel(a11y, label, accessibilityLabel ?? (cut ? whole : undefined), icon)}
+      style={({ pressed }) => [compact ? styles.pillTarget : [styles.pill, look], pressed && styles.pressed, disabled && styles.disabled]}
     >
-      {icon ? <View {...decorative(a11y)}><Icon name={icon} size={16} color={active ? fg : t.icon} /></View> : null}
-      {label ? <Text style={[type.label, { color: fg }]}>{label}</Text> : null}
+      {compact ? <View style={[styles.chip, look]}>{body}</View> : body}
     </Pressable>
   );
 }
@@ -377,6 +413,8 @@ const styles = StyleSheet.create({
   tileWords: { minHeight: 112, justifyContent: 'center', paddingTop: 20 },
   btn: { minHeight: 48, paddingHorizontal: 22, borderRadius: radius.control, borderWidth: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
   pill: { minHeight: MIN_TOUCH, minWidth: MIN_TOUCH, paddingHorizontal: 16, borderRadius: radius.chip, borderWidth: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 },
+  pillTarget: { minHeight: MIN_TOUCH, minWidth: MIN_TOUCH, justifyContent: 'center' },
+  chip: { minHeight: 36, paddingHorizontal: 11, borderRadius: radius.chip, borderWidth: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 5 },
   group: { overflow: 'hidden', marginBottom: 16 },
   item: { flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 60, paddingHorizontal: 14, paddingVertical: 12 },
   itemIcon: { width: 28, alignItems: 'center' },
