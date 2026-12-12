@@ -1769,8 +1769,16 @@ async function runCheck(f, on) {
       const p = await api('POST', '/admin/probe', { url: a.url });
       return AV.checkResult(f, p.status, p.json, { on });
     }
-    const r = await fetch(a.url, { signal: ctl.signal, cache: 'no-store', headers: { Accept: a.text ? 'text/plain' : 'application/json', ...(a.signedIn ? { Authorization: 'Bearer ' + token } : {}) } });
-    const j = a.text ? (await r.text(), null) : await r.json().catch(() => null);
+    // a.fallbacks: other servers the phone app tries when the first fails (Overpass main server, then a mirror).
+    let r, j = null;
+    for (const url of [a.url, ...(a.fallbacks || [])]) {
+      try {
+        r = await fetch(url, { signal: ctl.signal, cache: 'no-store', headers: { Accept: a.text ? 'text/plain' : 'application/json', ...(a.signedIn ? { Authorization: 'Bearer ' + token } : {}) } });
+        j = a.text ? (await r.text(), null) : await r.json().catch(() => null);
+        if (r.ok) break;
+      } catch (e) { if (!a.fallbacks) throw e; r = null; }
+    }
+    if (!r) return AV.checkResult(f, 0, null, { on });
     return AV.checkResult(f, r.status, j, { on });
   } catch { return AV.checkResult(f, 0, null, { on }); }
   finally { clearTimeout(timer); }
