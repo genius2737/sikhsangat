@@ -30,12 +30,12 @@ function Home() {
   const missed = Object.keys(useMisses().log.notes).length;
   const [changingAge, setChangingAge] = useState(false);
   const [confirmReset, setConfirmReset] = useState(false);
-  if (!ready || !learn.ready) return <Screen><Stack.Screen options={{ title: 'Learn Harmonium' }} /></Screen>;
+  if (!ready || !learn.ready) return <Screen wide><Stack.Screen options={{ title: 'Learn Harmonium' }} /></Screen>;
 
   // First open: the same question as Learn Gurmukhi / Punjabi, and the answer is shared with it.
   if (!learn.state.age) {
     return (
-      <Screen>
+      <Screen wide>
         <Stack.Screen options={{ title: 'Learn Harmonium' }} />
         <Opener art={OnboardListen} width={280} />
         <LHeading x={x} style={{ marginTop: 0 }}>Who is learning?</LHeading>
@@ -51,7 +51,7 @@ function Home() {
   const stepsDone = COURSE.filter((st) => state.steps.includes(st.id)).length;
   const ageLabel = AGE_GROUPS.find((g) => g.id === learn.state.age)?.label ?? '';
   return (
-    <Screen>
+    <Screen wide>
       <Stack.Screen options={{ title: 'Learn Harmonium' }} />
 
       <View style={{ alignItems: 'center' }}>

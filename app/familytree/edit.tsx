@@ -40,7 +40,7 @@ function Edit() {
   const [q, setQ] = useState('');
   const three = useContent().on('keypads');
   const candidates = useMemo(() => (tree && of && rel && picking ? linkCandidates(tree, of.id, rel) : []), [tree, of, rel, picking]);
-  if (!ready) return <Screen><Stack.Screen options={{ title: '' }} /></Screen>;
+  if (!ready) return <Screen wide><Stack.Screen options={{ title: '' }} /></Screen>;
   if (!tree || (!editing && !(of && rel))) return <NotFound />;
 
   const set = (k: keyof typeof f) => (v: string) => { setF((x) => ({ ...x, [k]: v })); setErr({}); };
@@ -86,7 +86,7 @@ function Edit() {
   const shown = q.trim() ? searchAny(three, q, (s) => searchPeople(tree, s, 200)).filter((x) => candidates.includes(x)) : candidates.slice(0, 60);
 
   return (
-    <Screen>
+    <Screen wide>
       <Stack.Screen options={{ title }} />
       <T bold size={20} style={{ marginBottom: 12 }}>{title}</T>
       <Notice text={err.top ?? ''} bad />

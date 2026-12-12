@@ -21,7 +21,7 @@ function Play() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const data = useHarmoniumData();
   const piece = data.pieces.find((p) => p.id === id);
-  if (!piece) return <Screen><Stack.Screen options={{ title: 'Practice' }} /><StateNote art={LearnPhatti} body="This piece is not available." /></Screen>;
+  if (!piece) return <Screen wide><Stack.Screen options={{ title: 'Practice' }} /><StateNote art={LearnPhatti} body="This piece is not available." /></Screen>;
   return <PlayPiece key={piece.id} pieceId={piece.id} />;
 }
 
