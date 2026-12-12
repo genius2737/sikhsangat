@@ -339,6 +339,14 @@ const SCHEMA = {
     // Gatka and Turban tying videos (owner v5, part 2.2): a row can be shown only with a permission or licence note.
     ...(n === 'videos_links' ? { check: (row) => (['Gatka', 'Turban tying'].includes(row.section) && (row.status || 'shown') === 'shown' && !review.hasPermission(row)
       ? { field: 'license', msg: 'Gatka and Turban tying videos need a permission or licence note (who allows it, and how) before they can be shown. Set Status to needs review until then.' } : null) } : {}) }])),
+  // Background affirmations (feat_affirm_everywhere): the owner's own short lines, shown faintly behind every screen.
+  // Never Gurbani: verse marks and the Ik Onkar sign are refused here, and the app drops them again on its side.
+  affirm_lines: { label: 'Background affirmations', notice: 'Short, kind lines of your own (60 letters at most). They fade in and out behind every screen when the switch is on. Never put Gurbani here. The app shows each line faintly and slowly, and never over Gurbani text.', fields: [
+    { key: 'text', label: 'Line', type: 'text', required: true,
+      check: (v) => (String(v || '').trim().length > 60 ? 'Keep it to 60 letters or fewer.'
+        : /[॥ੴ]/.test(String(v || '')) ? 'Gurbani is never used here (no verse marks or Ik Onkar sign). Write your own words.' : null) },
+    { key: 'category', label: 'List (for example calm, courage, gratitude)', type: 'text' },
+    { key: 'active', label: 'Show in app?', type: 'select', options: ['yes', 'no'] } ] },
   announcements: { label: 'Announcements', fields: [
     { key: 'title', label: 'Title', type: 'text', required: true },
     { key: 'body', label: 'Message', type: 'textarea' },
@@ -409,6 +417,7 @@ const CONFIG_FIELDS = [
   { key: 'feat_familytree', label: 'Feature: Family tree (kept on the phone only)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_pothi', label: 'Feature: Kirtan Pothi (find a Shabad, read along with its kirtan)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_affirmations', label: 'Feature: Subliminal Affirmation (Chardi Kala affirmations)', type: 'select', options: ['on', 'off'] },
+  { key: 'feat_affirm_everywhere', label: 'Feature: Background affirmations on every screen (faint lines from your own list, with a photosensitivity notice; never over Gurbani text, kirtan or text boxes)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_points', label: 'Feature: Points, streak and leaderboard (worked out on the server from paaths and malas done; opt-in nickname board; formula in Points settings)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_accounts', label: 'Feature: Save my progress online (optional accounts)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_voice', label: 'Feature: Voice Tutor (lessons read aloud in Hindi)', type: 'select', options: ['on', 'off'] },
@@ -753,6 +762,7 @@ const shownRows = (c) => rowHide.visible(hiddenRows(), c, load(c));
 const vyakhyaView = () => vyakhya.publicView(load('vyakhya'), load('sources'));
 function publicRows(c) {
   if (c === 'announcements') return load(c).filter((a) => a.active !== 'no'); // drafts stay private (audit L8)
+  if (c === 'affirm_lines') return load(c).filter((a) => a.active !== 'no');
   if (c === 'vyakhya') return vyakhyaView().items;
   if (c === 'sources') return vyakhyaView().sources;
   if (c === 'tv_lists') return tvsync.tvListsView(load(c));

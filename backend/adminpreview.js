@@ -518,6 +518,7 @@
     { flag: 'feat_pothi', open: 'pothi', api: { url: '/api/pothi/shabad/1/tracks' }, offStatus: 404,
       works: ['Find a Shabad by first letters, words, Ang or raag', 'Read it with translations from BaniDB', 'Play along with attached Library tracks', 'Dashboard: Play and Preview on every track in Kirtan Pothi tracks'] },
     { flag: 'feat_affirmations', open: 'affirmations', builtIn: 'affirmations', note: 'No API: the lines are built into the app (a background track streams from the Library).', works: ['100 affirmations in seven themes, one at a time', 'Optional voice, own voice or a Library track as background', 'Silent mode: soft flashes, at most 3 a second, after a warning'] },
+    { flag: 'feat_affirm_everywhere', open: 'affirmations/background', builtIn: 'affirmations', note: 'No separate API: the owner\'s lines come in /api/content (collection affirm_lines).', works: ['Faint lines from your own list behind every screen, one at a time', 'Never over Gurbani reading, kirtan audio or text boxes (unless a separate switch is on)', 'Photosensitivity notice first, a Pause switch in Settings'] },
     { flag: 'feat_accounts', open: 'account', accounts: true, api: { url: '/api/account/me', reachable: [401] },
       works: ['Sign up with a username or email and a password', 'Save and restore Learn progress', 'Download or delete my data'] },
     { flag: 'feat_points', open: 'seva', api: { url: '/api/points/config', count: (j) => (j && j.on ? 1 : 0) }, offStatus: 404,
