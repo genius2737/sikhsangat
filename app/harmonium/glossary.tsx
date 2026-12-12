@@ -19,7 +19,7 @@ function Glossary() {
   const { x } = useFeel();
   const look = useLook(x);
   return (
-    <Screen>
+    <Screen wide>
       <Stack.Screen options={{ title: 'Words in plain English' }} />
       <P style={{ fontSize: big(x, 18), lineHeight: big(x, 26) }}>Every music word used in Start here, in the order you meet it.</P>
       <View>

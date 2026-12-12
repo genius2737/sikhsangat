@@ -17,12 +17,12 @@ export default function VoiceSettings() {
   const { on } = useContent();
   const sample = useVoice('sample', (lang) => toItems([V.SAMPLE[lang === 'hi-IN' ? 'hi' : 'en']]));
   const { prefs, setPrefs, status } = sample;
-  if (!on('voice')) return <Screen><Stack.Screen options={{ title: 'Voice Tutor' }} /><StateNote art={EmptySaved} body="The Voice Tutor is not switched on in this version of the app." /></Screen>;
+  if (!on('voice')) return <Screen wide><Stack.Screen options={{ title: 'Voice Tutor' }} /><StateNote art={EmptySaved} body="The Voice Tutor is not switched on in this version of the app." /></Screen>;
   const row = (label: string, detail: string, value: boolean, set: (v: boolean) => void) => (
     <SwitchRow label={label} detail={detail} value={value} onChange={set} labelStyle={type.bodyStrong} />
   );
   return (
-    <Screen>
+    <Screen wide>
       <Stack.Screen options={{ title: 'Voice Tutor' }} />
       <Card>
         <P>The Voice Tutor reads each lesson step aloud in Learn Harmonium (Start here) and Learn Gurmukhi / Punjabi, and shows the same words on screen with the sentence being spoken lit up.</P>
