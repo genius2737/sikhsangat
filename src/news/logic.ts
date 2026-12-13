@@ -9,12 +9,15 @@ export type Item = { id: string; title: string; snippet: string; link: string; s
 // Photo Gallery (owner request v4, part 3e): photos added in the dashboard, each with its credit or permission note.
 export type Photo = { id: string; caption: string; credit: string; added: string; src: string };
 export type AlertsInfo = { on: boolean; expo: boolean; web: boolean; vapidKey: string; perDay: number };
-export type News = { sources: Source[]; topics: Topic[]; items: Item[]; fetchedAt: string; alerts: AlertsInfo; gallery: number };
+// sikh: the server is keeping only Sikh news (feat_sikh_news), and the topics are its five categories.
+export type News = { sources: Source[]; topics: Topic[]; items: Item[]; fetchedAt: string; alerts: AlertsInfo; gallery: number; sikh: boolean };
 
 // The phone's own choices, kept on the phone only (AsyncStorage), never sent to the server.
 export type Prefs = { hiddenTopics: string[]; hiddenSources: string[]; alerts: boolean };
 export const DEFAULT_PREFS: Prefs = { hiddenTopics: [], hiddenSources: [], alerts: false };
 export const PREFS_KEY = 'sangat-saathi:news:v1';
+export const CACHE_KEY = 'sangat-saathi:news-cache:v1'; // the last list that loaded, for when the phone is offline
+export const CACHE_ITEMS = 60; // never an unbounded cache
 export const PUSH_KEY = 'sangat-saathi:news-push:v1'; // the token this phone gave the server, so it can be deleted
 
 const s = (v: unknown, max = 500): string => (typeof v === 'string' ? v.slice(0, max) : '');
@@ -37,7 +40,7 @@ export function parseNews(j: unknown): News | null {
   })).filter((x: Item) => x.id && x.title && (x.link || (x.own && x.text)) && x.sourceName);
   const a = o.alerts && typeof o.alerts === 'object' ? o.alerts : {};
   const alerts: AlertsInfo = { on: a.on === true, expo: a.expo === true, web: a.web === true, vapidKey: s(a.vapidKey, 200), perDay: Number.isInteger(a.perDay) ? a.perDay : 2 };
-  return { sources, topics, items, fetchedAt: s(o.fetchedAt, 40), alerts, gallery: Number.isInteger(o.gallery) && o.gallery > 0 ? o.gallery : 0 };
+  return { sources, topics, items, fetchedAt: s(o.fetchedAt, 40), alerts, gallery: Number.isInteger(o.gallery) && o.gallery > 0 ? o.gallery : 0, sikh: o.sikh === true };
 }
 
 const ids = (v: unknown): string[] => (Array.isArray(v) ? v.filter((x) => typeof x === 'string' && x.length <= 40).slice(0, 50) : []);
@@ -46,6 +49,19 @@ export function cleanPrefs(v: unknown): Prefs {
   return { hiddenTopics: [...new Set(ids(o.hiddenTopics))], hiddenSources: [...new Set(ids(o.hiddenSources))], alerts: o.alerts === true };
 }
 export const toggle = (list: string[], id: string): string[] => (list.includes(id) ? list.filter((x) => x !== id) : [...list, id]);
+
+// The last good list, kept on the phone: the newest CACHE_ITEMS headlines, with when they were saved.
+export function cacheText(n: News, savedAt: number): string {
+  return JSON.stringify({ savedAt, news: { ...n, items: n.items.slice(0, CACHE_ITEMS) } });
+}
+// Back from the phone's storage: checked again like a fresh answer, so a damaged or tampered cache shows nothing.
+export function readCache(text: string | null): { news: News; savedAt: number } | null {
+  try {
+    const o = JSON.parse(text || 'null');
+    const news = parseNews(o && o.news);
+    return news && Number.isFinite(o.savedAt) ? { news, savedAt: o.savedAt } : null;
+  } catch { return null; }
+}
 
 // The list as the person chose it: their topics and sources, and the one topic picked at the top (or all).
 export function visibleItems(items: Item[], prefs: Prefs, topic: string | null): Item[] {
@@ -110,6 +126,10 @@ export const TEXT = {
   alertsUnavailable: 'Alerts are not available just now.',
   alertsDenied: 'Notifications are off for Sangat Saathi. Turn them on in the phone’s settings to get alerts.',
   alertsFailed: 'Alerts could not be changed just now. Please try again.',
+  readFull: 'Read full story',
+  readFullHint: (name: string) => `Opens the full story from ${name} in the app reader. If the paper does not allow that, our own card shows the headline and snippet.`,
+  offlineNote: (when: string) => `No connection. Showing the headlines saved on this phone ${when}.`,
+  sikhEmpty: 'No Sikh news to show just now. Try All, or check again later.',
   opensSite: (name: string) => `Shows ${name}’s page here in the app`,
   opensOwn: 'Shows the full item',
   gallery: 'Photo Gallery',

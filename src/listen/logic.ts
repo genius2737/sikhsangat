@@ -7,7 +7,7 @@ import { embedFor, isAllowedEmbed, resolveMedia } from '../links/embed.ts';
 
 // 'library' tracks, 'vyakhya' katha and the 'sehaj' paath play like kirtan recordings (seekable, resumable); only radio
 // is live.
-export type ListenKind = 'radio' | 'kirtan' | 'library' | 'vyakhya' | 'sehaj';
+export type ListenKind = 'radio' | 'kirtan' | 'library' | 'vyakhya' | 'sehaj' | 'amritvela';
 export const isRecording = (kind: ListenKind) => kind !== 'radio';
 
 export type ListenItem = {
@@ -218,7 +218,7 @@ export function parseSaved(raw: string | null): Saved {
   try {
     const v = raw ? JSON.parse(raw) : null;
     const l = v && v.last;
-    const last = l && typeof l.key === 'string' && (l.kind === 'radio' || l.kind === 'kirtan' || l.kind === 'library' || l.kind === 'vyakhya' || l.kind === 'sehaj') && typeof l.title === 'string'
+    const last = l && typeof l.key === 'string' && (l.kind === 'radio' || l.kind === 'kirtan' || l.kind === 'library' || l.kind === 'vyakhya' || l.kind === 'sehaj' || l.kind === 'amritvela') && typeof l.title === 'string'
       ? { key: l.key, kind: l.kind as ListenKind, title: l.title, subtitle: typeof l.subtitle === 'string' ? l.subtitle : '', at: Number(l.at) || 0 }
       : null;
     const tab = v && (v.tab === 'radio' || v.tab === 'kirtan') ? (v.tab as ListenKind) : null;
