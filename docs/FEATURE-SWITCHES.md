@@ -45,6 +45,7 @@ Every `feat_*` switch in the repo, with its default, the file that reads it, and
 | `feat_accounts` | off | `app/account.tsx`, `backend/accounts.js` | Optional accounts to save progress online. |
 | `feat_voice` | off | `backend/server.js`, `src/content.tsx` | Voice Tutor: lessons read aloud in Hindi. |
 | `feat_radio` | off | `app/(tabs)/listen.tsx`, `src/radio/logic.ts` | Radio stations (official https streams or the station's own site). |
+| `feat_sikhnet_links` | off | `app/sikhnet-play.tsx`, `app/view.tsx` | SikhNet Play: links to their track pages, opened inside the app. |
 | `feat_vyakhya` | off | `backend/vyakhya.js`, `app/bani/[id].tsx` | Vyakhya: katha links by bani and Ang. |
 | `feat_points` | off | `backend/points.js`, `backend/pointsapi.js`, `src/points` | Points, streak and opt-in leaderboard, worked out on the server (docs/POINTS-FORMULA.md). App: `/seva` and `/seva/board`, counted from the bani reader and Simran. Dashboard: Seva points. |
 | `feat_feedback` | off | `app/feedback.tsx`, `backend/feedback.js` | Send feedback to the reviewers. |
@@ -73,3 +74,4 @@ Every `feat_*` switch in the repo, with its default, the file that reads it, and
 | `feat_about_sikhism` | review | `backend/review.js`, `app/about-sikhism.tsx` | About Sikhism introduction. |
 | `feat_sangrand` | review | `backend/review.js`, `app/sangrand.tsx` | Sangrand Hukamnama on the Hukamnama screen. |
 | `feat_gatka_turban` | review | `backend/review.js`, `src/officiallinks/logic.ts` | Gatka and turban tying videos (official embeds, with credit). |
+| `feat_inapp_external_player` | off | `app/view.tsx`, `src/inapp/` | SoundCloud (Amritvela) and SikhNet Play links play inside our own player screen; one labelled button if a track cannot (docs/INAPP-PLAYER.md) |
