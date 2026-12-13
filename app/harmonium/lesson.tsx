@@ -24,11 +24,11 @@ function Lesson() {
   const { x } = useFeel();
   const look = useLook(x);
   const lesson = data.lessons.find((l) => l.code === String(code).toUpperCase());
-  if (!lesson) return <Screen><Stack.Screen options={{ title: 'Lesson' }} /><StateNote art={LearnPhatti} body="This lesson is not available." /></Screen>;
+  if (!lesson) return <Screen wide><Stack.Screen options={{ title: 'Lesson' }} /><StateNote art={LearnPhatti} body="This lesson is not available." /></Screen>;
   // Each chapter's practice opens with the chapter's first step in Start here.
   const ch = chapterProgress(COURSE, state.steps, lesson.code);
   if (!ch.open) {
-    return <Screen><Stack.Screen options={{ title: lesson.code }} /><StateNote art={LearnPhatti} body={`This practice opens when you reach ${lesson.code} in Start here. Earlier chapters always stay open.`} /></Screen>;
+    return <Screen wide><Stack.Screen options={{ title: lesson.code }} /><StateNote art={LearnPhatti} body={`This practice opens when you reach ${lesson.code} in Start here. Earlier chapters always stay open.`} /></Screen>;
   }
   const s = x.textScale;
   const pieces = piecesFor(data.pieces, lesson.code);
@@ -38,7 +38,7 @@ function Lesson() {
   const left = stepsIn(COURSE, lesson.code).find((st) => !state.steps.includes(st.id));
   const resume = left ?? nextStep(COURSE, state.steps);
   return (
-    <Screen>
+    <Screen wide>
       <Stack.Screen options={{ title: `${lesson.code}: ${lesson.title}` }} />
       <Text accessibilityRole="header" style={[type.display, { color: t.ink, fontSize: 28 * Math.min(s, 1.3), lineHeight: 36 * Math.min(s, 1.3) }]}>{lesson.title}</Text>
       <Text style={[type.small, { color: look.sub, fontSize: 14 * s }]}>{`${lesson.code} practice · ${ch.done} of ${ch.total} steps done`}</Text>

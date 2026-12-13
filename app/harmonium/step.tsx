@@ -27,12 +27,12 @@ function Step() {
   const { state, ready } = useHarmonium();
   const { x } = useFeel();
   const i = COURSE.findIndex((s) => s.id === id);
-  if (!ready) return <Screen><Stack.Screen options={{ title: 'Start here' }} /></Screen>;
-  if (i < 0) return <Screen><Stack.Screen options={{ title: 'Start here' }} /><StateNote art={LearnPhatti} body="This step is not available." /></Screen>;
+  if (!ready) return <Screen wide><Stack.Screen options={{ title: 'Start here' }} /></Screen>;
+  if (i < 0) return <Screen wide><Stack.Screen options={{ title: 'Start here' }} /><StateNote art={LearnPhatti} body="This step is not available." /></Screen>;
   if (!stepOpen(COURSE, state.steps, i)) {
     const next = nextStep(COURSE, state.steps);
     return (
-      <Screen>
+      <Screen wide>
         <Stack.Screen options={{ title: `Step ${i + 1}` }} />
         <View style={{ gap: 14 }}>
           <LearnPhatti style={{ maxWidth: 160, alignSelf: 'center' }} />
@@ -196,5 +196,5 @@ function StepBody({ step, n }: { step: CourseStep; n: number }) {
 // Steps with no keyboard still make sound (Listen), so they open the instrument too.
 function PlainStep({ title, children }: { title: string; children: React.ReactNode }) {
   useInstrument();
-  return <Screen><Stack.Screen options={{ title }} />{children}</Screen>;
+  return <Screen wide><Stack.Screen options={{ title }} />{children}</Screen>;
 }
