@@ -78,6 +78,9 @@ const DATA_DIR = process.env.DATA_DIR || path.join(__dirname, 'data');
 const loudness = require('./loudness').store(DATA_DIR);
 const sehaj = require('./sehaj');
 const sehajCorrectedDir = process.env.SEHAJ_CORRECTED_DIR || path.join(DATA_DIR, 'sehaj-corrected');
+const avLocal = require('./amritvelalocal');
+const avLocalDir = process.env.AMRITVELA_LOCAL_DIR || path.join(DATA_DIR, 'amritvela-audio');
+const avLocalAudio = sehaj.audio(avLocalDir, '', () => avLocal.allowedNames(avLocalDir), avLocal.EXT);
 const sehajAudio = sehaj.audio(process.env.SEHAJ_AUDIO_DIR || path.join(DATA_DIR, 'sehaj-audio'), sehajCorrectedDir);
 // FRAMECHECK_ALLOW_PRIVATE=1 is for the tests only (their stand-in sites run on this machine).
 const frameCheck = require('./framecheck').create({ dataDir: DATA_DIR, allowPrivate: process.env.FRAMECHECK_ALLOW_PRIVATE === '1' });
@@ -414,6 +417,7 @@ const CONFIG_FIELDS = [
   { key: 'feat_points', label: 'Feature: Points, streak and leaderboard (worked out on the server from paaths and malas done; opt-in nickname board; formula in Points settings)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_accounts', label: 'Feature: Save my progress online (optional accounts)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_voice', label: 'Feature: Voice Tutor (lessons read aloud in Hindi)', type: 'select', options: ['on', 'off'] },
+  { key: 'feat_amritvela_local', label: 'Feature: Amritvela Trust local recordings (plays only files the owner approved one by one in Amritvela (local); needs Amritvela Trust on; folder AMRITVELA_LOCAL_DIR)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_amritvela', label: 'Feature: Amritvela Trust (their YouTube channel, in the official YouTube player)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_sikhnet_links', label: 'Feature: SikhNet Play links (their categories, artists and track titles; each opens SikhNet’s own page inside the app. Links only, no audio)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_radio', label: 'Feature: Radio (SikhNet, Gurdwara, SGPC and other Sikh and Punjabi stations; official https streams play in the app, others open their own websites)', type: 'select', options: ['on', 'off'] },
@@ -978,6 +982,13 @@ const server = http.createServer(async (req, res) => {
       for (const c of Object.keys(SCHEMA)) if (!NOT_IN_CONTENT.includes(c)) out[c] = publicRows(c);
       return send(res, 200, out);
     }
+    // Amritvela Trust local recordings (feat_amritvela_local): approved rows only, never the whole folder.
+    if (parts[1] === 'amritvela' && (parts[2] === 'local' || parts[2] === 'audio')) {
+      const c = loadConfig(), live = c.feat_amritvela_local === 'on' && c.feat_amritvela === 'on';
+      if (parts[2] === 'local' && req.method === 'GET' && parts.length === 3) return send(res, 200, { tracks: live ? avLocal.publicTracks(avLocalDir) : [], credit: avLocal.CREDIT }, { 'Cache-Control': 'no-store' });
+      if (parts[2] === 'audio' && (req.method === 'GET' || req.method === 'HEAD') && parts.length === 4) return live ? avLocalAudio(req, res, parts[3], false) : send(res, 404, { error: 'Local Amritvela recordings are turned off' });
+      return send(res, 404, { error: 'Not found' });
+    }
     // Sehaj Paath - Giani Mehnga Singh (feat_sehaj): its audio from the owner's folder, and its published word timings.
     // The timings use the Library's address so the app reads them like any other track's, whatever the Library switch.
     if ((req.method === 'GET' || req.method === 'HEAD') && parts[1] === 'sehaj' && parts[2] === 'audio' && parts.length === 4) {
@@ -1056,6 +1067,17 @@ const server = http.createServer(async (req, res) => {
       }
       const tok = (req.headers.authorization || '').replace('Bearer ', '');
       if (!validToken(tok)) return send(res, 401, { error: 'Unauthorized' });
+      // Amritvela local recordings: the owner approves ONE file at a time, typing the licence note and where the proof is kept.
+      //   GET  /api/admin/amritvela-local
+      //   POST /api/admin/amritvela-local { file, action: approve | unapprove, licenceNote, proof }
+      if (parts[2] === 'amritvela-local' && !parts[3]) {
+        if (req.method === 'POST') {
+          const b = await body(req);
+          const r = avLocal.setApproval(avLocalDir, b.file, b.action, b.licenceNote, b.proof);
+          if (!r.ok) return send(res, r.code, { error: r.error, field: r.field });
+        } else if (req.method !== 'GET') return send(res, 405, { error: 'Method not allowed' });
+        return send(res, 200, { rows: avLocal.adminRows(avLocalDir), folder: path.basename(avLocalDir), on: loadConfig().feat_amritvela_local === 'on' }, { 'Cache-Control': 'no-store' });
+      }
       if (parts[2] === 'logout-all' && req.method === 'POST') { rotateSecret(); return send(res, 200, { ok: true }); }
       if (parts[2] === 'schema') return send(res, 200, { collections: SCHEMA, configFields: CONFIG_FIELDS, mvpOn: MVP_ON, orderable: ORDERABLE, collectionFeature: COLLECTION_FEATURE, hideable: rowHide.HIDEABLE });
       if (parts[2] === 'stats') return send(res, 200, { version: version(), counts: Object.fromEntries(Object.keys(SCHEMA).map((c) => [c, load(c).length])), library: library() ? library().count : 0, kirtanLibrary: (() => { try { return kirtanEntries({ withLibrary: true }).length; } catch { return null; } })(), accounts: accountsApi.counts().accounts, feedbackNew: feedbackApi.counts().new, config: loadConfig() });

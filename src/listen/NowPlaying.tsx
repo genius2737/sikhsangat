@@ -98,7 +98,7 @@ export default function NowPlaying({ ragiPage }: { ragiPage?: RagiPage } = {}) {
     <Card tone="navy" style={{ marginBottom: 20 }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
         <Icon name={kirtan ? 'musical-notes-outline' : 'radio-outline'} size={18} color={t.accent} />
-        <Text style={[type.label, { color: t.onNavySub, flex: 1 }]}>{item.kind === 'library' ? 'Library' : item.kind === 'vyakhya' ? 'Vyakhya' : item.kind === 'sehaj' ? 'Sehaj Paath' : kirtan ? 'Kirtan' : 'Live radio'}</Text>
+        <Text style={[type.label, { color: t.onNavySub, flex: 1 }]}>{item.kind === 'library' ? 'Library' : item.kind === 'vyakhya' ? 'Vyakhya' : item.kind === 'sehaj' ? 'Sehaj Paath' : item.kind === 'amritvela' ? 'Amritvela Trust' : kirtan ? 'Kirtan' : 'Live radio'}</Text>
         <VolumeButton open={showVolume} onPress={() => setShowVolume(!showVolume)} />
         <Pressable onPress={stop} accessibilityRole="button" accessibilityLabel="Stop and close player" hitSlop={8} style={{ minWidth: MIN_TOUCH, minHeight: MIN_TOUCH, alignItems: 'flex-end', justifyContent: 'center' }}>
           <Icon name="close" size={22} color={t.onNavySub} />
@@ -180,7 +180,7 @@ export default function NowPlaying({ ragiPage }: { ragiPage?: RagiPage } = {}) {
       {phase === 'error' || stalled ? <Button title="Try again" tone="ghost" icon="refresh" onPress={retry} style={{ marginTop: 16 }} /> : null}
       {phase === 'error' && queued && hasNext ? <Button title="Play next track" tone="ghost" icon="play-skip-forward" onPress={next} style={{ marginTop: 8 }} /> : null}
       {/* No page link when something fails: a source that does not play here is never opened instead (owner v5, part 1.4). */}
-      {(item.kind === 'library' || item.kind === 'vyakhya' || item.kind === 'sehaj') && item.credit ? <Text style={[type.small, { color: t.onNavySub, marginTop: 12 }]}>{item.credit}</Text> : null}
+      {(item.kind === 'library' || item.kind === 'vyakhya' || item.kind === 'sehaj' || item.kind === 'amritvela') && item.credit ? <Text style={[type.small, { color: t.onNavySub, marginTop: 12 }]}>{item.credit}</Text> : null}
       {station ? (
         // An official station stream: the credit, and the station's own site (always offered, small, beside the credit).
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 12 }}>
