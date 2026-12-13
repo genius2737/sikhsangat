@@ -29,6 +29,7 @@ import { listenForNotificationTaps, syncRemindersOnStart } from '@/notifications
 import { installCsp } from '@/links/csp';
 import { pageFrame } from '@/layout';
 import { RasterHost } from '@/sharecard/raster';
+import Everywhere from '@/affirmations/BackgroundLayer';
 import { OfflineHost } from '@/offline/web';
 import { OnboardingProvider } from '@/onboarding/store';
 
@@ -99,6 +100,7 @@ function Shell() {
         <Stack.Screen name="seva/index" options={{ title: 'Seva and streak' }} />
         <Stack.Screen name="seva/board" options={{ title: 'Sangat leaderboard' }} />
         <Stack.Screen name="settings" options={{ title: 'Settings' }} />
+        <Stack.Screen name="affirmations/background" options={{ title: 'Background affirmations' }} />
         <Stack.Screen name="account" options={{ title: 'My progress online' }} />
         <Stack.Screen name="voice" options={{ title: 'Voice Tutor' }} />
         <Stack.Screen name="amritvela" options={{ title: 'Amritvela Trust' }} />
@@ -159,6 +161,8 @@ function Shell() {
         <Stack.Screen name="granths/rehat" options={{ title: '' }} />
       </Stack>
       <MiniPlayer />
+      {/* Background affirmations (feat_affirm_everywhere): faint words behind every screen; nothing while off. Never takes a tap. */}
+      <Everywhere />
       {/* Share cards on phones (feat_share_card): draws nothing until a picture is asked for. */}
       <RasterHost />
       {/* Favourites folder picker (feat_fav_folders): one sheet for the whole app; nothing until a heart is tapped. */}

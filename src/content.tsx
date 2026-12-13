@@ -32,6 +32,7 @@ export type Content = {
   learn_words: any[]; learn_sentences: any[]; learn_passages: any[]; // Learn Gurmukhi / Punjabi, cleaned in src/learn/logic.ts
   harmonium_lessons: any[]; harmonium_exercises: any[]; harmonium_melodies: any[]; // Learn Harmonium, cleaned in src/harmonium/logic.ts
   vyakhya: any[]; sources: any[]; // Vyakhya links and their sources, cleaned in src/vyakhya/logic.ts
+  affirm_lines: any[]; // Background affirmations: the owner's own lines from the dashboard, cleaned in src/affirmations/everywhere.ts
   bani_audio: any[]; // Paath audio: approved links to official players, cleaned in src/paath/logic.ts
   // Sections waiting for review (owner request v4, part 2; backend/review.js), cleaned in src/review/logic.ts. They come
   // only from the server, which sends them once their switch shows them: the app carries none of them itself.
@@ -75,12 +76,13 @@ const DEFAULT_CONFIG: Config = {
   // Waiting for review (backend/review.js): the server sends 'review' only from the preview build, 'on' once approved.
   feat_sakhis_more: 'off', feat_historic_gurdwaras: 'off', feat_personalities: 'off', feat_sikh_terms: 'off',
   feat_onboarding: 'off', onboarding_welcome: 'once', // welcome tour and Welcome screen (src/onboarding); onboarding_welcome 'signedout' shows Welcome on every start while signed out
+  feat_affirm_everywhere: 'off', // faint background affirmations on every screen, from the owner's own list (src/affirmations/BackgroundLayer.tsx)
   feat_about_sikhism: 'off', feat_sangrand: 'off', feat_gatka_turban: 'off',
 };
 const BUNDLED: Content = {
   // Sakhis: the approved English stories only; new stories and the Punjabi and Hindi text wait for review.
   version: 0, config: DEFAULT_CONFIG, gurus, sakhis: approvedSakhis(sakhis), names, events, radio, kirtan, announcements,
-  historic_gurdwaras: [], personalities: [], sikh_terms: [], about_sikhism: [],
+  historic_gurdwaras: [], personalities: [], sikh_terms: [], about_sikhism: [], affirm_lines: [],
   learn_words: learnWords, learn_sentences: learnSentences, learn_passages: learnPassages,
   harmonium_lessons: harmoniumLessons, harmonium_exercises: harmoniumExercises, harmonium_melodies: harmoniumMelodies,
   // The bundled copy of the sources keeps only what the server would send (name, kind, address, hidden).

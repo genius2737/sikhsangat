@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Platform, Pressable, Text, View } from 'react-native';
+import { router } from 'expo-router';
 import { confirmAction, tell } from '@/ask';
 import { TextBox } from '@/keyboard/Keyboard';
 import { Button, fonts, GURMUKHI_LINE, ListGroup, ListItem, MIN_TOUCH, P, Pill, radius, Row, Screen, SectionTitle, SwitchRow, useTheme, type } from '@/ui';
@@ -193,6 +194,11 @@ export default function Settings() {
               detail="English, Hindi and Punjabi keys, with Phonetic typing (English letters become Gurmukhi or Devanagari). When this is off your phone's own keyboard is used, and the globe in any text box opens the in-app keyboard." />
           </ListGroup>
         </>
+      ) : null}
+      {on('affirm_everywhere') ? (
+        <ListGroup>
+          <ListItem icon="heart-outline" label="Background affirmations" detail="Faint words behind every screen. Pause or switch off here." onPress={() => router.push('/affirmations/background')} />
+        </ListGroup>
       ) : null}
       <ReminderSettings />
       <SectionTitle title={ct('Simran goal')} />
