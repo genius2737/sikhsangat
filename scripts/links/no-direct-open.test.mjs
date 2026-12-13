@@ -42,6 +42,8 @@ const ALLOWED = [
   ['src/accounts/sync.ts', /createElement\('a'\)/, 'saves the person\'s own progress file (a download made on the device)'],
   ['src/library/exportTake.ts', /createElement\('a'\)/, 'saves the singer\'s own take (a download made on the device)'],
   ['src/sharecard/share.ts', /createElement\('a'\)/, 'saves the share picture made on the device (a download, web only)'],
+  ['src/inapp/openOutside.ts', /window\.open\(url, '_blank', 'noopener,noreferrer'\)/, 'feat_inapp_external_player: only the labelled secondary button "Open on SoundCloud" / "Open on SikhNet" after a track cannot play inside the app'],
+  ['src/inapp/openOutside.ts', /Linking\.openURL\(url\)/, 'the same labelled secondary button, on phones'],
   ['public/news-sw.js', /clients\.openWindow\(/, 'a news alert tap opens the app\'s own viewer (a path inside the app)'],
   ['tv/app/index.html', /location\.replace\(p \+ '\/' \+ location\.search/, 'the TV page moves /tv to /tv/ on our own server (the same page, never another site)'],
 ];

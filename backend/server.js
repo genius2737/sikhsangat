@@ -404,6 +404,7 @@ const CONFIG_FIELDS = [
   { key: 'feat_games', label: 'Feature: Learn Gurmukhi / Punjabi (whole section)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_harmonium', label: 'Feature: Learn Harmonium', type: 'select', options: ['on', 'off'] },
   { key: 'feat_share_card', label: 'Feature: Share as a picture (long-press a verse, then Share picture; and a button on Learn Gurmukhi progress; makes a card with the app name)', type: 'select', options: ['on', 'off'] },
+  { key: 'feat_inapp_external_player', label: 'Feature: SoundCloud (Amritvela) and SikhNet Play links play inside our own player screen with Back, Previous, Play and Next; where a track cannot play here, one labelled button opens the provider', type: 'select', options: ['on', 'off'] },
   { key: 'feat_list_search', label: 'Feature: Search in long lists (Sehaj Paath by Ang, Amrit Keertan, Karaoke recordings, News headlines)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_search_scopes', label: 'Feature: Two search modes (everywhere, or only in this section) with a search box in every long list', type: 'select', options: ['on', 'off'] },
   { key: 'feat_familytree', label: 'Feature: Family tree (kept on the phone only)', type: 'select', options: ['on', 'off'] },

@@ -30,6 +30,8 @@
     "timing:audit": "node scripts/timing-audit/audit.cjs",
     "test:queue": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/listen/queue.test.mjs",
     "test:links": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/links/logic.test.mjs && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/links/embed.test.mjs && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/links/no-direct-open.test.mjs && node backend/framecheck.test.js",
+    "test:inapp-player": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/inapp/logic.test.mjs",
+    "test:inapp-player-web": "node scripts/inapp-player-web.test.mjs",
     "test:links-web": "node scripts/links-web.test.mjs",
     "test:deep-link-back": "node scripts/links/deep-link-back.test.mjs",
     "test:review-web": "node scripts/review-news-web.test.mjs",

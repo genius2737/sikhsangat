@@ -11,6 +11,10 @@ import Viewer from '@/links/Viewer';
 import { embedFor, embedHeight } from '@/links/embed';
 import OfficialEmbed from '@/listen/OfficialEmbed';
 import { StoryCard } from '@/news/StoryCard';
+import { Platform } from 'react-native';
+import { useContent } from '@/content';
+import ExternalPlayer from '@/inapp/ExternalPlayer';
+import { playerPlan } from '@/inapp/logic';
 
 const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) || '';
 
@@ -37,6 +41,10 @@ export default function View_() {
       ),
     }} />
   );
+  // feat_inapp_external_player (off): SoundCloud and SikhNet Play links play in our own player screen (src/inapp).
+  const { content } = useContent();
+  const plan = content.config.feat_inapp_external_player === 'on' ? playerPlan(url, Platform.OS) : null;
+  if (plan) return <View style={{ flex: 1, backgroundColor: t.bg }}>{header}<ExternalPlayer plan={plan} title={title} url={url} /></View>;
   const embed = linkKind(url) === 'web' && !!embedFor(url);
   if (linkKind(url) !== 'web') {
     return <Screen wide>{header}<Card><P>{LINK_TEXT.notWeb}</P></Card></Screen>;
