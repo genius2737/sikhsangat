@@ -13,6 +13,7 @@ import { appFonts, fonts, useA11yPass, useMotionOff, useTheme } from '@/ui';
 import { setFocusRing, setReducedMotionCss, stackAnimation } from '@/a11y';
 import { removeOldCache } from '@/api/banidb';
 import { ListenProvider } from '@/listen/PlayerProvider';
+import { LinksBridge } from '@/links/Bridge';
 import MiniPlayer from '@/listen/MiniPlayer';
 import { useAutoSave } from '@/accounts/sync';
 import { usePointsSync } from '@/points/store';
@@ -42,7 +43,7 @@ export const unstable_settings = { initialRouteName: '(tabs)' };
 // The main screens (each feature's first screen) get the search button in their top bar.
 const SEARCH_ON_SCREENS = new Set([
   'sggs', 'hukamnama', 'sakhis', 'gurus', 'calendar', 'names', 'gurdwaras', 'learn/letters', 'favorites', 'radio', 'amritvela',
-  'vyakhya/index', 'learn/index', 'harmonium/index', 'library/index', 'familytree/index', 'pothi/index', 'affirmations/index', 'granths/index',
+  'vyakhya/index', 'learn/index', 'harmonium/index', 'library/index', 'familytree/index', 'pothi/index', 'affirmations/index', 'granths/index', 'gutkas/index',
 ]);
 
 function Shell() {
@@ -146,6 +147,7 @@ function Shell() {
         <Stack.Screen name="familytree/tree" options={{ title: '' }} />
         <Stack.Screen name="familytree/person" options={{ title: '' }} />
         <Stack.Screen name="familytree/edit" options={{ title: '' }} />
+        <Stack.Screen name="gutkas/index" options={{ title: 'Gutkas and Pothi Sahib' }} />
         <Stack.Screen name="granths/index" options={{ title: 'Granths and Banis' }} />
         <Stack.Screen name="granths/banis" options={{ title: 'Banis' }} />
         <Stack.Screen name="granths/source" options={{ title: '' }} />
@@ -193,6 +195,7 @@ export default function Root() {
         <HideSplash />
         <OnboardingProvider>
           <ListenProvider>
+            <LinksBridge />
             <Shell />
             <PreviewStamp />
           </ListenProvider>
