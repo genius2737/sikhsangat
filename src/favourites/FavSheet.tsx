@@ -1,0 +1,97 @@
+import React, { useState, useSyncExternalStore } from 'react';
+import { Modal, Pressable, ScrollView, Text, View } from 'react-native';
+import { Button, MIN_TOUCH, fonts, radius, space, type, useTheme } from '@/ui';
+import { Icon } from '@/art/Icon';
+import { KeyboardArea, TextBox } from '@/keyboard/Keyboard';
+import { useApp } from '@/store';
+import { useContent } from '@/content';
+import { closeFavSheet, getSheetItem, openFavSheet, subscribeSheet, type SheetItem } from './sheet';
+import { addToFavourites as addFav, createFolder, foldersOf, removeFromFavourites } from './logic';
+import { HI, PA, S } from './strings';
+
+const nameError = (e: string) => (e === 'empty' ? S.nameEmpty : e === 'long' ? S.nameLong : e === 'same' ? S.nameSame : e === 'full' ? S.nameFull : '');
+
+export const useFavFolders = () => useContent().on('fav_folders');
+
+// The one way every screen saves something. Switch off: the old toggle. Switch on: the folder picker.
+export function useSaveItem() {
+  const { toggleFav } = useApp();
+  const folders = useFavFolders();
+  return (item: SheetItem) => (folders ? openFavSheet(item) : toggleFav(item.key));
+}
+
+// The heart on any item (only with the switch on). One shared button: shabads, tracks, news, lessons, radio, videos...
+export function FavButton({ item, size = 48 }: { item: SheetItem; size?: number }) {
+  const t = useTheme();
+  const { isFav } = useApp();
+  const folders = useFavFolders();
+  if (!folders) return null;
+  const saved = isFav(item.key);
+  return (
+    <Pressable onPress={() => openFavSheet(item)} accessibilityRole="button" accessibilityLabel={saved ? `${S.saved}: ${item.title}` : `${S.save}: ${item.title}`} accessibilityState={{ selected: saved }} aria-selected={saved}
+      hitSlop={4} style={({ pressed }) => ({ width: Math.max(size, MIN_TOUCH), height: Math.max(size, MIN_TOUCH), alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.6 : 1 })}>
+      <Icon name={saved ? 'heart' : 'heart-outline'} size={24} color={t.icon} />
+    </Pressable>
+  );
+}
+
+// Mounted once in the layout: choose folders for the item, make a new folder on the spot.
+export function FavSheetHost() {
+  const item = useSyncExternalStore(subscribeSheet, getSheetItem, getSheetItem);
+  if (!item) return null;
+  return <Sheet item={item} />;
+}
+
+function Sheet({ item }: { item: SheetItem }) {
+  const t = useTheme();
+  const { state, addToFavourites, updateFav } = useApp();
+  const [name, setName] = useState('');
+  const [err, setErr] = useState('');
+  const slice = state;
+  const saved = state.favorites.includes(item.key);
+  const inIds = foldersOf(slice, item.key);
+  const toggle = (id: string) => addToFavourites(item, inIds.includes(id) ? inIds.filter((x) => x !== id) : [...inIds, id]);
+  const make = () => {
+    const r = createFolder(slice, name);
+    if (r.error) { setErr(nameError(r.error)); return; }
+    // The new folder gets the item straight away, in the same change, so both use the same folder id.
+    updateFav((s) => { const c = createFolder(s, name); return c.error ? s : addFav(c.slice, item, [...foldersOf(c.slice, item.key), c.id]); });
+    setName(''); setErr('');
+  };
+  return (
+    <Modal visible transparent animationType="fade" onRequestClose={closeFavSheet}>
+      <KeyboardArea>
+        <View style={{ flex: 1, backgroundColor: 'rgba(12,23,24,0.55)', justifyContent: 'flex-end' }}>
+          <View accessibilityViewIsModal style={{ backgroundColor: t.bg, borderTopLeftRadius: radius.sheet, borderTopRightRadius: radius.sheet, padding: space.xl, maxHeight: '85%', width: '100%', maxWidth: 560, alignSelf: 'center' }}>
+            <Text accessibilityRole="header" style={[type.title, { color: t.ink }]}>{S.pick}</Text>
+            {item.title ? <Text style={[type.small, { color: t.sub, marginTop: 2 }]} numberOfLines={2}>{item.title}</Text> : null}
+            <Text style={[type.small, { color: t.sub, marginBottom: space.sm }]}>{S.pickHelp}</Text>
+            <ScrollView keyboardShouldPersistTaps="handled">
+              {state.favFolders.map((f) => {
+                const has = inIds.includes(f.id);
+                return (
+                  <Pressable key={f.id} onPress={() => toggle(f.id)} accessibilityRole="checkbox" accessibilityLabel={f.name} accessibilityState={{ checked: has }} aria-checked={has}
+                    style={({ pressed }) => ({ minHeight: MIN_TOUCH + 4, flexDirection: 'row', alignItems: 'center', gap: space.md, borderBottomWidth: 1, borderBottomColor: t.line, opacity: pressed ? 0.7 : 1 })}>
+                    <Icon name={has ? 'checkbox' : 'square-outline'} size={24} color={t.icon} />
+                    <Text style={[type.bodyStrong, { color: t.ink, flex: 1 }]} numberOfLines={1}>{f.name}</Text>
+                    <Text style={[type.small, { color: t.sub }]}>{S.items(f.keys.length)}</Text>
+                  </Pressable>
+                );
+              })}
+              <View style={{ flexDirection: 'row', gap: space.sm, alignItems: 'center', marginTop: space.lg }}>
+                <TextBox value={name} onChangeText={(v: string) => { setName(v); setErr(''); }} onSubmitEditing={make} placeholder={S.newFolderHint} placeholderTextColor={t.sub} maxLength={40} accessibilityLabel={`${S.newFolder} / ${PA.newFolder} / ${HI.newFolder}`}
+                  style={{ flex: 1, minHeight: MIN_TOUCH, borderRadius: radius.field, borderWidth: 1, borderColor: t.line, backgroundColor: t.card, paddingHorizontal: 14, color: t.ink, fontFamily: fonts.body, fontSize: 16 }} />
+                <Button title={S.create} icon="add" onPress={make} />
+              </View>
+              {err ? <Text accessibilityLiveRegion="polite" style={[type.small, { color: t.danger, marginTop: space.xs }]}>{err}</Text> : null}
+            </ScrollView>
+            <View style={{ flexDirection: 'row', gap: space.sm, marginTop: space.lg }}>
+              {saved ? <Button title={S.remove} tone="ghost" onPress={() => { updateFav((s) => removeFromFavourites(s, item.key)); closeFavSheet(); }} style={{ flex: 1 }} /> : null}
+              <Button title={S.done} onPress={() => { if (!saved) addToFavourites(item, inIds); closeFavSheet(); }} style={{ flex: 1 }} />
+            </View>
+          </View>
+        </View>
+      </KeyboardArea>
+    </Modal>
+  );
+}
