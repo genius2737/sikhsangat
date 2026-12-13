@@ -1,0 +1,61 @@
+// SikhNet Play links (feat_sikhnet_links): the data file, the list rules and the crawler's page reading. Offline.
+// Run: npm run test:sikhnet-play
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { LABELS, filterTracks, groups, isSikhnetTrack, trackUrl } from './logic.ts';
+import { fromCsv, readPage, toCsv } from '../../scripts/sikhnet-play-links/parse.mjs';
+
+const read = (f) => readFileSync(new URL(f, import.meta.url), 'utf8');
+const raw = read('../data/seed/sikhnet_play_links.json');
+const data = JSON.parse(raw);
+
+test('every row has a title and a track page on play.sikhnet.com, once each', () => {
+  assert.ok(data.tracks.length > 0);
+  const urls = data.tracks.map(trackUrl);
+  for (const [i, t] of data.tracks.entries()) {
+    assert.ok(t[0] && t[3], `row ${i} is empty`);
+    assert.ok(isSikhnetTrack(urls[i]), urls[i]);
+    assert.ok(data.artists[t[1]] !== undefined && t[4].every((c) => data.categories[c]), `row ${i} points nowhere`);
+  }
+  assert.equal(new Set(urls).size, urls.length);
+});
+
+test('no audio address anywhere', () => {
+  assert.ok(!/gurbani\/audio|\.(mp3|m4a|aac|ogg|opus|wav|m3u8)\b/i.test(data.tracks.map((t) => t[3]).join('\n')));
+  assert.ok(!raw.includes('/gurbani/audio/'));
+});
+
+test('only a track page may be framed', () => {
+  for (const url of ['http://play.sikhnet.com/track/a', 'https://play.sikhnet.com/browse', 'https://play.sikhnet.com.evil.test/track/a',
+    'https://sikhnet.com/gurbani/audio/play/1', 'https://play.sikhnet.com/track/a/b', 'https://play.sikhnet.com/track/a?x=1']) assert.ok(!isSikhnetTrack(url), url);
+});
+
+const small = { readDate: '2026-12-11', categories: ['Banis', 'Simran', 'Empty'], artists: ['Zed', 'Anu', ''],
+  tracks: [['Japji Sahib', 0, '20:00', 'japji', [0]], ['Waheguru Simran', 1, '', 'simran', [1]], ['Jaap Sahib', 1, '15:00', 'jaap', []]] };
+
+test('browse and search', () => {
+  assert.deepEqual(filterTracks(small, { category: 0 }).map((t) => t[3]), ['japji']);
+  assert.deepEqual(filterTracks(small, { artist: 1, query: 'SAHIB jaap' }).map((t) => t[3]), ['jaap']);
+  assert.deepEqual(groups(small, 'category').map((g) => g[1]), ['Banis', 'Simran']);
+  assert.deepEqual(groups(small, 'artist').map((g) => [g[1], g[2]]), [['Anu', 2], ['Zed', 1]]);
+});
+
+test('the crawler reads names and page names, never the audio address', () => {
+  const page = { pageData: { standardPage: { widgets: [{ rows: { items: [
+    { title: 'A, "B"', subtitle: 'Anu', rightTitle: '7:33', action: { pathSlug: 'track/a-b', resource: 'https://sikhnet.com/gurbani/audio/play/1', trackInfo: { name: 'A, "B"', artistName: 'Anu', albumName: 'C', playbackTime: '7:33' } } },
+    { title: 'Nitnem', action: { pathSlug: 'playlist/nitnem' } },
+    { title: 'Someone', action: { pathSlug: 'artist/someone' } },
+  ] } }] } } };
+  const got = readPage(page);
+  assert.deepEqual(got.tracks, [{ title: 'A, "B"', slug: 'track/a-b', artist: 'Anu', album: 'C', duration: '7:33' }]);
+  assert.deepEqual(got.links, ['playlist/nitnem']);
+  assert.ok(!JSON.stringify(got).includes('audio'));
+  const row = { category: 'Banis', artist: 'Anu', album: '', title: 'A, "B"', duration: '7:33', url: 'https://play.sikhnet.com/track/a-b' };
+  assert.deepEqual(fromCsv(toCsv([row])), [row]);
+});
+
+test('Punjabi, English and Hindi have the same words', () => {
+  for (const l of ['pa', 'hi']) assert.deepEqual(Object.keys(LABELS[l]), Object.keys(LABELS.en));
+  for (const l of Object.values(LABELS)) assert.ok(Object.values(l).every((v) => v.trim()));
+});

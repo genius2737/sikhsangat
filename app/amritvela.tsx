@@ -10,6 +10,7 @@ import {
   modeText, nextMode, nextSoundMode, OUTSIDE_LINKS, SOUND_TEXT, TEXT,
   type PlayerMode, type PlayerReport, type SoundMode,
 } from '@/amritvela/logic';
+import { LocalRecordings } from '@/amritvela/LocalRecordings';
 import AmritvelaPlayer from '@/amritvela/Player';
 import SoundPlayer from '@/amritvela/SoundPlayer';
 import { EmbedVolume, useEmbedVolume } from '@/listen/VolumeControl';
@@ -109,6 +110,8 @@ export default function Amritvela() {
         </>
       )}
       <Text style={[type.small, { color: t.sub, marginTop: 8 }]}>{SOUND_TEXT.credit}</Text>
+
+      <LocalRecordings />
 
       <SectionTitle title="More from the trust" />
       <View style={{ marginBottom: 16 }}>{OUTSIDE_LINKS.map(linkRow)}</View>

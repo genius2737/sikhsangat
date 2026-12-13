@@ -227,3 +227,7 @@ view.
 - Android: plain `http://` pages may not load in a release build (Android blocks unencrypted pages by default). The
   "did not load" card then offers the labelled way out. A file a page offers for download is handled by the phone's
   WebView as it normally does; the app does not block downloads.
+
+## Job 102: feat_inapp_links (off by default)
+
+With the switch on: direct audio and video links play in the app player (`playMedia`, `src/links/plan.ts`); on the website a page that cannot be shown inside the app has one button, **Open the website** (`src/links/external.ts`, the only `window.open`), and its row is no longer hidden. Off: everything above is unchanged. Table of every link: notes\102-links-open-in-app.md.
