@@ -52,6 +52,7 @@
     "test:share-card": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/sharecard/logic.test.mjs",
     "test:harmonium-landscape": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/harmonium/landscape.test.mjs",
     "sounds:harmonium": "node scripts/make-harmonium-sounds.js",
+    "test:chrome-i18n": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/chrome/strings.test.mjs",
     "test:karaoke-scripts": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/library/rowsLogic.test.mjs",
     "test:timing": "node scripts/timing/files.test.cjs && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/library/wordsync.test.mjs",
     "test:karaoke-library": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/library/karaokeLabel.test.mjs",
