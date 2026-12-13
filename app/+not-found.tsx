@@ -3,7 +3,7 @@
 import React from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { Redirect, router, Stack, usePathname } from 'expo-router';
-import { H, MIN_TOUCH, P, type, useTheme } from '@/ui';
+import { H, MIN_TOUCH, P, radius, type, useTheme } from '@/ui';
 
 export default function NotFound() {
   const t = useTheme();
@@ -15,7 +15,7 @@ export default function NotFound() {
       <H>This page is not here</H>
       <P muted>The address may be old or mistyped.</P>
       <Pressable accessibilityRole="button" accessibilityLabel="Go to Home" onPress={() => router.replace('/')}
-        style={{ minHeight: MIN_TOUCH, alignSelf: 'flex-start', justifyContent: 'center', paddingHorizontal: 20, borderRadius: 12, backgroundColor: t.ink }}>
+        style={{ minHeight: MIN_TOUCH, alignSelf: 'flex-start', justifyContent: 'center', paddingHorizontal: 20, borderRadius: radius.control, backgroundColor: t.ink }}>
         <Text style={[type.body, { color: t.bg }]}>Home</Text>
       </Pressable>
     </View>
