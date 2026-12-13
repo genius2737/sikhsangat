@@ -609,6 +609,13 @@
       works: ['Headlines from SGPC (official), Rozana Spokesman, Nawan Zamana and Sikh Siyasat News: title, a short snippet, the paper and the time',
         'A tap opens the paper\'s own page, with credit; no article text or images are copied', 'Topics and sources chosen in the app, kept on the phone only',
         'Sources switched on or off on the News page here; each feed read politely (cache headers, 10 minutes apart at least)'] },
+    // Sikh news only: needs News on. Same address; with the switch off the list is unchanged.
+    { flag: 'feat_sikh_news', open: 'news', offStatus: 404, api: { url: '/api/news', count: (j) => ((j && j.items) || []).length },
+      note: 'Needs News on too. The count is the headlines that passed the Sikh filter; the topic tabs become the five categories.',
+      works: ['Only stories with a Sikh word (Sikh, Sikhi, Gurdwara, SGPC, Akal Takht, Gurbani and more, in English, Punjabi and Hindi), or from a Sikh source, and nothing on the owner deny list',
+        'Five categories: Sikh news, Sikh history, Gurdwara and SGPC, Diaspora, Events; one story told by two papers shows once',
+        'Read full story opens the in-app reader (or our own story card where the paper does not allow it); the last list is kept for offline',
+        'News page here: allow and deny words, add or remove your own sources with a licence note, hide a headline'] },
     // News alerts: the dashboard's News page (signed in) shows the log; the app turns alerts on per phone.
     { flag: 'feat_news_alerts', open: 'news', api: { url: '/api/admin/news', signedIn: true, count: (j) => ((j && j.sources) || []).length },
       note: 'Needs ASK_AI_KEY (the model) and a push key: EXPO_ACCESS_TOKEN for phones, VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY and VAPID_SUBJECT for web. Without them nothing is sent.',

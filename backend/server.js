@@ -457,6 +457,7 @@ const CONFIG_FIELDS = [
   { key: 'ask_ai_per_person', label: 'Ask Sangat Saathi: questions per person per day', type: 'text', default: String(ask.DEFAULT_PER_PERSON), check: ask.checkLimit },
   // News (backend/news.js): headlines with links to each paper. Alerts also need ASK_AI_KEY and a push key on the server.
   { key: 'feat_news', label: "Feature: News (headlines from Punjabi and Sikh papers, each opening the paper's own page)", type: 'select', options: ['on', 'off'] },
+  { key: 'feat_sikh_news', label: 'Feature: Sikh news only (needs News on: keeps only Sikh, Sikhi, Gurdwara and SGPC stories, in five categories, with no repeats)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_news_alerts', label: 'Feature: News alerts (at most 2 a day, chosen by a small model; needs ASK_AI_KEY and a push key)', type: 'select', options: ['on', 'off'] },
   { key: 'ask_ai_daily_cap', label: 'Ask Sangat Saathi: answers per day for everyone together (cost cap)', type: 'text', default: String(ask.DEFAULT_DAILY_CAP), check: ask.checkLimit },
   // Owner request v4, part 2: each new section has its own switch, "review" (waiting for review) by default. Public users
