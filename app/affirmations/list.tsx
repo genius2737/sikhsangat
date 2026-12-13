@@ -108,6 +108,7 @@ export default function AffirmationList() {
         ) : null}
         {note ? <Help>{note}</Help> : null}
         {!st.prefs.noteSeen ? <Help>{S.firstNote}</Help> : null}
+        {!lines.length ? <Help>{S.needLines}</Help> : null}
         {!CAN_RECORD ? <Help>{S.recordWeb}</Help> : null}
 
         {lines.length === 0 ? <Text style={[type.body, { color: t.sub, marginTop: 12 }]}>{S.empty}</Text> : null}

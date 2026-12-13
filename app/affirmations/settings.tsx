@@ -50,7 +50,7 @@ export default function AffirmationSettings() {
         <Choice<Voice> label={S.voice} value={prefs.voice} options={VOICES.map((v) => [v, VOICE_TEXT[v].label])} onChange={(v) => setPrefs({ voice: v })} />
         <Help>{VOICE_TEXT[prefs.voice].detail}</Help>
         <Label>{S.voiceVolume}</Label>
-        <Volume label={S.voiceVolume} value={prefs.voiceVolume} onChange={(v) => setPrefs({ voiceVolume: v })} disabled={prefs.voice === 'off'} />
+        <Volume label={S.voiceVolume} value={prefs.voiceVolume} onChange={(v) => setPrefs({ voiceVolume: v })} disabled={prefs.voice === 'off'} reason={S.needVoice} />
 
         <SectionTitle title={S.bgSound} />
         {avail.any ? (
@@ -62,7 +62,7 @@ export default function AffirmationSettings() {
               {prefs.bg ? <Button title={S.bgRemove} icon="close" tone="ghost" onPress={() => setPrefs({ bg: null })} /> : null}
             </View>
             <Label>{S.bgVolume}</Label>
-            <Volume label={S.bgVolume} value={prefs.bgVolume} onChange={(v) => setPrefs({ bgVolume: v })} disabled={!prefs.bg} />
+            <Volume label={S.bgVolume} value={prefs.bgVolume} onChange={(v) => setPrefs({ bgVolume: v })} disabled={!prefs.bg} reason={S.needBg} />
             <Help>{S.bgHelp}</Help>
           </>
         ) : <Help>{S.bgNeedsLibrary}</Help>}
