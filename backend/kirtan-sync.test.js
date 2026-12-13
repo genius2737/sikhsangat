@@ -84,10 +84,10 @@ const wait = () => new Promise((r) => setTimeout(r, 30)); // file times must dif
   r = await j('GET', `/api/library/track/${k1}/lines`);
   ok(r.s === 200 && r.j.kind === 'kirtan' && r.j.sequence.length === 4 && r.j.lines[0].gur && !('metrics' in r.j), 'an A file is served on /lines');
   const lr = await fetch(`${base}/api/library/track/${k1}/lines`); ok(/max-age=60/.test(lr.headers.get('cache-control') || '') && lr.headers.get('etag'), 'lines are cacheable'); await lr.arrayBuffer();
-  r = await j('GET', `/api/library/track/${k1}/words`); ok(r.s === 404, 'a kirtan line file is never served as word timings');
-  r = await j('GET', `/api/library/track/${k2}/lines`); ok(r.s === 404, 'a grade C file is not served');
-  r = await j('GET', `/api/library/track/${k3}/lines`); ok(r.s === 404, 'no file: 404');
-  r = await j('GET', `/api/library/track/${p1}/lines`); ok(r.s === 404, 'a paath word file is not served as lines');
+  r = await j('GET', `/api/library/track/${k1}/words`); ok(r.s === 200 && r.j.none === true && !r.j.sequence, 'a kirtan line file is never served as word timings');
+  r = await j('GET', `/api/library/track/${k2}/lines`); ok(r.s === 200 && r.j.none === true && !r.j.lines, 'a grade C file is not served');
+  r = await j('GET', `/api/library/track/${k3}/lines`); ok(r.s === 200 && r.j.none === true, 'no file: 200 with none');
+  r = await j('GET', `/api/library/track/${p1}/lines`); ok(r.s === 200 && r.j.none === true, 'a paath word file is not served as lines');
   r = await j('GET', `/api/library/track/${p1}/words`); ok(r.s === 200 && r.j.sequence[0].words.length === 2, 'paath word timings are served as before');
   // The Library's own lists say which tracks have karaoke, by the same rules as /lines and /words (Sing karaoke button).
   r = await j('GET', '/api/library/tracks');

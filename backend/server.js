@@ -2,8 +2,8 @@
 // Public API:  GET /api/content, GET /api/version, GET /api/:collection
 //              GET /api/names?q=&gender=&letter=&offset=&limit=&ids= (baby names, paged; not in /api/content, see backend/names.js)
 //              GET /api/library/headings, /api/library/artists, /api/library/albums, /api/library/tracks, /api/library/track/:id,
-//              GET /api/library/track/:id/words (word timings, 404 when there are none),
-//              GET /api/library/track/:id/lines (kirtan line timings, grade A or B and deployable only; 404 otherwise),
+//              GET /api/library/track/:id/words (word timings; 200 { id, none: true } when the track has none, 404 for an unknown track),
+//              GET /api/library/track/:id/lines (kirtan line timings, grade A or B and deployable only; 200 { id, none: true } otherwise),
 //              GET /api/library/bani/:baniId/tracks (tracks with word timings for one BaniDB bani, for the reader)
 //              GET /api/pothi/shabad/:id/tracks (Kirtan Pothi: tracks attached to a Shabad, and suggested ones), GET /api/pothi/shabads?source= (Shabads with kirtan)
 //              GET /api/vyakhya (Vyakhya: katha links with speaker and source credit; hidden rows and sources left out)
@@ -634,11 +634,11 @@ function libraryRoute(req, res, parts, url) {
   const version = index ? index.version : '';
   if (parts.length === 5 && parts[2] === 'track' && parts[4] === 'words') {
     const w = index && index.track(parts[3]) && librarySettings().words[parts[3]] !== false ? trackWords(parts[3]) : null;
-    return w ? sendCached(req, res, w) : send(res, 404, { error: 'No word timings for this track' });
+    return w ? sendCached(req, res, w) : send(res, index && index.track(parts[3]) ? 200 : 404, index && index.track(parts[3]) ? { id: parts[3], none: true } : { error: 'No such track' });
   }
   if (parts.length === 5 && parts[2] === 'track' && parts[4] === 'lines') {
     const k = index && index.track(parts[3]) && librarySettings().words[parts[3]] !== false ? trackLines(parts[3]) : null;
-    return k ? sendCached(req, res, k) : send(res, 404, { error: 'No kirtan line timings for this track' });
+    return k ? sendCached(req, res, k) : send(res, index && index.track(parts[3]) ? 200 : 404, index && index.track(parts[3]) ? { id: parts[3], none: true } : { error: 'No such track' });
   }
   if (parts.length === 5 && parts[2] === 'bani' && parts[4] === 'tracks') {
     if (!/^[1-9]\d{0,3}$/.test(parts[3])) return send(res, 400, { error: 'baniId must be a BaniDB bani number', field: 'baniId' });
@@ -985,7 +985,7 @@ const server = http.createServer(async (req, res) => {
       const c = loadConfig();
       let w = c.feat_sehaj === 'on' ? trackWords(parts[3]) : null;
       if (c.feat_sehaj_speed_fix === 'on') w = sehaj.correctedWords(sehajCorrectedDir, parts[3], w);
-      return w ? sendCached(req, res, w) : send(res, 404, { error: 'No word timings for this track' });
+      return w ? sendCached(req, res, w) : c.feat_sehaj === 'on' ? send(res, 200, { id: parts[3], none: true }) : send(res, 404, { error: 'Sehaj Paath is turned off' });
     }
     if (req.method === 'GET' && parts[1] === 'library') return libraryRoute(req, res, parts, url);
     // Even volume: measured loudness numbers (backend/loudness.js), while the Library or the Kirtan library is on.
