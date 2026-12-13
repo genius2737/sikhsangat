@@ -21,6 +21,7 @@ import { VolumeButton, VolumePanel } from './VolumeControl';
 import SyncedText from '@/library/SyncedText';
 import KirtanLines from '@/library/KirtanLines';
 import OpenKaraoke from '@/library/OpenKaraoke';
+import { NitnemAddButton } from '@/favourites/NitnemFolder';
 import { PLAY_TEXT, SLEEP_MINUTES, formatRemaining, friendlyError, isRecording, phaseLabel, subtitle } from './logic';
 import { openLink } from '@/links/open';
 import { pressedState } from '@/a11y';
@@ -198,6 +199,7 @@ export default function NowPlaying({ ragiPage }: { ragiPage?: RagiPage } = {}) {
       {item.kind === 'library' || item.kind === 'sehaj' ? <SyncedText /> : null}
       {item.kind === 'library' ? <KirtanLines /> : null}
       {item.kind === 'library' ? <OpenKaraoke /> : null}
+      {item.kind === 'library' ? <View style={{ alignItems: 'center', marginTop: 12 }}><NitnemAddButton navy track={{ id: item.id, title: item.title, artist: item.artist }} /></View> : null}
 
       {kirtan ? (
         <View style={{ marginTop: 18, borderTopWidth: 1, borderTopColor: t.onNavySub, paddingTop: 14 }}>

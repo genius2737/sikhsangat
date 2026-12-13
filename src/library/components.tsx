@@ -1,5 +1,6 @@
 // Shared pieces for the Library screens. Lists are FlatLists (up to thousands of tracks, loaded 50 at a time), so rows
 // draw their own card frame instead of sitting inside a ListGroup.
+import { FavButton } from '@/favourites/FavSheet';
 import React from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View, type ViewStyle } from 'react-native';
 import { confirmAction } from '@/ask';
@@ -96,6 +97,7 @@ export function TrackRow({ track, queue, index, first, last, showArtist = true }
           ) : null}
           {sub ? <Text numberOfLines={1} style={[type.small, { color: isCurrent && phase === 'error' ? t.icon : t.sub }]}>{sub}</Text> : null}
         </Pressable>
+        <FavButton item={{ key: `track:${track.id}`, title: track.title, sub: track.artist || undefined }} />
         {off.supported ? (
           file
             ? <IconButton icon="trash-outline" label={`Delete offline copy of ${shownTitle}`} onPress={remove} color={t.sub} />
