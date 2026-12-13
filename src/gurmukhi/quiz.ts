@@ -1,10 +1,11 @@
-import { LETTERS, Letter } from '../data/gurmukhi';
+import { LETTERS, type Letter } from '../data/gurmukhi.ts';
 
 export const ROUND_LENGTH = 10;
 const CHOICES = 4;
 
 // 'glyph': show a letter, pick its name. 'name': show a name, pick the letter.
-export type QuestionKind = 'glyph' | 'name';
+// 'sound': hear a letter, pick it (feat_gurmukhi_sound).
+export type QuestionKind = 'glyph' | 'name' | 'sound';
 export type Question = { kind: QuestionKind; answer: Letter; options: Letter[] };
 
 function shuffle<T>(list: T[], rand: () => number): T[] {
@@ -27,11 +28,11 @@ function optionsFor(answer: Letter, pool: Letter[], rand: () => number): Letter[
   return shuffle(picked, rand);
 }
 
-export function makeRound(rand: () => number = Math.random, pool: Letter[] = LETTERS): Question[] {
+export function makeRound(rand: () => number = Math.random, pool: Letter[] = LETTERS, bySound = false): Question[] {
   return shuffle(pool, rand)
     .slice(0, ROUND_LENGTH)
     .map((answer, i) => ({
-      kind: i % 2 === 0 ? 'glyph' : 'name',
+      kind: bySound ? 'sound' : i % 2 === 0 ? 'glyph' : 'name',
       answer,
       options: optionsFor(answer, pool, rand),
     }));

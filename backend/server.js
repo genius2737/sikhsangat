@@ -16,6 +16,7 @@
 //              GET /api/links/:list (official SikhNet and SikhLive.com links, one list per folder: kirtan_links, katha_links,
 //                videos_links, speeches_links, dhadi_links, paath_links, history_links, amritvela_links; each behind its switch;
 //                see backend/officiallinks.js)
+//              GET /api/gurmukhi-sound (approved recordings of letters and words, feat_gurmukhi_sound; see backend/gurmukhisound.js)
 //              GET /api/bani_audio (Paath audio, feat_paath_audio: approved links to official players only; see backend/paathaudio.js)
 //              GET|POST /api/ask, POST /api/ask/feedback (Ask Sangat Saathi, feat_ask_ai and ASK_AI_KEY; see backend/ask.js)
 //              GET /api/hukamnama/today, /api/hukamnama/YYYY-MM-DD, /api/hukamnama/archive (Daily Hukamnama, feat_daily_hukamnama; see backend/dailyhukamnama.js)
@@ -58,6 +59,7 @@ const feedback = require('./feedback');
 const onboarding = require('./onboarding');
 const listenfail = require('./listenfail');
 const paathaudio = require('./paathaudio');
+const gurmukhiSound = require('./gurmukhisound');
 const listen = require('./listenseed');
 const review = require('./review');
 const kirtanLib = require('./kirtanlibrary');
@@ -402,6 +404,7 @@ const CONFIG_FIELDS = [
   { key: 'feat_karaoke_scripts', label: 'Feature: Karaoke in three languages (Hindi and Roman words, English and Hindi meaning under each line)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_meanings_punjabi', label: 'Feature: Punjabi meaning first, then Hindi and English, with a switch for each (needs Karaoke in three languages or Three scripts)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_games', label: 'Feature: Learn Gurmukhi / Punjabi (whole section)', type: 'select', options: ['on', 'off'] },
+  { key: 'feat_gurmukhi_sound', label: 'Feature: Gurmukhi sound (tap a letter, sign or word to hear it; pronunciation tutor; sound quiz; needs Learn Gurmukhi / Punjabi)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_harmonium', label: 'Feature: Learn Harmonium', type: 'select', options: ['on', 'off'] },
   { key: 'feat_share_card', label: 'Feature: Share as a picture (long-press a verse, then Share picture; and a button on Learn Gurmukhi progress; makes a card with the app name)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_list_search', label: 'Feature: Search in long lists (Sehaj Paath by Ang, Amrit Keertan, Karaoke recordings, News headlines)', type: 'select', options: ['on', 'off'] },
@@ -908,6 +911,9 @@ const feedbackApi = feedback.routes({ dataDir: DATA_DIR, send, body, clientIp, c
 // Welcome tour texts (backend/onboarding.js): the dashboard's edits per language, laid over the app's built-in words.
 const onboardingApi = onboarding.routes({ dataDir: DATA_DIR, send, body, config: loadConfig });
 
+// Gurmukhi sound (backend/gurmukhisound.js, feat_gurmukhi_sound): the owner's own recordings of letters and words, approved ones only.
+const gurmukhiSoundApi = gurmukhiSound.create({ dataDir: DATA_DIR, send, body, config: loadConfig });
+
 // In-app play failures (backend/listenfail.js, feat_radio): a count per Radio station and Kirtan library row whose
 // official stream or embed player failed to play in the app, shown beside the row in the dashboard. Counts only.
 const listenFailApi = listenfail.routes({ dataDir: DATA_DIR, send, body, clientIp, config: loadConfig, rows: (c) => load(c), isShown: listen.isShown, isHttps: listen.isHttps });
@@ -1007,6 +1013,7 @@ const server = http.createServer(async (req, res) => {
     if (parts[1] === 'tv') return await tvApi.publicRoute(req, res, parts);
     if (parts[1] === 'feedback') return await feedbackApi.publicRoute(req, res, parts);
     if (parts[1] === 'onboarding') return onboardingApi.publicRoute(req, res, parts);
+    if (parts[1] === 'gurmukhi-sound') return gurmukhiSoundApi.publicRoute(req, res, parts);
     if (parts[1] === 'listen') return await listenFailApi.publicRoute(req, res, parts);
     if (parts[1] === 'ask') return await askApi.publicRoute(req, res, parts);
     if (parts[1] === 'hukamnama') return hukamApi.publicRoute(req, res, parts, url);
@@ -1067,6 +1074,7 @@ const server = http.createServer(async (req, res) => {
       if (parts[2] === 'feedback') return await feedbackApi.adminRoute(req, res, parts, url);
       if (parts[2] === 'points') return await pointsApi.adminRoute(req, res, parts, url);
       if (parts[2] === 'onboarding') return await onboardingApi.adminRoute(req, res, parts);
+      if (parts[2] === 'gurmukhi-sound') return await gurmukhiSoundApi.adminRoute(req, res, parts);
       if (parts[2] === 'listen-failures') return await listenFailApi.adminRoute(req, res, parts);
       if (parts[2] === 'ask') return await askApi.adminRoute(req, res, parts);
       if (parts[2] === 'hukamnama') return await hukamApi.adminRoute(req, res, parts);

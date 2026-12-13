@@ -530,6 +530,7 @@
     <button class="item" id="navPoints"><span class="dot none" id="ptDot"></span><span class="lbl">Seva points</span></button>
     <button class="item" id="navFeedback"><span class="dot none" id="fbDot"></span><span class="lbl">Feedback</span><span class="count" id="fbCount" title="New feedback">·</span></button>
     <button class="item" id="navOnboarding"><span class="lbl">Welcome texts</span></button>
+    <button class="item" id="navGSound"><span class="lbl">Gurmukhi sounds</span></button>
     <button class="item" id="navAsk"><span class="lbl">Ask Sangat Saathi</span></button>
     <button class="item" id="navHukam"><span class="dot none" id="hukamDot"></span><span class="lbl">Daily Hukamnama</span></button>
     <button class="item" id="navNews"><span class="lbl">News and alerts</span></button>
@@ -668,6 +669,7 @@ const FEATURE_INFO = {
   feat_gurmukhi: 'Learn Gurmukhi / Punjabi, letters only: Alphabet and sounds and letter practice. Not needed when the whole section is on.',
   feat_names: 'Baby names with meanings, Gurmukhi, pronunciation and a shortlist.',
   feat_library: 'Browse and stream audio from SikhLive.com (with permission). The app keeps text and links only, never the audio.',
+  feat_gurmukhi_sound: 'Gurmukhi sound: tap a letter, vowel sign, barakhadi box or word in Learn Gurmukhi to hear it (slow or normal), a pronunciation tutor and a quiz by sound. Voices, in order: the recordings you upload in Gurmukhi sounds (approved only), then the phone\'s own Punjabi voice labelled computer voice, else the screen says Sound not added yet. Needs Learn Gurmukhi / Punjabi.',
   feat_games: 'Learn Gurmukhi / Punjabi, the whole section: alphabet and sounds, step by step course, ten levels and five bubble games for every age, using the Learn: words, sentences and passages lists. Switch on after a Punjabi speaker has checked them.',
   feat_harmonium: 'Learn Harmonium: a playable keyboard with drone and metronome, and lessons H1 to H10 from the Harmonium: lessons, exercises and melodies lists. The sounds are synthesised. Switch on after testing on a real phone.',
   feat_list_search: 'A search box on Sehaj Paath (type an Ang number), Amrit Keertan, Karaoke recordings and News. Off: those lists look as before.',
@@ -992,7 +994,7 @@ const MENU_GROUPS = [
   ['Daily and news', ['navHukam', 'navNews']],
   ['People', ['navAccounts', 'navPoints', 'navFeedback', 'navAsk']],
   ['Checks', ['navPreviews', 'navReviewQ', 'navCannotPlay', 'navAudioClean']],
-  ['App', ['navSettings', 'navOnboarding', 'navFeatures', 'navExport', 'navImport']],
+  ['App', ['navSettings', 'navOnboarding', 'navGSound', 'navFeatures', 'navExport', 'navImport']],
 ];
 function groupMenu() {
   const menu = $('.menu'); if (!menu || menu.dataset.grouped) return; menu.dataset.grouped = '1';
@@ -1039,7 +1041,7 @@ window.addEventListener('online', syncOnline); window.addEventListener('offline'
 function mark(k) {
   pageSeq++;
   $$('nav .item').forEach((a) => {
-    const on = a.dataset.k === k || (k === '_settings' && a.id === 'navSettings') || (k === '_library' && a.id === 'navLibrary') || (k === '_pothi' && a.id === 'navPothi') || ((k === '_kirtanlib' || k === 'kirtan') && a.id === 'navKirtanLib') || (k === '_amritvela' && a.id === 'navAmritvela') || (k === '_previews' && a.id === 'navPreviews') || (k === '_features' && a.id === 'navFeatures') || (k === '_accounts' && a.id === 'navAccounts') || (k === '_tvcodes' && a.id === 'navTvCodes') || (k === '_feedback' && a.id === 'navFeedback') || (k === '_onboarding' && a.id === 'navOnboarding') || (k === '_ask' && a.id === 'navAsk') || (k === '_news' && a.id === 'navNews') || (k === '_audioclean' && a.id === 'navAudioClean') || (k === '_hukam' && a.id === 'navHukam') || (k === '_reviewq' && a.id === 'navReviewQ') || (k === '_cannotplay' && a.id === 'navCannotPlay') || (k === '_points' && a.id === 'navPoints');
+    const on = a.dataset.k === k || (k === '_settings' && a.id === 'navSettings') || (k === '_library' && a.id === 'navLibrary') || (k === '_pothi' && a.id === 'navPothi') || ((k === '_kirtanlib' || k === 'kirtan') && a.id === 'navKirtanLib') || (k === '_amritvela' && a.id === 'navAmritvela') || (k === '_previews' && a.id === 'navPreviews') || (k === '_features' && a.id === 'navFeatures') || (k === '_accounts' && a.id === 'navAccounts') || (k === '_tvcodes' && a.id === 'navTvCodes') || (k === '_feedback' && a.id === 'navFeedback') || (k === '_onboarding' && a.id === 'navOnboarding') || (k === '_gsound' && a.id === 'navGSound') || (k === '_ask' && a.id === 'navAsk') || (k === '_news' && a.id === 'navNews') || (k === '_audioclean' && a.id === 'navAudioClean') || (k === '_hukam' && a.id === 'navHukam') || (k === '_reviewq' && a.id === 'navReviewQ') || (k === '_cannotplay' && a.id === 'navCannotPlay') || (k === '_points' && a.id === 'navPoints');
     a.classList.toggle('on', on); if (on) { a.setAttribute('aria-current', 'page'); const g = a.closest('details'); if (g) g.open = true; } else a.removeAttribute('aria-current');
   });
 }
@@ -3112,6 +3114,84 @@ async function showOnboarding() {
     try { await api('PUT', '/admin/onboarding', { lang: obLang, texts }); toast('Welcome texts saved. They show in the app after a refresh.'); showOnboarding(); } catch (e) { toastErr(e); }
   };
 }
+// Gurmukhi sounds (backend/gurmukhisound.js): the owner's own recordings of letters, vowel signs, barakhadi boxes and words.
+// Each needs a speaker and a licence note; a new one waits as "pending" until Approve. The app only gets approved ones.
+const gsView = { kind: '', status: '', q: '', shown: 60, open: '' };
+const gsKinds = [['letter', 'Letters'], ['vowel', 'Vowel signs'], ['cell', 'Barakhadi boxes'], ['word', 'Words']];
+const gsStatus = { none: 'No recording', pending: 'Waiting for Approve', approved: 'Approved' };
+async function showGSound() {
+  current = '_gsound'; mark('_gsound');
+  let d; try { d = await api('GET', '/admin/gurmukhi-sound'); } catch (e) { return pageError(e, showGSound); }
+  const c = d.counts, q = gsView.q.trim().toLowerCase();
+  const rows = d.items.filter((x) => (!gsView.kind || x.kind === gsView.kind) && (!gsView.status || x.status === gsView.status)
+    && (!q || [x.text, x.name, x.roman, x.english, x.key].join(' ').toLowerCase().includes(q)));
+  const row = (x) => `<div class="fb-item" data-key="${esc(x.key)}">
+      <div class="fb-meta"><b lang="pa" style="color:var(--ink);font-size:1.4em">${esc(x.text)}</b><span>${esc([x.name, x.roman, x.english].filter(Boolean).join(' · '))}</span>
+        <span class="fb-tag ${x.status === 'approved' ? '' : 'new'}">${esc(gsStatus[x.status])}</span></div>
+      ${x.status !== 'none' ? `<div class="fb-meta">Speaker: <b style="color:var(--ink)">${esc(x.speaker)}</b> · Licence note: ${esc(x.licence)} · ${Math.round(x.bytes / 1000)} KB</div>` : ''}
+      <div class="fb-acts">
+        <button type="button" data-up>${x.status === 'none' ? 'Upload recording' : 'Replace'}</button>
+        ${x.status !== 'none' ? `<button type="button" data-play>Play</button><button type="button" data-ok class="${x.status === 'approved' ? '' : 'primary'}">${x.status === 'approved' ? 'Take back to pending' : 'Approve'}</button><button type="button" class="danger" data-del style="margin-left:auto">Remove</button>` : ''}
+      </div>
+      <div class="gs-form" hidden></div></div>`;
+  const sel = (id, name, list, value, all) => `<select id="${id}" aria-label="${esc(name)}" style="width:auto"><option value="">${esc(all)}</option>${list.map(([k, l]) => `<option value="${esc(k)}" ${k === value ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select>`;
+  $('#main').innerHTML = `<div class="bar"><div><h1>Gurmukhi sounds</h1><div class="sub"><b>${c.approved}</b> approved · ${c.pending} waiting · ${c.none} still to record, of ${c.total}. Recordings of your own voice, or ones you may use; a short clip of a second or two, up to ${Math.round(d.limits.maxBytes / 1000)} KB (mp3, m4a, ogg, wav or webm). Nothing is taken from other sites.</div></div>
+      <div class="tools">${sel('gsKind', 'Kind', gsKinds, gsView.kind, 'All kinds')}${sel('gsStatus', 'Status', Object.entries(gsStatus), gsView.status, 'Any status')}<button type="button" id="gsCsv">Download list still to record (CSV)</button></div></div>
+    ${d.on ? '' : `<div class="notice"><span class="i i-information-circle" aria-hidden="true"></span><div>Gurmukhi sound is hidden in the app because <b>${esc(flagLabel('feat_gurmukhi_sound'))}</b> is off. You can still upload and approve. <a id="goSettings" tabindex="0">Open App settings</a></div></div>`}
+    <div class="search" style="margin-bottom:12px"><input id="gsQ" type="search" value="${esc(gsView.q)}" placeholder="Search letters, words or meanings" aria-label="Search letters, words or meanings" autocomplete="off"></div>
+    <div class="card">${rows.length ? rows.slice(0, gsView.shown).map(row).join('') : emptyState('EmptySearch', 'Nothing matches', '<p>Try another kind, status or word.</p>')}</div>
+    ${rows.length > gsView.shown ? `<p style="margin-top:12px"><button type="button" id="gsMore">Show more (${rows.length - gsView.shown} left)</button></p>` : ''}
+    <div class="card section" style="margin-top:20px"><h2>Check before you approve</h2><p class="hint">Listen to every clip with a Punjabi speaker. The Gurmukhi, roman spelling and meanings on this page, and the mouth-position words in the app, are marked "needs review" until a Punjabi speaker has read them. The licence note is kept here only and is never sent to the app.</p></div>`;
+  const gs = $('#goSettings'); if (gs) { gs.onclick = () => go(showSettings); gs.onkeydown = (e) => { if (e.key === 'Enter') go(showSettings); }; }
+  $('#gsKind').onchange = (e) => { gsView.kind = e.target.value; gsView.shown = 60; showGSound(); };
+  $('#gsStatus').onchange = (e) => { gsView.status = e.target.value; gsView.shown = 60; showGSound(); };
+  $('#gsQ').onchange = (e) => { gsView.q = e.target.value; gsView.shown = 60; showGSound(); };
+  const more = $('#gsMore'); if (more) more.onclick = () => { gsView.shown += 60; showGSound(); };
+  $('#gsCsv').onclick = async () => {
+    try {
+      const r = await fetch('/api/admin/gurmukhi-sound/missing.csv', { headers: { Authorization: 'Bearer ' + token } });
+      if (r.status === 401) { logout(); throw new Error('Session expired. Please sign in again.'); }
+      if (!r.ok) throw new Error('Download failed');
+      const a = document.createElement('a'); a.href = URL.createObjectURL(await r.blob());
+      a.download = `gurmukhi-sound-still-to-record-${new Date().toISOString().slice(0, 10)}.csv`;
+      document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    } catch (e) { toastErr(e); }
+  };
+  $$('#main .fb-item').forEach((el) => {
+    const key = el.dataset.key, item = d.items.find((x) => x.key === key), form = $('.gs-form', el);
+    const act = (sel, fn) => { const b = $(sel, el); if (b) b.onclick = fn; };
+    act('[data-up]', () => {
+      form.hidden = !form.hidden; if (form.hidden) return;
+      form.innerHTML = `<div class="field"><label for="gsS_${esc(key)}">Who is speaking</label><input id="gsS_${esc(key)}" maxlength="80" value="${esc(item.speaker || '')}" placeholder="owner, or a name"></div>
+        <div class="field"><label for="gsL_${esc(key)}">Licence note (who recorded it, and that you may use it)</label><input id="gsL_${esc(key)}" maxlength="300" value="${esc(item.licence || '')}" placeholder="Recorded by me, my own voice"></div>
+        <div class="field"><label for="gsF_${esc(key)}">Audio file</label><input id="gsF_${esc(key)}" type="file" accept="audio/*"></div>
+        <div class="fb-acts"><button type="button" class="primary" data-save>Save as pending</button><button type="button" data-cancel>Cancel</button></div>`;
+      $('[data-cancel]', form).onclick = () => { form.hidden = true; };
+      $('[data-save]', form).onclick = async () => {
+        const file = $('input[type=file]', form).files[0];
+        if (!file) return toast('Choose an audio file first.', true);
+        if (file.size > d.limits.maxBytes) return toast(`That file is ${Math.round(file.size / 1000)} KB. Keep a clip under ${Math.round(d.limits.maxBytes / 1000)} KB.`, true);
+        try {
+          const buf = new Uint8Array(await file.arrayBuffer()); let bin = ''; for (let i = 0; i < buf.length; i += 8192) bin += String.fromCharCode.apply(null, buf.subarray(i, i + 8192));
+          await api('PUT', '/admin/gurmukhi-sound/' + key, { audio: btoa(bin), speaker: $('#gsS_' + key).value, licence: $('#gsL_' + key).value });
+          toast('Saved. It waits as pending until you press Approve.'); showGSound();
+        } catch (e) { toastErr(e); }
+      };
+    });
+    act('[data-play]', async () => {
+      try {
+        const r = await fetch('/api/admin/gurmukhi-sound/file/' + key, { headers: { Authorization: 'Bearer ' + token } });
+        if (!r.ok) throw new Error('Could not load the recording');
+        const a = new Audio(URL.createObjectURL(await r.blob())); a.play().catch(() => toast('The browser could not play this file.', true));
+      } catch (e) { toastErr(e); }
+    });
+    act('[data-ok]', async () => { try { await api('POST', '/admin/gurmukhi-sound/' + key + '/approve', { approved: item.status !== 'approved' }); toast(item.status === 'approved' ? 'Back to pending. It no longer shows in the app.' : 'Approved. It shows in the app after a refresh.'); showGSound(); } catch (e) { toastErr(e); } });
+    act('[data-del]', async () => {
+      if (!(await ask('Remove this recording?', 'It stops showing in the app. The file stays in the server folder.', 'Remove', true))) return;
+      try { await api('DELETE', '/admin/gurmukhi-sound/' + key); toast('Removed.'); showGSound(); } catch (e) { toastErr(e); }
+    });
+  });
+}
 // Feedback inbox (backend/feedback.js): messages sent from the app's Send feedback screen. Newest first.
 // Everything shown is plain text, escaped again here. The CSV is fetched with the sign-in, then saved from the browser.
 const fbView = { category: '', status: '' };
@@ -3485,6 +3565,7 @@ $('#navAccounts').onclick = () => go(showAccounts);
 $('#navTvCodes').onclick = () => go(showTvCodes);
 $('#navFeedback').onclick = () => go(showFeedback);
 $('#navOnboarding').onclick = () => go(showOnboarding);
+$('#navGSound').onclick = () => go(showGSound);
 $('#navAsk').onclick = () => go(showAsk);
 $('#navHukam').onclick = () => go(showHukam);
 $('#navNews').onclick = () => go(showNews);
