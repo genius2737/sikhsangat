@@ -48,6 +48,7 @@ const DEFAULT_CONFIG: Config = {
   feat_listen: 'off', feat_calendar: 'off', feat_gurmukhi: 'off', feat_library: 'off', feat_games: 'off', feat_harmonium: 'off', feat_familytree: 'off', feat_pothi: 'off', feat_affirmations: 'off', feat_accounts: 'off', feat_voice: 'off', feat_amritvela: 'on', feat_radio: 'off', feat_radio_volume: 'off', feat_admin_volume: 'off', feat_vyakhya: 'off', feat_feedback: 'off', feat_sources: 'off', feat_search: 'off', feat_paath_audio: 'off', feat_bani_folders: 'off', feat_my_nitnem: 'off', feat_keyboard: 'off', feat_three_scripts: 'off', // Gurmukhi, Roman and Devanagari lines with meanings, switchable in the reader and Nitnem
   feat_seek10: 'off', // Back 10 s / Forward 10 s on the mini player and the reader's audio bar (the full player has them already)
   feat_repeat_all: 'off',
+  feat_kirtan_alarm: 'off', // Gurbani alarm: a weekly wake-up notification that opens the player and starts a chosen kirtan
   feat_practice_score: 'off',
   feat_harmonium_tutor_landscape: 'off',
   feat_share_card: 'off',

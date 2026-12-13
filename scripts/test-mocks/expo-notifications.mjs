@@ -7,7 +7,7 @@ export const reset = () => Object.assign(n, {
 reset();
 export const AndroidImportance = { DEFAULT: 3 };
 export const IosAuthorizationStatus = { PROVISIONAL: 3, EPHEMERAL: 4 };
-export const SchedulableTriggerInputTypes = { DATE: 'date', DAILY: 'daily', TIME_INTERVAL: 'timeInterval' };
+export const SchedulableTriggerInputTypes = { DATE: 'date', DAILY: 'daily', WEEKLY: 'weekly', TIME_INTERVAL: 'timeInterval' };
 export const DEFAULT_ACTION_IDENTIFIER = 'default';
 export const setNotificationHandler = (h) => { n.handler = h; };
 export const setNotificationChannelAsync = async (id, c) => { if (n.throwOn === 'channel') throw new Error('x'); n.channels.push([id, c]); };

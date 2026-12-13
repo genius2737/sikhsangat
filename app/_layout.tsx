@@ -6,7 +6,7 @@ import { useFonts } from 'expo-font';
 import * as SplashScreen from 'expo-splash-screen';
 import * as ScreenOrientation from 'expo-screen-orientation';
 import { AppProvider, useApp } from '@/store';
-import { ContentProvider } from '@/content';
+import { ContentProvider, useContent } from '@/content';
 import { appFonts, fonts, useA11yPass, useMotionOff, useTheme } from '@/ui';
 import { setFocusRing, setReducedMotionCss, stackAnimation } from '@/a11y';
 import { removeOldCache } from '@/api/banidb';
@@ -20,6 +20,7 @@ import { LEARN_TITLE } from '@/learn/section';
 import { KeyboardArea } from '@/keyboard/Keyboard';
 // Also registers the foreground handler, so reminders show while the app is open.
 import { listenForNotificationTaps, syncRemindersOnStart } from '@/notifications';
+import { syncAlarmOnStart } from '@/alarm/schedule';
 import { installCsp } from '@/links/csp';
 import { pageFrame } from '@/layout';
 
@@ -45,6 +46,9 @@ function Shell() {
   useEffect(() => { if (Platform.OS === 'web') setReducedMotionCss(still); }, [still]);
   // Here, not in Root: Shell renders the Stack, so the navigator exists when a tapped reminder calls router.push.
   useEffect(() => listenForNotificationTaps(), []);
+  // Gurbani alarm (feat_kirtan_alarm): reschedules the saved alarm; while the switch is off nothing is scheduled.
+  const { on } = useContent();
+  useEffect(() => { if (on('kirtan_alarm')) syncAlarmOnStart(); }, [on]);
   // Save my progress online: while signed in, progress is saved when the app goes to the background.
   useAutoSave();
   // Vyakhya: katha recordings resume where they were left (does nothing for other audio).
@@ -80,6 +84,7 @@ function Shell() {
         <Stack.Screen name="voice" options={{ title: 'Voice Tutor' }} />
         <Stack.Screen name="amritvela" options={{ title: 'Amritvela Trust' }} />
         <Stack.Screen name="radio" options={{ title: 'Radio' }} />
+        <Stack.Screen name="alarm" options={{ title: 'Gurbani alarm' }} />
         <Stack.Screen name="feedback" options={{ title: 'Send feedback' }} />
         <Stack.Screen name="ask" options={{ title: 'Ask Sangat Saathi' }} />
         <Stack.Screen name="news" options={{ title: 'News' }} />

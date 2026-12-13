@@ -61,6 +61,7 @@
     "test:audio-route": "node backend/audioroute.test.js",
     "test:settings": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/settings.test.mjs",
     "test:store-migrate": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/storeMigrate.test.mjs",
+    "test:alarm": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/alarm/logic.test.mjs",
     "test:notifications": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/notifications.test.mjs",
     "test:affirmations": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/affirmations/logic.test.mjs",
     "test:accounts": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/accounts/logic.test.mjs",

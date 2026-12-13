@@ -1,0 +1,56 @@
+// Gurbani alarm (feat_kirtan_alarm): pure rules, no phone modules, so they can be tested with plain node.
+export const ALARM_KEY = 'sangat-saathi:alarm:v1';
+export const SNOOZE_MINUTES = [5, 10, 15] as const;
+export const DEFAULT_SNOOZE = 10;
+// Day numbers match expo-notifications weekly triggers: 1 = Sunday ... 7 = Saturday.
+export const DAYS = [
+  { n: 2, short: 'Mon', long: 'Monday' }, { n: 3, short: 'Tue', long: 'Tuesday' }, { n: 4, short: 'Wed', long: 'Wednesday' },
+  { n: 5, short: 'Thu', long: 'Thursday' }, { n: 6, short: 'Fri', long: 'Friday' }, { n: 7, short: 'Sat', long: 'Saturday' }, { n: 1, short: 'Sun', long: 'Sunday' },
+] as const;
+
+export type AlarmTrack = { key: string; title: string };
+export type Alarm = { enabled: boolean; hour: number; minute: number; days: number[]; track: AlarmTrack | null; snooze: number };
+export const DEFAULT_ALARM: Alarm = { enabled: false, hour: 4, minute: 0, days: [1, 2, 3, 4, 5, 6, 7], track: null, snooze: DEFAULT_SNOOZE };
+
+const clampInt = (v: unknown, min: number, max: number, fb: number) =>
+  typeof v === 'number' && Number.isFinite(v) ? Math.min(max, Math.max(min, Math.round(v))) : fb;
+
+// Anything read from storage or typed in goes through here. A bad value falls back; an alarm with no track or no day is off.
+export function cleanAlarm(v: any): Alarm {
+  const days = Array.isArray(v?.days) ? [...new Set(v.days.filter((d: unknown) => Number.isInteger(d) && (d as number) >= 1 && (d as number) <= 7))].sort() as number[] : DEFAULT_ALARM.days;
+  const key = typeof v?.track?.key === 'string' ? v.track.key.slice(0, 200) : '';
+  const title = typeof v?.track?.title === 'string' ? v.track.title.replace(/\s+/g, ' ').trim().slice(0, 160) : '';
+  const track = key ? { key, title } : null;
+  const snooze = (SNOOZE_MINUTES as readonly number[]).includes(v?.snooze) ? v.snooze : DEFAULT_SNOOZE;
+  return {
+    enabled: v?.enabled === true && days.length > 0 && !!track,
+    hour: clampInt(v?.hour, 0, 23, DEFAULT_ALARM.hour), minute: clampInt(v?.minute, 0, 59, DEFAULT_ALARM.minute), days, track, snooze,
+  };
+}
+
+export function parseAlarm(raw: string | null): Alarm {
+  try { return raw ? cleanAlarm(JSON.parse(raw)) : { ...DEFAULT_ALARM }; } catch { return { ...DEFAULT_ALARM }; }
+}
+
+export const alarmId = (day: number) => `kirtan-alarm-${day}`;
+export const SNOOZE_ID = 'kirtan-alarm-snooze';
+export const ALARM_IDS = [1, 2, 3, 4, 5, 6, 7].map(alarmId);
+
+export const snoozeDate = (now: number, minutes: number) => new Date(now + clampInt(minutes, 1, 60, DEFAULT_SNOOZE) * 60000);
+
+export function describeDays(days: number[]) {
+  if (days.length === 7) return 'Every day';
+  if (!days.length) return 'No days chosen';
+  return DAYS.filter((d) => days.includes(d.n)).map((d) => d.short).join(', ');
+}
+
+export const alarmSummary = (a: Alarm) =>
+  !a.enabled ? 'Off' : `${String(a.hour).padStart(2, '0')}:${String(a.minute).padStart(2, '0')}, ${describeDays(a.days)}${a.track ? `, ${a.track.title}` : ''}`;
+
+// Plain words about what a normal app cannot do. Shown next to the alarm, never hidden.
+export const LIMITS = [
+  'This is a notification alarm, not the phone\'s own clock alarm. It cannot ring through silent mode or Do Not Disturb unless you allow Sangat Saathi in those settings.',
+  'Battery saver or "optimised battery" can delay or stop it. Keep this app out of battery restrictions for the alarm to be on time.',
+  'The kirtan plays from the internet when you open the alarm. If you are offline it will not play, so keep your phone\'s own alarm as a back-up.',
+  'The kirtan starts after you tap the alarm notification, not by itself while the phone sleeps.',
+];
