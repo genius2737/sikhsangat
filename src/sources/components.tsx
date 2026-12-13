@@ -161,7 +161,7 @@ export function SourceSearch() {
           value={text} onChangeText={setText} placeholder="ਸਨਕਪ / snkp" placeholderTextColor={t.sub}
           autoCapitalize="none" autoCorrect={false} returnKeyType="search" accessibilityLabel={L.search}
           onFocus={() => setFocused(true)} onBlur={() => setFocused(false)}
-          style={[{ flex: 1, color: t.ink, fontFamily: fonts.gurmukhi, fontSize: 17, minHeight: 44, paddingVertical: 0 }, NO_OUTLINE]}
+          style={[{ flex: 1, color: t.ink, fontFamily: fonts.gurmukhi, fontSize: 17, minHeight: MIN_TOUCH, paddingVertical: 0 }, NO_OUTLINE]}
         />
         {text ? (
           <Pressable onPress={() => setText('')} accessibilityRole="button" accessibilityLabel="Clear" style={{ width: MIN_TOUCH, height: MIN_TOUCH, alignItems: 'center', justifyContent: 'center' }}>
