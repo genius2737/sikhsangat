@@ -41,6 +41,8 @@ Every `feat_*` switch in the repo, with its default, the file that reads it, and
 | `feat_harmonium` | off | `backend/harmonium.js`, `backend/server.js` | Learn Harmonium. |
 | `feat_familytree` | off | `backend/server.js`, `src/content.tsx` | Family tree, kept on the phone only. |
 | `feat_pothi` | off | `backend/pothi.js`, `backend/server.js` | Kirtan Pothi: find a shabad, read along with its kirtan. |
+| `feat_nitnem_folder` | off | `src/favourites/nitnem*.ts(x)` | Nitnem folder with ragis: Add to Nitnem folder in the bani reader and the player, ragi shown, reorder, play the whole folder in order, resume. Needs `feat_fav_folders` and `feat_library`. Kept on the phone. |
+| `feat_fav_folders` | off | `src/favourites/`, `app/favorites.tsx` | Favourites with folders: a heart on every kind of item, folder picker, rename, delete with undo, move, sort, search, export and import. Kept on the phone. |
 | `feat_affirmations` | off | `backend/server.js`, `src/content.tsx` | Subliminal affirmations. |
 | `feat_accounts` | off | `app/account.tsx`, `backend/accounts.js` | Optional accounts to save progress online. |
 | `feat_voice` | off | `backend/server.js`, `src/content.tsx` | Voice Tutor: lessons read aloud in Hindi. |

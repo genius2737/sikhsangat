@@ -5,6 +5,7 @@ import { StatusBar } from 'expo-status-bar';
 import { useFonts } from 'expo-font';
 import * as SplashScreen from 'expo-splash-screen';
 import * as ScreenOrientation from 'expo-screen-orientation';
+import { FavSheetHost } from '@/favourites/FavSheet';
 import { PreviewStamp } from '@/PreviewStamp';
 import { AppProvider, useApp } from '@/store';
 import { ContentProvider } from '@/content';
@@ -17,6 +18,8 @@ import MiniPlayer from '@/listen/MiniPlayer';
 import { useAutoSave } from '@/accounts/sync';
 import { usePointsSync } from '@/points/store';
 import { useVyakhyaResume } from '@/vyakhya/store';
+import { useNitnemResume } from '@/favourites/nitnemStore';
+import { useNitnemOn } from '@/favourites/NitnemFolder';
 import { useOpenTracker } from '@/search/hooks';
 import { SearchButton } from '@/search/SearchButton';
 import { LEARN_TITLE } from '@/learn/section';
@@ -61,6 +64,8 @@ function Shell() {
   usePointsSync();
   // Vyakhya: katha recordings resume where they were left (does nothing for other audio).
   useVyakhyaResume();
+  // Nitnem folder with ragis (feat_nitnem_folder): its recitations resume where they were left; nothing while it is off.
+  useNitnemResume(useNitnemOn());
   // Search (feat_search): notes the screens opened, for Recently opened. On this phone only; nothing while it is off.
   useOpenTracker();
   return (
@@ -156,6 +161,8 @@ function Shell() {
       <MiniPlayer />
       {/* Share cards on phones (feat_share_card): draws nothing until a picture is asked for. */}
       <RasterHost />
+      {/* Favourites folder picker (feat_fav_folders): one sheet for the whole app; nothing until a heart is tapped. */}
+      <FavSheetHost />
       </View>
     </KeyboardArea>
   );
