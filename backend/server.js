@@ -51,6 +51,7 @@ const pothi = require('./pothi');
 const accounts = require('./accounts');
 const vyakhya = require('./vyakhya');
 const artists = require('./artists');
+const titles = require('./titles');
 const tvsync = require('./tvsync');
 const tvGate = require('./tvgate');
 const babyNames = require('./names');
@@ -399,6 +400,7 @@ const CONFIG_FIELDS = [
   { key: 'feat_names', label: 'Feature: Baby names', type: 'select', options: ['on', 'off'] },
   { key: 'feat_library', label: 'Feature: Library (SikhLive.com audio)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_karaoke_library', label: 'Feature: Karaoke from the Library and any timed track (not verified label)', type: 'select', options: ['on', 'off'] },
+  { key: 'feat_titles_i18n', label: 'Feature: Track, album, folder, ragi and raag titles in the chosen language (Punjabi and Hindi titles not read by a native speaker yet)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_chrome_i18n', label: 'Feature: Punjabi and Hindi words on the main screens (not read by a native speaker yet)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_karaoke_scripts', label: 'Feature: Karaoke in three languages (Hindi and Roman words, English and Hindi meaning under each line)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_meanings_punjabi', label: 'Feature: Punjabi meaning first, then Hindi and English, with a switch for each (needs Karaoke in three languages or Three scripts)', type: 'select', options: ['on', 'off'] },
@@ -522,7 +524,15 @@ function saveLibraryCredits(data) {
   fs.writeFileSync(libCreditsFile + '.tmp', JSON.stringify(data, null, 2));
   fs.renameSync(libCreditsFile + '.tmp', libCreditsFile);
 }
-function library() {
+// Title mapping (backend/titles.js): the owner's English, Punjabi and Hindi titles, apart from library.json so a re-import keeps them.
+const titleMapFile = path.join(DATA_DIR, 'title-map.json');
+function titleMap() {
+  try { return titles.cleanMap(JSON.parse(fs.readFileSync(titleMapFile, 'utf8'))); } catch { return titles.cleanMap({}); }
+}
+function saveTitleMap(data) {
+  fs.writeFileSync(titleMapFile + '.tmp', JSON.stringify(data, null, 2));
+  fs.renameSync(titleMapFile + '.tmp', titleMapFile);
+}function library() {
   const m = mtimeOf(libFile), key = `${m}:${mtimeOf(libSettingsFile)}:${mtimeOf(libCreditsFile)}`;
   if (key === lib.key) return lib.index;
   if (!m) { lib = { key, data: null, index: null, error: '' }; return null; }
@@ -982,6 +992,10 @@ const server = http.createServer(async (req, res) => {
       const c = loadConfig();
       return c.feat_sehaj === 'on' ? sehajAudio(req, res, parts[3], c.feat_sehaj_speed_fix === 'on') : send(res, 404, { error: 'Sehaj Paath is turned off' });
     }
+    // Titles in the chosen language (feat_titles_i18n): only the owner's Punjabi and Hindi titles; nothing else is sent.
+    if (req.method === 'GET' && parts[1] === 'titles' && !parts[2]) {
+      return loadConfig().feat_titles_i18n === 'on' ? sendCached(req, res, titles.publicMap(titleMap())) : send(res, 404, { error: 'Titles in your language are turned off' });
+    }
     if (req.method === 'GET' && parts[1] === 'library' && parts[2] === 'track' && /^mehnga-\d{3}$/.test(parts[3] || '') && parts[4] === 'words' && parts.length === 5) {
       const c = loadConfig();
       let w = c.feat_sehaj === 'on' ? trackWords(parts[3]) : null;
@@ -1173,6 +1187,20 @@ const server = http.createServer(async (req, res) => {
           return send(res, 200, { ok: true, updated: changes.length, ...library().credits() });
         } else if (req.method !== 'GET' || parts[4]) return send(res, 404, { error: 'not found' });
         return send(res, 200, library().credits());
+      }
+      // Titles (backend/titles.js).
+      //   GET /api/admin/titles?kind=&q=&suggest=   the owner's titles; suggest= gives a flagged machine suggestion for a Roman title
+      //   PUT /api/admin/titles                    { kind, id, en?, pa?, hi? }  (null or '' = back to automatic)
+      if (parts[2] === 'titles' && !parts[3]) {
+        if (req.method === 'PUT') {
+          const change = await body(req);
+          try { saveTitleMap(titles.setTitle(titleMap(), change)); } catch (e) { return send(res, 400, { error: e.message, field: e.field }); }
+        } else if (req.method !== 'GET') return send(res, 404, { error: 'not found' });
+        const map = titleMap();
+        const kind = url.searchParams.get('kind') || '', q = (url.searchParams.get('q') || '').slice(0, 100), roman = (url.searchParams.get('suggest') || '').slice(0, 160);
+        const rows = Object.keys(map.entries).filter((k) => (!kind || k.startsWith(kind + ':')) && titles.matches(q, map.entries[k], k.split(':').slice(1).join(':'))).slice(0, 500)
+          .map((k) => ({ key: k, ...map.entries[k] }));
+        return send(res, 200, { kinds: titles.KINDS, total: Object.keys(map.entries).length, rows, suggest: roman ? { pa: titles.suggest(roman, 'pa'), hi: titles.suggest(roman, 'hi'), flag: 'machine suggestion' } : null }, { 'Cache-Control': 'no-store' });
       }
       if (parts[2] === 'pothi') return await pothiApi.adminRoute(req, res, parts, url);
       // Admin search: every list at once, best rows first, at most `limit` per list with each list's full count. Library

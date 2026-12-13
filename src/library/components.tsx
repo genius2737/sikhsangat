@@ -17,6 +17,7 @@ import { phaseLabel } from '@/listen/logic';
 import { collectionOf } from '@/listen/queue';
 import { useMiniPlayerSpace } from '@/listen/placement';
 import { useContent } from '@/content';
+import { useTitles } from '@/titles/useTitles';
 import { router } from 'expo-router';
 import { KARAOKE_SCREEN, UNKNOWN_ARTIST, artistSpoken, authorLine, karaokeDetail, toListenItem, type LibraryTrack } from './logic';
 import { timingLabel } from './karaokeLabel';
@@ -75,6 +76,8 @@ export function TrackRow({ track, queue, index, first, last, showArtist = true }
   };
   const sub = [state, authorLine(track.author), file ? 'Saved for offline' : off.hasFailed(track.id) ? "Couldn't save" : ''].filter(Boolean).join(' - ');
   // Artist under the title (Unknown artist quietly, in the small grey line); the source credit stays below, smaller.
+  const { tt } = useTitles();
+  const shownTitle = tt('track', track.id, track.title);
   const spoken = [showArtist ? artistSpoken(track.artist) : '', track.author ? `bani of ${track.author}` : ''].filter(Boolean).join(', ');
   return (
     <View style={frame(t, first, last)}>
@@ -82,10 +85,10 @@ export function TrackRow({ track, queue, index, first, last, showArtist = true }
         <Pressable
           onPress={start}
           accessibilityRole="button"
-          accessibilityLabel={`${active ? 'Pause' : 'Play'} ${track.title}${spoken ? `, ${spoken}` : ''}`}
+          accessibilityLabel={`${active ? 'Pause' : 'Play'} ${shownTitle}${spoken ? `, ${spoken}` : ''}`}
           style={({ pressed }) => ({ flex: 1, minHeight: MIN_TOUCH, justifyContent: 'center', opacity: pressed ? 0.7 : 1 })}
         >
-          <Text numberOfLines={2} style={[type.bodyStrong, { color: t.ink }]}>{track.title}</Text>
+          <Text numberOfLines={2} style={[type.bodyStrong, { color: t.ink }]}>{shownTitle}</Text>
           {showArtist ? (
             track.artist
               ? <Text numberOfLines={1} style={[type.body, { color: t.ink, fontSize: 14, lineHeight: 20 }]}>{track.artist}{track.artistGurmukhi ? <Text style={{ fontFamily: fonts.gurmukhi, color: t.sub }}>{` · ${track.artistGurmukhi}`}</Text> : null}</Text>
@@ -95,15 +98,15 @@ export function TrackRow({ track, queue, index, first, last, showArtist = true }
         </Pressable>
         {off.supported ? (
           file
-            ? <IconButton icon="trash-outline" label={`Delete offline copy of ${track.title}`} onPress={remove} color={t.sub} />
-            : <IconButton icon="arrow-down-circle-outline" label={`Save ${track.title} for offline`} onPress={() => saveForOffline(track)} color={t.sub} busy={busy} />
+            ? <IconButton icon="trash-outline" label={`Delete offline copy of ${shownTitle}`} onPress={remove} color={t.sub} />
+            : <IconButton icon="arrow-down-circle-outline" label={`Save ${shownTitle} for offline`} onPress={() => saveForOffline(track)} color={t.sub} busy={busy} />
         ) : null}
-        <IconButton icon={active ? 'pause' : 'play'} label={active ? `Pause ${track.title}` : `Play ${track.title}`} onPress={start} color={t.icon} mark={<PlayMark playing={active} current={isCurrent} />} />
+        <IconButton icon={active ? 'pause' : 'play'} label={active ? `Pause ${shownTitle}` : `Play ${shownTitle}`} onPress={start} color={t.icon} mark={<PlayMark playing={active} current={isCurrent} />} />
       </View>
       <View style={{ flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', columnGap: 8, paddingBottom: 4, marginTop: -8 }}>
         <Text style={[type.small, { color: t.sub }]}>{track.credit}</Text>
         {track.karaoke ? (
-          <Pressable onPress={sing} accessibilityRole="button" accessibilityLabel={`Sing karaoke: ${track.title}, ${karaokeDetail(track.karaoke)}`}
+          <Pressable onPress={sing} accessibilityRole="button" accessibilityLabel={`Sing karaoke: ${shownTitle}, ${karaokeDetail(track.karaoke)}`}
             style={({ pressed }) => ({ minHeight: MIN_TOUCH, flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 8, opacity: pressed ? 0.6 : 1 })}>
             <Icon name="mic-outline" size={16} color={t.icon} />
             <Text style={[type.small, { color: t.ink, textDecorationLine: 'underline' }]}>Sing karaoke</Text>
@@ -111,7 +114,7 @@ export function TrackRow({ track, queue, index, first, last, showArtist = true }
         ) : null}
         {track.karaoke && on('karaoke_library') ? <Text style={[type.small, { color: t.sub }]}>{timingLabel(track.karaoke, false)}</Text> : null}
         {track.page ? (
-          <Pressable onPress={() => openPage(track.page)} accessibilityRole="link" accessibilityLabel={`Open original page for ${track.title} on SikhLive.com`}
+          <Pressable onPress={() => openPage(track.page)} accessibilityRole="link" accessibilityLabel={`Open original page for ${shownTitle} on SikhLive.com`}
             style={{ minHeight: MIN_TOUCH, justifyContent: 'center', paddingHorizontal: 8 }}>
             <Text style={[type.small, { color: t.ink, textDecorationLine: 'underline' }]}>Open original page</Text>
           </Pressable>

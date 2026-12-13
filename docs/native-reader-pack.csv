@@ -1394,7 +1394,9 @@ w177.gurmukhi",""
 "R0705","11. Granths and Banis","Punjabi","Folder to be confirmed","ਫੋਲਡਰ ਦੀ ਪੁਸ਼ਟੀ ਬਾਕੀ","","src/sources/strings.ts","S.pa.needsReview",""
 "R0706","11. Granths and Banis","Punjabi","Hindi transliteration","ਹਿੰਦੀ ਲਿਪੀ","","src/sources/strings.ts","S.pa.aids.hindiTranslit",""
 "R0707","11. Granths and Banis","Punjabi","English transliteration","ਅੰਗਰੇਜ਼ੀ ਲਿਪੀ","","src/sources/strings.ts","S.pa.aids.translit",""
-"R0708","11. Granths and Banis","Punjabi","Larivaar","ਲੜੀਵਾਰ","","src/sources/strings.ts","S.pa.aids.larivaar",""
+"R0708","11. Granths and Banis","Punjabi","Larivaar","ਲੜੀਵਾਰ","","src/sources/strings.ts
+src/chrome/strings.ts","S.pa.aids.larivaar
+D.Larivaar.pa",""
 "R0709","11. Granths and Banis","Punjabi","Reading pace, not audio sync. Tap a line to move the highlight there.","ਪੜ੍ਹਨ ਦੀ ਰਫ਼ਤਾਰ, ਆਡੀਓ ਨਾਲ ਮੇਲ ਨਹੀਂ। ਕਿਸੇ ਪੰਕਤੀ ਨੂੰ ਛੂਹ ਕੇ ਉੱਥੇ ਜਾਓ।","","src/sources/strings.ts","S.pa.followNote",""
 "R0710","11. Granths and Banis","Punjabi","Steady","ਸਧਾਰਨ","","src/sources/strings.ts","S.pa.pace[2]",""
 "R0711","11. Granths and Banis","Punjabi","Next line","ਅਗਲੀ ਪੰਕਤੀ","","src/sources/strings.ts","S.pa.nextLine",""
@@ -1443,7 +1445,9 @@ w177.gurmukhi",""
 "R0754","11. Granths and Banis","Hindi","Previous","पिछला","","src/sources/strings.ts","S.hi.prev",""
 "R0755","11. Granths and Banis","Hindi","Next","अगला","","src/sources/strings.ts","S.hi.next",""
 "R0756","11. Granths and Banis","Hindi","Go to a section","भाग पर जाएँ","","src/sources/strings.ts","S.hi.sections",""
-"R0757","11. Granths and Banis","Hindi","Version","रूप","","src/sources/strings.ts","S.hi.version",""
+"R0757","11. Granths and Banis","Hindi","Version","रूप","","src/sources/strings.ts
+src/chrome/strings.ts","S.hi.version
+D.Appearance.hi",""
 "R0758","11. Granths and Banis","Hindi","Text","अक्षर","","src/sources/strings.ts","S.hi.textOptions",""
 "R0759","11. Granths and Banis","Hindi","Granths","ग्रंथ","","src/sources/strings.ts","S.hi.groupGranths",""
 "R0760","11. Granths and Banis","Hindi","Vaaran and other writings","वारां और अन्य लिखतें","","src/sources/strings.ts","S.hi.groupOther",""
@@ -1455,7 +1459,9 @@ w177.gurmukhi",""
 "R0766","11. Granths and Banis","Hindi","Hindi meaning","हिंदी अर्थ","","src/sources/strings.ts","S.hi.aids.hindi",""
 "R0767","11. Granths and Banis","Hindi","Hindi transliteration","हिंदी लिप्यंतरण","","src/sources/strings.ts","S.hi.aids.hindiTranslit",""
 "R0768","11. Granths and Banis","Hindi","English transliteration","अंग्रेज़ी लिप्यंतरण","","src/sources/strings.ts","S.hi.aids.translit",""
-"R0769","11. Granths and Banis","Hindi","Larivaar","लड़ीवार","","src/sources/strings.ts","S.hi.aids.larivaar",""
+"R0769","11. Granths and Banis","Hindi","Larivaar","लड़ीवार","","src/sources/strings.ts
+src/chrome/strings.ts","S.hi.aids.larivaar
+D.Larivaar.hi",""
 "R0770","11. Granths and Banis","Hindi","Reading pace, not audio sync. Tap a line to move the highlight there.","पढ़ने की गति, ऑडियो से मेल नहीं। किसी पंक्ति को छूकर वहाँ जाएँ।","","src/sources/strings.ts","S.hi.followNote",""
 "R0771","11. Granths and Banis","Hindi","Slow","धीमी","","src/sources/strings.ts","S.hi.pace",""
 "R0772","11. Granths and Banis","Hindi","Steady","सामान्य","","src/sources/strings.ts","S.hi.pace[2]",""
@@ -1513,7 +1519,7 @@ w177.gurmukhi",""
 "R0824","13. Other screen headings and labels","Punjabi","Waheguru (sample word that shows the text size)","ਵਾਹਿਗੁਰੂ","","app/settings.tsx
 src/data/course.ts
 src/data/course.ts
-src/data/seed/sikh_terms.json","TextSize[4]
+src/data/seed/sikh_terms.json","TextSize[3]
 GURBANI_WORDS.g1.gurmukhi
 COURSE.gurbani.pages.0.big
 t1.gurmukhi",""
@@ -2031,9 +2037,11 @@ w168.gurmukhi",""
 "R1106","15. Learn Gurmukhi / Punjabi: titles and everyday words","Punjabi","pairin haha","ੜ੍ਹ","","src/data/gurmukhi.ts","SIGNS.pairin-haha.shown",""
 "R1107","15. Learn Gurmukhi / Punjabi: titles and everyday words","Punjabi","to read","ਪੜ੍ਹਨਾ","","src/data/gurmukhi.ts
 src/learn/logic.ts
-src/data/seed/learn_words.json","SIGNS.pairin-haha.examples.0.ex#0
+src/data/seed/learn_words.json
+src/chrome/strings.ts","SIGNS.pairin-haha.examples.0.ex#0
 LEVELS.6.gurmukhi
-w136.gurmukhi",""
+w136.gurmukhi
+D.Reading.pa",""
 "R1108","15. Learn Gurmukhi / Punjabi: titles and everyday words","Punjabi","yesterday, tomorrow","ਕੱਲ੍ਹ","","src/data/gurmukhi.ts
 src/data/seed/learn_words.json","SIGNS.pairin-haha.examples.1.ex#0
 w124.gurmukhi",""
@@ -5193,5 +5201,55 @@ D.Streak: {n} days at goal.hi",""
 "R3510","27. Main screens: tabs, Home, More, Simran and Listen (new, job 85)","Hindi","Those marked Plays here play in this app, straight from the broadcaster. The others open the source’s own website or player.","जिन पर “यहाँ चलता है” लिखा है, वे प्रसारक से सीधे इसी ऐप में चलते हैं। बाकी स्रोत की अपनी वेबसाइट या प्लेयर में खुलते हैं।","","src/chrome/strings.ts","D.Those marked Plays here play in this app, straight from the broadcaster. The others open the source’s own website or player..hi",""
 "R3511","27. Main screens: tabs, Home, More, Simran and Listen (new, job 85)","Punjabi","These open on the source’s own website or player.","ਇਹ ਸਰੋਤ ਦੀ ਆਪਣੀ ਵੈੱਬਸਾਈਟ ਜਾਂ ਪਲੇਅਰ ਵਿੱਚ ਖੁੱਲ੍ਹਦੇ ਹਨ।","","src/chrome/strings.ts","D.These open on the source’s own website or player..pa",""
 "R3512","27. Main screens: tabs, Home, More, Simran and Listen (new, job 85)","Hindi","These open on the source’s own website or player.","ये स्रोत की अपनी वेबसाइट या प्लेयर में खुलते हैं।","","src/chrome/strings.ts","D.These open on the source’s own website or player..hi",""
-"R3513","27. Main screens: tabs, Home, More, Simran and Listen (new, job 85)","Punjabi","More to listen","ਹੋਰ ਸੁਣੋ","","src/chrome/strings.ts","D.More to listen.pa",""
-"R3514","27. Main screens: tabs, Home, More, Simran and Listen (new, job 85)","Hindi","More to listen","और सुनें","","src/chrome/strings.ts","D.More to listen.hi",""
+"R3513","27. Main screens: tabs, Home, More, Simran and Listen (new, job 85)","Hindi","Reading","पढ़ना","","src/chrome/strings.ts","D.Reading.hi",""
+"R3514","27. Main screens: tabs, Home, More, Simran and Listen (new, job 85)","Punjabi","English translation","ਅੰਗਰੇਜ਼ੀ ਅਨੁਵਾਦ","","src/chrome/strings.ts","D.English translation.pa",""
+"R3515","27. Main screens: tabs, Home, More, Simran and Listen (new, job 85)","Hindi","English translation","अंग्रेज़ी अनुवाद","","src/chrome/strings.ts","D.English translation.hi",""
+"R3516","27. Main screens: tabs, Home, More, Simran and Listen (new, job 85)","Punjabi","Roman transliteration","ਰੋਮਨ ਲਿਪੀਅੰਤਰ","","src/chrome/strings.ts","D.Roman transliteration.pa",""
+"R3517","27. Main screens: tabs, Home, More, Simran and Listen (new, job 85)","Hindi","Roman transliteration","रोमन लिप्यंतरण","","src/chrome/strings.ts","D.Roman transliteration.hi",""
+"R3518","27. Main screens: tabs, Home, More, Simran and Listen (new, job 85)","Punjabi","Reset reading progress","ਪੜ੍ਹਨ ਦੀ ਪ੍ਰਗਤੀ ਮਿਟਾਓ","","src/chrome/strings.ts","D.Reset reading progress.pa",""
+"R3519","27. Main screens: tabs, Home, More, Simran and Listen (new, job 85)","Hindi","Reset reading progress","पढ़ने की प्रगति मिटाएँ","","src/chrome/strings.ts","D.Reset reading progress.hi",""
+"R3520","27. Main screens: tabs, Home, More, Simran and Listen (new, job 85)","Punjabi","Start every bani and Ang from the beginning.","ਹਰ ਬਾਣੀ ਅਤੇ ਅੰਗ ਸ਼ੁਰੂ ਤੋਂ ਖੋਲ੍ਹੋ।","","src/chrome/strings.ts","D.Start every bani and Ang from the beginning..pa",""
+"R3521","27. Main screens: tabs, Home, More, Simran and Listen (new, job 85)","Hindi","Start every bani and Ang from the beginning.","हर बानी और अंग शुरू से खोलें।","","src/chrome/strings.ts","D.Start every bani and Ang from the beginning..hi",""
+"R3522","27. Main screens: tabs, Home, More, Simran and Listen (new, job 85)","Punjabi","App language","ਐਪ ਦੀ ਭਾਸ਼ਾ","","src/chrome/strings.ts","D.App language.pa",""
+"R3523","27. Main screens: tabs, Home, More, Simran and Listen (new, job 85)","Hindi","App language","ऐप की भाषा","","src/chrome/strings.ts","D.App language.hi",""
+"R3524","27. Main screens: tabs, Home, More, Simran and Listen (new, job 85)","Punjabi","Repeat the welcome tour","ਸੁਆਗਤ ਦੌਰਾ ਦੁਬਾਰਾ ਕਰੋ","","src/chrome/strings.ts","D.Repeat the welcome tour.pa",""
+"R3525","27. Main screens: tabs, Home, More, Simran and Listen (new, job 85)","Hindi","Repeat the welcome tour","स्वागत दौरा फिर से करें","","src/chrome/strings.ts","D.Repeat the welcome tour.hi",""
+"R3526","27. Main screens: tabs, Home, More, Simran and Listen (new, job 85)","Punjabi","Language, text size, reminders and a short tour of the app.","ਭਾਸ਼ਾ, ਅੱਖਰਾਂ ਦਾ ਆਕਾਰ, ਯਾਦ-ਦਹਾਨੀਆਂ ਅਤੇ ਐਪ ਦਾ ਛੋਟਾ ਦੌਰਾ।","","src/chrome/strings.ts","D.Language, text size, reminders and a short tour of the app..pa",""
+"R3527","27. Main screens: tabs, Home, More, Simran and Listen (new, job 85)","Hindi","Language, text size, reminders and a short tour of the app.","भाषा, अक्षरों का आकार, याद दिलाने वाले संदेश और ऐप का छोटा दौरा।","","src/chrome/strings.ts","D.Language, text size, reminders and a short tour of the app..hi",""
+"R3528","27. Main screens: tabs, Home, More, Simran and Listen (new, job 85)","Punjabi","Appearance","ਦਿੱਖ","","src/chrome/strings.ts","D.Appearance.pa",""
+"R3529","27. Main screens: tabs, Home, More, Simran and Listen (new, job 85)","Punjabi","Dark mode","ਗੂੜ੍ਹਾ ਮੋਡ","","src/chrome/strings.ts","D.Dark mode.pa",""
+"R3530","27. Main screens: tabs, Home, More, Simran and Listen (new, job 85)","Hindi","Dark mode","गहरा मोड","","src/chrome/strings.ts","D.Dark mode.hi",""
+"R3531","27. Main screens: tabs, Home, More, Simran and Listen (new, job 85)","Punjabi","Typing","ਟਾਈਪ ਕਰਨਾ","","src/chrome/strings.ts","D.Typing.pa",""
+"R3532","27. Main screens: tabs, Home, More, Simran and Listen (new, job 85)","Hindi","Typing","टाइप करना","","src/chrome/strings.ts","D.Typing.hi",""
+"R3533","27. Main screens: tabs, Home, More, Simran and Listen (new, job 85)","Punjabi","Simran goal","ਸਿਮਰਨ ਦਾ ਟੀਚਾ","","src/chrome/strings.ts","D.Simran goal.pa",""
+"R3534","27. Main screens: tabs, Home, More, Simran and Listen (new, job 85)","Hindi","Simran goal","सिमरन का लक्ष्य","","src/chrome/strings.ts","D.Simran goal.hi",""
+"R3535","27. Main screens: tabs, Home, More, Simran and Listen (new, job 85)","Punjabi","Your progress","ਤੁਹਾਡੀ ਪ੍ਰਗਤੀ","","src/chrome/strings.ts","D.Your progress.pa",""
+"R3536","27. Main screens: tabs, Home, More, Simran and Listen (new, job 85)","Hindi","Your progress","आपकी प्रगति","","src/chrome/strings.ts","D.Your progress.hi",""
+"R3537","27. Main screens: tabs, Home, More, Simran and Listen (new, job 85)","Punjabi","Optional. Carry your harmonium and Punjabi lessons to a new phone.","ਵਿਕਲਪਿਕ। ਹਾਰਮੋਨੀਅਮ ਅਤੇ ਪੰਜਾਬੀ ਸਬਕ ਨਵੇਂ ਫ਼ੋਨ ਵਿੱਚ ਲੈ ਜਾਓ।","","src/chrome/strings.ts","D.Optional. Carry your harmonium and Punjabi lessons to a new phone..pa",""
+"R3538","27. Main screens: tabs, Home, More, Simran and Listen (new, job 85)","Hindi","Optional. Carry your harmonium and Punjabi lessons to a new phone.","वैकल्पिक। हारमोनियम और पंजाबी पाठ नए फ़ोन में ले जाएँ।","","src/chrome/strings.ts","D.Optional. Carry your harmonium and Punjabi lessons to a new phone..hi",""
+"R3539","27. Main screens: tabs, Home, More, Simran and Listen (new, job 85)","Punjabi","Content","ਸਮੱਗਰੀ","","src/chrome/strings.ts","D.Content.pa",""
+"R3540","27. Main screens: tabs, Home, More, Simran and Listen (new, job 85)","Hindi","Content","सामग्री","","src/chrome/strings.ts","D.Content.hi",""
+"R3541","27. Main screens: tabs, Home, More, Simran and Listen (new, job 85)","Punjabi","Connected. Tap to refresh.","ਜੁੜਿਆ ਹੋਇਆ ਹੈ। ਤਾਜ਼ਾ ਕਰਨ ਲਈ ਛੂਹੋ।","","src/chrome/strings.ts","D.Connected. Tap to refresh..pa",""
+"R3542","27. Main screens: tabs, Home, More, Simran and Listen (new, job 85)","Hindi","Connected. Tap to refresh.","जुड़ा हुआ है। ताज़ा करने के लिए छुएँ।","","src/chrome/strings.ts","D.Connected. Tap to refresh..hi",""
+"R3543","27. Main screens: tabs, Home, More, Simran and Listen (new, job 85)","Punjabi","Server unreachable. Using saved content. Tap to retry.","ਸਰਵਰ ਨਹੀਂ ਮਿਲਿਆ। ਸੰਭਾਲੀ ਸਮੱਗਰੀ ਵਰਤੀ ਜਾ ਰਹੀ ਹੈ। ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਲਈ ਛੂਹੋ।","","src/chrome/strings.ts","D.Server unreachable. Using saved content. Tap to retry..pa",""
+"R3544","27. Main screens: tabs, Home, More, Simran and Listen (new, job 85)","Hindi","Server unreachable. Using saved content. Tap to retry.","सर्वर नहीं मिला। सहेजी सामग्री उपयोग हो रही है। फिर कोशिश के लिए छुएँ।","","src/chrome/strings.ts","D.Server unreachable. Using saved content. Tap to retry..hi",""
+"R3545","27. Main screens: tabs, Home, More, Simran and Listen (new, job 85)","Punjabi","No server configured. Using built-in content.","ਕੋਈ ਸਰਵਰ ਨਹੀਂ ਜੋੜਿਆ। ਐਪ ਦੀ ਆਪਣੀ ਸਮੱਗਰੀ ਵਰਤੀ ਜਾ ਰਹੀ ਹੈ।","","src/chrome/strings.ts","D.No server configured. Using built-in content..pa",""
+"R3546","27. Main screens: tabs, Home, More, Simran and Listen (new, job 85)","Hindi","No server configured. Using built-in content.","कोई सर्वर नहीं जुड़ा। ऐप की अपनी सामग्री उपयोग हो रही है।","","src/chrome/strings.ts","D.No server configured. Using built-in content..hi",""
+"R3547","27. Main screens: tabs, Home, More, Simran and Listen (new, job 85)","Punjabi","Gurbani text size","ਗੁਰਬਾਣੀ ਦੇ ਅੱਖਰਾਂ ਦਾ ਆਕਾਰ","","src/chrome/strings.ts","D.Gurbani text size.pa",""
+"R3548","27. Main screens: tabs, Home, More, Simran and Listen (new, job 85)","Hindi","Gurbani text size","गुरबाणी के अक्षरों का आकार","","src/chrome/strings.ts","D.Gurbani text size.hi",""
+"R3549","27. Main screens: tabs, Home, More, Simran and Listen (new, job 85)","Punjabi","Daily Hukamnama reminder","ਰੋਜ਼ਾਨਾ ਹੁਕਮਨਾਮੇ ਦੀ ਯਾਦ","","src/chrome/strings.ts","D.Daily Hukamnama reminder.pa",""
+"R3550","27. Main screens: tabs, Home, More, Simran and Listen (new, job 85)","Hindi","Daily Hukamnama reminder","रोज़ाना हुकमनामे की याद","","src/chrome/strings.ts","D.Daily Hukamnama reminder.hi",""
+"R3551","27. Main screens: tabs, Home, More, Simran and Listen (new, job 85)","Punjabi","Amrit Vela reminder","ਅੰਮ੍ਰਿਤ ਵੇਲੇ ਦੀ ਯਾਦ","","src/chrome/strings.ts","D.Amrit Vela reminder.pa",""
+"R3552","27. Main screens: tabs, Home, More, Simran and Listen (new, job 85)","Hindi","Amrit Vela reminder","अमृत वेला की याद","","src/chrome/strings.ts","D.Amrit Vela reminder.hi",""
+"R3553","27. Main screens: tabs, Home, More, Simran and Listen (new, job 85)","Punjabi","Send test notification","ਜਾਂਚ ਸੂਚਨਾ ਭੇਜੋ","","src/chrome/strings.ts","D.Send test notification.pa",""
+"R3554","27. Main screens: tabs, Home, More, Simran and Listen (new, job 85)","Hindi","Send test notification","जाँच सूचना भेजें","","src/chrome/strings.ts","D.Send test notification.hi",""
+"R3555","27. Main screens: tabs, Home, More, Simran and Listen (new, job 85)","Punjabi","Message","ਸੁਨੇਹਾ","","src/chrome/strings.ts","D.Message.pa",""
+"R3556","27. Main screens: tabs, Home, More, Simran and Listen (new, job 85)","Hindi","Message","संदेश","","src/chrome/strings.ts","D.Message.hi",""
+"R3557","27. Main screens: tabs, Home, More, Simran and Listen (new, job 85)","Punjabi","Leave empty to use the message shown.","ਦਿਖਾਇਆ ਸੁਨੇਹਾ ਵਰਤਣ ਲਈ ਖ਼ਾਲੀ ਛੱਡੋ।","","src/chrome/strings.ts","D.Leave empty to use the message shown..pa",""
+"R3558","27. Main screens: tabs, Home, More, Simran and Listen (new, job 85)","Hindi","Leave empty to use the message shown.","दिखाया संदेश उपयोग करने के लिए खाली छोड़ें।","","src/chrome/strings.ts","D.Leave empty to use the message shown..hi",""
+"R3559","27. Main screens: tabs, Home, More, Simran and Listen (new, job 85)","Punjabi","Hukamnama reminder","ਹੁਕਮਨਾਮੇ ਦੀ ਯਾਦ","","src/chrome/strings.ts","D.Hukamnama reminder.pa",""
+"R3560","27. Main screens: tabs, Home, More, Simran and Listen (new, job 85)","Hindi","Hukamnama reminder","हुकमनामे की याद","","src/chrome/strings.ts","D.Hukamnama reminder.hi",""
+"R3561","27. Main screens: tabs, Home, More, Simran and Listen (new, job 85)","Punjabi","Amrit Vela reminder message","ਅੰਮ੍ਰਿਤ ਵੇਲੇ ਦੀ ਯਾਦ ਦਾ ਸੁਨੇਹਾ","","src/chrome/strings.ts","D.Amrit Vela reminder message.pa",""
+"R3562","27. Main screens: tabs, Home, More, Simran and Listen (new, job 85)","Hindi","Amrit Vela reminder message","अमृत वेला की याद का संदेश","","src/chrome/strings.ts","D.Amrit Vela reminder message.hi",""
+"R3563","27. Main screens: tabs, Home, More, Simran and Listen (new, job 85)","Punjabi","More to listen","ਹੋਰ ਸੁਣੋ","","src/chrome/strings.ts","D.More to listen.pa",""
+"R3564","27. Main screens: tabs, Home, More, Simran and Listen (new, job 85)","Hindi","More to listen","और सुनें","","src/chrome/strings.ts","D.More to listen.hi",""
