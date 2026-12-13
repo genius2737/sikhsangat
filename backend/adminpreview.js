@@ -577,6 +577,8 @@
       works: ['Nitnem and the reader can show Gurmukhi, Roman and Devanagari lines, each switched on or off', 'Meanings as BaniDB gives them', 'Off: the reader is as it was'] },
     { flag: 'feat_karaoke_library', open: 'library', library: true, note: 'Needs the Library on as well. No API of its own: it uses the word and line timings the app already loads.',
       works: ['Open karaoke from the Library and from any playing track that has word or line timing', 'Timing that was not checked by ear says "Timing not verified"', 'Off: no Open karaoke button and no label'] },
+    { flag: 'feat_chrome_i18n', open: '(tabs)/simran', note: 'Choose Punjabi or Hindi in Settings > App language. No API of its own. The Punjabi and Hindi words are not yet read by a native speaker.',
+      works: ['Tab bar, Home, More, Simran and Listen show Punjabi or Hindi', 'English stays English', 'Off: every screen is in English as before'] },
     { flag: 'feat_karaoke_scripts', open: 'library', library: true, note: 'Needs the Library on as well. No API of its own: the extra lines and meanings come from BaniDB for the same Gurbani line.',
       works: ['Under each Gurmukhi line: Hindi words, Roman words, and the English and Hindi meaning, each switched on or off', 'A meaning BaniDB does not have says not available', 'Off: only the Gurmukhi karaoke'] },
     { flag: 'feat_meanings_punjabi', open: 'library', library: true, note: 'Needs Karaoke in three languages on as well (the reader also takes Three scripts). No API of its own: the meanings come from BaniDB for the same Gurbani line.',
