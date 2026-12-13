@@ -17,6 +17,8 @@ import MiniPlayer from '@/listen/MiniPlayer';
 import { useAutoSave } from '@/accounts/sync';
 import { usePointsSync } from '@/points/store';
 import { useVyakhyaResume } from '@/vyakhya/store';
+import { useNitnemResume } from '@/favourites/nitnemStore';
+import { useNitnemOn } from '@/favourites/NitnemFolder';
 import { useOpenTracker } from '@/search/hooks';
 import { SearchButton } from '@/search/SearchButton';
 import { LEARN_TITLE } from '@/learn/section';
@@ -60,6 +62,8 @@ function Shell() {
   usePointsSync();
   // Vyakhya: katha recordings resume where they were left (does nothing for other audio).
   useVyakhyaResume();
+  // Nitnem folder with ragis (feat_nitnem_folder): its recitations resume where they were left; nothing while it is off.
+  useNitnemResume(useNitnemOn());
   // Search (feat_search): notes the screens opened, for Recently opened. On this phone only; nothing while it is off.
   useOpenTracker();
   return (
