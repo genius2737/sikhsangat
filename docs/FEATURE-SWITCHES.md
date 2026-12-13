@@ -14,7 +14,7 @@ Every `feat_*` switch in the repo, with its default, the file that reads it, and
 
 `feat_hukamnama`, `feat_nitnem`, `feat_simran`, `feat_sakhis`, `feat_sggs`, `feat_gurus`, `feat_gurdwaras`, `feat_names`, `feat_kirtan_library`, `feat_katha`, `feat_videos`, `feat_history`, `feat_amritvela`
 
-## Switch list (47)
+## Switch list (48)
 
 "Read by" gives the main file(s) that check the switch. `backend/server.js` defines every switch and its default.
 
@@ -57,6 +57,7 @@ Every `feat_*` switch in the repo, with its default, the file that reads it, and
 | `feat_paath_audio` | off | `backend/paathaudio.js`, `app/paath/index.tsx` | Paath audio: listen on the official player, and follow along. |
 | `feat_daily_hukamnama` | off | `backend/dailyhukamnama.js`, `app/daily-hukamnama.tsx` | Today's Hukamnama: SGPC audio link with credit, text, archive. |
 | `feat_keyboard` | off | `src/keyboard/Keyboard.tsx`, `app/_layout.tsx` | In-app keyboard (English, Hindi, Punjabi) on text boxes. |
+| `feat_web_offline` | off | `public/app-sw.js`, `src/offline`, `src/api/retry.ts` | Website only: a small service worker keeps the app shell for offline, an offline banner, and a 5 second limit with a clear message and Retry. |
 | `feat_keypads` | off | `src/keyboard/LangSwitcher.tsx`, `app/pothi/index.tsx` | Punjabi, English and Hindi switcher on the Pothi and every in-app keyboard. |
 | `feat_admin_search` | off | `backend/adminsearch.js`, `backend/server.js` | Dashboard: one search box for every list. |
 | `feat_admin_parity` | off | `backend/admin.html`, `backend/rowhide.js`, `backend/server.js` | Dashboard: Kirtan library search, grade and sort; table search; Hide / Show for tracks and rows. |

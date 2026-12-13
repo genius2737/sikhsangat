@@ -25,6 +25,7 @@ import { listenForNotificationTaps, syncRemindersOnStart } from '@/notifications
 import { installCsp } from '@/links/csp';
 import { pageFrame } from '@/layout';
 import { RasterHost } from '@/sharecard/raster';
+import { OfflineHost } from '@/offline/web';
 import { OnboardingProvider } from '@/onboarding/store';
 
 // The website's frame and media rules (owner v5, part 1.3): before any screen can draw a frame.
@@ -67,6 +68,8 @@ function Shell() {
       <StatusBar style={state.settings.dark ? 'light' : 'dark'} />
       {/* A wide website window: the app sits in a centred column (src/layout.ts); nothing changes on a phone. */}
       <View style={pageFrame(Platform.OS)}>
+      {/* Website offline (feat_web_offline): the offline banner; renders nothing while the switch is off. */}
+      <OfflineHost />
       <Stack
         screenOptions={({ route }) => ({
           // For a screen that names no title of its own (a list that is gone, a switched-off screen): never its file name.
