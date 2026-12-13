@@ -175,7 +175,7 @@ export default function Listen() {
         <>
           <SectionTitle title={ct('More to listen')} />
           <ListGroup>
-            {on('sikhnet_links') ? <ListItem icon="musical-notes" label={ct('SikhNet Play')} detail="Links to SikhNet’s tracks" href={'/sikhnet-play' as never} /> : null}
+            {on('sikhnet_links') ? <ListItem icon="musical-notes" label={ct('SikhNet Play')} detail={ct('Links to SikhNet’s tracks')} href={'/sikhnet-play' as never} /> : null}
             {on('katha') ? <ListItem icon="mic-outline" label={ct('Katha')} detail={ct('Every orator, SikhNet and SikhLive.com')} href={'/katha' as never} /> : null}
             {on('videos') ? <ListItem icon="videocam-outline" label={ct('Videos')} detail={ct('Golden Temple, katha and Sikh song videos')} href={'/videos' as never} /> : null}
           </ListGroup>
