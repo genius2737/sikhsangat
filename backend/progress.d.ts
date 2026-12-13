@@ -1,5 +1,5 @@
 // Types for backend/progress.js, which the app imports too (src/accounts) so the phone and the server merge alike.
-export type Section = 'harmonium' | 'harmonium_misses' | 'learn' | 'learn_course' | 'learn_adapt' | 'learn_coach' | 'gurmukhi';
+export type Section = 'harmonium' | 'harmonium_misses' | 'learn' | 'learn_course' | 'learn_adapt' | 'learn_coach' | 'gurmukhi' | 'affirm_lists';
 export type Progress = Partial<Record<Section, Record<string, unknown>>>;
 export type Summary = { harmoniumLessons: number; harmoniumSteps: number; punjabiLevel: number; punjabiSteps: number; items: number };
 export const SECTIONS: Record<Section, string>;

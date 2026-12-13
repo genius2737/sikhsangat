@@ -5,7 +5,8 @@ import { useSyncExternalStore } from 'react';
 import { Platform } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Directory, File, Paths } from 'expo-file-system';
-import { EMPTY, cleanState, recordingName, setRecording, type Prefs, type State } from './logic';
+import { onSynced } from '@/accounts/registry';
+import { EMPTY, cleanState, recordingName, setRecording, stamp, type Prefs, type State } from './logic';
 
 const KEY = 'sangat-saathi:affirmations:v1';
 export const CAN_RECORD = Platform.OS !== 'web';
@@ -20,6 +21,8 @@ function ensureLoaded() {
   if (loaded) return;
   loaded = true;
   ready = AsyncStorage.getItem(KEY).then((raw) => { state = cleanState(raw); listeners.forEach((l) => l()); }).catch(() => {});
+  // After "Save my progress online" brings lists from the account, read them in so open screens show them at once.
+  onSynced(KEY, (raw) => { state = cleanState(raw); listeners.forEach((l) => l()); });
 }
 
 // Every change goes through here and is saved at once. Recording files no line uses any more are deleted.
@@ -29,12 +32,37 @@ export function update(change: (s: State) => State | null) {
     const next = change(state);
     if (!next || next === state) return;
     const before = state.recordings;
-    state = next;
+    state = stamp(state, next, Date.now());
     listeners.forEach((l) => l());
     AsyncStorage.setItem(KEY, JSON.stringify(state)).catch(() => {});
     for (const [id, uri] of Object.entries(before)) if (state.recordings[id] !== uri) dropFile(uri);
   });
 }
+// "Seen N times": counted in memory and saved at most every 20 seconds, so the layer never writes to storage on every line.
+const SEEN_KEY = 'sangat-saathi:affirmations:seen:v1';
+let seen: Record<string, number> = {};
+let seenLoaded = false, seenTimer: ReturnType<typeof setTimeout> | undefined;
+const seenListeners = new Set<() => void>();
+function loadSeen() {
+  if (seenLoaded) return;
+  seenLoaded = true;
+  AsyncStorage.getItem(SEEN_KEY).then((raw) => {
+    try { const v = raw ? JSON.parse(raw) : {}; for (const [k, n] of Object.entries(v)) if (typeof n === 'number' && Number.isFinite(n) && n > 0) seen[k] = Math.max(seen[k] ?? 0, Math.floor(n)); } catch {}
+    seenListeners.forEach((l) => l());
+  }).catch(() => {});
+}
+export function markSeen(id: string) {
+  loadSeen();
+  if (!/^[A-Za-z0-9_-]{1,40}$/.test(id) || Object.keys(seen).length > 2000) return;
+  seen = { ...seen, [id]: (seen[id] ?? 0) + 1 };
+  seenListeners.forEach((l) => l());
+  if (!seenTimer) seenTimer = setTimeout(() => { seenTimer = undefined; AsyncStorage.setItem(SEEN_KEY, JSON.stringify(seen)).catch(() => {}); }, 20000);
+}
+export function useSeen(): Record<string, number> {
+  loadSeen();
+  return useSyncExternalStore((l) => { seenListeners.add(l); return () => { seenListeners.delete(l); }; }, () => seen, () => seen);
+}
+
 export const setPrefs = (p: Partial<Prefs>) => update((s) => ({ ...s, prefs: { ...s.prefs, ...p } }));
 
 export function useAffirmations(): State {

@@ -5,9 +5,12 @@ import { TextBox } from '@/keyboard/Keyboard';
 import { router, Stack } from 'expo-router';
 import { Button, MIN_TOUCH, P, Screen, fonts, type, useTheme, radius } from '@/ui';
 import { useContent } from '@/content';
-import { MAX_NAME, createList, moveList, newId } from '@/affirmations/logic';
+import { LANGS, MAX_NAME, createList, moveList, newId, setListLang, type ListLang } from '@/affirmations/logic';
+import { EDIT } from '@/affirmations/editText';
+import { t3 } from '@/affirmations/everywhereText';
+import { useOnboarding } from '@/onboarding/store';
 import { update, useAffirmations } from '@/affirmations/storage';
-import { AffOff, RoundButton } from '@/affirmations/components';
+import { AffOff, Choice, RoundButton } from '@/affirmations/components';
 import { S } from '@/affirmations/strings';
 
 export default function MyLists() {
@@ -15,11 +18,19 @@ export default function MyLists() {
   const { on } = useContent();
   const st = useAffirmations();
   const [name, setName] = useState('');
+  const [newLang, setNewLang] = useState<ListLang>('en');
+  const edit = on('affirm_edit');
+  const lang = useOnboarding().saved.lang;
+  const mine = st.lists.filter((l) => !l.base); // a changed ready list belongs to its ready list, not here
   if (!on('affirmations')) return <AffOff />;
   const make = () => {
     const n = name.trim();
     if (!n) return;
-    update((s) => createList(s, n, newId('l', s, Date.now())));
+    update((s) => {
+      const id = newId('l', s, Date.now());
+      const made = createList(s, n, id);
+      return made && edit ? setListLang(made, id, newLang) ?? made : made;
+    });
     setName('');
   };
   return (
@@ -27,7 +38,7 @@ export default function MyLists() {
       <Stack.Screen options={{ title: S.myLists }} />
       <Screen>
         <P muted style={{ marginBottom: 16 }}>{S.myListsDetail}.</P>
-        {st.lists.map((l, i) => (
+        {mine.map((l, i) => (
           <View key={l.id} style={{ flexDirection: 'row', alignItems: 'center', borderBottomWidth: 1, borderBottomColor: t.line }}>
             <Pressable
               onPress={() => router.push({ pathname: '/affirmations/list', params: { id: l.id } })}
@@ -38,12 +49,13 @@ export default function MyLists() {
               <Text style={[type.bodyStrong, { color: t.ink }]}>{l.name}</Text>
               <Text style={[type.small, { color: t.sub }]}>{S.lines(l.items.length)}</Text>
             </Pressable>
-            <RoundButton icon="arrow-up" label={`${S.moveUp}: ${l.name}`} disabled={i === 0} onPress={() => update((s) => moveList(s, i, i - 1))} />
-            <RoundButton icon="arrow-down" label={`${S.moveDown}: ${l.name}`} disabled={i === st.lists.length - 1} onPress={() => update((s) => moveList(s, i, i + 1))} />
+            <RoundButton icon="arrow-up" label={`${S.moveUp}: ${l.name}`} disabled={i === 0} onPress={() => update((s) => moveList(s, s.lists.findIndex((x) => x.id === l.id), s.lists.findIndex((x) => x.id === mine[i - 1].id)))} />
+            <RoundButton icon="arrow-down" label={`${S.moveDown}: ${l.name}`} disabled={i === mine.length - 1} onPress={() => update((s) => moveList(s, s.lists.findIndex((x) => x.id === l.id), s.lists.findIndex((x) => x.id === mine[i + 1].id)))} />
           </View>
         ))}
         <Text style={[type.label, { color: t.ink, marginTop: 14, marginBottom: 6 }]}>{S.newList}</Text>
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, alignItems: 'center' }}>
+        {edit ? <Choice label={t3(EDIT.language, lang)} value={newLang} options={LANGS.map((g) => [g, t3(EDIT.langs[g], lang)] as [ListLang, string])} onChange={setNewLang} /> : null}
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, alignItems: 'center', marginTop: edit ? 10 : 0 }}>
           <TextBox value={name} onChangeText={setName} onSubmitEditing={make} placeholder={S.newListHint} placeholderTextColor={t.sub} maxLength={MAX_NAME} accessibilityLabel={S.newList}
             style={{ flexGrow: 1, flexBasis: 180, minWidth: 0, minHeight: MIN_TOUCH + 4, borderRadius: radius.field, borderWidth: 1, borderColor: t.line, backgroundColor: t.card, paddingHorizontal: 14, color: t.ink, fontFamily: fonts.body, fontSize: 16 }} />
           <Button title={S.create} icon="add" onPress={make} disabled={!name.trim()} />

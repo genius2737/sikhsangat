@@ -93,9 +93,12 @@ export const socialApi = {
   config: (): Promise<SocialConfig> => call('GET', '/social'),
   nonce: async (): Promise<string> => (await call('POST', '/social/nonce', {})).nonce,
 };
+// The person's affirmation lists are sent only while feat_affirm_edit is on (set by useAutoSave from the dashboard switch).
+let affirmListsSync = false;
+const AFFIRM_KEY = 'sangat-saathi:affirmations:v1';
 const readProgress = async () => {
   await migrateLettersProgress(AsyncStorage); // progress saved under the old key counts too
-  return Object.fromEntries(await AsyncStorage.multiGet(SYNC_KEYS));
+  return Object.fromEntries(await AsyncStorage.multiGet(SYNC_KEYS.filter((k) => affirmListsSync || k !== AFFIRM_KEY)));
 };
 // Signs in, or makes the account the first time. Progress already on this phone waits for addPhoneProgress().
 export async function socialSignIn({ appleCode, ...credential }: SocialCredential) {
@@ -182,6 +185,7 @@ export async function downloadMyData() {
 export function useAutoSave() {
   const { on } = useContent();
   const enabled = !!API_URL && on('accounts');
+  affirmListsSync = on('affirm_edit');
   useEffect(() => {
     if (!enabled) return;
     load();
