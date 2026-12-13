@@ -64,7 +64,7 @@ const DEFAULT_CONFIG: Config = {
   feat_karaoke_library: 'off', // word by word karaoke opens from the Library and any timed track; tracks without verified timing say so
   feat_admin_search: 'off', feat_admin_parity: 'off', // the dashboard's Admin search; the app itself has no use for it
   feat_audio_clean: 'off', // the dashboard's Audio clean review page (A and B); the app itself has no use for it
-  feat_news: 'off', feat_news_alerts: 'off', // News headlines, and the rare AI-chosen alerts (docs/NEWS.md)
+  feat_news: 'off', feat_news_alerts: 'off', feat_sikh_news: 'off', // News headlines, the rare AI-chosen alerts (docs/NEWS.md), and Sikh-only filtering with five categories
   feat_ask_ai: 'off', // Ask Sangat Saathi; the server also reports it off while it has no ASK_AI_KEY
   feat_preview_stamp: 'off', // preview server only: the build line at the foot of the screen (src/PreviewStamp.tsx)
   feat_speeches: 'off', feat_dhadi: 'off', // Speeches, Dhadi Vaar and SikhSong: their own folders

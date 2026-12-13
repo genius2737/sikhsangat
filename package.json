@@ -126,7 +126,7 @@
     "test:admin-search": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON backend/adminsearch.test.js",
     "test:admin-lists": "node backend/adminlists.test.js",
     "test:ask-ai": "node backend/ask.test.js && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/ask/logic.test.mjs",
-    "test:news": "node backend/news.test.js && node backend/newsown.test.js && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/news/logic.test.mjs",
+    "test:news": "node backend/news.test.js && node backend/newsown.test.js && node backend/sikhnews.test.js && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/news/logic.test.mjs",
     "search:admin-banis": "node -e \"require('fs').copyFileSync('src/search/banis.json', 'backend/search-banis.json')\"",
     "test:paath": "node backend/paathaudio.test.js && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/paath/logic.test.mjs",
     "test:sehaj-paath": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/sehajpaath/logic.test.mjs && node backend/sehaj.test.js",
