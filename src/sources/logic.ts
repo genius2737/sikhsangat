@@ -82,7 +82,7 @@ export const DASAM_FEATURED = [13, 12, 25, 26, 4, 8, 29, 3, 5];
 export type SourceVerse = {
   id: string; gurmukhi: string; english: string; translit: string;
   punjabi?: string; hindi?: string; hindiTranslit?: string;
-  ang?: number; line?: number; source?: SourceId; shabadId?: number; header?: number;
+  ang?: number; line?: number; source?: SourceId; shabadId?: number; header?: number; paragraph?: number;
 };
 const str = (v: unknown) => (typeof v === 'string' ? v.trim() : '');
 const pick = (...v: unknown[]) => v.map(str).find(Boolean) ?? '';
@@ -114,6 +114,7 @@ export function parseLine(raw: any, i = 0): SourceVerse | null {
   if (Number.isInteger(line?.shabadId)) v.shabadId = line.shabadId;
   if (isSourceId(line?.source?.sourceId)) v.source = line.source.sourceId;
   if (Number.isInteger(raw?.header)) v.header = raw.header;
+  if (Number.isInteger(raw?.paragraph)) v.paragraph = raw.paragraph;
   return v;
 }
 export const parseLines = (list: unknown): SourceVerse[] =>
