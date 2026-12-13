@@ -25,7 +25,6 @@ export default function View_() {
   const source = siteName(url);
   const title = one(p.title) || source;
   const { width } = useWindowDimensions();
-  const { on } = useContent();
   const back = () => (router.canGoBack() ? router.back() : router.replace('/'));
   const header = (
     <Stack.Screen options={{
