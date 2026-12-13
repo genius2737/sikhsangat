@@ -352,7 +352,9 @@ async function main() {
       assert(/Use headphones/.test(await page.locator('body').innerText()), 'no headphones advice');
       await page.getByRole('button', { name: /^Track quieter, now 50%/ }).waitFor({ timeout: 3000 });
       await rec.click();
-      await page.getByText(/^Recording from 0:00/).waitFor({ timeout: 5000 });
+      // From the line being sung, or from where the track is when no line is lit (this one ends at 1.45 s): 0:00 only if pressed early.
+      // Starting may take the app up to 4 s waiting for the track to be heard at that place, plus the microphone set-up: allow for a slow machine.
+      await page.getByText(/^Recording from 0:0\d\./).waitFor({ timeout: 12000 });
       await page.waitForTimeout(2500);
       await page.getByRole('button', { name: 'Stop recording your voice' }).click();
       await page.getByText(/^Timing: /).waitFor({ timeout: 5000 });
@@ -465,7 +467,7 @@ async function main() {
       await p3.waitForURL(/\/library\/karaoke/, { timeout: 8000 });
       // Same track identity (Track One from the Library album), playing, with its line shown. (The script choices made
       // in the check above are kept in this browser, so the line is matched in the page text, not as one element.)
-      await p3.waitForFunction(() => /Track One/.test(document.body.innerText) && /\bPlaying\b/.test(document.body.innerText) && /ਕਖ ਗਘ/.test(document.body.innerText), null, { timeout: 8000 })
+      await p3.waitForFunction(() => { const x = document.body.innerText.replace(/\s+/g, ' '); return /Track One/.test(x) && /\bPlaying\b/.test(x) && /ਕਖ ਗਘ/.test(x); }, null, { timeout: 8000 })
         .catch(async () => { throw new Error(`not playing Track One with its line: ${(await p3.locator('body').innerText()).replace(/\s+/g, ' ').slice(0, 300)}`); });
       assert(await p3.getByText(/Timing is line by line/).count(), 'the line-timing note is not shown');
       await p3.close();
