@@ -33,7 +33,7 @@ function Practice() {
   const g = GROUPS.find((gg) => gg.id === group) ?? GROUPS[0];
   const list = data.pieces.filter(g.match);
   return (
-    <Screen>
+    <Screen wide>
       <Stack.Screen options={{ title: 'Exercises and tunes' }} />
       <P muted style={{ fontSize: 14 * s }}>Everything here is open, whichever lesson you are on. All exercises and tunes were written for this app.</P>
       <Tabs items={GROUPS.map((gg) => ({ key: gg.id, label: `${gg.title} (${data.pieces.filter(gg.match).length})` }))} value={group} onChange={setGroup} style={{ marginTop: 10 }} />

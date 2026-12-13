@@ -16,11 +16,11 @@ import { S } from './strings';
 export function FamilyGate({ children }: { children: React.ReactNode }) {
   const { on } = useContent();
   if (on('familytree')) return <>{children}</>;
-  return <Screen><StateNote art={EmptySaved} body={S.notOn} /></Screen>;
+  return <Screen wide><StateNote art={EmptySaved} body={S.notOn} /></Screen>;
 }
 
 export function NotFound() {
-  return <Screen><P>{S.notFound}</P></Screen>;
+  return <Screen wide><P>{S.notFound}</P></Screen>;
 }
 
 // A part of a page: set off by a hairline, not boxed.

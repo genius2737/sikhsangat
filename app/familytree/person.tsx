@@ -29,7 +29,7 @@ function Person() {
   const [noteErr, setNoteErr] = useState('');
   const [confirm, setConfirm] = useState(false);
   const [msg, setMsg] = useState<{ text: string; bad?: boolean }>({ text: '' });
-  if (!ready) return <Screen><Stack.Screen options={{ title: '' }} /></Screen>;
+  if (!ready) return <Screen wide><Stack.Screen options={{ title: '' }} /></Screen>;
   if (!tree || !p || !idx || !rels) return <NotFound />;
 
   const name = displayName(p) || S.unknownName;
@@ -84,7 +84,7 @@ function Person() {
   );
 
   return (
-    <Screen>
+    <Screen wide>
       <Stack.Screen options={{ title: name }} />
       <Notice text={msg.text} bad={msg.bad} />
       <View style={{ alignItems: 'center', paddingBottom: 8 }}>

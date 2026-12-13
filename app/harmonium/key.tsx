@@ -20,7 +20,7 @@ function NotationKey() {
   const look = useLook(x);
   const s = x.textScale;
   return (
-    <Screen>
+    <Screen wide>
       <Stack.Screen options={{ title: 'Notation key' }} />
       <P style={{ fontSize: 15 * s, lineHeight: 22 * s }}>This is the simple way sargam is written in Sangat Saathi. On the keys and in the lessons, komal notes are underlined, tivra Ma has a small line above, and a dot above or below a note means the high or low octave.</P>
       <LHeading x={x}>Signs</LHeading>

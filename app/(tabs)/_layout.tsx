@@ -1,10 +1,10 @@
 import React from 'react';
 import type { ColorValue } from 'react-native';
-import { View } from 'react-native';
+import { View, useWindowDimensions } from 'react-native';
 import { Tabs } from 'expo-router';
 import { Icon, IconName } from '@/art/Icon';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { fonts, useTheme, radius, MIN_TOUCH } from '@/ui';
+import { fonts, useTheme, radius, MIN_TOUCH, column } from '@/ui';
 import { useContent } from '@/content';
 import { SearchButton } from '@/search/SearchButton';
 import { useChrome } from '@/chrome/useChrome';
@@ -14,6 +14,10 @@ export default function TabsLayout() {
   const insets = useSafeAreaInsets();
   const { on } = useContent();
   const ct = useChrome();
+  // On a wide screen the navigation draws its header in a box about 960 px wide, but the screens read in the 640 px
+  // `column`; the header's edges move in so the title and the search button line up with the content.
+  const win = useWindowDimensions().width;
+  const inset = Math.max(0, (Math.min(win, 960) - column.maxWidth) / 2);
   // A soft gold wash behind the chosen tab's icon.
   const icon = (name: IconName) => ({ focused }: { focused: boolean; color: ColorValue; size: number }) => (
     <View style={{ width: '100%', height: 32, borderRadius: radius.round, alignItems: 'center', justifyContent: 'center', backgroundColor: focused ? t.sand : 'transparent' }}>
@@ -36,9 +40,10 @@ export default function TabsLayout() {
         headerShadowVisible: false,
         headerTintColor: t.ink,
         headerTitleStyle: { fontFamily: fonts.serif, fontSize: 18 },
+        headerTitleContainerStyle: { marginLeft: inset ? inset + 20 : undefined },
         sceneStyle: { backgroundColor: t.bg },
         // Search (feat_search): renders nothing while it is off.
-        headerRight: ({ tintColor }) => <SearchButton color={tintColor} style={{ marginRight: 8 }} />,
+        headerRight: ({ tintColor }) => <SearchButton color={tintColor} style={{ marginRight: 8 + inset }} />,
       }}
     >
       <Tabs.Screen name="index" options={{ title: ct('Home'), headerShown: false, tabBarIcon: icon('home') }} />
