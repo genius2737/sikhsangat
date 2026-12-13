@@ -45,7 +45,7 @@ export default function Radio() {
     const it = stationItem(row);
     const isCurrent = !!it && current?.key === it.key;
     const active = isCurrent && phase !== 'paused' && phase !== 'error';
-    const state = isCurrent ? (phase === 'error' ? "Couldn't play" : phaseLabel[phase]) : '';
+    const state = isCurrent ? (phase === 'error' ? "Couldn't play · tap to retry" : phaseLabel[phase]) : '';
     const icon = row.embed ? 'radio-outline' : row.target === 'amritvela' ? 'chevron-forward' : 'open-outline';
     return (
     <Pressable
