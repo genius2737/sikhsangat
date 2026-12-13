@@ -10,9 +10,9 @@ export default function More() {
     <Screen style={column}>
       <TileGroup title="Gurbani">
         {on('sggs') ? <ArchTile icon="library" label="Guru Granth Sahib" detail="Read by Ang" href="/sggs" /> : null}
-        {on('sources') ? <ArchTile icon="albums" label="Granths and Banis" detail="Every BaniDB source" href="/granths" /> : null}
-        {on('hukamnama') ? <ArchTile icon="sunny" label="Hukamnama" detail="Today's message" href="/hukamnama" /> : null}
-        {on('daily_hukamnama') && API_URL ? <ArchTile icon="volume-high" label="Today's Hukamnama" detail="Listen from Sri Harmandir Sahib" href="/daily-hukamnama" /> : null}
+        {on('sources') ? <ArchTile icon="albums" label="Granths and Banis" detail="Every Gurbani source in one place" href="/granths" /> : null}
+        {on('hukamnama') ? <ArchTile icon="sunny" label="Hukamnama" detail="Read today's message" href="/hukamnama" /> : null}
+        {on('daily_hukamnama') && API_URL ? <ArchTile icon="volume-high" label="Today's Hukamnama" detail="Listen, from Sri Harmandir Sahib" href="/daily-hukamnama" /> : null}
         {on('pothi') ? <ArchTile icon="book" label="Kirtan Pothi" detail="Find a Shabad, read along" href="/pothi" /> : null}
         {on('vyakhya') ? <ArchTile icon="headset-outline" label="Vyakhya" detail="Katha of each bani and Ang" href="/vyakhya" /> : null}
       </TileGroup>
@@ -46,7 +46,7 @@ export default function More() {
       <TileGroup title="Your app">
         {on('points') ? <ArchTile icon="diya" label="Seva and streak" detail="Your diya, days and sangat" href="/seva" /> : null}
         <ArchTile icon="bookmark" label="Saved" detail="Banis and Angs you saved" href="/favorites" />
-        <ArchTile icon="settings" label="Settings" detail="Reading, appearance, reminders" href="/settings" />
+        <ArchTile icon="settings" label="Settings" detail="Text size, language, reminders" href="/settings" />
         {on('voice') ? <ArchTile icon="ear-outline" label="Voice Tutor" detail="Lessons read aloud in Hindi" href="/voice" /> : null}
         {on('accounts') && API_URL ? <ArchTile icon="cloud-upload" label="Save my progress online" detail="Optional: take your lessons to a new phone" href="/account" /> : null}
         {/* Send feedback (feat_feedback, off by default) needs the server to send to. */}

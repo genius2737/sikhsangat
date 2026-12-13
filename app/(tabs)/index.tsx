@@ -18,6 +18,7 @@ import ContinueListening from '@/listen/ContinueListening';
 import { FeedbackLink } from '@/feedback/FeedbackLink';
 import { SearchButton } from '@/search/SearchButton';
 import { SevaLink } from '@/points/SevaLink';
+import EasyHome from '@/easy/EasyHome';
 
 const greeting = (h: number) => (h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening');
 
@@ -34,7 +35,13 @@ function readAgo(at: number) {
 }
 
 // Home is a morning page: the picture and the day, today's Hukamnama, where you left off, then everything else.
+// Easy mode (feat_easy_mode, off by default) swaps the full page for a short one with big rows.
 export default function Home() {
+  const { on } = useContent();
+  return on('easy_mode') ? <EasyHome /> : <FullHome />;
+}
+
+function FullHome() {
   const t = useTheme();
   const { width } = useWindowDimensions();
   const { content, on } = useContent();
