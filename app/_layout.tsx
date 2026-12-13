@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Platform, View } from 'react-native';
+import { StackBack } from '@/StackBack';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useFonts } from 'expo-font';
@@ -77,6 +78,8 @@ function Shell() {
           animation: stackAnimation(still),
           headerTitleStyle: { fontFamily: fonts.serif, fontSize: 19 },
           headerBackButtonDisplayMode: 'minimal',
+          // A83-001: our own back arrow, 48 x 48 px (the library's is 30 x 30). Only when there is a screen to go back to.
+          headerLeft: ({ canGoBack }) => (canGoBack ? <StackBack /> : null),
           contentStyle: { backgroundColor: t.bg },
           // The search button on the main screens; it renders nothing while feat_search is off. A screen that sets
           // its own headerRight keeps it.
