@@ -116,7 +116,7 @@ export function Reader({ id, load, header, footer, panel, baniId, aids, follow: 
   // Three scripts (feat_three_scripts): which of Roman, Devanagari and the meanings BaniDB returned for this text.
   const hv = useMemo(() => haveScripts(verses), [verses]);
   const gurmukhiOn = !three || s.gurmukhi || !canHideGurmukhi(hv, s.translit, s.hindiTranslit);
-  const fa = useFollowAlong(baniId, lines, audio.tracks.length > 0);
+  const fa = useFollowAlong(baniId, lines, audio.tracks.some((x) => x.timed !== false));
   // The Granths reading-pace Follow along steps aside where Paath audio's Follow along is on, so only one line is lit.
   const along = fa.enabled ? undefined : followProp;
   // Scrolls the reader makes itself (restoring, auto-scroll, following the audio) are not the listener's hand.

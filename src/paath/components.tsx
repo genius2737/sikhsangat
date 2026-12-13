@@ -11,6 +11,7 @@ import { useMyNitnem, usePaathItems, type FollowAlong } from './hooks';
 import { useAppLang } from '@/onboarding/store';
 import { openLink } from '@/links/open';
 import { ScrollRow } from '@/ScrollRow';
+import { useBaniTracks } from '@/library/hooks';
 
 const open = (url: string) => { openLink(url); };
 
@@ -66,6 +67,15 @@ export function ListenRow({ item, lang }: { item: PaathItem; lang: Lang }) {
 }
 
 // Above the text of a bani: Listen to each approved recording, labelled in the app language like the rest of the reader.
+// feat_bani_audio_fix: said plainly when the server has no recording at all for this bani (not while loading, not offline).
+export function NoBaniAudioNote({ baniId }: { baniId: number }) {
+  const t = useTheme();
+  const lang = useAppLang();
+  const { data, load } = useBaniTracks(baniId);
+  if (load !== 'ready' || data.length) return null;
+  return <Text accessibilityRole="text" style={[typo('small', tr('baniNoAudioYet', lang)), { color: t.sub, paddingHorizontal: 16, paddingVertical: 8 }]}>{tr('baniNoAudioYet', lang)}</Text>;
+}
+
 export function ListenPanel({ baniId }: { baniId: number }) {
   const t = useTheme();
   const { enabled, items } = usePaathItems(baniId);
