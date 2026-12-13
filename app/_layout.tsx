@@ -12,6 +12,7 @@ import { appFonts, fonts, useA11yPass, useMotionOff, useTheme } from '@/ui';
 import { setFocusRing, setReducedMotionCss, stackAnimation } from '@/a11y';
 import { removeOldCache } from '@/api/banidb';
 import { ListenProvider } from '@/listen/PlayerProvider';
+import { LinksBridge } from '@/links/Bridge';
 import MiniPlayer from '@/listen/MiniPlayer';
 import { useAutoSave } from '@/accounts/sync';
 import { usePointsSync } from '@/points/store';
@@ -186,6 +187,7 @@ export default function Root() {
         <HideSplash />
         <OnboardingProvider>
           <ListenProvider>
+            <LinksBridge />
             <Shell />
             <PreviewStamp />
           </ListenProvider>

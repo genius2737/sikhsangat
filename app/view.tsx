@@ -11,11 +11,14 @@ import Viewer from '@/links/Viewer';
 import { embedFor, embedHeight } from '@/links/embed';
 import OfficialEmbed from '@/listen/OfficialEmbed';
 import { StoryCard } from '@/news/StoryCard';
+import { useContent } from '@/content';
+import { isSikhnetTrack } from '@/sikhnetplay/logic';
 
 const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) || '';
 
 export default function View_() {
   const t = useTheme();
+  const { on } = useContent();
   const p = useLocalSearchParams<{ url?: string; title?: string; source?: string; snippet?: string; published?: string }>();
   const url = one(p.url);
   // The site's own known name or its address, never a name taken from the link (it could be made up).
@@ -49,7 +52,7 @@ export default function View_() {
         <Text numberOfLines={2} style={[type.small, { color: t.sub, flex: 1 }]}>{sourceLine(url, one(p.source))}</Text>
       </View>
       {embed ? <EmbedView url={url} title={title} /> : (
-        <Viewer url={url} source={source}
+        <Viewer url={url} source={source} external={on('inapp_links')} framed={on('sikhnet_links') && isSikhnetTrack(url)}
           fallback={one(p.published) ? <StoryCard title={title} snippet={one(p.snippet)} paper={one(p.source) || source} published={one(p.published)} note={LINK_TEXT.storyNote(one(p.source) || source)} /> : undefined} />
       )}
     </View>
