@@ -55,6 +55,7 @@
     "test:timing": "node scripts/timing/files.test.cjs && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/library/wordsync.test.mjs",
     "test:karaoke-library": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/library/karaokeLabel.test.mjs",
     "test:wordsync": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/library/wordsync.test.mjs",
+    "test:gutkas": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/gutkas/logic.test.mjs",
     "test:pothi": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/pothi/logic.test.mjs && node backend/pothi.test.js && node backend/pothiseed.test.js",
     "seed:pothi": "node backend/scripts/seed-pothi.js",
     "test:familytree": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/familytree/logic.test.mjs",

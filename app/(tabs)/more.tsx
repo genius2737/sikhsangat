@@ -13,7 +13,7 @@ export default function More() {
         {on('sources') ? <ArchTile icon="albums" label="Granths and Banis" detail="Every BaniDB source" href="/granths" /> : null}
         {on('hukamnama') ? <ArchTile icon="sunny" label="Hukamnama" detail="Today's message" href="/hukamnama" /> : null}
         {on('daily_hukamnama') && API_URL ? <ArchTile icon="volume-high" label="Today's Hukamnama" detail="Listen from Sri Harmandir Sahib" href="/daily-hukamnama" /> : null}
-        {on('pothi') ? <ArchTile icon="book" label="Kirtan Pothi" detail="Find a Shabad, read along" href="/pothi" /> : null}
+        {on('gutkas_pothi') ? <ArchTile icon="reader" label="Gutkas and Pothi Sahib" detail="Nitnem, banis, Amrit Keertan, pothis" href="/gutkas" /> : on('pothi') ? <ArchTile icon="book" label="Kirtan Pothi" detail="Find a Shabad, read along" href="/pothi" /> : null}
         {on('vyakhya') ? <ArchTile icon="headset-outline" label="Vyakhya" detail="Katha of each bani and Ang" href="/vyakhya" /> : null}
       </TileGroup>
       <TileGroup title="Listen and watch">
