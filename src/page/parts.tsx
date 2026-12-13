@@ -19,7 +19,7 @@ export function SearchField({ value, onChangeText, style, ...rest }: Omit<TextIn
         returnKeyType="search"
         autoCorrect={false}
         {...rest}
-        style={[type.body, { flex: 1, minWidth: 0, color: t.ink, paddingVertical: 10 }]}
+        style={[type.body, { flex: 1, minWidth: 0, color: t.ink, paddingVertical: 10, minHeight: MIN_TOUCH }]}
       />
       {value ? (
         <Pressable onPress={() => onChangeText('')} accessibilityRole="button" accessibilityLabel="Clear search" style={{ width: MIN_TOUCH, height: MIN_TOUCH, alignItems: 'center', justifyContent: 'center' }}>

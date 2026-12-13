@@ -71,7 +71,7 @@ export function FirstLetterSearch({ onOpen }: { onOpen: (hit: SearchHit) => void
           autoCorrect={false}
           returnKeyType="search"
           accessibilityLabel="Search by the first letter of each word"
-          style={{ flex: 1, color: t.ink, fontFamily: fonts.gurmukhi, fontSize: 17, minHeight: 46, paddingVertical: 0 }}
+          style={{ flex: 1, color: t.ink, fontFamily: fonts.gurmukhi, fontSize: 17, minHeight: MIN_TOUCH, paddingVertical: 0 }}
         />
         {text ? (
           <Pressable onPress={() => setText('')} accessibilityRole="button" accessibilityLabel="Clear search" style={{ width: MIN_TOUCH, height: MIN_TOUCH, alignItems: 'center', justifyContent: 'center' }}>
