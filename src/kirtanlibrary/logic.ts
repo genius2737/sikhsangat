@@ -3,6 +3,7 @@
 // The raga table and the words in Punjabi, English and Hindi are copies of RAGAS and LABELS in backend/kirtanlibrary.js
 // (the test checks they match). Ang ranges: BaniDB /v2/raags, cross-checked with Shabad OS (see docs/KIRTAN-LIBRARY.md).
 // Nothing here downloads, stores or proxies audio: an entry either opens its source's own page or streams its own link.
+import { cleanName, splitPerformer } from '../raginame/logic.ts';
 
 // The 31 ragas of Sri Guru Granth Sahib in SGGS order.
 export const RAGAS = [
@@ -249,13 +250,21 @@ export function ragaName(id: string, lang: Lang) {
 }
 // "Ang 347–488" in the chosen language.
 export const angRange = (r: { start: number; end: number }, lang: Lang) => `${t(lang).angs} ${r.start}${r.end !== r.start ? `–${r.end}` : ''}`;
-export const ragiName = (e: { ragi: string; ragiGurmukhi?: string }, lang: Lang) => (lang === 'pa' && e.ragiGurmukhi ? e.ragiGurmukhi : e.ragi);
+// clean (feat_clean_names): one display name, title kept, Unknown ragi when blank; the form in the chosen language when
+// there is one, else the one that exists, never translated.
+export const ragiName = (e: { ragi: string; ragiGurmukhi?: string }, lang: Lang, clean = false) => {
+  if (!clean) return lang === 'pa' && e.ragiGurmukhi ? e.ragiGurmukhi : e.ragi;
+  const who = splitPerformer(e.ragi).performer;
+  return lang === 'pa' && e.ragiGurmukhi ? cleanName(e.ragiGurmukhi, 'pa') : cleanName(who, lang);
+};
 
 // The line under an entry's title: ragi, raga with the Ang, and the credit (always shown).
-export function entryDetail(e: KirtanEntry, lang: Lang) {
+export function entryDetail(e: KirtanEntry, lang: Lang, clean = false) {
   const L = t(lang);
   const raga = e.raga ? `${ragaName(e.raga, lang)}${e.ang ? ` · ${L.ang} ${e.ang}` : ''}` : '';
-  return [ragiName(e, lang), raga, e.credit || e.source].filter(Boolean).join(' · ');
+  // Clean names: what was sung (a bani in the artist field) is its own piece, never part of the name.
+  const sung = clean ? splitPerformer(e.ragi).sung : '';
+  return [ragiName(e, lang, clean), sung, raga, e.credit || e.source].filter(Boolean).join(' · ');
 }
 // What a tap does: a direct link the phone may stream (a Library track, or a stream the owner has written permission
 // for) plays in the app's player; everything else opens the source's own page in the browser.
