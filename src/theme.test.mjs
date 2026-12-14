@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { runInNewContext } from 'node:vm';
-import { accentPalette, cleanAccent, contrast, dark, DEFAULT_ACCENT, edge, light, radius, raised, tileArch, type } from './theme.ts';
+import { accentPalette, cleanAccent, contrast, dark, DEFAULT_ACCENT, edge, light, polishDark, polishLight, radius, raised, tileArch, type } from './theme.ts';
 
 for (const [mode, p] of [['light', light], ['dark', dark]]) {
   const text = [['ink', 'bg'], ['ink', 'card'], ['ink', 'reader'], ['ink', 'sunk'], ['ink', 'sand'], ['ink', 'mint'], ['sub', 'bg'], ['sub', 'card'],
@@ -14,6 +14,15 @@ for (const [mode, p] of [['light', light], ['dark', dark]]) {
   assert.ok(contrast(p.artLine, p.bg) >= 3, `${mode}: illustration line`);
 }
 console.log('ok  : text pairs reach 4.5:1 in light and dark');
+
+// Design polish palettes (job 122): the brief's pairs. #566878 is for cream, never navy; navy uses #A9B8C2.
+for (const [mode, p] of [['polish light', polishLight], ['polish dark', polishDark]]) {
+  for (const [fg, bg] of [['ink', 'bg'], ['ink', 'card'], ['sub', 'bg'], ['sub', 'card'], ['sub', 'sunk'], ['onAccent', 'accent'], ['onNavy', 'navy'], ['onNavySub', 'navy'], ['accent', 'navy'], ['icon', 'bg'], ['icon', 'card'], ['danger', 'bg'], ['onPrimary', 'primary']]) {
+    assert.ok(contrast(p[fg], p[bg]) >= 4.5, `${mode}: ${fg} on ${bg} is ${contrast(p[fg], p[bg]).toFixed(2)}`);
+  }
+}
+assert.equal(polishLight.sub, '#566878'); assert.equal(polishDark.sub, '#A9B8C2'); assert.equal(polishLight.onNavySub, '#A9B8C2');
+console.log('ok  : polish palettes reach 4.5:1');
 
 // Shape (job 70): the radius scale, the depth edge, and the arch growing with the tile.
 assert.deepEqual(radius, { tile: 40, tileBase: 14, card: 16, control: 14, field: 12, chip: 12, sheet: 24, mark: 8, round: 999 });

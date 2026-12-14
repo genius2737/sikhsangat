@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Pressable, Text, View } from 'react-native';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { Button, column, fonts, GText, GURMUKHI_LINE, hasGurmukhi, MIN_TOUCH, P, Pill, radius, Screen, SectionTitle, type, typo, useTheme } from '@/ui';
+import { Button, column, usePolish, fonts, GText, GURMUKHI_LINE, hasGurmukhi, MIN_TOUCH, P, Pill, radius, Screen, SectionTitle, type, typo, useTheme } from '@/ui';
 import { StateNote } from '@/page/parts';
 import { Icon } from '@/art/Icon';
 import { EmptyOffline } from '@/art/objects';
@@ -12,13 +12,16 @@ import { useListen } from '@/listen/PlayerProvider';
 import { kirtanAt, parseKirtanLines } from '@/library/kirtansync';
 import { DEFAULT_WPM, MAX_WPM, MIN_WPM, WPM_STEP, clampWpm, lineAt, paceSchedule, totalMs } from '@/paath/logic';
 import {
-  LANGS, LANG_NAMES, aidsFor, cleanPrefs, dayLabel, followLines, indiaDate, isDate, karaokeMode, lineIndex, timingsId, tr,
+  LANGS, LANG_NAMES, aidsFor, cleanPrefs, dayLabel, followLines, indiaDate, isDate, karaokeMode, lineIndex, previousDate, timingsId, tr,
   type ArchiveItem, type HukamDay, type Lang,
 } from '@/dailyhukamnama/logic';
 import { useAppLang } from '@/onboarding/store';
 import { NoServer, NotYet, loadArchive, loadDay } from '@/dailyhukamnama/api';
 import { openLink } from '@/links/open';
 import { joinClosingMarks } from '@/reader/closing';
+import { HukamLoading, HukamNotYet } from '@/dailyhukamnama/States';
+import { useApp } from '@/store';
+import { setHukamReminder } from '@/notifications';
 
 // Today's Hukamnama (feat_daily_hukamnama, off by default): the Hukamnama of Sachkhand Sri Harmandir Sahib for a date,
 // with its Ang, Play (the Hukamnama Audio) and Katha (the Katha Audio), both streamed from SGPC's own links with SGPC
@@ -68,6 +71,9 @@ export default function DailyHukamnama() {
   const t = useTheme();
   const { on } = useContent();
   const enabled = on('daily_hukamnama');
+  const polish = usePolish();
+  const { state: appState } = useApp();
+  const [reminded, setReminded] = useState(false);
   const { date: param } = useLocalSearchParams<{ date?: string }>();
   const want = typeof param === 'string' && isDate(param) ? param : 'today';
   const { lang, setLang } = usePrefs();
@@ -133,9 +139,18 @@ export default function DailyHukamnama() {
   return (
     <Screen style={column}>
       <Stack.Screen options={{ title }} />
-      {loading && !day ? <StateNote kind="loading" body="Loading…" /> : null}
+      {loading && !day ? (polish ? <HukamLoading lang={lang} /> : <StateNote kind="loading" body="Loading…" />) : null}
 
-      {problem && !day ? (
+      {problem === 'notyet' && !day && polish ? (
+        <HukamNotYet
+          lang={lang}
+          reminded={reminded}
+          onYesterday={() => router.setParams({ date: previousDate(indiaDate()) })}
+          onRemind={() => { const r = appState.settings; setHukamReminder(true, r.reminderHour, r.reminderMinute).then((ok) => setReminded(ok)).catch(() => {}); }}
+        />
+      ) : null}
+
+      {problem && !day && !(polish && problem === 'notyet') ? (
         <StateNote kind="error" art={EmptyOffline} body={tr(problemText, lang)} action={problem === 'noserver' ? tr('openBanidb', lang) : tr('retry', lang)} onAction={problem === 'noserver' ? () => router.push('/hukamnama') : load} />
       ) : null}
 

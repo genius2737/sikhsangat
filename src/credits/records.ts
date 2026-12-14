@@ -36,3 +36,42 @@ export const GURU_IMAGES: GuruImage[] = [];
 
 export const allRecords = (): ImageRecord[] => [...PHOTOS, ...GURU_IMAGES];
 export const guruImageFor = (guruId: string) => GURU_IMAGES.find((g) => g.guruId === guruId);
+
+// ---------- Credits page rows (job 122, feat_credits_page) ----------
+// Everything the Credits page lists comes from here, so adding a row to a list adds a line on the page. A row with an
+// empty field is never shown (cleanRows): no dummy lines.
+
+export type SourceRow = { id: string; title: string; by: string; licence: string; link: string; checked?: string; note?: string };
+
+// The drawing of the Khanda in Home and Guru pages (src/art/Symbols.tsx).
+export const KHANDA_CREDIT = 'Khanda, public domain (CC0), freesvg.org/sikh-emblem, originally published to Wikimedia by Fred the Oyster, 2014.';
+
+// Gurbani text. BaniDB asks for a credit; the owner has not yet confirmed BaniDB's terms for their logo, so only the
+// credit line is shown and the logo waits.
+export const BANIDB_CREDIT = 'Gurbani text and translations courtesy of BaniDB (banidb.com), shown as given.';
+export const BANIDB_LOGO_WAITING = true;
+
+// Fonts bundled in assets/fonts, each under the SIL Open Font Licence 1.1. Fraunces, DM Sans and Noto Sans Gurmukhi
+// are named in the design brief but are not in the app yet; they are added here when their files are.
+export const FONTS: SourceRow[] = [
+  { id: 'tiro-gurmukhi', title: 'Tiro Gurmukhi', by: 'Tiro Typeworks, Indigo Project', licence: 'SIL Open Font Licence 1.1', link: 'https://github.com/TiroTypeworks/Indigo', note: 'Headings and Gurbani text.' },
+  { id: 'tiro-devanagari-hindi', title: 'Tiro Devanagari Hindi', by: 'Tiro Typeworks, Indigo Project', licence: 'SIL Open Font Licence 1.1', link: 'https://github.com/TiroTypeworks/Indigo', note: 'Hindi text.' },
+  { id: 'mukta-mahee', title: 'Mukta Mahee', by: 'Ek Type', licence: 'SIL Open Font Licence 1.1', link: 'https://fonts.google.com/specimen/Mukta+Mahee', note: 'Buttons, labels and Punjabi and English body text.' },
+  { id: 'mukta', title: 'Mukta', by: 'Ek Type', licence: 'SIL Open Font Licence 1.1', link: 'https://fonts.google.com/specimen/Mukta', note: 'Hindi body text.' },
+];
+
+// Audio the app plays. Listed only when the owner holds a written Yes (writtenYes); a source without one is not shown.
+export type AudioSource = SourceRow & { writtenYes: boolean };
+export const AUDIO_SOURCES: AudioSource[] = [
+  { id: 'sikhlive', title: 'SikhLive.com', by: 'SikhLive.com and the artists named under each track', licence: 'Streamed with permission from SikhLive.com; never copied into the app', link: 'https://www.sikhlive.com', writtenYes: true },
+  { id: 'sgpc-hukamnama', title: 'SGPC, Sri Harmandir Sahib (Hukamnama audio)', by: 'SGPC', licence: 'Linked from SGPC; no written Yes on file', link: 'https://hs.sgpc.net/index.php', writtenYes: false },
+];
+
+// Keeps only rows that have every field filled; spaces count as empty.
+export function cleanRows<T extends SourceRow>(rows: T[]): T[] {
+  const full = (v: unknown) => typeof v === 'string' && v.trim().length > 0;
+  return rows.filter((r) => full(r.id) && full(r.title) && full(r.by) && full(r.licence) && full(r.link));
+}
+export const audioShown = () => cleanRows(AUDIO_SOURCES.filter((a) => a.writtenYes));
+export const fontsShown = () => cleanRows(FONTS);
+export const photosShown = (): ImageRecord[] => allRecords().filter((r) => [r.title, r.author, r.licence, r.source, r.checked].every((v) => typeof v === 'string' && v.trim()));

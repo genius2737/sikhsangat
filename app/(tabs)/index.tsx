@@ -95,7 +95,7 @@ export default function Home() {
             greeting={greeting(today.getHours())}
             date={today.toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' })}
             hukamnama={on('hukamnama') ? { onPress: openHukamnama } : undefined}
-            resume={showContinue ? { label: lastBani || oldBani ? 'Continue reading' : 'Start reading', title: bani.title, onPress: openBani } : undefined}
+            resume={showContinue ? { label: lastBani || oldBani ? 'Continue reading' : 'Start reading', title: bani.title, onPress: openBani, progress: pct } : undefined}
           />
           <QuickTiles tiles={[
             ...(on('nitnem') ? [{ icon: 'book' as const, label: 'Nitnem', href: '/nitnem' }] : []),

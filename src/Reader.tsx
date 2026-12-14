@@ -14,7 +14,6 @@ import { shareCard } from './sharecard/share';
 import { confirmAction, tell } from './ask';
 import { FONT_STEP, MAX_FONT, MIN_FONT, clampFont } from './settings';
 import { GURMUKHI_LINE, Pill, fonts, type, typo, useA11yPass, useMotionOff, usePolish, useTheme, radius, column } from './ui';
-import { light, PAPER } from './theme';
 import { StateNote } from './page/parts';
 import { decorative, gurmukhiLang, scrollAnimated, verseRowRole } from './a11y';
 import type { Verse } from './api/banidb';
@@ -28,6 +27,7 @@ import { FollowBar } from './paath/components';
 import { tr, type Lang } from './paath/logic';
 import { useAppLang } from './onboarding/store';
 import { joinClosingMarks, spaceBefore } from './reader/closing';
+import { SectionsPane } from './reader/SectionsPane';
 import { pressedState } from '@/a11y';
 import { ScrollRow } from '@/ScrollRow';
 
@@ -317,7 +317,7 @@ export function Reader({ id, load, header, footer, panel, baniId, aids, follow: 
   const followLabel = fa.running ? tr('pause', fa.lang) : fa.started ? tr('resume', fa.lang) : tr('follow', fa.lang);
 
   return (
-    <View style={{ flex: 1, backgroundColor: polish && t.bg === light.bg ? PAPER : t.reader }}>
+    <View style={{ flex: 1, backgroundColor: t.reader }}>
       {err ? (
         <StateNote kind="error" art={EmptyOffline} body={err} action={L.retry} onAction={() => setAttempt((n) => n + 1)} style={COLUMN} />
       ) : null}
@@ -335,7 +335,15 @@ export function Reader({ id, load, header, footer, panel, baniId, aids, follow: 
         contentContainerStyle={[COLUMN, { paddingHorizontal: 24, paddingTop: 20, paddingBottom: 56 }]}
       >
         {verses && header ? header : null}
-        {verses?.length && sections?.length ? (
+        {verses?.length && sections?.length && polish ? (
+          <SectionsPane
+            title={L.sections}
+            sections={sections.filter((x) => x.index < verses.length)}
+            current={() => positionAt(boxes.current, y.current).verse}
+            onPick={(x) => { userAt.current = 0; aimAt({ verse: x.index, ratio: 0 }); if (along && hl >= 0) setHl(x.index); }}
+          />
+        ) : null}
+        {verses?.length && sections?.length && !polish ? (
           <View style={{ marginBottom: 24 }}>
             <Text style={[typo('label', L.sections), { color: t.sub, marginBottom: 8 }]}>{L.sections}</Text>
             <ScrollRow compact contentContainerStyle={{ gap: 8 }}>

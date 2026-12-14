@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import {
-  LANGS, TEXT, aidsFor, cleanArchive, cleanDay, cleanPrefs, dayLabel, followLines, indiaDate, isHeading, isSgpcAudio, karaokeMode, lineIndex, timingsId,
+  LANGS, TEXT, aidsFor, cleanArchive, cleanDay, cleanPrefs, dayLabel, followLines, indiaDate, previousDate, isHeading, isSgpcAudio, karaokeMode, lineIndex, timingsId,
 } from './logic.ts';
 import { kirtanAt, parseKirtanLines } from '../library/kirtansync.ts';
 
@@ -121,3 +121,8 @@ for (const [name, fn] of tests) {
 }
 if (failed) { console.error(`\n${failed} of ${tests.length} daily hukamnama app tests failed`); process.exit(1); }
 console.log(`\nall ${tests.length} daily hukamnama app tests passed`);
+
+assert.equal(previousDate('2026-03-01'), '2026-02-28');
+assert.equal(previousDate('2027-01-01'), '2026-12-31');
+for (const k of ['bringing', 'yesterday', 'remind', 'remindOn']) for (const l of LANGS) assert.ok(TEXT[k][l].length > 0, k + ' ' + l);
+console.log('ok  : previous date and the not-yet wording');
