@@ -38,6 +38,6 @@ test('clock', () => { assert.equal(clock(725), '12:05'); assert.equal(clock(3725
 test('wired in: Home and Listen show the card, the player saves, Settings clears', () => {
   assert.match(read('./ContinueListening.tsx'), /on\('resume_listening'\)/);
   assert.match(read('./PlayerProvider.tsx'), /shouldWrite/);
-  assert.match(read("../../app/settings.tsx"), /forgetResume/);
+  assert.match(read("../../app/settings.tsx"), /clearResume\(\)/);
   assert.match(read('../../app/(tabs)/listen.tsx'), /<ContinueListening/);
 });

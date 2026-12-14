@@ -4,4 +4,7 @@ import { RESUME_KEY, parseResume, type Resume } from './resume';
 
 export const loadResume = (): Promise<Resume | null> => AsyncStorage.getItem(RESUME_KEY).then(parseResume, () => null);
 export const saveResume = (r: Resume) => AsyncStorage.setItem(RESUME_KEY, JSON.stringify(r)).catch(() => {});
-export const clearResume = () => AsyncStorage.removeItem(RESUME_KEY);
+// The player also drops its in-memory copy when the entry is cleared.
+let cleared = () => {};
+export const onResumeCleared = (fn: () => void) => { cleared = fn; };
+export const clearResume = () => { cleared(); return AsyncStorage.removeItem(RESUME_KEY); };

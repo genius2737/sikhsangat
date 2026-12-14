@@ -5,7 +5,7 @@ import React, { createContext, useCallback, useContext, useEffect, useMemo, useR
 import { AppState, Platform } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { makeResume, resumeAt, shouldWrite, type Resume } from './resume';
-import { clearResume, loadResume, saveResume } from './resumeStore';
+import { loadResume, onResumeCleared, saveResume } from './resumeStore';
 import { requestNotificationPermissionsAsync, setAudioModeAsync, useAudioPlayer, type AudioStatus } from 'expo-audio';
 import {
   EMPTY_SAVED, LOAD_TIMEOUT_MS, STALL_MS, STATION_RETRY_MS, autoRetry, isRecording, parseSaved, phaseOf, subtitle,
@@ -39,7 +39,6 @@ type Listen = {
   sleptAt: number | null; // set when the sleep timer paused playback
   saved: Saved;
   resume: Resume | null; // feat_resume_listening: where the last recording stopped (this phone only)
-  forgetResume: () => Promise<void>; // Settings > Reset reading progress
   playResume: (it: ListenItem) => void; // play it from the saved position (from the start when none)
   play: (it: ListenItem) => void;
   toggle: () => void;
@@ -401,7 +400,7 @@ export function ListenProvider({ children }: { children: React.ReactNode }) {
     start(it);
   }, [player, start, error, status?.isLoaded]);
 
-  const forgetResume = useCallback(() => { resumeRef.current = null; pendingFrom.current = 0; setResume(null); return clearResume(); }, []);
+  useEffect(() => onResumeCleared(() => { resumeRef.current = null; pendingFrom.current = 0; setResume(null); }), []);
   const playResume = useCallback((it: ListenItem) => {
     const from = resumeOn && isRecording(it.kind) ? resumeAt(resumeRef.current, it.key) : 0;
     const cur = itemRef.current;
@@ -698,13 +697,13 @@ export function ListenProvider({ children }: { children: React.ReactNode }) {
     item, phase, error, stalled, retrying,
     currentTime: status?.currentTime ?? 0,
     duration: status?.duration ?? 0,
-    sleepEndsAt, sleepMinutes, sleptAt, saved, resume, playResume, forgetResume,
+    sleepEndsAt, sleepMinutes, sleptAt, saved, resume, playResume,
     play, toggle, pause, stop, retry, seekBy, setSleep, setTab,
     seekTo, hasNext, hasPrev, queue, collection, endMode, repeatAll, setEndMode, note, playList, playAt, next, prev,
     volume, setVolume, playFrom,
     appVolume: vol.level, muted: vol.muted, setAppVolume, setMuted, volumeSupport, evenVolume: vol.even, setEvenVolume, trackGain, loudness,
     boost: vol.boost, setBoost, boostAvailable: canBoost, boostState,
-  }), [vol, setAppVolume, setMuted, volumeSupport, setEvenVolume, trackGain, setBoost, canBoost, boostState, loudness.state, measured, item, phase, error, stalled, status?.currentTime, status?.duration, sleepEndsAt, sleepMinutes, sleptAt, saved, resume, playResume, forgetResume, play, toggle, pause, stop, retry, seekBy, setSleep, setTab, seekTo, hasNext, hasPrev, queue, collection, endMode, repeatAll, setEndMode, note, playList, playAt, next, prev, volume, setVolume, playFrom, retrying]);
+  }), [vol, setAppVolume, setMuted, volumeSupport, setEvenVolume, trackGain, setBoost, canBoost, boostState, loudness.state, measured, item, phase, error, stalled, status?.currentTime, status?.duration, sleepEndsAt, sleepMinutes, sleptAt, saved, resume, playResume, play, toggle, pause, stop, retry, seekBy, setSleep, setTab, seekTo, hasNext, hasPrev, queue, collection, endMode, repeatAll, setEndMode, note, playList, playAt, next, prev, volume, setVolume, playFrom, retrying]);
 
   return <C.Provider value={value}>{children}</C.Provider>;
 }
