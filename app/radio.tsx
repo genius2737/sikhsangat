@@ -125,9 +125,9 @@ export default function Radio() {
               accessibilityRole="radio"
               accessibilityLabel={k.label}
               accessibilityState={{ selected: kind === k.id }}
-              style={{ minHeight: 44, minWidth: 44, paddingHorizontal: 16, alignItems: 'center', justifyContent: 'center', borderRadius: 22, borderWidth: 1, borderColor: kind === k.id ? t.icon : t.line, backgroundColor: kind === k.id ? t.bg : 'transparent' }}
+              style={{ minHeight: 44, minWidth: 44, paddingHorizontal: 16, alignItems: 'center', justifyContent: 'center', borderRadius: 22, borderWidth: 1, borderColor: kind === k.id ? t.primary : t.line, backgroundColor: kind === k.id ? t.primary : 'transparent' }}
             >
-              <Text style={[type.label, { color: kind === k.id ? t.icon : t.ink }]}>{k.label}</Text>
+              <Text style={[type.label, { color: kind === k.id ? t.onPrimary : t.ink }]}>{k.label}</Text>
             </Pressable>
           ))}
         </View>
