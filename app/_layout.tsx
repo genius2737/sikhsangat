@@ -6,6 +6,7 @@ import { useFonts } from 'expo-font';
 import * as SplashScreen from 'expo-splash-screen';
 import * as ScreenOrientation from 'expo-screen-orientation';
 import { PreviewStamp } from '@/PreviewStamp';
+import { syncAlarmOnStart } from '@/alarm/schedule';
 import { AppProvider, useApp } from '@/store';
 import { ContentProvider, useContent } from '@/content';
 import { appFonts, fonts, useA11yPass, useMotionOff, useTheme } from '@/ui';
@@ -22,7 +23,6 @@ import { LEARN_TITLE } from '@/learn/section';
 import { KeyboardArea } from '@/keyboard/Keyboard';
 // Also registers the foreground handler, so reminders show while the app is open.
 import { listenForNotificationTaps, syncRemindersOnStart } from '@/notifications';
-import { syncAlarmOnStart } from '@/alarm/schedule';
 import { installCsp } from '@/links/csp';
 import { pageFrame } from '@/layout';
 import { RasterHost } from '@/sharecard/raster';

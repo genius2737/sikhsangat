@@ -263,8 +263,8 @@ export default function Settings() {
           </ListGroup>
         </>
       ) : null}
-      <ReminderSettings />
       {on('kirtan_alarm') ? <AlarmSettings /> : null}
+      <ReminderSettings />
       <SectionTitle title="Simran goal" />
       <Row style={{ marginBottom: 8 }}>{GOALS.map((n) => (<Pill key={n} label={String(n)} active={s.simranGoal === n} onPress={() => setSetting('simranGoal', n)} />))}</Row>
       {!GOALS.includes(s.simranGoal) ? <P muted>Custom goal: {s.simranGoal} (change it on the Simran tab)</P> : null}
