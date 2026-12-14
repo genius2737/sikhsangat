@@ -624,7 +624,7 @@ function BarButton({ icon, label, name, active, expanded, onPress, onLongPress }
       accessibilityRole="button"
       accessibilityLabel={name ?? (a11y ? label : undefined)}
       accessibilityState={{ selected: active, expanded }} aria-expanded={expanded} {...(expanded === undefined ? pressedState(active) : {})}
-      style={({ pressed }) => ({ flex: 1, ...(appText > 1 ? { flexBasis: 56 * appText } : null), minHeight: 52, borderRadius: radius.chip, alignItems: 'center', justifyContent: 'center', gap: 2, paddingHorizontal: 4, backgroundColor: active ? t.sand : 'transparent', opacity: pressed ? 0.6 : 1 })}
+      style={({ pressed }) => ({ flex: 1, ...(appText > 1 ? { flexBasis: 80 * appText } : null), minHeight: 52, borderRadius: radius.chip, alignItems: 'center', justifyContent: 'center', gap: 2, paddingHorizontal: 4, backgroundColor: active ? t.sand : 'transparent', opacity: pressed ? 0.6 : 1 })}
     >
       <View {...decorative(a11y)}><Icon name={icon} size={20} color={active ? t.ink : t.icon} /></View>
       <Text style={[typo('small', label), { color: t.ink, textAlign: 'center' }]} numberOfLines={2}>{label}</Text>

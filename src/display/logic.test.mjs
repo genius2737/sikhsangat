@@ -68,7 +68,8 @@ test('app Text is swapped for the scaled one in app/ and src/ only', () => {
   const out = run('src/x.js');
   assert.match(out, /import \{ View \} from 'react-native'/);
   assert.match(out, /import \{ Text, TextInput as Box \} from "@\/display\/Text"/);
-  for (const f of ['node_modules/a/src/x.js', 'src/display/Text.js', 'src/affirmations/BackgroundLayer.js', 'scripts/x.js']) assert.doesNotMatch(run(f), /display\/Text/, f);
+  assert.match(run('src/display/DisplaySection.js'), /@\/display\/Text/);
+  for (const f of ['node_modules/a/src/x.js','src/display/Text.js', 'src/affirmations/BackgroundLayer.js', 'scripts/x.js']) assert.doesNotMatch(run(f), /display\/Text/, f);
 });
 test('the switch is off by default and listed for the owner', () => {
   assert.match(read('../content.tsx'), /feat_display_settings: 'off'/);
