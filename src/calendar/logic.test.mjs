@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { addMonths, CATEGORIES, countdown, daysUntil, FILTERS, filterEvents, nextEvents, nextUp, publicNote, eventsInMonth, monthGrid, nextOccurrence, nextReminder, parseDate, reminderId, toEvents, upcoming } from './logic.ts';
+import { nanakshahi, nanakshahiSpan } from './nanakshahi.ts';
 
 const seed = JSON.parse(readFileSync(new URL('../data/seed/events.json', import.meta.url), 'utf8'));
 let n = 0;
@@ -105,5 +106,17 @@ test('the full seed: a year of days for 2026 and 2027, unchecked, each kind pres
   assert.equal(nextEvents(list, new Date(2026, 10, 20)).length, 10);
   assert.equal(nextEvents(list, new Date(2026, 10, 20))[0].date.getDate(), 20, 'Bhagat Namdev Ji on 20 Nov 2026');
 });
+
+// Nanakshahi date (feat_calendar_nanakshahi), 2003 calendar.
+const ns = (y, m, d) => { const r = nanakshahi(new Date(y, m - 1, d)); return `${r.day} ${r.name} ${r.year}`; };
+assert.equal(ns(2026, 12, 14), '1 Poh 558');
+assert.equal(ns(2026, 12, 13), '30 Maghar 558');
+assert.equal(ns(2026, 4, 14), '1 Vaisakh 558');
+assert.equal(ns(2027, 1, 1), '19 Poh 558', 'early January is still the old year');
+assert.equal(ns(2027, 3, 13), '30 Phagun 558');
+assert.equal(ns(2027, 3, 14), '1 Chet 559');
+assert.equal(ns(2028, 3, 13), '31 Phagun 559', 'Phagun takes the leap day');
+assert.equal(nanakshahiSpan(2026, 12).latin, 'Maghar - Poh 558');
+assert.equal(nanakshahiSpan(2027, 3).latin, 'Phagun 558 - Chet 559');
 
 console.log(`${n} calendar tests passed`);
