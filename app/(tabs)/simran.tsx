@@ -10,6 +10,7 @@ import { SimranSky } from '@/art/SimranSky';
 import { GOALS, NOTE_MAX, clampGoal, cleanNote, history, streak } from '@/simran/logic';
 import { useKeepAwakeWhileFocused, useReducedMotion, useToday } from '@/simran/hooks';
 import { WeekBars } from '@/simran/WeekBars';
+import { Timer } from '@/simran/Timer';
 import { FeedbackLink } from '@/feedback/FeedbackLink';
 import { useContent } from '@/content';
 import { simranCounted, simranReset } from '@/points/store';
@@ -23,7 +24,8 @@ export default function Simran() {
   const { state, addSimran, resetSimranToday, setSetting } = useApp();
   const today = useToday();
   // Seva and streak (feat_points): each full mala counts there, and its gentle streak takes the place of the goal one.
-  const points = useContent().on('points');
+  const { on } = useContent();
+  const points = on('points');
   const reducedMotion = useReducedMotion();
   const count = state.simran[today] || 0;
   const goal = state.settings.simranGoal;
@@ -112,6 +114,8 @@ export default function Simran() {
           </Row>
         </View>
       ) : null}
+
+      {on('simran_timer') ? <Timer today={today} /> : null}
 
       <View style={{ alignSelf: 'stretch' }}>
         <Divider style={{ marginTop: 24, marginBottom: 0 }} />
