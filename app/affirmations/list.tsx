@@ -161,8 +161,8 @@ export default function AffirmationList() {
                 <RoundButton icon="close" label={S.cancel} onPress={() => { setEditing(null); setProblem(''); }} />
               </View>
             ) : (
-              <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-                <View style={{ flex: 1, paddingRight: 6 }}>
+              <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center' }}>
+                <View style={{ flexGrow: 1, flexShrink: 1, flexBasis: 200, paddingRight: 6 }}>
                   <Text style={[type.body, { color: t.ink, opacity: l.off ? 0.5 : 1, textDecorationLine: l.off ? 'line-through' : 'none' }]}>{l.text}</Text>
                   {edit && seen[l.id] ? <Text style={[type.small, { color: t.sub }]}>{`${L(EDIT.seen)} ${seen[l.id]} ${L(EDIT.times)}`}</Text> : null}
                   {theme && st.prefs.showPunjabi && l.pa ? <Text style={{ fontFamily: fonts.gurmukhi, fontSize: 15, lineHeight: GURMUKHI_LINE(15), color: t.sub }}>{l.pa}</Text> : null}
@@ -173,6 +173,8 @@ export default function AffirmationList() {
                     </View>
                   ) : null}
                 </View>
+                {/* The buttons move under the line when the two do not fit side by side (phones). */}
+                <View style={{ flexDirection: 'row', marginLeft: 'auto' }}>
                 {CAN_RECORD ? <RoundButton icon="mic-outline" label={`${S.record}: ${l.text}`} onPress={() => setRecordLine({ id: l.id, text: l.text })} /> : null}
                 {list ? (
                   <>
@@ -183,6 +185,7 @@ export default function AffirmationList() {
                     <RoundButton icon="trash-outline" label={`${S.remove}: ${l.text}`} onPress={() => update((s) => removeItem(s, list.id, l.id))} />
                   </>
                 ) : null}
+                </View>
               </View>
             )}
           </View>
