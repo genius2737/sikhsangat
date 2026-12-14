@@ -1,4 +1,6 @@
 import React, { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { isFastFail } from '@/api/retry';
+import { loadMessage } from '@/offline/logic';
 import { Alert, AppState, BackHandler, Platform, Pressable, ScrollView, Text, View, type LayoutChangeEvent } from 'react-native';
 import * as Clipboard from 'expo-clipboard';
 import { Icon, type IconName } from './art/Icon';
@@ -144,7 +146,7 @@ export function Reader({ id, load, header, footer, panel, baniId, aids, follow: 
     setVerses(null); setErr('');
     boxes.current = []; restored.current = false; finished.current = false; target.current = null;
     setHl(-1); setFollowing(false);
-    load().then((v) => alive && setVerses(v)).catch((e) => alive && setErr(errorOf ? errorOf(e) : 'Could not load. Check your connection and try again.'));
+    load().then((v) => alive && setVerses(v)).catch((e) => alive && setErr(errorOf ? errorOf(e) : loadMessage(e, isFastFail() && typeof navigator !== 'undefined' && navigator.onLine === false)));
     return () => { alive = false; };
   }, [id, attempt]);
 
