@@ -1,0 +1,247 @@
+// Words for the background voice and "Run all day" (feat_bg_voice), in English, Punjabi and Hindi.
+// No claim about the mind, health or "subliminal" effect anywhere (a test checks). The voice is a normal, audible voice.
+// The Punjabi and Hindi lines are our own first version: NEEDS CHECK by a native speaker (see notes/120-background-voice-track.md).
+import { t3, type L3 } from './everywhereText.ts';
+export { t3 };
+export type { L3 };
+
+export const V = {
+  title: { en: 'Background voice', pa: 'ਪਿਛੋਕੜ ਦੀ ਆਵਾਜ਼', hi: 'पृष्ठभूमि की आवाज़' },
+  off: { en: 'Background voice is switched off.', pa: 'ਪਿਛੋਕੜ ਦੀ ਆਵਾਜ਼ ਬੰਦ ਹੈ।', hi: 'पृष्ठभूमि की आवाज़ बंद है।' },
+  intro: {
+    en: 'A calm voice reads your own lines quietly while background affirmations run. It is an ordinary voice at a low, audible volume. Nothing is hidden, and nothing starts until you press Start.',
+    pa: 'ਜਦੋਂ ਪਿਛੋਕੜ ਦੇ ਸ਼ਬਦ ਚੱਲਦੇ ਹਨ, ਇੱਕ ਸ਼ਾਂਤ ਆਵਾਜ਼ ਤੁਹਾਡੀਆਂ ਆਪਣੀਆਂ ਸਤਰਾਂ ਹੌਲੀ ਪੜ੍ਹਦੀ ਹੈ। ਇਹ ਆਮ ਆਵਾਜ਼ ਹੈ, ਘੱਟ ਪਰ ਸੁਣਨਯੋਗ। ਕੁਝ ਲੁਕਿਆ ਨਹੀਂ, ਅਤੇ ਸ਼ੁਰੂ ਦਬਾਉਣ ਤੱਕ ਕੁਝ ਨਹੀਂ ਚੱਲਦਾ।',
+    hi: 'जब पृष्ठभूमि के शब्द चलते हैं, एक शांत आवाज़ आपकी अपनी पंक्तियाँ धीरे पढ़ती है। यह सामान्य आवाज़ है, धीमी पर सुनाई देने वाली। कुछ छिपा नहीं है, और शुरू दबाने तक कुछ नहीं चलता।',
+  },
+  sections: {
+    start: { en: 'Start', pa: 'ਸ਼ੁਰੂ', hi: 'शुरू' },
+    lines: { en: 'Affirmations', pa: 'ਸ਼ਬਦ', hi: 'शब्द' },
+    position: { en: 'Position', pa: 'ਥਾਂ', hi: 'स्थान' },
+    look: { en: 'Font and colour', pa: 'ਅੱਖਰ ਅਤੇ ਰੰਗ', hi: 'अक्षर और रंग' },
+    interval: { en: 'Interval', pa: 'ਵਕਫ਼ਾ', hi: 'अंतराल' },
+    voice: { en: 'Voice', pa: 'ਆਵਾਜ਼', hi: 'आवाज़' },
+    mixer: { en: 'Mixer', pa: 'ਮਿਕਸਰ', hi: 'मिक्सर' },
+    help: { en: 'Help', pa: 'ਮਦਦ', hi: 'मदद' },
+    allday: { en: 'Run all day', pa: 'ਸਾਰਾ ਦਿਨ ਚਲਾਓ', hi: 'पूरे दिन चलाएँ' },
+  },
+  menu: { en: 'Sections', pa: 'ਭਾਗ', hi: 'खंड' },
+  back: { en: 'Back to sections', pa: 'ਭਾਗਾਂ ਤੇ ਵਾਪਸ', hi: 'खंडों पर वापस' },
+  // Start
+  start: { en: 'Start', pa: 'ਸ਼ੁਰੂ ਕਰੋ', hi: 'शुरू करें' },
+  stop: { en: 'Stop', pa: 'ਬੰਦ ਕਰੋ', hi: 'रोकें' },
+  minimise: { en: 'Minimise when started', pa: 'ਸ਼ੁਰੂ ਹੋਣ ਤੇ ਛੋਟਾ ਕਰੋ', hi: 'शुरू होने पर छोटा करें' },
+  cantStart: {
+    noLines: { en: 'Choose at least one line first.', pa: 'ਪਹਿਲਾਂ ਘੱਟੋ-ਘੱਟ ਇੱਕ ਸਤਰ ਚੁਣੋ।', hi: 'पहले कम से कम एक पंक्ति चुनें।' },
+    feature: { en: 'Background affirmations are switched off.', pa: 'ਪਿਛੋਕੜ ਦੇ ਸ਼ਬਦ ਬੰਦ ਹਨ।', hi: 'पृष्ठभूमि के शब्द बंद हैं।' },
+  },
+  // the status card, in pieces so every language reads naturally
+  active: { en: 'Active', pa: 'ਚਾਲੂ', hi: 'चालू' },
+  statusLines: { en: 'lines', pa: 'ਸਤਰਾਂ', hi: 'पंक्तियाँ' },
+  statusEvery: { en: 'every', pa: 'ਹਰ', hi: 'हर' },
+  statusSeconds: { en: 'seconds', pa: 'ਸਕਿੰਟ', hi: 'सेकंड' },
+  voiceOnWord: { en: 'voice on', pa: 'ਆਵਾਜ਼ ਚਾਲੂ', hi: 'आवाज़ चालू' },
+  voiceOffWord: { en: 'voice off', pa: 'ਆਵਾਜ਼ ਬੰਦ', hi: 'आवाज़ बंद' },
+  // Affirmations
+  selected: { en: 'Selected', pa: 'ਚੁਣੇ', hi: 'चुने गए' },
+  searchLines: { en: 'Search lines', pa: 'ਸਤਰਾਂ ਖੋਜੋ', hi: 'पंक्तियाँ खोजें' },
+  noMatch: { en: 'No line matches.', pa: 'ਕੋਈ ਸਤਰ ਨਹੀਂ ਮਿਲੀ।', hi: 'कोई पंक्ति नहीं मिली।' },
+  noLines: {
+    en: 'There are no lines yet. Lines come from your own list in the dashboard.',
+    pa: 'ਅਜੇ ਕੋਈ ਸਤਰ ਨਹੀਂ। ਸਤਰਾਂ ਡੈਸ਼ਬੋਰਡ ਵਿੱਚ ਤੁਹਾਡੀ ਆਪਣੀ ਸੂਚੀ ਤੋਂ ਆਉਂਦੀਆਂ ਹਨ।',
+    hi: 'अभी कोई पंक्ति नहीं है। पंक्तियाँ डैशबोर्ड में आपकी अपनी सूची से आती हैं।',
+  },
+  // Position
+  positionHelp: { en: 'Where on the screen the faint line appears.', pa: 'ਹਲਕੀ ਸਤਰ ਸਕਰੀਨ ਤੇ ਕਿੱਥੇ ਦਿਖਦੀ ਹੈ।', hi: 'हल्की पंक्ति स्क्रीन पर कहाँ दिखती है।' },
+  positions: {
+    any: { en: 'Anywhere', pa: 'ਕਿਤੇ ਵੀ', hi: 'कहीं भी' },
+    top: { en: 'Top', pa: 'ਉੱਪਰ', hi: 'ऊपर' },
+    middle: { en: 'Middle', pa: 'ਵਿਚਕਾਰ', hi: 'बीच में' },
+    bottom: { en: 'Bottom', pa: 'ਹੇਠਾਂ', hi: 'नीचे' },
+  },
+  // Font and colour
+  preview: { en: 'Preview', pa: 'ਝਲਕ', hi: 'पूर्वावलोकन' },
+  sampleLine: { en: 'I am calm and steady.', pa: 'ਮੈਂ ਸ਼ਾਂਤ ਅਤੇ ਸਥਿਰ ਹਾਂ।', hi: 'मैं शांत और स्थिर हूँ।' },
+  size: { en: 'Text size', pa: 'ਅੱਖਰਾਂ ਦਾ ਆਕਾਰ', hi: 'अक्षरों का आकार' },
+  colour: { en: 'Colour', pa: 'ਰੰਗ', hi: 'रंग' },
+  colours: {
+    auto: { en: 'Follows theme', pa: 'ਥੀਮ ਅਨੁਸਾਰ', hi: 'थीम के अनुसार' },
+    cream: { en: 'Cream', pa: 'ਕਰੀਮ', hi: 'क्रीम' },
+    navy: { en: 'Navy', pa: 'ਗੂੜ੍ਹਾ ਨੀਲਾ', hi: 'गहरा नीला' },
+    gold: { en: 'Gold', pa: 'ਸੁਨਹਿਰੀ', hi: 'सुनहरा' },
+  },
+  transparency: { en: 'Transparency (how faint)', pa: 'ਪਾਰਦਰਸ਼ਤਾ (ਕਿੰਨੀ ਹਲਕੀ)', hi: 'पारदर्शिता (कितनी हल्की)' },
+  transparencyHelp: {
+    en: 'It can never be stronger than 22%, so the words always stay faint.',
+    pa: 'ਇਹ 22% ਤੋਂ ਵੱਧ ਗਾੜ੍ਹੀ ਨਹੀਂ ਹੋ ਸਕਦੀ, ਇਸ ਲਈ ਸ਼ਬਦ ਹਮੇਸ਼ਾ ਹਲਕੇ ਰਹਿੰਦੇ ਹਨ।',
+    hi: 'यह 22% से अधिक गहरी नहीं हो सकती, इसलिए शब्द हमेशा हल्के रहते हैं।',
+  },
+  // Interval
+  everyN: { en: 'Show a line every', pa: 'ਹਰ ਇੰਨੇ ਸਮੇਂ ਬਾਅਦ ਸਤਰ ਦਿਖਾਓ', hi: 'हर इतने समय में पंक्ति दिखाएँ' },
+  secondsUnit: { en: 'seconds', pa: 'ਸਕਿੰਟ', hi: 'सेकंड' },
+  shorter: { en: 'Shorter', pa: 'ਘੱਟ', hi: 'कम' },
+  longer: { en: 'Longer', pa: 'ਵੱਧ', hi: 'ज़्यादा' },
+  shownFor: { en: 'Each line stays about', pa: 'ਹਰ ਸਤਰ ਲਗਭਗ ਇੰਨੀ ਦੇਰ ਰਹਿੰਦੀ ਹੈ', hi: 'हर पंक्ति लगभग इतनी देर रहती है' },
+  shownForFloor: {
+    en: 'Never under half a second, and it fades in and out gently. It cannot be made shorter.',
+    pa: 'ਅੱਧੇ ਸਕਿੰਟ ਤੋਂ ਘੱਟ ਕਦੇ ਨਹੀਂ, ਅਤੇ ਇਹ ਹੌਲੀ ਹੌਲੀ ਆਉਂਦੀ ਤੇ ਜਾਂਦੀ ਹੈ। ਇਸਨੂੰ ਛੋਟਾ ਨਹੀਂ ਕੀਤਾ ਜਾ ਸਕਦਾ।',
+    hi: 'आधे सेकंड से कम कभी नहीं, और यह धीरे-धीरे आती-जाती है। इसे छोटा नहीं किया जा सकता।',
+  },
+  perHour: { en: 'per hour', pa: 'ਪ੍ਰਤੀ ਘੰਟਾ', hi: 'प्रति घंटा' },
+  // Voice
+  enableVoice: { en: 'Enable voice when affirmations are running', pa: 'ਸ਼ਬਦ ਚੱਲਣ ਵੇਲੇ ਆਵਾਜ਼ ਚਾਲੂ ਕਰੋ', hi: 'शब्द चलने पर आवाज़ चालू करें' },
+  voiceSource: { en: 'Voice', pa: 'ਆਵਾਜ਼', hi: 'आवाज़' },
+  sources: {
+    device: { en: 'Computer voice', pa: 'ਕੰਪਿਊਟਰ ਦੀ ਆਵਾਜ਼', hi: 'कंप्यूटर की आवाज़' },
+    mine: { en: 'My own recordings', pa: 'ਮੇਰੀਆਂ ਆਪਣੀਆਂ ਰਿਕਾਰਡਿੰਗਾਂ', hi: 'मेरी अपनी रिकॉर्डिंग' },
+  },
+  computerVoiceNote: {
+    en: 'This is your phone or browser\'s own voice, labelled "computer voice". It is not a person.',
+    pa: 'ਇਹ ਤੁਹਾਡੇ ਫ਼ੋਨ ਜਾਂ ਬ੍ਰਾਊਜ਼ਰ ਦੀ ਆਪਣੀ ਆਵਾਜ਼ ਹੈ, ਜਿਸਨੂੰ "ਕੰਪਿਊਟਰ ਦੀ ਆਵਾਜ਼" ਕਿਹਾ ਗਿਆ ਹੈ। ਇਹ ਕੋਈ ਵਿਅਕਤੀ ਨਹੀਂ ਹੈ।',
+    hi: 'यह आपके फ़ोन या ब्राउज़र की अपनी आवाज़ है, जिसे "कंप्यूटर की आवाज़" कहा गया है। यह कोई व्यक्ति नहीं है।',
+  },
+  mineNote: {
+    en: 'Lines you have recorded are played in your own voice. A line with no recording is read by the computer voice.',
+    pa: 'ਜਿਹੜੀਆਂ ਸਤਰਾਂ ਤੁਸੀਂ ਰਿਕਾਰਡ ਕੀਤੀਆਂ ਹਨ ਉਹ ਤੁਹਾਡੀ ਆਪਣੀ ਆਵਾਜ਼ ਵਿੱਚ ਚੱਲਦੀਆਂ ਹਨ। ਬਿਨਾਂ ਰਿਕਾਰਡਿੰਗ ਵਾਲੀ ਸਤਰ ਕੰਪਿਊਟਰ ਦੀ ਆਵਾਜ਼ ਪੜ੍ਹਦੀ ਹੈ।',
+    hi: 'जो पंक्तियाँ आपने रिकॉर्ड की हैं वे आपकी अपनी आवाज़ में चलती हैं। बिना रिकॉर्डिंग वाली पंक्ति कंप्यूटर की आवाज़ पढ़ती है।',
+  },
+  chooseVoice: { en: 'Choose a voice', pa: 'ਆਵਾਜ਼ ਚੁਣੋ', hi: 'आवाज़ चुनें' },
+  defaultVoice: { en: 'Phone default', pa: 'ਫ਼ੋਨ ਦੀ ਮੂਲ ਆਵਾਜ਼', hi: 'फ़ोन की डिफ़ॉल्ट आवाज़' },
+  voiceSpeed: { en: 'Speed', pa: 'ਰਫ਼ਤਾਰ', hi: 'गति' },
+  speeds: {
+    slow: { en: 'Slow', pa: 'ਹੌਲੀ', hi: 'धीमी' },
+    normal: { en: 'Normal', pa: 'ਆਮ', hi: 'सामान्य' },
+    quick: { en: 'Quick', pa: 'ਤੇਜ਼', hi: 'तेज़' },
+  },
+  testVoice: { en: 'Test voice', pa: 'ਆਵਾਜ਼ ਪਰਖੋ', hi: 'आवाज़ जाँचें' },
+  testing: { en: 'Playing a short test line…', pa: 'ਛੋਟੀ ਪਰਖ ਸਤਰ ਚੱਲ ਰਹੀ ਹੈ…', hi: 'छोटी जाँच पंक्ति चल रही है…' },
+  noSpeech: {
+    en: 'This device has no voice available, so no voice can be played here.',
+    pa: 'ਇਸ ਡਿਵਾਈਸ ਤੇ ਕੋਈ ਆਵਾਜ਼ ਉਪਲਬਧ ਨਹੀਂ, ਇਸ ਲਈ ਇੱਥੇ ਆਵਾਜ਼ ਨਹੀਂ ਚਲਾਈ ਜਾ ਸਕਦੀ।',
+    hi: 'इस डिवाइस पर कोई आवाज़ उपलब्ध नहीं है, इसलिए यहाँ आवाज़ नहीं चलाई जा सकती।',
+  },
+  // Mixer
+  mixVoice: { en: 'Voice volume', pa: 'ਆਵਾਜ਼ ਦੀ ਉੱਚਾਈ', hi: 'आवाज़ की ऊँचाई' },
+  mixOwn: { en: 'My recordings volume', pa: 'ਮੇਰੀਆਂ ਰਿਕਾਰਡਿੰਗਾਂ ਦੀ ਉੱਚਾਈ', hi: 'मेरी रिकॉर्डिंग की ऊँचाई' },
+  mixBg: { en: 'Background sound volume', pa: 'ਪਿਛੋਕੜ ਦੀ ਧੁਨ ਦੀ ਉੱਚਾਈ', hi: 'पृष्ठभूमि की ध्वनि की ऊँचाई' },
+  mixBgNone: {
+    en: 'No background sound is chosen. Choose one in the affirmation player and it plays here too.',
+    pa: 'ਕੋਈ ਪਿਛੋਕੜ ਦੀ ਧੁਨ ਨਹੀਂ ਚੁਣੀ। ਅਫ਼ਰਮੇਸ਼ਨ ਪਲੇਅਰ ਵਿੱਚ ਚੁਣੋ, ਇਹ ਇੱਥੇ ਵੀ ਚੱਲੇਗੀ।',
+    hi: 'कोई पृष्ठभूमि ध्वनि नहीं चुनी। अफ़र्मेशन प्लेयर में चुनें, वह यहाँ भी चलेगी।',
+  },
+  quieter: { en: 'Quieter', pa: 'ਹੌਲੀ', hi: 'धीमा' },
+  louder: { en: 'Louder', pa: 'ਉੱਚੀ', hi: 'ऊँचा' },
+  duckNote: {
+    en: 'When other sound plays (kirtan or radio in the app, or another app), the voice goes quieter and never stops it.',
+    pa: 'ਜਦੋਂ ਹੋਰ ਆਵਾਜ਼ ਚੱਲਦੀ ਹੈ (ਐਪ ਵਿੱਚ ਕੀਰਤਨ ਜਾਂ ਰੇਡੀਓ, ਜਾਂ ਹੋਰ ਐਪ), ਇਹ ਆਵਾਜ਼ ਹੋਰ ਹੌਲੀ ਹੋ ਜਾਂਦੀ ਹੈ ਅਤੇ ਉਸਨੂੰ ਕਦੇ ਨਹੀਂ ਰੋਕਦੀ।',
+    hi: 'जब दूसरी आवाज़ चलती है (ऐप में कीर्तन या रेडियो, या दूसरा ऐप), यह आवाज़ और धीमी हो जाती है और उसे कभी नहीं रोकती।',
+  },
+  // Help
+  help: {
+    en: [
+      'Press Start to begin. Nothing starts by itself, and Stop ends everything at once.',
+      'Faint lines and the voice follow the same list and the same timing.',
+      'A line stays on screen at least half a second and fades in and out gently. No more than 2 lines a second ever appear, and the words are never stronger than 22%.',
+      'Nothing is played that you cannot hear. There is no hidden or ultrasonic sound. This is a reading aid, not medical care, and we make no claim about what it does to the mind.',
+      'If bright or moving words bother you, pause or stop. Stop if you feel unwell.',
+    ],
+    pa: [
+      'ਸ਼ੁਰੂ ਦਬਾਓ। ਆਪਣੇ ਆਪ ਕੁਝ ਸ਼ੁਰੂ ਨਹੀਂ ਹੁੰਦਾ, ਅਤੇ ਬੰਦ ਕਰੋ ਸਭ ਕੁਝ ਇੱਕਦਮ ਰੋਕ ਦਿੰਦਾ ਹੈ।',
+      'ਹਲਕੀਆਂ ਸਤਰਾਂ ਅਤੇ ਆਵਾਜ਼ ਇੱਕੋ ਸੂਚੀ ਅਤੇ ਇੱਕੋ ਸਮੇਂ ਨੂੰ ਮੰਨਦੀਆਂ ਹਨ।',
+      'ਸਤਰ ਘੱਟੋ-ਘੱਟ ਅੱਧਾ ਸਕਿੰਟ ਸਕਰੀਨ ਤੇ ਰਹਿੰਦੀ ਹੈ ਅਤੇ ਹੌਲੀ ਹੌਲੀ ਆਉਂਦੀ ਤੇ ਜਾਂਦੀ ਹੈ। ਇੱਕ ਸਕਿੰਟ ਵਿੱਚ 2 ਤੋਂ ਵੱਧ ਸਤਰਾਂ ਕਦੇ ਨਹੀਂ ਆਉਂਦੀਆਂ, ਅਤੇ ਸ਼ਬਦ 22% ਤੋਂ ਵੱਧ ਗਾੜ੍ਹੇ ਨਹੀਂ ਹੁੰਦੇ।',
+      'ਜੋ ਤੁਸੀਂ ਸੁਣ ਨਹੀਂ ਸਕਦੇ ਉਹ ਨਹੀਂ ਚਲਾਇਆ ਜਾਂਦਾ। ਕੋਈ ਲੁਕੀ ਜਾਂ ਅਲਟ੍ਰਾਸੋਨਿਕ ਆਵਾਜ਼ ਨਹੀਂ। ਇਹ ਪੜ੍ਹਨ ਵਿੱਚ ਸਹਾਇਤਾ ਹੈ, ਡਾਕਟਰੀ ਇਲਾਜ ਨਹੀਂ, ਅਤੇ ਮਨ ਤੇ ਅਸਰ ਬਾਰੇ ਸਾਡਾ ਕੋਈ ਦਾਅਵਾ ਨਹੀਂ।',
+      'ਜੇ ਚਮਕਦੇ ਜਾਂ ਹਿਲਦੇ ਸ਼ਬਦ ਤੰਗ ਕਰਨ ਤਾਂ ਰੋਕੋ ਜਾਂ ਬੰਦ ਕਰੋ। ਠੀਕ ਨਾ ਲੱਗੇ ਤਾਂ ਬੰਦ ਕਰ ਦਿਓ।',
+    ],
+    hi: [
+      'शुरू दबाएँ। अपने आप कुछ शुरू नहीं होता, और रोकें सब कुछ तुरंत बंद कर देता है।',
+      'हल्की पंक्तियाँ और आवाज़ एक ही सूची और एक ही समय का पालन करती हैं।',
+      'पंक्ति कम से कम आधा सेकंड स्क्रीन पर रहती है और धीरे-धीरे आती-जाती है। एक सेकंड में 2 से अधिक पंक्तियाँ कभी नहीं आतीं, और शब्द 22% से अधिक गहरे नहीं होते।',
+      'जो आप सुन नहीं सकते वह नहीं चलाया जाता। कोई छिपी या अल्ट्रासोनिक आवाज़ नहीं। यह पढ़ने में सहायता है, चिकित्सा नहीं, और मन पर असर के बारे में हमारा कोई दावा नहीं।',
+      'अगर चमकते या हिलते शब्द परेशान करें तो रोकें या बंद करें। ठीक न लगे तो बंद कर दें।',
+    ],
+  } as { en: string[]; pa: string[]; hi: string[] },
+  // Screen off
+  screenOffAndroid: {
+    en: 'With the phone app, the voice keeps playing when the screen is off or the app is in the background. A notification with Pause and Stop stays up while it plays.',
+    pa: 'ਫ਼ੋਨ ਐਪ ਨਾਲ, ਸਕਰੀਨ ਬੰਦ ਹੋਣ ਜਾਂ ਐਪ ਪਿੱਛੇ ਹੋਣ ਤੇ ਵੀ ਆਵਾਜ਼ ਚੱਲਦੀ ਰਹਿੰਦੀ ਹੈ। ਚੱਲਦੇ ਸਮੇਂ ਰੋਕੋ ਅਤੇ ਬੰਦ ਕਰੋ ਵਾਲੀ ਸੂਚਨਾ ਦਿਸਦੀ ਰਹਿੰਦੀ ਹੈ।',
+    hi: 'फ़ोन ऐप के साथ, स्क्रीन बंद होने या ऐप पीछे होने पर भी आवाज़ चलती रहती है। चलते समय रोकें और बंद करें वाली सूचना दिखती रहती है।',
+  },
+  screenOffIos: {
+    en: 'On iPhone the voice may keep playing with the screen off while the app is open in the background (not yet tested on a phone). It does not start by itself, and it stops when you stop it or close the app.',
+    pa: 'ਆਈਫ਼ੋਨ ਤੇ ਸਕਰੀਨ ਬੰਦ ਹੋਣ ਤੇ ਵੀ ਆਵਾਜ਼ ਚੱਲ ਸਕਦੀ ਹੈ ਜਦੋਂ ਐਪ ਪਿੱਛੇ ਖੁੱਲ੍ਹੀ ਹੋਵੇ। ਇਹ ਆਪਣੇ ਆਪ ਸ਼ੁਰੂ ਨਹੀਂ ਹੁੰਦੀ, ਅਤੇ ਤੁਹਾਡੇ ਰੋਕਣ ਜਾਂ ਐਪ ਬੰਦ ਕਰਨ ਤੇ ਰੁਕ ਜਾਂਦੀ ਹੈ।',
+    hi: 'आईफ़ोन पर स्क्रीन बंद होने पर भी आवाज़ चल सकती है जब ऐप पीछे खुला हो। यह अपने आप शुरू नहीं होती, और आपके रोकने या ऐप बंद करने पर रुक जाती है।',
+  },
+  screenOffWeb: {
+    en: 'In a browser the voice can only keep going while the page is open. It may keep going with the screen off only if you installed the web app and your browser allows it. It cannot run when the tab is closed.',
+    pa: 'ਬ੍ਰਾਊਜ਼ਰ ਵਿੱਚ ਆਵਾਜ਼ ਸਿਰਫ਼ ਉਦੋਂ ਤੱਕ ਚੱਲ ਸਕਦੀ ਹੈ ਜਦੋਂ ਤੱਕ ਪੰਨਾ ਖੁੱਲ੍ਹਾ ਹੈ। ਸਕਰੀਨ ਬੰਦ ਹੋਣ ਤੇ ਇਹ ਤਾਂ ਹੀ ਚੱਲ ਸਕਦੀ ਹੈ ਜੇ ਤੁਸੀਂ ਵੈੱਬ ਐਪ ਇੰਸਟਾਲ ਕੀਤੀ ਹੋਵੇ ਅਤੇ ਤੁਹਾਡਾ ਬ੍ਰਾਊਜ਼ਰ ਇਜਾਜ਼ਤ ਦੇਵੇ। ਟੈਬ ਬੰਦ ਹੋਣ ਤੇ ਇਹ ਨਹੀਂ ਚੱਲ ਸਕਦੀ।',
+    hi: 'ब्राउज़र में आवाज़ तभी तक चल सकती है जब तक पेज खुला है। स्क्रीन बंद होने पर यह तभी चल सकती है जब आपने वेब ऐप इंस्टॉल की हो और आपका ब्राउज़र अनुमति दे। टैब बंद होने पर यह नहीं चल सकती।',
+  },
+  // Run all day
+  allDayTitle: { en: 'Run all day', pa: 'ਸਾਰਾ ਦਿਨ ਚਲਾਓ', hi: 'पूरे दिन चलाएँ' },
+  allDayIntro: {
+    en: 'For people who want it running on the phone all day. It is off unless you turn it on, and it only starts when you press Start.',
+    pa: 'ਉਹਨਾਂ ਲਈ ਜੋ ਇਸਨੂੰ ਫ਼ੋਨ ਤੇ ਸਾਰਾ ਦਿਨ ਚਲਾਉਣਾ ਚਾਹੁੰਦੇ ਹਨ। ਇਹ ਤੁਹਾਡੇ ਚਾਲੂ ਕੀਤੇ ਬਿਨਾਂ ਬੰਦ ਹੈ, ਅਤੇ ਸ਼ੁਰੂ ਦਬਾਉਣ ਤੇ ਹੀ ਸ਼ੁਰੂ ਹੁੰਦਾ ਹੈ।',
+    hi: 'उनके लिए जो इसे फ़ोन पर पूरे दिन चलाना चाहते हैं। यह आपके चालू किए बिना बंद है, और शुरू दबाने पर ही शुरू होता है।',
+  },
+  allDayOn: { en: 'Run all day', pa: 'ਸਾਰਾ ਦਿਨ ਚਲਾਓ', hi: 'पूरे दिन चलाएँ' },
+  batteryWarn: {
+    en: 'Warning: running all day uses battery. A notification stays up the whole time, with a Stop button.',
+    pa: 'ਚੇਤਾਵਨੀ: ਸਾਰਾ ਦਿਨ ਚੱਲਣ ਨਾਲ ਬੈਟਰੀ ਖਰਚ ਹੁੰਦੀ ਹੈ। ਸੂਚਨਾ ਸਾਰਾ ਸਮਾਂ ਦਿਸਦੀ ਰਹਿੰਦੀ ਹੈ, ਬੰਦ ਕਰੋ ਬਟਨ ਨਾਲ।',
+    hi: 'चेतावनी: पूरे दिन चलने से बैटरी खर्च होती है। सूचना पूरे समय दिखती रहती है, रोकें बटन के साथ।',
+  },
+  permsTitle: { en: 'Permissions', pa: 'ਇਜਾਜ਼ਤਾਂ', hi: 'अनुमतियाँ' },
+  perms: {
+    overlay: {
+      name: { en: 'Show over other apps', pa: 'ਹੋਰ ਐਪਾਂ ਉੱਤੇ ਦਿਖਾਓ', hi: 'दूसरे ऐप के ऊपर दिखाएँ' },
+      why: { en: 'Needed to show the faint text over other apps.', pa: 'ਹੋਰ ਐਪਾਂ ਉੱਤੇ ਹਲਕਾ ਸ਼ਬਦ ਦਿਖਾਉਣ ਲਈ ਲੋੜੀਂਦੀ।', hi: 'दूसरे ऐप के ऊपर हल्का शब्द दिखाने के लिए ज़रूरी।' },
+    },
+    battery: {
+      name: { en: 'Battery optimisation', pa: 'ਬੈਟਰੀ ਅਨੁਕੂਲਨ', hi: 'बैटरी ऑप्टिमाइज़ेशन' },
+      why: { en: 'So the phone does not stop the app.', pa: 'ਤਾਂ ਜੋ ਫ਼ੋਨ ਐਪ ਨੂੰ ਬੰਦ ਨਾ ਕਰੇ।', hi: 'ताकि फ़ोन ऐप को बंद न करे।' },
+    },
+    notifications: {
+      name: { en: 'Notifications', pa: 'ਸੂਚਨਾਵਾਂ', hi: 'सूचनाएँ' },
+      why: { en: 'Needed to show the Stop button while it runs.', pa: 'ਚੱਲਦੇ ਸਮੇਂ ਬੰਦ ਕਰੋ ਬਟਨ ਦਿਖਾਉਣ ਲਈ ਲੋੜੀਂਦੀ।', hi: 'चलते समय रोकें बटन दिखाने के लिए ज़रूरी।' },
+    },
+  },
+  granted: { en: 'Granted', pa: 'ਮਿਲ ਗਈ', hi: 'मिल गई' },
+  denied: { en: 'Denied', pa: 'ਨਹੀਂ ਮਿਲੀ', hi: 'नहीं मिली' },
+  openSettings: { en: 'Open settings', pa: 'ਸੈਟਿੰਗਾਂ ਖੋਲ੍ਹੋ', hi: 'सेटिंग्स खोलें' },
+  recheck: { en: 'Check again', pa: 'ਮੁੜ ਜਾਂਚੋ', hi: 'फिर जाँचें' },
+  scheduleTitle: { en: 'Schedule', pa: 'ਸਮਾਂ-ਸੂਚੀ', hi: 'समय-सारणी' },
+  scheduleOn: { en: 'Only between chosen hours', pa: 'ਸਿਰਫ਼ ਚੁਣੇ ਘੰਟਿਆਂ ਵਿੱਚ', hi: 'केवल चुने हुए घंटों में' },
+  from: { en: 'From', pa: 'ਤੋਂ', hi: 'से' },
+  to: { en: 'To', pa: 'ਤੱਕ', hi: 'तक' },
+  earlier: { en: 'Earlier', pa: 'ਪਹਿਲਾਂ', hi: 'पहले' },
+  later: { en: 'Later', pa: 'ਬਾਅਦ', hi: 'बाद में' },
+  nightPreset: { en: 'Only at night (9 pm to 6 am)', pa: 'ਸਿਰਫ਼ ਰਾਤ ਨੂੰ (ਰਾਤ 9 ਤੋਂ ਸਵੇਰੇ 6)', hi: 'केवल रात को (रात 9 से सुबह 6)' },
+  stopBelow: { en: 'Stop when the battery is below', pa: 'ਬੈਟਰੀ ਇਸ ਤੋਂ ਘੱਟ ਹੋਣ ਤੇ ਬੰਦ ਕਰੋ', hi: 'बैटरी इससे कम होने पर बंद करें' },
+  noBatteryStop: { en: 'Never', pa: 'ਕਦੇ ਨਹੀਂ', hi: 'कभी नहीं' },
+  stoppedBattery: { en: 'Stopped: the battery is low.', pa: 'ਬੰਦ ਕੀਤਾ: ਬੈਟਰੀ ਘੱਟ ਹੈ।', hi: 'बंद किया: बैटरी कम है।' },
+  waitingSchedule: { en: 'Waiting for your chosen hours.', pa: 'ਤੁਹਾਡੇ ਚੁਣੇ ਘੰਟਿਆਂ ਦੀ ਉਡੀਕ ਹੈ।', hi: 'आपके चुने हुए घंटों की प्रतीक्षा है।' },
+  webAllDay: {
+    en: 'A browser cannot run in the background once the tab is closed, so "Run all day" is not available on the web. Keep the page open, or use the phone app.',
+    pa: 'ਟੈਬ ਬੰਦ ਹੋਣ ਤੇ ਬ੍ਰਾਊਜ਼ਰ ਪਿਛੋਕੜ ਵਿੱਚ ਨਹੀਂ ਚੱਲ ਸਕਦਾ, ਇਸ ਲਈ ਵੈੱਬ ਤੇ "ਸਾਰਾ ਦਿਨ ਚਲਾਓ" ਉਪਲਬਧ ਨਹੀਂ। ਪੰਨਾ ਖੁੱਲ੍ਹਾ ਰੱਖੋ, ਜਾਂ ਫ਼ੋਨ ਐਪ ਵਰਤੋ।',
+    hi: 'टैब बंद होने पर ब्राउज़र पृष्ठभूमि में नहीं चल सकता, इसलिए वेब पर "पूरे दिन चलाएँ" उपलब्ध नहीं है। पेज खुला रखें, या फ़ोन ऐप इस्तेमाल करें।',
+  },
+  iosAllDay: {
+    en: 'An iPhone cannot draw over other apps, so "Run all day" and text over other apps are not possible here. Only the in-app version is offered: the words show behind this app\'s screens, and the voice can keep playing with the screen off.',
+    pa: 'ਆਈਫ਼ੋਨ ਹੋਰ ਐਪਾਂ ਉੱਤੇ ਨਹੀਂ ਦਿਖਾ ਸਕਦਾ, ਇਸ ਲਈ ਇੱਥੇ "ਸਾਰਾ ਦਿਨ ਚਲਾਓ" ਅਤੇ ਹੋਰ ਐਪਾਂ ਉੱਤੇ ਸ਼ਬਦ ਸੰਭਵ ਨਹੀਂ। ਸਿਰਫ਼ ਐਪ ਦੇ ਅੰਦਰ ਵਾਲਾ ਰੂਪ ਮਿਲਦਾ ਹੈ: ਸ਼ਬਦ ਇਸ ਐਪ ਦੀਆਂ ਸਕਰੀਨਾਂ ਦੇ ਪਿੱਛੇ ਦਿਸਦੇ ਹਨ, ਅਤੇ ਸਕਰੀਨ ਬੰਦ ਹੋਣ ਤੇ ਵੀ ਆਵਾਜ਼ ਚੱਲ ਸਕਦੀ ਹੈ।',
+    hi: 'आईफ़ोन दूसरे ऐप के ऊपर नहीं दिखा सकता, इसलिए यहाँ "पूरे दिन चलाएँ" और दूसरे ऐप के ऊपर शब्द संभव नहीं हैं। केवल ऐप के अंदर वाला रूप मिलता है: शब्द इस ऐप की स्क्रीन के पीछे दिखते हैं, और स्क्रीन बंद होने पर भी आवाज़ चल सकती है।',
+  },
+  androidNoNative: {
+    en: 'This build of the app does not include the phone helper that "Run all day" needs. Install the phone app build to use it.',
+    pa: 'ਐਪ ਦੇ ਇਸ ਰੂਪ ਵਿੱਚ ਉਹ ਫ਼ੋਨ ਸਹਾਇਕ ਨਹੀਂ ਜੋ "ਸਾਰਾ ਦਿਨ ਚਲਾਓ" ਨੂੰ ਚਾਹੀਦਾ ਹੈ। ਇਸਨੂੰ ਵਰਤਣ ਲਈ ਫ਼ੋਨ ਐਪ ਵਾਲਾ ਰੂਪ ਇੰਸਟਾਲ ਕਰੋ।',
+    hi: 'ऐप के इस रूप में वह फ़ोन सहायक नहीं है जो "पूरे दिन चलाएँ" को चाहिए। इसे इस्तेमाल करने के लिए फ़ोन ऐप वाला रूप इंस्टॉल करें।',
+  },
+  // notification
+  notifTitle: { en: 'Background voice is on', pa: 'ਪਿਛੋਕੜ ਦੀ ਆਵਾਜ਼ ਚਾਲੂ ਹੈ', hi: 'पृष्ठभूमि की आवाज़ चालू है' },
+  pause: { en: 'Pause', pa: 'ਰੋਕੋ', hi: 'रोकें' },
+  play: { en: 'Play', pa: 'ਚਲਾਓ', hi: 'चलाएँ' },
+};
+
+// "Active: 12 lines, every 10 seconds, voice on" in the chosen language.
+export function statusText(n: number, sec: number, voiceOn: boolean, lang: string): string {
+  const w = (x: L3) => t3(x, lang);
+  return `${w(V.active)}: ${n} ${w(V.statusLines)}, ${w(V.statusEvery)} ${sec} ${w(V.statusSeconds)}, ${w(voiceOn ? V.voiceOnWord : V.voiceOffWord)}`;
+}
+export const helpLines = (lang: string): string[] => (lang === 'pa' ? V.help.pa : lang === 'hi' ? V.help.hi : V.help.en);

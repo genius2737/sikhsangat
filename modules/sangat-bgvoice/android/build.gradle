@@ -1,0 +1,16 @@
+// Local Expo module (autolinked from ./modules). Android only; needs a development or release build, not Expo Go.
+plugins {
+  id 'com.android.library'
+  id 'expo-module-gradle-plugin'
+}
+
+group = 'com.sangatsaathi.bgvoice'
+version = '1.0.0'
+
+android {
+  namespace 'expo.modules.sangatbgvoice'
+  defaultConfig {
+    versionCode 1
+    versionName '1.0.0'
+  }
+}

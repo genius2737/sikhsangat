@@ -26,6 +26,7 @@ import { installCsp } from '@/links/csp';
 import { pageFrame } from '@/layout';
 import { RasterHost } from '@/sharecard/raster';
 import Everywhere from '@/affirmations/BackgroundLayer';
+import BackgroundVoice from '@/affirmations/BackgroundVoice';
 import { OnboardingProvider } from '@/onboarding/store';
 
 // The website's frame and media rules (owner v5, part 1.3): before any screen can draw a frame.
@@ -153,6 +154,8 @@ function Shell() {
       <MiniPlayer />
       {/* Background affirmations (feat_affirm_everywhere): faint words behind every screen; nothing while off. Never takes a tap. */}
       <Everywhere />
+      {/* Background voice (feat_bg_voice): draws nothing; speaks only after the person presses Start. */}
+      <BackgroundVoice />
       {/* Share cards on phones (feat_share_card): draws nothing until a picture is asked for. */}
       <RasterHost />
       </View>

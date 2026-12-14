@@ -26,11 +26,12 @@ export const PEAK = 0.18; // under the 0.22 cap, so the cap is never the thing d
 
 export type Plan = { gap: number; fade: number; hold: number; peak: number; total: number };
 // A line's whole life: fade in, hold, fade out. The gap is never shorter than that, so only one line shows at a time.
-export function planFor(speed: unknown): Plan {
+export function planFor(speed: unknown, intervalSec?: unknown): Plan {
   const fade = clampFade(FADE_MS);
   const hold = Math.max(0, HOLD_MS);
   const total = fade * 2 + hold;
-  const base = (SPEEDS as readonly string[]).includes(speed as string) ? GAP[speed as Speed] : GAP.normal;
+  const base = typeof intervalSec === 'number' && Number.isFinite(intervalSec) && intervalSec > 0 ? intervalSec * 1000
+    : (SPEEDS as readonly string[]).includes(speed as string) ? GAP[speed as Speed] : GAP.normal;
   return { gap: clampGap(Math.max(base, total)), fade, hold, peak: clampOpacity(PEAK), total };
 }
 
@@ -82,7 +83,9 @@ export function cleanRows(rows: unknown): EverywhereLine[] {
   return out;
 }
 export const categoriesOf = (lines: EverywhereLine[]) => Array.from(new Set(lines.map((l) => l.category))).sort();
-export const linesFor = (lines: EverywhereLine[], category: string) => (category === 'all' ? lines : lines.filter((l) => l.category === category));
+// The chosen list, without the lines the person unticked.
+export const linesFor = (lines: EverywhereLine[], category: string, unticked: string[] = []) =>
+  lines.filter((l) => (category === 'all' || l.category === category) && !unticked.includes(l.id));
 // Another line than the last one when there is a choice. `rnd` is 0 up to (not including) 1.
 export function pickLine(lines: EverywhereLine[], lastId: string | null, rnd: number): EverywhereLine | null {
   if (!lines.length) return null;
@@ -119,8 +122,23 @@ export type Prefs = {
   on: boolean; paused: boolean; speed: Speed; category: string; excluded: ScreenGroup[];
   overReader: boolean; // a separate sub-switch, off by default: allow on reading screens and while audio plays
   noticeAccepted: boolean; // the photosensitivity notice was read and accepted
+  // Look and timing (feat_bg_voice settings). Every one is clamped again where it is used, so none can pass the caps.
+  unticked: string[]; // ids of lines the person does not want
+  intervalSec: number | null; // a line every N seconds; null = use `speed`
+  position: Position; size: number; opacity: number; colour: ColourChoice;
 };
-export const DEFAULT_PREFS: Prefs = { on: false, paused: false, speed: 'normal', category: 'all', excluded: [], overReader: false, noticeAccepted: false };
+export const POSITIONS = ['any', 'top', 'middle', 'bottom'] as const;
+export type Position = (typeof POSITIONS)[number];
+export const COLOURS = ['auto', 'cream', 'navy', 'gold'] as const;
+export type ColourChoice = (typeof COLOURS)[number];
+export const SIZE_RANGE = { min: 16, max: 40, default: 22 } as const;
+export const INTERVAL_RANGE = { min: 5, max: 600, default: 10 } as const; // seconds; 5 s is above one line's whole life
+export const clampSize = (v: unknown) => Math.round(Math.min(SIZE_RANGE.max, Math.max(SIZE_RANGE.min, finite(v, SIZE_RANGE.default))));
+export const clampInterval = (v: unknown) => Math.round(Math.min(INTERVAL_RANGE.max, Math.max(INTERVAL_RANGE.min, finite(v, INTERVAL_RANGE.default))));
+export const DEFAULT_PREFS: Prefs = {
+  on: false, paused: false, speed: 'normal', category: 'all', excluded: [], overReader: false, noticeAccepted: false,
+  unticked: [], intervalSec: null, position: 'any', size: SIZE_RANGE.default, opacity: PEAK, colour: 'auto',
+};
 
 // The layer starts only when the feature switch is on, the person turned it on and accepted the notice.
 export const mayRun = (feature: boolean, p: Prefs, reducedMotionHidesAll = false) => feature && p.on && !p.paused && p.noticeAccepted && !reducedMotionHidesAll;
@@ -143,15 +161,25 @@ export function cleanPrefs(raw: unknown): Prefs {
     excluded: Array.isArray(v.excluded) ? v.excluded.filter((g: unknown): g is ScreenGroup => (SCREEN_GROUPS as readonly string[]).includes(g as string)) : [],
     overReader: v.overReader === true,
     noticeAccepted: v.noticeAccepted === true,
+    unticked: Array.isArray(v.unticked) ? v.unticked.filter((x: unknown): x is string => typeof x === 'string' && x.length <= 80).slice(0, MAX_LINES) : [],
+    intervalSec: typeof v.intervalSec === 'number' && Number.isFinite(v.intervalSec) ? clampInterval(v.intervalSec) : null,
+    position: (POSITIONS as readonly string[]).includes(v.position) ? v.position : 'any',
+    size: clampSize(v.size),
+    opacity: v.opacity === undefined ? PEAK : clampOpacity(v.opacity),
+    colour: (COLOURS as readonly string[]).includes(v.colour) ? v.colour : 'auto',
   };
 }
 
 // ---------- where on the screen ----------
 // A faint line in the middle band, never at the very top (header) or bottom (tab bar). Returns percentages.
-export function placeFor(rnd1: number, rnd2: number) {
+const BAND: Record<Position, [number, number]> = { any: [18, 56], top: [14, 16], middle: [38, 20], bottom: [60, 16] };
+export function placeFor(rnd1: number, rnd2: number, position: Position = 'any') {
   const r = (x: number) => Math.min(0.999, Math.max(0, finite(x, 0.5)));
-  return { top: 18 + r(rnd1) * 56, left: 8 + r(rnd2) * 30 }; // % from the top, % from the left (the line is wide, so it stays in view)
+  const [from, span] = BAND[position] ?? BAND.any;
+  return { top: from + r(rnd1) * span, left: 8 + r(rnd2) * 30 }; // % from the top, % from the left (the line is wide, so it stays in view)
 }
 
 // Colour: a calm cream or navy by theme, never saturated red.
 export const WORD_COLOUR = { light: '#172A3D', dark: '#F5EFE4' } as const;
+export const FIXED_COLOUR = { cream: '#F5EFE4', navy: '#172A3D', gold: '#E3C06E' } as const;
+export const colourFor = (choice: ColourChoice, dark: boolean) => (choice === 'auto' ? (dark ? WORD_COLOUR.dark : WORD_COLOUR.light) : FIXED_COLOUR[choice] ?? WORD_COLOUR.light);

@@ -1,0 +1,176 @@
+package expo.modules.sangatbgvoice
+
+import android.app.Notification
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.PendingIntent
+import android.app.Service
+import android.content.Context
+import android.content.Intent
+import android.content.pm.ServiceInfo
+import android.media.AudioAttributes
+import android.media.AudioFocusRequest
+import android.media.AudioManager
+import android.media.session.MediaSession
+import android.media.session.PlaybackState
+import android.os.Build
+import android.os.Handler
+import android.os.IBinder
+import android.os.Looper
+import android.os.PowerManager
+
+// The background voice's foreground service (Android). It does not speak: the app's JavaScript does. The service keeps the
+// app alive with the screen off and shows a media-style notification with Pause/Play and Stop, and holds a PARTIAL wake
+// lock only while the voice is playing. It also sends a "tick" twice a second: React Native's own timers stop when the app
+// is in the background, so the app counts its beats from these.
+// Audio focus: asked for only when nothing else is playing, so the voice never stops or lowers another app's sound.
+// NOT verified on a real phone yet: see notes/120-background-voice-track.md.
+class BgVoiceService : Service() {
+  companion object {
+    const val CHANNEL = "bgvoice"
+    const val ID = 7120
+    const val ACTION_START = "expo.modules.sangatbgvoice.START"
+    const val ACTION_PLAY = "expo.modules.sangatbgvoice.PLAY"
+    const val ACTION_PAUSE = "expo.modules.sangatbgvoice.PAUSE"
+    const val ACTION_STOP = "expo.modules.sangatbgvoice.STOP"
+    // The wake lock never outlives this; each tick while playing renews it.
+    const val WAKE_LOCK_MAX_MS = 10L * 60L * 1000L
+    const val TICK_MS = 500L
+
+    @Volatile var running = false
+    @Volatile var onAction: ((String) -> Unit)? = null
+
+    fun intent(context: Context, action: String, title: String = "", text: String = "", pause: String = "Pause", play: String = "Play", stop: String = "Stop"): Intent =
+      Intent(context, BgVoiceService::class.java).setAction(action)
+        .putExtra("title", title).putExtra("text", text).putExtra("pause", pause).putExtra("play", play).putExtra("stop", stop)
+  }
+
+  private var session: MediaSession? = null
+  private var wake: PowerManager.WakeLock? = null
+  private var focus: AudioFocusRequest? = null
+  private var title = ""
+  private var text = ""
+  private var pauseLabel = "Pause"
+  private var playLabel = "Play"
+  private var stopLabel = "Stop"
+  private var playing = false
+  private var interrupted = false // a short interruption (a call): keep the focus request so we hear when it ends
+  private val handler = Handler(Looper.getMainLooper())
+  private val tick = object : Runnable {
+    override fun run() {
+      if (!running) return
+      if (playing) wake?.acquire(WAKE_LOCK_MAX_MS)
+      onAction?.invoke("tick")
+      handler.postDelayed(this, TICK_MS)
+    }
+  }
+
+  override fun onBind(intent: Intent?): IBinder? = null
+
+  override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+    val action = intent?.action ?: return START_NOT_STICKY
+    if (intent.hasExtra("title")) {
+      title = intent.getStringExtra("title") ?: title
+      text = intent.getStringExtra("text") ?: text
+      pauseLabel = intent.getStringExtra("pause") ?: pauseLabel
+      playLabel = intent.getStringExtra("play") ?: playLabel
+      stopLabel = intent.getStringExtra("stop") ?: stopLabel
+    }
+    when (action) {
+      ACTION_START -> { begin(); setPlaying(true) }
+      // Only a tap on the notification is reported back; the app's own calls are not, or they would overwrite its state.
+      ACTION_PLAY -> { interrupted = false; setPlaying(true); if (intent.getBooleanExtra("tap", false)) onAction?.invoke("play") }
+      ACTION_PAUSE -> { val tap = intent.getBooleanExtra("tap", false); if (tap) interrupted = false; setPlaying(false); if (tap) onAction?.invoke("pause") }
+      ACTION_STOP -> { if (intent.getBooleanExtra("tap", false)) onAction?.invoke("stop"); end() }
+    }
+    return START_NOT_STICKY // never restarted by the system: only a tap on Start begins it
+  }
+
+  private fun begin() {
+    val nm = getSystemService(NotificationManager::class.java)
+    if (Build.VERSION.SDK_INT >= 26) nm.createNotificationChannel(NotificationChannel(CHANNEL, title.ifEmpty { "Background voice" }, NotificationManager.IMPORTANCE_LOW))
+    session = MediaSession(this, "SangatBgVoice").apply { isActive = true }
+    running = true
+    show(true)
+    handler.removeCallbacks(tick)
+    handler.postDelayed(tick, TICK_MS)
+  }
+
+  private fun setPlaying(on: Boolean) {
+    if (!running) return
+    playing = on
+    if (on) { takeFocus(); holdWake() } else { if (!interrupted) dropFocus(); releaseWake() }
+    session?.setPlaybackState(PlaybackState.Builder()
+      .setActions(PlaybackState.ACTION_PLAY or PlaybackState.ACTION_PAUSE or PlaybackState.ACTION_STOP)
+      .setState(if (on) PlaybackState.STATE_PLAYING else PlaybackState.STATE_PAUSED, 0, 1f).build())
+    show(false)
+  }
+
+  private fun pending(action: String, code: Int): PendingIntent =
+    PendingIntent.getService(this, code, intent(this, action).putExtra("tap", true), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+
+  private fun show(first: Boolean) {
+    val builder = if (Build.VERSION.SDK_INT >= 26) Notification.Builder(this, CHANNEL) else @Suppress("DEPRECATION") Notification.Builder(this)
+    val toggle = if (playing) Notification.Action.Builder(null, pauseLabel, pending(ACTION_PAUSE, 1)).build()
+                 else Notification.Action.Builder(null, playLabel, pending(ACTION_PLAY, 2)).build()
+    val stop = Notification.Action.Builder(null, stopLabel, pending(ACTION_STOP, 3)).build()
+    val n = builder.setContentTitle(title).setContentText(text).setSmallIcon(applicationInfo.icon)
+      .setOngoing(true).setOnlyAlertOnce(true).setVisibility(Notification.VISIBILITY_PUBLIC)
+      .addAction(toggle).addAction(stop)
+      .setStyle(Notification.MediaStyle().setMediaSession(session?.sessionToken).setShowActionsInCompactView(0, 1))
+      .build()
+    if (first) {
+      if (Build.VERSION.SDK_INT >= 29) startForeground(ID, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK) else startForeground(ID, n)
+    } else {
+      getSystemService(NotificationManager::class.java).notify(ID, n)
+    }
+  }
+
+  private fun takeFocus() {
+    if (Build.VERSION.SDK_INT < 26 || focus != null) return
+    val am = getSystemService(AudioManager::class.java)
+    if (am.isMusicActive) return // something else is playing: stay underneath it
+    val req = AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN)
+      .setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA).setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build())
+      .setOnAudioFocusChangeListener { change ->
+        when (change) {
+          AudioManager.AUDIOFOCUS_LOSS -> focus = null // another player started: carry on quietly under it
+          AudioManager.AUDIOFOCUS_LOSS_TRANSIENT -> { interrupted = true; onAction?.invoke("focus-lost") }
+          AudioManager.AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK -> onAction?.invoke("focus-duck")
+          AudioManager.AUDIOFOCUS_GAIN -> { interrupted = false; onAction?.invoke("focus-back") }
+        }
+      }.build()
+    focus = req
+    am.requestAudioFocus(req)
+  }
+
+  private fun dropFocus() {
+    val req = focus ?: return
+    if (Build.VERSION.SDK_INT >= 26) getSystemService(AudioManager::class.java).abandonAudioFocusRequest(req)
+    focus = null
+  }
+
+  private fun holdWake() {
+    if (wake?.isHeld == true) return
+    wake = getSystemService(PowerManager::class.java).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "sangatsaathi:bgvoice").apply { setReferenceCounted(false); acquire(WAKE_LOCK_MAX_MS) }
+  }
+
+  private fun releaseWake() { wake?.takeIf { it.isHeld }?.release(); wake = null }
+
+  private fun end() {
+    playing = false
+    interrupted = false
+    handler.removeCallbacks(tick)
+    dropFocus(); releaseWake()
+    session?.release(); session = null
+    running = false
+    stopForeground(STOP_FOREGROUND_REMOVE)
+    stopSelf()
+  }
+
+  override fun onDestroy() {
+    handler.removeCallbacks(tick)
+    if (running) { running = false; dropFocus(); releaseWake(); session?.release(); session = null }
+    super.onDestroy()
+  }
+}

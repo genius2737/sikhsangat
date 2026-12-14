@@ -194,6 +194,7 @@ export default function Settings() {
       {on('affirm_everywhere') ? (
         <ListGroup>
           <ListItem icon="heart-outline" label="Background affirmations" detail="Faint words behind every screen. Pause or switch off here." onPress={() => router.push('/affirmations/background')} />
+          {on('bg_voice') ? <ListItem icon="heart-outline" label="Background voice" detail="A calm voice reads your lines quietly. Start, voice, volume and Run all day." onPress={() => router.push('/affirmations/voice')} /> : null}
         </ListGroup>
       ) : null}
       <ReminderSettings />

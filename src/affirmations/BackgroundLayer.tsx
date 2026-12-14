@@ -9,12 +9,13 @@ import { fonts, GURMUKHI_LINE } from '@/ui';
 import { useReducedMotion } from '@/simran/hooks';
 import { useListen } from '@/listen/PlayerProvider';
 import {
-  WORD_COLOUR, cleanRows, createLimiter, linesFor, mayRun, mayShowHere, pickLine, placeFor, planFor,
+  clampOpacity, clampSize, colourFor, cleanRows, createLimiter, linesFor, mayRun, mayShowHere, pickLine, placeFor, planFor,
   type EverywhereLine,
 } from './everywhere';
 import { useEverywhere } from './everywhereStore';
+import { getSession } from './bgvoiceStore';
+import { lineForSlot, slotOf } from './bgvoice';
 
-const SIZE = 22;
 const useNative = Platform.OS !== 'web';
 
 // True while a text box has the focus (web: any input; phone: while the device keyboard is up).
@@ -45,8 +46,10 @@ export default function Everywhere() {
   const typing = useTyping();
   const playing = useListen().phase === 'playing';
   const lines = useMemo(() => cleanRows((content as any).affirm_lines), [content]);
-  const pool = useMemo(() => linesFor(lines, prefs.category), [lines, prefs.category]);
+  const pool = useMemo(() => linesFor(lines, prefs.category, prefs.unticked), [lines, prefs.category, prefs.unticked]);
   const run = mayRun(on('affirm_everywhere'), prefs);
+  const size = clampSize(prefs.size);
+  const voiceFeature = on('bg_voice');
 
   const [shown, setShown] = useState<{ line: EverywhereLine; top: number; left: number } | null>(null);
   const opacity = useRef(new Animated.Value(0)).current;
@@ -58,7 +61,7 @@ export default function Everywhere() {
 
   useEffect(() => {
     if (!run || !pool.length) { setShown(null); return; }
-    const plan = planFor(prefs.speed);
+    const plan = { ...planFor(prefs.speed, prefs.intervalSec), peak: clampOpacity(prefs.opacity) };
     const limiter = createLimiter();
     let timer: ReturnType<typeof setTimeout> | undefined;
     let anim: Animated.CompositeAnimation | undefined;
@@ -66,15 +69,19 @@ export default function Everywhere() {
     let live = true;
     const next = () => {
       if (!live) return;
-      timer = setTimeout(tick, plan.gap);
+      // While the background voice runs, lines change on the same time slots as the voice, so both show the same line.
+      const s = getSession();
+      const synced = voiceFeature && s.running;
+      timer = setTimeout(tick, synced ? Math.max(plan.gap / 2, s.startedAt + (slotOf(Date.now(), s.startedAt, plan.gap) + 1) * plan.gap - Date.now()) : plan.gap);
     };
     const tick = () => {
       if (!live) return;
       if (!mayShowHere(prefsRef.current, here.current) || !limiter.allow(Date.now())) { next(); return; }
-      const line = pickLine(pool, last, Math.random());
+      const s = getSession();
+      const line = voiceFeature && s.running ? lineForSlot(pool, s.seed, slotOf(Date.now(), s.startedAt, plan.gap)) : pickLine(pool, last, Math.random());
       if (!line) { next(); return; }
       last = line.id;
-      const p = placeFor(Math.random(), Math.random());
+      const p = placeFor(Math.random(), Math.random(), prefsRef.current.position);
       setShown({ line, top: p.top, left: p.left });
       if (still) {
         // Reduced motion: one steady faint line, no fade, replaced slowly.
@@ -92,7 +99,7 @@ export default function Everywhere() {
     };
     next();
     return () => { live = false; if (timer) clearTimeout(timer); anim?.stop(); opacity.setValue(0); setShown(null); };
-  }, [run, pool, prefs.speed, still, opacity]);
+  }, [run, pool, prefs.speed, prefs.intervalSec, prefs.opacity, prefs.position, voiceFeature, still, opacity]);
 
   // Hide at once when the screen no longer allows it (a reader opened, a box focused, audio started).
   const blocked = !mayShowHere(prefs, { path, typing, playing });
@@ -105,7 +112,7 @@ export default function Everywhere() {
       importantForAccessibility="no-hide-descendants"
       {...web}
       numberOfLines={2}
-      style={[styles.word, { top: `${shown.top}%`, left: `${shown.left}%`, opacity, color: dark ? WORD_COLOUR.dark : WORD_COLOUR.light }]}
+      style={[styles.word, { top: `${shown.top}%`, left: `${shown.left}%`, opacity, color: colourFor(prefs.colour, dark), fontSize: size, lineHeight: GURMUKHI_LINE(size) }]}
     >
       {shown.line.text}
     </Animated.Text>
@@ -113,5 +120,5 @@ export default function Everywhere() {
 }
 
 const styles = StyleSheet.create({
-  word: { position: 'absolute', maxWidth: '60%', fontFamily: fonts.body, fontSize: SIZE, lineHeight: GURMUKHI_LINE(SIZE) },
+  word: { position: 'absolute', maxWidth: '60%', fontFamily: fonts.body, fontSize: 22, lineHeight: GURMUKHI_LINE(22) },
 });
