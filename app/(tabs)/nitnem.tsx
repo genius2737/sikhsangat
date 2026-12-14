@@ -12,6 +12,7 @@ import { fraction } from '@/reader/position';
 import { useContent } from '@/content';
 import { FeedbackLink } from '@/feedback/FeedbackLink';
 import { ScrollRow } from '@/ScrollRow';
+import { AddedNitnem } from '@/gutkas/components';
 
 const FILTERS = ['All', 'Morning', 'Evening', 'Night'] as const;
 type Filter = (typeof FILTERS)[number];
@@ -84,6 +85,7 @@ export default function Nitnem() {
           </ArchGrid>}
         </View>
       ))}
+      <AddedNitnem />
       <FeedbackLink screen="nitnem" />
     </Screen>
   );

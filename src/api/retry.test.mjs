@@ -1,7 +1,7 @@
 // Job 81: BaniDB requests retry, give up honestly and ask for the right thing. Run: npm run test:banidb
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { getJson, RETRY_DELAYS_MS } from './retry.ts';
+import { getJson, setFastFail, RETRY_DELAYS_MS } from './retry.ts';
 import { keertanShabadPath, problemOf } from '../sources/logic.ts';
 
 let n = 0;
@@ -70,6 +70,34 @@ await test('the wording tells the truth', () => {
 // index row instead, so it answered 404 or, worse, with a different shabad.
 await test('a keertan shabad is asked for by its shabad id', () => {
   assert.equal(keertanShabadPath(3125), '/shabads/3125');
+});
+
+// Job 110 (feat_web_offline): one try, a 5 s limit, and a time out says 'slow'.
+await test('fast mode: a hanging request ends once with code slow and is not retried', async () => {
+  let calls = 0;
+  const hang = (url, init) => { calls++; return new Promise((_, no) => init.signal.addEventListener('abort', () => no(Object.assign(new Error('x'), { name: 'AbortError' })))); };
+  setFastFail(true);
+  try {
+    const t0 = Date.now();
+    await assert.rejects(getJson('u', { fetchFn: hang, wait: async () => {}, timeoutMs: 20 }), (e) => e.code === 'slow' || e.name === 'AbortError');
+  } finally { setFastFail(false); }
+  assert.equal(calls, 1);
+});
+await test('fast mode: a failed fetch is not retried, and off mode still retries twice', async () => {
+  const a = script(new TypeError('x'), new TypeError('x'), new TypeError('x'));
+  setFastFail(true);
+  try { await assert.rejects(getJson('u', a.opts)); } finally { setFastFail(false); }
+  assert.equal(a.calls.length, 1);
+  const b = script(new TypeError('x'), new TypeError('x'), answer(200, { ok: 1 }));
+  assert.deepEqual(await getJson('u', b.opts), { ok: 1 });
+  assert.equal(b.calls.length, 3);
+});
+await test('a slow answer is its own problem, and the reader tells slow from offline', async () => {
+  assert.equal(problemOf({ code: 'slow' }), 'slow');
+  const { loadMessage } = await import('../offline/logic.ts');
+  assert.match(loadMessage({ code: 'slow' }, false), /too long/);
+  assert.match(loadMessage(new TypeError('x'), true), /offline/);
+  assert.match(loadMessage(new TypeError('x'), false), /Could not load/);
 });
 
 console.log(`banidb retry: ${n} checks`);

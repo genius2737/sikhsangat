@@ -1,0 +1,140 @@
+// SikhNet Play (feat_sikhnet_links): SikhNet's browse categories, artists and track titles, searchable. A row opens
+// the track's own page inside the app (openLink, app/view.tsx). Links only: nothing is played, downloaded or stored
+// here, and nothing starts by itself. The category or artist chosen is in the address, so Back works.
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { Pressable, Text, View } from 'react-native';
+import { Stack, router, useLocalSearchParams } from 'expo-router';
+import { ArchGrid, ArchTile, Button, ListGroup, Pill, Screen, column, radius, type, typo, useTheme } from '@/ui';
+import { Icon } from '@/art/Icon';
+import { EmptyListen, EmptyOffline, EmptySearch } from '@/art';
+import { SearchField, StateNote } from '@/page/parts';
+import { Credit, Tabs } from '@/listen/page';
+import { API_URL, useContent } from '@/content';
+import { openLink } from '@/links/open';
+import { searchAny } from '@/keyboard/logic';
+import { useKirtanLang } from '@/kirtanlibrary/hooks';
+import { LANGS } from '@/kirtanlibrary/logic';
+import { LABELS, PAGE, TITLE, filterTracks, groups, trackUrl, type Catalogue, type TrackRow } from '@/sikhnetplay/logic';
+
+const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
+const index = (v: string | undefined, size: number) => (v != null && /^\d+$/.test(v) && Number(v) < size ? Number(v) : undefined);
+
+export default function SikhnetPlay() {
+  const t = useTheme();
+  const { on, online } = useContent();
+  const [lang, setLang] = useKirtanLang();
+  const L = LABELS[lang];
+  const p = useLocalSearchParams<{ cat?: string; artist?: string }>();
+  const [data, setData] = useState<Catalogue | null>(null);
+  const [failed, setFailed] = useState(false);
+  const [by, setBy] = useState<'category' | 'artist'>('category');
+  const [query, setQuery] = useState('');
+  const [shown, setShown] = useState(PAGE);
+  const enabled = on('sikhnet_links');
+
+  // The list is large, so it is read only when this screen is opened.
+  const load = useCallback(() => {
+    setFailed(false);
+    import('@/data/seed/sikhnet_play_links.json').then((m) => setData((m.default ?? m) as unknown as Catalogue)).catch(() => setFailed(true));
+  }, []);
+  useEffect(() => { if (enabled) load(); }, [enabled, load]);
+
+  const category = data ? index(one(p.cat), data.categories.length) : undefined;
+  const artist = data ? index(one(p.artist), data.artists.length) : undefined;
+  const picked = category != null || artist != null;
+  useEffect(() => { setQuery(''); setShown(PAGE); }, [category, artist, by]);
+
+  const three = on('keypads');
+  const list = useMemo(
+    () => (data && (picked || query.trim()) ? searchAny(three, query, (q) => filterTracks(data, { category, artist, query: q })) : []),
+    [data, picked, query, category, artist, three]);
+  const found = useMemo(
+    () => (data && !picked ? (by === 'artist' ? searchAny(three, query, (q) => groups(data, 'artist', q)) : groups(data, 'category')) : []),
+    [data, picked, by, query, three]);
+
+  const title = <Stack.Screen options={{ title: TITLE }} />;
+  if (!enabled) return <Screen style={column}>{title}<StateNote art={EmptyListen} body={L.off} /></Screen>;
+
+  const typed = (v: string) => { setQuery(v); setShown(PAGE); };
+  const more = (total: number) => (total > shown ? <Button title={L.more} tone="ghost" onPress={() => setShown(shown + PAGE)} style={{ marginTop: 12 }} /> : null);
+
+  const track = (r: TrackRow) => {
+    const detail = [data!.artists[r[1]], r[2]].filter(Boolean).join(' · ');
+    return (
+      <Pressable key={r[3]} onPress={() => openLink(trackUrl(r), { title: r[0], source: TITLE })} accessibilityRole="button"
+        accessibilityLabel={`${r[0]}. ${detail}. ${L.open}`}
+        style={({ pressed }) => ({ minHeight: 64, paddingHorizontal: 6, paddingVertical: 10, flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: pressed ? t.sand : 'transparent' })}>
+        <View style={{ flex: 1 }}>
+          <Text style={[typo('bodyStrong', r[0]), { color: t.ink }]}>{r[0]}</Text>
+          {detail ? <Text style={[type.small, { color: t.sub }]}>{detail}</Text> : null}
+          <Text style={[typo('label', L.open), { color: t.ink, textDecorationLine: 'underline' }]}>{L.open}</Text>
+        </View>
+        <Icon name="chevron-forward" size={18} color={t.sub} />
+      </Pressable>
+    );
+  };
+
+  const heading = category != null ? data!.categories[category] : artist != null ? data!.artists[artist] : '';
+  const searchingTracks = picked || by === 'category';
+
+  return (
+    <Screen style={column}>
+      {title}
+      <View accessibilityRole="radiogroup" style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 12 }}>
+        {LANGS.map((x) => <Pill key={x.id} label={x.label} active={lang === x.id} onPress={() => setLang(x.id)} accessibilityLabel={x.label} />)}
+      </View>
+      <Text style={[typo('body', L.intro), { color: t.sub, marginBottom: 12 }]}>{L.intro}</Text>
+      {API_URL && !online ? <Text accessibilityLiveRegion="polite" style={[typo('small', L.offline), { color: t.ink, backgroundColor: t.sand, borderRadius: radius.card, padding: 12, marginBottom: 12 }]}>{L.offline}</Text> : null}
+
+      {failed ? <StateNote art={EmptyOffline} kind="error" body={L.failed} action={L.retry} onAction={load} />
+        : !data ? <StateNote kind="loading" body={L.loading} />
+        : !data.tracks.length ? <StateNote art={EmptyListen} body={L.empty} />
+        : (
+          <>
+            {picked ? (
+              <View style={{ flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 8, marginBottom: 12 }}>
+                <Pill label={L.back} icon="arrow-back" onPress={() => (router.canGoBack() ? router.back() : router.replace('/sikhnet-play' as never))} />
+                <Text accessibilityRole="header" style={[typo('heading', heading), { color: t.ink, flex: 1 }]}>{heading}</Text>
+              </View>
+            ) : (
+              <Tabs<'category' | 'artist'> role="button" value={by} onChange={setBy} items={[{ key: 'category', label: L.categories }, { key: 'artist', label: L.artists }]} />
+            )}
+            <SearchField value={query} onChangeText={typed} placeholder={searchingTracks ? L.searchTracks : L.searchArtists}
+              accessibilityLabel={searchingTracks ? L.searchTracks : L.searchArtists} style={{ marginVertical: 12 }} />
+
+            {picked || (by === 'category' && query.trim()) ? (
+              list.length ? (
+                <>
+                  <Text accessibilityLiveRegion="polite" style={[type.label, { color: t.sub, marginBottom: 8 }]}>{`${L.tracks}: ${list.length.toLocaleString()}`}</Text>
+                  <ListGroup>{list.slice(0, shown).map(track)}</ListGroup>
+                  {more(list.length)}
+                </>
+              ) : <StateNote art={EmptySearch} body={L.noResults} />
+            ) : !found.length ? <StateNote art={EmptySearch} body={L.noResults} />
+              : by === 'category' ? (
+                <ArchGrid>
+                  {found.map(([i, name, n]) => <ArchTile key={i} icon="musical-notes" label={name} detail={`${L.tracks}: ${n.toLocaleString()}`} onPress={() => router.push({ pathname: '/sikhnet-play', params: { cat: String(i) } } as never)} />)}
+                </ArchGrid>
+              ) : (
+                <>
+                  <ListGroup>
+                    {found.slice(0, shown).map(([i, name, n]) => (
+                      <Pressable key={i} onPress={() => router.push({ pathname: '/sikhnet-play', params: { artist: String(i) } } as never)} accessibilityRole="button"
+                        accessibilityLabel={`${name}. ${L.tracks}: ${n}`}
+                        style={({ pressed }) => ({ minHeight: 56, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 6, paddingVertical: 10, backgroundColor: pressed ? t.sand : 'transparent' })}>
+                        <Text style={[typo('bodyStrong', name), { color: t.ink, flex: 1 }]}>{name}</Text>
+                        <Text style={[type.small, { color: t.sub }]}>{n.toLocaleString()}</Text>
+                        <Icon name="chevron-forward" size={18} color={t.sub} />
+                      </Pressable>
+                    ))}
+                  </ListGroup>
+                  {more(found.length)}
+                </>
+              )}
+            <Text style={[type.small, { color: t.sub, marginTop: 12 }]}>{`${L.read} ${data.readDate}`}</Text>
+          </>
+        )}
+      <Credit>{L.credit}</Credit>
+    </Screen>
+  );
+}

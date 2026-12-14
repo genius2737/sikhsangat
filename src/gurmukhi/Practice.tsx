@@ -2,21 +2,29 @@ import React, { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { Button, fonts, GText, P, radius, type, useTheme } from '@/ui';
 import { Icon } from '@/art/Icon';
-import { Letter } from '@/data/gurmukhi';
+import { Letter, LETTERS } from '@/data/gurmukhi';
 import { isCorrect, makeRound, Question, ROUND_LENGTH } from './quiz';
+import { SpeakRow, S } from './SoundParts';
+import type { Sound } from './useSound';
 
-type Props = { best: number; onFinish: (score: number) => void; onExit: () => void };
+// sound: with it, every question is played aloud and the answer is picked from the letters (the sound quiz, feat_gurmukhi_sound).
+// The letters that can be played, so a sound question never has nothing to hear. Under four, the quiz is not offered.
+export const soundPool = (sound: Sound): Letter[] => LETTERS.filter((l) => sound.source(l.glyph).kind !== 'none');
 
-export function Practice({ best, onFinish, onExit }: Props) {
+type Props = { best: number; onFinish: (score: number) => void; onExit: () => void; sound?: Sound };
+
+export function Practice({ best, onFinish, onExit, sound }: Props) {
+  const bySound = !!sound;
+  const pool = sound ? soundPool(sound) : undefined;
   const t = useTheme();
-  const [round, setRound] = useState<Question[]>(() => makeRound());
+  const [round, setRound] = useState<Question[]>(() => makeRound(Math.random, pool, bySound));
   const [pos, setPos] = useState(0);
   const [score, setScore] = useState(0);
   const [choice, setChoice] = useState<Letter | null>(null);
   const [done, setDone] = useState<{ score: number; newBest: boolean } | null>(null);
 
   const restart = () => {
-    setRound(makeRound());
+    setRound(makeRound(Math.random, pool, bySound));
     setPos(0);
     setScore(0);
     setChoice(null);
@@ -72,8 +80,10 @@ export function Practice({ best, onFinish, onExit }: Props) {
       </View>
 
       <View style={{ alignItems: 'center', paddingVertical: 12 }}>
-        <P muted>{q.kind === 'glyph' ? 'What is this letter called?' : 'Which letter is this?'}</P>
-        {q.kind === 'glyph' ? (
+        <P muted>{q.kind === 'sound' ? S.quizHear : q.kind === 'glyph' ? 'What is this letter called?' : 'Which letter is this?'}</P>
+        {q.kind === 'sound' && sound ? (
+          <View style={{ marginVertical: 14 }}><SpeakRow sound={sound} text={q.answer.glyph} name="this letter" center /></View>
+        ) : q.kind === 'glyph' ? (
           <GText size={96}>{q.answer.glyph}</GText>
         ) : (
           <View style={{ alignItems: 'center', marginVertical: 18 }}>

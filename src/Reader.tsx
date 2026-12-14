@@ -1,5 +1,7 @@
 import React, { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Alert, AppState, BackHandler, Platform, Pressable, ScrollView, Text, View, type LayoutChangeEvent } from 'react-native';
+import { isFastFail } from '@/api/retry';
+import { loadMessage } from '@/offline/logic';
+import { Alert, Animated, AppState, BackHandler, Platform, Pressable, ScrollView, Text, View, useWindowDimensions, type LayoutChangeEvent } from 'react-native';
 import * as Clipboard from 'expo-clipboard';
 import { Icon, type IconName } from './art/Icon';
 import { EmptyOffline } from './art/objects';
@@ -27,9 +29,15 @@ import { FollowBar } from './paath/components';
 import { tr, type Lang } from './paath/logic';
 import { useAppLang } from './onboarding/store';
 import { joinClosingMarks, spaceBefore } from './reader/closing';
-import { SectionsPane } from './reader/SectionsPane';
+import { SectionsPane as PolishSectionsPane } from './reader/PolishSectionsPane';
 import { pressedState } from '@/a11y';
 import { ScrollRow } from '@/ScrollRow';
+import { useListen } from '@/listen/PlayerProvider';
+import { SectionsPane } from './reader/SectionsPane';
+import { SECTION_TEXT } from './reader/sectionStrings';
+import { buildSections, sectionAt } from './reader/sections';
+import { loadPlace, savePlace } from './reader/placeStore';
+import { useSaveItem } from '@/favourites/FavSheet';
 
 // A spot to scroll back to: a verse and how far into it, or a raw offset saved by older builds in the main store.
 type Target = { verse: number; ratio: number } | { y: number };
@@ -68,7 +76,8 @@ export function Reader({ id, load, header, footer, panel, baniId, aids, follow: 
   const polish = usePolish();
   const still = useMotionOff();
   const insets = useSafeAreaInsets();
-  const { state, setSetting, markRead, toggleFav, isFav } = useApp();
+  const { state, setSetting, markRead, isFav } = useApp();
+  const save = useSaveItem();
   const rs = useReaderState();
   const s = state.settings;
   const { on } = useContent();
@@ -96,6 +105,26 @@ export function Reader({ id, load, header, footer, panel, baniId, aids, follow: 
     const sub = BackHandler.addEventListener('hardwareBackPress', () => { setOptions(false); return true; });
     return () => sub.remove();
   }, [options]);
+  // Sections pane (feat_path_side_pane): a side list of the bani's own sections. A column beside the text from 1280 px,
+  // a sheet that slides over it on a phone. Closed again by Back, Escape, a swipe or the close button.
+  const paneOn = on('path_side_pane');
+  const { width: winW } = useWindowDimensions();
+  const wide = winW >= 1280;
+  const [pane, setPane] = useState(false);
+  const [secNow, setSecNow] = useState(0);
+  const [markAt, setMarkAt] = useState(-1);
+  const [placeId, setPlaceId] = useState<string | null>(null);
+  const { seekTo } = useListen();
+  useEffect(() => {
+    if (!pane || wide) return;
+    if (Platform.OS === 'web') {
+      const key = (e: KeyboardEvent) => { if (e.key === 'Escape') setPane(false); };
+      window.addEventListener('keydown', key);
+      return () => window.removeEventListener('keydown', key);
+    }
+    const sub = BackHandler.addEventListener('hardwareBackPress', () => { setPane(false); return true; });
+    return () => sub.remove();
+  }, [pane, wide]);
   // Follow along: the highlighted line (-1 for none) and whether it is moving on by itself.
   const [hl, setHl] = useState(-1);
   const [following, setFollowing] = useState(false);
@@ -111,6 +140,8 @@ export function Reader({ id, load, header, footer, panel, baniId, aids, follow: 
   const saved = isFav(id);
   const speed = rs.state.speed;
   const audio = useReaderAudio(baniId ?? null, verses);
+  const model = useMemo(() => (paneOn && verses ? buildSections(verses) : { kind: 'lines' as const, list: [] }), [paneOn, verses]);
+  const hasPane = paneOn && model.list.length > 0;
   // Paath audio (feat_paath_audio): Follow along lights one line at a time; word sync (above) wins where it exists.
   const lines = useMemo(() => verses?.map((v) => v.gurmukhi) ?? null, [verses]);
   // Which Hindi aids BaniDB returned for this text (readers without their own aids: SGGS, Nitnem, Hukamnama).
@@ -118,7 +149,15 @@ export function Reader({ id, load, header, footer, panel, baniId, aids, follow: 
   // Three scripts (feat_three_scripts): which of Roman, Devanagari and the meanings BaniDB returned for this text.
   const hv = useMemo(() => haveScripts(verses), [verses]);
   const gurmukhiOn = !three || s.gurmukhi || !canHideGurmukhi(hv, s.translit, s.hindiTranslit);
-  const fa = useFollowAlong(baniId, lines, audio.tracks.length > 0);
+  const fa = useFollowAlong(baniId, lines, audio.tracks.some((x) => x.timed !== false));
+  // The wide screen opens with the column showing; the person's own mark comes back from the phone.
+  useEffect(() => { if (hasPane && wide) setPane(true); }, [hasPane, wide]);
+  useEffect(() => { if (hasPane) loadPlace(id).then(setPlaceId); }, [hasPane, id]);
+  // While a recording plays (or Follow along runs) the section follows the line being sung; else the line on screen.
+  const sungVerse = audio.playing && audio.focus >= 0 ? audio.focus : fa.running && fa.line >= 0 ? fa.line : -1;
+  const sectionNow = hasPane ? (sungVerse >= 0 ? sectionAt(model.list, sungVerse) : Math.min(secNow, model.list.length - 1)) : -1;
+  const placeVerse = placeId && verses ? verses.findIndex((v) => v.id === placeId) : -1;
+  const sideColumn = hasPane && pane && wide;
   // The Granths reading-pace Follow along steps aside where Paath audio's Follow along is on, so only one line is lit.
   const along = fa.enabled ? undefined : followProp;
   // Scrolls the reader makes itself (restoring, auto-scroll, following the audio) are not the listener's hand.
@@ -144,7 +183,7 @@ export function Reader({ id, load, header, footer, panel, baniId, aids, follow: 
     setVerses(null); setErr('');
     boxes.current = []; restored.current = false; finished.current = false; target.current = null;
     setHl(-1); setFollowing(false);
-    load().then((v) => alive && setVerses(v)).catch((e) => alive && setErr(errorOf ? errorOf(e) : 'Could not load. Check your connection and try again.'));
+    load().then((v) => alive && setVerses(v)).catch((e) => alive && setErr(errorOf ? errorOf(e) : loadMessage(e, isFastFail() && typeof navigator !== 'undefined' && navigator.onLine === false)));
     return () => { alive = false; };
   }, [id, attempt]);
 
@@ -312,12 +351,34 @@ export function Reader({ id, load, header, footer, panel, baniId, aids, follow: 
   pickRef.current = pick;
   const onCopy = useCallback((v: Verse) => { pickRef.current(v); }, []);
 
+  // Sections pane: jump the text to a verse, mark the line for a moment, and move the recording to it where it has timing.
+  const jumpTo = (verse: number, mark: boolean) => {
+    userAt.current = 0;
+    aimAt({ verse, ratio: 0 });
+    if (along && hl >= 0) setHl(verse);
+    if (mark) { setMarkAt(verse); setTimeout(() => setMarkAt((m) => (m === verse ? -1 : m)), 4000); }
+    const at = audio.mine ? audio.timeOf(verse) : null;
+    if (at != null) seekTo(at);
+  };
+  const keepPlace = () => {
+    const v = verses?.[Math.max(0, positionAt(boxes.current, y.current).verse)];
+    if (!v) return;
+    savePlace(id, v.id);
+    setPlaceId(v.id);
+  };
+  const sectionsPane = hasPane && pane && verses ? (
+    <SectionsPane verses={verses} model={model} current={sectionNow} lang={lang} wide={wide} still={still} follows={sungVerse >= 0}
+      placeVerse={placeVerse} onJump={jumpTo} onSavePlace={keepPlace} onClose={() => setPane(false)} />
+  ) : null;
+
   const speedIdx = Math.max(0, SPEEDS.indexOf(speed as (typeof SPEEDS)[number]));
 
   const followLabel = fa.running ? tr('pause', fa.lang) : fa.started ? tr('resume', fa.lang) : tr('follow', fa.lang);
 
   return (
-    <View style={{ flex: 1, backgroundColor: t.reader }}>
+    <View style={{ flex: 1, flexDirection: sideColumn ? 'row' : 'column', backgroundColor: t.reader }}>
+      {sideColumn ? <View style={{ width: 380 }}>{sectionsPane}</View> : null}
+      <View style={{ flex: 1, minWidth: 0 }}>
       {err ? (
         <StateNote kind="error" art={EmptyOffline} body={err} action={L.retry} onAction={() => setAttempt((n) => n + 1)} style={COLUMN} />
       ) : null}
@@ -328,15 +389,15 @@ export function Reader({ id, load, header, footer, panel, baniId, aids, follow: 
         scrollEventThrottle={100}
         onLayout={(e) => { view.current.h = e.nativeEvent.layout.height; }}
         onContentSizeChange={(_, h) => { view.current.content = h; apply(); }}
-        onScroll={(e) => { y.current = e.nativeEvent.contentOffset.y; if (Date.now() > ownUntil.current) byHand(); }}
+        onScroll={(e) => { y.current = e.nativeEvent.contentOffset.y; if (Date.now() > ownUntil.current) byHand(); if (hasPane) setSecNow(sectionAt(model.list, positionAt(boxes.current, y.current).verse)); }}
         onScrollBeginDrag={() => { target.current = null; setAuto(false); setOptions(false); byHand(); }}
         onScrollEndDrag={persist}
         onMomentumScrollEnd={persist}
         contentContainerStyle={[COLUMN, { paddingHorizontal: 24, paddingTop: 20, paddingBottom: 56 }]}
       >
         {verses && header ? header : null}
-        {verses?.length && sections?.length && polish ? (
-          <SectionsPane
+        {verses?.length && sections?.length && polish && !hasPane ? (
+          <PolishSectionsPane
             title={L.sections}
             sections={sections.filter((x) => x.index < verses.length)}
             current={() => positionAt(boxes.current, y.current).verse}
@@ -361,7 +422,7 @@ export function Reader({ id, load, header, footer, panel, baniId, aids, follow: 
             v={v}
             i={i}
             word={audio.word && audio.word[0] === i ? audio.word[1] : -1}
-            followed={fa.line === i || audio.line === i}
+            followed={fa.line === i || audio.line === i || markAt === i}
             fontSize={s.fontSize}
             english={aids ? aids.shown.english : mp ? mp.en : s.english}
             translit={aids ? aids.shown.translit : s.translit}
@@ -434,10 +495,28 @@ export function Reader({ id, load, header, footer, panel, baniId, aids, follow: 
               onPress={() => (following ? setFollowing(false) : startFollow())}
               onLongPress={() => { setFollowing(false); setHl(-1); }} />
           ) : null}
+          {hasPane ? <BarButton icon="list" label={SECTION_TEXT[lang].button} name={SECTION_TEXT[lang].title} active={pane} expanded={pane} onPress={() => setPane(!pane)} /> : null}
           <BarButton icon="text" label={text?.options ?? tr('barText', fa.lang)} name={text?.optionsLabel ?? tr('barOptions', lang)} active={options} expanded={options} onPress={() => setOptions(!options)} />
-          <BarButton icon={saved ? 'bookmark' : 'bookmark-outline'} label={saved ? (text?.saved ?? tr('barSaved', fa.lang)) : (text?.save ?? tr('barSave', fa.lang))} active={saved} onPress={() => toggleFav(id)} />
+          <BarButton icon={saved ? 'bookmark' : 'bookmark-outline'} label={saved ? (text?.saved ?? tr('barSaved', fa.lang)) : (text?.save ?? tr('barSave', fa.lang))} active={saved} onPress={() => save({ key: id, title: '' })} />
         </View>
       </View>
+      </View>
+      {hasPane && pane && !wide ? <PaneSheet still={still} onClose={() => setPane(false)}>{sectionsPane}</PaneSheet> : null}
+    </View>
+  );
+}
+
+// The phone's Sections pane: slides in from the left over the text (no slide when motion is reduced); a tap on the
+// dimmed text beside it closes it. The text behind keeps its place.
+function PaneSheet({ children, still, onClose }: { children: React.ReactNode; still: boolean; onClose: () => void }) {
+  const { width } = useWindowDimensions();
+  const w = Math.min(380, Math.round(width * 0.88));
+  const x = useRef(new Animated.Value(still ? 0 : -w)).current;
+  useEffect(() => { if (!still) Animated.timing(x, { toValue: 0, duration: 180, useNativeDriver: Platform.OS !== 'web' }).start(); }, []);
+  return (
+    <View style={{ position: 'absolute', top: 0, bottom: 0, left: 0, right: 0, flexDirection: 'row' }}>
+      <Animated.View style={{ width: w, transform: [{ translateX: x }] }}>{children}</Animated.View>
+      <Pressable onPress={onClose} accessibilityRole="button" accessibilityLabel={SECTION_TEXT.en.close} style={{ flex: 1, backgroundColor: 'rgba(23,42,61,0.35)' }} />
     </View>
   );
 }
@@ -513,7 +592,7 @@ function BarButton({ icon, label, name, active, expanded, onPress, onLongPress }
       style={({ pressed }) => ({ flex: 1, minHeight: 52, borderRadius: radius.chip, alignItems: 'center', justifyContent: 'center', gap: 2, paddingHorizontal: 4, backgroundColor: active ? t.sand : 'transparent', opacity: pressed ? 0.6 : 1 })}
     >
       <View {...decorative(a11y)}><Icon name={icon} size={20} color={active ? t.ink : t.icon} /></View>
-      <Text style={[typo('small', label), { color: t.ink }]} numberOfLines={1}>{label}</Text>
+      <Text style={[typo('small', label), { color: t.ink, textAlign: 'center' }]} numberOfLines={2}>{label}</Text>
     </Pressable>
   );
 }
