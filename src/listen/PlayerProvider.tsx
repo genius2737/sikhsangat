@@ -88,6 +88,16 @@ export function useListen() {
   return v;
 }
 
+// On the web expo-audio's play() drops the browser's promise, so a start the browser blocks (no tap yet, e.g. the alarm
+// screen) was an uncaught error. The screen's own Play button still starts it.
+function playSafely(player: { play: () => void }) {
+  const media = (player as { media?: HTMLMediaElement }).media;
+  if (Platform.OS === 'web' && media) {
+    media.play = () => { const p = HTMLMediaElement.prototype.play.call(media); p.catch(() => {}); return p; };
+  }
+  player.play();
+}
+
 export function ListenProvider({ children }: { children: React.ReactNode }) {
   const player = useAudioPlayer(null, { updateInterval: 500 });
   const [status, setStatus] = useState<AudioStatus | null>(null);
@@ -332,7 +342,7 @@ export function ListenProvider({ children }: { children: React.ReactNode }) {
         { title: it.title, artist: it.kind === 'radio' ? it.note || 'Live radio' : it.artist || 'Kirtan', albumTitle: (it.kind === 'library' || it.kind === 'vyakhya') && it.theme ? it.theme : 'Sangat Saathi' },
         it.kind === 'radio' ? { isLiveStream: true } : { showSeekForward: true, showSeekBackward: true },
       );
-      player.play();
+      playSafely(player);
       setWant(true);
     } catch (e) {
       setWant(false);
@@ -357,7 +367,7 @@ export function ListenProvider({ children }: { children: React.ReactNode }) {
     // Resume a paused recording where it was. Radio always reconnects, so it plays live and not stale buffer.
     if (cur && cur.key === it.key && cur.url === it.url && isRecording(it.kind) && !error && status?.isLoaded) {
       setSleptAt(null);
-      player.play();
+      playSafely(player);
       setWant(true);
       return;
     }
@@ -471,7 +481,7 @@ export function ListenProvider({ children }: { children: React.ReactNode }) {
       // Play only once the seek to the start has finished (on iOS play during a seek can start from the end).
       armGrace();
       const tok = ++playToken.current;
-      const go = () => { if (playToken.current === tok) player.play(); };
+      const go = () => { if (playToken.current === tok) playSafely(player); };
       player.seekTo(RESTART_AT).then(go, go);
     } else if (it) { setNote(null); start(it, true); }
     else if (mode !== 'stop' && queueRef.current.length > 1) setNote(END_OF_LIST);
@@ -644,7 +654,7 @@ export function ListenProvider({ children }: { children: React.ReactNode }) {
     armGrace();
     setWant(true);
     const tok = ++playToken.current;
-    const go = () => { if (playToken.current === tok) player.play(); };
+    const go = () => { if (playToken.current === tok) playSafely(player); };
     player.seekTo(Math.max(RESTART_AT, seconds)).then(go, go);
   }, [player, armGrace]);
 
