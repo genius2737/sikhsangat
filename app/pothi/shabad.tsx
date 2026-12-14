@@ -16,6 +16,8 @@ import { Icon } from '@/art/Icon';
 import { EmptyOffline } from '@/art/objects';
 import { scrollAnimated, iconTextColor } from '@/a11y';
 import { useContent } from '@/content';
+import { useFavFolders, useSaveItem } from '@/favourites/FavSheet';
+import { useApp } from '@/store';
 import {
   FAV_ID, SIZE_STEP, SPEEDS, SPEED_NAMES, addToList, clampSize, createList, credits, inList, lineAt, listById, newListId, pushRecent,
   refOf, removeFromList, shareText, stepInList, toggleFavourite, type PothiLine, type PothiShabad, type Prefs,
@@ -140,6 +142,11 @@ function Reading({ id, listId }: { id: number; listId: string }) {
 
   const ref0 = shabad ? refOf(shabad) : null;
   const fav = !!shabad && inList(st, FAV_ID, shabad.id);
+  // feat_fav_folders: the heart opens the folder picker (kept in Favourites) instead of the Pothi favourites list.
+  const favFolders = useFavFolders();
+  const { isFav } = useApp();
+  const save = useSaveItem();
+  const foldersSaved = favFolders && !!shabad && isFav(`shabad:${shabad.id}`);
   const list = listId ? listById(st, listId) : null;
   const next = list && shabad ? stepInList(st, list.id, shabad.id, 1) : null;
   const prev = list && shabad ? stepInList(st, list.id, shabad.id, -1) : null;
@@ -238,7 +245,7 @@ function Reading({ id, listId }: { id: number; listId: string }) {
             <View style={{ flexDirection: 'row', gap: 4 }}>
               {!following ? <BarButton t={t} icon={auto ? 'pause' : 'arrow-down'} label={auto ? S.stopScroll : S.autoScroll} active={auto} onPress={() => setAuto(!auto)} /> : null}
               <BarButton t={t} icon="text" label={S.textButton} a11y={S.textButtonLabel} active={panel === 'text'} expanded={panel === 'text'} onPress={() => setPanel(panel === 'text' ? null : 'text')} />
-              <BarButton t={t} icon={fav ? 'heart' : 'heart-outline'} label={S.favourite} a11y={fav ? S.unfavourite : S.favourite} active={fav} onPress={() => ref0 && update((s) => toggleFavourite(s, ref0))} />
+              <BarButton t={t} icon={fav || foldersSaved ? 'heart' : 'heart-outline'} label={S.favourite} a11y={fav || foldersSaved ? S.unfavourite : S.favourite} active={fav || foldersSaved} onPress={() => (favFolders ? ref0 && save({ key: `shabad:${ref0.id}`, title: ref0.roman || `Shabad ${ref0.id}`, sub: ref0.ang ? S.ang(ref0.ang) : undefined }) : ref0 && update((s) => toggleFavourite(s, ref0)))} />
               <BarButton t={t} icon="list" label={S.moreButton} a11y={S.moreButtonLabel} active={panel === 'more'} expanded={panel === 'more'} onPress={() => setPanel(panel === 'more' ? null : 'more')} />
             </View>
           </View>

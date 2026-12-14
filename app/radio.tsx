@@ -10,6 +10,7 @@ import { StateNote } from '@/page/parts';
 import { useContent } from '@/content';
 import { RADIO_GROUP, SCREEN_HREF } from '@/amritvela/logic';
 import { creditText, rowAction, stationGroups, stationItem, TEXT, type AmritvelaParts, type RadioRow } from '@/radio/logic';
+import { FavButton } from '@/favourites/FavSheet';
 import { useListen } from '@/listen/PlayerProvider';
 import { useRadioRows } from '@/listen/hooks';
 import NowPlaying from '@/listen/NowPlaying';
@@ -48,8 +49,8 @@ export default function Radio() {
     const state = isCurrent ? (phase === 'error' ? "Couldn't play · tap to retry" : phaseLabel[phase]) : '';
     const icon = row.embed ? 'radio-outline' : row.target === 'amritvela' ? 'chevron-forward' : 'open-outline';
     return (
+    <View key={row.id} style={{ flexDirection: 'row', alignItems: 'center' }}>
     <Pressable
-      key={row.id}
       onPress={() => {
         const act = rowAction(row, AMRITVELA);
         if ('screen' in act) router.push(act.screen as never);
@@ -60,7 +61,7 @@ export default function Radio() {
       accessibilityRole="button"
       accessibilityLabel={row.accessibilityLabel}
       accessibilityHint={it ? (active ? 'Pauses the station' : 'Plays the station in this app') : row.detail}
-      style={({ pressed }) => ({ minHeight: 56, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 6, paddingVertical: 12, backgroundColor: pressed ? t.sand : 'transparent' })}
+      style={({ pressed }) => ({ flex: 1, minHeight: 56, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 6, paddingVertical: 12, backgroundColor: pressed ? t.sand : 'transparent' })}
     >
       <View style={{ flex: 1 }}>
         <Text style={[type.bodyStrong, { color: t.ink }]}>{row.label}</Text>
@@ -69,6 +70,8 @@ export default function Radio() {
       </View>
       {it ? <PlayMark playing={active} current={isCurrent} /> : <View style={{ width: 40, alignItems: 'center' }}><Icon name={icon} size={20} color={t.sub} /></View>}
     </Pressable>
+    <FavButton item={{ key: `radio:${row.id}`, title: row.label }} />
+    </View>
     );
   };
 
