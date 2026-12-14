@@ -6,15 +6,19 @@ import { useSyncExternalStore } from 'react';
 import { Platform } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Directory, File, Paths } from 'expo-file-system';
-import { baniTag, parseSavedTracks, savedFileName, savedWordsName, withSaved, withoutSaved, type LibraryTrack, type SavedTrack } from './logic';
+import * as Network from 'expo-network';
+import { baniTag, canDownload, parseSavedTracks, parseWifiOnly, savedFileName, savedWordsName, withSaved, withoutSaved, type LibraryTrack, type SavedTrack } from './logic';
 import { parseSavedWords, parseWords, type WordTimings } from './wordsync';
 import { getJson, wordsPath } from './api';
 
 export const OFFLINE_SUPPORTED = Platform.OS !== 'web';
 const KEY = 'sangat-saathi:library:saved:v1';
+const WIFI_KEY = 'sangat-saathi:library:wifi-only:v1';
 
-type State = { saved: SavedTrack[]; busy: Record<string, true>; failed: Record<string, true> };
-let state: State = { saved: [], busy: {}, failed: {} };
+// failed: tracks that did not download, kept whole so they can be retried; why: 'wifi' (waiting for Wi-Fi) or 'error'.
+export type Failed = { track: LibraryTrack; why: 'wifi' | 'error' };
+type State = { saved: SavedTrack[]; busy: Record<string, true>; failed: Record<string, Failed>; wifiOnly: boolean };
+let state: State = { saved: [], busy: {}, failed: {}, wifiOnly: false };
 const listeners = new Set<() => void>();
 const set = (next: Partial<State>) => { state = { ...state, ...next }; listeners.forEach((l) => l()); };
 const subscribe = (l: () => void) => { listeners.add(l); return () => { listeners.delete(l); }; };
@@ -31,6 +35,7 @@ let ready: Promise<void> = Promise.resolve();
 function ensureLoaded() {
   if (loaded || !OFFLINE_SUPPORTED) return;
   loaded = true;
+  AsyncStorage.getItem(WIFI_KEY).then((raw) => set({ wifiOnly: parseWifiOnly(raw) })).catch(() => {});
   ready = AsyncStorage.getItem(KEY).then((raw) => {
     const saved = parseSavedTracks(raw).filter((s) => exists(s.file)).map((s) => (s.words && !exists(s.words) ? { ...s, words: '', bani: null } : s));
     set({ saved });
@@ -57,21 +62,47 @@ export async function saveForOffline(t: LibraryTrack) {
   if (!OFFLINE_SUPPORTED || state.busy[t.id]) return;
   const { [t.id]: _, ...failed } = state.failed;
   set({ busy: { ...state.busy, [t.id]: true }, failed });
+  let why: Failed['why'] = 'error';
   try {
+    // Wi-Fi only (feat_download_manager): on mobile data, or when the connection type is not known, nothing is fetched.
+    if (state.wifiOnly && !canDownload(true, await networkKind())) { why = 'wifi'; throw new Error('wifi'); }
     const dir = folder();
     if (!dir.exists) dir.create({ intermediates: true, idempotent: true });
     const file = await File.downloadFileAsync(t.url, new File(dir, savedFileName(t.id)), { idempotent: true });
     // Timings are optional: most tracks have none, and the audio is still worth keeping if this request fails.
     const words = await getJson(wordsPath(t.id)).then((raw) => writeWords(t.id, raw), () => null);
-    set({ saved: withSaved(state.saved, { ...t, file: file.uri, savedAt: Date.now(), words: words?.words ?? '', bani: words?.bani ?? null }) });
+    set({ saved: withSaved(state.saved, { ...t, file: file.uri, savedAt: Date.now(), size: fileSize(file), words: words?.words ?? '', bani: words?.bani ?? null }) });
     persist();
   } catch {
-    set({ failed: { ...state.failed, [t.id]: true } });
+    set({ failed: { ...state.failed, [t.id]: { track: t, why } } });
   } finally {
     const { [t.id]: __, ...busy } = state.busy;
     set({ busy });
   }
 }
+
+const fileSize = (f: File) => { try { return f.size || 0; } catch { return 0; } };
+async function networkKind(): Promise<'wifi' | 'other' | 'unknown'> {
+  try {
+    const n = await Network.getNetworkStateAsync();
+    if (n.type === Network.NetworkStateType.WIFI || n.type === Network.NetworkStateType.ETHERNET) return 'wifi';
+    return n.type === Network.NetworkStateType.UNKNOWN || n.type === Network.NetworkStateType.NONE ? 'unknown' : 'other';
+  } catch { return 'unknown'; }
+}
+
+export function setWifiOnly(on: boolean) {
+  set({ wifiOnly: on });
+  AsyncStorage.setItem(WIFI_KEY, String(on)).catch(() => {});
+}
+
+// Delete every saved copy (the Downloads screen asks first). Failed attempts are cleared too.
+export function deleteAllOffline() {
+  state.saved.forEach((s) => { remove(s.file); remove(s.words); });
+  set({ saved: [], failed: {} });
+  persist();
+}
+
+export const forgetFailed = (id: string) => { const { [id]: _, ...failed } = state.failed; set({ failed }); };
 
 export function deleteOffline(id: string) {
   const s = state.saved.find((x) => x.id === id);
@@ -119,5 +150,7 @@ export function useOffline() {
     fileFor: (id: string) => st.saved.find((s) => s.id === id)?.file ?? null,
     isBusy: (id: string) => !!st.busy[id],
     hasFailed: (id: string) => !!st.failed[id],
+    failed: Object.values(st.failed),
+    wifiOnly: st.wifiOnly,
   };
 }

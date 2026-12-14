@@ -610,6 +610,8 @@
         'Settings in the app: use it on every box (the phone keyboard is the default); the last language is remembered on the phone only',
         'Text typed this way finds the same results in Search (typo tolerant) and saves as standard Unicode',
       ] },
+    { flag: 'feat_download_manager', open: 'library', library: true, note: 'Needs the Library on as well. No API: downloads live on the phone. Phone app only; the web preview shows a note instead.',
+      works: ['Saved for offline lists each copy with its size and the storage used', 'Delete one or Delete all (asks first)', 'A failed download can be tried again', 'Download only on Wi-Fi waits for Wi-Fi before saving', 'Live radio is never saved'] },
     { flag: 'feat_practice_score', open: 'library', note: 'No API: the scoring runs on the phone. Needs a Punjabi speech recogniser (not in the app yet); without one the words show as not checked.',
       works: ['After a sing-along take in Library karaoke, the words sung are compared with the shabad line by line', 'Missed words are named; words lead the score, timing and pitch refine it', 'No overall score while the words are not checked', 'Nothing is uploaded'] },
     // Admin search lives in this dashboard, not in the app: its test is signed in (signedIn), and it answers 404 while off.
