@@ -1,8 +1,9 @@
 import React from 'react';
-import { Linking, Pressable, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 import { Stack } from 'expo-router';
 import { column, MIN_TOUCH, P, raised, Screen, SectionTitle, type, useTheme } from '@/ui';
 import { allRecords } from '@/credits/records';
+import { openLink } from '@/links/open';
 
 // Credits (job 121): every picture in the app with its author, licence and source, and the text and font sources.
 export default function Credits() {
@@ -22,7 +23,7 @@ export default function Credits() {
           <Pressable
             accessibilityRole="link"
             accessibilityLabel={`Open the source page for ${r.title}`}
-            onPress={() => Linking.openURL(r.source).catch(() => {})}
+            onPress={() => openLink(r.source)}
             style={{ minHeight: MIN_TOUCH, justifyContent: 'center' }}
           >
             <Text style={[type.label, { color: t.ink, textDecorationLine: 'underline' }]}>Source and licence</Text>
