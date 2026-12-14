@@ -64,6 +64,7 @@ const DEFAULT_CONFIG: Config = {
   feat_path_side_pane: 'off', // Sections side pane in every bani reader: jump to any ashtpadi / pauri / shabad, search by first letters, resume
   feat_reader_find: 'off', // Find in this text (search the open bani, Ang or Hukamnama and jump to the line)
   feat_list_search: 'off', // search inside Sehaj Paath, Amrit Keertan, Karaoke and News
+  feat_barakhadi: 'off',
   feat_search_scopes: 'off', // search everywhere or only in this section, a box in every long list (src/search/scopes.ts)
   feat_a11y_pass: 'off',
   feat_simran_timer: 'off', // Timed Simran (choose minutes, start and pause, see the time against today's goal)
