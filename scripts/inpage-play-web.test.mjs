@@ -78,12 +78,14 @@ async function main() {
         if (PROVIDERS.test(u)) return r.fulfill({ status: 200, contentType: 'text/html', body: '<!doctype html><title>player</title><p>Official player (stand-in)</p>' });
         if (!u.startsWith(API)) return r.abort('internetdisconnected');
         const url = new URL(u);
-        if (url.pathname === '/api/content') return r.fulfill({ status: 200, contentType: 'application/json', headers: cors, body: JSON.stringify({ version: 7, config: { feat_amritvela: 'on', feat_inpage_play: flag } }) });
-        return r.fulfill({ status: 404, contentType: 'application/json', headers: cors, body: '{}' });
+        if (url.pathname === '/api/content') return r.fulfill({ status: 200, contentType: 'application/json', headers: cors, body: JSON.stringify({ version: 7, config: { feat_amritvela: 'on', feat_inapp_links: 'on', feat_inpage_play: flag } }) });
+        return r.fulfill({ status: 503, contentType: 'application/json', headers: cors, body: '{}' });
       });
+      // Dark is the app's own setting, not the system's.
+      if (scheme === 'dark') await context.addInitScript(() => localStorage.setItem('sangat-saathi:v1', JSON.stringify({ settings: { dark: true } })));
       const page = await context.newPage();
       const errors = [];
-      page.on('console', (m) => { if (m.type() === 'error' && !/Failed to load resource|net::ERR|api\.test|404/.test(m.text())) errors.push(m.text()); });
+      page.on('console', (m) => { if (m.type() === 'error' && !/Failed to load resource|net::ERR|api\.test|404|503/.test(m.text())) errors.push(m.text()); });
       page.on('pageerror', (e) => errors.push(String(e)));
       const players = () => asked.filter((u) => PROVIDERS.test(u));
       const sheet = page.getByTestId('inpage-sheet');
@@ -104,7 +106,7 @@ async function main() {
 
       await check(`${tag}: SikhNet rows say there is no player; Show all and search still work`, async () => {
         const body = await page.locator('body').innerText();
-        assert(/No player available\. SikhNet’s page cannot be shown on the website/.test(body), 'no honest note on a SikhNet row');
+        assert(/No player available\. SikhNet’s website is linked on the next screen/.test(body), 'no honest note on a SikhNet row');
         assert(!/Read the page here/.test(body), 'the old words remain');
         const all = page.getByRole('button', { name: /^Show all \(\d+\)/ }).first();
         const before = await page.getByRole('link').count();
@@ -124,13 +126,15 @@ async function main() {
       });
       await check(`${tag}: Play is 48 px, named with the title, and opens the official player on the page`, async () => {
         const rows = page.getByRole('button', { name: /^Play / }).filter({ has: page.getByTestId('inpage-play') });
-        const b = await rows.first().getByTestId('inpage-play').boundingBox();
+        const b = await rows.last().getByTestId('inpage-play').boundingBox();
         assert(b && b.width >= 48 && b.height >= 48, `mark ${JSON.stringify(b)}`);
-        await rows.first().click();
+        await rows.last().click();
         await sheet.waitFor({ timeout: 8000 });
         assert(page.url().startsWith(`${origin}/amritvela`), `left the page: ${page.url()}`);
         assert(String(await frame()).startsWith('https://embed.music.apple.com/'), 'not Apple Music’s own player');
         assert(/not affiliated with Apple Music/.test(await sheet.innerText()), 'no credit');
+        const lum = await sheet.evaluate((el) => getComputedStyle(el).backgroundColor.match(/\d+/g).slice(0, 3).reduce((a, n) => a + Number(n), 0) / 3);
+        assert(scheme === 'dark' ? lum < 100 : lum > 180, `panel is not ${scheme} (${lum})`);
         const close = await page.getByRole('button', { name: 'Close player' }).boundingBox();
         assert(close && close.width >= 44 && close.height >= 44, 'Close too small');
         await page.screenshot({ path: join(SHOTS, `amritvela-${w}-${scheme}.png`) });
