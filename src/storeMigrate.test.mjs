@@ -57,6 +57,9 @@ test('a full current-version save round-trips', () => {
     version: VERSION,
     settings: { ...DEFAULT_SETTINGS, simranGoal: 54, simranNote: 'Waheguru' },
     favorites: ['hukamnama'],
+    favFolders: [{ id: 'f-nitnem', name: 'Nitnem', keys: ['hukamnama'] }],
+    favMeta: { hukamnama: { title: 'Hukamnama' } },
+    favSeeded: true,
     simran: { '2025-03-01': 10 },
     simranGoals: { '2025-03-01': 54 },
     progress: { 'ang:1': 12 },
@@ -100,6 +103,23 @@ test('wrong container types give empty maps, not a crash', () => {
 });
 test('settings of the wrong type fall back to defaults', () => {
   for (const bad of ['x', 5, [], null]) assert.deepEqual(migrate({ settings: bad }).settings, DEFAULT_SETTINGS);
+});
+
+test('Favourites folders: old saved items all survive and the example folders appear', () => {
+  const keys = ['bani:2', 'ang:12', 'sakhi:s1', 'src:granth:1', 'hukamnama:2024-01-05'];
+  const s = migrate({ version: 2, favorites: keys });
+  assert.deepEqual(s.favorites, keys);
+  assert.deepEqual(s.favFolders.map((f) => f.name), ['Nitnem', 'Kirtan']);
+  assert.equal(s.favSeeded, true);
+});
+test('Favourites folders: the person\'s own folders load as they were, and a folder never holds an unsaved key', () => {
+  const s = migrate({ favorites: ['bani:2'], favSeeded: true, favFolders: [{ id: 'a', name: 'Mine', keys: ['bani:2', 'gone:1'] }], favMeta: { 'news:1': { title: 'x' }, bad: 4 } });
+  assert.deepEqual(s.favFolders, [{ id: 'a', name: 'Mine', keys: ['bani:2'] }]);
+  assert.deepEqual(s.favMeta, { 'news:1': { title: 'x' } });
+});
+test('Favourites folders: deleted example folders do not come back after a restart', () => {
+  const s = migrate({ favorites: ['bani:2'], favSeeded: true, favFolders: [] });
+  assert.deepEqual(s.favFolders, []);
 });
 
 console.log(`${passed} passed`);

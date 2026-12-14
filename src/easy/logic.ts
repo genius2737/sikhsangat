@@ -1,0 +1,92 @@
+// Easy mode (feat_easy_mode, off by default): a short Home for first-time and elder users. Pure logic, no React, so it can
+// be tested on its own. Every row opens a screen that already exists; nothing here is new content.
+import type { Lang } from '../onboarding/logic';
+
+export type EasyId = 'hukamnama' | 'continue' | 'nitnem' | 'kirtan' | 'saved' | 'gurdwaras' | 'search' | 'settings' | 'more';
+export type EasyItem = { id: EasyId; icon: string; href: string };
+
+// At most this many rows (the 8 shortcuts and Everything else), so the page never becomes a second menu.
+export const EASY_MAX = 9;
+
+type Input = {
+  on: (flag: string) => boolean; // the feature switches (useContent().on)
+  hasApi: boolean; // the server address is set (kirtan library needs it)
+  lastBaniId?: number | null; // the bani read most recently, if any
+};
+
+// Plain order of an ordinary day: today's message, the morning bani, kirtan, then what is kept, then finding things.
+// A row whose feature is switched off is left out, never greyed.
+export function easyItems({ on, hasApi, lastBaniId }: Input): EasyItem[] {
+  const out: EasyItem[] = [];
+  if (on('hukamnama')) out.push({ id: 'hukamnama', icon: 'sunny', href: on('daily_hukamnama') && hasApi ? '/daily-hukamnama' : '/hukamnama' });
+  if (on('nitnem')) {
+    // One tap back to the bani being read; the list of all banis is the next row.
+    if (lastBaniId != null) out.push({ id: 'continue', icon: 'bookmark', href: `/bani/${lastBaniId}` });
+    out.push({ id: 'nitnem', icon: 'book', href: '/nitnem' });
+  }
+  if (on('listen')) out.push({ id: 'kirtan', icon: 'musical-notes', href: '/listen' });
+  else if (on('kirtan_library') && hasApi) out.push({ id: 'kirtan', icon: 'musical-notes', href: '/kirtan-library' });
+  out.push({ id: 'saved', icon: 'bookmark', href: '/favorites' });
+  if (on('gurdwaras')) out.push({ id: 'gurdwaras', icon: 'location', href: '/gurdwaras' });
+  if (on('search')) out.push({ id: 'search', icon: 'search', href: '/search' });
+  out.push({ id: 'settings', icon: 'settings', href: '/settings' });
+  out.push({ id: 'more', icon: 'grid', href: '/more' });
+  return out.slice(0, EASY_MAX);
+}
+
+// The words. Punjabi and Hindi: NOT yet checked by a native reader (flagged in notes\107-user-friendly-pass.md).
+type Words = { title: string; detail: string };
+export const EASY_TEXT: Record<EasyId | 'hello', Record<Lang, Words>> = {
+  hello: {
+    en: { title: 'What would you like to do?', detail: 'Tap one big button.' },
+    pa: { title: 'ਤੁਸੀਂ ਕੀ ਕਰਨਾ ਚਾਹੋਗੇ?', detail: 'ਇੱਕ ਵੱਡੇ ਬਟਨ ਨੂੰ ਦਬਾਓ।' },
+    hi: { title: 'आप क्या करना चाहेंगे?', detail: 'एक बड़े बटन को दबाएँ।' },
+  },
+  hukamnama: {
+    en: { title: "Today's Hukamnama", detail: 'Read the message of the day' },
+    pa: { title: 'ਅੱਜ ਦਾ ਹੁਕਮਨਾਮਾ', detail: 'ਅੱਜ ਦਾ ਸੁਨੇਹਾ ਪੜ੍ਹੋ' },
+    hi: { title: 'आज का हुकमनामा', detail: 'आज का संदेश पढ़ें' },
+  },
+  continue: {
+    en: { title: 'Continue reading', detail: '' },
+    pa: { title: 'ਪੜ੍ਹਨਾ ਜਾਰੀ ਰੱਖੋ', detail: '' },
+    hi: { title: 'पढ़ना जारी रखें', detail: '' },
+  },
+  nitnem: {
+    en: { title: 'Nitnem', detail: 'Japji Sahib, Rehras, Sohila and more' },
+    pa: { title: 'ਨਿਤਨੇਮ', detail: 'ਜਪੁਜੀ ਸਾਹਿਬ, ਰਹਰਾਸ, ਸੋਹਿਲਾ ਅਤੇ ਹੋਰ' },
+    hi: { title: 'नितनेम', detail: 'जपुजी साहिब, रहरास, सोहिला और अन्य' },
+  },
+  kirtan: {
+    en: { title: 'Listen to kirtan', detail: 'Press play on a recording' },
+    pa: { title: 'ਕੀਰਤਨ ਸੁਣੋ', detail: 'ਰਿਕਾਰਡਿੰਗ ਚਲਾਓ' },
+    hi: { title: 'कीर्तन सुनें', detail: 'रिकॉर्डिंग चलाएँ' },
+  },
+  saved: {
+    en: { title: 'My favourites', detail: 'Banis and Angs you kept' },
+    pa: { title: 'ਮੇਰੇ ਮਨਪਸੰਦ', detail: 'ਤੁਹਾਡੀਆਂ ਸੰਭਾਲੀਆਂ ਬਾਣੀਆਂ ਅਤੇ ਅੰਗ' },
+    hi: { title: 'मेरी पसंद', detail: 'आपकी सहेजी हुई बाणियाँ और अंग' },
+  },
+  gurdwaras: {
+    en: { title: 'Find a Gurdwara', detail: 'Gurdwaras near you' },
+    pa: { title: 'ਗੁਰਦੁਆਰਾ ਲੱਭੋ', detail: 'ਤੁਹਾਡੇ ਨੇੜੇ ਦੇ ਗੁਰਦੁਆਰੇ' },
+    hi: { title: 'गुरुद्वारा खोजें', detail: 'आपके पास के गुरुद्वारे' },
+  },
+  search: {
+    en: { title: 'Search', detail: 'Find a bani, shabad or kirtan' },
+    pa: { title: 'ਖੋਜ', detail: 'ਬਾਣੀ, ਸ਼ਬਦ ਜਾਂ ਕੀਰਤਨ ਲੱਭੋ' },
+    hi: { title: 'खोज', detail: 'बाणी, शबद या कीर्तन खोजें' },
+  },
+  settings: {
+    en: { title: 'Text size and language', detail: 'Make the words bigger, change language' },
+    pa: { title: 'ਅੱਖਰਾਂ ਦਾ ਆਕਾਰ ਅਤੇ ਭਾਸ਼ਾ', detail: 'ਅੱਖਰ ਵੱਡੇ ਕਰੋ, ਭਾਸ਼ਾ ਬਦਲੋ' },
+    hi: { title: 'अक्षरों का आकार और भाषा', detail: 'अक्षर बड़े करें, भाषा बदलें' },
+  },
+  more: {
+    en: { title: 'Everything else', detail: 'All sections of the app' },
+    pa: { title: 'ਹੋਰ ਸਭ ਕੁਝ', detail: 'ਐਪ ਦੇ ਸਾਰੇ ਭਾਗ' },
+    hi: { title: 'बाकी सब कुछ', detail: 'ऐप के सभी भाग' },
+  },
+};
+
+export const easyText = (id: EasyId | 'hello', lang: Lang): Words => EASY_TEXT[id][lang] ?? EASY_TEXT[id].en;

@@ -160,7 +160,7 @@ test('errors: busy, missing and offline each get a polite message in all three l
   assert.equal(problemOf({ status: 429 }), 'busy');
   assert.equal(problemOf({ status: 404 }), 'missing');
   assert.equal(problemOf(new Error('x')), 'offline');
-  for (const l of ['en', 'pa', 'hi']) for (const p of ['busy', 'missing', 'offline']) assert.ok(S[l].problems[p]);
+  for (const l of ['en', 'pa', 'hi']) for (const p of ['busy', 'missing', 'offline', 'slow']) assert.ok(S[l].problems[p]);
 });
 test('every label exists in Punjabi, English and Hindi', () => {
   const keys = (o) => Object.keys(o).sort();

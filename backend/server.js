@@ -52,6 +52,7 @@ const pothi = require('./pothi');
 const accounts = require('./accounts');
 const vyakhya = require('./vyakhya');
 const artists = require('./artists');
+const titles = require('./titles');
 const tvsync = require('./tvsync');
 const tvGate = require('./tvgate');
 const babyNames = require('./names');
@@ -80,6 +81,9 @@ const DATA_DIR = process.env.DATA_DIR || path.join(__dirname, 'data');
 const loudness = require('./loudness').store(DATA_DIR);
 const sehaj = require('./sehaj');
 const sehajCorrectedDir = process.env.SEHAJ_CORRECTED_DIR || path.join(DATA_DIR, 'sehaj-corrected');
+const avLocal = require('./amritvelalocal');
+const avLocalDir = process.env.AMRITVELA_LOCAL_DIR || path.join(DATA_DIR, 'amritvela-audio');
+const avLocalAudio = sehaj.audio(avLocalDir, '', () => avLocal.allowedNames(avLocalDir), avLocal.EXT);
 const sehajAudio = sehaj.audio(process.env.SEHAJ_AUDIO_DIR || path.join(DATA_DIR, 'sehaj-audio'), sehajCorrectedDir);
 // FRAMECHECK_ALLOW_PRIVATE=1 is for the tests only (their stand-in sites run on this machine).
 const frameCheck = require('./framecheck').create({ dataDir: DATA_DIR, allowPrivate: process.env.FRAMECHECK_ALLOW_PRIVATE === '1' });
@@ -341,6 +345,14 @@ const SCHEMA = {
     // Gatka and Turban tying videos (owner v5, part 2.2): a row can be shown only with a permission or licence note.
     ...(n === 'videos_links' ? { check: (row) => (['Gatka', 'Turban tying'].includes(row.section) && (row.status || 'shown') === 'shown' && !review.hasPermission(row)
       ? { field: 'license', msg: 'Gatka and Turban tying videos need a permission or licence note (who allows it, and how) before they can be shown. Set Status to needs review until then.' } : null) } : {}) }])),
+  // Background affirmations (feat_affirm_everywhere): the owner's own short lines, shown faintly behind every screen.
+  // Never Gurbani: verse marks and the Ik Onkar sign are refused here, and the app drops them again on its side.
+  affirm_lines: { label: 'Background affirmations', notice: 'Short, kind lines of your own (60 letters at most). They fade in and out behind every screen when the switch is on. Never put Gurbani here. The app shows each line faintly and slowly, and never over Gurbani text.', fields: [
+    { key: 'text', label: 'Line', type: 'text', required: true,
+      check: (v) => (String(v || '').trim().length > 60 ? 'Keep it to 60 letters or fewer.'
+        : /[॥ੴ]/.test(String(v || '')) ? 'Gurbani is never used here (no verse marks or Ik Onkar sign). Write your own words.' : null) },
+    { key: 'category', label: 'List (for example calm, courage, gratitude)', type: 'text' },
+    { key: 'active', label: 'Show in app?', type: 'select', options: ['yes', 'no'] } ] },
   announcements: { label: 'Announcements', fields: [
     { key: 'title', label: 'Title', type: 'text', required: true },
     { key: 'body', label: 'Message', type: 'textarea' },
@@ -401,21 +413,29 @@ const CONFIG_FIELDS = [
   { key: 'feat_names', label: 'Feature: Baby names', type: 'select', options: ['on', 'off'] },
   { key: 'feat_library', label: 'Feature: Library (SikhLive.com audio)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_karaoke_library', label: 'Feature: Karaoke from the Library and any timed track (not verified label)', type: 'select', options: ['on', 'off'] },
+  { key: 'feat_titles_i18n', label: 'Feature: Track, album, folder, ragi and raag titles in the chosen language (Punjabi and Hindi titles not read by a native speaker yet)', type: 'select', options: ['on', 'off'] },
+  { key: 'feat_chrome_i18n', label: 'Feature: Punjabi and Hindi words on the main screens (not read by a native speaker yet)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_karaoke_scripts', label: 'Feature: Karaoke in three languages (Hindi and Roman words, English and Hindi meaning under each line)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_meanings_punjabi', label: 'Feature: Punjabi meaning first, then Hindi and English, with a switch for each (needs Karaoke in three languages or Three scripts)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_games', label: 'Feature: Learn Gurmukhi / Punjabi (whole section)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_gurmukhi_sound', label: 'Feature: Gurmukhi sound (tap a letter, sign or word to hear it; pronunciation tutor; sound quiz; needs Learn Gurmukhi / Punjabi)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_harmonium', label: 'Feature: Learn Harmonium', type: 'select', options: ['on', 'off'] },
   { key: 'feat_share_card', label: 'Feature: Share as a picture (long-press a verse, then Share picture; and a button on Learn Gurmukhi progress; makes a card with the app name)', type: 'select', options: ['on', 'off'] },
+  { key: 'feat_inapp_links', label: 'Feature: Links open inside the app (audio and video play in our player with a Play button; pages in the viewer; where a site refuses, one button labelled Open the website)', type: 'select', options: ['on', 'off'] },
+  { key: 'feat_inapp_external_player', label: 'Feature: SoundCloud (Amritvela) and SikhNet Play links play inside our own player screen with Back, Previous, Play and Next; where a track cannot play here, one labelled button opens the provider', type: 'select', options: ['on', 'off'] },
   { key: 'feat_list_search', label: 'Feature: Search in long lists (Sehaj Paath by Ang, Amrit Keertan, Karaoke recordings, News headlines)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_search_scopes', label: 'Feature: Two search modes (everywhere, or only in this section) with a search box in every long list', type: 'select', options: ['on', 'off'] },
   { key: 'feat_familytree', label: 'Feature: Family tree (kept on the phone only)', type: 'select', options: ['on', 'off'] },
+  { key: 'feat_gutkas_pothi', label: 'Feature: Gutkas and Pothi Sahib (one home for Nitnem, every bani BaniDB lists, Amrit Keertan and the pothis, with search; replaces the Kirtan Pothi tile in More)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_pothi', label: 'Feature: Kirtan Pothi (find a Shabad, read along with its kirtan)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_affirmations', label: 'Feature: Subliminal Affirmation (Chardi Kala affirmations)', type: 'select', options: ['on', 'off'] },
+  { key: 'feat_affirm_everywhere', label: 'Feature: Background affirmations on every screen (faint lines from your own list, with a photosensitivity notice; never over Gurbani text, kirtan or text boxes)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_points', label: 'Feature: Points, streak and leaderboard (worked out on the server from paaths and malas done; opt-in nickname board; formula in Points settings)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_accounts', label: 'Feature: Save my progress online (optional accounts)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_voice', label: 'Feature: Voice Tutor (lessons read aloud in Hindi)', type: 'select', options: ['on', 'off'] },
+  { key: 'feat_amritvela_local', label: 'Feature: Amritvela Trust local recordings (plays only files the owner approved one by one in Amritvela (local); needs Amritvela Trust on; folder AMRITVELA_LOCAL_DIR)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_amritvela', label: 'Feature: Amritvela Trust (their YouTube channel, in the official YouTube player)', type: 'select', options: ['on', 'off'] },
+  { key: 'feat_sikhnet_links', label: 'Feature: SikhNet Play links (their categories, artists and track titles; each opens SikhNet’s own page inside the app. Links only, no audio)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_radio', label: 'Feature: Radio (SikhNet, Gurdwara, SGPC and other Sikh and Punjabi stations; official https streams play in the app, others open their own websites)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_radio_volume', label: 'Feature: Radio volume (the app’s Volume on every Radio station player: streams, and YouTube station players on the web)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_admin_volume', label: 'Feature: Dashboard player volume (a volume slider and Mute in the player bar, including the Kirtan library)', type: 'select', options: ['on', 'off'] },
@@ -435,16 +455,22 @@ const CONFIG_FIELDS = [
   { key: 'feat_dhadi', label: 'Feature: Dhadi Vaar and SikhSong (official SikhLive.com and SikhNet Play links)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_history', label: 'Feature: Sikh History (the 10 Guru Sahib, the Gurus family and early Sikhs, early Gursikhs, chronology, the Bhagats, Sikh life)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_paath_audio', label: 'Feature: Paath audio (Listen on the official player, and Follow along on every bani)', type: 'select', options: ['on', 'off'] },
+  { key: 'feat_nitnem_folder', label: 'Feature: Nitnem folder with ragis (add a bani by a chosen ragi to the Nitnem folder from the reader and the player, reorder, play the whole folder in order and resume; needs Favourites with folders and the Library on)', type: 'select', options: ['on', 'off'] },
+  { key: 'feat_fav_folders', label: 'Feature: Favourites with folders (heart on every kind of item, Nitnem and Kirtan example folders, rename, delete with undo, move, sort, search, export and import; kept on the phone)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_bani_folders', label: 'Feature: One folder per bani in Paath audio (every reciter version inside; needs Paath audio on)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_my_nitnem', label: 'Feature: Add to my Nitnem (the person builds a daily list of banis, each with the reciters they chose; needs Paath audio on)', type: 'select', options: ['on', 'off'] },
   // Daily Hukamnama (backend/dailyhukamnama.js): SGPC's date, Ang and audio links, text from BaniDB; audio never stored here.
   { key: 'feat_daily_hukamnama', label: "Feature: Today's Hukamnama (Sri Harmandir Sahib: SGPC audio link with credit, text from BaniDB, karaoke, archive)", type: 'select', options: ['on', 'off'] },
+  { key: 'feat_easy_mode', label: 'Feature: Easy Home (a short Home with a few big buttons for elders and first-time users; the full Home stays under Everything else)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_seek10', label: 'Feature: Back 10 s and Forward 10 s buttons on the mini player and the reader audio bar', type: 'select', options: ['on', 'off'] },
   { key: 'feat_repeat_all', label: 'Feature: Repeat all (the player can loop the whole list; Next and Previous wrap round)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_practice_score', label: 'Feature: Practice score (word accuracy of a sing-along take, in Library karaoke)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_harmonium_tutor_landscape', label: 'Feature: Harmonium tutor in landscape (a Tutor button on the sideways playing screens: says which key to press next and what a wrong key was)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_keyboard', label: 'Feature: In-app keyboard (English, Hindi and Punjabi keys on every text box, with Phonetic typing)', type: 'select', options: ['on', 'off'] },
+  { key: 'feat_web_offline', label: 'Feature: Website works offline (keeps the app shell, shows an offline banner, and answers in 5 seconds when the network is blocked)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_keypads', label: 'Feature: Three keypads (Punjabi, English and Hindi switcher on the Pothi and every in-app keyboard)', type: 'select', options: ['on', 'off'] },
+  { key: 'feat_path_side_pane', label: 'Feature: Sections pane in every bani reader (list of ashtpadis, pauris and shabads from BaniDB, first-letter search, join in the middle, continue from here)', type: 'select', options: ['on', 'off'] },
+  { key: 'feat_clean_names', label: 'Feature: Clean ragi names (one name per person with the title kept, bani kept apart from the name, people grouped with a count, Unknown ragi when blank)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_three_scripts', label: 'Feature: Three scripts in the reader and Nitnem (Gurmukhi, Roman, Devanagari, with BaniDB meanings)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_a11y_pass', label: 'Feature: Accessibility pass (screen-reader labels, Punjabi language tag on Gurmukhi text, visible keyboard focus)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_reduced_motion', label: 'Feature: Reduced motion (no page transitions, animated scrolling or pulsing when the device asks for it)', type: 'select', options: ['on', 'off'] },
@@ -460,6 +486,7 @@ const CONFIG_FIELDS = [
   { key: 'ask_ai_per_person', label: 'Ask Sangat Saathi: questions per person per day', type: 'text', default: String(ask.DEFAULT_PER_PERSON), check: ask.checkLimit },
   // News (backend/news.js): headlines with links to each paper. Alerts also need ASK_AI_KEY and a push key on the server.
   { key: 'feat_news', label: "Feature: News (headlines from Punjabi and Sikh papers, each opening the paper's own page)", type: 'select', options: ['on', 'off'] },
+  { key: 'feat_sikh_news', label: 'Feature: Sikh news only (needs News on: keeps only Sikh, Sikhi, Gurdwara and SGPC stories, in five categories, with no repeats)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_news_alerts', label: 'Feature: News alerts (at most 2 a day, chosen by a small model; needs ASK_AI_KEY and a push key)', type: 'select', options: ['on', 'off'] },
   { key: 'ask_ai_daily_cap', label: 'Ask Sangat Saathi: answers per day for everyone together (cost cap)', type: 'text', default: String(ask.DEFAULT_DAILY_CAP), check: ask.checkLimit },
   // Owner request v4, part 2: each new section has its own switch, "review" (waiting for review) by default. Public users
@@ -524,7 +551,15 @@ function saveLibraryCredits(data) {
   fs.writeFileSync(libCreditsFile + '.tmp', JSON.stringify(data, null, 2));
   fs.renameSync(libCreditsFile + '.tmp', libCreditsFile);
 }
-function library() {
+// Title mapping (backend/titles.js): the owner's English, Punjabi and Hindi titles, apart from library.json so a re-import keeps them.
+const titleMapFile = path.join(DATA_DIR, 'title-map.json');
+function titleMap() {
+  try { return titles.cleanMap(JSON.parse(fs.readFileSync(titleMapFile, 'utf8'))); } catch { return titles.cleanMap({}); }
+}
+function saveTitleMap(data) {
+  fs.writeFileSync(titleMapFile + '.tmp', JSON.stringify(data, null, 2));
+  fs.renameSync(titleMapFile + '.tmp', titleMapFile);
+}function library() {
   const m = mtimeOf(libFile), key = `${m}:${mtimeOf(libSettingsFile)}:${mtimeOf(libCreditsFile)}`;
   if (key === lib.key) return lib.index;
   if (!m) { lib = { key, data: null, index: null, error: '' }; return null; }
@@ -756,6 +791,7 @@ const shownRows = (c) => rowHide.visible(hiddenRows(), c, load(c));
 const vyakhyaView = () => vyakhya.publicView(load('vyakhya'), load('sources'));
 function publicRows(c) {
   if (c === 'announcements') return load(c).filter((a) => a.active !== 'no'); // drafts stay private (audit L8)
+  if (c === 'affirm_lines') return load(c).filter((a) => a.active !== 'no');
   if (c === 'vyakhya') return vyakhyaView().items;
   if (c === 'sources') return vyakhyaView().sources;
   if (c === 'tv_lists') return tvsync.tvListsView(load(c));
@@ -981,11 +1017,22 @@ const server = http.createServer(async (req, res) => {
       for (const c of Object.keys(SCHEMA)) if (!NOT_IN_CONTENT.includes(c)) out[c] = publicRows(c);
       return send(res, 200, out);
     }
+    // Amritvela Trust local recordings (feat_amritvela_local): approved rows only, never the whole folder.
+    if (parts[1] === 'amritvela' && (parts[2] === 'local' || parts[2] === 'audio')) {
+      const c = loadConfig(), live = c.feat_amritvela_local === 'on' && c.feat_amritvela === 'on';
+      if (parts[2] === 'local' && req.method === 'GET' && parts.length === 3) return send(res, 200, { tracks: live ? avLocal.publicTracks(avLocalDir) : [], credit: avLocal.CREDIT }, { 'Cache-Control': 'no-store' });
+      if (parts[2] === 'audio' && (req.method === 'GET' || req.method === 'HEAD') && parts.length === 4) return live ? avLocalAudio(req, res, parts[3], false) : send(res, 404, { error: 'Local Amritvela recordings are turned off' });
+      return send(res, 404, { error: 'Not found' });
+    }
     // Sehaj Paath - Giani Mehnga Singh (feat_sehaj): its audio from the owner's folder, and its published word timings.
     // The timings use the Library's address so the app reads them like any other track's, whatever the Library switch.
     if ((req.method === 'GET' || req.method === 'HEAD') && parts[1] === 'sehaj' && parts[2] === 'audio' && parts.length === 4) {
       const c = loadConfig();
       return c.feat_sehaj === 'on' ? sehajAudio(req, res, parts[3], c.feat_sehaj_speed_fix === 'on') : send(res, 404, { error: 'Sehaj Paath is turned off' });
+    }
+    // Titles in the chosen language (feat_titles_i18n): only the owner's Punjabi and Hindi titles; nothing else is sent.
+    if (req.method === 'GET' && parts[1] === 'titles' && !parts[2]) {
+      return loadConfig().feat_titles_i18n === 'on' ? sendCached(req, res, titles.publicMap(titleMap())) : send(res, 404, { error: 'Titles in your language are turned off' });
     }
     if (req.method === 'GET' && parts[1] === 'library' && parts[2] === 'track' && /^mehnga-\d{3}$/.test(parts[3] || '') && parts[4] === 'words' && parts.length === 5) {
       const c = loadConfig();
@@ -1060,6 +1107,17 @@ const server = http.createServer(async (req, res) => {
       }
       const tok = (req.headers.authorization || '').replace('Bearer ', '');
       if (!validToken(tok)) return send(res, 401, { error: 'Unauthorized' });
+      // Amritvela local recordings: the owner approves ONE file at a time, typing the licence note and where the proof is kept.
+      //   GET  /api/admin/amritvela-local
+      //   POST /api/admin/amritvela-local { file, action: approve | unapprove, licenceNote, proof }
+      if (parts[2] === 'amritvela-local' && !parts[3]) {
+        if (req.method === 'POST') {
+          const b = await body(req);
+          const r = avLocal.setApproval(avLocalDir, b.file, b.action, b.licenceNote, b.proof);
+          if (!r.ok) return send(res, r.code, { error: r.error, field: r.field });
+        } else if (req.method !== 'GET') return send(res, 405, { error: 'Method not allowed' });
+        return send(res, 200, { rows: avLocal.adminRows(avLocalDir), folder: path.basename(avLocalDir), on: loadConfig().feat_amritvela_local === 'on' }, { 'Cache-Control': 'no-store' });
+      }
       if (parts[2] === 'logout-all' && req.method === 'POST') { rotateSecret(); return send(res, 200, { ok: true }); }
       if (parts[2] === 'schema') return send(res, 200, { collections: SCHEMA, configFields: CONFIG_FIELDS, mvpOn: MVP_ON, orderable: ORDERABLE, collectionFeature: COLLECTION_FEATURE, hideable: rowHide.HIDEABLE });
       if (parts[2] === 'stats') return send(res, 200, { version: version(), counts: Object.fromEntries(Object.keys(SCHEMA).map((c) => [c, load(c).length])), library: library() ? library().count : 0, kirtanLibrary: (() => { try { return kirtanEntries({ withLibrary: true }).length; } catch { return null; } })(), accounts: accountsApi.counts().accounts, feedbackNew: feedbackApi.counts().new, config: loadConfig() });
@@ -1180,6 +1238,20 @@ const server = http.createServer(async (req, res) => {
           return send(res, 200, { ok: true, updated: changes.length, ...library().credits() });
         } else if (req.method !== 'GET' || parts[4]) return send(res, 404, { error: 'not found' });
         return send(res, 200, library().credits());
+      }
+      // Titles (backend/titles.js).
+      //   GET /api/admin/titles?kind=&q=&suggest=   the owner's titles; suggest= gives a flagged machine suggestion for a Roman title
+      //   PUT /api/admin/titles                    { kind, id, en?, pa?, hi? }  (null or '' = back to automatic)
+      if (parts[2] === 'titles' && !parts[3]) {
+        if (req.method === 'PUT') {
+          const change = await body(req);
+          try { saveTitleMap(titles.setTitle(titleMap(), change)); } catch (e) { return send(res, 400, { error: e.message, field: e.field }); }
+        } else if (req.method !== 'GET') return send(res, 404, { error: 'not found' });
+        const map = titleMap();
+        const kind = url.searchParams.get('kind') || '', q = (url.searchParams.get('q') || '').slice(0, 100), roman = (url.searchParams.get('suggest') || '').slice(0, 160);
+        const rows = Object.keys(map.entries).filter((k) => (!kind || k.startsWith(kind + ':')) && titles.matches(q, map.entries[k], k.split(':').slice(1).join(':'))).slice(0, 500)
+          .map((k) => ({ key: k, ...map.entries[k] }));
+        return send(res, 200, { kinds: titles.KINDS, total: Object.keys(map.entries).length, rows, suggest: roman ? { pa: titles.suggest(roman, 'pa'), hi: titles.suggest(roman, 'hi'), flag: 'machine suggestion' } : null }, { 'Cache-Control': 'no-store' });
       }
       if (parts[2] === 'pothi') return await pothiApi.adminRoute(req, res, parts, url);
       // Admin search: every list at once, best rows first, at most `limit` per list with each list's full count. Library

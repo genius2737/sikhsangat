@@ -1,0 +1,109 @@
+// Gutkas and Pothi Sahib (feat_gutkas_pothi, off by default): one home for the Nitnem banis, the prayers (Aarti, Ardas,
+// Laavan), Sukhmani Sahib, the other banis BaniDB lists, Amrit Keertan and the other Pothis. A search box, a one-line
+// "how to use", and the same row everywhere: read, Favourites, add to Nitnem. Names and texts come from BaniDB only.
+import React, { useMemo, useState } from 'react';
+import { ScrollView, Text, View } from 'react-native';
+import { router, Stack } from 'expo-router';
+import { ListGroup, ListItem, SectionTitle, column, type, useTheme } from '@/ui';
+import { StateNote } from '@/page/parts';
+import { EmptySaved } from '@/art';
+import { useContent } from '@/content';
+import { useAppLang } from '@/onboarding/store';
+import { getBaniList, getKeertanHeaders } from '@/sources/api';
+import { Loading, useLoad } from '@/sources/components';
+import { SearchBox } from '@/library/components';
+import { useMiniPlayerSpace } from '@/listen/placement';
+import { MORE_FOLDERS, buildSections, rowsOf, searchRows } from '@/gutkas/logic';
+import { useExtraNitnem } from '@/gutkas/store';
+import { BaniRow } from '@/gutkas/components';
+import { S } from '@/gutkas/strings';
+
+export default function Gutkas() {
+  const t = useTheme();
+  const { on } = useContent();
+  const lang = useAppLang();
+  const L = S[lang] ?? S.en;
+  const extra = useMiniPlayerSpace();
+  const sources = on('sources');
+  const [q, setQ] = useState('');
+  const banis = useLoad(() => (sources ? getBaniList() : Promise.resolve(null)), [sources]);
+  const heads = useLoad(() => (sources ? getKeertanHeaders() : Promise.resolve(null)), [sources]);
+  const mine = useExtraNitnem();
+  const folders = banis.data?.folders ?? [];
+  const sections = useMemo(() => buildSections(folders), [banis.data]);
+  const more = useMemo(() => MORE_FOLDERS(folders), [banis.data]);
+  const rows = useMemo(() => rowsOf(folders.flatMap((f) => f.banis), heads.data?.value ?? []), [banis.data, heads.data]);
+  const found = useMemo(() => searchRows(rows, q), [rows, q]);
+  const byId = useMemo(() => new Map(folders.flatMap((f) => f.banis).map((b) => [b.id, b])), [banis.data]);
+
+  if (!on('gutkas_pothi')) {
+    return <ScrollView style={{ flex: 1, backgroundColor: t.bg }} contentContainerStyle={[column, { padding: 20 }]}><StateNote art={EmptySaved} body={L.notOn} /></ScrollView>;
+  }
+  const searching = !!q.trim();
+  const myList = mine.map((id) => byId.get(id)).filter((b): b is NonNullable<typeof b> => !!b);
+
+  return (
+    <ScrollView style={{ flex: 1, backgroundColor: t.bg }} keyboardShouldPersistTaps="handled" contentContainerStyle={[column, { padding: 20, paddingBottom: 48 + extra }]}>
+      <Stack.Screen options={{ title: L.title }} />
+      <Text style={[type.body, { color: t.sub, marginBottom: 12 }]}>{L.howTo}</Text>
+      {sources ? <SearchBox value={q} onChange={setQ} placeholder={L.search} label={L.searchLabel} clearLabel={L.clear} /> : null}
+
+      {searching ? (
+        <View accessibilityLiveRegion="polite">
+          {banis.err && heads.err ? <Loading err={banis.err} retry={() => { banis.retry(); heads.retry(); }} /> : null}
+          {found.length ? <Text style={[type.small, { color: t.sub }]}>{L.results(found.length)}</Text> : !banis.err || !heads.err ? <Text style={[type.body, { color: t.sub }]}>{banis.data || heads.data ? L.noResults : L.loading}</Text> : null}
+          {found.map((r, i) => r.kind === 'bani'
+            ? <BaniRow key={`b${r.id}`} id={r.id} gurmukhi={r.gurmukhi} translit={r.translit} L={L} last={i === found.length - 1} />
+            : <ListItemKeertan key={`k${r.id}`} gurmukhi={r.gurmukhi} translit={r.translit} L={L} id={r.id} />)}
+        </View>
+      ) : (
+        <>
+          {myList.length ? (
+            <>
+              <SectionTitle title={L.myNitnem} />
+              <Text style={[type.small, { color: t.sub }]}>{L.myNitnemNote}</Text>
+              {myList.map((b, i) => <BaniRow key={b.id} id={b.id} gurmukhi={b.gurmukhi} translit={b.translit} L={L} last={i === myList.length - 1} />)}
+            </>
+          ) : null}
+
+          {sources && !banis.data ? <Loading err={banis.err} retry={banis.retry} /> : null}
+          {sections.map((s) => (
+            <View key={s.id}>
+              <SectionTitle title={L.sections[s.id]} />
+              {L.sectionNote[s.id] ? <Text style={[type.small, { color: t.sub }]}>{L.sectionNote[s.id]}</Text> : null}
+              {s.banis.map((b, i) => <BaniRow key={b.id} id={b.id} gurmukhi={b.gurmukhi} translit={b.translit} L={L} last={i === s.banis.length - 1} />)}
+            </View>
+          ))}
+          {!sources ? <Text style={[type.small, { color: t.sub, marginTop: 12 }]}>{L.needsSources}</Text> : null}
+
+          {sources ? (
+            <>
+              <SectionTitle title={L.sections.more} />
+              <ListGroup>
+                <ListItem icon="musical-notes" label={L.keertan} detail={L.keertanDetail} onPress={() => router.push('/granths/keertan')} />
+                {more.length ? <ListItem icon="albums" label={L.moreBanis} detail={L.moreBanisDetail(more.length)} onPress={() => router.push('/granths/banis')} /> : null}
+              </ListGroup>
+            </>
+          ) : null}
+
+          <SectionTitle title={L.otherTitle} />
+          <ListGroup>
+            {on('sggs') ? <ListItem icon="library" label={L.sggs} detail={L.sggsDetail} onPress={() => router.push('/sggs')} /> : null}
+            {on('pothi') ? <ListItem icon="book" label={L.kirtanPothi} detail={L.kirtanPothiDetail} onPress={() => router.push('/pothi')} /> : null}
+            {on('pothi') ? <ListItem icon="albums" label={L.myGutka} detail={L.myGutkaDetail} onPress={() => router.push('/pothi/gutka')} /> : null}
+            {sources ? <ListItem icon="book" label={L.dasam} onPress={() => router.push({ pathname: '/granths/source', params: { src: 'D' } })} /> : null}
+            {sources ? <ListItem icon="reader" label={L.vaaran} onPress={() => router.push({ pathname: '/granths/source', params: { src: 'B' } })} /> : null}
+            {sources ? <ListItem icon="shield-checkmark" label={L.rehit} onPress={() => router.push({ pathname: '/granths/source', params: { src: 'R' } })} /> : null}
+            <ListItem icon="heart" label={L.favourites} onPress={() => router.push('/favorites')} />
+          </ListGroup>
+        </>
+      )}
+      <Text style={[type.small, { color: t.sub, marginTop: 24 }]}>{L.credit}</Text>
+    </ScrollView>
+  );
+}
+
+// An Amrit Keertan heading found by search: opens its list of shabads.
+function ListItemKeertan({ gurmukhi, translit, L, id }: { gurmukhi: string; translit: string; L: (typeof S)['en']; id: number }) {
+  return <ListItem icon="musical-notes" label={gurmukhi || translit} detail={[L.kindKeertan, translit].filter(Boolean).join(' · ')} onPress={() => router.push({ pathname: '/granths/keertan', params: { h: String(id) } })} />;
+}

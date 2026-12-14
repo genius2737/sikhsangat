@@ -121,8 +121,9 @@ export const LINK_TEXT = {
 export const WEB_HIDDEN_HOSTS = ['sikh-history.com', 'akj.org', 'redfm.ca', 'punjabiradiousa.com', 'sikhradio.com'];
 // True when a row with this link may be listed on this platform. Links with an official embed (YouTube and the
 // rest, src/links/embed.ts) always show: the embed plays everywhere.
-export function shownOn(platform: string, url: string, hasEmbed = false): boolean {
-  if (platform !== 'web' || hasEmbed) return true;
+// inApp (feat_inapp_links on): nothing is hidden; a page the website cannot show has the labelled button instead.
+export function shownOn(platform: string, url: string, hasEmbed = false, inApp = false): boolean {
+  if (platform !== 'web' || hasEmbed || inApp) return true;
   const h = hostOf(url);
   return !WEB_HIDDEN_HOSTS.some((b) => h === b || h.endsWith(`.${b}`));
 }

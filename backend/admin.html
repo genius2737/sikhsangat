@@ -523,6 +523,7 @@
     <button class="item" id="navLibrary"><span class="dot none" id="libDot"></span><span class="lbl">Library (SikhLive)</span><span class="count" id="libCount">·</span></button>
     <button class="item" id="navPothi"><span class="dot none" id="pothiDot"></span><span class="lbl">Kirtan Pothi tracks</span></button>
     <button class="item" id="navKirtanLib"><span class="dot none" id="klDot"></span><span class="lbl">Kirtan library</span><span class="count" id="klNavCount">·</span></button>
+    <button class="item" id="navAvLocal"><span class="lbl">Amritvela (local files)</span></button>
     <button class="item" id="navAmritvela"><span class="dot none" id="avDot"></span><span class="lbl">Amritvela (YouTube)</span></button>
     <button class="item" id="navPreviews"><span class="lbl">App screens (Preview)</span></button>
     <button class="item" id="navAccounts"><span class="dot none" id="accDot"></span><span class="lbl">Accounts</span><span class="count" id="accCount">·</span></button>
@@ -536,6 +537,7 @@
     <button class="item" id="navNews"><span class="lbl">News and alerts</span></button>
     <button class="item" id="navReviewQ"><span class="lbl">Review queue</span></button>
     <button class="item" id="navCannotPlay"><span class="lbl">Cannot play inside</span></button>
+  <button class="item" id="navTitles"><span class="lbl">Titles in Punjabi and Hindi</span></button>
     <button class="item" id="navAudioClean" hidden><span class="lbl">Audio clean (A/B)</span></button>
     <div class="navhead">App</div>
     <button class="item" id="navSettings"><span class="lbl">App settings</span></button>
@@ -672,6 +674,8 @@ const FEATURE_INFO = {
   feat_gurmukhi_sound: 'Gurmukhi sound: tap a letter, vowel sign, barakhadi box or word in Learn Gurmukhi to hear it (slow or normal), a pronunciation tutor and a quiz by sound. Voices, in order: the recordings you upload in Gurmukhi sounds (approved only), then the phone\'s own Punjabi voice labelled computer voice, else the screen says Sound not added yet. Needs Learn Gurmukhi / Punjabi.',
   feat_games: 'Learn Gurmukhi / Punjabi, the whole section: alphabet and sounds, step by step course, ten levels and five bubble games for every age, using the Learn: words, sentences and passages lists. Switch on after a Punjabi speaker has checked them.',
   feat_harmonium: 'Learn Harmonium: a playable keyboard with drone and metronome, and lessons H1 to H10 from the Harmonium: lessons, exercises and melodies lists. The sounds are synthesised. Switch on after testing on a real phone.',
+  feat_inapp_links: 'Links open inside the app: direct audio and video play in the app player with a Play button; YouTube, SoundCloud, Spotify and Apple Music show their official player in our screen; web pages open in the viewer with Back. On the website, a page that refuses to be shown inside the app has one button, Open the website, and is no longer hidden. Off: as before.',
+  feat_inapp_external_player: 'SoundCloud (Amritvela) links play in SoundCloud\'s own player inside our screen, with our title, Back, Previous, Play and Next. SikhNet Play track pages show inside the phone app. If a track cannot play inside, the screen says so and offers one labelled button, Open on SoundCloud or Open on SikhNet. Off: links open in the ordinary viewer as before.',
   feat_list_search: 'A search box on Sehaj Paath (type an Ang number), Amrit Keertan, Karaoke recordings and News. Off: those lists look as before.',
   feat_search_scopes: 'Search in two ways: everywhere (results by section with See all) and only in this section (a search box in Kirtan, Katha, Banis, Sakhis, Gurus, Learn, Radio, names, Gurdwaras, Calendar and more). Gurmukhi, Roman and Hindi spellings all match. Off: search looks as before.',
   feat_share_card: 'Share as a picture: long-press a verse in the reader, then Share picture, or use the button on Learn Gurmukhi. The web downloads a PNG; phones open the share sheet with the card. The verse is exactly as BaniDB gives it, with the app name.',
@@ -698,12 +702,14 @@ const FEATURE_INFO = {
   feat_sources: 'Granths and Banis: one place for every text the public BaniDB API serves, each under its own label: Sri Guru Granth Sahib Ji (G), Dasam Bani (D, pages 1 to 1428), Chandi di Vaar, every bani BaniDB lists in folders (Nitnem in its daily order, Sukhmani Sahib, Dasam Bani, Vaaran, Baarah Maha and the rest in BaniDB order), Bhai Gurdas Ji (B), Bhai Gurdas Singh Ji (S), Bhai Nand Lal Ji (N), Amrit Keertan (A) and Rehitnamas and other Panthic writings (R). One search with a source filter and the source on every result. Punjabi, English and Hindi labels; meanings and transliterations only where BaniDB has them. Follow along at a reading pace. Text is read live from BaniDB and kept on the phone for offline reading; nothing is copied to this server. Neutral labels only. Folder placements BaniDB does not give are listed on the Feature check page for a granthi to confirm; switch on after that, and after a Punjabi and a Hindi speaker have read the labels. The same switch shows the official SikhNet Play and SikhLive.com links (each opening the source\'s own page, with credit) in the Kirtan library (Official collections, with every ragi and jatha under Browse by artist) and in Paath audio (Official paath pages): the lists Kirtan library: official links and Paath: official links. Sikh history has moved to its own History folder (feat_history).',
   feat_ask_ai: 'Ask Sangat Saathi: a question about Sikhi in English, Punjabi or Hindi gets a short answer written only from sources this server finds first: Gurbani lines from BaniDB (every source, each named, shown exactly as BaniDB gives them), the Vyakhya list, Sakhis, Gurus, the calendar and the BaniDB banis and sources. Every source is cited and opens its screen. With no source it says so and suggests asking a granthi or a Gurdwara. No political, sectarian, medical, legal or fortune answers; a clear note says it can be wrong. Needs ASK_AI_KEY on the server (the app never sees it), and stays hidden without it. A per-person daily limit and a daily cap for everyone keep the cost down; only counts are kept. A thumbs down goes to the Feedback inbox. See Ask Sangat Saathi in the menu for the limits, the counts and a Preview.',
   feat_news: "News: headlines from SGPC (official), Rozana Spokesman, Nawan Zamana and Sikh Siyasat News, read every 30 minutes from each paper's own RSS feed. Title, a short snippet, the paper and the time only: no article text or images are copied, and a tap opens the paper's own page with credit. Topics and sources are chosen in the app and kept on the phone. Sources are switched on or off on the News and alerts page.",
+  feat_sikh_news: "Sikh news only: with News on, keeps only stories that name something Sikh (Sikh, Sikhi, Gurdwara, SGPC, Akal Takht, Gurbani and more, in English, Punjabi and Hindi) or come from a Sikh source, minus your deny words. Five categories, no repeats. Off: News is unchanged.",
   feat_news_alerts: "News alerts: a small model (ASK_AI_NEWS_MODEL, with ASK_AI_KEY) picks only official Akal Takht, SGPC or Darbar Sahib announcements, Gurpurab or Sangrand date changes, emergencies affecting Gurdwaras or Sikh safety, and major community events, from an official source or 2 papers; never opinion, politics, crime gossip or rumours. The alert is the paper's own headline and name. At most 2 a day, none 22:00 to 06:00 IST, no duplicates, 10 minutes to Reject, and Pause all, on the News and alerts page with its log. Needs a push key (EXPO_ACCESS_TOKEN, VAPID keys); only an anonymous push token is kept per phone.",
   feat_practice_score: 'Practice score: after a sing-along take in Library karaoke, the words you sang are compared with the shabad line by line (BaniDB text, never changed) and the words you missed are named. Words lead the score; timing refines it; pitch is a small optional part. It needs a speech recogniser for Punjabi, which is not part of the app yet: until one is plugged in the words show as not checked and no overall score is given. Nothing is uploaded. Switch on only after a recogniser has been tested on real takes.',
   feat_harmonium_tutor_landscape: 'Harmonium tutor in landscape: needs Learn Harmonium on. A Tutor button on the sideways playing screens shows one line: the key to press next, and a plain hint when a different key is pressed. Nothing is recorded.',
   feat_a11y_pass: 'Accessibility pass: icons that only decorate are hidden from screen readers, Gurmukhi text is tagged as Punjabi on the web so screen readers pick the right voice, buttons on Listen and the Reader get explicit labels, and keyboard focus gets a clear ring on the web. No Gurbani text changes. Switch on after a quick screen-reader check.',
   feat_preview_stamp: 'Preview only: shows when the preview was built and from which commit, at the foot of the app and this dashboard, so you can see a refresh brought the update. A normal server shows nothing even when this is on.',
   feat_reduced_motion: 'Reduced motion: when the phone or browser asks for reduced motion, screen transitions, animated scrolling (reader auto-scroll, follow-along) and CSS pulsing are turned off. Gurbani text is never changed. Does nothing while off or when the device has not asked for it.',
+  feat_web_offline: 'Website works offline: the website keeps its app shell so it opens with no network, shows an offline banner, and answers in 5 seconds with Retry when the network is blocked. Websites only; the phone app is unchanged. Off removes the saved copy.',
   feat_keypads: 'Three keypads: a Punjabi, English and Hindi switcher on the Pothi letter keypad and on every in-app keyboard (app and this dashboard). Punjabi comes first, the last choice is remembered on the device, and Hindi typing finds Gurbani. The full typing keyboards also need In-app keyboard on.',
   feat_keyboard: 'In-app keyboard: a small globe in every text box (in the app and in this dashboard) opens English, Hindi (InScript style, with matras and conjuncts) and Punjabi (Gurmukhi, with matras, adhak, tippi, bindi and the nukta letters) keys, with a language key, Shift, numbers and symbols. Phonetic typing turns English letters into Gurmukhi or Devanagari while typing (vaahiguroo gives ਵਾਹਿਗੁਰੂ). In the app, Settings can make it the keyboard for every box; the phone keyboard stays the default. The last language is remembered on the phone only; nothing is sent to the server. Switch on after a Punjabi and a Hindi speaker have typed with it.',
   feat_radio_volume: "Radio volume: the app's Volume (slider, Quieter / Louder, Mute) on every Radio station player: a stream in the shared player, and a YouTube station player on the web. Another provider's embedded player keeps its own volume control, and the screen says so. It changes only the app's sound, never the phone's volume. Off by default.",
@@ -990,10 +996,11 @@ async function boot() {
 const MENU_GROUPS = [
   ['Stories and reading', ['sakhis', 'historic_gurdwaras', 'personalities', 'sikh_terms', 'about_sikhism', 'gurus', 'names', 'events', 'announcements']],
   ['Learning', ['learn_words', 'learn_sentences', 'learn_passages', 'harmonium_lessons', 'harmonium_exercises', 'harmonium_melodies', 'vyakhya', 'sources']],
-  ['Listening', ['navKirtanLib', 'navLibrary', 'navPothi', 'navAmritvela', 'radio', 'bani_audio', 'tv_lists', 'navTvCodes']],
+  ['Listening', ['navKirtanLib', 'navLibrary', 'navPothi', 'navAmritvela', 'navAvLocal', 'radio', 'bani_audio', 'tv_lists', 'navTvCodes']],
   ['Daily and news', ['navHukam', 'navNews']],
   ['People', ['navAccounts', 'navPoints', 'navFeedback', 'navAsk']],
   ['Checks', ['navPreviews', 'navReviewQ', 'navCannotPlay', 'navAudioClean']],
+  ['Names', ['navTitles']],
   ['App', ['navSettings', 'navOnboarding', 'navGSound', 'navFeatures', 'navExport', 'navImport']],
 ];
 function groupMenu() {
@@ -1041,7 +1048,7 @@ window.addEventListener('online', syncOnline); window.addEventListener('offline'
 function mark(k) {
   pageSeq++;
   $$('nav .item').forEach((a) => {
-    const on = a.dataset.k === k || (k === '_settings' && a.id === 'navSettings') || (k === '_library' && a.id === 'navLibrary') || (k === '_pothi' && a.id === 'navPothi') || ((k === '_kirtanlib' || k === 'kirtan') && a.id === 'navKirtanLib') || (k === '_amritvela' && a.id === 'navAmritvela') || (k === '_previews' && a.id === 'navPreviews') || (k === '_features' && a.id === 'navFeatures') || (k === '_accounts' && a.id === 'navAccounts') || (k === '_tvcodes' && a.id === 'navTvCodes') || (k === '_feedback' && a.id === 'navFeedback') || (k === '_onboarding' && a.id === 'navOnboarding') || (k === '_gsound' && a.id === 'navGSound') || (k === '_ask' && a.id === 'navAsk') || (k === '_news' && a.id === 'navNews') || (k === '_audioclean' && a.id === 'navAudioClean') || (k === '_hukam' && a.id === 'navHukam') || (k === '_reviewq' && a.id === 'navReviewQ') || (k === '_cannotplay' && a.id === 'navCannotPlay') || (k === '_points' && a.id === 'navPoints');
+    const on = a.dataset.k === k || (k === '_settings' && a.id === 'navSettings') || (k === '_library' && a.id === 'navLibrary') || (k === '_pothi' && a.id === 'navPothi') || ((k === '_kirtanlib' || k === 'kirtan') && a.id === 'navKirtanLib') || (k === '_amritvela' && a.id === 'navAmritvela') || (k === '_avlocal' && a.id === 'navAvLocal') || (k === '_previews' && a.id === 'navPreviews') || (k === '_features' && a.id === 'navFeatures') || (k === '_accounts' && a.id === 'navAccounts') || (k === '_tvcodes' && a.id === 'navTvCodes') || (k === '_feedback' && a.id === 'navFeedback') || (k === '_onboarding' && a.id === 'navOnboarding') || (k === '_ask' && a.id === 'navAsk') || (k === '_news' && a.id === 'navNews') || (k === '_audioclean' && a.id === 'navAudioClean') || (k === '_hukam' && a.id === 'navHukam') || (k === '_reviewq' && a.id === 'navReviewQ') || (k === '_cannotplay' && a.id === 'navCannotPlay') || (k === '_points' && a.id === 'navPoints') || (k === '_gsound' && a.id === 'navGSound');
     a.classList.toggle('on', on); if (on) { a.setAttribute('aria-current', 'page'); const g = a.closest('details'); if (g) g.open = true; } else a.removeAttribute('aria-current');
   });
 }
@@ -1403,6 +1410,32 @@ function wireChecks(scope, kind, findRow, allRows) {
 }
 
 // ---------- Amritvela (YouTube): the two official embeds the app uses ----------
+// Amritvela local files (feat_amritvela_local): the owner approves ONE file at a time, typing the licence note and where the
+// proof is kept. There is no approve-all. A Not approved file is never shown or played in the app (backend/amritvelalocal.js).
+async function showAvLocal() {
+  current = '_avlocal'; mark('_avlocal');
+  let data;
+  try { data = await api('GET', '/admin/amritvela-local'); } catch (e) { $('#main').innerHTML = '<div class="card section"><p role="alert">' + esc(e.message) + '</p></div>'; return; }
+  const cell = (r, i) => (r.status === 'Approved'
+    ? `<div class="hint">${esc(r.licenceNote)}<br>Proof: ${esc(r.proof)}</div><button type="button" class="sm" data-avun="${i}">Remove approval</button>`
+    : `<label class="hint" for="avn${i}">Licence note</label><input id="avn${i}" maxlength="400" style="width:100%"><label class="hint" for="avp${i}">Where the proof is kept</label><input id="avp${i}" maxlength="400" style="width:100%"><button type="button" class="sm" data-avap="${i}">Approve this file</button>`);
+  const render = () => {
+    const rows = data.rows;
+    const off = stats && stats.config.feat_amritvela_local !== 'on';
+    $('#main').innerHTML = `<div class="bar"><div><h1>Amritvela (local files)</h1><div class="sub">Recordings from the Trust's own files, played in the app only after you approve each one.</div></div></div>
+      ${off ? '<div class="notice"><div>The app does not play these because <b>Amritvela Trust local recordings</b> is off in App settings.</div></div>' : ''}
+      <div class="card section"><p class="hint">${rows.filter((r) => r.status === 'Approved').length} approved of ${rows.length}. Folder: ${esc(data.folder)}. To approve a file, type the licence note and where the written proof is kept. Nothing is downloaded by this page.</p>
+      ${rows.length ? '' : '<p>No files are in the index yet. Put the Trust\'s files and amritvela-index.csv in the folder.</p>'}
+      <div class="tablewrap"><table><thead><tr><th scope="col">Recording</th><th scope="col">Status</th><th scope="col">Licence note and proof</th></tr></thead><tbody>
+      ${rows.map((r, i) => `<tr><td><b>${esc(r.title)}</b><div class="hint">${esc(r.file)}${r.fileOnServer ? '' : ' (file not in the folder)'}</div></td><td>${esc(r.status)}</td><td>${cell(r, i)}</td></tr>`).join('')}
+      </tbody></table></div></div>`;
+    const send = async (i, body, done) => { try { data = await api('POST', '/admin/amritvela-local', { file: data.rows[i].file, ...body }); toast(done); render(); } catch (e) { toastErr(e); } };
+    $$('#main [data-avap]').forEach((b) => b.onclick = () => send(+b.dataset.avap, { action: 'approve', licenceNote: $('#avn' + b.dataset.avap).value, proof: $('#avp' + b.dataset.avap).value }, 'Approved'));
+    $$('#main [data-avun]').forEach((b) => b.onclick = () => send(+b.dataset.avun, { action: 'unapprove' }, 'Approval removed'));
+  };
+  render();
+}
+
 async function showAmritvela() {
   current = '_amritvela'; mark('_amritvela');
   const rows = AP.AMRITVELA.items, kind = 'amritvela';
@@ -3017,12 +3050,29 @@ async function showNews() {
     <div class="card section"><h2>Switches</h2>
       <div class="switch-row"><div><b id="nwOnL">${esc(flagLabel('feat_news'))}</b><span class="hint">Off by default.</span></div><label class="switch" style="margin:0"><input type="checkbox" role="switch" id="nwOn" aria-labelledby="nwOnL" ${cfg.feat_news === 'on' ? 'checked' : ''}><span></span></label></div>
       <div class="switch-row"><div><b id="nwAlL">${esc(flagLabel('feat_news_alerts'))}</b><span class="hint">Off by default. Needs News on too.</span></div><label class="switch" style="margin:0"><input type="checkbox" role="switch" id="nwAl" aria-labelledby="nwAlL" ${cfg.feat_news_alerts === 'on' ? 'checked' : ''}><span></span></label></div>
+      <div class="switch-row"><div><b id="nwSkL">${esc(flagLabel('feat_sikh_news'))}</b><span class="hint">Off by default. Needs News on too.</span></div><label class="switch" style="margin:0"><input type="checkbox" role="switch" id="nwSk" aria-labelledby="nwSkL" ${cfg.feat_sikh_news === 'on' ? 'checked' : ''}><span></span></label></div>
       <div class="switch-row"><div><b id="nwPauseL">Pause all alerts</b><span class="hint">Nothing is sent while this is on; waiting alerts stay in the log until they expire (12 hours).</span></div><label class="switch" style="margin:0"><input type="checkbox" role="switch" id="nwPause" aria-labelledby="nwPauseL" ${v.paused ? 'checked' : ''}><span></span></label></div>
       <p class="hint">Phones with alerts on: ${v.tokens.expo} · web browsers: ${v.tokens.web}. Only an anonymous push token is kept for each, deleted when alerts are turned off. Model calls today: ${v.today.modelCalls}${v.today.failed ? ` (${v.today.failed} failed: nothing was sent for those)` : ''}.</p></div>
     <div class="card section"><h2>Alert log</h2><p class="hint">The model picks; it needs an official source or 2 papers. A new alert waits ${v.limits.cancelMinutes} minutes (and the quiet hours) so you can Reject it. Approve sends one the guardrails held, or one with a single paper. Send now skips the waiting minutes, but never Pause all, the quiet hours, the daily limit or a duplicate. The alert is only the paper's name and headline.</p>
       ${v.alerts.length ? `<div class="tablewrap"><table><thead><tr><th scope="col">Found</th><th scope="col">Status</th><th scope="col">Kind</th><th scope="col">Headline</th><th scope="col">Why (model)</th><th scope="col">Actions</th></tr></thead><tbody>${v.alerts.map(alertRow).join('')}</tbody></table></div>` : '<p class="hint">No alerts yet.</p>'}</div>
+    <div class="card section"><h2>Sikh filter</h2><p class="hint">With Sikh news only on, a headline shows if its title or snippet has a Sikh word, or it matches an allow word, or it comes from a Sikh source; a deny word always hides it. Punjab or a Punjab city alone never lets a story in. One word or phrase per line, up to ${v.sikh.maxTerms} each, 2 to 40 characters.</p>
+      <form id="nwSkForm" class="grid" style="gap:8px">
+        <label for="nwAllow">Allow words</label><textarea id="nwAllow" rows="3" maxlength="4000">${esc(v.sikh.allow.join('\n'))}</textarea>
+        <label for="nwDeny">Deny words</label><textarea id="nwDeny" rows="3" maxlength="4000">${esc(v.sikh.deny.join('\n'))}</textarea>
+        <div><button type="submit" class="primary">Save the lists</button></div>
+      </form></div>
+    <div class="card section"><h2>Add your own source</h2><p class="hint">Only a public RSS or Atom feed on the site's own address. Check the site's robots.txt and terms first, and write the licence or terms note: it is shown in the Sources table. Only the headline, a short snippet, the date and the link are kept. At most ${v.sikh.maxCustom}.</p>
+      <form id="nwSrcForm" class="grid" style="gap:8px">
+        <label for="nwSrcName">Name of the paper or site</label><input id="nwSrcName" maxlength="60" required>
+        <label for="nwSrcLang">Language</label><input id="nwSrcLang" maxlength="40" placeholder="English, Punjabi or Hindi">
+        <label for="nwSrcSite">Site address (https://)</label><input id="nwSrcSite" type="url" maxlength="300" required placeholder="https://">
+        <label for="nwSrcFeed">Feed address (https://)</label><input id="nwSrcFeed" type="url" maxlength="300" required placeholder="https://">
+        <label for="nwSrcTerms">Licence or terms note (required)</label><input id="nwSrcTerms" maxlength="400" required placeholder="For example: public RSS, headlines and links allowed by the site terms">
+        <label class="hint" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="nwSrcRobots" required> I checked that robots.txt and the terms allow reading this feed</label>
+        <div><button type="submit" class="primary">Add source</button></div>
+      </form></div>
     <div class="card section"><h2>Sources</h2><div class="tablewrap"><table><thead><tr><th scope="col">Source</th><th scope="col">Language</th><th scope="col">Last read</th><th scope="col">Headlines</th><th scope="col">On</th></tr></thead><tbody>
-      ${v.sources.map((s) => `<tr><td>${link(s.site, s.name)}${s.official ? ' <span class="hint">official</span>' : ''}<br><span class="hint">${esc(s.feed)}</span></td><td>${esc(s.lang)}</td>
+      ${v.sources.map((s) => `<tr><td>${link(s.site, s.name)}${s.official ? ' <span class="hint">official</span>' : ''}<br><span class="hint">${esc(s.feed)}</span><br><span class="hint">Licence and terms: ${esc(s.terms || 'Not written')}</span>${s.custom ? `<br><button type="button" class="sm danger" data-src-del="${esc(s.id)}">Remove ${esc(s.name)}</button>` : ''}</td><td>${esc(s.lang)}</td>
         <td>${esc(when(s.lastFetch))}${s.lastError ? `<br><span class="err">${esc(s.lastError)}</span>` : s.lastStatus ? `<br><span class="hint">HTTP ${s.lastStatus}</span>` : ''}</td><td>${s.items}</td>
         <td><label class="switch" style="margin:0"><input type="checkbox" role="switch" data-src="${esc(s.id)}" aria-label="Show ${esc(s.name)} in the app" ${s.on ? 'checked' : ''}><span></span></label></td></tr>`).join('')}</tbody></table></div>
       <p class="hint">Checked and left out: ${v.notIncluded.map((x) => `${link(x.site, x.name)} (${esc(x.why)})`).join('; ')}.</p></div>
@@ -3056,6 +3106,19 @@ async function showNews() {
   };
   $('#nwOn').onchange = (e) => setFlag('feat_news', e.target.checked);
   $('#nwAl').onchange = (e) => setFlag('feat_news_alerts', e.target.checked);
+  $('#nwSk').onchange = (e) => setFlag('feat_sikh_news', e.target.checked);
+  $('#nwSkForm').onsubmit = async (e) => {
+    e.preventDefault();
+    const words = (id) => $(id).value.split('\n').map((x) => x.trim()).filter(Boolean);
+    try { await api('PUT', '/admin/news/sikh', { allow: words('#nwAllow'), deny: words('#nwDeny') }); toast('Saved'); } catch (err) { toastErr(err); }
+    showNews();
+  };
+  $('#nwSrcForm').onsubmit = async (e) => {
+    e.preventDefault();
+    try { await api('POST', '/admin/news/sources', { name: $('#nwSrcName').value, lang: $('#nwSrcLang').value, site: $('#nwSrcSite').value, feed: $('#nwSrcFeed').value, terms: $('#nwSrcTerms').value, robotsChecked: $('#nwSrcRobots').checked }); toast('Source added; it is read at the next poll'); } catch (err) { toastErr(err); }
+    showNews();
+  };
+  $$('#main [data-src-del]').forEach((b) => { b.onclick = async () => { if (!(await ask('Remove this source?', '<p>Its headlines are taken out of the app.</p>', 'Remove', true))) return; try { await api('DELETE', `/admin/news/sources/${encodeURIComponent(b.dataset.srcDel)}`); toast('Removed'); } catch (err) { toastErr(err); } showNews(); }; });
   $('#nwPause').onchange = async (e) => { try { await api('PUT', '/admin/news/settings', { paused: e.target.checked }); toast(e.target.checked ? 'All alerts paused' : 'Alerts resumed'); } catch (err) { toastErr(err); } showNews(); };
   $$('#main [data-src]').forEach((el) => { el.onchange = async () => { try { await api('PUT', '/admin/news/settings', { sources: { [el.dataset.src]: el.checked } }); toast('Saved'); } catch (e) { toastErr(e); } showNews(); }; });
   $('#nwRefresh').onclick = showNews;
@@ -3412,6 +3475,37 @@ async function showReviewQueue() {
 
 // ---------- Cannot play inside (owner v5, part 1.4) ----------
 // Every media source the app cannot play inside itself, with the reason. None of them is ever opened outside the app.
+// Titles in Punjabi and Hindi (feat_titles_i18n): the name of a track, album, folder, ragi, raag or category in each language.
+// A title typed here is shown as written. Where none is typed the app shows a machine suggestion, flagged for a native reader.
+async function showTitles() {
+  current = '_titles'; mark('_titles');
+  const q = { kind: '', q: '' };
+  const load = async () => api('GET', '/admin/titles?kind=' + encodeURIComponent(q.kind) + '&q=' + encodeURIComponent(q.q));
+  let d; try { d = await load(); } catch (e) { return pageError(e, showTitles); }
+  $('#main').innerHTML = `<div class="bar"><div><h1>Titles in Punjabi and Hindi</h1><div class="sub">${d.total} titles typed. Leave a language empty to use the machine suggestion, which the app shows marked for a native reader. Gurbani text is never changed here.</div></div></div>
+    <div class="card section"><h2>Add or change a title</h2>
+      <label for="tiKind">Kind</label><select id="tiKind">${d.kinds.map((k) => `<option>${esc(k)}</option>`).join('')}</select>
+      <label for="tiId">Id (the track id, or the exact album, folder, ragi or raag name)</label><input id="tiId" maxlength="160">
+      <label for="tiEn">English</label><input id="tiEn" maxlength="160">
+      <label for="tiPa">Punjabi (Gurmukhi)</label><input id="tiPa" maxlength="160" lang="pa">
+      <label for="tiHi">Hindi (Devanagari)</label><input id="tiHi" maxlength="160" lang="hi">
+      <p class="hint" id="tiSug" aria-live="polite"></p>
+      <button id="tiSuggest" type="button">Show machine suggestion</button> <button id="tiSave" type="button" class="primary">Save</button></div>
+    <div class="card section"><label for="tiFind">Search typed titles</label><input id="tiFind" type="search" aria-label="Search typed titles" value="${esc(q.q)}"></div>
+    <div class="card"><div class="tablewrap"><table><thead><tr><th scope="col">Kind and id</th><th scope="col">English</th><th scope="col">Punjabi</th><th scope="col">Hindi</th><th scope="col"></th></tr></thead><tbody id="tiBody"></tbody></table></div></div>`;
+  const draw = () => { $('#tiBody').innerHTML = d.rows.length ? d.rows.map((r, i) => `<tr><td>${esc(r.key)}</td><td>${esc(r.en || '')}</td><td lang="pa">${esc(r.pa || '')}</td><td lang="hi">${esc(r.hi || '')}</td><td><button type="button" data-i="${i}">Edit</button></td></tr>`).join('') : '<tr><td colspan="5" class="hint">No titles typed yet.</td></tr>'; };
+  draw();
+  $('#tiBody').onclick = (e) => { const b = e.target.closest('button[data-i]'); if (!b) return; const r = d.rows[+b.dataset.i]; const k = r.key.split(':'); $('#tiKind').value = k[0]; $('#tiId').value = k.slice(1).join(':'); $('#tiEn').value = r.en || ''; $('#tiPa').value = r.pa || ''; $('#tiHi').value = r.hi || ''; $('#tiId').focus(); };
+  $('#tiFind').oninput = async (e) => { q.q = e.target.value; try { d = await load(); draw(); } catch (x) { toastErr(x); } };
+  $('#tiSuggest').onclick = async () => {
+    const roman = $('#tiEn').value.trim() || $('#tiId').value.trim();
+    try { const r = await api('GET', '/admin/titles?suggest=' + encodeURIComponent(roman)); $('#tiSug').textContent = r.suggest && (r.suggest.pa || r.suggest.hi) ? 'Machine suggestion (not checked by a native reader): Punjabi ' + r.suggest.pa + ' · Hindi ' + r.suggest.hi + '. Type your own above to replace it.' : 'No suggestion for this text.'; } catch (x) { toastErr(x); }
+  };
+  $('#tiSave').onclick = async () => {
+    const body = { kind: $('#tiKind').value, id: $('#tiId').value, en: $('#tiEn').value, pa: $('#tiPa').value, hi: $('#tiHi').value };
+    try { d = await api('PUT', '/admin/titles', body); draw(); toast('Saved. The app sees it within a minute.'); } catch (x) { toastErr(x); }
+  };
+}
 async function showCannotPlay() {
   current = '_cannotplay'; mark('_cannotplay');
   let d; try { d = await api('GET', '/admin/cannot-play'); } catch (e) { return pageError(e, showCannotPlay); }
@@ -3559,6 +3653,7 @@ $('#navLibrary').onclick = () => go(showLibrary);
 $('#navPothi').onclick = () => go(showPothi);
 $('#navKirtanLib').onclick = () => go(showKirtanLib);
 $('#navAmritvela').onclick = () => go(showAmritvela);
+$('#navAvLocal').onclick = () => go(showAvLocal);
 $('#navPreviews').onclick = () => go(showPreviews);
 $('#navFeatures').onclick = () => go(showFeatureCheck);
 $('#navAccounts').onclick = () => go(showAccounts);
@@ -3571,6 +3666,7 @@ $('#navHukam').onclick = () => go(showHukam);
 $('#navNews').onclick = () => go(showNews);
 $('#navReviewQ').onclick = () => go(showReviewQueue);
 $('#navCannotPlay').onclick = () => go(showCannotPlay);
+$('#navTitles').onclick = () => go(showTitles);
 $('#navAudioClean').onclick = () => go(showAudioClean);
 $('#navExport').onclick = exportAll;
 $('#navImport').onclick = () => { $('#importFile').value = ''; $('#importFile').click(); };
