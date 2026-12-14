@@ -67,7 +67,7 @@ export default function Radio() {
     >
       <IconChip icon={row.target === 'amritvela' ? 'play-outline' : 'radio-outline'} size={36} />
       <View style={{ flex: 1 }}>
-        <Text style={[type.label, { color: t.ink, fontSize: 16 }]}>{row.label}</Text>
+        <Text numberOfLines={2} style={[type.label, { color: t.ink, fontSize: 16 }]}>{row.label}</Text>
         {row.gurmukhi ? <Text {...(gurmukhiLang(a11y) as object)} style={{ fontFamily: fonts.gurmukhi, fontSize: 15, color: t.ink }}>{row.gurmukhi}</Text> : null}
         <Text style={[type.small, { color: t.sub }]}>{state ? `${state} · ${row.detail}` : row.detail}</Text>
       </View>
