@@ -16,6 +16,7 @@
 //              GET /api/links/:list (official SikhNet and SikhLive.com links, one list per folder: kirtan_links, katha_links,
 //                videos_links, speeches_links, dhadi_links, paath_links, history_links, amritvela_links; each behind its switch;
 //                see backend/officiallinks.js)
+//              GET /api/gurmukhi-sound (approved recordings of letters and words, feat_gurmukhi_sound; see backend/gurmukhisound.js)
 //              GET /api/bani_audio (Paath audio, feat_paath_audio: approved links to official players only; see backend/paathaudio.js)
 //              GET|POST /api/ask, POST /api/ask/feedback (Ask Sangat Saathi, feat_ask_ai and ASK_AI_KEY; see backend/ask.js)
 //              GET /api/hukamnama/today, /api/hukamnama/YYYY-MM-DD, /api/hukamnama/archive (Daily Hukamnama, feat_daily_hukamnama; see backend/dailyhukamnama.js)
@@ -59,6 +60,8 @@ const feedback = require('./feedback');
 const onboarding = require('./onboarding');
 const listenfail = require('./listenfail');
 const paathaudio = require('./paathaudio');
+const gurmukhiSound = require('./gurmukhisound');
+const baniaudio = require('./baniaudio');
 const listen = require('./listenseed');
 const review = require('./review');
 const kirtanLib = require('./kirtanlibrary');
@@ -416,6 +419,7 @@ const CONFIG_FIELDS = [
   { key: 'feat_karaoke_scripts', label: 'Feature: Karaoke in three languages (Hindi and Roman words, English and Hindi meaning under each line)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_meanings_punjabi', label: 'Feature: Punjabi meaning first, then Hindi and English, with a switch for each (needs Karaoke in three languages or Three scripts)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_games', label: 'Feature: Learn Gurmukhi / Punjabi (whole section)', type: 'select', options: ['on', 'off'] },
+  { key: 'feat_gurmukhi_sound', label: 'Feature: Gurmukhi sound (tap a letter, sign or word to hear it; pronunciation tutor; sound quiz; needs Learn Gurmukhi / Punjabi)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_harmonium', label: 'Feature: Learn Harmonium', type: 'select', options: ['on', 'off'] },
   { key: 'feat_share_card', label: 'Feature: Share as a picture (long-press a verse, then Share picture; and a button on Learn Gurmukhi progress; makes a card with the app name)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_inapp_links', label: 'Feature: Links open inside the app (audio and video play in our player with a Play button; pages in the viewer; where a site refuses, one button labelled Open the website)', type: 'select', options: ['on', 'off'] },
@@ -454,6 +458,7 @@ const CONFIG_FIELDS = [
   { key: 'feat_paath_audio', label: 'Feature: Paath audio (Listen on the official player, and Follow along on every bani)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_nitnem_folder', label: 'Feature: Nitnem folder with ragis (add a bani by a chosen ragi to the Nitnem folder from the reader and the player, reorder, play the whole folder in order and resume; needs Favourites with folders and the Library on)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_fav_folders', label: 'Feature: Favourites with folders (heart on every kind of item, Nitnem and Kirtan example folders, rename, delete with undo, move, sort, search, export and import; kept on the phone)', type: 'select', options: ['on', 'off'] },
+  { key: 'feat_bani_audio_fix', label: 'Feature: Bani audio fix (a bani page also plays Approved Library recordings without word timings, says plainly when a bani has no audio yet, and the Bani audio gaps form in the dashboard)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_bani_folders', label: 'Feature: One folder per bani in Paath audio (every reciter version inside; needs Paath audio on)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_my_nitnem', label: 'Feature: Add to my Nitnem (the person builds a daily list of banis, each with the reciters they chose; needs Paath audio on)', type: 'select', options: ['on', 'off'] },
   // Daily Hukamnama (backend/dailyhukamnama.js): SGPC's date, Ang and audio links, text from BaniDB; audio never stored here.
@@ -466,6 +471,8 @@ const CONFIG_FIELDS = [
   { key: 'feat_keyboard', label: 'Feature: In-app keyboard (English, Hindi and Punjabi keys on every text box, with Phonetic typing)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_web_offline', label: 'Feature: Website works offline (keeps the app shell, shows an offline banner, and answers in 5 seconds when the network is blocked)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_keypads', label: 'Feature: Three keypads (Punjabi, English and Hindi switcher on the Pothi and every in-app keyboard)', type: 'select', options: ['on', 'off'] },
+  { key: 'feat_path_side_pane', label: 'Feature: Sections pane in every bani reader (list of ashtpadis, pauris and shabads from BaniDB, first-letter search, join in the middle, continue from here)', type: 'select', options: ['on', 'off'] },
+  { key: 'feat_clean_names', label: 'Feature: Clean ragi names (one name per person with the title kept, bani kept apart from the name, people grouped with a count, Unknown ragi when blank)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_three_scripts', label: 'Feature: Three scripts in the reader and Nitnem (Gurmukhi, Roman, Devanagari, with BaniDB meanings)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_a11y_pass', label: 'Feature: Accessibility pass (screen-reader labels, Punjabi language tag on Gurmukhi text, visible keyboard focus)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_design_polish', label: 'Feature: Design polish (Home hero and quick tiles, skeleton loading, paper reading page, refined tab bar)', type: 'select', options: ['on', 'off'] },
@@ -616,6 +623,26 @@ function baniTracks(index, baniId) {
     return w && baniIdOf(w.bani_or_shabad) === baniId ? { id, title: t.title, artist: t.artist, album: t.album || '', audioUrl: t.url, credit: t.credit } : null;
   }).filter(Boolean).sort((a, b) => a.title.localeCompare(b.title) || a.artist.localeCompare(b.artist) || a.id.localeCompare(b.id));
 }
+// feat_bani_audio_fix: the timed tracks first, then Approved Library tracks whose whole title is this bani's name, then the
+// owner's own attached recordings (Approved with proof kept). Untimed ones say timed:false so the reader keeps auto-scroll.
+function baniTracksFixed(index, baniId) {
+  const shown = ((lib.data && lib.data.tracks) || []).filter((t) => index.track(t.id));
+  return baniaudio.mergeTracks(baniTracks(index, baniId), baniaudio.titleTracks(shown, baniId), baniaudio.ownedFor(ownedAudio(), baniId));
+}
+// Recordings the owner attached in the dashboard (own or with permission): DATA_DIR/bani-owned-audio.json.
+const ownedFile = path.join(DATA_DIR, 'bani-owned-audio.json');
+function ownedAudio() { try { return baniaudio.cleanOwnedList(JSON.parse(fs.readFileSync(ownedFile, 'utf8'))); } catch { return []; } }
+function saveOwnedAudio(rows) { fs.writeFileSync(ownedFile + '.tmp', JSON.stringify(rows, null, 2)); fs.renameSync(ownedFile + '.tmp', ownedFile); }
+// What each bani has, for the dashboard's Bani audio gaps table.
+function baniGaps() {
+  const index = library();
+  const all = (lib.data && lib.data.tracks) || [];
+  const shownIds = new Set(all.filter((t) => index && index.track(t.id)).map((t) => t.id));
+  const timedByBani = new Map();
+  for (const id of wordsFiles()) { const w = trackWords(id); const b = w && baniIdOf(w.bani_or_shabad); if (b) timedByBani.set(b, [...(timedByBani.get(b) || []), id]); }
+  const banis = JSON.parse(fs.readFileSync(path.join(__dirname, 'banis-names.json'), 'utf8'));
+  return baniaudio.audit({ banis, all, shownIds, timedByBani, owned: ownedAudio() });
+}
 // Dashboard: every timings file with its track, average confidence, words not sung and whether it is hidden.
 function wordsAdmin() {
   const files = wordsFiles();
@@ -677,7 +704,8 @@ function libraryRoute(req, res, parts, url) {
   }
   if (parts.length === 5 && parts[2] === 'bani' && parts[4] === 'tracks') {
     if (!/^[1-9]\d{0,3}$/.test(parts[3])) return send(res, 400, { error: 'baniId must be a BaniDB bani number', field: 'baniId' });
-    return sendCached(req, res, index ? baniTracks(index, Number(parts[3])) : []);
+    const fix = loadConfig().feat_bani_audio_fix === 'on';
+    return sendCached(req, res, index ? (fix ? baniTracksFixed(index, Number(parts[3])) : baniTracks(index, Number(parts[3]))) : []);
   }
   if (parts.length > 4 || (parts.length === 4 && parts[2] !== 'track')) return send(res, 404, { error: 'not found' });
   if (parts[2] === 'headings') return sendCached(req, res, { version, headings: index ? index.headings() : [] });
@@ -944,6 +972,9 @@ const feedbackApi = feedback.routes({ dataDir: DATA_DIR, send, body, clientIp, c
 // Welcome tour texts (backend/onboarding.js): the dashboard's edits per language, laid over the app's built-in words.
 const onboardingApi = onboarding.routes({ dataDir: DATA_DIR, send, body, config: loadConfig });
 
+// Gurmukhi sound (backend/gurmukhisound.js, feat_gurmukhi_sound): the owner's own recordings of letters and words, approved ones only.
+const gurmukhiSoundApi = gurmukhiSound.create({ dataDir: DATA_DIR, send, body, config: loadConfig });
+
 // In-app play failures (backend/listenfail.js, feat_radio): a count per Radio station and Kirtan library row whose
 // official stream or embed player failed to play in the app, shown beside the row in the dashboard. Counts only.
 const listenFailApi = listenfail.routes({ dataDir: DATA_DIR, send, body, clientIp, config: loadConfig, rows: (c) => load(c), isShown: listen.isShown, isHttps: listen.isHttps });
@@ -1054,6 +1085,7 @@ const server = http.createServer(async (req, res) => {
     if (parts[1] === 'tv') return await tvApi.publicRoute(req, res, parts);
     if (parts[1] === 'feedback') return await feedbackApi.publicRoute(req, res, parts);
     if (parts[1] === 'onboarding') return onboardingApi.publicRoute(req, res, parts);
+    if (parts[1] === 'gurmukhi-sound') return gurmukhiSoundApi.publicRoute(req, res, parts);
     if (parts[1] === 'listen') return await listenFailApi.publicRoute(req, res, parts);
     if (parts[1] === 'ask') return await askApi.publicRoute(req, res, parts);
     if (parts[1] === 'hukamnama') return hukamApi.publicRoute(req, res, parts, url);
@@ -1125,6 +1157,7 @@ const server = http.createServer(async (req, res) => {
       if (parts[2] === 'feedback') return await feedbackApi.adminRoute(req, res, parts, url);
       if (parts[2] === 'points') return await pointsApi.adminRoute(req, res, parts, url);
       if (parts[2] === 'onboarding') return await onboardingApi.adminRoute(req, res, parts);
+      if (parts[2] === 'gurmukhi-sound') return await gurmukhiSoundApi.adminRoute(req, res, parts);
       if (parts[2] === 'listen-failures') return await listenFailApi.adminRoute(req, res, parts);
       if (parts[2] === 'ask') return await askApi.adminRoute(req, res, parts);
       if (parts[2] === 'hukamnama') return await hukamApi.adminRoute(req, res, parts);
@@ -1165,6 +1198,23 @@ const server = http.createServer(async (req, res) => {
         }
         const index = library();
         return send(res, 200, { error: lib.error, ...(index ? index.admin() : { count: 0, shown: 0, importedAt: '', settings: librarySettings(), headings: [], artists: [], sources: [] }), words: wordsAdmin() });
+      }
+      // Bani audio gaps (feat_bani_audio_fix): which banis have audio, and the recordings the owner attaches.
+      //   GET /api/admin/bani-audio -> { rows, gaps }   PUT { action: 'save', row } | { action: 'remove', id }
+      if (parts[2] === 'bani-audio' && !parts[3]) {
+        if (loadConfig().feat_bani_audio_fix !== 'on') return send(res, 404, { error: 'Switch on Bani audio fix in App settings first.' });
+        if (req.method === 'PUT') {
+          const b = await body(req);
+          const rows = ownedAudio();
+          if (b.action === 'remove') saveOwnedAudio(rows.filter((r) => r.id !== String(b.id || '')));
+          else if (b.action === 'save') {
+            if (rows.length >= baniaudio.MAX_OWNED && !rows.some((r) => r.id === (b.row && b.row.id))) return send(res, 400, { error: 'Too many attached recordings' });
+            const prev = rows.find((r) => b.row && r.id === b.row.id);
+            const row = baniaudio.cleanOwned(b.row, prev);
+            saveOwnedAudio([...rows.filter((r) => r.id !== row.id), row]);
+          } else return send(res, 400, { error: 'action must be save or remove', field: 'action' });
+        } else if (req.method !== 'GET') return send(res, 404, { error: 'not found' });
+        return send(res, 200, { rows: ownedAudio(), gaps: baniGaps() }, { 'Cache-Control': 'no-store' });
       }
       // Hide / Show one row of a list with no hide of its own (backend/rowhide.js).
       //   GET /api/admin/hidden -> { collection: [ids] }     PUT /api/admin/hidden { collection, id, hidden: true | false }

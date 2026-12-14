@@ -47,7 +47,7 @@ const DEFAULT_CONFIG: Config = {
   // Shipped and on by default: the Kirtan library (Listen > Kirtan and More), Katha and Videos (docs/MEDIA-FOLDERS.md), and
   // the one Sikh History folder (Home and More; docs/SIKH-HISTORY.md).
   feat_kirtan_library: 'on', feat_katha: 'on', feat_videos: 'on', feat_history: 'on',
-  feat_listen: 'off', feat_calendar: 'off', feat_gurmukhi: 'off', feat_library: 'off', feat_games: 'off', feat_harmonium: 'off', feat_familytree: 'off', feat_pothi: 'off', feat_affirmations: 'off', feat_accounts: 'off', feat_social_login: 'off', feat_points: 'off', feat_voice: 'off', feat_amritvela: 'on', feat_radio: 'off', feat_radio_volume: 'off', feat_admin_volume: 'off', feat_vyakhya: 'off', feat_feedback: 'off', feat_sources: 'off', feat_search: 'off', feat_paath_audio: 'off', feat_bani_folders: 'off', feat_my_nitnem: 'off', feat_keyboard: 'off', feat_keypads: 'off', feat_three_scripts: 'off', feat_gutkas_pothi: 'off', feat_sikhnet_links: 'off', feat_amritvela_local: 'off', feat_fav_folders: 'off', feat_nitnem_folder: 'off', // Gurmukhi, Roman and Devanagari lines with meanings, switchable in the reader and Nitnem
+  feat_listen: 'off', feat_calendar: 'off', feat_gurmukhi: 'off', feat_library: 'off', feat_games: 'off', feat_harmonium: 'off', feat_familytree: 'off', feat_pothi: 'off', feat_affirmations: 'off', feat_accounts: 'off', feat_social_login: 'off', feat_points: 'off', feat_voice: 'off', feat_amritvela: 'on', feat_radio: 'off', feat_radio_volume: 'off', feat_admin_volume: 'off', feat_vyakhya: 'off', feat_feedback: 'off', feat_sources: 'off', feat_search: 'off', feat_paath_audio: 'off', feat_bani_folders: 'off', feat_my_nitnem: 'off', feat_keyboard: 'off', feat_keypads: 'off', feat_three_scripts: 'off', feat_gutkas_pothi: 'off', feat_sikhnet_links: 'off', feat_amritvela_local: 'off', feat_fav_folders: 'off', feat_nitnem_folder: 'off', feat_clean_names: 'off', feat_gurmukhi_sound: 'off', feat_bani_audio_fix: 'off', // Gurmukhi, Roman and Devanagari lines with meanings, switchable in the reader and Nitnem
   feat_easy_mode: 'off', // Easy Home: a short Home with a few big rows (Hukamnama, Nitnem, kirtan, favourites, Gurdwaras, search, text size)
   feat_seek10: 'off', // Back 10 s / Forward 10 s on the mini player and the reader's audio bar (the full player has them already)
   feat_repeat_all: 'off',
@@ -56,6 +56,7 @@ const DEFAULT_CONFIG: Config = {
   feat_share_card: 'off',
   feat_inapp_links: 'off', // links open inside the app: media plays in our player, pages in the viewer, one labelled website button where a site refuses (src/links/plan.ts)
   feat_inapp_external_player: 'off', // SoundCloud and SikhNet Play links play inside our own player screen (src/inapp/logic.ts)
+  feat_path_side_pane: 'off', // Sections side pane in every bani reader: jump to any ashtpadi / pauri / shabad, search by first letters, resume
   feat_list_search: 'off', // search inside Sehaj Paath, Amrit Keertan, Karaoke and News
   feat_search_scopes: 'off', // search everywhere or only in this section, a box in every long list (src/search/scopes.ts)
   feat_a11y_pass: 'off',

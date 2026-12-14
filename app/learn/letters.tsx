@@ -9,7 +9,9 @@ import { useGurmukhiProgress } from '@/gurmukhiProgress';
 import { GURMUKHI_FONT } from '@/gurmukhi/font';
 import { LetterGrid } from '@/gurmukhi/LetterGrid';
 import { LetterDetail } from '@/gurmukhi/LetterDetail';
-import { Practice } from '@/gurmukhi/Practice';
+import { Practice, soundPool } from '@/gurmukhi/Practice';
+import { Barakhadi, SpeakRow, S as SOUND } from '@/gurmukhi/SoundParts';
+import { useSound } from '@/gurmukhi/useSound';
 import { ROUND_LENGTH } from '@/gurmukhi/quiz';
 import { useContent } from '@/content';
 import { progressCardSvg, cardFileName } from '@/sharecard/logic';
@@ -19,7 +21,8 @@ export default function Letters() {
   const t = useTheme();
   const { on } = useContent();
   const { progress, toggleLearned, recordScore } = useGurmukhiProgress();
-  const [mode, setMode] = useState<'letters' | 'practice'>('letters');
+  const sound = useSound(); // Gurmukhi sound: sound.enabled is false while feat_gurmukhi_sound is off
+  const [mode, setMode] = useState<'letters' | 'practice' | 'sound'>('letters');
   const [open, setOpen] = useState<number | null>(null);
   const learnedCount = LETTERS.filter((l) => progress.learned.includes(l.glyph)).length;
 
@@ -36,14 +39,18 @@ export default function Letters() {
       <P muted>{progress.rounds ? `Best practice score: ${progress.best} / ${ROUND_LENGTH}` : 'No practice rounds yet.'}</P>
       {on('share_card') ? <Button title="Share picture" tone="ghost" onPress={() => { shareCard(progressCardSvg({ title: 'Alphabet and sounds', done: learnedCount, total: LETTERS.length, line: progress.rounds ? `Best practice score: ${progress.best} / ${ROUND_LENGTH}` : undefined }), cardFileName('progress')).catch(() => {}); }} style={{ marginTop: 10, alignSelf: 'flex-start' }} /> : null}
 
-      <Tabs role="button" fill items={[{ key: 'letters', label: 'Letters' }, { key: 'practice', label: 'Practice' }]} value={mode} onChange={setMode} style={{ marginTop: 14, marginBottom: 16 }} />
+      <Tabs role="button" fill items={[{ key: 'letters', label: 'Letters' }, { key: 'practice', label: 'Practice' }, ...(sound.enabled ? [{ key: 'sound', label: 'Sound quiz' }] : [])]} value={mode} onChange={(k) => setMode(k as typeof mode)} style={{ marginTop: 14, marginBottom: 16 }} />
 
-      {mode === 'practice' ? (
+      {mode === 'sound' ? (
+        soundPool(sound).length >= 4 ? <Practice best={progress.best} onFinish={() => {}} onExit={() => setMode('letters')} sound={sound} /> : (
+          <View><P muted>{sound.state === 'loading' ? SOUND.loading : SOUND.quizNone}</P><Button title="Back to letters" tone="ghost" onPress={() => setMode('letters')} style={{ marginTop: 10 }} /></View>
+        )
+      ) : mode === 'practice' ? (
         <Practice best={progress.best} onFinish={recordScore} onExit={() => setMode('letters')} />
       ) : (
         <>
           <P muted style={{ marginBottom: 10 }}>
-            Tap a letter to see it large, hear how it sounds in English letters, and try some words. Audio may come in a later update.
+            Tap a letter to see it large, hear how it sounds in English letters, and try some words.{sound.enabled ? '' : ' Audio may come in a later update.'}
           </P>
           <LetterGrid learned={progress.learned} onOpen={setOpen} />
           <Button title={`Practice: ${ROUND_LENGTH} questions`} onPress={() => setMode('practice')} />
@@ -56,9 +63,11 @@ export default function Letters() {
                 <P muted>
                   <Text style={{ fontFamily: GURMUKHI_FONT }}>{v.example.word}</Text> · {v.example.roman} · {v.example.meaning}
                 </P>
+                {sound.enabled ? <SpeakRow sound={sound} text={ 'ਕ' + v.sign} name={v.name} /> : null}
               </LearnRow>
             ))}
           </View>
+          <Barakhadi sound={sound} />
         </>
       )}
 
@@ -68,6 +77,7 @@ export default function Letters() {
         onToggleLearned={toggleLearned}
         onChange={setOpen}
         onClose={() => setOpen(null)}
+        sound={sound.enabled ? sound : undefined}
       />
     </Screen>
   );

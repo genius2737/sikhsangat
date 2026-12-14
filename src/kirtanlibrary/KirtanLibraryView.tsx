@@ -13,6 +13,8 @@ import { useKirtanLang, useKirtanLibrary } from './hooks';
 import { OfficialLinks } from '@/officiallinks/OfficialLinks';
 import { TEXT as LINKS } from '@/officiallinks/logic';
 import { KARAOKE_ROUTE, LANGS, RAGA_BY_ID, UNKNOWN, angRange, buttonLabel, entryDetail, hasKaraoke, ragaGroups, ragaName, ragiName, t as words, tapAction, toPlayerItem, type KirtanEntry, type Lang } from './logic';
+import { groupPeople, personName } from '@/raginame/logic';
+import { PeopleList } from '@/raginame/PeopleList';
 import { openLink } from '@/links/open';
 import { ScopedBox, useScopeQuery, useScopesOn } from '@/search/Scoped';
 
@@ -37,7 +39,10 @@ export function KirtanLibraryView({ embedded = false, langState, playerRagi }: {
   const L = words(lang);
   const [mode, setMode] = useState<Mode>('raga');
   const [raga, setRaga] = useState('');
+  const clean = on('clean_names');
   const [ragi, setRagi] = useState('');
+  const [ragiShown, setRagiShown] = useState(''); // the person's display name while their page is open (clean names)
+  const [peopleQ, setPeopleQ] = useState('');
   const [source, setSource] = useState('');
   const [typed, setQ] = useState('');
   const scopes = useScopesOn();
@@ -47,7 +52,12 @@ export function KirtanLibraryView({ embedded = false, langState, playerRagi }: {
   const [failed, setFailed] = useState('');
   const { page, fresh, items, state, loadMore, loadingMore, hasMore } = useKirtanLibrary({ raga, ragi, source, q, karaoke });
   // Another ragi chosen on the player card while one ragi's recordings are listed: list the new one's.
-  React.useEffect(() => { if (playerRagi) setRagi((cur) => (cur ? playerRagi.name : cur)); }, [playerRagi]);
+  React.useEffect(() => {
+    if (!playerRagi) return;
+    const p = clean && page ? groupPeople(page.ragis.map((r) => ({ name: r.name, gurmukhi: r.gurmukhi, count: r.count }))).find((x) => x.names.includes(playerRagi.name)) : null;
+    setRagi((cur) => (cur ? (p ? p.names.join('|') : playerRagi.name) : cur));
+    if (p) setRagiShown(personName(p, lang));
+  }, [playerRagi]); // eslint-disable-line react-hooks/exhaustive-deps
   const groups = useMemo(() => ragaGroups(page, lang), [page, lang]);
   // The Portals arrive with the unfiltered first page; keep the last ones seen while a filter is on.
   const [portals, setPortals] = useState<KirtanEntry[]>([]);
@@ -82,8 +92,8 @@ export function KirtanLibraryView({ embedded = false, langState, playerRagi }: {
     if (!current || current.key !== it.key) startIn(e);
     router.navigate(KARAOKE_ROUTE);
   };
-  const back = () => { setRaga(''); setRagi(''); setSource(''); setKaraoke(false); if (mode === 'all') setMode('raga'); };
-  const pickMode = (m: Mode) => { setMode(m); setRaga(''); setRagi(''); setSource(''); };
+  const back = () => { setRaga(''); setRagi(''); setRagiShown(''); setSource(''); setKaraoke(false); if (mode === 'all') setMode('raga'); };
+  const pickMode = (m: Mode) => { setMode(m); setRaga(''); setRagi(''); setRagiShown(''); setPeopleQ(''); setSource(''); };
 
   const header = (
     <>
@@ -149,7 +159,7 @@ export function KirtanLibraryView({ embedded = false, langState, playerRagi }: {
         <View style={{ flex: 1 }}>
           <Text style={[typo('bodyStrong', e.title), { color: th.ink }]}>{e.title}</Text>
           {e.gurmukhi ? <Text style={{ fontFamily: fonts.gurmukhi, fontSize: 15, lineHeight: GURMUKHI_LINE(15), color: th.ink }}>{e.gurmukhi}</Text> : null}
-          <Text style={[type.small, { color: th.sub }]}>{entryDetail(e, lang)}</Text>
+          <Text style={[type.small, { color: th.sub }]}>{entryDetail(e, lang, clean)}</Text>
           {!plays || hasKaraoke(e) ? (
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: 20 }}>
               {plays ? null : quiet('open-outline', label, open, () => tap(e))}
@@ -167,7 +177,7 @@ export function KirtanLibraryView({ embedded = false, langState, playerRagi }: {
     );
   };
 
-  const pickedTitle = raga ? (raga === UNKNOWN ? L.unknownRaga : ragaName(raga, lang)) : ragi ? (ragi || L.ragi) : source ? source : karaoke ? L.karaoke : mode === 'all' ? L.allRecordings : L.all;
+  const pickedTitle = raga ? (raga === UNKNOWN ? L.unknownRaga : ragaName(raga, lang)) : ragi ? (ragiShown || ragi || L.ragi) : source ? source : karaoke ? L.karaoke : mode === 'all' ? L.allRecordings : L.all;
   const pickedRaga = raga && raga !== UNKNOWN ? RAGA_BY_ID.get(raga) : undefined;
   const portalSection = !picked && portals.length ? (
     <View>
@@ -197,7 +207,9 @@ export function KirtanLibraryView({ embedded = false, langState, playerRagi }: {
         ) : mode === 'ragi' ? (
           <View>
             <SectionTitle title={L.byRagi} />
-            <ListGroup>{page.ragis.filter((r) => r.name).map((r) => row(`ragi:${r.name}`, ragiName({ ragi: r.name, ragiGurmukhi: r.gurmukhi }, lang), '', r.count, () => setRagi(r.name), lang === 'pa' && !!r.gurmukhi))}</ListGroup>
+            {clean ? <PeopleList ragis={page.ragis} lang={lang} q={peopleQ} setQ={setPeopleQ} row={row} onPick={(names, shown) => { setRagi(names); setRagiShown(shown); }} search={L.search} none={L.noResults} /> : (
+              <ListGroup>{page.ragis.filter((r) => r.name).map((r) => row(`ragi:${r.name}`, ragiName({ ragi: r.name, ragiGurmukhi: r.gurmukhi }, lang), '', r.count, () => setRagi(r.name), lang === 'pa' && !!r.gurmukhi))}</ListGroup>
+            )}
           </View>
         ) : (
           <View>
