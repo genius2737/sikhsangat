@@ -60,6 +60,8 @@ const D: Record<string, { pa: string; hi: string }> = {
   "Today's message": { pa: 'ਅੱਜ ਦਾ ਸੰਦੇਸ਼', hi: 'आज का संदेश' },
   'Listen from Sri Harmandir Sahib': { pa: 'ਸ੍ਰੀ ਹਰਿਮੰਦਰ ਸਾਹਿਬ ਤੋਂ ਸੁਣੋ', hi: 'श्री हरमंदिर साहिब से सुनें' },
   'Kirtan Pothi': { pa: 'ਕੀਰਤਨ ਪੋਥੀ', hi: 'कीर्तन पोथी' },
+  'Gutkas and Pothi Sahib': { pa: 'ਗੁਟਕੇ ਅਤੇ ਪੋਥੀ ਸਾਹਿਬ', hi: 'गुटके और पोथी साहिब' },
+  'Nitnem, banis, Amrit Keertan, pothis': { pa: 'ਨਿਤਨੇਮ, ਬਾਣੀਆਂ, ਅੰਮ੍ਰਿਤ ਕੀਰਤਨ, ਪੋਥੀਆਂ', hi: 'नितनेम, बाणियां, अमृत कीर्तन, पोथियां' },
   'Find a Shabad, read along': { pa: 'ਸ਼ਬਦ ਲੱਭੋ, ਨਾਲ ਪੜ੍ਹੋ', hi: 'शबद खोजें, साथ पढ़ें' },
   'Vyakhya': { pa: 'ਵਿਆਖਿਆ', hi: 'व्याख्या' },
   'Katha of each bani and Ang': { pa: 'ਹਰ ਬਾਣੀ ਅਤੇ ਅੰਗ ਦੀ ਕਥਾ', hi: 'हर बाणी और अंग की कथा' },
