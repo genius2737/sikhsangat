@@ -55,6 +55,8 @@ const DEFAULT_CONFIG: Config = {
   feat_list_search: 'off', // search inside Sehaj Paath, Amrit Keertan, Karaoke and News
   feat_search_scopes: 'off', // search everywhere or only in this section, a box in every long list (src/search/scopes.ts)
   feat_a11y_pass: 'off',
+  feat_design_polish: 'off', // Home hero and quick tiles, skeleton loading, paper reading page, refined tab bar (job 121)
+  feat_guru_images: 'off', // approved, licensed Guru pictures only; the owner approves each by eye (src/credits)
   feat_reduced_motion: 'off',
   feat_daily_hukamnama: 'off', // Today's Hukamnama with SGPC's audio link (needs the server: the record per date is made there)
   feat_karaoke_scripts: 'off', // karaoke in three languages: Hindi words, Roman words, English and Hindi meaning under each Gurmukhi line, from BaniDB

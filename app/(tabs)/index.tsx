@@ -1,8 +1,9 @@
 import React from 'react';
 import { StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { router } from 'expo-router';
-import { ArchGrid, ArchTile, Button, column, fonts, ProgressBar, Screen, SectionTitle, type, useTheme, radius } from '@/ui';
+import { ArchGrid, ArchTile, Button, column, fonts, ProgressBar, Screen, SectionTitle, type, useTheme, usePolish, radius } from '@/ui';
 import { Icon } from '@/art/Icon';
+import { PolishHero, QuickTiles } from '@/home/PolishHero';
 import { API_URL, useContent } from '@/content';
 import { HomeMorning } from '@/art/headers';
 import { LEARN_TITLE, learnOn } from '@/learn/section';
@@ -36,6 +37,7 @@ function readAgo(at: number) {
 // Home is a morning page: the picture and the day, today's Hukamnama, where you left off, then everything else.
 export default function Home() {
   const t = useTheme();
+  const polish = usePolish();
   const { width } = useWindowDimensions();
   const { content, on } = useContent();
   const { state } = useApp();
@@ -56,6 +58,7 @@ export default function Home() {
   const oldBani = NITNEM.find((b) => 'bani:' + b.id === oldKey);
   const bani = lastBani?.b ?? oldBani ?? NITNEM[0];
   const openBani = () => router.push({ pathname: '/bani/[id]', params: { id: String(bani.id), title: bani.title } });
+  const openHukamnama = () => router.push(on('daily_hukamnama') && API_URL ? '/daily-hukamnama' : '/hukamnama');
   const showSimran = on('simran');
   const showContinue = on('nitnem') && !!bani;
   const pct = fraction(rs.pos['bani:' + bani.id]);
@@ -86,11 +89,30 @@ export default function Home() {
         {/* Search (feat_search): renders nothing while it is off. */}
         <SearchButton />
       </View>
-      <HomeMorning style={{ marginTop: 16, maxWidth: 440, alignSelf: 'center' }} />
-      <Text style={[type.display, styles.centred, { fontFamily: fonts.serifItalic, color: t.ink, marginTop: 8 }]}>{greeting(today.getHours())}</Text>
-      <Text style={[type.body, styles.centred, { color: t.sub }]}>
-        {today.toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' })}
-      </Text>
+      {polish ? (
+        <>
+          <PolishHero
+            greeting={greeting(today.getHours())}
+            date={today.toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' })}
+            hukamnama={on('hukamnama') ? { onPress: openHukamnama } : undefined}
+            resume={showContinue ? { label: lastBani || oldBani ? 'Continue reading' : 'Start reading', title: bani.title, onPress: openBani } : undefined}
+          />
+          <QuickTiles tiles={[
+            ...(on('nitnem') ? [{ icon: 'book' as const, label: 'Nitnem', href: '/nitnem' }] : []),
+            ...(on('sggs') ? [{ icon: 'library' as const, label: 'Guru Granth Sahib', href: '/sggs' }] : []),
+            ...(on('simran') ? [{ icon: 'mala' as const, label: 'Simran', href: '/simran' }] : []),
+            ...(on('calendar') ? [{ icon: 'calendar' as const, label: 'Calendar', href: '/calendar' }] : on('sakhis') ? [{ icon: 'chatbubbles' as const, label: 'Sakhis', href: '/sakhis' }] : []),
+          ]} />
+        </>
+      ) : (
+        <>
+          <HomeMorning style={{ marginTop: 16, maxWidth: 440, alignSelf: 'center' }} />
+          <Text style={[type.display, styles.centred, { fontFamily: fonts.serifItalic, color: t.ink, marginTop: 8 }]}>{greeting(today.getHours())}</Text>
+          <Text style={[type.body, styles.centred, { color: t.sub }]}>
+            {today.toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' })}
+          </Text>
+        </>
+      )}
 
       {c.maintenance ? (
         <View style={[styles.note, { backgroundColor: t.sand }]}>
@@ -108,17 +130,17 @@ export default function Home() {
         </View>
       ))}
 
-      {on('hukamnama') ? (
+      {on('hukamnama') && !polish ? (
         <View style={{ alignItems: 'center', marginTop: 36 }}>
           <Text accessibilityRole="header" style={[type.title, styles.centred, { color: t.ink }]}>Today's Hukamnama</Text>
           <Text style={[type.reading, styles.centred, { color: t.sub, marginTop: 4, marginBottom: 16 }]}>Begin the day with the daily message</Text>
-          <Button title="Read now" tone="accent" icon="arrow-forward" style={{ minWidth: Math.min(200, width - 40) }} onPress={() => router.push(on('daily_hukamnama') && API_URL ? '/daily-hukamnama' : '/hukamnama')} />
+          <Button title="Read now" tone="accent" icon="arrow-forward" style={{ minWidth: Math.min(200, width - 40) }} onPress={openHukamnama} />
         </View>
       ) : null}
 
       <View style={{ marginTop: 36 }}>
         {angFirst ? angRow : null}
-        {showContinue ? (
+        {showContinue && !polish ? (
           <HomeRow icon="bookmark" onPress={openBani} accessibilityLabel={`${lastBani || oldBani ? 'Continue' : 'Start'} reading ${bani.title}${lastBani ? ', ' + readAgo(lastBani.at) : ''}${pct > 0 && pct < 1 ? `, ${Math.round(pct * 100)}% read` : ''}`}>
             <Text style={[type.small, { color: t.sub }]}>{lastBani || oldBani ? 'Continue reading' : 'Start reading'}</Text>
             <Text style={[type.heading, { color: t.ink }]}>{bani.title}</Text>
@@ -148,7 +170,7 @@ export default function Home() {
 
       <StoryOfTheDay />
 
-      <SectionTitle title="Explore" />
+      <SectionTitle title="Explore" {...(polish ? { action: 'View all', onAction: () => router.push('/more') } : {})} />
       <ArchGrid>
         {on('news') && API_URL ? <ArchTile icon="newspaper" label="News" href="/news" /> : null}
         {on('sggs') ? <ArchTile icon="library" label="Guru Granth Sahib" href="/sggs" /> : null}

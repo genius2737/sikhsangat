@@ -13,7 +13,8 @@ import { verseCardSvg, cardFileName } from './sharecard/logic';
 import { shareCard } from './sharecard/share';
 import { confirmAction, tell } from './ask';
 import { FONT_STEP, MAX_FONT, MIN_FONT, clampFont } from './settings';
-import { GURMUKHI_LINE, Pill, fonts, type, typo, useA11yPass, useMotionOff, useTheme, radius, column } from './ui';
+import { GURMUKHI_LINE, Pill, fonts, type, typo, useA11yPass, useMotionOff, usePolish, useTheme, radius, column } from './ui';
+import { light, PAPER } from './theme';
 import { StateNote } from './page/parts';
 import { decorative, gurmukhiLang, scrollAnimated, verseRowRole } from './a11y';
 import type { Verse } from './api/banidb';
@@ -64,6 +65,7 @@ export function Reader({ id, load, header, footer, panel, baniId, aids, follow: 
 }) {
   const L = { ...TEXT, ...text };
   const t = useTheme();
+  const polish = usePolish();
   const still = useMotionOff();
   const insets = useSafeAreaInsets();
   const { state, setSetting, markRead, toggleFav, isFav } = useApp();
@@ -315,7 +317,7 @@ export function Reader({ id, load, header, footer, panel, baniId, aids, follow: 
   const followLabel = fa.running ? tr('pause', fa.lang) : fa.started ? tr('resume', fa.lang) : tr('follow', fa.lang);
 
   return (
-    <View style={{ flex: 1, backgroundColor: t.reader }}>
+    <View style={{ flex: 1, backgroundColor: polish && t.bg === light.bg ? PAPER : t.reader }}>
       {err ? (
         <StateNote kind="error" art={EmptyOffline} body={err} action={L.retry} onAction={() => setAttempt((n) => n + 1)} style={COLUMN} />
       ) : null}

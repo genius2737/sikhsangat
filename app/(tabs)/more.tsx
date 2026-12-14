@@ -47,6 +47,7 @@ export default function More() {
         {on('points') ? <ArchTile icon="diya" label="Seva and streak" detail="Your diya, days and sangat" href="/seva" /> : null}
         <ArchTile icon="bookmark" label="Saved" detail="Banis and Angs you saved" href="/favorites" />
         <ArchTile icon="settings" label="Settings" detail="Reading, appearance, reminders" href="/settings" />
+        <ArchTile icon="information-circle" label="Credits" detail="Pictures, fonts and text sources" href="/credits" />
         {on('voice') ? <ArchTile icon="ear-outline" label="Voice Tutor" detail="Lessons read aloud in Hindi" href="/voice" /> : null}
         {on('accounts') && API_URL ? <ArchTile icon="cloud-upload" label="Save my progress online" detail="Optional: take your lessons to a new phone" href="/account" /> : null}
         {/* Send feedback (feat_feedback, off by default) needs the server to send to. */}

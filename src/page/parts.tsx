@@ -5,7 +5,7 @@ import { ActivityIndicator, Pressable, StyleProp, Text, TextInputProps, View, Vi
 import { Icon, type IconName } from '@/art/Icon';
 import type { ArtProps } from '@/art';
 import { TextBox } from '@/keyboard/Keyboard';
-import { ArchGrid, Button, ListGroup, MIN_TOUCH, radius, SectionTitle, type, typo, useTheme } from '@/ui';
+import { ArchGrid, Button, ListGroup, MIN_TOUCH, radius, SectionTitle, Skeleton, type, typo, usePolish, useTheme } from '@/ui';
 
 export function SearchField({ value, onChangeText, style, ...rest }: Omit<TextInputProps, 'style' | 'value' | 'onChangeText'> & { value: string; onChangeText: (v: string) => void; style?: StyleProp<ViewStyle> }) {
   const t = useTheme();
@@ -38,9 +38,10 @@ export function StateNote({ art: Art, title, body, kind = 'empty', action, onAct
   children?: React.ReactNode; style?: StyleProp<ViewStyle>;
 }) {
   const t = useTheme();
+  const polish = usePolish();
   return (
     <View accessibilityLiveRegion="polite" style={[{ alignItems: 'center', paddingVertical: 24, paddingHorizontal: 8, gap: 12 }, style]}>
-      {kind === 'loading' ? <ActivityIndicator color={t.icon} accessibilityLabel={body ?? title ?? 'Loading'} /> : Art ? <View style={{ width: '100%', maxWidth: 180 }}><Art /></View> : null}
+      {kind === 'loading' && polish ? <Skeleton lines={5} style={{ alignSelf: 'stretch', maxWidth: 420 }} /> : kind === 'loading' ? <ActivityIndicator color={t.icon} accessibilityLabel={body ?? title ?? 'Loading'} /> : Art ? <View style={{ width: '100%', maxWidth: 180 }}><Art /></View> : null}
       {title ? <Text accessibilityRole="header" style={[typo('heading', title), { color: t.ink, textAlign: 'center' }]}>{title}</Text> : null}
       {body ? <Text style={[typo('body', body), { color: t.sub, textAlign: 'center', maxWidth: 360 }]}>{body}</Text> : null}
       {action && onAction ? <Button title={action} tone="ghost" onPress={onAction} /> : null}
