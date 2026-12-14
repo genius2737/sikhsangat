@@ -181,6 +181,8 @@ Why both steps: admin logins are tokens signed with `.secret`, not with the pass
 
 The app reads `EXPO_PUBLIC_API_URL` (`src/content.tsx`). It is baked into the JavaScript bundle at build time, so changing it means a new build. Empty means the app runs on the bundled starter content only.
 
+Web preview builds only: `EXPO_PUBLIC_API_URL=page-origin` makes the website call the API on its own address (`src/apiBase.ts`). Use it only where the web host forwards `/api`, `/admin` and `/tv` to the backend; phone builds then have no server.
+
 Use the plain origin, `https://`, no path (a trailing `/` is removed for you):
 
 ```

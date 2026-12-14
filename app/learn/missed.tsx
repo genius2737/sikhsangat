@@ -1,7 +1,8 @@
 import React, { useCallback, useMemo, useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
-import { Button, Card, fonts, P, radius, type } from '@/ui';
+import { Button, fonts, P } from '@/ui';
+import { LearnPhatti } from '@/art';
 import { useMiniPlayerSpace } from '@/listen/placement';
 import { useCourseData, useCourseExperience, useExperience, useLook, useScreenReader, useSpeech } from '@/learn/hooks';
 import { Round, RoundResult } from '@/learn/games';
@@ -43,7 +44,7 @@ function Missed() {
   const finish = (results: RoundResult[]) => {
     const right = results.filter((r) => r.correct).length;
     return (
-      <View accessibilityLiveRegion="polite" style={{ backgroundColor: t.card, borderColor: look.line, borderWidth: look.border, borderRadius: radius.card, padding: 20, gap: 12 }}>
+      <View accessibilityLiveRegion="polite" style={{ paddingVertical: 12, gap: 12 }}>
         <LText x={x} muted center>Practice what I missed</LText>
         <Text style={{ color: look.ink, fontFamily: fonts.serifBold, fontSize: 44 * s, lineHeight: 56 * s, textAlign: 'center' }}>{right} / {results.length}</Text>
         <LText x={x} center bold>{left ? `${cheer(x.age, right)} ${left === 1 ? 'One is' : `${left} are`} still on your list.` : 'Your list is clear. Well done!'}</LText>
@@ -58,7 +59,8 @@ function Missed() {
       <Stack.Screen options={{ title: 'Practice what I missed' }} />
       {!ready ? null : (
         <>
-          <P style={{ fontSize: 16 * s, lineHeight: 24 * s }}>{practiceIntro(questions.length)}</P>
+          {questions.length ? null : <LearnPhatti style={{ maxWidth: 200, alignSelf: 'center' }} />}
+          <P style={{ fontSize: 16 * s, lineHeight: 24 * s, textAlign: questions.length ? 'left' : 'center' }}>{practiceIntro(questions.length)}</P>
           {questions.length ? (
             <Round
               key={round}
@@ -76,10 +78,10 @@ function Missed() {
             />
           ) : <Button title="Back" tone="ghost" onPress={() => router.back()} />}
           {Object.keys(state.miss).length ? (
-            <Card>
+            <View style={{ borderTopWidth: look.border, borderTopColor: look.line, paddingTop: 12, marginTop: 12, gap: 10 }}>
               <P muted style={{ fontSize: 14 * s, lineHeight: 20 * s }}>The list is kept on this phone only. Nothing is sent anywhere.</P>
               <Button title="Clear my list" tone="ghost" onPress={clear} />
-            </Card>
+            </View>
           ) : null}
         </>
       )}

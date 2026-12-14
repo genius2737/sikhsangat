@@ -20,13 +20,21 @@ import { useOffline } from '@/library/offline';
 import { getJson, HttpError } from '@/library/api';
 import { parseTracks, tracksQuery } from '@/library/logic';
 import banisFile from './banis.json';
+import { useOnboarding } from '@/onboarding/store';
 import {
-  EMPTY_HISTORY, HISTORY_KEY, addOpened, addRecent, baniDbPlan, baniItems, buildIndex, clearHistory, describeRoute, destinationItems,
+  BANI_NAMES, EMPTY_HISTORY, HISTORY_KEY, addOpened, addRecent, baniDbPlan, baniItems, buildIndex, clearHistory, describeRoute, destinationItems,
   eventItems, guruItems, langOf, lineItems, nameItems, parseBaniDbLines, parseHistory, radioItems, rankFound, removeOpened, removeRecent,
   sakhiItems, trackItems, vyakhyaItems, type BaniRow, type Hit, type History, type Index, type Lang, type Opened, type SourceFilter,
 } from './logic';
+import { TEXT_OF } from './scopes';
 
 export const BANIS: BaniRow[] = (banisFile as { banis: BaniRow[] }).banis;
+// What the Banis section searches in one bani: every name we know it by.
+const BANI_BY_ID = new Map(BANIS.map((b) => [b.id, b]));
+export const baniText = (b: { id: number; gurmukhi?: string; translit?: string }) => {
+  const known = BANI_BY_ID.get(b.id);
+  return TEXT_OF.bani({ gurmukhi: b.gurmukhi, translit: b.translit, en: known?.en, hi: known?.hi, token: known?.token, also: BANI_NAMES[b.id] });
+};
 
 // ---------- history store (one copy for the whole app) ----------
 
@@ -60,9 +68,11 @@ const deviceLang = (): Lang => {
 export function useSearchHistory() {
   ensureLoaded();
   const h = useSyncExternalStore(subscribe, () => history, () => history);
+  const tour = useOnboarding();
   return {
     history: h,
-    lang: h.lang ?? deviceLang(),
+    // The tapped chip, else the app language (the device's while the welcome tour, which asks for it, is off).
+    lang: h.lang ?? (tour.flagOn ? tour.saved.lang : deviceLang()),
     setLang: useCallback((lang: Lang) => update((x) => ({ ...x, lang })), []),
     addRecent: useCallback((q: string) => update((x) => addRecent(x, q)), []),
     addOpened: useCallback((o: Opened) => update((x) => addOpened(x, o)), []),

@@ -18,7 +18,7 @@ const test = (name, fn) => { fn(); n++; console.log('ok  :', name); };
 
 test('Listen > Kirtan shows the Kirtan library view (tracks, search, Karaoke, Play), not only the portal links', () => {
   assert.match(listen, /import \{ KirtanLibraryView \} from '@\/kirtanlibrary\/KirtanLibraryView'/);
-  assert.match(listen, /tab === 'kirtan' && libraryHere \? \(\s*<KirtanLibraryView embedded \/>/);
+  assert.match(listen, /tab === 'kirtan' && libraryHere \? \(\s*<KirtanLibraryView embedded playerRagi=\{playerRagi\} \/>/);
   assert.match(listen, /libraryHere = on\('kirtan_library'\)/);
   assert.match(listen, /links\.length && !\(tab === 'kirtan' && libraryHere\)/, 'the old portal links are not shown twice');
 });

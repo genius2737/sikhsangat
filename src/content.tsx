@@ -1,6 +1,7 @@
 // Loads admin-managed content from the backend, caches it, and falls back to bundled seed data.
-import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { apiBase } from './apiBase';
 import gurus from './data/seed/gurus.json';
 import sakhis from './data/seed/sakhis.json';
 import names from './data/seed/names.json';
@@ -21,7 +22,7 @@ import { mergeContent } from './contentMerge';
 import { approvedSakhis } from './review/bundle';
 
 // Set EXPO_PUBLIC_API_URL in .env (e.g. https://your-server.com). Empty = offline/bundled mode.
-export const API_URL = (process.env.EXPO_PUBLIC_API_URL || '').replace(/\/$/, '');
+export const API_URL = apiBase(process.env.EXPO_PUBLIC_API_URL, typeof window !== 'undefined' ? window.location?.origin : undefined);
 
 export type Config = Record<string, string>;
 export type Content = {
@@ -39,31 +40,36 @@ export type Content = {
 
 // MVP: only these features are on by default (matches backend/server.js).
 const DEFAULT_CONFIG: Config = {
-  appName: 'Sangat Saathi', tagline: 'Your companion on the path', accent: '#F2B134', maintenance: '',
+  appName: 'Sangat Saathi', tagline: 'Your companion on the path', accent: '#E3C06E', maintenance: '',
   feat_hukamnama: 'on', feat_nitnem: 'on', feat_simran: 'on', feat_sakhis: 'on',
-  feat_sggs: 'on', feat_sehaj: 'on', feat_gurus: 'on', feat_gurdwaras: 'on', feat_names: 'on',
+  feat_sggs: 'on', feat_sehaj: 'on', feat_sehaj_speed_fix: 'off', feat_gurus: 'on', feat_gurdwaras: 'on', feat_names: 'on',
   // Shipped and on by default: the Kirtan library (Listen > Kirtan and More), Katha and Videos (docs/MEDIA-FOLDERS.md), and
   // the one Sikh History folder (Home and More; docs/SIKH-HISTORY.md).
   feat_kirtan_library: 'on', feat_katha: 'on', feat_videos: 'on', feat_history: 'on',
-  feat_listen: 'off', feat_calendar: 'off', feat_gurmukhi: 'off', feat_library: 'off', feat_games: 'off', feat_harmonium: 'off', feat_familytree: 'off', feat_pothi: 'off', feat_affirmations: 'off', feat_accounts: 'off', feat_voice: 'off', feat_amritvela: 'on', feat_radio: 'off', feat_radio_volume: 'off', feat_admin_volume: 'off', feat_vyakhya: 'off', feat_feedback: 'off', feat_sources: 'off', feat_search: 'off', feat_paath_audio: 'off', feat_bani_folders: 'off', feat_my_nitnem: 'off', feat_keyboard: 'off', feat_three_scripts: 'off', // Gurmukhi, Roman and Devanagari lines with meanings, switchable in the reader and Nitnem
+  feat_listen: 'off', feat_calendar: 'off', feat_gurmukhi: 'off', feat_library: 'off', feat_games: 'off', feat_harmonium: 'off', feat_familytree: 'off', feat_pothi: 'off', feat_affirmations: 'off', feat_accounts: 'off', feat_social_login: 'off', feat_points: 'off', feat_voice: 'off', feat_amritvela: 'on', feat_radio: 'off', feat_radio_volume: 'off', feat_admin_volume: 'off', feat_vyakhya: 'off', feat_feedback: 'off', feat_sources: 'off', feat_search: 'off', feat_paath_audio: 'off', feat_bani_folders: 'off', feat_my_nitnem: 'off', feat_keyboard: 'off', feat_keypads: 'off', feat_three_scripts: 'off', // Gurmukhi, Roman and Devanagari lines with meanings, switchable in the reader and Nitnem
   feat_seek10: 'off', // Back 10 s / Forward 10 s on the mini player and the reader's audio bar (the full player has them already)
   feat_lockscreen_controls: 'off', // web: Play, Pause, Next, Previous, title and ragi on the lock screen / notification (browser Media Session)
   feat_repeat_all: 'off',
   feat_practice_score: 'off',
   feat_harmonium_tutor_landscape: 'off',
   feat_share_card: 'off',
+  feat_list_search: 'off', // search inside Sehaj Paath, Amrit Keertan, Karaoke and News
+  feat_search_scopes: 'off', // search everywhere or only in this section, a box in every long list (src/search/scopes.ts)
   feat_a11y_pass: 'off',
   feat_reduced_motion: 'off',
   feat_daily_hukamnama: 'off', // Today's Hukamnama with SGPC's audio link (needs the server: the record per date is made there)
   feat_karaoke_scripts: 'off', // karaoke in three languages: Hindi words, Roman words, English and Hindi meaning under each Gurmukhi line, from BaniDB
+  feat_meanings_punjabi: 'off', // Punjabi meaning first, then Hindi and English, with a switch for each (karaoke rows and reader)
   feat_karaoke_library: 'off', // word by word karaoke opens from the Library and any timed track; tracks without verified timing say so
-  feat_admin_search: 'off', // the dashboard's Admin search; the app itself has no use for it
+  feat_admin_search: 'off', feat_admin_parity: 'off', // the dashboard's Admin search; the app itself has no use for it
   feat_audio_clean: 'off', // the dashboard's Audio clean review page (A and B); the app itself has no use for it
   feat_news: 'off', feat_news_alerts: 'off', // News headlines, and the rare AI-chosen alerts (docs/NEWS.md)
   feat_ask_ai: 'off', // Ask Sangat Saathi; the server also reports it off while it has no ASK_AI_KEY
+  feat_preview_stamp: 'off', // preview server only: the build line at the foot of the screen (src/PreviewStamp.tsx)
   feat_speeches: 'off', feat_dhadi: 'off', // Speeches, Dhadi Vaar and SikhSong: their own folders
   // Waiting for review (backend/review.js): the server sends 'review' only from the preview build, 'on' once approved.
   feat_sakhis_more: 'off', feat_historic_gurdwaras: 'off', feat_personalities: 'off', feat_sikh_terms: 'off',
+  feat_onboarding: 'off', onboarding_welcome: 'once', // welcome tour and Welcome screen (src/onboarding); onboarding_welcome 'signedout' shows Welcome on every start while signed out
   feat_about_sikhism: 'off', feat_sangrand: 'off', feat_gatka_turban: 'off',
 };
 const BUNDLED: Content = {
@@ -79,6 +85,8 @@ const BUNDLED: Content = {
 };
 const CACHE_KEY = 'sangat-saathi:content:v1';
 const REFRESH_MS = 5 * 60 * 1000;
+// Job 81: a failed fetch is asked again soon (a restarting backend), not only at the next five-minute refresh.
+const RETRY_MS = [3_000, 10_000, 30_000];
 
 type Ctx = { content: Content; refresh: () => Promise<void>; online: boolean; on: (feature: string) => boolean };
 const C = createContext<Ctx>({ content: BUNDLED, refresh: async () => {}, online: false, on: () => true });
@@ -86,6 +94,11 @@ const C = createContext<Ctx>({ content: BUNDLED, refresh: async () => {}, online
 export function ContentProvider({ children }: { children: React.ReactNode }) {
   const [content, setContent] = useState<Content>(BUNDLED);
   const [online, setOnline] = useState(false);
+  // Until the switches are known (the saved copy, or the first answer) nothing is drawn: the bundled defaults have most
+  // features off, so a first visit by a link said 'not switched on' and then changed its mind.
+  const [known, setKnown] = useState(!API_URL);
+  const failed = useRef(0);
+  const retry = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
   const refresh = useCallback(async () => {
     if (!API_URL) return;
@@ -98,23 +111,26 @@ export function ContentProvider({ children }: { children: React.ReactNode }) {
       const data = await r.json();
       setContent(mergeContent(BUNDLED, data));
       setOnline(true);
+      failed.current = 0;
       AsyncStorage.setItem(CACHE_KEY, JSON.stringify(data)).catch(() => {});
     } catch {
       setOnline(false); // keep whatever we have (cache or bundled)
+      clearTimeout(retry.current);
+      if (failed.current < RETRY_MS.length) retry.current = setTimeout(refresh, RETRY_MS[failed.current++]);
     }
   }, []);
 
   useEffect(() => {
     AsyncStorage.getItem(CACHE_KEY)
-      .then((s) => { if (s) setContent(mergeContent(BUNDLED, JSON.parse(s))); })
+      .then((s) => { if (s) { setContent(mergeContent(BUNDLED, JSON.parse(s))); setKnown(true); } })
       .catch(() => {})
-      .finally(refresh);
+      .finally(() => refresh().finally(() => setKnown(true)));
     const id = setInterval(refresh, REFRESH_MS);
-    return () => clearInterval(id);
+    return () => { clearInterval(id); clearTimeout(retry.current); };
   }, [refresh]);
 
   const on = useCallback((f: string) => (content.config['feat_' + f] ?? 'on') !== 'off', [content]);
   const value = useMemo(() => ({ content, refresh, online, on }), [content, refresh, online, on]);
-  return <C.Provider value={value}>{children}</C.Provider>;
+  return <C.Provider value={value}>{known ? children : null}</C.Provider>;
 }
 export const useContent = () => useContext(C);

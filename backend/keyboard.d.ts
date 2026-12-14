@@ -25,7 +25,12 @@ export function insert(st: EditState, s: string, maxLength?: number): EditState;
 export function backspace(st: EditState, lang: Lang): EditState;
 export function typeKey(st: EditState, key: string, opts: { lang: Lang; phonetic: boolean; maxLength?: number }): EditState;
 
-export function cleanPrefs(raw: unknown): Prefs;
+export const SWITCHER: Lang[];
+export const SWITCH_LABEL: Record<Lang, string>;
+export const LETTER_ROWS: Record<Lang, string[][]>;
+export function toGurmukhi(text: unknown): string;
+export function asciiDigits(text: unknown): string;
+export function cleanPrefs(raw: unknown, fallback?: Lang): Prefs;
 export function cleanMode(v: unknown): Mode;
-export function startFor(prefs: unknown, kind: BoxKind): { lang: Lang; page: Page; phonetic: boolean };
+export function startFor(prefs: unknown, kind: BoxKind, fallback?: Lang): { lang: Lang; page: Page; phonetic: boolean };
 export function scriptOf(text: unknown): '' | 'hi' | 'pa';

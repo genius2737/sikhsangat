@@ -3,7 +3,9 @@
 import React from 'react';
 import { ScrollView, Text, View } from 'react-native';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
-import { GText, ListGroup, ListItem, Pill, SectionTitle, type, useTheme } from '@/ui';
+import { GText, ListGroup, ListItem, Pill, SectionTitle, type, useTheme, column } from '@/ui';
+import { StateNote } from '@/page/parts';
+import { EmptySaved } from '@/art';
 import { useContent } from '@/content';
 import { getMaryadas } from '@/sources/api';
 import { CHANDI_DI_VAAR, DASAM_STARTS, PAGES, SHABAD_RUNS, SOURCES, isSourceId, type SourceId } from '@/sources/logic';
@@ -21,18 +23,18 @@ export default function Source() {
 
   if (!on('sources') || !src) {
     return (
-      <ScrollView style={{ flex: 1, backgroundColor: t.bg }} contentContainerStyle={{ padding: 20 }}>
+      <ScrollView style={{ flex: 1, backgroundColor: t.bg }} contentContainerStyle={[column, { padding: 20 }]}>
         <Stack.Screen options={{ title: L.title }} />
-        <Text style={[type.body, { color: t.ink }]}>{on('sources') ? L.problems.missing : L.notOn}</Text>
+        <StateNote art={EmptySaved} body={on('sources') ? L.badLink : L.notOn} />
       </ScrollView>
     );
   }
   return (
-    <ScrollView style={{ flex: 1, backgroundColor: t.bg }} contentContainerStyle={{ padding: 20, paddingBottom: 48 }} keyboardShouldPersistTaps="handled">
+    <ScrollView style={{ flex: 1, backgroundColor: t.bg }} contentContainerStyle={[column, { padding: 20, paddingBottom: 48 }]} keyboardShouldPersistTaps="handled">
       <Stack.Screen options={{ title: name }} />
       <LangPicker />
-      <GText size={22} bold style={{ lineHeight: 36 }}>{SOURCES[src].pa}</GText>
-      <Text style={[type.small, { color: t.sub, marginBottom: 14 }]}>{`BaniDB source ${src} · ${SOURCES[src].en}`}</Text>
+      <GText size={26} bold>{SOURCES[src].pa}</GText>
+      <Text style={[type.small, { color: t.sub, marginBottom: 8 }]}>{`BaniDB source ${src} · ${SOURCES[src].en}`}</Text>
       {src === 'D' ? <Dasam /> : null}
       {src === 'B' || src === 'S' ? <Vaaran src={src} /> : null}
       {src === 'N' || src === 'R' ? <Shabads src={src} /> : null}
@@ -58,8 +60,8 @@ function Dasam() {
       </ListGroup>
       <SectionTitle title={L.banis} />
       <ListGroup>
-        <ListItem icon="book-outline" label={L.chandi} detail={L.chandiDetail} onPress={() => openTarget({ kind: 'bani', n: CHANDI_DI_VAAR, len: 's' })} />
-        <ListItem icon="folder" label={L.folders.dasam} onPress={() => router.push({ pathname: '/granths/banis', params: { folder: 'dasam' } })} />
+        <ListItem label={L.chandi} detail={L.chandiDetail} onPress={() => openTarget({ kind: 'bani', n: CHANDI_DI_VAAR, len: 's' })} />
+        <ListItem label={L.folders.dasam} onPress={() => router.push({ pathname: '/granths/banis', params: { folder: 'dasam' } })} />
       </ListGroup>
     </>
   );
@@ -109,7 +111,7 @@ function Maryadas() {
       <SectionTitle title={L.maryadas} />
       {!data ? <Loading err={err} retry={retry} /> : (
         <ListGroup>
-          {data.value.map((m) => <ListItem key={m.id} icon="document-text-outline" label={m.name} onPress={() => router.push({ pathname: '/granths/rehat', params: { id: String(m.id) } })} />)}
+          {data.value.map((m) => <ListItem key={m.id} label={m.name} onPress={() => router.push({ pathname: '/granths/rehat', params: { id: String(m.id) } })} />)}
         </ListGroup>
       )}
     </>

@@ -30,7 +30,7 @@ function runOtherTests() {
   // Wait for the server to answer (up to 15 s), not a fixed 1.2 s: a busy PC starts it later.
   for (const t0 = Date.now(); Date.now() - t0 < 15000;) { try { await fetch(base + '/api/content'); break; } catch { await new Promise((r) => setTimeout(r, 200)); } }
   let r = await j('GET', '/api/content'); ok(r.s === 200 && r.j.config.feat_listen === 'off' && r.j.config.feat_hukamnama === 'on', 'content served with MVP flags');
-  ok(r.j.config.accent === '#F2B134', 'default accent is the design marigold');
+  ok(r.j.config.accent === '#E3C06E', 'default accent is the design soft gold');
   const defOn = ['hukamnama', 'nitnem', 'simran', 'sakhis', 'sggs', 'gurus', 'gurdwaras', 'names'], defOff = ['listen', 'calendar', 'gurmukhi', 'library', 'games', 'familytree'];
   ok(defOn.every((f) => r.j.config['feat_' + f] === 'on') && defOff.every((f) => r.j.config['feat_' + f] === 'off'), 'default switches: sggs, gurus, gurdwaras, names on; listen, calendar, gurmukhi, library, games, familytree off');
   r = await j('POST', '/api/admin/sakhis', { title: 'x', body: 'y' }); ok(r.s === 401, 'admin write needs auth');
@@ -105,17 +105,16 @@ function runOtherTests() {
   r = await j('GET', '/api/content');
   ok(r.j.learn_words.length >= 150 && r.j.learn_sentences.length >= 60 && r.j.learn_passages.length >= 8, 'seed has 150+ words, 60+ sentences, 8+ passages');
   ok(['learn_words', 'learn_sentences', 'learn_passages'].every((c) => r.j[c].every((x) => x.review === 'needs review')), 'every Learn Gurmukhi / Punjabi seed item is marked needs review');
-  ok(r.j.learn_words.every((w) => w.gurmukhi && w.roman && w.english && w.emoji && w.theme) && new Set(r.j.learn_words.map((w) => w.gurmukhi)).size === r.j.learn_words.length, 'seed words have Gurmukhi, roman, English, emoji and theme, no duplicates');
+  ok(r.j.learn_words.every((w) => w.gurmukhi && w.roman && w.english && w.theme) && new Set(r.j.learn_words.map((w) => w.gurmukhi)).size === r.j.learn_words.length, 'seed words have Gurmukhi, roman, English and theme, no duplicates');
   r = await j('GET', '/api/admin/schema', null, t);
   ok(['learn_words', 'learn_sentences', 'learn_passages'].every((c) => r.j.collectionFeature[c] === 'feat_games') && !r.j.mvpOn.includes('feat_games') && r.j.configFields.some((f) => f.key === 'feat_games'), 'Learn Gurmukhi / Punjabi lists belong to feat_games, which is not an MVP switch');
   ok(r.j.collections.learn_words.fields.find((f) => f.key === 'review').options.join() === 'needs review,checked', 'review select: needs review or checked');
   {
     const bad = async (c, row, field, msg) => { const x = await j('POST', '/api/admin/' + c, row, t); ok(x.s === 400 && x.j.field === field, msg); };
-    const w = { gurmukhi: 'ਪਾਣੀ', roman: 'paani', english: 'water', emoji: '💧', theme: 'food', review: 'needs review' };
+    const w = { gurmukhi: 'ਪਾਣੀ', roman: 'paani', english: 'water', theme: 'food', review: 'needs review' };
     await bad('learn_words', { ...w, gurmukhi: 'paani' }, 'gurmukhi', 'a word must be in Gurmukhi');
-    await bad('learn_words', { ...w, emoji: 'water' }, 'emoji', 'the picture must be an emoji, not letters');
     await bad('learn_words', { ...w, theme: 'space' }, 'theme', 'the theme must be one of the list');
-    r = await j('POST', '/api/admin/learn_words', { ...w, emoji: '1️⃣' }, t); ok(r.s === 201 && r.j.emoji === '1️⃣', 'keycap emoji allowed');
+    r = await j('POST', '/api/admin/learn_words', w, t); ok(r.s === 201, 'a word without a picture is saved');
     await j('DELETE', '/api/admin/learn_words/' + r.j.id, null, t);
     const s = { gurmukhi: 'ਸਤਿ ਸ੍ਰੀ ਅਕਾਲ ਜੀ।', roman: 'sat sri akaal ji', english: 'Hello', theme: 'greetings' };
     await bad('learn_sentences', { ...s, split: 'ਸਤਿ ਸ੍ਰੀ|ਜੀ' }, 'split', 'word bubbles must add up to the sentence');
@@ -193,13 +192,24 @@ function runOtherTests() {
   r = await j('GET', '/api/content'); ok(r.j.config.accent === '#0066cc' && r.j.config.feat_hukamnama === cfg0.feat_hukamnama, 'new accent visible to app');
   await j('PUT', '/api/admin/config', cfg0, t);
 
-  // accent colour: the admin preview's rules (a copy of accentPalette in src/ui.tsx) keep text readable
+  // the dashboard's fonts come from this server, by name only
+  {
+    const f = await fetch(base + '/api/fonts/MuktaMahee_400Regular.ttf');
+    ok(f.status === 200 && f.headers.get('content-type') === 'font/ttf' && (await f.arrayBuffer()).byteLength > 10000, 'dashboard font served');
+    const bad = await Promise.all(['nope.ttf', 'LICENSE-mukta.txt', '..%2F..%2Fbackend%2Fserver.js'].map((n) => fetch(base + '/api/fonts/' + n)));
+    ok(bad.every((x) => x.status === 404), 'no other file is served as a font');
+    const page = await fetch(base + '/admin');
+    const html = await page.text();
+    ok(page.headers.get('content-security-policy').includes("font-src 'self';") && !html.includes('fonts.googleapis') && html.includes('self.AdminArt'), 'dashboard uses its own fonts and the app art, no outside font host');
+  }
+
+  // accent colour: the admin preview's rules (a copy of accentPalette in src/theme.ts) keep text readable
   {
     const html = fs.readFileSync(path.join(__dirname, 'admin.html'), 'utf8');
     const ctx = {}; require('vm').runInNewContext(html.slice(html.indexOf('const DEFAULT_ACCENT'), html.indexOf('async function showSettings')) + ';this.p=accentPalette;this.L=APP_LIGHT;this.D=APP_DARK;this.c=contrast;', ctx);
     const pal = (v, dark) => ctx.p(dark ? ctx.D : ctx.L, dark, v);
-    ok(['', 'red', '#FFF', null, '#B7791F', '#f2b134'].every((v) => pal(v, false) === ctx.L && pal(v, true) === ctx.D), 'empty, invalid or legacy accent uses the default palette');
-    ok(pal('#8B0000', false).accent === '#B45B5B' && pal('#8B0000', false).onAccent === '#FFFFFF' && pal('#FFFF00', false).accent === '#CCCC00', 'accent adjusted as the app does');
+    ok(['', 'red', '#FFF', null, '#B7791F', '#f2b134', '#e3c06e'].every((v) => pal(v, false) === ctx.L && pal(v, true) === ctx.D), 'empty, invalid or legacy accent uses the default palette');
+    ok(pal('#8B0000', false).accent === '#B25555' && pal('#8B0000', false).onAccent === '#FFFFFF' && pal('#FFFF00', false).accent === '#D3D300', 'accent adjusted as the app does');
     const samples = ['#000000', '#FFFFFF', '#12303F', '#0C1718', '#F5EFE4', '#808080', '#8B0000', '#FFFF00', '#0066CC', '#2E7D32'];
     for (let i = 0; i < 300; i++) samples.push('#' + ((i * 2654435761) >>> 8 & 0xffffff).toString(16).padStart(6, '0'));
     const readable = samples.every((v) => [false, true].every((dark) => {
@@ -226,7 +236,7 @@ function runOtherTests() {
     && ef.gurmukhi && ef.review && ef.review.options.join() === 'needs review,checked' && ef.review.blankLabel, 'events schema has category, Gurmukhi title, checked and review');
   ok(/lunar/i.test(ef.date.label) && /YYYY-MM-DD/.test(ef.date.label) && !('check' in ef.date), 'date label explains lunar dates, validator not sent to the dashboard');
   r = await j('GET', '/api/events'); ok(r.j.length > 150 && r.j.every((e) => e.checked === 'no' && !/VERIFY BEFORE PUBLISHING/i.test(e.note)), 'seed events (from /api/events) are marked unchecked, without owner-only wording in the note');
-  r = await j('GET', '/api/content'); ok(r.j.announcements.every((a) => !/admin dashboard|edit this message/i.test(`${a.title} ${a.body}`)), 'the seed announcement has no owner-only instructions (audit H3)');
+  r = await j('GET', '/api/content'); ok(r.j.announcements.length === 0, 'a new install has no announcement: no sample text on Home (job 74, audit H3)');
   { const raw = await fetch(base + '/api/account/signin', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: 'null' }); const rj = await raw.json(); ok(raw.status === 400 && rj.error === 'Expected a JSON object', 'a null body gets a plain 400, not a JS error (audit L8)'); }
   { const a = await j('POST', '/api/admin/announcements', { title: 'Draft', body: 'Not yet', active: 'no' }, t); const pub = await j('GET', '/api/announcements'); ok(pub.j.every((x) => x.active !== 'no') && !pub.j.some((x) => x.title === 'Draft'), 'GET /api/announcements leaves out drafts (audit L8)'); await j('DELETE', '/api/admin/announcements/' + a.j.id, null, t); }
   r = await j('POST', '/api/admin/events', { date: '04-14', title: 'Yearly', category: 'Gurpurab' }, t); const eid = r.j.id;

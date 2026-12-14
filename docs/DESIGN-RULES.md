@@ -4,50 +4,91 @@ These rules apply to every screen of the app, the website, the TV page and the d
 them is not merged. The Design canvas is still the source of truth for layouts; this page holds the rules that do not
 change from screen to screen.
 
-## Colour: warm paper and ink
+## Colour and type (job 69, 9 December 2026)
 
-| Role | Light | Dark | In code (`src/ui.tsx`) |
-|---|---|---|---|
-| Paper (page background) | #F5EFE4 | #0C1718 | `bg` |
-| Reading paper | #FBF7EE | #0F1D1F | `reader` |
-| Card | #FFFFFF | #13262A | `card` |
-| Ink (text) | #12303F | #F2EBDD | `ink` |
-| Soft ink (secondary text) | #4F6470 | #9DB0B1 | `sub` |
-| Rule lines | #E4DAC8 | #22393D | `line` |
-| Navy (hero blocks) | #12303F | #12303F | `navy` |
-| Marigold (accent, never body text) | #F2B134 | #F2B134 | `accent` |
-| Deep marigold (icons only) | #C26A0A | #F2B134 | `icon` |
+All values live in `src/theme.ts`; DESIGN.md explains them. Warm white paper, soft gold, deep navy ink; dark mode is
+night navy with parchment ink for reading before dawn. Soft gold is for the one main action, the chosen state and
+ornament, never for body text (`icon` is the deep gold for icons and small marks).
 
-- Text is ink on paper, or paper on navy. Marigold is for accents and the one main action, not for paragraphs.
 - Use the theme keys, never a new hex value in a screen.
-
-## Type
-
-- Fraunces for headings, DM Sans for text, Noto Sans Gurmukhi for Gurmukhi (`fonts` in `src/ui.tsx`).
-- **Gurmukhi line height: at least 1.9 times the font size.** Use `GURMUKHI_LINE(size)` from `src/ui.tsx`. The vowel
-  signs above and below the letters need the room, or lines touch.
+- Tiro Gurmukhi for headings and Gurbani, Mukta Mahee / Mukta for interface text, translations and Hindi
+  (`fonts` in `src/theme.ts`, files and licences in `assets/fonts`).
+- **Gurmukhi line height: at least 1.9 times the font size.** Use `GURMUKHI_LINE(size)`. The vowel signs above and
+  below the letters need the room, or lines touch.
 - Text follows the person's text size setting. Never fix a height that cuts text off.
 
 ## Touch
 
 - **Every tap target is at least 48 x 48 px** (`MIN_TOUCH` in `src/ui.tsx`). A small icon gets padding or `hitSlop`
   up to 48.
+- **The dashboard (`backend/admin.html`) keeps every control at 44 x 44 px at least** (checkboxes and short titles in a
+  list get padding, not a smaller box), so it stays dense; search stays on every list. The app is 48, the dashboard 44:
+  two numbers, both checked by `scripts/test-design-rules.mjs`.
 - Every control has an accessible name.
+
+## Sideways rows (job 80)
+
+- A row that scrolls sideways (chips, pickers, filters, tabs) is a `ScrollRow` (`src/ScrollRow.tsx`), never a bare
+  horizontal `ScrollView`: arrows and a stepped fade only while there is more that way, the chosen chip kept in view,
+  arrow keys on the web. `npm run test:scroll-row` fails a bare one.
+- Rows whose labels run long take `compact`: smaller chips (the target stays 48), one line cut after about 24
+  characters, the whole label in the accessible name, the web tooltip and on long press.
 
 ## Surfaces
 
-- **No shadows and no gradients.** Separate things with a 1 px rule line (`line`) or a change of surface (card on
-  paper, paper on navy).
-- Rounded corners from `radius` in `src/ui.tsx`.
+- **No gradients.** Separate things with space first, then a 1 px rule line (`line`), then a wash (`sunk`, `sand`).
+- **Depth without shadows (job 70).** A card, list block or tile is a *raised paper card*: 16 px corners, a 1 px line
+  (`line`) and a 3 px bottom edge in the stronger line colour (`edge`, `raised()` in `src/theme.ts`). The depth comes from
+  that edge and the surface step (paper, card, sunk, wash), never from a shadow. List rows inside a card keep thin
+  dividers, not separate boxes.
+- **One calm shadow** (`shadow` in `src/theme.ts`), only for things that float above the page: sheets, dialogs, menus
+  and the player bar. Never on lists, cards or tiles. The dashboard follows the same rule and the same shapes (job 70).
+- **Columns**: a reading column is the `column` token (`src/theme.ts`), never a written `maxWidth: 640`.
+- **Dark mode**: every surface takes its colours from the theme (`useTheme`), so it follows light and dark; no screen
+  reads the system colour scheme itself or uses a fixed navy or white.
+
+## Shape (job 70, 9 December 2026)
+
+- **No sharp corners anywhere**: no radius below 12 on a box, no radius 0 on a card, no square picture corners (a
+  full-bleed picture at a screen edge, a thin divider line and a progress bar are the only exceptions).
+- **Every corner is a token** from `radius` in `src/theme.ts`: `tile` 40 (the arch), `tileBase` 14, `card` 16, `control`
+  14, `field` 12, `chip` 12, `sheet` 24, `mark` 8, `round` for circles. A screen never writes a number
+  (`scripts/test-design-rules.mjs` fails the build if one does). The dashboard uses the same scale as CSS variables
+  (`--r-card`, `--r-control` and so on).
+- **Group tiles of banis** (Nitnem, Paath audio) carry no icon of their own: the Gurmukhi name leads, and one small mark
+  sits by the group heading. On More, no two entries share a drawing (`src/art/glyphs.test.mjs`).
+- **Entries are arch tiles** (`ArchTile` in an `ArchGrid`): arch top, soft base, round icon seat in the gold wash, label
+  under it; two columns on a phone. Not pill rows. Gurmukhi in a tile keeps the 1.9 line height and sits below the curve.
+- **Buttons are soft rounded rectangles (14), not pills**; chips and tabs 12; text fields 12; bottom sheets and dialogs
+  24 on the top corners; small marks and badges 8. Avatars and icon seats stay round.
+
+## Language (job 74)
+
+- **One interface language per screen.** The app language (welcome tour, or Settings, App language; English until
+  chosen) drives every label: `useAppLang()` in `src/onboarding/store.tsx`. A screen with its own language chips (Seva,
+  Paath audio, Granths, Daily Hukamnama, search, kirtan library) starts in the app language and keeps a tapped chip for
+  that screen only; Home and the readers always follow the app language.
+- Which meanings are shown under Gurbani is a separate setting. Each meaning carries a small label with its language,
+  the first at full strength and the others softer; Latin lines at least 1.6, Gurmukhi and Devanagari at least 1.9.
+- The closing mark never stands alone: every Text that shows Gurbani goes through `src/reader/closing.ts`.
+
+## Splash (job 74, website)
+
+`public/index.html` draws before any script: warm white (night navy only when the device asks, and only here), the app
+name in the heading face, the arch crown of `src/art` as inline SVG and a thin calm line, still under reduced motion.
+It preloads the first screen's three fonts. The app waits at most 2 seconds for fonts, then draws and swaps them in.
 
 ## Content
 
 - **No emoji**, anywhere: in the app, notifications, the dashboard, the store listing or the docs.
 - **Never use a sacred symbol as decoration**: no Khanda, no Ik Onkar (ੴ) and no Gurmukhi Gurbani as a logo, icon,
   watermark, bullet, background or loading sign. Gurbani appears only as Gurbani, to be read, with respect.
-- No figurative images of the Gurus.
-- **No streaks.** Practice is not a game: no "days in a row" counters, no broken-streak messages, no badges for
-  keeping one up. Progress may be shown plainly (for example "12 of 40 pauris read").
+- No figurative images of the Gurus or of any Sikh historical figure. Illustrations of architecture, objects and the
+  sangat (faceless, heads covered, shown with respect) are allowed, only from `src/art` in its one style. Guru Granth
+  Sahib Ji is never drawn as a decorative object.
+- **Streaks, gently (owner, 9 December 2026).** Gentle streaks and points are allowed on the Seva and streak screens, Simran and Learn. A streak is shown as a lit diya,
+  never as a score, never with red or shaming wording, and a missed day is never punished. No badges.
+  Elsewhere progress is shown plainly (for example "12 of 40 pauris read").
 - Our own words only. Nothing copied from another app or website. No photos, audio or articles without permission.
 - Nothing autoplays, and nothing opens outside the app (docs/OPEN-INSIDE-APP.md).
 
@@ -59,7 +100,7 @@ These were in the app before the rules were written down. They are listed here r
 |---|---|---|
 | `app/(tabs)/simran.tsx` (lines 69 and 119), `src/simran/logic.ts` `streak` | Simran shows "N day streak" and "Reach your goal today to start a streak" | Show "Goal reached on N of the last 7 days", or nothing |
 | `app/harmonium/index.tsx`, `src/harmonium/hooks.ts` `practiceStreak` | Learn Harmonium practice streak and "Two in a row end the streak" | Show practice days this week, with no streak |
-| `backend/admin.html` | The dashboard uses soft shadows on cards and focus rings | Rule lines only, if the owner wants the dashboard to follow the app's rules too |
+| `backend/admin.html` | (closed in job 71) The dashboard follows the shapes of job 70; a shadow is only on floating things (dialogs, menus, the player) | None |
 
 Fixed on 2 December 2026:
 
@@ -67,3 +108,5 @@ Fixed on 2 December 2026:
 - The mini player's shadow was removed.
 - `MIN_TOUCH` went from 44 to 48.
 - Gurmukhi line height is 1.9 in Nitnem and in the Affirmations list.
+
+Fixed on 9 December 2026 (job 71): no emoji left in Learn words or the dashboard's word form; the admin shadow row above.

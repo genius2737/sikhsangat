@@ -1,0 +1,146 @@
+// Two search modes (feat_search_scopes). Run: npm run test:search-scopes
+// For every section, 20 queries made from its own rows: the section's search finds every row a plain scan of the whole
+// list finds, and server lists return the same rows page by page as one pass over everything.
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import { BANI_NAMES, filterRows } from './logic.ts';
+import { SCOPES, TEXT_OF, scopeOfPath, seeAll } from './scopes.ts';
+import { COURSE } from '../data/course.ts';
+
+const require = createRequire(import.meta.url);
+const kirtanLib = require('../../backend/kirtanlibrary.js');
+const library = require('../../backend/library.js');
+const babyNames = require('../../backend/names.js');
+const read = (p) => readFileSync(new URL(p, import.meta.url), 'utf8');
+const seed = (n) => { const j = JSON.parse(read(`../data/seed/${n}.json`)); return Array.isArray(j) ? j : j.rows ?? j.items ?? []; };
+
+let passed = 0;
+const test = (name, fn) => { fn(); passed++; console.log('ok  : ' + name); };
+
+// 20 queries from a list's own words: a first word, two words, the start of a word, from rows spread over the list.
+function queries(rows, textOf) {
+  const out = [];
+  for (let i = 0; out.length < 20 && i < 400; i++) {
+    const row = rows[(i * 7) % rows.length];
+    const w = textOf(row).split(/[^\p{L}\p{M}\p{N}]+/u).filter((x) => x.length >= 3);
+    if (!w.length) continue;
+    const k = i % 3;
+    out.push(k === 0 ? w[0] : k === 1 ? w.slice(0, 2).join(' ') : w[w.length - 1].slice(0, 4));
+  }
+  return out;
+}
+const plainScan = (rows, q, textOf) => rows.filter((r) => q.toLowerCase().split(/\s+/).every((w) => textOf(r).toLowerCase().includes(w)));
+
+const banis = JSON.parse(read('./banis.json')).banis;
+const LISTS = {
+  banis: [banis, (b) => TEXT_OF.bani({ ...b, also: BANI_NAMES[b.id] })],
+  sakhis: [seed('sakhis'), TEXT_OF.sakhi],
+  gurus: [seed('gurus'), TEXT_OF.guru],
+  'learn lessons': [COURSE, TEXT_OF.step],
+  'learn words': [seed('learn_words'), TEXT_OF.word],
+  calendar: [seed('events'), TEXT_OF.event],
+  gurdwaras: [seed('historic_gurdwaras'), TEXT_OF.gurdwara],
+  personalities: [seed('personalities'), TEXT_OF.person],
+  names: [seed('names'), TEXT_OF.name],
+  radio: [seed('radio'), (r) => TEXT_OF.radio({ label: r.name ?? r.title, detail: r.kind })],
+  katha: [seed('katha_links'), TEXT_OF.link],
+};
+
+for (const [name, [rows, textOf]] of Object.entries(LISTS)) {
+  test(`${name}: 20 queries find what a scan of all ${rows.length} rows finds`, () => {
+    assert.ok(rows.length, 'seed rows');
+    const qs = queries(rows, textOf);
+    assert.equal(qs.length, 20);
+    for (const q of qs) {
+      const found = filterRows(rows, q, textOf), plain = plainScan(rows, q, textOf);
+      assert.ok(found.length, `"${q}" finds something`);
+      for (const r of plain) assert.ok(found.includes(r), `"${q}" misses a row the plain scan finds: ${textOf(r).slice(0, 60)}`);
+      assert.deepEqual(found, rows.filter((r) => found.includes(r)), 'list order is kept');
+    }
+  });
+}
+
+// ---------- the server's big lists ----------
+
+const RAGIS = ['Bhai Harjinder Singh', 'Bhai Nirmal Singh', 'Bibi Jasbir Kaur', 'Bhai Chamanjit Singh', 'Bhai Ravinder Singh'];
+const TITLES = ['Mere Satigur Pyare', 'Tu Thakur Tum Peh Ardas', 'Lakh Khushian Patshahian', 'Koi Bole Ram Ram', 'Thir Ghar Baiso', 'Mittar Pyare Nu', 'Deh Siva Bar Mohe'];
+const tracks = Array.from({ length: 3200 }, (_, i) => ({
+  id: `t${i}`, heading: kirtanLib.KIRTAN_HEADING, title: `${TITLES[i % TITLES.length]} ${i}`, artist: RAGIS[i % RAGIS.length], artistGurmukhi: '',
+  album: `Album ${i % 40}`, url: `https://example.org/${i}.mp3`, page: '', credit: '',
+}));
+// Two more: one that sorts last by its ragi, and one attached to a Shabad whose first line is Gurmukhi.
+tracks.push({ id: 'target', heading: kirtanLib.KIRTAN_HEADING, title: 'Zz recording', artist: 'Zz Jatha', artistGurmukhi: '', album: 'Zz', url: 'https://example.org/z.mp3', page: '', credit: '' });
+tracks.push({ id: 'last', heading: kirtanLib.KIRTAN_HEADING, title: 'Zz last in the list', artist: 'Zz Jatha', artistGurmukhi: '', album: 'Zz', url: 'https://example.org/last.mp3', page: '', credit: '' });
+const pothiLinks = { shabads: { 1: { source: 'G', ang: 1350, first: 'ਅਵਲਿ ਅਲਹ ਨੂਰੁ ਉਪਾਇਆ ਕੁਦਰਤਿ ਕੇ ਸਭ ਬੰਦੇ', tracks: ['target'] } } };
+const entries = kirtanLib.buildEntries({ tracks, pothiLinks });
+const hayOf = (e) => `${e.title} ${e.ragi} ${e.album} ${e.shabadFirst || ''} ${e.source}`;
+const allPages = (q) => {
+  const ids = [];
+  for (let offset = 0; ; offset += 50) {
+    const v = kirtanLib.view(entries, { q, scoped: true, offset, limit: 50 });
+    ids.push(...v.items.map((x) => x.id));
+    if (offset + 50 >= v.total) return { ids, total: v.total };
+  }
+};
+
+test('kirtan: 20 queries give the same recordings page by page as one pass over all 3,202', () => {
+  const qs = queries(entries, hayOf);
+  assert.equal(qs.length, 20);
+  for (const q of qs) {
+    const { ids, total } = allPages(q);
+    assert.equal(ids.length, total);
+    assert.equal(new Set(ids).size, total, 'no row twice');
+    for (const e of plainScan(entries, q, hayOf)) assert.ok(ids.includes(e.id), `"${q}" misses ${e.title}`);
+  }
+});
+
+test('kirtan: a query finds a recording that is not on the first page', () => {
+  assert.ok(!kirtanLib.view(entries, { scoped: true }).items.some((x) => x.id === 'library:last'), 'not on page 1');
+  assert.deepEqual(kirtanLib.view(entries, { q: 'Zz last in the list', scoped: true }).items.map((x) => x.id), ['library:last']);
+});
+
+test('kirtan: Gurmukhi, roman and Hindi queries find the same recording', () => {
+  for (const q of ['ਅਵਲਿ ਅਲਹ ਨੂਰੁ', 'aval alah noor', 'अवलि अलह नूरु', 'Aval Allah Nur']) {
+    assert.deepEqual(allPages(q).ids, ['library:target'], q);
+  }
+  // With the switch off the server searches as before: roman does not reach a Gurmukhi line.
+  assert.equal(kirtanLib.view(entries, { q: 'aval alah noor' }).total, 0);
+});
+
+test('library tracks: across scripts only when asked, paged the same', () => {
+  const idx = library.buildIndex({ tracks: tracks.slice(0, 300).map((t) => ({ ...t, license: 'with permission', approved: true })) });
+  const q = 'ਠਾਕੁਰ';
+  assert.equal(idx.tracks({ q }).total, 0);
+  const found = idx.tracks({ q, scoped: true });
+  assert.equal(found.total, idx.tracks({ q: 'thakur' }).total);
+  assert.ok(found.total > 0);
+});
+
+test('baby names: the server matches Gurmukhi and Hindi to roman names, and the switch off changes nothing', () => {
+  const rows = seed('names');
+  const one = rows.find((r) => r.gurmukhi);
+  assert.ok(babyNames.queryNames(rows, { q: one.gurmukhi, scoped: true }).names.some((n) => n.id === one.id));
+  assert.ok(babyNames.queryNames(rows, { q: one.name, scoped: true }).names.some((n) => n.id === one.id));
+  assert.deepEqual(babyNames.queryNames(rows, { q: 'jeet' }), babyNames.queryNames(rows, { q: 'jeet', scoped: false }));
+});
+
+// ---------- the switch and the words ----------
+
+test('the switch is off by default on the server, the app and the Feature check', () => {
+  assert.match(read('../content.tsx'), /feat_search_scopes: 'off'/);
+  const server = read('../../backend/server.js');
+  assert.match(server, /key: 'feat_search_scopes'/);
+  assert.doesNotMatch(server.match(/const MVP_ON = \[[\s\S]*?\];/)[0], /search_scopes/);
+  assert.match(read('../../backend/adminpreview.js'), /flag: 'feat_search_scopes'/);
+});
+
+test('every section has English, Punjabi and Hindi names, and screens know their section', () => {
+  for (const s of SCOPES) for (const l of ['en', 'pa', 'hi']) assert.ok(s.label[l], `${s.id} ${l}`);
+  assert.equal(scopeOfPath('/sakhi/x'), 'sakhis');
+  assert.equal(scopeOfPath('/library/album'), 'library');
+  assert.equal(scopeOfPath('/'), null);
+  assert.equal(seeAll(12, SCOPES.find((s) => s.id === 'kirtan').label, 'en'), 'See all 12 in Kirtan');
+});
+
+console.log(`${passed} search scope tests passed`);

@@ -1,8 +1,9 @@
 import React from 'react';
 import { Text, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
-import { Card, IconChip, type, useTheme } from '@/ui';
+import { type, useTheme } from '@/ui';
+import { Icon } from '@/art/Icon';
+import { EntryRow } from '@/page/parts';
 import { useGurus } from '@/gurus/hooks';
 import { LinksFolder } from '@/officiallinks/LinksFolder';
 import { TEXT } from '@/officiallinks/logic';
@@ -29,29 +30,18 @@ export default function History() {
   const gurus = useGurus();
   const { on } = useContent();
   const own = OWN_PAGES.filter((p) => on(p.flag));
-  const ownCards = own.length ? own.map((p) => (
-    <Card key={p.href} onPress={() => router.push(p.href as never)} accessibilityLabel={`${p.label}. ${p.detail}`}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 44 }}>
-        <IconChip icon={p.icon} />
+  const row = (key: string, icon: IconName, label: string, detail: string, spoken: string, open: () => void) => (
+    <EntryRow key={key} label={`${label}. ${spoken}`} onPress={open}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
+        <Icon name={icon} size={22} color={th.icon} />
         <View style={{ flex: 1 }}>
-          <Text style={[type.label, { color: th.ink, fontSize: 16 }]}>{p.label}</Text>
-          <Text style={[type.small, { color: th.sub }]}>{p.detail}</Text>
+          <Text style={[type.label, { color: th.ink, fontSize: 16 }]}>{label}</Text>
+          <Text style={[type.small, { color: th.sub }]}>{detail}</Text>
         </View>
-        <Ionicons name="chevron-forward" size={18} color={th.sub} />
       </View>
-    </Card>
-  )) : null;
-  const gurusCard = gurus.length ? (
-    <Card onPress={() => router.push('/gurus')} accessibilityLabel={`${TEXT.historyGurus}. ${TEXT.historyGurusDetail}`}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 44 }}>
-        <IconChip icon="people-outline" />
-        <View style={{ flex: 1 }}>
-          <Text style={[type.label, { color: th.ink, fontSize: 16 }]}>{TEXT.historyGurus}</Text>
-          <Text style={[type.small, { color: th.sub }]}>{`${TEXT.historyGurusDetail} · ${gurus.length}`}</Text>
-        </View>
-        <Ionicons name="chevron-forward" size={18} color={th.sub} />
-      </View>
-    </Card>
-  ) : null;
+    </EntryRow>
+  );
+  const ownCards = own.length ? <View style={{ marginBottom: 16 }}>{own.map((p) => row(p.href, p.icon, p.label, p.detail, p.detail, () => router.push(p.href as never)))}</View> : null;
+  const gurusCard = gurus.length ? row('gurus', 'people-outline', TEXT.historyGurus, `${TEXT.historyGurusDetail} · ${gurus.length}`, TEXT.historyGurusDetail, () => router.push('/gurus')) : null;
   return <LinksFolder list="history_links" title={TEXT.historyTitle} intro={TEXT.historyIntro} off={TEXT.historyOff} top={ownCards} sectionTop={{ 'The 10 Guru Sahib': gurusCard }} />;
 }

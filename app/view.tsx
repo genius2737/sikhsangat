@@ -39,7 +39,7 @@ export default function View_() {
   );
   const embed = linkKind(url) === 'web' && !!embedFor(url);
   if (linkKind(url) !== 'web') {
-    return <Screen>{header}<Card><P>{LINK_TEXT.notWeb}</P></Card></Screen>;
+    return <Screen wide>{header}<Card><P>{LINK_TEXT.notWeb}</P></Card></Screen>;
   }
   return (
     <View style={{ flex: 1, backgroundColor: t.bg }}>

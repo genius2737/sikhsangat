@@ -2,13 +2,17 @@
 // next/previous (library albums), the Gurbani text lit word by word (library tracks with timings) and the sleep timer.
 import React from 'react';
 import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
-import { Button, Card, MIN_TOUCH, Pill, Row, fonts, type, useTheme } from '@/ui';
+import { Button, Card, MIN_TOUCH, Pill, Row, fonts, type, typo, useTheme, radius } from '@/ui';
+import { Icon, type IconName } from '@/art/Icon';
+import { ArchCrown } from '@/art';
 import { useListen, SEEK_SECONDS } from './PlayerProvider';
 import { END_MODES, END_MODES_ALL, END_TEXT, SEEK_TEXT, type EndMode } from './queue';
-import { useRagi, type RagiNav } from './useRagi';
+import { useRagi, type RagiNav, type RagiPage } from './useRagi';
 import { filterRagis } from './ragi';
 import { TextBox } from '@/keyboard/Keyboard';
+import { LangHint } from '@/keyboard/LangSwitcher';
+import { searchAny } from '@/keyboard/logic';
+import { useContent } from '@/content';
 import type { ListenItem } from './logic';
 import { useNow } from './hooks';
 import SeekBar from './SeekBar';
@@ -18,16 +22,17 @@ import KirtanLines from '@/library/KirtanLines';
 import OpenKaraoke from '@/library/OpenKaraoke';
 import { PLAY_TEXT, SLEEP_MINUTES, formatRemaining, friendlyError, isRecording, phaseLabel, subtitle } from './logic';
 import { openLink } from '@/links/open';
+import { pressedState } from '@/a11y';
 
 
-export default function NowPlaying() {
+export default function NowPlaying({ ragiPage }: { ragiPage?: RagiPage } = {}) {
   const t = useTheme();
   const { item, phase, error, stalled, retrying, currentTime, duration, sleepEndsAt, sleepMinutes, sleptAt, toggle, stop, retry, seekBy, seekTo, setSleep, hasNext, hasPrev, next, prev, queue, endMode, setEndMode, repeatAll, note, playAt, collection } = useListen();
   const now = useNow(sleepEndsAt != null);
   const [showQueue, setShowQueue] = React.useState(false);
   const [picking, setPicking] = React.useState(false);
   const [showVolume, setShowVolume] = React.useState(false);
-  const ragi = useRagi();
+  const ragi = useRagi(ragiPage);
   // Turning Shuffle or Repeat off goes back to what was chosen before it (Play next, Shuffle or Stop).
   const seen = React.useRef<EndMode>(endMode);
   const before = React.useRef<EndMode>('next');
@@ -44,29 +49,29 @@ export default function NowPlaying() {
   // A station's official stream (Radio stations, Kirtan library rows on feat_radio): credit line and Open on site.
   const station = !!item.report && !!item.page;
 
-  const round = (icon: React.ComponentProps<typeof Ionicons>['name'], label: string, onPress: () => void, big?: boolean, disabled?: boolean) => (
+  const round = (icon: IconName, label: string, onPress: () => void, big?: boolean, disabled?: boolean) => (
     <Pressable
       onPress={onPress}
       disabled={disabled}
       accessibilityRole="button"
       accessibilityLabel={label}
       accessibilityState={{ disabled: !!disabled }}
-      style={({ pressed }) => [{ opacity: disabled ? 0.4 : 1, width: big ? 64 : small, height: big ? 64 : small, borderRadius: 999, alignItems: 'center', justifyContent: 'center', backgroundColor: big ? t.accent : 'transparent', borderWidth: big ? 0 : 1, borderColor: t.onNavySub }, pressed && { opacity: 0.85 }]}
+      style={({ pressed }) => [{ opacity: disabled ? 0.4 : 1, width: big ? 64 : small, height: big ? 64 : small, borderRadius: radius.round, alignItems: 'center', justifyContent: 'center', backgroundColor: big ? t.accent : 'transparent', borderWidth: big ? 0 : 1, borderColor: t.onNavySub }, pressed && { opacity: 0.85 }]}
     >
-      {big && busy ? <ActivityIndicator color={t.onAccent} /> : <Ionicons name={icon} size={big ? 30 : 22} color={big ? t.onAccent : t.onNavy} />}
+      {big && busy ? <ActivityIndicator color={t.onAccent} /> : <Icon name={icon} size={big ? 30 : 22} color={big ? t.onAccent : t.onNavy} />}
     </Pressable>
   );
   // The end-of-track choice: radio buttons.
   const modeBtn = (label: string, a11y: string, onPress: () => void, checked: boolean) => (
     <Pressable key={label} onPress={onPress} accessibilityRole="radio" accessibilityLabel={a11y} accessibilityState={{ checked }} aria-checked={checked}
-      style={({ pressed }) => [{ minHeight: MIN_TOUCH, paddingHorizontal: 14, borderRadius: 999, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: checked ? t.accent : t.onNavySub, backgroundColor: checked ? t.accent : 'transparent' }, pressed && { opacity: 0.85 }]}>
+      style={({ pressed }) => [{ minHeight: MIN_TOUCH, paddingHorizontal: 14, borderRadius: radius.chip, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: checked ? t.accent : t.onNavySub, backgroundColor: checked ? t.accent : 'transparent' }, pressed && { opacity: 0.85 }]}>
       <Text style={[type.label, { color: checked ? t.onAccent : t.onNavy }]}>{label}</Text>
     </Pressable>
   );
   // A small text button on the navy card (seek steps, the queue).
   const textBtn = (label: string, a11y: string, onPress: () => void, disabled?: boolean, active?: boolean) => (
     <Pressable key={label} onPress={onPress} disabled={disabled} accessibilityRole="button" accessibilityLabel={a11y} accessibilityState={{ disabled: !!disabled, selected: !!active }} aria-selected={!!active}
-      style={({ pressed }) => [{ minHeight: MIN_TOUCH, paddingHorizontal: 14, borderRadius: 999, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: active ? t.accent : t.onNavySub, backgroundColor: active ? t.accent : 'transparent', opacity: disabled ? 0.4 : 1 }, pressed && { opacity: 0.85 }]}>
+      style={({ pressed }) => [{ minHeight: MIN_TOUCH, paddingHorizontal: 14, borderRadius: radius.chip, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: active ? t.accent : t.onNavySub, backgroundColor: active ? t.accent : 'transparent', opacity: disabled ? 0.4 : 1 }, pressed && { opacity: 0.85 }]}>
       <Text style={[type.label, { color: active ? t.onAccent : t.onNavy }]}>{label}</Text>
     </Pressable>
   );
@@ -76,15 +81,15 @@ export default function NowPlaying() {
   // Back −10 s / Forward +10 s: compact, the words wrap inside a narrow button so row 2 fits a 360 px phone.
   const seekBtn = (label: string, a11y: string, onPress: () => void, disabled?: boolean) => (
     <Pressable key={label} onPress={onPress} disabled={disabled} accessibilityRole="button" accessibilityLabel={a11y} accessibilityState={{ disabled: !!disabled }}
-      style={({ pressed }) => [{ flex: 1, minWidth: 52, maxWidth: 76, minHeight: MIN_TOUCH + 4, paddingHorizontal: 4, borderRadius: 16, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: t.onNavySub, opacity: disabled ? 0.4 : 1 }, pressed && { opacity: 0.85 }]}>
+      style={({ pressed }) => [{ flex: 1, minWidth: 52, maxWidth: 76, minHeight: MIN_TOUCH + 4, paddingHorizontal: 4, borderRadius: radius.control, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: t.onNavySub, opacity: disabled ? 0.4 : 1 }, pressed && { opacity: 0.85 }]}>
       <Text style={[type.small, { color: t.onNavy, textAlign: 'center', fontWeight: '600' }]}>{label}</Text>
     </Pressable>
   );
   // An on / off button (Shuffle, Repeat): a switch for screen readers, marigold when on.
   const toggleBtn = (label: string, onNow: boolean, a11y: string, onPress: () => void) => (
     <Pressable key={label} onPress={onPress} accessibilityRole="switch" accessibilityLabel={a11y} accessibilityState={{ checked: onNow }} aria-checked={onNow}
-      style={({ pressed }) => [{ minHeight: MIN_TOUCH, paddingHorizontal: 14, borderRadius: 999, flexDirection: 'row', alignItems: 'center', gap: 6, justifyContent: 'center', borderWidth: 1, borderColor: onNow ? t.accent : t.onNavySub, backgroundColor: onNow ? t.accent : 'transparent' }, pressed && { opacity: 0.85 }]}>
-      <Ionicons name={label === 'Shuffle' ? 'shuffle' : 'repeat'} size={18} color={onNow ? t.onAccent : t.onNavy} />
+      style={({ pressed }) => [{ minHeight: MIN_TOUCH, paddingHorizontal: 14, borderRadius: radius.chip, flexDirection: 'row', alignItems: 'center', gap: 6, justifyContent: 'center', borderWidth: 1, borderColor: onNow ? t.accent : t.onNavySub, backgroundColor: onNow ? t.accent : 'transparent' }, pressed && { opacity: 0.85 }]}>
+      <Icon name={label === 'Shuffle' ? 'shuffle' : 'repeat'} size={18} color={onNow ? t.onAccent : t.onNavy} />
       <Text style={[type.label, { color: onNow ? t.onAccent : t.onNavy }]}>{label}{onNow ? ' on' : ''}</Text>
     </Pressable>
   );
@@ -92,34 +97,35 @@ export default function NowPlaying() {
   return (
     <Card tone="navy" style={{ marginBottom: 20 }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-        <Ionicons name={kirtan ? 'musical-notes' : 'radio'} size={16} color={t.accent} />
-        <Text style={[type.overline, { color: t.onNavySub, flex: 1 }]}>{item.kind === 'library' ? 'LIBRARY' : item.kind === 'vyakhya' ? 'VYAKHYA' : item.kind === 'sehaj' ? 'SEHAJ PAATH' : kirtan ? 'KIRTAN' : 'LIVE RADIO'}</Text>
+        <Icon name={kirtan ? 'musical-notes-outline' : 'radio-outline'} size={18} color={t.accent} />
+        <Text style={[type.label, { color: t.onNavySub, flex: 1 }]}>{item.kind === 'library' ? 'Library' : item.kind === 'vyakhya' ? 'Vyakhya' : item.kind === 'sehaj' ? 'Sehaj Paath' : kirtan ? 'Kirtan' : 'Live radio'}</Text>
         <VolumeButton open={showVolume} onPress={() => setShowVolume(!showVolume)} />
         <Pressable onPress={stop} accessibilityRole="button" accessibilityLabel="Stop and close player" hitSlop={8} style={{ minWidth: MIN_TOUCH, minHeight: MIN_TOUCH, alignItems: 'flex-end', justifyContent: 'center' }}>
-          <Ionicons name="close" size={22} color={t.onNavySub} />
+          <Icon name="close" size={22} color={t.onNavySub} />
         </Pressable>
       </View>
       {showVolume ? <VolumePanel /> : null}
-      <Text style={[type.title, { color: t.onNavy }]} numberOfLines={2}>{item.title}</Text>
+      <ArchCrown style={{ maxWidth: 200, alignSelf: 'center', marginBottom: 4 }} />
+      <Text style={[typo('title', item.title), { color: t.onNavy, textAlign: 'center' }]} numberOfLines={2}>{item.title}</Text>
       {ragi.supported ? (
         // The ragi's name opens the searchable list of every ragi in this collection.
-        <Pressable onPress={() => setPicking(!picking)} accessibilityRole="button" accessibilityState={{ expanded: picking }}
+        <Pressable onPress={() => setPicking(!picking)} accessibilityRole="button" accessibilityState={{ expanded: picking }} aria-expanded={picking}
           accessibilityLabel={`${subtitle(item)}. ${picking ? `Hide the ${ragi.word.one} list` : `Choose another ${ragi.word.one} from the list of ${ragi.list.length}`}`}
-          style={({ pressed }) => ({ minHeight: MIN_TOUCH, flexDirection: 'row', alignItems: 'center', gap: 6, opacity: pressed ? 0.7 : 1 })}>
+          style={({ pressed }) => ({ minHeight: MIN_TOUCH, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, opacity: pressed ? 0.7 : 1 })}>
           <Text style={[type.small, { color: t.onNavy, textDecorationLine: 'underline', flexShrink: 1 }]} numberOfLines={1}>{subtitle(item)}</Text>
-          <Ionicons name={picking ? 'chevron-up' : 'chevron-down'} size={16} color={t.onNavySub} />
+          <Icon name={picking ? 'chevron-up' : 'chevron-down'} size={16} color={t.onNavySub} />
         </Pressable>
-      ) : <Text style={[type.small, { color: t.onNavySub, marginTop: 2 }]} numberOfLines={1}>{subtitle(item)}</Text>}
+      ) : <Text style={[type.small, { color: t.onNavySub, marginTop: 2, textAlign: 'center' }]} numberOfLines={1}>{subtitle(item)}</Text>}
       {ragi.supported && picking ? <RagiPicker nav={ragi} onDone={() => setPicking(false)} /> : null}
       {item.kind === 'library' && (item.artistGurmukhi || item.author) ? (
-        <Text style={[type.small, { color: t.onNavySub, marginTop: 2 }]} numberOfLines={1}>
+        <Text style={[type.small, { color: t.onNavySub, marginTop: 2, textAlign: 'center' }]} numberOfLines={1}>
           {item.artist && item.artistGurmukhi ? <Text style={{ fontFamily: fonts.gurmukhi }}>{item.artistGurmukhi}</Text> : null}
           {item.artist && item.artistGurmukhi && item.author ? ' · ' : ''}
           {item.author ? `Bani: ${item.author}` : ''}
         </Text>
       ) : null}
 
-      <View accessibilityLiveRegion="polite" style={{ marginTop: 12 }}>
+      <View accessibilityLiveRegion="polite" style={{ marginTop: 12, alignItems: 'center' }}>
         {phase === 'error' ? (
           <View style={{ gap: 6 }}>
             <Text style={[type.bodyStrong, { color: t.accent }]}>{phaseLabel.error}</Text>
@@ -127,7 +133,7 @@ export default function NowPlaying() {
             {error && error !== 'timeout' ? <Text style={[type.small, { color: t.onNavySub }]} numberOfLines={2}>Details: {error}</Text> : null}
           </View>
         ) : (
-          <Text style={[type.label, { color: t.onNavySub }]}>
+          <Text style={[type.label, { color: t.onNavySub, textAlign: 'center' }]}>
             {sleptAt ? 'Paused by the sleep timer' : phaseLabel[phase]}
             {stalled ? ' · this is taking a while. A slow connection or a busy stream.' : ''}
           </Text>
@@ -180,8 +186,8 @@ export default function NowPlaying() {
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 12 }}>
           <Text style={[type.small, { color: t.onNavySub, flex: 1 }]}>{item.credit}</Text>
           <Pressable onPress={() => openLink(item.page!, { title: item.title })} accessibilityRole="link" accessibilityLabel={`${PLAY_TEXT.openOnSite}: ${item.title}`}
-            style={{ minHeight: MIN_TOUCH, flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 12, borderRadius: 999, borderWidth: 1, borderColor: t.onNavySub }}>
-            <Ionicons name="open-outline" size={16} color={t.onNavy} />
+            style={{ minHeight: MIN_TOUCH, flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 12, borderRadius: radius.chip, borderWidth: 1, borderColor: t.onNavySub }}>
+            <Icon name="open-outline" size={16} color={t.onNavy} />
             <Text style={[type.label, { color: t.onNavy }]}>{PLAY_TEXT.openOnSite}</Text>
           </Pressable>
         </View>
@@ -191,7 +197,7 @@ export default function NowPlaying() {
       {item.kind === 'library' ? <OpenKaraoke /> : null}
 
       {kirtan ? (
-        <View style={{ marginTop: 18, borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.12)', paddingTop: 14 }}>
+        <View style={{ marginTop: 18, borderTopWidth: 1, borderTopColor: t.onNavySub, paddingTop: 14 }}>
           <Text style={[type.label, { color: t.onNavy, marginBottom: 10 }]}>When this ends</Text>
           {/* One choice, shown as radio buttons. A single track (no list) can only repeat or stop. */}
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }} accessibilityRole="radiogroup">
@@ -205,9 +211,9 @@ export default function NowPlaying() {
         </View>
       ) : null}
 
-      <View style={{ marginTop: 18, borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.12)', paddingTop: 14 }}>
+      <View style={{ marginTop: 18, borderTopWidth: 1, borderTopColor: t.onNavySub, paddingTop: 14 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 10 }}>
-          <Ionicons name="moon-outline" size={16} color={t.accent} />
+          <Icon name="moon-outline" size={16} color={t.accent} />
           <Text style={[type.label, { color: t.onNavy, flex: 1 }]}>Sleep timer</Text>
           {sleepEndsAt != null ? <Text style={[type.label, { color: t.onNavySub }]} accessibilityLabel={`Stops in ${Math.ceil(sleepLeft / 60000)} minutes`}>Stops in {formatRemaining(sleepLeft)}</Text> : null}
         </View>
@@ -226,21 +232,23 @@ export default function NowPlaying() {
 function RagiPicker({ nav, onDone }: { nav: RagiNav; onDone: () => void }) {
   const t = useTheme();
   const [q, setQ] = React.useState('');
-  const rows = filterRagis(nav.list, q);
+  const three = useContent().on('keypads');
+  const rows = searchAny(three, q, (s) => filterRagis(nav.list, s));
   return (
-    <View style={{ marginTop: 8, padding: 10, borderRadius: 16, borderWidth: 1, borderColor: 'rgba(255,255,255,0.18)' }}>
+    <View style={{ marginTop: 8, padding: 10, borderRadius: radius.card, borderWidth: 1, borderColor: 'rgba(255,255,255,0.18)' }}>
       <TextBox value={q} onChangeText={setQ} placeholder={`Search ${nav.list.length} ${nav.word.one}s`} placeholderTextColor={t.onNavySub}
         accessibilityLabel={`Search the ${nav.word.one} list`} autoCorrect={false}
         style={{ minHeight: MIN_TOUCH, color: t.onNavy, fontFamily: fonts.body, fontSize: 16, borderBottomWidth: 1, borderBottomColor: t.onNavySub, paddingHorizontal: 4 }} />
+      <LangHint color={t.onNavySub} />
       {!rows.length ? <Text style={[type.small, { color: t.onNavySub, marginTop: 8 }]}>No {nav.word.one} matches “{q}”.</Text> : null}
       <View style={{ maxHeight: 320, marginTop: 4 }}>
         <ScrollView nestedScrollEnabled keyboardShouldPersistTaps="handled">
           {rows.map((r) => {
             const cur = nav.current?.id === r.id;
             return (
-              <Pressable key={r.id} onPress={() => { if (!cur) nav.choose(r); onDone(); }} disabled={nav.busy} accessibilityRole="button" accessibilityState={{ selected: cur }}
+              <Pressable key={r.id} onPress={() => { if (!nav.shown(r)) nav.choose(r); onDone(); }} disabled={nav.busy} accessibilityRole="button" accessibilityState={{ selected: cur }}
                 accessibilityLabel={`${cur ? 'Playing now: ' : 'Play '}${r.name}, ${r.count} recording${r.count === 1 ? '' : 's'}`}
-                style={({ pressed }) => [{ minHeight: MIN_TOUCH, flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 6, borderBottomWidth: 1, borderBottomColor: 'rgba(255,255,255,0.08)' }, pressed && { opacity: 0.8 }]}>
+                style={({ pressed }) => [{ minHeight: MIN_TOUCH, flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 6, borderBottomWidth: 1, borderBottomColor: 'rgba(255,255,255,0.08)' }, pressed && { opacity: 0.8 }]} {...pressedState(cur)}>
                 <Text style={[type.body, { color: cur ? t.accent : t.onNavy, flex: 1 }]} numberOfLines={2}>{r.name}</Text>
                 <Text style={[type.small, { color: t.onNavySub }]}>{r.count}</Text>
               </Pressable>
@@ -267,7 +275,7 @@ const QueueList = React.memo(function QueueList({ queue, currentKey, onPick }: {
         const i = from + j;
         const cur = q.key === currentKey;
         return (
-          <Pressable key={q.key} onPress={() => onPick(q.key)} accessibilityRole="button" accessibilityState={{ selected: cur }}
+          <Pressable key={q.key} onPress={() => onPick(q.key)} accessibilityRole="button" accessibilityState={{ selected: cur }} {...pressedState(cur)}
             accessibilityLabel={`${cur ? 'Playing now: ' : 'Play '}${q.title}${q.artist ? `, ${q.artist}` : ''}`}
             style={({ pressed }) => [{ minHeight: MIN_TOUCH, flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 6, borderBottomWidth: 1, borderBottomColor: 'rgba(255,255,255,0.08)' }, pressed && { opacity: 0.8 }]}>
             <Text style={[type.small, { color: t.onNavySub, width: 32, textAlign: 'right' }]}>{i + 1}</Text>
@@ -275,7 +283,7 @@ const QueueList = React.memo(function QueueList({ queue, currentKey, onPick }: {
               <Text style={[type.body, { color: cur ? t.accent : t.onNavy }]} numberOfLines={1}>{q.title}</Text>
               {q.artist ? <Text style={[type.small, { color: t.onNavySub }]} numberOfLines={1}>{q.artist}</Text> : null}
             </View>
-            {cur ? <Ionicons name="volume-high" size={16} color={t.accent} /> : null}
+            {cur ? <Icon name="volume-high" size={16} color={t.accent} /> : null}
           </Pressable>
         );
       })}

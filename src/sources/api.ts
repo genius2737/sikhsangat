@@ -5,7 +5,7 @@ import { useEffect, useSyncExternalStore } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { fetchJson } from '@/api/banidb';
 import {
-  LANGS, PACES, baniVerses, buildFolders, chapterText, chapters, isSourceId, keertanHeaders, keertanIndex, lengthChoices, maryadas,
+  LANGS, PACES, baniVerses, buildFolders, chapterText, chapters, isSourceId, keertanHeaders, keertanIndex, keertanShabadPath, lengthChoices, maryadas,
   pageOf, parseSearch, searchPath, shabadPage, touchKey,
   type BaniLength, type Lang, type Pace, type SearchSource, type SourceId, type SourceVerse,
 } from './logic';
@@ -14,36 +14,29 @@ const BASE = 'https://api.banidb.com/v2';
 const KEY = 'sangat-saathi:sources:v1';
 const copyKey = (k: string) => `${KEY}:copy:${k}`;
 
-// BaniDB allows 100 requests a minute from one address. The app never sends more than one every 400 ms, and after a
-// "Too Many Requests" it waits a minute before asking again, saying so instead of retrying in a loop.
+// BaniDB allows 100 requests a minute from one address. The app never sends more than one every 400 ms. A failed
+// request is retried by fetchJson (src/api/retry.ts) and nothing about the failure is kept, so Try again asks again.
 const GAP_MS = 400;
 let lastAt = 0;
-let busyUntil = 0;
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 async function ask(path: string): Promise<any> {
-  if (Date.now() < busyUntil) throw Object.assign(new Error('BaniDB busy'), { status: 429 });
   const gap = lastAt + GAP_MS - Date.now();
   lastAt = Math.max(Date.now(), lastAt + GAP_MS);
   if (gap > 0) await wait(gap);
-  try {
-    return await fetchJson(BASE + path);
-  } catch (e) {
-    if ((e as { status?: number })?.status === 429) busyUntil = Date.now() + 60_000;
-    throw e;
-  }
+  return fetchJson(BASE + path);
 }
-
 // ---------- state: choices and the list of saved copies ----------
 export type Aid = 'punjabi' | 'english' | 'hindi' | 'hindiTranslit' | 'translit';
 export type SourcesState = {
   lang: Lang;
   aids: Record<Aid, boolean>;
   pace: Pace;
+  picked: boolean; // a language chip was tapped; until then the screens follow the app language
   saved: string[]; // copy keys, most recently read first
   last: Record<string, { label: string; at: number }>; // per source / folder: the last text opened there
 };
 const DEFAULT: SourcesState = {
-  lang: 'en', aids: { punjabi: false, english: true, hindi: false, hindiTranslit: false, translit: false }, pace: 60, saved: [], last: {},
+  lang: 'en', aids: { punjabi: false, english: true, hindi: false, hindiTranslit: false, translit: false }, pace: 60, picked: false, saved: [], last: {},
 };
 let state: SourcesState = DEFAULT;
 let loading: Promise<void> | null = null;
@@ -69,6 +62,7 @@ function clean(raw: any): SourcesState {
     lang: (LANGS as string[]).includes(r.lang) ? r.lang : DEFAULT.lang,
     aids,
     pace: (PACES as readonly number[]).includes(r.pace) ? r.pace : DEFAULT.pace,
+    picked: r.picked === true,
     saved: Array.isArray(r.saved) ? r.saved.filter((k: unknown) => typeof k === 'string').slice(0, 200) : [],
     last,
   };
@@ -94,7 +88,7 @@ export function useSources() {
   const s = useSyncExternalStore((l) => { listeners.add(l); return () => listeners.delete(l); }, () => state, () => state);
   return { state: s, ready: loaded };
 }
-export const setLang = (lang: Lang) => update((s) => ({ ...s, lang }));
+export const setLang = (lang: Lang) => update((s) => ({ ...s, lang, picked: true }));
 export const toggleAid = (k: Aid) => update((s) => ({ ...s, aids: { ...s.aids, [k]: !s.aids[k] } }));
 export const setPace = (pace: Pace) => update((s) => ({ ...s, pace }));
 export const setLast = (where: string, label: string) => update((s) => ({ ...s, last: { ...s.last, [where]: { label, at: Date.now() } } }));
@@ -158,8 +152,9 @@ export async function getBaniList() {
 export const getKeertanHeaders = () => kept('keertan', '/amritkeertan', keertanHeaders, (v) => !v.length);
 export const getKeertanIndex = (header: number) => kept(`keertan:${header}`, `/amritkeertan/index/${header}`, keertanIndex, (v) => !v.length);
 export async function getKeertanShabad(id: number): Promise<Unit> {
-  const r = await kept(`keertan-shabad:${id}`, `/amritkeertan/shabads/${id}`, (j) => shabadPage(j), (v) => !v.verses.length);
-  return { verses: r.value.verses, previous: null, next: null, source: r.value.verses.find((v) => v.source)?.source ?? null, fromCache: r.fromCache };
+  // A new copy key: copies kept under keertan-shabad: may hold the wrong shabad (see keertanShabadPath).
+  const r = await kept(`ak:${id}`, keertanShabadPath(id), (j) => shabadPage(j), (v) => !v.verses.length);
+  return { verses: r.value.verses, previous: null, next: null, source: r.value.source, fromCache: r.fromCache };
 }
 
 export const getMaryadas = () => kept('rehats', '/rehats', maryadas, (v) => !v.length);

@@ -1,11 +1,17 @@
 // Pieces shared by the Kirtan Pothi screens.
 import React from 'react';
 import { Pressable, Text, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
-import { MIN_TOUCH, Button, accentPalette, dark, fonts, type, useTheme, type IconName, type Palette } from '@/ui';
+import { GURMUKHI_LINE, MIN_TOUCH, Button, accentPalette, dark, fonts, radius, type, useTheme, type IconName, type Palette, column } from '@/ui';
+import { StateNote } from '@/page/parts';
+import { Icon } from '@/art/Icon';
+import { EmptyOffline, EmptySaved, EmptySearch } from '@/art/objects';
 import { useContent } from '@/content';
-import { KEYBOARD_ROWS, type ShabadRef } from './logic';
+import type { ShabadRef } from './logic';
 import { S } from './strings';
+import { joinClosingMarks } from '@/reader/closing';
+
+// A readable column: full width on a phone, centred on a wide web screen.
+export const COLUMN = column;
 
 // Night mode darkens the reading screen only, whatever the app's own theme is.
 export function useReadingTheme(night: boolean): Palette {
@@ -15,35 +21,7 @@ export function useReadingTheme(night: boolean): Palette {
 }
 
 export function PothiOff() {
-  const t = useTheme();
-  return <View style={{ padding: 20 }}><Text style={[type.body, { color: t.ink }]}>{S.notOn}</Text></View>;
-}
-
-// The Gurmukhi letter keyboard for first-letter search. Letters are big enough to tap (44 px or more).
-export function LetterKeyboard({ onKey, onBack, onClear }: { onKey: (k: string) => void; onBack: () => void; onClear: () => void }) {
-  const t = useTheme();
-  const key = (label: React.ReactNode, onPress: () => void, a11y: string, wide = false) => (
-    <Pressable
-      key={a11y}
-      onPress={onPress}
-      accessibilityRole="button"
-      accessibilityLabel={a11y}
-      style={({ pressed }) => ({ flex: wide ? 2 : 1, minHeight: 48, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: pressed ? t.sand : t.card, borderWidth: 1, borderColor: t.line })}
-    >
-      {typeof label === 'string' ? <Text style={{ fontFamily: fonts.gurmukhiBold, fontSize: 22, color: t.ink }}>{label}</Text> : label}
-    </Pressable>
-  );
-  return (
-    <View style={{ gap: 6 }} accessibilityLabel="Gurmukhi letters">
-      {KEYBOARD_ROWS.map((row, i) => (
-        <View key={i} style={{ flexDirection: 'row', gap: 6 }}>{row.map((k) => key(k, () => onKey(k), k))}</View>
-      ))}
-      <View style={{ flexDirection: 'row', gap: 6 }}>
-        {key(<Text style={[type.label, { color: t.ink }]}>{S.space}</Text>, onClear, S.space, true)}
-        {key(<Ionicons name="backspace-outline" size={22} color={t.icon} />, onBack, S.backspace, true)}
-      </View>
-    </View>
-  );
+  return <View style={[COLUMN, { padding: 20 }]}><StateNote art={EmptySaved} body={S.notOn} /></View>;
 }
 
 // One Shabad in a list: its first line in Gurmukhi, the roman under it, and where it is.
@@ -58,7 +36,7 @@ export function ShabadRow({ r, onPress, line, right }: { r: ShabadRef; onPress: 
         accessibilityLabel={`${line || r.first}. ${where}`}
         style={({ pressed }) => ({ flex: 1, minHeight: MIN_TOUCH, paddingVertical: 12, opacity: pressed ? 0.7 : 1 })}
       >
-        <Text style={{ fontFamily: fonts.gurmukhiBold, fontSize: 18, lineHeight: 30, color: t.ink }}>{line || r.first}</Text>
+        <Text style={{ fontFamily: fonts.gurmukhi, fontSize: 19, lineHeight: GURMUKHI_LINE(19), color: t.ink }}>{joinClosingMarks(line || r.first)}</Text>
         {r.roman && !line ? <Text style={[type.small, { color: t.sub }]} numberOfLines={1}>{r.roman}</Text> : null}
         {where ? <Text style={[type.small, { color: t.sub }]}>{where}</Text> : null}
       </Pressable>
@@ -67,11 +45,11 @@ export function ShabadRow({ r, onPress, line, right }: { r: ShabadRef; onPress: 
   );
 }
 
-// A row of choices, one selected (find by letters / words / Ang / raag).
+// A row of choices, one selected (find by letters / words / Ang / raag): words on a rule, the chosen one underlined.
 export function Tabs<K extends string>({ value, options, onChange }: { value: K; options: [K, string][]; onChange: (k: K) => void }) {
   const t = useTheme();
   return (
-    <View style={{ flexDirection: 'row', backgroundColor: t.card, borderRadius: 999, borderWidth: 1, borderColor: t.line, padding: 4 }} accessibilityRole="tablist">
+    <View style={{ flexDirection: 'row', borderBottomWidth: 1, borderBottomColor: t.line }} accessibilityRole="tablist">
       {options.map(([k, label]) => {
         const sel = k === value;
         return (
@@ -79,10 +57,10 @@ export function Tabs<K extends string>({ value, options, onChange }: { value: K;
             key={k}
             onPress={() => onChange(k)}
             accessibilityRole="tab"
-            accessibilityState={{ selected: sel }}
-            style={{ flex: 1, minWidth: 0, minHeight: MIN_TOUCH, paddingHorizontal: 4, borderRadius: 999, alignItems: 'center', justifyContent: 'center', backgroundColor: sel ? t.navy : 'transparent' }}
+            accessibilityState={{ selected: sel }} aria-selected={sel}
+            style={({ pressed }) => ({ flex: 1, minWidth: 0, minHeight: MIN_TOUCH, paddingHorizontal: 4, alignItems: 'center', justifyContent: 'center', borderBottomWidth: 3, borderBottomColor: sel ? t.accent : 'transparent', opacity: pressed ? 0.6 : 1 })}
           >
-            <Text style={[type.label, { color: sel ? t.onNavy : t.ink }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.85}>{label}</Text>
+            <Text style={[sel ? type.bodyStrong : type.body, { color: sel ? t.ink : t.sub }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.85}>{label}</Text>
           </Pressable>
         );
       })}
@@ -90,7 +68,7 @@ export function Tabs<K extends string>({ value, options, onChange }: { value: K;
   );
 }
 
-// A small round icon button (44 px) used for move up / move down / remove.
+// A small round icon button used for move up / move down / remove.
 export function IconButton({ icon, label, onPress, disabled, color }: { icon: IconName; label: string; onPress: () => void; disabled?: boolean; color?: string }) {
   const t = useTheme();
   return (
@@ -101,18 +79,23 @@ export function IconButton({ icon, label, onPress, disabled, color }: { icon: Ic
       accessibilityLabel={label}
       accessibilityState={{ disabled: !!disabled }}
       hitSlop={4}
-      style={({ pressed }) => ({ width: MIN_TOUCH, height: MIN_TOUCH, borderRadius: 999, alignItems: 'center', justifyContent: 'center', opacity: disabled ? 0.3 : pressed ? 0.6 : 1 })}
+      style={({ pressed }) => ({ width: MIN_TOUCH, height: MIN_TOUCH, borderRadius: radius.round, alignItems: 'center', justifyContent: 'center', opacity: disabled ? 0.3 : pressed ? 0.6 : 1 })}
     >
-      <Ionicons name={icon} size={22} color={color ?? t.icon} />
+      <Icon name={icon} size={22} color={color ?? t.icon} />
     </Pressable>
   );
 }
 
-export function Message({ text, retry }: { text: string; retry?: () => void }) {
+const ART = { empty: EmptySaved, search: EmptySearch, offline: EmptyOffline };
+
+// What a list says when there is nothing to show, with a small drawing where the whole page or search is empty.
+export function Message({ text, retry, art }: { text: string; retry?: () => void; art?: keyof typeof ART }) {
   const t = useTheme();
+  const Art = art ? ART[art] : null;
   return (
-    <View style={{ paddingVertical: 16, gap: 10 }}>
-      <Text style={[type.body, { color: t.sub }]} accessibilityLiveRegion="polite">{text}</Text>
+    <View style={{ paddingVertical: 16, gap: 12, alignItems: Art ? 'center' : 'flex-start' }}>
+      {Art ? <Art style={{ width: '100%', maxWidth: 180 }} /> : null}
+      <Text style={[type.body, { color: t.sub, textAlign: Art ? 'center' : 'left' }]} accessibilityLiveRegion="polite">{text}</Text>
       {retry ? <Button title={S.retry} tone="ghost" onPress={retry} /> : null}
     </View>
   );

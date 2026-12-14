@@ -5,7 +5,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useEffect, useState } from 'react';
 import { DEFAULT_KIRTAN_PREFS, cleanKirtanPrefs, type KirtanPrefs } from './kirtansync';
 import { DEFAULT_TEXT_PREFS, cleanTextPrefs, type TextPrefs } from './kirtanText';
-import { DEFAULT_ROW_PREFS, cleanRowPrefs, type RowPrefs } from './rowsLogic';
+import { DEFAULT_MEANING_PREFS, DEFAULT_ROW_PREFS, cleanMeaningPrefs, cleanRowPrefs, type MeaningPrefs, type RowPrefs } from './rowsLogic';
 
 const KEY = 'sangat.kirtanLines.v1';
 let state: KirtanPrefs = { ...DEFAULT_KIRTAN_PREFS };
@@ -82,4 +82,29 @@ export function useRowPrefs(): RowPrefs {
     return () => { rowListeners.delete(l); };
   }, []);
   return rows;
+}
+
+// Punjabi meaning first (feat_meanings_punjabi): the Punjabi, Hindi and English meaning switches, kept on this phone and
+// shared by the karaoke views and the reader. Returns nothing while the feature is off. Same pattern as the stores above.
+const MEANINGS_KEY = 'sangat.meanings.v1';
+let meanings: MeaningPrefs = { ...DEFAULT_MEANING_PREFS };
+const meaningListeners = new Set<() => void>();
+let meaningsLoaded = false;
+export function setMeaningPrefs(next: MeaningPrefs) {
+  meanings = cleanMeaningPrefs(next);
+  meaningListeners.forEach((l) => l());
+  AsyncStorage.setItem(MEANINGS_KEY, JSON.stringify(meanings)).catch(() => {});
+}
+export function useMeaningPrefs(enabled: boolean): MeaningPrefs | undefined {
+  const [, tick] = useState(0);
+  useEffect(() => {
+    if (!meaningsLoaded) {
+      meaningsLoaded = true;
+      AsyncStorage.getItem(MEANINGS_KEY).then((raw) => { if (raw) { meanings = cleanMeaningPrefs(raw); meaningListeners.forEach((l) => l()); } }).catch(() => {});
+    }
+    const l = () => tick((n) => n + 1);
+    meaningListeners.add(l);
+    return () => { meaningListeners.delete(l); };
+  }, []);
+  return enabled ? meanings : undefined;
 }

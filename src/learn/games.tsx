@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { PanResponder, Pressable, Text, useWindowDimensions, View } from 'react-native';
-import { fonts, MIN_TOUCH, ProgressBar, radius, type } from '@/ui';
+import { fonts, GURMUKHI_LINE, MIN_TOUCH, ProgressBar, radius, type } from '@/ui';
 import {
   afterRetry, hintNote, notThisOne, Answer, buildOnTrack, checkBuild, checkMatch, checkPick, Experience, feedback, isGurbaniKey, meaningOf, nextBuildHint, normalize, Passage, pickHint, Point,
   Question, roundMessage, shuffle, traceCheck, Word,
@@ -140,7 +140,7 @@ export function BuildGame({ q, x, speech, onSolved, solved }: GameProps<'build'>
         {placed.length ? null : <LText x={x} muted>Tap the bubbles below in order</LText>}
         {sentence && q.end && placed.length ? <Text style={{ fontFamily: fonts.gurmukhiBold, color: look.ink, fontSize: 28 * x.textScale }}>{q.end}</Text> : null}
       </View>
-      {!sentence && chosen.length ? <Text style={{ fontFamily: fonts.gurmukhiBold, color: look.ink, fontSize: 40 * x.textScale, lineHeight: 64 * x.textScale, textAlign: 'center' }}>{chosen.join('')}</Text> : null}
+      {!sentence && chosen.length ? <Text style={{ fontFamily: fonts.gurmukhiBold, color: look.ink, fontSize: 40 * x.textScale, lineHeight: GURMUKHI_LINE(40 * x.textScale), textAlign: 'center' }}>{chosen.join('')}</Text> : null}
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 12 * x.textScale, paddingVertical: 14 }}>
         {left.map((t, i) => <Bubble key={t.id} text={t.text} gurmukhi x={x} state={bounced === t.id ? 'tried' : 'idle'} onPress={() => add(t.id)} delay={i} size={sentence ? 'sm' : 'md'} />)}
       </View>
@@ -270,7 +270,7 @@ export function TraceGame({ q, x, speech, onSolved, solved, onTouching, screenRe
           <Text selectable={false} style={{ userSelect: 'none', fontFamily: fonts.gurmukhi, fontSize: h * (word ? 0.42 : 0.55), lineHeight: h * 0.95, color: t.line, opacity: (x.highContrast ? 1 : 0.9) * x.guide }}>{q.text}</Text>
         </View>
         <View pointerEvents="none" style={{ position: 'absolute', left: 0, top: 0, right: 0, bottom: 0 }}>
-          {dots.map((p, i) => <View key={i} style={{ position: 'absolute', left: p.x - 6, top: p.y - 6, width: 12, height: 12, borderRadius: 6, backgroundColor: t.icon }} />)}
+          {dots.map((p, i) => <View key={i} style={{ position: 'absolute', left: p.x - 6, top: p.y - 6, width: 12, height: 12, borderRadius: radius.round, backgroundColor: t.icon }} />)}
         </View>
       </View>
       <LText x={x} muted center style={{ marginTop: 8 }}>{x.guide < 1 ? 'The grey shape is fainter now, because you are getting good at this. ' : ''}This checks that you went over the shape, not your handwriting.</LText>
@@ -290,9 +290,9 @@ export function TraceGame({ q, x, speech, onSolved, solved, onTouching, screenRe
 export function SpeakCard({ q, x, speech, onSolved, solved }: GameProps<'speak'>) {
   const look = useLook(x);
   return (
-    <View style={{ backgroundColor: look.t.card, borderColor: look.line, borderWidth: look.border, borderRadius: radius.card, padding: 18, alignItems: 'center', gap: 10 }}>
+    <View style={{ paddingVertical: 12, alignItems: 'center', gap: 10 }}>
       <Text accessibilityRole="header" style={[type.heading, { color: look.ink, fontSize: 18 * x.textScale }]}>{q.prompt.text}</Text>
-      <Text style={{ fontFamily: fonts.gurmukhiBold, color: look.ink, fontSize: 56 * x.textScale, lineHeight: 90 * x.textScale }}>{q.text}</Text>
+      <Text style={{ fontFamily: fonts.gurmukhiBold, color: look.ink, fontSize: 56 * x.textScale, lineHeight: GURMUKHI_LINE(56 * x.textScale), textAlign: 'center' }}>{q.text}</Text>
       <LText x={x} bold center>{q.roman}</LText>
       {q.prompt.english ? <LText x={x} muted center>{q.prompt.english}</LText> : null}
       {speech.available
@@ -318,8 +318,8 @@ export function ReadPassage({ passage, words, x, speech, onDone, done }: { passa
   const size = 24 * x.textScale;
   return (
     <View>
-      <View style={{ backgroundColor: t.card, borderColor: look.line, borderWidth: look.border, borderRadius: radius.card, padding: 16, marginBottom: 12 }}>
-        <Text accessibilityRole="header" style={{ fontFamily: fonts.gurmukhiBold, color: look.ink, fontSize: 28 * x.textScale, lineHeight: 46 * x.textScale }}>{passage.title}</Text>
+      <View style={{ borderBottomColor: look.line, borderBottomWidth: look.border, paddingBottom: 14, marginBottom: 14 }}>
+        <Text accessibilityRole="header" style={{ fontFamily: fonts.gurmukhiBold, color: look.ink, fontSize: 28 * x.textScale, lineHeight: GURMUKHI_LINE(28 * x.textScale) }}>{passage.title}</Text>
         <LText x={x} muted>{passage.titleEnglish}. Tap any word to see what it means.</LText>
         <View style={{ flexDirection: 'row', gap: 8, marginTop: 10, flexWrap: 'wrap' }}>
           <GameButton title={roman ? 'Hide roman' : 'Show roman'} onPress={() => setRoman(!roman)} x={x} />
@@ -335,9 +335,9 @@ export function ReadPassage({ passage, words, x, speech, onDone, done }: { passa
                 onPress={() => setTapped(meaningOf(tok, passage, words) ?? 'none')}
                 accessibilityRole="button"
                 accessibilityLabel={`${tok}, show meaning`}
-                style={({ pressed }) => ({ minHeight: MIN_TOUCH, justifyContent: 'center', paddingHorizontal: 3, borderRadius: 8, backgroundColor: pressed ? t.sand : 'transparent' })}
+                style={({ pressed }) => ({ minHeight: MIN_TOUCH, justifyContent: 'center', paddingHorizontal: 3, borderRadius: radius.chip, backgroundColor: pressed ? t.sand : 'transparent' })}
               >
-                <Text style={{ fontFamily: fonts.gurmukhi, fontSize: size, lineHeight: size * 1.6, color: look.ink }}>{tok}</Text>
+                <Text style={{ fontFamily: fonts.gurmukhi, fontSize: size, lineHeight: GURMUKHI_LINE(size), color: look.ink }}>{tok}</Text>
               </Pressable>
             ))}
             <HearIt text={l.gurmukhi} speech={speech} x={{ ...x, textScale: 0.8 }} label="Hear line" />
@@ -351,7 +351,7 @@ export function ReadPassage({ passage, words, x, speech, onDone, done }: { passa
           {tapped === 'none'
             ? <Text style={[type.body, { color: t.onNavy, fontSize: 15 * x.textScale }]}>No meaning added for that word yet.</Text>
             : <>
-                <Text style={{ fontFamily: fonts.gurmukhiBold, color: t.onNavy, fontSize: 26 * x.textScale, lineHeight: 42 * x.textScale }}>{tapped.word}</Text>
+                <Text style={{ fontFamily: fonts.gurmukhiBold, color: t.onNavy, fontSize: 26 * x.textScale, lineHeight: GURMUKHI_LINE(26 * x.textScale) }}>{tapped.word}</Text>
                 <Text style={[type.bodyStrong, { color: t.accent, fontSize: 16 * x.textScale }]}>{tapped.meaning}{tapped.roman ? ` (${tapped.roman})` : ''}</Text>
               </>}
         </View>
@@ -396,7 +396,7 @@ export function Round({ questions, x, speech, passages, words, onAnswer, onResul
   if (finished && finishView) return <>{finishView(results)}</>;
   if (finished) {
     return (
-      <View style={{ backgroundColor: look.t.card, borderColor: look.line, borderWidth: look.border, borderRadius: radius.card, padding: 22, alignItems: 'center', gap: 10 }}>
+      <View style={{ paddingVertical: 20, alignItems: 'center', gap: 10 }}>
         <LText x={x} muted>Round complete</LText>
         <Text style={{ color: look.ink, fontFamily: fonts.serifBold, fontSize: 48 * x.textScale, lineHeight: 60 * x.textScale }}>{right} / {scored}</Text>
         <LText x={x} center>{roundMessage(x.age, right, scored)}</LText>

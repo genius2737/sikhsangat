@@ -22,6 +22,7 @@ import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { openMenuOnUse } from './adminmenu.helper.mjs';
 
 if (process.env.ADMIN_PLAY_SKIP_BROWSER === '1') { console.log('Admin Play-visible browser test skipped (ADMIN_PLAY_SKIP_BROWSER=1)'); process.exit(0); }
 
@@ -124,7 +125,7 @@ async function open(page, l) {
     await page.waitForSelector(l.via[1], { timeout: 15000 });
     await page.evaluate(() => document.querySelector('#main').insertAdjacentHTML('beforeend', '<i id="oldPage" hidden></i>'));
     await page.click(l.via[1]);
-  } else await page.click(l.k ? `#navList [data-k="${l.k}"]` : l.nav);
+  } else await page.click(l.k ? `nav [data-k="${l.k}"]` : l.nav);
   await page.waitForSelector('#oldPage', { state: 'detached', timeout: 15000 });
   await page.waitForSelector(l.k ? '#tbl table' : l.ready, { timeout: 15000 });
   await wait(250);
@@ -148,7 +149,7 @@ const headOf = (l) => l.head || '#main .bar';
     for (const vp of [{ label: '1365 x 768', width: 1365, height: 768, phone: false }, { label: 'phone 390 x 844', width: 390, height: 844, phone: true }]) {
       const context = await browser.newContext({ viewport: { width: vp.width, height: vp.height }, isMobile: vp.phone, hasTouch: vp.phone });
       await context.route('**/*', (r) => (r.request().url().startsWith(base) ? r.continue() : r.abort('internetdisconnected')));
-      const page = await context.newPage();
+      const page = openMenuOnUse(await context.newPage());
       const errors = [];
       page.on('pageerror', (e) => errors.push(`page error: ${e.message}`));
       page.on('console', (m) => { if (m.type() === 'error' && !/^Failed to load resource/.test(m.text())) errors.push(`console error: ${m.text()}`); });

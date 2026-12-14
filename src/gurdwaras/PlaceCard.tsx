@@ -1,7 +1,7 @@
 import React from 'react';
 import { Pressable, Text, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
-import { Card, IconName, MIN_TOUCH, radius, type, typo, useTheme } from '@/ui';
+import { IconName, MIN_TOUCH, radius, type, typo, useTheme } from '@/ui';
+import { Icon } from '@/art/Icon';
 import { Place, formatKm } from './logic';
 import { openMap, sharePlace } from './hooks';
 import { openLink } from '@/links/open';
@@ -13,9 +13,9 @@ function Action({ icon, label, onPress, a11y }: { icon: IconName; label: string;
       onPress={onPress}
       accessibilityRole="button"
       accessibilityLabel={a11y}
-      style={({ pressed }) => [{ minHeight: MIN_TOUCH, paddingHorizontal: 16, borderRadius: radius.pill, borderWidth: 1, borderColor: t.line, flexDirection: 'row', alignItems: 'center', gap: 6 }, pressed && { opacity: 0.7 }]}
+      style={({ pressed }) => [{ minHeight: MIN_TOUCH, paddingHorizontal: 16, borderRadius: radius.control, borderWidth: 1, borderColor: t.line, flexDirection: 'row', alignItems: 'center', gap: 6 }, pressed && { opacity: 0.7 }]}
     >
-      <Ionicons name={icon} size={18} color={t.icon} />
+      <Icon name={icon} size={18} color={t.icon} />
       <Text style={[type.label, { color: t.ink }]}>{label}</Text>
     </Pressable>
   );
@@ -24,7 +24,7 @@ function Action({ icon, label, onPress, a11y }: { icon: IconName; label: string;
 export function PlaceCard({ p }: { p: Place }) {
   const t = useTheme();
   return (
-    <Card>
+    <View style={{ paddingVertical: 14, borderBottomWidth: 1, borderBottomColor: t.line }}>
       <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 12 }}>
         <View style={{ flex: 1 }}>
           <Text style={[typo('heading', p.name), { color: t.ink }]}>{p.name}</Text>
@@ -37,7 +37,7 @@ export function PlaceCard({ p }: { p: Place }) {
         <Action icon="map-outline" label="Map" a11y={`${p.name} on the map, inside the app`} onPress={() => openMap(p)} />
         <Action icon="share-outline" label="Share" a11y={`Share ${p.name}`} onPress={() => sharePlace(p)} />
       </View>
-    </Card>
+    </View>
   );
 }
 

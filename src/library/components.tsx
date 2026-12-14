@@ -4,9 +4,14 @@ import React from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View, type ViewStyle } from 'react-native';
 import { confirmAction } from '@/ask';
 import { TextBox } from '@/keyboard/Keyboard';
-import { Ionicons } from '@expo/vector-icons';
-import { Button, Card, MIN_TOUCH, fonts, radius, type, useTheme, type Palette } from '@/ui';
+import { LangHint } from '@/keyboard/LangSwitcher';
+import { Button, MIN_TOUCH, fonts, radius, type, useTheme, type Palette } from '@/ui';
+import { Icon, type IconName } from '@/art/Icon';
+import { EmptyListen, EmptyOffline } from '@/art';
+import { PlayMark } from '@/listen/page';
+import { StateNote } from '@/page/parts';
 import NowPlaying from '@/listen/NowPlaying';
+import type { RagiPage } from '@/listen/useRagi';
 import { useListen } from '@/listen/PlayerProvider';
 import { phaseLabel } from '@/listen/logic';
 import { collectionOf } from '@/listen/queue';
@@ -19,24 +24,21 @@ import { deleteOffline, saveForOffline, useOffline } from './offline';
 import type { Load } from './hooks';
 import { openLink } from '@/links/open';
 
-// One row of a card-like list: rounded top on the first row, rounded bottom on the last, hairline between.
+// One row of a long list: on the page, between hairlines (the FlatList form of ListGroup).
 export function frame(t: Palette, first: boolean, last: boolean): ViewStyle {
   return {
-    backgroundColor: t.card, borderColor: t.line, borderLeftWidth: 1, borderRightWidth: 1,
-    borderTopWidth: first ? 1 : StyleSheet.hairlineWidth, borderBottomWidth: last ? 1 : 0,
-    borderTopLeftRadius: first ? radius.card : 0, borderTopRightRadius: first ? radius.card : 0,
-    borderBottomLeftRadius: last ? radius.card : 0, borderBottomRightRadius: last ? radius.card : 0,
-    marginBottom: last ? 12 : 0, overflow: 'hidden',
+    borderColor: t.line, borderTopWidth: first ? 1 : StyleSheet.hairlineWidth, borderBottomWidth: last ? 1 : 0,
+    marginBottom: last ? 16 : 0,
   };
 }
 
 const openPage = (url: string) => { if (url) openLink(url); };
 
-function IconButton({ icon, label, onPress, color, busy }: { icon: React.ComponentProps<typeof Ionicons>['name']; label: string; onPress: () => void; color: string; busy?: boolean }) {
+function IconButton({ icon, label, onPress, color, busy, mark }: { icon: IconName; label: string; onPress: () => void; color: string; busy?: boolean; mark?: React.ReactNode }) {
   return (
     <Pressable onPress={onPress} disabled={busy} accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ busy: !!busy }}
       style={({ pressed }) => ({ width: MIN_TOUCH, height: MIN_TOUCH, alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.6 : 1 })}>
-      {busy ? <ActivityIndicator color={color} /> : <Ionicons name={icon} size={24} color={color} />}
+      {busy ? <ActivityIndicator color={color} /> : mark ?? <Icon name={icon} size={22} color={color} />}
     </Pressable>
   );
 }
@@ -76,14 +78,14 @@ export function TrackRow({ track, queue, index, first, last, showArtist = true }
   const spoken = [showArtist ? artistSpoken(track.artist) : '', track.author ? `bani of ${track.author}` : ''].filter(Boolean).join(', ');
   return (
     <View style={frame(t, first, last)}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, paddingLeft: 16, paddingRight: 6, paddingVertical: 8 }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, paddingVertical: 10 }}>
         <Pressable
           onPress={start}
           accessibilityRole="button"
           accessibilityLabel={`${active ? 'Pause' : 'Play'} ${track.title}${spoken ? `, ${spoken}` : ''}`}
           style={({ pressed }) => ({ flex: 1, minHeight: MIN_TOUCH, justifyContent: 'center', opacity: pressed ? 0.7 : 1 })}
         >
-          <Text numberOfLines={2} style={[type.label, { color: t.ink, fontSize: 16 }]}>{track.title}</Text>
+          <Text numberOfLines={2} style={[type.bodyStrong, { color: t.ink }]}>{track.title}</Text>
           {showArtist ? (
             track.artist
               ? <Text numberOfLines={1} style={[type.body, { color: t.ink, fontSize: 14, lineHeight: 20 }]}>{track.artist}{track.artistGurmukhi ? <Text style={{ fontFamily: fonts.gurmukhi, color: t.sub }}>{` · ${track.artistGurmukhi}`}</Text> : null}</Text>
@@ -96,14 +98,14 @@ export function TrackRow({ track, queue, index, first, last, showArtist = true }
             ? <IconButton icon="trash-outline" label={`Delete offline copy of ${track.title}`} onPress={remove} color={t.sub} />
             : <IconButton icon="arrow-down-circle-outline" label={`Save ${track.title} for offline`} onPress={() => saveForOffline(track)} color={t.sub} busy={busy} />
         ) : null}
-        <IconButton icon={active ? 'pause-circle' : 'play-circle'} label={active ? `Pause ${track.title}` : `Play ${track.title}`} onPress={start} color={isCurrent ? t.icon : t.ink} />
+        <IconButton icon={active ? 'pause' : 'play'} label={active ? `Pause ${track.title}` : `Play ${track.title}`} onPress={start} color={t.icon} mark={<PlayMark playing={active} current={isCurrent} />} />
       </View>
-      <View style={{ flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', paddingHorizontal: 16, paddingBottom: 4, marginTop: -6 }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', columnGap: 8, paddingBottom: 4, marginTop: -8 }}>
         <Text style={[type.small, { color: t.sub }]}>{track.credit}</Text>
         {track.karaoke ? (
           <Pressable onPress={sing} accessibilityRole="button" accessibilityLabel={`Sing karaoke: ${track.title}, ${karaokeDetail(track.karaoke)}`}
             style={({ pressed }) => ({ minHeight: MIN_TOUCH, flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 8, opacity: pressed ? 0.6 : 1 })}>
-            <Ionicons name="mic-outline" size={16} color={t.ink} />
+            <Icon name="mic-outline" size={16} color={t.icon} />
             <Text style={[type.small, { color: t.ink, textDecorationLine: 'underline' }]}>Sing karaoke</Text>
           </Pressable>
         ) : null}
@@ -119,11 +121,12 @@ export function TrackRow({ track, queue, index, first, last, showArtist = true }
   );
 }
 
-export function SearchBox({ value, onChange, placeholder }: { value: string; onChange: (v: string) => void; placeholder: string }) {
+export function SearchBox({ value, onChange, placeholder, label, clearLabel = 'Clear search' }: { value: string; onChange: (v: string) => void; placeholder: string; label?: string; clearLabel?: string }) {
   const t = useTheme();
   return (
-    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: t.card, borderColor: t.line, borderWidth: 1, borderRadius: radius.chip, paddingLeft: 12, minHeight: MIN_TOUCH + 4, marginBottom: 12 }}>
-      <Ionicons name="search" size={18} color={t.sub} />
+    <View style={{ marginBottom: 12 }}>
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: t.sunk, borderColor: t.line, borderWidth: 1, borderRadius: radius.field, paddingLeft: 16, minHeight: MIN_TOUCH + 4 }}>
+      <Icon name="search" size={18} color={t.sub} />
       <TextBox
         value={value}
         onChangeText={onChange}
@@ -131,43 +134,30 @@ export function SearchBox({ value, onChange, placeholder }: { value: string; onC
         placeholderTextColor={t.sub}
         autoCorrect={false}
         returnKeyType="search"
-        accessibilityLabel={placeholder}
+        accessibilityLabel={label ?? placeholder}
         style={{ flex: 1, minHeight: MIN_TOUCH, fontFamily: fonts.body, fontSize: 16, color: t.ink, paddingVertical: 10 }}
       />
       {value ? (
-        <Pressable onPress={() => onChange('')} accessibilityRole="button" accessibilityLabel="Clear search" style={{ width: MIN_TOUCH, height: MIN_TOUCH, alignItems: 'center', justifyContent: 'center' }}>
-          <Ionicons name="close-circle" size={18} color={t.sub} />
+        <Pressable onPress={() => onChange('')} accessibilityRole="button" accessibilityLabel={clearLabel} style={{ width: MIN_TOUCH, height: MIN_TOUCH, alignItems: 'center', justifyContent: 'center' }}>
+          <Icon name="close-circle" size={18} color={t.sub} />
         </Pressable>
       ) : null}
+    </View>
+    <LangHint />
     </View>
   );
 }
 
 // Offline, error and empty states.
-export function Notice({ icon = 'information-circle-outline', title, body, action, onAction }: { icon?: React.ComponentProps<typeof Ionicons>['name']; title: string; body: string; action?: string; onAction?: () => void }) {
-  const t = useTheme();
-  return (
-    <Card tone="sand">
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 8 }}>
-        <Ionicons name={icon} size={18} color={t.icon} />
-        <Text accessibilityRole="header" style={[type.heading, { color: t.ink, flex: 1 }]}>{title}</Text>
-      </View>
-      <Text style={[type.body, { color: t.ink }]}>{body}</Text>
-      {action && onAction ? (
-        <Pressable onPress={onAction} accessibilityRole="button" style={{ minHeight: MIN_TOUCH, justifyContent: 'center' }}>
-          <Text style={[type.label, { color: t.ink, textDecorationLine: 'underline' }]}>{action}</Text>
-        </Pressable>
-      ) : null}
-    </Card>
-  );
+export function Notice({ art = EmptyListen, title, body, action, onAction }: { art?: React.ComponentProps<typeof StateNote>['art']; title: string; body: string; action?: string; onAction?: () => void }) {
+  return <StateNote art={art} title={title} body={body} action={action} onAction={onAction} />;
 }
 
 // The standard state for a load that isn't ready: a spinner, or why it failed with a retry.
 export function LoadState({ load, retry, what }: { load: Load; retry: () => void; what: string }) {
-  const t = useTheme();
-  if (load === 'loading') return <View accessibilityLabel={`Loading ${what}`} style={{ paddingVertical: 24 }}><ActivityIndicator color={t.icon} /></View>;
-  if (load === 'offline') return <Notice icon="cloud-offline-outline" title="No internet connection" body={`Connect to load ${what}. Tracks saved for offline still play from Saved for offline.`} action="Try again" onAction={retry} />;
-  if (load === 'error') return <Notice icon="alert-circle-outline" title={`Couldn't load ${what}`} body="The server didn't answer properly. Try again in a moment." action="Try again" onAction={retry} />;
+  if (load === 'loading') return <StateNote kind="loading" body={`Loading ${what}…`} />;
+  if (load === 'offline') return <Notice art={EmptyOffline} title="No internet connection" body={`Connect to load ${what}. Tracks saved for offline still play from Saved for offline.`} action="Try again" onAction={retry} />;
+  if (load === 'error') return <Notice art={EmptyOffline} title={`Couldn't load ${what}`} body="The server didn't answer properly. Try again in a moment." action="Try again" onAction={retry} />;
   return null;
 }
 
@@ -185,11 +175,11 @@ export function PageFooter({ more, canLoadMore, loadMore, shown, total }: { more
 }
 
 // Every Library screen: the player card while a library track is loaded, and a stop sign when the feature is off.
-export function LibraryHeader({ children }: { children?: React.ReactNode }) {
+export function LibraryHeader({ children, ragiPage }: { children?: React.ReactNode; ragiPage?: RagiPage }) {
   const { item } = useListen();
   return (
     <View>
-      {item?.kind === 'library' ? <NowPlaying /> : null}
+      {item?.kind === 'library' ? <NowPlaying ragiPage={ragiPage} /> : null}
       {children}
     </View>
   );

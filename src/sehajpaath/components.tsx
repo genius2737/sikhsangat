@@ -3,7 +3,8 @@
 import React, { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { router, type Href } from 'expo-router';
-import { ListGroup, MIN_TOUCH, Pill, type, useTheme } from '@/ui';
+import { Icon } from '@/art/Icon';
+import { ListGroup, MIN_TOUCH, Pill, radius, type, typo, useTheme } from '@/ui';
 import { API_URL } from '@/content';
 import { useListen } from '@/listen/PlayerProvider';
 import type { ListenItem } from '@/listen/logic';
@@ -23,31 +24,34 @@ export function TrackRow({ track, onAng }: { track: Track; onAng?: () => void })
   const mine = index >= 0 && item?.key === ITEMS[index].key;
   const playing = mine && (phase === 'playing' || phase === 'loading' || phase === 'buffering');
   return (
-    <View style={{ paddingHorizontal: 16, paddingVertical: 10, gap: 8 }}>
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, paddingLeft: 16, paddingRight: 4, paddingVertical: 6 }}>
       <Pressable
         onPress={onAng || (() => router.push(angHref(track) as Href))}
         accessibilityRole="button"
         accessibilityLabel={`${track.original_name}. ${detail}. Read Ang ${track.angFrom}`}
-        style={({ pressed }) => ({ minHeight: MIN_TOUCH, justifyContent: 'center', opacity: pressed ? 0.7 : 1 })}
+        style={({ pressed }) => ({ flex: 1, minHeight: MIN_TOUCH, justifyContent: 'center', paddingVertical: 4, opacity: pressed ? 0.7 : 1 })}
       >
         <Text style={[type.label, { color: t.ink, fontSize: 16 }]}>{track.original_name}</Text>
         <Text style={[type.small, { color: t.sub }]}>{detail}</Text>
         {shared.length ? <Text style={[type.small, { color: t.sub }]}>{`Also in another recording: Ang ${shared.join(' and ')}`}</Text> : null}
       </Pressable>
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8 }}>
-        {index >= 0 ? (
-          <Pill label={playing ? TEXT.pause : TEXT.play} icon={playing ? 'pause-circle-outline' : 'play-circle-outline'}
-            accessibilityLabel={`${playing ? TEXT.pause : TEXT.play}: ${track.original_name}`}
-            onPress={() => { if (mine && phase !== 'error') toggle(); else playList(ITEMS, index); }} />
-        ) : <Text style={[type.small, { color: t.sub }]}>{TEXT.noServer}</Text>}
-      </View>
+      {index >= 0 ? (
+        <Pressable
+          onPress={() => { if (mine && phase !== 'error') toggle(); else playList(ITEMS, index); }}
+          accessibilityRole="button"
+          accessibilityLabel={`${playing ? TEXT.pause : TEXT.play}: ${track.original_name}`}
+          style={({ pressed }) => ({ width: 56, height: 56, borderRadius: radius.round, alignItems: 'center', justifyContent: 'center', backgroundColor: playing ? t.sand : 'transparent', opacity: pressed ? 0.6 : 1 })}
+        >
+          <Icon name={playing ? 'pause-circle-outline' : 'play-circle-outline'} size={32} color={t.icon} />
+        </Pressable>
+      ) : <Text style={[type.small, { color: t.sub, paddingRight: 12 }]}>{TEXT.noServer}</Text>}
     </View>
   );
 }
 
 // Under an Ang's heading in the reader: the recording that reads it, or both on a shared boundary Ang. Folded behind
-// one button, so the Gurbani stays at the top of the page.
-export function SehajForAng({ ang, onGo }: { ang: number; onGo: (ang: number) => void }) {
+// one button, so the Gurbani stays at the top of the page; `flat` when it already sits inside a fold.
+export function SehajForAng({ ang, onGo, flat }: { ang: number; onGo: (ang: number) => void; flat?: boolean }) {
   const t = useTheme();
   const [open, setOpen] = useState(false);
   const tracks = tracksForAng(TRACKS, ang);
@@ -55,12 +59,14 @@ export function SehajForAng({ ang, onGo }: { ang: number; onGo: (ang: number) =>
   const label = `Sehaj Paath: ${tracks.length === 1 ? '1 recording' : `${tracks.length} recordings`} of this Ang`;
   return (
     <View style={{ marginBottom: 18, gap: 8 }}>
-      <View style={{ flexDirection: 'row' }}>
-        <Pill label={label} icon={open ? 'chevron-up' : 'chevron-down'} accessibilityLabel={`${label}, ${TITLE}. ${open ? 'Hide' : 'Show'}`} onPress={() => setOpen(!open)} />
-      </View>
-      {open ? (
+      {flat ? null : (
+        <View style={{ flexDirection: 'row' }}>
+          <Pill label={label} icon={open ? 'chevron-up' : 'chevron-down'} accessibilityLabel={`${label}, ${TITLE}. ${open ? 'Hide' : 'Show'}`} onPress={() => setOpen(!open)} />
+        </View>
+      )}
+      {flat || open ? (
         <>
-          <Text accessibilityRole="header" style={[type.overline, { color: t.sub }]}>{TITLE}</Text>
+          <Text accessibilityRole="header" style={[typo('label', TITLE), { color: t.sub }]}>{TITLE}</Text>
           <ListGroup>{tracks.map((x) => <TrackRow key={x.no} track={x} onAng={() => onGo(x.angFrom)} />)}</ListGroup>
           <Text style={[type.small, { color: t.sub }]}>{LICENCE}</Text>
         </>
