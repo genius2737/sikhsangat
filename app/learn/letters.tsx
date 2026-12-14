@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Text, View } from 'react-native';
-import { Stack } from 'expo-router';
+import { Stack, useRouter } from 'expo-router';
 import { Button, Card, fonts, GText, H, P, Pill, ProgressBar, Row, Screen, type, useTheme } from '@/ui';
 import { LETTERS, VOWELS } from '@/data/gurmukhi';
 import { useGurmukhiProgress } from '@/gurmukhiProgress';
@@ -16,6 +16,7 @@ import { shareCard } from '@/sharecard/share';
 export default function Letters() {
   const t = useTheme();
   const { on } = useContent();
+  const router = useRouter();
   const { progress, toggleLearned, recordScore } = useGurmukhiProgress();
   const [mode, setMode] = useState<'letters' | 'practice'>('letters');
   const [open, setOpen] = useState<number | null>(null);
@@ -54,6 +55,8 @@ export default function Letters() {
           <Button title={`Practice: ${ROUND_LENGTH} questions`} onPress={() => setMode('practice')} />
           <View style={{ height: 16 }} />
 
+          {on('barakhadi') ? <Button title="Barakhadi: every letter with every vowel sign" tone="ghost" onPress={() => router.push('/learn/barakhadi')} /> : null}
+          <View style={{ height: 16 }} />
           <H>Vowel signs</H>
           <P muted style={{ marginBottom: 10 }}>Each sign is shown on ਕ. With no sign (mukta), ਕ reads "ka".</P>
           {VOWELS.map((v) => (
