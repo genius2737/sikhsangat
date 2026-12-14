@@ -56,6 +56,7 @@ const DEFAULT_CONFIG: Config = {
   feat_repeat_all: 'off',
   feat_calendar_nanakshahi: 'off', // Nanakshahi date and month list on the Calendar (2003 Nanakshahi date and months, and every event of the month shown; needs Calendar on)
   feat_practice_score: 'off',
+  feat_resume_listening: 'off', // Continue card on Home and Listen resumes the last track at its saved position (kept on this phone only)
   feat_harmonium_tutor_landscape: 'off',
   feat_share_card: 'off',
   feat_inapp_links: 'off', // links open inside the app: media plays in our player, pages in the viewer, one labelled website button where a site refuses (src/links/plan.ts)
