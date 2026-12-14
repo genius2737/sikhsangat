@@ -386,6 +386,7 @@ const CONFIG_FIELDS = [
   { key: 'maintenance', label: 'Maintenance message (shows a banner if not empty)', type: 'text' },
   { key: 'feat_hukamnama', label: 'Feature: Hukamnama', type: 'select', options: ['on', 'off'] },
   { key: 'feat_nitnem', label: 'Feature: Nitnem', type: 'select', options: ['on', 'off'] },
+  { key: 'feat_resume_listening', label: 'Feature: Continue where I left off (the last track resumes at its saved position, on this phone only)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_sggs', label: 'Feature: Guru Granth Sahib reader', type: 'select', options: ['on', 'off'] },
   { key: 'feat_sehaj', label: 'Feature: Sehaj Paath - Giani Mehnga Singh (in Guru Granth Sahib; plays the files in SEHAJ_AUDIO_DIR)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_sehaj_speed_fix', label: 'Feature: Sehaj Paath corrected speed (plays the copies in SEHAJ_CORRECTED_DIR; their word timing is scaled, not verified)', type: 'select', options: ['on', 'off'] },
@@ -436,7 +437,6 @@ const CONFIG_FIELDS = [
   { key: 'feat_my_nitnem', label: 'Feature: Add to my Nitnem (the person builds a daily list of banis, each with the reciters they chose; needs Paath audio on)', type: 'select', options: ['on', 'off'] },
   // Daily Hukamnama (backend/dailyhukamnama.js): SGPC's date, Ang and audio links, text from BaniDB; audio never stored here.
   { key: 'feat_daily_hukamnama', label: "Feature: Today's Hukamnama (Sri Harmandir Sahib: SGPC audio link with credit, text from BaniDB, karaoke, archive)", type: 'select', options: ['on', 'off'] },
-  { key: 'feat_resume_listening', label: 'Feature: Continue where I left off (the last track resumes at its saved position, on this phone only)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_seek10', label: 'Feature: Back 10 s and Forward 10 s buttons on the mini player and the reader audio bar', type: 'select', options: ['on', 'off'] },
   { key: 'feat_repeat_all', label: 'Feature: Repeat all (the player can loop the whole list; Next and Previous wrap round)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_practice_score', label: 'Feature: Practice score (word accuracy of a sing-along take, in Library karaoke)', type: 'select', options: ['on', 'off'] },
