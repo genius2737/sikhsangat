@@ -149,14 +149,15 @@ function TextSize() {
 
 // Forgets every saved reader position and "read today" mark, and the old-build scroll offsets in the store
 // (the Reader falls back to those), so banis, Angs and Hukamnama start from the beginning and Home shows no progress bar.
-function confirmResetReading(clearProgress: () => void, forgetResume: () => Promise<void>) {
+function confirmResetReading(clearProgress: () => void | Promise<void>) {
   confirmAction('Reset reading progress?', 'Every bani and Ang will open from the start, and the "Read today" ticks are cleared. The Continue listening position is forgotten. Saved items and Simran counts are not changed.', 'Reset',
-    () => { clearProgress(); Promise.all([clearReaderState(), clearLastAng(), forgetResume()]).then(() => tell('Reading progress reset'), () => tell('Reading progress was not fully reset', 'Please try again.')); }, { destructive: true });
+    () => { Promise.all([clearProgress(), clearReaderState(), clearLastAng()]).then(() => tell('Reading progress reset'), () => tell('Reading progress was not fully reset', 'Please try again.')); }, { destructive: true });
 }
 
 export default function Settings() {
-  const { state, setSetting, clearProgress } = useApp();
+  const { state, setSetting, clearProgress: clearReading } = useApp();
   const { forgetResume } = useListen();
+  const clearProgress = () => { clearReading(); return forgetResume(); }; // the Continue listening position too
   const { refresh, online, on } = useContent();
   const s = state.settings;
   const tour = useOnboarding();
@@ -168,7 +169,7 @@ export default function Settings() {
         <Toggle label="English translation" value={s.english} onChange={(v) => setSetting('english', v)} />
         <Toggle label="Roman transliteration" value={s.translit} onChange={(v) => setSetting('translit', v)} />
         <Toggle label="Larivaar" value={s.larivaar} onChange={(v) => setSetting('larivaar', v)} />
-        <ListItem label="Reset reading progress" detail="Start every bani and Ang from the beginning." onPress={() => confirmResetReading(clearProgress, forgetResume)} />
+        <ListItem label="Reset reading progress" detail="Start every bani and Ang from the beginning." onPress={() => confirmResetReading(clearProgress)} />
       </ListGroup>
       {tour.flagOn ? (
         <>
