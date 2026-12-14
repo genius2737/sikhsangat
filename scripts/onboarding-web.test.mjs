@@ -104,6 +104,8 @@ async function reminderStep(width, scheme, answer) {
   const { ctx, page, errors } = await open(browser, { on: true, width });
   await page.emulateMedia({ colorScheme: scheme });
   await page.clock.install({ time: new Date(2026, 11, 14, 3, 58, 0) });
+  // The app's own dark switch, not the browser's colour scheme.
+  if (scheme === 'dark') await page.addInitScript(() => { if (!localStorage.getItem('sangat-saathi:v1')) localStorage.setItem('sangat-saathi:v1', JSON.stringify({ settings: { dark: true } })); });
   await page.addInitScript((a) => {
     window.__shown = []; window.__asked = 0;
     if (a === 'unsupported') { delete window.Notification; return; }

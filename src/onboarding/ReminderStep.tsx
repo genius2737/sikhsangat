@@ -61,7 +61,6 @@ export function ReminderStep() {
   };
   const setTime = (key: 'amrit' | 'nitnem') => (hour: number, minute: number) =>
     update({ ...r, [key]: { ...r[key], hour, minute } }, { debounce: true });
-  const refused = stage === 'blocked' || stage === 'notAllowed' || stage === 'noBrowser';
 
   return (
     <View style={{ gap: 12 }}>
@@ -84,7 +83,7 @@ export function ReminderStep() {
       ) : null}
       {/* Always in the page, so a screen reader hears the result when it appears. */}
       <View accessibilityLiveRegion="polite" aria-live="polite">
-        {stage !== 'ask' && message ? <Text style={[type.body, { color: refused ? th.ink : th.accent, fontWeight: '600' }]}>{message}</Text> : null}
+        {stage !== 'ask' && message ? <Text style={[type.body, { color: th.ink, fontWeight: '600' }]}>{message}</Text> : null}
       </View>
     </View>
   );
