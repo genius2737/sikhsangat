@@ -5,6 +5,8 @@ import { GText, ListGroup, MIN_TOUCH, P, Pill, Screen, SectionTitle, type, useTh
 import { Icon } from '@/art/Icon';
 import { CategoryDot, EventDetail, ReminderSwitch, ReviewNote, VerifyNote } from '@/calendar/EventDetail';
 import { useEventReminderSync, useEvents } from '@/calendar/hooks';
+import { RemindersPanel } from '@/calendar/RemindersPanel';
+import { useContent } from '@/content';
 import { addMonths, type CalEvent, CATEGORIES, CATEGORY_COLOR, countdown, eventsInMonth, FILTERS, type FilterKey, filterEvents, formatDate, monthGrid, monthTitle, NEXT_COUNT, nextEvents, upcoming } from '@/calendar/logic';
 import { pressedState } from '@/a11y';
 import { ScrollRow } from '@/ScrollRow';
@@ -58,6 +60,8 @@ function TypeFilter({ value, onChange }: { value: FilterKey; onChange: (k: Filte
 export default function CalendarScreen() {
   const t = useTheme();
   const all = useEvents();
+  const { on } = useContent();
+  const remindersFix = on('reminders_fix'); // feat_reminders_fix
   const [filter, setFilter] = useState<FilterKey>('all');
   const events = useMemo(() => filterEvents(all, filter), [all, filter]);
   useEventReminderSync();
@@ -158,8 +162,9 @@ export default function CalendarScreen() {
         </ListGroup>
       )}
       </>)}
+      {remindersFix ? <RemindersPanel events={all} /> : null}
       <P muted style={{ marginTop: 12 }}>
-        Dates are the day in India. Gurpurabs follow the 2003 Nanakshahi calendar; Puranmashi, Masya, Panchami and other lunar days are worked out by the app from the sun and moon. Where calendars differ, the event says so and gives the other date: please confirm with your local Gurdwara. The switch reminds you at 8 AM the day before.
+        Dates are the day in India. Gurpurabs follow the 2003 Nanakshahi calendar; Puranmashi, Masya, Panchami and other lunar days are worked out by the app from the sun and moon. Where calendars differ, the event says so and gives the other date: please confirm with your local Gurdwara. {remindersFix ? '' : 'The switch reminds you at 8 AM the day before.'}
       </P>
 
       <EventDetail event={open} onClose={() => setOpen(null)} />

@@ -17,6 +17,7 @@ export const CHANNEL_ID = 'reminders';
 const KEY = 'sangat-saathi:reminders:v1';
 const HUKAM_ID = 'hukam-reminder'; // same id as the first version, so old schedules are replaced
 const AMRIT_ID = 'amrit-vela-reminder';
+const NITNEM_ID = 'nitnem-reminder'; // feat_reminders_fix
 const TEST_ID = 'test-reminder';
 const KIND = 'sangat-saathi-reminder';
 
@@ -24,11 +25,12 @@ export const DEFAULT_AMRIT_MESSAGE = 'A gentle reminder for Amrit Vela. Take a q
 export const MESSAGE_MAX = 120;
 
 export type DailyReminder = { enabled: boolean; hour: number; minute: number };
-export type Reminders = { hukam: DailyReminder; amrit: DailyReminder & { message: string } };
+export type Reminders = { hukam: DailyReminder; amrit: DailyReminder & { message: string }; nitnem: DailyReminder };
 
 export const DEFAULT_REMINDERS: Reminders = {
   hukam: { enabled: false, hour: 6, minute: 0 },
   amrit: { enabled: false, hour: 4, minute: 0, message: '' },
+  nitnem: { enabled: false, hour: 7, minute: 0 },
 };
 
 // Where a tap goes. Only these routes are allowed.
@@ -48,6 +50,7 @@ function cleanReminders(v: any, fallback: Reminders = DEFAULT_REMINDERS): Remind
   return {
     hukam: cleanDaily(v?.hukam, fallback.hukam),
     amrit: { ...cleanDaily(v?.amrit, fallback.amrit), message: cleanMessage(v?.amrit?.message) },
+    nitnem: cleanDaily(v?.nitnem, fallback.nitnem),
   };
 }
 
@@ -150,6 +153,7 @@ export function scheduleOnce({ id, title, body, date, url = '/hukamnama', ask = 
 async function cancelDaily() {
   await cancel(HUKAM_ID);
   await cancel(AMRIT_ID);
+  await cancel(NITNEM_ID);
 }
 
 async function scheduleDaily(id: string, r: DailyReminder, title: string, body: string, url: Route) {
@@ -177,18 +181,19 @@ export function applyReminders(r: Reminders, ask = false): Promise<{ reminders: 
   return serial(async () => {
     const clean = cleanReminders(r);
     await cancelDaily();
-    if (!clean.hukam.enabled && !clean.amrit.enabled) {
+    if (!clean.hukam.enabled && !clean.amrit.enabled && !clean.nitnem.enabled) {
       await saveReminders(clean);
       return { reminders: clean, permission: 'granted' as Permission };
     }
     const permission = await ensurePermission(ask);
     if (permission !== 'granted') {
-      const off = { hukam: { ...clean.hukam, enabled: false }, amrit: { ...clean.amrit, enabled: false } };
+      const off = { hukam: { ...clean.hukam, enabled: false }, amrit: { ...clean.amrit, enabled: false }, nitnem: { ...clean.nitnem, enabled: false } };
       await saveReminders(off);
       return { reminders: off, permission };
     }
     if (clean.hukam.enabled) await scheduleDaily(HUKAM_ID, clean.hukam, 'Daily Hukamnama', "Today's Hukamnama is ready to read.", '/hukamnama');
     if (clean.amrit.enabled) await scheduleDaily(AMRIT_ID, clean.amrit, 'Amrit Vela', clean.amrit.message || DEFAULT_AMRIT_MESSAGE, '/nitnem');
+    if (clean.nitnem.enabled) await scheduleDaily(NITNEM_ID, clean.nitnem, 'Nitnem', 'Time for your daily Nitnem.', '/nitnem');
     await saveReminders(clean);
     return { reminders: clean, permission };
   });

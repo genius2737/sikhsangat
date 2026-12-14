@@ -1,0 +1,210 @@
+// "My reminders" on the Calendar screen (feat_reminders_fix): list, add, edit, delete, a test reminder, and the honest note
+// about what this device can and cannot do. Drawn only while the switch is on.
+import React, { useEffect, useMemo, useState } from 'react';
+import { Modal, Platform, Pressable, ScrollView, Text, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { confirmAction } from '@/ask';
+import { TextBox, KeyboardArea } from '@/keyboard/Keyboard';
+import { Button, Card, ListGroup, MIN_TOUCH, P, Pill, SectionTitle, SwitchKnob, radius, type, useTheme } from '@/ui';
+import { TimePicker } from '@/TimePicker';
+import { Icon } from '@/art/Icon';
+import { pressedState } from '@/a11y';
+import { useAppLang } from '@/onboarding/store';
+import { type CalEvent, formatDate } from './logic';
+import { type Draft, type Reminder, DEFAULT_TIME, TITLE_MAX, draftForEvent, draftOf, hhmm, nextFires, yearly } from './remind';
+import { askPermission, currentPermission, sendTestIn1Minute, setReminderLang, useReminderList } from './remindStore';
+import { reminderWords } from './remindStrings';
+
+const isWeb = Platform.OS === 'web';
+const EMPTY: Draft = { eventId: null, title: '', date: '', yearly: false, hour: DEFAULT_TIME.hour, minute: DEFAULT_TIME.minute, leadDays: 1 };
+
+function useWords() {
+  const lang = useAppLang();
+  setReminderLang(lang);
+  return reminderWords(lang);
+}
+
+// What this device can do, said plainly.
+export function ReminderNote() {
+  const w = useWords();
+  const t = useTheme();
+  return <Text style={[type.small, { color: t.sub, marginBottom: 8 }]}>{isWeb ? w.webNote : w.phoneNote}</Text>;
+}
+
+function Row({ r, onEdit, onToggle, onDelete }: { r: Reminder; onEdit: () => void; onToggle: () => void; onDelete: () => void }) {
+  const w = useWords();
+  const t = useTheme();
+  const next = nextFires(r, new Date(), 1)[0];
+  const rule = `${r.leadDays === 1 ? w.dayBefore : w.onTheDay}, ${hhmm(r.hour, r.minute)}, ${yearly(r) ? w.yearlyOn : w.yearlyOff}`;
+  const nextText = r.on ? (next ? w.nextAt(`${formatDate(next.at, { weekday: 'short', day: 'numeric', month: 'long', year: 'numeric' })} ${hhmm(r.hour, r.minute)}`) : w.noNext) : w.paused;
+  const btn = { width: MIN_TOUCH, height: MIN_TOUCH, alignItems: 'center' as const, justifyContent: 'center' as const };
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'center', paddingRight: 4 }}>
+      <Pressable onPress={onEdit} accessibilityRole="button" accessibilityLabel={`${w.edit}: ${r.title}. ${rule}. ${nextText}`}
+        style={({ pressed }) => [{ flex: 1, paddingVertical: 12, paddingLeft: 4, minHeight: 60, borderRadius: radius.chip }, pressed && { backgroundColor: t.sand }]}>
+        <Text style={[type.label, { color: t.ink, fontSize: 16 }]}>{r.title}</Text>
+        <Text style={[type.small, { color: t.sub }]}>{rule}</Text>
+        <Text style={[type.small, { color: t.sub }]}>{nextText}</Text>
+      </Pressable>
+      <Pressable onPress={onToggle} accessibilityRole="switch" accessibilityState={{ checked: r.on }} aria-checked={r.on} accessibilityLabel={`${r.title}, ${w.when}`}
+        style={{ minWidth: 56, minHeight: 56, alignItems: 'center', justifyContent: 'center' }}>
+        <SwitchKnob value={r.on} />
+      </Pressable>
+      <Pressable onPress={onDelete} accessibilityRole="button" accessibilityLabel={`${w.remove}: ${r.title}`} style={btn}>
+        <Icon name="trash-outline" size={22} color={t.icon} />
+      </Pressable>
+    </View>
+  );
+}
+
+// Add or edit. `start` is the prefilled draft; `editId` is set when editing.
+export function ReminderEditor({ start, editId, events, onClose, onDone }: { start: Draft | null; editId?: string; events: CalEvent[]; onClose: () => void; onDone: (message: string) => void }) {
+  const w = useWords();
+  const t = useTheme();
+  const insets = useSafeAreaInsets();
+  const { save } = useReminderList();
+  const [d, setD] = useState<Draft>(EMPTY);
+  const [mode, setMode] = useState<'event' | 'custom'>('custom');
+  const [q, setQ] = useState('');
+  const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [perm, setPerm] = useState<string>('granted');
+  useEffect(() => {
+    if (!start) return;
+    setD(start); setMode(start.eventId ? 'event' : 'custom'); setQ(''); setError('');
+    currentPermission().then(setPerm);
+  }, [start]);
+  const matches = useMemo(() => {
+    const s = q.trim().toLowerCase();
+    return events.filter((e) => !s || e.title.toLowerCase().includes(s) || e.category.toLowerCase().includes(s) || e.gurmukhi.includes(s)).slice(0, 30);
+  }, [events, q]);
+  const put = (p: Partial<Draft>) => setD((x) => ({ ...x, ...p }));
+  const submit = async () => {
+    setBusy(true); setError('');
+    const r = await save(d, editId).catch(() => null);
+    setBusy(false);
+    if (!r) return setError(w.errSave);
+    if (!r.ok) return setError({ title: w.errTitle, date: w.errDate, past: w.errPast, full: w.errFull }[r.error]);
+    onDone(r.permission === 'granted' ? w.saved : `${w.saved} ${r.permission === 'unsupported' ? w.unsupported : r.permission === 'blocked' ? w.blocked : w.denied}`);
+  };
+  const chip = (label: string, active: boolean, onPress: () => void) => <Pill key={label} label={label} active={active} onPress={onPress} />;
+  return (
+    <Modal visible={!!start} animationType="slide" presentationStyle="pageSheet" onRequestClose={onClose}>
+      <KeyboardArea>
+        <ScrollView style={{ flex: 1, backgroundColor: t.bg }} keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: 20, paddingTop: Platform.OS === 'ios' ? 20 : insets.top + 12, paddingBottom: insets.bottom + 32, gap: 12 }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+            <Text accessibilityRole="header" style={[type.title, { color: t.ink, flex: 1 }]}>{editId ? w.edit : w.add}</Text>
+            <Pressable onPress={onClose} accessibilityRole="button" accessibilityLabel={w.close} style={{ width: MIN_TOUCH, height: MIN_TOUCH, alignItems: 'center', justifyContent: 'center' }}>
+              <Icon name="close" size={24} color={t.icon} />
+            </Pressable>
+          </View>
+          {perm !== 'granted' && perm !== 'blocked' ? <Card tone="sand"><P>{w.why}</P></Card> : null}
+          {perm === 'blocked' ? <Card tone="sand"><P>{w.blocked}</P></Card> : null}
+          <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>
+            {chip(w.fromCalendar, mode === 'event', () => { setMode('event'); put({ eventId: null }); })}
+            {chip(w.custom, mode === 'custom', () => { setMode('custom'); put({ eventId: null }); })}
+          </View>
+          {mode === 'event' ? (
+            <View style={{ gap: 8 }}>
+              <TextBox value={q} onChangeText={setQ} placeholder={w.search} accessibilityLabel={w.search} style={{ minHeight: MIN_TOUCH, borderWidth: 1, borderColor: t.line, borderRadius: radius.chip, paddingHorizontal: 12, color: t.ink }} placeholderTextColor={t.sub} />
+              {matches.length === 0 ? <P muted>{w.noMatch}</P> : (
+                <ListGroup>
+                  {matches.map((e) => (
+                    <Pressable key={e.id} onPress={() => setD(draftForEvent(e, new Date()))} accessibilityRole="button" accessibilityState={{ selected: d.eventId === e.id }} {...pressedState(d.eventId === e.id)}
+                      accessibilityLabel={`${e.title}, ${e.category}`}
+                      style={({ pressed }) => [{ minHeight: MIN_TOUCH, justifyContent: 'center', paddingVertical: 8, paddingHorizontal: 8, borderRadius: radius.chip }, (pressed || d.eventId === e.id) && { backgroundColor: t.sand }]}>
+                      <Text style={[type.label, { color: t.ink }]}>{e.title}</Text>
+                      <Text style={[type.small, { color: t.sub }]}>{e.category} · {formatDate(new Date(2000, e.month - 1, e.day), { day: 'numeric', month: 'long' })}</Text>
+                    </Pressable>
+                  ))}
+                </ListGroup>
+              )}
+            </View>
+          ) : (
+            <View style={{ gap: 8 }}>
+              <Text style={[type.label, { color: t.ink }]}>{w.name}</Text>
+              <TextBox value={d.title} onChangeText={(v) => put({ title: v.slice(0, TITLE_MAX) })} placeholder={w.namePlaceholder} accessibilityLabel={w.name} maxLength={TITLE_MAX}
+                style={{ minHeight: MIN_TOUCH, borderWidth: 1, borderColor: t.line, borderRadius: radius.chip, paddingHorizontal: 12, color: t.ink }} placeholderTextColor={t.sub} />
+              <Text style={[type.label, { color: t.ink }]}>{w.date}</Text>
+              <TextBox value={d.date} onChangeText={(v) => put({ date: v.slice(0, 10) })} placeholder={w.datePlaceholder} accessibilityLabel={w.date} keyboardType="numbers-and-punctuation" maxLength={10}
+                style={{ minHeight: MIN_TOUCH, borderWidth: 1, borderColor: t.line, borderRadius: radius.chip, paddingHorizontal: 12, color: t.ink }} placeholderTextColor={t.sub} />
+            </View>
+          )}
+          {mode === 'event' && d.eventId ? <Text style={[type.label, { color: t.ink }]}>{d.title}</Text> : null}
+          <Text style={[type.label, { color: t.ink }]}>{w.time}</Text>
+          <TimePicker label={w.time} hour={d.hour} minute={d.minute} onChange={(hour, minute) => put({ hour, minute })} />
+          <Text style={[type.label, { color: t.ink }]}>{w.when}</Text>
+          <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>
+            {chip(w.dayBefore, d.leadDays === 1, () => put({ leadDays: 1 }))}
+            {chip(w.onTheDay, d.leadDays === 0, () => put({ leadDays: 0 }))}
+          </View>
+          <Pressable onPress={() => put({ yearly: !d.yearly })} accessibilityRole="switch" accessibilityState={{ checked: d.yearly }} aria-checked={d.yearly} accessibilityLabel={w.yearly}
+            style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 56 }}>
+            <Text style={[type.body, { color: t.ink, flex: 1 }]}>{w.yearly}</Text>
+            <SwitchKnob value={d.yearly} />
+          </Pressable>
+          {error ? <Text accessibilityLiveRegion="polite" style={[type.body, { color: t.danger ?? t.ink }]}>{error}</Text> : null}
+          <Button title={w.save} onPress={submit} disabled={busy} />
+          <Button title={w.cancel} tone="ghost" onPress={onClose} />
+        </ScrollView>
+      </KeyboardArea>
+    </Modal>
+  );
+}
+
+// The whole panel. `events` are the calendar's events (for the picker).
+export function RemindersPanel({ events }: { events: CalEvent[] }) {
+  const w = useWords();
+  const t = useTheme();
+  const { list, alerts, ready, setOn, remove, dismissAlert } = useReminderList();
+  const [editing, setEditing] = useState<{ draft: Draft; id?: string } | null>(null);
+  const [message, setMessage] = useState('');
+  const test = async () => {
+    const p = await sendTestIn1Minute();
+    setMessage(p === 'granted' || (isWeb && p === 'unsupported') ? w.testSent(isWeb) : p === 'blocked' ? w.blocked : p === 'unsupported' ? w.unsupported : w.denied);
+  };
+  return (
+    <View accessibilityLabel={w.heading}>
+      <SectionTitle title={w.heading} />
+      <P muted>{w.intro}</P>
+      <ReminderNote />
+      {alerts.map((a) => (
+        <Card key={a.key} tone="sand" style={{ marginBottom: 8 }}>
+          <Text accessibilityLiveRegion="polite" style={[type.label, { color: t.ink }]}>{a.missed ? `${w.missed}: ` : ''}{a.title}</Text>
+          <Text style={[type.small, { color: t.sub }]}>{a.body}</Text>
+          <Pressable onPress={() => dismissAlert(a.key)} accessibilityRole="button" accessibilityLabel={`${w.dismiss}: ${a.title}`} style={{ minHeight: MIN_TOUCH, justifyContent: 'center' }}>
+            <Text style={[type.label, { color: t.primary }]}>{w.dismiss}</Text>
+          </Pressable>
+        </Card>
+      ))}
+      {!ready ? <P muted>{w.loading}</P> : list.length === 0 ? <P muted>{w.empty}</P> : (
+        <ListGroup>
+          {list.map((r) => (
+            <Row key={r.id} r={r} onEdit={() => setEditing({ draft: draftOf(r), id: r.id })} onToggle={() => setOn(r.id, !r.on)}
+              onDelete={() => confirmAction(w.remove, w.confirmDelete(r.title), w.remove, () => { remove(r.id); setMessage(w.deleted); }, { destructive: true, cancelText: w.cancel })} />
+          ))}
+        </ListGroup>
+      )}
+      <View style={{ gap: 8, marginTop: 8, marginBottom: 8, alignItems: 'flex-start' }}>
+        <Button title={w.add} icon="add" onPress={() => setEditing({ draft: { ...EMPTY } })} />
+        <Button title={w.test} tone="ghost" icon="notifications-outline" onPress={test} />
+      </View>
+      {message ? <Text accessibilityLiveRegion="polite" style={[type.small, { color: t.sub, marginBottom: 8 }]}>{message}</Text> : null}
+      <ReminderEditor start={editing?.draft ?? null} editId={editing?.id} events={events} onClose={() => setEditing(null)} onDone={(m) => { setEditing(null); setMessage(m); }} />
+    </View>
+  );
+}
+
+// Used by the event sheet: opens the editor already filled for that event.
+export function RemindMeButton({ event }: { event: CalEvent }) {
+  const w = useWords();
+  const [open, setOpen] = useState<Draft | null>(null);
+  const [message, setMessage] = useState('');
+  return (
+    <View>
+      <Button title={w.addForEvent} icon="notifications-outline" tone="ghost" onPress={() => setOpen(draftForEvent(event, new Date()))} style={{ alignSelf: 'flex-start' }} />
+      {message ? <Text accessibilityLiveRegion="polite" style={{ marginTop: 6 }}>{message}</Text> : null}
+      <ReminderEditor start={open} events={[event]} onClose={() => setOpen(null)} onDone={(m) => { setOpen(null); setMessage(m); }} />
+    </View>
+  );
+}
