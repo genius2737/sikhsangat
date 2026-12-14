@@ -578,7 +578,7 @@ function BarButton({ icon, label, name, active, expanded, onPress, onLongPress }
       style={({ pressed }) => ({ flex: 1, minHeight: 52, borderRadius: radius.chip, alignItems: 'center', justifyContent: 'center', gap: 2, paddingHorizontal: 4, backgroundColor: active ? t.sand : 'transparent', opacity: pressed ? 0.6 : 1 })}
     >
       <View {...decorative(a11y)}><Icon name={icon} size={20} color={active ? t.ink : t.icon} /></View>
-      <Text style={[typo('small', label), { color: t.ink }]} numberOfLines={1}>{label}</Text>
+      <Text style={[typo('small', label), { color: t.ink, textAlign: 'center' }]} numberOfLines={2}>{label}</Text>
     </Pressable>
   );
 }
