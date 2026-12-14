@@ -73,7 +73,7 @@ export function NoBaniAudioNote({ baniId }: { baniId: number }) {
   const lang = useAppLang();
   const { data, load } = useBaniTracks(baniId);
   if (load !== 'ready' || data.length) return null;
-  return <Text accessibilityRole="text" style={[typo('small', tr('baniNoAudioYet', lang)), { color: t.sub, paddingHorizontal: 16, paddingVertical: 8 }]}>{tr('baniNoAudioYet', lang)}</Text>;
+  return <Text accessibilityRole="text" style={[typo('small', tr('baniNoAudioYet', lang)), { color: t.sub, paddingVertical: 8 }]}>{tr('baniNoAudioYet', lang)}</Text>;
 }
 
 export function ListenPanel({ baniId }: { baniId: number }) {

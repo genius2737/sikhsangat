@@ -3387,8 +3387,8 @@ function renderBaniGaps() {
         ${f('url', 'Audio address (https://)', e ? e.url : '', 'type="url" placeholder="https://" required aria-required="true" maxlength="1000"')}
         ${f('credit', 'Credit shown in the app', e ? e.credit : '', 'required aria-required="true" maxlength="200"')}
         ${f('licenceNote', 'Licence note (who gave permission, when)', e ? e.licenceNote : '', 'required aria-required="true" maxlength="300"')}
-        <label class="switch"><input type="checkbox" role="switch" name="proofKept" ${e && e.proofKept ? 'checked' : ''}> Proof kept (the written permission is on file)</label>
-        <label class="switch"><input type="checkbox" role="switch" name="approved" ${e && e.approved ? 'checked' : ''}> Approved: show it on the bani page</label>
+        <div class="switch-row"><div><b id="bgProofL">Proof kept</b><span class="hint">The written permission is on file.</span></div><label class="switch" style="margin:0"><input type="checkbox" role="switch" name="proofKept" aria-labelledby="bgProofL" ${e && e.proofKept ? 'checked' : ''}><span></span></label></div>
+        <div class="switch-row"><div><b id="bgOkL">Approved</b><span class="hint">Show it on the bani page.</span></div><label class="switch" style="margin:0"><input type="checkbox" role="switch" name="approved" aria-labelledby="bgOkL" ${e && e.approved ? 'checked' : ''}><span></span></label></div>
         <div style="margin-top:8px"><button type="submit" class="primary">${e ? 'Save changes' : 'Attach recording'}</button>${e ? ' <button type="button" id="bgCancel">Cancel</button>' : ''}</div>
       </form></div>
     <div class="card section"><h2>Attached recordings (${bgView.rows.length})</h2>
