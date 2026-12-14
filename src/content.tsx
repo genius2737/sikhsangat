@@ -46,17 +46,22 @@ const DEFAULT_CONFIG: Config = {
   // Shipped and on by default: the Kirtan library (Listen > Kirtan and More), Katha and Videos (docs/MEDIA-FOLDERS.md), and
   // the one Sikh History folder (Home and More; docs/SIKH-HISTORY.md).
   feat_kirtan_library: 'on', feat_katha: 'on', feat_videos: 'on', feat_history: 'on',
-  feat_listen: 'off', feat_calendar: 'off', feat_gurmukhi: 'off', feat_library: 'off', feat_games: 'off', feat_harmonium: 'off', feat_familytree: 'off', feat_pothi: 'off', feat_affirmations: 'off', feat_accounts: 'off', feat_social_login: 'off', feat_points: 'off', feat_voice: 'off', feat_amritvela: 'on', feat_radio: 'off', feat_radio_volume: 'off', feat_admin_volume: 'off', feat_vyakhya: 'off', feat_feedback: 'off', feat_sources: 'off', feat_search: 'off', feat_paath_audio: 'off', feat_bani_folders: 'off', feat_my_nitnem: 'off', feat_keyboard: 'off', feat_keypads: 'off', feat_three_scripts: 'off', // Gurmukhi, Roman and Devanagari lines with meanings, switchable in the reader and Nitnem
+  feat_listen: 'off', feat_calendar: 'off', feat_gurmukhi: 'off', feat_library: 'off', feat_games: 'off', feat_harmonium: 'off', feat_familytree: 'off', feat_pothi: 'off', feat_affirmations: 'off', feat_accounts: 'off', feat_social_login: 'off', feat_points: 'off', feat_voice: 'off', feat_amritvela: 'on', feat_radio: 'off', feat_radio_volume: 'off', feat_admin_volume: 'off', feat_vyakhya: 'off', feat_feedback: 'off', feat_sources: 'off', feat_search: 'off', feat_paath_audio: 'off', feat_bani_folders: 'off', feat_my_nitnem: 'off', feat_keyboard: 'off', feat_keypads: 'off', feat_three_scripts: 'off', feat_gutkas_pothi: 'off', feat_sikhnet_links: 'off', feat_amritvela_local: 'off', feat_fav_folders: 'off', feat_nitnem_folder: 'off', // Gurmukhi, Roman and Devanagari lines with meanings, switchable in the reader and Nitnem
+  feat_easy_mode: 'off', // Easy Home: a short Home with a few big rows (Hukamnama, Nitnem, kirtan, favourites, Gurdwaras, search, text size)
   feat_seek10: 'off', // Back 10 s / Forward 10 s on the mini player and the reader's audio bar (the full player has them already)
   feat_repeat_all: 'off',
   feat_kirtan_alarm: 'off', // Gurbani alarm: a weekly wake-up notification that opens the player and starts a chosen kirtan
   feat_practice_score: 'off',
   feat_harmonium_tutor_landscape: 'off',
   feat_share_card: 'off',
+  feat_inapp_links: 'off', // links open inside the app: media plays in our player, pages in the viewer, one labelled website button where a site refuses (src/links/plan.ts)
+  feat_inapp_external_player: 'off', // SoundCloud and SikhNet Play links play inside our own player screen (src/inapp/logic.ts)
   feat_list_search: 'off', // search inside Sehaj Paath, Amrit Keertan, Karaoke and News
   feat_search_scopes: 'off', // search everywhere or only in this section, a box in every long list (src/search/scopes.ts)
   feat_a11y_pass: 'off',
   feat_reduced_motion: 'off',
+  feat_titles_i18n: 'off', // track, album, folder, ragi and raag titles in Punjabi or Hindi (src/titles); needs a native reader
+  feat_chrome_i18n: 'off', // Punjabi and Hindi words on the tab bar, Home, More, Simran and Listen (src/chrome/strings.ts); needs a native reader
   feat_daily_hukamnama: 'off', // Today's Hukamnama with SGPC's audio link (needs the server: the record per date is made there)
   feat_karaoke_scripts: 'off', // karaoke in three languages: Hindi words, Roman words, English and Hindi meaning under each Gurmukhi line, from BaniDB
   feat_daily_quote: 'off', // Pangti of the day as a card or wallpaper (needs the server, like Today's Hukamnama)
@@ -64,7 +69,7 @@ const DEFAULT_CONFIG: Config = {
   feat_karaoke_library: 'off', // word by word karaoke opens from the Library and any timed track; tracks without verified timing say so
   feat_admin_search: 'off', feat_admin_parity: 'off', // the dashboard's Admin search; the app itself has no use for it
   feat_audio_clean: 'off', // the dashboard's Audio clean review page (A and B); the app itself has no use for it
-  feat_news: 'off', feat_news_alerts: 'off', // News headlines, and the rare AI-chosen alerts (docs/NEWS.md)
+  feat_news: 'off', feat_news_alerts: 'off', feat_sikh_news: 'off', // News headlines, the rare AI-chosen alerts (docs/NEWS.md), and Sikh-only filtering with five categories
   feat_ask_ai: 'off', // Ask Sangat Saathi; the server also reports it off while it has no ASK_AI_KEY
   feat_preview_stamp: 'off', // preview server only: the build line at the foot of the screen (src/PreviewStamp.tsx)
   feat_speeches: 'off', feat_dhadi: 'off', // Speeches, Dhadi Vaar and SikhSong: their own folders
