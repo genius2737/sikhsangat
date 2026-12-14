@@ -95,7 +95,7 @@ export const S = {
   earlier: 'Earlier', later: 'Later',
 
   // lists
-  newList: 'New list', newListHint: 'For example: Morning words', create: 'Create',
+  newList: 'New list', newListHint: 'For example: Morning words', create: 'Create', needName: 'Type a name first.', needBg: 'Choose a background sound first.', needVoice: 'Choose a voice first.', needLines: 'Add a line to this list to play it.',
   rename: 'Rename', save: 'Save', cancel: 'Cancel', delete: 'Delete list', deleteSure: 'Tap again to delete this list',
   addLine: 'Add a line', addLineHint: 'Write a short, kind sentence', add: 'Add',
   edit: 'Edit', remove: 'Remove', moveUp: 'Move up', moveDown: 'Move down',

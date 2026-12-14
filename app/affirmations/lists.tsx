@@ -48,6 +48,7 @@ export default function MyLists() {
             style={{ flexGrow: 1, flexBasis: 180, minWidth: 0, minHeight: MIN_TOUCH + 4, borderRadius: radius.field, borderWidth: 1, borderColor: t.line, backgroundColor: t.card, paddingHorizontal: 14, color: t.ink, fontFamily: fonts.body, fontSize: 16 }} />
           <Button title={S.create} icon="add" onPress={make} disabled={!name.trim()} />
         </View>
+        {!name.trim() ? <Text style={[type.small, { color: t.sub, marginTop: 6 }]}>{S.needName}</Text> : null}
       </Screen>
     </>
   );
