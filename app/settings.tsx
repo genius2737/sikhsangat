@@ -6,6 +6,9 @@ import { TextBox } from '@/keyboard/Keyboard';
 import { Button, fonts, GURMUKHI_LINE, ListGroup, ListItem, MIN_TOUCH, P, Pill, radius, Row, Screen, SectionTitle, SwitchRow, useTheme, type } from '@/ui';
 import { Icon } from '@/art/Icon';
 import { TimePicker } from '@/TimePicker';
+import { DisplaySection } from '@/display/DisplaySection';
+import { useDisplay } from '@/display/context';
+import { FixedText } from '@/display/Text';
 import { useApp } from '@/store';
 import { useAppLang, useOnboarding } from '@/onboarding/store';
 import { reminderWords } from '@/calendar/remindStrings';
@@ -113,16 +116,27 @@ function TextSize() {
   const { state, setSetting } = useApp();
   const size = state.settings.fontSize;
   const by = (d: number) => setSetting('fontSize', clampFont(size + d));
+  // With Display on, the box is also the live preview: translation size and line spacing.
+  const display = useDisplay();
+  const sub = Math.max(14, size * 0.6 * display.translationSize);
+  const spaced = (line: number) => Math.ceil(line * display.lineSpacing);
   // The sample sits on the reading page, as the text will look in a reader.
   return (
     <View style={{ backgroundColor: t.reader, borderRadius: radius.card, borderWidth: 1, borderColor: t.line, padding: 16, marginBottom: 12 }}>
       <Text style={[type.label, { color: t.ink }]}>{ct('Gurbani text size')}</Text>
-      <Text
-        accessibilityLabel={`Sample text at size ${size}`}
-        style={{ color: t.ink, fontFamily: fonts.gurmukhi, fontSize: size, lineHeight: GURMUKHI_LINE(size), marginVertical: 8, textAlign: 'center' }}
-      >
-        ਵਾਹਿਗੁਰੂ
-      </Text>
+      <FixedText>
+        <Text
+          accessibilityLabel={`Sample text at size ${size}`}
+          style={{ color: t.ink, fontFamily: fonts.gurmukhi, fontSize: size, lineHeight: spaced(GURMUKHI_LINE(size)), marginVertical: 8, textAlign: 'center' }}
+        >
+          ਵਾਹਿਗੁਰੂ
+        </Text>
+        {display.enabled ? (
+          <Text style={{ color: t.sub, fontFamily: fonts.body, fontSize: sub, lineHeight: spaced(Math.ceil(sub * 1.65)), marginBottom: 8, textAlign: 'center' }}>
+            {ct('The translation is shown like this, under each line of Gurbani.')}
+          </Text>
+        ) : null}
+      </FixedText>
       <Row style={{ justifyContent: 'center' }}>
         <Pill label="A−" accessibilityLabel={`Smaller text, now ${size}`} disabled={size <= MIN_FONT} onPress={() => by(-FONT_STEP)} />
         <Pill label="A+" accessibilityLabel={`Larger text, now ${size}`} disabled={size >= MAX_FONT} onPress={() => by(FONT_STEP)} />
@@ -145,10 +159,13 @@ export default function Settings() {
   const { refresh, online, on } = useContent();
   const s = state.settings;
   const tour = useOnboarding();
+  const display = on('display_settings');
   return (
     <Screen>
+      {/* Display (feat_display_settings) holds the text sizes and the theme; off, they sit where they always did. */}
+      {display ? <DisplaySection gurbani={<TextSize />} /> : null}
       <SectionTitle title={ct('Reading')} />
-      <TextSize />
+      {display ? null : <TextSize />}
       <ListGroup>
         <Toggle label={ct('English translation')} value={s.english} onChange={(v) => setSetting('english', v)} />
         <Toggle label={ct('Roman transliteration')} value={s.translit} onChange={(v) => setSetting('translit', v)} />
@@ -165,10 +182,14 @@ export default function Settings() {
         </ListGroup>
         </>
       ) : null}
-      <SectionTitle title={ct('Appearance')} />
-      <ListGroup>
-        <Toggle label={ct('Dark mode')} value={s.dark} onChange={(v) => setSetting('dark', v)} />
-      </ListGroup>
+      {display ? null : (
+        <>
+          <SectionTitle title={ct('Appearance')} />
+          <ListGroup>
+            <Toggle label={ct('Dark mode')} value={s.dark} onChange={(v) => setSetting('dark', v)} />
+          </ListGroup>
+        </>
+      )}
       {on('keyboard') ? (
         <>
           <SectionTitle title={ct('Typing')} />

@@ -469,7 +469,8 @@ const CONFIG_FIELDS = [
   // Daily Hukamnama (backend/dailyhukamnama.js): SGPC's date, Ang and audio links, text from BaniDB; audio never stored here.
   { key: 'feat_daily_hukamnama', label: "Feature: Today's Hukamnama (Sri Harmandir Sahib: SGPC audio link with credit, text from BaniDB, karaoke, archive)", type: 'select', options: ['on', 'off'] },
   { key: 'feat_easy_mode', label: 'Feature: Easy Home (a short Home with a few big buttons for elders and first-time users; the full Home stays under Everything else)', type: 'select', options: ['on', 'off'] },
-  { key: 'feat_home_nitnem_now', label: 'Feature: Nitnem for this time of day on Home (morning, evening or night banis with a View all link; needs Nitnem on)', type: 'select', options: ['on', 'off'] },
+  { key: 'feat_display_settings', label: 'Feature: Display settings (each person chooses text sizes, line spacing, the Home sections and their order, layout, reading width, theme and motion, under Settings, Display)', type: 'select', options: ['on', 'off'] },
+  { key: 'feat_home_nitnem_now',label: 'Feature: Nitnem for this time of day on Home (morning, evening or night banis with a View all link; needs Nitnem on)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_reminders_fix', label: 'Feature: Calendar reminders that work (set, list, edit and delete reminders for any calendar day or your own date, on the day or 1 day before, every year; test reminder; daily Nitnem reminder)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_seek10', label: 'Feature: Back 10 s and Forward 10 s buttons on the mini player and the reader audio bar', type: 'select', options: ['on', 'off'] },
   { key: 'feat_lockscreen_controls', label: 'Feature: Lock-screen and notification controls on the website (Play, Pause, Next, Previous, title and ragi)', type: 'select', options: ['on', 'off'] },

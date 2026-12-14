@@ -1,8 +1,9 @@
 // Pure settings helpers: the defaults and cleaning of saved settings.
-// No imports at all, so `node src/settings.test.mjs` can run them directly. The Simran goal and note are
+// Only pure imports, so `node src/settings.test.mjs` can run them directly. The Simran goal and note are
 // cleaned with src/simran/logic.ts by the store; here they only have to be the right type.
+import { DISPLAY_DEFAULTS, cleanDisplay, type DisplayPrefs } from './display/logic.ts';
 
-export type Settings = {
+export type Settings = DisplayPrefs & { // DisplayPrefs: Settings > Display (feat_display_settings)
   fontSize: number;
   translit: boolean;
   english: boolean;
@@ -45,6 +46,7 @@ export const DEFAULT_SETTINGS: Settings = {
   simranBreath: false,
   keyboard: 'device',
   keepAwake: true,
+  ...DISPLAY_DEFAULTS,
 };
 
 export const clampFont = (n: number) => Math.max(MIN_FONT, Math.min(MAX_FONT, Math.round(n)));
@@ -82,6 +84,7 @@ export function cleanSettings(raw: unknown): Settings {
     simranBreath: s.simranBreath === true,
     keyboard: s.keyboard === 'app' ? 'app' : 'device',
     keepAwake: s.keepAwake !== false,
+    ...cleanDisplay(s),
   };
 }
 

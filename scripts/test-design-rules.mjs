@@ -99,7 +99,9 @@ ok(() => {
 
 // Dark mode: a screen never reads the system colour scheme itself (the app theme does), and never fixes navy or white.
 ok(() => {
-  const hits = screens.filter((f) => f.replace(/\\/g, '/') !== 'app/settings.tsx' && /useColorScheme|Appearance\.get/.test(read(f)));
+  // src/display/DisplayProvider.tsx is part of the app theme: it follows the phone only when a person picks "Same as phone".
+  const theme = new Set(['app/settings.tsx', 'src/display/DisplayProvider.tsx']);
+  const hits = screens.filter((f) => !theme.has(f.replace(/\\/g, '/')) && /useColorScheme|Appearance\.get/.test(read(f)));
   assert.deepEqual(hits, [], `reads the system colour scheme: ${hits.join(', ')}`);
 }, 'no screen reads the system colour scheme itself');
 

@@ -14,6 +14,8 @@ import { setMeaningPrefs, useMeaningPrefs } from './library/kirtanPrefs';
 import { verseCardSvg, cardFileName } from './sharecard/logic';
 import { shareCard } from './sharecard/share';
 import { confirmAction, tell } from './ask';
+import { useDisplay } from './display/context';
+import { FixedText } from './display/Text';
 import { FONT_STEP, MAX_FONT, MIN_FONT, clampFont } from './settings';
 import { GURMUKHI_LINE, Pill, fonts, type, typo, useA11yPass, useMotionOff, usePolish, useTheme, radius, column } from './ui';
 import { StateNote } from './page/parts';
@@ -512,7 +514,7 @@ export function Reader({ id, load, header, footer, panel, baniId, aids, follow: 
       ) : null}
       {finding && verses ? <FindPanel id={id} verses={verses} onPick={goToLine} /> : null}
       <View style={{ borderTopWidth: 1, borderTopColor: t.line, backgroundColor: t.bg, paddingBottom: Math.max(insets.bottom, 6) }}>
-        <View style={[COLUMN, { flexDirection: 'row', gap: 4, paddingHorizontal: 8, paddingTop: 6 }]}>
+        <View style={[COLUMN, { flexDirection: 'row', flexWrap: 'wrap', gap: 4, paddingHorizontal: 8, paddingTop: 6 }]}>
           <BarButton icon={auto ? 'pause' : 'play'} label={auto ? (text?.stopScroll ?? tr('barStop', fa.lang)) : (text?.autoScroll ?? tr('barAuto', fa.lang))} active={auto} onPress={() => { if (!auto) setFollowing(false); setAuto(!auto); }} />
           {fa.enabled && fa.mode !== 'wordsync' ? <BarButton icon={fa.running ? 'pause' : 'footsteps-outline'} label={followLabel} active={fa.running} onPress={() => { setFollowAsked(true); fa.toggle(); }} /> : null}
           {along ? (
@@ -558,14 +560,16 @@ const VerseRow = memo(function VerseRow({ v, i, word, followed, fontSize, englis
 }) {
   const t = useTheme();
   const a11y = useA11yPass();
-  const sub = Math.max(14, fontSize * 0.6);
+  const { translationSize, lineSpacing } = useDisplay(); // Settings > Display; 1 and 1 while it is off
+  const sub = Math.max(14, fontSize * 0.6 * translationSize);
+  const spaced = (line: number) => Math.ceil(line * lineSpacing);
   const shown = v.gurmukhi.split(/\s+/).filter(Boolean);
   // Only when the displayed words line up one to one with the matched words; otherwise nothing is lit.
   const lit = word >= 0 && word < shown.length && shown.length === verseWords(v.gurmukhi).length ? word : -1;
   const soft = followed || lineLit ? t.ink : t.sub;
   // Latin lines at least 1.6, Gurmukhi and Devanagari at least 1.9.
   const script = (on: boolean | undefined, words: string | undefined, line: number) => (on && words
-    ? <Text style={{ color: soft, fontFamily: fonts.medium, fontSize: sub, lineHeight: line, marginTop: 8 }}>{words}</Text> : null);
+    ? <Text style={{ color: soft, fontFamily: fonts.medium, fontSize: sub, lineHeight: spaced(line), marginTop: 8 }}>{words}</Text> : null);
   const roman = script(translit, v.translit, Math.ceil(sub * 1.6));
   const devanagari = script(hindiTranslit, v.hindiTranslit, GURMUKHI_LINE(sub));
   // Each meaning under a quiet label naming its language. The first one chosen reads at full strength, the others softer.
@@ -578,12 +582,14 @@ const VerseRow = memo(function VerseRow({ v, i, word, followed, fontSize, englis
   const meant = meanings.filter((m) => m.on && m.words).map((m, k) => (
     <View key={m.key} style={{ marginTop: 14 }}>
       <Text style={[typo('small', tr(m.key, lang)), { color: t.sub }]}>{tr(m.key, lang)}</Text>
-      <Text style={{ color: k === 0 || soft === t.ink ? t.ink : t.sub, fontFamily: m.font, fontSize: sub, lineHeight: m.line }}>{m.words}</Text>
+      <Text style={{ color: k === 0 || soft === t.ink ? t.ink : t.sub, fontFamily: m.font, fontSize: sub, lineHeight: spaced(m.line) }}>{m.words}</Text>
     </View>
   ));
+  // FixedText: verse lines follow the Gurbani and translation sizes, not the App text size.
   return (
+    <FixedText>
     <Pressable
-      style={[{ marginBottom: 28 }, (followed || lineLit) && { marginHorizontal: -12, paddingHorizontal: 11, paddingVertical: 5, borderWidth: 1, borderColor: t.gold, borderRadius: radius.chip, backgroundColor: t.sand }]}
+      style={[{ marginBottom: 28 },(followed || lineLit) && { marginHorizontal: -12, paddingHorizontal: 11, paddingVertical: 5, borderWidth: 1, borderColor: t.gold, borderRadius: radius.chip, backgroundColor: t.sand }]}
       onPress={onTap ? () => onTap(i) : undefined}
       accessibilityState={followed || lineLit ? { selected: true } : undefined}
       onLongPress={() => onCopy(v)}
@@ -591,7 +597,7 @@ const VerseRow = memo(function VerseRow({ v, i, word, followed, fontSize, englis
       accessibilityHint="Long press to copy this verse"
       onLayout={(e) => onLayoutAt(i, e)}
     >
-      {gurmukhi ? <Text {...(gurmukhiLang(a11y) as object)} style={{ color: t.ink, fontFamily: fonts.gurmukhiBold, fontSize, lineHeight: GURMUKHI_LINE(fontSize) }}>
+      {gurmukhi ? <Text {...(gurmukhiLang(a11y) as object)} style={{ color: t.ink, fontFamily: fonts.gurmukhiBold, fontSize, lineHeight: spaced(GURMUKHI_LINE(fontSize)) }}>
         {lit < 0
           ? (larivaar ? v.gurmukhi.replace(/\s+/g, '') : joinClosingMarks(v.gurmukhi))
           : shown.map((w, k) => (
@@ -603,12 +609,14 @@ const VerseRow = memo(function VerseRow({ v, i, word, followed, fontSize, englis
       </Text> : null}
       {meaningsFirst ? <>{meant}{roman}{devanagari}</> : <>{roman}{devanagari}{meant}</>}
     </Pressable>
+    </FixedText>
   );
 });
 
 function BarButton({ icon, label, name, active, expanded, onPress, onLongPress }: { icon: IconName; label: string; name?: string; active: boolean; expanded?: boolean; onPress: () => void; onLongPress?: () => void }) {
   const t = useTheme();
   const a11y = useA11yPass();
+  const { appText } = useDisplay();
   return (
     <Pressable
       onPress={onPress}
@@ -616,7 +624,7 @@ function BarButton({ icon, label, name, active, expanded, onPress, onLongPress }
       accessibilityRole="button"
       accessibilityLabel={name ?? (a11y ? label : undefined)}
       accessibilityState={{ selected: active, expanded }} aria-expanded={expanded} {...(expanded === undefined ? pressedState(active) : {})}
-      style={({ pressed }) => ({ flex: 1, minHeight: 52, borderRadius: radius.chip, alignItems: 'center', justifyContent: 'center', gap: 2, paddingHorizontal: 4, backgroundColor: active ? t.sand : 'transparent', opacity: pressed ? 0.6 : 1 })}
+      style={({ pressed }) => ({ flex: 1, ...(appText > 1 ? { flexBasis: 56 * appText } : null), minHeight: 52, borderRadius: radius.chip, alignItems: 'center', justifyContent: 'center', gap: 2, paddingHorizontal: 4, backgroundColor: active ? t.sand : 'transparent', opacity: pressed ? 0.6 : 1 })}
     >
       <View {...decorative(a11y)}><Icon name={icon} size={20} color={active ? t.ink : t.icon} /></View>
       <Text style={[typo('small', label), { color: t.ink, textAlign: 'center' }]} numberOfLines={2}>{label}</Text>

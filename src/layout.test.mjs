@@ -22,7 +22,7 @@ test('on a phone (Android, iPhone) nothing changes', () => {
 test('the root layout puts the navigator and the mini player inside the frame', () => {
   const src = readFileSync(new URL('../app/_layout.tsx', import.meta.url), 'utf8');
   const at = (x) => src.indexOf(x);
-  const open = at('<View style={pageFrame(Platform.OS)}>');
+  const open = at('<View style={pageFrame(Platform.OS, display.page)}>');
   assert.ok(open > 0, 'the frame exists');
   assert.ok(open < at('<Stack') && at('</Stack>') < at('<MiniPlayer />') && at('<MiniPlayer />') < src.indexOf('</View>', open));
 });

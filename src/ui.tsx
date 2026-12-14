@@ -6,6 +6,8 @@ import { setStatusBarStyle } from 'expo-status-bar';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useDark } from './store';
 import { useContent } from './content';
+import { useDisplay } from './display/context';
+import { tileColumns } from './display/logic';
 import { useMiniPlayerSpace } from './listen/placement';
 import { A11Y_FLAG, REDUCED_MOTION_FLAG, decorative, gurmukhiLang, iconTextColor, motionOff, pillLabel } from './a11y';
 import { useReducedMotion } from './simran/hooks';
@@ -21,6 +23,7 @@ export * from './theme';
 const themes = new Map<string, Palette>();
 export function useTheme(): Palette {
   const isDark = useDark();
+  useDisplay(); // every themed screen redraws when a Display choice (such as reading width) changes
   const { accent, feat_design_polish } = useContent().content.config;
   const polish = feat_design_polish === 'on';
   const key = `${isDark}:${accent}:${polish}`;
@@ -187,7 +190,8 @@ export function Skeleton({ lines = 4, style }: { lines?: number; style?: StylePr
 export function useMotionOff() {
   const { on } = useContent();
   const system = useReducedMotion();
-  return motionOff(on(REDUCED_MOTION_FLAG), system);
+  const chosen = useDisplay().reduceMotion; // Settings > Display
+  return chosen || motionOff(on(REDUCED_MOTION_FLAG), system);
 }
 
 // Darker marigold for small text that used t.icon (feat_a11y_pass); the plain icon colour when the switch is off.
@@ -220,7 +224,7 @@ export function ArchGrid({ children }: { children: React.ReactNode }) {
   const win = useWindowDimensions().width;
   const [measured, setMeasured] = useState(0);
   const avail = measured || Math.min(win - 40, column.maxWidth);
-  const cols = avail >= 520 ? 3 : 2;
+  const cols = tileColumns(avail, useDisplay().appText);
   const arch = tileArch(avail / cols - TILE_GAP);
   const tiles = React.Children.toArray(children).filter(Boolean);
   if (!tiles.length) return null;
