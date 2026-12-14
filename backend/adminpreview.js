@@ -487,6 +487,7 @@
   //   open: the app route (sangatsaathi://<open>). counts: dashboard collections behind it. works: what should work.
   const arr = (j) => (Array.isArray(j) ? j.length : 0);
   const FEATURES = [
+    { flag: 'feat_barakhadi', open: 'learn/barakhadi', note: 'No API: a Barakhadi chart and practice round in Learn Gurmukhi. Text only; no audio is recorded for these syllables (not verified by ear).', works: ['Chart of every consonant with every vowel sign', 'Tap a syllable to see it large with its sound in English letters', 'Practice round on one row, scored by the mastery system', 'Off: the Learn screens are as they were'] },
     { flag: 'feat_hukamnama', open: 'hukamnama', api: { url: `${BANIDB}/hukamnamas/today`, external: 'BaniDB', count: (j) => hukamVerses(j).length },
       works: ["Today's Hukamnama loads from BaniDB, with translation", 'Pull to refresh; the last copy is kept for offline'] },
     { flag: 'feat_nitnem', open: '(tabs)/nitnem', api: { url: `${BANIDB}/banis/2`, external: 'BaniDB', count: (j) => baniVerses(j).length }, extra: { label: 'Banis listed', n: NITNEM.length },
@@ -571,7 +572,6 @@
       works: ['Paath audio lists one folder per bani (Nitnem always, any other bani once it has a recording), even with one reciter', 'Opening a folder shows every reciter version, grouped by reciter'] },
     { flag: 'feat_my_nitnem', open: 'paath', counts: ['bani_audio'], api: { url: '/api/bani_audio', count: arr }, note: 'Needs Paath audio on as well.',
       works: ['Add to my Nitnem on every recording, and Remove', 'My Nitnem lists the chosen banis, with the reciters picked for each'] },
-    { flag: 'feat_barakhadi', open: 'learn/barakhadi', note: 'No API: a Barakhadi chart and practice round in Learn Gurmukhi. Text only; no audio is recorded for these syllables (not verified by ear).', works: ['Chart of every consonant with every vowel sign', 'Tap a syllable to see it large with its sound in English letters', 'Practice round on one row, scored by the mastery system', 'Off: the Learn screens are as they were'] },
     { flag: 'feat_three_scripts', open: '(tabs)/nitnem', note: 'No API: Roman and Devanagari lines and the meanings come from BaniDB, shown in the app.',
       works: ['Nitnem and the reader can show Gurmukhi, Roman and Devanagari lines, each switched on or off', 'Meanings as BaniDB gives them', 'Off: the reader is as it was'] },
     { flag: 'feat_karaoke_library', open: 'library', library: true, note: 'Needs the Library on as well. No API of its own: it uses the word and line timings the app already loads.',
