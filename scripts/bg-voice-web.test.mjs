@@ -49,6 +49,8 @@ async function check(name, { width = 390, flag = 'on', edit = 'off', prefs = nul
     }
     return r.abort();
   });
+  // SCHEME=dark turns on the app's own dark theme (a saved setting, not the browser's).
+  if (process.env.SCHEME === 'dark') await context.addInitScript(() => { try { localStorage.setItem('sangat-saathi:v1', JSON.stringify({ settings: { dark: true } })); } catch {} });
   if (prefs) await context.addInitScript(([k, v]) => { try { localStorage.setItem(k, v); } catch {} }, [KEY, JSON.stringify(prefs)]);
   const page = await context.newPage();
   page.on('pageerror', (e) => errors.push(e.message));
@@ -124,6 +126,14 @@ await check('1280px: side menu with every section; Mixer volumes never reach sil
   for (let i = 0; i < 8; i++) await page.getByRole('button', { name: /^Quieter: Voice volume/ }).click({ trial: false }).catch(() => {});
   await page.getByText('5%').first().waitFor();
   assert.equal(await page.getByRole('button', { name: /^Quieter: Voice volume/ }).isDisabled(), true);
+});
+for (const width of [390, 1280]) await check(width + 'px: everywhere settings with job 117 lists: size and faintness choices save inside the caps', { width, edit: 'on', prefs: ON }, async ({ page }) => {
+  await page.goto(origin + '/affirmations/background');
+  await page.getByRole('button', { name: 'Text size: Large' }).click({ timeout: 20000 });
+  await page.getByRole('button', { name: 'How faint: Clearer' }).click();
+  await page.getByRole('button', { name: /^Where on the screen: / }).last().click();
+  const saved = await page.evaluate((k) => JSON.parse(localStorage.getItem(k)), KEY);
+  assert.deepEqual([saved.size, saved.opacity, saved.place], [28, 0.22, 'low']);
 });
 await browser.close();
 server.close();
