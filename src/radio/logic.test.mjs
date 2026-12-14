@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { radioVolumeMode, withJsApi, youtubeVolumeMessage } from './logic.ts';
+import { cleanRecent, favouriteRows, pushRecent, RECENT_MAX, recentRows, regionGroups, stationKind } from './logic.ts';
 import { creditText, GURDWARA_CHANNELS, IN_APP_TEXT, playsHere, rowAction, SIKHNET_CHANNELS, stationGroups, stationItem, TEXT, visibleGroups } from './logic.ts';
 import { embedFor } from '../links/embed.ts';
 import { PLAY_TEXT, linkItems, linkToItem } from '../listen/logic.ts';
@@ -223,6 +224,41 @@ test('radio volume and dashboard volume are switches, off by default, and the sc
   for (const k of ['feat_radio_volume', 'feat_admin_volume']) { assert.ok(server.includes(`key: '${k}'`)); assert.ok(!/MVP_ON = \[[^\]]*feat_(radio|admin)_volume/.test(server)); }
   assert.ok(admin.includes("stats.config.feat_admin_volume === 'on'") && admin.includes('id="plVolume"'));
   assert.ok(readFileSync(new URL('../../app/radio.tsx', import.meta.url), 'utf8').includes("feat_radio_volume === 'on'"));
+});
+
+// ---------- regions, kinds, favourites, recently played (feat_radio_regions) ----------
+const ROW = (id, name, region, extra = {}) => ({ id, name, kind: 'SikhNet channel', url: `https://play.sikhnet.com/${id}`, opens: 'official page', status: 'shown', stream: `https://radio.example.org/${id}`, ...(region ? { region } : {}), ...extra });
+const RG = stationGroups([ROW('a', 'Kirtan Canada', 'Canada'), ROW('b', 'Gurbani Katha', 'India'), ROW('c', 'Simran', ''), ROW('d', 'Raag Live', 'India'), ROW('e', 'Moon', 'Mars')], A, true);
+test('regionGroups: region order, Worldwide for blank or unknown region, Amritvela kept last', () => {
+  const g = regionGroups(RG, [], 'all');
+  assert.deepEqual(g.map((x) => x.title), ['India', 'Canada', 'Worldwide', 'Amritvela']);
+  assert.deepEqual(g.find((x) => x.title === 'Worldwide').rows.map((r) => r.id).sort(), ['c', 'e']);
+});
+test('regionGroups: favourites first inside a region; kind filter', () => {
+  assert.deepEqual(regionGroups(RG, ['d'], 'all')[0].rows.map((r) => r.id), ['d', 'b']);
+  assert.deepEqual(regionGroups(RG, [], 'katha').map((x) => x.title), ['India']);
+  assert.deepEqual(regionGroups(RG, [], 'simran')[0].rows.map((r) => r.id), ['c']);
+  assert.equal(stationKind({ label: 'Gurbani Katha - Punjabi' }), 'katha');
+  assert.equal(stationKind({ label: 'Classical Raag' }), 'kirtan');
+});
+test('favouriteRows and recentRows ignore stations that are no longer listed', () => {
+  assert.deepEqual(favouriteRows(RG, ['a', 'gone']).map((r) => r.id), ['a']);
+  assert.deepEqual(recentRows(RG, ['d', 'gone', 'a']).map((r) => r.id), ['d', 'a']);
+});
+test('recent list: newest first, no repeats, at most 10, junk dropped', () => {
+  let l = [];
+  for (let i = 0; i < 14; i++) l = pushRecent(l, `s${i}`);
+  assert.equal(l.length, RECENT_MAX); assert.equal(l[0], 's13');
+  assert.deepEqual(pushRecent(['x', 'y'], 'y'), ['y', 'x']);
+  assert.deepEqual(cleanRecent([1, null, '', 'ok', 'ok']), ['ok']);
+  assert.deepEqual(cleanRecent('nope'), []);
+});
+test('server: region is a validated select, the switch is off by default and the screen uses it only when on', () => {
+  const seed = readFileSync(new URL('../../backend/listenseed.js', import.meta.url), 'utf8');
+  assert.ok(seed.includes("key: 'region'") && seed.includes("RADIO_REGIONS = ['India', 'Canada', 'UK', 'USA', 'Australia']"));
+  assert.match(readFileSync(new URL('../content.tsx', import.meta.url), 'utf8'), /feat_radio_regions: 'off'/);
+  assert.ok(readFileSync(new URL('../../backend/server.js', import.meta.url), 'utf8').includes("key: 'feat_radio_regions'"));
+  assert.ok(readFileSync(new URL('../../app/radio.tsx', import.meta.url), 'utf8').includes("feat_radio_regions === 'on'"));
 });
 
 for (const [name, fn] of tests) { await fn(); n++; console.log('ok  :', name); }
