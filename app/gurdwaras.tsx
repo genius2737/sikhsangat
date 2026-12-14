@@ -139,7 +139,7 @@ export default function Gurdwaras() {
 
       {busy ? (
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 12 }} accessibilityLiveRegion="polite">
-          <ActivityIndicator color={t.icon} />
+          <ActivityIndicator color={iconTextColor(true, t.icon)} />
           <P muted>{busy}</P>
         </View>
       ) : null}
