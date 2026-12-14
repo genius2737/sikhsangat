@@ -1,8 +1,8 @@
 import React from 'react';
-import { Text, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
-import { Card, H, P, Screen, type, useTheme, IconChip } from '@/ui';
+import { Button, ListItem, Screen, type IconName } from '@/ui';
+import { EmptySaved } from '@/art';
+import { StateNote, Group } from '@/page/parts';
 import { useApp } from '@/store';
 import { NITNEM } from '@/data/nitnem';
 import { useSakhis } from '@/sakhis/hooks';
@@ -10,7 +10,7 @@ import { useNamesById } from '@/names/hooks';
 import { shortlistIds } from '@/names/logic';
 import { parseReaderKey, savedTitle, targetParams } from '@/sources/logic';
 
-type Saved = { key: string; kind: string; title: string; note?: string; icon: React.ComponentProps<typeof Ionicons>['name']; open?: () => void };
+type Saved = { key: string; kind: string; title: string; note?: string; icon: IconName; open?: () => void };
 
 // "2026-10-22" -> "22 Oct 2026"
 function dayLabel(v: string) {
@@ -30,7 +30,6 @@ const KINDS: { kind: string; label: string }[] = [
 ];
 
 export default function Favorites() {
-  const t = useTheme();
   const { state } = useApp();
   const sakhis = useSakhis();
   const names = useNamesById(shortlistIds(state.favorites));
@@ -74,22 +73,15 @@ export default function Favorites() {
 
   return (
     <Screen>
-      <H>Saved</H>
-      {items.length === 0 ? <P muted>Nothing saved yet. Tap “Save” inside any reader or story.</P> : null}
+      {items.length === 0 ? (
+        <StateNote art={EmptySaved} body="Nothing saved yet. Tap “Save” inside any reader or story.">
+          <Button title="Open Nitnem" tone="ghost" onPress={() => router.push('/nitnem')} />
+        </StateNote>
+      ) : null}
       {groups.map((g) => (
-        <View key={g.kind}>
-          <Text accessibilityRole="header" style={[type.overline, { color: t.sub, marginTop: 12, marginBottom: 8 }]}>{g.label.toUpperCase()}</Text>
-          {g.list.map((x) => (
-            <Card key={x.key} onPress={x.open} accessibilityLabel={`${x.title}, ${g.label}${x.note ? '. ' + x.note : ''}`} style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-              <IconChip icon={x.icon} size={36} />
-              <View style={{ flex: 1 }}>
-                <Text style={[type.heading, { color: t.ink }]}>{x.title}</Text>
-                {x.note ? <Text style={[type.small, { color: t.sub, marginTop: 2 }]}>{x.note}</Text> : null}
-              </View>
-              {x.open ? <Ionicons name="chevron-forward" size={18} color={t.sub} /> : null}
-            </Card>
-          ))}
-        </View>
+        <Group key={g.kind} title={g.label}>
+          {g.list.map((x) => <ListItem key={x.key} icon={x.icon} label={x.title} detail={x.note} onPress={x.open} />)}
+        </Group>
       ))}
     </Screen>
   );

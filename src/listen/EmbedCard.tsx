@@ -3,8 +3,8 @@
 // If the frame fails to load, a plain message replaces it and the failure is counted for the dashboard (report.ts).
 import React, { useState } from 'react';
 import { Platform, Pressable, Text, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
 import { Card, MIN_TOUCH, type, useTheme } from '@/ui';
+import { Icon } from '@/art/Icon';
 import OfficialEmbed from './OfficialEmbed';
 import { PLAY_TEXT, sourceLine } from './logic';
 import { reportFailure } from './report';
@@ -32,10 +32,10 @@ export default function EmbedCard({ station, onClose, volumeOn }: { station: Emb
   return (
     <Card tone="navy" style={{ marginBottom: 20 }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-        <Ionicons name="radio" size={16} color={t.accent} />
-        <Text style={[type.overline, { color: t.onNavySub, flex: 1 }]}>OFFICIAL PLAYER</Text>
+        <Icon name="radio-outline" size={18} color={t.accent} />
+        <Text style={[type.label, { color: t.onNavySub, flex: 1 }]}>Official player</Text>
         <Pressable onPress={onClose} accessibilityRole="button" accessibilityLabel="Close the station's player" hitSlop={8} style={{ minWidth: MIN_TOUCH, minHeight: MIN_TOUCH, alignItems: 'flex-end', justifyContent: 'center' }}>
-          <Ionicons name="close" size={22} color={t.onNavySub} />
+          <Icon name="close" size={22} color={t.onNavySub} />
         </Pressable>
       </View>
       <Text style={[type.title, { color: t.onNavy }]} numberOfLines={2}>{station.title}</Text>

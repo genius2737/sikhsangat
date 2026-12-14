@@ -1,7 +1,10 @@
 import React from 'react';
 import { Text, View } from 'react-native';
 import { router, Stack } from 'expo-router';
-import { Card, ListGroup, ListItem, P, Pill, Screen, SectionTitle, typo, useTheme } from '@/ui';
+import { ArchGrid, ArchTile, column, ListGroup, Pill, Screen, SectionTitle, typo, useTheme } from '@/ui';
+import { StateNote } from '@/page/parts';
+import { EmptySaved } from '@/art';
+import { EmptyListen, OnboardListen } from '@/art/objects';
 import { NITNEM } from '@/data/nitnem';
 import { FOLDER_NAMES, MY_TEXT, baniFolders, baniName, groupByFolder, tr, versionsText, type FolderGroup } from '@/paath/logic';
 import { usePaathItems, usePaathPrefs } from '@/paath/hooks';
@@ -18,50 +21,53 @@ export default function PaathAudio() {
   const { lang, setLang } = usePaathPrefs();
   const { on } = useContent();
   const title = tr('paathAudio', lang);
-  if (!enabled) return <Screen><Stack.Screen options={{ title: 'Paath audio' }} /><Card><P>Paath audio is not switched on.</P></Card></Screen>;
+  if (!enabled) return <Screen style={column}><Stack.Screen options={{ title: 'Paath audio' }} /><StateNote art={EmptySaved} body="Paath audio is not switched on." /></Screen>;
   // feat_bani_folders: one folder per bani (Nitnem always, any other bani once it has a recording), each opening to every reciter version.
   const folders = on('bani_folders');
   const groups: FolderGroup[] = folders ? [] : groupByFolder(items);
   const perBani = folders ? baniFolders(items) : [];
-  const read = (id: number) => {
-    const n = NITNEM.find((b) => b.id === id);
-    router.push({ pathname: '/bani/[id]', params: { id: String(id), title: n ? n.title : baniName(id) } });
-  };
+  const nameOf = (id: number) => NITNEM.find((x) => x.id === id)?.title ?? baniName(id);
+  const read = (id: number) => router.push({ pathname: '/bani/[id]', params: { id: String(id), title: nameOf(id) } });
+  const empty = !groups.length && !perBani.length;
   return (
-    <Screen>
+    <Screen style={column}>
       <Stack.Screen options={{ title }} />
-      <Card>
+      <View style={{ alignItems: 'center', gap: 12 }}>
+        {empty ? null : <OnboardListen style={{ maxWidth: 220 }} />}
         <LangPicker lang={lang} setLang={setLang} />
-        {on('my_nitnem') ? <View style={{ marginTop: 10 }}><Pill label={MY_TEXT.title[lang]} icon="list" onPress={() => router.push('/paath/mynitnem')} /></View> : null}
-        <Text style={[typo('small', tr('linksOnly', lang)), { color: t.sub, marginTop: 10 }]}>{tr('linksOnly', lang)}</Text>
-      </Card>
-      {!groups.length && !perBani.length ? <Card style={{ marginTop: 16 }}><Text style={[typo('body', tr('empty', lang)), { color: t.ink }]}>{tr('empty', lang)}</Text></Card> : null}
-      {perBani.length ? (
-        <ListGroup>
-          {perBani.map((f) => (
-            <ListItem
-              key={f.baniId}
-              icon="folder"
-              label={NITNEM.find((x) => x.id === f.baniId)?.title ?? baniName(f.baniId)}
-              detail={`${FOLDER_NAMES[f.folder][lang]} · ${versionsText(f.count, lang)}`}
-              onPress={() => router.push({ pathname: '/paath/bani', params: { id: String(f.baniId) } })}
-            />
-          ))}
-        </ListGroup>
+        {on('my_nitnem') ? <Pill label={MY_TEXT.title[lang]} icon="list" onPress={() => router.push('/paath/mynitnem')} /> : null}
+        <Text style={[typo('small', tr('linksOnly', lang)), { color: t.sub, textAlign: 'center' }]}>{tr('linksOnly', lang)}</Text>
+      </View>
+      {empty ? (
+        <StateNote art={EmptyListen} body={tr('empty', lang)} />
       ) : null}
+      {[...new Set(perBani.map((f) => f.folder))].map((folder) => (
+        <View key={folder}>
+          <SectionTitle title={FOLDER_NAMES[folder][lang]} mark="paath-audio" />
+          <ArchGrid>
+            {perBani.filter((f) => f.folder === folder).map((f) => (
+              <ArchTile
+                key={f.baniId}
+                gurmukhi={NITNEM.find((x) => x.id === f.baniId)?.gurmukhi}
+                label={nameOf(f.baniId)}
+                detail={versionsText(f.count, lang)}
+                onPress={() => router.push({ pathname: '/paath/bani', params: { id: String(f.baniId) } })}
+              />
+            ))}
+          </ArchGrid>
+        </View>
+      ))}
       {groups.map((g) => (
-        <View key={g.id} style={{ marginTop: 20 }}>
-          <SectionTitle title={FOLDER_NAMES[g.id][lang]} />
+        <View key={g.id}>
+          <SectionTitle title={FOLDER_NAMES[g.id][lang]} mark="paath-audio" />
           {g.banis.map((b) => (
-            <ListGroup key={b.baniId}>
-              <View style={{ paddingHorizontal: 16, paddingVertical: 12 }}>
-                <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
-                  <Text style={[typo('bodyStrong'), { color: t.ink, flex: 1 }]}>{NITNEM.find((x) => x.id === b.baniId)?.title ?? baniName(b.baniId)}</Text>
-                  <Pill label={tr('read', lang)} icon="book-outline" onPress={() => read(b.baniId)} />
-                </View>
-                {b.items.map((x) => <ListenRow key={x.id} item={x} lang={lang} />)}
+            <View key={b.baniId} style={{ marginBottom: 8 }}>
+              <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 8 }}>
+                <Text style={[typo('bodyStrong', nameOf(b.baniId)), { color: t.ink, flex: 1 }]}>{nameOf(b.baniId)}</Text>
+                <Pill label={tr('read', lang)} icon="book-outline" onPress={() => read(b.baniId)} />
               </View>
-            </ListGroup>
+              <ListGroup>{b.items.map((x) => <ListenRow key={x.id} item={x} lang={lang} />)}</ListGroup>
+            </View>
           ))}
         </View>
       ))}

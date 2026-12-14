@@ -1,10 +1,14 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Pressable, Text, View } from 'react-native';
 import { TextBox } from '@/keyboard/Keyboard';
-import { Ionicons } from '@expo/vector-icons';
+import { LangHint } from '@/keyboard/LangSwitcher';
+import { toGurmukhi } from '@/keyboard/logic';
+import { useContent } from '@/content';
+import { Icon } from '@/art/Icon';
 import { searchFirstLettersPage, type SearchHit } from '@/api/banidb';
-import { Button, fonts, type, useIconText, useTheme } from '@/ui';
+import { Button, GURMUKHI_LINE, fonts, type, useIconText, useTheme, radius, MIN_TOUCH } from '@/ui';
 import { MIN_QUERY, cleanQuery } from './ang';
+import { joinClosingMarks } from '@/reader/closing';
 
 const DEBOUNCE_MS = 450;
 
@@ -23,7 +27,8 @@ export function FirstLetterSearch({ onOpen }: { onOpen: (hit: SearchHit) => void
   const [text, setText] = useState('');
   const [status, setStatus] = useState<Status>({ kind: 'idle' });
   const [attempt, setAttempt] = useState(0);
-  const q = cleanQuery(text);
+  const { on } = useContent();
+  const q = cleanQuery(on('keypads') ? toGurmukhi(text) : text);
   // Answers that arrive after the query changed are dropped.
   const current = useRef('');
 
@@ -55,8 +60,8 @@ export function FirstLetterSearch({ onOpen }: { onOpen: (hit: SearchHit) => void
 
   return (
     <View>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, borderWidth: 1, borderColor: t.line, backgroundColor: t.card, borderRadius: 999, paddingLeft: 14, minHeight: 48 }}>
-        <Ionicons name="search" size={18} color={t.icon} />
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, borderWidth: 1, borderColor: t.line, backgroundColor: t.card, borderRadius: radius.field, paddingLeft: 14, minHeight: 48 }}>
+        <Icon name="search" size={18} color={t.icon} />
         <TextBox
           value={text}
           onChangeText={setText}
@@ -69,12 +74,13 @@ export function FirstLetterSearch({ onOpen }: { onOpen: (hit: SearchHit) => void
           style={{ flex: 1, color: t.ink, fontFamily: fonts.gurmukhi, fontSize: 17, minHeight: 46, paddingVertical: 0 }}
         />
         {text ? (
-          <Pressable onPress={() => setText('')} accessibilityRole="button" accessibilityLabel="Clear search" style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}>
-            <Ionicons name="close-circle" size={20} color={t.sub} />
+          <Pressable onPress={() => setText('')} accessibilityRole="button" accessibilityLabel="Clear search" style={{ width: MIN_TOUCH, height: MIN_TOUCH, alignItems: 'center', justifyContent: 'center' }}>
+            <Icon name="close-circle" size={20} color={t.sub} />
           </Pressable>
         ) : null}
       </View>
 
+      <LangHint />
       <View accessibilityLiveRegion="polite" style={{ marginTop: 10 }}>
         {status.kind === 'idle' ? (
           <Text style={[type.small, { color: t.sub }]}>Type the first letter of each word of a line, in Gurmukhi (ਸਨਕਪ) or with a GurbaniAkhar keyboard (snkp).</Text>
@@ -103,13 +109,10 @@ export function FirstLetterSearch({ onOpen }: { onOpen: (hit: SearchHit) => void
             style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 56, paddingVertical: 10, borderTopWidth: i ? 1 : 0, borderTopColor: t.line, opacity: pressed ? 0.7 : 1 })}
           >
             <View style={{ flex: 1 }}>
-              <Text style={{ color: t.ink, fontFamily: fonts.gurmukhi, fontSize: 18, lineHeight: 30 }}>{h.gurmukhi}</Text>
+              <Text style={{ color: t.ink, fontFamily: fonts.gurmukhi, fontSize: 20, lineHeight: GURMUKHI_LINE(20) }}>{joinClosingMarks(h.gurmukhi)}</Text>
               {h.english ? <Text numberOfLines={2} style={[type.small, { color: t.sub }]}>{h.english}</Text> : null}
             </View>
-            <View style={{ alignItems: 'center', minWidth: 56, paddingHorizontal: 8, paddingVertical: 4, borderRadius: 12, backgroundColor: t.sand }}>
-              <Text style={[type.overline, { color: t.sub }]}>ANG</Text>
-              <Text style={[type.bodyStrong, { color: t.ink }]}>{h.ang ?? '–'}</Text>
-            </View>
+            <Text style={[type.label, { color: t.sub }]}>{`Ang ${h.ang ?? '–'}`}</Text>
           </Pressable>
         ))
         : null}

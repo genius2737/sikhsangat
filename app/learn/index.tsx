@@ -1,37 +1,30 @@
 import React, { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { router, Stack } from 'expo-router';
-import { Ionicons } from '@expo/vector-icons';
-import { Button, Card, fonts, GText, H, IconChip, IconName, MIN_TOUCH, P, ProgressBar, radius, Screen, SectionTitle, type, useTheme } from '@/ui';
+import { ArchGrid, ArchTile, Button, fonts, GText, MIN_TOUCH, P, ProgressBar, raised, Screen, type, useTheme } from '@/ui';
+import { LearnPhatti } from '@/art';
 import { useExperience, useLearn, useLearnData, useLook, useToday } from '@/learn/hooks';
 import { AGE_GROUPS, GAMES, LEVELS, mastery, todaySummary, UNLOCK_AT } from '@/learn/logic';
 import { AgePicker, GamesGate, SwitchRow } from '@/learn/screens';
+import { LearnRow, LHeading, StepMark } from '@/learn/components';
 import { MissedCard } from '@/learn/CoachCard';
+import { LearnSearch } from '@/learn/LearnSearch';
 import { LEARN_TITLE } from '@/learn/section';
 import { useContent } from '@/content';
+import { Opener } from '@/listen/page';
+import type { IconName } from '@/art/Icon';
+import type { Experience } from '@/learn/logic';
 
 export default function LearnHome() {
   const { on } = useContent();
   // Only the letters switched on (feat_gurmukhi without feat_games): the section holds just Alphabet and sounds.
-  if (!on('games') && on('gurmukhi')) return <Screen><Stack.Screen options={{ title: LEARN_TITLE }} /><LettersCard s={1} /></Screen>;
+  if (!on('games') && on('gurmukhi')) return <Screen><Stack.Screen options={{ title: LEARN_TITLE }} /><Opener art={LearnPhatti} width={260} /><ArchGrid><LettersRow /></ArchGrid></Screen>;
   return <GamesGate><Home /></GamesGate>;
 }
 
 // The first lesson: the 35 letters, vowel signs and letter practice. Open to everyone, with no level to reach first.
-function LettersCard({ s }: { s: number }) {
-  const t = useTheme();
-  return (
-    <Card tone="sand" onPress={() => router.push('/learn/letters')} accessibilityLabel="Alphabet and sounds. The 35 letters, the vowel signs and letter practice.">
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-        <IconChip icon="text" tone="accent" />
-        <View style={{ flex: 1 }}>
-          <Text style={[type.heading, { color: t.ink, fontSize: 18 * s }]}>Alphabet and sounds</Text>
-          <P style={{ fontSize: 15 * s, lineHeight: 22 * s }}>The 35 letters, the vowel signs and letter practice.</P>
-        </View>
-        <Ionicons name="chevron-forward" size={20} color={t.sub} />
-      </View>
-    </Card>
-  );
+function LettersRow({ x }: { x?: Experience }) {
+  return <ArchTile scale={x?.textScale} icon="text" label="Alphabet and sounds" detail="The 35 letters, the vowel signs and letter practice." onPress={() => router.push('/learn/letters')} />;
 }
 
 function Home() {
@@ -50,11 +43,13 @@ function Home() {
     return (
       <Screen>
         <Stack.Screen options={{ title: LEARN_TITLE }} />
-        <GText size={34} bold>ਗੁਰਮੁਖੀ / ਪੰਜਾਬੀ ਸਿੱਖੋ</GText>
-        <LettersCard s={x.textScale} />
-        <H>Who is learning?</H>
-        <P muted style={{ marginBottom: 14 }}>The levels are the same for everyone; this changes text size, pace, pictures and hints. It is saved on this phone only, with no account, and you can change it any time.</P>
+        <Opener art={LearnPhatti} width={260} />
+        <GText size={30 * x.textScale} style={{ textAlign: 'center' }}>ਗੁਰਮੁਖੀ / ਪੰਜਾਬੀ ਸਿੱਖੋ</GText>
+        <LHeading x={x}>Who is learning?</LHeading>
+        <P muted style={{ marginBottom: 14 }}>The levels are the same for everyone; this changes text size, pace and hints. It is saved on this phone only, with no account, and you can change it any time.</P>
         <AgePicker value={null} onPick={(age) => update({ age })} x={x} />
+        <LHeading x={x}>Or start with the letters</LHeading>
+        <ArchGrid><LettersRow x={x} /></ArchGrid>
       </Screen>
     );
   }
@@ -68,102 +63,80 @@ function Home() {
     <Screen>
       <Stack.Screen options={{ title: LEARN_TITLE }} />
 
-      <Card tone="navy" style={{ padding: 18 }}>
-        <Text style={[type.overline, { color: t.accent }]}>TODAY</Text>
-        <Text style={{ fontFamily: fonts.serifBold, color: t.onNavy, fontSize: 24 * s, lineHeight: 32 * s, marginTop: 4 }}>
-          {sum.streak > 0 ? `${sum.streak} day${sum.streak === 1 ? '' : 's'} of practice in a row` : 'Start your streak today'}
+      <LearnSearch />
+
+      {/* Today: where to carry on, then one quiet line of numbers. */}
+      <View style={{ alignItems: 'center' }}>
+        <LearnPhatti style={{ maxWidth: 220, marginBottom: 12 }} />
+        <Text accessibilityRole="header" style={[type.title, { color: t.ink, textAlign: 'center', fontSize: 25 * s, lineHeight: 34 * s }]}>Level {state.reached}: {LEVELS[state.reached - 1].title}</Text>
+        <Text style={[type.body, { color: t.ink, textAlign: 'center', fontSize: 16 * s, lineHeight: 25 * s, marginTop: 4 }]}>{sum.message}</Text>
+        <Text style={[type.small, { color: look.sub, textAlign: 'center', fontSize: 14 * s, lineHeight: 20 * s, marginTop: 6 }]}>
+          {sum.answered} answered today · {sum.due} due for review
         </Text>
-        {sum.graceUsed ? <Text style={[type.small, { color: t.onNavySub, fontSize: 13 * s }]}>One missed day was forgiven. Two in a row end the streak.</Text> : null}
-        <Text style={[type.body, { color: t.onNavy, fontSize: 15 * s, lineHeight: 22 * s, marginTop: 8 }]}>{sum.message}</Text>
-        <View style={{ flexDirection: 'row', gap: 18, marginTop: 10, flexWrap: 'wrap' }}>
-          <Stat label="answered today" value={sum.answered} s={s} />
-          <Stat label="due for review" value={sum.due} s={s} />
-          <Stat label="level open" value={sum.nextLevel} s={s} />
-        </View>
-        <View style={{ marginTop: 14 }}>
-          <Button title={`Continue: Level ${state.reached}`} tone="accent" icon="arrow-forward" onPress={() => router.push(`/learn/level?n=${state.reached}`)} />
-        </View>
-      </Card>
+        <Text style={[type.small, { color: look.sub, textAlign: 'center', fontSize: 14 * s, lineHeight: 20 * s }]}>
+          {sum.streak > 0 ? `${sum.streak} day${sum.streak === 1 ? '' : 's'} of practice in a row` : 'Start your streak today'}
+          {sum.graceUsed ? '. One missed day was forgiven. Two in a row end the streak.' : ''}
+        </Text>
+        <Button title={`Continue: Level ${state.reached}`} tone="accent" icon="arrow-forward" onPress={() => router.push(`/learn/level?n=${state.reached}`)} style={{ marginTop: 14, alignSelf: 'stretch' }} />
+      </View>
 
-      <LettersCard s={s} />
-
-      <Card tone="sand" onPress={() => router.push('/learn/course')} accessibilityLabel="Step by step from zero. Learn Gurmukhi one small step at a time, up to the Mool Mantar.">
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-          <IconChip icon="school-outline" tone="accent" />
-          <View style={{ flex: 1 }}>
-            <Text style={[type.heading, { color: t.ink, fontSize: 18 * s }]}>Step by step from zero</Text>
-            <P style={{ fontSize: 15 * s, lineHeight: 22 * s }}>Never read Gurmukhi before? Learn it one small step at a time, from the first letter to the Mool Mantar.</P>
-          </View>
-          <Ionicons name="chevron-forward" size={20} color={t.sub} />
-        </View>
-      </Card>
+      <View style={{ marginTop: 20 }}>
+        <ArchGrid>
+          <LettersRow x={x} />
+          <ArchTile scale={s} icon="school-outline" label="Step by step from zero" detail="Never read Gurmukhi before? Learn it one small step at a time, from the first letter to the Mool Mantar." onPress={() => router.push('/learn/course')} />
+        </ArchGrid>
+      </View>
 
       <MissedCard scale={s} />
 
       {fresh ? (
-        <Card tone="sand">
-          <Text style={[type.heading, { color: t.ink, fontSize: 18 * s }]}>New here?</Text>
+        <View>
+          <LHeading x={x}>New here?</LHeading>
           <P style={{ fontSize: 15 * s, lineHeight: 22 * s }}>Take a short check (about 12 questions) to find your level, or simply start at Level 1. Earlier levels always stay open.</P>
           <View style={{ gap: 10, marginTop: 10 }}>
             <Button title="Take the short check" onPress={() => router.push('/learn/placement')} />
             <Button title="Start at Level 1" tone="ghost" onPress={() => router.push('/learn/level?n=1')} />
           </View>
-        </Card>
+        </View>
       ) : null}
 
-      <SectionTitle title="Your levels" />
-      <View accessibilityRole="list">
+      <LHeading x={x}>Your levels</LHeading>
+      <View accessibilityRole="list" style={[raised(t), { overflow: 'hidden', paddingHorizontal: 10 }]}>
+        <View style={{ marginBottom: -look.border }}>
         {LEVELS.map((l) => {
           const m = mastery(state, l.n), open = l.n <= state.reached, done = m >= UNLOCK_AT;
           return (
-            <Pressable
+            <LearnRow
               key={l.n}
+              x={x}
+              left={<StepMark n={l.n} done={open && done} open={open} />}
+              title={l.title}
+              extra={<Text style={{ fontFamily: fonts.gurmukhi, color: look.sub }}>{'  '}{l.gurmukhi}</Text>}
+              detail={open ? undefined : `Opens at 80% in level ${l.n - 1}`}
               disabled={!open}
               onPress={() => router.push(`/learn/level?n=${l.n}`)}
-              accessibilityRole="button"
-              accessibilityState={{ disabled: !open }}
-              accessibilityLabel={`Level ${l.n}, ${l.title}. ${open ? `${Math.round(m * 100)} percent mastered` : `Locked. Reach 80 percent in level ${l.n - 1} to open it.`}`}
-              style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 64 * Math.min(s, 1.2), padding: 12, marginBottom: 8, borderRadius: radius.card, borderWidth: look.border, borderColor: look.line, backgroundColor: open ? t.card : t.bg, opacity: pressed ? 0.85 : 1 })}
+              label={`Level ${l.n}, ${l.title}. ${open ? `${Math.round(m * 100)} percent mastered` : `Locked. Reach 80 percent in level ${l.n - 1} to open it.`}`}
             >
-              <View style={{ width: 40 * Math.min(s, 1.2), height: 40 * Math.min(s, 1.2), borderRadius: 999, alignItems: 'center', justifyContent: 'center', backgroundColor: done ? t.mint : open ? t.accent : t.track }}>
-                {open ? (done ? <Ionicons name="checkmark" size={20} color={t.ink} /> : <Text style={[type.bodyStrong, { color: t.onAccent }]}>{l.n}</Text>) : <Ionicons name="lock-closed" size={18} color={t.sub} />}
-              </View>
-              <View style={{ flex: 1 }}>
-                <Text style={[type.bodyStrong, { color: open ? t.ink : look.sub, fontSize: 15 * s }]}>{l.title} <Text style={{ fontFamily: fonts.gurmukhi, color: look.sub }}>{l.gurmukhi}</Text></Text>
-                {open ? <View style={{ marginTop: 6 }}><ProgressBar value={m} /></View> : <Text style={[type.small, { color: look.sub, fontSize: 13 * s }]}>Opens at 80% in level {l.n - 1}</Text>}
-              </View>
-              {open ? <Ionicons name="chevron-forward" size={18} color={t.sub} /> : null}
-            </Pressable>
+              {open ? <View style={{ marginTop: 6 }}><ProgressBar value={m} /></View> : null}
+            </LearnRow>
           );
         })}
+        </View>
       </View>
 
-      <SectionTitle title="Games" />
-      <P muted style={{ fontSize: 14 * s, lineHeight: 20 * s, marginBottom: 10 }}>Every game changes by itself: harder when you do well, easier when it is tricky.</P>
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 12 }}>
-        {GAMES.map((g) => (
-          <Pressable
-            key={g.id}
-            onPress={() => router.push(`/learn/play?game=${g.id}`)}
-            accessibilityRole="button"
-            accessibilityLabel={`${g.title}. ${g.about}`}
-            style={({ pressed }) => ({ width: '48%', minHeight: 120, borderRadius: radius.card, borderWidth: look.border, borderColor: look.line, backgroundColor: t.card, padding: 14, opacity: pressed ? 0.85 : 1 })}
-          >
-            <IconChip icon={g.icon as IconName} />
-            <Text style={[type.heading, { color: t.ink, marginTop: 8, fontSize: 16 * Math.min(s, 1.25) }]}>{g.title}</Text>
-            <Text style={[type.small, { color: look.sub, fontSize: 13 * Math.min(s, 1.25), lineHeight: 18 * Math.min(s, 1.25) }]}>{g.about}</Text>
-          </Pressable>
-        ))}
-      </View>
+      <LHeading x={x}>Games</LHeading>
+      <P muted style={{ fontSize: 14 * s, lineHeight: 20 * s, marginBottom: 6 }}>Every game changes by itself: harder when you do well, easier when it is tricky.</P>
+      <ArchGrid>
+        {GAMES.map((g) => <ArchTile key={g.id} scale={s} icon={g.icon as IconName} label={g.title} detail={g.about} onPress={() => router.push(`/learn/play?game=${g.id}`)} />)}
+        <ArchTile scale={s} icon="stats-chart-outline" label="My progress in the games" onPress={() => router.push('/learn/progress')} />
+      </ArchGrid>
 
-      <View style={{ marginTop: 12 }}><Button title="My progress in the games" tone="ghost" icon="stats-chart-outline" onPress={() => router.push('/learn/progress')} /></View>
-
-      <SectionTitle title="Settings" />
-      <Card>
+      <LHeading x={x}>Settings</LHeading>
+      <View style={{ borderTopWidth: look.border, borderTopColor: look.line }}>
         <Pressable onPress={() => setChangingAge(!changingAge)} accessibilityRole="button" accessibilityLabel={`Learner: ${ageLabel}. ${changingAge ? 'Close' : 'Change'}`} style={{ flexDirection: 'row', alignItems: 'center', minHeight: 56 }}>
           <View style={{ flex: 1 }}>
             <Text style={[type.bodyStrong, { color: t.ink, fontSize: 15 * s }]}>Learner</Text>
-            <Text style={[type.small, { color: look.sub, fontSize: 13 * s }]}>{ageLabel}</Text>
+            <Text style={[type.small, { color: look.sub, fontSize: 14 * s }]}>{ageLabel}</Text>
           </View>
           <Text style={[type.label, { color: t.ink }]}>{changingAge ? 'Close' : 'Change'}</Text>
         </Pressable>
@@ -187,18 +160,8 @@ function Home() {
             <Text style={[type.body, { color: look.sub, fontSize: 15 * s }]}>Clear my progress</Text>
           </Pressable>
         )}
-      </Card>
-      {unchecked ? <P muted style={{ fontSize: 13 * s, lineHeight: 18 * s }}>Some words and sentences are still waiting to be checked by a Punjabi speaker.</P> : null}
+      </View>
+      {unchecked ? <P muted style={{ fontSize: 14 * s, lineHeight: 20 * s, marginTop: 12 }}>Some words and sentences are still waiting to be checked by a Punjabi speaker.</P> : null}
     </Screen>
-  );
-}
-
-function Stat({ label, value, s }: { label: string; value: number; s: number }) {
-  const t = useTheme();
-  return (
-    <View accessible accessibilityLabel={`${value} ${label}`}>
-      <Text style={{ fontFamily: fonts.serifBold, color: t.accent, fontSize: 22 * s, lineHeight: 28 * s }}>{value}</Text>
-      <Text style={[type.small, { color: t.onNavySub, fontSize: 12 * s }]}>{label}</Text>
-    </View>
   );
 }

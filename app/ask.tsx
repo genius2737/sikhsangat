@@ -2,9 +2,13 @@ import React, { useState } from 'react';
 import { ActivityIndicator, Pressable, Text, View } from 'react-native';
 import { Stack, router, type Href } from 'expo-router';
 import { TextBox } from '@/keyboard/Keyboard';
-import { Button, Card, MIN_TOUCH, P, Pill, Row, Screen, SectionTitle, fonts, type, useTheme } from '@/ui';
+import { LangHint } from '@/keyboard/LangSwitcher';
+import { Button, GURMUKHI_LINE, MIN_TOUCH, P, Pill, radius, Row, Screen, SectionTitle, fonts, type, useTheme } from '@/ui';
+import { EmptyOffline } from '@/art';
+import { StateNote } from '@/page/parts';
 import { API_URL, useContent } from '@/content';
 import { LANGS, LANG_LABEL, MAX_QUESTION, TEXT, citationTarget, detectLanguage, parseAnswer, questionError, splitAnswer, thumbsDownBody, type Answer, type Lang, type Source } from '@/ask/logic';
+import { joinClosingMarks } from '@/reader/closing';
 
 // Ask Sangat Saathi (feat_ask_ai, off by default; the server also hides it while it has no key). A question goes to
 // POST /api/ask, which finds the sources and writes the answer (backend/ask.js). Each [n] in the answer opens its
@@ -34,8 +38,8 @@ export default function Ask() {
   const T = TEXT[lang];
   const title = <Stack.Screen options={{ title: T.title }} />;
 
-  if (!on('ask_ai')) return <Screen>{title}<Card><P>{T.off}</P></Card></Screen>;
-  if (!API_URL) return <Screen>{title}<Card><P>{T.noServer}</P></Card></Screen>;
+  if (!on('ask_ai')) return <Screen>{title}<StateNote art={EmptyOffline} body={T.off} /></Screen>;
+  if (!API_URL) return <Screen>{title}<StateNote art={EmptyOffline} body={T.noServer} /></Screen>;
 
   const send = async () => {
     const q = question.trim();
@@ -81,10 +85,11 @@ export default function Ask() {
         multiline
         maxLength={MAX_QUESTION}
         textAlignVertical="top"
-        style={[type.body, pa(detectLanguage(question)), { color: t.ink, minHeight: 96, marginTop: 14, borderWidth: 1, borderColor: error ? t.ink : t.line, borderRadius: 12, paddingHorizontal: 12, paddingVertical: 10, backgroundColor: t.card }]}
+        style={[type.body, pa(detectLanguage(question)), { color: t.ink, minHeight: 96, marginTop: 14, borderWidth: 1, borderColor: error ? t.danger : t.line, borderRadius: radius.chip, paddingHorizontal: 12, paddingVertical: 10, backgroundColor: t.card }]}
       />
+      <LangHint />
       <Text style={[type.small, { color: t.sub, marginTop: 4, textAlign: 'right' }]}>{`${question.length} / ${MAX_QUESTION}`}</Text>
-      {error ? <Text accessibilityLiveRegion="polite" style={[type.small, { color: t.ink, fontWeight: '700', marginTop: 6 }]}>{error}</Text> : null}
+      {error ? <Text accessibilityLiveRegion="polite" style={[type.small, { color: t.danger, marginTop: 6 }]}>{error}</Text> : null}
       <View style={{ marginTop: 12, flexDirection: 'row', alignItems: 'center', gap: 12 }}>
         <Button title={state === 'asking' ? T.asking : T.ask} icon="help-circle" onPress={send} disabled={state === 'asking'} style={{ flex: 1 }} />
         {state === 'asking' ? <ActivityIndicator color={t.icon} /> : null}
@@ -94,16 +99,14 @@ export default function Ask() {
       {result ? (
         <View accessibilityLiveRegion="polite">
           <SectionTitle title={A.answer} />
-          <Card>
-            <Text style={[type.body, pa(result.language), { color: t.ink }]}>
+          <View style={{ marginBottom: 12 }}>
+            <Text style={[type.reading, pa(result.language), { color: t.ink }]}>
               {splitAnswer(result.answer, result.sources).map((p, i) => ('text' in p ? p.text : (
                 <Text key={i} onPress={() => { const s = result.sources.find((x) => x.n === p.n); if (s) open(s); }} accessibilityRole="link" style={{ color: t.icon, fontWeight: '700' }}>{`[${p.n}]`}</Text>
               )))}
             </Text>
-          </Card>
-          <Card tone="sand" style={{ marginTop: 12 }}>
-            <Text style={[type.small, pa(result.language), { color: t.ink }]}>{result.note || A.wrong}</Text>
-          </Card>
+          </View>
+          <Text style={[type.small, pa(result.language), { color: t.ink, backgroundColor: t.sand, borderRadius: radius.chip, padding: 12 }]}>{result.note || A.wrong}</Text>
 
           {result.sources.length ? <SectionTitle title={A.sources} /> : null}
           {result.sources.map((s) => {
@@ -111,16 +114,16 @@ export default function Ask() {
             return (
               <Pressable key={s.n} onPress={() => open(s)} disabled={!target} accessibilityRole={target ? 'link' : 'text'}
                 accessibilityLabel={`[${s.n}] ${s.label}. ${s.title || s.gurmukhi || ''}. ${s.ref}. ${target ? A.opens : A.notLinked}`}
-                style={({ pressed }) => ({ minHeight: MIN_TOUCH, borderRadius: 16, borderWidth: 1, borderColor: t.line, backgroundColor: t.card, padding: 14, marginBottom: 10, opacity: pressed ? 0.85 : 1 })}>
+                style={({ pressed }) => ({ minHeight: MIN_TOUCH, borderBottomWidth: 1, borderBottomColor: t.line, paddingVertical: 14, opacity: pressed ? 0.7 : 1 })}>
                 <Text style={[type.label, { color: t.sub }]}>{`[${s.n}] ${s.label}${s.cited ? '' : ` · ${A.alsoFound}`}`}</Text>
                 {s.kind === 'gurbani' ? (
                   <>
-                    <Text style={{ fontFamily: fonts.gurmukhi, fontSize: 20, lineHeight: 32, color: t.ink, marginTop: 4 }}>{s.gurmukhi}</Text>
+                    <Text style={{ fontFamily: fonts.gurmukhi, fontSize: 20, lineHeight: GURMUKHI_LINE(20), color: t.ink, marginTop: 4 }}>{joinClosingMarks(s.gurmukhi ?? '')}</Text>
                     {s.translit ? <Text style={[type.small, { color: t.sub }]}>{s.translit}</Text> : null}
                     {s.english ? <Text style={[type.small, { color: t.ink, marginTop: 4 }]}>{s.english}</Text> : null}
                   </>
                 ) : (
-                  <Text style={[type.heading, { color: t.ink, marginTop: 4 }]}>{s.title}{s.gurmukhi ? ` · ${s.gurmukhi}` : ''}</Text>
+                  <Text style={[type.heading, { color: t.ink, marginTop: 4 }]}>{s.title}{s.gurmukhi ? ` · ${joinClosingMarks(s.gurmukhi)}` : ''}</Text>
                 )}
                 <Text style={[type.small, { color: t.sub, marginTop: 4 }]}>{[s.ref, target ? A.opens + ' ›' : A.notLinked].filter(Boolean).join(' · ')}</Text>
               </Pressable>

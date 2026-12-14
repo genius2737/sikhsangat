@@ -4,9 +4,9 @@
 // Plays through the app's one shared player (streamed from SikhLive.com, or the copy saved for offline, which also keeps
 // its word timings, so the bar and the highlighting work without internet).
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { MIN_TOUCH, type, useTheme } from '@/ui';
+import { Pill, type, useTheme, radius } from '@/ui';
 import { useContent } from '@/content';
 import { useListen } from '@/listen/PlayerProvider';
 import { useInlinePlayer } from '@/listen/placement';
@@ -18,6 +18,7 @@ import { useBaniTracks, useWords } from './hooks';
 import { useOffline } from './offline';
 import { artistLine, artistName, artistSpoken, savedBaniTracks, toListenItem, type LibraryTrack } from './logic';
 import { TIER_NOTE, estimateTime, matchVerses, readerFocus, readerLine, readerWord, type Tier } from './wordsync';
+import { ScrollRow } from '@/ScrollRow';
 
 const TICK_MS = 100;
 
@@ -100,35 +101,33 @@ export function ReaderAudioBar({ audio, onPlay }: { audio: ReaderAudio; onPlay: 
   };
 
   return (
-    <View accessibilityLabel="Listen along" style={{ backgroundColor: t.navy, paddingHorizontal: 16, paddingTop: 8, paddingBottom: 6 }}>
+    <View accessibilityLabel="Listen along" style={{ backgroundColor: t.navy, borderTopLeftRadius: radius.sheet, borderTopRightRadius: radius.sheet, paddingHorizontal: 16, paddingTop: 8, paddingBottom: 6 }}>
       {several ? (
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingBottom: 6 }}>
+        <ScrollRow compact navy contentContainerStyle={{ gap: 8, paddingBottom: 6 }}>
           {tracks.map((x) => {
             const sel = x.id === track.id;
             // Two recordings with the same singer and title (C-3/C-4 tester): the album, or a number, tells them apart.
             const twins = tracks.filter((y) => y.artist === x.artist && y.title === x.title);
             const extra = twins.length < 2 ? '' : x.album && x.album !== x.title && new Set(twins.map((y) => y.album)).size === twins.length ? x.album : `recording ${twins.indexOf(x) + 1}`;
             return (
-              <Pressable
+              <Pill
                 key={x.id}
+                label={`${artistName(x.artist)} · ${x.title}`}
+                tail={twins.length < 2 ? '' : ` · ${twins.indexOf(x) + 1}`}
+                active={sel}
                 onPress={() => audio.pick(x.id)}
-                accessibilityRole="button"
-                accessibilityState={{ selected: sel }}
                 accessibilityLabel={`Recording: ${x.title}, ${artistSpoken(x.artist)}${extra ? `, ${extra}` : x.album && x.album !== x.title ? `, ${x.album}` : ''}`}
-                style={({ pressed }) => ({ minHeight: MIN_TOUCH, paddingHorizontal: 14, borderRadius: 999, justifyContent: 'center', borderWidth: 1, borderColor: sel ? t.accent : t.onNavySub, backgroundColor: sel ? t.accent : 'transparent', opacity: pressed ? 0.85 : 1 })}
-              >
-                <Text style={[type.label, { color: sel ? t.onAccent : t.onNavy }]} numberOfLines={1}>{`${artistName(x.artist)} · ${x.title}${extra ? ` · ${extra}` : ''}`}</Text>
-              </Pressable>
+              />
             );
           })}
-        </ScrollView>
+        </ScrollRow>
       ) : null}
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
         <Pressable
           onPress={press}
           accessibilityRole="button"
           accessibilityLabel={failed ? `Try playing ${name} again` : on ? `Pause ${name}` : `Play ${name}`}
-          style={({ pressed }) => ({ width: 48, height: 48, borderRadius: 999, alignItems: 'center', justifyContent: 'center', backgroundColor: t.accent, opacity: pressed ? 0.85 : 1 })}
+          style={({ pressed }) => ({ width: 48, height: 48, borderRadius: radius.round, alignItems: 'center', justifyContent: 'center', backgroundColor: t.accent, opacity: pressed ? 0.85 : 1 })}
         >
           {busy ? <ActivityIndicator color={t.onAccent} /> : <Ionicons name={failed ? 'refresh' : on ? 'pause' : 'play'} size={24} color={t.onAccent} />}
         </Pressable>

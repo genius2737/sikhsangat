@@ -13,14 +13,16 @@ import {
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { fonts, MIN_TOUCH, useTheme } from '@/ui';
+import { fonts, MIN_TOUCH, useTheme, radius } from '@/ui';
 import { useContent } from '@/content';
+import { pressedState } from '@/a11y';
 import { useApp } from '@/store';
 import {
-  KB_TEXT, LANG_LABEL, LANG_NAME, backspace, boxKind, cleanPrefs, isMark, keyFace, keysFor, nextLang, previewOf, scriptOf,
+  KB_TEXT, LANG_LABEL, LANG_NAME, backspace, boxKind, isMark, keyFace, keysFor, nextLang, previewOf, scriptOf,
   startFor, state, typeKey, type BoxKind, type EditState, type Lang, type Page, type Prefs,
 } from './logic';
-import { loadPrefs, savePrefs } from './prefs';
+import { useKeypadPrefs } from './prefs';
+import { LangSwitcher, fontFor } from './LangSwitcher';
 
 // A box the panel types into. Every method reads the box's latest props, so the object itself never changes.
 type Target = {
@@ -33,24 +35,24 @@ type Target = {
 type Host = { activeId: number | null; open: (t: Target) => void; close: (id?: number) => void };
 const HostCtx = createContext<Host | null>(null);
 
-const fontFor = (lang: Lang) => (lang === 'pa' ? fonts.gurmukhi : lang === 'hi' ? fonts.devanagari : fonts.medium);
-
 export function KeyboardArea({ children, style }: { children: React.ReactNode; style?: StyleProp<ViewStyle> }) {
   const { on } = useContent();
   const enabled = on('keyboard');
   const [target, setTarget] = useState<Target | null>(null);
   const [kb, setKb] = useState<{ lang: Lang; page: Page; phonetic: boolean }>({ lang: 'en', page: 'base', phonetic: false });
-  const prefs = useRef<Prefs>(cleanPrefs(null));
-  useEffect(() => { if (enabled) loadPrefs().then((p) => { prefs.current = p; }); }, [enabled]);
+  const three = on('keypads');
+  const [saved, savePrefs] = useKeypadPrefs(three, enabled);
+  const prefs = useRef<Prefs>(saved);
+  prefs.current = saved;
   useEffect(() => { if (!enabled) setTarget(null); }, [enabled]);
   const current = useRef<Target | null>(null);
   current.current = target;
   const open = useCallback((t: Target) => {
     // A new box starts on its own page and language (English for email and passwords, ?123 for numbers).
-    if (current.current?.id !== t.id) setKb(startFor(prefs.current, t.info().kind));
+    if (current.current?.id !== t.id) setKb(startFor(prefs.current, t.info().kind, three ? 'pa' : 'en'));
     current.current = t;
     setTarget(t);
-  }, []);
+  }, [three]);
   const close = useCallback((id?: number) => setTarget((cur) => (id == null || cur?.id === id ? null : cur)), []);
   const closeAll = useCallback(() => close(), [close]);
   const host = useMemo<Host>(() => ({ activeId: enabled && target ? target.id : null, open, close }), [enabled, target, open, close]);
@@ -63,7 +65,8 @@ export function KeyboardArea({ children, style }: { children: React.ReactNode; s
             target={target}
             kb={kb}
             setKb={setKb}
-            remember={(p) => { prefs.current = p; savePrefs(p); }}
+            remember={savePrefs}
+            three={three}
             onClose={closeAll}
           />
         ) : null}
@@ -72,9 +75,9 @@ export function KeyboardArea({ children, style }: { children: React.ReactNode; s
   );
 }
 
-function Panel({ target, kb, setKb, remember, onClose }: {
+function Panel({ target, kb, setKb, remember, onClose, three }: {
   target: Target; kb: { lang: Lang; page: Page; phonetic: boolean }; setKb: (k: { lang: Lang; page: Page; phonetic: boolean }) => void;
-  remember: (p: Prefs) => void; onClose: () => void;
+  remember: (p: Prefs) => void; onClose: () => void; three: boolean;
 }) {
   const t = useTheme();
   const insets = useSafeAreaInsets();
@@ -89,8 +92,8 @@ function Panel({ target, kb, setKb, remember, onClose }: {
   const del = () => apply(backspace(target.get(), kb.lang));
   const enter = () => (info.multiline ? press('\n') : target.submit());
   const nextL = nextLang(kb.lang);
-  const switchLang = () => {
-    const k = { ...kb, lang: nextL, page: 'base' as Page };
+  const switchLang = (lang: Lang) => {
+    const k = { ...kb, lang, page: 'base' as Page };
     setKb(k);
     if (info.kind === 'text') remember({ lang: k.lang, phonetic: k.phonetic });
   };
@@ -141,6 +144,7 @@ function Panel({ target, kb, setKb, remember, onClose }: {
             <Ionicons name="chevron-down" size={24} color={t.icon} />
           </Pressable>
         </View>
+        {three ? <View style={{ marginBottom: 4 }}><LangSwitcher value={kb.lang} onChange={switchLang} /></View> : null}
         {rows.map((r, i) => {
           const last = i === rows.length - 1;
           return (
@@ -163,8 +167,10 @@ function Panel({ target, kb, setKb, remember, onClose }: {
           <KeyButton t={t} baseFont={keyFont} label={kb.page === 'symbols' ? (kb.lang === 'pa' ? 'ਕਖ' : kb.lang === 'hi' ? 'कख' : 'abc') : '?123'} font={kb.page === 'symbols' ? fontFor(kb.lang) : fonts.medium}
             a11y={kb.page === 'symbols' ? KB_TEXT.letters : KB_TEXT.symbols} tone="fn" flex={1.5} testID="kb-symbols"
             onPress={() => setKb({ ...kb, page: kb.page === 'symbols' ? 'base' : 'symbols' })} />
-          <KeyButton t={t} baseFont={keyFont} label={<View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>{icon('globe-outline')}<Text style={{ color: t.ink, fontFamily: fontFor(nextL), fontSize: 15, lineHeight: 24 }}>{LANG_LABEL[nextL]}</Text></View>}
-            a11y={KB_TEXT.lang(LANG_NAME[nextL])} tone="fn" flex={1.6} testID="kb-lang" onPress={switchLang} />
+          {three ? null : (
+            <KeyButton t={t} baseFont={keyFont} label={<View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>{icon('globe-outline')}<Text style={{ color: t.ink, fontFamily: fontFor(nextL), fontSize: 15, lineHeight: 24 }}>{LANG_LABEL[nextL]}</Text></View>}
+              a11y={KB_TEXT.lang(LANG_NAME[nextL])} tone="fn" flex={1.6} testID="kb-lang" onPress={() => switchLang(nextL)} />
+          )}
           {kb.lang !== 'en' ? (
             <KeyButton t={t} baseFont={keyFont} label={kb.lang === 'pa' ? 'a→ਅ' : 'a→अ'} font={fontFor(kb.lang)} a11y={kb.phonetic ? KB_TEXT.phoneticOn : KB_TEXT.phoneticOff} tone="fn" flex={1.5}
               active={kb.phonetic} testID="kb-phonetic" onPress={togglePhonetic} />
@@ -280,14 +286,22 @@ export const TextBox = forwardRef<TextInput, TextBoxProps>(function TextBox({ in
   useEffect(() => () => hostRef.current?.close(id.current), []);
   useEffect(() => { if (!active) setForced(null); }, [active]);
 
-  if (!enabled) return <TextInput ref={setRef} {...props} />;
+  // Three keypads (feat_keypads), whatever keyboard types: Gurmukhi and Devanagari get their own font, and on the web
+  // the box says which language it holds (spelling, screen readers).
+  const three = on('keypads');
+  const script = three || enabled ? scriptOf(value) : '';
+  const langAttr = three && Platform.OS === 'web' && script ? ({ lang: script } as object) : null;
+
+  if (!enabled) {
+    if (!three) return <TextInput ref={setRef} {...props} />;
+    return <TextInput ref={setRef} {...props} {...langAttr} style={script ? [props.style, { fontFamily: script === 'pa' ? fonts.gurmukhi : fonts.devanagari }] : props.style} />;
+  }
 
   const flat = (StyleSheet.flatten(props.style) || {}) as TextStyle & Record<string, unknown>;
   const outer: Record<string, unknown> = {};
   const inner: Record<string, unknown> = { ...flat };
   for (const k of OUTER) if (k in flat) { outer[k] = flat[k]; delete inner[k]; }
   if (flat.flex || flat.flexGrow) inner.flex = 1;
-  const script = scriptOf(value);
   if (script) inner.fontFamily = script === 'pa' ? fonts.gurmukhi : fonts.devanagari;
   inner.paddingRight = Math.max(Number(flat.paddingRight ?? flat.paddingHorizontal ?? flat.padding ?? 0) || 0, MIN_TOUCH);
   const quiet = appMode || active; // the phone's own keyboard stays down
@@ -310,6 +324,7 @@ export const TextBox = forwardRef<TextInput, TextBoxProps>(function TextBox({ in
       <TextInput
         ref={setRef}
         {...props}
+        {...langAttr}
         defaultValue={undefined}
         value={value}
         style={inner as TextStyle}
@@ -340,7 +355,7 @@ export const TextBox = forwardRef<TextInput, TextBoxProps>(function TextBox({ in
         onPress={toggle}
         accessibilityRole="button"
         accessibilityLabel={active ? KB_TEXT.globeClose : KB_TEXT.globe}
-        accessibilityState={{ selected: active }}
+        accessibilityState={{ selected: active }} {...pressedState(active)}
         testID="kb-globe"
         style={[s.globe, props.multiline ? { height: MIN_TOUCH } : { bottom: 0 }]}
       >
@@ -355,6 +370,6 @@ const s = StyleSheet.create({
   inner: { width: '100%', maxWidth: 760, alignSelf: 'center' },
   head: { flexDirection: 'row', alignItems: 'center', paddingLeft: 6, minHeight: MIN_TOUCH },
   row: { flexDirection: 'row', marginBottom: 4, gap: 4 },
-  key: { minHeight: MIN_TOUCH, borderRadius: 8, borderWidth: StyleSheet.hairlineWidth, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 1 },
+  key: { minHeight: MIN_TOUCH, borderRadius: radius.chip, borderWidth: StyleSheet.hairlineWidth, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 1 },
   globe: { position: 'absolute', right: 0, top: 0, width: MIN_TOUCH, minHeight: MIN_TOUCH, alignItems: 'center', justifyContent: 'center' },
 });

@@ -14,7 +14,7 @@ Every `feat_*` switch in the repo, with its default, the file that reads it, and
 
 `feat_hukamnama`, `feat_nitnem`, `feat_simran`, `feat_sakhis`, `feat_sggs`, `feat_gurus`, `feat_gurdwaras`, `feat_names`, `feat_kirtan_library`, `feat_katha`, `feat_videos`, `feat_history`, `feat_amritvela`
 
-## Switch list (46)
+## Switch list (47)
 
 "Read by" gives the main file(s) that check the switch. `backend/server.js` defines every switch and its default.
 
@@ -46,7 +46,10 @@ Every `feat_*` switch in the repo, with its default, the file that reads it, and
 | `feat_voice` | off | `backend/server.js`, `src/content.tsx` | Voice Tutor: lessons read aloud in Hindi. |
 | `feat_radio` | off | `app/(tabs)/listen.tsx`, `src/radio/logic.ts` | Radio stations (official https streams or the station's own site). |
 | `feat_vyakhya` | off | `backend/vyakhya.js`, `app/bani/[id].tsx` | Vyakhya: katha links by bani and Ang. |
+| `feat_points` | off | `backend/points.js`, `backend/pointsapi.js`, `src/points` | Points, streak and opt-in leaderboard, worked out on the server (docs/POINTS-FORMULA.md). App: `/seva` and `/seva/board`, counted from the bani reader and Simran. Dashboard: Seva points. |
 | `feat_feedback` | off | `app/feedback.tsx`, `backend/feedback.js` | Send feedback to the reviewers. |
+| `feat_social_login` | off | `src/accounts/social.ts`, `backend/sociallogin.js`, `backend/accounts.js` | Sign in with Google (and Apple on iPhone) into the same account. Needs the keys (`docs/LOGIN-SETUP.md`) and `feat_accounts`. |
+| `feat_onboarding` | off | `app/onboarding.tsx`, `app/welcome.tsx`, `src/onboarding`, `backend/onboarding.js` | First-launch tour, Welcome screen (guest, username, Google and Apple as Coming soon), permission explainers, Welcome texts in the dashboard. `onboarding_welcome` (once or signedout) says when Welcome returns. |
 | `feat_search` | off | `app/search.tsx`, `src/search/logic.ts` | One search for the whole app. |
 | `feat_sources` | off | `app/granths/index.tsx`, `backend/officiallinks.js` | Granths and Banis: every BaniDB source. |
 | `feat_speeches` | off | `app/speeches.tsx`, `backend/officiallinks.js` | Speeches: official SikhLive.com links. |
@@ -54,9 +57,12 @@ Every `feat_*` switch in the repo, with its default, the file that reads it, and
 | `feat_paath_audio` | off | `backend/paathaudio.js`, `app/paath/index.tsx` | Paath audio: listen on the official player, and follow along. |
 | `feat_daily_hukamnama` | off | `backend/dailyhukamnama.js`, `app/daily-hukamnama.tsx` | Today's Hukamnama: SGPC audio link with credit, text, archive. |
 | `feat_keyboard` | off | `src/keyboard/Keyboard.tsx`, `app/_layout.tsx` | In-app keyboard (English, Hindi, Punjabi) on text boxes. |
+| `feat_keypads` | off | `src/keyboard/LangSwitcher.tsx`, `app/pothi/index.tsx` | Punjabi, English and Hindi switcher on the Pothi and every in-app keyboard. |
 | `feat_admin_search` | off | `backend/adminsearch.js`, `backend/server.js` | Dashboard: one search box for every list. |
+| `feat_admin_parity` | off | `backend/admin.html`, `backend/rowhide.js`, `backend/server.js` | Dashboard: Kirtan library search, grade and sort; table search; Hide / Show for tracks and rows. |
 | `feat_audio_clean` | off | `backend/audiocleanpage.js`, `backend/server.js` | Dashboard: A and B review page for cleaned audio. |
 | `feat_ask_ai` | off | `backend/ask.js`, `app/ask.tsx` | Ask Sangat Saathi (answers with citations; needs `ASK_AI_KEY`). |
+| `feat_preview_stamp` | off | `backend/server.js`, `src/PreviewStamp.tsx`, `backend/admin.html` | Preview only: "Built ..., commit ..." at the foot of the app and dashboard (needs `PREVIEW_BUILD_INFO` on the server). |
 | `feat_news` | off | `backend/news.js`, `app/news.tsx` | News headlines from Punjabi and Sikh papers. |
 | `feat_news_alerts` | off | `backend/newspush.js`, `backend/news.js` | News alerts, at most 2 a day (needs `ASK_AI_KEY` and a push key). |
 | `feat_sakhis_more` | review | `backend/review.js`, `app/sakhis.tsx` | Punjabi and Hindi sakhis, and the new sakhis. |

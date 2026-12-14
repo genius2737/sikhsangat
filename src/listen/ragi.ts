@@ -10,6 +10,7 @@
 //                  with Shuffle on, nothing. Going back from the list (not the history) leaves only that ragi in the
 //                  history (prevFromList), so pressing it again keeps walking back through the list: c, b, a.
 // Starting a ragi plays that ragi's recordings in this heading as the queue: from the first, or (Shuffle) a random one.
+// Chosen from a ragi's own page, the page follows (ragiAddress) and the queue is exactly what it then lists.
 // A dead link is skipped by the player's own bounded rule (at most MAX_SKIPS in a row, src/listen/queue.ts).
 //
 // Spelling variants: the backend groups tracks by the exact (tidied) artist name. Names are merged here only when
@@ -95,6 +96,44 @@ export function backToRagi(h: string[], id: string): string[] {
 export function startIndex(n: number, shuffle: boolean, rand: () => number = Math.random): number {
   if (n <= 0) return -1;
   return shuffle ? Math.floor(Math.min(0.999999, Math.max(0, rand())) * n) : 0;
+}
+
+// The chosen ragi's recordings, to queue. Away from a ragi's page: every id merged into the ragi, and with Shuffle a
+// random page of each. From a ragi's page (list): what the new page will list, so the two never differ: one artist id,
+// from its first track, the album of the same name when the ragi has one (album, in the answer), else all of theirs.
+export type RagiPageOf<T> = (artist: string, album: string | null, offset: number) => Promise<{ tracks: T[]; total: number }>;
+export async function ragiRecordings<T>(r: Ragi, load: RagiPageOf<T>, opts: { list?: { album: string | null }; shuffle?: boolean; rand?: () => number } = {}): Promise<{ tracks: T[]; artistId: string; album: string | null }> {
+  const ids = r.ids ?? [r.id];
+  if (opts.list) {
+    const want = opts.list.album;
+    for (const album of want == null ? [null] : [want, null]) {
+      for (const id of ids) {
+        const page = await load(id, album, 0);
+        if (page.tracks.length) return { tracks: page.tracks, artistId: id, album };
+      }
+    }
+    return { tracks: [], artistId: r.id, album: null };
+  }
+  const tracks: T[] = [];
+  for (const id of ids) {
+    let page = await load(id, null, 0);
+    // Shuffle over a ragi with more than one page: a random page, so any of their recordings can start.
+    if (opts.shuffle && page.total > page.tracks.length) {
+      const size = page.tracks.length;
+      const at = Math.floor((opts.rand ?? Math.random)() * Math.ceil(page.total / size)) * size;
+      if (at > 0) page = await load(id, null, at);
+    }
+    tracks.push(...page.tracks);
+  }
+  return { tracks, artistId: r.id, album: null };
+}
+
+// The address of the page that shows the new ragi: their tracks (an album, or all of them) or their albums.
+export type RagiShown = { artistId: string; name: string; heading: string; album: string | null };
+export function ragiAddress(screen: 'album' | 'artist', g: RagiShown) {
+  const params = { artist: g.artistId, name: g.name, heading: g.heading };
+  if (screen === 'artist') return { pathname: '/library/artist' as const, params };
+  return { pathname: '/library/album' as const, params: g.album == null ? { ...params, all: '1' } : { ...params, album: g.album } };
 }
 
 // The word on the buttons: ragi for kirtan, reader for paath, artist otherwise.

@@ -1,7 +1,9 @@
 import React from 'react';
 import { Pressable, Text, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
-import { Card, MIN_TOUCH, P, radius, Screen, type } from '@/ui';
+import { MIN_TOUCH, raised, Screen, SwitchKnob, type } from '@/ui';
+import { Icon } from '@/art/Icon';
+import { LearnPhatti } from '@/art';
+import { StateNote } from '@/page/parts';
 import { useContent } from '@/content';
 import { AGE_GROUPS, AgeGroup, Experience } from './logic';
 import { useLook } from './hooks';
@@ -12,7 +14,7 @@ export function GamesGate({ children }: { children: React.ReactNode }) {
   if (on('games')) return <>{children}</>;
   return (
     <Screen>
-      <Card><P>Learn Gurmukhi / Punjabi is not switched on yet.</P></Card>
+      <StateNote art={LearnPhatti} body="Learn Gurmukhi / Punjabi is not switched on yet." />
     </Screen>
   );
 }
@@ -22,7 +24,8 @@ export function AgePicker({ value, onPick, x }: { value: AgeGroup | null; onPick
   const look = useLook(x);
   const { t } = look;
   return (
-    <View accessibilityRole="radiogroup" style={{ gap: 10 }}>
+    <View accessibilityRole="radiogroup" style={[raised(t), { overflow: 'hidden' }]}>
+      <View style={{ marginBottom: -look.border }}>
       {AGE_GROUPS.map((g) => {
         const on = value === g.id;
         return (
@@ -30,21 +33,22 @@ export function AgePicker({ value, onPick, x }: { value: AgeGroup | null; onPick
             key={g.id}
             onPress={() => onPick(g.id)}
             accessibilityRole="radio"
-            accessibilityState={{ checked: on }}
+            accessibilityState={{ checked: on }} aria-checked={on}
             accessibilityLabel={`${g.label}, ${g.range}. ${g.blurb}`}
             style={({ pressed }) => ({
-              flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: MIN_TOUCH + 20, padding: 14, borderRadius: radius.card,
-              borderWidth: on ? 2 : look.border, borderColor: on ? t.ink : look.line, backgroundColor: on ? t.sand : t.card, opacity: pressed ? 0.85 : 1,
+              flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: MIN_TOUCH + 20, paddingVertical: 12, paddingHorizontal: 8,
+              borderBottomWidth: look.border, borderBottomColor: look.line, backgroundColor: on || pressed ? t.sand : 'transparent',
             })}
           >
-            <Ionicons name={on ? 'radio-button-on' : 'radio-button-off'} size={22} color={on ? t.ink : t.sub} />
+            <Icon name={on ? 'radio-button-on' : 'radio-button-off'} size={22} color={on ? t.ink : t.sub} />
             <View style={{ flex: 1 }}>
               <Text style={[type.bodyStrong, { color: t.ink, fontSize: g.id === 'seniors' ? 18 : 16 }]}>{g.label} <Text style={[type.body, { color: look.sub }]}>{g.range}</Text></Text>
-              <Text style={[type.small, { color: look.sub, fontSize: g.id === 'seniors' ? 16 : 13, lineHeight: g.id === 'seniors' ? 22 : 18 }]}>{g.blurb}</Text>
+              <Text style={[type.small, { color: look.sub, fontSize: g.id === 'seniors' ? 16 : 14, lineHeight: g.id === 'seniors' ? 22 : 20 }]}>{g.blurb}</Text>
             </View>
           </Pressable>
         );
       })}
+      </View>
     </View>
   );
 }
@@ -57,17 +61,15 @@ export function SwitchRow({ label, detail, value, onChange, x }: { label: string
     <Pressable
       onPress={() => onChange(!value)}
       accessibilityRole="switch"
-      accessibilityState={{ checked: value }}
+      accessibilityState={{ checked: value }} aria-checked={value}
       accessibilityLabel={label}
       style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 56, paddingVertical: 8, opacity: pressed ? 0.85 : 1 })}
     >
       <View style={{ flex: 1 }}>
         <Text style={[type.bodyStrong, { color: t.ink, fontSize: 15 * x.textScale }]}>{label}</Text>
-        {detail ? <Text style={[type.small, { color: look.sub, fontSize: 13 * x.textScale, lineHeight: 18 * x.textScale }]}>{detail}</Text> : null}
+        {detail ? <Text style={[type.small, { color: look.sub, fontSize: 14 * x.textScale, lineHeight: 20 * x.textScale }]}>{detail}</Text> : null}
       </View>
-      <View style={{ width: 52, height: 30, borderRadius: 15, padding: 3, backgroundColor: value ? t.primary : t.track, alignItems: value ? 'flex-end' : 'flex-start', borderWidth: x.highContrast ? 2 : 0, borderColor: t.ink }}>
-        <View style={{ width: 24, height: 24, borderRadius: 12, backgroundColor: value ? t.onPrimary : t.card }} />
-      </View>
+      <SwitchKnob value={value} />
     </Pressable>
   );
 }

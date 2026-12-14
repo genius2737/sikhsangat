@@ -1,20 +1,23 @@
 import React from 'react';
-import { Text, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { router } from 'expo-router';
-import { Button, Card, fonts, IconChip, P, ProgressBar, Row, Screen, SectionTitle, Tile, type, useTheme } from '@/ui';
+import { ArchGrid, ArchTile, Button, column, fonts, ProgressBar, Screen, SectionTitle, type, useTheme, radius } from '@/ui';
+import { Icon } from '@/art/Icon';
 import { API_URL, useContent } from '@/content';
+import { HomeMorning } from '@/art/headers';
 import { LEARN_TITLE, learnOn } from '@/learn/section';
 import { useApp, todayKey } from '@/store';
 import { NITNEM } from '@/data/nitnem';
 import { useReaderState } from '@/readerState';
 import { fraction } from '@/reader/position';
 import { useSggsState } from '@/sggsState';
+import { HomeRow } from '@/home/HomeRow';
 import NextUp from '@/home/NextUp';
 import StoryOfTheDay from '@/home/StoryOfTheDay';
 import ContinueListening from '@/listen/ContinueListening';
 import { FeedbackLink } from '@/feedback/FeedbackLink';
 import { SearchButton } from '@/search/SearchButton';
+import { SevaLink } from '@/points/SevaLink';
 
 const greeting = (h: number) => (h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening');
 
@@ -30,8 +33,10 @@ function readAgo(at: number) {
   return 'Read ' + new Date(at).toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
 }
 
+// Home is a morning page: the picture and the day, today's Hukamnama, where you left off, then everything else.
 export default function Home() {
   const t = useTheme();
+  const { width } = useWindowDimensions();
   const { content, on } = useContent();
   const { state } = useApp();
   const { state: rs } = useReaderState();
@@ -55,120 +60,114 @@ export default function Home() {
   const showContinue = on('nitnem') && !!bani;
   const pct = fraction(rs.pos['bani:' + bani.id]);
 
-  // Continue from Ang: only once an Ang has been read. Shown above the Simran / Continue reading row
-  // when it was read more recently than the bani.
+  // Continue from Ang: only once an Ang has been read. Shown above Continue reading when it was read more
+  // recently than the bani.
   const showAng = on('sggs') && sggsReady && ss.lastAng != null;
   const angFirst = showAng && ss.lastAt > (lastBani?.at ?? 0);
-  const angCard = showAng ? (
-    <Card
+  const angRow = showAng ? (
+    <HomeRow
+      icon="library"
       onPress={() => router.push({ pathname: '/sggs', params: { ang: String(ss.lastAng) } })}
       accessibilityLabel={`Continue from Ang ${ss.lastAng}${ss.lastAt ? ', ' + readAgo(ss.lastAt) : ''}`}
-      style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}
     >
-      <IconChip icon="library" size={36} />
-      <View style={{ flex: 1 }}>
-        <Text style={[type.label, { color: t.sub }]}>Guru Granth Sahib</Text>
-        <Text style={[type.heading, { color: t.ink, marginTop: 2 }]}>Continue from Ang {ss.lastAng}</Text>
-        {ss.lastAt ? <Text style={[type.small, { color: t.sub, marginTop: 2 }]}>{readAgo(ss.lastAt)}</Text> : null}
-      </View>
-      <Ionicons name="chevron-forward" size={18} color={t.sub} />
-    </Card>
+      <Text style={[type.small, { color: t.sub }]}>Guru Granth Sahib</Text>
+      <Text style={[type.heading, { color: t.ink }]}>Continue from Ang {ss.lastAng}</Text>
+      {ss.lastAt ? <Text style={[type.small, { color: t.sub }]}>{readAgo(ss.lastAt)}</Text> : null}
+    </HomeRow>
   ) : null;
 
   return (
-    <Screen top>
-      <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-        <Text style={[type.title, { fontFamily: fonts.serifItalic, color: t.sub, flex: 1 }]}>{greeting(today.getHours())}</Text>
+    <Screen top style={column}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+        <View style={{ flex: 1 }}>
+          <Text accessibilityRole="header" style={[type.heading, { color: t.ink }]}>{c.appName}</Text>
+          <Text style={[type.small, { color: t.sub }]}>{c.tagline}</Text>
+        </View>
         {/* Search (feat_search): renders nothing while it is off. */}
         <SearchButton />
       </View>
-      <Text accessibilityRole="header" style={[type.display, { color: t.ink, marginTop: 2 }]}>{c.appName}</Text>
-      <P muted style={{ marginBottom: 18 }}>{c.tagline}</P>
+      <HomeMorning style={{ marginTop: 16, maxWidth: 440, alignSelf: 'center' }} />
+      <Text style={[type.display, styles.centred, { fontFamily: fonts.serifItalic, color: t.ink, marginTop: 8 }]}>{greeting(today.getHours())}</Text>
+      <Text style={[type.body, styles.centred, { color: t.sub }]}>
+        {today.toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' })}
+      </Text>
 
       {c.maintenance ? (
-        <Card tone="sand" style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-          <Ionicons name="construct-outline" size={20} color={t.icon} />
-          <P style={{ flex: 1, fontFamily: fonts.bold }}>{c.maintenance}</P>
-        </Card>
+        <View style={[styles.note, { backgroundColor: t.sand }]}>
+          <Icon name="construct-outline" size={22} color={t.icon} />
+          <Text style={[type.bodyStrong, { color: t.ink, flex: 1 }]}>{c.maintenance}</Text>
+        </View>
       ) : null}
       {notes.map((a) => (
-        <Card key={a.id} tone="mint" style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 12, paddingVertical: 12 }}>
-          <Ionicons name="megaphone-outline" size={20} color={t.icon} style={{ marginTop: 2 }} />
+        <View key={a.id} style={[styles.note, { backgroundColor: t.mint }]}>
+          <Icon name="megaphone-outline" size={22} color={t.icon} />
           <View style={{ flex: 1 }}>
             <Text style={[type.bodyStrong, { color: t.ink }]}>{a.title}</Text>
-            {a.body ? <P muted>{a.body}</P> : null}
+            {a.body ? <Text style={[type.body, { color: t.sub }]}>{a.body}</Text> : null}
           </View>
-        </Card>
+        </View>
       ))}
 
       {on('hukamnama') ? (
-        <Card tone="navy" style={{ padding: 20 }}>
-          <Text style={[type.overline, { color: t.accent }]}>TODAY'S HUKAMNAMA</Text>
-          <Text style={[type.title, { color: t.onNavy, marginTop: 8 }]}>Begin the day with the daily message</Text>
-          <P muted style={{ marginTop: 6, marginBottom: 16 }}>
-            {today.toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' })}
-          </P>
-          <Button title="Read now" tone="accent" icon="arrow-forward" style={{ alignSelf: 'flex-start' }} onPress={() => router.push(on('daily_hukamnama') && API_URL ? '/daily-hukamnama' : '/hukamnama')} />
-        </Card>
-      ) : null}
-
-      {/* News (owner request v4, part 3a): easy to find from Home, on phones and on the desktop web alike. */}
-      {on('news') && API_URL ? (
-        <Card onPress={() => router.push('/news')} accessibilityLabel="News: Sikh and Punjabi headlines, and the Photo Gallery">
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 44 }}>
-            <IconChip icon="newspaper" tone="sand" />
-            <View style={{ flex: 1 }}>
-              <Text style={[type.label, { color: t.ink, fontSize: 16 }]}>News</Text>
-              <Text style={[type.small, { color: t.sub }]}>Sikh and Punjabi headlines, and the Photo Gallery</Text>
-            </View>
-            <Ionicons name="chevron-forward" size={18} color={t.sub} />
-          </View>
-        </Card>
-      ) : null}
-
-      <NextUp />
-
-      {angFirst ? angCard : null}
-      {showSimran || showContinue ? (
-        <View style={{ flexDirection: 'row', gap: 12 }}>
-          {showSimran ? (
-            <Card style={{ flex: 1 }} onPress={() => router.push('/simran')} accessibilityLabel={`Simran today, ${done} of ${goal}`}>
-              <IconChip icon="radio-button-on" tone="mint" size={36} />
-              <Text style={[type.label, { color: t.sub, marginTop: 10 }]}>Simran today</Text>
-              <Text style={[type.heading, { color: t.ink, marginVertical: 4 }]}>{done} <Text style={[type.small, { color: t.sub }]}>of {goal}</Text></Text>
-              <ProgressBar value={done / goal} />
-            </Card>
-          ) : null}
-          {showContinue ? (
-            <Card style={{ flex: 1 }} onPress={openBani} accessibilityLabel={`${lastBani || oldBani ? 'Continue' : 'Start'} reading ${bani.title}${lastBani ? ', ' + readAgo(lastBani.at) : ''}${pct > 0 && pct < 1 ? `, ${Math.round(pct * 100)}% read` : ''}`}>
-              <IconChip icon="bookmark" size={36} />
-              <Text style={[type.label, { color: t.sub, marginTop: 10 }]}>{lastBani || oldBani ? 'Continue reading' : 'Start reading'}</Text>
-              <Text numberOfLines={2} style={[type.heading, { color: t.ink, marginTop: 4 }]}>{bani.title}</Text>
-              {lastBani ? <Text style={[type.small, { color: t.sub, marginTop: 2 }]}>{readAgo(lastBani.at)}</Text> : null}
-              {pct > 0 && pct < 1 ? <View style={{ marginTop: 8 }}><ProgressBar value={pct} /></View> : null}
-            </Card>
-          ) : null}
+        <View style={{ alignItems: 'center', marginTop: 36 }}>
+          <Text accessibilityRole="header" style={[type.title, styles.centred, { color: t.ink }]}>Today's Hukamnama</Text>
+          <Text style={[type.reading, styles.centred, { color: t.sub, marginTop: 4, marginBottom: 16 }]}>Begin the day with the daily message</Text>
+          <Button title="Read now" tone="accent" icon="arrow-forward" style={{ minWidth: Math.min(200, width - 40) }} onPress={() => router.push(on('daily_hukamnama') && API_URL ? '/daily-hukamnama' : '/hukamnama')} />
         </View>
       ) : null}
-      {!angFirst ? angCard : null}
-      <ContinueListening />
+
+      <View style={{ marginTop: 36 }}>
+        {angFirst ? angRow : null}
+        {showContinue ? (
+          <HomeRow icon="bookmark" onPress={openBani} accessibilityLabel={`${lastBani || oldBani ? 'Continue' : 'Start'} reading ${bani.title}${lastBani ? ', ' + readAgo(lastBani.at) : ''}${pct > 0 && pct < 1 ? `, ${Math.round(pct * 100)}% read` : ''}`}>
+            <Text style={[type.small, { color: t.sub }]}>{lastBani || oldBani ? 'Continue reading' : 'Start reading'}</Text>
+            <Text style={[type.heading, { color: t.ink }]}>{bani.title}</Text>
+            {lastBani ? <Text style={[type.small, { color: t.sub }]}>{readAgo(lastBani.at)}</Text> : null}
+            {pct > 0 && pct < 1 ? <View style={{ marginTop: 8 }}><ProgressBar value={pct} /></View> : null}
+          </HomeRow>
+        ) : null}
+        {!angFirst ? angRow : null}
+        {showSimran ? (
+          <HomeRow icon="mala" onPress={() => router.push('/simran')} accessibilityLabel={`Simran today, ${done} of ${goal}`}>
+            <Text style={[type.small, { color: t.sub }]}>Simran today</Text>
+            <Text style={[type.heading, { color: t.ink, marginBottom: 6 }]}>{done} of {goal}</Text>
+            <ProgressBar value={done / goal} />
+          </HomeRow>
+        ) : null}
+        <SevaLink />
+        <ContinueListening />
+        <NextUp />
+        {/* News (owner request v4, part 3a): easy to find from Home, on phones and on the desktop web alike. */}
+        {on('news') && API_URL ? (
+          <HomeRow icon="newspaper" onPress={() => router.push('/news')} accessibilityLabel="News: Sikh and Punjabi headlines, and the Photo Gallery">
+            <Text style={[type.heading, { color: t.ink }]}>News</Text>
+            <Text style={[type.small, { color: t.sub }]}>Sikh and Punjabi headlines, and the Photo Gallery</Text>
+          </HomeRow>
+        ) : null}
+      </View>
 
       <StoryOfTheDay />
+
       <SectionTitle title="Explore" />
-      <Row>
-        {on('news') && API_URL ? <Tile icon="newspaper" label="News" href="/news" /> : null}
-        {on('sggs') ? <Tile icon="library" label="Guru Granth Sahib" href="/sggs" /> : null}
-        {on('sakhis') ? <Tile icon="chatbubbles" label="Sakhis" href="/sakhis" /> : null}
-        {on('gurus') ? <Tile icon="people" label="The Gurus" href="/gurus" /> : null}
-        {on('history') ? <Tile icon="library-outline" label="Sikh History" href="/history" /> : null}
-        {on('calendar') ? <Tile icon="calendar" label="Calendar" href="/calendar" /> : null}
-        {on('gurdwaras') ? <Tile icon="location" label="Gurdwaras" href="/gurdwaras" /> : null}
-        {learnOn(on) ? <Tile icon="text" label={LEARN_TITLE} href="/learn" /> : null}
-        {on('names') ? <Tile icon="happy" label="Baby names" href="/names" /> : null}
-        {on('harmonium') ? <Tile icon="musical-notes" label="Learn Harmonium" href="/harmonium" /> : null}
-        {on('familytree') ? <Tile icon="git-network" label="Family tree" href="/familytree" /> : null}
-      </Row>
+      <ArchGrid>
+        {on('news') && API_URL ? <ArchTile icon="newspaper" label="News" href="/news" /> : null}
+        {on('sggs') ? <ArchTile icon="library" label="Guru Granth Sahib" href="/sggs" /> : null}
+        {on('sakhis') ? <ArchTile icon="chatbubbles" label="Sakhis" href="/sakhis" /> : null}
+        {on('gurus') ? <ArchTile icon="people" label="The Gurus" href="/gurus" /> : null}
+        {on('history') ? <ArchTile icon="time-outline" label="Sikh History" href="/history" /> : null}
+        {on('calendar') ? <ArchTile icon="calendar" label="Calendar" href="/calendar" /> : null}
+        {on('gurdwaras') ? <ArchTile icon="location" label="Gurdwaras" href="/gurdwaras" /> : null}
+        {learnOn(on) ? <ArchTile icon="text" label={LEARN_TITLE} href="/learn" /> : null}
+        {on('names') ? <ArchTile icon="happy" label="Baby names" href="/names" /> : null}
+        {on('harmonium') ? <ArchTile icon="vaja" label="Learn Harmonium" href="/harmonium" /> : null}
+        {on('familytree') ? <ArchTile icon="git-network" label="Family tree" href="/familytree" /> : null}
+      </ArchGrid>
       <FeedbackLink screen="home" />
     </Screen>
   );
 }
+
+const styles = StyleSheet.create({
+  centred: { textAlign: 'center' },
+  note: { flexDirection: 'row', alignItems: 'flex-start', gap: 12, padding: 16, borderRadius: radius.card, marginTop: 16 },
+});

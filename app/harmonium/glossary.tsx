@@ -1,8 +1,9 @@
 import React from 'react';
 import { Text, View } from 'react-native';
 import { Stack } from 'expo-router';
-import { Card, fonts, P, Screen, SectionTitle, type, useTheme } from '@/ui';
+import { fonts, GURMUKHI_LINE, P, Screen, type, useTheme } from '@/ui';
 import { useLook } from '@/learn/hooks';
+import { LHeading } from '@/learn/components';
 import { HarmoniumGate } from '@/harmonium/components';
 import { GLOSSARY, PA_REVIEW, SWARA_PA } from '@/harmonium/course';
 import { useFeel } from '@/harmonium/hooks';
@@ -18,31 +19,31 @@ function Glossary() {
   const { x } = useFeel();
   const look = useLook(x);
   return (
-    <Screen>
+    <Screen wide>
       <Stack.Screen options={{ title: 'Words in plain English' }} />
       <P style={{ fontSize: big(x, 18), lineHeight: big(x, 26) }}>Every music word used in Start here, in the order you meet it.</P>
-      <Card>
+      <View>
         {GLOSSARY.map((g, i) => (
-          <View key={g.id} accessible style={{ paddingVertical: 12, borderTopWidth: i ? 1 : 0, borderColor: look.line }}>
+          <View key={g.id} accessible style={{ paddingVertical: 12, borderTopWidth: 1, borderColor: look.line }}>
             <Text style={[type.bodyStrong, { color: t.ink, fontSize: big(x, 19) }]}>
               {g.term}{g.pa ? <Text style={{ fontFamily: fonts.gurmukhi }}>{`  ${g.pa}`}</Text> : null}
             </Text>
             <Text style={[type.body, { color: t.ink, fontSize: big(x, 17), lineHeight: big(x, 25) }]}>{g.plain}</Text>
           </View>
         ))}
-      </Card>
-      <SectionTitle title="The seven notes" />
-      <Card>
+      </View>
+      <LHeading x={x}>The seven notes</LHeading>
+      <View>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 14 }}>
           {Object.entries(SWARA_PA).map(([en, pa]) => (
             <View key={en} accessible accessibilityLabel={en} style={{ alignItems: 'center', minWidth: 52 }}>
               <Text style={[type.bodyStrong, { color: t.ink, fontSize: big(x, 20) }]}>{en}</Text>
-              <Text style={{ fontFamily: fonts.gurmukhi, color: t.ink, fontSize: big(x, 22), lineHeight: big(x, 34) }}>{pa}</Text>
+              <Text style={{ fontFamily: fonts.gurmukhi, color: t.ink, fontSize: big(x, 22), lineHeight: GURMUKHI_LINE(big(x, 22)) }}>{pa}</Text>
               <Text style={[type.small, { color: look.sub, fontSize: big(x, 13) }]}>{en[0]}</Text>
             </View>
           ))}
         </View>
-      </Card>
+      </View>
       <P muted style={{ fontSize: big(x, 14) }}>{`Punjabi words: ${PA_REVIEW} by a Punjabi speaker.`}</P>
     </Screen>
   );

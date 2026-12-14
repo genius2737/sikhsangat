@@ -1,0 +1,55 @@
+// Every Ionicons name written in app/ or src/ has a drawing of our own, so a screen can swap <Ionicons> for <Icon>.
+import assert from 'node:assert/strict';
+import { readFileSync, readdirSync, statSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { GLYPHS, glyphFor, hasGlyph } from './glyphs.ts';
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '../..');
+// The backend CI job installs no app packages; the name check then waits for a run with node_modules.
+const require = createRequire(import.meta.url);
+let ionicons = null;
+try { ionicons = require('@expo/vector-icons/build/vendor/react-native-vector-icons/glyphmaps/Ionicons.json'); } catch {}
+// The strings written in the code, as TypeScript reads them: a quoted word in a comment is not an icon name.
+const strings = (file, code) => {
+  const ts = require('typescript');
+  const found = [];
+  const visit = (n) => { if (ts.isStringLiteralLike(n)) found.push(n.text); ts.forEachChild(n, visit); };
+  visit(ts.createSourceFile(file, code, ts.ScriptTarget.Latest, false));
+  return found;
+};
+const used = new Set();
+const walk = (d) => {
+  for (const e of readdirSync(d)) {
+    const p = join(d, e);
+    if (statSync(p).isDirectory()) { if (e !== 'art') walk(p); continue; }
+    if (!/\.tsx?$/.test(e)) continue;
+    for (const s of strings(p, readFileSync(p, 'utf8'))) if (Object.hasOwn(ionicons, s)) used.add(s);
+  }
+};
+if (ionicons) {
+  assert.deepEqual(strings('a.tsx', '// a "move" in a comment\n/* "add" */ const a = <Icon name="home" size={on ? \'close\' : `star`} />;'), ['home', 'close', 'star']);
+  walk(join(ROOT, 'app'));
+  walk(join(ROOT, 'src'));
+  assert.deepEqual([...used].filter((n) => !hasGlyph(n)).sort(), [], 'names with no drawing');
+  console.log(`ok  : all ${used.size} icon names used in the app have a drawing`);
+} else {
+  console.log('skip: app packages not installed, icon name check runs where node_modules exists');
+}
+
+for (const [name, g] of Object.entries(GLYPHS)) {
+  const d = (g.line ?? '') + (g.fill ?? '');
+  assert.ok(d.startsWith('M'), `${name} starts with a move`);
+  assert.ok(/^[MmLlHhVvCcSsQqAaZz0-9 .,-]+$/.test(d), `${name} has only path characters`);
+}
+assert.equal(glyphFor('bookmark-outline').fill, undefined, 'outline is never solid');
+assert.ok(glyphFor('bookmark').fill, 'bookmark is solid when saved');
+console.log(`ok  : ${Object.keys(GLYPHS).length} drawings are well formed`);
+
+// No two entries on More share a drawing (job 74).
+const more = [...readFileSync(join(ROOT, 'app', '(tabs)', 'more.tsx'), 'utf8').matchAll(/<ArchTile icon="([^"]+)"/g)].map((m) => m[1]);
+assert.ok(more.length > 30, 'found the More tiles');
+const drawn = more.map((n) => JSON.stringify(glyphFor(n)));
+assert.deepEqual(more.filter((_, i) => drawn.indexOf(drawn[i]) !== i), [], 'More tiles that repeat an icon');
+console.log(`ok  : ${more.length} More tiles, each with its own drawing`);

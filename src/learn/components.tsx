@@ -1,9 +1,10 @@
 import React, { useEffect, useRef } from 'react';
 import { Animated, Easing, Pressable, Text, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
-import { fonts, MIN_TOUCH, radius, type } from '@/ui';
+import { fonts, GURMUKHI_LINE, MIN_TOUCH, radius, type, typo, useA11yPass, useTheme } from '@/ui';
+import { Icon, type IconName } from '@/art/Icon';
 import type { Experience, Prompt } from './logic';
 import { useLook } from './hooks';
+import { decorative, pressedState } from '@/a11y';
 
 export type BubbleState = 'idle' | 'chosen' | 'right' | 'tried' | 'faded' | 'hint';
 
@@ -52,12 +53,12 @@ export function Bubble({ text, gurmukhi, x, state = 'idle', onPress, onPressDone
         disabled={!pressable}
         accessibilityRole="button"
         accessibilityLabel={(label ?? text) + status}
-        accessibilityState={{ disabled, selected: state === 'chosen' }}
+        accessibilityState={{ disabled, selected: state === 'chosen' }} {...pressedState(state === 'chosen')}
         style={({ pressed }) => ({
           minWidth: Math.max(MIN_TOUCH, short ? base : 0),
           minHeight: Math.max(MIN_TOUCH, base),
           paddingHorizontal: short ? 6 : 18 * x.textScale,
-          borderRadius: radius.pill,
+          borderRadius: radius.control,
           backgroundColor: bg,
           borderWidth: state === 'tried' ? 2 : x.highContrast ? 3 : 2,
           borderStyle: state === 'tried' ? 'dashed' : 'solid',
@@ -67,9 +68,9 @@ export function Bubble({ text, gurmukhi, x, state = 'idle', onPress, onPressDone
           opacity: pressed ? 0.85 : 1,
         })}
       >
-        <Text style={{ color: fg, fontSize, lineHeight: Math.round(fontSize * (gurmukhi ? 1.6 : 1.3)), fontFamily: gurmukhi ? fonts.gurmukhiBold : fonts.bold, textAlign: 'center' }}>{text}</Text>
+        <Text style={{ color: fg, fontSize, lineHeight: gurmukhi ? GURMUKHI_LINE(fontSize) : Math.round(fontSize * 1.3), fontFamily: gurmukhi ? fonts.gurmukhiBold : fonts.bold, textAlign: 'center' }}>{text}</Text>
         {state === 'right' || state === 'tried' ? (
-          <Ionicons name={state === 'right' ? 'checkmark-circle' : 'refresh-circle'} size={18 * x.textScale} color={state === 'right' ? t.ink : t.icon} style={{ position: 'absolute', top: -4, right: -4 }} />
+          <Icon name={state === 'right' ? 'checkmark-circle' : 'refresh-circle'} size={18 * x.textScale} color={state === 'right' ? t.ink : t.icon} style={{ position: 'absolute', top: -4, right: -4 }} />
         ) : null}
       </Pressable>
     </Animated.View>
@@ -85,22 +86,21 @@ export function HearIt({ text, speech, x, label = 'Hear it' }: { text?: string; 
       onPress={() => speech.speak(text)}
       accessibilityRole="button"
       accessibilityLabel={label}
-      style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: MIN_TOUCH + 4, paddingHorizontal: 16, borderRadius: radius.pill, backgroundColor: t.navy, opacity: pressed ? 0.85 : 1 })}
+      style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: MIN_TOUCH + 4, paddingHorizontal: 16, borderRadius: radius.control, backgroundColor: t.navy, opacity: pressed ? 0.85 : 1 })}
     >
-      <Ionicons name="volume-high" size={20 * x.textScale} color={t.accent} />
+      <Icon name="volume-high" size={20 * x.textScale} color={t.accent} />
       <Text style={[type.bodyStrong, { color: t.onNavy, fontSize: 15 * x.textScale }]}>{label}</Text>
     </Pressable>
   );
 }
 
-// The question: a big picture, the Gurmukhi, the instruction and the meaning.
+// The question, on the page itself: a big picture, the Gurmukhi, the instruction and the meaning.
 export function PromptCard({ prompt, x, speech, children }: { prompt: Prompt; x: Experience; speech: { available: boolean; speak: (s: string) => void }; children?: React.ReactNode }) {
   const look = useLook(x);
   const { t } = look;
   return (
-    <View style={{ backgroundColor: t.card, borderColor: look.line, borderWidth: look.border, borderRadius: radius.card, padding: 16, alignItems: 'center', gap: 6, marginBottom: 14 }}>
-      {prompt.emoji ? <Text style={{ fontSize: 56 * x.textScale, lineHeight: 72 * x.textScale }} accessibilityLabel={prompt.english ? `Picture: ${prompt.english}` : undefined}>{prompt.emoji}</Text> : null}
-      {prompt.gurmukhi ? <Text style={{ fontFamily: fonts.gurmukhiBold, color: t.ink, fontSize: 52 * x.textScale, lineHeight: 84 * x.textScale }}>{prompt.gurmukhi}</Text> : null}
+    <View style={{ borderBottomColor: look.line, borderBottomWidth: look.border, paddingBottom: 16, alignItems: 'center', gap: 6, marginBottom: 14 }}>
+      {prompt.gurmukhi ? <Text style={{ fontFamily: fonts.gurmukhiBold, color: t.ink, fontSize: 52 * x.textScale, lineHeight: GURMUKHI_LINE(52 * x.textScale), textAlign: 'center' }}>{prompt.gurmukhi}</Text> : null}
       <Text accessibilityRole="header" style={[type.heading, { color: t.ink, textAlign: 'center', fontSize: 18 * x.textScale, lineHeight: 26 * x.textScale }]}>{prompt.text}</Text>
       {prompt.english ? <Text style={[type.body, { color: look.sub, textAlign: 'center', fontSize: 15 * x.textScale, lineHeight: 22 * x.textScale }]}>{prompt.english}</Text> : null}
       <HearIt text={prompt.say} speech={speech} x={x} />
@@ -120,7 +120,7 @@ export function LText({ x, children, muted, bold, center, style }: { x: Experien
 }
 
 // Small action button used inside games (Hint, Clear, Next), at least 44pt high.
-export function GameButton({ title, icon, onPress, x, tone = 'ghost', disabled }: { title: string; icon?: keyof typeof Ionicons.glyphMap; onPress: () => void; x: Experience; tone?: 'ghost' | 'primary' | 'accent'; disabled?: boolean }) {
+export function GameButton({ title, icon, onPress, x, tone = 'ghost', disabled }: { title: string; icon?: IconName; onPress: () => void; x: Experience; tone?: 'ghost' | 'primary' | 'accent'; disabled?: boolean }) {
   const look = useLook(x);
   const { t } = look;
   const c = tone === 'primary' ? { bg: t.primary, fg: t.onPrimary, b: t.primary } : tone === 'accent' ? { bg: t.accent, fg: t.onAccent, b: t.accent } : { bg: 'transparent', fg: t.ink, b: look.line };
@@ -130,10 +130,89 @@ export function GameButton({ title, icon, onPress, x, tone = 'ghost', disabled }
       disabled={disabled}
       accessibilityRole="button"
       accessibilityState={{ disabled: !!disabled }}
-      style={({ pressed }) => ({ minHeight: Math.max(48, 48 * x.textScale * 0.9), paddingHorizontal: 18, borderRadius: radius.pill, borderWidth: look.border, borderColor: c.b, backgroundColor: c.bg, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, opacity: disabled ? 0.45 : pressed ? 0.85 : 1 })}
+      style={({ pressed }) => ({ minHeight: Math.max(48, 48 * x.textScale * 0.9), paddingHorizontal: 18, borderRadius: radius.control, borderWidth: look.border, borderColor: c.b, backgroundColor: c.bg, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, opacity: disabled ? 0.45 : pressed ? 0.85 : 1 })}
     >
-      {icon ? <Ionicons name={icon} size={18 * x.textScale} color={c.fg} /> : null}
+      {icon ? <Icon name={icon} size={18 * x.textScale} color={c.fg} /> : null}
       <Text style={[type.bodyStrong, { color: c.fg, fontSize: 15 * x.textScale }]}>{title}</Text>
+    </Pressable>
+  );
+}
+
+// A place to go or a thing to read, on the page between hairlines: a mark on the left, words, a chevron.
+// `x` sizes the words for the learner and makes the lines dark for high contrast.
+export function LearnRow({ x, icon, left, title, extra, detail, children, label, onPress, disabled, right }: {
+  x?: Experience; icon?: IconName; left?: React.ReactNode; title: string; extra?: React.ReactNode; detail?: string;
+  children?: React.ReactNode; label?: string; onPress?: () => void; disabled?: boolean; right?: React.ReactNode;
+}) {
+  const t = useTheme();
+  const a11y = useA11yPass();
+  const s = x?.textScale ?? 1;
+  const sub = x?.highContrast ? t.ink : t.sub;
+  const body = (
+    <>
+      {left ?? (icon ? <View {...decorative(a11y)} style={{ width: 40, alignItems: 'center' }}><Icon name={icon} size={24} color={t.icon} /></View> : null)}
+      <View style={{ flex: 1, gap: 2 }}>
+        <Text style={[type.bodyStrong, { color: disabled ? sub : t.ink, fontSize: 16 * s, lineHeight: 24 * s }]}>{title}{extra}</Text>
+        {detail ? <Text style={[typo('small', detail), { color: sub, fontSize: 14 * s, lineHeight: 20 * s }]}>{detail}</Text> : null}
+        {children}
+      </View>
+      {right ?? (onPress && !disabled ? <Icon name="chevron-forward" size={18} color={sub} /> : null)}
+    </>
+  );
+  const row = { flexDirection: 'row' as const, alignItems: 'center' as const, gap: 12, minHeight: MIN_TOUCH + 16, paddingVertical: 12, paddingHorizontal: 4, borderRadius: radius.chip, borderBottomWidth: x?.highContrast ? 2 : 1, borderBottomColor: x?.highContrast ? t.ink : t.line };
+  if (!onPress) return <View style={row}>{body}</View>;
+  return (
+    <Pressable onPress={onPress} disabled={disabled} accessibilityRole="button" accessibilityState={{ disabled: !!disabled }} accessibilityLabel={label ?? (detail ? `${title}. ${detail}` : title)}
+      style={({ pressed }) => [row, pressed && { backgroundColor: t.sand }]}>
+      {body}
+    </Pressable>
+  );
+}
+
+// Where a step or level stands: a tick when it is done, its number when open, a lock before that.
+export function StepMark({ n, done, open, size = 40 }: { n: number; done: boolean; open: boolean; size?: number }) {
+  const t = useTheme();
+  return (
+    <View style={{ width: size, height: size, borderRadius: size / 2, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: done ? t.gold : open ? t.accent : t.line, backgroundColor: done ? t.sand : open ? t.accent : t.bg }}>
+      {done ? <Icon name="checkmark" size={20} color={t.ink} /> : open ? <Text style={[type.bodyStrong, { color: t.onAccent }]}>{n}</Text> : <Icon name="lock-closed" size={18} color={t.sub} />}
+    </View>
+  );
+}
+
+// A heading inside a Learn page, sized for the learner.
+export function LHeading({ x, children, style }: { x?: Experience; children: React.ReactNode; style?: object }) {
+  const t = useTheme();
+  const s = x?.textScale ?? 1;
+  return <Text accessibilityRole="header" style={[type.heading, { color: t.ink, fontSize: 20 * s, lineHeight: 28 * s, marginTop: 28, marginBottom: 8 }, style]}>{children}</Text>;
+}
+
+// One step of a course drawn as a path: its mark on a thread that runs to the step before and after.
+export function PathStep({ x, n, title, done, open, current, first, last, label, onPress, children }: {
+  x: Experience; n: number; title: string; done: boolean; open: boolean; current?: boolean; first?: boolean; last?: boolean;
+  label: string; onPress: () => void; children?: React.ReactNode;
+}) {
+  const look = useLook(x);
+  const { t } = look;
+  const s = Math.min(x.textScale, 1.45);
+  return (
+    <Pressable
+      disabled={!open}
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityState={{ disabled: !open }}
+      accessibilityLabel={label}
+      style={({ pressed }) => ({ flexDirection: 'row', gap: 14, minHeight: MIN_TOUCH + 20, paddingHorizontal: 8, borderRadius: radius.chip, backgroundColor: current || pressed ? t.sand : 'transparent' })}
+    >
+      <View style={{ alignItems: 'center', width: 40 }}>
+        <View style={{ width: 1, height: 10, backgroundColor: first ? 'transparent' : look.line }} />
+        <StepMark n={n} done={done} open={open} />
+        <View style={{ width: 1, flex: 1, minHeight: 10, backgroundColor: last ? 'transparent' : look.line }} />
+      </View>
+      <View style={{ flex: 1, justifyContent: 'center', paddingVertical: 12 }}>
+        <Text style={[type.bodyStrong, { color: open ? t.ink : look.sub, fontSize: 16 * s, lineHeight: 24 * s }]}>{title}</Text>
+        {children}
+      </View>
+      {open ? <View style={{ alignSelf: 'center' }}><Icon name="chevron-forward" size={18} color={look.sub} /></View> : null}
     </Pressable>
   );
 }

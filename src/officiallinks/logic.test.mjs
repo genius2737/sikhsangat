@@ -95,7 +95,7 @@ test('the credit line names every source once', () => {
 test('the screens: one folder each, behind its own switch; kirtan and paath inside the existing screens', () => {
   const more = read('../../app/(tabs)/more.tsx');
   for (const [flag, route, list] of [['katha', 'katha', 'katha_links'], ['videos', 'videos', 'videos_links'], ['speeches', 'speeches', 'speeches_links'], ['dhadi', 'dhadi', 'dhadi_links'], ['history', 'history', 'history_links']]) {
-    assert.match(more, new RegExp(`on\\('${flag}'\\) \\? <FeatureCard[^>]*href="/${route}"`), `${route} in More`);
+    assert.match(more, new RegExp(`on\\('${flag}'\\) \\? <ArchTile[^>]*href="/${route}"`), `${route} in More`);
     assert.match(read(`../../app/${route}.tsx`), new RegExp(`<LinksFolder list="${list}"`), `${route} shows ${list}`);
     assert.equal(LISTS[list].flag, flag);
   }
@@ -108,13 +108,14 @@ test('the screens: one folder each, behind its own switch; kirtan and paath insi
   assert.match(hist, /sectionTop=\{\{ 'The 10 Guru Sahib': gurusCard \}\}/, 'the Gurus timeline is the first thing in The 10 Guru Sahib');
   assert.doesNotMatch(read('../../app/gurus.tsx'), /list="history_links"/);
   // One Sikh History folder, reachable from Home and More.
-  assert.match(read('../../app/(tabs)/index.tsx'), /on\('history'\) \? <Tile[^>]*label="Sikh History" href="\/history"/, 'Sikh History on Home');
+  assert.match(read('../../app/(tabs)/index.tsx'), /on\('history'\) \? <ArchTile[^>]*label="Sikh History" href="\/history"/, 'Sikh History on Home');
   assert.match(more, /label="Sikh History"[^>]*href="\/history"/);
   const cfg = read('../content.tsx');
   assert.match(cfg, /feat_katha: 'on', feat_videos: 'on', feat_history: 'on'/, 'Katha, Videos and Sikh History are shipped: on by default in the app too');
   assert.match(cfg, /feat_speeches: 'off', feat_dhadi: 'off'/);
   const comp = read('./OfficialLinks.tsx');
-  assert.match(comp, /from '@\/keyboard\/Keyboard'/, 'the search box is the app TextBox');
+  assert.match(comp, /<SearchBox /, "the search box is the app's search box");
+  assert.match(read('../library/components.tsx'), /export function SearchBox[\s\S]*?<TextBox/, 'and that box is the app TextBox');
   assert.doesNotMatch(comp, /\bTextInput\b/);
 });
 

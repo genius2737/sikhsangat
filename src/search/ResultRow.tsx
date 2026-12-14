@@ -1,0 +1,36 @@
+// One search result: title, Gurmukhi, source and detail, as a button when there is something to open.
+import React from 'react';
+import { Pressable, Text, View } from 'react-native';
+import { Icon } from '@/art/Icon';
+import { GText, typo, useTheme } from '@/ui';
+import { joinClosingMarks } from '@/reader/closing';
+import { S, SOURCE_LABEL, t as tr, titleOf, type Item, type Lang } from './logic';
+
+export function ResultRow({ it, lang, jump, onOpen }: { it: Item; lang: Lang; jump?: boolean; onOpen: (it: Item) => void }) {
+  const th = useTheme();
+  const title = titleOf(it, lang);
+  const src = it.source ? tr(SOURCE_LABEL[it.source], lang) : '';
+  // Gurmukhi under the title, unless the title already is the Gurmukhi.
+  const gurmukhi = it.gurmukhi && it.gurmukhi !== title ? it.gurmukhi : '';
+  const detail = it.kind === 'line' && !it.target ? tr(S.noOpen, lang) : it.detail ?? '';
+  const spoken = [title, src, detail, jump ? tr(S.jump, lang) : ''].filter(Boolean).join('. ');
+  const body = (
+    <>
+      <View style={{ flex: 1 }}>
+        <Text style={[typo('label', title), { color: th.ink, fontSize: 16 }]} numberOfLines={2}>{joinClosingMarks(title)}</Text>
+        {gurmukhi ? <GText size={17} muted>{gurmukhi}</GText> : null}
+        {src ? <Text style={[typo('small', src), { color: th.icon }]}>{src}</Text> : null}
+        {detail ? <Text style={[typo('small', detail), { color: th.sub }]} numberOfLines={2}>{detail}</Text> : null}
+        {jump ? <Text style={[typo('small', tr(S.jump, lang)), { color: th.ink, marginTop: 2 }]}>{`↵ ${tr(S.jump, lang)}`}</Text> : null}
+      </View>
+      {it.target ? <Icon name="chevron-forward" size={18} color={th.sub} /> : null}
+    </>
+  );
+  const style = { flexDirection: 'row' as const, alignItems: 'center' as const, gap: 12, minHeight: 56, paddingHorizontal: 16, paddingVertical: 10, backgroundColor: jump ? th.sand : undefined };
+  if (!it.target) return <View accessible accessibilityLabel={spoken} style={style}>{body}</View>;
+  return (
+    <Pressable onPress={() => onOpen(it)} accessibilityRole="button" accessibilityLabel={spoken} style={({ pressed }) => [style, pressed && { opacity: 0.8 }]}>
+      {body}
+    </Pressable>
+  );
+}

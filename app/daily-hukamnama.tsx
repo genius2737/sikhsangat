@@ -1,9 +1,12 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, Pressable, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { Ionicons } from '@expo/vector-icons';
-import { Button, Card, MIN_TOUCH, P, Pill, Screen, SectionTitle, fonts, type, typo, useTheme } from '@/ui';
+import { Button, column, fonts, GText, GURMUKHI_LINE, hasGurmukhi, MIN_TOUCH, P, Pill, radius, Screen, SectionTitle, type, typo, useTheme } from '@/ui';
+import { StateNote } from '@/page/parts';
+import { Icon } from '@/art/Icon';
+import { EmptyOffline } from '@/art/objects';
+import { ArchCrown, Divider } from '@/art/ornament';
 import { useContent } from '@/content';
 import { useListen } from '@/listen/PlayerProvider';
 import { kirtanAt, parseKirtanLines } from '@/library/kirtansync';
@@ -12,8 +15,10 @@ import {
   LANGS, LANG_NAMES, aidsFor, cleanPrefs, dayLabel, followLines, indiaDate, isDate, karaokeMode, lineIndex, timingsId, tr,
   type ArchiveItem, type HukamDay, type Lang,
 } from '@/dailyhukamnama/logic';
+import { useAppLang } from '@/onboarding/store';
 import { NoServer, NotYet, loadArchive, loadDay } from '@/dailyhukamnama/api';
 import { openLink } from '@/links/open';
+import { joinClosingMarks } from '@/reader/closing';
 
 // Today's Hukamnama (feat_daily_hukamnama, off by default): the Hukamnama of Sachkhand Sri Harmandir Sahib for a date,
 // with its Ang, Play (the Hukamnama Audio) and Katha (the Katha Audio), both streamed from SGPC's own links with SGPC
@@ -22,10 +27,14 @@ import { openLink } from '@/links/open';
 // Follow along lights one line at a time at a reading pace. If the audio fails, the text stays.
 const PREFS_KEY = 'sangat-saathi:daily-hukamnama:v1';
 const TICK_MS = 200;
+const meaningFace = { fontFamily: fonts.body, fontSize: 17, lineHeight: GURMUKHI_LINE(17) };
 
 function usePrefs() {
-  const [lang, setLangState] = useState<Lang>('pa');
-  useEffect(() => { AsyncStorage.getItem(PREFS_KEY).then((s) => setLangState(cleanPrefs(s).lang)).catch(() => {}); }, []);
+  const app = useAppLang();
+  // Only a tapped chip is saved; without one the screen follows the app language.
+  const [picked, setLangState] = useState<Lang | null>(null);
+  useEffect(() => { AsyncStorage.getItem(PREFS_KEY).then((s) => { if (s) setLangState(cleanPrefs(s).lang); }).catch(() => {}); }, []);
+  const lang = picked ?? app;
   const setLang = useCallback((l: Lang) => { setLangState(l); AsyncStorage.setItem(PREFS_KEY, JSON.stringify({ lang: l })).catch(() => {}); }, []);
   return { lang, setLang };
 }
@@ -110,7 +119,7 @@ export default function DailyHukamnama() {
   } else if (follow.active >= 0) { active = follow.active; lit = true; }
 
   const title = tr('title', lang);
-  if (!enabled) return <Screen><Stack.Screen options={{ title }} /><Card><P>{tr('off', lang)}</P></Card></Screen>;
+  if (!enabled) return <Screen style={column}><Stack.Screen options={{ title }} /><P style={{ textAlign: 'center' }}>{tr('off', lang)}</P></Screen>;
 
   const isToday = !day || day.date === indiaDate();
   const problemText = problem === 'noserver' ? 'needsServer' : problem === 'notyet' ? 'notYet' : 'loadFailed';
@@ -118,88 +127,89 @@ export default function DailyHukamnama() {
     const base = kind === 'hukamnama' ? tr('play', lang) : tr('katha', lang);
     return playing(kind) && listen.phase === 'playing' ? `${tr('pause', lang)}` : base;
   };
+  // A centred line under the date or the buttons, in the face of its script.
+  const note = (text: string, color = t.sub) => <Text style={[typo('small', text), { color, textAlign: 'center', marginTop: 8 }]}>{text}</Text>;
 
   return (
-    <Screen>
+    <Screen style={column}>
       <Stack.Screen options={{ title }} />
-      {loading && !day ? <ActivityIndicator style={{ marginTop: 40 }} color={t.icon} accessibilityLabel="Loading" /> : null}
+      {loading && !day ? <StateNote kind="loading" body="Loading…" /> : null}
 
       {problem && !day ? (
-        <Card>
-          <Text style={[typo('body', tr(problemText, lang)), { color: t.ink }]}>{tr(problemText, lang)}</Text>
-          <View style={{ flexDirection: 'row', gap: 10, flexWrap: 'wrap', marginTop: 14 }}>
-            {problem === 'noserver' ? <Button title={tr('openBanidb', lang)} icon="arrow-forward" onPress={() => router.push('/hukamnama')} />
-              : <Button title={tr('retry', lang)} icon="refresh" onPress={load} />}
-          </View>
-        </Card>
+        <StateNote kind="error" art={EmptyOffline} body={tr(problemText, lang)} action={problem === 'noserver' ? tr('openBanidb', lang) : tr('retry', lang)} onAction={problem === 'noserver' ? () => router.push('/hukamnama') : load} />
       ) : null}
 
       {day ? (
         <>
-          <Card tone="navy" style={{ padding: 20 }}>
-            <Text style={[typo('overline', tr('place', lang)), { color: t.accent }]}>{tr('place', lang).toUpperCase()}</Text>
-            <Text style={[type.title, { color: t.onNavy, marginTop: 8 }]}>{dayLabel(day.date)}</Text>
-            <Text style={[typo('body', tr('ang', lang)), { color: t.onNavySub, marginTop: 4 }]}>
-              {[day.ang ? `${tr('ang', lang)} ${day.ang}` : null, day.time ? `${day.time} IST` : null].filter(Boolean).join(' · ')}
-            </Text>
-            {fromCache ? <Text style={[typo('small', tr('offline', lang)), { color: t.onNavySub, marginTop: 6 }]}>{tr('offline', lang)}</Text> : null}
-            <View style={{ flexDirection: 'row', gap: 10, flexWrap: 'wrap', marginTop: 16 }}>
-              {day.audio.hukamnama ? <Button title={playLabel('hukamnama')} tone="accent" icon={playing('hukamnama') && listen.phase === 'playing' ? 'pause' : 'play'} onPress={() => play('hukamnama')} accessibilityLabel={`${playLabel('hukamnama')}: Hukamnama audio from SGPC`} /> : null}
-              {day.audio.katha ? <Button title={playLabel('katha')} tone="ghost" icon={playing('katha') && listen.phase === 'playing' ? 'pause' : 'mic-outline'} onPress={() => play('katha')} accessibilityLabel={`${playLabel('katha')}: Katha audio from SGPC`} /> : null}
-            </View>
-            {(playing('hukamnama') || playing('katha')) && (listen.phase === 'loading' || listen.phase === 'buffering') ? <Text style={[typo('small', tr('loadingAudio', lang)), { color: t.onNavySub, marginTop: 8 }]}>{tr('loadingAudio', lang)}</Text> : null}
-            {failed ? <Text style={[typo('bodyStrong', tr('audioFailed', lang)), { color: t.accent, marginTop: 8 }]} accessibilityLiveRegion="polite">{tr('audioFailed', lang)}</Text> : null}
-            {!day.audio.hukamnama ? <Text style={[typo('small', tr('noAudio', lang)), { color: t.onNavySub, marginTop: 8 }]}>{tr('noAudio', lang)}</Text> : null}
-            <Pressable onPress={() => openLink(day.credit.page)} accessibilityRole="link" style={{ minHeight: MIN_TOUCH, justifyContent: 'center', marginTop: 8 }}>
-              <Text style={[typo('small', tr('credit', lang)), { color: t.onNavySub }]}>{tr('credit', lang)} · <Text style={{ textDecorationLine: 'underline' }}>{tr('openSgpc', lang)}</Text></Text>
-            </Pressable>
-          </Card>
+          {/* The head of the page: the arch, the date, where it was taken, then the two recordings. */}
+          <ArchCrown style={{ maxWidth: 360, alignSelf: 'center' }} />
+          <Text accessibilityRole="header" style={[type.title, { color: t.ink, textAlign: 'center', marginTop: 4 }]}>{dayLabel(day.date)}</Text>
+          {note(tr('place', lang))}
+          <Text style={[typo('label', tr('ang', lang)), { color: t.ink, textAlign: 'center', marginTop: 4 }]}>
+            {[day.ang ? `${tr('ang', lang)} ${day.ang}` : null, day.time ? `${day.time} IST` : null].filter(Boolean).join(' · ')}
+          </Text>
+          {fromCache ? note(tr('offline', lang)) : null}
+          <View style={{ flexDirection: 'row', gap: 10, flexWrap: 'wrap', justifyContent: 'center', marginTop: 16 }}>
+            {day.audio.hukamnama ? <Button title={playLabel('hukamnama')} tone="accent" icon={playing('hukamnama') && listen.phase === 'playing' ? 'pause' : 'play'} onPress={() => play('hukamnama')} accessibilityLabel={`${playLabel('hukamnama')}: Hukamnama audio from SGPC`} /> : null}
+            {day.audio.katha ? <Button title={playLabel('katha')} tone="ghost" icon={playing('katha') && listen.phase === 'playing' ? 'pause' : 'mic-outline'} onPress={() => play('katha')} accessibilityLabel={`${playLabel('katha')}: Katha audio from SGPC`} /> : null}
+          </View>
+          {(playing('hukamnama') || playing('katha')) && (listen.phase === 'loading' || listen.phase === 'buffering') ? note(tr('loadingAudio', lang)) : null}
+          {failed ? <Text style={[typo('bodyStrong', tr('audioFailed', lang)), { color: t.danger, textAlign: 'center', marginTop: 8 }]} accessibilityLiveRegion="polite">{tr('audioFailed', lang)}</Text> : null}
+          {!day.audio.hukamnama ? note(tr('noAudio', lang)) : null}
+          <Pressable onPress={() => openLink(day.credit.page)} accessibilityRole="link" style={{ minHeight: MIN_TOUCH, justifyContent: 'center', marginTop: 4 }}>
+            <Text style={[typo('small', tr('credit', lang)), { color: t.sub, textAlign: 'center' }]}>{tr('credit', lang)} · <Text style={{ textDecorationLine: 'underline' }}>{tr('openSgpc', lang)}</Text></Text>
+          </Pressable>
 
-          <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap', marginTop: 16 }} accessibilityRole="radiogroup">
+          <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap', justifyContent: 'center', marginTop: 8 }} accessibilityRole="radiogroup">
             {LANGS.map((l) => <Pill key={l} label={LANG_NAMES[l]} active={lang === l} icon={lang === l ? 'checkmark' : undefined} onPress={() => setLang(l)} />)}
           </View>
 
-          <Card style={{ marginTop: 16, paddingVertical: 12 }}>
+          <View style={{ marginTop: 16, paddingVertical: 12, borderTopWidth: 1, borderBottomWidth: 1, borderColor: t.line }}>
             {mode === 'timed' ? (
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: MIN_TOUCH }}>
-                <Ionicons name="musical-notes" size={20} color={t.icon} />
-                <Text style={[typo('label', tr('karaoke', lang)), { color: t.ink, flex: 1 }]}>{tr('karaoke', lang)}</Text>
+              <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10, minHeight: MIN_TOUCH }}>
+                <Icon name="musical-notes" size={20} color={t.icon} />
+                <Text style={[typo('label', tr('karaoke', lang)), { color: t.ink, flexShrink: 1 }]}>{tr('karaoke', lang)}</Text>
               </View>
             ) : (
               <View style={{ gap: 8 }}>
-                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+                <View style={{ alignItems: 'center' }}>
                   <Pill label={follow.running ? tr('stop', lang) : `${tr('follow', lang)}: ${tr('start', lang)}`} icon={follow.running ? 'stop' : 'play'} active={follow.running} onPress={follow.toggle} />
+                </View>
+                <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10, flexWrap: 'wrap' }}>
                   <Pill label={tr('slower', lang)} icon="remove" onPress={() => follow.setWpm(follow.wpm - WPM_STEP)} disabled={follow.wpm <= MIN_WPM} />
-                  <Text style={[type.label, { color: t.ink }]}>{follow.wpm} {tr('wpm', lang)}</Text>
+                  <Text style={[typo('label', tr('wpm', lang)), { color: t.ink }]}>{follow.wpm} {tr('wpm', lang)}</Text>
                   <Pill label={tr('faster', lang)} icon="add" onPress={() => follow.setWpm(follow.wpm + WPM_STEP)} disabled={follow.wpm >= MAX_WPM} />
                 </View>
-                <Text style={[typo('small', tr('followHint', lang)), { color: t.sub }]}>{tr('followHint', lang)}</Text>
+                <Text style={[typo('small', tr('followHint', lang)), { color: t.sub, textAlign: 'center' }]}>{tr('followHint', lang)}</Text>
               </View>
             )}
-          </Card>
+          </View>
 
-          <View style={{ marginTop: 16, gap: 4 }}>
+          {/* The reading: lines on the page; the one being sung or followed gets a wash, and a gold edge while it is lit. */}
+          <View style={{ marginTop: 20, gap: 4 }}>
             {day.lines.map((l, i) => {
               const a = aidsFor(l, lang);
               const on = i === active;
+              const centre = l.heading ? ({ textAlign: 'center' } as const) : null;
               return (
-                <View key={l.id} style={{ paddingVertical: 10, paddingHorizontal: 12, borderRadius: 14, backgroundColor: on ? (lit ? t.sand : t.mint) : 'transparent', borderLeftWidth: 4, borderLeftColor: on && lit ? t.accent : 'transparent' }}
+                <View key={l.id} style={{ paddingVertical: 10, paddingHorizontal: 8, borderRadius: radius.chip, borderWidth: 1, borderColor: on && lit ? t.accent : 'transparent', backgroundColor: on ? (lit ? t.sand : t.mint) : 'transparent' }}
                   accessibilityLabel={on ? `Now: ${l.gurmukhi}` : undefined}>
-                  <Text style={{ fontFamily: l.heading ? fonts.gurmukhi : fonts.gurmukhiBold, fontSize: l.heading ? 17 : 22, lineHeight: Math.round((l.heading ? 17 : 22) * 1.6), color: l.heading ? t.sub : t.ink }}>{l.gurmukhi}</Text>
+                  <GText size={l.heading ? 18 : 23} muted={l.heading} style={centre}>{l.gurmukhi}</GText>
                   {a.translit ? <Text style={[typo('small', a.translit), { color: t.sub, marginTop: 2, fontStyle: lang === 'en' ? 'italic' : 'normal' }]}>{a.translit}</Text> : null}
-                  {a.meaning ? <Text style={[typo('body', a.meaning), { color: t.ink, marginTop: 4 }]}>{a.meaning}</Text> : null}
+                  {a.meaning ? <Text style={[typo('body', a.meaning), hasGurmukhi(a.meaning) && meaningFace, { color: t.sub, marginTop: 4 }]}>{joinClosingMarks(a.meaning)}</Text> : null}
                 </View>
               );
             })}
           </View>
-          <Text style={[typo('small', tr('textCredit', lang)), { color: t.sub, marginTop: 12 }]}>{tr('textCredit', lang)}</Text>
+          {note(tr('textCredit', lang))}
         </>
       ) : null}
 
       {archive.length ? (
-        <View style={{ marginTop: 24 }}>
+        <View>
+          <Divider />
           <SectionTitle title={tr('archive', lang)} />
-          {!isToday || want !== 'today' ? <Pill label={tr('backToToday', lang)} icon="sunny-outline" onPress={() => router.setParams({ date: '' })} /> : null}
+          {!isToday || want !== 'today' ? <View style={{ alignSelf: 'flex-start' }}><Pill label={tr('backToToday', lang)} icon="sunny-outline" onPress={() => router.setParams({ date: '' })} /></View> : null}
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 10 }}>
             {archive.map((x) => (
               <Pill key={x.date} label={`${x.date}${x.ang ? ' · ' + x.ang : ''}`} active={day?.date === x.date} icon={x.karaoke ? 'musical-notes-outline' : x.audio ? 'volume-medium-outline' : undefined}

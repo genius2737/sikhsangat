@@ -1,8 +1,9 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { router } from 'expo-router';
-import { Ionicons } from '@expo/vector-icons';
-import { Button, Card, MIN_TOUCH, P, type, useTheme } from '@/ui';
+import { Button, MIN_TOUCH, P, radius, type, useTheme } from '@/ui';
+import { Icon } from '@/art/Icon';
+import { LearnPhatti } from '@/art';
 import { drillTargets, finishWords, harmoniumScore, missedList, missLabel, noteName } from '@/harmonium/coach';
 import { CoachLine, ListenToMe, Shabaash, useCoach, useMisses, usePulse } from '@/harmonium/coachUi';
 import { HarmoniumGate } from '@/harmonium/components';
@@ -64,15 +65,15 @@ function Missed() {
         list.notes.length || list.steps.length ? (
           <>
             {list.notes.length ? (
-              <Card style={{ marginTop: 12 }}>
-                <Text style={[type.overline, { color: t.sub, fontSize: big(x, 12) }]}>NOTES</Text>
+              <View style={{ borderTopWidth: 1, borderTopColor: t.line, paddingTop: 12, marginTop: 16 }}>
+                <Text accessibilityRole="header" style={[type.heading, { color: t.ink }, size(19)]}>Notes</Text>
                 {list.notes.map((n) => <Text key={n.key} style={[type.bodyStrong, { color: t.ink, marginTop: 6 }, size(17)]}>{missLabel(n.key, n.count)}</Text>)}
                 <View style={{ marginTop: 12 }}><Button title="Practise these notes" icon="barbell" tone="accent" onPress={start} /></View>
-              </Card>
+              </View>
             ) : null}
             {list.steps.length ? (
-              <Card style={{ marginTop: 12 }}>
-                <Text style={[type.overline, { color: t.sub, fontSize: big(x, 12) }]}>STEPS TO TRY AGAIN</Text>
+              <View style={{ borderTopWidth: 1, borderTopColor: t.line, paddingTop: 12, marginTop: 16 }}>
+                <Text accessibilityRole="header" style={[type.heading, { color: t.ink }, size(19)]}>Steps to try again</Text>
                 {list.steps.map((s) => {
                   const idx = COURSE.findIndex((c) => c.id === s.id);
                   if (idx < 0 || !stepOpen(COURSE, state.steps, idx)) return null;
@@ -80,12 +81,12 @@ function Missed() {
                     <Pressable key={s.id} onPress={() => router.push(`/harmonium/step?id=${s.id}`)} accessibilityRole="button" accessibilityLabel={`Step ${idx + 1}, ${COURSE[idx].title}. Try it again.`}
                       style={{ minHeight: MIN_TOUCH + 8, flexDirection: 'row', alignItems: 'center', gap: 10 }}>
                       <Text style={[type.bodyStrong, { flex: 1, color: t.ink }, size(17)]}>{`Step ${idx + 1}: ${COURSE[idx].title}`}</Text>
-                      <Ionicons name="chevron-forward" size={18} color={t.sub} />
+                      <Icon name="chevron-forward" size={18} color={t.sub} />
                     </Pressable>
                   );
                 })}
                 <Text style={[type.small, { color: t.sub, fontSize: big(x, 13), marginTop: 4 }]}>A step leaves this list when you play it through with no slips.</Text>
-              </Card>
+              </View>
             ) : null}
             {confirm ? (
               <View style={{ gap: 8, marginTop: 12 }}>
@@ -102,14 +103,15 @@ function Missed() {
             )}
           </>
         ) : (
-          <Card tone="mint" style={{ marginTop: 12 }}>
-            <Text style={[type.heading, { color: t.ink }, size(19)]}>Nothing to practise right now.</Text>
-            <P style={{ ...size(16), marginTop: 4 }}>When a note needs a hint in Start here, it is saved here so you can come back to it.</P>
+          <View style={{ marginTop: 20, alignItems: 'center' }}>
+            <LearnPhatti style={{ maxWidth: 160, marginBottom: 12 }} />
+            <Text accessibilityRole="header" style={[type.heading, { color: t.ink, textAlign: 'center' }, size(19)]}>Nothing to practise right now.</Text>
+            <P style={{ ...size(16), marginTop: 4, textAlign: 'center' }}>When a note needs a hint in Start here, it is saved here so you can come back to it.</P>
             <View style={{ marginTop: 10 }}><Button title="Back" icon="arrow-back" tone="ghost" onPress={() => router.back()} /></View>
-          </Card>
+          </View>
         )
       ) : done ? (
-        <Card tone="mint" style={{ marginTop: 12 }}>
+        <View style={{ backgroundColor: t.mint, borderRadius: radius.card, padding: 16, marginTop: 12 }}>
           <Text style={[type.heading, { color: t.ink }, size(21)]}>{finishWords(coach.slips)}</Text>
           <Shabaash x={x} />
           <P style={{ ...size(16), marginTop: 6 }}>{harmoniumScore(round?.length ?? 0, coach.slips).words}</P>
@@ -117,18 +119,18 @@ function Missed() {
             {list.notes.length ? <Button title="Practise again" icon="refresh" onPress={start} /> : null}
             <Button title="Back to the list" icon="list" tone="ghost" onPress={() => { demo.stop(); setRound(null); }} />
           </View>
-        </Card>
+        </View>
       ) : (
         <>
-          <Card style={{ marginTop: 12 }}>
-            <Text style={[type.overline, { color: t.sub, fontSize: big(x, 12) }]}>{`NOTE ${i + 1} OF ${round.length}`}</Text>
+          <View style={{ borderTopWidth: 1, borderTopColor: t.line, paddingTop: 12, marginTop: 16 }}>
+            <Text style={[type.small, { color: t.sub, fontSize: big(x, 14) }]}>{`Note ${i + 1} of ${round.length}`}</Text>
             <Text style={[type.title, { color: t.ink, marginTop: 4 }, size(26)]}>{want != null ? `Play ${noteName(want)}: the glowing key` : ''}</Text>
             <View style={{ flexDirection: 'row', gap: 10, marginTop: 10 }}>
               <Button title={demo.playing ? 'Playing...' : 'Hear it'} icon="volume-high" tone="ghost" onPress={() => want != null && slowly(want)} style={{ flex: 1 }} />
               <Button title="Stop" icon="close" tone="ghost" onPress={() => { demo.stop(); setRound(null); }} style={{ flex: 1 }} />
             </View>
             <CoachLine say={coach.say} showMe={!!coach.help?.showMe || showing} onShowMe={showMe} showing={showing} x={x} />
-          </Card>
+          </View>
           {want != null ? <ListenToMe target={want} shift={state.settings.shift} paused={demo.playing} onHeard={hit} x={x} /> : null}
         </>
       )}

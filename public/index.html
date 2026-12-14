@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="%LANG_ISO_CODE%">
+  <head>
+    <meta charset="utf-8" />
+    <meta httpEquiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
+    <title>%WEB_TITLE%</title>
+    <!-- The `react-native-web` recommended style reset: https://necolas.github.io/react-native-web/docs/setup/#root-element -->
+    <style id="expo-reset">
+      /* These styles make the body full-height */
+      html,
+      body {
+        height: 100%;
+      }
+      /* These styles disable body scrolling if you are using <ScrollView> */
+      body {
+        overflow: hidden;
+      }
+      /* These styles make the root element full-height */
+      #root {
+        display: flex;
+        height: 100%;
+        flex: 1;
+      }
+    </style>
+    <!-- Job 74: this is Expo's own web page plus the first screen's fonts and a splash that shows before any script.
+         The long number in a font address is the file's md5; scripts/test-design-rules.mjs fails if a font changes. -->
+    <link rel="preload" as="font" type="font/ttf" crossorigin href="/assets/assets/fonts/TiroGurmukhi_400Regular.4564aeedf9164abfbefc2bea4c0fec00.ttf" />
+    <link rel="preload" as="font" type="font/ttf" crossorigin href="/assets/assets/fonts/MuktaMahee_400Regular.c644f917ec2a2a9078d1bb7309612658.ttf" />
+    <link rel="preload" as="font" type="font/ttf" crossorigin href="/assets/assets/fonts/MuktaMahee_600SemiBold.4a6655f51374dd709a7bcf9e32720c59.ttf" />
+    <style id="splash-style">
+      @font-face { font-family: SplashSerif; src: url(/assets/assets/fonts/TiroGurmukhi_400Regular.4564aeedf9164abfbefc2bea4c0fec00.ttf); font-display: swap; }
+      #splash { position: fixed; inset: 0; z-index: 10; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px; background: #FBF8F1; color: #172A3D; }
+      #splash svg { width: min(240px, 64vw); color: #BE9546; }
+      #splash h1 { margin: 0; font: 400 34px/44px SplashSerif, serif; }
+      #splash div { width: 120px; height: 2px; overflow: hidden; border-radius: 1px; background: #E9E0CC; }
+      #splash div::after { content: ''; display: block; width: 40%; height: 100%; background: #BE9546; animation: splash-line 1.8s ease-in-out infinite; }
+      @keyframes splash-line { from { transform: translateX(-100%); } to { transform: translateX(250%); } }
+      @media (prefers-color-scheme: dark) { #splash { background: #0F1520; color: #EBE3D0; } #splash div { background: #283244; } }
+      @media (prefers-reduced-motion: reduce) { #splash div::after { animation: none; width: 100%; opacity: 0.5; } }
+    </style>
+  </head>
+
+  <body>
+    <!-- Use static rendering with Expo Router to support running without JavaScript. -->
+    <noscript>
+      You need to enable JavaScript to run this app.
+    </noscript>
+    <noscript><style>#splash { display: none; }</style></noscript>
+    <!-- The splash: the app name under the arch crown of src/art/ornament.tsx. The app removes it when it draws. -->
+    <div id="splash" role="status" aria-label="Sangat Saathi is loading">
+      <svg viewBox="0 0 320 60" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" aria-hidden="true">
+        <path d="M4 56C4 40 22 40 28 36C30 26 48 24 62 24C68 14 92 14 106 14C114 8 138 8 160 2" />
+        <path d="M4 56C4 40 22 40 28 36C30 26 48 24 62 24C68 14 92 14 106 14C114 8 138 8 160 2" transform="translate(320 0) scale(-1 1)" />
+        <circle cx="160" cy="10" r="2.5" fill="currentColor" />
+      </svg>
+      <h1>Sangat Saathi</h1>
+      <div></div>
+    </div>
+    <!-- The root element for your Expo app. -->
+    <div id="root"></div>
+  </body>
+</html>

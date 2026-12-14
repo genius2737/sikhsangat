@@ -1,11 +1,15 @@
 import React, { useCallback, useMemo, useState } from 'react';
-import { Pressable, ScrollView, Text, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { Pressable, Text, View } from 'react-native';
 import { useFocusEffect } from 'expo-router';
-import { GText, ListGroup, MIN_TOUCH, P, Pill, Screen, SectionTitle, type, useTheme } from '@/ui';
+import { GText, ListGroup, MIN_TOUCH, P, Pill, Screen, SectionTitle, type, useTheme, radius } from '@/ui';
+import { Icon } from '@/art/Icon';
 import { CategoryDot, EventDetail, ReminderSwitch, ReviewNote, VerifyNote } from '@/calendar/EventDetail';
 import { useEventReminderSync, useEvents } from '@/calendar/hooks';
-import { addMonths, type CalEvent, CATEGORIES, CATEGORY_COLOR, countdown, eventsInMonth, FILTERS, type FilterKey, filterEvents, formatDate, monthGrid, monthTitle, NEXT_COUNT, nextEvents } from '@/calendar/logic';
+import { addMonths, type CalEvent, CATEGORIES, CATEGORY_COLOR, countdown, eventsInMonth, FILTERS, type FilterKey, filterEvents, formatDate, monthGrid, monthTitle, NEXT_COUNT, nextEvents, upcoming } from '@/calendar/logic';
+import { pressedState } from '@/a11y';
+import { ScrollRow } from '@/ScrollRow';
+import { ScopedBox, useScoped } from '@/search/Scoped';
+import { TEXT_OF } from '@/search/scopes';
 
 const WEEKDAYS = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
 const WEEKDAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
@@ -14,8 +18,8 @@ function MonthButton({ icon, label, onPress }: { icon: 'chevron-back' | 'chevron
   const t = useTheme();
   return (
     <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={label} hitSlop={4}
-      style={({ pressed }) => [{ width: MIN_TOUCH, height: MIN_TOUCH, borderRadius: MIN_TOUCH / 2, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: t.line, backgroundColor: t.card }, pressed && { opacity: 0.7 }]}>
-      <Ionicons name={icon} size={20} color={t.ink} />
+      style={({ pressed }) => [{ width: MIN_TOUCH, height: MIN_TOUCH, borderRadius: radius.round, alignItems: 'center', justifyContent: 'center' }, pressed && { opacity: 0.7 }]}>
+      <Icon name={icon} size={22} color={t.icon} />
     </Pressable>
   );
 }
@@ -27,7 +31,7 @@ function EventRow({ event, date, days, onOpen, onMessage }: { event: CalEvent; d
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', paddingRight: 12 }}>
       <Pressable onPress={onOpen} accessibilityRole="button" accessibilityLabel={`${event.title}, ${event.category}, ${when}${event.needsReview ? ', day to be confirmed with your Gurdwara' : event.checked ? '' : ', date to be verified'}`}
-        style={({ pressed }) => [{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, paddingLeft: 16, minHeight: 60 }, pressed && { backgroundColor: t.bg }]}>
+        style={({ pressed }) => [{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, paddingLeft: 4, minHeight: 60, borderRadius: radius.chip }, pressed && { backgroundColor: t.sand }]}>
         <CategoryDot event={event} size={10} />
         <View style={{ flex: 1 }}>
           <Text style={[type.label, { color: t.ink, fontSize: 16 }]}>{event.title}</Text>
@@ -44,10 +48,10 @@ function EventRow({ event, date, days, onOpen, onMessage }: { event: CalEvent; d
 // Type filter: one row of chips that scrolls sideways.
 function TypeFilter({ value, onChange }: { value: FilterKey; onChange: (k: FilterKey) => void }) {
   return (
-    <ScrollView horizontal showsHorizontalScrollIndicator={false} accessibilityLabel="Show events of type"
+    <ScrollRow accessibilityLabel="Show events of type"
       style={{ marginHorizontal: -20, marginBottom: 12 }} contentContainerStyle={{ gap: 8, paddingHorizontal: 20 }}>
       {FILTERS.map((f) => <Pill key={f.key} label={f.label} active={value === f.key} onPress={() => onChange(f.key)} accessibilityLabel={`${f.label} events`} />)}
-    </ScrollView>
+    </ScrollRow>
   );
 }
 
@@ -63,6 +67,9 @@ export default function CalendarScreen() {
   const [selected, setSelected] = useState<number | null>(null);
   const [open, setOpen] = useState<CalEvent | null>(null);
   const [message, setMessage] = useState('');
+  // feat_search_scopes: every event of the chosen type, each at its next date.
+  const find = useScoped('calendar', events, TEXT_OF.event);
+  const found = useMemo(() => (find.active ? upcoming(find.shown, now, find.shown.length) : []), [find.active, find.shown, now]);
 
   const byDay = useMemo(() => eventsInMonth(events, view.year, view.month), [events, view]);
   const cells = useMemo(() => monthGrid(view.year, view.month), [view]);
@@ -87,11 +94,17 @@ export default function CalendarScreen() {
       ) : null}
 
       <TypeFilter value={filter} onChange={(k) => { setFilter(k); setSelected(null); }} />
+      {find.on ? <ScopedBox scope="calendar" query={find.query} setQuery={find.setQuery} count={find.active ? found.length : null} /> : null}
+      {find.active ? (found.length ? (
+        <ListGroup>
+          {found.map((o) => <EventRow key={o.event.id} event={o.event} date={o.date} days={o.days} onOpen={() => setOpen(o.event)} onMessage={setMessage} />)}
+        </ListGroup>
+      ) : null) : (<>
 
-      <View style={{ backgroundColor: t.card, borderColor: t.line, borderWidth: 1, borderRadius: 20, padding: 8, marginBottom: 12 }}>
+      <View style={{ borderColor: t.line, borderBottomWidth: 1, paddingBottom: 12, marginBottom: 12 }}>
         <View style={{ flexDirection: 'row' }}>
           {WEEKDAYS.map((d, i) => (
-            <Text key={i} accessibilityLabel={WEEKDAY_NAMES[i]} style={[type.overline, { flex: 1, textAlign: 'center', color: t.sub, paddingVertical: 6 }]}>{d}</Text>
+            <Text key={i} accessibilityLabel={WEEKDAY_NAMES[i]} style={[type.label, { flex: 1, textAlign: 'center', color: t.sub, paddingVertical: 6 }]}>{d}</Text>
           ))}
         </View>
         {weeks.map((week, w) => (
@@ -104,9 +117,9 @@ export default function CalendarScreen() {
               const date = new Date(view.year, view.month - 1, day);
               const label = `${formatDate(date, { weekday: 'long', day: 'numeric', month: 'long' })}${today ? ', today' : ''}${evs.length ? `, ${evs.map((e) => e.title).join(', ')}` : ', no events'}`;
               return (
-                <Pressable key={i} onPress={() => setSelected(sel ? null : day)} disabled={!evs.length} accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ selected: sel, disabled: !evs.length }}
+                <Pressable key={i} onPress={() => setSelected(sel ? null : day)} disabled={!evs.length} accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ selected: sel, disabled: !evs.length }} {...pressedState(sel)}
                   style={{ flex: 1, height: 48, alignItems: 'center', justifyContent: 'center' }}>
-                  <View style={{ width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center', backgroundColor: sel ? t.primary : 'transparent', borderWidth: today && !sel ? 2 : 0, borderColor: t.accent }}>
+                  <View style={{ width: 34, height: 34, borderRadius: radius.round, alignItems: 'center', justifyContent: 'center', backgroundColor: sel ? t.primary : 'transparent', borderWidth: today && !sel ? 2 : 0, borderColor: t.accent }}>
                     <Text style={[evs.length ? type.bodyStrong : type.body, { color: sel ? t.onPrimary : t.ink }]}>{day}</Text>
                   </View>
                   <View style={{ flexDirection: 'row', gap: 2, height: 6, marginTop: 1 }}>
@@ -120,7 +133,7 @@ export default function CalendarScreen() {
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', columnGap: 16, rowGap: 4, paddingTop: 8 }} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
           {shownCats.map((c) => (
             <View key={c} style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-              <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: CATEGORY_COLOR[c] }} />
+              <View style={{ width: 8, height: 8, borderRadius: radius.round, backgroundColor: CATEGORY_COLOR[c] }} />
               <Text style={[type.small, { color: t.sub }]}>{c}</Text>
             </View>
           ))}
@@ -144,6 +157,7 @@ export default function CalendarScreen() {
           {list.map((o) => <EventRow key={o.event.id} event={o.event} date={o.date} days={o.days} onOpen={() => setOpen(o.event)} onMessage={setMessage} />)}
         </ListGroup>
       )}
+      </>)}
       <P muted style={{ marginTop: 12 }}>
         Dates are the day in India. Gurpurabs follow the 2003 Nanakshahi calendar; Puranmashi, Masya, Panchami and other lunar days are worked out by the app from the sun and moon. Where calendars differ, the event says so and gives the other date: please confirm with your local Gurdwara. The switch reminds you at 8 AM the day before.
       </P>
