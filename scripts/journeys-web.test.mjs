@@ -100,8 +100,10 @@ async function main() {
   if (!process.env.JOURNEY_DATA) {
     // Fresh data: every feature switch on, as in the owner's dashboard, so each screen is reachable from Home and More.
     const src = readFileSync(join(ROOT, 'src', 'content.tsx'), 'utf8');
-    const flags = [...new Set([...src.matchAll(/\b(feat_[a-z_]+)\b/g)].map((m) => m[1]))];
-    writeFileSync(join(data, 'config.json'), JSON.stringify(Object.fromEntries(flags.map((f) => [f, 'on'])), null, 2));
+    const flags = [...new Set([...src.matchAll(/\b(feat_[a-z0-9_]+)\b/g)].map((m) => m[1]))];
+    // JOURNEY_OFF=feat_a,feat_b keeps those switches off (job 82: every journey with the search switch off).
+    const off = (process.env.JOURNEY_OFF || '').split(',').filter(Boolean);
+    writeFileSync(join(data, 'config.json'), JSON.stringify(Object.fromEntries(flags.map((f) => [f, off.includes(f) ? 'off' : 'on'])), null, 2));
   }
   if (process.env.JOURNEY_DATA) {
     // What the owner runs after this branch is merged (backend/calendar.js removes the first release's placeholders).
@@ -113,6 +115,8 @@ async function main() {
   const browser = await chromium.launch({ headless: true });
   const context = await browser.newContext({ viewport: { width: 360, height: 740 }, serviceWorkers: 'block' });
   const errors = [];
+  // feat_onboarding is on with the rest; the welcome tour has its own test, so these journeys start with it done.
+  await context.addInitScript(() => { if (!localStorage.getItem('sangat-saathi:onboarding:v1')) localStorage.setItem('sangat-saathi:onboarding:v1', JSON.stringify({ done: true, lang: 'en', permissions: ['notifications', 'location', 'microphone'] })); });
   await context.route('**/*', async (r) => {
     const u = r.request().url();
     if (!u.startsWith(API)) return r.continue();
@@ -174,6 +178,11 @@ async function main() {
       await go('/hukamnama');
       await dismissRespect();
       await page.waitForFunction(() => /[\u0A00-\u0A7F]{3}/.test(document.body.innerText), null, { timeout: 20000 });
+      await btn('Reading options').click(); // text size and scripts wait behind this button
+      const larger = await btn(/^Larger text, now \d+/).boundingBox();
+      const bar = await btn('Reading options').boundingBox();
+      const shown = await page.evaluate(([x, y]) => document.elementFromPoint(x, y)?.closest('[aria-label]')?.getAttribute('aria-label') || '', [larger.x + larger.width / 2, larger.y + larger.height / 2]);
+      assert(larger.y + larger.height <= bar.y && /^Larger text/.test(shown), `the reading options are covered or off screen (${Math.round(larger.y)}, bar at ${Math.round(bar.y)}, "${shown}")`);
       const size = await btn(/^Larger text, now \d+/).getAttribute('aria-label');
       const n = Number(/now (\d+)/.exec(size)[1]);
       await btn(/^Larger text/).click();
@@ -181,7 +190,7 @@ async function main() {
       await btn(/^Smaller text/).click();
       const before = await body();
       // BaniDB's English for this Hukamnama: lines of English words between the Gurmukhi lines.
-      const english = (before.split(/ANG \d+/)[1] || '').split(/[਀-੿]+/).filter((x) => /[a-z]{3,} [a-z]{3,} [a-z]{3,}/i.test(x)).length;
+      const english = (before.split(/ANG \d+/i)[1] || '').split(/[਀-੿]+/).filter((x) => /[a-z]{3,} [a-z]{3,} [a-z]{3,}/i.test(x)).length;
       assert(english >= 3, `no English translation shown (${english} English lines)`);
       await page.getByRole('switch', { name: /English/ }).or(page.getByRole('button', { name: /English/ })).first().click();
       await page.waitForTimeout(500);
@@ -189,7 +198,7 @@ async function main() {
       assert(after.length < before.length - 200, 'English off did not hide the translation');
       await page.getByRole('switch', { name: /English/ }).or(page.getByRole('button', { name: /English/ })).first().click();
       await fits('hukamnama');
-      const save = page.getByRole('button', { name: /(^|\s)Save$/ }).last();
+      const save = page.getByRole('button', { name: /(^|\s)(Save|\u0A38\u0A70\u0A2D\u0A3E\u0A32\u0A4B|\u0938\u0939\u0947\u091C\u0947\u0902)$/ }).last();
       await save.click();
       await go('/favorites');
       const fav = await body();
@@ -439,6 +448,9 @@ async function main() {
       await page.waitForURL(/\/bani\//, { timeout: 10000 });
       await dismissRespect();
       await page.waitForFunction(() => /[\u0A00-\u0A7F]{3}/.test(document.body.innerText), null, { timeout: 20000 });
+      // The recordings wait in a fold above the text.
+      const fold = btn(/^(\u0A2A\u0A3E\u0A20 \u0A38\u0A41\u0A23\u0A4B|Listen to the paath)/);
+      if (await fold.count() && (await fold.getAttribute('aria-expanded')) !== 'true') await fold.click();
       const t = await body();
       // The official-recording note (src/paath/logic.ts noAudio) says "official", in any of its three languages, and
       // never the old "no recording for this bani" line.
@@ -460,7 +472,7 @@ async function main() {
         await page.waitForTimeout(1200);
         const u = page.url();
         const t = await body();
-        if (t.trim().length < 30 || u === origin + '/more') blank.push(`${n} (${u.replace(origin, '')})`);
+        if (t.trim().length < 30 || u === origin + '/more') blank.push(`${n} (${u.replace(origin, '')}) "${t.trim().slice(0, 40)}"`);
       }
       assert(!blank.length, `blank or did not open: ${blank.join(', ')}`);
     });
@@ -524,6 +536,181 @@ async function main() {
       await page.waitForTimeout(800);
       assert(!/\/search/.test(page.url()), 'the result did not open');
     });
+
+    // Job 74: one interface language per screen, chosen in Settings.
+    await check('App language: an English app is English on Home and in a reader; Punjabi in Settings changes both, and back', async () => {
+      await go('/');
+      await text('Light your diya today').or(text('Your diya')).first().waitFor({ timeout: 10000 });
+      await go('/bani/2?title=Japji%20Sahib');
+      for (const name of ['Auto-scroll', 'Reading options', 'Save']) assert(await page.getByRole('button', { name: new RegExp(name) }).count(), `reader bar has no ${name}`);
+      assert(!/ਸਕ੍ਰੋਲ|ਲਿਖਤ|ਪਾਠ ਸੁਣੋ/.test(await body()), 'Punjabi interface words in an English reader');
+      await go('/settings');
+      await page.getByRole('button', { name: 'ਪੰਜਾਬੀ', exact: true }).first().click();
+      await go('/');
+      await text('ਸੇਵਾ').waitFor({ timeout: 10000 });
+      await go('/bani/2?title=Japji%20Sahib');
+      await text('ਸਕ੍ਰੋਲ').waitFor({ timeout: 20000 });
+      assert(!/Auto-scroll|Vyakhya/.test(await body()), 'English interface words in a Punjabi reader');
+      await go('/settings');
+      await page.getByRole('button', { name: 'English', exact: true }).first().click();
+    });
+
+    // Job 74: no screen leaves a blank band or cuts its last row off.
+    await check('375x812: Home, More, Nitnem, Listen, Settings and Seva scroll to their end with nothing cut off and no blank band', async () => {
+      await page.setViewportSize({ width: 375, height: 812 });
+      try {
+        for (const path of ['/', '/more', '/nitnem', '/listen', '/settings', '/seva']) {
+          await go(path);
+          await page.waitForTimeout(500);
+          const bad = await page.evaluate(() => {
+            const shown = (e) => e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden';
+            const boxes = [...document.querySelectorAll('div')].filter((e) => e.clientHeight > 300 && e.scrollHeight > e.clientHeight + 2 && shown(e));
+            const hidden = boxes.filter((e) => !/(auto|scroll)/.test(getComputedStyle(e).overflowY));
+            if (hidden.length) return 'a box that cannot be scrolled by hand holds more than it shows';
+            const s = boxes.pop();
+            if (!s) return '';
+            s.scrollTop = 1e7;
+            const end = s.getBoundingClientRect().bottom;
+            let last = 0;
+            for (const e of s.querySelectorAll('*')) { const r = e.getBoundingClientRect(); if (r.height && r.width && !e.children.length) last = Math.max(last, r.bottom); }
+            return end - last > 140 || last > end + 1 ? `the last thing ends ${Math.round(end - last)} px above the end of the screen` : '';
+          });
+          assert(!bad, `${path}: ${bad}`);
+        }
+      } finally { await page.setViewportSize({ width: 360, height: 740 }); }
+    });
+
+    // Sideways rows (job 80, src/ScrollRow.tsx): the listen-along recordings of Japji, given long names here.
+    await check('Sideways rows: arrows only where there is more, they and the keyboard move the row, long chips are short', async () => {
+      const names = ['Baba Baljeet Singh (Dadu Sahib Wale)', 'Giani Thakur Singh Ji', 'Bhai Tarlochan Singh Ji Ragi', 'Bhai Harjinder Singh Ji Srinagar Wale'];
+      const tracks = names.map((artist, i) => ({ id: `row${i}`, title: 'Jap Ji Sahib', artist, album: `Album ${i}`, audioUrl: `https://example.com/${i}.mp3`, credit: 'SikhLive.com' }));
+      await page.route(`${API}/api/library/bani/2/tracks`, (r) => r.fulfill({ status: 200, body: JSON.stringify(tracks), headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' } }));
+      const chips = page.getByRole('button', { name: /^Recording:/ });
+      const left = page.getByRole('button', { name: 'Scroll left' });
+      const right = page.getByRole('button', { name: 'Scroll right' });
+      const row = () => chips.first().evaluate((c) => { let e = c; while (e && !/(auto|scroll)/.test(getComputedStyle(e).overflowX)) e = e.parentElement; const r = e.getBoundingClientRect(); return { x: e.scrollLeft, view: e.clientWidth, all: e.scrollWidth, left: r.left, right: r.right }; });
+      try {
+        await go('/bani/2');
+        await dismissRespect();
+        await chips.first().waitFor({ timeout: 20000 });
+        await page.waitForTimeout(500);
+        if (process.env.SHOT_DIR) for (const [w, h] of [[390, 844], [1280, 800]]) {
+          await page.setViewportSize({ width: w, height: h });
+          await page.waitForTimeout(700);
+          await page.screenshot({ path: join(process.env.SHOT_DIR, `reader-${w}.png`) });
+        }
+        await page.setViewportSize({ width: 360, height: 740 });
+        await page.waitForTimeout(500);
+        assert((await right.count()) === 1 && (await left.count()) === 0, 'at the start there should be a right arrow only');
+        const box = await right.boundingBox();
+        assert(box.width >= 44 && box.height >= 44, `the arrow is ${box.width} x ${box.height}`);
+        const chip = await chips.first().boundingBox();
+        assert(chip.height >= 44, `a chip is only ${chip.height} high`);
+        const words = await chips.first().innerText();
+        assert(words.includes('…') && words.length <= 30, `the chip label is not shortened: ${words}`);
+        assert((await chips.first().getAttribute('aria-label')).includes(names[0]), 'the full name is not in the accessible label');
+        const start = await row();
+        await right.click();
+        await page.waitForTimeout(900);
+        const moved = await row();
+        assert(Math.abs(moved.x - Math.min(0.8 * start.view, start.all - start.view)) < 4, `the arrow moved ${moved.x} of ${start.view}`);
+        assert((await left.count()) === 1, 'no left arrow after moving right');
+        await left.click();
+        await page.waitForTimeout(900);
+        assert((await row()).x < 2 && (await left.count()) === 0, 'the left arrow did not go back');
+        await page.keyboard.press('Shift'); // a keyboard user: focus is drawn from here on
+        await chips.first().focus();
+        await page.keyboard.press('ArrowRight');
+        await page.waitForTimeout(300);
+        assert(await chips.nth(1).evaluate((e) => e === document.activeElement), 'ArrowRight did not move to the next chip');
+        await page.keyboard.press('End');
+        await page.waitForTimeout(500);
+        const end = await row();
+        const last = await chips.last().boundingBox();
+        assert(last.x >= end.left - 1 && last.x + last.width <= end.right + 1, 'the focused chip is not in view');
+        assert((await right.count()) === 0 && (await left.count()) === 1, 'at the end there should be a left arrow only');
+        // The chosen chip is brought clear of the arrows.
+        await page.keyboard.press('Home');
+        await page.waitForTimeout(500);
+        await chips.nth(1).click({ position: { x: 5, y: 24 } });
+        await page.waitForTimeout(700);
+        const now = await row();
+        const second = await chips.nth(1).boundingBox();
+        assert(second.x >= now.left - 1 && (second.x + second.width <= now.right - 47 || second.x <= now.left + 49), `the chosen chip is under an arrow (${Math.round(second.x)}..${Math.round(second.x + second.width)} of ${now.left}..${now.right})`);
+        await fits('reader with recordings');
+        // A row that fits has no arrows.
+        await page.setViewportSize({ width: 1280, height: 800 });
+        await go('/nitnem');
+        await btn('All').waitFor({ timeout: 10000 });
+        await page.waitForTimeout(500);
+        assert((await right.count()) === 0 && (await left.count()) === 0, 'arrows on a row that fits');
+      } finally {
+        await page.setViewportSize({ width: 360, height: 740 });
+        await page.unroute(`${API}/api/library/bani/2/tracks`);
+      }
+    });
+
+    // Two search modes (feat_search_scopes, job 82), at phone and desktop width.
+    for (const [width, height] of (process.env.JOURNEY_OFF || '').includes('feat_search_scopes') ? [] : [[390, 800], [1280, 800]]) {
+      await check(`Search in two modes at ${width} px: a section's own box, its chip, everywhere with See all, words kept on back`, async () => {
+        await page.setViewportSize({ width, height });
+        const consoleErrors = [];
+        const note = (m) => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) consoleErrors.push(m.text().slice(0, 200)); };
+        page.on('console', note);
+        const shot = async (n) => { if (process.env.SHOT_DIR) await page.screenshot({ path: join(process.env.SHOT_DIR, `${n}-${width}.png`) }); };
+        const box = (name) => page.getByRole('textbox', { name }).first();
+        const stories = () => page.getByRole('button', { name: /min read$/ }).count();
+        try {
+          await go('/sakhis');
+          await box('Search in Sakhis').fill('ਲੰਗਰ');
+          await text(/^\d+ results$/).waitFor({ timeout: 5000 });
+          const n = await stories();
+          assert(n >= 1, 'Gurmukhi finds an English story');
+          await shot('sakhis-scoped');
+          await page.getByRole('button', { name: /^The |^First |Langar|Kitchen/ }).first().click();
+          await page.waitForURL(/\/sakhi\//, { timeout: 10000 });
+          await page.goBack();
+          await page.waitForTimeout(600);
+          assert((await box('Search in Sakhis').inputValue()) === 'ਲੰਗਰ', 'the words are kept on back');
+          await box('Search in Sakhis').fill('qqqqzzzz');
+          await text('No results').waitFor({ timeout: 5000 });
+          await btn('Clear search').click();
+          await box('Search in Sakhis').fill('langar');
+          await btn('Search everywhere').click();
+          await page.waitForURL(/\/search/, { timeout: 10000 });
+          await text(/^Sakhis \(\d+\)$/).waitFor({ timeout: 15000 });
+          await shot('search-all');
+          const found = Number((await text(/^Sakhis \(\d+\)$/).innerText()).match(/\d+/)[0]);
+          await btn(`See all ${found} in Sakhis`).click();
+          await page.waitForURL(/\/sakhis\?q=langar/, { timeout: 10000 });
+          // The screens below stay mounted in the stack: the newest match is the one on screen.
+          await page.getByText(new RegExp(`^${found === 1 ? '1 result' : found + ' results'}$`)).last().waitFor({ timeout: 5000 });
+          await go('/search?scope=names');
+          await page.getByRole('textbox', { name: 'Search in Baby names' }).fill('अमनदीप');
+          await text(/Amandeep/).waitFor({ timeout: 10000 });
+          await go('/kirtan-library');
+          await box('Search in Kirtan').fill('asa');
+          await text(/^[\d,]+ results$|^1 result$|^No results$/).waitFor({ timeout: 10000 });
+          await shot('kirtan-scoped');
+          await go('/calendar');
+          await box('Search in Calendar').fill('ਗੁਰਪੁਰਬ');
+          await text(/results$|^1 result$|^No results$/).waitFor({ timeout: 5000 });
+          await shot('calendar-scoped');
+          for (const [path, name] of [['/gurus', 'Search in Gurus'], ['/radio', 'Search in Radio'], ['/learn', 'Search in Learn'], ['/historic-gurdwaras', 'Search in Gurdwaras'], ['/katha', 'Search in Katha'], ['/granths/banis', 'Search in Banis']]) {
+            await go(path);
+            await box(name).waitFor({ timeout: 10000 });
+            await box(name).fill('a');
+            await page.waitForTimeout(500);
+            const wide = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+            assert(wide <= 1, `${path} scrolls sideways by ${wide}`);
+          }
+          assert(!consoleErrors.length, 'console errors: ' + consoleErrors.slice(0, 3).join(' | '));
+        } finally {
+          page.off('console', note);
+          await page.setViewportSize({ width: 360, height: 740 });
+        }
+      });
+    }
 
     await check('No uncaught page errors during the journeys', async () => {
       assert(!errors.length, errors.slice(0, 5).join(' | '));

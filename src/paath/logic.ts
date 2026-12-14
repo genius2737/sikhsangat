@@ -71,11 +71,28 @@ export const TEXT = {
   timedHint: { pa: 'ਪਲੇਅਰ ਅਤੇ ਇਸਨੂੰ ਇੱਕੋ ਵੇਲੇ ਸ਼ੁਰੂ ਕਰੋ। ਇਹ ਆਡੀਓ ਨਾਲ ਜੁੜਿਆ ਨਹੀਂ।', en: 'Start this and the player at the same time. It is not linked to the audio.', hi: 'प्लेयर और इसे एक साथ शुरू करें। यह ऑडियो से जुड़ा नहीं है।' },
   byPace: { pa: 'ਮੇਰੀ ਰਫ਼ਤਾਰ', en: 'My pace', hi: 'मेरी गति' },
   wordSync: { pa: 'ਹੇਠਾਂ ਦਿੱਤੀ ਰਿਕਾਰਡਿੰਗ ਸ਼ਬਦ-ਸ਼ਬਦ ਨਾਲ ਚਲਦੀ ਹੈ।', en: 'The recording below lights the text word by word.', hi: 'नीचे दी गई रिकॉर्डिंग शब्द-दर-शब्द साथ चलती है।' },
+  barAuto: { pa: 'ਸਕ੍ਰੋਲ', en: 'Auto-scroll', hi: 'स्क्रोल' },
+  barStop: { pa: 'ਸਕ੍ਰੋਲ ਰੋਕੋ', en: 'Stop scroll', hi: 'स्क्रोल रोकें' },
+  barText: { pa: 'ਲਿਖਤ', en: 'Text', hi: 'पाठ' },
+  barSave: { pa: 'ਸੰਭਾਲੋ', en: 'Save', hi: 'सहेजें' },
+  barSaved: { pa: 'ਸੰਭਾਲਿਆ', en: 'Saved', hi: 'सहेजा' },
   paathAudio: { pa: 'ਪਾਠ ਆਡੀਓ', en: 'Paath audio', hi: 'पाठ ऑडियो' },
   read: { pa: 'ਪੜ੍ਹੋ', en: 'Read', hi: 'पढ़ें' },
   recordings: { pa: 'ਰਿਕਾਰਡਿੰਗਾਂ', en: 'recordings', hi: 'रिकॉर्डिंग' },
   empty: { pa: 'ਅਜੇ ਕੋਈ ਪ੍ਰਵਾਨਿਤ ਰਿਕਾਰਡਿੰਗ ਨਹੀਂ। ਹਰ ਬਾਣੀ ਵਿੱਚ ਨਾਲ ਪੜ੍ਹੋ ਮਿਲਦਾ ਹੈ।', en: 'No approved recordings yet. Follow along works in every bani.', hi: 'अभी कोई स्वीकृत रिकॉर्डिंग नहीं। हर बाणी में साथ पढ़ें उपलब्ध है।' },
   linksOnly: { pa: 'ਸਿਰਫ਼ ਲਿੰਕ: ਆਡੀਓ ਮਾਲਕ ਦੀ ਆਪਣੀ ਸਾਈਟ ਤੋਂ ਚਲਦਾ ਹੈ।', en: "Links only: the audio plays on its owner's own site.", hi: 'केवल लिंक: ऑडियो उसके मालिक की अपनी साइट से चलता है।' },
+  // NATIVE CHECK (job 74): the Punjabi and Hindi of the lines below are not yet read by a native speaker.
+  barOptions: { pa: 'ਪੜ੍ਹਨ ਦੀਆਂ ਚੋਣਾਂ', en: 'Reading options', hi: 'पढ़ने के विकल्प' },
+  vyakhya: { pa: 'ਵਿਆਖਿਆ', en: 'Vyakhya', hi: 'व्याख्या' },
+  meaningPa: { pa: 'ਪੰਜਾਬੀ', en: 'Punjabi', hi: 'पंजाबी' },
+  meaningEn: { pa: 'ਅੰਗਰੇਜ਼ੀ', en: 'English', hi: 'अंग्रेज़ी' },
+  meaningHi: { pa: 'ਹਿੰਦੀ', en: 'Hindi', hi: 'हिन्दी' },
+  rowGurmukhi: { pa: 'ਗੁਰਮੁਖੀ', en: 'Gurmukhi', hi: 'गुरमुखी' },
+  rowDevanagari: { pa: 'ਹਿੰਦੀ ਸ਼ਬਦ', en: 'Hindi words', hi: 'हिन्दी शब्द' },
+  rowRoman: { pa: 'ਰੋਮਨ', en: 'Roman', hi: 'रोमन' },
+  rowPa: { pa: 'ਪੰਜਾਬੀ ਅਰਥ', en: 'Punjabi meaning', hi: 'पंजाबी अर्थ' },
+  rowEn: { pa: 'ਅੰਗਰੇਜ਼ੀ ਅਰਥ', en: 'English meaning', hi: 'अंग्रेज़ी अर्थ' },
+  rowHi: { pa: 'ਹਿੰਦੀ ਅਰਥ', en: 'Hindi meaning', hi: 'हिन्दी अर्थ' },
 } as const;
 export type TextKey = keyof typeof TEXT;
 export const tr = (k: TextKey, lang: Lang) => TEXT[k][lang];
@@ -153,7 +170,7 @@ export function baniFolders(items: PaathItem[]): BaniFolder[] {
   }).sort((a, b) => folderRank(a.folder) - folderRank(b.folder) || rank(a.baniId) - rank(b.baniId));
 }
 export const folderFor = (items: PaathItem[], baniId: number): BaniFolder | null => baniFolders(items).find((f) => f.baniId === baniId) ?? null;
-export const versionsText = (n: number, lang: Lang) => (lang === 'pa' ? `${n} ਰਿਕਾਰਡਿੰਗਾਂ` : lang === 'hi' ? `${n} रिकॉर्डिंग` : `${n} ${n === 1 ? 'recording' : 'recordings'}`);
+export const versionsText = (n: number, lang: Lang) => (lang === 'pa' ? (n === 1 ? '1 ਰਿਕਾਰਡਿੰਗ' : `${n} ਰਿਕਾਰਡਿੰਗਾਂ`) : lang === 'hi' ? `${n} रिकॉर्डिंग` : `${n} ${n === 1 ? 'recording' : 'recordings'}`);
 
 // ---------- my Nitnem (feat_my_nitnem) ----------
 // The person's own daily list: any bani, by any reciter, one chosen recording per entry. Kept on the phone as ids only

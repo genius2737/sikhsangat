@@ -9,11 +9,12 @@ import { useContent } from '@/content';
 import { useListen } from '@/listen/PlayerProvider';
 import { useAngAids, useWordsState } from './hooks';
 import { LineRows, RowToggles } from './ThreeLanguageRows';
-import { buildRows, rowsCredit, TOGGLE_KEYS, type RowPrefs } from './rowsLogic';
-import { setRowPrefs, useRowPrefs } from './kirtanPrefs';
+import { buildRows, rowsCredit, rowsWanted, type MeaningPrefs, type RowPrefs } from './rowsLogic';
+import { setRowPrefs, useMeaningPrefs, useRowPrefs } from './kirtanPrefs';
 import type { LineAids } from './kirtanText';
 import { NOT_VERIFIED_NOTE } from './karaokeLabel';
 import { TIER_NOTE, currentWord, estimateTime, focusLine, lineState, wordState, type SyncLine, type WordState } from './wordsync';
+import { joinClosingMarks, spaceBefore } from '@/reader/closing';
 
 // Maroon lightened so it reads on the navy card (about 5:1); a dark maroon would vanish there.
 const MAROON = '#D98A96';
@@ -37,13 +38,14 @@ export function usePlaybackTime(reported: number, playing: boolean) {
 
 // Lines wholly before or after the current time get a fixed colour and don't re-render as the time moves.
 const Line = memo(function Line({ line, state, t, cur, colors, whole }: { line: SyncLine; state: 'past' | 'next' | 'active'; t: number; cur: number; colors: Record<WordState, string>; whole: boolean }) {
+  const shown = line.words.map((w) => w.w);
   return (
     <Text style={{ fontFamily: fonts.gurmukhi, fontSize: 20, lineHeight: 34, color: state === 'past' ? colors.past : colors.next }}>
       {state === 'active'
         ? line.words.map((w, i) => (
-          <Text key={i} style={{ color: whole ? colors.current : colors[wordState(w, t, i === cur)] }}>{i ? ' ' : ''}{w.w}</Text>
+          <Text key={i} style={{ color: whole ? colors.current : colors[wordState(w, t, i === cur)] }}>{i ? spaceBefore(shown, i) : ''}{w.w}</Text>
         ))
-        : line.words.map((w) => w.w).join(' ')}
+        : joinClosingMarks(shown.join(' '))}
     </Text>
   );
 });
@@ -52,10 +54,10 @@ export const NOT_VERIFIED = 'Word timing for this recording is not verified, so 
 
 // The extra rows under a Gurmukhi line; nothing until BaniDB's answer for its ang is in (a is undefined), so a line
 // never says "not available" before it has been asked. How they light: litFor in src/library/rowsLogic.ts.
-function ExtraRows({ line, a, rp, active, word }: { line: SyncLine; a: LineAids | null | undefined; rp: RowPrefs; active: boolean; word: number | null }) {
+function ExtraRows({ line, a, rp, mp, active, word }: { line: SyncLine; a: LineAids | null | undefined; rp: RowPrefs; mp?: MeaningPrefs; active: boolean; word: number | null }) {
   if (a === undefined) return null;
   const gur = line.words.map((w) => w.w).join(' ');
-  const rows = buildRows(gur, a ?? undefined, rp);
+  const rows = buildRows(gur, a ?? undefined, rp, mp);
   if (rows.length < 2) return null;
   return <LineRows rows={rows} gur={gur} active={active} word={word} size={20} gurRow={false} />;
 }
@@ -71,12 +73,13 @@ export default function SyncedText() {
   // Karaoke in three languages (feat_karaoke_scripts): rows under each Gurmukhi line, from BaniDB for the same line.
   const three = on('karaoke_scripts');
   const rp = useRowPrefs();
+  const mp = useMeaningPrefs(on('meanings_punjabi')); // Punjabi, Hindi, English first (feat_meanings_punjabi)
   const now = usePlaybackTime(currentTime, phase === 'playing');
   const scroll = useRef<ScrollView>(null);
   const ys = useRef<number[]>([]);
   const userAt = useRef(0);
   const focus = tm ? focusLine(tm, now) : 0;
-  const angAids = useAngAids(tm, focus, three && TOGGLE_KEYS.some((k) => rp[k]));
+  const angAids = useAngAids(tm, focus, three && rowsWanted(rp, mp));
   const colors = useMemo<Record<WordState, string>>(() => ({ current: t.accent, past: MAROON, next: t.onNavy }), [t.accent, t.onNavy]);
 
   useEffect(() => {
@@ -97,8 +100,8 @@ export default function SyncedText() {
         Gurbani, lit as it is sung. Text: BaniDB. {TIER_NOTE[tm.tier]}
       </Text>
       {on('karaoke_library') && !tm.verified ? <Text style={[type.small, { color: t.onNavySub, marginBottom: 6 }]}>{NOT_VERIFIED_NOTE}</Text> : null}
-      {three ? <RowToggles prefs={rp} onChange={setRowPrefs} /> : null}
-      {three && angAids.used.size ? <Text style={[type.small, { color: t.onNavySub, marginBottom: 6 }]}>{rowsCredit(angAids.used, rp)}</Text> : null}
+      {three ? <RowToggles prefs={rp} onChange={setRowPrefs} meanings={mp} /> : null}
+      {three && angAids.used.size ? <Text style={[type.small, { color: t.onNavySub, marginBottom: 6 }]}>{rowsCredit(angAids.used, rp, mp)}</Text> : null}
       <ScrollView
         ref={scroll}
         style={{ maxHeight: PANEL_HEIGHT }}
@@ -111,7 +114,7 @@ export default function SyncedText() {
           return (
             <View key={i} onLayout={(e) => { ys.current[i] = e.nativeEvent.layout.y; }} style={{ paddingVertical: 3 }}>
               <Line line={l} state={state} t={state === 'active' ? now : 0} cur={cur && cur[0] === i ? cur[1] : -1} colors={colors} whole={tm.tier === 'line-level' && !!cur && cur[0] === i} />
-              {three ? <ExtraRows line={l} a={angAids.get(l.ang, l.line)} rp={rp} active={state === 'active'} word={cur && cur[0] === i ? cur[1] : null} /> : null}
+              {three ? <ExtraRows line={l} a={angAids.get(l.ang, l.line)} rp={rp} mp={mp} active={state === 'active'} word={cur && cur[0] === i ? cur[1] : null} /> : null}
             </View>
           );
         })}

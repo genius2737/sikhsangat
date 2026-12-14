@@ -3,8 +3,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
-  NEVER_SYNCED, SYNC_KEYS, afterSync, checkCode, checkPassword, checkUsername, cleanCode, collect, endsSession, parseBase, parseSession, problem, signedIn, when, writes,
-} from './logic.ts';
+  NEVER_SYNCED, SYNC_KEYS, afterSync, checkCode, checkPassword, checkUsername, cleanCode, collect, endsSession, parseBase, parseSession, problem, signedIn, when, writes, appRedirect, hasProgress, mustAsk } from './logic.ts';
 import { PA, PA_REVIEW, S } from './strings.ts';
 const HARMONIUM_KEY = 'sangat-saathi:harmonium:v1', RECORDINGS_KEY = 'sangat-saathi:harmonium:recordings:v1';
 
@@ -130,6 +129,32 @@ test('words: plain English, every message has text, Punjabi marked needs-review'
   assert.ok(Object.values(PA).every((v) => /[਀-੿]/.test(v) && !/[A-Za-z]/.test(v)));
   const all = JSON.stringify(S);
   assert.ok(!/\b(authenticate|credentials|sync conflict|token)\b/i.test(all), 'no jargon on screen');
+});
+
+test('Google and Apple: progress already on the phone is offered, never merged or lost without asking', () => {
+  assert.equal(hasProgress({}), false);
+  assert.equal(hasProgress({ 'sangat-saathi:harmonium:v1': JSON.stringify({ v: 1, volume: 0.3 }) }), false, 'settings alone are not progress');
+  assert.equal(hasProgress({ 'sangat-saathi:harmonium:v1': JSON.stringify({ v: 1, passed: ['H1'] }) }), true);
+  assert.equal(hasProgress({ 'sangat-saathi:learn:letters:v1': JSON.stringify({ learned: ['ੳ'] }) }), true);
+  const prev = { username: 'Google account', token: '', expiresAt: 0, syncedAt: 1, account: 'a1', via: 'google' };
+  assert.equal(mustAsk(null, 'a1', true), true, 'first sign-in on this phone asks');
+  assert.equal(mustAsk(null, 'a1', false), false, 'nothing on the phone: nothing to ask');
+  assert.equal(mustAsk(prev, 'a1', true), false, 'signing back in to the same account does not ask again');
+  assert.equal(mustAsk(prev, 'a2', true), true, 'another account asks');
+  assert.equal(mustAsk({ ...prev, paused: true }, 'a1', true), true, 'still waiting for a yes');
+  const kept = parseSession(JSON.stringify({ ...prev, paused: true }));
+  assert.ok(kept.paused && kept.via === 'google' && kept.account === 'a1', 'the wait is remembered after a restart');
+});
+
+test('Google and Apple: the return addresses are the ones in the app and the setup guide', () => {
+  const web = appRedirect('web', 'https://example.test');
+  assert.equal(web, 'https://example.test/account');
+  const app = JSON.parse(readFileSync(new URL('../../app.json', import.meta.url), 'utf8')).expo;
+  // Android needs the scheme listed; on iPhone Expo adds the bundle id by itself.
+  assert.equal(app.android.scheme, appRedirect('android', '').split(':')[0]);
+  assert.ok(app.ios.bundleIdentifier === app.android.scheme && app.ios.usesAppleSignIn);
+  const guide = readFileSync(new URL('../../docs/LOGIN-SETUP.md', import.meta.url), 'utf8');
+  assert.ok(guide.includes('https://sangat-saathi.genius2737.workers.dev/account') && guide.includes(appRedirect('ios', '')));
 });
 
 console.log(`${n} account tests passed`);

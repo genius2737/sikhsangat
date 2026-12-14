@@ -6,14 +6,15 @@
 //   /search/:q        -> { verses: [line] }
 // where line = { verseId, verse: { unicode }, translation: { en: { bdb, ssk, ms } }, transliteration: { en, english }, pageNo }
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { getJson } from './retry';
 
 const BASE = 'https://api.banidb.com/v2';
-const TIMEOUT_MS = 10_000;
 // ang and line (pageNo, lineNo) let the reader match a verse to a recording's word timings; copies cached before they
 // were kept don't have them. In Dasam Granth banis they are the Dasam Granth page and BaniDB's running line counter, not
 // an SGGS Ang: never show them as one (sggsAng in src/library/wordsync.ts tells the two apart).
 // hindi and hindiTranslit are filled wherever BaniDB returns them (SGGS by Ang, Nitnem banis, Hukamnama: checked live
-// 2026-12-01, translation.hi.ss / .sts and transliteration.hi); punjabi only by the Granths screens (src/sources/logic.ts).
+// 2026-12-01, translation.hi.ss / .sts and transliteration.hi). punjabi here is translation.pu.ss.unicode; the Granths
+// screens have their own mapper with more fallbacks (src/sources/logic.ts).
 export type Verse = { id: string; gurmukhi: string; english: string; translit: string; ang?: number; line?: number; punjabi?: string; hindi?: string; hindiTranslit?: string };
 
 const pick = (...v: unknown[]): string => v.find((x): x is string => typeof x === 'string' && x.trim().length > 0) ?? '';
@@ -33,31 +34,16 @@ export function toVerse(raw: any, i = 0): Verse {
   if (Number.isInteger(line?.lineNo)) v.line = line.lineNo;
   const hindi = pick(line?.translation?.hi?.ss, line?.translation?.hi?.sts);
   const hindiTranslit = pick(tl.hi, tl.hindi);
+  const punjabi = pick(line?.translation?.pu?.ss?.unicode);
+  if (punjabi) v.punjabi = punjabi;
   if (hindi) v.hindi = hindi;
   // BaniDB fills the Hindi transliteration with the Gurmukhi itself where it has none: kept only when it is Devanagari.
   if (hindiTranslit && /[\u0900-\u097F]/.test(hindiTranslit)) v.hindiTranslit = hindiTranslit;
   return v;
 }
 
-// One fetch with a 10 s timeout and a single retry. 4xx responses are not retried.
-export async function fetchJson(url: string): Promise<any> {
-  let last: unknown;
-  for (let attempt = 0; attempt < 2; attempt++) {
-    const ctl = new AbortController();
-    const timer = setTimeout(() => ctl.abort(), TIMEOUT_MS);
-    try {
-      const r = await fetch(url, { signal: ctl.signal, headers: { Accept: 'application/json' } });
-      if (!r.ok) throw Object.assign(new Error(`BaniDB ${r.status}`), { status: r.status, final: r.status < 500 });
-      return await r.json();
-    } catch (e) {
-      last = e;
-      if ((e as { final?: boolean } | null)?.final) break;
-    } finally {
-      clearTimeout(timer);
-    }
-  }
-  throw last;
-}
+// Every BaniDB request goes through here: 10 s limit, two retries, errors never cached (src/api/retry.ts).
+export const fetchJson = (url: string): Promise<any> => getJson(url);
 
 const read = async <T>(k: string): Promise<T | null> => {
   try { const s = await AsyncStorage.getItem('banidb:' + k); return s ? JSON.parse(s) : null; } catch { return null; }

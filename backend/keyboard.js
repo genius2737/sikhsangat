@@ -19,6 +19,8 @@
     module.exports.state = K.state; module.exports.insert = K.insert; module.exports.backspace = K.backspace;
     module.exports.typeKey = K.typeKey; module.exports.cleanPrefs = K.cleanPrefs; module.exports.cleanMode = K.cleanMode;
     module.exports.startFor = K.startFor; module.exports.scriptOf = K.scriptOf;
+    module.exports.SWITCHER = K.SWITCHER; module.exports.SWITCH_LABEL = K.SWITCH_LABEL; module.exports.LETTER_ROWS = K.LETTER_ROWS;
+    module.exports.toGurmukhi = K.toGurmukhi; module.exports.asciiDigits = K.asciiDigits;
   } else root.SSKeyboard = factory();
 }(typeof self !== 'undefined' ? self : this, function () {
   'use strict';
@@ -71,6 +73,36 @@
       symbols: rows(['੧ ੨ ੩ ੪ ੫ ੬ ੭ ੮ ੯ ੦', '1 2 3 4 5 6 7 8 9 0', '@ # ₹ & - + ( ) ? !', '। ॥ ੴ , . : ; / "']),
     },
   };
+
+  // Three keypads (feat_keypads): the switcher's order and names. Punjabi first; it is also the default.
+  const SWITCHER = ['pa', 'en', 'hi'];
+  const SWITCH_LABEL = { pa: 'ਪੰਜਾਬੀ', en: 'English', hi: 'हिन्दी' };
+  // The letter keypad (first-letter search): the 35 letters in their usual rows, the Devanagari letters in the same
+  // places (so the third row of one is the third row of the other), and the English letters.
+  const LETTER_ROWS = {
+    pa: rows(['ੳ ਅ ੲ ਸ ਹ', 'ਕ ਖ ਗ ਘ ਙ', 'ਚ ਛ ਜ ਝ ਞ', 'ਟ ਠ ਡ ਢ ਣ', 'ਤ ਥ ਦ ਧ ਨ', 'ਪ ਫ ਬ ਭ ਮ', 'ਯ ਰ ਲ ਵ ੜ']),
+    en: rows(EN_BASE),
+    hi: rows(['उ अ इ स ह', 'क ख ग घ ङ', 'च छ ज झ ञ', 'ट ठ ड ढ ण', 'त थ द ध न', 'प फ ब भ म', 'य र ल व ड़']),
+  };
+
+  // Devanagari written as Gurmukhi, for searching Gurbani only (never for showing it). The two Unicode blocks run in
+  // the same order, 0x100 apart; the rest are the letters Gurmukhi writes another way. Other text is not touched.
+  const TO_PA = { 'ऋ': 'ਰਿ', 'ृ': '੍ਰਿ', 'ष': 'ਸ਼', 'ऑ': 'ਆ', 'ॉ': 'ਾ', 'ऍ': 'ਐ', 'ॅ': 'ੈ', 'ऎ': 'ਏ', 'ॆ': 'ੇ', 'ऒ': 'ਓ', 'ॊ': 'ੋ', 'ँ': 'ਂ', 'ॐ': 'ੴ' };
+  function toGurmukhi(text) {
+    const s = String(text == null ? '' : text);
+    if (!/[ऀ-ॣ०-ॿ]/.test(s)) return s; // ।॥ (U+0964, U+0965) are Gurmukhi's too
+    let out = '';
+    for (const ch of s.normalize('NFD').replace(/ड़/g, 'ੜ')) {
+      const c = ch.codePointAt(0);
+      if (ch === 'ं') out += BINDI_AFTER.includes(out.slice(-1)) ? 'ਂ' : 'ੰ';
+      else if (TO_PA[ch]) out += TO_PA[ch];
+      else if (c >= 0x0900 && c <= 0x097f && c !== 0x0964 && c !== 0x0965) out += String.fromCodePoint(c + 0x100);
+      else out += ch;
+    }
+    return nfc(out);
+  }
+  // ੦-੯ and ०-९ as 0-9, for number boxes.
+  const asciiDigits = (text) => String(text == null ? '' : text).replace(/[੦-੯०-९]/g, (d) => String((d.charCodeAt(0) - 0x66) % 0x80));
 
   // Keys whose letter sits on another letter (matras, nasal signs, virama, nukta): drawn on a dotted circle.
   const MARK = /^[ऀ-ःऺ-ॏ॑-ॗॢॣਁ-ਃ਼-੍ੑੰੱੵ]/u;
@@ -254,18 +286,19 @@
   }
 
   // ---------- Saved choices ----------
-  // The language and Phonetic switch, kept on the phone only. Anything odd falls back to English, Phonetic off.
-  function cleanPrefs(raw) {
+  // The language and Phonetic switch, kept on the device only. Anything odd falls back to the given language (English,
+  // or Punjabi with the three-keypad switcher), Phonetic off.
+  function cleanPrefs(raw, fallback) {
     const r = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {};
-    return { lang: LANGS.includes(r.lang) ? r.lang : 'en', phonetic: r.phonetic === true };
+    return { lang: LANGS.includes(r.lang) ? r.lang : LANGS.includes(fallback) ? fallback : 'en', phonetic: r.phonetic === true };
   }
   // Settings: the phone's own keyboard (the default) or the in-app keyboard on every box.
   const cleanMode = (v) => (v === 'app' ? 'app' : 'device');
 
   // Boxes for an email, a web address, a number or a password open on English (or on symbols for numbers) without
   // changing the language chosen for the rest of the app.
-  function startFor(prefs, kind) {
-    const p = cleanPrefs(prefs);
+  function startFor(prefs, kind, fallback) {
+    const p = cleanPrefs(prefs, fallback);
     if (kind === 'number') return { lang: 'en', page: 'symbols', phonetic: false };
     if (kind === 'latin') return { lang: 'en', page: 'base', phonetic: false };
     return { lang: p.lang, page: 'base', phonetic: p.phonetic };
@@ -287,5 +320,6 @@
     LANGS, LANG_LABEL, LANG_NAME, PAGES, MODES, LAYOUTS,
     keysFor, keyFace, isMark, nextLang, transliterate, isPhoneticKey,
     state, insert, backspace, typeKey, cleanPrefs, cleanMode, startFor, scriptOf,
+    SWITCHER, SWITCH_LABEL, LETTER_ROWS, toGurmukhi, asciiDigits,
   };
 }));

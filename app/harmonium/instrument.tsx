@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
-import { Button, Card, MIN_TOUCH, P, Pill, radius, type, useTheme } from '@/ui';
+import { Button, MIN_TOUCH, P, Pill, radius, type, useTheme } from '@/ui';
+import { Icon } from '@/art/Icon';
 import { useLook } from '@/learn/hooks';
 import { dayKey } from '@/learn/logic';
 import * as audio from '@/harmonium/audio';
@@ -106,8 +106,8 @@ function Instrument() {
       <Metronome x={x} />
       <LabelPicker x={x} />
 
-      <Text style={[type.overline, { color: look.sub, marginTop: 18, marginBottom: 6 }]}>RECORD (ON THIS PHONE ONLY)</Text>
-      <Card>
+      <Text accessibilityRole="header" style={[type.heading, { color: t.ink, marginTop: 24, marginBottom: 6 }]}>Record (on this phone only)</Text>
+      <View>
         <P style={{ fontSize: 14 * s, lineHeight: 20 * s }}>Records the keys you press and their timing, not the microphone. Recordings stay on this phone and are never uploaded. Delete them any time.</P>
         {recording ? (
           <View style={{ gap: 8, marginTop: 8 }}>
@@ -139,11 +139,11 @@ function Instrument() {
           </View>
         ) : rec.list.length > 1 ? (
           <Pressable onPress={() => setConfirm('all')} accessibilityRole="button" style={{ minHeight: MIN_TOUCH + 4, flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 6 }}>
-            <Ionicons name="trash-outline" size={18} color={look.sub} />
+            <Icon name="trash-outline" size={18} color={look.sub} />
             <Text style={[type.body, { color: look.sub, fontSize: 15 * s }]}>Delete all recordings</Text>
           </Pressable>
         ) : null}
-      </Card>
+      </View>
     </PlayingScreen>
   );
 }

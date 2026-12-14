@@ -5,7 +5,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, BackHandler, Text, View } from 'react-native';
 import { WebView, type WebViewNavigation } from 'react-native-webview';
-import { Button, type, useTheme } from '@/ui';
+import { Button, type, useTheme, radius } from '@/ui';
 import { LINK_TEXT, otherAppName, stayInViewer } from './logic';
 
 // fallback: a news headline's own story card (src/news/StoryCard.tsx), shown above Try again when the page fails.
@@ -40,7 +40,7 @@ export default function Viewer({ url, source, fallback }: { url: string; source:
         </View>
       ) : null}
       {other ? (
-        <View style={{ padding: 12, margin: 12, borderRadius: 16, borderWidth: 1, borderColor: t.line, backgroundColor: t.card, gap: 8 }}>
+        <View style={{ padding: 12, margin: 12, borderRadius: radius.card, borderWidth: 1, borderColor: t.line, backgroundColor: t.card, gap: 8 }}>
           <Text style={[type.body, { color: t.ink }]}>{otherName ? LINK_TEXT.otherApp(otherName) : LINK_TEXT.notOpened}</Text>
           <Button title="OK" tone="ghost" onPress={() => setOther(null)} />
         </View>

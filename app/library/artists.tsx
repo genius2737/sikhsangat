@@ -2,12 +2,18 @@
 // Tracks with no known artist are grouped last as "Unknown artist"; they are never hidden.
 import React, { useMemo, useState } from 'react';
 import { FlatList, Pressable, Text, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
-import { MIN_TOUCH, fonts, type, useTheme } from '@/ui';
+import { GURMUKHI_LINE, MIN_TOUCH, fonts, type, useTheme } from '@/ui';
+import { Icon } from '@/art/Icon';
+import { EmptyListen, EmptySearch } from '@/art';
+import { StateNote } from '@/page/parts';
 import { useArtists } from '@/library/hooks';
+import { useContent } from '@/content';
+import { searchAny } from '@/keyboard/logic';
 import { artistDetail, artistName, filterArtists, plural } from '@/library/logic';
 import { LibraryHeader, LibraryOff, LoadState, SearchBox, frame, useLibraryOn, useListStyle } from '@/library/components';
+import { ScopedBox, useScoped } from '@/search/Scoped';
+import { TEXT_OF } from '@/search/scopes';
 
 export default function Artists() {
   const t = useTheme();
@@ -16,7 +22,10 @@ export default function Artists() {
   const { heading = '' } = useLocalSearchParams<{ heading: string }>();
   const artists = useArtists(String(heading));
   const [query, setQuery] = useState('');
-  const shown = useMemo(() => filterArtists(artists.data, query), [artists.data, query]);
+  const three = useContent().on('keypads');
+  const scoped = useScoped(`artists:${heading}`, artists.data, TEXT_OF.artist);
+  const old = useMemo(() => searchAny(three, query, (q) => filterArtists(artists.data, q)), [three, artists.data, query]);
+  const shown = scoped.on ? scoped.shown : old;
   if (!enabled) return <FlatList {...list} data={[]} renderItem={null} ListHeaderComponent={<LibraryOff />} />;
   return (
     <>
@@ -32,14 +41,14 @@ export default function Artists() {
               onPress={() => router.push({ pathname: '/library/artist', params: { artist: a.id, name: artistName(a.name), heading: String(heading) } })}
               accessibilityRole="button"
               accessibilityLabel={`${artistName(a.name)}, ${artistDetail(a)}`}
-              style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: MIN_TOUCH + 12, paddingHorizontal: 16, paddingVertical: 10, backgroundColor: pressed ? t.bg : undefined })}
+              style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: MIN_TOUCH + 12, paddingHorizontal: 6, paddingVertical: 10, backgroundColor: pressed ? t.sand : undefined })}
             >
               <View style={{ flex: 1 }}>
-                <Text numberOfLines={2} style={[type.label, { color: a.name ? t.ink : t.sub, fontSize: 16 }]}>{artistName(a.name)}</Text>
-                {a.gurmukhi ? <Text numberOfLines={1} style={{ fontFamily: fonts.gurmukhi, fontSize: 15, lineHeight: 24, color: t.sub }}>{a.gurmukhi}</Text> : null}
+                <Text numberOfLines={2} style={[type.bodyStrong, { color: a.name ? t.ink : t.sub }]}>{artistName(a.name)}</Text>
+                {a.gurmukhi ? <Text numberOfLines={1} style={{ fontFamily: fonts.gurmukhi, fontSize: 15, lineHeight: GURMUKHI_LINE(15), color: t.sub }}>{a.gurmukhi}</Text> : null}
                 <Text style={[type.small, { color: t.sub }]}>{artistDetail(a)}</Text>
               </View>
-              <Ionicons name="chevron-forward" size={18} color={t.sub} />
+              <Icon name="chevron-forward" size={18} color={t.sub} />
             </Pressable>
           </View>
         )}
@@ -47,11 +56,12 @@ export default function Artists() {
           <LibraryHeader>
             {artists.load === 'ready' ? (
               <>
-                {artists.data.length > 8 ? <SearchBox value={query} onChange={setQuery} placeholder="Find an artist" /> : null}
+                {scoped.on ? <ScopedBox scope="library" query={scoped.query} setQuery={scoped.setQuery} count={scoped.active ? shown.length : null} />
+                  : artists.data.length > 8 ? <SearchBox value={query} onChange={setQuery} placeholder="Find an artist" /> : null}
                 <Text style={[type.label, { color: t.sub, marginBottom: 8 }]}>
                   {query.trim() ? `${shown.length} of ${plural(artists.data.length, 'artist')}` : plural(artists.data.length, 'artist')}
                 </Text>
-                {!shown.length ? <Text style={[type.body, { color: t.sub }]}>{artists.data.length ? 'No artist matches that name.' : 'Nothing here right now.'}</Text> : null}
+                {!shown.length && !scoped.active ? <StateNote art={artists.data.length ? EmptySearch : EmptyListen} body={artists.data.length ? 'No artist matches that name.' : 'Nothing here right now.'} /> : null}
               </>
             ) : <LoadState load={artists.load} retry={artists.reload} what="artists" />}
           </LibraryHeader>

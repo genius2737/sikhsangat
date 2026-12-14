@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
-import { Card, IconName, MIN_TOUCH, radius, type, typo, useTheme } from '@/ui';
+import { IconName, MIN_TOUCH, radius, type, typo, useTheme } from '@/ui';
+import { Icon } from '@/art/Icon';
 import { Place, directionsUrl, formatKm } from './logic';
 import { openMap, sharePlace } from './hooks';
 import { openLink } from '@/links/open';
@@ -14,9 +14,9 @@ function Action({ icon, label, onPress, a11y }: { icon: IconName; label: string;
       onPress={onPress}
       accessibilityRole="button"
       accessibilityLabel={a11y}
-      style={({ pressed }) => [{ minHeight: MIN_TOUCH, paddingHorizontal: 16, borderRadius: radius.pill, borderWidth: 1, borderColor: t.line, flexDirection: 'row', alignItems: 'center', gap: 6 }, pressed && { opacity: 0.7 }]}
+      style={({ pressed }) => [{ minHeight: MIN_TOUCH, paddingHorizontal: 16, borderRadius: radius.control, borderWidth: 1, borderColor: t.line, flexDirection: 'row', alignItems: 'center', gap: 6 }, pressed && { opacity: 0.7 }]}
     >
-      <Ionicons name={icon} size={18} color={t.icon} />
+      <Icon name={icon} size={18} color={t.icon} />
       <Text style={[type.label, { color: t.ink }]}>{label}</Text>
     </Pressable>
   );
@@ -33,13 +33,13 @@ function Details({ p }: { p: Place }) {
       {p.address ? null : <Text style={[type.small, { color: t.sub }]}>No address on OpenStreetMap yet.</Text>}
       {p.phone ? (
         <View style={row} accessible accessibilityLabel={`Phone ${p.phone}`}>
-          <Ionicons name="call-outline" size={18} color={t.icon} />
+          <Icon name="call-outline" size={18} color={t.icon} />
           <Text selectable style={[type.body, { color: t.ink }]}>{p.phone}</Text>
         </View>
       ) : null}
       {p.website ? (
         <Pressable onPress={() => openLink(p.website!, { title: p.name, source: 'Gurdwara website' })} accessibilityRole="link" accessibilityLabel={`Website of ${p.name}`} style={row}>
-          <Ionicons name="globe-outline" size={18} color={t.icon} />
+          <Icon name="globe-outline" size={18} color={t.icon} />
           <Text numberOfLines={1} style={[type.body, { color: t.ink, textDecorationLine: 'underline', flexShrink: 1 }]}>{p.website.replace(/^https?:\/\/(www\.)?/i, '')}</Text>
         </Pressable>
       ) : null}
@@ -55,7 +55,7 @@ export function PlaceCard({ p }: { p: Place }) {
   const details = on('gurdwara_details');
   const [open, setOpen] = useState(false);
   return (
-    <Card>
+    <View style={{ paddingVertical: 14, borderBottomWidth: 1, borderBottomColor: t.line }}>
       <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 12 }}>
         <View style={{ flex: 1 }}>
           <Text style={[typo('heading', p.name), { color: t.ink }]}>{p.name}</Text>
@@ -70,7 +70,7 @@ export function PlaceCard({ p }: { p: Place }) {
         {details ? <Action icon={open ? 'chevron-up' : 'information-circle-outline'} label={open ? 'Hide details' : 'Details'} a11y={`${open ? 'Hide' : 'Show'} details of ${p.name}`} onPress={() => setOpen(!open)} /> : null}
       </View>
       {details && open ? <Details p={p} /> : null}
-    </Card>
+    </View>
   );
 }
 

@@ -2,7 +2,8 @@
 import React, { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { Stack } from 'expo-router';
-import { Button, Card, MIN_TOUCH, Screen, SectionTitle, type, useTheme } from '@/ui';
+import { Button, Card, MIN_TOUCH, Screen, SectionTitle, type, useTheme, radius } from '@/ui';
+import { useDark } from '@/store';
 import { useContent } from '@/content';
 import { formatTime, setFeatureDaily, type Permission } from '@/notifications';
 import {
@@ -12,11 +13,13 @@ import {
 import { setPrefs, useAffirmations } from '@/affirmations/storage';
 import { AffOff, BgPicker, Choice, Help, Label, Toggle, Volume, useBgAvailable } from '@/affirmations/components';
 import { MODE_TEXT, S, SCHEME_TEXT, VOICE_TEXT } from '@/affirmations/strings';
+import { pressedState } from '@/a11y';
 
 const REMINDER_ID = 'affirmations-reminder';
 
 export default function AffirmationSettings() {
   const t = useTheme();
+  const appDark = useDark();
   const { on } = useContent();
   const { prefs } = useAffirmations();
   const avail = useBgAvailable();
@@ -103,17 +106,17 @@ export default function AffirmationSettings() {
         <SectionTitle title={S.colours} />
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
           {SCHEME_IDS.map((id) => {
-            const c = colours(id, prefs.dark);
+            const c = colours(id, prefs.dark || appDark);
             const sel = prefs.scheme === id;
             return (
-              <Pressable key={id} onPress={() => setPrefs({ scheme: id })} accessibilityRole="button" accessibilityState={{ selected: sel }} accessibilityLabel={`${S.colours}: ${SCHEME_TEXT[id]}`}
-                style={{ minWidth: 88, minHeight: MIN_TOUCH + 12, borderRadius: 14, borderWidth: sel ? 3 : 1, borderColor: sel ? t.primary : t.line, backgroundColor: c.bg, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 12 }}>
+              <Pressable key={id} onPress={() => setPrefs({ scheme: id })} accessibilityRole="button" accessibilityState={{ selected: sel }} {...pressedState(sel)} accessibilityLabel={`${S.colours}: ${SCHEME_TEXT[id]}`}
+                style={{ minWidth: 88, minHeight: MIN_TOUCH + 12, borderRadius: radius.control, borderWidth: sel ? 3 : 1, borderColor: sel ? t.primary : t.line, backgroundColor: c.bg, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 12 }}>
                 <Text style={[type.label, { color: c.fg }]}>{SCHEME_TEXT[id]}</Text>
               </Pressable>
             );
           })}
         </View>
-        <Toggle label={S.darkMode} value={prefs.dark} onChange={(v) => setPrefs({ dark: v })} />
+        {appDark ? null : <Toggle label={S.darkMode} value={prefs.dark} onChange={(v) => setPrefs({ dark: v })} />}
         <Label>{S.textSize}</Label>
         <View style={{ flexDirection: 'row', gap: 10, alignItems: 'center' }}>
           <Button title="A−" tone="ghost" accessibilityLabel={S.smaller} disabled={prefs.textSize <= TEXT_MIN} onPress={() => setPrefs({ textSize: prefs.textSize - TEXT_STEP })} />
