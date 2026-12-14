@@ -78,6 +78,7 @@ const DEFAULT_CONFIG: Config = {
   feat_onboarding: 'off', onboarding_welcome: 'once', // welcome tour and Welcome screen (src/onboarding); onboarding_welcome 'signedout' shows Welcome on every start while signed out
   feat_bg_voice: 'off', // a calm voice reads the active lines quietly in the background; Run all day on Android (src/affirmations/BackgroundVoice.tsx)
   feat_affirm_everywhere: 'off', // faint background affirmations on every screen, from the owner's own list (src/affirmations/BackgroundLayer.tsx)
+  feat_affirm_edit: 'off', // change the ready affirmation lists and your own: edit, reorder, switch lines off, duplicate, reset; synced with an account (docs/AFFIRMATIONS.md)
   feat_about_sikhism: 'off', feat_sangrand: 'off', feat_gatka_turban: 'off',
 };
 const BUNDLED: Content = {

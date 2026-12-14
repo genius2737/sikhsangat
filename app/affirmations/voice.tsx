@@ -1,6 +1,6 @@
 // Background voice settings (feat_bg_voice): the same nine sections as a side menu on a wide screen and as a list of sections
 // on a phone. Every choice is saved on the phone at once. Nothing starts until the person presses Start.
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { Platform, Pressable, Text, useWindowDimensions, View } from 'react-native';
 import { Stack } from 'expo-router';
 import * as Speech from 'expo-speech';
@@ -11,10 +11,12 @@ import { TextBox } from '@/keyboard/Keyboard';
 import { useOnboarding } from '@/onboarding/store';
 import { Choice, Help, Label, RoundButton, Toggle } from '@/affirmations/components';
 import {
-  COLOURS, INTERVAL_RANGE, POSITIONS, SIZE_RANGE, CAPS, cleanRows, clampInterval, clampOpacity, clampSize, colourFor, linesFor, categoriesOf,
+  BAND, COLOURS, INTERVAL_RANGE, PLACES, SIZE_RANGE, CAPS, clampInterval, clampOpacity, clampSize, colourFor, categoriesOf,
 } from '@/affirmations/everywhere';
-import { setEverywhere, useEverywhere } from '@/affirmations/everywhereStore';
+import { setEverywhere, useBackgroundLines, useEverywhere } from '@/affirmations/everywhereStore';
 import { TEXT } from '@/affirmations/everywhereText';
+import { EDIT } from '@/affirmations/editText';
+import { listChoices } from '@/affirmations/listChoices';
 import {
   BATTERY_STOPS, RATE, VOLUME, VOICE_SPEEDS, capsFor, clampMix, clampVoiceVolume, effectiveVolume, hhmm, mayStart, perHour, shownForMs,
 } from '@/affirmations/bgvoice';
@@ -46,7 +48,7 @@ function Stepper({ label, text, onMinus, onPlus, minusLabel, plusLabel, atMin, a
 export default function BackgroundVoiceSettings() {
   const t = useTheme();
   const dark = useDark();
-  const { on, content } = useContent();
+  const { on } = useContent();
   const lang = useOnboarding().saved.lang;
   const L = (x: Parameters<typeof t3>[0]) => t3(x, lang);
   const ev = useEverywhere();
@@ -63,9 +65,7 @@ export default function BackgroundVoiceSettings() {
 
   const enabled = on('bg_voice') && on('affirm_everywhere');
   const caps = capsFor(os, !!native);
-  const lines = useMemo(() => cleanRows((content as any).affirm_lines), [content]);
-  const pool = useMemo(() => linesFor(lines, ev.category, ev.unticked), [lines, ev.category, ev.unticked]);
-  const listed = useMemo(() => linesFor(lines, ev.category), [lines, ev.category]);
+  const { own, lines, listed, pool, lists } = useBackgroundLines(ev);
   const gapSec = ev.intervalSec ?? clampInterval(10);
   const ownCount = pool.filter((l) => recordings[l.id]).length;
   const section: SectionId = open ?? 'start';
@@ -146,7 +146,13 @@ export default function BackgroundVoiceSettings() {
         return (
           <>
             <Text accessibilityLiveRegion="polite" style={[type.bodyStrong, { color: t.ink }]}>{`${L(V.selected)}: ${pool.length}`}</Text>
-            {cats.length > 1 ? (
+            {on('affirm_edit') ? (
+              <>
+                <Label>{L(EDIT.source)}</Label>
+                <Choice label={L(EDIT.source)} value={ev.list} options={listChoices(lists, lang)} onChange={(v) => setEverywhere({ list: v })} />
+              </>
+            ) : null}
+            {!own && cats.length > 1 ? (
               <Choice label={L(TEXT.list)} value={ev.category} options={[['all', L(TEXT.all)], ...cats.map((c) => [c, c] as [string, string])]} onChange={(c) => setEverywhere({ category: c })} />
             ) : null}
             {!lines.length ? <Help>{L(V.noLines)}</Help> : (
@@ -168,11 +174,11 @@ export default function BackgroundVoiceSettings() {
             <Help>{L(V.positionHelp)}</Help>
             <View accessible accessibilityLabel={L(V.sections.position)} style={{ alignSelf: 'flex-start', width: 120, height: 200, borderRadius: radius.tile, borderWidth: 2, borderColor: t.line, backgroundColor: t.card, overflow: 'hidden' }}>
               {(() => {
-                const band = ev.position === 'top' ? [14, 16] : ev.position === 'middle' ? [38, 20] : ev.position === 'bottom' ? [60, 16] : [18, 56];
-                return <View style={{ position: 'absolute', left: 10, right: 10, top: `${band[0]}%`, height: `${band[1]}%`, borderRadius: radius.control, backgroundColor: t.accent, opacity: 0.35 }} />;
+                const [from, span] = BAND[ev.place];
+                return <View style={{ position: 'absolute', left: 10, right: 10, top: `${from}%`, height: `${span}%`, borderRadius: radius.control, backgroundColor: t.accent, opacity: 0.35 }} />;
               })()}
             </View>
-            <Choice label={L(V.sections.position)} value={ev.position} options={POSITIONS.map((p) => [p, L(V.positions[p])])} onChange={(p) => setEverywhere({ position: p })} />
+            <Choice label={L(V.sections.position)} value={ev.place} options={PLACES.map((p) => [p, L(EDIT.places[p])])} onChange={(p) => setEverywhere({ place: p })} />
           </>
         );
       case 'look': {

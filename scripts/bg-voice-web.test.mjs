@@ -37,15 +37,15 @@ const LINES = ['I am calm and steady', 'I am thankful for today', 'I can take on
 const KEY = 'sangat-saathi:affirm-everywhere:v1';
 const ON = { on: true, noticeAccepted: true, speed: 'quick' };
 let failures = 0;
-async function check(name, { width = 390, flag = 'on', prefs = null }, fn) {
-  const context = await browser.newContext({ viewport: { width, height: width > 600 ? 800 : 780 }, serviceWorkers: 'block' });
+async function check(name, { width = 390, flag = 'on', edit = 'off', prefs = null }, fn) {
+  const context = await browser.newContext({ viewport: { width, height: width > 600 ? 800 : 780 }, serviceWorkers: 'block', colorScheme: process.env.SCHEME || 'light' });
   const errors = [];
   await context.route('**/*', (r) => {
     const u = r.request().url();
     if (u.startsWith(origin)) return r.continue();
     if (u.startsWith(API + '/api/content')) {
       return r.fulfill({ status: 200, contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*' },
-        body: JSON.stringify({ version: 1, config: { feat_affirm_everywhere: 'on', feat_bg_voice: flag, feat_onboarding: 'off' }, affirm_lines: LINES.map((text, i) => ({ id: 'a' + i, text, category: 'calm' })) }) });
+        body: JSON.stringify({ version: 1, config: { feat_affirm_everywhere: 'on', feat_bg_voice: flag, feat_affirm_edit: edit, feat_onboarding: 'off' }, affirm_lines: LINES.map((text, i) => ({ id: 'a' + i, text, category: 'calm' })) }) });
     }
     return r.abort();
   });
@@ -68,7 +68,7 @@ async function check(name, { width = 390, flag = 'on', prefs = null }, fn) {
       if (performance.now() - t0 > ms) { clearInterval(iv); done({ max, seen, ...info }); }
     }, 50);
   }), [LINES, ms]);
-  try { await fn({ page, watch, errors }); assert.deepEqual(errors, [], 'console errors: ' + errors.join(' | ')); console.log(`ok  : ${name}`); }
+  try { await fn({ page, watch, errors }); if (process.env.SHOTS) await page.screenshot({ path: join(process.env.SHOTS, `${process.env.SCHEME || 'light'}-${width}-${name.replace(/[^a-z]+/gi, '-').slice(0, 30)}.png`) }); assert.deepEqual(errors, [], 'console errors: ' + errors.join(' | ')); console.log(`ok  : ${name}`); }
   catch (e) { failures++; console.log(`FAIL: ${name}\n        ${e.message.split('\n')[0]}`); }
   await context.close();
 }
@@ -102,6 +102,14 @@ await check('390px: a line can be unticked and the count follows', { width: 390 
   await page.getByText('Selected: 3').waitFor({ timeout: 20000 });
   await page.getByRole('switch', { name: LINES[0] }).click();
   await page.getByText('Selected: 2').waitFor();
+});
+await check("390px: job 117's ready lists can be chosen, and the lines and count follow", { width: 390, edit: 'on' }, async ({ page }) => {
+  await page.goto(origin + '/affirmations/voice');
+  await page.getByRole('button', { name: 'Affirmations', exact: true }).click();
+  await page.getByText('Selected: 3').waitFor({ timeout: 20000 });
+  await page.getByText(/: Calm$/).click();
+  await page.getByText(LINES[0]).waitFor({ state: 'detached' });
+  assert.equal(await page.getByText('Selected: 3').count(), 0);
 });
 await check('390px: Run all day says honestly that a browser cannot run with the tab closed', { width: 390 }, async ({ page }) => {
   await page.goto(origin + '/affirmations/voice');

@@ -9,13 +9,13 @@ import { fonts, GURMUKHI_LINE } from '@/ui';
 import { useReducedMotion } from '@/simran/hooks';
 import { useListen } from '@/listen/PlayerProvider';
 import {
-  clampOpacity, clampSize, colourFor, cleanRows, createLimiter, linesFor, mayRun, mayShowHere, pickLine, placeFor, planFor,
+  clampOpacity, clampSize, colourFor, createLimiter, mayRun, mayShowHere, pickLine, placeFor, planFor,
   type EverywhereLine,
 } from './everywhere';
-import { useEverywhere } from './everywhereStore';
+import { useBackgroundLines, useEverywhere } from './everywhereStore';
 import { getSession } from './bgvoiceStore';
 import { lineForSlot, slotOf } from './bgvoice';
-
+import { markSeen } from './storage';
 const useNative = Platform.OS !== 'web';
 
 // True while a text box has the focus (web: any input; phone: while the device keyboard is up).
@@ -45,8 +45,8 @@ export default function Everywhere() {
   const path = usePathname();
   const typing = useTyping();
   const playing = useListen().phase === 'playing';
-  const lines = useMemo(() => cleanRows((content as any).affirm_lines), [content]);
-  const pool = useMemo(() => linesFor(lines, prefs.category, prefs.unticked), [lines, prefs.category, prefs.unticked]);
+  const editOn = on('affirm_edit');
+  const { pool } = useBackgroundLines(prefs);
   const run = mayRun(on('affirm_everywhere'), prefs);
   const size = clampSize(prefs.size);
   const voiceFeature = on('bg_voice');
@@ -61,7 +61,7 @@ export default function Everywhere() {
 
   useEffect(() => {
     if (!run || !pool.length) { setShown(null); return; }
-    const plan = { ...planFor(prefs.speed, prefs.intervalSec), peak: clampOpacity(prefs.opacity) };
+    const plan = planFor(prefs.speed, prefs.intervalSec, prefs.opacity);
     const limiter = createLimiter();
     let timer: ReturnType<typeof setTimeout> | undefined;
     let anim: Animated.CompositeAnimation | undefined;
@@ -81,8 +81,9 @@ export default function Everywhere() {
       const line = voiceFeature && s.running ? lineForSlot(pool, s.seed, slotOf(Date.now(), s.startedAt, plan.gap)) : pickLine(pool, last, Math.random());
       if (!line) { next(); return; }
       last = line.id;
-      const p = placeFor(Math.random(), Math.random(), prefsRef.current.position);
+      const p = placeFor(Math.random(), Math.random(), prefsRef.current.place);
       setShown({ line, top: p.top, left: p.left });
+      if (editOn) markSeen(line.id);
       if (still) {
         // Reduced motion: one steady faint line, no fade, replaced slowly.
         opacity.setValue(plan.peak);
@@ -99,7 +100,7 @@ export default function Everywhere() {
     };
     next();
     return () => { live = false; if (timer) clearTimeout(timer); anim?.stop(); opacity.setValue(0); setShown(null); };
-  }, [run, pool, prefs.speed, prefs.intervalSec, prefs.opacity, prefs.position, voiceFeature, still, opacity]);
+  }, [run, pool, prefs.speed, prefs.intervalSec, prefs.opacity, prefs.place, voiceFeature, still, opacity, editOn]);
 
   // Hide at once when the screen no longer allows it (a reader opened, a box focused, audio started).
   const blocked = !mayShowHere(prefs, { path, typing, playing });
@@ -120,5 +121,5 @@ export default function Everywhere() {
 }
 
 const styles = StyleSheet.create({
-  word: { position: 'absolute', maxWidth: '60%', fontFamily: fonts.body, fontSize: 22, lineHeight: GURMUKHI_LINE(22) },
+  word: { position: 'absolute', maxWidth: '60%', fontFamily: fonts.body },
 });

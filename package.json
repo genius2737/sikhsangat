@@ -82,6 +82,7 @@
     "test:affirm-everywhere": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/affirmations/everywhere.test.mjs",
     "test:bg-voice": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/affirmations/bgvoice.test.mjs",
     "test:bg-voice-web": "node scripts/bg-voice-web.test.mjs",
+    "test:affirm-edit": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/affirmations/edit.test.mjs",
     "test:affirm-everywhere-web": "node scripts/affirm-everywhere-web.test.mjs",
     "test:dark-text": "node src/affirmations/darktext.test.mjs",
     "test:accounts": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/accounts/logic.test.mjs",

@@ -59,16 +59,16 @@ export default function Affirmations() {
                 style={({ pressed }) => ({ minWidth: 96, paddingLeft: 12, alignItems: 'flex-end', justifyContent: 'center', opacity: pressed ? 0.6 : 1 })}
               >
                 <Text style={[type.label, { color: t.ink }]}>{S.open}</Text>
-                <Text style={[type.small, { color: t.sub }]}>{S.lines(COUNTS[th])}</Text>
+                <Text style={[type.small, { color: t.sub }]}>{S.lines(on("affirm_edit") && st.lists.find((l) => l.base === th) ? st.lists.find((l) => l.base === th)!.items.filter((i) => !i.off).length : COUNTS[th])}</Text>
               </Pressable>
             </View>
           ))}
         </View>
 
         <SectionTitle title={S.myLists} action={S.edit} onAction={() => router.push('/affirmations/lists')} />
-        {st.lists.length ? (
+        {st.lists.some((l) => !l.base) ? (
           <ListGroup>
-            {st.lists.map((l) => (
+            {st.lists.filter((l) => !l.base).map((l) => (
               <ListItem key={l.id} icon="list" label={l.name} detail={S.lines(l.items.length)}
                 onPress={() => (ready && l.items.length ? startPlaying({ kind: 'list', id: l.id }) : router.push({ pathname: '/affirmations/list', params: { id: l.id } }))} />
             ))}

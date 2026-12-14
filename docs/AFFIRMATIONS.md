@@ -66,3 +66,15 @@ Called **"background affirmations"** everywhere; the app makes no claim that the
 - **Run all day (Android only, off by default):** battery warning, permission screen (battery optimisation, notifications, and show over other apps only in a build that includes the overlay of PR #92; each with why and Granted/Denied), optional schedule (for example 9 pm to 6 am), stop below a chosen battery level (10/15/20/30% or never). On the web and iPhone it only explains honestly why it is not available.
 - **Not verified on a real phone:** screen-off playback, ducking, the notification buttons, the wake lock, the permission screens and iPhone background audio. See `notes/120-background-voice-track.md`. **Punjabi and Hindi text is our own first version: native speaker to check** (`bgvoiceText.ts`).
 - Tests: `npm run test:bg-voice` and `npm run test:bg-voice-web`. Undo: switch `feat_bg_voice` off; to remove the code delete `<BackgroundVoice />` from `app/_layout.tsx`, `modules/sangat-bgvoice`, `plugins/withBgVoice.js` and its entry in `app.json`.
+
+## Changeable lists (`feat_affirm_edit`, job 117)
+
+Off by default (`DEFAULT_CONFIG`, not in `MVP_ON`). With it off nothing below shows and ready lists stay read-only.
+
+- **Ready lists** (Calm, Confidence, Sleep and the rest) can be changed: "Change this list" makes the person's own version (`r-<theme>`, `base` set, same line ids). Edit, delete, reorder, add, switch a line off (eye button) and see "Seen N times". **Back to the original** removes that version; the words in `words.ts` are never edited, so the dashboard and Preview keep the defaults. Recordings survive a reset.
+- **Own lists**: name, language (English, Punjabi, Hindi), lines (several at once with semicolons or new lines), make a copy, rename, reorder, delete. Limits: 100 lines, 140 letters a line, 30 lists. Gurbani marks are refused as before.
+- **Where it is kept**: on the phone (`affirmations:v1`). With an account and `feat_accounts` on, the lists (not recordings, not look or sound choices) go in the sync section `affirm_lists` (`backend/progress.js`): newest copy of a list wins, deleted lists are remembered (`gone`). Sent only while `feat_affirm_edit` is on.
+- **Background layer** (job 88): Settings > Background affirmations has "Which words": the dashboard list or any ready or own list (only lines switched on), a status card ("Active - showing N messages, every N seconds" with a Stop button), a lines-an-hour read-out, position, text size and "how faint". Every choice goes through the PR #84 limits (`CAPS`); the faintest to clearest values are 0.10 to 0.22 and cannot go higher. Font and colour choice and a background voice for the layer came with job 120 (below); both jobs share the same saved settings.
+- Words: `src/affirmations/editText.ts` (English, Punjabi, Hindi). Punjabi and Hindi are our own first version and need a native speaker's check.
+- Tests: `npm run test:affirm-edit`.
+- Undo: switch `feat_affirm_edit` off. Saved changes stay on the phone and show again when it is switched back on.

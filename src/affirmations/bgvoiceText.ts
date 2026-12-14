@@ -52,12 +52,6 @@ export const V = {
   },
   // Position
   positionHelp: { en: 'Where on the screen the faint line appears.', pa: 'ਹਲਕੀ ਸਤਰ ਸਕਰੀਨ ਤੇ ਕਿੱਥੇ ਦਿਖਦੀ ਹੈ।', hi: 'हल्की पंक्ति स्क्रीन पर कहाँ दिखती है।' },
-  positions: {
-    any: { en: 'Anywhere', pa: 'ਕਿਤੇ ਵੀ', hi: 'कहीं भी' },
-    top: { en: 'Top', pa: 'ਉੱਪਰ', hi: 'ऊपर' },
-    middle: { en: 'Middle', pa: 'ਵਿਚਕਾਰ', hi: 'बीच में' },
-    bottom: { en: 'Bottom', pa: 'ਹੇਠਾਂ', hi: 'नीचे' },
-  },
   // Font and colour
   preview: { en: 'Preview', pa: 'ਝਲਕ', hi: 'पूर्वावलोकन' },
   sampleLine: { en: 'I am calm and steady.', pa: 'ਮੈਂ ਸ਼ਾਂਤ ਅਤੇ ਸਥਿਰ ਹਾਂ।', hi: 'मैं शांत और स्थिर हूँ।' },

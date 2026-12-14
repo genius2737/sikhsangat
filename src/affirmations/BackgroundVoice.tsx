@@ -3,15 +3,15 @@
 // same line the faint layer shows for the same moment (see lineForSlot), at a low audible volume, and keeps going with
 // the screen off: Android through the foreground service (modules/sangat-bgvoice), iPhone through the audio background
 // mode, and the web only while the page is open (Media Session on an installed web app). Stop silences everything.
-import React, { useEffect, useMemo, useRef } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { Platform } from 'react-native';
 import * as Speech from 'expo-speech';
 import { setAudioModeAsync, useAudioPlayer } from 'expo-audio';
 import { useContent } from '@/content';
 import { useOnboarding } from '@/onboarding/store';
 import { useListen } from '@/listen/PlayerProvider';
-import { cleanRows, linesFor, planFor } from './everywhere';
-import { useEverywhere, setEverywhere } from './everywhereStore';
+import { planFor } from './everywhere';
+import { useBackgroundLines, useEverywhere, setEverywhere } from './everywhereStore';
 import { useAffirmations } from './storage';
 import { RATE, allDayMayRun, effectiveVolume, lineForSlot } from './bgvoice';
 import { pauseSession, stopSession, useSession, waitSession, useBgVoice } from './bgvoiceStore';
@@ -32,7 +32,7 @@ function onBeat(fn: () => void): () => void {
 }
 
 export default function BackgroundVoice() {
-  const { on, content } = useContent();
+  const { on } = useContent();
   const lang = useOnboarding().saved.lang;
   const ev = useEverywhere();
   const vp = useBgVoice();
@@ -41,8 +41,7 @@ export default function BackgroundVoice() {
   const otherAudio = useListen().phase === 'playing';
   const feature = on('bg_voice') && on('affirm_everywhere');
   const live = feature && session.running;
-  const lines = useMemo(() => cleanRows((content as any).affirm_lines), [content]);
-  const pool = useMemo(() => linesFor(lines, ev.category, ev.unticked), [lines, ev.category, ev.unticked]);
+  const { pool } = useBackgroundLines(ev);
   const plan = planFor(ev.speed, ev.intervalSec);
 
   // The latest values, read by timers without restarting them.

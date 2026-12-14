@@ -1,13 +1,15 @@
 // Settings for background affirmations (feat_affirm_everywhere). Every choice is saved on the phone at once.
-import React, { useMemo, useState } from 'react';
+import React, { useState } from 'react';
 import { Text, View } from 'react-native';
 import { Stack } from 'expo-router';
 import { Button, Card, Screen, SectionTitle, type, useTheme } from '@/ui';
 import { useContent } from '@/content';
 import { useOnboarding } from '@/onboarding/store';
 import { Choice, Help, Label, Toggle } from '@/affirmations/components';
-import { SCREEN_GROUPS, SPEEDS, categoriesOf, cleanRows, type ScreenGroup } from '@/affirmations/everywhere';
-import { setEverywhere, useEverywhere } from '@/affirmations/everywhereStore';
+import { PLACES, SCREEN_GROUPS, SIZES, SIZE_PX, SPEEDS, STRENGTH, STRENGTHS, categoriesOf, everySeconds, perHour, planFor, type ScreenGroup } from '@/affirmations/everywhere';
+import { EDIT } from '@/affirmations/editText';
+import { listChoices } from '@/affirmations/listChoices';
+import { setEverywhere, useBackgroundLines, useEverywhere } from '@/affirmations/everywhereStore';
 import { TEXT, t3 } from '@/affirmations/everywhereText';
 
 export default function BackgroundAffirmations() {
@@ -16,7 +18,9 @@ export default function BackgroundAffirmations() {
   const lang = useOnboarding().saved.lang;
   const p = useEverywhere();
   const [asking, setAsking] = useState(false);
-  const lines = useMemo(() => cleanRows((content as any).affirm_lines), [content]);
+  const editOn = on('affirm_edit');
+  const { own, lines, pool, lists } = useBackgroundLines(p);
+  const plan = planFor(p.speed, p.intervalSec);
   const L = (x: Parameters<typeof t3>[0]) => t3(x, lang);
   const enabled = on('affirm_everywhere');
 
@@ -47,13 +51,41 @@ export default function BackgroundAffirmations() {
               </Card>
             ) : null}
             <Toggle label={L(TEXT.pause)} detail={L(TEXT.pauseHelp)} value={p.paused} onChange={(v) => setEverywhere({ paused: v })} />
-            {!lines.length ? <Help>{L(TEXT.noLines)}</Help> : null}
+            {p.on && !p.paused && pool.length ? (
+              <Card tone="sand">
+                <Text accessibilityRole="header" style={[type.bodyStrong, { color: t.ink }]}>
+                  {`${L(EDIT.active)} - ${L(EDIT.showing)} ${pool.length} ${L(EDIT.messages)}, ${L(EDIT.every)} ${everySeconds(plan)} ${L(EDIT.seconds)}`}
+                </Text>
+                <Text style={[type.body, { color: t.ink, marginTop: 4 }]}>{`${perHour(plan)} ${L(EDIT.perHour)}`}</Text>
+                <View style={{ marginTop: 10, alignSelf: 'flex-start' }}><Button title={L(EDIT.stop)} icon="stop" onPress={() => setEverywhere({ on: false })} /></View>
+              </Card>
+            ) : null}
+            {!pool.length ? <Help>{L(own ? EDIT.noneOn : TEXT.noLines)}</Help> : null}
+            {editOn ? (
+              <>
+                <SectionTitle title={L(EDIT.source)} />
+                <Choice label={L(EDIT.source)} value={p.list} options={listChoices(lists, lang)} onChange={(v) => setEverywhere({ list: v })} />
+              </>
+            ) : null}
 
             <SectionTitle title={L(TEXT.speed)} />
-            <Choice label={L(TEXT.speed)} value={p.speed} options={SPEEDS.map((s) => [s, L(TEXT.speeds[s])])} onChange={(s) => setEverywhere({ speed: s })} />
+            <Choice label={L(TEXT.speed)} value={p.intervalSec === null ? p.speed : ('' as typeof p.speed)} options={SPEEDS.map((s) => [s, L(TEXT.speeds[s])])} onChange={(s) => setEverywhere({ speed: s, intervalSec: null })} />
             <Help>{L(TEXT.speedHelp)}</Help>
+            {editOn ? (
+              <>
+                <SectionTitle title={L(EDIT.position)} />
+                <Choice label={L(EDIT.position)} value={p.place} options={PLACES.map((x) => [x, L(EDIT.places[x])] as [typeof x, string])} onChange={(v) => setEverywhere({ place: v })} />
+                <SectionTitle title={L(EDIT.size)} />
+                <Choice label={L(EDIT.size)} value={p.size} options={SIZES.map((x) => [SIZE_PX[x], L(EDIT.sizes[x])] as [number, string])} onChange={(v) => setEverywhere({ size: v })} />
+                <SectionTitle title={L(EDIT.strength)} />
+                <Choice label={L(EDIT.strength)} value={p.opacity} options={STRENGTHS.map((x) => [STRENGTH[x], L(EDIT.strengths[x])] as [number, string])} onChange={(v) => setEverywhere({ opacity: v })} />
+                <Help>{L(EDIT.strengthHelp)}</Help>
+                <SectionTitle title={L(EDIT.permTitle)} />
+                <Help>{L(EDIT.perm)}</Help>
+              </>
+            ) : null}
 
-            {categoriesOf(lines).length > 1 ? (
+            {!own && categoriesOf(lines).length > 1 ? (
               <>
                 <Label>{L(TEXT.list)}</Label>
                 <Choice label={L(TEXT.list)} value={p.category}
