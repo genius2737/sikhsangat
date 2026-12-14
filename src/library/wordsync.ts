@@ -223,5 +223,11 @@ export function readerLine(tm: WordTimings, m: VerseMatch, t: number): number {
   return cur ? m.verseOf[cur[0]] : -1;
 }
 
+// Start time (seconds) of the first sung line matched to a verse, or null: no timing, no seeking.
+export function timeOfVerse(tm: WordTimings, m: VerseMatch, verse: number): number | null {
+  const j = m.verseOf.indexOf(verse);
+  return j >= 0 ? tm.lines[j].start : null;
+}
+
 // The verse to keep in view while playing (-1 before the first matched line).
 export const readerFocus = (tm: WordTimings, m: VerseMatch, t: number) => m.focusOf[focusLine(tm, t)] ?? -1;

@@ -1,0 +1,68 @@
+// Gurmukhi sound (feat_gurmukhi_sound): the hook the screens use to speak a letter, sign, cell or word.
+// Plays the owner's approved recording when there is one, else the phone's Punjabi voice (named "computer voice"), else nothing.
+import { useCallback, useEffect, useRef, useState } from 'react';
+import * as Speech from 'expo-speech';
+import { useAudioPlayer } from 'expo-audio';
+import { API_URL, useContent } from '@/content';
+import { hasPunjabiVoice } from '@/learn/hooks';
+import { buildLookup, pickSource, RATE, type Clip, type Source, type Speed } from './sound';
+
+// One fetch of the approved recordings, shared by every screen, asked again after five minutes.
+let shared: { at: number; lookup: Promise<Map<string, Clip>> } | null = null;
+function loadClips(): Promise<Map<string, Clip>> {
+  if (shared && Date.now() - shared.at < 5 * 60_000) return shared.lookup;
+  const lookup = (async () => {
+    if (!API_URL) return new Map<string, Clip>();
+    const ctl = new AbortController();
+    const timer = setTimeout(() => ctl.abort(), 8000);
+    try {
+      const r = await fetch(`${API_URL}/api/gurmukhi-sound`, { signal: ctl.signal });
+      if (!r.ok) throw new Error(String(r.status));
+      return buildLookup(await r.json());
+    } finally { clearTimeout(timer); }
+  })();
+  shared = { at: Date.now(), lookup };
+  lookup.catch(() => { if (shared?.lookup === lookup) shared = null; }); // a failed ask is tried again next time
+  return lookup;
+}
+
+export type SoundState = 'loading' | 'ready' | 'offline';
+
+export function useSound() {
+  const { on } = useContent();
+  const enabled = on('gurmukhi_sound');
+  const [lookup, setLookup] = useState<Map<string, Clip>>(new Map());
+  const [state, setState] = useState<SoundState>('loading');
+  const [voice, setVoice] = useState(false);
+  const player = useAudioPlayer(null);
+  const live = useRef(true);
+
+  useEffect(() => { live.current = true; return () => { live.current = false; Speech.stop(); }; }, []);
+  useEffect(() => {
+    if (!enabled) return;
+    setState('loading');
+    loadClips().then((m) => { if (live.current) { setLookup(m); setState('ready'); } }).catch(() => { if (live.current) setState('offline'); });
+    hasPunjabiVoice().then((ok) => { if (live.current) setVoice(ok); }).catch(() => {});
+  }, [enabled]);
+
+  const source = useCallback((text: string): Source => pickSource(text, lookup, API_URL, voice), [lookup, voice]);
+
+  const stop = useCallback(() => { Speech.stop(); try { player.pause(); } catch {} }, [player]);
+  const play = useCallback((text: string, speed: Speed = 'normal'): Source => {
+    const s = pickSource(text, lookup, API_URL, voice);
+    stop();
+    try {
+      if (s.kind === 'recording') {
+        player.replace({ uri: s.url });
+        player.setPlaybackRate(RATE[speed]);
+        player.play();
+      } else if (s.kind === 'voice') {
+        Speech.speak(text, { language: 'pa-IN', rate: RATE[speed] });
+      }
+    } catch {}
+    return s;
+  }, [lookup, voice, player, stop]);
+
+  return { enabled, state, source, play, stop, voice };
+}
+export type Sound = ReturnType<typeof useSound>;

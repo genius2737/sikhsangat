@@ -4,14 +4,17 @@ import { View, useWindowDimensions } from 'react-native';
 import { Tabs } from 'expo-router';
 import { Icon, IconName } from '@/art/Icon';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { fonts, useTheme, radius, MIN_TOUCH, column } from '@/ui';
+import { fonts, usePolish, useTheme, radius, MIN_TOUCH, column } from '@/ui';
 import { useContent } from '@/content';
 import { SearchButton } from '@/search/SearchButton';
+import { useChrome } from '@/chrome/useChrome';
 
 export default function TabsLayout() {
   const t = useTheme();
+  const polish = usePolish();
   const insets = useSafeAreaInsets();
   const { on } = useContent();
+  const ct = useChrome();
   // On a wide screen the navigation draws its header in a box about 960 px wide, but the screens read in the 640 px
   // `column`; the header's edges move in so the title and the search button line up with the content.
   const win = useWindowDimensions().width;
@@ -27,13 +30,14 @@ export default function TabsLayout() {
       screenOptions={{
         tabBarActiveTintColor: t.ink,
         tabBarInactiveTintColor: t.sub,
-        tabBarStyle: { backgroundColor: t.bg, borderTopColor: t.line, height: 64 + Math.max(insets.bottom, 20), paddingTop: 10 },
+        tabBarStyle: { backgroundColor: polish ? t.card : t.bg, borderTopColor: polish ? t.edge : t.line, height: 64 + Math.max(insets.bottom, 20), paddingTop: 10 },
         tabBarItemStyle: { minHeight: MIN_TOUCH },
         // The highlight is 56 wide, or as wide as the tab when that is narrower (200% zoom on a phone).
         tabBarIconStyle: { width: '100%', maxWidth: 56 },
         // Label under the icon at every width: beside it (the default from 768 px) the highlight covered the label.
         tabBarLabelPosition: 'below-icon',
-        tabBarLabelStyle: { fontFamily: fonts.medium, fontSize: 12, marginTop: 4 },
+        // At about 200 px (200% zoom on a small phone) five tabs leave 29 px for a label: a smaller size lets "Nitnem" and "Simran" show whole.
+        tabBarLabelStyle: { fontFamily: polish ? fonts.bold : fonts.medium, fontSize: win < 220 ? 9 : 12, marginTop: 4 },
         headerStyle: { backgroundColor: t.bg },
         headerShadowVisible: false,
         headerTintColor: t.ink,
@@ -44,18 +48,18 @@ export default function TabsLayout() {
         headerRight: ({ tintColor }) => <SearchButton color={tintColor} style={{ marginRight: 8 + inset }} />,
       }}
     >
-      <Tabs.Screen name="index" options={{ title: 'Home', headerShown: false, tabBarIcon: icon('home') }} />
-      <Tabs.Screen name="nitnem" options={{ title: 'Nitnem', tabBarIcon: icon('book'), href: on('nitnem') ? undefined : null }} />
-      <Tabs.Screen name="listen" options={{ title: 'Listen', tabBarIcon: icon('musical-notes'), href: on('listen') ? undefined : null }} />
+      <Tabs.Screen name="index" options={{ title: ct('Home'), headerShown: false, tabBarIcon: icon('home') }} />
+      <Tabs.Screen name="nitnem" options={{ title: ct('Nitnem'), tabBarIcon: icon('book'), href: on('nitnem') ? undefined : null }} />
+      <Tabs.Screen name="listen" options={{ title: ct('Listen'), tabBarIcon: icon('musical-notes'), href: on('listen') ? undefined : null }} />
       <Tabs.Screen
         name="simran"
         options={{
-          title: 'Simran',
+          title: ct('Simran'),
           tabBarIcon: icon('mala'),
           href: on('simran') ? undefined : null,
         }}
       />
-      <Tabs.Screen name="more" options={{ title: 'More', tabBarIcon: icon('grid') }} />
+      <Tabs.Screen name="more" options={{ title: ct('More'), tabBarIcon: icon('grid') }} />
     </Tabs>
   );
 }

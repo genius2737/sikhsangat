@@ -32,6 +32,7 @@ export type Content = {
   learn_words: any[]; learn_sentences: any[]; learn_passages: any[]; // Learn Gurmukhi / Punjabi, cleaned in src/learn/logic.ts
   harmonium_lessons: any[]; harmonium_exercises: any[]; harmonium_melodies: any[]; // Learn Harmonium, cleaned in src/harmonium/logic.ts
   vyakhya: any[]; sources: any[]; // Vyakhya links and their sources, cleaned in src/vyakhya/logic.ts
+  affirm_lines: any[]; // Background affirmations: the owner's own lines from the dashboard, cleaned in src/affirmations/everywhere.ts
   bani_audio: any[]; // Paath audio: approved links to official players, cleaned in src/paath/logic.ts
   // Sections waiting for review (owner request v4, part 2; backend/review.js), cleaned in src/review/logic.ts. They come
   // only from the server, which sends them once their switch shows them: the app carries none of them itself.
@@ -46,36 +47,47 @@ const DEFAULT_CONFIG: Config = {
   // Shipped and on by default: the Kirtan library (Listen > Kirtan and More), Katha and Videos (docs/MEDIA-FOLDERS.md), and
   // the one Sikh History folder (Home and More; docs/SIKH-HISTORY.md).
   feat_kirtan_library: 'on', feat_katha: 'on', feat_videos: 'on', feat_history: 'on',
-  feat_listen: 'off', feat_calendar: 'off', feat_gurmukhi: 'off', feat_library: 'off', feat_games: 'off', feat_harmonium: 'off', feat_familytree: 'off', feat_pothi: 'off', feat_affirmations: 'off', feat_accounts: 'off', feat_social_login: 'off', feat_points: 'off', feat_voice: 'off', feat_amritvela: 'on', feat_radio: 'off', feat_radio_volume: 'off', feat_admin_volume: 'off', feat_vyakhya: 'off', feat_feedback: 'off', feat_sources: 'off', feat_search: 'off', feat_paath_audio: 'off', feat_bani_folders: 'off', feat_my_nitnem: 'off', feat_keyboard: 'off', feat_keypads: 'off', feat_three_scripts: 'off', // Gurmukhi, Roman and Devanagari lines with meanings, switchable in the reader and Nitnem
+  feat_listen: 'off', feat_calendar: 'off', feat_gurmukhi: 'off', feat_library: 'off', feat_games: 'off', feat_harmonium: 'off', feat_familytree: 'off', feat_pothi: 'off', feat_affirmations: 'off', feat_accounts: 'off', feat_social_login: 'off', feat_points: 'off', feat_voice: 'off', feat_amritvela: 'on', feat_radio: 'off', feat_radio_volume: 'off', feat_admin_volume: 'off', feat_vyakhya: 'off', feat_feedback: 'off', feat_sources: 'off', feat_search: 'off', feat_paath_audio: 'off', feat_bani_folders: 'off', feat_my_nitnem: 'off', feat_keyboard: 'off', feat_keypads: 'off', feat_three_scripts: 'off', feat_gutkas_pothi: 'off', feat_sikhnet_links: 'off', feat_amritvela_local: 'off', feat_fav_folders: 'off', feat_nitnem_folder: 'off', feat_clean_names: 'off', feat_gurmukhi_sound: 'off', feat_bani_audio_fix: 'off', // Gurmukhi, Roman and Devanagari lines with meanings, switchable in the reader and Nitnem
+  feat_easy_mode: 'off', // Easy Home: a short Home with a few big rows (Hukamnama, Nitnem, kirtan, favourites, Gurdwaras, search, text size)
   feat_reminders_fix: 'off', // Calendar reminders that work: set, list, edit, delete, repeat yearly, on the day or 1 day before, phone and web, Nitnem daily reminder
   feat_seek10: 'off', // Back 10 s / Forward 10 s on the mini player and the reader's audio bar (the full player has them already)
   feat_repeat_all: 'off',
   feat_practice_score: 'off',
   feat_harmonium_tutor_landscape: 'off',
   feat_share_card: 'off',
+  feat_inapp_links: 'off', // links open inside the app: media plays in our player, pages in the viewer, one labelled website button where a site refuses (src/links/plan.ts)
+  feat_inapp_external_player: 'off', // SoundCloud and SikhNet Play links play inside our own player screen (src/inapp/logic.ts)
+  feat_path_side_pane: 'off', // Sections side pane in every bani reader: jump to any ashtpadi / pauri / shabad, search by first letters, resume
   feat_list_search: 'off', // search inside Sehaj Paath, Amrit Keertan, Karaoke and News
   feat_search_scopes: 'off', // search everywhere or only in this section, a box in every long list (src/search/scopes.ts)
   feat_a11y_pass: 'off',
+  feat_design_polish: 'off', // Home hero and quick tiles, skeleton loading, paper reading page, refined tab bar (job 121)
+  feat_credits_page: 'off', // the Credits page and its rows in More and Settings (job 122)
+  feat_guru_images: 'off', // approved, licensed Guru pictures only; the owner approves each by eye (src/credits)
   feat_reduced_motion: 'off',
+  feat_titles_i18n: 'off', // track, album, folder, ragi and raag titles in Punjabi or Hindi (src/titles); needs a native reader
+  feat_chrome_i18n: 'off', // Punjabi and Hindi words on the tab bar, Home, More, Simran and Listen (src/chrome/strings.ts); needs a native reader
   feat_daily_hukamnama: 'off', // Today's Hukamnama with SGPC's audio link (needs the server: the record per date is made there)
   feat_karaoke_scripts: 'off', // karaoke in three languages: Hindi words, Roman words, English and Hindi meaning under each Gurmukhi line, from BaniDB
   feat_meanings_punjabi: 'off', // Punjabi meaning first, then Hindi and English, with a switch for each (karaoke rows and reader)
   feat_karaoke_library: 'off', // word by word karaoke opens from the Library and any timed track; tracks without verified timing say so
   feat_admin_search: 'off', feat_admin_parity: 'off', // the dashboard's Admin search; the app itself has no use for it
   feat_audio_clean: 'off', // the dashboard's Audio clean review page (A and B); the app itself has no use for it
-  feat_news: 'off', feat_news_alerts: 'off', // News headlines, and the rare AI-chosen alerts (docs/NEWS.md)
+  feat_web_offline: 'off', // the website keeps its app shell for offline, an offline banner, and a 5 s limit with a clear message (src/offline)
+  feat_news: 'off', feat_news_alerts: 'off', feat_sikh_news: 'off', // News headlines, the rare AI-chosen alerts (docs/NEWS.md), and Sikh-only filtering with five categories
   feat_ask_ai: 'off', // Ask Sangat Saathi; the server also reports it off while it has no ASK_AI_KEY
   feat_preview_stamp: 'off', // preview server only: the build line at the foot of the screen (src/PreviewStamp.tsx)
   feat_speeches: 'off', feat_dhadi: 'off', // Speeches, Dhadi Vaar and SikhSong: their own folders
   // Waiting for review (backend/review.js): the server sends 'review' only from the preview build, 'on' once approved.
   feat_sakhis_more: 'off', feat_historic_gurdwaras: 'off', feat_personalities: 'off', feat_sikh_terms: 'off',
   feat_onboarding: 'off', onboarding_welcome: 'once', // welcome tour and Welcome screen (src/onboarding); onboarding_welcome 'signedout' shows Welcome on every start while signed out
+  feat_affirm_everywhere: 'off', // faint background affirmations on every screen, from the owner's own list (src/affirmations/BackgroundLayer.tsx)
   feat_about_sikhism: 'off', feat_sangrand: 'off', feat_gatka_turban: 'off',
 };
 const BUNDLED: Content = {
   // Sakhis: the approved English stories only; new stories and the Punjabi and Hindi text wait for review.
   version: 0, config: DEFAULT_CONFIG, gurus, sakhis: approvedSakhis(sakhis), names, events, radio, kirtan, announcements,
-  historic_gurdwaras: [], personalities: [], sikh_terms: [], about_sikhism: [],
+  historic_gurdwaras: [], personalities: [], sikh_terms: [], about_sikhism: [], affirm_lines: [],
   learn_words: learnWords, learn_sentences: learnSentences, learn_passages: learnPassages,
   harmonium_lessons: harmoniumLessons, harmonium_exercises: harmoniumExercises, harmonium_melodies: harmoniumMelodies,
   // The bundled copy of the sources keeps only what the server would send (name, kind, address, hidden).

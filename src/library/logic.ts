@@ -22,6 +22,8 @@ export type LibraryTrack = {
   artistGurmukhi: string; artistSource: string; author: string;
   // Karaoke the server has for it (by the rules of /track/:id/lines and /words): kirtan line timing, word timing, none.
   karaoke: Karaoke;
+  // false: found by name or attached by the owner, no word timings (the reader keeps auto-scroll). Absent: as before.
+  timed?: boolean;
 };
 export type Karaoke = '' | 'lines' | 'words';
 export type TrackPage = { total: number; offset: number; tracks: LibraryTrack[] };
@@ -54,6 +56,7 @@ export function parseTrack(t: any): LibraryTrack | null {
     page: isHttps(page) ? page : '', credit: str(t.credit) || DEFAULT_CREDIT, license: str(t.license),
     artistGurmukhi: str(t.artist) ? str(t.artistGurmukhi) : '', artistSource: str(t.artistSource), author: str(t.author),
     karaoke: t.karaoke === 'lines' || t.karaoke === 'words' ? t.karaoke : '',
+    ...(t.timed === false ? { timed: false } : {}),
   };
 }
 

@@ -4,6 +4,8 @@ import { Button, GText, P, type, useTheme } from '@/ui';
 import { Icon } from '@/art/Icon';
 import { ArchCrown } from '@/art';
 import { LETTERS } from '@/data/gurmukhi';
+import { SpeakRow, Tutor } from './SoundParts';
+import type { Sound } from './useSound';
 
 type Props = {
   index: number | null;
@@ -11,9 +13,10 @@ type Props = {
   onToggleLearned: (glyph: string) => void;
   onChange: (index: number) => void;
   onClose: () => void;
+  sound?: Sound; // Gurmukhi sound (feat_gurmukhi_sound); left out while the switch is off
 };
 
-export function LetterDetail({ index, learned, onToggleLearned, onChange, onClose }: Props) {
+export function LetterDetail({ index, learned, onToggleLearned, onChange, onClose, sound }: Props) {
   const t = useTheme();
   const letter = index === null ? null : LETTERS[index];
   const known = letter ? learned.includes(letter.glyph) : false;
@@ -39,6 +42,7 @@ export function LetterDetail({ index, learned, onToggleLearned, onChange, onClos
             <P muted>{letter.roman}</P>
             <P style={{ marginTop: 8, textAlign: 'center' }}>Sound: {letter.sound}</P>
             {letter.note ? <P muted style={{ marginTop: 4, textAlign: 'center' }}>{letter.note}</P> : null}
+            {sound?.enabled ? <View style={{ marginTop: 10 }}><SpeakRow sound={sound} text={letter.glyph} name={letter.name} center /></View> : null}
           </View>
 
           {letter.examples.length ? (
@@ -50,13 +54,14 @@ export function LetterDetail({ index, learned, onToggleLearned, onChange, onClos
                   <View style={{ flex: 1 }}>
                     <P>{e.roman}</P>
                     <P muted>{e.meaning}</P>
+                    {sound?.enabled ? <SpeakRow sound={sound} text={e.word} name={e.roman} /> : null}
                   </View>
                 </View>
               ))}
             </View>
           ) : null}
 
-          <P muted style={{ textAlign: 'center', marginBottom: 12 }}>Audio for each letter may come in a later update.</P>
+          {sound?.enabled ? <Tutor letter={letter} sound={sound} /> : <P muted style={{ textAlign: 'center', marginBottom: 12 }}>Audio for each letter may come in a later update.</P>}
 
           <Button title={known ? 'Learned (tap to undo)' : 'Mark as learned'} icon={known ? 'checkmark-circle' : undefined} tone={known ? 'ghost' : 'primary'} onPress={() => onToggleLearned(letter.glyph)} />
           <View style={{ flexDirection: 'row', gap: 10, marginTop: 10 }}>

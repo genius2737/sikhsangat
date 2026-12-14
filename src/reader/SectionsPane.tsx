@@ -1,0 +1,161 @@
+// Sections pane (feat_path_side_pane, off by default): the side list of every ashtpadi / pauri / shabad of a bani, with a
+// search box, "where am I", "Continue from here" and "Join at section N". Built from BaniDB's own structure
+// (src/reader/sections.ts); the lines are shown exactly as BaniDB gives them, in the script the person picks.
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { FlatList, PanResponder, Pressable, Text, View } from 'react-native';
+import { Icon } from '@/art/Icon';
+import { SearchField, StateNote } from '@/page/parts';
+import { TextBox } from '@/keyboard/Keyboard';
+import { EmptySaved } from '@/art';
+import { GURMUKHI_LINE, MIN_TOUCH, Pill, fonts, radius, typo, useA11yPass, useTheme } from '@/ui';
+import { decorative, gurmukhiLang } from '@/a11y';
+import type { Lang } from '@/paath/logic';
+import { SCRIPTS, SEARCH_MAX, lineIn, searchLines, sectionByNumber, type PathSection, type ScriptKey, type SectionList, type SectionVerse } from './sections';
+import { SECTION_TEXT } from './sectionStrings';
+import { loadScript, saveScript } from './placeStore';
+
+export type PaneProps = {
+  verses: SectionVerse[]; model: SectionList; current: number; // current: position in model.list of the section on screen, -1 for none
+  lang: Lang; wide: boolean; still: boolean; follows: boolean; // follows: the section is following a playing recording
+  placeVerse: number; // the verse the person marked as where they stopped, -1 for none
+  onJump: (verse: number, mark: boolean) => void; onSavePlace: () => void; onClose: () => void;
+};
+
+export function SectionsPane({ verses, model, current, lang, wide, follows, placeVerse, onJump, onSavePlace, onClose }: PaneProps) {
+  const t = useTheme();
+  const a11y = useA11yPass();
+  const L = SECTION_TEXT[lang];
+  const [script, setScript] = useState<ScriptKey>('gurmukhi');
+  const [q, setQ] = useState('');
+  const [join, setJoin] = useState('');
+  const [bad, setBad] = useState(false);
+  const [saved, setSaved] = useState(false);
+  const list = useRef<FlatList<PathSection | number>>(null);
+  useEffect(() => { loadScript().then((s) => { if (s && (SCRIPTS as string[]).includes(s)) setScript(s as ScriptKey); }); }, []);
+  const pick = (s: ScriptKey) => { setScript(s); saveScript(s); };
+  const has = useMemo(() => ({ roman: verses.some((v) => v.translit), devanagari: verses.some((v) => v.hindiTranslit), english: verses.some((v) => v.english) }), [verses]);
+  const scripts = SCRIPTS.filter((s) => s === 'gurmukhi' || has[s as 'roman']);
+  const hits = useMemo(() => (q.trim() ? searchLines(verses, q) : null), [verses, q]);
+  const data: (PathSection | number)[] = hits ?? model.list;
+  // The pane opens scrolled to the section on screen, and follows it while the audio plays.
+  useEffect(() => {
+    if (hits || current < 0) return;
+    const h = setTimeout(() => { try { list.current?.scrollToIndex({ index: current, viewPosition: 0.3, animated: false }); } catch {} }, 60);
+    return () => clearTimeout(h);
+  }, [current, hits === null]);
+  // Swipe to close: a firm swipe toward the screen edge.
+  const swipe = useMemo(() => PanResponder.create({
+    onMoveShouldSetPanResponder: (_, g) => Math.abs(g.dx) > 24 && Math.abs(g.dx) > Math.abs(g.dy) * 2,
+    onPanResponderRelease: (_, g) => { if (g.dx < -60) onClose(); },
+  }), [onClose]);
+  const goJoin = () => {
+    const s = sectionByNumber(model.list, join);
+    if (!s) { setBad(true); return; }
+    setBad(false); onJump(s.index, true); if (!wide) onClose();
+  };
+  const jump = (verse: number) => { onJump(verse, true); if (!wide) onClose(); };
+
+  const text = (verse: number, size: number, soft = false) => {
+    const v = verses[verse];
+    if (!v) return null;
+    const s = lineIn(v, script);
+    const gur = s === v.gurmukhi && (script === 'gurmukhi' || !has[script as 'roman']);
+    const common = { color: soft ? t.sub : t.ink };
+    return gur
+      ? <Text {...(gurmukhiLang(a11y) as object)} style={{ ...common, fontFamily: fonts.gurmukhi, fontSize: size, lineHeight: GURMUKHI_LINE(size) }}>{s}</Text>
+      : <Text style={{ ...common, fontFamily: fonts.body, fontSize: size - 2, lineHeight: Math.ceil((size - 2) * 1.65) }}>{s}</Text>;
+  };
+  const caption = (s: PathSection) => {
+    if (model.kind === 'page') return L.page(s.page ?? s.n);
+    if (model.kind === 'lines') return L.lines(s.index + 1, s.end);
+    if (model.kind === 'paragraph') return L.paragraph(s.n);
+    return '';
+  };
+
+  const row = ({ item }: { item: PathSection | number }) => {
+    if (typeof item === 'number') {
+      const si = model.list.find((s) => item >= s.index && item < s.end) ?? model.list[0];
+      return (
+        <Pressable onPress={() => jump(item)} accessibilityRole="button" accessibilityLabel={`${L.section(si?.n ?? 1)}. ${lineIn(verses[item], script)}`}
+          style={({ pressed }) => ({ minHeight: MIN_TOUCH, paddingVertical: 10, paddingHorizontal: 14, gap: 4, borderBottomWidth: 1, borderBottomColor: t.line, opacity: pressed ? 0.6 : 1 })}>
+          <Text style={[typo('small', L.section(si?.n ?? 1)), { color: t.sub }]}>{L.section(si?.n ?? 1)}</Text>
+          {text(item, 18)}
+        </Pressable>
+      );
+    }
+    const s = item, on = model.list[current] === s, mine = placeVerse >= s.index && placeVerse < s.end;
+    const head = s.title >= 0 ? text(s.title, 14, true) : null;
+    return (
+      <Pressable onPress={() => jump(s.index)} accessibilityRole="button"
+        accessibilityLabel={[L.section(s.n), s.own ? L.own(s.own) : '', on ? L.now : '', mine ? L.savePlace : '', s.title >= 0 ? lineIn(verses[s.title], script) : caption(s), lineIn(verses[s.first], script)].filter(Boolean).join('. ')}
+        accessibilityState={{ selected: on }} aria-selected={on}
+        style={({ pressed }) => ({ minHeight: MIN_TOUCH, flexDirection: 'row', gap: 12, paddingVertical: 10, paddingHorizontal: 12, borderBottomWidth: 1, borderBottomColor: t.line, backgroundColor: on ? t.sand : 'transparent', borderLeftWidth: 4, borderLeftColor: on ? t.gold : 'transparent', opacity: pressed ? 0.6 : 1 })}>
+        <View style={{ minWidth: 36, height: 36, borderRadius: radius.round, borderWidth: 1, borderColor: on ? t.gold : t.line, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 6 }}>
+          <Text style={[typo('small', String(s.n)), { color: t.ink, fontFamily: fonts.medium }]}>{s.n}</Text>
+        </View>
+        <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
+          {head || caption(s) ? (
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+              {head}
+              {s.own ? <Text style={[typo('small', L.own(s.own)), { color: t.sub }]}>{L.own(s.own)}</Text> : null}
+              {!head ? <Text style={[typo('small', caption(s)), { color: t.sub }]}>{caption(s)}</Text> : null}
+            </View>
+          ) : null}
+          {text(s.first, 18)}
+          {on ? <Text style={[typo('small', L.now), { color: t.sub }]}>{follows ? L.playing : L.now}</Text> : null}
+        </View>
+        {mine ? <View {...decorative(a11y)}><Icon name="bookmark" size={20} color={t.icon} /></View> : null}
+      </Pressable>
+    );
+  };
+
+  return (
+    <View {...swipe.panHandlers} accessibilityViewIsModal={!wide} style={{ flex: 1, backgroundColor: t.bg, borderRightWidth: 1, borderRightColor: t.line }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', paddingLeft: 16, borderBottomWidth: 1, borderBottomColor: t.line }}>
+        <Text accessibilityRole="header" style={[typo('label', L.title), { flex: 1, color: t.ink, fontFamily: fonts.medium }]}>{L.title}{model.list.length ? ` · ${model.list.length}` : ''}</Text>
+        <Pressable onPress={onClose} accessibilityRole="button" accessibilityLabel={L.close} style={{ width: MIN_TOUCH, height: MIN_TOUCH, alignItems: 'center', justifyContent: 'center' }}>
+          <Icon name="close" size={22} color={t.ink} />
+        </Pressable>
+      </View>
+      <View style={{ padding: 12, gap: 10 }}>
+        <SearchField value={q} onChangeText={setQ} placeholder={L.search} accessibilityLabel={L.search} />
+        <Text style={[typo('small', L.searchHint), { color: t.sub }]}>{L.searchHint}</Text>
+        {scripts.length > 1 ? (
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+            {scripts.map((s) => <Pill key={s} label={L.scripts[s]} active={s === script} icon={s === script ? 'checkmark' : undefined} onPress={() => pick(s)} />)}
+          </View>
+        ) : null}
+        {model.list.length > 1 && !hits ? (
+          <View style={{ gap: 6 }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+              <Text style={[typo('label', L.join), { color: t.ink }]}>{L.join}</Text>
+              <TextBox value={join} onChangeText={(v: string) => { setJoin(v.replace(/[^0-9]/g, '').slice(0, 4)); setBad(false); }} keyboardType="number-pad" inputMode="numeric" placeholder={`1–${model.list.length}`}
+                accessibilityLabel={L.join} placeholderTextColor={t.sub} onSubmitEditing={goJoin} returnKeyType="go"
+                style={[typo('body', '1'), { width: 84, minHeight: MIN_TOUCH, color: t.ink, textAlign: 'center', borderWidth: 1, borderColor: bad ? t.danger : t.line, borderRadius: radius.field, backgroundColor: t.sunk }]} />
+              <Pill label={L.joinGo} onPress={goJoin} />
+            </View>
+            {bad ? <Text accessibilityLiveRegion="polite" style={[typo('small', L.joinBad(model.list.length)), { color: t.danger }]}>{L.joinBad(model.list.length)}</Text> : null}
+          </View>
+        ) : null}
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+          <Pill label={saved ? L.placeSaved : L.savePlace} icon={saved ? 'checkmark' : 'bookmark'} onPress={() => { onSavePlace(); setSaved(true); setTimeout(() => setSaved(false), 2000); }} />
+          {placeVerse >= 0 ? <Pill label={L.continueAt((model.list.find((s) => placeVerse >= s.index && placeVerse < s.end)?.n) ?? 1)} icon="arrow-forward" onPress={() => jump(placeVerse)} /> : null}
+        </View>
+        {!hits && model.list.length ? <Text style={[typo('small', L.kind[model.kind]), { color: t.sub }]}>{L.kind[model.kind]}</Text> : null}
+      </View>
+      {!model.list.length ? <StateNote art={EmptySaved} body={L.noSections} /> : hits && !hits.length ? <StateNote art={EmptySaved} body={L.none} /> : (
+        <FlatList
+          ref={list}
+          data={data}
+          keyExtractor={(x) => (typeof x === 'number' ? 'v' + x : 's' + x.n)}
+          renderItem={row}
+          initialNumToRender={20}
+          windowSize={7}
+          keyboardShouldPersistTaps="handled"
+          onScrollToIndexFailed={(info) => { list.current?.scrollToOffset({ offset: Math.max(0, info.averageItemLength * info.index - 120), animated: false }); }}
+          ListFooterComponent={hits && hits.length >= SEARCH_MAX ? <Text style={[typo('small', L.capped(SEARCH_MAX)), { color: t.sub, padding: 14 }]}>{L.capped(SEARCH_MAX)}</Text> : null}
+        />
+      )}
+    </View>
+  );
+}

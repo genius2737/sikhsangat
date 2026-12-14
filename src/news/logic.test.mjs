@@ -103,4 +103,22 @@ test('own items, the gallery and the story card time (owner request v4, part 3)'
   for (const f of ['../../app/news-item.tsx', '../../app/news-gallery.tsx', './StoryCard.tsx']) assert.ok(!/TextInput|Linking\.|window\.open/.test(read(f)), f + ': nothing leaves the app');
 });
 
+test('Sikh news (feat_sikh_news): the flag, the offline cache and the Read full story label', () => {
+  const base = { sources: [{ id: 's', name: 'S', lang: 'English', site: 'https://s.example/', official: false }], topics: [{ id: 'sikh-news', label: 'Sikh news' }],
+    items: Array.from({ length: 80 }, (_, i) => ({ id: 'i' + i, title: 'Gurdwara ' + i, snippet: '', link: 'https://s.example/' + i, source: 's', sourceName: 'S', published: '2026-12-01T08:30:00Z', topic: 'sikh-news' })),
+    fetchedAt: '', alerts: {}, gallery: 0 };
+  assert.equal(L.parseNews(base).sikh, false, 'sikh is false unless the server says true');
+  const n = L.parseNews({ ...base, sikh: true });
+  assert.equal(n.sikh, true);
+  const back = L.readCache(L.cacheText(n, 1700000000000));
+  assert.equal(back.savedAt, 1700000000000);
+  assert.equal(back.news.items.length, L.CACHE_ITEMS, 'the cache never holds more than CACHE_ITEMS headlines');
+  assert.equal(back.news.sikh, true);
+  assert.equal(L.readCache(null), null); assert.equal(L.readCache('not json'), null);
+  assert.equal(L.readCache(JSON.stringify({ savedAt: 1, news: { items: 'x' } })), null, 'a damaged cache shows nothing');
+  assert.equal(L.readCache(JSON.stringify({ savedAt: 1, news: { ...base, items: [{ ...base.items[0], link: 'javascript:alert(1)' }] } })).news.items.length, 0, 'a cached item is checked again: no unsafe link');
+  assert.equal(L.TEXT.readFull, 'Read full story');
+  const screen = read('../../app/news.tsx');
+  assert.ok(screen.includes('T.readFull') && screen.includes('news.sikh') && screen.includes('CACHE_KEY') && screen.includes('T.offlineNote'), 'the screen shows the label, and the saved list with a note when offline');
+});
 console.log(`\nnews (app): ${n} passed`);

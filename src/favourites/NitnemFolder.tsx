@@ -1,0 +1,75 @@
+import React, { useState } from 'react';
+import { Text, View } from 'react-native';
+import { Button, Pill, space, type, useTheme } from '@/ui';
+import { ScrollRow } from '@/ScrollRow';
+import { useApp } from '@/store';
+import { useContent } from '@/content';
+import { useListen } from '@/listen/PlayerProvider';
+import { useOffline } from '@/library/offline';
+import { getJson } from '@/library/api';
+import { parseTrack, toListenItem, type LibraryTrack } from '@/library/logic';
+import { readNitnemLeft } from './nitnemStore';
+import { addToNitnem, inNitnem, nitnemEntries, planPlay, removeFromNitnem, startAt, trackKey, type NitnemEntry } from './nitnem';
+import { N } from './nitnemStrings';
+
+// Nitnem folder with ragis: on only when its own switch and Favourites with folders are both on.
+export const useNitnemOn = () => { const { on } = useContent(); return on('nitnem_folder') && on('fav_folders'); };
+
+// "Add to Nitnem folder" for the recitation (a bani by one ragi) that is showing or playing. `track` is the Library track.
+export function NitnemAddButton({ track, navy }: { track: { id: string; title: string; artist?: string } | null; navy?: boolean }) {
+  const enabled = useNitnemOn();
+  const { state, updateFav } = useApp();
+  const [said, setSaid] = useState('');
+  if (!enabled || !track) return null;
+  const key = trackKey(track.id), ragi = track.artist || '';
+  const has = inNitnem(state, key);
+  const go = () => {
+    updateFav((s) => (inNitnem(s, key) ? removeFromNitnem(s, key) : addToNitnem(s, { key, title: track.title, sub: ragi || undefined })));
+    setSaid(has ? N.removed : N.added);
+  };
+  const pill = <Pill label={has ? N.in : N.add} icon={has ? 'checkmark-circle' : 'folder'} active={has} onPress={go} accessibilityLabel={has ? N.inLabel(track.title, ragi) : N.addLabel(track.title, ragi)} />;
+  return (
+    <View>
+      {navy ? <ScrollRow compact navy contentContainerStyle={{ paddingTop: 6 }}>{pill}</ScrollRow> : pill}
+      <Text accessibilityLiveRegion="polite" style={{ height: 0, width: 0, opacity: 0 }}>{said}</Text>
+    </View>
+  );
+}
+
+// Asks the Library for each track, a few at a time. The server answers only for licensed, shown tracks, so anything else is null.
+async function resolve(entries: NitnemEntry[]): Promise<Map<string, LibraryTrack | null>> {
+  const out = new Map<string, LibraryTrack | null>();
+  const list = entries.slice(0, 100);
+  for (let i = 0; i < list.length; i += 6) {
+    await Promise.all(list.slice(i, i + 6).map(async (e) => {
+      try { out.set(e.trackId, parseTrack(await getJson(`track/${encodeURIComponent(e.trackId)}`))); } catch { out.set(e.trackId, null); }
+    }));
+  }
+  return out;
+}
+
+// "Play the whole Nitnem folder": the folder's order, in the one shared player, each recitation resuming where it was left.
+export function NitnemPlayAll() {
+  const t = useTheme();
+  const { state } = useApp();
+  const { playList } = useListen();
+  const off = useOffline();
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState('');
+  const entries = nitnemEntries(state);
+  const go = async () => {
+    setBusy(true); setMsg(N.playing);
+    const [res, left] = await Promise.all([resolve(entries), readNitnemLeft()]);
+    const plan = planPlay(entries, res);
+    setBusy(false);
+    if (!plan.tracks.length) { setMsg(N.none); return; }
+    playList(plan.tracks.map((x) => toListenItem(x, off.fileFor(x.id))), startAt(plan.tracks, left.last), { collection: 'paath' });
+    setMsg([plan.missing.length ? N.missing(plan.missing.length) : '', plan.tooMany ? N.tooMany(100) : ''].filter(Boolean).join(' '));
+  };
+  return (
+    <View style={{ gap: space.sm }}>
+      <Button title={N.playAll} icon="play" onPress={go} disabled={busy || entries.length === 0} accessibilityLabel={`${N.playAll}. ${N.resumeAt}`} />
+      {msg ? <Text accessibilityLiveRegion="polite" style={[type.small, { color: t.sub }]}>{msg}</Text> : null}
+    </View>
+  );
+}

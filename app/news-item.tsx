@@ -9,6 +9,7 @@ import { StateNote } from '@/page/parts';
 import { API_URL, useContent } from '@/content';
 import { TEXT as T, parseNews, type Item } from '@/news/logic';
 import { StoryCard } from '@/news/StoryCard';
+import { FavButton } from '@/favourites/FavSheet';
 import { openLink } from '@/links/open';
 
 export default function NewsItem() {
@@ -31,7 +32,7 @@ export default function NewsItem() {
   }, [id, on, attempt]);
   return (
     <Screen>
-      <Stack.Screen options={{ title: T.title }} />
+      <Stack.Screen options={{ title: T.title, headerRight: () => (item && typeof item === 'object' ? <FavButton item={{ key: `news:${item.id}`, title: item.title }} /> : null) }} />
       {item === 'loading' ? <StateNote kind="loading" body="Loading…" />
         : item === 'failed' ? <StateNote kind="error" art={EmptyOffline} body={T.failed} action={T.retry} onAction={() => setAttempt((n) => n + 1)} />
         : !item ? <StateNote art={EmptySearch} body={T.ownGone} />

@@ -17,8 +17,9 @@ import type { Verse } from '@/api/banidb';
 import { useBaniTracks, useWords } from './hooks';
 import { useOffline } from './offline';
 import { artistLine, artistName, artistSpoken, savedBaniTracks, toListenItem, type LibraryTrack } from './logic';
-import { TIER_NOTE, estimateTime, matchVerses, readerFocus, readerLine, readerWord, type Tier } from './wordsync';
+import { TIER_NOTE, estimateTime, matchVerses, readerFocus, readerLine, readerWord, timeOfVerse, type Tier } from './wordsync';
 import { ScrollRow } from '@/ScrollRow';
+import { NitnemAddButton } from '@/favourites/NitnemFolder';
 
 const TICK_MS = 100;
 
@@ -32,6 +33,7 @@ export type ReaderAudio = {
   focus: number; // verse to keep in view while playing, -1 for none
   line: number; // verse lit whole (line-level timings), -1 for none
   tier: Tier | null; // of the loaded timings
+  timeOf: (verse: number) => number | null; // where a verse starts in the loaded recording, null without timing
 };
 
 type Lit = { word: [number, number] | null; focus: number; line: number };
@@ -75,7 +77,7 @@ export function useReaderAudio(baniId: number | null, verses: Verse[] | null): R
     return () => clearInterval(id);
   }, [mine, tm, match, playing, currentTime]);
 
-  return { tracks, track, pick: setPicked, mine, playing, word: lit.word, focus: lit.focus, line: lit.line, tier: tm?.tier ?? null };
+  return { tracks, track, pick: setPicked, mine, playing, word: lit.word, focus: lit.focus, line: lit.line, tier: tm?.tier ?? null, timeOf: (verse) => (mine && tm && match ? timeOfVerse(tm, match, verse) : null) };
 }
 
 const clock = (s: number) => { const n = Math.max(0, Math.floor(s)); return `${Math.floor(n / 60)}:${String(n % 60).padStart(2, '0')}`; };
@@ -146,6 +148,7 @@ export function ReaderAudioBar({ audio, onPlay }: { audio: ReaderAudio; onPlay: 
       {showVolume ? <BoundedVolumePanel /> : null}
       <Text style={[type.small, { color: t.onNavySub, marginTop: 2 }]} numberOfLines={1}>{`${artistLine(track)} · ${track.credit}`}</Text>
       {audio.tier ? <Text style={[type.small, { color: t.onNavySub }]}>{TIER_NOTE[audio.tier]}</Text> : null}
+      <NitnemAddButton navy track={track} />
     </View>
   );
 }

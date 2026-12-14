@@ -9,6 +9,7 @@ import { EmptyListen, EmptySearch } from '@/art';
 import { StateNote } from '@/page/parts';
 import { useArtists } from '@/library/hooks';
 import { useContent } from '@/content';
+import { useTitles } from '@/titles/useTitles';
 import { searchAny } from '@/keyboard/logic';
 import { artistDetail, artistName, filterArtists, plural } from '@/library/logic';
 import { LibraryHeader, LibraryOff, LoadState, SearchBox, frame, useLibraryOn, useListStyle } from '@/library/components';
@@ -25,7 +26,9 @@ export default function Artists() {
   const three = useContent().on('keypads');
   const scoped = useScoped(`artists:${heading}`, artists.data, TEXT_OF.artist);
   const old = useMemo(() => searchAny(three, query, (q) => filterArtists(artists.data, q)), [three, artists.data, query]);
-  const shown = scoped.on ? scoped.shown : old;
+  const { tt, match, enabled: titlesOn } = useTitles();
+  // Titles in the chosen language (feat_titles_i18n): the name is searched in all three spellings.
+  const shown = titlesOn && query.trim() ? artists.data.filter((a) => match('ragi', a.id, artistName(a.name), query)) : scoped.on ? scoped.shown : old;
   if (!enabled) return <FlatList {...list} data={[]} renderItem={null} ListHeaderComponent={<LibraryOff />} />;
   return (
     <>
@@ -40,11 +43,11 @@ export default function Artists() {
             <Pressable
               onPress={() => router.push({ pathname: '/library/artist', params: { artist: a.id, name: artistName(a.name), heading: String(heading) } })}
               accessibilityRole="button"
-              accessibilityLabel={`${artistName(a.name)}, ${artistDetail(a)}`}
+              accessibilityLabel={`${tt('ragi', a.id, artistName(a.name))}, ${artistDetail(a)}`}
               style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: MIN_TOUCH + 12, paddingHorizontal: 6, paddingVertical: 10, backgroundColor: pressed ? t.sand : undefined })}
             >
               <View style={{ flex: 1 }}>
-                <Text numberOfLines={2} style={[type.bodyStrong, { color: a.name ? t.ink : t.sub }]}>{artistName(a.name)}</Text>
+                <Text numberOfLines={2} style={[type.bodyStrong, { color: a.name ? t.ink : t.sub }]}>{tt('ragi', a.id, artistName(a.name))}</Text>
                 {a.gurmukhi ? <Text numberOfLines={1} style={{ fontFamily: fonts.gurmukhi, fontSize: 15, lineHeight: GURMUKHI_LINE(15), color: t.sub }}>{a.gurmukhi}</Text> : null}
                 <Text style={[type.small, { color: t.sub }]}>{artistDetail(a)}</Text>
               </View>

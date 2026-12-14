@@ -14,17 +14,18 @@ import { shortLabel } from './scrollRowLogic';
 
 // ---------- Tokens ----------
 // Every value lives in ./theme (DESIGN.md); re-exported here so screens keep importing from '@/ui'.
-import { accentPalette, column, dark, edge, fonts, GURMUKHI_LINE, light, MIN_TOUCH, Palette, radius, raised, tileArch, type, TypeVariant } from './theme';
+import { accentPalette, column, dark, edge, polishDark, polishLight, fonts, GURMUKHI_LINE, light, MIN_TOUCH, Palette, radius, raised, tileArch, type, TypeVariant } from './theme';
 import { joinClosingMarks } from './reader/closing';
 export * from './theme';
 
 const themes = new Map<string, Palette>();
 export function useTheme(): Palette {
   const isDark = useDark();
-  const accent = useContent().content.config.accent;
-  const key = `${isDark}:${accent}`;
+  const { accent, feat_design_polish } = useContent().content.config;
+  const polish = feat_design_polish === 'on';
+  const key = `${isDark}:${accent}:${polish}`;
   let p = themes.get(key);
-  if (!p) { p = accentPalette(isDark ? dark : light, isDark, accent); themes.set(key, p); }
+  if (!p) { p = accentPalette(isDark ? (polish ? polishDark : dark) : (polish ? polishLight : light), isDark, accent); themes.set(key, p); }
   return p;
 }
 
@@ -163,6 +164,23 @@ export type { IconName };
 export function useA11yPass() {
   const { on } = useContent();
   return on(A11Y_FLAG);
+}
+
+// Design polish switch (feat_design_polish, off by default): the hero on Home, plain skeleton loading, a paper reading page.
+export function usePolish() {
+  return useContent().content.config['feat_design_polish'] === 'on';
+}
+
+// A quiet placeholder block for a loading state. No shimmer when the device asks for less motion.
+export function Skeleton({ lines = 4, style }: { lines?: number; style?: StyleProp<ViewStyle> }) {
+  const t = useTheme();
+  return (
+    <View accessible accessibilityLabel="Loading" accessibilityLiveRegion="polite" style={[{ gap: 14, paddingVertical: 12 }, style]}>
+      {Array.from({ length: lines }, (_, i) => (
+        <View key={i} style={{ height: i % 2 ? 14 : 22, width: i % 3 === 2 ? "62%" : "100%", borderRadius: radius.field, backgroundColor: t.track, opacity: 0.8 }} />
+      ))}
+    </View>
+  );
 }
 
 // Reduced motion (feat_reduced_motion, off by default): true when the switch is on and the device asks for less motion.
