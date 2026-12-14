@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Platform, Text, View } from 'react-native';
 import { TextBox } from '@/keyboard/Keyboard';
-import { Pill, type, useIconText, useTheme, radius, column } from '@/ui';
+import { Pill, type, useIconText, useTheme, radius, column, MIN_TOUCH } from '@/ui';
 import { FIRST_ANG, LAST_ANG, parseAng } from './ang';
 
 // A jump-to-Ang field. Shows why an entry was refused instead of quietly clamping it.
@@ -37,7 +37,7 @@ export function AngField({ value, onGo, compact }: { value?: number; onGo: (ang:
           placeholder="Ang"
           placeholderTextColor={t.sub}
           accessibilityLabel={`Ang number, ${FIRST_ANG} to ${LAST_ANG}${compact ? '. Press Enter to open it' : ''}`}
-          style={[type.bodyStrong, { borderWidth: 1, borderColor: err ? t.icon : t.line, backgroundColor: t.card, color: t.ink, borderRadius: radius.field, paddingHorizontal: 14, minHeight: 44, width: compact ? ANG_BOX_COMPACT_W : ANG_BOX_W, textAlign: 'center' }]}
+          style={[type.bodyStrong, { borderWidth: 1, borderColor: err ? t.icon : t.line, backgroundColor: t.card, color: t.ink, borderRadius: radius.field, paddingHorizontal: 14, minHeight: MIN_TOUCH, width: compact ? ANG_BOX_COMPACT_W : ANG_BOX_W, textAlign: 'center' }]}
         />
         {compact ? null : <Pill label="Go" accessibilityLabel="Open this Ang" onPress={go} />}
       </View>
