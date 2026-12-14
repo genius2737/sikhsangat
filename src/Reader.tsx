@@ -1,4 +1,6 @@
 import React, { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { isFastFail } from '@/api/retry';
+import { loadMessage } from '@/offline/logic';
 import { Alert, AppState, BackHandler, Platform, Pressable, ScrollView, Text, View, type LayoutChangeEvent } from 'react-native';
 import * as Clipboard from 'expo-clipboard';
 import { Icon, type IconName } from './art/Icon';
@@ -30,6 +32,7 @@ import { useAppLang } from './onboarding/store';
 import { joinClosingMarks, spaceBefore } from './reader/closing';
 import { pressedState } from '@/a11y';
 import { ScrollRow } from '@/ScrollRow';
+import { useSaveItem } from '@/favourites/FavSheet';
 
 // A spot to scroll back to: a verse and how far into it, or a raw offset saved by older builds in the main store.
 type Target = { verse: number; ratio: number } | { y: number };
@@ -68,7 +71,8 @@ export function Reader({ id, load, header, footer, panel, baniId, aids, follow: 
   const polish = usePolish();
   const still = useMotionOff();
   const insets = useSafeAreaInsets();
-  const { state, setSetting, markRead, toggleFav, isFav } = useApp();
+  const { state, setSetting, markRead, isFav } = useApp();
+  const save = useSaveItem();
   const rs = useReaderState();
   const s = state.settings;
   const { on } = useContent();
@@ -144,7 +148,7 @@ export function Reader({ id, load, header, footer, panel, baniId, aids, follow: 
     setVerses(null); setErr('');
     boxes.current = []; restored.current = false; finished.current = false; target.current = null;
     setHl(-1); setFollowing(false);
-    load().then((v) => alive && setVerses(v)).catch((e) => alive && setErr(errorOf ? errorOf(e) : 'Could not load. Check your connection and try again.'));
+    load().then((v) => alive && setVerses(v)).catch((e) => alive && setErr(errorOf ? errorOf(e) : loadMessage(e, isFastFail() && typeof navigator !== 'undefined' && navigator.onLine === false)));
     return () => { alive = false; };
   }, [id, attempt]);
 
@@ -427,7 +431,7 @@ export function Reader({ id, load, header, footer, panel, baniId, aids, follow: 
               onLongPress={() => { setFollowing(false); setHl(-1); }} />
           ) : null}
           <BarButton icon="text" label={text?.options ?? tr('barText', fa.lang)} name={text?.optionsLabel ?? tr('barOptions', lang)} active={options} expanded={options} onPress={() => setOptions(!options)} />
-          <BarButton icon={saved ? 'bookmark' : 'bookmark-outline'} label={saved ? (text?.saved ?? tr('barSaved', fa.lang)) : (text?.save ?? tr('barSave', fa.lang))} active={saved} onPress={() => toggleFav(id)} />
+          <BarButton icon={saved ? 'bookmark' : 'bookmark-outline'} label={saved ? (text?.saved ?? tr('barSaved', fa.lang)) : (text?.save ?? tr('barSave', fa.lang))} active={saved} onPress={() => save({ key: id, title: '' })} />
         </View>
       </View>
     </View>

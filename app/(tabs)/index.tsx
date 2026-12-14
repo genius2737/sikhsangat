@@ -19,25 +19,35 @@ import ContinueListening from '@/listen/ContinueListening';
 import { FeedbackLink } from '@/feedback/FeedbackLink';
 import { SearchButton } from '@/search/SearchButton';
 import { SevaLink } from '@/points/SevaLink';
+import { useChrome } from '@/chrome/useChrome';
+import EasyHome from '@/easy/EasyHome';
 
-const greeting = (h: number) => (h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening');
+type CT = (en: string, values?: Record<string, string | number>) => string;
+const greeting = (h: number, ct: CT) => ct(h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening');
 
 // "Read 5 min ago", "Read yesterday", "Read 12 Oct"
-function readAgo(at: number) {
+function readAgo(at: number, ct: CT) {
   const min = Math.round((Date.now() - at) / 60000);
-  if (min < 1) return 'Read just now';
-  if (min < 60) return `Read ${min} min ago`;
+  if (min < 1) return ct('Read just now');
+  if (min < 60) return ct('Read {n} min ago', { n: min });
   const days = Math.round((new Date().setHours(0, 0, 0, 0) - new Date(at).setHours(0, 0, 0, 0)) / 86400000);
-  if (days === 0) return `Read ${Math.round(min / 60)} h ago`;
-  if (days === 1) return 'Read yesterday';
-  if (days < 7) return `Read ${days} days ago`;
-  return 'Read ' + new Date(at).toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
+  if (days === 0) return ct('Read {n} h ago', { n: Math.round(min / 60) });
+  if (days === 1) return ct('Read yesterday');
+  if (days < 7) return ct('Read {n} days ago', { n: days });
+  return ct('Read {date}', { date: new Date(at).toLocaleDateString(undefined, { day: 'numeric', month: 'short' }) });
 }
 
 // Home is a morning page: the picture and the day, today's Hukamnama, where you left off, then everything else.
+// Easy mode (feat_easy_mode, off by default) swaps the full page for a short one with big rows.
 export default function Home() {
+  const { on } = useContent();
+  return on('easy_mode') ? <EasyHome /> : <FullHome />;
+}
+
+function FullHome() {
   const t = useTheme();
   const polish = usePolish();
+  const ct = useChrome();
   const { width } = useWindowDimensions();
   const { content, on } = useContent();
   const { state } = useApp();
@@ -71,11 +81,11 @@ export default function Home() {
     <HomeRow
       icon="library"
       onPress={() => router.push({ pathname: '/sggs', params: { ang: String(ss.lastAng) } })}
-      accessibilityLabel={`Continue from Ang ${ss.lastAng}${ss.lastAt ? ', ' + readAgo(ss.lastAt) : ''}`}
+      accessibilityLabel={`${ct('Continue from Ang {n}', { n: ss.lastAng ?? 0 })}${ss.lastAt ? ', ' + readAgo(ss.lastAt, ct) : ''}`}
     >
-      <Text style={[type.small, { color: t.sub }]}>Guru Granth Sahib</Text>
-      <Text style={[type.heading, { color: t.ink }]}>Continue from Ang {ss.lastAng}</Text>
-      {ss.lastAt ? <Text style={[type.small, { color: t.sub }]}>{readAgo(ss.lastAt)}</Text> : null}
+      <Text style={[type.small, { color: t.sub }]}>{ct('Guru Granth Sahib')}</Text>
+      <Text style={[type.heading, { color: t.ink }]}>{ct('Continue from Ang {n}', { n: ss.lastAng ?? 0 })}</Text>
+      {ss.lastAt ? <Text style={[type.small, { color: t.sub }]}>{readAgo(ss.lastAt, ct)}</Text> : null}
     </HomeRow>
   ) : null;
 
@@ -92,22 +102,22 @@ export default function Home() {
       {polish ? (
         <>
           <PolishHero
-            greeting={greeting(today.getHours())}
+            greeting={greeting(today.getHours(), ct)}
             date={today.toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' })}
             hukamnama={on('hukamnama') ? { onPress: openHukamnama } : undefined}
-            resume={showContinue ? { label: lastBani || oldBani ? 'Continue reading' : 'Start reading', title: bani.title, onPress: openBani } : undefined}
+            resume={showContinue ? { label: ct(lastBani || oldBani ? 'Continue reading' : 'Start reading'), title: bani.title, onPress: openBani } : undefined}
           />
           <QuickTiles tiles={[
-            ...(on('nitnem') ? [{ icon: 'book' as const, label: 'Nitnem', href: '/nitnem' }] : []),
-            ...(on('sggs') ? [{ icon: 'library' as const, label: 'Guru Granth Sahib', href: '/sggs' }] : []),
-            ...(on('simran') ? [{ icon: 'mala' as const, label: 'Simran', href: '/simran' }] : []),
-            ...(on('calendar') ? [{ icon: 'calendar' as const, label: 'Calendar', href: '/calendar' }] : on('sakhis') ? [{ icon: 'chatbubbles' as const, label: 'Sakhis', href: '/sakhis' }] : []),
+            ...(on('nitnem') ? [{ icon: 'book' as const, label: ct('Nitnem'), href: '/nitnem' }] : []),
+            ...(on('sggs') ? [{ icon: 'library' as const, label: ct('Guru Granth Sahib'), href: '/sggs' }] : []),
+            ...(on('simran') ? [{ icon: 'mala' as const, label: ct('Simran'), href: '/simran' }] : []),
+            ...(on('calendar') ? [{ icon: 'calendar' as const, label: ct('Calendar'), href: '/calendar' }] : on('sakhis') ? [{ icon: 'chatbubbles' as const, label: ct('Sakhis'), href: '/sakhis' }] : []),
           ]} />
         </>
       ) : (
         <>
           <HomeMorning style={{ marginTop: 16, maxWidth: 440, alignSelf: 'center' }} />
-          <Text style={[type.display, styles.centred, { fontFamily: fonts.serifItalic, color: t.ink, marginTop: 8 }]}>{greeting(today.getHours())}</Text>
+          <Text style={[type.display, styles.centred, { fontFamily: fonts.serifItalic, color: t.ink, marginTop: 8 }]}>{greeting(today.getHours(), ct)}</Text>
           <Text style={[type.body, styles.centred, { color: t.sub }]}>
             {today.toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' })}
           </Text>
@@ -132,27 +142,27 @@ export default function Home() {
 
       {on('hukamnama') && !polish ? (
         <View style={{ alignItems: 'center', marginTop: 36 }}>
-          <Text accessibilityRole="header" style={[type.title, styles.centred, { color: t.ink }]}>Today's Hukamnama</Text>
-          <Text style={[type.reading, styles.centred, { color: t.sub, marginTop: 4, marginBottom: 16 }]}>Begin the day with the daily message</Text>
-          <Button title="Read now" tone="accent" icon="arrow-forward" style={{ minWidth: Math.min(200, width - 40) }} onPress={openHukamnama} />
+          <Text accessibilityRole="header" style={[type.title, styles.centred, { color: t.ink }]}>{ct("Today's Hukamnama")}</Text>
+          <Text style={[type.reading, styles.centred, { color: t.sub, marginTop: 4, marginBottom: 16 }]}>{ct('Begin the day with the daily message')}</Text>
+          <Button title={ct('Read now')} tone="accent" icon="arrow-forward" style={{ minWidth: Math.min(200, width - 40) }} onPress={openHukamnama} />
         </View>
       ) : null}
 
       <View style={{ marginTop: 36 }}>
         {angFirst ? angRow : null}
         {showContinue && !polish ? (
-          <HomeRow icon="bookmark" onPress={openBani} accessibilityLabel={`${lastBani || oldBani ? 'Continue' : 'Start'} reading ${bani.title}${lastBani ? ', ' + readAgo(lastBani.at) : ''}${pct > 0 && pct < 1 ? `, ${Math.round(pct * 100)}% read` : ''}`}>
-            <Text style={[type.small, { color: t.sub }]}>{lastBani || oldBani ? 'Continue reading' : 'Start reading'}</Text>
+          <HomeRow icon="bookmark" onPress={openBani} accessibilityLabel={`${ct(lastBani || oldBani ? 'Continue reading' : 'Start reading')} ${bani.title}${lastBani ? ', ' + readAgo(lastBani.at, ct) : ''}${pct > 0 && pct < 1 ? ', ' + ct('{n}% read', { n: Math.round(pct * 100) }) : ''}`}>
+            <Text style={[type.small, { color: t.sub }]}>{ct(lastBani || oldBani ? 'Continue reading' : 'Start reading')}</Text>
             <Text style={[type.heading, { color: t.ink }]}>{bani.title}</Text>
-            {lastBani ? <Text style={[type.small, { color: t.sub }]}>{readAgo(lastBani.at)}</Text> : null}
+            {lastBani ? <Text style={[type.small, { color: t.sub }]}>{readAgo(lastBani.at, ct)}</Text> : null}
             {pct > 0 && pct < 1 ? <View style={{ marginTop: 8 }}><ProgressBar value={pct} /></View> : null}
           </HomeRow>
         ) : null}
         {!angFirst ? angRow : null}
         {showSimran ? (
-          <HomeRow icon="mala" onPress={() => router.push('/simran')} accessibilityLabel={`Simran today, ${done} of ${goal}`}>
-            <Text style={[type.small, { color: t.sub }]}>Simran today</Text>
-            <Text style={[type.heading, { color: t.ink, marginBottom: 6 }]}>{done} of {goal}</Text>
+          <HomeRow icon="mala" onPress={() => router.push('/simran')} accessibilityLabel={`${ct('Simran today')}, ${ct('{done} of {goal}', { done, goal })}`}>
+            <Text style={[type.small, { color: t.sub }]}>{ct('Simran today')}</Text>
+            <Text style={[type.heading, { color: t.ink, marginBottom: 6 }]}>{ct('{done} of {goal}', { done, goal })}</Text>
             <ProgressBar value={done / goal} />
           </HomeRow>
         ) : null}
@@ -161,28 +171,28 @@ export default function Home() {
         <NextUp />
         {/* News (owner request v4, part 3a): easy to find from Home, on phones and on the desktop web alike. */}
         {on('news') && API_URL ? (
-          <HomeRow icon="newspaper" onPress={() => router.push('/news')} accessibilityLabel="News: Sikh and Punjabi headlines, and the Photo Gallery">
-            <Text style={[type.heading, { color: t.ink }]}>News</Text>
-            <Text style={[type.small, { color: t.sub }]}>Sikh and Punjabi headlines, and the Photo Gallery</Text>
+          <HomeRow icon="newspaper" onPress={() => router.push('/news')} accessibilityLabel={`${ct('News')}: ${ct('Sikh and Punjabi headlines, and the Photo Gallery')}`}>
+            <Text style={[type.heading, { color: t.ink }]}>{ct('News')}</Text>
+            <Text style={[type.small, { color: t.sub }]}>{ct('Sikh and Punjabi headlines, and the Photo Gallery')}</Text>
           </HomeRow>
         ) : null}
       </View>
 
       <StoryOfTheDay />
 
-      <SectionTitle title="Explore" {...(polish ? { action: 'View all', onAction: () => router.push('/more') } : {})} />
+      <SectionTitle title={ct('Explore')} {...(polish ? { action: ct('View all'), onAction: () => router.push('/more') } : {})} />
       <ArchGrid>
-        {on('news') && API_URL ? <ArchTile icon="newspaper" label="News" href="/news" /> : null}
-        {on('sggs') ? <ArchTile icon="library" label="Guru Granth Sahib" href="/sggs" /> : null}
-        {on('sakhis') ? <ArchTile icon="chatbubbles" label="Sakhis" href="/sakhis" /> : null}
-        {on('gurus') ? <ArchTile icon="people" label="The Gurus" href="/gurus" /> : null}
-        {on('history') ? <ArchTile icon="time-outline" label="Sikh History" href="/history" /> : null}
-        {on('calendar') ? <ArchTile icon="calendar" label="Calendar" href="/calendar" /> : null}
-        {on('gurdwaras') ? <ArchTile icon="location" label="Gurdwaras" href="/gurdwaras" /> : null}
+        {on('news') && API_URL ? <ArchTile icon="newspaper" label={ct('News')} href="/news" /> : null}
+        {on('sggs') ? <ArchTile icon="library" label={ct('Guru Granth Sahib')} href="/sggs" /> : null}
+        {on('sakhis') ? <ArchTile icon="chatbubbles" label={ct('Sakhis')} href="/sakhis" /> : null}
+        {on('gurus') ? <ArchTile icon="people" label={ct('The Gurus')} href="/gurus" /> : null}
+        {on('history') ? <ArchTile icon="time-outline" label={ct('Sikh History')} href="/history" /> : null}
+        {on('calendar') ? <ArchTile icon="calendar" label={ct('Calendar')} href="/calendar" /> : null}
+        {on('gurdwaras') ? <ArchTile icon="location" label={ct('Gurdwaras')} href="/gurdwaras" /> : null}
         {learnOn(on) ? <ArchTile icon="text" label={LEARN_TITLE} href="/learn" /> : null}
-        {on('names') ? <ArchTile icon="happy" label="Baby names" href="/names" /> : null}
-        {on('harmonium') ? <ArchTile icon="vaja" label="Learn Harmonium" href="/harmonium" /> : null}
-        {on('familytree') ? <ArchTile icon="git-network" label="Family tree" href="/familytree" /> : null}
+        {on('names') ? <ArchTile icon="happy" label={ct('Baby names')} href="/names" /> : null}
+        {on('harmonium') ? <ArchTile icon="vaja" label={ct('Learn Harmonium')} href="/harmonium" /> : null}
+        {on('familytree') ? <ArchTile icon="git-network" label={ct('Family tree')} href="/familytree" /> : null}
       </ArchGrid>
       <FeedbackLink screen="home" />
     </Screen>

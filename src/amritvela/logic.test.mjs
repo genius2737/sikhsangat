@@ -8,6 +8,7 @@ import {
   SOUNDCLOUD_PROFILE, SOUNDCLOUD_USER_ID, SOUNDCLOUD_WIDGET_URL, SOUNDCLOUD_API_URL, SOUND_TEXT, OUTSIDE_LINKS,
   soundcloudHtml, readSoundMessage, nextSoundMode, isSoundPlayerAddress, readWidgetMessage, widgetListen, isSoundCloudFrame, SC_ORIGIN,
 } from './logic.ts';
+import { cleanLocal, filterLocal, listenItem as localItem, audioUrl as localUrl, LOCAL_TEXT } from './local.ts';
 
 let n = 0;
 const tests = [];
@@ -315,6 +316,28 @@ test('feat_amritvela is on by default (owner reports permission, 29 Nov 2026) an
 test('the dashboard and follow-up notes describe the YouTube player, not a link only', () => {
   assert.match(read('../../backend/admin.html'), /feat_amritvela: '[^\n]*YouTube/);
   assert.match(read('../../docs/AUDIT-FOLLOWUP.md'), /permission reported by the owner/i);
+});
+
+test('local recordings: a Not-approved or odd row never shows, and the switch is off by default', () => {
+  const t = cleanLocal({ tracks: [{ file: 'a.mp3', title: 'A' }, { file: 'b.mp3', title: 'B', status: 'Not approved' }, { file: '../x.mp3' }, { file: 'dir/y.mp3' }, { file: 'z.exe' }, { title: 'none' }] });
+  assert.deepEqual(t.map((x) => x.file), ['a.mp3']);
+  assert.deepEqual(cleanLocal(null), []);
+  assert.deepEqual(cleanLocal({ tracks: 'x' }), []);
+  assert.match(read('../content.tsx'), /feat_amritvela_local: 'off'/);
+  const server = read('../../backend/server.js');
+  assert.ok(server.includes("key: 'feat_amritvela_local'") && !/MVP_ON = \[[^\]]*feat_amritvela_local/.test(server));
+});
+test('local recordings: the Trust credit, the player item, search and the fallback', () => {
+  const [a] = cleanLocal({ tracks: [{ file: 'a b.mp3', title: 'Sukhmani', artist: '', date: '2026', durationSec: 125 }] });
+  const it = localItem('https://x.test', a);
+  assert.equal(it.url, 'https://x.test/api/amritvela/audio/a%20b.mp3');
+  assert.equal(it.credit, 'Recording by Amritvela Trust, shared with their permission.');
+  assert.equal(localItem('', a), null);
+  assert.equal(localUrl('', 'a.mp3'), '');
+  assert.equal(filterLocal([a], 'sukh').length, 1);
+  assert.equal(filterLocal([a], 'zzz').length, 0);
+  assert.ok(LOCAL_TEXT.creditPa && LOCAL_TEXT.creditHi && LOCAL_TEXT.failed.includes('online'));
+  assert.ok(read('./LocalRecordings.tsx').includes('LOCAL_TEXT') && read('../../app/amritvela.tsx').includes('<LocalRecordings />'));
 });
 
 for (const [name, fn] of tests) { await fn(); n++; console.log('ok  :', name); }

@@ -13,6 +13,7 @@ import { TextBox } from '@/keyboard/Keyboard';
 import { LangHint } from '@/keyboard/LangSwitcher';
 import { searchAny } from '@/keyboard/logic';
 import { useContent } from '@/content';
+import { useTitles } from '@/titles/useTitles';
 import type { ListenItem } from './logic';
 import { useNow } from './hooks';
 import SeekBar from './SeekBar';
@@ -20,6 +21,7 @@ import { VolumeButton, VolumePanel } from './VolumeControl';
 import SyncedText from '@/library/SyncedText';
 import KirtanLines from '@/library/KirtanLines';
 import OpenKaraoke from '@/library/OpenKaraoke';
+import { NitnemAddButton } from '@/favourites/NitnemFolder';
 import { PLAY_TEXT, SLEEP_MINUTES, formatRemaining, friendlyError, isRecording, phaseLabel, subtitle } from './logic';
 import { openLink } from '@/links/open';
 import { pressedState } from '@/a11y';
@@ -27,6 +29,7 @@ import { pressedState } from '@/a11y';
 
 export default function NowPlaying({ ragiPage }: { ragiPage?: RagiPage } = {}) {
   const t = useTheme();
+  const { tt } = useTitles();
   const { item, phase, error, stalled, retrying, currentTime, duration, sleepEndsAt, sleepMinutes, sleptAt, toggle, stop, retry, seekBy, seekTo, setSleep, hasNext, hasPrev, next, prev, queue, endMode, setEndMode, repeatAll, note, playAt, collection } = useListen();
   const now = useNow(sleepEndsAt != null);
   const [showQueue, setShowQueue] = React.useState(false);
@@ -39,6 +42,7 @@ export default function NowPlaying({ ragiPage }: { ragiPage?: RagiPage } = {}) {
   React.useEffect(() => { if (seen.current !== endMode) { before.current = seen.current; seen.current = endMode; } }, [endMode]);
   const offTo = (leaving: EndMode): EndMode => { const b = before.current; return b !== leaving && b !== 'repeat' ? b : 'next'; };
   if (!item) return null;
+  const shown = item.kind === 'library' ? tt('track', item.id, item.title) : item.title;
   const busy = phase === 'loading' || phase === 'buffering';
   const on = phase === 'playing' || busy;
   const kirtan = isRecording(item.kind);
@@ -98,7 +102,7 @@ export default function NowPlaying({ ragiPage }: { ragiPage?: RagiPage } = {}) {
     <Card tone="navy" style={{ marginBottom: 20 }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
         <Icon name={kirtan ? 'musical-notes-outline' : 'radio-outline'} size={18} color={t.accent} />
-        <Text style={[type.label, { color: t.onNavySub, flex: 1 }]}>{item.kind === 'library' ? 'Library' : item.kind === 'vyakhya' ? 'Vyakhya' : item.kind === 'sehaj' ? 'Sehaj Paath' : kirtan ? 'Kirtan' : 'Live radio'}</Text>
+        <Text style={[type.label, { color: t.onNavySub, flex: 1 }]}>{item.kind === 'library' ? 'Library' : item.kind === 'vyakhya' ? 'Vyakhya' : item.kind === 'sehaj' ? 'Sehaj Paath' : item.kind === 'amritvela' ? 'Amritvela Trust' : kirtan ? 'Kirtan' : 'Live radio'}</Text>
         <VolumeButton open={showVolume} onPress={() => setShowVolume(!showVolume)} />
         <Pressable onPress={stop} accessibilityRole="button" accessibilityLabel="Stop and close player" hitSlop={8} style={{ minWidth: MIN_TOUCH, minHeight: MIN_TOUCH, alignItems: 'flex-end', justifyContent: 'center' }}>
           <Icon name="close" size={22} color={t.onNavySub} />
@@ -106,7 +110,7 @@ export default function NowPlaying({ ragiPage }: { ragiPage?: RagiPage } = {}) {
       </View>
       {showVolume ? <VolumePanel /> : null}
       <ArchCrown style={{ maxWidth: 200, alignSelf: 'center', marginBottom: 4 }} />
-      <Text style={[typo('title', item.title), { color: t.onNavy, textAlign: 'center' }]} numberOfLines={2}>{item.title}</Text>
+      <Text style={[typo('title', shown), { color: t.onNavy, textAlign: 'center' }]} numberOfLines={2}>{shown}</Text>
       {ragi.supported ? (
         // The ragi's name opens the searchable list of every ragi in this collection.
         <Pressable onPress={() => setPicking(!picking)} accessibilityRole="button" accessibilityState={{ expanded: picking }} aria-expanded={picking}
@@ -180,12 +184,12 @@ export default function NowPlaying({ ragiPage }: { ragiPage?: RagiPage } = {}) {
       {phase === 'error' || stalled ? <Button title="Try again" tone="ghost" icon="refresh" onPress={retry} style={{ marginTop: 16 }} /> : null}
       {phase === 'error' && queued && hasNext ? <Button title="Play next track" tone="ghost" icon="play-skip-forward" onPress={next} style={{ marginTop: 8 }} /> : null}
       {/* No page link when something fails: a source that does not play here is never opened instead (owner v5, part 1.4). */}
-      {(item.kind === 'library' || item.kind === 'vyakhya' || item.kind === 'sehaj') && item.credit ? <Text style={[type.small, { color: t.onNavySub, marginTop: 12 }]}>{item.credit}</Text> : null}
+      {(item.kind === 'library' || item.kind === 'vyakhya' || item.kind === 'sehaj' || item.kind === 'amritvela') && item.credit ? <Text style={[type.small, { color: t.onNavySub, marginTop: 12 }]}>{item.credit}</Text> : null}
       {station ? (
         // An official station stream: the credit, and the station's own site (always offered, small, beside the credit).
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 12 }}>
           <Text style={[type.small, { color: t.onNavySub, flex: 1 }]}>{item.credit}</Text>
-          <Pressable onPress={() => openLink(item.page!, { title: item.title })} accessibilityRole="link" accessibilityLabel={`${PLAY_TEXT.openOnSite}: ${item.title}`}
+          <Pressable onPress={() => openLink(item.page!, { title: item.title })} accessibilityRole="link" accessibilityLabel={`${PLAY_TEXT.openOnSite}: ${shown}`}
             style={{ minHeight: MIN_TOUCH, flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 12, borderRadius: radius.chip, borderWidth: 1, borderColor: t.onNavySub }}>
             <Icon name="open-outline" size={16} color={t.onNavy} />
             <Text style={[type.label, { color: t.onNavy }]}>{PLAY_TEXT.openOnSite}</Text>
@@ -195,6 +199,7 @@ export default function NowPlaying({ ragiPage }: { ragiPage?: RagiPage } = {}) {
       {item.kind === 'library' || item.kind === 'sehaj' ? <SyncedText /> : null}
       {item.kind === 'library' ? <KirtanLines /> : null}
       {item.kind === 'library' ? <OpenKaraoke /> : null}
+      {item.kind === 'library' ? <View style={{ alignItems: 'center', marginTop: 12 }}><NitnemAddButton navy track={{ id: item.id, title: item.title, artist: item.artist }} /></View> : null}
 
       {kirtan ? (
         <View style={{ marginTop: 18, borderTopWidth: 1, borderTopColor: t.onNavySub, paddingTop: 14 }}>

@@ -3,6 +3,7 @@ import { AppState } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { dayKey } from './simran/logic';
 import type { Settings } from './settings';
+import { addToFavourites as addFav, type FavSlice } from './favourites/logic';
 import { DEFAULT, migrate, type State } from './storeMigrate.ts';
 
 export type { Settings } from './settings';
@@ -15,6 +16,8 @@ type Ctx = {
   setSetting: <K extends keyof Settings>(k: K, v: Settings[K]) => void;
   toggleFav: (key: string) => void;
   isFav: (key: string) => boolean;
+  addToFavourites: (item: { key: string; title: string; sub?: string }, folderIds?: string[]) => void; // feat_fav_folders: the one way to save anything
+  updateFav: (fn: (s: FavSlice) => FavSlice) => void; // folder changes (create, rename, delete, move, import)
   addSimran: (n?: number) => void; // negative n undoes; today's count never goes below 0
   resetSimranToday: () => void;
   setProgress: (key: string, y: number) => void;
@@ -75,6 +78,14 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     }));
   }, []);
 
+  const updateFav = useCallback((fn: (s: FavSlice) => FavSlice) => {
+    setState((s) => {
+      const next = fn({ favorites: s.favorites, favFolders: s.favFolders, favMeta: s.favMeta, favSeeded: s.favSeeded });
+      return { ...s, favorites: next.favorites, favFolders: next.favFolders, favMeta: next.favMeta, favSeeded: next.favSeeded };
+    });
+  }, []);
+  const addToFavourites = useCallback<Ctx['addToFavourites']>((item, folderIds) => updateFav((s) => addFav(s, item, folderIds)), [updateFav]);
+
   const addSimran = useCallback((n = 1) => {
     const k = todayKey();
     setState((s) => ({
@@ -102,8 +113,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const value = useMemo<Ctx>(
-    () => ({ state, ready, setSetting, toggleFav, isFav: (k) => state.favorites.includes(k), addSimran, resetSimranToday, setProgress, clearProgress, markRead }),
-    [state, ready, setSetting, toggleFav, addSimran, resetSimranToday, setProgress, clearProgress, markRead],
+    () => ({ state, ready, setSetting, toggleFav, isFav: (k) => state.favorites.includes(k), addToFavourites, updateFav, addSimran, resetSimranToday, setProgress, clearProgress, markRead }),
+    [state, ready, setSetting, toggleFav, addToFavourites, updateFav, addSimran, resetSimranToday, setProgress, clearProgress, markRead],
   );
 
   return (
