@@ -3,7 +3,9 @@ import { Modal, Platform, Pressable, ScrollView, Text, View } from 'react-native
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Card, GText, MIN_TOUCH, P, SwitchKnob, type, useTheme, radius } from '@/ui';
+import { useContent } from '@/content';
 import { useEventReminders } from './hooks';
+import { RemindMeButton } from './RemindersPanel';
 import { type CalEvent, CATEGORY_COLOR, countdown, daysUntil, formatDate, nextOccurrence, publicNote, REMINDER_HOUR, repeatLabel } from './logic';
 
 export function CategoryDot({ event, size = 8 }: { event: CalEvent; size?: number }) {
@@ -36,6 +38,8 @@ export function ReviewNote({ compact }: { compact?: boolean }) {
 // Switch for the day-before reminder. Shows why if it could not be turned on.
 export function ReminderSwitch({ event, onMessage }: { event: CalEvent; onMessage: (m: string) => void }) {
   const { isOn, toggle } = useEventReminders();
+  const { on: featureOn } = useContent();
+  if (featureOn('reminders_fix')) return null; // feat_reminders_fix: reminders are made with the Remind me button and listed under My reminders
   const [busy, setBusy] = useState(false);
   const on = isOn(event.id);
   const change = async (want: boolean) => {
@@ -57,6 +61,7 @@ export function ReminderSwitch({ event, onMessage }: { event: CalEvent; onMessag
 // Sheet with one event's date, countdown and note. `event` null closes it.
 export function EventDetail({ event, onClose }: { event: CalEvent | null; onClose: () => void }) {
   const t = useTheme();
+  const { on: featureOn } = useContent();
   const insets = useSafeAreaInsets();
   // Keep the last event on screen while the sheet slides away.
   const [shown, setShown] = useState(event);
@@ -92,7 +97,9 @@ export function EventDetail({ event, onClose }: { event: CalEvent | null; onClos
               <Text style={[type.overline, { color: t.sub }]}>ABOUT</Text>
               <P style={{ marginTop: 6, fontSize: 17, lineHeight: 26 }}>{publicNote(e.note) || 'No note added yet.'}</P>
             </Card>
-            {when ? (
+            {when && featureOn('reminders_fix') ? (
+              <Card><RemindMeButton event={e} /></Card>
+            ) : when ? (
               <Card>
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
                   <Ionicons name="notifications-outline" size={22} color={t.icon} />
