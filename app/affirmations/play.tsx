@@ -5,9 +5,9 @@ import { AccessibilityInfo, Animated, Modal, Pressable, ScrollView, Text, View }
 import { router, Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useKeepAwake } from 'expo-keep-awake';
-import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { MIN_TOUCH, fonts, type } from '@/ui';
+import { MIN_TOUCH, fonts, type, radius } from '@/ui';
+import { useDark } from '@/store';
 import { useContent } from '@/content';
 import {
   SPEEDS, TEXT_MAX, TEXT_MIN, TEXT_STEP, clampTextSize, colours, flashOpacity, linesFor, percent, remaining, voiceIn,
@@ -18,24 +18,26 @@ import { setPrefs, useAffirmations } from '@/affirmations/storage';
 import { useAffirmationPlayer, type Player } from '@/affirmations/player';
 import { AffOff, FirstNote, FlashNote } from '@/affirmations/components';
 import { MODE_TEXT, S, THEME_TEXT, VOICE_TEXT } from '@/affirmations/strings';
+import { pressedState } from '@/a11y';
+import { Icon, type IconName } from '@/art/Icon';
 
 function Awake() { useKeepAwake('affirmations'); return null; }
 type Ink = ReturnType<typeof colours>;
 
-function Ctl({ icon, label, onPress, ink, big, disabled }: { icon: keyof typeof Ionicons.glyphMap; label: string; onPress: () => void; ink: Ink; big?: boolean; disabled?: boolean }) {
+function Ctl({ icon, label, onPress, ink, big, disabled }: { icon: IconName; label: string; onPress: () => void; ink: Ink; big?: boolean; disabled?: boolean }) {
   const size = big ? 72 : MIN_TOUCH + 4;
   return (
     <Pressable onPress={onPress} disabled={disabled} accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ disabled: !!disabled }}
-      style={({ pressed }) => ({ width: size, height: size, borderRadius: 999, alignItems: 'center', justifyContent: 'center', borderWidth: big ? 0 : 1, borderColor: ink.sub, backgroundColor: big ? ink.fg : 'transparent', opacity: disabled ? 0.35 : pressed ? 0.7 : 1 })}>
-      <Ionicons name={icon} size={big ? 34 : 22} color={big ? ink.bg : ink.fg} />
+      style={({ pressed }) => ({ width: size, height: size, borderRadius: radius.round, alignItems: 'center', justifyContent: 'center', borderWidth: big ? 0 : 1, borderColor: ink.sub, backgroundColor: big ? ink.fg : 'transparent', opacity: disabled ? 0.35 : pressed ? 0.7 : 1 })}>
+      <Icon name={icon} size={big ? 34 : 22} color={big ? ink.bg : ink.fg} />
     </Pressable>
   );
 }
 
 function Chip({ label, active, onPress, ink, a11y }: { label: string; active?: boolean; onPress: () => void; ink: Ink; a11y?: string }) {
   return (
-    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={a11y ?? label} accessibilityState={{ selected: !!active }}
-      style={({ pressed }) => ({ minHeight: MIN_TOUCH, minWidth: MIN_TOUCH, paddingHorizontal: 14, borderRadius: 999, borderWidth: 1, borderColor: active ? ink.fg : ink.sub, backgroundColor: active ? ink.fg : 'transparent', alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.7 : 1 })}>
+    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={a11y ?? label} accessibilityState={{ selected: !!active }} {...pressedState(active)}
+      style={({ pressed }) => ({ minHeight: MIN_TOUCH, minWidth: MIN_TOUCH, paddingHorizontal: 14, borderRadius: radius.chip, borderWidth: 1, borderColor: active ? ink.fg : ink.sub, backgroundColor: active ? ink.fg : 'transparent', alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.7 : 1 })}>
       <Text style={[type.label, { color: active ? ink.bg : ink.fg }]}>{label}</Text>
     </Pressable>
   );
@@ -45,7 +47,9 @@ export default function Play() {
   const { on } = useContent();
   const st = useAffirmations();
   const { prefs, recordings, source, lists } = st;
-  const ink = colours(prefs.scheme, prefs.dark);
+  const appDark = useDark(); // the player follows the app theme: a dark app never opens a light player
+  const dark = prefs.dark || appDark;
+  const ink = colours(prefs.scheme, dark);
   const insets = useSafeAreaInsets();
   const lines = useMemo(() => linesFor(source, WORDS, lists), [source, lists]);
   const p = useAffirmationPlayer(lines, prefs, recordings);
@@ -71,10 +75,10 @@ export default function Play() {
   return (
     <>
       <Stack.Screen options={{ title: name, headerStyle: { backgroundColor: ink.bg }, headerTintColor: ink.fg, contentStyle: { backgroundColor: ink.bg } }} />
-      <StatusBar style={prefs.dark || prefs.scheme === 'navy' ? 'light' : 'dark'} />
+      <StatusBar style={dark || prefs.scheme === 'navy' ? 'light' : 'dark'} />
       {p.playing && prefs.keepAwake ? <Awake /> : null}
       <ScrollView style={{ flex: 1, backgroundColor: ink.bg }} contentContainerStyle={{ padding: 20, paddingBottom: insets.bottom + 40 }}>
-        {!prefs.noteSeen ? <FirstNote /> : null}
+        {!prefs.noteSeen ? <><FirstNote /><Text style={[type.small, { color: ink.fg, textAlign: 'center', marginTop: 8 }]}>{S.startAfterNote}</Text></> : null}
         {needFlashNote ? <FlashNote /> : null}
         {p.volumes.mode === 'silent' ? <Text style={[type.small, { color: ink.sub, textAlign: 'center', marginBottom: 8 }]}>{MODE_TEXT.silent.label}. {S.silentLabel}</Text> : null}
 
@@ -107,7 +111,7 @@ export default function Play() {
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 8, marginTop: 8 }}>
           <Chip label="A−" onPress={() => setPrefs({ textSize: Math.max(TEXT_MIN, size - TEXT_STEP) })} ink={ink} a11y={S.smaller} />
           <Chip label="A+" onPress={() => setPrefs({ textSize: Math.min(TEXT_MAX, size + TEXT_STEP) })} ink={ink} a11y={S.bigger} />
-          <Chip label={S.darkMode} active={prefs.dark} onPress={() => setPrefs({ dark: !prefs.dark })} ink={ink} />
+          {appDark ? null : <Chip label={S.darkMode} active={prefs.dark} onPress={() => setPrefs({ dark: !prefs.dark })} ink={ink} />}
           <Chip label={S.nowPlaying} onPress={() => setPanel(true)} ink={ink} />
           <Chip label={S.soundAndLook} onPress={() => router.push('/affirmations/settings')} ink={ink} />
         </View>
@@ -127,7 +131,7 @@ function WordList({ order, current, ink, punjabi }: { order: Line[]; current?: s
         const now = l.id === current;
         return (
           <View key={l.id} accessibilityLabel={`${i + 1}. ${l.text}${now ? ', now showing' : ''}`}
-            style={{ flexDirection: 'row', gap: 10, paddingVertical: 8, paddingHorizontal: 10, borderRadius: 12, backgroundColor: now ? ink.fg : 'transparent' }}>
+            style={{ flexDirection: 'row', gap: 10, paddingVertical: 8, paddingHorizontal: 10, borderRadius: radius.chip, backgroundColor: now ? ink.fg : 'transparent' }}>
             <Text style={[type.small, { color: now ? ink.bg : ink.sub, minWidth: 22 }]}>{i + 1}</Text>
             <View style={{ flex: 1 }}>
               <Text style={[type.body, { color: now ? ink.bg : ink.fg }]}>{l.text}</Text>

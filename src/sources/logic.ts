@@ -5,7 +5,7 @@
 //   /angs/:page/:source               -> { source, count, navigation: { previous, next }, page: [line] }   (G, D, B, S, and page 0 of N and R)
 //   /shabads/:id                      -> { shabadInfo: { source, writer }, navigation: { previous, next }, verses: [line] }
 //   /banis, /banis/:id                -> [{ ID, token, gurmukhiUni, transliterations }], { baniInfo: { source }, verses: [{ header, existsSGPC, ..., verse: line }] }
-//   /amritkeertan, /amritkeertan/index/:header, /amritkeertan/shabads/:id -> { headers }, { header, index: [{ ShabadID, GurmukhiUni }] }, { header, verses: [line] }
+//   /amritkeertan, /amritkeertan/index/:header -> { headers }, { header, index: [{ ShabadID, GurmukhiUni }] }
 //   /rehats, /rehats/:id, /rehats/:id/chapters/:ch -> { maryadas }, { chapters: [{ chapterID, chapterName }] }, { chapters: [{ chapterContent }] }
 //   /search/:q?searchtype=1&source=X  -> { resultsInfo, verses: [line with source] }
 // where line = { verseId, shabadId, verse: { unicode }, larivaar: { unicode }, translation: { en: { bdb, ms, ssk }, pu: { ss|ft|bdb: { unicode } },
@@ -221,6 +221,9 @@ export function completeness(list: unknown, folders: Folder[]) {
 }
 
 // ---------- shabad-by-shabad sources (N, R, Amrit Keertan) ----------
+// An Amrit Keertan link carries BaniDB's ShabadID, so the text is that shabad. Not /amritkeertan/shabads/:n: that one is
+// keyed by the Amrit Keertan index row, and gave 404 or a different shabad for a ShabadID.
+export const keertanShabadPath = (shabadId: number) => `/shabads/${shabadId}`;
 export type Nav = { previous: number | null; next: number | null };
 export function shabadPage(j: any, source?: SourceId): { verses: SourceVerse[]; nav: Nav; source: SourceId | null; writer: string } {
   const src = j?.shabadInfo?.source?.sourceId;
@@ -281,7 +284,7 @@ export type Problem = 'busy' | 'missing' | 'offline';
 export function problemOf(e: unknown): Problem {
   const s = (e as { status?: number } | null)?.status;
   if (s === 429) return 'busy';
-  if (s && s >= 400 && s < 500) return 'missing';
+  if (s === 404) return 'missing';
   return 'offline';
 }
 

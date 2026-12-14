@@ -1,14 +1,17 @@
 // Pieces shared by the Subliminal Affirmation screens: the off message, the first-use note, small controls, the background
 // sound picker and the voice recorder.
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, FlatList, Modal, Pressable, Text, View } from 'react-native';
 import { KeyboardArea, TextBox } from '@/keyboard/Keyboard';
-import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
   RecordingPresets, getRecordingPermissionsAsync, requestRecordingPermissionsAsync, setAudioModeAsync, useAudioPlayer, useAudioRecorder,
 } from 'expo-audio';
-import { Button, Card, MIN_TOUCH, P, Pill, SwitchRow, fonts, type, useTheme, type IconName } from '@/ui';
+import { Button, Card, MIN_TOUCH, P, Pill, SwitchRow, fonts, type, useTheme, type IconName, radius } from '@/ui';
+import { StateNote } from '@/page/parts';
+import { EmptySaved } from '@/art';
+import { Icon } from '@/art/Icon';
+import { explainFirst } from '@/onboarding/explain';
 import { API_URL, useContent } from '@/content';
 import { useListen } from '@/listen/PlayerProvider';
 import { useTracks, searchReady } from '@/library/hooks';
@@ -17,15 +20,15 @@ import { CAN_RECORD, deleteRecording, keepRecording, setPrefs, useAffirmations }
 import { S } from './strings';
 
 export function AffOff() {
-  const t = useTheme();
-  return <View style={{ padding: 20 }}><Text style={[type.body, { color: t.ink }]}>{S.notOn}</Text></View>;
+  return <View style={{ padding: 20 }}><StateNote art={EmptySaved} body={S.notOn} /></View>;
 }
 
 // Shown once, before anything plays: what this is for, and what it is not.
 export function FirstNote() {
+  const t = useTheme();
   return (
     <Card tone="sand" accessibilityLabel={S.firstNoteTitle}>
-      <Text accessibilityRole="header" style={[type.heading, { marginBottom: 6 }]}>{S.firstNoteTitle}</Text>
+      <Text accessibilityRole="header" style={[type.heading, { color: t.ink, marginBottom: 6 }]}>{S.firstNoteTitle}</Text>
       <P>{S.firstNote}</P>
       <Button title={S.firstNoteOk} icon="checkmark" onPress={() => setPrefs({ noteSeen: true })} style={{ marginTop: 12, alignSelf: 'flex-start' }} />
     </Card>
@@ -34,9 +37,10 @@ export function FirstNote() {
 
 // Shown once, before Silent mode's flashing words ever play: a photosensitivity warning that must be accepted.
 export function FlashNote() {
+  const t = useTheme();
   return (
     <Card tone="sand" accessibilityLabel={S.flashWarningTitle}>
-      <Text accessibilityRole="header" style={[type.heading, { marginBottom: 6 }]}>{S.flashWarningTitle}</Text>
+      <Text accessibilityRole="header" style={[type.heading, { color: t.ink, marginBottom: 6 }]}>{S.flashWarningTitle}</Text>
       <P>{S.flashWarning}</P>
       <Button title={S.flashWarningOk} icon="checkmark" onPress={() => setPrefs({ flashNoteSeen: true })} style={{ marginTop: 12, alignSelf: 'flex-start' }} />
     </Card>
@@ -68,8 +72,8 @@ export function RoundButton({ icon, label, onPress, disabled, color, size = MIN_
   const t = useTheme();
   return (
     <Pressable onPress={onPress} disabled={disabled} accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ disabled: !!disabled }} hitSlop={4}
-      style={({ pressed }) => ({ width: size, height: size, borderRadius: 999, alignItems: 'center', justifyContent: 'center', opacity: disabled ? 0.3 : pressed ? 0.6 : 1 })}>
-      <Ionicons name={icon} size={Math.round(size * 0.5)} color={color ?? t.icon} />
+      style={({ pressed }) => ({ width: size, height: size, borderRadius: radius.round, alignItems: 'center', justifyContent: 'center', opacity: disabled ? 0.3 : pressed ? 0.6 : 1 })}>
+      <Icon name={icon} size={Math.round(size * 0.5)} color={color ?? t.icon} />
     </Pressable>
   );
 }
@@ -117,7 +121,7 @@ export function BgPicker({ visible, onClose }: { visible: boolean; onClose: () =
         <Help>{S.bgHelp}</Help>
         {avail.library ? (
           <TextBox value={q} onChangeText={setQ} placeholder={S.bgSearchHint} placeholderTextColor={t.sub} accessibilityLabel={S.bgSearch} autoCorrect={false}
-            style={{ marginTop: 12, minHeight: MIN_TOUCH + 4, borderRadius: 14, borderWidth: 1, borderColor: t.line, backgroundColor: t.card, paddingHorizontal: 14, color: t.ink, fontFamily: fonts.body, fontSize: 16 }} />
+            style={{ marginTop: 12, minHeight: MIN_TOUCH + 4, borderRadius: radius.field, borderWidth: 1, borderColor: t.line, backgroundColor: t.card, paddingHorizontal: 14, color: t.ink, fontFamily: fonts.body, fontSize: 16 }} />
         ) : null}
         {ready && load === 'loading' ? <ActivityIndicator style={{ marginTop: 16 }} color={t.icon} /> : null}
         {ready && load === 'offline' ? <Help>{S.bgOffline}</Help> : null}
@@ -163,7 +167,7 @@ export function RecordSheet({ line, onClose }: { line: { id: string; text: strin
     if (!line) return;
     setDenied(false);
     try {
-      const ok = (await getRecordingPermissionsAsync()).granted || (await requestRecordingPermissionsAsync()).granted;
+      const ok = (await getRecordingPermissionsAsync()).granted || ((await explainFirst('microphone')) && (await requestRecordingPermissionsAsync()).granted);
       if (!ok) { setDenied(true); return; }
       listen.pause();
       player.pause();
@@ -192,7 +196,7 @@ export function RecordSheet({ line, onClose }: { line: { id: string; text: strin
   return (
     <Modal visible={!!line} transparent animationType="fade" onRequestClose={close}>
       <View style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.45)', justifyContent: 'flex-end' }}>
-        <View style={{ backgroundColor: t.bg, borderTopLeftRadius: 24, borderTopRightRadius: 24, padding: 20, paddingBottom: 36 }}>
+        <View style={{ backgroundColor: t.bg, borderTopLeftRadius: radius.sheet, borderTopRightRadius: radius.sheet, padding: 20, paddingBottom: 36 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center' }}>
             <Text accessibilityRole="header" style={[type.heading, { color: t.ink, flex: 1 }]}>{S.record}</Text>
             <RoundButton icon="close" label={S.close} onPress={close} />

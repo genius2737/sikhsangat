@@ -1,8 +1,12 @@
 import React, { memo, useState } from 'react';
-import { Image, Pressable, Text, View } from 'react-native';
+import { Image, Pressable, StyleProp, Text, View, ViewStyle } from 'react-native';
 import { TextBox } from '@/keyboard/Keyboard';
-import { Ionicons } from '@expo/vector-icons';
-import { Card, fonts, IconName, MIN_TOUCH, P, radius, Screen, type, typo } from '@/ui';
+import { LangHint } from '@/keyboard/LangSwitcher';
+import { asciiDigits } from '@/keyboard/logic';
+import { edge, fonts, IconName, MIN_TOUCH, P, radius, Screen, type, typo } from '@/ui';
+import { StateNote } from '@/page/parts';
+import { EmptySaved } from '@/art';
+import { Icon } from '@/art/Icon';
 import { useContent } from '@/content';
 import { displayName, lifeYears, type Person, type Relation } from './logic';
 import { useFamily, useLook, type Look } from './hooks';
@@ -12,11 +16,17 @@ import { S } from './strings';
 export function FamilyGate({ children }: { children: React.ReactNode }) {
   const { on } = useContent();
   if (on('familytree')) return <>{children}</>;
-  return <Screen><Card><P>{S.notOn}</P></Card></Screen>;
+  return <Screen wide><StateNote art={EmptySaved} body={S.notOn} /></Screen>;
 }
 
 export function NotFound() {
-  return <Screen><Card><P>{S.notFound}</P></Card></Screen>;
+  return <Screen wide><P>{S.notFound}</P></Screen>;
+}
+
+// A part of a page: set off by a hairline, not boxed.
+export function Block({ children, style }: { children: React.ReactNode; style?: StyleProp<ViewStyle> }) {
+  const look = useLook();
+  return <View style={[{ borderTopWidth: look.border, borderTopColor: look.line, paddingVertical: 14 }, style]}>{children}</View>;
 }
 
 // Plain text, sized by the Large text setting.
@@ -36,7 +46,7 @@ export function BigButton({ label, icon, onPress, tone = 'card', wide, disabled 
   const { t } = look;
   const c = tone === 'primary' ? { bg: t.primary, fg: t.onPrimary, bd: t.primary }
     : tone === 'accent' ? { bg: t.accent, fg: t.onAccent, bd: t.accent }
-    : tone === 'danger' ? { bg: t.card, fg: '#B3261E', bd: '#B3261E' }
+    : tone === 'danger' ? { bg: t.card, fg: t.danger, bd: t.danger }
     : { bg: t.card, fg: t.ink, bd: look.line };
   return (
     <Pressable
@@ -46,12 +56,12 @@ export function BigButton({ label, icon, onPress, tone = 'card', wide, disabled 
       accessibilityLabel={label}
       accessibilityState={{ disabled: !!disabled }}
       style={({ pressed }) => ({
-        width: wide ? '100%' : '48%', minHeight: Math.max(56, look.fs(56)), borderRadius: radius.chip, borderWidth: look.border, borderColor: c.bd, backgroundColor: c.bg,
+        width: wide ? '100%' : '48%', minHeight: Math.max(56, look.fs(56)), borderRadius: radius.chip, borderWidth: look.border, borderColor: c.bd, borderBottomWidth: edge.width, borderBottomColor: look.highContrast ? c.bd : t.edge, backgroundColor: c.bg,
         flexDirection: 'row', alignItems: 'center', justifyContent: wide ? 'center' : 'flex-start', gap: 10, paddingHorizontal: 14, paddingVertical: 10,
         opacity: disabled ? 0.5 : pressed ? 0.85 : 1,
       })}
     >
-      {icon ? <Ionicons name={icon} size={look.fs(22)} color={tone === 'card' ? t.icon : c.fg} /> : null}
+      {icon ? <Icon name={icon} size={look.fs(22)} color={tone === 'card' ? t.icon : c.fg} /> : null}
       <Text style={[type.bodyStrong, { color: c.fg, fontSize: look.fs(16), lineHeight: look.fs(22), flexShrink: 1 }]}>{label}</Text>
     </Pressable>
   );
@@ -63,12 +73,15 @@ export function Field({ label, value, onChange, hint, placeholder, keyboard, mul
 }) {
   const look = useLook();
   const { t } = look;
+  const { on } = useContent();
+  // Date and phone boxes take Gurmukhi and Hindi digits too (feat_keypads).
+  const change = keyboard && keyboard !== 'default' && on('keypads') ? (v: string) => onChange(asciiDigits(v)) : onChange;
   return (
     <View style={{ marginBottom: 14 }}>
       <Text style={[type.label, { color: look.ink, fontSize: look.fs(15), lineHeight: look.fs(20), marginBottom: 6 }]}>{label}</Text>
       <TextBox
         value={value}
-        onChangeText={onChange}
+        onChangeText={change}
         placeholder={placeholder}
         placeholderTextColor={look.sub}
         keyboardType={keyboard}
@@ -78,12 +91,13 @@ export function Field({ label, value, onChange, hint, placeholder, keyboard, mul
         accessibilityLabel={label}
         accessibilityHint={hint}
         style={{
-          minHeight: multiline ? 88 : Math.max(MIN_TOUCH + 4, look.fs(48)), borderRadius: radius.chip, borderWidth: error ? 2 : look.border, borderColor: error ? '#B3261E' : look.line,
+          minHeight: multiline ? 88 : Math.max(MIN_TOUCH + 4, look.fs(48)), borderRadius: radius.chip, borderWidth: error ? 2 : look.border, borderColor: error ? t.danger : look.line,
           backgroundColor: t.card, color: t.ink, paddingHorizontal: 14, paddingVertical: 10, textAlignVertical: multiline ? 'top' : 'center',
           fontFamily: gurmukhi ? fonts.gurmukhi : fonts.body, fontSize: look.fs(gurmukhi ? 18 : 16),
         }}
       />
-      {error ? <Text accessibilityLiveRegion="polite" style={[type.small, { color: '#B3261E', fontSize: look.fs(13), lineHeight: look.fs(18), marginTop: 4 }]}>{error}</Text>
+      {!keyboard || keyboard === 'default' ? <LangHint color={look.sub} /> : null}
+      {error ? <Text accessibilityLiveRegion="polite" style={[type.small, { color: t.danger, fontSize: look.fs(13), lineHeight: look.fs(18), marginTop: 4 }]}>{error}</Text>
         : hint ? <Text style={[type.small, { color: look.sub, fontSize: look.fs(13), lineHeight: look.fs(18), marginTop: 4 }]}>{hint}</Text> : null}
     </View>
   );
@@ -111,9 +125,9 @@ export function Choice<V extends string>({ label, value, options, onChange }: { 
               key={o.value}
               onPress={() => onChange(o.value)}
               accessibilityRole="radio"
-              accessibilityState={{ checked: on }}
+              accessibilityState={{ checked: on }} aria-checked={on}
               style={({ pressed }) => ({
-                minHeight: Math.max(MIN_TOUCH, look.fs(44)), paddingHorizontal: 18, borderRadius: radius.pill, borderWidth: on ? 2 : look.border,
+                minHeight: Math.max(MIN_TOUCH, look.fs(44)), paddingHorizontal: 18, borderRadius: radius.control, borderWidth: on ? 2 : look.border,
                 borderColor: on ? t.primary : look.line, backgroundColor: on ? t.primary : t.card, alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.85 : 1,
               })}
             >
@@ -133,7 +147,7 @@ export function SwitchRow({ label, detail, value, onChange }: { label: string; d
     <Pressable
       onPress={() => onChange(!value)}
       accessibilityRole="switch"
-      accessibilityState={{ checked: value }}
+      accessibilityState={{ checked: value }} aria-checked={value}
       accessibilityLabel={label}
       style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 56, paddingVertical: 8, opacity: pressed ? 0.85 : 1 })}
     >
@@ -141,8 +155,8 @@ export function SwitchRow({ label, detail, value, onChange }: { label: string; d
         <T bold>{label}</T>
         {detail ? <T size={13} muted>{detail}</T> : null}
       </View>
-      <View style={{ width: 52, height: 30, borderRadius: 15, padding: 3, backgroundColor: value ? t.primary : t.track, alignItems: value ? 'flex-end' : 'flex-start', borderWidth: look.highContrast ? 2 : 0, borderColor: t.ink }}>
-        <View style={{ width: 24, height: 24, borderRadius: 12, backgroundColor: value ? t.onPrimary : t.card }} />
+      <View style={{ width: 52, height: 30, borderRadius: radius.round, padding: 3, backgroundColor: value ? t.primary : t.track, alignItems: value ? 'flex-end' : 'flex-start', borderWidth: look.highContrast ? 2 : 0, borderColor: t.ink }}>
+        <View style={{ width: 24, height: 24, borderRadius: radius.round, backgroundColor: value ? t.onPrimary : t.card }} />
       </View>
     </Pressable>
   );
@@ -151,11 +165,11 @@ export function SwitchRow({ label, detail, value, onChange }: { label: string; d
 export function DisplayPrefs() {
   const { state, setPrefs } = useFamily();
   return (
-    <Card>
+    <Block>
       <T bold size={17}>{S.displayTitle}</T>
       <SwitchRow label={S.largeText} detail={S.largeTextDetail} value={state.prefs.largeText} onChange={(v) => setPrefs({ largeText: v })} />
       <SwitchRow label={S.highContrast} detail={S.highContrastDetail} value={state.prefs.highContrast} onChange={(v) => setPrefs({ highContrast: v })} />
-    </Card>
+    </Block>
   );
 }
 
@@ -165,8 +179,8 @@ export function Notice({ text, bad }: { text: string; bad?: boolean }) {
   const { t } = look;
   if (!text) return null;
   return (
-    <View accessibilityLiveRegion="polite" style={{ borderRadius: radius.chip, padding: 12, marginBottom: 12, backgroundColor: bad ? '#FBE4E2' : t.mint, borderWidth: look.highContrast ? 2 : 0, borderColor: t.ink }}>
-      <Text style={[type.body, { color: bad ? '#7A1C15' : t.ink, fontSize: look.fs(15), lineHeight: look.fs(21) }]}>{text}</Text>
+    <View accessibilityLiveRegion="polite" style={{ borderRadius: radius.chip, padding: 12, marginBottom: 12, backgroundColor: bad ? t.sand : t.mint, borderWidth: bad ? look.border : look.highContrast ? 2 : 0, borderColor: bad ? t.danger : t.ink }}>
+      <Text style={[type.body, { color: bad ? t.danger : t.ink, fontSize: look.fs(15), lineHeight: look.fs(21) }]}>{text}</Text>
     </View>
   );
 }
@@ -209,11 +223,11 @@ export const PersonCard = memo(function PersonCard({ p, rel, zoom, look, spouse,
         accessibilityRole="button"
         accessibilityLabel={[name, p.gurmukhi && p.name ? p.gurmukhi : '', r.roman || r.english, years, spouse ? S.spouseMark : ''].filter(Boolean).join(', ')}
         style={({ pressed }) => ({
-          minHeight: MIN_TOUCH, borderRadius: 14 * zoom, borderWidth: me ? 2.5 : look.border, borderColor: me ? t.accent : look.line,
+          minHeight: MIN_TOUCH, borderRadius: radius.control * zoom, borderWidth: me ? 2.5 : look.border, borderColor: me ? t.accent : look.line, borderBottomWidth: me ? 4 : edge.width, borderBottomColor: me ? t.accent : look.highContrast ? look.line : t.edge,
           backgroundColor: spouse ? t.sand : t.card, padding: 8 * z, alignItems: 'center', opacity: pressed ? 0.85 : 1,
         })}
       >
-        {spouse ? <Ionicons name="heart" size={12 * z} color={t.icon} style={{ position: 'absolute', left: 6 * z, top: 6 * z }} /> : null}
+        {spouse ? <Icon name="heart" size={12 * z} color={t.icon} style={{ position: 'absolute', left: 6 * z, top: 6 * z }} /> : null}
         <Avatar p={p} size={40 * z} />
         <Text numberOfLines={2} style={[typo('bodyStrong', name), { color: t.ink, fontSize: 14 * z, lineHeight: (/[਀-੿]/.test(name) ? 22 : 18) * z, textAlign: 'center', marginTop: 4 * z }]}>{name}</Text>
         {p.gurmukhi && p.name ? <Text numberOfLines={1} style={{ fontFamily: fonts.gurmukhi, color: look.sub, fontSize: 13 * z, lineHeight: 21 * z }}>{p.gurmukhi}</Text> : null}
@@ -225,12 +239,12 @@ export const PersonCard = memo(function PersonCard({ p, rel, zoom, look, spouse,
         <Pressable
           onPress={() => onToggle(p.id)}
           accessibilityRole="button"
-          accessibilityState={{ expanded: folded === undefined }}
+          accessibilityState={{ expanded: folded === undefined }} aria-expanded={folded === undefined}
           accessibilityLabel={folded !== undefined ? S.branchFolded(name, folded) : S.branchOpen(name)}
           hitSlop={4}
           style={({ pressed }) => ({ minHeight: MIN_TOUCH, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 4, opacity: pressed ? 0.7 : 1 })}
         >
-          <Ionicons name={folded !== undefined ? 'chevron-down-circle' : 'chevron-up-circle-outline'} size={18 * z} color={folded !== undefined ? t.icon : look.sub} />
+          <Icon name={folded !== undefined ? 'chevron-down-circle' : 'chevron-up-circle-outline'} size={18 * z} color={folded !== undefined ? t.icon : look.sub} />
           <Text style={[type.small, { color: folded !== undefined ? t.ink : look.sub, fontSize: 12 * z }]}>{folded !== undefined ? S.showBranch(folded) : S.hideBranch}</Text>
         </Pressable>
       ) : <View style={{ height: MIN_TOUCH }} />}

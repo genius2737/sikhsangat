@@ -1,0 +1,201 @@
+// The one theme file (DESIGN.md): colours, accent rules, type, spacing, radii, shadow and motion. Screens read these
+// through '@/ui' (useTheme and friends) and never carry their own colour values. No React here, so tests import it.
+// The dashboard keeps a copy of the palettes and accent rules (backend/admin.html); backend/test.js checks they match.
+import type { TextStyle, ViewStyle } from 'react-native';
+
+// ---------- Colour ----------
+// Warm white paper, soft gold, deep navy ink. Keys up to `track` are the original palette shape; screens use them.
+export const light = {
+  bg: '#FBF8F1', // page: warm white
+  card: '#FFFDF8', // a surface that really is a card
+  ink: '#172A3D',
+  sub: '#52606C',
+  line: '#E9E0CC',
+  edge: '#D6C8A2', // the thicker bottom edge of a raised card or tile: depth without a shadow
+  primary: '#172A3D',
+  accent: '#E3C06E', // soft gold: fills and the one main action, never text on paper
+  onPrimary: '#FDFAF3',
+  reader: '#FDFAF3', // reading page
+  icon: '#85601C', // deep gold: icons and small marks
+  onAccent: '#172A3D',
+  mint: '#E8EDE2', // quiet sage wash
+  sand: '#F6EBCB', // gold wash
+  navy: '#172A3D', // anchor blocks
+  onNavy: '#F6F0E1',
+  onNavySub: '#BFC8D0',
+  track: '#EAE1CC',
+  sunk: '#F4EEE0', // a recessed band, such as the tab bar or a quiet section
+  gold: '#BE9546', // ornament lines only
+  danger: '#9E3B2E',
+  // illustration (src/art)
+  artLine: '#8A6526',
+  artFill: '#F3E3B8',
+  artFill2: '#DDB866',
+  artSky: '#F7E9D8',
+};
+export type Palette = typeof light;
+// Dark is for Amritvela: night navy, parchment ink that does not glare, the same gold.
+export const dark: Palette = {
+  bg: '#0F1520',
+  card: '#18202D',
+  ink: '#EBE3D0',
+  sub: '#A3ADB9',
+  line: '#283244',
+  edge: '#3B495F',
+  primary: '#E3C06E',
+  accent: '#E3C06E',
+  onPrimary: '#141B26',
+  reader: '#0D121B',
+  icon: '#D9B766',
+  onAccent: '#172A3D',
+  mint: '#1B2A27',
+  sand: '#332B19',
+  navy: '#1B2739',
+  onNavy: '#EBE3D0',
+  onNavySub: '#B3BECA',
+  track: '#283244',
+  sunk: '#0B1018',
+  gold: '#8C743E',
+  danger: '#F0A093',
+  artLine: '#CBA85C',
+  artFill: '#2E2919',
+  artFill2: '#6A5628',
+  artSky: '#1A2335',
+};
+
+// ---------- Admin accent (config.accent) ----------
+export const DEFAULT_ACCENT = '#E3C06E';
+// Earlier built-in defaults. Saved in a config they mean "not chosen", so they follow the design.
+const LEGACY_DEFAULTS = ['#B7791F', '#F2B134'];
+const HEX = /^#[0-9a-fA-F]{6}$/;
+const WHITE = '#FFFFFF';
+const BLACK = '#000000';
+
+// A valid #RRGGBB (upper case), or the default when the value is empty, malformed or an old default.
+export function cleanAccent(v: unknown): string {
+  const s = typeof v === 'string' ? v.trim().toUpperCase() : '';
+  return HEX.test(s) && !LEGACY_DEFAULTS.includes(s) ? s : DEFAULT_ACCENT;
+}
+const rgb = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+const toHex = (c: number[]) => '#' + c.map((v) => Math.round(v).toString(16).padStart(2, '0')).join('').toUpperCase();
+const mix = (a: string, b: string, t: number) => { const x = rgb(a), y = rgb(b); return toHex(x.map((v, i) => v + (y[i] - v) * t)); };
+function luminance(hex: string) {
+  const [r, g, b] = rgb(hex).map((c) => { c /= 255; return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+export function contrast(a: string, b: string) {
+  const x = luminance(a), y = luminance(b);
+  return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
+}
+// Move c toward `to` (white or black) by the smallest step that makes ok() true.
+function nudge(c: string, to: string, ok: (c: string) => boolean) {
+  if (ok(c)) return c;
+  let lo = 0, hi = 1;
+  for (let i = 0; i < 16; i++) { const m = (lo + hi) / 2; if (ok(mix(c, to, m))) hi = m; else lo = m; }
+  return mix(c, to, hi);
+}
+// Readable text on a fill: navy (the design's choice) or white, whichever contrasts more, and the fill
+// itself is nudged until that text reaches 4.5:1, so text on the accent is never unreadable.
+export function textOn(fill: string, navy = light.navy) {
+  const fg = contrast(fill, navy) >= contrast(fill, WHITE) ? navy : WHITE;
+  return { fg, fill: nudge(fill, fg === WHITE ? BLACK : WHITE, (c) => contrast(c, fg) >= 4.5) };
+}
+
+// The palette for a mode with the admin accent applied. The design default returns the palette unchanged.
+export function accentPalette(base: Palette, isDark: boolean, value: unknown): Palette {
+  const want = cleanAccent(value);
+  if (want === DEFAULT_ACCENT) return base;
+  // The accent is also text and icons on the navy hero blocks (and on the dark background), so it needs
+  // 3:1 there; in light mode it must also stay visible on paper.
+  const darkSurfaces = isDark ? [base.navy, base.card, base.bg] : [base.navy];
+  const onDark = (c: string) => darkSurfaces.every((s) => contrast(c, s) >= 3);
+  let a = nudge(want, WHITE, onDark);
+  if (!isDark) a = nudge(a, BLACK, (c) => contrast(c, base.bg) >= 1.5);
+  // Darkening the fill for white text must not undo the 3:1 above; if it would, use navy text.
+  let on = textOn(a, base.navy);
+  if (!onDark(on.fill)) on = { fg: base.navy, fill: nudge(a, WHITE, (c) => contrast(c, base.navy) >= 4.5) };
+  a = on.fill;
+  const sand = isDark ? mix(a, base.bg, 0.82) : mix(a, WHITE, 0.73);
+  const p: Palette = { ...base, accent: a, onAccent: on.fg, sand };
+  if (isDark) return { ...p, primary: a, onPrimary: textOn(a, base.onPrimary).fg, icon: a };
+  // Light mode icons are a deeper shade of the accent, 3:1 on paper, cards and gold chips.
+  return { ...p, icon: nudge(a, BLACK, (c) => [base.bg, base.card, sand].every((s) => contrast(c, s) >= 3)) };
+}
+
+// ---------- Type ----------
+// Headings and Gurbani: Tiro (a literary face drawn for Gurmukhi, Devanagari and Latin). Everything else: Mukta Mahee
+// (Gurmukhi and Latin) and Mukta (Devanagari), one family by Ek Type. Files and licences: assets/fonts.
+// Custom families carry their own weight, so never add fontWeight.
+export const fonts = {
+  serif: 'TiroGurmukhi_400Regular',
+  serifBold: 'TiroGurmukhi_400Regular', // Tiro has one weight: headings step by size
+  serifItalic: 'TiroGurmukhi_400Regular_Italic',
+  body: 'MuktaMahee_400Regular',
+  medium: 'MuktaMahee_500Medium',
+  bold: 'MuktaMahee_600SemiBold',
+  gurmukhi: 'TiroGurmukhi_400Regular', // reading face
+  // Gurbani shown "bold" in the readers is Tiro too: the reading face, larger rather than heavier (job 69).
+  gurmukhiBold: 'TiroGurmukhi_400Regular',
+  gurmukhiStrong: 'MuktaMahee_700Bold', // heavy Gurmukhi for interface marks and letter lessons, never Gurbani
+  devanagari: 'Mukta_400Regular',
+  devanagariSerif: 'TiroDevanagariHindi_400Regular', // Hindi reading and headings
+};
+
+export const type = {
+  display: { fontFamily: fonts.serif, fontSize: 34, lineHeight: 44 },
+  title: { fontFamily: fonts.serif, fontSize: 25, lineHeight: 34 },
+  heading: { fontFamily: fonts.serif, fontSize: 20, lineHeight: 28 },
+  body: { fontFamily: fonts.body, fontSize: 16, lineHeight: 25 },
+  bodyStrong: { fontFamily: fonts.bold, fontSize: 16, lineHeight: 25 },
+  reading: { fontFamily: fonts.body, fontSize: 18, lineHeight: 30 }, // translations and stories
+  label: { fontFamily: fonts.medium, fontSize: 15, lineHeight: 21 },
+  small: { fontFamily: fonts.body, fontSize: 14, lineHeight: 20 },
+  overline: { fontFamily: fonts.bold, fontSize: 13, lineHeight: 18, letterSpacing: 0.4 },
+  gurmukhi: { fontFamily: fonts.gurmukhi, fontSize: 22, lineHeight: 42 },
+} satisfies Record<string, TextStyle>;
+export type TypeVariant = keyof typeof type;
+
+// Gurmukhi needs room above and below for its vowel signs: a line height of at least 1.9 times the font size
+// (owner v5, part 2.9; docs/DESIGN-RULES.md).
+export const GURMUKHI_LINE_RATIO = 1.9;
+export const GURMUKHI_LINE = (size: number) => Math.ceil(size * GURMUKHI_LINE_RATIO);
+
+// ---------- Space, shape, depth ----------
+export const space = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24, xxl: 36, xxxl: 56 };
+// The radius scale (job 70). Screens take every corner from here and never write a number of their own; nothing a
+// person can see has a sharp corner. `round` is for circles (avatars, icon seats, dots) and bars, whose corners are
+// half their height.
+export const radius = {
+  tile: 40, // the arch on an entry tile (phone); `tileArch(width)` scales it up on wide screens
+  tileBase: 14, // the soft base of an entry tile
+  card: 16, // a raised paper card
+  control: 14, // buttons: soft rounded rectangles, not pills
+  field: 12, // text fields and search boxes
+  chip: 12, // chips, tabs and filters
+  sheet: 24, // the top corners of a bottom sheet or dialog
+  mark: 8, // small marks and badges
+  round: 999, // circles, dots and bars
+};
+// Depth without a shadow: a card or tile gets a thicker bottom edge in the stronger line colour (`edge` in the palette).
+export const edge = { width: 3, line: 1 };
+// The arch of an entry tile in proportion to its width: 40 on a phone tile, up to 56 on a wide screen.
+export const tileArch = (width: number) => Math.max(radius.tile, Math.min(56, Math.round(width * 0.24)));
+// The surface of a raised paper card or tile: 16 px corners (a tile passes its own), a thin line and the thick bottom edge.
+export function raised(p: Palette, fill: string = p.card): ViewStyle {
+  return { backgroundColor: fill, borderRadius: radius.card, borderWidth: edge.line, borderColor: p.line, borderBottomWidth: edge.width, borderBottomColor: p.edge };
+}
+export const MIN_TOUCH = 48; // touch targets: at least 48 px (owner v5, part 2.9; docs/DESIGN-RULES.md)
+// A page's reading column: full width on a phone, centred and narrow enough to read on a wide web screen.
+export const column = { width: '100%', maxWidth: 640, alignSelf: 'center' } as const;
+// One calm shadow, only for things that float above the page (sheets, menus, a raised card). Never on lists.
+export const shadow = { boxShadow: '0px 8px 24px rgba(42, 33, 14, 0.10)' };
+
+// ---------- Motion ----------
+// Slow fades. Breathing is for Simran only. Everything stops when the device asks for less motion.
+export const motion = {
+  quick: 180, // press and toggle feedback
+  fade: 420, // content arriving
+  slow: 900, // a sky or a flame changing
+  breathe: 5200, // one breath, Simran only
+  easeOut: [0.22, 1, 0.36, 1] as const, // cubic-bezier
+};

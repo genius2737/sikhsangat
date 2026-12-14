@@ -5,6 +5,7 @@ const fs = require('fs');
 const path = require('path');
 const artists = require('./artists');
 const adminplay = require('./adminplay');
+const { filterRows } = require('./searchkey.js');
 const { isRemovedTrack } = require('./removed');
 
 const FORMAT = 'sangat-saathi-library';
@@ -273,7 +274,8 @@ function baniIdOf(text) {
 //   artists:  { "Some Artist": false }    switch one artist on or off (wins over the heading)
 //   licences: { "Source: SikhLive.com": "Written permission, 2026-10" }   licence note per source (the Credit value)
 //   words:    { "<track id>": false }     hide one track's word timings (the track itself still plays)
-const EMPTY_SETTINGS = { headings: {}, artists: {}, licences: {}, words: {} };
+//   tracks:   { "<track id>": false }     hide one track from the app (feat_admin_parity)
+const EMPTY_SETTINGS = { headings: {}, artists: {}, licences: {}, words: {}, tracks: {} };
 function cleanSettings(input) {
   const s = input && typeof input === 'object' ? input : {};
   const map = (v, ok) => Object.fromEntries(Object.entries(v && typeof v === 'object' && !Array.isArray(v) ? v : {})
@@ -283,10 +285,12 @@ function cleanSettings(input) {
     artists: map(s.artists, (x) => typeof x === 'boolean'),
     licences: Object.fromEntries(Object.entries(map(s.licences, (x) => typeof x === 'string')).map(([k, v]) => [k, v.trim().slice(0, 300)]).filter(([, v]) => v)),
     words: Object.fromEntries(Object.entries(map(s.words, (x) => x === false)).filter(([k]) => /^[0-9a-f]{12}$/.test(k))),
+    tracks: Object.fromEntries(Object.entries(map(s.tracks, (x) => x === false)).filter(([k]) => /^[0-9a-f]{12}$/.test(k))),
   };
 }
 // One dashboard change. kind: heading | artist | licence | words. value: true/false/null (null = back to the import
-// default) or a note ('' clears it). For words, name is the track id and false hides its timings (true or null shows them).
+// default) or a note ('' clears it). For words and track, name is the track id and false hides its timings or the track
+// itself (true or null shows them).
 function applySetting(settings, { kind, name, value } = {}) {
   const s = cleanSettings(settings);
   const n = typeof name === 'string' ? name.trim() : '';
@@ -302,13 +306,14 @@ function applySetting(settings, { kind, name, value } = {}) {
     if (value.trim()) s.licences[n] = value.trim(); else delete s.licences[n];
     return s;
   }
-  if (kind === 'words') {
+  if (kind === 'words' || kind === 'track') {
     if (!/^[0-9a-f]{12}$/.test(n)) throw fieldError('name', 'Name must be a track id');
     if (value !== true && value !== false && value !== null) throw fieldError('value', 'Value must be true, false or null');
-    if (value === false) s.words[n] = false; else delete s.words[n];
+    const m = s[kind === 'words' ? 'words' : 'tracks'];
+    if (value === false) m[n] = false; else delete m[n];
     return s;
   }
-  throw fieldError('kind', 'Kind must be heading, artist, licence or words');
+  throw fieldError('kind', 'Kind must be heading, artist, licence, words or track');
 }
 
 // ---------- the views ----------
@@ -335,7 +340,7 @@ function buildIndex(lib, settings = EMPTY_SETTINGS, credits = {}) {
   const all = lib.tracks.map((t, i) => {
     const c = resolved[i];
     const license = st.licences[t.credit] || t.license;
-    const on = !!((c.artist ? st.artists[c.artist] : undefined) ?? st.artists[t.artist] ?? st.headings[t.heading] ?? t.approved) && hasLicence(license);
+    const on = !!((c.artist ? st.artists[c.artist] : undefined) ?? st.artists[t.artist] ?? st.headings[t.heading] ?? t.approved) && hasLicence(license) && st.tracks[t.id] !== false;
     return { ...t, listedAs: t.artist, artist: c.artist, artistGurmukhi: c.artistGurmukhi, artistSource: c.artistSource, author: c.author, edited: c.edited,
       artistId: artistId(c.artist), license, noLicence: !hasLicence(license), on, hay: `${t.title} ${c.artist} ${t.artist} ${t.album} ${c.author}`.toLowerCase() };
   });
@@ -375,9 +380,11 @@ function buildIndex(lib, settings = EMPTY_SETTINGS, credits = {}) {
     },
     // Every word of q must appear in the title, artist or album. With q, best first: the whole phrase in the title, then
     // words that start a word in the title ("jap ji" finds "Jap Ji Sahib" before "Japatman"); ties keep the library order.
-    tracks({ heading = '', artist = '', album = null, q = '', offset = 0, limit = MAX_PAGE } = {}) {
+    tracks({ heading = '', artist = '', album = null, q = '', offset = 0, limit = MAX_PAGE, scoped = false } = {}) {
       const phrase = squash(q).toLowerCase(); const words = phrase ? phrase.split(' ') : [];
-      let hits = shown.filter((t) => (!heading || t.heading === heading) && (!artist || matchArtist(artist)(t)) && (album == null || t.album === album) && words.every((w) => t.hay.includes(w)));
+      let hits = shown.filter((t) => (!heading || t.heading === heading) && (!artist || matchArtist(artist)(t)) && (album == null || t.album === album) && (scoped || words.every((w) => t.hay.includes(w))));
+      // feat_search_scopes: across scripts, so a Gurmukhi or Hindi query finds a roman title and the other way round.
+      if (scoped && words.length) hits = filterRows(hits, q, (t) => `${t.hay} ${t.artistGurmukhi || ''}`);
       if (words.length) {
         const starts = words.map((w) => new RegExp('(^|[^a-z0-9])' + w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
         const score = (title) => (title.includes(phrase) ? words.length + 1 : 0) + starts.filter((re) => re.test(title)).length;
@@ -389,6 +396,8 @@ function buildIndex(lib, settings = EMPTY_SETTINGS, credits = {}) {
     track(id) { const t = byId.get(id); return t ? pub(t) : null; },
     // Every track shown in the app (the Kirtan library by raga and ragi reads its kirtan tracks from here).
     all() { return shown.map(pub); },
+    // Tracks the owner hid one by one: the Kirtan library page lists them so they can be shown again.
+    hiddenByTrack() { return all.filter((t) => st.tracks[t.id] === false).map(pub); },
     // Admin search (backend/adminsearch.js): every track, shown or not, for the server to search. Never sent whole.
     everyTrack() { return all.map((t) => ({ ...pub(t), listedAs: t.listedAs, shown: !!t.on })); },
     // Everything the dashboard shows: every heading and artist with total and shown counts, the switches and the licence notes.

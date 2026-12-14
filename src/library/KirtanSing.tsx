@@ -9,10 +9,11 @@
 //  - The take is kept only until the next take or leaving the screen. Nothing is uploaded.
 import React, { useEffect, useRef, useState } from 'react';
 import { Platform, Pressable, Text, View } from 'react-native';
+import { explainFirst } from '@/onboarding/explain';
 import {
   RecordingPresets, requestRecordingPermissionsAsync, setAudioModeAsync, useAudioPlayer, useAudioRecorder,
 } from 'expo-audio';
-import { MIN_TOUCH, type, useTheme } from '@/ui';
+import { MIN_TOUCH, type, useTheme, radius } from '@/ui';
 import { useListen } from '@/listen/PlayerProvider';
 import { effectiveGain } from '@/listen/volume';
 import { clock, type KirtanTimings } from './kirtansync';
@@ -146,7 +147,7 @@ export default function KirtanSing({ tm, current, now, onRecording }: { tm: Kirt
       listenRef.current.setVolume(1);
     };
     try {
-      const ok = (await requestRecordingPermissionsAsync()).granted;
+      const ok = (await explainFirst('microphone')) && (await requestRecordingPermissionsAsync()).granted;
       if (takeToken.current !== tok) return back();
       if (!ok) { setProblem('The microphone is not allowed. Allow it for this app (on a phone: Settings), then try again.'); return back(); }
       takePlayer.pause();
@@ -242,7 +243,7 @@ export default function KirtanSing({ tm, current, now, onRecording }: { tm: Kirt
 
   const btn = (label: string, a11y: string, onPress: () => void, opts: { disabled?: boolean; strong?: boolean } = {}) => (
     <Pressable key={label} onPress={onPress} disabled={opts.disabled} accessibilityRole="button" accessibilityLabel={a11y} accessibilityState={{ disabled: !!opts.disabled }}
-      style={({ pressed }) => [{ minHeight: MIN_TOUCH, paddingHorizontal: 14, borderRadius: 999, borderWidth: 1, borderColor: opts.strong ? t.accent : t.onNavySub, backgroundColor: opts.strong ? t.accent : 'transparent', alignItems: 'center', justifyContent: 'center', opacity: opts.disabled ? 0.4 : 1 }, pressed && { opacity: 0.85 }]}>
+      style={({ pressed }) => [{ minHeight: MIN_TOUCH, paddingHorizontal: 14, borderRadius: radius.chip, borderWidth: 1, borderColor: opts.strong ? t.accent : t.onNavySub, backgroundColor: opts.strong ? t.accent : 'transparent', alignItems: 'center', justifyContent: 'center', opacity: opts.disabled ? 0.4 : 1 }, pressed && { opacity: 0.85 }]}>
       <Text style={[type.label, { color: opts.strong ? t.onAccent : t.onNavy }]}>{label}</Text>
     </Pressable>
   );
@@ -313,7 +314,7 @@ export default function KirtanSing({ tm, current, now, onRecording }: { tm: Kirt
                   const off = k === 'voice+harmonium' && (!canMixHarmonium() || !take.along.length);
                   return (
                     <Pressable key={k} onPress={() => { setChoice(k); setExported(null); }} disabled={off} accessibilityRole="radio" accessibilityLabel={label} accessibilityState={{ checked: choice === k, disabled: off }} aria-checked={choice === k}
-                      style={{ minHeight: MIN_TOUCH, paddingHorizontal: 14, borderRadius: 999, borderWidth: 1, borderColor: choice === k ? t.accent : t.onNavySub, backgroundColor: choice === k ? t.accent : 'transparent', alignItems: 'center', justifyContent: 'center', opacity: off ? 0.4 : 1 }}>
+                      style={{ minHeight: MIN_TOUCH, paddingHorizontal: 14, borderRadius: radius.chip, borderWidth: 1, borderColor: choice === k ? t.accent : t.onNavySub, backgroundColor: choice === k ? t.accent : 'transparent', alignItems: 'center', justifyContent: 'center', opacity: off ? 0.4 : 1 }}>
                       <Text style={[type.label, { color: choice === k ? t.onAccent : t.onNavy }]}>{label}</Text>
                     </Pressable>
                   );

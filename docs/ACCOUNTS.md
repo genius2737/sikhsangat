@@ -22,6 +22,15 @@ scores, mistakes to practise) to a new phone. Off by default: switch it on in th
 
 When the switch is turned off, nobody can make an account or save, but people can still sign in to download or delete.
 
+## Sign in with Google or Apple (`feat_social_login`)
+
+Another way into the same account, off by default. Keys and setup: `docs/LOGIN-SETUP.md`. The server checks the ID token
+(`backend/sociallogin.js`) and keeps only the subject id. A username account can add or remove Google and Apple; the
+only way in cannot be removed. An account made this way has no password or recovery code, and is deleted after a fresh
+sign-in with the same provider. If the phone already has progress when someone signs in with Google or Apple, nothing is
+sent or changed until they press **Add this phone's progress**. The dashboard shows only how many accounts use each
+method.
+
 ## Merge rule
 
 When a phone and the server differ (`backend/progress.js`, used by both so they always agree):
@@ -48,6 +57,9 @@ last 30 days, `ACCOUNT_SESSION_MS` changes it), and `progress/<id>.json` (the me
 - Endpoints are listed at the top of `backend/accounts.js`.
 
 ## Tests
+
+`backend/sociallogin.test.js`: token checks with the tests' own signing key (valid, expired, wrong audience, replay),
+the routes, the merge of phone progress, deletion.
 
 `backend/accounts.test.js` (part of `npm test --prefix backend`): merge rule, sign-up, sign-in, wrong password, lockout,
 token expiry, recovery, sync merge across two phones, Family Tree never stored, download, delete, admin counts only.

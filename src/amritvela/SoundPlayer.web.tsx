@@ -7,6 +7,7 @@ import { View } from 'react-native';
 import { readWidgetMessage, SC_ORIGIN, SC_WAIT_MS, SOUNDCLOUD_WIDGET_URL, TEXT, widgetListen, widgetSetVolume, type SoundReport } from './logic';
 import { FRAME_REFERRER, FRAME_SANDBOX } from '@/links/embed';
 
+import { radius } from '@/theme';
 export default function SoundPlayer({ onReport, volume = 100 }: { volume?: number; onReport: (r: SoundReport) => void }) {
   const ref = useRef<HTMLIFrameElement | null>(null);
   const report = useRef(onReport);
@@ -40,7 +41,7 @@ export default function SoundPlayer({ onReport, volume = 100 }: { volume?: numbe
   };
 
   return (
-    <View style={{ width: '100%', height: 400, borderRadius: 16, overflow: 'hidden' }}>
+    <View style={{ width: '100%', height: 400, borderRadius: radius.card, overflow: 'hidden' }}>
       {React.createElement('iframe', {
         ref,
         src: SOUNDCLOUD_WIDGET_URL,

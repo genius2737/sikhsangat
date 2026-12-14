@@ -1,9 +1,10 @@
-// Saves a card: the web downloads a PNG; phones open the share sheet with the SVG picture. Nothing leaves the phone
+// Saves a card as a PNG: the web downloads it; phones open the share sheet with it. Nothing leaves the phone
 // until the person picks where it goes.
 import { Platform } from 'react-native';
 import * as Sharing from 'expo-sharing';
 import { File, Paths } from 'expo-file-system';
 import { CARD_H, CARD_W } from './logic';
+import { renderPng } from './raster';
 
 export async function shareCard(svg: string, name: string, w = CARD_W, h = CARD_H): Promise<void> {
   if (Platform.OS === 'web') {
@@ -20,10 +21,11 @@ export async function shareCard(svg: string, name: string, w = CARD_W, h = CARD_
     } finally { URL.revokeObjectURL(url); }
     return;
   }
-  const f = new File(Paths.cache, name + '.svg');
+  const png = await renderPng(svg);
+  const f = new File(Paths.cache, name + '.png');
   if (f.exists) f.delete();
   f.create();
-  f.write(svg);
+  f.write(png, { encoding: 'base64' });
   if (!(await Sharing.isAvailableAsync())) throw new Error('no share');
-  await Sharing.shareAsync(f.uri, { mimeType: 'image/svg+xml', dialogTitle: 'Share card' });
+  await Sharing.shareAsync(f.uri, { mimeType: 'image/png', UTI: 'public.png', dialogTitle: 'Share card' });
 }

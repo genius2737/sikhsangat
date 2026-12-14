@@ -1,6 +1,8 @@
 import React from 'react';
 import { Stack } from 'expo-router';
-import { Card, P, Screen } from '@/ui';
+import { Screen } from '@/ui';
+import { EmptyListen } from '@/art';
+import { StateNote } from '@/page/parts';
 import { useContent } from '@/content';
 import { useKirtanLang } from '@/kirtanlibrary/hooks';
 import { t as words } from '@/kirtanlibrary/logic';
@@ -13,7 +15,7 @@ export default function KirtanLibrary() {
   const { on } = useContent();
   const langState = useKirtanLang();
   const L = words(langState[0]);
-  if (!on('kirtan_library')) return <Screen><Stack.Screen options={{ title: L.title }} /><Card><P>{L.off}</P></Card></Screen>;
+  if (!on('kirtan_library')) return <Screen><Stack.Screen options={{ title: L.title }} /><StateNote art={EmptyListen} body={L.off} /></Screen>;
   return (
     <Screen>
       <Stack.Screen options={{ title: L.title }} />

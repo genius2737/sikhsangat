@@ -1,10 +1,16 @@
 // Granths and Banis (feat_sources): pieces the screens share. Every label comes from ./strings in the chosen language.
 import React, { useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, Text, View } from 'react-native';
 import { TextBox } from '@/keyboard/Keyboard';
-import { Ionicons } from '@expo/vector-icons';
-import { router } from 'expo-router';
-import { Button, Pill, fonts, type, useIconText, useTheme } from '@/ui';
+import { LangHint } from '@/keyboard/LangSwitcher';
+import { useContent } from '@/content';
+import { asciiDigits, toGurmukhi } from '@/keyboard/logic';
+import { Icon } from '@/art/Icon';
+import { EmptySearch } from '@/art/objects';
+import { NO_OUTLINE, frame } from '@/focusRing';
+import { router, useLocalSearchParams } from 'expo-router';
+import { Button, GURMUKHI_LINE, Pill, fonts, radius, type, useIconText, useTheme, MIN_TOUCH } from '@/ui';
+import { StateNote } from '@/page/parts';
 import type { ReaderAids, ReaderFollow, ReaderText } from '@/Reader';
 import { cleanQuery, MIN_QUERY } from '@/sggs/ang';
 import { search, setLang, setPace, toggleAid, useSources, type Aid } from './api';
@@ -13,10 +19,16 @@ import {
   type Hit, type Lang, type SearchSource, type SourceId, type SourceVerse, type Target,
 } from './logic';
 import { S } from './strings';
+import { tr } from '@/paath/logic';
+import { useAppLang } from '@/onboarding/store';
+import { joinClosingMarks } from '@/reader/closing';
+import { ScrollRow } from '@/ScrollRow';
 
 export function useStrings() {
   const { state, ready } = useSources();
-  return { L: S[state.lang], lang: state.lang, state, ready };
+  const app = useAppLang();
+  const lang: Lang = state.picked ? state.lang : app;
+  return { L: S[lang], lang, state, ready };
 }
 
 export const LANG_NAME: Record<Lang, string> = { pa: 'ਪੰਜਾਬੀ', en: 'English', hi: 'हिन्दी' };
@@ -30,13 +42,7 @@ export function LangPicker() {
 }
 
 export function Message({ text, onRetry, retry }: { text: string; onRetry?: () => void; retry?: string }) {
-  const t = useTheme();
-  return (
-    <View accessibilityLiveRegion="polite" style={{ paddingVertical: 12 }}>
-      <Text style={[type.body, { color: t.ink, marginBottom: onRetry ? 10 : 0 }]}>{text}</Text>
-      {onRetry ? <Button title={retry ?? 'Try again'} tone="ghost" onPress={onRetry} /> : null}
-    </View>
-  );
+  return <StateNote kind="error" body={text} action={retry ?? 'Try again'} onAction={onRetry} />;
 }
 
 // A small label naming the source of a line, on every search result (never unlabelled mixing).
@@ -44,7 +50,7 @@ export function SourceBadge({ src, lang }: { src: SourceId | null; lang: Lang })
   const t = useTheme();
   const name = src ? (lang === 'pa' ? SOURCES[src].pa : SOURCES[src].en) : '?';
   return (
-    <View style={{ alignSelf: 'flex-start', paddingHorizontal: 8, paddingVertical: 3, borderRadius: 999, backgroundColor: src === 'G' ? t.sand : t.mint, marginTop: 4 }}>
+    <View style={{ alignSelf: 'flex-start', paddingHorizontal: 8, paddingVertical: 3, borderRadius: radius.mark, backgroundColor: src === 'G' ? t.sand : t.mint, marginTop: 4 }}>
       <Text style={[type.overline, { color: t.ink }]}>{src ? `${src} · ${name}` : name}</Text>
     </View>
   );
@@ -64,17 +70,16 @@ export function useLoad<T>(run: () => Promise<T>, deps: unknown[]) {
   return { data, err, retry: () => setN((x) => x + 1) };
 }
 export function Loading({ err, retry }: { err: unknown; retry: () => void }) {
-  const t = useTheme();
   const { L } = useStrings();
   if (err) return <Message text={L.problems[problemOf(err)]} onRetry={retry} retry={L.retry} />;
-  return <ActivityIndicator style={{ marginTop: 24 }} color={t.icon} accessibilityLabel="Loading" />;
+  return <StateNote kind="loading" body="Loading…" />;
 }
 
 export const openTarget = (t: Target, focus?: string) => router.push({ pathname: '/granths/read', params: { ...targetParams(t), ...(focus ? { focus } : {}) } });
 
 // The Reader's extras for these screens: the aids BaniDB returned for this text, Follow along, and labels.
 export function useReaderExtras(verses: SourceVerse[] | null) {
-  const { L, state } = useStrings();
+  const { L, state, lang } = useStrings();
   const has = aidsOf(verses ?? []);
   const order: Aid[] = ['punjabi', 'english', 'hindi', 'hindiTranslit', 'translit'];
   const shown = { punjabi: has.punjabi && state.aids.punjabi, english: has.english && state.aids.english, hindi: has.hindi && state.aids.hindi, hindiTranslit: has.hindiTranslit && state.aids.hindiTranslit, translit: has.translit && state.aids.translit };
@@ -86,7 +91,9 @@ export function useReaderExtras(verses: SourceVerse[] | null) {
     start: L.follow, stop: L.followStop, note: L.followNote, next: L.nextLine, paceLabel: L.paceLabel,
     pace: state.pace, paces: PACES, paceName: (p) => L.pace(p as (typeof PACES)[number]), setPace: (p) => setPace(p as (typeof PACES)[number]), lineMs,
   };
-  const text: Partial<ReaderText> = { credit: L.credit, retry: L.retry, noText: L.noText, sections: L.sections, larivaar: L.aids.larivaar };
+  const text: Partial<ReaderText> = { credit: L.credit, retry: L.retry, noText: L.noText, sections: L.sections, larivaar: L.aids.larivaar, options: L.textOptions, optionsLabel: L.textOptionsLabel,
+    // The bottom bar speaks the same language as the rest of this screen.
+    autoScroll: tr('barAuto', lang), stopScroll: tr('barStop', lang), save: tr('barSave', lang), saved: tr('barSaved', lang) };
   return { aids, follow, text, errorOf: (e: unknown) => L.problems[problemOf(e)] };
 }
 
@@ -104,14 +111,18 @@ const DEBOUNCE_MS = 450;
 
 // One search box across every source, with a source filter. Each result carries its source label.
 export function SourceSearch() {
+  const given = useLocalSearchParams<{ q?: string }>().q; // See all, from the Search screen
   const t = useTheme();
   const it = useIconText();
   const { L, lang } = useStrings();
-  const [text, setText] = useState('');
+  const [text, setText] = useState(typeof given === 'string' ? given.slice(0, 100) : '');
+  useEffect(() => { if (typeof given === 'string') setText(given.slice(0, 100)); }, [given]);
   const [src, setSrc] = useState<SearchSource>('all');
   const [status, setStatus] = useState<Status>({ kind: 'idle' });
   const [attempt, setAttempt] = useState(0);
-  const q = cleanQuery(text);
+  const [focused, setFocused] = useState(false);
+  const { on } = useContent();
+  const q = cleanQuery(on('keypads') ? toGurmukhi(text) : text);
   const current = useRef('');
   const key = `${src}|${q}`;
 
@@ -138,31 +149,35 @@ export function SourceSearch() {
 
   return (
     <View>
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingBottom: 10 }}>
+      <ScrollRow contentContainerStyle={{ gap: 8, paddingBottom: 10 }}>
         {SEARCH_SOURCES.map((s) => (
           <Pill key={s} label={s === 'all' ? L.all : s} active={s === src} icon={s === src ? 'checkmark' : undefined}
             accessibilityLabel={s === 'all' ? L.all : lang === 'pa' ? SOURCES[s].pa : SOURCES[s].en} onPress={() => setSrc(s)} />
         ))}
-      </ScrollView>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, borderWidth: 1, borderColor: t.line, backgroundColor: t.card, borderRadius: 999, paddingLeft: 14, minHeight: 48 }}>
-        <Ionicons name="search" size={18} color={t.icon} />
+      </ScrollRow>
+      <View style={[{ flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: t.card, borderRadius: radius.field, minHeight: 48 }, frame(t, focused)]}>
+        <Icon name="search" size={18} color={t.icon} />
         <TextBox
           value={text} onChangeText={setText} placeholder="ਸਨਕਪ / snkp" placeholderTextColor={t.sub}
           autoCapitalize="none" autoCorrect={false} returnKeyType="search" accessibilityLabel={L.search}
-          style={{ flex: 1, color: t.ink, fontFamily: fonts.gurmukhi, fontSize: 17, minHeight: 46, paddingVertical: 0 }}
+          onFocus={() => setFocused(true)} onBlur={() => setFocused(false)}
+          style={[{ flex: 1, color: t.ink, fontFamily: fonts.gurmukhi, fontSize: 17, minHeight: 44, paddingVertical: 0 }, NO_OUTLINE]}
         />
         {text ? (
-          <Pressable onPress={() => setText('')} accessibilityRole="button" accessibilityLabel="Clear" style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}>
-            <Ionicons name="close-circle" size={20} color={t.sub} />
+          <Pressable onPress={() => setText('')} accessibilityRole="button" accessibilityLabel="Clear" style={{ width: MIN_TOUCH, height: MIN_TOUCH, alignItems: 'center', justifyContent: 'center' }}>
+            <Icon name="close-circle" size={20} color={t.sub} />
           </Pressable>
         ) : null}
       </View>
+      <LangHint />
       <View accessibilityLiveRegion="polite" style={{ marginTop: 10 }}>
         {status.kind === 'idle' ? <Text style={[type.small, { color: t.sub }]}>{L.searchHelp}</Text> : null}
         {status.kind === 'short' ? <Text style={[type.small, { color: t.sub }]}>{L.searchShort}</Text> : null}
         {status.kind === 'loading' ? <ActivityIndicator style={{ marginTop: 8 }} color={t.icon} accessibilityLabel={L.searching} /> : null}
         {status.kind === 'error' ? <Message text={L.problems[problemOf(status.e)]} onRetry={() => setAttempt((n) => n + 1)} retry={L.retry} /> : null}
-        {status.kind === 'done' && !status.hits.length ? <Text style={[type.body, { color: t.sub }]}>{src === 'A' ? L.keertanSearch : L.noHits}</Text> : null}
+        {status.kind === 'done' && !status.hits.length ? (
+          <StateNote art={EmptySearch} body={src === 'A' ? L.keertanSearch : L.noHits} />
+        ) : null}
         {status.kind === 'done' && status.hits.length ? <Text style={[type.small, { color: t.sub, marginBottom: 6 }]}>{L.results(status.total)}</Text> : null}
       </View>
       {status.kind === 'done' ? status.hits.map((h, i) => {
@@ -177,7 +192,7 @@ export function SourceSearch() {
             accessibilityLabel={`${h.gurmukhi}. ${h.source ? SOURCES[h.source].en : ''} ${where}`}
             style={({ pressed }) => ({ minHeight: 56, paddingVertical: 10, borderTopWidth: i ? 1 : 0, borderTopColor: t.line, opacity: pressed ? 0.7 : 1 })}
           >
-            <Text style={{ color: t.ink, fontFamily: fonts.gurmukhi, fontSize: 18, lineHeight: 30 }}>{h.gurmukhi}</Text>
+            <Text style={{ color: t.ink, fontFamily: fonts.gurmukhi, fontSize: 19, lineHeight: GURMUKHI_LINE(19) }}>{joinClosingMarks(h.gurmukhi)}</Text>
             {h.english ? <Text numberOfLines={2} style={[type.small, { color: t.sub }]}>{h.english}</Text> : null}
             <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}>
               <SourceBadge src={h.source} lang={lang} />
@@ -204,7 +219,7 @@ export function PageField({ first, last, onGo }: { first: number; last: number; 
   const [v, setV] = useState('');
   const [bad, setBad] = useState(false);
   const go = () => {
-    const n = Number(v.replace(/[੦-੯]/g, (d) => String(d.charCodeAt(0) - 0x0a66)).trim());
+    const n = Number(asciiDigits(v).trim());
     if (!Number.isInteger(n) || n < first || n > last) { setBad(true); return; }
     setBad(false); onGo(n);
   };
@@ -213,7 +228,7 @@ export function PageField({ first, last, onGo }: { first: number; last: number; 
       <View style={{ flexDirection: 'row', gap: 8 }}>
         <TextBox value={v} onChangeText={setV} onSubmitEditing={go} keyboardType="number-pad" returnKeyType="go" placeholder={L.pagePlaceholder(first, last)} placeholderTextColor={t.sub}
           accessibilityLabel={L.pagePlaceholder(first, last)}
-          style={{ flex: 1, minHeight: 48, borderWidth: 1, borderColor: t.line, borderRadius: 999, paddingHorizontal: 16, color: t.ink, backgroundColor: t.card, fontFamily: fonts.body, fontSize: 16 }} />
+          style={{ flex: 1, minWidth: 0, minHeight: 48, borderWidth: 1, borderColor: t.line, borderRadius: radius.field, paddingHorizontal: 16, color: t.ink, backgroundColor: t.card, fontFamily: fonts.body, fontSize: 16 }} />
         <Button title={L.goPage} onPress={go} />
       </View>
       {bad ? <Text style={[type.small, { color: it, marginTop: 6 }]} accessibilityLiveRegion="polite">{L.badPage(first, last)}</Text> : null}

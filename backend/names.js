@@ -2,6 +2,8 @@
 // No dependencies. The app has a copy of akharOf, romanKey and queryNames in src/names/logic.ts (kept in step by
 // src/names/logic.test.mjs, which loads both).
 
+const { filterRows } = require('./searchkey.js');
+
 // The 35 letters of the Gurmukhi alphabet in their usual order. A name's "akhar" is one of these.
 const AKHAR = ['ੳ', 'ਅ', 'ੲ', 'ਸ', 'ਹ', 'ਕ', 'ਖ', 'ਗ', 'ਘ', 'ਙ', 'ਚ', 'ਛ', 'ਜ', 'ਝ', 'ਞ', 'ਟ', 'ਠ', 'ਡ', 'ਢ', 'ਣ', 'ਤ', 'ਥ', 'ਦ', 'ਧ', 'ਨ', 'ਪ', 'ਫ', 'ਬ', 'ਭ', 'ਮ', 'ਯ', 'ਰ', 'ਲ', 'ਵ', 'ੜ'];
 // Vowel letters are written on one of the three vowel carriers; letters with a dot (nukta) count as their plain letter,
@@ -58,7 +60,10 @@ function queryNames(rows, opts = {}) {
     const rk = romanKey(r.name);
     return words.every((w, i) => hay.includes(w) || (keys[i].length >= 3 && rk.includes(keys[i])));
   };
-  const inSearch = sorted.filter((r) => genderMatch(r, opts.gender) && hit(r));
+  // feat_search_scopes: across scripts (searchkey.js), so Hindi and Gurmukhi spellings find a roman name.
+  const inSearch = opts.scoped && words.length
+    ? filterRows(sorted.filter((r) => genderMatch(r, opts.gender)), opts.q, (r) => [r.name, r.gurmukhi, r.meaning, r.origin].join(' '))
+    : sorted.filter((r) => genderMatch(r, opts.gender) && hit(r));
   const letters = {};
   for (const r of inSearch) { const l = r.letter || akharOf(r.gurmukhi); if (l) letters[l] = (letters[l] || 0) + 1; }
   const shown = opts.letter ? inSearch.filter((r) => (r.letter || akharOf(r.gurmukhi)) === opts.letter) : inSearch;

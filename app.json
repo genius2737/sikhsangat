@@ -9,6 +9,7 @@
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.sangatsaathi.app",
+      "usesAppleSignIn": true,
       "infoPlist": {
         "UIBackgroundModes": [
           "audio"
@@ -23,6 +24,7 @@
         "backgroundColor": "#F5EFE4"
       },
       "package": "com.sangatsaathi.app",
+      "scheme": "com.sangatsaathi.app",
       "permissions": [
         "ACCESS_COARSE_LOCATION",
         "ACCESS_FINE_LOCATION",
@@ -61,6 +63,7 @@
       ],
       "expo-asset",
       "expo-sharing",
+      "expo-apple-authentication",
       [
         "expo-image-picker",
         {
@@ -69,7 +72,8 @@
           "microphonePermission": false
         }
       ],
-      "./plugins/withRadioNetwork"
+      "./plugins/withRadioNetwork",
+      "expo-web-browser"
     ],
     "experiments": {
       "typedRoutes": false

@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useContent } from '@/content';
+import { useAppLang } from '@/onboarding/store';
 import {
   DEFAULT_WPM, addToMyNitnem, cleanMyNitnem, clampWpm, cleanItems, isLang, itemsFor, karaokeMode, lineAt, paceSchedule, rescale, timedSchedule, timesFit, totalMs,
   removeFromMyNitnem, type Lang, type Mode, type MyNitnemEntry, type PaathItem,
@@ -10,8 +11,10 @@ import {
 
 // ---------- per-phone preferences: label language and words a minute ----------
 const KEY = 'sangat-saathi:paath:v1';
-type Prefs = { lang: Lang; wpm: number };
-let prefs: Prefs = { lang: 'pa', wpm: DEFAULT_WPM };
+// `lang` is only set once the person taps a language chip; until then the screens follow the app language. Older builds
+// saved a default of Punjabi that nobody chose, so only a value saved with `picked` counts.
+type Prefs = { lang?: Lang; wpm: number };
+let prefs: Prefs = { wpm: DEFAULT_WPM };
 let loaded = false;
 const subs = new Set<() => void>();
 const emit = () => subs.forEach((f) => f());
@@ -21,19 +24,20 @@ function loadPrefs() {
   AsyncStorage.getItem(KEY).then((s) => {
     if (!s) return;
     const p = JSON.parse(s);
-    prefs = { lang: isLang(p?.lang) ? p.lang : prefs.lang, wpm: clampWpm(Number(p?.wpm)) };
+    prefs = { lang: p?.picked && isLang(p.lang) ? p.lang : prefs.lang, wpm: clampWpm(Number(p?.wpm)) };
     emit();
   }).catch(() => {});
 }
 function setPrefs(change: Partial<Prefs>) {
   prefs = { ...prefs, ...change };
   emit();
-  AsyncStorage.setItem(KEY, JSON.stringify(prefs)).catch(() => {});
+  AsyncStorage.setItem(KEY, JSON.stringify({ ...prefs, picked: !!prefs.lang })).catch(() => {});
 }
 export function usePaathPrefs() {
   useEffect(loadPrefs, []);
   const p = useSyncExternalStore((f) => { subs.add(f); return () => { subs.delete(f); }; }, () => prefs);
-  return { ...p, setLang: (lang: Lang) => setPrefs({ lang }), setWpm: (wpm: number) => setPrefs({ wpm: clampWpm(wpm) }) };
+  const app = useAppLang();
+  return { wpm: p.wpm, lang: p.lang ?? app, setLang: (lang: Lang) => setPrefs({ lang }), setWpm: (wpm: number) => setPrefs({ wpm: clampWpm(wpm) }) };
 }
 
 // ---------- my Nitnem (feat_my_nitnem): the person's own list, kept on the phone ----------
@@ -85,7 +89,9 @@ const TICK_MS = 200;
 // `lines`: the Gurmukhi of each verse in the reader. `wordSync`: a Library recording with word timings is in the reader.
 export function useFollowAlong(baniId: number | null | undefined, lines: string[] | null, wordSync: boolean): FollowAlong {
   const { enabled, items } = usePaathItems(baniId ?? null);
-  const { wpm, setWpm, lang } = usePaathPrefs();
+  const { wpm, setWpm } = usePaathPrefs();
+  // The Follow along bar sits inside a reader, so it speaks the app language.
+  const lang = useAppLang();
   const n = lines?.length ?? 0;
   const timedItems = useMemo(() => items.filter((x) => timesFit(x.lineTimes, n)), [items, n]);
   const [source, setSourceState] = useState('');

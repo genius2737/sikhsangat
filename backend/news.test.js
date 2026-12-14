@@ -7,6 +7,7 @@ const http = require('http');
 const { spawn } = require('child_process');
 const N = require('./news');
 const P = require('./newspush');
+const recentFeed = require('../scripts/samples/news/recent');
 
 let fail = false;
 const ok = (c, msg) => { if (!c) { console.error('FAIL:', msg); fail = true; } else console.log('ok  :', msg); };
@@ -301,7 +302,7 @@ async function routesTest() {
 async function serverTest() {
   const feeds = http.createServer((req, res) => {
     const id = req.url.replace(/^\/|\.xml$/g, '');
-    try { res.writeHead(200, { 'Content-Type': 'application/rss+xml' }); res.end(fixture(id)); } catch { res.writeHead(404); res.end(); }
+    try { res.writeHead(200, { 'Content-Type': 'application/rss+xml' }); res.end(recentFeed(id)); } catch { res.writeHead(404); res.end(); }
   });
   await new Promise((r) => feeds.listen(0, r));
   const fp = feeds.address().port;

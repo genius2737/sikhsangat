@@ -6,6 +6,7 @@ import { View } from 'react-native';
 import { playerHtml, readMessage, TEXT, type PlayerReport } from './logic';
 import { FRAME_REFERRER, FRAME_SANDBOX } from '@/links/embed';
 
+import { radius } from '@/theme';
 export default function AmritvelaPlayer({ onReport, volume = 100 }: { volume?: number; onReport: (r: PlayerReport) => void }) {
   const ref = useRef<HTMLIFrameElement | null>(null);
   const html = useMemo(playerHtml, []);
@@ -29,7 +30,7 @@ export default function AmritvelaPlayer({ onReport, volume = 100 }: { volume?: n
   }, []);
 
   return (
-    <View style={{ width: '100%', aspectRatio: 16 / 9, backgroundColor: '#000', borderRadius: 16, overflow: 'hidden' }}>
+    <View style={{ width: '100%', aspectRatio: 16 / 9, backgroundColor: '#000', borderRadius: radius.card, overflow: 'hidden' }}>
       {React.createElement('iframe', {
         ref,
         srcDoc: html,
