@@ -9,6 +9,7 @@ import { Credit, PlayMark, Tabs } from '@/listen/page';
 import { StateNote } from '@/page/parts';
 import { SearchBox } from '@/library/components';
 import { API_URL, useContent } from '@/content';
+import { useChrome } from '@/chrome/useChrome';
 import { useListen } from '@/listen/PlayerProvider';
 import { useListenItems } from '@/listen/hooks';
 import NowPlaying from '@/listen/NowPlaying';
@@ -29,6 +30,7 @@ const SEGMENTS: { key: ListenKind; label: string; icon: 'radio-outline' | 'music
 
 export default function Listen() {
   const t = useTheme();
+  const ct = useChrome();
   const { radio, kirtan, radioLinks, kirtanLinks } = useListenItems();
   const { on } = useContent();
   const { item: current, phase, saved, play, playList, toggle, pause, setTab } = useListen();
@@ -147,7 +149,7 @@ export default function Listen() {
       ) : kirtan.length === 0 ? null : (
         <>
           {scopes ? <ScopedBox scope="kirtan" query={find.query} setQuery={find.setQuery} count={query ? shown.length : null} />
-            : <SearchBox value={typed} onChange={setTyped} placeholder="Search by title" label="Search kirtan by title" />}
+            : <SearchBox value={typed} onChange={setTyped} placeholder={ct('Search by title')} label={ct('Search kirtan by title')} />}
           {facetRow('Theme', themes, theme, setTheme)}
           {facetRow('Artist', artists, artist, setArtist)}
           <Text style={[type.label, { color: t.sub, marginVertical: 8 }]}>{filtered ? `${shown.length} of ${kirtan.length}` : `${kirtan.length} recordings`}</Text>
@@ -165,16 +167,17 @@ export default function Listen() {
             <Text accessibilityLiveRegion="polite" style={[type.body, { color: t.ink, backgroundColor: t.sand, borderRadius: radius.card, padding: 12, marginBottom: 12 }]}>{linkFailed}</Text>
           ) : null}
           <ListGroup>{links.map(linkRow)}</ListGroup>
-          <Credit>{radioOn ? 'Those marked Plays here play in this app, straight from the broadcaster. The others open the source’s own website or player.' : 'These open on the source’s own website or player.'} Each is provided by the source named under it. We are not affiliated with them.</Credit>
+          <Credit>{ct(radioOn ? 'Those marked Plays here play in this app, straight from the broadcaster. The others open the source’s own website or player.' : 'These open on the source’s own website or player.')} {ct('Each is provided by the source named under it. We are not affiliated with them.')}</Credit>
         </>
       ) : null}
-      {/* More to listen: the Katha and Videos folders (feat_katha, feat_videos), also in More. */}
-      {on('katha') || on('videos') ? (
+      {/* More to listen: SikhNet Play links, the Katha and Videos folders (feat_sikhnet_links, feat_katha, feat_videos), also in More. */}
+      {on('katha') || on('videos') || on('sikhnet_links') ? (
         <>
-          <SectionTitle title="More to listen" />
+          <SectionTitle title={ct('More to listen')} />
           <ListGroup>
-            {on('katha') ? <ListItem icon="mic-outline" label="Katha" detail="Every orator, SikhNet and SikhLive.com" href={'/katha' as never} /> : null}
-            {on('videos') ? <ListItem icon="videocam-outline" label="Videos" detail="Golden Temple, katha and Sikh song videos" href={'/videos' as never} /> : null}
+            {on('sikhnet_links') ? <ListItem icon="musical-notes" label={ct('SikhNet Play')} detail={ct('Links to SikhNet’s tracks')} href={'/sikhnet-play' as never} /> : null}
+            {on('katha') ? <ListItem icon="mic-outline" label={ct('Katha')} detail={ct('Every orator, SikhNet and SikhLive.com')} href={'/katha' as never} /> : null}
+            {on('videos') ? <ListItem icon="videocam-outline" label={ct('Videos')} detail={ct('Golden Temple, katha and Sikh song videos')} href={'/videos' as never} /> : null}
           </ListGroup>
         </>
       ) : null}

@@ -5,6 +5,7 @@ import { StatusBar } from 'expo-status-bar';
 import { useFonts } from 'expo-font';
 import * as SplashScreen from 'expo-splash-screen';
 import * as ScreenOrientation from 'expo-screen-orientation';
+import { FavSheetHost } from '@/favourites/FavSheet';
 import { PreviewStamp } from '@/PreviewStamp';
 import { AppProvider, useApp } from '@/store';
 import { ContentProvider } from '@/content';
@@ -12,10 +13,13 @@ import { appFonts, fonts, useA11yPass, useMotionOff, useTheme } from '@/ui';
 import { setFocusRing, setReducedMotionCss, stackAnimation } from '@/a11y';
 import { removeOldCache } from '@/api/banidb';
 import { ListenProvider } from '@/listen/PlayerProvider';
+import { LinksBridge } from '@/links/Bridge';
 import MiniPlayer from '@/listen/MiniPlayer';
 import { useAutoSave } from '@/accounts/sync';
 import { usePointsSync } from '@/points/store';
 import { useVyakhyaResume } from '@/vyakhya/store';
+import { useNitnemResume } from '@/favourites/nitnemStore';
+import { useNitnemOn } from '@/favourites/NitnemFolder';
 import { useOpenTracker } from '@/search/hooks';
 import { SearchButton } from '@/search/SearchButton';
 import { LEARN_TITLE } from '@/learn/section';
@@ -27,6 +31,7 @@ import { pageFrame } from '@/layout';
 import { RasterHost } from '@/sharecard/raster';
 import Everywhere from '@/affirmations/BackgroundLayer';
 import BackgroundVoice from '@/affirmations/BackgroundVoice';
+import { OfflineHost } from '@/offline/web';
 import { OnboardingProvider } from '@/onboarding/store';
 
 // The website's frame and media rules (owner v5, part 1.3): before any screen can draw a frame.
@@ -41,7 +46,7 @@ export const unstable_settings = { initialRouteName: '(tabs)' };
 // The main screens (each feature's first screen) get the search button in their top bar.
 const SEARCH_ON_SCREENS = new Set([
   'sggs', 'hukamnama', 'sakhis', 'gurus', 'calendar', 'names', 'gurdwaras', 'learn/letters', 'favorites', 'radio', 'amritvela',
-  'vyakhya/index', 'learn/index', 'harmonium/index', 'library/index', 'familytree/index', 'pothi/index', 'affirmations/index', 'granths/index',
+  'vyakhya/index', 'learn/index', 'harmonium/index', 'library/index', 'familytree/index', 'pothi/index', 'affirmations/index', 'granths/index', 'gutkas/index',
 ]);
 
 function Shell() {
@@ -61,6 +66,8 @@ function Shell() {
   usePointsSync();
   // Vyakhya: katha recordings resume where they were left (does nothing for other audio).
   useVyakhyaResume();
+  // Nitnem folder with ragis (feat_nitnem_folder): its recitations resume where they were left; nothing while it is off.
+  useNitnemResume(useNitnemOn());
   // Search (feat_search): notes the screens opened, for Recently opened. On this phone only; nothing while it is off.
   useOpenTracker();
   return (
@@ -69,6 +76,8 @@ function Shell() {
       <StatusBar style={state.settings.dark ? 'light' : 'dark'} />
       {/* A wide website window: the app sits in a centred column (src/layout.ts); nothing changes on a phone. */}
       <View style={pageFrame(Platform.OS)}>
+      {/* Website offline (feat_web_offline): the offline banner; renders nothing while the switch is off. */}
+      <OfflineHost />
       <Stack
         screenOptions={({ route }) => ({
           // For a screen that names no title of its own (a list that is gone, a switched-off screen): never its file name.
@@ -144,6 +153,7 @@ function Shell() {
         <Stack.Screen name="familytree/tree" options={{ title: '' }} />
         <Stack.Screen name="familytree/person" options={{ title: '' }} />
         <Stack.Screen name="familytree/edit" options={{ title: '' }} />
+        <Stack.Screen name="gutkas/index" options={{ title: 'Gutkas and Pothi Sahib' }} />
         <Stack.Screen name="granths/index" options={{ title: 'Granths and Banis' }} />
         <Stack.Screen name="granths/banis" options={{ title: 'Banis' }} />
         <Stack.Screen name="granths/source" options={{ title: '' }} />
@@ -158,6 +168,8 @@ function Shell() {
       <BackgroundVoice />
       {/* Share cards on phones (feat_share_card): draws nothing until a picture is asked for. */}
       <RasterHost />
+      {/* Favourites folder picker (feat_fav_folders): one sheet for the whole app; nothing until a heart is tapped. */}
+      <FavSheetHost />
       </View>
     </KeyboardArea>
   );
@@ -193,6 +205,7 @@ export default function Root() {
         <HideSplash />
         <OnboardingProvider>
           <ListenProvider>
+            <LinksBridge />
             <Shell />
             <PreviewStamp />
           </ListenProvider>

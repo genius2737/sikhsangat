@@ -1,0 +1,133 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {
+  addToFavourites, checkName, cleanFav, createFolder, deleteFolder, exportFavourites, foldersOf, importFavourites, itemsIn, kindOf, LIMITS, moveItem,
+  removeFromFavourites, renameFolder, restoreFolder, restoreItem, routeFor, searchItems, SEED_FOLDERS, sortItems, toItems,
+} from './logic.ts';
+
+const base = () => cleanFav({ favorites: ['bani:2', 'ang:12', 'sakhi:s1'] });
+
+test('old saved lists keep every key and get the two example folders', () => {
+  const s = base();
+  assert.deepEqual(s.favorites, ['bani:2', 'ang:12', 'sakhi:s1']);
+  assert.deepEqual(s.favFolders.map((f) => f.name), ['Nitnem', 'Kirtan']);
+  assert.ok(s.favFolders.every((f) => f.keys.length === 0));
+  assert.equal(s.favSeeded, true);
+});
+test('example folders are not brought back once the person deleted them', () => {
+  let s = deleteFolder(base(), 'f-nitnem');
+  s = deleteFolder(s, 'f-kirtan');
+  const again = cleanFav(s);
+  assert.equal(again.favFolders.length, 0);
+});
+test('junk is cleaned, not crashed on', () => {
+  const s = cleanFav({ favorites: ['a:1', 5, '', 'a:1'], favFolders: [{ id: 'x', name: ' Mine ', keys: ['a:1', 'gone', 7] }, { id: 'x', name: 'dup', keys: [] }, null, { id: '', name: 'n' }], favMeta: { 'a:1': { title: ' T ' }, bad: 3 } });
+  assert.deepEqual(s.favorites, ['a:1']);
+  assert.deepEqual(s.favFolders, [{ id: 'x', name: 'Mine', keys: ['a:1'] }]);
+  assert.deepEqual(s.favMeta, { 'a:1': { title: 'T' } });
+});
+test('addToFavourites saves once, keeps the title, and files into exactly the chosen folders', () => {
+  let s = addToFavourites(base(), { key: 'news:9', title: 'A story' }, ['f-kirtan']);
+  s = addToFavourites(s, { key: 'news:9', title: 'A story' }, ['f-kirtan', 'f-nitnem']);
+  assert.equal(s.favorites.filter((k) => k === 'news:9').length, 1);
+  assert.deepEqual(foldersOf(s, 'news:9').sort(), ['f-kirtan', 'f-nitnem']);
+  assert.equal(s.favMeta['news:9'].title, 'A story');
+  s = addToFavourites(s, { key: 'news:9', title: 'A story' }, []);
+  assert.deepEqual(foldersOf(s, 'news:9'), []);
+  assert.ok(s.favorites.includes('news:9'));
+});
+test('functions never change what they are given', () => {
+  const s = base(); const before = JSON.stringify(s);
+  addToFavourites(s, { key: 'radio:1', title: 'R' }, ['f-nitnem']); removeFromFavourites(s, 'bani:2'); createFolder(s, 'X'); deleteFolder(s, 'f-nitnem');
+  assert.equal(JSON.stringify(s), before);
+});
+test('a bad key is ignored; the limits hold', () => {
+  const s = base();
+  assert.equal(addToFavourites(s, { key: '', title: 'x' }), s);
+  assert.equal(addToFavourites(s, { key: 'x'.repeat(LIMITS.key + 1), title: 'x' }), s);
+});
+test('folders: create, rename, duplicates, empty, long, limit', () => {
+  let r = createFolder(base(), '  Sakhis ');
+  assert.equal(r.error, ''); assert.equal(r.slice.favFolders.at(-1).name, 'Sakhis');
+  assert.equal(createFolder(r.slice, 'sakhis').error, 'same');
+  assert.equal(createFolder(r.slice, '   ').error, 'empty');
+  assert.equal(createFolder(r.slice, 'x'.repeat(41)).error, 'long');
+  assert.equal(createFolder(r.slice, 'ਨਿਤਨੇਮ ਸਾਹਿਬ').error, '');
+  let s = r.slice;
+  while (s.favFolders.length < LIMITS.folders) s = createFolder(s, 'f' + s.favFolders.length, s.favFolders.length + 1).slice;
+  assert.equal(checkName(s, 'one more'), 'full');
+  const rn = renameFolder(base(), 'f-nitnem', 'Morning');
+  assert.equal(rn.slice.favFolders[0].name, 'Morning');
+  assert.equal(renameFolder(base(), 'f-nitnem', 'Kirtan').error, 'same');
+  assert.equal(renameFolder(base(), 'f-nitnem', 'nitnem').error, '', 'a folder may keep its own name');
+});
+test('deleting a folder keeps its items saved, and Undo puts it back where it was', () => {
+  let s = addToFavourites(base(), { key: 'bani:2', title: '' }, ['f-nitnem']);
+  const folder = s.favFolders[0];
+  const d = deleteFolder(s, 'f-nitnem');
+  assert.ok(d.favorites.includes('bani:2'));
+  assert.deepEqual(itemsIn(d, toItems(d, () => null), null).map((i) => i.key).sort(), ['ang:12', 'bani:2', 'sakhi:s1']);
+  const back = restoreFolder(d, folder, 0);
+  assert.equal(back.favFolders[0].id, 'f-nitnem');
+  assert.deepEqual(back.favFolders[0].keys, ['bani:2']);
+  assert.equal(restoreFolder(back, folder, 0), back, 'restoring twice changes nothing');
+});
+test('Undo of a removed item puts back its title and folders', () => {
+  let s = addToFavourites(base(), { key: 'news:1', title: 'N', sub: 'S' }, ['f-kirtan']);
+  const keep = { key: 'news:1', meta: s.favMeta['news:1'], folderIds: foldersOf(s, 'news:1') };
+  const gone = removeFromFavourites(s, 'news:1');
+  assert.ok(!gone.favorites.includes('news:1') && !gone.favMeta['news:1']);
+  assert.deepEqual(restoreItem(gone, keep), s);
+});
+test('move between folders, and out of every folder', () => {
+  let s = addToFavourites(base(), { key: 'bani:2', title: '' }, ['f-nitnem']);
+  s = moveItem(s, 'bani:2', 'f-nitnem', 'f-kirtan');
+  assert.deepEqual(foldersOf(s, 'bani:2'), ['f-kirtan']);
+  s = moveItem(s, 'bani:2', 'f-kirtan', null);
+  assert.deepEqual(foldersOf(s, 'bani:2'), []);
+  assert.ok(s.favorites.includes('bani:2'));
+  assert.equal(moveItem(s, 'nope:1', null, 'f-kirtan'), s);
+});
+test('sort, search and folder views', () => {
+  let s = addToFavourites(base(), { key: 'radio:r', title: 'Zebra radio' }, ['f-kirtan']);
+  const items = toItems(s, (k) => (k === 'bani:2' ? 'Japji' : null));
+  assert.deepEqual(sortItems(items, 'recent')[0].key, 'radio:r');
+  assert.deepEqual(sortItems(items, 'oldest')[0].key, 'bani:2');
+  assert.equal(sortItems(items, 'name')[0].title, 'ang:12');
+  assert.equal(sortItems(items, 'kind')[0].kind, 'bani');
+  assert.deepEqual(searchItems(items, ' ZEBRA ').map((i) => i.key), ['radio:r']);
+  assert.equal(searchItems(items, '').length, items.length);
+  assert.deepEqual(itemsIn(s, items, 'f-kirtan').map((i) => i.key), ['radio:r']);
+  assert.equal(itemsIn(s, items, null).length, 3);
+  assert.equal(kindOf('weird'), 'other'); assert.equal(kindOf('news:3'), 'news');
+});
+test('export then import into a fresh phone brings everything back', () => {
+  let s = addToFavourites(base(), { key: 'news:1', title: 'N' }, ['f-kirtan']);
+  s = createFolder(s, 'Mine', 5).slice;
+  const text = exportFavourites(s);
+  const fresh = cleanFav({});
+  const r = importFavourites(fresh, text);
+  assert.equal(r.error, ''); assert.equal(r.added, 4); assert.equal(r.folders, 1);
+  assert.ok(r.slice.favorites.includes('sakhi:s1'));
+  assert.deepEqual(foldersOf(r.slice, 'news:1').map((id) => r.slice.favFolders.find((f) => f.id === id).name), ['Kirtan']);
+  const twice = importFavourites(r.slice, text);
+  assert.equal(twice.added, 0); assert.equal(twice.folders, 0, 'importing twice adds nothing');
+});
+test('import refuses what is not an export, and removes nothing', () => {
+  const s = base();
+  for (const bad of ['', 'not json', '{"format":"other","items":[]}', '[1,2]', 'null']) assert.equal(importFavourites(s, bad).error, 'bad');
+  assert.equal(importFavourites(s, 'x'.repeat(LIMITS.file + 1)).error, 'big');
+  const r = importFavourites(s, JSON.stringify({ format: 'sangat-saathi-favourites', version: 1, items: [{ key: 'a:1', title: 'A' }, { key: 5 }, null], folders: [{ id: 'z', name: 'Z', keys: ['a:1', 'unknown'] }] }));
+  assert.deepEqual(r.slice.favorites, ['bani:2', 'ang:12', 'sakhi:s1', 'a:1']);
+  assert.deepEqual(r.slice.favFolders.at(-1).keys, ['a:1']);
+});
+test('where a kind opens', () => {
+  assert.deepEqual(routeFor('shabad:12'), { pathname: '/pothi/shabad', params: { id: '12' } });
+  assert.equal(routeFor('shabad:../x'), null);
+  assert.deepEqual(routeFor('news:abc'), { pathname: '/news-item', params: { id: 'abc' } });
+  assert.equal(routeFor('bani:2'), null);
+});
+test('seed folders are copies', () => {
+  const s = cleanFav({}); s.favFolders[0].keys.push('x');
+  assert.equal(SEED_FOLDERS[0].keys.length, 0);
+});

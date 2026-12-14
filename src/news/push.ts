@@ -47,7 +47,7 @@ export async function turnOnAlerts(info: AlertsInfo): Promise<TurnOn> {
   try {
     if (isWeb) {
       if ((await Notification.requestPermission()) !== 'granted') return 'denied';
-      const reg = await navigator.serviceWorker.register('/news-sw.js');
+      const reg = await navigator.serviceWorker.register((await navigator.serviceWorker.getRegistration('/'))?.active?.scriptURL.endsWith('/app-sw.js') ? '/app-sw.js' : '/news-sw.js');
       await navigator.serviceWorker.ready;
       const sub = (await reg.pushManager.getSubscription()) || (await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64ToBytes(info.vapidKey) }));
       const json = sub.toJSON();
