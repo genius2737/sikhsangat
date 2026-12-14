@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { router, Stack } from 'expo-router';
 import { Card, fonts, GURMUKHI_LINE, ListGroup, P, radius, Screen, SectionTitle, type, useA11yPass, useTheme } from '@/ui';
-import { decorative, gurmukhiLang } from '@/a11y';
+import { decorative, gurmukhiLang, pressedState } from '@/a11y';
 import { Icon } from '@/art/Icon';
 import { EmptyListen, OnboardListen } from '@/art';
 import { Credit, Opener, PlayMark } from '@/listen/page';
@@ -89,6 +89,7 @@ export default function Radio() {
         accessibilityRole="button"
         accessibilityLabel={`${faved ? REGION_TEXT.unstar : REGION_TEXT.star}: ${row.label}`}
         accessibilityState={{ selected: faved }}
+        {...pressedState(faved)}
         hitSlop={4}
         style={{ minWidth: 48, minHeight: 48, alignItems: 'center', justifyContent: 'center' }}
       >
@@ -128,6 +129,7 @@ export default function Radio() {
               accessibilityRole="radio"
               accessibilityLabel={k.label}
               accessibilityState={{ selected: kind === k.id }}
+              aria-checked={kind === k.id}
               style={{ minHeight: 44, minWidth: 44, paddingHorizontal: 16, alignItems: 'center', justifyContent: 'center', borderRadius: radius.chip, borderWidth: 1, borderColor: kind === k.id ? t.primary : t.line, backgroundColor: kind === k.id ? t.primary : 'transparent' }}
             >
               <Text style={[type.label, { color: kind === k.id ? t.onPrimary : t.ink }]}>{k.label}</Text>
