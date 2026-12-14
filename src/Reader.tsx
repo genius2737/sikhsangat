@@ -147,7 +147,7 @@ export function Reader({ id, load, header, footer, panel, baniId, aids, follow: 
   // Three scripts (feat_three_scripts): which of Roman, Devanagari and the meanings BaniDB returned for this text.
   const hv = useMemo(() => haveScripts(verses), [verses]);
   const gurmukhiOn = !three || s.gurmukhi || !canHideGurmukhi(hv, s.translit, s.hindiTranslit);
-  const fa = useFollowAlong(baniId, lines, audio.tracks.length > 0);
+  const fa = useFollowAlong(baniId, lines, audio.tracks.some((x) => x.timed !== false));
   // The wide screen opens with the column showing; the person's own mark comes back from the phone.
   useEffect(() => { if (hasPane && wide) setPane(true); }, [hasPane, wide]);
   useEffect(() => { if (hasPane) loadPlace(id).then(setPlaceId); }, [hasPane, id]);

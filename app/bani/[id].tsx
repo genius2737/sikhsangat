@@ -6,7 +6,7 @@ import { NITNEM } from '@/data/nitnem';
 import { baniTopic } from '@/vyakhya/logic';
 import { VyakhyaPanel } from '@/vyakhya/Panel';
 import { FeedbackLink } from '@/feedback/FeedbackLink';
-import { ListenPanel } from '@/paath/components';
+import { ListenPanel, NoBaniAudioNote } from '@/paath/components';
 import { Fold } from '@/reader/Fold';
 import { useAppLang } from '@/onboarding/store';
 import { tr } from '@/paath/logic';
@@ -24,12 +24,15 @@ export default function BaniScreen() {
   // starts at the top of the page; someone who reads with vyakhya finds it open.
   const paath = on('paath_audio') && Number(id) > 0;
   const vyakhya = on('vyakhya') && !!bani;
-  const header = paath || vyakhya ? (
+  // Bani audio fix (feat_bani_audio_fix, off by default): an honest line when no recording exists for this bani yet.
+  const noAudio = on('bani_audio_fix') && on('library') && Number(id) > 0 ? <NoBaniAudioNote baniId={Number(id)} /> : null;
+  const folded = paath || vyakhya ? (
     <Fold label={[paath ? tr('listenTitle', lang) : null, vyakhya ? tr('vyakhya', lang) : null].filter(Boolean).join(' · ')} startOpen={vyakhya && saved.mode === 'vyakhya'}>
       {paath ? <ListenPanel baniId={Number(id)} /> : null}
       {vyakhya ? <VyakhyaPanel topic={baniTopic(bani)} baniId={bani.id} inReader /> : null}
     </Fold>
-  ) : undefined;
+  ) : null;
+  const header = folded || noAudio ? <>{noAudio}{folded}</> : undefined;
   // Send feedback (feat_feedback, off by default): the link renders nothing while it is off.
   return (<><Stack.Screen options={{ title: title || 'Bani' }} /><Reader id={'bani:' + id} load={() => getBani(Number(id))} baniId={Number(id) || undefined} header={header} footer={<FeedbackLink screen="bani" />} /></>);
 }
