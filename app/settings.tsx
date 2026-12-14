@@ -9,6 +9,7 @@ import { useContent, API_URL } from '@/content';
 import { router } from 'expo-router';
 import { clearReaderState } from '@/readerState';
 import { clearLastAng } from '@/sggsState';
+import { useListen } from '@/listen/PlayerProvider';
 import { GOALS } from '@/simran/logic';
 import { DEFAULT_SETTINGS, FONT_STEP, MAX_FONT, MIN_FONT, clampFont } from '@/settings';
 import { DEFAULT_AMRIT_MESSAGE, MESSAGE_MAX, formatTime, permissionHelp, sendTestNotification, useReminders, type Permission } from '@/notifications';
@@ -142,13 +143,14 @@ function TextSize() {
 
 // Forgets every saved reader position and "read today" mark, and the old-build scroll offsets in the store
 // (the Reader falls back to those), so banis, Angs and Hukamnama start from the beginning and Home shows no progress bar.
-function confirmResetReading(clearProgress: () => void) {
-  confirmAction('Reset reading progress?', 'Every bani and Ang will open from the start, and the "Read today" ticks are cleared. Saved items and Simran counts are not changed.', 'Reset',
-    () => { clearProgress(); Promise.all([clearReaderState(), clearLastAng()]).then(() => tell('Reading progress reset'), () => tell('Reading progress was not fully reset', 'Please try again.')); }, { destructive: true });
+function confirmResetReading(clearProgress: () => void, forgetResume: () => Promise<void>) {
+  confirmAction('Reset reading progress?', 'Every bani and Ang will open from the start, and the "Read today" ticks are cleared. The Continue listening position is forgotten. Saved items and Simran counts are not changed.', 'Reset',
+    () => { clearProgress(); Promise.all([clearReaderState(), clearLastAng(), forgetResume()]).then(() => tell('Reading progress reset'), () => tell('Reading progress was not fully reset', 'Please try again.')); }, { destructive: true });
 }
 
 export default function Settings() {
   const { state, setSetting, clearProgress } = useApp();
+  const { forgetResume } = useListen();
   const { refresh, online, on } = useContent();
   const s = state.settings;
   return (
@@ -160,7 +162,7 @@ export default function Settings() {
         <Toggle label="Roman transliteration" value={s.translit} onChange={(v) => setSetting('translit', v)} />
         <Toggle label="Larivaar" value={s.larivaar} onChange={(v) => setSetting('larivaar', v)} />
       </Card>
-      <Card onPress={() => confirmResetReading(clearProgress)} accessibilityLabel="Reset reading progress">
+      <Card onPress={() => confirmResetReading(clearProgress, forgetResume)} accessibilityLabel="Reset reading progress">
         <P>Reset reading progress</P>
         <P muted style={{ fontSize: 13 }}>Start every bani and Ang from the beginning.</P>
       </Card>

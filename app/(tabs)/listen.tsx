@@ -8,6 +8,7 @@ import { decorative } from '@/a11y';
 import { API_URL, useContent } from '@/content';
 import { useListen } from '@/listen/PlayerProvider';
 import { useListenItems } from '@/listen/hooks';
+import ContinueListening from '@/listen/ContinueListening';
 import NowPlaying from '@/listen/NowPlaying';
 import EmbedCard, { type EmbedStation } from '@/listen/EmbedCard';
 import { FeedbackLink } from '@/feedback/FeedbackLink';
@@ -122,6 +123,7 @@ export default function Listen() {
   return (
     <Screen>
       <NowPlaying />
+      <ContinueListening resumeOnly />
       {embedFor ? <EmbedCard key={embedFor.id} station={embedFor} onClose={() => setEmbedFor(null)} /> : null}
 
       <View accessibilityRole="tablist" style={{ flexDirection: 'row', backgroundColor: t.card, borderColor: t.line, borderWidth: 1, borderRadius: radius.pill, padding: 4, marginBottom: 16 }}>
