@@ -8,6 +8,9 @@ import { NITNEM } from '@/data/nitnem';
 import { useSakhis } from '@/sakhis/hooks';
 import { useNamesById } from '@/names/hooks';
 import { shortlistIds } from '@/names/logic';
+import FavFolders from '@/favourites/FavFolders';
+import { useFavFolders } from '@/favourites/FavSheet';
+import { kindOf, routeFor } from '@/favourites/logic';
 import { useRadioRows } from '@/listen/hooks';
 import { allStations, stationGroups } from '@/radio/logic';
 import { parseReaderKey, savedTitle, targetParams } from '@/sources/logic';
@@ -35,6 +38,7 @@ const KINDS: { kind: string; label: string }[] = [
 export default function Favorites() {
   const { state } = useApp();
   const sakhis = useSakhis();
+  const folders = useFavFolders();
   const names = useNamesById(shortlistIds(state.favorites));
   const radioRows = useRadioRows();
   const stations = allStations(stationGroups(radioRows, { group: { title: '', rows: [] }, href: '' }, false));
@@ -58,13 +62,19 @@ export default function Favorites() {
         return { key, kind, title: sakhis.find((s) => s.id === v)?.title || 'Story (no longer available)', icon: 'book-outline', open: () => router.push({ pathname: '/sakhi/[id]', params: { id: v } }) };
       case 'name':
         return { key, kind, title: names.get(v)?.name || 'Baby name (removed)', icon: 'heart-outline', open: () => router.push('/names') };
-      case 'radio':
-        // A station the owner has since hidden still opens Radio, which will not list it.
-        return { key, kind, title: stations.find((s) => s.id === v)?.label || 'Radio station (no longer listed)', icon: 'radio-outline', open: () => router.push('/radio') };
       case 'src': {
         const to = parseReaderKey(key);
         if (to) return { key, kind, title: savedTitle(to), icon: 'albums-outline', open: () => router.push({ pathname: '/granths/read', params: targetParams(to) }) };
         return { key, kind: 'other', title: key, icon: 'bookmark-outline' };
+      }
+      case 'radio':
+        // A station the owner has since hidden still opens Radio, which will not list it.
+        return { key, kind, title: state.favMeta[key]?.title || stations.find((s) => s.id === v)?.label || 'Radio station (no longer listed)', note: state.favMeta[key]?.sub, icon: 'radio-outline', open: () => router.push('/radio') };
+      case 'shabad': case 'track': case 'news': case 'lesson': case 'video': case 'pothi': case 'gutka': {
+        // Kinds saved with the folder picker (feat_fav_folders): the title was kept when it was saved.
+        const to = routeFor(key);
+        const icon: IconName = kind === 'news' ? 'newspaper-outline' : kind === 'video' ? 'play-circle-outline' : 'bookmark-outline';
+        return { key, kind, title: state.favMeta[key]?.title || key, note: state.favMeta[key]?.sub, icon, open: to ? () => router.push({ pathname: to.pathname, params: to.params } as never) : undefined };
       }
       default:
         return { key, kind: 'other', title: key, icon: 'bookmark-outline' };
@@ -72,6 +82,7 @@ export default function Favorites() {
   };
 
   const items = state.favorites.map(toItem);
+  if (folders) return <Screen><FavFolders items={items.map((i) => ({ ...i, kind: kindOf(i.key) }))} /></Screen>;
   const groups = KINDS.map((g) => {
     const list = items.filter((x) => x.kind === g.kind);
     // Angs read in book order; everything else in the order it was saved.

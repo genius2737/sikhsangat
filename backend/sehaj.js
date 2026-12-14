@@ -41,10 +41,11 @@ function correctedWords(correctedDir, id, words) {
   };
 }
 
-const audio = (dir, correctedDir) => (req, res, encoded, useCorrected) => {
+// names: the allowed file names (a Set, or a function returning one so a list can change); types: file extension -> Content-Type.
+const audio = (dir, correctedDir, names = NAMES, types = {}) => (req, res, encoded, useCorrected) => {
   let name = '';
   try { name = decodeURIComponent(encoded); } catch {}
-  if (!NAMES.has(name)) return refuse(res, 404, 'not found');
+  if (!(typeof names === 'function' ? names() : names).has(name)) return refuse(res, 404, 'not found');
   const copy = useCorrected ? path.join(correctedDir, name) : '';
   const file = copy && isFile(copy) ? copy : path.join(dir, name);
   fs.stat(file, (err, st) => {
@@ -53,7 +54,7 @@ const audio = (dir, correctedDir) => (req, res, encoded, useCorrected) => {
     if (range && !range.length) return refuse(res, 416, 'Range not satisfiable', { 'Content-Range': `bytes */${st.size}` });
     const [first, last] = range || [0, st.size - 1];
     res.writeHead(range ? 206 : 200, {
-      ...HEAD, 'Content-Type': 'audio/mpeg', 'Accept-Ranges': 'bytes', 'Content-Length': last - first + 1,
+      ...HEAD, 'Content-Type': types[path.extname(name).toLowerCase()] || 'audio/mpeg', 'Accept-Ranges': 'bytes', 'Content-Length': last - first + 1,
       'Cache-Control': useCorrected ? 'no-cache' : 'public, max-age=86400', ...(range ? { 'Content-Range': `bytes ${first}-${last}/${st.size}` } : {}),
     });
     if (req.method === 'HEAD' || !st.size) return res.end();

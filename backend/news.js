@@ -43,20 +43,21 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 const push = require('./newspush');
+const sikh = require('./sikhnews');
 const { personCounter } = require('./ask');
 
 // ---------- sources (each checked live on 2026-11-25: official site and RSS feed; see docs/NEWS.md) ----------
 const SOURCES = [
-  { id: 'sgpc', name: 'SGPC (official)', lang: 'Punjabi and English', site: 'https://sgpc.net/', feed: 'https://sgpc.net/feed/', hosts: ['sgpc.net'], official: true },
-  { id: 'spokesman', name: 'Rozana Spokesman', lang: 'Punjabi', site: 'https://www.rozanaspokesman.com/', feed: 'https://www.rozanaspokesman.com/rss_feed/', hosts: ['rozanaspokesman.com'] },
-  { id: 'nawanzamana', name: 'Nawan Zamana', lang: 'Punjabi', site: 'https://nawanzamana.in/', feed: 'https://nawanzamana.in/?feed=rss2', hosts: ['nawanzamana.in'] },
-  { id: 'sikhsiyasat', name: 'Sikh Siyasat News', lang: 'English', site: 'https://sikhsiyasatnews.net/', feed: 'https://sikhsiyasatnews.net/feed/', hosts: ['sikhsiyasatnews.net', 'sikhsiyasat.net'] },
+  { id: 'sgpc', name: 'SGPC (official)', lang: 'Punjabi and English', site: 'https://sgpc.net/', feed: 'https://sgpc.net/feed/', hosts: ['sgpc.net'], official: true, trusted: true, terms: 'Public RSS feed; robots.txt checked 2026-12-13: no rule against reading the feed. Only the headline, a short snippet, the date and the link are kept; the story stays on the source site itself.' },
+  { id: 'spokesman', name: 'Rozana Spokesman', lang: 'Punjabi', site: 'https://www.rozanaspokesman.com/', feed: 'https://www.rozanaspokesman.com/rss_feed/', hosts: ['rozanaspokesman.com'], terms: 'Public RSS feed; robots.txt checked 2026-12-13: no rule against reading the feed. Only the headline, a short snippet, the date and the link are kept; the story stays on the source site itself. General Punjabi paper: only items with a Sikh word pass the Sikh filter.' },
+  { id: 'nawanzamana', name: 'Nawan Zamana', lang: 'Punjabi', site: 'https://nawanzamana.in/', feed: 'https://nawanzamana.in/?feed=rss2', hosts: ['nawanzamana.in'], terms: 'Public RSS feed; robots.txt checked 2026-12-13: no rule against reading the feed. Only the headline, a short snippet, the date and the link are kept; the story stays on the source site itself. General Punjabi paper: only items with a Sikh word pass the Sikh filter.' },
+  { id: 'sikhsiyasat', name: 'Sikh Siyasat News', lang: 'English', site: 'https://sikhsiyasatnews.net/', feed: 'https://sikhsiyasatnews.net/feed/', hosts: ['sikhsiyasatnews.net', 'sikhsiyasat.net'], trusted: true, terms: 'Public RSS feed; robots.txt checked 2026-12-13: no rule against reading the feed. Only the headline, a short snippet, the date and the link are kept; the story stays on the source site itself.' },
   // Added 1 Dec 2026 (owner request v4, part 3c): each feed answered 200 with application/rss+xml and new items that
-  // week, every item linking to the source's own site.
-  { id: 'sikhpa', name: 'Sikh Press Association', lang: 'English', site: 'https://www.sikhpa.com/', feed: 'https://www.sikhpa.com/feed/', hosts: ['sikhpa.com'] },
-  { id: 'sikhcoalition', name: 'Sikh Coalition', lang: 'English', site: 'https://www.sikhcoalition.org/', feed: 'https://www.sikhcoalition.org/feed/', hosts: ['sikhcoalition.org'] },
-  { id: 'unitedsikhs', name: 'UNITED SIKHS', lang: 'English', site: 'https://unitedsikhs.org/', feed: 'https://www.unitedsikhs.org/feed/', hosts: ['unitedsikhs.org'] },
-  { id: 'khalsavox', name: 'Khalsa Vox', lang: 'English', site: 'https://khalsavox.com/', feed: 'https://khalsavox.com/feed/', hosts: ['khalsavox.com'] },
+  // week, every item linking to the source site itself.
+  { id: 'sikhpa', name: 'Sikh Press Association', lang: 'English', site: 'https://www.sikhpa.com/', feed: 'https://www.sikhpa.com/feed/', hosts: ['sikhpa.com'], trusted: true, terms: 'Public RSS feed; robots.txt checked 2026-12-13: no rule against reading the feed. Only the headline, a short snippet, the date and the link are kept; the story stays on the source site itself.' },
+  { id: 'sikhcoalition', name: 'Sikh Coalition', lang: 'English', site: 'https://www.sikhcoalition.org/', feed: 'https://www.sikhcoalition.org/feed/', hosts: ['sikhcoalition.org'], trusted: true, terms: 'Public RSS feed; robots.txt checked 2026-12-13: no rule against reading the feed. Only the headline, a short snippet, the date and the link are kept; the story stays on the source site itself.' },
+  { id: 'unitedsikhs', name: 'UNITED SIKHS', lang: 'English', site: 'https://unitedsikhs.org/', feed: 'https://www.unitedsikhs.org/feed/', hosts: ['unitedsikhs.org'], trusted: true, terms: 'Public RSS feed; robots.txt checked 2026-12-13: no rule against reading the feed. Only the headline, a short snippet, the date and the link are kept; the story stays on the source site itself.' },
+  { id: 'khalsavox', name: 'Khalsa Vox', lang: 'English', site: 'https://khalsavox.com/', feed: 'https://khalsavox.com/feed/', hosts: ['khalsavox.com'], trusted: true, terms: 'Public RSS feed; robots.txt checked 2026-12-13: no rule against reading the feed. Only the headline, a short snippet, the date and the link are kept; the story stays on the source site itself.' },
 ];
 // Checked and left out (no live RSS feed); shown in the dashboard so the owner knows why.
 const NOT_INCLUDED = [
@@ -86,7 +87,7 @@ const BLOCKED = /opinion|editorial|\bcolumn|interview|op-ed|rumou?r|alleg|\bclai
 
 const POLL_MS = 30 * 60 * 1000;
 const OWN_SOURCE = 'own', OWN_NAME = 'Sangat Saathi'; // the owner's own news items carry this name
-const MAX_OWN = 200;
+const MAX_OWN = 200, MAX_CUSTOM = 20;
 const MAX_PHOTOS = 300, MAX_PHOTO_BYTES = 3_000_000;
 const PHOTO_TYPES = { 'image/jpeg': '.jpg', 'image/png': '.png', 'image/webp': '.webp' };
 // What the file really is, from its first bytes (the dashboard's word for it is not trusted).
@@ -265,6 +266,19 @@ async function classify({ key, model, items, openEvents, sourceName, fetchImpl, 
 }
 
 // ---------- files ----------
+const plainLine = (v, max) => String(v == null ? '' : v).replace(/[\u0000-\u001F\u007F-\u009F]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max);
+// An address the server may read: https, a real public name (no IP number, no localhost, no port, no sign-in in it).
+function publicHttps(v) {
+  const s = String(v == null ? '' : v).trim();
+  if (!s || s.length > 300) return '';
+  try {
+    const u = new URL(s);
+    if (u.protocol !== 'https:' || u.username || u.password || u.port || u.hash) return '';
+    const h = u.hostname;
+    if (!/^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$/i.test(h) || /^[\d.]+$/.test(h) || /\.(local|internal|localhost|lan|home)$/i.test(h)) return '';
+    return u.href;
+  } catch { return ''; }
+}
 function readJson(file, dflt) { try { return JSON.parse(fs.readFileSync(file, 'utf8')); } catch { return dflt; } }
 function writeJson(file, v) { try { fs.writeFileSync(file + '.tmp', JSON.stringify(v)); fs.renameSync(file + '.tmp', file); } catch (e) { console.error(`News: ${path.basename(file)} not saved:`, e.code || 'error'); } }
 
@@ -279,16 +293,22 @@ function routes(deps) {
   const modelUrl = String(env.NEWS_AI_URL || '').trim() || ANTHROPIC_URL; // for tests only
   // For tests only: { id: url } to read a source's feed from somewhere else (a fixture server on this computer).
   let feedOverride = {}; try { feedOverride = JSON.parse(env.NEWS_FEEDS_OVERRIDE || '{}') || {}; } catch {}
-  const sources = (deps.sources || SOURCES).map((s) => ({ ...s, feed: feedOverride[s.id] || s.feed }));
-  const byId = new Map(sources.map((s) => [s.id, s]));
+  const f = (n) => path.join(deps.dataDir, n);
+  const builtIn = (deps.sources || SOURCES).map((s) => ({ ...s, feed: feedOverride[s.id] || s.feed }));
+  // Sources the owner added in the dashboard (feat_sikh_news): kept in news-settings.json, never more than MAX_CUSTOM.
+  const customSources = () => { const s = readJson(f('news-settings.json'), {}); return (Array.isArray(s && s.custom) ? s.custom : []).filter((x) => x && typeof x.id === 'string' && /^https:\/\//.test(x.feed || '')).slice(0, MAX_CUSTOM)
+    .map((x) => ({ id: x.id, name: String(x.name), lang: String(x.lang || ''), site: x.site, feed: x.feed, hosts: [new URL(x.feed).hostname.replace(/^www\./, '')], custom: true, trusted: false, terms: String(x.terms || '') })); };
+  let sources = [...builtIn, ...customSources()];
+  let byId = new Map(sources.map((s) => [s.id, s]));
+  const rebuildSources = () => { sources = [...builtIn, ...customSources()]; byId = new Map(sources.map((s) => [s.id, s])); items = items.filter((i) => byId.has(i.source)); };
   const sourceName = (id) => (byId.get(id) || { name: id }).name;
 
-  const f = (n) => path.join(deps.dataDir, n);
   const store = readJson(f('news.json'), {});
   let items = Array.isArray(store.items) ? store.items.filter((i) => i && byId.has(i.source) && typeof i.id === 'string') : [];
   const feedState = store.feeds && typeof store.feeds === 'object' ? store.feeds : {};
   const saveItems = () => writeJson(f('news.json'), { items, feeds: feedState });
-  const settings = () => { const s = readJson(f('news-settings.json'), {}); return { sources: s && typeof s.sources === 'object' && s.sources ? s.sources : {}, paused: !!(s && s.paused), hidden: Array.isArray(s && s.hidden) ? s.hidden.filter((x) => typeof x === 'string').slice(-2000) : [] }; };
+  const settings = () => { const s = readJson(f('news-settings.json'), {}); return { sources: s && typeof s.sources === 'object' && s.sources ? s.sources : {}, paused: !!(s && s.paused), hidden: Array.isArray(s && s.hidden) ? s.hidden.filter((x) => typeof x === 'string').slice(-2000) : [],
+    custom: Array.isArray(s && s.custom) ? s.custom : [], allow: sikh.cleanTerms(s && s.allow) || [], deny: sikh.cleanTerms(s && s.deny) || [] }; };
   const sourceOn = (id) => settings().sources[id] !== false;
   const log = readJson(f('news-alerts.json'), {});
   let alerts = Array.isArray(log.alerts) ? log.alerts : [];
@@ -307,6 +327,9 @@ function routes(deps) {
   const people = personCounter();
 
   const newsOn = () => deps.config().feat_news === 'on';
+  const sikhOn = () => newsOn() && deps.config().feat_sikh_news === 'on';
+  // Whether a headline may show. Off: everything passes (News as before). On: only Sikh news, then no repeats of one story.
+  const rel = (i) => { const st = settings(); return sikh.relevance(i, { trusted: !!(byId.get(i.source) || {}).trusted, allow: st.allow, deny: st.deny }); };
   const alertsOn = () => newsOn() && deps.config().feat_news_alerts === 'on';
   const channels = () => delivery.channels();
   const canDeliver = () => { const c = channels(); return c.expo || c.web; };
@@ -380,7 +403,7 @@ function routes(deps) {
   async function findAlerts() {
     if (!key) return;
     const t = now();
-    const todo = items.filter((i) => !checked[i.id] && t - i.published < FRESH_MS && sourceOn(i.source)).sort((a, b) => a.published - b.published);
+    const todo = items.filter((i) => !checked[i.id] && t - i.published < FRESH_MS && sourceOn(i.source) && (!sikhOn() || rel(i).pass)).sort((a, b) => a.published - b.published);
     for (let n = 0; n < MAX_CALLS_PER_POLL && todo.length; n++) {
       const batch = todo.splice(0, BATCH);
       const openEvents = alerts.filter((a) => ['waiting', 'pending', 'approved', 'sent'].includes(a.status) && t - a.createdAt < WAIT_MS)
@@ -581,10 +604,14 @@ function routes(deps) {
       const on = new Set(publicSources().map((s) => s.id)), hidden = new Set(settings().hidden);
       const c = channels(), aOn = alertsOn() && canDeliver();
       const fetched = Math.max(0, ...Object.values(feedState).map((s) => s.lastOk || 0));
+      const sk = sikhOn();
+      let list = [...own.filter((i) => !hidden.has(i.id)).map(publicOwn), ...items.filter((i) => on.has(i.source) && !hidden.has(i.id) && (!sk || rel(i).pass)).map(publicItem)]
+        .sort((a, b) => (a.published < b.published ? 1 : a.published > b.published ? -1 : 0));
+      // Sikh News: each headline gets one of five categories, and one story told by two papers shows once.
+      if (sk) list = sikh.dedupe(list.map((i) => ({ ...i, topic: i.own ? sikh.categoryOfTopic(i.topic) : sikh.categoryOf(`${i.title} ${i.snippet}`) })));
       return deps.send(res, 200, {
-        sources: publicSources(), topics: TOPICS, gallery: gallery.length,
-        items: [...own.filter((i) => !hidden.has(i.id)).map(publicOwn), ...items.filter((i) => on.has(i.source) && !hidden.has(i.id)).map(publicItem)]
-          .sort((a, b) => (a.published < b.published ? 1 : a.published > b.published ? -1 : 0)).slice(0, PUBLIC_ITEMS),
+        sources: publicSources(), topics: sk ? sikh.CATEGORIES : TOPICS, gallery: gallery.length, sikh: sk,
+        items: list.slice(0, PUBLIC_ITEMS),
         fetchedAt: fetched ? new Date(fetched).toISOString() : '',
         alerts: { on: aOn, expo: aOn && c.expo, web: aOn && c.web, vapidKey: aOn && c.web ? delivery.vapidPublicKey() : '', perDay: MAX_PER_DAY },
       }, { 'Cache-Control': 'public, max-age=60' });
@@ -637,14 +664,15 @@ function routes(deps) {
       today: { date: istDay(t), ...(usage[istDay(t)] || { modelCalls: 0, failed: 0, headlines: 0 }) },
       sources: sources.map((x) => {
         const st = feedState[x.id] || {};
-        return { id: x.id, name: x.name, lang: x.lang, site: x.site, feed: x.feed, official: !!x.official, on: s.sources[x.id] !== false,
+        return { id: x.id, name: x.name, lang: x.lang, site: x.site, feed: x.feed, official: !!x.official, custom: !!x.custom, trusted: !!x.trusted, terms: x.terms || '', on: s.sources[x.id] !== false,
           lastFetch: st.lastFetch ? new Date(st.lastFetch).toISOString() : '', lastOk: st.lastOk ? new Date(st.lastOk).toISOString() : '', lastStatus: st.lastStatus || 0,
           lastError: st.lastError || '', items: items.filter((i) => i.source === x.id).length };
       }),
       notIncluded: NOT_INCLUDED, categories: CATEGORY_LABEL, topics: TOPICS,
+      sikh: { on: sikhOn(), allow: s.allow, deny: s.deny, categories: sikh.CATEGORIES, maxTerms: sikh.MAX_TERMS, maxCustom: MAX_CUSTOM },
       alerts: alerts.slice().reverse().slice(0, 100).map(adminAlert),
       audit: audit.slice().reverse().slice(0, 200).map((e) => ({ ...e, at: new Date(e.at).toISOString() })),
-      headlines: items.slice(0, 60).map((i) => ({ ...publicItem(i), hidden: s.hidden.includes(i.id) })),
+      headlines: items.slice(0, 60).map((i) => { const r = rel(i); return { ...publicItem(i), hidden: s.hidden.includes(i.id), sikhPass: r.pass, sikhWhy: r.reason, category: sikh.categoryOf(`${i.title} ${i.snippet}`) }; }),
       own: own.map((i) => ({ ...publicOwn(i), hidden: s.hidden.includes(i.id) })),
       gallery: gallery.map(publicPhoto), galleryLimits: { maxBytes: MAX_PHOTO_BYTES, max: MAX_PHOTOS, types: Object.keys(PHOTO_TYPES) },
     };
@@ -670,6 +698,42 @@ function routes(deps) {
         }
         writeJson(f('news-settings.json'), s); saveLog();
         return deps.send(res, 200, adminView(), head);
+      }
+      if (parts[3] === 'sikh' && !parts[4] && req.method === 'PUT') {
+        const v = await deps.body(req, 20000), s = settings();
+        for (const k of ['allow', 'deny']) if (v[k] !== undefined) {
+          const t = sikh.cleanTerms(v[k]);
+          if (!t) return deps.send(res, 400, { error: `${k === 'allow' ? 'Allow' : 'Deny'} list: up to ${sikh.MAX_TERMS} words, each 2 to 40 characters`, field: k }, head);
+          s[k] = t; note(`sikh-${k}`, 'owner', `${t.length} words`);
+        }
+        writeJson(f('news-settings.json'), s); saveLog();
+        return deps.send(res, 200, adminView(), head);
+      }
+      if (parts[3] === 'sources' && !parts[5]) {
+        const s = settings();
+        if (!parts[4] && req.method === 'POST') {
+          if (s.custom.length >= MAX_CUSTOM) return deps.send(res, 400, { error: `At most ${MAX_CUSTOM} sources of your own; remove one first` }, head);
+          const v = await deps.body(req, 4000), name = plainLine(v.name, 60), terms = plainLine(v.terms, 400), lang = plainLine(v.lang, 40);
+          const site = publicHttps(v.site), feed = publicHttps(v.feed);
+          if (!name) return deps.send(res, 400, { error: 'Write the name of the paper or site', field: 'name' }, head);
+          if (!site) return deps.send(res, 400, { error: 'The site must be a public https:// address', field: 'site' }, head);
+          if (!feed) return deps.send(res, 400, { error: 'The feed must be a public https:// address', field: 'feed' }, head);
+          const sh = new URL(site).hostname.replace(/^www\./, ''), fh = new URL(feed).hostname;
+          if (fh !== sh && !fh.endsWith('.' + sh)) return deps.send(res, 400, { error: 'The feed must be on the site\'s own address', field: 'feed' }, head);
+          if (terms.length < 10) return deps.send(res, 400, { error: 'Write the licence or terms note for this source (at least 10 characters)', field: 'terms' }, head);
+          if (v.robotsChecked !== true) return deps.send(res, 400, { error: 'Confirm that you checked the site\'s robots.txt and terms allow reading this feed', field: 'robotsChecked' }, head);
+          if (sources.some((x) => x.feed === feed || x.site === site)) return deps.send(res, 400, { error: 'That source is already in the list', field: 'feed' }, head);
+          const src = { id: 'c-' + crypto.randomBytes(4).toString('hex'), name, lang, site, feed, terms };
+          s.custom.push(src); writeJson(f('news-settings.json'), s); rebuildSources(); note('source-added', 'owner', `${name} (${new URL(feed).hostname})`); saveItems(); saveLog();
+          return deps.send(res, 201, adminView(), head);
+        }
+        if (parts[4] && req.method === 'DELETE') {
+          const i = s.custom.findIndex((x) => x && x.id === parts[4]);
+          if (i < 0) return deps.send(res, 404, { error: 'Only a source you added can be removed. Switch a built-in source off instead.' }, head);
+          const [gone] = s.custom.splice(i, 1); delete s.sources[gone.id]; writeJson(f('news-settings.json'), s); rebuildSources(); delete feedState[gone.id];
+          note('source-removed', 'owner', String(gone.name)); saveItems(); saveLog();
+          return deps.send(res, 200, adminView(), head);
+        }
       }
       if (parts[3] === 'own' || parts[3] === 'hide' || parts[3] === 'gallery') return await ownRoute(req, res, parts, head);
       if (parts[3] === 'fetch' && !parts[4] && req.method === 'POST') {

@@ -12,6 +12,7 @@ import { RADIO_GROUP, SCREEN_HREF } from '@/amritvela/logic';
 import { creditText, FAV_PREFIX, favouriteRows, KINDS, recentRows, REGION_TEXT, regionGroups, rowAction, stationGroups, stationItem, TEXT, type AmritvelaParts, type RadioKind, type RadioRow } from '@/radio/logic';
 import { useRecentStations } from '@/radio/hooks';
 import { useApp } from '@/store';
+import { FavButton, useFavFolders } from '@/favourites/FavSheet';
 import { useListen } from '@/listen/PlayerProvider';
 import { useRadioRows } from '@/listen/hooks';
 import NowPlaying from '@/listen/NowPlaying';
@@ -37,6 +38,7 @@ export default function Radio() {
   const [embedFor, setEmbedFor] = useState<EmbedStation | null>(null);
   const { item: current, phase, play, toggle, pause } = useListen();
   const [showVolume, setShowVolume] = useState(false);
+  const folders = useFavFolders();
   const regionsOn = content.config.feat_radio_regions === 'on'; // off by default
   const { state, toggleFav } = useApp();
   const recent = useRecentStations(regionsOn);
@@ -55,10 +57,11 @@ export default function Radio() {
     const state = isCurrent ? (phase === 'error' ? "Couldn't play" : phaseLabel[phase]) : '';
     const icon = row.embed ? 'radio-outline' : row.target === 'amritvela' ? 'chevron-forward' : 'open-outline';
     const faved = favIds.includes(row.id);
-    const star = regionsOn && row.target !== 'amritvela';
-    const body = (
+    // With favourite folders on, their heart button saves the same 'radio:<id>' favourite, so no second button.
+    const star = regionsOn && !folders && row.target !== 'amritvela';
+    return (
+    <View key={row.id} style={{ flexDirection: 'row', alignItems: 'center' }}>
     <Pressable
-      key={star ? undefined : row.id}
       onPress={() => {
         const act = rowAction(row, AMRITVELA);
         if (regionsOn && row.target !== 'amritvela') recent.add(row.id);
@@ -70,7 +73,7 @@ export default function Radio() {
       accessibilityRole="button"
       accessibilityLabel={row.accessibilityLabel}
       accessibilityHint={it ? (active ? 'Pauses the station' : 'Plays the station in this app') : row.detail}
-      style={({ pressed }) => ({ flex: star ? 1 : undefined, minHeight: 56, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 6, paddingVertical: 12, backgroundColor: pressed ? t.sand : 'transparent' })}
+      style={({ pressed }) => ({ flex: 1, minHeight: 56, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 6, paddingVertical: 12, backgroundColor: pressed ? t.sand : 'transparent' })}
     >
       <View style={{ flex: 1 }}>
         <Text style={[type.bodyStrong, { color: t.ink }]}>{row.label}</Text>
@@ -79,22 +82,20 @@ export default function Radio() {
       </View>
       {it ? <PlayMark playing={active} current={isCurrent} /> : <View style={{ width: 40, alignItems: 'center' }}><Icon name={icon} size={20} color={t.sub} /></View>}
     </Pressable>
-    );
-    if (!star) return body;
-    return (
-      <View key={row.id} style={{ flexDirection: 'row', alignItems: 'center' }}>
-        {body}
-        <Pressable
-          onPress={() => toggleFav(FAV_PREFIX + row.id)}
-          accessibilityRole="button"
-          accessibilityLabel={`${faved ? REGION_TEXT.unstar : REGION_TEXT.star}: ${row.label}`}
-          accessibilityState={{ selected: faved }}
-          hitSlop={4}
-          style={{ minWidth: 48, minHeight: 48, alignItems: 'center', justifyContent: 'center' }}
-        >
-          <View {...decorative(a11y)}><Icon name={faved ? 'star' : 'star-outline'} size={24} color={faved ? t.icon : t.sub} /></View>
-        </Pressable>
-      </View>
+    <FavButton item={{ key: `radio:${row.id}`, title: row.label }} />
+    {star ? (
+      <Pressable
+        onPress={() => toggleFav(FAV_PREFIX + row.id)}
+        accessibilityRole="button"
+        accessibilityLabel={`${faved ? REGION_TEXT.unstar : REGION_TEXT.star}: ${row.label}`}
+        accessibilityState={{ selected: faved }}
+        hitSlop={4}
+        style={{ minWidth: 48, minHeight: 48, alignItems: 'center', justifyContent: 'center' }}
+      >
+        <View {...decorative(a11y)}><Icon name={faved ? 'star' : 'star-outline'} size={24} color={faved ? t.icon : t.sub} /></View>
+      </Pressable>
+    ) : null}
+    </View>
     );
   };
 
