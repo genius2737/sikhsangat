@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { API_URL, useContent } from '@/content';
+import { filterRows } from '@/search/logic';
+import { SCOPES_FLAG, TEXT_OF } from '@/search/scopes';
 import { type BabyName, type GenderFilter, type NamesPage, PAGE, appendPage, fetchNames, queryNames, toNames } from './logic';
 
 // The bundled names (or the names of an older server that still sends them in /api/content), cleaned and sorted once.
@@ -18,6 +20,7 @@ const remember = (list: BabyName[]) => { for (const n of list) known.set(n.id, n
 export function useNameSearch(query: string, gender: GenderFilter, letter: string) {
   const local = useNames();
   const q = query.trim();
+  const scopes = useContent().on(SCOPES_FLAG);
   const key = `${q}\u0000${gender}\u0000${letter}`;
   const [remote, setRemote] = useState<{ key: string; page: NamesPage } | null>(null);
   const [count, setCount] = useState(PAGE);
@@ -45,7 +48,10 @@ export function useNameSearch(query: string, gender: GenderFilter, letter: strin
     return () => clearTimeout(timer);
   }, [key]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const localPage = useMemo(() => queryNames(local, { q, gender, letter, offset: 0, limit: count }), [local, q, gender, letter, count]);
+  // feat_search_scopes: the phone matches across scripts, like the server.
+  const localPage = useMemo(() => (scopes && q
+    ? queryNames(filterRows(local, q, TEXT_OF.name), { gender, letter, offset: 0, limit: count })
+    : queryNames(local, { q, gender, letter, offset: 0, limit: count })), [scopes, local, q, gender, letter, count]);
   // A server answer for an older search is still shown while the new one loads (it is replaced in a moment).
   const page = remote ? remote.page : localPage;
 

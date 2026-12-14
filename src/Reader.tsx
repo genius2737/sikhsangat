@@ -1,24 +1,34 @@
 import React, { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, Alert, AppState, Pressable, ScrollView, Text, View, type LayoutChangeEvent } from 'react-native';
+import { Alert, AppState, BackHandler, Platform, Pressable, ScrollView, Text, View, type LayoutChangeEvent } from 'react-native';
 import * as Clipboard from 'expo-clipboard';
-import { Ionicons } from '@expo/vector-icons';
+import { Icon, type IconName } from './art/Icon';
+import { EmptyOffline } from './art/objects';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useApp } from './store';
 import { useContent } from './content';
 import { canHideGurmukhi, haveScripts } from './scripts/logic';
-import { scriptsViewOn } from './library/rowsLogic';
+import { MEANING_ORDER, ROW_LABEL, scriptsViewOn, toggleMeaningRow } from './library/rowsLogic';
+import { setMeaningPrefs, useMeaningPrefs } from './library/kirtanPrefs';
 import { verseCardSvg, cardFileName } from './sharecard/logic';
 import { shareCard } from './sharecard/share';
+import { confirmAction, tell } from './ask';
 import { FONT_STEP, MAX_FONT, MIN_FONT, clampFont } from './settings';
-import { Button, Pill, fonts, type, useA11yPass, useMotionOff, useTheme } from './ui';
+import { GURMUKHI_LINE, Pill, fonts, type, typo, useA11yPass, useMotionOff, useTheme, radius, column } from './ui';
+import { StateNote } from './page/parts';
 import { decorative, gurmukhiLang, scrollAnimated, verseRowRole } from './a11y';
 import type { Verse } from './api/banidb';
 import { SPEEDS, SPEED_LABELS, markFinished, savePosition, setSpeed, useReaderState } from './readerState';
+import { usePaathPoints } from './points/store';
 import { atEnd, offsetFor, positionAt, type VerseBox } from './reader/position';
 import { ReaderAudioBar, useReaderAudio } from './library/ReaderAudio';
 import { verseWords } from './library/wordsync';
 import { useFollowAlong } from './paath/hooks';
 import { FollowBar } from './paath/components';
+import { tr, type Lang } from './paath/logic';
+import { useAppLang } from './onboarding/store';
+import { joinClosingMarks, spaceBefore } from './reader/closing';
+import { pressedState } from '@/a11y';
+import { ScrollRow } from '@/ScrollRow';
 
 // A spot to scroll back to: a verse and how far into it, or a raw offset saved by older builds in the main store.
 type Target = { verse: number; ratio: number } | { y: number };
@@ -39,14 +49,18 @@ export type ReaderFollow = {
   start: string; stop: string; note: string; next: string; paceLabel: string;
   pace: number; paces: readonly number[]; paceName: (p: number) => string; setPace: (p: number) => void; lineMs: (gurmukhi: string, wpm: number) => number;
 };
-export type ReaderText = { autoScroll: string; stopScroll: string; save: string; saved: string; retry: string; noText: string; credit: string; sections: string; larivaar: string };
-const TEXT: ReaderText = { autoScroll: 'Auto-scroll', stopScroll: 'Stop scroll', save: 'Save', saved: 'Saved', retry: 'Retry', noText: 'No text returned.', credit: 'Text courtesy of BaniDB (banidb.com).', sections: 'Go to a section', larivaar: 'Larivaar' };
+export type ReaderText = { autoScroll: string; stopScroll: string; save: string; saved: string; retry: string; noText: string; credit: string; sections: string; larivaar: string; options: string; optionsLabel: string };
+const TEXT: ReaderText = { autoScroll: 'Auto-scroll', stopScroll: 'Stop scroll', save: 'Save', saved: 'Saved', retry: 'Retry', noText: 'No text returned.', credit: 'Text courtesy of BaniDB (banidb.com).', sections: 'Go to a section', larivaar: 'Larivaar', options: 'Text', optionsLabel: 'Reading options' };
+
+// The reading column: on a wide screen the lines stay short enough to follow.
+const COLUMN = column;
 
 // `header` renders above the first verse and scrolls with the text (e.g. the Hukamnama date and Ang).
+// `footer` renders after the text. `panel` adds the screen's own controls to the reading options.
 // `baniId` (BaniDB) offers a Library recording of the bani, when there is one with word timings, lit word by word.
-export function Reader({ id, load, header, baniId, aids, follow: followProp, sections, text, errorOf }: {
-  id: string; load: () => Promise<Verse[]>; header?: React.ReactNode; baniId?: number;
-  aids?: ReaderAids; follow?: ReaderFollow; sections?: { label: string; index: number }[]; text?: Partial<ReaderText>; errorOf?: (e: unknown) => string;
+export function Reader({ id, load, header, footer, panel, baniId, aids, follow: followProp, sections, text, errorOf, errorExtra }: {
+  id: string; load: () => Promise<Verse[]>; header?: React.ReactNode; footer?: React.ReactNode; panel?: React.ReactNode; baniId?: number;
+  aids?: ReaderAids; follow?: ReaderFollow; sections?: { label: string; index: number }[]; text?: Partial<ReaderText>; errorOf?: (e: unknown) => string; errorExtra?: React.ReactNode;
 }) {
   const L = { ...TEXT, ...text };
   const t = useTheme();
@@ -56,11 +70,30 @@ export function Reader({ id, load, header, baniId, aids, follow: followProp, sec
   const rs = useReaderState();
   const s = state.settings;
   const { on } = useContent();
+  // One interface language per screen: every label here is the app language, whatever meanings are switched on.
+  const lang = useAppLang();
   const three = scriptsViewOn(on('three_scripts'), on('karaoke_scripts')); // feat_three_scripts or feat_karaoke_scripts
+  // Punjabi meaning first (feat_meanings_punjabi): the three meaning switches, shared with the karaoke views.
+  const meaningsFirst = on('meanings_punjabi') && three;
+  const mp = useMeaningPrefs(meaningsFirst);
   const [verses, setVerses] = useState<Verse[] | null>(null);
   const [err, setErr] = useState('');
   const [auto, setAuto] = useState(false);
   const [copied, setCopied] = useState(false);
+  // Reading options (text size, scripts, Larivaar, speed) wait behind one button, so the text has the page.
+  const [options, setOptions] = useState(false);
+  // Follow along's pace and recording choices appear once it is asked for, and then stay.
+  const [followAsked, setFollowAsked] = useState(false);
+  useEffect(() => {
+    if (!options) return;
+    if (Platform.OS === 'web') {
+      const key = (e: KeyboardEvent) => { if (e.key === 'Escape') setOptions(false); };
+      window.addEventListener('keydown', key);
+      return () => window.removeEventListener('keydown', key);
+    }
+    const sub = BackHandler.addEventListener('hardwareBackPress', () => { setOptions(false); return true; });
+    return () => sub.remove();
+  }, [options]);
   // Follow along: the highlighted line (-1 for none) and whether it is moving on by itself.
   const [hl, setHl] = useState(-1);
   const [following, setFollowing] = useState(false);
@@ -138,10 +171,14 @@ export function Reader({ id, load, header, baniId, aids, follow: followProp, sec
   // Keep the same verse on screen when text size or the English / Roman / Larivaar toggles change the layout.
   useEffect(() => {
     if (restored.current && verses?.length && !target.current) aimAt(positionAt(boxes.current, y.current));
-  }, [s.fontSize, s.english, s.translit, s.hindi, s.hindiTranslit, s.gurmukhi, s.larivaar, aids?.shown.english, aids?.shown.translit, aids?.shown.punjabi, aids?.shown.hindi, aids?.shown.hindiTranslit]);
+  }, [s.fontSize, s.english, s.translit, s.hindi, s.hindiTranslit, s.gurmukhi, s.larivaar, aids?.shown.english, aids?.shown.translit, aids?.shown.punjabi, aids?.shown.hindi, aids?.shown.hindiTranslit, mp?.pa, mp?.hi, mp?.en]);
+
+  // Seva and streak (feat_points): a bani read through to the end counts, not one only opened.
+  const countPaath = usePaathPoints(baniId, () => restored.current && !!verses?.length && !target.current && atEnd(y.current, view.current.h, view.current.content));
 
   const persist = () => {
     if (!restored.current || !verses?.length || target.current) return;
+    countPaath();
     if (atEnd(y.current, view.current.h, view.current.content)) {
       if (!finished.current) markFinished(id);
       finished.current = true;
@@ -227,20 +264,30 @@ export function Reader({ id, load, header, baniId, aids, follow: followProp, sec
     scrollOwn(Math.max(0, Math.min(b.y - h * 0.25, view.current.content - h)), true);
   }, [audio.focus, audio.playing, auto, follow]);
 
-  // Share as a picture (feat_share_card, off): a long press offers Copy or Share picture.
-  const pick = (v: Verse) => {
+  // Share as a picture (feat_share_card, off): a long press offers Copy or Share picture. React Native web has no
+  // Alert box, so there the verse is copied first and then the browser asks about the picture.
+  const picture = (v: Verse) => { shareCard(verseCardSvg({ gurmukhi: v.gurmukhi, english: v.english, ang: v.ang }), cardFileName('verse')).catch(() => tell('Could not make the picture.')); };
+  const pick = async (v: Verse) => {
     if (!on('share_card')) return copy(v);
+    if (Platform.OS === 'web') {
+      await copy(v);
+      confirmAction('Verse copied', 'Save it as a picture too?', 'Save picture', () => picture(v));
+      return;
+    }
     Alert.alert('Verse', undefined, [
       { text: 'Copy', onPress: () => { copy(v); } },
-      { text: 'Share picture', onPress: () => { shareCard(verseCardSvg({ gurmukhi: v.gurmukhi, english: v.english, ang: v.ang }), cardFileName('verse')).catch(() => Alert.alert('Could not make the picture.')); } },
+      { text: 'Share picture', onPress: () => picture(v) },
       { text: 'Cancel', style: 'cancel' },
     ]);
   };
   const copy = async (v: Verse) => {
     const sh = aids?.shown;
+    const words = [(sh ? sh.translit : s.translit) ? v.translit : '', (sh ? sh.hindiTranslit : s.hindiTranslit) ? v.hindiTranslit ?? '' : ''];
+    const pa = (sh ? sh.punjabi : mp?.pa) ? v.punjabi ?? '' : '';
+    const en = (sh ? sh.english : mp ? mp.en : s.english) ? v.english : '';
+    const hi = (sh ? sh.hindi : mp ? mp.hi : s.hindi) ? v.hindi ?? '' : '';
     const text = [s.larivaar ? v.gurmukhi.replace(/\s+/g, '') : v.gurmukhi,
-      (sh ? sh.translit : s.translit) ? v.translit : '', (sh ? sh.hindiTranslit : s.hindiTranslit) ? v.hindiTranslit ?? '' : '',
-      sh?.punjabi ? v.punjabi ?? '' : '', (sh ? sh.english : s.english) ? v.english : '', (sh ? sh.hindi : s.hindi) ? v.hindi ?? '' : ''].filter(Boolean).join('\n');
+      ...(on('meanings_punjabi') ? [pa, hi, en, ...words] : [...words, pa, en, hi])].filter(Boolean).join('\n');
     try {
       await Clipboard.setStringAsync(text);
       setCopied(true);
@@ -265,55 +312,36 @@ export function Reader({ id, load, header, baniId, aids, follow: followProp, sec
 
   const speedIdx = Math.max(0, SPEEDS.indexOf(speed as (typeof SPEEDS)[number]));
 
+  const followLabel = fa.running ? tr('pause', fa.lang) : fa.started ? tr('resume', fa.lang) : tr('follow', fa.lang);
+
   return (
     <View style={{ flex: 1, backgroundColor: t.reader }}>
-      <View style={{ borderBottomWidth: 1, borderBottomColor: t.line, backgroundColor: t.bg }}>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingHorizontal: 16, paddingVertical: 10 }}>
-          <Pill label="A−" accessibilityLabel={`Smaller text, now ${s.fontSize}`} disabled={s.fontSize <= MIN_FONT} onPress={() => setSetting('fontSize', clampFont(s.fontSize - FONT_STEP))} />
-          <Pill label="A+" accessibilityLabel={`Larger text, now ${s.fontSize}`} disabled={s.fontSize >= MAX_FONT} onPress={() => setSetting('fontSize', clampFont(s.fontSize + FONT_STEP))} />
-          {/* A tick as well as the fill, so on and off don't rely on colour alone. */}
-          {aids ? aids.options.map((o) => <Pill key={o.key} label={o.label} icon={o.on ? 'checkmark' : undefined} active={o.on} onPress={o.toggle} />) : (
-            <>
-              {/* Three scripts (feat_three_scripts): Gurmukhi can be hidden while Roman or Devanagari is on. */}
-              {three ? <Pill label="Gurmukhi" icon={gurmukhiOn ? 'checkmark' : undefined} active={gurmukhiOn} onPress={() => setSetting('gurmukhi', !gurmukhiOn)} disabled={gurmukhiOn && !canHideGurmukhi(hv, s.translit, s.hindiTranslit)} /> : null}
-              <Pill label="English" icon={s.english ? 'checkmark' : undefined} active={s.english} onPress={() => setSetting('english', !s.english)} />
-              <Pill label="Roman" icon={s.translit ? 'checkmark' : undefined} active={s.translit} onPress={() => setSetting('translit', !s.translit)} />
-              {/* Hindi meaning and Hindi (Devanagari) transliteration, only when BaniDB returned them for this text. */}
-              {has.hindi ? <Pill label="Hindi meaning" icon={s.hindi ? 'checkmark' : undefined} active={s.hindi} onPress={() => setSetting('hindi', !s.hindi)} /> : null}
-              {has.hindiTranslit ? <Pill label={three ? 'Devanagari' : 'Hindi script'} accessibilityLabel="Hindi transliteration (Devanagari)" icon={s.hindiTranslit ? 'checkmark' : undefined} active={s.hindiTranslit} onPress={() => setSetting('hindiTranslit', !s.hindiTranslit)} /> : null}
-            </>
-          )}
-          <Pill label={L.larivaar} icon={s.larivaar ? 'checkmark' : undefined} active={s.larivaar} onPress={() => setSetting('larivaar', !s.larivaar)} />
-          <Pill
-            label={`Speed: ${SPEED_LABELS[speedIdx]}`}
-            accessibilityLabel={`Auto-scroll speed ${SPEED_LABELS[speedIdx]}. Tap to change.`}
-            onPress={() => setSpeed(SPEEDS[(speedIdx + 1) % SPEEDS.length])}
-          />
-        </ScrollView>
-      </View>
-      {err ? <View style={{ padding: 20 }} accessibilityLiveRegion="polite"><Text style={[type.body, { color: t.ink, marginBottom: 12 }]}>{err}</Text><Button title={L.retry} onPress={() => setAttempt((n) => n + 1)} /></View> : null}
-      {!verses && !err ? <ActivityIndicator style={{ marginTop: 40 }} color={t.icon} accessibilityLabel="Loading" /> : null}
+      {err ? (
+        <StateNote kind="error" art={EmptyOffline} body={err} action={L.retry} onAction={() => setAttempt((n) => n + 1)} style={COLUMN} />
+      ) : null}
+      {err ? errorExtra : null}
+      {!verses && !err ? <StateNote kind="loading" body="Loading…" /> : null}
       <ScrollView
         ref={ref}
         scrollEventThrottle={100}
         onLayout={(e) => { view.current.h = e.nativeEvent.layout.height; }}
         onContentSizeChange={(_, h) => { view.current.content = h; apply(); }}
         onScroll={(e) => { y.current = e.nativeEvent.contentOffset.y; if (Date.now() > ownUntil.current) byHand(); }}
-        onScrollBeginDrag={() => { target.current = null; setAuto(false); byHand(); }}
+        onScrollBeginDrag={() => { target.current = null; setAuto(false); setOptions(false); byHand(); }}
         onScrollEndDrag={persist}
         onMomentumScrollEnd={persist}
-        contentContainerStyle={{ paddingHorizontal: 22, paddingTop: 20, paddingBottom: 40 }}
+        contentContainerStyle={[COLUMN, { paddingHorizontal: 24, paddingTop: 20, paddingBottom: 56 }]}
       >
         {verses && header ? header : null}
         {verses?.length && sections?.length ? (
-          <View style={{ marginBottom: 18 }}>
-            <Text style={[type.overline, { color: t.sub, marginBottom: 8 }]}>{L.sections.toUpperCase()}</Text>
-            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
+          <View style={{ marginBottom: 24 }}>
+            <Text style={[typo('label', L.sections), { color: t.sub, marginBottom: 8 }]}>{L.sections}</Text>
+            <ScrollRow compact contentContainerStyle={{ gap: 8 }}>
               {sections.filter((x) => x.index < verses.length).map((x, k) => (
-                <Pill key={x.index} label={x.label.length > 28 ? `${k + 1}. ${x.label.slice(0, 26)}…` : `${k + 1}. ${x.label}`} accessibilityLabel={x.label}
+                <Pill key={x.index} label={`${k + 1}. ${x.label}`} accessibilityLabel={x.label}
                   onPress={() => { userAt.current = 0; aimAt({ verse: x.index, ratio: 0 }); if (along && hl >= 0) setHl(x.index); }} />
               ))}
-            </ScrollView>
+            </ScrollRow>
           </View>
         ) : null}
         {verses?.length === 0 ? <Text style={[type.body, { color: t.sub }]}>{L.noText}</Text> : null}
@@ -325,45 +353,80 @@ export function Reader({ id, load, header, baniId, aids, follow: followProp, sec
             word={audio.word && audio.word[0] === i ? audio.word[1] : -1}
             followed={fa.line === i || audio.line === i}
             fontSize={s.fontSize}
-            english={aids ? aids.shown.english : s.english}
+            english={aids ? aids.shown.english : mp ? mp.en : s.english}
             translit={aids ? aids.shown.translit : s.translit}
-            punjabi={!!aids?.shown.punjabi}
-            hindi={aids ? !!aids.shown.hindi : s.hindi && has.hindi}
+            punjabi={aids ? !!aids.shown.punjabi : !!mp?.pa}
+            hindi={aids ? !!aids.shown.hindi : mp ? mp.hi : s.hindi && has.hindi}
             hindiTranslit={aids ? !!aids.shown.hindiTranslit : s.hindiTranslit && has.hindiTranslit}
             larivaar={s.larivaar}
             gurmukhi={gurmukhiOn}
+            meaningsFirst={on('meanings_punjabi')}
+            lang={lang}
             lit={!!along && i === hl}
             onLayoutAt={onVerseLayout}
             onCopy={onCopy}
             onTap={along ? onTap : undefined}
           />
         ))}
-        {verses?.length ? <Text style={[type.small, { color: t.sub, marginTop: 20 }]}>{L.credit}</Text> : null}
+        {verses?.length ? <Text style={[typo('small', L.credit), { color: t.sub, marginTop: 12 }]}>{L.credit}</Text> : null}
+        {verses ? footer : null}
       </ScrollView>
       {copied ? (
-        <View pointerEvents="none" accessibilityLiveRegion="polite" style={{ position: 'absolute', alignSelf: 'center', bottom: Math.max(insets.bottom, 10) + 70, paddingHorizontal: 16, paddingVertical: 10, borderRadius: 999, backgroundColor: t.navy }}>
+        <View pointerEvents="none" accessibilityLiveRegion="polite" style={{ position: 'absolute', alignSelf: 'center', bottom: Math.max(insets.bottom, 10) + 80, paddingHorizontal: 16, paddingVertical: 10, borderRadius: radius.control, backgroundColor: t.navy }}>
           <Text style={[type.label, { color: t.onNavy }]}>Verse copied</Text>
         </View>
       ) : null}
-      <FollowBar fa={fa} />
+      {followAsked || fa.mode === 'wordsync' ? <FollowBar fa={fa} /> : null}
       <ReaderAudioBar audio={audio} onPlay={() => { userAt.current = 0; setAuto(false); setFollowing(false); }} />
       {along && hl >= 0 ? (
         <View style={{ paddingHorizontal: 16, paddingTop: 10, borderTopWidth: 1, borderTopColor: t.line, backgroundColor: t.bg }}>
           <Text style={[type.small, { color: t.sub, marginBottom: 8 }]} accessibilityLiveRegion="polite">{along.note}</Text>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
+          <ScrollRow contentContainerStyle={{ gap: 8 }}>
             {along.paces.map((p) => <Pill key={p} label={`${along.paceLabel}: ${along.paceName(p)}`} active={p === along.pace} icon={p === along.pace ? 'checkmark' : undefined} onPress={() => along.setPace(p)} />)}
             <Pill label={along.next} icon="arrow-down" disabled={!verses || hl >= verses.length - 1} onPress={() => { userAt.current = 0; setHl((i) => Math.min(i + 1, (verses?.length ?? 1) - 1)); }} />
-          </ScrollView>
+          </ScrollRow>
         </View>
       ) : null}
-      <View style={{ flexDirection: 'row', gap: 10, paddingHorizontal: 16, paddingTop: 10, paddingBottom: Math.max(insets.bottom, 10), borderTopWidth: 1, borderTopColor: t.line, backgroundColor: t.bg }}>
-        <BarButton icon={auto ? 'pause' : 'play'} label={auto ? L.stopScroll : L.autoScroll} active={auto} onPress={() => { if (!auto) setFollowing(false); setAuto(!auto); }} />
-        {along ? (
-          <BarButton icon={following ? 'pause' : 'footsteps-outline'} label={following ? along.stop : along.start} active={hl >= 0}
-            onPress={() => (following ? setFollowing(false) : startFollow())}
-            onLongPress={() => { setFollowing(false); setHl(-1); }} />
-        ) : null}
-        <BarButton icon={saved ? 'bookmark' : 'bookmark-outline'} label={saved ? L.saved : L.save} active={saved} onPress={() => toggleFav(id)} />
+      {options ? (
+        <ScrollView style={{ flexGrow: 0, flexShrink: 0, maxHeight: '55%', borderTopWidth: 1, borderTopColor: t.line, backgroundColor: t.bg }} contentContainerStyle={[COLUMN, { padding: 16, gap: 12 }]}>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+            <Pill label="A−" accessibilityLabel={`Smaller text, now ${s.fontSize}`} disabled={s.fontSize <= MIN_FONT} onPress={() => setSetting('fontSize', clampFont(s.fontSize - FONT_STEP))} />
+            <Pill label="A+" accessibilityLabel={`Larger text, now ${s.fontSize}`} disabled={s.fontSize >= MAX_FONT} onPress={() => setSetting('fontSize', clampFont(s.fontSize + FONT_STEP))} />
+            {/* A tick as well as the fill, so on and off don't rely on colour alone. */}
+            {aids ? aids.options.map((o) => <Pill key={o.key} label={o.label} icon={o.on ? 'checkmark' : undefined} active={o.on} onPress={o.toggle} />) : (
+              <>
+                {/* Three scripts (feat_three_scripts): Gurmukhi can be hidden while Roman or Devanagari is on. */}
+                {three ? <Pill label="Gurmukhi" icon={gurmukhiOn ? 'checkmark' : undefined} active={gurmukhiOn} onPress={() => setSetting('gurmukhi', !gurmukhiOn)} disabled={gurmukhiOn && !canHideGurmukhi(hv, s.translit, s.hindiTranslit)} /> : null}
+                {mp ? MEANING_ORDER.map((k) => <Pill key={k} label={tr(ROW_LABEL[k].text, lang)} accessibilityLabel={ROW_LABEL[k].a11y} icon={mp[k] ? 'checkmark' : undefined} active={mp[k]} onPress={() => setMeaningPrefs(toggleMeaningRow(mp, k))} />)
+                  : <Pill label="English" icon={s.english ? 'checkmark' : undefined} active={s.english} onPress={() => setSetting('english', !s.english)} />}
+                <Pill label="Roman" icon={s.translit ? 'checkmark' : undefined} active={s.translit} onPress={() => setSetting('translit', !s.translit)} />
+                {/* Hindi meaning and Hindi (Devanagari) transliteration, only when BaniDB returned them for this text. */}
+                {has.hindi && !mp ? <Pill label="Hindi meaning" icon={s.hindi ? 'checkmark' : undefined} active={s.hindi} onPress={() => setSetting('hindi', !s.hindi)} /> : null}
+                {has.hindiTranslit ? <Pill label={three ? 'Devanagari' : 'Hindi script'} accessibilityLabel="Hindi transliteration (Devanagari)" icon={s.hindiTranslit ? 'checkmark' : undefined} active={s.hindiTranslit} onPress={() => setSetting('hindiTranslit', !s.hindiTranslit)} /> : null}
+              </>
+            )}
+            <Pill label={L.larivaar} icon={s.larivaar ? 'checkmark' : undefined} active={s.larivaar} onPress={() => setSetting('larivaar', !s.larivaar)} />
+            <Pill
+              label={`Speed: ${SPEED_LABELS[speedIdx]}`}
+              accessibilityLabel={`Auto-scroll speed ${SPEED_LABELS[speedIdx]}. Tap to change.`}
+              onPress={() => setSpeed(SPEEDS[(speedIdx + 1) % SPEEDS.length])}
+            />
+          </View>
+          {panel}
+        </ScrollView>
+      ) : null}
+      <View style={{ borderTopWidth: 1, borderTopColor: t.line, backgroundColor: t.bg, paddingBottom: Math.max(insets.bottom, 6) }}>
+        <View style={[COLUMN, { flexDirection: 'row', gap: 4, paddingHorizontal: 8, paddingTop: 6 }]}>
+          <BarButton icon={auto ? 'pause' : 'play'} label={auto ? (text?.stopScroll ?? tr('barStop', fa.lang)) : (text?.autoScroll ?? tr('barAuto', fa.lang))} active={auto} onPress={() => { if (!auto) setFollowing(false); setAuto(!auto); }} />
+          {fa.enabled && fa.mode !== 'wordsync' ? <BarButton icon={fa.running ? 'pause' : 'footsteps-outline'} label={followLabel} active={fa.running} onPress={() => { setFollowAsked(true); fa.toggle(); }} /> : null}
+          {along ? (
+            <BarButton icon={following ? 'pause' : 'footsteps-outline'} label={following ? along.stop : along.start} active={hl >= 0}
+              onPress={() => (following ? setFollowing(false) : startFollow())}
+              onLongPress={() => { setFollowing(false); setHl(-1); }} />
+          ) : null}
+          <BarButton icon="text" label={text?.options ?? tr('barText', fa.lang)} name={text?.optionsLabel ?? tr('barOptions', lang)} active={options} expanded={options} onPress={() => setOptions(!options)} />
+          <BarButton icon={saved ? 'bookmark' : 'bookmark-outline'} label={saved ? (text?.saved ?? tr('barSaved', fa.lang)) : (text?.save ?? tr('barSave', fa.lang))} active={saved} onPress={() => toggleFav(id)} />
+        </View>
       </View>
     </View>
   );
@@ -373,8 +436,8 @@ export function Reader({ id, load, header, baniId, aids, follow: followProp, sec
 // `word` indexes the verse's words as split by verseWords; the lit word gets the marigold fill, in larivaar too.
 // `followed`: the line Follow along (Paath audio) has reached, marked with a marigold bar and a light fill.
 // `lit` is the Granths Follow along highlight (a whole line, at reading pace); `onTap` moves it to this line.
-const VerseRow = memo(function VerseRow({ v, i, word, followed, fontSize, english, translit, punjabi, hindi, hindiTranslit, larivaar, lit: lineLit, onLayoutAt, onCopy, onTap, gurmukhi = true }: {
-  v: Verse; i: number; word: number; followed?: boolean; fontSize: number; english: boolean; translit: boolean; punjabi?: boolean; hindi?: boolean; hindiTranslit?: boolean; larivaar: boolean; lit?: boolean; gurmukhi?: boolean;
+const VerseRow = memo(function VerseRow({ v, i, word, followed, fontSize, english, translit, punjabi, hindi, hindiTranslit, larivaar, lit: lineLit, onLayoutAt, onCopy, onTap, gurmukhi = true, meaningsFirst, lang }: {
+  v: Verse; i: number; word: number; followed?: boolean; fontSize: number; english: boolean; translit: boolean; punjabi?: boolean; hindi?: boolean; hindiTranslit?: boolean; larivaar: boolean; lit?: boolean; gurmukhi?: boolean; meaningsFirst?: boolean; lang: Lang;
   onLayoutAt: (i: number, e: LayoutChangeEvent) => void; onCopy: (v: Verse) => void; onTap?: (i: number) => void;
 }) {
   const t = useTheme();
@@ -383,11 +446,28 @@ const VerseRow = memo(function VerseRow({ v, i, word, followed, fontSize, englis
   const shown = v.gurmukhi.split(/\s+/).filter(Boolean);
   // Only when the displayed words line up one to one with the matched words; otherwise nothing is lit.
   const lit = word >= 0 && word < shown.length && shown.length === verseWords(v.gurmukhi).length ? word : -1;
+  const soft = followed || lineLit ? t.ink : t.sub;
+  // Latin lines at least 1.6, Gurmukhi and Devanagari at least 1.9.
+  const script = (on: boolean | undefined, words: string | undefined, line: number) => (on && words
+    ? <Text style={{ color: soft, fontFamily: fonts.medium, fontSize: sub, lineHeight: line, marginTop: 8 }}>{words}</Text> : null);
+  const roman = script(translit, v.translit, Math.ceil(sub * 1.6));
+  const devanagari = script(hindiTranslit, v.hindiTranslit, GURMUKHI_LINE(sub));
+  // Each meaning under a quiet label naming its language. The first one chosen reads at full strength, the others softer.
+  const meanings = [
+    { key: 'meaningPa' as const, on: !!punjabi, words: v.punjabi && joinClosingMarks(v.punjabi), font: fonts.gurmukhi, line: GURMUKHI_LINE(sub) },
+    { key: 'meaningEn' as const, on: english, words: v.english, font: fonts.body, line: Math.ceil(sub * 1.65) },
+    { key: 'meaningHi' as const, on: !!hindi, words: v.hindi, font: fonts.body, line: GURMUKHI_LINE(sub) },
+  ];
+  if (meaningsFirst) meanings.splice(1, 0, ...meanings.splice(2, 1)); // Punjabi, Hindi, English
+  const meant = meanings.filter((m) => m.on && m.words).map((m, k) => (
+    <View key={m.key} style={{ marginTop: 14 }}>
+      <Text style={[typo('small', tr(m.key, lang)), { color: t.sub }]}>{tr(m.key, lang)}</Text>
+      <Text style={{ color: k === 0 || soft === t.ink ? t.ink : t.sub, fontFamily: m.font, fontSize: sub, lineHeight: m.line }}>{m.words}</Text>
+    </View>
+  ));
   return (
     <Pressable
-      style={followed
-        ? { marginBottom: 24, marginHorizontal: -12, paddingHorizontal: 8, paddingVertical: 6, borderLeftWidth: 4, borderLeftColor: t.accent, borderRadius: 8, backgroundColor: t.card }
-        : lineLit ? { marginBottom: 24, marginHorizontal: -10, paddingHorizontal: 10, paddingVertical: 4, borderRadius: 12, backgroundColor: t.sand, borderLeftWidth: 4, borderLeftColor: t.accent } : { marginBottom: 24 }}
+      style={[{ marginBottom: 28 }, (followed || lineLit) && { marginHorizontal: -12, paddingHorizontal: 11, paddingVertical: 5, borderWidth: 1, borderColor: t.gold, borderRadius: radius.chip, backgroundColor: t.sand }]}
       onPress={onTap ? () => onTap(i) : undefined}
       accessibilityState={followed || lineLit ? { selected: true } : undefined}
       onLongPress={() => onCopy(v)}
@@ -395,26 +475,22 @@ const VerseRow = memo(function VerseRow({ v, i, word, followed, fontSize, englis
       accessibilityHint="Long press to copy this verse"
       onLayout={(e) => onLayoutAt(i, e)}
     >
-      {gurmukhi ? <Text {...(gurmukhiLang(a11y) as object)} style={{ color: t.ink, fontFamily: fonts.gurmukhiBold, fontSize, lineHeight: Math.round(fontSize * 1.75) }}>
+      {gurmukhi ? <Text {...(gurmukhiLang(a11y) as object)} style={{ color: t.ink, fontFamily: fonts.gurmukhiBold, fontSize, lineHeight: GURMUKHI_LINE(fontSize) }}>
         {lit < 0
-          ? (larivaar ? v.gurmukhi.replace(/\s+/g, '') : v.gurmukhi)
+          ? (larivaar ? v.gurmukhi.replace(/\s+/g, '') : joinClosingMarks(v.gurmukhi))
           : shown.map((w, k) => (
             <React.Fragment key={k}>
-              {k > 0 && !larivaar ? ' ' : null}
+              {k > 0 && !larivaar ? spaceBefore(shown, k) : null}
               <Text style={k === lit ? { backgroundColor: t.accent, color: t.onAccent } : undefined}>{w}</Text>
             </React.Fragment>
           ))}
       </Text> : null}
-      {translit && v.translit ? <Text style={{ color: t.sub, fontFamily: fonts.medium, fontSize: sub, lineHeight: Math.round(sub * 1.5), marginTop: 6 }}>{v.translit}</Text> : null}
-      {hindiTranslit && v.hindiTranslit ? <Text style={{ color: t.sub, fontFamily: fonts.medium, fontSize: sub, lineHeight: Math.round(sub * 1.6), marginTop: 6 }}>{v.hindiTranslit}</Text> : null}
-      {punjabi && v.punjabi ? <Text style={{ color: t.sub, fontFamily: fonts.gurmukhi, fontSize: sub, lineHeight: Math.round(sub * 1.7), marginTop: 6 }}>{v.punjabi}</Text> : null}
-      {english && v.english ? <Text style={{ color: t.sub, fontFamily: fonts.body, fontSize: sub, lineHeight: Math.round(sub * 1.55), marginTop: 6 }}>{v.english}</Text> : null}
-      {hindi && v.hindi ? <Text style={{ color: t.sub, fontFamily: fonts.body, fontSize: sub, lineHeight: Math.round(sub * 1.6), marginTop: 6 }}>{v.hindi}</Text> : null}
+      {meaningsFirst ? <>{meant}{roman}{devanagari}</> : <>{roman}{devanagari}{meant}</>}
     </Pressable>
   );
 });
 
-function BarButton({ icon, label, active, onPress, onLongPress }: { icon: keyof typeof Ionicons.glyphMap; label: string; active: boolean; onPress: () => void; onLongPress?: () => void }) {
+function BarButton({ icon, label, name, active, expanded, onPress, onLongPress }: { icon: IconName; label: string; name?: string; active: boolean; expanded?: boolean; onPress: () => void; onLongPress?: () => void }) {
   const t = useTheme();
   const a11y = useA11yPass();
   return (
@@ -422,12 +498,12 @@ function BarButton({ icon, label, active, onPress, onLongPress }: { icon: keyof 
       onPress={onPress}
       onLongPress={onLongPress}
       accessibilityRole="button"
-      accessibilityLabel={a11y ? label : undefined}
-      accessibilityState={{ selected: active }}
-      style={({ pressed }) => ({ flex: 1, minHeight: 48, borderRadius: 999, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, backgroundColor: active ? t.accent : t.card, borderWidth: 1, borderColor: active ? t.accent : t.line, opacity: pressed ? 0.85 : 1 })}
+      accessibilityLabel={name ?? (a11y ? label : undefined)}
+      accessibilityState={{ selected: active, expanded }} aria-expanded={expanded} {...(expanded === undefined ? pressedState(active) : {})}
+      style={({ pressed }) => ({ flex: 1, minHeight: 52, borderRadius: radius.chip, alignItems: 'center', justifyContent: 'center', gap: 2, paddingHorizontal: 4, backgroundColor: active ? t.sand : 'transparent', opacity: pressed ? 0.6 : 1 })}
     >
-      <Ionicons name={icon} size={18} color={active ? t.onAccent : t.icon} {...decorative(a11y)} />
-      <Text style={[type.label, { color: active ? t.onAccent : t.ink }]}>{label}</Text>
+      <View {...decorative(a11y)}><Icon name={icon} size={20} color={active ? t.ink : t.icon} /></View>
+      <Text style={[typo('small', label), { color: t.ink }]} numberOfLines={1}>{label}</Text>
     </Pressable>
   );
 }

@@ -2,6 +2,7 @@
 // package), turned into a pitch on the phone by src/harmonium/coach.ts. Nothing is recorded or saved: each buffer
 // is checked and dropped. The web version is src/harmonium/mic.web.ts.
 import { useEffect, useRef } from 'react';
+import { explainFirst } from '@/onboarding/explain';
 import { getRecordingPermissionsAsync, requestRecordingPermissionsAsync, setAudioModeAsync, useAudioStream } from 'expo-audio';
 import { Collector, detectPitch, toMono, type Pitch } from './coach';
 
@@ -11,6 +12,7 @@ export type MicAnswer = 'granted' | 'denied' | 'unavailable';
 export async function askMic(): Promise<MicAnswer> {
   try {
     if ((await getRecordingPermissionsAsync()).granted) return 'granted';
+    if (!(await explainFirst('microphone'))) return 'denied'; // the short explainer first (feat_onboarding)
     return (await requestRecordingPermissionsAsync()).granted ? 'granted' : 'denied';
   } catch {
     return 'unavailable';

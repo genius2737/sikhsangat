@@ -19,6 +19,7 @@ import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { openMenuOnUse } from './adminmenu.helper.mjs';
 
 if (process.env.ADMIN_PLAY_SKIP_BROWSER === '1') { console.log('Admin play browser test skipped (ADMIN_PLAY_SKIP_BROWSER=1)'); process.exit(0); }
 
@@ -50,7 +51,7 @@ function loadPlaywright() {
 }
 
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
-const PLAY = '▶ Play'; // the row button's label
+const PLAY = 'Play'; // the row button's label (its icon is drawn, not text)
 let fail = false, count = 0;
 const ok = (c, msg) => { count++; if (!c) { console.error('FAIL:', msg); fail = true; } else console.log('ok  :', msg); };
 
@@ -90,7 +91,7 @@ async function signIn(browser) {
     if (u.startsWith('https://official.test/')) return r.fulfill({ status: 200, contentType: 'text/html', body: '<!doctype html><title>Official page</title>' });
     return r.abort('internetdisconnected');
   });
-  const page = await context.newPage();
+  const page = openMenuOnUse(await context.newPage());
   const errors = [];
   page.on('pageerror', (e) => errors.push(`page error: ${e.message} ${String(e.stack || '').split('\n').slice(1, 3).join(' ')}`));
   page.on('console', (m) => { if (m.type() === 'error' && !/^Failed to load resource/.test(m.text())) errors.push(`console error: ${m.text()}`); });
@@ -109,7 +110,7 @@ const visible = (page, sel) => page.isVisible(sel);
 async function openList(page, k, filter) {
   // Wait for the new list's table, not the one still on screen from the last list.
   await page.evaluate(() => { const t = document.querySelector('#tbl'); if (t) t.dataset.old = '1'; });
-  await page.click(`#navList [data-k="${k}"]`);
+  await page.click(`nav [data-k="${k}"]`);
   await page.waitForSelector('#tbl:not([data-old]) table', { timeout: 10000 });
   if (filter) { await page.fill('#q', filter); await wait(150); }
 }

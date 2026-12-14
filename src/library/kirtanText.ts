@@ -27,7 +27,8 @@ export const MEANING_TEXT: Record<Meaning, { label: string; a11y: string }> = {
   en: { label: 'English', a11y: 'English meaning' },
 };
 
-export type LineAids = { roman?: string; devanagari?: string; pa?: string; hi?: string; en?: string };
+// paFallback: pa is not translation.pu.ss (feat_meanings_punjabi shows only that one).
+export type LineAids = { roman?: string; devanagari?: string; pa?: string; paFallback?: boolean; hi?: string; en?: string };
 // Who wrote each meaning, by BaniDB's key, for the credit line. Only names that are certain are given.
 export const TRANSLATORS: Record<string, string> = {
   'en.bdb': 'BaniDB', 'en.ssk': 'Dr. Sant Singh Khalsa', 'en.ms': 'Bhai Manmohan Singh',
@@ -57,7 +58,7 @@ export function aidsOfVerse(v: any, used: Set<string> = new Set()): LineAids {
   // a single Gurmukhi sign in it (the first line of Japji Sahib starts with ੴ) is still BaniDB's Devanagari line.
   if (dev && isDevanagari(dev[0])) a.devanagari = dev[0];
   const pa = first(tr.pu, ['ss', 'ft', 'bdb'], uni);
-  if (pa) { a.pa = pa[0]; used.add(`pa.${pa[1]}`); }
+  if (pa) { a.pa = pa[0]; used.add(`pa.${pa[1]}`); if (pa[1] !== 'ss') a.paFallback = true; }
   const hi = first(tr.hi, ['ss', 'sts']);
   if (hi) { a.hi = hi[0]; used.add(`hi.${hi[1]}`); }
   const en = first(tr.en, ['bdb', 'ssk', 'ms']);

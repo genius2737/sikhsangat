@@ -8,6 +8,8 @@
 //            translation: { en: { bdb, ssk, ms }, pu: { ss: { unicode }, ft: { unicode }, bdb: { unicode }, ms: { unicode } } },
 //            pageNo, lineNo, raag, writer }
 
+import { LETTER_ROWS, asciiDigits, toGurmukhi } from '../../backend/keyboard.js';
+
 export type PothiLine = {
   id: string; shabadId: number; gurmukhi: string; larivaar: string; roman: string;
   english: string; englishBy: string; punjabi: string; punjabiBy: string;
@@ -139,11 +141,21 @@ export function searchSaved(shabads: PothiShabad[], letters: string, anywhere = 
 }
 export const MIN_LETTERS = 2;
 
-// The on-screen keyboard: the 35 letters in their usual rows (vowel words start with ੳ, ਅ or ੲ).
-export const KEYBOARD_ROWS: string[][] = [
-  ['ੳ', 'ਅ', 'ੲ', 'ਸ', 'ਹ'], ['ਕ', 'ਖ', 'ਗ', 'ਘ', 'ਙ'], ['ਚ', 'ਛ', 'ਜ', 'ਝ', 'ਞ'], ['ਟ', 'ਠ', 'ਡ', 'ਢ', 'ਣ'],
-  ['ਤ', 'ਥ', 'ਦ', 'ਧ', 'ਨ'], ['ਪ', 'ਫ', 'ਬ', 'ਭ', 'ਮ'], ['ਯ', 'ਰ', 'ਲ', 'ਵ', 'ੜ'],
-];
+// The on-screen keyboard: the 35 letters in their usual rows (vowel words start with ੳ, ਅ or ੲ). The Devanagari and
+// English rows of the three-keypad switcher (feat_keypads) are beside them in backend/keyboard.js.
+export const KEYBOARD_ROWS: string[][] = LETTER_ROWS.pa;
+
+// What the letters box holds, whichever keypad or phone keyboard typed it. Gurmukhi and Devanagari letters search the
+// Gurmukhi first letters; English letters go to BaniDB's English-letter search, one letter a word ("s n k").
+export function letterQuery(raw: string): { roman: boolean; q: string; count: number } {
+  const g = cleanLetters(toGurmukhi(raw)).slice(0, 20);
+  if (g) return { roman: false, q: g, count: g.length };
+  const r = [...String(raw || '').toLowerCase().replace(/[^a-z]/g, '').slice(0, 20)];
+  return { roman: r.length > 0, q: r.map((c) => (c === 'w' ? 'v' : c)).join(' '), count: r.length };
+}
+const isLatin = (s: string) => /[a-z]/i.test(s);
+export const addLetter = (raw: string, key: string) => (raw && isLatin(raw) !== isLatin(key) ? key : raw + key).slice(0, 40);
+export const dropLetter = (raw: string) => raw.replace(/[\s\S][਼़]?$/u, '');
 
 // "Any words": Gurmukhi words (BaniDB searchtype 2), roman words (4) or English meaning (3).
 export type WordsMode = 'gurmukhi' | 'roman' | 'english';
@@ -167,7 +179,7 @@ export function wordsQuery(q: string, english: boolean): { kind: WordsMode; q: s
 
 // Ang number from what was typed, or null (1 to 1430).
 export function angOf(text: string): number | null {
-  const s = String(text || '').trim().replace(/[੦-੯]/g, (d) => String(d.charCodeAt(0) - 0x0a66));
+  const s = asciiDigits(text || '').trim();
   if (!/^\d{1,4}$/.test(s)) return null;
   const n = Number(s);
   return n >= 1 && n <= 1430 ? n : null;

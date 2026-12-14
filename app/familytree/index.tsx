@@ -1,8 +1,11 @@
 import React, { useState } from 'react';
 import { View } from 'react-native';
 import { router, Stack } from 'expo-router';
-import { Card, IconChip, Screen, SectionTitle } from '@/ui';
-import { BigButton, Choice, DisplayPrefs, FamilyGate, Field, GurmukhiName, Notice, T } from '@/familytree/components';
+import { Card, Screen, SectionTitle } from '@/ui';
+import { Icon } from '@/art/Icon';
+import { OnboardSangat } from '@/art';
+import { StateNote } from '@/page/parts';
+import { BigButton, Block, Choice, DisplayPrefs, FamilyGate, Field, GurmukhiName, Notice, T } from '@/familytree/components';
 import { useFamily, useLook } from '@/familytree/hooks';
 import { createTree, displayName, Gender, nameMissing, Tree } from '@/familytree/logic';
 import { deletePhoto, openBackup } from '@/familytree/files';
@@ -17,7 +20,7 @@ function Trees() {
   const look = useLook();
   const [creating, setCreating] = useState(false);
   const [msg, setMsg] = useState<{ text: string; bad?: boolean }>({ text: '' });
-  if (!ready) return <Screen><Stack.Screen options={{ title: S.title }} /></Screen>;
+  if (!ready) return <Screen wide><Stack.Screen options={{ title: S.title }} /></Screen>;
 
   const doImport = async () => {
     setMsg({ text: '' });
@@ -34,10 +37,10 @@ function Trees() {
   };
 
   return (
-    <Screen>
+    <Screen wide>
       <Stack.Screen options={{ title: S.title }} />
       <Card tone="mint" style={{ flexDirection: 'row', gap: 12 }}>
-        <IconChip icon="lock-closed" tone="sand" />
+        <Icon name="lock-closed" size={22} color={look.t.icon} />
         <View style={{ flex: 1 }}>
           <T bold size={17}>{S.privacyTitle}</T>
           <T>{S.privacy}</T>
@@ -47,7 +50,7 @@ function Trees() {
       <Notice text={msg.text} bad={msg.bad} />
 
       <SectionTitle title={S.myTrees} />
-      {state.trees.length === 0 && !creating ? <T muted style={{ marginBottom: 12 }}>{S.noTrees}</T> : null}
+      {state.trees.length === 0 && !creating ? <StateNote art={OnboardSangat} body={S.noTrees} /> : null}
       {state.trees.map((t) => <TreeRow key={t.id} tree={t} onDelete={() => { Object.values(t.people).forEach((p) => p.photo && deletePhoto(p.photo)); deleteTree(t.id); }} onRename={(name) => saveTree({ ...t, name, updated: Date.now() })} />)}
 
       {creating ? (
@@ -71,7 +74,7 @@ function TreeRow({ tree, onDelete, onRename }: { tree: Tree; onDelete: () => voi
   const n = Object.keys(tree.people).length;
   const root = displayName(tree.people[tree.rootId]);
   return (
-    <Card>
+    <Block>
       <BigButton wide label={`${tree.name} · ${S.people(n)}`} icon="git-network" onPress={() => router.push({ pathname: '/familytree/tree', params: { id: tree.id } })} />
       {root ? <T muted size={13} style={{ marginTop: 6 }}>{root}</T> : null}
       {mode === 'delete' ? (
@@ -96,7 +99,7 @@ function TreeRow({ tree, onDelete, onRename }: { tree: Tree; onDelete: () => voi
           <BigButton label={S.deleteTree} icon="trash-outline" onPress={() => setMode('delete')} />
         </View>
       )}
-    </Card>
+    </Block>
   );
 }
 
@@ -111,7 +114,7 @@ function NewTree({ onCreate, onCancel }: { onCreate: (t: Tree) => void; onCancel
     onCreate(createTree(treeName, { name, gurmukhi, gender }));
   };
   return (
-    <Card>
+    <Block>
       <T bold size={18}>{S.newTree}</T>
       <View style={{ height: 10 }} />
       <Field label={S.treeName} value={treeName} onChange={setTreeName} placeholder={S.treeNameHint} />
@@ -124,6 +127,6 @@ function NewTree({ onCreate, onCancel }: { onCreate: (t: Tree) => void; onCancel
         <BigButton label={S.create} icon="checkmark" tone="primary" onPress={submit} />
         <BigButton label={S.cancel} onPress={onCancel} />
       </View>
-    </Card>
+    </Block>
   );
 }

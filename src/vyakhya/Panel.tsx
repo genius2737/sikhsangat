@@ -6,10 +6,11 @@
 //   - Read the written vyakhya: a small link to the source's own page for this Ang. Its text is never shown here.
 // Every item names its speaker and source. Nothing plays until a button is pressed.
 import React, { useMemo, useState } from 'react';
-import { Pressable, ScrollView, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
-import { MIN_TOUCH, Pill, Row, type, useTheme } from '@/ui';
+import { MIN_TOUCH, Row, type, useTheme, radius, raised, Pill } from '@/ui';
+import { Tabs } from '@/listen/page';
 import { useContent } from '@/content';
 import { useListen } from '@/listen/PlayerProvider';
 import { SLEEP_MINUTES } from '@/listen/logic';
@@ -22,6 +23,8 @@ import {
 } from './logic';
 import { useVyakhyaSaved } from './store';
 import { openLink } from '@/links/open';
+import { pressedState } from '@/a11y';
+import { ScrollRow } from '@/ScrollRow';
 
 // The items the app may show (server rows, or the bundled seed when offline).
 export function useVyakhyaItems() {
@@ -30,7 +33,6 @@ export function useVyakhyaItems() {
 }
 
 export function VyakhyaPanel({ topic, ang, baniId, inReader, language }: { topic: Topic; ang?: number; baniId?: number; inReader?: boolean; language?: string }) {
-  const t = useTheme();
   const { on } = useContent();
   const { saved, setMode } = useVyakhyaSaved();
   if (!on('vyakhya')) return null;
@@ -38,24 +40,7 @@ export function VyakhyaPanel({ topic, ang, baniId, inReader, language }: { topic
   return (
     <View style={{ marginBottom: inReader ? 22 : 0 }}>
       {inReader ? (
-        <View accessibilityRole="radiogroup" accessibilityLabel="How to listen" style={{ flexDirection: 'row', gap: 8, marginBottom: withVyakhya ? 10 : 0 }}>
-          {([['path', TEXT.modePath, 'book-outline'], ['vyakhya', TEXT.modeVyakhya, 'headset-outline']] as const).map(([m, label, icon]) => {
-            const sel = saved.mode === m;
-            return (
-              <Pressable
-                key={m}
-                onPress={() => setMode(m)}
-                accessibilityRole="radio"
-                accessibilityState={{ selected: sel, checked: sel }}
-                accessibilityLabel={m === 'vyakhya' ? `${label}. ${TEXT.modeHint}` : label}
-                style={({ pressed }) => ({ flex: 1, minHeight: 52, borderRadius: 16, paddingHorizontal: 12, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, borderWidth: 1, borderColor: sel ? t.primary : t.line, backgroundColor: sel ? t.primary : t.card, opacity: pressed ? 0.85 : 1 })}
-              >
-                <Ionicons name={sel ? 'checkmark-circle' : icon} size={18} color={sel ? t.onPrimary : t.icon} />
-                <Text style={[type.label, { color: sel ? t.onPrimary : t.ink }]}>{label}</Text>
-              </Pressable>
-            );
-          })}
-        </View>
+        <Tabs fill items={[{ key: 'path', label: TEXT.modePath, icon: 'book-outline', a11y: TEXT.modePath }, { key: 'vyakhya', label: TEXT.modeVyakhya, icon: 'headset-outline', a11y: `${TEXT.modeVyakhya}. ${TEXT.modeHint}` }]} value={saved.mode} onChange={setMode} style={{ marginBottom: withVyakhya ? 12 : 0 }} />
       ) : null}
       {withVyakhya ? <Body topic={topic} ang={ang} baniId={baniId} inReader={inReader} language={language} /> : null}
     </View>
@@ -95,7 +80,7 @@ function Body({ topic, ang, baniId, inReader, language }: { topic: Topic; ang?: 
 
   if (!list.length) {
     return (
-      <View style={{ borderRadius: 16, borderWidth: 1, borderColor: t.line, backgroundColor: t.card, padding: 16, gap: 10 }} accessibilityLiveRegion="polite">
+      <View style={[raised(t), { padding: 16, gap: 10 }]} accessibilityLiveRegion="polite">
         <Text style={[type.body, { color: t.ink }]}>{TEXT.noneHere}</Text>
         {inReader ? <SmallLink label="See all vyakhya" onPress={() => router.push('/vyakhya')} /> : null}
       </View>
@@ -103,14 +88,14 @@ function Body({ topic, ang, baniId, inReader, language }: { topic: Topic; ang?: 
   }
 
   return (
-    <View style={{ borderRadius: 20, backgroundColor: t.navy, padding: 16, gap: 12 }}>
+    <View style={{ borderRadius: radius.card, backgroundColor: t.navy, padding: 16, gap: 12 }}>
       {s ? (
         <>
           <Pressable
             onPress={() => (playingHere ? listen.toggle() : play(start, inReader === true && !!baniId))}
             accessibilityRole="button"
             accessibilityLabel={playingHere ? (listen.phase === 'playing' ? 'Pause vyakhya' : 'Play vyakhya') : `${pathTrack && inReader ? TEXT.listenPathFirst : TEXT.listen}, ${s.speaker}${at ? `, ${TEXT.resumeAt} ${clock(at)}` : ''}`}
-            style={({ pressed }) => ({ minHeight: 64, borderRadius: 18, backgroundColor: t.accent, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, opacity: pressed ? 0.85 : 1 })}
+            style={({ pressed }) => ({ minHeight: 64, borderRadius: radius.card, backgroundColor: t.accent, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, opacity: pressed ? 0.85 : 1 })}
           >
             <Ionicons name={playingHere && listen.phase === 'playing' ? 'pause-circle' : 'play-circle'} size={36} color={t.onAccent} />
             <View style={{ flex: 1 }}>
@@ -125,23 +110,12 @@ function Body({ topic, ang, baniId, inReader, language }: { topic: Topic; ang?: 
           {series.length > 1 ? (
             <View>
               <Text style={[type.overline, { color: t.onNavySub, marginBottom: 6 }]}>{TEXT.speaker.toUpperCase()}</Text>
-              <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
+              <ScrollRow compact navy contentContainerStyle={{ gap: 8 }}>
                 {series.map((x) => {
                   const sel = x.key === s.key;
-                  return (
-                    <Pressable
-                      key={x.key}
-                      onPress={() => setSpeaker(topic.key, x.speaker)}
-                      accessibilityRole="button"
-                      accessibilityState={{ selected: sel }}
-                      accessibilityLabel={`Speaker: ${x.speaker}, from ${x.source}`}
-                      style={({ pressed }) => ({ minHeight: MIN_TOUCH, paddingHorizontal: 14, borderRadius: 999, justifyContent: 'center', borderWidth: 1, borderColor: sel ? t.accent : t.onNavySub, backgroundColor: sel ? t.accent : 'transparent', opacity: pressed ? 0.85 : 1 })}
-                    >
-                      <Text style={[type.label, { color: sel ? t.onAccent : t.onNavy }]} numberOfLines={1}>{x.speaker}</Text>
-                    </Pressable>
-                  );
+                  return <Pill key={x.key} label={x.speaker} active={sel} onPress={() => setSpeaker(topic.key, x.speaker)} accessibilityLabel={`Speaker: ${x.speaker}, from ${x.source}`} />;
                 })}
-              </ScrollView>
+              </ScrollRow>
             </View>
           ) : null}
 
@@ -214,9 +188,9 @@ function NavyPill({ label, active, onPress, a11y }: { label: string; active: boo
     <Pressable
       onPress={onPress}
       accessibilityRole="button"
-      accessibilityState={{ selected: active }}
+      accessibilityState={{ selected: active }} {...pressedState(active)}
       accessibilityLabel={a11y}
-      style={({ pressed }) => ({ minHeight: MIN_TOUCH, paddingHorizontal: 14, borderRadius: 999, justifyContent: 'center', borderWidth: 1, borderColor: active ? t.accent : t.onNavySub, backgroundColor: active ? t.accent : 'transparent', opacity: pressed ? 0.85 : 1 })}
+      style={({ pressed }) => ({ minHeight: MIN_TOUCH, paddingHorizontal: 14, borderRadius: radius.chip, justifyContent: 'center', borderWidth: 1, borderColor: active ? t.accent : t.onNavySub, backgroundColor: active ? t.accent : 'transparent', opacity: pressed ? 0.85 : 1 })}
     >
       <Text style={[type.label, { color: active ? t.onAccent : t.onNavy }]}>{label}</Text>
     </Pressable>

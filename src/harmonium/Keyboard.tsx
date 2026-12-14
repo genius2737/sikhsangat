@@ -4,13 +4,15 @@
 // VoiceOver and TalkBack users play.
 import React, { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { GestureResponderEvent, LayoutChangeEvent, Platform, Pressable, ScrollView, Text, View, ViewStyle } from 'react-native';
-import { fonts, MIN_TOUCH, radius, type, useTheme } from '@/ui';
+import { fonts, light, MIN_TOUCH, radius, type, useTheme } from '@/ui';
 import { useScreenReader } from '@/learn/hooks';
 import { isBlack, KEY_COUNT, keyAt, keyboardLayout, keyLabel, keyName, keyX, Labels, MIDDLE_SA, type KeyRect } from './logic';
 
+// Ivory and navy keys with a soft gold light, the same in both themes: an instrument does not change colour at night.
 export const KEY_COLORS = {
-  white: '#FBF7EE', whiteDown: '#E6D9BF', black: '#1E2B33', blackDown: '#3E5868',
-  inkOnWhite: '#12303F', inkOnBlack: '#F5EFE4', lit: '#F2B134', litInk: '#12303F', sa: '#C26A0A',
+  white: light.card, whiteDown: light.track, black: light.navy, blackDown: light.sub,
+  inkOnWhite: light.ink, inkOnBlack: light.onNavy, lit: light.accent, litInk: light.onAccent, sa: light.icon,
+  edge: light.gold,
 };
 
 type Props = {
@@ -141,7 +143,7 @@ export function Keyboard({ whiteW, keyH, labels, shift, lit = [], focus = null, 
               accessibilityRole="button"
               accessibilityState={{ selected: here }}
               accessibilityLabel={`Show the ${label.toLowerCase()} octave`}
-              style={({ pressed }) => ({ flex: 1, minHeight: MIN_TOUCH, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center', borderWidth: highContrast ? 2 : 1, borderColor: here ? t.ink : t.line, backgroundColor: here ? t.sand : t.card, opacity: pressed ? 0.8 : 1 })}
+              style={({ pressed }) => ({ flex: 1, minHeight: MIN_TOUCH, borderRadius: radius.chip, alignItems: 'center', justifyContent: 'center', borderWidth: highContrast ? 2 : 1, borderColor: here ? t.ink : t.line, backgroundColor: here ? t.sand : t.card, opacity: pressed ? 0.8 : 1 })}
             >
               <Text style={[type.label, { color: t.ink, fontSize: 14 * Math.min(textScale, 1.3) }]}>{label}</Text>
             </Pressable>
@@ -163,7 +165,7 @@ const Key = memo(function Key({ r, labels, shift, down, lit, highContrast, textS
   const ink = lit ? KEY_COLORS.litInk : r.black ? KEY_COLORS.inkOnBlack : KEY_COLORS.inkOnWhite;
   const size = Math.round((r.black ? 12 : 14) * Math.min(textScale, 1.35));
   const isMiddleSa = r.key === MIDDLE_SA;
-  const dot = <View style={{ width: 5, height: 5, borderRadius: 3, backgroundColor: ink }} />;
+  const dot = <View style={{ width: 5, height: 5, borderRadius: radius.round, backgroundColor: ink }} />;
   const body = (
     <>
       {isMiddleSa ? <View style={{ position: 'absolute', top: 0, left: 0, right: 0, height: 6, backgroundColor: KEY_COLORS.sa }} /> : null}
@@ -184,8 +186,8 @@ const Key = memo(function Key({ r, labels, shift, down, lit, highContrast, textS
   );
   const style = {
     position: 'absolute' as const, left: r.x, top: r.y, width: r.w, height: r.h, backgroundColor: bg,
-    borderWidth: highContrast ? 2 : 1, borderColor: r.black ? '#0B1418' : highContrast ? KEY_COLORS.inkOnWhite : '#CFC3AA',
-    borderBottomLeftRadius: 8, borderBottomRightRadius: 8, alignItems: 'center' as const, justifyContent: 'flex-end' as const,
+    borderWidth: highContrast ? 2 : 1, borderColor: r.black ? KEY_COLORS.black : highContrast ? KEY_COLORS.inkOnWhite : KEY_COLORS.edge,
+    borderBottomLeftRadius: radius.mark, borderBottomRightRadius: radius.mark, alignItems: 'center' as const, justifyContent: 'flex-end' as const,
     paddingBottom: r.black ? 8 : 12, zIndex: r.black ? 2 : 1,
   };
   if (sr) {
@@ -233,8 +235,8 @@ function Strip({ width, total, x, onGo, whiteW, lit }: { width: number; total: n
           <View key={k} style={{ width: whiteW * scale, height: 18, borderRightWidth: 1, borderColor: t.line, backgroundColor: k % 12 === 0 ? t.accent : t.card }} />
         ))}
       </View>
-      {litX.map((lx, i) => <View key={i} pointerEvents="none" style={{ position: 'absolute', left: lx * scale, top: 4, width: 6, height: 6, borderRadius: 3, backgroundColor: t.ink }} />)}
-      <View pointerEvents="none" style={{ position: 'absolute', left: x * scale, top: 2, width: width * scale, bottom: 2, borderRadius: 8, borderWidth: 2, borderColor: t.ink }} />
+      {litX.map((lx, i) => <View key={i} pointerEvents="none" style={{ position: 'absolute', left: lx * scale, top: 4, width: 6, height: 6, borderRadius: radius.round, backgroundColor: t.ink }} />)}
+      <View pointerEvents="none" style={{ position: 'absolute', left: x * scale, top: 2, width: width * scale, bottom: 2, borderRadius: radius.chip, borderWidth: 2, borderColor: t.ink }} />
     </View>
   );
 }

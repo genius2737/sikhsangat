@@ -1,34 +1,23 @@
-// Library: SikhLive.com audio. Headings as cards, then artists, albums and tracks; or search every track.
+// Library: SikhLive.com audio. Headings as rows, then artists, albums and tracks; or search every track.
 // Tracks are streamed from their https links; a track is stored on the phone only with "Save for offline".
 import React, { useState } from 'react';
-import { FlatList, Pressable, Text, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { FlatList, Text } from 'react-native';
 import { router } from 'expo-router';
-import { IconChip, type IconName, type, useTheme } from '@/ui';
+import { ListGroup, ListItem, type IconName, type, useTheme } from '@/ui';
+import { EmptyListen, EmptySearch, SangatKirtan } from '@/art';
+import { Credit, Opener } from '@/listen/page';
+import { StateNote } from '@/page/parts';
 import { searchReady, useHeadings, useTracks } from '@/library/hooks';
 import { plural, type LibraryHeading } from '@/library/logic';
 import { useOffline } from '@/library/offline';
+import { useContent } from '@/content';
+import { toGurmukhi } from '@/keyboard/logic';
 import { LibraryHeader, LibraryOff, LoadState, PageFooter, SearchBox, TrackRow, useLibraryOn, useListStyle } from '@/library/components';
+import { ScopedBox, useScopeQuery, useScopesOn } from '@/search/Scoped';
 
 const ICONS: Record<string, IconName> = {
-  'Kirtan and Shabads': 'musical-notes', 'Nitnem and Paths': 'book', 'Katha and Vichar': 'chatbubbles', 'Dhadi and Vaaran': 'flag', 'Sikh Songs': 'mic',
+  'Kirtan and Shabads': 'musical-notes-outline', 'Nitnem and Paths': 'book-outline', 'Katha and Vichar': 'chatbubbles-outline', 'Dhadi and Vaaran': 'flag-outline', 'Sikh Songs': 'mic-outline',
 };
-
-function HeadingCard({ h, onPress }: { h: { name: string; detail: string; icon: IconName }; onPress: () => void }) {
-  const t = useTheme();
-  return (
-    <Pressable
-      onPress={onPress}
-      accessibilityRole="button"
-      accessibilityLabel={`${h.name}, ${h.detail}`}
-      style={({ pressed }) => ({ width: '48%', minHeight: 120, borderRadius: 20, borderWidth: 1, borderColor: t.line, backgroundColor: t.card, padding: 16, opacity: pressed ? 0.85 : 1 })}
-    >
-      <IconChip icon={h.icon} />
-      <Text style={[type.heading, { color: t.ink, marginTop: 12 }]}>{h.name}</Text>
-      <Text style={[type.small, { color: t.sub }]}>{h.detail}</Text>
-    </Pressable>
-  );
-}
 
 export default function Library() {
   const t = useTheme();
@@ -36,42 +25,47 @@ export default function Library() {
   const list = useListStyle();
   const headings = useHeadings();
   const off = useOffline();
-  const [query, setQuery] = useState('');
+  const [typed, setTyped] = useState('');
+  const scopes = useScopesOn();
+  const find = useScopeQuery('library', 300);
+  const query = scopes ? find.q : typed;
   const searching = searchReady(query);
-  const search = useTracks({ q: query.trim() }, enabled && searching);
+  const three = useContent().on('keypads');
+  // With feat_search_scopes the server matches across scripts, so the words go as typed.
+  const search = useTracks({ q: three && !scopes ? toGurmukhi(query.trim()) : query.trim() }, enabled && searching);
 
   if (!enabled) return <FlatList {...list} data={[]} renderItem={null} ListHeaderComponent={<LibraryOff />} />;
 
   const cards: { name: string; detail: string; icon: IconName; go: () => void }[] = headings.data.map((h: LibraryHeading) => ({
-    name: h.name, detail: plural(h.count, 'track'), icon: ICONS[h.name] ?? 'musical-notes',
+    name: h.name, detail: plural(h.count, 'track'), icon: ICONS[h.name] ?? 'musical-notes-outline',
     go: () => router.push({ pathname: '/library/artists', params: { heading: h.name } }),
   }));
   // Every artist across all headings, with track counts (Unknown artist last).
-  if (headings.data.length) cards.push({ name: 'Artists', detail: 'Who sings and reads', icon: 'people', go: () => router.push('/library/artists') });
-  if (off.supported && off.saved.length) cards.push({ name: 'Saved for offline', detail: plural(off.saved.length, 'track'), icon: 'download', go: () => router.push('/library/saved') });
+  if (headings.data.length) cards.push({ name: 'Artists', detail: 'Who sings and reads', icon: 'people-outline', go: () => router.push('/library/artists') });
+  if (off.supported && off.saved.length) cards.push({ name: 'Saved for offline', detail: plural(off.saved.length, 'track'), icon: 'download-outline', go: () => router.push('/library/saved') });
 
   const header = (
     <LibraryHeader>
-      <SearchBox value={query} onChange={setQuery} placeholder="Search titles, artists and albums" />
+      {scopes ? <ScopedBox scope="library" query={find.query} setQuery={find.setQuery} count={searching && search.load === 'ready' ? search.total : null} searching={searching && search.load === 'loading'} />
+        : <SearchBox value={typed} onChange={setTyped} placeholder="Search titles, artists and albums" />}
       {searching ? (
         search.load === 'ready' ? (
-          <Text style={[type.label, { color: t.sub, marginBottom: 8 }]}>{search.total ? `${plural(search.total, 'track')} found` : `Nothing matches "${query.trim()}".`}</Text>
+          scopes ? null : search.total ? <Text style={[type.label, { color: t.sub, marginBottom: 8 }]}>{`${plural(search.total, 'track')} found`}</Text>
+            : <StateNote art={EmptySearch} body={`Nothing matches "${query.trim()}".`} />
         ) : <LoadState load={search.load} retry={search.reload} what="search results" />
       ) : (
         <>
+          {headings.load === 'ready' && headings.data.length ? <Opener art={SangatKirtan} width={260} /> : null}
           {headings.load === 'ready' && !headings.data.length ? (
-            <Text style={[type.body, { color: t.sub, marginBottom: 12 }]}>Nothing in the Library yet. Recordings appear here once the app owner imports them.</Text>
+            <StateNote art={EmptyListen} body="Nothing in the Library yet. Recordings appear here once the app owner imports them." />
           ) : null}
           {headings.load !== 'ready' ? <LoadState load={headings.load} retry={headings.reload} what="the Library" /> : null}
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 12 }}>
-            {cards.map((c) => <HeadingCard key={c.name} h={c} onPress={c.go} />)}
-          </View>
-          {headings.data.length ? (
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 16 }}>
-              <Ionicons name="information-circle-outline" size={16} color={t.sub} />
-              <Text style={[type.small, { color: t.sub, flex: 1 }]}>Audio streamed from SikhLive.com with permission. Nothing is downloaded unless you tap Save for offline.</Text>
-            </View>
+          {cards.length ? (
+            <ListGroup>
+              {cards.map((c) => <ListItem key={c.name} icon={c.icon} label={c.name} detail={c.detail} onPress={c.go} />)}
+            </ListGroup>
           ) : null}
+          {headings.data.length ? <Credit>Audio streamed from SikhLive.com with permission. Nothing is downloaded unless you tap Save for offline.</Credit> : null}
         </>
       )}
     </LibraryHeader>

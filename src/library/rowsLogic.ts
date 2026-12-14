@@ -9,16 +9,19 @@
 // equals the Gurmukhi line's, otherwise the whole line is lit.
 import { norm, type LineAids } from './kirtanText.ts';
 import { isSggsPlace } from './wordsync.ts';
+import type { TextKey } from '../paath/logic.ts';
 
-export type RowKey = 'gurmukhi' | 'devanagari' | 'roman' | 'en' | 'hi';
-export const ROW_ORDER: RowKey[] = ['gurmukhi', 'devanagari', 'roman', 'en', 'hi'];
-export const ROW_KIND: Record<RowKey, 'script' | 'meaning'> = { gurmukhi: 'script', devanagari: 'script', roman: 'script', en: 'meaning', hi: 'meaning' };
-export const ROW_LABEL: Record<RowKey, { label: string; a11y: string }> = {
-  gurmukhi: { label: 'ਗੁਰਮੁਖੀ', a11y: 'Gurmukhi, always shown' },
-  devanagari: { label: 'हिन्दी शब्द', a11y: 'Hindi words in Devanagari' },
-  roman: { label: 'Roman', a11y: 'Words in Roman letters' },
-  en: { label: 'English meaning', a11y: 'English meaning' },
-  hi: { label: 'हिन्दी अर्थ', a11y: 'Hindi meaning' },
+export type RowKey = 'gurmukhi' | 'devanagari' | 'roman' | 'pa' | 'en' | 'hi';
+export const ROW_ORDER: RowKey[] = ['gurmukhi', 'devanagari', 'roman', 'en', 'hi']; // without feat_meanings_punjabi
+export const ROW_KIND: Record<RowKey, 'script' | 'meaning'> = { gurmukhi: 'script', devanagari: 'script', roman: 'script', pa: 'meaning', en: 'meaning', hi: 'meaning' };
+// `text` names the row's label in the app language (TEXT in src/paath/logic.ts).
+export const ROW_LABEL: Record<RowKey, { text: TextKey; a11y: string }> = {
+  gurmukhi: { text: 'rowGurmukhi', a11y: 'Gurmukhi, always shown' },
+  devanagari: { text: 'rowDevanagari', a11y: 'Hindi words in Devanagari' },
+  roman: { text: 'rowRoman', a11y: 'Words in Roman letters' },
+  pa: { text: 'rowPa', a11y: 'Punjabi meaning' },
+  en: { text: 'rowEn', a11y: 'English meaning' },
+  hi: { text: 'rowHi', a11y: 'Hindi meaning' },
 };
 export const NOT_AVAILABLE = 'not available';
 
@@ -39,15 +42,41 @@ export function cleanRowPrefs(raw: unknown): RowPrefs {
 }
 export const toggleRow = (p: RowPrefs, k: ToggleKey): RowPrefs => ({ ...p, [k]: !p[k] });
 
+// ---- Punjabi meaning first (feat_meanings_punjabi, off by default) ----
+// While it is on, the meanings have their own three switches, all on by default, and sit right under the Gurmukhi in
+// this order: Punjabi, Hindi, English. The Devanagari and Roman word rows keep their switches and follow. The Punjabi
+// meaning is BaniDB's translation.pu.ss.unicode; a line without it has no Punjabi row. Meanings are per line, so word
+// timing files are not touched.
+export const MEANING_ORDER = ['pa', 'hi', 'en'] as const;
+export type MeaningKey = (typeof MEANING_ORDER)[number];
+export type MeaningPrefs = Record<MeaningKey, boolean>;
+export const DEFAULT_MEANING_PREFS: MeaningPrefs = { pa: true, hi: true, en: true };
+export function cleanMeaningPrefs(raw: unknown): MeaningPrefs {
+  let r: any = raw;
+  if (typeof raw === 'string') { try { r = JSON.parse(raw); } catch { r = null; } }
+  const out = { ...DEFAULT_MEANING_PREFS };
+  for (const k of MEANING_ORDER) if (typeof r?.[k] === 'boolean') out[k] = r[k];
+  return out;
+}
+export const toggleMeaningRow = (p: MeaningPrefs, k: MeaningKey): MeaningPrefs => ({ ...p, [k]: !p[k] });
+export const WORD_KEYS = ['devanagari', 'roman'] as const;
+// Whether any extra text has to be asked from BaniDB.
+export const rowsWanted = (p: RowPrefs, meanings?: MeaningPrefs) =>
+  meanings ? WORD_KEYS.some((k) => p[k]) || MEANING_ORDER.some((k) => meanings[k]) : TOGGLE_KEYS.some((k) => p[k]);
+
 // One row of a line. `text` is BaniDB's text unchanged; a missing row has no text.
 export type LineRow = { key: RowKey; kind: 'script' | 'meaning'; text: string; missing: boolean };
 
 // The rows for one line, in a fixed order, for the rows that are on. `gur` is the Gurmukhi of the timing file.
-export function buildRows(gur: string, aids: LineAids | undefined, prefs: RowPrefs): LineRow[] {
+// `meanings` is given only while feat_meanings_punjabi is on.
+export function buildRows(gur: string, aids: LineAids | undefined, prefs: RowPrefs, meanings?: MeaningPrefs): LineRow[] {
   const rows: LineRow[] = [{ key: 'gurmukhi', kind: 'script', text: gur, missing: false }];
-  for (const k of TOGGLE_KEYS) {
-    if (!prefs[k]) continue;
-    const text = aids?.[k] ?? '';
+  const keys: Exclude<RowKey, 'gurmukhi'>[] = meanings
+    ? [...MEANING_ORDER.filter((k) => meanings[k]), ...WORD_KEYS.filter((k) => prefs[k])]
+    : TOGGLE_KEYS.filter((k) => prefs[k]);
+  for (const k of keys) {
+    const text = (k === 'pa' && aids?.paFallback ? '' : aids?.[k]) ?? '';
+    if (k === 'pa' && !text) continue;
     rows.push({ key: k, kind: ROW_KIND[k], text, missing: !text });
   }
   return rows;
@@ -84,12 +113,22 @@ export function wantOfAng(lines: { ang: number | null; line: number | null; word
   for (const l of lines) if (l.ang === ang && isSggsPlace(l.ang, l.line) && !m.has(l.line as number)) m.set(l.line as number, l.words.map((w) => w.w).join(' '));
   return m;
 }
+// The angs held in memory: the 50 used most recently. Older ones are read again from the phone's copy when needed.
+export const ANG_CACHE_MAX = 50;
+export function keepRecent<T>(cache: Map<string, T>, key: string, value: T, max = ANG_CACHE_MAX): void {
+  cache.delete(key); // a Map keeps the order of insertion, so adding again makes it the newest
+  cache.set(key, value);
+  for (const old of cache.keys()) { if (cache.size <= max) break; cache.delete(old); }
+}
+
 export const angUrl = (ang: number) => `https://api.banidb.com/v2/angs/${ang}/G`;
 
 // The credit line for the rows that are on: the translation keys used, by BaniDB's own names.
-export function rowsCredit(used: Iterable<string>, prefs: RowPrefs): string {
-  const on = [prefs.en ? 'en' : '', prefs.hi ? 'hi' : ''].filter(Boolean);
-  const keys = [...new Set([...used].filter((k) => on.includes(k.split('.')[0])))];
+export function rowsCredit(used: Iterable<string>, prefs: RowPrefs, meanings?: MeaningPrefs): string {
+  const on: string[] = meanings ? MEANING_ORDER.filter((k) => meanings[k]) : [prefs.en ? 'en' : '', prefs.hi ? 'hi' : ''].filter(Boolean);
+  const at = (k: string) => on.indexOf(k.split('.')[0]);
+  const keys = [...new Set([...used].filter((k) => at(k) >= 0))];
+  if (meanings) keys.sort((a, b) => at(a) - at(b));
   return keys.length ? `Text and meanings: BaniDB (${keys.join(', ')})` : 'Text and meanings: BaniDB';
 }
 

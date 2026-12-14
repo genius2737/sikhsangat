@@ -3,7 +3,9 @@
 import React from 'react';
 import { ScrollView, Text } from 'react-native';
 import { router, Stack } from 'expo-router';
-import { ListGroup, ListItem, SectionTitle, type, useTheme } from '@/ui';
+import { ArchGrid, ArchTile, SectionTitle, typo, useTheme, column } from '@/ui';
+import { StateNote } from '@/page/parts';
+import { EmptySaved } from '@/art';
 import { useContent } from '@/content';
 import { API_BANI_COUNT, CHANDI_DI_VAAR } from '@/sources/logic';
 import { LangPicker, SourceSearch, openTarget, useStrings } from '@/sources/components';
@@ -15,35 +17,41 @@ export default function Granths() {
   const last = (k: string) => (state.last[k] ? L.continueAt(state.last[k].label) : undefined);
   if (!on('sources')) {
     return (
-      <ScrollView style={{ flex: 1, backgroundColor: t.bg }} contentContainerStyle={{ padding: 20 }}>
+      <ScrollView style={{ flex: 1, backgroundColor: t.bg }} contentContainerStyle={[column, { padding: 20 }]}>
         <Stack.Screen options={{ title: L.title }} />
-        <Text style={[type.body, { color: t.ink }]}>{L.notOn}</Text>
+        <StateNote art={EmptySaved} body={L.notOn} />
       </ScrollView>
     );
   }
   return (
-    <ScrollView style={{ flex: 1, backgroundColor: t.bg }} contentContainerStyle={{ padding: 20, paddingBottom: 48 }} keyboardShouldPersistTaps="handled">
+    <ScrollView style={{ flex: 1, backgroundColor: t.bg }} contentContainerStyle={[column, { padding: 20, paddingBottom: 48 }]} keyboardShouldPersistTaps="handled">
       <Stack.Screen options={{ title: L.title }} />
       <LangPicker />
-      <Text style={[type.body, { color: t.sub, marginBottom: 16 }]}>{L.intro}</Text>
+      <Text style={[typo('body', L.intro), { color: t.sub, marginBottom: 8 }]}>{L.intro}</Text>
 
-      <ListGroup>
-        <ListItem icon="library" label={L.sggs} detail={last('G') ?? L.sggsDetail} onPress={() => router.push('/sggs')} />
-        <ListItem icon="book" label={L.dasam} detail={last('D') ?? L.dasamDetail} onPress={() => router.push({ pathname: '/granths/source', params: { src: 'D' } })} />
-        <ListItem icon="book-outline" label={L.chandi} detail={L.chandiDetail} onPress={() => openTarget({ kind: 'bani', n: CHANDI_DI_VAAR, len: 's' })} />
-        <ListItem icon="folder-open" label={L.banis} detail={last('banis') ?? L.banisDetail(API_BANI_COUNT)} onPress={() => router.push('/granths/banis')} />
-        <ListItem icon="reader" label={L.bhaiGurdas} detail={last('B') ?? L.bhaiGurdasDetail} onPress={() => router.push({ pathname: '/granths/source', params: { src: 'B' } })} />
-        <ListItem icon="reader-outline" label={L.bhaiGurdasSingh} detail={last('S') ?? L.bhaiGurdasSinghDetail} onPress={() => router.push({ pathname: '/granths/source', params: { src: 'S' } })} />
-        <ListItem icon="reader" label={L.nandLal} detail={last('N')} onPress={() => router.push({ pathname: '/granths/source', params: { src: 'N' } })} />
-        <ListItem icon="musical-notes" label={L.keertan} detail={last('A')} onPress={() => router.push('/granths/keertan')} />
-        <ListItem icon="document-text" label={L.rehit} detail={last('R') ?? L.rehitDetail} onPress={() => router.push({ pathname: '/granths/source', params: { src: 'R' } })} />
-      </ListGroup>
+      {/* Two groups, so nine rows are not one long list: the Granths themselves, then the Vaaran and other writings. */}
+      <SectionTitle title={L.groupGranths} />
+      <ArchGrid>
+        <ArchTile icon="library" label={L.sggs} detail={last('G') ?? L.sggsDetail} onPress={() => router.push('/sggs')} />
+        <ArchTile icon="book" label={L.dasam} detail={last('D') ?? L.dasamDetail} onPress={() => router.push({ pathname: '/granths/source', params: { src: 'D' } })} />
+        <ArchTile icon="flame" label={L.chandi} detail={L.chandiDetail} onPress={() => openTarget({ kind: 'bani', n: CHANDI_DI_VAAR, len: 's' })} />
+        <ArchTile icon="albums" label={L.banis} detail={last('banis') ?? L.banisDetail(API_BANI_COUNT)} onPress={() => router.push('/granths/banis')} />
+      </ArchGrid>
+
+      <SectionTitle title={L.groupOther} />
+      <ArchGrid>
+        <ArchTile icon="reader" label={L.bhaiGurdas} detail={last('B') ?? L.bhaiGurdasDetail} onPress={() => router.push({ pathname: '/granths/source', params: { src: 'B' } })} />
+        <ArchTile icon="reader" label={L.bhaiGurdasSingh} detail={last('S') ?? L.bhaiGurdasSinghDetail} onPress={() => router.push({ pathname: '/granths/source', params: { src: 'S' } })} />
+        <ArchTile icon="document-text" label={L.nandLal} detail={last('N')} onPress={() => router.push({ pathname: '/granths/source', params: { src: 'N' } })} />
+        <ArchTile icon="musical-notes" label={L.keertan} detail={last('A')} onPress={() => router.push('/granths/keertan')} />
+        <ArchTile icon="shield-checkmark" label={L.rehit} detail={last('R') ?? L.rehitDetail} onPress={() => router.push({ pathname: '/granths/source', params: { src: 'R' } })} />
+      </ArchGrid>
 
       <SectionTitle title={L.search} />
       <SourceSearch />
 
-      <Text style={[type.small, { color: t.sub, marginTop: 28 }]}>{L.creditNote}</Text>
-      <Text style={[type.small, { color: t.sub, marginTop: 6 }]}>{L.credit}</Text>
+      <Text style={[typo('small', L.creditNote), { color: t.sub, marginTop: 28 }]}>{L.creditNote}</Text>
+      <Text style={[typo('small', L.credit), { color: t.sub, marginTop: 6 }]}>{L.credit}</Text>
     </ScrollView>
   );
 }

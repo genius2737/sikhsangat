@@ -3,17 +3,26 @@
 // (the keyboard's Go key) opens it. With nothing typed: Continue where you left off, recent searches and recently
 // opened screens, all kept on this phone only. See docs/SEARCH.md.
 import React, { useEffect, useMemo, useState } from 'react';
-import { Keyboard, Pressable, ScrollView, Text, View } from 'react-native';
+import { Keyboard, Pressable, Text, View } from 'react-native';
 import { TextBox } from '@/keyboard/Keyboard';
-import { Ionicons } from '@expo/vector-icons';
+import { LangHint } from '@/keyboard/LangSwitcher';
+import { Icon, type IconName } from '@/art/Icon';
+import { EmptySearch } from '@/art/objects';
+import { NO_OUTLINE, frame } from '@/focusRing';
 import { router, Stack, useLocalSearchParams, type Href } from 'expo-router';
-import { Card, GText, ListGroup, Pill, Screen, SectionTitle, fonts, type, typo, useTheme, MIN_TOUCH } from '@/ui';
+import { ListGroup, Pill, Screen, SectionTitle, fonts, radius, type, typo, useTheme, MIN_TOUCH, column } from '@/ui';
+import { StateNote } from '@/page/parts';
 import { useContent } from '@/content';
 import { BANIS, useLocalIndex, useOnlineSearch, useSearchHistory } from '@/search/hooks';
 import {
-  GROUP, LANGS, S, SOURCES, SOURCE_LABEL, arrange, baniItems, isSource, openedOf, searchIndex, t as tr, titleOf,
+  GROUP, LANGS, S, SOURCES, SOURCE_LABEL, arrange, baniItems, isSource, jumpOf, openedOf, searchIndex, t as tr, titleOf,
   type Group, type Hit, type Item, type Lang, type Opened, type SourceFilter,
 } from '@/search/logic';
+import { ResultRow } from '@/search/ResultRow';
+import { ScrollRow } from '@/ScrollRow';
+import { useScopesOn } from '@/search/Scoped';
+import { ScopeChips, SectionResults } from '@/search/SectionResults';
+import { scopeById, searchIn, type ScopeId } from '@/search/scopes';
 
 const LANG_NAME: Record<Lang, string> = { en: 'English', pa: 'ਪੰਜਾਬੀ', hi: 'हिंदी' };
 const FIRST = 5;
@@ -23,15 +32,22 @@ const LOCAL_DEBOUNCE_MS = 120;
 export default function SearchScreen() {
   const th = useTheme();
   const { on } = useContent();
-  const params = useLocalSearchParams<{ source?: string; q?: string }>();
+  const params = useLocalSearchParams<{ source?: string; q?: string; scope?: string }>();
   const h = useSearchHistory();
   const lang = h.lang;
   const [text, setText] = useState(typeof params.q === 'string' ? params.q : '');
   const [source, setSource] = useState<SourceFilter>(isSource(params.source) ? params.source : 'all');
   const [local, setLocal] = useState<Hit[]>([]);
   const [open, setOpen] = useState<Record<string, boolean>>({});
+  const [focused, setFocused] = useState(false);
   const getIndex = useLocalIndex();
   const query = text.trim();
+  // feat_search_scopes: everywhere ('all') or one section; a section's search button arrives with its own chosen.
+  const scopes = useScopesOn();
+  const asked = scopeById(String(params.scope ?? ''))?.id ?? 'all';
+  const [scope, setScope] = useState<ScopeId | 'all'>(asked);
+  useEffect(() => { setScope(asked); if (typeof params.q === 'string') setText(params.q); }, [asked, params.q]);
+  const inScope = scopes && scope !== 'all' ? scopeById(scope)! : null;
 
   // Local results after a short pause; the index is built on the first search, not when the screen opens.
   useEffect(() => {
@@ -56,7 +72,7 @@ export default function SearchScreen() {
 
   const go = (it: Item) => {
     if (!it.target) return;
-    if ('source' in it.target) { setSource(it.target.source); setText(''); return; }
+    if ('source' in it.target) { setSource(it.target.source); setScope('all'); setText(''); return; }
     if (query) h.addRecent(query);
     const o = openedOf(it);
     if (o) h.addOpened(o);
@@ -76,42 +92,46 @@ export default function SearchScreen() {
   return (
     <>
       <Stack.Screen options={{ title: tr(S.title, lang) }} />
-      <Screen>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, borderWidth: 1, borderColor: th.line, backgroundColor: th.card, borderRadius: 999, paddingLeft: 16, minHeight: 52 }}>
-          <Ionicons name="search" size={20} color={th.icon} />
+      <Screen style={column}>
+        <View style={[{ flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: th.card, borderRadius: radius.field, minHeight: 52 }, frame(th, focused)]}>
+          <Icon name="search" size={20} color={th.icon} />
           <TextBox
             value={text}
             onChangeText={setText}
             onSubmitEditing={submit}
-            placeholder={tr(S.placeholder, lang)}
+            placeholder={inScope ? searchIn(inScope.label, lang) : tr(S.placeholder, lang)}
             placeholderTextColor={th.sub}
             autoFocus
             autoCapitalize="none"
             autoCorrect={false}
             returnKeyType="go"
-            accessibilityLabel={tr(S.inputLabel, lang)}
+            accessibilityLabel={inScope ? searchIn(inScope.label, lang) : tr(S.inputLabel, lang)}
             accessibilityHint={jump ? `${tr(S.jump, lang)}: ${titleOf(jump.item, lang)}` : undefined}
-            style={{ flex: 1, color: th.ink, fontFamily: fonts.body, fontSize: 17, minHeight: 50, paddingVertical: 0 }}
+            onFocus={() => setFocused(true)}
+            onBlur={() => setFocused(false)}
+            style={[{ flex: 1, color: th.ink, fontFamily: fonts.body, fontSize: 17, minHeight: 48, paddingVertical: 0 }, NO_OUTLINE]}
           />
           {text ? (
             <Pressable onPress={() => setText('')} accessibilityRole="button" accessibilityLabel={tr(S.clear, lang)} style={{ width: MIN_TOUCH, height: MIN_TOUCH, alignItems: 'center', justifyContent: 'center' }}>
-              <Ionicons name="close-circle" size={22} color={th.sub} />
+              <Icon name="close-circle" size={22} color={th.sub} />
             </Pressable>
           ) : null}
         </View>
+        <LangHint />
+        {scopes ? <ScopeChips scope={scope} lang={lang} onPick={setScope} /> : null}
 
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingTop: 12 }} accessibilityLabel={tr(S.language, lang)}>
+        <ScrollRow contentContainerStyle={{ gap: 8, paddingTop: 12 }} accessibilityLabel={tr(S.language, lang)}>
           {LANGS.map((l) => <Pill key={l} label={LANG_NAME[l]} active={lang === l} onPress={() => h.setLang(l)} accessibilityLabel={`${tr(S.language, l)}: ${LANG_NAME[l]}`} />)}
-        </ScrollView>
+        </ScrollRow>
 
-        {query || source !== 'all' ? (
+        {(query && (!scopes || scope === 'all' || scope === 'granths' || scope === 'banis')) || source !== 'all' ? (
           <View style={{ marginTop: 12 }}>
             <Text style={[typo('label', tr(S.sourceFilter, lang)), { color: th.sub, marginBottom: 6 }]}>{tr(S.sourceFilter, lang)}</Text>
-            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
+            <ScrollRow compact contentContainerStyle={{ gap: 8 }}>
               {(['all', ...SOURCES] as SourceFilter[]).map((s) => (
                 <Pill key={s} label={s === 'all' ? tr(SOURCE_LABEL.all, lang) : `${s} · ${tr(SOURCE_LABEL[s], lang)}`} active={source === s} onPress={() => setSource(s)} />
               ))}
-            </ScrollView>
+            </ScrollRow>
           </View>
         ) : null}
 
@@ -122,10 +142,14 @@ export default function SearchScreen() {
               {online.status === 'error' || online.status === 'offline' ? <Pill label={tr(S.retry, lang)} onPress={online.retry} icon="refresh" /> : null}
             </View>
           ) : null}
-          {nothing ? <Text style={[typo('body', tr(S.none, lang)), { color: th.ink, marginTop: 8 }]}>{tr(S.none, lang)}</Text> : null}
+          {nothing && !scopes ? <Text style={[typo('body', tr(S.none, lang)), { color: th.ink, marginTop: 8 }]}>{tr(S.none, lang)}</Text> : null}
         </View>
 
-        {query ? groups.map((g) => (
+        {query && scopes ? (
+          <SectionResults query={query} lang={lang} scope={scope} source={source} local={local} lines={online.lines} jump={jumpOf(local, query)} onOpen={go} onRecent={h.addRecent} />
+        ) : null}
+
+        {query && !scopes ? groups.map((g) => (
           <GroupBlock key={g.kind} g={g} lang={lang} jumpId={jump?.item.id ?? null} expanded={!!open[g.kind]} onToggle={() => setOpen((o) => ({ ...o, [g.kind]: !o[g.kind] }))} onOpen={go} />
         )) : null}
 
@@ -142,22 +166,24 @@ export default function SearchScreen() {
         {!query && source === 'all' ? (
           <>
             {cont ? (
-              <Card onPress={() => reopen(cont)} accessibilityLabel={`${tr(S.continue, lang)}: ${openedTitle(cont, lang)}`} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 8 }}>
-                <Ionicons name="play-circle" size={30} color={th.icon} />
+              <Pressable onPress={() => reopen(cont)} accessibilityRole="button" accessibilityLabel={`${tr(S.continue, lang)}: ${openedTitle(cont, lang)}`}
+                style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 12, minHeight: 72, paddingHorizontal: 20, paddingVertical: 12, borderRadius: radius.card, backgroundColor: th.sand, opacity: pressed ? 0.8 : 1 })}>
                 <View style={{ flex: 1 }}>
-                  <Text style={[typo('label', tr(S.continue, lang)), { color: th.sub }]}>{tr(S.continue, lang)}</Text>
+                  <Text style={[typo('small', tr(S.continue, lang)), { color: th.ink }]}>{tr(S.continue, lang)}</Text>
                   <Text style={[typo('heading', openedTitle(cont, lang)), { color: th.ink }]}>{openedTitle(cont, lang)}</Text>
                 </View>
-                <Ionicons name="chevron-forward" size={18} color={th.sub} />
-              </Card>
+                <Icon name="arrow-forward" size={22} color={th.ink} />
+              </Pressable>
             ) : null}
-            {!h.history.recent.length && !h.history.opened.length ? <Text style={[typo('body', tr(S.hint, lang)), { color: th.sub, marginTop: 8 }]}>{tr(S.hint, lang)}</Text> : null}
+            {!h.history.recent.length && !h.history.opened.length ? (
+              <StateNote art={EmptySearch} body={tr(S.hint, lang)} />
+            ) : null}
             {h.history.recent.length ? (
               <>
                 <SectionTitle title={tr(S.recent, lang)} />
                 <ListGroup>
                   {h.history.recent.map((r) => (
-                    <HistoryRow key={'r:' + r} icon="time-outline" label={r} lang={lang} onPress={() => setText(r)} onRemove={() => h.removeRecent(r)} />
+                    <HistoryRow key={'r:' + r} label={r} lang={lang} onPress={() => setText(r)} onRemove={() => h.removeRecent(r)} />
                   ))}
                 </ListGroup>
               </>
@@ -167,7 +193,7 @@ export default function SearchScreen() {
                 <SectionTitle title={tr(S.opened, lang)} />
                 <ListGroup>
                   {h.history.opened.map((o) => (
-                    <HistoryRow key={'o:' + o.key} icon="arrow-forward-circle-outline" label={openedTitle(o, lang)} detail={tr(GROUP[o.kind], lang)} lang={lang} onPress={() => reopen(o)} onRemove={() => h.removeOpened(o.key)} />
+                    <HistoryRow key={'o:' + o.key} label={openedTitle(o, lang)} detail={tr(GROUP[o.kind], lang)} lang={lang} onPress={() => reopen(o)} onRemove={() => h.removeOpened(o.key)} />
                   ))}
                 </ListGroup>
               </>
@@ -176,7 +202,7 @@ export default function SearchScreen() {
               <View style={{ alignItems: 'flex-start', marginTop: 4 }}><Pill label={tr(S.clearAll, lang)} icon="trash-outline" onPress={h.clear} /></View>
             ) : <Text style={[typo('small', tr(S.noHistory, lang)), { color: th.sub, marginTop: 8 }]}>{tr(S.noHistory, lang)}</Text>}
             <View style={{ flexDirection: 'row', gap: 8, marginTop: 20, alignItems: 'flex-start' }}>
-              <Ionicons name="lock-closed-outline" size={16} color={th.sub} style={{ marginTop: 2 }} />
+              <View style={{ marginTop: 2 }}><Icon name="lock-closed-outline" size={16} color={th.sub} /></View>
               <Text style={[typo('small', tr(S.privacy, lang)), { color: th.sub, flex: 1 }]}>{tr(S.privacy, lang)}</Text>
             </View>
           </>
@@ -205,48 +231,18 @@ function CreditLine({ lang }: { lang: Lang }) {
   return <Text style={[typo('small', tr(S.credit, lang)), { color: th.sub, marginTop: -4, marginBottom: 8 }]}>{tr(S.credit, lang)}</Text>;
 }
 
-function ResultRow({ it, lang, jump, onOpen }: { it: Item; lang: Lang; jump?: boolean; onOpen: (it: Item) => void }) {
-  const th = useTheme();
-  const title = titleOf(it, lang);
-  const src = it.source ? tr(SOURCE_LABEL[it.source], lang) : '';
-  // Gurmukhi under the title, unless the title already is the Gurmukhi.
-  const gurmukhi = it.gurmukhi && it.gurmukhi !== title ? it.gurmukhi : '';
-  const detail = it.kind === 'line' && !it.target ? tr(S.noOpen, lang) : it.detail ?? '';
-  const spoken = [title, src, detail, jump ? tr(S.jump, lang) : ''].filter(Boolean).join('. ');
-  const body = (
-    <>
-      <View style={{ flex: 1 }}>
-        <Text style={[typo('label', title), { color: th.ink, fontSize: 16 }]} numberOfLines={2}>{title}</Text>
-        {gurmukhi ? <GText size={16} muted style={{ lineHeight: 26 }}>{gurmukhi}</GText> : null}
-        {src ? <Text style={[typo('small', src), { color: th.icon }]}>{src}</Text> : null}
-        {detail ? <Text style={[typo('small', detail), { color: th.sub }]} numberOfLines={2}>{detail}</Text> : null}
-        {jump ? <Text style={[typo('small', tr(S.jump, lang)), { color: th.ink, marginTop: 2 }]}>{`↵ ${tr(S.jump, lang)}`}</Text> : null}
-      </View>
-      {it.target ? <Ionicons name="chevron-forward" size={18} color={th.sub} /> : null}
-    </>
-  );
-  const style = { flexDirection: 'row' as const, alignItems: 'center' as const, gap: 12, minHeight: 56, paddingHorizontal: 16, paddingVertical: 10, backgroundColor: jump ? th.sand : undefined };
-  if (!it.target) return <View accessible accessibilityLabel={spoken} style={style}>{body}</View>;
-  return (
-    <Pressable onPress={() => onOpen(it)} accessibilityRole="button" accessibilityLabel={spoken} style={({ pressed }) => [style, pressed && { opacity: 0.8 }]}>
-      {body}
-    </Pressable>
-  );
-}
-
-function HistoryRow({ icon, label, detail, lang, onPress, onRemove }: { icon: React.ComponentProps<typeof Ionicons>['name']; label: string; detail?: string; lang: Lang; onPress: () => void; onRemove: () => void }) {
+function HistoryRow({ label, detail, lang, onPress, onRemove }: { label: string; detail?: string; lang: Lang; onPress: () => void; onRemove: () => void }) {
   const th = useTheme();
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', minHeight: 56 }}>
       <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={detail ? `${label}, ${detail}` : label} style={({ pressed }) => ({ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 12, paddingLeft: 16, paddingVertical: 10, minHeight: 56, opacity: pressed ? 0.7 : 1 })}>
-        <Ionicons name={icon} size={20} color={th.icon} />
         <View style={{ flex: 1 }}>
           <Text style={[typo('label', label), { color: th.ink, fontSize: 16 }]} numberOfLines={1}>{label}</Text>
           {detail ? <Text style={[typo('small', detail), { color: th.sub }]}>{detail}</Text> : null}
         </View>
       </Pressable>
       <Pressable onPress={onRemove} accessibilityRole="button" accessibilityLabel={`${tr(S.removeFrom, lang)} ${label}`} style={{ width: 52, height: 52, alignItems: 'center', justifyContent: 'center' }}>
-        <Ionicons name="close" size={20} color={th.sub} />
+        <Icon name="close" size={20} color={th.sub} />
       </Pressable>
     </View>
   );

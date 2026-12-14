@@ -101,6 +101,7 @@ export const TEXT = {
   all: 'All',
   choose: 'Choose what you see',
   topics: 'Topics',
+  latest: 'Latest headlines',
   sources: 'Sources',
   alertsTitle: 'Alerts',
   alertsLabel: 'Important alerts',

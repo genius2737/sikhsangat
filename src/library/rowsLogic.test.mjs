@@ -102,6 +102,17 @@ test('the credit names BaniDB and the meaning keys used by the rows that are on'
   assert.equal(R.rowsCredit([], { devanagari: true, roman: false, en: false, hi: false }), 'Text and meanings: BaniDB');
 });
 
+test('the ang cache keeps only the 50 used most recently', () => {
+  const c = new Map();
+  for (let a = 1; a <= 60; a++) R.keepRecent(c, `t:${a}`, a);
+  assert.equal(R.ANG_CACHE_MAX, 50);
+  assert.equal(c.size, 50);
+  assert.ok(!c.has('t:10') && c.has('t:11') && c.has('t:60'));
+  R.keepRecent(c, 't:11', 11); // used again, so the next one in line goes instead
+  R.keepRecent(c, 't:61', 61);
+  assert.ok(c.has('t:11') && !c.has('t:12'));
+});
+
 test('wiring: behind feat_karaoke_scripts (default off), remembered per person, kirtan keeps its not verified label, no playback changes', () => {
   const content = readFileSync(join(ROOT, 'src/content.tsx'), 'utf8');
   assert.match(content, /feat_karaoke_scripts: 'off'/);
@@ -114,6 +125,56 @@ test('wiring: behind feat_karaoke_scripts (default off), remembered per person, 
   }
   assert.match(readFileSync(join(ROOT, 'src/library/KirtanLines.tsx'), 'utf8'), /NOT_VERIFIED_LABEL/);
   assert.match(readFileSync(join(ROOT, 'src/library/kirtanPrefs.ts'), 'utf8'), /sangat\.karaokeRows\.v1/);
+});
+
+// ---- Punjabi meaning first (feat_meanings_punjabi) ----
+test('meanings: all three on by default; saved choices are cleaned and toggled one at a time', () => {
+  assert.deepEqual(R.DEFAULT_MEANING_PREFS, { pa: true, hi: true, en: true });
+  assert.deepEqual(R.cleanMeaningPrefs('{nope'), { pa: true, hi: true, en: true });
+  assert.deepEqual(R.cleanMeaningPrefs(JSON.stringify({ pa: false, hi: 'no' })), { pa: false, hi: true, en: true });
+  assert.deepEqual(R.toggleMeaningRow(R.DEFAULT_MEANING_PREFS, 'hi'), { pa: true, hi: false, en: true });
+});
+
+test('with the switch on: Gurmukhi, Punjabi, Hindi, English, then the word rows', () => {
+  const words = { devanagari: true, roman: true, en: false, hi: false };
+  const aids = { devanagari: 'क', roman: 'k', pa: 'ਅਰਥ', hi: 'ह', en: 'e' };
+  const rows = R.buildRows('ਕਖ', aids, words, R.DEFAULT_MEANING_PREFS);
+  assert.deepEqual(rows.map((r) => r.key), ['gurmukhi', 'pa', 'hi', 'en', 'devanagari', 'roman']);
+  assert.deepEqual([rows[1].kind, rows[1].text], ['meaning', 'ਅਰਥ']);
+  assert.deepEqual(R.buildRows('ਕਖ', aids, words, { pa: false, hi: false, en: true }).map((r) => r.key), ['gurmukhi', 'en', 'devanagari', 'roman']);
+  assert.deepEqual(R.litFor(rows[1], 'ਕਖ', true, 0), { whole: true, word: -1 }, 'a meaning lights the whole line');
+});
+
+test('a line with no Punjabi meaning has no Punjabi row at all', () => {
+  const words = { devanagari: false, roman: false, en: false, hi: false };
+  const rows = R.buildRows('ਕਖ', { en: 'e' }, words, R.DEFAULT_MEANING_PREFS);
+  assert.deepEqual(rows.map((r) => [r.key, r.missing]), [['gurmukhi', false], ['hi', true], ['en', false]]);
+});
+
+test('the Punjabi row is BaniDB translation.pu.ss.unicode only', () => {
+  const words = { devanagari: false, roman: false, en: false, hi: false };
+  const pa = (v) => R.buildRows('x', aidsOfVerse(v), words, R.DEFAULT_MEANING_PREFS).find((r) => r.key === 'pa')?.text;
+  assert.equal(pa(verse(1, 1, 'x')), 'ਪੰਜਾਬੀ 1');
+  assert.equal(pa(verse(1, 1, 'x', {}, { pu: { ft: { unicode: 'ft' } } })), undefined);
+});
+
+test('extra text is asked for when any row or meaning is on; the credit counts the meanings shown', () => {
+  const none = { devanagari: false, roman: false, en: false, hi: false };
+  const off = { pa: false, hi: false, en: false };
+  assert.equal(R.rowsWanted(none), false);
+  assert.equal(R.rowsWanted(R.DEFAULT_ROW_PREFS), true);
+  assert.equal(R.rowsWanted(none, R.DEFAULT_MEANING_PREFS), true);
+  assert.equal(R.rowsWanted(R.DEFAULT_ROW_PREFS, off), false, 'the meaning switches replace the old English one');
+  assert.equal(R.rowsCredit(new Set(['pa.ss', 'hi.ss', 'en.bdb']), none, { pa: true, hi: false, en: true }), 'Text and meanings: BaniDB (pa.ss, en.bdb)');
+});
+
+test('wiring: feat_meanings_punjabi is off by default, listed, remembered on the device, and used by every view', () => {
+  const read = (p) => readFileSync(join(ROOT, p), 'utf8');
+  assert.match(read('src/content.tsx'), /feat_meanings_punjabi: 'off'/);
+  assert.match(read('backend/server.js'), /key: 'feat_meanings_punjabi'/);
+  assert.match(read('backend/adminpreview.js'), /flag: 'feat_meanings_punjabi'/);
+  assert.match(read('src/library/kirtanPrefs.ts'), /sangat\.meanings\.v1/);
+  for (const f of ['src/library/KirtanLines.tsx', 'src/library/SyncedText.tsx', 'src/Reader.tsx']) assert.match(read(f), /on\('meanings_punjabi'\)/, f);
 });
 
 console.log(`\n${n} karaoke scripts tests passed`);

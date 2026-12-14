@@ -5,6 +5,9 @@ dist/
 .DS_Store
 .env
 backend/data/
+# Sign-in keys (docs/LOGIN-SETUP.md): never in git
+login-keys.json
+*.p8
 __pycache__/
 .expo/
 dist/

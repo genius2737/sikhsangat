@@ -9,7 +9,7 @@
 //    unless the phone's speaker plays the harmonium. The harmonium is not scored here (Learn Harmonium scores it).
 import React, { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
-import { MIN_TOUCH, SwitchRow, type, useTheme } from '@/ui';
+import { MIN_TOUCH, SwitchRow, type, useTheme, radius } from '@/ui';
 import { useHarmonium, useInstrument } from '@/harmonium/hooks';
 import { Keyboard } from '@/harmonium/Keyboard';
 import { useKeySound } from '@/harmonium/screens';
@@ -32,7 +32,7 @@ function Keys() {
   const setVol = (v: number) => { setLevel(v); sound.setLevel(v); };
   const pill = (label: string, a11y: string, onPress: () => void, disabled: boolean) => (
     <Pressable key={label} onPress={onPress} disabled={disabled} accessibilityRole="button" accessibilityLabel={a11y} accessibilityState={{ disabled }}
-      style={({ pressed }) => [{ minHeight: MIN_TOUCH, paddingHorizontal: 14, borderRadius: 999, borderWidth: 1, borderColor: t.onNavySub, alignItems: 'center', justifyContent: 'center', opacity: disabled ? 0.4 : pressed ? 0.85 : 1 }]}>
+      style={({ pressed }) => [{ minHeight: MIN_TOUCH, paddingHorizontal: 14, borderRadius: radius.chip, borderWidth: 1, borderColor: t.onNavySub, alignItems: 'center', justifyContent: 'center', opacity: disabled ? 0.4 : pressed ? 0.85 : 1 }]}>
       <Text style={[type.label, { color: t.onNavy }]}>{label}</Text>
     </Pressable>
   );

@@ -1,7 +1,10 @@
 import React from 'react';
 import { Text, View } from 'react-native';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
-import { Card, ListGroup, P, Pill, Screen, SectionTitle, typo, useTheme } from '@/ui';
+import { Button, column, ListGroup, P, Pill, Screen, SectionTitle, typo, useTheme } from '@/ui';
+import { StateNote } from '@/page/parts';
+import { EmptySaved } from '@/art';
+import { EmptyListen } from '@/art/objects';
 import { NITNEM } from '@/data/nitnem';
 import { baniName, folderFor, tr, versionsText } from '@/paath/logic';
 import { usePaathItems, usePaathPrefs } from '@/paath/hooks';
@@ -17,27 +20,25 @@ export default function BaniFolderScreen() {
   const { enabled, items } = usePaathItems();
   const { lang, setLang } = usePaathPrefs();
   const name = NITNEM.find((b) => b.id === baniId)?.title ?? baniName(baniId);
-  if (!enabled || !on('bani_folders')) return <Screen><Stack.Screen options={{ title: 'Bani folder' }} /><Card><P>Bani folders are not switched on.</P></Card></Screen>;
+  if (!enabled || !on('bani_folders')) return <Screen style={column}><Stack.Screen options={{ title: 'Bani folder' }} /><StateNote art={EmptySaved} body="Bani folders are not switched on." /></Screen>;
+  // An address without a bani (a cut-off link) said "Bani NaN".
+  if (!(baniId > 0)) return <Screen style={column}><Stack.Screen options={{ title: 'Bani folder' }} /><P style={{ textAlign: 'center' }}>Choose a bani from Paath audio.</P><View style={{ marginTop: 12, alignItems: 'center' }}><Pill label="Paath audio" icon="list-outline" onPress={() => router.replace('/paath')} /></View></Screen>;
   const folder = folderFor(items, baniId);
   return (
-    <Screen>
+    <Screen style={column}>
       <Stack.Screen options={{ title: name }} />
-      <Card>
+      <View style={{ alignItems: 'center', gap: 12 }}>
+        <Button title={tr('read', lang)} icon="book-outline" tone="accent" style={{ minWidth: 200 }} onPress={() => router.push({ pathname: '/bani/[id]', params: { id: String(baniId), title: name } })} />
         <LangPicker lang={lang} setLang={setLang} />
-        <View style={{ marginTop: 10 }}>
-          <Pill label={tr('read', lang)} icon="book-outline" onPress={() => router.push({ pathname: '/bani/[id]', params: { id: String(baniId), title: name } })} />
-        </View>
-        <Text style={[typo('small', tr('linksOnly', lang)), { color: t.sub, marginTop: 10 }]}>{tr('linksOnly', lang)}</Text>
-      </Card>
-      {!folder || !folder.count ? <Card style={{ marginTop: 16 }}><Text style={[typo('body', tr('noAudio', lang)), { color: t.ink }]}>{tr('noAudio', lang)}</Text></Card> : null}
+        <Text style={[typo('small', tr('linksOnly', lang)), { color: t.sub, textAlign: 'center' }]}>{tr('linksOnly', lang)}</Text>
+      </View>
+      {!folder || !folder.count ? (
+        <StateNote art={EmptyListen} body={tr('noAudio', lang)} />
+      ) : null}
       {folder?.reciters.map((r) => (
-        <View key={r.name} style={{ marginTop: 20 }}>
+        <View key={r.name}>
           <SectionTitle title={`${r.name} · ${versionsText(r.versions.length, lang)}`} />
-          <ListGroup>
-            <View style={{ paddingHorizontal: 16, paddingVertical: 4 }}>
-              {r.versions.map((x) => <ListenRow key={x.id} item={x} lang={lang} />)}
-            </View>
-          </ListGroup>
+          <ListGroup>{r.versions.map((x) => <ListenRow key={x.id} item={x} lang={lang} />)}</ListGroup>
         </View>
       ))}
     </Screen>

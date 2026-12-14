@@ -3,18 +3,27 @@
 // backend/keyboard.js, the one copy the phone and the admin dashboard share.
 export {
   LANGS, LANG_LABEL, LANG_NAME, PAGES, LAYOUTS, keysFor, keyFace, isMark, nextLang, transliterate, isPhoneticKey,
-  state, insert, backspace, typeKey, cleanPrefs, cleanMode, startFor, scriptOf,
+  state, insert, backspace, typeKey, cleanPrefs, cleanMode, startFor, scriptOf, SWITCHER, SWITCH_LABEL, LETTER_ROWS, toGurmukhi, asciiDigits,
 } from '../../backend/keyboard.js';
 export type { BoxKind, EditState, Lang, Mode, Page, Prefs } from '../../backend/keyboard.js';
 import type { BoxKind } from '../../backend/keyboard.js';
+import { toGurmukhi } from '../../backend/keyboard.js';
+
+// A search typed in Hindi against data that holds Gurmukhi (feat_keypads): the words as typed first, so Hindi data is
+// still found, then their Gurmukhi spelling.
+export function searchAny<T>(three: boolean, query: string, find: (q: string) => T[]): T[] {
+  const found = find(query);
+  const pa = three ? toGurmukhi(query) : query;
+  return found.length || pa === query ? found : find(pa);
+}
 
 // What a box is for, from its own props: numbers open on the symbols page; email, web address, user name and password
 // boxes open on English (the language chosen for everything else is not changed).
-export function boxKind(p: { keyboardType?: string; inputMode?: string; secureTextEntry?: boolean; autoComplete?: string; textContentType?: string }): BoxKind {
+export function boxKind(p: { keyboardType?: string; inputMode?: string; secureTextEntry?: boolean; autoComplete?: string; textContentType?: string; autoCapitalize?: string }): BoxKind {
   const kb = p.keyboardType || '';
   const mode = p.inputMode || '';
-  if (/^(numeric|number-pad|decimal-pad|phone-pad)$/.test(kb) || /^(numeric|decimal|tel)$/.test(mode)) return 'number';
-  if (p.secureTextEntry) return 'latin';
+  if (/^(numeric|number-pad|decimal-pad|phone-pad|numbers-and-punctuation)$/.test(kb) || /^(numeric|decimal|tel)$/.test(mode)) return 'number';
+  if (p.secureTextEntry || p.autoCapitalize === 'characters') return 'latin'; // capitals only: a code (TV code)
   if (/^(email-address|url|ascii-capable|visible-password)$/.test(kb) || /^(email|url)$/.test(mode)) return 'latin';
   if (/^(email|username|password|new-password|current-password|url)$/.test(p.autoComplete || '')) return 'latin';
   if (/^(emailAddress|username|password|newPassword|URL)$/.test(p.textContentType || '')) return 'latin';
@@ -29,6 +38,9 @@ export function previewOf(text: string, secure: boolean, max = 60): string {
   const cps = [...one];
   return cps.length > max ? '…' + cps.slice(cps.length - max + 1).join('') : one;
 }
+
+// Under a box that takes any of the three languages (feat_keypads).
+export const LANG_HINT = ['Type in ', 'ਪੰਜਾਬੀ', ', English or ', 'हिन्दी'] as const;
 
 // Words on the panel, in English (the keys themselves carry the other languages).
 export const KB_TEXT = {

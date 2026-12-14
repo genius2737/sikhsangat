@@ -1,0 +1,132 @@
+// Welcome tour state (feat_onboarding, off by default): saved on this phone, the words (built-in plus the dashboard's
+// edits), the redirect to the tour and Welcome screen, and the permission explainer shown before a phone prompt.
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { Modal, Text, View } from 'react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { usePathname, useRouter } from 'expo-router';
+import { API_URL, useContent } from '@/content';
+import { useAccount } from '@/accounts/sync';
+import { Button, column, P, radius, shadow, type, useTheme } from '@/ui';
+import { ArchCrown } from '@/art';
+import { cleanEdits, cleanSaved, DEFAULT_SAVED, fill, mergeTexts, needsExplainer, showOnboarding, showWelcome, withPermission, type Lang, type Permission, type Saved } from './logic';
+import { BUILT_IN, TEXT_KEYS } from './texts';
+import { setExplainHost } from './explain';
+
+const KEY = 'sangat-saathi:onboarding:v1';
+const TEXTS_KEY = 'sangat-saathi:onboarding-texts:v1';
+
+type Ctx = {
+  ready: boolean; flagOn: boolean; saved: Saved;
+  t: (key: string, values?: Record<string, string | number>) => string;
+  setLang: (l: Lang) => void;
+  finish: (toWelcome: boolean) => void;
+  restart: () => void; // Settings > Repeat the welcome tour
+  welcomeDone: () => void;
+  explain: (p: Permission) => Promise<boolean>;
+};
+const C = createContext<Ctx>({ ready: false, flagOn: false, saved: DEFAULT_SAVED, t: (k) => k, setLang: () => {}, finish: () => {}, restart: () => {}, welcomeDone: () => {}, explain: async () => true });
+export const useOnboarding = () => useContext(C);
+// The one interface language of every screen: chosen in the welcome tour or Settings (English until chosen). The
+// meanings shown under Gurbani are their own settings.
+export const useAppLang = () => useContext(C).saved.lang;
+
+export function OnboardingProvider({ children }: { children: React.ReactNode }) {
+  const { on, content } = useContent();
+  const flagOn = content.config.feat_onboarding === 'on' && on('onboarding');
+  const [saved, setSaved] = useState<Saved>(DEFAULT_SAVED);
+  const [ready, setReady] = useState(false);
+  const [edits, setEdits] = useState<ReturnType<typeof cleanEdits>>({});
+  const [welcome, setWelcome] = useState<{ pending: boolean; shown: boolean }>({ pending: false, shown: false });
+  const [asking, setAsking] = useState<Permission | null>(null);
+  const resolver = useRef<((v: boolean) => void) | null>(null);
+  const savedRef = useRef(saved);
+  savedRef.current = saved;
+
+  useEffect(() => {
+    AsyncStorage.getItem(KEY).then((raw) => { if (raw) setSaved(cleanSaved(JSON.parse(raw))); }).catch(() => {}).finally(() => setReady(true));
+  }, []);
+  const save = useCallback((next: Saved) => { setSaved(next); AsyncStorage.setItem(KEY, JSON.stringify(next)).catch(() => {}); }, []);
+
+  // The dashboard's edited words: cached, refreshed once per start while the switch is on, the built-in words when offline.
+  useEffect(() => {
+    if (!flagOn) return;
+    AsyncStorage.getItem(TEXTS_KEY).then((raw) => { if (raw) setEdits(cleanEdits(JSON.parse(raw), TEXT_KEYS)); }).catch(() => {});
+    if (!API_URL) return;
+    const ctl = new AbortController();
+    const timer = setTimeout(() => ctl.abort(), 8000);
+    fetch(`${API_URL}/api/onboarding`, { signal: ctl.signal })
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
+      .then((j) => { const e = cleanEdits(j?.edits, TEXT_KEYS); setEdits(e); AsyncStorage.setItem(TEXTS_KEY, JSON.stringify(e)).catch(() => {}); })
+      .catch(() => {})
+      .finally(() => clearTimeout(timer));
+    return () => { clearTimeout(timer); ctl.abort(); };
+  }, [flagOn]);
+
+  const all = useMemo(() => mergeTexts(BUILT_IN, edits), [edits]);
+  const t = useCallback<Ctx['t']>((key, values) => {
+    const s = all[saved.lang][key] ?? BUILT_IN.en[key] ?? key;
+    return values ? fill(s, values) : s;
+  }, [all, saved.lang]);
+
+  const setLang = useCallback((lang: Lang) => save({ ...savedRef.current, lang }), [save]);
+  const finish = useCallback((toWelcome: boolean) => { setWelcome({ pending: toWelcome, shown: false }); save({ ...savedRef.current, done: true }); }, [save]);
+  const restart = useCallback(() => { setWelcome({ pending: false, shown: true }); save({ ...savedRef.current, done: false }); }, [save]);
+  const welcomeDone = useCallback(() => setWelcome({ pending: false, shown: true }), []);
+
+  const explain = useCallback((p: Permission) => {
+    if (!needsExplainer(flagOn, savedRef.current, p)) return Promise.resolve(true);
+    return new Promise<boolean>((resolve) => { resolver.current?.(false); resolver.current = resolve; setAsking(p); });
+  }, [flagOn]);
+  useEffect(() => { setExplainHost(flagOn ? explain : null); return () => setExplainHost(null); }, [flagOn, explain]);
+  const answer = (ok: boolean) => {
+    if (ok && asking) save(withPermission(savedRef.current, asking));
+    setAsking(null);
+    resolver.current?.(ok);
+    resolver.current = null;
+  };
+
+  const value = useMemo<Ctx>(() => ({ ready, flagOn, saved, t, setLang, finish, restart, welcomeDone, explain }), [ready, flagOn, saved, t, setLang, finish, restart, welcomeDone, explain]);
+  return (
+    <C.Provider value={value}>
+      <Gate welcome={welcome} />
+      {children}
+      <Explainer asking={asking} onAnswer={answer} />
+    </C.Provider>
+  );
+}
+
+// Sends the person to the tour, then Welcome. Does nothing while the switch is off.
+function Gate({ welcome }: { welcome: { pending: boolean; shown: boolean } }) {
+  const { ready, flagOn, saved } = useOnboarding();
+  const { content } = useContent();
+  const { signedIn, ready: accountReady } = useAccount();
+  const router = useRouter();
+  const path = usePathname();
+  const mode = content.config.onboarding_welcome === 'signedout' ? 'signedout' : 'once';
+  useEffect(() => {
+    if (!ready || !flagOn) return;
+    if (showOnboarding({ flagOn, ready, saved })) { if (path !== '/onboarding') router.replace('/onboarding'); return; }
+    if (!accountReady) return;
+    if (path !== '/welcome' && showWelcome({ flagOn, ready, saved, signedIn, mode, shownThisRun: welcome.shown, justFinished: welcome.pending })) router.replace('/welcome');
+  }, [ready, flagOn, saved, signedIn, accountReady, mode, welcome, path, router]);
+  return null;
+}
+
+// One short screen before the phone's own prompt, with Not now. A sheet over whatever screen asked.
+function Explainer({ asking, onAnswer }: { asking: Permission | null; onAnswer: (ok: boolean) => void }) {
+  const { t } = useOnboarding();
+  const th = useTheme();
+  return (
+    <Modal visible={!!asking} transparent animationType="fade" onRequestClose={() => onAnswer(false)} accessibilityViewIsModal>
+      <View style={{ flex: 1, backgroundColor: 'rgba(15,21,32,0.55)', justifyContent: 'flex-end' }}>
+        <View style={[{ backgroundColor: th.card, borderTopLeftRadius: radius.sheet, borderTopRightRadius: radius.sheet, padding: 24, gap: 12, ...column }, shadow]}>
+          <ArchCrown style={{ alignSelf: 'center', width: 120 }} />
+          <Text accessibilityRole="header" style={[type.title, { color: th.ink }]}>{asking ? t(`perm_${asking}_title`) : ''}</Text>
+          <P>{asking ? t(`perm_${asking}_body`) : ''}</P>
+          <Button title={t('perm_continue')} onPress={() => onAnswer(true)} />
+          <Button title={t('perm_notnow')} tone="ghost" onPress={() => onAnswer(false)} />
+        </View>
+      </View>
+    </Modal>
+  );
+}

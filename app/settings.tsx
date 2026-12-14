@@ -2,11 +2,12 @@ import React, { useEffect, useState } from 'react';
 import { Platform, Pressable, Text, View } from 'react-native';
 import { confirmAction, tell } from '@/ask';
 import { TextBox } from '@/keyboard/Keyboard';
-import { Ionicons } from '@expo/vector-icons';
-import { Button, Card, fonts, H, MIN_TOUCH, P, Pill, Row, Screen, SwitchRow, useTheme, type } from '@/ui';
+import { Button, fonts, GURMUKHI_LINE, ListGroup, ListItem, MIN_TOUCH, P, Pill, radius, Row, Screen, SectionTitle, SwitchRow, useTheme, type } from '@/ui';
+import { Icon } from '@/art/Icon';
 import { useApp } from '@/store';
+import { useOnboarding } from '@/onboarding/store';
+import { LANGS, LANG_NAMES } from '@/onboarding/logic';
 import { useContent, API_URL } from '@/content';
-import { router } from 'expo-router';
 import { clearReaderState } from '@/readerState';
 import { clearLastAng } from '@/sggsState';
 import { useListen } from '@/listen/PlayerProvider';
@@ -33,12 +34,12 @@ function TimePicker({ label, hour, minute, onChange }: { label: string; hour: nu
       onAccessibilityAction={(e) => by(e.nativeEvent.actionName === 'increment' ? 1 : -1)}
       style={{ alignItems: 'center' }}
     >
-      <Pressable onPress={() => by(1)} hitSlop={4} style={{ width: MIN_TOUCH, height: MIN_TOUCH, alignItems: 'center', justifyContent: 'center' }}>
-        <Ionicons name="chevron-up" size={22} color={t.icon} />
+      <Pressable onPress={() => by(1)} accessibilityRole="button" accessibilityLabel={`${label} ${name}, later`} hitSlop={4} style={{ width: MIN_TOUCH, height: MIN_TOUCH, alignItems: 'center', justifyContent: 'center' }}>
+        <Icon name="chevron-up" size={22} color={t.icon} />
       </Pressable>
       <Text style={[type.title, { color: t.ink, fontSize: 30, lineHeight: 38 }]}>{String(value).padStart(2, '0')}</Text>
-      <Pressable onPress={() => by(-1)} hitSlop={4} style={{ width: MIN_TOUCH, height: MIN_TOUCH, alignItems: 'center', justifyContent: 'center' }}>
-        <Ionicons name="chevron-down" size={22} color={t.icon} />
+      <Pressable onPress={() => by(-1)} accessibilityRole="button" accessibilityLabel={`${label} ${name}, earlier`} hitSlop={4} style={{ width: MIN_TOUCH, height: MIN_TOUCH, alignItems: 'center', justifyContent: 'center' }}>
+        <Icon name="chevron-down" size={22} color={t.icon} />
       </Pressable>
     </View>
   );
@@ -88,31 +89,35 @@ function ReminderSettings() {
   };
   return (
     <>
-      <H>Daily Hukamnama reminder</H>
-      <Card>
+      <SectionTitle title="Daily Hukamnama reminder" />
+      <ListGroup>
         <Toggle label={`Remind me at ${formatTime(r.hukam.hour, r.hukam.minute)}`} value={r.hukam.enabled} onChange={(v) => toggle('hukam', v)} />
-        <TimePicker label="Hukamnama reminder" hour={r.hukam.hour} minute={r.hukam.minute} onChange={(hour, minute) => update({ ...r, hukam: { ...r.hukam, hour, minute } }, { debounce: true })} />
-        <Button title="Send test notification" tone="ghost" icon="notifications-outline" onPress={test} style={{ marginTop: 8 }} />
-      </Card>
-      <H>Amrit Vela reminder</H>
-      <Card>
+        <View style={{ paddingVertical: 8 }}>
+          <TimePicker label="Hukamnama reminder" hour={r.hukam.hour} minute={r.hukam.minute} onChange={(hour, minute) => update({ ...r, hukam: { ...r.hukam, hour, minute } }, { debounce: true })} />
+          <Button title="Send test notification" tone="ghost" icon="notifications-outline" onPress={test} style={{ marginTop: 8, alignSelf: 'flex-start' }} />
+        </View>
+      </ListGroup>
+      <SectionTitle title="Amrit Vela reminder" />
+      <ListGroup>
         <Toggle label={`Remind me at ${formatTime(r.amrit.hour, r.amrit.minute)}`} value={r.amrit.enabled} onChange={(v) => toggle('amrit', v)} />
-        <TimePicker label="Amrit Vela reminder" hour={r.amrit.hour} minute={r.amrit.minute} onChange={(hour, minute) => update({ ...r, amrit: { ...r.amrit, hour, minute } }, { debounce: true })} />
-        <Text style={[type.label, { color: t.ink, marginTop: 8 }]}>Message</Text>
-        <TextBox
-          value={draft ?? r.amrit.message}
-          onChangeText={setDraft}
-          onEndEditing={saveMessage}
-          onBlur={saveMessage}
-          placeholder={DEFAULT_AMRIT_MESSAGE}
-          placeholderTextColor={t.sub}
-          maxLength={MESSAGE_MAX}
-          multiline
-          accessibilityLabel="Amrit Vela reminder message"
-          style={[type.body, { color: t.ink, minHeight: MIN_TOUCH, borderWidth: 1, borderColor: t.line, borderRadius: 12, paddingHorizontal: 12, paddingVertical: 10, marginTop: 6 }]}
-        />
-        <P muted style={{ fontSize: 13, marginTop: 6 }}>Leave empty to use the message shown.</P>
-      </Card>
+        <View style={{ paddingVertical: 8 }}>
+          <TimePicker label="Amrit Vela reminder" hour={r.amrit.hour} minute={r.amrit.minute} onChange={(hour, minute) => update({ ...r, amrit: { ...r.amrit, hour, minute } }, { debounce: true })} />
+          <Text style={[type.label, { color: t.ink, marginTop: 8 }]}>Message</Text>
+          <TextBox
+            value={draft ?? r.amrit.message}
+            onChangeText={setDraft}
+            onEndEditing={saveMessage}
+            onBlur={saveMessage}
+            placeholder={DEFAULT_AMRIT_MESSAGE}
+            placeholderTextColor={t.sub}
+            maxLength={MESSAGE_MAX}
+            multiline
+            accessibilityLabel="Amrit Vela reminder message"
+            style={[type.body, { color: t.ink, backgroundColor: t.card, minHeight: MIN_TOUCH, borderWidth: 1, borderColor: t.line, borderRadius: radius.chip, paddingHorizontal: 12, paddingVertical: 10, marginTop: 6 }]}
+          />
+          <P muted style={{ fontSize: 13, marginTop: 6 }}>Leave empty to use the message shown.</P>
+        </View>
+      </ListGroup>
     </>
   );
 }
@@ -123,21 +128,22 @@ function TextSize() {
   const { state, setSetting } = useApp();
   const size = state.settings.fontSize;
   const by = (d: number) => setSetting('fontSize', clampFont(size + d));
+  // The sample sits on the reading page, as the text will look in a reader.
   return (
-    <Card>
+    <View style={{ backgroundColor: t.reader, borderRadius: radius.card, borderWidth: 1, borderColor: t.line, padding: 16, marginBottom: 12 }}>
       <Text style={[type.label, { color: t.ink }]}>Gurbani text size</Text>
       <Text
         accessibilityLabel={`Sample text at size ${size}`}
-        style={{ color: t.ink, fontFamily: fonts.gurmukhiBold, fontSize: size, lineHeight: Math.round(size * 1.75), marginVertical: 8 }}
+        style={{ color: t.ink, fontFamily: fonts.gurmukhi, fontSize: size, lineHeight: GURMUKHI_LINE(size), marginVertical: 8, textAlign: 'center' }}
       >
         ਵਾਹਿਗੁਰੂ
       </Text>
-      <Row>
+      <Row style={{ justifyContent: 'center' }}>
         <Pill label="A−" accessibilityLabel={`Smaller text, now ${size}`} disabled={size <= MIN_FONT} onPress={() => by(-FONT_STEP)} />
         <Pill label="A+" accessibilityLabel={`Larger text, now ${size}`} disabled={size >= MAX_FONT} onPress={() => by(FONT_STEP)} />
         {size !== DEFAULT_SETTINGS.fontSize ? <Pill label="Reset" onPress={() => setSetting('fontSize', DEFAULT_SETTINGS.fontSize)} /> : null}
       </Row>
-    </Card>
+    </View>
   );
 }
 
@@ -153,47 +159,55 @@ export default function Settings() {
   const { forgetResume } = useListen();
   const { refresh, online, on } = useContent();
   const s = state.settings;
+  const tour = useOnboarding();
   return (
     <Screen>
-      <H>Reading</H>
+      <SectionTitle title="Reading" />
       <TextSize />
-      <Card>
+      <ListGroup>
         <Toggle label="English translation" value={s.english} onChange={(v) => setSetting('english', v)} />
         <Toggle label="Roman transliteration" value={s.translit} onChange={(v) => setSetting('translit', v)} />
         <Toggle label="Larivaar" value={s.larivaar} onChange={(v) => setSetting('larivaar', v)} />
-      </Card>
-      <Card onPress={() => confirmResetReading(clearProgress, forgetResume)} accessibilityLabel="Reset reading progress">
-        <P>Reset reading progress</P>
-        <P muted style={{ fontSize: 13 }}>Start every bani and Ang from the beginning.</P>
-      </Card>
-      <H>Appearance</H>
-      <Card><Toggle label="Dark mode" value={s.dark} onChange={(v) => setSetting('dark', v)} /></Card>
+        <ListItem label="Reset reading progress" detail="Start every bani and Ang from the beginning." onPress={() => confirmResetReading(clearProgress, forgetResume)} />
+      </ListGroup>
+      {tour.flagOn ? (
+        <>
+        <SectionTitle title="App language" />
+        <Row style={{ marginBottom: 8 }}>{LANGS.map((l) => <Pill key={l} label={LANG_NAMES[l]} active={tour.saved.lang === l} icon={tour.saved.lang === l ? 'checkmark' : undefined} onPress={() => tour.setLang(l)} />)}</Row>
+        <ListGroup>
+          <ListItem icon="refresh" label="Repeat the welcome tour" detail="Language, text size, reminders and a short tour of the app." onPress={tour.restart} />
+        </ListGroup>
+        </>
+      ) : null}
+      <SectionTitle title="Appearance" />
+      <ListGroup>
+        <Toggle label="Dark mode" value={s.dark} onChange={(v) => setSetting('dark', v)} />
+      </ListGroup>
       {on('keyboard') ? (
         <>
-          <H>Typing</H>
-          <Card>
-            <Toggle label="Use the in-app keyboard on every text box" value={s.keyboard === 'app'} onChange={(v) => setSetting('keyboard', v ? 'app' : 'device')} />
-            <P muted style={{ fontSize: 13 }}>English, Hindi and Punjabi keys, with Phonetic typing (English letters become Gurmukhi or Devanagari). When this is off your phone's own keyboard is used, and the globe in any text box opens the in-app keyboard.</P>
-          </Card>
+          <SectionTitle title="Typing" />
+          <ListGroup>
+            <SwitchRow label="Use the in-app keyboard on every text box" value={s.keyboard === 'app'} onChange={(v) => setSetting('keyboard', v ? 'app' : 'device')}
+              detail="English, Hindi and Punjabi keys, with Phonetic typing (English letters become Gurmukhi or Devanagari). When this is off your phone's own keyboard is used, and the globe in any text box opens the in-app keyboard." />
+          </ListGroup>
         </>
       ) : null}
       <ReminderSettings />
-      <H>Simran goal</H>
+      <SectionTitle title="Simran goal" />
       <Row style={{ marginBottom: 8 }}>{GOALS.map((n) => (<Pill key={n} label={String(n)} active={s.simranGoal === n} onPress={() => setSetting('simranGoal', n)} />))}</Row>
       {!GOALS.includes(s.simranGoal) ? <P muted>Custom goal: {s.simranGoal} (change it on the Simran tab)</P> : null}
       {on('accounts') && API_URL ? (
         <>
-          <H>Your progress</H>
-          <Card onPress={() => router.push('/account')} accessibilityLabel="Save my progress online">
-            <P>Save my progress online</P>
-            <P muted style={{ fontSize: 13 }}>Optional. Carry your harmonium and Punjabi lessons to a new phone.</P>
-          </Card>
+          <SectionTitle title="Your progress" />
+          <ListGroup>
+            <ListItem icon="cloud-upload" label="Save my progress online" detail="Optional. Carry your harmonium and Punjabi lessons to a new phone." href="/account" />
+          </ListGroup>
         </>
       ) : null}
-      <H>Content</H>
-      <Card onPress={refresh}>
-        <P>{API_URL ? (online ? 'Connected. Tap to refresh.' : 'Server unreachable. Using saved content. Tap to retry.') : 'No server configured. Using built-in content.'}</P>
-      </Card>
+      <SectionTitle title="Content" />
+      <ListGroup>
+        <ListItem icon="refresh" onPress={refresh} label={API_URL ? (online ? 'Connected. Tap to refresh.' : 'Server unreachable. Using saved content. Tap to retry.') : 'No server configured. Using built-in content.'} />
+      </ListGroup>
       <P muted style={{ fontSize: 13, marginTop: 16 }}>Gurbani text from BaniDB. Gurdwara data © OpenStreetMap contributors.</P>
     </Screen>
   );
