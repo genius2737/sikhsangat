@@ -9,6 +9,7 @@ import { MIN_TOUCH, type, useTheme, radius, edge } from '@/ui';
 import { useListen } from './PlayerProvider';
 import { PLAY_TEXT, phaseLabel, subtitle } from './logic';
 import { useContent } from '@/content';
+import { useTitles } from '@/titles/useTitles';
 import { MINI_PLAYER_HEIGHT, useMiniPlayerPlacement } from './placement';
 import { BoundedVolumePanel, VolumeButton } from './VolumeControl';
 import { openLink } from '@/links/open';
@@ -19,6 +20,8 @@ export default function MiniPlayer() {
   const { item, phase, toggle, stop, retry } = useListen();
   const { visible, bottom } = useMiniPlayerPlacement();
   const { on: featureOn } = useContent();
+  const { tt } = useTitles();
+  const shown = item ? (item.kind === 'library' ? tt('track', item.id, item.title) : item.title) : '';
   const [showVolume, setShowVolume] = React.useState(false);
   const { height } = useWindowDimensions();
   const insets = useSafeAreaInsets();
@@ -47,14 +50,14 @@ export default function MiniPlayer() {
         <Pressable
           onPress={phase === 'error' ? retry : () => router.navigate(home as never)}
           accessibilityRole="button"
-          accessibilityLabel={`${item.title}, ${phase === 'error' ? "couldn't play, retry" : phaseLabel[phase] || 'paused'}. Open player`}
+          accessibilityLabel={`${shown}, ${phase === 'error' ? "couldn't play, retry" : phaseLabel[phase] || 'paused'}. Open player`}
           style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: MIN_TOUCH }}
         >
           <View style={{ width: 40, height: 40, borderRadius: radius.chip, backgroundColor: t.accent, alignItems: 'center', justifyContent: 'center' }}>
             <Ionicons name={item.kind === 'radio' ? 'radio' : 'musical-notes'} size={20} color={t.onAccent} />
           </View>
           <View style={{ flex: 1 }}>
-            <Text numberOfLines={1} style={[type.label, { color: t.onNavy }]}>{item.title}</Text>
+            <Text numberOfLines={1} style={[type.label, { color: t.onNavy }]}>{shown}</Text>
             <Text numberOfLines={1} style={[type.small, { color: phase === 'error' ? t.accent : t.onNavySub }]}>{line}</Text>
           </View>
         </Pressable>
