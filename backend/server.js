@@ -387,6 +387,7 @@ const CONFIG_FIELDS = [
   { key: 'feat_hukamnama', label: 'Feature: Hukamnama', type: 'select', options: ['on', 'off'] },
   { key: 'feat_nitnem', label: 'Feature: Nitnem', type: 'select', options: ['on', 'off'] },
   { key: 'feat_sggs', label: 'Feature: Guru Granth Sahib reader', type: 'select', options: ['on', 'off'] },
+  { key: 'feat_gurdwara_details', label: 'Feature: Gurdwara details (directions, phone and website when OpenStreetMap has them)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_sehaj', label: 'Feature: Sehaj Paath - Giani Mehnga Singh (in Guru Granth Sahib; plays the files in SEHAJ_AUDIO_DIR)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_sehaj_speed_fix', label: 'Feature: Sehaj Paath corrected speed (plays the copies in SEHAJ_CORRECTED_DIR; their word timing is scaled, not verified)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_listen', label: 'Feature: Radio & Kirtan', type: 'select', options: ['on', 'off'] },
@@ -444,7 +445,6 @@ const CONFIG_FIELDS = [
   { key: 'feat_keypads', label: 'Feature: Three keypads (Punjabi, English and Hindi switcher on the Pothi and every in-app keyboard)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_three_scripts', label: 'Feature: Three scripts in the reader and Nitnem (Gurmukhi, Roman, Devanagari, with BaniDB meanings)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_a11y_pass', label: 'Feature: Accessibility pass (screen-reader labels, Punjabi language tag on Gurmukhi text, visible keyboard focus)', type: 'select', options: ['on', 'off'] },
-  { key: 'feat_gurdwara_details', label: 'Feature: Gurdwara details (directions, phone and website when OpenStreetMap has them)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_reduced_motion', label: 'Feature: Reduced motion (no page transitions, animated scrolling or pulsing when the device asks for it)', type: 'select', options: ['on', 'off'] },
   // Preview only: the line is sent only by a server that was also given PREVIEW_BUILD_INFO (the PC's preview scripts).
   { key: 'feat_preview_stamp', label: 'Feature: Preview build line ("Built ..., commit ..." at the foot of the app and this dashboard; preview server only)', type: 'select', options: ['on', 'off'] },
