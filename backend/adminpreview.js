@@ -498,6 +498,8 @@
     { flag: 'feat_simran', open: '(tabs)/simran', works: ['Tap to count, with a daily goal', 'Last 7 days and streak', 'Everything stays on the phone (no API)'] },
     { flag: 'feat_sakhis', open: 'sakhis', counts: ['sakhis'], api: { url: '/api/sakhis', count: arr }, works: ['Story of the day on Home', 'Search and filter by Guru', 'Text size and share'] },
     { flag: 'feat_gurus', open: 'gurus', counts: ['gurus'], api: { url: '/api/gurus', count: arr }, works: ['Timeline of the ten Gurus', 'Life summary and key teachings', 'Related sakhis'] },
+    { flag: 'feat_gurdwara_details', open: 'gurdwaras', note: 'No API of its own: phone and website show only when OpenStreetMap has them.',
+      works: ['A details panel for a Gurdwara found nearby or by city', 'Directions, and phone and website when known'] },
     { flag: 'feat_listen', open: '(tabs)/listen', counts: ['radio', 'kirtan'], api: { url: '/api/kirtan', count: arr }, works: ['Kirtan library plays licensed links', 'Radio stations stream live', 'Rows set to open the official page open the source’s own page, with credit', 'Sleep timer'] },
     { flag: 'feat_calendar', open: 'calendar', counts: ['events'], api: { url: '/api/events', count: arr }, works: ['Upcoming Gurpurabs with countdown', 'Month view with coloured dots', 'Reminders at 8 am'] },
     { flag: 'feat_gurdwaras', open: 'gurdwaras', api: { url: `https://overpass-api.de/api/interpreter?data=${encodeURIComponent('[out:json][timeout:10];node(1);out ids;')}`, external: 'OpenStreetMap' },
