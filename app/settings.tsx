@@ -7,7 +7,8 @@ import { Button, fonts, GURMUKHI_LINE, ListGroup, ListItem, MIN_TOUCH, P, Pill, 
 import { Icon } from '@/art/Icon';
 import { TimePicker } from '@/TimePicker';
 import { useApp } from '@/store';
-import { useOnboarding } from '@/onboarding/store';
+import { useAppLang, useOnboarding } from '@/onboarding/store';
+import { reminderWords } from '@/calendar/remindStrings';
 import { LANGS, LANG_NAMES } from '@/onboarding/logic';
 import { useContent, API_URL } from '@/content';
 import { useChrome } from '@/chrome/useChrome';
@@ -26,6 +27,7 @@ function ReminderSettings() {
   const { state, setSetting } = useApp();
   const s = state.settings;
   const remindersFix = useContent().on('reminders_fix'); // feat_reminders_fix
+  const words = reminderWords(useAppLang());
   const { reminders: r, update } = useReminders({ hukam: { enabled: s.hukamReminder, hour: s.reminderHour, minute: s.reminderMinute } });
   const [draft, setDraft] = useState<string | null>(null);
   // Keep the store's copy of the Hukamnama reminder in step.
@@ -38,7 +40,7 @@ function ReminderSettings() {
   if (!r) return null;
   const explain = (p: Permission) => {
     if (p === 'granted') return;
-    if (Platform.OS === 'web') tell('Reminders are not available here', permissionHelp());
+    if (Platform.OS === 'web') tell('Notifications are off', p === 'blocked' ? words.blocked : words.notAllowed);
     // Written steps only: the app never opens another app, the phone's Settings included (owner, 30 Nov 2026).
     else tell('Notifications are off', permissionHelp());
   };
@@ -59,6 +61,7 @@ function ReminderSettings() {
   return (
     <>
       <SectionTitle title={ct('Daily Hukamnama reminder')} />
+      {Platform.OS === 'web' ? <P muted style={{ fontSize: 13, marginBottom: 8 }}>{words.webNote}</P> : null}
       <ListGroup>
         <Toggle label={`Remind me at ${formatTime(r.hukam.hour, r.hukam.minute)}`} value={r.hukam.enabled} onChange={(v) => toggle('hukam', v)} />
         <View style={{ paddingVertical: 8 }}>
@@ -87,7 +90,7 @@ function ReminderSettings() {
           <P muted style={{ fontSize: 13, marginTop: 6 }}>{ct('Leave empty to use the message shown.')}</P>
         </View>
       </ListGroup>
-      {remindersFix ? (
+      {remindersFix || r.nitnem.enabled ? (
         <>
           <SectionTitle title="Daily Nitnem reminder" />
           <ListGroup>

@@ -7,7 +7,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Platform } from 'react-native';
 import * as Notifications from 'expo-notifications';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { CHANNEL_ID, cancel, ensurePermission, scheduleOnce, type Permission } from '@/notifications';
+import { CHANNEL_ID, cancel, ensurePermission, scheduleOnce, showWeb, type Permission } from '@/notifications';
 import { type CalEvent, reminderId } from './logic.ts';
 import { type Draft, type Fire, type Reminder, NATIVE_SLOTS, WEB_MISSED_DAYS, WEB_TICK_MS, build, cleanList, firesBetween, newId, refresh, title as titleOf } from './remind.ts';
 import { reminderWords } from './remindStrings.ts';
@@ -73,14 +73,15 @@ export const webPermission = (): WebPermission =>
   typeof Notification === 'undefined' ? 'unsupported' : (Notification.permission as WebPermission);
 
 // Shows the system prompt (the screen has already explained why). Must be called from a tap.
-export async function askPermission(): Promise<Permission | 'unsupported'> {
+// explain=false also skips the phone's explainer sheet, for a screen that shows the reason in place.
+export async function askPermission(explain = true): Promise<Permission | 'unsupported'> {
   if (isWeb()) {
     if (typeof Notification === 'undefined') return 'unsupported';
     if (Notification.permission === 'granted') return 'granted';
     if (Notification.permission === 'denied') return 'blocked';
     try { return (await Notification.requestPermission()) === 'granted' ? 'granted' : 'denied'; } catch { return 'denied'; }
   }
-  return ensurePermission(true);
+  return ensurePermission(true, explain);
 }
 
 export async function currentPermission(): Promise<Permission | 'unsupported' | 'default'> {
@@ -159,15 +160,6 @@ export async function migrateOld(events: CalEvent[]) {
 }
 
 // ---- Web: the page's own clock ----
-
-async function showWeb(title: string, body: string, tag: string) {
-  if (webPermission() !== 'granted') return;
-  try {
-    const reg = await navigator.serviceWorker?.getRegistration?.();
-    if (reg) await reg.showNotification(title, { body, tag });
-    else new Notification(title, { body, tag });
-  } catch {}
-}
 
 const pushAlert = (a: Alert) => { if (!alerts.some((x) => x.key === a.key)) { alerts = [a, ...alerts].slice(0, 20); emit(); } };
 

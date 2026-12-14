@@ -7,7 +7,7 @@ import { Button, column, GURMUKHI_LINE, MIN_TOUCH, Pill, radius, Row, Screen, Sw
 import { Icon } from '@/art/Icon';
 import { LearnPhatti, OnboardListen, OnboardRead, OnboardSangat, OnboardWelcome, SangatKirtan, SimranSky } from '@/art';
 import { useApp } from '@/store';
-import { DEFAULT_REMINDERS, useReminders } from '@/notifications';
+import { ReminderStep } from '@/onboarding/ReminderStep';
 import { MAX_FONT, MIN_FONT, FONT_STEP, clampFont } from '@/settings';
 import { useOnboarding } from '@/onboarding/store';
 import { LANGS, LANG_NAMES, STEPS, meaningSettings, nextStep, prevStep, stepFont, stepIndex, type Step } from '@/onboarding/logic';
@@ -15,7 +15,6 @@ import { joinClosingMarks } from '@/reader/closing';
 
 // A line of Gurbani as BaniDB gives it, shown only so the size can be judged.
 const SAMPLE = 'ਸੋਚੈ ਸੋਚਿ ਨ ਹੋਵਈ ਜੇ ਸੋਚੀ ਲਖ ਵਾਰ ॥';
-const TIMES = [3, 4, 5, 6];
 const PICTURE: Record<Step, React.ComponentType<{ style?: object }>> = {
   language: OnboardWelcome, size: OnboardRead, reminders: OnboardWelcome, nitnem: OnboardRead, listen: OnboardListen,
   simran: SimranSky, pothi: SangatKirtan, learn: LearnPhatti, respect: OnboardSangat,
@@ -57,22 +56,6 @@ function Size() {
         <Button title={t('size_smaller')} tone="ghost" icon="remove" disabled={f <= MIN_FONT} onPress={() => setSetting('fontSize', stepFont(f, -1, MIN_FONT, MAX_FONT, FONT_STEP))} />
         <Button title={t('size_larger')} tone="ghost" icon="add" disabled={f >= MAX_FONT} onPress={() => setSetting('fontSize', stepFont(f, 1, MIN_FONT, MAX_FONT, FONT_STEP))} />
       </Row>
-    </View>
-  );
-}
-
-function Reminders() {
-  const { t } = useOnboarding();
-  const { reminders, update } = useReminders();
-  if (!reminders) return null;
-  const a = reminders.amrit;
-  const set = (patch: Partial<typeof a>, ask: boolean) => update({ ...reminders, amrit: { ...a, ...patch } }, { ask });
-  return (
-    <View style={{ gap: 12 }}>
-      <SwitchRow label={t('reminders_amritvela')} value={a.enabled} onChange={(v) => set({ enabled: v, hour: a.enabled ? a.hour : a.hour || DEFAULT_REMINDERS.amrit.hour }, v)} />
-      {a.enabled ? (
-        <Row>{TIMES.map((h) => <Pill key={h} label={`${h}:00`} active={a.hour === h && a.minute === 0} onPress={() => set({ hour: h, minute: 0 }, false)} />)}</Row>
-      ) : null}
     </View>
   );
 }
@@ -125,7 +108,7 @@ export default function Onboarding() {
         <Picture style={{ alignSelf: 'center', maxWidth: 320 }} />
         <Text accessibilityRole="header" style={[typo('title', title), { color: th.ink }]}>{title}</Text>
         {body ? <Text style={[typo('reading', body), { color: th.sub }]}>{body}</Text> : null}
-        {step === 'language' ? <Language /> : step === 'size' ? <Size /> : step === 'reminders' ? <Reminders /> : step === 'respect' ? <Respect /> : null}
+        {step === 'language' ? <Language /> : step === 'size' ? <Size /> : step === 'reminders' ? <ReminderStep /> : step === 'respect' ? <Respect /> : null}
         <Button title={t(after ? 'next' : 'done')} onPress={() => (after ? setStep(after) : finish(true))} />
       </View>
     </Screen>
