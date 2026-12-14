@@ -995,13 +995,13 @@ async function boot() {
 // Items are moved, not copied, so every click handler, count and dot keeps working. A page not listed lands in "More".
 const MENU_GROUPS = [
   ['Stories and reading', ['sakhis', 'historic_gurdwaras', 'personalities', 'sikh_terms', 'about_sikhism', 'gurus', 'names', 'events', 'announcements']],
-  ['Learning', ['learn_words', 'learn_sentences', 'learn_passages', 'harmonium_lessons', 'harmonium_exercises', 'harmonium_melodies', 'vyakhya', 'sources']],
+  ['Learning', ['learn_words', 'learn_sentences', 'learn_passages', 'harmonium_lessons', 'harmonium_exercises', 'harmonium_melodies', 'vyakhya', 'sources', 'navGSound']],
   ['Listening', ['navKirtanLib', 'navLibrary', 'navPothi', 'navAmritvela', 'navAvLocal', 'radio', 'bani_audio', 'tv_lists', 'navTvCodes']],
   ['Daily and news', ['navHukam', 'navNews']],
   ['People', ['navAccounts', 'navPoints', 'navFeedback', 'navAsk']],
   ['Checks', ['navPreviews', 'navReviewQ', 'navCannotPlay', 'navAudioClean']],
   ['Names', ['navTitles']],
-  ['App', ['navSettings', 'navOnboarding', 'navGSound', 'navFeatures', 'navExport', 'navImport']],
+  ['App', ['navSettings', 'navOnboarding', 'navFeatures', 'navExport', 'navImport']],
 ];
 function groupMenu() {
   const menu = $('.menu'); if (!menu || menu.dataset.grouped) return; menu.dataset.grouped = '1';
