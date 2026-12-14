@@ -1,0 +1,157 @@
+// Background affirmations on every screen (feat_affirm_everywhere, off by default): pure rules, no React and no native
+// modules, so they run under plain Node tests. The words come and go faintly behind whatever screen is open.
+//
+// SAFETY LIMITS: the same as the TV overlay. They are constants here, not settings: every value that reaches the screen
+// goes through a clamp below, and nothing the person or the dashboard sets can get past them.
+//   at most 2 lines a second (in practice far fewer), at least 500 ms apart, opacity 0.22 at most, a fade of at least
+//   180 ms in and out, no saturated red, never the whole screen (one short faint line), never a millisecond flash.
+// Only the owner's own list (dashboard: Background affirmations) is shown. Never BaniDB or Gurbani text.
+// The app makes no claim that this does anything to the mind: it is called "background affirmations".
+import { looksLikeGurbani } from './logic.ts';
+
+export const CAPS = { maxPerSecond: 2, minGapMs: 500, maxOpacity: 0.22, minFadeMs: 180 } as const;
+
+const finite = (v: unknown, d: number) => (typeof v === 'number' && Number.isFinite(v) ? v : d);
+export const clampOpacity = (v: unknown) => Math.min(CAPS.maxOpacity, Math.max(0, finite(v, 0)));
+export const clampFade = (ms: unknown) => Math.max(CAPS.minFadeMs, finite(ms, CAPS.minFadeMs));
+export const clampGap = (ms: unknown) => Math.max(CAPS.minGapMs, finite(ms, CAPS.minGapMs));
+
+export const SPEEDS = ['slow', 'normal', 'quick'] as const;
+export type Speed = (typeof SPEEDS)[number];
+// Time from the start of one line to the start of the next. Even "quick" is one line every 4 seconds.
+const GAP: Record<Speed, number> = { slow: 14000, normal: 8000, quick: 4000 };
+export const FADE_MS = 1200;
+export const HOLD_MS = 1800;
+export const PEAK = 0.18; // under the 0.22 cap, so the cap is never the thing doing the work
+
+export type Plan = { gap: number; fade: number; hold: number; peak: number; total: number };
+// A line's whole life: fade in, hold, fade out. The gap is never shorter than that, so only one line shows at a time.
+export function planFor(speed: unknown): Plan {
+  const fade = clampFade(FADE_MS);
+  const hold = Math.max(0, HOLD_MS);
+  const total = fade * 2 + hold;
+  const base = (SPEEDS as readonly string[]).includes(speed as string) ? GAP[speed as Speed] : GAP.normal;
+  return { gap: clampGap(Math.max(base, total)), fade, hold, peak: clampOpacity(PEAK), total };
+}
+
+// Opacity `into` ms after a line began (0 outside its life). With a still plan (reduced motion) there is no fade: a steady
+// faint line for fade*2+hold ms, changed slowly (the gap), never flickering.
+export function opacityAt(into: number, plan: Plan, still = false): number {
+  if (!(into >= 0) || into >= plan.total) return 0;
+  if (still) return clampOpacity(plan.peak);
+  const up = Math.min(1, into / plan.fade);
+  const down = Math.min(1, (plan.total - into) / plan.fade);
+  return clampOpacity(plan.peak * Math.min(up, down));
+}
+
+// Allows a new line only when the caps hold: at least 500 ms since the last start and fewer than 2 starts in any 1000 ms.
+export function createLimiter() {
+  const starts: number[] = [];
+  return {
+    allow(now: number): boolean {
+      while (starts.length && now - starts[0] >= 1000) starts.shift();
+      if (starts.length && now - starts[starts.length - 1] < CAPS.minGapMs) return false;
+      if (starts.length >= CAPS.maxPerSecond) return false;
+      starts.push(now);
+      return true;
+    },
+  };
+}
+
+// ---------- the owner's list ----------
+export const MAX_LINE = 60;
+export const MAX_LINES = 200;
+export type EverywhereLine = { id: string; text: string; category: string };
+export const cleanLine = (v: unknown) => (typeof v === 'string' ? v.replace(/\s+/g, ' ').trim().slice(0, MAX_LINE) : '');
+// Rows from the dashboard (affirm_lines). Hidden rows, empty rows and anything that looks like Gurbani are dropped.
+export function cleanRows(rows: unknown): EverywhereLine[] {
+  if (!Array.isArray(rows)) return [];
+  const seen = new Set<string>();
+  const out: EverywhereLine[] = [];
+  for (let i = 0; i < rows.length && out.length < MAX_LINES; i++) {
+    const r = rows[i];
+    if (!r || typeof r !== 'object') continue;
+    const text = cleanLine((r as any).text);
+    if (!text || looksLikeGurbani(text) || (r as any).active === 'no') continue;
+    const k = text.toLowerCase();
+    if (seen.has(k)) continue;
+    seen.add(k);
+    const category = cleanLine((r as any).category).slice(0, 30) || 'general';
+    out.push({ id: String((r as any).id ?? i), text, category });
+  }
+  return out;
+}
+export const categoriesOf = (lines: EverywhereLine[]) => Array.from(new Set(lines.map((l) => l.category))).sort();
+export const linesFor = (lines: EverywhereLine[], category: string) => (category === 'all' ? lines : lines.filter((l) => l.category === category));
+// Another line than the last one when there is a choice. `rnd` is 0 up to (not including) 1.
+export function pickLine(lines: EverywhereLine[], lastId: string | null, rnd: number): EverywhereLine | null {
+  if (!lines.length) return null;
+  const pool = lines.length > 1 ? lines.filter((l) => l.id !== lastId) : lines;
+  return pool[Math.min(pool.length - 1, Math.floor(Math.max(0, Math.min(0.999999, finite(rnd, 0))) * pool.length))];
+}
+
+// ---------- where it may show ----------
+// Screens that show Gurbani text or play kirtan: nothing is drawn over them unless the owner turns on `overReader`.
+const READER = [
+  /^\/(sggs|hukamnama|daily-hukamnama|nitnem|simran|sehaj-paath|gurmukhi|kirtan-karaoke|pothi|paath|bani|sakhi|vyakhya)(\/|$)/,
+  /^\/granths\/(read|keertan|rehat|source|banis)(\/|$)/,
+  /^\/library\/(karaoke|album)(\/|$)/,
+];
+export const isReaderPath = (path: string) => READER.some((re) => re.test(path || ''));
+
+// What a person can switch off screen by screen: the first part of the address.
+export const SCREEN_GROUPS = ['home', 'listen', 'library', 'learn', 'harmonium', 'more', 'settings', 'other'] as const;
+export type ScreenGroup = (typeof SCREEN_GROUPS)[number];
+export function groupOf(path: string): ScreenGroup {
+  const seg = (path || '/').split('?')[0].split('/').filter(Boolean)[0] || '';
+  if (seg === '' || seg === 'index') return 'home';
+  if (seg === 'listen' || seg === 'radio') return 'listen';
+  if (seg === 'library' || seg === 'kirtan-library') return 'library';
+  if (seg === 'learn' || seg === 'voice') return 'learn';
+  if (seg === 'harmonium') return 'harmonium';
+  if (seg === 'more') return 'more';
+  if (seg === 'settings' || seg === 'affirmations') return 'settings';
+  return 'other';
+}
+
+export type ShowCtx = { path: string; typing: boolean; playing: boolean };
+export type Prefs = {
+  on: boolean; paused: boolean; speed: Speed; category: string; excluded: ScreenGroup[];
+  overReader: boolean; // a separate sub-switch, off by default: allow on reading screens and while audio plays
+  noticeAccepted: boolean; // the photosensitivity notice was read and accepted
+};
+export const DEFAULT_PREFS: Prefs = { on: false, paused: false, speed: 'normal', category: 'all', excluded: [], overReader: false, noticeAccepted: false };
+
+// The layer starts only when the feature switch is on, the person turned it on and accepted the notice.
+export const mayRun = (feature: boolean, p: Prefs, reducedMotionHidesAll = false) => feature && p.on && !p.paused && p.noticeAccepted && !reducedMotionHidesAll;
+// Whether a line may be shown right now on this screen.
+export function mayShowHere(p: Prefs, c: ShowCtx): boolean {
+  if (c.typing) return false; // never over a text box
+  if (p.excluded.includes(groupOf(c.path))) return false;
+  if (!p.overReader && (isReaderPath(c.path) || c.playing)) return false;
+  return true;
+}
+
+export function cleanPrefs(raw: unknown): Prefs {
+  let v: any = raw;
+  if (typeof raw === 'string') { try { v = JSON.parse(raw); } catch { v = null; } }
+  if (!v || typeof v !== 'object') return DEFAULT_PREFS;
+  return {
+    on: v.on === true, paused: v.paused === true,
+    speed: (SPEEDS as readonly string[]).includes(v.speed) ? v.speed : 'normal',
+    category: typeof v.category === 'string' && v.category ? v.category.slice(0, 30) : 'all',
+    excluded: Array.isArray(v.excluded) ? v.excluded.filter((g: unknown): g is ScreenGroup => (SCREEN_GROUPS as readonly string[]).includes(g as string)) : [],
+    overReader: v.overReader === true,
+    noticeAccepted: v.noticeAccepted === true,
+  };
+}
+
+// ---------- where on the screen ----------
+// A faint line in the middle band, never at the very top (header) or bottom (tab bar). Returns percentages.
+export function placeFor(rnd1: number, rnd2: number) {
+  const r = (x: number) => Math.min(0.999, Math.max(0, finite(x, 0.5)));
+  return { top: 18 + r(rnd1) * 56, left: 8 + r(rnd2) * 30 }; // % from the top, % from the left (the line is wide, so it stays in view)
+}
+
+// Colour: a calm cream or navy by theme, never saturated red.
+export const WORD_COLOUR = { light: '#172A3D', dark: '#F5EFE4' } as const;

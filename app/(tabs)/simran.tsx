@@ -14,10 +14,12 @@ import { FeedbackLink } from '@/feedback/FeedbackLink';
 import { useContent } from '@/content';
 import { simranCounted, simranReset } from '@/points/store';
 import { SevaLink } from '@/points/SevaLink';
+import { useChrome } from '@/chrome/useChrome';
 
 export default function Simran() {
   useKeepAwakeWhileFocused();
   const t = useTheme();
+  const ct = useChrome();
   const { state, addSimran, resetSimranToday, setSetting } = useApp();
   const today = useToday();
   // Seva and streak (feat_points): each full mala counts there, and its gentle streak takes the place of the goal one.
@@ -67,20 +69,20 @@ export default function Simran() {
   return (
     <Screen style={[column, { alignItems: 'center' }]}>
       <Text style={[type.body, { color: t.sub }]}>
-        Today's goal: {goal}{days > 0 && !points ? `  ·  ${days} day streak` : ''}
+        {ct("Today's goal: {goal}", { goal })}{days > 0 && !points ? `  ·  ${ct('{n} day streak', { n: days })}` : ''}
       </Text>
 
       {/* The lamp and the number are one large place to tap; the sky warms as the count nears the goal. */}
       <Pressable
         onPress={() => add(1)}
         accessibilityRole="button"
-        accessibilityLabel={`Count, ${count} of ${goal}`}
-        accessibilityHint="Adds one"
+        accessibilityLabel={ct('Count, {count} of {goal}', { count, goal })}
+        accessibilityHint={ct('Adds one')}
         style={({ pressed }) => ({ width: sky, alignItems: 'center', marginTop: 12, opacity: pressed ? 0.8 : 1 })}
       >
         <SimranSky progress={goal > 0 ? count / goal : 0} breathe={breathing} style={{ width: sky }} />
         <Text numberOfLines={1} adjustsFontSizeToFit style={{ fontFamily: fonts.serif, fontSize: 68, lineHeight: 84, color: t.ink }}>{count}</Text>
-        <Text style={[type.label, { color: t.sub }]}>tap to count</Text>
+        <Text style={[type.label, { color: t.sub }]}>{ct('tap to count')}</Text>
       </Pressable>
 
       <NoteLine note={state.settings.simranNote} editing={editingNote} setEditing={setEditingNote} onSave={(s) => setSetting('simranNote', s)} />
@@ -89,50 +91,50 @@ export default function Simran() {
         <ProgressBar value={count / goal} />
         <View style={{ minHeight: 30, marginTop: 8, marginBottom: 12, alignItems: 'center', justifyContent: 'center' }}>
           {reached ? (
-            <Animated.Text accessibilityLiveRegion="polite" style={[type.bodyStrong, { color: t.ink, textAlign: 'center', opacity: fade }]}>Goal reached. Waheguru.</Animated.Text>
+            <Animated.Text accessibilityLiveRegion="polite" style={[type.bodyStrong, { color: t.ink, textAlign: 'center', opacity: fade }]}>{ct('Goal reached. Waheguru.')}</Animated.Text>
           ) : (
-            <Text style={[type.body, { color: t.sub, textAlign: 'center' }]}>{goal - count} to go</Text>
+            <Text style={[type.body, { color: t.sub, textAlign: 'center' }]}>{ct('{n} to go', { n: goal - count })}</Text>
           )}
         </View>
       </View>
 
       <Row style={{ justifyContent: 'center' }}>
-        <Pill label="Undo last tap" onPress={undoLast} disabled={count <= 0} />
-        <Pill label="Add 10" onPress={() => add(10)} />
-        <Pill label="Reset today" onPress={() => setConfirmReset(true)} disabled={count <= 0} />
+        <Pill label={ct('Undo last tap')} onPress={undoLast} disabled={count <= 0} />
+        <Pill label={ct('Add 10')} onPress={() => add(10)} />
+        <Pill label={ct('Reset today')} onPress={() => setConfirmReset(true)} disabled={count <= 0} />
       </Row>
       {confirmReset ? (
         <View accessibilityLiveRegion="polite" style={{ width: '100%', maxWidth: 320, alignItems: 'center', padding: 16, borderRadius: radius.card, backgroundColor: t.sand, marginTop: 12 }}>
-          <Text style={[type.body, { color: t.ink, textAlign: 'center', marginBottom: 12 }]}>Reset today's count of {count} to 0?</Text>
+          <Text style={[type.body, { color: t.ink, textAlign: 'center', marginBottom: 12 }]}>{ct("Reset today's count of {count} to 0?", { count })}</Text>
           <Row style={{ justifyContent: 'center' }}>
-            <Pill label="Cancel" onPress={() => setConfirmReset(false)} />
-            <Button title="Reset" onPress={() => { resetSimranToday(); if (points) simranReset(today); undo.current = []; setConfirmReset(false); Haptics.selectionAsync().catch(() => {}); }} />
+            <Pill label={ct('Cancel')} onPress={() => setConfirmReset(false)} />
+            <Button title={ct('Reset')} onPress={() => { resetSimranToday(); if (points) simranReset(today); undo.current = []; setConfirmReset(false); Haptics.selectionAsync().catch(() => {}); }} />
           </Row>
         </View>
       ) : null}
 
       <View style={{ alignSelf: 'stretch' }}>
         <Divider style={{ marginTop: 24, marginBottom: 0 }} />
-        <SectionTitle title="Last 7 days" />
+        <SectionTitle title={ct('Last 7 days')} />
         <WeekBars days={week} today={today} />
         {points ? <SevaLink /> : (
           <Text style={[type.small, { color: t.sub, marginTop: 12, textAlign: 'center' }]}>
-            {days === 0 ? 'Reach your goal today to start a streak.' : `Streak: ${days} ${days === 1 ? 'day' : 'days'} at goal`}
+            {days === 0 ? ct('Reach your goal today to start a streak.') : ct(days === 1 ? 'Streak: {n} day at goal' : 'Streak: {n} days at goal', { n: days })}
           </Text>
         )}
 
-        <SectionTitle title="Goal" />
+        <SectionTitle title={ct('Goal')} />
         <Row style={{ marginBottom: 12 }}>
           {GOALS.map((n) => (
-            <Pill key={n} label={String(n)} accessibilityLabel={`Goal ${n}`} active={goal === n} onPress={() => { setSetting('simranGoal', n); setEditingGoal(false); }} />
+            <Pill key={n} label={String(n)} accessibilityLabel={ct('Goal {n}', { n })} active={goal === n} onPress={() => { setSetting('simranGoal', n); setEditingGoal(false); }} />
           ))}
-          <Pill label={custom ? `Custom ${goal}` : 'Custom'} accessibilityLabel={custom ? `Goal Custom ${goal}` : 'Goal Custom'} active={custom || editingGoal} onPress={() => setEditingGoal(true)} />
+          <Pill label={custom ? ct('Custom {n}', { n: goal }) : ct('Custom')} accessibilityLabel={custom ? ct('Goal Custom {n}', { n: goal }) : ct('Goal Custom')} active={custom || editingGoal} onPress={() => setEditingGoal(true)} />
         </Row>
         {editingGoal ? <GoalEditor initial={custom ? goal : undefined} onCancel={() => setEditingGoal(false)} onSave={(n) => { setSetting('simranGoal', n); setEditingGoal(false); }} /> : null}
 
         <SwitchRow
-          label="Breathing ring"
-          detail={reducedMotion ? 'Off while your phone has Reduce Motion on' : 'A slow ring to breathe with'}
+          label={ct('Breathing ring')}
+          detail={ct(reducedMotion ? 'Off while your phone has Reduce Motion on' : 'A slow ring to breathe with')}
           value={breathing}
           disabled={reducedMotion}
           onChange={(v) => setSetting('simranBreath', v)}
@@ -145,6 +147,7 @@ export default function Simran() {
 
 function NoteLine({ note, editing, setEditing, onSave }: { note: string; editing: boolean; setEditing: (v: boolean) => void; onSave: (s: string) => void }) {
   const t = useTheme();
+  const ct = useChrome();
   const [draft, setDraft] = useState(note);
   useEffect(() => { if (editing) setDraft(note); }, [editing, note]);
   if (editing) {
@@ -155,25 +158,25 @@ function NoteLine({ note, editing, setEditing, onSave }: { note: string; editing
           onChangeText={setDraft}
           maxLength={NOTE_MAX}
           autoFocus
-          placeholder="e.g. Waheguru ji"
+          placeholder={ct('e.g. Waheguru ji')}
           placeholderTextColor={t.sub}
-          accessibilityLabel="Your line under the count"
+          accessibilityLabel={ct('Your line under the count')}
           returnKeyType="done"
           onSubmitEditing={() => { onSave(cleanNote(draft)); setEditing(false); }}
           style={[type.body, { width: '100%', minHeight: 48, color: t.ink, backgroundColor: t.card, borderWidth: 1, borderColor: t.line, borderRadius: radius.field, paddingHorizontal: 14, textAlign: 'center' }]}
         />
         <Row style={{ justifyContent: 'center', marginTop: 10 }}>
-          <Pill label="Cancel" onPress={() => setEditing(false)} />
-          {note ? <Pill label="Remove" onPress={() => { onSave(''); setEditing(false); }} /> : null}
-          <Button title="Save" onPress={() => { onSave(cleanNote(draft)); setEditing(false); }} />
+          <Pill label={ct('Cancel')} onPress={() => setEditing(false)} />
+          {note ? <Pill label={ct('Remove')} onPress={() => { onSave(''); setEditing(false); }} /> : null}
+          <Button title={ct('Save')} onPress={() => { onSave(cleanNote(draft)); setEditing(false); }} />
         </Row>
       </View>
     );
   }
   return (
-    <Pressable onPress={() => setEditing(true)} accessibilityRole="button" accessibilityLabel={note ? `${note}. Edit your line under the count` : 'Add a line under the count'} style={{ minHeight: 48, paddingHorizontal: 12, justifyContent: 'center' }}>
+    <Pressable onPress={() => setEditing(true)} accessibilityRole="button" accessibilityLabel={note ? ct('{note}. Edit your line under the count', { note }) : ct('Add a line under the count')} style={{ minHeight: 48, paddingHorizontal: 12, justifyContent: 'center' }}>
       <Text style={note ? [typo('heading', note), { color: t.ink, textAlign: 'center' }] : [type.small, { color: t.sub, textDecorationLine: 'underline' }]}>
-        {note || 'Add a line under the count'}
+        {note || ct('Add a line under the count')}
       </Text>
     </Pressable>
   );
@@ -181,6 +184,7 @@ function NoteLine({ note, editing, setEditing, onSave }: { note: string; editing
 
 function GoalEditor({ initial, onSave, onCancel }: { initial?: number; onSave: (n: number) => void; onCancel: () => void }) {
   const t = useTheme();
+  const ct = useChrome();
   const [text, setText] = useState(initial ? String(initial) : '');
   const n = clampGoal(text);
   const save = () => { if (n !== null) onSave(n); };
@@ -192,17 +196,17 @@ function GoalEditor({ initial, onSave, onCancel }: { initial?: number; onSave: (
         keyboardType="number-pad"
         maxLength={6}
         autoFocus
-        placeholder="Your goal"
+        placeholder={ct('Your goal')}
         placeholderTextColor={t.sub}
-        accessibilityLabel="Custom goal"
+        accessibilityLabel={ct('Custom goal')}
         returnKeyType="done"
         onSubmitEditing={save}
         style={[type.bodyStrong, { width: 160, minHeight: 48, color: t.ink, backgroundColor: t.card, borderWidth: 1, borderColor: t.line, borderRadius: radius.field, paddingHorizontal: 14, textAlign: 'center' }]}
       />
-      {text && n === null ? <Text style={[type.small, { color: t.sub, marginTop: 6 }]}>Choose a number from 1 to 100,000</Text> : null}
+      {text && n === null ? <Text style={[type.small, { color: t.sub, marginTop: 6 }]}>{ct('Choose a number from 1 to 100,000')}</Text> : null}
       <Row style={{ justifyContent: 'center', marginTop: 10 }}>
-        <Pill label="Cancel" onPress={onCancel} />
-        <Button title="Set goal" onPress={save} disabled={n === null} />
+        <Pill label={ct('Cancel')} onPress={onCancel} />
+        <Button title={ct('Set goal')} onPress={save} disabled={n === null} />
       </Row>
     </View>
   );
