@@ -99,8 +99,73 @@ async function checkWraps(page, label) {
   check(!bad.length, `${label}: from 300 to 1280 wide no line holds only the closing mark, a number or one short word ${bad.slice(0, 3).join(' | ')}`);
 }
 
+// The reminder switch (job 207), with a stand-in for the browser's notifications: allow, say no, and no notifications at all.
+async function reminderStep(width, scheme, answer) {
+  const { ctx, page, errors } = await open(browser, { on: true, width });
+  await page.emulateMedia({ colorScheme: scheme });
+  await page.clock.install({ time: new Date(2026, 11, 14, 3, 58, 0) });
+  await page.addInitScript((a) => {
+    window.__shown = []; window.__asked = 0;
+    if (a === 'unsupported') { delete window.Notification; return; }
+    class N { constructor(title) { window.__shown.push(title); } }
+    N.permission = localStorage.getItem('test-perm') || 'default';
+    N.requestPermission = async () => { window.__asked++; N.permission = a; localStorage.setItem('test-perm', a); return a; };
+    window.Notification = N;
+  }, answer);
+  await page.goto(origin + '/', { waitUntil: 'load' });
+  await page.waitForURL(/\/onboarding/, { timeout: 20000 });
+  for (let i = 0; i < 2; i++) { await btn(page, 'Next').click(); await settle(page, 300); }
+  const tag = `${width} ${scheme} ${answer}`;
+  const sw = page.getByRole('switch', { name: 'Amritvela and Nitnem reminder' });
+  const checked = () => sw.getAttribute('aria-checked');
+  const see = (text) => page.getByText(text).first().isVisible();
+  check(await checked() === 'false', `${tag}: the switch starts off`);
+  await sw.click(); await settle(page, 500);
+  check(await page.getByRole('button', { name: /Amrit Vela reminder hour, later/ }).count() === 1 && await page.getByRole('button', { name: /Nitnem hour, later/ }).count() === 1, `${tag}: both time pickers show`);
+  check(await see('needs your permission to show notifications') && await see('only while this page is open'), `${tag}: the reason and the open-page note show`);
+  check(await page.evaluate(() => window.__asked) === 0, `${tag}: the browser has not been asked yet`);
+  if (answer !== 'unsupported') {
+    check(await checked() === 'true', `${tag}: the switch is visibly on`);
+    await shot(page, `${width}-${scheme}-${answer}-ask`);
+    await btn(page, 'Continue').click(); await settle(page, 700);
+    check(await page.evaluate(() => window.__asked) === 1, `${tag}: Continue asks the browser once`);
+  }
+  const live = () => page.locator('[aria-live="polite"]').allInnerTexts().then((a) => a.join(' '));
+  if (answer === 'granted') {
+    check((await live()).includes('Reminder set for 04:00, 07:00'), `${tag}: the result is read out`);
+    check(await checked() === 'true', `${tag}: the switch stays on`);
+    await shot(page, `${width}-${scheme}-granted-set`);
+    await page.clock.runFor(3 * 60 * 1000); await settle(page, 300);
+    check((await page.evaluate(() => window.__shown)).join() === 'Amrit Vela', `${tag}: the open page shows the reminder at its time, once`);
+    await sw.click(); await settle(page, 700);
+    check(await checked() === 'false' && !(await live()).includes('Reminder set'), `${tag}: switching off removes the result`);
+    const stored = () => page.evaluate(() => JSON.parse(localStorage.getItem('sangat-saathi:reminders:v1')));
+    check(!(await stored()).amrit.enabled && !(await stored()).nitnem.enabled, `${tag}: switching off is saved`);
+    await sw.click(); await settle(page, 700);
+    check(await page.evaluate(() => window.__asked) === 1 && (await live()).includes('Reminder set for 04:00, 07:00'), `${tag}: on again is set without asking twice`);
+    await btn(page, 'Skip').click(); await page.waitForURL(/\/welcome/, { timeout: 10000 });
+    await page.goto(origin + '/settings', { waitUntil: 'load' }); await settle(page, 1500);
+    const amrit = page.getByRole('switch', { name: 'Remind me at 04:00' }), nitnem = page.getByRole('switch', { name: 'Remind me at 07:00' });
+    check(await amrit.getAttribute('aria-checked') === 'true' && await nitnem.getAttribute('aria-checked') === 'true', `${tag}: Settings shows both reminders on`);
+    await amrit.scrollIntoViewIfNeeded(); await shot(page, `${width}-${scheme}-settings`);
+    await nitnem.click(); await settle(page, 700);
+    check(!(await stored()).nitnem.enabled, `${tag}: Settings can cancel the Nitnem reminder`);
+  } else {
+    const said = answer === 'denied' ? 'Notifications are turned off' : answer === 'default' ? 'You did not allow notifications' : 'This browser cannot show notifications';
+    check((await live()).includes(said) && !(await live()).includes('Reminder set'), `${tag}: an honest line says so`);
+    check(await checked() === 'false', `${tag}: the switch does not claim to be on`);
+    await shot(page, `${width}-${scheme}-${answer}`);
+  }
+  check(await noSideScroll(page), `${tag}: no sideways scroll`);
+  check(!errors.length, `${tag}: no console errors ${errors.slice(0, 2).join(' | ')}`);
+  await ctx.close();
+}
+
 const browser = await chromium.launch();
 try {
+  for (const width of [390, 1280]) {
+    for (const [scheme, answer] of [['light', 'granted'], ['dark', 'denied'], ['dark', 'granted'], ['light', 'unsupported'], ['light', 'default']]) await reminderStep(width, scheme, answer);
+  }
   for (const width of [390, 1280]) {
     console.log(`\n== width ${width}, switch on ==`);
     const { ctx, page, errors } = await open(browser, { on: true, width });
@@ -138,7 +203,6 @@ try {
     await btn(page, 'Next').click(); await btn(page, 'Next').click(); await settle(page, 400);
     check(await page.getByText('Step 3 of 9').isVisible(), 'reminders step');
 
-    // Reminders: a web page cannot send a reminder while closed, so the switch only answers; the step must keep working.
     await page.getByRole('switch').first().click(); await settle(page, 700);
     check(await btn(page, 'Next').isVisible(), 'the reminder switch can be pressed and the step keeps working');
 

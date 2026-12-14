@@ -51,7 +51,9 @@ export function ReminderStep() {
   };
   // A tap of its own, so the reason above is read before the question appears.
   const allow = async () => {
-    const p = await askPermission(false);
+    let p = await askPermission(false);
+    // A browser that was told no will not ask again, so "switch it on again" would be wrong there.
+    if (isWeb && p === 'denied' && (await currentPermission()) === 'blocked') p = 'blocked';
     if (p === 'granted') await turnOn();
     else if (p === 'unsupported') show('noBrowser', w.noBrowser);
     else if (p === 'blocked') show('blocked', w.blocked);
