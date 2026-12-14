@@ -4,8 +4,7 @@ import React, { useState } from 'react';
 import { Text, View } from 'react-native';
 import { TextBox } from '@/keyboard/Keyboard';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
-import { Ionicons } from '@expo/vector-icons';
-import { Button, GURMUKHI_LINE, MIN_TOUCH, Screen, fonts, type, useTheme } from '@/ui';
+import { Button, GURMUKHI_LINE, MIN_TOUCH, Screen, fonts, type, useTheme, radius } from '@/ui';
 import { API_URL, useContent } from '@/content';
 import {
   MAX_ITEMS, MAX_NAME, MAX_TEXT, addItem, checkText, copyTheme, deleteList, editItem, isTheme, linesFor, moveItem, newId, removeItem, renameList,
@@ -14,10 +13,11 @@ import {
 import { WORDS } from '@/affirmations/words';
 import { CAN_RECORD, update, useAffirmations } from '@/affirmations/storage';
 import { AffOff, Help, RecordSheet, RoundButton } from '@/affirmations/components';
+import { Icon } from '@/art/Icon';
 import { S, THEME_TEXT } from '@/affirmations/strings';
 import { cleanTvCode, sendToTv } from '@/affirmations/tv';
 
-const input = (t: ReturnType<typeof useTheme>) => ({ flex: 1, minHeight: MIN_TOUCH + 4, borderRadius: 14, borderWidth: 1, borderColor: t.line, backgroundColor: t.card, paddingHorizontal: 14, color: t.ink, fontFamily: fonts.body, fontSize: 16 });
+const input = (t: ReturnType<typeof useTheme>) => ({ flex: 1, minHeight: MIN_TOUCH + 4, borderRadius: radius.field, borderWidth: 1, borderColor: t.line, backgroundColor: t.card, paddingHorizontal: 14, color: t.ink, fontFamily: fonts.body, fontSize: 16 });
 
 export default function AffirmationList() {
   const t = useTheme();
@@ -126,7 +126,7 @@ export default function AffirmationList() {
                   {theme && st.prefs.showPunjabi && l.pa ? <Text style={{ fontFamily: fonts.gurmukhi, fontSize: 15, lineHeight: GURMUKHI_LINE(15), color: t.sub }}>{l.pa}</Text> : null}
                   {st.recordings[l.id] ? (
                     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
-                      <Ionicons name="mic" size={14} color={t.icon} />
+                      <Icon name="mic" size={14} color={t.icon} />
                       <Text style={[type.small, { color: t.sub }]}>{S.recorded}</Text>
                     </View>
                   ) : null}

@@ -2,7 +2,8 @@
 import React from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { router, Stack } from 'expo-router';
-import { Button, IconChip, ListGroup, ListItem, P, Screen, SectionTitle, type, useIconText, useTheme, type IconName } from '@/ui';
+import { Button, ListGroup, ListItem, P, Screen, SectionTitle, type, useTheme, type IconName } from '@/ui';
+import { Icon } from '@/art/Icon';
 import { useContent } from '@/content';
 import { THEMES, countByTheme, type Source, type ThemeId } from '@/affirmations/logic';
 import { WORDS } from '@/affirmations/words';
@@ -19,7 +20,6 @@ const startPlaying =(source: Source) => { update((s) => ({ ...s, source })); rou
 
 export default function Affirmations() {
   const t = useTheme();
-  const it = useIconText();
   const { on } = useContent();
   const st = useAffirmations();
   if (!on('affirmations')) return <AffOff />;
@@ -28,33 +28,38 @@ export default function Affirmations() {
     <>
       <Stack.Screen options={{ title: S.title }} />
       <Screen>
-        <Text style={[type.overline, { color: it }]}>{S.subtitle.toUpperCase()}</Text>
+        <Text accessibilityRole="header" style={[type.title, { color: t.ink }]}>{S.subtitle}</Text>
         <P muted style={{ marginTop: 4, marginBottom: 12 }}>{S.intro}</P>
         {!ready ? <FirstNote /> : null}
 
         <SectionTitle title={S.themes} />
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 12 }}>
+        {/* The themes are greyed until the note is read: say why. */}
+        {!ready ? <P muted>{S.startAfterNote}</P> : null}
+        <View>
           {THEMES.map((th) => (
-            <View key={th} style={{ width: '48%', borderRadius: 20, borderWidth: 1, borderColor: t.line, backgroundColor: t.card, overflow: 'hidden' }}>
+            <View key={th} style={{ flexDirection: 'row', alignItems: 'stretch', borderBottomWidth: 1, borderBottomColor: t.line }}>
               <Pressable
                 onPress={() => startPlaying({ kind: 'theme', theme: th })}
                 disabled={!ready}
                 accessibilityRole="button"
                 accessibilityLabel={`${S.start}: ${THEME_TEXT[th].label}. ${THEME_TEXT[th].detail}`}
                 accessibilityState={{ disabled: !ready }}
-                style={({ pressed }) => ({ padding: 16, minHeight: 120, opacity: !ready ? 0.5 : pressed ? 0.85 : 1 })}
+                style={({ pressed }) => ({ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 72, paddingVertical: 12, opacity: !ready ? 0.5 : pressed ? 0.85 : 1 })}
               >
-                <IconChip icon={ICONS[th]} tone={th === 'sleep' || th === 'calm' ? 'mint' : 'sand'} />
-                <Text style={[type.heading, { color: t.ink, marginTop: 10 }]}>{THEME_TEXT[th].label}</Text>
-                <Text style={[type.small, { color: t.sub }]}>{THEME_TEXT[th].detail}</Text>
+                <Icon name={ICONS[th]} size={24} color={t.icon} />
+                <View style={{ flex: 1 }}>
+                  <Text style={[type.heading, { color: t.ink }]}>{THEME_TEXT[th].label}</Text>
+                  <Text style={[type.small, { color: t.sub }]}>{THEME_TEXT[th].detail}</Text>
+                </View>
               </Pressable>
               <Pressable
                 onPress={() => router.push({ pathname: '/affirmations/list', params: { theme: th } })}
                 accessibilityRole="button"
                 accessibilityLabel={`${S.open}: ${THEME_TEXT[th].label}`}
-                style={({ pressed }) => ({ minHeight: 44, borderTopWidth: 1, borderTopColor: t.line, paddingHorizontal: 16, justifyContent: 'center', opacity: pressed ? 0.7 : 1 })}
+                style={({ pressed }) => ({ minWidth: 96, paddingLeft: 12, alignItems: 'flex-end', justifyContent: 'center', opacity: pressed ? 0.6 : 1 })}
               >
-                <Text style={[type.small, { color: t.ink }]}>{S.open} · {S.lines(COUNTS[th])}</Text>
+                <Text style={[type.label, { color: t.ink }]}>{S.open}</Text>
+                <Text style={[type.small, { color: t.sub }]}>{S.lines(COUNTS[th])}</Text>
               </Pressable>
             </View>
           ))}

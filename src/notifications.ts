@@ -7,6 +7,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Platform } from 'react-native';
 import { alertLink } from '@/news/logic';
 import { openLink } from '@/links/open';
+import { explainFirst } from '@/onboarding/explain';
 
 Notifications.setNotificationHandler({
   handleNotification: async () => ({ shouldPlaySound: true, shouldSetBadge: false, shouldShowBanner: true, shouldShowList: true }),
@@ -94,6 +95,7 @@ export async function ensurePermission(ask = true): Promise<Permission> {
     let p = await Notifications.getPermissionsAsync();
     if (isGranted(p)) return 'granted';
     if (!ask || !p.canAskAgain) return p.canAskAgain ? 'denied' : 'blocked';
+    if (!(await explainFirst('notifications'))) return 'denied'; // the short explainer first (feat_onboarding); nothing while it is off
     p = await Notifications.requestPermissionsAsync({ ios: { allowAlert: true, allowSound: true, allowBadge: false } });
     if (isGranted(p)) return 'granted';
     return p.canAskAgain ? 'denied' : 'blocked';

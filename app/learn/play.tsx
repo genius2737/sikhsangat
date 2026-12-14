@@ -1,7 +1,9 @@
 import React, { useCallback, useMemo, useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
-import { Card, P, radius, type } from '@/ui';
+import { radius, type } from '@/ui';
+import { LearnPhatti } from '@/art';
+import { StateNote } from '@/page/parts';
 import { useMiniPlayerSpace } from '@/listen/placement';
 import { useCourse, useCourseData, useCourseExperience, useExperience, useLearn, useLearnData, useLook, useScreenReader, useSpeech, useToday } from '@/learn/hooks';
 import { Round, Solved } from '@/learn/games';
@@ -132,7 +134,7 @@ function Play() {
     <ScrollView scrollEnabled={scroll} style={{ flex: 1, backgroundColor: t.bg }} contentContainerStyle={{ padding: 20, paddingBottom: 48 + extra }} keyboardShouldPersistTaps="handled">
       <Stack.Screen options={{ title }} />
       {!ready ? null : locked ? (
-        <Card><P>{inCourse ? `This step is not open yet. Pass the quick check in step ${step} first.` : `This level is not open yet. Reach 80% in Level ${level - 1} first, or take the placement check.`}</P></Card>
+        <StateNote art={LearnPhatti} body={inCourse ? `This step is not open yet. Pass the quick check in step ${step} first.` : `This level is not open yet. Reach 80% in Level ${level - 1} first, or take the placement check.`} />
       ) : (
         <>
           <View
@@ -141,7 +143,7 @@ function Play() {
             style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 12, flexWrap: 'wrap' }}
           >
             <View style={{ flexDirection: 'row', gap: 4 }}>
-              {TIERS.map((_, k) => <View key={k} style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: k <= tier ? t.accent : t.track }} />)}
+              {TIERS.map((_, k) => <View key={k} style={{ width: 10, height: 10, borderRadius: radius.round, backgroundColor: k <= tier ? t.accent : t.track }} />)}
             </View>
             <Text style={[type.small, { color: t.sub, fontSize: 13 * ax.textScale }]}>
               {TIERS[tier].name}{pool ? ` · ${openNow} of ${pool.keys.length} ${pool.label} · ${masteredIn(adapt.state, pool.keys)} mastered` : ''}

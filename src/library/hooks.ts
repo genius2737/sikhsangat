@@ -8,7 +8,7 @@ import {
 import { parseWords, type WordTimings } from './wordsync';
 import { parseKirtanLines, type KirtanTimings } from './kirtansync';
 import { aidsFromPage, aidsFromShabad, shabadsOf, type LineAids } from './kirtanText';
-import { angUrl, angsAhead, wantOfAng } from './rowsLogic';
+import { angUrl, angsAhead, wantOfAng, keepRecent } from './rowsLogic';
 import { fetchJson } from '@/api/banidb';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { HttpError, getJson, linesPath, wordsPath } from './api';
@@ -66,6 +66,7 @@ export function useTracks(p: { heading?: string; artist?: string; album?: string
   const [load, setLoad] = useState<Load>('loading');
   const [more, setMore] = useState<'idle' | 'loading' | 'error'>('idle');
   const key = useRef('');
+  const [answered, setAnswered] = useState<string | null>(null); // the filters the server has answered
   const shown = useRef<LibraryTrack[]>([]);
 
   const fetchPage = useCallback(async (k: string, offset: number) => {
@@ -83,7 +84,7 @@ export function useTracks(p: { heading?: string; artist?: string; album?: string
     const k = `${base}#${Date.now()}`;
     key.current = k; shown.current = [];
     setTracks([]); setTotal(0); setMore('idle'); setLoad('loading');
-    fetchPage(k, 0).then(() => { if (key.current === k) setLoad('ready'); }, (e) => { if (key.current === k) setLoad(loadOf(e)); });
+    fetchPage(k, 0).then(() => { if (key.current === k) { setLoad('ready'); setAnswered(base); } }, (e) => { if (key.current === k) setLoad(loadOf(e)); });
   }, [base, fetchPage]);
 
   useEffect(() => {
@@ -99,7 +100,7 @@ export function useTracks(p: { heading?: string; artist?: string; album?: string
     fetchPage(k, shown.current.length).then(() => { if (key.current === k) setMore('idle'); }, () => { if (key.current === k) setMore('error'); });
   }, [load, more, total, fetchPage]);
 
-  return { tracks, total, load, more, loadMore, reload, canLoadMore: load === 'ready' && hasMore(tracks.length, total) };
+  return { tracks, total, answered: answered === base, load, more, loadMore, reload, canLoadMore: load === 'ready' && hasMore(tracks.length, total) };
 }
 
 export const searchReady = (q: string) => q.trim().length >= MIN_SEARCH;
@@ -190,7 +191,8 @@ export function useKirtanAids(tm: KirtanTimings | null, wanted: boolean): AidsSt
       if (raw) aidsFromShabad(raw, want, used).forEach((v, id) => aids.set(id, v));
       return !!raw;
     })).then((got) => {
-      if (got.some(Boolean)) aidsCache.set(tm.id, { aids, used });
+      // Kept for the session only when every shabad answered: a part answer is asked again on the next open.
+      if (got.every(Boolean)) aidsCache.set(tm.id, { aids, used });
       if (live) setSt({ aids, used, state: got.some(Boolean) ? 'ready' : 'offline' });
     });
     return () => { live = false; };
@@ -217,7 +219,9 @@ export function useAngAids(tm: WordTimings | null, focus: number, wanted: boolea
     let live = true;
     for (const ang of angsAhead(tm.lines, focus)) {
       const ck = key(ang);
-      if (angCache.has(ck) || angBusy.has(ck)) continue;
+      const held = angCache.get(ck);
+      if (held) keepRecent(angCache, ck, held); // still playing: not the next to be dropped
+      if (held || angBusy.has(ck)) continue;
       angBusy.add(ck);
       const k = `banidb:kang:${ang}`;
       (async () => {
@@ -226,7 +230,7 @@ export function useAngAids(tm: WordTimings | null, focus: number, wanted: boolea
         catch { try { const c = await AsyncStorage.getItem(k); raw = c ? JSON.parse(c) : null; } catch { raw = null; } }
         if (raw) {
           const used = new Set<string>();
-          angCache.set(ck, { aids: aidsFromPage(raw, wantOfAng(tm.lines, ang), used), used });
+          keepRecent(angCache, ck, { aids: aidsFromPage(raw, wantOfAng(tm.lines, ang), used), used });
         }
       })().finally(() => { angBusy.delete(ck); if (live) tick((n) => n + 1); });
     }

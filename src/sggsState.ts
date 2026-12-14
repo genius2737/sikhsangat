@@ -127,7 +127,12 @@ export async function loadAng(ang: number): Promise<Verse[]> {
   await loadSggsState();
   if (state.cached.includes(ang)) {
     const copy = await readCopy(ang);
-    if (copy) { remember(ang); return copy; }
+    if (copy) {
+      remember(ang);
+      // Copies saved before the Punjabi meaning was kept are refreshed behind the reader, for the next opening.
+      if (!copy.some((v) => v.punjabi)) download(ang).catch(() => {});
+      return copy;
+    }
   }
   return download(ang);
 }

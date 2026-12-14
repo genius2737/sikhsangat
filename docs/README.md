@@ -61,6 +61,8 @@ One line per file in this folder. Each line says what the doc covers. Feature do
 - [TV.md](TV.md) - TV app for LG and Samsung.
 - [TV-ANDROID.md](TV-ANDROID.md) - TV app on Android TV and Google TV.
 - [PHONE-TEST.md](PHONE-TEST.md) - Phone test steps (owner request v5, part 2.6).
+- [PHONE-TEST-redesign.md](PHONE-TEST-redesign.md) - 45-minute check of the redesign preview on an Android phone and an iPhone.
+- [NATIVE-READER-PACK.html](NATIVE-READER-PACK.html) / [native-reader-pack.csv](native-reader-pack.csv) - Punjabi and Hindi text for a native reader. Send parts 1 and 2 (the HTML) or the CSV; a later job reads the filled `ok_or_change_to` column.
 
 ## Setup, hosting and release
 
@@ -83,6 +85,7 @@ One line per file in this folder. Each line says what the doc covers. Feature do
 ## Admin dashboard and process
 
 - [ADMIN-PLAY.md](ADMIN-PLAY.md) - Play and Preview in the dashboard.
+- [PREVIEW-AUTO.md](PREVIEW-AUTO.md) - The self-updating combined preview (update-preview.ps1).
 - [ADMIN-PREVIEW.md](ADMIN-PREVIEW.md) - Preview and Feature check in the dashboard.
 - [ADMIN-SEARCH.md](ADMIN-SEARCH.md) - Search in the dashboard.
 - [CHANGELOG.md](CHANGELOG.md) - Changelog.

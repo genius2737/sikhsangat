@@ -1,9 +1,13 @@
 // Sehaj Paath - Giani Mehnga Singh (docs/SEHAJ-PAATH.md): plays the owner's own copies of the recordings from one
 // folder on the server (SEHAJ_AUDIO_DIR). Only the 143 file names listed in the app's data are ever served, and the
 // files are only read. Byte ranges are answered, so the player can seek. Zero dependencies; tested by sehaj.test.js.
+// feat_sehaj_speed_fix: a second folder (SEHAJ_CORRECTED_DIR) may hold corrected-speed copies under the same names,
+// with corrected.json: { "<file name>": { "timeScale": new length / original length } } for their word timings.
 const fs = require('fs');
 const path = require('path');
-const NAMES = new Set(require('../src/data/seed/sehaj_mehnga.json').tracks.map((t) => t.file));
+const TRACKS = require('../src/data/seed/sehaj_mehnga.json').tracks;
+const NAMES = new Set(TRACKS.map((t) => t.file));
+const SCALED = 'timing scaled, not verified';
 
 const HEAD = { 'Access-Control-Allow-Origin': '*' };
 function refuse(res, code, error, extra = {}) {
@@ -20,11 +24,29 @@ function rangeOf(header, size) {
   return first <= last && first < size ? [first, last] : [];
 }
 
-const audio = (dir) => (req, res, encoded) => {
+const isFile = (f) => { try { return fs.statSync(f).isFile(); } catch { return false; } };
+
+// The word timings to serve for mehnga-NNN. The published ones are of the original recording, so for a corrected copy
+// every time is scaled; null when the copy has no usable scale (no highlight is better than a wrong one).
+function correctedWords(correctedDir, id, words) {
+  const track = TRACKS.find((t) => t.no === Number(id.slice(7)));
+  if (!words || !track || !isFile(path.join(correctedDir, track.file))) return words;
+  let k = 0;
+  try { k = Number(JSON.parse(fs.readFileSync(path.join(correctedDir, 'corrected.json'), 'utf8'))[track.file].timeScale); } catch {}
+  if (!(k > 0 && Number.isFinite(k))) return null;
+  const at = (s) => Math.round(s * k * 1000) / 1000;
+  return {
+    ...words, tier: 'unverified', note: SCALED, method: `${SCALED}; ${words.method}`,
+    sequence: words.sequence.map((l) => ({ ...l, words: l.words.map((w) => ({ ...w, start: at(w.start), end: at(w.end) })) })),
+  };
+}
+
+const audio = (dir, correctedDir) => (req, res, encoded, useCorrected) => {
   let name = '';
   try { name = decodeURIComponent(encoded); } catch {}
   if (!NAMES.has(name)) return refuse(res, 404, 'not found');
-  const file = path.join(dir, name);
+  const copy = useCorrected ? path.join(correctedDir, name) : '';
+  const file = copy && isFile(copy) ? copy : path.join(dir, name);
   fs.stat(file, (err, st) => {
     if (err || !st.isFile()) return refuse(res, 404, 'This recording is not on the server');
     const range = rangeOf(req.headers.range, st.size);
@@ -32,7 +54,7 @@ const audio = (dir) => (req, res, encoded) => {
     const [first, last] = range || [0, st.size - 1];
     res.writeHead(range ? 206 : 200, {
       ...HEAD, 'Content-Type': 'audio/mpeg', 'Accept-Ranges': 'bytes', 'Content-Length': last - first + 1,
-      'Cache-Control': 'public, max-age=86400', ...(range ? { 'Content-Range': `bytes ${first}-${last}/${st.size}` } : {}),
+      'Cache-Control': useCorrected ? 'no-cache' : 'public, max-age=86400', ...(range ? { 'Content-Range': `bytes ${first}-${last}/${st.size}` } : {}),
     });
     if (req.method === 'HEAD' || !st.size) return res.end();
     const stream = fs.createReadStream(file, { start: first, end: last });
@@ -42,4 +64,4 @@ const audio = (dir) => (req, res, encoded) => {
   });
 };
 
-module.exports = { audio, rangeOf };
+module.exports = { audio, correctedWords, rangeOf };

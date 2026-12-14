@@ -1,7 +1,7 @@
 // Tests for the accessibility pass (src/a11y.ts, feat_a11y_pass). Run: npm run test:a11y
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
-import { FOCUS_STYLE_ID, ICON_TEXT_LIGHT, contrastRatio, decorative, iconTextColor, pillLabel, verseRowRole, gurmukhiLang, hitSlopFor, setFocusRing, REDUCED_MOTION_FLAG, REDUCED_MOTION_STYLE_ID, REDUCED_MOTION_CSS, motionOff, scrollAnimated, stackAnimation, modalAnimation, setReducedMotionCss } from './a11y.ts';
+import { readdirSync, readFileSync } from 'node:fs';
+import { FOCUS_STYLE_ID, ICON_TEXT_LIGHT, contrastRatio, decorative, iconTextColor, pillLabel, verseRowRole, gurmukhiLang, hitSlopFor, setFocusRing, REDUCED_MOTION_FLAG, REDUCED_MOTION_STYLE_ID, REDUCED_MOTION_CSS, motionOff, scrollAnimated, stackAnimation, modalAnimation, setReducedMotionCss, pressedState } from './a11y.ts';
 
 let n = 0;
 const test = (name, fn) => { try { fn(); n++; } catch (e) { console.error('FAIL ' + name, e); process.exitCode = 1; } };
@@ -42,7 +42,7 @@ test('Gurmukhi text is only tagged, never rewritten', () => {
   assert.match(ui, /gurmukhiLang\(a11y\)/);
 });
 test('darker icon text token passes 4.5:1 on the light cards, only when on', () => {
-  for (const bg of ['#FFFFFF', '#F5EFE4', '#FBF7EE']) assert.ok(contrastRatio(ICON_TEXT_LIGHT, bg) >= 4.5, bg);
+  for (const bg of ['#FFFFFF', '#FFFDF8', '#FBF8F1', '#FDFAF3']) assert.ok(contrastRatio(ICON_TEXT_LIGHT, bg) >= 4.5, bg);
   assert.ok(contrastRatio('#C26A0A', '#FFFFFF') < 4.5);
   assert.equal(iconTextColor(true, '#C26A0A'), ICON_TEXT_LIGHT);
   assert.equal(iconTextColor(false, '#C26A0A'), '#C26A0A');
@@ -65,7 +65,8 @@ test('wiring: Reader and Pill use the helpers, Gurbani text untouched', () => {
 });
 test('pothi shabad About label uses the darker icon text colour (job 27)', () => {
   const s = readFileSync(new URL('../app/pothi/shabad.tsx', import.meta.url), 'utf8');
-  assert.match(s, /useIconText\(\)/);
+  // from the pothi's own theme, so night reading with a light app stays readable
+  assert.match(s, /iconText = iconTextColor\(useA11yPass\(\), t\.icon\)/);
   assert.match(s, /color: iconText \}\]\}>\{S\.about\}/);
   // t.icon stays for real icons and spinners only, never as Text colour
   assert.equal((s.match(/<Text[^\n]*color: t\.icon/g) || []).length, 0);
@@ -106,5 +107,27 @@ test("reduced motion: wiring in layout, reader, synced text", () => {
   assert.match(rd("./Reader.tsx"), /scrollAnimated[(]still/);
   assert.match(rd("./library/SyncedText.tsx"), /scrollAnimated[(]still/);
   assert.match(rd("../app/pothi/shabad.tsx"), /scrollAnimated[(]still/);
+});
+test('a chosen chip says so on the web; a plain button says nothing', () => {
+  assert.deepEqual(pressedState(true), { 'aria-pressed': true });
+  assert.deepEqual(pressedState(false), { 'aria-pressed': false });
+  assert.deepEqual(pressedState(undefined), {});
+});
+test('every checked, selected or open state has the aria prop the web reads', () => {
+  // Left out on purpose: a lit harmonium key has its own hint; the spoken word in the Voice Tutor is not a control.
+  const skip = ['harmonium/Keyboard.tsx', 'voice/components.tsx'];
+  const missing = [];
+  for (const dir of ['../app/', './']) {
+    for (const f of readdirSync(new URL(dir, import.meta.url), { recursive: true })) {
+      const name = String(f).replace(/\\/g, '/');
+      if (!name.endsWith('.tsx') || skip.includes(name)) continue;
+      const text = readFileSync(new URL(dir + name, import.meta.url), 'utf8');
+      for (const m of text.matchAll(/accessibilityState=\{\{[^{}]*\b(checked|selected|expanded)\b[^{}]*\}\}/g)) {
+        const near = text.slice(Math.max(0, m.index - 300), m.index + 500);
+        if (!/aria-checked|aria-selected|aria-expanded|pressedState\(/.test(near)) missing.push(`${name}: ${m[0]}`);
+      }
+    }
+  }
+  assert.deepEqual(missing, []);
 });
 console.log(`a11y: ${n} passed`);

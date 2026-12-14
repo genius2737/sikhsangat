@@ -93,9 +93,18 @@ function start(env = {}) {
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const PW = 'correct horse 42', PW2 = 'a brand new one 7';
 
-const one = start(), two = start({ ACCOUNT_SESSION_MS: '1500' });
+// Waits until the server answers, however slow the PC is (up to 60 seconds).
+async function ready(s) {
+  for (const end = Date.now() + 60000; ; await wait(100)) {
+    try { await s.j('GET', '/api/content'); return; } catch (e) { if (Date.now() > end) throw e; }
+  }
+}
+// Short sessions, but long enough that a busy PC finishes a few requests before one runs out.
+const SHORT_MS = 10000;
+
+const one = start(), two = start({ ACCOUNT_SESSION_MS: String(SHORT_MS) });
 (async () => {
-  await wait(1300);
+  await Promise.all([ready(one), ready(two)]);
   const { j } = one;
   let r = await j('GET', '/api/content'); ok(r.j.config.feat_accounts === 'off', 'feat_accounts is off by default');
   r = await j('POST', '/api/account/signup', { username: 'harpreet', password: PW }); ok(r.s === 403 && r.j.off, 'sign-up is refused while feat_accounts is off');
@@ -181,10 +190,10 @@ const one = start(), two = start({ ACCOUNT_SESSION_MS: '1500' });
   const t2 = (await k('POST', '/api/admin/login', { password: 'testpw' })).j.token;
   await k('PUT', '/api/admin/config', { ...cfg, feat_accounts: 'on' }, t2);
   r = await k('POST', '/api/account/signup', { username: 'kaur@example.com', password: PW });
-  const tok1 = r.j.token, code2 = r.j.recoveryCode;
-  ok(r.s === 201 && r.j.expiresAt - Date.now() <= 1500, 'sign-up on a server with short sessions');
+  const tok1 = r.j.token, code2 = r.j.recoveryCode, runsOut = r.j.expiresAt;
+  ok(r.s === 201 && r.j.expiresAt - Date.now() <= SHORT_MS, 'sign-up on a server with short sessions');
   r = await k('GET', '/api/account/me', null, tok1); ok(r.s === 200, 'token works before it runs out');
-  await wait(1700);
+  await wait(Math.max(0, runsOut - Date.now()) + 200);
   r = await k('GET', '/api/account/me', null, tok1); ok(r.s === 401 && r.j.expired === true && /run out/.test(r.j.error), 'token expiry: an old token is refused and says why');
   r = await k('POST', '/api/account/recover', { username: 'KAUR@example.com', code: 'AAAA-BBBB-CCCC-DDDD', password: PW2 }); ok(r.s === 401 && r.j.field === 'code', 'recover: a wrong code is refused');
   for (let i = 0; i < 5; i++) await k('POST', '/api/account/signin', { username: 'kaur@example.com', password: 'someone else guessing ' + i });

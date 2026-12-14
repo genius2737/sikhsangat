@@ -1,128 +1,22 @@
-import React, { createContext, useCallback, useContext } from 'react';
-import { Pressable, ScrollView, StyleProp, StyleSheet, Text, TextStyle, View, ViewStyle } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
+import { LayoutChangeEvent, Platform, Pressable, ScrollView, StyleProp, StyleSheet, Text, TextStyle, useWindowDimensions, View, ViewStyle } from 'react-native';
+import { Icon, IconName } from './art/Icon';
 import { Href, router, useFocusEffect } from 'expo-router';
 import { setStatusBarStyle } from 'expo-status-bar';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import {
-  Fraunces_400Regular_Italic,
-  Fraunces_600SemiBold,
-  Fraunces_700Bold,
-} from '@expo-google-fonts/fraunces';
-import { DMSans_400Regular, DMSans_500Medium, DMSans_700Bold } from '@expo-google-fonts/dm-sans';
-import {
-  NotoSansGurmukhi_400Regular,
-  NotoSansGurmukhi_600SemiBold,
-} from '@expo-google-fonts/noto-sans-gurmukhi';
-// Hindi (Devanagari) text typed with the in-app keyboard (feat_keyboard), and its Hindi keys.
-import { NotoSansDevanagari_400Regular } from '@expo-google-fonts/noto-sans-devanagari';
 import { useDark } from './store';
 import { useContent } from './content';
 import { useMiniPlayerSpace } from './listen/placement';
 import { A11Y_FLAG, REDUCED_MOTION_FLAG, decorative, gurmukhiLang, iconTextColor, motionOff, pillLabel } from './a11y';
 import { useReducedMotion } from './simran/hooks';
+import { pressedState } from '@/a11y';
+import { shortLabel } from './scrollRowLogic';
 
-// ---------- Colour tokens ----------
-// Keys up to onPrimary are the original palette shape; keep them, other screens use them.
-export const light = {
-  bg: '#F5EFE4',
-  card: '#FFFFFF',
-  ink: '#12303F',
-  sub: '#4F6470',
-  line: '#E4DAC8',
-  primary: '#12303F',
-  accent: '#F2B134',
-  onPrimary: '#FFFFFF',
-  reader: '#FBF7EE',
-  icon: '#C26A0A', // deep marigold, icons only (not body text)
-  onAccent: '#12303F',
-  mint: '#E3EEEB',
-  sand: '#FCE9C4',
-  navy: '#12303F', // hero blocks (Hukamnama card, Sakhi header, Simran)
-  onNavy: '#F5EFE4',
-  onNavySub: '#C3CED3',
-  track: '#E4DAC8',
-};
-export const dark: typeof light = {
-  bg: '#0C1718',
-  card: '#13262A',
-  ink: '#F2EBDD',
-  sub: '#9DB0B1',
-  line: '#22393D',
-  primary: '#F2B134',
-  accent: '#F2B134',
-  onPrimary: '#0C1718',
-  reader: '#0F1D1F',
-  icon: '#F2B134',
-  onAccent: '#12303F',
-  mint: '#1B3532',
-  sand: '#3A2F17',
-  navy: '#12303F',
-  onNavy: '#F2EBDD',
-  onNavySub: '#B5C4C6',
-  track: '#22393D',
-};
-export type Palette = typeof light;
-
-// ---------- Admin accent (config.accent) ----------
-// The same rules live in backend/admin.html (live preview); keep the two in sync.
-export const DEFAULT_ACCENT = '#F2B134';
-// The backend's built-in default before the design existed; it means "not set", so it keeps the design marigold.
-const LEGACY_DEFAULT = '#B7791F';
-const HEX = /^#[0-9a-fA-F]{6}$/;
-const WHITE = '#FFFFFF';
-const BLACK = '#000000';
-
-// A valid #RRGGBB (upper case), or the default when the value is empty, malformed or the legacy default.
-export function cleanAccent(v: unknown): string {
-  const s = typeof v === 'string' ? v.trim().toUpperCase() : '';
-  return HEX.test(s) && s !== LEGACY_DEFAULT ? s : DEFAULT_ACCENT;
-}
-const rgb = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
-const toHex = (c: number[]) => '#' + c.map((v) => Math.round(v).toString(16).padStart(2, '0')).join('').toUpperCase();
-const mix = (a: string, b: string, t: number) => { const x = rgb(a), y = rgb(b); return toHex(x.map((v, i) => v + (y[i] - v) * t)); };
-function luminance(hex: string) {
-  const [r, g, b] = rgb(hex).map((c) => { c /= 255; return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; });
-  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
-}
-export function contrast(a: string, b: string) {
-  const x = luminance(a), y = luminance(b);
-  return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
-}
-// Move c toward `to` (white or black) by the smallest step that makes ok() true.
-function nudge(c: string, to: string, ok: (c: string) => boolean) {
-  if (ok(c)) return c;
-  let lo = 0, hi = 1;
-  for (let i = 0; i < 16; i++) { const m = (lo + hi) / 2; if (ok(mix(c, to, m))) hi = m; else lo = m; }
-  return mix(c, to, hi);
-}
-// Readable text on a fill: navy (the design's choice) or white, whichever contrasts more, and the fill
-// itself is nudged until that text reaches 4.5:1, so text on the accent is never unreadable.
-export function textOn(fill: string, navy = light.navy) {
-  const fg = contrast(fill, navy) >= contrast(fill, WHITE) ? navy : WHITE;
-  return { fg, fill: nudge(fill, fg === WHITE ? BLACK : WHITE, (c) => contrast(c, fg) >= 4.5) };
-}
-
-// The palette for a mode with the admin accent applied. The design default returns the palette unchanged.
-export function accentPalette(base: Palette, isDark: boolean, value: unknown): Palette {
-  const want = cleanAccent(value);
-  if (want === DEFAULT_ACCENT) return base;
-  // The accent is also text and icons on the navy hero blocks (and on the dark background), so it needs
-  // 3:1 there; in light mode it must also stay visible on cream.
-  const darkSurfaces = isDark ? [base.navy, base.card, base.bg] : [base.navy];
-  const onDark = (c: string) => darkSurfaces.every((s) => contrast(c, s) >= 3);
-  let a = nudge(want, WHITE, onDark);
-  if (!isDark) a = nudge(a, BLACK, (c) => contrast(c, base.bg) >= 1.5);
-  // Darkening the fill for white text must not undo the 3:1 above; if it would, use navy text.
-  let on = textOn(a, base.navy);
-  if (!onDark(on.fill)) on = { fg: base.navy, fill: nudge(a, WHITE, (c) => contrast(c, base.navy) >= 4.5) };
-  a = on.fill;
-  const sand = isDark ? mix(a, base.bg, 0.82) : mix(a, WHITE, 0.73);
-  const p: Palette = { ...base, accent: a, onAccent: on.fg, sand };
-  if (isDark) return { ...p, primary: a, onPrimary: textOn(a, base.onPrimary).fg, icon: a };
-  // Light mode icons are a deeper shade of the accent, 3:1 on cream, white cards and sand chips.
-  return { ...p, icon: nudge(a, BLACK, (c) => [base.bg, base.card, sand].every((s) => contrast(c, s) >= 3)) };
-}
+// ---------- Tokens ----------
+// Every value lives in ./theme (DESIGN.md); re-exported here so screens keep importing from '@/ui'.
+import { accentPalette, column, dark, edge, fonts, GURMUKHI_LINE, light, MIN_TOUCH, Palette, radius, raised, tileArch, type, TypeVariant } from './theme';
+import { joinClosingMarks } from './reader/closing';
+export * from './theme';
 
 const themes = new Map<string, Palette>();
 export function useTheme(): Palette {
@@ -144,53 +38,34 @@ export function useLightStatusBar() {
 }
 
 // ---------- Typography ----------
-// Pass to useFonts() in app/_layout.tsx. Custom families carry their own weight, so never add fontWeight.
+// Pass to useFonts() in app/_layout.tsx. The files and their licences are in assets/fonts.
 export const appFonts = {
-  Fraunces_400Regular_Italic,
-  Fraunces_600SemiBold,
-  Fraunces_700Bold,
-  DMSans_400Regular,
-  DMSans_500Medium,
-  DMSans_700Bold,
-  NotoSansGurmukhi_400Regular,
-  NotoSansGurmukhi_600SemiBold,
-  NotoSansDevanagari_400Regular,
+  TiroGurmukhi_400Regular: require('../assets/fonts/TiroGurmukhi_400Regular.ttf'),
+  TiroGurmukhi_400Regular_Italic: require('../assets/fonts/TiroGurmukhi_400Regular_Italic.ttf'),
+  TiroDevanagariHindi_400Regular: require('../assets/fonts/TiroDevanagariHindi_400Regular.ttf'),
+  MuktaMahee_400Regular: require('../assets/fonts/MuktaMahee_400Regular.ttf'),
+  MuktaMahee_500Medium: require('../assets/fonts/MuktaMahee_500Medium.ttf'),
+  MuktaMahee_600SemiBold: require('../assets/fonts/MuktaMahee_600SemiBold.ttf'),
+  MuktaMahee_700Bold: require('../assets/fonts/MuktaMahee_700Bold.ttf'),
+  Mukta_400Regular: require('../assets/fonts/Mukta_400Regular.ttf'),
 };
 
-export const fonts = {
-  serif: 'Fraunces_600SemiBold',
-  serifBold: 'Fraunces_700Bold',
-  serifItalic: 'Fraunces_400Regular_Italic',
-  body: 'DMSans_400Regular',
-  medium: 'DMSans_500Medium',
-  bold: 'DMSans_700Bold',
-  gurmukhi: 'NotoSansGurmukhi_400Regular',
-  gurmukhiBold: 'NotoSansGurmukhi_600SemiBold',
-  devanagari: 'NotoSansDevanagari_400Regular',
-};
-
-export const type = {
-  display: { fontFamily: fonts.serifBold, fontSize: 30, lineHeight: 36 },
-  title: { fontFamily: fonts.serif, fontSize: 22, lineHeight: 28 },
-  heading: { fontFamily: fonts.serif, fontSize: 18, lineHeight: 24 },
-  body: { fontFamily: fonts.body, fontSize: 15, lineHeight: 22 },
-  bodyStrong: { fontFamily: fonts.bold, fontSize: 15, lineHeight: 22 },
-  label: { fontFamily: fonts.medium, fontSize: 14, lineHeight: 18 },
-  small: { fontFamily: fonts.body, fontSize: 13, lineHeight: 18 },
-  overline: { fontFamily: fonts.bold, fontSize: 12, lineHeight: 16, letterSpacing: 1.2 },
-  gurmukhi: { fontFamily: fonts.gurmukhi, fontSize: 20, lineHeight: 34 },
-} satisfies Record<string, TextStyle>;
-
-export type TypeVariant = keyof typeof type;
-const GURMUKHI = /[਀-੿]/;
+const GURMUKHI = /[\u0A00-\u0A7F]/;
+const DEVANAGARI = /[\u0904-\u0939\u093E-\u094D]/; // letters and signs; the danda alone is used in Gurbani
 export const hasGurmukhi = (s: unknown) => typeof s === 'string' && GURMUKHI.test(s);
 
-// Typography helper: a variant's style, switching to Noto Sans Gurmukhi when the text is Gurmukhi.
+// Typography helper: a variant's style, switching to the face drawn for the script of the text.
 export function typo(variant: TypeVariant, text?: unknown): TextStyle {
   const base = type[variant];
-  if (!hasGurmukhi(text)) return base;
-  const strong = variant === 'display' || variant === 'title' || variant === 'heading' || variant === 'bodyStrong';
-  return { ...base, fontFamily: strong ? fonts.gurmukhiBold : fonts.gurmukhi, lineHeight: Math.round(base.fontSize * 1.6) };
+  const heading = variant === 'display' || variant === 'title' || variant === 'heading';
+  if (hasGurmukhi(text)) {
+    const family = variant === 'bodyStrong' ? fonts.gurmukhiBold : fonts.gurmukhi;
+    return { ...base, fontFamily: family, lineHeight: GURMUKHI_LINE(base.fontSize) };
+  }
+  if (typeof text === 'string' && DEVANAGARI.test(text)) {
+    return { ...base, fontFamily: heading ? fonts.devanagariSerif : fonts.devanagari, lineHeight: Math.round(base.fontSize * 1.7) };
+  }
+  return base;
 }
 
 // Text on a navy surface reads in cream; Card tone="navy" sets this for its children.
@@ -202,14 +77,16 @@ function useInk() {
 }
 
 // ---------- Layout ----------
-export function Screen({ children, padded = true, top, bg, style }: { children: React.ReactNode; padded?: boolean; top?: boolean; bg?: string; style?: StyleProp<ViewStyle> }) {
+// A screen reads in the `column` (640 px) so lines and cards do not stretch across a wide window; `wide` opts out for
+// the few that draw something wider (the harmonium keys, the family tree).
+export function Screen({ children, padded = true, top, bg, style, wide }: { children: React.ReactNode; padded?: boolean; top?: boolean; bg?: string; style?: StyleProp<ViewStyle>; wide?: boolean }) {
   const t = useTheme();
   const insets = useSafeAreaInsets();
   const extra = useMiniPlayerSpace();
   return (
     <ScrollView
       style={{ flex: 1, backgroundColor: bg ?? t.bg }}
-      contentContainerStyle={[padded ? { padding: 20, paddingBottom: 48 + extra } : undefined, top ? { paddingTop: insets.top + 12 } : undefined, style]}
+      contentContainerStyle={[wide ? undefined : column, padded ? { padding: 20, paddingBottom: 48 + extra } : undefined, top ? { paddingTop: insets.top + 12 } : undefined, style]}
     >
       {children}
     </ScrollView>
@@ -220,11 +97,13 @@ export type Tone = 'default' | 'navy' | 'mint' | 'sand';
 
 export function Card({ children, style, onPress, tone = 'default', accessibilityLabel }: { children: React.ReactNode; style?: StyleProp<ViewStyle>; onPress?: () => void; tone?: Tone; accessibilityLabel?: string }) {
   const t = useTheme();
-  const surface =
+  // A raised paper card: thin line all round and a thicker bottom edge. Depth comes from the edge and the surface step,
+  // never a shadow (docs/DESIGN-RULES.md). The navy block is its own step, so it takes no extra edge.
+  const surface: ViewStyle =
     tone === 'navy' ? { backgroundColor: t.navy, borderColor: t.navy }
-    : tone === 'mint' ? { backgroundColor: t.mint, borderColor: t.mint }
-    : tone === 'sand' ? { backgroundColor: t.sand, borderColor: t.sand }
-    : { backgroundColor: t.card, borderColor: t.line };
+    : tone === 'mint' ? raised(t, t.mint)
+    : tone === 'sand' ? raised(t, t.sand)
+    : raised(t);
   const inner = <OnNavy.Provider value={tone === 'navy'}>{children}</OnNavy.Provider>;
   if (!onPress) return <View style={[styles.card, surface, style]}>{inner}</View>;
   return (
@@ -254,28 +133,31 @@ export function GText({ children, size = 20, bold, muted, style }: { children: R
   const c = useInk();
   const a11y = useA11yPass();
   return (
-    <Text {...(gurmukhiLang(a11y) as object)} style={[{ fontFamily: bold ? fonts.gurmukhiBold : fonts.gurmukhi, fontSize: size, lineHeight: Math.round(size * 1.6), color: muted ? c.sub : c.ink }, style]}>
-      {children}
+    <Text {...(gurmukhiLang(a11y) as object)} style={[{ fontFamily: bold ? fonts.gurmukhiBold : fonts.gurmukhi, fontSize: size, lineHeight: GURMUKHI_LINE(size), color: muted ? c.sub : c.ink }, style]}>
+      {typeof children === 'string' ? joinClosingMarks(children) : children}
     </Text>
   );
 }
 
-export function SectionTitle({ title, action, onAction }: { title: string; action?: string; onAction?: () => void }) {
+// `mark` is one small drawing by a heading, for a group whose tiles carry no icon of their own.
+export function SectionTitle({ title, action, onAction, mark }: { title: string; action?: string; onAction?: () => void; mark?: IconName }) {
   const t = useTheme();
+  const a11y = useA11yPass();
   return (
     <View style={styles.section}>
-      <Text accessibilityRole="header" style={[type.heading, { color: t.ink, flex: 1 }]}>{title}</Text>
+      {mark ? <View {...decorative(a11y)} style={{ marginRight: 8 }}><Icon name={mark} size={20} color={t.icon} /></View> : null}
+      <Text accessibilityRole="header" style={[typo('heading', title), { color: t.ink, flex: 1 }]}>{title}</Text>
       {action && onAction ? (
         <Pressable onPress={onAction} accessibilityRole="button" hitSlop={8} style={styles.sectionAction}>
           <Text style={[type.label, { color: t.ink }]}>{action}</Text>
-          <Ionicons name="chevron-forward" size={16} color={t.icon} />
+          <Icon name="chevron-forward" size={16} color={t.icon} />
         </Pressable>
       ) : null}
     </View>
   );
 }
 
-export type IconName = keyof typeof Ionicons.glyphMap;
+export type { IconName };
 
 // Accessibility pass switch (feat_a11y_pass, off by default).
 export function useA11yPass() {
@@ -296,30 +178,67 @@ export function useIconText() {
   return iconTextColor(useA11yPass(), t.icon);
 }
 
+// An icon in a round gold wash: the seat of an entry tile. Icon seats stay round.
 export function IconChip({ icon, tone = 'sand', size = 44 }: { icon: IconName; tone?: 'sand' | 'mint' | 'navy' | 'accent'; size?: number }) {
   const t = useTheme();
   const a11y = useA11yPass();
   const bg = tone === 'mint' ? t.mint : tone === 'navy' ? t.navy : tone === 'accent' ? t.accent : t.sand;
   const fg = tone === 'navy' ? t.accent : tone === 'accent' ? t.onAccent : t.icon;
   return (
-    <View {...decorative(a11y)} style={{ width: size, height: size, borderRadius: size * 0.32, backgroundColor: bg, alignItems: 'center', justifyContent: 'center' }}>
-      <Ionicons name={icon} size={Math.round(size * 0.5)} color={fg} />
+    <View {...decorative(a11y)} style={{ width: size, height: size, borderRadius: radius.round, backgroundColor: bg, alignItems: 'center', justifyContent: 'center' }}>
+      <Icon name={icon} size={Math.round(size * 0.55)} color={fg} />
     </View>
   );
 }
 
-export function Tile({ icon, label, href, onPress }: { icon: IconName; label: string; href?: Href; onPress?: () => void }) {
-  const t = useTheme();
+// ---------- Entry tiles (job 70) ----------
+// Every entry to a place in the app is one ArchTile in an ArchGrid: a gurdwara-arch top, a soft base, a round icon seat
+// in the gold wash and the label under it. Two columns on a phone, three on a wide screen; the arch grows with the tile.
+const TILE_GAP = 12;
+const scaled = (s: TextStyle, k: number): TextStyle => (k === 1 ? s : { ...s, fontSize: (s.fontSize ?? 16) * k, lineHeight: (s.lineHeight ?? 24) * k });
+const ArchContext = createContext({ cols: 2, arch: radius.tile });
+
+export function ArchGrid({ children }: { children: React.ReactNode }) {
+  const win = useWindowDimensions().width;
+  const [measured, setMeasured] = useState(0);
+  const avail = measured || Math.min(win - 40, column.maxWidth);
+  const cols = avail >= 520 ? 3 : 2;
+  const arch = tileArch(avail / cols - TILE_GAP);
+  const tiles = React.Children.toArray(children).filter(Boolean);
+  if (!tiles.length) return null;
   return (
-    <Pressable
-      onPress={onPress ?? (() => href && router.push(href))}
-      accessibilityRole="button"
-      accessibilityLabel={label}
-      style={({ pressed }) => [styles.tile, { backgroundColor: t.card, borderColor: t.line }, pressed && styles.pressed]}
-    >
-      <IconChip icon={icon} />
-      <Text numberOfLines={3} style={[type.label, { color: t.ink, marginTop: 10, textAlign: 'center' }]}>{label}</Text>
-    </Pressable>
+    <ArchContext.Provider value={{ cols, arch }}>
+      <View onLayout={(e) => setMeasured(e.nativeEvent.layout.width)} style={{ flexDirection: 'row', flexWrap: 'wrap', margin: -TILE_GAP / 2, marginBottom: TILE_GAP / 2 }}>{tiles}</View>
+    </ArchContext.Provider>
+  );
+}
+
+// `gurmukhi` puts a Gurmukhi title (a bani's name) under the seat, with `label` as the plain-language line below it.
+// `scale` follows a learner's text size (Learn).
+export function ArchTile({ icon, label, gurmukhi, detail, href, onPress, footer, accessibilityLabel, scale = 1 }: {
+  icon?: IconName; label: string; gurmukhi?: string; detail?: string; href?: Href; onPress?: () => void; footer?: React.ReactNode; accessibilityLabel?: string; scale?: number;
+}) {
+  const t = useTheme();
+  const { cols, arch } = useContext(ArchContext);
+  const go = onPress ?? (href ? () => router.push(href) : undefined);
+  return (
+    <View style={{ width: `${100 / cols}%`, padding: TILE_GAP / 2 }}>
+      <Pressable
+        onPress={go}
+        accessibilityRole="button"
+        accessibilityLabel={accessibilityLabel ?? (detail ? `${label}, ${detail}` : label)}
+        style={({ pressed }) => [styles.tile, {
+          borderTopLeftRadius: arch, borderTopRightRadius: arch, borderBottomLeftRadius: radius.tileBase, borderBottomRightRadius: radius.tileBase,
+          borderColor: t.line, borderBottomColor: t.edge, backgroundColor: pressed ? t.sand : t.card,
+        }, !icon && styles.tileWords]}
+      >
+        {icon ? <IconChip icon={icon} size={52} /> : null}
+        {gurmukhi ? <GText size={22 * scale} style={{ marginTop: icon ? 8 : 0, textAlign: 'center' }}>{gurmukhi}</GText> : null}
+        <Text style={[scaled(gurmukhi ? typo('small', label) : typo('label', label), scale), { color: gurmukhi ? t.sub : t.ink, marginTop: gurmukhi || !icon ? 0 : 10, textAlign: 'center' }]}>{label}</Text>
+        {detail ? <Text style={[scaled(typo('small', detail), scale), { color: t.sub, marginTop: 2, textAlign: 'center' }]}>{detail}</Text> : null}
+        {footer ? <View style={{ alignSelf: 'stretch', alignItems: 'center', marginTop: 8 }}>{footer}</View> : null}
+      </Pressable>
+    </View>
   );
 }
 
@@ -341,26 +260,61 @@ export function Button({ title, onPress, tone = 'primary', icon, style, disabled
       style={({ pressed }) => [styles.btn, { backgroundColor: look.bg, borderColor: look.border }, style, pressed && styles.pressed, disabled && styles.disabled]}
     >
       <Text style={[type.bodyStrong, { color: look.fg }]}>{title}</Text>
-      {icon ? <Ionicons name={icon} size={18} color={look.fg} {...decorative(a11y)} /> : null}
+      {icon ? <View {...decorative(a11y)}><Icon name={icon} size={18} color={look.fg} /></View> : null}
     </Pressable>
   );
 }
 
-export function Pill({ label, active, onPress, icon, accessibilityLabel, disabled }: { label: string; active?: boolean; onPress: () => void; icon?: IconName; accessibilityLabel?: string; disabled?: boolean }) {
+// What a sideways row (src/ScrollRow.tsx) tells the chips in it.
+export const RowContext = createContext<{ compact?: boolean; navy?: boolean; reveal?: (x: number, w: number) => void }>({});
+
+// onLayout for a chip or tab: the chosen one asks its row to keep it in view.
+export function useReveal(active: boolean | undefined) {
+  const { reveal } = useContext(RowContext);
+  const at = useRef<{ x: number; w: number } | null>(null);
+  useEffect(() => { if (active && at.current) reveal?.(at.current.x, at.current.w); }, [active, reveal]);
+  return (e: LayoutChangeEvent) => {
+    at.current = { x: e.nativeEvent.layout.x, w: e.nativeEvent.layout.width };
+    if (active) reveal?.(at.current.x, at.current.w);
+  };
+}
+
+// `tail` is kept whole after a shortened label (what tells two like chips apart). In a compact row the chip is drawn
+// smaller and a long label is cut to one short line; the whole label is its accessible name, its tooltip on the web and
+// what a long press shows.
+export function Pill({ label, active, onPress, icon, accessibilityLabel, disabled, tail = '' }: { label: string; active?: boolean; onPress: () => void; icon?: IconName; accessibilityLabel?: string; disabled?: boolean; tail?: string }) {
   const t = useTheme();
-  const fg = active ? t.onPrimary : t.ink;
+  const { compact, navy } = useContext(RowContext);
+  const fg = navy ? (active ? t.onAccent : t.onNavy) : active ? t.onPrimary : t.ink;
+  const fill = navy ? t.accent : t.primary;
+  const look = { backgroundColor: active ? fill : 'transparent', borderColor: active ? fill : navy ? t.onNavySub : t.line };
   const a11y = useA11yPass();
+  const onLayout = useReveal(active);
+  const [held, setHeld] = useState(false);
+  const whole = label + tail;
+  const short = compact ? shortLabel(label) : label;
+  const cut = short !== label;
+  const tip = useCallback((node: any) => { if (Platform.OS === 'web' && node) node.title = cut ? whole : ''; }, [cut, whole]);
+  const body = (
+    <>
+      {icon ? <View {...decorative(a11y)}><Icon name={icon} size={16} color={active ? fg : navy ? t.onNavy : t.icon} /></View> : null}
+      {label ? <Text numberOfLines={compact ? 1 : undefined} style={[compact ? typo('small', label) : type.label, { color: fg }]}>{(held ? label : short) + tail}</Text> : null}
+    </>
+  );
   return (
     <Pressable
+      ref={tip}
+      onLayout={onLayout}
       onPress={onPress}
+      onLongPress={cut ? () => setHeld(true) : undefined}
+      onPressOut={cut ? () => setHeld(false) : undefined}
       disabled={disabled}
       accessibilityRole="button"
-      accessibilityState={{ selected: !!active, disabled: !!disabled }}
-      accessibilityLabel={pillLabel(a11y, label, accessibilityLabel, icon)}
-      style={({ pressed }) => [styles.pill, { backgroundColor: active ? t.primary : t.card, borderColor: active ? t.primary : t.line }, pressed && styles.pressed, disabled && styles.disabled]}
+      accessibilityState={{ selected: !!active, disabled: !!disabled }} {...pressedState(active)}
+      accessibilityLabel={pillLabel(a11y, label, accessibilityLabel ?? (cut ? whole : undefined), icon)}
+      style={({ pressed }) => [compact ? styles.pillTarget : [styles.pill, look], pressed && styles.pressed, disabled && styles.disabled]}
     >
-      {icon ? <Ionicons name={icon} size={16} color={active ? fg : t.icon} {...decorative(a11y)} /> : null}
-      {label ? <Text style={[type.label, { color: fg }]}>{label}</Text> : null}
+      {compact ? <View style={[styles.chip, look]}>{body}</View> : body}
     </Pressable>
   );
 }
@@ -369,14 +323,15 @@ export function Row({ children, gap = 10, style }: { children: React.ReactNode; 
   return <View style={[{ flexDirection: 'row', flexWrap: 'wrap', gap }, style]}>{children}</View>;
 }
 
-// Grouped list (settings-style rows inside one card).
+// Grouped list: one raised paper card, its rows kept apart by thin dividers (not a box each).
 export function ListGroup({ children }: { children: React.ReactNode }) {
   const t = useTheme();
   const items = React.Children.toArray(children).filter(Boolean);
   return (
-    <View style={[styles.card, { backgroundColor: t.card, borderColor: t.line, padding: 0, overflow: 'hidden' }]}>
+    <View style={[styles.group, raised(t)]}>
       {items.map((c, i) => (
-        <View key={i} style={i > 0 ? { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: t.line } : undefined}>{c}</View>
+        // A ListItem pads itself; any other row (a switch row, say) gets the same inset from the card edge.
+        <View key={i} style={[i > 0 ? { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: t.line } : undefined, React.isValidElement(c) && c.type === ListItem ? undefined : { paddingHorizontal: 14 }]}>{c}</View>
       ))}
     </View>
   );
@@ -387,17 +342,17 @@ export function ListItem({ icon, label, detail, href, onPress, right }: { icon?:
   const press = onPress ?? (href ? () => router.push(href) : undefined);
   const body = (
     <>
-      {icon ? <IconChip icon={icon} size={36} /> : null}
+      {icon ? <View style={styles.itemIcon}><Icon name={icon} size={22} color={t.icon} /></View> : null}
       <View style={{ flex: 1 }}>
         <Text style={[typo('label', label), { color: t.ink, fontSize: 16 }]}>{label}</Text>
-        {detail ? <Text style={[type.small, { color: t.sub }]}>{detail}</Text> : null}
+        {detail ? <Text style={[typo('small', detail), { color: t.sub }]}>{detail}</Text> : null}
       </View>
-      {right ?? (press ? <Ionicons name="chevron-forward" size={18} color={t.sub} /> : null)}
+      {right ?? (press ? <Icon name="chevron-forward" size={18} color={t.sub} /> : null)}
     </>
   );
   if (!press) return <View style={styles.item}>{body}</View>;
   return (
-    <Pressable onPress={press} accessibilityRole="button" accessibilityLabel={label} style={({ pressed }) => [styles.item, pressed && { backgroundColor: t.bg }]}>
+    <Pressable onPress={press} accessibilityRole="button" accessibilityLabel={label} style={({ pressed }) => [styles.item, pressed && { backgroundColor: t.sand }]}>
       {body}
     </Pressable>
   );
@@ -407,8 +362,8 @@ export function ProgressBar({ value, color, track }: { value: number; color?: st
   const t = useTheme();
   const pct = Math.max(0, Math.min(1, value || 0));
   return (
-    <View style={{ height: 8, borderRadius: 4, backgroundColor: track ?? t.track, overflow: 'hidden' }} accessibilityRole="progressbar" accessibilityValue={{ min: 0, max: 100, now: Math.round(pct * 100) }}>
-      <View style={{ width: `${pct * 100}%`, height: '100%', borderRadius: 4, backgroundColor: color ?? t.accent }} />
+    <View style={{ height: 8, borderRadius: radius.round, backgroundColor: track ?? t.track, overflow: 'hidden' }} accessibilityRole="progressbar" accessibilityValue={{ min: 0, max: 100, now: Math.round(pct * 100) }}>
+      <View style={{ width: `${pct * 100}%`, height: '100%', borderRadius: radius.round, backgroundColor: color ?? t.accent }} />
     </View>
   );
 }
@@ -416,21 +371,14 @@ export function ProgressBar({ value, color, track }: { value: number; color?: st
 // "3 min read" at about 200 words a minute, never less than one.
 export const readingTime = (text = '') => `${Math.max(1, Math.round(text.trim().split(/\s+/).length / 200))} min read`;
 
-export const radius = { card: 20, chip: 14, pill: 999 };
-export const MIN_TOUCH = 48; // touch targets: at least 48 px (owner v5, part 2.9; docs/DESIGN-RULES.md)
-// Gurmukhi needs room above and below for its vowel signs: a line height of at least 1.9 times the font size
-// (owner v5, part 2.9; docs/DESIGN-RULES.md).
-export const GURMUKHI_LINE_RATIO = 1.9;
-export const GURMUKHI_LINE = (size: number) => Math.ceil(size * GURMUKHI_LINE_RATIO);
-
 // ---------- switches (audit M10) ----------
 // The look of a switch, drawn with plain views so it is never a second, unnamed control inside a row.
 export function SwitchKnob({ value, disabled, on, off, thumb }: { value: boolean; disabled?: boolean; on?: string; off?: string; thumb?: string }) {
   const t = useTheme();
   return (
     <View importantForAccessibility="no-hide-descendants" accessibilityElementsHidden
-      style={{ width: 52, height: 32, borderRadius: 16, padding: 3, justifyContent: 'center', backgroundColor: value ? (on ?? t.accent) : (off ?? t.line), opacity: disabled ? 0.45 : 1 }}>
-      <View style={{ width: 26, height: 26, borderRadius: 13, backgroundColor: thumb ?? (value ? t.onAccent : t.card), alignSelf: value ? 'flex-end' : 'flex-start', borderWidth: value ? 0 : 1, borderColor: t.sub }} />
+      style={{ width: 52, height: 32, borderRadius: radius.round, padding: 3, justifyContent: 'center', backgroundColor: value ? (on ?? t.accent) : (off ?? t.line), opacity: disabled ? 0.45 : 1 }}>
+      <View style={{ width: 26, height: 26, borderRadius: radius.round, backgroundColor: thumb ?? (value ? t.onAccent : t.card), alignSelf: value ? 'flex-end' : 'flex-start', borderWidth: value ? 0 : 1, borderColor: t.sub }} />
     </View>
   );
 }
@@ -456,14 +404,20 @@ export function SwitchRow({ label, detail, value, onChange, disabled, labelStyle
 }
 
 const styles = StyleSheet.create({
-  card: { borderRadius: radius.card, borderWidth: 1, padding: 16, marginBottom: 12 },
+  card: { padding: 18, marginBottom: 12 },
   pressed: { opacity: 0.85 },
   disabled: { opacity: 0.4 },
   h: { marginBottom: 12, marginTop: 4 },
-  section: { flexDirection: 'row', alignItems: 'center', marginTop: 12, marginBottom: 10, minHeight: MIN_TOUCH },
+  section: { flexDirection: 'row', alignItems: 'center', marginTop: 16, marginBottom: 6, minHeight: MIN_TOUCH },
   sectionAction: { flexDirection: 'row', alignItems: 'center', gap: 2, minHeight: MIN_TOUCH, paddingLeft: 12 },
-  tile: { width: '31%', minHeight: 112, borderRadius: radius.card, borderWidth: 1, alignItems: 'center', justifyContent: 'center', padding: 10 },
-  btn: { minHeight: 48, paddingHorizontal: 22, borderRadius: radius.pill, borderWidth: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
-  pill: { minHeight: MIN_TOUCH, minWidth: MIN_TOUCH, paddingHorizontal: 16, borderRadius: radius.pill, borderWidth: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 },
-  item: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 56, paddingHorizontal: 16, paddingVertical: 10 },
+  tile: { flex: 1, minHeight: 132, borderWidth: edge.line, borderBottomWidth: edge.width, alignItems: 'center', justifyContent: 'flex-start', paddingTop: 22, paddingBottom: 14, paddingHorizontal: 12 },
+  // A tile of words only: they sit in the middle, clear of the arch.
+  tileWords: { minHeight: 112, justifyContent: 'center', paddingTop: 20 },
+  btn: { minHeight: 48, paddingHorizontal: 22, borderRadius: radius.control, borderWidth: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
+  pill: { minHeight: MIN_TOUCH, minWidth: MIN_TOUCH, paddingHorizontal: 16, borderRadius: radius.chip, borderWidth: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 },
+  pillTarget: { minHeight: MIN_TOUCH, minWidth: MIN_TOUCH, justifyContent: 'center' },
+  chip: { minHeight: 36, paddingHorizontal: 11, borderRadius: radius.chip, borderWidth: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 5 },
+  group: { overflow: 'hidden', marginBottom: 16 },
+  item: { flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 60, paddingHorizontal: 14, paddingVertical: 12 },
+  itemIcon: { width: 28, alignItems: 'center' },
 });

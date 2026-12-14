@@ -16,6 +16,23 @@ export const S = {
     'You can download everything we keep, or delete your account, here at any time.',
   ],
 
+  // Sign in with Google and Apple (feat_social_login)
+  continueWith: (name: string) => `Continue with ${name}`,
+  socialNote: 'With Google or Apple, we receive and keep only an account number: not your name, email or photo. We keep it with your learning progress, and you can download or delete both here.',
+  signedInWith: (name: string) => `Signed in with ${name}`,
+  guestTitle: 'This phone already has learning progress',
+  guestBody: 'Add it to your account? The two are joined: the furthest step and the best score for each item are kept. Until you add it, nothing is saved online and nothing on this phone changes.',
+  guestAdd: 'Add this phone\u2019s progress',
+  methodsTitle: 'Ways to sign in',
+  methodPassword: 'Username and password',
+  link: (name: string) => `Add Sign in with ${name}`,
+  linkAsk: 'Type your password, then continue.',
+  linked: (name: string) => `You can now sign in with ${name}.`,
+  unlink: (name: string) => `Remove Sign in with ${name}`,
+  unlinked: (name: string) => `Sign in with ${name} has been removed.`,
+  deleteAskSocial: (name: string) => `Sign in with ${name} once more to delete your account. This cannot be undone.`,
+  socialFailed: 'That sign-in did not work. Please try again.',
+
   // forms
   newAccount: 'Make an account',
   haveAccount: 'I already have an account',

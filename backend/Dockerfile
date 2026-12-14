@@ -4,6 +4,8 @@ WORKDIR /app
 # server.js reads starter content from ../src/data/seed, so keep this layout
 COPY backend/ ./backend/
 COPY src/data/seed/ ./src/data/seed/
+# The dashboard's fonts (server.js reads ../assets/fonts)
+COPY assets/fonts/ ./assets/fonts/
 # /tv: the TV app's page with its photosensitivity notice (backend/tvgate.js reads ../tv/app; TV_WEB_DIR to change)
 COPY tv/app/ ./tv/app/
 # /data must exist and belong to "node" before VOLUME, or a new named volume is root-owned and the server can't write
