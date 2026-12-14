@@ -13,7 +13,7 @@ export function FindPanel({ id, verses, onPick }: { id: string; verses: Verse[];
   const { query, setQuery, q } = useScopeQuery('find:' + id);
   const found = useMemo(() => findLines(verses, q), [verses, q]);
   return (
-    <ScrollView keyboardShouldPersistTaps="handled" style={{ flexGrow: 0, flexShrink: 1, maxHeight: '60%', borderTopWidth: 1, borderTopColor: t.line, backgroundColor: t.bg }} contentContainerStyle={[column, { padding: 16 }]}>
+    <ScrollView keyboardShouldPersistTaps="handled" style={{ flexGrow: 0, flexShrink: 0, maxHeight: '55%', borderTopWidth: 1, borderTopColor: t.line, backgroundColor: t.bg }} contentContainerStyle={[column, { padding: 16 }]}>
       <SearchBox value={query} onChange={setQuery} placeholder="Find in this text" clearLabel="Clear find" />
       {q ? (
         <Text accessibilityLiveRegion="polite" style={[type.small, { color: t.sub, marginBottom: 8 }]}>
