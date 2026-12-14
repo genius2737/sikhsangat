@@ -14,7 +14,7 @@ Every `feat_*` switch in the repo, with its default, the file that reads it, and
 
 `feat_hukamnama`, `feat_nitnem`, `feat_simran`, `feat_sakhis`, `feat_sggs`, `feat_gurus`, `feat_gurdwaras`, `feat_names`, `feat_kirtan_library`, `feat_katha`, `feat_videos`, `feat_history`, `feat_amritvela`
 
-## Switch list (47)
+## Switch list (48)
 
 "Read by" gives the main file(s) that check the switch. `backend/server.js` defines every switch and its default.
 
@@ -41,10 +41,13 @@ Every `feat_*` switch in the repo, with its default, the file that reads it, and
 | `feat_harmonium` | off | `backend/harmonium.js`, `backend/server.js` | Learn Harmonium. |
 | `feat_familytree` | off | `backend/server.js`, `src/content.tsx` | Family tree, kept on the phone only. |
 | `feat_pothi` | off | `backend/pothi.js`, `backend/server.js` | Kirtan Pothi: find a shabad, read along with its kirtan. |
+| `feat_nitnem_folder` | off | `src/favourites/nitnem*.ts(x)` | Nitnem folder with ragis: Add to Nitnem folder in the bani reader and the player, ragi shown, reorder, play the whole folder in order, resume. Needs `feat_fav_folders` and `feat_library`. Kept on the phone. |
+| `feat_fav_folders` | off | `src/favourites/`, `app/favorites.tsx` | Favourites with folders: a heart on every kind of item, folder picker, rename, delete with undo, move, sort, search, export and import. Kept on the phone. |
 | `feat_affirmations` | off | `backend/server.js`, `src/content.tsx` | Subliminal affirmations. |
 | `feat_accounts` | off | `app/account.tsx`, `backend/accounts.js` | Optional accounts to save progress online. |
 | `feat_voice` | off | `backend/server.js`, `src/content.tsx` | Voice Tutor: lessons read aloud in Hindi. |
 | `feat_radio` | off | `app/(tabs)/listen.tsx`, `src/radio/logic.ts` | Radio stations (official https streams or the station's own site). |
+| `feat_sikhnet_links` | off | `app/sikhnet-play.tsx`, `app/view.tsx` | SikhNet Play: links to their track pages, opened inside the app. |
 | `feat_vyakhya` | off | `backend/vyakhya.js`, `app/bani/[id].tsx` | Vyakhya: katha links by bani and Ang. |
 | `feat_points` | off | `backend/points.js`, `backend/pointsapi.js`, `src/points` | Points, streak and opt-in leaderboard, worked out on the server (docs/POINTS-FORMULA.md). App: `/seva` and `/seva/board`, counted from the bani reader and Simran. Dashboard: Seva points. |
 | `feat_feedback` | off | `app/feedback.tsx`, `backend/feedback.js` | Send feedback to the reviewers. |
@@ -58,6 +61,7 @@ Every `feat_*` switch in the repo, with its default, the file that reads it, and
 | `feat_bani_audio_fix` | off | `backend/baniaudio.js`, `app/bani/[id].tsx`, `backend/admin.html` | Bani audio fix: untimed Approved recordings on a bani page, an honest no-audio line, Bani audio gaps form in the dashboard. |
 | `feat_daily_hukamnama` | off | `backend/dailyhukamnama.js`, `app/daily-hukamnama.tsx` | Today's Hukamnama: SGPC audio link with credit, text, archive. |
 | `feat_keyboard` | off | `src/keyboard/Keyboard.tsx`, `app/_layout.tsx` | In-app keyboard (English, Hindi, Punjabi) on text boxes. |
+| `feat_web_offline` | off | `public/app-sw.js`, `src/offline`, `src/api/retry.ts` | Website only: a small service worker keeps the app shell for offline, an offline banner, and a 5 second limit with a clear message and Retry. |
 | `feat_keypads` | off | `src/keyboard/LangSwitcher.tsx`, `app/pothi/index.tsx` | Punjabi, English and Hindi switcher on the Pothi and every in-app keyboard. |
 | `feat_admin_search` | off | `backend/adminsearch.js`, `backend/server.js` | Dashboard: one search box for every list. |
 | `feat_admin_parity` | off | `backend/admin.html`, `backend/rowhide.js`, `backend/server.js` | Dashboard: Kirtan library search, grade and sort; table search; Hide / Show for tracks and rows. |
@@ -73,3 +77,5 @@ Every `feat_*` switch in the repo, with its default, the file that reads it, and
 | `feat_about_sikhism` | review | `backend/review.js`, `app/about-sikhism.tsx` | About Sikhism introduction. |
 | `feat_sangrand` | review | `backend/review.js`, `app/sangrand.tsx` | Sangrand Hukamnama on the Hukamnama screen. |
 | `feat_gatka_turban` | review | `backend/review.js`, `src/officiallinks/logic.ts` | Gatka and turban tying videos (official embeds, with credit). |
+| `feat_inapp_external_player` | off | `app/view.tsx`, `src/inapp/` | SoundCloud (Amritvela) and SikhNet Play links play inside our own player screen; one labelled button if a track cannot (docs/INAPP-PLAYER.md) |
+| `feat_clean_names` | off | `src/raginame/logic.ts`, `src/kirtanlibrary/logic.ts`, `src/library/components.tsx`, `src/listen/ragi.ts` | One clean display name per ragi (title kept, spellings merged, bani kept apart), people grouped with a count, Unknown ragi when blank. |

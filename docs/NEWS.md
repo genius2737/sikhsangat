@@ -165,3 +165,16 @@ Added for owner request v4 (see also the header of `backend/news.js`): `GET /api
   `POST /api/admin/news/fetch`, `POST /api/admin/news/alerts/:id/approve|reject|send`.
 
 Files in `DATA_DIR` (never committed): `news.json`, `news-settings.json`, `news-alerts.json`, `news-push.json`.
+
+## Sikh news only (feat_sikh_news, off by default; job 101)
+
+Needs `feat_news` on too. With the switch off, News is exactly as above. With it on:
+
+- **Filter** (`backend/sikhnews.js`): a headline passes if its title or snippet has a Sikh word (Sikh, Sikhi, Gurdwara, SGPC, Akal Takht, Gurbani, Khalsa, kirtan, Gurpurab and more, in English, Punjabi and Hindi), or an allow word of the owner, or it comes from a source that is Sikh by nature (SGPC, Sikh Siyasat, Sikh Press Association, Sikh Coalition, UNITED SIKHS, Khalsa Vox). A deny word always hides it. Punjab or a Punjab city alone never lets a story in. General papers (Rozana Spokesman, Nawan Zamana) pass only with a Sikh word. News alerts only look at headlines that pass.
+- **Five categories** replace the four topics: Sikh news, Sikh history, Gurdwara and SGPC, Diaspora, Events (first match wins). Own items map their old topic.
+- **No repeats**: one story told by two papers (80% or more of the same headline words) shows once.
+- **Read full story** shows under each headline and opens the in-app reader, or our own story card where the paper cannot be framed (the app never sends a person outside, see docs/OPEN-INSIDE-APP.md).
+- **Offline**: the last 60 headlines that loaded are kept on the phone (`CACHE_KEY`) and shown with a "No connection" note when the server cannot be reached.
+- **Dashboard** (News and alerts): the switch; Sikh filter (allow and deny words, up to 100 each); Add your own source (https site and feed on the same address, a licence or terms note and a "robots.txt and terms checked" tick are required; at most 20; Remove for sources you added); each source shows its licence and terms note; each recent headline shows whether it passes the filter and why.
+- Endpoints: `PUT /api/admin/news/sikh {allow, deny}`, `POST /api/admin/news/sources`, `DELETE /api/admin/news/sources/:id`. Tests: `backend/sikhnews.test.js`.
+- **Native check needed**: the Punjabi and Hindi words in `backend/sikhnews.js` were written without a native reader. The app screens have no Punjabi or Hindi text yet (the News screen is English only; it follows `feat_chrome_i18n` when that merges).

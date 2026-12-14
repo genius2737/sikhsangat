@@ -143,7 +143,7 @@ export function useLook(x: Experience) {
 
 // ---------- Hear it: the phone's own Punjabi voice, only when it has one ----------
 let voice: Promise<boolean> | null = null;
-function hasPunjabiVoice(): Promise<boolean> {
+export function hasPunjabiVoice(): Promise<boolean> {
   const check = () => Speech.getAvailableVoicesAsync().then((vs) => vs.some((v) => /^pa([-_]|$)/i.test(v.language || '')));
   // Some phones (and browsers) list their voices a moment after start, so an empty list is checked once more.
   voice ??= check().then((ok) => ok || new Promise<boolean>((res) => setTimeout(() => check().then(res, () => res(false)), 1500))).catch(() => false);

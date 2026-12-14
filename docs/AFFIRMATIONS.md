@@ -43,3 +43,15 @@ At first use the app shows a short note, which must be accepted before anything 
 - `src/affirmations/storage.ts` phone storage and recordings; `player.ts` the player; `components.tsx` shared pieces, background-sound picker, recorder.
 - `app/affirmations/` screens: `index`, `play`, `settings`, `lists`, `list`.
 - Tests: `npm run test:affirmations` (`src/affirmations/logic.test.mjs`, also run by `npm test --prefix backend`).
+
+## Background affirmations on every screen (`feat_affirm_everywhere`, job 88)
+
+Called **"background affirmations"** everywhere; the app makes no claim that they work on the mind. Off by default (`DEFAULT_CONFIG`, and not in `MVP_ON`). In-app only: a layer over other apps is the Android overlay jobs.
+
+- **One layer**, `src/affirmations/BackgroundLayer.tsx`, mounted once in `app/_layout.tsx` above the screens (a Modal still draws over it). `pointerEvents="none"` (never takes a tap), hidden from screen readers.
+- **Words**: only the owner's lines from the dashboard collection **Background affirmations** (`affirm_lines`, 60 letters at most, a list name, Show in app?). Gurbani marks are refused by the dashboard and dropped again by the app. Never BaniDB text.
+- **Safety limits** (`CAPS` in `src/affirmations/everywhere.ts`, not adjustable): at most 2 lines a second and at least 500 ms apart (in practice one line every 4 s or slower, one at a time), opacity 0.22 or less (drawn at 0.18), fades 180 ms or more (drawn 1.2 s), one short faint line (never the whole screen), no red, native-driver fades. Reduced motion: one steady faint line, no fade, changed slowly.
+- **Never shown** over Gurbani reading screens, while audio plays, or while a text box is focused, unless the separate sub-switch "Also over reading and while audio plays" is on (text boxes are never covered).
+- **Settings** (More > Settings > Background affirmations, `app/affirmations/background.tsx`): on/off (first time needs the photosensitivity notice, accepted), a visible **Pause affirmations** switch, speed, which list, screens to leave out. English, Punjabi, Hindi (`everywhereText.ts`). **Punjabi and Hindi lines are our own first version: native speaker to check.**
+- Tests: `npm run test:affirm-everywhere` (caps, limiter, off by default, where it may show, cleaning, wording) and `npm run test:affirm-everywhere-web` (390 and 1280 px, taps pass through, opacity, reader screens).
+- Undo: switch `feat_affirm_everywhere` off in the dashboard (nothing is drawn, the Settings row hides). To remove the code: delete `<Everywhere />` from `app/_layout.tsx`.

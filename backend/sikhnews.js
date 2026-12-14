@@ -1,0 +1,103 @@
+// Sikh-only News (feat_sikh_news, off by default): the pure pieces. backend/news.js uses them to keep general news out.
+//
+// What passes: a headline or snippet that names something Sikh (Sikh, Sikhi, Gurdwara, SGPC, Akal Takht, Gurbani, Khalsa,
+// kirtan, Gurpurab ... in English, Punjabi or Hindi), or one that matches the owner's allow list; or any item from a source
+// that is Sikh by nature (`trusted`) unless the owner's deny list matches. "Punjab" or a Punjab city on its own never
+// passes: Punjab news appears only when it also has a Sikh word. The deny list always wins.
+//
+// NATIVE CHECK NEEDED: every Punjabi and Hindi word below (and the category labels in CATEGORIES) were written
+// without a native reader. Do not treat them as final until a Punjabi and a Hindi reader has checked them.
+'use strict';
+
+const SIKH = new RegExp([
+  // English
+  'sikh', 'sikhi', 'sikhism', 'gurdwara', 'gurudwara', 'gurdwaras', 'sgpc', 'shiromani gurdwara', 'akal takht', 'takht sri', 'gurbani', 'gurbaani',
+  'khalsa', 'guru nanak', 'guru gobind', 'guru granth', 'guru arjan', 'guru tegh', 'guru angad', 'guru amar', 'guru ram das', 'guru hargobind', 'guru har rai', 'guru har krishan',
+  'darbar sahib', 'harmandir', 'golden temple', 'gurpurab', 'gurpurb', 'prakash purab', 'sangrand', 'jathedar', 'nagar kirtan', 'kirtan', 'langar', 'ardas',
+  'amritdhari', 'amrit sanchar', 'panthic', 'turban', 'dastar', 'kirpan', 'vaisakhi', 'baisakhi', 'bandi chhor', 'hola mohalla', 'nishan sahib',
+  'singh sabha', 'nankana', 'kartarpur', 'sri hazur sahib', 'takht damdama', 'patna sahib', 'anandpur sahib', 'fatehgarh sahib', 'chamkaur',
+  'sahibzade', 'sahibzada', 'banda singh', 'maharaja ranjit singh', 'sikh empire', 'akali', 'nihang', 'bandi singh', 'saka nankana', 'operation blue star', '1984 sikh', 'anand karaj', 'gutka', 'saroop',
+  // Punjabi (Gurmukhi)
+  'ਸਿੱਖ', 'ਸਿੱਖੀ', 'ਸਿਖ', 'ਗੁਰਦੁਆਰ', 'ਗੁਰਦੁਆਰਾ', 'ਸ਼੍ਰੋਮਣੀ ਕਮੇਟੀ', 'ਸ਼੍ਰੋਮਣੀ ਗੁਰਦੁਆਰਾ', 'ਐੱਸ.ਜੀ.ਪੀ.ਸੀ', 'ਐਸਜੀਪੀਸੀ', 'ਅਕਾਲ ਤਖ਼ਤ', 'ਅਕਾਲ ਤਖ਼ਤ', 'ਅਕਾਲ ਤਖਤ', 'ਗੁਰਬਾਣੀ',
+  'ਖ਼ਾਲਸ', 'ਖਾਲਸ', 'ਗੁਰੂ ਨਾਨਕ', 'ਗੁਰੂ ਗੋਬਿੰਦ', 'ਗੁਰੂ ਗ੍ਰੰਥ', 'ਗੁਰੂ ਅਰਜਨ', 'ਗੁਰੂ ਤੇਗ', 'ਦਰਬਾਰ ਸਾਹਿਬ', 'ਹਰਿਮੰਦਰ', 'ਗੁਰਪੁਰਬ', 'ਗੁਰਪੁਰਬ', 'ਪ੍ਰਕਾਸ਼ ਪੁਰਬ', 'ਪ੍ਰਕਾਸ਼ ਦਿਹਾੜ',
+  'ਸੰਗਰਾਂਦ', 'ਜਥੇਦਾਰ', 'ਨਗਰ ਕੀਰਤਨ', 'ਕੀਰਤਨ', 'ਲੰਗਰ', 'ਅਰਦਾਸ', 'ਅੰਮ੍ਰਿਤਧਾਰੀ', 'ਪੰਥ', 'ਪੰਥਕ', 'ਦਸਤਾਰ', 'ਕਿਰਪਾਨ', 'ਵਿਸਾਖੀ', 'ਬੰਦੀ ਛੋੜ', 'ਹੋਲਾ ਮਹੱਲਾ', 'ਨਿਸ਼ਾਨ ਸਾਹਿਬ',
+  'ਨਨਕਾਣਾ', 'ਕਰਤਾਰਪੁਰ', 'ਹਜ਼ੂਰ ਸਾਹਿਬ', 'ਸ੍ਰੀ ਆਨੰਦਪੁਰ', 'ਫਤਿਹਗੜ੍ਹ ਸਾਹਿਬ', 'ਸਾਹਿਬਜ਼ਾਦ', 'ਬੰਦਾ ਸਿੰਘ', 'ਮਹਾਰਾਜਾ ਰਣਜੀਤ ਸਿੰਘ', 'ਨਿਹੰਗ', 'ਬੰਦੀ ਸਿੰਘ', 'ਸ਼ਹੀਦੀ', 'ਆਨੰਦ ਕਾਰਜ', 'ਗੁਟਕਾ', 'ਸਰੂਪ',
+  // Hindi (Devanagari)
+  'सिख', 'सिक्ख', 'सिखी', 'गुरुद्वारा', 'गुरद्वारा', 'एसजीपीसी', 'शिरोमणि गुरुद्वारा', 'अकाल तख्त', 'अकाल तख़्त', 'गुरबाणी', 'गुरबानी', 'खालसा',
+  'गुरु नानक', 'गुरु गोबिंद', 'गुरु ग्रंथ', 'गुरु अर्जन', 'गुरु तेग', 'दरबार साहिब', 'हरमंदिर', 'स्वर्ण मंदिर', 'गुरपर्व', 'प्रकाश पर्व', 'संक्रांति',
+  'जत्थेदार', 'नगर कीर्तन', 'कीर्तन', 'लंगर', 'अरदास', 'अमृतधारी', 'पंथ', 'पंथिक', 'दस्तार', 'कृपाण', 'बैसाखी', 'बंदी छोड़', 'होला मोहल्ला', 'निशान साहिब',
+  'ननकाना', 'करतारपुर', 'हजूर साहिब', 'आनंदपुर साहिब', 'फतेहगढ़ साहिब', 'साहिबजादे', 'बंदा सिंह', 'महाराजा रणजीत सिंह', 'निहंग', 'शहीदी', 'आनंद कारज',
+].map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|'), 'i');
+
+// Punjab words are only used to say a Punjab story is about a place; they never let an item in on their own.
+const PUNJAB = /punjab|amritsar|ludhiana|jalandhar|patiala|bathinda|ਪੰਜਾਬ|ਅੰਮ੍ਰਿਤਸਰ|पंजाब|अमृतसर/i;
+
+// The five categories, in the order shown. Labels are English here; Punjabi and Hindi labels are in the app (flagged there).
+const CATEGORIES = [
+  { id: 'sikh-news', label: 'Sikh news' },
+  { id: 'history', label: 'Sikh history' },
+  { id: 'gurdwara', label: 'Gurdwara and SGPC' },
+  { id: 'diaspora', label: 'Diaspora' },
+  { id: 'events', label: 'Events' },
+];
+const CAT_WORDS = {
+  events: /nagar kirtan|samagam|gurpurab|gurpurb|prakash purab|vaisakhi|baisakhi|hola mohalla|bandi chhor|sangrand|kirtan darbar|kirtan samellan|mela\b|\bevent\b|conference|festival|ਨਗਰ ਕੀਰਤਨ|ਸਮਾਗਮ|ਗੁਰਪੁਰਬ|ਪ੍ਰਕਾਸ਼ ਪੁਰਬ|ਵਿਸਾਖੀ|ਹੋਲਾ ਮਹੱਲਾ|ਬੰਦੀ ਛੋੜ|ਸੰਗਰਾਂਦ|ਮੇਲਾ|नगर कीर्तन|समागम|गुरपर्व|प्रकाश पर्व|बैसाखी|होला मोहल्ला|बंदी छोड़|मेला/i,
+  gurdwara: /sgpc|shiromani gurdwara|akal takht|jathedar|gurdwara|gurudwara|darbar sahib|harmandir|golden temple|ਸ਼੍ਰੋਮਣੀ ਕਮੇਟੀ|ਸ਼੍ਰੋਮਣੀ ਗੁਰਦੁਆਰਾ|ਅਕਾਲ ਤਖ|ਜਥੇਦਾਰ|ਗੁਰਦੁਆਰ|ਦਰਬਾਰ ਸਾਹਿਬ|ਹਰਿਮੰਦਰ|एसजीपीसी|शिरोमणि गुरुद्वारा|अकाल तख|जत्थेदार|गुरुद्वारा|दरबार साहिब|हरमंदिर|स्वर्ण मंदिर/i,
+  history: /history|historic|heritage|sakhi|shaheed|martyr|1699|1984|partition|sahibzade|sahibzada|banda singh|ranjit singh|sikh empire|anniversary of|ਇਤਿਹਾਸ|ਸ਼ਹੀਦੀ|ਸ਼ਹੀਦ|ਸਾਖੀ|ਸਾਹਿਬਜ਼ਾਦ|ਵਿਰਾਸਤ|इतिहास|शहीदी|शहीद|साखी|साहिबजादे|विरासत/i,
+  diaspora: /canada|canadian|united kingdom|\buk\b|britain|england|\busa\b|\bu\.s\.|america|australia|new zealand|italy|germany|diaspora|abroad|overseas|malaysia|singapore|ਕੈਨੇਡਾ|ਅਮਰੀਕਾ|ਇੰਗਲੈਂਡ|ਬਰਤਾਨੀਆ|ਆਸਟ੍ਰੇਲੀਆ|ਨਿਊਜ਼ੀਲੈਂਡ|ਇਟਲੀ|ਜਰਮਨੀ|ਵਿਦੇਸ਼|कनाडा|अमेरिका|इंग्लैंड|ब्रिटेन|ऑस्ट्रेलिया|न्यूज़ीलैंड|इटली|जर्मनी|विदेश/i,
+};
+// First match wins, so a Gurpurab nagar kirtan in Canada is an Event.
+const CAT_ORDER = ['events', 'gurdwara', 'history', 'diaspora'];
+function categoryOf(text) { for (const c of CAT_ORDER) if (CAT_WORDS[c].test(text)) return c; return 'sikh-news'; }
+// An owner's own item keeps its old topic: panth -> Gurdwara and SGPC, abroad -> Diaspora, anything else -> Sikh news.
+const categoryOfTopic = (topic) => (topic === 'panth' ? 'gurdwara' : topic === 'abroad' ? 'diaspora' : 'sikh-news');
+
+const norm = (s) => String(s || '').toLowerCase().normalize('NFC');
+const termIn = (text, term) => norm(text).includes(norm(term));
+
+// The owner's allow and deny words: plain text, at most 100 each, each 2 to 40 characters, no duplicates.
+const MAX_TERMS = 100;
+function cleanTerms(v) {
+  if (!Array.isArray(v)) return null;
+  const out = [];
+  for (const x of v) {
+    if (typeof x !== 'string') return null;
+    const t = norm(x).replace(/[\u0000-\u001F\u007F-\u009F]/g, ' ').replace(/\s+/g, ' ').trim();
+    if (!t) continue;
+    if (t.length < 2 || t.length > 40) return null;
+    if (!out.includes(t)) out.push(t);
+  }
+  return out.length <= MAX_TERMS ? out : null;
+}
+
+// { pass, reason } for one headline. `trusted` is true for a source that is Sikh by nature.
+// reason: 'denied' | 'allowed' | 'sikh-word' | 'trusted-source' | 'not-sikh'
+function relevance(item, { trusted = false, allow = [], deny = [] } = {}) {
+  const text = `${item.title || ''} ${item.snippet || ''}`;
+  if (deny.some((d) => termIn(text, d))) return { pass: false, reason: 'denied' };
+  if (allow.some((a) => termIn(text, a))) return { pass: true, reason: 'allowed' };
+  if (SIKH.test(text)) return { pass: true, reason: 'sikh-word' };
+  if (trusted) return { pass: true, reason: 'trusted-source' };
+  return { pass: false, reason: 'not-sikh' };
+}
+
+// Words that carry no meaning for telling two headlines apart.
+const STOP = new Set(['the', 'a', 'an', 'of', 'in', 'on', 'at', 'to', 'for', 'and', 'by', 'with', 'is', 'are', 'as', 'from', 'after', 'over']);
+const tokens = (s) => norm(s).replace(/[^\p{L}\p{N}]+/gu, ' ').split(' ').filter((w) => w && !STOP.has(w));
+// Same story from two papers (or twice from one): the same words in the headline, 80% or more. Keeps the first in the list.
+function dedupe(list) {
+  const kept = [], sets = [];
+  for (const it of list) {
+    const tk = tokens(it.title), set = new Set(tk);
+    const dup = sets.some((o) => {
+      if (!set.size || !o.size) return false;
+      let both = 0; for (const w of set) if (o.has(w)) both++;
+      return both / (set.size + o.size - both) >= 0.8;
+    });
+    if (dup) continue;
+    kept.push(it); sets.push(set);
+  }
+  return kept;
+}
+
+module.exports = { SIKH, PUNJAB, CATEGORIES, categoryOf, categoryOfTopic, cleanTerms, relevance, dedupe, MAX_TERMS };

@@ -1,0 +1,5114 @@
+[
+ {
+  "review": "needs review",
+  "key": "l01",
+  "kind": "letter",
+  "text": "ੳ",
+  "name": "oorha",
+  "roman": "ūṛā",
+  "english": "carries u / oo / o"
+ },
+ {
+  "review": "needs review",
+  "key": "l02",
+  "kind": "letter",
+  "text": "ਅ",
+  "name": "airha",
+  "roman": "aiṛā",
+  "english": "carries a / aa / ai / au"
+ },
+ {
+  "review": "needs review",
+  "key": "l03",
+  "kind": "letter",
+  "text": "ੲ",
+  "name": "eerhi",
+  "roman": "īṛī",
+  "english": "carries i / ee / e"
+ },
+ {
+  "review": "needs review",
+  "key": "l04",
+  "kind": "letter",
+  "text": "ਸ",
+  "name": "sassa",
+  "roman": "sassā",
+  "english": "s as in \"sun\""
+ },
+ {
+  "review": "needs review",
+  "key": "l05",
+  "kind": "letter",
+  "text": "ਹ",
+  "name": "haha",
+  "roman": "hāhā",
+  "english": "h as in \"hat\""
+ },
+ {
+  "review": "needs review",
+  "key": "l06",
+  "kind": "letter",
+  "text": "ਕ",
+  "name": "kakka",
+  "roman": "kakkā",
+  "english": "k as in \"skip\""
+ },
+ {
+  "review": "needs review",
+  "key": "l07",
+  "kind": "letter",
+  "text": "ਖ",
+  "name": "khakha",
+  "roman": "khakhkhā",
+  "english": "kh, a k with a puff of air"
+ },
+ {
+  "review": "needs review",
+  "key": "l08",
+  "kind": "letter",
+  "text": "ਗ",
+  "name": "gagga",
+  "roman": "gaggā",
+  "english": "g as in \"go\""
+ },
+ {
+  "review": "needs review",
+  "key": "l09",
+  "kind": "letter",
+  "text": "ਘ",
+  "name": "ghagga",
+  "roman": "ghaggā",
+  "english": "g with a falling tone (tonal)"
+ },
+ {
+  "review": "needs review",
+  "key": "l10",
+  "kind": "letter",
+  "text": "ਙ",
+  "name": "nganga",
+  "roman": "ṅaṅṅā",
+  "english": "ng as in \"sing\""
+ },
+ {
+  "review": "needs review",
+  "key": "l11",
+  "kind": "letter",
+  "text": "ਚ",
+  "name": "chachcha",
+  "roman": "chachchā",
+  "english": "ch as in \"chair\""
+ },
+ {
+  "review": "needs review",
+  "key": "l12",
+  "kind": "letter",
+  "text": "ਛ",
+  "name": "chhachha",
+  "roman": "chhachhchhā",
+  "english": "chh, a ch with a puff of air"
+ },
+ {
+  "review": "needs review",
+  "key": "l13",
+  "kind": "letter",
+  "text": "ਜ",
+  "name": "jajja",
+  "roman": "jajjā",
+  "english": "j as in \"jam\""
+ },
+ {
+  "review": "needs review",
+  "key": "l14",
+  "kind": "letter",
+  "text": "ਝ",
+  "name": "jhajja",
+  "roman": "jhajjā",
+  "english": "j with a falling tone (tonal)"
+ },
+ {
+  "review": "needs review",
+  "key": "l15",
+  "kind": "letter",
+  "text": "ਞ",
+  "name": "njanja",
+  "roman": "ñaññā",
+  "english": "ny, a nasal n made near the palate"
+ },
+ {
+  "review": "needs review",
+  "key": "l16",
+  "kind": "letter",
+  "text": "ਟ",
+  "name": "tainka",
+  "roman": "ṭaiṅkā",
+  "english": "t with the tongue curled back"
+ },
+ {
+  "review": "needs review",
+  "key": "l17",
+  "kind": "letter",
+  "text": "ਠ",
+  "name": "thattha",
+  "roman": "ṭhaṭhṭhā",
+  "english": "curled-back t with a puff of air"
+ },
+ {
+  "review": "needs review",
+  "key": "l18",
+  "kind": "letter",
+  "text": "ਡ",
+  "name": "dadda",
+  "roman": "ḍaḍḍā",
+  "english": "d with the tongue curled back"
+ },
+ {
+  "review": "needs review",
+  "key": "l19",
+  "kind": "letter",
+  "text": "ਢ",
+  "name": "dhadda",
+  "roman": "ḍhaḍḍā",
+  "english": "curled-back d with a falling tone (tonal)"
+ },
+ {
+  "review": "needs review",
+  "key": "l20",
+  "kind": "letter",
+  "text": "ਣ",
+  "name": "naana",
+  "roman": "ṇāṇā",
+  "english": "n with the tongue curled back"
+ },
+ {
+  "review": "needs review",
+  "key": "l21",
+  "kind": "letter",
+  "text": "ਤ",
+  "name": "tatta",
+  "roman": "tattā",
+  "english": "t with the tongue on the teeth"
+ },
+ {
+  "review": "needs review",
+  "key": "l22",
+  "kind": "letter",
+  "text": "ਥ",
+  "name": "thattha",
+  "roman": "thaththā",
+  "english": "tooth t with a puff of air"
+ },
+ {
+  "review": "needs review",
+  "key": "l23",
+  "kind": "letter",
+  "text": "ਦ",
+  "name": "dadda",
+  "roman": "daddā",
+  "english": "d with the tongue on the teeth"
+ },
+ {
+  "review": "needs review",
+  "key": "l24",
+  "kind": "letter",
+  "text": "ਧ",
+  "name": "dhadda",
+  "roman": "dhaddā",
+  "english": "tooth d with a falling tone (tonal)"
+ },
+ {
+  "review": "needs review",
+  "key": "l25",
+  "kind": "letter",
+  "text": "ਨ",
+  "name": "nanna",
+  "roman": "nannā",
+  "english": "n as in \"net\""
+ },
+ {
+  "review": "needs review",
+  "key": "l26",
+  "kind": "letter",
+  "text": "ਪ",
+  "name": "pappa",
+  "roman": "pappā",
+  "english": "p as in \"spin\""
+ },
+ {
+  "review": "needs review",
+  "key": "l27",
+  "kind": "letter",
+  "text": "ਫ",
+  "name": "phappha",
+  "roman": "phapphā",
+  "english": "ph, a p with a puff of air"
+ },
+ {
+  "review": "needs review",
+  "key": "l28",
+  "kind": "letter",
+  "text": "ਬ",
+  "name": "babba",
+  "roman": "babbā",
+  "english": "b as in \"bat\""
+ },
+ {
+  "review": "needs review",
+  "key": "l29",
+  "kind": "letter",
+  "text": "ਭ",
+  "name": "bhabba",
+  "roman": "bhabbā",
+  "english": "b with a falling tone (tonal)"
+ },
+ {
+  "review": "needs review",
+  "key": "l30",
+  "kind": "letter",
+  "text": "ਮ",
+  "name": "mamma",
+  "roman": "mammā",
+  "english": "m as in \"moon\""
+ },
+ {
+  "review": "needs review",
+  "key": "l31",
+  "kind": "letter",
+  "text": "ਯ",
+  "name": "yayya",
+  "roman": "yayyā",
+  "english": "y as in \"yes\""
+ },
+ {
+  "review": "needs review",
+  "key": "l32",
+  "kind": "letter",
+  "text": "ਰ",
+  "name": "rara",
+  "roman": "rārā",
+  "english": "r, a light tapped r"
+ },
+ {
+  "review": "needs review",
+  "key": "l33",
+  "kind": "letter",
+  "text": "ਲ",
+  "name": "lalla",
+  "roman": "lallā",
+  "english": "l as in \"lamp\""
+ },
+ {
+  "review": "needs review",
+  "key": "l34",
+  "kind": "letter",
+  "text": "ਵ",
+  "name": "vava",
+  "roman": "vāvā",
+  "english": "v, softly between v and w"
+ },
+ {
+  "review": "needs review",
+  "key": "l35",
+  "kind": "letter",
+  "text": "ੜ",
+  "name": "rarha",
+  "roman": "ṛāṛā",
+  "english": "rh, a flapped r with the tongue curled back"
+ },
+ {
+  "review": "needs review",
+  "key": "n1",
+  "kind": "letter",
+  "text": "ਸ਼",
+  "name": "sassa pair bindi",
+  "roman": "shashshā",
+  "english": "sh as in \"shoe\""
+ },
+ {
+  "review": "needs review",
+  "key": "n2",
+  "kind": "letter",
+  "text": "ਖ਼",
+  "name": "khakha pair bindi",
+  "roman": "k͟hak͟hk͟hā",
+  "english": "kh from the back of the throat"
+ },
+ {
+  "review": "needs review",
+  "key": "n3",
+  "kind": "letter",
+  "text": "ਗ਼",
+  "name": "gagga pair bindi",
+  "roman": "ġaġġā",
+  "english": "a soft g from the back of the throat"
+ },
+ {
+  "review": "needs review",
+  "key": "n4",
+  "kind": "letter",
+  "text": "ਜ਼",
+  "name": "jajja pair bindi",
+  "roman": "zazzā",
+  "english": "z as in \"zoo\""
+ },
+ {
+  "review": "needs review",
+  "key": "n5",
+  "kind": "letter",
+  "text": "ਫ਼",
+  "name": "phappha pair bindi",
+  "roman": "faffā",
+  "english": "f as in \"fan\""
+ },
+ {
+  "review": "needs review",
+  "key": "n6",
+  "kind": "letter",
+  "text": "ਲ਼",
+  "name": "lalla pair bindi",
+  "roman": "ḷaḷḷā",
+  "english": "l with the tongue curled back"
+ },
+ {
+  "review": "needs review",
+  "key": "v1",
+  "kind": "vowel",
+  "text": "ਕਾ",
+  "name": "kanna",
+  "roman": "aa",
+  "english": "aa as in \"father\""
+ },
+ {
+  "review": "needs review",
+  "key": "v2",
+  "kind": "vowel",
+  "text": "ਕਿ",
+  "name": "sihari",
+  "roman": "i",
+  "english": "i as in \"sit\""
+ },
+ {
+  "review": "needs review",
+  "key": "v3",
+  "kind": "vowel",
+  "text": "ਕੀ",
+  "name": "bihari",
+  "roman": "ee",
+  "english": "ee as in \"see\""
+ },
+ {
+  "review": "needs review",
+  "key": "v4",
+  "kind": "vowel",
+  "text": "ਕੁ",
+  "name": "aunkar",
+  "roman": "u",
+  "english": "u as in \"put\""
+ },
+ {
+  "review": "needs review",
+  "key": "v5",
+  "kind": "vowel",
+  "text": "ਕੂ",
+  "name": "dulainkar",
+  "roman": "oo",
+  "english": "oo as in \"moon\""
+ },
+ {
+  "review": "needs review",
+  "key": "v6",
+  "kind": "vowel",
+  "text": "ਕੇ",
+  "name": "lavan",
+  "roman": "e",
+  "english": "e as in \"they\""
+ },
+ {
+  "review": "needs review",
+  "key": "v7",
+  "kind": "vowel",
+  "text": "ਕੈ",
+  "name": "dulavan",
+  "roman": "ai",
+  "english": "ai as in \"hair\""
+ },
+ {
+  "review": "needs review",
+  "key": "v8",
+  "kind": "vowel",
+  "text": "ਕੋ",
+  "name": "hora",
+  "roman": "o",
+  "english": "o as in \"go\""
+ },
+ {
+  "review": "needs review",
+  "key": "v9",
+  "kind": "vowel",
+  "text": "ਕੌ",
+  "name": "kanaura",
+  "roman": "au",
+  "english": "au as in \"saw\""
+ },
+ {
+  "review": "needs review",
+  "key": "c04-1",
+  "kind": "cell",
+  "text": "ਸਾ",
+  "name": "sassa + kanna",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c04-2",
+  "kind": "cell",
+  "text": "ਸਿ",
+  "name": "sassa + sihari",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c04-3",
+  "kind": "cell",
+  "text": "ਸੀ",
+  "name": "sassa + bihari",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c04-4",
+  "kind": "cell",
+  "text": "ਸੁ",
+  "name": "sassa + aunkar",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c04-5",
+  "kind": "cell",
+  "text": "ਸੂ",
+  "name": "sassa + dulainkar",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c04-6",
+  "kind": "cell",
+  "text": "ਸੇ",
+  "name": "sassa + lavan",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c04-7",
+  "kind": "cell",
+  "text": "ਸੈ",
+  "name": "sassa + dulavan",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c04-8",
+  "kind": "cell",
+  "text": "ਸੋ",
+  "name": "sassa + hora",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c04-9",
+  "kind": "cell",
+  "text": "ਸੌ",
+  "name": "sassa + kanaura",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c05-1",
+  "kind": "cell",
+  "text": "ਹਾ",
+  "name": "haha + kanna",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c05-2",
+  "kind": "cell",
+  "text": "ਹਿ",
+  "name": "haha + sihari",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c05-3",
+  "kind": "cell",
+  "text": "ਹੀ",
+  "name": "haha + bihari",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c05-4",
+  "kind": "cell",
+  "text": "ਹੁ",
+  "name": "haha + aunkar",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c05-5",
+  "kind": "cell",
+  "text": "ਹੂ",
+  "name": "haha + dulainkar",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c05-6",
+  "kind": "cell",
+  "text": "ਹੇ",
+  "name": "haha + lavan",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c05-7",
+  "kind": "cell",
+  "text": "ਹੈ",
+  "name": "haha + dulavan",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c05-8",
+  "kind": "cell",
+  "text": "ਹੋ",
+  "name": "haha + hora",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c05-9",
+  "kind": "cell",
+  "text": "ਹੌ",
+  "name": "haha + kanaura",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c06-1",
+  "kind": "cell",
+  "text": "ਕਾ",
+  "name": "kakka + kanna",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c06-2",
+  "kind": "cell",
+  "text": "ਕਿ",
+  "name": "kakka + sihari",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c06-3",
+  "kind": "cell",
+  "text": "ਕੀ",
+  "name": "kakka + bihari",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c06-4",
+  "kind": "cell",
+  "text": "ਕੁ",
+  "name": "kakka + aunkar",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c06-5",
+  "kind": "cell",
+  "text": "ਕੂ",
+  "name": "kakka + dulainkar",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c06-6",
+  "kind": "cell",
+  "text": "ਕੇ",
+  "name": "kakka + lavan",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c06-7",
+  "kind": "cell",
+  "text": "ਕੈ",
+  "name": "kakka + dulavan",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c06-8",
+  "kind": "cell",
+  "text": "ਕੋ",
+  "name": "kakka + hora",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c06-9",
+  "kind": "cell",
+  "text": "ਕੌ",
+  "name": "kakka + kanaura",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c07-1",
+  "kind": "cell",
+  "text": "ਖਾ",
+  "name": "khakha + kanna",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c07-2",
+  "kind": "cell",
+  "text": "ਖਿ",
+  "name": "khakha + sihari",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c07-3",
+  "kind": "cell",
+  "text": "ਖੀ",
+  "name": "khakha + bihari",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c07-4",
+  "kind": "cell",
+  "text": "ਖੁ",
+  "name": "khakha + aunkar",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c07-5",
+  "kind": "cell",
+  "text": "ਖੂ",
+  "name": "khakha + dulainkar",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c07-6",
+  "kind": "cell",
+  "text": "ਖੇ",
+  "name": "khakha + lavan",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c07-7",
+  "kind": "cell",
+  "text": "ਖੈ",
+  "name": "khakha + dulavan",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c07-8",
+  "kind": "cell",
+  "text": "ਖੋ",
+  "name": "khakha + hora",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c07-9",
+  "kind": "cell",
+  "text": "ਖੌ",
+  "name": "khakha + kanaura",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c08-1",
+  "kind": "cell",
+  "text": "ਗਾ",
+  "name": "gagga + kanna",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c08-2",
+  "kind": "cell",
+  "text": "ਗਿ",
+  "name": "gagga + sihari",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c08-3",
+  "kind": "cell",
+  "text": "ਗੀ",
+  "name": "gagga + bihari",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c08-4",
+  "kind": "cell",
+  "text": "ਗੁ",
+  "name": "gagga + aunkar",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c08-5",
+  "kind": "cell",
+  "text": "ਗੂ",
+  "name": "gagga + dulainkar",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c08-6",
+  "kind": "cell",
+  "text": "ਗੇ",
+  "name": "gagga + lavan",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c08-7",
+  "kind": "cell",
+  "text": "ਗੈ",
+  "name": "gagga + dulavan",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c08-8",
+  "kind": "cell",
+  "text": "ਗੋ",
+  "name": "gagga + hora",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c08-9",
+  "kind": "cell",
+  "text": "ਗੌ",
+  "name": "gagga + kanaura",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c09-1",
+  "kind": "cell",
+  "text": "ਘਾ",
+  "name": "ghagga + kanna",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c09-2",
+  "kind": "cell",
+  "text": "ਘਿ",
+  "name": "ghagga + sihari",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c09-3",
+  "kind": "cell",
+  "text": "ਘੀ",
+  "name": "ghagga + bihari",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c09-4",
+  "kind": "cell",
+  "text": "ਘੁ",
+  "name": "ghagga + aunkar",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c09-5",
+  "kind": "cell",
+  "text": "ਘੂ",
+  "name": "ghagga + dulainkar",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c09-6",
+  "kind": "cell",
+  "text": "ਘੇ",
+  "name": "ghagga + lavan",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c09-7",
+  "kind": "cell",
+  "text": "ਘੈ",
+  "name": "ghagga + dulavan",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c09-8",
+  "kind": "cell",
+  "text": "ਘੋ",
+  "name": "ghagga + hora",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c09-9",
+  "kind": "cell",
+  "text": "ਘੌ",
+  "name": "ghagga + kanaura",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c10-1",
+  "kind": "cell",
+  "text": "ਙਾ",
+  "name": "nganga + kanna",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c10-2",
+  "kind": "cell",
+  "text": "ਙਿ",
+  "name": "nganga + sihari",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c10-3",
+  "kind": "cell",
+  "text": "ਙੀ",
+  "name": "nganga + bihari",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c10-4",
+  "kind": "cell",
+  "text": "ਙੁ",
+  "name": "nganga + aunkar",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c10-5",
+  "kind": "cell",
+  "text": "ਙੂ",
+  "name": "nganga + dulainkar",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c10-6",
+  "kind": "cell",
+  "text": "ਙੇ",
+  "name": "nganga + lavan",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c10-7",
+  "kind": "cell",
+  "text": "ਙੈ",
+  "name": "nganga + dulavan",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c10-8",
+  "kind": "cell",
+  "text": "ਙੋ",
+  "name": "nganga + hora",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c10-9",
+  "kind": "cell",
+  "text": "ਙੌ",
+  "name": "nganga + kanaura",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c11-1",
+  "kind": "cell",
+  "text": "ਚਾ",
+  "name": "chachcha + kanna",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c11-2",
+  "kind": "cell",
+  "text": "ਚਿ",
+  "name": "chachcha + sihari",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c11-3",
+  "kind": "cell",
+  "text": "ਚੀ",
+  "name": "chachcha + bihari",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c11-4",
+  "kind": "cell",
+  "text": "ਚੁ",
+  "name": "chachcha + aunkar",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c11-5",
+  "kind": "cell",
+  "text": "ਚੂ",
+  "name": "chachcha + dulainkar",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c11-6",
+  "kind": "cell",
+  "text": "ਚੇ",
+  "name": "chachcha + lavan",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c11-7",
+  "kind": "cell",
+  "text": "ਚੈ",
+  "name": "chachcha + dulavan",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c11-8",
+  "kind": "cell",
+  "text": "ਚੋ",
+  "name": "chachcha + hora",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c11-9",
+  "kind": "cell",
+  "text": "ਚੌ",
+  "name": "chachcha + kanaura",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c12-1",
+  "kind": "cell",
+  "text": "ਛਾ",
+  "name": "chhachha + kanna",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c12-2",
+  "kind": "cell",
+  "text": "ਛਿ",
+  "name": "chhachha + sihari",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c12-3",
+  "kind": "cell",
+  "text": "ਛੀ",
+  "name": "chhachha + bihari",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c12-4",
+  "kind": "cell",
+  "text": "ਛੁ",
+  "name": "chhachha + aunkar",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c12-5",
+  "kind": "cell",
+  "text": "ਛੂ",
+  "name": "chhachha + dulainkar",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c12-6",
+  "kind": "cell",
+  "text": "ਛੇ",
+  "name": "chhachha + lavan",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c12-7",
+  "kind": "cell",
+  "text": "ਛੈ",
+  "name": "chhachha + dulavan",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c12-8",
+  "kind": "cell",
+  "text": "ਛੋ",
+  "name": "chhachha + hora",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c12-9",
+  "kind": "cell",
+  "text": "ਛੌ",
+  "name": "chhachha + kanaura",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c13-1",
+  "kind": "cell",
+  "text": "ਜਾ",
+  "name": "jajja + kanna",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c13-2",
+  "kind": "cell",
+  "text": "ਜਿ",
+  "name": "jajja + sihari",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c13-3",
+  "kind": "cell",
+  "text": "ਜੀ",
+  "name": "jajja + bihari",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c13-4",
+  "kind": "cell",
+  "text": "ਜੁ",
+  "name": "jajja + aunkar",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c13-5",
+  "kind": "cell",
+  "text": "ਜੂ",
+  "name": "jajja + dulainkar",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c13-6",
+  "kind": "cell",
+  "text": "ਜੇ",
+  "name": "jajja + lavan",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c13-7",
+  "kind": "cell",
+  "text": "ਜੈ",
+  "name": "jajja + dulavan",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c13-8",
+  "kind": "cell",
+  "text": "ਜੋ",
+  "name": "jajja + hora",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c13-9",
+  "kind": "cell",
+  "text": "ਜੌ",
+  "name": "jajja + kanaura",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c14-1",
+  "kind": "cell",
+  "text": "ਝਾ",
+  "name": "jhajja + kanna",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c14-2",
+  "kind": "cell",
+  "text": "ਝਿ",
+  "name": "jhajja + sihari",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c14-3",
+  "kind": "cell",
+  "text": "ਝੀ",
+  "name": "jhajja + bihari",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c14-4",
+  "kind": "cell",
+  "text": "ਝੁ",
+  "name": "jhajja + aunkar",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c14-5",
+  "kind": "cell",
+  "text": "ਝੂ",
+  "name": "jhajja + dulainkar",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c14-6",
+  "kind": "cell",
+  "text": "ਝੇ",
+  "name": "jhajja + lavan",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c14-7",
+  "kind": "cell",
+  "text": "ਝੈ",
+  "name": "jhajja + dulavan",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c14-8",
+  "kind": "cell",
+  "text": "ਝੋ",
+  "name": "jhajja + hora",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c14-9",
+  "kind": "cell",
+  "text": "ਝੌ",
+  "name": "jhajja + kanaura",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c15-1",
+  "kind": "cell",
+  "text": "ਞਾ",
+  "name": "njanja + kanna",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c15-2",
+  "kind": "cell",
+  "text": "ਞਿ",
+  "name": "njanja + sihari",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c15-3",
+  "kind": "cell",
+  "text": "ਞੀ",
+  "name": "njanja + bihari",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c15-4",
+  "kind": "cell",
+  "text": "ਞੁ",
+  "name": "njanja + aunkar",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c15-5",
+  "kind": "cell",
+  "text": "ਞੂ",
+  "name": "njanja + dulainkar",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c15-6",
+  "kind": "cell",
+  "text": "ਞੇ",
+  "name": "njanja + lavan",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c15-7",
+  "kind": "cell",
+  "text": "ਞੈ",
+  "name": "njanja + dulavan",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c15-8",
+  "kind": "cell",
+  "text": "ਞੋ",
+  "name": "njanja + hora",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c15-9",
+  "kind": "cell",
+  "text": "ਞੌ",
+  "name": "njanja + kanaura",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c16-1",
+  "kind": "cell",
+  "text": "ਟਾ",
+  "name": "tainka + kanna",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c16-2",
+  "kind": "cell",
+  "text": "ਟਿ",
+  "name": "tainka + sihari",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c16-3",
+  "kind": "cell",
+  "text": "ਟੀ",
+  "name": "tainka + bihari",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c16-4",
+  "kind": "cell",
+  "text": "ਟੁ",
+  "name": "tainka + aunkar",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c16-5",
+  "kind": "cell",
+  "text": "ਟੂ",
+  "name": "tainka + dulainkar",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c16-6",
+  "kind": "cell",
+  "text": "ਟੇ",
+  "name": "tainka + lavan",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c16-7",
+  "kind": "cell",
+  "text": "ਟੈ",
+  "name": "tainka + dulavan",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c16-8",
+  "kind": "cell",
+  "text": "ਟੋ",
+  "name": "tainka + hora",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c16-9",
+  "kind": "cell",
+  "text": "ਟੌ",
+  "name": "tainka + kanaura",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c17-1",
+  "kind": "cell",
+  "text": "ਠਾ",
+  "name": "thattha + kanna",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c17-2",
+  "kind": "cell",
+  "text": "ਠਿ",
+  "name": "thattha + sihari",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c17-3",
+  "kind": "cell",
+  "text": "ਠੀ",
+  "name": "thattha + bihari",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c17-4",
+  "kind": "cell",
+  "text": "ਠੁ",
+  "name": "thattha + aunkar",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c17-5",
+  "kind": "cell",
+  "text": "ਠੂ",
+  "name": "thattha + dulainkar",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c17-6",
+  "kind": "cell",
+  "text": "ਠੇ",
+  "name": "thattha + lavan",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c17-7",
+  "kind": "cell",
+  "text": "ਠੈ",
+  "name": "thattha + dulavan",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c17-8",
+  "kind": "cell",
+  "text": "ਠੋ",
+  "name": "thattha + hora",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c17-9",
+  "kind": "cell",
+  "text": "ਠੌ",
+  "name": "thattha + kanaura",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c18-1",
+  "kind": "cell",
+  "text": "ਡਾ",
+  "name": "dadda + kanna",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c18-2",
+  "kind": "cell",
+  "text": "ਡਿ",
+  "name": "dadda + sihari",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c18-3",
+  "kind": "cell",
+  "text": "ਡੀ",
+  "name": "dadda + bihari",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c18-4",
+  "kind": "cell",
+  "text": "ਡੁ",
+  "name": "dadda + aunkar",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c18-5",
+  "kind": "cell",
+  "text": "ਡੂ",
+  "name": "dadda + dulainkar",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c18-6",
+  "kind": "cell",
+  "text": "ਡੇ",
+  "name": "dadda + lavan",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c18-7",
+  "kind": "cell",
+  "text": "ਡੈ",
+  "name": "dadda + dulavan",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c18-8",
+  "kind": "cell",
+  "text": "ਡੋ",
+  "name": "dadda + hora",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c18-9",
+  "kind": "cell",
+  "text": "ਡੌ",
+  "name": "dadda + kanaura",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c19-1",
+  "kind": "cell",
+  "text": "ਢਾ",
+  "name": "dhadda + kanna",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c19-2",
+  "kind": "cell",
+  "text": "ਢਿ",
+  "name": "dhadda + sihari",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c19-3",
+  "kind": "cell",
+  "text": "ਢੀ",
+  "name": "dhadda + bihari",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c19-4",
+  "kind": "cell",
+  "text": "ਢੁ",
+  "name": "dhadda + aunkar",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c19-5",
+  "kind": "cell",
+  "text": "ਢੂ",
+  "name": "dhadda + dulainkar",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c19-6",
+  "kind": "cell",
+  "text": "ਢੇ",
+  "name": "dhadda + lavan",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c19-7",
+  "kind": "cell",
+  "text": "ਢੈ",
+  "name": "dhadda + dulavan",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c19-8",
+  "kind": "cell",
+  "text": "ਢੋ",
+  "name": "dhadda + hora",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c19-9",
+  "kind": "cell",
+  "text": "ਢੌ",
+  "name": "dhadda + kanaura",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c20-1",
+  "kind": "cell",
+  "text": "ਣਾ",
+  "name": "naana + kanna",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c20-2",
+  "kind": "cell",
+  "text": "ਣਿ",
+  "name": "naana + sihari",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c20-3",
+  "kind": "cell",
+  "text": "ਣੀ",
+  "name": "naana + bihari",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c20-4",
+  "kind": "cell",
+  "text": "ਣੁ",
+  "name": "naana + aunkar",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c20-5",
+  "kind": "cell",
+  "text": "ਣੂ",
+  "name": "naana + dulainkar",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c20-6",
+  "kind": "cell",
+  "text": "ਣੇ",
+  "name": "naana + lavan",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c20-7",
+  "kind": "cell",
+  "text": "ਣੈ",
+  "name": "naana + dulavan",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c20-8",
+  "kind": "cell",
+  "text": "ਣੋ",
+  "name": "naana + hora",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c20-9",
+  "kind": "cell",
+  "text": "ਣੌ",
+  "name": "naana + kanaura",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c21-1",
+  "kind": "cell",
+  "text": "ਤਾ",
+  "name": "tatta + kanna",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c21-2",
+  "kind": "cell",
+  "text": "ਤਿ",
+  "name": "tatta + sihari",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c21-3",
+  "kind": "cell",
+  "text": "ਤੀ",
+  "name": "tatta + bihari",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c21-4",
+  "kind": "cell",
+  "text": "ਤੁ",
+  "name": "tatta + aunkar",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c21-5",
+  "kind": "cell",
+  "text": "ਤੂ",
+  "name": "tatta + dulainkar",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c21-6",
+  "kind": "cell",
+  "text": "ਤੇ",
+  "name": "tatta + lavan",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c21-7",
+  "kind": "cell",
+  "text": "ਤੈ",
+  "name": "tatta + dulavan",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c21-8",
+  "kind": "cell",
+  "text": "ਤੋ",
+  "name": "tatta + hora",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c21-9",
+  "kind": "cell",
+  "text": "ਤੌ",
+  "name": "tatta + kanaura",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c22-1",
+  "kind": "cell",
+  "text": "ਥਾ",
+  "name": "thattha + kanna",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c22-2",
+  "kind": "cell",
+  "text": "ਥਿ",
+  "name": "thattha + sihari",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c22-3",
+  "kind": "cell",
+  "text": "ਥੀ",
+  "name": "thattha + bihari",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c22-4",
+  "kind": "cell",
+  "text": "ਥੁ",
+  "name": "thattha + aunkar",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c22-5",
+  "kind": "cell",
+  "text": "ਥੂ",
+  "name": "thattha + dulainkar",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c22-6",
+  "kind": "cell",
+  "text": "ਥੇ",
+  "name": "thattha + lavan",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c22-7",
+  "kind": "cell",
+  "text": "ਥੈ",
+  "name": "thattha + dulavan",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c22-8",
+  "kind": "cell",
+  "text": "ਥੋ",
+  "name": "thattha + hora",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c22-9",
+  "kind": "cell",
+  "text": "ਥੌ",
+  "name": "thattha + kanaura",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c23-1",
+  "kind": "cell",
+  "text": "ਦਾ",
+  "name": "dadda + kanna",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c23-2",
+  "kind": "cell",
+  "text": "ਦਿ",
+  "name": "dadda + sihari",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c23-3",
+  "kind": "cell",
+  "text": "ਦੀ",
+  "name": "dadda + bihari",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c23-4",
+  "kind": "cell",
+  "text": "ਦੁ",
+  "name": "dadda + aunkar",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c23-5",
+  "kind": "cell",
+  "text": "ਦੂ",
+  "name": "dadda + dulainkar",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c23-6",
+  "kind": "cell",
+  "text": "ਦੇ",
+  "name": "dadda + lavan",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c23-7",
+  "kind": "cell",
+  "text": "ਦੈ",
+  "name": "dadda + dulavan",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c23-8",
+  "kind": "cell",
+  "text": "ਦੋ",
+  "name": "dadda + hora",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c23-9",
+  "kind": "cell",
+  "text": "ਦੌ",
+  "name": "dadda + kanaura",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c24-1",
+  "kind": "cell",
+  "text": "ਧਾ",
+  "name": "dhadda + kanna",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c24-2",
+  "kind": "cell",
+  "text": "ਧਿ",
+  "name": "dhadda + sihari",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c24-3",
+  "kind": "cell",
+  "text": "ਧੀ",
+  "name": "dhadda + bihari",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c24-4",
+  "kind": "cell",
+  "text": "ਧੁ",
+  "name": "dhadda + aunkar",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c24-5",
+  "kind": "cell",
+  "text": "ਧੂ",
+  "name": "dhadda + dulainkar",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c24-6",
+  "kind": "cell",
+  "text": "ਧੇ",
+  "name": "dhadda + lavan",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c24-7",
+  "kind": "cell",
+  "text": "ਧੈ",
+  "name": "dhadda + dulavan",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c24-8",
+  "kind": "cell",
+  "text": "ਧੋ",
+  "name": "dhadda + hora",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c24-9",
+  "kind": "cell",
+  "text": "ਧੌ",
+  "name": "dhadda + kanaura",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c25-1",
+  "kind": "cell",
+  "text": "ਨਾ",
+  "name": "nanna + kanna",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c25-2",
+  "kind": "cell",
+  "text": "ਨਿ",
+  "name": "nanna + sihari",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c25-3",
+  "kind": "cell",
+  "text": "ਨੀ",
+  "name": "nanna + bihari",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c25-4",
+  "kind": "cell",
+  "text": "ਨੁ",
+  "name": "nanna + aunkar",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c25-5",
+  "kind": "cell",
+  "text": "ਨੂ",
+  "name": "nanna + dulainkar",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c25-6",
+  "kind": "cell",
+  "text": "ਨੇ",
+  "name": "nanna + lavan",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c25-7",
+  "kind": "cell",
+  "text": "ਨੈ",
+  "name": "nanna + dulavan",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c25-8",
+  "kind": "cell",
+  "text": "ਨੋ",
+  "name": "nanna + hora",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c25-9",
+  "kind": "cell",
+  "text": "ਨੌ",
+  "name": "nanna + kanaura",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c26-1",
+  "kind": "cell",
+  "text": "ਪਾ",
+  "name": "pappa + kanna",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c26-2",
+  "kind": "cell",
+  "text": "ਪਿ",
+  "name": "pappa + sihari",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c26-3",
+  "kind": "cell",
+  "text": "ਪੀ",
+  "name": "pappa + bihari",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c26-4",
+  "kind": "cell",
+  "text": "ਪੁ",
+  "name": "pappa + aunkar",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c26-5",
+  "kind": "cell",
+  "text": "ਪੂ",
+  "name": "pappa + dulainkar",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c26-6",
+  "kind": "cell",
+  "text": "ਪੇ",
+  "name": "pappa + lavan",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c26-7",
+  "kind": "cell",
+  "text": "ਪੈ",
+  "name": "pappa + dulavan",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c26-8",
+  "kind": "cell",
+  "text": "ਪੋ",
+  "name": "pappa + hora",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c26-9",
+  "kind": "cell",
+  "text": "ਪੌ",
+  "name": "pappa + kanaura",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c27-1",
+  "kind": "cell",
+  "text": "ਫਾ",
+  "name": "phappha + kanna",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c27-2",
+  "kind": "cell",
+  "text": "ਫਿ",
+  "name": "phappha + sihari",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c27-3",
+  "kind": "cell",
+  "text": "ਫੀ",
+  "name": "phappha + bihari",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c27-4",
+  "kind": "cell",
+  "text": "ਫੁ",
+  "name": "phappha + aunkar",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c27-5",
+  "kind": "cell",
+  "text": "ਫੂ",
+  "name": "phappha + dulainkar",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c27-6",
+  "kind": "cell",
+  "text": "ਫੇ",
+  "name": "phappha + lavan",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c27-7",
+  "kind": "cell",
+  "text": "ਫੈ",
+  "name": "phappha + dulavan",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c27-8",
+  "kind": "cell",
+  "text": "ਫੋ",
+  "name": "phappha + hora",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c27-9",
+  "kind": "cell",
+  "text": "ਫੌ",
+  "name": "phappha + kanaura",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c28-1",
+  "kind": "cell",
+  "text": "ਬਾ",
+  "name": "babba + kanna",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c28-2",
+  "kind": "cell",
+  "text": "ਬਿ",
+  "name": "babba + sihari",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c28-3",
+  "kind": "cell",
+  "text": "ਬੀ",
+  "name": "babba + bihari",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c28-4",
+  "kind": "cell",
+  "text": "ਬੁ",
+  "name": "babba + aunkar",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c28-5",
+  "kind": "cell",
+  "text": "ਬੂ",
+  "name": "babba + dulainkar",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c28-6",
+  "kind": "cell",
+  "text": "ਬੇ",
+  "name": "babba + lavan",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c28-7",
+  "kind": "cell",
+  "text": "ਬੈ",
+  "name": "babba + dulavan",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c28-8",
+  "kind": "cell",
+  "text": "ਬੋ",
+  "name": "babba + hora",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c28-9",
+  "kind": "cell",
+  "text": "ਬੌ",
+  "name": "babba + kanaura",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c29-1",
+  "kind": "cell",
+  "text": "ਭਾ",
+  "name": "bhabba + kanna",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c29-2",
+  "kind": "cell",
+  "text": "ਭਿ",
+  "name": "bhabba + sihari",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c29-3",
+  "kind": "cell",
+  "text": "ਭੀ",
+  "name": "bhabba + bihari",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c29-4",
+  "kind": "cell",
+  "text": "ਭੁ",
+  "name": "bhabba + aunkar",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c29-5",
+  "kind": "cell",
+  "text": "ਭੂ",
+  "name": "bhabba + dulainkar",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c29-6",
+  "kind": "cell",
+  "text": "ਭੇ",
+  "name": "bhabba + lavan",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c29-7",
+  "kind": "cell",
+  "text": "ਭੈ",
+  "name": "bhabba + dulavan",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c29-8",
+  "kind": "cell",
+  "text": "ਭੋ",
+  "name": "bhabba + hora",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c29-9",
+  "kind": "cell",
+  "text": "ਭੌ",
+  "name": "bhabba + kanaura",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c30-1",
+  "kind": "cell",
+  "text": "ਮਾ",
+  "name": "mamma + kanna",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c30-2",
+  "kind": "cell",
+  "text": "ਮਿ",
+  "name": "mamma + sihari",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c30-3",
+  "kind": "cell",
+  "text": "ਮੀ",
+  "name": "mamma + bihari",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c30-4",
+  "kind": "cell",
+  "text": "ਮੁ",
+  "name": "mamma + aunkar",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c30-5",
+  "kind": "cell",
+  "text": "ਮੂ",
+  "name": "mamma + dulainkar",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c30-6",
+  "kind": "cell",
+  "text": "ਮੇ",
+  "name": "mamma + lavan",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c30-7",
+  "kind": "cell",
+  "text": "ਮੈ",
+  "name": "mamma + dulavan",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c30-8",
+  "kind": "cell",
+  "text": "ਮੋ",
+  "name": "mamma + hora",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c30-9",
+  "kind": "cell",
+  "text": "ਮੌ",
+  "name": "mamma + kanaura",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c31-1",
+  "kind": "cell",
+  "text": "ਯਾ",
+  "name": "yayya + kanna",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c31-2",
+  "kind": "cell",
+  "text": "ਯਿ",
+  "name": "yayya + sihari",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c31-3",
+  "kind": "cell",
+  "text": "ਯੀ",
+  "name": "yayya + bihari",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c31-4",
+  "kind": "cell",
+  "text": "ਯੁ",
+  "name": "yayya + aunkar",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c31-5",
+  "kind": "cell",
+  "text": "ਯੂ",
+  "name": "yayya + dulainkar",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c31-6",
+  "kind": "cell",
+  "text": "ਯੇ",
+  "name": "yayya + lavan",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c31-7",
+  "kind": "cell",
+  "text": "ਯੈ",
+  "name": "yayya + dulavan",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c31-8",
+  "kind": "cell",
+  "text": "ਯੋ",
+  "name": "yayya + hora",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c31-9",
+  "kind": "cell",
+  "text": "ਯੌ",
+  "name": "yayya + kanaura",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c32-1",
+  "kind": "cell",
+  "text": "ਰਾ",
+  "name": "rara + kanna",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c32-2",
+  "kind": "cell",
+  "text": "ਰਿ",
+  "name": "rara + sihari",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c32-3",
+  "kind": "cell",
+  "text": "ਰੀ",
+  "name": "rara + bihari",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c32-4",
+  "kind": "cell",
+  "text": "ਰੁ",
+  "name": "rara + aunkar",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c32-5",
+  "kind": "cell",
+  "text": "ਰੂ",
+  "name": "rara + dulainkar",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c32-6",
+  "kind": "cell",
+  "text": "ਰੇ",
+  "name": "rara + lavan",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c32-7",
+  "kind": "cell",
+  "text": "ਰੈ",
+  "name": "rara + dulavan",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c32-8",
+  "kind": "cell",
+  "text": "ਰੋ",
+  "name": "rara + hora",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c32-9",
+  "kind": "cell",
+  "text": "ਰੌ",
+  "name": "rara + kanaura",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c33-1",
+  "kind": "cell",
+  "text": "ਲਾ",
+  "name": "lalla + kanna",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c33-2",
+  "kind": "cell",
+  "text": "ਲਿ",
+  "name": "lalla + sihari",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c33-3",
+  "kind": "cell",
+  "text": "ਲੀ",
+  "name": "lalla + bihari",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c33-4",
+  "kind": "cell",
+  "text": "ਲੁ",
+  "name": "lalla + aunkar",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c33-5",
+  "kind": "cell",
+  "text": "ਲੂ",
+  "name": "lalla + dulainkar",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c33-6",
+  "kind": "cell",
+  "text": "ਲੇ",
+  "name": "lalla + lavan",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c33-7",
+  "kind": "cell",
+  "text": "ਲੈ",
+  "name": "lalla + dulavan",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c33-8",
+  "kind": "cell",
+  "text": "ਲੋ",
+  "name": "lalla + hora",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c33-9",
+  "kind": "cell",
+  "text": "ਲੌ",
+  "name": "lalla + kanaura",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c34-1",
+  "kind": "cell",
+  "text": "ਵਾ",
+  "name": "vava + kanna",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c34-2",
+  "kind": "cell",
+  "text": "ਵਿ",
+  "name": "vava + sihari",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c34-3",
+  "kind": "cell",
+  "text": "ਵੀ",
+  "name": "vava + bihari",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c34-4",
+  "kind": "cell",
+  "text": "ਵੁ",
+  "name": "vava + aunkar",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c34-5",
+  "kind": "cell",
+  "text": "ਵੂ",
+  "name": "vava + dulainkar",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c34-6",
+  "kind": "cell",
+  "text": "ਵੇ",
+  "name": "vava + lavan",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c34-7",
+  "kind": "cell",
+  "text": "ਵੈ",
+  "name": "vava + dulavan",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c34-8",
+  "kind": "cell",
+  "text": "ਵੋ",
+  "name": "vava + hora",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c34-9",
+  "kind": "cell",
+  "text": "ਵੌ",
+  "name": "vava + kanaura",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c35-1",
+  "kind": "cell",
+  "text": "ੜਾ",
+  "name": "rarha + kanna",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c35-2",
+  "kind": "cell",
+  "text": "ੜਿ",
+  "name": "rarha + sihari",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c35-3",
+  "kind": "cell",
+  "text": "ੜੀ",
+  "name": "rarha + bihari",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c35-4",
+  "kind": "cell",
+  "text": "ੜੁ",
+  "name": "rarha + aunkar",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c35-5",
+  "kind": "cell",
+  "text": "ੜੂ",
+  "name": "rarha + dulainkar",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c35-6",
+  "kind": "cell",
+  "text": "ੜੇ",
+  "name": "rarha + lavan",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c35-7",
+  "kind": "cell",
+  "text": "ੜੈ",
+  "name": "rarha + dulavan",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c35-8",
+  "kind": "cell",
+  "text": "ੜੋ",
+  "name": "rarha + hora",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "c35-9",
+  "kind": "cell",
+  "text": "ੜੌ",
+  "name": "rarha + kanaura",
+  "roman": "",
+  "english": ""
+ },
+ {
+  "review": "needs review",
+  "key": "w_e2c7a0a56f",
+  "kind": "word",
+  "text": "ਉੱਪਰ",
+  "name": "",
+  "roman": "uppar",
+  "english": "up, above"
+ },
+ {
+  "review": "needs review",
+  "key": "w_63f9c624c7",
+  "kind": "word",
+  "text": "ਉੱਲੂ",
+  "name": "",
+  "roman": "ulloo",
+  "english": "owl"
+ },
+ {
+  "review": "needs review",
+  "key": "w_67d6eb03b4",
+  "kind": "word",
+  "text": "ਓਹ",
+  "name": "",
+  "roman": "oh",
+  "english": "that, he/she"
+ },
+ {
+  "review": "needs review",
+  "key": "w_8852d996be",
+  "kind": "word",
+  "text": "ਅੰਬ",
+  "name": "",
+  "roman": "amb",
+  "english": "mango"
+ },
+ {
+  "review": "needs review",
+  "key": "w_0c44c598c1",
+  "kind": "word",
+  "text": "ਅੱਗ",
+  "name": "",
+  "roman": "agg",
+  "english": "fire"
+ },
+ {
+  "review": "needs review",
+  "key": "w_b8578f0115",
+  "kind": "word",
+  "text": "ਆਲੂ",
+  "name": "",
+  "roman": "aaloo",
+  "english": "potato"
+ },
+ {
+  "review": "needs review",
+  "key": "w_42eefc799b",
+  "kind": "word",
+  "text": "ਇੱਕ",
+  "name": "",
+  "roman": "ikk",
+  "english": "one"
+ },
+ {
+  "review": "needs review",
+  "key": "w_525d163c37",
+  "kind": "word",
+  "text": "ਇੱਟ",
+  "name": "",
+  "roman": "itt",
+  "english": "brick"
+ },
+ {
+  "review": "needs review",
+  "key": "w_f989c921e6",
+  "kind": "word",
+  "text": "ਏਥੇ",
+  "name": "",
+  "roman": "ethe",
+  "english": "here"
+ },
+ {
+  "review": "needs review",
+  "key": "w_95bb10be1d",
+  "kind": "word",
+  "text": "ਸੇਬ",
+  "name": "",
+  "roman": "seb",
+  "english": "apple"
+ },
+ {
+  "review": "needs review",
+  "key": "w_57302f1aa4",
+  "kind": "word",
+  "text": "ਸੂਰਜ",
+  "name": "",
+  "roman": "sooraj",
+  "english": "sun"
+ },
+ {
+  "review": "needs review",
+  "key": "w_ea1446940c",
+  "kind": "word",
+  "text": "ਸੰਗਤ",
+  "name": "",
+  "roman": "sangat",
+  "english": "congregation"
+ },
+ {
+  "review": "needs review",
+  "key": "w_ed1b06db0b",
+  "kind": "word",
+  "text": "ਹੱਥ",
+  "name": "",
+  "roman": "hatth",
+  "english": "hand"
+ },
+ {
+  "review": "needs review",
+  "key": "w_bee5d64d5c",
+  "kind": "word",
+  "text": "ਹਵਾ",
+  "name": "",
+  "roman": "havaa",
+  "english": "wind"
+ },
+ {
+  "review": "needs review",
+  "key": "w_a97e392497",
+  "kind": "word",
+  "text": "ਹਾਥੀ",
+  "name": "",
+  "roman": "haathi",
+  "english": "elephant"
+ },
+ {
+  "review": "needs review",
+  "key": "w_4e150d6a32",
+  "kind": "word",
+  "text": "ਕੰਨ",
+  "name": "",
+  "roman": "kann",
+  "english": "ear"
+ },
+ {
+  "review": "needs review",
+  "key": "w_efb5fa93b4",
+  "kind": "word",
+  "text": "ਕਿਤਾਬ",
+  "name": "",
+  "roman": "kitaab",
+  "english": "book"
+ },
+ {
+  "review": "needs review",
+  "key": "w_d0c82f5de0",
+  "kind": "word",
+  "text": "ਕਮਰਾ",
+  "name": "",
+  "roman": "kamraa",
+  "english": "room"
+ },
+ {
+  "review": "needs review",
+  "key": "w_af47155ef7",
+  "kind": "word",
+  "text": "ਖੇਤ",
+  "name": "",
+  "roman": "khet",
+  "english": "field"
+ },
+ {
+  "review": "needs review",
+  "key": "w_5b4d7f3f08",
+  "kind": "word",
+  "text": "ਖੰਡ",
+  "name": "",
+  "roman": "khand",
+  "english": "sugar"
+ },
+ {
+  "review": "needs review",
+  "key": "w_1f4ef889d4",
+  "kind": "word",
+  "text": "ਖਿੜਕੀ",
+  "name": "",
+  "roman": "khirhki",
+  "english": "window"
+ },
+ {
+  "review": "needs review",
+  "key": "w_2d475d0627",
+  "kind": "word",
+  "text": "ਗਾਂ",
+  "name": "",
+  "roman": "gaan",
+  "english": "cow"
+ },
+ {
+  "review": "needs review",
+  "key": "w_ea8868edf3",
+  "kind": "word",
+  "text": "ਗੀਤ",
+  "name": "",
+  "roman": "geet",
+  "english": "song"
+ },
+ {
+  "review": "needs review",
+  "key": "w_504bb1d103",
+  "kind": "word",
+  "text": "ਗੱਡੀ",
+  "name": "",
+  "roman": "gaddi",
+  "english": "car, cart"
+ },
+ {
+  "review": "needs review",
+  "key": "w_47e7d57d2c",
+  "kind": "word",
+  "text": "ਘਰ",
+  "name": "",
+  "roman": "ghar",
+  "english": "home"
+ },
+ {
+  "review": "needs review",
+  "key": "w_9c7280e749",
+  "kind": "word",
+  "text": "ਘੜੀ",
+  "name": "",
+  "roman": "gharhi",
+  "english": "clock, watch"
+ },
+ {
+  "review": "needs review",
+  "key": "w_ede430c077",
+  "kind": "word",
+  "text": "ਘਾਹ",
+  "name": "",
+  "roman": "ghaah",
+  "english": "grass"
+ },
+ {
+  "review": "needs review",
+  "key": "w_60f9fa4de9",
+  "kind": "word",
+  "text": "ਚਾਹ",
+  "name": "",
+  "roman": "chaah",
+  "english": "tea"
+ },
+ {
+  "review": "needs review",
+  "key": "w_0e2239985b",
+  "kind": "word",
+  "text": "ਚੰਨ",
+  "name": "",
+  "roman": "chann",
+  "english": "moon"
+ },
+ {
+  "review": "needs review",
+  "key": "w_5a8c260638",
+  "kind": "word",
+  "text": "ਚਿੜੀ",
+  "name": "",
+  "roman": "chirhi",
+  "english": "sparrow"
+ },
+ {
+  "review": "needs review",
+  "key": "w_8ec0e9ead2",
+  "kind": "word",
+  "text": "ਛੱਤ",
+  "name": "",
+  "roman": "chhatt",
+  "english": "roof"
+ },
+ {
+  "review": "needs review",
+  "key": "w_f6c9dbc756",
+  "kind": "word",
+  "text": "ਛਤਰੀ",
+  "name": "",
+  "roman": "chhatri",
+  "english": "umbrella"
+ },
+ {
+  "review": "needs review",
+  "key": "w_8b6752b677",
+  "kind": "word",
+  "text": "ਛੇ",
+  "name": "",
+  "roman": "chhe",
+  "english": "six"
+ },
+ {
+  "review": "needs review",
+  "key": "w_193e573960",
+  "kind": "word",
+  "text": "ਜਲ",
+  "name": "",
+  "roman": "jal",
+  "english": "water"
+ },
+ {
+  "review": "needs review",
+  "key": "w_92db0b5302",
+  "kind": "word",
+  "text": "ਜੁੱਤੀ",
+  "name": "",
+  "roman": "jutti",
+  "english": "shoe"
+ },
+ {
+  "review": "needs review",
+  "key": "w_a4eeae0082",
+  "kind": "word",
+  "text": "ਜੰਗਲ",
+  "name": "",
+  "roman": "jangal",
+  "english": "forest"
+ },
+ {
+  "review": "needs review",
+  "key": "w_d65d4390f1",
+  "kind": "word",
+  "text": "ਝੰਡਾ",
+  "name": "",
+  "roman": "jhandaa",
+  "english": "flag"
+ },
+ {
+  "review": "needs review",
+  "key": "w_e057ba551d",
+  "kind": "word",
+  "text": "ਝੀਲ",
+  "name": "",
+  "roman": "jheel",
+  "english": "lake"
+ },
+ {
+  "review": "needs review",
+  "key": "w_e9050b3357",
+  "kind": "word",
+  "text": "ਝੂਲਾ",
+  "name": "",
+  "roman": "jhoolaa",
+  "english": "swing"
+ },
+ {
+  "review": "needs review",
+  "key": "w_4658326dd7",
+  "kind": "word",
+  "text": "ਟੋਪੀ",
+  "name": "",
+  "roman": "topi",
+  "english": "cap"
+ },
+ {
+  "review": "needs review",
+  "key": "w_268b06594f",
+  "kind": "word",
+  "text": "ਟਮਾਟਰ",
+  "name": "",
+  "roman": "tamaatar",
+  "english": "tomato"
+ },
+ {
+  "review": "needs review",
+  "key": "w_aeefb00527",
+  "kind": "word",
+  "text": "ਟਾਹਣੀ",
+  "name": "",
+  "roman": "taahni",
+  "english": "branch"
+ },
+ {
+  "review": "needs review",
+  "key": "w_ae927de7d9",
+  "kind": "word",
+  "text": "ਠੰਢ",
+  "name": "",
+  "roman": "thandh",
+  "english": "cold weather"
+ },
+ {
+  "review": "needs review",
+  "key": "w_d395a63e4d",
+  "kind": "word",
+  "text": "ਠੀਕ",
+  "name": "",
+  "roman": "theek",
+  "english": "fine, right"
+ },
+ {
+  "review": "needs review",
+  "key": "w_fb2a1a0721",
+  "kind": "word",
+  "text": "ਠੋਡੀ",
+  "name": "",
+  "roman": "thodi",
+  "english": "chin"
+ },
+ {
+  "review": "needs review",
+  "key": "w_d9dcd2679d",
+  "kind": "word",
+  "text": "ਡੱਬਾ",
+  "name": "",
+  "roman": "dabbaa",
+  "english": "box"
+ },
+ {
+  "review": "needs review",
+  "key": "w_f145698188",
+  "kind": "word",
+  "text": "ਡੰਡਾ",
+  "name": "",
+  "roman": "dandaa",
+  "english": "stick"
+ },
+ {
+  "review": "needs review",
+  "key": "w_b80e92ac59",
+  "kind": "word",
+  "text": "ਡਾਕ",
+  "name": "",
+  "roman": "daak",
+  "english": "post, mail"
+ },
+ {
+  "review": "needs review",
+  "key": "w_67dca95a4d",
+  "kind": "word",
+  "text": "ਢੋਲ",
+  "name": "",
+  "roman": "dhol",
+  "english": "drum"
+ },
+ {
+  "review": "needs review",
+  "key": "w_b8c245690c",
+  "kind": "word",
+  "text": "ਢਿੱਡ",
+  "name": "",
+  "roman": "dhidd",
+  "english": "belly"
+ },
+ {
+  "review": "needs review",
+  "key": "w_6664e681c3",
+  "kind": "word",
+  "text": "ਢੱਕਣ",
+  "name": "",
+  "roman": "dhakkan",
+  "english": "lid"
+ },
+ {
+  "review": "needs review",
+  "key": "w_7c8d0f2b70",
+  "kind": "word",
+  "text": "ਪਾਣੀ",
+  "name": "",
+  "roman": "paani",
+  "english": "water"
+ },
+ {
+  "review": "needs review",
+  "key": "w_228c928e0d",
+  "kind": "word",
+  "text": "ਖਾਣਾ",
+  "name": "",
+  "roman": "khaanaa",
+  "english": "food"
+ },
+ {
+  "review": "needs review",
+  "key": "w_efef2b6a9c",
+  "kind": "word",
+  "text": "ਰਾਣੀ",
+  "name": "",
+  "roman": "raani",
+  "english": "queen"
+ },
+ {
+  "review": "needs review",
+  "key": "w_050ed0288e",
+  "kind": "word",
+  "text": "ਤਾਰਾ",
+  "name": "",
+  "roman": "taaraa",
+  "english": "star"
+ },
+ {
+  "review": "needs review",
+  "key": "w_7c69121ba9",
+  "kind": "word",
+  "text": "ਤੋਤਾ",
+  "name": "",
+  "roman": "totaa",
+  "english": "parrot"
+ },
+ {
+  "review": "needs review",
+  "key": "w_5db1a77e57",
+  "kind": "word",
+  "text": "ਤਿੱਤਲੀ",
+  "name": "",
+  "roman": "tittli",
+  "english": "butterfly"
+ },
+ {
+  "review": "needs review",
+  "key": "w_7402167de4",
+  "kind": "word",
+  "text": "ਥਾਲੀ",
+  "name": "",
+  "roman": "thaali",
+  "english": "plate"
+ },
+ {
+  "review": "needs review",
+  "key": "w_2fb100adb4",
+  "kind": "word",
+  "text": "ਥੈਲਾ",
+  "name": "",
+  "roman": "thailaa",
+  "english": "bag"
+ },
+ {
+  "review": "needs review",
+  "key": "w_3f7700d6b2",
+  "kind": "word",
+  "text": "ਥੱਲੇ",
+  "name": "",
+  "roman": "thalle",
+  "english": "below"
+ },
+ {
+  "review": "needs review",
+  "key": "w_740a917631",
+  "kind": "word",
+  "text": "ਦੁੱਧ",
+  "name": "",
+  "roman": "duddh",
+  "english": "milk"
+ },
+ {
+  "review": "needs review",
+  "key": "w_eed4908489",
+  "kind": "word",
+  "text": "ਦਿਨ",
+  "name": "",
+  "roman": "din",
+  "english": "day"
+ },
+ {
+  "review": "needs review",
+  "key": "w_a7eb2c9bc6",
+  "kind": "word",
+  "text": "ਦੰਦ",
+  "name": "",
+  "roman": "dand",
+  "english": "tooth"
+ },
+ {
+  "review": "needs review",
+  "key": "w_9112e8a508",
+  "kind": "word",
+  "text": "ਧੁੱਪ",
+  "name": "",
+  "roman": "dhupp",
+  "english": "sunshine"
+ },
+ {
+  "review": "needs review",
+  "key": "w_c3e9a9f398",
+  "kind": "word",
+  "text": "ਧਰਤੀ",
+  "name": "",
+  "roman": "dharti",
+  "english": "earth"
+ },
+ {
+  "review": "needs review",
+  "key": "w_443c2f7ce7",
+  "kind": "word",
+  "text": "ਧਾਗਾ",
+  "name": "",
+  "roman": "dhaagaa",
+  "english": "thread"
+ },
+ {
+  "review": "needs review",
+  "key": "w_fcbd53ba7d",
+  "kind": "word",
+  "text": "ਨੱਕ",
+  "name": "",
+  "roman": "nakk",
+  "english": "nose"
+ },
+ {
+  "review": "needs review",
+  "key": "w_196bf65fef",
+  "kind": "word",
+  "text": "ਨਦੀ",
+  "name": "",
+  "roman": "nadi",
+  "english": "river"
+ },
+ {
+  "review": "needs review",
+  "key": "w_538217787b",
+  "kind": "word",
+  "text": "ਨਾਮ",
+  "name": "",
+  "roman": "naam",
+  "english": "name"
+ },
+ {
+  "review": "needs review",
+  "key": "w_5c421bbb3c",
+  "kind": "word",
+  "text": "ਪੱਤਾ",
+  "name": "",
+  "roman": "pattaa",
+  "english": "leaf"
+ },
+ {
+  "review": "needs review",
+  "key": "w_708d52b2d9",
+  "kind": "word",
+  "text": "ਪਿੰਡ",
+  "name": "",
+  "roman": "pind",
+  "english": "village"
+ },
+ {
+  "review": "needs review",
+  "key": "w_4006280a96",
+  "kind": "word",
+  "text": "ਪੰਛੀ",
+  "name": "",
+  "roman": "panchhi",
+  "english": "bird"
+ },
+ {
+  "review": "needs review",
+  "key": "w_fd5ad70db6",
+  "kind": "word",
+  "text": "ਫੁੱਲ",
+  "name": "",
+  "roman": "phull",
+  "english": "flower"
+ },
+ {
+  "review": "needs review",
+  "key": "w_6bb63abd91",
+  "kind": "word",
+  "text": "ਫਲ",
+  "name": "",
+  "roman": "phal",
+  "english": "fruit"
+ },
+ {
+  "review": "needs review",
+  "key": "w_a7786268db",
+  "kind": "word",
+  "text": "ਫਿਰ",
+  "name": "",
+  "roman": "phir",
+  "english": "again, then"
+ },
+ {
+  "review": "needs review",
+  "key": "w_314bd55374",
+  "kind": "word",
+  "text": "ਬਿੱਲੀ",
+  "name": "",
+  "roman": "billi",
+  "english": "cat"
+ },
+ {
+  "review": "needs review",
+  "key": "w_c946d14845",
+  "kind": "word",
+  "text": "ਬੱਦਲ",
+  "name": "",
+  "roman": "baddal",
+  "english": "cloud"
+ },
+ {
+  "review": "needs review",
+  "key": "w_8afd3eedbe",
+  "kind": "word",
+  "text": "ਬੱਕਰੀ",
+  "name": "",
+  "roman": "bakkri",
+  "english": "goat"
+ },
+ {
+  "review": "needs review",
+  "key": "w_e13f438003",
+  "kind": "word",
+  "text": "ਭਰਾ",
+  "name": "",
+  "roman": "bharaa",
+  "english": "brother"
+ },
+ {
+  "review": "needs review",
+  "key": "w_38e1c0b3cc",
+  "kind": "word",
+  "text": "ਭੈਣ",
+  "name": "",
+  "roman": "bhain",
+  "english": "sister"
+ },
+ {
+  "review": "needs review",
+  "key": "w_94bff45836",
+  "kind": "word",
+  "text": "ਭਾਂਡਾ",
+  "name": "",
+  "roman": "bhaandaa",
+  "english": "pot, dish"
+ },
+ {
+  "review": "needs review",
+  "key": "w_5f8c98a167",
+  "kind": "word",
+  "text": "ਮਾਂ",
+  "name": "",
+  "roman": "maan",
+  "english": "mother"
+ },
+ {
+  "review": "needs review",
+  "key": "w_ddfd42977c",
+  "kind": "word",
+  "text": "ਮੱਖੀ",
+  "name": "",
+  "roman": "makkhi",
+  "english": "fly"
+ },
+ {
+  "review": "needs review",
+  "key": "w_86e96844d9",
+  "kind": "word",
+  "text": "ਮੀਂਹ",
+  "name": "",
+  "roman": "meenh",
+  "english": "rain"
+ },
+ {
+  "review": "needs review",
+  "key": "w_ca777d6cde",
+  "kind": "word",
+  "text": "ਯਾਰ",
+  "name": "",
+  "roman": "yaar",
+  "english": "friend"
+ },
+ {
+  "review": "needs review",
+  "key": "w_fd7415b47e",
+  "kind": "word",
+  "text": "ਯਾਦ",
+  "name": "",
+  "roman": "yaad",
+  "english": "memory"
+ },
+ {
+  "review": "needs review",
+  "key": "w_847ee47132",
+  "kind": "word",
+  "text": "ਯਤਨ",
+  "name": "",
+  "roman": "yatan",
+  "english": "effort"
+ },
+ {
+  "review": "needs review",
+  "key": "w_907d828b59",
+  "kind": "word",
+  "text": "ਰੋਟੀ",
+  "name": "",
+  "roman": "roti",
+  "english": "flatbread"
+ },
+ {
+  "review": "needs review",
+  "key": "w_7b75358f9d",
+  "kind": "word",
+  "text": "ਰਾਤ",
+  "name": "",
+  "roman": "raat",
+  "english": "night"
+ },
+ {
+  "review": "needs review",
+  "key": "w_3c39d08547",
+  "kind": "word",
+  "text": "ਰੁੱਖ",
+  "name": "",
+  "roman": "rukkh",
+  "english": "tree"
+ },
+ {
+  "review": "needs review",
+  "key": "w_833c93a4da",
+  "kind": "word",
+  "text": "ਲਾਲ",
+  "name": "",
+  "roman": "laal",
+  "english": "red"
+ },
+ {
+  "review": "needs review",
+  "key": "w_696363776d",
+  "kind": "word",
+  "text": "ਲੂਣ",
+  "name": "",
+  "roman": "loon",
+  "english": "salt"
+ },
+ {
+  "review": "needs review",
+  "key": "w_243c0bea69",
+  "kind": "word",
+  "text": "ਲੱਤ",
+  "name": "",
+  "roman": "latt",
+  "english": "leg"
+ },
+ {
+  "review": "needs review",
+  "key": "w_fee942c95a",
+  "kind": "word",
+  "text": "ਵਾਲ",
+  "name": "",
+  "roman": "vaal",
+  "english": "hair"
+ },
+ {
+  "review": "needs review",
+  "key": "w_47589e95b7",
+  "kind": "word",
+  "text": "ਵੱਡਾ",
+  "name": "",
+  "roman": "vaddaa",
+  "english": "big"
+ },
+ {
+  "review": "needs review",
+  "key": "w_2c48d72178",
+  "kind": "word",
+  "text": "ਵੇਲਾ",
+  "name": "",
+  "roman": "velaa",
+  "english": "time, moment"
+ },
+ {
+  "review": "needs review",
+  "key": "w_4577ee3b5c",
+  "kind": "word",
+  "text": "ਘੋੜਾ",
+  "name": "",
+  "roman": "ghorhaa",
+  "english": "horse"
+ },
+ {
+  "review": "needs review",
+  "key": "w_a6328d69e2",
+  "kind": "word",
+  "text": "ਪਹਾੜ",
+  "name": "",
+  "roman": "pahaarh",
+  "english": "mountain"
+ },
+ {
+  "review": "needs review",
+  "key": "w_bd38ec972a",
+  "kind": "word",
+  "text": "ਕੱਪੜਾ",
+  "name": "",
+  "roman": "kapprhaa",
+  "english": "cloth"
+ },
+ {
+  "review": "needs review",
+  "key": "w_09b7426bd7",
+  "kind": "word",
+  "text": "ਸ਼ੇਰ",
+  "name": "",
+  "roman": "sher",
+  "english": "lion"
+ },
+ {
+  "review": "needs review",
+  "key": "w_0931016719",
+  "kind": "word",
+  "text": "ਸ਼ਹਿਰ",
+  "name": "",
+  "roman": "shehar",
+  "english": "city"
+ },
+ {
+  "review": "needs review",
+  "key": "w_4c0563d6e6",
+  "kind": "word",
+  "text": "ਖ਼ੁਸ਼",
+  "name": "",
+  "roman": "khush",
+  "english": "happy"
+ },
+ {
+  "review": "needs review",
+  "key": "w_a48184bcee",
+  "kind": "word",
+  "text": "ਖ਼ਬਰ",
+  "name": "",
+  "roman": "khabar",
+  "english": "news"
+ },
+ {
+  "review": "needs review",
+  "key": "w_91a0b31c9a",
+  "kind": "word",
+  "text": "ਬਾਗ਼",
+  "name": "",
+  "roman": "baag",
+  "english": "garden"
+ },
+ {
+  "review": "needs review",
+  "key": "w_3a3c934516",
+  "kind": "word",
+  "text": "ਕਾਗ਼ਜ਼",
+  "name": "",
+  "roman": "kaagaz",
+  "english": "paper"
+ },
+ {
+  "review": "needs review",
+  "key": "w_41c6fcfda5",
+  "kind": "word",
+  "text": "ਜ਼ਮੀਨ",
+  "name": "",
+  "roman": "zameen",
+  "english": "land"
+ },
+ {
+  "review": "needs review",
+  "key": "w_0350597f6c",
+  "kind": "word",
+  "text": "ਮੇਜ਼",
+  "name": "",
+  "roman": "mez",
+  "english": "table"
+ },
+ {
+  "review": "needs review",
+  "key": "w_6b0291bd68",
+  "kind": "word",
+  "text": "ਬਰਫ਼",
+  "name": "",
+  "roman": "baraf",
+  "english": "snow, ice"
+ },
+ {
+  "review": "needs review",
+  "key": "w_bf45d31f5a",
+  "kind": "word",
+  "text": "ਹਫ਼ਤਾ",
+  "name": "",
+  "roman": "haftaa",
+  "english": "week"
+ },
+ {
+  "review": "needs review",
+  "key": "w_75f2c54f6b",
+  "kind": "word",
+  "text": "ਕਾਰ",
+  "name": "",
+  "roman": "kaar",
+  "english": "car"
+ },
+ {
+  "review": "needs review",
+  "key": "w_b380e92e3c",
+  "kind": "word",
+  "text": "ਦਿਲ",
+  "name": "",
+  "roman": "dil",
+  "english": "heart"
+ },
+ {
+  "review": "needs review",
+  "key": "w_1c590ea0c7",
+  "kind": "word",
+  "text": "ਤੀਰ",
+  "name": "",
+  "roman": "teer",
+  "english": "arrow"
+ },
+ {
+  "review": "needs review",
+  "key": "w_d3038bfb2c",
+  "kind": "word",
+  "text": "ਗੁੜ",
+  "name": "",
+  "roman": "gurh",
+  "english": "jaggery"
+ },
+ {
+  "review": "needs review",
+  "key": "w_3e05ec2da2",
+  "kind": "word",
+  "text": "ਸੂਈ",
+  "name": "",
+  "roman": "sooi",
+  "english": "needle"
+ },
+ {
+  "review": "needs review",
+  "key": "w_209d9c1e6e",
+  "kind": "word",
+  "text": "ਪੈਰ",
+  "name": "",
+  "roman": "pair",
+  "english": "foot"
+ },
+ {
+  "review": "needs review",
+  "key": "w_0efdf9a411",
+  "kind": "word",
+  "text": "ਮੋਰ",
+  "name": "",
+  "roman": "mor",
+  "english": "peacock"
+ },
+ {
+  "review": "needs review",
+  "key": "w_54db55a241",
+  "kind": "word",
+  "text": "ਕੌਣ",
+  "name": "",
+  "roman": "kaun",
+  "english": "who"
+ },
+ {
+  "review": "needs review",
+  "key": "w_a1f5336f3e",
+  "kind": "word",
+  "text": "ਪਿਤਾ",
+  "name": "",
+  "roman": "pitaa",
+  "english": "father"
+ },
+ {
+  "review": "needs review",
+  "key": "w_1f9e647c07",
+  "kind": "word",
+  "text": "ਦਾਦੀ",
+  "name": "",
+  "roman": "daadi",
+  "english": "grandmother (father's mother)"
+ },
+ {
+  "review": "needs review",
+  "key": "w_9ba89b20cd",
+  "kind": "word",
+  "text": "ਦਾਦਾ",
+  "name": "",
+  "roman": "daadaa",
+  "english": "grandfather (father's father)"
+ },
+ {
+  "review": "needs review",
+  "key": "w_81a8f42fed",
+  "kind": "word",
+  "text": "ਨਾਨੀ",
+  "name": "",
+  "roman": "naani",
+  "english": "grandmother (mother's mother)"
+ },
+ {
+  "review": "needs review",
+  "key": "w_738fee0081",
+  "kind": "word",
+  "text": "ਨਾਨਾ",
+  "name": "",
+  "roman": "naanaa",
+  "english": "grandfather (mother's father)"
+ },
+ {
+  "review": "needs review",
+  "key": "w_916d7ddeaa",
+  "kind": "word",
+  "text": "ਪੁੱਤਰ",
+  "name": "",
+  "roman": "puttar",
+  "english": "son"
+ },
+ {
+  "review": "needs review",
+  "key": "w_51bafd7a3a",
+  "kind": "word",
+  "text": "ਧੀ",
+  "name": "",
+  "roman": "dhee",
+  "english": "daughter"
+ },
+ {
+  "review": "needs review",
+  "key": "w_233051c0d3",
+  "kind": "word",
+  "text": "ਬੱਚਾ",
+  "name": "",
+  "roman": "bachchaa",
+  "english": "child"
+ },
+ {
+  "review": "needs review",
+  "key": "w_b9d68f3a62",
+  "kind": "word",
+  "text": "ਚਾਚਾ",
+  "name": "",
+  "roman": "chaachaa",
+  "english": "uncle (father's younger brother)"
+ },
+ {
+  "review": "needs review",
+  "key": "w_509593aea5",
+  "kind": "word",
+  "text": "ਮਾਸੀ",
+  "name": "",
+  "roman": "maasi",
+  "english": "aunt (mother's sister)"
+ },
+ {
+  "review": "needs review",
+  "key": "w_8512fbc7bf",
+  "kind": "word",
+  "text": "ਮਾਮਾ",
+  "name": "",
+  "roman": "maamaa",
+  "english": "uncle (mother's brother)"
+ },
+ {
+  "review": "needs review",
+  "key": "w_dace6be19d",
+  "kind": "word",
+  "text": "ਪਰਿਵਾਰ",
+  "name": "",
+  "roman": "parivaar",
+  "english": "family"
+ },
+ {
+  "review": "needs review",
+  "key": "w_e95cb3f46a",
+  "kind": "word",
+  "text": "ਦੋਸਤ",
+  "name": "",
+  "roman": "dost",
+  "english": "friend"
+ },
+ {
+  "review": "needs review",
+  "key": "w_46a4216522",
+  "kind": "word",
+  "text": "ਸਿਰ",
+  "name": "",
+  "roman": "sir",
+  "english": "head"
+ },
+ {
+  "review": "needs review",
+  "key": "w_a473a5620d",
+  "kind": "word",
+  "text": "ਅੱਖ",
+  "name": "",
+  "roman": "akkh",
+  "english": "eye"
+ },
+ {
+  "review": "needs review",
+  "key": "w_927d089adc",
+  "kind": "word",
+  "text": "ਮੂੰਹ",
+  "name": "",
+  "roman": "moonh",
+  "english": "mouth, face"
+ },
+ {
+  "review": "needs review",
+  "key": "w_9aee678986",
+  "kind": "word",
+  "text": "ਉਂਗਲ",
+  "name": "",
+  "roman": "ungal",
+  "english": "finger"
+ },
+ {
+  "review": "needs review",
+  "key": "w_68ec6b62a7",
+  "kind": "word",
+  "text": "ਦਾਲ",
+  "name": "",
+  "roman": "daal",
+  "english": "lentils"
+ },
+ {
+  "review": "needs review",
+  "key": "w_973a070469",
+  "kind": "word",
+  "text": "ਚੌਲ",
+  "name": "",
+  "roman": "chaul",
+  "english": "rice"
+ },
+ {
+  "review": "needs review",
+  "key": "w_9c6e08c58b",
+  "kind": "word",
+  "text": "ਕੇਲਾ",
+  "name": "",
+  "roman": "kelaa",
+  "english": "banana"
+ },
+ {
+  "review": "needs review",
+  "key": "w_03e592a60d",
+  "kind": "word",
+  "text": "ਗਾਜਰ",
+  "name": "",
+  "roman": "gaajar",
+  "english": "carrot"
+ },
+ {
+  "review": "needs review",
+  "key": "w_ee021d222c",
+  "kind": "word",
+  "text": "ਦਹੀਂ",
+  "name": "",
+  "roman": "daheen",
+  "english": "yoghurt"
+ },
+ {
+  "review": "needs review",
+  "key": "w_99f6aec5f8",
+  "kind": "word",
+  "text": "ਮੱਖਣ",
+  "name": "",
+  "roman": "makkhan",
+  "english": "butter"
+ },
+ {
+  "review": "needs review",
+  "key": "w_9559368ada",
+  "kind": "word",
+  "text": "ਸਬਜ਼ੀ",
+  "name": "",
+  "roman": "sabzi",
+  "english": "vegetables, curry"
+ },
+ {
+  "review": "needs review",
+  "key": "w_f9f5a2748e",
+  "kind": "word",
+  "text": "ਲੱਸੀ",
+  "name": "",
+  "roman": "lassi",
+  "english": "yoghurt drink"
+ },
+ {
+  "review": "needs review",
+  "key": "w_847ccfe780",
+  "kind": "word",
+  "text": "ਮੱਝ",
+  "name": "",
+  "roman": "majjh",
+  "english": "buffalo"
+ },
+ {
+  "review": "needs review",
+  "key": "w_b341fab845",
+  "kind": "word",
+  "text": "ਕੁੱਤਾ",
+  "name": "",
+  "roman": "kuttaa",
+  "english": "dog"
+ },
+ {
+  "review": "needs review",
+  "key": "w_90d178292a",
+  "kind": "word",
+  "text": "ਮੱਛੀ",
+  "name": "",
+  "roman": "machchhi",
+  "english": "fish"
+ },
+ {
+  "review": "needs review",
+  "key": "w_c06e2bdd6c",
+  "kind": "word",
+  "text": "ਬਾਂਦਰ",
+  "name": "",
+  "roman": "baandar",
+  "english": "monkey"
+ },
+ {
+  "review": "needs review",
+  "key": "w_994c8e6a3b",
+  "kind": "word",
+  "text": "ਕੁੱਕੜ",
+  "name": "",
+  "roman": "kukkarh",
+  "english": "rooster"
+ },
+ {
+  "review": "needs review",
+  "key": "w_6c9c39d14f",
+  "kind": "word",
+  "text": "ਅਸਮਾਨ",
+  "name": "",
+  "roman": "asmaan",
+  "english": "sky"
+ },
+ {
+  "review": "needs review",
+  "key": "w_b928e46778",
+  "kind": "word",
+  "text": "ਗਰਮੀ",
+  "name": "",
+  "roman": "garmi",
+  "english": "heat, summer"
+ },
+ {
+  "review": "needs review",
+  "key": "w_426af621c0",
+  "kind": "word",
+  "text": "ਦਰਵਾਜ਼ਾ",
+  "name": "",
+  "roman": "darvaazaa",
+  "english": "door"
+ },
+ {
+  "review": "needs review",
+  "key": "w_60815b4091",
+  "kind": "word",
+  "text": "ਮੰਜਾ",
+  "name": "",
+  "roman": "manjaa",
+  "english": "cot, bed"
+ },
+ {
+  "review": "needs review",
+  "key": "w_9e89c4e7a4",
+  "kind": "word",
+  "text": "ਕੁਰਸੀ",
+  "name": "",
+  "roman": "kursi",
+  "english": "chair"
+ },
+ {
+  "review": "needs review",
+  "key": "w_d6c6293402",
+  "kind": "word",
+  "text": "ਰਸੋਈ",
+  "name": "",
+  "roman": "rasoi",
+  "english": "kitchen"
+ },
+ {
+  "review": "needs review",
+  "key": "w_c985c47850",
+  "kind": "word",
+  "text": "ਚਾਬੀ",
+  "name": "",
+  "roman": "chaabi",
+  "english": "key"
+ },
+ {
+  "review": "needs review",
+  "key": "w_254ef77ade",
+  "kind": "word",
+  "text": "ਦੀਵਾ",
+  "name": "",
+  "roman": "deevaa",
+  "english": "oil lamp"
+ },
+ {
+  "review": "needs review",
+  "key": "w_fc79febdcb",
+  "kind": "word",
+  "text": "ਸ਼ੀਸ਼ਾ",
+  "name": "",
+  "roman": "sheeshaa",
+  "english": "mirror"
+ },
+ {
+  "review": "needs review",
+  "key": "w_d699374de2",
+  "kind": "word",
+  "text": "ਬਾਲਟੀ",
+  "name": "",
+  "roman": "baalti",
+  "english": "bucket"
+ },
+ {
+  "review": "needs review",
+  "key": "w_b00e3acced",
+  "kind": "word",
+  "text": "ਕੱਪੜੇ",
+  "name": "",
+  "roman": "kapprhe",
+  "english": "clothes"
+ },
+ {
+  "review": "needs review",
+  "key": "w_cb5f547e4c",
+  "kind": "word",
+  "text": "ਕਮੀਜ਼",
+  "name": "",
+  "roman": "kameez",
+  "english": "shirt"
+ },
+ {
+  "review": "needs review",
+  "key": "w_c0aeef7c2a",
+  "kind": "word",
+  "text": "ਪੱਗ",
+  "name": "",
+  "roman": "pagg",
+  "english": "turban"
+ },
+ {
+  "review": "needs review",
+  "key": "w_dc4d14be03",
+  "kind": "word",
+  "text": "ਚੁੰਨੀ",
+  "name": "",
+  "roman": "chunni",
+  "english": "long scarf"
+ },
+ {
+  "review": "needs review",
+  "key": "w_a6c6100b01",
+  "kind": "word",
+  "text": "ਜੁਰਾਬ",
+  "name": "",
+  "roman": "juraab",
+  "english": "sock"
+ },
+ {
+  "review": "needs review",
+  "key": "w_2ce1783284",
+  "kind": "word",
+  "text": "ਐਨਕ",
+  "name": "",
+  "roman": "ainak",
+  "english": "glasses"
+ },
+ {
+  "review": "needs review",
+  "key": "w_f0aef97b9e",
+  "kind": "word",
+  "text": "ਹਰਾ",
+  "name": "",
+  "roman": "haraa",
+  "english": "green"
+ },
+ {
+  "review": "needs review",
+  "key": "w_2d1baa9d9f",
+  "kind": "word",
+  "text": "ਨੀਲਾ",
+  "name": "",
+  "roman": "neelaa",
+  "english": "blue"
+ },
+ {
+  "review": "needs review",
+  "key": "w_ef2d485cf4",
+  "kind": "word",
+  "text": "ਪੀਲਾ",
+  "name": "",
+  "roman": "peelaa",
+  "english": "yellow"
+ },
+ {
+  "review": "needs review",
+  "key": "w_8116e98918",
+  "kind": "word",
+  "text": "ਚਿੱਟਾ",
+  "name": "",
+  "roman": "chittaa",
+  "english": "white"
+ },
+ {
+  "review": "needs review",
+  "key": "w_2d4408332c",
+  "kind": "word",
+  "text": "ਕਾਲਾ",
+  "name": "",
+  "roman": "kaalaa",
+  "english": "black"
+ },
+ {
+  "review": "needs review",
+  "key": "w_f0a9d5df02",
+  "kind": "word",
+  "text": "ਸੰਤਰੀ",
+  "name": "",
+  "roman": "santri",
+  "english": "orange (colour)"
+ },
+ {
+  "review": "needs review",
+  "key": "w_01ae55ed1b",
+  "kind": "word",
+  "text": "ਗੁਲਾਬੀ",
+  "name": "",
+  "roman": "gulaabi",
+  "english": "pink"
+ },
+ {
+  "review": "needs review",
+  "key": "w_460a2ebc7c",
+  "kind": "word",
+  "text": "ਦੋ",
+  "name": "",
+  "roman": "do",
+  "english": "two"
+ },
+ {
+  "review": "needs review",
+  "key": "w_8ee94315c4",
+  "kind": "word",
+  "text": "ਤਿੰਨ",
+  "name": "",
+  "roman": "tinn",
+  "english": "three"
+ },
+ {
+  "review": "needs review",
+  "key": "w_6bcf02493a",
+  "kind": "word",
+  "text": "ਚਾਰ",
+  "name": "",
+  "roman": "chaar",
+  "english": "four"
+ },
+ {
+  "review": "needs review",
+  "key": "w_159be3ab29",
+  "kind": "word",
+  "text": "ਪੰਜ",
+  "name": "",
+  "roman": "panj",
+  "english": "five"
+ },
+ {
+  "review": "needs review",
+  "key": "w_2bd6d02618",
+  "kind": "word",
+  "text": "ਸੱਤ",
+  "name": "",
+  "roman": "satt",
+  "english": "seven"
+ },
+ {
+  "review": "needs review",
+  "key": "w_be4666954a",
+  "kind": "word",
+  "text": "ਅੱਠ",
+  "name": "",
+  "roman": "atth",
+  "english": "eight"
+ },
+ {
+  "review": "needs review",
+  "key": "w_58803118d7",
+  "kind": "word",
+  "text": "ਨੌਂ",
+  "name": "",
+  "roman": "naun",
+  "english": "nine"
+ },
+ {
+  "review": "needs review",
+  "key": "w_7a9f38f82c",
+  "kind": "word",
+  "text": "ਦਸ",
+  "name": "",
+  "roman": "das",
+  "english": "ten"
+ },
+ {
+  "review": "needs review",
+  "key": "w_1e6b071184",
+  "kind": "word",
+  "text": "ਸਵੇਰ",
+  "name": "",
+  "roman": "saver",
+  "english": "morning"
+ },
+ {
+  "review": "needs review",
+  "key": "w_cbe2880ff2",
+  "kind": "word",
+  "text": "ਸ਼ਾਮ",
+  "name": "",
+  "roman": "shaam",
+  "english": "evening"
+ },
+ {
+  "review": "needs review",
+  "key": "w_7dd61223bb",
+  "kind": "word",
+  "text": "ਅੱਜ",
+  "name": "",
+  "roman": "ajj",
+  "english": "today"
+ },
+ {
+  "review": "needs review",
+  "key": "w_6df8053244",
+  "kind": "word",
+  "text": "ਕੱਲ੍ਹ",
+  "name": "",
+  "roman": "kallh",
+  "english": "yesterday, tomorrow"
+ },
+ {
+  "review": "needs review",
+  "key": "w_f91a0f9ca5",
+  "kind": "word",
+  "text": "ਮਹੀਨਾ",
+  "name": "",
+  "roman": "maheenaa",
+  "english": "month"
+ },
+ {
+  "review": "needs review",
+  "key": "w_0e94d04286",
+  "kind": "word",
+  "text": "ਸਾਲ",
+  "name": "",
+  "roman": "saal",
+  "english": "year"
+ },
+ {
+  "review": "needs review",
+  "key": "w_7758984b14",
+  "kind": "word",
+  "text": "ਸਮਾਂ",
+  "name": "",
+  "roman": "samaan",
+  "english": "time"
+ },
+ {
+  "review": "needs review",
+  "key": "w_143e3e1a44",
+  "kind": "word",
+  "text": "ਪੀਣਾ",
+  "name": "",
+  "roman": "peenaa",
+  "english": "to drink"
+ },
+ {
+  "review": "needs review",
+  "key": "w_7482b7ac50",
+  "kind": "word",
+  "text": "ਸੌਣਾ",
+  "name": "",
+  "roman": "saunaa",
+  "english": "to sleep"
+ },
+ {
+  "review": "needs review",
+  "key": "w_d6b4def475",
+  "kind": "word",
+  "text": "ਉੱਠਣਾ",
+  "name": "",
+  "roman": "utthnaa",
+  "english": "to get up"
+ },
+ {
+  "review": "needs review",
+  "key": "w_bc4f81c1d2",
+  "kind": "word",
+  "text": "ਤੁਰਨਾ",
+  "name": "",
+  "roman": "turnaa",
+  "english": "to walk"
+ },
+ {
+  "review": "needs review",
+  "key": "w_9e4238d456",
+  "kind": "word",
+  "text": "ਦੌੜਨਾ",
+  "name": "",
+  "roman": "daurhnaa",
+  "english": "to run"
+ },
+ {
+  "review": "needs review",
+  "key": "w_1823cdf7c5",
+  "kind": "word",
+  "text": "ਬੈਠਣਾ",
+  "name": "",
+  "roman": "baithnaa",
+  "english": "to sit"
+ },
+ {
+  "review": "needs review",
+  "key": "w_d2c25e00a5",
+  "kind": "word",
+  "text": "ਪੜ੍ਹਨਾ",
+  "name": "",
+  "roman": "parhhnaa",
+  "english": "to read, to study"
+ },
+ {
+  "review": "needs review",
+  "key": "w_8590de7f9e",
+  "kind": "word",
+  "text": "ਲਿਖਣਾ",
+  "name": "",
+  "roman": "likhnaa",
+  "english": "to write"
+ },
+ {
+  "review": "needs review",
+  "key": "w_c4cb1e2612",
+  "kind": "word",
+  "text": "ਬੋਲਣਾ",
+  "name": "",
+  "roman": "bolnaa",
+  "english": "to speak"
+ },
+ {
+  "review": "needs review",
+  "key": "w_63344f6592",
+  "kind": "word",
+  "text": "ਸੁਣਨਾ",
+  "name": "",
+  "roman": "sunnaa",
+  "english": "to listen"
+ },
+ {
+  "review": "needs review",
+  "key": "w_4fde2fbb53",
+  "kind": "word",
+  "text": "ਵੇਖਣਾ",
+  "name": "",
+  "roman": "vekhnaa",
+  "english": "to see, to watch"
+ },
+ {
+  "review": "needs review",
+  "key": "w_6d71f3818d",
+  "kind": "word",
+  "text": "ਖੇਡਣਾ",
+  "name": "",
+  "roman": "khednaa",
+  "english": "to play"
+ },
+ {
+  "review": "needs review",
+  "key": "w_794c859874",
+  "kind": "word",
+  "text": "ਗਾਉਣਾ",
+  "name": "",
+  "roman": "gaaunaa",
+  "english": "to sing"
+ },
+ {
+  "review": "needs review",
+  "key": "w_426fa38de8",
+  "kind": "word",
+  "text": "ਨਹਾਉਣਾ",
+  "name": "",
+  "roman": "nahaaunaa",
+  "english": "to bathe"
+ },
+ {
+  "review": "needs review",
+  "key": "w_10b0740fdf",
+  "kind": "word",
+  "text": "ਹੱਸਣਾ",
+  "name": "",
+  "roman": "hassnaa",
+  "english": "to laugh"
+ },
+ {
+  "review": "needs review",
+  "key": "w_0b8e641874",
+  "kind": "word",
+  "text": "ਉਦਾਸ",
+  "name": "",
+  "roman": "udaas",
+  "english": "sad"
+ },
+ {
+  "review": "needs review",
+  "key": "w_53519b792b",
+  "kind": "word",
+  "text": "ਗੁੱਸਾ",
+  "name": "",
+  "roman": "gussaa",
+  "english": "anger"
+ },
+ {
+  "review": "needs review",
+  "key": "w_6bb7585f09",
+  "kind": "word",
+  "text": "ਡਰ",
+  "name": "",
+  "roman": "dar",
+  "english": "fear"
+ },
+ {
+  "review": "needs review",
+  "key": "w_7d24d43286",
+  "kind": "word",
+  "text": "ਪਿਆਰ",
+  "name": "",
+  "roman": "piaar",
+  "english": "love"
+ },
+ {
+  "review": "needs review",
+  "key": "w_a24894a923",
+  "kind": "word",
+  "text": "ਥਕਾਵਟ",
+  "name": "",
+  "roman": "thakaavat",
+  "english": "tiredness"
+ },
+ {
+  "review": "needs review",
+  "key": "w_d69198cfe0",
+  "kind": "word",
+  "text": "ਭੁੱਖ",
+  "name": "",
+  "roman": "bhukkh",
+  "english": "hunger"
+ },
+ {
+  "review": "needs review",
+  "key": "w_497e8f407f",
+  "kind": "word",
+  "text": "ਪਿਆਸ",
+  "name": "",
+  "roman": "piaas",
+  "english": "thirst"
+ },
+ {
+  "review": "needs review",
+  "key": "w_7b9664bd7e",
+  "kind": "word",
+  "text": "ਸਕੂਲ",
+  "name": "",
+  "roman": "skool",
+  "english": "school"
+ },
+ {
+  "review": "needs review",
+  "key": "w_6aea4025f5",
+  "kind": "word",
+  "text": "ਬਾਜ਼ਾਰ",
+  "name": "",
+  "roman": "baazaar",
+  "english": "market"
+ },
+ {
+  "review": "needs review",
+  "key": "w_f7bbbc502f",
+  "kind": "word",
+  "text": "ਹਸਪਤਾਲ",
+  "name": "",
+  "roman": "haspataal",
+  "english": "hospital"
+ },
+ {
+  "review": "needs review",
+  "key": "w_b132457f10",
+  "kind": "word",
+  "text": "ਦੁਕਾਨ",
+  "name": "",
+  "roman": "dukaan",
+  "english": "shop"
+ },
+ {
+  "review": "needs review",
+  "key": "w_b20bea0c2c",
+  "kind": "word",
+  "text": "ਸੜਕ",
+  "name": "",
+  "roman": "sarhak",
+  "english": "road"
+ },
+ {
+  "review": "needs review",
+  "key": "w_62c612f11a",
+  "kind": "word",
+  "text": "ਗੁਰਦੁਆਰਾ",
+  "name": "",
+  "roman": "gurduaaraa",
+  "english": "Gurdwara"
+ },
+ {
+  "review": "needs review",
+  "key": "w_366bded390",
+  "kind": "word",
+  "text": "ਲੰਗਰ",
+  "name": "",
+  "roman": "langar",
+  "english": "community kitchen"
+ },
+ {
+  "review": "needs review",
+  "key": "w_3a120dd180",
+  "kind": "word",
+  "text": "ਸੇਵਾ",
+  "name": "",
+  "roman": "sevaa",
+  "english": "selfless service"
+ },
+ {
+  "review": "needs review",
+  "key": "w_fd9aa5f6c1",
+  "kind": "word",
+  "text": "ਕੀਰਤਨ",
+  "name": "",
+  "roman": "keertan",
+  "english": "singing of hymns"
+ },
+ {
+  "review": "needs review",
+  "key": "w_82d4a489e2",
+  "kind": "word",
+  "text": "ਅਰਦਾਸ",
+  "name": "",
+  "roman": "ardaas",
+  "english": "prayer"
+ },
+ {
+  "review": "needs review",
+  "key": "w_b450b62e59",
+  "kind": "word",
+  "text": "ਪ੍ਰਸ਼ਾਦ",
+  "name": "",
+  "roman": "parshaad",
+  "english": "blessed food"
+ },
+ {
+  "review": "needs review",
+  "key": "w_7aff5ad28a",
+  "kind": "word",
+  "text": "ਕੜਾ",
+  "name": "",
+  "roman": "karhaa",
+  "english": "steel bracelet"
+ },
+ {
+  "review": "needs review",
+  "key": "w_d9f44d54f5",
+  "kind": "word",
+  "text": "ਕਾਪੀ",
+  "name": "",
+  "roman": "kaapi",
+  "english": "notebook"
+ },
+ {
+  "review": "needs review",
+  "key": "w_d7e153de80",
+  "kind": "word",
+  "text": "ਕਲਮ",
+  "name": "",
+  "roman": "kalam",
+  "english": "pen"
+ },
+ {
+  "review": "needs review",
+  "key": "w_d0d9e30a1d",
+  "kind": "word",
+  "text": "ਪੈਨਸਿਲ",
+  "name": "",
+  "roman": "painsil",
+  "english": "pencil"
+ },
+ {
+  "review": "needs review",
+  "key": "w_af957c563a",
+  "kind": "word",
+  "text": "ਬਸਤਾ",
+  "name": "",
+  "roman": "bastaa",
+  "english": "school bag"
+ },
+ {
+  "review": "needs review",
+  "key": "w_2023620119",
+  "kind": "word",
+  "text": "ਅਧਿਆਪਕ",
+  "name": "",
+  "roman": "adhiaapak",
+  "english": "teacher"
+ },
+ {
+  "review": "needs review",
+  "key": "w_f07f81fdf1",
+  "kind": "word",
+  "text": "ਸਬਕ",
+  "name": "",
+  "roman": "sabak",
+  "english": "lesson"
+ },
+ {
+  "review": "needs review",
+  "key": "w_11d5023ab5",
+  "kind": "word",
+  "text": "ਅੱਖਰ",
+  "name": "",
+  "roman": "akkhar",
+  "english": "letter (of the alphabet)"
+ },
+ {
+  "review": "needs review",
+  "key": "w_0816f8b4ac",
+  "kind": "word",
+  "text": "ਬੱਸ",
+  "name": "",
+  "roman": "bass",
+  "english": "bus"
+ },
+ {
+  "review": "needs review",
+  "key": "w_d6485d0b88",
+  "kind": "word",
+  "text": "ਸਾਈਕਲ",
+  "name": "",
+  "roman": "saaikal",
+  "english": "bicycle"
+ },
+ {
+  "review": "needs review",
+  "key": "w_dd759e1c91",
+  "kind": "word",
+  "text": "ਜਹਾਜ਼",
+  "name": "",
+  "roman": "jahaaz",
+  "english": "aeroplane, ship"
+ },
+ {
+  "review": "needs review",
+  "key": "w_b344bc4d5e",
+  "kind": "word",
+  "text": "ਰੇਲ",
+  "name": "",
+  "roman": "rel",
+  "english": "train"
+ }
+]

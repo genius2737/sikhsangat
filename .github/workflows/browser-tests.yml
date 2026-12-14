@@ -1,0 +1,44 @@
+name: Browser tests
+# Headless-browser journey tests (scripts/*web*.mjs), on pull requests into redesign/base and develop.
+# Known-failing checks are listed, with reasons, in scripts/ci/known-failing.json: still run, printed, never hidden.
+on:
+  pull_request:
+    branches: [redesign/base, develop]
+  workflow_dispatch:
+concurrency:
+  group: browser-tests-${{ github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+env:
+  SMOKE_DIR: ${{ github.workspace }}/../smoke
+  CI_OUT: ${{ github.workspace }}/ci-out
+  PLAYWRIGHT_VERSION: '1.65.0' # keep equal to PLAYWRIGHT_VERSION in scripts/smoke-web.mjs
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - name: Cache Playwright and Chromium
+        uses: actions/cache@v4
+        with:
+          path: |
+            ${{ env.SMOKE_DIR }}/tools
+            ${{ env.SMOKE_DIR }}/browsers
+          key: playwright-${{ runner.os }}-${{ env.PLAYWRIGHT_VERSION }}
+      - name: Browser system libraries
+        run: npx --yes playwright@${{ env.PLAYWRIGHT_VERSION }} install-deps chromium
+      - name: Journey tests (known failures are in scripts/ci/known-failing.json)
+        run: node scripts/ci/run-checks.mjs web
+      - name: Keep logs and screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: browser-test-logs
+          path: ci-out
+          retention-days: 14
+          if-no-files-found: ignore
