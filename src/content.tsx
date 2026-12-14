@@ -54,11 +54,11 @@ const DEFAULT_CONFIG: Config = {
   feat_share_card: 'off',
   feat_list_search: 'off', // search inside Sehaj Paath, Amrit Keertan, Karaoke and News
   feat_search_scopes: 'off', // search everywhere or only in this section, a box in every long list (src/search/scopes.ts)
-  feat_daily_quote: 'off', // Pangti of the day as a card or wallpaper (needs the server, like Today's Hukamnama)
   feat_a11y_pass: 'off',
   feat_reduced_motion: 'off',
   feat_daily_hukamnama: 'off', // Today's Hukamnama with SGPC's audio link (needs the server: the record per date is made there)
   feat_karaoke_scripts: 'off', // karaoke in three languages: Hindi words, Roman words, English and Hindi meaning under each Gurmukhi line, from BaniDB
+  feat_daily_quote: 'off', // Pangti of the day as a card or wallpaper (needs the server, like Today's Hukamnama)
   feat_meanings_punjabi: 'off', // Punjabi meaning first, then Hindi and English, with a switch for each (karaoke rows and reader)
   feat_karaoke_library: 'off', // word by word karaoke opens from the Library and any timed track; tracks without verified timing say so
   feat_admin_search: 'off', feat_admin_parity: 'off', // the dashboard's Admin search; the app itself has no use for it
