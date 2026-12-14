@@ -583,6 +583,8 @@
       works: ['A heart on banis, Angs, stories, Shabads, tracks, news, lessons and radio stations opens the folder picker', 'Folders Nitnem and Kirtan to start with; make, rename, delete (with Undo), move, sort, search', 'Export and import as a text file', 'Off: Saved is as it was'] },
     { flag: 'feat_my_nitnem', open: 'paath', counts: ['bani_audio'], api: { url: '/api/bani_audio', count: arr }, note: 'Needs Paath audio on as well.',
       works: ['Add to my Nitnem on every recording, and Remove', 'My Nitnem lists the chosen banis, with the reciters picked for each'] },
+    { flag: 'feat_path_side_pane', open: '(tabs)/nitnem', note: 'No API: the sections come from the structure BaniDB sends with each bani, shown in the app.',
+      works: ['A Sections button in every bani reader opens a pane listing each ashtpadi, pauri or shabad with its number and first line', 'Search by words or first letters of each word; tap to jump', 'The section on screen is marked; Continue from here and Join at section N', 'Off: the reader is as it was'] },
     { flag: 'feat_three_scripts', open: '(tabs)/nitnem', note: 'No API: Roman and Devanagari lines and the meanings come from BaniDB, shown in the app.',
       works: ['Nitnem and the reader can show Gurmukhi, Roman and Devanagari lines, each switched on or off', 'Meanings as BaniDB gives them', 'Off: the reader is as it was'] },
     { flag: 'feat_karaoke_library', open: 'library', library: true, note: 'Needs the Library on as well. No API of its own: it uses the word and line timings the app already loads.',
