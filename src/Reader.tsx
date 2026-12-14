@@ -491,14 +491,14 @@ export function Reader({ id, load, header, footer, panel, baniId, aids, follow: 
         </View>
       </View>
       </View>
-      {hasPane && pane && !wide ? <PaneSheet still={still} onClose={() => setPane(false)}>{sectionsPane}</PaneSheet> : null}
+      {hasPane && pane && !wide ? <PaneSheet still={still} closeLabel={SECTION_TEXT[lang].close} onClose={() => setPane(false)}>{sectionsPane}</PaneSheet> : null}
     </View>
   );
 }
 
 // The phone's Sections pane: slides in from the left over the text (no slide when motion is reduced); a tap on the
 // dimmed text beside it closes it. The text behind keeps its place.
-function PaneSheet({ children, still, onClose }: { children: React.ReactNode; still: boolean; onClose: () => void }) {
+function PaneSheet({ children, still, closeLabel, onClose }: { children: React.ReactNode; still: boolean; closeLabel: string; onClose: () => void }) {
   const { width } = useWindowDimensions();
   const w = Math.min(380, Math.round(width * 0.88));
   const x = useRef(new Animated.Value(still ? 0 : -w)).current;
@@ -506,7 +506,7 @@ function PaneSheet({ children, still, onClose }: { children: React.ReactNode; st
   return (
     <View style={{ position: 'absolute', top: 0, bottom: 0, left: 0, right: 0, flexDirection: 'row' }}>
       <Animated.View style={{ width: w, transform: [{ translateX: x }] }}>{children}</Animated.View>
-      <Pressable onPress={onClose} accessibilityRole="button" accessibilityLabel={SECTION_TEXT.en.close} style={{ flex: 1, backgroundColor: 'rgba(23,42,61,0.35)' }} />
+      <Pressable onPress={onClose} accessibilityRole="button" accessibilityLabel={closeLabel} style={{ flex: 1, backgroundColor: 'rgba(23,42,61,0.35)' }} />
     </View>
   );
 }
