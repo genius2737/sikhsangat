@@ -12,6 +12,9 @@ import { clearReaderState } from '@/readerState';
 import { clearLastAng } from '@/sggsState';
 import { GOALS } from '@/simran/logic';
 import { DEFAULT_SETTINGS, FONT_STEP, MAX_FONT, MIN_FONT, clampFont } from '@/settings';
+import { useListenItems } from '@/listen/hooks';
+import { applyAlarm, loadAlarm, testAlarm } from '@/alarm/schedule';
+import { DAYS, LIMITS, SNOOZE_MINUTES, alarmSummary, cleanAlarm, type Alarm } from '@/alarm/logic';
 import { DEFAULT_AMRIT_MESSAGE, MESSAGE_MAX, formatTime, permissionHelp, sendTestNotification, useReminders, type Permission } from '@/notifications';
 
 // The whole row is the switch, so the words can be tapped too (audit M10).
@@ -121,6 +124,76 @@ function ReminderSettings() {
   );
 }
 
+// Gurbani alarm (feat_kirtan_alarm): time, days, a kirtan or radio station, snooze, Off and Test. Plain words about the phone's limits.
+function AlarmSettings() {
+  const t = useTheme();
+  const { all } = useListenItems();
+  const [a, setA] = useState<Alarm | null>(null);
+  const [q, setQ] = useState('');
+  const [picking, setPicking] = useState(false);
+  const [note, setNote] = useState('');
+  useEffect(() => { loadAlarm().then(setA); }, []);
+  if (!a) return <P muted>Loading…</P>;
+  const apply = async (next: Alarm, ask = false) => {
+    const clean = cleanAlarm(next);
+    setA(clean);
+    const res = await applyAlarm(clean, ask);
+    setA(res.alarm);
+    if (res.permission !== 'granted') tell('Notifications are off', permissionHelp());
+    return res;
+  };
+  const turnOn = async (v: boolean) => {
+    if (v && !a.track) { setNote('Choose a kirtan first.'); setPicking(true); return; }
+    if (v && !a.days.length) { setNote('Choose at least one day.'); return; }
+    setNote('');
+    await apply({ ...a, enabled: v }, v);
+  };
+  const toggleDay = (n: number) => apply({ ...a, days: a.days.includes(n) ? a.days.filter((d) => d !== n) : [...a.days, n] });
+  const shown = all.filter((i) => `${i.title} ${i.artist}`.toLowerCase().includes(q.trim().toLowerCase())).slice(0, 30);
+  const test = async () => {
+    const r = await testAlarm(a);
+    if (r === 'no-track') { setNote('Choose a kirtan first.'); setPicking(true); }
+    else if (r === 'granted') tell('Test sent', 'The alarm notification arrives in about 5 seconds. Tap it to start the kirtan.');
+    else tell('Notifications are off', permissionHelp());
+  };
+  return (
+    <>
+      <SectionTitle title="Gurbani alarm" />
+      <ListGroup>
+        <Toggle label={`Alarm at ${formatTime(a.hour, a.minute)}${a.enabled ? '' : ' (off)'}`} value={a.enabled} onChange={turnOn} />
+        <View style={{ paddingVertical: 8 }}>
+        <TimePicker label="Gurbani alarm" hour={a.hour} minute={a.minute} onChange={(hour, minute) => apply({ ...a, hour, minute })} />
+        <Text style={[type.label, { color: t.ink, marginTop: 8 }]}>Days</Text>
+        <Row style={{ flexWrap: 'wrap', marginTop: 6 }}>{DAYS.map((d) => <Pill key={d.n} label={d.short} accessibilityLabel={d.long} active={a.days.includes(d.n)} onPress={() => toggleDay(d.n)} />)}</Row>
+        <Text style={[type.label, { color: t.ink, marginTop: 8 }]}>Kirtan</Text>
+        <Button title={a.track ? a.track.title : 'Choose a kirtan'} tone="ghost" icon="musical-notes-outline" onPress={() => setPicking(!picking)} style={{ marginTop: 6 }} />
+        {picking ? (
+          <View style={{ marginTop: 8 }}>
+            <TextBox value={q} onChangeText={setQ} placeholder="Search kirtan or radio" placeholderTextColor={t.sub} accessibilityLabel="Search kirtan or radio"
+              style={[type.body, { color: t.ink, minHeight: MIN_TOUCH, borderWidth: 1, borderColor: t.line, borderRadius: radius.chip, paddingHorizontal: 12 }]} />
+            {!all.length ? <P muted>No kirtan is loaded yet. Check your internet and open Settings again.</P> : null}
+            {all.length && !shown.length ? <P muted>Nothing matches your search.</P> : null}
+            {shown.map((i) => (
+              <Pressable key={i.key} accessibilityRole="button" accessibilityLabel={`Use ${i.title}`} style={{ minHeight: MIN_TOUCH, justifyContent: 'center' }}
+                onPress={() => { setPicking(false); setQ(''); setNote(''); apply({ ...a, track: { key: i.key, title: i.title } }); }}>
+                <Text style={[type.body, { color: t.ink }]}>{i.title}</Text>
+              </Pressable>
+            ))}
+          </View>
+        ) : null}
+        <Text style={[type.label, { color: t.ink, marginTop: 8 }]}>Snooze</Text>
+        <Row style={{ marginTop: 6 }}>{SNOOZE_MINUTES.map((m) => <Pill key={m} label={`${m} min`} active={a.snooze === m} onPress={() => apply({ ...a, snooze: m })} />)}</Row>
+        {note ? <Text accessibilityLiveRegion="polite" style={[type.body, { color: t.ink, marginTop: 8 }]}>{note}</Text> : null}
+        <P muted style={{ fontSize: 13, marginTop: 8 }}>{alarmSummary(a)}</P>
+        <Button title="Test the alarm" tone="ghost" icon="notifications-outline" onPress={test} style={{ marginTop: 8 }} />
+        {a.enabled ? <Button title="Turn alarm off" tone="ghost" icon="close-circle-outline" onPress={() => turnOn(false)} style={{ marginTop: 8 }} /> : null}
+        {LIMITS.map((l) => <P key={l} muted style={{ fontSize: 13, marginTop: 6 }}>{l}</P>)}
+        </View>
+      </ListGroup>
+    </>
+  );
+}
+
 // Gurbani text size, the same setting as A− / A+ in the reader, with a sample line so the size can be judged here.
 function TextSize() {
   const t = useTheme();
@@ -181,6 +254,7 @@ export default function Settings() {
       <ListGroup>
         <Toggle label="Dark mode" value={s.dark} onChange={(v) => setSetting('dark', v)} />
       </ListGroup>
+      {on('kirtan_alarm') ? <AlarmSettings /> : null}
       {on('keyboard') ? (
         <>
           <SectionTitle title="Typing" />

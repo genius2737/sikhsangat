@@ -6,8 +6,9 @@ import { useFonts } from 'expo-font';
 import * as SplashScreen from 'expo-splash-screen';
 import * as ScreenOrientation from 'expo-screen-orientation';
 import { PreviewStamp } from '@/PreviewStamp';
+import { syncAlarmOnStart } from '@/alarm/schedule';
 import { AppProvider, useApp } from '@/store';
-import { ContentProvider } from '@/content';
+import { ContentProvider, useContent } from '@/content';
 import { appFonts, fonts, useA11yPass, useMotionOff, useTheme } from '@/ui';
 import { setFocusRing, setReducedMotionCss, stackAnimation } from '@/a11y';
 import { removeOldCache } from '@/api/banidb';
@@ -53,6 +54,9 @@ function Shell() {
   useEffect(() => { if (Platform.OS === 'web') setReducedMotionCss(still); }, [still]);
   // Here, not in Root: Shell renders the Stack, so the navigator exists when a tapped reminder calls router.push.
   useEffect(() => listenForNotificationTaps(), []);
+  // Gurbani alarm (feat_kirtan_alarm): reschedules the saved alarm; while the switch is off nothing is scheduled.
+  const { on } = useContent();
+  useEffect(() => { if (on('kirtan_alarm')) syncAlarmOnStart(); }, [on]);
   // Save my progress online: while signed in, progress is saved when the app goes to the background.
   useAutoSave();
   // Seva and streak (feat_points): sends what was done offline; nothing while it is off.
@@ -94,6 +98,7 @@ function Shell() {
         <Stack.Screen name="voice" options={{ title: 'Voice Tutor' }} />
         <Stack.Screen name="amritvela" options={{ title: 'Amritvela Trust' }} />
         <Stack.Screen name="radio" options={{ title: 'Radio' }} />
+        <Stack.Screen name="alarm" options={{ title: 'Gurbani alarm' }} />
         <Stack.Screen name="feedback" options={{ title: 'Send feedback' }} />
         <Stack.Screen name="ask" options={{ title: 'Ask Sangat Saathi' }} />
         <Stack.Screen name="news" options={{ title: 'News' }} />

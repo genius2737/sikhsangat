@@ -385,6 +385,7 @@ const CONFIG_FIELDS = [
   { key: 'accent', label: 'Accent colour (hex)', type: 'text' },
   { key: 'maintenance', label: 'Maintenance message (shows a banner if not empty)', type: 'text' },
   { key: 'feat_hukamnama', label: 'Feature: Hukamnama', type: 'select', options: ['on', 'off'] },
+  { key: 'feat_kirtan_alarm', label: 'Feature: Gurbani alarm (a wake-up notification that starts a chosen kirtan; Settings)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_nitnem', label: 'Feature: Nitnem', type: 'select', options: ['on', 'off'] },
   { key: 'feat_sggs', label: 'Feature: Guru Granth Sahib reader', type: 'select', options: ['on', 'off'] },
   { key: 'feat_sehaj', label: 'Feature: Sehaj Paath - Giani Mehnga Singh (in Guru Granth Sahib; plays the files in SEHAJ_AUDIO_DIR)', type: 'select', options: ['on', 'off'] },
