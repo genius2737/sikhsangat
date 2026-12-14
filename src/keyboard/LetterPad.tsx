@@ -6,7 +6,8 @@ import { Ionicons } from '@expo/vector-icons';
 import { edge, fonts, MIN_TOUCH, radius, type, useTheme } from '@/ui';
 import { LETTER_ROWS, type Lang } from './logic';
 
-export function LetterPad({ lang = 'pa', labels, onKey, onBack, onClear }: {
+export function LetterPad({ lang = 'pa', labels, onKey, onBack, onClear, empty }: {
+  empty?: boolean; // nothing typed: Clear and Delete are greyed
   lang?: Lang; labels: { clear: string; backspace: string }; onKey: (k: string) => void; onBack: () => void; onClear: () => void;
 }) {
   const t = useTheme();
@@ -20,14 +21,16 @@ export function LetterPad({ lang = 'pa', labels, onKey, onBack, onClear }: {
     node?.addEventListener?.('mousedown', keep);
     return () => node?.removeEventListener?.('mousedown', keep);
   }, []);
-  const key = (label: React.ReactNode, onPress: () => void, a11y: string, wide = false) => (
+  const key = (label: React.ReactNode, onPress: () => void, a11y: string, wide = false, disabled = false) => (
     <Pressable
       key={a11y}
       onPress={onPress}
+      disabled={disabled}
+      accessibilityState={{ disabled }}
       accessibilityRole="button"
       accessibilityLabel={a11y}
       testID={`pad-key-${a11y}`}
-      style={({ pressed }) => ({ flex: wide ? 2 : 1, minHeight: MIN_TOUCH, borderRadius: lang === 'en' ? radius.mark : radius.chip, alignItems: 'center', justifyContent: 'center', backgroundColor: pressed ? t.sand : t.card, borderWidth: 1, borderColor: t.line, borderBottomWidth: edge.width, borderBottomColor: t.edge })}
+      style={({ pressed }) => ({ opacity: disabled ? 0.4 : 1, flex: wide ? 2 : 1, minHeight: MIN_TOUCH, borderRadius: lang === 'en' ? radius.mark : radius.chip, alignItems: 'center', justifyContent: 'center', backgroundColor: pressed ? t.sand : t.card, borderWidth: 1, borderColor: t.line, borderBottomWidth: edge.width, borderBottomColor: t.edge })}
     >
       {typeof label === 'string' ? <Text style={{ fontFamily: font, fontSize: 22, color: t.ink }}>{label}</Text> : label}
     </Pressable>
@@ -38,8 +41,8 @@ export function LetterPad({ lang = 'pa', labels, onKey, onBack, onClear }: {
         <View key={`${lang}-${i}`} style={{ flexDirection: 'row', gap: lang === 'en' ? 3 : 6 }}>{row.map((k) => key(k, () => onKey(k), k))}</View>
       ))}
       <View style={{ flexDirection: 'row', gap: 6 }}>
-        {key(<Text style={[type.label, { color: t.ink }]}>{labels.clear}</Text>, onClear, labels.clear, true)}
-        {key(<Ionicons name="backspace-outline" size={22} color={t.icon} />, onBack, labels.backspace, true)}
+        {key(<Text style={[type.label, { color: t.ink }]}>{labels.clear}</Text>, onClear, labels.clear, true, empty)}
+        {key(<Ionicons name="backspace-outline" size={22} color={t.icon} />, onBack, labels.backspace, true, empty)}
       </View>
     </View>
   );

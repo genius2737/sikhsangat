@@ -770,6 +770,24 @@ async function main() {
       });
     }
 
+    await check('Controls that did nothing: greyed when they cannot work, and a plain answer when pressed', async () => {
+      const off = async (name) => (await btn(name).getAttribute('aria-disabled')) === 'true';
+      await go('/sggs?ang=1');
+      await btn('Previous Ang (this is the first)').waitFor({ timeout: 15000 });
+      assert(await off('Previous Ang (this is the first)'), 'Previous is greyed on the first Ang');
+      await go('/pothi');
+      await page.getByTestId('pad-key-Delete last letter').waitFor({ timeout: 15000 });
+      assert((await page.getByTestId('pad-key-Delete last letter').getAttribute('aria-disabled')) === 'true', 'Delete is greyed with nothing typed');
+      await page.locator('[data-testid^="pad-key-"]').first().click();
+      assert((await page.getByTestId('pad-key-Delete last letter').getAttribute('aria-disabled')) !== 'true', 'Delete works after a letter');
+      await go('/pothi/shabad');
+      await btn('Kirtan Pothi').click();
+      await page.waitForURL(/\/pothi$/, { timeout: 10000 });
+      await go('/daily-hukamnama');
+      await btn('Remind me when it arrives').click();
+      await text(/Reminders need the Sangat Saathi app/).waitFor({ timeout: 10000 });
+    });
+
     await check('No uncaught page errors during the journeys', async () => {
       assert(!errors.length, errors.slice(0, 5).join(' | '));
     });
