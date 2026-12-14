@@ -16,3 +16,4 @@ dist/
 # Library import input and audio never go in git (the app streams SikhLive.com links)
 *.csv
 *.mp3
+ci-out/
