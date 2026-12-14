@@ -481,6 +481,7 @@ const CONFIG_FIELDS = [
   { key: 'feat_credits_page', label: 'Feature: Credits page (pictures, fonts, text and audio sources, each with its licence)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_guru_images', label: 'Feature: Guru pictures (only images with a clear licence that the owner has approved by eye; otherwise a text card)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_reduced_motion', label: 'Feature: Reduced motion (no page transitions, animated scrolling or pulsing when the device asks for it)', type: 'select', options: ['on', 'off'] },
+  { key: 'feat_keep_awake', label: 'Feature: Keep screen on while reading (the screen does not sleep while a bani, Ang or Hukamnama is open; each person can turn it off in Settings)', type: 'select', options: ['on', 'off'] },
   // Preview only: the line is sent only by a server that was also given PREVIEW_BUILD_INFO (the PC's preview scripts).
   { key: 'feat_preview_stamp', label: 'Feature: Preview build line ("Built ..., commit ..." at the foot of the app and this dashboard; preview server only)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_admin_search', label: 'Feature: Admin search (this dashboard: one search box for every list)', type: 'select', options: ['on', 'off'] },

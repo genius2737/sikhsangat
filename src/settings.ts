@@ -18,6 +18,7 @@ export type Settings = {
   simranGoal: number;
   simranNote: string; // optional line under the Simran circle
   simranBreath: boolean; // slow breathing ring (never shown when the OS asks for reduced motion)
+  keepAwake: boolean; // screen stays on while reading (feat_keep_awake)
   keyboard: 'device' | 'app'; // in-app keyboard (feat_keyboard): the phone's own keyboard, or the in-app one on every box
 };
 
@@ -43,6 +44,7 @@ export const DEFAULT_SETTINGS: Settings = {
   simranNote: '',
   simranBreath: false,
   keyboard: 'device',
+  keepAwake: true,
 };
 
 export const clampFont = (n: number) => Math.max(MIN_FONT, Math.min(MAX_FONT, Math.round(n)));
@@ -79,6 +81,7 @@ export function cleanSettings(raw: unknown): Settings {
     simranNote: typeof s.simranNote === 'string' ? s.simranNote : d.simranNote,
     simranBreath: s.simranBreath === true,
     keyboard: s.keyboard === 'app' ? 'app' : 'device',
+    keepAwake: s.keepAwake !== false,
   };
 }
 
