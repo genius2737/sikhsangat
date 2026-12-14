@@ -617,6 +617,8 @@
       works: ['The search box at the top of the menu (press /) searches every list at once: Gurmukhi, roman or Hindi letters, any case, accents and small typos',
         'Results grouped by list with a count each; a click opens that list and the item for editing; Play and Preview right in the results',
         'The small box on each list still filters that list only', 'Runs on this server only: nothing is sent elsewhere and no search history is kept; account names are never searched'] },
+    { flag: 'feat_radio_regions', open: 'radio', counts: ['radio'], note: 'Radio grouped by region and kind, with favourite stars and a Recently played row.',
+      works: ['Stations are grouped under India, Canada, UK, USA, Australia or Worldwide, by the Region set on each station', 'Kind buttons (Kirtan, Katha, Simran) filter the list', 'A star keeps a station first and in Saved', 'Recently played shows the last 10 stations on this device'] },
     { flag: 'feat_radio_volume', open: 'radio', counts: ['radio'], note: 'Volume on the Radio screen: the app’s Volume for a stream, and for a YouTube station player on the web.',
       works: ['A station that streams plays in the shared player and shows the app’s Volume on the Radio screen: slider, Quieter / Louder, Mute', 'A YouTube station player on the web follows the same Volume', 'Any other provider’s player keeps its own volume control and the screen says so', 'Only the app’s sound changes, never the phone’s volume'] },
     { flag: 'feat_admin_volume', open: '', admin: true, note: 'No API: a volume slider and Mute in this dashboard’s player bar.',

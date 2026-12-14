@@ -406,6 +406,7 @@ const CONFIG_FIELDS = [
   { key: 'feat_amritvela', label: 'Feature: Amritvela Trust (their YouTube channel, in the official YouTube player)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_radio', label: 'Feature: Radio (SikhNet, Gurdwara, SGPC and other Sikh and Punjabi stations; official https streams play in the app, others open their own websites)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_radio_volume', label: 'Feature: Radio volume (the app’s Volume on every Radio station player: streams, and YouTube station players on the web)', type: 'select', options: ['on', 'off'] },
+  { key: 'feat_radio_regions', label: 'Feature: Radio regions and favourites (stations grouped by region and kind, a star to keep favourites first, and a Recently played row)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_admin_volume', label: 'Feature: Dashboard player volume (a volume slider and Mute in the player bar, including the Kirtan library)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_vyakhya', label: 'Feature: Vyakhya (katha of each bani and Ang, linked from its source)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_feedback', label: 'Feature: Send feedback (granthi ji and reviewers suggest changes)', type: 'select', options: ['on', 'off'] },

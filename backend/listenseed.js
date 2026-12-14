@@ -47,12 +47,14 @@ const COMMON = [
 const TWENTY_FOUR_SEVEN_HINT = 'true: the official site or player shows it runs 24 hours a day, 7 days a week (continuous or automated). false: only during programmes or live events, or not confirmed by an official source. Radio shows only 24/7 stations; a false one is set to hidden (never deleted).';
 const TWENTY_FOUR_SEVEN_NOTE_HINT = 'The reason and the official source, with the date, e.g. "Not 24/7: offline between programmes (play.sikhnet.com/radio/...), 2026-11-26".';
 const ALWAYS_KEPT = (r) => /^sgpc-/.test(s(r && r.id)); // SGPC Sri Harmandir Sahib live kirtan: kept by owner decision
+const RADIO_REGIONS = ['India', 'Canada', 'UK', 'USA', 'Australia']; // the Radio screen groups stations by it (feat_radio_regions); blank: Worldwide
 const RADIO_FIELDS = [
   { key: 'name', label: 'Station name', type: 'text', required: true },
   { key: 'name_gurmukhi', label: 'Name in Gurmukhi (where it exists)', type: 'text', check: gurmukhi },
   { key: 'kind', label: 'Kind (the Radio screen groups stations by it)', type: 'select', options: RADIO_KINDS },
   { key: 'url', label: 'Official page or stream URL (a stream must be licensed to you)', type: 'url', required: true },
   { key: 'note', label: 'Note (e.g. the place)', type: 'text' },
+  { key: 'region', label: 'Region (the Radio screen groups stations by it; blank: Worldwide)', type: 'select', options: RADIO_REGIONS },
   ...COMMON,
   { key: 'twentyFourSeven', label: 'Broadcasts 24 hours a day, 7 days a week', type: 'select', options: ['true', 'false'], bool: true, blankLabel: 'Not checked yet', hint: TWENTY_FOUR_SEVEN_HINT },
   { key: 'twentyFourSevenNote', label: '24/7 check: reason and source', type: 'text', hint: TWENTY_FOUR_SEVEN_NOTE_HINT },
@@ -234,4 +236,4 @@ function statusCounts(rows) {
   return c;
 }
 
-module.exports = { isHttps, ALWAYS_KEPT, statusCounts, keepHidden, STATUS, OPENS, RADIO_KINDS, KIRTAN_KINDS, RAGA_OPTIONS, OWNER_TO_ASK, RADIO_FIELDS, KIRTAN_FIELDS, isShown, publicView, urlKey, nameKey, fingerprint, mergeSeed, problems, applyCheck };
+module.exports = { isHttps, ALWAYS_KEPT, statusCounts, keepHidden, STATUS, OPENS, RADIO_KINDS, RADIO_REGIONS, KIRTAN_KINDS, RAGA_OPTIONS, OWNER_TO_ASK, RADIO_FIELDS, KIRTAN_FIELDS, isShown, publicView, urlKey, nameKey, fingerprint, mergeSeed, problems, applyCheck };

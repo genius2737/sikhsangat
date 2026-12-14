@@ -8,6 +8,8 @@ import { NITNEM } from '@/data/nitnem';
 import { useSakhis } from '@/sakhis/hooks';
 import { useNamesById } from '@/names/hooks';
 import { shortlistIds } from '@/names/logic';
+import { useRadioRows } from '@/listen/hooks';
+import { allStations, stationGroups } from '@/radio/logic';
 import { parseReaderKey, savedTitle, targetParams } from '@/sources/logic';
 
 type Saved = { key: string; kind: string; title: string; note?: string; icon: React.ComponentProps<typeof Ionicons>['name']; open?: () => void };
@@ -26,6 +28,7 @@ const KINDS: { kind: string; label: string }[] = [
   { kind: 'sakhi', label: 'Stories' },
   { kind: 'name', label: 'Baby names' },
   { kind: 'src', label: 'Granths and Banis' },
+  { kind: 'radio', label: 'Radio stations' },
   { kind: 'other', label: 'Other' },
 ];
 
@@ -34,6 +37,8 @@ export default function Favorites() {
   const { state } = useApp();
   const sakhis = useSakhis();
   const names = useNamesById(shortlistIds(state.favorites));
+  const radioRows = useRadioRows();
+  const stations = allStations(stationGroups(radioRows, { group: { title: '', rows: [] }, href: '' }, false));
 
   const toItem = (key: string): Saved => {
     const i = key.indexOf(':');
@@ -54,6 +59,9 @@ export default function Favorites() {
         return { key, kind, title: sakhis.find((s) => s.id === v)?.title || 'Story (no longer available)', icon: 'book-outline', open: () => router.push({ pathname: '/sakhi/[id]', params: { id: v } }) };
       case 'name':
         return { key, kind, title: names.get(v)?.name || 'Baby name (removed)', icon: 'heart-outline', open: () => router.push('/names') };
+      case 'radio':
+        // A station the owner has since hidden still opens Radio, which will not list it.
+        return { key, kind, title: stations.find((s) => s.id === v)?.label || 'Radio station (no longer listed)', icon: 'radio-outline', open: () => router.push('/radio') };
       case 'src': {
         const to = parseReaderKey(key);
         if (to) return { key, kind, title: savedTitle(to), icon: 'albums-outline', open: () => router.push({ pathname: '/granths/read', params: targetParams(to) }) };
