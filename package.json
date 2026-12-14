@@ -15,6 +15,7 @@
     "test:points": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/points/queue.test.mjs",
     "test:points-web": "node scripts/points-web.test.mjs",
     "test:simran": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/test-simran.mjs",
+    "test:reader-find": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/reader/find.test.mjs",
     "test:reader": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/test-reader.mjs",
     "test:calendar": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/calendar/logic.test.mjs && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/calendar/astro.test.mjs && node backend/calendar.test.js",
     "calendar:generate": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/calendar/generate.mjs",
