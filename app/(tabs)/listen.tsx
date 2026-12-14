@@ -18,7 +18,7 @@ import { FeedbackLink } from '@/feedback/FeedbackLink';
 import { KirtanLibraryView } from '@/kirtanlibrary/KirtanLibraryView';
 import { ALL, facet, filterKirtan, linkHost, linkPlay, linkSubtitle, linkToItem, PLAY_TEXT, phaseLabel, subtitle, type ListenItem, type ListenKind, type ListenLink } from '@/listen/logic';
 import { openLink as openOutside } from '@/links/open';
-import { useInPage, useRowPlay } from '@/inpage/hooks';
+import { useRowPlay, useStopForInPage } from '@/inpage/hooks';
 import { InPageMark } from '@/inpage/Mark';
 import { closeInPage } from '@/inpage/store';
 import { ScrollRow } from '@/ScrollRow';
@@ -51,8 +51,7 @@ export default function Listen() {
   const [linkFailed, setLinkFailed] = useState<string | null>(null);
   // feat_inpage_play: one player at a time, the card above the list or the one at the bottom.
   const rowPlayOf = useRowPlay();
-  const inPage = useInPage();
-  useEffect(() => { if (inPage) setEmbedFor(null); }, [inPage]);
+  const inPage = useStopForInPage(() => setEmbedFor(null));
   const openLink = async (l: ListenLink) => {
     setLinkFailed(null);
     const how = linkPlay(l, radioOn);

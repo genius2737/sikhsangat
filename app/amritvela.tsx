@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { Stack } from 'expo-router';
 import { Button, column, P, Screen, SectionTitle, type, useTheme, radius } from '@/ui';
@@ -15,7 +15,7 @@ import AmritvelaPlayer from '@/amritvela/Player';
 import SoundPlayer from '@/amritvela/SoundPlayer';
 import { EmbedVolume, useEmbedVolume } from '@/listen/VolumeControl';
 import { openLink } from '@/links/open';
-import { useInPage, useRowPlay } from '@/inpage/hooks';
+import { useRowPlay, useStopForInPage } from '@/inpage/hooks';
 import { InPageMark } from '@/inpage/Mark';
 import { closeInPage } from '@/inpage/store';
 import { OfficialLinks } from '@/officiallinks/OfficialLinks';
@@ -35,8 +35,7 @@ export default function Amritvela() {
   const scVol = useEmbedVolume('SoundCloud');
   // feat_inpage_play: a row's player and this screen's own two players never sound together.
   const rowPlayOf = useRowPlay();
-  const inPage = useInPage();
-  useEffect(() => { if (inPage) { setMode('idle'); setSound('idle'); } }, [inPage]);
+  const inPage = useStopForInPage(() => { setMode('idle'); setSound('idle'); });
   if (!on('amritvela')) return <Screen style={column}><Stack.Screen options={{ title: TEXT.title }} /><P style={{ textAlign: 'center' }}>{TEXT.off}</P></Screen>;
 
   const report = (r: PlayerReport) => setMode((m) => nextMode(m, r));
