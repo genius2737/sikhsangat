@@ -1,5 +1,6 @@
 import React, { useCallback, useMemo, useRef, useState } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 import { Stack } from 'expo-router';
 import { Button, Card, GText, H, MIN_TOUCH, P, radius, Screen, type, useTheme } from '@/ui';
 import { useContent } from '@/content';
@@ -11,6 +12,32 @@ import { LEARN_TITLE } from '@/learn/section';
 
 // Barakhadi (feat_barakhadi): each consonant with every vowel sign. Text only: no audio is recorded for these
 // syllables, so the sound is shown in English letters and the screen says so. Works offline: everything is on the phone.
+// A sideways row that shows there is more: a faded edge with an arrow on each side that can still scroll. Picture only,
+// so a swipe goes through it.
+function SoundRow({ children }: { children: React.ReactNode }) {
+  const t = useTheme();
+  const [at, setAt] = useState({ x: 0, view: 0, content: 0 });
+  const edge = (side: 'left' | 'right') => (
+    <View pointerEvents="none" importantForAccessibility="no-hide-descendants" accessibilityElementsHidden aria-hidden testID={`row-more-${side}`}
+      style={{ position: 'absolute', top: 0, bottom: 0, [side]: 0, width: 28, alignItems: 'center', justifyContent: 'center' }}>
+      <View style={{ position: 'absolute', top: 0, bottom: 0, left: 0, right: 0, backgroundColor: t.card, opacity: 0.85 }} />
+      <Ionicons name={side === 'left' ? 'chevron-back' : 'chevron-forward'} size={20} color={t.ink} />
+    </View>
+  );
+  return (
+    <View>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingVertical: 8 }} scrollEventThrottle={16}
+        onScroll={(e) => { const x = e.nativeEvent.contentOffset.x; setAt((a) => ({ ...a, x })); }}
+        onLayout={(e) => { const view = e.nativeEvent.layout.width; setAt((a) => ({ ...a, view })); }}
+        onContentSizeChange={(content) => setAt((a) => ({ ...a, content }))}>
+        {children}
+      </ScrollView>
+      {at.x > 1 ? edge('left') : null}
+      {at.content - at.view - at.x > 1 ? edge('right') : null}
+    </View>
+  );
+}
+
 export default function Barakhadi() {
   const t = useTheme();
   const { on } = useContent();
@@ -100,7 +127,7 @@ export default function Barakhadi() {
             <H>{l.name} <GText size={28}>{l.glyph}</GText></H>
             <P muted>{rowMastered(state, l.glyph)} of {COLUMNS.length} mastered</P>
           </View>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingVertical: 8 }}>
+          <SoundRow>
             {COLUMNS.map((c) => {
               const k = syllableKey(l.glyph, c.name), s = parseKey(k)!;
               return (
@@ -111,7 +138,7 @@ export default function Barakhadi() {
                 </Pressable>
               );
             })}
-          </ScrollView>
+          </SoundRow>
           <Button title={`Practise ${l.name}`} tone="ghost" onPress={() => start(l.glyph)} />
         </Card>
       ))}
