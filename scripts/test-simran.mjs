@@ -2,7 +2,7 @@
 // Run: npm run test:simran   (Node 22.18+ / 24 runs the .ts import directly)
 // Each case sets process.env.TZ so the same checks run in zones ahead of, at, and behind UTC.
 import assert from 'node:assert/strict';
-import { addDays, cleanDays, cleanGoals, cleanNote, clampGoal, dayKey, history, parseDayKey, streak } from '../src/simran/logic.ts';
+import { addDays, cleanDays, cleanGoals, cleanNote, clampGoal, cleanTimer, timerClock, dayKey, history, parseDayKey, streak } from '../src/simran/logic.ts';
 
 let passed = 0;
 function test(name, fn) {
@@ -138,6 +138,15 @@ test('cleanNote trims and limits length', () => {
   assert.equal(cleanNote('  Waheguru \n  ji  '), 'Waheguru ji');
   assert.equal(cleanNote(5), '');
   assert.equal(cleanNote('x'.repeat(200)).length, 80);
+});
+
+test('timed Simran (feat_simran_timer): a new day starts at nothing and keeps the goal', () => {
+  assert.deepEqual(cleanTimer(null, '2026-12-14'), { date: '2026-12-14', seconds: 0, goalMin: 5 });
+  assert.deepEqual(cleanTimer({ date: '2026-12-14', seconds: 130.9, goalMin: 15 }, '2026-12-14'), { date: '2026-12-14', seconds: 130, goalMin: 15 });
+  assert.deepEqual(cleanTimer({ date: '2026-12-13', seconds: 130, goalMin: 15 }, '2026-12-14'), { date: '2026-12-14', seconds: 0, goalMin: 15 });
+  assert.equal(cleanTimer({ date: '2026-12-14', seconds: -4, goalMin: 7 }, '2026-12-14').goalMin, 5);
+  assert.equal(timerClock(130), '2:10');
+  assert.equal(timerClock(0), '0:00');
 });
 
 console.log(`${passed} passed${process.exitCode ? ', some FAILED' : ''}`);
