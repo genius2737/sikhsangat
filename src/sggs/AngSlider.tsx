@@ -1,6 +1,6 @@
 import React, { useRef, useState } from 'react';
 import { PanResponder, Text, View } from 'react-native';
-import { type, useTheme } from '@/ui';
+import { type, useTheme, radius } from '@/ui';
 import { FIRST_ANG, LAST_ANG, clampAng } from './ang';
 
 const THUMB = 22;
@@ -50,15 +50,15 @@ export function AngSlider({ value, onChange }: { value: number; onChange: (ang: 
         onAccessibilityAction={(e) => onChange(clampAng(value + (e.nativeEvent.actionName === 'increment' ? 1 : -1)))}
         {...pan.panHandlers}
       >
-        <View pointerEvents="none" style={{ height: 6, borderRadius: 3, backgroundColor: t.track, marginHorizontal: THUMB / 2 }}>
-          <View style={{ width: left, height: 6, borderRadius: 3, backgroundColor: t.accent }} />
+        <View pointerEvents="none" style={{ height: 6, borderRadius: radius.round, backgroundColor: t.track, marginHorizontal: THUMB / 2 }}>
+          <View style={{ width: left, height: 6, borderRadius: radius.round, backgroundColor: t.accent }} />
         </View>
         <View
           pointerEvents="none"
           style={{ position: 'absolute', left, width: THUMB, height: THUMB, borderRadius: THUMB / 2, backgroundColor: t.accent, borderWidth: 3, borderColor: t.card }}
         />
         {drag != null ? (
-          <View pointerEvents="none" style={{ position: 'absolute', left: Math.max(0, Math.min(left - 24, width - 70)), top: -26, paddingHorizontal: 10, paddingVertical: 4, borderRadius: 999, backgroundColor: t.navy }}>
+          <View pointerEvents="none" style={{ position: 'absolute', left: Math.max(0, Math.min(left - 24, width - 70)), top: -26, paddingHorizontal: 10, paddingVertical: 4, borderRadius: radius.mark, backgroundColor: t.navy }}>
             <Text style={[type.label, { color: t.onNavy }]}>{`Ang ${drag}`}</Text>
           </View>
         ) : null}

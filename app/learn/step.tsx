@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
-import { Card, fonts, P, ProgressBar, radius, type } from '@/ui';
+import { fonts, GURMUKHI_LINE, P, ProgressBar, radius, type } from '@/ui';
 import { useMiniPlayerSpace } from '@/listen/placement';
 import { useCourse, useCourseData, useCourseExperience, useLook, useScreenReader, useSpeech, useToday } from '@/learn/hooks';
 import { GameButton, HearIt, LText } from '@/learn/components';
@@ -65,7 +65,7 @@ function Step() {
     const r = checkResult(results, index);
     const last = index === steps.length - 1;
     return (
-      <View accessibilityLiveRegion="polite" style={{ backgroundColor: t.card, borderColor: look.line, borderWidth: look.border, borderRadius: radius.card, padding: 20, gap: 12 }}>
+      <View accessibilityLiveRegion="polite" style={{ paddingVertical: 12, gap: 12 }}>
         <LText x={x} muted center>Quick check</LText>
         <Text style={{ color: look.ink, fontFamily: fonts.serifBold, fontSize: 44 * s, lineHeight: 56 * s, textAlign: 'center' }}>{r.right} / {r.total}</Text>
         <LText x={x} center bold>
@@ -89,7 +89,7 @@ function Step() {
     <ScrollView scrollEnabled={scroll} style={{ flex: 1, backgroundColor: t.bg }} contentContainerStyle={{ padding: 20, paddingBottom: 48 + extra }} keyboardShouldPersistTaps="handled">
       <Stack.Screen options={{ title }} />
       {!open ? (
-        <Card><P style={{ fontSize: 16 * s, lineHeight: 24 * s }}>This step opens when you pass the quick check in step {index}.</P><GameButton title="Go to step 1 of the course" onPress={() => router.replace('/learn/course')} x={x} /></Card>
+        <View style={{ gap: 12 }}><P style={{ fontSize: 16 * s, lineHeight: 24 * s }}>This step opens when you pass the quick check in step {index}.</P><GameButton title="Go to step 1 of the course" onPress={() => router.replace('/learn/course')} x={x} /></View>
       ) : phase === 'check' ? (
         <Round
           key={attempt}
@@ -121,17 +121,17 @@ function Step() {
             <LText x={x} muted>Page {page + 1} of {pages.length}</LText>
           </View>
           <View style={{ marginBottom: 14 }}><ProgressBar value={(page + 1) / pages.length} /></View>
-          <View style={{ backgroundColor: t.card, borderColor: look.line, borderWidth: look.border, borderRadius: radius.card, padding: 18, gap: 10 }}>
+          <View style={{ gap: 10, paddingBottom: 14, borderBottomWidth: look.border, borderBottomColor: look.line }}>
             <Text accessibilityRole="header" style={{ fontFamily: fonts.serifBold, color: look.ink, fontSize: 24 * s, lineHeight: 32 * s }}>{pg.title}</Text>
             {pg.big ? (
-              <Text style={{ fontFamily: fonts.gurmukhiBold, color: look.ink, textAlign: 'center', fontSize: (long ? 30 : 72) * s, lineHeight: (long ? 54 : 116) * s }}>{pg.big}</Text>
+              <Text style={{ fontFamily: fonts.gurmukhiBold, color: look.ink, textAlign: 'center', fontSize: (long ? 30 : 72) * s, lineHeight: GURMUKHI_LINE((long ? 30 : 72) * s) }}>{pg.big}</Text>
             ) : null}
             {pg.roman ? <Text style={[type.bodyStrong, { color: look.ink, textAlign: 'center', fontSize: 18 * s, lineHeight: 26 * s }]}>{pg.roman}</Text> : null}
             {pg.say ? <View style={{ alignItems: 'center' }}><HearIt text={pg.say} speech={speech} x={x} /></View> : null}
-            {pg.body.map((line, i) => <Text key={i} style={{ fontFamily: /[਀-੿]/.test(line) ? fonts.gurmukhi : fonts.body, color: look.ink, fontSize: 18 * s, lineHeight: 28 * s }}>{line}</Text>)}
+            {pg.body.map((line, i) => <Text key={i} style={{ fontFamily: /[਀-੿]/.test(line) ? fonts.gurmukhi : fonts.body, color: look.ink, fontSize: 18 * s, lineHeight: /[\u0A00-\u0A7F]/.test(line) ? GURMUKHI_LINE(18 * s) : 28 * s }}>{line}</Text>)}
             {pg.terms?.length ? (
               <View style={{ backgroundColor: t.sand, borderRadius: radius.chip, padding: 12, gap: 6 }}>
-                <Text style={[type.overline, { color: look.ink }]}>NEW WORDS</Text>
+                <Text accessibilityRole="header" style={[type.bodyStrong, { color: look.ink, fontSize: 16 * s }]}>New words</Text>
                 {pg.terms.map((term) => (
                   <Text key={term.term} style={[type.body, { color: look.ink, fontSize: 16 * s, lineHeight: 24 * s }]}>
                     <Text style={{ fontFamily: fonts.bold }}>{term.term}</Text>: {term.meaning}

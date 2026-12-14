@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
-import { Button, Card, fonts, GText, P, radius, type, useTheme } from '@/ui';
+import { Button, fonts, GText, P, radius, type, useTheme } from '@/ui';
+import { Icon } from '@/art/Icon';
 import { Letter } from '@/data/gurmukhi';
 import { isCorrect, makeRound, Question, ROUND_LENGTH } from './quiz';
 
@@ -27,7 +27,7 @@ export function Practice({ best, onFinish, onExit }: Props) {
     const message =
       done.score === ROUND_LENGTH ? 'Every one right. Wonderful!' : done.score >= 7 ? 'Lovely work.' : done.score >= 4 ? 'Good progress. Keep going.' : 'A gentle start. Each round helps.';
     return (
-      <Card style={{ alignItems: 'center', paddingVertical: 28 }}>
+      <View style={{ alignItems: 'center', paddingVertical: 28 }}>
         <P muted>Round complete</P>
         <Text style={{ color: t.ink, fontFamily: fonts.serifBold, fontSize: 56, lineHeight: 68, marginVertical: 6 }}>
           {done.score} / {ROUND_LENGTH}
@@ -38,7 +38,7 @@ export function Practice({ best, onFinish, onExit }: Props) {
           <Button title="Play again" onPress={restart} />
           <Button title="Back to letters" tone="ghost" onPress={onExit} />
         </View>
-      </Card>
+      </View>
     );
   }
 
@@ -71,10 +71,10 @@ export function Practice({ best, onFinish, onExit }: Props) {
         <P muted>Score {score}</P>
       </View>
 
-      <Card style={{ alignItems: 'center', paddingVertical: 20 }}>
+      <View style={{ alignItems: 'center', paddingVertical: 12 }}>
         <P muted>{q.kind === 'glyph' ? 'What is this letter called?' : 'Which letter is this?'}</P>
         {q.kind === 'glyph' ? (
-          <GText size={96} style={{ lineHeight: 130 }}>{q.answer.glyph}</GText>
+          <GText size={96}>{q.answer.glyph}</GText>
         ) : (
           <View style={{ alignItems: 'center', marginVertical: 18 }}>
             <Text style={[type.display, { color: t.ink, fontSize: 32, lineHeight: 40 }]}>{q.answer.name}</Text>
@@ -83,7 +83,7 @@ export function Practice({ best, onFinish, onExit }: Props) {
             </P>
           </View>
         )}
-      </Card>
+      </View>
 
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
         {q.options.map((o) => {
@@ -101,7 +101,7 @@ export function Practice({ best, onFinish, onExit }: Props) {
                 minHeight: q.kind === 'glyph' ? 56 : 84,
                 borderRadius: radius.chip,
                 borderWidth: right || wrong ? 2 : 1,
-                // primary and accent are the same marigold in dark mode, so right/wrong also differ by tint and icon
+                // right and wrong differ by tint and icon too, not by the border colour alone
                 borderColor: right ? t.primary : wrong ? t.icon : t.line,
                 backgroundColor: right ? t.mint : wrong ? t.sand : t.card,
                 alignItems: 'center',
@@ -110,12 +110,12 @@ export function Practice({ best, onFinish, onExit }: Props) {
               }}
             >
               {right || wrong ? (
-                <Ionicons name={right ? 'checkmark-circle' : 'close-circle'} size={18} color={t.ink} style={{ position: 'absolute', top: 6, right: 6 }} />
+                <Icon name={right ? 'checkmark-circle' : 'close-circle'} size={18} color={t.ink} style={{ position: 'absolute', top: 6, right: 6 }} />
               ) : null}
               {q.kind === 'glyph' ? (
                 <Text style={[type.bodyStrong, { color: t.ink, fontSize: 18 }]}>{o.name}</Text>
               ) : (
-                <GText size={44} style={{ lineHeight: 64 }}>{o.glyph}</GText>
+                <GText size={40}>{o.glyph}</GText>
               )}
             </Pressable>
           );

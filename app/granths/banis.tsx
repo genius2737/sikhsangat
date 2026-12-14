@@ -1,13 +1,16 @@
 // Banis in folders, built from BaniDB's own /banis list in its own order (never re-sorted). Nitnem keeps its daily order.
-import React from 'react';
+import React, { useMemo } from 'react';
 import { ScrollView, Text } from 'react-native';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
-import { Ionicons } from '@expo/vector-icons';
-import { ListGroup, ListItem, type, useTheme } from '@/ui';
+import { ListGroup, ListItem, type, useTheme, column } from '@/ui';
+import { StateNote } from '@/page/parts';
+import { EmptySaved } from '@/art';
 import { useContent } from '@/content';
 import { getBaniList } from '@/sources/api';
 import type { FolderId } from '@/sources/logic';
 import { Loading, openTarget, useLoad, useStrings } from '@/sources/components';
+import { ScopedBox, useScoped } from '@/search/Scoped';
+import { baniText } from '@/search/hooks';
 
 export default function Banis() {
   const t = useTheme();
@@ -16,34 +19,37 @@ export default function Banis() {
   const { folder } = useLocalSearchParams<{ folder?: string }>();
   const { data, err, retry } = useLoad(() => getBaniList(), []);
   const open = data?.folders.find((f) => f.id === folder) ?? null;
+  // feat_search_scopes: every bani of the folder shown, or of all folders, once each.
+  const rows = useMemo(() => [...new Map((open ? open.banis : data?.folders.flatMap((f) => f.banis) ?? []).map((b) => [b.id, b])).values()], [data, open]);
+  const find = useScoped('banis', rows, baniText);
+  const bani = (b: (typeof rows)[number]) => (
+    <ListItem
+      key={b.id}
+      label={b.gurmukhi || `Bani ${b.id}`}
+      detail={[b.translit, b.needsReview ? L.needsReview : ''].filter(Boolean).join(' · ')}
+      onPress={() => openTarget({ kind: 'bani', n: b.id, len: 's' })}
+    />
+  );
 
-  if (!on('sources')) return <ScrollView style={{ flex: 1, backgroundColor: t.bg }} contentContainerStyle={{ padding: 20 }}><Text style={[type.body, { color: t.ink }]}>{L.notOn}</Text></ScrollView>;
+  if (!on('sources')) return <ScrollView style={{ flex: 1, backgroundColor: t.bg }} contentContainerStyle={[column, { padding: 20 }]}><StateNote art={EmptySaved} body={L.notOn} /></ScrollView>;
 
   return (
-    <ScrollView style={{ flex: 1, backgroundColor: t.bg }} contentContainerStyle={{ padding: 20, paddingBottom: 48 }}>
+    <ScrollView style={{ flex: 1, backgroundColor: t.bg }} contentContainerStyle={[column, { padding: 20, paddingBottom: 48 }]}>
       <Stack.Screen options={{ title: open ? L.folders[open.id as FolderId] : L.banis }} />
-      {!data ? <Loading err={err} retry={retry} /> : open ? (
-        <ListGroup>
-          {open.banis.map((b) => (
-            <ListItem
-              key={b.id}
-              label={b.gurmukhi || `Bani ${b.id}`}
-              detail={[b.translit, b.needsReview ? L.needsReview : ''].filter(Boolean).join(' · ')}
-              onPress={() => openTarget({ kind: 'bani', n: b.id, len: 's' })}
-            />
-          ))}
-        </ListGroup>
+      {data && find.on ? <ScopedBox scope="banis" query={find.query} setQuery={find.setQuery} count={find.active ? find.shown.length : null} /> : null}
+      {!data ? <Loading err={err} retry={retry} /> : find.active ? (
+        find.shown.length ? <ListGroup>{find.shown.map(bani)}</ListGroup> : null
+      ) : open ? (
+        <ListGroup>{open.banis.map(bani)}</ListGroup>
       ) : (
         <>
           <ListGroup>
             {data.folders.map((f) => (
               <ListItem
                 key={f.id}
-                icon="folder"
                 label={L.folders[f.id]}
                 detail={`${f.banis.length}${f.needsReview ? ` · ${L.needsReview}` : ''}`}
                 onPress={() => router.push({ pathname: '/granths/banis', params: { folder: f.id } })}
-                right={<Ionicons name="chevron-forward" size={20} color={t.sub} />}
               />
             ))}
           </ListGroup>

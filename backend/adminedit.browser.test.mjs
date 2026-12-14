@@ -12,6 +12,7 @@ import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { openMenuOnUse } from './adminmenu.helper.mjs';
 
 if (process.env.ADMIN_EDIT_SKIP_BROWSER === '1') { console.log('Admin edit browser test skipped (ADMIN_EDIT_SKIP_BROWSER=1)'); process.exit(0); }
 
@@ -67,7 +68,7 @@ const api = async (m, p, b, t) => {
       const w = vp.width, tag = 'Zzedit' + w;
       const ctx = await browser.newContext({ viewport: vp });
       await ctx.route('**/*', (r) => (r.request().url().startsWith(base) ? r.continue() : r.abort('internetdisconnected')));
-      const page = await ctx.newPage();
+      const page = openMenuOnUse(await ctx.newPage());
       const errors = [];
       page.on('pageerror', (e) => errors.push('page error: ' + e.message));
       page.on('console', (m) => { if (m.type() === 'error' && !/^Failed to load resource/.test(m.text())) errors.push('console error: ' + m.text()); });
@@ -76,7 +77,7 @@ const api = async (m, p, b, t) => {
       await page.waitForSelector('#q', { timeout: 15000 });
       const openList = async (k) => {
         await page.evaluate(() => { const x = document.querySelector('#tbl'); if (x) x.dataset.old = '1'; });
-        await page.click(`#navList [data-k="${k}"]`);
+        await page.click(`nav [data-k="${k}"]`);
         await page.waitForSelector('#tbl:not([data-old])', { timeout: 10000 }); await wait(150);
       };
       const row = `#tbl tr[data-id]:has-text("${tag}")`;
@@ -128,6 +129,18 @@ const api = async (m, p, b, t) => {
         await page.keyboard.press('Escape'); await wait(200);
       }
       ok(errors.length === 0, `${w}px: no console errors` + (errors.length ? ': ' + errors.join(' / ') : ''));
+
+      // A slow answer for the page you left must not draw over, or break, the page you are on now.
+      if (w >= 700) {
+        for (const [slow, from, to, heading] of [['**/api/admin/sakhis', 'nav [data-k="sakhis"]', '#navPothi', 'Kirtan Pothi'], ['**/api/admin/pothi', '#navPothi', 'nav [data-k="sakhis"]', 'Sakhis']]) {
+          await ctx.route(slow, async (r) => { await wait(1200); await r.continue(); });
+          await page.click(from); await wait(100); await page.click(to); await wait(2500);
+          const h1 = await page.textContent('#main h1').catch(() => '');
+          ok(h1.includes(heading) && !(await page.textContent('#main')).includes('This page did not load') && !(await page.getAttribute('#main', 'aria-busy')),
+            `a late answer for ${from} leaves ${heading} on screen (shows "${h1}")`);
+          await ctx.unroute(slow);
+        }
+      }
       await ctx.close();
     }
   } finally { await browser.close(); }

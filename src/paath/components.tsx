@@ -2,13 +2,15 @@
 // it. Both render nothing while the switch is off. Listen only opens the official page or player (the in-app viewer):
 // the app never downloads, stores or proxies the audio.
 import React from 'react';
-import { Linking, Pressable, ScrollView, Text, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
-import { MIN_TOUCH, Pill, type, typo, useTheme } from '@/ui';
+import { Pressable, Text, View } from 'react-native';
+import { Icon } from '@/art/Icon';
+import { MIN_TOUCH, Pill, typo, useTheme, radius } from '@/ui';
 import { LANGS, LANG_NAMES, MAX_WPM, MY_TEXT, MIN_WPM, WPM_STEP, creditLine, tr, type Lang, type PaathItem } from './logic';
 import { useContent } from '@/content';
-import { useMyNitnem, usePaathItems, usePaathPrefs, type FollowAlong } from './hooks';
+import { useMyNitnem, usePaathItems, type FollowAlong } from './hooks';
+import { useAppLang } from '@/onboarding/store';
 import { openLink } from '@/links/open';
+import { ScrollRow } from '@/ScrollRow';
 
 const open = (url: string) => { openLink(url); };
 
@@ -49,38 +51,36 @@ export function ListenRow({ item, lang }: { item: PaathItem; lang: Lang }) {
       accessibilityLabel={`${tr('listen', lang)}: ${item.title}, ${creditLine(item)}. ${tr('opensOfficial', lang)}`}
       style={({ pressed }) => ({ minHeight: MIN_TOUCH, flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10, opacity: pressed ? 0.7 : 1 })}
     >
-      <View style={{ width: MIN_TOUCH, height: MIN_TOUCH, borderRadius: 999, backgroundColor: t.accent, alignItems: 'center', justifyContent: 'center' }}>
-        <Ionicons name="headset" size={20} color={t.onAccent} />
+      <View style={{ width: 40, height: 40, borderRadius: radius.round, borderWidth: 1, borderColor: t.gold, alignItems: 'center', justifyContent: 'center' }}>
+        <Icon name="headset" size={20} color={t.icon} />
       </View>
       <View style={{ flex: 1, minWidth: 0 }}>
-        <Text style={[type.label, { color: t.ink }]} numberOfLines={2}>{item.title}</Text>
-        <Text style={[type.small, { color: t.sub }]} numberOfLines={2}>{creditLine(item)}</Text>
+        <Text style={[typo('label', item.title), { color: t.ink }]} numberOfLines={2}>{item.title}</Text>
+        <Text style={[typo('small', creditLine(item)), { color: t.sub }]} numberOfLines={2}>{creditLine(item)}</Text>
       </View>
-      <Ionicons name="open-outline" size={18} color={t.icon} accessibilityElementsHidden importantForAccessibility="no" />
+      <View accessibilityElementsHidden importantForAccessibility="no"><Icon name="open-outline" size={18} color={t.sub} /></View>
     </Pressable>
     <MyNitnemButton item={item} lang={lang} />
     </View>
   );
 }
 
-// Above the text of a bani: Listen to each approved recording, and the label language.
+// Above the text of a bani: Listen to each approved recording, labelled in the app language like the rest of the reader.
 export function ListenPanel({ baniId }: { baniId: number }) {
   const t = useTheme();
   const { enabled, items } = usePaathItems(baniId);
-  const { lang, setLang } = usePaathPrefs();
+  const lang = useAppLang();
   if (!enabled) return null;
   return (
-    <View style={{ marginBottom: 20, padding: 16, borderRadius: 20, borderWidth: 1, borderColor: t.line, backgroundColor: t.card, gap: 8 }}>
-      <Text style={[typo('bodyStrong', tr('listenTitle', lang)), { color: t.ink }]}>{tr('listenTitle', lang)}</Text>
-      <LangPicker lang={lang} setLang={setLang} />
+    <View style={{ gap: 8, marginBottom: 16 }}>
       {items.length ? items.map((x) => <ListenRow key={x.id} item={x} lang={lang} />) : <Text style={[typo('small', tr('noAudio', lang)), { color: t.sub }]}>{tr('noAudio', lang)}</Text>}
       {items.length ? <Text style={[typo('small', tr('linksOnly', lang)), { color: t.sub }]}>{tr('linksOnly', lang)}</Text> : null}
     </View>
   );
 }
 
-// Under the text: Follow along at a chosen speed, or by a recording's line times. Hidden while word sync is in use
-// (the reader's audio bar lights the words then).
+// Under the text: Follow along's speed, or a recording's line times (start and pause sit in the reader's bottom bar).
+// Hidden while word sync is in use (the reader's audio bar lights the words then).
 export function FollowBar({ fa }: { fa: FollowAlong }) {
   const t = useTheme();
   if (!fa.enabled) return null;
@@ -91,13 +91,7 @@ export function FollowBar({ fa }: { fa: FollowAlong }) {
   const timed = fa.mode === 'timed';
   return (
     <View style={{ borderTopWidth: 1, borderTopColor: t.line, backgroundColor: t.bg, paddingTop: 8 }} accessibilityLabel={tr('follow', L)}>
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingHorizontal: 16, alignItems: 'center' }}>
-        <Pill
-          label={fa.running ? tr('pause', L) : fa.started ? tr('resume', L) : tr('follow', L)}
-          icon={fa.running ? 'pause' : 'play'}
-          active={fa.running}
-          onPress={fa.toggle}
-        />
+      <ScrollRow compact contentContainerStyle={{ gap: 8, paddingHorizontal: 16, alignItems: 'center' }}>
         {fa.started ? <Pill label={tr('restart', L)} icon="refresh" onPress={fa.restart} /> : null}
         {!timed ? (
           <>
@@ -112,7 +106,7 @@ export function FollowBar({ fa }: { fa: FollowAlong }) {
             {fa.timedItems.map((x) => <Pill key={x.id} label={`${tr('timed', L)}: ${x.artist || x.title}`} active={fa.source === x.id} onPress={() => fa.setSource(x.id)} />)}
           </>
         ) : null}
-      </ScrollView>
+      </ScrollRow>
       <Text style={[typo('small', tr('pace', L)), { color: t.sub, paddingHorizontal: 16, paddingTop: 4 }]}>{timed ? tr('timedHint', L) : tr('pace', L)}</Text>
     </View>
   );

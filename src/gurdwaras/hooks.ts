@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Share } from 'react-native';
+import { shareWords } from '@/share';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Location from 'expo-location';
 import { Origin, Place, Saved, osmUrl, shareText, toSaved } from './logic';
@@ -60,4 +60,4 @@ export function openMap(p: Place) {
   openLink(osmUrl(p), { title: p.name, source: 'OpenStreetMap' });
 }
 
-export const sharePlace = (p: Place) => { Share.share({ title: p.name, message: shareText(p) }).catch(() => {}); };
+export const sharePlace = (p: Place) => { shareWords({ title: p.name, message: shareText(p) }); };

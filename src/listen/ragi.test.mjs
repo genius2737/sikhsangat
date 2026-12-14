@@ -2,7 +2,7 @@
 // Run: npm run test:ragi
 import assert from 'node:assert/strict';
 import {
-  backToRagi, doubtfulPairs, isRagi, prevFromHistory, filterRagis, looseName, normName, pushRagi, ragiList, ragiState, ragiStep, ragiWord, sameName, startIndex,
+  backToRagi, doubtfulPairs, isRagi, prevFromHistory, filterRagis, looseName, normName, pushRagi, ragiList, ragiState, ragiStep, ragiWord, sameName, startIndex, ragiRecordings, ragiAddress,
 } from './ragi.ts';
 
 let n = 0;
@@ -101,6 +101,38 @@ test('the picker search: every word starts a word of the name', () => {
   assert.deepEqual(filterRagis(L, 'bhai sin').map((r) => r.id), ['a', 'b']);
   assert.deepEqual(filterRagis(L, '  ').map((r) => r.id), ['a', 'b', 'c']);
   assert.deepEqual(filterRagis(L, 'ingh'), [], 'not the middle of a word');
+});
+
+// A stand-in Library: artist b has album "Vol 1" and one more track; "p2" has 120 tracks.
+const LIB = { b: [{ id: 1, album: 'Vol 1' }, { id: 2, album: '' }], a2: [{ id: 3, album: 'Vol 9' }], p2: Array.from({ length: 120 }, (_, i) => ({ id: i, album: 'x' })) };
+const load = async (artist, album, offset) => { const all = (LIB[artist] ?? []).filter((t) => album == null || t.album === album); return { total: all.length, tracks: all.slice(offset, offset + 50) }; };
+const atest = async (name, fn) => { await fn(); n++; console.log('ok  :', name); };
+const ids = (g) => g.tracks.map((t) => t.id);
+
+await atest('from an album page: the same-named album of the new ragi, else all their recordings', async () => {
+  assert.deepEqual(await ragiRecordings(B, load, { list: { album: 'Vol 1' } }).then((g) => [ids(g), g.artistId, g.album]), [[1], 'b', 'Vol 1']);
+  assert.deepEqual(await ragiRecordings(B, load, { list: { album: 'Atam Ras' } }).then((g) => [ids(g), g.album]), [[1, 2], null]);
+  assert.deepEqual(await ragiRecordings(B, load, { list: { album: '' } }).then((g) => [ids(g), g.album]), [[2], ''], 'Singles is an album too');
+  assert.deepEqual(await ragiRecordings(B, load, { list: { album: null } }).then((g) => [ids(g), g.album]), [[1, 2], null]);
+});
+
+await atest('a page lists one artist id from its first track, so the queue is exactly that, also with Shuffle', async () => {
+  const merged = { id: 'none', name: 'M', count: 3, ids: ['none', 'a2', 'b'] };
+  assert.deepEqual(await ragiRecordings(merged, load, { list: { album: null } }).then((g) => [ids(g), g.artistId]), [[3], 'a2']);
+  const g = await ragiRecordings({ id: 'p2', name: 'P', count: 120 }, load, { list: { album: null }, shuffle: true, rand: () => 0.99 });
+  assert.equal(g.tracks[0].id, 0);
+});
+
+await atest('away from a ragi page: every id of the ragi, and with Shuffle any page', async () => {
+  assert.deepEqual(ids(await ragiRecordings({ id: 'b', name: 'M', count: 3, ids: ['b', 'a2'] }, load)), [1, 2, 3]);
+  assert.equal((await ragiRecordings({ id: 'p2', name: 'P', count: 120 }, load, { shuffle: true, rand: () => 0.99 })).tracks[0].id, 100);
+});
+
+test('the address of the new ragi page: their album, all their tracks, or their albums', () => {
+  const g = { artistId: 'b', name: 'Bhai B', heading: 'Kirtan and Shabads', album: 'Vol 1' };
+  assert.deepEqual(ragiAddress('album', g), { pathname: '/library/album', params: { artist: 'b', name: 'Bhai B', heading: g.heading, album: 'Vol 1' } });
+  assert.deepEqual(ragiAddress('album', { ...g, album: null }), { pathname: '/library/album', params: { artist: 'b', name: 'Bhai B', heading: g.heading, all: '1' } });
+  assert.deepEqual(ragiAddress('artist', g), { pathname: '/library/artist', params: { artist: 'b', name: 'Bhai B', heading: g.heading } });
 });
 
 console.log(`\n${n} ragi tests passed`);

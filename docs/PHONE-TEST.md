@@ -1,5 +1,7 @@
 # Phone test (owner request v5, part 2.6)
 
+For the redesign preview in a phone browser (no build needed, about 45 minutes), use [PHONE-TEST-redesign.md](PHONE-TEST-redesign.md).
+
 What the automated tests cannot check: these need a real Android phone. Build the app once, install it, and go through
 the checklist below. Write the phone model, Android version and date at the top of your notes. Mark each line pass or
 fail, and for a failure note what you saw.

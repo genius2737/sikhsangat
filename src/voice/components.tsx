@@ -7,7 +7,7 @@ import { router } from 'expo-router';
 import { createAudioPlayer, type AudioPlayer } from 'expo-audio';
 import { useListen } from '@/listen/PlayerProvider';
 import { effectiveGain } from '@/listen/volume';
-import { Button, Card, Pill, type, useTheme } from '@/ui';
+import { Button, Card, Pill, type, useTheme, radius } from '@/ui';
 import type { CourseStep } from '@/harmonium/course';
 import { SWARA_PA } from '@/harmonium/course';
 import { MIDDLE_SA } from '@/harmonium/logic';
@@ -77,7 +77,7 @@ function Transcript({ items, at, lit, scale }: { items: Item[]; at: number; lit:
         const now = i === at && lit;
         return (
           <Text key={i} accessibilityState={{ selected: now }}
-            style={[type.body, { color: now ? t.onAccent : t.ink, opacity: i < at && !now ? 0.6 : 1, backgroundColor: now ? t.accent : 'transparent', borderRadius: 8, paddingHorizontal: 6, paddingVertical: 2, fontSize: 17 * scale, lineHeight: 27 * scale, fontWeight: it.kind === 'next' ? '700' : '400' }]}>
+            style={[type.body, { color: now ? t.onAccent : t.ink, opacity: i < at && !now ? 0.6 : 1, backgroundColor: now ? t.accent : 'transparent', borderRadius: radius.mark, paddingHorizontal: 6, paddingVertical: 2, fontSize: 17 * scale, lineHeight: 27 * scale, fontWeight: it.kind === 'next' ? '700' : '400' }]}>
             {it.text}
           </Text>
         );
@@ -91,7 +91,7 @@ export function NoVoiceNote({ lang, onEnglish }: { lang: string; onEnglish?: () 
   if (lang !== 'hi-IN') return <Text style={[type.small, { color: t.ink, marginTop: 8 }]}>{V.NO_ENGLISH_VOICE}</Text>;
   const N = V.NO_HINDI_VOICE;
   return (
-    <View style={{ marginTop: 10, padding: 10, borderRadius: 12, backgroundColor: t.card, gap: 4 }}>
+    <View style={{ marginTop: 10, padding: 10, borderRadius: radius.chip, backgroundColor: t.card, gap: 4 }}>
       <Text style={[type.bodyStrong, { color: t.ink }]}>{N.hi}</Text>
       <Text style={[type.body, { color: t.ink }]}>{N.en}</Text>
       <Text style={[type.small, { color: t.sub }]}>{Platform.OS === 'ios' ? N.ios : N.android}</Text>

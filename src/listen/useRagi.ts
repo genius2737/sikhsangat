@@ -3,15 +3,16 @@
 // - The playing track's ragi and heading: GET /api/library/track/:id (Kirtan library rows carry only the name).
 // - Every ragi in that heading: GET /api/library/artists?heading= (all of them, not the page on screen).
 // - A ragi's recordings: GET /api/library/tracks?artist=&heading= (the first 50 per artist id; with Shuffle a random page).
+// - A screen that lists one ragi's tracks passes `page`, so that it follows the chosen ragi (ragiRecordings).
 // Works for Library recordings while the Library or the Kirtan library is on (with only the Kirtan library on, the
 // backend answers these calls for the kirtan heading only). Otherwise the card says why there are no ragi buttons.
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useContent } from '@/content';
 import { getJson } from '@/library/api';
-import { PAGE_SIZE, parseTrack, parseTracks, toListenItem, tracksQuery, type LibraryTrack } from '@/library/logic';
+import { PAGE_SIZE, parseTrack, parseTracks, toListenItem, tracksQuery } from '@/library/logic';
 import { useListen } from './PlayerProvider';
 import { collectionOf } from './queue';
-import { backToRagi, isRagi, prevFromHistory, pushRagi, ragiList, ragiState, ragiStep, ragiWord, startIndex, type Ragi } from './ragi';
+import { backToRagi, isRagi, prevFromHistory, pushRagi, ragiList, ragiRecordings, ragiState, ragiStep, ragiWord, startIndex, type Ragi, type RagiShown } from './ragi';
 
 type Where = { artistId: string; heading: string };
 // Kept for 10 minutes, so names or credits changed in the dashboard show without restarting the app.
@@ -25,10 +26,15 @@ let heard: string[] = [];
 // Bumped by every Next / Previous / chosen ragi: a slower answer to an older press is dropped.
 let goSeq = 0;
 
+// What a screen showing a ragi tells the player card. artist: the ragi it shows. list: it lists their tracks (album:
+// the one on screen, null for all of them). follow: show the ragi now playing.
+export type RagiPage = { artist?: string; list?: { album: string | null }; follow: (g: RagiShown) => void };
+
 export type RagiNav = {
   supported: boolean; // a Library recording with a known ragi and a ragi list
   word: { one: string; cap: string };
   current: Ragi | null;
+  shown: (r: Ragi) => boolean; // already playing, and the screen shows them: choosing them again does nothing
   list: Ragi[];
   on: boolean; // Next Ragi (and the list) can be used
   prevOn: boolean; // Previous Ragi has somewhere to go
@@ -41,7 +47,9 @@ export type RagiNav = {
   choose: (r: Ragi) => void;
 };
 
-export function useRagi(): RagiNav {
+export function useRagi(page?: RagiPage): RagiNav {
+  const pageRef = useRef(page);
+  pageRef.current = page;
   const { item, playList, endMode } = useListen();
   const { on } = useContent();
   const libOn = on('library');
@@ -105,20 +113,11 @@ export function useRagi(): RagiNav {
     const stale = () => seq !== goSeq || keyRef.current !== from;
     setBusy(true); setMessage(null);
     try {
-      const q = (artist: string, offset: number) => `tracks?${tracksQuery({ artist, heading, offset, limit: PAGE_SIZE })}`;
-      const tracks: LibraryTrack[] = [];
-      for (const aid of r.ids ?? [r.id]) {
-        let page = parseTracks(await getJson(q(aid, 0)));
-        // Shuffle over a ragi with more than one page: a random page, so any of their recordings can start.
-        if (shuffle && page.total > page.tracks.length) {
-          const at = Math.floor(Math.random() * Math.ceil(page.total / PAGE_SIZE)) * PAGE_SIZE;
-          if (at > 0) page = parseTracks(await getJson(q(aid, at)));
-        }
-        if (stale()) return;
-        tracks.push(...page.tracks);
-      }
+      const where = pageRef.current;
+      const got = await ragiRecordings(r, async (artist, album, offset) => parseTracks(await getJson(`tracks?${tracksQuery({ artist, album, heading, offset, limit: PAGE_SIZE })}`)),
+        { list: where?.list, shuffle });
       if (stale()) return;
-      const items = tracks.map((t) => toListenItem(t));
+      const items = got.tracks.map((t) => toListenItem(t));
       const i = startIndex(items.length, shuffle);
       if (i < 0) {
         listCache.delete(heading); // the list may be out of date (a name changed in the dashboard)
@@ -127,6 +126,7 @@ export function useRagi(): RagiNav {
       }
       heard = history === 'back' ? backToRagi(heard, r.id) : history === 'list' ? [r.id] : pushRagi(heard, r.id);
       playList(items, i, { collection, auto: true });
+      where?.follow({ artistId: got.artistId, name: r.name, heading, album: got.album });
     } catch {
       if (!stale()) setMessage(`The recordings of ${r.name} could not be loaded. Check the connection and try again.`);
     } finally {
@@ -147,6 +147,7 @@ export function useRagi(): RagiNav {
     supported: !!id && !!where && list.length > 0,
     word,
     current,
+    shown: (r: Ragi) => current?.id === r.id && (!page?.artist || isRagi(r, page.artist)),
     list,
     on: ready,
     prevOn: ready && !!prevTarget,

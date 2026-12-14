@@ -398,7 +398,7 @@
           ${r.meaning ? `<p class="pv-lede ink">${esc(r.meaning)}</p>` : ''}${r.origin ? `<p class="pv-mute">${esc(r.origin)}</p>` : ''}
           ${r.letter || r.gurmukhi ? `<p class="pv-mute">Naam Karan letter: <span class="pv-gur sm">${esc(r.letter || s(r.gurmukhi).charAt(0))}</span></p>` : ''}${review(r)}</div>`;
       case 'learn_words':
-        return `<div class="pv-body pv-center">${r.emoji ? `<div class="pv-emoji">${esc(r.emoji)}</div>` : ''}<div class="pv-gur xl">${esc(r.gurmukhi)}</div>
+        return `<div class="pv-body pv-center"><div class="pv-gur xl">${esc(r.gurmukhi)}</div>
           <p class="pv-meta">${esc(r.roman)}</p><p class="pv-lede ink">${esc(r.english)}</p><p class="pv-mute">Theme: ${esc(r.theme)}</p>${review(r)}</div>`;
       case 'learn_sentences': {
         const words = s(r.split) ? s(r.split).split('|').map((w) => w.trim()).filter(Boolean) : s(r.gurmukhi).replace(/\s*[।?!.]+$/, '').split(/\s+/).filter(Boolean);
@@ -495,6 +495,8 @@
       works: ['Any Ang from 1 to 1430 opens', 'First-letter search', 'Bookmarks and recent Angs offline'] },
     { flag: 'feat_sehaj', open: 'sehaj-paath', note: 'The 143 entries are built into the app. The server plays their audio from the folder named in SEHAJ_AUDIO_DIR.',
       works: ['143 entries under their exact names, in Guru Granth Sahib', 'Each opens its Ang text', 'Play plays the recording inside the app'] },
+    { flag: 'feat_sehaj_speed_fix', open: 'sehaj-paath', note: 'Needs SEHAJ_CORRECTED_DIR on the server, with the copies and corrected.json.',
+      works: ['A recording with a corrected copy plays that copy', 'Its word highlighting is scaled and marked not verified', 'The others play as before'] },
     { flag: 'feat_simran', open: '(tabs)/simran', works: ['Tap to count, with a daily goal', 'Last 7 days and streak', 'Everything stays on the phone (no API)'] },
     { flag: 'feat_sakhis', open: 'sakhis', counts: ['sakhis'], api: { url: '/api/sakhis', count: arr }, works: ['Story of the day on Home', 'Search and filter by Guru', 'Text size and share'] },
     { flag: 'feat_gurus', open: 'gurus', counts: ['gurus'], api: { url: '/api/gurus', count: arr }, works: ['Timeline of the ten Gurus', 'Life summary and key teachings', 'Related sakhis'] },
@@ -518,6 +520,10 @@
     { flag: 'feat_affirmations', open: 'affirmations', builtIn: 'affirmations', note: 'No API: the lines are built into the app (a background track streams from the Library).', works: ['100 affirmations in seven themes, one at a time', 'Optional voice, own voice or a Library track as background', 'Silent mode: soft flashes, at most 3 a second, after a warning'] },
     { flag: 'feat_accounts', open: 'account', accounts: true, api: { url: '/api/account/me', reachable: [401] },
       works: ['Sign up with a username or email and a password', 'Save and restore Learn progress', 'Download or delete my data'] },
+    { flag: 'feat_points', open: 'seva', api: { url: '/api/points/config', count: (j) => (j && j.on ? 1 : 0) }, offStatus: 404,
+      works: ['Seva and streak: today, a gentle streak, points explained and a calendar', 'Sangat leaderboard by nickname, only for people who choose it', 'Dashboard: formula, calculator and leaderboard in Seva points', 'Download my data and Delete account include points'] },
+    { flag: 'feat_social_login', open: 'account', note: 'Needs the keys in docs/LOGIN-SETUP.md; without them the buttons stay off.', api: { url: '/api/account/social', count: (j) => (j && j.google ? 1 : 0) + (j && j.apple ? 1 : 0) },
+      works: ['Continue with Google on Welcome and the account screen; Apple on iPhone', 'Add or remove them on an account', 'Progress already on the phone is added only when the person says so', 'The server checks every sign-in token; only the account number is kept'] },
     { flag: 'feat_voice', open: 'voice', works: ["Lessons read aloud with the phone's own voice", 'Hindi first or Indian English', 'Nothing downloaded or stored (no API)'] },
     { flag: 'feat_amritvela', open: 'amritvela', note: "No API: it plays in YouTube's own player. Preview it on the Amritvela (YouTube) page.", works: ["The trust's channel in YouTube's official player", 'Live stream when on air, otherwise latest videos', 'Preview it on the Amritvela (YouTube) page', 'Dashboard: Play and Preview on both items in Amritvela (YouTube)'] },
     { flag: 'feat_radio', open: 'radio', counts: ['radio'], note: 'Stations come from the Radio stations list (the built-in SikhNet names while it is empty); a tap opens the station’s own page in the phone browser.', works: ['Station names in groups: SikhNet, Live Gurdwara, SGPC Gurbani radio, Amritvela', 'A tap opens the station’s own page (SikhNet or SGPC)', 'The Amritvela row opens the Amritvela screen'] },
@@ -530,6 +536,8 @@
       works: ['Search button in the top bar of the main screens', 'Typing Harmonium, Nitnem or Chandi di Vaar and pressing Enter opens it', 'Results grouped by type, each bani and Gurbani line with its source', 'History stays on the phone; remove one or clear all'] },
     { flag: 'feat_feedback', open: 'feedback', feedback: true, api: { url: '/api/feedback', count: (j) => ((j && j.categories) || []).length }, offStatus: 404,
       works: ['Send feedback in More and a small link on each main screen', 'Five categories, up to 1000 characters, optional name or contact', 'Read and sort it in the Feedback inbox here'] },
+    { flag: 'feat_onboarding', open: 'onboarding',api: { url: '/api/onboarding', count: (j) => Object.keys((j && j.edits) || {}).length }, offStatus: 404,
+      works: ['First launch: language, text size, an optional reminder, five tour cards and a word on respect, with Skip and Back on every step', 'Welcome screen: Continue as guest, Sign in with username; Google and Apple show Coming soon until Sign in with Google and Apple is on and has its keys', 'Repeat the tour from Settings', 'A short explainer with Not now before the phone asks for notifications, location or the microphone', 'Edit every word in Welcome texts here'] },
     { flag: 'feat_sources', open: 'granths', api: { url: `${BANIDB}/banis`, external: 'BaniDB', count: arr, detail: (j) => sourcesCheck(j) },
       works: [
         'One Granths and Banis place: Sri Guru Granth Sahib Ji (G), Dasam Bani (D), Chandi di Vaar (bani 13), Banis in folders, Bhai Gurdas Ji (B), Bhai Gurdas Singh Ji (S), Bhai Nand Lal Ji (N), Amrit Keertan (A), Rehitnamas and other Panthic writings (R)',
@@ -569,8 +577,15 @@
       works: ['Open karaoke from the Library and from any playing track that has word or line timing', 'Timing that was not checked by ear says "Timing not verified"', 'Off: no Open karaoke button and no label'] },
     { flag: 'feat_karaoke_scripts', open: 'library', library: true, note: 'Needs the Library on as well. No API of its own: the extra lines and meanings come from BaniDB for the same Gurbani line.',
       works: ['Under each Gurmukhi line: Hindi words, Roman words, and the English and Hindi meaning, each switched on or off', 'A meaning BaniDB does not have says not available', 'Off: only the Gurmukhi karaoke'] },
+    { flag: 'feat_meanings_punjabi', open: 'library', library: true, note: 'Needs Karaoke in three languages on as well (the reader also takes Three scripts). No API of its own: the meanings come from BaniDB for the same Gurbani line.',
+      works: ['Under each Gurmukhi line: the Punjabi meaning first, then Hindi, then English, in the karaoke views and the reader', 'Punjabi, Hindi and English each switched on or off, all on at first, remembered on the phone',
+        'A line with no Punjabi meaning in BaniDB has no Punjabi row', 'Off: rows and switches as before'] },
     { flag: 'feat_share_card', open: 'sggs', note: 'No API: the picture is made on the phone. Long press a verse, or use the button on Learn Gurmukhi / Punjabi, Alphabet and sounds.',
       works: ['Long press a verse: Copy or Share picture', 'Alphabet and sounds progress card has Share picture', 'Switch off: a long press only copies and there is no button'] },
+    { flag: 'feat_list_search', open: 'sehaj-paath', note: 'No API of its own: the screens search the list they already have.',
+      works: ['Sehaj Paath: type an Ang number to see its recording', 'Amrit Keertan, Karaoke and News have a search box', 'Switch off: no search box'] },
+    { flag: 'feat_search_scopes', open: 'search', note: 'No API of its own: the lists search what they hold, or ask the Kirtan library, Library and names APIs, which then match across scripts.',
+      works: ['Search shows a row of sections to search in, with See all', 'Long lists have their own search box with a count', 'Switch off: search looks as before'] },
     { flag: 'feat_reduced_motion', open: 'pothi', note: 'No API: acts only when the switch is on and the phone or browser also asks for reduced motion.',
       works: ['Screen changes and pop-ups appear without sliding', 'The reader, the Library lines and the Pothi shabad scroll without easing', 'Switch off, or no system setting: motion as before'] },
     // Today's Hukamnama: 404 while off. The archive answers once the first day is saved (06:00 IST, or Refetch here).
@@ -601,7 +616,17 @@
         'An official source or 2 independent papers; never opinion, politics, crime gossip or rumours',
         'The alert is the paper\'s own headline and name, and opens the paper\'s page',
         'At most 2 a day, none 22:00 to 06:00 IST, no duplicates, 10 minutes to Reject; Pause all; the News page logs every step with its reason'] },
+    { flag: 'feat_seek10', open: '(tabs)/listen', note: 'No API: two buttons on the mini player and the reader audio bar, for a recording that knows its length (not a live station). The full player already has its own pair.', works: ['Back 10 s and Forward 10 s while a recording plays', 'Switch off: the mini player and the reader audio bar have no such buttons'] },
+    { flag: 'feat_a11y_pass', open: '(tabs)/listen', note: 'No API: check with a screen reader on the phone, and with the Tab key on the web.', works: ['Icons that only decorate are skipped by screen readers', 'Buttons on Listen and the reader are read with a label', 'Web: Gurmukhi text is tagged as Punjabi and keyboard focus has a clear ring', 'Gurbani text is unchanged', 'Switch off: as before'] },
     { flag: 'feat_repeat_all', open: '(tabs)/listen', note: 'No API: a Repeat all choice under When this ends in the player (needs Listen on and a list of 2 or more tracks).', works: ['Repeat all loops the list: after the last track the first plays', 'Next on the last track and Previous on the first wrap round', 'Switch off: Repeat all is gone and a saved choice plays as Play next'] },
+    { flag: 'feat_keypads', open: 'pothi', note: 'No API: built into the app and this dashboard. Needs Kirtan Pothi on for the letter keypad, and In-app keyboard on for the typing keyboards.',
+      works: [
+        'Kirtan Pothi, Letters: a Punjabi, English and Hindi switcher; Punjabi first; the last choice is remembered on the device',
+        'The letters box also takes the phone or computer keyboard, in any of the three scripts',
+        'Every in-app keyboard (app and dashboard) shows the same three buttons',
+        'Hindi typing finds Gurbani (Pothi, Ang search, other sources); Gurbani itself is never changed',
+        'Switch off: everything is as before',
+      ] },
     { flag: 'feat_keyboard', open: 'sakhis', note: 'No API: the keys are built into the app and into this dashboard. With the switch on, try the globe in any text box here (search, forms) and in the app.',
       works: [
         'A globe in every text box opens the in-app keyboard: English (QWERTY), Hindi (InScript style, matras and conjuncts such as क्ष त्र ज्ञ) and Punjabi (Gurmukhi, with matras, adhak, tippi, bindi and ਸ਼ ਖ਼ ਗ਼ ਜ਼ ਫ਼ ਲ਼)',
@@ -617,6 +642,11 @@
       works: ['The search box at the top of the menu (press /) searches every list at once: Gurmukhi, roman or Hindi letters, any case, accents and small typos',
         'Results grouped by list with a count each; a click opens that list and the item for editing; Play and Preview right in the results',
         'The small box on each list still filters that list only', 'Runs on this server only: nothing is sent elsewhere and no search history is kept; account names are never searched'] },
+    { flag: 'feat_admin_parity', open: '', admin: true, note: 'No API of its own: search, filters and Hide / Show on this dashboard’s pages.',
+      works: ['Kirtan library: a large search box (title, ragi, raga, Ang, source, album) that filters as you type, grade A or B, sort, Clear, No results',
+        'Kirtan library: Hide / Show and Edit artist on each recorded track; Hidden tracks lists what is hidden',
+        'Search on Library headings, word timings, ragi counts, Review queue, Cannot play inside, Daily Hukamnama, News and Feedback',
+        'Hide / Show on Gurus, Calendar events, Baby names, Learn and Harmonium rows'] },
     { flag: 'feat_radio_regions', open: 'radio', counts: ['radio'], note: 'Radio grouped by region and kind, with favourite stars and a Recently played row.',
       works: ['Stations are grouped under India, Canada, UK, USA, Australia or Worldwide, by the Region set on each station', 'Kind buttons (Kirtan, Katha, Simran) filter the list', 'A star keeps a station first and in Saved', 'Recently played shows the last 10 stations on this device'] },
     { flag: 'feat_radio_volume', open: 'radio', counts: ['radio'], note: 'Volume on the Radio screen: the app’s Volume for a stream, and for a YouTube station player on the web.',
@@ -624,7 +654,9 @@
     { flag: 'feat_admin_volume', open: '', admin: true, note: 'No API: a volume slider and Mute in this dashboard’s player bar.',
       works: ['A volume slider and a Mute button in the player bar, for every list that plays, including the Kirtan library', 'Remembered in this browser; only this tab’s player changes', 'Off: the bar has no volume control and audio plays at its own level'] },
     // Audio clean: a page in this dashboard only. No API: the files are opened from this PC in the browser.
-    { flag: 'feat_audio_clean', open: '', admin: true, note: 'No API: the page opens the two folders on this PC in your browser. Nothing is uploaded, served or stored by the server.',
+    { flag: 'feat_preview_stamp', open: '', admin: true, note: 'No API of its own: the preview server adds the line to /api/content. A normal server shows nothing.',
+      works: ['In the preview: "Built ..., commit ..." at the foot of the app screen and of this dashboard', 'A plain refresh after an update shows the new time and commit', 'Switch off, or any server that is not the preview: no line'] },
+    { flag: 'feat_audio_clean', open: '', admin: true,note: 'No API: the page opens the two folders on this PC in your browser. Nothing is uploaded, served or stored by the server.',
       works: ['The PC tool (scripts/audio-clean) makes cleaned copies of owner-held files in D:\\Claude\\own-audio into D:\\Claude\\clean and writes audio-clean-report.csv; originals never change',
         'Gentle chain only: highpass 80 Hz, lowpass 12 kHz, light afftdn, loudnorm; no pitch, speed, tempo, formant or voice effects',
         'Safety check per file: length within 0.5 percent and the voice band kept, otherwise rejected and the original kept',

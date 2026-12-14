@@ -1,7 +1,7 @@
 // Tests for the Kirtan library screen's logic (src/kirtanlibrary/logic.ts). Run: npm run test:kirtan-library
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { KARAOKE_ROUTE, LABELS, LANGS, RAGAS, UNKNOWN, angRange, buttonLabel, cleanPage, entryDetail, hasKaraoke, pageUrl, ragaGroups, ragaName, ragiName, tapAction, toPlayerItem } from './logic.ts';
+import { KARAOKE_ROUTE, LABELS, LANGS, RAGAS, UNKNOWN, angRange, buttonLabel, cleanPage, entryDetail, filterKey, hasKaraoke, pageUrl, ragaGroups, ragaName, ragiName, tapAction, toPlayerItem } from './logic.ts';
 
 let n = 0;
 const test = (name, fn) => { fn(); n++; console.log('ok  :', name); };
@@ -69,7 +69,7 @@ test('the screen: on by default, no live feeds, nothing downloaded or looped, 44
   assert.match(screen, /MIN_TOUCH/);
   assert.doesNotMatch(screen, /downloadAsync|FileSystem|isLooping|autoplay/i);
   const more = readFileSync(new URL('../../app/(tabs)/more.tsx', import.meta.url), 'utf8');
-  assert.match(more, /on\('kirtan_library'\) && API_URL \? <FeatureCard[^>]*href="\/kirtan-library"/);
+  assert.match(more, /on\('kirtan_library'\) && API_URL \? <ArchTile[^>]*href="\/kirtan-library"/);
 });
 
 test('karaoke: the badge only on Library tracks graded A or B; it plays the track and opens the existing karaoke view', () => {
@@ -95,7 +95,7 @@ test('karaoke: the badge only on Library tracks graded A or B; it plays the trac
   const screen = readFileSync(new URL('../../app/kirtan-library.tsx', import.meta.url), 'utf8') + readFileSync(new URL('./KirtanLibraryView.tsx', import.meta.url), 'utf8');
   assert.match(screen, /hasKaraoke\(e\)/); assert.match(screen, /router\.navigate\(KARAOKE_ROUTE\)/); assert.match(screen, /karaokeOnly/);
   const layout = readFileSync(new URL('../library/components.tsx', import.meta.url), 'utf8');
-  assert.match(layout, /item\?\.kind === 'library' \? <NowPlaying \/>/, 'the Library screens show the player card with the kirtan lines');
+  assert.match(layout, /item\?\.kind === 'library' \? <NowPlaying ragiPage=\{ragiPage\} \/>/, 'the Library screens show the player card with the kirtan lines');
 });
 
 test('Play only where an official direct audio address exists; otherwise the button says Opens official player', () => {
@@ -122,6 +122,12 @@ test('the screen: Portals at the top, filters by raga, ragi and source, pages of
   assert.match(screen, /L\.portals/); assert.match(screen, /L\.bySource/); assert.match(screen, /buttonLabel\(e, lang\)/);
   assert.match(screen, /loadMore/); assert.doesNotMatch(screen, /limit=\d{3,}/);
   assert.match(screen, /useListen\(\)/, 'the same player as Radio');
+});
+
+test('rows are shown only for the filters they answered, never under another ragi or source', () => {
+  const a = { raga: '', ragi: 'Bhai A', source: '', q: '' };
+  assert.equal(filterKey(a), filterKey({ ...a, karaoke: false, q: ' ' }));
+  for (const other of [{ ragi: 'Bhai B' }, { source: 'S' }, { raga: 'asa' }, { q: 'x' }, { karaoke: true }]) assert.notEqual(filterKey({ ...a, ...other }), filterKey(a));
 });
 
 console.log(`\n${n} kirtan library screen tests passed`);

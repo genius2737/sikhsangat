@@ -6,7 +6,9 @@ import React, { useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { Reader } from '@/Reader';
-import { GText, Pill, type, useTheme } from '@/ui';
+import { GText, Pill, typo, useTheme, column } from '@/ui';
+import { StateNote } from '@/page/parts';
+import { EmptySaved } from '@/art';
 import { useContent } from '@/content';
 import { savePosition } from '@/readerState';
 import { baniText, getBani, getKeertanShabad, getPage, getShabad, setLast } from '@/sources/api';
@@ -15,6 +17,7 @@ import {
   type BaniLength, type Section, type SourceId, type SourceVerse, type Target,
 } from '@/sources/logic';
 import { useReaderExtras, useStrings } from '@/sources/components';
+import { ScrollRow } from '@/ScrollRow';
 
 type Info = { title: string; sub: string; source: SourceId | null; prev: Target | null; next: Target | null; choices: BaniLength[]; fromCache: boolean; sections: Section[] };
 const EMPTY: Info = { title: '', sub: '', source: null, prev: null, next: null, choices: [], fromCache: false, sections: [] };
@@ -33,9 +36,9 @@ export default function Read() {
 
   if (!on('sources') || !target) {
     return (
-      <ScrollView style={{ flex: 1, backgroundColor: t.bg }} contentContainerStyle={{ padding: 20 }}>
+      <ScrollView style={{ flex: 1, backgroundColor: t.bg }} contentContainerStyle={[column, { padding: 20 }]}>
         <Stack.Screen options={{ title: L.title }} />
-        <Text style={[type.body, { color: t.ink }]}>{on('sources') ? L.problems.missing : L.notOn}</Text>
+        <StateNote art={EmptySaved} body={on('sources') ? L.badLink : L.notOn} />
       </ScrollView>
     );
   }
@@ -96,12 +99,6 @@ export default function Read() {
   return (
     <View style={{ flex: 1, backgroundColor: t.bg }}>
       <Stack.Screen options={{ title: info.sub || info.title || L.title }} />
-      {info.prev || info.next ? (
-        <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 8, paddingHorizontal: 16, paddingTop: 8 }}>
-          <Pill label={L.prev} icon="chevron-back" disabled={!info.prev} onPress={() => go(info.prev)} />
-          <Pill label={L.next} icon="chevron-forward" disabled={!info.next} onPress={() => go(info.next)} />
-        </View>
-      ) : null}
       <Reader
         id={key}
         load={load}
@@ -111,18 +108,30 @@ export default function Read() {
         sections={info.sections}
         text={extras.text}
         errorOf={extras.errorOf}
+        errorExtra={
+          <View style={[column, { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 8, paddingHorizontal: 20 }]}>
+            <Pill label={SOURCES.G.en} icon="book-outline" onPress={() => router.push('/sggs')} />
+            <Pill label={L.title} icon="albums-outline" onPress={() => router.push('/granths')} />
+          </View>
+        }
+        footer={info.prev || info.next ? (
+          <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 8, marginTop: 16 }}>
+            <Pill label={L.prev} icon="chevron-back" disabled={!info.prev} onPress={() => go(info.prev)} />
+            <Pill label={L.next} icon="chevron-forward" disabled={!info.next} onPress={() => go(info.next)} />
+          </View>
+        ) : null}
         header={
-          <View style={{ marginBottom: 16 }}>
-            <GText size={20} bold style={{ lineHeight: 32 }}>{info.title}</GText>
-            <Text style={[type.overline, { color: t.sub, marginTop: 4 }]}>
-              {[info.source ? `${info.source} · ${SOURCES[info.source].en}` : '', info.fromCache ? L.offlineCopy : ''].filter(Boolean).join('  ·  ').toUpperCase()}
+          <View style={{ marginBottom: 24 }}>
+            <GText size={26} bold>{info.title}</GText>
+            <Text style={[typo('small', info.fromCache ? L.offlineCopy : ''), { color: t.sub, marginTop: 2 }]}>
+              {[info.source ? `${info.source} · ${SOURCES[info.source].en}` : '', info.fromCache ? L.offlineCopy : ''].filter(Boolean).join('  ·  ')}
             </Text>
             {info.choices.length > 1 && len ? (
               <View style={{ marginTop: 12 }}>
-                <Text style={[type.overline, { color: t.sub, marginBottom: 6 }]}>{L.version.toUpperCase()}</Text>
-                <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
+                <Text style={[typo('label', L.version), { color: t.sub, marginBottom: 6 }]}>{L.version}</Text>
+                <ScrollRow contentContainerStyle={{ gap: 8 }}>
                   {info.choices.map((c) => <Pill key={c} label={L.lengths[c]} active={c === len} icon={c === len ? 'checkmark' : undefined} onPress={() => router.setParams({ len: c })} />)}
-                </ScrollView>
+                </ScrollRow>
               </View>
             ) : null}
             {pothi && shabadId ? (

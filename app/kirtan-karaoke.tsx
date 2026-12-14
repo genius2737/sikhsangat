@@ -1,12 +1,18 @@
 import React from 'react';
 import { Stack } from 'expo-router';
 import { ActivityIndicator, View } from 'react-native';
-import { Button, Card, ListGroup, ListItem, P, Screen, SectionTitle } from '@/ui';
+import { Button, ListGroup, ListItem, Screen, SectionTitle } from '@/ui';
+import { EmptyListen, EmptyOffline, EmptySearch } from '@/art';
+import { Opener } from '@/listen/page';
+import { StateNote } from '@/page/parts';
 import { useContent } from '@/content';
 import { useListen } from '@/listen/PlayerProvider';
 import NowPlaying from '@/listen/NowPlaying';
 import { useKirtanLang, useKirtanLibrary } from '@/kirtanlibrary/hooks';
 import { t as words, tapAction, toPlayerItem } from '@/kirtanlibrary/logic';
+import { SearchBox } from '@/library/components';
+import { LIST_SEARCH_FLAG } from '@/search/listFilter';
+import { ScopedBox, useScopeQuery, useScopesOn } from '@/search/Scoped';
 
 // Karaoke from the Kirtan library (feat_kirtan_library): the player card of the track that is playing, with its kirtan
 // lines lit in time (src/library/KirtanLines.tsx, inside NowPlaying). The audio is the same player bar as Radio; it
@@ -20,20 +26,27 @@ export default function KirtanKaraoke() {
   const { item, playList } = useListen();
   const [lang] = useKirtanLang();
   const L = words(lang);
-  const lib = useKirtanLibrary(FILTER);
+  // Search (feat_list_search): the Kirtan library's own search, over every karaoke recording.
+  const scopes = useScopesOn();
+  const find = useScopeQuery('kirtan-karaoke', 0); // useKirtanLibrary waits for the pause
+  const q = find.query;
+  const search = scopes || on(LIST_SEARCH_FLAG);
+  const lib = useKirtanLibrary({ ...FILTER, q: search ? q.trim() : '' });
   const tracks = lib.items.filter((e) => tapAction(e) === 'play' && !!e.karaoke);
   const sing = (i: number) => playList(tracks.map(toPlayerItem), i, { collection: 'kirtan' });
-  if (!on('kirtan_library')) return <Screen><Stack.Screen options={{ title: L.karaoke }} /><Card><P>{L.off}</P></Card></Screen>;
+  if (!on('kirtan_library')) return <Screen><Stack.Screen options={{ title: L.karaoke }} /><StateNote art={EmptyListen} body={L.off} /></Screen>;
   return (
     <Screen>
       <Stack.Screen options={{ title: L.karaoke }} />
-      {item ? <NowPlaying /> : <Card><P muted>Pick a recording below to sing along. {L.karaokeNote}</P></Card>}
+      {item ? <NowPlaying /> : <Opener art={EmptyListen} width={90}>{`Pick a recording below to sing along. ${L.karaokeNote}`}</Opener>}
       <SectionTitle title={`Recordings with karaoke lines${lib.page ? ` (${lib.page.karaoke.toLocaleString()})` : ''}`} />
-      {lib.state === 'loading' && !tracks.length ? <ActivityIndicator style={{ marginVertical: 16 }} /> : null}
+      {scopes ? <ScopedBox scope="kirtan" query={q} setQuery={find.setQuery} count={q.trim() && lib.fresh && lib.page ? lib.page.total : null} searching={!!q.trim() && lib.state === 'loading'} />
+        : search ? <SearchBox value={q} onChange={find.setQuery} placeholder={L.search} /> : null}
+      {lib.state === 'loading' && !tracks.length ? <ActivityIndicator accessibilityLabel="Loading" style={{ marginVertical: 16 }} /> : null}
       {lib.state === 'offline' || lib.state === 'error' ? (
-        <Card><P muted>The list of karaoke recordings could not be loaded. Check the connection and open this screen again.</P></Card>
+        <StateNote art={EmptyOffline} body="The list of karaoke recordings could not be loaded. Check the connection and open this screen again." />
       ) : null}
-      {lib.state === 'ready' && !tracks.length ? <Card><P muted>No recording has karaoke lines yet.</P></Card> : null}
+      {lib.state === 'ready' && !tracks.length && !(scopes && q.trim()) ? <StateNote art={search && q.trim() ? EmptySearch : undefined} body={search && q.trim() ? L.noResults : 'No recording has karaoke lines yet.'} /> : null}
       {tracks.length ? (
         <ListGroup>
           {tracks.map((e, i) => {

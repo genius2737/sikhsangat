@@ -25,7 +25,7 @@ export default function LibraryKaraoke() {
       {!enabled ? <LibraryOff /> : playing ? (
         <>
           <NowPlaying />
-          <Text style={[type.small, { color: t.sub, marginTop: 8 }]}>
+          <Text style={[type.small, { color: t.sub, marginTop: 8, textAlign: 'center' }]}>
             The lines or words light up only on recordings with timings. The player keeps this track, so going back to
             the Library does not stop it.
           </Text>

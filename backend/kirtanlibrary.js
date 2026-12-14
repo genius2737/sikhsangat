@@ -16,6 +16,8 @@
 // No audio is downloaded, stored or proxied: each entry carries the source's own link, and Library tracks keep their
 // own https link on sikhlive.com, which the phone streams directly. Credit is on every entry.
 
+const { filterRows } = require('./searchkey.js');
+
 // The 31 ragas of Sri Guru Granth Sahib in SGGS order, with their Ang ranges. Source: BaniDB /v2/raags (checked
 // 2026-11-20), cross-checked with the raag sections of the Shabad OS database. Two of BaniDB's Start/End numbers
 // disagree with its own labels and with the Angs themselves: Maaroo starts on Ang 989 (the field says 889, which is
@@ -246,7 +248,7 @@ const hostOf = (u) => s(u).replace(/^https?:\/\//i, '').replace(/^www\./, '').sp
 
 const hay = (e) => {
   const r = e.raga ? RAGA_BY_ID.get(e.raga) : null;
-  return `${e.title} ${e.gurmukhi} ${e.ragi} ${e.ragiGurmukhi} ${e.album || ''} ${e.source} ${e.shabadFirst || ''} ${e.ang || ''} ${r ? `${r.en} ${r.pa} ${r.hi} ${r.aliases.join(' ')}` : ''}`.toLowerCase();
+  return `${e.title} ${e.gurmukhi} ${e.ragi} ${e.ragiGurmukhi} ${e.album || ''} ${e.source} ${e.shabadFirst || ''} ${e.ang ? `ang ${e.ang}` : ''} ${r ? `${r.en} ${r.pa} ${r.hi} ${r.aliases.join(' ')}` : ''}`.toLowerCase();
 };
 
 // Karaoke: a Library track whose kirtan line timings are graded A or B (and deployable) shows its lines lit in time in
@@ -288,19 +290,29 @@ function counts(entries) {
   };
 }
 
+// scoped (feat_search_scopes): q also matches across scripts (Gurmukhi, roman and Hindi spellings meet, so a roman
+// query finds a Gurmukhi first line and the other way round); see searchkey.js.
 // Filters: raga (an id, "unknown" for not known yet, or '' for all), ragi (exact name; '' all), q (every word must
 // appear), from ('list' | 'library' | ''), karaoke (true: only entries with karaoke, see markKaraoke). Sorted by raga
-// in SGGS order, then Ang, then ragi, then title; list rows keep the owner's order inside each raga.
-function query(entries, { raga = '', ragi = '', q = '', from = '', source = '', play = '', karaoke = false, offset = 0, limit = 50 } = {}) {
+// in SGGS order, then Ang, then ragi, then title; list rows keep the owner's order inside each raga. The dashboard can
+// also ask for one grade ('A' | 'B') and another order (SORTS); a blank value goes last.
+const SORTS = {
+  title: (a, b) => a.title.localeCompare(b.title),
+  ragi: (a, b) => (!a.ragi) - (!b.ragi) || a.ragi.localeCompare(b.ragi) || a.title.localeCompare(b.title),
+  ang: (a, b) => (a.ang || 1e9) - (b.ang || 1e9) || a.title.localeCompare(b.title),
+  grade: (a, b) => (a.karaoke || 'Z').localeCompare(b.karaoke || 'Z') || a.title.localeCompare(b.title),
+};
+function query(entries, { raga = '', ragi = '', q = '', from = '', source = '', play = '', karaoke = false, grade = '', sort = '', offset = 0, limit = 50, scoped = false } = {}) {
   const words = loose(q).split(/\s+/).filter(Boolean);
   const order = (e) => (e.raga ? RAGA_BY_ID.get(e.raga).n : 99);
   let hits = entries.filter((e) => (!raga || (raga === UNKNOWN ? !e.raga : e.raga === raga)) && (!ragi || e.ragi === ragi) && (!from || e.from === from)
-    && (!source || e.source === source) && (!play || e.play === play) && (!karaoke || !!e.karaoke));
-  if (words.length) hits = hits.filter((e) => { const h = hay(e); return words.every((w) => h.includes(w)); });
+    && (!source || e.source === source) && (!play || e.play === play) && (!karaoke || !!e.karaoke) && (!grade || e.karaoke === grade));
+  if (words.length) hits = scoped ? filterRows(hits, q, hay) : hits.filter((e) => { const h = hay(e); return words.every((w) => h.includes(w)); });
   const isList = (e) => (e.from === 'list' ? 0 : 1);
   hits = hits.map((e, i) => ({ e, i })).sort((a, b) => order(a.e) - order(b.e) || isList(a.e) - isList(b.e)
     || (isList(a.e) === 0 ? a.i - b.i : 0)
     || (a.e.ang || 1e9) - (b.e.ang || 1e9) || (!a.e.ragi) - (!b.e.ragi) || a.e.ragi.localeCompare(b.e.ragi) || a.e.title.localeCompare(b.e.title) || a.i - b.i).map((x) => x.e);
+  if (SORTS[sort]) hits.sort(SORTS[sort]);
   const lim = Math.max(1, Math.min(MAX_PAGE, Number(limit) | 0 || 50));
   const off = Math.max(0, Number(offset) | 0);
   return { total: hits.length, offset: off, limit: lim, items: hits.slice(off, off + lim) };
@@ -331,11 +343,15 @@ function parseQuery(params, { max = MAX_PAGE } = {}) {
   if (karaoke && !['0', '1'].includes(karaoke)) return { error: 'karaoke must be 1 (only tracks with karaoke) or 0', field: 'karaoke' };
   const play = get('play');
   if (play && !PLAY_KINDS.includes(play)) return { error: `play must be one of: ${PLAY_KINDS.join(', ')}`, field: 'play' };
+  const grade = get('grade');
+  if (grade && !KARAOKE_GRADES.includes(grade)) return { error: 'grade must be A or B', field: 'grade' };
+  const sort = get('sort');
+  if (sort && !Object.prototype.hasOwnProperty.call(SORTS, sort)) return { error: `sort must be one of: ${Object.keys(SORTS).join(', ')}`, field: 'sort' };
   const num = (k, d) => { const v = get(k); return v === '' ? d : /^\d{1,6}$/.test(v) ? Number(v) : NaN; };
   const offset = num('offset', 0), limit = num('limit', 50);
   if (Number.isNaN(offset)) return { error: 'offset must be a whole number', field: 'offset' };
   if (Number.isNaN(limit) || limit < 1) return { error: 'limit must be a whole number from 1', field: 'limit' };
-  return { opts: { raga, ragi: get('ragi').slice(0, 200), q: get('q').slice(0, 200), from, source: get('source').slice(0, 200), play, karaoke: karaoke === '1', offset, limit: Math.min(limit, max) } };
+  return { opts: { raga, ragi: get('ragi').slice(0, 200), q: get('q').slice(0, 200), from, source: get('source').slice(0, 200), play, karaoke: karaoke === '1', ...(grade && { grade }), ...(sort && { sort }), offset, limit: Math.min(limit, max) } };
 }
 
 // What the app may list: entries with an https link (a row with no link is for the dashboard only).

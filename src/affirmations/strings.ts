@@ -36,6 +36,7 @@ export const S = {
   firstNoteTitle: 'Before you start',
   firstNote: 'Subliminal Affirmation is for encouragement. It is not a replacement for professional help: if you are struggling, please talk to a doctor or someone you trust. Do not use it while driving.',
   firstNoteOk: 'I understand',
+  startAfterNote: 'Tap “I understand” above to start.',
 
   themes: 'Themes',
   myLists: 'My lists',

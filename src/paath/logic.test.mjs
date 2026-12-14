@@ -151,7 +151,7 @@ test('bani folders: one per bani, even with one reciter; Nitnem always; reciters
   assert.equal(folderFor(items, 90).reciters.length, 1); assert.equal(folderFor(items, 31).reciters[0].name, 'Unknown reciter');
   assert.equal(folderFor(items, 999), null);
   assert.equal(f.reduce((n, x) => n + x.count, 0), items.length);
-  assert.equal(versionsText(1, 'en'), '1 recording'); assert.equal(versionsText(2, 'en'), '2 recordings');
+  assert.equal(versionsText(1, 'en'), '1 recording'); assert.equal(versionsText(2, 'en'), '2 recordings'); assert.equal(versionsText(1, 'pa'), '1 ਰਿਕਾਰਡਿੰਗ'); assert.equal(versionsText(3, 'pa'), '3 ਰਿਕਾਰਡਿੰਗਾਂ');
 });
 
 test('bani folders are behind feat_bani_folders, default off', () => {

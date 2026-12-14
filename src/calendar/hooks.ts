@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { Platform } from 'react-native';
 import { API_URL, useContent } from '@/content';
 import { cancel, ensurePermission, permissionHelp, scheduleOnce } from '@/notifications';
 import { type CalEvent, nextReminder, reminderId, reminderText, toEvents } from './logic';
@@ -130,6 +131,8 @@ export function useEventReminders() {
       await cancel(id);
       return { on: false };
     }
+    // A web page cannot send reminders for any date, so say that before looking at the date.
+    if (Platform.OS === 'web') return { on: false, message: permissionHelp() };
     const next = nextReminder(e, new Date());
     if (!next) return { on: false, message: 'It is too late for a reminder: there is no 8 AM the day before left for this date.' };
     const ok = await scheduleOnce({ id, ...reminderText(e), date: next.at, url: '/calendar', ask: true });

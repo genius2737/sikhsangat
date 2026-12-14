@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { ScrollView, Text } from 'react-native';
+import { Text } from 'react-native';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { Button, Card, H, P, Pill, Screen, SectionTitle, type, useTheme } from '@/ui';
 import { useContent } from '@/content';
@@ -8,6 +8,7 @@ import NowPlaying from '@/listen/NowPlaying';
 import { NITNEM } from '@/data/nitnem';
 import { ALL, LANGUAGE_LABEL, TEXT, itemsFor, languages, parseTopic } from '@/vyakhya/logic';
 import { VyakhyaPanel, useVyakhyaItems } from '@/vyakhya/Panel';
+import { ScrollRow } from '@/ScrollRow';
 
 // The katha of one Nitnem bani or one Ang range: /vyakhya/topic?key=bani:2 or ?key=ang:14-93.
 export default function VyakhyaTopic() {
@@ -40,10 +41,10 @@ export default function VyakhyaTopic() {
       {langs.length > 1 ? (
         <>
           <SectionTitle title={TEXT.language} />
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingBottom: 12 }}>
+          <ScrollRow contentContainerStyle={{ gap: 8, paddingBottom: 12 }}>
             <Pill label={ALL} active={language === ALL} onPress={() => setLanguage(ALL)} accessibilityLabel="All languages" />
             {langs.map((l) => <Pill key={l} label={LANGUAGE_LABEL[l]} active={language === l} onPress={() => setLanguage(l)} accessibilityLabel={`Language: ${LANGUAGE_LABEL[l]}`} />)}
-          </ScrollView>
+          </ScrollRow>
         </>
       ) : null}
       <VyakhyaPanel topic={topic} baniId={topic.baniId ?? undefined} ang={topic.from ?? undefined} language={language === ALL ? undefined : language} />

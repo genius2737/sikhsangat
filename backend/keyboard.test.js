@@ -43,7 +43,12 @@ ok(typeof K.typeKey === 'function' && K.transliterate('vaahiguroo', 'pa') === 'à
 const admin = fs.readFileSync(path.join(__dirname, 'admin.html'), 'utf8');
 ok(admin.indexOf('/* adminpreview.js */') < admin.indexOf('/* keyboard.js */') && admin.indexOf('/* keyboard.js */') < admin.indexOf('/* adminkeyboard.js */'), 'admin.html: the keys load before the panel');
 ok(/AdminKeyboard\.setEnabled\(stats\.config\.feat_keyboard === 'on'\)/.test(admin), 'admin.html: the panel follows the switch');
-ok(!/fetch\(|XMLHttpRequest|localStorage|sessionStorage/.test(fs.readFileSync(path.join(__dirname, 'adminkeyboard.js'), 'utf8')), 'the dashboard panel sends and saves nothing');
+ok(/AdminKeyboard\.setThree\(stats\.config\.feat_keypads === 'on'\)/.test(admin), 'admin.html: the three-keypad switcher follows its switch');
+{
+  const src = fs.readFileSync(path.join(__dirname, 'adminkeyboard.js'), 'utf8');
+  ok(!/fetch\(|XMLHttpRequest|sessionStorage/.test(src), 'the dashboard panel sends nothing');
+  ok((src.match(/localStorage\.(get|set)Item\(STORE/g) || []).length === 2 && (src.match(/localStorage/g) || []).length === 2, 'it saves only the keypad choice');
+}
 
 // ---------- the server ----------
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ss-keyboard-'));

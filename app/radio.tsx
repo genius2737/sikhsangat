@@ -1,9 +1,12 @@
 import React, { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { router, Stack } from 'expo-router';
-import { Ionicons } from '@expo/vector-icons';
-import { Card, fonts, IconChip, ListGroup, P, Screen, SectionTitle, type, useA11yPass, useTheme } from '@/ui';
+import { Card, fonts, GURMUKHI_LINE, ListGroup, P, radius, Screen, SectionTitle, type, useA11yPass, useTheme } from '@/ui';
 import { decorative, gurmukhiLang } from '@/a11y';
+import { Icon } from '@/art/Icon';
+import { EmptyListen, OnboardListen } from '@/art';
+import { Credit, Opener, PlayMark } from '@/listen/page';
+import { StateNote } from '@/page/parts';
 import { useContent } from '@/content';
 import { RADIO_GROUP, SCREEN_HREF } from '@/amritvela/logic';
 import { creditText, FAV_PREFIX, favouriteRows, KINDS, recentRows, REGION_TEXT, regionGroups, rowAction, stationGroups, stationItem, TEXT, type AmritvelaParts, type RadioKind, type RadioRow } from '@/radio/logic';
@@ -15,6 +18,8 @@ import NowPlaying from '@/listen/NowPlaying';
 import EmbedCard, { type EmbedStation } from '@/listen/EmbedCard';
 import { phaseLabel } from '@/listen/logic';
 import { VolumeButton, VolumePanel } from '@/listen/VolumeControl';
+import { ScopedBox, useScoped } from '@/search/Scoped';
+import { TEXT_OF } from '@/search/scopes';
 
 // The Amritvela row reuses the group and screen address from src/amritvela/logic.ts.
 const AMRITVELA: AmritvelaParts = { group: RADIO_GROUP, href: SCREEN_HREF };
@@ -36,8 +41,10 @@ export default function Radio() {
   const { state, toggleFav } = useApp();
   const recent = useRecentStations(regionsOn);
   const [kind, setKind] = useState<RadioKind | 'all'>('all');
+  const all = stationGroups(radioRows, AMRITVELA, on('amritvela'));
+  const find = useScoped('radio', all.flatMap((g) => g.rows), TEXT_OF.radio);
   const volumeOn = content.config.feat_radio_volume === 'on'; // off by default (on() treats a missing switch as on)
-  if (!on('radio')) return <Screen><Stack.Screen options={{ title: TEXT.title }} /><Card><P>{TEXT.off}</P></Card></Screen>;
+  if (!on('radio')) return <Screen><Stack.Screen options={{ title: TEXT.title }} /><StateNote art={EmptyListen} body={TEXT.off} /></Screen>;
 
 
   const favIds = state.favorites.filter((k) => k.startsWith(FAV_PREFIX)).map((k) => k.slice(FAV_PREFIX.length));
@@ -46,7 +53,7 @@ export default function Radio() {
     const isCurrent = !!it && current?.key === it.key;
     const active = isCurrent && phase !== 'paused' && phase !== 'error';
     const state = isCurrent ? (phase === 'error' ? "Couldn't play" : phaseLabel[phase]) : '';
-    const icon = it ? (active ? 'pause-circle' : 'play-circle') : row.embed ? 'radio-outline' : row.target === 'amritvela' ? 'chevron-forward' : 'open-outline';
+    const icon = row.embed ? 'radio-outline' : row.target === 'amritvela' ? 'chevron-forward' : 'open-outline';
     const faved = favIds.includes(row.id);
     const star = regionsOn && row.target !== 'amritvela';
     const body = (
@@ -63,20 +70,19 @@ export default function Radio() {
       accessibilityRole="button"
       accessibilityLabel={row.accessibilityLabel}
       accessibilityHint={it ? (active ? 'Pauses the station' : 'Plays the station in this app') : row.detail}
-      style={({ pressed }) => ({ flex: star ? 1 : undefined, minHeight: 56, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingVertical: 10, borderBottomWidth: star ? 0 : 1, borderBottomColor: t.line, backgroundColor: pressed ? t.bg : 'transparent' })}
+      style={({ pressed }) => ({ flex: star ? 1 : undefined, minHeight: 56, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 6, paddingVertical: 12, backgroundColor: pressed ? t.sand : 'transparent' })}
     >
-      <IconChip icon={row.target === 'amritvela' ? 'play-outline' : 'radio-outline'} size={36} />
       <View style={{ flex: 1 }}>
-        <Text style={[type.label, { color: t.ink, fontSize: 16 }]}>{row.label}</Text>
-        {row.gurmukhi ? <Text {...(gurmukhiLang(a11y) as object)} style={{ fontFamily: fonts.gurmukhi, fontSize: 15, color: t.ink }}>{row.gurmukhi}</Text> : null}
+        <Text style={[type.bodyStrong, { color: t.ink }]}>{row.label}</Text>
+        {row.gurmukhi ? <Text {...(gurmukhiLang(a11y) as object)} style={{ fontFamily: fonts.gurmukhi, fontSize: 15, lineHeight: GURMUKHI_LINE(15), color: t.ink }}>{row.gurmukhi}</Text> : null}
         <Text style={[type.small, { color: t.sub }]}>{state ? `${state} · ${row.detail}` : row.detail}</Text>
       </View>
-      <Ionicons name={icon} size={it ? 30 : 18} color={isCurrent ? t.icon : t.sub} {...decorative(a11y)} />
+      {it ? <PlayMark playing={active} current={isCurrent} /> : <View style={{ width: 40, alignItems: 'center' }}><Icon name={icon} size={20} color={t.sub} /></View>}
     </Pressable>
     );
     if (!star) return body;
     return (
-      <View key={row.id} style={{ flexDirection: 'row', alignItems: 'center', borderBottomWidth: 1, borderBottomColor: t.line }}>
+      <View key={row.id} style={{ flexDirection: 'row', alignItems: 'center' }}>
         {body}
         <Pressable
           onPress={() => toggleFav(FAV_PREFIX + row.id)}
@@ -86,13 +92,13 @@ export default function Radio() {
           hitSlop={4}
           style={{ minWidth: 48, minHeight: 48, alignItems: 'center', justifyContent: 'center' }}
         >
-          <Ionicons name={faved ? 'star' : 'star-outline'} size={24} color={faved ? t.icon : t.sub} {...decorative(a11y)} />
+          <View {...decorative(a11y)}><Icon name={faved ? 'star' : 'star-outline'} size={24} color={faved ? t.icon : t.sub} /></View>
         </Pressable>
       </View>
     );
   };
 
-  const groups = stationGroups(radioRows, AMRITVELA, on('amritvela'));
+  const groups = find.active ? all.map((g) => ({ ...g, rows: g.rows.filter((r) => find.shown.includes(r)) })).filter((g) => g.rows.length) : all;
   const shown = regionsOn ? regionGroups(groups, favIds, kind) : groups;
   const favRows = regionsOn ? favouriteRows(groups, favIds) : [];
   const recentList = regionsOn ? recentRows(groups, recent.ids) : [];
@@ -110,12 +116,8 @@ export default function Radio() {
         </Card>
       ) : null}
       {embedFor ? <EmbedCard key={embedFor.id} station={embedFor} volumeOn={volumeOn} onClose={() => setEmbedFor(null)} /> : null}
-      <Card>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-          <IconChip icon="radio" />
-          <P style={{ flex: 1 }}>{TEXT.intro}</P>
-        </View>
-      </Card>
+      {current || embedFor ? null : <Opener art={OnboardListen} width={220}>{TEXT.intro}</Opener>}
+      {find.on ? <ScopedBox scope="radio" query={find.query} setQuery={find.setQuery} count={find.active ? find.shown.length : null} /> : null}
       {regionsOn ? (
         <View accessibilityRole="radiogroup" accessibilityLabel={REGION_TEXT.kindLabel} style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 16 }}>
           {[{ id: 'all' as const, label: REGION_TEXT.all }, ...KINDS].map((k) => (
@@ -125,7 +127,7 @@ export default function Radio() {
               accessibilityRole="radio"
               accessibilityLabel={k.label}
               accessibilityState={{ selected: kind === k.id }}
-              style={{ minHeight: 44, minWidth: 44, paddingHorizontal: 16, alignItems: 'center', justifyContent: 'center', borderRadius: 22, borderWidth: 1, borderColor: kind === k.id ? t.primary : t.line, backgroundColor: kind === k.id ? t.primary : 'transparent' }}
+              style={{ minHeight: 44, minWidth: 44, paddingHorizontal: 16, alignItems: 'center', justifyContent: 'center', borderRadius: radius.chip, borderWidth: 1, borderColor: kind === k.id ? t.primary : t.line, backgroundColor: kind === k.id ? t.primary : 'transparent' }}
             >
               <Text style={[type.label, { color: kind === k.id ? t.onPrimary : t.ink }]}>{k.label}</Text>
             </Pressable>
@@ -141,9 +143,7 @@ export default function Radio() {
           <ListGroup>{g.rows.map(station)}</ListGroup>
         </View>
       ))}
-      <Card tone="mint" style={{ marginTop: 16 }}>
-        <P muted>{creditText(groups)}</P>
-      </Card>
+      <Credit>{creditText(groups)}</Credit>
     </Screen>
   );
 }

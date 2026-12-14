@@ -8,7 +8,7 @@ import * as Sharing from 'expo-sharing';
 import { File, Paths } from 'expo-file-system';
 import { API_URL, useContent } from '@/content';
 import type { Summary } from '../../backend/progress.js';
-import { afterSync, cleanCode, collect, endsSession, parseBase, parseSession, problem, Session, signedIn, SYNC_KEYS } from './logic';
+import { afterSync, cleanCode, collect, endsSession, hasProgress, mustAsk, parseBase, parseSession, problem, Provider, Session, signedIn, SocialConfig, SocialCredential, SYNC_KEYS } from './logic';
 import { synced } from './registry';
 import { migrateLettersProgress } from '@/learn/lettersMigrate';
 import { S } from './strings';
@@ -32,6 +32,8 @@ async function setSession(next: Session | null) {
   else await AsyncStorage.multiRemove([SESSION_KEY, BASE_KEY]).catch(() => {});
 }
 const subscribe = (l: () => void) => { listeners.add(l); load(); return () => { listeners.delete(l); }; };
+// The session for code outside a component (points sync).
+export const currentSession = () => load().then(() => session);
 export function useAccount() {
   const s = useSyncExternalStore(subscribe, () => session);
   const ready = useSyncExternalStore(subscribe, () => loaded);
@@ -41,12 +43,12 @@ export function useAccount() {
 // ---------- talking to the server ----------
 export class AccountError extends Error {}
 const say = (status: number, body: any) => { const m = problem(status, body); return new AccountError(m in S ? (S as any)[m] : m); };
-async function call(method: string, path: string, body?: unknown, token?: string): Promise<any> {
+export async function call(method: string, path: string, body?: unknown, token?: string, base = '/api/account'): Promise<any> {
   let status = 0, json: any = null;
   try {
     const ctl = new AbortController();
     const timer = setTimeout(() => ctl.abort(), 20000);
-    const r = await fetch(`${API_URL}/api/account${path}`, {
+    const r = await fetch(`${API_URL}${base}${path}`, {
       method, signal: ctl.signal,
       headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
       body: body === undefined ? undefined : JSON.stringify(body),
@@ -85,12 +87,48 @@ export async function signOut() {
   await setSession(null);
   if (s && s.token) await call('POST', '/signout', {}, s.token).catch(() => {});
 }
-export async function deleteAccount(password: string) {
+
+// ---------- Google and Apple (feat_social_login) ----------
+export const socialApi = {
+  config: (): Promise<SocialConfig> => call('GET', '/social'),
+  nonce: async (): Promise<string> => (await call('POST', '/social/nonce', {})).nonce,
+};
+const readProgress = async () => {
+  await migrateLettersProgress(AsyncStorage); // progress saved under the old key counts too
+  return Object.fromEntries(await AsyncStorage.multiGet(SYNC_KEYS));
+};
+// Signs in, or makes the account the first time. Progress already on this phone waits for addPhoneProgress().
+export async function socialSignIn({ appleCode, ...credential }: SocialCredential) {
+  await load();
+  const previous = session;
+  const guest = hasProgress(await readProgress());
+  const r = await call('POST', '/social/signin', credential);
+  const paused = mustAsk(previous, r.account, guest);
+  await setSession({ username: r.username, token: r.token, expiresAt: r.expiresAt, syncedAt: 0, account: r.account, via: credential.provider, ...(paused ? { paused } : {}) });
+  if (!paused) await saveNow().catch(() => {});
+}
+export async function addPhoneProgress() {
   if (!session) return;
-  await call('DELETE', '', { password }, session.token);
+  const { paused, ...rest } = session;
+  await setSession(rest);
+  await saveNow();
+}
+export async function linkSocial({ appleCode, ...credential }: SocialCredential, password: string) {
+  if (!signedIn(session)) throw new AccountError(S.expired);
+  await call('POST', '/social/link', { ...credential, password }, session.token);
+}
+export async function unlinkSocial(provider: Provider) {
+  if (!signedIn(session)) throw new AccountError(S.expired);
+  await call('POST', '/social/unlink', { provider }, session.token);
+}
+
+// With a password, or (an account made with Google or Apple) a fresh sign-in. appleCode lets the server end Apple's permission.
+export async function deleteAccount(proof: { password: string; appleCode?: string } | SocialCredential) {
+  if (!session) return;
+  await call('DELETE', '', proof, session.token);
   await setSession(null);
 }
-export async function accountInfo(): Promise<{ username: string; syncedAt: number; summary: Summary } | null> {
+export async function accountInfo(): Promise<{ username: string; syncedAt: number; summary: Summary; methods: ('password' | Provider)[] } | null> {
   if (!signedIn(session)) return null;
   return call('GET', '/me', undefined, session.token);
 }
@@ -98,17 +136,17 @@ export async function accountInfo(): Promise<{ username: string; syncedAt: numbe
 // Save now: send this phone's progress, get back the merged copy, and save it here.
 let running: Promise<void> | null = null;
 export function saveNow(): Promise<void> {
+  // Checked before `running` is set: an early exit inside it would clear it too soon and leave it stuck.
+  if (session?.paused) return Promise.resolve(); // nothing leaves or changes until the person adds this phone's progress
+  if (!signedIn(session)) return Promise.reject(new AccountError(S.expired));
   running ??= (async () => {
     try {
-      if (!signedIn(session)) throw new AccountError(S.expired);
-      const token = session.token;
-      const read = async () => Object.fromEntries(await AsyncStorage.multiGet(SYNC_KEYS));
-      await migrateLettersProgress(AsyncStorage); // progress saved under the old key is sent too
-      const before = await read();
+      const token = session!.token;
+      const before = await readProgress();
       const sent = collect(before);
       const base = parseBase(await AsyncStorage.getItem(BASE_KEY).catch(() => null));
       const r = await call('POST', '/sync', { progress: sent, base }, token);
-      const { save, base: next } = afterSync(r.progress, await read(), sent);
+      const { save, base: next } = afterSync(r.progress, await readProgress(), sent);
       const pairs = Object.entries(save);
       if (pairs.length) await AsyncStorage.multiSet(pairs);
       await AsyncStorage.setItem(BASE_KEY, JSON.stringify(next));
