@@ -1,9 +1,10 @@
 import React from 'react';
-import { Linking, Pressable, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 import { Stack } from 'expo-router';
 import { column, MIN_TOUCH, P, raised, Screen, SectionTitle, type, useTheme } from '@/ui';
 import { useContent } from '@/content';
 import { audioShown, BANIDB_CREDIT, BANIDB_LOGO_WAITING, fontsShown, KHANDA_CREDIT, photosShown, type SourceRow } from '@/credits/records';
+import { openLink } from '@/links/open';
 
 // Credits (jobs 121 and 122, feat_credits_page): the text source, the fonts, every picture and the audio sources with
 // their licences. Each list comes from src/credits/records.ts; a list with no rows is hidden, never shown as a dummy.
@@ -18,7 +19,7 @@ function LinkRow({ row, label }: { row: SourceRow; label: string }) {
       <Pressable
         accessibilityRole="link"
         accessibilityLabel={`${label} for ${row.title}`}
-        onPress={() => Linking.openURL(row.link).catch(() => {})}
+        onPress={() => openLink(row.link)}
         style={{ minHeight: MIN_TOUCH, justifyContent: 'center' }}
       >
         <Text style={[type.label, { color: t.ink, textDecorationLine: 'underline' }]}>{label}</Text>
