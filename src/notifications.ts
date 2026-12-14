@@ -92,13 +92,14 @@ const isGranted = (p: Notifications.NotificationPermissionsStatus) =>
 
 // ask=false only checks (used at app start, never shows a prompt).
 // 'blocked' means the system will not ask again; the person has to use system settings.
-export async function ensurePermission(ask = true): Promise<Permission> {
+export async function ensurePermission(ask = true, explain = true): Promise<Permission> {
   try {
     await ensureChannel();
     let p = await Notifications.getPermissionsAsync();
     if (isGranted(p)) return 'granted';
     if (!ask || !p.canAskAgain) return p.canAskAgain ? 'denied' : 'blocked';
-    if (!(await explainFirst('notifications'))) return 'denied'; // the short explainer first (feat_onboarding); nothing while it is off
+    // The short explainer first (feat_onboarding), unless the screen has just said why itself.
+    if (explain && !(await explainFirst('notifications'))) return 'denied';
     p = await Notifications.requestPermissionsAsync({ ios: { allowAlert: true, allowSound: true, allowBadge: false } });
     if (isGranted(p)) return 'granted';
     return p.canAskAgain ? 'denied' : 'blocked';
@@ -175,12 +176,55 @@ export function setFeatureDaily(id: string, r: DailyReminder, title: string, bod
   });
 }
 
+// ---- Web: daily reminders while the page is open ----
+// A browser has no scheduler and there is no push server, so the open tab looks at the clock and shows what came due.
+
+export const WEB_TICK_MS = 30 * 1000;
+const WEB_LATE_MS = 10 * 60 * 1000; // a tab that slept longer than this stays quiet rather than remind late
+const DAILY = ['hukam', 'amrit', 'nitnem'] as const;
+
+function dailyContent(key: keyof Reminders, r: Reminders): { id: string; title: string; body: string; url: Route } {
+  if (key === 'hukam') return { id: HUKAM_ID, title: 'Daily Hukamnama', body: "Today's Hukamnama is ready to read.", url: '/hukamnama' };
+  if (key === 'amrit') return { id: AMRIT_ID, title: 'Amrit Vela', body: r.amrit.message || DEFAULT_AMRIT_MESSAGE, url: '/nitnem' };
+  return { id: NITNEM_ID, title: 'Nitnem', body: 'Time for your daily Nitnem.', url: '/nitnem' };
+}
+
+// The reminders whose time falls after `from` and up to `to`.
+export function dueDaily(r: Reminders, from: Date, to: Date) {
+  const since = Math.max(from.getTime(), to.getTime() - WEB_LATE_MS);
+  return DAILY.filter((key) => r[key].enabled && [0, -1].some((back) => {
+    const at = new Date(to.getFullYear(), to.getMonth(), to.getDate() + back, r[key].hour, r[key].minute).getTime();
+    return at > since && at <= to.getTime();
+  })).map((key) => dailyContent(key, r));
+}
+
+export async function showWeb(title: string, body: string, tag: string) {
+  if (globalThis.Notification?.permission !== 'granted') return;
+  try {
+    const reg = await navigator.serviceWorker?.getRegistration?.();
+    if (reg) await reg.showNotification(title, { body, tag });
+    else new Notification(title, { body, tag });
+  } catch {}
+}
+
+let webClock: ReturnType<typeof setInterval> | null = null;
+function startDailyWebClock() {
+  if (webClock) return;
+  let last = new Date();
+  webClock = setInterval(async () => {
+    const from = last;
+    last = new Date();
+    for (const n of dueDaily(await loadReminders(), from, last)) await showWeb(n.title, n.body, n.id);
+  }, WEB_TICK_MS);
+}
+
 // Cancels and re-creates both daily reminders from `r`.
 // If permission is missing, both are switched off and saved that way.
 export function applyReminders(r: Reminders, ask = false): Promise<{ reminders: Reminders; permission: Permission }> {
   return serial(async () => {
     const clean = cleanReminders(r);
-    await cancelDaily();
+    const web = Platform.OS === 'web'; // nothing to schedule there: the page's clock reads what is saved
+    if (!web) await cancelDaily();
     if (!clean.hukam.enabled && !clean.amrit.enabled && !clean.nitnem.enabled) {
       await saveReminders(clean);
       return { reminders: clean, permission: 'granted' as Permission };
@@ -191,9 +235,11 @@ export function applyReminders(r: Reminders, ask = false): Promise<{ reminders: 
       await saveReminders(off);
       return { reminders: off, permission };
     }
-    if (clean.hukam.enabled) await scheduleDaily(HUKAM_ID, clean.hukam, 'Daily Hukamnama', "Today's Hukamnama is ready to read.", '/hukamnama');
-    if (clean.amrit.enabled) await scheduleDaily(AMRIT_ID, clean.amrit, 'Amrit Vela', clean.amrit.message || DEFAULT_AMRIT_MESSAGE, '/nitnem');
-    if (clean.nitnem.enabled) await scheduleDaily(NITNEM_ID, clean.nitnem, 'Nitnem', 'Time for your daily Nitnem.', '/nitnem');
+    for (const key of web ? [] : DAILY) {
+      if (!clean[key].enabled) continue;
+      const c = dailyContent(key, clean);
+      await scheduleDaily(c.id, clean[key], c.title, c.body, c.url);
+    }
     await saveReminders(clean);
     return { reminders: clean, permission };
   });
@@ -201,6 +247,7 @@ export function applyReminders(r: Reminders, ask = false): Promise<{ reminders: 
 
 // Call once at app start: reschedules from saved prefs, never prompts.
 export async function syncRemindersOnStart() {
+  if (Platform.OS === 'web') startDailyWebClock();
   try {
     await applyReminders(await loadReminders(), false);
   } catch {}
@@ -209,6 +256,10 @@ export async function syncRemindersOnStart() {
 export async function sendTestNotification(): Promise<Permission> {
   const permission = await ensurePermission(true);
   if (permission !== 'granted') return permission;
+  if (Platform.OS === 'web') {
+    setTimeout(() => showWeb('Sangat Saathi', 'This is a test. Your reminders will look like this.', TEST_ID), 5000);
+    return 'granted';
+  }
   await serial(async () => {
     await cancel(TEST_ID);
     await Notifications.scheduleNotificationAsync({
