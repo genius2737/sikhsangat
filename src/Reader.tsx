@@ -34,11 +34,11 @@ import { pressedState } from '@/a11y';
 import { ScrollRow } from '@/ScrollRow';
 import { useListen } from '@/listen/PlayerProvider';
 import { SectionsPane } from './reader/SectionsPane';
+import { FindPanel } from './reader/FindPanel';
 import { SECTION_TEXT } from './reader/sectionStrings';
 import { buildSections, sectionAt } from './reader/sections';
 import { loadPlace, savePlace } from './reader/placeStore';
 import { useSaveItem } from '@/favourites/FavSheet';
-import { FindPanel } from './reader/FindPanel';
 
 // A spot to scroll back to: a verse and how far into it, or a raw offset saved by older builds in the main store.
 type Target = { verse: number; ratio: number } | { y: number };
