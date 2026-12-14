@@ -6,7 +6,7 @@
 import React from 'react';
 import { ScrollView, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { type, useTheme } from '@/ui';
+import { type, useTheme, radius } from '@/ui';
 import { LINK_TEXT } from './logic';
 
 // fallback: a news headline's own story card (src/news/StoryCard.tsx), shown in place of the general card.
@@ -16,7 +16,7 @@ export default function Viewer({ url, source, fallback }: { url: string; source:
   // Scrolls, so everything stays reachable on a short screen (a phone on its side) with a long address (tester).
   return (
     <ScrollView style={{ flex: 1 }} contentContainerStyle={{ padding: 16 }}>
-      <View testID="link-viewer-card" style={{ borderRadius: 20, borderWidth: 1, borderColor: t.line, backgroundColor: t.card, padding: 16, gap: 12 }}>
+      <View testID="link-viewer-card" style={{ borderRadius: radius.card, borderWidth: 1, borderColor: t.line, backgroundColor: t.card, padding: 16, gap: 12 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
           <Ionicons name="shield-checkmark-outline" size={22} color={t.ink} />
           <Text accessibilityRole="header" style={[type.label, { color: t.ink, flex: 1, fontSize: 16 }]}>{LINK_TEXT.blockedTitle}</Text>

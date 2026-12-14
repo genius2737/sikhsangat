@@ -222,6 +222,11 @@ export function cleanPage(raw: unknown): KirtanPage | null {
 }
 
 // The address of one page: GET /api/kirtan-library?raga=&ragi=&source=&q=&karaoke=1&offset=&limit=
+// Which question a page of rows answers. Rows are shown only while it matches the filters on screen, so one ragi's (or
+// source's, or raga's) recordings are never left under another's name while loading or after a failed load.
+export const filterKey = (f: { raga?: string; ragi?: string; source?: string; q?: string; karaoke?: boolean }) =>
+  JSON.stringify([f.raga || '', f.ragi || '', f.source || '', (f.q || '').trim(), !!f.karaoke]);
+
 export function pageUrl(base: string, f: { raga?: string; ragi?: string; source?: string; q?: string; karaoke?: boolean; offset?: number }, version = 0) {
   const p = new URLSearchParams();
   if (f.raga) p.set('raga', f.raga);

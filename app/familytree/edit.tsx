@@ -1,8 +1,10 @@
 import React, { useMemo, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
-import { Card, Screen, SectionTitle } from '@/ui';
-import { Avatar, BigButton, Choice, FamilyGate, Field, GurmukhiName, Notice, NotFound, T } from '@/familytree/components';
+import { useContent } from '@/content';
+import { searchAny } from '@/keyboard/logic';
+import { Screen, SectionTitle } from '@/ui';
+import { Avatar, BigButton, Block, Choice, FamilyGate, Field, GurmukhiName, Notice, NotFound, T } from '@/familytree/components';
 import { useFamily, useLook } from '@/familytree/hooks';
 import {
   addRelative, cleanDate, dateProblem, displayName, Gender, lifeYears, link, linkCandidates, nameMissing, newId, REL_GENDER, searchPeople, updatePerson, type Person, type Rel,
@@ -36,8 +38,9 @@ function Edit() {
   const [err, setErr] = useState<{ name?: string; born?: string; died?: string; top?: string }>({});
   const [picking, setPicking] = useState(false);
   const [q, setQ] = useState('');
+  const three = useContent().on('keypads');
   const candidates = useMemo(() => (tree && of && rel && picking ? linkCandidates(tree, of.id, rel) : []), [tree, of, rel, picking]);
-  if (!ready) return <Screen><Stack.Screen options={{ title: '' }} /></Screen>;
+  if (!ready) return <Screen wide><Stack.Screen options={{ title: '' }} /></Screen>;
   if (!tree || (!editing && !(of && rel))) return <NotFound />;
 
   const set = (k: keyof typeof f) => (v: string) => { setF((x) => ({ ...x, [k]: v })); setErr({}); };
@@ -80,10 +83,10 @@ function Edit() {
     }
   };
   const cancel = () => { if (f.photo && f.photo !== editing?.photo) deletePhoto(f.photo); router.back(); };
-  const shown = q.trim() ? searchPeople(tree, q, 200).filter((x) => candidates.includes(x)) : candidates.slice(0, 60);
+  const shown = q.trim() ? searchAny(three, q, (s) => searchPeople(tree, s, 200)).filter((x) => candidates.includes(x)) : candidates.slice(0, 60);
 
   return (
-    <Screen>
+    <Screen wide>
       <Stack.Screen options={{ title }} />
       <T bold size={20} style={{ marginBottom: 12 }}>{title}</T>
       <Notice text={err.top ?? ''} bad />
@@ -121,7 +124,7 @@ function Edit() {
         <>
           <SectionTitle title={S.orExisting} />
           {!picking ? <BigButton wide label={S.chooseExisting} icon="people-outline" onPress={() => setPicking(true)} /> : (
-            <Card>
+            <Block>
               <Field label={S.search} value={q} onChange={setQ} placeholder={S.searchHint} />
               {shown.length === 0 ? <T muted>{S.noCandidates}</T> : shown.map((x) => {
                 const p = tree.people[x];
@@ -136,7 +139,7 @@ function Edit() {
                   </Pressable>
                 );
               })}
-            </Card>
+            </Block>
           )}
         </>
       ) : null}

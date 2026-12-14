@@ -1,39 +1,58 @@
-import React from 'react';
-import { View } from 'react-native';
+import React, { useState } from 'react';
+import { Text, View } from 'react-native';
 import { Stack } from 'expo-router';
-import { Card, ListGroup, P, Screen, SectionTitle } from '@/ui';
+import { P, Screen, SectionTitle, ListGroup, type, typo, useTheme, column } from '@/ui';
+import { StateNote } from '@/page/parts';
+import { EmptySearch } from '@/art/objects';
 import { useContent } from '@/content';
 import NowPlaying from '@/listen/NowPlaying';
 import { useListen } from '@/listen/PlayerProvider';
 import { TRACKS, TrackRow } from '@/sehajpaath/components';
 import { LICENCE, TEXT, TITLE } from '@/sehajpaath/logic';
+import { SearchBox } from '@/library/components';
+import { LIST_SEARCH_FLAG, angTrackMatches } from '@/search/listFilter';
+import { ScopedBox, useScopeQuery, useScopesOn } from '@/search/Scoped';
+import { filterRows } from '@/search/logic';
 
 // Sehaj Paath - Giani Mehnga Singh (feat_sehaj), from the Guru Granth Sahib section: one entry per recording,
 // under its exact name, with the Angs it reads. Shown in blocks of Angs so the long list is easy to move through.
 const BLOCK = 100;
+const COLUMN = column;
 
 export default function SehajPaath() {
+  const t = useTheme();
   const { on } = useContent();
   const { item } = useListen();
-  if (!on('sehaj')) return <Screen><Stack.Screen options={{ title: 'Sehaj Paath' }} /><Card><P>{TEXT.off}</P></Card></Screen>;
-  const blocks = [...new Set(TRACKS.map((x) => Math.floor((x.angFrom - 1) / BLOCK)))];
+  const [typed, setQ] = useState('');
+  const scopes = useScopesOn();
+  const find = useScopeQuery('sehaj');
+  if (!on('sehaj')) return <Screen style={COLUMN}><Stack.Screen options={{ title: 'Sehaj Paath' }} /><P>{TEXT.off}</P></Screen>;
+  // Search (feat_list_search): by Ang number or by the recording's name.
+  const search = scopes || on(LIST_SEARCH_FLAG);
+  const q = scopes ? find.q : typed;
+  // A number is an Ang; words match the recording's name (across scripts with feat_search_scopes).
+  const shown = !search || !q.trim() ? TRACKS : scopes && !/^[\d੦-੯\s]+$/.test(q) ? filterRows(TRACKS, q, (x) => x.original_name) : TRACKS.filter((x) => angTrackMatches(q, x));
+  const blocks = [...new Set(shown.map((x) => Math.floor((x.angFrom - 1) / BLOCK)))];
   return (
-    <Screen>
+    <Screen style={COLUMN}>
       <Stack.Screen options={{ title: 'Sehaj Paath' }} />
       {item?.kind === 'sehaj' ? <NowPlaying /> : null}
-      <Card>
-        <P>{TITLE}</P>
-        <P muted>{TEXT.intro}</P>
-        <P muted>{LICENCE}</P>
-      </Card>
+      <Text accessibilityRole="header" style={[typo('title', TITLE), { color: t.ink }]}>{TITLE}</Text>
+      <Text style={[typo('body', TEXT.intro), { color: t.sub, marginTop: 4, marginBottom: 12 }]}>{TEXT.intro}</Text>
+      {scopes ? <ScopedBox scope="granths" query={find.query} setQuery={find.setQuery} placeholder="Search by Ang number or name" count={q ? shown.length : null} />
+        : search ? <SearchBox value={typed} onChange={setQ} placeholder="Search by Ang number or name" /> : null}
+      {!shown.length && !scopes ? (
+        <StateNote art={EmptySearch} body="Nothing matches." />
+      ) : null}
       {blocks.map((b) => (
         <View key={b} style={{ marginTop: 8 }}>
           <SectionTitle title={`From Ang ${b * BLOCK + 1}`} />
           <ListGroup>
-            {TRACKS.filter((x) => Math.floor((x.angFrom - 1) / BLOCK) === b).map((x) => <TrackRow key={x.no} track={x} />)}
+            {shown.filter((x) => Math.floor((x.angFrom - 1) / BLOCK) === b).map((x) => <TrackRow key={x.no} track={x} />)}
           </ListGroup>
         </View>
       ))}
+      <Text style={[type.small, { color: t.sub, marginTop: 28 }]}>{LICENCE}</Text>
     </Screen>
   );
 }

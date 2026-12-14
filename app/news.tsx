@@ -3,14 +3,23 @@
 // cannot be shown. The owner's own items open our card with their text. Photo Gallery: app/news-gallery.tsx.
 // The person's choices (topics, sources, alerts on or off) are kept on this phone only.
 import React, { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, Pressable, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 import { Stack, router } from 'expo-router';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { Button, Card, IconChip, ListGroup, MIN_TOUCH, P, Pill, Row, Screen, SectionTitle, SwitchRow, fonts, type, useTheme } from '@/ui';
+import { GURMUKHI_LINE, ListGroup, ListItem, MIN_TOUCH, P, Screen, SectionTitle, SwitchRow, fonts, type, typo, useTheme } from '@/ui';
+import { Icon } from '@/art/Icon';
+import { EmptyOffline, EmptySearch } from '@/art';
+import { Credit, Tabs } from '@/listen/page';
+import { StateNote } from '@/page/parts';
 import { API_URL, useContent } from '@/content';
 import { DEFAULT_PREFS, PREFS_KEY, TEXT as T, cleanPrefs, hasGurmukhi, parseNews, timeAgo, toggle, visibleItems, type Item, type News, type Prefs } from '@/news/logic';
 import { canGetAlerts, turnOffAlerts, turnOnAlerts } from '@/news/push';
 import { openLink } from '@/links/open';
+import { SearchBox } from '@/library/components';
+import { LIST_SEARCH_FLAG, listMatches } from '@/search/listFilter';
+import { ScopedBox, useScopeQuery, useScopesOn } from '@/search/Scoped';
+import { TEXT_OF } from '@/search/scopes';
+import { filterRows } from '@/search/logic';
 
 async function load(): Promise<News | null> {
   const ctl = new AbortController(); const timer = setTimeout(() => ctl.abort(), 15000);
@@ -31,6 +40,9 @@ export default function NewsScreen() {
   const [alertNote, setAlertNote] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [linkError, setLinkError] = useState(false);
+  const [typed, setQ] = useState('');
+  const scopes = useScopesOn();
+  const find = useScopeQuery('news');
   const enabled = on('news') && !!API_URL;
 
   const refresh = useCallback(async () => {
@@ -48,8 +60,8 @@ export default function NewsScreen() {
   const save = (p: Prefs) => { setPrefs(p); AsyncStorage.setItem(PREFS_KEY, JSON.stringify(p)).catch(() => {}); };
   const title = <Stack.Screen options={{ title: T.title }} />;
 
-  if (!on('news')) return <Screen>{title}<Card><P>{T.off}</P></Card></Screen>;
-  if (!API_URL) return <Screen>{title}<Card><P>{T.noServer}</P></Card></Screen>;
+  if (!on('news')) return <Screen>{title}<StateNote art={EmptySearch} body={T.off} /></Screen>;
+  if (!API_URL) return <Screen>{title}<StateNote art={EmptyOffline} body={T.noServer} /></Screen>;
 
   const open = (i: Item) => {
     setLinkError(false);
@@ -71,7 +83,10 @@ export default function NewsScreen() {
     } finally { setBusy(false); }
   };
 
-  const items = news ? visibleItems(news.items, prefs, topic) : [];
+  const search = scopes || on(LIST_SEARCH_FLAG);
+  const q = scopes ? find.q : typed;
+  const visible = news ? visibleItems(news.items, prefs, topic) : [];
+  const items = !search || !q.trim() ? visible : scopes ? filterRows(visible, q, TEXT_OF.news) : visible.filter((i) => listMatches(q, i.title, i.snippet, i.sourceName));
   const topics = news ? news.topics.filter((x) => !prefs.hiddenTopics.includes(x.id)) : [];
   const alertsPossible = !!news && on('news_alerts') && canGetAlerts(news.alerts);
 
@@ -80,81 +95,75 @@ export default function NewsScreen() {
       {title}
       <P muted>{T.intro}</P>
 
-      <Card onPress={() => router.push('/news-gallery')} accessibilityLabel={`${T.gallery}. ${T.galleryDetail(news?.gallery ?? 0)}`} style={{ marginTop: 12 }}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: MIN_TOUCH }}>
-          <IconChip icon="images-outline" />
-          <View style={{ flex: 1 }}>
-            <Text style={[type.label, { color: t.ink, fontSize: 16 }]}>{T.gallery}</Text>
-            <Text style={[type.small, { color: t.sub }]}>{T.galleryDetail(news?.gallery ?? 0)}</Text>
-          </View>
-        </View>
-      </Card>
+      <View style={{ marginTop: 12 }}>
+        <ListGroup><ListItem icon="images-outline" label={T.gallery} detail={T.galleryDetail(news?.gallery ?? 0)} onPress={() => router.push('/news-gallery')} /></ListGroup>
+      </View>
 
       {news ? (
-        <Row gap={8} style={{ marginTop: 12 }}>
-          <Pill label={T.all} active={!topic} onPress={() => setTopic(null)} />
-          {topics.map((x) => <Pill key={x.id} label={x.label} active={topic === x.id} onPress={() => setTopic(topic === x.id ? null : x.id)} />)}
-        </Row>
+        <Tabs role="button" items={[{ key: '', label: T.all }, ...topics.map((x) => ({ key: x.id, label: x.label }))]} value={topic ?? ''} onChange={(k) => setTopic(!k || topic === k ? null : k)} />
       ) : null}
 
-      <Pressable onPress={() => setShowChoices(!showChoices)} accessibilityRole="button" accessibilityState={{ expanded: showChoices }}
-        style={({ pressed }) => ({ minHeight: MIN_TOUCH, justifyContent: 'center', marginTop: 8, opacity: pressed ? 0.85 : 1 })}>
-        <Text style={[type.bodyStrong, { color: t.icon }]}>{`${T.choose} ${showChoices ? '▴' : '▾'}`}</Text>
+      <Pressable onPress={() => setShowChoices(!showChoices)} accessibilityRole="button" accessibilityState={{ expanded: showChoices }} aria-expanded={showChoices}
+        style={({ pressed }) => ({ minHeight: MIN_TOUCH, flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 8, opacity: pressed ? 0.85 : 1 })}>
+        <Text style={[type.bodyStrong, { color: t.ink }]}>{T.choose}</Text>
+        <Icon name={showChoices ? 'chevron-up' : 'chevron-down'} size={18} color={t.icon} />
       </Pressable>
 
       {showChoices && news ? (
-        <Card>
-          <Text style={[type.label, { color: t.sub }]}>{T.topics}</Text>
+        <View style={{ borderBottomWidth: 1, borderBottomColor: t.line, paddingBottom: 12 }}>
+          <Text accessibilityRole="header" style={[type.bodyStrong, { color: t.ink }]}>{T.topics}</Text>
           {news.topics.map((x) => (
             <SwitchRow key={x.id} label={x.label} value={!prefs.hiddenTopics.includes(x.id)}
               onChange={() => { save({ ...prefs, hiddenTopics: toggle(prefs.hiddenTopics, x.id) }); if (topic === x.id) setTopic(null); }} />
           ))}
-          <Text style={[type.label, { color: t.sub, marginTop: 12 }]}>{T.sources}</Text>
+          <Text accessibilityRole="header" style={[type.bodyStrong, { color: t.ink, marginTop: 12 }]}>{T.sources}</Text>
           {news.sources.map((x) => (
             <SwitchRow key={x.id} label={x.name} detail={x.lang} value={!prefs.hiddenSources.includes(x.id)}
               onChange={() => save({ ...prefs, hiddenSources: toggle(prefs.hiddenSources, x.id) })} />
           ))}
           {on('news_alerts') ? (
             <>
-              <Text style={[type.label, { color: t.sub, marginTop: 12 }]}>{T.alertsTitle}</Text>
+              <Text accessibilityRole="header" style={[type.bodyStrong, { color: t.ink, marginTop: 12 }]}>{T.alertsTitle}</Text>
               {alertsPossible || prefs.alerts ? (
                 <SwitchRow label={T.alertsLabel} detail={T.alertsDetail(news.alerts.perDay)} value={prefs.alerts} disabled={busy} onChange={setAlerts} />
               ) : <P muted>{T.alertsUnavailable}</P>}
-              {alertNote ? <Text accessibilityLiveRegion="polite" style={[type.small, { color: t.ink, fontWeight: '700' }]}>{alertNote}</Text> : null}
+              {alertNote ? <Text accessibilityLiveRegion="polite" style={[type.small, { color: t.ink, fontFamily: fonts.bold }]}>{alertNote}</Text> : null}
               <Text style={[type.small, { color: t.sub, marginTop: 6 }]}>{T.alertsPrivacy}</Text>
             </>
           ) : null}
-        </Card>
+        </View>
       ) : null}
 
       {state === 'loading' && !news ? (
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 16 }}><ActivityIndicator color={t.icon} /><P muted>{T.loading}</P></View>
+        <StateNote kind="loading" body={T.loading} />
       ) : null}
       {state === 'failed' ? (
-        <Card style={{ marginTop: 12 }}><P>{T.failed}</P><Button title={T.retry} tone="ghost" onPress={refresh} style={{ marginTop: 10 }} /></Card>
+        <StateNote art={EmptyOffline} body={T.failed} action={T.retry} onAction={refresh} />
       ) : null}
-      {linkError ? <Text accessibilityLiveRegion="polite" style={[type.small, { color: t.ink, fontWeight: '700' }]}>{T.linkFailed}</Text> : null}
+      {linkError ? <Text accessibilityLiveRegion="polite" style={[type.small, { color: t.ink, fontFamily: fonts.bold }]}>{T.linkFailed}</Text> : null}
 
       {news ? (
         <>
-          <SectionTitle title={news.fetchedAt ? T.updated(timeAgo(news.fetchedAt, Date.now())) : T.title} action={state === 'loading' ? undefined : T.refresh} onAction={refresh} />
-          {items.length === 0 ? <Card><P>{T.empty}</P></Card> : (
+          <SectionTitle title={news.fetchedAt ? T.updated(timeAgo(news.fetchedAt, Date.now())) : T.latest} action={state === 'loading' ? undefined : T.refresh} onAction={refresh} />
+          {scopes ? <ScopedBox scope="other" query={find.query} setQuery={find.setQuery} placeholder="Search headlines" count={q ? items.length : null} />
+            : search ? <SearchBox value={typed} onChange={setQ} placeholder="Search headlines" /> : null}
+          {items.length === 0 ? scopes && q ? null : <StateNote art={EmptySearch} body={search && q.trim() && visible.length ? 'Nothing matches.' : T.empty} /> : (
             <ListGroup>
               {items.map((i) => {
                 const g = hasGurmukhi(i.title);
                 const when = timeAgo(i.published, Date.now());
                 return (
                   <Pressable key={i.id} onPress={() => open(i)} accessibilityRole="link" accessibilityLabel={`${i.title}. ${i.sourceName}. ${when}`} accessibilityHint={i.own ? T.opensOwn : T.opensSite(i.sourceName)}
-                    style={({ pressed }) => ({ minHeight: MIN_TOUCH, paddingHorizontal: 16, paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: t.line, opacity: pressed ? 0.85 : 1 })}>
-                    <Text style={[type.heading, g && { fontFamily: fonts.gurmukhi, lineHeight: 30 }, { color: t.ink, fontSize: 17 }]}>{i.title}</Text>
-                    {i.snippet ? <Text numberOfLines={2} style={[type.small, hasGurmukhi(i.snippet) && { fontFamily: fonts.gurmukhi }, { color: t.sub, marginTop: 4 }]}>{i.snippet}</Text> : null}
-                    <Text style={[type.small, { color: t.icon, marginTop: 6, fontWeight: '700' }]}>{[i.sourceName, when].filter(Boolean).join(' · ')}{' ›'}</Text>
+                    style={({ pressed }) => ({ minHeight: MIN_TOUCH, paddingHorizontal: 6, paddingVertical: 16, backgroundColor: pressed ? t.sand : 'transparent' })}>
+                    <Text style={[typo('heading', i.title), { color: t.ink, fontSize: 18, lineHeight: g ? GURMUKHI_LINE(18) : 26 }]}>{i.title}</Text>
+                    {i.snippet ? <Text numberOfLines={2} style={[typo('small', i.snippet), { color: t.sub, marginTop: 4 }]}>{i.snippet}</Text> : null}
+                    <Text style={[type.small, { color: t.icon, marginTop: 6, fontFamily: fonts.medium }]}>{[i.sourceName, when].filter(Boolean).join(' · ')}</Text>
                   </Pressable>
                 );
               })}
             </ListGroup>
           )}
-          <Text style={[type.small, { color: t.sub, marginTop: 12 }]}>{T.credit}</Text>
+          <Credit>{T.credit}</Credit>
         </>
       ) : null}
     </Screen>

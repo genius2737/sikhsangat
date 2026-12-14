@@ -1,13 +1,13 @@
-// Home card: the next Sikh occasion with a countdown ("in 12 days"). Opens the calendar.
+// Home row: the next Sikh occasion with a countdown ("in 12 days"). Opens the calendar.
 import React, { useCallback, useState } from 'react';
 import { Text, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
 import { router, useFocusEffect } from 'expo-router';
-import { Card, type, useTheme } from '@/ui';
+import { type, useTheme } from '@/ui';
 import { useContent } from '@/content';
 import { CategoryDot, VerifyNote } from '@/calendar/EventDetail';
 import { useEventReminderSync, useEvents } from '@/calendar/hooks';
 import { countdown, formatDate, nextUp } from '@/calendar/logic';
+import { HomeRow } from './HomeRow';
 
 export default function NextUp() {
   const t = useTheme();
@@ -23,23 +23,14 @@ export default function NextUp() {
   const { event: e, date, days } = next;
   const when = countdown(days);
   return (
-    <Card tone="mint" accessibilityLabel={`Next up: ${e.title}, ${e.category}, ${formatDate(date)}, ${when}${e.checked ? '' : ', date to be verified'}`} onPress={() => router.push('/calendar')}>
+    <HomeRow icon="calendar-outline" accessibilityLabel={`Next up: ${e.title}, ${e.category}, ${formatDate(date)}, ${when}${e.checked ? '' : ', date to be verified'}`} onPress={() => router.push('/calendar')}>
+      <Text style={[type.small, { color: t.sub }]}>Next up, {when}</Text>
+      <Text style={[type.heading, { color: t.ink }]}>{e.title}</Text>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-        <Ionicons name="calendar-outline" size={16} color={t.icon} />
-        <Text style={[type.overline, { color: t.ink }]}>NEXT UP</Text>
-      </View>
-      <Text style={[type.title, { color: t.ink, marginTop: 10 }]}>{e.title}</Text>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 4 }}>
         <CategoryDot event={e} />
-        <Text style={[type.small, { color: t.sub }]}>{e.category} · {formatDate(date)}</Text>
+        <Text style={[type.small, { color: t.sub, flex: 1 }]}>{e.category} · {formatDate(date)}</Text>
       </View>
-      {!e.checked ? <View style={{ marginTop: 6 }}><VerifyNote compact /></View> : null}
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 12 }}>
-        <Ionicons name="time-outline" size={16} color={t.icon} />
-        <Text style={[type.bodyStrong, { color: t.ink, flex: 1 }]}>{when}</Text>
-        <Text style={[type.label, { color: t.ink }]}>Calendar</Text>
-        <Ionicons name="chevron-forward" size={16} color={t.icon} />
-      </View>
-    </Card>
+      {!e.checked ? <View style={{ marginTop: 4 }}><VerifyNote compact /></View> : null}
+    </HomeRow>
   );
 }

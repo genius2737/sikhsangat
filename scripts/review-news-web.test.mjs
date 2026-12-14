@@ -18,6 +18,7 @@ import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { dirname, extname, join, resolve, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { openMenuOnUse } from '../backend/adminmenu.helper.mjs'; // the dashboard menu is in groups that open and close
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const WORK = resolve(process.env.SMOKE_DIR || join(tmpdir(), 'sangat-saathi-smoke'));
@@ -51,9 +52,9 @@ const serveWeb = () => listen(createServer((req, res) => {
   res.writeHead(200, { 'Content-Type': TYPES[extname(f)] || 'application/octet-stream' });
   res.end(readFileSync(f));
 }));
-const FIX = join(ROOT, 'scripts', 'samples', 'news');
+const recentFeed = createRequire(import.meta.url)('./samples/news/recent.js');
 const serveFeeds = () => listen(createServer((req, res) => {
-  try { const x = readFileSync(join(FIX, req.url.replace(/^\/|\.xml$/g, '') + '.xml')); res.writeHead(200, { 'Content-Type': 'application/rss+xml' }); res.end(x); } catch { res.writeHead(404); res.end(); }
+  try { const x = recentFeed(req.url.replace(/^\/|\.xml$/g, '')); res.writeHead(200, { 'Content-Type': 'application/rss+xml' }); res.end(x); } catch { res.writeHead(404); res.end(); }
 }));
 
 const PW = 'review-web-test-pw';
@@ -204,7 +205,7 @@ ${(await page.locator('body').innerText()).slice(0, 1500)}`); throw e; }
     // The dashboard's News page (owner or admin only): own items, Hide, and the gallery's required credit.
     const dctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
     await dctx.route('**/*', (r) => (r.request().url().startsWith(preview.base) ? r.continue() : r.abort('internetdisconnected')));
-    const d = await dctx.newPage();
+    const d = openMenuOnUse(await dctx.newPage());
     const derr = []; d.on('pageerror', (e) => derr.push(e.message));
     await check('dashboard: News page has Your own news, Hide on every headline and the Photo Gallery', async () => {
       await d.goto(preview.base + '/admin', { waitUntil: 'load' });

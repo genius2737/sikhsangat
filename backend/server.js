@@ -10,6 +10,7 @@
 //              /api/account/... (Save my progress online: sign up, sign in, sync, download, delete; see backend/accounts.js)
 //              GET /tv, /tv/* (the TV app's page; ?ack=1 sets the tv_ack cookie for its photosensitivity notice; see backend/tvgate.js)
 //              GET /api/tv_lists (the TV app's own lists), /api/tv/:code/... (Send to TV copies; see backend/tvsync.js)
+//              GET /api/onboarding (welcome tour texts, feat_onboarding; see backend/onboarding.js)
 //              GET|POST /api/feedback (Send feedback, feat_feedback; see backend/feedback.js)
 //              GET /api/kirtan-library?raga=&ragi=&q=&from=&source=&play=&karaoke=&offset=&limit= (Kirtan library by raga and ragi, feat_kirtan_library; see backend/kirtanlibrary.js)
 //              GET /api/links/:list (official SikhNet and SikhLive.com links, one list per folder: kirtan_links, katha_links,
@@ -19,7 +20,7 @@
 //              GET|POST /api/ask, POST /api/ask/feedback (Ask Sangat Saathi, feat_ask_ai and ASK_AI_KEY; see backend/ask.js)
 //              GET /api/hukamnama/today, /api/hukamnama/YYYY-MM-DD, /api/hukamnama/archive (Daily Hukamnama, feat_daily_hukamnama; see backend/dailyhukamnama.js)
 //              GET /api/news, POST|DELETE /api/news/push (News headlines, feat_news; alerts, feat_news_alerts; see backend/news.js)
-// Admin API:   POST /api/admin/login, POST /api/admin/logout-all, GET /api/admin/schema, GET /api/admin/stats,
+// Admin API:   POST /api/admin/login, POST /api/admin/logout-all, GET /api/admin/schema, GET /api/admin/stats, POST /api/admin/probe,
 //              GET /api/admin/library, PUT /api/admin/library (one switch or licence note),
 //              GET /api/admin/library/tracks (Play / Preview: every track, a page at a time), GET /api/admin/library/track/:id/lines,
 //              POST /api/admin/check-links (Check link: the HTTP result for up to 10 links; headers only, nothing kept),
@@ -35,6 +36,7 @@
 //              PUT /api/admin/:collection/order, POST|PUT|DELETE /api/admin/:collection[/:id]
 // Dashboard:   GET /admin
 const http = require('http');
+const adminProbe = require('./adminprobe');
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
@@ -53,16 +55,19 @@ const tvsync = require('./tvsync');
 const tvGate = require('./tvgate');
 const babyNames = require('./names');
 const feedback = require('./feedback');
+const onboarding = require('./onboarding');
 const listenfail = require('./listenfail');
 const paathaudio = require('./paathaudio');
 const listen = require('./listenseed');
 const review = require('./review');
 const kirtanLib = require('./kirtanlibrary');
+const rowHide = require('./rowhide');
 const adminsearch = require('./adminsearch');
 const ask = require('./ask');
 const dailyHukamnama = require('./dailyhukamnama');
 const news = require('./news');
 const officialLinks = require('./officiallinks');
+const pointsApiMod = require('./pointsapi');
 // The one media resolver (owner v5, part 1.2): every media address gets native-audio, native-video, official-embed or blocked.
 const media = require('./mediaresolve');
 const cannotPlay = require('./cannotplay');
@@ -71,7 +76,9 @@ const PORT = Number(process.env.PORT || 4000);
 const SEED_DIR = path.join(__dirname, '..', 'src', 'data', 'seed');
 const DATA_DIR = process.env.DATA_DIR || path.join(__dirname, 'data');
 const loudness = require('./loudness').store(DATA_DIR);
-const sehajAudio = require('./sehaj').audio(process.env.SEHAJ_AUDIO_DIR || path.join(DATA_DIR, 'sehaj-audio'));
+const sehaj = require('./sehaj');
+const sehajCorrectedDir = process.env.SEHAJ_CORRECTED_DIR || path.join(DATA_DIR, 'sehaj-corrected');
+const sehajAudio = sehaj.audio(process.env.SEHAJ_AUDIO_DIR || path.join(DATA_DIR, 'sehaj-audio'), sehajCorrectedDir);
 // FRAMECHECK_ALLOW_PRIVATE=1 is for the tests only (their stand-in sites run on this machine).
 const frameCheck = require('./framecheck').create({ dataDir: DATA_DIR, allowPrivate: process.env.FRAMECHECK_ALLOW_PRIVATE === '1' });
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || 'change-me';
@@ -127,8 +134,6 @@ function sameLines(v, gurmukhi, what) {
   return lines(v).length === n ? '' : `${what} needs ${n} line${n === 1 ? '' : 's'}, one for each Gurmukhi line`;
 }
 const checkGlossary = (v) => { const bad = lines(v).findIndex((l) => !/^[^=]+=[^=]+$/.test(l)); return bad < 0 ? '' : `Line ${bad + 1} must look like ਸ਼ਬਦ = meaning`; };
-// Keycap emoji (1️⃣) start with a digit, so only letters are refused.
-const checkEmoji = (v) => (v.length > 16 || /[A-Za-z਀-੿\s]/.test(v) ? 'Use one emoji picture, no letters' : '');
 // Learn Harmonium content rules. Tunes must be the owner's own or licensed: no notation of existing songs or shabads.
 const LESSON_CODES = ['H1', 'H2', 'H3', 'H4', 'H5', 'H6', 'H7', 'H8', 'H9', 'H10'];
 const NOTATION_HINT = "S R G M P D N natural, r g d n komal, M# tivra Ma; S' high, N, low; S:2 two beats, - hold one more beat, _ rest, S+G+P chord, | bar line. The full key is in the app (Learn Harmonium > Notation key).";
@@ -267,7 +272,6 @@ const SCHEMA = {
     { key: 'gurmukhi', label: 'Word in Gurmukhi', type: 'text', required: true, check: (v) => gurmukhiOnly(v, 'The word') },
     { key: 'roman', label: 'Roman spelling (e.g. paani)', type: 'text', required: true },
     { key: 'english', label: 'English meaning', type: 'text', required: true },
-    { key: 'emoji', label: 'Picture: one emoji (optional)', type: 'text', check: checkEmoji },
     { key: 'theme', label: 'Theme', type: 'select', options: LEARN_THEMES, required: true },
     { key: 'review', label: 'Checked by a Punjabi speaker?', type: 'select', options: REVIEW_OPTIONS, hint: REVIEW_HINT } ] },
   learn_sentences: { label: 'Learn: sentences', fields: [
@@ -384,6 +388,7 @@ const CONFIG_FIELDS = [
   { key: 'feat_nitnem', label: 'Feature: Nitnem', type: 'select', options: ['on', 'off'] },
   { key: 'feat_sggs', label: 'Feature: Guru Granth Sahib reader', type: 'select', options: ['on', 'off'] },
   { key: 'feat_sehaj', label: 'Feature: Sehaj Paath - Giani Mehnga Singh (in Guru Granth Sahib; plays the files in SEHAJ_AUDIO_DIR)', type: 'select', options: ['on', 'off'] },
+  { key: 'feat_sehaj_speed_fix', label: 'Feature: Sehaj Paath corrected speed (plays the copies in SEHAJ_CORRECTED_DIR; their word timing is scaled, not verified)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_listen', label: 'Feature: Radio & Kirtan', type: 'select', options: ['on', 'off'] },
   { key: 'feat_simran', label: 'Feature: Simran counter', type: 'select', options: ['on', 'off'] },
   { key: 'feat_sakhis', label: 'Feature: Sakhis', type: 'select', options: ['on', 'off'] },
@@ -395,12 +400,16 @@ const CONFIG_FIELDS = [
   { key: 'feat_library', label: 'Feature: Library (SikhLive.com audio)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_karaoke_library', label: 'Feature: Karaoke from the Library and any timed track (not verified label)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_karaoke_scripts', label: 'Feature: Karaoke in three languages (Hindi and Roman words, English and Hindi meaning under each line)', type: 'select', options: ['on', 'off'] },
+  { key: 'feat_meanings_punjabi', label: 'Feature: Punjabi meaning first, then Hindi and English, with a switch for each (needs Karaoke in three languages or Three scripts)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_games', label: 'Feature: Learn Gurmukhi / Punjabi (whole section)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_harmonium', label: 'Feature: Learn Harmonium', type: 'select', options: ['on', 'off'] },
   { key: 'feat_share_card', label: 'Feature: Share as a picture (long-press a verse, then Share picture; and a button on Learn Gurmukhi progress; makes a card with the app name)', type: 'select', options: ['on', 'off'] },
+  { key: 'feat_list_search', label: 'Feature: Search in long lists (Sehaj Paath by Ang, Amrit Keertan, Karaoke recordings, News headlines)', type: 'select', options: ['on', 'off'] },
+  { key: 'feat_search_scopes', label: 'Feature: Two search modes (everywhere, or only in this section) with a search box in every long list', type: 'select', options: ['on', 'off'] },
   { key: 'feat_familytree', label: 'Feature: Family tree (kept on the phone only)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_pothi', label: 'Feature: Kirtan Pothi (find a Shabad, read along with its kirtan)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_affirmations', label: 'Feature: Subliminal Affirmation (Chardi Kala affirmations)', type: 'select', options: ['on', 'off'] },
+  { key: 'feat_points', label: 'Feature: Points, streak and leaderboard (worked out on the server from paaths and malas done; opt-in nickname board; formula in Points settings)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_accounts', label: 'Feature: Save my progress online (optional accounts)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_voice', label: 'Feature: Voice Tutor (lessons read aloud in Hindi)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_amritvela', label: 'Feature: Amritvela Trust (their YouTube channel, in the official YouTube player)', type: 'select', options: ['on', 'off'] },
@@ -409,6 +418,9 @@ const CONFIG_FIELDS = [
   { key: 'feat_admin_volume', label: 'Feature: Dashboard player volume (a volume slider and Mute in the player bar, including the Kirtan library)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_vyakhya', label: 'Feature: Vyakhya (katha of each bani and Ang, linked from its source)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_feedback', label: 'Feature: Send feedback (granthi ji and reviewers suggest changes)', type: 'select', options: ['on', 'off'] },
+  { key: 'feat_social_login', label: 'Feature: Sign in with Google and Apple (another way into the same account; needs the keys in docs/LOGIN-SETUP.md and Save my progress online)', type: 'select', options: ['on', 'off'] },
+  { key: 'feat_onboarding', label: 'Feature: Welcome tour and Welcome screen (first-launch tour of language, text size, reminders and the app; Continue as guest, Sign in; short explainers before the phone asks for permissions)', type: 'select', options: ['on', 'off'] },
+  { key: 'onboarding_welcome', label: 'Welcome screen: show it only after the tour (once), or on every start while signed out (signedout)', type: 'select', options: ['once', 'signedout'], default: 'once' },
   { key: 'feat_kirtan_library', label: 'Feature: Kirtan library (recorded kirtan by raga and by ragi)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_search', label: 'Feature: Search (one search for the whole app, history kept on the phone)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_sources', label: 'Feature: Granths and Banis (every BaniDB source, each under its own name)', type: 'select', options: ['on', 'off'] },
@@ -429,11 +441,15 @@ const CONFIG_FIELDS = [
   { key: 'feat_practice_score', label: 'Feature: Practice score (word accuracy of a sing-along take, in Library karaoke)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_harmonium_tutor_landscape', label: 'Feature: Harmonium tutor in landscape (a Tutor button on the sideways playing screens: says which key to press next and what a wrong key was)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_keyboard', label: 'Feature: In-app keyboard (English, Hindi and Punjabi keys on every text box, with Phonetic typing)', type: 'select', options: ['on', 'off'] },
+  { key: 'feat_keypads', label: 'Feature: Three keypads (Punjabi, English and Hindi switcher on the Pothi and every in-app keyboard)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_barakhadi', label: 'Feature: Barakhadi chart in Learn Gurmukhi (each consonant with every vowel sign, and a practice round; text only, no audio)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_three_scripts', label: 'Feature: Three scripts in the reader and Nitnem (Gurmukhi, Roman, Devanagari, with BaniDB meanings)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_a11y_pass', label: 'Feature: Accessibility pass (screen-reader labels, Punjabi language tag on Gurmukhi text, visible keyboard focus)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_reduced_motion', label: 'Feature: Reduced motion (no page transitions, animated scrolling or pulsing when the device asks for it)', type: 'select', options: ['on', 'off'] },
+  // Preview only: the line is sent only by a server that was also given PREVIEW_BUILD_INFO (the PC's preview scripts).
+  { key: 'feat_preview_stamp', label: 'Feature: Preview build line ("Built ..., commit ..." at the foot of the app and this dashboard; preview server only)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_admin_search', label: 'Feature: Admin search (this dashboard: one search box for every list)', type: 'select', options: ['on', 'off'] },
+  { key: 'feat_admin_parity', label: 'Feature: Admin parity (this dashboard: Kirtan library search, grade and sort; search on long tables; Hide / Show for tracks and rows)', type: 'select', options: ['on', 'off'] },
   // Audio clean (backend/audiocleanpage.js): only the dashboard's A and B review page; the cleaning is a PC tool
   // (scripts/audio-clean), and this server never receives, serves or stores the audio.
   { key: 'feat_audio_clean', label: 'Feature: Audio clean (this dashboard: listen before and after, Approve or Reject cleaned copies)', type: 'select', options: ['on', 'off'] },
@@ -463,7 +479,7 @@ const MVP_ON = ['feat_hukamnama', 'feat_nitnem', 'feat_simran', 'feat_sakhis', '
   // On since 2026-11-29: the owner reports Amritvela Trust's permission (docs/AMRITVELA.md). Official players only.
   'feat_amritvela'];
 const CONFIG_DEFAULT = Object.fromEntries(CONFIG_FIELDS.map((f) => [f.key,
-  f.default != null ? f.default : f.key === 'appName' ? 'Sangat Saathi' : f.key === 'tagline' ? 'Your companion on the path' : f.key === 'accent' ? '#F2B134' : f.key === 'maintenance' ? '' : MVP_ON.includes(f.key) ? 'on' : 'off']));
+  f.default != null ? f.default : f.key === 'appName' ? 'Sangat Saathi' : f.key === 'tagline' ? 'Your companion on the path' : f.key === 'accent' ? '#E3C06E' : f.key === 'maintenance' ? '' : MVP_ON.includes(f.key) ? 'on' : 'off']));
 function loadConfig() {
   const f = path.join(DATA_DIR, 'config.json');
   try { return { ...CONFIG_DEFAULT, ...JSON.parse(fs.readFileSync(f, 'utf8')) }; } catch { return { ...CONFIG_DEFAULT }; }
@@ -473,7 +489,7 @@ function cleanConfig(input) {
   for (const f of CONFIG_FIELDS) {
     const v = input[f.key] == null ? CONFIG_DEFAULT[f.key] : String(input[f.key]).trim().slice(0, 300);
     if (f.type === 'select' && !f.options.includes(v)) throw fieldError(f.key, `${f.label} has an invalid value`);
-    if (f.key === 'accent' && !/^#[0-9a-fA-F]{6}$/.test(v)) throw fieldError(f.key, 'Accent must look like #F2B134');
+    if (f.key === 'accent' && !/^#[0-9a-fA-F]{6}$/.test(v)) throw fieldError(f.key, 'Accent must look like #E3C06E');
     if (f.check) { const msg = f.check(v); if (msg) throw fieldError(f.key, `${f.label}: ${msg}`); }
     out[f.key] = v;
   }
@@ -643,7 +659,7 @@ function libraryRoute(req, res, parts, url) {
     const offset = num('offset', 0), limit = num('limit', MAX_PAGE);
     if (!Number.isInteger(offset) || offset < 0) return send(res, 400, { error: 'offset must be 0 or more', field: 'offset' });
     if (!Number.isInteger(limit) || limit < 1) return send(res, 400, { error: `limit must be 1 to ${MAX_PAGE}`, field: 'limit' });
-    const opts = { heading: p('heading'), artist: p('artist'), album: url.searchParams.has('album') ? p('album') : null, q, offset, limit: Math.min(limit, MAX_PAGE) };
+    const opts = { heading: p('heading'), artist: p('artist'), album: url.searchParams.has('album') ? p('album') : null, q, offset, limit: Math.min(limit, MAX_PAGE), scoped: loadConfig().feat_search_scopes === 'on' };
     const page = index ? index.tracks(opts) : { total: 0, offset, limit: opts.limit, tracks: [] };
     return sendCached(req, res, { version, ...page, tracks: page.tracks.map(withKaraoke) });
   }
@@ -725,6 +741,15 @@ function clean(c, input) {
   if (SCHEMA[c].check) { const e = SCHEMA[c].check(out); if (e) throw fieldError(e.field, e.msg); }
   return out;
 }
+// Rows hidden one by one in the dashboard (backend/rowhide.js, DATA_DIR/hidden.json).
+const hiddenFile = path.join(DATA_DIR, 'hidden.json');
+function hiddenRows() { try { return rowHide.clean(JSON.parse(fs.readFileSync(hiddenFile, 'utf8'))); } catch { return {}; } }
+function saveHiddenRows(h) {
+  fs.writeFileSync(hiddenFile + '.tmp', JSON.stringify(h, null, 2));
+  fs.renameSync(hiddenFile + '.tmp', hiddenFile);
+  fs.writeFileSync(path.join(DATA_DIR, 'version.json'), JSON.stringify({ version: Date.now() }));
+}
+const shownRows = (c) => rowHide.visible(hiddenRows(), c, load(c));
 // What the app may read of a collection: Vyakhya rows without hidden ones, sources without their permission notes.
 const vyakhyaView = () => vyakhya.publicView(load('vyakhya'), load('sources'));
 function publicRows(c) {
@@ -736,6 +761,7 @@ function publicRows(c) {
   if (c === 'radio' || c === 'kirtan') return listen.publicView(load(c), c);
   if (officialLinks.LISTS[c]) return officialLinks.publicView(load(c));
   // Sections waiting for review (backend/review.js): left out unless their switch shows them on this server.
+  if (rowHide.HIDEABLE.includes(c)) return review.gateRows(c, shownRows(c), loadConfig());
   return review.gateRows(c, load(c), loadConfig());
 }
 const newId = () => crypto.randomBytes(5).toString('hex');
@@ -787,12 +813,27 @@ function importAll(input) {
   return { ok: true, counts: Object.fromEntries(Object.entries(staged).map(([c, r]) => [c, r.length])), config: !!config, libraryCredits: credits ? Object.keys(credits.tracks).length : null };
 }
 
+// The app's own faces (assets/fonts, SIL OFL), for the dashboard. Only these names are ever read.
+const ADMIN_FONTS = new Set(['TiroGurmukhi_400Regular', 'MuktaMahee_400Regular', 'MuktaMahee_500Medium', 'MuktaMahee_600SemiBold', 'Mukta_400Regular'].map((n) => `${n}.ttf`));
+const gzFonts = new Map(); // at most the five names above
+function sendFont(req, res, name) {
+  const file = path.join(__dirname, '..', 'assets', 'fonts', name);
+  if (!ADMIN_FONTS.has(name) || !fs.existsSync(file)) return send(res, 404, { error: 'Not found' });
+  const head = { 'Content-Type': 'font/ttf', 'Cache-Control': 'public, max-age=604800', 'X-Content-Type-Options': 'nosniff', Vary: 'Accept-Encoding' };
+  if (!/\bgzip\b/.test(req.headers['accept-encoding'] || '')) { res.writeHead(200, head); return res.end(fs.readFileSync(file)); }
+  if (!gzFonts.has(name)) gzFonts.set(name, zlib.gzipSync(fs.readFileSync(file)));
+  res.writeHead(200, { ...head, 'Content-Encoding': 'gzip' });
+  res.end(gzFonts.get(name));
+}
+
 // The dashboard's inline script runs under a per-request nonce; nothing else may execute.
 function sendAdmin(res) {
   const nonce = crypto.randomBytes(16).toString('base64');
   // Play / Preview (backend/adminplay.js) is inlined, so the dashboard and the server decide playability with one copy.
   // Preview and Feature check (backend/adminpreview.js) too: item previews, the harmonium sound, affirmation timing.
   const html = fs.readFileSync(path.join(__dirname, 'admin.html'), 'utf8')
+    // The app's icons and pictures (backend/adminart.js, made from src/art by scripts/make-admin-art.cjs).
+    .replace('/* adminart.js */', () => fs.readFileSync(path.join(__dirname, 'adminart.js'), 'utf8'))
     // The one media resolver (backend/mediaresolve.js; owner v5): window.MediaResolve, used by AdminPlay and the
     // Cannot play inside page.
     .replace('/* mediaresolve.js */', () => fs.readFileSync(path.join(__dirname, 'mediaresolve.js'), 'utf8'))
@@ -806,7 +847,7 @@ function sendAdmin(res) {
     .replace(/<script>/g, `<script nonce="${nonce}">`);
   res.writeHead(200, {
     'Content-Type': 'text/html; charset=utf-8',
-    'Content-Security-Policy': `default-src 'self'; script-src 'nonce-${nonce}'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' ${adminpreview.CONNECT_SRC.join(' ')}; ${media.CSP_MEDIA_SRC} http:; ${media.CSP_FRAME_SRC}; frame-ancestors 'none'; base-uri 'none'; form-action 'none'`,
+    'Content-Security-Policy': `default-src 'self'; script-src 'nonce-${nonce}'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self' ${adminpreview.CONNECT_SRC.join(' ')}; ${media.CSP_MEDIA_SRC} http:; ${media.CSP_FRAME_SRC}; frame-ancestors 'none'; base-uri 'none'; form-action 'none'`,
     'X-Frame-Options': 'DENY', 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer', 'Cache-Control': 'no-store',
   });
   res.end(html);
@@ -852,6 +893,10 @@ function karaokeGrades() {
 
 // Save my progress online (backend/accounts.js): optional accounts that carry learning progress to a new phone.
 const accountsApi = accounts.routes({ dataDir: DATA_DIR, send, body, config: loadConfig, clientIp });
+// Points, streak and leaderboard (backend/pointsapi.js, feat_points): worked out here from events, never from a number the app sends.
+const pointsApi = pointsApiMod.routes({ dataDir: DATA_DIR, send, body, config: loadConfig, who: accountsApi.who, clientIp });
+accountsApi.hooks.exportData = pointsApi.exportFor;
+accountsApi.hooks.onDelete = pointsApi.deleteFor;
 
 // TV app (backend/tvsync.js): Send to TV copies kept under a TV code for 30 days.
 // TV_WEB_DIR: a folder made by tv/scripts/copy-app.js (hashed JS and CSS, the backend address); else tv/app as it is.
@@ -860,6 +905,9 @@ const tvApi = tvsync.routes({ dataDir: DATA_DIR, send, body, clientIp, keepMs: p
 
 // Send feedback (backend/feedback.js): messages from the app, kept in DATA_DIR/feedback.json for the Feedback inbox.
 const feedbackApi = feedback.routes({ dataDir: DATA_DIR, send, body, clientIp, config: loadConfig });
+
+// Welcome tour texts (backend/onboarding.js): the dashboard's edits per language, laid over the app's built-in words.
+const onboardingApi = onboarding.routes({ dataDir: DATA_DIR, send, body, config: loadConfig });
 
 // In-app play failures (backend/listenfail.js, feat_radio): a count per Radio station and Kirtan library row whose
 // official stream or embed player failed to play in the app, shown beside the row in the dashboard. Counts only.
@@ -913,6 +961,7 @@ const server = http.createServer(async (req, res) => {
     const parts = url.pathname.split('/').filter(Boolean);
 
     if (parts[0] === 'admin' || url.pathname === '/') return sendAdmin(res);
+    if (req.method === 'GET' && parts[0] === 'api' && parts[1] === 'fonts' && parts.length === 3) return sendFont(req, res, parts[2]);
     // The TV app's page (backend/tvgate.js): the photosensitivity notice is a native form, decided on the server.
     if (parts[0] === 'tv' && tvPage.handle(req, res)) return;
     if (parts[0] !== 'api') return send(res, 404, { error: 'not found' });
@@ -923,16 +972,20 @@ const server = http.createServer(async (req, res) => {
       // Ask Sangat Saathi stays hidden in the app while the server has no ASK_AI_KEY, even with its switch on.
       const config = loadConfig();
       const out = { version: version(), config: review.publicConfig(askApi.keySet() ? config : { ...config, feat_ask_ai: 'off' }) };
+      if (config.feat_preview_stamp === 'on' && process.env.PREVIEW_BUILD_INFO) out.config.preview_build = process.env.PREVIEW_BUILD_INFO;
       for (const c of Object.keys(SCHEMA)) if (!NOT_IN_CONTENT.includes(c)) out[c] = publicRows(c);
       return send(res, 200, out);
     }
     // Sehaj Paath - Giani Mehnga Singh (feat_sehaj): its audio from the owner's folder, and its published word timings.
     // The timings use the Library's address so the app reads them like any other track's, whatever the Library switch.
     if ((req.method === 'GET' || req.method === 'HEAD') && parts[1] === 'sehaj' && parts[2] === 'audio' && parts.length === 4) {
-      return loadConfig().feat_sehaj === 'on' ? sehajAudio(req, res, parts[3]) : send(res, 404, { error: 'Sehaj Paath is turned off' });
+      const c = loadConfig();
+      return c.feat_sehaj === 'on' ? sehajAudio(req, res, parts[3], c.feat_sehaj_speed_fix === 'on') : send(res, 404, { error: 'Sehaj Paath is turned off' });
     }
     if (req.method === 'GET' && parts[1] === 'library' && parts[2] === 'track' && /^mehnga-\d{3}$/.test(parts[3] || '') && parts[4] === 'words' && parts.length === 5) {
-      const w = loadConfig().feat_sehaj === 'on' ? trackWords(parts[3]) : null;
+      const c = loadConfig();
+      let w = c.feat_sehaj === 'on' ? trackWords(parts[3]) : null;
+      if (c.feat_sehaj_speed_fix === 'on') w = sehaj.correctedWords(sehajCorrectedDir, parts[3], w);
       return w ? sendCached(req, res, w) : send(res, 404, { error: 'No word timings for this track' });
     }
     if (req.method === 'GET' && parts[1] === 'library') return libraryRoute(req, res, parts, url);
@@ -951,8 +1004,10 @@ const server = http.createServer(async (req, res) => {
     }
     if (req.method === 'GET' && parts[1] === 'pothi') return pothiApi.publicRoute(req, res, parts, url);
     if (parts[1] === 'account') return await accountsApi.publicRoute(req, res, parts);
+    if (parts[1] === 'points') return await pointsApi.publicRoute(req, res, parts, url);
     if (parts[1] === 'tv') return await tvApi.publicRoute(req, res, parts);
     if (parts[1] === 'feedback') return await feedbackApi.publicRoute(req, res, parts);
+    if (parts[1] === 'onboarding') return onboardingApi.publicRoute(req, res, parts);
     if (parts[1] === 'listen') return await listenFailApi.publicRoute(req, res, parts);
     if (parts[1] === 'ask') return await askApi.publicRoute(req, res, parts);
     if (parts[1] === 'hukamnama') return hukamApi.publicRoute(req, res, parts, url);
@@ -966,6 +1021,7 @@ const server = http.createServer(async (req, res) => {
       if (config.feat_kirtan_library !== 'on') return send(res, 404, { error: 'The Kirtan library is turned off' });
       const q = kirtanLib.parseQuery(url.searchParams);
       if (q.error) return send(res, 400, { error: q.error, field: q.field });
+      q.opts.scoped = config.feat_search_scopes === 'on';
       return sendCached(req, res, { version: version(), ...kirtanLib.view(kirtanLib.markKaraoke(kirtanEntries({ withLibrary: true }), karaokeGrades()), q.opts) });
     }
     // GET /api/links/:list (official links: shown rows only, 404 while the list's switch is off). The plain /api/:list
@@ -982,7 +1038,7 @@ const server = http.createServer(async (req, res) => {
     if (req.method === 'GET' && parts[1] === 'names' && !parts[2]) {
       const q = babyNames.parseQuery(url.searchParams);
       if (q.error) return send(res, 400, { error: q.error, field: q.field });
-      return sendCached(req, res, { version: version(), ...babyNames.queryNames(load('names'), q.opts) });
+      return sendCached(req, res, { version: version(), ...babyNames.queryNames(shownRows('names'), { ...q.opts, scoped: loadConfig().feat_search_scopes === 'on' }) });
     }
     if (req.method === 'GET' && SCHEMA[parts[1]]) return send(res, 200, publicRows(parts[1]));
 
@@ -999,11 +1055,19 @@ const server = http.createServer(async (req, res) => {
       const tok = (req.headers.authorization || '').replace('Bearer ', '');
       if (!validToken(tok)) return send(res, 401, { error: 'Unauthorized' });
       if (parts[2] === 'logout-all' && req.method === 'POST') { rotateSecret(); return send(res, 200, { ok: true }); }
-      if (parts[2] === 'schema') return send(res, 200, { collections: SCHEMA, configFields: CONFIG_FIELDS, mvpOn: MVP_ON, orderable: ORDERABLE, collectionFeature: COLLECTION_FEATURE });
+      if (parts[2] === 'schema') return send(res, 200, { collections: SCHEMA, configFields: CONFIG_FIELDS, mvpOn: MVP_ON, orderable: ORDERABLE, collectionFeature: COLLECTION_FEATURE, hideable: rowHide.HIDEABLE });
       if (parts[2] === 'stats') return send(res, 200, { version: version(), counts: Object.fromEntries(Object.keys(SCHEMA).map((c) => [c, load(c).length])), library: library() ? library().count : 0, kirtanLibrary: (() => { try { return kirtanEntries({ withLibrary: true }).length; } catch { return null; } })(), accounts: accountsApi.counts().accounts, feedbackNew: feedbackApi.counts().new, config: loadConfig() });
+      // Feature check (job 71): the dashboard tests a public address through the server (backend/adminprobe.js).
+      if (parts[2] === 'probe' && req.method === 'POST') {
+        const { url: target = '' } = await body(req);
+        if (!adminProbe.valid(target)) return send(res, 400, { error: 'Only public /api/ addresses can be tested' });
+        return send(res, 200, await adminProbe.probe(PORT, target));
+      }
       if (parts[2] === 'accounts' && req.method === 'GET') return send(res, 200, accountsApi.counts());
       if (parts[2] === 'tv-codes') return tvApi.adminRoute(req, res, parts);
       if (parts[2] === 'feedback') return await feedbackApi.adminRoute(req, res, parts, url);
+      if (parts[2] === 'points') return await pointsApi.adminRoute(req, res, parts, url);
+      if (parts[2] === 'onboarding') return await onboardingApi.adminRoute(req, res, parts);
       if (parts[2] === 'listen-failures') return await listenFailApi.adminRoute(req, res, parts);
       if (parts[2] === 'ask') return await askApi.adminRoute(req, res, parts);
       if (parts[2] === 'hukamnama') return await hukamApi.adminRoute(req, res, parts);
@@ -1016,7 +1080,10 @@ const server = http.createServer(async (req, res) => {
         const q = kirtanLib.parseQuery(url.searchParams);
         if (q.error) return send(res, 400, { error: q.error, field: q.field });
         const entries = kirtanLib.markKaraoke(kirtanEntries({ withLibrary: true }), karaokeGrades());
-        const page = kirtanLib.query(entries, q.opts);
+        // hidden=1: the Library kirtan tracks hidden one by one (feat_admin_parity), searched the same way.
+        const index = library();
+        const hidden = index ? kirtanLib.buildEntries({ tracks: index.hiddenByTrack() }) : [];
+        const page = kirtanLib.query(url.searchParams.get('hidden') === '1' ? hidden : entries, q.opts);
         const rows = load('kirtan');
         const config = loadConfig();
         return send(res, 200, {
@@ -1025,7 +1092,7 @@ const server = http.createServer(async (req, res) => {
           from: { list: entries.filter((e) => e.from === 'list').length, library: entries.filter((e) => e.from === 'library').length },
           via: entries.reduce((m, e) => { m[e.via || 'none'] = (m[e.via || 'none'] || 0) + 1; return m; }, {}),
           live: rows.filter(kirtanLib.isLiveFeed).map((r) => ({ id: r.id, title: r.title, url: r.url })),
-          notShown: rows.filter((r) => !listen.isShown(r)).length,
+          notShown: rows.filter((r) => !listen.isShown(r)).length, hiddenTracks: hidden.length,
           portals: kirtanLib.portals(entries).map((e) => ({ ...kirtanLib.publicEntry(e), row: e.row })),
           featureOn: config.feat_kirtan_library === 'on', libraryOn: config.feat_library === 'on', labels: kirtanLib.LABELS, unknown: kirtanLib.UNKNOWN,
         });
@@ -1033,9 +1100,24 @@ const server = http.createServer(async (req, res) => {
       if (parts[2] === 'library' && !parts[3]) {
         // PUT body: { kind: 'heading' | 'artist', name, value: true | false | null }, { kind: 'licence', name: <Credit>, value: note }
         // or { kind: 'words', name: <track id>, value: false (hide its word timings) | null (show) }
-        if (req.method === 'PUT') saveLibrarySetting(await body(req));
+        if (req.method === 'PUT') {
+          const change = await body(req);
+          // Hiding one track is part of Admin parity; showing it again always works.
+          if (change.kind === 'track' && change.value === false && loadConfig().feat_admin_parity !== 'on') return send(res, 404, { error: 'Switch on Admin parity in App settings to hide one track.' });
+          saveLibrarySetting(change);
+        }
         const index = library();
         return send(res, 200, { error: lib.error, ...(index ? index.admin() : { count: 0, shown: 0, importedAt: '', settings: librarySettings(), headings: [], artists: [], sources: [] }), words: wordsAdmin() });
+      }
+      // Hide / Show one row of a list with no hide of its own (backend/rowhide.js).
+      //   GET /api/admin/hidden -> { collection: [ids] }     PUT /api/admin/hidden { collection, id, hidden: true | false }
+      if (parts[2] === 'hidden' && !parts[3]) {
+        if (req.method === 'PUT') {
+          const b = await body(req);
+          if (b.hidden === true && loadConfig().feat_admin_parity !== 'on') return send(res, 404, { error: 'Switch on Admin parity in App settings to hide rows.' });
+          saveHiddenRows(rowHide.set(hiddenRows(), String(b.collection || ''), b.id, b.hidden === true));
+        } else if (req.method !== 'GET') return send(res, 404, { error: 'not found' });
+        return send(res, 200, hiddenRows(), { 'Cache-Control': 'no-store' });
       }
       // Play / Preview (backend/adminplay.js): every track a page at a time, with its kirtan line timings grade, and the
       // timings themselves for one track (grade A or B, even before it is deployable, so the owner can check it by ear).

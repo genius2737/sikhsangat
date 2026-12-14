@@ -1,10 +1,11 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Platform, View } from 'react-native';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useFonts } from 'expo-font';
 import * as SplashScreen from 'expo-splash-screen';
 import * as ScreenOrientation from 'expo-screen-orientation';
+import { PreviewStamp } from '@/PreviewStamp';
 import { AppProvider, useApp } from '@/store';
 import { ContentProvider } from '@/content';
 import { appFonts, fonts, useA11yPass, useMotionOff, useTheme } from '@/ui';
@@ -13,6 +14,7 @@ import { removeOldCache } from '@/api/banidb';
 import { ListenProvider } from '@/listen/PlayerProvider';
 import MiniPlayer from '@/listen/MiniPlayer';
 import { useAutoSave } from '@/accounts/sync';
+import { usePointsSync } from '@/points/store';
 import { useVyakhyaResume } from '@/vyakhya/store';
 import { useOpenTracker } from '@/search/hooks';
 import { SearchButton } from '@/search/SearchButton';
@@ -22,11 +24,17 @@ import { KeyboardArea } from '@/keyboard/Keyboard';
 import { listenForNotificationTaps, syncRemindersOnStart } from '@/notifications';
 import { installCsp } from '@/links/csp';
 import { pageFrame } from '@/layout';
+import { RasterHost } from '@/sharecard/raster';
+import { OnboardingProvider } from '@/onboarding/store';
 
 // The website's frame and media rules (owner v5, part 1.3): before any screen can draw a frame.
 installCsp();
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
+
+// A screen opened by its own address (a link, a reload on the website, a tapped reminder) still has Home under it, so
+// the top bar shows Back and every Back button has somewhere to go.
+export const unstable_settings = { initialRouteName: '(tabs)' };
 
 // The main screens (each feature's first screen) get the search button in their top bar.
 const SEARCH_ON_SCREENS = new Set([
@@ -47,6 +55,8 @@ function Shell() {
   useEffect(() => listenForNotificationTaps(), []);
   // Save my progress online: while signed in, progress is saved when the app goes to the background.
   useAutoSave();
+  // Seva and streak (feat_points): sends what was done offline; nothing while it is off.
+  usePointsSync();
   // Vyakhya: katha recordings resume where they were left (does nothing for other audio).
   useVyakhyaResume();
   // Search (feat_search): notes the screens opened, for Recently opened. On this phone only; nothing while it is off.
@@ -65,7 +75,7 @@ function Shell() {
           headerStyle: { backgroundColor: t.bg },
           headerShadowVisible: false,
           animation: stackAnimation(still),
-          headerTitleStyle: { fontFamily: fonts.serif, fontSize: 18 },
+          headerTitleStyle: { fontFamily: fonts.serif, fontSize: 19 },
           headerBackButtonDisplayMode: 'minimal',
           contentStyle: { backgroundColor: t.bg },
           // The search button on the main screens; it renders nothing while feat_search is off. A screen that sets
@@ -73,8 +83,12 @@ function Shell() {
           ...(SEARCH_ON_SCREENS.has(route.name) ? { headerRight: () => <SearchButton /> } : {}),
         })}
       >
-        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+        <Stack.Screen name="(tabs)" options={{ title: 'Home', headerShown: false }} />
+        <Stack.Screen name="onboarding" options={{ headerShown: false, gestureEnabled: false }} />
+        <Stack.Screen name="welcome" options={{ headerShown: false, gestureEnabled: false }} />
         <Stack.Screen name="search" options={{ title: 'Search' }} />
+        <Stack.Screen name="seva/index" options={{ title: 'Seva and streak' }} />
+        <Stack.Screen name="seva/board" options={{ title: 'Sangat leaderboard' }} />
         <Stack.Screen name="settings" options={{ title: 'Settings' }} />
         <Stack.Screen name="account" options={{ title: 'My progress online' }} />
         <Stack.Screen name="voice" options={{ title: 'Voice Tutor' }} />
@@ -135,26 +149,47 @@ function Shell() {
         <Stack.Screen name="granths/rehat" options={{ title: '' }} />
       </Stack>
       <MiniPlayer />
+      {/* Share cards on phones (feat_share_card): draws nothing until a picture is asked for. */}
+      <RasterHost />
       </View>
     </KeyboardArea>
   );
 }
+// Drawn inside ContentProvider, so the splash stays until there is something true to show.
+function HideSplash() {
+  useEffect(() => {
+    SplashScreen.hideAsync().catch(() => {});
+    // The web page's own splash (public/index.html).
+    if (Platform.OS === 'web') document.getElementById('splash')?.remove();
+  }, []);
+  return null;
+}
+
 export default function Root() {
   const [loaded, error] = useFonts(appFonts);
   useEffect(() => { removeOldCache(); syncRemindersOnStart(); }, []);
   // The app is upright; only the harmonium's playing screens lock sideways while open (src/harmonium/orientation.ts).
   useEffect(() => { if (Platform.OS !== 'web') ScreenOrientation.lockAsync(ScreenOrientation.OrientationLock.PORTRAIT_UP).catch(() => {}); }, []);
+  // On the web the fonts download: after 2 seconds the app draws with the browser's own face and swaps as they arrive.
+  const [waited, setWaited] = useState(false);
   useEffect(() => {
-    if (loaded || error) SplashScreen.hideAsync().catch(() => {});
-  }, [loaded, error]);
+    if (Platform.OS !== 'web') return;
+    const h = setTimeout(() => setWaited(true), 2000);
+    return () => clearTimeout(h);
+  }, []);
+  const ready = loaded || !!error || waited;
   // Keep the splash up until fonts are ready (if they fail, system fonts are used).
-  if (!loaded && !error) return null;
+  if (!ready) return null;
   return (
     <AppProvider>
       <ContentProvider>
-        <ListenProvider>
-          <Shell />
-        </ListenProvider>
+        <HideSplash />
+        <OnboardingProvider>
+          <ListenProvider>
+            <Shell />
+            <PreviewStamp />
+          </ListenProvider>
+        </OnboardingProvider>
       </ContentProvider>
     </AppProvider>
   );

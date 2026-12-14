@@ -32,8 +32,20 @@ Neighbouring recordings often share a boundary Ang (for example Ang 22). On that
 - `SGGS Ang-0695-0705.mp3` is the file of the entry titled `SGGS Ang-0696-0705`. The title and the file name are both
   kept as they were. The timing text is Ang 696 to 705.
 - `SGGS Ang-0460-0470.mp3` is 19:05 long where SikhNet lists 35:08. It is complete but plays 1.84 times too fast (a
-  24 kHz recording saved as 44.1 kHz). A corrected copy is in `audio-library\sehaj-paath-mehnga-singh-corrected`; the app
-  still plays the original (docs/MEHNGA-QA.md).
+  24 kHz recording saved as 44.1 kHz). The app plays the original unless `feat_sehaj_speed_fix` is on (below).
+
+## Corrected speed (`feat_sehaj_speed_fix`, off by default)
+
+    SEHAJ_CORRECTED_DIR=I:\Gurbani App Data\mehnga-corrected
+
+Without that variable it looks in `DATA_DIR/sehaj-corrected`. While the switch is on, the audio address serves the copy
+of the same name from that folder when there is one, else the original. The same 143-name allowlist applies; both
+folders are only read. The folder's `corrected.json` gives each copy's `timeScale` (new length / original length).
+Published word timings are of the originals, so for a copy every start and end is multiplied by it, and the answer is
+marked `unverified` with the note "timing scaled, not verified". A copy with no `timeScale` gets no timings.
+
+Do not publish a timing made from a corrected copy while this scaling is in place: it would be scaled a second time.
+The lengths shown in the app's list are still those of the originals.
 
 ## Word timing
 

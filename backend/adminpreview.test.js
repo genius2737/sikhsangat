@@ -152,7 +152,7 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
   // ---------- Feature check ----------
   const serverJs = fs.readFileSync(path.join(__dirname, 'server.js'), 'utf8');
-  const flags = [...serverJs.matchAll(/key: '(feat_[a-z_]+)'/g)].map((m) => m[1]);
+  const flags = [...serverJs.matchAll(/key: '(feat_[a-z0-9_]+)'/g)].map((m) => m[1]);
   const covered = new Set(V.FEATURES.map((f) => f.flag));
   ok(flags.length >= 20 && flags.every((f) => covered.has(f)), `every switch in server.js has a Feature check row (${flags.length} switches)`);
   ok(V.FEATURES.every((f) => f.works && f.works.length && (f.tv || f.open || f.admin)), 'every row lists what should work and where it opens in the app (or that it is in this dashboard)');
