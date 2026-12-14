@@ -11,7 +11,7 @@ import { TextBox } from '@/keyboard/Keyboard';
 import { useOnboarding } from '@/onboarding/store';
 import { Choice, Help, Label, RoundButton, Toggle } from '@/affirmations/components';
 import {
-  COLOURS, INTERVAL_RANGE, POSITIONS, PEAK, SIZE_RANGE, CAPS, cleanRows, clampInterval, clampOpacity, clampSize, colourFor, linesFor, categoriesOf,
+  COLOURS, INTERVAL_RANGE, POSITIONS, SIZE_RANGE, CAPS, cleanRows, clampInterval, clampOpacity, clampSize, colourFor, linesFor, categoriesOf,
 } from '@/affirmations/everywhere';
 import { setEverywhere, useEverywhere } from '@/affirmations/everywhereStore';
 import { TEXT } from '@/affirmations/everywhereText';
@@ -191,7 +191,7 @@ export default function BackgroundVoiceSettings() {
             <Choice label={L(V.colour)} value={ev.colour} options={COLOURS.map((c) => [c, L(V.colours[c])])} onChange={(c) => setEverywhere({ colour: c })} />
             <Label>{L(V.transparency)}</Label>
             <Stepper label={L(V.transparency)} text={`${Math.round(op * 100)}%`} minusLabel={L(V.quieter)} plusLabel={L(V.louder)} atMin={op <= 0.04} atMax={op >= CAPS.maxOpacity}
-              onMinus={() => setEverywhere({ opacity: Math.max(0.04, op - 0.02) })} onPlus={() => setEverywhere({ opacity: Math.min(PEAK, op + 0.02) })} />
+              onMinus={() => setEverywhere({ opacity: Math.max(0.04, op - 0.02) })} onPlus={() => setEverywhere({ opacity: Math.min(CAPS.maxOpacity, op + 0.02) })} />
             <Help>{L(V.transparencyHelp)}</Help>
           </>
         );
