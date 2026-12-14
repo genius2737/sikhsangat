@@ -60,6 +60,8 @@ const DEFAULT_CONFIG: Config = {
   feat_list_search: 'off', // search inside Sehaj Paath, Amrit Keertan, Karaoke and News
   feat_search_scopes: 'off', // search everywhere or only in this section, a box in every long list (src/search/scopes.ts)
   feat_a11y_pass: 'off',
+  feat_design_polish: 'off', // Home hero and quick tiles, skeleton loading, paper reading page, refined tab bar (job 121)
+  feat_guru_images: 'off', // approved, licensed Guru pictures only; the owner approves each by eye (src/credits)
   feat_reduced_motion: 'off',
   feat_titles_i18n: 'off', // track, album, folder, ragi and raag titles in Punjabi or Hindi (src/titles); needs a native reader
   feat_chrome_i18n: 'off', // Punjabi and Hindi words on the tab bar, Home, More, Simran and Listen (src/chrome/strings.ts); needs a native reader

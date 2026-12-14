@@ -1,8 +1,9 @@
 import React from 'react';
 import { StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { router } from 'expo-router';
-import { ArchGrid, ArchTile, Button, column, fonts, ProgressBar, Screen, SectionTitle, type, useTheme, radius } from '@/ui';
+import { ArchGrid, ArchTile, Button, column, fonts, ProgressBar, Screen, SectionTitle, type, useTheme, usePolish, radius } from '@/ui';
 import { Icon } from '@/art/Icon';
+import { PolishHero, QuickTiles } from '@/home/PolishHero';
 import { API_URL, useContent } from '@/content';
 import { HomeMorning } from '@/art/headers';
 import { LEARN_TITLE, learnOn } from '@/learn/section';
@@ -45,6 +46,7 @@ export default function Home() {
 
 function FullHome() {
   const t = useTheme();
+  const polish = usePolish();
   const ct = useChrome();
   const { width } = useWindowDimensions();
   const { content, on } = useContent();
@@ -66,6 +68,7 @@ function FullHome() {
   const oldBani = NITNEM.find((b) => 'bani:' + b.id === oldKey);
   const bani = lastBani?.b ?? oldBani ?? NITNEM[0];
   const openBani = () => router.push({ pathname: '/bani/[id]', params: { id: String(bani.id), title: bani.title } });
+  const openHukamnama = () => router.push(on('daily_hukamnama') && API_URL ? '/daily-hukamnama' : '/hukamnama');
   const showSimran = on('simran');
   const showContinue = on('nitnem') && !!bani;
   const pct = fraction(rs.pos['bani:' + bani.id]);
@@ -96,11 +99,30 @@ function FullHome() {
         {/* Search (feat_search): renders nothing while it is off. */}
         <SearchButton />
       </View>
-      <HomeMorning style={{ marginTop: 16, maxWidth: 440, alignSelf: 'center' }} />
-      <Text style={[type.display, styles.centred, { fontFamily: fonts.serifItalic, color: t.ink, marginTop: 8 }]}>{greeting(today.getHours(), ct)}</Text>
-      <Text style={[type.body, styles.centred, { color: t.sub }]}>
-        {today.toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' })}
-      </Text>
+      {polish ? (
+        <>
+          <PolishHero
+            greeting={greeting(today.getHours(), ct)}
+            date={today.toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' })}
+            hukamnama={on('hukamnama') ? { onPress: openHukamnama } : undefined}
+            resume={showContinue ? { label: ct(lastBani || oldBani ? 'Continue reading' : 'Start reading'), title: bani.title, onPress: openBani } : undefined}
+          />
+          <QuickTiles tiles={[
+            ...(on('nitnem') ? [{ icon: 'book' as const, label: ct('Nitnem'), href: '/nitnem' }] : []),
+            ...(on('sggs') ? [{ icon: 'library' as const, label: ct('Guru Granth Sahib'), href: '/sggs' }] : []),
+            ...(on('simran') ? [{ icon: 'mala' as const, label: ct('Simran'), href: '/simran' }] : []),
+            ...(on('calendar') ? [{ icon: 'calendar' as const, label: ct('Calendar'), href: '/calendar' }] : on('sakhis') ? [{ icon: 'chatbubbles' as const, label: ct('Sakhis'), href: '/sakhis' }] : []),
+          ]} />
+        </>
+      ) : (
+        <>
+          <HomeMorning style={{ marginTop: 16, maxWidth: 440, alignSelf: 'center' }} />
+          <Text style={[type.display, styles.centred, { fontFamily: fonts.serifItalic, color: t.ink, marginTop: 8 }]}>{greeting(today.getHours(), ct)}</Text>
+          <Text style={[type.body, styles.centred, { color: t.sub }]}>
+            {today.toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' })}
+          </Text>
+        </>
+      )}
 
       {c.maintenance ? (
         <View style={[styles.note, { backgroundColor: t.sand }]}>
@@ -118,17 +140,17 @@ function FullHome() {
         </View>
       ))}
 
-      {on('hukamnama') ? (
+      {on('hukamnama') && !polish ? (
         <View style={{ alignItems: 'center', marginTop: 36 }}>
           <Text accessibilityRole="header" style={[type.title, styles.centred, { color: t.ink }]}>{ct("Today's Hukamnama")}</Text>
           <Text style={[type.reading, styles.centred, { color: t.sub, marginTop: 4, marginBottom: 16 }]}>{ct('Begin the day with the daily message')}</Text>
-          <Button title={ct('Read now')} tone="accent" icon="arrow-forward" style={{ minWidth: Math.min(200, width - 40) }} onPress={() => router.push(on('daily_hukamnama') && API_URL ? '/daily-hukamnama' : '/hukamnama')} />
+          <Button title={ct('Read now')} tone="accent" icon="arrow-forward" style={{ minWidth: Math.min(200, width - 40) }} onPress={openHukamnama} />
         </View>
       ) : null}
 
       <View style={{ marginTop: 36 }}>
         {angFirst ? angRow : null}
-        {showContinue ? (
+        {showContinue && !polish ? (
           <HomeRow icon="bookmark" onPress={openBani} accessibilityLabel={`${ct(lastBani || oldBani ? 'Continue reading' : 'Start reading')} ${bani.title}${lastBani ? ', ' + readAgo(lastBani.at, ct) : ''}${pct > 0 && pct < 1 ? ', ' + ct('{n}% read', { n: Math.round(pct * 100) }) : ''}`}>
             <Text style={[type.small, { color: t.sub }]}>{ct(lastBani || oldBani ? 'Continue reading' : 'Start reading')}</Text>
             <Text style={[type.heading, { color: t.ink }]}>{bani.title}</Text>
@@ -158,7 +180,7 @@ function FullHome() {
 
       <StoryOfTheDay />
 
-      <SectionTitle title={ct('Explore')} />
+      <SectionTitle title={ct('Explore')} {...(polish ? { action: ct('View all'), onAction: () => router.push('/more') } : {})} />
       <ArchGrid>
         {on('news') && API_URL ? <ArchTile icon="newspaper" label={ct('News')} href="/news" /> : null}
         {on('sggs') ? <ArchTile icon="library" label={ct('Guru Granth Sahib')} href="/sggs" /> : null}
