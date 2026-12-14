@@ -22,6 +22,7 @@ const SECTIONS = {
   learn_adapt: 'sangat-saathi:learn:adapt:v1',
   learn_coach: 'sangat-saathi:learn:coach:v1',
   gurmukhi: 'sangat-saathi:learn:letters:v1', // the section name stays: older apps and saved accounts use it
+  affirm_lists: 'sangat-saathi:affirmations:v1', // the person's own affirmation lists (feat_affirm_edit); only lists and gone are read
 };
 const MAX_BYTES = 1_500_000; // one person's progress, as JSON
 const MAX_KEYS = 5000; // entries in one list of items
@@ -161,7 +162,42 @@ const gurmukhi = {
   pick: (v) => { const o = obj(v); return { learned: strList(o.learned, 200, 8), best: int(o.best, 0, 1e6), rounds: int(o.rounds, 0, 1e7) }; },
   merge: (r, l) => ({ learned: union(l.learned, r.learned, 200), best: Math.max(r.best, l.best), rounds: Math.max(r.rounds, l.rounds) }),
 };
-const RULES = { harmonium, harmonium_misses: harmoniumMisses, learn, learn_course: learnCourse, learn_adapt: learnAdapt, learn_coach: learnCoach, gurmukhi };
+// The person's own affirmation lists (feat_affirm_edit): the lists and their lines only. Recordings, voice and look
+// choices stay on the phone. A list is replaced as a whole by the newer copy (at); a deleted list is remembered in
+// gone (id -> when) so it does not come back from the other copy.
+const AFFIRM_ID = /^[A-Za-z0-9_-]{1,40}$/;
+const THEMES = ['calm', 'confidence', 'gratitude', 'health', 'focus', 'sleep', 'courage'];
+const stamp = (v) => (typeof v === 'number' && Number.isFinite(v) && v > 0 ? Math.floor(v) : 0);
+const text = (v, max) => (typeof v === 'string' ? v.replace(/\s+/g, ' ').trim().slice(0, max) : '');
+function affirmList(x) {
+  if (!isObj(x) || !AFFIRM_ID.test(x.id || '')) return null;
+  const name = text(x.name, 40);
+  if (!name) return null;
+  const seen = new Set();
+  const items = (Array.isArray(x.items) ? x.items : []).map((i) => (isObj(i) && AFFIRM_ID.test(i.id || '') ? { id: i.id, text: text(i.text, 140), off: i.off === true } : null))
+    .filter((i) => i && i.text && !seen.has(i.id) && (seen.add(i.id), true)).slice(0, 100)
+    .map((i) => (i.off ? i : { id: i.id, text: i.text }));
+  const out = { id: x.id, name, items, at: stamp(x.at) };
+  if (['en', 'pa', 'hi'].includes(x.lang)) out.lang = x.lang;
+  if (THEMES.includes(x.base)) out.base = x.base;
+  return out;
+}
+const affirmLists = {
+  pick: (v) => {
+    const o = obj(v), seen = new Set();
+    const lists = (Array.isArray(o.lists) ? o.lists : []).map(affirmList).filter((l) => l && !seen.has(l.id) && (seen.add(l.id), true)).slice(0, 30);
+    const gone = map(o.gone, (t) => stamp(t) || null, 200, 40);
+    return { lists, gone };
+  },
+  merge: (r, l) => {
+    const byId = new Map();
+    for (const x of [...r.lists, ...l.lists]) { const o = byId.get(x.id); if (!o || x.at >= o.at) byId.set(x.id, x); }
+    const gone = eachKey(r.gone, l.gone, (a, b) => Math.max(a, b));
+    const lists = [...byId.values()].filter((x) => !(gone[x.id] >= x.at && gone[x.id] > 0)).slice(0, 30);
+    return { lists, gone: Object.fromEntries(Object.entries(gone).filter(([id]) => !lists.some((x) => x.id === id))) };
+  },
+};
+const RULES = { harmonium, harmonium_misses: harmoniumMisses, learn, learn_course: learnCourse, learn_adapt: learnAdapt, learn_coach: learnCoach, gurmukhi, affirm_lists: affirmLists };
 
 // A whole progress object: { harmonium: {...}, learn: {...}, ... }. Unknown sections (a family tree, say) are dropped.
 function clean(progress) {

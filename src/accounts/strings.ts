@@ -10,7 +10,7 @@ export const S = {
   // privacy notice, shown before signing up
   privacyTitle: 'Before you start',
   privacy: [
-    'We keep your username, your password (scrambled, so nobody can read it) and your learning progress: lessons done, scores and mistakes to practise in Learn Harmonium and Learn Gurmukhi / Punjabi.',
+    'We keep your username, your password (scrambled, so nobody can read it) and your learning progress: lessons done, scores and mistakes to practise in Learn Harmonium and Learn Gurmukhi / Punjabi. If you use the changeable affirmation lists, we also keep those lists and their lines (never your voice recordings).',
     'We never keep your Family Tree, your recordings, your settings or anything else on this phone.',
     'No emails are sent, so there is no email reset. Keep your recovery code safe instead.',
     'You can download everything we keep, or delete your account, here at any time.',

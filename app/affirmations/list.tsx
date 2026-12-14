@@ -7,12 +7,16 @@ import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { Button, GURMUKHI_LINE, MIN_TOUCH, Screen, fonts, type, useTheme, radius } from '@/ui';
 import { API_URL, useContent } from '@/content';
 import {
-  MAX_ITEMS, MAX_NAME, MAX_TEXT, addItem, checkText, copyTheme, deleteList, editItem, isTheme, linesFor, moveItem, newId, removeItem, renameList,
+  LANGS, MAX_ITEMS, MAX_NAME, MAX_TEXT, addItem, addMany, changedReady, checkText, copyTheme, deleteList, duplicateList, editItem, ensureReady, isTheme, linesFor,
+  moveItem, newId, removeItem, renameList, resetReady, setListLang, toggleItem,
   type Line, type Source,
 } from '@/affirmations/logic';
+import { EDIT } from '@/affirmations/editText';
+import { t3 } from '@/affirmations/everywhereText';
+import { useOnboarding } from '@/onboarding/store';
 import { WORDS } from '@/affirmations/words';
-import { CAN_RECORD, update, useAffirmations } from '@/affirmations/storage';
-import { AffOff, Help, RecordSheet, RoundButton } from '@/affirmations/components';
+import { CAN_RECORD, update, useAffirmations, useSeen } from '@/affirmations/storage';
+import { AffOff, Choice, Help, RecordSheet, RoundButton } from '@/affirmations/components';
 import { Icon } from '@/art/Icon';
 import { S, THEME_TEXT } from '@/affirmations/strings';
 import { cleanTvCode, sendToTv } from '@/affirmations/tv';
@@ -25,7 +29,12 @@ export default function AffirmationList() {
   const st = useAffirmations();
   const params = useLocalSearchParams<{ theme?: string; id?: string }>();
   const theme = isTheme(params.theme) ? params.theme : null;
-  const list = !theme ? st.lists.find((l) => l.id === params.id) ?? null : null;
+  const edit = on('affirm_edit'); // feat_affirm_edit: ready lists can be changed too, lines can be switched off, copied and reset
+  const lang = useOnboarding().saved.lang;
+  const L = (x: Parameters<typeof t3>[0]) => t3(x, lang);
+  const seen = useSeen();
+  const list = !theme ? st.lists.find((l) => l.id === params.id) ?? null : edit ? changedReady(st.lists, theme) : null;
+  const [resetSure, setResetSure] = useState(false);
   const [text, setText] = useState('');
   const [problem, setProblem] = useState('');
   const [editing, setEditing] = useState<{ id: string; text: string } | null>(null);
@@ -40,6 +49,8 @@ export default function AffirmationList() {
   const source: Source = theme ? { kind: 'theme', theme } : { kind: 'list', id: list!.id };
   const lines: Line[] = linesFor(source, WORDS, st.lists);
   const title = theme ? THEME_TEXT[theme].label : list!.name;
+  // What the rows show: a list shows every line, switched off ones too; an unchanged ready list shows the original.
+  const rows: (Line & { off?: boolean })[] = list ? list.items.map((i) => ({ id: i.id, text: i.text, pa: '', off: i.off })) : lines;
 
   const why = (v: string) => {
     if (v.trim().length > MAX_TEXT) return S.tooLong;
@@ -47,9 +58,18 @@ export default function AffirmationList() {
     return c.ok ? '' : c.why === 'gurbani' ? S.noGurbani : S.emptyLine;
   };
   const add = () => {
+    if (!list) return;
+    if (edit && /[;\n]/.test(text)) {
+      const now = Date.now();
+      const r = addMany(st, list.id, text, now);
+      if (r.state) update((s) => addMany(s, list.id, text, now).state);
+      setProblem(r.skipped ? `${r.added} ${L(EDIT.added)}, ${r.skipped} ${L(EDIT.skipped)}` : '');
+      if (r.added) setText('');
+      return;
+    }
     const p = why(text);
     setProblem(p);
-    if (p || !list) return;
+    if (p) return;
     update((s) => addItem(s, list.id, text, newId('m', s, Date.now())));
     setText('');
   };
@@ -86,11 +106,24 @@ export default function AffirmationList() {
 
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginBottom: 12 }}>
           <Button title={S.playList} icon="play" onPress={play} disabled={!lines.length || !st.prefs.noteSeen} />
-          {theme ? (
+          {theme && edit && !list ? (
+            <Button title={L(EDIT.change)} icon="create-outline" onPress={() => update((s) => ensureReady(s, theme, WORDS, THEME_TEXT[theme].label))} />
+          ) : null}
+          {list?.base ? (
+            <Button title={resetSure ? L(EDIT.resetSure) : L(EDIT.reset)} icon="refresh" tone="ghost" onPress={() => {
+              if (!resetSure) { setResetSure(true); return; }
+              update((s) => resetReady(s, list.base!));
+              setResetSure(false);
+            }} />
+          ) : null}
+          {edit && list ? (
+            <Button title={L(EDIT.duplicate)} icon="copy-outline" tone="ghost" onPress={() => { update((s) => duplicateList(s, list.id, `${L(EDIT.copyOf)} ${title}`.slice(0, MAX_NAME), Date.now())); setNote(S.copied); }} />
+          ) : null}
+          {theme && !list ? (
             <Button title={S.copyTheme} icon="copy-outline" tone="ghost" onPress={() => { update((s) => copyTheme(s, theme, WORDS, S.copyName(THEME_TEXT[theme].label), Date.now())); setNote(S.copied); }} />
-          ) : (
+          ) : !theme ? (
             <Button title={S.rename} icon="create-outline" tone="ghost" onPress={() => setNaming(list!.name)} />
-          )}
+          ) : null}
           {list && API_URL && lines.length ? (
             <Button title={S.sendToTv} icon="tv-outline" tone="ghost" onPress={() => setTv(tv ? null : { code: '', busy: false, msg: '' })} />
           ) : null}
@@ -107,12 +140,20 @@ export default function AffirmationList() {
           </View>
         ) : null}
         {note ? <Help>{note}</Help> : null}
+        {list?.base ? <Help>{L(EDIT.changing)}</Help> : null}
+        {edit && list && !list.base ? (
+          <>
+            <Text style={[type.label, { color: t.ink, marginTop: 8, marginBottom: 6 }]}>{L(EDIT.language)}</Text>
+            <Choice label={L(EDIT.language)} value={list.lang ?? 'en'} options={LANGS.map((g) => [g, L(EDIT.langs[g])] as [typeof g, string])} onChange={(g) => update((s) => setListLang(s, list.id, g))} />
+          </>
+        ) : null}
         {!st.prefs.noteSeen ? <Help>{S.firstNote}</Help> : null}
         {!lines.length ? <Help>{S.needLines}</Help> : null}
         {!CAN_RECORD ? <Help>{S.recordWeb}</Help> : null}
 
-        {lines.length === 0 ? <Text style={[type.body, { color: t.sub, marginTop: 12 }]}>{S.empty}</Text> : null}
-        {lines.map((l, i) => (
+        {rows.length === 0 ? <Text style={[type.body, { color: t.sub, marginTop: 12 }]}>{S.empty}</Text> : null}
+        {rows.length > 0 && !lines.length ? <Text style={[type.body, { color: t.sub, marginTop: 12 }]}>{L(EDIT.noneOn)}</Text> : null}
+        {rows.map((l, i) => (
           <View key={l.id} style={{ borderBottomWidth: 1, borderBottomColor: t.line, paddingVertical: 8 }}>
             {editing?.id === l.id ? (
               <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}>
@@ -121,9 +162,10 @@ export default function AffirmationList() {
                 <RoundButton icon="close" label={S.cancel} onPress={() => { setEditing(null); setProblem(''); }} />
               </View>
             ) : (
-              <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-                <View style={{ flex: 1, paddingRight: 6 }}>
-                  <Text style={[type.body, { color: t.ink }]}>{l.text}</Text>
+              <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center' }}>
+                <View style={{ flexGrow: 1, flexShrink: 1, flexBasis: 200, paddingRight: 6 }}>
+                  <Text style={[type.body, { color: t.ink, opacity: l.off ? 0.5 : 1, textDecorationLine: l.off ? 'line-through' : 'none' }]}>{l.text}</Text>
+                  {edit && seen[l.id] ? <Text style={[type.small, { color: t.sub }]}>{`${L(EDIT.seen)} ${seen[l.id]} ${L(EDIT.times)}`}</Text> : null}
                   {theme && st.prefs.showPunjabi && l.pa ? <Text style={{ fontFamily: fonts.gurmukhi, fontSize: 15, lineHeight: GURMUKHI_LINE(15), color: t.sub }}>{l.pa}</Text> : null}
                   {st.recordings[l.id] ? (
                     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
@@ -132,15 +174,19 @@ export default function AffirmationList() {
                     </View>
                   ) : null}
                 </View>
+                {/* The buttons move under the line when the two do not fit side by side (phones). */}
+                <View style={{ flexDirection: 'row', marginLeft: 'auto' }}>
                 {CAN_RECORD ? <RoundButton icon="mic-outline" label={`${S.record}: ${l.text}`} onPress={() => setRecordLine({ id: l.id, text: l.text })} /> : null}
                 {list ? (
                   <>
+                    {edit ? <RoundButton icon="eye" color={l.off ? t.sub : undefined} label={`${L(EDIT.lineOn)}: ${l.text}`} onPress={() => update((s) => toggleItem(s, list.id, l.id))} /> : null}
                     <RoundButton icon="create-outline" label={`${S.edit}: ${l.text}`} onPress={() => { setEditing({ id: l.id, text: l.text }); setProblem(''); }} />
                     <RoundButton icon="arrow-up" label={`${S.moveUp}: ${l.text}`} disabled={i === 0} onPress={() => update((s) => moveItem(s, list.id, i, i - 1))} />
-                    <RoundButton icon="arrow-down" label={`${S.moveDown}: ${l.text}`} disabled={i === lines.length - 1} onPress={() => update((s) => moveItem(s, list.id, i, i + 1))} />
+                    <RoundButton icon="arrow-down" label={`${S.moveDown}: ${l.text}`} disabled={i === rows.length - 1} onPress={() => update((s) => moveItem(s, list.id, i, i + 1))} />
                     <RoundButton icon="trash-outline" label={`${S.remove}: ${l.text}`} onPress={() => update((s) => removeItem(s, list.id, l.id))} />
                   </>
                 ) : null}
+                </View>
               </View>
             )}
           </View>
@@ -149,15 +195,16 @@ export default function AffirmationList() {
 
         {list && list.items.length < MAX_ITEMS ? (
           <>
-            <Text style={[type.label, { color: t.ink, marginTop: 18, marginBottom: 6 }]}>{S.addLine}</Text>
+            <Text style={[type.label, { color: t.ink, marginTop: 18, marginBottom: 6 }]}>{edit ? L(EDIT.addMany) : S.addLine}</Text>
             <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}>
-              <TextBox value={text} onChangeText={setText} onSubmitEditing={add} placeholder={S.addLineHint} placeholderTextColor={t.sub} maxLength={MAX_TEXT + 1} accessibilityLabel={S.addLine} style={input(t)} />
+              <TextBox value={text} onChangeText={setText} onSubmitEditing={add} placeholder={S.addLineHint} placeholderTextColor={t.sub} maxLength={edit ? 2000 : MAX_TEXT + 1} accessibilityLabel={S.addLine} style={input(t)} />
               <Button title={S.add} icon="add" onPress={add} />
             </View>
           </>
         ) : null}
 
-        {list ? (
+        {edit ? <Help>{L(EDIT.limits)}</Help> : null}
+        {list && !list.base ? (
           <Button
             title={sureDelete ? S.deleteSure : S.delete}
             icon="trash-outline"
