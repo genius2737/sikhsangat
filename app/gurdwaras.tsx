@@ -3,6 +3,7 @@ import { ActivityIndicator, Keyboard, ScrollView, Text, View } from 'react-nativ
 import { TextBox } from '@/keyboard/Keyboard';
 import { Ionicons } from '@expo/vector-icons';
 import { Button, Card, H, MIN_TOUCH, P, Pill, Row, fonts, radius, type, useTheme } from '@/ui';
+import { iconTextColor } from '@/a11y';
 import { DEFAULT_RADIUS, FinderError, LOCATION_NOTICE, Origin, Place, RADII, errorText, findGurdwaras, geocodeCity, savedLabel } from '@/gurdwaras/logic';
 import { locate, locationPermission, useSavedResults } from '@/gurdwaras/hooks';
 import { OsmCredit, PlaceCard } from '@/gurdwaras/PlaceCard';
@@ -127,7 +128,7 @@ export default function Gurdwaras() {
         <Card>
           {cityNote ? <P style={{ marginBottom: 10 }}>{cityNote}</P> : null}
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: MIN_TOUCH + 4, paddingLeft: 14, borderRadius: radius.chip, borderWidth: 1, borderColor: t.line, backgroundColor: t.bg }}>
-            <Ionicons name="search" size={18} color={t.icon} />
+            <Ionicons name="search" size={18} color={iconTextColor(true, t.icon)} />
             <TextBox
               value={city}
               onChangeText={setCity}
@@ -151,7 +152,7 @@ export default function Gurdwaras() {
 
       {busy ? (
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 12 }} accessibilityLiveRegion="polite">
-          <ActivityIndicator color={t.icon} />
+          <ActivityIndicator color={iconTextColor(true, t.icon)} />
           <P muted>{busy}</P>
         </View>
       ) : null}
