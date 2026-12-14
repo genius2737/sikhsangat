@@ -619,6 +619,8 @@
         'The small box on each list still filters that list only', 'Runs on this server only: nothing is sent elsewhere and no search history is kept; account names are never searched'] },
     { flag: 'feat_radio_volume', open: 'radio', counts: ['radio'], note: 'Volume on the Radio screen: the app’s Volume for a stream, and for a YouTube station player on the web.',
       works: ['A station that streams plays in the shared player and shows the app’s Volume on the Radio screen: slider, Quieter / Louder, Mute', 'A YouTube station player on the web follows the same Volume', 'Any other provider’s player keeps its own volume control and the screen says so', 'Only the app’s sound changes, never the phone’s volume'] },
+    { flag: 'feat_kirtan_alarm', open: 'settings', note: 'No API. A notification alarm, not the phone’s clock alarm; ringing needs the phone app.',
+      works: ['Settings has time, days, kirtan, snooze and Test', 'Tapping the notification opens the alarm screen with Play, Snooze and Stop'] },
     { flag: 'feat_admin_volume', open: '', admin: true, note: 'No API: a volume slider and Mute in this dashboard’s player bar.',
       works: ['A volume slider and a Mute button in the player bar, for every list that plays, including the Kirtan library', 'Remembered in this browser; only this tab’s player changes', 'Off: the bar has no volume control and audio plays at its own level'] },
     // Audio clean: a page in this dashboard only. No API: the files are opened from this PC in the browser.
