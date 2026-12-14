@@ -254,6 +254,7 @@ export default function Settings() {
       <ListGroup>
         <Toggle label="Dark mode" value={s.dark} onChange={(v) => setSetting('dark', v)} />
       </ListGroup>
+      {on('kirtan_alarm') ? <AlarmSettings /> : null}
       {on('keyboard') ? (
         <>
           <SectionTitle title="Typing" />
@@ -263,7 +264,6 @@ export default function Settings() {
           </ListGroup>
         </>
       ) : null}
-      {on('kirtan_alarm') ? <AlarmSettings /> : null}
       <ReminderSettings />
       <SectionTitle title="Simran goal" />
       <Row style={{ marginBottom: 8 }}>{GOALS.map((n) => (<Pill key={n} label={String(n)} active={s.simranGoal === n} onPress={() => setSetting('simranGoal', n)} />))}</Row>
