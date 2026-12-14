@@ -18,6 +18,9 @@ import { FeedbackLink } from '@/feedback/FeedbackLink';
 import { KirtanLibraryView } from '@/kirtanlibrary/KirtanLibraryView';
 import { ALL, facet, filterKirtan, linkHost, linkPlay, linkSubtitle, linkToItem, PLAY_TEXT, phaseLabel, subtitle, type ListenItem, type ListenKind, type ListenLink } from '@/listen/logic';
 import { openLink as openOutside } from '@/links/open';
+import { useInPage, useRowPlay } from '@/inpage/hooks';
+import { InPageMark } from '@/inpage/Mark';
+import { closeInPage } from '@/inpage/store';
 import { ScrollRow } from '@/ScrollRow';
 import { ScopedBox, useScopeQuery, useScopesOn } from '@/search/Scoped';
 import { TEXT_OF } from '@/search/scopes';
@@ -46,13 +49,17 @@ export default function Listen() {
   const [tab, setLocalTab] = useState<ListenKind>(() => saved.tab ?? (radio.length || radioLinks.length || !(kirtan.length || kirtanLinks.length) ? 'radio' : 'kirtan'));
   // Rows set to open the official page: the source's own page in the browser (the Amritvela row: the in-app screen).
   const [linkFailed, setLinkFailed] = useState<string | null>(null);
+  // feat_inpage_play: one player at a time, the card above the list or the one at the bottom.
+  const rowPlayOf = useRowPlay();
+  const inPage = useInPage();
+  useEffect(() => { if (inPage) setEmbedFor(null); }, [inPage]);
   const openLink = async (l: ListenLink) => {
     setLinkFailed(null);
     const how = linkPlay(l, radioOn);
     const it = how === 'stream' ? linkToItem(l) : null;
     if (it) { setEmbedFor(null); return current?.key === it.key ? toggle() : play(it); }
     // The station's own player in a frame: our player bar pauses, so two sounds never play at once.
-    if (how === 'embed') { pause(); return setEmbedFor({ list: l.kind, id: l.id, title: l.title, credit: l.credit, embed: l.embed, url: l.url }); }
+    if (how === 'embed') { closeInPage(); pause(); return setEmbedFor({ list: l.kind, id: l.id, title: l.title, credit: l.credit, embed: l.embed, url: l.url }); }
     if (l.amritvela && on('amritvela')) return router.push('/amritvela' as never);
     if (!openOutside(l.url, { title: l.title, source: l.credit })) setLinkFailed(`This link could not be opened in the app. You can visit ${linkHost(l.url)} yourself.`);
   };
@@ -120,13 +127,17 @@ export default function Listen() {
     const active = isCurrent && phase !== 'paused' && phase !== 'error';
     const state = isCurrent ? (phase === 'error' ? "Couldn't play" : phaseLabel[phase]) : '';
     const icon = how === 'embed' ? 'radio-outline' : how === 'amritvela' && on('amritvela') ? 'chevron-forward' : 'open-outline';
+    const here = rowPlayOf && how !== 'stream' && how !== 'amritvela' ? rowPlayOf(how === 'embed' ? l.embed || l.url : l.url, l.title) : null;
+    const playsHere = how === 'embed' && here ? rowPlayOf!(l.url, l.title) : here;
     return (
       <ListItem
         key={l.key}
         label={l.title}
-        detail={[state, l.gurmukhi, linkSubtitle(l, radioOn)].filter(Boolean).join(' · ')}
+        detail={[state, l.gurmukhi, here ? [l.credit || l.detail, here.words].filter(Boolean).join(' · ') : linkSubtitle(l, radioOn)].filter(Boolean).join(' · ')}
+        a11y={here?.name}
         onPress={() => openLink(l)}
-        right={how === 'stream' ? <PlayMark playing={active} current={isCurrent} />
+        right={here?.play ? <InPageMark current={inPage?.url === (how === 'embed' ? l.embed : l.url)} />
+          : how === 'stream' ? <PlayMark playing={active} current={isCurrent} />
           : <View style={{ width: 40, alignItems: 'center' }}><Icon name={icon} size={20} color={t.sub} accessibilityLabel={how === 'embed' ? PLAY_TEXT.embedHere : "Opens the source's own page"} /></View>}
       />
     );

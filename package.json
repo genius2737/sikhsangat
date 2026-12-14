@@ -149,7 +149,8 @@
     "tv:lists": "node tv/scripts/make-lists.js",
     "tv:keys": "node tv/scripts/make-keys.js",
     "audio-clean": "node scripts/audio-clean/audio-clean.cjs",
-    "test:audio-clean": "node scripts/audio-clean/audio-clean.test.cjs && node backend/audioclean.test.js && node backend/audioclean.browser.test.mjs"
+    "test:audio-clean": "node scripts/audio-clean/audio-clean.test.cjs && node backend/audioclean.test.js && node backend/audioclean.browser.test.mjs",
+    "test:inpage-play": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/inpage/logic.test.mjs"
   },
   "dependencies": {
     "@expo/vector-icons": "^15.0.2",

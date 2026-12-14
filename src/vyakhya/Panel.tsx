@@ -23,6 +23,8 @@ import {
 } from './logic';
 import { useVyakhyaSaved } from './store';
 import { openLink } from '@/links/open';
+import { useInPage, useRowPlay } from '@/inpage/hooks';
+import { InPageMark } from '@/inpage/Mark';
 import { pressedState } from '@/a11y';
 import { ScrollRow } from '@/ScrollRow';
 
@@ -55,6 +57,8 @@ function Body({ topic, ang, baniId, inReader, language }: { topic: Topic; ang?: 
   const listen = useListen();
   const off = useOffline();
   const [failed, setFailed] = useState(false);
+  const rowPlayOf = useRowPlay(); // feat_inpage_play
+  const inPage = useInPage();
   // The path's own recording, when the Library has one for this bani (the same one the reader's audio bar offers).
   const { data: pathTracks } = useBaniTracks(on('library') && baniId ? baniId : null);
   const pathTrack = pathTracks[0] ?? null;
@@ -155,21 +159,24 @@ function Body({ topic, ang, baniId, inReader, language }: { topic: Topic; ang?: 
       {pages.length ? (
         <View>
           <Text style={[type.overline, { color: t.onNavySub, marginBottom: 4 }]}>{TEXT.opensSource.toUpperCase()}</Text>
-          {pages.map((it) => (
+          {pages.map((it) => {
+            const here = rowPlayOf?.(it.url, it.title);
+            return (
             <Pressable
               key={it.id}
               onPress={() => open(it.url)}
-              accessibilityRole="link"
-              accessibilityLabel={`${it.title}, ${creditLine(it)}. ${TEXT.opensSource}`}
+              accessibilityRole={here?.play ? 'button' : 'link'}
+              accessibilityLabel={here ? `${here.name}. ${creditLine(it)}` : `${it.title}, ${creditLine(it)}. ${TEXT.opensSource}`}
               style={({ pressed }) => ({ minHeight: MIN_TOUCH + 4, flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 6, opacity: pressed ? 0.8 : 1 })}
             >
-              <Ionicons name="open-outline" size={20} color={t.onNavy} />
+              {here?.play ? <InPageMark current={inPage?.url === it.url} /> : <Ionicons name="open-outline" size={20} color={t.onNavy} />}
               <View style={{ flex: 1 }}>
                 <Text style={[type.label, { color: t.onNavy }]} numberOfLines={2}>{it.title}</Text>
-                <Text style={[type.small, { color: t.onNavySub }]} numberOfLines={1}>{creditLine(it)}</Text>
+                <Text style={[type.small, { color: t.onNavySub }]} numberOfLines={1}>{[creditLine(it), here && !here.play ? here.words : ''].filter(Boolean).join(' · ')}</Text>
               </View>
             </Pressable>
-          ))}
+            );
+          })}
         </View>
       ) : null}
 

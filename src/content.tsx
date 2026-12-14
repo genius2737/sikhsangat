@@ -56,6 +56,7 @@ const DEFAULT_CONFIG: Config = {
   feat_harmonium_tutor_landscape: 'off',
   feat_share_card: 'off',
   feat_inapp_links: 'off', // links open inside the app: media plays in our player, pages in the viewer, one labelled website button where a site refuses (src/links/plan.ts)
+  feat_inpage_play: 'off', // Play on each row with an official embedded player, loaded on the same page after the press (src/inpage)
   feat_inapp_external_player: 'off', // SoundCloud and SikhNet Play links play inside our own player screen (src/inapp/logic.ts)
   feat_path_side_pane: 'off', // Sections side pane in every bani reader: jump to any ashtpadi / pauri / shabad, search by first letters, resume
   feat_list_search: 'off', // search inside Sehaj Paath, Amrit Keertan, Karaoke and News

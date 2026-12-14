@@ -16,6 +16,7 @@ import { removeOldCache } from '@/api/banidb';
 import { ListenProvider } from '@/listen/PlayerProvider';
 import { LinksBridge } from '@/links/Bridge';
 import MiniPlayer from '@/listen/MiniPlayer';
+import InPageSheet from '@/inpage/Sheet';
 import { useAutoSave } from '@/accounts/sync';
 import { usePointsSync } from '@/points/store';
 import { useVyakhyaResume } from '@/vyakhya/store';
@@ -164,6 +165,8 @@ function Shell() {
         <Stack.Screen name="granths/read" options={{ title: '' }} />
         <Stack.Screen name="granths/rehat" options={{ title: '' }} />
       </Stack>
+      {/* One official player on the page (feat_inpage_play): nothing until a row's Play is pressed. */}
+      <InPageSheet />
       <MiniPlayer />
       {/* Background affirmations (feat_affirm_everywhere): faint words behind every screen; nothing while off. Never takes a tap. */}
       <Everywhere />

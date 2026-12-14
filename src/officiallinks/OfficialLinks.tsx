@@ -11,6 +11,8 @@ import { useOfficialLinks } from './hooks';
 import { useContent } from '@/content';
 import { FIRST_ROWS, REVIEW_SECTIONS, TEXT, buttonText, creditLine, detailOf, groupsOf, sectionCounts, sectionLabel, sectionsOf, tapAction, toPlayerItem, type LinkRow, type ListId } from './logic';
 import { openLink } from '@/links/open';
+import { useInPage, useRowPlay } from '@/inpage/hooks';
+import { InPageMark } from '@/inpage/Mark';
 import { Platform } from 'react-native';
 import { shownOn } from '@/links/logic';
 import { embedFor } from '@/links/embed';
@@ -31,6 +33,8 @@ export function OfficialLinks({ list, heading, intro, sectionTop }: { list: List
   const inApp = on('inapp_links');
   const rows = useMemo(() => all.filter((r) => shownOn(Platform.OS, r.url, !!embedFor(r.url), inApp)), [all, inApp]);
   const { item: current, play, toggle } = useListen();
+  const rowPlayOf = useRowPlay(); // feat_inpage_play; History rows are reading pages, not audio
+  const inPage = useInPage();
   const sections = useMemo(() => sectionsOf(list, rows), [list, rows]);
   const counts = useMemo(() => sectionCounts(rows), [rows]);
   const [section, setSection] = useState('');
@@ -61,16 +65,19 @@ export function OfficialLinks({ list, heading, intro, sectionTop }: { list: List
     const plays = tapAction(r) === 'play';
     const playing = plays && !!current && current.key === toPlayerItem(r).key;
     const detail = detailOf({ ...r, group: '' }); // the group is already the heading above the row
+    const here = rowPlayOf && !plays && list !== 'history_links' ? rowPlayOf(r.url, r.title) : null;
+    const words = here ? here.words : buttonText(r);
     return (
-      <Pressable key={r.id} onPress={() => tap(r)} accessibilityRole={plays ? 'button' : 'link'}
-        accessibilityLabel={`${r.title}${detail ? `. ${detail}` : ''}. ${buttonText(r)}`}
+      <Pressable key={r.id} onPress={() => tap(r)} accessibilityRole={plays || here?.play ? 'button' : 'link'}
+        accessibilityLabel={here ? [here.name, detail].filter(Boolean).join('. ') : `${r.title}${detail ? `. ${detail}` : ''}. ${buttonText(r)}`}
         style={({ pressed }) => ({ minHeight: 56, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 6, paddingVertical: 12, backgroundColor: pressed ? th.sand : 'transparent' })}>
         <View style={{ flex: 1 }}>
           <Text style={[typo('label', r.title), { color: th.ink, fontSize: 16 }]}>{r.title}</Text>
           {/* What a tap does, in words, after the details (the same words as the Listen tab and Radio). */}
-          <Text style={[type.small, { color: th.sub }]}>{[detail, buttonText(r)].filter(Boolean).join(' · ')}</Text>
+          <Text style={[type.small, { color: th.sub }]}>{[detail, words].filter(Boolean).join(' · ')}</Text>
         </View>
-        {plays ? <PlayMark playing={playing} current={playing} />
+        {here?.play ? <InPageMark current={inPage?.url === r.url} />
+          : plays ? <PlayMark playing={playing} current={playing} />
           : <Icon name={tapAction(r) === 'embed' ? 'play-circle-outline' : 'document-text-outline'} size={20} color={th.icon} />}
       </Pressable>
     );
