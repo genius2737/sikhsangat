@@ -58,6 +58,7 @@
     { id: 23, title: 'Kirtan Sohila', gurmukhi: 'ਸੋਹਿਲਾ ਸਾਹਿਬ', when: 'Night' },
   ];
   const BANIDB = 'https://api.banidb.com/v2';
+  const PROBE_QUERY = encodeURIComponent('[out:json][timeout:10];node(1);out ids;');
   // BaniDB lines -> { id, gurmukhi, english, translit } as toVerse in src/api/banidb.ts does.
   const pick = (...v) => v.find((x) => typeof x === 'string' && x.trim().length > 0) || '';
   function toVerse(raw, i = 0) {
@@ -502,7 +503,9 @@
     { flag: 'feat_gurus', open: 'gurus', counts: ['gurus'], api: { url: '/api/gurus', count: arr }, works: ['Timeline of the ten Gurus', 'Life summary and key teachings', 'Related sakhis'] },
     { flag: 'feat_listen', open: '(tabs)/listen', counts: ['radio', 'kirtan'], api: { url: '/api/kirtan', count: arr }, works: ['Kirtan library plays licensed links', 'Radio stations stream live', 'Rows set to open the official page open the source’s own page, with credit', 'Sleep timer'] },
     { flag: 'feat_calendar', open: 'calendar', counts: ['events'], api: { url: '/api/events', count: arr }, works: ['Upcoming Gurpurabs with countdown', 'Month view with coloured dots', 'Reminders at 8 am'] },
-    { flag: 'feat_gurdwaras', open: 'gurdwaras', api: { url: `https://overpass-api.de/api/interpreter?data=${encodeURIComponent('[out:json][timeout:10];node(1);out ids;')}`, external: 'OpenStreetMap' },
+    { flag: 'feat_gurdwaras', open: 'gurdwaras', api: { url: `https://overpass-api.de/api/interpreter?data=${PROBE_QUERY}`, external: 'OpenStreetMap',
+        // The finder tries the main server, then this mirror (src/gurdwaras/logic.ts): the main one often answers 502 when busy, which is not a broken finder.
+        fallbacks: [`https://overpass.private.coffee/api/interpreter?data=${PROBE_QUERY}`] },
       works: ['Asks for location, then lists Gurdwaras nearby', 'Search a city instead', 'Directions open the map app'] },
     { flag: 'feat_gurmukhi', open: 'learn/letters', works: ['Every letter of the Gurmukhi script, one by one', 'Progress stays on the phone (no API)'] },
     { flag: 'feat_names', open: 'names', counts: ['names'], api: { url: '/api/names?limit=1', count: (j) => (j && Number(j.total)) || 0 },
@@ -713,6 +716,7 @@
   // Gurdwara finder (src/gurdwaras/logic.ts): the location notice and the Overpass query, copied.
   const LOCATION_NOTICE = 'To find Gurdwaras near you, your phone will ask to share your location. It is used only for this search: a rounded area (about 100 m) is sent to the OpenStreetMap map service at overpass-api.de. If that does not answer, the same search goes to its community mirror at overpass.private.coffee, which is not run by OpenStreetMap. Your location is not saved.';
   const OVERPASS = 'https://overpass-api.de/api/interpreter';
+  const OVERPASS_MIRROR = 'https://overpass.private.coffee/api/interpreter';
   const roundCoord = (n) => Math.round(n * 1000) / 1000;
   const overpassQuery = (o, radiusKm) => `[out:json][timeout:30];nwr["amenity"="place_of_worship"]["religion"="sikh"](around:${Math.round(radiusKm * 1000)},${roundCoord(o.lat)},${roundCoord(o.lon)});out center tags 120;`;
   function distanceKm(a, b) {
@@ -730,14 +734,14 @@
   }
   // The only outside addresses the dashboard may fetch (its CSP connect-src): Gurbani text from BaniDB and the
   // Gurdwara finder's map service, for Preview and Feature check. Text only; audio never goes through here.
-  const CONNECT_SRC = ['https://api.banidb.com', 'https://overpass-api.de'];
+  const CONNECT_SRC = ['https://api.banidb.com', 'https://overpass-api.de', 'https://overpass.private.coffee'];
   const openLink = (route) => (route ? `sangatsaathi://${route.replace(/^\(tabs\)\//, '')}` : '');
 
   return {
     esc, previewHtml, paragraphs, teachingsList, readingTime, gurushipLabel, nextDate, CATEGORY_COLOR, genderLabel, publicNote,
     NITNEM, BANIDB, toVerse, baniVerses, hukamVerses,
     parseSargam, harmoniumPlan, notationTokens, beatMs, clampBpm, renderNote, SOUND, HARMONIUM_MAX_VOLUME, BASE_MIDI, MIDDLE_SA,
-    LOCATION_NOTICE, OVERPASS, overpassQuery, overpassPlaces, distanceKm,
+    LOCATION_NOTICE, OVERPASS, OVERPASS_MIRROR, overpassQuery, overpassPlaces, distanceKm,
     PHONE, TV, NOISE_PEAK, noiseBed, durationFor, visibleFor, flashOpacity, phoneMix, tvFlashPlan, tvOpacityAt, tvMix, tvLines, GURBANI_MARKS,
     MAX_FLASHES_PER_SECOND, flashLimiter, affirmationFrame, affirmationMix, affirmationModes, MODE_TEXT, PREVIEW_MAX_MS,
     FEATURES, checkResult, openLink, CONNECT_SRC, sourceFolders, sourcesCheck,

@@ -36,7 +36,8 @@ export default function TabsLayout() {
         tabBarIconStyle: { width: '100%', maxWidth: 56 },
         // Label under the icon at every width: beside it (the default from 768 px) the highlight covered the label.
         tabBarLabelPosition: 'below-icon',
-        tabBarLabelStyle: { fontFamily: polish ? fonts.bold : fonts.medium, fontSize: 12, marginTop: 4 },
+        // At about 200 px (200% zoom on a small phone) five tabs leave 29 px for a label: a smaller size lets "Nitnem" and "Simran" show whole.
+        tabBarLabelStyle: { fontFamily: polish ? fonts.bold : fonts.medium, fontSize: win < 220 ? 9 : 12, marginTop: 4 },
         headerStyle: { backgroundColor: t.bg },
         headerShadowVisible: false,
         headerTintColor: t.ink,
