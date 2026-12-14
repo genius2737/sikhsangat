@@ -1,6 +1,7 @@
 import React from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { shareWords } from '@/share';
+import { useSaveItem } from '@/favourites/FavSheet';
 import { router, useLocalSearchParams, Stack } from 'expo-router';
 import { Button, IconName, MIN_TOUCH, P, Screen, fonts, radius, readingTime, type, useTheme } from '@/ui';
 import { Icon } from '@/art/Icon';
@@ -54,7 +55,8 @@ export default function Sakhi() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const sakhis = useSakhis();
   const s = sakhis.find((x) => x.id === id);
-  const { isFav, toggleFav } = useApp();
+  const { isFav } = useApp();
+  const save = useSaveItem();
   const [size, setSize] = useSakhiTextSize();
   // Punjabi and Hindi (feat_sakhis_more): only while the server sends them.
   const more = useSection(FLAG.sakhisMore);
@@ -82,7 +84,7 @@ export default function Sakhi() {
         <HeaderAction icon="remove" label="Smaller text" disabled={size === TEXT_SIZES[0]} onPress={() => setSize(stepTextSize(size, -1))} />
         <HeaderAction icon="add" label="Larger text" disabled={size === TEXT_SIZES[TEXT_SIZES.length - 1]} onPress={() => setSize(stepTextSize(size, 1))} />
         <View style={{ flex: 1 }} />
-        <HeaderAction icon={saved ? 'bookmark' : 'bookmark-outline'} label={saved ? 'Remove from Saved' : 'Save story'} selected={saved} onPress={() => toggleFav(favKey(s.id))} />
+        <HeaderAction icon={saved ? 'bookmark' : 'bookmark-outline'} label={saved ? 'Remove from Saved' : 'Save story'} selected={saved} onPress={() => save({ key: favKey(s.id), title: s.title })} />
         <HeaderAction icon="share-outline" label="Share story" onPress={share} />
       </View>
       <Divider />

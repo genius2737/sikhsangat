@@ -7,11 +7,13 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { fonts, useTheme, radius, MIN_TOUCH, column } from '@/ui';
 import { useContent } from '@/content';
 import { SearchButton } from '@/search/SearchButton';
+import { useChrome } from '@/chrome/useChrome';
 
 export default function TabsLayout() {
   const t = useTheme();
   const insets = useSafeAreaInsets();
   const { on } = useContent();
+  const ct = useChrome();
   // On a wide screen the navigation draws its header in a box about 960 px wide, but the screens read in the 640 px
   // `column`; the header's edges move in so the title and the search button line up with the content.
   const win = useWindowDimensions().width;
@@ -44,18 +46,18 @@ export default function TabsLayout() {
         headerRight: ({ tintColor }) => <SearchButton color={tintColor} style={{ marginRight: 8 + inset }} />,
       }}
     >
-      <Tabs.Screen name="index" options={{ title: 'Home', headerShown: false, tabBarIcon: icon('home') }} />
-      <Tabs.Screen name="nitnem" options={{ title: 'Nitnem', tabBarIcon: icon('book'), href: on('nitnem') ? undefined : null }} />
-      <Tabs.Screen name="listen" options={{ title: 'Listen', tabBarIcon: icon('musical-notes'), href: on('listen') ? undefined : null }} />
+      <Tabs.Screen name="index" options={{ title: ct('Home'), headerShown: false, tabBarIcon: icon('home') }} />
+      <Tabs.Screen name="nitnem" options={{ title: ct('Nitnem'), tabBarIcon: icon('book'), href: on('nitnem') ? undefined : null }} />
+      <Tabs.Screen name="listen" options={{ title: ct('Listen'), tabBarIcon: icon('musical-notes'), href: on('listen') ? undefined : null }} />
       <Tabs.Screen
         name="simran"
         options={{
-          title: 'Simran',
+          title: ct('Simran'),
           tabBarIcon: icon('mala'),
           href: on('simran') ? undefined : null,
         }}
       />
-      <Tabs.Screen name="more" options={{ title: 'More', tabBarIcon: icon('grid') }} />
+      <Tabs.Screen name="more" options={{ title: ct('More'), tabBarIcon: icon('grid') }} />
     </Tabs>
   );
 }
