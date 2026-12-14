@@ -51,12 +51,12 @@ const DEFAULT_CONFIG: Config = {
   feat_repeat_all: 'off',
   feat_practice_score: 'off',
   feat_harmonium_tutor_landscape: 'off',
+  feat_gurdwara_details: 'off', // Gurdwara finder: a details panel per place with directions (in-app OpenStreetMap), and phone / website when OpenStreetMap has them
   feat_share_card: 'off',
   feat_list_search: 'off', // search inside Sehaj Paath, Amrit Keertan, Karaoke and News
   feat_search_scopes: 'off', // search everywhere or only in this section, a box in every long list (src/search/scopes.ts)
   feat_a11y_pass: 'off',
   feat_reduced_motion: 'off',
-  feat_gurdwara_details: 'off', // Gurdwara finder: a details panel per place with directions (in-app OpenStreetMap), and phone / website when OpenStreetMap has them
   feat_daily_hukamnama: 'off', // Today's Hukamnama with SGPC's audio link (needs the server: the record per date is made there)
   feat_karaoke_scripts: 'off', // karaoke in three languages: Hindi words, Roman words, English and Hindi meaning under each Gurmukhi line, from BaniDB
   feat_meanings_punjabi: 'off', // Punjabi meaning first, then Hindi and English, with a switch for each (karaoke rows and reader)
