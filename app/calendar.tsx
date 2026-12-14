@@ -7,6 +7,7 @@ import { CategoryDot, EventDetail, ReminderSwitch, ReviewNote, VerifyNote } from
 import { useEventReminderSync, useEvents } from '@/calendar/hooks';
 import { RemindersPanel } from '@/calendar/RemindersPanel';
 import { useContent } from '@/content';
+import { nanakshahi, nanakshahiSpan } from '@/calendar/nanakshahi';
 import { addMonths, type CalEvent, CATEGORIES, CATEGORY_COLOR, countdown, eventsInMonth, FILTERS, type FilterKey, filterEvents, formatDate, monthGrid, monthTitle, NEXT_COUNT, nextEvents, upcoming } from '@/calendar/logic';
 import { pressedState } from '@/a11y';
 import { ScrollRow } from '@/ScrollRow';
@@ -61,6 +62,7 @@ export default function CalendarScreen() {
   const t = useTheme();
   const all = useEvents();
   const { on } = useContent();
+  const nsOn = on('calendar_nanakshahi'); // feat_calendar_nanakshahi
   const remindersFix = on('reminders_fix'); // feat_reminders_fix
   const [filter, setFilter] = useState<FilterKey>('all');
   const events = useMemo(() => filterEvents(all, filter), [all, filter]);
@@ -82,6 +84,9 @@ export default function CalendarScreen() {
   const isThisMonth = view.year === now.getFullYear() && view.month === now.getMonth() + 1;
   const go = (delta: number) => { setView((v) => addMonths(v.year, v.month, delta)); setSelected(null); };
   const dayEvents = selected ? byDay.get(selected) ?? [] : [];
+  const span = nsOn ? nanakshahiSpan(view.year, view.month) : null;
+  const nsToday = nanakshahi(now);
+  const monthList = useMemo(() => [...byDay].sort(([a], [b]) => a - b).flatMap(([day, evs]) => evs.map((event) => ({ event, date: new Date(view.year, view.month - 1, day) }))), [byDay, view]);
   const weeks = Array.from({ length: cells.slice(35).some(Boolean) ? 6 : 5 }, (_, w) => cells.slice(w * 7, w * 7 + 7));
 
   return (
@@ -91,6 +96,13 @@ export default function CalendarScreen() {
         <Text accessibilityRole="header" accessibilityLiveRegion="polite" style={[type.title, { color: t.ink, flex: 1, textAlign: 'center' }]}>{monthTitle(view.year, view.month)}</Text>
         <MonthButton icon="chevron-forward" label="Next month" onPress={() => go(1)} />
       </View>
+      {span ? (
+        <View style={{ alignItems: 'center', marginBottom: 8 }}>
+          <Text style={[type.small, { color: t.sub }]}>{`Nanakshahi: ${span.latin}`}</Text>
+          <GText size={16} muted>{span.gurmukhi}</GText>
+          {isThisMonth ? <Text style={[type.small, { color: t.sub }]}>{`Today: ${nsToday.day} ${nsToday.name} ${nsToday.year}`}</Text> : null}
+        </View>
+      ) : null}
       {!isThisMonth ? (
         <View style={{ alignItems: 'center', marginBottom: 8 }}>
           <Pill label="Today" icon="today-outline" onPress={() => { setView({ year: now.getFullYear(), month: now.getMonth() + 1 }); setSelected(null); }} />
@@ -152,6 +164,17 @@ export default function CalendarScreen() {
           <ListGroup>
             {dayEvents.map((e) => <EventRow key={e.id} event={e} date={new Date(view.year, view.month - 1, selected)} onOpen={() => setOpen(e)} onMessage={setMessage} />)}
           </ListGroup>
+        </>
+      ) : null}
+
+      {nsOn ? (
+        <>
+          <SectionTitle title={`Events in ${monthTitle(view.year, view.month)}`} />
+          {monthList.length === 0 ? <P muted>{filter === 'all' ? 'No events this month.' : 'No events of this type this month.'}</P> : (
+            <ListGroup>
+              {monthList.map((o) => <EventRow key={o.event.id} event={o.event} date={o.date} onOpen={() => setOpen(o.event)} onMessage={setMessage} />)}
+            </ListGroup>
+          )}
         </>
       ) : null}
 
