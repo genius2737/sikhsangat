@@ -34,10 +34,10 @@ class BgVoiceModule : Module() {
       val info = context.packageManager.getPackageInfo(context.packageName, PackageManager.GET_PERMISSIONS)
       info.requestedPermissions?.contains("android.permission.SYSTEM_ALERT_WINDOW") == true
     }
-    // Asked just before a line is spoken: "call", "other" (something else is playing) or "free".
+    // Asked just before a line is spoken: "incall", "other" (something else is playing) or "free".
     Function("soundState") {
       val am = context.getSystemService(AudioManager::class.java)
-      if (am.mode != AudioManager.MODE_NORMAL) "call" else if (am.isMusicActive) "other" else "free"
+      if (am.mode != AudioManager.MODE_NORMAL) "incall" else if (am.isMusicActive) "other" else "free"
     }
     Function("canDrawOverlays") { Settings.canDrawOverlays(context) }
     Function("notificationsAllowed") {

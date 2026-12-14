@@ -21,7 +21,7 @@ export const V = {
     interval: { en: 'Interval', pa: 'ਵਕਫ਼ਾ', hi: 'अंतराल' },
     voice: { en: 'Voice', pa: 'ਆਵਾਜ਼', hi: 'आवाज़' },
     mixer: { en: 'Mixer', pa: 'ਮਿਕਸਰ', hi: 'मिक्सर' },
-    help: { en: 'Help', pa: 'ਮਦਦ', hi: 'मदद' },
+    guide: { en: 'Help', pa: 'ਮਦਦ', hi: 'मदद' },
     allday: { en: 'Run all day', pa: 'ਸਾਰਾ ਦਿਨ ਚਲਾਓ', hi: 'पूरे दिन चलाएँ' },
   },
   menu: { en: 'Sections', pa: 'ਭਾਗ', hi: 'खंड' },

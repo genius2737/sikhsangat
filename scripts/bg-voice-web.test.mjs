@@ -110,8 +110,8 @@ await check('390px: Run all day says honestly that a browser cannot run with the
 });
 await check('1280px: side menu with every section; Mixer volumes never reach silence', { width: 1280 }, async ({ page }) => {
   await page.goto(origin + '/affirmations/voice');
-  for (const n of SECTIONS) await page.getByRole('menuitem', { name: n, exact: true }).waitFor({ timeout: 20000 });
-  await page.getByRole('menuitem', { name: 'Mixer', exact: true }).click();
+  for (const n of SECTIONS) await page.getByRole('tab', { name: n, exact: true }).waitFor({ timeout: 20000 });
+  await page.getByRole('tab', { name: 'Mixer', exact: true }).click();
   await page.getByText('25%').first().waitFor();
   for (let i = 0; i < 8; i++) await page.getByRole('button', { name: /^Quieter: Voice volume/ }).click({ trial: false }).catch(() => {});
   await page.getByText('5%').first().waitFor();

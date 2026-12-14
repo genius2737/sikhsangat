@@ -5,6 +5,7 @@ import { Platform, Pressable, Text, useWindowDimensions, View } from 'react-nati
 import { Stack } from 'expo-router';
 import * as Speech from 'expo-speech';
 import { Button, Card, Screen, SectionTitle, type, useTheme } from '@/ui';
+import { radius } from '@/theme';
 import { useContent } from '@/content';
 import { TextBox } from '@/keyboard/Keyboard';
 import { useOnboarding } from '@/onboarding/store';
@@ -23,8 +24,8 @@ import { V, helpLines, statusText, t3 } from '@/affirmations/bgvoiceText';
 import { useAffirmations } from '@/affirmations/storage';
 import { useDark } from '@/store';
 
-type SectionId = 'start' | 'lines' | 'position' | 'look' | 'interval' | 'voice' | 'mixer' | 'help' | 'allday';
-const SECTION_IDS: SectionId[] = ['start', 'lines', 'position', 'look', 'interval', 'voice', 'mixer', 'help', 'allday'];
+type SectionId = 'start' | 'lines' | 'position' | 'look' | 'interval' | 'voice' | 'mixer' | 'guide' | 'allday';
+const SECTION_IDS: SectionId[] = ['start', 'lines', 'position', 'look', 'interval', 'voice', 'mixer', 'guide', 'allday'];
 const WIDE = 760;
 const os = Platform.OS === 'ios' ? 'ios' : Platform.OS === 'android' ? 'android' : 'web';
 
@@ -151,7 +152,7 @@ export default function BackgroundVoiceSettings() {
             {!lines.length ? <Help>{L(V.noLines)}</Help> : (
               <>
                 <TextBox value={search} onChangeText={setSearch} placeholder={L(V.searchLines)} accessibilityLabel={L(V.searchLines)} placeholderTextColor={t.sub}
-                  style={[type.body, { color: t.ink, borderWidth: 1, borderColor: t.line, borderRadius: 12, paddingHorizontal: 12, minHeight: 48 }]} />
+                  style={[type.body, { color: t.ink, borderWidth: 1, borderColor: t.line, borderRadius: radius.control, paddingHorizontal: 12, minHeight: 48 }]} />
                 {!shownLines.length ? <Help>{L(V.noMatch)}</Help> : shownLines.map((l) => (
                   <Toggle key={l.id} label={l.text} value={!ev.unticked.includes(l.id)}
                     onChange={(v) => setEverywhere({ unticked: v ? ev.unticked.filter((x) => x !== l.id) : [...ev.unticked, l.id] })} />
@@ -165,10 +166,10 @@ export default function BackgroundVoiceSettings() {
         return (
           <>
             <Help>{L(V.positionHelp)}</Help>
-            <View accessible accessibilityLabel={L(V.sections.position)} style={{ alignSelf: 'flex-start', width: 120, height: 200, borderRadius: 18, borderWidth: 2, borderColor: t.line, backgroundColor: t.card, overflow: 'hidden' }}>
+            <View accessible accessibilityLabel={L(V.sections.position)} style={{ alignSelf: 'flex-start', width: 120, height: 200, borderRadius: radius.tile, borderWidth: 2, borderColor: t.line, backgroundColor: t.card, overflow: 'hidden' }}>
               {(() => {
                 const band = ev.position === 'top' ? [14, 16] : ev.position === 'middle' ? [38, 20] : ev.position === 'bottom' ? [60, 16] : [18, 56];
-                return <View style={{ position: 'absolute', left: 10, right: 10, top: `${band[0]}%`, height: `${band[1]}%`, borderRadius: 8, backgroundColor: t.accent, opacity: 0.35 }} />;
+                return <View style={{ position: 'absolute', left: 10, right: 10, top: `${band[0]}%`, height: `${band[1]}%`, borderRadius: radius.control, backgroundColor: t.accent, opacity: 0.35 }} />;
               })()}
             </View>
             <Choice label={L(V.sections.position)} value={ev.position} options={POSITIONS.map((p) => [p, L(V.positions[p])])} onChange={(p) => setEverywhere({ position: p })} />
@@ -180,7 +181,7 @@ export default function BackgroundVoiceSettings() {
         return (
           <>
             <Label>{L(V.preview)}</Label>
-            <View accessible accessibilityLabel={`${L(V.preview)}: ${L(V.sampleLine)}`} style={{ padding: 20, borderRadius: 14, backgroundColor: t.card, borderWidth: 1, borderColor: t.line }}>
+            <View accessible accessibilityLabel={`${L(V.preview)}: ${L(V.sampleLine)}`} style={{ padding: 20, borderRadius: radius.control, backgroundColor: t.card, borderWidth: 1, borderColor: t.line }}>
               <Text style={{ color: colourFor(ev.colour, dark), opacity: Math.max(op, 0.6), fontSize: sz, lineHeight: sz * 1.9 }}>{L(V.sampleLine)}</Text>
             </View>
             <Label>{L(V.size)}</Label>
@@ -245,7 +246,7 @@ export default function BackgroundVoiceSettings() {
           </>
         );
       }
-      case 'help':
+      case 'guide':
         return <>{helpLines(lang).map((h, i) => <Text key={i} style={[type.body, { color: t.ink, marginBottom: 8 }]}>{h}</Text>)}</>;
       case 'allday': {
         const a = vp.allDay;
@@ -258,7 +259,7 @@ export default function BackgroundVoiceSettings() {
         return (
           <>
             <Text style={[type.body, { color: t.ink }]}>{L(V.allDayIntro)}</Text>
-            <Card tone="sand"><Text accessibilityRole="alert" style={[type.body, { color: t.ink }]}>{L(V.batteryWarn)}</Text></Card>
+            <Card tone="sand"><Text accessibilityLiveRegion="polite" style={[type.body, { color: t.ink }]}>{L(V.batteryWarn)}</Text></Card>
             <Toggle label={L(V.allDayOn)} value={a.on} onChange={(v) => setAll({ on: v, warningSeen: true })} />
             <SectionTitle title={L(V.permsTitle)} />
             {keys.map((k) => {
@@ -302,10 +303,10 @@ export default function BackgroundVoiceSettings() {
       <Screen>
         {wide ? (
           <View style={{ flexDirection: 'row', gap: 24, alignItems: 'flex-start' }}>
-            <View accessibilityRole="menu" style={{ width: 200, gap: 6 }}>
+            <View accessibilityRole="tablist" style={{ width: 200, gap: 6 }}>
               {ids.map((id) => (
-                <Pressable key={id} accessibilityRole="menuitem" accessibilityState={{ selected: section === id }} accessibilityLabel={title(id)} onPress={() => setOpen(id)}
-                  style={{ minHeight: 48, justifyContent: 'center', paddingHorizontal: 14, borderRadius: 12, backgroundColor: section === id ? t.card : 'transparent', borderWidth: 1, borderColor: section === id ? t.line : 'transparent' }}>
+                <Pressable key={id} accessibilityRole="tab" accessibilityState={{ selected: section === id }} aria-selected={section === id} accessibilityLabel={title(id)} onPress={() => setOpen(id)}
+                  style={{ minHeight: 48, justifyContent: 'center', paddingHorizontal: 14, borderRadius: radius.control, backgroundColor: section === id ? t.card : 'transparent', borderWidth: 1, borderColor: section === id ? t.line : 'transparent' }}>
                   <Text style={[section === id ? type.bodyStrong : type.body, { color: t.ink }]}>{title(id)}</Text>
                 </Pressable>
               ))}
@@ -321,7 +322,7 @@ export default function BackgroundVoiceSettings() {
             <Text accessibilityRole="header" style={[type.title, { color: t.ink }]}>{L(V.menu)}</Text>
             {ids.map((id) => (
               <Pressable key={id} accessibilityRole="button" accessibilityLabel={title(id)} onPress={() => setOpen(id)}
-                style={{ minHeight: 56, justifyContent: 'center', paddingHorizontal: 16, borderRadius: 14, backgroundColor: t.card, borderWidth: 1, borderColor: t.line }}>
+                style={{ minHeight: 56, justifyContent: 'center', paddingHorizontal: 16, borderRadius: radius.control, backgroundColor: t.card, borderWidth: 1, borderColor: t.line }}>
                 <Text style={[type.bodyStrong, { color: t.ink }]}>{title(id)}</Text>
               </Pressable>
             ))}

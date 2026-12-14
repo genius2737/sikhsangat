@@ -138,7 +138,7 @@ export default function BackgroundVoice() {
       if (!line) return;
       let sound = 'free';
       try { sound = native?.soundState() ?? 'free'; } catch {}
-      if (sound === 'call') return; // never talk over a phone call
+      if (sound === 'incall') return; // never talk over a phone call
       // Our own background sound also counts as "playing" for the phone, so it is not treated as another app.
       const vol = effectiveVolume(c.vp, c.otherAudio || c.ducked || (sound === 'other' && !bg.playing));
       Speech.stop().catch(() => {});

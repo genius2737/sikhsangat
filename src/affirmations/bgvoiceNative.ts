@@ -7,7 +7,7 @@ import { requireOptionalNativeModule } from 'expo';
 export type ServiceAction = 'play' | 'pause' | 'stop' | 'focus-lost' | 'focus-duck' | 'focus-back' | 'tick';
 type NativeBgVoice = {
   overlayInBuild(): boolean;
-  soundState(): 'call' | 'other' | 'free';
+  soundState(): 'incall' | 'other' | 'free';
   canDrawOverlays(): boolean;
   notificationsAllowed(): boolean;
   batteryOptimisationIgnored(): boolean;
