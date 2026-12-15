@@ -544,8 +544,8 @@
     "gurmukhi": "ਪੋਥੀ",
     "hindi": "पोथी",
     "en": "A Pothi is a book of Gurbani. Guru Granth Sahib is also called the Pothi Sahib. In this app a Pothi is a collection of shabads to read, such as a gutka.",
-    "pa": "",
-    "hi": "",
+    "pa": "ਪੋਥੀ ਗੁਰਬਾਣੀ ਦੀ ਕਿਤਾਬ ਹੈ। ਗੁਰੂ ਗ੍ਰੰਥ ਸਾਹਿਬ ਨੂੰ ਪੋਥੀ ਸਾਹਿਬ ਵੀ ਕਿਹਾ ਜਾਂਦਾ ਹੈ। ਇਸ ਐਪ ਵਿੱਚ ਪੋਥੀ ਪੜ੍ਹਨ ਲਈ ਸ਼ਬਦਾਂ ਦਾ ਸੰਗ੍ਰਹਿ ਹੈ, ਜਿਵੇਂ ਗੁਟਕਾ।",
+    "hi": "पोथी गुरबाणी की पुस्तक है। गुरु ग्रंथ साहिब को पोथी साहिब भी कहा जाता है। इस ऐप में पोथी पढ़ने के लिए शब्दों का संग्रह है, जैसे गुटका।",
     "sources": "Written for this app from common usage; to be checked by a granthi",
     "review": "needs review"
   },
@@ -555,8 +555,8 @@
     "gurmukhi": "ਲੜੀਵਾਰ",
     "hindi": "लड़ीवार",
     "en": "A way of writing Gurbani with no spaces between the words, as in the Guru Granth Sahib. The app can show the text this way or with spaces.",
-    "pa": "",
-    "hi": "",
+    "pa": "ਗੁਰਬਾਣੀ ਲਿਖਣ ਦਾ ਇੱਕ ਢੰਗ, ਜਿਸ ਵਿੱਚ ਸ਼ਬਦਾਂ ਵਿਚਕਾਰ ਖਾਲੀ ਥਾਂ ਨਹੀਂ ਹੁੰਦੀ, ਜਿਵੇਂ ਗੁਰੂ ਗ੍ਰੰਥ ਸਾਹਿਬ ਵਿੱਚ। ਐਪ ਪਾਠ ਨੂੰ ਇਸ ਤਰ੍ਹਾਂ ਜਾਂ ਵਿੱਥ ਨਾਲ ਦਿਖਾ ਸਕਦੀ ਹੈ।",
+    "hi": "गुरबाणी लिखने का एक ढंग, जिसमें शब्दों के बीच खाली स्थान नहीं होता, जैसे गुरु ग्रंथ साहिब में। ऐप पाठ को इस तरह या खाली स्थान के साथ दिखा सकता है।",
     "sources": "Written for this app from common usage; to be checked by a granthi",
     "review": "needs review"
   },
@@ -566,8 +566,8 @@
     "gurmukhi": "ਵਿਆਖਿਆ",
     "hindi": "व्याख्या",
     "en": "The explanation of a shabad, line by line, given by a scholar or a granthi.",
-    "pa": "",
-    "hi": "",
+    "pa": "ਕਿਸੇ ਸ਼ਬਦ ਦੀ ਤੁਕ-ਦਰ-ਤੁਕ ਵਿਆਖਿਆ, ਜੋ ਕੋਈ ਵਿਦਵਾਨ ਜਾਂ ਗ੍ਰੰਥੀ ਕਰਦਾ ਹੈ।",
+    "hi": "किसी शब्द की पंक्ति-दर-पंक्ति व्याख्या, जो कोई विद्वान या ग्रंथी करता है।",
     "sources": "Written for this app from common usage; to be checked by a granthi",
     "review": "needs review"
   },
@@ -577,8 +577,8 @@
     "gurmukhi": "ਅੰਗ",
     "hindi": "अंग",
     "en": "A page of Guru Granth Sahib. Literally a limb; the Guru Granth Sahib has 1430 Angs, and every printed copy has the same Ang numbers.",
-    "pa": "",
-    "hi": "",
+    "pa": "ਗੁਰੂ ਗ੍ਰੰਥ ਸਾਹਿਬ ਦਾ ਇੱਕ ਪੰਨਾ। ਅੱਖਰੀ ਅਰਥ ਅੰਗ ਹੈ; ਗੁਰੂ ਗ੍ਰੰਥ ਸਾਹਿਬ ਦੇ 1430 ਅੰਗ ਹਨ ਅਤੇ ਹਰ ਛਪੀ ਬੀੜ ਵਿੱਚ ਅੰਗ ਦੇ ਨੰਬਰ ਇੱਕੋ ਹਨ।",
+    "hi": "गुरु ग्रंथ साहिब का एक पृष्ठ। शाब्दिक अर्थ अंग है; गुरु ग्रंथ साहिब के 1430 अंग हैं और हर छपी बीड़ में अंग के नंबर एक ही हैं।",
     "sources": "Written for this app from common usage; to be checked by a granthi",
     "review": "needs review"
   },
@@ -588,8 +588,8 @@
     "gurmukhi": "ਮਾਲਾ",
     "hindi": "माला",
     "en": "A string of 108 beads used to count repetitions of the Name (Simran). One round of the beads is one mala. In the app, a mala is 108 counts.",
-    "pa": "",
-    "hi": "",
+    "pa": "ਨਾਮ ਦੇ ਜਾਪ ਦੀ ਗਿਣਤੀ ਲਈ 108 ਮਣਕਿਆਂ ਦੀ ਮਾਲਾ। ਮਣਕਿਆਂ ਦਾ ਇੱਕ ਚੱਕਰ ਇੱਕ ਮਾਲਾ ਹੈ। ਐਪ ਵਿੱਚ ਇੱਕ ਮਾਲਾ 108 ਗਿਣਤੀਆਂ ਦੀ ਹੈ।",
+    "hi": "नाम के जाप की गिनती के लिए 108 मनकों की माला। मनकों का एक चक्कर एक माला है। ऐप में एक माला 108 गिनतियों की है।",
     "sources": "Written for this app from common usage; to be checked by a granthi",
     "review": "needs review"
   }
