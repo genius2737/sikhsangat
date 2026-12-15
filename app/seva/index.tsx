@@ -12,6 +12,7 @@ import { LangPicker } from '@/paath/components';
 import { keepGuestEvents, moveGuestEvents, sync, usePoints } from '@/points/store';
 import { Calendar } from '@/points/Calendar';
 import { WORDS } from '@/points/strings';
+import { DIARY } from '@/points/diary';
 
 const PERIODS = ['week', 'month', 'all'] as const;
 const clock = (min: number) => `${Math.floor(min / 60) % 12 || 12}:${String(min % 60).padStart(2, '0')} ${min % 1440 < 720 ? 'AM' : 'PM'}`;
@@ -24,6 +25,7 @@ export default function Seva() {
   const p = usePoints();
   const [period, setPeriod] = useState<(typeof PERIODS)[number]>('week');
   const live = on('points');
+  const diary = on('seva_private_diary'); // no points or leaderboard; the days stay private
   useFocusEffect(useCallback(() => { if (live) sync(); }, [live]));
   const title = <Stack.Screen options={{ title: w.title }} />;
   if (!live) return <Screen style={column}>{title}<StateNote art={EmptySaved} body={w.off} /></Screen>;
@@ -53,7 +55,7 @@ export default function Seva() {
         <Text accessibilityRole="header" style={[typo('title', head), { color: t.ink, textAlign: 'center', marginTop: 8 }]}>{head}</Text>
         {!lit && !n ? say(w.freshDetail, 'body') : null}
         {o.streak.longest > 0 ? say(w.longest(o.streak.longest)) : null}
-        {say(w.heart)}
+        {say(diary ? DIARY.heart : w.heart)}
       </View>
 
       {p.offer ? (
@@ -75,14 +77,15 @@ export default function Seva() {
 
       <SectionTitle title={w.today} />
       <Card>
-        <Text style={[typo('heading', w.points(o.today.points)), { color: t.ink }]}>{w.points(o.today.points)}</Text>
-        <Text style={[typo('body', w.todayDone(o.today.paath, o.today.mala)), { color: t.sub, marginBottom: 12 }]}>{w.todayDone(o.today.paath, o.today.mala)}</Text>
+        {diary ? null : <Text style={[typo('heading', w.points(o.today.points)), { color: t.ink }]}>{w.points(o.today.points)}</Text>}
+        <Text style={[typo(diary ? 'heading' : 'body', w.todayDone(o.today.paath, o.today.mala)), { color: diary ? t.ink : t.sub, marginBottom: 12 }]}>{diary ? DIARY.today(o.today.paath, o.today.mala) : w.todayDone(o.today.paath, o.today.mala)}</Text>
         <Row>
           <Button title={w.nitnem} tone="ghost" icon="book-outline" onPress={() => router.push('/nitnem')} />
           <Button title={w.simran} tone="ghost" icon="mala" onPress={() => router.push('/simran')} />
         </Row>
       </Card>
 
+      {diary ? null : <>
       <SectionTitle title={w.yours} />
       <Row style={{ marginBottom: 12 }}>
         {PERIODS.map((k) => <Pill key={k} label={w[k]} active={period === k} onPress={() => setPeriod(k)} />)}
@@ -92,14 +95,15 @@ export default function Seva() {
         <ListItem label={w.total} right={figure(b.total, 'title')} />
       </ListGroup>
       <Text style={[typo('small', w.total), { color: t.sub }]}>{w.rules(c.caps.paathPerBani, c.caps.malasPerDay)}</Text>
+      </>}
 
-      <SectionTitle title={w.calendar} />
+      <SectionTitle title={diary ? DIARY.days : w.calendar} />
       <Card>
         <Calendar days={o.days} today={o.day} words={w} />
       </Card>
       <Text style={[typo('small', w.calendarHint), { color: t.sub, marginBottom: 12 }]}>{w.calendarHint}</Text>
 
-      {API_URL ? (
+      {API_URL && !diary ? (
         <ListGroup>
           <ListItem icon="people" label={w.board} detail={w.boardDetail} href="/seva/board" />
         </ListGroup>
