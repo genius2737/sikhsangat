@@ -223,6 +223,7 @@ export default function Settings() {
         <Toggle label={ct('English translation')} value={s.english} onChange={(v) => setSetting('english', v)} />
         <Toggle label={ct('Roman transliteration')} value={s.translit} onChange={(v) => setSetting('translit', v)} />
         <Toggle label={ct('Larivaar')} value={s.larivaar} onChange={(v) => setSetting('larivaar', v)} />
+        {on('keep_awake') ? <Toggle label={ct('Keep screen on while reading')} value={s.keepAwake} onChange={(v) => setSetting('keepAwake', v)} /> : null}
         <ListItem label={ct('Reset reading progress')} detail={ct('Start every bani and Ang from the beginning.')} onPress={() => confirmResetReading(clearProgress)} />
       </ListGroup>
       {tour.flagOn ? (
