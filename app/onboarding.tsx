@@ -12,6 +12,7 @@ import { MAX_FONT, MIN_FONT, FONT_STEP, clampFont } from '@/settings';
 import { useOnboarding } from '@/onboarding/store';
 import { LANGS, LANG_NAMES, STEPS, meaningSettings, nextStep, prevStep, stepFont, stepIndex, type Step } from '@/onboarding/logic';
 import { joinClosingMarks } from '@/reader/closing';
+import { markNoteSeen } from '@/sggsState';
 
 // A line of Gurbani as BaniDB gives it, shown only so the size can be judged.
 const SAMPLE = 'ਸੋਚੈ ਸੋਚਿ ਨ ਹੋਵਈ ਜੇ ਸੋਚੀ ਲਖ ਵਾਰ ॥';
@@ -109,7 +110,8 @@ export default function Onboarding() {
         <Text accessibilityRole="header" style={[typo('title', title), { color: th.ink }]}>{title}</Text>
         {body ? <Text style={[typo('reading', body), { color: th.sub }]}>{body}</Text> : null}
         {step === 'language' ? <Language /> : step === 'size' ? <Size /> : step === 'reminders' ? <ReminderStep /> : step === 'respect' ? <Respect /> : null}
-        <Button title={t(after ? 'next' : 'done')} onPress={() => (after ? setStep(after) : finish(true))} />
+        {/* The word on respect is asked once: read here, the Guru Granth Sahib screen does not ask again. */}
+        <Button title={t(after ? 'next' : 'done')} onPress={() => { if (step === 'respect') markNoteSeen(); if (after) setStep(after); else finish(true); }} />
       </View>
     </Screen>
   );

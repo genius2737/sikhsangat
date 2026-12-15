@@ -11,6 +11,7 @@ import type { FolderId } from '@/sources/logic';
 import { Loading, openTarget, useLoad, useStrings } from '@/sources/components';
 import { ScopedBox, useScoped } from '@/search/Scoped';
 import { baniText } from '@/search/hooks';
+import { baniTitle } from '@/paath/logic';
 
 export default function Banis() {
   const t = useTheme();
@@ -26,7 +27,7 @@ export default function Banis() {
     <ListItem
       key={b.id}
       label={b.gurmukhi || `Bani ${b.id}`}
-      detail={[b.translit, b.needsReview ? L.needsReview : ''].filter(Boolean).join(' · ')}
+      detail={[baniTitle(b.id, b.translit), b.needsReview ? L.needsReview : ''].filter(Boolean).join(' · ')}
       onPress={() => openTarget({ kind: 'bani', n: b.id, len: 's' })}
     />
   );

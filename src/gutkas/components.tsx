@@ -12,6 +12,7 @@ import { getBaniList } from '@/sources/api';
 import { Loading, useLoad } from '@/sources/components';
 import { useApp } from '@/store';
 import { joinClosingMarks } from '@/reader/closing';
+import { baniTitle } from '@/paath/logic';
 import { openTarget } from '@/sources/components';
 import { baniKey, isNitnem } from './logic';
 import { toggleNitnemExtra, useExtraNitnem } from './store';
@@ -38,13 +39,14 @@ export function BaniRow({ id, gurmukhi, translit, L, last }: { id: number; gurmu
   const key = baniKey(id);
   const fav = isFav(key);
   const added = extra.includes(id);
-  const name = translit || gurmukhi || `Bani ${id}`;
+  const title = baniTitle(id, translit);
+  const name = title || gurmukhi || `Bani ${id}`;
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', minHeight: MIN_TOUCH + 8, borderBottomWidth: last ? 0 : 1, borderBottomColor: t.line }}>
       <Pressable onPress={() => openBani(id)} accessibilityRole="button" accessibilityLabel={L.open(name)}
         style={({ pressed }) => ({ flex: 1, minHeight: MIN_TOUCH + 8, justifyContent: 'center', paddingVertical: 8, paddingHorizontal: 4, opacity: pressed ? 0.7 : 1 })}>
         {gurmukhi ? <Text style={{ fontFamily: fonts.gurmukhi, fontSize: 19, lineHeight: GURMUKHI_LINE(19), color: t.ink }}>{joinClosingMarks(gurmukhi)}</Text> : null}
-        {translit ? <Text style={[type.small, { color: t.sub }]}>{translit}</Text> : null}
+        {title ? <Text style={[type.small, { color: t.sub }]}>{title}</Text> : null}
       </Pressable>
       <Round icon={fav ? 'heart' : 'heart-outline'} on={fav} label={fav ? L.unfav(name) : L.fav(name)} onPress={() => toggleFav(key)} />
       {isNitnem(id) ? <View style={{ width: MIN_TOUCH }} /> : (

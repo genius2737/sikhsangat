@@ -43,6 +43,9 @@ export const BANI_NAMES: Record<number, string> = {
   22: 'Aarti', 24: 'Ardas', 34: 'Sidh Gosht', 38: 'Raagmala', 90: 'Asa di Vaar', 11: 'Laavan', 1: 'Gur Mantar',
 };
 export const baniName = (id: number) => BANI_NAMES[id] ?? `Bani ${id}`;
+// The name a list or header shows: ours where there is one. BaniDB's spelling ("aradhaas", "ana(n)dh saahib") is for
+// typing and reading along, not a title; for a bani without our own name it is shown without its "(n)" marks.
+export const baniTitle = (id: number, translit: string) => BANI_NAMES[id] ?? translit.replace(/\(n\)/gi, 'n');
 
 // ---------- languages ----------
 export type Lang = 'pa' | 'en' | 'hi';

@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import {
   DASAM_IDS, DEFAULT_WPM, FIXED_ORDER, FOLDER_NAMES, LANGS, MAX_WPM, MIN_LINE_MS, MIN_WPM, NITNEM_IDS, TEXT,
-  baniFolders, folderFor, versionsText, MY_NITNEM_MAX, addToMyNitnem, cleanMyNitnem, inMyNitnem, myNitnemView, removeFromMyNitnem,
+  baniFolders, baniTitle, folderFor, versionsText, MY_NITNEM_MAX, addToMyNitnem, cleanMyNitnem, inMyNitnem, myNitnemView, removeFromMyNitnem,
   clampWpm, cleanItems, creditLine, folderOf, groupByFolder, itemsFor, karaokeMode, lineAt, lineMs, paceSchedule, rescale,
   timedSchedule, timesFit, totalMs, wordCount, youtubeId,
 } from './logic.ts';
@@ -184,6 +184,21 @@ test('my Nitnem is behind feat_my_nitnem, default off', () => {
   assert.match(read('../../backend/server.js'), /key: 'feat_my_nitnem'/);
   assert.match(read('../../app/paath/mynitnem.tsx'), /on\('my_nitnem'\)/);
   assert.match(read('./components.tsx'), /on\('my_nitnem'\)/);
+});
+
+test('Library recordings count in the bani folders, and a bani with only those gets a place', () => {
+  const f = baniFolders([item()], { 2: 3, 31: 2 });
+  assert.equal(f.find((x) => x.baniId === 2).count, 4);
+  assert.equal(f.find((x) => x.baniId === 4).count, 0);
+  assert.equal(f.find((x) => x.baniId === 31).count, 2);
+  assert.equal(folderFor([], 90, { 90: 1 }).count, 1);
+  assert.deepEqual(groupByFolder([], [2]), [{ id: 'nitnem', banis: [{ baniId: 2, items: [] }] }]);
+});
+
+test('titles: our clean name, else BaniDB's spelling without its (n) marks', () => {
+  assert.equal(baniTitle(24, 'aradhaas'), 'Ardas');
+  assert.equal(baniTitle(10, 'ana(n)dh saahib'), 'Anand Sahib');
+  assert.equal(baniTitle(999, 'baa(n)Te'), 'baanTe');
 });
 
 let failed = 0;
