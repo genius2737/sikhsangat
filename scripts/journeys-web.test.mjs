@@ -78,6 +78,7 @@ let failures = 0, passed = 0;
 let onFail = async () => {};
 const failed = [];
 async function check(name, fn) {
+  if (process.env.JOURNEY_ONLY && !name.includes(process.env.JOURNEY_ONLY)) return;
   try { await fn(); passed++; console.log(`ok  : ${name}`); }
   catch (e) {
     failures++; failed.push(name);
@@ -712,6 +713,81 @@ async function main() {
         }
       });
     }
+
+    // Search filter chips change the results (job 211), at phone and desktop width.
+    for (const [width, height] of (process.env.JOURNEY_OFF || '').includes('feat_search_scopes') ? [] : [[390, 800], [1280, 800]]) {
+      await check(`Search filter chips at ${width} px: results follow the chip, a second press clears it, kept on back`, async () => {
+        await page.setViewportSize({ width, height });
+        const chip = (name) => page.getByRole('button', { name, exact: true }).first();
+        const pressed = async (name) => (await chip(name).getAttribute('aria-pressed')) === 'true';
+        const heads = () => page.getByRole('heading').allInnerTexts().then((a) => a.filter((t) => /\(/.test(t)).join(' | '));
+        const nand = 'N · Bhai Nand Lal Ji', gurdas = 'B · Bhai Gurdas Ji Vaaran';
+        try {
+          await go('/search');
+          const box = page.getByRole('textbox', { name: 'Search the whole app' }).first();
+          await box.fill('amritvela');
+          await text(/^Radio \(\d+\)$/).waitFor({ timeout: 15000 });
+          await chip(nand).click();
+          await btn('Clear filter').waitFor({ timeout: 15000 });
+          assert(await pressed(nand), 'the chip shows pressed');
+          assert((await text(/^Radio \(\d+\)$/).count()) === 0, 'results that are not from Bhai Nand Lal Ji stay');
+          await chip(nand).click();
+          await text(/^Radio \(\d+\)$/).waitFor({ timeout: 15000 });
+          assert(!(await pressed(nand)), 'a second press clears the chip');
+          await chip(nand).click();
+          await btn('Clear filter').click();
+          await text(/^Radio \(\d+\)$/).waitFor({ timeout: 15000 });
+          await box.fill('gobind');
+          await chip(nand).click();
+          await text(/^Granths \(\d+\)$/).waitFor({ timeout: 20000 });
+          await page.waitForTimeout(1500);
+          const fromNand = await page.locator('body').innerText();
+          await chip(gurdas).click();
+          await page.waitForTimeout(2500);
+          assert(await pressed(gurdas) && !(await pressed(nand)), 'one source at a time');
+          assert((await page.locator('body').innerText()) !== fromNand, 'the lines change with the source');
+          await page.getByRole('button', { name: 'Banis', exact: true }).first().click();
+          assert(await pressed('Banis') && await pressed(gurdas), 'Banis keeps the source');
+          await chip('Banis').click();
+          assert(!(await pressed('Banis')), 'a second press on a type chip clears it');
+          await chip('Sakhis').click();
+          assert((await chip(gurdas).count()) === 0, 'a type with no Gurbani hides "Gurbani from"');
+          await chip('Sakhis').click();
+          assert(!(await pressed(gurdas)), 'and lets go of the source');
+          await chip(gurdas).click();
+          await text(/^Granths \(\d+\)$/).waitFor({ timeout: 20000 });
+          const before = await heads();
+          await page.getByRole('button', { name: /^See all in Granths|^See all .* in Granths/ }).first().click();
+          await page.waitForURL(/\/granths/, { timeout: 10000 });
+          await page.goBack();
+          await page.waitForTimeout(1500);
+          assert(await pressed(gurdas), 'the chip stays on back');
+          assert((await heads()).includes(before.split(' | ')[0]), 'the filtered results stay on back');
+          await chip(gurdas).click();
+          assert((await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)) <= 1, 'scrolls sideways');
+        } finally {
+          await page.setViewportSize({ width: 360, height: 740 });
+        }
+      });
+    }
+
+    await check('Controls that did nothing: greyed when they cannot work, and a plain answer when pressed', async () => {
+      const off = async (name) => (await btn(name).getAttribute('aria-disabled')) === 'true';
+      await go('/sggs?ang=1');
+      await btn('Previous Ang (this is the first)').waitFor({ timeout: 15000 });
+      assert(await off('Previous Ang (this is the first)'), 'Previous is greyed on the first Ang');
+      await go('/pothi');
+      await page.getByTestId('pad-key-Delete last letter').waitFor({ timeout: 15000 });
+      assert((await page.getByTestId('pad-key-Delete last letter').getAttribute('aria-disabled')) === 'true', 'Delete is greyed with nothing typed');
+      await page.locator('[data-testid^="pad-key-"]').first().click();
+      assert((await page.getByTestId('pad-key-Delete last letter').getAttribute('aria-disabled')) !== 'true', 'Delete works after a letter');
+      await go('/pothi/shabad');
+      await btn('Kirtan Pothi').click();
+      await page.waitForURL(/\/pothi$/, { timeout: 10000 });
+      await go('/daily-hukamnama');
+      await btn('Remind me when it arrives').click();
+      await text(/Reminders need the Sangat Saathi app/).waitFor({ timeout: 10000 });
+    });
 
     await check('No uncaught page errors during the journeys', async () => {
       assert(!errors.length, errors.slice(0, 5).join(' | '));

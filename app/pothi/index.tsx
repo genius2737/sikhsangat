@@ -108,7 +108,7 @@ export default function Pothi() {
                 <Pill label={S.lettersAnywhere} active={anywhere} onPress={() => setAnywhere(true)} />
               </View>
             )}
-            <LetterPad lang={pad} labels={{ clear: S.space, backspace: S.backspace }} onKey={(k) => setLetters((s) => addLetter(s, k))} onBack={() => setLetters(dropLetter)} onClear={() => setLetters('')} />
+            <LetterPad lang={pad} empty={!letters} labels={{ clear: S.space, backspace: S.backspace }} onKey={(k) => setLetters((s) => addLetter(s, k))} onBack={() => setLetters(dropLetter)} onClear={() => setLetters('')} />
             {lq.count === 1 ? <Message text={S.tooShort} /> : null}
             <Results found={search.found} more={search.more} retry={search.retry} />
           </View>

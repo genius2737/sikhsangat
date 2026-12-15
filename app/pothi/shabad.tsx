@@ -161,7 +161,7 @@ function Reading({ id, listId }: { id: number; listId: string }) {
       {p.night ? <StatusBar style="light" /> : null}
       {p.awake ? <Awake /> : null}
       {err ? (
-        <StateNote kind="error" art={EmptyOffline} body={err === 'missing' ? S.missing : S.loadError} action={S.retry} onAction={() => setAttempt((n) => n + 1)} style={COLUMN} />
+        <StateNote kind="error" art={EmptyOffline} body={err === 'missing' ? S.missing : S.loadError} action={err === 'missing' ? S.title : S.retry} onAction={err === 'missing' ? () => router.replace('/pothi') : () => setAttempt((n) => n + 1)} style={COLUMN} />
       ) : null}
       {!shabad && !err ? <StateNote kind="loading" body={S.loading} /> : null}
       {shabad ? (

@@ -24,6 +24,24 @@ const run = (q, o) => L.arrange(L.searchIndex(idx, q, o), q);
 const jumpId = (q) => run(q).jump?.item.id ?? null;
 const target = (q) => run(q).jump?.item.target;
 
+// ---------- filters (job 211) ----------
+test('"Gurbani from" leaves only Gurbani from that source', () => {
+  const lines = L.rankFound('amritvela', L.lineItems(
+    [{ id: '1', gurmukhi: 'ੳ', english: 'amritvela', translit: '', hindi: '', source: 'G', ang: 1, shabadId: 1, writer: '' },
+     { id: '2', gurmukhi: 'ਅ', english: 'amritvela', translit: '', hindi: '', source: 'N', ang: 2, shabadId: 2, writer: '' }], { pothi: true, sggs: true }));
+  const all = [...L.searchIndex(idx, 'amritvela'), ...lines];
+  assert.ok(all.some((x) => x.item.kind === 'go'));
+  assert.deepEqual(L.fromSource(all, 'N').map((x) => x.item.kind + ':' + x.item.source), ['line:N']);
+  assert.deepEqual(L.fromSource(all, 'R'), []);
+  assert.equal(L.fromSource(all, 'all'), all);
+});
+test('a second press on a chip clears it', () => {
+  assert.equal(L.pickChip('all', 'N'), 'N');
+  assert.equal(L.pickChip('N', 'A'), 'A');
+  assert.equal(L.pickChip('N', 'N'), 'all');
+  assert.equal(L.pickChip('all', 'all'), 'all');
+});
+
 // ---------- text keys ----------
 test('case, accents and punctuation do not matter', () => {
   assert.equal(L.keyOf('HARMÓNIUM!').key, L.keyOf('harmonium').key);

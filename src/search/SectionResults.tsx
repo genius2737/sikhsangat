@@ -26,10 +26,18 @@ import { cleanPage, pageUrl, toPlayerItem } from '@/kirtanlibrary/logic';
 import { BANIS, baniText } from './hooks';
 import {
   baniItems, eventItems, filterRows, guruItems, nameItems, radioItems, rankFound, sakhiItems, trackItems,
-  type Hit, type Item, type Lang, type SourceFilter,
+  S, pickChip, t as tr, type Hit, type Item, type Lang, type SourceFilter,
 } from './logic';
 import { ResultRow } from './ResultRow';
 import { SCOPES, SS, TEXT_OF, resultCount, seeAll, type Scope, type ScopeId } from './scopes';
+
+// Gurbani sections: the only ones "Gurbani from" leaves, and the only type chips it stays chosen with.
+export const GURBANI_SCOPES: (ScopeId | 'all')[] = ['all', 'banis', 'granths'];
+
+// One plain line when nothing is left; with a chip chosen it offers to clear it.
+export function NoResults({ lang, onClear }: { lang: Lang; onClear?: () => void }) {
+  return <StateNote art={EmptySearch} body={SS.none[lang]} action={onClear ? tr(S.clearFilter, lang) : undefined} onAction={onClear} />;
+}
 
 const FIRST = 5;
 const MAX_SHOWN = 30;
@@ -44,7 +52,7 @@ export function ScopeChips({ scope, lang, onPick }: { scope: ScopeId | 'all'; la
   return (
     <ScrollRow contentContainerStyle={{ gap: 8, paddingTop: 12 }} accessibilityLabel={SS.chips[lang]}>
       <Pill label={SS.all[lang]} active={scope === 'all'} onPress={() => onPick('all')} />
-      {shown.map((s) => <Pill key={s.id} label={s.label[lang]} active={scope === s.id} onPress={() => onPick(s.id)} />)}
+      {shown.map((s) => <Pill key={s.id} label={s.label[lang]} active={scope === s.id} onPress={() => onPick(pickChip(scope, s.id))} />)}
     </ScrollRow>
   );
 }
@@ -71,9 +79,11 @@ type Props = {
   query: string; lang: Lang; scope: ScopeId | 'all'; source: SourceFilter;
   local: Hit[]; lines: Hit[]; jump: Hit | null;
   onOpen: (it: Item) => void; onRecent: (q: string) => void;
+  busy: boolean; // Gurbani lines are still on the way
+  onClear?: () => void; // a chip is chosen: how to clear it
 };
 
-export function SectionResults({ query, lang, scope, source, local, lines, jump, onOpen, onRecent }: Props) {
+export function SectionResults({ query, lang, scope, source, local, lines, jump, onOpen, onRecent, busy, onClear }: Props) {
   const th = useTheme();
   const { content, on } = useContent();
   const shownScopes = useShownScopes();
@@ -86,7 +96,7 @@ export function SectionResults({ query, lang, scope, source, local, lines, jump,
   const names = useNameSearch(query, 'all', '');
   const [attempt, setAttempt] = useState(0);
 
-  const kirtan = useRemote(query, on('kirtan_library') && !!API_URL, async (q) => {
+  const kirtan = useRemote(query, on('kirtan_library') && !!API_URL && source === 'all', async (q) => {
     const r = await fetch(pageUrl(API_URL!, { q }, content.version));
     const page = r.ok ? cleanPage(await r.json()) : null;
     if (!page) throw new Error(String(r.status));
@@ -98,7 +108,7 @@ export function SectionResults({ query, lang, scope, source, local, lines, jump,
       })),
     };
   }, attempt);
-  const library = useRemote(query, on('library') && !!API_URL, async (q) => {
+  const library = useRemote(query, on('library') && !!API_URL && source === 'all', async (q) => {
     const j = await getJson(`tracks?${tracksQuery({ q, offset: 0, limit: MAX_SHOWN })}`);
     const r = parseTracks(j);
     return { total: r.total, items: trackItems(r.tracks) };
@@ -128,7 +138,7 @@ export function SectionResults({ query, lang, scope, source, local, lines, jump,
 
   const sections = useMemo(() => {
     const ranked = (items: Item[]) => rankFound(query, items);
-    return shownScopes.filter((s) => scope === 'all' || s.id === scope).map((s): Section => {
+    return shownScopes.filter((s) => (scope === 'all' || s.id === scope) && (source === 'all' || GURBANI_SCOPES.includes(s.id))).map((s): Section => {
       if (s.id === 'granths') return { scope: s, total: lines.length, hits: lines, open: true };
       if (s.id === 'kirtan' || s.id === 'library') {
         const r = s.id === 'kirtan' ? kirtan : library;
@@ -143,14 +153,14 @@ export function SectionResults({ query, lang, scope, source, local, lines, jump,
       const found = filterRows(lists[s.id], query, (x) => x.text);
       return { scope: s, total: found.length, hits: ranked(found.map((x) => x.it)) };
     }).filter((s) => s.total || s.loading || s.failed);
-  }, [shownScopes.map((s) => s.id).join(), scope, query, lines, kirtan, library, names.names, names.total, names.loading, local, lists, jump]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [shownScopes.map((s) => s.id).join(), scope, source, query, lines, kirtan, library, names.names, names.total, names.loading, local, lists, jump]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const seeAllOf = (s: Section) => {
     const { id, href } = s.scope;
     if (!href || ((id === 'banis' || id === 'granths') && !on('sources'))) return null;
     return () => { onRecent(query); router.push({ pathname: href, params: { q: query } } as Href); };
   };
-  const loading = sections.some((s) => s.loading);
+  const loading = busy || sections.some((s) => s.loading);
 
   return (
     <View accessibilityLiveRegion="polite">
@@ -175,7 +185,7 @@ export function SectionResults({ query, lang, scope, source, local, lines, jump,
           </View>
         );
       })}
-      {!sections.length && !jump && !loading ? <StateNote art={EmptySearch} title={SS.none[lang]} body={SS.noneHint[lang]} /> : null}
+      {!sections.length && !jump && !loading ? (onClear ? <NoResults lang={lang} onClear={onClear} /> : <StateNote art={EmptySearch} title={SS.none[lang]} body={SS.noneHint[lang]} />) : null}
       {scope !== 'all' && sections[0]?.total ? <Text style={[typo('small', resultCount(sections[0].total, lang)), { color: th.sub, marginTop: 8 }]}>{resultCount(sections[0].total, lang)}</Text> : null}
     </View>
   );
