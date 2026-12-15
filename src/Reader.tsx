@@ -80,8 +80,8 @@ function AwakeWhileFocused() {
 // `header` renders above the first verse and scrolls with the text (e.g. the Hukamnama date and Ang).
 // `footer` renders after the text. `panel` adds the screen's own controls to the reading options.
 // `baniId` (BaniDB) offers a Library recording of the bani, when there is one with word timings, lit word by word.
-export function Reader({ id, load, header, footer, panel, baniId, aids, follow: followProp, sections, text, errorOf, errorExtra }: {
-  id: string; load: () => Promise<Verse[]>; header?: React.ReactNode; footer?: React.ReactNode; panel?: React.ReactNode; baniId?: number;
+export function Reader({ id, saveKey, load, header, footer, panel, baniId, aids, follow: followProp, sections, text, errorOf, errorExtra }: {
+  id: string; saveKey?: string; load: () => Promise<Verse[]>; header?: React.ReactNode; footer?: React.ReactNode; panel?: React.ReactNode; baniId?: number;
   aids?: ReaderAids; follow?: ReaderFollow; sections?: { label: string; index: number }[]; text?: Partial<ReaderText>; errorOf?: (e: unknown) => string; errorExtra?: React.ReactNode;
 }) {
   const L = { ...TEXT, ...text };
@@ -150,7 +150,7 @@ export function Reader({ id, load, header, footer, panel, baniId, aids, follow: 
   const settle = useRef<ReturnType<typeof setTimeout> | null>(null);
   const restored = useRef(false);
   const finished = useRef(false);
-  const saved = isFav(id);
+  const saved = isFav(saveKey ?? id);
   const speed = rs.state.speed;
   const audio = useReaderAudio(baniId ?? null, verses);
   const model = useMemo(() => (paneOn && verses ? buildSections(verses) : { kind: 'lines' as const, list: [] }), [paneOn, verses]);
@@ -525,7 +525,7 @@ export function Reader({ id, load, header, footer, panel, baniId, aids, follow: 
           {hasPane ? <BarButton icon="list" label={SECTION_TEXT[lang].button} name={SECTION_TEXT[lang].title} active={pane} expanded={pane} onPress={() => setPane(!pane)} /> : null}
           {on('reader_find') && verses?.length ? <BarButton icon="search" label="Find" name="Find in this text" active={finding} expanded={finding} onPress={() => { setOptions(false); setFound(-1); setFinding(!finding); }} /> : null}
           <BarButton icon="text" label={text?.options ?? tr('barText', fa.lang)} name={text?.optionsLabel ?? tr('barOptions', lang)} active={options} expanded={options} onPress={() => { setFinding(false); setOptions(!options); }} />
-          <BarButton icon={saved ? 'bookmark' : 'bookmark-outline'} label={saved ? (text?.saved ?? tr('barSaved', fa.lang)) : (text?.save ?? tr('barSave', fa.lang))} active={saved} onPress={() => save({ key: id, title: '' })} />
+          <BarButton icon={saved ? 'heart' : 'heart-outline'} label={saved ? (text?.saved ?? tr('barSaved', fa.lang)) : (text?.save ?? tr('barSave', fa.lang))} active={saved} onPress={() => save({ key: saveKey ?? id, title: '' })} />
         </View>
       </View>
       </View>

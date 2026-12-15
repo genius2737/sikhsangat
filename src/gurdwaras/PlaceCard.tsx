@@ -31,6 +31,8 @@ function Details({ p }: { p: Place }) {
   return (
     <View style={{ marginTop: 12, paddingTop: 12, borderTopWidth: 1, borderTopColor: t.line, gap: 6 }}>
       {p.address ? null : <Text style={[type.small, { color: t.sub }]}>No address on OpenStreetMap yet.</Text>}
+      {p.hours ? <Text style={[type.body, { color: t.ink }]}>Timings: {p.hours}</Text> : null}
+      {p.langar ? <Text style={[type.body, { color: t.ink }]}>{p.langar}</Text> : null}
       {p.phone ? (
         <View style={row} accessible accessibilityLabel={`Phone ${p.phone}`}>
           <Icon name="call-outline" size={18} color={t.icon} />
@@ -44,7 +46,7 @@ function Details({ p }: { p: Place }) {
         </Pressable>
       ) : null}
       <Action icon="navigate-outline" label="Get directions" a11y={`Get directions to ${p.name}`} onPress={() => openLink(directionsUrl(p), { title: `Directions to ${p.name}`, source: 'OpenStreetMap' })} />
-      <Text style={[type.small, { color: t.sub }]}>Details come from OpenStreetMap. Opening hours are not listed: please check with the Gurdwara.</Text>
+      <Text style={[type.small, { color: t.sub }]}>Details come from OpenStreetMap. {p.hours ? 'Please check timings with the Gurdwara.' : 'Timings are not listed: please check with the Gurdwara.'}</Text>
     </View>
   );
 }

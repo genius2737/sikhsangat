@@ -84,7 +84,7 @@ export default function Sakhi() {
         <HeaderAction icon="remove" label="Smaller text" disabled={size === TEXT_SIZES[0]} onPress={() => setSize(stepTextSize(size, -1))} />
         <HeaderAction icon="add" label="Larger text" disabled={size === TEXT_SIZES[TEXT_SIZES.length - 1]} onPress={() => setSize(stepTextSize(size, 1))} />
         <View style={{ flex: 1 }} />
-        <HeaderAction icon={saved ? 'bookmark' : 'bookmark-outline'} label={saved ? 'Remove from Saved' : 'Save story'} selected={saved} onPress={() => save({ key: favKey(s.id), title: s.title })} />
+        <HeaderAction icon={saved ? 'heart' : 'heart-outline'} label={saved ? 'Remove from Saved' : 'Save story'} selected={saved} onPress={() => save({ key: favKey(s.id), title: s.title })} />
         <HeaderAction icon="share-outline" label="Share story" onPress={share} />
       </View>
       <Divider />
