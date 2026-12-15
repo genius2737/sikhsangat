@@ -14,6 +14,7 @@ import { fraction } from '@/reader/position';
 import { useSggsState } from '@/sggsState';
 import { HomeRow } from '@/home/HomeRow';
 import NextUp from '@/home/NextUp';
+import NitnemNow from '@/home/NitnemNow';
 import StoryOfTheDay from '@/home/StoryOfTheDay';
 import ContinueListening from '@/listen/ContinueListening';
 import { FeedbackLink } from '@/feedback/FeedbackLink';
@@ -147,6 +148,8 @@ function FullHome() {
           <Button title={ct('Read now')} tone="accent" icon="arrow-forward" style={{ minWidth: Math.min(200, width - 40) }} onPress={openHukamnama} />
         </View>
       ) : null}
+
+      {on('home_nitnem_now') && on('nitnem') ? <NitnemNow /> : null}
 
       <View style={{ marginTop: 36 }}>
         {angFirst ? angRow : null}

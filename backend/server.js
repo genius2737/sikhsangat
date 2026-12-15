@@ -472,6 +472,7 @@ const CONFIG_FIELDS = [
   { key: 'feat_daily_quote', label: 'Feature: Pangti of the day (one line of the day\'s Hukamnama as a card or phone wallpaper, with Save, Share and an optional daily reminder)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_daily_hukamnama', label: "Feature: Today's Hukamnama (Sri Harmandir Sahib: SGPC audio link with credit, text from BaniDB, karaoke, archive)", type: 'select', options: ['on', 'off'] },
   { key: 'feat_easy_mode', label: 'Feature: Easy Home (a short Home with a few big buttons for elders and first-time users; the full Home stays under Everything else)', type: 'select', options: ['on', 'off'] },
+  { key: 'feat_home_nitnem_now', label: 'Feature: Nitnem for this time of day on Home (morning, evening or night banis with a View all link; needs Nitnem on)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_reminders_fix', label: 'Feature: Calendar reminders that work (set, list, edit and delete reminders for any calendar day or your own date, on the day or 1 day before, every year; test reminder; daily Nitnem reminder)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_seek10', label: 'Feature: Back 10 s and Forward 10 s buttons on the mini player and the reader audio bar', type: 'select', options: ['on', 'off'] },
   { key: 'feat_lockscreen_controls', label: 'Feature: Lock-screen and notification controls on the website (Play, Pause, Next, Previous, title and ragi)', type: 'select', options: ['on', 'off'] },

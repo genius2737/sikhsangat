@@ -2,6 +2,7 @@
 // Run: npm run test:nitnem   (Node 22.18+ runs .ts imports). The Gurmukhi names are never edited here.
 import assert from 'node:assert/strict';
 import { NITNEM } from './nitnem.ts';
+import { nitnemNow } from '../nitnem/now.ts';
 
 let n = 0;
 function test(name, fn) { try { fn(); n++; } catch (e) { console.error(`FAIL ${name}\n`, e); process.exitCode = 1; } }
@@ -31,4 +32,8 @@ test('Gurmukhi names are stored as given (no trimming, no ascii copies)', () => 
   for (const b of NITNEM) assert.ok(/[^\x00-\x7f]/.test(b.gurmukhi), b.token);
 });
 
+test('Nitnem of the hour (feat_home_nitnem_now): every hour has one, and it has banis', () => {
+  assert.deepEqual([3, 4, 15, 16, 19, 20, 0].map(nitnemNow), ['Night', 'Morning', 'Morning', 'Evening', 'Evening', 'Night', 'Night']);
+  for (let h = 0; h < 24; h++) assert.ok(NITNEM.some((b) => b.when === nitnemNow(h)));
+});
 if (!process.exitCode) console.log(`nitnem list: ${n} tests passed`);
