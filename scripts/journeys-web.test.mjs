@@ -784,9 +784,13 @@ async function main() {
       await go('/pothi/shabad');
       await btn('Kirtan Pothi').click();
       await page.waitForURL(/\/pothi$/, { timeout: 10000 });
+      // 'Not here yet' needs both sources to have nothing (job 214): BaniDB unreachable and no copy of its Hukamnama.
+      await page.route('https://api.banidb.com/**', (r) => r.abort());
+      await page.evaluate(() => Object.keys(localStorage).filter((k) => k.endsWith('hukam:latest')).forEach((k) => localStorage.removeItem(k)));
       await go('/daily-hukamnama');
       await btn('Remind me when it arrives').click();
       await text(/Reminders need the Sangat Saathi app/).waitFor({ timeout: 10000 });
+      await page.unroute('https://api.banidb.com/**');
     });
 
     await check('No uncaught page errors during the journeys', async () => {
