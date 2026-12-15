@@ -55,3 +55,15 @@ Called **"background affirmations"** everywhere; the app makes no claim that the
 - **Settings** (More > Settings > Background affirmations, `app/affirmations/background.tsx`): on/off (first time needs the photosensitivity notice, accepted), a visible **Pause affirmations** switch, speed, which list, screens to leave out. English, Punjabi, Hindi (`everywhereText.ts`). **Punjabi and Hindi lines are our own first version: native speaker to check.**
 - Tests: `npm run test:affirm-everywhere` (caps, limiter, off by default, where it may show, cleaning, wording) and `npm run test:affirm-everywhere-web` (390 and 1280 px, taps pass through, opacity, reader screens).
 - Undo: switch `feat_affirm_everywhere` off in the dashboard (nothing is drawn, the Settings row hides). To remove the code: delete `<Everywhere />` from `app/_layout.tsx`.
+
+## Changeable lists (`feat_affirm_edit`, job 117)
+
+Off by default (`DEFAULT_CONFIG`, not in `MVP_ON`). With it off nothing below shows and ready lists stay read-only.
+
+- **Ready lists** (Calm, Confidence, Sleep and the rest) can be changed: "Change this list" makes the person's own version (`r-<theme>`, `base` set, same line ids). Edit, delete, reorder, add, switch a line off (eye button) and see "Seen N times". **Back to the original** removes that version; the words in `words.ts` are never edited, so the dashboard and Preview keep the defaults. Recordings survive a reset.
+- **Own lists**: name, language (English, Punjabi, Hindi), lines (several at once with semicolons or new lines), make a copy, rename, reorder, delete. Limits: 100 lines, 140 letters a line, 30 lists. Gurbani marks are refused as before.
+- **Where it is kept**: on the phone (`affirmations:v1`). With an account and `feat_accounts` on, the lists (not recordings, not look or sound choices) go in the sync section `affirm_lists` (`backend/progress.js`): newest copy of a list wins, deleted lists are remembered (`gone`). Sent only while `feat_affirm_edit` is on.
+- **Background layer** (job 88): Settings > Background affirmations has "Which words": the dashboard list or any ready or own list (only lines switched on), a status card ("Active - showing N messages, every N seconds" with a Stop button), a lines-an-hour read-out, position, text size and "how faint". Every choice goes through the PR #84 limits (`CAPS`); the faintest to clearest values are 0.10 to 0.22 and cannot go higher. Not built: font and colour choice, a background voice track for the layer (the player's own voice and sound settings already have volume sliders, off by default).
+- Words: `src/affirmations/editText.ts` (English, Punjabi, Hindi). Punjabi and Hindi are our own first version and need a native speaker's check.
+- Tests: `npm run test:affirm-edit`.
+- Undo: switch `feat_affirm_edit` off. Saved changes stay on the phone and show again when it is switched back on.

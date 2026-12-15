@@ -26,13 +26,21 @@ export const PEAK = 0.18; // under the 0.22 cap, so the cap is never the thing d
 
 export type Plan = { gap: number; fade: number; hold: number; peak: number; total: number };
 // A line's whole life: fade in, hold, fade out. The gap is never shorter than that, so only one line shows at a time.
-export function planFor(speed: unknown): Plan {
+export function planFor(speed: unknown, strength: unknown = 'normal'): Plan {
   const fade = clampFade(FADE_MS);
   const hold = Math.max(0, HOLD_MS);
   const total = fade * 2 + hold;
   const base = (SPEEDS as readonly string[]).includes(speed as string) ? GAP[speed as Speed] : GAP.normal;
-  return { gap: clampGap(Math.max(base, total)), fade, hold, peak: clampOpacity(PEAK), total };
+  const peak = STRENGTH[(STRENGTHS as readonly string[]).includes(strength as string) ? (strength as Strength) : 'normal'];
+  return { gap: clampGap(Math.max(base, total)), fade, hold, peak: clampOpacity(peak), total };
 }
+// How faint the words are. The choice only moves between these values; the cap (0.22) is applied again on top.
+export const STRENGTHS = ['softer', 'normal', 'clearer'] as const;
+export type Strength = (typeof STRENGTHS)[number];
+export const STRENGTH: Record<Strength, number> = { softer: 0.1, normal: PEAK, clearer: CAPS.maxOpacity };
+// Lines an hour at this plan: the plain read-out on the settings page. Never more than 2 a second, so far below the cap.
+export const perHour = (plan: Plan) => Math.floor(3600000 / plan.gap);
+export const everySeconds = (plan: Plan) => Math.round(plan.gap / 1000);
 
 // Opacity `into` ms after a line began (0 outside its life). With a still plan (reduced motion) there is no fade: a steady
 // faint line for fade*2+hold ms, changed slowly (the gap), never flickering.
@@ -90,6 +98,31 @@ export function pickLine(lines: EverywhereLine[], lastId: string | null, rnd: nu
   return pool[Math.min(pool.length - 1, Math.floor(Math.max(0, Math.min(0.999999, finite(rnd, 0))) * pool.length))];
 }
 
+// ---------- the person's own lists (feat_affirm_edit) ----------
+// The same lists as the player (ready lists, changed ready lists, own lists). They go through the same cleaning as the
+// owner's rows: 60 letters at most, no Gurbani, no repeats. Lines switched off never reach this function.
+export function cleanUserLines(lines: { id: string; text: string }[]): EverywhereLine[] {
+  const seen = new Set<string>();
+  const out: EverywhereLine[] = [];
+  for (const l of lines) {
+    const text = cleanLine(l.text);
+    const k = text.toLowerCase();
+    if (!text || looksLikeGurbani(text) || seen.has(k) || out.length >= MAX_LINES) continue;
+    seen.add(k);
+    out.push({ id: l.id, text, category: 'mine' });
+  }
+  return out;
+}
+// What `list` in the prefs means: '' = the dashboard list, 'theme:calm' = a ready list, 'list:<id>' = one of the person's lists.
+export type ListChoice = { kind: 'owner' } | { kind: 'theme'; theme: string } | { kind: 'list'; id: string };
+export function parseChoice(v: unknown): ListChoice {
+  if (typeof v === 'string') {
+    if (/^theme:[a-z]{3,20}$/.test(v)) return { kind: 'theme', theme: v.slice(6) };
+    if (/^list:[A-Za-z0-9_-]{1,40}$/.test(v)) return { kind: 'list', id: v.slice(5) };
+  }
+  return { kind: 'owner' };
+}
+
 // ---------- where it may show ----------
 // Screens that show Gurbani text or play kirtan: nothing is drawn over them unless the owner turns on `overReader`.
 const READER = [
@@ -119,8 +152,15 @@ export type Prefs = {
   on: boolean; paused: boolean; speed: Speed; category: string; excluded: ScreenGroup[];
   overReader: boolean; // a separate sub-switch, off by default: allow on reading screens and while audio plays
   noticeAccepted: boolean; // the photosensitivity notice was read and accepted
+  list: string; // '' = the dashboard list; 'theme:calm' or 'list:<id>' = the person's lists (feat_affirm_edit)
+  place: Place; size: Size; strength: Strength; // look: only inside the safe limits
 };
-export const DEFAULT_PREFS: Prefs = { on: false, paused: false, speed: 'normal', category: 'all', excluded: [], overReader: false, noticeAccepted: false };
+export const PLACES = ['any', 'top', 'middle', 'low'] as const;
+export type Place = (typeof PLACES)[number];
+export const SIZES = ['small', 'medium', 'large'] as const;
+export type Size = (typeof SIZES)[number];
+export const SIZE_PX: Record<Size, number> = { small: 18, medium: 22, large: 28 };
+export const DEFAULT_PREFS: Prefs = { on: false, paused: false, speed: 'normal', category: 'all', excluded: [], overReader: false, noticeAccepted: false, list: '', place: 'any', size: 'medium', strength: 'normal' };
 
 // The layer starts only when the feature switch is on, the person turned it on and accepted the notice.
 export const mayRun = (feature: boolean, p: Prefs, reducedMotionHidesAll = false) => feature && p.on && !p.paused && p.noticeAccepted && !reducedMotionHidesAll;
@@ -143,14 +183,20 @@ export function cleanPrefs(raw: unknown): Prefs {
     excluded: Array.isArray(v.excluded) ? v.excluded.filter((g: unknown): g is ScreenGroup => (SCREEN_GROUPS as readonly string[]).includes(g as string)) : [],
     overReader: v.overReader === true,
     noticeAccepted: v.noticeAccepted === true,
+    list: typeof v.list === 'string' && parseChoice(v.list).kind !== 'owner' ? v.list : '',
+    place: (PLACES as readonly string[]).includes(v.place) ? v.place : 'any',
+    size: (SIZES as readonly string[]).includes(v.size) ? v.size : 'medium',
+    strength: (STRENGTHS as readonly string[]).includes(v.strength) ? v.strength : 'normal',
   };
 }
 
 // ---------- where on the screen ----------
 // A faint line in the middle band, never at the very top (header) or bottom (tab bar). Returns percentages.
-export function placeFor(rnd1: number, rnd2: number) {
+const BAND: Record<Place, [number, number]> = { any: [18, 56], top: [18, 18], middle: [38, 18], low: [58, 16] }; // [from, span] in % of the height
+export function placeFor(rnd1: number, rnd2: number, place: Place = 'any') {
   const r = (x: number) => Math.min(0.999, Math.max(0, finite(x, 0.5)));
-  return { top: 18 + r(rnd1) * 56, left: 8 + r(rnd2) * 30 }; // % from the top, % from the left (the line is wide, so it stays in view)
+  const [from, span] = BAND[place] ?? BAND.any;
+  return { top: from + r(rnd1) * span, left: 8 + r(rnd2) * 30 }; // % from the top, % from the left (the line is wide, so it stays in view)
 }
 
 // Colour: a calm cream or navy by theme, never saturated red.
