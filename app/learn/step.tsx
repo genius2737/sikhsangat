@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
+import { FavButton } from '@/favourites/FavSheet';
 import { fonts, GURMUKHI_LINE, P, ProgressBar, radius, type } from '@/ui';
 import { useMiniPlayerSpace } from '@/listen/placement';
 import { useCourse, useCourseData, useCourseExperience, useLook, useScreenReader, useSpeech, useToday } from '@/learn/hooks';
@@ -87,7 +88,7 @@ function Step() {
 
   return (
     <ScrollView scrollEnabled={scroll} style={{ flex: 1, backgroundColor: t.bg }} contentContainerStyle={{ padding: 20, paddingBottom: 48 + extra }} keyboardShouldPersistTaps="handled">
-      <Stack.Screen options={{ title }} />
+      <Stack.Screen options={{ title, headerRight: () => <FavButton item={{ key: `lesson:${index}`, title }} /> }} />
       {!open ? (
         <View style={{ gap: 12 }}><P style={{ fontSize: 16 * s, lineHeight: 24 * s }}>This step opens when you pass the quick check in step {index}.</P><GameButton title="Go to step 1 of the course" onPress={() => router.replace('/learn/course')} x={x} /></View>
       ) : phase === 'check' ? (
