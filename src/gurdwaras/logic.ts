@@ -1,13 +1,15 @@
 // Pure helpers for the Gurdwara finder: OpenStreetMap queries (Overpass, Nominatim), parsing, distances and links.
 // No React Native imports, so Node can test them. Network calls take an optional fetch so tests can fake it.
 
-export type Place = { id: string; name: string; altName: string; address: string; lat: number; lon: number; km: number; phone?: string; website?: string };
+export type Place = { id: string; name: string; altName: string; address: string; lat: number; lon: number; km: number; phone?: string; website?: string; hours?: string; langar?: string };
 export type Origin = { lat: number; lon: number };
 export type Saved = { places: Place[]; radiusKm: number; label: string; savedAt: number };
 
 export const RADII = [5, 15, 30] as const;
 export const DEFAULT_RADIUS = 15;
 export const MAX_RESULTS = 60;
+// Asked of the map server. Far more than are shown: it answers in no order of distance, so a low limit would cut off near ones.
+const FETCH_LIMIT = MAX_RESULTS * 10;
 
 // Public Overpass servers: the main one first, then a mirror listed on the OSM wiki.
 export const OVERPASS = ['https://overpass-api.de/api/interpreter', 'https://overpass.private.coffee/api/interpreter'];
@@ -23,7 +25,7 @@ type Fetch = (url: string, init?: RequestInit) => Promise<{ ok: boolean; status:
 const defaultFetch: Fetch = (url, init) => globalThis.fetch(url, init);
 
 // Why a search failed, so the screen can show a friendly sentence.
-export type ErrorKind = 'offline' | 'busy' | 'timeout' | 'notfound' | 'bad';
+export type ErrorKind = 'offline' | 'busy' | 'timeout' | 'notfound' | 'bad' | 'cancelled';
 export class FinderError extends Error {
   kind: ErrorKind;
   constructor(kind: ErrorKind, detail = '') { super(detail || kind); this.kind = kind; }
@@ -34,6 +36,7 @@ export function errorText(kind: ErrorKind): string {
     case 'busy': return 'The map servers are busy right now. Please try again in a minute.';
     case 'timeout': return 'The map servers took too long to answer. Please try again, or pick a smaller distance.';
     case 'notfound': return "We couldn't find that place. Try a city or town name, for example “Southall” or “Amritsar”.";
+    case 'cancelled': return 'Search cancelled.';
     default: return 'Something went wrong while searching. Please try again.';
   }
 }
@@ -55,7 +58,7 @@ export const roundCoord = (n: number) => Math.round(n * 1000) / 1000;
 
 export function overpassQuery(o: Origin, radiusKm: number): string {
   const around = `(around:${Math.round(radiusKm * 1000)},${roundCoord(o.lat)},${roundCoord(o.lon)})`;
-  return `[out:json][timeout:30];nwr["amenity"="place_of_worship"]["religion"="sikh"]${around};out center tags ${MAX_RESULTS * 2};`;
+  return `[out:json][timeout:30];nwr["amenity"="place_of_worship"]["religion"="sikh"]${around};out center tags ${FETCH_LIMIT};`;
 }
 
 const str = (v: unknown) => (typeof v === 'string' ? v.trim() : '');
@@ -90,9 +93,61 @@ export const contactOf = (tags: Record<string, unknown>) => ({
 // (owner rule 30 Nov 2026: nothing sends the person to another app). The start point is left for the person to choose.
 export const directionsUrl = (p: Pick<Place, 'lat' | 'lon'>) => `https://www.openstreetmap.org/directions?to=${p.lat}%2C${p.lon}`;
 
-const norm = (s: string) => s.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '');
+// Timings and langar only when OpenStreetMap has them. Its opening_hours text is shown as written there.
+export function hoursOf(tags: Record<string, unknown>): string {
+  const h = str(tags.opening_hours) || str(tags.service_times);
+  return h === '24/7' ? 'Open all day, every day' : h.slice(0, 120);
+}
+export function langarOf(tags: Record<string, unknown>): string {
+  const v = str(tags.langar);
+  return !v || /^no$/i.test(v) ? '' : /^yes$/i.test(v) ? 'Langar served' : `Langar: ${v.slice(0, 120)}`;
+}
 
-// Overpass JSON → places sorted by distance. A Gurdwara drawn both as a point and as a building is shown once.
+// The map is edited by anyone, so religion=sikh alone is not enough: a mosque near Amritsar carries it.
+const NOT_SIKH_NAME = /\b(masjid|masjit|mosque|church|chapel|cathedral)\b|ਮਸਜਿਦ|ਮਸੀਤ|मस्जिद|مسجد/i;
+// A "mandir" or "temple" is left out unless the name also reads as a Gurdwara (the Golden Temple).
+const TEMPLE_NAME = /\b(mandir|temple)\b|ਮੰਦਰ|ਮੰਦਿਰ|मंदिर|मन्दिर/i;
+const GURDWARA_NAME = /gur[ud]*w[a]*ra|gurduara|sahib|singh sabha|khalsa|darbar|harmandir|golden temple|ਗੁਰ|ਸਾਹਿਬ|गुरु|साहिब/i;
+const NOT_SIKH_DENOMINATION = /^(sunni|shia|ahmadiyya|catholic|roman_catholic|protestant|anglican|baptist|methodist|orthodox|pentecostal|evangelical|shaivism|vaishnavism)$/i;
+export function isSikhName(name: string): boolean {
+  return !NOT_SIKH_NAME.test(name) && (!TEMPLE_NAME.test(name) || GURDWARA_NAME.test(name));
+}
+export function isSikhPlace(tags: Record<string, unknown>): boolean {
+  const religion = str(tags.religion);
+  if (religion && religion !== 'sikh') return false;
+  if (NOT_SIKH_DENOMINATION.test(str(tags.denomination)) || /^(mosque|church|chapel|temple)$/i.test(str(tags.building))) return false;
+  return [tags.name, tags['name:en'], tags['name:pa']].every((n) => isSikhName(str(n)));
+}
+
+const norm = (s: string) => s.normalize('NFC').toLowerCase().replace(/[^\p{L}\p{M}\p{N}]+/gu, '');
+// The part of a name that tells one Gurdwara from another: "Gurudwara Ramsar Sahib Ji" -> "ramsar".
+const FILLER = new Set(['gurdwara', 'gurudwara', 'gurduara', 'gurudawara', 'sri', 'shri', 'sahib', 'ji', 'ਗੁਰਦੁਆਰਾ', 'ਗੁਰੂਦੁਆਰਾ', 'ਗੁਰਦਵਾਰਾ', 'ਸ੍ਰੀ', 'ਸਾਹਿਬ', 'ਜੀ']);
+const core = (name: string) => norm(name.toLowerCase().split(/[\s,.()-]+/).filter((w) => !FILLER.has(w)).join(''));
+const gurmukhiOnly = (s: string) => /[\u0A00-\u0A7F]/.test(s) && !/[a-z]/i.test(s);
+const latinOnly = (s: string) => /[a-z]/i.test(s) && !/[\u0A00-\u0A7F]/.test(s);
+
+// The same Gurdwara drawn twice (a point and a building, or once in English and once in Punjabi).
+function twins(a: Place, b: Place): boolean {
+  const km = distanceKm(a, b);
+  if (a.id === b.id) return true;
+  if (core(a.name) && core(a.name) === core(b.name)) return km < 0.3;
+  if (norm(a.name) === norm(b.name)) return km < 0.2;
+  return km < 0.08 && ((gurmukhiOnly(a.name) && latinOnly(b.name)) || (latinOnly(a.name) && gurmukhiOnly(b.name)));
+}
+
+// Nearest first; a twin only adds the details the kept one is missing.
+function tidy(all: Place[]): Place[] {
+  const out: Place[] = [];
+  for (const p of [...all].sort((a, b) => a.km - b.km)) {
+    const i = out.findIndex((q) => twins(q, p));
+    if (i < 0) { out.push(p); continue; }
+    const q = out[i];
+    out[i] = { ...q, altName: q.altName || p.altName, address: q.address || p.address, phone: q.phone || p.phone, website: q.website || p.website, hours: q.hours || p.hours, langar: q.langar || p.langar };
+  }
+  return out.slice(0, MAX_RESULTS);
+}
+
+// Overpass JSON → named Sikh places, nearest first, each shown once.
 export function parseOverpass(json: unknown, origin: Origin): Place[] {
   const els = (json as any)?.elements;
   if (!Array.isArray(els)) return [];
@@ -101,41 +156,40 @@ export function parseOverpass(json: unknown, origin: Origin): Place[] {
     const lat = Number(e?.lat ?? e?.center?.lat), lon = Number(e?.lon ?? e?.center?.lon);
     if (!Number.isFinite(lat) || !Number.isFinite(lon)) continue;
     const tags = (e.tags && typeof e.tags === 'object' ? e.tags : {}) as Record<string, unknown>;
-    const name = str(tags.name) || str(tags['name:en']) || str(tags['name:pa']) || 'Gurdwara (no name on the map)';
+    const name = str(tags.name) || str(tags['name:en']) || str(tags['name:pa']);
+    if (!name || !isSikhPlace(tags)) continue;
     const en = str(tags['name:en']);
-    all.push({ id: `${e.type ?? 'x'}/${e.id}`, name, altName: en && en !== name ? en : '', address: addressOf(tags), lat, lon, km: distanceKm(origin, { lat, lon }), ...contactOf(tags) });
+    all.push({ id: `${e.type ?? 'x'}/${e.id}`, name, altName: en && en !== name ? en : '', address: addressOf(tags), lat, lon, km: distanceKm(origin, { lat, lon }), ...contactOf(tags), hours: hoursOf(tags), langar: langarOf(tags) });
   }
-  all.sort((a, b) => a.km - b.km);
-  const out: Place[] = [];
-  for (const p of all) {
-    const twin = out.findIndex((q) => q.id === p.id || (norm(q.name) === norm(p.name) && distanceKm(q, p) < 0.2));
-    if (twin < 0) out.push(p);
-    else out[twin] = { ...out[twin], address: out[twin].address || p.address, phone: out[twin].phone || p.phone, website: out[twin].website || p.website };
-  }
-  return out.slice(0, MAX_RESULTS);
+  return tidy(all);
 }
 
-async function timed(fetcher: Fetch, url: string, init: RequestInit, ms: number) {
+async function timed(fetcher: Fetch, url: string, init: RequestInit, ms: number, signal?: AbortSignal) {
   const ctl = typeof AbortController !== 'undefined' ? new AbortController() : null;
   let timer: ReturnType<typeof setTimeout> | undefined;
   const timeout = new Promise<never>((_, rej) => { timer = setTimeout(() => { ctl?.abort(); rej(new FinderError('timeout')); }, ms); });
+  let cancel = () => {};
+  const cancelled = new Promise<never>((_, rej) => { cancel = () => { ctl?.abort(); rej(new FinderError('cancelled')); }; });
+  signal?.addEventListener('abort', cancel);
   try {
-    return await Promise.race([fetcher(url, { ...init, signal: ctl?.signal }), timeout]);
+    if (signal?.aborted) throw new FinderError('cancelled');
+    return await Promise.race([fetcher(url, { ...init, signal: ctl?.signal }), timeout, cancelled]);
   } catch (e) {
     throw e instanceof FinderError ? e : new FinderError('offline', String(e));
   } finally {
     clearTimeout(timer);
+    signal?.removeEventListener('abort', cancel);
   }
 }
 
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
-async function overpassOnce(fetcher: Fetch, url: string, q: string, ms: number): Promise<unknown> {
+async function overpassOnce(fetcher: Fetch, url: string, q: string, ms: number, signal?: AbortSignal): Promise<unknown> {
   const r = await timed(fetcher, url, {
     method: 'POST',
     headers: { 'Content-Type': 'application/x-www-form-urlencoded', Accept: 'application/json', 'User-Agent': USER_AGENT },
     body: 'data=' + encodeURIComponent(q),
-  }, ms);
+  }, ms, signal);
   if (r.status === 429 || r.status >= 500) throw new FinderError('busy', `HTTP ${r.status}`);
   if (!r.ok) throw new FinderError('bad', `HTTP ${r.status}`);
   let json: any;
@@ -149,20 +203,22 @@ async function overpassOnce(fetcher: Fetch, url: string, q: string, ms: number):
 // then the mirror. A timeout skips the retry, so the worst case is two timeouts, not three.
 export async function findGurdwaras(
   origin: Origin, radiusKm: number,
-  opts: { fetch?: Fetch; timeoutMs?: number; retryDelayMs?: number; onStatus?: (s: string) => void } = {},
+  opts: { fetch?: Fetch; timeoutMs?: number; retryDelayMs?: number; onStatus?: (s: string) => void; signal?: AbortSignal } = {},
 ): Promise<Place[]> {
   const fetcher = opts.fetch ?? defaultFetch, ms = opts.timeoutMs ?? TIMEOUT_MS;
   const q = overpassQuery(origin, radiusKm);
   let last: FinderError = new FinderError('bad');
-  const attempt = async (url: string) => parseOverpass(await overpassOnce(fetcher, url, q, ms), origin);
+  const attempt = async (url: string) => parseOverpass(await overpassOnce(fetcher, url, q, ms, opts.signal), origin);
   try { return await attempt(OVERPASS[0]); } catch (e) { last = e as FinderError; }
+  if (last.kind === 'cancelled') throw last;
   if (last.kind !== 'timeout' && last.kind !== 'bad') {
     opts.onStatus?.('Trying again…');
     await wait(opts.retryDelayMs ?? 1500);
     try { return await attempt(OVERPASS[0]); } catch (e) { last = e as FinderError; }
+    if (last.kind === 'cancelled') throw last;
   }
   opts.onStatus?.('Trying another map server…');
-  try { return await attempt(OVERPASS[1]); } catch (e) { throw rank(last, e as FinderError); }
+  try { return await attempt(OVERPASS[1]); } catch (e) { throw (e as FinderError).kind === 'cancelled' ? e : rank(last, e as FinderError); }
 }
 
 // Report the more useful of two failures: offline beats busy beats timeout.
@@ -178,7 +234,7 @@ export type Geo = Origin & { label: string };
 const geoCache = new Map<string, Geo>();
 let lastGeoAt = 0;
 
-export async function geocodeCity(query: string, opts: { fetch?: Fetch; now?: () => number; sleep?: (ms: number) => Promise<unknown> } = {}): Promise<Geo> {
+export async function geocodeCity(query: string, opts: { fetch?: Fetch; now?: () => number; sleep?: (ms: number) => Promise<unknown>; signal?: AbortSignal } = {}): Promise<Geo> {
   const q = query.trim().replace(/\s+/g, ' ');
   if (q.length < 2) throw new FinderError('notfound');
   const key = q.toLowerCase();
@@ -189,7 +245,7 @@ export async function geocodeCity(query: string, opts: { fetch?: Fetch; now?: ()
   if (gap > 0) await sleep(gap);
   lastGeoAt = now();
   const url = `${NOMINATIM}?q=${encodeURIComponent(q)}&format=jsonv2&limit=1&accept-language=en`;
-  const r = await timed(opts.fetch ?? defaultFetch, url, { headers: { Accept: 'application/json', 'User-Agent': USER_AGENT } }, 15000);
+  const r = await timed(opts.fetch ?? defaultFetch, url, { headers: { Accept: 'application/json', 'User-Agent': USER_AGENT } }, 15000, opts.signal);
   if (r.status === 429 || r.status >= 500) throw new FinderError('busy', `HTTP ${r.status}`);
   if (!r.ok) throw new FinderError('bad', `HTTP ${r.status}`);
   let rows: any;
@@ -228,8 +284,9 @@ export function savedLabel(s: Pick<Saved, 'savedAt' | 'label' | 'radiusKm'>, now
 export function toSaved(raw: unknown): Saved | null {
   const o = raw as any;
   if (!o || !Array.isArray(o.places) || !Number.isFinite(o.savedAt)) return null;
-  const places: Place[] = o.places
-    .filter((p: any) => p && typeof p.name === 'string' && Number.isFinite(p.lat) && Number.isFinite(p.lon) && Number.isFinite(p.km))
-    .map((p: any) => ({ id: String(p.id ?? `${p.lat},${p.lon}`), name: p.name, altName: str(p.altName), address: str(p.address), lat: p.lat, lon: p.lon, km: p.km, phone: cleanPhone(p.phone), website: cleanWebsite(p.website) }));
+  // Results kept by an earlier version may hold unnamed, duplicate or non-Sikh places: the same rules apply to them.
+  const places = tidy(o.places
+    .filter((p: any) => p && typeof p.name === 'string' && p.name !== 'Gurdwara (no name on the map)' && isSikhName(p.name) && Number.isFinite(p.lat) && Number.isFinite(p.lon) && Number.isFinite(p.km))
+    .map((p: any) => ({ id: String(p.id ?? `${p.lat},${p.lon}`), name: p.name, altName: str(p.altName), address: str(p.address), lat: p.lat, lon: p.lon, km: p.km, phone: cleanPhone(p.phone), website: cleanWebsite(p.website), hours: str(p.hours).slice(0, 120), langar: str(p.langar).slice(0, 130) })));
   return { places, radiusKm: (RADII as readonly number[]).includes(o.radiusKm) ? o.radiusKm : DEFAULT_RADIUS, label: str(o.label) || 'your last search', savedAt: o.savedAt };
 }
