@@ -87,6 +87,7 @@
     "test:voice": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/voice/logic.test.mjs",
     "test:amritvela": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/amritvela/logic.test.mjs",
     "test:scroll-row": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/scrollRowLogic.test.mjs",
+    "test:offline": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/offline/logic.test.mjs",
     "test:banidb": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/api/retry.test.mjs",
     "test:flaky-web": "node scripts/flaky-web.test.mjs",
     "test:a11y": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/a11y.test.mjs",
