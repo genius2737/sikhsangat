@@ -307,7 +307,7 @@ export function useReveal(active: boolean | undefined) {
 export function Pill({ label, active, onPress, icon, accessibilityLabel, disabled, tail = '' }: { label: string; active?: boolean; onPress: () => void; icon?: IconName; accessibilityLabel?: string; disabled?: boolean; tail?: string }) {
   const t = useTheme();
   const { compact, navy } = useContext(RowContext);
-  const fg = navy ? (active ? t.onAccent : t.onNavy) : active ? t.onPrimary : t.ink;
+  const fg = navy ? (active ? t.onAccent : t.onNavy) : active ? t.onPrimary : disabled ? t.sub : t.ink;
   const fill = navy ? t.accent : t.primary;
   const look = { backgroundColor: active ? fill : 'transparent', borderColor: active ? fill : navy ? t.onNavySub : t.line };
   const a11y = useA11yPass();
@@ -319,7 +319,7 @@ export function Pill({ label, active, onPress, icon, accessibilityLabel, disable
   const tip = useCallback((node: any) => { if (Platform.OS === 'web' && node) node.title = cut ? whole : ''; }, [cut, whole]);
   const body = (
     <>
-      {icon ? <View {...decorative(a11y)}><Icon name={icon} size={16} color={active ? fg : navy ? t.onNavy : t.icon} /></View> : null}
+      {icon ? <View {...decorative(a11y)}><Icon name={icon} size={16} color={active ? fg : navy ? t.onNavy : disabled ? t.sub : t.icon} /></View> : null}
       {label ? <Text numberOfLines={compact ? 1 : undefined} style={[compact ? typo('small', label) : type.label, { color: fg }]}>{(held ? label : short) + tail}</Text> : null}
     </>
   );
