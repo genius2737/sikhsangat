@@ -706,7 +706,7 @@
   const LOCATION_NOTICE = 'To find Gurdwaras near you, your phone will ask to share your location. It is used only for this search: a rounded area (about 100 m) is sent to the OpenStreetMap map service at overpass-api.de. If that does not answer, the same search goes to its community mirror at overpass.private.coffee, which is not run by OpenStreetMap. Your location is not saved.';
   const OVERPASS = 'https://overpass-api.de/api/interpreter';
   const roundCoord = (n) => Math.round(n * 1000) / 1000;
-  const overpassQuery = (o, radiusKm) => `[out:json][timeout:30];nwr["amenity"="place_of_worship"]["religion"="sikh"](around:${Math.round(radiusKm * 1000)},${roundCoord(o.lat)},${roundCoord(o.lon)});out center tags 120;`;
+  const overpassQuery = (o, radiusKm) => `[out:json][timeout:30];nwr["amenity"="place_of_worship"]["religion"="sikh"](around:${Math.round(radiusKm * 1000)},${roundCoord(o.lat)},${roundCoord(o.lon)});out center tags 600;`;
   function distanceKm(a, b) {
     const R = 6371, rad = (d) => (d * Math.PI) / 180;
     const dLat = rad(b.lat - a.lat), dLon = rad(b.lon - a.lon);
