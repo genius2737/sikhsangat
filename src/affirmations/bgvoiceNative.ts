@@ -1,0 +1,45 @@
+// The Android helper for the background voice (modules/sangat-bgvoice): a foreground service with a media-style
+// notification (Pause/Play, Stop), audio focus and a partial wake lock, plus the three permission screens.
+// On the web, on iPhone and in Expo Go it is null, and every caller checks for that first.
+import { Platform } from 'react-native';
+import { requireOptionalNativeModule } from 'expo';
+
+export type ServiceAction = 'play' | 'pause' | 'stop' | 'focus-lost' | 'focus-duck' | 'focus-back' | 'tick';
+type NativeBgVoice = {
+  overlayInBuild(): boolean;
+  soundState(): 'incall' | 'other' | 'free';
+  canDrawOverlays(): boolean;
+  notificationsAllowed(): boolean;
+  batteryOptimisationIgnored(): boolean;
+  isRunning(): boolean;
+  openOverlaySettings(): boolean;
+  openNotificationSettings(): boolean;
+  openBatterySettings(): boolean;
+  batteryInfo(): { level: number; charging: boolean };
+  start(title: string, text: string, pause: string, play: string, stop: string): boolean;
+  setPlaying(on: boolean, text: string): boolean;
+  stop(): boolean;
+  minimise(): boolean;
+  addListener(event: 'onAction', listener: (e: { action: ServiceAction }) => void): { remove(): void };
+};
+export const native = Platform.OS === 'android' ? requireOptionalNativeModule<NativeBgVoice>('SangatBgVoice') : null;
+
+export type PermKey = 'overlay' | 'battery' | 'notifications';
+export type PermState = Record<PermKey, boolean>;
+export function readPermissions(): PermState | null {
+  if (!native) return null;
+  try { return { overlay: native.canDrawOverlays(), battery: native.batteryOptimisationIgnored(), notifications: native.notificationsAllowed() }; } catch { return null; }
+}
+// The permissions this build really uses, in the order they are shown.
+export function permissionKeys(): PermKey[] {
+  let overlay = false;
+  try { overlay = !!native?.overlayInBuild(); } catch {}
+  return overlay ? ['overlay', 'battery', 'notifications'] : ['battery', 'notifications'];
+}
+export function openPermission(k: PermKey): boolean {
+  if (!native) return false;
+  try { return k === 'overlay' ? native.openOverlaySettings() : k === 'battery' ? native.openBatterySettings() : native.openNotificationSettings(); } catch { return false; }
+}
+export function readBattery(): { level: number | null; charging: boolean } {
+  try { const b = native?.batteryInfo(); return b ? { level: b.level >= 0 ? b.level : null, charging: !!b.charging } : { level: null, charging: false }; } catch { return { level: null, charging: false }; }
+}

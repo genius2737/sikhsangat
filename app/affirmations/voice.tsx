@@ -1,0 +1,346 @@
+// Background voice settings (feat_bg_voice): the same nine sections as a side menu on a wide screen and as a list of sections
+// on a phone. Every choice is saved on the phone at once. Nothing starts until the person presses Start.
+import React, { useCallback, useEffect, useState } from 'react';
+import { Platform, Pressable, Text, useWindowDimensions, View } from 'react-native';
+import { Stack } from 'expo-router';
+import * as Speech from 'expo-speech';
+import { Button, Card, Screen, SectionTitle, type, useTheme } from '@/ui';
+import { radius } from '@/theme';
+import { useContent } from '@/content';
+import { TextBox } from '@/keyboard/Keyboard';
+import { useOnboarding } from '@/onboarding/store';
+import { Choice, Help, Label, RoundButton, Toggle } from '@/affirmations/components';
+import {
+  BAND, COLOURS, INTERVAL_RANGE, PLACES, SIZE_RANGE, CAPS, clampInterval, clampOpacity, clampSize, colourFor, categoriesOf,
+} from '@/affirmations/everywhere';
+import { setEverywhere, useBackgroundLines, useEverywhere } from '@/affirmations/everywhereStore';
+import { TEXT } from '@/affirmations/everywhereText';
+import { EDIT } from '@/affirmations/editText';
+import { listChoices } from '@/affirmations/listChoices';
+import {
+  BATTERY_STOPS, RATE, VOLUME, VOICE_SPEEDS, capsFor, clampMix, clampVoiceVolume, effectiveVolume, hhmm, mayStart, perHour, shownForMs,
+} from '@/affirmations/bgvoice';
+import { setBgVoice, startSession, stopSession, useBgVoice, useSession } from '@/affirmations/bgvoiceStore';
+import { native, openPermission, readPermissions, permissionKeys, type PermState } from '@/affirmations/bgvoiceNative';
+import { V, helpLines, statusText, t3 } from '@/affirmations/bgvoiceText';
+import { useAffirmations } from '@/affirmations/storage';
+import { useDark } from '@/store';
+
+type SectionId = 'start' | 'lines' | 'position' | 'look' | 'interval' | 'voice' | 'mixer' | 'guide' | 'allday';
+const SECTION_IDS: SectionId[] = ['start', 'lines', 'position', 'look', 'interval', 'voice', 'mixer', 'guide', 'allday'];
+const WIDE = 760;
+const os = Platform.OS === 'ios' ? 'ios' : Platform.OS === 'android' ? 'android' : 'web';
+
+// A number with minus and plus buttons (44 px or more), read out to screen readers.
+function Stepper({ label, text, onMinus, onPlus, minusLabel, plusLabel, atMin, atMax }: {
+  label: string; text: string; onMinus: () => void; onPlus: () => void; minusLabel: string; plusLabel: string; atMin?: boolean; atMax?: boolean;
+}) {
+  const t = useTheme();
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' }} accessibilityLabel={`${label} ${text}`}>
+      <RoundButton icon="remove-circle-outline" label={`${minusLabel}: ${label}`} disabled={atMin} onPress={onMinus} />
+      <Text style={[type.bodyStrong, { color: t.ink, minWidth: 72, textAlign: 'center' }]} accessibilityLiveRegion="polite">{text}</Text>
+      <RoundButton icon="add-circle-outline" label={`${plusLabel}: ${label}`} disabled={atMax} onPress={onPlus} />
+    </View>
+  );
+}
+
+export default function BackgroundVoiceSettings() {
+  const t = useTheme();
+  const dark = useDark();
+  const { on } = useContent();
+  const lang = useOnboarding().saved.lang;
+  const L = (x: Parameters<typeof t3>[0]) => t3(x, lang);
+  const ev = useEverywhere();
+  const vp = useBgVoice();
+  const session = useSession();
+  const { prefs: aff, recordings } = useAffirmations();
+  const wide = useWindowDimensions().width >= WIDE;
+  const [open, setOpen] = useState<SectionId | null>(null);
+  const [asking, setAsking] = useState(false);
+  const [search, setSearch] = useState('');
+  const [voices, setVoices] = useState<{ identifier: string; name: string; language: string }[] | null>(null);
+  const [testing, setTesting] = useState(false);
+  const [perms, setPerms] = useState<PermState | null>(null);
+
+  const enabled = on('bg_voice') && on('affirm_everywhere');
+  const caps = capsFor(os, !!native);
+  const { own, lines, listed, pool, lists } = useBackgroundLines(ev);
+  const gapSec = ev.intervalSec ?? clampInterval(10);
+  const ownCount = pool.filter((l) => recordings[l.id]).length;
+  const section: SectionId = open ?? 'start';
+  const refreshPerms = useCallback(() => setPerms(readPermissions()), []);
+
+  useEffect(() => { refreshPerms(); }, [refreshPerms, open]);
+  useEffect(() => {
+    if (!enabled) return;
+    Speech.getAvailableVoicesAsync().then((v) => setVoices(v.map((x) => ({ identifier: x.identifier, name: x.name, language: x.language })))).catch(() => setVoices([]));
+  }, [enabled]);
+  useEffect(() => () => { Speech.stop().catch(() => {}); }, []);
+
+  if (!enabled) {
+    return (
+      <>
+        <Stack.Screen options={{ title: L(V.title) }} />
+        <Screen><Text accessibilityRole="text" style={[type.body, { color: t.ink }]}>{L(V.off)}</Text></Screen>
+      </>
+    );
+  }
+
+  const start = () => {
+    const ok = mayStart(true, pool.length, ev.noticeAccepted);
+    if (ok.ok) { setAsking(false); setEverywhere({ on: true, paused: false }); startSession(); return; }
+    if (ok.why === 'notice') setAsking(true);
+  };
+  const acceptAndStart = () => { setEverywhere({ noticeAccepted: true, on: true, paused: false }); setAsking(false); startSession(); };
+  const testVoice = () => {
+    Speech.stop().catch(() => {});
+    setTesting(true);
+    Speech.speak(L(V.sampleLine), {
+      volume: effectiveVolume(vp, false), rate: RATE[vp.speed], voice: vp.voiceId || undefined,
+      onDone: () => setTesting(false), onStopped: () => setTesting(false), onError: () => setTesting(false),
+    });
+  };
+
+  const shownMs = shownForMs(gapSec);
+  const shownText = `${(shownMs / 1000).toFixed(1)} s`;
+  const voiceList = (voices ?? []).filter((v) => v.language.toLowerCase().startsWith(lang) || !voices?.some((x) => x.language.toLowerCase().startsWith(lang))).slice(0, 30);
+  const shownLines = listed.filter((l) => !search.trim() || l.text.toLowerCase().includes(search.trim().toLowerCase())).slice(0, 100);
+
+  // ----- the sections -----
+  const sectionBody = (id: SectionId) => {
+    switch (id) {
+      case 'start':
+        return (
+          <>
+            <Text style={[type.body, { color: t.ink }]}>{L(V.intro)}</Text>
+            {session.running ? (
+              <Card tone="mint" accessibilityLabel={statusText(pool.length, gapSec, vp.voiceOn, lang)}>
+                <Text accessibilityLiveRegion="polite" style={[type.bodyStrong, { color: t.ink }]}>{statusText(pool.length, gapSec, vp.voiceOn, lang)}</Text>
+                {session.waiting ? <Text style={[type.body, { color: t.ink, marginTop: 4 }]}>{L(V.waitingSchedule)}</Text> : null}
+                <View style={{ marginTop: 12 }}><Button title={L(V.stop)} tone="ghost" onPress={() => stopSession('user')} /></View>
+              </Card>
+            ) : (
+              <>
+                {session.stopped === 'battery' ? <Text accessibilityLiveRegion="polite" style={[type.body, { color: t.ink }]}>{L(V.stoppedBattery)}</Text> : null}
+                {!pool.length ? <Help>{L(V.cantStart.noLines)}</Help> : null}
+                <Button title={L(V.start)} onPress={start} disabled={!pool.length} />
+              </>
+            )}
+            {asking && !session.running ? (
+              <Card tone="sand">
+                <Text accessibilityRole="header" style={[type.bodyStrong, { color: t.ink }]}>{L(TEXT.noticeTitle)}</Text>
+                <Text style={[type.body, { color: t.ink, marginTop: 4 }]}>{L(TEXT.notice)}</Text>
+                <View style={{ flexDirection: 'row', gap: 10, marginTop: 12, flexWrap: 'wrap' }}>
+                  <Button title={L(TEXT.accept)} onPress={acceptAndStart} />
+                  <Button title={L(TEXT.cancel)} tone="ghost" onPress={() => setAsking(false)} />
+                </View>
+              </Card>
+            ) : null}
+            {caps.minimise ? <Toggle label={L(V.minimise)} value={vp.minimiseOnStart} onChange={(v) => setBgVoice({ minimiseOnStart: v })} /> : null}
+            <Help>{L(os === 'android' ? V.screenOffAndroid : os === 'ios' ? V.screenOffIos : V.screenOffWeb)}</Help>
+          </>
+        );
+      case 'lines': {
+        const cats = categoriesOf(lines);
+        return (
+          <>
+            <Text accessibilityLiveRegion="polite" style={[type.bodyStrong, { color: t.ink }]}>{`${L(V.selected)}: ${pool.length}`}</Text>
+            {on('affirm_edit') ? (
+              <>
+                <Label>{L(EDIT.source)}</Label>
+                <Choice label={L(EDIT.source)} value={ev.list} options={listChoices(lists, lang)} onChange={(v) => setEverywhere({ list: v })} />
+              </>
+            ) : null}
+            {!own && cats.length > 1 ? (
+              <Choice label={L(TEXT.list)} value={ev.category} options={[['all', L(TEXT.all)], ...cats.map((c) => [c, c] as [string, string])]} onChange={(c) => setEverywhere({ category: c })} />
+            ) : null}
+            {!lines.length ? <Help>{L(V.noLines)}</Help> : (
+              <>
+                <TextBox value={search} onChangeText={setSearch} placeholder={L(V.searchLines)} accessibilityLabel={L(V.searchLines)} placeholderTextColor={t.sub}
+                  style={[type.body, { color: t.ink, borderWidth: 1, borderColor: t.line, borderRadius: radius.control, paddingHorizontal: 12, minHeight: 48 }]} />
+                {!shownLines.length ? <Help>{L(V.noMatch)}</Help> : shownLines.map((l) => (
+                  <Toggle key={l.id} label={l.text} value={!ev.unticked.includes(l.id)}
+                    onChange={(v) => setEverywhere({ unticked: v ? ev.unticked.filter((x) => x !== l.id) : [...ev.unticked, l.id] })} />
+                ))}
+              </>
+            )}
+          </>
+        );
+      }
+      case 'position':
+        return (
+          <>
+            <Help>{L(V.positionHelp)}</Help>
+            <View accessible accessibilityLabel={L(V.sections.position)} style={{ alignSelf: 'flex-start', width: 120, height: 200, borderRadius: radius.tile, borderWidth: 2, borderColor: t.line, backgroundColor: t.card, overflow: 'hidden' }}>
+              {(() => {
+                const [from, span] = BAND[ev.place];
+                return <View style={{ position: 'absolute', left: 10, right: 10, top: `${from}%`, height: `${span}%`, borderRadius: radius.control, backgroundColor: t.accent, opacity: 0.35 }} />;
+              })()}
+            </View>
+            <Choice label={L(V.sections.position)} value={ev.place} options={PLACES.map((p) => [p, L(EDIT.places[p])])} onChange={(p) => setEverywhere({ place: p })} />
+          </>
+        );
+      case 'look': {
+        const op = clampOpacity(ev.opacity);
+        const sz = clampSize(ev.size);
+        return (
+          <>
+            <Label>{L(V.preview)}</Label>
+            <View accessible accessibilityLabel={`${L(V.preview)}: ${L(V.sampleLine)}`} style={{ padding: 20, borderRadius: radius.control, backgroundColor: t.card, borderWidth: 1, borderColor: t.line }}>
+              <Text style={{ color: colourFor(ev.colour, dark), opacity: Math.max(op, 0.6), fontSize: sz, lineHeight: sz * 1.9 }}>{L(V.sampleLine)}</Text>
+            </View>
+            <Label>{L(V.size)}</Label>
+            <Stepper label={L(V.size)} text={`${sz}`} minusLabel={L(V.shorter)} plusLabel={L(V.longer)} atMin={sz <= SIZE_RANGE.min} atMax={sz >= SIZE_RANGE.max}
+              onMinus={() => setEverywhere({ size: sz - 2 })} onPlus={() => setEverywhere({ size: sz + 2 })} />
+            <Label>{L(V.colour)}</Label>
+            <Choice label={L(V.colour)} value={ev.colour} options={COLOURS.map((c) => [c, L(V.colours[c])])} onChange={(c) => setEverywhere({ colour: c })} />
+            <Label>{L(V.transparency)}</Label>
+            <Stepper label={L(V.transparency)} text={`${Math.round(op * 100)}%`} minusLabel={L(V.quieter)} plusLabel={L(V.louder)} atMin={op <= 0.04} atMax={op >= CAPS.maxOpacity}
+              onMinus={() => setEverywhere({ opacity: Math.max(0.04, op - 0.02) })} onPlus={() => setEverywhere({ opacity: Math.min(CAPS.maxOpacity, op + 0.02) })} />
+            <Help>{L(V.transparencyHelp)}</Help>
+          </>
+        );
+      }
+      case 'interval':
+        return (
+          <>
+            <Label>{L(V.everyN)}</Label>
+            <Stepper label={L(V.everyN)} text={`${gapSec} ${L(V.secondsUnit)}`} minusLabel={L(V.shorter)} plusLabel={L(V.longer)} atMin={gapSec <= INTERVAL_RANGE.min} atMax={gapSec >= INTERVAL_RANGE.max}
+              onMinus={() => setEverywhere({ intervalSec: clampInterval(gapSec - (gapSec > 60 ? 10 : 1)) })} onPlus={() => setEverywhere({ intervalSec: clampInterval(gapSec + (gapSec >= 60 ? 10 : 1)) })} />
+            <Text accessibilityLiveRegion="polite" style={[type.bodyStrong, { color: t.ink }]}>{`${perHour(gapSec)} ${L(V.perHour)}`}</Text>
+            <Text style={[type.body, { color: t.ink }]}>{`${L(V.shownFor)} ${shownText}`}</Text>
+            <Help>{L(V.shownForFloor)}</Help>
+          </>
+        );
+      case 'voice':
+        return (
+          <>
+            <Toggle label={L(V.enableVoice)} value={vp.voiceOn} onChange={(v) => setBgVoice({ voiceOn: v })} />
+            <Label>{L(V.voiceSource)}</Label>
+            <Choice label={L(V.voiceSource)} value={vp.source} options={[['device', L(V.sources.device)], ['mine', L(V.sources.mine)]]} onChange={(s) => setBgVoice({ source: s })} />
+            <Help>{vp.source === 'device' ? L(V.computerVoiceNote) : `${L(V.mineNote)} ${ownCount}/${pool.length}`}</Help>
+            {vp.source === 'device' ? (
+              voices && !voices.length ? <Help>{L(V.noSpeech)}</Help> : (
+                <>
+                  <Label>{L(V.chooseVoice)}</Label>
+                  <Choice label={L(V.chooseVoice)} value={vp.voiceId} options={[['', L(V.defaultVoice)], ...voiceList.map((v) => [v.identifier, `${v.name} (${v.language})`] as [string, string])]} onChange={(id) => setBgVoice({ voiceId: id })} />
+                </>
+              )
+            ) : null}
+            <Label>{L(V.voiceSpeed)}</Label>
+            <Choice label={L(V.voiceSpeed)} value={vp.speed} options={VOICE_SPEEDS.map((s) => [s, L(V.speeds[s])])} onChange={(s) => setBgVoice({ speed: s })} />
+            <Button title={testing ? L(V.testing) : L(V.testVoice)} tone="ghost" onPress={testVoice} disabled={testing || (voices !== null && !voices.length)} />
+          </>
+        );
+      case 'mixer': {
+        const pct = (v: number) => `${Math.round(v * 100)}%`;
+        return (
+          <>
+            <Label>{L(V.mixVoice)}</Label>
+            <Stepper label={L(V.mixVoice)} text={pct(vp.volume)} minusLabel={L(V.quieter)} plusLabel={L(V.louder)} atMin={vp.volume <= VOLUME.min} atMax={vp.volume >= VOLUME.max}
+              onMinus={() => setBgVoice({ volume: clampVoiceVolume(vp.volume - VOLUME.step) })} onPlus={() => setBgVoice({ volume: clampVoiceVolume(vp.volume + VOLUME.step) })} />
+            <Label>{L(V.mixOwn)}</Label>
+            <Stepper label={L(V.mixOwn)} text={pct(vp.ownVolume)} minusLabel={L(V.quieter)} plusLabel={L(V.louder)} atMin={vp.ownVolume <= 0} atMax={vp.ownVolume >= 1}
+              onMinus={() => setBgVoice({ ownVolume: clampMix(vp.ownVolume - 0.1, 1) })} onPlus={() => setBgVoice({ ownVolume: clampMix(vp.ownVolume + 0.1, 1) })} />
+            <Label>{L(V.mixBg)}</Label>
+            {aff.bg ? (
+              <Stepper label={L(V.mixBg)} text={pct(vp.bgSoundVolume)} minusLabel={L(V.quieter)} plusLabel={L(V.louder)} atMin={vp.bgSoundVolume <= 0} atMax={vp.bgSoundVolume >= 1}
+                onMinus={() => setBgVoice({ bgSoundVolume: clampMix(vp.bgSoundVolume - 0.1, 0.3) })} onPlus={() => setBgVoice({ bgSoundVolume: clampMix(vp.bgSoundVolume + 0.1, 0.3) })} />
+            ) : <Help>{L(V.mixBgNone)}</Help>}
+            <Help>{L(V.duckNote)}</Help>
+          </>
+        );
+      }
+      case 'guide':
+        return <>{helpLines(lang).map((h, i) => <Text key={i} style={[type.body, { color: t.ink, marginBottom: 8 }]}>{h}</Text>)}</>;
+      case 'allday': {
+        const a = vp.allDay;
+        const setAll = (c: Partial<typeof a>) => setBgVoice({ allDay: { ...a, ...c } });
+        if (os === 'web') return <><Text style={[type.body, { color: t.ink }]}>{L(V.webAllDay)}</Text></>;
+        if (os === 'ios') return <><Text style={[type.body, { color: t.ink }]}>{L(V.iosAllDay)}</Text></>;
+        if (!native) return <><Text style={[type.body, { color: t.ink }]}>{L(V.androidNoNative)}</Text></>;
+        const keys = permissionKeys();
+        const step = (m: number, d: number) => (((m + d) % 1440) + 1440) % 1440;
+        return (
+          <>
+            <Text style={[type.body, { color: t.ink }]}>{L(V.allDayIntro)}</Text>
+            <Card tone="sand"><Text accessibilityLiveRegion="polite" style={[type.body, { color: t.ink }]}>{L(V.batteryWarn)}</Text></Card>
+            <Toggle label={L(V.allDayOn)} value={a.on} onChange={(v) => setAll({ on: v, warningSeen: true })} />
+            <SectionTitle title={L(V.permsTitle)} />
+            {keys.map((k) => {
+              const ok = perms ? perms[k] : false;
+              return (
+                <Card key={k}>
+                  <Text style={[type.bodyStrong, { color: t.ink }]}>{`${L(V.perms[k].name)}: ${L(ok ? V.granted : V.denied)}`}</Text>
+                  <Text style={[type.body, { color: t.ink, marginTop: 4 }]}>{L(V.perms[k].why)}</Text>
+                  {!ok ? <View style={{ marginTop: 10 }}><Button title={L(V.openSettings)} tone="ghost" onPress={() => openPermission(k)} /></View> : null}
+                </Card>
+              );
+            })}
+            <Button title={L(V.recheck)} tone="ghost" onPress={refreshPerms} />
+            <SectionTitle title={L(V.scheduleTitle)} />
+            <Toggle label={L(V.scheduleOn)} value={a.schedule.on} onChange={(v) => setAll({ schedule: { ...a.schedule, on: v } })} />
+            {a.schedule.on ? (
+              <>
+                <Button title={L(V.nightPreset)} tone="ghost" onPress={() => setAll({ schedule: { on: true, start: 21 * 60, end: 6 * 60 } })} />
+                <Label>{L(V.from)}</Label>
+                <Stepper label={L(V.from)} text={hhmm(a.schedule.start)} minusLabel={L(V.earlier)} plusLabel={L(V.later)}
+                  onMinus={() => setAll({ schedule: { ...a.schedule, start: step(a.schedule.start, -30) } })} onPlus={() => setAll({ schedule: { ...a.schedule, start: step(a.schedule.start, 30) } })} />
+                <Label>{L(V.to)}</Label>
+                <Stepper label={L(V.to)} text={hhmm(a.schedule.end)} minusLabel={L(V.earlier)} plusLabel={L(V.later)}
+                  onMinus={() => setAll({ schedule: { ...a.schedule, end: step(a.schedule.end, -30) } })} onPlus={() => setAll({ schedule: { ...a.schedule, end: step(a.schedule.end, 30) } })} />
+              </>
+            ) : null}
+            <Label>{L(V.stopBelow)}</Label>
+            <Choice label={L(V.stopBelow)} value={a.stopBelow} options={BATTERY_STOPS.map((n) => [n, n === 0 ? L(V.noBatteryStop) : `${n}%`] as [number, string])} onChange={(n) => setAll({ stopBelow: n })} />
+          </>
+        );
+      }
+    }
+  };
+
+  const ids = SECTION_IDS;
+  const title = (id: SectionId) => L(V.sections[id]);
+
+  return (
+    <>
+      <Stack.Screen options={{ title: L(V.title) }} />
+      <Screen>
+        {wide ? (
+          <View style={{ flexDirection: 'row', gap: 24, alignItems: 'flex-start' }}>
+            <View accessibilityRole="tablist" style={{ width: 200, gap: 6 }}>
+              {ids.map((id) => (
+                <Pressable key={id} accessibilityRole="tab" accessibilityState={{ selected: section === id }} aria-selected={section === id} accessibilityLabel={title(id)} onPress={() => setOpen(id)}
+                  style={{ minHeight: 48, justifyContent: 'center', paddingHorizontal: 14, borderRadius: radius.control, backgroundColor: section === id ? t.card : 'transparent', borderWidth: 1, borderColor: section === id ? t.line : 'transparent' }}>
+                  <Text style={[section === id ? type.bodyStrong : type.body, { color: t.ink }]}>{title(id)}</Text>
+                </Pressable>
+              ))}
+            </View>
+            <View style={{ flex: 1, gap: 12 }}>
+              <Text accessibilityRole="header" style={[type.title, { color: t.ink }]}>{title(section)}</Text>
+              {sectionBody(section)}
+            </View>
+          </View>
+        ) : open === null ? (
+          <View style={{ gap: 8 }}>
+            {session.running ? <Card tone="mint"><Text accessibilityLiveRegion="polite" style={[type.bodyStrong, { color: t.ink }]}>{statusText(pool.length, gapSec, vp.voiceOn, lang)}</Text><View style={{ marginTop: 10 }}><Button title={L(V.stop)} tone="ghost" onPress={() => stopSession('user')} /></View></Card> : null}
+            <Text accessibilityRole="header" style={[type.title, { color: t.ink }]}>{L(V.menu)}</Text>
+            {ids.map((id) => (
+              <Pressable key={id} accessibilityRole="button" accessibilityLabel={title(id)} onPress={() => setOpen(id)}
+                style={{ minHeight: 56, justifyContent: 'center', paddingHorizontal: 16, borderRadius: radius.control, backgroundColor: t.card, borderWidth: 1, borderColor: t.line }}>
+                <Text style={[type.bodyStrong, { color: t.ink }]}>{title(id)}</Text>
+              </Pressable>
+            ))}
+          </View>
+        ) : (
+          <View style={{ gap: 12 }}>
+            <Button title={L(V.back)} tone="ghost" onPress={() => setOpen(null)} accessibilityLabel={L(V.back)} />
+            <Text accessibilityRole="header" style={[type.title, { color: t.ink }]}>{title(open)}</Text>
+            {sectionBody(open)}
+          </View>
+        )}
+      </Screen>
+    </>
+  );
+}
