@@ -52,6 +52,7 @@ const DEFAULT_CONFIG: Config = {
   feat_seek10: 'off', // Back 10 s / Forward 10 s on the mini player and the reader's audio bar (the full player has them already)
   feat_lockscreen_controls: 'off', // web: Play, Pause, Next, Previous, title and ragi on the lock screen / notification (browser Media Session)
   feat_repeat_all: 'off',
+  feat_kirtan_alarm: 'off', // Gurbani alarm: a weekly wake-up notification that opens the player and starts a chosen kirtan
   feat_practice_score: 'off',
   feat_harmonium_tutor_landscape: 'off',
   feat_share_card: 'off',

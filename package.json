@@ -11,6 +11,7 @@
     "typecheck": "node scripts/typecheck.cjs",
     "test": "npm --prefix backend test",
     "test:theme": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/theme.test.mjs && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/art/glyphs.test.mjs && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/test-design-rules.mjs && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/learn/rows.test.mjs && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/reader/closing.test.mjs",
+    "test:alarm": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/alarm/logic.test.mjs",
     "test:points": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/points/queue.test.mjs",
     "test:points-web": "node scripts/points-web.test.mjs",
     "test:simran": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/test-simran.mjs",
