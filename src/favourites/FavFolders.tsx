@@ -14,6 +14,9 @@ import {
   renameFolder, restoreFolder, restoreItem, searchItems, sortItems, SORTS, type FavItem, type FavSlice, type Folder, type Sort,
 } from './logic';
 import { HI, PA, S } from './strings';
+import { NitnemPlayAll, useNitnemOn } from './NitnemFolder';
+import { moveInNitnem, nitnemFolderId } from './nitnem';
+import { N } from './nitnemStrings';
 
 export type Shown = FavItem & { icon: IconName; note?: string; open?: () => void };
 const nameError = (e: string) => (e === 'empty' ? S.nameEmpty : e === 'long' ? S.nameLong : e === 'same' ? S.nameSame : e === 'full' ? S.nameFull : '');
@@ -46,7 +49,13 @@ export default function FavFolders({ items }: { items: Shown[] }) {
   const byKey = useMemo(() => new Map(items.map((i) => [i.key, i])), [items]);
   const base: FavItem[] = items;
   const inFolder = current === 'all' ? base : itemsIn(slice, base, current === 'none' ? null : current);
-  const list = sortItems(searchItems(inFolder, q), sort).map((i) => byKey.get(i.key)!);
+  // The Nitnem folder (feat_nitnem_folder) plays in its own order, so it is shown in that order, with Move up / Move down.
+  const nitnemOn = useNitnemOn();
+  const isNitnem = nitnemOn && current !== 'all' && current !== 'none' && current === nitnemFolderId(slice);
+  const nitnemKeys = isNitnem ? state.favFolders.find((f) => f.id === current)?.keys ?? [] : [];
+  const list = isNitnem
+    ? searchItems(nitnemKeys.map((k) => byKey.get(k)).filter((i): i is Shown => !!i), q) as Shown[]
+    : sortItems(searchItems(inFolder, q), sort).map((i) => byKey.get(i.key)!);
   const folderName = (id: string) => state.favFolders.find((f) => f.id === id)?.name ?? '';
   const cur: Folder | undefined = state.favFolders.find((f) => f.id === current);
 
@@ -85,9 +94,15 @@ export default function FavFolders({ items }: { items: Shown[] }) {
         <Icon name={i.icon} size={22} color={t.icon} />
         <View style={{ flex: 1 }}>
           <Text style={[type.bodyStrong, { color: t.ink }]} numberOfLines={2}>{i.title}</Text>
-          <Text style={[type.small, { color: t.sub }]} numberOfLines={1}>{[S.kinds[i.kind] ?? S.kinds.other, i.note ?? i.sub].filter(Boolean).join(' · ')}</Text>
+          <Text style={[type.small, { color: t.sub }]} numberOfLines={1}>{isNitnem && i.kind === 'track' ? ((i.note ?? i.sub) ? N.ragi((i.note ?? i.sub)!) : N.noRagi) : [S.kinds[i.kind] ?? S.kinds.other, i.note ?? i.sub].filter(Boolean).join(' · ')}</Text>
         </View>
       </Pressable>
+      {isNitnem && !q.trim() ? (
+        <>
+          <IconBtn icon="arrow-up" label={N.up(i.title)} onPress={() => updateFav((s) => moveInNitnem(s, i.key, -1))} />
+          <IconBtn icon="arrow-down" label={N.down(i.title)} onPress={() => updateFav((s) => moveInNitnem(s, i.key, 1))} />
+        </>
+      ) : null}
       <IconBtn icon="folder-open" label={`${S.move}: ${i.title}`} onPress={() => setMoving(i.key)} />
       <IconBtn icon="trash" label={`${S.remove}: ${i.title}`} onPress={() => removeItem(i.key, i.title)} />
     </View>
@@ -108,17 +123,18 @@ export default function FavFolders({ items }: { items: Shown[] }) {
           <Button title={S.delete} icon="trash" tone="ghost" onPress={() => delFolder(cur)} style={{ flex: 1 }} />
         </View>
       ) : null}
+      {isNitnem ? <NitnemPlayAll /> : null}
       {items.length > 0 ? (
         <>
           <TextBox value={q} onChangeText={setQ} placeholder={S.search} placeholderTextColor={t.sub} accessibilityLabel={S.search} maxLength={80}
             style={{ minHeight: MIN_TOUCH, borderRadius: radius.field, borderWidth: 1, borderColor: t.line, backgroundColor: t.card, paddingHorizontal: 14, color: t.ink, fontFamily: fonts.body, fontSize: 16 }} />
-          <ScrollRow contentContainerStyle={{ gap: space.sm }} accessibilityLabel={S.sortBy}>
+          {isNitnem ? null : <ScrollRow contentContainerStyle={{ gap: space.sm }} accessibilityLabel={S.sortBy}>
             {SORTS.map((s) => <Pill key={s} label={S.sorts[s]} active={sort === s} onPress={() => setSort(s)} accessibilityLabel={`${S.sortBy}: ${S.sorts[s]}`} />)}
-          </ScrollRow>
+          </ScrollRow>}
         </>
       ) : null}
       {items.length === 0 ? <StateNote art={EmptySaved} body={S.emptyAll} />
-        : list.length === 0 ? <StateNote art={EmptySearch} body={q.trim() ? S.noMatch : S.emptyFolder} />
+        : list.length === 0 ? <StateNote art={EmptySearch} body={q.trim() ? S.noMatch : isNitnem ? N.empty : S.emptyFolder} />
         : <View>{list.map(row)}</View>}
       {undo || note ? (
         <View accessibilityLiveRegion="polite" style={{ flexDirection: 'row', alignItems: 'center', gap: space.md, backgroundColor: t.sand, borderRadius: radius.card, paddingLeft: space.lg, minHeight: MIN_TOUCH }}>
