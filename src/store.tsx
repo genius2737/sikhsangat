@@ -28,7 +28,7 @@ type Ctx = {
 const AppCtx = createContext<Ctx>(null as unknown as Ctx);
 // Dark mode on its own, so themed components (every verse row, card and button) re-render only when it
 // changes, not on every Simran tap or saved reading position.
-const DarkCtx = createContext(false);
+export const DarkContext = createContext(false); // DisplayProvider overrides it for "Same as phone"
 
 export const todayKey = () => dayKey();
 
@@ -65,6 +65,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const setSetting = useCallback<Ctx['setSetting']>((k, v) => {
     setState((s) => {
       const next = { ...s, settings: { ...s.settings, [k]: v } };
+      // Choosing light or dark stops following the phone.
+      if (k === 'dark') next.settings.themeSystem = false;
       // A goal change applies to today too; past days keep the goal they had.
       if (k === 'simranGoal') next.simranGoals = { ...s.simranGoals, [todayKey()]: v as number };
       return next;
@@ -119,10 +121,10 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   return (
     <AppCtx.Provider value={value}>
-      <DarkCtx.Provider value={!!state.settings.dark}>{children}</DarkCtx.Provider>
+      <DarkContext.Provider value={!!state.settings.dark}>{children}</DarkContext.Provider>
     </AppCtx.Provider>
   );
 }
 
 export const useApp = () => useContext(AppCtx);
-export const useDark = () => useContext(DarkCtx);
+export const useDark = () => useContext(DarkContext);

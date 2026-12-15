@@ -6,6 +6,7 @@ import { Icon, IconName } from '@/art/Icon';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { fonts, usePolish, useTheme, radius, MIN_TOUCH, column } from '@/ui';
 import { useContent } from '@/content';
+import { useDisplay } from '@/display/context';
 import { SearchButton } from '@/search/SearchButton';
 import { useChrome } from '@/chrome/useChrome';
 
@@ -18,7 +19,9 @@ export default function TabsLayout() {
   // On a wide screen the navigation draws its header in a box about 960 px wide, but the screens read in the 640 px
   // `column`; the header's edges move in so the title and the search button line up with the content.
   const win = useWindowDimensions().width;
-  const inset = Math.max(0, (Math.min(win, 960) - column.maxWidth) / 2);
+  const { page, appText } = useDisplay();
+  const inset = Math.max(0, (Math.min(win, page) - column.maxWidth) / 2);
+  const bigger = Math.min(appText, 1.25); // the tab bar and header have fixed heights
   // A soft gold wash behind the chosen tab's icon.
   const icon = (name: IconName) => ({ focused }: { focused: boolean; color: ColorValue; size: number }) => (
     <View style={{ width: '100%', height: 32, borderRadius: radius.round, alignItems: 'center', justifyContent: 'center', backgroundColor: focused ? t.sand : 'transparent' }}>
@@ -37,11 +40,11 @@ export default function TabsLayout() {
         // Label under the icon at every width: beside it (the default from 768 px) the highlight covered the label.
         tabBarLabelPosition: 'below-icon',
         // At about 200 px (200% zoom on a small phone) five tabs leave 29 px for a label: a smaller size lets "Nitnem" and "Simran" show whole.
-        tabBarLabelStyle: { fontFamily: polish ? fonts.bold : fonts.medium, fontSize: win < 220 ? 9 : 12, marginTop: 4 },
+        tabBarLabelStyle: { fontFamily: polish ? fonts.bold : fonts.medium, fontSize: win < 220 ? 9 : 12 * bigger, marginTop: 4 },
         headerStyle: { backgroundColor: t.bg },
         headerShadowVisible: false,
         headerTintColor: t.ink,
-        headerTitleStyle: { fontFamily: fonts.serif, fontSize: 18 },
+        headerTitleStyle: { fontFamily: fonts.serif, fontSize: 18 * bigger },
         headerTitleContainerStyle: { marginLeft: inset ? inset + 20 : undefined },
         sceneStyle: { backgroundColor: t.bg },
         // Search (feat_search): renders nothing while it is off.

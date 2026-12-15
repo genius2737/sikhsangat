@@ -3,5 +3,5 @@
 // this width, and nothing changes in the phone app.
 export const PAGE_MAX_WIDTH = 960;
 
-export const pageFrame = (os: string) =>
-  os === 'web' ? ({ flex: 1, width: '100%' as const, maxWidth: PAGE_MAX_WIDTH, alignSelf: 'center' as const }) : ({ flex: 1 });
+export const pageFrame = (os: string, max = PAGE_MAX_WIDTH) =>
+  os === 'web' ? ({ flex: 1, width: '100%' as const, maxWidth: max, alignSelf: 'center' as const }) : ({ flex: 1 });
