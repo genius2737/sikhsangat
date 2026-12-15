@@ -147,7 +147,7 @@ test('the layer takes lines from the person\'s lists: 60 letters, no Gurbani, no
 test('safety limits hold for every choice the settings page offers (PR #84 caps unchanged)', () => {
   assert.deepEqual({ ...CAPS }, { maxPerSecond: 2, minGapMs: 500, maxOpacity: 0.22, minFadeMs: 180 });
   for (const sp of ['slow', 'normal', 'quick', 'warp', undefined]) for (const st of ['softer', 'normal', 'clearer', 'huge', 99, undefined]) {
-    const p = planFor(sp, st);
+    const p = planFor(sp, undefined, STRENGTH[st]);
     assert.ok(p.peak <= CAPS.maxOpacity && p.fade >= CAPS.minFadeMs && p.gap >= CAPS.minGapMs && p.gap >= 4000);
     for (let t = 0; t < p.total; t += 50) assert.ok(opacityAt(t, p) <= CAPS.maxOpacity);
     assert.ok(perHour(p) <= 900 && perHour(p) >= 1, 'read-out stays far under 2 a second');

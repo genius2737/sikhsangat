@@ -26,13 +26,13 @@ export const PEAK = 0.18; // under the 0.22 cap, so the cap is never the thing d
 
 export type Plan = { gap: number; fade: number; hold: number; peak: number; total: number };
 // A line's whole life: fade in, hold, fade out. The gap is never shorter than that, so only one line shows at a time.
-export function planFor(speed: unknown, strength: unknown = 'normal'): Plan {
+export function planFor(speed: unknown, intervalSec?: unknown, opacity: unknown = PEAK): Plan {
   const fade = clampFade(FADE_MS);
   const hold = Math.max(0, HOLD_MS);
   const total = fade * 2 + hold;
-  const base = (SPEEDS as readonly string[]).includes(speed as string) ? GAP[speed as Speed] : GAP.normal;
-  const peak = STRENGTH[(STRENGTHS as readonly string[]).includes(strength as string) ? (strength as Strength) : 'normal'];
-  return { gap: clampGap(Math.max(base, total)), fade, hold, peak: clampOpacity(peak), total };
+  const base = typeof intervalSec === 'number' && Number.isFinite(intervalSec) && intervalSec > 0 ? intervalSec * 1000
+    : (SPEEDS as readonly string[]).includes(speed as string) ? GAP[speed as Speed] : GAP.normal;
+  return { gap: clampGap(Math.max(base, total)), fade, hold, peak: clampOpacity(opacity), total };
 }
 // How faint the words are. The choice only moves between these values; the cap (0.22) is applied again on top.
 export const STRENGTHS = ['softer', 'normal', 'clearer'] as const;
@@ -90,7 +90,9 @@ export function cleanRows(rows: unknown): EverywhereLine[] {
   return out;
 }
 export const categoriesOf = (lines: EverywhereLine[]) => Array.from(new Set(lines.map((l) => l.category))).sort();
-export const linesFor = (lines: EverywhereLine[], category: string) => (category === 'all' ? lines : lines.filter((l) => l.category === category));
+// The chosen list, without the lines the person unticked.
+export const linesFor = (lines: EverywhereLine[], category: string, unticked: string[] = []) =>
+  lines.filter((l) => (category === 'all' || l.category === category) && !unticked.includes(l.id));
 // Another line than the last one when there is a choice. `rnd` is 0 up to (not including) 1.
 export function pickLine(lines: EverywhereLine[], lastId: string | null, rnd: number): EverywhereLine | null {
   if (!lines.length) return null;
@@ -153,14 +155,26 @@ export type Prefs = {
   overReader: boolean; // a separate sub-switch, off by default: allow on reading screens and while audio plays
   noticeAccepted: boolean; // the photosensitivity notice was read and accepted
   list: string; // '' = the dashboard list; 'theme:calm' or 'list:<id>' = the person's lists (feat_affirm_edit)
-  place: Place; size: Size; strength: Strength; // look: only inside the safe limits
+  // Look and timing. Every one is clamped again where it is used, so none can pass the caps.
+  unticked: string[]; // ids of lines the person does not want
+  intervalSec: number | null; // a line every N seconds; null = use `speed`
+  place: Place; size: number; opacity: number; colour: ColourChoice;
 };
 export const PLACES = ['any', 'top', 'middle', 'low'] as const;
 export type Place = (typeof PLACES)[number];
-export const SIZES = ['small', 'medium', 'large'] as const;
+export const COLOURS = ['auto', 'cream', 'navy', 'gold'] as const;
+export type ColourChoice = (typeof COLOURS)[number];
+export const SIZE_RANGE = { min: 16, max: 40, default: 22 } as const;
+export const SIZES = ['small', 'medium', 'large'] as const; // the quick choices; the voice screen steps between them
 export type Size = (typeof SIZES)[number];
 export const SIZE_PX: Record<Size, number> = { small: 18, medium: 22, large: 28 };
-export const DEFAULT_PREFS: Prefs = { on: false, paused: false, speed: 'normal', category: 'all', excluded: [], overReader: false, noticeAccepted: false, list: '', place: 'any', size: 'medium', strength: 'normal' };
+export const INTERVAL_RANGE = { min: 5, max: 600, default: 10 } as const; // seconds; 5 s is above one line's whole life
+export const clampSize = (v: unknown) => Math.round(Math.min(SIZE_RANGE.max, Math.max(SIZE_RANGE.min, finite(v, SIZE_RANGE.default))));
+export const clampInterval = (v: unknown) => Math.round(Math.min(INTERVAL_RANGE.max, Math.max(INTERVAL_RANGE.min, finite(v, INTERVAL_RANGE.default))));
+export const DEFAULT_PREFS: Prefs = {
+  on: false, paused: false, speed: 'normal', category: 'all', excluded: [], overReader: false, noticeAccepted: false,
+  list: '', unticked: [], intervalSec: null, place: 'any', size: SIZE_RANGE.default, opacity: PEAK, colour: 'auto',
+};
 
 // The layer starts only when the feature switch is on, the person turned it on and accepted the notice.
 export const mayRun = (feature: boolean, p: Prefs, reducedMotionHidesAll = false) => feature && p.on && !p.paused && p.noticeAccepted && !reducedMotionHidesAll;
@@ -184,15 +198,18 @@ export function cleanPrefs(raw: unknown): Prefs {
     overReader: v.overReader === true,
     noticeAccepted: v.noticeAccepted === true,
     list: typeof v.list === 'string' && parseChoice(v.list).kind !== 'owner' ? v.list : '',
+    unticked: Array.isArray(v.unticked) ? v.unticked.filter((x: unknown): x is string => typeof x === 'string' && x.length <= 80).slice(0, MAX_LINES) : [],
+    intervalSec: typeof v.intervalSec === 'number' && Number.isFinite(v.intervalSec) ? clampInterval(v.intervalSec) : null,
     place: (PLACES as readonly string[]).includes(v.place) ? v.place : 'any',
-    size: (SIZES as readonly string[]).includes(v.size) ? v.size : 'medium',
-    strength: (STRENGTHS as readonly string[]).includes(v.strength) ? v.strength : 'normal',
+    size: clampSize(v.size),
+    opacity: v.opacity === undefined ? PEAK : clampOpacity(v.opacity),
+    colour: (COLOURS as readonly string[]).includes(v.colour) ? v.colour : 'auto',
   };
 }
 
 // ---------- where on the screen ----------
 // A faint line in the middle band, never at the very top (header) or bottom (tab bar). Returns percentages.
-const BAND: Record<Place, [number, number]> = { any: [18, 56], top: [18, 18], middle: [38, 18], low: [58, 16] }; // [from, span] in % of the height
+export const BAND: Record<Place, [number, number]> = { any: [18, 56], top: [18, 18], middle: [38, 18], low: [58, 16] }; // [from, span] in % of the height
 export function placeFor(rnd1: number, rnd2: number, place: Place = 'any') {
   const r = (x: number) => Math.min(0.999, Math.max(0, finite(x, 0.5)));
   const [from, span] = BAND[place] ?? BAND.any;
@@ -201,3 +218,5 @@ export function placeFor(rnd1: number, rnd2: number, place: Place = 'any') {
 
 // Colour: a calm cream or navy by theme, never saturated red.
 export const WORD_COLOUR = { light: '#172A3D', dark: '#F5EFE4' } as const;
+export const FIXED_COLOUR = { cream: '#F5EFE4', navy: '#172A3D', gold: '#E3C06E' } as const;
+export const colourFor = (choice: ColourChoice, dark: boolean) => (choice === 'auto' ? (dark ? WORD_COLOUR.dark : WORD_COLOUR.light) : FIXED_COLOUR[choice] ?? WORD_COLOUR.light);

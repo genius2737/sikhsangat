@@ -9,13 +9,13 @@ import { fonts, GURMUKHI_LINE } from '@/ui';
 import { useReducedMotion } from '@/simran/hooks';
 import { useListen } from '@/listen/PlayerProvider';
 import {
-  SIZE_PX, WORD_COLOUR, cleanRows, cleanUserLines, createLimiter, linesFor, mayRun, mayShowHere, parseChoice, pickLine, placeFor, planFor,
+  clampOpacity, clampSize, colourFor, createLimiter, mayRun, mayShowHere, pickLine, placeFor, planFor,
   type EverywhereLine,
 } from './everywhere';
-import { useEverywhere } from './everywhereStore';
-import { linesFor as playerLines } from './logic';
-import { WORDS } from './words';
-import { markSeen, useAffirmations } from './storage';
+import { useBackgroundLines, useEverywhere } from './everywhereStore';
+import { getSession } from './bgvoiceStore';
+import { lineForSlot, slotOf } from './bgvoice';
+import { markSeen } from './storage';
 const useNative = Platform.OS !== 'web';
 
 // True while a text box has the focus (web: any input; phone: while the device keyboard is up).
@@ -45,19 +45,11 @@ export default function Everywhere() {
   const path = usePathname();
   const typing = useTyping();
   const playing = useListen().phase === 'playing';
-  const mine = useAffirmations();
   const editOn = on('affirm_edit');
-  const lines = useMemo(() => {
-    const c = parseChoice(prefs.list);
-    // feat_affirm_edit: the person's lists (ready, changed, own), only the lines switched on. Anything else: the dashboard list.
-    if (editOn && c.kind !== 'owner') {
-      const source = c.kind === 'theme' ? { kind: 'theme' as const, theme: c.theme as any } : { kind: 'list' as const, id: c.id };
-      return cleanUserLines(playerLines(source, WORDS, mine.lists));
-    }
-    return cleanRows((content as any).affirm_lines);
-  }, [content, prefs.list, editOn, mine.lists]);
-  const pool = useMemo(() => linesFor(lines, editOn && parseChoice(prefs.list).kind !== 'owner' ? 'all' : prefs.category), [lines, prefs.category, prefs.list, editOn]);
+  const { pool } = useBackgroundLines(prefs);
   const run = mayRun(on('affirm_everywhere'), prefs);
+  const size = clampSize(prefs.size);
+  const voiceFeature = on('bg_voice');
 
   const [shown, setShown] = useState<{ line: EverywhereLine; top: number; left: number } | null>(null);
   const opacity = useRef(new Animated.Value(0)).current;
@@ -69,7 +61,7 @@ export default function Everywhere() {
 
   useEffect(() => {
     if (!run || !pool.length) { setShown(null); return; }
-    const plan = planFor(prefs.speed, prefs.strength);
+    const plan = planFor(prefs.speed, prefs.intervalSec, prefs.opacity);
     const limiter = createLimiter();
     let timer: ReturnType<typeof setTimeout> | undefined;
     let anim: Animated.CompositeAnimation | undefined;
@@ -77,12 +69,16 @@ export default function Everywhere() {
     let live = true;
     const next = () => {
       if (!live) return;
-      timer = setTimeout(tick, plan.gap);
+      // While the background voice runs, lines change on the same time slots as the voice, so both show the same line.
+      const s = getSession();
+      const synced = voiceFeature && s.running;
+      timer = setTimeout(tick, synced ? Math.max(plan.gap / 2, s.startedAt + (slotOf(Date.now(), s.startedAt, plan.gap) + 1) * plan.gap - Date.now()) : plan.gap);
     };
     const tick = () => {
       if (!live) return;
       if (!mayShowHere(prefsRef.current, here.current) || !limiter.allow(Date.now())) { next(); return; }
-      const line = pickLine(pool, last, Math.random());
+      const s = getSession();
+      const line = voiceFeature && s.running ? lineForSlot(pool, s.seed, slotOf(Date.now(), s.startedAt, plan.gap)) : pickLine(pool, last, Math.random());
       if (!line) { next(); return; }
       last = line.id;
       const p = placeFor(Math.random(), Math.random(), prefsRef.current.place);
@@ -104,7 +100,7 @@ export default function Everywhere() {
     };
     next();
     return () => { live = false; if (timer) clearTimeout(timer); anim?.stop(); opacity.setValue(0); setShown(null); };
-  }, [run, pool, prefs.speed, prefs.strength, still, opacity, editOn]);
+  }, [run, pool, prefs.speed, prefs.intervalSec, prefs.opacity, prefs.place, voiceFeature, still, opacity, editOn]);
 
   // Hide at once when the screen no longer allows it (a reader opened, a box focused, audio started).
   const blocked = !mayShowHere(prefs, { path, typing, playing });
@@ -117,7 +113,7 @@ export default function Everywhere() {
       importantForAccessibility="no-hide-descendants"
       {...web}
       numberOfLines={2}
-      style={[styles.word, { fontSize: SIZE_PX[prefs.size], lineHeight: GURMUKHI_LINE(SIZE_PX[prefs.size]), top: `${shown.top}%`, left: `${shown.left}%`, opacity, color: dark ? WORD_COLOUR.dark : WORD_COLOUR.light }]}
+      style={[styles.word, { top: `${shown.top}%`, left: `${shown.left}%`, opacity, color: colourFor(prefs.colour, dark), fontSize: size, lineHeight: GURMUKHI_LINE(size) }]}
     >
       {shown.line.text}
     </Animated.Text>

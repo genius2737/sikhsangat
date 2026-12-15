@@ -1,0 +1,45 @@
+// Background voice: the person's choices (kept on this phone only, AsyncStorage) and the running session (memory only).
+// The session is NEVER saved: after the app closes, nothing is running until the person presses Start again.
+import { useSyncExternalStore } from 'react';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { DEFAULT_BGVOICE, cleanBgVoice, type BgVoicePrefs } from './bgvoice';
+
+const KEY = 'sangat-saathi:bg-voice:v1';
+let prefs: BgVoicePrefs = DEFAULT_BGVOICE;
+let loaded = false;
+const listeners = new Set<() => void>();
+const subscribe = (l: () => void) => { listeners.add(l); return () => { listeners.delete(l); }; };
+const emit = () => listeners.forEach((l) => l());
+
+function ensureLoaded() {
+  if (loaded) return;
+  loaded = true;
+  AsyncStorage.getItem(KEY).then((raw) => { prefs = cleanBgVoice(raw); emit(); }).catch(() => {});
+}
+export function setBgVoice(change: Partial<BgVoicePrefs>) {
+  ensureLoaded();
+  prefs = cleanBgVoice({ ...prefs, ...change });
+  emit();
+  AsyncStorage.setItem(KEY, JSON.stringify(prefs)).catch(() => {});
+}
+export function useBgVoice(): BgVoicePrefs {
+  ensureLoaded();
+  return useSyncExternalStore(subscribe, () => prefs, () => prefs);
+}
+
+// ---------- the running session ----------
+export type StopReason = 'user' | 'battery' | 'notification';
+export type Session = { running: boolean; paused: boolean; startedAt: number; seed: number; waiting: boolean; stopped: StopReason | null };
+const IDLE: Session = { running: false, paused: false, startedAt: 0, seed: 1, waiting: false, stopped: null };
+let session: Session = IDLE;
+const sub2 = new Set<() => void>();
+const subscribeSession = (l: () => void) => { sub2.add(l); return () => { sub2.delete(l); }; };
+const set = (s: Session) => { session = s; sub2.forEach((l) => l()); };
+
+// Called only from the Start button.
+export const startSession = () => set({ running: true, paused: false, waiting: false, stopped: null, startedAt: Date.now(), seed: Math.floor(Math.random() * 1e6) + 1 });
+export const stopSession = (why: StopReason = 'user') => set({ ...IDLE, stopped: why });
+export const pauseSession = (paused: boolean) => { if (session.running && session.paused !== paused) set({ ...session, paused }); };
+export const waitSession = (waiting: boolean) => { if (session.running && session.waiting !== waiting) set({ ...session, waiting }); };
+export const getSession = () => session;
+export const useSession = (): Session => useSyncExternalStore(subscribeSession, () => session, () => session);

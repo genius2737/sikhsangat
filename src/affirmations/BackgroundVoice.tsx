@@ -1,0 +1,156 @@
+// The background voice (feat_bg_voice): mounted once in the root layout, next to the faint-line layer. It draws nothing.
+// It does nothing at all until the person pressed Start (the session lives in memory only). While running it reads the
+// same line the faint layer shows for the same moment (see lineForSlot), at a low audible volume, and keeps going with
+// the screen off: Android through the foreground service (modules/sangat-bgvoice), iPhone through the audio background
+// mode, and the web only while the page is open (Media Session on an installed web app). Stop silences everything.
+import React, { useEffect, useRef } from 'react';
+import { Platform } from 'react-native';
+import * as Speech from 'expo-speech';
+import { setAudioModeAsync, useAudioPlayer } from 'expo-audio';
+import { useContent } from '@/content';
+import { useOnboarding } from '@/onboarding/store';
+import { useListen } from '@/listen/PlayerProvider';
+import { planFor } from './everywhere';
+import { useBackgroundLines, useEverywhere, setEverywhere } from './everywhereStore';
+import { useAffirmations } from './storage';
+import { RATE, allDayMayRun, effectiveVolume, lineForSlot } from './bgvoice';
+import { pauseSession, stopSession, useSession, waitSession, useBgVoice } from './bgvoiceStore';
+import { native, readBattery, type ServiceAction } from './bgvoiceNative';
+import { V, t3 } from './bgvoiceText';
+
+// Sound settings for the voice: it mixes with other apps (never stops them), plays with the screen off, and still plays
+// with the phone's silent switch on (a deliberate choice: the person pressed Start to hear it).
+export const VOICE_AUDIO_MODE = { playsInSilentMode: true, shouldPlayInBackground: true, interruptionMode: 'mixWithOthers', allowsRecording: false, shouldRouteThroughEarpiece: false } as const;
+const BEAT_MS = 500;
+const CHECK_MS = 30000; // schedule and battery are looked at twice a minute
+
+// A steady beat. In the Android app it comes from the service, because React Native's timers stop in the background.
+function onBeat(fn: () => void): () => void {
+  if (native) { const sub = native.addListener('onAction', (e) => { if (e.action === 'tick') fn(); }); return () => sub.remove(); }
+  const id = setInterval(fn, BEAT_MS);
+  return () => clearInterval(id);
+}
+
+export default function BackgroundVoice() {
+  const { on } = useContent();
+  const lang = useOnboarding().saved.lang;
+  const ev = useEverywhere();
+  const vp = useBgVoice();
+  const session = useSession();
+  const { prefs: aff, recordings } = useAffirmations();
+  const otherAudio = useListen().phase === 'playing';
+  const feature = on('bg_voice') && on('affirm_everywhere');
+  const live = feature && session.running;
+  const { pool } = useBackgroundLines(ev);
+  const plan = planFor(ev.speed, ev.intervalSec);
+
+  // The latest values, read by timers without restarting them.
+  const now = useRef({ vp, session, otherAudio, pool, recordings, lang, ducked: false, hold: false });
+  now.current = { ...now.current, vp, session, otherAudio, pool, recordings, lang };
+
+  const voice = useAudioPlayer(null);
+  const bg = useAudioPlayer(null);
+  const bgUrl = aff.bg?.url ?? '';
+
+  // Stop everything the voice started.
+  const silence = () => {
+    Speech.stop().catch(() => {});
+    try { voice.pause(); } catch {}
+    try { bg.pause(); } catch {}
+  };
+
+  // The service, the audio mode and the web Media Session follow the session.
+  useEffect(() => {
+    if (!live) return;
+    setAudioModeAsync(VOICE_AUDIO_MODE).catch(() => {});
+    const text = t3(V.notifTitle, lang);
+    if (native) { try { native.start(text, '', t3(V.pause, lang), t3(V.play, lang), t3(V.stop, lang)); } catch {} }
+    const off = native?.addListener('onAction', (e: { action: ServiceAction }) => {
+      if (e.action === 'stop') stopSession('user');
+      else if (e.action === 'pause' || e.action === 'focus-lost') { pauseSession(true); silence(); }
+      else if (e.action === 'play' || e.action === 'focus-back') { now.current.ducked = false; pauseSession(false); }
+      else if (e.action === 'focus-duck') now.current.ducked = true;
+    });
+    let cleanupWeb = () => {};
+    if (Platform.OS === 'web' && typeof navigator !== 'undefined' && 'mediaSession' in navigator) {
+      const ms = (navigator as any).mediaSession;
+      try {
+        if (typeof MediaMetadata !== 'undefined') ms.metadata = new MediaMetadata({ title: text, artist: 'Sangat Saathi' });
+        ms.setActionHandler('play', () => pauseSession(false));
+        ms.setActionHandler('pause', () => { pauseSession(true); silence(); });
+        ms.setActionHandler('stop', () => stopSession('user'));
+        cleanupWeb = () => { try { ['play', 'pause', 'stop'].forEach((a) => ms.setActionHandler(a, null)); ms.metadata = null; } catch {} };
+      } catch {}
+    }
+    return () => { off?.remove(); cleanupWeb(); silence(); try { native?.stop(); } catch {} };
+  }, [live]);
+
+  // Keep the notification's button in step with Pause/Play (the service holds the wake lock only while playing).
+  useEffect(() => { if (live) { try { native?.setPlaying(!session.paused && !session.waiting, ''); } catch {} } }, [live, session.paused, session.waiting]);
+  // "Minimise when started" (Android only; the control is hidden elsewhere).
+  useEffect(() => { if (live && vp.minimiseOnStart && native) { try { native.minimise(); } catch {} } }, [session.startedAt]);
+
+  // Run all day: inside the chosen hours, above the battery stop. Outside the hours it waits; low battery stops it.
+  useEffect(() => {
+    if (!live || !vp.allDay.on || !native) { waitSession(false); return; }
+    let last = 0;
+    const check = () => {
+      if (Date.now() - last < CHECK_MS) return;
+      last = Date.now();
+      const b = readBattery();
+      if (!allDayMayRun({ ...vp.allDay, on: true, schedule: { ...vp.allDay.schedule, on: false } }, new Date(), b.level, b.charging)) { stopSession('battery'); return; }
+      const inside = allDayMayRun(vp.allDay, new Date(), b.level, b.charging);
+      waitSession(!inside);
+      if (!inside) silence();
+    };
+    check();
+    return onBeat(check);
+  }, [live, vp.allDay]);
+
+  // Stopping from here also ends the faint lines; a normal Stop must leave nothing running.
+  useEffect(() => { if (feature && !session.running && session.stopped) setEverywhere({ on: false }); }, [session.running, session.stopped, feature]);
+
+  // The background sound (the track chosen in the affirmation player), under the voice, at its own volume.
+  useEffect(() => {
+    try {
+      if (!live || session.paused || session.waiting || !bgUrl) { bg.pause(); return; }
+      bg.replace({ uri: bgUrl, name: aff.bg?.title ?? 'Background' });
+      bg.loop = true;
+      bg.volume = vp.bgSoundVolume;
+      bg.play();
+    } catch {}
+  }, [live, session.paused, session.waiting, bgUrl]);
+  useEffect(() => { try { bg.volume = vp.bgSoundVolume; } catch {} }, [bg, vp.bgSoundVolume]);
+
+  // The voice: one line per time slot since Start, the same line the faint layer shows for that slot.
+  useEffect(() => {
+    if (!live || !vp.voiceOn) return;
+    const slotNow = () => Math.floor((Date.now() - now.current.session.startedAt) / plan.gap);
+    let last = Math.max(0, slotNow()); // the first line comes one beat after Start, like the faint line
+    const speak = () => {
+      const c = now.current;
+      const slot = slotNow();
+      if (slot <= last) return;
+      last = slot;
+      if (c.session.paused || c.session.waiting) return;
+      const line = lineForSlot(c.pool, c.session.seed, slot);
+      if (!line) return;
+      let sound = 'free';
+      try { sound = native?.soundState() ?? 'free'; } catch {}
+      if (sound === 'incall') return; // never talk over a phone call
+      // Our own background sound also counts as "playing" for the phone, so it is not treated as another app.
+      const vol = effectiveVolume(c.vp, c.otherAudio || c.ducked || (sound === 'other' && !bg.playing));
+      Speech.stop().catch(() => {});
+      const mine = c.vp.source === 'mine' ? c.recordings[line.id] : '';
+      if (mine) {
+        try { setAudioModeAsync(VOICE_AUDIO_MODE).catch(() => {}); voice.replace({ uri: mine }); voice.volume = vol; voice.play(); } catch {}
+      } else {
+        Speech.speak(line.text, { volume: vol, rate: RATE[c.vp.speed], voice: c.vp.voiceId || undefined });
+      }
+    };
+    const off = onBeat(speak);
+    return () => { off(); Speech.stop().catch(() => {}); try { voice.pause(); } catch {} };
+  }, [live, vp.voiceOn, plan.gap, session.startedAt]);
+
+  return null;
+}
