@@ -21,13 +21,15 @@ const lock = createOrientationLock({
 
 const noop = () => {};
 
-export function useSideways(): SidewaysState {
+// active false: a reading step, so the phone stays upright until the person starts playing.
+export function useSideways(active = true): SidewaysState {
   useFocusEffect(useCallback(() => {
+    if (!active) return;
     const release = lock.hold();
     lock.setBackground(AppState.currentState === 'background');
     const sub = AppState.addEventListener('change', (s) => lock.setBackground(s === 'background'));
     // Runs on blur and on unmount, so leaving, Back and a screen that fails (its error boundary unmounts it) all let go.
     return () => { sub.remove(); release(); };
-  }, []));
+  }, [active]));
   return { overlay: false, dismiss: noop };
 }
