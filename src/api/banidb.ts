@@ -133,6 +133,8 @@ export async function getHukamnamaWithMeta(opts: { force?: boolean } = {}): Prom
 }
 
 export const getHukamnama = (): Promise<Verse[]> => getHukamnamaWithMeta().then((m) => m.verses);
+// The Hukamnama of one past day (YYYY-MM-DD), for an item saved before its lines were kept. Never cached here.
+export const getHukamnamaOn = async (date: string) => toHukamnama(await fetchJson(`${BASE}/hukamnamas/${date.split('-').map(Number).join('/')}`));
 
 // ---------- Angs, banis, search ----------
 

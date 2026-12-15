@@ -1,4 +1,4 @@
-import React, { useState, useSyncExternalStore } from 'react';
+import React, { useEffect, useState, useSyncExternalStore } from 'react';
 import { Modal, Pressable, ScrollView, Text, View } from 'react-native';
 import { Button, MIN_TOUCH, fonts, radius, space, type, useTheme } from '@/ui';
 import { Icon } from '@/art/Icon';
@@ -50,6 +50,8 @@ function Sheet({ item }: { item: SheetItem }) {
   const slice = state;
   const saved = state.favorites.includes(item.key);
   const inIds = foldersOf(slice, item.key);
+  // Saved the moment the sheet opens, and every choice is kept as it is made: closing any way loses nothing.
+  useEffect(() => { if (!saved) addToFavourites(item); }, [item.key]);
   const toggle = (id: string) => addToFavourites(item, inIds.includes(id) ? inIds.filter((x) => x !== id) : [...inIds, id]);
   const make = () => {
     const r = createFolder(slice, name);
@@ -67,6 +69,17 @@ function Sheet({ item }: { item: SheetItem }) {
             {item.title ? <Text style={[type.small, { color: t.sub, marginTop: 2 }]} numberOfLines={2}>{item.title}</Text> : null}
             <Text style={[type.small, { color: t.sub, marginBottom: space.sm }]}>{S.pickHelp}</Text>
             <ScrollView keyboardShouldPersistTaps="handled">
+              {/* No folder: saved all the same, in none of the folders. */}
+              {(() => {
+                const none = saved && !inIds.length;
+                return (
+                  <Pressable onPress={() => addToFavourites(item, [])} accessibilityRole="checkbox" accessibilityLabel={S.notInFolder} accessibilityState={{ checked: none }} aria-checked={none}
+                    style={({ pressed }) => ({ minHeight: MIN_TOUCH + 4, flexDirection: 'row', alignItems: 'center', gap: space.md, borderBottomWidth: 1, borderBottomColor: t.line, opacity: pressed ? 0.7 : 1 })}>
+                    <Icon name={none ? 'checkbox' : 'square-outline'} size={24} color={t.icon} />
+                    <Text style={[type.bodyStrong, { color: t.ink, flex: 1 }]}>{S.notInFolder}</Text>
+                  </Pressable>
+                );
+              })()}
               {state.favFolders.map((f) => {
                 const has = inIds.includes(f.id);
                 return (
@@ -87,7 +100,7 @@ function Sheet({ item }: { item: SheetItem }) {
             </ScrollView>
             <View style={{ flexDirection: 'row', gap: space.sm, marginTop: space.lg }}>
               {saved ? <Button title={S.remove} tone="ghost" onPress={() => { updateFav((s) => removeFromFavourites(s, item.key)); closeFavSheet(); }} style={{ flex: 1 }} /> : null}
-              <Button title={S.done} onPress={() => { if (!saved) addToFavourites(item, inIds); closeFavSheet(); }} style={{ flex: 1 }} />
+              <Button title={S.done} onPress={closeFavSheet} style={{ flex: 1 }} />
             </View>
           </View>
         </View>

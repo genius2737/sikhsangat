@@ -17,6 +17,7 @@ import { EmptyOffline } from '@/art/objects';
 import { scrollAnimated, iconTextColor } from '@/a11y';
 import { useContent } from '@/content';
 import { useFavFolders, useSaveItem } from '@/favourites/FavSheet';
+import { S as SAVE } from '@/favourites/strings';
 import { useApp } from '@/store';
 import {
   FAV_ID, SIZE_STEP, SPEEDS, SPEED_NAMES, addToList, clampSize, createList, credits, inList, lineAt, listById, newListId, pushRecent,
@@ -245,7 +246,7 @@ function Reading({ id, listId }: { id: number; listId: string }) {
             <View style={{ flexDirection: 'row', gap: 4 }}>
               {!following ? <BarButton t={t} icon={auto ? 'pause' : 'arrow-down'} label={auto ? S.stopScroll : S.autoScroll} active={auto} onPress={() => setAuto(!auto)} /> : null}
               <BarButton t={t} icon="text" label={S.textButton} a11y={S.textButtonLabel} active={panel === 'text'} expanded={panel === 'text'} onPress={() => setPanel(panel === 'text' ? null : 'text')} />
-              <BarButton t={t} icon={fav || foldersSaved ? 'heart' : 'heart-outline'} label={S.favourite} a11y={fav || foldersSaved ? S.unfavourite : S.favourite} active={fav || foldersSaved} onPress={() => (favFolders ? ref0 && save({ key: `shabad:${ref0.id}`, title: ref0.roman || `Shabad ${ref0.id}`, sub: ref0.ang ? S.ang(ref0.ang) : undefined }) : ref0 && update((s) => toggleFavourite(s, ref0)))} />
+              <BarButton t={t} icon={fav || foldersSaved ? 'heart' : 'heart-outline'} label={favFolders ? (foldersSaved ? SAVE.saved : SAVE.save) : S.favourite} a11y={favFolders ? (foldersSaved ? SAVE.saved : SAVE.save) : fav ? S.unfavourite : S.favourite} active={fav || foldersSaved} onPress={() => (favFolders ? ref0 && save({ key: `shabad:${ref0.id}`, title: ref0.roman || `Shabad ${ref0.id}`, sub: ref0.ang ? S.ang(ref0.ang) : undefined }) : ref0 && update((s) => toggleFavourite(s, ref0)))} />
               <BarButton t={t} icon="list" label={S.moreButton} a11y={S.moreButtonLabel} active={panel === 'more'} expanded={panel === 'more'} onPress={() => setPanel(panel === 'more' ? null : 'more')} />
             </View>
           </View>

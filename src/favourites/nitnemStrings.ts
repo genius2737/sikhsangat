@@ -7,7 +7,7 @@ export const N = {
   addLabel: (title: string, ragi: string) => `Add to Nitnem folder: ${title}${ragi ? `, ${ragi}` : ''}`,
   inLabel: (title: string, ragi: string) => `In Nitnem folder, tap to remove: ${title}${ragi ? `, ${ragi}` : ''}`,
   added: 'Added to your Nitnem folder.',
-  removed: 'Taken out of your Nitnem folder. It stays in Favourites.',
+  removed: 'Taken out of your Nitnem folder. It stays in Saved.',
   ragi: (name: string) => `Ragi: ${name}`,
   noRagi: 'Ragi not named',
   playAll: 'Play the whole Nitnem folder',
