@@ -51,6 +51,11 @@ const DEFAULT_CONFIG: Config = {
   feat_easy_mode: 'off', // Easy Home: a short Home with a few big rows (Hukamnama, Nitnem, kirtan, favourites, Gurdwaras, search, text size)
   feat_display_settings: 'off', // Settings > Display: app and translation text size, line spacing, Home sections, layout, reading width, theme, motion (src/display)
   feat_home_nitnem_now: 'off', // Nitnem for this time of day on Home (morning, evening or night banis with a View all link; needs Nitnem on)
+  feat_home_today: 'off', // Today block on Home: date, Nanakshahi month, next Gurpurab, first line of today's Hukamnama, Amritvela start button
+  feat_nitnem_ardas: 'off', // Ardas in the Nitnem list (opens the Ardas from BaniDB)
+  feat_desktop_menu: 'off', // Desktop (1280 px): side menu instead of the bottom bar, wider reading column
+  feat_names_hukam_letter: 'off', // Baby names: a button that picks the first letter of today's Hukamnama (Naam Karan)
+  feat_seva_private_diary: 'off', // Seva page: hide points and streak, show private diary wording
   feat_reminders_fix: 'off', // Calendar reminders that work: set, list, edit, delete, repeat yearly, on the day or 1 day before, phone and web, Nitnem daily reminder
   feat_seek10: 'off', // Back 10 s / Forward 10 s on the mini player and the reader's audio bar (the full player has them already)
   feat_lockscreen_controls: 'off', // web: Play, Pause, Next, Previous, title and ragi on the lock screen / notification (browser Media Session)

@@ -85,3 +85,15 @@ export function neighbours(list: Guru[], id: string): { prev: Guru | null; next:
   if (i < 0) return { prev: null, next: null };
   return { prev: list[i - 1] ?? null, next: list[i + 1] ?? null };
 }
+
+// Timeline numbers sit above their bands. Neighbouring bands can be narrower than a number, so a number that would touch
+// the last one in its row drops to the next row (rows 0, 1, 2). `centres` are x positions in px, left to right.
+export function labelRows(centres: number[], gap = 20): number[] {
+  const last: number[] = [];
+  return centres.map((x) => {
+    let row = 0;
+    while (last[row] !== undefined && x - last[row] < gap) row++;
+    last[row] = x;
+    return row;
+  });
+}

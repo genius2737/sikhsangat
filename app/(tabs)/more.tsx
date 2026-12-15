@@ -49,7 +49,7 @@ export default function More() {
       </TileGroup>
       <TileGroup title={ct('Your app')}>
         {on('points') ? <ArchTile icon="diya" label={ct('Seva and streak')} detail={ct('Your diya, days and sangat')} href="/seva" /> : null}
-        <ArchTile icon="bookmark" label={ct('Saved')} detail={ct('Banis and Angs you saved')} href="/favorites" />
+        <ArchTile icon="heart" label={ct('Saved')} detail={ct('Banis and Angs you saved')} href="/favorites" />
         <ArchTile icon="settings" label={ct('Settings')} detail={ct('Reading, appearance, reminders')} href="/settings" />
         {on('credits_page') ? <ArchTile icon="information-circle" label={ct('Credits')} detail={ct('Pictures, fonts and text sources')} href="/credits" /> : null}
         {on('voice') ? <ArchTile icon="ear-outline" label={ct('Voice Tutor')} detail={ct('Lessons read aloud in Hindi')} href="/voice" /> : null}

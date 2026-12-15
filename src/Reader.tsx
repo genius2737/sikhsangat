@@ -405,7 +405,7 @@ export function Reader({ id, saveKey, load, header, footer, panel, baniId, aids,
 
   return (
     <View style={{ flex: 1, flexDirection: sideColumn ? 'row' : 'column', backgroundColor: t.reader }}>
-      {sideColumn ? <View style={{ width: 380 }}>{sectionsPane}</View> : null}
+      {sideColumn ? <View style={{ width: 300 }}>{sectionsPane}</View> : null}
       <View style={{ flex: 1, minWidth: 0 }}>
       {err ? (
         <StateNote kind="error" art={EmptyOffline} body={err} action={L.retry} onAction={() => setAttempt((n) => n + 1)} style={COLUMN} />
@@ -527,7 +527,7 @@ export function Reader({ id, saveKey, load, header, footer, panel, baniId, aids,
           {hasPane ? <BarButton icon="list" label={SECTION_TEXT[lang].button} name={SECTION_TEXT[lang].title} active={pane} expanded={pane} onPress={() => setPane(!pane)} /> : null}
           {on('reader_find') && verses?.length ? <BarButton icon="search" label={ct('Find')} name="Find in this text" active={finding} expanded={finding} onPress={() => { setOptions(false); setFound(-1); setFinding(!finding); }} /> : null}
           <BarButton icon="text" label={text?.options ?? tr('barText', fa.lang)} name={text?.optionsLabel ?? tr('barOptions', lang)} active={options} expanded={options} onPress={() => { setFinding(false); setOptions(!options); }} />
-          <BarButton icon={saved ? 'bookmark' : 'bookmark-outline'} label={saved ? (text?.saved ?? tr('barSaved', fa.lang)) : (text?.save ?? tr('barSave', fa.lang))} active={saved} onPress={() => save({ key: saveKey ?? id, title: '' })} />
+          <BarButton icon={saved ? 'heart' : 'heart-outline'} label={saved ? (text?.saved ?? tr('barSaved', fa.lang)) : (text?.save ?? tr('barSave', fa.lang))} active={saved} onPress={() => save({ key: saveKey ?? id, title: '' })} />
         </View>
       </View>
       </View>
