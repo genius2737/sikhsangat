@@ -19,6 +19,7 @@ import { FeedbackLink } from '@/feedback/FeedbackLink';
 import { SearchButton } from '@/search/SearchButton';
 import { SevaLink } from '@/points/SevaLink';
 import { useChrome } from '@/chrome/useChrome';
+import EasyHome from '@/easy/EasyHome';
 
 type CT = (en: string, values?: Record<string, string | number>) => string;
 const greeting = (h: number, ct: CT) => ct(h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening');
@@ -36,7 +37,13 @@ function readAgo(at: number, ct: CT) {
 }
 
 // Home is a morning page: the picture and the day, today's Hukamnama, where you left off, then everything else.
+// Easy mode (feat_easy_mode, off by default) swaps the full page for a short one with big rows.
 export default function Home() {
+  const { on } = useContent();
+  return on('easy_mode') ? <EasyHome /> : <FullHome />;
+}
+
+function FullHome() {
   const t = useTheme();
   const ct = useChrome();
   const { width } = useWindowDimensions();
