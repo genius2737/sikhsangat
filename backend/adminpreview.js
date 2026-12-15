@@ -488,6 +488,7 @@
   //   open: the app route (sangatsaathi://<open>). counts: dashboard collections behind it. works: what should work.
   const arr = (j) => (Array.isArray(j) ? j.length : 0);
   const FEATURES = [
+    { flag: 'feat_barakhadi', open: 'learn/barakhadi', note: 'No API: a Barakhadi chart and practice round in Learn Gurmukhi. Text only; no audio is recorded for these syllables (not verified by ear).', works: ['Chart of every consonant with every vowel sign', 'Tap a syllable to see it large with its sound in English letters', 'Practice round on one row, scored by the mastery system', 'Off: the Learn screens are as they were'] },
     { flag: 'feat_hukamnama', open: 'hukamnama', api: { url: `${BANIDB}/hukamnamas/today`, external: 'BaniDB', count: (j) => hukamVerses(j).length },
       works: ["Today's Hukamnama loads from BaniDB, with translation", 'Pull to refresh; the last copy is kept for offline'] },
     { flag: 'feat_nitnem', open: '(tabs)/nitnem', api: { url: `${BANIDB}/banis/2`, external: 'BaniDB', count: (j) => baniVerses(j).length }, extra: { label: 'Banis listed', n: NITNEM.length },
