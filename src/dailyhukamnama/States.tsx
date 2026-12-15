@@ -5,6 +5,7 @@ import { Text, View } from 'react-native';
 import Svg, { Circle, Line, Path } from 'react-native-svg';
 import { Button, radius, type, useTheme } from '@/ui';
 import { tr, type Lang } from './logic';
+import { permissionHelp } from '@/notifications';
 
 export function HukamLoading({ lang }: { lang: Lang }) {
   const t = useTheme();
@@ -34,7 +35,7 @@ function Sunrise({ size = 160 }: { size?: number }) {
   );
 }
 
-export function HukamNotYet({ lang, onYesterday, onRemind, reminded }: { lang: Lang; onYesterday: () => void; onRemind: () => void; reminded: boolean }) {
+export function HukamNotYet({ lang, onYesterday, onRemind, reminded }: { lang: Lang; onYesterday: () => void; onRemind: () => void; reminded: boolean | null }) {
   const t = useTheme();
   return (
     <View accessibilityLiveRegion="polite" style={{ alignItems: 'center', gap: 14, paddingVertical: 24 }}>
@@ -43,6 +44,7 @@ export function HukamNotYet({ lang, onYesterday, onRemind, reminded }: { lang: L
       <Text style={[type.body, { color: t.sub, textAlign: 'center', maxWidth: 360 }]}>{tr('notYet', lang)}</Text>
       <Button title={tr('yesterday', lang)} tone="accent" onPress={onYesterday} />
       {reminded ? <Text style={[type.label, { color: t.ink }]} accessibilityLiveRegion="polite">{tr('remindOn', lang)}</Text> : <Button title={tr('remind', lang)} tone="ghost" onPress={onRemind} />}
+      {reminded === false ? <Text style={[type.body, { color: t.sub, textAlign: 'center', maxWidth: 360 }]} accessibilityLiveRegion="polite">{permissionHelp()}</Text> : null}
     </View>
   );
 }
