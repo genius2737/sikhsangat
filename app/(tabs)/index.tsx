@@ -16,6 +16,7 @@ import { useSggsState } from '@/sggsState';
 import { HomeRow } from '@/home/HomeRow';
 import NextUp from '@/home/NextUp';
 import NitnemNow from '@/home/NitnemNow';
+import TodayBlock from '@/home/TodayBlock';
 import StoryOfTheDay from '@/home/StoryOfTheDay';
 import ContinueListening from '@/listen/ContinueListening';
 import { FeedbackLink } from '@/feedback/FeedbackLink';
@@ -223,6 +224,8 @@ function FullHome() {
     } else blocks.push(<React.Fragment key={id}>{sections[id]}</React.Fragment>);
   }
   blocks.splice(1, 0, messages);
+  // Today (feat_home_today): the next Gurpurab, the Hukamnama's first line and the Amritvela start, right under the picture.
+  if (on('home_today')) blocks.splice(1, 0, <TodayBlock key="today" />);
 
   return (
     <Screen top style={column}>

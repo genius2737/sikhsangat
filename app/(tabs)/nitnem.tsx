@@ -6,7 +6,7 @@ import { NitnemHero, NitnemRow } from '@/nitnem/PolishRows';
 import { decorative } from '@/a11y';
 import { Icon, type IconName } from '@/art/Icon';
 import { NitnemDawn, NitnemDusk, NitnemNight, NitnemNoon } from '@/art/headers';
-import { NITNEM } from '@/data/nitnem';
+import { ARDAS, NITNEM as SEVEN } from '@/data/nitnem';
 import { readToday, useReaderState } from '@/readerState';
 import { fraction } from '@/reader/position';
 import { useContent } from '@/content';
@@ -30,6 +30,8 @@ export default function Nitnem() {
   const [filter, setFilter] = useState<Filter>('All');
   const { state: rs } = useReaderState();
   const { on } = useContent();
+  // Ardas closes the day, after the Night banis (feat_nitnem_ardas).
+  const NITNEM: ReadonlyArray<(typeof SEVEN)[number] | typeof ARDAS> = on('nitnem_ardas') ? [...SEVEN, ARDAS] : SEVEN;
   const doneCount = NITNEM.filter((b) => readToday(rs, 'bani:' + b.id)).length;
   const shown = NITNEM.filter((b) => filter === 'All' || b.when === filter);
   const openBani = (b: (typeof NITNEM)[number]) => router.push({ pathname: '/bani/[id]', params: { id: String(b.id), title: b.title } });
