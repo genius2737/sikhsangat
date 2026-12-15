@@ -6,7 +6,7 @@ import { Card, GText, MIN_TOUCH, P, SwitchKnob, type, useTheme, radius } from '@
 import { useContent } from '@/content';
 import { useEventReminders } from './hooks';
 import { RemindMeButton } from './RemindersPanel';
-import { type CalEvent, CATEGORY_COLOR, countdown, daysUntil, formatDate, nextOccurrence, publicNote, REMINDER_HOUR, repeatLabel } from './logic';
+import { calendarOf, type CalEvent, CATEGORY_COLOR, countdown, daysUntil, formatDate, nextOccurrence, publicNote, REMINDER_HOUR, repeatLabel } from './logic';
 
 export function CategoryDot({ event, size = 8 }: { event: CalEvent; size?: number }) {
   return <View style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: CATEGORY_COLOR[event.category] }} />;
@@ -90,6 +90,7 @@ export function EventDetail({ event, onClose }: { event: CalEvent | null; onClos
               {when ? `${formatDate(when, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })} · ${countdown(daysUntil(when, now))}` : 'This date has passed'}
             </Text>
             <Text style={[type.small, { color: t.onNavySub, marginTop: 2 }]}>{repeatLabel(e)}</Text>
+            <Text style={[type.small, { color: t.onNavySub, marginTop: 2 }]}>{calendarOf(e.note)}</Text>
           </View>
           <View style={{ padding: 20, gap: 4 }}>
             {e.needsReview ? <Card tone="sand"><ReviewNote /></Card> : !e.checked ? <Card tone="sand"><VerifyNote /></Card> : null}

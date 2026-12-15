@@ -7,8 +7,9 @@ import { CategoryDot, EventDetail, ReminderSwitch, ReviewNote, VerifyNote } from
 import { useEventReminderSync, useEvents } from '@/calendar/hooks';
 import { RemindersPanel } from '@/calendar/RemindersPanel';
 import { useContent } from '@/content';
-import { nanakshahi, nanakshahiSpan } from '@/calendar/nanakshahi';
-import { addMonths, type CalEvent, CATEGORIES, CATEGORY_COLOR, countdown, eventsInMonth, FILTERS, type FilterKey, filterEvents, formatDate, monthGrid, monthTitle, NEXT_COUNT, nextEvents, upcoming } from '@/calendar/logic';
+import { nanakshahiSpan } from '@/calendar/nanakshahi';
+import { calendarLine } from '@/review/sangrand';
+import { addMonths, calendarOf, type CalEvent, CATEGORIES, CATEGORY_COLOR, countdown, eventsInMonth, FILTERS, type FilterKey, filterEvents, formatDate, monthGrid, monthTitle, NEXT_COUNT, nextEvents, upcoming } from '@/calendar/logic';
 import { pressedState } from '@/a11y';
 import { ScrollRow } from '@/ScrollRow';
 import { ScopedBox, useScoped } from '@/search/Scoped';
@@ -40,6 +41,7 @@ function EventRow({ event, date, days, onOpen, onMessage }: { event: CalEvent; d
           <Text style={[type.label, { color: t.ink, fontSize: 16 }]}>{event.title}</Text>
           {event.gurmukhi ? <GText size={15} muted>{event.gurmukhi}</GText> : null}
           <Text style={[type.small, { color: t.sub }]}>{when}</Text>
+          <Text style={[type.small, { color: t.sub }]}>{calendarOf(event.note)}</Text>
           {event.needsReview ? <ReviewNote compact /> : !event.checked ? <VerifyNote compact /> : null}
         </View>
       </Pressable>
@@ -85,7 +87,6 @@ export default function CalendarScreen() {
   const go = (delta: number) => { setView((v) => addMonths(v.year, v.month, delta)); setSelected(null); };
   const dayEvents = selected ? byDay.get(selected) ?? [] : [];
   const span = nsOn ? nanakshahiSpan(view.year, view.month) : null;
-  const nsToday = nanakshahi(now);
   const monthList = useMemo(() => [...byDay].sort(([a], [b]) => a - b).flatMap(([day, evs]) => evs.map((event) => ({ event, date: new Date(view.year, view.month - 1, day) }))), [byDay, view]);
   const weeks = Array.from({ length: cells.slice(35).some(Boolean) ? 6 : 5 }, (_, w) => cells.slice(w * 7, w * 7 + 7));
 
@@ -100,9 +101,9 @@ export default function CalendarScreen() {
         <View style={{ alignItems: 'center', marginBottom: 8 }}>
           <Text style={[type.small, { color: t.sub }]}>{`Nanakshahi: ${span.latin}`}</Text>
           <GText size={16} muted>{span.gurmukhi}</GText>
-          {isThisMonth ? <Text style={[type.small, { color: t.sub }]}>{`Today: ${nsToday.day} ${nsToday.name} ${nsToday.year}`}</Text> : null}
         </View>
       ) : null}
+      {isThisMonth ? <Text style={[type.small, { color: t.sub, textAlign: 'center', marginBottom: 8 }]}>{`Today: ${calendarLine(now)}`}</Text> : null}
       {!isThisMonth ? (
         <View style={{ alignItems: 'center', marginBottom: 8 }}>
           <Pill label="Today" icon="today-outline" onPress={() => { setView({ year: now.getFullYear(), month: now.getMonth() + 1 }); setSelected(null); }} />
@@ -161,6 +162,7 @@ export default function CalendarScreen() {
       {selected && dayEvents.length ? (
         <>
           <SectionTitle title={formatDate(new Date(view.year, view.month - 1, selected), { weekday: 'long', day: 'numeric', month: 'long' })} action="Clear" onAction={() => setSelected(null)} />
+          <Text style={[type.small, { color: t.sub, marginBottom: 8 }]}>{calendarLine(new Date(view.year, view.month - 1, selected))}</Text>
           <ListGroup>
             {dayEvents.map((e) => <EventRow key={e.id} event={e} date={new Date(view.year, view.month - 1, selected)} onOpen={() => setOpen(e)} onMessage={setMessage} />)}
           </ListGroup>
@@ -187,7 +189,7 @@ export default function CalendarScreen() {
       </>)}
       {remindersFix ? <RemindersPanel events={all} /> : null}
       <P muted style={{ marginTop: 12 }}>
-        Dates are the day in India. Gurpurabs follow the 2003 Nanakshahi calendar; Puranmashi, Masya, Panchami and other lunar days are worked out by the app from the sun and moon. Where calendars differ, the event says so and gives the other date: please confirm with your local Gurdwara. {remindersFix ? '' : 'The switch reminds you at 8 AM the day before.'}
+        Dates are the day in India. Main calendar: Nanakshahi (2003), with the Bikrami date given beside it. Gurpurabs follow the 2003 Nanakshahi calendar; Puranmashi, Masya, Panchami and other lunar days are worked out by the app from the sun and moon. Where calendars differ, the event says so and gives the other date: please confirm with your local Gurdwara. {remindersFix ? '' : 'The switch reminds you at 8 AM the day before.'}
       </P>
 
       <EventDetail event={open} onClose={() => setOpen(null)} />

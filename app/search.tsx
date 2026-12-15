@@ -15,13 +15,13 @@ import { StateNote } from '@/page/parts';
 import { useContent } from '@/content';
 import { BANIS, useLocalIndex, useOnlineSearch, useSearchHistory } from '@/search/hooks';
 import {
-  GROUP, LANGS, S, SOURCES, SOURCE_LABEL, arrange, baniItems, isSource, jumpOf, openedOf, searchIndex, t as tr, titleOf,
+  GROUP, LANGS, S, SOURCES, SOURCE_LABEL, arrange, baniItems, isSource, jumpOf, openedOf, searchIndex, t as tr, titleOf, fromSource, pickChip,
   type Group, type Hit, type Item, type Lang, type Opened, type SourceFilter,
 } from '@/search/logic';
 import { ResultRow } from '@/search/ResultRow';
 import { ScrollRow } from '@/ScrollRow';
 import { useScopesOn } from '@/search/Scoped';
-import { ScopeChips, SectionResults } from '@/search/SectionResults';
+import { GURBANI_SCOPES, NoResults, ScopeChips, SectionResults } from '@/search/SectionResults';
 import { scopeById, searchIn, type ScopeId } from '@/search/scopes';
 
 const LANG_NAME: Record<Lang, string> = { en: 'English', pa: 'ਪੰਜਾਬੀ', hi: 'हिंदी' };
@@ -58,10 +58,17 @@ export default function SearchScreen() {
   useEffect(() => { setOpen({}); }, [query, source]);
 
   const online = useOnlineSearch(query, source);
+  // Filtered again here so a chip changes the list at once, while the new BaniDB lines are still on the way.
+  const shownLocal = useMemo(() => fromSource(local, source), [local, source]);
+  const lines = useMemo(() => fromSource(online.lines, source), [online.lines, source]);
   const { jump, groups } = useMemo(() => {
-    const seen = new Set(local.map((x) => x.item.id));
-    return arrange([...local, ...online.lines, ...online.tracks.filter((x) => !seen.has(x.item.id))], query);
-  }, [local, online.lines, online.tracks, query]);
+    const seen = new Set(shownLocal.map((x) => x.item.id));
+    return arrange([...shownLocal, ...lines, ...fromSource(online.tracks, source).filter((x) => !seen.has(x.item.id))], query);
+  }, [shownLocal, lines, online.tracks, source, query]);
+  const pickSource = (s: SourceFilter) => setSource(pickChip(source, s));
+  // A type that holds no Gurbani lets go of "Gurbani from": it could only show nothing.
+  const pickScope = (s: ScopeId | 'all') => { setScope(s); if (!GURBANI_SCOPES.includes(s)) setSource('all'); };
+  const clearFilter = source !== 'all' || inScope ? () => { setSource('all'); setScope('all'); } : undefined;
 
   // A source picked with nothing typed lists that source's banis (the Dasam Granth entry shows Dasam Bani).
   const sourceBanis = useMemo(() => (source !== 'all' && !query ? baniItems(BANIS).filter((b) => b.source === source) : []), [source, query]);
@@ -87,6 +94,8 @@ export default function SearchScreen() {
 
   const status = !query ? '' : online.status === 'loading' ? tr(S.searching, lang) : online.status === 'offline' ? tr(S.offline, lang) : online.status === 'error' ? tr(S.error, lang) : '';
   const nothing = !!query && !groups.length && online.status !== 'loading';
+  // Amrit Keertan is not in BaniDB's word search: its own screen is the way in.
+  const keertan = source === 'A' && on('sources');
   const cont = h.history.opened[0] ?? null;
 
   return (
@@ -118,7 +127,7 @@ export default function SearchScreen() {
           ) : null}
         </View>
         <LangHint />
-        {scopes ? <ScopeChips scope={scope} lang={lang} onPick={setScope} /> : null}
+        {scopes ? <ScopeChips scope={scope} lang={lang} onPick={pickScope} /> : null}
 
         <ScrollRow contentContainerStyle={{ gap: 8, paddingTop: 12 }} accessibilityLabel={tr(S.language, lang)}>
           {LANGS.map((l) => <Pill key={l} label={LANG_NAME[l]} active={lang === l} onPress={() => h.setLang(l)} accessibilityLabel={`${tr(S.language, l)}: ${LANG_NAME[l]}`} />)}
@@ -129,7 +138,7 @@ export default function SearchScreen() {
             <Text style={[typo('label', tr(S.sourceFilter, lang)), { color: th.sub, marginBottom: 6 }]}>{tr(S.sourceFilter, lang)}</Text>
             <ScrollRow compact contentContainerStyle={{ gap: 8 }}>
               {(['all', ...SOURCES] as SourceFilter[]).map((s) => (
-                <Pill key={s} label={s === 'all' ? tr(SOURCE_LABEL.all, lang) : `${s} · ${tr(SOURCE_LABEL[s], lang)}`} active={source === s} onPress={() => setSource(s)} />
+                <Pill key={s} label={s === 'all' ? tr(SOURCE_LABEL.all, lang) : `${s} · ${tr(SOURCE_LABEL[s], lang)}`} active={source === s} onPress={() => pickSource(s)} />
               ))}
             </ScrollRow>
           </View>
@@ -142,11 +151,12 @@ export default function SearchScreen() {
               {online.status === 'error' || online.status === 'offline' ? <Pill label={tr(S.retry, lang)} onPress={online.retry} icon="refresh" /> : null}
             </View>
           ) : null}
-          {nothing && !scopes ? <Text style={[typo('body', tr(S.none, lang)), { color: th.ink, marginTop: 8 }]}>{tr(S.none, lang)}</Text> : null}
+          {nothing && !scopes ? (clearFilter ? <NoResults lang={lang} onClear={clearFilter} /> : <Text style={[typo('body', tr(S.none, lang)), { color: th.ink, marginTop: 8 }]}>{tr(S.none, lang)}</Text>) : null}
+          {keertan ? <View style={{ alignItems: 'flex-start', marginTop: 8 }}><Pill label={tr(SOURCE_LABEL.A, lang)} icon="arrow-forward" onPress={() => router.push('/granths/keertan' as Href)} /></View> : null}
         </View>
 
         {query && scopes ? (
-          <SectionResults query={query} lang={lang} scope={scope} source={source} local={local} lines={online.lines} jump={jumpOf(local, query)} onOpen={go} onRecent={h.addRecent} />
+          <SectionResults query={query} lang={lang} scope={scope} source={source} local={shownLocal} lines={lines} jump={jumpOf(shownLocal, query)} onOpen={go} onRecent={h.addRecent} busy={online.status === 'loading'} onClear={clearFilter} />
         ) : null}
 
         {query && !scopes ? groups.map((g) => (
@@ -158,7 +168,7 @@ export default function SearchScreen() {
             <SectionTitle title={tr(SOURCE_LABEL[source], lang)} />
             {sourceBanis.length ? (
               <ListGroup>{sourceBanis.map((it) => <ResultRow key={it.id} it={it} lang={lang} onOpen={go} />)}</ListGroup>
-            ) : <Text style={[typo('body', tr(S.none, lang)), { color: th.sub }]}>{tr(S.none, lang)}</Text>}
+            ) : <NoResults lang={lang} onClear={clearFilter} />}
             <Text style={[typo('small', tr(S.credit, lang)), { color: th.sub, marginTop: 4 }]}>{tr(S.credit, lang)}</Text>
           </>
         ) : null}

@@ -126,3 +126,19 @@ assert.equal(previousDate('2026-03-01'), '2026-02-28');
 assert.equal(previousDate('2027-01-01'), '2026-12-31');
 for (const k of ['bringing', 'yesterday', 'remind', 'remindOn']) for (const l of LANGS) assert.ok(TEXT[k][l].length > 0, k + ' ' + l);
 console.log('ok  : previous date and the not-yet wording');
+
+// ---------- job 214: one Hukamnama for both screens ----------
+const { dayFromVerses, pickCurrent, isStale } = await import('./logic.ts');
+const rec = (date, extra = {}) => ({ day: { date, ang: 692, time: null, lines: [], ...extra }, fromCache: false });
+assert.equal(pickCurrent(rec('2026-12-05', { time: '05:30' }), rec('2026-12-14')).day.date, '2026-12-14', 'an old server copy never beats a newer one');
+assert.equal(pickCurrent(rec('2026-12-14', { time: '05:30' }), rec('2026-12-14')).day.time, '05:30', 'same day: the server record, with its time');
+assert.equal(pickCurrent(null, rec('2026-12-14')).day.date, '2026-12-14');
+assert.equal(pickCurrent(rec('2026-12-05'), null).day.date, '2026-12-05');
+assert.equal(pickCurrent(null, null), null);
+assert.equal(isStale('2026-12-05', new Date('2026-12-15T06:00:00Z')), true);
+assert.equal(isStale('2026-12-15', new Date('2026-12-15T06:00:00Z')), false);
+const made = dayFromVerses({ date: '2026-12-14', ang: 692, verses: [{ id: '7', gurmukhi: 'ਹਰਿ ਕੇ ਲੋਗਾ ॥', english: 'e', translit: 't', punjabi: 'p', hindi: 'h', ang: 692 }] });
+assert.deepEqual([made.date, made.ang, made.time, made.lines[0].id, made.lines[0].punjabi, made.audio.hukamnama], ['2026-12-14', 692, null, 7, 'p', null]);
+assert.equal(dayFromVerses({ date: null, ang: 1, verses: [] }), null);
+for (const l of LANGS) assert.ok(TEXT.older[l].length > 0, 'older ' + l);
+console.log('ok  : one Hukamnama, the newest wins and an old one is marked');

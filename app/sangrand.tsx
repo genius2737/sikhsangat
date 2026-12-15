@@ -11,7 +11,7 @@ import OfficialEmbed from '@/listen/OfficialEmbed';
 import { isAllowedEmbed } from '@/links/embed';
 import { ReviewGate, useSection } from '@/review/components';
 import { BARAH_MAHA_BANI, FLAG, pauriOfMonth, pauriRange } from '@/review/logic';
-import { sangrandNow } from '@/review/sangrand';
+import { sangrandDates, sangrandNow } from '@/review/sangrand';
 
 // Sangrand Hukamnama (feat_sangrand, waiting for review: backend/review.js), opened from the Hukamnama screen. On each
 // Sangrand the sangat reads the pauri of Barah Maha Majh (Guru Arjan Dev Ji, Ang 133-136) for the month that begins; this
@@ -45,6 +45,7 @@ export default function Sangrand() {
       <Text accessibilityRole="header" style={[type.title, centre, { color: t.ink, marginTop: 4 }]}>{now.isToday ? `Today is the Sangrand of ${now.name}` : `${now.name} began on ${longDate(now.sangrand.y, now.sangrand.m, now.sangrand.d)}`}</Text>
       <GText size={20} style={[centre, { marginTop: 4 }]}>{`${now.gurmukhi} ਦੀ ਸੰਗਰਾਂਦ`}</GText>
       <Text style={[type.body, centre, { color: t.ink, marginTop: 8 }]}>The month's reading, as read in the gurdwara on Sangrand.</Text>
+      <Text style={[type.small, centre, { color: t.sub, marginTop: 6 }]}>{sangrandDates(now)}</Text>
       <Text style={[type.small, centre, { color: t.sub, marginTop: 6 }]}>Barah Maha Majh, Guru Arjan Dev Ji (Ang 133 to 136): the pauri for this month. Text from BaniDB.</Text>
       <SangrandAudio monthKey={now.sangrandKey} />
     </View>

@@ -12,6 +12,7 @@ import { useAppLang } from '@/onboarding/store';
 import { HomeRow } from '@/home/HomeRow';
 import { FeedbackLink } from '@/feedback/FeedbackLink';
 import { easyItems, easyText } from './logic';
+import { calendarLine } from '@/review/sangrand';
 
 const greeting = (h: number) => (h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening');
 
@@ -31,6 +32,7 @@ export default function EasyHome() {
     <Screen top style={column}>
       <Text accessibilityRole="header" style={[type.heading, { color: t.ink }]}>{content.config.appName}</Text>
       <Text style={[type.display, { fontFamily: fonts.serifItalic, color: t.ink, marginTop: 16 }]}>{greeting(today.getHours())}</Text>
+      {on('calendar') ? <Text style={[type.small, { color: t.sub }]}>{calendarLine(today)}</Text> : null}
       <Text style={[typo('title', hello.title), { color: t.ink, marginTop: 8 }]}>{hello.title}</Text>
       <Text style={[typo('body', hello.detail), { color: t.sub, marginBottom: 20 }]}>{hello.detail}</Text>
       {items.map((it) => {

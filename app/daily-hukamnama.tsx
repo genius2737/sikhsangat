@@ -14,13 +14,15 @@ import { useListen } from '@/listen/PlayerProvider';
 import { kirtanAt, parseKirtanLines } from '@/library/kirtansync';
 import { DEFAULT_WPM, MAX_WPM, MIN_WPM, WPM_STEP, clampWpm, lineAt, paceSchedule, totalMs } from '@/paath/logic';
 import {
-  LANGS, LANG_NAMES, aidsFor, cleanPrefs, dayLabel, followLines, indiaDate, isDate, karaokeMode, lineIndex, previousDate, timingsId, tr,
+  LANGS, LANG_NAMES, aidsFor, cleanPrefs, dayLabel, followLines, indiaDate, isDate, karaokeMode, isStale, lineIndex, previousDate, timingsId, tr,
   type ArchiveItem, type HukamDay, type Lang,
 } from '@/dailyhukamnama/logic';
 import { useAppLang } from '@/onboarding/store';
 import { NoServer, NotYet, loadArchive, loadDay } from '@/dailyhukamnama/api';
+import { loadCurrent } from '@/dailyhukamnama/current';
+import { calendarLine } from '@/review/sangrand';
 import { openLink } from '@/links/open';
-import { joinClosingMarks } from '@/reader/closing';
+import { tidyMeaning } from '@/reader/closing';
 import { HukamLoading, HukamNotYet } from '@/dailyhukamnama/States';
 import { useApp } from '@/store';
 import { setHukamReminder } from '@/notifications';
@@ -75,7 +77,7 @@ export default function DailyHukamnama() {
   const enabled = on('daily_hukamnama');
   const polish = usePolish();
   const { state: appState } = useApp();
-  const [reminded, setReminded] = useState(false);
+  const [reminded, setReminded] = useState<boolean | null>(null); // false: asked, and reminders cannot be shown here
   const { date: param } = useLocalSearchParams<{ date?: string }>();
   const want = typeof param === 'string' && isDate(param) ? param : 'today';
   const { lang, setLang } = usePrefs();
@@ -88,7 +90,7 @@ export default function DailyHukamnama() {
   const load = useCallback(() => {
     if (!enabled) return;
     setLoading(true); setProblem('');
-    loadDay(want)
+    (want === 'today' ? loadCurrent(true) : loadDay(want))
       .then((r) => { setDay(r.day); setFromCache(r.fromCache); })
       .catch((e) => { setDay(null); setProblem(e instanceof NoServer ? 'noserver' : e instanceof NotYet ? 'notyet' : 'error'); })
       .finally(() => setLoading(false));
@@ -157,7 +159,7 @@ export default function DailyHukamnama() {
           lang={lang}
           reminded={reminded}
           onYesterday={() => router.setParams({ date: previousDate(indiaDate()) })}
-          onRemind={() => { const r = appState.settings; setHukamReminder(true, r.reminderHour, r.reminderMinute).then((ok) => setReminded(ok)).catch(() => {}); }}
+          onRemind={() => { const r = appState.settings; setHukamReminder(true, r.reminderHour, r.reminderMinute).then(setReminded).catch(() => setReminded(false)); }}
         />
       ) : null}
 
@@ -170,11 +172,12 @@ export default function DailyHukamnama() {
           {/* The head of the page: the arch, the date, where it was taken, then the two recordings. */}
           <ArchCrown style={{ maxWidth: 360, alignSelf: 'center' }} />
           <Text accessibilityRole="header" style={[type.title, { color: t.ink, textAlign: 'center', marginTop: 4 }]}>{dayLabel(day.date)}</Text>
+          {note(calendarLine(new Date(day.date + 'T12:00:00')))}
           {note(tr('place', lang))}
           <Text style={[typo('label', tr('ang', lang)), { color: t.ink, textAlign: 'center', marginTop: 4 }]}>
             {[day.ang ? `${tr('ang', lang)} ${day.ang}` : null, day.time ? `${day.time} IST` : null].filter(Boolean).join(' · ')}
           </Text>
-          {fromCache ? note(tr('offline', lang)) : null}
+          {fromCache && (want !== 'today' || isStale(day.date)) ? note(tr('offline', lang)) : want === 'today' && isStale(day.date) ? note(tr('older', lang)) : null}
           <View style={{ flexDirection: 'row', gap: 10, flexWrap: 'wrap', justifyContent: 'center', marginTop: 16 }}>
             {day.audio.hukamnama ? <Button title={playLabel('hukamnama')} tone="accent" icon={playing('hukamnama') && listen.phase === 'playing' ? 'pause' : 'play'} onPress={() => play('hukamnama')} accessibilityLabel={`${playLabel('hukamnama')}: Hukamnama audio from SGPC`} /> : null}
             {day.audio.katha ? <Button title={playLabel('katha')} tone="ghost" icon={playing('katha') && listen.phase === 'playing' ? 'pause' : 'mic-outline'} onPress={() => play('katha')} accessibilityLabel={`${playLabel('katha')}: Katha audio from SGPC`} /> : null}
@@ -225,7 +228,7 @@ export default function DailyHukamnama() {
                   accessibilityLabel={on ? `Now: ${l.gurmukhi}` : undefined}>
                   <GText size={l.heading ? verse * 0.8 : verse} muted={l.heading} style={[centre, spaced(GURMUKHI_LINE(l.heading ? verse * 0.8 : verse))]}>{l.gurmukhi}</GText>
                   {a.translit ? <Text style={[small, sized(small), { color: t.sub, marginTop: 2, fontStyle: lang === 'en' ? 'italic' : 'normal' }]}>{a.translit}</Text> : null}
-                  {a.meaning ? <Text style={[body, sized(StyleSheet.flatten(body)), { color: t.sub, marginTop: 4 }]}>{joinClosingMarks(a.meaning)}</Text> : null}
+                  {a.meaning ? <Text style={[body, sized(StyleSheet.flatten(body)), { color: t.sub, marginTop: 4 }]}>{a.meaningLang === 'en' ? a.meaning : tidyMeaning(a.meaning)}</Text> : null}
                 </View>
               );
             })}
