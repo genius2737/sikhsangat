@@ -195,7 +195,7 @@ test('Library recordings count in the bani folders, and a bani with only those g
   assert.deepEqual(groupByFolder([], [2]), [{ id: 'nitnem', banis: [{ baniId: 2, items: [] }] }]);
 });
 
-test('titles: our clean name, else BaniDB's spelling without its (n) marks', () => {
+test('titles: our clean name, else the BaniDB spelling without its (n) marks', () => {
   assert.equal(baniTitle(24, 'aradhaas'), 'Ardas');
   assert.equal(baniTitle(10, 'ana(n)dh saahib'), 'Anand Sahib');
   assert.equal(baniTitle(999, 'baa(n)Te'), 'baanTe');

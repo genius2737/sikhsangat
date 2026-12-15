@@ -46,7 +46,8 @@ export default function MiniPlayer() {
           </View>
         </View>
       ) : null}
-      <View style={[bar, { height: MINI_PLAYER_HEIGHT, flexDirection: 'row', alignItems: 'center', paddingLeft: 12, paddingRight: 4, gap: 4 }]}>
+      {/* At least this tall: a Gurmukhi title or large app text makes it grow instead of being cut. */}
+      <View style={[bar, { minHeight: MINI_PLAYER_HEIGHT, paddingVertical: 4, flexDirection: 'row', alignItems: 'center', paddingLeft: 12, paddingRight: 4, gap: 4 }]}>
         <Pressable
           onPress={phase === 'error' ? retry : () => router.navigate(home as never)}
           accessibilityRole="button"

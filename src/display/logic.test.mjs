@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import { APP_STEPS, DISPLAY_DEFAULTS, HOME_SECTIONS, cleanDisplay, moveSection, scaledText, tileColumns, widths } from './logic.ts';
+import { APP_STEPS, DISPLAY_DEFAULTS, HOME_SECTIONS, cleanDisplay, moveSection, gurmukhiLine, scaledText, tileColumns, widths } from './logic.ts';
 import { DEFAULT_SETTINGS, cleanSettings } from '../settings.ts';
 
 let passed = 0;
@@ -75,6 +75,16 @@ test('the switch is off by default and listed for the owner', () => {
   assert.match(read('../content.tsx'), /feat_display_settings: 'off'/);
   assert.match(read('../../backend/server.js'), /key: 'feat_display_settings'/);
   assert.match(read('../../backend/adminpreview.js'), /flag: 'feat_display_settings'/);
+});
+
+test('no Gurmukhi line is tighter than its vowel signs need', () => {
+  const label = { fontSize: 15, lineHeight: 21 };
+  assert.equal(gurmukhiLine(label, 'ਜਪੁਜੀ', 1.9), 29);
+  assert.equal(gurmukhiLine(label, ['Listen: ', 'ਗੁਰ'], 1.9), 29);
+  assert.equal(gurmukhiLine(label, 'Japji Sahib', 1.9), null);
+  assert.equal(gurmukhiLine({ fontSize: 22, lineHeight: 42 }, 'ਗੁਰ', 1.9), null);
+  assert.equal(gurmukhiLine({ fontSize: 22 }, 'ਗੁਰ', 1.9), null); // the font's own line already has room
+  assert.match(read('./Text.tsx'), /gurmukhiLine\(/);
 });
 
 console.log(`${passed} display tests passed`);
