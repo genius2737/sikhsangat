@@ -59,3 +59,9 @@ test('Punjabi, English and Hindi have the same words', () => {
   for (const l of ['pa', 'hi']) assert.deepEqual(Object.keys(LABELS[l]), Object.keys(LABELS.en));
   for (const l of Object.values(LABELS)) assert.ok(Object.values(l).every((v) => v.trim()));
 });
+
+test('track titles read as words, not file names', async () => {
+  const { readableTitle } = await import('./logic.ts');
+  assert.equal(readableTitle('Ang_1 Chakar_Chehun.mp3'), 'Ang 1 Chakar Chehun');
+  assert.equal(readableTitle('Plain title'), 'Plain title');
+});

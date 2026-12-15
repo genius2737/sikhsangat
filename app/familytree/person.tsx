@@ -11,6 +11,7 @@ import {
 } from '@/familytree/logic';
 import { deletePhoto } from '@/familytree/files';
 import { LINK_ERROR, REL_BUTTONS, S } from '@/familytree/strings';
+import { DEBUG } from '@/debug';
 
 export default function PersonScreen() {
   return <FamilyGate><Person /></FamilyGate>;
@@ -102,7 +103,7 @@ function Person() {
               <T>{[rel.roman, rel.english].filter(Boolean).join(' · ') || '—'}</T>
             </>
           )}
-          <T muted size={12} style={{ textAlign: 'center', marginTop: 4 }}>{S.reviewNote}</T>
+          {DEBUG ? <T muted size={12} style={{ textAlign: 'center', marginTop: 4 }}>{S.reviewNote}</T> : null}
         </View>
       </View>
 

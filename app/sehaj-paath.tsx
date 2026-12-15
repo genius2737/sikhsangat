@@ -8,11 +8,12 @@ import { useContent } from '@/content';
 import NowPlaying from '@/listen/NowPlaying';
 import { useListen } from '@/listen/PlayerProvider';
 import { TRACKS, TrackRow } from '@/sehajpaath/components';
-import { LICENCE, TEXT, TITLE } from '@/sehajpaath/logic';
+import { LICENCE, SOURCE_FOLDER, TEXT, TITLE } from '@/sehajpaath/logic';
 import { SearchBox } from '@/library/components';
 import { LIST_SEARCH_FLAG, angTrackMatches } from '@/search/listFilter';
 import { ScopedBox, useScopeQuery, useScopesOn } from '@/search/Scoped';
 import { filterRows } from '@/search/logic';
+import { DEBUG } from '@/debug';
 
 // Sehaj Paath - Giani Mehnga Singh (feat_sehaj), from the Guru Granth Sahib section: one entry per recording,
 // under its exact name, with the Angs it reads. Shown in blocks of Angs so the long list is easy to move through.
@@ -52,7 +53,7 @@ export default function SehajPaath() {
           </ListGroup>
         </View>
       ))}
-      <Text style={[type.small, { color: t.sub, marginTop: 28 }]}>{LICENCE}</Text>
+      <Text style={[type.small, { color: t.sub, marginTop: 28 }]}>{DEBUG ? `${LICENCE}. ${SOURCE_FOLDER}` : LICENCE}</Text>
     </Screen>
   );
 }

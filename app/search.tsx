@@ -23,6 +23,7 @@ import { ScrollRow } from '@/ScrollRow';
 import { useScopesOn } from '@/search/Scoped';
 import { GURBANI_SCOPES, NoResults, ScopeChips, SectionResults } from '@/search/SectionResults';
 import { scopeById, searchIn, type ScopeId } from '@/search/scopes';
+import { DEBUG } from '@/debug';
 
 const LANG_NAME: Record<Lang, string> = { en: 'English', pa: 'ਪੰਜਾਬੀ', hi: 'हिंदी' };
 const FIRST = 5;
@@ -138,7 +139,7 @@ export default function SearchScreen() {
             <Text style={[typo('label', tr(S.sourceFilter, lang)), { color: th.sub, marginBottom: 6 }]}>{tr(S.sourceFilter, lang)}</Text>
             <ScrollRow compact contentContainerStyle={{ gap: 8 }}>
               {(['all', ...SOURCES] as SourceFilter[]).map((s) => (
-                <Pill key={s} label={s === 'all' ? tr(SOURCE_LABEL.all, lang) : `${s} · ${tr(SOURCE_LABEL[s], lang)}`} active={source === s} onPress={() => pickSource(s)} />
+                <Pill key={s} label={DEBUG && s !== 'all' ? `${s} · ${tr(SOURCE_LABEL[s], lang)}` : tr(SOURCE_LABEL[s], lang)} active={source === s} onPress={() => pickSource(s)} />
               ))}
             </ScrollRow>
           </View>

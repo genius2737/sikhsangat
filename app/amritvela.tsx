@@ -20,6 +20,7 @@ import { InPageMark } from '@/inpage/Mark';
 import { closeInPage } from '@/inpage/store';
 import { OfficialLinks } from '@/officiallinks/OfficialLinks';
 import { TEXT as LINKS } from '@/officiallinks/logic';
+import { DEBUG } from '@/debug';
 
 // Amritvela Trust: watch the trust's own YouTube channel here, in YouTube's official embedded player.
 // The screen opens with a plain Watch button; the player loads only after that tap, and nothing plays
@@ -118,7 +119,7 @@ export default function Amritvela() {
           {sound === 'failed' ? <Button title={TEXT.retry} icon="refresh" tone="ghost" onPress={() => { closeInPage(); setSound('loading'); }} style={{ minHeight: 56 }} /> : null}
         </>
       )}
-      <Text style={[type.small, { color: t.sub, marginTop: 8 }]}>{SOUND_TEXT.credit}</Text>
+      <Text style={[type.small, { color: t.sub, marginTop: 8 }]}>{DEBUG ? `${SOUND_TEXT.credit} ${SOUND_TEXT.reported}` : SOUND_TEXT.credit}</Text>
 
       <LocalRecordings />
 

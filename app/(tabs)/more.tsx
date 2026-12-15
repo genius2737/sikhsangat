@@ -44,7 +44,7 @@ export default function More() {
         {on('harmonium') ? <ArchTile icon="vaja" label={ct('Learn Harmonium')} detail={ct('Keys, lessons and tunes')} href="/harmonium" /> : null}
         {on('names') ? <ArchTile icon="happy" label={ct('Baby names')} detail={ct('Names and meanings')} href="/names" /> : null}
         {on('familytree') ? <ArchTile icon="git-network" label={ct('Family tree')} detail={ct('Kept on this phone only')} href="/familytree" /> : null}
-        {on('affirmations') ? <ArchTile icon="heart-outline" label={ct('Subliminal Affirmation')} detail={ct('Short, kind words')} href="/affirmations" /> : null}
+        {on('affirmations') ? <ArchTile icon="heart-outline" label={ct('Gentle reminders')} detail={ct('Short, kind words')} href="/affirmations" /> : null}
         {on('ask_ai') && API_URL ? <ArchTile icon="help-circle" label={ct('Ask Sangat Saathi')} detail={ct('Answers from Gurbani, with sources')} href="/ask" /> : null}
       </TileGroup>
       <TileGroup title={ct('Your app')}>

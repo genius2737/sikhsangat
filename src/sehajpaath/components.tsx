@@ -9,7 +9,8 @@ import { API_URL } from '@/content';
 import { useListen } from '@/listen/PlayerProvider';
 import type { ListenItem } from '@/listen/logic';
 import data from '@/data/seed/sehaj_mehnga.json';
-import { LICENCE, TEXT, TITLE, angHref, angLabel, cleanTracks, listenItem, sharedAngs, tracksForAng, type Track } from './logic';
+import { LICENCE, SOURCE_FOLDER, TEXT, TITLE, angHref, angLabel, cleanTracks, listenItem, sharedAngs, tracksForAng, type Track } from './logic';
+import { DEBUG } from '@/debug';
 
 export const TRACKS = cleanTracks(data);
 // The whole paath in order, so Next and Previous move through it.
@@ -19,7 +20,7 @@ export function TrackRow({ track, onAng }: { track: Track; onAng?: () => void })
   const t = useTheme();
   const { item, phase, playList, toggle } = useListen();
   const shared = sharedAngs(TRACKS, track);
-  const detail = [angLabel(track), track.duration, track.timing].join(' · ');
+  const detail = [angLabel(track), track.duration, DEBUG && track.timing].filter(Boolean).join(' · ');
   const index = ITEMS.findIndex((x) => x.title === track.original_name);
   const mine = index >= 0 && item?.key === ITEMS[index].key;
   const playing = mine && (phase === 'playing' || phase === 'loading' || phase === 'buffering');
@@ -68,7 +69,7 @@ export function SehajForAng({ ang, onGo, flat }: { ang: number; onGo: (ang: numb
         <>
           <Text accessibilityRole="header" style={[typo('label', TITLE), { color: t.sub }]}>{TITLE}</Text>
           <ListGroup>{tracks.map((x) => <TrackRow key={x.no} track={x} onAng={() => onGo(x.angFrom)} />)}</ListGroup>
-          <Text style={[type.small, { color: t.sub }]}>{LICENCE}</Text>
+          <Text style={[type.small, { color: t.sub }]}>{DEBUG ? `${LICENCE}. ${SOURCE_FOLDER}` : LICENCE}</Text>
         </>
       ) : null}
     </View>

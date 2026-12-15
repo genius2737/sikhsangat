@@ -1876,6 +1876,7 @@ async function showFeatureCheck() {
       <td>${f.works && f.works.length ? `<ul class="fc-works">${f.works.map((w) => `<li>${esc(w)}</li>`).join('')}</ul>` : '<span class="hint">No checklist for this switch yet.</span>'}</td></tr>`).join('')}
     </tbody></table></div></div>
     <p class="hint foot">Empty means the API answered with nothing in it; Off means the switch is off and the API says so on purpose. Tests run in your browser: same-server ones without your dashboard sign-in, BaniDB and OpenStreetMap straight from those services. Nothing is changed.</p>
+    <div class="card section" id="fcNotes"><h2>Notes for the owner</h2><p class="hint">The BaniDB logo is waiting for BaniDB's reply and is not shown in the app.</p><p class="hint">Developer notes (waiting for review, timing not verified, native speaker checks, source codes, folder paths, the build line) are hidden from users. To see them, open the website with ?debug=1 at the end of its address.</p></div>
     <div class="card section" id="fcPlay" aria-live="polite"><h2>Play in list rows</h2><p class="hint">Checking every list…</p></div>`;
   wireFind('fcFind', '#fcTable tbody tr');
   playCheck();

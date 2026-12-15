@@ -10,6 +10,7 @@ import { useListen } from '@/listen/PlayerProvider';
 import { useKirtanLines, useWords } from './hooks';
 import { NOT_VERIFIED_LABEL, OPEN_KARAOKE, canOpenKaraoke } from './karaokeLabel';
 import { KARAOKE_SCREEN } from './logic';
+import { DEBUG } from '@/debug';
 
 export default function OpenKaraoke() {
   const t = useTheme();
@@ -24,7 +25,7 @@ export default function OpenKaraoke() {
   return (
     <>
       <Button title={OPEN_KARAOKE} tone="ghost" icon="mic-outline" onPress={() => router.navigate(KARAOKE_SCREEN)} style={{ marginTop: 12 }} />
-      {!verified ? <Text style={[type.small, { color: t.onNavySub, marginTop: 6 }]}>{NOT_VERIFIED_LABEL}</Text> : null}
+      {DEBUG && !verified ? <Text style={[type.small, { color: t.onNavySub, marginTop: 6 }]}>{NOT_VERIFIED_LABEL}</Text> : null}
     </>
   );
 }

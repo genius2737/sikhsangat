@@ -24,6 +24,27 @@ const run = (q, o) => L.arrange(L.searchIndex(idx, q, o), q);
 const jumpId = (q) => run(q).jump?.item.id ?? null;
 const target = (q) => run(q).jump?.item.target;
 
+// ---------- job 218: banis first, no stray baby names, the top row is not repeated ----------
+test('a bani search lists banis first and drops look-alike baby names', () => {
+  const r = run('japji');
+  assert.equal(r.jump?.item.id, 'bani:2');
+  assert.equal(r.groups[0].kind, 'bani');
+  const names = r.groups.find((g) => g.kind === 'name')?.hits ?? [];
+  assert.ok(names.every((h) => L.keyOf(h.item.title).key.startsWith(L.keyOf('japji').key)), names.map((h) => h.item.title).join());
+});
+test('a baby name that is what was typed stays', () => {
+  const hits = L.searchIndex(idx, 'sukhmani');
+  const jump = L.jumpOf(hits, 'sukhmani');
+  const kept = L.withoutStrayNames(hits, jump, 'sukhmani');
+  assert.ok(hits.some((h) => h.item.kind === 'name' && /^sukhmani/i.test(h.item.title)) === kept.some((h) => h.item.kind === 'name' && /^sukhmani/i.test(h.item.title)));
+});
+test('the top row is not listed again under it', () => {
+  const hits = L.searchIndex(idx, 'japji');
+  const jump = L.jumpOf(hits, 'japji');
+  assert.ok(L.belowJump(hits, jump).every((h) => h.item.id !== jump.item.id));
+  assert.equal(L.belowJump(hits, null), hits);
+});
+
 // ---------- filters (job 211) ----------
 test('"Gurbani from" leaves only Gurbani from that source', () => {
   const lines = L.rankFound('amritvela', L.lineItems(
@@ -69,7 +90,7 @@ const JUMPS = {
   Harmonium: 'go:harmonium', 'Dasam Granth': 'go:dasam', 'Chandi di Vaar': 'bani:13', Nitnem: 'go:nitnem', Hukamnama: 'go:hukamnama',
   Sakhis: 'go:sakhis', Gurus: 'go:gurus', Calendar: 'go:calendar', Radio: 'go:radio', Amritvela: 'go:amritvela', Names: 'go:names',
   Games: 'go:learn', Library: 'go:library', Pothi: 'go:pothi', Vyakhya: 'go:vyakhya', Simran: 'go:simran',
-  'Subliminal Affirmation': 'go:affirmations', Gurdwaras: 'go:gurdwaras', Learn: 'go:learn', 'Family tree': 'go:familytree',
+  'Gentle reminders': 'go:affirmations', Gurdwaras: 'go:gurdwaras', Learn: 'go:learn', 'Family tree': 'go:familytree',
   'Send feedback': 'go:feedback', Settings: 'go:settings',
 };
 test('every named screen is the first result and the jump', () => {

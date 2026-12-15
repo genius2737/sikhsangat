@@ -19,6 +19,7 @@ import {
 import { useReaderExtras, useStrings } from '@/sources/components';
 import { ScrollRow } from '@/ScrollRow';
 import { baniTitle } from '@/paath/logic';
+import { DEBUG } from '@/debug';
 
 type Info = { title: string; head?: string; sub: string;source: SourceId | null; prev: Target | null; next: Target | null; choices: BaniLength[]; fromCache: boolean; sections: Section[] };
 const EMPTY: Info = { title: '', sub: '', source: null, prev: null, next: null, choices: [], fromCache: false, sections: [] };
@@ -127,7 +128,7 @@ export default function Read() {
           <View style={{ marginBottom: 24 }}>
             <GText size={26} bold>{info.title}</GText>
             <Text style={[typo('small', info.fromCache ? L.offlineCopy : ''), { color: t.sub, marginTop: 2 }]}>
-              {[info.source ? `${info.source} · ${SOURCES[info.source].en}` : '', info.fromCache ? L.offlineCopy : ''].filter(Boolean).join('  ·  ')}
+              {[info.source ? `${DEBUG ? `${info.source} · ` : ''}${SOURCES[info.source].en}` : '', info.fromCache ? L.offlineCopy : ''].filter(Boolean).join('  ·  ')}
             </Text>
             {info.choices.length > 1 && len ? (
               <View style={{ marginTop: 12 }}>

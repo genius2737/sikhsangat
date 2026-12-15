@@ -11,6 +11,7 @@ import { PA_REVIEW, PARTS, type PartId, type Term } from './course';
 import { useHarmonium } from './hooks';
 import { KEY_COLORS } from './Keyboard';
 import { drawRange, isBlack, keyLabel, MIDDLE_SA, midiOf, parseSargam, schedule, swaraName } from './logic';
+import { DEBUG } from '@/debug';
 
 // Big text for a complete beginner: everything here starts larger than the rest of the app.
 export const big = (x: Experience, n: number) => Math.round(n * Math.min(x.textScale, 1.45));
@@ -222,7 +223,7 @@ export function Gurmukhi({ text, x }: { text: string; x: Experience }) {
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 8, marginTop: 8 }}>
       <Text style={{ fontFamily: fonts.gurmukhi, color: t.ink, fontSize: big(x, 22), lineHeight: GURMUKHI_LINE(big(x, 22)) }}>{text}</Text>
-      <Text style={[type.small, { color: t.sub, fontSize: big(x, 12) }]}>{`Punjabi: ${PA_REVIEW}`}</Text>
+      {DEBUG ? <Text style={[type.small, { color: t.sub, fontSize: big(x, 12) }]}>{`Punjabi: ${PA_REVIEW}`}</Text> : null}
     </View>
   );
 }
@@ -244,7 +245,7 @@ export function WordsBox({ title, terms, x, link }: { title: string; terms: Term
           <Text style={[type.bodyStrong, { color: t.ink, fontSize: big(x, 16) }]}>All the words, in plain English</Text>
         </Pressable>
       ) : null}
-      {terms.some((g) => g.pa) ? <Text style={[type.small, { color: t.sub, marginTop: 6, fontSize: big(x, 12) }]}>{`Punjabi words: ${PA_REVIEW}.`}</Text> : null}
+      {DEBUG && terms.some((g) => g.pa) ? <Text style={[type.small, { color: t.sub, marginTop: 6, fontSize: big(x, 12) }]}>{`Punjabi words: ${PA_REVIEW}.`}</Text> : null}
     </View>
   );
 }

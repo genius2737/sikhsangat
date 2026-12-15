@@ -11,6 +11,8 @@ export const PAGE = 50;
 export type TrackRow = [string, number, string, string, number[]];
 export type Catalogue = { readDate: string; categories: string[]; artists: string[]; tracks: TrackRow[] };
 
+// A track title as a person reads it: no file extension, underscores as spaces, one space between words. Never changes the data.
+export const readableTitle = (title: string): string => title.replace(/\.(mp3|m4a|wav|ogg|aac)\s*$/i, '').replace(/[_]+/g, ' ').replace(/\s+/g, ' ').trim();
 export const trackUrl = (t: TrackRow) => TRACK_BASE + t[3];
 // The only pages the web viewer may frame besides the official players: one SikhNet Play track page.
 export const isSikhnetTrack = (url: string) => /^https:\/\/play\.sikhnet\.com\/track\/[^\s?#\\/]+$/.test(url);

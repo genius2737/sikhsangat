@@ -64,13 +64,37 @@ export function toItems(kind: ListenKind, rows: unknown): ListenItem[] {
 // ---------- links to the source's own page (Radio stations and Kirtan library rows set to "official page") ----------
 // stream / embed: the official stream and embed player the source's own page publishes (https only, else ''). They
 // play here only while Radio (feat_radio) is on: see linkPlay.
-export type ListenLink = { key: string; id: string; kind: 'radio' | 'kirtan'; title: string; gurmukhi: string; url: string; detail: string; credit: string; amritvela: boolean; stream: string; embed: string };
+export type ListenLink = { key: string; id: string; kind: 'radio' | 'kirtan'; title: string; gurmukhi: string; url: string; detail: string; credit: string; amritvela: boolean; stream: string; embed: string; qualities?: ListenLink[]; quality?: string };
 const httpsOnly = (u: string) => (/^https:\/\/\S+$/i.test(u) ? u : '');
 // Through the one resolver (owner v5): an https audio stream, and an embed only from the four allowed official players.
 const streamOnly = (u: string) => { const r = resolveMedia(u, { stream: 'any' }); return r.kind === 'native-audio' && r.https ? r.url : ''; };
 const embedOnly = (u: string) => (isAllowedEmbed(u) ? u : '');
 const linkUrlKey = (u: string) => u.toLowerCase().replace(/^https?:\/\//, '').replace(/^www\./, '').replace(/[/#?]+$/, '');
 const linkNameKey = (n: string) => n.toLowerCase().normalize('NFC').replace(/[^a-z0-9਀-੿]+/g, '');
+// A station listed once per sound quality ('Radio X 128k', 'Radio X 64k', 'Radio X (High quality)') is one row with the
+// qualities to choose inside it. The name without the quality is the row's name; the best quality is the one it starts on.
+const QUALITY_END = /[\s\-\u2013,(\[]*\b(\d{2,3}\s*k(?:bps|b\/s)?|(?:low|medium|high|standard|best|hd)(?:\s+(?:quality|bitrate))?|(?:low|high)\s*bandwidth)\b[\s)\]]*$/i;
+export const qualityOf = (title: string): { base: string; quality: string } => {
+  const m = QUALITY_END.exec(title);
+  return m && m.index > 0 ? { base: title.slice(0, m.index).trim(), quality: m[1].replace(/\s+/g, ' ').trim() } : { base: title, quality: '' };
+};
+const qualityRank = (q: string) => { const k = /^(\d+)/.exec(q); return k ? Number(k[1]) : /low/i.test(q) ? 1 : /med|standard/i.test(q) ? 50 : /high|best|hd/i.test(q) ? 500 : 0; };
+export function mergeQualities(links: ListenLink[]): ListenLink[] {
+  const groups = new Map<string, ListenLink[]>();
+  const order: string[] = [];
+  for (const l of links) {
+    const { base, quality } = qualityOf(l.title);
+    const k = l.kind + '|' + (quality ? linkNameKey(base) : l.key);
+    if (!groups.has(k)) { groups.set(k, []); order.push(k); }
+    groups.get(k)!.push({ ...l, title: quality ? base : l.title, quality });
+  }
+  return order.map((k) => {
+    const g = groups.get(k)!;
+    if (g.length < 2) return g[0];
+    const best = [...g].sort((a, b) => qualityRank(b.quality || '') - qualityRank(a.quality || ''));
+    return { ...best[0], qualities: best };
+  });
+}
 // Shown rows with an https link, each source once (same link or same name), in the dashboard's order.
 export function linkItems(kind: 'radio' | 'kirtan', rows: unknown): ListenLink[] {
   if (!Array.isArray(rows)) return [];
@@ -88,7 +112,7 @@ export function linkItems(kind: 'radio' | 'kirtan', rows: unknown): ListenLink[]
     out.push({ key: `${kind}-link:${id}`, id, kind, title, gurmukhi: str(kind === 'radio' ? r.name_gurmukhi : r.title_gurmukhi), url, detail,
       credit: str(r.credit), amritvela: kind === 'radio' && str(r.kind) === 'Amritvela', stream: streamOnly(str(r.stream)), embed: embedOnly(str(r.embed)) || (kind === 'radio' ? embedFor(str(r.url), { live: true })?.url || '' : '') });
   });
-  return out;
+  return mergeQualities(out);
 }
 // The line under a link's title: the credit (who provides it) and where it opens.
 export const linkHost = (url: string) => url.replace(/^https?:\/\//i, '').replace(/^www\./, '').split('/')[0];
