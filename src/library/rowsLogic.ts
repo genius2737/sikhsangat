@@ -50,11 +50,13 @@ export const toggleRow = (p: RowPrefs, k: ToggleKey): RowPrefs => ({ ...p, [k]: 
 export const MEANING_ORDER = ['pa', 'hi', 'en'] as const;
 export type MeaningKey = (typeof MEANING_ORDER)[number];
 export type MeaningPrefs = Record<MeaningKey, boolean>;
-export const DEFAULT_MEANING_PREFS: MeaningPrefs = { pa: true, hi: true, en: true };
-export function cleanMeaningPrefs(raw: unknown): MeaningPrefs {
+export const DEFAULT_MEANING_PREFS: MeaningPrefs = { pa: true, hi: false, en: false };
+// Until the person chooses, one meaning shows: the one in the app's language.
+export const defaultMeanings = (lang: MeaningKey): MeaningPrefs => ({ pa: lang === 'pa', hi: lang === 'hi', en: lang === 'en' });
+export function cleanMeaningPrefs(raw: unknown, base: MeaningPrefs = DEFAULT_MEANING_PREFS): MeaningPrefs {
   let r: any = raw;
   if (typeof raw === 'string') { try { r = JSON.parse(raw); } catch { r = null; } }
-  const out = { ...DEFAULT_MEANING_PREFS };
+  const out = { ...base };
   for (const k of MEANING_ORDER) if (typeof r?.[k] === 'boolean') out[k] = r[k];
   return out;
 }

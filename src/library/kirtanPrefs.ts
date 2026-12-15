@@ -5,7 +5,8 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useEffect, useState } from 'react';
 import { DEFAULT_KIRTAN_PREFS, cleanKirtanPrefs, type KirtanPrefs } from './kirtansync';
 import { DEFAULT_TEXT_PREFS, cleanTextPrefs, type TextPrefs } from './kirtanText';
-import { DEFAULT_MEANING_PREFS, DEFAULT_ROW_PREFS, cleanMeaningPrefs, cleanRowPrefs, type MeaningPrefs, type RowPrefs } from './rowsLogic';
+import { useAppLang } from '@/onboarding/store';
+import { defaultMeanings, DEFAULT_ROW_PREFS, cleanMeaningPrefs, cleanRowPrefs, type MeaningPrefs, type RowPrefs } from './rowsLogic';
 
 const KEY = 'sangat.kirtanLines.v1';
 let state: KirtanPrefs = { ...DEFAULT_KIRTAN_PREFS };
@@ -87,7 +88,7 @@ export function useRowPrefs(): RowPrefs {
 // Punjabi meaning first (feat_meanings_punjabi): the Punjabi, Hindi and English meaning switches, kept on this phone and
 // shared by the karaoke views and the reader. Returns nothing while the feature is off. Same pattern as the stores above.
 const MEANINGS_KEY = 'sangat.meanings.v1';
-let meanings: MeaningPrefs = { ...DEFAULT_MEANING_PREFS };
+let meanings: MeaningPrefs | null = null; // null until chosen: the app language's meaning
 const meaningListeners = new Set<() => void>();
 let meaningsLoaded = false;
 export function setMeaningPrefs(next: MeaningPrefs) {
@@ -97,14 +98,15 @@ export function setMeaningPrefs(next: MeaningPrefs) {
 }
 export function useMeaningPrefs(enabled: boolean): MeaningPrefs | undefined {
   const [, tick] = useState(0);
+  const lang = useAppLang();
   useEffect(() => {
     if (!meaningsLoaded) {
       meaningsLoaded = true;
-      AsyncStorage.getItem(MEANINGS_KEY).then((raw) => { if (raw) { meanings = cleanMeaningPrefs(raw); meaningListeners.forEach((l) => l()); } }).catch(() => {});
+      AsyncStorage.getItem(MEANINGS_KEY).then((raw) => { if (raw) { meanings = cleanMeaningPrefs(raw, defaultMeanings(lang)); meaningListeners.forEach((l) => l()); } }).catch(() => {});
     }
     const l = () => tick((n) => n + 1);
     meaningListeners.add(l);
     return () => { meaningListeners.delete(l); };
   }, []);
-  return enabled ? meanings : undefined;
+  return enabled ? meanings ?? defaultMeanings(lang) : undefined;
 }

@@ -201,3 +201,16 @@ export const monthTitle = (year: number, month: number) =>
   new Date(year, month - 1, 1).toLocaleDateString(undefined, { month: 'long', year: 'numeric' });
 
 export const repeatLabel = (e: CalEvent) => (e.year === null ? 'Every year' : `${e.year} only`);
+
+// Which calendar set an event's day, read from the "Date rule" the generator wrote in its note, with the other calendar's
+// day where the note gives one. A row without a rule (the owner's own) says so rather than guessing.
+export function calendarOf(note: string): string {
+  const rule = /Date rule: ([^\n]*)/.exec(note)?.[1] ?? '';
+  const main = /Nanakshahi/.test(rule) ? 'Nanakshahi (2003)'
+    : /Bikrami solar/.test(rule) ? 'Bikrami solar calendar'
+      : /historical date/i.test(rule) ? 'Historical date (common calendar)'
+        : /tithi|sun and moon/.test(rule) ? 'Bikrami lunar calendar'
+          : 'Calendar not stated';
+  const other = /Other date: (?:\w{3}, )?(\d{1,2} \w{3} \d{4}) in the SGPC jantri/.exec(note)?.[1];
+  return other ? `${main}. Bikrami (SGPC): ${other}` : main;
+}

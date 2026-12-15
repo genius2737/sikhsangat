@@ -16,3 +16,12 @@ export function joinClosingMarks(line: string) {
   const words = parts.filter((_, i) => i % 2 === 0);
   return parts.map((x, i) => (i % 2 && spaceBefore(words, (i + 1) / 2) === NBSP ? NBSP : x)).join('');
 }
+
+// A Punjabi or Hindi meaning as it is shown (job 214). BaniDB's Hindi text has "~" where a comma belongs and no space
+// after a danda, and a few meanings lack their last closing bracket. Display only: the stored and copied text is untouched.
+export function tidyMeaning(text: string) {
+  let s = String(text).replace(/\s*~\s*/g, ', ').replace(/([।॥])(?=[ऀ-ॣ॰-ॿਁ-੥ੰ-੶(])/g, '$1 ').trimEnd();
+  const open = (s.match(/\(/g)?.length ?? 0) - (s.match(/\)/g)?.length ?? 0);
+  if (open > 0) s = s.replace(/\s*((?:[।॥][੦-੯0-9]*)*)$/, (_, end) => ')'.repeat(open) + (end ? ' ' + end : ''));
+  return joinClosingMarks(s);
+}

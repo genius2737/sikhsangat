@@ -95,6 +95,8 @@ export type HukamnamaMeta = {
 
 const ymd = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 export const localDate = () => ymd(new Date());
+// The Hukamnama changes at Amritvela in Amritsar, so "is this copy today's" is asked in India time.
+const indiaDate = () => new Date(Date.now() + 330 * 60000).toISOString().slice(0, 10);
 
 function apiDate(j: any): string | null {
   const g = j?.date?.gregorian;
@@ -123,7 +125,7 @@ const HUKAM_KEY = 'hukam:latest';
 // Pass { force: true } to skip the saved copy (pull to refresh).
 export async function getHukamnamaWithMeta(opts: { force?: boolean } = {}): Promise<HukamnamaMeta> {
   const saved = await read<Omit<HukamnamaMeta, 'fromCache'>>(HUKAM_KEY);
-  if (!opts.force && saved?.verses?.length && saved.date && saved.date >= localDate()) return { ...saved, fromCache: true };
+  if (!opts.force && saved?.verses?.length && saved.date && saved.date >= indiaDate()) return { ...saved, fromCache: true };
   try {
     const fresh = toHukamnama(await fetchJson(`${BASE}/hukamnamas/today`));
     if (!fresh.verses.length) throw new Error('BaniDB returned no verses');

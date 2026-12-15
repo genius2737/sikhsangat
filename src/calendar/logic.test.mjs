@@ -120,3 +120,16 @@ assert.equal(nanakshahiSpan(2026, 12).latin, 'Maghar - Poh 558');
 assert.equal(nanakshahiSpan(2027, 3).latin, 'Phagun 558 - Chet 559');
 
 console.log(`${n} calendar tests passed`);
+
+// job 214: every event says which calendar set its day
+{
+  const { calendarOf } = await import('./logic.ts');
+  const { default: a } = await import('node:assert/strict');
+  a.equal(calendarOf('Date rule: 1 Poh of the Nanakshahi (2003) calendar.\nOther date: Wed, 16 Dec 2026 in the SGPC jantri (Bikrami), when'), 'Nanakshahi (2003). Bikrami (SGPC): 16 Dec 2026');
+  a.equal(calendarOf('Date rule: Panchami of Maghar, the day that begins with the fifth tithi at sunrise'), 'Bikrami lunar calendar');
+  a.equal(calendarOf('Date rule: 11 Harh of the Bikrami solar month, worked out by the app from the sun and moon.'), 'Bikrami solar calendar');
+  a.equal(calendarOf('My own note'), 'Calendar not stated');
+  const rows = (await import('node:fs')).readFileSync(new URL('../data/seed/events.json', import.meta.url), 'utf8');
+  for (const r of [JSON.parse(rows)].flatMap((j) => j.events ?? j)) a.notEqual(calendarOf(r.note), 'Calendar not stated', r.id);
+  console.log('ok  : the calendar of every shipped event is named');
+}

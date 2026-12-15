@@ -16,6 +16,7 @@ const verse = (id, line, uni, tl = {}, tr = {}) => ({
   translation: { en: { bdb: `english ${id}` }, pu: { ss: { unicode: `ਪੰਜਾਬੀ ${id}` } }, hi: { ss: `हिंदी ${id}` }, ...tr },
 });
 
+const ALL = { pa: true, hi: true, en: true };
 test('defaults: Gurmukhi plus English meaning; each extra row has its own switch', () => {
   assert.deepEqual(R.DEFAULT_ROW_PREFS, { devanagari: false, roman: false, en: true, hi: false });
   const p = R.toggleRow(R.toggleRow(R.DEFAULT_ROW_PREFS, 'roman'), 'en');
@@ -129,16 +130,17 @@ test('wiring: behind feat_karaoke_scripts (default off), remembered per person, 
 
 // ---- Punjabi meaning first (feat_meanings_punjabi) ----
 test('meanings: all three on by default; saved choices are cleaned and toggled one at a time', () => {
-  assert.deepEqual(R.DEFAULT_MEANING_PREFS, { pa: true, hi: true, en: true });
-  assert.deepEqual(R.cleanMeaningPrefs('{nope'), { pa: true, hi: true, en: true });
-  assert.deepEqual(R.cleanMeaningPrefs(JSON.stringify({ pa: false, hi: 'no' })), { pa: false, hi: true, en: true });
-  assert.deepEqual(R.toggleMeaningRow(R.DEFAULT_MEANING_PREFS, 'hi'), { pa: true, hi: false, en: true });
+  assert.deepEqual(R.DEFAULT_MEANING_PREFS, { pa: true, hi: false, en: false }, 'one meaning until the person chooses');
+  assert.deepEqual(R.defaultMeanings('en'), { pa: false, hi: false, en: true });
+  assert.deepEqual(R.cleanMeaningPrefs('{nope'), R.DEFAULT_MEANING_PREFS);
+  assert.deepEqual(R.cleanMeaningPrefs(JSON.stringify({ pa: false, hi: 'no' })), { pa: false, hi: false, en: false });
+  assert.deepEqual(R.toggleMeaningRow(ALL, 'hi'), { pa: true, hi: false, en: true });
 });
 
 test('with the switch on: Gurmukhi, Punjabi, Hindi, English, then the word rows', () => {
   const words = { devanagari: true, roman: true, en: false, hi: false };
   const aids = { devanagari: 'क', roman: 'k', pa: 'ਅਰਥ', hi: 'ह', en: 'e' };
-  const rows = R.buildRows('ਕਖ', aids, words, R.DEFAULT_MEANING_PREFS);
+  const rows = R.buildRows('ਕਖ', aids, words, ALL);
   assert.deepEqual(rows.map((r) => r.key), ['gurmukhi', 'pa', 'hi', 'en', 'devanagari', 'roman']);
   assert.deepEqual([rows[1].kind, rows[1].text], ['meaning', 'ਅਰਥ']);
   assert.deepEqual(R.buildRows('ਕਖ', aids, words, { pa: false, hi: false, en: true }).map((r) => r.key), ['gurmukhi', 'en', 'devanagari', 'roman']);
@@ -147,7 +149,7 @@ test('with the switch on: Gurmukhi, Punjabi, Hindi, English, then the word rows'
 
 test('a line with no Punjabi meaning has no Punjabi row at all', () => {
   const words = { devanagari: false, roman: false, en: false, hi: false };
-  const rows = R.buildRows('ਕਖ', { en: 'e' }, words, R.DEFAULT_MEANING_PREFS);
+  const rows = R.buildRows('ਕਖ', { en: 'e' }, words, ALL);
   assert.deepEqual(rows.map((r) => [r.key, r.missing]), [['gurmukhi', false], ['hi', true], ['en', false]]);
 });
 

@@ -30,7 +30,7 @@ import { useFollowAlong } from './paath/hooks';
 import { FollowBar } from './paath/components';
 import { tr, type Lang } from './paath/logic';
 import { useAppLang } from './onboarding/store';
-import { joinClosingMarks, spaceBefore } from './reader/closing';
+import { joinClosingMarks, spaceBefore, tidyMeaning } from './reader/closing';
 import { SectionsPane as PolishSectionsPane } from './reader/PolishSectionsPane';
 import { pressedState } from '@/a11y';
 import { ScrollRow } from '@/ScrollRow';
@@ -154,7 +154,7 @@ export function Reader({ id, load, header, footer, panel, baniId, aids, follow: 
   const speed = rs.state.speed;
   const audio = useReaderAudio(baniId ?? null, verses);
   const model = useMemo(() => (paneOn && verses ? buildSections(verses) : { kind: 'lines' as const, list: [] }), [paneOn, verses]);
-  const hasPane = paneOn && model.list.length > 0;
+  const hasPane = paneOn && model.list.length > 1; // a single shabad is one section: nothing to go to
   // Paath audio (feat_paath_audio): Follow along lights one line at a time; word sync (above) wins where it exists.
   const lines = useMemo(() => verses?.map((v) => v.gurmukhi) ?? null, [verses]);
   // Which Hindi aids BaniDB returned for this text (readers without their own aids: SGGS, Nitnem, Hukamnama).
@@ -574,9 +574,9 @@ const VerseRow = memo(function VerseRow({ v, i, word, followed, fontSize, englis
   const devanagari = script(hindiTranslit, v.hindiTranslit, GURMUKHI_LINE(sub));
   // Each meaning under a quiet label naming its language. The first one chosen reads at full strength, the others softer.
   const meanings = [
-    { key: 'meaningPa' as const, on: !!punjabi, words: v.punjabi && joinClosingMarks(v.punjabi), font: fonts.gurmukhi, line: GURMUKHI_LINE(sub) },
+    { key: 'meaningPa' as const, on: !!punjabi, words: v.punjabi && tidyMeaning(v.punjabi), font: fonts.gurmukhi, line: GURMUKHI_LINE(sub) },
     { key: 'meaningEn' as const, on: english, words: v.english, font: fonts.body, line: Math.ceil(sub * 1.65) },
-    { key: 'meaningHi' as const, on: !!hindi, words: v.hindi, font: fonts.body, line: GURMUKHI_LINE(sub) },
+    { key: 'meaningHi' as const, on: !!hindi, words: v.hindi && tidyMeaning(v.hindi), font: fonts.body, line: GURMUKHI_LINE(sub) },
   ];
   if (meaningsFirst) meanings.splice(1, 0, ...meanings.splice(2, 1)); // Punjabi, Hindi, English
   const meant = meanings.filter((m) => m.on && m.words).map((m, k) => (
