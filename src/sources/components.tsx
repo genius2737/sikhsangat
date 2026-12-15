@@ -23,6 +23,7 @@ import { tr } from '@/paath/logic';
 import { useAppLang } from '@/onboarding/store';
 import { joinClosingMarks } from '@/reader/closing';
 import { ScrollRow } from '@/ScrollRow';
+import { DEBUG } from '@/debug';
 
 export function useStrings() {
   const { state, ready } = useSources();
@@ -51,7 +52,7 @@ export function SourceBadge({ src, lang }: { src: SourceId | null; lang: Lang })
   const name = src ? (lang === 'pa' ? SOURCES[src].pa : SOURCES[src].en) : '?';
   return (
     <View style={{ alignSelf: 'flex-start', paddingHorizontal: 8, paddingVertical: 3, borderRadius: radius.mark, backgroundColor: src === 'G' ? t.sand : t.mint, marginTop: 4 }}>
-      <Text style={[type.overline, { color: t.ink }]}>{src ? `${src} · ${name}` : name}</Text>
+      <Text style={[type.overline, { color: t.ink }]}>{src && DEBUG ? `${src} · ${name}` : name}</Text>
     </View>
   );
 }

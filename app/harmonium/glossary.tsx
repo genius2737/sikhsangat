@@ -8,6 +8,7 @@ import { HarmoniumGate } from '@/harmonium/components';
 import { GLOSSARY, PA_REVIEW, SWARA_PA } from '@/harmonium/course';
 import { useFeel } from '@/harmonium/hooks';
 import { big } from '@/harmonium/tutor';
+import { DEBUG } from '@/debug';
 
 // Every word Start here uses, in plain English, in the order a learner meets them.
 export default function GlossaryScreen() {
@@ -44,7 +45,7 @@ function Glossary() {
           ))}
         </View>
       </View>
-      <P muted style={{ fontSize: big(x, 14) }}>{`Punjabi words: ${PA_REVIEW} by a Punjabi speaker.`}</P>
+      {DEBUG ? <P muted style={{ fontSize: big(x, 14) }}>{`Punjabi words: ${PA_REVIEW} by a Punjabi speaker.`}</P> : null}
     </Screen>
   );
 }

@@ -12,6 +12,7 @@ import {
 } from '@/familytree/logic';
 import { printTree, saveBackup } from '@/familytree/files';
 import { S } from '@/familytree/strings';
+import { DEBUG } from '@/debug';
 
 const GAP = 8, GROUP_PAD = 8, GROUP_GAP = 14, SIDE = 16;
 const groupWidth = (n: number, cw: number) => n * cw + (n - 1) * GAP + GROUP_PAD * 2 + 2; // cards, gaps, padding, 1px border each side
@@ -108,7 +109,7 @@ function TreeView() {
                 : <Tool icon="contract" label={S.foldAll} onPress={() => saveTree({ ...tree, collapsed: autoCollapse(tree, tree.rootId, 40) })} look={look} />}
               <Tool icon={panel ? 'close' : 'document-text-outline'} label={S.backup} onPress={() => setPanel(!panel)} look={look} />
             </View>
-            <T muted size={13} style={{ marginTop: 6 }}>{S.viewFrom(me)} {S.reviewNote}</T>
+            <T muted size={13} style={{ marginTop: 6 }}>{S.viewFrom(me)} {DEBUG ? S.reviewNote : ''}</T>
             {L.visible < Object.keys(tree.people).length ? <T muted size={13}>{S.bigTree}</T> : null}
             {panel ? (
               <View style={{ marginTop: 8 }}>

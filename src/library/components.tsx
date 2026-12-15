@@ -26,6 +26,7 @@ import { cleanName, splitPerformer } from '@/raginame/logic';
 import { deleteOffline, saveForOffline, useOffline } from './offline';
 import type { Load } from './hooks';
 import { openLink } from '@/links/open';
+import { DEBUG } from '@/debug';
 
 // One row of a long list: on the page, between hairlines (the FlatList form of ListGroup).
 export function frame(t: Palette, first: boolean, last: boolean): ViewStyle {
@@ -120,7 +121,7 @@ export function TrackRow({ track, queue, index, first, last, showArtist = true }
             <Text style={[type.small, { color: t.ink, textDecorationLine: 'underline' }]}>Sing karaoke</Text>
           </Pressable>
         ) : null}
-        {track.karaoke && on('karaoke_library') ? <Text style={[type.small, { color: t.sub }]}>{timingLabel(track.karaoke, false)}</Text> : null}
+        {DEBUG && track.karaoke && on('karaoke_library') ? <Text style={[type.small, { color: t.sub }]}>{timingLabel(track.karaoke, false)}</Text> : null}
         {track.page ? (
           <Pressable onPress={() => openPage(track.page)} accessibilityRole="link" accessibilityLabel={`Open original page for ${shownTitle} on SikhLive.com`}
             style={{ minHeight: MIN_TOUCH, justifyContent: 'center', paddingHorizontal: 8 }}>

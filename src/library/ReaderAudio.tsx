@@ -20,6 +20,7 @@ import { artistLine, artistName, artistSpoken, savedBaniTracks, toListenItem, ty
 import { TIER_NOTE, estimateTime, matchVerses, readerFocus, readerLine, readerWord, timeOfVerse, type Tier } from './wordsync';
 import { ScrollRow } from '@/ScrollRow';
 import { NitnemAddButton } from '@/favourites/NitnemFolder';
+import { DEBUG } from '@/debug';
 
 const TICK_MS = 100;
 
@@ -147,7 +148,7 @@ export function ReaderAudioBar({ audio, onPlay }: { audio: ReaderAudio; onPlay: 
       </View>
       {showVolume ? <BoundedVolumePanel /> : null}
       <Text style={[type.small, { color: t.onNavySub, marginTop: 2 }]} numberOfLines={1}>{`${artistLine(track)} · ${track.credit}`}</Text>
-      {audio.tier ? <Text style={[type.small, { color: t.onNavySub }]}>{TIER_NOTE[audio.tier]}</Text> : null}
+      {DEBUG && audio.tier ? <Text style={[type.small, { color: t.onNavySub }]}>{TIER_NOTE[audio.tier]}</Text> : null}
       <NitnemAddButton navy track={track} />
     </View>
   );

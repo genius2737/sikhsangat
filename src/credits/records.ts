@@ -49,7 +49,6 @@ export const KHANDA_CREDIT = 'Khanda, public domain (CC0), freesvg.org/sikh-embl
 // Gurbani text. BaniDB asks for a credit; the owner has not yet confirmed BaniDB's terms for their logo, so only the
 // credit line is shown and the logo waits.
 export const BANIDB_CREDIT = 'Gurbani text and translations courtesy of BaniDB (banidb.com), shown as given.';
-export const BANIDB_LOGO_WAITING = true;
 
 // Fonts bundled in assets/fonts, each under the SIL Open Font Licence 1.1. Fraunces, DM Sans and Noto Sans Gurmukhi
 // are named in the design brief but are not in the app yet; they are added here when their files are.
