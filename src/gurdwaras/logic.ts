@@ -1,7 +1,7 @@
 // Pure helpers for the Gurdwara finder: OpenStreetMap queries (Overpass, Nominatim), parsing, distances and links.
 // No React Native imports, so Node can test them. Network calls take an optional fetch so tests can fake it.
 
-export type Place = { id: string; name: string; altName: string; address: string; lat: number; lon: number; km: number };
+export type Place = { id: string; name: string; altName: string; address: string; lat: number; lon: number; km: number; phone?: string; website?: string };
 export type Origin = { lat: number; lon: number };
 export type Saved = { places: Place[]; radiusKm: number; label: string; savedAt: number };
 
@@ -68,6 +68,28 @@ export function addressOf(tags: Record<string, unknown>): string {
   return [street, town, str(tags['addr:postcode'])].filter(Boolean).join(', ');
 }
 
+// Contact details only when OpenStreetMap has the tag. A phone number keeps digits, + and spaces (6 to 20 characters);
+// a website must be an http(s) address. Anything else is dropped, never guessed.
+export function cleanPhone(v: unknown): string {
+  const first = str(v).split(';')[0].trim();
+  const t = first.replace(/[^\d+\s()-]/g, '').replace(/\s+/g, ' ').trim();
+  const digits = t.replace(/\D/g, '').length;
+  return digits >= 6 && digits <= 15 && t.length <= 24 ? t : '';
+}
+export function cleanWebsite(v: unknown): string {
+  const first = str(v).split(';')[0].trim();
+  const u = /^[a-z][a-z0-9+.-]*:/i.test(first) ? first : first ? 'https://' + first : '';
+  if (!/^https?:\/\/[^\s/]+\.[^\s/]+/i.test(u) || u.length > 200) return '';
+  return u;
+}
+export const contactOf = (tags: Record<string, unknown>) => ({
+  phone: cleanPhone(tags.phone || tags['contact:phone']),
+  website: cleanWebsite(tags.website || tags['contact:website']),
+});
+// Directions to the place on OpenStreetMap's own route page. It opens in the in-app viewer like every other link
+// (owner rule 30 Nov 2026: nothing sends the person to another app). The start point is left for the person to choose.
+export const directionsUrl = (p: Pick<Place, 'lat' | 'lon'>) => `https://www.openstreetmap.org/directions?to=${p.lat}%2C${p.lon}`;
+
 const norm = (s: string) => s.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '');
 
 // Overpass JSON → places sorted by distance. A Gurdwara drawn both as a point and as a building is shown once.
@@ -81,14 +103,14 @@ export function parseOverpass(json: unknown, origin: Origin): Place[] {
     const tags = (e.tags && typeof e.tags === 'object' ? e.tags : {}) as Record<string, unknown>;
     const name = str(tags.name) || str(tags['name:en']) || str(tags['name:pa']) || 'Gurdwara (no name on the map)';
     const en = str(tags['name:en']);
-    all.push({ id: `${e.type ?? 'x'}/${e.id}`, name, altName: en && en !== name ? en : '', address: addressOf(tags), lat, lon, km: distanceKm(origin, { lat, lon }) });
+    all.push({ id: `${e.type ?? 'x'}/${e.id}`, name, altName: en && en !== name ? en : '', address: addressOf(tags), lat, lon, km: distanceKm(origin, { lat, lon }), ...contactOf(tags) });
   }
   all.sort((a, b) => a.km - b.km);
   const out: Place[] = [];
   for (const p of all) {
     const twin = out.findIndex((q) => q.id === p.id || (norm(q.name) === norm(p.name) && distanceKm(q, p) < 0.2));
     if (twin < 0) out.push(p);
-    else if (!out[twin].address && p.address) out[twin] = { ...out[twin], address: p.address };
+    else out[twin] = { ...out[twin], address: out[twin].address || p.address, phone: out[twin].phone || p.phone, website: out[twin].website || p.website };
   }
   return out.slice(0, MAX_RESULTS);
 }
@@ -208,6 +230,6 @@ export function toSaved(raw: unknown): Saved | null {
   if (!o || !Array.isArray(o.places) || !Number.isFinite(o.savedAt)) return null;
   const places: Place[] = o.places
     .filter((p: any) => p && typeof p.name === 'string' && Number.isFinite(p.lat) && Number.isFinite(p.lon) && Number.isFinite(p.km))
-    .map((p: any) => ({ id: String(p.id ?? `${p.lat},${p.lon}`), name: p.name, altName: str(p.altName), address: str(p.address), lat: p.lat, lon: p.lon, km: p.km }));
+    .map((p: any) => ({ id: String(p.id ?? `${p.lat},${p.lon}`), name: p.name, altName: str(p.altName), address: str(p.address), lat: p.lat, lon: p.lon, km: p.km, phone: cleanPhone(p.phone), website: cleanWebsite(p.website) }));
   return { places, radiusKm: (RADII as readonly number[]).includes(o.radiusKm) ? o.radiusKm : DEFAULT_RADIUS, label: str(o.label) || 'your last search', savedAt: o.savedAt };
 }
