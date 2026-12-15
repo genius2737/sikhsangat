@@ -355,7 +355,7 @@ export function ListGroup({ children }: { children: React.ReactNode }) {
   );
 }
 
-export function ListItem({ icon, label, detail, href, onPress, right }: { icon?: IconName; label: string; detail?: string; href?: Href; onPress?: () => void; right?: React.ReactNode }) {
+export function ListItem({ icon, label, detail, href, onPress, right, a11y }: { icon?: IconName; label: string; detail?: string; href?: Href; onPress?: () => void; right?: React.ReactNode; a11y?: string }) {
   const t = useTheme();
   const press = onPress ?? (href ? () => router.push(href) : undefined);
   const body = (
@@ -370,7 +370,7 @@ export function ListItem({ icon, label, detail, href, onPress, right }: { icon?:
   );
   if (!press) return <View style={styles.item}>{body}</View>;
   return (
-    <Pressable onPress={press} accessibilityRole="button" accessibilityLabel={label} style={({ pressed }) => [styles.item, pressed && { backgroundColor: t.sand }]}>
+    <Pressable onPress={press} accessibilityRole="button" accessibilityLabel={a11y ?? label} style={({ pressed }) => [styles.item, pressed && { backgroundColor: t.sand }]}>
       {body}
     </Pressable>
   );

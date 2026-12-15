@@ -11,6 +11,7 @@ import { SearchField, StateNote } from '@/page/parts';
 import { Credit, Tabs } from '@/listen/page';
 import { API_URL, useContent } from '@/content';
 import { openLink } from '@/links/open';
+import { useRowPlay } from '@/inpage/hooks';
 import { searchAny } from '@/keyboard/logic';
 import { useKirtanLang } from '@/kirtanlibrary/hooks';
 import { LANGS } from '@/kirtanlibrary/logic';
@@ -31,6 +32,7 @@ export default function SikhnetPlay() {
   const [query, setQuery] = useState('');
   const [shown, setShown] = useState(PAGE);
   const enabled = on('sikhnet_links');
+  const rowPlayOf = useRowPlay(); // feat_inpage_play: SikhNet has no official player, so the row says so
 
   // The list is large, so it is read only when this screen is opened.
   const load = useCallback(() => {
@@ -60,14 +62,15 @@ export default function SikhnetPlay() {
 
   const track = (r: TrackRow) => {
     const detail = [data!.artists[r[1]], r[2]].filter(Boolean).join(' · ');
+    const here = rowPlayOf?.(trackUrl(r), r[0]);
     return (
       <Pressable key={r[3]} onPress={() => openLink(trackUrl(r), { title: r[0], source: TITLE })} accessibilityRole="button"
-        accessibilityLabel={`${r[0]}. ${detail}. ${L.open}`}
+        accessibilityLabel={`${r[0]}. ${detail}. ${here ? here.words : L.open}`}
         style={({ pressed }) => ({ minHeight: 64, paddingHorizontal: 6, paddingVertical: 10, flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: pressed ? t.sand : 'transparent' })}>
         <View style={{ flex: 1 }}>
           <Text style={[typo('bodyStrong', r[0]), { color: t.ink }]}>{r[0]}</Text>
           {detail ? <Text style={[type.small, { color: t.sub }]}>{detail}</Text> : null}
-          <Text style={[typo('label', L.open), { color: t.ink, textDecorationLine: 'underline' }]}>{L.open}</Text>
+          <Text style={[typo('label', here ? here.words : L.open), { color: t.ink, textDecorationLine: 'underline' }]}>{here ? here.words : L.open}</Text>
         </View>
         <Icon name="chevron-forward" size={18} color={t.sub} />
       </Pressable>

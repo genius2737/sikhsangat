@@ -14,6 +14,9 @@ import { useRecentStations } from '@/radio/hooks';
 import { useApp } from '@/store';
 import { FavButton, useFavFolders } from '@/favourites/FavSheet';
 import { useListen } from '@/listen/PlayerProvider';
+import { useRowPlay, useStopForInPage } from '@/inpage/hooks';
+import { InPageMark } from '@/inpage/Mark';
+import { closeInPage } from '@/inpage/store';
 import { useRadioRows } from '@/listen/hooks';
 import NowPlaying from '@/listen/NowPlaying';
 import EmbedCard, { type EmbedStation } from '@/listen/EmbedCard';
@@ -43,6 +46,9 @@ export default function Radio() {
   const { state, toggleFav } = useApp();
   const recent = useRecentStations(regionsOn);
   const [kind, setKind] = useState<RadioKind | 'all'>('all');
+  // feat_inpage_play: one player at a time, the card above the list or the one at the bottom.
+  const rowPlayOf = useRowPlay();
+  const inPage = useStopForInPage(() => setEmbedFor(null));
   const all = stationGroups(radioRows, AMRITVELA, on('amritvela'));
   const find = useScoped('radio', all.flatMap((g) => g.rows), TEXT_OF.radio);
   const volumeOn = content.config.feat_radio_volume === 'on'; // off by default (on() treats a missing switch as on)
@@ -59,6 +65,8 @@ export default function Radio() {
     const faved = favIds.includes(row.id);
     // With favourite folders on, their heart button saves the same 'radio:<id>' favourite, so no second button.
     const star = regionsOn && !folders && row.target !== 'amritvela';
+    const here = rowPlayOf && !it && row.target !== 'amritvela' ? rowPlayOf(row.embed || row.url || '', row.label) : null;
+    if (here) row = { ...row, accessibilityLabel: here.name };
     return (
     <View key={row.id} style={{ flexDirection: 'row', alignItems: 'center' }}>
     <Pressable
@@ -68,7 +76,7 @@ export default function Radio() {
         if ('screen' in act) router.push(act.screen as never);
         else if ('play' in act) { setEmbedFor(null); if (current?.key === act.play.key) toggle(); else play(act.play); }
         // The station's own player in a frame: the player bar pauses, so two sounds never play at once.
-        else if ('embed' in act) { pause(); setEmbedFor({ list: 'radio', id: row.id, title: row.label, credit: row.credit || '', embed: act.embed, url: row.url || '' }); }
+        else if ('embed' in act) { pause(); closeInPage(); setEmbedFor({ list: 'radio', id: row.id, title: row.label, credit: row.credit || '', embed: act.embed, url: row.url || '' }); }
       }}
       accessibilityRole="button"
       accessibilityLabel={row.accessibilityLabel}
@@ -78,9 +86,9 @@ export default function Radio() {
       <View style={{ flex: 1 }}>
         <Text numberOfLines={2} style={[type.bodyStrong, { color: t.ink }]}>{row.label}</Text>
         {row.gurmukhi ? <Text {...(gurmukhiLang(a11y) as object)} style={{ fontFamily: fonts.gurmukhi, fontSize: 15, lineHeight: GURMUKHI_LINE(15), color: t.ink }}>{row.gurmukhi}</Text> : null}
-        <Text style={[type.small, { color: t.sub }]}>{state ? `${state} · ${row.detail}` : row.detail}</Text>
+        <Text style={[type.small, { color: t.sub }]}>{state ? `${state} · ${row.detail}` : here && !here.play ? `${row.detail} · ${here.words}` : row.detail}</Text>
       </View>
-      {it ? <PlayMark playing={active} current={isCurrent} /> : <View style={{ width: 40, alignItems: 'center' }}><Icon name={icon} size={20} color={t.sub} /></View>}
+      {here?.play ? <InPageMark current={inPage?.url === (row.embed || row.url)} /> : it ? <PlayMark playing={active} current={isCurrent} /> : <View style={{ width: 40, alignItems: 'center' }}><Icon name={icon} size={20} color={t.sub} /></View>}
     </Pressable>
     <FavButton item={{ key: `radio:${row.id}`, title: row.label }} />
     {star ? (

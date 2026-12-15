@@ -15,6 +15,9 @@ import AmritvelaPlayer from '@/amritvela/Player';
 import SoundPlayer from '@/amritvela/SoundPlayer';
 import { EmbedVolume, useEmbedVolume } from '@/listen/VolumeControl';
 import { openLink } from '@/links/open';
+import { useRowPlay, useStopForInPage } from '@/inpage/hooks';
+import { InPageMark } from '@/inpage/Mark';
+import { closeInPage } from '@/inpage/store';
 import { OfficialLinks } from '@/officiallinks/OfficialLinks';
 import { TEXT as LINKS } from '@/officiallinks/logic';
 
@@ -30,23 +33,29 @@ export default function Amritvela() {
   const [sound, setSound] = useState<SoundMode>('idle');
   const ytVol = useEmbedVolume('YouTube');
   const scVol = useEmbedVolume('SoundCloud');
+  // feat_inpage_play: a row's player and this screen's own two players never sound together.
+  const rowPlayOf = useRowPlay();
+  const inPage = useStopForInPage(() => { setMode('idle'); setSound('idle'); });
   if (!on('amritvela')) return <Screen style={column}><Stack.Screen options={{ title: TEXT.title }} /><P style={{ textAlign: 'center' }}>{TEXT.off}</P></Screen>;
 
   const report = (r: PlayerReport) => setMode((m) => nextMode(m, r));
-  const watch = () => { setMode('loading'); };
+  const watch = () => { closeInPage(); setMode('loading'); };
   const status = modeText(mode);
   const showPlayer = mode === 'loading' || mode === 'live' || mode === 'recent';
 
-  const linkRow = (l: (typeof OUTSIDE_LINKS)[number]) => (
-    <Pressable key={l.id} onPress={() => openLink(l.url, { title: l.label })} accessibilityRole="button" accessibilityLabel={`${l.label}. ${l.detail}. Plays here, in the provider's own player.`}
+  const linkRow = (l: (typeof OUTSIDE_LINKS)[number]) => {
+    const here = rowPlayOf?.(l.url, l.label);
+    return (
+    <Pressable key={l.id} onPress={() => openLink(l.url, { title: l.label })} accessibilityRole="button" accessibilityLabel={here ? [here.name, l.detail].join('. ') : `${l.label}. ${l.detail}. Plays here, in the provider's own player.`}
       style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 44, paddingVertical: 12, borderTopWidth: 1, borderTopColor: t.line, backgroundColor: pressed ? t.sand : 'transparent' })}>
       <View style={{ flex: 1 }}>
         <Text style={[type.label, { color: t.ink }]}>{l.label}</Text>
-        <Text style={[type.small, { color: t.sub }]}>{l.detail}</Text>
+        <Text style={[type.small, { color: t.sub }]}>{here && !here.play ? `${l.detail} · ${here.words}` : l.detail}</Text>
       </View>
-      <Icon name="chevron-forward" size={18} color={t.sub} />
+      {here?.play ? <InPageMark current={inPage?.url === l.url} /> : <Icon name="chevron-forward" size={18} color={t.sub} />}
     </Pressable>
-  );
+    );
+  };
 
   // Opens at dawn: the picture, who it is, then the one thing to do (Watch); listening and links follow.
   return (
@@ -93,7 +102,7 @@ export default function Amritvela() {
       {sound === 'idle' ? (
         <>
           <Text style={[type.body, { color: t.sub, marginTop: 6 }]}>{SOUND_TEXT.note}</Text>
-          <Button title={SOUND_TEXT.listen} icon="musical-notes" tone="ghost" onPress={() => setSound('loading')}
+          <Button title={SOUND_TEXT.listen} icon="musical-notes" tone="ghost" onPress={() => { closeInPage(); setSound('loading'); }}
             accessibilityLabel={`${SOUND_TEXT.listen}. ${SOUND_TEXT.listenHint}`} style={{ marginTop: 12, minHeight: 56, alignSelf: 'flex-start', minWidth: 160 }} />
         </>
       ) : (
@@ -106,7 +115,7 @@ export default function Amritvela() {
           ) : null}
           {sound === 'loading' || sound === 'ready' ? <SoundPlayer volume={scVol} onReport={(r) => setSound((m) => nextSoundMode(m, r))} /> : null}
           {sound === 'loading' || sound === 'ready' ? <EmbedVolume who="SoundCloud" /> : null}
-          {sound === 'failed' ? <Button title={TEXT.retry} icon="refresh" tone="ghost" onPress={() => setSound('loading')} style={{ minHeight: 56 }} /> : null}
+          {sound === 'failed' ? <Button title={TEXT.retry} icon="refresh" tone="ghost" onPress={() => { closeInPage(); setSound('loading'); }} style={{ minHeight: 56 }} /> : null}
         </>
       )}
       <Text style={[type.small, { color: t.sub, marginTop: 8 }]}>{SOUND_TEXT.credit}</Text>

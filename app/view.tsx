@@ -1,15 +1,15 @@
 // The in-app viewer for every outside page (owner request D, 29 Nov 2026): our header with Back and the source's name,
 // then the page (a WebView on phones; on the web a frame only where the site allows it, otherwise our own card).
 // Opened only through openLink (src/links/open.ts). See docs/OPEN-INSIDE-APP.md.
-import React, { useState } from 'react';
+import React from 'react';
 import { Pressable, ScrollView, Text, View, useWindowDimensions } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Stack, router, useLocalSearchParams } from 'expo-router';
-import { Button, Card, MIN_TOUCH, P, Screen, type, useTheme } from '@/ui';
+import { Card, MIN_TOUCH, P, Screen, type, useTheme } from '@/ui';
 import { LINK_TEXT, linkKind, siteName, sourceLine } from '@/links/logic';
 import Viewer from '@/links/Viewer';
-import { embedFor, embedHeight } from '@/links/embed';
-import OfficialEmbed from '@/listen/OfficialEmbed';
+import { embedFor } from '@/links/embed';
+import { EmbedView } from '@/links/EmbedView';
 import { StoryCard } from '@/news/StoryCard';
 import { useContent } from '@/content';
 import { isSikhnetTrack } from '@/sikhnetplay/logic';
@@ -63,39 +63,5 @@ export default function View_() {
           fallback={one(p.published) ? <StoryCard title={title} snippet={one(p.snippet)} paper={one(p.source) || source} published={one(p.published)} note={LINK_TEXT.storyNote(one(p.source) || source)} /> : undefined} />
       )}
     </View>
-  );
-}
-
-// A link to a provider with an official embed player (YouTube, SoundCloud, Apple Music, Spotify, Vimeo, a map) shows
-// that player here instead of the provider's page, on phones and on the web alike (src/links/embed.ts).
-function EmbedView({ url, title }: { url: string; title: string }) {
-  const t = useTheme();
-  const { width } = useWindowDimensions();
-  const e = embedFor(url)!;
-  const [useAlt, setUseAlt] = useState(false);
-  const [failed, setFailed] = useState(false);
-  const [tries, setTries] = useState(0);
-  const src = useAlt && e.alt ? e.alt.url : e.url;
-  const inner = Math.min(width, 900) - 32;
-  return (
-    <ScrollView contentContainerStyle={{ padding: 16, gap: 12 }}>
-      <Text testID="link-viewer-embed-note" style={[type.small, { color: t.sub }]}>{LINK_TEXT.embedNote(e.provider)}</Text>
-      {e.alt ? (
-        <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>
-          <Button title={useAlt ? e.alt.label === 'Live now' ? 'Latest videos' : 'Live now' : e.alt.label} tone="ghost" icon="swap-horizontal"
-            onPress={() => { setFailed(false); setUseAlt((v) => !v); }} accessibilityLabel={`Show ${useAlt ? 'the first player' : e.alt.label}`} />
-        </View>
-      ) : null}
-      {failed ? (
-        <View style={{ gap: 8 }} accessibilityLiveRegion="polite">
-          <Text style={[type.body, { color: t.ink }]}>{LINK_TEXT.embedFailed(e.provider)}</Text>
-          <Button title={LINK_TEXT.retry} icon="refresh" tone="ghost" onPress={() => { setFailed(false); setTries((n) => n + 1); }} />
-        </View>
-      ) : (
-        <View testID="link-viewer-embed" style={{ width: '100%', maxWidth: 900, alignSelf: 'center' }}>
-          <OfficialEmbed key={`${src}#${tries}`} url={src} title={title} label={`${e.provider} player: ${title}`} height={embedHeight(e, inner)} onFailed={() => setFailed(true)} />
-        </View>
-      )}
-    </ScrollView>
   );
 }
