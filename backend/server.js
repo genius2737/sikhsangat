@@ -717,10 +717,16 @@ function libraryRoute(req, res, parts, url) {
     const k = index && index.track(parts[3]) && librarySettings().words[parts[3]] !== false ? trackLines(parts[3]) : null;
     return k ? sendCached(req, res, k) : send(res, index && index.track(parts[3]) ? 200 : 404, index && index.track(parts[3]) ? { id: parts[3], none: true } : { error: 'No such track' });
   }
+  const forBani = (id) => (!index ? [] : loadConfig().feat_bani_audio_fix === 'on' ? baniTracksFixed(index, id) : baniTracks(index, id));
   if (parts.length === 5 && parts[2] === 'bani' && parts[4] === 'tracks') {
     if (!/^[1-9]\d{0,3}$/.test(parts[3])) return send(res, 400, { error: 'baniId must be a BaniDB bani number', field: 'baniId' });
-    const fix = loadConfig().feat_bani_audio_fix === 'on';
-    return sendCached(req, res, index ? (fix ? baniTracksFixed(index, Number(parts[3])) : baniTracks(index, Number(parts[3]))) : []);
+    return sendCached(req, res, forBani(Number(parts[3])));
+  }
+  // /api/library/banis: every bani with a recording and the same tracks as above, so Paath audio lists what the reader plays.
+  if (parts.length === 3 && parts[2] === 'banis') {
+    const ids = new Set([...Object.keys(baniaudio.ALIASES).map(Number), ...ownedAudio().map((o) => o.baniId)]);
+    for (const f of wordsFiles()) { const w = trackWords(f); const b = w && baniIdOf(w.bani_or_shabad); if (b) ids.add(b); }
+    return sendCached(req, res, { version, banis: [...ids].sort((a, b) => a - b).map((baniId) => ({ baniId, tracks: forBani(baniId) })).filter((x) => x.tracks.length) });
   }
   if (parts.length > 4 || (parts.length === 4 && parts[2] !== 'track')) return send(res, 404, { error: 'not found' });
   if (parts[2] === 'headings') return sendCached(req, res, { version, headings: index ? index.headings() : [] });

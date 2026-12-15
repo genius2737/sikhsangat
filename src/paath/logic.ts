@@ -55,6 +55,8 @@ export const TEXT = {
   // Needs a native-speaker check (Punjabi and Hindi): shown on a bani page that has no recording yet (feat_bani_audio_fix).
   baniNoAudioYet: { pa: 'ਇਸ ਬਾਣੀ ਦਾ ਆਡੀਓ ਅਜੇ ਸ਼ਾਮਲ ਨਹੀਂ ਕੀਤਾ ਗਿਆ। ਆਟੋ-ਸਕ੍ਰੌਲ ਨਾਲ ਪੜ੍ਹ ਸਕਦੇ ਹੋ।', en: 'Audio for this bani is not added yet. You can still read it with auto-scroll.', hi: 'इस बाणी का ऑडियो अभी जोड़ा नहीं गया है। आप ऑटो-स्क्रॉल के साथ पढ़ सकते हैं।' },
   listen: { pa: 'ਸੁਣੋ', en: 'Listen', hi: 'सुनें' },
+  // The same words the older "no official recording" line used for Library recordings.
+  libraryRecordings: { pa: 'ਲਾਇਬ੍ਰੇਰੀ ਦੀਆਂ ਰਿਕਾਰਡਿੰਗਾਂ', en: 'Library recordings', hi: 'लाइब्रेरी की रिकॉर्डिंग' },
   listenTitle: { pa: 'ਪਾਠ ਸੁਣੋ', en: 'Listen to the paath', hi: 'पाठ सुनें' },
   opensOfficial: { pa: 'ਅਧਿਕਾਰਤ ਪਲੇਅਰ ਵਿੱਚ ਖੁੱਲ੍ਹਦਾ ਹੈ', en: 'Opens in the official player', hi: 'आधिकारिक प्लेयर में खुलता है' },
   // Only the official list is empty here: the reader may still list Library recordings of the same bani (journey
@@ -135,8 +137,9 @@ export const itemsFor = (items: PaathItem[], baniId: number) => items.filter((x)
 export type FolderGroup = { id: FolderId; banis: { baniId: number; items: PaathItem[] }[] };
 // The Paath audio screen: folders in the sources' order, banis in Nitnem order or BaniDB's id order, recordings in the
 // dashboard's own order (it can reorder them).
-export function groupByFolder(items: PaathItem[]): FolderGroup[] {
-  const byBani = new Map<number, PaathItem[]>();
+// `also`: banis that only have Library recordings; they get a place with no official rows.
+export function groupByFolder(items: PaathItem[], also: number[] = []): FolderGroup[] {
+  const byBani = new Map<number, PaathItem[]>(also.map((id) => [id, []]));
   for (const x of items) { if (!byBani.has(x.baniId)) byBani.set(x.baniId, []); byBani.get(x.baniId)!.push(x); }
   const rank = (id: number) => (NITNEM_IDS.includes(id) ? NITNEM_IDS.indexOf(id) - 1000 : id);
   const ids = [...byBani.keys()].sort((a, b) => rank(a) - rank(b));
@@ -156,8 +159,9 @@ export function groupByFolder(items: PaathItem[]): FolderGroup[] {
 export type Reciter = { name: string; versions: PaathItem[] };
 export type BaniFolder = { baniId: number; folder: FolderId; reciters: Reciter[]; count: number };
 const reciterKey = (s: string) => s.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
-export function baniFolders(items: PaathItem[]): BaniFolder[] {
-  const byBani = new Map<number, PaathItem[]>(NITNEM_IDS.map((id) => [id, []]));
+// `library`: how many Library recordings each bani has, counted with the official ones.
+export function baniFolders(items: PaathItem[], library: Record<number, number> = {}): BaniFolder[] {
+  const byBani = new Map<number, PaathItem[]>([...NITNEM_IDS, ...Object.keys(library).map(Number)].map((id) => [id, []]));
   for (const x of items) { if (!byBani.has(x.baniId)) byBani.set(x.baniId, []); byBani.get(x.baniId)!.push(x); }
   const rank = (id: number) => (NITNEM_IDS.includes(id) ? NITNEM_IDS.indexOf(id) - 1000 : id);
   const folderRank = (f: FolderId) => { const i = FIXED_ORDER.indexOf(f); return i < 0 ? FIXED_ORDER.length : i; };
@@ -168,10 +172,10 @@ export function baniFolders(items: PaathItem[]): BaniFolder[] {
       const hit = reciters.find((r) => reciterKey(r.name) === reciterKey(name));
       if (hit) hit.versions.push(x); else reciters.push({ name, versions: [x] });
     }
-    return { baniId, folder: folderOf(baniId), reciters, count: byBani.get(baniId)!.length };
+    return { baniId, folder: folderOf(baniId), reciters, count: byBani.get(baniId)!.length + (library[baniId] ?? 0) };
   }).sort((a, b) => folderRank(a.folder) - folderRank(b.folder) || rank(a.baniId) - rank(b.baniId));
 }
-export const folderFor = (items: PaathItem[], baniId: number): BaniFolder | null => baniFolders(items).find((f) => f.baniId === baniId) ?? null;
+export const folderFor = (items: PaathItem[], baniId: number, library?: Record<number, number>): BaniFolder | null => baniFolders(items, library).find((f) => f.baniId === baniId) ?? null;
 export const versionsText = (n: number, lang: Lang) => (lang === 'pa' ? (n === 1 ? '1 ਰਿਕਾਰਡਿੰਗ' : `${n} ਰਿਕਾਰਡਿੰਗਾਂ`) : lang === 'hi' ? `${n} रिकॉर्डिंग` : `${n} ${n === 1 ? 'recording' : 'recordings'}`);
 
 // ---------- my Nitnem (feat_my_nitnem) ----------

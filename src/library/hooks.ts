@@ -2,7 +2,7 @@
 // albums, then tracks 50 at a time. Answers are kept in memory for this session, so going back costs no data.
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
-  MIN_SEARCH, PAGE_SIZE, appendPage, hasMore, loadingFor, parseAlbums, parseArtists, parseBaniTracks, parseHeadings, parseTracks, tracksQuery,
+  MIN_SEARCH, PAGE_SIZE, appendPage, hasMore, loadingFor, parseAlbums, parseArtists, parseBaniTracks, parseHeadings, parseLibraryBanis, parseTracks, tracksQuery,
   type LibraryAlbum, type LibraryArtist, type LibraryHeading, type LibraryTrack,
 } from './logic';
 import { parseWords, type WordTimings } from './wordsync';
@@ -53,6 +53,8 @@ const NO_ARTISTS: LibraryArtist[] = [];
 const NO_ALBUMS = { artist: '', gurmukhi: '', albums: [] as LibraryAlbum[] };
 
 export const useHeadings = () => useGet('headings', parseHeadings, NO_HEADINGS);
+const NO_BANIS: Record<number, LibraryTrack[]> = {};
+export const useLibraryBanis = (enabled: boolean) => useGet(enabled ? 'banis' : null, parseLibraryBanis, NO_BANIS);
 export const useArtists = (heading: string) => useGet(`artists?heading=${encodeURIComponent(heading)}`, parseArtists, NO_ARTISTS);
 export const useAlbums = (artist: string, heading: string) =>
   useGet(artist ? `albums?artist=${encodeURIComponent(artist)}${heading ? `&heading=${encodeURIComponent(heading)}` : ''}` : null, parseAlbumPage, NO_ALBUMS);

@@ -11,7 +11,9 @@ import { useMyNitnem, usePaathItems, type FollowAlong } from './hooks';
 import { useAppLang } from '@/onboarding/store';
 import { openLink } from '@/links/open';
 import { ScrollRow } from '@/ScrollRow';
-import { useBaniTracks } from '@/library/hooks';
+import { useBaniTracks, useLibraryBanis } from '@/library/hooks';
+import { TrackRow } from '@/library/components';
+import type { LibraryTrack } from '@/library/logic';
 
 const open = (url: string) => { openLink(url); };
 
@@ -66,25 +68,45 @@ export function ListenRow({ item, lang }: { item: PaathItem; lang: Lang }) {
   );
 }
 
-// Above the text of a bani: Listen to each approved recording, labelled in the app language like the rest of the reader.
-// feat_bani_audio_fix: said plainly when the server has no recording at all for this bani (not while loading, not offline).
+// The recordings of one bani from both places: the official links (Paath audio) and the Library tracks the reader's
+// player has. The one source for "is there a recording": `none` is true only once both are known to be empty.
+export function useBaniRecordings(baniId: number) {
+  const { on } = useContent();
+  const { enabled, items } = usePaathItems(baniId);
+  const library = on('library') && baniId > 0;
+  const { data, load } = useBaniTracks(library ? baniId : null);
+  const official = enabled && baniId > 0 ? items : [];
+  return { items: official, none: !official.length && !data.length && (!library || load === 'ready') };
+}
+
+// Every Library recording that belongs to a bani (Paath audio and its folders).
+export function useLibraryRecordings() {
+  const { on } = useContent();
+  return useLibraryBanis(on('paath_audio') && on('library')).data;
+}
+
+export function LibraryRows({ tracks }: { tracks: LibraryTrack[] }) {
+  return <View style={{ marginBottom: 8 }}>{tracks.map((x, i) => <TrackRow key={x.id} track={x} queue={tracks} index={i} first={i === 0} last={i === tracks.length - 1} />)}</View>;
+}
+
+// Said once, above the text of a bani, and only when neither place has a recording of it.
 export function NoBaniAudioNote({ baniId }: { baniId: number }) {
   const t = useTheme();
   const lang = useAppLang();
-  const { data, load } = useBaniTracks(baniId);
-  if (load !== 'ready' || data.length) return null;
+  if (!useBaniRecordings(baniId).none) return null;
   return <Text accessibilityRole="text" style={[typo('small', tr('baniNoAudioYet', lang)), { color: t.sub, paddingVertical: 8 }]}>{tr('baniNoAudioYet', lang)}</Text>;
 }
 
+// Above the text of a bani: Listen to each approved official recording. The Library's own play from the bar below.
 export function ListenPanel({ baniId }: { baniId: number }) {
   const t = useTheme();
-  const { enabled, items } = usePaathItems(baniId);
+  const { items } = useBaniRecordings(baniId);
   const lang = useAppLang();
-  if (!enabled) return null;
+  if (!items.length) return null;
   return (
     <View style={{ gap: 8, marginBottom: 16 }}>
-      {items.length ? items.map((x) => <ListenRow key={x.id} item={x} lang={lang} />) : <Text style={[typo('small', tr('noAudio', lang)), { color: t.sub }]}>{tr('noAudio', lang)}</Text>}
-      {items.length ? <Text style={[typo('small', tr('linksOnly', lang)), { color: t.sub }]}>{tr('linksOnly', lang)}</Text> : null}
+      {items.map((x) => <ListenRow key={x.id} item={x} lang={lang} />)}
+      <Text style={[typo('small', tr('linksOnly', lang)), { color: t.sub }]}>{tr('linksOnly', lang)}</Text>
     </View>
   );
 }

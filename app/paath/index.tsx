@@ -1,17 +1,22 @@
 import React from 'react';
 import { Text, View } from 'react-native';
 import { router, Stack } from 'expo-router';
-import { ArchGrid, ArchTile, column, ListGroup, Pill, Screen, SectionTitle, typo, useTheme } from '@/ui';
+import { ArchGrid, ArchTile, column, ListGroup, ListItem, Pill, Screen, SectionTitle, typo, useTheme } from '@/ui';
 import { StateNote } from '@/page/parts';
 import { EmptySaved } from '@/art';
 import { EmptyListen, OnboardListen } from '@/art/objects';
 import { NITNEM } from '@/data/nitnem';
 import { FOLDER_NAMES, MY_TEXT, baniFolders, baniName, groupByFolder, tr, versionsText, type FolderGroup } from '@/paath/logic';
 import { usePaathItems, usePaathPrefs } from '@/paath/hooks';
-import { LangPicker, ListenRow } from '@/paath/components';
+import { LangPicker, LibraryRows, ListenRow, useLibraryRecordings } from '@/paath/components';
+import { useHeadings } from '@/library/hooks';
+import { plural } from '@/library/logic';
 import { useContent } from '@/content';
 import { OfficialLinks } from '@/officiallinks/OfficialLinks';
 import { TEXT as LINKS } from '@/officiallinks/logic';
+
+// The Library's own name for its folder of paths.
+const LIBRARY_PATHS = 'Nitnem and Paths';
 
 // Paath audio (feat_paath_audio, off by default): every approved recording, in the same folders and order as the banis
 // (Nitnem, Sukhmani Sahib, Dasam Bani, ...). Listen opens the official player; Read opens the bani with Follow along.
@@ -21,14 +26,17 @@ export default function PaathAudio() {
   const { lang, setLang } = usePaathPrefs();
   const { on } = useContent();
   const title = tr('paathAudio', lang);
+  // What the Library has for each bani (what the reader plays), and its whole folder of paths, most not tied to one bani.
+  const library = useLibraryRecordings();
+  const paths = useHeadings().data.find((h) => h.name === LIBRARY_PATHS);
   if (!enabled) return <Screen style={column}><Stack.Screen options={{ title: 'Paath audio' }} /><StateNote art={EmptySaved} body="Paath audio is not switched on." /></Screen>;
   // feat_bani_folders: one folder per bani (Nitnem always, any other bani once it has a recording), each opening to every reciter version.
   const folders = on('bani_folders');
-  const groups: FolderGroup[] = folders ? [] : groupByFolder(items);
-  const perBani = folders ? baniFolders(items) : [];
+  const groups: FolderGroup[] = folders ? [] : groupByFolder(items, Object.keys(library).map(Number));
+  const perBani = folders ? baniFolders(items, Object.fromEntries(Object.entries(library).map(([id, x]) => [id, x.length]))) : [];
   const nameOf = (id: number) => NITNEM.find((x) => x.id === id)?.title ?? baniName(id);
   const read = (id: number) => router.push({ pathname: '/bani/[id]', params: { id: String(id), title: nameOf(id) } });
-  const empty = !groups.length && !perBani.length;
+  const empty = !items.length && !Object.keys(library).length;
   return (
     <Screen style={column}>
       <Stack.Screen options={{ title }} />
@@ -36,7 +44,7 @@ export default function PaathAudio() {
         {empty ? null : <OnboardListen style={{ maxWidth: 220 }} />}
         <LangPicker lang={lang} setLang={setLang} />
         {on('my_nitnem') ? <Pill label={MY_TEXT.title[lang]} icon="list" onPress={() => router.push('/paath/mynitnem')} /> : null}
-        <Text style={[typo('small', tr('linksOnly', lang)), { color: t.sub, textAlign: 'center' }]}>{tr('linksOnly', lang)}</Text>
+        {items.length ? <Text style={[typo('small', tr('linksOnly', lang)), { color: t.sub, textAlign: 'center' }]}>{tr('linksOnly', lang)}</Text> : null}
       </View>
       {empty ? (
         <StateNote art={EmptyListen} body={tr('empty', lang)} />
@@ -66,11 +74,17 @@ export default function PaathAudio() {
                 <Text style={[typo('bodyStrong', nameOf(b.baniId)), { color: t.ink, flex: 1 }]}>{nameOf(b.baniId)}</Text>
                 <Pill label={tr('read', lang)} icon="book-outline" onPress={() => read(b.baniId)} />
               </View>
-              <ListGroup>{b.items.map((x) => <ListenRow key={x.id} item={x} lang={lang} />)}</ListGroup>
+              {b.items.length ? <ListGroup>{b.items.map((x) => <ListenRow key={x.id} item={x} lang={lang} />)}</ListGroup> : null}
+              {library[b.baniId] ? <LibraryRows tracks={library[b.baniId]} /> : null}
             </View>
           ))}
         </View>
       ))}
+      {on('library') && paths ? (
+        <View style={{ marginTop: 16 }}>
+          <ListGroup><ListItem icon="library" label={paths.name} detail={plural(paths.count, 'track')} onPress={() => router.push({ pathname: '/library/artists', params: { heading: paths.name } })} /></ListGroup>
+        </View>
+      ) : null}
       {/* The remaining paath pages from SikhNet Play and SikhLive.com, as official links (feat_sources; src/officiallinks). */}
       {on('sources') ? <OfficialLinks list="paath_links" heading={LINKS.paathHeading} /> : null}
     </Screen>
