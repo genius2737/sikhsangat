@@ -128,7 +128,7 @@ export const artistDetail = (a: LibraryArtist) => `${plural(a.count, 'track')}${
 // ---------- saved for offline ----------
 // file: the audio. words: its word timings (the JSON from /api/library/track/:id/words), '' when the track has none.
 // bani: the BaniDB bani those timings follow, so the reader's audio bar can offer the track without internet.
-export type SavedTrack = LibraryTrack & { file: string; savedAt: number; words: string; bani: number | null };
+export type SavedTrack = LibraryTrack & { file: string; savedAt: number; words: string; bani: number | null; size: number };
 
 const localUri = (v: unknown) => { const s = str(v); return /^file:\/\/\S+$/i.test(s) ? s : ''; };
 const baniNum = (v: unknown) => (typeof v === 'number' && Number.isInteger(v) && v > 0 && v < 10000 ? v : null);
@@ -142,7 +142,7 @@ export function parseSavedTracks(raw: string | null): SavedTrack[] {
         // A saved copy offers Sing karaoke only with its own saved word timings: kirtan lines are not kept on the
         // phone, so offline they could not be shown (review finding 10, 2026-11-29).
         const karaoke: Karaoke = words ? 'words' : '';
-        return t && file ? { ...t, karaoke, file, savedAt: num(s.savedAt), words, bani: words ? baniNum(s.bani) : null } : null;
+        return t && file ? { ...t, karaoke, file, savedAt: num(s.savedAt), words, bani: words ? baniNum(s.bani) : null, size: num(s.size) } : null;
       })
       // A copy saved before the owner removed the recording is dropped too, so it leaves no play button behind.
       .filter((x): x is SavedTrack => !!x && !isRemovedTrack(x.id));
@@ -167,3 +167,16 @@ export function baniTag(raw: unknown): number | null {
 // Saved tracks with timings for one bani: the reader's audio bar uses them when the server can't be reached.
 export const savedBaniTracks = (saved: SavedTrack[], baniId: number): LibraryTrack[] =>
   saved.filter((s) => s.words && s.bani === baniId);
+
+// Download manager (feat_download_manager): sizes, the storage total and the Wi-Fi only rule. Pure, so it is tested
+// without a phone. A size of 0 means "not known" (copies saved before sizes were kept).
+export function formatBytes(n: number): string {
+  if (!isFinite(n) || n <= 0) return '0 KB';
+  if (n < 1024 * 1024) return `${Math.max(1, Math.round(n / 1024))} KB`;
+  const mb = n / (1024 * 1024);
+  return mb < 1024 ? `${mb < 10 ? mb.toFixed(1) : Math.round(mb)} MB` : `${(mb / 1024).toFixed(1)} GB`;
+}
+export const totalBytes = (saved: { size: number }[]) => saved.reduce((sum, s) => sum + num(s.size), 0);
+// Wi-Fi only: a download starts on Wi-Fi or a cable; on mobile data, or when the type is not known, it waits.
+export const canDownload = (wifiOnly: boolean, network: 'wifi' | 'other' | 'unknown') => !wifiOnly || network === 'wifi';
+export const parseWifiOnly = (raw: string | null) => raw === 'true';
