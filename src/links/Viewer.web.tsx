@@ -9,10 +9,16 @@ import { Ionicons } from '@expo/vector-icons';
 import { Button, type, useTheme, radius } from '@/ui';
 import { FRAME_REFERRER, FRAME_SANDBOX } from './embed';
 import { LINK_TEXT } from './logic';
+import { EXTERNAL_TEXT } from './plan';
+import { openWebsite } from './external';
+import { langOf } from '../search/logic';
 
 // fallback: a news headline's own story card (src/news/StoryCard.tsx), shown in place of the general card.
-export default function Viewer({ url, source, fallback, framed }: { url: string; source: string; fallback?: React.ReactNode; framed?: boolean }) {
+// external (feat_inapp_links on): the card has one plainly labelled button, because the site does not allow its pages inside
+// other sites. Nothing is copied or framed. Off: the card has no button, as before.
+export default function Viewer({ url, source, fallback, external, framed }: { url: string; source: string; fallback?: React.ReactNode; external?: boolean; framed?: boolean }) {
   const t = useTheme();
+  const lang = langOf(typeof Intl !== 'undefined' ? Intl.DateTimeFormat().resolvedOptions().locale : 'en');
   if (framed) return <Page url={url} source={source} />;
   if (fallback) return <ScrollView style={{ flex: 1 }} contentContainerStyle={{ padding: 16 }}>{fallback}</ScrollView>;
   // Scrolls, so everything stays reachable on a short screen (a phone on its side) with a long address (tester).
@@ -26,6 +32,13 @@ export default function Viewer({ url, source, fallback, framed }: { url: string;
         <Text style={[type.body, { color: t.ink }]}>{LINK_TEXT.webPages(source)}</Text>
         <Text style={[type.small, { color: t.sub }]}>{LINK_TEXT.phoneHint}</Text>
         <Text selectable style={[type.small, { color: t.sub }]}>{url}</Text>
+        {external ? (
+          <View testID="link-viewer-external" style={{ gap: 6 }}>
+            <Button title={EXTERNAL_TEXT.button[lang]} icon="open-outline" onPress={() => openWebsite(url)}
+              accessibilityLabel={`${EXTERNAL_TEXT.button[lang]}. ${EXTERNAL_TEXT.note[lang]}`} />
+            <Text style={[type.small, { color: t.sub }]}>{EXTERNAL_TEXT.note[lang]}</Text>
+          </View>
+        ) : null}
       </View>
     </ScrollView>
   );
