@@ -101,7 +101,6 @@ const D: Record<string, { pa: string; hi: string }> = {
   'Keys, lessons and tunes': { pa: 'ਕੁੰਜੀਆਂ, ਸਬਕ ਅਤੇ ਧੁਨਾਂ', hi: 'कुंजियाँ, पाठ और धुनें' },
   'Names and meanings': { pa: 'ਨਾਮ ਅਤੇ ਉਨ੍ਹਾਂ ਦੇ ਅਰਥ', hi: 'नाम और उनके अर्थ' },
   'Kept on this phone only': { pa: 'ਸਿਰਫ਼ ਇਸ ਫ਼ੋਨ ਵਿੱਚ ਰੱਖਿਆ ਜਾਂਦਾ ਹੈ', hi: 'केवल इसी फ़ोन में रखा जाता है' },
-  'Subliminal Affirmation': { pa: 'ਸਬਲਿਮਿਨਲ ਐਫ਼ਰਮੇਸ਼ਨ', hi: 'सबलिमिनल अफ़रमेशन' },
   'Short, kind words': { pa: 'ਛੋਟੇ, ਪਿਆਰੇ ਬੋਲ', hi: 'छोटे, स्नेह भरे बोल' },
   'Ask Sangat Saathi': { pa: 'ਸੰਗਤ ਸਾਥੀ ਨੂੰ ਪੁੱਛੋ', hi: 'संगत साथी से पूछें' },
   'Answers from Gurbani, with sources': { pa: 'ਗੁਰਬਾਣੀ ਤੋਂ ਜਵਾਬ, ਹਵਾਲਿਆਂ ਸਮੇਤ', hi: 'गुरबाणी से उत्तर, स्रोतों सहित' },

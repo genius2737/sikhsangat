@@ -14,7 +14,7 @@ import { openLink } from '@/links/open';
 import { searchAny } from '@/keyboard/logic';
 import { useKirtanLang } from '@/kirtanlibrary/hooks';
 import { LANGS } from '@/kirtanlibrary/logic';
-import { LABELS, PAGE, TITLE, filterTracks, groups, trackUrl, type Catalogue, type TrackRow } from '@/sikhnetplay/logic';
+import { LABELS, PAGE, TITLE, filterTracks, groups, readableTitle, trackUrl, type Catalogue, type TrackRow } from '@/sikhnetplay/logic';
 
 const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
 const index = (v: string | undefined, size: number) => (v != null && /^\d+$/.test(v) && Number(v) < size ? Number(v) : undefined);
@@ -61,11 +61,11 @@ export default function SikhnetPlay() {
   const track = (r: TrackRow) => {
     const detail = [data!.artists[r[1]], r[2]].filter(Boolean).join(' · ');
     return (
-      <Pressable key={r[3]} onPress={() => openLink(trackUrl(r), { title: r[0], source: TITLE })} accessibilityRole="button"
-        accessibilityLabel={`${r[0]}. ${detail}. ${L.open}`}
+      <Pressable key={r[3]} onPress={() => openLink(trackUrl(r), { title: readableTitle(r[0]), source: TITLE })} accessibilityRole="button"
+        accessibilityLabel={`${readableTitle(r[0])}. ${detail}. ${L.open}`}
         style={({ pressed }) => ({ minHeight: 64, paddingHorizontal: 6, paddingVertical: 10, flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: pressed ? t.sand : 'transparent' })}>
         <View style={{ flex: 1 }}>
-          <Text style={[typo('bodyStrong', r[0]), { color: t.ink }]}>{r[0]}</Text>
+          <Text style={[typo('bodyStrong', readableTitle(r[0])), { color: t.ink }]}>{readableTitle(r[0])}</Text>
           {detail ? <Text style={[type.small, { color: t.sub }]}>{detail}</Text> : null}
           <Text style={[typo('label', L.open), { color: t.ink, textDecorationLine: 'underline' }]}>{L.open}</Text>
         </View>
