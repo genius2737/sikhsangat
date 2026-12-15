@@ -115,7 +115,7 @@ export const S = {
   // lists
   lists: 'Your lists',
   newList: 'New list',
-  newListName: 'Name of the new list',
+  newListName: 'Name of the new list', needName: 'Type a name first.',
   newListHint: 'For example: Sunday kirtan',
   create: 'Create',
   rename: 'Rename',
