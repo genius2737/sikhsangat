@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import {
   BAR_H, BLACK_RATIO, GUTTER, MAX_KEY_H, MAX_WHITE, MIN_KEY, MIN_KEY_H, MIN_WHITE, STRIP_H, WHITE_KEYS,
-  createOrientationLock, landscapeLayout, needsTurnOverlay,
+  createOrientationLock, landscapeLayout, needsTurnOverlay, uprightKeyH,
 } from './landscape.ts';
 import { BLACK_RATIO as LOGIC_RATIO, KEY_COUNT, isBlack, keyAt, keyboardLayout } from './logic.ts';
 
@@ -158,6 +158,12 @@ test('lock: a failed landscape call falls back to upright; failing or throwing c
   assert.equal(lock2.holders, 0);
   r3();
   assert.equal(lock2.holders, 0, 'a release after reset does not go below zero');
+});
+
+test('upright, the keys keep to a bottom area so the lesson text has room', () => {
+  assert.equal(uprightKeyH(844, 190), 169, 'about a fifth of a phone');
+  assert.equal(uprightKeyH(543, 190), MIN_KEY_H, 'never under the smallest key height');
+  assert.equal(uprightKeyH(1400, 190), 190, 'never over the learner\'s own height');
 });
 
 for (const [name, fn] of tests) { await fn(); n++; console.log('ok  :', name); }

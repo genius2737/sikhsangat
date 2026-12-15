@@ -1,7 +1,11 @@
 // Background affirmations: the person's choices, kept on this phone only (AsyncStorage). Nothing is sent anywhere.
-import { useSyncExternalStore } from 'react';
+import { useMemo, useSyncExternalStore } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { DEFAULT_PREFS, cleanPrefs, type Prefs } from './everywhere';
+import { useContent } from '@/content';
+import { DEFAULT_PREFS, cleanPrefs, cleanRows, cleanUserLines, linesFor, parseChoice, type EverywhereLine, type Prefs } from './everywhere';
+import { linesFor as playerLines } from './logic';
+import { WORDS } from './words';
+import { useAffirmations } from './storage';
 
 const KEY = 'sangat-saathi:affirm-everywhere:v1';
 let state: Prefs = DEFAULT_PREFS;
@@ -25,4 +29,22 @@ export function setEverywhere(change: Partial<Prefs>) {
 export function useEverywhere(): Prefs {
   ensureLoaded();
   return useSyncExternalStore(subscribe, () => state, () => state);
+}
+
+// The background's lines, the same for the faint words, the voice and both settings screens. `listed` is what can be
+// ticked; `pool` is what is shown and read. `own` means the person's own list (feat_affirm_edit) is in use.
+export function useBackgroundLines(p: Prefs) {
+  const { on, content } = useContent();
+  const mine = useAffirmations();
+  const c = parseChoice(p.list);
+  const own = on('affirm_edit') && c.kind !== 'owner';
+  const lines: EverywhereLine[] = useMemo(() => {
+    const choice = parseChoice(p.list);
+    if (!own || choice.kind === 'owner') return cleanRows((content as any).affirm_lines);
+    const source = choice.kind === 'theme' ? { kind: 'theme' as const, theme: choice.theme as any } : { kind: 'list' as const, id: choice.id };
+    return cleanUserLines(playerLines(source, WORDS, mine.lists));
+  }, [content, own, p.list, mine.lists]);
+  const listed = useMemo(() => linesFor(lines, own ? 'all' : p.category), [lines, own, p.category]);
+  const pool = useMemo(() => linesFor(lines, own ? 'all' : p.category, p.unticked), [lines, own, p.category, p.unticked]);
+  return { own, lines, listed, pool, lists: mine.lists };
 }

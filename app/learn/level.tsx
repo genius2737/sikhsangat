@@ -6,7 +6,8 @@ import { LHeading, LearnRow } from '@/learn/components';
 import { LetterGrid } from '@/gurmukhi/LetterGrid';
 import { useExperience, useLearn, useLearnData, useLook, useSpeech } from '@/learn/hooks';
 import { HearIt } from '@/learn/components';
-import { LAST_LEVEL, LEVELS, mastery, MASTERY_WINDOW, UNLOCK_AT } from '@/learn/logic';
+import { LAST_LEVEL, LEVELS, mastery, MASTERY_WINDOW, SOUND_COUNT, UNLOCK_AT } from '@/learn/logic';
+import { useContent } from '@/content';
 import { GamesGate } from '@/learn/screens';
 
 export default function LevelScreen() {
@@ -60,6 +61,7 @@ function LearnPart({ n, speech }: { n: number; speech: { available: boolean; spe
   const look = useLook(x);
   const d = useLearnData();
   const [pick, setPick] = useState<number | null>(null);
+  const tutor = useContent().on('gurmukhi_sound'); // Gurmukhi sound (job 118): the tutor is on Alphabet and sounds
   const [theme, setTheme] = useState<string>('');
   const s = x.textScale;
   const themes = useMemo(() => [...new Set((n === 6 ? d.sentences : d.words).map((w) => w.theme))], [d, n]);
@@ -75,7 +77,8 @@ function LearnPart({ n, speech }: { n: number; speech: { available: boolean; spe
     return (
       <>
         <LHeading x={x}>The 35 letters</LHeading>
-        <P muted style={{ marginBottom: 8, fontSize: 14 * s }}>Tap a letter to see its name and sound.</P>
+        <P muted style={{ marginBottom: 8, fontSize: 14 * s }}>Tap a letter to see its name and sound.{n === 1 ? ` ${SOUND_COUNT}` : ''}</P>
+        {n === 1 && tutor ? <Button title="Pronunciation tutor" icon="volume-high" tone="ghost" onPress={() => router.push('/learn/letters')} style={{ marginBottom: 10 }} /> : null}
         <LetterGrid letters={d.letters} selected={pick} scale={Math.min(s, 1.3)} labelOf={(le) => `${le.name}, says ${d.base[le.glyph]}`} onOpen={(i) => { setPick(i); speech.speak(d.letters[i].glyph); }} />
         {l ? row(l.glyph, l.glyph, [`${l.name} (${l.roman})`, `Sound: ${d.base[l.glyph]}. ${l.sound}`, l.examples.length ? `As in ${l.examples.map((e) => `${e.word} ${e.roman} (${e.meaning})`).join(', ')}` : l.note ?? ''], l.glyph) : null}
       </>

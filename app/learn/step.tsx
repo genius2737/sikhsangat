@@ -1,4 +1,5 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { ScrollTop } from '@/scrollTop';
 import { ScrollView, Text, View } from 'react-native';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { FavButton } from '@/favourites/FavSheet';
@@ -38,6 +39,8 @@ function Step() {
   const [attempt, setAttempt] = useState(0);
   const [scroll, setScroll] = useState(true);
   const onTouching = useCallback((on: boolean) => setScroll(!on), []);
+  const scroller = useRef<ScrollView>(null);
+  const toTop = useCallback(() => scroller.current?.scrollTo({ y: 0, animated: false }), []);
   // Start where the learner left off in this step.
   useEffect(() => { if (ready && page == null) setPage(Math.min(course.page[step.id] ?? 0, pages.length - 1)); }, [ready, page, course.page, step.id, pages.length]);
   // A new check only when one starts; saving answers must not reshuffle the question on screen.
@@ -87,13 +90,15 @@ function Step() {
   };
 
   return (
-    <ScrollView scrollEnabled={scroll} style={{ flex: 1, backgroundColor: t.bg }} contentContainerStyle={{ padding: 20, paddingBottom: 48 + extra }} keyboardShouldPersistTaps="handled">
+    <ScrollView ref={scroller} scrollEnabled={scroll} style={{ flex: 1, backgroundColor: t.bg }} contentContainerStyle={{ padding: 20, paddingBottom: 48 + extra }} keyboardShouldPersistTaps="handled">
       <Stack.Screen options={{ title, headerRight: () => <FavButton item={{ key: `lesson:${index}`, title }} /> }} />
       {!open ? (
         <View style={{ gap: 12 }}><P style={{ fontSize: 16 * s, lineHeight: 24 * s }}>This step opens when you pass the quick check in step {index}.</P><GameButton title="Go to step 1 of the course" onPress={() => router.replace('/learn/course')} x={x} /></View>
       ) : phase === 'check' ? (
+        <ScrollTop.Provider value={toTop}>
         <Round
           key={attempt}
+          name={`Step ${index + 1} quick check`}
           questions={questions}
           x={x}
           speech={speech}
@@ -108,6 +113,7 @@ function Step() {
           screenReader={screenReader}
           onTouching={onTouching}
         />
+        </ScrollTop.Provider>
       ) : phase === 'games' ? (
         <View style={{ gap: 12 }}>
           <Text accessibilityRole="header" style={[type.title, { color: look.ink, fontSize: 22 * s, lineHeight: 30 * s }]}>Play a game</Text>
@@ -148,7 +154,7 @@ function Step() {
           </View>
           <View style={{ marginTop: 10 }}>
             {page < pages.length - 1
-              ? <GameButton title="Next" icon="arrow-forward" tone="primary" onPress={() => go(page + 1)} x={x} />
+              ? <GameButton title="Next" icon="arrow-forward" tone="primary" onPress={() => { go(page + 1); toTop(); }} x={x} />
               : <GameButton title={passed ? 'Take the quick check again' : 'Start the quick check'} icon="checkmark-circle-outline" tone="primary" onPress={() => { setAttempt((a) => a + 1); setPhase('check'); }} x={x} />}
           </View>
           <LText x={x} muted style={{ marginTop: 8, fontSize: 14 * s }}>Repeat goes back to the first page of this step{speech.available ? ' and says it again' : ''}.</LText>

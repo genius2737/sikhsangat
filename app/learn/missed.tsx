@@ -1,4 +1,5 @@
-import React, { useCallback, useMemo, useState } from 'react';
+import React, { useCallback, useMemo, useRef, useState } from 'react';
+import { ScrollTop } from '@/scrollTop';
 import { ScrollView, Text, View } from 'react-native';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { Button, fonts, P } from '@/ui';
@@ -36,6 +37,8 @@ function Missed() {
   const [round, setRound] = useState(0);
   const [scroll, setScroll] = useState(true);
   const onTouching = useCallback((on: boolean) => setScroll(!on), []);
+  const scroller = useRef<ScrollView>(null);
+  const toTop = useCallback(() => scroller.current?.scrollTo({ y: 0, animated: false }), []);
   // A new round only when one starts: getting an answer right changes the list, and must not reshuffle the screen.
   const questions = useMemo(() => (ready ? practiceRound(state, data, x, Math.random, known) : []), [ready, round, data, x, known]);
   const left = ready ? missedUnits(state, known).length : 0;
@@ -55,15 +58,17 @@ function Missed() {
   };
 
   return (
-    <ScrollView scrollEnabled={scroll} style={{ flex: 1, backgroundColor: t.bg }} contentContainerStyle={{ padding: 20, paddingBottom: 48 + extra, gap: 12 }} keyboardShouldPersistTaps="handled">
+    <ScrollView ref={scroller} scrollEnabled={scroll} style={{ flex: 1, backgroundColor: t.bg }} contentContainerStyle={{ padding: 20, paddingBottom: 48 + extra, gap: 12 }} keyboardShouldPersistTaps="handled">
       <Stack.Screen options={{ title: 'Practice what I missed' }} />
       {!ready ? null : (
         <>
           {questions.length ? null : <LearnPhatti style={{ maxWidth: 200, alignSelf: 'center' }} />}
           <P style={{ fontSize: 16 * s, lineHeight: 24 * s, textAlign: questions.length ? 'left' : 'center' }}>{practiceIntro(questions.length)}</P>
           {questions.length ? (
+            <ScrollTop.Provider value={toTop}>
             <Round
               key={round}
+              name="Practice what I missed"
               questions={questions}
               x={x}
               speech={speech}
@@ -76,6 +81,7 @@ function Missed() {
               screenReader={screenReader}
               onTouching={onTouching}
             />
+            </ScrollTop.Provider>
           ) : <Button title="Back" tone="ghost" onPress={() => router.back()} />}
           {Object.keys(state.miss).length ? (
             <View style={{ borderTopWidth: look.border, borderTopColor: look.line, paddingTop: 12, marginTop: 12, gap: 10 }}>

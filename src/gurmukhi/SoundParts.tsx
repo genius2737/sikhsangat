@@ -23,7 +23,7 @@ export const S = {
   speed: 'Speed', normal: 'Normal', slowSpeed: 'Slow',
   barakhadi: 'Barakhadi: a letter with each vowel sign', barakhadiHelp: 'Pick a letter, then tap each box to hear it.', pickLetter: (n: string) => `Letter ${n}`,
   tutor: 'Pronunciation tutor', stepOf: (n: number) => `Step ${n} of 3`,
-  mouth: 'Mouth position', mouthNote: 'A guide in words. It is being checked by a Punjabi speaker.',
+  mouth: 'Mouth position', mouthNote: 'A guide in words.',
   s1: 'Listen', s1Help: 'Hear the sound a few times, slowly first.',
   s2: 'Say it', s2Help: 'Now say it out loud. Take your time.',
   s3: 'Compare', s3Help: 'Hear the sound again and compare it with yours.',

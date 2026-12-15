@@ -16,6 +16,13 @@ export type VowelSign = { sign: string; name: string; roman: string; sound: stri
 
 const ex = (word: string, roman: string, meaning: string): Example => ({ word, roman, meaning });
 
+// The letters a beginner meets first: plain sounds English also has (no puff of air, falling tone or curled tongue).
+export const EASY_LETTERS = ['ਸ', 'ਮ', 'ਕ', 'ਨ', 'ਲ', 'ਰ', 'ਬ', 'ਪ', 'ਗ', 'ਜ', 'ਹ'];
+export const easyFirst = <T extends { glyph: string }>(list: T[]): T[] => {
+  const rank = (l: T) => { const i = EASY_LETTERS.indexOf(l.glyph); return i < 0 ? EASY_LETTERS.length : i; };
+  return [...list].sort((a, b) => rank(a) - rank(b)); // a stable sort: the rest keep the painti order
+};
+
 export const LETTERS: Letter[] = [
   // Row 1: vowel carriers, then s and h
   { glyph: 'ੳ', name: 'oorha', roman: 'ūṛā', sound: 'carries u / oo / o', note: 'Used only with the vowel signs aunkar, dulainkar and hora.',
