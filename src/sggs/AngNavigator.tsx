@@ -52,9 +52,9 @@ export function AngNavigator({ ang, onGo, right }: { ang: number; onGo: (ang: nu
   return (
     <View style={{ paddingHorizontal: 16, paddingVertical: 6, backgroundColor: t.reader, borderBottomWidth: 1, borderBottomColor: t.line }}>
       <View style={{ flexDirection: 'row', gap: 8, alignItems: 'flex-start', ...column }}>
-        <Pill label="" icon="chevron-back" accessibilityLabel={ang > FIRST_ANG ? `Previous Ang, ${ang - 1}` : 'Previous Ang (this is the first)'} onPress={() => ang > FIRST_ANG && onGo(ang - 1)} />
+        <Pill label="" icon="chevron-back" accessibilityLabel={ang > FIRST_ANG ? `Previous Ang, ${ang - 1}` : 'Previous Ang (this is the first)'} onPress={() => onGo(ang - 1)} disabled={ang <= FIRST_ANG} />
         <AngField value={ang} onGo={onGo} compact />
-        <Pill label="" icon="chevron-forward" accessibilityLabel={ang < LAST_ANG ? `Next Ang, ${ang + 1}` : 'Next Ang (this is the last)'} onPress={() => ang < LAST_ANG && onGo(ang + 1)} />
+        <Pill label="" icon="chevron-forward" accessibilityLabel={ang < LAST_ANG ? `Next Ang, ${ang + 1}` : 'Next Ang (this is the last)'} onPress={() => onGo(ang + 1)} disabled={ang >= LAST_ANG} />
         <View style={{ flex: 1 }} />
         {right}
       </View>
