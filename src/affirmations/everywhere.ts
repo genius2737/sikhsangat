@@ -186,6 +186,23 @@ export function mayShowHere(p: Prefs, c: ShowCtx): boolean {
   return true;
 }
 
+// What the layer is doing on the screen at `path`, so a row or a screen can say why nothing shows.
+export type Status = 'off' | 'paused' | 'noLines' | 'hiddenHere' | 'on';
+export function statusOf(p: Prefs, lineCount: number, path: string): Status {
+  if (!p.on || !p.noticeAccepted) return 'off';
+  if (p.paused) return 'paused';
+  if (!lineCount) return 'noLines';
+  return p.excluded.includes(groupOf(path)) ? 'hiddenHere' : 'on';
+}
+// English keys for the screen's translator (src/chrome/strings.ts).
+export const STATUS_TEXT: Record<Status, string> = {
+  off: 'Off. Nothing is shown until you switch it on here.',
+  paused: 'Paused, so nothing is shown.',
+  noLines: 'On, but the list has no lines, so nothing is shown.',
+  hiddenHere: 'On, but switched off for this screen.',
+  on: 'On. Faint words show behind screens, not over Gurbani.',
+};
+
 export function cleanPrefs(raw: unknown): Prefs {
   let v: any = raw;
   if (typeof raw === 'string') { try { v = JSON.parse(raw); } catch { v = null; } }

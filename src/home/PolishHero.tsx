@@ -5,6 +5,7 @@ import React from 'react';
 import { Image, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { router } from 'expo-router';
 import { Khanda } from '@/art/Symbols';
+import { useChrome } from '@/chrome/useChrome';
 import { Icon, type IconName } from '@/art/Icon';
 import { Button, fonts, IconChip, MIN_TOUCH, ProgressBar, radius, raised, type, useTheme } from '@/ui';
 
@@ -16,6 +17,7 @@ export type HeroProps = {
 
 export function PolishHero({ greeting, date, hukamnama, resume }: HeroProps) {
   const t = useTheme();
+  const ct = useChrome();
   const wide = useWindowDimensions().width >= 600;
   return (
     <View style={[raised(t), styles.hero, { backgroundColor: t.navy, borderColor: t.navy, borderBottomColor: t.navy }]}>
@@ -33,7 +35,7 @@ export function PolishHero({ greeting, date, hukamnama, resume }: HeroProps) {
             <Text style={[type.small, { color: t.onNavySub }]}>{date}</Text>
           </View>
         </View>
-        {hukamnama ? <Button title="Today's Hukamnama" tone="accent" icon="arrow-forward" onPress={hukamnama.onPress} /> : null}
+        {hukamnama ? <Button title={ct("Today's Hukamnama")} tone="accent" icon="arrow-forward" onPress={hukamnama.onPress} /> : null}
         {resume ? (
           <Pressable
             onPress={resume.onPress}

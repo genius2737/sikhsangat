@@ -21,7 +21,7 @@ import ContinueListening from '@/listen/ContinueListening';
 import { FeedbackLink } from '@/feedback/FeedbackLink';
 import { SearchButton } from '@/search/SearchButton';
 import { SevaLink } from '@/points/SevaLink';
-import { useChrome } from '@/chrome/useChrome';
+import { dateLocale, useChrome, useChromeLang } from '@/chrome/useChrome';
 import EasyHome from '@/easy/EasyHome';
 import { useDisplay } from '@/display/context';
 import { listedSections, ROW_SECTIONS } from '@/display/home';
@@ -31,7 +31,7 @@ type CT = (en: string, values?: Record<string, string | number>) => string;
 const greeting = (h: number, ct: CT) => ct(h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening');
 
 // "Read 5 min ago", "Read yesterday", "Read 12 Oct"
-function readAgo(at: number, ct: CT) {
+function readAgo(at: number, ct: CT, locale?: string) {
   const min = Math.round((Date.now() - at) / 60000);
   if (min < 1) return ct('Read just now');
   if (min < 60) return ct('Read {n} min ago', { n: min });
@@ -39,7 +39,7 @@ function readAgo(at: number, ct: CT) {
   if (days === 0) return ct('Read {n} h ago', { n: Math.round(min / 60) });
   if (days === 1) return ct('Read yesterday');
   if (days < 7) return ct('Read {n} days ago', { n: days });
-  return ct('Read {date}', { date: new Date(at).toLocaleDateString(undefined, { day: 'numeric', month: 'short' }) });
+  return ct('Read {date}', { date: new Date(at).toLocaleDateString(locale, { day: 'numeric', month: 'short' }) });
 }
 
 // Home is a morning page: the picture and the day, today's Hukamnama, where you left off, then everything else.
@@ -53,6 +53,8 @@ function FullHome() {
   const t = useTheme();
   const polish = usePolish();
   const ct = useChrome();
+  const lang = useChromeLang();
+  const locale = dateLocale(lang);
   const { width } = useWindowDimensions();
   const { content, on } = useContent();
   const { state } = useApp();
@@ -74,6 +76,8 @@ function FullHome() {
   const oldBani = NITNEM.find((b) => 'bani:' + b.id === oldKey);
   const bani = lastBani?.b ?? oldBani ?? NITNEM[0];
   const openBani = () => router.push({ pathname: '/bani/[id]', params: { id: String(bani.id), title: bani.title } });
+  // In Punjabi the bani is named as BaniDB writes it.
+  const baniName = lang === 'pa' && bani.gurmukhi ? bani.gurmukhi : bani.title;
   const openHukamnama = () => router.push(on('daily_hukamnama') && API_URL ? '/daily-hukamnama' : '/hukamnama');
   const showSimran = on('simran');
   const showContinue = on('nitnem') && !!bani;
@@ -87,11 +91,11 @@ function FullHome() {
     <HomeRow
       icon="library"
       onPress={() => router.push({ pathname: '/sggs', params: { ang: String(ss.lastAng) } })}
-      accessibilityLabel={`${ct('Continue from Ang {n}', { n: ss.lastAng ?? 0 })}${ss.lastAt ? ', ' + readAgo(ss.lastAt, ct) : ''}`}
+      accessibilityLabel={`${ct('Continue from Ang {n}', { n: ss.lastAng ?? 0 })}${ss.lastAt ? ', ' + readAgo(ss.lastAt, ct, locale) : ''}`}
     >
       <Text style={[type.small, { color: t.sub }]}>{ct('Guru Granth Sahib')}</Text>
       <Text style={[type.heading, { color: t.ink }]}>{ct('Continue from Ang {n}', { n: ss.lastAng ?? 0 })}</Text>
-      {ss.lastAt ? <Text style={[type.small, { color: t.sub }]}>{readAgo(ss.lastAt, ct)}</Text> : null}
+      {ss.lastAt ? <Text style={[type.small, { color: t.sub }]}>{readAgo(ss.lastAt, ct, locale)}</Text> : null}
     </HomeRow>
   ) : null;
 
@@ -103,9 +107,9 @@ function FullHome() {
       <>
         <PolishHero
           greeting={greeting(today.getHours(), ct)}
-          date={today.toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' }) + (on('calendar') ? '\n' + calendarLine(today) : '')}
+          date={today.toLocaleDateString(locale, { weekday: 'long', day: 'numeric', month: 'long' }) + (on('calendar') ? '\n' + calendarLine(today, ct, lang) : '')}
           hukamnama={on('hukamnama') ? { onPress: openHukamnama } : undefined}
-          resume={showContinue && showReading ? { label: ct(lastBani || oldBani ? 'Continue reading' : 'Start reading'), title: bani.title, onPress: openBani, progress: pct } : undefined}
+          resume={showContinue && showReading ? { label: ct(lastBani || oldBani ? 'Continue reading' : 'Start reading'), title: baniName, onPress: openBani, progress: pct } : undefined}
         />
         <QuickTiles tiles={[
           ...(on('nitnem') ? [{ icon: 'book' as const, label: ct('Nitnem'), href: '/nitnem' }] : []),
@@ -119,9 +123,9 @@ function FullHome() {
         <HomeMorning style={{ marginTop: 16, maxWidth: 440, alignSelf: 'center' }} />
         <Text style={[type.display, styles.centred, { fontFamily: fonts.serifItalic, color: t.ink, marginTop: 8 }]}>{greeting(today.getHours(), ct)}</Text>
         <Text style={[type.body, styles.centred, { color: t.sub }]}>
-          {today.toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' })}
+          {today.toLocaleDateString(locale, { weekday: 'long', day: 'numeric', month: 'long' })}
         </Text>
-        {on('calendar') ? <Text style={[type.small, styles.centred, { color: t.sub }]}>{calendarLine(today)}</Text> : null}
+        {on('calendar') ? <Text style={[type.small, styles.centred, { color: t.sub }]}>{calendarLine(today, ct, lang)}</Text> : null}
       </>
     ),
     hukamnama: (
@@ -136,10 +140,10 @@ function FullHome() {
       <>
         {angFirst ? angRow : null}
         {showContinue && !polish ? (
-          <HomeRow icon="bookmark" onPress={openBani} accessibilityLabel={`${ct(lastBani || oldBani ? 'Continue reading' : 'Start reading')} ${bani.title}${lastBani ? ', ' + readAgo(lastBani.at, ct) : ''}${pct > 0 && pct < 1 ? ', ' + ct('{n}% read', { n: Math.round(pct * 100) }) : ''}`}>
+          <HomeRow icon="bookmark" onPress={openBani} accessibilityLabel={`${ct(lastBani || oldBani ? 'Continue reading' : 'Start reading')} ${baniName}${lastBani ? ', ' + readAgo(lastBani.at, ct, locale) : ''}${pct > 0 && pct < 1 ? ', ' + ct('{n}% read', { n: Math.round(pct * 100) }) : ''}`}>
             <Text style={[type.small, { color: t.sub }]}>{ct(lastBani || oldBani ? 'Continue reading' : 'Start reading')}</Text>
-            <Text style={[type.heading, { color: t.ink }]}>{bani.title}</Text>
-            {lastBani ? <Text style={[type.small, { color: t.sub }]}>{readAgo(lastBani.at, ct)}</Text> : null}
+            <Text style={[type.heading, { color: t.ink }]}>{baniName}</Text>
+            {lastBani ? <Text style={[type.small, { color: t.sub }]}>{readAgo(lastBani.at, ct, locale)}</Text> : null}
             {pct > 0 && pct < 1 ? <View style={{ marginTop: 8 }}><ProgressBar value={pct} /></View> : null}
           </HomeRow>
         ) : null}
@@ -183,7 +187,7 @@ function FullHome() {
           {on('history') ? <ArchTile icon="time-outline" label={ct('Sikh History')} href="/history" /> : null}
           {on('calendar') ? <ArchTile icon="calendar" label={ct('Calendar')} href="/calendar" /> : null}
           {on('gurdwaras') ? <ArchTile icon="location" label={ct('Gurdwaras')} href="/gurdwaras" /> : null}
-          {learnOn(on) ? <ArchTile icon="text" label={LEARN_TITLE} href="/learn" /> : null}
+          {learnOn(on) ? <ArchTile icon="text" label={ct(LEARN_TITLE)} href="/learn" /> : null}
           {on('names') ? <ArchTile icon="happy" label={ct('Baby names')} href="/names" /> : null}
           {on('harmonium') ? <ArchTile icon="vaja" label={ct('Learn Harmonium')} href="/harmonium" /> : null}
           {on('familytree') ? <ArchTile icon="git-network" label={ct('Family tree')} href="/familytree" /> : null}

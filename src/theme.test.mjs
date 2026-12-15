@@ -24,6 +24,12 @@ for (const [mode, p] of [['polish light', polishLight], ['polish dark', polishDa
 assert.equal(polishLight.sub, '#566878'); assert.equal(polishDark.sub, '#A9B8C2'); assert.equal(polishLight.onNavySub, '#A9B8C2');
 console.log('ok  : polish palettes reach 4.5:1');
 
+// Job 217: the light theme is cream and navy; event dots show (3:1) on the page and the card in both modes.
+assert.equal(light.bg, '#F5EFE4'); assert.equal(light.ink, '#12303F');
+const { CATEGORY_COLOR } = await import('./calendar/logic.ts');
+for (const p of [light, dark]) for (const [name, c] of Object.entries(CATEGORY_COLOR)) for (const bg of [p.bg, p.card]) assert.ok(contrast(c, bg) >= 3, `dot ${name} on ${bg} is ${contrast(c, bg).toFixed(2)}`);
+console.log('ok  : cream and navy, event dots 3:1');
+
 // Shape (job 70): the radius scale, the depth edge, and the arch growing with the tile.
 assert.deepEqual(radius, { tile: 40, tileBase: 14, card: 16, control: 14, field: 12, chip: 12, sheet: 24, mark: 8, round: 999 });
 for (const [mode, p] of [['light', light], ['dark', dark]]) {

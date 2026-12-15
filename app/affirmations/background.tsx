@@ -6,7 +6,8 @@ import { Button, Card, Screen, SectionTitle, type, useTheme } from '@/ui';
 import { useContent } from '@/content';
 import { useOnboarding } from '@/onboarding/store';
 import { Choice, Help, Label, Toggle } from '@/affirmations/components';
-import { PLACES, SCREEN_GROUPS, SIZES, SIZE_PX, SPEEDS, STRENGTH, STRENGTHS, categoriesOf, everySeconds, perHour, planFor, type ScreenGroup } from '@/affirmations/everywhere';
+import { PLACES, SCREEN_GROUPS, SIZES, SIZE_PX, SPEEDS, STRENGTH, STRENGTHS, categoriesOf, everySeconds, perHour, planFor, statusOf, STATUS_TEXT, type ScreenGroup } from '@/affirmations/everywhere';
+import { useChrome } from '@/chrome/useChrome';
 import { EDIT } from '@/affirmations/editText';
 import { listChoices } from '@/affirmations/listChoices';
 import { setEverywhere, useBackgroundLines, useEverywhere } from '@/affirmations/everywhereStore';
@@ -14,6 +15,7 @@ import { TEXT, t3 } from '@/affirmations/everywhereText';
 
 export default function BackgroundAffirmations() {
   const t = useTheme();
+  const ct = useChrome();
   const { on, content } = useContent();
   const lang = useOnboarding().saved.lang;
   const p = useEverywhere();
@@ -40,6 +42,7 @@ export default function BackgroundAffirmations() {
           <>
             <Text style={[type.body, { color: t.ink }]}>{L(TEXT.intro)}</Text>
             <Toggle label={L(TEXT.on)} value={p.on} onChange={turnOn} />
+            <Help>{ct(STATUS_TEXT[statusOf(p, pool.length, '/affirmations/background')])}</Help>
             {asking && !p.on ? (
               <Card tone="sand">
                 <Text accessibilityRole="header" style={[type.bodyStrong, { color: t.ink }]}>{L(TEXT.noticeTitle)}</Text>

@@ -229,7 +229,34 @@ const D: Record<string, { pa: string; hi: string }> = {
   'Move {name} up': { pa: '{name} ਉੱਪਰ ਕਰੋ', hi: '{name} ऊपर करें' },
   'Move {name} down': { pa: '{name} ਹੇਠਾਂ ਕਰੋ', hi: '{name} नीचे करें' },
   'Reset to default': { pa: 'ਪਹਿਲਾਂ ਵਰਗਾ ਕਰੋ', hi: 'पहले जैसा करें' },
+  // Job 217: reused word for word from tables already in the app, so no new Punjabi or Hindi is written here.
+  'Start': { pa: 'ਸ਼ੁਰੂ', hi: 'शुरू' }, // src/dailyhukamnama/logic.ts TEXT.start
+  'Today': { pa: 'ਅੱਜ', hi: 'आज' }, // TEXT.today
+  'Tomorrow': { pa: 'ਕੱਲ੍ਹ', hi: 'कल' }, // src/calendar/remindStrings.ts
+  'All': { pa: 'ਸਾਰੀਆਂ', hi: 'सभी' }, // src/affirmations/everywhereText.ts
 };
+
+// Job 217: words shown on Home, Nitnem, Settings and Hukamnama that have no checked Punjabi or Hindi yet. They show in
+// English until a native reader has read the drafts in docs/NATIVE-CHECK-217.csv; then move the line into the table above.
+export const PENDING_NATIVE: readonly string[] = [
+  // Home
+  'Next up, {when}', 'Yesterday', 'in {n} days', '{n} days ago', 'Date to be verified', 'Starter date, not yet verified. Please check it with your Gurdwara.',
+  'Now playing', 'Continue listening', 'From {time}', 'From {time} of {length}', '{n} min read', 'Learn Gurmukhi', 'Learn Punjabi',
+  'Nanakshahi {date} (Bikrami: {bikrami})',
+  // Nitnem
+  'Morning', 'Evening', 'Night', 'Morning Banis', 'Read today: {count} of {total}', 'Continue', 'Read', 'My Nitnem',
+  // Settings
+  'Punjabi translation', 'Hindi translation', 'Remind me at {time}', 'Daily Nitnem reminder', 'Nitnem reminder',
+  'Use the in-app keyboard on every text box',
+  "English, Hindi and Punjabi keys, with Phonetic typing (English letters become Gurmukhi or Devanagari). When this is off your phone's own keyboard is used, and the globe in any text box opens the in-app keyboard.",
+  'Off. Nothing is shown until you switch it on here.', 'Paused, so nothing is shown.', 'On, but the list has no lines, so nothing is shown.',
+  'On, but switched off for this screen.', 'On. Faint words show behind screens, not over Gurbani.',
+  'A calm voice reads your lines quietly. Start, voice, volume and Run all day.',
+  'Custom goal: {n} (change it on the Simran tab)', 'Gurbani text from BaniDB. Gurdwara data © OpenStreetMap contributors.',
+  // Hukamnama and the reader
+  'Today is the Sangrand of {name}', 'Sangrand of {name}', "The month's pauri of Barah Maha Majh. {dates}", 'Nanakshahi: {a}. Bikrami: {b}.',
+  'Loading…', 'Verse copied', 'Gurmukhi', 'English', 'Roman', 'Hindi meaning', 'Devanagari', 'Hindi script', 'Speed: {value}', 'Find',
+];
 
 export const CHROME_KEYS = Object.keys(D);
 export const CHROME_TEXT = D;
