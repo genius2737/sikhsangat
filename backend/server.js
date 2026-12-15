@@ -489,7 +489,8 @@ const CONFIG_FIELDS = [
   { key: 'feat_simran_timer', label: 'Feature: Timed Simran (choose minutes, start and pause, see the time against today\'s goal)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_path_side_pane', label: 'Feature: Sections pane in every bani reader (list of ashtpadis, pauris and shabads from BaniDB, first-letter search, join in the middle, continue from here)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_reader_find', label: 'Feature: Find in this text (search the open bani, Ang or Hukamnama and jump to the line)', type: 'select', options: ['on', 'off'] },
-  { key: 'feat_clean_names', label: 'Feature: Clean ragi names (one name per person with the title kept, bani kept apart from the name, people grouped with a count, Unknown ragi when blank)', type: 'select', options: ['on', 'off'] },
+  { key: 'feat_reader_small_player', label: 'Feature: Small player in the reader (the listener can fold the player under the text to one small bar; the choice is remembered)', type: 'select', options: ['on', 'off'] },
+  { key: 'feat_clean_names',label: 'Feature: Clean ragi names (one name per person with the title kept, bani kept apart from the name, people grouped with a count, Unknown ragi when blank)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_three_scripts', label: 'Feature: Three scripts in the reader and Nitnem (Gurmukhi, Roman, Devanagari, with BaniDB meanings)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_a11y_pass', label: 'Feature: Accessibility pass (screen-reader labels, Punjabi language tag on Gurmukhi text, visible keyboard focus)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_design_polish', label: 'Feature: Design polish (Home hero and quick tiles, skeleton loading, paper reading page, refined tab bar)', type: 'select', options: ['on', 'off'] },
@@ -721,10 +722,16 @@ function libraryRoute(req, res, parts, url) {
     const k = index && index.track(parts[3]) && librarySettings().words[parts[3]] !== false ? trackLines(parts[3]) : null;
     return k ? sendCached(req, res, k) : send(res, index && index.track(parts[3]) ? 200 : 404, index && index.track(parts[3]) ? { id: parts[3], none: true } : { error: 'No such track' });
   }
+  const forBani = (id) => (!index ? [] : loadConfig().feat_bani_audio_fix === 'on' ? baniTracksFixed(index, id) : baniTracks(index, id));
   if (parts.length === 5 && parts[2] === 'bani' && parts[4] === 'tracks') {
     if (!/^[1-9]\d{0,3}$/.test(parts[3])) return send(res, 400, { error: 'baniId must be a BaniDB bani number', field: 'baniId' });
-    const fix = loadConfig().feat_bani_audio_fix === 'on';
-    return sendCached(req, res, index ? (fix ? baniTracksFixed(index, Number(parts[3])) : baniTracks(index, Number(parts[3]))) : []);
+    return sendCached(req, res, forBani(Number(parts[3])));
+  }
+  // /api/library/banis: every bani with a recording and the same tracks as above, so Paath audio lists what the reader plays.
+  if (parts.length === 3 && parts[2] === 'banis') {
+    const ids = new Set([...Object.keys(baniaudio.ALIASES).map(Number), ...ownedAudio().map((o) => o.baniId)]);
+    for (const f of wordsFiles()) { const w = trackWords(f); const b = w && baniIdOf(w.bani_or_shabad); if (b) ids.add(b); }
+    return sendCached(req, res, { version, banis: [...ids].sort((a, b) => a - b).map((baniId) => ({ baniId, tracks: forBani(baniId) })).filter((x) => x.tracks.length) });
   }
   if (parts.length > 4 || (parts.length === 4 && parts[2] !== 'track')) return send(res, 404, { error: 'not found' });
   if (parts[2] === 'headings') return sendCached(req, res, { version, headings: index ? index.headings() : [] });

@@ -6,7 +6,7 @@ import { NITNEM } from '@/data/nitnem';
 import { baniTopic } from '@/vyakhya/logic';
 import { VyakhyaPanel } from '@/vyakhya/Panel';
 import { FeedbackLink } from '@/feedback/FeedbackLink';
-import { ListenPanel, NoBaniAudioNote } from '@/paath/components';
+import { ListenPanel, NoBaniAudioNote, useBaniRecordings } from '@/paath/components';
 import { Fold } from '@/reader/Fold';
 import { useAppLang } from '@/onboarding/store';
 import { tr } from '@/paath/logic';
@@ -20,12 +20,13 @@ export default function BaniScreen() {
   const { on } = useContent();
   const lang = useAppLang();
   const { saved } = useVyakhyaSaved();
-  // Paath audio (feat_paath_audio, off by default): Listen on the official player. Both stay folded, so the bani
-  // starts at the top of the page; someone who reads with vyakhya finds it open.
-  const paath = on('paath_audio') && Number(id) > 0;
+  // Paath audio (feat_paath_audio, off by default): Listen on the official player, when there is one. Both stay folded,
+  // so the bani starts at the top of the page; someone who reads with vyakhya finds it open.
+  const paath = useBaniRecordings(Number(id)).items.length > 0;
   const vyakhya = on('vyakhya') && !!bani;
-  // Bani audio fix (feat_bani_audio_fix, off by default): an honest line when no recording exists for this bani yet.
-  const noAudio = on('bani_audio_fix') && on('library') && Number(id) > 0 ? <NoBaniAudioNote baniId={Number(id)} /> : null;
+  // One honest line, only when neither the official links nor the Library has a recording of this bani (with Paath
+  // audio or feat_bani_audio_fix on).
+  const noAudio = (on('paath_audio') || on('bani_audio_fix')) && Number(id) > 0 ? <NoBaniAudioNote baniId={Number(id)} /> : null;
   const folded = paath || vyakhya ? (
     <Fold label={[paath ? tr('listenTitle', lang) : null, vyakhya ? tr('vyakhya', lang) : null].filter(Boolean).join(' · ')} startOpen={vyakhya && saved.mode === 'vyakhya'}>
       {paath ? <ListenPanel baniId={Number(id)} /> : null}

@@ -3,7 +3,8 @@
 import React, { createContext, useContext } from 'react';
 import { StyleSheet, Text as NativeText, TextInput as NativeTextInput, type TextInputProps, type TextProps } from 'react-native';
 import { useDisplay } from './context';
-import { scaledText } from './logic';
+import { gurmukhiLine, scaledText } from './logic';
+import { GURMUKHI_LINE_RATIO } from '@/theme';
 
 const Nested = createContext(false);
 const Fixed = createContext(false);
@@ -19,12 +20,13 @@ function useScale() {
 export function Text(props: TextProps & { ref?: React.Ref<NativeText> }) {
   const k = useScale();
   const nested = useContext(Nested);
-  if (k === 1 || props.allowFontScaling === false) return <NativeText {...props} />;
-  return (
-    <Nested.Provider value>
-      <NativeText {...props} style={[props.style, scaledText(StyleSheet.flatten(props.style) ?? {}, k, nested)]} />
-    </Nested.Provider>
-  );
+  const flat = StyleSheet.flatten(props.style) ?? {};
+  const scaled = k === 1 || props.allowFontScaling === false ? null : scaledText(flat, k, nested);
+  // Every Gurmukhi line gets room for its vowel signs, whatever label style it was given.
+  const line = gurmukhiLine({ ...flat, ...scaled }, props.children, GURMUKHI_LINE_RATIO);
+  if (!scaled && line === null) return <NativeText {...props} />;
+  const text = <NativeText {...props} style={[props.style, scaled, line === null ? null : { lineHeight: line }]} />;
+  return scaled ? <Nested.Provider value>{text}</Nested.Provider> : text;
 }
 
 function ScaledTextInput(props: TextInputProps & { ref?: React.Ref<NativeTextInput> }) {

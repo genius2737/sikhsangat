@@ -1,0 +1,7 @@
+# Job 213: reader clipping and audio links (started 15 Dec)
+- Step 1: worktree jobs\213-reader-gurbani-clipping-and-audio-links, branch = origin/feature/208-display-settings + 211, 120 merged. Left out (conflicts): #236, #212, #216, #213, #226, #223, #219. node_modules junction (remove with cmd /c rmdir only).
+- Step 2: Paath audio lists Library recordings (new /api/library/banis) and one 'no recording' message (items 2, 3): typecheck + paath tests ok, committed.
+- Step 3: items 4 (clean titles), 5 (feat_reader_small_player, off, Feature check row) and 7 (welcome tour marks respect note seen) done; tc + tests ok (a11y radio.tsx fail is from the base), committed. Next: web run + clipping check (item 1), SGGS arrow look (item 6).
+- Step 4 (item 1): bug reproduced = mini player cut Gurmukhi titles (23px in 21px). Fixed centrally in src/display/Text.tsx (Gurmukhi gets 1.9 line height), mini player grows. Also seen on preview at 390x543: text area ~110px under the player slices a line (eased by the small player). Check script smoke-213\shot.mjs, run.mjs, mini.mjs.
+- Step 5: final screenshots 390/1280 light/dark (smoke-213\shots f-*), last-Ang next disabled, small player folds, typecheck ok. Tests: paath ok; 3 files fail from the base (a11y, keyboard logic, scrollRowLogic); journeys 22 ok / 7 fail (not in 213 areas, as on the base). Not done: real phone, listening.
+- Step 6: notes saved, PR opened into redesign/base (not merged). Next: owner review; native check list in PR body.

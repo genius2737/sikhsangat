@@ -20,6 +20,7 @@ export type Settings = DisplayPrefs & { // DisplayPrefs: Settings > Display (fea
   simranNote: string; // optional line under the Simran circle
   simranBreath: boolean; // slow breathing ring (never shown when the OS asks for reduced motion)
   keepAwake: boolean; // screen stays on while reading (feat_keep_awake)
+  smallPlayer: boolean; // the reader's player is folded to one small bar (feat_reader_small_player)
   keyboard: 'device' | 'app'; // in-app keyboard (feat_keyboard): the phone's own keyboard, or the in-app one on every box
 };
 
@@ -46,6 +47,7 @@ export const DEFAULT_SETTINGS: Settings = {
   simranBreath: false,
   keyboard: 'device',
   keepAwake: true,
+  smallPlayer: false,
   ...DISPLAY_DEFAULTS,
 };
 
@@ -84,6 +86,7 @@ export function cleanSettings(raw: unknown): Settings {
     simranBreath: s.simranBreath === true,
     keyboard: s.keyboard === 'app' ? 'app' : 'device',
     keepAwake: s.keepAwake !== false,
+    smallPlayer: s.smallPlayer === true,
     ...cleanDisplay(s),
   };
 }
