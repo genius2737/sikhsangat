@@ -1,0 +1,522 @@
+[
+ {
+  "ID": 1,
+  "transliteration": "gur ma(n)tr",
+  "gurmukhiUni": "ਗੁਰ ਮੰਤ੍ਰ"
+ },
+ {
+  "ID": 2,
+  "transliteration": "japujee saahib",
+  "gurmukhiUni": "ਜਪੁਜੀ ਸਾਹਿਬ"
+ },
+ {
+  "ID": 3,
+  "transliteration": "shabadh hazaare",
+  "gurmukhiUni": "ਸ਼ਬਦ ਹਜ਼ਾਰੇ"
+ },
+ {
+  "ID": 4,
+  "transliteration": "jaap saahib",
+  "gurmukhiUni": "ਜਾਪੁ ਸਾਹਿਬ"
+ },
+ {
+  "ID": 5,
+  "transliteration": "shabadh hazaare paatishaahee 10",
+  "gurmukhiUni": "ਸ਼ਬਦ ਹਜ਼ਾਰੇ ਪਾਤਿਸ਼ਾਹੀ ੧੦"
+ },
+ {
+  "ID": 6,
+  "transliteration": "tavai prasaadh sava'ye (sraavag su'dh)",
+  "gurmukhiUni": "ਤ੍ਵ ਪ੍ਰਸਾਦਿ ਸਵੱਯੇ (ਸ੍ਰਾਵਗ ਸੁੱਧ)"
+ },
+ {
+  "ID": 7,
+  "transliteration": "tavai prasaadh sava'ye (dheenan kee)",
+  "gurmukhiUni": "ਤ੍ਵ ਪ੍ਰਸਾਦਿ ਸਵੱਯੇ (ਦੀਨਨ ਕੀ)"
+ },
+ {
+  "ID": 8,
+  "transliteration": "akaal usatat chauapiee",
+  "gurmukhiUni": "ਅਕਾਲ ਉਸਤਤ ਚੌਪਈ"
+ },
+ {
+  "ID": 9,
+  "transliteration": "benatee chauapiee saahib",
+  "gurmukhiUni": "ਬੇਨਤੀ ਚੌਪਈ ਸਾਹਿਬ"
+ },
+ {
+  "ID": 10,
+  "transliteration": "ana(n)dh saahib",
+  "gurmukhiUni": "ਅਨੰਦੁ ਸਾਹਿਬ"
+ },
+ {
+  "ID": 11,
+  "transliteration": "laavaa(n)",
+  "gurmukhiUni": "ਲਾਵਾਂ"
+ },
+ {
+  "ID": 12,
+  "transliteration": "ath cha(n)ddeecharitr",
+  "gurmukhiUni": "ਅਥ ਚੰਡੀਚਰਿਤ੍ਰ"
+ },
+ {
+  "ID": 13,
+  "transliteration": "cha(n)ddee dhee vaar",
+  "gurmukhiUni": "ਚੰਡੀ ਦੀ ਵਾਰ"
+ },
+ {
+  "ID": 14,
+  "transliteration": "kuchajee",
+  "gurmukhiUni": "ਕੁਚਜੀ"
+ },
+ {
+  "ID": 15,
+  "transliteration": "suchajee",
+  "gurmukhiUni": "ਸੁਚਜੀ"
+ },
+ {
+  "ID": 16,
+  "transliteration": "gunava(n)tee",
+  "gurmukhiUni": "ਗੁਣਵੰਤੀ"
+ },
+ {
+  "ID": 17,
+  "transliteration": "funahe mahalaa panjavaa",
+  "gurmukhiUni": "ਫੁਨਹੇ ਮਹਲਾ ੫"
+ },
+ {
+  "ID": 18,
+  "transliteration": "chaubole",
+  "gurmukhiUni": "ਚਉਬੋਲੇ"
+ },
+ {
+  "ID": 19,
+  "transliteration": "shasatr naam maalaa",
+  "gurmukhiUni": "ਸ਼ਸਤ੍ਰ ਨਾਮ ਮਾਲਾ"
+ },
+ {
+  "ID": 21,
+  "transliteration": "raharaas saahib",
+  "gurmukhiUni": "ਰਹਰਾਸਿ ਸਾਹਿਬ"
+ },
+ {
+  "ID": 22,
+  "transliteration": "aaratee",
+  "gurmukhiUni": "ਆਰਤੀ"
+ },
+ {
+  "ID": 23,
+  "transliteration": "sohilaa saahib",
+  "gurmukhiUni": "ਸੋਹਿਲਾ ਸਾਹਿਬ"
+ },
+ {
+  "ID": 24,
+  "transliteration": "aradhaas",
+  "gurmukhiUni": "ਅਰਦਾਸ"
+ },
+ {
+  "ID": 25,
+  "transliteration": "sree bhagautee asatotr (pa(n)th prakaash)",
+  "gurmukhiUni": "ਸ੍ਰੀ ਭਗਉਤੀ ਅਸਤੋਤ੍ਰ (ਪੰਥ ਪ੍ਰਕਾਸ਼)"
+ },
+ {
+  "ID": 26,
+  "transliteration": "sree bhagautee asatotr (sree hazoor saahib)",
+  "gurmukhiUni": "ਸ੍ਰੀ ਭਗਉਤੀ ਅਸਤੋਤ੍ਰ (ਸ੍ਰੀ ਹਜ਼ੂਰ ਸਾਹਿਬ)"
+ },
+ {
+  "ID": 27,
+  "transliteration": "baareh maahaa maa(n)jh",
+  "gurmukhiUni": "ਬਾਰਹ ਮਾਹਾ ਮਾਂਝ"
+ },
+ {
+  "ID": 28,
+  "transliteration": "baareh maahaa savaiyaa",
+  "gurmukhiUni": "ਬਾਰਹ ਮਾਹਾ ਸਵੈਯਾ"
+ },
+ {
+  "ID": 29,
+  "transliteration": "akaal usatat",
+  "gurmukhiUni": "ਅਕਾਲ ਉਸਤਤ"
+ },
+ {
+  "ID": 30,
+  "transliteration": "salok mahalaa nauvaa",
+  "gurmukhiUni": "ਸਲੋਕ ਮਹਲਾ ੯"
+ },
+ {
+  "ID": 31,
+  "transliteration": "sukhamanee saahib",
+  "gurmukhiUni": "ਸੁਖਮਨੀ ਸਾਹਿਬ"
+ },
+ {
+  "ID": 32,
+  "transliteration": "sukhamanaa saahib",
+  "gurmukhiUni": "ਸੁਖਮਨਾ ਸਾਹਿਬ"
+ },
+ {
+  "ID": 33,
+  "transliteration": "baavan akharee",
+  "gurmukhiUni": "ਬਾਵਨ ਅਖਰੀ"
+ },
+ {
+  "ID": 34,
+  "transliteration": "sidh gosaT",
+  "gurmukhiUni": "ਸਿਧ ਗੋਸਟਿ"
+ },
+ {
+  "ID": 35,
+  "transliteration": "dhakhanee oa(n)kaaru",
+  "gurmukhiUni": "ਦਖਣੀ ਓਅੰਕਾਰੁ"
+ },
+ {
+  "ID": 36,
+  "transliteration": "dhukh bha(n)janee saahib",
+  "gurmukhiUni": "ਦੁਖ ਭੰਜਨੀ ਸਾਹਿਬ"
+ },
+ {
+  "ID": 38,
+  "transliteration": "raag maalaa",
+  "gurmukhiUni": "ਰਾਗ ਮਾਲਾ"
+ },
+ {
+  "ID": 39,
+  "transliteration": "baavan akharee kabeer jeeau kee",
+  "gurmukhiUni": "ਬਾਵਨ ਅਖਰੀ ਕਬੀਰ ਜੀਉ ਕੀ"
+ },
+ {
+  "ID": 40,
+  "transliteration": "ghoReeaa",
+  "gurmukhiUni": "ਘੋੜੀਆ"
+ },
+ {
+  "ID": 41,
+  "transliteration": "karahale",
+  "gurmukhiUni": "ਕਰਹਲੇ"
+ },
+ {
+  "ID": 42,
+  "transliteration": "birahaRe",
+  "gurmukhiUni": "ਬਿਰਹੜੇ"
+ },
+ {
+  "ID": 43,
+  "transliteration": "paTee likhee",
+  "gurmukhiUni": "ਪਟੀ ਲਿਖੀ"
+ },
+ {
+  "ID": 44,
+  "transliteration": "paTee mahalaa teejaa",
+  "gurmukhiUni": "ਪਟੀ ਮਹਲਾ ੩"
+ },
+ {
+  "ID": 45,
+  "transliteration": "mahalaa panjavaa rutee",
+  "gurmukhiUni": "ਮਹਲਾ ੫ ਰੁਤੀ"
+ },
+ {
+  "ID": 46,
+  "transliteration": "raamakalee sadhu",
+  "gurmukhiUni": "ਰਾਮਕਲੀ ਸਦੁ"
+ },
+ {
+  "ID": 47,
+  "transliteration": "thita(n)ee kabeer jee ka(n)ee",
+  "gurmukhiUni": "ਥਿਤੰੀ ਕਬੀਰ ਜੀ ਕੰੀ"
+ },
+ {
+  "ID": 48,
+  "transliteration": "thitee mahalaa pehilaa",
+  "gurmukhiUni": "ਥਿਤੀ ਮਹਲਾ ੧"
+ },
+ {
+  "ID": 49,
+  "transliteration": "thitee mahalaa panjavaa",
+  "gurmukhiUni": "ਥਿਤੀ ਮਹਲਾ ੫"
+ },
+ {
+  "ID": 50,
+  "transliteration": "gauRee vaar kabeer jeeau ke",
+  "gurmukhiUni": "ਗਉੜੀ ਵਾਰ ਕਬੀਰ ਜੀਉ ਕੇ"
+ },
+ {
+  "ID": 51,
+  "transliteration": "bilaaval mahalaa teejaa vaar sat",
+  "gurmukhiUni": "ਬਿਲਾਵਲੁ ਮਹਲਾ ੩ ਵਾਰ ਸਤ"
+ },
+ {
+  "ID": 52,
+  "transliteration": "vanajaaraa",
+  "gurmukhiUni": "ਵਣਜਾਰਾ"
+ },
+ {
+  "ID": 53,
+  "transliteration": "augradha(n)tee",
+  "gurmukhiUni": "ਉਗ੍ਰਦੰਤੀ"
+ },
+ {
+  "ID": 55,
+  "transliteration": "raag sireeraag (kabeer jeeau kaa)",
+  "gurmukhiUni": "ਰਾਗੁ ਸਿਰੀਰਾਗੁ (ਕਬੀਰ ਜੀਉ ਕਾ)"
+ },
+ {
+  "ID": 56,
+  "transliteration": "raag gauRee",
+  "gurmukhiUni": "ਰਾਗੁ ਗਉੜੀ"
+ },
+ {
+  "ID": 57,
+  "transliteration": "raag aasaa",
+  "gurmukhiUni": "ਰਾਗੁ ਆਸਾ"
+ },
+ {
+  "ID": 58,
+  "transliteration": "raag goojaree",
+  "gurmukhiUni": "ਰਾਗੁ ਗੂਜਰੀ"
+ },
+ {
+  "ID": 59,
+  "transliteration": "raag soraTh",
+  "gurmukhiUni": "ਰਾਗੁ ਸੋਰਠਿ"
+ },
+ {
+  "ID": 60,
+  "transliteration": "raag dhanaasaree",
+  "gurmukhiUni": "ਰਾਗੁ ਧਨਾਸਰੀ"
+ },
+ {
+  "ID": 61,
+  "transliteration": "raag jaitasaree",
+  "gurmukhiUni": "ਰਾਗੁ ਜੈਤਸਰੀ"
+ },
+ {
+  "ID": 62,
+  "transliteration": "raag Toddee (baanee bhagataa(n) kee)",
+  "gurmukhiUni": "ਰਾਗੁ ਟੋਡੀ (ਬਾਣੀ ਭਗਤਾਂ ਕੀ)"
+ },
+ {
+  "ID": 63,
+  "transliteration": "raag tila(n)g (baanee bhagataa kee kabeer jee)",
+  "gurmukhiUni": "ਰਾਗੁ ਤਿਲੰਗ (ਬਾਣੀ ਭਗਤਾ ਕੀ ਕਬੀਰ ਜੀ)"
+ },
+ {
+  "ID": 64,
+  "transliteration": "raag soohee",
+  "gurmukhiUni": "ਰਾਗੁ ਸੂਹੀ"
+ },
+ {
+  "ID": 65,
+  "transliteration": "raag bilaavalu",
+  "gurmukhiUni": "ਰਾਗੁ ਬਿਲਾਵਲੁ"
+ },
+ {
+  "ID": 66,
+  "transliteration": "raag go(n)dd",
+  "gurmukhiUni": "ਰਾਗੁ ਗੋਂਡ"
+ },
+ {
+  "ID": 67,
+  "transliteration": "raag raamakalee (sadhu)",
+  "gurmukhiUni": "ਰਾਗੁ ਰਾਮਕਲੀ (ਸਦੁ)"
+ },
+ {
+  "ID": 68,
+  "transliteration": "raag maalee gauRaa",
+  "gurmukhiUni": "ਰਾਗੁ ਮਾਲੀ ਗਉੜਾ"
+ },
+ {
+  "ID": 69,
+  "transliteration": "raag maaroo",
+  "gurmukhiUni": "ਰਾਗੁ ਮਾਰੂ"
+ },
+ {
+  "ID": 70,
+  "transliteration": "raag kedhaaraa",
+  "gurmukhiUni": "ਰਾਗੁ ਕੇਦਾਰਾ"
+ },
+ {
+  "ID": 71,
+  "transliteration": "raag bhairau",
+  "gurmukhiUni": "ਰਾਗੁ ਭੈਰਉ"
+ },
+ {
+  "ID": 72,
+  "transliteration": "raag basa(n)tu",
+  "gurmukhiUni": "ਰਾਗੁ ਬਸੰਤੁ"
+ },
+ {
+  "ID": 73,
+  "transliteration": "raag saara(n)g",
+  "gurmukhiUni": "ਰਾਗੁ ਸਾਰੰਗ"
+ },
+ {
+  "ID": 74,
+  "transliteration": "raag malaar",
+  "gurmukhiUni": "ਰਾਗੁ ਮਲਾਰ"
+ },
+ {
+  "ID": 75,
+  "transliteration": "raag kaanaRaa",
+  "gurmukhiUni": "ਰਾਗੁ ਕਾਨੜਾ"
+ },
+ {
+  "ID": 76,
+  "transliteration": "raag prabhaatee",
+  "gurmukhiUni": "ਰਾਗੁ ਪ੍ਰਭਾਤੀ"
+ },
+ {
+  "ID": 77,
+  "transliteration": "salok bhagat kabeer jeeau ke",
+  "gurmukhiUni": "ਸਲੋਕ ਭਗਤ ਕਬੀਰ ਜੀਉ ਕੇ"
+ },
+ {
+  "ID": 78,
+  "transliteration": "salok sekh fareedh ke",
+  "gurmukhiUni": "ਸਲੋਕ ਸੇਖ ਫਰੀਦ ਕੇ"
+ },
+ {
+  "ID": 79,
+  "transliteration": "savaye sree mukhabaakaye mahalaa panjavaa - 1",
+  "gurmukhiUni": "ਸਵਯੇ ਸ੍ਰੀ ਮੁਖਬਾਕੵ ਮਹਲਾ ੫ - ੧"
+ },
+ {
+  "ID": 80,
+  "transliteration": "savaye sree mukhabaakaye mahalaa panjavaa - 2",
+  "gurmukhiUni": "ਸਵਯੇ ਸ੍ਰੀ ਮੁਖਬਾਕੵ ਮਹਲਾ ੫ - ੨"
+ },
+ {
+  "ID": 81,
+  "transliteration": "savie'ee mahale pahile ke",
+  "gurmukhiUni": "ਸਵਈਏ ਮਹਲੇ ਪਹਿਲੇ ਕੇ"
+ },
+ {
+  "ID": 82,
+  "transliteration": "savie'ee mahale dhooje ke",
+  "gurmukhiUni": "ਸਵਈਏ ਮਹਲੇ ਦੂਜੇ ਕੇ"
+ },
+ {
+  "ID": 83,
+  "transliteration": "savie'ee mahale teeje ke",
+  "gurmukhiUni": "ਸਵਈਏ ਮਹਲੇ ਤੀਜੇ ਕੇ"
+ },
+ {
+  "ID": 84,
+  "transliteration": "savie'ee mahale chauthe ke",
+  "gurmukhiUni": "ਸਵਈਏ ਮਹਲੇ ਚਉਥੇ ਕੇ"
+ },
+ {
+  "ID": 85,
+  "transliteration": "savie'ee mahale pa(n)jave ke",
+  "gurmukhiUni": "ਸਵਈਏ ਮਹਲੇ ਪੰਜਵੇ ਕੇ"
+ },
+ {
+  "ID": 86,
+  "transliteration": "sireeraag kee vaar mahalaa chauthhaa",
+  "gurmukhiUni": "ਸਿਰੀਰਾਗ ਕੀ ਵਾਰ ਮਹਲਾ ੪"
+ },
+ {
+  "ID": 87,
+  "transliteration": "vaar maajh kee",
+  "gurmukhiUni": "ਵਾਰ ਮਾਝ ਕੀ"
+ },
+ {
+  "ID": 88,
+  "transliteration": "gauRee kee vaar mahalaa chauthhaa",
+  "gurmukhiUni": "ਗਉੜੀ ਕੀ ਵਾਰ ਮਹਲਾ ੪"
+ },
+ {
+  "ID": 89,
+  "transliteration": "gauRee kee vaar mahalaa panjavaa",
+  "gurmukhiUni": "ਗਉੜੀ ਕੀ ਵਾਰ ਮਹਲਾ ੫"
+ },
+ {
+  "ID": 90,
+  "transliteration": "aasaa dhee vaar",
+  "gurmukhiUni": "ਆਸਾ ਦੀ ਵਾਰ"
+ },
+ {
+  "ID": 91,
+  "transliteration": "goojaree kee vaar mahalaa teejaa",
+  "gurmukhiUni": "ਗੂਜਰੀ ਕੀ ਵਾਰ ਮਹਲਾ ੩"
+ },
+ {
+  "ID": 92,
+  "transliteration": "raag goojaree vaar mahalaa panjavaa",
+  "gurmukhiUni": "ਰਾਗੁ ਗੂਜਰੀ ਵਾਰ ਮਹਲਾ ੫"
+ },
+ {
+  "ID": 93,
+  "transliteration": "bihaagaRe kee vaar mahalaa chauthhaa",
+  "gurmukhiUni": "ਬਿਹਾਗੜੇ ਕੀ ਵਾਰ ਮਹਲਾ ੪"
+ },
+ {
+  "ID": 94,
+  "transliteration": "vaddaha(n)s kee vaar mahalaa chauthhaa",
+  "gurmukhiUni": "ਵਡਹੰਸ ਕੀ ਵਾਰ ਮਹਲਾ ੪"
+ },
+ {
+  "ID": 95,
+  "transliteration": "raag soraTh vaar mahale 4 kee",
+  "gurmukhiUni": "ਰਾਗੁ ਸੋਰਠਿ ਵਾਰ ਮਹਲੇ ੪ ਕੀ"
+ },
+ {
+  "ID": 96,
+  "transliteration": "jaitasaree kee vaar",
+  "gurmukhiUni": "ਜੈਤਸਰੀ ਕੀ ਵਾਰ"
+ },
+ {
+  "ID": 97,
+  "transliteration": "vaar soohee kee",
+  "gurmukhiUni": "ਵਾਰ ਸੂਹੀ ਕੀ"
+ },
+ {
+  "ID": 98,
+  "transliteration": "bilaaval kee vaar mahalaa chauthhaa",
+  "gurmukhiUni": "ਬਿਲਾਵਲੁ ਕੀ ਵਾਰ ਮਹਲਾ ੪"
+ },
+ {
+  "ID": 99,
+  "transliteration": "raamakalee kee vaar mahalaa teejaa",
+  "gurmukhiUni": "ਰਾਮਕਲੀ ਕੀ ਵਾਰ ਮਹਲਾ ੩"
+ },
+ {
+  "ID": 100,
+  "transliteration": "raamakalee kee vaar mahalaa panjavaa",
+  "gurmukhiUni": "ਰਾਮਕਲੀ ਕੀ ਵਾਰ ਮਹਲਾ ੫"
+ },
+ {
+  "ID": 101,
+  "transliteration": "raamakalee kee vaar (rai balava(n)dd tathaa satai)",
+  "gurmukhiUni": "ਰਾਮਕਲੀ ਕੀ ਵਾਰ (ਰਾਇ ਬਲਵੰਡਿ ਤਥਾ ਸਤੈ)"
+ },
+ {
+  "ID": 102,
+  "transliteration": "maaroo vaar mahalaa teejaa",
+  "gurmukhiUni": "ਮਾਰੂ ਵਾਰ ਮਹਲਾ ੩"
+ },
+ {
+  "ID": 103,
+  "transliteration": "maaroo vaar mahalaa panjavaa ddakhane",
+  "gurmukhiUni": "ਮਾਰੂ ਵਾਰ ਮਹਲਾ ੫ ਡਖਣੇ"
+ },
+ {
+  "ID": 104,
+  "transliteration": "basa(n)t kee vaar",
+  "gurmukhiUni": "ਬਸੰਤ ਕੀ ਵਾਰ"
+ },
+ {
+  "ID": 105,
+  "transliteration": "saara(n)g kee vaar mahalaa chauthhaa",
+  "gurmukhiUni": "ਸਾਰੰਗ ਕੀ ਵਾਰ ਮਹਲਾ ੪"
+ },
+ {
+  "ID": 106,
+  "transliteration": "vaar malaar kee mahalaa pehilaa",
+  "gurmukhiUni": "ਵਾਰ ਮਲਾਰ ਕੀ ਮਹਲਾ ੧"
+ },
+ {
+  "ID": 107,
+  "transliteration": "kaanaRe kee vaar mahalaa chauthhaa",
+  "gurmukhiUni": "ਕਾਨੜੇ ਕੀ ਵਾਰ ਮਹਲਾ ੪"
+ }
+]

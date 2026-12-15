@@ -129,7 +129,7 @@ test('wiring: switch off by default, Reader and bani screen use it, no audio is 
   assert.match(server, /key: 'feat_paath_audio'/);
   assert.doesNotMatch(server.match(/const MVP_ON = \[[^\]]*\]/)[0], /paath/);
   const reader = read('../Reader.tsx');
-  assert.match(reader, /useFollowAlong\(baniId, lines, audio\.tracks\.length > 0\)/);
+  assert.match(reader, /useFollowAlong\(baniId, lines, audio\.tracks\.some\(\(x\) => x\.timed !== false\)\)/);
   assert.match(reader, /<FollowBar fa=\{fa\} \/>/);
   assert.match(read('../../app/bani/[id].tsx'), /<ListenPanel baniId=\{Number\(id\)\} \/>/);
   assert.match(read('../../app/(tabs)/more.tsx'), /on\('paath_audio'\)/);

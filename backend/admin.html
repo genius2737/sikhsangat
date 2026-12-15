@@ -538,6 +538,7 @@
     <button class="item" id="navReviewQ"><span class="lbl">Review queue</span></button>
     <button class="item" id="navCannotPlay"><span class="lbl">Cannot play inside</span></button>
   <button class="item" id="navTitles"><span class="lbl">Titles in Punjabi and Hindi</span></button>
+    <button class="item" id="navBaniGaps" hidden><span class="lbl">Bani audio gaps</span></button>
     <button class="item" id="navAudioClean" hidden><span class="lbl">Audio clean (A/B)</span></button>
     <div class="navhead">App</div>
     <button class="item" id="navSettings"><span class="lbl">App settings</span></button>
@@ -996,7 +997,7 @@ async function boot() {
 const MENU_GROUPS = [
   ['Stories and reading', ['sakhis', 'historic_gurdwaras', 'personalities', 'sikh_terms', 'about_sikhism', 'gurus', 'names', 'events', 'announcements']],
   ['Learning', ['learn_words', 'learn_sentences', 'learn_passages', 'harmonium_lessons', 'harmonium_exercises', 'harmonium_melodies', 'vyakhya', 'sources', 'navGSound']],
-  ['Listening', ['navKirtanLib', 'navLibrary', 'navPothi', 'navAmritvela', 'navAvLocal', 'radio', 'bani_audio', 'tv_lists', 'navTvCodes']],
+  ['Listening', ['navKirtanLib', 'navLibrary', 'navPothi', 'navAmritvela', 'navAvLocal', 'radio', 'bani_audio', 'navBaniGaps', 'tv_lists', 'navTvCodes']],
   ['Daily and news', ['navHukam', 'navNews']],
   ['People', ['navAccounts', 'navPoints', 'navFeedback', 'navAsk']],
   ['Checks', ['navPreviews', 'navReviewQ', 'navCannotPlay', 'navAudioClean']],
@@ -1048,7 +1049,7 @@ window.addEventListener('online', syncOnline); window.addEventListener('offline'
 function mark(k) {
   pageSeq++;
   $$('nav .item').forEach((a) => {
-    const on = a.dataset.k === k || (k === '_settings' && a.id === 'navSettings') || (k === '_library' && a.id === 'navLibrary') || (k === '_pothi' && a.id === 'navPothi') || ((k === '_kirtanlib' || k === 'kirtan') && a.id === 'navKirtanLib') || (k === '_amritvela' && a.id === 'navAmritvela') || (k === '_avlocal' && a.id === 'navAvLocal') || (k === '_previews' && a.id === 'navPreviews') || (k === '_features' && a.id === 'navFeatures') || (k === '_accounts' && a.id === 'navAccounts') || (k === '_tvcodes' && a.id === 'navTvCodes') || (k === '_feedback' && a.id === 'navFeedback') || (k === '_onboarding' && a.id === 'navOnboarding') || (k === '_ask' && a.id === 'navAsk') || (k === '_news' && a.id === 'navNews') || (k === '_audioclean' && a.id === 'navAudioClean') || (k === '_hukam' && a.id === 'navHukam') || (k === '_reviewq' && a.id === 'navReviewQ') || (k === '_cannotplay' && a.id === 'navCannotPlay') || (k === '_points' && a.id === 'navPoints') || (k === '_gsound' && a.id === 'navGSound');
+    const on = a.dataset.k === k || (k === '_settings' && a.id === 'navSettings') || (k === '_library' && a.id === 'navLibrary') || (k === '_pothi' && a.id === 'navPothi') || ((k === '_kirtanlib' || k === 'kirtan') && a.id === 'navKirtanLib') || (k === '_amritvela' && a.id === 'navAmritvela') || (k === '_avlocal' && a.id === 'navAvLocal') || (k === '_previews' && a.id === 'navPreviews') || (k === '_features' && a.id === 'navFeatures') || (k === '_accounts' && a.id === 'navAccounts') || (k === '_tvcodes' && a.id === 'navTvCodes') || (k === '_feedback' && a.id === 'navFeedback') || (k === '_onboarding' && a.id === 'navOnboarding') || (k === '_ask' && a.id === 'navAsk') || (k === '_news' && a.id === 'navNews') || (k === '_audioclean' && a.id === 'navAudioClean') || (k === '_hukam' && a.id === 'navHukam') || (k === '_reviewq' && a.id === 'navReviewQ') || (k === '_cannotplay' && a.id === 'navCannotPlay') || (k === '_points' && a.id === 'navPoints') || (k === '_gsound' && a.id === 'navGSound') || (k === '_banigaps' && a.id === 'navBaniGaps');
     a.classList.toggle('on', on); if (on) { a.setAttribute('aria-current', 'page'); const g = a.closest('details'); if (g) g.open = true; } else a.removeAttribute('aria-current');
   });
 }
@@ -1098,7 +1099,7 @@ async function refreshStats() {
   $('#accDot').className = 'dot ' + (accOn ? 'live' : 'off');
   $('#accDot').title = `${flagLabel('feat_accounts')} is ${accOn ? 'on' : 'off'} in the app`;
   syncSearchBox();
-  syncAudioCleanNav();
+  syncAudioCleanNav(); syncBaniGapsNav();
   renderStatus();
 }
 function ago(ts) {
@@ -3534,6 +3535,67 @@ async function showCannotPlay() {
   };
   $('#cpList').onchange = draw; if ($('#cpQ')) $('#cpQ').oninput = draw; draw();
 }
+
+// ---------- Bani audio gaps (feat_bani_audio_fix): which banis have audio, and attach a recording the owner holds ----------
+// Links only: the form stores an https address with the licence note and whether the proof is kept. Nothing is fetched or
+// uploaded. A recording is shown in the app only once Approved is ticked, and Approved needs Proof kept (the server checks).
+const bgView = { rows: [], gaps: [], q: '', edit: null };
+const baniGapsOn = () => !!(stats && stats.config && stats.config.feat_bani_audio_fix === 'on');
+function syncBaniGapsNav() { $('#navBaniGaps').hidden = !baniGapsOn(); }
+async function showBaniGaps() {
+  current = '_banigaps'; mark('_banigaps');
+  if (!baniGapsOn()) {
+    $('#main').innerHTML = `<div class="bar"><div><h1>Bani audio gaps</h1></div></div>
+      <div class="notice"><span class="i i-information-circle" aria-hidden="true"></span><div><b>${esc(flagLabel('feat_bani_audio_fix'))}</b> is off. <a id="goSettings" tabindex="0">Open App settings</a></div></div>`;
+    const gs = $('#goSettings'); gs.onclick = () => go(showSettings); gs.onkeydown = (e) => { if (e.key === 'Enter') go(showSettings); };
+    return;
+  }
+  $('#main').innerHTML = '<div class="bar"><div><h1>Bani audio gaps</h1><div class="sub">Loading</div></div></div>';
+  const d = await api('GET', '/admin/bani-audio');
+  bgView.rows = d.rows; bgView.gaps = d.gaps; bgView.edit = null; renderBaniGaps();
+}
+function renderBaniGaps() {
+  const q = bgView.q.trim().toLowerCase();
+  const gaps = bgView.gaps.filter((g) => !q || `${g.baniId} ${g.name} ${g.gurmukhi}`.toLowerCase().includes(q));
+  const e = bgView.edit;
+  const f = (key, label, val, extra = '') => `<div class="field"><label for="bg-${key}">${label}</label><input id="bg-${key}" name="${key}" value="${esc(val ?? '')}" ${extra} aria-describedby="bg-${key}-err"><span class="ferr" id="bg-${key}-err" role="alert"></span></div>`;
+  $('#main').innerHTML = `<div class="bar"><div><h1>Bani audio gaps</h1><div class="sub">${bgView.gaps.filter((g) => g.status === 'none').length} of ${bgView.gaps.length} banis have no audio yet. Only recordings you own or have permission for.</div></div></div>
+    <div class="card section"><h2>Attach a recording</h2>
+      <p class="hint">Paste the https address of a recording you own or have written permission for. It stays hidden in the app until you tick Approved, and Approved needs Proof kept. Nothing is downloaded or stored here, only the link.</p>
+      <form id="bgForm" novalidate>
+        ${f('baniId', 'BaniDB bani number (see the table below)', e ? e.baniId : '', 'inputmode="numeric" required aria-required="true" maxlength="4"')}
+        ${f('title', 'Title', e ? e.title : '', 'required aria-required="true" maxlength="200"')}
+        ${f('artist', 'Reciter', e ? e.artist : '', 'required aria-required="true" maxlength="200"')}
+        ${f('url', 'Audio address (https://)', e ? e.url : '', 'type="url" placeholder="https://" required aria-required="true" maxlength="1000"')}
+        ${f('credit', 'Credit shown in the app', e ? e.credit : '', 'required aria-required="true" maxlength="200"')}
+        ${f('licenceNote', 'Licence note (who gave permission, when)', e ? e.licenceNote : '', 'required aria-required="true" maxlength="300"')}
+        <div class="switch-row"><div><b id="bgProofL">Proof kept</b><span class="hint">The written permission is on file.</span></div><label class="switch" style="margin:0"><input type="checkbox" role="switch" name="proofKept" aria-labelledby="bgProofL" ${e && e.proofKept ? 'checked' : ''}><span></span></label></div>
+        <div class="switch-row"><div><b id="bgOkL">Approved</b><span class="hint">Show it on the bani page.</span></div><label class="switch" style="margin:0"><input type="checkbox" role="switch" name="approved" aria-labelledby="bgOkL" ${e && e.approved ? 'checked' : ''}><span></span></label></div>
+        <div style="margin-top:8px"><button type="submit" class="primary">${e ? 'Save changes' : 'Attach recording'}</button>${e ? ' <button type="button" id="bgCancel">Cancel</button>' : ''}</div>
+      </form></div>
+    <div class="card section"><h2>Attached recordings (${bgView.rows.length})</h2>
+      ${bgView.rows.length ? `<div class="tablewrap"><table><thead><tr><th scope="col">Bani</th><th scope="col">Title</th><th scope="col">Reciter</th><th scope="col">State</th><th scope="col"><span class="sr">Actions</span></th></tr></thead><tbody>${bgView.rows.map((r) => `<tr><td>${esc(r.baniId)}</td><td>${esc(r.title)}<div class="hint">${esc(r.licenceNote)}</div></td><td>${esc(r.artist)}</td><td>${r.approved ? 'Approved, shown' : 'Not approved, hidden'}</td><td><div class="row-acts"><button type="button" class="sm" data-bgedit="${esc(r.id)}" aria-label="Edit ${esc(r.title)}">Edit</button><button type="button" class="sm" data-bgrm="${esc(r.id)}" aria-label="Remove ${esc(r.title)}">Remove</button></div></td></tr>`).join('')}</tbody></table></div>` : '<p class="hint">Nothing attached yet.</p>'}</div>
+    <div class="card section"><h2>Every bani</h2>
+      <div class="field"><label for="bgq">Find a bani</label><input id="bgq" type="search" value="${esc(bgView.q)}" autocomplete="off"></div>
+      ${gaps.length ? `<div class="tablewrap"><table><thead><tr><th scope="col">No.</th><th scope="col">Bani</th><th scope="col">Audio</th><th scope="col">Why</th></tr></thead><tbody>${gaps.map((g) => `<tr><td>${esc(g.baniId)}</td><td>${esc(g.name)}<div class="hint">${esc(g.gurmukhi)}</div></td><td>${esc(g.status)}</td><td>${esc(g.reason)}</td></tr>`).join('')}</tbody></table></div>` : '<p class="hint">No bani has that name.</p>'}</div>`;
+  const form = $('#bgForm');
+  form.onsubmit = async (ev) => {
+    ev.preventDefault();
+    const fd = new FormData(form), row = { id: e ? e.id : undefined, proofKept: form.elements.proofKept.checked, approved: form.elements.approved.checked };
+    for (const k of ['baniId', 'title', 'artist', 'url', 'credit', 'licenceNote']) row[k] = String(fd.get(k) || '').trim();
+    try { const d = await api('PUT', '/admin/bani-audio', { action: 'save', row }); bgView.rows = d.rows; bgView.gaps = d.gaps; bgView.edit = null; renderBaniGaps(); toast('<span class="tick"><span class="i i-checkmark" aria-hidden="true"></span></span>Saved. The app sees it within a minute.'); }
+    catch (er) { if (er.field && form.elements[er.field]) { const el = form.elements[er.field]; el.setAttribute('aria-invalid', 'true'); const m = $('#bg-' + er.field + '-err'); if (m) m.textContent = er.message; el.focus(); } toastErr(er); }
+  };
+  const cancel = $('#bgCancel'); if (cancel) cancel.onclick = () => { bgView.edit = null; renderBaniGaps(); };
+  $$('#main [data-bgedit]').forEach((b) => b.onclick = () => { bgView.edit = bgView.rows.find((r) => r.id === b.dataset.bgedit) || null; renderBaniGaps(); $('#bgForm').scrollIntoView(); });
+  $$('#main [data-bgrm]').forEach((b) => b.onclick = async () => {
+    const r = bgView.rows.find((x) => x.id === b.dataset.bgrm); if (!r) return;
+    if (!(await ask('Remove this recording?', `<p><b>${esc(r.title)}</b> will no longer be linked. The recording itself is not touched.</p>`, 'Remove', true))) return;
+    try { const d = await api('PUT', '/admin/bani-audio', { action: 'remove', id: r.id }); bgView.rows = d.rows; bgView.gaps = d.gaps; renderBaniGaps(); } catch (er) { toastErr(er); }
+  });
+  const bq = $('#bgq'); bq.oninput = (ev) => { bgView.q = ev.target.value; renderBaniGaps(); const x = $('#bgq'); x.focus(); x.setSelectionRange(x.value.length, x.value.length); };
+}
+$('#navBaniGaps').onclick = () => go(showBaniGaps);
 
 // ---------- Audio clean (feat_audio_clean): A and B review of the PC tool's cleaned copies ----------
 // The cleaning is done on the PC by scripts/audio-clean/audio-clean.cjs, never by this server. This page opens the two
