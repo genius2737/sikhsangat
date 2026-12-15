@@ -1,0 +1,77 @@
+// Daily Gurbani quote and wallpaper (feat_daily_quote, off by default): one Pangti of the day, taken from the day's
+// Hukamnama (src/dailyhukamnama). The Gurmukhi is used exactly as BaniDB gives it. The meaning comes from the same
+// data in the chosen language (Punjabi, English or Hindi). Pure functions, no network.
+import { aidsFor, isLang, isHeading, type HukamDay, type HukamLine, type Lang } from '../dailyhukamnama/logic.ts';
+import type { CardVerse } from '../sharecard/logic.ts';
+
+export const REMINDER_ID = 'daily-quote-reminder';
+export const MAX_GURMUKHI = 130; // longer lines do not fit the card, so they are not chosen
+export const DEFAULT_HOUR = 7;
+export const DEFAULT_MINUTE = 0;
+
+export type Reminder = { enabled: boolean; hour: number; minute: number };
+export type Prefs = { lang: Lang; reminder: Reminder };
+export const DEFAULT_PREFS: Prefs = { lang: 'en', reminder: { enabled: false, hour: DEFAULT_HOUR, minute: DEFAULT_MINUTE } };
+
+const clamp = (v: unknown, min: number, max: number, d: number) =>
+  typeof v === 'number' && Number.isFinite(v) ? Math.min(max, Math.max(min, Math.round(v))) : d;
+
+// Saved prefs -> safe prefs. Anything odd falls back to the defaults.
+export function cleanPrefs(raw: unknown): Prefs {
+  let r: any = raw;
+  if (typeof raw === 'string') { try { r = JSON.parse(raw); } catch { r = null; } }
+  return {
+    lang: isLang(r?.lang) ? r.lang : DEFAULT_PREFS.lang,
+    reminder: { enabled: r?.reminder?.enabled === true, hour: clamp(r?.reminder?.hour, 0, 23, DEFAULT_HOUR), minute: clamp(r?.reminder?.minute, 0, 59, DEFAULT_MINUTE) },
+  };
+}
+
+// Small stable number from the date, so everyone sees the same Pangti on the same day.
+const dateSeed = (date: string) => [...date].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) >>> 0, 7);
+
+// The lines that can be the Pangti: not a heading, not empty, short enough for the card.
+export function candidates(day: HukamDay): HukamLine[] {
+  return day.lines.filter((l) => l.gurmukhi.trim() && !l.heading && !isHeading(l.gurmukhi) && l.gurmukhi.length <= MAX_GURMUKHI);
+}
+
+export type Pangti = { gurmukhi: string; meaning: string; meaningLang: Lang; ang: number | null; date: string };
+
+// null when the day has no usable line (the screen then says so).
+export function pickPangti(day: HukamDay | null, lang: Lang): Pangti | null {
+  if (!day) return null;
+  const c = candidates(day);
+  if (!c.length) return null;
+  const l = c[dateSeed(day.date) % c.length];
+  const a = aidsFor(l, lang);
+  return { gurmukhi: l.gurmukhi, meaning: a.meaning, meaningLang: a.meaningLang, ang: l.ang ?? day.ang, date: day.date };
+}
+
+export const toCardVerse = (p: Pangti): CardVerse => ({ gurmukhi: p.gurmukhi, english: p.meaning || undefined, ang: p.ang ?? undefined });
+
+export const TEXT = {
+  title: { pa: 'ਅੱਜ ਦੀ ਪੰਗਤੀ', en: 'Pangti of the day', hi: 'आज की पंगति' },
+  ang: { pa: 'ਅੰਗ', en: 'Ang', hi: 'अंग' },
+  card: { pa: 'ਕਾਰਡ', en: 'Card', hi: 'कार्ड' },
+  wallpaper: { pa: 'ਵਾਲਪੇਪਰ', en: 'Wallpaper', hi: 'वॉलपेपर' },
+  save: { pa: 'ਤਸਵੀਰ ਸੰਭਾਲੋ', en: 'Save image', hi: 'तस्वीर सहेजें' },
+  share: { pa: 'ਸਾਂਝਾ ਕਰੋ', en: 'Share', hi: 'साझा करें' },
+  language: { pa: 'ਅਰਥ ਦੀ ਭਾਸ਼ਾ', en: 'Meaning language', hi: 'अर्थ की भाषा' },
+  loading: { pa: 'ਪੰਗਤੀ ਆ ਰਹੀ ਹੈ…', en: 'Loading today’s Pangti…', hi: 'पंगति आ रही है…' },
+  retry: { pa: 'ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ', en: 'Try again', hi: 'फिर कोशिश करें' },
+  offline: { pa: 'ਇੰਟਰਨੈੱਟ ਨਹੀਂ ਹੈ। ਪਿਛਲੀ ਸੰਭਾਲੀ ਪੰਗਤੀ ਦਿਖਾਈ ਗਈ ਹੈ।', en: 'You are offline. Showing the last saved Pangti.', hi: 'इंटरनेट नहीं है। पिछली सहेजी पंगति दिखाई गई है।' },
+  needsServer: { pa: 'ਅੱਜ ਦੀ ਪੰਗਤੀ ਲਈ ਇੰਟਰਨੈੱਟ ਚਾਹੀਦਾ ਹੈ।', en: 'The Pangti of the day needs an internet connection.', hi: 'आज की पंगति के लिए इंटरनेट चाहिए।' },
+  notYet: { pa: 'ਅੱਜ ਦਾ ਹੁਕਮਨਾਮਾ ਅਜੇ ਨਹੀਂ ਆਇਆ। ਥੋੜ੍ਹੀ ਦੇਰ ਬਾਅਦ ਵੇਖੋ।', en: 'Today’s Hukamnama is not here yet. Please check again later.', hi: 'आज का हुकमनामा अभी नहीं आया। थोड़ी देर बाद देखें।' },
+  failed: { pa: 'ਪੰਗਤੀ ਨਹੀਂ ਆ ਸਕੀ।', en: 'Could not load the Pangti.', hi: 'पंगति नहीं आ सकी।' },
+  empty: { pa: 'ਅੱਜ ਦੇ ਹੁਕਮਨਾਮੇ ਵਿੱਚ ਕੋਈ ਪੰਗਤੀ ਨਹੀਂ ਮਿਲੀ।', en: 'No Pangti could be chosen from today’s Hukamnama.', hi: 'आज के हुकमनामे में कोई पंगति नहीं मिली।' },
+  imageFailed: { pa: 'ਤਸਵੀਰ ਨਹੀਂ ਬਣ ਸਕੀ।', en: 'Could not make the picture.', hi: 'तस्वीर नहीं बन सकी।' },
+  reminder: { pa: 'ਰੋਜ਼ ਯਾਦ ਦਿਵਾਓ', en: 'Daily reminder', hi: 'रोज़ याद दिलाएँ' },
+  earlier: { pa: '15 ਮਿੰਟ ਪਹਿਲਾਂ', en: '15 minutes earlier', hi: '15 मिनट पहले' },
+  later: { pa: '15 ਮਿੰਟ ਬਾਅਦ', en: '15 minutes later', hi: '15 मिनट बाद' },
+  blocked: { pa: 'ਯਾਦ-ਦਿਹਾਨੀ ਲਈ ਇਜਾਜ਼ਤ ਚਾਹੀਦੀ ਹੈ।', en: 'Reminders need notification permission.', hi: 'याद दिलाने के लिए अनुमति चाहिए।' },
+  reminderTitle: { pa: 'ਅੱਜ ਦੀ ਪੰਗਤੀ', en: 'Pangti of the day', hi: 'आज की पंगति' },
+  reminderBody: { pa: 'ਅੱਜ ਦੀ ਪੰਗਤੀ ਤਿਆਰ ਹੈ।', en: 'Today’s Pangti is ready.', hi: 'आज की पंगति तैयार है।' },
+  source: { pa: 'ਗੁਰਬਾਣੀ: BaniDB (api.banidb.com)', en: 'Gurbani: BaniDB (api.banidb.com)', hi: 'गुरबाणी: BaniDB (api.banidb.com)' },
+  off: { pa: 'ਅੱਜ ਦੀ ਪੰਗਤੀ ਹਾਲੇ ਚਾਲੂ ਨਹੀਂ ਹੈ।', en: 'Pangti of the day is not switched on.', hi: 'आज की पंगति अभी चालू नहीं है।' },
+} as const;
+export type TextKey = keyof typeof TEXT;
+export const tr = (k: TextKey, lang: Lang) => TEXT[k][lang];
