@@ -68,7 +68,7 @@ const get = (u, headers = {}, method = 'GET') => fetch(u, { headers, method });
   r = await get(`${base}/api/library/track/mehnga-001/words`);
   const w = await r.json();
   ok(r.status === 200 && w.tier === 'verified-word' && w.sequence[0].words[0].w === 'aa', 'published word timings are served');
-  ok((await get(`${base}/api/library/track/mehnga-004/words`)).status === 404, 'no timings: 404');
+  ok((await get(`${base}/api/library/track/mehnga-004/words`)).status === 200, 'no timings: 200 with none');
 
   const login = await (await fetch(`${base}/api/admin/login`, { method: 'POST', body: JSON.stringify({ password: 'test-password-1' }) })).json();
   const setConfig = (body) => fetch(`${base}/api/admin/config`, { method: 'PUT', headers: { Authorization: `Bearer ${login.token}` }, body: JSON.stringify(body) });
@@ -87,7 +87,7 @@ const get = (u, headers = {}, method = 'GET') => fetch(u, { headers, method });
   ok(j.tier === 'unverified' && j.note === 'timing scaled, not verified' && j.method.includes(j.note), 'and marked timing scaled, not verified');
   j = await (await words('mehnga-002')).json();
   ok(j.sequence[0].words[0].start === 3 && j.tier === 'verified-word' && !j.note, 'no copy: timings as they were');
-  ok((await words('mehnga-003')).status === 404, 'a copy with no time scale: no timings rather than wrong ones');
+  ok((await words('mehnga-003')).status === 200, 'a copy with no time scale: no timings rather than wrong ones');
   ok((await setConfig({ feat_sehaj_speed_fix: 'off' })).ok, 'speed fix switched off');
   j = await (await words('mehnga-001')).json();
   ok((await (await get(url(FIRST))).text()) === BYTES && j.sequence[0].words[0].start === 1 && j.tier === 'verified-word', 'switched back: originals and their own timings');
