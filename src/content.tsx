@@ -54,6 +54,7 @@ const DEFAULT_CONFIG: Config = {
   feat_repeat_all: 'off',
   feat_kirtan_alarm: 'off', // Gurbani alarm: a weekly wake-up notification that opens the player and starts a chosen kirtan
   feat_practice_score: 'off',
+  feat_resume_listening: 'off', // Continue card on Home and Listen resumes the last track at its saved position (kept on this phone only)
   feat_harmonium_tutor_landscape: 'off',
   feat_share_card: 'off',
   feat_inapp_links: 'off', // links open inside the app: media plays in our player, pages in the viewer, one labelled website button where a site refuses (src/links/plan.ts)
