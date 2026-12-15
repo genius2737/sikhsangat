@@ -4,8 +4,8 @@ import { router, Stack } from 'expo-router';
 import { Button, fonts, GText, GURMUKHI_LINE, P, ProgressBar, radius, Screen, type, useTheme } from '@/ui';
 import { Icon } from '@/art/Icon';
 import { LHeading } from '@/learn/components';
-import { useExperience, useLearn, useLearnData, useLook } from '@/learn/hooks';
-import { gamePool, GAMES, itemLabel, trackLabel } from '@/learn/logic';
+import { clearRounds, useExperience, useLearn, useLearnData, useLook, useRounds, useToday } from '@/learn/hooks';
+import { gamePool, GAMES, itemLabel, SOUND_COUNT, trackLabel } from '@/learn/logic';
 import { itemScore, masteredIn, START_OPEN, TIERS, TOP, trackScore } from '@/learn/adapt';
 import { useAdapt } from '@/learn/adaptStore';
 import { GamesGate } from '@/learn/screens';
@@ -23,6 +23,9 @@ function Progress() {
   const { state: learn, ready: learnReady } = useLearn();
   const { state, ready, clear } = useAdapt();
   const [confirm, setConfirm] = useState(false);
+  const rounds = useRounds();
+  const today = useToday();
+  const when = (day: string) => (day === today ? 'today' : day);
   const s = x.textScale;
   const games = useMemo(() => GAMES.map((g) => {
     const pool = gamePool(g.id, learn.reached, d, x);
@@ -47,6 +50,17 @@ function Progress() {
         Find it hard and it gets easier again. New letters and words only come in when you say Yes.
       </Text>
 
+      <LHeading x={x}>Finished rounds</LHeading>
+      {rounds?.length === 0 ? <P muted style={{ fontSize: 14 * s, lineHeight: 20 * s, marginBottom: 12 }}>No finished rounds yet. Finish any round and it is listed here.</P> : null}
+      {rounds?.slice(0, 8).map((r, k) => (
+        <View key={k} accessible accessibilityLabel={`${r.name}, ${r.total ? `${r.right} of ${r.total}` : 'finished'}, ${when(r.day)}`} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 44, paddingVertical: 4 }}>
+          <Text style={[type.bodyStrong, { color: t.ink, flex: 1, fontSize: 15 * s }]}>{r.name}</Text>
+          <Text style={[type.small, { color: look.sub, fontSize: 14 * s }]}>{r.total ? `${r.right} of ${r.total} · ` : ''}{when(r.day)}</Text>
+        </View>
+      ))}
+
+      <LHeading x={x}>Games</LHeading>
+      {games.some(({ pool }) => pool.name === 'sounds') ? <P muted style={{ fontSize: 14 * s, lineHeight: 20 * s, marginBottom: 8 }}>{SOUND_COUNT}</P> : null}
       {games.map(({ g, pool, id }) => {
         const tr = state.tracks[id];
         const tier = tr?.tier ?? 1;
@@ -106,8 +120,8 @@ function Progress() {
         <P muted style={{ fontSize: 14 * s, lineHeight: 20 * s }}>These scores are kept on this phone only. Nothing is sent anywhere.</P>
         {confirm ? (
           <View style={{ gap: 8, marginTop: 8 }}>
-            <P style={{ fontSize: 15 * s }}>Start the games' scores again from the beginning? Your levels and the course are not changed.</P>
-            <Button title="Yes, start again" onPress={() => { clear(); setConfirm(false); }} />
+            <P style={{ fontSize: 15 * s }}>Start the games' scores again from the beginning and clear the finished rounds? Your levels and the course are not changed.</P>
+            <Button title="Yes, start again" onPress={() => { clear(); clearRounds(); setConfirm(false); }} />
             <Button title="Keep my scores" tone="ghost" onPress={() => setConfirm(false)} />
           </View>
         ) : <Button title="Start the scores again" tone="ghost" onPress={() => setConfirm(true)} />}

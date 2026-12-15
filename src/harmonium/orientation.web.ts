@@ -20,18 +20,20 @@ const tryLock = () => { try { return Promise.resolve(orientation()?.lock?.('land
 const unlock = () => { try { orientation()?.unlock?.(); } catch { /* not supported */ } };
 const canTurn = () => !!(g.document?.fullscreenEnabled && g.document.documentElement?.requestFullscreen && orientation()?.lock);
 
-export function useSideways(): SidewaysState {
+// active false: a reading step, so no lock and no "turn your phone" until the person starts playing.
+export function useSideways(active = true): SidewaysState {
   const { width, height } = useWindowDimensions();
   const [dismissed, setDismissed] = useState(false);
   const entered = useRef(false);
   useFocusEffect(useCallback(() => {
+    if (!active) return;
     tryLock();
     return () => {
       unlock();
       if (entered.current && g.document?.fullscreenElement) g.document.exitFullscreen?.().catch(() => {});
       entered.current = false;
     };
-  }, []));
+  }, [active]));
   // Needs the tap itself (a user gesture), so it runs from the overlay's button.
   const turn = useCallback(() => {
     const d = g.document;
@@ -41,7 +43,7 @@ export function useSideways(): SidewaysState {
     full.then(tryLock, () => {}).catch(() => {});
   }, []);
   return {
-    overlay: needsTurnOverlay({ web: true, width, height, dismissed }),
+    overlay: active && needsTurnOverlay({ web: true, width, height, dismissed }),
     dismiss: () => setDismissed(true),
     turn: canTurn() ? turn : undefined,
   };

@@ -76,11 +76,15 @@ export function KeyDrawing({ keys, now, x }: { keys: number[]; now: number[] | n
   const label = (k: number, black: boolean) => {
     const l = keyLabel(k, 'sargam', 0);
     const ink = on(k) ? KEY_COLORS.inkOnBlack : KEY_COLORS.litInk;
+    const word = black && whiteW * 0.6 >= 40 ? (l.komal ? 'komal' : l.tivra ? 'tivra' : '') : ''; // only where it fits
     return (
+      <>
+      {word ? <Text allowFontScaling={false} numberOfLines={1} style={{ fontFamily: fonts.bold, color: ink, fontSize: 12 }}>{word}</Text> : null}
       <Text allowFontScaling={false} numberOfLines={1}
         style={{ fontFamily: fonts.bold, color: ink, fontSize: Math.max(10, Math.min(black ? 13 : 17, whiteW * (black ? 0.32 : 0.42))), textDecorationLine: l.komal ? 'underline' : 'none' }}>
         {l.text}{l.tivra ? '˙' : ''}
       </Text>
+      </>
     );
   };
   return (

@@ -11,6 +11,7 @@ import { useTheme } from '@/ui';
 import {
   Answer, applyPlacement, CourseData, CourseState, dayKey, EMPTY_COURSE, EMPTY_STATE, experience, Experience, finishCheck, LearnData, LearnState,
   parseCourse, parseState, record, recordCourse, setPage, toPassages, toSentences, toWords,
+  addRound, FinishedRound, parseRounds,
 } from './logic';
 
 // ---------- saved progress: on this device (copied online only when signed in to Save my progress online) ----------
@@ -74,6 +75,27 @@ export function useCourseData(): CourseData {
   const d = useLearnData();
   return useMemo(() => ({ ...d, steps: COURSE, gurbani: GURBANI_WORDS, mool: MOOL_MANTAR, introCheck: INTRO_CHECK, writingTip: WRITING_TIP }), [d]);
 }
+
+// ---------- finished rounds, for My progress: on this device only ----------
+export const ROUNDS_KEY = 'sangat-saathi:learn:rounds:v1';
+let rounds: FinishedRound[] | null = null;
+const roundListeners = new Set<() => void>();
+let roundsLoading: Promise<void> | null = null;
+function loadRounds() {
+  roundsLoading ??= AsyncStorage.getItem(ROUNDS_KEY).catch(() => null).then((raw) => { rounds = parseRounds(raw); roundListeners.forEach((l) => l()); });
+  return roundsLoading;
+}
+function setRounds(next: FinishedRound[]) {
+  rounds = next; roundListeners.forEach((l) => l());
+  AsyncStorage.setItem(ROUNDS_KEY, JSON.stringify(next)).catch(() => {});
+}
+// Waits for the saved list first, so a round that ends early never overwrites it.
+export function saveRound(name: string, right: number, total: number) {
+  loadRounds().then(() => setRounds(addRound(rounds ?? [], { name, right, total, day: dayKey() })));
+}
+export const clearRounds = () => { loadRounds().then(() => setRounds([])); };
+const subscribeRounds = (l: () => void) => { roundListeners.add(l); loadRounds(); return () => { roundListeners.delete(l); }; };
+export const useRounds = () => useSyncExternalStore(subscribeRounds, () => rounds); // null until read
 
 // Today's day key, refreshed when the app comes back to the foreground.
 export function useToday() {

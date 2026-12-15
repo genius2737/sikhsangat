@@ -103,7 +103,6 @@ function Course() {
           </Pressable>
         )}
       </View>
-      <P muted style={{ fontSize: 14 * s, lineHeight: 20 * s }}>The Punjabi words, sounds and meanings in this course are still waiting to be checked by a Punjabi speaker.</P>
     </Screen>
   );
 }

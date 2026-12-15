@@ -173,6 +173,7 @@ const Key = memo(function Key({ r, labels, shift, down, lit, highContrast, textS
         <View style={{ alignItems: 'center', gap: 2 }}>
           {l.octave === 'taar' || l.octave === 'ati-taar' ? <View style={{ flexDirection: 'row', gap: 2 }}>{dot}{l.octave === 'ati-taar' ? dot : null}</View> : null}
           {l.tivra ? <View style={{ width: 2, height: 7, backgroundColor: ink }} /> : null}
+          {r.black && (l.komal || l.tivra) ? <Text allowFontScaling={false} numberOfLines={1} style={{ fontFamily: fonts.bold, fontSize: 12, color: ink }}>{l.komal ? 'komal' : 'tivra'}</Text> : null}
           <Text
             allowFontScaling={false}
             style={{ fontFamily: fonts.bold, fontSize: size, color: ink, textDecorationLine: l.komal ? 'underline' : 'none' }}

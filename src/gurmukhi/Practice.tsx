@@ -5,19 +5,21 @@ import { Icon } from '@/art/Icon';
 import { Letter, LETTERS } from '@/data/gurmukhi';
 import { isCorrect, makeRound, Question, ROUND_LENGTH } from './quiz';
 import { SpeakRow, S } from './SoundParts';
+import { useScrollTop } from '@/scrollTop';
 import type { Sound } from './useSound';
 
 // sound: with it, every question is played aloud and the answer is picked from the letters (the sound quiz, feat_gurmukhi_sound).
 // The letters that can be played, so a sound question never has nothing to hear. Under four, the quiz is not offered.
 export const soundPool = (sound: Sound): Letter[] => LETTERS.filter((l) => sound.source(l.glyph).kind !== 'none');
 
-type Props = { best: number; onFinish: (score: number) => void; onExit: () => void; sound?: Sound };
+type Props = { best: number; onFinish: (score: number) => void; onExit: () => void; sound?: Sound; beginner?: boolean };
 
-export function Practice({ best, onFinish, onExit, sound }: Props) {
+export function Practice({ best, onFinish, onExit, sound, beginner }: Props) {
+  const toTop = useScrollTop();
   const bySound = !!sound;
   const pool = sound ? soundPool(sound) : undefined;
   const t = useTheme();
-  const [round, setRound] = useState<Question[]>(() => makeRound(Math.random, pool, bySound));
+  const [round, setRound] = useState<Question[]>(() => makeRound(Math.random, pool, bySound, beginner));
   const [pos, setPos] = useState(0);
   const [score, setScore] = useState(0);
   const [choice, setChoice] = useState<Letter | null>(null);
@@ -60,6 +62,7 @@ export function Practice({ best, onFinish, onExit, sound }: Props) {
   };
 
   const next = () => {
+    toTop();
     if (pos + 1 < round.length) {
       setPos(pos + 1);
       setChoice(null);
