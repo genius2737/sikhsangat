@@ -403,7 +403,7 @@ export function Reader({ id, saveKey, load, header, footer, panel, baniId, aids,
 
   return (
     <View style={{ flex: 1, flexDirection: sideColumn ? 'row' : 'column', backgroundColor: t.reader }}>
-      {sideColumn ? <View style={{ width: 380 }}>{sectionsPane}</View> : null}
+      {sideColumn ? <View style={{ width: 300 }}>{sectionsPane}</View> : null}
       <View style={{ flex: 1, minWidth: 0 }}>
       {err ? (
         <StateNote kind="error" art={EmptyOffline} body={err} action={L.retry} onAction={() => setAttempt((n) => n + 1)} style={COLUMN} />
