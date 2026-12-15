@@ -523,6 +523,7 @@
     <button class="item" id="navLibrary"><span class="dot none" id="libDot"></span><span class="lbl">Library (SikhLive)</span><span class="count" id="libCount">·</span></button>
     <button class="item" id="navPothi"><span class="dot none" id="pothiDot"></span><span class="lbl">Kirtan Pothi tracks</span></button>
     <button class="item" id="navKirtanLib"><span class="dot none" id="klDot"></span><span class="lbl">Kirtan library</span><span class="count" id="klNavCount">·</span></button>
+    <button class="item" id="navAvLocal"><span class="lbl">Amritvela (local files)</span></button>
     <button class="item" id="navAmritvela"><span class="dot none" id="avDot"></span><span class="lbl">Amritvela (YouTube)</span></button>
     <button class="item" id="navPreviews"><span class="lbl">App screens (Preview)</span></button>
     <button class="item" id="navAccounts"><span class="dot none" id="accDot"></span><span class="lbl">Accounts</span><span class="count" id="accCount">·</span></button>
@@ -988,7 +989,7 @@ async function boot() {
 const MENU_GROUPS = [
   ['Stories and reading', ['sakhis', 'historic_gurdwaras', 'personalities', 'sikh_terms', 'about_sikhism', 'gurus', 'names', 'events', 'announcements']],
   ['Learning', ['learn_words', 'learn_sentences', 'learn_passages', 'harmonium_lessons', 'harmonium_exercises', 'harmonium_melodies', 'vyakhya', 'sources']],
-  ['Listening', ['navKirtanLib', 'navLibrary', 'navPothi', 'navAmritvela', 'radio', 'bani_audio', 'tv_lists', 'navTvCodes']],
+  ['Listening', ['navKirtanLib', 'navLibrary', 'navPothi', 'navAmritvela', 'navAvLocal', 'radio', 'bani_audio', 'tv_lists', 'navTvCodes']],
   ['Daily and news', ['navHukam', 'navNews']],
   ['People', ['navAccounts', 'navPoints', 'navFeedback', 'navAsk']],
   ['Checks', ['navPreviews', 'navReviewQ', 'navCannotPlay', 'navAudioClean']],
@@ -1039,7 +1040,7 @@ window.addEventListener('online', syncOnline); window.addEventListener('offline'
 function mark(k) {
   pageSeq++;
   $$('nav .item').forEach((a) => {
-    const on = a.dataset.k === k || (k === '_settings' && a.id === 'navSettings') || (k === '_library' && a.id === 'navLibrary') || (k === '_pothi' && a.id === 'navPothi') || ((k === '_kirtanlib' || k === 'kirtan') && a.id === 'navKirtanLib') || (k === '_amritvela' && a.id === 'navAmritvela') || (k === '_previews' && a.id === 'navPreviews') || (k === '_features' && a.id === 'navFeatures') || (k === '_accounts' && a.id === 'navAccounts') || (k === '_tvcodes' && a.id === 'navTvCodes') || (k === '_feedback' && a.id === 'navFeedback') || (k === '_onboarding' && a.id === 'navOnboarding') || (k === '_ask' && a.id === 'navAsk') || (k === '_news' && a.id === 'navNews') || (k === '_audioclean' && a.id === 'navAudioClean') || (k === '_hukam' && a.id === 'navHukam') || (k === '_reviewq' && a.id === 'navReviewQ') || (k === '_cannotplay' && a.id === 'navCannotPlay') || (k === '_points' && a.id === 'navPoints');
+    const on = a.dataset.k === k || (k === '_settings' && a.id === 'navSettings') || (k === '_library' && a.id === 'navLibrary') || (k === '_pothi' && a.id === 'navPothi') || ((k === '_kirtanlib' || k === 'kirtan') && a.id === 'navKirtanLib') || (k === '_amritvela' && a.id === 'navAmritvela') || (k === '_avlocal' && a.id === 'navAvLocal') || (k === '_previews' && a.id === 'navPreviews') || (k === '_features' && a.id === 'navFeatures') || (k === '_accounts' && a.id === 'navAccounts') || (k === '_tvcodes' && a.id === 'navTvCodes') || (k === '_feedback' && a.id === 'navFeedback') || (k === '_onboarding' && a.id === 'navOnboarding') || (k === '_ask' && a.id === 'navAsk') || (k === '_news' && a.id === 'navNews') || (k === '_audioclean' && a.id === 'navAudioClean') || (k === '_hukam' && a.id === 'navHukam') || (k === '_reviewq' && a.id === 'navReviewQ') || (k === '_cannotplay' && a.id === 'navCannotPlay') || (k === '_points' && a.id === 'navPoints');
     a.classList.toggle('on', on); if (on) { a.setAttribute('aria-current', 'page'); const g = a.closest('details'); if (g) g.open = true; } else a.removeAttribute('aria-current');
   });
 }
@@ -1401,6 +1402,32 @@ function wireChecks(scope, kind, findRow, allRows) {
 }
 
 // ---------- Amritvela (YouTube): the two official embeds the app uses ----------
+// Amritvela local files (feat_amritvela_local): the owner approves ONE file at a time, typing the licence note and where the
+// proof is kept. There is no approve-all. A Not approved file is never shown or played in the app (backend/amritvelalocal.js).
+async function showAvLocal() {
+  current = '_avlocal'; mark('_avlocal');
+  let data;
+  try { data = await api('GET', '/admin/amritvela-local'); } catch (e) { $('#main').innerHTML = '<div class="card section"><p role="alert">' + esc(e.message) + '</p></div>'; return; }
+  const cell = (r, i) => (r.status === 'Approved'
+    ? `<div class="hint">${esc(r.licenceNote)}<br>Proof: ${esc(r.proof)}</div><button type="button" class="sm" data-avun="${i}">Remove approval</button>`
+    : `<label class="hint" for="avn${i}">Licence note</label><input id="avn${i}" maxlength="400" style="width:100%"><label class="hint" for="avp${i}">Where the proof is kept</label><input id="avp${i}" maxlength="400" style="width:100%"><button type="button" class="sm" data-avap="${i}">Approve this file</button>`);
+  const render = () => {
+    const rows = data.rows;
+    const off = stats && stats.config.feat_amritvela_local !== 'on';
+    $('#main').innerHTML = `<div class="bar"><div><h1>Amritvela (local files)</h1><div class="sub">Recordings from the Trust's own files, played in the app only after you approve each one.</div></div></div>
+      ${off ? '<div class="notice"><div>The app does not play these because <b>Amritvela Trust local recordings</b> is off in App settings.</div></div>' : ''}
+      <div class="card section"><p class="hint">${rows.filter((r) => r.status === 'Approved').length} approved of ${rows.length}. Folder: ${esc(data.folder)}. To approve a file, type the licence note and where the written proof is kept. Nothing is downloaded by this page.</p>
+      ${rows.length ? '' : '<p>No files are in the index yet. Put the Trust\'s files and amritvela-index.csv in the folder.</p>'}
+      <div class="tablewrap"><table><thead><tr><th scope="col">Recording</th><th scope="col">Status</th><th scope="col">Licence note and proof</th></tr></thead><tbody>
+      ${rows.map((r, i) => `<tr><td><b>${esc(r.title)}</b><div class="hint">${esc(r.file)}${r.fileOnServer ? '' : ' (file not in the folder)'}</div></td><td>${esc(r.status)}</td><td>${cell(r, i)}</td></tr>`).join('')}
+      </tbody></table></div></div>`;
+    const send = async (i, body, done) => { try { data = await api('POST', '/admin/amritvela-local', { file: data.rows[i].file, ...body }); toast(done); render(); } catch (e) { toastErr(e); } };
+    $$('#main [data-avap]').forEach((b) => b.onclick = () => send(+b.dataset.avap, { action: 'approve', licenceNote: $('#avn' + b.dataset.avap).value, proof: $('#avp' + b.dataset.avap).value }, 'Approved'));
+    $$('#main [data-avun]').forEach((b) => b.onclick = () => send(+b.dataset.avun, { action: 'unapprove' }, 'Approval removed'));
+  };
+  render();
+}
+
 async function showAmritvela() {
   current = '_amritvela'; mark('_amritvela');
   const rows = AP.AMRITVELA.items, kind = 'amritvela';
@@ -3487,6 +3514,7 @@ $('#navLibrary').onclick = () => go(showLibrary);
 $('#navPothi').onclick = () => go(showPothi);
 $('#navKirtanLib').onclick = () => go(showKirtanLib);
 $('#navAmritvela').onclick = () => go(showAmritvela);
+$('#navAvLocal').onclick = () => go(showAvLocal);
 $('#navPreviews').onclick = () => go(showPreviews);
 $('#navFeatures').onclick = () => go(showFeatureCheck);
 $('#navAccounts').onclick = () => go(showAccounts);
