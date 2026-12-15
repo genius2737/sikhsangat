@@ -28,8 +28,6 @@ export function sangrandNow(date: Date = new Date()): SangrandNow {
   };
 }
 
-export const gurmukhiMonth = (name: string) => MONTHS_GURMUKHI[MONTHS.indexOf(name as (typeof MONTHS)[number])] ?? '';
-
 // "Nanakshahi 2 Poh 558 (Bikrami: 30 Maghar)": the line every screen puts beside a date.
 export function calendarLine(date: Date = new Date()): string {
   const s = sangrandNow(date);

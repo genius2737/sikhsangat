@@ -22,7 +22,7 @@ import { NoServer, NotYet, loadArchive, loadDay } from '@/dailyhukamnama/api';
 import { loadCurrent } from '@/dailyhukamnama/current';
 import { calendarLine } from '@/review/sangrand';
 import { openLink } from '@/links/open';
-import { joinClosingMarks } from '@/reader/closing';
+import { tidyMeaning } from '@/reader/closing';
 import { HukamLoading, HukamNotYet } from '@/dailyhukamnama/States';
 import { useApp } from '@/store';
 import { setHukamReminder } from '@/notifications';
@@ -228,7 +228,7 @@ export default function DailyHukamnama() {
                   accessibilityLabel={on ? `Now: ${l.gurmukhi}` : undefined}>
                   <GText size={l.heading ? verse * 0.8 : verse} muted={l.heading} style={[centre, spaced(GURMUKHI_LINE(l.heading ? verse * 0.8 : verse))]}>{l.gurmukhi}</GText>
                   {a.translit ? <Text style={[small, sized(small), { color: t.sub, marginTop: 2, fontStyle: lang === 'en' ? 'italic' : 'normal' }]}>{a.translit}</Text> : null}
-                  {a.meaning ? <Text style={[body, sized(StyleSheet.flatten(body)), { color: t.sub, marginTop: 4 }]}>{joinClosingMarks(a.meaning)}</Text> : null}
+                  {a.meaning ? <Text style={[body, sized(StyleSheet.flatten(body)), { color: t.sub, marginTop: 4 }]}>{a.meaningLang === 'en' ? a.meaning : tidyMeaning(a.meaning)}</Text> : null}
                 </View>
               );
             })}
