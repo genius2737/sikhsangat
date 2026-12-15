@@ -5,6 +5,7 @@ import { confirmAction, tell } from '@/ask';
 import { TextBox } from '@/keyboard/Keyboard';
 import { Button, fonts, GURMUKHI_LINE, ListGroup, ListItem, MIN_TOUCH, P, Pill, radius, Row, Screen, SectionTitle, SwitchRow, useTheme, type } from '@/ui';
 import { Icon } from '@/art/Icon';
+import { TimePicker } from '@/TimePicker';
 import { useApp } from '@/store';
 import { useOnboarding } from '@/onboarding/store';
 import { LANGS, LANG_NAMES } from '@/onboarding/logic';
@@ -23,46 +24,12 @@ import { DEFAULT_AMRIT_MESSAGE, MESSAGE_MAX, formatTime, permissionHelp, sendTes
 // The whole row is the switch, so the words can be tapped too (audit M10).
 const Toggle = ({ label, value, onChange }: { label: string; value: boolean; onChange: (v: boolean) => void }) => <SwitchRow label={label} value={value} onChange={onChange} />;
 
-// Hour and minute, each with up/down buttons. Minutes move in 5s.
-function TimePicker({ label, hour, minute, onChange }: { label: string; hour: number; minute: number; onChange: (h: number, m: number) => void }) {
-  const t = useTheme();
-  const hourBy = (d: number) => onChange((hour + d + 24) % 24, minute);
-  const minuteBy = (d: number) => onChange(hour, d > 0 ? (Math.floor(minute / 5) * 5 + 5) % 60 : minute % 5 ? Math.floor(minute / 5) * 5 : (minute + 55) % 60);
-  const twelve = `${hour % 12 || 12}:${String(minute).padStart(2, '0')} ${hour < 12 ? 'am' : 'pm'}`;
-  const column = (name: string, value: number, by: (d: number) => void) => (
-    <View
-      accessible
-      accessibilityRole="adjustable"
-      accessibilityLabel={`${label} ${name}`}
-      accessibilityValue={{ text: String(value) }}
-      accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }]}
-      onAccessibilityAction={(e) => by(e.nativeEvent.actionName === 'increment' ? 1 : -1)}
-      style={{ alignItems: 'center' }}
-    >
-      <Pressable onPress={() => by(1)} accessibilityRole="button" accessibilityLabel={`${label} ${name}, later`} hitSlop={4} style={{ width: MIN_TOUCH, height: MIN_TOUCH, alignItems: 'center', justifyContent: 'center' }}>
-        <Icon name="chevron-up" size={22} color={t.icon} />
-      </Pressable>
-      <Text style={[type.title, { color: t.ink, fontSize: 30, lineHeight: 38 }]}>{String(value).padStart(2, '0')}</Text>
-      <Pressable onPress={() => by(-1)} accessibilityRole="button" accessibilityLabel={`${label} ${name}, earlier`} hitSlop={4} style={{ width: MIN_TOUCH, height: MIN_TOUCH, alignItems: 'center', justifyContent: 'center' }}>
-        <Icon name="chevron-down" size={22} color={t.icon} />
-      </Pressable>
-    </View>
-  );
-  return (
-    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 4 }}>
-      {column('hour', hour, hourBy)}
-      <Text style={[type.title, { color: t.ink, fontSize: 30, lineHeight: 38 }]}>:</Text>
-      {column('minute', minute, minuteBy)}
-      <Text style={[type.body, { color: t.sub, marginLeft: 8 }]}>{twelve}</Text>
-    </View>
-  );
-}
-
 function ReminderSettings() {
   const t = useTheme();
   const ct = useChrome();
   const { state, setSetting } = useApp();
   const s = state.settings;
+  const remindersFix = useContent().on('reminders_fix'); // feat_reminders_fix
   const { reminders: r, update } = useReminders({ hukam: { enabled: s.hukamReminder, hour: s.reminderHour, minute: s.reminderMinute } });
   const [draft, setDraft] = useState<string | null>(null);
   // Keep the store's copy of the Hukamnama reminder in step.
@@ -79,7 +46,7 @@ function ReminderSettings() {
     // Written steps only: the app never opens another app, the phone's Settings included (owner, 30 Nov 2026).
     else tell('Notifications are off', permissionHelp());
   };
-  const toggle = async (which: 'hukam' | 'amrit', v: boolean) => {
+  const toggle = async (which: 'hukam' | 'amrit' | 'nitnem', v: boolean) => {
     const p = await update({ ...r, [which]: { ...r[which], enabled: v } }, { ask: v });
     if (v) explain(p);
   };
@@ -124,6 +91,17 @@ function ReminderSettings() {
           <P muted style={{ fontSize: 13, marginTop: 6 }}>{ct('Leave empty to use the message shown.')}</P>
         </View>
       </ListGroup>
+      {remindersFix ? (
+        <>
+          <SectionTitle title="Daily Nitnem reminder" />
+          <ListGroup>
+            <Toggle label={`Remind me at ${formatTime(r.nitnem.hour, r.nitnem.minute)}`} value={r.nitnem.enabled} onChange={(v) => toggle('nitnem', v)} />
+            <View style={{ paddingVertical: 8 }}>
+              <TimePicker label="Nitnem reminder" hour={r.nitnem.hour} minute={r.nitnem.minute} onChange={(hour, minute) => update({ ...r, nitnem: { ...r.nitnem, hour, minute } }, { debounce: true })} />
+            </View>
+          </ListGroup>
+        </>
+      ) : null}
     </>
   );
 }

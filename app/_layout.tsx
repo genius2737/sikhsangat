@@ -28,6 +28,7 @@ import { LEARN_TITLE } from '@/learn/section';
 import { KeyboardArea } from '@/keyboard/Keyboard';
 // Also registers the foreground handler, so reminders show while the app is open.
 import { listenForNotificationTaps, syncRemindersOnStart } from '@/notifications';
+import { ReminderEngine } from '@/calendar/ReminderEngine';
 import { installCsp } from '@/links/csp';
 import { pageFrame } from '@/layout';
 import { RasterHost } from '@/sharecard/raster';
@@ -209,6 +210,7 @@ export default function Root() {
       <ContentProvider>
         <HideSplash />
         <OnboardingProvider>
+          <ReminderEngine />
           <ListenProvider>
             <LinksBridge />
             <Shell />
