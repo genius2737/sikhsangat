@@ -14,11 +14,13 @@ import { useListen } from '@/listen/PlayerProvider';
 import { kirtanAt, parseKirtanLines } from '@/library/kirtansync';
 import { DEFAULT_WPM, MAX_WPM, MIN_WPM, WPM_STEP, clampWpm, lineAt, paceSchedule, totalMs } from '@/paath/logic';
 import {
-  LANGS, LANG_NAMES, aidsFor, cleanPrefs, dayLabel, followLines, indiaDate, isDate, karaokeMode, lineIndex, previousDate, timingsId, tr,
+  LANGS, LANG_NAMES, aidsFor, cleanPrefs, dayLabel, followLines, indiaDate, isDate, karaokeMode, isStale, lineIndex, previousDate, timingsId, tr,
   type ArchiveItem, type HukamDay, type Lang,
 } from '@/dailyhukamnama/logic';
 import { useAppLang } from '@/onboarding/store';
 import { NoServer, NotYet, loadArchive, loadDay } from '@/dailyhukamnama/api';
+import { loadCurrent } from '@/dailyhukamnama/current';
+import { calendarLine } from '@/review/sangrand';
 import { openLink } from '@/links/open';
 import { joinClosingMarks } from '@/reader/closing';
 import { HukamLoading, HukamNotYet } from '@/dailyhukamnama/States';
@@ -88,7 +90,7 @@ export default function DailyHukamnama() {
   const load = useCallback(() => {
     if (!enabled) return;
     setLoading(true); setProblem('');
-    loadDay(want)
+    (want === 'today' ? loadCurrent(true) : loadDay(want))
       .then((r) => { setDay(r.day); setFromCache(r.fromCache); })
       .catch((e) => { setDay(null); setProblem(e instanceof NoServer ? 'noserver' : e instanceof NotYet ? 'notyet' : 'error'); })
       .finally(() => setLoading(false));
@@ -170,11 +172,12 @@ export default function DailyHukamnama() {
           {/* The head of the page: the arch, the date, where it was taken, then the two recordings. */}
           <ArchCrown style={{ maxWidth: 360, alignSelf: 'center' }} />
           <Text accessibilityRole="header" style={[type.title, { color: t.ink, textAlign: 'center', marginTop: 4 }]}>{dayLabel(day.date)}</Text>
+          {note(calendarLine(new Date(day.date + 'T12:00:00')))}
           {note(tr('place', lang))}
           <Text style={[typo('label', tr('ang', lang)), { color: t.ink, textAlign: 'center', marginTop: 4 }]}>
             {[day.ang ? `${tr('ang', lang)} ${day.ang}` : null, day.time ? `${day.time} IST` : null].filter(Boolean).join(' · ')}
           </Text>
-          {fromCache ? note(tr('offline', lang)) : null}
+          {fromCache && (want !== 'today' || isStale(day.date)) ? note(tr('offline', lang)) : want === 'today' && isStale(day.date) ? note(tr('older', lang)) : null}
           <View style={{ flexDirection: 'row', gap: 10, flexWrap: 'wrap', justifyContent: 'center', marginTop: 16 }}>
             {day.audio.hukamnama ? <Button title={playLabel('hukamnama')} tone="accent" icon={playing('hukamnama') && listen.phase === 'playing' ? 'pause' : 'play'} onPress={() => play('hukamnama')} accessibilityLabel={`${playLabel('hukamnama')}: Hukamnama audio from SGPC`} /> : null}
             {day.audio.katha ? <Button title={playLabel('katha')} tone="ghost" icon={playing('katha') && listen.phase === 'playing' ? 'pause' : 'mic-outline'} onPress={() => play('katha')} accessibilityLabel={`${playLabel('katha')}: Katha audio from SGPC`} /> : null}

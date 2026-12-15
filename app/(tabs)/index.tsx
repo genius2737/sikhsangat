@@ -4,6 +4,7 @@ import { router } from 'expo-router';
 import { ArchGrid, ArchTile, Button, column, fonts, ProgressBar, Screen, SectionTitle, type, useTheme, usePolish, radius } from '@/ui';
 import { Icon } from '@/art/Icon';
 import { PolishHero, QuickTiles } from '@/home/PolishHero';
+import { calendarLine } from '@/review/sangrand';
 import { API_URL, useContent } from '@/content';
 import { HomeMorning } from '@/art/headers';
 import { LEARN_TITLE, learnOn } from '@/learn/section';
@@ -102,7 +103,7 @@ function FullHome() {
       <>
         <PolishHero
           greeting={greeting(today.getHours(), ct)}
-          date={today.toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' })}
+          date={today.toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' }) + (on('calendar') ? '\n' + calendarLine(today) : '')}
           hukamnama={on('hukamnama') ? { onPress: openHukamnama } : undefined}
           resume={showContinue && showReading ? { label: ct(lastBani || oldBani ? 'Continue reading' : 'Start reading'), title: bani.title, onPress: openBani, progress: pct } : undefined}
         />
@@ -120,6 +121,7 @@ function FullHome() {
         <Text style={[type.body, styles.centred, { color: t.sub }]}>
           {today.toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' })}
         </Text>
+        {on('calendar') ? <Text style={[type.small, styles.centred, { color: t.sub }]}>{calendarLine(today)}</Text> : null}
       </>
     ),
     hukamnama: (
