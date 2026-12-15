@@ -466,6 +466,7 @@ const CONFIG_FIELDS = [
   { key: 'feat_daily_hukamnama', label: "Feature: Today's Hukamnama (Sri Harmandir Sahib: SGPC audio link with credit, text from BaniDB, karaoke, archive)", type: 'select', options: ['on', 'off'] },
   { key: 'feat_easy_mode', label: 'Feature: Easy Home (a short Home with a few big buttons for elders and first-time users; the full Home stays under Everything else)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_seek10', label: 'Feature: Back 10 s and Forward 10 s buttons on the mini player and the reader audio bar', type: 'select', options: ['on', 'off'] },
+  { key: 'feat_lockscreen_controls', label: 'Feature: Lock-screen and notification controls on the website (Play, Pause, Next, Previous, title and ragi)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_repeat_all', label: 'Feature: Repeat all (the player can loop the whole list; Next and Previous wrap round)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_practice_score', label: 'Feature: Practice score (word accuracy of a sing-along take, in Library karaoke)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_harmonium_tutor_landscape', label: 'Feature: Harmonium tutor in landscape (a Tutor button on the sideways playing screens: says which key to press next and what a wrong key was)', type: 'select', options: ['on', 'off'] },
