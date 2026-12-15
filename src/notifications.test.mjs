@@ -246,6 +246,25 @@ test('daily Nitnem reminder (feat_reminders_fix) schedules daily to /nitnem; off
   assert.equal(res.reminders.nitnem.enabled, false);
 });
 
+test('web: nothing is scheduled with the phone API, the choice is still saved, and denied switches it off', async () => {
+  globalThis.__os = 'web';
+  const res = await N.applyReminders({ ...N.DEFAULT_REMINDERS, amrit: { ...on(4, 0), message: '' }, nitnem: on(7, 0) });
+  assert.equal(n.scheduled.length + n.cancelled.length, 0);
+  assert.equal(res.reminders.amrit.enabled && res.reminders.nitnem.enabled, true);
+  assert.equal((await N.loadReminders()).nitnem.enabled, true);
+  n.perm = { granted: false, canAskAgain: false };
+  assert.equal((await N.applyReminders(res.reminders)).reminders.amrit.enabled, false);
+});
+test('dueDaily: only enabled times passed since the last look, over midnight, not after a long sleep', () => {
+  const r = { ...N.DEFAULT_REMINDERS, amrit: { ...on(4, 0), message: 'Wake' }, nitnem: on(0, 0) };
+  const at = (d, h, m, s = 0) => new Date(2026, 11, d, h, m, s);
+  assert.deepEqual(N.dueDaily(r, at(14, 3, 59, 45), at(14, 4, 0, 15)).map((x) => [x.title, x.body]), [['Amrit Vela', 'Wake']]);
+  assert.deepEqual(N.dueDaily(r, at(14, 4, 0, 15), at(14, 4, 0, 45)), []); // once only
+  assert.deepEqual(N.dueDaily(r, at(14, 23, 59, 45), at(15, 0, 0, 15)).map((x) => x.title), ['Nitnem']);
+  assert.deepEqual(N.dueDaily(r, at(14, 3, 0), at(14, 9, 0)), []); // slept for hours
+  assert.deepEqual(N.dueDaily(N.DEFAULT_REMINDERS, at(14, 3, 59), at(14, 4, 1)), []);
+});
+
 for (const [name, fn] of tests) {
   fresh();
   try { await fn(); passed++; } catch (e) { console.error(`FAIL ${name}\n`, e); process.exitCode = 1; }
