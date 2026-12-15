@@ -453,7 +453,7 @@ async function main() {
       const fold = btn(/^(\u0A2A\u0A3E\u0A20 \u0A38\u0A41\u0A23\u0A4B|Listen to the paath)/);
       if (await fold.count() && (await fold.getAttribute('aria-expanded')) !== 'true') await fold.click();
       const t = await body();
-      // The official-recording note (src/paath/logic.ts noAudio) says "official", in any of its three languages, and
+      // The official-recording note (the official link rows) says "official", in any of its three languages, and
       // never the old "no recording for this bani" line.
       assert(!/No recording for this bani yet|\u0A07\u0A38 \u0A2C\u0A3E\u0A23\u0A40 \u0A32\u0A08 \u0A05\u0A1C\u0A47/.test(t), 'the old "no recording for this bani" line is shown');
       const listen = /\u0A2A\u0A3E\u0A20 \u0A38\u0A41\u0A23\u0A4B|Listen to the paath/.test(t);
