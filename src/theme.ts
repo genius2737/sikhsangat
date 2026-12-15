@@ -34,6 +34,8 @@ export const light = {
   artSky: '#F7E9D8',
 };
 export type Palette = typeof light;
+// The paper-toned reading page (feat_design_polish), light mode only; dark keeps its night page.
+export const PAPER = '#F7EFDA';
 // Dark is for Amritvela: night navy, parchment ink that does not glare, the same gold.
 export const dark: Palette = {
   bg: '#0F1520',

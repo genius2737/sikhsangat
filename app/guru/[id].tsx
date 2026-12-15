@@ -10,6 +10,7 @@ import { useGurus } from '@/gurus/hooks';
 import { Guru as GuruRow, gurushipLabel, neighbours, paragraphs, relatedTo, teachingsList } from '@/gurus/logic';
 import { TimelineStrip } from '@/gurus/Timeline';
 import { useSakhis } from '@/sakhis/hooks';
+import { GuruPortrait } from '@/gurus/GuruPortrait';
 
 const ORDINALS = ['First', 'Second', 'Third', 'Fourth', 'Fifth', 'Sixth', 'Seventh', 'Eighth', 'Ninth', 'Tenth'];
 
@@ -72,6 +73,7 @@ export default function Guru() {
       {header}
       <Text accessibilityRole="header" style={[type.display, { color: t.ink }]}>{g.name}</Text>
       <Text style={[type.body, { color: t.sub, marginBottom: 20 }]}>{[order, g.years].filter(Boolean).join(' · ')}</Text>
+      <GuruPortrait name={g.name} id={g.id} />
       <TimelineStrip gurus={gurus} active={g.id} />
       {g.essence ? <Text style={[type.heading, { fontFamily: fonts.serifItalic, color: t.sub, marginTop: 20 }]}>{g.essence}</Text> : null}
       <View style={{ marginTop: 16, borderTopWidth: 1, borderTopColor: t.line }}>

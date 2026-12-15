@@ -4,13 +4,14 @@ import { View, useWindowDimensions } from 'react-native';
 import { Tabs } from 'expo-router';
 import { Icon, IconName } from '@/art/Icon';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { fonts, useTheme, radius, MIN_TOUCH, column } from '@/ui';
+import { fonts, usePolish, useTheme, radius, MIN_TOUCH, column } from '@/ui';
 import { useContent } from '@/content';
 import { SearchButton } from '@/search/SearchButton';
 import { useChrome } from '@/chrome/useChrome';
 
 export default function TabsLayout() {
   const t = useTheme();
+  const polish = usePolish();
   const insets = useSafeAreaInsets();
   const { on } = useContent();
   const ct = useChrome();
@@ -29,14 +30,14 @@ export default function TabsLayout() {
       screenOptions={{
         tabBarActiveTintColor: t.ink,
         tabBarInactiveTintColor: t.sub,
-        tabBarStyle: { backgroundColor: t.bg, borderTopColor: t.line, height: 64 + Math.max(insets.bottom, 20), paddingTop: 10 },
+        tabBarStyle: { backgroundColor: polish ? t.card : t.bg, borderTopColor: polish ? t.edge : t.line, height: 64 + Math.max(insets.bottom, 20), paddingTop: 10 },
         tabBarItemStyle: { minHeight: MIN_TOUCH },
         // The highlight is 56 wide, or as wide as the tab when that is narrower (200% zoom on a phone).
         tabBarIconStyle: { width: '100%', maxWidth: 56 },
         // Label under the icon at every width: beside it (the default from 768 px) the highlight covered the label.
         tabBarLabelPosition: 'below-icon',
         // At about 200 px (200% zoom on a small phone) five tabs leave 29 px for a label: a smaller size lets "Nitnem" and "Simran" show whole.
-        tabBarLabelStyle: { fontFamily: fonts.medium, fontSize: win < 220 ? 9 : 12, marginTop: 4 },
+        tabBarLabelStyle: { fontFamily: polish ? fonts.bold : fonts.medium, fontSize: win < 220 ? 9 : 12, marginTop: 4 },
         headerStyle: { backgroundColor: t.bg },
         headerShadowVisible: false,
         headerTintColor: t.ink,
