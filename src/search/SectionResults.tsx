@@ -26,8 +26,7 @@ import { cleanPage, pageUrl, toPlayerItem } from '@/kirtanlibrary/logic';
 import { BANIS, baniText } from './hooks';
 import {
   baniItems, eventItems, filterRows, guruItems, nameItems, radioItems, rankFound, sakhiItems, trackItems,
-  S, pickChip, t as tr, type Hit, type Item, type Lang, type SourceFilter,
-} from './logic';
+  S, pickChip, t as tr, type Hit, type Item, type Lang, type SourceFilter, belowJump, withoutStrayNames } from './logic';
 import { ResultRow } from './ResultRow';
 import { SCOPES, SS, TEXT_OF, resultCount, seeAll, type Scope, type ScopeId } from './scopes';
 
@@ -152,6 +151,11 @@ export function SectionResults({ query, lang, scope, source, local, lines, jump,
       }
       const found = filterRows(lists[s.id], query, (x) => x.text);
       return { scope: s, total: found.length, hits: ranked(found.map((x) => x.it)) };
+    }).map((s): Section => {
+      // In "everywhere", the jump row is already on top and a bani search drops look-alike baby names.
+      if (scope !== 'all') return s;
+      const hits = belowJump(withoutStrayNames(s.hits, jump, query), jump);
+      return { ...s, hits, total: s.total - (s.hits.length - hits.length) };
     }).filter((s) => s.total || s.loading || s.failed);
   }, [shownScopes.map((s) => s.id).join(), scope, source, query, lines, kirtan, library, names.names, names.total, names.loading, local, lists, jump]); // eslint-disable-line react-hooks/exhaustive-deps
 

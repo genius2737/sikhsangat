@@ -346,10 +346,20 @@ export function jumpOf(hits: Hit[], query: string): Hit | null {
   return rival ? null : top;
 }
 
-// The groups to show: with a jump, its group comes first and the jump is its first row.
+// When the text names a bani, baby names that only sound alike are clutter; a name that begins as typed stays.
+export function withoutStrayNames(hits: Hit[], jump: Hit | null, query: string): Hit[] {
+  if (jump?.item.kind !== 'bani') return hits;
+  const q = keyOf(query).key;
+  return hits.filter((h) => h.item.kind !== 'name' || keyOf(h.item.title).key.startsWith(q));
+}
+// A list shown under the jump row does not repeat it.
+export const belowJump = (hits: Hit[], jump: Hit | null): Hit[] => (jump ? hits.filter((h) => h.item.id !== jump.item.id) : hits);
+
+// The groups to show: banis first; with a jump, its group comes first of all and the jump is its first row.
 export function arrange(hits: Hit[], query: string): { jump: Hit | null; groups: Group[] } {
   const jump = jumpOf(hits, query);
-  let groups = groupHits(hits);
+  let groups = groupHits(withoutStrayNames(hits, jump, query));
+  groups = [...groups.filter((x) => x.kind === 'bani'), ...groups.filter((x) => x.kind !== 'bani')];
   if (jump) {
     const g = groups.find((x) => x.kind === jump.item.kind)!;
     g.hits = [jump, ...g.hits.filter((h) => h !== jump)];
