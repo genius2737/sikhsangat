@@ -13,6 +13,7 @@ import { TextBox } from '@/keyboard/Keyboard';
 import { LangHint } from '@/keyboard/LangSwitcher';
 import { searchAny } from '@/keyboard/logic';
 import { useContent } from '@/content';
+import { useTitles } from '@/titles/useTitles';
 import type { ListenItem } from './logic';
 import { useNow } from './hooks';
 import SeekBar from './SeekBar';
@@ -28,6 +29,7 @@ import { pressedState } from '@/a11y';
 
 export default function NowPlaying({ ragiPage }: { ragiPage?: RagiPage } = {}) {
   const t = useTheme();
+  const { tt } = useTitles();
   const { item, phase, error, stalled, retrying, currentTime, duration, sleepEndsAt, sleepMinutes, sleptAt, toggle, stop, retry, seekBy, seekTo, setSleep, hasNext, hasPrev, next, prev, queue, endMode, setEndMode, repeatAll, note, playAt, collection } = useListen();
   const now = useNow(sleepEndsAt != null);
   const [showQueue, setShowQueue] = React.useState(false);
@@ -40,6 +42,7 @@ export default function NowPlaying({ ragiPage }: { ragiPage?: RagiPage } = {}) {
   React.useEffect(() => { if (seen.current !== endMode) { before.current = seen.current; seen.current = endMode; } }, [endMode]);
   const offTo = (leaving: EndMode): EndMode => { const b = before.current; return b !== leaving && b !== 'repeat' ? b : 'next'; };
   if (!item) return null;
+  const shown = item.kind === 'library' ? tt('track', item.id, item.title) : item.title;
   const busy = phase === 'loading' || phase === 'buffering';
   const on = phase === 'playing' || busy;
   const kirtan = isRecording(item.kind);
@@ -107,7 +110,7 @@ export default function NowPlaying({ ragiPage }: { ragiPage?: RagiPage } = {}) {
       </View>
       {showVolume ? <VolumePanel /> : null}
       <ArchCrown style={{ maxWidth: 200, alignSelf: 'center', marginBottom: 4 }} />
-      <Text style={[typo('title', item.title), { color: t.onNavy, textAlign: 'center' }]} numberOfLines={2}>{item.title}</Text>
+      <Text style={[typo('title', shown), { color: t.onNavy, textAlign: 'center' }]} numberOfLines={2}>{shown}</Text>
       {ragi.supported ? (
         // The ragi's name opens the searchable list of every ragi in this collection.
         <Pressable onPress={() => setPicking(!picking)} accessibilityRole="button" accessibilityState={{ expanded: picking }} aria-expanded={picking}
@@ -186,7 +189,7 @@ export default function NowPlaying({ ragiPage }: { ragiPage?: RagiPage } = {}) {
         // An official station stream: the credit, and the station's own site (always offered, small, beside the credit).
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 12 }}>
           <Text style={[type.small, { color: t.onNavySub, flex: 1 }]}>{item.credit}</Text>
-          <Pressable onPress={() => openLink(item.page!, { title: item.title })} accessibilityRole="link" accessibilityLabel={`${PLAY_TEXT.openOnSite}: ${item.title}`}
+          <Pressable onPress={() => openLink(item.page!, { title: item.title })} accessibilityRole="link" accessibilityLabel={`${PLAY_TEXT.openOnSite}: ${shown}`}
             style={{ minHeight: MIN_TOUCH, flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 12, borderRadius: radius.chip, borderWidth: 1, borderColor: t.onNavySub }}>
             <Icon name="open-outline" size={16} color={t.onNavy} />
             <Text style={[type.label, { color: t.onNavy }]}>{PLAY_TEXT.openOnSite}</Text>
