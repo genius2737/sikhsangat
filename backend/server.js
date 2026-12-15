@@ -475,6 +475,7 @@ const CONFIG_FIELDS = [
   { key: 'feat_home_today', label: 'Feature: Today block on Home: date, Nanakshahi month, next Gurpurab, first line of today\'s Hukamnama, Amritvela start button', type: 'select', options: ['on', 'off'] },
   { key: 'feat_nitnem_ardas', label: 'Feature: Ardas in the Nitnem list (opens the Ardas from BaniDB)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_desktop_menu', label: 'Feature: Desktop (1280 px): side menu instead of the bottom bar, wider reading column', type: 'select', options: ['on', 'off'] },
+  { key: 'feat_names_hukam_letter', label: 'Feature: Baby names button that picks the first letter of today\'s Hukamnama (Naam Karan)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_seva_private_diary', label: 'Feature: Seva page: hide points and streak, show private diary wording', type: 'select', options: ['on', 'off'] },
   { key: 'feat_reminders_fix', label: 'Feature: Calendar reminders that work (set, list, edit and delete reminders for any calendar day or your own date, on the day or 1 day before, every year; test reminder; daily Nitnem reminder)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_seek10', label: 'Feature: Back 10 s and Forward 10 s buttons on the mini player and the reader audio bar', type: 'select', options: ['on', 'off'] },

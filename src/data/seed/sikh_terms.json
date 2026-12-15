@@ -537,5 +537,60 @@
     "hi": "सिख आचार संहिता; शिरोमणि कमेटी द्वारा स्वीकृत रूप आमतौर पर माना जाता है।",
     "sources": "W. H. McLeod, Historical Dictionary of Sikhism\nShiromani Gurdwara Parbandhak Committee, Sikh Rehat Maryada",
     "review": "needs review"
+  },
+  {
+    "id": "t50",
+    "term": "Pothi",
+    "gurmukhi": "ਪੋਥੀ",
+    "hindi": "पोथी",
+    "en": "A Pothi is a book of Gurbani. Guru Granth Sahib is also called the Pothi Sahib. In this app a Pothi is a collection of shabads to read, such as a gutka.",
+    "pa": "",
+    "hi": "",
+    "sources": "Written for this app from common usage; to be checked by a granthi",
+    "review": "needs review"
+  },
+  {
+    "id": "t51",
+    "term": "Larivaar",
+    "gurmukhi": "ਲੜੀਵਾਰ",
+    "hindi": "लड़ीवार",
+    "en": "A way of writing Gurbani with no spaces between the words, as in the Guru Granth Sahib. The app can show the text this way or with spaces.",
+    "pa": "",
+    "hi": "",
+    "sources": "Written for this app from common usage; to be checked by a granthi",
+    "review": "needs review"
+  },
+  {
+    "id": "t52",
+    "term": "Vyakhya",
+    "gurmukhi": "ਵਿਆਖਿਆ",
+    "hindi": "व्याख्या",
+    "en": "The explanation of a shabad, line by line, given by a scholar or a granthi.",
+    "pa": "",
+    "hi": "",
+    "sources": "Written for this app from common usage; to be checked by a granthi",
+    "review": "needs review"
+  },
+  {
+    "id": "t53",
+    "term": "Ang",
+    "gurmukhi": "ਅੰਗ",
+    "hindi": "अंग",
+    "en": "A page of Guru Granth Sahib. Literally a limb; the Guru Granth Sahib has 1430 Angs, and every printed copy has the same Ang numbers.",
+    "pa": "",
+    "hi": "",
+    "sources": "Written for this app from common usage; to be checked by a granthi",
+    "review": "needs review"
+  },
+  {
+    "id": "t54",
+    "term": "Mala",
+    "gurmukhi": "ਮਾਲਾ",
+    "hindi": "माला",
+    "en": "A string of 108 beads used to count repetitions of the Name (Simran). One round of the beads is one mala. In the app, a mala is 108 counts.",
+    "pa": "",
+    "hi": "",
+    "sources": "Written for this app from common usage; to be checked by a granthi",
+    "review": "needs review"
   }
 ]

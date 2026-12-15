@@ -1,27 +1,28 @@
 import React, { useState } from 'react';
 import { Text, View } from 'react-native';
 import { type, useTheme, radius } from '@/ui';
-import { Guru, TIMELINE, guruship, lifeYears, toFraction } from './logic';
+import { Guru, TIMELINE, guruship, lifeYears, toFraction, labelRows } from './logic';
 
-const LABEL_MIN = 16; // px a band needs before its number fits above it
+const ROW = 14; // px between rows of numbers
 
 // Thin strip under the page title: one band per guruship, 1469 to 1708. `active` highlights one Guru.
 export function TimelineStrip({ gurus, active }: { gurus: Guru[]; active?: string }) {
   const t = useTheme();
   const [width, setWidth] = useState(0);
   const bands = gurus.map((g, i) => ({ g, i, p: guruship(g) })).filter((b) => b.p);
+  const centres = bands.map(({ p }) => (toFraction(p!.start) + toFraction(p!.end)) * width / 2);
+  const rows = labelRows(centres);
   const label = active
     ? `Timeline ${TIMELINE.start} to ${TIMELINE.end}, showing when ${gurus.find((g) => g.id === active)?.name ?? 'this Guru'} was Guru`
     : `Timeline of the ten Gurus from ${TIMELINE.start} to ${TIMELINE.end}`;
   return (
     <View accessible accessibilityLabel={label} onLayout={(e) => setWidth(e.nativeEvent.layout.width)}>
-      <View style={{ height: 16 }}>
-        {width > 0 ? bands.map(({ g, i, p }) => {
+      <View style={{ height: 16 + Math.max(0, ...rows) * ROW }}>
+        {width > 0 ? bands.map(({ g, i, p }, k) => {
           const left = toFraction(p!.start) * width;
           const w = toFraction(p!.end) * width - left;
-          if (w < LABEL_MIN && g.id !== active) return null;
           return (
-            <Text key={g.id} style={[type.overline, { position: 'absolute', left: left + w / 2 - 10, width: 20, textAlign: 'center', letterSpacing: 0, color: !active || g.id === active ? t.ink : t.sub }]}>
+            <Text key={g.id} style={[type.overline, { position: 'absolute', top: rows[k] * ROW, left: left + w / 2 - 10, width: 20, textAlign: 'center', letterSpacing: 0, color: !active || g.id === active ? t.ink : t.sub }]}>
               {i + 1}
             </Text>
           );

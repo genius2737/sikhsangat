@@ -9,12 +9,14 @@ import { EmptySaved, EmptySearch } from '@/art';
 import { StateNote, SearchField } from '@/page/parts';
 import { useApp } from '@/store';
 import { API_URL, useContent } from '@/content';
-import { AKHAR, GENDER_FILTERS, type GenderFilter, type BabyName, sections, shareShortlistText, shortlist, shortlistIds } from '@/names/logic';
+import { AKHAR, akharOf, GENDER_FILTERS, type GenderFilter, type BabyName, sections, shareShortlistText, shortlist, shortlistIds } from '@/names/logic';
 import { useNameSearch, useNamesById } from '@/names/hooks';
 import { NameGroup, NameRow } from '@/names/NameRow';
 import { NameDetail } from '@/names/NameDetail';
 import { pressedState } from '@/a11y';
 import { ScrollRow } from '@/ScrollRow';
+import { loadCurrent } from '@/dailyhukamnama/current';
+import { firstLine } from '@/home/today';
 import { ScopedBox, useScopeQuery, useScopesOn } from '@/search/Scoped';
 
 export default function Names() {
@@ -55,6 +57,17 @@ export default function Names() {
   const letters = AKHAR.filter((l) => search.letters[l] || l === letter);
 
   const all = view === 'all';
+  // Naam Karan (feat_names_hukam_letter): the first letter of today's Hukamnama picks the first letter of the name.
+  const [hukamNote, setHukamNote] = useState('');
+  const pickHukamLetter = async () => {
+    setHukamNote('Looking up today\'s Hukamnama…');
+    try {
+      const c = await loadCurrent(on('daily_hukamnama'));
+      const l = akharOf(firstLine(c.day.lines) ?? '');
+      if (!l) { setHukamNote('No letter found in today\'s Hukamnama.'); return; }
+      setLetter(l); setHukamNote(`Today\'s Hukamnama letter: ${l}`);
+    } catch { setHukamNote('Today\'s Hukamnama could not be loaded. Check the internet and try again.'); }
+  };
   return (
     <>
       <Stack.Screen options={{ title: '' }} />
@@ -79,7 +92,7 @@ export default function Names() {
           ) : null}
         </View>
 
-        <View style={{ paddingTop: 16, gap: 10 }}>
+        <View style={{ paddingTop: all ? 4 : 16, gap: 10 }}>
           <View style={{ flexDirection: 'row', gap: 8, paddingHorizontal: 20 }}>
             <Pill label="All names" active={all} onPress={() => setView('all')} />
             <Pill label={`My shortlist${mine.length ? ` · ${mine.length}` : ''}`} icon={view === 'shortlist' ? 'heart' : 'heart-outline'} active={!all} onPress={() => setView('shortlist')} />
@@ -101,6 +114,12 @@ export default function Names() {
                     a11y={`Names starting with ${l}${search.letters[l] ? `, ${search.letters[l]}` : ''}`} />
                 ))}
               </ScrollRow>
+              {on('names_hukam_letter') ? (
+                <View style={{ paddingHorizontal: 20, gap: 6 }}>
+                  <Button title="Use today's Hukamnama letter" tone="ghost" icon="book-outline" onPress={pickHukamLetter} />
+                  {hukamNote ? <Text accessibilityLiveRegion="polite" style={[type.small, { color: t.sub }]}>{hukamNote}</Text> : null}
+                </View>
+              ) : null}
             </>
           ) : null}
         </View>

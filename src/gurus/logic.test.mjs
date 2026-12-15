@@ -1,7 +1,7 @@
 // Tests for src/gurus/logic.ts. Run: node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/gurus/logic.test.mjs (Node 22.18+)
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { TIMELINE, guruship, gurushipLabel, lifeYears, nameKey, neighbours, paragraphs, relatedTo, teachingsList, toFraction, toGurus } from './logic.ts';
+import { TIMELINE, labelRows, guruship, gurushipLabel, lifeYears, nameKey, neighbours, paragraphs, relatedTo, teachingsList, toFraction, toGurus } from './logic.ts';
 
 const read = (f) => JSON.parse(readFileSync(new URL(`../data/seed/${f}.json`, import.meta.url), 'utf8'));
 const list = toGurus(read('gurus'));
@@ -51,3 +51,9 @@ test('neighbours', () => {
   assert.equal(neighbours(list, 'g10').next, null); assert.deepEqual(neighbours(list, 'x'), { prev: null, next: null });
 });
 console.log(`${n} tests passed`);
+
+test('timeline numbers that would touch drop to another row', () => {
+  assert.deepEqual(labelRows([10, 40, 80]), [0, 0, 0]);
+  assert.deepEqual(labelRows([10, 15, 22, 100]), [0, 1, 2, 0]);
+  assert.deepEqual(labelRows([10, 12, 14]), [0, 1, 2]);
+});

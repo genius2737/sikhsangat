@@ -17,6 +17,7 @@ import { MORE_FOLDERS, buildSections, rowsOf, searchRows } from '@/gutkas/logic'
 import { useExtraNitnem } from '@/gutkas/store';
 import { BaniRow } from '@/gutkas/components';
 import { S } from '@/gutkas/strings';
+import { TermLink } from '@/review/TermLink';
 
 export default function Gutkas() {
   const t = useTheme();
@@ -46,6 +47,7 @@ export default function Gutkas() {
     <ScrollView style={{ flex: 1, backgroundColor: t.bg }} keyboardShouldPersistTaps="handled" contentContainerStyle={[column, { padding: 20, paddingBottom: 48 + extra }]}>
       <Stack.Screen options={{ title: L.title }} />
       <Text style={[type.body, { color: t.sub, marginBottom: 12 }]}>{L.howTo}</Text>
+      {lang === 'en' ? <TermLink term="Pothi" /> : null}
       {sources ? <SearchBox value={q} onChange={setQ} placeholder={L.search} label={L.searchLabel} clearLabel={L.clear} /> : null}
 
       {searching ? (
