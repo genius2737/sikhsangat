@@ -67,6 +67,7 @@ const DEFAULT_CONFIG: Config = {
   feat_download_manager: 'off', // Downloads screen in Saved (sizes, storage used, delete all, retry) and Download only on Wi-Fi; phone app only
   feat_a11y_pass: 'off',
   feat_design_polish: 'off', // Home hero and quick tiles, skeleton loading, paper reading page, refined tab bar (job 121)
+  feat_credits_page: 'off', // the Credits page and its rows in More and Settings (job 122)
   feat_guru_images: 'off', // approved, licensed Guru pictures only; the owner approves each by eye (src/credits)
   feat_reduced_motion: 'off',
   feat_titles_i18n: 'off', // track, album, folder, ragi and raag titles in Punjabi or Hindi (src/titles); needs a native reader

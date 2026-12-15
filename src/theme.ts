@@ -34,8 +34,6 @@ export const light = {
   artSky: '#F7E9D8',
 };
 export type Palette = typeof light;
-// The paper-toned reading page (feat_design_polish), light mode only; dark keeps its night page.
-export const PAPER = '#F7EFDA';
 // Dark is for Amritvela: night navy, parchment ink that does not glare, the same gold.
 export const dark: Palette = {
   bg: '#0F1520',
@@ -63,6 +61,22 @@ export const dark: Palette = {
   artFill: '#2E2919',
   artFill2: '#6A5628',
   artSky: '#1A2335',
+};
+
+// Design polish palettes (feat_design_polish, job 122), from the Duet design brief: cream space, one navy hero,
+// marigold only for the main action and small marks. Secondary text is #566878 on cream and the lighter #A9B8C2 on
+// navy, never #566878 on navy. Used only while the switch is on; the palettes above stay as they were.
+export const polishLight: Palette = {
+  ...light,
+  bg: '#F5EFE4', card: '#FFFFFF', ink: '#12303F', sub: '#566878', line: '#E4DAC6', edge: '#D2C5A8',
+  primary: '#12303F', accent: '#F2B134', onPrimary: '#FFFFFF', reader: '#F5EFE4', icon: '#7A5600', onAccent: '#12303F',
+  mint: '#E6ECE4', sand: '#FBE9BE', navy: '#12303F', onNavy: '#F5EFE4', onNavySub: '#A9B8C2', track: '#E6DCC8', sunk: '#EDE5D5',
+};
+export const polishDark: Palette = {
+  ...dark,
+  bg: '#0B1E28', card: '#12303F', ink: '#F5EFE4', sub: '#A9B8C2', line: '#284C5E', edge: '#1C4254',
+  primary: '#F2B134', accent: '#F2B134', onPrimary: '#12303F', reader: '#0B1E28', icon: '#F2B134', onAccent: '#12303F',
+  mint: '#14342F', sand: '#3A3118', navy: '#12303F', onNavy: '#F5EFE4', onNavySub: '#A9B8C2', track: '#284C5E', sunk: '#08171F',
 };
 
 // ---------- Admin accent (config.accent) ----------

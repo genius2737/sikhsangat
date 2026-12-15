@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
 import { Text, View } from 'react-native';
 import { router } from 'expo-router';
-import { ArchGrid, ArchTile, column, Pill, ProgressBar, Screen, SectionTitle, type, useA11yPass, useTheme } from '@/ui';
+import { ArchGrid, ArchTile, column, Pill, ProgressBar, Screen, SectionTitle, type, useA11yPass, usePolish, useTheme } from '@/ui';
+import { NitnemHero, NitnemRow } from '@/nitnem/PolishRows';
 import { decorative } from '@/a11y';
 import { Icon, type IconName } from '@/art/Icon';
 import { NitnemDawn, NitnemDusk, NitnemNight, NitnemNoon } from '@/art/headers';
@@ -25,23 +26,39 @@ const skyNow = (h: number) => (h < 4 || h >= 20 ? NitnemNight : h < 11 ? NitnemD
 export default function Nitnem() {
   const t = useTheme();
   const a11y = useA11yPass();
+  const polish = usePolish();
   const [filter, setFilter] = useState<Filter>('All');
   const { state: rs } = useReaderState();
   const { on } = useContent();
   const doneCount = NITNEM.filter((b) => readToday(rs, 'bani:' + b.id)).length;
+  const shown = NITNEM.filter((b) => filter === 'All' || b.when === filter);
+  const openBani = (b: (typeof NITNEM)[number]) => router.push({ pathname: '/bani/[id]', params: { id: String(b.id), title: b.title } });
   const Sky = filter === 'All' ? skyNow(new Date().getHours()) : SKY[filter];
   return (
     <Screen style={column}>
-      <Sky style={{ maxWidth: 440, alignSelf: 'center', marginBottom: 12 }} />
-      <ScrollRow contentContainerStyle={{ gap: 8, flexGrow: 1, justifyContent: 'center' }}>
+      {polish ? (
+        <NitnemHero
+          title={filter === 'All' ? 'Nitnem' : `${filter} Nitnem`}
+          count={shown.filter((b) => readToday(rs, 'bani:' + b.id)).length}
+          total={shown.length}
+          onStart={() => { const next = shown.find((b) => !readToday(rs, 'bani:' + b.id)) ?? shown[0]; if (next) openBani(next); }}
+        />
+      ) : <Sky style={{ maxWidth: 440, alignSelf: 'center', marginBottom: 12 }} />}
+      <ScrollRow style={polish ? { marginTop: 16 } : undefined} contentContainerStyle={{ gap: 8, flexGrow: 1, justifyContent: 'center' }}>
         {FILTERS.map((f) => <Pill key={f} label={f} active={filter === f} onPress={() => setFilter(f)} />)}
       </ScrollRow>
       {on('paath_audio') && on('my_nitnem') ? <View style={{ alignItems: 'center', marginTop: 8 }}><Pill label="My Nitnem" icon="list" onPress={() => router.push('/paath/mynitnem')} /></View> : null}
-      <Text style={[type.label, { color: t.sub, marginTop: 12, textAlign: 'center' }]}>{`Read today: ${doneCount} of ${NITNEM.length}`}</Text>
+      {polish ? null : <Text style={[type.label, { color: t.sub, marginTop: 12, textAlign: 'center' }]}>{`Read today: ${doneCount} of ${NITNEM.length}`}</Text>}
       {TIMES.filter((when) => filter === 'All' || filter === when).map((when) => (
         <View key={when}>
           <SectionTitle title={when} mark={WHEN_ICON[when]} />
-          <ArchGrid>
+          {polish ? NITNEM.filter((b) => b.when === when).map((b, k) => {
+            const key = 'bani:' + b.id;
+            const pos = rs.pos[key];
+            const pct = pos && !pos.done ? fraction(pos) : 0;
+            return <NitnemRow key={b.id} n={k + 1} gurmukhi={b.gurmukhi || undefined} title={b.title} progress={pct}
+              status={readToday(rs, key) ? 'Read today' : pct > 0 ? `${Math.max(1, Math.round(pct * 100))}% read` : ''} onPress={() => openBani(b)} />;
+          }) : <ArchGrid>
             {NITNEM.filter((b) => b.when === when).map((b) => {
               const key = 'bani:' + b.id;
               const done = readToday(rs, key);
@@ -65,7 +82,7 @@ export default function Nitnem() {
                 />
               );
             })}
-          </ArchGrid>
+          </ArchGrid>}
         </View>
       ))}
       <AddedNitnem />

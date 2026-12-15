@@ -287,6 +287,14 @@ export default function Settings() {
           </ListGroup>
         </>
       ) : null}
+      {on('credits_page') ? (
+        <>
+          <SectionTitle title={ct('About')} />
+          <ListGroup>
+            <ListItem icon="information-circle" label={ct('Credits')} detail={ct('Pictures, fonts, text and audio sources')} href="/credits" />
+          </ListGroup>
+        </>
+      ) : null}
       <SectionTitle title={ct('Content')} />
       <ListGroup>
         <ListItem icon="refresh" onPress={refresh} label={ct(API_URL ? (online ? 'Connected. Tap to refresh.' : 'Server unreachable. Using saved content. Tap to retry.') : 'No server configured. Using built-in content.')} />

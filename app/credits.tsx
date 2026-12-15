@@ -2,38 +2,53 @@ import React from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { Stack } from 'expo-router';
 import { column, MIN_TOUCH, P, raised, Screen, SectionTitle, type, useTheme } from '@/ui';
-import { allRecords } from '@/credits/records';
+import { useContent } from '@/content';
+import { audioShown, BANIDB_CREDIT, BANIDB_LOGO_WAITING, fontsShown, KHANDA_CREDIT, photosShown, type SourceRow } from '@/credits/records';
 import { openLink } from '@/links/open';
 
-// Credits (job 121): every picture in the app with its author, licence and source, and the text and font sources.
-export default function Credits() {
+// Credits (jobs 121 and 122, feat_credits_page): the text source, the fonts, every picture and the audio sources with
+// their licences. Each list comes from src/credits/records.ts; a list with no rows is hidden, never shown as a dummy.
+function LinkRow({ row, label }: { row: SourceRow; label: string }) {
   const t = useTheme();
-  const records = allRecords();
+  return (
+    <View style={[raised(t), { padding: 16, marginBottom: 12 }]}>
+      <Text style={[type.heading, { color: t.ink }]}>{row.title}</Text>
+      <Text style={[type.body, { color: t.sub }]}>By {row.by}</Text>
+      <Text style={[type.body, { color: t.sub }]}>{`Licence: ${row.licence}.${row.checked ? ' Checked ' + row.checked + '.' : ''}`}</Text>
+      {row.note ? <Text style={[type.small, { color: t.sub, marginTop: 4 }]}>{row.note}</Text> : null}
+      <Pressable
+        accessibilityRole="link"
+        accessibilityLabel={`${label} for ${row.title}`}
+        onPress={() => openLink(row.link)}
+        style={{ minHeight: MIN_TOUCH, justifyContent: 'center' }}
+      >
+        <Text style={[type.label, { color: t.ink, textDecorationLine: 'underline' }]}>{label}</Text>
+      </Pressable>
+    </View>
+  );
+}
+
+export default function Credits() {
+  const { on } = useContent();
+  const photos = photosShown().map((r) => ({ id: r.id, title: r.title, by: r.author, licence: r.licence, link: r.source, checked: r.checked, note: r.note }));
+  const fonts = fontsShown();
+  const audio = audioShown();
+  if (!on('credits_page')) return <Screen style={column}><Stack.Screen options={{ title: 'Credits' }} /><P muted>Credits are not switched on.</P></Screen>;
   return (
     <Screen style={column}>
       <Stack.Screen options={{ title: 'Credits' }} />
-      <SectionTitle title="Pictures" />
-      {records.length === 0 ? <P muted>No licensed pictures are shown yet.</P> : null}
-      {records.map((r) => (
-        <View key={r.id} style={[raised(t), { padding: 16, marginBottom: 12 }]}>
-          <Text style={[type.heading, { color: t.ink }]}>{r.title}</Text>
-          <Text style={[type.body, { color: t.sub }]}>By {r.author}</Text>
-          <Text style={[type.body, { color: t.sub }]}>Licence: {r.licence}. Checked {r.checked}.</Text>
-          <Text style={[type.small, { color: t.sub, marginTop: 4 }]}>{r.note}</Text>
-          <Pressable
-            accessibilityRole="link"
-            accessibilityLabel={`Open the source page for ${r.title}`}
-            onPress={() => openLink(r.source)}
-            style={{ minHeight: MIN_TOUCH, justifyContent: 'center' }}
-          >
-            <Text style={[type.label, { color: t.ink, textDecorationLine: 'underline' }]}>Source and licence</Text>
-          </Pressable>
-        </View>
-      ))}
-      <SectionTitle title="Drawings" />
-      <P muted>The Khanda, the Ik Onkar sign and all other drawings in the app were drawn for Sangat Saathi.</P>
       <SectionTitle title="Gurbani" />
-      <P muted>Gurbani text courtesy of BaniDB (banidb.com), shown as given.</P>
+      <P muted>{BANIDB_CREDIT}</P>
+      {BANIDB_LOGO_WAITING ? <P muted style={{ fontSize: 13 }}>The BaniDB logo is waiting for BaniDB's reply and is not shown.</P> : null}
+      {photos.length ? <SectionTitle title="Pictures" /> : null}
+      {photos.map((r) => <LinkRow key={r.id} row={r} label="Source and licence" />)}
+      <SectionTitle title="Drawings" />
+      <P muted>{KHANDA_CREDIT}</P>
+      <P muted>The Ik Onkar sign and all other drawings in the app were drawn for Sangat Saathi.</P>
+      {fonts.length ? <SectionTitle title="Fonts" /> : null}
+      {fonts.map((r) => <LinkRow key={r.id} row={r} label="Font page" />)}
+      {audio.length ? <SectionTitle title="Audio" /> : null}
+      {audio.map((r) => <LinkRow key={r.id} row={r} label="Source page" />)}
     </Screen>
   );
 }
