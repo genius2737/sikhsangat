@@ -47,6 +47,7 @@ export default function Listen() {
   const [tab, setLocalTab] = useState<ListenKind>(() => saved.tab ?? (radio.length || radioLinks.length || !(kirtan.length || kirtanLinks.length) ? 'radio' : 'kirtan'));
   // Rows set to open the official page: the source's own page in the browser (the Amritvela row: the in-app screen).
   const [linkFailed, setLinkFailed] = useState<string | null>(null);
+  const [pickedQuality, setPickedQuality] = useState<Record<string, string>>({}); // station key -> chosen sound quality
   const openLink = async (l: ListenLink) => {
     setLinkFailed(null);
     const how = linkPlay(l, radioOn);
@@ -114,22 +115,32 @@ export default function Listen() {
   // A link to the source's own page or player: no play button, it opens there (credit on the line below the name).
   // With Radio on, a link with an official stream plays here (play button and state), one with an official embed
   // player opens it above the list; the rest open their own site.
-  const linkRow = (l: ListenLink) => {
+  const linkRow = (station: ListenLink) => {
+    const l = station.qualities?.find((q) => q.key === pickedQuality[station.key]) ?? station;
     const how = linkPlay(l, radioOn);
     const it = how === 'stream' ? linkToItem(l) : null;
     const isCurrent = !!it && current?.key === it.key;
     const active = isCurrent && phase !== 'paused' && phase !== 'error';
     const state = isCurrent ? (phase === 'error' ? "Couldn't play" : phaseLabel[phase]) : '';
     const icon = how === 'embed' ? 'radio-outline' : how === 'amritvela' && on('amritvela') ? 'chevron-forward' : 'open-outline';
-    return (
+    const row = (
       <ListItem
-        key={l.key}
-        label={l.title}
+        key={station.key}
+        label={station.title}
         detail={[state, l.gurmukhi, linkSubtitle(l, radioOn)].filter(Boolean).join(' · ')}
         onPress={() => openLink(l)}
         right={how === 'stream' ? <PlayMark playing={active} current={isCurrent} />
           : <View style={{ width: 40, alignItems: 'center' }}><Icon name={icon} size={20} color={t.sub} accessibilityLabel={how === 'embed' ? PLAY_TEXT.embedHere : "Opens the source's own page"} /></View>}
       />
+    );
+    if (!station.qualities) return row;
+    return (
+      <View key={station.key}>
+        {row}
+        <ScrollRow compact contentContainerStyle={{ gap: 8, paddingHorizontal: 16, paddingBottom: 8 }}>
+          {station.qualities.map((q) => <Pill key={q.key} label={q.quality || 'Standard'} active={q.key === l.key} onPress={() => setPickedQuality((p) => ({ ...p, [station.key]: q.key }))} accessibilityLabel={"${station.title}, sound quality ${q.quality || 'Standard'}"} />)}
+        </ScrollRow>
+      </View>
     );
   };
 

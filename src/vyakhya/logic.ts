@@ -176,10 +176,16 @@ export const itemsFor = (items: VyakhyaItem[], t: Topic) =>
   t.baniId != null ? forBani(items, t.baniId) : t.from === t.to ? forAng(items, t.from!) : forRange(items, t.from!, t.to!);
 
 // ---------- filters ----------
-export const speakers = (items: VyakhyaItem[]) => [...new Set(items.map((i) => i.speaker))].sort((a, b) => a.localeCompare(b));
+// One person once: 'Giani Thakur Singh', 'Giani Thakur Singh Ji' and 'Giani Thakur Singh (Patiala Wale)' are the same name in a list.
+export const speakerKey = (s: string) => s.normalize('NFC').toLocaleLowerCase().replace(/\([^)]*\)/g, ' ').replace(/[^\p{L}\p{N}\s]/gu, ' ').split(/\s+/).filter((w) => w && w !== 'ji').join(' ');
+export const speakers = (items: VyakhyaItem[]) => {
+  const byKey = new Map<string, string>();
+  for (const i of items) { const k = speakerKey(i.speaker); const have = byKey.get(k); if (!have || i.speaker.length < have.length) byKey.set(k, i.speaker); }
+  return [...byKey.values()].sort((a, b) => a.localeCompare(b));
+};
 export const languages = (items: VyakhyaItem[]) => LANGUAGES.filter((l) => items.some((i) => i.language === l));
 export const filterItems = (items: VyakhyaItem[], f: { language?: string; speaker?: string }) =>
-  items.filter((i) => (!f.language || f.language === ALL || i.language === f.language) && (!f.speaker || f.speaker === ALL || i.speaker === f.speaker));
+  items.filter((i) => (!f.language || f.language === ALL || i.language === f.language) && (!f.speaker || f.speaker === ALL || speakerKey(i.speaker) === speakerKey(f.speaker)));
 
 // Counts for a row of the Vyakhya screen, after the filters.
 export function topicCounts(items: VyakhyaItem[], t: Topic, f: { language?: string; speaker?: string } = {}) {

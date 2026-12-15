@@ -105,6 +105,9 @@ test('language and speaker filters', () => {
   const b = forBani(ITEMS, 2);
   assert.deepEqual(languages(b), ['pa', 'hi']);
   assert.deepEqual(speakers(b), ['Prof', 'S1', 'S2', 'S3']);
+  const gt = (id, speaker) => ({ ...b[0], id, speaker });
+  assert.deepEqual(speakers([gt('a', 'Giani Thakur Singh'), gt('b', 'Giani Thakur Singh Ji'), gt('c', 'Giani Thakur Singh (Patiala Wale)')]), ['Giani Thakur Singh'], 'one person once');
+  assert.equal(filterItems([gt('a', 'Giani Thakur Singh'), gt('b', 'Giani Thakur Singh Ji')], { speaker: 'Giani Thakur Singh' }).length, 2);
   assert.deepEqual(filterItems(b, { language: 'hi' }).map((i) => i.id), ['m1']);
   assert.deepEqual(filterItems(b, { speaker: 'S3' }).map((i) => i.id), ['pg']);
   assert.equal(filterItems(b, { language: ALL, speaker: ALL }).length, b.length);
