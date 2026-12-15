@@ -15,7 +15,7 @@ const BASE = 'https://api.banidb.com/v2';
 // hindi and hindiTranslit are filled wherever BaniDB returns them (SGGS by Ang, Nitnem banis, Hukamnama: checked live
 // 2026-12-01, translation.hi.ss / .sts and transliteration.hi). punjabi here is translation.pu.ss.unicode; the Granths
 // screens have their own mapper with more fallbacks (src/sources/logic.ts).
-export type Verse = { id: string; gurmukhi: string; english: string; translit: string; ang?: number; line?: number; punjabi?: string; hindi?: string; hindiTranslit?: string };
+export type Verse = { header?: number; paragraph?: number; id: string; gurmukhi: string; english: string; translit: string; ang?: number; line?: number; punjabi?: string; hindi?: string; hindiTranslit?: string };
 
 const pick = (...v: unknown[]): string => v.find((x): x is string => typeof x === 'string' && x.trim().length > 0) ?? '';
 
@@ -30,6 +30,9 @@ export function toVerse(raw: any, i = 0): Verse {
     english: pick(en.bdb, en.ssk, en.ms, line?.translation?.english?.default),
     translit: pick(tl.en, tl.english, tl.english?.text),
   };
+  // BaniDB's own structure of a bani (heading lines, paragraphs): used by the Sections pane, never shown as text.
+  if (Number.isInteger(raw?.header)) v.header = raw.header;
+  if (Number.isInteger(raw?.paragraph)) v.paragraph = raw.paragraph;
   if (Number.isInteger(line?.pageNo)) v.ang = line.pageNo;
   if (Number.isInteger(line?.lineNo)) v.line = line.lineNo;
   const hindi = pick(line?.translation?.hi?.ss, line?.translation?.hi?.sts);
