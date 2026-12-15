@@ -406,6 +406,7 @@ const CONFIG_FIELDS = [
   { key: 'feat_sggs', label: 'Feature: Guru Granth Sahib reader', type: 'select', options: ['on', 'off'] },
   { key: 'feat_gurdwara_details', label: 'Feature: Gurdwara details (directions, phone and website when OpenStreetMap has them)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_sehaj', label: 'Feature: Sehaj Paath - Giani Mehnga Singh (in Guru Granth Sahib; plays the files in SEHAJ_AUDIO_DIR)', type: 'select', options: ['on', 'off'] },
+  { key: 'feat_barakhadi', label: 'Feature: Barakhadi chart in Learn Gurmukhi (each consonant with every vowel sign, and a practice round; text only, no audio)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_sehaj_speed_fix', label: 'Feature: Sehaj Paath corrected speed (plays the copies in SEHAJ_CORRECTED_DIR; their word timing is scaled, not verified)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_listen', label: 'Feature: Radio & Kirtan', type: 'select', options: ['on', 'off'] },
   { key: 'feat_simran', label: 'Feature: Simran counter', type: 'select', options: ['on', 'off'] },

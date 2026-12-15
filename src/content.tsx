@@ -62,6 +62,7 @@ const DEFAULT_CONFIG: Config = {
   feat_inapp_external_player: 'off', // SoundCloud and SikhNet Play links play inside our own player screen (src/inapp/logic.ts)
   feat_path_side_pane: 'off', // Sections side pane in every bani reader: jump to any ashtpadi / pauri / shabad, search by first letters, resume
   feat_list_search: 'off', // search inside Sehaj Paath, Amrit Keertan, Karaoke and News
+  feat_barakhadi: 'off',
   feat_search_scopes: 'off', // search everywhere or only in this section, a box in every long list (src/search/scopes.ts)
   feat_a11y_pass: 'off',
   feat_reduced_motion: 'off',
