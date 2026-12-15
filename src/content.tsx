@@ -51,6 +51,7 @@ const DEFAULT_CONFIG: Config = {
   feat_repeat_all: 'off',
   feat_practice_score: 'off',
   feat_harmonium_tutor_landscape: 'off',
+  feat_gurdwara_details: 'off', // Gurdwara finder: a details panel per place with directions (in-app OpenStreetMap), and phone / website when OpenStreetMap has them
   feat_share_card: 'off',
   feat_inapp_links: 'off', // links open inside the app: media plays in our player, pages in the viewer, one labelled website button where a site refuses (src/links/plan.ts)
   feat_list_search: 'off', // search inside Sehaj Paath, Amrit Keertan, Karaoke and News
