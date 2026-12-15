@@ -1,0 +1,18 @@
+{
+  "note": "Cut from real OpenStreetMap answers near Amritsar (15 Dec 2026), with a few cases added. Map data (c) OpenStreetMap contributors, ODbL.",
+  "elements": [
+    { "type": "node", "id": 1, "lat": 31.6252, "lon": 74.877, "tags": { "amenity": "place_of_worship", "religion": "sikh", "name": "Jama Masjid Jaan Mohammad" } },
+    { "type": "node", "id": 2, "lat": 31.621, "lon": 74.877, "tags": { "amenity": "place_of_worship", "religion": "sikh" } },
+    { "type": "node", "id": 3, "lat": 31.6211, "lon": 74.877, "tags": { "amenity": "place_of_worship", "religion": "sikh", "name": "  " } },
+    { "type": "node", "id": 4, "lat": 31.64, "lon": 74.877, "tags": { "amenity": "place_of_worship", "religion": "sikh", "name": "Gurudwara Ramsar Sahib" } },
+    { "type": "way", "id": 5, "center": { "lat": 31.64017, "lon": 74.877 }, "tags": { "amenity": "place_of_worship", "religion": "sikh", "name": "Gurdwara Ramsar Sahib Ji", "addr:street": "Ramsar Road", "opening_hours": "Mo-Su 07:00-10:00, 15:00-18:00", "langar": "yes" } },
+    { "type": "node", "id": 6, "lat": 31.63, "lon": 74.877, "tags": { "amenity": "place_of_worship", "religion": "sikh", "name": "Gurudwara Bibeksar Sahib" } },
+    { "type": "way", "id": 7, "center": { "lat": 31.63016, "lon": 74.877 }, "tags": { "amenity": "place_of_worship", "religion": "sikh", "name": "ਗੁਰੂਦੁਆਰਾ ਬਿਬੇਕਸਰ ਸਾਹਿਬ" } },
+    { "type": "way", "id": 8, "center": { "lat": 31.62, "lon": 74.8765 }, "tags": { "amenity": "place_of_worship", "religion": "sikh", "name": "Shri Harmandir Sahib", "name:hi": "श्री हरिमन्दिर साहिब (स्वर्ण मन्दिर)", "name:pa": "ਤਖ਼ਤ ਸ੍ਰੀ ਹਰਿਮੰਦਰ ਸਾਹਿਬ", "alt_name": "Golden Temple", "service_times": "24/7" } },
+    { "type": "node", "id": 9, "lat": 31.6225, "lon": 74.877, "tags": { "amenity": "place_of_worship", "religion": "sikh", "name": "Shiv Mandir" } },
+    { "type": "node", "id": 10, "lat": 31.6226, "lon": 74.877, "tags": { "amenity": "place_of_worship", "religion": "sikh", "name": "Bibi Kaulan Sthan", "denomination": "sunni" } },
+    { "type": "node", "id": 11, "lat": 31.6227, "lon": 74.877, "tags": { "amenity": "place_of_worship", "religion": "hindu", "name": "Durgiana Tirath" } },
+    { "type": "node", "id": 12, "lat": 31.625, "lon": 74.877, "tags": { "amenity": "place_of_worship", "religion": "sikh", "name": "Gurdwara Sahib" } },
+    { "type": "node", "id": 13, "lat": 31.635, "lon": 74.877, "tags": { "amenity": "place_of_worship", "religion": "sikh", "name": "Gurdwara Sahib" } }
+  ]
+}

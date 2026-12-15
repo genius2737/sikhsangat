@@ -1,11 +1,11 @@
 // Every word the Favourites folders show. English first; the Punjabi (PA) and Hindi (HI) labels are marked
 // needs-review until a native speaker has read them (docs/FAVOURITES.md). Folder names the person types are kept as typed.
 export const S = {
-  title: 'Favourites',
-  save: 'Add to Favourites',
-  saved: 'In Favourites',
-  pick: 'Add to Favourites',
-  pickHelp: 'Choose the folders for this item. Kept on this phone.',
+  title: 'Saved',
+  save: 'Save',
+  saved: 'Saved',
+  pick: 'Saved',
+  pickHelp: 'Choose folders if you like. Each choice is kept at once, on this phone.',
   done: 'Done',
   newFolder: 'New folder',
   newFolderHint: 'Folder name',
@@ -21,28 +21,28 @@ export const S = {
   delete: 'Delete folder',
   deleteNote: 'Items in it stay saved.',
   deleted: (n: string) => `Folder "${n}" deleted.`,
-  removed: 'Removed from Favourites.',
+  removed: 'Removed from Saved.',
   undo: 'Undo',
-  remove: 'Remove from Favourites',
+  remove: 'Remove from Saved',
   move: 'Move to a folder',
   moveTitle: 'Move to',
   moved: (n: string) => `Moved to "${n}".`,
   search: 'Search in this folder',
   sortBy: 'Sort',
   sorts: { recent: 'Newest', oldest: 'Oldest', name: 'Name', kind: 'Kind' } as Record<string, string>,
-  emptyAll: 'Nothing in Favourites yet. Tap the heart on a bani, story, shabad, news item, lesson or station to keep it here.',
+  emptyAll: 'Nothing saved yet. Tap the heart on a bani, story, shabad, news item, lesson or station to keep it here.',
   emptyFolder: 'This folder is empty. Open an item and tap the heart to add it here, or move one in.',
   noMatch: 'Nothing matches your search.',
-  offlineNote: 'Offline: your Favourites are kept on this phone, and items open when they are on the phone.',
+  offlineNote: 'Offline: your saved items are kept on this phone, and items open when they are on the phone.',
   export: 'Export',
   import: 'Import',
-  exportTitle: 'Export Favourites',
+  exportTitle: 'Export Saved',
   exportHelp: 'A plain text file of your folders and items. Keep it or share it.',
-  importTitle: 'Import Favourites',
+  importTitle: 'Import Saved',
   importHelp: 'Paste an exported file here. Items are added; nothing you have is removed.',
   importBox: 'Exported text',
   imported: (a: number, f: number) => `Added ${a} item${a === 1 ? '' : 's'} and ${f} folder${f === 1 ? '' : 's'}.`,
-  importBad: 'That does not look like a Favourites export.',
+  importBad: 'That does not look like an export of Saved.',
   importBig: 'That text is too long.',
   nameEmpty: 'Type a name.',
   nameLong: 'That name is too long.',
@@ -52,6 +52,6 @@ export const S = {
   seedNames: { 'f-nitnem': 'Nitnem', 'f-kirtan': 'Kirtan' } as Record<string, string>,
 };
 export const PA_REVIEW = 'needs-review' as const; // every string below needs a native Punjabi check
-export const PA = { title: 'ਮਨਪਸੰਦ', newFolder: 'ਨਵਾਂ ਫੋਲਡਰ', notInFolder: 'ਫੋਲਡਰ ਤੋਂ ਬਿਨਾਂ', done: 'ਹੋ ਗਿਆ' };
+export const PA = { title: 'ਸੰਭਾਲੇ ਹੋਏ', newFolder: 'ਨਵਾਂ ਫੋਲਡਰ', notInFolder: 'ਫੋਲਡਰ ਤੋਂ ਬਿਨਾਂ', done: 'ਹੋ ਗਿਆ' };
 export const HI_REVIEW = 'needs-review' as const; // every string below needs a native Hindi check
-export const HI = { title: 'पसंदीदा', newFolder: 'नया फ़ोल्डर', notInFolder: 'फ़ोल्डर के बिना', done: 'हो गया' };
+export const HI = { title: 'सहेजे गए', newFolder: 'नया फ़ोल्डर', notInFolder: 'फ़ोल्डर के बिना', done: 'हो गया' };

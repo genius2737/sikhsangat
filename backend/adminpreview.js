@@ -754,7 +754,7 @@
   const OVERPASS = 'https://overpass-api.de/api/interpreter';
   const OVERPASS_MIRROR = 'https://overpass.private.coffee/api/interpreter';
   const roundCoord = (n) => Math.round(n * 1000) / 1000;
-  const overpassQuery = (o, radiusKm) => `[out:json][timeout:30];nwr["amenity"="place_of_worship"]["religion"="sikh"](around:${Math.round(radiusKm * 1000)},${roundCoord(o.lat)},${roundCoord(o.lon)});out center tags 120;`;
+  const overpassQuery = (o, radiusKm) => `[out:json][timeout:30];nwr["amenity"="place_of_worship"]["religion"="sikh"](around:${Math.round(radiusKm * 1000)},${roundCoord(o.lat)},${roundCoord(o.lon)});out center tags 600;`;
   function distanceKm(a, b) {
     const R = 6371, rad = (d) => (d * Math.PI) / 180;
     const dLat = rad(b.lat - a.lat), dLon = rad(b.lon - a.lon);

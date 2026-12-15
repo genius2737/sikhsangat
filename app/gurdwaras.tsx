@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Keyboard, ScrollView, Text, View } from 'react-native';
 import { Button, Card, H, ListGroup, ListItem, P, Pill, Row, type, useTheme } from '@/ui';
 import { EmptySearch } from '@/art';
@@ -31,18 +31,33 @@ export default function Gurdwaras() {
   const [blocked, setBlocked] = useState(false);
   const [city, setCity] = useState('');
 
-  const run = async (s: Search, km: number) => {
+  // While a search runs: the seconds so far, and after 5 seconds a way to stop it. `job` marks which search is current,
+  // so an answer that arrives after Cancel is ignored.
+  const job = useRef<AbortController | null>(null);
+  const [secs, setSecs] = useState(0);
+  useEffect(() => {
+    if (!busy) { setSecs(0); return; }
+    const since = Date.now();
+    const h = setInterval(() => setSecs(Math.floor((Date.now() - since) / 1000)), 1000);
+    return () => clearInterval(h);
+  }, [!busy]);
+  useEffect(() => () => job.current?.abort(), []);
+  const newJob = () => { job.current?.abort(); return (job.current = new AbortController()); };
+  const cancel = () => { job.current?.abort(); setBusy(''); setError(errorText('cancelled')); };
+
+  const run = async (s: Search, km: number, ctl = newJob()) => {
     search.current = s;
     setBusy('Searching OpenStreetMap…'); setError('');
     try {
-      const list = await findGurdwaras(s.origin, km, { onStatus: setBusy });
+      const list = await findGurdwaras(s.origin, km, { onStatus: setBusy, signal: ctl.signal });
+      if (ctl.signal.aborted) return;
       setPlaces(list); setShownFor(`within ${km} km of ${s.label}`);
       // An empty answer never replaces useful saved results.
       if (list.length) save({ places: list, radiusKm: km, label: s.label, savedAt: Date.now() });
     } catch (e) {
-      setError(errorText(e instanceof FinderError ? e.kind : 'bad'));
+      if (!ctl.signal.aborted) setError(errorText(e instanceof FinderError ? e.kind : 'bad'));
     } finally {
-      setBusy('');
+      if (!ctl.signal.aborted) setBusy('');
     }
   };
 
@@ -57,8 +72,10 @@ export default function Gurdwaras() {
 
   const askAndLocate = async () => {
     setExplain(false); setBusy('Finding your location…'); setError('');
+    const ctl = newJob();
     const r = await locate();
-    if (r.ok) return run({ origin: r.origin, label: 'your location' }, radiusKm);
+    if (ctl.signal.aborted) return;
+    if (r.ok) return run({ origin: r.origin, label: 'your location' }, radiusKm, ctl);
     setBusy('');
     if (r.reason === 'denied') { setBlocked((await locationPermission()) === 'blocked'); openCity('No problem. Type a city or town and we will search there.'); }
     else if (r.reason === 'off') openCity('Location services are switched off on this phone. Turn them on, or type a city instead.');
@@ -72,10 +89,13 @@ export default function Gurdwaras() {
     if (busy) return;
     if (!city.trim()) { setCityNote('Type the name of a city or town first, for example Southall or Amritsar.'); return; }
     setBusy('Looking up the place…'); setError('');
+    const ctl = newJob();
     try {
-      const g = await geocodeCity(city);
-      await run({ origin: { lat: g.lat, lon: g.lon }, label: g.label }, radiusKm);
+      const g = await geocodeCity(city, { signal: ctl.signal });
+      if (ctl.signal.aborted) return;
+      await run({ origin: { lat: g.lat, lon: g.lon }, label: g.label }, radiusKm, ctl);
     } catch (e) {
+      if (ctl.signal.aborted) return;
       setBusy('');
       setError(errorText(e instanceof FinderError ? e.kind : 'bad'));
     }
@@ -138,9 +158,15 @@ export default function Gurdwaras() {
       ) : null}
 
       {busy ? (
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 12 }} accessibilityLiveRegion="polite">
-          <ActivityIndicator color={t.icon} />
-          <P muted>{busy}</P>
+        <View style={{ paddingVertical: 12, gap: 8 }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+            <ActivityIndicator color={t.icon} />
+            <View style={{ flex: 1 }}>
+              <View accessibilityLiveRegion="polite"><P muted>{busy}</P></View>
+              <Text style={[type.small, { color: t.sub }]}>This can take up to a minute. {secs} seconds so far.</Text>
+            </View>
+          </View>
+          {secs >= 5 ? <Button title="Cancel search" tone="ghost" icon="close" onPress={cancel} /> : null}
         </View>
       ) : null}
 
