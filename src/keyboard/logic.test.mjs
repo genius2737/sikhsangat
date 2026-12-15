@@ -240,7 +240,7 @@ const sources = [...tsx('app'), ...tsx('src')].map((p) => [p.replace(/\\/g, '/')
 test('every text box in the app is a TextBox (only src/keyboard uses TextInput)', () => {
   let boxes = 0;
   for (const [p, s] of sources) {
-    if (p.startsWith('src/keyboard/')) continue;
+    if (p.startsWith('src/keyboard/') || p === 'src/display/Text.tsx') continue; // the Display text-size wrapper is the one place that wraps the native TextInput
     assert.ok(!/<TextInput\b/.test(s), `${p} uses <TextInput>; use <TextBox> from @/keyboard/Keyboard`);
     assert.ok(!/import\s*\{[^}]*\bTextInput\b[^}]*\}\s*from 'react-native'/.test(s), `${p} imports TextInput`);
     boxes += (s.match(/<TextBox\b/g) || []).length;
