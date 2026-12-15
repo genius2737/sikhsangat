@@ -55,6 +55,7 @@ const DEFAULT_CONFIG: Config = {
   feat_lockscreen_controls: 'off', // web: Play, Pause, Next, Previous, title and ragi on the lock screen / notification (browser Media Session)
   feat_repeat_all: 'off',
   feat_kirtan_alarm: 'off', // Gurbani alarm: a weekly wake-up notification that opens the player and starts a chosen kirtan
+  feat_calendar_nanakshahi: 'off', // Nanakshahi date and month list on the Calendar (2003 Nanakshahi date and months, and every event of the month shown; needs Calendar on)
   feat_practice_score: 'off',
   feat_resume_listening: 'off', // Continue card on Home and Listen resumes the last track at its saved position (kept on this phone only)
   feat_harmonium_tutor_landscape: 'off',
