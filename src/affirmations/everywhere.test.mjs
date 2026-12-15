@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {
   CAPS, DEFAULT_PREFS, SCREEN_GROUPS, SPEEDS, cleanPrefs, cleanRows, clampFade, clampGap, clampOpacity, createLimiter,
-  groupOf, isReaderPath, mayRun, mayShowHere, opacityAt, pickLine, placeFor, planFor, WORD_COLOUR,
+  groupOf, isReaderPath, mayRun, mayShowHere, opacityAt, pickLine, placeFor, planFor, WORD_COLOUR, statusOf, STATUS_TEXT,
 } from './everywhere.ts';
 import { TEXT } from './everywhereText.ts';
 
@@ -137,3 +137,15 @@ test('words make no subliminal or medical claims, and Punjabi and Hindi exist fo
   assert.match(TEXT.title.en, /Background affirmations/);
 });
 console.log(`\n${n} tests passed`);
+
+// Job 217: the row in Settings can always say what the layer is doing, or why nothing shows.
+{
+  const on = { ...DEFAULT_PREFS, on: true, noticeAccepted: true };
+  assert.equal(statusOf(DEFAULT_PREFS, 3, '/settings'), 'off');
+  assert.equal(statusOf({ ...on, paused: true }, 3, '/settings'), 'paused');
+  assert.equal(statusOf(on, 0, '/settings'), 'noLines');
+  assert.equal(statusOf({ ...on, excluded: ['settings'] }, 3, '/settings'), 'hiddenHere');
+  assert.equal(statusOf(on, 3, '/settings'), 'on');
+  assert.equal(Object.keys(STATUS_TEXT).length, 5);
+  console.log('ok  : status of the layer');
+}

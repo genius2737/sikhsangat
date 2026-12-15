@@ -24,7 +24,7 @@ export const TEXT = {
   speedHelp: { en: 'Even the quick speed shows at most one line every 4 seconds. The safety limits cannot be changed.', pa: 'ਤੇਜ਼ ਰਫ਼ਤਾਰ ਵਿੱਚ ਵੀ 4 ਸਕਿੰਟ ਵਿੱਚ ਇੱਕ ਤੋਂ ਵੱਧ ਸਤਰ ਨਹੀਂ ਆਉਂਦੀ। ਸੁਰੱਖਿਆ ਹੱਦਾਂ ਬਦਲੀਆਂ ਨਹੀਂ ਜਾ ਸਕਦੀਆਂ।', hi: 'तेज़ गति में भी 4 सेकंड में एक से ज़्यादा पंक्ति नहीं आती। सुरक्षा सीमाएँ बदली नहीं जा सकतीं।' },
   list: { en: 'Which list', pa: 'ਕਿਹੜੀ ਸੂਚੀ', hi: 'कौन सी सूची' },
   all: { en: 'All', pa: 'ਸਾਰੀਆਂ', hi: 'सभी' },
-  noLines: { en: 'No lines yet. They are added in the dashboard, so nothing is shown.', pa: 'ਅਜੇ ਕੋਈ ਸਤਰ ਨਹੀਂ। ਇਹ ਡੈਸ਼ਬੋਰਡ ਵਿੱਚ ਜੋੜੀਆਂ ਜਾਂਦੀਆਂ ਹਨ, ਇਸ ਲਈ ਕੁਝ ਨਹੀਂ ਦਿਸੇਗਾ।', hi: 'अभी कोई पंक्ति नहीं। ये डैशबोर्ड में जोड़ी जाती हैं, इसलिए कुछ नहीं दिखेगा।' },
+  noLines: { en: 'No lines yet, so nothing is shown.', pa: 'ਅਜੇ ਕੋਈ ਸਤਰ ਨਹੀਂ, ਇਸ ਲਈ ਕੁਝ ਨਹੀਂ ਦਿਸੇਗਾ।', hi: 'अभी कोई पंक्ति नहीं, इसलिए कुछ नहीं दिखेगा।' },
   exclude: { en: 'Do not show on these screens', pa: 'ਇਹਨਾਂ ਸਕਰੀਨਾਂ ਉੱਤੇ ਨਾ ਦਿਖਾਓ', hi: 'इन स्क्रीनों पर न दिखाएँ' },
   groups: {
     home: { en: 'Home', pa: 'ਮੁੱਖ ਪੰਨਾ', hi: 'होम' },

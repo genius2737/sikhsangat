@@ -4,27 +4,31 @@ import React from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { Icon } from '@/art/Icon';
 import { Button, GText, MIN_TOUCH, ProgressBar, radius, raised, type, useTheme } from '@/ui';
+import { useChrome } from '@/chrome/useChrome';
 
 export function NitnemHero({ title, count, total, onStart }: { title: string; count: number; total: number; onStart: () => void }) {
   const t = useTheme();
+  const ct = useChrome();
   return (
     <View style={{ backgroundColor: t.navy, borderRadius: radius.card, padding: 20, gap: 14, marginTop: 8 }}>
       <View>
         <Text accessibilityRole="header" style={[type.title, { color: t.onNavy }]}>{title}</Text>
-        <Text style={[type.label, { color: t.onNavySub, marginTop: 4 }]}>{`Read today: ${count} of ${total}`}</Text>
+        <Text style={[type.label, { color: t.onNavySub, marginTop: 4 }]}>{ct('Read today: {count} of {total}', { count, total })}</Text>
       </View>
-      <Button title={count > 0 && count < total ? 'Continue' : 'Start'} tone="accent" icon="arrow-forward" onPress={onStart} />
+      <Button title={ct(count > 0 && count < total ? 'Continue' : 'Start')} tone="accent" icon="arrow-forward" onPress={onStart} />
     </View>
   );
 }
 
-export function NitnemRow({ n, gurmukhi, title, status, progress, onPress }: { n: number; gurmukhi?: string; title: string; status: string; progress: number; onPress: () => void }) {
+// `title` is left out when the Gurmukhi name is the only one wanted (Punjabi).
+export function NitnemRow({ n, gurmukhi, title, status, progress, onPress }: { n: number; gurmukhi?: string; title?: string; status: string; progress: number; onPress: () => void }) {
   const t = useTheme();
+  const ct = useChrome();
   return (
     <Pressable
       onPress={onPress}
       accessibilityRole="button"
-      accessibilityLabel={`${title}${status ? ', ' + status : ''}`}
+      accessibilityLabel={`${title ?? gurmukhi}${status ? ', ' + status : ''}`}
       style={({ pressed }) => [raised(t), { flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: MIN_TOUCH + 28, paddingHorizontal: 14, paddingVertical: 12, marginTop: 12 }, pressed && { backgroundColor: t.sand }]}
     >
       <View style={{ width: 36, height: 36, borderRadius: radius.round, backgroundColor: t.accent, alignItems: 'center', justifyContent: 'center' }}>
@@ -32,10 +36,10 @@ export function NitnemRow({ n, gurmukhi, title, status, progress, onPress }: { n
       </View>
       <View style={{ flex: 1, gap: 2 }}>
         {gurmukhi ? <GText size={20}>{gurmukhi}</GText> : null}
-        <Text style={[type.body, { color: t.sub }]}>{title}</Text>
+        {title ? <Text style={[type.body, { color: t.sub }]}>{title}</Text> : null}
         {progress > 0 ? <View style={{ marginTop: 4 }}><ProgressBar value={progress} /></View> : null}
       </View>
-      <Text style={[type.label, { color: t.ink }]}>{status || 'Read'}</Text>
+      <Text style={[type.label, { color: t.ink }]}>{status || ct('Read')}</Text>
       <Icon name="chevron-forward" size={18} color={t.sub} />
     </Pressable>
   );

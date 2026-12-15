@@ -276,6 +276,8 @@ export function Button({ title, onPress, tone = 'primary', icon, style, disabled
     tone === 'accent' ? { bg: t.accent, fg: t.onAccent, border: t.accent }
     : tone === 'ghost' ? { bg: 'transparent', fg: navy ? t.onNavy : t.ink, border: navy ? t.onNavySub : t.line }
     : { bg: t.primary, fg: t.onPrimary, border: t.primary };
+  // Disabled: no fill and the quiet text colour (4.5:1), rather than fading the words.
+  if (disabled) Object.assign(look, { bg: 'transparent', fg: navy ? t.onNavySub : t.sub, border: navy ? t.onNavySub : t.line });
   return (
     <Pressable
       onPress={onPress}
@@ -283,7 +285,7 @@ export function Button({ title, onPress, tone = 'primary', icon, style, disabled
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
       accessibilityState={{ disabled: !!disabled }}
-      style={({ pressed }) => [styles.btn, { backgroundColor: look.bg, borderColor: look.border }, style, pressed && styles.pressed, disabled && styles.disabled]}
+      style={({ pressed }) => [styles.btn, { backgroundColor: look.bg, borderColor: look.border }, style, pressed && styles.pressed]}
     >
       <Text style={[type.bodyStrong, { color: look.fg }]}>{title}</Text>
       {icon ? <View {...decorative(a11y)}><Icon name={icon} size={18} color={look.fg} /></View> : null}
@@ -311,9 +313,10 @@ export function useReveal(active: boolean | undefined) {
 export function Pill({ label, active, onPress, icon, accessibilityLabel, disabled, tail = '' }: { label: string; active?: boolean; onPress: () => void; icon?: IconName; accessibilityLabel?: string; disabled?: boolean; tail?: string }) {
   const t = useTheme();
   const { compact, navy } = useContext(RowContext);
-  const fg = navy ? (active ? t.onAccent : t.onNavy) : active ? t.onPrimary : disabled ? t.sub : t.ink;
+  const off = disabled && !active; // the quiet text colour (4.5:1) and a dashed edge, not faded words
+  const fg = navy ? (active ? t.onAccent : off ? t.onNavySub : t.onNavy) : active ? t.onPrimary : off ? t.sub : t.ink;
   const fill = navy ? t.accent : t.primary;
-  const look = { backgroundColor: active ? fill : 'transparent', borderColor: active ? fill : navy ? t.onNavySub : t.line };
+  const look = { backgroundColor: active ? fill : 'transparent', borderColor: active ? fill : navy ? t.onNavySub : t.line, ...(off ? { borderStyle: 'dashed' as const } : null) };
   const a11y = useA11yPass();
   const onLayout = useReveal(active);
   const [held, setHeld] = useState(false);
@@ -338,7 +341,7 @@ export function Pill({ label, active, onPress, icon, accessibilityLabel, disable
       accessibilityRole="button"
       accessibilityState={{ selected: !!active, disabled: !!disabled }} {...pressedState(active)}
       accessibilityLabel={pillLabel(a11y, label, accessibilityLabel ?? (cut ? whole : undefined), icon)}
-      style={({ pressed }) => [compact ? styles.pillTarget : [styles.pill, look], pressed && styles.pressed, disabled && styles.disabled]}
+      style={({ pressed }) => [compact ? styles.pillTarget : [styles.pill, look], pressed && styles.pressed]}
     >
       {compact ? <View style={[styles.chip, look]}>{body}</View> : body}
     </Pressable>
@@ -432,7 +435,6 @@ export function SwitchRow({ label, detail, value, onChange, disabled, labelStyle
 const styles = StyleSheet.create({
   card: { padding: 18, marginBottom: 12 },
   pressed: { opacity: 0.85 },
-  disabled: { opacity: 0.4 },
   h: { marginBottom: 12, marginTop: 4 },
   section: { flexDirection: 'row', alignItems: 'center', marginTop: 16, marginBottom: 6, minHeight: MIN_TOUCH },
   sectionAction: { flexDirection: 'row', alignItems: 'center', gap: 2, minHeight: MIN_TOUCH, paddingLeft: 12 },

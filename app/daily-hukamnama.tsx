@@ -25,6 +25,7 @@ import { openLink } from '@/links/open';
 import { tidyMeaning } from '@/reader/closing';
 import { HukamLoading, HukamNotYet } from '@/dailyhukamnama/States';
 import { useApp } from '@/store';
+import { useChrome, useChromeLang } from '@/chrome/useChrome';
 import { setHukamReminder } from '@/notifications';
 
 // Today's Hukamnama (feat_daily_hukamnama, off by default): the Hukamnama of Sachkhand Sri Harmandir Sahib for a date,
@@ -73,6 +74,8 @@ function useFollow(day: HukamDay | null) {
 
 export default function DailyHukamnama() {
   const t = useTheme();
+  const ct = useChrome();
+  const words = useChromeLang();
   const { on } = useContent();
   const enabled = on('daily_hukamnama');
   const polish = usePolish();
@@ -152,7 +155,7 @@ export default function DailyHukamnama() {
   return (
     <Screen style={column}>
       <Stack.Screen options={{ title }} />
-      {loading && !day ? (polish ? <HukamLoading lang={lang} /> : <StateNote kind="loading" body="Loading…" />) : null}
+      {loading && !day ? (polish ? <HukamLoading lang={lang} /> : <StateNote kind="loading" body={ct('Loading…')} />) : null}
 
       {problem === 'notyet' && !day && polish ? (
         <HukamNotYet
@@ -172,7 +175,7 @@ export default function DailyHukamnama() {
           {/* The head of the page: the arch, the date, where it was taken, then the two recordings. */}
           <ArchCrown style={{ maxWidth: 360, alignSelf: 'center' }} />
           <Text accessibilityRole="header" style={[type.title, { color: t.ink, textAlign: 'center', marginTop: 4 }]}>{dayLabel(day.date)}</Text>
-          {note(calendarLine(new Date(day.date + 'T12:00:00')))}
+          {note(calendarLine(new Date(day.date + 'T12:00:00'), ct, words))}
           {note(tr('place', lang))}
           <Text style={[typo('label', tr('ang', lang)), { color: t.ink, textAlign: 'center', marginTop: 4 }]}>
             {[day.ang ? `${tr('ang', lang)} ${day.ang}` : null, day.time ? `${day.time} IST` : null].filter(Boolean).join(' · ')}

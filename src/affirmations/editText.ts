@@ -25,7 +25,7 @@ export const EDIT = {
   skipped: { en: 'not added (empty, too long, or Gurbani)', pa: 'ਨਹੀਂ ਜੋੜੀਆਂ (ਖ਼ਾਲੀ, ਬਹੁਤ ਲੰਮੀਆਂ, ਜਾਂ ਗੁਰਬਾਣੀ)', hi: 'नहीं जोड़ी गईं (खाली, बहुत लंबी, या गुरबाणी)' },
   // The background layer's list and status
   source: { en: 'Which words', pa: 'ਕਿਹੜੇ ਸ਼ਬਦ', hi: 'कौन से शब्द' },
-  ownerList: { en: 'The dashboard list', pa: 'ਡੈਸ਼ਬੋਰਡ ਦੀ ਸੂਚੀ', hi: 'डैशबोर्ड की सूची' },
+  ownerList: { en: 'The Sangat Saathi list', pa: 'ਸੰਗਤ ਸਾਥੀ ਦੀ ਸੂਚੀ', hi: 'संगत साथी की सूची' }, // NEEDS CHECK (job 217)
   readyPrefix: { en: 'Ready list', pa: 'ਤਿਆਰ ਸੂਚੀ', hi: 'तैयार सूची' },
   active: { en: 'Active', pa: 'ਚਾਲੂ', hi: 'चालू' },
   showing: { en: 'showing', pa: 'ਦਿਖ ਰਹੀਆਂ', hi: 'दिख रही हैं' },

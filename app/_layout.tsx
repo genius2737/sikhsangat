@@ -21,6 +21,7 @@ import { LinksBridge } from '@/links/Bridge';
 import MiniPlayer from '@/listen/MiniPlayer';
 import InPageSheet from '@/inpage/Sheet';
 import { useAutoSave } from '@/accounts/sync';
+import { useColourScheme } from '@/colourScheme';
 import { usePointsSync } from '@/points/store';
 import { useVyakhyaResume } from '@/vyakhya/store';
 import { useNitnemResume } from '@/favourites/nitnemStore';
@@ -57,6 +58,7 @@ const SEARCH_ON_SCREENS = new Set([
 
 function Shell() {
   const dark = useDark();
+  useColourScheme();
   const display = useDisplay();
   const t = useTheme();
   // Accessibility pass (feat_a11y_pass): a clear keyboard focus ring on the web.

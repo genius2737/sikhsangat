@@ -4,6 +4,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Card, GText, MIN_TOUCH, P, SwitchKnob, type, useTheme, radius } from '@/ui';
 import { useContent } from '@/content';
+import { useChrome } from '@/chrome/useChrome';
 import { useEventReminders } from './hooks';
 import { RemindMeButton } from './RemindersPanel';
 import { calendarOf, type CalEvent, CATEGORY_COLOR, countdown, daysUntil, formatDate, nextOccurrence, publicNote, REMINDER_HOUR, repeatLabel } from './logic';
@@ -15,10 +16,11 @@ export function CategoryDot({ event, size = 8 }: { event: CalEvent; size?: numbe
 // Shown on starter dates the admin hasn't confirmed, so they are never presented as authoritative.
 export function VerifyNote({ compact }: { compact?: boolean }) {
   const t = useTheme();
+  const ct = useChrome();
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
       <Ionicons name="alert-circle-outline" size={14} color={t.icon} />
-      <Text style={[type.small, { color: t.sub }]}>{compact ? 'Date to be verified' : 'Starter date, not yet verified. Please check it with your Gurdwara.'}</Text>
+      <Text style={[type.small, { color: t.sub }]}>{ct(compact ? 'Date to be verified' : 'Starter date, not yet verified. Please check it with your Gurdwara.')}</Text>
     </View>
   );
 }

@@ -5,6 +5,15 @@ import { useContent } from '@/content';
 import { useAppLang } from '@/onboarding/store';
 import { chromeText } from './strings';
 
+// The language the words are in now: English while the switch is off. For dates and for words from other tables.
+export function useChromeLang() {
+  const { on } = useContent();
+  const lang = useAppLang();
+  return on('chrome_i18n') ? lang : 'en';
+}
+// Locale for dates: undefined keeps the phone's own, as before.
+export const dateLocale = (lang: string) => (lang === 'en' ? undefined : `${lang}-IN`);
+
 export function useChrome() {
   const { on } = useContent();
   const lang = useAppLang();

@@ -7,9 +7,11 @@ import { Divider } from '@/art/ornament';
 import { useContent } from '@/content';
 import { storyOfTheDay } from '@/sakhis/logic';
 import { useSakhis } from '@/sakhis/hooks';
+import { useChrome } from '@/chrome/useChrome';
 
 export default function StoryOfTheDay() {
   const t = useTheme();
+  const ct = useChrome();
   const { on } = useContent();
   const sakhis = useSakhis();
   // Re-read the date when Home comes back into view, so the story turns over after midnight.
@@ -28,7 +30,7 @@ export default function StoryOfTheDay() {
         style={({ pressed }) => ({ paddingVertical: 4, opacity: pressed ? 0.7 : 1 })}
       >
         <Text style={[type.title, { color: t.ink }]}>{s.title}</Text>
-        <Text style={[type.small, { color: t.sub, marginTop: 4 }]}>{['Story of the day', s.guru, readingTime(s.body)].filter(Boolean).join(' · ')}</Text>
+        <Text style={[type.small, { color: t.sub, marginTop: 4 }]}>{[ct('Story of the day'), s.guru, readingTime(s.body)].filter(Boolean).join(' · ')}</Text>
         {s.summary ? <Text numberOfLines={3} style={[type.reading, { color: t.ink, marginTop: 12 }]}>{s.summary}</Text> : null}
       </Pressable>
     </View>
