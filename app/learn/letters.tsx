@@ -14,6 +14,7 @@ import { Barakhadi, SpeakRow, S as SOUND } from '@/gurmukhi/SoundParts';
 import { useSound } from '@/gurmukhi/useSound';
 import { ROUND_LENGTH } from '@/gurmukhi/quiz';
 import { useContent } from '@/content';
+import { saveRound } from '@/learn/hooks';
 import { progressCardSvg, cardFileName } from '@/sharecard/logic';
 import { shareCard } from '@/sharecard/share';
 
@@ -47,7 +48,7 @@ export default function Letters() {
           <View><P muted>{sound.state === 'loading' ? SOUND.loading : SOUND.quizNone}</P><Button title="Back to letters" tone="ghost" onPress={() => setMode('letters')} style={{ marginTop: 10 }} /></View>
         )
       ) : mode === 'practice' ? (
-        <Practice best={progress.best} onFinish={recordScore} onExit={() => setMode('letters')} />
+        <Practice best={progress.best} beginner={!progress.rounds} onFinish={(n) => { recordScore(n); saveRound('Letter practice', n, ROUND_LENGTH); }} onExit={() => setMode('letters')} />
       ) : (
         <>
           <P muted style={{ marginBottom: 10 }}>
