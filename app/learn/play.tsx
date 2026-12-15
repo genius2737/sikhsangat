@@ -1,7 +1,8 @@
-import React, { useCallback, useMemo, useState } from 'react';
+import React, { useCallback, useMemo, useRef, useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { radius, type } from '@/ui';
+import { ScrollTop } from '@/scrollTop';
 import { LearnPhatti } from '@/art';
 import { StateNote } from '@/page/parts';
 import { useMiniPlayerSpace } from '@/listen/placement';
@@ -54,6 +55,8 @@ function Play() {
   const extra = useMiniPlayerSpace();
   const [round, setRound] = useState(0);
   const [scroll, setScroll] = useState(true);
+  const scroller = useRef<ScrollView>(null);
+  const toTop = useCallback(() => scroller.current?.scrollTo({ y: 0, animated: false }), []);
   const onTouching = useCallback((on: boolean) => setScroll(!on), []);
 
   // An adaptive round: the items come from roundKeys (open items, the coach's missed ones first, some mastered ones
@@ -131,7 +134,7 @@ function Play() {
   const locked = inCourse ? !stepOpen(course, cd.steps, step) : !game && level > state.reached;
   const openNow = pool ? Math.min(pool.keys.length, track?.intro || open) : 0;
   return (
-    <ScrollView scrollEnabled={scroll} style={{ flex: 1, backgroundColor: t.bg }} contentContainerStyle={{ padding: 20, paddingBottom: 48 + extra }} keyboardShouldPersistTaps="handled">
+    <ScrollView ref={scroller} scrollEnabled={scroll} style={{ flex: 1, backgroundColor: t.bg }} contentContainerStyle={{ padding: 20, paddingBottom: 48 + extra }} keyboardShouldPersistTaps="handled">
       <Stack.Screen options={{ title }} />
       {!ready ? null : locked ? (
         <StateNote art={LearnPhatti} body={inCourse ? `This step is not open yet. Pass the quick check in step ${step} first.` : `This level is not open yet. Reach 80% in Level ${level - 1} first, or take the placement check.`} />
@@ -150,8 +153,10 @@ function Play() {
             </Text>
           </View>
           {game ? <GameIntroVoice game={game} /> : null}
+          <ScrollTop.Provider value={toTop}>
           <Round
             key={round}
+            name={title}
             questions={questions}
             x={ax}
             speech={speech}
@@ -173,6 +178,7 @@ function Play() {
             screenReader={screenReader}
             onTouching={onTouching}
           />
+          </ScrollTop.Provider>
         </>
       )}
     </ScrollView>

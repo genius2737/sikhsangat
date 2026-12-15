@@ -2,8 +2,8 @@
 // a small bar along the top (Back, the title, Settings), the settings and lesson panel under it (Settings hides it to
 // give the keys all the room), and the key row across the whole width between the notches, each key at least
 // 44 points wide. The layout maths is in landscape.ts; the orientation lock in orientation.ts (web: orientation.web.ts).
-// Upright (the web version before the phone is turned, or if a lock fails) the old layout is kept: content that
-// scrolls above and the keyboard docked along the bottom.
+// Upright (a reading step, the web version before the phone is turned, or a failed lock): content that scrolls above
+// and a shorter keyboard docked along the bottom.
 import React, { useCallback, useRef, useState } from 'react';
 import { Pressable, ScrollView, Text, useWindowDimensions, View } from 'react-native';
 import { router, Stack } from 'expo-router';
@@ -14,7 +14,7 @@ import { OnboardListen } from '@/art';
 import * as audio from './audio';
 import { useFeel, useHarmonium, useInstrument } from './hooks';
 import { Keyboard } from './Keyboard';
-import { BAR_H, GUTTER, landscapeLayout } from './landscape';
+import { BAR_H, GUTTER, landscapeLayout, ROOMY_H, uprightKeyH } from './landscape';
 import { tutorLine } from './coach';
 import { useContent } from '@/content';
 import { midiOf } from './logic';
@@ -41,11 +41,12 @@ export function useKeySound() {
   return { down, up, setLevel, level };
 }
 
-export function PlayingScreen({ title, children, lit, onDown, onUp }: {
+export function PlayingScreen({ title, children, lit, onDown, onUp, reading }: {
   title: string; children: React.ReactNode; lit?: number[]; onDown: (k: number) => void; onUp: (k: number) => void;
+  reading?: boolean; // there is text to read first, so do not turn the phone or ask for it yet
 }) {
   useInstrument();
-  const side = useSideways();
+  const side = useSideways(!reading);
   const t = useTheme();
   const { state } = useHarmonium();
   const { x, f } = useFeel();
@@ -71,7 +72,7 @@ export function PlayingScreen({ title, children, lit, onDown, onUp }: {
         </ScrollView>
         <View style={{ paddingHorizontal: 8 + Math.max(insets.left, insets.right), paddingTop: 8, paddingBottom: 8 + insets.bottom, borderTopWidth: 1, borderColor: t.line, backgroundColor: t.bg }}>
           <Keyboard
-            whiteW={f.whiteW} keyH={f.keyH} labels={state.settings.labels} shift={state.settings.shift}
+            whiteW={f.whiteW} keyH={uprightKeyH(height, f.keyH)} compact={height < ROOMY_H} labels={state.settings.labels} shift={state.settings.shift}
             lit={lit} focus={focus} highContrast={f.highContrast} textScale={x.textScale}
             onDown={onDown} onUp={onUp}
           />

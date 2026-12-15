@@ -6,8 +6,10 @@ import {
   AGE_GROUPS, EMPTY_STATE, GAMES, LAST_LEVEL, LEVELS, MASTERY_WINDOW, addDays, applyPlacement, buildOnTrack, checkBuild, checkMatch, checkPick,
   clusters, dueKeys, experience, feedback, gameRound, hintNote, notThisOne, isOpen, makeRound, mastery, meaningOf, nextBuildHint, normalize, parseState, pickHint,
   placementLevel, placementQuestions, questionFor, record, review, scramble, seeded, spellQuestion, streak, toPassages, toSentences, toWords,
-  todaySummary, traceCheck,
+  todaySummary, traceCheck, gamePool, addRound, parseRounds, ROUNDS_KEPT, scoreCount,
 } from './logic.ts';
+import { EASY_LETTERS } from '../data/gurmukhi.ts';
+import { makeRound as letterQuiz } from '../gurmukhi/quiz.ts';
 
 const seed = (f) => JSON.parse(readFileSync(new URL(`../data/seed/${f}.json`, import.meta.url), 'utf8'));
 const words = toWords(seed('learn_words')), sentences = toSentences(seed('learn_sentences')), passages = toPassages(seed('learn_passages'));
@@ -314,6 +316,50 @@ test('tracing check is coarse and forgiving', () => {
   assert.equal(traceCheck([[{ x: 1, y: 1 }]], 200, 200).reason, 'short');
   assert.equal(traceCheck([], 200, 200).ok, false);
   assert.equal(traceCheck([line(0, 100, 200, 100), line(200, 100, 0, 100)], 200, 200).reason, 'small', 'one flat line is not enough');
+});
+
+// ---------- job 216: Duet fixes ----------
+test('a beginner meets the easy letters first: the first Sounds round, the first games and the letter quiz', () => {
+  for (let seed = 1; seed < 40; seed++) {
+    const round = makeRound(1, data, experience('adults'), seeded(seed));
+    assert.ok(round.every((q) => EASY_LETTERS.includes(q.key.slice(7))), round.map((q) => q.key).join());
+    const quiz = letterQuiz(seeded(seed), LETTERS, false, true);
+    assert.ok(quiz.every((q) => EASY_LETTERS.includes(q.answer.glyph)));
+  }
+  assert.deepEqual(gamePool('letter-pop', 1, data, experience('adults')).keys.slice(0, 3), ['letter:ਸ', 'letter:ਮ', 'letter:ਕ']);
+  assert.equal(gamePool('letter-pop', 1, data, experience('adults')).keys.length, 33);
+  assert.equal(gamePool('match-pairs', 1, data, experience('adults')).keys.length, 35);
+});
+test('once the easy letters have been met, the Sounds round uses every sound letter', () => {
+  const items = Object.fromEntries(EASY_LETTERS.map((g) => ['letter:' + g, { box: 1, due: T, seen: 1, right: 1 }]));
+  const seen = new Set();
+  for (let seed = 1; seed < 60; seed++) for (const q of makeRound(1, data, experience('adults'), seeded(seed), items)) seen.add(q.key.slice(7));
+  assert.ok(seen.size > 25, String(seen.size));
+});
+test('the right answer is not tied to one tile: each place gets a fair share', () => {
+  const x = experience('adults'), pos = {};
+  let total = 0;
+  for (let seed = 1; seed < 400; seed++) for (const q of makeRound(1, data, x, seeded(seed * 7919))) if (q.kind === 'pick') { const p = q.options.findIndex((o) => o.id === q.answer); pos[p] = (pos[p] ?? 0) + 1; total++; }
+  for (const c of Object.values(pos)) assert.ok(Math.abs(c / total - 1 / Object.keys(pos).length) < 0.05, JSON.stringify(pos));
+});
+test('the question count and the score count the same questions', () => {
+  const qs = makeRound(1, data, experience('adults'), seeded(5));
+  const marked = qs.filter((q) => q.kind !== 'speak').length;
+  assert.ok(marked < qs.length, 'the round has a say-it card');
+  assert.deepEqual(scoreCount(qs, 0, 0), { n: 1, of: marked });
+  const speakAt = qs.findIndex((q) => q.kind === 'speak');
+  assert.equal(scoreCount(qs, speakAt, 0).n, null, 'a say-it card is not numbered');
+  assert.deepEqual(scoreCount(qs, qs.length - 1, 0).of, marked);
+  assert.equal(scoreCount(qs, 0, 1).of, marked - 1, 'a skipped tracing leaves the count too');
+});
+test('finished rounds are kept, newest first, capped, and bad data is dropped', () => {
+  let list = [];
+  for (let i = 0; i < 30; i++) list = addRound(list, { name: 'Level 1: Sounds', right: i % 6, total: 5, day: T });
+  assert.equal(list.length, ROUNDS_KEPT);
+  assert.equal(list[0].right, 29 % 6);
+  assert.deepEqual(parseRounds(JSON.stringify(list)), list);
+  assert.deepEqual(parseRounds('nope'), []);
+  assert.deepEqual(parseRounds(JSON.stringify([{ name: 3 }, { name: 'x', right: -1, total: 1, day: T }, null])), []);
 });
 
 console.log(`${n} learn tests passed`);

@@ -49,7 +49,6 @@ export default function VoiceSettings() {
         <P>Free and on the phone: it uses the phone's own text-to-speech voice. Nothing is downloaded, recorded, stored or sent to a server.</P>
         <P style={{ marginTop: 8 }}>Gurbani and sacred words are never read by the phone voice. Learn their sound from a Giani or a teacher.</P>
         <P style={{ marginTop: 8 }}>Gurmukhi letter names and Sa Re Ga Ma are said by the Hindi voice from their Hindi spelling, so they are close but not exact. Real Punjabi sounds come only from recordings by a Punjabi speaker (Hear it), when they are added.</P>
-        <P muted style={{ marginTop: 8 }}>{`The Hindi and Punjabi text is new: ${V.HI_REVIEW}.`}</P>
       </Card>
     </Screen>
   );

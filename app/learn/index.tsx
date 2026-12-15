@@ -3,7 +3,7 @@ import { Pressable, Text, View } from 'react-native';
 import { router, Stack } from 'expo-router';
 import { ArchGrid, ArchTile, Button, fonts, GText, MIN_TOUCH, P, ProgressBar, raised, Screen, type, useTheme } from '@/ui';
 import { LearnPhatti } from '@/art';
-import { useExperience, useLearn, useLearnData, useLook, useToday } from '@/learn/hooks';
+import { clearRounds, useExperience, useLearn, useLook, useToday } from '@/learn/hooks';
 import { AGE_GROUPS, GAMES, LEVELS, mastery, todaySummary, UNLOCK_AT } from '@/learn/logic';
 import { AgePicker, GamesGate, SwitchRow } from '@/learn/screens';
 import { LearnRow, LHeading, StepMark } from '@/learn/components';
@@ -32,7 +32,6 @@ function Home() {
   const { state, ready, update, reset } = useLearn();
   const x = useExperience();
   const look = useLook(x);
-  const data = useLearnData();
   const today = useToday();
   const [changingAge, setChangingAge] = useState(false);
   const [confirmReset, setConfirmReset] = useState(false);
@@ -56,7 +55,6 @@ function Home() {
 
   const sum = todaySummary(state, today);
   const fresh = state.placed == null && Object.keys(state.answers).length === 0;
-  const unchecked = [...data.words, ...data.sentences, ...data.passages].some((i) => !i.checked);
   const ageLabel = AGE_GROUPS.find((g) => g.id === state.age)?.label ?? '';
   const s = x.textScale;
   return (
@@ -151,7 +149,7 @@ function Home() {
           <View style={{ gap: 8, paddingVertical: 8 }}>
             <P style={{ fontSize: 15 * s }}>Clear all Learn Gurmukhi / Punjabi progress on this phone? Levels go back to Level 1.</P>
             <View style={{ flexDirection: 'row', gap: 10 }}>
-              <Button title="Clear progress" onPress={() => { reset(); setConfirmReset(false); }} style={{ flex: 1 }} />
+              <Button title="Clear progress" onPress={() => { reset(); clearRounds(); setConfirmReset(false); }} style={{ flex: 1 }} />
               <Button title="Keep it" tone="ghost" onPress={() => setConfirmReset(false)} style={{ flex: 1 }} />
             </View>
           </View>
@@ -161,7 +159,6 @@ function Home() {
           </Pressable>
         )}
       </View>
-      {unchecked ? <P muted style={{ fontSize: 14 * s, lineHeight: 20 * s, marginTop: 12 }}>Some words and sentences are still waiting to be checked by a Punjabi speaker.</P> : null}
     </Screen>
   );
 }

@@ -1,4 +1,4 @@
-import { LETTERS, type Letter } from '../data/gurmukhi.ts';
+import { EASY_LETTERS, LETTERS, type Letter } from '../data/gurmukhi.ts';
 
 export const ROUND_LENGTH = 10;
 const CHOICES = 4;
@@ -28,8 +28,10 @@ function optionsFor(answer: Letter, pool: Letter[], rand: () => number): Letter[
   return shuffle(picked, rand);
 }
 
-export function makeRound(rand: () => number = Math.random, pool: Letter[] = LETTERS, bySound = false): Question[] {
-  return shuffle(pool, rand)
+// beginner: nothing finished yet, so the questions ask about the easy letters.
+export function makeRound(rand: () => number = Math.random, pool: Letter[] = LETTERS, bySound = false, beginner = false): Question[] {
+  const easy = beginner ? pool.filter((l) => EASY_LETTERS.includes(l.glyph)) : [];
+  return shuffle(easy.length >= ROUND_LENGTH ? easy : pool, rand)
     .slice(0, ROUND_LENGTH)
     .map((answer, i) => ({
       kind: bySound ? 'sound' : i % 2 === 0 ? 'glyph' : 'name',

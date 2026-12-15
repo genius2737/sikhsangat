@@ -43,7 +43,6 @@ export function VoiceBar({ voice, clips = [], scale = 1 }: { voice: Voice; clips
   }
   const lang = LANGS.find((l) => l.id === prefs.lang)!;
   const playing = q.status === 'playing';
-  const hindi = prefs.lang === 'hi-IN';
   return (
     <Card tone="sand" style={{ marginTop: 12 }}>
       <Text style={[type.overline, { color: t.ink }]}>{`VOICE TUTOR · ${lang.native.toUpperCase()}`}</Text>
@@ -62,7 +61,6 @@ export function VoiceBar({ voice, clips = [], scale = 1 }: { voice: Voice; clips
       {waiting ? <Text style={[type.small, { color: t.sub, marginTop: 8 }]}>{waiting === 'mic' ? 'The voice waits while Listen to me is listening.' : 'The voice waits while the harmonium plays.'}</Text> : null}
       <Transcript items={q.items} at={q.at} lit={playing} scale={scale} />
       {heard.length ? <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 10 }}>{heard.map((c) => <HearClip key={c.file} clip={c} />)}</View> : null}
-      {hindi ? <Text style={[type.small, { color: t.sub, marginTop: 8 }]}>{`Hindi words: ${V.HI_REVIEW}.`}</Text> : null}
     </Card>
   );
 }
