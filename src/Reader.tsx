@@ -14,6 +14,8 @@ import { setMeaningPrefs, useMeaningPrefs } from './library/kirtanPrefs';
 import { verseCardSvg, cardFileName } from './sharecard/logic';
 import { shareCard } from './sharecard/share';
 import { confirmAction, tell } from './ask';
+import { useDisplay } from './display/context';
+import { FixedText } from './display/Text';
 import { FONT_STEP, MAX_FONT, MIN_FONT, clampFont } from './settings';
 import { GURMUKHI_LINE, Pill, fonts, type, typo, useA11yPass, useMotionOff, usePolish, useTheme, radius, column } from './ui';
 import { StateNote } from './page/parts';
@@ -34,10 +36,13 @@ import { pressedState } from '@/a11y';
 import { ScrollRow } from '@/ScrollRow';
 import { useListen } from '@/listen/PlayerProvider';
 import { SectionsPane } from './reader/SectionsPane';
+import { FindPanel } from './reader/FindPanel';
 import { SECTION_TEXT } from './reader/sectionStrings';
 import { buildSections, sectionAt } from './reader/sections';
 import { loadPlace, savePlace } from './reader/placeStore';
 import { useSaveItem } from '@/favourites/FavSheet';
+import { useFocusEffect } from 'expo-router';
+import { useSafeKeepAwake } from '@/safeKeepAwake';
 
 // A spot to scroll back to: a verse and how far into it, or a raw offset saved by older builds in the main store.
 type Target = { verse: number; ratio: number } | { y: number };
@@ -63,6 +68,14 @@ const TEXT: ReaderText = { autoScroll: 'Auto-scroll', stopScroll: 'Stop scroll',
 
 // The reading column: on a wide screen the lines stay short enough to follow.
 const COLUMN = column;
+
+// Keep screen on while reading (feat_keep_awake, off): only while this reader is the screen being looked at.
+function Awake() { useSafeKeepAwake('reader'); return null; }
+function AwakeWhileFocused() {
+  const [focused, setFocused] = useState(false);
+  useFocusEffect(useCallback(() => { setFocused(true); return () => setFocused(false); }, []));
+  return focused ? <Awake /> : null;
+}
 
 // `header` renders above the first verse and scrolls with the text (e.g. the Hukamnama date and Ang).
 // `footer` renders after the text. `panel` adds the screen's own controls to the reading options.
@@ -175,6 +188,19 @@ export function Reader({ id, load, header, footer, panel, baniId, aids, follow: 
     userAt.current = Date.now();
     if (resume.current) clearTimeout(resume.current);
     resume.current = setTimeout(() => setFollow((n) => n + 1), USER_SCROLL_PAUSE_MS + 50);
+  };
+
+  // Find in this text (feat_reader_find): the panel, and the line it went to (lit until the panel opens again).
+  const [finding, setFinding] = useState(false);
+  const [found, setFound] = useState(-1);
+  useEffect(() => { setFinding(false); setFound(-1); }, [id]);
+  const goToLine = (i: number) => {
+    setFinding(false);
+    setAuto(false);
+    setFollowing(false);
+    setFound(i);
+    userAt.current = Date.now();
+    aimAt({ verse: i, ratio: 0 });
   };
 
   const [attempt, setAttempt] = useState(0);
@@ -433,7 +459,7 @@ export function Reader({ id, load, header, footer, panel, baniId, aids, follow: 
             gurmukhi={gurmukhiOn}
             meaningsFirst={on('meanings_punjabi')}
             lang={lang}
-            lit={!!along && i === hl}
+            lit={(!!along && i === hl) || i === found}
             onLayoutAt={onVerseLayout}
             onCopy={onCopy}
             onTap={along ? onTap : undefined}
@@ -486,8 +512,9 @@ export function Reader({ id, load, header, footer, panel, baniId, aids, follow: 
           {panel}
         </ScrollView>
       ) : null}
+      {finding && verses ? <FindPanel id={id} verses={verses} onPick={goToLine} /> : null}
       <View style={{ borderTopWidth: 1, borderTopColor: t.line, backgroundColor: t.bg, paddingBottom: Math.max(insets.bottom, 6) }}>
-        <View style={[COLUMN, { flexDirection: 'row', gap: 4, paddingHorizontal: 8, paddingTop: 6 }]}>
+        <View style={[COLUMN, { flexDirection: 'row', flexWrap: 'wrap', gap: 4, paddingHorizontal: 8, paddingTop: 6 }]}>
           <BarButton icon={auto ? 'pause' : 'play'} label={auto ? (text?.stopScroll ?? tr('barStop', fa.lang)) : (text?.autoScroll ?? tr('barAuto', fa.lang))} active={auto} onPress={() => { if (!auto) setFollowing(false); setAuto(!auto); }} />
           {fa.enabled && fa.mode !== 'wordsync' ? <BarButton icon={fa.running ? 'pause' : 'footsteps-outline'} label={followLabel} active={fa.running} onPress={() => { setFollowAsked(true); fa.toggle(); }} /> : null}
           {along ? (
@@ -496,11 +523,13 @@ export function Reader({ id, load, header, footer, panel, baniId, aids, follow: 
               onLongPress={() => { setFollowing(false); setHl(-1); }} />
           ) : null}
           {hasPane ? <BarButton icon="list" label={SECTION_TEXT[lang].button} name={SECTION_TEXT[lang].title} active={pane} expanded={pane} onPress={() => setPane(!pane)} /> : null}
-          <BarButton icon="text" label={text?.options ?? tr('barText', fa.lang)} name={text?.optionsLabel ?? tr('barOptions', lang)} active={options} expanded={options} onPress={() => setOptions(!options)} />
+          {on('reader_find') && verses?.length ? <BarButton icon="search" label="Find" name="Find in this text" active={finding} expanded={finding} onPress={() => { setOptions(false); setFound(-1); setFinding(!finding); }} /> : null}
+          <BarButton icon="text" label={text?.options ?? tr('barText', fa.lang)} name={text?.optionsLabel ?? tr('barOptions', lang)} active={options} expanded={options} onPress={() => { setFinding(false); setOptions(!options); }} />
           <BarButton icon={saved ? 'bookmark' : 'bookmark-outline'} label={saved ? (text?.saved ?? tr('barSaved', fa.lang)) : (text?.save ?? tr('barSave', fa.lang))} active={saved} onPress={() => save({ key: id, title: '' })} />
         </View>
       </View>
       </View>
+      {on('keep_awake') && s.keepAwake ? <AwakeWhileFocused /> : null}
       {hasPane && pane && !wide ? <PaneSheet still={still} onClose={() => setPane(false)}>{sectionsPane}</PaneSheet> : null}
     </View>
   );
@@ -531,14 +560,16 @@ const VerseRow = memo(function VerseRow({ v, i, word, followed, fontSize, englis
 }) {
   const t = useTheme();
   const a11y = useA11yPass();
-  const sub = Math.max(14, fontSize * 0.6);
+  const { translationSize, lineSpacing } = useDisplay(); // Settings > Display; 1 and 1 while it is off
+  const sub = Math.max(14, fontSize * 0.6 * translationSize);
+  const spaced = (line: number) => Math.ceil(line * lineSpacing);
   const shown = v.gurmukhi.split(/\s+/).filter(Boolean);
   // Only when the displayed words line up one to one with the matched words; otherwise nothing is lit.
   const lit = word >= 0 && word < shown.length && shown.length === verseWords(v.gurmukhi).length ? word : -1;
   const soft = followed || lineLit ? t.ink : t.sub;
   // Latin lines at least 1.6, Gurmukhi and Devanagari at least 1.9.
   const script = (on: boolean | undefined, words: string | undefined, line: number) => (on && words
-    ? <Text style={{ color: soft, fontFamily: fonts.medium, fontSize: sub, lineHeight: line, marginTop: 8 }}>{words}</Text> : null);
+    ? <Text style={{ color: soft, fontFamily: fonts.medium, fontSize: sub, lineHeight: spaced(line), marginTop: 8 }}>{words}</Text> : null);
   const roman = script(translit, v.translit, Math.ceil(sub * 1.6));
   const devanagari = script(hindiTranslit, v.hindiTranslit, GURMUKHI_LINE(sub));
   // Each meaning under a quiet label naming its language. The first one chosen reads at full strength, the others softer.
@@ -551,12 +582,14 @@ const VerseRow = memo(function VerseRow({ v, i, word, followed, fontSize, englis
   const meant = meanings.filter((m) => m.on && m.words).map((m, k) => (
     <View key={m.key} style={{ marginTop: 14 }}>
       <Text style={[typo('small', tr(m.key, lang)), { color: t.sub }]}>{tr(m.key, lang)}</Text>
-      <Text style={{ color: k === 0 || soft === t.ink ? t.ink : t.sub, fontFamily: m.font, fontSize: sub, lineHeight: m.line }}>{m.words}</Text>
+      <Text style={{ color: k === 0 || soft === t.ink ? t.ink : t.sub, fontFamily: m.font, fontSize: sub, lineHeight: spaced(m.line) }}>{m.words}</Text>
     </View>
   ));
+  // FixedText: verse lines follow the Gurbani and translation sizes, not the App text size.
   return (
+    <FixedText>
     <Pressable
-      style={[{ marginBottom: 28 }, (followed || lineLit) && { marginHorizontal: -12, paddingHorizontal: 11, paddingVertical: 5, borderWidth: 1, borderColor: t.gold, borderRadius: radius.chip, backgroundColor: t.sand }]}
+      style={[{ marginBottom: 28 },(followed || lineLit) && { marginHorizontal: -12, paddingHorizontal: 11, paddingVertical: 5, borderWidth: 1, borderColor: t.gold, borderRadius: radius.chip, backgroundColor: t.sand }]}
       onPress={onTap ? () => onTap(i) : undefined}
       accessibilityState={followed || lineLit ? { selected: true } : undefined}
       onLongPress={() => onCopy(v)}
@@ -564,7 +597,7 @@ const VerseRow = memo(function VerseRow({ v, i, word, followed, fontSize, englis
       accessibilityHint="Long press to copy this verse"
       onLayout={(e) => onLayoutAt(i, e)}
     >
-      {gurmukhi ? <Text {...(gurmukhiLang(a11y) as object)} style={{ color: t.ink, fontFamily: fonts.gurmukhiBold, fontSize, lineHeight: GURMUKHI_LINE(fontSize) }}>
+      {gurmukhi ? <Text {...(gurmukhiLang(a11y) as object)} style={{ color: t.ink, fontFamily: fonts.gurmukhiBold, fontSize, lineHeight: spaced(GURMUKHI_LINE(fontSize)) }}>
         {lit < 0
           ? (larivaar ? v.gurmukhi.replace(/\s+/g, '') : joinClosingMarks(v.gurmukhi))
           : shown.map((w, k) => (
@@ -576,12 +609,14 @@ const VerseRow = memo(function VerseRow({ v, i, word, followed, fontSize, englis
       </Text> : null}
       {meaningsFirst ? <>{meant}{roman}{devanagari}</> : <>{roman}{devanagari}{meant}</>}
     </Pressable>
+    </FixedText>
   );
 });
 
 function BarButton({ icon, label, name, active, expanded, onPress, onLongPress }: { icon: IconName; label: string; name?: string; active: boolean; expanded?: boolean; onPress: () => void; onLongPress?: () => void }) {
   const t = useTheme();
   const a11y = useA11yPass();
+  const { appText } = useDisplay();
   return (
     <Pressable
       onPress={onPress}
@@ -589,7 +624,7 @@ function BarButton({ icon, label, name, active, expanded, onPress, onLongPress }
       accessibilityRole="button"
       accessibilityLabel={name ?? (a11y ? label : undefined)}
       accessibilityState={{ selected: active, expanded }} aria-expanded={expanded} {...(expanded === undefined ? pressedState(active) : {})}
-      style={({ pressed }) => ({ flex: 1, minHeight: 52, borderRadius: radius.chip, alignItems: 'center', justifyContent: 'center', gap: 2, paddingHorizontal: 4, backgroundColor: active ? t.sand : 'transparent', opacity: pressed ? 0.6 : 1 })}
+      style={({ pressed }) => ({ flex: 1, ...(appText > 1 ? { flexBasis: 80 * appText } : null), minHeight: 52, borderRadius: radius.chip, alignItems: 'center', justifyContent: 'center', gap: 2, paddingHorizontal: 4, backgroundColor: active ? t.sand : 'transparent', opacity: pressed ? 0.6 : 1 })}
     >
       <View {...decorative(a11y)}><Icon name={icon} size={20} color={active ? t.ink : t.icon} /></View>
       <Text style={[typo('small', label), { color: t.ink, textAlign: 'center' }]} numberOfLines={2}>{label}</Text>

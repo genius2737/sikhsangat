@@ -1,5 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { useDisplay } from '@/display/context';
+import { FixedText } from '@/display/Text';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Button, column, usePolish, fonts, GText, GURMUKHI_LINE, hasGurmukhi, MIN_TOUCH, P, Pill, radius, Screen, SectionTitle, type, typo, useTheme } from '@/ui';
@@ -124,6 +126,15 @@ export default function DailyHukamnama() {
     lit = v.lit;
   } else if (follow.active >= 0) { active = follow.active; lit = true; }
 
+  // Settings > Display: the Gurbani size, translation size and line spacing. While it is off the page is as it was.
+  const display = useDisplay();
+  const verse = display.enabled ? appState.settings.fontSize : 23;
+  const spaced = (line: number) => ({ lineHeight: Math.ceil(line * display.lineSpacing) });
+  const sized = (s: { fontSize?: number; lineHeight?: number }) => {
+    const k = display.translationSize;
+    return { fontSize: (s.fontSize ?? 16) * k, ...spaced((s.lineHeight ?? 25) * k) };
+  };
+
   const title = tr('title', lang);
   if (!enabled) return <Screen style={column}><Stack.Screen options={{ title }} /><P style={{ textAlign: 'center' }}>{tr('off', lang)}</P></Screen>;
 
@@ -201,21 +212,25 @@ export default function DailyHukamnama() {
           </View>
 
           {/* The reading: lines on the page; the one being sung or followed gets a wash, and a gold edge while it is lit. */}
+          {/* FixedText: these lines follow the Gurbani and translation sizes (Settings > Display), not the App text size. */}
+          <FixedText>
           <View style={{ marginTop: 20, gap: 4 }}>
             {day.lines.map((l, i) => {
               const a = aidsFor(l, lang);
               const on = i === active;
               const centre = l.heading ? ({ textAlign: 'center' } as const) : null;
+              const small = typo('small', a.translit), body = [typo('body', a.meaning), hasGurmukhi(a.meaning) && meaningFace];
               return (
                 <View key={l.id} style={{ paddingVertical: 10, paddingHorizontal: 8, borderRadius: radius.chip, borderWidth: 1, borderColor: on && lit ? t.accent : 'transparent', backgroundColor: on ? (lit ? t.sand : t.mint) : 'transparent' }}
                   accessibilityLabel={on ? `Now: ${l.gurmukhi}` : undefined}>
-                  <GText size={l.heading ? 18 : 23} muted={l.heading} style={centre}>{l.gurmukhi}</GText>
-                  {a.translit ? <Text style={[typo('small', a.translit), { color: t.sub, marginTop: 2, fontStyle: lang === 'en' ? 'italic' : 'normal' }]}>{a.translit}</Text> : null}
-                  {a.meaning ? <Text style={[typo('body', a.meaning), hasGurmukhi(a.meaning) && meaningFace, { color: t.sub, marginTop: 4 }]}>{joinClosingMarks(a.meaning)}</Text> : null}
+                  <GText size={l.heading ? verse * 0.8 : verse} muted={l.heading} style={[centre, spaced(GURMUKHI_LINE(l.heading ? verse * 0.8 : verse))]}>{l.gurmukhi}</GText>
+                  {a.translit ? <Text style={[small, sized(small), { color: t.sub, marginTop: 2, fontStyle: lang === 'en' ? 'italic' : 'normal' }]}>{a.translit}</Text> : null}
+                  {a.meaning ? <Text style={[body, sized(StyleSheet.flatten(body)), { color: t.sub, marginTop: 4 }]}>{joinClosingMarks(a.meaning)}</Text> : null}
                 </View>
               );
             })}
           </View>
+          </FixedText>
           {note(tr('textCredit', lang))}
         </>
       ) : null}

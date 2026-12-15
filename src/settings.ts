@@ -1,8 +1,9 @@
 // Pure settings helpers: the defaults and cleaning of saved settings.
-// No imports at all, so `node src/settings.test.mjs` can run them directly. The Simran goal and note are
+// Only pure imports, so `node src/settings.test.mjs` can run them directly. The Simran goal and note are
 // cleaned with src/simran/logic.ts by the store; here they only have to be the right type.
+import { DISPLAY_DEFAULTS, cleanDisplay, type DisplayPrefs } from './display/logic.ts';
 
-export type Settings = {
+export type Settings = DisplayPrefs & { // DisplayPrefs: Settings > Display (feat_display_settings)
   fontSize: number;
   translit: boolean;
   english: boolean;
@@ -18,6 +19,7 @@ export type Settings = {
   simranGoal: number;
   simranNote: string; // optional line under the Simran circle
   simranBreath: boolean; // slow breathing ring (never shown when the OS asks for reduced motion)
+  keepAwake: boolean; // screen stays on while reading (feat_keep_awake)
   keyboard: 'device' | 'app'; // in-app keyboard (feat_keyboard): the phone's own keyboard, or the in-app one on every box
 };
 
@@ -43,6 +45,8 @@ export const DEFAULT_SETTINGS: Settings = {
   simranNote: '',
   simranBreath: false,
   keyboard: 'device',
+  keepAwake: true,
+  ...DISPLAY_DEFAULTS,
 };
 
 export const clampFont = (n: number) => Math.max(MIN_FONT, Math.min(MAX_FONT, Math.round(n)));
@@ -79,6 +83,8 @@ export function cleanSettings(raw: unknown): Settings {
     simranNote: typeof s.simranNote === 'string' ? s.simranNote : d.simranNote,
     simranBreath: s.simranBreath === true,
     keyboard: s.keyboard === 'app' ? 'app' : 'device',
+    keepAwake: s.keepAwake !== false,
+    ...cleanDisplay(s),
   };
 }
 

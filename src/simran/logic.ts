@@ -96,3 +96,17 @@ export function msToMidnight(now: Date = new Date()): number {
   const next = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
   return Math.max(1000, next.getTime() - now.getTime() + 500);
 }
+
+// Timed Simran (feat_simran_timer): today's seconds and the chosen goal in minutes, kept on the phone.
+export const TIMER_GOALS = [5, 10, 15, 30];
+export type SimranTimer = { date: string; seconds: number; goalMin: number };
+
+// Saved data cleaned for `today`: yesterday's time is not carried over, the goal is.
+export function cleanTimer(raw: unknown, today: string): SimranTimer {
+  const r = (raw && typeof raw === 'object' ? raw : {}) as Partial<SimranTimer>;
+  const seconds = r.date === today && typeof r.seconds === 'number' && Number.isFinite(r.seconds) ? Math.min(86400, Math.max(0, Math.floor(r.seconds))) : 0;
+  return { date: today, seconds, goalMin: TIMER_GOALS.includes(r.goalMin as number) ? (r.goalMin as number) : TIMER_GOALS[0] };
+}
+
+// 130 -> "2:10"
+export const timerClock = (seconds: number): string => `${Math.floor(seconds / 60)}:${pad(seconds % 60)}`;

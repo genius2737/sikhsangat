@@ -482,7 +482,8 @@ async function main() {
       // The screen's own background (the largest element's colour), before and after.
       const bg = () => page.evaluate(() => { const all = [...document.querySelectorAll('body *')].filter((e) => { const c = getComputedStyle(e).backgroundColor; return c && c !== 'rgba(0, 0, 0, 0)'; }); const big = all.sort((a, b) => b.getBoundingClientRect().width * b.getBoundingClientRect().height - a.getBoundingClientRect().width * a.getBoundingClientRect().height)[0]; return big ? getComputedStyle(big).backgroundColor : ''; });
       const bg0 = await bg();
-      const dark = page.getByRole('button', { name: /^Dark/ }).or(page.getByRole('radio', { name: /^Dark/ })).or(page.getByRole('switch', { name: /Dark/ })).first();
+      // "Theme: Dark" / "Theme: Light" are the choices in Settings > Display (feat_display_settings).
+      const dark = page.getByRole('button', { name: /^(Theme: )?Dark/ }).or(page.getByRole('radio', { name: /^Dark/ })).or(page.getByRole('switch', { name: /Dark/ })).first();
       await dark.click();
       await page.waitForTimeout(500);
       const bg1 = await bg();
@@ -493,7 +494,7 @@ async function main() {
       assert(bg1 === bg2, `theme changed after a reload: ${bg1} -> ${bg2}`);
       await fits('settings');
       // Back to how it was, for the checks after this one.
-      const back = page.getByRole('radio', { name: /^(Light|System|Automatic|Match)/ }).or(page.getByRole('button', { name: /^(Light|System|Automatic|Match)/ })).or(page.getByRole('switch', { name: /Dark/ })).first();
+      const back = page.getByRole('radio', { name: /^(Light|System|Automatic|Match)/ }).or(page.getByRole('button', { name: /^(Theme: )?(Light|System|Automatic|Match)/ })).or(page.getByRole('switch', { name: /Dark/ })).first();
       await back.click();
       await page.waitForTimeout(300);
       assert(await bg() === bg0, 'could not switch Dark off again');

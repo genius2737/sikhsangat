@@ -23,7 +23,7 @@ assert.equal(chromeText('pa', 'Not in the list'), 'Not in the list', 'unknown te
 assert.equal(chromeText('hi', '{n} to go', { n: 5 }), '5 बाकी');
 
 // every ct('...') in the five screens has Punjabi and Hindi (a plain string literal only)
-const files = ['app/(tabs)/_layout.tsx', 'app/(tabs)/index.tsx', 'app/(tabs)/more.tsx', 'app/(tabs)/simran.tsx', 'app/(tabs)/listen.tsx', 'app/settings.tsx'];
+const files = ['app/(tabs)/_layout.tsx', 'app/(tabs)/index.tsx', 'app/(tabs)/more.tsx', 'app/(tabs)/simran.tsx', 'app/(tabs)/listen.tsx', 'app/settings.tsx', 'src/display/DisplaySection.tsx'];
 const missing = [];
 for (const f of files) {
   const src = readFileSync(new URL('../../' + f, import.meta.url), 'utf8');

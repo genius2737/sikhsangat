@@ -36,7 +36,7 @@ export const SIKHNET_RADIO_URL = 'https://play.sikhnet.com/radio';
 export type RadioTarget = 'sikhnet' | 'amritvela' | 'web';
 // url: the station's own page, for rows from the dashboard (the built-in rows open SIKHNET_RADIO_URL).
 // stream / embed: the official https stream or embed player from the dashboard (src/listen/logic.ts linkPlay rules).
-export type RadioRow = { id: string; label: string; detail: string; note: string; target: RadioTarget; accessibilityLabel: string; url?: string; gurmukhi?: string; stream?: string; embed?: string; credit?: string };
+export type RadioRow = { id: string; label: string; detail: string; note: string; target: RadioTarget; accessibilityLabel: string; region?: string; url?: string; gurmukhi?: string; stream?: string; embed?: string; credit?: string };
 export type RadioGroup = { id: string; title: string; rows: RadioRow[] };
 
 // All words are our own, apart from the station names.
@@ -138,7 +138,7 @@ export function visibleGroups(a: AmritvelaParts, amritvelaOn: boolean): RadioGro
 
 // ---------- stations from the dashboard (content.radio) ----------
 // A row as the dashboard stores it (backend/listenseed.js RADIO_FIELDS).
-export type StationRow = { id?: unknown; name?: unknown; name_gurmukhi?: unknown; kind?: unknown; url?: unknown; note?: unknown; credit?: unknown; status?: unknown; opens?: unknown; stream?: unknown; embed?: unknown };
+export type StationRow = { id?: unknown; name?: unknown; name_gurmukhi?: unknown; kind?: unknown; url?: unknown; note?: unknown; credit?: unknown; status?: unknown; opens?: unknown; stream?: unknown; embed?: unknown; region?: unknown };
 type GroupId = 'sgpc' | 'sikhnet' | 'gurdwara' | 'other' | 'amritvela';
 const KIND_GROUP: Record<string, GroupId> = {
   'Official Gurbani radio': 'sgpc', 'SikhNet channel': 'sikhnet', 'Live Gurdwara channel': 'gurdwara', Other: 'other', Amritvela: 'amritvela',
@@ -168,9 +168,10 @@ function stationRow(g: Exclude<GroupId, 'amritvela'>, r: StationRow): RadioRow {
     : sikhnet ? TEXT.sikhnetDetail : youtube ? TEXT.sgpcYoutubeDetail : g === 'sgpc' ? TEXT.sgpcDetail : g === 'other' ? PLAY_TEXT.opensSite : TEXT.otherDetail;
   const detail = (g === 'gurdwara' || g === 'other') && place ? `${place} · ${opens}` : g === 'other' && str(r.credit) ? `${str(r.credit)} · ${opens}` : opens;
   const gm = str(r.name_gurmukhi);
+  const region = (REGIONS as readonly string[]).includes(str(r.region)) ? str(r.region) : '';
   return {
     id: str(r.id) || `${g}-${slug(label)}`, label, detail, note, target: sikhnet ? 'sikhnet' : 'web', url: str(r.url),
-    ...(gm ? { gurmukhi: gm } : {}), accessibilityLabel: `${label}. ${stream ? PLAY_TEXT.playsHere : embed ? PLAY_TEXT.embedHere : note}`,
+    ...(gm ? { gurmukhi: gm } : {}), ...(region ? { region } : {}), accessibilityLabel: `${label}. ${stream ? PLAY_TEXT.playsHere : embed ? PLAY_TEXT.embedHere : note}`,
     ...(stream ? { stream } : {}), ...(embed ? { embed } : {}), ...(str(r.credit) ? { credit: str(r.credit) } : {}),
   };
 }
@@ -225,6 +226,59 @@ export function creditText(groups: RadioGroup[]): string {
   const list = who.length > 1 ? `${who.slice(0, -1).join(', ')} and ${who[who.length - 1]}` : who[0];
   return `Radio is provided by ${list}. We are not affiliated with them.`;
 }
+
+// ---------- Regions, kinds, favourites and Recently played (feat_radio_regions, off by default) ----------
+// The region comes only from the dashboard (the Region field on a station, checked by the server against REGIONS); a
+// station with none is listed under Worldwide. The kind is read from the station's own name. Favourites are saved in the
+// app's Saved list as "radio:<id>"; Recently played keeps the last 10 stations played on this device only.
+export const REGIONS = ['India', 'Canada', 'UK', 'USA', 'Australia'] as const;
+export const WORLDWIDE = 'Worldwide';
+export type RadioKind = 'kirtan' | 'katha' | 'simran';
+export const KINDS: { id: RadioKind; label: string }[] = [{ id: 'kirtan', label: 'Kirtan' }, { id: 'katha', label: 'Katha' }, { id: 'simran', label: 'Simran' }];
+export const RECENT_MAX = 10;
+export const RECENT_KEY = 'sangat-saathi:radio-recent';
+export const FAV_PREFIX = 'radio:';
+export const REGION_TEXT = {
+  favourites: 'Favourite stations', recent: 'Recently played', all: 'All', kindLabel: 'Kind',
+  empty: 'No stations of this kind yet.', star: 'Add to favourites', unstar: 'Remove from favourites',
+} as const;
+
+export function stationKind(row: Pick<RadioRow, 'label' | 'gurmukhi'>): RadioKind {
+  const n = `${row.label} ${row.gurmukhi || ''}`;
+  if (/katha|stories|\u0A15\u0A25\u0A3E/i.test(n)) return 'katha';
+  if (/simran|\u0A38\u0A3F\u0A2E\u0A30\u0A28/i.test(n)) return 'simran';
+  return 'kirtan';
+}
+
+const playable = (rows: RadioRow[]) => rows.filter((r) => r.target !== 'amritvela');
+export const allStations = (groups: RadioGroup[]): RadioRow[] => playable(groups.flatMap((g) => g.rows));
+
+// Stations by region (REGIONS order, then Worldwide), favourites first inside each, only of the chosen kind. The
+// Amritvela row opens an app screen, not a station, so it keeps its own group at the end. A region with no match is left out.
+export function regionGroups(groups: RadioGroup[], favIds: string[], kind: RadioKind | 'all'): RadioGroup[] {
+  const fav = new Set(favIds);
+  const out: RadioGroup[] = [];
+  const stations = allStations(groups).filter((r) => kind === 'all' || stationKind(r) === kind);
+  for (const name of [...REGIONS, WORLDWIDE]) {
+    const rows = stations.filter((r) => (r.region || WORLDWIDE) === name).sort((a, b) => Number(fav.has(b.id)) - Number(fav.has(a.id)));
+    if (rows.length) out.push({ id: `region-${slug(name)}`, title: name, rows });
+  }
+  return [...out, ...groups.filter((g) => g.id === 'amritvela' && kind === 'all')];
+}
+
+export const favouriteRows = (groups: RadioGroup[], favIds: string[]): RadioRow[] => {
+  const fav = new Set(favIds);
+  return allStations(groups).filter((r) => fav.has(r.id));
+};
+
+// The saved list of recent station ids: strings only, no repeats, newest first, at most RECENT_MAX.
+export const cleanRecent = (raw: unknown): string[] => [...new Set((Array.isArray(raw) ? raw : []).filter((x): x is string => typeof x === 'string' && x.length > 0 && x.length < 200))].slice(0, RECENT_MAX);
+export const pushRecent = (list: string[], id: string): string[] => cleanRecent([id, ...list]);
+// Recent ids as rows still listed (a station the owner has since hidden is dropped).
+export const recentRows = (groups: RadioGroup[], ids: string[]): RadioRow[] => {
+  const by = new Map(allStations(groups).map((r) => [r.id, r]));
+  return ids.map((id) => by.get(id)).filter((r): r is RadioRow => !!r);
+};
 
 // Where a tap goes. The Amritvela row goes straight to the in-app Amritvela screen (no note: the person stays in this
 // app). A row with an official stream plays it in the app's player bar; one with an official embed player shows it.

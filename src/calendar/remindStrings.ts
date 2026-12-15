@@ -15,6 +15,8 @@ type W = {
   errTitle: string; errDate: string; errPast: string; errFull: string; errSave: string;
   blocked: string; denied: string; unsupported: string; saved: string; deleted: string; confirmDelete: (t: string) => string;
   custom: string; fromCalendar: string; pickEvent: string;
+  // The reminder switch of the welcome tour.
+  setFor: (times: string) => string; notAllowed: string; noBrowser: string;
 };
 
 export const WORDS: Record<Lang, W> = {
@@ -37,6 +39,7 @@ export const WORDS: Record<Lang, W> = {
     blocked: 'Notifications are turned off for Sangat Saathi, so reminders cannot show. Turn them on in your phone or browser settings.', denied: 'You did not allow notifications, so reminders cannot show. You can allow them when you add the next reminder.', unsupported: 'This browser cannot show notifications. Reminders are listed here while this page is open.',
     saved: 'Reminder saved.', deleted: 'Reminder deleted.', confirmDelete: (t) => `Delete the reminder for ${t}?`,
     custom: 'My own date', fromCalendar: 'From the calendar', pickEvent: 'Choose an event',
+    setFor: (s) => `Reminder set for ${s}`, notAllowed: 'You did not allow notifications, so no reminder is set. Switch it on again to be asked once more.', noBrowser: 'This browser cannot show notifications, so no reminder is set. Use the Sangat Saathi app on your phone.',
   },
   pa: {
     heading: 'ਮੇਰੀਆਂ ਯਾਦ-ਦਹਾਨੀਆਂ',
@@ -57,6 +60,7 @@ export const WORDS: Record<Lang, W> = {
     blocked: 'ਸੰਗਤ ਸਾਥੀ ਲਈ ਸੂਚਨਾਵਾਂ ਬੰਦ ਹਨ, ਇਸ ਲਈ ਯਾਦ-ਦਹਾਨੀਆਂ ਨਹੀਂ ਦਿਖ ਸਕਦੀਆਂ। ਆਪਣੇ ਫ਼ੋਨ ਜਾਂ ਬ੍ਰਾਊਜ਼ਰ ਦੀਆਂ ਸੈਟਿੰਗਾਂ ਵਿੱਚ ਇਹਨਾਂ ਨੂੰ ਚਾਲੂ ਕਰੋ।', denied: 'ਤੁਸੀਂ ਸੂਚਨਾਵਾਂ ਦੀ ਇਜਾਜ਼ਤ ਨਹੀਂ ਦਿੱਤੀ, ਇਸ ਲਈ ਯਾਦ-ਦਹਾਨੀਆਂ ਨਹੀਂ ਦਿਖ ਸਕਦੀਆਂ। ਅਗਲੀ ਯਾਦ-ਦਹਾਨੀ ਜੋੜਨ ਵੇਲੇ ਤੁਸੀਂ ਇਜਾਜ਼ਤ ਦੇ ਸਕਦੇ ਹੋ।', unsupported: 'ਇਹ ਬ੍ਰਾਊਜ਼ਰ ਸੂਚਨਾਵਾਂ ਨਹੀਂ ਦਿਖਾ ਸਕਦਾ। ਇਹ ਪੰਨਾ ਖੁੱਲ੍ਹਾ ਹੋਣ ਤੇ ਯਾਦ-ਦਹਾਨੀਆਂ ਇੱਥੇ ਸੂਚੀ ਵਿੱਚ ਦਿਖਣਗੀਆਂ।',
     saved: 'ਯਾਦ-ਦਹਾਨੀ ਸਾਂਭ ਲਈ ਗਈ।', deleted: 'ਯਾਦ-ਦਹਾਨੀ ਮਿਟਾ ਦਿੱਤੀ ਗਈ।', confirmDelete: (t) => `${t} ਦੀ ਯਾਦ-ਦਹਾਨੀ ਮਿਟਾਉਣੀ ਹੈ?`,
     custom: 'ਮੇਰੀ ਆਪਣੀ ਤਾਰੀਖ਼', fromCalendar: 'ਕੈਲੰਡਰ ਵਿੱਚੋਂ', pickEvent: 'ਸਮਾਗਮ ਚੁਣੋ',
+    setFor: (s) => `ਯਾਦ-ਦਹਾਨੀ ਲੱਗ ਗਈ ਹੈ: ${s}`, notAllowed: 'ਤੁਸੀਂ ਸੂਚਨਾਵਾਂ ਦੀ ਇਜਾਜ਼ਤ ਨਹੀਂ ਦਿੱਤੀ, ਇਸ ਲਈ ਕੋਈ ਯਾਦ-ਦਹਾਨੀ ਨਹੀਂ ਲੱਗੀ। ਦੁਬਾਰਾ ਪੁੱਛਣ ਲਈ ਇਸਨੂੰ ਮੁੜ ਚਾਲੂ ਕਰੋ।', noBrowser: 'ਇਹ ਬ੍ਰਾਊਜ਼ਰ ਸੂਚਨਾਵਾਂ ਨਹੀਂ ਦਿਖਾ ਸਕਦਾ, ਇਸ ਲਈ ਕੋਈ ਯਾਦ-ਦਹਾਨੀ ਨਹੀਂ ਲੱਗੀ। ਆਪਣੇ ਫ਼ੋਨ ਤੇ ਸੰਗਤ ਸਾਥੀ ਐਪ ਵਰਤੋ।',
   },
   hi: {
     heading: 'मेरे रिमाइंडर',
@@ -77,6 +81,7 @@ export const WORDS: Record<Lang, W> = {
     blocked: 'संगत साथी के लिए सूचनाएँ बंद हैं, इसलिए रिमाइंडर नहीं दिख सकते। अपने फ़ोन या ब्राउज़र की सेटिंग में इन्हें चालू करें।', denied: 'आपने सूचनाओं की अनुमति नहीं दी, इसलिए रिमाइंडर नहीं दिख सकते। अगला रिमाइंडर जोड़ते समय आप अनुमति दे सकते हैं।', unsupported: 'यह ब्राउज़र सूचनाएँ नहीं दिखा सकता। पेज खुला होने पर रिमाइंडर यहाँ सूची में दिखेंगे।',
     saved: 'रिमाइंडर सहेज लिया गया।', deleted: 'रिमाइंडर मिटा दिया गया।', confirmDelete: (t) => `${t} का रिमाइंडर मिटाना है?`,
     custom: 'मेरी अपनी तारीख़', fromCalendar: 'कैलेंडर से', pickEvent: 'आयोजन चुनें',
+    setFor: (s) => `रिमाइंडर लग गया है: ${s}`, notAllowed: 'आपने सूचनाओं की अनुमति नहीं दी, इसलिए कोई रिमाइंडर नहीं लगा। दोबारा पूछे जाने के लिए इसे फिर चालू करें।', noBrowser: 'यह ब्राउज़र सूचनाएँ नहीं दिखा सकता, इसलिए कोई रिमाइंडर नहीं लगा। अपने फ़ोन पर संगत साथी ऐप इस्तेमाल करें।',
   },
 };
 

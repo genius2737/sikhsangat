@@ -14,6 +14,7 @@ import { fraction } from '@/reader/position';
 import { useSggsState } from '@/sggsState';
 import { HomeRow } from '@/home/HomeRow';
 import NextUp from '@/home/NextUp';
+import NitnemNow from '@/home/NitnemNow';
 import StoryOfTheDay from '@/home/StoryOfTheDay';
 import ContinueListening from '@/listen/ContinueListening';
 import { FeedbackLink } from '@/feedback/FeedbackLink';
@@ -21,6 +22,9 @@ import { SearchButton } from '@/search/SearchButton';
 import { SevaLink } from '@/points/SevaLink';
 import { useChrome } from '@/chrome/useChrome';
 import EasyHome from '@/easy/EasyHome';
+import { useDisplay } from '@/display/context';
+import { listedSections, ROW_SECTIONS } from '@/display/home';
+import type { HomeSection } from '@/display/logic';
 
 type CT = (en: string, values?: Record<string, string | number>) => string;
 const greeting = (h: number, ct: CT) => ct(h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening');
@@ -53,6 +57,7 @@ function FullHome() {
   const { state } = useApp();
   const { state: rs } = useReaderState();
   const { state: ss, ready: sggsReady } = useSggsState();
+  const display = useDisplay();
   const c = content.config;
   const done = state.simran[todayKey()] || 0;
   const goal = state.settings.simranGoal;
@@ -89,41 +94,105 @@ function FullHome() {
     </HomeRow>
   ) : null;
 
-  return (
-    <Screen top style={column}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-        <View style={{ flex: 1 }}>
-          <Text accessibilityRole="header" style={[type.heading, { color: t.ink }]}>{c.appName}</Text>
-          <Text style={[type.small, { color: t.sub }]}>{c.tagline}</Text>
-        </View>
-        {/* Search (feat_search): renders nothing while it is off. */}
-        <SearchButton />
+  // The page's sections, in the person's order (Settings > Display). Left alone, the order is the one below.
+  const listed = listedSections(display.homeOrder, on, { polish, hasApi: !!API_URL }).filter((id) => !display.homeHidden.includes(id));
+  const showReading = !display.homeHidden.includes('reading');
+  const sections: Record<HomeSection, React.ReactNode> = {
+    picture: polish ? (
+      <>
+        <PolishHero
+          greeting={greeting(today.getHours(), ct)}
+          date={today.toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' })}
+          hukamnama={on('hukamnama') ? { onPress: openHukamnama } : undefined}
+          resume={showContinue && showReading ? { label: ct(lastBani || oldBani ? 'Continue reading' : 'Start reading'), title: bani.title, onPress: openBani, progress: pct } : undefined}
+        />
+        <QuickTiles tiles={[
+          ...(on('nitnem') ? [{ icon: 'book' as const, label: ct('Nitnem'), href: '/nitnem' }] : []),
+          ...(on('sggs') ? [{ icon: 'library' as const, label: ct('Guru Granth Sahib'), href: '/sggs' }] : []),
+          ...(on('simran') ? [{ icon: 'mala' as const, label: ct('Simran'), href: '/simran' }] : []),
+          ...(on('calendar') ? [{ icon: 'calendar' as const, label: ct('Calendar'), href: '/calendar' }] : on('sakhis') ? [{ icon: 'chatbubbles' as const, label: ct('Sakhis'), href: '/sakhis' }] : []),
+        ]} />
+      </>
+    ) : (
+      <>
+        <HomeMorning style={{ marginTop: 16, maxWidth: 440, alignSelf: 'center' }} />
+        <Text style={[type.display, styles.centred, { fontFamily: fonts.serifItalic, color: t.ink, marginTop: 8 }]}>{greeting(today.getHours(), ct)}</Text>
+        <Text style={[type.body, styles.centred, { color: t.sub }]}>
+          {today.toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' })}
+        </Text>
+      </>
+    ),
+    hukamnama: (
+      <View style={{ alignItems: 'center', marginTop: 36 }}>
+        <Text accessibilityRole="header" style={[type.title, styles.centred, { color: t.ink }]}>{ct("Today's Hukamnama")}</Text>
+        <Text style={[type.reading, styles.centred, { color: t.sub, marginTop: 4, marginBottom: 16 }]}>{ct('Begin the day with the daily message')}</Text>
+        <Button title={ct('Read now')} tone="accent" icon="arrow-forward" style={{ minWidth: Math.min(200, width - 40) }} onPress={openHukamnama} />
       </View>
-      {polish ? (
-        <>
-          <PolishHero
-            greeting={greeting(today.getHours(), ct)}
-            date={today.toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' })}
-            hukamnama={on('hukamnama') ? { onPress: openHukamnama } : undefined}
-            resume={showContinue ? { label: ct(lastBani || oldBani ? 'Continue reading' : 'Start reading'), title: bani.title, onPress: openBani, progress: pct } : undefined}
-          />
-          <QuickTiles tiles={[
-            ...(on('nitnem') ? [{ icon: 'book' as const, label: ct('Nitnem'), href: '/nitnem' }] : []),
-            ...(on('sggs') ? [{ icon: 'library' as const, label: ct('Guru Granth Sahib'), href: '/sggs' }] : []),
-            ...(on('simran') ? [{ icon: 'mala' as const, label: ct('Simran'), href: '/simran' }] : []),
-            ...(on('calendar') ? [{ icon: 'calendar' as const, label: ct('Calendar'), href: '/calendar' }] : on('sakhis') ? [{ icon: 'chatbubbles' as const, label: ct('Sakhis'), href: '/sakhis' }] : []),
-          ]} />
-        </>
-      ) : (
-        <>
-          <HomeMorning style={{ marginTop: 16, maxWidth: 440, alignSelf: 'center' }} />
-          <Text style={[type.display, styles.centred, { fontFamily: fonts.serifItalic, color: t.ink, marginTop: 8 }]}>{greeting(today.getHours(), ct)}</Text>
-          <Text style={[type.body, styles.centred, { color: t.sub }]}>
-            {today.toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' })}
-          </Text>
-        </>
-      )}
+    ),
+    nitnemNow: <NitnemNow />,
+    reading: (
+      <>
+        {angFirst ? angRow : null}
+        {showContinue && !polish ? (
+          <HomeRow icon="bookmark" onPress={openBani} accessibilityLabel={`${ct(lastBani || oldBani ? 'Continue reading' : 'Start reading')} ${bani.title}${lastBani ? ', ' + readAgo(lastBani.at, ct) : ''}${pct > 0 && pct < 1 ? ', ' + ct('{n}% read', { n: Math.round(pct * 100) }) : ''}`}>
+            <Text style={[type.small, { color: t.sub }]}>{ct(lastBani || oldBani ? 'Continue reading' : 'Start reading')}</Text>
+            <Text style={[type.heading, { color: t.ink }]}>{bani.title}</Text>
+            {lastBani ? <Text style={[type.small, { color: t.sub }]}>{readAgo(lastBani.at, ct)}</Text> : null}
+            {pct > 0 && pct < 1 ? <View style={{ marginTop: 8 }}><ProgressBar value={pct} /></View> : null}
+          </HomeRow>
+        ) : null}
+        {!angFirst ? angRow : null}
+      </>
+    ),
+    simran: (
+      <>
+        {showSimran ? (
+          <HomeRow icon="mala" onPress={() => router.push('/simran')} accessibilityLabel={`${ct('Simran today')}, ${ct('{done} of {goal}', { done, goal })}`}>
+            <Text style={[type.small, { color: t.sub }]}>{ct('Simran today')}</Text>
+            <Text style={[type.heading, { color: t.ink, marginBottom: 6 }]}>{ct('{done} of {goal}', { done, goal })}</Text>
+            <ProgressBar value={done / goal} />
+          </HomeRow>
+        ) : null}
+        <SevaLink />
+      </>
+    ),
+    listening: (
+      <>
+        <ContinueListening />
+        <NextUp />
+      </>
+    ),
+    // News (owner request v4, part 3a): easy to find from Home, on phones and on the desktop web alike.
+    news: (
+      <HomeRow icon="newspaper" onPress={() => router.push('/news')} accessibilityLabel={`${ct('News')}: ${ct('Sikh and Punjabi headlines, and the Photo Gallery')}`}>
+        <Text style={[type.heading, { color: t.ink }]}>{ct('News')}</Text>
+        <Text style={[type.small, { color: t.sub }]}>{ct('Sikh and Punjabi headlines, and the Photo Gallery')}</Text>
+      </HomeRow>
+    ),
+    story: <StoryOfTheDay />,
+    explore: (
+      <>
+        <SectionTitle title={ct('Explore')} {...(polish ? { action: ct('View all'), onAction: () => router.push('/more') } : {})} />
+        <ArchGrid>
+          {on('news') && API_URL ? <ArchTile icon="newspaper" label={ct('News')} href="/news" /> : null}
+          {on('sggs') ? <ArchTile icon="library" label={ct('Guru Granth Sahib')} href="/sggs" /> : null}
+          {on('sakhis') ? <ArchTile icon="chatbubbles" label={ct('Sakhis')} href="/sakhis" /> : null}
+          {on('gurus') ? <ArchTile icon="people" label={ct('The Gurus')} href="/gurus" /> : null}
+          {on('history') ? <ArchTile icon="time-outline" label={ct('Sikh History')} href="/history" /> : null}
+          {on('calendar') ? <ArchTile icon="calendar" label={ct('Calendar')} href="/calendar" /> : null}
+          {on('gurdwaras') ? <ArchTile icon="location" label={ct('Gurdwaras')} href="/gurdwaras" /> : null}
+          {learnOn(on) ? <ArchTile icon="text" label={LEARN_TITLE} href="/learn" /> : null}
+          {on('names') ? <ArchTile icon="happy" label={ct('Baby names')} href="/names" /> : null}
+          {on('harmonium') ? <ArchTile icon="vaja" label={ct('Learn Harmonium')} href="/harmonium" /> : null}
+          {on('familytree') ? <ArchTile icon="git-network" label={ct('Family tree')} href="/familytree" /> : null}
+        </ArchGrid>
+      </>
+    ),
+  };
 
+  // The owner's messages always show, after the first section.
+  const messages = (
+    <React.Fragment key="messages">
       {c.maintenance ? (
         <View style={[styles.note, { backgroundColor: t.sand }]}>
           <Icon name="construct-outline" size={22} color={t.icon} />
@@ -139,61 +208,31 @@ function FullHome() {
           </View>
         </View>
       ))}
+    </React.Fragment>
+  );
+  // Neighbouring rows are drawn as one group.
+  const blocks: React.ReactNode[] = [];
+  for (let i = 0; i < listed.length; i++) {
+    const id = listed[i];
+    if (ROW_SECTIONS.includes(id)) {
+      const group = [id];
+      while (ROW_SECTIONS.includes(listed[i + 1])) group.push(listed[++i]);
+      blocks.push(<View key={id} style={{ marginTop: 36 }}>{group.map((g) => <React.Fragment key={g}>{sections[g]}</React.Fragment>)}</View>);
+    } else blocks.push(<React.Fragment key={id}>{sections[id]}</React.Fragment>);
+  }
+  blocks.splice(1, 0, messages);
 
-      {on('hukamnama') && !polish ? (
-        <View style={{ alignItems: 'center', marginTop: 36 }}>
-          <Text accessibilityRole="header" style={[type.title, styles.centred, { color: t.ink }]}>{ct("Today's Hukamnama")}</Text>
-          <Text style={[type.reading, styles.centred, { color: t.sub, marginTop: 4, marginBottom: 16 }]}>{ct('Begin the day with the daily message')}</Text>
-          <Button title={ct('Read now')} tone="accent" icon="arrow-forward" style={{ minWidth: Math.min(200, width - 40) }} onPress={openHukamnama} />
+  return (
+    <Screen top style={column}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+        <View style={{ flex: 1 }}>
+          <Text accessibilityRole="header" style={[type.heading, { color: t.ink }]}>{c.appName}</Text>
+          <Text style={[type.small, { color: t.sub }]}>{c.tagline}</Text>
         </View>
-      ) : null}
-
-      <View style={{ marginTop: 36 }}>
-        {angFirst ? angRow : null}
-        {showContinue && !polish ? (
-          <HomeRow icon="bookmark" onPress={openBani} accessibilityLabel={`${ct(lastBani || oldBani ? 'Continue reading' : 'Start reading')} ${bani.title}${lastBani ? ', ' + readAgo(lastBani.at, ct) : ''}${pct > 0 && pct < 1 ? ', ' + ct('{n}% read', { n: Math.round(pct * 100) }) : ''}`}>
-            <Text style={[type.small, { color: t.sub }]}>{ct(lastBani || oldBani ? 'Continue reading' : 'Start reading')}</Text>
-            <Text style={[type.heading, { color: t.ink }]}>{bani.title}</Text>
-            {lastBani ? <Text style={[type.small, { color: t.sub }]}>{readAgo(lastBani.at, ct)}</Text> : null}
-            {pct > 0 && pct < 1 ? <View style={{ marginTop: 8 }}><ProgressBar value={pct} /></View> : null}
-          </HomeRow>
-        ) : null}
-        {!angFirst ? angRow : null}
-        {showSimran ? (
-          <HomeRow icon="mala" onPress={() => router.push('/simran')} accessibilityLabel={`${ct('Simran today')}, ${ct('{done} of {goal}', { done, goal })}`}>
-            <Text style={[type.small, { color: t.sub }]}>{ct('Simran today')}</Text>
-            <Text style={[type.heading, { color: t.ink, marginBottom: 6 }]}>{ct('{done} of {goal}', { done, goal })}</Text>
-            <ProgressBar value={done / goal} />
-          </HomeRow>
-        ) : null}
-        <SevaLink />
-        <ContinueListening />
-        <NextUp />
-        {/* News (owner request v4, part 3a): easy to find from Home, on phones and on the desktop web alike. */}
-        {on('news') && API_URL ? (
-          <HomeRow icon="newspaper" onPress={() => router.push('/news')} accessibilityLabel={`${ct('News')}: ${ct('Sikh and Punjabi headlines, and the Photo Gallery')}`}>
-            <Text style={[type.heading, { color: t.ink }]}>{ct('News')}</Text>
-            <Text style={[type.small, { color: t.sub }]}>{ct('Sikh and Punjabi headlines, and the Photo Gallery')}</Text>
-          </HomeRow>
-        ) : null}
+        {/* Search (feat_search): renders nothing while it is off. */}
+        <SearchButton />
       </View>
-
-      <StoryOfTheDay />
-
-      <SectionTitle title={ct('Explore')} {...(polish ? { action: ct('View all'), onAction: () => router.push('/more') } : {})} />
-      <ArchGrid>
-        {on('news') && API_URL ? <ArchTile icon="newspaper" label={ct('News')} href="/news" /> : null}
-        {on('sggs') ? <ArchTile icon="library" label={ct('Guru Granth Sahib')} href="/sggs" /> : null}
-        {on('sakhis') ? <ArchTile icon="chatbubbles" label={ct('Sakhis')} href="/sakhis" /> : null}
-        {on('gurus') ? <ArchTile icon="people" label={ct('The Gurus')} href="/gurus" /> : null}
-        {on('history') ? <ArchTile icon="time-outline" label={ct('Sikh History')} href="/history" /> : null}
-        {on('calendar') ? <ArchTile icon="calendar" label={ct('Calendar')} href="/calendar" /> : null}
-        {on('gurdwaras') ? <ArchTile icon="location" label={ct('Gurdwaras')} href="/gurdwaras" /> : null}
-        {learnOn(on) ? <ArchTile icon="text" label={LEARN_TITLE} href="/learn" /> : null}
-        {on('names') ? <ArchTile icon="happy" label={ct('Baby names')} href="/names" /> : null}
-        {on('harmonium') ? <ArchTile icon="vaja" label={ct('Learn Harmonium')} href="/harmonium" /> : null}
-        {on('familytree') ? <ArchTile icon="git-network" label={ct('Family tree')} href="/familytree" /> : null}
-      </ArchGrid>
+      {blocks}
       <FeedbackLink screen="home" />
     </Screen>
   );

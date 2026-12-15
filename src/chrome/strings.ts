@@ -11,6 +11,11 @@ export const NEEDS_REVIEW = true;
 const D: Record<string, { pa: string; hi: string }> = {
   // tab bar
   'Home': { pa: 'ਮੁੱਖ', hi: 'होम' },
+  // Home, Nitnem of the hour (feat_home_nitnem_now): needs a native check.
+  'Morning Nitnem': { pa: 'ਸਵੇਰ ਦਾ ਨਿਤਨੇਮ', hi: 'सुबह का नितनेम' },
+  'Evening Nitnem': { pa: 'ਸ਼ਾਮ ਦਾ ਨਿਤਨੇਮ', hi: 'शाम का नितनेम' },
+  'Night Nitnem': { pa: 'ਰਾਤ ਦਾ ਨਿਤਨੇਮ', hi: 'रात का नितनेम' },
+  'Read today': { pa: 'ਅੱਜ ਪੜ੍ਹੀ', hi: 'आज पढ़ी' },
   'Nitnem': { pa: 'ਨਿਤਨੇਮ', hi: 'नितनेम' },
   'Listen': { pa: 'ਸੁਣੋ', hi: 'सुनें' },
   'Simran': { pa: 'ਸਿਮਰਨ', hi: 'सिमरन' },
@@ -168,6 +173,7 @@ const D: Record<string, { pa: string; hi: string }> = {
   'Reading': { pa: 'ਪੜ੍ਹਨਾ', hi: 'पढ़ना' },
   'English translation': { pa: 'ਅੰਗਰੇਜ਼ੀ ਅਨੁਵਾਦ', hi: 'अंग्रेज़ी अनुवाद' },
   'Roman transliteration': { pa: 'ਰੋਮਨ ਲਿਪੀਅੰਤਰ', hi: 'रोमन लिप्यंतरण' },
+  'Keep screen on while reading': { pa: 'ਪੜ੍ਹਦੇ ਸਮੇਂ ਸਕਰੀਨ ਚਾਲੂ ਰੱਖੋ', hi: 'पढ़ते समय स्क्रीन चालू रखें' }, // needs a native check
   'Larivaar': { pa: 'ਲੜੀਵਾਰ', hi: 'लड़ीवार' },
   'Reset reading progress': { pa: 'ਪੜ੍ਹਨ ਦੀ ਪ੍ਰਗਤੀ ਮਿਟਾਓ', hi: 'पढ़ने की प्रगति मिटाएँ' },
   'Start every bani and Ang from the beginning.': { pa: 'ਹਰ ਬਾਣੀ ਅਤੇ ਅੰਗ ਸ਼ੁਰੂ ਤੋਂ ਖੋਲ੍ਹੋ।', hi: 'हर बानी और अंग शुरू से खोलें।' },
@@ -193,6 +199,36 @@ const D: Record<string, { pa: string; hi: string }> = {
   'Hukamnama reminder': { pa: 'ਹੁਕਮਨਾਮੇ ਦੀ ਯਾਦ', hi: 'हुकमनामे की याद' },
   'Amrit Vela reminder message': { pa: 'ਅੰਮ੍ਰਿਤ ਵੇਲੇ ਦੀ ਯਾਦ ਦਾ ਸੁਨੇਹਾ', hi: 'अमृत वेला की याद का संदेश' },
   'More to listen': { pa: 'ਹੋਰ ਸੁਣੋ', hi: 'और सुनें' },
+  // Settings > Display (job 208): all need a native check
+  'Display': { pa: 'ਸਕਰੀਨ ਦੀ ਦਿੱਖ', hi: 'स्क्रीन का रूप' },
+  'App text size': { pa: 'ਐਪ ਦੇ ਅੱਖਰਾਂ ਦਾ ਆਕਾਰ', hi: 'ऐप के अक्षरों का आकार' },
+  'Translation size': { pa: 'ਅਨੁਵਾਦ ਦੇ ਅੱਖਰਾਂ ਦਾ ਆਕਾਰ', hi: 'अनुवाद के अक्षरों का आकार' },
+  'The translation is shown like this, under each line of Gurbani.': { pa: 'ਗੁਰਬਾਣੀ ਦੀ ਹਰ ਪੰਗਤੀ ਹੇਠਾਂ ਅਨੁਵਾਦ ਇਸ ਤਰ੍ਹਾਂ ਦਿਸਦਾ ਹੈ।', hi: 'गुरबाणी की हर पंक्ति के नीचे अनुवाद इस तरह दिखता है।' },
+  'Line spacing': { pa: 'ਸਤਰਾਂ ਵਿਚਲੀ ਦੂਰੀ', hi: 'पंक्तियों के बीच की दूरी' },
+  'Normal': { pa: 'ਸਧਾਰਨ', hi: 'सामान्य' },
+  'Relaxed': { pa: 'ਖੁੱਲ੍ਹੀ', hi: 'खुली' },
+  'Wide': { pa: 'ਚੌੜੀ', hi: 'चौड़ी' },
+  'Theme': { pa: 'ਰੰਗ-ਰੂਪ', hi: 'रंग-रूप' },
+  'Light': { pa: 'ਹਲਕਾ', hi: 'हल्का' },
+  'Dark': { pa: 'ਗੂੜ੍ਹਾ', hi: 'गहरा' },
+  'Same as phone': { pa: 'ਫ਼ੋਨ ਵਾਂਗ', hi: 'फ़ोन जैसा' },
+  'Reduce motion': { pa: 'ਹਿਲਜੁਲ ਘਟਾਓ', hi: 'हलचल कम करें' },
+  'Layout': { pa: 'ਪੰਨੇ ਦੀ ਬਣਤਰ', hi: 'पन्ने की बनावट' },
+  'Automatic': { pa: 'ਆਪਣੇ ਆਪ', hi: 'अपने आप' },
+  'Phone layout': { pa: 'ਫ਼ੋਨ ਵਾਲੀ ਬਣਤਰ', hi: 'फ़ोन वाली बनावट' },
+  'Wide layout': { pa: 'ਚੌੜੀ ਬਣਤਰ', hi: 'चौड़ी बनावट' },
+  'Reading width': { pa: 'ਪੜ੍ਹਨ ਦੀ ਚੌੜਾਈ', hi: 'पढ़ने की चौड़ाई' },
+  'Narrow': { pa: 'ਤੰਗ', hi: 'संकरी' },
+  'Very wide': { pa: 'ਬਹੁਤ ਚੌੜੀ', hi: 'बहुत चौड़ी' },
+  'Home page sections': { pa: 'ਮੁੱਖ ਪੰਨੇ ਦੇ ਭਾਗ', hi: 'होम पेज के भाग' },
+  'Choose what Home shows, and in what order.': { pa: 'ਚੁਣੋ ਕਿ ਮੁੱਖ ਪੰਨੇ ਤੇ ਕੀ ਦਿਸੇ, ਅਤੇ ਕਿਸ ਤਰਤੀਬ ਵਿੱਚ।', hi: 'चुनें कि होम पेज पर क्या दिखे, और किस क्रम में।' },
+  'Greeting and date': { pa: 'ਸ਼ੁਭਕਾਮਨਾ ਅਤੇ ਤਾਰੀਖ਼', hi: 'अभिवादन और तारीख़' },
+  'Nitnem for this time of day': { pa: 'ਇਸ ਵੇਲੇ ਦਾ ਨਿਤਨੇਮ', hi: 'इस समय का नितनेम' },
+  'Listening and coming days': { pa: 'ਸੁਣਨਾ ਅਤੇ ਆਉਣ ਵਾਲੇ ਦਿਨ', hi: 'सुनना और आने वाले दिन' },
+  'Story of the day': { pa: 'ਅੱਜ ਦੀ ਸਾਖੀ', hi: 'आज की साखी' },
+  'Move {name} up': { pa: '{name} ਉੱਪਰ ਕਰੋ', hi: '{name} ऊपर करें' },
+  'Move {name} down': { pa: '{name} ਹੇਠਾਂ ਕਰੋ', hi: '{name} नीचे करें' },
+  'Reset to default': { pa: 'ਪਹਿਲਾਂ ਵਰਗਾ ਕਰੋ', hi: 'पहले जैसा करें' },
 };
 
 export const CHROME_KEYS = Object.keys(D);

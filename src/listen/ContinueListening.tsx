@@ -10,26 +10,30 @@ import { useContent } from '@/content';
 import { useListen } from './PlayerProvider';
 import { useListenItems } from './hooks';
 import { resolveLast, subtitle } from './logic';
+import { resumeAt, clock } from './resume';
 
-export default function ContinueListening() {
+// `resumeOnly`: the Listen tab shows it only with feat_resume_listening on (Home always had this card).
+export default function ContinueListening({ resumeOnly = false }: { resumeOnly?: boolean }) {
   const t = useTheme();
   const { on } = useContent();
   const { all } = useListenItems();
-  const { saved, item: current, phase, play, toggle } = useListen();
+  const { saved, item: current, phase, play, toggle, resume, playResume } = useListen();
+  const resumeOn = on('resume_listening');
   const it = resolveLast(saved, all);
-  if (!on('listen') || !it) return null;
+  if (!on('listen') || !it || (resumeOnly && !resumeOn)) return null;
+  const from = resumeOn ? resumeAt(resume, it.key) : 0;
   const isCurrent = current?.key === it.key;
   const playingNow = isCurrent && (phase === 'playing' || phase === 'loading' || phase === 'buffering');
   return (
     <HomeRow
       icon="headset-outline"
       onPress={() => router.navigate('/listen')}
-      accessibilityLabel={`Continue listening: ${it.title}. Open Listen`}
+      accessibilityLabel={`Continue listening: ${it.title}${from > 0 ? `, from ${clock(from)}` : ''}. Open Listen`}
       right={
         <Pressable
-          onPress={() => (isCurrent ? toggle() : play(it))}
+          onPress={() => (isCurrent ? toggle() : resumeOn ? playResume(it) : play(it))}
           accessibilityRole="button"
-          accessibilityLabel={playingNow ? `Pause ${it.title}` : `Play ${it.title}`}
+          accessibilityLabel={playingNow ? `Pause ${it.title}` : from > 0 ? `Resume ${it.title} from ${clock(from)}` : `Play ${it.title}`}
           style={({ pressed }) => [{ width: MIN_TOUCH, height: MIN_TOUCH, borderRadius: radius.round, backgroundColor: t.primary, alignItems: 'center', justifyContent: 'center', marginLeft: 12 }, pressed && { opacity: 0.85 }]}
         >
           <Icon name={playingNow ? 'pause' : 'play'} size={22} color={t.onPrimary} />
@@ -38,7 +42,7 @@ export default function ContinueListening() {
     >
       <Text style={[type.small, { color: t.sub }]}>{playingNow ? 'Now playing' : 'Continue listening'}</Text>
       <Text numberOfLines={2} style={[type.heading, { color: t.ink }]}>{it.title}</Text>
-      <Text numberOfLines={1} style={[type.small, { color: t.sub }]}>{subtitle(it)}</Text>
+      <Text numberOfLines={1} style={[type.small, { color: t.sub }]}>{from > 0 && !playingNow ? `From ${clock(from)}${resume && resume.dur > 0 ? ' of ' + clock(resume.dur) : ''} · ` : ''}{subtitle(it)}</Text>
     </HomeRow>
   );
 }

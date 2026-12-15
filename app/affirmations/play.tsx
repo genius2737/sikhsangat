@@ -8,6 +8,7 @@ import { useSafeKeepAwake } from '@/safeKeepAwake';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { MIN_TOUCH, fonts, type, radius } from '@/ui';
 import { useDark } from '@/store';
+import { useDisplay } from '@/display/context';
 import { useContent } from '@/content';
 import {
   SPEEDS, TEXT_MAX, TEXT_MIN, TEXT_STEP, clampTextSize, colours, flashOpacity, linesFor, percent, remaining, voiceIn,
@@ -59,10 +60,11 @@ export default function Play() {
   // The fade: in at the start of a line, out before it ends (Silent mode flashes it briefly, softly, at the moment the
   // quiet voice starts). Off with Reduce Motion. While paused the line stays shown.
   const [still, setStill] = useState(false);
+  const stillChosen = useDisplay().reduceMotion; // Settings > Display
   useEffect(() => { AccessibilityInfo.isReduceMotionEnabled().then(setStill).catch(() => {}); }, []);
   const opacity = useRef(new Animated.Value(1)).current;
   const silent = p.volumes.mode === 'silent';
-  const target = !p.line ? 0 : !p.playing ? 1 : flashOpacity(p.volumes.mode, p.into, p.duration, still);
+  const target = !p.line ? 0 : !p.playing ? 1 : flashOpacity(p.volumes.mode, p.into, p.duration, still || stillChosen);
   // Silent mode's flashing words wait for the photosensitivity warning to be accepted (once).
   const needFlashNote = silent && !prefs.flashNoteSeen;
   useEffect(() => { if (needFlashNote && p.playing) p.stop(); }, [needFlashNote, p.playing]);

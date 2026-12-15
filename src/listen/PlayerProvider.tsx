@@ -4,12 +4,15 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { AppState, Platform } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { makeResume, resumeAt, shouldWrite, type Resume } from './resume';
+import { loadResume, onResumeCleared, saveResume } from './resumeStore';
 import { requestNotificationPermissionsAsync, setAudioModeAsync, useAudioPlayer, type AudioStatus } from 'expo-audio';
 import {
   EMPTY_SAVED, LOAD_TIMEOUT_MS, STALL_MS, STATION_RETRY_MS, autoRetry, isRecording, parseSaved, phaseOf, subtitle,
   type ListenItem, type ListenKind, type Phase, type Saved,
 } from './logic';
 import { reportFailure } from './report';
+import { attach as attachSession, sessionOf } from './mediaSession';
 import type { BoostState } from './boost';
 import { applyBoost, primeBoost, boostAvailable } from './boostAudio';
 import { DEFAULT_VOLUME, VOLUME_KEY, effectiveGain, parseVolume, setLevel, trackGain as gainFor, volumeSupportOf, type VolumeSetting, type VolumeSupport } from './volume';
@@ -36,6 +39,8 @@ type Listen = {
   sleepMinutes: number | null; // the option picked, for the selected pill
   sleptAt: number | null; // set when the sleep timer paused playback
   saved: Saved;
+  resume: Resume | null; // feat_resume_listening: where the last recording stopped (this phone only)
+  playResume: (it: ListenItem) => void; // play it from the saved position (from the start when none)
   play: (it: ListenItem) => void;
   toggle: () => void;
   pause: () => void;
@@ -101,6 +106,11 @@ export function ListenProvider({ children }: { children: React.ReactNode }) {
   const [sleptAt, setSleptAt] = useState<number | null>(null);
   const [saved, setSaved] = useState<Saved>(EMPTY_SAVED);
   const loadedSaved = useRef(false);
+  const resumeOn = useContent().on('resume_listening');
+  const [resume, setResume] = useState<Resume | null>(null);
+  const resumeRef = useRef<Resume | null>(null);
+  const pendingFrom = useRef(0); // seconds to jump to once the track has loaded
+  const pendingKey = useRef(''); // the track that jump is for
   const itemRef = useRef<ListenItem | null>(null);
   const sleepRef = useRef<number | null>(null);
   const wasPlaying = useRef(false);
@@ -308,6 +318,33 @@ export function ListenProvider({ children }: { children: React.ReactNode }) {
     return () => clearInterval(id);
   }, [phase, attempt, player]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  useEffect(() => {
+    if (!resumeOn) { resumeRef.current = null; setResume(null); return; }
+    loadResume().then((r) => { if (!resumeRef.current) { resumeRef.current = r; setResume(r); } });
+  }, [resumeOn]);
+  // Jump to the saved position once the resumed track has loaded.
+  useEffect(() => {
+    if (pendingFrom.current > 0 && status?.isLoaded) {
+      const to = pendingFrom.current;
+      pendingFrom.current = 0;
+      if (pendingKey.current !== itemRef.current?.key) return;
+      armGrace();
+      player.seekTo(to).catch(() => {});
+    }
+  }, [status?.isLoaded, player, armGrace]);
+  // Save the position about every 10 s while a recording plays, and once when it is paused.
+  useEffect(() => {
+    if (!resumeOn || !item || !isRecording(item.kind) || !status?.isLoaded || pendingFrom.current > 0) return;
+    const pos = Math.floor(status.currentTime);
+    const prev = resumeRef.current;
+    const due = phase === 'paused' ? !(prev && prev.key === item.key && prev.pos === pos) && shouldWrite(null, item.key, pos) : shouldWrite(prev, item.key, pos);
+    if (!due) return;
+    const r = makeResume(item.key, item.kind, pos, status.duration || 0);
+    resumeRef.current = r;
+    setResume(r);
+    saveResume(r);
+  }, [resumeOn, item, phase, status?.isLoaded, status?.currentTime, status?.duration]);
+
   const start = useCallback((it: ListenItem, auto = false) => {
     autoRef.current = auto;
     playToken.current++;
@@ -363,6 +400,15 @@ export function ListenProvider({ children }: { children: React.ReactNode }) {
     }
     start(it);
   }, [player, start, error, status?.isLoaded]);
+
+  useEffect(() => onResumeCleared(() => { resumeRef.current = null; pendingFrom.current = 0; setResume(null); }), []);
+  const playResume = useCallback((it: ListenItem) => {
+    const from = resumeOn && isRecording(it.kind) ? resumeAt(resumeRef.current, it.key) : 0;
+    const cur = itemRef.current;
+    // Already loaded here: play() continues where it is. Otherwise start it and jump once it has loaded.
+    if (from > 0 && !(cur && cur.key === it.key && status?.isLoaded && !error)) { pendingFrom.current = from; pendingKey.current = it.key; }
+    play(it);
+  }, [resumeOn, play, error, status?.isLoaded]);
 
   const pause = useCallback(() => { playToken.current++; player.pause(); setWant(false); }, [player]);
 
@@ -639,6 +685,25 @@ export function ListenProvider({ children }: { children: React.ReactNode }) {
     }
     wasHolding.current = null;
   }, [holding, item, player, armGrace]);
+  // Web lock screen / notification controls (feat_lockscreen_controls): the browser Media Session. Title, ragi and state
+  // update with the track; the position is refreshed on the 500 ms status, not on every render.
+  const lockOn = useContent().on('lockscreen_controls');
+  const playingNow = phase === 'playing';
+  const hasDuration = (status?.duration ?? 0) > 0;
+  const ctl = useRef({ play: () => {}, pause: () => {}, next: () => {}, prev: () => {}, seekBy: (_s: number) => {}, seekTo: (_s: number) => {} });
+  ctl.current = { play: () => { if (itemRef.current) play(itemRef.current); }, pause, next, prev, seekBy, seekTo };
+  useEffect(() => {
+    if (Platform.OS !== 'web' || !lockOn) return;
+    return attachSession(sessionOf(), item, {
+      playing: playingNow, hasNext, hasPrev, duration: timeDur.current.d, position: timeDur.current.t,
+    }, {
+      play: () => ctl.current.play(), pause: () => ctl.current.pause(), next: () => ctl.current.next(), prev: () => ctl.current.prev(),
+      seekBy: (s) => ctl.current.seekBy(s), seekTo: (s) => ctl.current.seekTo(s),
+    });
+  }, [lockOn, item, playingNow, hasNext, hasPrev, hasDuration]);
+  const timeDur = useRef({ t: 0, d: 0 });
+  timeDur.current = { t: status?.currentTime ?? 0, d: status?.duration ?? 0 };
+
   // A play from the app (not a seek by the listener): counts "not playing" just after it as buffering.
   const playFrom = useCallback((seconds: number) => {
     armGrace();
@@ -652,13 +717,13 @@ export function ListenProvider({ children }: { children: React.ReactNode }) {
     item, phase, error, stalled, retrying,
     currentTime: status?.currentTime ?? 0,
     duration: status?.duration ?? 0,
-    sleepEndsAt, sleepMinutes, sleptAt, saved,
+    sleepEndsAt, sleepMinutes, sleptAt, saved, resume, playResume,
     play, toggle, pause, stop, retry, seekBy, setSleep, setTab,
     seekTo, hasNext, hasPrev, queue, collection, endMode, repeatAll, setEndMode, note, playList, playAt, next, prev,
     volume, setVolume, playFrom,
     appVolume: vol.level, muted: vol.muted, setAppVolume, setMuted, volumeSupport, evenVolume: vol.even, setEvenVolume, trackGain, loudness,
     boost: vol.boost, setBoost, boostAvailable: canBoost, boostState,
-  }), [vol, setAppVolume, setMuted, volumeSupport, setEvenVolume, trackGain, setBoost, canBoost, boostState, loudness.state, measured, item, phase, error, stalled, status?.currentTime, status?.duration, sleepEndsAt, sleepMinutes, sleptAt, saved, play, toggle, pause, stop, retry, seekBy, setSleep, setTab, seekTo, hasNext, hasPrev, queue, collection, endMode, repeatAll, setEndMode, note, playList, playAt, next, prev, volume, setVolume, playFrom, retrying]);
+  }), [vol, setAppVolume, setMuted, volumeSupport, setEvenVolume, trackGain, setBoost, canBoost, boostState, loudness.state, measured, item, phase, error, stalled, status?.currentTime, status?.duration, sleepEndsAt, sleepMinutes, sleptAt, saved, resume, playResume, play, toggle, pause, stop, retry, seekBy, setSleep, setTab, seekTo, hasNext, hasPrev, queue, collection, endMode, repeatAll, setEndMode, note, playList, playAt, next, prev, volume, setVolume, playFrom, retrying]);
 
   return <C.Provider value={value}>{children}</C.Provider>;
 }

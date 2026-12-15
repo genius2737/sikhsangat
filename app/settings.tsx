@@ -6,13 +6,18 @@ import { TextBox } from '@/keyboard/Keyboard';
 import { Button, fonts, GURMUKHI_LINE, ListGroup, ListItem, MIN_TOUCH, P, Pill, radius, Row, Screen, SectionTitle, SwitchRow, useTheme, type } from '@/ui';
 import { Icon } from '@/art/Icon';
 import { TimePicker } from '@/TimePicker';
+import { DisplaySection } from '@/display/DisplaySection';
+import { useDisplay } from '@/display/context';
+import { FixedText } from '@/display/Text';
 import { useApp } from '@/store';
-import { useOnboarding } from '@/onboarding/store';
+import { useAppLang, useOnboarding } from '@/onboarding/store';
+import { reminderWords } from '@/calendar/remindStrings';
 import { LANGS, LANG_NAMES } from '@/onboarding/logic';
 import { useContent, API_URL } from '@/content';
 import { useChrome } from '@/chrome/useChrome';
 import { clearReaderState } from '@/readerState';
 import { clearLastAng } from '@/sggsState';
+import { clearResume } from '@/listen/resumeStore';
 import { GOALS } from '@/simran/logic';
 import { DEFAULT_SETTINGS, FONT_STEP, MAX_FONT, MIN_FONT, clampFont } from '@/settings';
 import { DEFAULT_AMRIT_MESSAGE, MESSAGE_MAX, formatTime, permissionHelp, sendTestNotification, useReminders, type Permission } from '@/notifications';
@@ -26,6 +31,7 @@ function ReminderSettings() {
   const { state, setSetting } = useApp();
   const s = state.settings;
   const remindersFix = useContent().on('reminders_fix'); // feat_reminders_fix
+  const words = reminderWords(useAppLang());
   const { reminders: r, update } = useReminders({ hukam: { enabled: s.hukamReminder, hour: s.reminderHour, minute: s.reminderMinute } });
   const [draft, setDraft] = useState<string | null>(null);
   // Keep the store's copy of the Hukamnama reminder in step.
@@ -38,7 +44,7 @@ function ReminderSettings() {
   if (!r) return null;
   const explain = (p: Permission) => {
     if (p === 'granted') return;
-    if (Platform.OS === 'web') tell('Reminders are not available here', permissionHelp());
+    if (Platform.OS === 'web') tell('Notifications are off', p === 'blocked' ? words.blocked : words.notAllowed);
     // Written steps only: the app never opens another app, the phone's Settings included (owner, 30 Nov 2026).
     else tell('Notifications are off', permissionHelp());
   };
@@ -59,6 +65,7 @@ function ReminderSettings() {
   return (
     <>
       <SectionTitle title={ct('Daily Hukamnama reminder')} />
+      {Platform.OS === 'web' ? <P muted style={{ fontSize: 13, marginBottom: 8 }}>{words.webNote}</P> : null}
       <ListGroup>
         <Toggle label={`Remind me at ${formatTime(r.hukam.hour, r.hukam.minute)}`} value={r.hukam.enabled} onChange={(v) => toggle('hukam', v)} />
         <View style={{ paddingVertical: 8 }}>
@@ -87,7 +94,7 @@ function ReminderSettings() {
           <P muted style={{ fontSize: 13, marginTop: 6 }}>{ct('Leave empty to use the message shown.')}</P>
         </View>
       </ListGroup>
-      {remindersFix ? (
+      {remindersFix || r.nitnem.enabled ? (
         <>
           <SectionTitle title="Daily Nitnem reminder" />
           <ListGroup>
@@ -109,16 +116,27 @@ function TextSize() {
   const { state, setSetting } = useApp();
   const size = state.settings.fontSize;
   const by = (d: number) => setSetting('fontSize', clampFont(size + d));
+  // With Display on, the box is also the live preview: translation size and line spacing.
+  const display = useDisplay();
+  const sub = Math.max(14, size * 0.6 * display.translationSize);
+  const spaced = (line: number) => Math.ceil(line * display.lineSpacing);
   // The sample sits on the reading page, as the text will look in a reader.
   return (
     <View style={{ backgroundColor: t.reader, borderRadius: radius.card, borderWidth: 1, borderColor: t.line, padding: 16, marginBottom: 12 }}>
       <Text style={[type.label, { color: t.ink }]}>{ct('Gurbani text size')}</Text>
-      <Text
-        accessibilityLabel={`Sample text at size ${size}`}
-        style={{ color: t.ink, fontFamily: fonts.gurmukhi, fontSize: size, lineHeight: GURMUKHI_LINE(size), marginVertical: 8, textAlign: 'center' }}
-      >
-        ਵਾਹਿਗੁਰੂ
-      </Text>
+      <FixedText>
+        <Text
+          accessibilityLabel={`Sample text at size ${size}`}
+          style={{ color: t.ink, fontFamily: fonts.gurmukhi, fontSize: size, lineHeight: spaced(GURMUKHI_LINE(size)), marginVertical: 8, textAlign: 'center' }}
+        >
+          ਵਾਹਿਗੁਰੂ
+        </Text>
+        {display.enabled ? (
+          <Text style={{ color: t.sub, fontFamily: fonts.body, fontSize: sub, lineHeight: spaced(Math.ceil(sub * 1.65)), marginBottom: 8, textAlign: 'center' }}>
+            {ct('The translation is shown like this, under each line of Gurbani.')}
+          </Text>
+        ) : null}
+      </FixedText>
       <Row style={{ justifyContent: 'center' }}>
         <Pill label="A−" accessibilityLabel={`Smaller text, now ${size}`} disabled={size <= MIN_FONT} onPress={() => by(-FONT_STEP)} />
         <Pill label="A+" accessibilityLabel={`Larger text, now ${size}`} disabled={size >= MAX_FONT} onPress={() => by(FONT_STEP)} />
@@ -131,8 +149,8 @@ function TextSize() {
 // Forgets every saved reader position and "read today" mark, and the old-build scroll offsets in the store
 // (the Reader falls back to those), so banis, Angs and Hukamnama start from the beginning and Home shows no progress bar.
 function confirmResetReading(clearProgress: () => void) {
-  confirmAction('Reset reading progress?', 'Every bani and Ang will open from the start, and the "Read today" ticks are cleared. Saved items and Simran counts are not changed.', 'Reset',
-    () => { clearProgress(); Promise.all([clearReaderState(), clearLastAng()]).then(() => tell('Reading progress reset'), () => tell('Reading progress was not fully reset', 'Please try again.')); }, { destructive: true });
+  confirmAction('Reset reading progress?', 'Every bani and Ang will open from the start, and the "Read today" ticks are cleared. The Continue listening position is forgotten. Saved items and Simran counts are not changed.', 'Reset',
+    () => { clearProgress(); Promise.all([clearReaderState(), clearLastAng(), clearResume()]).then(() => tell('Reading progress reset'), () => tell('Reading progress was not fully reset', 'Please try again.')); }, { destructive: true });
 }
 
 export default function Settings() {
@@ -141,14 +159,18 @@ export default function Settings() {
   const { refresh, online, on } = useContent();
   const s = state.settings;
   const tour = useOnboarding();
+  const display = on('display_settings');
   return (
     <Screen>
+      {/* Display (feat_display_settings) holds the text sizes and the theme; off, they sit where they always did. */}
+      {display ? <DisplaySection gurbani={<TextSize />} /> : null}
       <SectionTitle title={ct('Reading')} />
-      <TextSize />
+      {display ? null : <TextSize />}
       <ListGroup>
         <Toggle label={ct('English translation')} value={s.english} onChange={(v) => setSetting('english', v)} />
         <Toggle label={ct('Roman transliteration')} value={s.translit} onChange={(v) => setSetting('translit', v)} />
         <Toggle label={ct('Larivaar')} value={s.larivaar} onChange={(v) => setSetting('larivaar', v)} />
+        {on('keep_awake') ? <Toggle label={ct('Keep screen on while reading')} value={s.keepAwake} onChange={(v) => setSetting('keepAwake', v)} /> : null}
         <ListItem label={ct('Reset reading progress')} detail={ct('Start every bani and Ang from the beginning.')} onPress={() => confirmResetReading(clearProgress)} />
       </ListGroup>
       {tour.flagOn ? (
@@ -160,10 +182,14 @@ export default function Settings() {
         </ListGroup>
         </>
       ) : null}
-      <SectionTitle title={ct('Appearance')} />
-      <ListGroup>
-        <Toggle label={ct('Dark mode')} value={s.dark} onChange={(v) => setSetting('dark', v)} />
-      </ListGroup>
+      {display ? null : (
+        <>
+          <SectionTitle title={ct('Appearance')} />
+          <ListGroup>
+            <Toggle label={ct('Dark mode')} value={s.dark} onChange={(v) => setSetting('dark', v)} />
+          </ListGroup>
+        </>
+      )}
       {on('keyboard') ? (
         <>
           <SectionTitle title={ct('Typing')} />
