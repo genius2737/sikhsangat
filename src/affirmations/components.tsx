@@ -79,13 +79,17 @@ export function RoundButton({ icon, label, onPress, disabled, color, size = MIN_
 }
 
 // A volume with Quieter / Louder buttons, in 10% steps, never above the safe cap.
-export function Volume({ label, value, onChange, disabled }: { label: string; value: number; onChange: (v: number) => void; disabled?: boolean }) {
+// When `disabled`, `reason` says why in one line (shown and read out), so a greyed control is never silent.
+export function Volume({ label, value, onChange, disabled, reason }: { label: string; value: number; onChange: (v: number) => void; disabled?: boolean; reason?: string }) {
   const t = useTheme();
   return (
-    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, opacity: disabled ? 0.4 : 1 }} accessibilityLabel={`${label} ${percent(value)}`}>
-      <RoundButton icon="remove-circle-outline" label={`${S.volumeDown}: ${label}`} disabled={disabled || value <= 0} onPress={() => onChange(stepVolume(value, -1))} />
-      <Text style={[type.bodyStrong, { color: t.ink, minWidth: 56, textAlign: 'center' }]} accessibilityLiveRegion="polite">{percent(value)}</Text>
-      <RoundButton icon="add-circle-outline" label={`${S.volumeUp}: ${label}`} disabled={disabled || value >= 0.8} onPress={() => onChange(stepVolume(value, 1))} />
+    <View>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, opacity: disabled ? 0.4 : 1 }} accessibilityLabel={`${label} ${percent(value)}${disabled && reason ? `. ${reason}` : ''}`}>
+        <RoundButton icon="remove-circle-outline" label={`${S.volumeDown}: ${label}`} disabled={disabled || value <= 0} onPress={() => onChange(stepVolume(value, -1))} />
+        <Text style={[type.bodyStrong, { color: t.ink, minWidth: 56, textAlign: 'center' }]} accessibilityLiveRegion="polite">{percent(value)}</Text>
+        <RoundButton icon="add-circle-outline" label={`${S.volumeUp}: ${label}`} disabled={disabled || value >= 0.8} onPress={() => onChange(stepVolume(value, 1))} />
+      </View>
+      {disabled && reason ? <Text style={[type.small, { color: t.sub, marginTop: 4 }]}>{reason}</Text> : null}
     </View>
   );
 }
