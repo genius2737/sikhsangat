@@ -15,7 +15,7 @@ export default function More() {
         {on('sources') ? <ArchTile icon="albums" label={ct('Granths and Banis')} detail={ct('Every BaniDB source')} href="/granths" /> : null}
         {on('hukamnama') ? <ArchTile icon="sunny" label={ct('Hukamnama')} detail={ct("Today's message")} href="/hukamnama" /> : null}
         {on('daily_hukamnama') && API_URL ? <ArchTile icon="volume-high" label={ct("Today's Hukamnama")} detail={ct('Listen from Sri Harmandir Sahib')} href="/daily-hukamnama" /> : null}
-        {on('pothi') ? <ArchTile icon="book" label={ct('Kirtan Pothi')} detail={ct('Find a Shabad, read along')} href="/pothi" /> : null}
+        {on('gutkas_pothi') ? <ArchTile icon="reader" label={ct('Gutkas and Pothi Sahib')} detail={ct('Nitnem, banis, Amrit Keertan, pothis')} href="/gutkas" /> : on('pothi') ? <ArchTile icon="book" label={ct('Kirtan Pothi')} detail={ct('Find a Shabad, read along')} href="/pothi" /> : null}
         {on('vyakhya') ? <ArchTile icon="headset-outline" label={ct('Vyakhya')} detail={ct('Katha of each bani and Ang')} href="/vyakhya" /> : null}
       </TileGroup>
       <TileGroup title={ct('Listen and watch')}>
