@@ -9,12 +9,13 @@ import { fonts, GURMUKHI_LINE } from '@/ui';
 import { useReducedMotion } from '@/simran/hooks';
 import { useListen } from '@/listen/PlayerProvider';
 import {
-  WORD_COLOUR, cleanRows, createLimiter, linesFor, mayRun, mayShowHere, pickLine, placeFor, planFor,
+  SIZE_PX, WORD_COLOUR, cleanRows, cleanUserLines, createLimiter, linesFor, mayRun, mayShowHere, parseChoice, pickLine, placeFor, planFor,
   type EverywhereLine,
 } from './everywhere';
 import { useEverywhere } from './everywhereStore';
-
-const SIZE = 22;
+import { linesFor as playerLines } from './logic';
+import { WORDS } from './words';
+import { markSeen, useAffirmations } from './storage';
 const useNative = Platform.OS !== 'web';
 
 // True while a text box has the focus (web: any input; phone: while the device keyboard is up).
@@ -44,8 +45,18 @@ export default function Everywhere() {
   const path = usePathname();
   const typing = useTyping();
   const playing = useListen().phase === 'playing';
-  const lines = useMemo(() => cleanRows((content as any).affirm_lines), [content]);
-  const pool = useMemo(() => linesFor(lines, prefs.category), [lines, prefs.category]);
+  const mine = useAffirmations();
+  const editOn = on('affirm_edit');
+  const lines = useMemo(() => {
+    const c = parseChoice(prefs.list);
+    // feat_affirm_edit: the person's lists (ready, changed, own), only the lines switched on. Anything else: the dashboard list.
+    if (editOn && c.kind !== 'owner') {
+      const source = c.kind === 'theme' ? { kind: 'theme' as const, theme: c.theme as any } : { kind: 'list' as const, id: c.id };
+      return cleanUserLines(playerLines(source, WORDS, mine.lists));
+    }
+    return cleanRows((content as any).affirm_lines);
+  }, [content, prefs.list, editOn, mine.lists]);
+  const pool = useMemo(() => linesFor(lines, editOn && parseChoice(prefs.list).kind !== 'owner' ? 'all' : prefs.category), [lines, prefs.category, prefs.list, editOn]);
   const run = mayRun(on('affirm_everywhere'), prefs);
 
   const [shown, setShown] = useState<{ line: EverywhereLine; top: number; left: number } | null>(null);
@@ -58,7 +69,7 @@ export default function Everywhere() {
 
   useEffect(() => {
     if (!run || !pool.length) { setShown(null); return; }
-    const plan = planFor(prefs.speed);
+    const plan = planFor(prefs.speed, prefs.strength);
     const limiter = createLimiter();
     let timer: ReturnType<typeof setTimeout> | undefined;
     let anim: Animated.CompositeAnimation | undefined;
@@ -74,8 +85,9 @@ export default function Everywhere() {
       const line = pickLine(pool, last, Math.random());
       if (!line) { next(); return; }
       last = line.id;
-      const p = placeFor(Math.random(), Math.random());
+      const p = placeFor(Math.random(), Math.random(), prefsRef.current.place);
       setShown({ line, top: p.top, left: p.left });
+      if (editOn) markSeen(line.id);
       if (still) {
         // Reduced motion: one steady faint line, no fade, replaced slowly.
         opacity.setValue(plan.peak);
@@ -92,7 +104,7 @@ export default function Everywhere() {
     };
     next();
     return () => { live = false; if (timer) clearTimeout(timer); anim?.stop(); opacity.setValue(0); setShown(null); };
-  }, [run, pool, prefs.speed, still, opacity]);
+  }, [run, pool, prefs.speed, prefs.strength, still, opacity, editOn]);
 
   // Hide at once when the screen no longer allows it (a reader opened, a box focused, audio started).
   const blocked = !mayShowHere(prefs, { path, typing, playing });
@@ -105,7 +117,7 @@ export default function Everywhere() {
       importantForAccessibility="no-hide-descendants"
       {...web}
       numberOfLines={2}
-      style={[styles.word, { top: `${shown.top}%`, left: `${shown.left}%`, opacity, color: dark ? WORD_COLOUR.dark : WORD_COLOUR.light }]}
+      style={[styles.word, { fontSize: SIZE_PX[prefs.size], lineHeight: GURMUKHI_LINE(SIZE_PX[prefs.size]), top: `${shown.top}%`, left: `${shown.left}%`, opacity, color: dark ? WORD_COLOUR.dark : WORD_COLOUR.light }]}
     >
       {shown.line.text}
     </Animated.Text>
@@ -113,5 +125,5 @@ export default function Everywhere() {
 }
 
 const styles = StyleSheet.create({
-  word: { position: 'absolute', maxWidth: '60%', fontFamily: fonts.body, fontSize: SIZE, lineHeight: GURMUKHI_LINE(SIZE) },
+  word: { position: 'absolute', maxWidth: '60%', fontFamily: fonts.body },
 });
