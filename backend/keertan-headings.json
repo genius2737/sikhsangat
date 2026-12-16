@@ -1,0 +1,570 @@
+{
+ "_note": "GET https://api.banidb.com/v2/amritkeertan heading names, 2026-12-17. Names only.",
+ "headings": [
+  {
+   "id": 1,
+   "gurmukhi": "ਦੁਇ ਕਰ ਜੋੜਿ ਕਰਉ ਅਰਦਾਸਿ ॥",
+   "en": "dhui kar joR karau aradhaas ||"
+  },
+  {
+   "id": 2,
+   "gurmukhi": "ਢਾਢੀ ਕਰੈ ਪੁਕਾਰ ॥",
+   "en": "ddaaddee karai pukaar ||"
+  },
+  {
+   "id": 3,
+   "gurmukhi": "ਗੁਰਸਿਖਾਂ ਕੀ ਹਰਿ ਧੂੜਿ ਦੇਹਿ",
+   "en": "gursikhaa(n) kee har dhooR dheh"
+  },
+  {
+   "id": 4,
+   "gurmukhi": "ਜਿਉ ਜਾਨਹੁ ਤਿਉ ਰਾਖੁ",
+   "en": "jiau jaanahu tiau raakhu"
+  },
+  {
+   "id": 5,
+   "gurmukhi": "ਇਹ ਨੀਚ ਕਰਮ ਹਰਿ ਮੇਰੇ ॥",
+   "en": "eeh neech karam har mere ||"
+  },
+  {
+   "id": 6,
+   "gurmukhi": "ਹਮ ਐਸੇ ਤੂ ਐਸਾ ॥",
+   "en": "ham aaise too aaisaa ||"
+  },
+  {
+   "id": 7,
+   "gurmukhi": "ਅਕਾਲ ਪੁਰਖ",
+   "en": "akaal purakh"
+  },
+  {
+   "id": 8,
+   "gurmukhi": "ਰੂਪੁ ਨ ਰੇਖ ਨ ਰੰਗੁ ਕਿਛ",
+   "en": "roop na rekh na ra(n)g kichh"
+  },
+  {
+   "id": 9,
+   "gurmukhi": "ਅਤਿ ਸੁੰਦਰ ਮਨਮੋਹਨ ਪਿਆਰੇ",
+   "en": "at su(n)dhar manmohan piaare"
+  },
+  {
+   "id": 10,
+   "gurmukhi": "ਹਰਿ ਤੁਮ ਵਡ ਵਡੇ ਵਡੇ ਵਡ ਊਚੇ",
+   "en": "har tum vadd vadde vadde vadd uooche"
+  },
+  {
+   "id": 11,
+   "gurmukhi": "ਉਪਮਾ ਜਾਤ ਨ ਕਹੀ ਮੇਰੇ ਪ੍ਰਭ ਕੀ",
+   "en": "aupamaa jaat na kahee mere prabh kee"
+  },
+  {
+   "id": 12,
+   "gurmukhi": "ਤੇਰੇ ਕਵਨ ਕਵਨ ਗੁਣ ਕਹਿ ਕਹਿ ਗਾਵਾ",
+   "en": "tere kavan kavan gun keh keh gaavaa"
+  },
+  {
+   "id": 13,
+   "gurmukhi": "ਲਖੀ ਨ ਜਾਈ ਨਾਨਕ ਲੀਲਾ",
+   "en": "lakhee na jaiee naanak leelaa"
+  },
+  {
+   "id": 14,
+   "gurmukhi": "ਧੀਰਉ ਦੇਖਿ ਤੁਮੑਾਰੈ ਰੰਗਾ",
+   "en": "dheerau dhekh tum(h)aarai ra(n)gaa"
+  },
+  {
+   "id": 15,
+   "gurmukhi": "ਏਕ ਅਨੇਕ ਬਿਆਪਕ ਪੂਰਕ",
+   "en": "ek anek biaapak poorak"
+  },
+  {
+   "id": 16,
+   "gurmukhi": "ਪ੍ਰਤਿਪਾਲੈ ਨਿਤ ਸਾਰਿ ਸਮਾਲੈ",
+   "en": "pratipaalai nit saar samaalai"
+  },
+  {
+   "id": 17,
+   "gurmukhi": "ਤੇਰੀ ਓਟ ਪੂਰਨ ਗੋਪਾਲਾ",
+   "en": "teree oT pooran gopaalaa"
+  },
+  {
+   "id": 18,
+   "gurmukhi": "ਚੋਜੀ ਮੇਰੇ ਗੋਵਿੰਦਾ ਚੋਜੀ ਮੇਰੇ ਪਿਆਰਿਆ",
+   "en": "chojee mere govi(n)dhaa chojee mere piaariaa"
+  },
+  {
+   "id": 19,
+   "gurmukhi": "ਤੂੰ ਮੇਰਾ ਪਿਤਾ ਤੂੰਹੈ ਮੇਰਾ ਮਾਤਾ",
+   "en": "too(n) meraa pitaa too(n)hai meraa maataa"
+  },
+  {
+   "id": 20,
+   "gurmukhi": "ਅਪੁਨੇ ਹਰਿ ਪ੍ਰਭ ਕੀ ਹਉ ਗੋਲੀ ॥",
+   "en": "apune har prabh kee hau golee ||"
+  },
+  {
+   "id": 21,
+   "gurmukhi": "ਅਪੁਨੇ ਸੇਵਕ ਕੀ ਆਪੇ ਰਾਖੈ",
+   "en": "apune sevak kee aape raakhai"
+  },
+  {
+   "id": 22,
+   "gurmukhi": "ਸਤਿਗੁਰੂ ",
+   "en": "satiguroo "
+  },
+  {
+   "id": 23,
+   "gurmukhi": "ਸਤਿਗੁਰ ਗੁਣੀ ਨਿਧਾਨ ਹੈ",
+   "en": "satigur gunee nidhaan hai"
+  },
+  {
+   "id": 24,
+   "gurmukhi": "ਗੁਰ ਬਿਨੁ ਘੋਰੁ ਅੰਧਾਰੁ",
+   "en": "gur bin ghor a(n)dhaaru"
+  },
+  {
+   "id": 25,
+   "gurmukhi": "ਮਾਨਸ ਔਤਾਰ ਧਾਰ ਦਰਸ ਦਿਖਾਏ ਹੈਂ",
+   "en": "maanas aauataar dhaar dharas dhikhaae hai(n)"
+  },
+  {
+   "id": 26,
+   "gurmukhi": "ਕਲਿ ਤਾਰਣ ਗੁਰੁ ਨਾਨਕ ਆਇਆ ",
+   "en": "kal taaran gur naanak aaiaa "
+  },
+  {
+   "id": 27,
+   "gurmukhi": "ਲਹਣੇ ਧਰਿਓਨੁ ਛਤੁ ਸਿਰਿ",
+   "en": "lahane dharion chhat sir"
+  },
+  {
+   "id": 28,
+   "gurmukhi": "ਭਲੇ ਅਮਰਦਾਸ ਗੁਣ ਤੇਰੇ",
+   "en": "bhale amaradhaas gun tere"
+  },
+  {
+   "id": 29,
+   "gurmukhi": "ਧੰਨੁ ਧੰਨੁ ਰਾਮਦਾਸ ਗੁਰੁ ",
+   "en": "dha(n)n dha(n)n raamadhaas gur "
+  },
+  {
+   "id": 30,
+   "gurmukhi": "ਗੁਰੁ ਅਰਜੁਨੁ ਪਰਤਖੵ ਹਰਿ",
+   "en": "gur arajun paratakhaye har"
+  },
+  {
+   "id": 31,
+   "gurmukhi": "ਹਰਿ ਗੋਵਿੰਦੁ ਗੁਰੂ ਗੁਰੁ ਭਾਇਆ",
+   "en": "har govi(n)dh guroo gur bhaiaa"
+  },
+  {
+   "id": 32,
+   "gurmukhi": "ਸਿਮਰੌ ਸ੍ਰੀ ਹਰਿਰਾਇ ",
+   "en": "simarau sree harirai "
+  },
+  {
+   "id": 33,
+   "gurmukhi": "ਸ੍ਰੀ ਹਰਿਕ੍ਰਿਸ਼ਨ ਧਿਆਈਐ",
+   "en": "sree harikirashan dhiaaieeaai"
+  },
+  {
+   "id": 34,
+   "gurmukhi": "ਤੇਗ ਬਹਾਦਰ ਸਿਮਰਿਐ ",
+   "en": "teg bahaadhar simariaai "
+  },
+  {
+   "id": 35,
+   "gurmukhi": "ਸ਼ਾਹਿ ਸ਼ਹਨਸ਼ਾਹ ਗੁਰੂ ਗੋਬਿੰਦ ਸਿੰਘ ",
+   "en": "shaeh shahanashaeh guroo gobi(n)dh si(n)gh "
+  },
+  {
+   "id": 36,
+   "gurmukhi": "ਖਾਲਸਾ",
+   "en": "khaalasaa"
+  },
+  {
+   "id": 37,
+   "gurmukhi": "ਬੀਰ ਰਸ",
+   "en": "beer ras"
+  },
+  {
+   "id": 38,
+   "gurmukhi": "ਸੰਤਨ ਕੀ ਮਹਿਮਾ ਕਵਨ ਵਖਾਨਉ ",
+   "en": "sa(n)tan kee mahimaa kavan vakhaanau "
+  },
+  {
+   "id": 39,
+   "gurmukhi": "ਹਰਿ ਜੁਗੁ ਜੁਗੁ ਭਗਤ ਉਪਾਇਆ",
+   "en": "har jug jug bhagat upaiaa"
+  },
+  {
+   "id": 40,
+   "gurmukhi": "ਨਾਮ ਸਿਮਰਨ",
+   "en": "naam simaran"
+  },
+  {
+   "id": 41,
+   "gurmukhi": "ਵਾਹਿਗੁਰੂ ਗੁਰਮੰਤ੍ਰ ਹੈ",
+   "en": "vaahiguroo gurma(n)tr hai"
+  },
+  {
+   "id": 42,
+   "gurmukhi": "ਗਿਆਨੁ ਧਿਆਨੁ ਸਿਮਰਣ ਜੁਗਤਿ",
+   "en": "giaan dhiaan simaran jugat"
+  },
+  {
+   "id": 43,
+   "gurmukhi": "ਹਰਿ ਨਾਮੁ ਦੀਆ ਗੁਰਿ ਪਰਉਪਕਾਰੀ ",
+   "en": "har naam dheeaa gur paraupakaaree "
+  },
+  {
+   "id": 44,
+   "gurmukhi": "ਰੇ ਮਨ ਵਤ੍ਰ ਬੀਜਣ ਨਾਉ ",
+   "en": "re man vatr beejan naau "
+  },
+  {
+   "id": 45,
+   "gurmukhi": "ਤੁਮਰੀ ਕ੍ਰਿਪਾ ਤੇ ਜਪੀਐ ਨਾਉ ",
+   "en": "tumaree kirapaa te japeeaai naau "
+  },
+  {
+   "id": 46,
+   "gurmukhi": "ਅੰਮ੍ਰਿਤ ਨਾਮੁ ਸਦਾ ਨਿਰਮਲੀਆ ",
+   "en": "a(n)mirat naam sadhaa niramaleeaa "
+  },
+  {
+   "id": 47,
+   "gurmukhi": "ਜਪਿ ਮਨ ਸਤਿ ਨਾਮੁ ਸਦਾ ਸਤਿ ਨਾਮੁ ",
+   "en": "jap man sat naam sadhaa sat naam "
+  },
+  {
+   "id": 48,
+   "gurmukhi": "ਊਠਤ ਬੈਠਤ ਸੋਵਤ ਨਾਮ",
+   "en": "uooThat baiThat sovat naam"
+  },
+  {
+   "id": 49,
+   "gurmukhi": "ਗੁਰਸਿਖ ਹਰਿ ਬੋਲਹੁ ਮੇਰੇ ਭਾਈ ",
+   "en": "gursikh har bolahu mere bhaiee "
+  },
+  {
+   "id": 50,
+   "gurmukhi": "ਮਿਲੁ ਮਿਲੁ ਸਖੀ ਹਰਿ ਕਥਾ ਸੁਨਈਆ ",
+   "en": "mil mil sakhee har kathaa sunieeaa "
+  },
+  {
+   "id": 51,
+   "gurmukhi": "ਜਾਚਿਕੁ ਮੰਗੈ ਨਿਤ ਨਾਮੁ ",
+   "en": "jaachik ma(n)gai nit naam "
+  },
+  {
+   "id": 52,
+   "gurmukhi": "ਹਰਿ ਕੀ ਪੂਜਾ ਦੁਲੰਭ ਹੈ ਸੰਤਹੁ ",
+   "en": "har kee poojaa dhula(n)bh hai sa(n)tahu "
+  },
+  {
+   "id": 53,
+   "gurmukhi": "ਹਰਿ ਹਰਿ ਨਾਮੁ ਧਿਆਈਐ ਮੇਰੀ ਜਿੰਦੁੜੀਏ ",
+   "en": "har har naam dhiaaieeaai meree ji(n)dhuRe'e "
+  },
+  {
+   "id": 54,
+   "gurmukhi": "ਹਰਿ ਰਸੁ ਪੀਵਹੁ ਭਾਈ ",
+   "en": "har ras peevahu bhaiee "
+  },
+  {
+   "id": 55,
+   "gurmukhi": "ਹਰਿ ਨਾਮਾ ਹਰਿ ਰੰਙੁ ਹੈ ",
+   "en": "har naamaa har ra(n)n(g) hai "
+  },
+  {
+   "id": 56,
+   "gurmukhi": "ਹਰਿ ਧਨੁ ਸਚੀ ਰਾਸਿ ਹੈ ",
+   "en": "har dhan sachee raas hai "
+  },
+  {
+   "id": 57,
+   "gurmukhi": "ਸਰਬ ਰੋਗ ਕਾ ਅਉਖਦੁ ਨਾਮੁ ",
+   "en": "sarab rog kaa aaukhadh naam "
+  },
+  {
+   "id": 58,
+   "gurmukhi": "ਹਰਿ ਨਾਮੈ ਤੁਲਿ ਨ ਪੁਜਈ",
+   "en": "har naamai tul na pujiee"
+  },
+  {
+   "id": 59,
+   "gurmukhi": "ਕਬੀਰ ਹਰਿ ਕਾ ਸਿਮਰਨੁ ਜੋ ਕਰੈ ",
+   "en": "kabeer har kaa simaran jo karai "
+  },
+  {
+   "id": 60,
+   "gurmukhi": "ਹਰਿ ਕੇ ਨਾਮ ਬਿਨਾ ਦੁਖੁ ਪਾਵੈ ",
+   "en": "har ke naam binaa dhukh paavai "
+  },
+  {
+   "id": 61,
+   "gurmukhi": "ਸੁਖੁ ਨਾਹੀ ਰੇ ਹਰਿ ਭਗਤਿ ਬਿਨਾ ",
+   "en": "sukh naahee re har bhagat binaa "
+  },
+  {
+   "id": 62,
+   "gurmukhi": "ਇਸੁ ਮਨ ਕਉ ਕੋਈ ਖੋਜਹੁ ਭਾਈ ",
+   "en": "eis man kau koiee khojahu bhaiee "
+  },
+  {
+   "id": 63,
+   "gurmukhi": "ਸੁਣਿ ਬਾਵਰੇ ਤੂ ਕਾਏ ਦੇਖਿ ਭੁਲਾਨਾ ",
+   "en": "sun baavare too kaae dhekh bhulaanaa "
+  },
+  {
+   "id": 64,
+   "gurmukhi": "ਮੇਰੈ ਮਨਿ ਬੈਰਾਗੁ ਭਇਆ ਜੀਉ",
+   "en": "merai man bairaag bhiaa jeeau"
+  },
+  {
+   "id": 65,
+   "gurmukhi": "ਪ੍ਰਿਅ ਕੀ ਪ੍ਰੀਤਿ ਪਿਆਰੀ ",
+   "en": "pria kee preet piaaree "
+  },
+  {
+   "id": 66,
+   "gurmukhi": "ਦਰਸਨ ਪਿਆਸੀ ਦਿਨਸੁ ਰਾਤਿ ",
+   "en": "dharasan piaasee dhinas raat "
+  },
+  {
+   "id": 67,
+   "gurmukhi": "ਸੁਤੜੀ ਸੋ ਸਹੁ ਡਿਠੁ",
+   "en": "sutaRee so sahu ddiThu"
+  },
+  {
+   "id": 68,
+   "gurmukhi": "ਦਰਸਨੁ ਦੇਖਤ ਦੋਖ ਨਸੇ",
+   "en": "dharasan dhekhat dhokh nase"
+  },
+  {
+   "id": 69,
+   "gurmukhi": "ਆਸਾ ਕੀ ਵਾਰ",
+   "en": "aasaa kee vaar"
+  },
+  {
+   "id": 70,
+   "gurmukhi": "ਆਉ ਹਮਾਰੈ ਰਾਮ ਪਿਆਰੇ ਜੀਉ ",
+   "en": "aau hamaarai raam piaare jeeau "
+  },
+  {
+   "id": 71,
+   "gurmukhi": "ਹੈ ਕੋਊ ਐਸੋ ਹਮਰਾ ਮੀਤੁ ",
+   "en": "hai kouoo aaiso hamaraa meet "
+  },
+  {
+   "id": 72,
+   "gurmukhi": "ਸਭੇ ਕੰਤੈ ਰਤੀਆ ਮੈ ਦੋਹਾਗਣਿ ਕਿਤੁ ",
+   "en": "sabhe ka(n)tai rateeaa mai dhohaagan kit "
+  },
+  {
+   "id": 73,
+   "gurmukhi": "ਮੁੰਧੇ ਪਿਰ ਬਿਨੁ ਕਿਆ ਸੀਗਾਰੁ",
+   "en": "mu(n)dhe pir bin kiaa seegaaru"
+  },
+  {
+   "id": 74,
+   "gurmukhi": "ਅਨਦੁ ਭਇਆ ਵਡਭਾਗੀਹੋ ",
+   "en": "anadh bhiaa vaddabhaageeho "
+  },
+  {
+   "id": 75,
+   "gurmukhi": "ਚਰਨ ਕਮਲ ਸੰਗਿ ਲਾਗੀ ਡੋਰੀ ",
+   "en": "charan kamal sa(n)g laagee ddoree "
+  },
+  {
+   "id": 76,
+   "gurmukhi": "ਸਹਜ ਕੀ ਅਕਥ ਕਥਾ ਹੈ ਨਿਰਾਰੀ",
+   "en": "sahaj kee akath kathaa hai niraaree"
+  },
+  {
+   "id": 77,
+   "gurmukhi": "ਸੇ ਗੁਰਸਿਖ ਧਨੁ ਧੰਨੁ ਹੈ ",
+   "en": "se gursikh dhan dha(n)n hai "
+  },
+  {
+   "id": 78,
+   "gurmukhi": "ਗੁਰਸਿਖੀ ਬਾਰੀਕ ਹੈ",
+   "en": "gursikhee baareek hai"
+  },
+  {
+   "id": 79,
+   "gurmukhi": "ਅੰਮ੍ਰਿਤ ਵੇਲਾ ਸਚੁ ਨਾਉ",
+   "en": "a(n)mirat velaa sach naau"
+  },
+  {
+   "id": 80,
+   "gurmukhi": "ਗੁਰਮਤਿ ਰਿਦੈ ਗਰੀਬੀ ਆਵੈ",
+   "en": "gurmat ridhai gareebee aavai"
+  },
+  {
+   "id": 81,
+   "gurmukhi": "ਅਨਿਕ ਭਾਂਤਿ ਕਰਿ ਸੇਵਾ ਕਰੀਐ ",
+   "en": "anik bhaa(n)t kar sevaa kareeaai "
+  },
+  {
+   "id": 82,
+   "gurmukhi": "ਦਇਆ ਜਾਣੈ ਜੀਅ ਕੀ",
+   "en": "dhiaa jaanai jeea kee"
+  },
+  {
+   "id": 83,
+   "gurmukhi": "ਕਰਣੀ ਬਾਝਹੁ ਭਿਸਤਿ ਨ ਪਾਇ",
+   "en": "karanee baajhahu bhisat na pai"
+  },
+  {
+   "id": 84,
+   "gurmukhi": "ਮਾਣਸ ਜਨਮੁ ਦੁਲੰਭੁ ਹੈ ",
+   "en": "maanas janam dhula(n)bh hai "
+  },
+  {
+   "id": 85,
+   "gurmukhi": "ਬਾਲ ਜੁਆਨੀ ਅਰੁ ਬਿਰਧਿ ਫੁਨਿ",
+   "en": "baal juaanee ar biradh fun"
+  },
+  {
+   "id": 86,
+   "gurmukhi": "ਗੁਰਮਤਿ ਵਿਰਲਾ ਬੂਝੈ ਕੋਇ ",
+   "en": "gurmat viralaa boojhai koi "
+  },
+  {
+   "id": 87,
+   "gurmukhi": "ਅੰਮ੍ਰਿਤ ਬਚਨ ਸਤਿਗੁਰ ਕੀ ਬਾਣੀ",
+   "en": "a(n)mirat bachan satigur kee baanee"
+  },
+  {
+   "id": 88,
+   "gurmukhi": "ਕੀਰਤਨੁ ਨਿਰਮੋਲਕ ਹੀਰਾ",
+   "en": "keeratan niramolak heeraa"
+  },
+  {
+   "id": 89,
+   "gurmukhi": "ਸਤਸੰਗਤਿ ਊਤਮ ਸਤਿਗੁਰ ਕੇਰੀ",
+   "en": "satasa(n)gat uootam satigur keree"
+  },
+  {
+   "id": 90,
+   "gurmukhi": "ਸਾਕਤ ਸੰਗੁ ਨ ਕੀਜੀਅ",
+   "en": "saakat sa(n)g na keejeea"
+  },
+  {
+   "id": 91,
+   "gurmukhi": "ਮਨਮੁਖ ਮੂਲਹੁ ਭੁਲਿਆ ",
+   "en": "manmukh moolahu bhuliaa "
+  },
+  {
+   "id": 92,
+   "gurmukhi": "ਮੁਹ ਕਾਲੇ ਤਿਨਾ ਨਿੰਦਕਾ",
+   "en": "muh kaale tinaa ni(n)dhakaa"
+  },
+  {
+   "id": 93,
+   "gurmukhi": "ਭਾਰੇ ਭੁਈਂ ਅਕਿਰਤਘਣ",
+   "en": "bhaare bhuiee(n) akirataghan"
+  },
+  {
+   "id": 94,
+   "gurmukhi": "ਮੁਹੁ ਕਾਲੈ ਮੀਣਾ ",
+   "en": "muh kaalai meenaa "
+  },
+  {
+   "id": 95,
+   "gurmukhi": "ਨਿਗੁਰੇ ਕਾ ਹੈ ਨਾਉ ਬੁਰਾ",
+   "en": "nigure kaa hai naau buraa"
+  },
+  {
+   "id": 96,
+   "gurmukhi": "ਮਾਇਆ ਹੋਈ ਨਾਗਨੀ",
+   "en": "maiaa hoiee naaganee"
+  },
+  {
+   "id": 97,
+   "gurmukhi": "ਇਸੁ ਦੇਹੀ ਅੰਦਰਿ ਪੰਚ ਚੋਰ ਵਸਹਿ",
+   "en": "eis dhehee a(n)dhar pa(n)ch chor vasah"
+  },
+  {
+   "id": 98,
+   "gurmukhi": "ਐਸਾ ਜੋਗੁ ਕਮਾਵਹੁ ਜੋਗੀ",
+   "en": "aaisaa jog kamaavahu jogee"
+  },
+  {
+   "id": 99,
+   "gurmukhi": "ਜੋ ਆਇਆ ਸੋ ਚਲਸੀ",
+   "en": "jo aaiaa so chalasee"
+  },
+  {
+   "id": 100,
+   "gurmukhi": "ਤੇਰਾ ਕੀਆ ਮੀਠਾ ਲਾਗੈ ",
+   "en": "teraa keeaa meeThaa laagai "
+  },
+  {
+   "id": 101,
+   "gurmukhi": "ਗੁਰਮੁਖਿ ਜਨਮੁ ਸਵਾਰਿ ਦਰਗਹ ਚਲਿਆ",
+   "en": "gurmukh janam savaar dharageh chaliaa"
+  },
+  {
+   "id": 102,
+   "gurmukhi": "ਮਾਹਾ ਰੁਤੀ ਆਵਹਿ ਵਾਰ ਵਾਰ",
+   "en": "maahaa rutee aaveh vaar vaar"
+  },
+  {
+   "id": 103,
+   "gurmukhi": "ਸਭੇ ਰੁਤੀ ਚੰਗੀਆ ",
+   "en": "sabhe rutee cha(n)geeaa "
+  },
+  {
+   "id": 104,
+   "gurmukhi": "ਸਾਵਣੁ ਆਇਆ ਹੇ ਸਖੀ ",
+   "en": "saavan aaiaa he sakhee "
+  },
+  {
+   "id": 105,
+   "gurmukhi": "ਕੀਰਤਨੁ ਹੋਆ ਰੈਣਿ ਸਬਾਈ",
+   "en": "keeratan hoaa rain sabaiee"
+  },
+  {
+   "id": 106,
+   "gurmukhi": "ਆਰਤੀ",
+   "en": "aaratee"
+  },
+  {
+   "id": 107,
+   "gurmukhi": "ਹੋਰ ਬੇਅੰਤ ਸ਼ਬਦ",
+   "en": "hor bea(n)t shabadh"
+  },
+  {
+   "id": 108,
+   "gurmukhi": "ਐਸੇ ਕਾਹੇ ਭੂਲਿ ਪਰੇ",
+   "en": "aaise kaahe bhool pare"
+  },
+  {
+   "id": 109,
+   "gurmukhi": "ਏਤੀ ਮਾਰ ਪਈ ਕਰਲਾਣੇ ",
+   "en": "etee maar piee karalaane "
+  },
+  {
+   "id": 110,
+   "gurmukhi": "ਜਨਮ ਮਰਣ ਨਿਵਾਰਿ ਲੇਹੁ",
+   "en": "janam maran nivaar lehu"
+  },
+  {
+   "id": 111,
+   "gurmukhi": "ਨਿਤ ਉਠਿ ਗਾਵਹੁ",
+   "en": "nit uTh gaavahu"
+  },
+  {
+   "id": 112,
+   "gurmukhi": "ਕਾਰਜ ਸਗਲ ਸਵਾਰੇ",
+   "en": "kaaraj sagal savaare"
+  },
+  {
+   "id": 113,
+   "gurmukhi": "ਰਹਿਣੀ ਰਹੈ ਸੋਈ ਸਿਖ ਮੇਰਾ",
+   "en": "rahinee rahai soiee sikh meraa"
+  }
+ ]
+}

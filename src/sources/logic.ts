@@ -11,6 +11,8 @@
 // where line = { verseId, shabadId, verse: { unicode }, larivaar: { unicode }, translation: { en: { bdb, ms, ssk }, pu: { ss|ft|bdb: { unicode } },
 //   hi: { ss, sts } }, transliteration: { en, hi }, pageNo, lineNo, source: { sourceId } }
 
+import { DASAM_IDS, DASAM_REVIEW_IDS, NITNEM_IDS, folderGroups } from '../../backend/structure.js';
+
 export type SourceId = 'G' | 'D' | 'B' | 'S' | 'N' | 'A' | 'R';
 export type Lang = 'en' | 'pa' | 'hi';
 export const LANGS: Lang[] = ['pa', 'en', 'hi'];
@@ -166,22 +168,9 @@ export type ApiBani = { ID: number; token?: string; gurmukhiUni?: string; transl
 export type BaniEntry = { id: number; token: string; gurmukhi: string; translit: string; hindiTranslit: string; needsReview: boolean };
 export type Folder = { id: FolderId; banis: BaniEntry[]; needsReview: boolean };
 
-// The seven Nitnem banis in their usual daily order (same ids and order as src/data/nitnem.ts, which stays as it is).
-export const NITNEM_IDS = [2, 4, 6, 9, 10, 21, 23];
-// Banis whose BaniDB source is D (from GET /v2/banis/:id baniInfo.source, checked 2026-11-20 by scripts/sources/check-sources.mjs).
-export const DASAM_IDS = [4, 6, 7, 8, 9, 12, 13, 19, 25, 26, 29, 53];
-// Shabad Hazare (3) and Shabad Hazare Patshahi 10 (5): BaniDB gives them no single source, so their place in the
-// Dasam Bani folder (as the owner listed them) is marked needsReview.
-export const DASAM_REVIEW_IDS = [3, 5];
-// Placements BaniDB does not give: our nearest natural folder, each one to be confirmed.
-const REVIEW_FOLDERS: [FolderId, (b: ApiBani) => boolean][] = [
-  ['vaaran', (b) => [50, 51].includes(b.ID) || (b.ID >= 86 && b.ID <= 107)],
-  ['baarahmaha', (b) => b.ID === 27 || b.ID === 28],
-  ['saloks', (b) => [30, 77, 78].includes(b.ID)],
-  ['savaiye', (b) => b.ID >= 79 && b.ID <= 85],
-  ['raags', (b) => b.ID >= 55 && b.ID <= 76],
-];
-const FIXED_ORDER: FolderId[] = ['nitnem', 'sukhmani', 'dasam', 'vaaran', 'baarahmaha'];
+// Which bani goes in which folder is decided in backend/structure.js (shared with the dashboard's tree). Nitnem is the
+// app's own list (same ids and order as src/data/nitnem.ts) and Dasam Bani comes from each bani's BaniDB source.
+export { DASAM_IDS, DASAM_REVIEW_IDS, NITNEM_IDS };
 
 const entry = (b: ApiBani, needsReview: boolean): BaniEntry => ({
   id: b.ID, token: str(b.token), gurmukhi: str(b.gurmukhiUni),
@@ -194,24 +183,11 @@ const entry = (b: ApiBani, needsReview: boolean): BaniEntry => ({
 // banis, marked needsReview. Nitnem banis from source D are also in the Dasam Bani folder.
 export function buildFolders(list: unknown, dasamIds: number[] = DASAM_IDS): Folder[] {
   const banis = (Array.isArray(list) ? list : []).filter((b): b is ApiBani => Number.isInteger(b?.ID));
-  const map = new Map<FolderId, BaniEntry[]>();
-  const add = (f: FolderId, b: BaniEntry) => { if (!map.has(f)) map.set(f, []); map.get(f)!.push(b); };
   const byId = new Map(banis.map((b) => [b.ID, b]));
-  for (const id of NITNEM_IDS) { const b = byId.get(id); if (b) add('nitnem', entry(b, false)); }
-  for (const b of banis) {
-    const inNitnem = NITNEM_IDS.includes(b.ID);
-    if (dasamIds.includes(b.ID)) { add('dasam', entry(b, false)); continue; }
-    if (DASAM_REVIEW_IDS.includes(b.ID)) { add('dasam', entry(b, true)); continue; }
-    if (b.ID === 31) { add('sukhmani', entry(b, false)); continue; }
-    if (inNitnem) continue;
-    const rule = REVIEW_FOLDERS.find(([, test]) => test(b));
-    add(rule ? rule[0] : 'other', entry(b, true));
-  }
-  const firstPos = (f: FolderId) => banis.findIndex((b) => (map.get(f) ?? []).some((e) => e.id === b.ID));
-  const rest = ([...map.keys()].filter((f) => !FIXED_ORDER.includes(f))).sort((a, b) => firstPos(a) - firstPos(b));
-  return [...FIXED_ORDER, ...rest]
-    .filter((f) => map.get(f)?.length)
-    .map((f) => { const b = map.get(f)!; return { id: f, banis: b, needsReview: b.some((x) => x.needsReview) }; });
+  return folderGroups(banis.map((b) => b.ID), dasamIds).map((g) => {
+    const b = g.ids.map((id) => entry(byId.get(id)!, g.review.has(id)));
+    return { id: g.id as FolderId, banis: b, needsReview: b.some((x) => x.needsReview) };
+  });
 }
 
 // Completeness: every bani BaniDB lists must be in some folder. Returns what is missing (should always be empty).
