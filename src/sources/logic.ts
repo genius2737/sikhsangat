@@ -280,11 +280,12 @@ export function parseSearch(j: any, page = 1) {
 
 // ---------- errors ----------
 // A polite message for each way BaniDB can fail: busy (429, its limit is 100 requests a minute), missing, or no answer.
-export type Problem = 'busy' | 'missing' | 'offline';
+export type Problem = 'busy' | 'missing' | 'offline' | 'slow';
 export function problemOf(e: unknown): Problem {
   const s = (e as { status?: number } | null)?.status;
   if (s === 429) return 'busy';
   if (s === 404) return 'missing';
+  if ((e as { code?: string } | null)?.code === 'slow') return 'slow'; // feat_web_offline: no answer in 5 s
   return 'offline';
 }
 
