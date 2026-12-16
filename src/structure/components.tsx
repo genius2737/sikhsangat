@@ -7,6 +7,7 @@ import { childrenOf, nameOf, type Tree, type TreeNode } from '../../backend/stru
 import { BaniRow, openBani } from '@/gutkas/components';
 import type { Strings } from '@/gutkas/strings';
 import { joinClosingMarks } from '@/reader/closing';
+import { baniTitle } from '@/paath/logic';
 
 export const openFolder = (id: string) => router.push({ pathname: '/granths/folder', params: { id } } as unknown as Href);
 
@@ -27,7 +28,9 @@ function press(n: TreeNode) {
 const count = (tree: Tree, n: TreeNode) => (n.kind === 'folder' ? String(childrenOf(tree, n.id).length) : undefined);
 
 export function TreeTile({ tree, node, lang, detail }: { tree: Tree; node: TreeNode; lang: string; detail?: string }) {
-  return <ArchTile icon={iconOf(node)} label={nameOf(node, lang)} detail={detail ?? (node.kind === 'bani' && lang !== 'pa' ? node.gurmukhi : count(tree, node))} onPress={() => press(node)} />;
+  // A bani goes by the same English name here as in every list, unless the owner renamed it.
+  const label = node.kind === 'bani' && lang === 'en' && !node.renamed && !node.names.en ? baniTitle(node.baniId!, node.translit ?? '') : nameOf(node, lang);
+  return <ArchTile icon={iconOf(node)} label={label} detail={detail ?? (node.kind === 'bani' && lang !== 'pa' ? node.gurmukhi : count(tree, node))} onPress={() => press(node)} />;
 }
 
 export function TreeRow({ tree, node, lang, L, last }: { tree: Tree; node: TreeNode; lang: string; L: Strings; last?: boolean }) {

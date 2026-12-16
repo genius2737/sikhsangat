@@ -68,7 +68,7 @@ export default function Gutkas() {
           {banis.err && heads.err ? <Loading err={banis.err} retry={() => { banis.retry(); heads.retry(); }} /> : null}
           {found.length ? <Text style={[type.small, { color: t.sub }]}>{L.results(found.length)}</Text> : !banis.err || !heads.err ? <Text style={[type.body, { color: t.sub }]}>{banis.data || heads.data ? L.noResults : L.loading}</Text> : null}
           {found.map((r, i) => r.kind === 'bani'
-            ? <BaniRow key={`b${r.id}`} id={r.id} gurmukhi={r.gurmukhi} translit={r.translit} L={L} last={i === found.length - 1} />
+            ? <BaniRow key={`b${r.id}`} id={r.id} gurmukhi={r.gurmukhi} translit={r.translit} title={regroup && tree.nodes[`bani:${r.id}`]?.renamed ? nameOf(tree.nodes[`bani:${r.id}`], lang) : undefined} L={L} last={i === found.length - 1} />
             : <ListItemKeertan key={`k${r.id}`} gurmukhi={r.gurmukhi} translit={r.translit} L={L} id={r.id} />)}
         </View>
       ) : (

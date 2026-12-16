@@ -338,6 +338,17 @@
   a.btn { text-decoration:none; font-size:14px; }
   button.play { min-width:78px; }
   .row-acts { display:flex; gap:4px; align-items:center; flex-wrap:wrap; }
+  .st-tree, .st-tree ul { list-style:none; margin:0; padding:0; }
+  .st-tree ul { padding-left:clamp(10px, 3vw, 28px); }
+  .st-row, .st-hit { display:flex; flex-wrap:wrap; gap:8px; align-items:center; padding:8px 0; border-bottom:1px solid rgba(128,128,128,.25); }
+  .st-what { flex:1 1 200px; min-width:0; overflow-wrap:anywhere; }
+  .st-check { width:22px; height:22px; min-height:0; }
+  .st-row button, .st-hit button, a.btnlink, [data-stbar] { min-height:44px; min-width:44px; }
+  a.btnlink { display:inline-flex; align-items:center; justify-content:center; padding:0 8px; }
+  .st-pick { max-height:45vh; overflow:auto; }
+  .st-pick label { display:flex; gap:10px; align-items:center; min-height:44px; }
+  .st-pick label[hidden] { display:none; }
+  .st-pick input { width:20px; height:20px; min-height:0; flex:none; }
   .player .pl-stage { width:min(480px, 100%); margin:0 auto 10px; font-size:24px; border-color:var(--navy-2); }
   button.play.on, button.play.on:hover:not(:disabled) { background:var(--marigold-soft); border-color:var(--marigold-ink); color:var(--ink); font-weight:600; }
   .pills { display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin:8px 0 12px; }
@@ -552,6 +563,8 @@
     <button class="item" id="navCannotPlay"><span class="lbl">Cannot play inside</span></button>
   <button class="item" id="navTitles"><span class="lbl">Titles in Punjabi and Hindi</span></button>
     <button class="item" id="navBaniGaps" hidden><span class="lbl">Bani audio gaps</span></button>
+    <button class="item" id="navTree" data-k="_tree" hidden><span class="lbl">Structure editor</span></button>
+    <button class="item" id="navParity" data-k="_parity" hidden><span class="lbl">Parity check</span></button>
     <button class="item" id="navAudioClean" hidden><span class="lbl">Audio clean (A/B)</span></button>
     <div class="navhead">App</div>
     <button class="item" id="navSettings"><span class="lbl">App settings</span></button>
@@ -1014,6 +1027,7 @@ async function boot() {
 // The menu is about forty-five pages. They sit in seven groups that open and close, and a box finds one by name.
 // Items are moved, not copied, so every click handler, count and dot keeps working. A page not listed lands in "More".
 const MENU_GROUPS = [
+  ['App structure', ['navTree', 'navParity']],
   ['Stories and reading', ['sakhis', 'historic_gurdwaras', 'personalities', 'sikh_terms', 'about_sikhism', 'gurus', 'names', 'events', 'announcements']],
   ['Learning', ['learn_words', 'learn_sentences', 'learn_passages', 'harmonium_lessons', 'harmonium_exercises', 'harmonium_melodies', 'vyakhya', 'sources', 'navGSound']],
   ['Listening', ['navKirtanLib', 'navLibrary', 'navPothi', 'navAmritvela', 'navAvLocal', 'radio', 'bani_audio', 'navBaniGaps', 'tv_lists', 'navTvCodes']],
@@ -1118,7 +1132,7 @@ async function refreshStats() {
   $('#accDot').className = 'dot ' + (accOn ? 'live' : 'off');
   $('#accDot').title = `${flagLabel('feat_accounts')} is ${accOn ? 'on' : 'off'} in the app`;
   syncSearchBox();
-  syncAudioCleanNav(); syncBaniGapsNav();
+  syncAudioCleanNav(); syncBaniGapsNav(); syncStructureNav();
   renderStatus();
 }
 function ago(ts) {
@@ -3016,7 +3030,7 @@ const gsPlayKind = (g) => (g.kind === 'library' ? 'library' : g.kind === 'list' 
 const gsPreviewKind = (g) => (g.kind === 'library' ? 'library' : g.kind === 'list' ? g.id : g.kind === 'banis' ? 'nitnem' : '');
 const gsBaniRow = (it) => ({ id: it.baniId, title: it.title, gurmukhi: it.gurmukhi, when: 'BaniDB bani ' + it.baniId, kind: 'nitnem' });
 const gsPreviewRow = (g, it) => (g.kind === 'banis' ? gsBaniRow(it) : it.row);
-const GS_OPEN = { list: 'Edit', library: 'Open in Library', pothi: 'Edit links', feedback: 'Open', accounts: 'Open', banis: 'Preview', granths: 'Open Feature check' };
+const GS_OPEN = { list: 'Edit', library: 'Open in Library', pothi: 'Edit links', feedback: 'Open', accounts: 'Open', banis: 'Preview', granths: 'Open Feature check', tree: 'Open' };
 async function gsRun() {
   const q = gs.q.trim(), seq = ++gs.seq;
   if (!q) { gs.data = null; if (current === '_search') renderSearch(); return; }
@@ -3049,9 +3063,10 @@ function renderSearch() {
     const label = GS_OPEN[g.kind] || 'Open';
     const open = `<button type="button" class="sm${g.kind === 'list' ? ' primary' : ''}" data-gopen="${gi}:${ii}" aria-label="${esc(label)}: ${esc(it.title)}">${esc(label)}</button>`;
     const field = it.field === 'id' ? 'matched its id' : it.field ? `matched in ${it.field.replace(/\s*\(.*$/, '')}` : '';
+    const edits = g.kind === 'tree' ? ['move', 'rename', it.hidden ? 'show' : 'hide'].map((a) => `<button type="button" class="sm" data-gtree="${a}" data-id="${esc(it.id)}" aria-label="${a}: ${esc(it.title)}">${a[0].toUpperCase() + a.slice(1)}</button>`).join('') : '';
     return `<div class="gs-hit"><div class="what"><button type="button" class="open" data-gopen="${gi}:${ii}" lang="${/[਀-੿]/.test(it.title) ? 'pa' : 'en'}">${esc(it.title)}</button>
       <div class="hint">${esc([it.detail, field].filter(Boolean).join(' · '))}</div>${noPlayBadge(info)}</div>
-      <div class="act">${play}${pv}${open}</div></div>`;
+      <div class="act">${play}${pv}${open}${edits}</div></div>`;
   };
   const groups = d.groups.map((g, gi) => ({ g, gi })).filter(({ g }) => g.count);
   body.innerHTML = (groups.length ? '' : emptyState('EmptySearch', 'Nothing matches', 'Try fewer letters, or another spelling.'))
@@ -3066,6 +3081,7 @@ function renderSearch() {
   const at = (v) => { const [gi, ii] = v.split(':').map(Number); const g = d.groups[gi]; return { g, it: g && g.items[ii] }; };
   $$('#gsBody [data-gopen]').forEach((b) => b.onclick = () => { const { g, it } = at(b.dataset.gopen); if (it) openHit(g, it); });
   $$('#gsBody [data-gpv]').forEach((b) => b.onclick = () => { const { g, it } = at(b.dataset.gpv); if (it) openPreview(gsPreviewKind(g), gsPreviewRow(g, it)); });
+  $$('#gsBody [data-gtree]').forEach((b) => b.onclick = () => go(async () => { ST.q = ''; await showStructure(); await stFoundAct(b.dataset.gtree, b.dataset.id); }));
   $$('#gsBody [data-gall]').forEach((b) => b.onclick = () => openAll(d.groups[Number(b.dataset.gall)], d.q));
   $$('#gsBody [data-pkey]').forEach((b) => b.onclick = () => {
     for (const g of d.groups) { const pk = gsPlayKind(g); const it = pk && g.items.find((x) => x.row && playKey(pk, x.row.id) === b.dataset.pkey); if (it) return playRow(pk, it.row); }
@@ -3075,6 +3091,7 @@ function renderSearch() {
 // A click on a hit: open its list and the item for editing (or its page, for kinds that are not edited in a form).
 function openHit(g, it) {
   go(async () => {
+    if (g.kind === 'tree') { await openInStructure(it.title); } else
     if (g.kind === 'list') {
       await showList(g.id);
       const row = current === g.id && view.rows.find((r) => r.id === it.id);
@@ -3864,6 +3881,8 @@ function renderBaniGaps() {
   const bq = $('#bgq'); bq.oninput = (ev) => { bgView.q = ev.target.value; renderBaniGaps(); const x = $('#bgq'); x.focus(); x.setSelectionRange(x.value.length, x.value.length); };
 }
 $('#navBaniGaps').onclick = () => go(showBaniGaps);
+
+/* adminstructure.js */
 
 // ---------- Audio clean (feat_audio_clean): A and B review of the PC tool's cleaned copies ----------
 // The cleaning is done on the PC by scripts/audio-clean/audio-clean.cjs, never by this server. This page opens the two

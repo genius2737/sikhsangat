@@ -962,6 +962,7 @@ function sendAdmin(res) {
     .replace('/* mediaresolve.js */', () => fs.readFileSync(path.join(__dirname, 'mediaresolve.js'), 'utf8'))
     .replace('/* adminplay.js */', () => fs.readFileSync(path.join(__dirname, 'adminplay.js'), 'utf8'))
     .replace('/* adminpreview.js */', () => fs.readFileSync(path.join(__dirname, 'adminpreview.js'), 'utf8'))
+    .replace('/* adminstructure.js */', () => fs.readFileSync(path.join(__dirname, 'adminstructure.js'), 'utf8'))
     // In-app keyboard (feat_keyboard): the app's own keys and Phonetic typing (backend/keyboard.js), and the panel.
     .replace('/* keyboard.js */', () => fs.readFileSync(path.join(__dirname, 'keyboard.js'), 'utf8'))
     .replace('/* adminkeyboard.js */', () => fs.readFileSync(path.join(__dirname, 'adminkeyboard.js'), 'utf8'))
@@ -1429,14 +1430,7 @@ const server = http.createServer(async (req, res) => {
         }
         if (req.method === 'GET' && parts[3] === 'search' && !parts[4]) return send(res, 200, structureAdmin.search(tree.tree(), treeRecordings(), url.searchParams.get('q')), noStore);
         if (req.method === 'GET' && parts[3] === 'parity' && !parts[4]) {
-          let live = null, liveError = '';
-          if (url.searchParams.get('live') === '1') {
-            try {
-              const r = await fetch('https://api.banidb.com/v2/banis', { signal: AbortSignal.timeout(10000) });
-              if (!r.ok) throw new Error(`BaniDB answered ${r.status}`);
-              live = (await r.json()).map((b) => b.ID).filter(Number.isInteger);
-            } catch (e) { liveError = `Could not ask BaniDB: ${e.message}`; }
-          }
+          const { live, liveError } = url.searchParams.get('live') === '1' ? await structureAdmin.liveBaniIds() : { live: null, liveError: '' };
           return send(res, 200, { differences: structureAdmin.parity(baseTree, tree.tree(), treeBanis.map((b) => b.id), treeRecordings(), live), checkedLive: !!live, liveError }, noStore);
         }
         return send(res, 404, { error: 'not found' });

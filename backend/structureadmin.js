@@ -87,4 +87,13 @@ function parity(base, tree, baniIds, recs, live) {
   return out;
 }
 
-module.exports = { recordings, initials, entries, search, parity, places, titleOf, MAX_RESULTS };
+// The bani ids BaniDB lists now (names only are read), for the parity page's "Compare with BaniDB now".
+async function liveBaniIds() {
+  try {
+    const r = await fetch('https://api.banidb.com/v2/banis', { signal: AbortSignal.timeout(10000) });
+    if (!r.ok) throw new Error(`BaniDB answered ${r.status}`);
+    return { live: (await r.json()).map((b) => b.ID).filter(Number.isInteger), liveError: '' };
+  } catch (e) { return { live: null, liveError: `Could not ask BaniDB: ${e.message}` }; }
+}
+
+module.exports = { liveBaniIds, recordings, initials, entries, search, parity, places, titleOf, MAX_RESULTS };
