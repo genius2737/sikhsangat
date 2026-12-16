@@ -71,6 +71,8 @@
     "test:store-migrate": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/storeMigrate.test.mjs",
     "test:notifications": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/notifications.test.mjs",
     "test:affirmations": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/affirmations/logic.test.mjs",
+    "test:affirm-everywhere": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/affirmations/everywhere.test.mjs",
+    "test:affirm-everywhere-web": "node scripts/affirm-everywhere-web.test.mjs",
     "test:dark-text": "node src/affirmations/darktext.test.mjs",
     "test:accounts": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/accounts/logic.test.mjs",
     "test:greyed-reason": "node src/affirmations/reason.test.mjs",
