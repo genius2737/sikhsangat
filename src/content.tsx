@@ -63,6 +63,7 @@ const DEFAULT_CONFIG: Config = {
   feat_inapp_links: 'off', // links open inside the app: media plays in our player, pages in the viewer, one labelled website button where a site refuses (src/links/plan.ts)
   feat_inapp_external_player: 'off', // SoundCloud and SikhNet Play links play inside our own player screen (src/inapp/logic.ts)
   feat_path_side_pane: 'off', // Sections side pane in every bani reader: jump to any ashtpadi / pauri / shabad, search by first letters, resume
+  feat_reader_find: 'off', // Find in this text (search the open bani, Ang or Hukamnama and jump to the line)
   feat_list_search: 'off', // search inside Sehaj Paath, Amrit Keertan, Karaoke and News
   feat_barakhadi: 'off',
   feat_search_scopes: 'off', // search everywhere or only in this section, a box in every long list (src/search/scopes.ts)

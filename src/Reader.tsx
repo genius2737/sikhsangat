@@ -34,6 +34,7 @@ import { pressedState } from '@/a11y';
 import { ScrollRow } from '@/ScrollRow';
 import { useListen } from '@/listen/PlayerProvider';
 import { SectionsPane } from './reader/SectionsPane';
+import { FindPanel } from './reader/FindPanel';
 import { SECTION_TEXT } from './reader/sectionStrings';
 import { buildSections, sectionAt } from './reader/sections';
 import { loadPlace, savePlace } from './reader/placeStore';
@@ -185,6 +186,19 @@ export function Reader({ id, load, header, footer, panel, baniId, aids, follow: 
     userAt.current = Date.now();
     if (resume.current) clearTimeout(resume.current);
     resume.current = setTimeout(() => setFollow((n) => n + 1), USER_SCROLL_PAUSE_MS + 50);
+  };
+
+  // Find in this text (feat_reader_find): the panel, and the line it went to (lit until the panel opens again).
+  const [finding, setFinding] = useState(false);
+  const [found, setFound] = useState(-1);
+  useEffect(() => { setFinding(false); setFound(-1); }, [id]);
+  const goToLine = (i: number) => {
+    setFinding(false);
+    setAuto(false);
+    setFollowing(false);
+    setFound(i);
+    userAt.current = Date.now();
+    aimAt({ verse: i, ratio: 0 });
   };
 
   const [attempt, setAttempt] = useState(0);
@@ -443,7 +457,7 @@ export function Reader({ id, load, header, footer, panel, baniId, aids, follow: 
             gurmukhi={gurmukhiOn}
             meaningsFirst={on('meanings_punjabi')}
             lang={lang}
-            lit={!!along && i === hl}
+            lit={(!!along && i === hl) || i === found}
             onLayoutAt={onVerseLayout}
             onCopy={onCopy}
             onTap={along ? onTap : undefined}
@@ -496,6 +510,7 @@ export function Reader({ id, load, header, footer, panel, baniId, aids, follow: 
           {panel}
         </ScrollView>
       ) : null}
+      {finding && verses ? <FindPanel id={id} verses={verses} onPick={goToLine} /> : null}
       <View style={{ borderTopWidth: 1, borderTopColor: t.line, backgroundColor: t.bg, paddingBottom: Math.max(insets.bottom, 6) }}>
         <View style={[COLUMN, { flexDirection: 'row', gap: 4, paddingHorizontal: 8, paddingTop: 6 }]}>
           <BarButton icon={auto ? 'pause' : 'play'} label={auto ? (text?.stopScroll ?? tr('barStop', fa.lang)) : (text?.autoScroll ?? tr('barAuto', fa.lang))} active={auto} onPress={() => { if (!auto) setFollowing(false); setAuto(!auto); }} />
@@ -506,7 +521,8 @@ export function Reader({ id, load, header, footer, panel, baniId, aids, follow: 
               onLongPress={() => { setFollowing(false); setHl(-1); }} />
           ) : null}
           {hasPane ? <BarButton icon="list" label={SECTION_TEXT[lang].button} name={SECTION_TEXT[lang].title} active={pane} expanded={pane} onPress={() => setPane(!pane)} /> : null}
-          <BarButton icon="text" label={text?.options ?? tr('barText', fa.lang)} name={text?.optionsLabel ?? tr('barOptions', lang)} active={options} expanded={options} onPress={() => setOptions(!options)} />
+          {on('reader_find') && verses?.length ? <BarButton icon="search" label="Find" name="Find in this text" active={finding} expanded={finding} onPress={() => { setOptions(false); setFound(-1); setFinding(!finding); }} /> : null}
+          <BarButton icon="text" label={text?.options ?? tr('barText', fa.lang)} name={text?.optionsLabel ?? tr('barOptions', lang)} active={options} expanded={options} onPress={() => { setFinding(false); setOptions(!options); }} />
           <BarButton icon={saved ? 'bookmark' : 'bookmark-outline'} label={saved ? (text?.saved ?? tr('barSaved', fa.lang)) : (text?.save ?? tr('barSave', fa.lang))} active={saved} onPress={() => save({ key: id, title: '' })} />
         </View>
       </View>
