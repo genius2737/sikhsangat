@@ -12,7 +12,7 @@ import { EmptyOffline, EmptySearch } from '@/art';
 import { Credit, Tabs } from '@/listen/page';
 import { StateNote } from '@/page/parts';
 import { API_URL, useContent } from '@/content';
-import { DEFAULT_PREFS, PREFS_KEY, TEXT as T, cleanPrefs, hasGurmukhi, parseNews, timeAgo, toggle, visibleItems, type Item, type News, type Prefs } from '@/news/logic';
+import { CACHE_KEY, DEFAULT_PREFS, PREFS_KEY, TEXT as T, cacheText, cleanPrefs, readCache, hasGurmukhi, parseNews, timeAgo, toggle, visibleItems, type Item, type News, type Prefs } from '@/news/logic';
 import { canGetAlerts, turnOffAlerts, turnOnAlerts } from '@/news/push';
 import { openLink } from '@/links/open';
 import { SearchBox } from '@/library/components';
@@ -40,6 +40,7 @@ export default function NewsScreen() {
   const [alertNote, setAlertNote] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [linkError, setLinkError] = useState(false);
+  const [savedAt, setSavedAt] = useState<number | null>(null); // set while the list shown is the saved one (offline)
   const [typed, setQ] = useState('');
   const scopes = useScopesOn();
   const find = useScopeQuery('news');
@@ -48,7 +49,14 @@ export default function NewsScreen() {
   const refresh = useCallback(async () => {
     setState('loading');
     const v = await load();
-    setNews(v); setState(v ? 'ready' : 'failed');
+    if (v) {
+      setNews(v); setState('ready'); setSavedAt(null);
+      AsyncStorage.setItem(CACHE_KEY, cacheText(v, Date.now())).catch(() => {});
+      return;
+    }
+    // No answer: the last list that loaded is shown, with a note, so the screen is never blank offline.
+    const old = readCache(await AsyncStorage.getItem(CACHE_KEY).catch(() => null));
+    if (old) { setNews(old.news); setSavedAt(old.savedAt); setState('ready'); } else { setNews(null); setState('failed'); }
   }, []);
 
   useEffect(() => {
@@ -141,23 +149,25 @@ export default function NewsScreen() {
         <StateNote art={EmptyOffline} body={T.failed} action={T.retry} onAction={refresh} />
       ) : null}
       {linkError ? <Text accessibilityLiveRegion="polite" style={[type.small, { color: t.ink, fontFamily: fonts.bold }]}>{T.linkFailed}</Text> : null}
+      {savedAt ? <Text accessibilityLiveRegion="polite" style={[type.small, { color: t.ink, fontFamily: fonts.bold }]}>{T.offlineNote(timeAgo(new Date(savedAt).toISOString(), Date.now()))}</Text> : null}
 
       {news ? (
         <>
           <SectionTitle title={news.fetchedAt ? T.updated(timeAgo(news.fetchedAt, Date.now())) : T.latest} action={state === 'loading' ? undefined : T.refresh} onAction={refresh} />
           {scopes ? <ScopedBox scope="other" query={find.query} setQuery={find.setQuery} placeholder="Search headlines" count={q ? items.length : null} />
             : search ? <SearchBox value={typed} onChange={setQ} placeholder="Search headlines" /> : null}
-          {items.length === 0 ? scopes && q ? null : <StateNote art={EmptySearch} body={search && q.trim() && visible.length ? 'Nothing matches.' : T.empty} /> : (
+          {items.length === 0 ? scopes && q ? null : <StateNote art={EmptySearch} body={search && q.trim() && visible.length ? 'Nothing matches.' : news.sikh ? T.sikhEmpty : T.empty} /> : (
             <ListGroup>
               {items.map((i) => {
                 const g = hasGurmukhi(i.title);
                 const when = timeAgo(i.published, Date.now());
                 return (
-                  <Pressable key={i.id} onPress={() => open(i)} accessibilityRole="link" accessibilityLabel={`${i.title}. ${i.sourceName}. ${when}`} accessibilityHint={i.own ? T.opensOwn : T.opensSite(i.sourceName)}
+                  <Pressable key={i.id} onPress={() => open(i)} accessibilityRole="link" accessibilityLabel={`${i.title}. ${i.sourceName}. ${when}`} accessibilityHint={i.own ? T.opensOwn : news.sikh ? T.readFullHint(i.sourceName) : T.opensSite(i.sourceName)}
                     style={({ pressed }) => ({ minHeight: MIN_TOUCH, paddingHorizontal: 6, paddingVertical: 16, backgroundColor: pressed ? t.sand : 'transparent' })}>
                     <Text style={[typo('heading', i.title), { color: t.ink, fontSize: 18, lineHeight: g ? GURMUKHI_LINE(18) : 26 }]}>{i.title}</Text>
                     {i.snippet ? <Text numberOfLines={2} style={[typo('small', i.snippet), { color: t.sub, marginTop: 4 }]}>{i.snippet}</Text> : null}
                     <Text style={[type.small, { color: t.icon, marginTop: 6, fontFamily: fonts.medium }]}>{[i.sourceName, when].filter(Boolean).join(' · ')}</Text>
+                    {news.sikh ? <Text style={[type.small, { color: t.ink, marginTop: 6, fontFamily: fonts.bold }]}>{T.readFull}</Text> : null}
                   </Pressable>
                 );
               })}
