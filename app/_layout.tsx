@@ -9,7 +9,9 @@ import * as ScreenOrientation from 'expo-screen-orientation';
 import { FavSheetHost } from '@/favourites/FavSheet';
 import { PreviewStamp } from '@/PreviewStamp';
 import { syncAlarmOnStart } from '@/alarm/schedule';
-import { AppProvider, useApp } from '@/store';
+import { AppProvider, useApp, useDark } from '@/store';
+import { DisplayProvider } from '@/display/DisplayProvider';
+import { useDisplay } from '@/display/context';
 import { ContentProvider, useContent } from '@/content';
 import { appFonts, fonts, useA11yPass, useMotionOff, useTheme } from '@/ui';
 import { setFocusRing, setReducedMotionCss, stackAnimation } from '@/a11y';
@@ -54,7 +56,8 @@ const SEARCH_ON_SCREENS = new Set([
 ]);
 
 function Shell() {
-  const { state } = useApp();
+  const dark = useDark();
+  const display = useDisplay();
   const t = useTheme();
   // Accessibility pass (feat_a11y_pass): a clear keyboard focus ring on the web.
   const a11y = useA11yPass();
@@ -80,9 +83,9 @@ function Shell() {
   return (
     // In-app keyboard (feat_keyboard): its panel sits under every screen while a box is typed into; nothing while off.
     <KeyboardArea style={{ backgroundColor: t.bg }}>
-      <StatusBar style={state.settings.dark ? 'light' : 'dark'} />
+      <StatusBar style={dark ? 'light' : 'dark'} />
       {/* A wide website window: the app sits in a centred column (src/layout.ts); nothing changes on a phone. */}
-      <View style={pageFrame(Platform.OS)}>
+      <View style={pageFrame(Platform.OS, display.page)}>
       {/* Website offline (feat_web_offline): the offline banner; renders nothing while the switch is off. */}
       <OfflineHost />
       <Stack
@@ -93,7 +96,7 @@ function Shell() {
           headerStyle: { backgroundColor: t.bg },
           headerShadowVisible: false,
           animation: stackAnimation(still),
-          headerTitleStyle: { fontFamily: fonts.serif, fontSize: 19 },
+          headerTitleStyle: { fontFamily: fonts.serif, fontSize: 19 * Math.min(display.appText, 1.3) },
           headerBackButtonDisplayMode: 'minimal',
           // A83-001: our own back arrow, 48 x 48 px (the library's is 30 x 30). Only when there is a screen to go back to.
           headerLeft: ({ canGoBack }) => (canGoBack ? <StackBack /> : null),
@@ -215,6 +218,7 @@ export default function Root() {
     <AppProvider>
       <ContentProvider>
         <HideSplash />
+        <DisplayProvider>
         <OnboardingProvider>
           <ReminderEngine />
           <ListenProvider>
@@ -223,6 +227,7 @@ export default function Root() {
             <PreviewStamp />
           </ListenProvider>
         </OnboardingProvider>
+        </DisplayProvider>
       </ContentProvider>
     </AppProvider>
   );

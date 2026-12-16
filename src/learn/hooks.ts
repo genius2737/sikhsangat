@@ -4,6 +4,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Speech from 'expo-speech';
 import { onSynced } from '@/accounts/registry';
 import { useContent } from '@/content';
+import { useDisplay } from '@/display/context';
 import { BASE_SOUND, LETTERS, NUKTA_LETTERS, SIGNS, VOWELS } from '@/data/gurmukhi';
 import { COURSE, GURBANI_WORDS, INTRO_CHECK, MOOL_MANTAR, WRITING_TIP } from '@/data/course';
 import { useTheme } from '@/ui';
@@ -95,6 +96,7 @@ export function useLearnData(): LearnData {
 
 // ---------- how the games feel for this learner ----------
 export function useReducedMotion() {
+  const chosen = useDisplay().reduceMotion; // Settings > Display
   const [reduced, setReduced] = useState(false);
   useEffect(() => {
     let live = true;
@@ -102,7 +104,7 @@ export function useReducedMotion() {
     const sub = AccessibilityInfo.addEventListener('reduceMotionChanged', setReduced);
     return () => { live = false; sub.remove(); };
   }, []);
-  return reduced;
+  return chosen || reduced;
 }
 // On the web the answer is not reliable (it reports true without a screen reader), so it is only asked on phones.
 export function useScreenReader() {

@@ -202,7 +202,10 @@ export function raised(p: Palette, fill: string = p.card): ViewStyle {
 }
 export const MIN_TOUCH = 48; // touch targets: at least 48 px (owner v5, part 2.9; docs/DESIGN-RULES.md)
 // A page's reading column: full width on a phone, centred and narrow enough to read on a wide web screen.
-export const column = { width: '100%', maxWidth: 640, alignSelf: 'center' } as const;
+// The reading width is a person's choice (Settings > Display); DisplayProvider sets it, 640 otherwise.
+let columnWidth = 640;
+export const setColumnWidth = (w: number) => { columnWidth = w; };
+export const column = { width: '100%' as const, get maxWidth() { return columnWidth; }, alignSelf: 'center' as const };
 // One calm shadow, only for things that float above the page (sheets, menus, a raised card). Never on lists.
 export const shadow = { boxShadow: '0px 8px 24px rgba(42, 33, 14, 0.10)' };
 
