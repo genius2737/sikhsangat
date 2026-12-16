@@ -15,6 +15,11 @@ function test(name, fn) {
 }
 
 // --- Settings ---
+test('keep screen on is on unless turned off (feat_keep_awake)', () => {
+  assert.equal(cleanSettings({}).keepAwake, true);
+  assert.equal(cleanSettings({ keepAwake: false }).keepAwake, false);
+  assert.equal(cleanSettings({ keepAwake: 'no' }).keepAwake, true);
+});
 test('nothing saved gives the defaults', () => {
   for (const raw of [undefined, null, 'x', 42, [], [1, 2]]) assert.deepEqual(cleanSettings(raw), DEFAULT_SETTINGS);
 });

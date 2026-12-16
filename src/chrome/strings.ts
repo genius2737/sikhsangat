@@ -170,6 +170,7 @@ const D: Record<string, { pa: string; hi: string }> = {
   'Reading': { pa: 'ਪੜ੍ਹਨਾ', hi: 'पढ़ना' },
   'English translation': { pa: 'ਅੰਗਰੇਜ਼ੀ ਅਨੁਵਾਦ', hi: 'अंग्रेज़ी अनुवाद' },
   'Roman transliteration': { pa: 'ਰੋਮਨ ਲਿਪੀਅੰਤਰ', hi: 'रोमन लिप्यंतरण' },
+  'Keep screen on while reading': { pa: 'ਪੜ੍ਹਦੇ ਸਮੇਂ ਸਕਰੀਨ ਚਾਲੂ ਰੱਖੋ', hi: 'पढ़ते समय स्क्रीन चालू रखें' }, // needs a native check
   'Larivaar': { pa: 'ਲੜੀਵਾਰ', hi: 'लड़ीवार' },
   'Reset reading progress': { pa: 'ਪੜ੍ਹਨ ਦੀ ਪ੍ਰਗਤੀ ਮਿਟਾਓ', hi: 'पढ़ने की प्रगति मिटाएँ' },
   'Start every bani and Ang from the beginning.': { pa: 'ਹਰ ਬਾਣੀ ਅਤੇ ਅੰਗ ਸ਼ੁਰੂ ਤੋਂ ਖੋਲ੍ਹੋ।', hi: 'हर बानी और अंग शुरू से खोलें।' },

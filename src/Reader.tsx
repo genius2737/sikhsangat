@@ -38,6 +38,8 @@ import { SECTION_TEXT } from './reader/sectionStrings';
 import { buildSections, sectionAt } from './reader/sections';
 import { loadPlace, savePlace } from './reader/placeStore';
 import { useSaveItem } from '@/favourites/FavSheet';
+import { useFocusEffect } from 'expo-router';
+import { useSafeKeepAwake } from '@/safeKeepAwake';
 
 // A spot to scroll back to: a verse and how far into it, or a raw offset saved by older builds in the main store.
 type Target = { verse: number; ratio: number } | { y: number };
@@ -63,6 +65,14 @@ const TEXT: ReaderText = { autoScroll: 'Auto-scroll', stopScroll: 'Stop scroll',
 
 // The reading column: on a wide screen the lines stay short enough to follow.
 const COLUMN = column;
+
+// Keep screen on while reading (feat_keep_awake, off): only while this reader is the screen being looked at.
+function Awake() { useSafeKeepAwake('reader'); return null; }
+function AwakeWhileFocused() {
+  const [focused, setFocused] = useState(false);
+  useFocusEffect(useCallback(() => { setFocused(true); return () => setFocused(false); }, []));
+  return focused ? <Awake /> : null;
+}
 
 // `header` renders above the first verse and scrolls with the text (e.g. the Hukamnama date and Ang).
 // `footer` renders after the text. `panel` adds the screen's own controls to the reading options.
@@ -501,6 +511,7 @@ export function Reader({ id, load, header, footer, panel, baniId, aids, follow: 
         </View>
       </View>
       </View>
+      {on('keep_awake') && s.keepAwake ? <AwakeWhileFocused /> : null}
       {hasPane && pane && !wide ? <PaneSheet still={still} closeLabel={SECTION_TEXT[lang].close} onClose={() => setPane(false)}>{sectionsPane}</PaneSheet> : null}
     </View>
   );
