@@ -18,7 +18,7 @@ import { NitnemPlayAll, useNitnemOn } from './NitnemFolder';
 import { moveInNitnem, nitnemFolderId } from './nitnem';
 import { N } from './nitnemStrings';
 
-export type Shown = FavItem & { icon: IconName; note?: string; open?: () => void };
+export type Shown = FavItem & { icon: IconName; note?: string; gone?: boolean; open?: () => void };
 const nameError = (e: string) => (e === 'empty' ? S.nameEmpty : e === 'long' ? S.nameLong : e === 'same' ? S.nameSame : e === 'full' ? S.nameFull : '');
 type Undo = { text: string; run: () => void };
 type Ask = { title: string; help?: string; value: string; multiline?: boolean; action: string; submit: (v: string) => string } | null;
@@ -94,7 +94,7 @@ export default function FavFolders({ items }: { items: Shown[] }) {
         <Icon name={i.icon} size={22} color={t.icon} />
         <View style={{ flex: 1 }}>
           <Text style={[type.bodyStrong, { color: t.ink }]} numberOfLines={2}>{i.title}</Text>
-          <Text style={[type.small, { color: t.sub }]} numberOfLines={1}>{isNitnem && i.kind === 'track' ? ((i.note ?? i.sub) ? N.ragi((i.note ?? i.sub)!) : N.noRagi) : [S.kinds[i.kind] ?? S.kinds.other, i.note ?? i.sub].filter(Boolean).join(' · ')}</Text>
+          <Text style={[type.small, { color: t.sub }]} numberOfLines={1}>{isNitnem && i.kind === 'track' && !i.gone ? ((i.note ?? i.sub) ? N.ragi((i.note ?? i.sub)!) : N.noRagi) : [S.kinds[i.kind] ?? S.kinds.other, i.note ?? i.sub].filter(Boolean).join(' · ')}</Text>
         </View>
       </Pressable>
       {isNitnem && !q.trim() ? (

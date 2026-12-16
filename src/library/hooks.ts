@@ -1,6 +1,7 @@
 // Library data from the backend, one small request at a time: headings, then a heading's artists, then an artist's
 // albums, then tracks 50 at a time. Answers are kept in memory for this session, so going back costs no data.
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { API_URL } from '@/content';
 import {
   MIN_SEARCH, PAGE_SIZE, appendPage, hasMore, loadingFor, parseAlbums, parseArtists, parseBaniTracks, parseHeadings, parseLibraryBanis, parseTracks, tracksQuery,
   type LibraryAlbum, type LibraryArtist, type LibraryHeading, type LibraryTrack,
@@ -21,6 +22,30 @@ export type Load = 'loading' | 'ready' | 'offline' | 'error';
 const loadOf = (e: unknown): Load => (e instanceof HttpError ? 'error' : 'offline');
 
 const cache = new Map<string, unknown>();
+
+// Recordings the owner removed in the dashboard (GET /api/kirtan-removed). The last answer is kept for offline.
+const REMOVED_KEY = 'sangat-saathi:library:removed:v1';
+const NONE: ReadonlySet<string> = new Set();
+export function useRemovedRecordings(): ReadonlySet<string> {
+  const [ids, setIds] = useState(NONE);
+  useEffect(() => {
+    let live = true;
+    const show = (raw: unknown) => { const list = (raw as { ids?: unknown } | null)?.ids; if (live && Array.isArray(list)) setIds(new Set(list.filter((x): x is string => typeof x === 'string'))); };
+    (async () => {
+      try { show(JSON.parse((await AsyncStorage.getItem(REMOVED_KEY)) || 'null')); } catch { /* nothing kept yet */ }
+      if (!API_URL) return;
+      try {
+        const r = await fetch(`${API_URL}/api/kirtan-removed`);
+        if (!r.ok) return;
+        const raw = await r.json();
+        show(raw);
+        await AsyncStorage.setItem(REMOVED_KEY, JSON.stringify(raw));
+      } catch { /* offline: the kept answer stands */ }
+    })();
+    return () => { live = false; };
+  }, []);
+  return ids;
+}
 
 // One cached GET. `path` null means "nothing to load yet".
 function useGet<T>(path: string | null, parse: (raw: unknown) => T, empty: T) {
