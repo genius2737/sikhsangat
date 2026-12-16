@@ -1,7 +1,7 @@
 // Learn Gurmukhi / Punjabi: levels, rounds, answer checking, spaced repetition, streak, placement and saved data.
 // Pure functions only (no React, no storage), so src/learn/logic.test.mjs can run them in Node.
 // Letter data comes in as arguments (see LearnData), which keeps this file free of value imports.
-import type { Letter, Sign, VowelSign } from '../data/gurmukhi';
+import { easyFirst, EASY_LETTERS, type Letter, type Sign, type VowelSign } from '../data/gurmukhi.ts';
 import type { GurbaniWord, MoolWord, Page, StepSpec } from '../data/course';
 
 // ---------- age groups and how the games feel ----------
@@ -431,7 +431,11 @@ export function makeRound(level: number, d: LearnData, x: Experience, rand: Rand
   const cycle = <T>(list: T[]) => (i: number) => list[i % list.length];
   switch (level) {
     case 1: {
-      const ls = cycle(shuffle(common(d), rand));
+      // A beginner (the easy letters not all met yet) is asked about those first.
+      const all = common(d);
+      const easy = all.filter((l) => EASY_LETTERS.includes(l.glyph));
+      const beginner = easy.some((l) => !items['letter:' + l.glyph]);
+      const ls = cycle(beginner ? shuffle(easy, rand) : shuffle(all, rand));
       return fill((i) => (i % 4 === 3 ? speakQuestion({ key: 'letter:' + ls(i).glyph, text: ls(i).glyph, roman: d.base[ls(i).glyph] ?? ls(i).roman, english: ls(i).sound }, 1) : letterSound(d, ls(i), x, rand)));
     }
     case 2: {
@@ -538,9 +542,9 @@ export function gamePool(game: GameId, reached: number, d: LearnData, x: Experie
   const words: GamePool = { name: 'words', label: 'words', keys: stableWords(d, x).map((w) => 'word:' + w.id) };
   switch (game) {
     case 'letter-pop':
-      return reached >= 5 ? words : reached >= 3 ? vowels : reached >= 2 ? letters(d.letters, 'letters', 'letters') : letters(common(d), 'sounds', 'letter sounds');
+      return reached >= 5 ? words : reached >= 3 ? vowels : reached >= 2 ? letters(easyFirst(d.letters), 'letters', 'letters') : letters(easyFirst(common(d)), 'sounds', 'letter sounds');
     case 'match-pairs':
-      return reached >= 5 ? words : reached >= 3 ? vowels : letters(d.letters, 'letters', 'letters');
+      return reached >= 5 ? words : reached >= 3 ? vowels : letters(easyFirst(d.letters), 'letters', 'letters');
     case 'sentence-bubbles': {
       const ss = d.sentences.map((y, i) => ({ y, i })).sort((a, b) => a.y.words.length - b.y.words.length || a.i - b.i);
       return { name: 'sentences', label: 'sentences', keys: ss.map(({ y }) => 'sentence:' + y.id) };
@@ -768,6 +772,31 @@ export function todaySummary(s: LearnState, today: string): TodaySummary {
     ? (age === 'seniors' ? 'Whenever you are ready, a short round is waiting.' : age === 'little' ? 'Ready to play?' : 'A short round a day keeps it fresh.')
     : (age === 'seniors' ? `You practised ${t.answered} today. Well done.` : `${t.right} of ${t.answered} right today. Nice work.`);
   return { answered: t.answered, right: t.right, due, streak: st.days, graceUsed: st.savedByGrace, nextLevel: s.reached, message };
+}
+
+// ---------- the count over a round ----------
+// Say-it cards and passages are not marked, so they are not counted: "2 of 5" always ends in a score out of 5.
+export const isMarked = (q: Question) => q.kind !== 'speak' && q.kind !== 'read';
+export function scoreCount(questions: Question[], i: number, skipped: number): { n: number | null; of: number } {
+  const of = questions.filter(isMarked).length - skipped;
+  return { n: isMarked(questions[i]) ? questions.slice(0, i + 1).filter(isMarked).length - skipped : null, of };
+}
+
+// Why the Sounds games say 33 and not 35: ਙ and ਞ have no everyday word to teach their sound by.
+export const SOUND_COUNT = 'The sound games use 33 of the 35 letters: ਙ and ਞ are rare and have no everyday word.';
+
+// ---------- finished rounds (shown on My progress) ----------
+export type FinishedRound = { name: string; right: number; total: number; day: string };
+export const ROUNDS_KEPT = 20;
+export const addRound = (list: FinishedRound[], r: FinishedRound): FinishedRound[] => [r, ...list].slice(0, ROUNDS_KEPT);
+export function parseRounds(raw: string | null | undefined): FinishedRound[] {
+  let p: unknown;
+  try { p = JSON.parse(raw ?? '[]'); } catch { return []; }
+  const whole = (n: unknown): n is number => Number.isInteger(n) && (n as number) >= 0 && (n as number) <= 999;
+  return (Array.isArray(p) ? p : [])
+    .filter((r) => r && typeof r.name === 'string' && r.name.length <= 80 && whole(r.right) && whole(r.total) && typeof r.day === 'string' && DAY.test(r.day))
+    .map((r) => ({ name: r.name, right: r.right, total: r.total, day: r.day }))
+    .slice(0, ROUNDS_KEPT);
 }
 
 // ---------- placement check ----------

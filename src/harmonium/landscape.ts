@@ -54,6 +54,12 @@ export function landscapeLayout(o: { width: number; height: number; insets: Inse
   return { whiteW, blackW: whiteW * BLACK_RATIO, keyH, visibleWhites: visible, fitsAll, keysW, padLeft, padRight, panelH };
 }
 
+// Upright (the phone not turned): the keys keep to a bottom area, about a fifth of the height, so the lesson text
+// above them has room. `want` is the learner's own key height; never under MIN_KEY_H.
+export const UPRIGHT_SHARE = 0.2;
+export const ROOMY_H = 760; // from this height there is also room for the Low, Middle and High buttons
+export const uprightKeyH = (height: number, want: number) => Math.round(Math.max(MIN_KEY_H, Math.min(want, height * UPRIGHT_SHARE)));
+
 // Web: browsers allow an orientation lock only in some cases (usually full screen on Android, never in iOS Safari).
 // When the phone is still upright, ask the person to turn it, unless they chose to play upright.
 export const needsTurnOverlay = (o: { web: boolean; width: number; height: number; dismissed: boolean }) =>

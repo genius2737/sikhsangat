@@ -3,10 +3,13 @@ import { PanResponder, Pressable, Text, useWindowDimensions, View } from 'react-
 import { fonts, GURMUKHI_LINE, MIN_TOUCH, ProgressBar, radius, type } from '@/ui';
 import {
   afterRetry, hintNote, notThisOne, Answer, buildOnTrack, checkBuild, checkMatch, checkPick, Experience, feedback, isGurbaniKey, meaningOf, nextBuildHint, normalize, Passage, pickHint, Point,
-  Question, roundMessage, shuffle, traceCheck, Word,
+  Question, roundMessage, shuffle, traceCheck, Word, isMarked, scoreCount,
 } from './logic';
 import { Bubble, BubbleState, GameButton, HearIt, LText, PromptCard } from './components';
-import { useLook } from './hooks';
+import { saveRound, useLook } from './hooks';
+import { router } from 'expo-router';
+import { useContent } from '@/content';
+import { useScrollTop } from '@/scrollTop';
 import { coachBuild, coachMatch, CoachNote, coachPick, unitOfKey } from './coach';
 import { useCoach } from './coachStore';
 import { CoachCard } from './CoachCard';
@@ -289,21 +292,19 @@ export function TraceGame({ q, x, speech, onSolved, solved, onTouching, screenRe
 // ---------- Speak: hear it, then say it out loud. The learner rates themself; pronunciation is never judged ----------
 export function SpeakCard({ q, x, speech, onSolved, solved }: GameProps<'speak'>) {
   const look = useLook(x);
+  const tutor = useContent().on('gurmukhi_sound'); // Gurmukhi sound (job 118): the tutor is on Alphabet and sounds
   return (
     <View style={{ paddingVertical: 12, alignItems: 'center', gap: 10 }}>
-      <Text accessibilityRole="header" style={[type.heading, { color: look.ink, fontSize: 18 * x.textScale }]}>{q.prompt.text}</Text>
+      <Text accessibilityRole="header" style={[type.heading, { color: look.ink, fontSize: 18 * x.textScale }]}>{speech.available ? q.prompt.text : 'Read it, then say it out loud'}</Text>
       <Text style={{ fontFamily: fonts.gurmukhiBold, color: look.ink, fontSize: 56 * x.textScale, lineHeight: GURMUKHI_LINE(56 * x.textScale), textAlign: 'center' }}>{q.text}</Text>
       <LText x={x} bold center>{q.roman}</LText>
       {q.prompt.english ? <LText x={x} muted center>{q.prompt.english}</LText> : null}
       {speech.available
         ? <HearIt text={q.text} speech={speech} x={x} />
         : <LText x={x} muted center>Your phone has no Punjabi voice, so read the spelling above out loud.</LText>}
-      {!solved ? (
-        <View style={{ flexDirection: 'row', gap: 10, marginTop: 6, flexWrap: 'wrap', justifyContent: 'center' }}>
-          <GameButton title="I said it" icon="happy-outline" tone="accent" onPress={() => onSolved({ answers: [{ level: q.level, key: q.key, correct: true, counts: false }], correct: true, scored: false })} x={x} />
-          <GameButton title="Maybe later" onPress={() => onSolved({ answers: [], correct: true, scored: false })} x={x} />
-        </View>
-      ) : null}
+      <LText x={x} muted center>The app does not listen, so this card is not marked.</LText>
+      {tutor ? <GameButton title="Pronunciation tutor" icon="volume-high" onPress={() => router.push('/learn/letters')} x={x} /> : null}
+      {!solved ? <GameButton title="Carry on" icon="arrow-forward" tone="accent" onPress={() => onSolved({ answers: [], correct: true, scored: false })} x={x} /> : null}
     </View>
   );
 }
@@ -363,7 +364,7 @@ export function ReadPassage({ passage, words, x, speech, onDone, done }: { passa
 
 // ---------- a round: one question at a time, calm retries, a kind summary ----------
 export type RoundResult = { level: number; correct: boolean };
-export function Round({ questions, x, speech, passages, words, onAnswer, onResult, notice, finishExtra, onFinish, onRestart, onExit, stopwatch, screenReader, onTouching, finishView, exitLabel = 'End round' }: {
+export function Round({ questions, x, speech, passages, words, onAnswer, onResult, notice, finishExtra, onFinish, onRestart, onExit, stopwatch, screenReader, onTouching, finishView, exitLabel = 'End round', name }: {
   questions: Question[]; x: Experience; speech: Speech; passages: Passage[]; words: Word[];
   onAnswer?: (a: Answer) => void; onFinish?: (results: RoundResult[]) => void; onRestart?: () => void; onExit: () => void;
   stopwatch: boolean; screenReader: boolean; onTouching: (on: boolean) => void;
@@ -373,12 +374,15 @@ export function Round({ questions, x, speech, passages, words, onAnswer, onResul
   onResult?: (q: Question, s: Solved, ms: number, i: number) => void;
   notice?: (i: number) => React.ReactNode;
   finishExtra?: React.ReactNode; // under the usual summary
+  name?: string; // what My progress calls this round once it is finished
 }) {
   const look = useLook(x);
   const [i, setI] = useState(0);
   const [solved, setSolved] = useState<Solved | null>(null);
   const [results, setResults] = useState<RoundResult[]>([]);
   const [finished, setFinished] = useState(false);
+  const [skipped, setSkipped] = useState(0); // marked kinds left unmarked (a skipped tracing)
+  const toTop = useScrollTop();
   const [seconds, setSeconds] = useState(0);
   const shownAt = useRef(Date.now()); // when the question on screen appeared
   useEffect(() => { shownAt.current = Date.now(); }, [i]);
@@ -415,20 +419,23 @@ export function Round({ questions, x, speech, passages, words, onAnswer, onResul
     setSolved(s);
     s.answers.forEach((a) => onAnswer?.(a));
     if (s.scored) setResults((r) => [...r, { level: q.level, correct: s.correct }]);
+    else if (isMarked(q)) setSkipped((n) => n + 1);
     onResult?.(q, s, Date.now() - shownAt.current, i);
   };
   const next = () => {
     setSolved(null);
     if (i + 1 < questions.length) setI(i + 1);
-    else { setFinished(true); onFinish?.(results); }
+    else { setFinished(true); onFinish?.(results); if (name) saveRound(name, results.filter((r) => r.correct).length, results.length); }
+    toTop();
   };
+  const count = scoreCount(questions, i, solved && !solved.scored && isMarked(q) ? skipped - 1 : skipped);
   const passage = q.kind === 'read' ? passages.find((p) => `passage:${p.id}` === q.key) : undefined;
   // Gurbani words and the Mool Mantar are shown in still bubbles: no floating, no bounce on a right answer.
   const common = { x: isGurbaniKey(q.key) ? { ...x, motion: false } : x, speech, onSolved: solve, solved: !!solved };
   return (
     <View>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
-        <LText x={x} muted>{i + 1} of {questions.length}</LText>
+        <LText x={x} muted>{count.n == null ? 'Not marked' : `Question ${count.n} of ${count.of}`}</LText>
         {stopwatch ? <LText x={x} muted>{Math.floor(seconds / 60)}:{String(seconds % 60).padStart(2, '0')}</LText> : null}
       </View>
       <View style={{ marginBottom: 14 }}><ProgressBar value={i / questions.length} /></View>

@@ -5,6 +5,7 @@ import { Href, router, useFocusEffect } from 'expo-router';
 import { setStatusBarStyle } from 'expo-status-bar';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useDark } from './store';
+import { ScrollTop } from './scrollTop';
 import { useContent } from './content';
 import { useDisplay } from './display/context';
 import { tileColumns } from './display/logic';
@@ -87,12 +88,15 @@ export function Screen({ children, padded = true, top, bg, style, wide }: { chil
   const t = useTheme();
   const insets = useSafeAreaInsets();
   const extra = useMiniPlayerSpace();
+  const scroll = useRef<ScrollView>(null);
+  const toTop = useCallback(() => scroll.current?.scrollTo({ y: 0, animated: false }), []);
   return (
     <ScrollView
+      ref={scroll}
       style={{ flex: 1, backgroundColor: bg ?? t.bg }}
       contentContainerStyle={[wide ? undefined : column, padded ? { padding: 20, paddingBottom: 48 + extra } : undefined, top ? { paddingTop: insets.top + 12 } : undefined, style]}
     >
-      {children}
+      <ScrollTop.Provider value={toTop}>{children}</ScrollTop.Provider>
     </ScrollView>
   );
 }
