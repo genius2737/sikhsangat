@@ -28,6 +28,8 @@
 //              GET /api/admin/preview/affirmations (Preview: the phone app's built-in affirmation themes and lines),
 //              GET|PUT /api/admin/pothi, POST /api/admin/pothi/review, GET /api/admin/pothi/suggest, GET /api/admin/vyakhya/coverage, GET /api/admin/:collection (every row), GET /api/admin/accounts (counts only), GET /api/admin/tv-codes, DELETE /api/admin/tv-codes/:code, GET|PUT /api/admin/config,GET /api/admin/export, POST /api/admin/import,
 //              GET /api/admin/feedback, GET /api/admin/feedback/export.csv, PUT|DELETE /api/admin/feedback/:id (Feedback inbox),
+//              GET /api/kirtan-removed (ids of the Library recordings the owner removed), GET /api/admin/kirtan-library/ids,
+//              GET /api/admin/kirtan-removed, POST /api/admin/kirtan-removed/delete|hide|restore|forever (backend/kirtanremoved.js),
 //              GET /api/admin/kirtan-library (Kirtan library by raga and ragi: counts, live feeds left in the list, rows for Play / Preview),
 //              GET /api/admin/search?q=&limit= (Admin search, feat_admin_search: every list at once; see backend/adminsearch.js),
 //              GET /api/admin/ask, POST /api/admin/ask/preview (Ask Sangat Saathi: status, usage counts, Preview),
@@ -66,6 +68,8 @@ const listen = require('./listenseed');
 const review = require('./review');
 const kirtanLib = require('./kirtanlibrary');
 const rowHide = require('./rowhide');
+const kirtanRemoved = require('./kirtanremoved');
+const { filterRows } = require('./searchkey.js');
 const adminsearch = require('./adminsearch');
 const ask = require('./ask');
 const dailyHukamnama = require('./dailyhukamnama');
@@ -588,19 +592,24 @@ function titleMap() {
 function saveTitleMap(data) {
   fs.writeFileSync(titleMapFile + '.tmp', JSON.stringify(data, null, 2));
   fs.renameSync(titleMapFile + '.tmp', titleMapFile);
-}function library() {
-  const m = mtimeOf(libFile), key = `${m}:${mtimeOf(libSettingsFile)}:${mtimeOf(libCreditsFile)}`;
+}// Tracks removed from the Kirtan library in the dashboard: every public answer is built without them.
+const removedStore = kirtanRemoved.create(DATA_DIR);
+const listedKirtan = () => { const off = removedStore.blocked(); return load('kirtan').filter((r) => !off.has(`list:${r.id}`)); };
+function library() {
+  const m = mtimeOf(libFile), key = `${m}:${mtimeOf(libSettingsFile)}:${mtimeOf(libCreditsFile)}:${removedStore.stamp()}`;
   if (key === lib.key) return lib.index;
   if (!m) { lib = { key, data: null, index: null, error: '' }; return null; }
   let data = lib.data, error = '';
   if (!data || !lib.key.startsWith(`${m}:`)) {
     try { data = checkLibrary(JSON.parse(fs.readFileSync(libFile, 'utf8'))); } catch (e) { console.error('library.json not loaded:', e.message); error = e.message; }
   }
-  lib = { key, data, error, index: data ? buildIndex(data, librarySettings(), libraryCredits()) : null };
+  const off = removedStore.blocked();
+  const listed = data && { ...data, tracks: data.tracks.filter((t) => !off.has(`library:${t.id}`)) };
+  lib = { key, data, listed, error, index: data ? buildIndex(listed, librarySettings(), libraryCredits()) : null };
   return lib.index;
 }
-function saveLibrarySetting(change) {
-  const out = applySetting(librarySettings(), change);
+function saveLibrarySetting(...changes) {
+  const out = changes.reduce(applySetting, librarySettings());
   fs.writeFileSync(libSettingsFile + '.tmp', JSON.stringify(out, null, 2));
   fs.renameSync(libSettingsFile + '.tmp', libSettingsFile);
   return out;
@@ -651,7 +660,7 @@ function baniTracks(index, baniId) {
 // feat_bani_audio_fix: the timed tracks first, then Approved Library tracks whose whole title is this bani's name, then the
 // owner's own attached recordings (Approved with proof kept). Untimed ones say timed:false so the reader keeps auto-scroll.
 function baniTracksFixed(index, baniId) {
-  const shown = ((lib.data && lib.data.tracks) || []).filter((t) => index.track(t.id));
+  const shown = ((lib.listed && lib.listed.tracks) || []).filter((t) => index.track(t.id));
   return baniaudio.mergeTracks(baniTracks(index, baniId), baniaudio.titleTracks(shown, baniId), baniaudio.ownedFor(ownedAudio(), baniId));
 }
 // Recordings the owner attached in the dashboard (own or with permission): DATA_DIR/bani-owned-audio.json.
@@ -661,7 +670,7 @@ function saveOwnedAudio(rows) { fs.writeFileSync(ownedFile + '.tmp', JSON.string
 // What each bani has, for the dashboard's Bani audio gaps table.
 function baniGaps() {
   const index = library();
-  const all = (lib.data && lib.data.tracks) || [];
+  const all = (lib.listed && lib.listed.tracks) || [];
   const shownIds = new Set(all.filter((t) => index && index.track(t.id)).map((t) => t.id));
   const timedByBani = new Map();
   for (const id of wordsFiles()) { const w = trackWords(id); const b = w && baniIdOf(w.bani_or_shabad); if (b) timedByBani.set(b, [...(timedByBani.get(b) || []), id]); }
@@ -671,7 +680,7 @@ function baniGaps() {
 // Dashboard: every timings file with its track, average confidence, words not sung and whether it is hidden.
 function wordsAdmin() {
   const files = wordsFiles();
-  const tracks = new Map(((lib.data && lib.data.tracks) || []).map((t) => [t.id, t]));
+  const tracks = new Map(((lib.listed && lib.listed.tracks) || []).map((t) => [t.id, t]));
   const hidden = librarySettings().words;
   return files.map((id) => {
     const c = timingsFile(id) || {}, t = tracks.get(id);
@@ -716,6 +725,7 @@ function libraryRoute(req, res, parts, url) {
     const t = library() && library().track(parts[3]);
     if (!t || t.heading !== kh) return send(res, 404, { error: 'The library is turned off' });
   }
+  if (parts.length === 4 && parts[2] === 'track' && removedStore.blocked().has(`library:${parts[3]}`)) return send(res, 404, { error: 'This recording was removed' });
   const index = library();
   const p = (k) => String(url.searchParams.get(k) || '').trim().slice(0, 300);
   const version = index ? index.version : '';
@@ -852,7 +862,7 @@ function publicRows(c) {
   if (c === 'sources') return vyakhyaView().sources;
   if (c === 'tv_lists') return tvsync.tvListsView(load(c));
   if (c === 'bani_audio') return paathaudio.publicView(load(c)); // approved only, no permission notes
-  if (c === 'radio' || c === 'kirtan') return listen.publicView(load(c), c);
+  if (c === 'radio' || c === 'kirtan') return listen.publicView(c === 'kirtan' ? listedKirtan() : load(c), c);
   if (officialLinks.LISTS[c]) return officialLinks.publicView(load(c));
   // Sections waiting for review (backend/review.js): left out unless their switch shows them on this server.
   if (rowHide.HIDEABLE.includes(c)) return review.gateRows(c, shownRows(c), loadConfig());
@@ -950,7 +960,7 @@ function sendAdmin(res) {
 // Kirtan Pothi (backend/pothi.js): Shabad to Library track links, and suggestions from track titles.
 const pothiApi = pothi.routes({
   dataDir: DATA_DIR, send, sendCached, body, config: loadConfig,
-  library: () => { const index = library(); return index && lib.data ? { tracks: lib.data.tracks, track: (id) => index.track(id) } : null; },
+  library: () => { const index = library(); return index && lib.data ? { tracks: lib.listed.tracks, track: (id) => index.track(id) } : null; },
   hasWords: (id) => librarySettings().words[id] !== false && !!trackWords(id),
   // The kirtan line timings grade (A, B or C) of a track, for Play in the dashboard; '' when it has none.
   lineGrade: (id) => { const c = timingsFile(id); return c && c.kirtan ? c.kirtan.grade : ''; },
@@ -968,11 +978,62 @@ function kirtanEntries({ withLibrary, allRows = false }) {
   const hit = kirtanCache.get(key);
   if (hit) return hit;
   let links = null; try { links = pothi.cleanLinks(JSON.parse(fs.readFileSync(path.join(DATA_DIR, 'pothi.json'), 'utf8'))); } catch {}
-  const rows = load('kirtan').filter((r) => allRows || listen.isShown(r));
+  const rows = listedKirtan().filter((r) => allRows || listen.isShown(r));
   const entries = kirtanLib.buildEntries({ rows, tracks: withLibrary && index ? index.all() : [], pothiLinks: links });
   if (kirtanCache.size > 8) kirtanCache.clear();
   kirtanCache.set(key, entries);
   return entries;
+}
+
+// What the dashboard's Kirtan library lists: every entry, or the tracks hidden one by one.
+function kirtanAdminEntries(hidden) {
+  if (!hidden) return kirtanLib.markKaraoke(kirtanEntries({ withLibrary: true }), karaokeGrades());
+  const index = library();
+  return index ? kirtanLib.buildEntries({ tracks: index.hiddenByTrack() }) : [];
+}
+
+// Delete, Restore and Delete forever for the Kirtan library (backend/kirtanremoved.js), behind the admin sign-in.
+//   GET  /api/admin/kirtan-removed?q=&offset=&limit=
+//   POST /api/admin/kirtan-removed/delete|restore|forever { ids, confirm } (confirm: the count, above 500)
+//   POST /api/admin/kirtan-removed/hide { ids }  Hide for many recorded tracks at once (feat_admin_parity)
+//   restore also takes { all: true }.
+async function kirtanRemovedRoute(req, res, parts, url) {
+  const action = parts[3] || '';
+  if (!action && req.method === 'GET') {
+    const q = String(url.searchParams.get('q') || '').trim().slice(0, 200);
+    const all = removedStore.list();
+    const hits = q ? filterRows(all, q, (r) => `${r.title} ${r.ragi}`) : all;
+    const offset = Math.max(0, parseInt(url.searchParams.get('offset'), 10) || 0);
+    const limit = Math.min(100, Math.max(1, parseInt(url.searchParams.get('limit'), 10) || 50));
+    return send(res, 200, { count: all.length, total: hits.length, offset, limit, items: hits.slice(offset, offset + limit) }, { 'Cache-Control': 'no-store' });
+  }
+  if (parts[4] || req.method !== 'POST' || !['delete', 'hide', 'restore', 'forever'].includes(action)) return send(res, 404, { error: 'not found' });
+  try {
+    const b = await body(req);
+    if (action === 'restore' && b.all === true) return send(res, 200, { done: removedStore.restore(removedStore.list().map((r) => r.id)) });
+    const ids = kirtanRemoved.requestIds(b, { needsNumber: action === 'delete' || action === 'forever' });
+    if (action === 'restore') return send(res, 200, { done: removedStore.restore(ids) });
+    if (action === 'forever') return send(res, 200, { done: removedStore.forever(ids, dropKirtanRows) });
+    const want = new Set(ids);
+    if (action === 'hide') {
+      if (loadConfig().feat_admin_parity !== 'on') return send(res, 404, { error: 'Switch on Admin parity in App settings to hide tracks.' });
+      const tracks = kirtanAdminEntries(false).filter((e) => e.from === 'library' && want.has(e.id));
+      if (tracks.length) saveLibrarySetting(...tracks.map((e) => ({ kind: 'track', name: e.trackId, value: false })));
+      return send(res, 200, { done: tracks.length });
+    }
+    const listed = [...kirtanEntries({ withLibrary: true, allRows: true }), ...kirtanAdminEntries(true)];
+    return send(res, 200, { done: removedStore.remove([...new Map(listed.filter((e) => want.has(e.id)).map((e) => [e.id, e])).values()]) });
+  } catch (e) {
+    if (!e.status) throw e;
+    return send(res, e.status, { error: e.message, field: e.field });
+  }
+}
+// Delete forever for Portals: the rows leave kirtan.json, and the file as it was is kept beside it.
+function dropKirtanRows(rowIds) {
+  if (!rowIds.length) return;
+  const drop = new Set(rowIds), rows = load('kirtan');
+  fs.copyFileSync(file('kirtan'), file('kirtan') + '.bak');
+  save('kirtan', rows.filter((r) => !drop.has(String(r.id))));
 }
 
 // Karaoke in the Kirtan library: track id -> 'A' | 'B' for every Library track whose kirtan line timings file in
@@ -1149,6 +1210,10 @@ const server = http.createServer(async (req, res) => {
       if (q.error) return send(res, 400, { error: q.error, field: q.field });
       return sendCached(req, res, { version: version(), ...babyNames.queryNames(shownRows('names'), { ...q.opts, scoped: loadConfig().feat_search_scopes === 'on' }) });
     }
+    // GET /api/kirtan-removed -> { ids }: the removed Library recordings, so a phone's saved copy says so.
+    if (req.method === 'GET' && parts[1] === 'kirtan-removed' && !parts[2]) {
+      return sendCached(req, res, { ids: [...removedStore.blocked()].filter((id) => id.startsWith('library:')).map((id) => id.slice(8)) });
+    }
     if (req.method === 'GET' && SCHEMA[parts[1]]) return send(res, 200, publicRows(parts[1]));
 
     // admin
@@ -1197,15 +1262,23 @@ const server = http.createServer(async (req, res) => {
       // Library kirtan track, even while feat_library is off), counts per raga and per ragi, the live feeds still in the
       // list (they are left out of the app), and each entry's own row for Play and Preview.
       //   GET /api/admin/kirtan-library?raga=&ragi=&q=&from=&offset=&limit=
+      if (parts[2] === 'kirtan-removed') return kirtanRemovedRoute(req, res, parts, url);
+      // ids=1: every id the filters match (Select all N results), with the first titles for the confirm box.
+      if (parts[2] === 'kirtan-library' && parts[3] === 'ids' && !parts[4] && req.method === 'GET') {
+        const q = kirtanLib.parseQuery(url.searchParams);
+        if (q.error) return send(res, 400, { error: q.error, field: q.field });
+        const all = kirtanAdminEntries(url.searchParams.get('hidden') === '1');
+        const items = kirtanLib.query(all, { ...q.opts, offset: 0, limit: all.length || 1, maxLimit: all.length || 1 }).items;
+        return send(res, 200, { items: items.map((e) => ({ id: e.id, title: e.title })) }, { 'Cache-Control': 'no-store' });
+      }
       if (parts[2] === 'kirtan-library' && !parts[3] && req.method === 'GET') {
         const q = kirtanLib.parseQuery(url.searchParams);
         if (q.error) return send(res, 400, { error: q.error, field: q.field });
-        const entries = kirtanLib.markKaraoke(kirtanEntries({ withLibrary: true }), karaokeGrades());
+        const entries = kirtanAdminEntries(false);
         // hidden=1: the Library kirtan tracks hidden one by one (feat_admin_parity), searched the same way.
-        const index = library();
-        const hidden = index ? kirtanLib.buildEntries({ tracks: index.hiddenByTrack() }) : [];
+        const hidden = kirtanAdminEntries(true);
         const page = kirtanLib.query(url.searchParams.get('hidden') === '1' ? hidden : entries, q.opts);
-        const rows = load('kirtan');
+        const rows = listedKirtan();
         const config = loadConfig();
         return send(res, 200, {
           ...kirtanLib.counts(entries), total: page.total, offset: page.offset, limit: page.limit,
@@ -1213,7 +1286,7 @@ const server = http.createServer(async (req, res) => {
           from: { list: entries.filter((e) => e.from === 'list').length, library: entries.filter((e) => e.from === 'library').length },
           via: entries.reduce((m, e) => { m[e.via || 'none'] = (m[e.via || 'none'] || 0) + 1; return m; }, {}),
           live: rows.filter(kirtanLib.isLiveFeed).map((r) => ({ id: r.id, title: r.title, url: r.url })),
-          notShown: rows.filter((r) => !listen.isShown(r)).length, hiddenTracks: hidden.length,
+          notShown: rows.filter((r) => !listen.isShown(r)).length, hiddenTracks: hidden.length, removedTracks: removedStore.list().length,
           portals: kirtanLib.portals(entries).map((e) => ({ ...kirtanLib.publicEntry(e), row: e.row })),
           featureOn: config.feat_kirtan_library === 'on', libraryOn: config.feat_library === 'on', labels: kirtanLib.LABELS, unknown: kirtanLib.UNKNOWN,
         });

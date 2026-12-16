@@ -5,6 +5,7 @@ import { Button, ListItem, Screen, type IconName } from '@/ui';
 import { EmptySaved } from '@/art';
 import { StateNote, Group } from '@/page/parts';
 import { useApp } from '@/store';
+import { useRemovedRecordings } from '@/library/hooks';
 import { getHukamnamaOn } from '@/api/banidb';
 import { dateOfKey, loadSaved, orphans } from '@/favourites/savedHukam';
 import { NITNEM } from '@/data/nitnem';
@@ -18,7 +19,7 @@ import { useRadioRows } from '@/listen/hooks';
 import { allStations, stationGroups } from '@/radio/logic';
 import { parseReaderKey, savedTitle, targetParams } from '@/sources/logic';
 
-type Saved = { key: string; kind: string; title: string; note?: string; icon: IconName; open?: () => void };
+type Saved = { key: string; kind: string; title: string; note?: string; gone?: boolean; icon: IconName; open?: () => void };
 
 // "2026-10-22" -> "22 Oct 2026"
 function dayLabel(v: string) {
@@ -66,6 +67,7 @@ export default function Favorites() {
   const sakhis = useSakhis();
   const folders = useFavFolders();
   const names = useNamesById(shortlistIds(state.favorites));
+  const removed = useRemovedRecordings();
   const radioRows = useRadioRows();
   const stations = allStations(stationGroups(radioRows, { group: { title: '', rows: [] }, href: '' }, false));
 
@@ -101,6 +103,8 @@ export default function Favorites() {
         return { key, kind, title: state.favMeta[key]?.title || stations.find((s) => s.id === v)?.label || 'Radio station (no longer listed)', note: state.favMeta[key]?.sub, icon: 'radio-outline', open: () => router.push('/radio') };
       case 'shabad': case 'track': case 'news': case 'lesson': case 'video': case 'pothi': case 'gutka': {
         // Kinds saved with the folder picker (feat_fav_folders): the title was kept when it was saved.
+        // A recording the owner removed stays in the list and says so (GET /api/kirtan-removed).
+        if (kind === 'track' && removed.has(v)) return { key, kind, title: state.favMeta[key]?.title || 'Recording', note: 'This recording was removed', gone: true, icon: 'bookmark-outline' };
         const to = routeFor(key);
         const icon: IconName = kind === 'news' ? 'newspaper-outline' : kind === 'video' ? 'play-circle-outline' : 'bookmark-outline';
         return { key, kind, title: state.favMeta[key]?.title || key, note: state.favMeta[key]?.sub, icon, open: to ? () => router.push({ pathname: to.pathname, params: to.params } as never) : undefined };
