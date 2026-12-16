@@ -12,9 +12,9 @@ export default function More() {
     <Screen style={column}>
       <TileGroup title={ct('Gurbani')}>
         {on('sggs') ? <ArchTile icon="library" label={ct('Guru Granth Sahib')} detail={ct('Read by Ang')} href="/sggs" /> : null}
-        {on('sources') ? <ArchTile icon="albums" label={ct('Granths and Banis')} detail={ct('Every BaniDB source')} href="/granths" /> : null}
-        {on('hukamnama') ? <ArchTile icon="sunny" label={ct('Hukamnama')} detail={ct("Today's message")} href="/hukamnama" /> : null}
-        {on('daily_hukamnama') && API_URL ? <ArchTile icon="volume-high" label={ct("Today's Hukamnama")} detail={ct('Listen from Sri Harmandir Sahib')} href="/daily-hukamnama" /> : null}
+        {on('sources') ? <ArchTile icon="albums" label={ct('Granths and Banis')} detail={ct('Every Gurbani source in one place')} href="/granths" /> : null}
+        {on('hukamnama') ? <ArchTile icon="sunny" label={ct('Hukamnama')} detail={ct("Read today's message")} href="/hukamnama" /> : null}
+        {on('daily_hukamnama') && API_URL ? <ArchTile icon="volume-high" label={ct("Today's Hukamnama")} detail={ct('Listen, from Sri Harmandir Sahib')} href="/daily-hukamnama" /> : null}
         {on('gutkas_pothi') ? <ArchTile icon="reader" label={ct('Gutkas and Pothi Sahib')} detail={ct('Nitnem, banis, Amrit Keertan, pothis')} href="/gutkas" /> : on('pothi') ? <ArchTile icon="book" label={ct('Kirtan Pothi')} detail={ct('Find a Shabad, read along')} href="/pothi" /> : null}
         {on('vyakhya') ? <ArchTile icon="headset-outline" label={ct('Vyakhya')} detail={ct('Katha of each bani and Ang')} href="/vyakhya" /> : null}
       </TileGroup>
@@ -49,7 +49,7 @@ export default function More() {
       <TileGroup title={ct('Your app')}>
         {on('points') ? <ArchTile icon="diya" label={ct('Seva and streak')} detail={ct('Your diya, days and sangat')} href="/seva" /> : null}
         <ArchTile icon="bookmark" label={ct('Saved')} detail={ct('Banis and Angs you saved')} href="/favorites" />
-        <ArchTile icon="settings" label={ct('Settings')} detail={ct('Reading, appearance, reminders')} href="/settings" />
+        <ArchTile icon="settings" label={ct('Settings')} detail={ct('Text size, language, reminders')} href="/settings" />
         {on('voice') ? <ArchTile icon="ear-outline" label={ct('Voice Tutor')} detail={ct('Lessons read aloud in Hindi')} href="/voice" /> : null}
         {on('accounts') && API_URL ? <ArchTile icon="cloud-upload" label={ct('Save my progress online')} detail={ct('Optional: take your lessons to a new phone')} href="/account" /> : null}
         {/* Send feedback (feat_feedback, off by default) needs the server to send to. */}
