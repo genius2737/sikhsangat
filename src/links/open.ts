@@ -10,6 +10,7 @@ import { router } from 'expo-router';
 import { linkKind, viewerParams, type ViewerOpts } from './logic';
 import { inAppLinksOn, linkPlayer } from './linkState';
 import { mediaItem, planLink } from './plan';
+import { openInPage } from '../inpage/store';
 
 // Job 102 (feat_inapp_links): audio or video we may play goes to our own player (queue, mini player, background).
 // Returns false when the address is not playable media or the player is not ready, so the caller falls back to the page.
@@ -23,6 +24,8 @@ export function playMedia(url: string, opts: ViewerOpts = {}): boolean {
 export function openLink(url: string, opts: ViewerOpts = {}): boolean {
   if (linkKind(url) !== 'web') return false;
   if (inAppLinksOn() && playMedia(url, opts)) return true;
+  // Job 209 (feat_inpage_play): an official player opens on this page instead of leaving for /view.
+  if (openInPage(url, opts)) return true;
   // A tap on an alert can arrive before navigation is ready (a cold start): then it is tried again a moment later.
   const go = () => router.push({ pathname: '/view', params: viewerParams(url, opts) });
   try { go(); } catch { setTimeout(() => { try { go(); } catch {} }, 500); }

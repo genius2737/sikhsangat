@@ -16,6 +16,8 @@ import { KARAOKE_ROUTE, LANGS, RAGA_BY_ID, UNKNOWN, angRange, buttonLabel, entry
 import { groupPeople, personName } from '@/raginame/logic';
 import { PeopleList } from '@/raginame/PeopleList';
 import { openLink } from '@/links/open';
+import { useInPage, useRowPlay } from '@/inpage/hooks';
+import { InPageMark } from '@/inpage/Mark';
 import { ScopedBox, useScopeQuery, useScopesOn } from '@/search/Scoped';
 
 type Mode = 'raga' | 'ragi' | 'source' | 'all';
@@ -68,6 +70,8 @@ export function KirtanLibraryView({ embedded = false, langState, playerRagi }: {
 
   // The queue for a tap: every playable recording of the list loaded on this screen (the list the row is in), so the
   // player plays on to another Shabad when one ends (shuffle by default for kirtan, src/listen/queue.ts).
+  const rowPlayOf = useRowPlay(); // feat_inpage_play
+  const inPage = useInPage();
   const startIn = (e: KirtanEntry) => {
     const src = items.some((x) => x.id === e.id) ? items : first;
     const playable = src.filter((x) => tapAction(x) === 'play');
@@ -145,8 +149,9 @@ export function KirtanLibraryView({ embedded = false, langState, playerRagi }: {
   const entry = (e: KirtanEntry) => {
     const plays = tapAction(e) === 'play';
     const playing = plays && !!current && current.key === toPlayerItem(e).key;
-    const label = buttonLabel(e, lang);
-    const open = `${plays ? (playing ? 'Pause' : L.play) : L.opensPlayer}: ${e.title}${plays ? '' : `. ${L.opensNote}`}`;
+    const here = rowPlayOf && !plays ? rowPlayOf(e.url, e.title) : null;
+    const label = here ? here.words : buttonLabel(e, lang);
+    const open = here ? here.name : `${plays ? (playing ? 'Pause' : L.play) : L.opensPlayer}: ${e.title}${plays ? '' : `. ${L.opensNote}`}`;
     const quiet = (icon: 'open-outline' | 'mic-outline', text: string, a11y: string, onPress: () => void) => (
       <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={a11y}
         style={({ pressed }) => ({ minHeight: MIN_TOUCH, minWidth: MIN_TOUCH, flexDirection: 'row', alignItems: 'center', gap: 6, opacity: pressed ? 0.7 : 1 })}>
@@ -162,7 +167,7 @@ export function KirtanLibraryView({ embedded = false, langState, playerRagi }: {
           <Text style={[type.small, { color: th.sub }]}>{entryDetail(e, lang, clean)}</Text>
           {!plays || hasKaraoke(e) ? (
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: 20 }}>
-              {plays ? null : quiet('open-outline', label, open, () => tap(e))}
+              {plays || here?.play ? null : quiet('open-outline', label, open, () => tap(e))}
               {hasKaraoke(e) ? quiet('mic-outline', L.karaoke, `${L.karaoke}: ${e.title}. ${L.karaokeNote}`, () => sing(e)) : null}
             </View>
           ) : null}
@@ -171,6 +176,10 @@ export function KirtanLibraryView({ embedded = false, langState, playerRagi }: {
           <Pressable onPress={() => tap(e)} accessibilityRole="button" accessibilityLabel={open}
             style={({ pressed }) => ({ width: MIN_TOUCH, height: MIN_TOUCH, alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.7 : 1 })}>
             <PlayMark playing={playing} current={playing} />
+          </Pressable>
+        ) : here?.play ? (
+          <Pressable onPress={() => tap(e)} accessibilityRole="button" accessibilityLabel={open}>
+            <InPageMark current={inPage?.url === e.url} />
           </Pressable>
         ) : null}
       </View>

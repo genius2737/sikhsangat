@@ -10,6 +10,8 @@ import { useContent } from '@/content';
 import { useMyNitnem, usePaathItems, type FollowAlong } from './hooks';
 import { useAppLang } from '@/onboarding/store';
 import { openLink } from '@/links/open';
+import { useInPage, useRowPlay } from '@/inpage/hooks';
+import { InPageMark } from '@/inpage/Mark';
 import { ScrollRow } from '@/ScrollRow';
 import { useBaniTracks } from '@/library/hooks';
 
@@ -44,12 +46,14 @@ export function MyNitnemButton({ item, lang }: { item: PaathItem; lang: Lang }) 
 
 export function ListenRow({ item, lang }: { item: PaathItem; lang: Lang }) {
   const t = useTheme();
+  const here = useRowPlay()?.(item.url, item.title); // feat_inpage_play
+  const inPage = useInPage();
   return (
     <View>
     <Pressable
       onPress={() => open(item.url)}
-      accessibilityRole="link"
-      accessibilityLabel={`${tr('listen', lang)}: ${item.title}, ${creditLine(item)}. ${tr('opensOfficial', lang)}`}
+      accessibilityRole={here?.play ? 'button' : 'link'}
+      accessibilityLabel={here ? `${here.name}. ${creditLine(item)}` : `${tr('listen', lang)}: ${item.title}, ${creditLine(item)}. ${tr('opensOfficial', lang)}`}
       style={({ pressed }) => ({ minHeight: MIN_TOUCH, flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10, opacity: pressed ? 0.7 : 1 })}
     >
       <View style={{ width: 40, height: 40, borderRadius: radius.round, borderWidth: 1, borderColor: t.gold, alignItems: 'center', justifyContent: 'center' }}>
@@ -58,8 +62,9 @@ export function ListenRow({ item, lang }: { item: PaathItem; lang: Lang }) {
       <View style={{ flex: 1, minWidth: 0 }}>
         <Text style={[typo('label', item.title), { color: t.ink }]} numberOfLines={2}>{item.title}</Text>
         <Text style={[typo('small', creditLine(item)), { color: t.sub }]} numberOfLines={2}>{creditLine(item)}</Text>
+        {here && !here.play ? <Text style={[typo('small', here.words), { color: t.sub }]}>{here.words}</Text> : null}
       </View>
-      <View accessibilityElementsHidden importantForAccessibility="no"><Icon name="open-outline" size={18} color={t.sub} /></View>
+      {here?.play ? <InPageMark current={inPage?.url === item.url} /> : <View accessibilityElementsHidden importantForAccessibility="no"><Icon name="open-outline" size={18} color={t.sub} /></View>}
     </Pressable>
     <MyNitnemButton item={item} lang={lang} />
     </View>
