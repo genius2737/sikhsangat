@@ -70,6 +70,7 @@ const DEFAULT_CONFIG: Config = {
   feat_search_scopes: 'off', // search everywhere or only in this section, a box in every long list (src/search/scopes.ts)
   feat_download_manager: 'off', // Downloads screen in Saved (sizes, storage used, delete all, retry) and Download only on Wi-Fi; phone app only
   feat_a11y_pass: 'off',
+  feat_simran_timer: 'off', // Timed Simran (choose minutes, start and pause, see the time against today's goal)
   feat_design_polish: 'off', // Home hero and quick tiles, skeleton loading, paper reading page, refined tab bar (job 121)
   feat_credits_page: 'off', // the Credits page and its rows in More and Settings (job 122)
   feat_guru_images: 'off', // approved, licensed Guru pictures only; the owner approves each by eye (src/credits)

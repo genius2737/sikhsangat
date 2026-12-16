@@ -694,6 +694,7 @@
       ] },
     { flag: 'feat_download_manager', open: 'library', library: true, note: 'Needs the Library on as well. No API: downloads live on the phone. Phone app only; the web preview shows a note instead.',
       works: ['Saved for offline lists each copy with its size and the storage used', 'Delete one or Delete all (asks first)', 'A failed download can be tried again', 'Download only on Wi-Fi waits for Wi-Fi before saving', 'Live radio is never saved'] },
+    { flag: 'feat_simran_timer', open: '(tabs)/simran', note: 'No API: the time is kept on the phone only. Needs Simran on.', works: ['Simran tab: goal of 5, 10, 15 or 30 minutes, Start meditating, Pause', 'Today\'s time is kept and starts again at midnight', 'The timer pauses when the screen is left or the app goes to the background', 'Switch off: the Simran tab is as before'] },
     { flag: 'feat_practice_score', open: 'library', note: 'No API: the scoring runs on the phone. Needs a Punjabi speech recogniser (not in the app yet); without one the words show as not checked.',
       works: ['After a sing-along take in Library karaoke, the words sung are compared with the shabad line by line', 'Missed words are named; words lead the score, timing and pitch refine it', 'No overall score while the words are not checked', 'Nothing is uploaded'] },
     // Admin search lives in this dashboard, not in the app: its test is signed in (signedIn), and it answers 404 while off.
