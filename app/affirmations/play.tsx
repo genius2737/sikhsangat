@@ -4,7 +4,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { AccessibilityInfo, Animated, Modal, Pressable, ScrollView, Text, View } from 'react-native';
 import { router, Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { useKeepAwake } from 'expo-keep-awake';
+import { useSafeKeepAwake } from '@/safeKeepAwake';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { MIN_TOUCH, fonts, type, radius } from '@/ui';
 import { useDark } from '@/store';
@@ -21,7 +21,7 @@ import { MODE_TEXT, S, THEME_TEXT, VOICE_TEXT } from '@/affirmations/strings';
 import { pressedState } from '@/a11y';
 import { Icon, type IconName } from '@/art/Icon';
 
-function Awake() { useKeepAwake('affirmations'); return null; }
+function Awake() { useSafeKeepAwake('affirmations'); return null; }
 type Ink = ReturnType<typeof colours>;
 
 function Ctl({ icon, label, onPress, ink, big, disabled }: { icon: IconName; label: string; onPress: () => void; ink: Ink; big?: boolean; disabled?: boolean }) {

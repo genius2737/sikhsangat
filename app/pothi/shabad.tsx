@@ -7,7 +7,7 @@ import { shareWords } from '@/share';
 import { KeyboardArea, TextBox } from '@/keyboard/Keyboard';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { useKeepAwake } from 'expo-keep-awake';
+import { useSafeKeepAwake } from '@/safeKeepAwake';
 import * as Clipboard from 'expo-clipboard';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Button, GURMUKHI_LINE, MIN_TOUCH, fonts, radius, type, useA11yPass, useMotionOff, type IconName, type Palette } from '@/ui';
@@ -30,7 +30,7 @@ import { joinClosingMarks } from '@/reader/closing';
 const USER_SCROLL_PAUSE_MS = 5000;
 type Box = { y: number; h: number };
 
-function Awake() { useKeepAwake('pothi-shabad'); return null; }
+function Awake() { useSafeKeepAwake('pothi-shabad'); return null; }
 
 export default function ShabadScreen() {
   const { on } = useContent();
