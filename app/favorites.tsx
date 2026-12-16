@@ -11,6 +11,8 @@ import { shortlistIds } from '@/names/logic';
 import FavFolders from '@/favourites/FavFolders';
 import { useFavFolders } from '@/favourites/FavSheet';
 import { kindOf, routeFor } from '@/favourites/logic';
+import { useRadioRows } from '@/listen/hooks';
+import { allStations, stationGroups } from '@/radio/logic';
 import { parseReaderKey, savedTitle, targetParams } from '@/sources/logic';
 
 type Saved = { key: string; kind: string; title: string; note?: string; icon: IconName; open?: () => void };
@@ -29,6 +31,7 @@ const KINDS: { kind: string; label: string }[] = [
   { kind: 'sakhi', label: 'Stories' },
   { kind: 'name', label: 'Baby names' },
   { kind: 'src', label: 'Granths and Banis' },
+  { kind: 'radio', label: 'Radio stations' },
   { kind: 'other', label: 'Other' },
 ];
 
@@ -37,6 +40,8 @@ export default function Favorites() {
   const sakhis = useSakhis();
   const folders = useFavFolders();
   const names = useNamesById(shortlistIds(state.favorites));
+  const radioRows = useRadioRows();
+  const stations = allStations(stationGroups(radioRows, { group: { title: '', rows: [] }, href: '' }, false));
 
   const toItem = (key: string): Saved => {
     const i = key.indexOf(':');
@@ -62,10 +67,13 @@ export default function Favorites() {
         if (to) return { key, kind, title: savedTitle(to), icon: 'albums-outline', open: () => router.push({ pathname: '/granths/read', params: targetParams(to) }) };
         return { key, kind: 'other', title: key, icon: 'bookmark-outline' };
       }
-      case 'shabad': case 'track': case 'news': case 'lesson': case 'radio': case 'video': case 'pothi': case 'gutka': {
+      case 'radio':
+        // A station the owner has since hidden still opens Radio, which will not list it.
+        return { key, kind, title: state.favMeta[key]?.title || stations.find((s) => s.id === v)?.label || 'Radio station (no longer listed)', note: state.favMeta[key]?.sub, icon: 'radio-outline', open: () => router.push('/radio') };
+      case 'shabad': case 'track': case 'news': case 'lesson': case 'video': case 'pothi': case 'gutka': {
         // Kinds saved with the folder picker (feat_fav_folders): the title was kept when it was saved.
         const to = routeFor(key);
-        const icon: IconName = kind === 'radio' ? 'radio-outline' : kind === 'news' ? 'newspaper-outline' : kind === 'video' ? 'play-circle-outline' : 'bookmark-outline';
+        const icon: IconName = kind === 'news' ? 'newspaper-outline' : kind === 'video' ? 'play-circle-outline' : 'bookmark-outline';
         return { key, kind, title: state.favMeta[key]?.title || key, note: state.favMeta[key]?.sub, icon, open: to ? () => router.push({ pathname: to.pathname, params: to.params } as never) : undefined };
       }
       default:
