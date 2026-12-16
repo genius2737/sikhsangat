@@ -11,6 +11,11 @@ export const NEEDS_REVIEW = true;
 const D: Record<string, { pa: string; hi: string }> = {
   // tab bar
   'Home': { pa: 'ਮੁੱਖ', hi: 'होम' },
+  // Home, Nitnem of the hour (feat_home_nitnem_now): needs a native check.
+  'Morning Nitnem': { pa: 'ਸਵੇਰ ਦਾ ਨਿਤਨੇਮ', hi: 'सुबह का नितनेम' },
+  'Evening Nitnem': { pa: 'ਸ਼ਾਮ ਦਾ ਨਿਤਨੇਮ', hi: 'शाम का नितनेम' },
+  'Night Nitnem': { pa: 'ਰਾਤ ਦਾ ਨਿਤਨੇਮ', hi: 'रात का नितनेम' },
+  'Read today': { pa: 'ਅੱਜ ਪੜ੍ਹੀ', hi: 'आज पढ़ी' },
   'Nitnem': { pa: 'ਨਿਤਨੇਮ', hi: 'नितनेम' },
   'Listen': { pa: 'ਸੁਣੋ', hi: 'सुनें' },
   'Simran': { pa: 'ਸਿਮਰਨ', hi: 'सिमरन' },
