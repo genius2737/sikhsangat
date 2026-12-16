@@ -18,7 +18,7 @@ const KEY = 'sangat-saathi:reminders:v1';
 const HUKAM_ID = 'hukam-reminder'; // same id as the first version, so old schedules are replaced
 const AMRIT_ID = 'amrit-vela-reminder';
 const TEST_ID = 'test-reminder';
-const KIND = 'sangat-saathi-reminder';
+export const KIND = 'sangat-saathi-reminder';
 
 export const DEFAULT_AMRIT_MESSAGE = 'A gentle reminder for Amrit Vela. Take a quiet moment for Naam Simran.';
 export const MESSAGE_MAX = 120;
@@ -32,7 +32,7 @@ export const DEFAULT_REMINDERS: Reminders = {
 };
 
 // Where a tap goes. Only these routes are allowed.
-const ROUTES = ['/hukamnama', '/nitnem', '/calendar', '/affirmations'] as const;
+const ROUTES = ['/hukamnama', '/nitnem', '/calendar', '/affirmations', '/alarm'] as const;
 type Route = (typeof ROUTES)[number];
 
 const clampInt = (v: unknown, min: number, max: number, fallback: number) =>
@@ -117,7 +117,7 @@ export const permissionHelp = () =>
 
 // Serialise all schedule changes so quick taps can't create duplicates.
 let queue: Promise<unknown> = Promise.resolve();
-function serial<T>(fn: () => Promise<T>): Promise<T> {
+export function serial<T>(fn: () => Promise<T>): Promise<T> {
   const run = queue.then(fn, fn);
   queue = run.catch(() => {});
   return run;
@@ -284,9 +284,12 @@ export function handleNotificationResponse(response: Notifications.NotificationR
   lastHandled = key;
   const url: Route = ROUTES.includes(data.url as Route) ? (data.url as Route) : '/hukamnama';
   // Let the navigator finish mounting before pushing.
+  // The Gurbani alarm (feat_kirtan_alarm) also says which kirtan to start.
+  const track = typeof (data as any).track === 'string' ? (data as any).track.slice(0, 200) : '';
   setTimeout(() => {
     try {
-      router.push(url);
+      if (url === '/alarm') router.push({ pathname: '/alarm', params: { key: track } });
+      else router.push(url);
     } catch {}
   }, 0);
 }
