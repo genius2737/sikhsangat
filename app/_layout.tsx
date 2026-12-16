@@ -6,6 +6,7 @@ import { StatusBar } from 'expo-status-bar';
 import { useFonts } from 'expo-font';
 import * as SplashScreen from 'expo-splash-screen';
 import * as ScreenOrientation from 'expo-screen-orientation';
+import { FavSheetHost } from '@/favourites/FavSheet';
 import { PreviewStamp } from '@/PreviewStamp';
 import { AppProvider, useApp } from '@/store';
 import { ContentProvider } from '@/content';
@@ -160,6 +161,8 @@ function Shell() {
       <Everywhere />
       {/* Share cards on phones (feat_share_card): draws nothing until a picture is asked for. */}
       <RasterHost />
+      {/* Favourites folder picker (feat_fav_folders): one sheet for the whole app; nothing until a heart is tapped. */}
+      <FavSheetHost />
       </View>
     </KeyboardArea>
   );

@@ -577,6 +577,8 @@
       works: ['Listen on every bani opens the official player, with credit', 'Follow along at an adjustable speed, or word sync where a graded timing exists', 'Paath audio in More, in the same folders as the banis'] },
     { flag: 'feat_bani_folders', open: 'paath', counts: ['bani_audio'], api: { url: '/api/bani_audio', count: arr }, note: 'Needs Paath audio on as well.',
       works: ['Paath audio lists one folder per bani (Nitnem always, any other bani once it has a recording), even with one reciter', 'Opening a folder shows every reciter version, grouped by reciter'] },
+    { flag: 'feat_fav_folders', open: 'favorites', note: 'No API: Favourites are kept on the phone.',
+      works: ['A heart on banis, Angs, stories, Shabads, tracks, news, lessons and radio stations opens the folder picker', 'Folders Nitnem and Kirtan to start with; make, rename, delete (with Undo), move, sort, search', 'Export and import as a text file', 'Off: Saved is as it was'] },
     { flag: 'feat_my_nitnem', open: 'paath', counts: ['bani_audio'], api: { url: '/api/bani_audio', count: arr }, note: 'Needs Paath audio on as well.',
       works: ['Add to my Nitnem on every recording, and Remove', 'My Nitnem lists the chosen banis, with the reciters picked for each'] },
     { flag: 'feat_three_scripts', open: '(tabs)/nitnem', note: 'No API: Roman and Devanagari lines and the meanings come from BaniDB, shown in the app.',
