@@ -61,6 +61,7 @@ const onboarding = require('./onboarding');
 const listenfail = require('./listenfail');
 const paathaudio = require('./paathaudio');
 const gurmukhiSound = require('./gurmukhisound');
+const baniaudio = require('./baniaudio');
 const listen = require('./listenseed');
 const review = require('./review');
 const kirtanLib = require('./kirtanlibrary');
@@ -458,6 +459,7 @@ const CONFIG_FIELDS = [
   { key: 'feat_paath_audio', label: 'Feature: Paath audio (Listen on the official player, and Follow along on every bani)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_nitnem_folder', label: 'Feature: Nitnem folder with ragis (add a bani by a chosen ragi to the Nitnem folder from the reader and the player, reorder, play the whole folder in order and resume; needs Favourites with folders and the Library on)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_fav_folders', label: 'Feature: Favourites with folders (heart on every kind of item, Nitnem and Kirtan example folders, rename, delete with undo, move, sort, search, export and import; kept on the phone)', type: 'select', options: ['on', 'off'] },
+  { key: 'feat_bani_audio_fix', label: 'Feature: Bani audio fix (a bani page also plays Approved Library recordings without word timings, says plainly when a bani has no audio yet, and the Bani audio gaps form in the dashboard)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_bani_folders', label: 'Feature: One folder per bani in Paath audio (every reciter version inside; needs Paath audio on)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_my_nitnem', label: 'Feature: Add to my Nitnem (the person builds a daily list of banis, each with the reciters they chose; needs Paath audio on)', type: 'select', options: ['on', 'off'] },
   // Daily Hukamnama (backend/dailyhukamnama.js): SGPC's date, Ang and audio links, text from BaniDB; audio never stored here.
@@ -620,6 +622,26 @@ function baniTracks(index, baniId) {
     return w && baniIdOf(w.bani_or_shabad) === baniId ? { id, title: t.title, artist: t.artist, album: t.album || '', audioUrl: t.url, credit: t.credit } : null;
   }).filter(Boolean).sort((a, b) => a.title.localeCompare(b.title) || a.artist.localeCompare(b.artist) || a.id.localeCompare(b.id));
 }
+// feat_bani_audio_fix: the timed tracks first, then Approved Library tracks whose whole title is this bani's name, then the
+// owner's own attached recordings (Approved with proof kept). Untimed ones say timed:false so the reader keeps auto-scroll.
+function baniTracksFixed(index, baniId) {
+  const shown = ((lib.data && lib.data.tracks) || []).filter((t) => index.track(t.id));
+  return baniaudio.mergeTracks(baniTracks(index, baniId), baniaudio.titleTracks(shown, baniId), baniaudio.ownedFor(ownedAudio(), baniId));
+}
+// Recordings the owner attached in the dashboard (own or with permission): DATA_DIR/bani-owned-audio.json.
+const ownedFile = path.join(DATA_DIR, 'bani-owned-audio.json');
+function ownedAudio() { try { return baniaudio.cleanOwnedList(JSON.parse(fs.readFileSync(ownedFile, 'utf8'))); } catch { return []; } }
+function saveOwnedAudio(rows) { fs.writeFileSync(ownedFile + '.tmp', JSON.stringify(rows, null, 2)); fs.renameSync(ownedFile + '.tmp', ownedFile); }
+// What each bani has, for the dashboard's Bani audio gaps table.
+function baniGaps() {
+  const index = library();
+  const all = (lib.data && lib.data.tracks) || [];
+  const shownIds = new Set(all.filter((t) => index && index.track(t.id)).map((t) => t.id));
+  const timedByBani = new Map();
+  for (const id of wordsFiles()) { const w = trackWords(id); const b = w && baniIdOf(w.bani_or_shabad); if (b) timedByBani.set(b, [...(timedByBani.get(b) || []), id]); }
+  const banis = JSON.parse(fs.readFileSync(path.join(__dirname, 'banis-names.json'), 'utf8'));
+  return baniaudio.audit({ banis, all, shownIds, timedByBani, owned: ownedAudio() });
+}
 // Dashboard: every timings file with its track, average confidence, words not sung and whether it is hidden.
 function wordsAdmin() {
   const files = wordsFiles();
@@ -681,7 +703,8 @@ function libraryRoute(req, res, parts, url) {
   }
   if (parts.length === 5 && parts[2] === 'bani' && parts[4] === 'tracks') {
     if (!/^[1-9]\d{0,3}$/.test(parts[3])) return send(res, 400, { error: 'baniId must be a BaniDB bani number', field: 'baniId' });
-    return sendCached(req, res, index ? baniTracks(index, Number(parts[3])) : []);
+    const fix = loadConfig().feat_bani_audio_fix === 'on';
+    return sendCached(req, res, index ? (fix ? baniTracksFixed(index, Number(parts[3])) : baniTracks(index, Number(parts[3]))) : []);
   }
   if (parts.length > 4 || (parts.length === 4 && parts[2] !== 'track')) return send(res, 404, { error: 'not found' });
   if (parts[2] === 'headings') return sendCached(req, res, { version, headings: index ? index.headings() : [] });
@@ -1174,6 +1197,23 @@ const server = http.createServer(async (req, res) => {
         }
         const index = library();
         return send(res, 200, { error: lib.error, ...(index ? index.admin() : { count: 0, shown: 0, importedAt: '', settings: librarySettings(), headings: [], artists: [], sources: [] }), words: wordsAdmin() });
+      }
+      // Bani audio gaps (feat_bani_audio_fix): which banis have audio, and the recordings the owner attaches.
+      //   GET /api/admin/bani-audio -> { rows, gaps }   PUT { action: 'save', row } | { action: 'remove', id }
+      if (parts[2] === 'bani-audio' && !parts[3]) {
+        if (loadConfig().feat_bani_audio_fix !== 'on') return send(res, 404, { error: 'Switch on Bani audio fix in App settings first.' });
+        if (req.method === 'PUT') {
+          const b = await body(req);
+          const rows = ownedAudio();
+          if (b.action === 'remove') saveOwnedAudio(rows.filter((r) => r.id !== String(b.id || '')));
+          else if (b.action === 'save') {
+            if (rows.length >= baniaudio.MAX_OWNED && !rows.some((r) => r.id === (b.row && b.row.id))) return send(res, 400, { error: 'Too many attached recordings' });
+            const prev = rows.find((r) => b.row && r.id === b.row.id);
+            const row = baniaudio.cleanOwned(b.row, prev);
+            saveOwnedAudio([...rows.filter((r) => r.id !== row.id), row]);
+          } else return send(res, 400, { error: 'action must be save or remove', field: 'action' });
+        } else if (req.method !== 'GET') return send(res, 404, { error: 'not found' });
+        return send(res, 200, { rows: ownedAudio(), gaps: baniGaps() }, { 'Cache-Control': 'no-store' });
       }
       // Hide / Show one row of a list with no hide of its own (backend/rowhide.js).
       //   GET /api/admin/hidden -> { collection: [ids] }     PUT /api/admin/hidden { collection, id, hidden: true | false }
