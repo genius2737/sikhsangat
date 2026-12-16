@@ -4,27 +4,27 @@
 import type { TextStyle, ViewStyle } from 'react-native';
 
 // ---------- Colour ----------
-// Warm white paper, soft gold, deep navy ink. Keys up to `track` are the original palette shape; screens use them.
+// Cream paper, soft gold, deep navy ink (job 217: cream #F5EFE4, navy #12303F). Keys up to `track` are the original palette shape; screens use them.
 export const light = {
-  bg: '#FBF8F1', // page: warm white
+  bg: '#F5EFE4', // page: cream
   card: '#FFFDF8', // a surface that really is a card
-  ink: '#172A3D',
-  sub: '#52606C',
-  line: '#E9E0CC',
-  edge: '#D6C8A2', // the thicker bottom edge of a raised card or tile: depth without a shadow
-  primary: '#172A3D',
+  ink: '#12303F',
+  sub: '#4E5C68',
+  line: '#E4DAC6',
+  edge: '#D2C5A8', // the thicker bottom edge of a raised card or tile: depth without a shadow
+  primary: '#12303F',
   accent: '#E3C06E', // soft gold: fills and the one main action, never text on paper
   onPrimary: '#FDFAF3',
   reader: '#FDFAF3', // reading page
-  icon: '#85601C', // deep gold: icons and small marks
-  onAccent: '#172A3D',
-  mint: '#E8EDE2', // quiet sage wash
+  icon: '#7A5600', // deep gold: icons and small marks
+  onAccent: '#12303F',
+  mint: '#E6ECE4', // quiet sage wash
   sand: '#F6EBCB', // gold wash
-  navy: '#172A3D', // anchor blocks
+  navy: '#12303F', // anchor blocks
   onNavy: '#F6F0E1',
   onNavySub: '#BFC8D0',
-  track: '#EAE1CC',
-  sunk: '#F4EEE0', // a recessed band, such as the tab bar or a quiet section
+  track: '#E6DCC8',
+  sunk: '#EDE5D5', // a recessed band, such as the tab bar or a quiet section
   gold: '#BE9546', // ornament lines only
   danger: '#9E3B2E',
   // illustration (src/art)
@@ -47,7 +47,7 @@ export const dark: Palette = {
   onPrimary: '#141B26',
   reader: '#0D121B',
   icon: '#D9B766',
-  onAccent: '#172A3D',
+  onAccent: '#12303F',
   mint: '#1B2A27',
   sand: '#332B19',
   navy: '#1B2739',

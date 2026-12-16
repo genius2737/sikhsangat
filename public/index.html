@@ -2,6 +2,8 @@
 <html lang="%LANG_ISO_CODE%">
   <head>
     <meta charset="utf-8" />
+    <!-- Job 217: no forced browser dark mode; src/colourScheme.ts keeps this in step with the app's theme. -->
+    <meta name="color-scheme" content="light dark" />
     <meta httpEquiv="X-UA-Compatible" content="IE=edge" />
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
     <title>%WEB_TITLE%</title>
@@ -30,10 +32,10 @@
     <link rel="preload" as="font" type="font/ttf" crossorigin href="/assets/assets/fonts/MuktaMahee_600SemiBold.4a6655f51374dd709a7bcf9e32720c59.ttf" />
     <style id="splash-style">
       @font-face { font-family: SplashSerif; src: url(/assets/assets/fonts/TiroGurmukhi_400Regular.4564aeedf9164abfbefc2bea4c0fec00.ttf); font-display: swap; }
-      #splash { position: fixed; inset: 0; z-index: 10; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px; background: #FBF8F1; color: #172A3D; }
+      #splash { position: fixed; inset: 0; z-index: 10; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px; background: #F5EFE4; color: #12303F; }
       #splash svg { width: min(240px, 64vw); color: #BE9546; }
       #splash h1 { margin: 0; font: 400 34px/44px SplashSerif, serif; }
-      #splash div { width: 120px; height: 2px; overflow: hidden; border-radius: 1px; background: #E9E0CC; }
+      #splash div { width: 120px; height: 2px; overflow: hidden; border-radius: 1px; background: #E4DAC6; }
       #splash div::after { content: ''; display: block; width: 40%; height: 100%; background: #BE9546; animation: splash-line 1.8s ease-in-out infinite; }
       @keyframes splash-line { from { transform: translateX(-100%); } to { transform: translateX(250%); } }
       @media (prefers-color-scheme: dark) { #splash { background: #0F1520; color: #EBE3D0; } #splash div { background: #283244; } }

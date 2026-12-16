@@ -17,9 +17,12 @@ import { router } from 'expo-router';
 import { useContent } from '@/content';
 import { FLAG } from '@/review/logic';
 import { calendarLine, sangrandDates, sangrandNow } from '@/review/sangrand';
+import { dateLocale, useChrome, useChromeLang } from '@/chrome/useChrome';
 
 export default function Hukamnama() {
   const t = useTheme();
+  const ct = useChrome();
+  const words = useChromeLang();
   const { on } = useContent();
   const { isFav } = useApp();
   // ?date=YYYY-MM-DD opens the saved Hukamnama of that day; without it, today's.
@@ -29,7 +32,7 @@ export default function Hukamnama() {
   const month = on(FLAG.sangrand) && !savedDate ? sangrandNow() : null;
   const sangrand = month ? (
     <ListGroup>
-      <ListItem label={month.isToday ? `Today is the Sangrand of ${month.name}` : `Sangrand of ${month.name}`} detail={`The month's pauri of Barah Maha Majh. ${sangrandDates(month)}`} onPress={() => router.push('/sangrand' as never)} />
+      <ListItem label={ct(month.isToday ? 'Today is the Sangrand of {name}' : 'Sangrand of {name}', { name: words === 'pa' ? month.gurmukhi : month.name })} detail={ct("The month's pauri of Barah Maha Majh. {dates}", { dates: sangrandDates(month, ct, dateLocale(words)) })} onPress={() => router.push('/sangrand' as never)} />
     </ListGroup>
   ) : null;
   const lang = useAppLang();
@@ -66,8 +69,8 @@ export default function Hukamnama() {
   const header = onDate && (day || kept) ? (
     <View style={{ marginBottom: 24, alignItems: 'center' }}>
       <ArchCrown style={{ maxWidth: 320 }} />
-      <Text style={[type.label, { color: t.ink, textAlign: 'center' }]}>{[dayLabel(onDate), ang ? 'Ang ' + ang : null, day?.time ? `${day.time} IST` : null].filter(Boolean).join(' · ')}</Text>
-      <Text style={[type.small, centred]}>{calendarLine(new Date(onDate + 'T12:00:00'))}</Text>
+      <Text style={[type.label, { color: t.ink, textAlign: 'center' }]}>{[dayLabel(onDate), ang ? `${tr('ang', lang)} ${ang}` : null, day?.time ? `${day.time} IST` : null].filter(Boolean).join(' · ')}</Text>
+      <Text style={[type.small, centred]}>{calendarLine(new Date(onDate + 'T12:00:00'), ct, words)}</Text>
       <Text style={[type.small, centred]}>{tr('place', lang)}</Text>
       {savedDate ? <Text style={[type.small, centred]}>{kept?.recovered ? 'Saved Hukamnama: BaniDB’s text for the date you saved.' : 'Saved Hukamnama'}</Text> : null}
       {day && isStale(day.date) ? <Text style={[type.small, centred]} accessibilityLiveRegion="polite">{tr(now?.fromCache ? 'offline' : 'older', lang)}</Text> : null}
@@ -75,7 +78,7 @@ export default function Hukamnama() {
   ) : null;
   return (
     <View style={{ flex: 1, backgroundColor: t.bg }}>
-      <Stack.Screen options={{ title: 'Hukamnama' }} />
+      <Stack.Screen options={{ title: ct('Hukamnama') }} />
       {/* Send feedback (feat_feedback, off by default): the link renders nothing while it is off. */}
       <Reader key={savedDate ?? String(serverOn)} id={hukamKey(onDate ?? indiaDate())} saveKey={saveKey} load={load} header={<>{header}{sangrand}</>} footer={<FeedbackLink screen="hukamnama" />} />
     </View>

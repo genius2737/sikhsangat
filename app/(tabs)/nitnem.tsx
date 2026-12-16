@@ -13,6 +13,7 @@ import { useContent } from '@/content';
 import { FeedbackLink } from '@/feedback/FeedbackLink';
 import { ScrollRow } from '@/ScrollRow';
 import { AddedNitnem } from '@/gutkas/components';
+import { useChrome, useChromeLang } from '@/chrome/useChrome';
 
 const FILTERS = ['All', 'Morning', 'Evening', 'Night'] as const;
 type Filter = (typeof FILTERS)[number];
@@ -25,6 +26,8 @@ const skyNow = (h: number) => (h < 4 || h >= 20 ? NitnemNight : h < 11 ? NitnemD
 // Nitnem is a day in order: the morning banis, then the evening's, then the night's.
 export default function Nitnem() {
   const t = useTheme();
+  const ct = useChrome();
+  const pa = useChromeLang() === 'pa';
   const a11y = useA11yPass();
   const polish = usePolish();
   const [filter, setFilter] = useState<Filter>('All');
@@ -38,26 +41,26 @@ export default function Nitnem() {
     <Screen style={column}>
       {polish ? (
         <NitnemHero
-          title={filter === 'All' ? 'Nitnem' : `${filter} Nitnem`}
+          title={ct(filter === 'All' ? 'Nitnem' : `${filter} Nitnem`)}
           count={shown.filter((b) => readToday(rs, 'bani:' + b.id)).length}
           total={shown.length}
           onStart={() => { const next = shown.find((b) => !readToday(rs, 'bani:' + b.id)) ?? shown[0]; if (next) openBani(next); }}
         />
       ) : <Sky style={{ maxWidth: 440, alignSelf: 'center', marginBottom: 12 }} />}
       <ScrollRow style={polish ? { marginTop: 16 } : undefined} contentContainerStyle={{ gap: 8, flexGrow: 1, justifyContent: 'center' }}>
-        {FILTERS.map((f) => <Pill key={f} label={f} active={filter === f} onPress={() => setFilter(f)} />)}
+        {FILTERS.map((f) => <Pill key={f} label={ct(f)} active={filter === f} onPress={() => setFilter(f)} />)}
       </ScrollRow>
-      {on('paath_audio') && on('my_nitnem') ? <View style={{ alignItems: 'center', marginTop: 8 }}><Pill label="My Nitnem" icon="list" onPress={() => router.push('/paath/mynitnem')} /></View> : null}
-      {polish ? null : <Text style={[type.label, { color: t.sub, marginTop: 12, textAlign: 'center' }]}>{`Read today: ${doneCount} of ${NITNEM.length}`}</Text>}
+      {on('paath_audio') && on('my_nitnem') ? <View style={{ alignItems: 'center', marginTop: 8 }}><Pill label={ct('My Nitnem')} icon="list" onPress={() => router.push('/paath/mynitnem')} /></View> : null}
+      {polish ? null : <Text style={[type.label, { color: t.sub, marginTop: 12, textAlign: 'center' }]}>{ct('Read today: {count} of {total}', { count: doneCount, total: NITNEM.length })}</Text>}
       {TIMES.filter((when) => filter === 'All' || filter === when).map((when) => (
         <View key={when}>
-          <SectionTitle title={when} mark={WHEN_ICON[when]} />
+          <SectionTitle title={ct(when)} mark={WHEN_ICON[when]} />
           {polish ? NITNEM.filter((b) => b.when === when).map((b, k) => {
             const key = 'bani:' + b.id;
             const pos = rs.pos[key];
             const pct = pos && !pos.done ? fraction(pos) : 0;
-            return <NitnemRow key={b.id} n={k + 1} gurmukhi={b.gurmukhi || undefined} title={b.title} progress={pct}
-              status={readToday(rs, key) ? 'Read today' : pct > 0 ? `${Math.max(1, Math.round(pct * 100))}% read` : ''} onPress={() => openBani(b)} />;
+            return <NitnemRow key={b.id} n={k + 1} gurmukhi={b.gurmukhi || undefined} title={pa && b.gurmukhi ? undefined : b.title} progress={pct}
+              status={readToday(rs, key) ? ct('Read today') : pct > 0 ? ct('{n}% read', { n: Math.max(1, Math.round(pct * 100)) }) : ''} onPress={() => openBani(b)} />;
           }) : <ArchGrid>
             {NITNEM.filter((b) => b.when === when).map((b) => {
               const key = 'bani:' + b.id;
@@ -65,13 +68,14 @@ export default function Nitnem() {
               const pos = rs.pos[key];
               // Progress only for a reading in progress: a finished one starts again from the top.
               const pct = pos && !pos.done ? fraction(pos) : 0;
-              const status = done ? 'Read today' : pct > 0 ? `${Math.max(1, Math.round(pct * 100))}% read` : '';
+              const status = done ? ct('Read today') : pct > 0 ? ct('{n}% read', { n: Math.max(1, Math.round(pct * 100)) }) : '';
+              const name = pa && b.gurmukhi ? b.gurmukhi : b.title;
               return (
                 <ArchTile
                   key={b.id}
                   gurmukhi={b.gurmukhi || undefined}
-                  label={b.title}
-                  accessibilityLabel={`${b.title}, ${b.when}${status ? ', ' + status : ''}`}
+                  label={pa && b.gurmukhi ? '' : b.title}
+                  accessibilityLabel={`${name}, ${ct(b.when)}${status ? ', ' + status : ''}`}
                   onPress={() => router.push({ pathname: '/bani/[id]', params: { id: String(b.id), title: b.title } })}
                   footer={done ? (
                     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }} {...decorative(a11y)}>

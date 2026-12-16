@@ -1,8 +1,8 @@
-﻿// Tests for the Punjabi and Hindi words of the main screens (src/chrome/strings.ts, feat_chrome_i18n).
+// Tests for the Punjabi and Hindi words of the main screens (src/chrome/strings.ts, feat_chrome_i18n).
 // Run: npm run test:chrome-i18n
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { CHROME_TEXT, chromeText } from './strings.ts';
+import { CHROME_TEXT, PENDING_NATIVE, chromeText } from './strings.ts';
 
 const GURMUKHI = /[\u0A00-\u0A7F]/, DEVA = /[\u0900-\u097F]/;
 const holes = (s) => (s.match(/\{\w+\}/g) || []).sort().join();
@@ -23,14 +23,23 @@ assert.equal(chromeText('pa', 'Not in the list'), 'Not in the list', 'unknown te
 assert.equal(chromeText('hi', '{n} to go', { n: 5 }), '5 बाकी');
 
 // every ct('...') in the five screens has Punjabi and Hindi (a plain string literal only)
-const files = ['app/(tabs)/_layout.tsx', 'app/(tabs)/index.tsx', 'app/(tabs)/more.tsx', 'app/(tabs)/simran.tsx', 'app/(tabs)/listen.tsx', 'app/settings.tsx', 'src/display/DisplaySection.tsx'];
+const files = ['app/(tabs)/_layout.tsx', 'app/(tabs)/index.tsx', 'app/(tabs)/more.tsx', 'app/(tabs)/simran.tsx', 'app/(tabs)/listen.tsx', 'app/settings.tsx', 'src/display/DisplaySection.tsx',
+  // Job 217
+  'app/(tabs)/nitnem.tsx', 'app/hukamnama.tsx', 'app/daily-hukamnama.tsx', 'app/affirmations/background.tsx', 'src/Reader.tsx', 'src/nitnem/PolishRows.tsx', 'src/home/PolishHero.tsx', 'src/home/NextUp.tsx', 'src/home/StoryOfTheDay.tsx', 'src/listen/ContinueListening.tsx', 'src/calendar/EventDetail.tsx'];
 const missing = [];
 for (const f of files) {
   const src = readFileSync(new URL('../../' + f, import.meta.url), 'utf8');
   for (const m of src.matchAll(/\bct\(\s*(?:'((?:[^'\\]|\\.)*)'|"((?:[^"\\]|\\.)*)")/g)) {
     const key = (m[1] ?? m[2]).replace(/\\'/g, "'");
-    if (!CHROME_TEXT[key]) missing.push(`${f}: ${key}`);
+    if (!CHROME_TEXT[key] && !PENDING_NATIVE.includes(key)) missing.push(`${f}: ${key}`);
   }
 }
 assert.deepEqual(missing, [], 'ct() text with no Punjabi/Hindi:\n' + missing.join('\n'));
-console.log(`chrome-i18n: ${n} strings ok`);
+// Waiting for a native reader: in one list only, English on screen, and every one has a draft in the check file.
+const check = readFileSync(new URL('../../docs/NATIVE-CHECK-217.csv', import.meta.url), 'utf8');
+for (const en of PENDING_NATIVE) {
+  assert.ok(!CHROME_TEXT[en], `both pending and written: ${en}`);
+  assert.equal(chromeText('pa', en), en);
+  assert.ok(check.includes('"' + en.replace(/"/g, '""') + '",'), `no draft for the native reader: ${en}`);
+}
+console.log(`chrome-i18n: ${n} strings ok, ${PENDING_NATIVE.length} waiting for a native reader`);

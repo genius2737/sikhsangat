@@ -11,10 +11,12 @@ import { useListen } from './PlayerProvider';
 import { useListenItems } from './hooks';
 import { resolveLast, subtitle } from './logic';
 import { resumeAt, clock } from './resume';
+import { useChrome } from '@/chrome/useChrome';
 
 // `resumeOnly`: the Listen tab shows it only with feat_resume_listening on (Home always had this card).
 export default function ContinueListening({ resumeOnly = false }: { resumeOnly?: boolean }) {
   const t = useTheme();
+  const ct = useChrome();
   const { on } = useContent();
   const { all } = useListenItems();
   const { saved, item: current, phase, play, toggle, resume, playResume } = useListen();
@@ -40,9 +42,9 @@ export default function ContinueListening({ resumeOnly = false }: { resumeOnly?:
         </Pressable>
       }
     >
-      <Text style={[type.small, { color: t.sub }]}>{playingNow ? 'Now playing' : 'Continue listening'}</Text>
+      <Text style={[type.small, { color: t.sub }]}>{ct(playingNow ? 'Now playing' : 'Continue listening')}</Text>
       <Text numberOfLines={2} style={[type.heading, { color: t.ink }]}>{it.title}</Text>
-      <Text numberOfLines={1} style={[type.small, { color: t.sub }]}>{from > 0 && !playingNow ? `From ${clock(from)}${resume && resume.dur > 0 ? ' of ' + clock(resume.dur) : ''} · ` : ''}{subtitle(it)}</Text>
+      <Text numberOfLines={1} style={[type.small, { color: t.sub }]}>{from > 0 && !playingNow ? `${resume && resume.dur > 0 ? ct('From {time} of {length}', { time: clock(from), length: clock(resume.dur) }) : ct('From {time}', { time: clock(from) })} · ` : ''}{subtitle(it)}</Text>
     </HomeRow>
   );
 }

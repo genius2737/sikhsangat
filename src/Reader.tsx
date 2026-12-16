@@ -30,6 +30,7 @@ import { useFollowAlong } from './paath/hooks';
 import { FollowBar } from './paath/components';
 import { tr, type Lang } from './paath/logic';
 import { useAppLang } from './onboarding/store';
+import { useChrome } from './chrome/useChrome';
 import { joinClosingMarks, spaceBefore, tidyMeaning } from './reader/closing';
 import { SectionsPane as PolishSectionsPane } from './reader/PolishSectionsPane';
 import { pressedState } from '@/a11y';
@@ -84,7 +85,8 @@ export function Reader({ id, saveKey, load, header, footer, panel, baniId, aids,
   id: string; saveKey?: string; load: () => Promise<Verse[]>; header?: React.ReactNode; footer?: React.ReactNode; panel?: React.ReactNode; baniId?: number;
   aids?: ReaderAids; follow?: ReaderFollow; sections?: { label: string; index: number }[]; text?: Partial<ReaderText>; errorOf?: (e: unknown) => string; errorExtra?: React.ReactNode;
 }) {
-  const L = { ...TEXT, ...text };
+  const ct = useChrome();
+  const L = { ...TEXT, larivaar: ct(TEXT.larivaar), ...text };
   const t = useTheme();
   const polish = usePolish();
   const still = useMotionOff();
@@ -409,7 +411,7 @@ export function Reader({ id, saveKey, load, header, footer, panel, baniId, aids,
         <StateNote kind="error" art={EmptyOffline} body={err} action={L.retry} onAction={() => setAttempt((n) => n + 1)} style={COLUMN} />
       ) : null}
       {err ? errorExtra : null}
-      {!verses && !err ? <StateNote kind="loading" body="Loading…" /> : null}
+      {!verses && !err ? <StateNote kind="loading" body={ct('Loading…')} /> : null}
       <ScrollView
         ref={ref}
         scrollEventThrottle={100}
@@ -470,7 +472,7 @@ export function Reader({ id, saveKey, load, header, footer, panel, baniId, aids,
       </ScrollView>
       {copied ? (
         <View pointerEvents="none" accessibilityLiveRegion="polite" style={{ position: 'absolute', alignSelf: 'center', bottom: Math.max(insets.bottom, 10) + 80, paddingHorizontal: 16, paddingVertical: 10, borderRadius: radius.control, backgroundColor: t.navy }}>
-          <Text style={[type.label, { color: t.onNavy }]}>Verse copied</Text>
+          <Text style={[type.label, { color: t.onNavy }]}>{ct('Verse copied')}</Text>
         </View>
       ) : null}
       {followAsked || fa.mode === 'wordsync' ? <FollowBar fa={fa} /> : null}
@@ -493,18 +495,18 @@ export function Reader({ id, saveKey, load, header, footer, panel, baniId, aids,
             {aids ? aids.options.map((o) => <Pill key={o.key} label={o.label} icon={o.on ? 'checkmark' : undefined} active={o.on} onPress={o.toggle} />) : (
               <>
                 {/* Three scripts (feat_three_scripts): Gurmukhi can be hidden while Roman or Devanagari is on. */}
-                {three ? <Pill label="Gurmukhi" icon={gurmukhiOn ? 'checkmark' : undefined} active={gurmukhiOn} onPress={() => setSetting('gurmukhi', !gurmukhiOn)} disabled={gurmukhiOn && !canHideGurmukhi(hv, s.translit, s.hindiTranslit)} /> : null}
+                {three ? <Pill label={ct('Gurmukhi')} icon={gurmukhiOn ? 'checkmark' : undefined} active={gurmukhiOn} onPress={() => setSetting('gurmukhi', !gurmukhiOn)} disabled={gurmukhiOn && !canHideGurmukhi(hv, s.translit, s.hindiTranslit)} /> : null}
                 {mp ? MEANING_ORDER.map((k) => <Pill key={k} label={tr(ROW_LABEL[k].text, lang)} accessibilityLabel={ROW_LABEL[k].a11y} icon={mp[k] ? 'checkmark' : undefined} active={mp[k]} onPress={() => setMeaningPrefs(toggleMeaningRow(mp, k))} />)
-                  : <Pill label="English" icon={s.english ? 'checkmark' : undefined} active={s.english} onPress={() => setSetting('english', !s.english)} />}
-                <Pill label="Roman" icon={s.translit ? 'checkmark' : undefined} active={s.translit} onPress={() => setSetting('translit', !s.translit)} />
+                  : <Pill label={ct('English')} icon={s.english ? 'checkmark' : undefined} active={s.english} onPress={() => setSetting('english', !s.english)} />}
+                <Pill label={ct('Roman')} icon={s.translit ? 'checkmark' : undefined} active={s.translit} onPress={() => setSetting('translit', !s.translit)} />
                 {/* Hindi meaning and Hindi (Devanagari) transliteration, only when BaniDB returned them for this text. */}
-                {has.hindi && !mp ? <Pill label="Hindi meaning" icon={s.hindi ? 'checkmark' : undefined} active={s.hindi} onPress={() => setSetting('hindi', !s.hindi)} /> : null}
-                {has.hindiTranslit ? <Pill label={three ? 'Devanagari' : 'Hindi script'} accessibilityLabel="Hindi transliteration (Devanagari)" icon={s.hindiTranslit ? 'checkmark' : undefined} active={s.hindiTranslit} onPress={() => setSetting('hindiTranslit', !s.hindiTranslit)} /> : null}
+                {has.hindi && !mp ? <Pill label={ct('Hindi meaning')} icon={s.hindi ? 'checkmark' : undefined} active={s.hindi} onPress={() => setSetting('hindi', !s.hindi)} /> : null}
+                {has.hindiTranslit ? <Pill label={ct(three ? 'Devanagari' : 'Hindi script')} accessibilityLabel="Hindi transliteration (Devanagari)" icon={s.hindiTranslit ? 'checkmark' : undefined} active={s.hindiTranslit} onPress={() => setSetting('hindiTranslit', !s.hindiTranslit)} /> : null}
               </>
             )}
             <Pill label={L.larivaar} icon={s.larivaar ? 'checkmark' : undefined} active={s.larivaar} onPress={() => setSetting('larivaar', !s.larivaar)} />
             <Pill
-              label={`Speed: ${SPEED_LABELS[speedIdx]}`}
+              label={ct('Speed: {value}', { value: SPEED_LABELS[speedIdx] })}
               accessibilityLabel={`Auto-scroll speed ${SPEED_LABELS[speedIdx]}. Tap to change.`}
               onPress={() => setSpeed(SPEEDS[(speedIdx + 1) % SPEEDS.length])}
             />
@@ -523,7 +525,7 @@ export function Reader({ id, saveKey, load, header, footer, panel, baniId, aids,
               onLongPress={() => { setFollowing(false); setHl(-1); }} />
           ) : null}
           {hasPane ? <BarButton icon="list" label={SECTION_TEXT[lang].button} name={SECTION_TEXT[lang].title} active={pane} expanded={pane} onPress={() => setPane(!pane)} /> : null}
-          {on('reader_find') && verses?.length ? <BarButton icon="search" label="Find" name="Find in this text" active={finding} expanded={finding} onPress={() => { setOptions(false); setFound(-1); setFinding(!finding); }} /> : null}
+          {on('reader_find') && verses?.length ? <BarButton icon="search" label={ct('Find')} name="Find in this text" active={finding} expanded={finding} onPress={() => { setOptions(false); setFound(-1); setFinding(!finding); }} /> : null}
           <BarButton icon="text" label={text?.options ?? tr('barText', fa.lang)} name={text?.optionsLabel ?? tr('barOptions', lang)} active={options} expanded={options} onPress={() => { setFinding(false); setOptions(!options); }} />
           <BarButton icon={saved ? 'bookmark' : 'bookmark-outline'} label={saved ? (text?.saved ?? tr('barSaved', fa.lang)) : (text?.save ?? tr('barSave', fa.lang))} active={saved} onPress={() => save({ key: saveKey ?? id, title: '' })} />
         </View>

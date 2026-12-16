@@ -14,7 +14,11 @@ import { useAppLang, useOnboarding } from '@/onboarding/store';
 import { reminderWords } from '@/calendar/remindStrings';
 import { LANGS, LANG_NAMES } from '@/onboarding/logic';
 import { useContent, API_URL } from '@/content';
-import { useChrome } from '@/chrome/useChrome';
+import { useChrome, useChromeLang } from '@/chrome/useChrome';
+import { useEverywhere, useBackgroundLines } from '@/affirmations/everywhereStore';
+import { statusOf, STATUS_TEXT } from '@/affirmations/everywhere';
+import { TEXT as AFFIRM, t3 } from '@/affirmations/everywhereText';
+import { V as VOICE } from '@/affirmations/bgvoiceText';
 import { clearReaderState } from '@/readerState';
 import { clearLastAng } from '@/sggsState';
 import { clearResume } from '@/listen/resumeStore';
@@ -27,6 +31,15 @@ import { DEFAULT_AMRIT_MESSAGE, MESSAGE_MAX, formatTime, permissionHelp, sendTes
 
 // The whole row is the switch, so the words can be tapped too (audit M10).
 const Toggle = ({ label, value, onChange }: { label: string; value: boolean; onChange: (v: boolean) => void }) => <SwitchRow label={label} value={value} onChange={onChange} />;
+
+// The row to the background affirmations, saying what they are doing now, or why nothing shows.
+function AffirmRow() {
+  const ct = useChrome();
+  const lang = useChromeLang();
+  const p = useEverywhere();
+  const { pool } = useBackgroundLines(p);
+  return <ListItem icon="heart-outline" label={t3(AFFIRM.title, lang)} detail={ct(STATUS_TEXT[statusOf(p, pool.length, '/settings')])} onPress={() => router.push('/affirmations/background')} />;
+}
 
 function ReminderSettings() {
   const t = useTheme();
@@ -70,7 +83,7 @@ function ReminderSettings() {
       <SectionTitle title={ct('Daily Hukamnama reminder')} />
       {Platform.OS === 'web' ? <P muted style={{ fontSize: 13, marginBottom: 8 }}>{words.webNote}</P> : null}
       <ListGroup>
-        <Toggle label={`Remind me at ${formatTime(r.hukam.hour, r.hukam.minute)}`} value={r.hukam.enabled} onChange={(v) => toggle('hukam', v)} />
+        <Toggle label={ct('Remind me at {time}', { time: formatTime(r.hukam.hour, r.hukam.minute) })} value={r.hukam.enabled} onChange={(v) => toggle('hukam', v)} />
         <View style={{ paddingVertical: 8 }}>
           <TimePicker label={ct('Hukamnama reminder')} hour={r.hukam.hour} minute={r.hukam.minute} onChange={(hour, minute) => update({ ...r, hukam: { ...r.hukam, hour, minute } }, { debounce: true })} />
           <Button title={ct('Send test notification')} tone="ghost" icon="notifications-outline" onPress={test} style={{ marginTop: 8, alignSelf: 'flex-start' }} />
@@ -78,7 +91,7 @@ function ReminderSettings() {
       </ListGroup>
       <SectionTitle title={ct('Amrit Vela reminder')} />
       <ListGroup>
-        <Toggle label={`Remind me at ${formatTime(r.amrit.hour, r.amrit.minute)}`} value={r.amrit.enabled} onChange={(v) => toggle('amrit', v)} />
+        <Toggle label={ct('Remind me at {time}', { time: formatTime(r.amrit.hour, r.amrit.minute) })} value={r.amrit.enabled} onChange={(v) => toggle('amrit', v)} />
         <View style={{ paddingVertical: 8 }}>
           <TimePicker label={ct('Amrit Vela reminder')} hour={r.amrit.hour} minute={r.amrit.minute} onChange={(hour, minute) => update({ ...r, amrit: { ...r.amrit, hour, minute } }, { debounce: true })} />
           <Text style={[type.label, { color: t.ink, marginTop: 8 }]}>{ct('Message')}</Text>
@@ -99,11 +112,11 @@ function ReminderSettings() {
       </ListGroup>
       {remindersFix || r.nitnem.enabled ? (
         <>
-          <SectionTitle title="Daily Nitnem reminder" />
+          <SectionTitle title={ct('Daily Nitnem reminder')} />
           <ListGroup>
-            <Toggle label={`Remind me at ${formatTime(r.nitnem.hour, r.nitnem.minute)}`} value={r.nitnem.enabled} onChange={(v) => toggle('nitnem', v)} />
+            <Toggle label={ct('Remind me at {time}', { time: formatTime(r.nitnem.hour, r.nitnem.minute) })} value={r.nitnem.enabled} onChange={(v) => toggle('nitnem', v)} />
             <View style={{ paddingVertical: 8 }}>
-              <TimePicker label="Nitnem reminder" hour={r.nitnem.hour} minute={r.nitnem.minute} onChange={(hour, minute) => update({ ...r, nitnem: { ...r.nitnem, hour, minute } }, { debounce: true })} />
+              <TimePicker label={ct('Nitnem reminder')} hour={r.nitnem.hour} minute={r.nitnem.minute} onChange={(hour, minute) => update({ ...r, nitnem: { ...r.nitnem, hour, minute } }, { debounce: true })} />
             </View>
           </ListGroup>
         </>
@@ -228,6 +241,7 @@ function confirmResetReading(clearProgress: () => void) {
 
 export default function Settings() {
   const ct = useChrome();
+  const lang = useChromeLang();
   const { state, setSetting, clearProgress } = useApp();
   const { refresh, online, on } = useContent();
   const s = state.settings;
@@ -241,6 +255,13 @@ export default function Settings() {
       {display ? null : <TextSize />}
       <ListGroup>
         <Toggle label={ct('English translation')} value={s.english} onChange={(v) => setSetting('english', v)} />
+        {/* With Punjabi meaning first (feat_punjabi_meaning_first) the readers keep their own choice, set in their Text panel. */}
+        {on('punjabi_meaning_first') ? null : (
+          <>
+            <Toggle label={ct('Punjabi translation')} value={s.punjabi} onChange={(v) => setSetting('punjabi', v)} />
+            <Toggle label={ct('Hindi translation')} value={s.hindi} onChange={(v) => setSetting('hindi', v)} />
+          </>
+        )}
         <Toggle label={ct('Roman transliteration')} value={s.translit} onChange={(v) => setSetting('translit', v)} />
         <Toggle label={ct('Larivaar')} value={s.larivaar} onChange={(v) => setSetting('larivaar', v)} />
         {on('keep_awake') ? <Toggle label={ct('Keep screen on while reading')} value={s.keepAwake} onChange={(v) => setSetting('keepAwake', v)} /> : null}
@@ -268,21 +289,21 @@ export default function Settings() {
         <>
           <SectionTitle title={ct('Typing')} />
           <ListGroup>
-            <SwitchRow label="Use the in-app keyboard on every text box" value={s.keyboard === 'app'} onChange={(v) => setSetting('keyboard', v ? 'app' : 'device')}
-              detail="English, Hindi and Punjabi keys, with Phonetic typing (English letters become Gurmukhi or Devanagari). When this is off your phone's own keyboard is used, and the globe in any text box opens the in-app keyboard." />
+            <SwitchRow label={ct('Use the in-app keyboard on every text box')} value={s.keyboard === 'app'} onChange={(v) => setSetting('keyboard', v ? 'app' : 'device')}
+              detail={ct("English, Hindi and Punjabi keys, with Phonetic typing (English letters become Gurmukhi or Devanagari). When this is off your phone's own keyboard is used, and the globe in any text box opens the in-app keyboard.")} />
           </ListGroup>
         </>
       ) : null}
       {on('affirm_everywhere') ? (
         <ListGroup>
-          <ListItem icon="heart-outline" label="Background affirmations" detail="Faint words behind every screen. Pause or switch off here." onPress={() => router.push('/affirmations/background')} />
-          {on('bg_voice') ? <ListItem icon="heart-outline" label="Background voice" detail="A calm voice reads your lines quietly. Start, voice, volume and Run all day." onPress={() => router.push('/affirmations/voice')} /> : null}
+          <AffirmRow />
+          {on('bg_voice') ? <ListItem icon="heart-outline" label={t3(VOICE.title, lang)} detail={ct('A calm voice reads your lines quietly. Start, voice, volume and Run all day.')} onPress={() => router.push('/affirmations/voice')} /> : null}
         </ListGroup>
       ) : null}
       <ReminderSettings />
       <SectionTitle title={ct('Simran goal')} />
       <Row style={{ marginBottom: 8 }}>{GOALS.map((n) => (<Pill key={n} label={String(n)} active={s.simranGoal === n} onPress={() => setSetting('simranGoal', n)} />))}</Row>
-      {!GOALS.includes(s.simranGoal) ? <P muted>Custom goal: {s.simranGoal} (change it on the Simran tab)</P> : null}
+      {!GOALS.includes(s.simranGoal) ? <P muted>{ct('Custom goal: {n} (change it on the Simran tab)', { n: s.simranGoal })}</P> : null}
       {on('accounts') && API_URL ? (
         <>
           <SectionTitle title={ct('Your progress')} />
@@ -303,7 +324,7 @@ export default function Settings() {
       <ListGroup>
         <ListItem icon="refresh" onPress={refresh} label={ct(API_URL ? (online ? 'Connected. Tap to refresh.' : 'Server unreachable. Using saved content. Tap to retry.') : 'No server configured. Using built-in content.')} />
       </ListGroup>
-      <P muted style={{ fontSize: 13, marginTop: 16 }}>Gurbani text from BaniDB. Gurdwara data © OpenStreetMap contributors.</P>
+      <P muted style={{ fontSize: 13, marginTop: 16 }}>{ct('Gurbani text from BaniDB. Gurdwara data © OpenStreetMap contributors.')}</P>
     </Screen>
   );
 }

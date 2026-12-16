@@ -7,14 +7,14 @@ export type Category = (typeof CATEGORIES)[number];
 
 // Dot colours, readable on both the cream and the dark background. Always shown with a text label too.
 export const CATEGORY_COLOR: Record<Category, string> = {
-  Gurpurab: '#F2B134', // marigold
+  Gurpurab: '#9A6B00', // marigold, deep enough to show on cream
   Historical: '#B4533C', // terracotta
   Shaheedi: '#D64550', // crimson
   Bhagat: '#8B72CF', // violet
   Sangrand: '#3E86B8', // blue
-  Puranmashi: '#A7B2BD', // moon silver
+  Puranmashi: '#7C8894', // moon silver
   Masya: '#6F808E', // slate
-  Panchami: '#9AAE3F', // olive
+  Panchami: '#728325', // olive
   Other: '#4F8A7B', // deep mint
 };
 

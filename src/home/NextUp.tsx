@@ -8,9 +8,12 @@ import { CategoryDot, VerifyNote } from '@/calendar/EventDetail';
 import { useEventReminderSync, useEvents } from '@/calendar/hooks';
 import { calendarOf, countdown, formatDate, nextUp } from '@/calendar/logic';
 import { HomeRow } from './HomeRow';
+import { dateLocale, useChrome, useChromeLang } from '@/chrome/useChrome';
 
 export default function NextUp() {
   const t = useTheme();
+  const ct = useChrome();
+  const lang = useChromeLang();
   const { on } = useContent();
   const events = useEvents();
   // Home is always mounted, so this keeps event reminders in step with each content refresh.
@@ -21,14 +24,17 @@ export default function NextUp() {
   const next = nextUp(events, now);
   if (!on('calendar') || !next) return null;
   const { event: e, date, days } = next;
-  const when = countdown(days);
+  const when = lang === 'en' ? countdown(days) : days === 0 ? ct('Today') : days === 1 ? ct('Tomorrow') : ct(days < 0 ? '{n} days ago' : 'in {n} days', { n: Math.abs(days) });
+  // In Punjabi the event is named by its own Gurmukhi title, where it has one.
+  const title = lang === 'pa' && e.gurmukhi ? e.gurmukhi : e.title;
+  const day = lang === 'en' ? formatDate(date) : new Date(date + 'T12:00:00').toLocaleDateString(dateLocale(lang), { day: 'numeric', month: 'long' });
   return (
-    <HomeRow icon="calendar-outline" accessibilityLabel={`Next up: ${e.title}, ${e.category}, ${formatDate(date)}, ${when}${e.checked ? '' : ', date to be verified'}`} onPress={() => router.push('/calendar')}>
-      <Text style={[type.small, { color: t.sub }]}>Next up, {when}</Text>
-      <Text style={[type.heading, { color: t.ink }]}>{e.title}</Text>
+    <HomeRow icon="calendar-outline" accessibilityLabel={`${ct('Next up, {when}', { when })}: ${title}, ${e.category}, ${day}${e.checked ? '' : ', date to be verified'}`} onPress={() => router.push('/calendar')}>
+      <Text style={[type.small, { color: t.sub }]}>{ct('Next up, {when}', { when })}</Text>
+      <Text style={[type.heading, { color: t.ink }]}>{title}</Text>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
         <CategoryDot event={e} />
-        <Text style={[type.small, { color: t.sub, flex: 1 }]}>{e.category} · {formatDate(date)} · {calendarOf(e.note)}</Text>
+        <Text style={[type.small, { color: t.sub, flex: 1 }]}>{e.category} · {day} · {calendarOf(e.note)}</Text>
       </View>
       {!e.checked ? <View style={{ marginTop: 4 }}><VerifyNote compact /></View> : null}
     </HomeRow>

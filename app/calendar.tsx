@@ -140,7 +140,7 @@ export default function CalendarScreen() {
                     <Text style={[evs.length ? type.bodyStrong : type.body, { color: sel ? t.onPrimary : t.ink }]}>{day}</Text>
                   </View>
                   <View style={{ flexDirection: 'row', gap: 2, height: 6, marginTop: 1 }}>
-                    {evs.slice(0, 3).map((e) => <CategoryDot key={e.id} event={e} size={5} />)}
+                    {evs.slice(0, 3).map((e) => <CategoryDot key={e.id} event={e} size={7} />)}
                   </View>
                 </Pressable>
               );

@@ -21,8 +21,8 @@
   const paragraphs = (t) => s(t).split(/\n\s*\n/).map((p) => p.replace(/\s*\n\s*/g, ' ').trim()).filter(Boolean); // sakhis, gurus
   const teachingsList = (t) => s(t).split('\n').map((l) => l.replace(/^\s*(?:[-*•]|\d+[.)])\s*/, '').trim()).filter(Boolean);
   const readingTime = (t = '') => `${Math.max(1, Math.round(String(t).trim().split(/\s+/).length / 200))} min read`; // src/ui.tsx
-  const CATEGORY_COLOR = { Gurpurab: '#F2B134', Historical: '#B4533C', Shaheedi: '#D64550', Bhagat: '#8B72CF', Sangrand: '#3E86B8',
-    Puranmashi: '#A7B2BD', Masya: '#6F808E', Panchami: '#9AAE3F', Other: '#4F8A7B' }; // src/calendar/logic.ts
+  const CATEGORY_COLOR = { Gurpurab: '#9A6B00', Historical: '#B4533C', Shaheedi: '#D64550', Bhagat: '#8B72CF', Sangrand: '#3E86B8',
+    Puranmashi: '#7C8894', Masya: '#6F808E', Panchami: '#728325', Other: '#4F8A7B' }; // src/calendar/logic.ts
   const genderLabel = (g) => (g === 'M' ? 'Boy' : g === 'F' ? 'Girl' : 'Unisex'); // src/names/logic.ts
   const publicNote = (note) => s(note).replace(/^\s*starter date:?\s*verify before publishing\.?\s*/i, ''); // src/calendar/logic.ts
   const fourDigits = (t) => (s(t).match(/\d{4}/g) || []).map(Number);

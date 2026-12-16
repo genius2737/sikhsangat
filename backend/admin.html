@@ -15,12 +15,12 @@
   @font-face { font-family:'Mukta Mahee'; src:url('/api/fonts/MuktaMahee_600SemiBold.ttf') format('truetype'); font-weight:600 700; font-display:swap; }
   @font-face { font-family:'Mukta'; src:url('/api/fonts/Mukta_400Regular.ttf') format('truetype'); font-display:swap; }
   :root {
-    --bg:#FBF8F1; --card:#FFFDF8; --sunk:#F4EEE0; --ink:#172A3D; --mute:#52606C; --line:#E9E0CC;
-    --primary:#172A3D; --on-primary:#FDFAF3; --navy:#172A3D; --on-navy:#F6F0E1; --on-navy-mute:#BFC8D0;
-    --marigold:#E3C06E; --marigold-soft:#F6EBCB; --marigold-ink:#85601C; --on-marigold:#172A3D;
-    --gold:#BE9546; --mint:#E8EDE2; --danger:#9E3B2E;
+    --bg:#F5EFE4; --card:#FFFDF8; --sunk:#EDE5D5; --ink:#12303F; --mute:#4E5C68; --line:#E4DAC6;
+    --primary:#12303F; --on-primary:#FDFAF3; --navy:#12303F; --on-navy:#F6F0E1; --on-navy-mute:#BFC8D0;
+    --marigold:#E3C06E; --marigold-soft:#F6EBCB; --marigold-ink:#7A5600; --on-marigold:#12303F;
+    --gold:#BE9546; --mint:#E6ECE4; --danger:#9E3B2E;
     --art-line:#8A6526; --art-fill:#F3E3B8; --art-fill2:#DDB866; --art-sky:#F7E9D8;
-    --edge:#D6C8A2; /* the thicker bottom edge of a raised card: depth without a shadow (src/theme.ts edge) */
+    --edge:#D2C5A8; /* the thicker bottom edge of a raised card: depth without a shadow (src/theme.ts edge) */
     --focus:var(--marigold-ink);
     color-scheme: light;
   }
@@ -2873,8 +2873,8 @@ $('#gq').onkeydown = (e) => {
 const isSwitch = (f) => f.type === 'select' && f.options.length === 2 && f.options.includes('on') && f.options.includes('off');
 // Accent rules: a copy of accentPalette() in src/theme.ts, so the preview shows the colours the app really uses. Keep the two in sync.
 const DEFAULT_ACCENT = '#E3C06E', LEGACY_ACCENTS = ['#B7791F', '#F2B134'], HEX6 = /^#[0-9a-fA-F]{6}$/;
-const APP_LIGHT = { bg: '#FBF8F1', card: '#FFFDF8', navy: '#172A3D', onPrimary: '#FDFAF3', accent: DEFAULT_ACCENT, onAccent: '#172A3D', icon: '#85601C', sand: '#F6EBCB' };
-const APP_DARK = { bg: '#0F1520', card: '#18202D', navy: '#1B2739', onPrimary: '#141B26', accent: DEFAULT_ACCENT, onAccent: '#172A3D', icon: '#D9B766', sand: '#332B19' };
+const APP_LIGHT = { bg: '#F5EFE4', card: '#FFFDF8', navy: '#12303F', onPrimary: '#FDFAF3', accent: DEFAULT_ACCENT, onAccent: '#12303F', icon: '#7A5600', sand: '#F6EBCB' };
+const APP_DARK = { bg: '#0F1520', card: '#18202D', navy: '#1B2739', onPrimary: '#141B26', accent: DEFAULT_ACCENT, onAccent: '#12303F', icon: '#D9B766', sand: '#332B19' };
 const cleanAccent = (v) => { const s = String(v ?? '').trim().toUpperCase(); return HEX6.test(s) && !LEGACY_ACCENTS.includes(s) ? s : DEFAULT_ACCENT; };
 const rgbOf = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
 const hexOf = (c) => '#' + c.map((v) => Math.round(v).toString(16).padStart(2, '0')).join('').toUpperCase();
