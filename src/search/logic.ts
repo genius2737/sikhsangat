@@ -198,11 +198,13 @@ export const DESTINATIONS: Dest[] = [
 
 export function destinationItems(on: (flag: string) => boolean, hasServer: boolean): Item[] {
   const sources = on('sources');
+  const regroup = on('granths_regroup') && sources && on('gutkas_pothi'); // then "Granths and Banis" is "Granths"
   return DESTINATIONS.filter((d) => (!d.flag || on(d.flag) || (!!d.alsoFlag && on(d.alsoFlag))) && (!d.server || hasServer)).map((d) => {
+    const label = regroup && d.id === 'granths' ? { en: 'Granths', pa: 'ਗ੍ਰੰਥ', hi: 'ग्रंथ' } : d.label;
     const w = sources ? d.withSources : undefined;
     const target: Target = w ? { pathname: w.href, ...(w.params ? { params: w.params } : {}) }
       : d.source ? { source: d.source } : { pathname: d.href, ...(d.params ? { params: d.params } : {}) };
-    return { id: 'go:' + d.id, kind: 'go' as const, title: d.label.en, label: d.label, target, names: [d.label.en, d.label.pa, d.label.hi, ...d.words] };
+    return { id: 'go:' + d.id, kind: 'go' as const, title: label.en, label, target, names: [label.en, label.pa, label.hi, ...(label === d.label ? [] : [d.label.en, d.label.pa, d.label.hi]), ...d.words] };
   });
 }
 

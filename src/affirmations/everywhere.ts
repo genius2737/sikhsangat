@@ -129,7 +129,7 @@ export function parseChoice(v: unknown): ListChoice {
 // Screens that show Gurbani text or play kirtan: nothing is drawn over them unless the owner turns on `overReader`.
 const READER = [
   /^\/(sggs|hukamnama|daily-hukamnama|nitnem|simran|sehaj-paath|gurmukhi|kirtan-karaoke|pothi|paath|bani|sakhi|vyakhya)(\/|$)/,
-  /^\/granths\/(read|keertan|rehat|source|banis)(\/|$)/,
+  /^\/granths\/(read|keertan|rehat|source|banis|folder)(\/|$)/,
   /^\/library\/(karaoke|album)(\/|$)/,
 ];
 export const isReaderPath = (path: string) => READER.some((re) => re.test(path || ''));

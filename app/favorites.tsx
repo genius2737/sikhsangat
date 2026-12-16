@@ -18,6 +18,7 @@ import { kindOf, routeFor } from '@/favourites/logic';
 import { useRadioRows } from '@/listen/hooks';
 import { allStations, stationGroups } from '@/radio/logic';
 import { parseReaderKey, savedTitle, targetParams } from '@/sources/logic';
+import { useRegroup } from '@/structure/tree';
 
 type Saved = { key: string; kind: string; title: string; note?: string; gone?: boolean; icon: IconName; open?: () => void };
 
@@ -34,7 +35,7 @@ const KINDS: { kind: string; label: string }[] = [
   { kind: 'ang', label: 'Guru Granth Sahib' },
   { kind: 'sakhi', label: 'Stories' },
   { kind: 'name', label: 'Baby names' },
-  { kind: 'src', label: 'Granths and Banis' },
+  { kind: 'src', label: 'Granths and Banis' }, // shown as Granths while feat_granths_regroup is on
   { kind: 'radio', label: 'Radio stations' },
   { kind: 'other', label: 'Other' },
 ];
@@ -62,6 +63,7 @@ function useSavedAngs(favorites: string[], ready: boolean) {
 }
 
 export default function Favorites() {
+  const regroup = useRegroup();
   const { state, ready } = useApp();
   const angs = useSavedAngs(state.favorites, ready);
   const sakhis = useSakhis();
@@ -120,7 +122,7 @@ export default function Favorites() {
     const list = items.filter((x) => x.kind === g.kind);
     // Angs read in book order; everything else in the order it was saved.
     if (g.kind === 'ang') list.sort((a, b) => Number(a.key.slice(4)) - Number(b.key.slice(4)));
-    return { ...g, list };
+    return { ...g, label: regroup && g.kind === 'src' ? 'Granths' : g.label, list };
   }).filter((g) => g.list.length > 0);
 
   return (

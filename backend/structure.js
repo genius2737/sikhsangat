@@ -67,7 +67,6 @@ const LINKS = [
   ['x:vaar-s', n('Bhai Gurdas Singh Ji Vaaran', 'ਭਾਈ ਗੁਰਦਾਸ ਸਿੰਘ ਜੀ ਵਾਰਾਂ', 'भाई गुरदास सिंह जी वारां'), src('S')],
   ['x:nandlal', n('Bhai Nand Lal Ji Vaaran', 'ਭਾਈ ਨੰਦ ਲਾਲ ਜੀ ਵਾਰਾਂ', 'भाई नंद लाल जी वारां'), src('N')],
   ['x:rehit', n('Rehitnamas and other Panthic writings', 'ਰਹਿਤਨਾਮੇ ਅਤੇ ਹੋਰ ਪੰਥਕ ਲਿਖਤਾਂ', 'रहितनामे और अन्य पंथक लिखतें'), src('R')],
-  ['x:keertan', n('All Amrit Keertan headings', 'ਅੰਮ੍ਰਿਤ ਕੀਰਤਨ ਦੇ ਸਾਰੇ ਸਿਰਲੇਖ', 'अमृत कीर्तन के सभी शीर्षक'), { pathname: '/granths/keertan' }],
   ['x:kirtanpothi', n('Kirtan Pothi', 'ਕੀਰਤਨ ਪੋਥੀ', 'कीर्तन पोथी'), { pathname: '/pothi' }],
   ['x:mygutka', n('My Gutka', 'ਮੇਰਾ ਗੁਟਕਾ', 'मेरा गुटका'), { pathname: '/pothi/gutka' }],
   ['x:favorites', n('Saved', 'ਸਾਂਭੇ ਹੋਏ', 'सहेजे हुए'), { pathname: '/favorites' }],
@@ -98,7 +97,7 @@ function defaultTree(banis = [], headings = []) {
   folder('f:prayers', NAMES['f:prayers'], pick(PRAYER_IDS));
   folder('f:sukhmani', NAMES['f:sukhmani'], pick([31]));
   folder('f:banis', NAMES['f:banis'], groups.map((g) => `b:${g.id}`));
-  folder('f:keertan', NAMES['f:keertan'], ['x:keertan', ...headings.map((h) => `k:${h.id}`)]);
+  folder('f:keertan', NAMES['f:keertan'], headings.map((h) => `k:${h.id}`));
   folder('f:pothis', NAMES['f:pothis'], ['x:kirtanpothi', 'x:mygutka', 'x:sggs', 'x:dasam', 'x:vaar-b', 'x:rehit', 'x:favorites']);
   return { roots: ROOTS, nodes };
 }

@@ -17,6 +17,7 @@ import {
   type BaniLength, type Section, type SourceId, type SourceVerse, type Target,
 } from '@/sources/logic';
 import { useReaderExtras, useStrings } from '@/sources/components';
+import { useRegroup } from '@/structure/tree';
 import { ScrollRow } from '@/ScrollRow';
 import { baniTitle } from '@/paath/logic';
 import { DEBUG } from '@/debug';
@@ -30,6 +31,7 @@ export default function Read() {
   const t = useTheme();
   const { on } = useContent();
   const { L, lang } = useStrings();
+  const regroup = useRegroup();
   const params = useLocalSearchParams<{ kind?: string; src?: string; n?: string; len?: string; focus?: string }>();
   const target = parseTarget(params);
   const [verses, setVerses] = useState<SourceVerse[] | null>(null);
@@ -115,7 +117,7 @@ export default function Read() {
         errorExtra={
           <View style={[column, { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 8, paddingHorizontal: 20 }]}>
             <Pill label={SOURCES.G.en} icon="book-outline" onPress={() => router.push('/sggs')} />
-            <Pill label={L.title} icon="albums-outline" onPress={() => router.push('/granths')} />
+            <Pill label={regroup ? ({ pa: 'ਗ੍ਰੰਥ', hi: 'ग्रंथ', en: 'Granths' })[lang] : L.title} icon="albums-outline" onPress={() => router.push('/granths')} />
           </View>
         }
         footer={info.prev || info.next ? (

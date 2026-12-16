@@ -2,7 +2,7 @@
 // and names its own source.
 import React, { useEffect, useState } from 'react';
 import { ScrollView, Text } from 'react-native';
-import { router, Stack, useLocalSearchParams } from 'expo-router';
+import { Redirect, router, Stack, useLocalSearchParams, type Href } from 'expo-router';
 import { GText, ListGroup, ListItem, type, useTheme, column } from '@/ui';
 import { StateNote } from '@/page/parts';
 import { EmptySaved } from '@/art';
@@ -14,11 +14,13 @@ import { LIST_SEARCH_FLAG, listMatches } from '@/search/listFilter';
 import { joinClosingMarks } from '@/reader/closing';
 import { ScopedBox, useScopeQuery, useScopesOn } from '@/search/Scoped';
 import { filterRows } from '@/search/logic';
+import { useRegroup } from '@/structure/tree';
 
 export default function Keertan() {
   const t = useTheme();
   const { on } = useContent();
   const { L } = useStrings();
+  const regroup = useRegroup();
   const p = useLocalSearchParams<{ h?: string }>();
   const header = /^\d+$/.test(p.h ?? '') ? Number(p.h) : null;
   const heads = useLoad(() => getKeertanHeaders(), []);
@@ -35,6 +37,8 @@ export default function Keertan() {
   const shabads = keep(index.data?.value ?? [], (x) => x.gurmukhi);
   const headings = keep((heads.data?.value ?? []).map((h, i) => ({ h, i })), ({ h, i }) => `${i + 1}. ${h.gurmukhi} ${h.translit}`);
   const none = !!query.trim() && (header ? !!index.data && !shabads.length : !!heads.data && !headings.length);
+  // feat_granths_regroup: the list of headings is the Amrit Keertan folder; one heading's shabads stay here.
+  if (regroup && !header) return <Redirect href={{ pathname: '/granths/folder', params: { id: 'f:keertan' } } as unknown as Href} />;
   if (!on('sources')) return <ScrollView style={{ flex: 1, backgroundColor: t.bg }} contentContainerStyle={[column, { padding: 20 }]}><StateNote art={EmptySaved} body={L.notOn} /></ScrollView>;
   const title = header ? heads.data?.value.find((h) => h.id === header)?.gurmukhi : null;
   return (

@@ -1,7 +1,7 @@
 // Banis in folders, built from BaniDB's own /banis list in its own order (never re-sorted). Nitnem keeps its daily order.
 import React, { useMemo } from 'react';
 import { ScrollView, Text } from 'react-native';
-import { router, Stack, useLocalSearchParams } from 'expo-router';
+import { Redirect, router, Stack, useLocalSearchParams, type Href } from 'expo-router';
 import { ListGroup, ListItem, type, useTheme, column } from '@/ui';
 import { StateNote } from '@/page/parts';
 import { EmptySaved } from '@/art';
@@ -12,11 +12,13 @@ import { Loading, openTarget, useLoad, useStrings } from '@/sources/components';
 import { ScopedBox, useScoped } from '@/search/Scoped';
 import { baniText } from '@/search/hooks';
 import { baniTitle } from '@/paath/logic';
+import { useRegroup } from '@/structure/tree';
 
 export default function Banis() {
   const t = useTheme();
   const { on } = useContent();
   const { L } = useStrings();
+  const regroup = useRegroup();
   const { folder } = useLocalSearchParams<{ folder?: string }>();
   const { data, err, retry } = useLoad(() => getBaniList(), []);
   const open = data?.folders.find((f) => f.id === folder) ?? null;
@@ -31,6 +33,9 @@ export default function Banis() {
       onPress={() => openTarget({ kind: 'bani', n: b.id, len: 's' })}
     />
   );
+
+  // feat_granths_regroup: this list is a folder of Gutkas and Pothi Sahib now; old links open it there.
+  if (regroup) return <Redirect href={{ pathname: '/granths/folder', params: { id: folder ? `b:${folder}` : 'f:banis' } } as unknown as Href} />;
 
   if (!on('sources')) return <ScrollView style={{ flex: 1, backgroundColor: t.bg }} contentContainerStyle={[column, { padding: 20 }]}><StateNote art={EmptySaved} body={L.notOn} /></ScrollView>;
 

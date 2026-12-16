@@ -18,6 +18,12 @@ import { useExtraNitnem } from '@/gutkas/store';
 import { BaniRow } from '@/gutkas/components';
 import { S } from '@/gutkas/strings';
 import { TermLink } from '@/review/TermLink';
+import { nameOf } from '../../backend/structure.js';
+import { useEntries, useRegroup, useTree } from '@/structure/tree';
+import { TreeRow } from '@/structure/components';
+
+// Sections shown open on the page; every other folder or item is one row (feat_granths_regroup).
+const OPEN = ['f:nitnem', 'f:prayers', 'f:sukhmani', 'f:pothis'];
 
 export default function Gutkas() {
   const t = useTheme();
@@ -33,7 +39,14 @@ export default function Gutkas() {
   const folders = banis.data?.folders ?? [];
   const sections = useMemo(() => buildSections(folders), [banis.data]);
   const more = useMemo(() => MORE_FOLDERS(folders), [banis.data]);
-  const rows = useMemo(() => rowsOf(folders.flatMap((f) => f.banis), heads.data?.value ?? []), [banis.data, heads.data]);
+  // feat_granths_regroup: the page is the tree the owner can edit, so hidden and renamed items follow it.
+  const regroup = useRegroup();
+  const { tree } = useTree(regroup);
+  const entries = useEntries(tree, 'pothi');
+  const rows = useMemo(() => {
+    const all = rowsOf(folders.flatMap((f) => f.banis), heads.data?.value ?? []);
+    return regroup ? all.filter((r) => !tree.nodes[`${r.kind === 'bani' ? 'bani' : 'k'}:${r.id}`]?.hidden) : all;
+  }, [banis.data, heads.data, regroup, tree]);
   const found = useMemo(() => searchRows(rows, q), [rows, q]);
   const byId = useMemo(() => new Map(folders.flatMap((f) => f.banis).map((b) => [b.id, b])), [banis.data]);
 
@@ -45,7 +58,7 @@ export default function Gutkas() {
 
   return (
     <ScrollView style={{ flex: 1, backgroundColor: t.bg }} keyboardShouldPersistTaps="handled" contentContainerStyle={[column, { padding: 20, paddingBottom: 48 + extra }]}>
-      <Stack.Screen options={{ title: L.title }} />
+      <Stack.Screen options={{ title: regroup ? nameOf(tree.nodes.pothi, lang) : L.title }} />
       <Text style={[type.body, { color: t.sub, marginBottom: 12 }]}>{L.howTo}</Text>
       {lang === 'en' ? <TermLink term="Pothi" /> : null}
       {sources ? <SearchBox value={q} onChange={setQ} placeholder={L.search} label={L.searchLabel} clearLabel={L.clear} /> : null}
@@ -69,6 +82,8 @@ export default function Gutkas() {
           ) : null}
 
           {sources && !banis.data ? <Loading err={banis.err} retry={banis.retry} /> : null}
+          {regroup ? entries.map((n) => (OPEN.includes(n.id) ? <OpenSection key={n.id} tree={tree} id={n.id} lang={lang} L={L} /> : <TreeRow key={n.id} tree={tree} node={n} lang={lang} L={L} />)) : null}
+          {regroup ? null : (<>
           {sections.map((s) => (
             <View key={s.id}>
               <SectionTitle title={L.sections[s.id]} />
@@ -98,10 +113,22 @@ export default function Gutkas() {
             {sources ? <ListItem icon="shield-checkmark" label={L.rehit} onPress={() => router.push({ pathname: '/granths/source', params: { src: 'R' } })} /> : null}
             <ListItem icon="heart" label={L.favourites} onPress={() => router.push('/favorites')} />
           </ListGroup>
+          </>)}
         </>
       )}
       <Text style={[type.small, { color: t.sub, marginTop: 24 }]}>{L.credit}</Text>
     </ScrollView>
+  );
+}
+
+function OpenSection({ tree, id, lang, L }: { tree: ReturnType<typeof useTree>['tree']; id: string; lang: string; L: (typeof S)['en'] }) {
+  const list = useEntries(tree, id);
+  if (!list.length) return null;
+  return (
+    <View>
+      <SectionTitle title={nameOf(tree.nodes[id], lang)} />
+      {list.map((n, i) => <TreeRow key={n.id} tree={tree} node={n} lang={lang} L={L} last={i === list.length - 1} />)}
+    </View>
   );
 }
 

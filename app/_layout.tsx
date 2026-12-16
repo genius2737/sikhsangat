@@ -171,6 +171,7 @@ function Shell() {
         <Stack.Screen name="gutkas/index" options={{ title: 'Gutkas and Pothi Sahib' }} />
         <Stack.Screen name="granths/index" options={{ title: 'Granths and Banis' }} />
         <Stack.Screen name="granths/banis" options={{ title: 'Banis' }} />
+        <Stack.Screen name="granths/folder" options={{ title: '' }} />
         <Stack.Screen name="granths/source" options={{ title: '' }} />
         <Stack.Screen name="granths/keertan" options={{ title: 'Amrit Keertan' }} />
         <Stack.Screen name="granths/read" options={{ title: '' }} />
