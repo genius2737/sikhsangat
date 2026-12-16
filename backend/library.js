@@ -328,7 +328,9 @@ const hasLicence = (s) => !NO_LICENCE.test(String(s || ''));
 // Built once per (library, settings, credits) set. Public views only ever see approved tracks with a licence note.
 // artist is the checked name from artists.js ('' when not known: the app shows "Unknown artist"); listedAs keeps the
 // SikhLive.com listing name, which search still matches and older artist switches still use.
-function buildIndex(lib, settings = EMPTY_SETTINGS, credits = {}) {
+// rename (backend/raginames.js): the dashboard's ragi moves and merges, { nameOf(entryId, name), moved(entryId, name), canon }.
+const NO_RENAME = { nameOf: (id, name) => name, moved: () => false, canon: (name) => name };
+function buildIndex(lib, settings = EMPTY_SETTINGS, credits = {}, rename = NO_RENAME) {
   const st = cleanSettings(settings);
   const ids = new Map(); const used = new Set([artists.UNKNOWN_ID]);
   const artistId = (name) => {
@@ -340,9 +342,10 @@ function buildIndex(lib, settings = EMPTY_SETTINGS, credits = {}) {
   const all = lib.tracks.map((t, i) => {
     const c = resolved[i];
     const license = st.licences[t.credit] || t.license;
-    const on = !!((c.artist ? st.artists[c.artist] : undefined) ?? st.artists[t.artist] ?? st.headings[t.heading] ?? t.approved) && hasLicence(license) && st.tracks[t.id] !== false;
-    return { ...t, listedAs: t.artist, artist: c.artist, artistGurmukhi: c.artistGurmukhi, artistSource: c.artistSource, author: c.author, edited: c.edited,
-      artistId: artistId(c.artist), license, noLicence: !hasLicence(license), on, hay: `${t.title} ${c.artist} ${t.artist} ${t.album} ${c.author}`.toLowerCase() };
+    const id = `library:${t.id}`, artist = rename.nameOf(id, c.artist);
+    const on = !!((artist ? st.artists[artist] : undefined) ?? (c.artist ? st.artists[c.artist] : undefined) ?? st.artists[t.artist] ?? st.headings[t.heading] ?? t.approved) && hasLicence(license) && st.tracks[t.id] !== false;
+    return { ...t, listedAs: t.artist, base: c.artist, artist, artistGurmukhi: rename.moved(id, c.artist) ? '' : c.artistGurmukhi, artistSource: c.artistSource, author: c.author, edited: c.edited,
+      artistId: artistId(artist), license, noLicence: !hasLicence(license), on, hay: `${t.title} ${artist} ${c.artist} ${t.artist} ${t.album} ${c.author}`.toLowerCase() };
   });
   const shown = all.filter((t) => t.on);
   const byId = new Map(shown.map((t) => [t.id, t]));
@@ -352,7 +355,7 @@ function buildIndex(lib, settings = EMPTY_SETTINGS, credits = {}) {
   const pub = (t) => ({ id: t.id, title: t.title, artist: t.artist, artistGurmukhi: t.artistGurmukhi, artistSource: t.artistSource, author: t.author, artistId: t.artistId,
     album: t.album, heading: t.heading, url: t.url, page: t.page, credit: t.credit, license: t.license });
   // artist accepts the id from /artists or the exact name.
-  const matchArtist = (a) => (t) => t.artistId === a || (!!t.artist && t.artist === a);
+  const matchArtist = (a) => (t) => t.artistId === a || (!!t.artist && (t.artist === a || t.artist === rename.canon(a)));
   // Unknown artist goes last; the rest by name.
   const byName = (a, b) => (!a.name) - (!b.name) || a.name.localeCompare(b.name);
   let playCount = null; // playable / not playable over the whole library, counted once per index
@@ -394,6 +397,8 @@ function buildIndex(lib, settings = EMPTY_SETTINGS, credits = {}) {
       return { total: hits.length, offset: off, limit: lim, tracks: hits.slice(off, off + lim).map(pub) };
     },
     track(id) { const t = byId.get(id); return t ? pub(t) : null; },
+    // Every track, shown or not: its name before and after the dashboard's ragi moves and merges.
+    ragiNames() { return all.map((t) => ({ id: t.id, base: t.base, artist: t.artist })); },
     // Every track shown in the app (the Kirtan library by raga and ragi reads its kirtan tracks from here).
     all() { return shown.map(pub); },
     // Tracks the owner hid one by one: the Kirtan library page lists them so they can be shown again.

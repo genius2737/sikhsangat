@@ -23,14 +23,18 @@ const loadOf = (e: unknown): Load => (e instanceof HttpError ? 'error' : 'offlin
 
 const cache = new Map<string, unknown>();
 
-// Recordings the owner removed in the dashboard (GET /api/kirtan-removed). The last answer is kept for offline.
+// What the owner changed in the dashboard (GET /api/kirtan-removed): recordings removed, and the ragi names of moved or
+// merged ones, so something saved under an old name shows the new one. The last answer is kept for offline.
 const REMOVED_KEY = 'sangat-saathi:library:removed:v1';
-const NONE: ReadonlySet<string> = new Set();
-export function useRemovedRecordings(): ReadonlySet<string> {
-  const [ids, setIds] = useState(NONE);
+export type RecordingChanges = { removed: ReadonlySet<string>; ragi: (trackId: string, saved?: string) => string | undefined };
+export function useRecordingChanges(): RecordingChanges {
+  const [state, setState] = useState<{ ids: ReadonlySet<string>; names: Record<string, unknown> }>({ ids: new Set(), names: {} });
   useEffect(() => {
     let live = true;
-    const show = (raw: unknown) => { const list = (raw as { ids?: unknown } | null)?.ids; if (live && Array.isArray(list)) setIds(new Set(list.filter((x): x is string => typeof x === 'string'))); };
+    const show = (raw: unknown) => {
+      const { ids, names } = (raw || {}) as { ids?: unknown; names?: unknown };
+      if (live && Array.isArray(ids)) setState({ ids: new Set(ids.filter((x): x is string => typeof x === 'string')), names: names && typeof names === 'object' ? (names as Record<string, unknown>) : {} });
+    };
     (async () => {
       try { show(JSON.parse((await AsyncStorage.getItem(REMOVED_KEY)) || 'null')); } catch { /* nothing kept yet */ }
       if (!API_URL) return;
@@ -44,9 +48,8 @@ export function useRemovedRecordings(): ReadonlySet<string> {
     })();
     return () => { live = false; };
   }, []);
-  return ids;
+  return { removed: state.ids, ragi: (id, saved) => { const n = state.names[id]; return typeof n === 'string' ? n : saved; } };
 }
-
 // One cached GET. `path` null means "nothing to load yet".
 function useGet<T>(path: string | null, parse: (raw: unknown) => T, empty: T) {
   const [data, setData] = useState<T>(() => (path && cache.has(path) ? parse(cache.get(path)) : empty));

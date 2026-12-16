@@ -278,6 +278,11 @@
   .kl-bulk[hidden] { display:none; }
   .kl-bulk b { margin-right:auto; }
   .kl-bulk button { min-height:44px; }
+  .kl-names { display:block; max-height:36vh; overflow:auto; border:1px solid var(--line); border-radius:var(--r-control); margin:6px 0; }
+  .kl-names.kl-names.kl-names label { display:flex; gap:10px; align-items:center; min-height:44px; padding:0 10px; margin:0; cursor:pointer; }
+  .kl-names label input { width:20px; height:20px; min-height:0; padding:0; margin:0; flex:none; }
+  .kl-names label span { margin-left:auto; }
+  .kl-tool button, .kl-undo { min-height:44px; }
 
   /* settings and the other pages: parts of one page, parted by a rule, not boxes */
   .grid2 { display:grid; grid-template-columns:minmax(0, 1.2fr) minmax(0, 1fr); gap:32px; align-items:start; }
@@ -2428,10 +2433,12 @@ function klWire(all) {
     if (klView.hidden) p.set('hidden', '1');
     try {
       const { items } = await api('GET', `/admin/kirtan-library/ids?${p}`);
-      items.forEach((x) => klSel.set(x.id, x.title)); klMarks();
+      items.forEach((x) => { klSel.set(x.id, x.title); klRagiOf.set(x.id, x.ragi); }); klMarks();
     } catch (e) { toastErr(e); }
   };
   $('#klBulkClear').onclick = () => { klSel.clear(); klMarks(); };
+  $('#klBulkMove').onclick = () => klMove([...klSel.keys()]);
+  $$('#main [data-klmove]').forEach((b) => b.onclick = () => klMove([b.dataset.klmove]));
   $('#klBulkDel').onclick = () => klDelete([...klSel].map(([id, title]) => ({ id, title })));
   if ($('#klBulkHide')) $('#klBulkHide').onclick = async () => {
     const ids = [...klSel.keys()];
@@ -2476,6 +2483,129 @@ async function klRemovedLoad(soft) {
   $$('#main [data-klrpage]').forEach((b) => b.onclick = () => { klView.rpage += Number(b.dataset.klrpage); klRemovedLoad(); });
 }
 
+// ---------- Ragi names: Move to ragi, Merge and Check (backend/raginames.js, /api/admin/kirtan-ragis) ----------
+const klMatch = (text, q) => { const t = String(text).toLowerCase(); return q.trim().toLowerCase().split(/\s+/).every((w) => t.includes(w)); };
+const klList = (items, max, row, none) => (items.length ? items.slice(0, max).map(row).join('') + (items.length > max ? `<p class="hint" style="padding:0 10px">${(items.length - max).toLocaleString()} more: type to narrow the list</p>` : '') : `<p class="hint" style="padding:0 10px">${none}</p>`);
+async function klUndo(hid) {
+  try {
+    const { done, skipped } = await api('POST', '/admin/kirtan-ragis/undo', hid ? { hid } : {});
+    await klLoad(); klDone(`${klCount(done)} put back.${skipped ? ` ${klCount(skipped)} left alone (moved again since).` : ''}`);
+  } catch (e) { toastErr(e); }
+}
+// The box: an existing name (search as you type) or a new one. Resolves to the name, or '' on Cancel.
+async function klPickName(names) {
+  let picked = '';
+  const answer = ask('Move to ragi', `<p><label for="klPickQ">Search ragi or jatha</label><input id="klPickQ" type="search" autocomplete="off" spellcheck="false"></p>
+    <div class="kl-names" id="klPickList" role="radiogroup" aria-label="Ragi names"></div>
+    <p><label for="klPickNew">Or a new ragi name</label><input id="klPickNew" autocomplete="off" maxlength="120"></p>`, 'Next');
+  const yes = $('#askYes'), q = $('#klPickQ'), fresh = $('#klPickNew');
+  const check = () => { yes.disabled = !(fresh.value.trim() || picked); };
+  const draw = () => {
+    $('#klPickList').innerHTML = klList(names.filter((n) => klMatch(n.name, q.value)), 100, (n) => `<label><input type="radio" name="klPick" value="${esc(n.name)}" ${picked === n.name ? 'checked' : ''}>${esc(n.name)}<span class="hint">${n.count.toLocaleString()}</span></label>`, 'No ragi has that name. Type it below as a new one.');
+    $$('#klPickList input').forEach((r) => r.onchange = () => { picked = r.value; fresh.value = ''; check(); });
+  };
+  q.oninput = draw;
+  fresh.oninput = () => { if (fresh.value.trim()) { picked = ''; draw(); } check(); };
+  draw(); check(); q.focus();
+  const ok = await answer;
+  yes.disabled = false;
+  return ok ? fresh.value.trim() || picked : '';
+}
+async function klMove(ids) {
+  let names; try { ({ names } = await api('GET', '/admin/kirtan-ragis')); } catch (e) { return toastErr(e); }
+  const name = await klPickName(names);
+  if (!name) return;
+  const old = [...new Set(ids.map((id) => klRagiOf.get(id) || 'Not known'))];
+  if (!await ask('Move to this ragi?', `<p><b>${klCount(ids.length)}</b> to <b>${esc(name)}</b>.</p><p>Now listed as:</p><ul>${old.slice(0, 10).map((n) => `<li>${esc(n)}</li>`).join('')}</ul>${old.length > 10 ? `<p class="hint">and ${old.length - 10} more names</p>` : ''}<p class="hint">Only the ragi name changes. Audio, links and credits stay as they are. You can undo it.</p>`, 'Move')) return;
+  try {
+    const { done } = await api('POST', '/admin/kirtan-ragis/move', { ids, name });
+    klSel.clear(); klLast = -1;
+    await klLoad(); klDone(`${klCount(done)} moved.`);
+  } catch (e) { toastErr(e); }
+}
+const KL_TOOLS = {
+  check: ['Check ragi names', 'Values in the ragi field that do not look like a person. A suggestion comes only from the source page or from the other tracks of the same page.'],
+  merge: ['Merge ragi names', 'One person listed under several names: pick the names, then the one to show. A merge can be undone by removing a name below.'],
+  moves: ['Moves history', 'Every move, newest first. Restore puts back the names that move replaced.'],
+};
+const klPicked = new Set(); // names ticked on the Merge page
+async function klToolLoad() {
+  const seq = ++klView.seq, tool = klView.tool;
+  const [title, sub] = KL_TOOLS[tool];
+  const head = (body) => `<div class="bar"><div><h1>${title}</h1><div class="sub">${sub}</div></div></div><div class="card section kl-tool"><div class="pills"><button type="button" id="klBack">&larr; Kirtan library</button></div>${body}</div>`;
+  const back = () => { $('#klBack').onclick = () => { klView.tool = ''; klPicked.clear(); klLoad(); }; };
+  $('#main').innerHTML = head('<p class="hint" role="status">Loading…</p>'); back();
+  let D; try { D = await api('GET', tool === 'check' ? '/admin/kirtan-ragis/check' : '/admin/kirtan-ragis'); } catch (e) { return pageError(e, showKirtanLib); }
+  if (seq !== klView.seq || current !== '_kirtanlib') return;
+  const post = async (action, body, message) => {
+    try { const r = await api('POST', `/admin/kirtan-ragis/${action}`, body); await klToolLoad(); klDone(message(r)); } catch (e) { toastErr(e); }
+  };
+  if (tool === 'moves') {
+    $('#main').innerHTML = head(D.history.length ? `<div class="tablewrap"><table><thead><tr><th scope="col">Action</th><th scope="col">When</th><th scope="col">Tracks</th><th scope="col">From</th><th scope="col">To</th></tr></thead><tbody>
+      ${D.history.map((h) => `<tr><td style="width:1%">${h.undone ? '<span class="hint">Restored</span>' : `<button type="button" data-klhid="${esc(h.hid)}" aria-label="Restore the move of ${esc(new Date(h.at).toLocaleString())}">Restore</button>`}</td><td>${esc(new Date(h.at).toLocaleString())}${h.kind === 'source' ? '<div class="hint">From the source page, shipped with the app</div>' : ''}</td><td>${h.count.toLocaleString()}</td><td>${h.from.map((x) => esc(x || 'Not known')).join('<br>')}</td><td>${h.to.map(esc).join('<br>')}</td></tr>`).join('')}
+    </tbody></table></div>` : emptyState('EmptySearch', 'No moves yet', 'Moves made with Move to ragi are listed here.'));
+    back();
+    $$('#main [data-klhid]').forEach((b) => b.onclick = () => post('undo', { hid: b.dataset.klhid }, (r) => `${klCount(r.done)} put back.`));
+    return;
+  }
+  const searchBox = (label) => `<div class="search"><input id="klTq" type="search" placeholder="${label}" aria-label="${label}" value="${esc(klView.tq)}" autocomplete="off"></div>`;
+  if (tool === 'merge') {
+    $('#main').innerHTML = head(`${searchBox('Search ragi or jatha')}<div class="kl-names" id="klNames" role="group" aria-label="Ragi names"></div><div id="klMergeGo" aria-live="polite"></div>
+      <h2>Merged names</h2>${D.merges.length ? D.merges.map((m, i) => `<h3>${esc(m.canonical)}</h3><ul>${m.aliases.map((a, j) => `<li>${esc(a)} <button type="button" class="sm" data-klun="${i}:${j}" aria-label="Remove ${esc(a)} from ${esc(m.canonical)}">Remove</button></li>`).join('')}</ul>`).join('') : '<p class="hint">No names are merged.</p>'}`);
+    back();
+    const go = () => {
+      const picked = [...klPicked];
+      $('#klMergeGo').innerHTML = picked.length ? `<p><b>${picked.length} picked:</b> ${picked.map(esc).join('; ')} <button type="button" class="sm" id="klUnpick">Clear</button></p>${picked.length < 2 ? '<p class="hint">Pick at least one more.</p>'
+        : `<p><label for="klCanon">Name to show</label><select id="klCanon">${picked.map((n) => `<option>${esc(n)}</option>`).join('')}</select></p><p><label for="klCanonNew">Or type it another way</label><input id="klCanonNew" autocomplete="off" maxlength="120"></p><p><button type="button" class="primary" id="klMerge">Merge ${picked.length} names</button></p>`}` : '';
+      if ($('#klUnpick')) $('#klUnpick').onclick = () => { klPicked.clear(); draw(); };
+      if ($('#klMerge')) $('#klMerge').onclick = async () => {
+        const canonical = $('#klCanonNew').value.trim() || $('#klCanon').value;
+        if (!await ask('Merge these names?', `<p>All show as <b>${esc(canonical)}</b>:</p><ul>${picked.map((n) => `<li>${esc(n)}</li>`).join('')}</ul>`, 'Merge')) return;
+        klPicked.clear(); await post('merge', { names: picked, canonical }, () => 'Merged.');
+      };
+    };
+    const draw = () => {
+      $('#klNames').innerHTML = klList(D.names.filter((n) => klMatch(n.name, klView.tq)), 100, (n) => `<label><input type="checkbox" value="${esc(n.name)}" ${klPicked.has(n.name) ? 'checked' : ''}>${esc(n.name)}<span class="hint">${n.count.toLocaleString()}</span></label>`, 'No results.');
+      $$('#klNames input').forEach((b) => b.onchange = () => { if (b.checked) klPicked.add(b.value); else klPicked.delete(b.value); go(); });
+      go();
+    };
+    $('#klTq').oninput = (e) => { klView.tq = e.target.value; draw(); };
+    $$('#main [data-klun]').forEach((b) => b.onclick = async () => {
+      const [i, j] = b.dataset.klun.split(':').map(Number), m = D.merges[i];
+      if (await ask('Remove from the merge?', `<p><b>${esc(m.aliases[j])}</b> and its spellings will no longer show as ${esc(m.canonical)}.</p>`, 'Remove', true)) await post('unmerge', { canonical: m.canonical, alias: m.aliases[j] }, () => 'Removed.');
+    });
+    draw();
+    return;
+  }
+  const high = D.rows.filter((r) => r.confidence === 'high');
+  $('#main').innerHTML = head(`${D.rows.length ? `${searchBox('Search value, title or suggestion')}${high.length ? `<p><button type="button" id="klAcceptAll">Accept all ${high.length.toLocaleString()} high-confidence suggestions</button></p>` : ''}<div id="klRows" aria-live="polite"></div>` : emptyState('EmptySearch', 'Nothing to check', 'Every ragi value looks like a person.')}`);
+  back();
+  if (!D.rows.length) return;
+  D.rows.forEach((r) => r.ids.forEach((id) => klRagiOf.set(id, r.value)));
+  const draw = () => {
+    const hits = D.rows.filter((r) => klMatch(`${r.value} ${r.titles.join(' ')} ${r.suggested}`, klView.tq));
+    const pages = Math.max(1, Math.ceil(hits.length / KL_PAGE));
+    klView.tpage = Math.min(klView.tpage, pages - 1);
+    const page = hits.slice(klView.tpage * KL_PAGE, (klView.tpage + 1) * KL_PAGE);
+    $('#klRows').innerHTML = page.length ? `<p class="hint">${hits.length.toLocaleString()} to check</p><div class="tablewrap"><table><thead><tr><th scope="col">Action</th><th scope="col">Ragi value</th><th scope="col">Tracks</th><th scope="col">Example titles</th><th scope="col">Suggested</th></tr></thead><tbody>
+      ${page.map((r, i) => `<tr><td style="width:1%"><div class="row-acts">${r.suggested ? `<button type="button" class="sm" data-klok="${i}">Accept suggestion</button>` : ''}<button type="button" class="sm" data-klother="${i}">Move to other ragi</button><button type="button" class="sm" data-klleave="${i}">Leave as is</button></div></td>
+        <td><b>${esc(r.value)}</b><div class="hint">${esc(r.why.join('; '))}</div></td><td>${r.count.toLocaleString()}</td>
+        <td>${r.titles.map(esc).join('<br>')}${r.page ? `<div><a href="${esc(r.page)}" data-inapp class="hint">Source page <span class="i i-open-outline" aria-hidden="true"></span></a></div>` : ''}</td>
+        <td>${r.suggested ? `${esc(r.suggested)}<div class="hint">${r.confidence === 'high' ? 'High: the source page says so' : 'Medium: the other tracks of the page'}</div>` : '<span class="hint">none</span>'}</td></tr>`).join('')}
+    </tbody></table></div>${pages > 1 ? `<div class="pills"><button type="button" data-kltp="-1" ${klView.tpage ? '' : 'disabled'}>Previous</button><span class="hint">Page ${klView.tpage + 1} of ${pages}</span><button type="button" data-kltp="1" ${klView.tpage < pages - 1 ? '' : 'disabled'}>Next</button></div>` : ''}` : '<p class="hint">No results.</p>';
+    $$('#klRows [data-klok]').forEach((b) => b.onclick = () => { const r = page[b.dataset.klok]; post('move', { ids: r.ids, name: r.suggested }, (x) => `${klCount(x.done)} moved.`); });
+    $$('#klRows [data-klother]').forEach((b) => b.onclick = () => klMove(page[b.dataset.klother].ids));
+    $$('#klRows [data-klleave]').forEach((b) => b.onclick = () => post('leave', { key: page[b.dataset.klleave].key }, () => 'Left as it is.'));
+    $$('#klRows [data-kltp]').forEach((b) => b.onclick = () => { klView.tpage += Number(b.dataset.kltp); draw(); });
+  };
+  $('#klTq').oninput = (e) => { klView.tq = e.target.value; klView.tpage = 0; draw(); };
+  if ($('#klAcceptAll')) $('#klAcceptAll').onclick = async () => {
+    const n = high.reduce((x, r) => x + r.count, 0);
+    if (await ask('Accept all high-confidence suggestions?', `<p><b>${klCount(n)}</b> in ${high.length.toLocaleString()} groups, each to the name its source page gives.</p>`, 'Accept')) await post('move', { items: high.map((r) => ({ ids: r.ids, name: r.suggested })) }, (x) => `${klCount(x.done)} moved.`);
+  };
+  draw();
+}
+
 // ---------- Kirtan library: by raga and by ragi (backend/kirtanlibrary.js, GET /api/admin/kirtan-library) ----------
 // The sidebar's one Kirtan library item opens this page (the list of Portals opens from its Edit the Portals button).
 // Read-only: what the app's Kirtan library lists, grouped by raga (SGGS order, Ang ranges) or by ragi, with counts,
@@ -2483,10 +2613,11 @@ async function klRemovedLoad(soft) {
 // official pages) first. The counter says how many play in the bar, open the official player, or have no link. Library
 // tracks play in the browser straight from their own link; list rows that open the official page open it. Edit rows in
 // Kirtan library, attach tracks to Shabads in Kirtan Pothi tracks.
-const klView = { data: null, group: 'raga', raga: '', ragi: '', source: '', play: '', q: '', from: '', karaoke: false, grade: '', sort: '', hidden: false, page: 0, lang: 'en', seq: 0, removed: false, rq: '', rpage: 0 };
+const klView = { data: null, group: 'raga', raga: '', ragi: '', source: '', play: '', q: '', from: '', karaoke: false, grade: '', sort: '', hidden: false, page: 0, lang: 'en', seq: 0, removed: false, tool: '', tq: '', tpage: 0, rq: '', rpage: 0 };
 const KL_PAGE = 50;
 // Rows ticked for a bulk Hide or Delete: entry id -> title, kept while paging, dropped when the filters change.
 const klSel = new Map();
+const klRagiOf = new Map(); // entry id -> ragi as shown, for the old names in the Move to ragi confirm box
 let klLast = -1; // the last box clicked, for Shift-click
 const klDone = (msg) => toast(`<span class="tick"><span class="i i-checkmark" aria-hidden="true"></span></span>${msg}`);
 const klCount = (x) => `${Number(x).toLocaleString()} track${x === 1 ? '' : 's'}`;
@@ -2497,6 +2628,7 @@ async function showKirtanLib() {
 // soft: only the results are redrawn, so the search box keeps what is being typed (Admin parity).
 async function klLoad(soft) {
   if (klView.removed) return klRemovedLoad(soft);
+  if (klView.tool) return klToolLoad();
   const seq = ++klView.seq;
   if (!parityOn()) Object.assign(klView, { grade: '', sort: '' });
   const p = new URLSearchParams({ offset: String(klView.page * KL_PAGE), limit: String(KL_PAGE) });
@@ -2528,8 +2660,9 @@ function renderKirtanLib(soft) {
   const grouped = !filtered && !klView.sort;
   const portals = D.portals || [];
   const all = [...portals, ...D.items];
+  all.forEach((e) => klRagiOf.set(e.id, e.ragi));
   // One entry's first cell: Play (or Opens official player), Preview and Check link, so they stay on screen.
-  const klTr = (e, i, pv) => `<tr><td class="kl-pick"><label><input type="checkbox" data-klsel="${esc(e.id)}" data-kltitle="${esc(e.title)}" aria-label="Select ${esc(e.title)}" ${klSel.has(e.id) ? 'checked' : ''}></label></td><td style="width:1%"><div class="row-acts">${(() => { const info = AP.playInfo(klKind(e), klRow(e), playOpts()); return playBtn(klKind(e), klRow(e), info) || noPlayBadge(info); })()}<button type="button" class="sm" data-${pv}="${i}" aria-label="Preview ${esc(e.title)}">Preview</button>${checkBtn(klKind(e), klRow(e))}<button type="button" class="sm danger" data-kldel="${esc(e.id)}" aria-label="Delete ${esc(e.title)}">Delete</button>${e.from === 'library' && (parity || klView.hidden) ? `<button type="button" class="sm" data-klhide="${esc(e.trackId)}" aria-label="${klView.hidden ? 'Show' : 'Hide'} ${esc(e.title)}">${klView.hidden ? 'Show' : 'Hide'}</button><button type="button" class="sm" data-kledit="${esc(e.trackId)}" aria-label="Edit artist of ${esc(e.title)}">Edit artist</button>` : ''}</div>${checkLine(klKind(e), klRow(e))}</td>`;
+  const klTr = (e, i, pv) => `<tr><td class="kl-pick"><label><input type="checkbox" data-klsel="${esc(e.id)}" data-kltitle="${esc(e.title)}" aria-label="Select ${esc(e.title)}" ${klSel.has(e.id) ? 'checked' : ''}></label></td><td style="width:1%"><div class="row-acts">${(() => { const info = AP.playInfo(klKind(e), klRow(e), playOpts()); return playBtn(klKind(e), klRow(e), info) || noPlayBadge(info); })()}<button type="button" class="sm" data-${pv}="${i}" aria-label="Preview ${esc(e.title)}">Preview</button>${checkBtn(klKind(e), klRow(e))}<button type="button" class="sm" data-klmove="${esc(e.id)}" aria-label="Move ${esc(e.title)} to another ragi">Move to ragi</button><button type="button" class="sm danger" data-kldel="${esc(e.id)}" aria-label="Delete ${esc(e.title)}">Delete</button>${e.from === 'library' && (parity || klView.hidden) ? `<button type="button" class="sm" data-klhide="${esc(e.trackId)}" aria-label="${klView.hidden ? 'Show' : 'Hide'} ${esc(e.title)}">${klView.hidden ? 'Show' : 'Hide'}</button><button type="button" class="sm" data-kledit="${esc(e.trackId)}" aria-label="Edit artist of ${esc(e.title)}">Edit artist</button>` : ''}</div>${checkLine(klKind(e), klRow(e))}</td>`;
   const pages = Math.max(1, Math.ceil(D.total / KL_PAGE));
   // The Portals (the Kirtan library list's official pages) come after the recorded tracks: the first screen shows tracks.
   const portalBlock = portals.length && !filtered && !klView.page ? `<h2 id="klPortalsHead">Portals <span class="hint">${n(portals.length)} official pages and playlists, in their own section of the app's Kirtan library</span> <button type="button" class="sm" id="klEditPortals">Edit the Portals</button></h2>
@@ -2544,6 +2677,7 @@ function renderKirtanLib(soft) {
       <div class="pills" role="group" aria-label="Language">${[['pa', 'ਪੰਜਾਬੀ'], ['en', 'English'], ['hi', 'हिन्दी']].map(([k, l]) => `<button type="button" data-kllang="${k}" aria-pressed="${lang === k}" class="${lang === k ? 'primary' : ''}">${l}</button>`).join('')}</div></div>
     ${D.featureOn ? '' : `<div class="notice"><span class="i i-information-circle" aria-hidden="true"></span><div>The Kirtan library is hidden in the app because <b>${esc(flagLabel('feat_kirtan_library'))}</b> is off in App settings (it is on by default). You can check it here first.</div></div>`}
     ${D.live.length ? `<div class="notice"><span class="i i-information-circle" aria-hidden="true"></span><div><b>${n(D.live.length)} live feed${D.live.length === 1 ? '' : 's'} in the Kirtan library list</b> (${D.live.map((x) => esc(x.title)).join('; ')}). The app leaves ${D.live.length === 1 ? 'it' : 'them'} out: live feeds belong in Radio stations only. Delete ${D.live.length === 1 ? 'it' : 'them'} from Kirtan library (the Radio stations list has SGPC's live kirtan).</div></div>` : ''}
+    <div class="pills kl-tool" role="group" aria-label="Ragi names"><button type="button" data-kltool="check">Check ragi names</button><button type="button" data-kltool="merge">Merge ragi names</button><button type="button" data-kltool="moves">Moves history</button>${D.canUndo ? '<button type="button" id="klUndo">Undo last move</button>' : ''}</div>
     <div class="card section" id="klList">
       <div class="pills" id="klCount">${playCountLine({ playable: D.play.bar, official: D.play.official, none: D.play.none })}<span class="hint">&middot; <b>${n(D.karaoke)}</b> with karaoke</span><button type="button" id="klCheckPage">Check links on this page</button><span class="hint" id="klCheckNote" aria-live="polite"></span></div>
       ${parity ? '' : head}
@@ -2580,7 +2714,7 @@ function renderKirtanLib(soft) {
       : emptyState('EmptySearch', parity ? 'No results' : 'Nothing matches', 'Try another raga or ragi, or clear the search.')}
       ${portalBlock}
       <div class="kl-bulk" id="klBulk" role="region" aria-label="Selected tracks" hidden><b id="klSelN" role="status"></b>
-        ${parity && !klView.hidden ? '<button type="button" id="klBulkHide">Hide</button>' : ''}<button type="button" class="danger" id="klBulkDel">Delete</button><button type="button" id="klBulkClear">Clear selection</button></div>
+        ${parity && !klView.hidden ? '<button type="button" id="klBulkHide">Hide</button>' : ''}<button type="button" id="klBulkMove">Move to ragi</button><button type="button" class="danger" id="klBulkDel">Delete</button><button type="button" id="klBulkClear">Clear selection</button></div>
       </div>
     </div>
     <div class="card section"><h2>Counts</h2>
@@ -2603,6 +2737,8 @@ function renderKirtanLib(soft) {
   }
   const go2 = (patch) => { klSel.clear(); Object.assign(klView, patch, { page: 0 }); klLoad(); };
   klWire(all);
+  $$('#main [data-kltool]').forEach((b) => b.onclick = () => { klSel.clear(); Object.assign(klView, { tool: b.dataset.kltool, tq: '', tpage: 0 }); klLoad(); });
+  if ($('#klUndo')) $('#klUndo').onclick = () => klUndo('');
   if ($('#klRemovedOpen')) $('#klRemovedOpen').onclick = () => { klSel.clear(); Object.assign(klView, { removed: true, rq: '', rpage: 0 }); klLoad(); };
   $$('#main [data-kllang]').forEach((b) => b.onclick = () => { klView.lang = b.dataset.kllang; renderKirtanLib(); });
   $$('#main [data-klraga]').forEach((a) => { const f = () => { go2({ raga: a.dataset.klraga, ragi: '' }); }; a.onclick = f; a.onkeydown = (e) => { if (e.key === 'Enter') f(); }; });

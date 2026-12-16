@@ -242,5 +242,5 @@ function summary(rows) {
 module.exports = {
   FORMAT, UNKNOWN_ID, SOURCES, SGGS_WRITERS, LIMIT,
   isPlaceholder, looksLikePerson, fileArtist, linkArtist, titleArtist, knownArtists, autoArtist,
-  cleanCredits, setCredit, parseBulk, applyBulk, resolveAll, summary,
+  cleanCredits, setCredit, parseBulk, applyBulk, resolveAll, summary, checkName,
 };
