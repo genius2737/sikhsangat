@@ -121,6 +121,7 @@ const D: Record<string, { pa: string; hi: string }> = {
   'About': { pa: 'ਬਾਰੇ', hi: 'परिचय' },
   'Pictures, fonts, text and audio sources': { pa: 'ਤਸਵੀਰਾਂ, ਫੌਂਟ, ਲਿਖਤ ਅਤੇ ਆਡੀਓ ਦੇ ਸਰੋਤ', hi: 'तस्वीरें, फ़ॉन्ट, पाठ और ऑडियो के स्रोत' },
   'Reading, appearance, reminders': { pa: 'ਪੜ੍ਹਨਾ, ਦਿੱਖ, ਯਾਦ-ਦਹਾਨੀਆਂ', hi: 'पढ़ना, रूप-रंग, रिमाइंडर' },
+  'Gentle reminders': { pa: 'ਕੋਮਲ ਯਾਦ-ਦਹਾਨੀਆਂ', hi: 'कोमल अनुस्मारक' }, // not checked by a native reader
   'Voice Tutor': { pa: 'ਵੌਇਸ ਟਿਊਟਰ', hi: 'वॉइस ट्यूटर' },
   'Lessons read aloud in Hindi': { pa: 'ਹਿੰਦੀ ਵਿੱਚ ਉੱਚੀ ਪੜ੍ਹੇ ਸਬਕ', hi: 'हिंदी में बोलकर सुनाए गए पाठ' },
   'Save my progress online': { pa: 'ਮੇਰੀ ਤਰੱਕੀ ਆਨਲਾਈਨ ਸੰਭਾਲੋ', hi: 'मेरी प्रगति ऑनलाइन सहेजें' },

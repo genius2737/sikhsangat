@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
-import { Stack } from 'expo-router';
+import { Stack, useLocalSearchParams } from 'expo-router';
 import { H, P, type, typo, useTheme } from '@/ui';
 import { EmptySaved, EmptySearch } from '@/art';
 import { StateNote, EntryRow, SearchField } from '@/page/parts';
@@ -14,7 +14,8 @@ export default function Terms() {
   const t = useTheme();
   const { content } = useContent();
   const all = useMemo(() => toTerms(content.sikh_terms), [content.sikh_terms]);
-  const [q, setQ] = useState('');
+  const params = useLocalSearchParams<{ q?: string }>(); // from a TermLink: the word to look up
+  const [q, setQ] = useState(typeof params.q === 'string' ? params.q.slice(0, 40) : '');
   const [lang, setLang] = useLang('terms');
   const [open, setOpen] = useState<string | null>(null);
   const list = useMemo(() => filterTerms(all, q), [all, q]);

@@ -1,6 +1,6 @@
 import React from 'react';
 import type { ColorValue } from 'react-native';
-import { View, useWindowDimensions } from 'react-native';
+import { Platform, View, useWindowDimensions } from 'react-native';
 import { Tabs } from 'expo-router';
 import { Icon, IconName } from '@/art/Icon';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -9,6 +9,7 @@ import { useContent } from '@/content';
 import { useDisplay } from '@/display/context';
 import { SearchButton } from '@/search/SearchButton';
 import { useChrome } from '@/chrome/useChrome';
+import { desktopMenu, SIDE_MENU_WIDTH } from '@/desktopMenu';
 
 export default function TabsLayout() {
   const t = useTheme();
@@ -20,7 +21,8 @@ export default function TabsLayout() {
   // `column`; the header's edges move in so the title and the search button line up with the content.
   const win = useWindowDimensions().width;
   const { page, appText } = useDisplay();
-  const inset = Math.max(0, (Math.min(win, page) - column.maxWidth) / 2);
+  const side = desktopMenu(on('desktop_menu'), Platform.OS, win); // feat_desktop_menu: the bar stands at the left
+  const inset = Math.max(0, (Math.min(win - (side ? SIDE_MENU_WIDTH : 0), page) - column.maxWidth) / 2);
   const bigger = Math.min(appText, 1.25); // the tab bar and header have fixed heights
   // A soft gold wash behind the chosen tab's icon.
   const icon = (name: IconName) => ({ focused }: { focused: boolean; color: ColorValue; size: number }) => (
@@ -33,7 +35,10 @@ export default function TabsLayout() {
       screenOptions={{
         tabBarActiveTintColor: t.ink,
         tabBarInactiveTintColor: t.sub,
-        tabBarStyle: { backgroundColor: polish ? t.card : t.bg, borderTopColor: polish ? t.edge : t.line, height: 64 + Math.max(insets.bottom, 20), paddingTop: 10 },
+        ...(side ? { tabBarPosition: 'left' as const, tabBarVariant: 'material' as const } : {}),
+        tabBarStyle: side
+          ? { backgroundColor: polish ? t.card : t.bg, borderRightColor: polish ? t.edge : t.line, width: SIDE_MENU_WIDTH, paddingTop: 16 }
+          : { backgroundColor: polish ? t.card : t.bg, borderTopColor: polish ? t.edge : t.line, height: 64 + Math.max(insets.bottom, 20), paddingTop: 10 },
         tabBarItemStyle: { minHeight: MIN_TOUCH },
         // The highlight is 56 wide, or as wide as the tab when that is narrower (200% zoom on a phone).
         tabBarIconStyle: { width: '100%', maxWidth: 56 },

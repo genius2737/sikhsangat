@@ -56,7 +56,7 @@ await test('Save my progress online reads the new key, after moving the old one'
 await test('one entry on Home, one on More, one in search', () => {
   for (const f of ['app/(tabs)/index.tsx', 'app/(tabs)/more.tsx']) {
     const t = src(f);
-    assert.equal(t.split('LEARN_TITLE} ').length - 1, 1, f);
+    assert.equal((t.match(/label=\{(?:ct\()?LEARN_TITLE\)?\}/g) || []).length, 1, f);
     assert.ok(!t.includes('"/gurmukhi"') && !t.includes('"Learn Punjabi"'), f);
   }
   for (const f of ['games', 'gurmukhi']) {
