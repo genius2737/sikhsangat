@@ -10,6 +10,7 @@ import {
   type ListenItem, type ListenKind, type Phase, type Saved,
 } from './logic';
 import { reportFailure } from './report';
+import { attach as attachSession, sessionOf } from './mediaSession';
 import type { BoostState } from './boost';
 import { applyBoost, primeBoost, boostAvailable } from './boostAudio';
 import { DEFAULT_VOLUME, VOLUME_KEY, effectiveGain, parseVolume, setLevel, trackGain as gainFor, volumeSupportOf, type VolumeSetting, type VolumeSupport } from './volume';
@@ -639,6 +640,25 @@ export function ListenProvider({ children }: { children: React.ReactNode }) {
     }
     wasHolding.current = null;
   }, [holding, item, player, armGrace]);
+  // Web lock screen / notification controls (feat_lockscreen_controls): the browser Media Session. Title, ragi and state
+  // update with the track; the position is refreshed on the 500 ms status, not on every render.
+  const lockOn = useContent().on('lockscreen_controls');
+  const playingNow = phase === 'playing';
+  const hasDuration = (status?.duration ?? 0) > 0;
+  const ctl = useRef({ play: () => {}, pause: () => {}, next: () => {}, prev: () => {}, seekBy: (_s: number) => {}, seekTo: (_s: number) => {} });
+  ctl.current = { play: () => { if (itemRef.current) play(itemRef.current); }, pause, next, prev, seekBy, seekTo };
+  useEffect(() => {
+    if (Platform.OS !== 'web' || !lockOn) return;
+    return attachSession(sessionOf(), item, {
+      playing: playingNow, hasNext, hasPrev, duration: timeDur.current.d, position: timeDur.current.t,
+    }, {
+      play: () => ctl.current.play(), pause: () => ctl.current.pause(), next: () => ctl.current.next(), prev: () => ctl.current.prev(),
+      seekBy: (s) => ctl.current.seekBy(s), seekTo: (s) => ctl.current.seekTo(s),
+    });
+  }, [lockOn, item, playingNow, hasNext, hasPrev, hasDuration]);
+  const timeDur = useRef({ t: 0, d: 0 });
+  timeDur.current = { t: status?.currentTime ?? 0, d: status?.duration ?? 0 };
+
   // A play from the app (not a seek by the listener): counts "not playing" just after it as buffering.
   const playFrom = useCallback((seconds: number) => {
     armGrace();
