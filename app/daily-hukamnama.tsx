@@ -75,7 +75,7 @@ export default function DailyHukamnama() {
   const enabled = on('daily_hukamnama');
   const polish = usePolish();
   const { state: appState } = useApp();
-  const [reminded, setReminded] = useState(false);
+  const [reminded, setReminded] = useState<boolean | null>(null); // false: asked, and reminders cannot be shown here
   const { date: param } = useLocalSearchParams<{ date?: string }>();
   const want = typeof param === 'string' && isDate(param) ? param : 'today';
   const { lang, setLang } = usePrefs();
@@ -157,7 +157,7 @@ export default function DailyHukamnama() {
           lang={lang}
           reminded={reminded}
           onYesterday={() => router.setParams({ date: previousDate(indiaDate()) })}
-          onRemind={() => { const r = appState.settings; setHukamReminder(true, r.reminderHour, r.reminderMinute).then((ok) => setReminded(ok)).catch(() => {}); }}
+          onRemind={() => { const r = appState.settings; setHukamReminder(true, r.reminderHour, r.reminderMinute).then(setReminded).catch(() => setReminded(false)); }}
         />
       ) : null}
 
