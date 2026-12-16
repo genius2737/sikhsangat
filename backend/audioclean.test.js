@@ -81,7 +81,7 @@ ok(page.length > 1000 && !/api\(\s*'(POST|PUT)'/.test(page) && !/fetch\(/.test(p
     ok(cfg.feat_audio_clean === 'off' && (await (await fetch(base + '/api/content')).json()).config.feat_audio_clean === 'off', 'off by default');
     const r = await fetch(base + '/admin'), csp = r.headers.get('content-security-policy') || '', html = await r.text();
     ok(html.includes('root.AudioCleanPage = factory()') && !html.includes('/* audiocleanpage.js */'), 'the dashboard gets backend/audiocleanpage.js inlined');
-    ok(/media-src 'self' https: blob: data: http:;/.test(csp) && /connect-src 'self' https:\/\/api\.banidb\.com https:\/\/overpass-api\.de;/.test(csp), 'CSP: local blob: audio may play; the page still connects only to this server, BaniDB and OpenStreetMap');
+    ok(/media-src 'self' https: blob: data: http:;/.test(csp) && /connect-src 'self' https:\/\/api\.banidb\.com https:\/\/overpass-api\.de https:\/\/overpass\.private\.coffee;/.test(csp), 'CSP: local blob: audio may play; the page still connects only to this server, BaniDB and OpenStreetMap');
     await fetch(base + '/api/admin/config', { method: 'PUT', headers: H, body: JSON.stringify({ ...cfg, feat_audio_clean: 'on' }) });
     ok((await (await fetch(base + '/api/admin/config', { headers: H })).json()).feat_audio_clean === 'on', 'the switch turns on from App settings');
     for (const p of ['/api/audio-clean', '/api/admin/audio-clean', '/api/admin/audio_clean']) {
