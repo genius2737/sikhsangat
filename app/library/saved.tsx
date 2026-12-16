@@ -1,18 +1,64 @@
 // Tracks saved for offline on this phone. Works without internet: everything here plays from the local copy.
+// With feat_download_manager on this is also the Downloads screen: size of each copy, storage used, delete all,
+// downloads that failed (with Retry), and the "Download only on Wi-Fi" switch.
 import React from 'react';
-import { FlatList, Text } from 'react-native';
-import { type, useTheme } from '@/ui';
+import { FlatList, Text, View } from 'react-native';
+import { Button, SwitchRow, type, useTheme } from '@/ui';
+import { confirmAction } from '@/ask';
+import { useContent } from '@/content';
 import { EmptySaved } from '@/art';
 import { StateNote } from '@/page/parts';
-import { plural } from '@/library/logic';
-import { useOffline } from '@/library/offline';
+import { formatBytes, plural, totalBytes } from '@/library/logic';
+import { deleteAllOffline, forgetFailed, saveForOffline, setWifiOnly, useOffline } from '@/library/offline';
 import { LibraryHeader, LibraryOff, TrackRow, useLibraryOn, useListStyle } from '@/library/components';
 import { ScopedBox, useScoped } from '@/search/Scoped';
 import { TEXT_OF } from '@/search/scopes';
 
+function Manager() {
+  const t = useTheme();
+  const off = useOffline();
+  const used = totalBytes(off.saved);
+  const unknown = off.saved.some((s) => !s.size);
+  return (
+    <View style={{ marginBottom: 12, gap: 8 }}>
+      {off.saved.length ? (
+        <Text accessibilityLiveRegion="polite" style={[type.label, { color: t.ink }]}>
+          {`${formatBytes(used)}${unknown ? '+' : ''} used by ${plural(off.saved.length, 'download')}`}
+        </Text>
+      ) : null}
+      <SwitchRow
+        label="Download only on Wi-Fi"
+        detail="Saving waits until you are on Wi-Fi, so mobile data is not used."
+        value={off.wifiOnly}
+        onChange={setWifiOnly}
+      />
+      {off.failed.map(({ track, why }) => (
+        <View key={track.id} style={{ gap: 6, paddingVertical: 6 }}>
+          <Text style={[type.small, { color: t.ink }]}>
+            {why === 'wifi' ? `"${track.title}" is waiting for Wi-Fi.` : `"${track.title}" did not download.`}
+          </Text>
+          <View style={{ flexDirection: 'row', gap: 8 }}>
+            <Button title="Try again" tone="ghost" onPress={() => saveForOffline(track)} accessibilityLabel={`Try again to save ${track.title}`} />
+            <Button title="Remove" tone="ghost" onPress={() => forgetFailed(track.id)} accessibilityLabel={`Remove ${track.title} from failed downloads`} />
+          </View>
+        </View>
+      ))}
+      {off.saved.length ? (
+        <Button
+          title="Delete all downloads"
+          tone="ghost"
+          icon="trash-outline"
+          onPress={() => confirmAction('Delete all downloads?', `${plural(off.saved.length, 'track')} will be removed from this phone. You can still stream them.`, 'Delete all', deleteAllOffline, { destructive: true })}
+        />
+      ) : null}
+    </View>
+  );
+}
+
 export default function Saved() {
   const t = useTheme();
   const enabled = useLibraryOn();
+  const manager = useContent().on('download_manager');
   const list = useListStyle();
   const off = useOffline();
   const scoped = useScoped('library-saved', off.saved, TEXT_OF.track);
@@ -31,6 +77,7 @@ export default function Saved() {
           ) : (
             <StateNote art={EmptySaved} body={off.supported ? 'Nothing saved yet. Tap the download button on a track to keep it on this phone.' : 'Saving for offline works in the Android and iPhone apps.'} />
           )}
+          {manager && off.supported ? <Manager /> : null}
         </LibraryHeader>
       }
     />

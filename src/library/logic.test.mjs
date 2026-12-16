@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
   DEFAULT_CREDIT, KARAOKE_SCREEN, PAGE_SIZE, albumLabel, karaokeDetail, appendPage, artistDetail, filterArtists, hasMore, parseAlbums, parseArtists, parseBaniTracks, parseHeadings,
-  baniTag, parseSavedTracks, parseTrack, parseTracks, savedBaniTracks, savedFileName, savedWordsName, albumSubtitle, loadingFor, toListenItem, tracksQuery, withSaved, withoutSaved,
+  baniTag, canDownload, formatBytes, parseWifiOnly, totalBytes, parseSavedTracks, parseTrack, parseTracks, savedBaniTracks, savedFileName, savedWordsName, albumSubtitle, loadingFor, toListenItem, tracksQuery, withSaved, withoutSaved,
 } from './logic.ts';
 import { friendlyError, isRecording, parseSaved, queueStep, subtitle } from '../listen/logic.ts';
 
@@ -175,6 +175,24 @@ test('a page with nothing to ask for (an artist page with no artist) never waits
   const hooks = readFileSync(new URL('./hooks.ts', import.meta.url), 'utf8');
   assert.ok(hooks.includes('loadingFor(path, '), 'the shared loader uses it, both at the start and when the address changes');
   assert.ok(hooks.includes('artist ? `albums?artist='), 'no artist in the address: nothing is requested');
+});
+
+test('download manager: sizes, storage total and the Wi-Fi only rule', () => {
+  assert.equal(formatBytes(0), '0 KB');
+  assert.equal(formatBytes(512), '1 KB');
+  assert.equal(formatBytes(300 * 1024), '300 KB');
+  assert.equal(formatBytes(5.5 * 1024 * 1024), '5.5 MB');
+  assert.equal(formatBytes(42 * 1024 * 1024), '42 MB');
+  assert.equal(formatBytes(2 * 1024 * 1024 * 1024), '2.0 GB');
+  assert.equal(totalBytes([{ size: 100 }, { size: 0 }, { size: 50 }]), 150);
+  assert.equal(canDownload(false, 'other'), true);
+  assert.equal(canDownload(true, 'wifi'), true);
+  assert.equal(canDownload(true, 'other'), false);
+  assert.equal(canDownload(true, 'unknown'), false);
+  assert.equal(parseWifiOnly('true'), true);
+  assert.equal(parseWifiOnly(null), false);
+  const a = parseSavedTracks(JSON.stringify([{ ...parseTrack(track('aaaaaaaaaaaa')), file: 'file:///d/a.mp3', savedAt: 1, size: 2048 }, { ...parseTrack(track('bbbbbbbbbbbb')), file: 'file:///d/b.mp3', savedAt: 1 }]));
+  assert.deepEqual(a.map((x) => x.size), [2048, 0]);
 });
 
 console.log(`${n} library tests passed`);
