@@ -1,9 +1,12 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { router } from 'expo-router';
 import { Button, ListItem, Screen, type IconName } from '@/ui';
 import { EmptySaved } from '@/art';
 import { StateNote, Group } from '@/page/parts';
 import { useApp } from '@/store';
+import { getHukamnamaOn } from '@/api/banidb';
+import { dateOfKey, loadSaved, orphans } from '@/favourites/savedHukam';
 import { NITNEM } from '@/data/nitnem';
 import { useSakhis } from '@/sakhis/hooks';
 import { useNamesById } from '@/names/hooks';
@@ -35,8 +38,31 @@ const KINDS: { kind: string; label: string }[] = [
   { kind: 'other', label: 'Other' },
 ];
 
+// The Ang of each saved Hukamnama. Items saved before lines were kept get theirs fetched and kept here; copies of
+// removed items are cleared. Offline, the list still shows and the item fetches when it is opened.
+function useSavedAngs(favorites: string[], ready: boolean) {
+  const [angs, setAngs] = useState<Record<string, number | null>>({});
+  useEffect(() => {
+    if (!ready) return;
+    let alive = true;
+    (async () => {
+      // Nothing is cleared when the list is empty: that may be a list that failed to load.
+      const gone = favorites.length ? orphans(await AsyncStorage.getAllKeys(), favorites) : [];
+      if (gone.length) await AsyncStorage.multiRemove(gone);
+      for (const date of favorites.map(dateOfKey).filter((d): d is string => !!d).slice(-30)) {
+        const s = await loadSaved(AsyncStorage, date, getHukamnamaOn).catch(() => null);
+        if (!alive) return;
+        if (s) setAngs((a) => ({ ...a, [date]: s.ang }));
+      }
+    })().catch(() => {});
+    return () => { alive = false; };
+  }, [ready]);
+  return angs;
+}
+
 export default function Favorites() {
-  const { state } = useApp();
+  const { state, ready } = useApp();
+  const angs = useSavedAngs(state.favorites, ready);
   const sakhis = useSakhis();
   const folders = useFavFolders();
   const names = useNamesById(shortlistIds(state.favorites));
@@ -52,9 +78,12 @@ export default function Favorites() {
         const title = NITNEM.find((x) => String(x.id) === v)?.title || 'Bani ' + v;
         return { key, kind, title, icon: 'bookmark', open: () => router.push({ pathname: '/bani/[id]', params: { id: v, title } }) };
       }
-      case 'hukamnama':
-        // The Hukamnama screen only shows today's, so an older saved one opens today's.
-        return { key, kind, title: v ? 'Hukamnama, ' + dayLabel(v) : 'Hukamnama', note: "Opens today's Hukamnama", icon: 'sunny-outline', open: () => router.push('/hukamnama') };
+      case 'hukamnama': {
+        // A dated item opens the shabad kept for that day. The bare key of very old versions has no date to go by.
+        const date = dateOfKey(key);
+        if (!date) return { key, kind, title: 'Hukamnama', note: "Opens today's Hukamnama", icon: 'sunny-outline', open: () => router.push('/hukamnama') };
+        return { key, kind, title: 'Hukamnama, ' + dayLabel(date), note: angs[date] ? `Ang ${angs[date]}` : undefined, icon: 'sunny-outline', open: () => router.push({ pathname: '/hukamnama', params: { date } }) };
+      }
       case 'ang':
         return { key, kind, title: 'Ang ' + v, icon: 'book', open: () => router.push({ pathname: '/sggs', params: { ang: v } }) };
       case 'sakhi':

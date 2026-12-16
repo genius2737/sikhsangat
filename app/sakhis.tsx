@@ -71,7 +71,7 @@ export default function Sakhis() {
             <Text style={[type.heading, { color: t.ink }]}>{x.title}</Text>
             {x.summary ? <Text numberOfLines={2} style={[type.body, { color: t.ink }]}>{x.summary}</Text> : null}
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 4 }}>
-              {isFav(favKey(s.id)) ? <Icon name="bookmark" size={14} color={t.icon} accessibilityLabel="Saved" /> : null}
+              {isFav(favKey(s.id)) ? <Icon name="heart" size={14} color={t.icon} accessibilityLabel="Saved" /> : null}
               <Text style={[type.small, { color: t.sub, flex: 1 }]}>{[s.guru, readingTime(x.body)].filter(Boolean).join(' · ')}</Text>
             </View>
           </EntryRow>
