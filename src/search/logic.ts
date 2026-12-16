@@ -185,7 +185,7 @@ export const DESTINATIONS: Dest[] = [
   { id: 'library', href: '/library', flag: 'library', server: true, label: { en: 'Library', pa: 'ਲਾਇਬ੍ਰੇਰੀ', hi: 'लाइब्रेरी' }, words: ['kirtan', 'katha', 'dhadi', 'audio', 'sikhlive', 'ਕੀਰਤਨ', 'ਕਥਾ', 'ਢਾਡੀ', 'कीर्तन', 'कथा'] },
   { id: 'pothi', href: '/pothi', flag: 'pothi', label: { en: 'Kirtan Pothi', pa: 'ਕੀਰਤਨ ਪੋਥੀ', hi: 'कीर्तन पोथी' }, words: ['pothi', 'find a shabad', 'shabad', 'my gutka', 'ਪੋਥੀ', 'ਸ਼ਬਦ', 'पोथी', 'शबद'] },
   { id: 'vyakhya', href: '/vyakhya', flag: 'vyakhya', label: { en: 'Vyakhya', pa: 'ਵਿਆਖਿਆ', hi: 'व्याख्या' }, words: ['viakhia', 'vyakhia', 'katha of bani', 'arth', 'meanings', 'ਕਥਾ', 'ਅਰਥ', 'कथा', 'अर्थ'] },
-  { id: 'affirmations', href: '/affirmations', flag: 'affirmations', label: { en: 'Subliminal Affirmation', pa: 'ਸਬਲਿਮੀਨਲ ਅਫ਼ਰਮੇਸ਼ਨ', hi: 'सब्लिमिनल अफ़र्मेशन' }, words: ['affirmation', 'affirmations', 'subliminal', 'positive words', 'chardi kala', 'ਚੜ੍ਹਦੀ ਕਲਾ', 'चढ़दी कला'] },
+  { id: 'affirmations', href: '/affirmations', flag: 'affirmations', label: { en: 'Gentle reminders', pa: 'Gentle reminders', hi: 'Gentle reminders' }, words: ['affirmation', 'affirmations', 'subliminal', 'positive words', 'chardi kala', 'ਚੜ੍ਹਦੀ ਕਲਾ', 'चढ़दी कला'] },
   { id: 'gurdwaras', href: '/gurdwaras', flag: 'gurdwaras', label: { en: 'Gurdwaras near me', pa: 'ਨੇੜੇ ਗੁਰਦੁਆਰੇ', hi: 'पास के गुरुद्वारे' }, words: ['gurdwaras', 'gurdwara', 'gurudwara', 'find gurdwara', 'ਗੁਰਦੁਆਰਾ', 'ਗੁਰਦੁਆਰੇ', 'गुरुद्वारा', 'गुरुद्वारे'] },
   { id: 'familytree', href: '/familytree', flag: 'familytree', label: { en: 'Family tree', pa: 'ਪਰਿਵਾਰ ਦਾ ਰੁੱਖ', hi: 'वंश वृक्ष' }, words: ['family', 'vansh', 'ancestors', 'parivar', 'ਪਰਿਵਾਰ', 'ਵੰਸ਼', 'परिवार', 'वंश'] },
   { id: 'feedback', href: '/feedback', params: { from: 'search' }, flag: 'feedback', server: true, label: { en: 'Send feedback', pa: 'ਸੁਝਾਅ ਭੇਜੋ', hi: 'सुझाव भेजें' }, words: ['feedback', 'report a mistake', 'suggestion', 'mistake', 'ਸੁਝਾਅ', 'ਗਲਤੀ', 'सुझाव', 'गलती'] },
@@ -346,10 +346,20 @@ export function jumpOf(hits: Hit[], query: string): Hit | null {
   return rival ? null : top;
 }
 
-// The groups to show: with a jump, its group comes first and the jump is its first row.
+// When the text names a bani, baby names that only sound alike are clutter; a name that begins as typed stays.
+export function withoutStrayNames(hits: Hit[], jump: Hit | null, query: string): Hit[] {
+  if (jump?.item.kind !== 'bani') return hits;
+  const q = keyOf(query).key;
+  return hits.filter((h) => h.item.kind !== 'name' || keyOf(h.item.title).key.startsWith(q));
+}
+// A list shown under the jump row does not repeat it.
+export const belowJump = (hits: Hit[], jump: Hit | null): Hit[] => (jump ? hits.filter((h) => h.item.id !== jump.item.id) : hits);
+
+// The groups to show: banis first; with a jump, its group comes first of all and the jump is its first row.
 export function arrange(hits: Hit[], query: string): { jump: Hit | null; groups: Group[] } {
   const jump = jumpOf(hits, query);
-  let groups = groupHits(hits);
+  let groups = groupHits(withoutStrayNames(hits, jump, query));
+  groups = [...groups.filter((x) => x.kind === 'bani'), ...groups.filter((x) => x.kind !== 'bani')];
   if (jump) {
     const g = groups.find((x) => x.kind === jump.item.kind)!;
     g.hits = [jump, ...g.hits.filter((h) => h !== jump)];

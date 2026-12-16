@@ -3,7 +3,7 @@ import { Pressable, Text, View } from 'react-native';
 import { Stack } from 'expo-router';
 import { column, MIN_TOUCH, P, raised, Screen, SectionTitle, type, useTheme } from '@/ui';
 import { useContent } from '@/content';
-import { audioShown, BANIDB_CREDIT, BANIDB_LOGO_WAITING, fontsShown, KHANDA_CREDIT, photosShown, type SourceRow } from '@/credits/records';
+import { audioShown, BANIDB_CREDIT, fontsShown, KHANDA_CREDIT, photosShown, type SourceRow } from '@/credits/records';
 import { openLink } from '@/links/open';
 
 // Credits (jobs 121 and 122, feat_credits_page): the text source, the fonts, every picture and the audio sources with
@@ -39,7 +39,6 @@ export default function Credits() {
       <Stack.Screen options={{ title: 'Credits' }} />
       <SectionTitle title="Gurbani" />
       <P muted>{BANIDB_CREDIT}</P>
-      {BANIDB_LOGO_WAITING ? <P muted style={{ fontSize: 13 }}>The BaniDB logo is waiting for BaniDB's reply and is not shown.</P> : null}
       {photos.length ? <SectionTitle title="Pictures" /> : null}
       {photos.map((r) => <LinkRow key={r.id} row={r} label="Source and licence" />)}
       <SectionTitle title="Drawings" />

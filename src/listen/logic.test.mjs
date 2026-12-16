@@ -31,10 +31,10 @@ test('rows set to open the official page are links, never audio; hidden and need
   assert.deepEqual(toItems('radio', radio), [], 'no starter row is a licensed in-app stream (they play their official stream only through linkPlay)');
   assert.deepEqual(toItems('kirtan', kirtanSeed), []);
   const links = linkItems('radio', radio);
-  assert.equal(links.length, radio.filter((r) => r.status === 'shown').length);
-  assert.equal(links.length, 18, 'Radio keeps only 24/7 stations shown (the others are hidden, never deleted)');
+  assert.equal(links.reduce((s, l) => s + (l.qualities ? l.qualities.length : 1), 0), radio.filter((r) => r.status === 'shown').length, 'every shown station is a row or a quality inside one');
+  assert.equal(links.length, 16, 'Radio keeps only 24/7 stations shown; the three SGPC sound qualities are one row');
   const all = radio.map((r) => (r.status === 'hidden' ? { ...r, status: 'shown' } : r)); // every hidden one shown again
-  assert.equal(new Set(links.map((l) => l.url)).size, links.length, 'each source once');
+  assert.equal(new Set(links.flatMap((l) => (l.qualities || [l]).map((q) => q.url))).size, 18, 'each source once');
   const k = linkItems('kirtan', kirtanSeed);
   assert.equal(k.length, kirtanSeed.length);
   assert.equal(k[0].url, 'https://kirtan.sgpc.net/');
@@ -153,3 +153,13 @@ test('saved state survives bad data and only resolves current items', () => {
 });
 
 console.log(`${n} tests passed`);
+
+test('a station listed once per sound quality is one row with the qualities inside', () => {
+  const rows = [['Radio X 64k', 'https://x.org/a', 'https://s.org/a64'], ['Radio X 128k', 'https://x.org/b', 'https://s.org/a128'], ['Other', 'https://y.org/c', '']]
+    .map(([name, url, stream], i) => ({ id: 'r' + i, name, url, stream, opens: 'official page', kind: 'Other' }));
+  const out = linkItems('radio', rows);
+  assert.equal(out.length, 2);
+  assert.equal(out[0].title, 'Radio X');
+  assert.deepEqual(out[0].qualities.map((q) => q.quality), ['128k', '64k']);
+  assert.equal(out[1].qualities, undefined);
+});

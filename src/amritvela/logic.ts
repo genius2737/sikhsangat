@@ -238,7 +238,8 @@ export const SOUND_TEXT = {
   loading: 'Loading the SoundCloud player',
   failed: 'The SoundCloud player could not be shown here',
   failedDetail: 'Check the connection and try again.',
-  credit: 'Audio plays from SoundCloud, from the Amritvela Trust account. Shown with the trust’s permission (reported by the app owner, 29 Nov 2026).',
+  credit: 'Audio plays from SoundCloud, from the Amritvela Trust account. Shown with the trust’s permission.',
+  reported: '(Permission reported by the app owner, 29 Nov 2026.)', // shown with ?debug=1 only
 } as const;
 
 // The small page that holds SoundCloud's official widget and uses its Widget API only to hear READY or ERROR.

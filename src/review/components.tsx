@@ -8,6 +8,7 @@ import { EmptySaved } from '@/art';
 import { useContent } from '@/content';
 import { isLang, LANGS, REVIEW_TEXT, type Lang } from './logic';
 import { ScrollRow } from '@/ScrollRow';
+import { DEBUG } from '@/debug';
 
 // Is this section shown, and is it still waiting for review? (The server sends "review" only to the preview build.)
 export function useSection(flag: string) {
@@ -18,6 +19,7 @@ export function useSection(flag: string) {
 // The note at the top of a section while it waits for the owner's review.
 export function ReviewNote() {
   const t = useTheme();
+  if (!DEBUG) return null;
   return (
     <Card tone="sand" accessibilityLabel={`${REVIEW_TEXT.title}. ${REVIEW_TEXT.body}`}>
       <View style={{ flexDirection: 'row', gap: 10, alignItems: 'flex-start' }}>

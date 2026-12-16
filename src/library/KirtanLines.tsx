@@ -25,6 +25,7 @@ import {
   MEANINGS, MEANING_TEXT, SCRIPTS, SCRIPT_TEXT, aidsCredit, rowsFor, toggleMeaning, toggleScript, type Meaning, type Script,
 } from './kirtanText';
 import { joinClosingMarks, spaceBefore } from '@/reader/closing';
+import { DEBUG } from '@/debug';
 
 const LINE_HEIGHT = 1.55;
 // Most kirtan timings are per line only, found by an automatic audio check. Words light only where the word checks passed.
@@ -94,7 +95,7 @@ export default function KirtanLines() {
     <View style={{ marginTop: 16, borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.12)', paddingTop: 8 }}>
       <SwitchRow
         label="Show lines"
-        detail={`The Gurbani line being sung, and the next one. Text: BaniDB. ${tm.tier === 'verified-word' ? '' : `${TIMING_NOTE} `}${TIER_NOTE[tm.tier]}${on('karaoke_library') ? ` ${NOT_VERIFIED_LABEL}.` : ''}`}
+        detail={`The Gurbani line being sung, and the next one. Text: BaniDB.${DEBUG ? ` ${tm.tier === 'verified-word' ? '' : `${TIMING_NOTE} `}${TIER_NOTE[tm.tier]}${on('karaoke_library') ? ` ${NOT_VERIFIED_LABEL}.` : ''}` : ''}`}
         value={prefs.show}
         onChange={(v) => setKirtanPrefs({ show: v })}
         labelStyle={{ color: t.onNavy }}
