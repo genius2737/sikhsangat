@@ -304,8 +304,9 @@ const SORTS = {
 };
 function query(entries, { raga = '', ragi = '', q = '', from = '', source = '', play = '', karaoke = false, grade = '', sort = '', offset = 0, limit = 50, scoped = false } = {}) {
   const words = loose(q).split(/\s+/).filter(Boolean);
+  const ragiSet = new Set(ragi.includes('|') ? ragi.split('|') : []); // one person under several spellings (feat_clean_names): names joined by |
   const order = (e) => (e.raga ? RAGA_BY_ID.get(e.raga).n : 99);
-  let hits = entries.filter((e) => (!raga || (raga === UNKNOWN ? !e.raga : e.raga === raga)) && (!ragi || e.ragi === ragi) && (!from || e.from === from)
+  let hits = entries.filter((e) => (!raga || (raga === UNKNOWN ? !e.raga : e.raga === raga)) && (!ragi || e.ragi === ragi || ragiSet.has(e.ragi)) && (!from || e.from === from)
     && (!source || e.source === source) && (!play || e.play === play) && (!karaoke || !!e.karaoke) && (!grade || e.karaoke === grade));
   if (words.length) hits = scoped ? filterRows(hits, q, hay) : hits.filter((e) => { const h = hay(e); return words.every((w) => h.includes(w)); });
   const isList = (e) => (e.from === 'list' ? 0 : 1);
@@ -351,7 +352,7 @@ function parseQuery(params, { max = MAX_PAGE } = {}) {
   const offset = num('offset', 0), limit = num('limit', 50);
   if (Number.isNaN(offset)) return { error: 'offset must be a whole number', field: 'offset' };
   if (Number.isNaN(limit) || limit < 1) return { error: 'limit must be a whole number from 1', field: 'limit' };
-  return { opts: { raga, ragi: get('ragi').slice(0, 200), q: get('q').slice(0, 200), from, source: get('source').slice(0, 200), play, karaoke: karaoke === '1', ...(grade && { grade }), ...(sort && { sort }), offset, limit: Math.min(limit, max) } };
+  return { opts: { raga, ragi: get('ragi').slice(0, 1000), q: get('q').slice(0, 200), from, source: get('source').slice(0, 200), play, karaoke: karaoke === '1', ...(grade && { grade }), ...(sort && { sort }), offset, limit: Math.min(limit, max) } };
 }
 
 // What the app may list: entries with an https link (a row with no link is for the dashboard only).

@@ -22,6 +22,7 @@ import { useTitles } from '@/titles/useTitles';
 import { router } from 'expo-router';
 import { KARAOKE_SCREEN, UNKNOWN_ARTIST, artistSpoken, authorLine, karaokeDetail, toListenItem, type LibraryTrack } from './logic';
 import { timingLabel } from './karaokeLabel';
+import { cleanName, splitPerformer } from '@/raginame/logic';
 import { deleteOffline, saveForOffline, useOffline } from './offline';
 import type { Load } from './hooks';
 import { openLink } from '@/links/open';
@@ -77,9 +78,13 @@ export function TrackRow({ track, queue, index, first, last, showArtist = true }
   };
   const sub = [state, authorLine(track.author), file ? 'Saved for offline' : off.hasFailed(track.id) ? "Couldn't save" : ''].filter(Boolean).join(' - ');
   // Artist under the title (Unknown artist quietly, in the small grey line); the source credit stays below, smaller.
+  // feat_clean_names: one display name with the title kept, a bani in the artist field shown as its own line, never blank.
+  const clean = on('clean_names');
+  const who = clean ? cleanName(splitPerformer(track.artist).performer) : track.artist;
+  const sung = clean ? splitPerformer(track.artist).sung : '';
   const { tt } = useTitles();
   const shownTitle = tt('track', track.id, track.title);
-  const spoken = [showArtist ? artistSpoken(track.artist) : '', track.author ? `bani of ${track.author}` : ''].filter(Boolean).join(', ');
+  const spoken = [showArtist ? (clean ? who : artistSpoken(track.artist)) : '', track.author ? `bani of ${track.author}` : ''].filter(Boolean).join(', ');
   return (
     <View style={frame(t, first, last)}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, paddingVertical: 10 }}>
@@ -92,9 +97,10 @@ export function TrackRow({ track, queue, index, first, last, showArtist = true }
           <Text numberOfLines={2} style={[type.bodyStrong, { color: t.ink }]}>{shownTitle}</Text>
           {showArtist ? (
             track.artist
-              ? <Text numberOfLines={1} style={[type.body, { color: t.ink, fontSize: 14, lineHeight: 20 }]}>{track.artist}{track.artistGurmukhi ? <Text style={{ fontFamily: fonts.gurmukhi, color: t.sub }}>{` · ${track.artistGurmukhi}`}</Text> : null}</Text>
-              : <Text numberOfLines={1} style={[type.small, { color: t.sub }]}>{UNKNOWN_ARTIST}</Text>
+              ? <Text numberOfLines={1} style={[type.body, { color: t.ink, fontSize: 14, lineHeight: 20 }]}>{who}{track.artistGurmukhi ? <Text style={{ fontFamily: fonts.gurmukhi, color: t.sub }}>{` · ${track.artistGurmukhi}`}</Text> : null}</Text>
+              : <Text numberOfLines={1} style={[type.small, { color: t.sub }]}>{clean ? cleanName('') : UNKNOWN_ARTIST}</Text>
           ) : null}
+          {sung ? <Text numberOfLines={1} style={[type.small, { color: t.sub }]}>{sung}</Text> : null}
           {sub ? <Text numberOfLines={1} style={[type.small, { color: isCurrent && phase === 'error' ? t.icon : t.sub }]}>{sub}</Text> : null}
         </Pressable>
         <FavButton item={{ key: `track:${track.id}`, title: track.title, sub: track.artist || undefined }} />

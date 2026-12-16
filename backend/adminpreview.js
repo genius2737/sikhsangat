@@ -585,6 +585,8 @@
       works: ['Add to my Nitnem on every recording, and Remove', 'My Nitnem lists the chosen banis, with the reciters picked for each'] },
     { flag: 'feat_path_side_pane', open: '(tabs)/nitnem', note: 'No API: the sections come from the structure BaniDB sends with each bani, shown in the app.',
       works: ['A Sections button in every bani reader opens a pane listing each ashtpadi, pauri or shabad with its number and first line', 'Search by words or first letters of each word; tap to jump', 'The section on screen is marked; Continue from here and Join at section N', 'Off: the reader is as it was'] },
+    { flag: 'feat_clean_names', open: 'kirtan-library', note: 'No API of its own: names are cleaned in the app from the artist names the Library and Kirtan library already send.',
+      works: ['One display name per person (Bhai Avtar Singh), spelling variants merged', 'By ragi lists people with a count; a person opens every recording of every spelling', 'Blank or other shows Unknown ragi', 'Off: names are as before'] },
     { flag: 'feat_three_scripts', open: '(tabs)/nitnem', note: 'No API: Roman and Devanagari lines and the meanings come from BaniDB, shown in the app.',
       works: ['Nitnem and the reader can show Gurmukhi, Roman and Devanagari lines, each switched on or off', 'Meanings as BaniDB gives them', 'Off: the reader is as it was'] },
     { flag: 'feat_karaoke_library', open: 'library', library: true, note: 'Needs the Library on as well. No API of its own: it uses the word and line timings the app already loads.',
