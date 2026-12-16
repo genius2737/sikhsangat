@@ -1,6 +1,6 @@
 // The closing mark never wraps alone (job 71). Run: node src/reader/closing.test.mjs
 import assert from 'node:assert/strict';
-import { isClosingMark, joinClosingMarks, spaceBefore } from './closing.ts';
+import { isClosingMark, joinClosingMarks, spaceBefore, tidyMeaning } from './closing.ts';
 
 let n = 0;
 const test = (name, fn) => { fn(); n++; console.log('ok  :', name); };
@@ -21,5 +21,12 @@ test('word by word: the same joins as the whole line', () => {
   const w = ['ਸੋਚੀ', 'ਲਖ', 'ਵਾਰ', '॥੧॥'];
   assert.deepEqual([1, 2, 3].map((k) => spaceBefore(w, k)), [' ', NB, NB]);
   assert.equal(isClosingMark('॥'), true); assert.equal(isClosingMark('ਨਾਮੁ'), false);
+});
+test('a meaning is shown with commas, a space after the danda and its bracket closed', () => {
+  const plain = (s) => tidyMeaning(s).replace(/ /g, ' ');
+  assert.equal(plain('भाव।लोग मूर्ख~कहें। 2।रहाउ।'), 'भाव। लोग मूर्ख, कहें। 2। रहाउ।');
+  assert.equal(plain('ਪ੍ਰਭੂ (ਉਸ ਦਾ (ਭਾਵ) ਹੈ '), 'ਪ੍ਰਭੂ (ਉਸ ਦਾ (ਭਾਵ) ਹੈ)');
+  assert.equal(plain('ਵੱਡੀ (ਗੱਲ ।੧।'), 'ਵੱਡੀ (ਗੱਲ) ।੧।');
+  assert.equal(plain('ਠੀਕ (ਹੈ) ।੨।੩।'), 'ਠੀਕ (ਹੈ) ।੨।੩।', 'a good line is left alone');
 });
 console.log(`${n} closing mark tests passed`);

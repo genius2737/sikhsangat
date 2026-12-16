@@ -6,7 +6,7 @@ import { type, useTheme } from '@/ui';
 import { useContent } from '@/content';
 import { CategoryDot, VerifyNote } from '@/calendar/EventDetail';
 import { useEventReminderSync, useEvents } from '@/calendar/hooks';
-import { countdown, formatDate, nextUp } from '@/calendar/logic';
+import { calendarOf, countdown, formatDate, nextUp } from '@/calendar/logic';
 import { HomeRow } from './HomeRow';
 
 export default function NextUp() {
@@ -28,7 +28,7 @@ export default function NextUp() {
       <Text style={[type.heading, { color: t.ink }]}>{e.title}</Text>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
         <CategoryDot event={e} />
-        <Text style={[type.small, { color: t.sub, flex: 1 }]}>{e.category} · {formatDate(date)}</Text>
+        <Text style={[type.small, { color: t.sub, flex: 1 }]}>{e.category} · {formatDate(date)} · {calendarOf(e.note)}</Text>
       </View>
       {!e.checked ? <View style={{ marginTop: 4 }}><VerifyNote compact /></View> : null}
     </HomeRow>

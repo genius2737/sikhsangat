@@ -42,6 +42,8 @@ export const TEXT = {
   openBanidb: { pa: 'ਹੁਕਮਨਾਮਾ ਪੜ੍ਹੋ', en: 'Read the Hukamnama', hi: 'हुकमनामा पढ़ें' },
   retry: { pa: 'ਮੁੜ ਕੋਸ਼ਿਸ਼', en: 'Try again', hi: 'फिर कोशिश' },
   loadFailed: { pa: 'ਹੁਕਮਨਾਮਾ ਨਹੀਂ ਆਇਆ। ਇੰਟਰਨੈੱਟ ਦੇਖ ਕੇ ਮੁੜ ਕੋਸ਼ਿਸ਼ ਕਰੋ।', en: 'The Hukamnama could not load. Check the connection and try again.', hi: 'हुकमनामा नहीं आया। इंटरनेट देखकर फिर कोशिश करें।' },
+  // DRAFT, native check needed (job 214): shown when the Hukamnama on screen is from an earlier day.
+  older: { pa: 'ਇਹ ਅੱਜ ਦਾ ਹੁਕਮਨਾਮਾ ਨਹੀਂ ਹੈ। ਤਾਰੀਖ਼ ਉੱਪਰ ਦੇਖੋ।', en: 'This is not today’s Hukamnama. It is from the date shown.', hi: 'यह आज का हुकमनामा नहीं है। तारीख़ ऊपर देखें।' },
   // DRAFT, native check needed (job 122): the next four are new in the Duet states.
   bringing: { pa: 'ਹੁਕਮਨਾਮਾ ਲਿਆ ਰਹੇ ਹਾਂ…', en: 'Bringing the Hukamnama, one moment.', hi: 'हुकमनामा ला रहे हैं…' },
   yesterday: { pa: 'ਕੱਲ੍ਹ ਦਾ ਹੁਕਮਨਾਮਾ ਪੜ੍ਹੋ', en: "Read yesterday's Hukamnama", hi: 'कल का हुकमनामा पढ़ें' },
@@ -169,3 +171,19 @@ export function cleanPrefs(raw: unknown): { lang: Lang } {
   if (typeof raw === 'string') { try { r = JSON.parse(raw); } catch { r = null; } }
   return { lang: isLang(r?.lang) ? r.lang : 'pa' };
 }
+
+// ---------- one Hukamnama for every screen (src/dailyhukamnama/current.ts) ----------
+// A day made from BaniDB's own /hukamnamas/today: the text only, no audio and no time of issue.
+export function dayFromVerses(m: { date: string | null; ang: number | null; verses: { id: string; gurmukhi: string; english: string; translit: string; ang?: number; punjabi?: string; hindi?: string; hindiTranslit?: string }[] }): HukamDay | null {
+  return cleanDay({
+    date: m.date, ang: m.ang,
+    lines: m.verses.map((v) => ({ id: Number(v.id), ang: v.ang, gurmukhi: v.gurmukhi, translit: v.translit, translitHi: v.hindiTranslit, english: v.english, punjabi: v.punjabi, hindi: v.hindi })),
+  });
+}
+// The newer of the server's record and BaniDB's. On the same day the server's wins: it has the audio and the time.
+export function pickCurrent<T extends { day: { date: string } }>(server: T | null, banidb: T | null): T | null {
+  if (!server || !banidb) return server ?? banidb;
+  return banidb.day.date > server.day.date ? banidb : server;
+}
+// Older than today in India: shown with its date and said to be old, never as today's.
+export const isStale = (date: string, now = new Date()) => date < indiaDate(now);
