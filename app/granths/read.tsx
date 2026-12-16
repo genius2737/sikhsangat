@@ -18,8 +18,9 @@ import {
 } from '@/sources/logic';
 import { useReaderExtras, useStrings } from '@/sources/components';
 import { ScrollRow } from '@/ScrollRow';
+import { baniTitle } from '@/paath/logic';
 
-type Info = { title: string; sub: string; source: SourceId | null; prev: Target | null; next: Target | null; choices: BaniLength[]; fromCache: boolean; sections: Section[] };
+type Info = { title: string; head?: string; sub: string;source: SourceId | null; prev: Target | null; next: Target | null; choices: BaniLength[]; fromCache: boolean; sections: Section[] };
 const EMPTY: Info = { title: '', sub: '', source: null, prev: null, next: null, choices: [], fromCache: false, sections: [] };
 
 const shabadList = (src: 'N' | 'R') => SHABAD_RUNS[src].flatMap((r) => r.ids);
@@ -75,7 +76,9 @@ export default function Read() {
       const b = await getBani(target.n);
       const len = b.choices.includes(target.len) ? target.len : b.choices[0] ?? 's';
       out = baniText(b.items, len);
-      next = { ...EMPTY, title: b.name || `Bani ${target.n}`, sub: [b.translit, b.source ? srcName(b.source) : ''].filter(Boolean).join(' · '), source: b.source, fromCache: b.fromCache, choices: b.choices, sections: sectionsOf(out) };
+      // The header carries our clean name, the line under the Gurmukhi heading only the source: the name once each.
+      const clean = baniTitle(target.n, b.translit);
+      next = { ...EMPTY, title: b.name || `Bani ${target.n}`, head: clean, sub: b.source ? srcName(b.source) : clean, source: b.source, fromCache: b.fromCache, choices: b.choices, sections: sectionsOf(out) };
       setLast('banis', b.name || String(target.n));
     } else {
       const u = await getKeertanShabad(target.n);
@@ -98,7 +101,7 @@ export default function Read() {
 
   return (
     <View style={{ flex: 1, backgroundColor: t.bg }}>
-      <Stack.Screen options={{ title: info.sub || info.title || L.title }} />
+      <Stack.Screen options={{ title: info.head || info.sub || info.title || L.title }} />
       <Reader
         id={key}
         load={load}

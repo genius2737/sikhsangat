@@ -6,7 +6,8 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, Pressable, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { Pill, type, useTheme, radius } from '@/ui';
+import { MIN_TOUCH, Pill, type, useTheme, radius } from '@/ui';
+import { useApp } from '@/store';
 import { useContent } from '@/content';
 import { useListen } from '@/listen/PlayerProvider';
 import { useInlinePlayer } from '@/listen/placement';
@@ -91,6 +92,11 @@ export function ReaderAudioBar({ audio, onPlay }: { audio: ReaderAudio; onPlay: 
   useInlinePlayer(mine && track ? `library:${track.id}` : null);
   // This bar stands in for the mini player here, so it carries the Volume button too (request A).
   const [showVolume, setShowVolume] = React.useState(false);
+  // feat_reader_small_player: the whole player takes much of a phone screen, so it folds to one bar; remembered.
+  const { on: feature } = useContent();
+  const { state, setSetting } = useApp();
+  const canFold = feature('reader_small_player');
+  const small = canFold && state.settings.smallPlayer;
   if (!track) return null;
   const busy = mine && (phase === 'loading' || phase === 'buffering');
   const on = mine && (phase === 'playing' || busy);
@@ -102,8 +108,42 @@ export function ReaderAudioBar({ audio, onPlay }: { audio: ReaderAudio; onPlay: 
     if (mine) toggle(); else play(toListenItem(track, off.fileFor(track.id)));
   };
 
+  const bar = { backgroundColor: t.navy, borderTopLeftRadius: radius.sheet, borderTopRightRadius: radius.sheet, paddingHorizontal: 16, paddingTop: 8, paddingBottom: 6 };
+  const playButton = (
+    <Pressable
+      onPress={press}
+      accessibilityRole="button"
+      accessibilityLabel={failed ? `Try playing ${name} again` : on ? `Pause ${name}` : `Play ${name}`}
+      style={({ pressed }) => ({ width: 48, height: 48, borderRadius: radius.round, alignItems: 'center', justifyContent: 'center', backgroundColor: t.accent, opacity: pressed ? 0.85 : 1 })}
+    >
+      {busy ? <ActivityIndicator color={t.onAccent} /> : <Ionicons name={failed ? 'refresh' : on ? 'pause' : 'play'} size={24} color={t.onAccent} />}
+    </Pressable>
+  );
+  const fold = canFold ? (
+    <Pressable
+      onPress={() => { setShowVolume(false); setSetting('smallPlayer', !small); }}
+      accessibilityRole="button"
+      accessibilityLabel={small ? 'Show the whole player' : 'Make the player smaller'}
+      accessibilityState={{ expanded: !small }} aria-expanded={!small}
+      style={({ pressed }) => ({ width: MIN_TOUCH, height: MIN_TOUCH, alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.6 : 1 })}
+    >
+      <Ionicons name={small ? 'chevron-up' : 'chevron-down'} size={22} color={t.onNavy} />
+    </Pressable>
+  ) : null;
+  const status = failed ? "Couldn't play. Tap to try again." : busy ? 'Loading…' : mine && !on ? `Paused at ${clock(currentTime)}` : mine ? clock(currentTime) : 'Listen along';
+
+  if (small) {
+    return (
+      <View accessibilityLabel="Listen along" style={[bar, { flexDirection: 'row', alignItems: 'center', gap: 12 }]}>
+        {playButton}
+        <Text style={[type.label, { flex: 1, color: t.onNavy }]} numberOfLines={1} accessibilityLiveRegion={mine && on ? 'none' : 'polite'}>{`${status} · ${track.title}`}</Text>
+        {fold}
+      </View>
+    );
+  }
+
   return (
-    <View accessibilityLabel="Listen along" style={{ backgroundColor: t.navy, borderTopLeftRadius: radius.sheet, borderTopRightRadius: radius.sheet, paddingHorizontal: 16, paddingTop: 8, paddingBottom: 6 }}>
+    <View accessibilityLabel="Listen along" style={bar}>
       {several ? (
         <ScrollRow compact navy contentContainerStyle={{ gap: 8, paddingBottom: 6 }}>
           {tracks.map((x) => {
@@ -125,14 +165,7 @@ export function ReaderAudioBar({ audio, onPlay }: { audio: ReaderAudio; onPlay: 
         </ScrollRow>
       ) : null}
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-        <Pressable
-          onPress={press}
-          accessibilityRole="button"
-          accessibilityLabel={failed ? `Try playing ${name} again` : on ? `Pause ${name}` : `Play ${name}`}
-          style={({ pressed }) => ({ width: 48, height: 48, borderRadius: radius.round, alignItems: 'center', justifyContent: 'center', backgroundColor: t.accent, opacity: pressed ? 0.85 : 1 })}
-        >
-          {busy ? <ActivityIndicator color={t.onAccent} /> : <Ionicons name={failed ? 'refresh' : on ? 'pause' : 'play'} size={24} color={t.onAccent} />}
-        </Pressable>
+        {playButton}
         <View style={{ flex: 1, marginTop: mine && duration > 0 ? -12 : 0 }}>
           {mine && duration > 0 ? (
             <SeekBar currentTime={currentTime} duration={duration} onSeek={seekTo} />
@@ -144,6 +177,7 @@ export function ReaderAudioBar({ audio, onPlay }: { audio: ReaderAudio; onPlay: 
         </View>
         {mine ? <SeekTen /> : null}
         <VolumeButton compact open={showVolume} onPress={() => setShowVolume(!showVolume)} />
+        {fold}
       </View>
       {showVolume ? <BoundedVolumePanel /> : null}
       <Text style={[type.small, { color: t.onNavySub, marginTop: 2 }]} numberOfLines={1}>{`${artistLine(track)} · ${track.credit}`}</Text>

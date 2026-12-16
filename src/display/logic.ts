@@ -83,5 +83,14 @@ export function scaledText(style: { fontSize?: number; lineHeight?: number }, k:
   };
 }
 
+// The line height a text needs for Gurmukhi vowel signs (`ratio` times its size), or null when it has no Gurmukhi or
+// already has the room. Labels carry line heights drawn for English, which cut the lower signs off a one-line title.
+export function gurmukhiLine(style: { fontSize?: number; lineHeight?: number }, children: unknown, ratio: number): number | null {
+  const { fontSize, lineHeight } = style;
+  if (fontSize === undefined || lineHeight === undefined || lineHeight >= fontSize * ratio) return null;
+  const has = (c: unknown): boolean => (typeof c === 'string' ? /[਀-੿]/.test(c) : Array.isArray(c) && c.some(has));
+  return has(children) ? Math.ceil(fontSize * ratio) : null;
+}
+
 // How many entry tiles fit across: larger words take fewer columns.
 export const tileColumns = (available: number, k: number) => (available >= 520 * k ? 3 : k === 1 || available >= 300 * k ? 2 : 1);
