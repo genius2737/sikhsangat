@@ -42,6 +42,7 @@ const ALLOWED = [
   ['src/accounts/sync.ts', /createElement\('a'\)/, 'saves the person\'s own progress file (a download made on the device)'],
   ['src/library/exportTake.ts', /createElement\('a'\)/, 'saves the singer\'s own take (a download made on the device)'],
   ['src/sharecard/share.ts', /createElement\('a'\)/, 'saves the share picture made on the device (a download, web only)'],
+  ['src/links/external.ts', /window\.open\(url, '_blank', 'noopener,noreferrer'\)/, 'feat_inapp_links: the one labelled "Open the website" button on the website, for a page that cannot be shown inside the app'],
   ['public/news-sw.js', /clients\.openWindow\(/, 'a news alert tap opens the app\'s own viewer (a path inside the app)'],
   ['tv/app/index.html', /location\.replace\(p \+ '\/' \+ location\.search/, 'the TV page moves /tv to /tv/ on our own server (the same page, never another site)'],
 ];

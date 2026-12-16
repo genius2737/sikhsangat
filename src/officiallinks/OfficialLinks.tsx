@@ -27,7 +27,9 @@ export function OfficialLinks({ list, heading, intro, sectionTop }: { list: List
   const { rows: all } = useOfficialLinks(list);
   // On the web, rows whose site forbids being shown inside other sites are hidden (they open inside the phone app's
   // own viewer). Nothing on this list opens outside the app (owner, 30 Nov 2026).
-  const rows = useMemo(() => all.filter((r) => shownOn(Platform.OS, r.url, !!embedFor(r.url))), [all]);
+  const { content, on } = useContent();
+  const inApp = on('inapp_links');
+  const rows = useMemo(() => all.filter((r) => shownOn(Platform.OS, r.url, !!embedFor(r.url), inApp)), [all, inApp]);
   const { item: current, play, toggle } = useListen();
   const sections = useMemo(() => sectionsOf(list, rows), [list, rows]);
   const counts = useMemo(() => sectionCounts(rows), [rows]);
@@ -41,7 +43,6 @@ export function OfficialLinks({ list, heading, intro, sectionTop }: { list: List
   const active = sections.includes(section) ? section : sections.length > 1 ? sections[0] : '';
   const found = useMemo(() => (scopes && q ? filterRows(rows, q, TEXT_OF.link) : null), [scopes, rows, q]);
   const groups = useMemo(() => (found ? groupsOf(found, '') : groupsOf(rows, q.trim() ? '' : active, q)), [found, rows, active, q]);
-  const { content } = useContent();
   const gatkaOn = list === 'videos_links' && ['on', 'review'].includes(String(content.config.feat_gatka_turban || ''));
   const gatkaEmpty = gatkaOn && !REVIEW_SECTIONS.some((s) => (counts[s] || 0) > 0);
   if (!rows.length) return gatkaEmpty ? <StateNote body={TEXT.reviewEmpty} /> : null;
