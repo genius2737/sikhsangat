@@ -22,6 +22,7 @@ export default function More() {
         {on('library') && API_URL ? <ArchTile icon="disc" label="Library" detail="Kirtan, katha, dhadi" href="/library" /> : null}
         {on('radio') ? <ArchTile icon="radio" label="Radio" detail="SikhNet and Gurdwara channels" href="/radio" /> : null}
         {on('amritvela') ? <ArchTile icon="sunrise" label="Amritvela Trust" detail="Watch their live kirtan" href="/amritvela" /> : null}
+        {on('sikhnet_links') ? <ArchTile icon="musical-notes" label="SikhNet Play" detail="Links to SikhNet’s tracks" href={'/sikhnet-play' as never} /> : null}
         {on('katha') ? <ArchTile icon="mic-outline" label="Katha" detail="Every orator, SikhNet and SikhLive.com" href="/katha" /> : null}
         {on('videos') ? <ArchTile icon="videocam-outline" label="Videos" detail="Golden Temple, katha and Sikh song videos" href="/videos" /> : null}
         {on('speeches') ? <ArchTile icon="megaphone-outline" label="Speeches" detail="Audio and video speeches" href="/speeches" /> : null}

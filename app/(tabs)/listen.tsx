@@ -168,11 +168,12 @@ export default function Listen() {
           <Credit>{radioOn ? 'Those marked Plays here play in this app, straight from the broadcaster. The others open the source’s own website or player.' : 'These open on the source’s own website or player.'} Each is provided by the source named under it. We are not affiliated with them.</Credit>
         </>
       ) : null}
-      {/* More to listen: the Katha and Videos folders (feat_katha, feat_videos), also in More. */}
-      {on('katha') || on('videos') ? (
+      {/* More to listen: SikhNet Play links, the Katha and Videos folders (feat_sikhnet_links, feat_katha, feat_videos), also in More. */}
+      {on('katha') || on('videos') || on('sikhnet_links') ? (
         <>
           <SectionTitle title="More to listen" />
           <ListGroup>
+            {on('sikhnet_links') ? <ListItem icon="musical-notes" label="SikhNet Play" detail="Links to SikhNet’s tracks" href={'/sikhnet-play' as never} /> : null}
             {on('katha') ? <ListItem icon="mic-outline" label="Katha" detail="Every orator, SikhNet and SikhLive.com" href={'/katha' as never} /> : null}
             {on('videos') ? <ListItem icon="videocam-outline" label="Videos" detail="Golden Temple, katha and Sikh song videos" href={'/videos' as never} /> : null}
           </ListGroup>
