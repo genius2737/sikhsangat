@@ -94,7 +94,7 @@ test('cancel ignores a failure', async () => { n.throwOn = 'cancel'; await N.can
 test('applyReminders with both off cancels both, schedules nothing, saves', async () => {
   const res = await N.applyReminders(N.DEFAULT_REMINDERS);
   assert.equal(res.permission, 'granted');
-  assert.deepEqual(n.cancelled.sort(), ['amrit-vela-reminder', 'hukam-reminder']);
+  assert.deepEqual(n.cancelled.sort(), ['amrit-vela-reminder', 'hukam-reminder', 'nitnem-reminder']);
   assert.equal(n.scheduled.length, 0);
   assert.ok(store.has(KEY));
 });
@@ -235,6 +235,15 @@ test('listenForNotificationTaps handles the cold-start tap, subscribes, and unsu
 test('listenForNotificationTaps does nothing on the web', () => {
   globalThis.document = {};
   try { const off = N.listenForNotificationTaps(); off(); assert.equal(n.listeners.length, 0); } finally { delete globalThis.document; }
+});
+test('daily Nitnem reminder (feat_reminders_fix) schedules daily to /nitnem; off by default; denied permission switches it off', async () => {
+  assert.equal(N.DEFAULT_REMINDERS.nitnem.enabled, false);
+  await N.applyReminders({ ...N.DEFAULT_REMINDERS, nitnem: on(7, 15) });
+  const s = n.scheduled.find((x) => x.identifier === 'nitnem-reminder');
+  assert.equal(s.trigger.hour, 7); assert.equal(s.trigger.minute, 15); assert.equal(s.content.data.url, '/nitnem');
+  fake.reset(); n.perm = { granted: false, canAskAgain: false };
+  const res = await N.applyReminders({ ...N.DEFAULT_REMINDERS, nitnem: on(7, 15) });
+  assert.equal(res.reminders.nitnem.enabled, false);
 });
 
 for (const [name, fn] of tests) {

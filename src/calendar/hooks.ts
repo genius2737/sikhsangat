@@ -107,7 +107,7 @@ async function sync(events: CalEvent[], featureOn: boolean) {
 export function useEventReminderSync() {
   const events = useEvents();
   const { on } = useContent();
-  const featureOn = on('calendar');
+  const featureOn = on('calendar') && !on('reminders_fix'); // feat_reminders_fix replaces this one-switch version
   useEffect(() => { sync(events, featureOn).catch(() => {}); }, [events, featureOn]);
 }
 
