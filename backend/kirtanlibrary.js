@@ -302,7 +302,7 @@ const SORTS = {
   ang: (a, b) => (a.ang || 1e9) - (b.ang || 1e9) || a.title.localeCompare(b.title),
   grade: (a, b) => (a.karaoke || 'Z').localeCompare(b.karaoke || 'Z') || a.title.localeCompare(b.title),
 };
-function query(entries, { raga = '', ragi = '', q = '', from = '', source = '', play = '', karaoke = false, grade = '', sort = '', offset = 0, limit = 50, scoped = false } = {}) {
+function query(entries, { raga = '', ragi = '', q = '', from = '', source = '', play = '', karaoke = false, grade = '', sort = '', offset = 0, limit = 50, scoped = false, maxLimit = MAX_PAGE } = {}) {
   const words = loose(q).split(/\s+/).filter(Boolean);
   const order = (e) => (e.raga ? RAGA_BY_ID.get(e.raga).n : 99);
   let hits = entries.filter((e) => (!raga || (raga === UNKNOWN ? !e.raga : e.raga === raga)) && (!ragi || e.ragi === ragi) && (!from || e.from === from)
@@ -313,7 +313,7 @@ function query(entries, { raga = '', ragi = '', q = '', from = '', source = '', 
     || (isList(a.e) === 0 ? a.i - b.i : 0)
     || (a.e.ang || 1e9) - (b.e.ang || 1e9) || (!a.e.ragi) - (!b.e.ragi) || a.e.ragi.localeCompare(b.e.ragi) || a.e.title.localeCompare(b.e.title) || a.i - b.i).map((x) => x.e);
   if (SORTS[sort]) hits.sort(SORTS[sort]);
-  const lim = Math.max(1, Math.min(MAX_PAGE, Number(limit) | 0 || 50));
+  const lim = Math.max(1, Math.min(maxLimit, Number(limit) | 0 || 50));
   const off = Math.max(0, Number(offset) | 0);
   return { total: hits.length, offset: off, limit: lim, items: hits.slice(off, off + lim) };
 }

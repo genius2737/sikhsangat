@@ -270,6 +270,15 @@
   #askDlg { width:min(460px, calc(100vw - 32px)); }
   #askDlg .dbody p { margin:10px 0; }
   #askDlg ul { margin:8px 0; padding-left:20px; }
+  #askDlg .kl-agree { display:flex; align-items:center; gap:10px; min-height:44px; }
+  #askDlg .kl-agree input { width:20px; height:20px; flex:none; margin:0; }
+  .kl-pick { width:44px; padding:0 !important; text-align:center; }
+  .kl-pick label { display:grid; place-items:center; min-width:44px; min-height:44px; cursor:pointer; margin:0; }
+  .kl-pick input { width:20px; height:20px; margin:0; }
+  .kl-bulk { position:sticky; bottom:0; z-index:5; display:flex; flex-wrap:wrap; gap:8px; align-items:center; padding:10px 12px; margin:10px 0; background:var(--sunk); border:1px solid var(--line); border-radius:10px; }
+  .kl-bulk[hidden] { display:none; }
+  .kl-bulk b { margin-right:auto; }
+  .kl-bulk button { min-height:44px; }
 
   /* settings and the other pages: parts of one page, parted by a rule, not boxes */
   .grid2 { display:grid; grid-template-columns:minmax(0, 1.2fr) minmax(0, 1fr); gap:32px; align-items:start; }
@@ -2312,6 +2321,111 @@ function renderPothi() {
   });
 }
 
+// ---------- Kirtan library: Delete, bulk actions and Removed tracks (backend/kirtanremoved.js) ----------
+// A confirm box for Delete and Delete forever: the count and the first five titles, and OK works only once the number
+// is typed or (up to 500 tracks) "I understand" is ticked. Cancel has the focus.
+async function klAskMany(title, sentence, items, okLabel) {
+  const count = items.length, typed = count > 500;
+  const answer = ask(title, `<p><b>${klCount(count)}</b>. ${esc(sentence)}</p><ul>${items.slice(0, 5).map((x) => `<li>${esc(x.title)}</li>`).join('')}</ul>${count > 5 ? `<p class="hint">and ${(count - 5).toLocaleString()} more</p>` : ''}
+    <p><label for="klType">Type ${count} to confirm</label><input id="klType" inputmode="numeric" autocomplete="off"></p>${typed ? '' : '<p><label class="kl-agree"><input type="checkbox" id="klAgree"> I understand</label></p>'}`, okLabel, true);
+  const yes = $('#askYes'), number = $('#klType'), agree = $('#klAgree');
+  const check = () => { yes.disabled = !(number.value.trim() === String(count) || (agree && agree.checked)); };
+  number.oninput = check; if (agree) agree.onchange = check;
+  check();
+  const ok = await answer;
+  yes.disabled = false;
+  return ok;
+}
+async function klAct(action, body, message) {
+  try {
+    const { done } = await api('POST', `/admin/kirtan-removed/${action}`, body);
+    klSel.clear(); klLast = -1;
+    await refreshStats(); await klLoad(); klDone(message(done));
+  } catch (e) { toastErr(e); }
+}
+async function klDelete(items) {
+  if (await klAskMany('Delete from the Kirtan library?', 'They leave the app and this list. No audio file is deleted. You can restore them under Removed.', items, 'Delete')) {
+    await klAct('delete', { ids: items.map((x) => x.id), confirm: items.length }, (d) => `${klCount(d)} deleted. Find them under Removed.`);
+  }
+}
+function klMarks() {
+  const boxes = $$('#main [data-klsel]');
+  boxes.forEach((b) => { b.checked = klSel.has(b.dataset.klsel); });
+  const page = boxes.filter((b) => !b.closest('#klPortals'));
+  $$('#main [data-klall]').forEach((h) => { h.checked = !!page.length && page.every((b) => b.checked); h.indeterminate = !h.checked && page.some((b) => b.checked); });
+  $('#klBulk').hidden = !klSel.size;
+  $('#klSelN').textContent = `${klSel.size.toLocaleString()} selected`;
+}
+function klWire(all) {
+  const boxes = $$('#main [data-klsel]');
+  const put = (b, on) => { if (on) klSel.set(b.dataset.klsel, b.dataset.kltitle); else klSel.delete(b.dataset.klsel); };
+  boxes.forEach((b, i) => b.onclick = (ev) => {
+    const range = ev.shiftKey && klLast >= 0 && klLast < boxes.length ? boxes.slice(Math.min(i, klLast), Math.max(i, klLast) + 1) : [b];
+    range.forEach((x) => put(x, b.checked));
+    klLast = i; klMarks();
+  });
+  $$('#main [data-klall]').forEach((h) => h.onclick = () => { boxes.filter((b) => !b.closest('#klPortals')).forEach((b) => put(b, h.checked)); klMarks(); });
+  klLast = -1; klMarks();
+  $$('#main [data-kldel]').forEach((b) => b.onclick = async () => {
+    const e = all.find((x) => x.id === b.dataset.kldel); if (!e) return;
+    const ok = await ask('Delete this track from the Kirtan library?', `<p><b>${esc(e.title)}</b></p><p>${esc(e.ragi || 'Ragi not known')}</p><p class="hint">No audio file is deleted. You can restore it under Removed.</p>`, 'Delete', true);
+    if (ok) await klAct('delete', { ids: [e.id] }, () => 'Deleted. Find it under Removed.');
+  });
+  if ($('#klSelAll')) $('#klSelAll').onclick = async () => {
+    const p = new URLSearchParams();
+    for (const k of ['raga', 'ragi', 'source', 'play', 'q', 'from', 'grade', 'sort']) if (klView[k]) p.set(k, klView[k]);
+    if (klView.karaoke) p.set('karaoke', '1');
+    if (klView.hidden) p.set('hidden', '1');
+    try {
+      const { items } = await api('GET', `/admin/kirtan-library/ids?${p}`);
+      items.forEach((x) => klSel.set(x.id, x.title)); klMarks();
+    } catch (e) { toastErr(e); }
+  };
+  $('#klBulkClear').onclick = () => { klSel.clear(); klMarks(); };
+  $('#klBulkDel').onclick = () => klDelete([...klSel].map(([id, title]) => ({ id, title })));
+  if ($('#klBulkHide')) $('#klBulkHide').onclick = async () => {
+    const ids = [...klSel.keys()];
+    if (await ask('Hide from the app?', `<p>Hide ${klCount(ids.length)}? You can show them again under Hidden tracks. Portals are not hidden this way.</p>`, 'Hide')) {
+      await klAct('hide', { ids }, (d) => `${klCount(d)} hidden from the app.`);
+    }
+  };
+}
+// The Removed list: Restore, Restore all and Delete forever.
+async function klRemovedLoad(soft) {
+  const seq = ++klView.seq;
+  const p = new URLSearchParams({ offset: String(klView.rpage * KL_PAGE), limit: String(KL_PAGE) });
+  if (klView.rq) p.set('q', klView.rq);
+  let D; try { D = await api('GET', `/admin/kirtan-removed?${p}`); } catch (e) { return pageError(e, showKirtanLib); }
+  if (seq !== klView.seq || current !== '_kirtanlib') return;
+  if (klView.rpage && !D.items.length) { klView.rpage = 0; return klRemovedLoad(soft); }
+  const pages = Math.max(1, Math.ceil(D.total / KL_PAGE));
+  const results = `<div id="klResults" aria-live="polite">
+    ${D.items.length ? `<div class="tablewrap"><table><thead><tr><th scope="col">Action</th><th scope="col">Shabad or title</th><th scope="col">Ragi or jatha</th><th scope="col">Removed</th></tr></thead><tbody>
+      ${D.items.map((r) => `<tr><td style="width:1%"><div class="row-acts"><button type="button" class="sm" data-klrestore="${esc(r.id)}" aria-label="Restore ${esc(r.title)}">Restore</button><button type="button" class="sm danger" data-klforever="${esc(r.id)}" data-kltitle="${esc(r.title)}" aria-label="Delete ${esc(r.title)} forever">Delete forever</button></div></td><td><b>${esc(r.title)}</b></td><td>${esc(r.ragi || 'Not known')}</td><td class="hint">${esc(new Date(r.at).toLocaleString())}</td></tr>`).join('')}
+    </tbody></table></div>
+    ${pages > 1 ? `<div class="pills"><button type="button" data-klrpage="-1" ${klView.rpage ? '' : 'disabled'}>Previous</button><span class="hint">Page ${klView.rpage + 1} of ${pages}</span><button type="button" data-klrpage="1" ${klView.rpage < pages - 1 ? '' : 'disabled'}>Next</button></div>` : ''}`
+    : emptyState('EmptySearch', klView.rq ? 'No results' : 'Nothing removed', klView.rq ? 'Try another title or ragi.' : 'Deleted tracks are listed here.')}
+  </div>`;
+  if (soft && $('#klRemoved')) $('#klResults').outerHTML = results;
+  else $('#main').innerHTML = `<div class="bar"><div><h1>Removed tracks</h1><div class="sub">Deleted from the Kirtan library: not in the app. No audio file was deleted.</div></div></div>
+    <div class="card section" id="klRemoved"><div class="pills"><button type="button" id="klBack">&larr; Kirtan library</button>
+      <div class="search" style="flex:1;min-width:200px"><input id="klRq" type="search" placeholder="Search title or ragi" aria-label="Search removed tracks" value="${esc(klView.rq)}" autocomplete="off"></div>
+      <button type="button" id="klRestoreAll">Restore all</button></div>${results}</div>`;
+  $('#klRestoreAll').disabled = !D.count;
+  $('#klBack').onclick = () => { klView.removed = false; klLoad(); };
+  let typing; $('#klRq').oninput = (e) => { clearTimeout(typing); const v = e.target.value; typing = setTimeout(() => { klView.rq = v; klView.rpage = 0; klRemovedLoad(true); }, 200); };
+  $('#klRestoreAll').onclick = async () => {
+    if (await ask('Restore all?', `<p>Put all ${klCount(D.count)} back in the Kirtan library?</p>`, 'Restore all')) await klAct('restore', { all: true }, (d) => `${klCount(d)} restored.`);
+  };
+  $$('#main [data-klrestore]').forEach((b) => b.onclick = () => klAct('restore', { ids: [b.dataset.klrestore] }, () => 'Restored.'));
+  $$('#main [data-klforever]').forEach((b) => b.onclick = async () => {
+    if (await klAskMany('Delete forever?', 'It cannot be restored from this page. No audio file is deleted.', [{ title: b.dataset.kltitle }], 'Delete forever')) {
+      await klAct('forever', { ids: [b.dataset.klforever], confirm: 1 }, () => 'Deleted forever.');
+    }
+  });
+  $$('#main [data-klrpage]').forEach((b) => b.onclick = () => { klView.rpage += Number(b.dataset.klrpage); klRemovedLoad(); });
+}
+
 // ---------- Kirtan library: by raga and by ragi (backend/kirtanlibrary.js, GET /api/admin/kirtan-library) ----------
 // The sidebar's one Kirtan library item opens this page (the list of Portals opens from its Edit the Portals button).
 // Read-only: what the app's Kirtan library lists, grouped by raga (SGGS order, Ang ranges) or by ragi, with counts,
@@ -2319,14 +2433,20 @@ function renderPothi() {
 // official pages) first. The counter says how many play in the bar, open the official player, or have no link. Library
 // tracks play in the browser straight from their own link; list rows that open the official page open it. Edit rows in
 // Kirtan library, attach tracks to Shabads in Kirtan Pothi tracks.
-const klView = { data: null, group: 'raga', raga: '', ragi: '', source: '', play: '', q: '', from: '', karaoke: false, grade: '', sort: '', hidden: false, page: 0, lang: 'en', seq: 0 };
+const klView = { data: null, group: 'raga', raga: '', ragi: '', source: '', play: '', q: '', from: '', karaoke: false, grade: '', sort: '', hidden: false, page: 0, lang: 'en', seq: 0, removed: false, rq: '', rpage: 0 };
 const KL_PAGE = 50;
+// Rows ticked for a bulk Hide or Delete: entry id -> title, kept while paging, dropped when the filters change.
+const klSel = new Map();
+let klLast = -1; // the last box clicked, for Shift-click
+const klDone = (msg) => toast(`<span class="tick"><span class="i i-checkmark" aria-hidden="true"></span></span>${msg}`);
+const klCount = (x) => `${Number(x).toLocaleString()} track${x === 1 ? '' : 's'}`;
 async function showKirtanLib() {
   current = '_kirtanlib'; mark('_kirtanlib');
   await klLoad();
 }
 // soft: only the results are redrawn, so the search box keeps what is being typed (Admin parity).
 async function klLoad(soft) {
+  if (klView.removed) return klRemovedLoad(soft);
   const seq = ++klView.seq;
   if (!parityOn()) Object.assign(klView, { grade: '', sort: '' });
   const p = new URLSearchParams({ offset: String(klView.page * KL_PAGE), limit: String(KL_PAGE) });
@@ -2359,11 +2479,11 @@ function renderKirtanLib(soft) {
   const portals = D.portals || [];
   const all = [...portals, ...D.items];
   // One entry's first cell: Play (or Opens official player), Preview and Check link, so they stay on screen.
-  const klTr = (e, i, pv) => `<tr><td style="width:1%"><div class="row-acts">${(() => { const info = AP.playInfo(klKind(e), klRow(e), playOpts()); return playBtn(klKind(e), klRow(e), info) || noPlayBadge(info); })()}<button type="button" class="sm" data-${pv}="${i}" aria-label="Preview ${esc(e.title)}">Preview</button>${checkBtn(klKind(e), klRow(e))}${e.from === 'library' && (parity || klView.hidden) ? `<button type="button" class="sm" data-klhide="${esc(e.trackId)}" aria-label="${klView.hidden ? 'Show' : 'Hide'} ${esc(e.title)}">${klView.hidden ? 'Show' : 'Hide'}</button><button type="button" class="sm" data-kledit="${esc(e.trackId)}" aria-label="Edit artist of ${esc(e.title)}">Edit artist</button>` : ''}</div>${checkLine(klKind(e), klRow(e))}</td>`;
+  const klTr = (e, i, pv) => `<tr><td class="kl-pick"><label><input type="checkbox" data-klsel="${esc(e.id)}" data-kltitle="${esc(e.title)}" aria-label="Select ${esc(e.title)}" ${klSel.has(e.id) ? 'checked' : ''}></label></td><td style="width:1%"><div class="row-acts">${(() => { const info = AP.playInfo(klKind(e), klRow(e), playOpts()); return playBtn(klKind(e), klRow(e), info) || noPlayBadge(info); })()}<button type="button" class="sm" data-${pv}="${i}" aria-label="Preview ${esc(e.title)}">Preview</button>${checkBtn(klKind(e), klRow(e))}<button type="button" class="sm danger" data-kldel="${esc(e.id)}" aria-label="Delete ${esc(e.title)}">Delete</button>${e.from === 'library' && (parity || klView.hidden) ? `<button type="button" class="sm" data-klhide="${esc(e.trackId)}" aria-label="${klView.hidden ? 'Show' : 'Hide'} ${esc(e.title)}">${klView.hidden ? 'Show' : 'Hide'}</button><button type="button" class="sm" data-kledit="${esc(e.trackId)}" aria-label="Edit artist of ${esc(e.title)}">Edit artist</button>` : ''}</div>${checkLine(klKind(e), klRow(e))}</td>`;
   const pages = Math.max(1, Math.ceil(D.total / KL_PAGE));
   // The Portals (the Kirtan library list's official pages) come after the recorded tracks: the first screen shows tracks.
   const portalBlock = portals.length && !filtered && !klView.page ? `<h2 id="klPortalsHead">Portals <span class="hint">${n(portals.length)} official pages and playlists, in their own section of the app's Kirtan library</span> <button type="button" class="sm" id="klEditPortals">Edit the Portals</button></h2>
-      <div class="tablewrap"><table id="klPortals"><thead><tr><th scope="col"><span class="sr">Play</span></th><th scope="col">Portal</th><th scope="col">Ragi or jatha</th><th scope="col">Source and credit</th></tr></thead><tbody>
+      <div class="tablewrap"><table id="klPortals"><thead><tr><th scope="col" class="kl-pick"><span class="sr">Select</span></th><th scope="col"><span class="sr">Play</span></th><th scope="col">Portal</th><th scope="col">Ragi or jatha</th><th scope="col">Source and credit</th></tr></thead><tbody>
         ${portals.map((e, i) => `${klTr(e, i, 'klpvp')}<td><b>${esc(e.title)}</b>${e.gurmukhi ? `<div lang="pa">${esc(e.gurmukhi)}</div>` : ''}</td><td>${esc(e.ragi || 'Many ragis')}</td>
           <td>${esc(e.source)}<div class="hint">${esc(e.credit)}</div><a href="${esc(e.url)}" data-inapp class="hint">Open source <span class="i i-open-outline" aria-hidden="true"></span></a></td></tr>`).join('')}
       </tbody></table></div>` : '';
@@ -2387,16 +2507,18 @@ function renderKirtanLib(soft) {
         <button type="button" id="klKaraoke" aria-pressed="${klView.karaoke}" class="${klView.karaoke ? 'primary' : ''}" title="Library tracks whose kirtan line timings are graded A or B: they play with the lines lit">Karaoke (${n(D.karaoke)})</button>
         ${parity ? `<select id="klGrade" aria-label="Karaoke grade"><option value="">Any grade</option>${['A', 'B'].map((g) => `<option value="${g}" ${klView.grade === g ? 'selected' : ''}>Karaoke grade ${g}</option>`).join('')}</select>
         <select id="klSort" aria-label="Sort">${[['', 'Sort: raga order'], ['title', 'Sort: title'], ['ragi', 'Sort: ragi'], ['ang', 'Sort: Ang'], ['grade', 'Sort: grade']].map(([k, l]) => `<option value="${k}" ${klView.sort === k ? 'selected' : ''}>${l}</option>`).join('')}</select>` : `<div class="search" style="flex:1;min-width:200px"><input id="klQ" type="search" placeholder="Title, ragi, raga (any script) or Ang" aria-label="Search the Kirtan library" value="${esc(klView.q)}"></div>`}
+        ${D.removedTracks ? `<button type="button" id="klRemovedOpen">Removed (${n(D.removedTracks)})</button>` : ''}
         ${klView.hidden || D.hiddenTracks ? `<button type="button" id="klHidden" aria-pressed="${klView.hidden}" class="${klView.hidden ? 'primary' : ''}">Hidden tracks (${n(D.hiddenTracks)})</button>` : ''}
         ${!parity && filtered ? '<button type="button" id="klClear">Clear</button>' : ''}
       </div>
       <div id="klResults" aria-live="polite">
       ${parity ? head : ''}
       ${parity ? `<p class="hint"><b>${n(D.total)}</b> result${D.total === 1 ? '' : 's'}</p>` : ''}
-      ${D.items.length ? `<div class="tablewrap"><table><thead><tr><th scope="col"><span class="sr">Play</span></th><th scope="col">Shabad or title</th><th scope="col">Raga</th><th scope="col">Ragi or jatha</th><th scope="col">Source and credit</th></tr></thead><tbody>
+      ${filtered && D.total ? `<p><button type="button" class="sm" id="klSelAll" style="min-height:44px">Select all ${n(D.total)} result${D.total === 1 ? '' : 's'}</button></p>` : ''}
+      ${D.items.length ? `<div class="tablewrap"><table><thead><tr><th scope="col" class="kl-pick"><label><input type="checkbox" data-klall aria-label="Select all on this page" title="Select all on this page"></label></th><th scope="col"><span class="sr">Play</span></th><th scope="col">Shabad or title</th><th scope="col">Raga</th><th scope="col">Ragi or jatha</th><th scope="col">Source and credit</th></tr></thead><tbody>
         ${D.items.map((e, i) => { const prev = D.items[i - 1]; const head = grouped && (!prev || prev.raga !== e.raga);
           const r = byId.get(e.raga);
-          return `${head ? `<tr><th colspan="5" scope="colgroup" style="text-align:left;background:var(--sunk)">${r ? `${r.n}. ${esc(rname(r))} <span class="hint">Angs ${r.start}&ndash;${r.end} &middot; ${n(r.count)}</span>` : `${esc(L.unknownRaga)} <span class="hint">${n(D.unknownRaga)}</span>`}</th></tr>` : ''}
+          return `${head ? `<tr><th colspan="6" scope="colgroup" style="text-align:left;background:var(--sunk)">${r ? `${r.n}. ${esc(rname(r))} <span class="hint">Angs ${r.start}&ndash;${r.end} &middot; ${n(r.count)}</span>` : `${esc(L.unknownRaga)} <span class="hint">${n(D.unknownRaga)}</span>`}</th></tr>` : ''}
           ${klTr(e, i, 'klpv')}
             <td><b>${esc(e.title)}</b>${e.gurmukhi ? `<div lang="pa">${esc(e.gurmukhi)}</div>` : ''}${e.album ? `<div class="hint">${esc(e.album)}</div>` : ''}${e.shabadId ? `<div class="hint">Shabad ${e.shabadId}</div>` : ''}${e.karaoke ? `<div><span class="badge ok" title="Kirtan line timings grade ${esc(e.karaoke)}: the app lights each line as it is sung">Karaoke &middot; ${esc(e.karaoke)}</span></div>` : ''}</td>
             <td style="min-width:110px">${e.raga ? esc(ragaOf(e.raga)) : '<span class="hint">not known yet</span>'}${e.ang ? `<div class="hint">Ang ${e.ang}</div>` : ''}<div class="hint">${esc(viaLabel[e.via] || '')}</div></td>
@@ -2407,6 +2529,8 @@ function renderKirtanLib(soft) {
       ${pages > 1 ? `<div class="pills"><button type="button" data-klpage="-1" ${klView.page ? '' : 'disabled'}>Previous</button><span class="hint">Page ${klView.page + 1} of ${n(pages)}</span><button type="button" data-klpage="1" ${klView.page < pages - 1 ? '' : 'disabled'}>Next</button></div>` : ''}`
       : emptyState('EmptySearch', parity ? 'No results' : 'Nothing matches', 'Try another raga or ragi, or clear the search.')}
       ${portalBlock}
+      <div class="kl-bulk" id="klBulk" role="region" aria-label="Selected tracks" hidden><b id="klSelN" role="status"></b>
+        ${parity && !klView.hidden ? '<button type="button" id="klBulkHide">Hide</button>' : ''}<button type="button" class="danger" id="klBulkDel">Delete</button><button type="button" id="klBulkClear">Clear selection</button></div>
       </div>
     </div>
     <div class="card section"><h2>Counts</h2>
@@ -2427,7 +2551,9 @@ function renderKirtanLib(soft) {
     $('#main').innerHTML = html;
     const t = $$('#main .grid2 table')[1]; tableSearch(t, 'klRagis', 'Search ragi or jatha');
   }
-  const go2 = (patch) => { Object.assign(klView, patch, { page: 0 }); klLoad(); };
+  const go2 = (patch) => { klSel.clear(); Object.assign(klView, patch, { page: 0 }); klLoad(); };
+  klWire(all);
+  if ($('#klRemovedOpen')) $('#klRemovedOpen').onclick = () => { klSel.clear(); Object.assign(klView, { removed: true, rq: '', rpage: 0 }); klLoad(); };
   $$('#main [data-kllang]').forEach((b) => b.onclick = () => { klView.lang = b.dataset.kllang; renderKirtanLib(); });
   $$('#main [data-klraga]').forEach((a) => { const f = () => { go2({ raga: a.dataset.klraga, ragi: '' }); }; a.onclick = f; a.onkeydown = (e) => { if (e.key === 'Enter') f(); }; });
   $$('#main [data-klragi]').forEach((a) => { const f = () => { go2({ ragi: a.dataset.klragi, raga: '' }); }; a.onclick = f; a.onkeydown = (e) => { if (e.key === 'Enter') f(); }; });
@@ -2439,7 +2565,7 @@ function renderKirtanLib(soft) {
   $('#klKaraoke').onclick = () => go2({ karaoke: !klView.karaoke });
   const ep = $('#klEditPortals'); if (ep) ep.onclick = () => go(() => showList('kirtan'));
   const tp = $('#klToPortals'); if (tp) tp.onclick = () => $('#klPortalsHead').scrollIntoView();
-  let typing; $('#klQ').oninput = (e) => { clearTimeout(typing); const v = e.target.value; typing = setTimeout(async () => { klView.q = v; klView.page = 0; await klLoad(parity); const x = $('#klQ'); if (x && !parity) { x.focus(); x.setSelectionRange(x.value.length, x.value.length); } }, parity ? 120 : 300); };
+  let typing; $('#klQ').oninput = (e) => { clearTimeout(typing); const v = e.target.value; typing = setTimeout(async () => { klView.q = v; klView.page = 0; klSel.clear(); await klLoad(parity); const x = $('#klQ'); if (x && !parity) { x.focus(); x.setSelectionRange(x.value.length, x.value.length); } }, parity ? 120 : 300); };
   if ($('#klGrade')) $('#klGrade').onchange = (e) => go2({ grade: e.target.value });
   if ($('#klSort')) $('#klSort').onchange = (e) => go2({ sort: e.target.value });
   if ($('#klHidden')) $('#klHidden').onclick = () => go2({ hidden: !klView.hidden });
