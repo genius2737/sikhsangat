@@ -12,6 +12,7 @@ import { useContent, API_URL } from '@/content';
 import { useChrome } from '@/chrome/useChrome';
 import { clearReaderState } from '@/readerState';
 import { clearLastAng } from '@/sggsState';
+import { clearResume } from '@/listen/resumeStore';
 import { GOALS } from '@/simran/logic';
 import { DEFAULT_SETTINGS, FONT_STEP, MAX_FONT, MIN_FONT, clampFont } from '@/settings';
 import { useListenItems } from '@/listen/hooks';
@@ -226,8 +227,8 @@ function TextSize() {
 // Forgets every saved reader position and "read today" mark, and the old-build scroll offsets in the store
 // (the Reader falls back to those), so banis, Angs and Hukamnama start from the beginning and Home shows no progress bar.
 function confirmResetReading(clearProgress: () => void) {
-  confirmAction('Reset reading progress?', 'Every bani and Ang will open from the start, and the "Read today" ticks are cleared. Saved items and Simran counts are not changed.', 'Reset',
-    () => { clearProgress(); Promise.all([clearReaderState(), clearLastAng()]).then(() => tell('Reading progress reset'), () => tell('Reading progress was not fully reset', 'Please try again.')); }, { destructive: true });
+  confirmAction('Reset reading progress?', 'Every bani and Ang will open from the start, and the "Read today" ticks are cleared. The Continue listening position is forgotten. Saved items and Simran counts are not changed.', 'Reset',
+    () => { clearProgress(); Promise.all([clearReaderState(), clearLastAng(), clearResume()]).then(() => tell('Reading progress reset'), () => tell('Reading progress was not fully reset', 'Please try again.')); }, { destructive: true });
 }
 
 export default function Settings() {

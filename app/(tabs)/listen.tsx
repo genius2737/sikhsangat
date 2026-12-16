@@ -12,6 +12,7 @@ import { API_URL, useContent } from '@/content';
 import { useChrome } from '@/chrome/useChrome';
 import { useListen } from '@/listen/PlayerProvider';
 import { useListenItems } from '@/listen/hooks';
+import ContinueListening from '@/listen/ContinueListening';
 import NowPlaying from '@/listen/NowPlaying';
 import EmbedCard, { type EmbedStation } from '@/listen/EmbedCard';
 import { FeedbackLink } from '@/feedback/FeedbackLink';
@@ -135,6 +136,7 @@ export default function Listen() {
   return (
     <Screen>
       <NowPlaying ragiPage={{ follow: setPlayerRagi }} />
+      <ContinueListening resumeOnly />
       {embedFor ? <EmbedCard key={embedFor.id} station={embedFor} onClose={() => setEmbedFor(null)} /> : null}
 
       <Tabs items={SEGMENTS} value={tab} onChange={choose} fill style={{ marginBottom: 16 }} />
