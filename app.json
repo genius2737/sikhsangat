@@ -73,6 +73,7 @@
         }
       ],
       "./plugins/withRadioNetwork",
+      "./plugins/withBgVoice",
       "expo-web-browser"
     ],
     "experiments": {

@@ -1,0 +1,131 @@
+// Tests for the background voice (src/affirmations/bgvoice.ts): defaults off, safety caps untouched, no hidden sound, no claims.
+// Run: node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/affirmations/bgvoice.test.mjs
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import { CAPS, clampInterval, cleanPrefs, DEFAULT_PREFS, planFor, linesFor, clampOpacity, INTERVAL_RANGE } from './everywhere.ts';
+import {
+  DEFAULT_BGVOICE, VOLUME, allDayMayRun, batteryStops, capsFor, cleanBgVoice, clampVoiceVolume, effectiveVolume, inSchedule, lineForSlot, mayStart,
+  perHour, shownForMs, slotOf,
+} from './bgvoice.ts';
+import { createRequire } from 'node:module';
+import { V, helpLines, statusText } from './bgvoiceText.ts';
+
+let n = 0;
+const test = (name, fn) => { fn(); n++; console.log('ok  :', name); };
+
+test('off by default, in the app and in the dashboard list', () => {
+  assert.match(fs.readFileSync('src/content.tsx', 'utf8'), /feat_bg_voice: 'off'/);
+  const srv = fs.readFileSync('backend/server.js', 'utf8');
+  assert.match(srv, /key: 'feat_bg_voice'/);
+  assert.ok(!/MVP_ON = \[[^\]]*feat_bg_voice/s.test(srv));
+  assert.equal(DEFAULT_BGVOICE.voiceOn, false);
+  assert.equal(DEFAULT_BGVOICE.allDay.on, false);
+});
+test('the on-screen caps are exactly as before', () => {
+  assert.deepEqual({ ...CAPS }, { maxPerSecond: 2, minGapMs: 500, maxOpacity: 0.22, minFadeMs: 180 });
+  for (const v of [5, 1, 0.5, NaN, '1', Infinity]) assert.ok(clampOpacity(v) <= 0.22);
+  assert.ok(cleanPrefs({ opacity: 5 }).opacity <= 0.22);
+});
+test('the interval never goes below the floor and a line stays at least 500 ms', () => {
+  for (const v of [0, 1, -3, NaN, 'x', null, 0.001]) { assert.ok(clampInterval(v) >= INTERVAL_RANGE.min); assert.ok(planFor('normal', v).gap >= 500); }
+  for (const v of [0, 1, 10, 600, 99999]) { assert.ok(shownForMs(v) >= 500); assert.ok(planFor('normal', v).fade >= 180); }
+  assert.equal(perHour(10), 360);
+  assert.equal(perHour(0), Math.floor(3600 / INTERVAL_RANGE.min));
+});
+test('the voice is audible but low: never silent, never loud, quieter while other audio plays', () => {
+  for (const v of [0, -1, NaN, undefined, 5]) { const c = clampVoiceVolume(v); assert.ok(c >= VOLUME.min && c <= VOLUME.max); }
+  assert.ok(VOLUME.default >= 0.2 && VOLUME.default <= 0.4);
+  const a = effectiveVolume(DEFAULT_BGVOICE, false);
+  const b = effectiveVolume(DEFAULT_BGVOICE, true);
+  assert.ok(b < a && b > 0);
+});
+test('the voice and the faint line pick the same line for the same moment, never twice in a row', () => {
+  const pool = ['a', 'b', 'c', 'd'].map((id) => ({ id, text: id }));
+  let last = '';
+  for (let slot = 0; slot < 60; slot++) {
+    const x = lineForSlot(pool, 7, slot);
+    assert.deepEqual(x, lineForSlot(pool, 7, slot));
+    assert.notEqual(x.id, last);
+    last = x.id;
+  }
+  assert.equal(lineForSlot([], 1, 3), null);
+  assert.equal(slotOf(1000, 0, 10000), 0);
+  assert.equal(slotOf(10500, 0, 10000), 1);
+  assert.equal(slotOf(-5, 0, 10000), 0);
+});
+test('long runs and two lines still never repeat, and unticked lines are left out', () => {
+  for (const size of [2, 3]) {
+    const pool = ['a', 'b', 'c'].slice(0, size).map((id) => ({ id, text: id }));
+    for (let slot = 20000; slot < 20200; slot++) assert.notEqual(lineForSlot(pool, 3, slot).id, lineForSlot(pool, 3, slot - 1).id);
+  }
+  const rows = [{ id: '1', text: 'a', category: 'x' }, { id: '2', text: 'b', category: 'x' }];
+  assert.deepEqual(linesFor(rows, 'all', ['1']).map((l) => l.id), ['2']);
+  assert.deepEqual(cleanPrefs({ unticked: ['1', 5, null] }).unticked, ['1']);
+});
+test('cannot start without the switch, a line, or the accepted notice', () => {
+  assert.deepEqual(mayStart(false, 3, true), { ok: false, why: 'feature' });
+  assert.deepEqual(mayStart(true, 0, true), { ok: false, why: 'noLines' });
+  assert.deepEqual(mayStart(true, 3, false), { ok: false, why: 'notice' });
+  assert.deepEqual(mayStart(true, 3, true), { ok: true });
+  assert.equal(DEFAULT_PREFS.noticeAccepted, false);
+});
+test('schedule, including overnight, and the battery stop', () => {
+  const night = { on: true, start: 21 * 60, end: 6 * 60 };
+  const at = (h) => new Date(2026, 0, 1, h, 0);
+  assert.equal(inSchedule(night, at(23)), true);
+  assert.equal(inSchedule(night, at(3)), true);
+  assert.equal(inSchedule(night, at(12)), false);
+  assert.equal(inSchedule({ ...night, on: false }, at(12)), true);
+  assert.equal(batteryStops(0.15, false, 20), true);
+  assert.equal(batteryStops(0.15, true, 20), false, 'charging');
+  assert.equal(batteryStops(null, false, 20), false, 'unknown level never stops');
+  assert.equal(batteryStops(0.05, false, 0), false, 'Never');
+  assert.equal(allDayMayRun({ ...DEFAULT_BGVOICE.allDay, on: false }, at(23), 0.9, false), false, 'off by default');
+  assert.equal(allDayMayRun({ on: true, schedule: night, stopBelow: 20, warningSeen: true }, at(12), 0.9, false), false);
+  assert.equal(allDayMayRun({ on: true, schedule: night, stopBelow: 20, warningSeen: true }, at(23), 0.9, false), true);
+});
+test('saved choices are cleaned', () => {
+  const c = cleanBgVoice({ volume: 9, source: 'x', speed: 'zzz', allDay: { on: true, stopBelow: 7, schedule: { on: true, start: -5, end: 99999 } } });
+  assert.equal(c.volume, VOLUME.max); assert.equal(c.source, 'device'); assert.equal(c.speed, 'normal');
+  assert.equal(c.allDay.stopBelow, 20); assert.equal(c.allDay.schedule.start, 0); assert.equal(c.allDay.schedule.end, 1439);
+  assert.deepEqual(cleanBgVoice('not json'), DEFAULT_BGVOICE);
+});
+test('what each device can do is stated honestly', () => {
+  assert.equal(capsFor('ios', false).runAllDay, false);
+  assert.equal(capsFor('ios', false).overOtherApps, false);
+  assert.equal(capsFor('web', false).runAllDay, false);
+  assert.equal(capsFor('web', false).screenOff, 'none');
+  assert.equal(capsFor('web', false, true).screenOff, 'installed-web');
+  assert.equal(capsFor('android', false).runAllDay, false, 'no helper in this build');
+  assert.equal(capsFor('android', true).runAllDay, true);
+});
+test('status card reads "Active: N lines, every N seconds, voice on"', () => {
+  assert.equal(statusText(12, 10, true, 'en'), 'Active: 12 lines, every 10 seconds, voice on');
+});
+test('all text has English, Punjabi and Hindi, and makes no claim about the mind', () => {
+  const all = [];
+  const walk = (o) => { if (o && typeof o === 'object') { if ('en' in o && 'pa' in o && 'hi' in o) { for (const k of ['en', 'pa', 'hi']) { assert.ok(Array.isArray(o[k]) ? o[k].length : String(o[k]).trim(), 'empty ' + k); all.push(...[].concat(o[k])); } } else Object.values(o).forEach(walk); } };
+  walk(V);
+  assert.ok(all.length > 100);
+  const bad = /subliminal|subconscious|reprogram|hypno|ultrasonic.*(play|use)|cure|heal|rewire/i;
+  for (const s of helpLines('en')) assert.ok(!bad.test(s.replace(/no hidden or ultrasonic sound/i, '')), s);
+  for (const s of all.filter((x) => /[A-Za-z]{4}/.test(x))) assert.ok(!/subconscious|reprogram|hypno|rewire|cure/i.test(s), s);
+});
+test('no hidden sound, no millisecond flashes, no test-encoding in the code', () => {
+  const src = ['BackgroundVoice.tsx', 'bgvoice.ts', 'bgvoiceStore.ts'].map((f) => fs.readFileSync('src/affirmations/' + f, 'utf8')).join('\n') + fs.readFileSync('app/affirmations/voice.tsx', 'utf8');
+  assert.ok(!/ultrasonic[^\n]*(frequency|hz)|19000|20000|encod/i.test(src.replace(/NO hidden, ultrasonic[^\n]*/i, '')), 'no hidden-audio code');
+});
+test('Android helper: no boot receiver, foreground service of media type, wake lock bounded', () => {
+  const plugin = fs.readFileSync('plugins/withBgVoice.js', 'utf8');
+  assert.ok(!/RECEIVE_BOOT_COMPLETED|BOOT_COMPLETED/.test(plugin.replace(/No boot receiver[^\n]*/g, '')));
+  assert.match(plugin, /foregroundServiceType': 'mediaPlayback'/);
+  const svc = fs.readFileSync('modules/sangat-bgvoice/android/src/main/java/expo/modules/sangatbgvoice/BgVoiceService.kt', 'utf8');
+  assert.match(svc, /WAKE_LOCK_MAX_MS/);
+  assert.match(svc, /START_NOT_STICKY/);
+  const { apply, PERMISSIONS } = createRequire(import.meta.url)('../../plugins/withBgVoice.js');
+  const m = apply({ 'uses-permission': [], application: [{}] });
+  const twice = apply(m);
+  assert.equal(twice['uses-permission'].length, PERMISSIONS.length, 'safe to run twice');
+  assert.equal(twice.application[0].service.length, 1);
+});
+console.log(`${n} tests passed`);

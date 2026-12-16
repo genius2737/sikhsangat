@@ -1,0 +1,90 @@
+package expo.modules.sangatbgvoice
+
+import android.app.NotificationManager
+import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.media.AudioManager
+import android.net.Uri
+import android.os.BatteryManager
+import android.os.Build
+import android.os.PowerManager
+import android.provider.Settings
+import androidx.core.content.ContextCompat
+import expo.modules.kotlin.exception.Exceptions
+import expo.modules.kotlin.modules.Module
+import expo.modules.kotlin.modules.ModuleDefinition
+
+// JavaScript's door to the foreground service and the three permission screens. Every function that changes something is
+// called only from a button the person taps (Start, a permission "Open settings", Stop); nothing runs on its own.
+class BgVoiceModule : Module() {
+  private val context: Context
+    get() = appContext.reactContext ?: throw Exceptions.ReactContextLost()
+
+  override fun definition() = ModuleDefinition {
+    Name("SangatBgVoice")
+    Events("onAction")
+
+    OnStartObserving { BgVoiceService.onAction = { a -> sendEvent("onAction", mapOf("action" to a)) } }
+    OnStopObserving { BgVoiceService.onAction = null }
+
+    // True only in a build that asks for "show over other apps" (the overlay feature); otherwise that row is not offered.
+    Function("overlayInBuild") {
+      @Suppress("DEPRECATION")
+      val info = context.packageManager.getPackageInfo(context.packageName, PackageManager.GET_PERMISSIONS)
+      info.requestedPermissions?.contains("android.permission.SYSTEM_ALERT_WINDOW") == true
+    }
+    // Asked just before a line is spoken: "incall", "other" (something else is playing) or "free".
+    Function("soundState") {
+      val am = context.getSystemService(AudioManager::class.java)
+      if (am.mode != AudioManager.MODE_NORMAL) "incall" else if (am.isMusicActive) "other" else "free"
+    }
+    Function("canDrawOverlays") { Settings.canDrawOverlays(context) }
+    Function("notificationsAllowed") {
+      val nm = context.getSystemService(NotificationManager::class.java)
+      nm.areNotificationsEnabled()
+    }
+    Function("batteryOptimisationIgnored") {
+      context.getSystemService(PowerManager::class.java).isIgnoringBatteryOptimizations(context.packageName)
+    }
+    Function("isRunning") { BgVoiceService.running }
+
+    Function("openOverlaySettings") {
+      open(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:${context.packageName}")))
+    }
+    Function("openNotificationSettings") {
+      if (Build.VERSION.SDK_INT >= 26) open(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName))
+      else open(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:${context.packageName}")))
+    }
+    // The system's own "stop optimising this app?" question; the person answers it. Nothing is changed without that answer.
+    Function("openBatterySettings") {
+      open(Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:${context.packageName}")))
+    }
+
+    Function("batteryInfo") {
+      val bm = context.getSystemService(BatteryManager::class.java)
+      val pct = bm.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY)
+      mapOf("level" to (if (pct in 0..100) pct / 100.0 else -1.0), "charging" to bm.isCharging)
+    }
+
+    Function("start") { title: String, text: String, pause: String, play: String, stop: String ->
+      ContextCompat.startForegroundService(context, BgVoiceService.intent(context, BgVoiceService.ACTION_START, title, text, pause, play, stop))
+      true
+    }
+    Function("setPlaying") { on: Boolean, text: String ->
+      if (BgVoiceService.running) context.startService(BgVoiceService.intent(context, if (on) BgVoiceService.ACTION_PLAY else BgVoiceService.ACTION_PAUSE, text = text))
+      BgVoiceService.running
+    }
+    Function("stop") {
+      if (BgVoiceService.running) context.startService(BgVoiceService.intent(context, BgVoiceService.ACTION_STOP))
+      true
+    }
+    // "Minimise when started": send the app to the back, like pressing Home.
+    Function("minimise") { appContext.currentActivity?.moveTaskToBack(true) ?: false }
+  }
+
+  private fun open(i: Intent): Boolean {
+    i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+    return try { context.startActivity(i); true } catch (e: Exception) { false }
+  }
+}
