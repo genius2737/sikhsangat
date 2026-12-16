@@ -6,9 +6,11 @@ import { joinClosingMarks } from '../reader/closing.ts';
 export const APP_NAME = 'Sangat Saathi';
 export const CARD_W = 1080;
 export const CARD_H = 1350;
+export const WALL_W = 1080; // phone wallpaper (feat_daily_quote), a tall 9:19.5 picture
+export const WALL_H = 2340;
 const CREAM = '#F5EFE4', NAVY = '#12303F', GOLD = '#F2B134';
 const GURMUKHI_FONT = "'Noto Sans Gurmukhi', 'Raavi', 'Gurmukhi MN', sans-serif";
-const LATIN_FONT = "'DM Sans', 'Segoe UI', Arial, sans-serif";
+const LATIN_FONT = "'DM Sans', 'Noto Sans Devanagari', 'Segoe UI', Arial, sans-serif";
 
 export const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
@@ -53,6 +55,21 @@ export function verseCardSvg(v: CardVerse): string {
   return frame(inner, v.ang ? `Ang ${v.ang}` : 'Gurbani');
 }
 
+// Wallpaper (feat_daily_quote): the same look as the verse card, made tall for a phone. The upper third is left clear
+// for the lock-screen clock. Gurmukhi is written through exactly as given (only XML-escaped); meaning is optional.
+export function wallpaperSvg(v: CardVerse): string {
+  const g = wrap(v.gurmukhi, 20).slice(0, 7);
+  const e = v.english ? wrap(v.english, 38).slice(0, 7) : [];
+  const gy = 1000, gGap = 128;
+  const ey = gy + g.length * gGap + 50;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${WALL_W}" viewBox="0 0 ${WALL_W} ${WALL_H}">`
+    + `<rect width="${WALL_W}" height="${WALL_H}" fill="${NAVY}"/>`
+    + lines(g, WALL_W / 2, gy, 88, gGap, CREAM, GURMUKHI_FONT, 700)
+    + `<rect x="440" y="${gy - 150}" width="200" height="8" fill="${GOLD}"/>`
+    + lines(e, WALL_W / 2, ey, 38, 58, '#D9D2C2', LATIN_FONT)
+    + `<text x="${WALL_W / 2}" y="${WALL_H - 200}" font-size="34" font-family="${LATIN_FONT}" fill="${GOLD}" text-anchor="middle">${esc((v.ang ? `Ang ${v.ang}  ·  ` : '') + APP_NAME)}</text>`
+    + `</svg>`;
+}
 export type CardProgress = { title: string; done: number; total: number; line?: string };
 
 export function progressCardSvg(p: CardProgress): string {
@@ -66,7 +83,7 @@ export function progressCardSvg(p: CardProgress): string {
   return frame(inner, 'Learning on ' + APP_NAME);
 }
 
-export const cardFileName = (kind: 'verse' | 'progress', when = new Date()) =>
+export const cardFileName = (kind: 'verse' | 'progress' | 'wallpaper', when = new Date()) =>
   `sangat-saathi-${kind}-${when.getFullYear()}${String(when.getMonth() + 1).padStart(2, '0')}${String(when.getDate()).padStart(2, '0')}`;
 
 // Phones: this page draws the card on a canvas and posts it back as a PNG data address ('error' if it cannot).

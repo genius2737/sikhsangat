@@ -710,6 +710,8 @@
     // Audio clean: a page in this dashboard only. No API: the files are opened from this PC in the browser.
     { flag: 'feat_preview_stamp', open: '', admin: true, note: 'No API of its own: the preview server adds the line to /api/content. A normal server shows nothing.',
       works: ['In the preview: "Built ..., commit ..." at the foot of the app screen and of this dashboard', 'A plain refresh after an update shows the new time and commit', 'Switch off, or any server that is not the preview: no line'] },
+    { flag: 'feat_daily_quote', open: 'daily-quote', note: 'Uses the day’s Hukamnama: nothing to show until it has been fetched.',
+      works: ['One line of the day as a card or a phone wallpaper', 'Save and Share', 'An optional daily reminder'] },
     { flag: 'feat_audio_clean', open: '', admin: true,note: 'No API: the page opens the two folders on this PC in your browser. Nothing is uploaded, served or stored by the server.',
       works: ['The PC tool (scripts/audio-clean) makes cleaned copies of owner-held files in D:\\Claude\\own-audio into D:\\Claude\\clean and writes audio-clean-report.csv; originals never change',
         'Gentle chain only: highpass 80 Hz, lowpass 12 kHz, light afftdn, loudnorm; no pitch, speed, tempo, formant or voice effects',

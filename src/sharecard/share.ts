@@ -6,15 +6,15 @@ import { File, Paths } from 'expo-file-system';
 import { CARD_H, CARD_W } from './logic';
 import { renderPng } from './raster';
 
-export async function shareCard(svg: string, name: string): Promise<void> {
+export async function shareCard(svg: string, name: string, w = CARD_W, h = CARD_H): Promise<void> {
   if (Platform.OS === 'web') {
     const url = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }));
     try {
       const img = new Image();
       await new Promise<void>((ok, bad) => { img.onload = () => ok(); img.onerror = () => bad(new Error('card')); img.src = url; });
       const c = document.createElement('canvas');
-      c.width = CARD_W; c.height = CARD_H;
-      c.getContext('2d')!.drawImage(img, 0, 0, CARD_W, CARD_H);
+      c.width = w; c.height = h;
+      c.getContext('2d')!.drawImage(img, 0, 0, w, h);
       const a = document.createElement('a');
       a.href = c.toDataURL('image/png'); a.download = name + '.png';
       document.body.appendChild(a); a.click(); a.remove();
