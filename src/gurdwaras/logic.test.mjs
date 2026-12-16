@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import {
   FinderError, LOCATION_NOTICE, OVERPASS, _resetGeocoder, addressOf, osmUrl, distanceKm, errorText, findGurdwaras, formatKm,
-  geocodeCity, overpassQuery, parseOverpass, savedLabel, shareText, toSaved,
+  geocodeCity, overpassQuery, cleanPhone, cleanWebsite, directionsUrl, parseOverpass, savedLabel, shareText, toSaved,
 } from './logic.ts';
 
 let n = 0;
@@ -19,6 +19,18 @@ const sample = {
     { type: 'node', id: 5, tags: { name: 'no coords' } },
   ],
 };
+
+await test('details: phone and website only when OpenStreetMap has them', () => {
+  const r = parseOverpass({ elements: [
+    { type: 'node', id: 1, lat: 51.5, lon: -0.37, tags: { name: 'A', phone: '+44 20 8571 1234; +44 1', 'contact:website': 'example.org/gurdwara' } },
+    { type: 'node', id: 2, lat: 51.6, lon: -0.37, tags: { name: 'B', phone: 'call me', website: 'javascript:alert(1)' } },
+  ] }, southall);
+  assert.equal(r[0].phone, '+44 20 8571 1234'); assert.equal(r[0].website, 'https://example.org/gurdwara');
+  assert.equal(r[1].phone, ''); assert.equal(r[1].website, '');
+  assert.equal(cleanPhone('12'), ''); assert.equal(cleanWebsite('ftp://x.org'), '');
+  assert.equal(toSaved({ savedAt: 1, places: [{ name: 'A', lat: 1, lon: 2, km: 3, phone: '+44 20 8571 1234', website: 'data:x' }] }).places[0].website, '');
+  assert.equal(directionsUrl({ lat: 51.5, lon: -0.37 }), 'https://www.openstreetmap.org/directions?to=51.5%2C-0.37');
+});
 
 await test('distance and formatting', () => {
   assert.ok(Math.abs(distanceKm({ lat: 51.5074, lon: -0.1278 }, { lat: 31.634, lon: 74.8723 }) - 6315) < 20); // London to Amritsar
