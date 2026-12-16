@@ -5,7 +5,7 @@ import { Button, ListItem, Screen, type IconName } from '@/ui';
 import { EmptySaved } from '@/art';
 import { StateNote, Group } from '@/page/parts';
 import { useApp } from '@/store';
-import { useRemovedRecordings } from '@/library/hooks';
+import { useRecordingChanges } from '@/library/hooks';
 import { getHukamnamaOn } from '@/api/banidb';
 import { dateOfKey, loadSaved, orphans } from '@/favourites/savedHukam';
 import { NITNEM } from '@/data/nitnem';
@@ -67,7 +67,7 @@ export default function Favorites() {
   const sakhis = useSakhis();
   const folders = useFavFolders();
   const names = useNamesById(shortlistIds(state.favorites));
-  const removed = useRemovedRecordings();
+  const changes = useRecordingChanges();
   const radioRows = useRadioRows();
   const stations = allStations(stationGroups(radioRows, { group: { title: '', rows: [] }, href: '' }, false));
 
@@ -104,10 +104,10 @@ export default function Favorites() {
       case 'shabad': case 'track': case 'news': case 'lesson': case 'video': case 'pothi': case 'gutka': {
         // Kinds saved with the folder picker (feat_fav_folders): the title was kept when it was saved.
         // A recording the owner removed stays in the list and says so (GET /api/kirtan-removed).
-        if (kind === 'track' && removed.has(v)) return { key, kind, title: state.favMeta[key]?.title || 'Recording', note: 'This recording was removed', gone: true, icon: 'bookmark-outline' };
+        if (kind === 'track' && changes.removed.has(v)) return { key, kind, title: state.favMeta[key]?.title || 'Recording', note: 'This recording was removed', gone: true, icon: 'bookmark-outline' };
         const to = routeFor(key);
         const icon: IconName = kind === 'news' ? 'newspaper-outline' : kind === 'video' ? 'play-circle-outline' : 'bookmark-outline';
-        return { key, kind, title: state.favMeta[key]?.title || key, note: state.favMeta[key]?.sub, icon, open: to ? () => router.push({ pathname: to.pathname, params: to.params } as never) : undefined };
+        return { key, kind, title: state.favMeta[key]?.title || key, note: kind === 'track' ? changes.ragi(v, state.favMeta[key]?.sub) : state.favMeta[key]?.sub, icon, open: to ? () => router.push({ pathname: to.pathname, params: to.params } as never) : undefined };
       }
       default:
         return { key, kind: 'other', title: key, icon: 'bookmark-outline' };

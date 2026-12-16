@@ -69,6 +69,7 @@ const review = require('./review');
 const kirtanLib = require('./kirtanlibrary');
 const rowHide = require('./rowhide');
 const kirtanRemoved = require('./kirtanremoved');
+const ragiNames = require('./raginames');
 const { filterRows } = require('./searchkey.js');
 const adminsearch = require('./adminsearch');
 const ask = require('./ask');
@@ -391,8 +392,9 @@ function save(c, rows) {
   const tmp = file(c) + '.tmp';
   fs.writeFileSync(tmp, JSON.stringify(rows, null, 2));
   fs.renameSync(tmp, file(c));
-  fs.writeFileSync(path.join(DATA_DIR, 'version.json'), JSON.stringify({ version: Date.now() }));
+  bumpVersion();
 }
+function bumpVersion() { fs.writeFileSync(path.join(DATA_DIR, 'version.json'), JSON.stringify({ version: Date.now() })); }
 function version() {
   try { return JSON.parse(fs.readFileSync(path.join(DATA_DIR, 'version.json'), 'utf8')).version; } catch { return 0; }
 }
@@ -594,9 +596,19 @@ function saveTitleMap(data) {
   fs.renameSync(titleMapFile + '.tmp', titleMapFile);
 }// Tracks removed from the Kirtan library in the dashboard: every public answer is built without them.
 const removedStore = kirtanRemoved.create(DATA_DIR);
-const listedKirtan = () => { const off = removedStore.blocked(); return load('kirtan').filter((r) => !off.has(`list:${r.id}`)); };
+// Ragi names the owner moved or merged (backend/raginames.js): only the shown name changes, never the stored files.
+const ragiStore = ragiNames.create(DATA_DIR, { onChange: bumpVersion });
+const rename = {
+  canon: ragiStore.canon,
+  nameOf: ragiStore.nameOf,
+  moved: (id, base) => { const m = ragiStore.data().moves[id]; return !!m && m.base === base; },
+};
+const listedKirtan = () => {
+  const off = removedStore.blocked();
+  return load('kirtan').filter((r) => !off.has(`list:${r.id}`)).map((r) => (r.artist ? { ...r, artist: ragiStore.nameOf(`list:${r.id}`, String(r.artist).trim()) } : r));
+};
 function library() {
-  const m = mtimeOf(libFile), key = `${m}:${mtimeOf(libSettingsFile)}:${mtimeOf(libCreditsFile)}:${removedStore.stamp()}`;
+  const m = mtimeOf(libFile), key = `${m}:${mtimeOf(libSettingsFile)}:${mtimeOf(libCreditsFile)}:${removedStore.stamp()}:${ragiStore.stamp()}`;
   if (key === lib.key) return lib.index;
   if (!m) { lib = { key, data: null, index: null, error: '' }; return null; }
   let data = lib.data, error = '';
@@ -605,7 +617,10 @@ function library() {
   }
   const off = removedStore.blocked();
   const listed = data && { ...data, tracks: data.tracks.filter((t) => !off.has(`library:${t.id}`)) };
-  lib = { key, data, listed, error, index: data ? buildIndex(listed, librarySettings(), libraryCredits()) : null };
+  const index = data ? buildIndex(listed, librarySettings(), libraryCredits(), rename) : null;
+  // The stored tracks as shown (bani audio, Pothi and dashboard tables read these).
+  const names = new Map(index ? index.ragiNames().filter((x) => x.artist !== x.base).map((x) => [x.id, x.artist]) : []);
+  lib = { key, data, listed: names.size ? { ...listed, tracks: listed.tracks.map((t) => (names.has(t.id) ? { ...t, artist: names.get(t.id) } : t)) } : listed, error, index };
   return lib.index;
 }
 function saveLibrarySetting(...changes) {
@@ -1036,6 +1051,66 @@ function dropKirtanRows(rowIds) {
   save('kirtan', rows.filter((r) => !drop.has(String(r.id))));
 }
 
+// Ragi names (backend/raginames.js): Move to ragi, Merge ragi names and Check ragi names, behind the admin sign-in.
+//   GET  /api/admin/kirtan-ragis            every name with its track count, the merges and the moves
+//   GET  /api/admin/kirtan-ragis/check      ragi values that are not a person, with a suggestion where the source gives one
+//   POST /api/admin/kirtan-ragis/move { ids, name } or { items: [{ ids, name }] }   undo { hid? }
+//   POST /api/admin/kirtan-ragis/merge { names, canonical }   unmerge { canonical, alias? }   leave { key }
+// Source page credits gathered by scripts/ragis/not-a-name.cjs (the server never fetches).
+const pageCredits = (() => { try { return require('./ragi-page-credits.json'); } catch { return { pages: {}, batch: '', items: [] }; } })();
+// entry id -> stored name, for every entry a move may change.
+function ragiBases() {
+  const index = library();
+  return new Map([
+    ...(index ? index.ragiNames().map((x) => [`library:${x.id}`, x.base]) : []),
+    ...load('kirtan').map((r) => [`list:${r.id}`, String(r.artist || '').trim()]),
+  ]);
+}
+// Every listed entry of the Kirtan library and the SikhLive Library: { id, title, ragi, page, album }.
+function ragiEntries() {
+  const index = library();
+  return [
+    ...(index ? index.everyTrack().map((t) => ({ id: `library:${t.id}`, title: t.title, ragi: t.artist, page: t.page || '', album: t.album || '' })) : []),
+    ...listedKirtan().filter((r) => !kirtanLib.isLiveFeed(r)).map((r) => ({ id: `list:${r.id}`, title: String(r.title || ''), ragi: String(r.artist || '').trim(), page: String(r.url || ''), album: '' })),
+  ];
+}
+async function kirtanRagisRoute(req, res, parts) {
+  const action = parts[3] || '';
+  const reply = (obj) => send(res, 200, obj, { 'Cache-Control': 'no-store' });
+  try {
+    if (parts[4]) return send(res, 404, { error: 'not found' });
+    if (req.method === 'GET' && !action) {
+      const count = new Map();
+      for (const e of ragiEntries()) if (e.ragi) count.set(e.ragi, (count.get(e.ragi) || 0) + 1);
+      const { merges, history } = ragiStore.data();
+      return reply({
+        names: [...count].map(([name, n]) => ({ name, count: n })).sort((a, b) => a.name.localeCompare(b.name)),
+        merges: Object.entries(merges).map(([canonical, aliases]) => ({ canonical, aliases })),
+        history: history.map((h) => ({ hid: h.hid, at: h.at, kind: h.kind, undone: !!h.undone, count: h.changes.length,
+          from: [...new Set(h.changes.map((c) => c.from))].slice(0, 5), to: [...new Set(h.changes.map((c) => c.to))].slice(0, 5) })),
+      });
+    }
+    if (req.method === 'GET' && action === 'check') {
+      return reply({ rows: ragiNames.scan(ragiEntries(), { pageCredits: pageCredits.pages, leave: ragiStore.data().leave, canon: ragiStore.canon }) });
+    }
+    if (req.method !== 'POST') return send(res, 404, { error: 'not found' });
+    const b = await body(req, 2_000_000);
+    if (action === 'move') {
+      const items = Array.isArray(b.items) ? b.items : [{ ids: b.ids, name: b.name }];
+      if (!items.length || items.length > 2000) return send(res, 400, { error: 'items must be 1 to 2000', field: 'items' });
+      return reply(ragiStore.move(items.map((x) => ({ ids: kirtanRemoved.requestIds(x, { needsNumber: false }), name: x && x.name })), ragiBases()));
+    }
+    if (action === 'undo') return reply(ragiStore.undo(typeof b.hid === 'string' ? b.hid : ''));
+    if (action === 'merge') { ragiStore.merge(b.names, b.canonical); return reply({ ok: true }); }
+    if (action === 'unmerge') { ragiStore.unmerge(String(b.canonical || ''), typeof b.alias === 'string' ? b.alias : ''); return reply({ ok: true }); }
+    if (action === 'leave') { ragiStore.leave(b.key); return reply({ ok: true }); }
+    return send(res, 404, { error: 'not found' });
+  } catch (e) {
+    if (!e.status) throw e;
+    return send(res, e.status, { error: e.message, field: e.field });
+  }
+}
+
 // Karaoke in the Kirtan library: track id -> 'A' | 'B' for every Library track whose kirtan line timings file in
 // DATA_DIR/wordsync (the files deploy-kirtan.cjs copies) is graded A or B and deployable, and not hidden in the
 // dashboard: exactly the tracks GET /api/library/track/:id/lines serves, so the badge never promises lines the app
@@ -1212,7 +1287,10 @@ const server = http.createServer(async (req, res) => {
     }
     // GET /api/kirtan-removed -> { ids }: the removed Library recordings, so a phone's saved copy says so.
     if (req.method === 'GET' && parts[1] === 'kirtan-removed' && !parts[2]) {
-      return sendCached(req, res, { ids: [...removedStore.blocked()].filter((id) => id.startsWith('library:')).map((id) => id.slice(8)) });
+      // names: Library tracks whose ragi was moved or merged, so favourites saved under the old name show the new one.
+      const index = library();
+      const names = Object.fromEntries(index ? index.ragiNames().filter((x) => x.artist !== x.base).map((x) => [x.id, x.artist]) : []);
+      return sendCached(req, res, { ids: [...removedStore.blocked()].filter((id) => id.startsWith('library:')).map((id) => id.slice(8)), names });
     }
     if (req.method === 'GET' && SCHEMA[parts[1]]) return send(res, 200, publicRows(parts[1]));
 
@@ -1263,13 +1341,14 @@ const server = http.createServer(async (req, res) => {
       // list (they are left out of the app), and each entry's own row for Play and Preview.
       //   GET /api/admin/kirtan-library?raga=&ragi=&q=&from=&offset=&limit=
       if (parts[2] === 'kirtan-removed') return kirtanRemovedRoute(req, res, parts, url);
+      if (parts[2] === 'kirtan-ragis') return await kirtanRagisRoute(req, res, parts);
       // ids=1: every id the filters match (Select all N results), with the first titles for the confirm box.
       if (parts[2] === 'kirtan-library' && parts[3] === 'ids' && !parts[4] && req.method === 'GET') {
         const q = kirtanLib.parseQuery(url.searchParams);
         if (q.error) return send(res, 400, { error: q.error, field: q.field });
         const all = kirtanAdminEntries(url.searchParams.get('hidden') === '1');
         const items = kirtanLib.query(all, { ...q.opts, offset: 0, limit: all.length || 1, maxLimit: all.length || 1 }).items;
-        return send(res, 200, { items: items.map((e) => ({ id: e.id, title: e.title })) }, { 'Cache-Control': 'no-store' });
+        return send(res, 200, { items: items.map((e) => ({ id: e.id, title: e.title, ragi: e.ragi })) }, { 'Cache-Control': 'no-store' });
       }
       if (parts[2] === 'kirtan-library' && !parts[3] && req.method === 'GET') {
         const q = kirtanLib.parseQuery(url.searchParams);
@@ -1286,7 +1365,7 @@ const server = http.createServer(async (req, res) => {
           from: { list: entries.filter((e) => e.from === 'list').length, library: entries.filter((e) => e.from === 'library').length },
           via: entries.reduce((m, e) => { m[e.via || 'none'] = (m[e.via || 'none'] || 0) + 1; return m; }, {}),
           live: rows.filter(kirtanLib.isLiveFeed).map((r) => ({ id: r.id, title: r.title, url: r.url })),
-          notShown: rows.filter((r) => !listen.isShown(r)).length, hiddenTracks: hidden.length, removedTracks: removedStore.list().length,
+          notShown: rows.filter((r) => !listen.isShown(r)).length, hiddenTracks: hidden.length, removedTracks: removedStore.list().length, canUndo: ragiStore.data().history.some((h) => !h.undone),
           portals: kirtanLib.portals(entries).map((e) => ({ ...kirtanLib.publicEntry(e), row: e.row })),
           featureOn: config.feat_kirtan_library === 'on', libraryOn: config.feat_library === 'on', labels: kirtanLib.LABELS, unknown: kirtanLib.UNKNOWN,
         });
@@ -1487,4 +1566,6 @@ const server = http.createServer(async (req, res) => {
   }
 });
 
+// Source page credits shipped with the app: applied once, listed under Moves history so they can be undone.
+try { if (pageCredits.batch) ragiStore.seed(pageCredits.batch, pageCredits.items, ragiBases()); } catch (e) { console.error('ragi page credits not applied:', e.message); }
 server.listen(PORT, () => console.log(`Sangat Saathi backend on http://localhost:${PORT}  (dashboard: /admin)`));

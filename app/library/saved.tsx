@@ -10,7 +10,7 @@ import { EmptySaved } from '@/art';
 import { StateNote } from '@/page/parts';
 import { formatBytes, plural, totalBytes } from '@/library/logic';
 import { deleteAllOffline, deleteOffline, forgetFailed, saveForOffline, setWifiOnly, useOffline } from '@/library/offline';
-import { useRemovedRecordings } from '@/library/hooks';
+import { useRecordingChanges } from '@/library/hooks';
 import { LibraryHeader, LibraryOff, TrackRow, useLibraryOn, useListStyle } from '@/library/components';
 import { ScopedBox, useScoped } from '@/search/Scoped';
 import { TEXT_OF } from '@/search/scopes';
@@ -62,8 +62,9 @@ export default function Saved() {
   const manager = useContent().on('download_manager');
   const list = useListStyle();
   const off = useOffline();
-  const removed = useRemovedRecordings();
-  const scoped = useScoped('library-saved', off.saved, TEXT_OF.track);
+  const { removed, ragi } = useRecordingChanges();
+  const named = off.saved.map((s) => ({ ...s, artist: ragi(s.id, s.artist) ?? s.artist }));
+  const scoped = useScoped('library-saved', named, TEXT_OF.track);
   const playable = scoped.shown.filter((s) => !removed.has(s.id));
   if (!enabled) return <FlatList {...list} data={[]} renderItem={null} ListHeaderComponent={<LibraryOff />} />;
   return (

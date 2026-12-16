@@ -14,6 +14,9 @@
 //  5. Sorting and searching ignore titles (sortKey, matchName).
 //  6. Unknown, other, various or blank shows as "Unknown ragi" (never blank).
 // Nothing here edits a source file or BaniDB text; it only changes how a name is shown and grouped.
+import { foldLatin } from '../../backend/namefold.js';
+
+export { foldLatin };
 export type Lang = 'en' | 'pa' | 'hi';
 
 // Title -> display form and the spellings that mean it (Roman, Gurmukhi, Devanagari).
@@ -51,14 +54,6 @@ const titleById = new Map(TITLES.map((t) => [t.id, t]));
 const titleOfWord = new Map<string, string>();
 for (const t of TITLES) for (const w of t.words) titleOfWord.set(w.toLowerCase(), t.id);
 
-// Latin spelling folded to a comparison form: Avtar / Aavtar / Awtar, Singh / Sing, Harjinder / Harjender are one.
-export function foldLatin(w: string): string {
-  let s = w.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]/g, '');
-  s = s.replace(/^(sin?g?h?a?)$/, 'singh').replace(/^sngh$/, 'singh').replace(/^(kaur|kour|kaor|kor)$/, 'kaur');
-  s = s.replace(/ee|ii/g, 'i').replace(/oo|uu/g, 'u').replace(/aa/g, 'a').replace(/w/g, 'v').replace(/e/g, 'i');
-  s = s.replace(/([bcdfghjklmnpqrstvxyz])\1+/g, '$1').replace(/([bcdgjkpt])h/g, '$1');
-  return s;
-}
 const foldWord = (w: string) => (scriptOf(w) === 'latin' ? foldLatin(w) : w.normalize('NFC'));
 
 export type Parsed = {
