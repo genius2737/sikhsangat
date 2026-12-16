@@ -72,6 +72,9 @@ const kirtanRemoved = require('./kirtanremoved');
 const ragiNames = require('./raginames');
 const { filterRows } = require('./searchkey.js');
 const adminsearch = require('./adminsearch');
+const structure = require('./structure');
+const structureStore = require('./structurestore');
+const structureAdmin = require('./structureadmin');
 const ask = require('./ask');
 const dailyHukamnama = require('./dailyhukamnama');
 const news = require('./news');
@@ -472,6 +475,7 @@ const CONFIG_FIELDS = [
   { key: 'feat_paath_audio', label: 'Feature: Paath audio (Listen on the official player, and Follow along on every bani)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_nitnem_folder', label: 'Feature: Nitnem folder with ragis (add a bani by a chosen ragi to the Nitnem folder from the reader and the player, reorder, play the whole folder in order and resume; needs Favourites with folders and the Library on)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_fav_folders', label: 'Feature: Favourites with folders (heart on every kind of item, Nitnem and Kirtan example folders, rename, delete with undo, move, sort, search, export and import; kept on the phone)', type: 'select', options: ['on', 'off'] },
+  { key: 'feat_granths_regroup', label: 'Feature: Granths only, with Banis and Amrit Keertan inside Gutkas and Pothi Sahib, and the App structure editor here (needs Granths and Banis and Gutkas and Pothi Sahib on)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_bani_audio_fix', label: 'Feature: Bani audio fix (a bani page also plays Approved Library recordings without word timings, says plainly when a bani has no audio yet, and the Bani audio gaps form in the dashboard)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_bani_folders', label: 'Feature: One folder per bani in Paath audio (every reciter version inside; needs Paath audio on)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_my_nitnem', label: 'Feature: Add to my Nitnem (the person builds a daily list of banis, each with the reciters they chose; needs Paath audio on)', type: 'select', options: ['on', 'off'] },
@@ -958,6 +962,7 @@ function sendAdmin(res) {
     .replace('/* mediaresolve.js */', () => fs.readFileSync(path.join(__dirname, 'mediaresolve.js'), 'utf8'))
     .replace('/* adminplay.js */', () => fs.readFileSync(path.join(__dirname, 'adminplay.js'), 'utf8'))
     .replace('/* adminpreview.js */', () => fs.readFileSync(path.join(__dirname, 'adminpreview.js'), 'utf8'))
+    .replace('/* adminstructure.js */', () => fs.readFileSync(path.join(__dirname, 'adminstructure.js'), 'utf8'))
     // In-app keyboard (feat_keyboard): the app's own keys and Phonetic typing (backend/keyboard.js), and the panel.
     .replace('/* keyboard.js */', () => fs.readFileSync(path.join(__dirname, 'keyboard.js'), 'utf8'))
     .replace('/* adminkeyboard.js */', () => fs.readFileSync(path.join(__dirname, 'adminkeyboard.js'), 'utf8'))
@@ -1168,6 +1173,28 @@ const askApi = ask.routes({
 // and sends a rare alert (with its own guardrails) while feat_news_alerts is on.
 const newsApi = news.routes({ dataDir: DATA_DIR, send, body, clientIp, config: loadConfig });
 
+// The app's tree of Granths, banis and Amrit Keertan (backend/structure.js, feat_granths_regroup): the dashboard edits it,
+// the app gets the changes with the content. Every bani BaniDB lists and every Amrit Keertan heading, names only.
+const readList = (name, key) => { try { return JSON.parse(fs.readFileSync(path.join(__dirname, name), 'utf8'))[key] || []; } catch { return []; } };
+const treeBanis = readList('search-banis.json', 'banis').map((b) => ({ id: b.id, gurmukhi: b.gurmukhi, translit: b.en, hindi: b.hi }));
+const baseTree = structure.defaultTree(treeBanis, readList('keertan-headings.json', 'headings').map((h) => ({ id: h.id, gurmukhi: h.gurmukhi, translit: h.en })));
+const tree = structureStore.create(DATA_DIR, { base: () => baseTree, onChange: bumpVersion });
+let recCache = { key: '' };
+function treeRecordings() {
+  const index = library();
+  const key = [lib.key, mtimeOf(ownedFile), mtimeOf(file('bani_audio')), mtimeOf(wordsDir)].join(':');
+  if (key !== recCache.key) recCache = { key, value: structureAdmin.recordings({
+    baniIds: treeBanis.map((b) => b.id),
+    forBani: (id) => (index ? baniTracksFixed(index, id) : []),
+    paathRows: () => load('bani_audio'),
+    owned: ownedAudio,
+    sehaj: require('../src/data/seed/sehaj_mehnga.json').tracks,
+    pathTracks: () => (index ? index.everyTrack().filter((t) => t.heading === 'Nitnem and Paths') : []),
+  }) };
+  return recCache.value;
+}
+const regroupOn = () => loadConfig().feat_granths_regroup === 'on';
+
 // Admin search (backend/adminsearch.js, feat_admin_search): every list the dashboard edits, searched at once on this
 // server. Each list's keys are built once and kept until that list changes (its file, the Library, the Pothi, the inbox).
 const adminSearch = adminsearch.createSearch({
@@ -1178,6 +1205,7 @@ const adminSearch = adminsearch.createSearch({
   pothi: () => pothiApi.listedShabads(),
   feedback: () => feedbackApi.rows(),
   accounts: () => accountsApi.counts(),
+  tree: () => (regroupOn() ? structureAdmin.entries(tree.tree(), treeRecordings()) : null),
 });
 
 // Daily Hukamnama (backend/dailyhukamnama.js, feat_daily_hukamnama): at 06:00 IST, with retries at 06:30, 07:00 and
@@ -1206,6 +1234,7 @@ const server = http.createServer(async (req, res) => {
       const config = loadConfig();
       const out = { version: version(), config: review.publicConfig(askApi.keySet() ? config : { ...config, feat_ask_ai: 'off' }) };
       if (config.feat_preview_stamp === 'on' && process.env.PREVIEW_BUILD_INFO) out.config.preview_build = process.env.PREVIEW_BUILD_INFO;
+      if (config.feat_granths_regroup === 'on') out.structure = tree.data();
       for (const c of Object.keys(SCHEMA)) if (!NOT_IN_CONTENT.includes(c)) out[c] = publicRows(c);
       return send(res, 200, out);
     }
@@ -1381,6 +1410,30 @@ const server = http.createServer(async (req, res) => {
         }
         const index = library();
         return send(res, 200, { error: lib.error, ...(index ? index.admin() : { count: 0, shown: 0, importedAt: '', settings: librarySettings(), headings: [], artists: [], sources: [] }), words: wordsAdmin() });
+      }
+      // App structure (feat_granths_regroup): the same tree the app shows, with the owner's changes, its search and parity.
+      //   GET /api/admin/structure                    POST /api/admin/structure { op, ... } (backend/structure.js apply)
+      //   GET /api/admin/structure/search?q=          GET /api/admin/structure/parity?live=1
+      if (parts[2] === 'structure') {
+        if (!regroupOn()) return send(res, 404, { error: 'Switch on Granths regroup in App settings first.' });
+        const noStore = { 'Cache-Control': 'no-store' };
+        const view = () => {
+          const t = tree.tree(), recs = treeRecordings();
+          for (const n of Object.values(t.nodes)) { n.title = structureAdmin.titleOf(t, n); n.recordings = (recs.byNode.get(n.id) || []).length; }
+          return { roots: t.roots, nodes: t.nodes, history: tree.history() };
+        };
+        if (req.method === 'GET' && !parts[3]) return send(res, 200, view(), noStore);
+        if (req.method === 'POST' && !parts[3]) {
+          let what;
+          try { what = tree.change(await body(req)); } catch (e) { return send(res, 400, { error: e.message }); }
+          return send(res, 200, { ...view(), what }, noStore);
+        }
+        if (req.method === 'GET' && parts[3] === 'search' && !parts[4]) return send(res, 200, structureAdmin.search(tree.tree(), treeRecordings(), url.searchParams.get('q')), noStore);
+        if (req.method === 'GET' && parts[3] === 'parity' && !parts[4]) {
+          const { live, liveError } = url.searchParams.get('live') === '1' ? await structureAdmin.liveBaniIds() : { live: null, liveError: '' };
+          return send(res, 200, { differences: structureAdmin.parity(baseTree, tree.tree(), treeBanis.map((b) => b.id), treeRecordings(), live), checkedLive: !!live, liveError }, noStore);
+        }
+        return send(res, 404, { error: 'not found' });
       }
       // Bani audio gaps (feat_bani_audio_fix): which banis have audio, and the recordings the owner attaches.
       //   GET /api/admin/bani-audio -> { rows, gaps }   PUT { action: 'save', row } | { action: 'remove', id }

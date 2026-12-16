@@ -585,6 +585,8 @@
         'Every topic opens its own page, with credit', 'Dashboard: Play and Check link on every row of History: official links'] },
     { flag: 'feat_paath_audio', open: 'paath', counts: ['bani_audio'], api: { url: '/api/bani_audio', count: arr },
       works: ['Listen on every bani opens the official player, with credit', 'Follow along at an adjustable speed, or word sync where a graded timing exists', 'Paath audio in More, in the same folders as the banis'] },
+    { flag: 'feat_granths_regroup', open: 'granths', note: 'Needs Granths and Banis and Gutkas and Pothi Sahib on. The app gets your changes with the content (/api/content).',
+      works: ['Granths lists only the granths and writings; Banis and Amrit Keertan are folders in Gutkas and Pothi Sahib', 'Dashboard: App structure renames, reorders, hides, adds folders, moves and copies, with Undo, History and a Parity check', 'Switch off: the screens are as before'] },
     { flag: 'feat_bani_audio_fix', open: 'paath', note: 'Needs the Library on as well. No API of its own: the bani page reads /api/library/bani/:id/tracks.',
       works: ['A bani page plays Approved Library recordings whose whole title is the bani name, even without word timings (auto-scroll stays)', 'A bani with no recording says plainly that audio is not added yet', 'Dashboard: Bani audio gaps lists every bani with the reason, and attaches a recording the owner holds (hidden until Approved with Proof kept)'] },
     { flag: 'feat_bani_folders', open: 'paath', counts: ['bani_audio'], api: { url: '/api/bani_audio', count: arr }, note: 'Needs Paath audio on as well.',

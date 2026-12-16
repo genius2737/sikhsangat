@@ -4,15 +4,17 @@ import { API_URL, useContent } from '@/content';
 import { LEARN_TITLE, learnOn } from '@/learn/section';
 import { TileGroup } from '@/page/parts';
 import { useChrome } from '@/chrome/useChrome';
+import { useRegroup } from '@/structure/tree';
 
 export default function More() {
   const { on } = useContent();
   const ct = useChrome();
+  const regroup = useRegroup();
   return (
     <Screen style={column}>
       <TileGroup title={ct('Gurbani')}>
         {on('sggs') ? <ArchTile icon="library" label={ct('Guru Granth Sahib')} detail={ct('Read by Ang')} href="/sggs" /> : null}
-        {on('sources') ? <ArchTile icon="albums" label={ct('Granths and Banis')} detail={ct('Every Gurbani source in one place')} href="/granths" /> : null}
+        {on('sources') ? <ArchTile icon="albums" label={ct(regroup ? 'Granths' : 'Granths and Banis')} detail={ct(regroup ? 'Guru Granth Sahib and other Granths' : 'Every Gurbani source in one place')} href="/granths" /> : null}
         {on('hukamnama') ? <ArchTile icon="sunny" label={ct('Hukamnama')} detail={ct("Read today's message")} href="/hukamnama" /> : null}
         {on('daily_hukamnama') && API_URL ? <ArchTile icon="volume-high" label={ct("Today's Hukamnama")} detail={ct('Listen, from Sri Harmandir Sahib')} href="/daily-hukamnama" /> : null}
         {on('daily_quote') && API_URL ? <ArchTile icon="image" label={ct('Pangti of the day')} detail={ct('Card and wallpaper')} href="/daily-quote" /> : null}

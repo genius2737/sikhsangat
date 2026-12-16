@@ -8,18 +8,46 @@ import { StateNote } from '@/page/parts';
 import { EmptySaved } from '@/art';
 import { useContent } from '@/content';
 import { API_BANI_COUNT, CHANDI_DI_VAAR } from '@/sources/logic';
-import { LangPicker, SourceSearch, openTarget, useStrings } from '@/sources/components';
+import { Loading, LangPicker, SourceSearch, openTarget, useStrings } from '@/sources/components';
+import { nameOf } from '../../backend/structure.js';
+import { useEntries, useRegroup, useTree } from '@/structure/tree';
+import { TreeTile } from '@/structure/components';
 
 export default function Granths() {
   const t = useTheme();
   const { on } = useContent();
-  const { L, state } = useStrings();
+  const { L, lang, state } = useStrings();
+  // feat_granths_regroup: only the granths and writings, from the tree the owner can edit.
+  const regroup = useRegroup();
+  const { tree, banis } = useTree(regroup);
+  const entries = useEntries(tree, 'granths');
   const last = (k: string) => (state.last[k] ? L.continueAt(state.last[k].label) : undefined);
   if (!on('sources')) {
     return (
       <ScrollView style={{ flex: 1, backgroundColor: t.bg }} contentContainerStyle={[column, { padding: 20 }]}>
         <Stack.Screen options={{ title: L.title }} />
         <StateNote art={EmptySaved} body={L.notOn} />
+      </ScrollView>
+    );
+  }
+  if (regroup) {
+    const detail: Record<string, string | undefined> = {
+      'x:sggs': last('G') ?? L.sggsDetail, 'x:dasam': last('D') ?? L.dasamDetail, 'bani:13': L.chandiDetail, 'x:vaar-b': last('B') ?? L.bhaiGurdasDetail,
+      'x:vaar-s': last('S') ?? L.bhaiGurdasSinghDetail, 'x:nandlal': last('N'), 'x:rehit': last('R') ?? L.rehitDetail,
+    };
+    return (
+      <ScrollView style={{ flex: 1, backgroundColor: t.bg }} contentContainerStyle={[column, { padding: 20, paddingBottom: 48 }]} keyboardShouldPersistTaps="handled">
+        <Stack.Screen options={{ title: nameOf(tree.nodes.granths, lang) }} />
+        <LangPicker />
+        <ArchGrid>
+          {entries.map((n) => <TreeTile key={n.id} tree={tree} node={n} lang={lang} detail={detail[n.id]} />)}
+        </ArchGrid>
+        {!entries.length ? <StateNote art={EmptySaved} body={L.filterNone} /> : null}
+        {!banis.data && banis.err ? <Loading err={banis.err} retry={banis.retry} /> : null}
+        <SectionTitle title={L.search} />
+        <SourceSearch />
+        <Text style={[typo('small', L.creditNote), { color: t.sub, marginTop: 28 }]}>{L.creditNote}</Text>
+        <Text style={[typo('small', L.credit), { color: t.sub, marginTop: 6 }]}>{L.credit}</Text>
       </ScrollView>
     );
   }

@@ -32,14 +32,14 @@ function Round({ icon, label, onPress, on }: { icon: React.ComponentProps<typeof
 }
 
 // One bani: Gurmukhi name and BaniDB's transliteration, with the heart and (unless it is a daily bani) the plus.
-export function BaniRow({ id, gurmukhi, translit, L, last }: { id: number; gurmukhi: string; translit: string; L: Strings; last?: boolean }) {
+export function BaniRow({ id, gurmukhi, translit, title: own, L, last }: { id: number; gurmukhi: string; translit: string; title?: string; L: Strings; last?: boolean }) {
   const t = useTheme();
   const { isFav, toggleFav } = useApp();
   const extra = useExtraNitnem();
   const key = baniKey(id);
   const fav = isFav(key);
   const added = extra.includes(id);
-  const title = baniTitle(id, translit);
+  const title = own || baniTitle(id, translit); // own: the name the owner gave it (feat_granths_regroup)
   const name = title || gurmukhi || `Bani ${id}`;
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', minHeight: MIN_TOUCH + 8, borderBottomWidth: last ? 0 : 1, borderBottomColor: t.line }}>

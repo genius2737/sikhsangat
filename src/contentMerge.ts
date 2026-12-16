@@ -22,6 +22,7 @@ export function mergeContent<T extends Bundle>(bundled: T, raw: unknown): T {
   }
   if (!config.appName?.trim()) config.appName = bundled.config.appName;
   out.config = config;
+  if (isObj(raw.structure)) out.structure = raw.structure; // feat_granths_regroup: cleaned where it is read
   out.version = typeof raw.version === 'number' && Number.isFinite(raw.version) ? raw.version : bundled.version;
   return out as T;
 }

@@ -59,6 +59,8 @@ const D: Record<string, { pa: string; hi: string }> = {
   'Your app': { pa: 'ਤੁਹਾਡੀ ਐਪ', hi: 'आपका ऐप' },
   // More: tiles and their lines
   'Read by Ang': { pa: 'ਅੰਗ ਅਨੁਸਾਰ ਪੜ੍ਹੋ', hi: 'अंग के अनुसार पढ़ें' },
+  'Granths': { pa: 'ਗ੍ਰੰਥ', hi: 'ग्रंथ' },
+  'Guru Granth Sahib and other Granths': { pa: 'ਗੁਰੂ ਗ੍ਰੰਥ ਸਾਹਿਬ ਅਤੇ ਹੋਰ ਗ੍ਰੰਥ', hi: 'गुरु ग्रंथ साहिब और अन्य ग्रंथ' },
   'Granths and Banis': { pa: 'ਗ੍ਰੰਥ ਅਤੇ ਬਾਣੀਆਂ', hi: 'ग्रंथ और बाणियाँ' },
   'Every BaniDB source': { pa: 'ਬਾਣੀਡੀਬੀ ਦਾ ਹਰ ਸਰੋਤ', hi: 'बाणीडीबी का हर स्रोत' },
   'Hukamnama': { pa: 'ਹੁਕਮਨਾਮਾ', hi: 'हुकमनामा' },
