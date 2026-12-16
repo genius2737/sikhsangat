@@ -42,6 +42,11 @@ export const TEXT = {
   openBanidb: { pa: 'ਹੁਕਮਨਾਮਾ ਪੜ੍ਹੋ', en: 'Read the Hukamnama', hi: 'हुकमनामा पढ़ें' },
   retry: { pa: 'ਮੁੜ ਕੋਸ਼ਿਸ਼', en: 'Try again', hi: 'फिर कोशिश' },
   loadFailed: { pa: 'ਹੁਕਮਨਾਮਾ ਨਹੀਂ ਆਇਆ। ਇੰਟਰਨੈੱਟ ਦੇਖ ਕੇ ਮੁੜ ਕੋਸ਼ਿਸ਼ ਕਰੋ।', en: 'The Hukamnama could not load. Check the connection and try again.', hi: 'हुकमनामा नहीं आया। इंटरनेट देखकर फिर कोशिश करें।' },
+  // DRAFT, native check needed (job 122): the next four are new in the Duet states.
+  bringing: { pa: 'ਹੁਕਮਨਾਮਾ ਲਿਆ ਰਹੇ ਹਾਂ…', en: 'Bringing the Hukamnama, one moment.', hi: 'हुकमनामा ला रहे हैं…' },
+  yesterday: { pa: 'ਕੱਲ੍ਹ ਦਾ ਹੁਕਮਨਾਮਾ ਪੜ੍ਹੋ', en: "Read yesterday's Hukamnama", hi: 'कल का हुकमनामा पढ़ें' },
+  remind: { pa: 'ਆਉਣ ਤੇ ਯਾਦ ਕਰਾਓ', en: 'Remind me when it arrives', hi: 'आने पर याद दिलाएँ' },
+  remindOn: { pa: 'ਯਾਦ-ਦਹਾਨੀ ਚਾਲੂ ਹੈ।', en: 'The reminder is on.', hi: 'याद दिलाना चालू है।' },
   off: { pa: 'ਅੱਜ ਦਾ ਹੁਕਮਨਾਮਾ ਚਾਲੂ ਨਹੀਂ।', en: "Today's Hukamnama is not switched on.", hi: 'आज का हुकमनामा चालू नहीं।' },
 } as const;
 export type TextKey = keyof typeof TEXT;
@@ -138,6 +143,13 @@ export function dayLabel(date: string, locale?: string): string {
 export function indiaDate(now = new Date()): string {
   const d = new Date(now.getTime() + 330 * 60000);
   return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}-${String(d.getUTCDate()).padStart(2, '0')}`;
+}
+
+// The day before a 'YYYY-MM-DD' date, as 'YYYY-MM-DD'.
+export function previousDate(date: string): string {
+  const [y, m, d] = date.split('-').map(Number);
+  const p = new Date(Date.UTC(y, m - 1, d - 1));
+  return `${p.getUTCFullYear()}-${String(p.getUTCMonth() + 1).padStart(2, '0')}-${String(p.getUTCDate()).padStart(2, '0')}`;
 }
 
 // Index in `lines` of each BaniDB line id, for lighting the line a timing occurrence names.

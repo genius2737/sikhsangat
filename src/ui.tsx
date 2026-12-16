@@ -14,17 +14,18 @@ import { shortLabel } from './scrollRowLogic';
 
 // ---------- Tokens ----------
 // Every value lives in ./theme (DESIGN.md); re-exported here so screens keep importing from '@/ui'.
-import { accentPalette, column, dark, edge, fonts, GURMUKHI_LINE, light, MIN_TOUCH, Palette, radius, raised, tileArch, type, TypeVariant } from './theme';
+import { accentPalette, column, dark, edge, polishDark, polishLight, fonts, GURMUKHI_LINE, light, MIN_TOUCH, Palette, radius, raised, tileArch, type, TypeVariant } from './theme';
 import { joinClosingMarks } from './reader/closing';
 export * from './theme';
 
 const themes = new Map<string, Palette>();
 export function useTheme(): Palette {
   const isDark = useDark();
-  const accent = useContent().content.config.accent;
-  const key = `${isDark}:${accent}`;
+  const { accent, feat_design_polish } = useContent().content.config;
+  const polish = feat_design_polish === 'on';
+  const key = `${isDark}:${accent}:${polish}`;
   let p = themes.get(key);
-  if (!p) { p = accentPalette(isDark ? dark : light, isDark, accent); themes.set(key, p); }
+  if (!p) { p = accentPalette(isDark ? (polish ? polishDark : dark) : (polish ? polishLight : light), isDark, accent); themes.set(key, p); }
   return p;
 }
 
