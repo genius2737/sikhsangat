@@ -536,6 +536,7 @@
     <button class="item" id="navNews"><span class="lbl">News and alerts</span></button>
     <button class="item" id="navReviewQ"><span class="lbl">Review queue</span></button>
     <button class="item" id="navCannotPlay"><span class="lbl">Cannot play inside</span></button>
+  <button class="item" id="navTitles"><span class="lbl">Titles in Punjabi and Hindi</span></button>
     <button class="item" id="navAudioClean" hidden><span class="lbl">Audio clean (A/B)</span></button>
     <div class="navhead">App</div>
     <button class="item" id="navSettings"><span class="lbl">App settings</span></button>
@@ -996,6 +997,7 @@ const MENU_GROUPS = [
   ['Daily and news', ['navHukam', 'navNews']],
   ['People', ['navAccounts', 'navPoints', 'navFeedback', 'navAsk']],
   ['Checks', ['navPreviews', 'navReviewQ', 'navCannotPlay', 'navAudioClean']],
+  ['Names', ['navTitles']],
   ['App', ['navSettings', 'navOnboarding', 'navFeatures', 'navExport', 'navImport']],
 ];
 function groupMenu() {
@@ -3400,6 +3402,37 @@ async function showReviewQueue() {
 
 // ---------- Cannot play inside (owner v5, part 1.4) ----------
 // Every media source the app cannot play inside itself, with the reason. None of them is ever opened outside the app.
+// Titles in Punjabi and Hindi (feat_titles_i18n): the name of a track, album, folder, ragi, raag or category in each language.
+// A title typed here is shown as written. Where none is typed the app shows a machine suggestion, flagged for a native reader.
+async function showTitles() {
+  current = '_titles'; mark('_titles');
+  const q = { kind: '', q: '' };
+  const load = async () => api('GET', '/admin/titles?kind=' + encodeURIComponent(q.kind) + '&q=' + encodeURIComponent(q.q));
+  let d; try { d = await load(); } catch (e) { return pageError(e, showTitles); }
+  $('#main').innerHTML = `<div class="bar"><div><h1>Titles in Punjabi and Hindi</h1><div class="sub">${d.total} titles typed. Leave a language empty to use the machine suggestion, which the app shows marked for a native reader. Gurbani text is never changed here.</div></div></div>
+    <div class="card section"><h2>Add or change a title</h2>
+      <label for="tiKind">Kind</label><select id="tiKind">${d.kinds.map((k) => `<option>${esc(k)}</option>`).join('')}</select>
+      <label for="tiId">Id (the track id, or the exact album, folder, ragi or raag name)</label><input id="tiId" maxlength="160">
+      <label for="tiEn">English</label><input id="tiEn" maxlength="160">
+      <label for="tiPa">Punjabi (Gurmukhi)</label><input id="tiPa" maxlength="160" lang="pa">
+      <label for="tiHi">Hindi (Devanagari)</label><input id="tiHi" maxlength="160" lang="hi">
+      <p class="hint" id="tiSug" aria-live="polite"></p>
+      <button id="tiSuggest" type="button">Show machine suggestion</button> <button id="tiSave" type="button" class="primary">Save</button></div>
+    <div class="card section"><label for="tiFind">Search typed titles</label><input id="tiFind" type="search" aria-label="Search typed titles" value="${esc(q.q)}"></div>
+    <div class="card"><div class="tablewrap"><table><thead><tr><th scope="col">Kind and id</th><th scope="col">English</th><th scope="col">Punjabi</th><th scope="col">Hindi</th><th scope="col"></th></tr></thead><tbody id="tiBody"></tbody></table></div></div>`;
+  const draw = () => { $('#tiBody').innerHTML = d.rows.length ? d.rows.map((r, i) => `<tr><td>${esc(r.key)}</td><td>${esc(r.en || '')}</td><td lang="pa">${esc(r.pa || '')}</td><td lang="hi">${esc(r.hi || '')}</td><td><button type="button" data-i="${i}">Edit</button></td></tr>`).join('') : '<tr><td colspan="5" class="hint">No titles typed yet.</td></tr>'; };
+  draw();
+  $('#tiBody').onclick = (e) => { const b = e.target.closest('button[data-i]'); if (!b) return; const r = d.rows[+b.dataset.i]; const k = r.key.split(':'); $('#tiKind').value = k[0]; $('#tiId').value = k.slice(1).join(':'); $('#tiEn').value = r.en || ''; $('#tiPa').value = r.pa || ''; $('#tiHi').value = r.hi || ''; $('#tiId').focus(); };
+  $('#tiFind').oninput = async (e) => { q.q = e.target.value; try { d = await load(); draw(); } catch (x) { toastErr(x); } };
+  $('#tiSuggest').onclick = async () => {
+    const roman = $('#tiEn').value.trim() || $('#tiId').value.trim();
+    try { const r = await api('GET', '/admin/titles?suggest=' + encodeURIComponent(roman)); $('#tiSug').textContent = r.suggest && (r.suggest.pa || r.suggest.hi) ? 'Machine suggestion (not checked by a native reader): Punjabi ' + r.suggest.pa + ' · Hindi ' + r.suggest.hi + '. Type your own above to replace it.' : 'No suggestion for this text.'; } catch (x) { toastErr(x); }
+  };
+  $('#tiSave').onclick = async () => {
+    const body = { kind: $('#tiKind').value, id: $('#tiId').value, en: $('#tiEn').value, pa: $('#tiPa').value, hi: $('#tiHi').value };
+    try { d = await api('PUT', '/admin/titles', body); draw(); toast('Saved. The app sees it within a minute.'); } catch (x) { toastErr(x); }
+  };
+}
 async function showCannotPlay() {
   current = '_cannotplay'; mark('_cannotplay');
   let d; try { d = await api('GET', '/admin/cannot-play'); } catch (e) { return pageError(e, showCannotPlay); }
@@ -3559,6 +3592,7 @@ $('#navHukam').onclick = () => go(showHukam);
 $('#navNews').onclick = () => go(showNews);
 $('#navReviewQ').onclick = () => go(showReviewQueue);
 $('#navCannotPlay').onclick = () => go(showCannotPlay);
+$('#navTitles').onclick = () => go(showTitles);
 $('#navAudioClean').onclick = () => go(showAudioClean);
 $('#navExport').onclick = exportAll;
 $('#navImport').onclick = () => { $('#importFile').value = ''; $('#importFile').click(); };
