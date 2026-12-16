@@ -599,6 +599,8 @@
     { flag: 'feat_inapp_links', open: 'katha', note: 'No API of its own: acts on every outside link. Needs Katha, Videos or Dhadi on.',
       works: ['A direct audio or video link plays in the app player (mini player, queue, background)', 'YouTube, SoundCloud, Spotify and Apple Music links show their official player in our screen',
         'On the website, a page that cannot be shown inside the app shows a card with one button, Open the website, instead of being hidden', 'Switch off: links behave as before (viewer card with no button, such rows hidden on the web)'] },
+    { flag: 'feat_inapp_external_player', open: 'amritvela', note: 'No API of its own: acts on SoundCloud and SikhNet Play links. Open Amritvela and tap a SoundCloud row.',
+      works: ['A SoundCloud row opens our player screen with title, Back, Previous, Play and Next', 'A track that cannot play says so and offers one labelled button, Open on SoundCloud', 'Switch off: links open in the ordinary viewer'] },
     { flag: 'feat_list_search', open: 'sehaj-paath', note: 'No API of its own: the screens search the list they already have.',
       works: ['Sehaj Paath: type an Ang number to see its recording', 'Amrit Keertan, Karaoke and News have a search box', 'Switch off: no search box'] },
     { flag: 'feat_search_scopes', open: 'search', note: 'No API of its own: the lists search what they hold, or ask the Kirtan library, Library and names APIs, which then match across scripts.',

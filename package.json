@@ -33,6 +33,8 @@
     "test:ci-checks": "node scripts/ci/checks.test.mjs",
     "test:ci-web": "node scripts/ci/run-checks.mjs web",
     "test:sikhnet-play": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/sikhnetplay/logic.test.mjs",
+    "test:inapp-player": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/inapp/logic.test.mjs",
+    "test:inapp-player-web": "node scripts/inapp-player-web.test.mjs",
     "test:links-web": "node scripts/links-web.test.mjs",
     "test:deep-link-back": "node scripts/links/deep-link-back.test.mjs",
     "test:review-web": "node scripts/review-news-web.test.mjs",
