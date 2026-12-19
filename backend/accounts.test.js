@@ -158,6 +158,21 @@ const one = start(), two = start({ ACCOUNT_SESSION_MS: String(SHORT_MS) });
   ok(same(r.j.progress.harmonium_misses.notes, {}) && r.j.progress.harmonium.reached === 5, 'sync: a mistake practised away on the first phone leaves the list');
   r = await j('POST', '/api/account/sync', { progress: { learn: { items: Object.fromEntries(Array.from({ length: 5000 }, (_, i) => ['k'.repeat(70) + i, { box: 1, due: '2026-10-20', seen: 1e6, right: 1e6, x: 'y'.repeat(300) }])) } } }, tokA);
   ok(r.s === 200, 'sync: a large but valid copy is cleaned and saved');
+  // Saved items and Simran (feat_sync_saved_simran): dropped while the switch is off, taken while it is on.
+  const simA = { devices: { phoneAphoneA: { at: 5, days: { '2026-12-19': 11 } } }, goals: {} };
+  const extra = { saved: { favorites: ['bani:2'], folders: [], meta: {} }, simran: simA };
+  r = await j('POST', '/api/account/sync', { progress: extra, base: {} }, tokA);
+  ok(r.s === 200 && !r.j.progress.saved && !r.j.progress.simran && same(r.j.skipped, ['saved', 'simran']), 'sync: Saved and Simran are not taken while feat_sync_saved_simran is off, and the phone is told');
+  await j('PUT', '/api/admin/config', { ...cfg, feat_accounts: 'on', feat_sync_saved_simran: 'on' }, t);
+  r = await j('POST', '/api/account/sync', { progress: extra, base: {} }, tokA);
+  r = await j('POST', '/api/account/sync', { progress: extra, base: {} }, tokA); // the same copy again: an answer lost on the way
+  ok(r.s === 200 && same(r.j.progress.saved.favorites, ['bani:2']) && same(P.simranTotals(r.j.progress.simran), { '2026-12-19': 11 }) && r.j.progress.harmonium.reached === 5, 'sync: Saved and Simran are kept in the account, and a copy sent twice counts once');
+  r = await j('POST', '/api/account/sync', { progress: { simran: { devices: { phoneBphoneB: { at: 9, days: { '2026-12-19': 20 } } }, goals: {} } }, base: {} }, tokB);
+  ok(r.s === 200 && same(P.simranTotals(r.j.progress.simran), { '2026-12-19': 31 }) && same(r.j.progress.saved.favorites, ['bani:2']), 'sync: Simran from two phones adds up; Saved items reach the other phone');
+  const huge = { saved: { favorites: Array.from({ length: 5000 }, (_, i) => 'track:' + 'z'.repeat(200) + i), folders: [], meta: {} }, harmonium: { reached: 5, passed: [], steps: ['s9'], pieces: {}, days: [] } };
+  r = await j('POST', '/api/account/sync', { progress: huge, base: {} }, tokB);
+  ok(r.s === 200 && same(r.j.skipped, ['saved']) && same(r.j.tooBig, ['saved']) && same(r.j.progress.saved.favorites, ['bani:2']) && r.j.progress.harmonium.steps.includes('s9'), 'sync: a Saved list over its own limit is left out and the account keeps its last one; learning progress still saves');
+  await j('PUT', '/api/admin/config', { ...cfg, feat_accounts: 'on' }, t);
   r = await j('GET', '/api/account/me', null, tokA); ok(r.s === 200 && r.j.username === 'Harpreet' && r.j.summary.harmoniumLessons === 3, 'my account shows the name and what is saved');
 
   // Download my data

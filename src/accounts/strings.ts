@@ -5,6 +5,14 @@ export const S = {
   title: 'Save my progress online',
   intro: 'Carry your Learn Harmonium and Learn Gurmukhi / Punjabi progress to a new phone. This is optional: the app works fully without an account, and your progress stays on this phone unless you sign in here.',
   notOn: 'Saving progress online is not switched on yet.',
+  // feat_sync_saved_simran: shown below the intro and in the privacy notice while the switch is on (English only)
+  introSavedSimran: 'Your Saved items and your Simran counts for each day are kept in the account too, so they follow you to a new phone.',
+  guestTitleMore: 'This phone already has progress, saved items or Simran counts',
+  guestBodyMore: 'Add them to your account? The two are joined: the furthest step and the best score for each item are kept, saved items from both are kept, and Simran counted on this phone is added to the counts from your other phones. Until you add them, nothing is saved online and nothing on this phone changes.',
+  tooBig: (what: string) => `Your ${what} could not be saved online this time: there are too many to keep in the account. Everything else was saved, and nothing on this phone changed.`,
+  tooBigSaved: 'saved items',
+  tooBigSimran: 'Simran counts',
+  privacySavedSimran: 'We also keep your Saved items (what you saved, your folders and their titles) and your Simran count for each day. Your settings and reading positions stay on this phone.',
   noServer: 'This app is not connected to a server, so progress can only be kept on this phone.',
 
   // privacy notice, shown before signing up

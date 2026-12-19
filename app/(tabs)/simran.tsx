@@ -48,7 +48,8 @@ export default function Simran() {
     undo.current.push(n);
     setConfirmReset(false);
     addSimran(n);
-    if (points) simranCounted(today, count + n);
+    // Seva credits only this phone's own taps; counts from the person's other phones are credited there (feat_sync_saved_simran).
+    if (points) simranCounted(today, Math.max(0, count + n - (state.simranOthers[today] ?? 0)));
     if (count < goal && count + n >= goal) Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
     else Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
   };

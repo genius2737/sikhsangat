@@ -45,6 +45,7 @@ Every `feat_*` switch in the repo, with its default, the file that reads it, and
 | `feat_fav_folders` | off | `src/favourites/`, `app/favorites.tsx` | Favourites with folders: a heart on every kind of item, folder picker, rename, delete with undo, move, sort, search, export and import. Kept on the phone. |
 | `feat_affirmations` | off | `backend/server.js`, `src/content.tsx` | Subliminal affirmations. |
 | `feat_accounts` | off | `app/account.tsx`, `backend/accounts.js` | Optional accounts to save progress online. |
+| `feat_sync_saved_simran` | off | `src/accounts/mirror.ts`, `src/accounts/sync.ts`, `backend/progress.js` | Save my progress online also keeps Saved items (with folders and titles) and Simran counts per day. Needs `feat_accounts`. Settings stay on the phone. |
 | `feat_voice` | off | `backend/server.js`, `src/content.tsx` | Voice Tutor: lessons read aloud in Hindi. |
 | `feat_radio` | off | `app/(tabs)/listen.tsx`, `src/radio/logic.ts` | Radio stations (official https streams or the station's own site). |
 | `feat_sikhnet_links` | off | `app/sikhnet-play.tsx`, `app/view.tsx` | SikhNet Play: links to their track pages, opened inside the app. |
