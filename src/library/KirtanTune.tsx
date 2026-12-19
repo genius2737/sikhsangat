@@ -18,7 +18,8 @@ import { askMic, MicStream } from '@/harmonium/mic';
 import { midiOfHz, type Pitch } from '@/harmonium/coach';
 import { useTune } from './hooks';
 import type { KirtanTimings } from './kirtansync';
-import { bestCents, heightOf, matchTune, onTune, tuneFeedback, tuneResult, tuneShape, type SingerSample } from './singGuide';
+import { bestCents, heightOf, matchTune, onTune, tuneFeedback, tuneResult, tuneScore, tuneShape, type SingerSample } from './singGuide';
+import { addPractice } from './practiceLogStore';
 
 const STRIP_H = 56;
 const MAX_SAMPLES = 6000; // ten minutes at ten readings a second
@@ -32,9 +33,10 @@ class MicBoundary extends React.Component<{ onFail: () => void; children: React.
 
 type Mic = 'off' | 'asking' | 'on' | 'denied' | 'unavailable';
 
-export default function KirtanTune({ tm, current, now, recording = false }: { tm: KirtanTimings; current: number; now: number; recording?: boolean }) {
+// log: keep the session in the practice log (feat_sing_log, this phone only).
+export default function KirtanTune({ tm, current, now, recording = false, log = false }: { tm: KirtanTimings; current: number; now: number; recording?: boolean; log?: boolean }) {
   const t = useTheme();
-  const { phase } = useListen();
+  const { phase, item } = useListen();
   const tune = useTune(tm.id, true);
   const matched = useMemo(() => matchTune(tm, tune), [tm, tune]);
   const [width, setWidth] = useState(0);
@@ -69,7 +71,9 @@ export default function KirtanTune({ tm, current, now, recording = false }: { tm
   };
   const stop = () => {
     setMic('off'); setSinger(null);
-    setFeedback(tuneFeedback(tm, tuneResult(tm, matched, samples.current)));
+    const r = tuneResult(tm, matched, samples.current);
+    setFeedback(tuneFeedback(tm, r));
+    if (log) addPractice({ at: Date.now(), trackId: tm.id, title: item?.title ?? '', kind: 'tune', lines: r.lines.length, score: tuneScore(r) });
     samples.current = [];
   };
 

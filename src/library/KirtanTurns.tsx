@@ -10,12 +10,14 @@ import { useListen } from '@/listen/PlayerProvider';
 import { lineText, type KirtanTimings } from './kirtansync';
 import { firstTurn, nextTurn, ragiDone, turnSeconds, turnStart } from './singGuide';
 import { joinClosingMarks } from '@/reader/closing';
+import { addPractice } from './practiceLogStore';
 
 type Turn = { i: number; who: 'ragi' | 'you'; until: number };
 
-export default function KirtanTurns({ tm, current, now, recording = false }: { tm: KirtanTimings; current: number; now: number; recording?: boolean }) {
+// log: keep the session in the practice log (feat_sing_log, this phone only).
+export default function KirtanTurns({ tm, current, now, recording = false, log = false }: { tm: KirtanTimings; current: number; now: number; recording?: boolean; log?: boolean }) {
   const t = useTheme();
-  const { seekTo, toggle, pause, phase, item } = useListen();
+  const { seekTo, toggle, pause, phase, item, speed } = useListen();
   const [turn, setTurn] = useState<Turn | null>(null);
   const [left, setLeft] = useState(0);
   const phaseRef = useRef(phase);
@@ -23,9 +25,16 @@ export default function KirtanTurns({ tm, current, now, recording = false }: { t
   // After a seek the clock still shows the old time for a moment; the ragi's line only counts as over once the clock
   // has been seen inside it, so Again never pauses at once.
   const seenInLine = useRef(false);
+  // Lines you had a turn on in this session, for the practice log.
+  const sung = useRef(0);
+  const finish = () => {
+    if (log && sung.current > 0) addPractice({ at: Date.now(), trackId: tm.id, title: item?.title ?? '', kind: 'turns', lines: sung.current, score: null });
+    sung.current = 0;
+    setTurn(null);
+  };
 
   // A new track, or a take starting, ends the turns.
-  useEffect(() => { setTurn(null); }, [tm.id, item?.key]);
+  useEffect(() => { sung.current = 0; setTurn(null); }, [tm.id, item?.key]);
   useEffect(() => { if (recording) setTurn(null); }, [recording]);
 
   const play = () => { if (phaseRef.current !== 'playing') toggle(); };
@@ -37,7 +46,7 @@ export default function KirtanTurns({ tm, current, now, recording = false }: { t
     if (!ragiDone(tm, turn.i, now)) { if (now >= turnStart(tm, turn.i) - 0.05) seenInLine.current = true; return; }
     if (!seenInLine.current) return;
     pause();
-    setTurn({ i: turn.i, who: 'you', until: Date.now() + turnSeconds(tm, turn.i) * 1000 });
+    setTurn({ i: turn.i, who: 'you', until: Date.now() + Math.ceil(turnSeconds(tm, turn.i) / (speed || 1)) * 1000 }); // a slower line gets a longer turn
   }, [now, turn]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Your turn counts down, then the next line plays (or the turns end after the last line).
@@ -47,8 +56,9 @@ export default function KirtanTurns({ tm, current, now, recording = false }: { t
       const ms = turn.until - Date.now();
       setLeft(Math.max(0, Math.ceil(ms / 1000)));
       if (ms > 0) return;
+      sung.current++;
       const n = nextTurn(tm, turn.i);
-      if (n == null) setTurn(null); else ragiSings(n);
+      if (n == null) finish(); else ragiSings(n);
     };
     tick();
     const timer = setInterval(tick, 250);
@@ -78,8 +88,8 @@ export default function KirtanTurns({ tm, current, now, recording = false }: { t
           ) : null}
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
             {btn('Again', 'Hear the ragi sing this line again', () => ragiSings(turn.i))}
-            {btn('Next', 'Go on to the next sung line', () => { const n = nextTurn(tm, turn.i); if (n == null) setTurn(null); else ragiSings(n); })}
-            {btn('Stop', 'Stop singing after the ragi', () => setTurn(null))}
+            {btn('Next', 'Go on to the next sung line', () => { if (turn.who === 'you') sung.current++; const n = nextTurn(tm, turn.i); if (n == null) finish(); else ragiSings(n); })}
+            {btn('Stop', 'Stop singing after the ragi', () => { if (turn.who === 'you') sung.current++; finish(); })}
           </View>
         </View>
       ) : (

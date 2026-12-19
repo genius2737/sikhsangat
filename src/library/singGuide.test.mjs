@@ -2,6 +2,7 @@
 // Timings and notes are made up; no Gurbani and no measured recording.
 import assert from 'node:assert/strict';
 import * as G from './singGuide.ts';
+import * as P from './practiceLog.ts';
 
 let n = 0;
 const test = (name, fn) => { fn(); n++; console.log(`ok  : ${name}`); };
@@ -116,6 +117,33 @@ test('turns: start at the line being sung or the next one, then go line by line'
   assert.equal(G.turnStart({ ...tm, sequence: [{ lineId: 1, start: 0.1, end: 1 }] }, 0), 0);
   assert.ok(!G.ragiDone(tm, 0, 3.9) && G.ragiDone(tm, 0, 3.96));
   assert.equal(G.turnSeconds(tm, 0), 3); // two seconds sung, plus one
+});
+
+test('practice speeds: slower ones and normal, labelled plainly', () => {
+  assert.deepEqual([...G.PRACTICE_SPEEDS], [0.75, 0.9, 1]);
+  assert.equal(G.speedLabel(0.75), '75%');
+  assert.equal(G.speedLabel(1), 'Normal');
+});
+
+test('practice log: kept newest first, broken entries dropped, empty sessions not kept', () => {
+  const day = 86400000, now = Date.UTC(2026, 11, 19, 12);
+  const e = (at, kind = 'tune', extra = {}) => ({ at, trackId: 'abcdef123456', title: 'T', kind, lines: 4, score: 64, ...extra });
+  let log = [];
+  log = P.addEntry(log, e(now - 2 * day));
+  log = P.addEntry(log, e(now - day, 'turns', { score: null }));
+  log = P.addEntry(log, e(now, 'tune', { lines: 0 })); // nothing practised: not kept
+  assert.equal(log.length, 2);
+  assert.equal(log[0].kind, 'turns');
+  assert.deepEqual(P.parseLog(JSON.stringify([...log, { at: 'x' }, { ...e(now), trackId: '../x' }, { ...e(now), score: 500 }])).map((x) => x.score), [null, null, 64]); // newest first; a score out of range is dropped to none
+  assert.deepEqual(P.parseLog('not json'), []);
+  assert.equal(P.forTrack(log, 'ffffffffffff').length, 0);
+  const w = P.weekSummary([...log, e(now - 10 * day)], now);
+  assert.deepEqual(w, { sessions: 2, days: 2 });
+  assert.match(P.entryText(log[1]), /tune guide: 64% on the tune over 4 lines/);
+  assert.match(P.entryText(log[0]), /sang after the ragi: 4 lines/);
+  assert.match(P.entryText({ ...log[1], score: null, lines: 1 }), /too little heard to say over 1 line$/);
+  const many = Array.from({ length: 250 }, (_, i) => e(now - i * 1000));
+  assert.equal(P.parseLog(many).length, P.MAX_ENTRIES);
 });
 
 console.log(`\n${n} sing-guide tests passed`);

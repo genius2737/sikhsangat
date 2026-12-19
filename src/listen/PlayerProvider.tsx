@@ -65,6 +65,10 @@ type Listen = {
   setSleep: (minutes: number | null) => void;
   volume: number; // 0 to 1, the karaoke mix: the track's level (lowered to sing over it). Not the listener's Volume.
   setVolume: (v: number) => void;
+  // Practice speed (feat_sing_slow, src/library/KirtanSpeed.tsx): 1 is normal; slower keeps the pitch. Not saved: a new
+  // track always starts at normal speed.
+  speed: number;
+  setSpeed: (v: number) => void;
   // The listener's own Volume (src/listen/volume.ts): saved, changes only the app's sound.
   appVolume: number;
   muted: boolean;
@@ -575,6 +579,8 @@ export function ListenProvider({ children }: { children: React.ReactNode }) {
   // is at full.
   const [volume, setVolumeState] = useState(1);
   const setVolume = useCallback((v: number) => setVolumeState(Math.max(0, Math.min(1, v))), []);
+  const [speed, setSpeedState] = useState(1);
+  const setSpeed = useCallback((v: number) => setSpeedState(v >= 0.5 && v <= 1 ? v : 1), []);
   // The listener's Volume, Mute and Even volume, saved between sessions (src/listen/volume.ts).
   const [vol, setVol] = useState<VolumeSetting>(DEFAULT_VOLUME);
   // Until storage answers (a few milliseconds) the player stays muted, so a saved Mute is never broken by a track that
@@ -674,6 +680,15 @@ export function ListenProvider({ children }: { children: React.ReactNode }) {
     try { player.volume = gain; } catch {}
     try { player.muted = mutedNow; } catch {}
   }, [item, attempt, player, gain, mutedNow]);
+  // Practice speed: a new track starts at normal speed. The player is only touched once a speed other than normal has
+  // been chosen, so nothing changes for anyone who never uses it.
+  const speedUsed = useRef(false);
+  useEffect(() => { setSpeedState(1); }, [item?.key]);
+  useEffect(() => {
+    if (speed !== 1) speedUsed.current = true;
+    if (!speedUsed.current) return;
+    try { player.setPlaybackRate(speed, 'high'); } catch {}
+  }, [item, attempt, player, speed]);
   // Louder, after the level above: nothing at all happens to the player until the switch has been turned on.
   const canBoost = boostAvailable(volumeSupport);
   useEffect(() => {
@@ -730,10 +745,10 @@ export function ListenProvider({ children }: { children: React.ReactNode }) {
     sleepEndsAt, sleepMinutes, sleptAt, saved, resume, playResume,
     play, toggle, pause, stop, retry, seekBy, setSleep, setTab,
     seekTo, hasNext, hasPrev, queue, collection, endMode, repeatAll, setEndMode, note, playList, playAt, next, prev,
-    volume, setVolume, playFrom,
+    volume, setVolume, playFrom, speed, setSpeed,
     appVolume: vol.level, muted: vol.muted, setAppVolume, setMuted, volumeSupport, evenVolume: vol.even, setEvenVolume, trackGain, loudness,
     boost: vol.boost, setBoost, boostAvailable: canBoost, boostState,
-  }), [vol, setAppVolume, setMuted, volumeSupport, setEvenVolume, trackGain, setBoost, canBoost, boostState, loudness.state, measured, item, phase, error, stalled, status?.currentTime, status?.duration, sleepEndsAt, sleepMinutes, sleptAt, saved, resume, playResume, play, toggle, pause, stop, retry, seekBy, setSleep, setTab, seekTo, hasNext, hasPrev, queue, collection, endMode, repeatAll, setEndMode, note, playList, playAt, next, prev, volume, setVolume, playFrom, retrying]);
+  }), [vol, setAppVolume, setMuted, volumeSupport, setEvenVolume, trackGain, setBoost, canBoost, boostState, loudness.state, measured, item, phase, error, stalled, status?.currentTime, status?.duration, sleepEndsAt, sleepMinutes, sleptAt, saved, resume, playResume, play, toggle, pause, stop, retry, seekBy, setSleep, setTab, seekTo, hasNext, hasPrev, queue, collection, endMode, repeatAll, setEndMode, note, playList, playAt, next, prev, volume, setVolume, playFrom, speed, setSpeed, retrying]);
 
   return <C.Provider value={value}>{children}</C.Provider>;
 }

@@ -157,3 +157,8 @@ export const nextTurn = (tm: KirtanTimings, i: number): number | null => (i + 1 
 export const turnStart = (tm: KirtanTimings, i: number) => Math.max(0, tm.sequence[i].start - TURN_LEAD_S);
 export const ragiDone = (tm: KirtanTimings, i: number, now: number) => now >= tm.sequence[i].end - TURN_END_S;
 export const turnSeconds = (tm: KirtanTimings, i: number) => Math.ceil(tm.sequence[i].end - tm.sequence[i].start + TURN_EXTRA_S);
+
+// ---------- slower practice (feat_sing_slow) ----------
+// Speeds offered on the karaoke card; the pitch is kept (expo-audio's pitch correction, the browser's preservesPitch).
+export const PRACTICE_SPEEDS = [0.75, 0.9, 1] as const;
+export const speedLabel = (v: number) => (v === 1 ? 'Normal' : `${Math.round(v * 100)}%`);
