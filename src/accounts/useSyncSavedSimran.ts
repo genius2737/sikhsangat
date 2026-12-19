@@ -59,10 +59,14 @@ export function useSyncSavedSimran() {
       applySynced((s) => applySaved(s, merged, before));
     });
     onSynced(SIMRAN_KEY, (raw) => {
-      const merged = parseCopy(raw), copy = readSimranCopy(merged);
-      if (!copy) return;
-      written.current.simran = copy;
-      applySynced((s) => applySimran(s, merged, copy.device));
+      const merged = parseCopy(raw);
+      // A phone that has not counted yet has no id: it gets one now, so it can show the other phones' counts.
+      const prev: SimranCopy = written.current.simran ?? { device: newId(), devices: {}, handled: {} };
+      const next = readSimranCopy({ ...merged, device: prev.device, handled: prev.handled });
+      if (!next) return;
+      written.current.simran = next;
+      applySynced((s) => applySimran(s, merged, prev));
+      if (!merged?.device) AsyncStorage.setItem(SIMRAN_KEY, JSON.stringify(next)).catch(() => {});
     });
     return () => {
       beforeSync('saved-simran', null);
@@ -76,5 +80,5 @@ export function useSyncSavedSimran() {
     if (!enabled) return;
     const t = setTimeout(() => { flush.current().catch(() => {}); }, 500);
     return () => clearTimeout(t);
-  }, [enabled, state.favorites, state.favFolders, state.favMeta, state.simran, state.simranOthers]);
+  }, [enabled, state.favorites, state.favFolders, state.favMeta, state.simran, state.simranOthers, state.simranResets]);
 }

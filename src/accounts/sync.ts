@@ -8,7 +8,7 @@ import * as Sharing from 'expo-sharing';
 import { File, Paths } from 'expo-file-system';
 import { API_URL, useContent } from '@/content';
 import type { Section, Summary } from '../../backend/progress.js';
-import { afterSync, allowedSections, baseFor, cleanCode, collect, endsSession, hasProgress, keysFor, MIRRORED, mustAsk, only, oversized, parseSession, problem, Provider, Session, signedIn, SocialConfig, SocialCredential } from './logic';
+import { afterSync, allowedSections, baseFor, SECTION_NAMES, cleanCode, collect, endsSession, hasProgress, keysFor, MIRRORED, mustAsk, only, oversized, parseSession, problem, Provider, Session, signedIn, SocialConfig, SocialCredential } from './logic';
 import { accountChanged, flushAll, hasFlusher, synced } from './registry';
 import { migrateLettersProgress } from '@/learn/lettersMigrate';
 import { S } from './strings';
@@ -89,7 +89,11 @@ export async function recover(username: string, code: string, password: string):
 // Saved items and Simran stay too, but the Simran counts from the account's other phones are taken off this phone.
 export async function signOut() {
   const s = session;
+  const pending = running; // a sync already on its way finishes first, so its answer cannot come back after leaving
   await setSession(null);
+  await pending?.catch(() => {});
+  // A base kept by an older version has no account noted: it is this account's.
+  if (s?.account && (await AsyncStorage.getItem(BASE_OWNER_KEY).catch(() => 'x')) === null) await AsyncStorage.setItem(BASE_OWNER_KEY, s.account).catch(() => {});
   await accountChanged();
   if (s && s.token) await call('POST', '/signout', {}, s.token).catch(() => {});
 }
@@ -140,7 +144,9 @@ export async function unlinkSocial(provider: Provider) {
 export async function deleteAccount(proof: { password: string; appleCode?: string } | SocialCredential) {
   if (!session) return;
   await call('DELETE', '', proof, session.token);
+  const pending = running;
   await setSession(null);
+  await pending?.catch(() => {});
   await AsyncStorage.multiRemove([BASE_KEY, BASE_OWNER_KEY]).catch(() => {});
   await accountChanged();
 }
@@ -167,12 +173,15 @@ export function saveNow(): Promise<void> {
       const big = oversized(all); // left out this time, so the rest still saves; their copies here stay as they are
       secs = secs.filter((s) => !big.includes(s));
       const sent = only(all, secs);
-      const base = baseFor(rawBase, owner, account, secs);
+      // Simran needs no base (each phone sends its own totals), so it is not sent twice.
+      const { simran: _noBase, ...base } = baseFor(rawBase, owner, account, secs);
       const r = await call('POST', '/sync', { progress: sent, base }, token);
       // Sections the server did not take (switched off there, or too large) are not written back here.
       const skipped: string[] = Array.isArray(r.skipped) ? r.skipped : [];
       const used = secs.filter((s) => !skipped.includes(s));
-      const { save, base: next } = afterSync(r.progress, await readProgress(used), only(sent, used), used);
+      const { save, base: fresh } = afterSync(r.progress, await readProgress(used), only(sent, used), used);
+      // Sections left out this time keep their earlier base, so the next sync of them still knows what was removed.
+      const { simran: _s, ...next } = { ...only(baseFor(rawBase, owner, account, SECTION_NAMES), SECTION_NAMES.filter((s) => !used.includes(s))), ...fresh };
       const pairs = Object.entries(save);
       if (pairs.length) await AsyncStorage.multiSet(pairs);
       await AsyncStorage.multiSet([[BASE_KEY, JSON.stringify(next)], [BASE_OWNER_KEY, account]]);

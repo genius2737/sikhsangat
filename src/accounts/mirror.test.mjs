@@ -4,15 +4,15 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import { afterSync, allowedSections, baseFor, collect, GATED, MIRRORED, oversized, hasProgress, keysFor, NEVER_SYNCED, only, SYNC_KEYS } from './logic.ts';
-import { applySaved, applySimran, leaveAccount, ownDays, readSimranCopy, SAVED_KEY, savedCopy, savedEmpty, SIMRAN_KEY, simranCopyFor, simranTotals } from './mirror.ts';
+import { afterSync, allowedSections, baseFor, collect, GATED, MIRRORED, oversized, utf8Bytes, hasProgress, keysFor, NEVER_SYNCED, only, SYNC_KEYS } from './logic.ts';
+import { applySaved, applySimran, leaveAccount, readSimranCopy, SAVED_KEY, savedCopy, savedEmpty, SIMRAN_KEY, simranCopyFor, simranTotals } from './mirror.ts';
 import { SEED_FOLDERS } from '../favourites/logic.ts';
 const P = createRequire(import.meta.url)('../../backend/progress.js');
 
 let n = 0;
 const test = (name, fn) => { fn(); n++; console.log('ok  :', name); };
 const sv = (favorites, folders = [], meta = {}) => ({ favorites, folders, meta });
-const dev = (at, days) => ({ at, days });
+const dev = (at, days, clear = {}) => ({ at, days, clear });
 const sm = (devices) => ({ devices });
 const m = (r, l, b) => P.merge(r, l, b);
 
@@ -71,9 +71,11 @@ test('saved: folders merge by id, keep only saved keys, and a rename on this pho
   assert.deepEqual(byId.x.keys, ['a:2']);
   assert.ok(byId.y, 'a folder made on the other phone arrives');
   assert.deepEqual(r.meta, { 'a:2': { title: 'A track' } });
-  // a folder deleted on this phone since the base goes
-  const r2 = m(server, { saved: sv(['a:1', 'a:2'], [f('f-nitnem', 'Nitnem', ['a:1'])]) }, base).saved;
+  // a folder deleted on this phone since the base goes, unless the other phone put something in it meanwhile
+  const unchanged = { saved: { ...server.saved, folders: server.saved.folders.map((x) => (x.id === 'x' ? f('x', 'Old', []) : x)) } };
+  const r2 = m(unchanged, { saved: sv(['a:1', 'a:2'], [f('f-nitnem', 'Nitnem', ['a:1'])]) }, base).saved;
   assert.ok(!r2.folders.some((x) => x.id === 'x'));
+  assert.ok(m(server, { saved: sv(['a:1', 'a:2'], [f('f-nitnem', 'Nitnem', ['a:1'])]) }, base).saved.folders.some((x) => x.id === 'x'));
 });
 
 test('saved: bad shapes are dropped, titles only, never more than the limits', () => {
@@ -81,49 +83,6 @@ test('saved: bad shapes are dropped, titles only, never more than the limits', (
   assert.deepEqual(r.favorites, ['ok:1']);
   assert.deepEqual(r.folders, [{ id: 'b', name: 'B', keys: ['ok:1'] }]);
   assert.deepEqual(r.meta, { 'ok:1': { title: 'T' } });
-});
-
-test('simran: each phone keeps its own counts, and the day shows the sum over phones', () => {
-  const server = { simran: sm({ phoneB: dev(5, { '2026-12-19': 30, '2026-12-18': 50 }) }) };
-  const phone = { simran: sm({ phoneA: dev(7, { '2026-12-19': 11 }) }) };
-  const r = m(server, phone, {}).simran;
-  assert.deepEqual(Object.keys(r.devices).sort(), ['phoneA', 'phoneB']);
-  assert.deepEqual(simranTotals(r), { '2026-12-19': 41, '2026-12-18': 50 });
-});
-
-test('simran: the same copy sent twice (an answer lost on a bad connection) never counts twice', () => {
-  const phone = { simran: sm({ phoneA: dev(7, { '2026-12-19': 11 }) }) };
-  const once = m({}, phone, {});
-  const twice = m(once, phone, {});
-  assert.deepEqual(simranTotals(twice.simran), { '2026-12-19': 11 });
-  // signing out and in again on the same phone: still its one entry
-  assert.deepEqual(simranTotals(m(twice, phone, {}).simran), { '2026-12-19': 11 });
-});
-
-test('simran: an older copy of a phone never wins over a newer one, and a phone never changes another phone', () => {
-  const server = { simran: sm({ phoneA: dev(9, { '2026-12-19': 20 }), phoneB: dev(4, { '2026-12-19': 3 }) }) };
-  const staleA = { simran: sm({ phoneA: dev(7, { '2026-12-19': 11 }), phoneB: dev(2, { '2026-12-19': 1 }) }) };
-  assert.deepEqual(m(server, staleA, {}).simran.devices, server.simran.devices);
-});
-
-test('simran: Reset today on one phone takes the day to 0 (its own count goes below 0); counts after that add again', () => {
-  const st = { favorites: [], favFolders: [], favMeta: {}, favSeeded: true, simran: { '2026-12-19': 0 }, simranGoals: {}, simranOthers: { '2026-12-19': 30 } };
-  assert.deepEqual(ownDays(st), { '2026-12-19': -30 });
-  const prev = { device: 'phoneAphoneA', devices: { phoneAphoneA: dev(5, { '2026-12-19': 11 }), phoneBphoneB: dev(4, { '2026-12-19': 30 }) } };
-  const copy = simranCopyFor(st, prev, () => 'x', 100);
-  assert.deepEqual(copy.devices.phoneAphoneA, dev(100, { '2026-12-19': -30 }));
-  assert.equal(simranTotals(copy)['2026-12-19'], undefined, 'shown as 0');
-  // the other phone counts 8 more afterwards
-  const later = m({ simran: { ...copy, devices: { ...copy.devices, phoneBphoneB: dev(200, { '2026-12-19': 38 }) } } }, { simran: copy }, {}).simran;
-  assert.deepEqual(simranTotals(later), { '2026-12-19': 8 });
-});
-
-test('simran: bad shapes are dropped, goals stay on each phone, and the number of phones is limited', () => {
-  const many = Object.fromEntries(Array.from({ length: 30 }, (_, i) => ['p' + i, dev(i + 1, { '2026-12-19': 1 })]));
-  const r = P.clean({ simran: { devices: { ...many, bad: 'x', ok: { at: -5, days: { 'not a day': 3, '2026-12-01': 2.4 } } }, goals: { '2026-12-19': 0, '2026-12-18': 108 } } }).simran;
-  assert.equal(Object.keys(r.devices).length, 20);
-  assert.ok(r.devices.p29 && !r.devices.p0, 'the newest phones are kept');
-  assert.ok(!('goals' in r), 'a day\'s goal is never sent');
 });
 
 test('a phone that does not send the section (switch off there) leaves the account\'s copy as it is', () => {
@@ -174,56 +133,151 @@ test('a section the server did not take is neither written to the phone nor kept
   assert.ok(!(SAVED_KEY in r.save) && !('saved' in r.base), 'c:3, saved only on this phone, is not lost');
 });
 
-test('leaving an account: the other phones\' Simran counts come off; this phone\'s own counts stay', () => {
-  const st = { favorites: ['a:1'], favFolders: [], favMeta: {}, favSeeded: true, simran: { '2026-12-19': 50, '2026-12-18': 0 }, simranOthers: { '2026-12-19': 30, '2026-12-18': 10 } };
-  const prev = { device: 'phoneAphoneA', devices: { phoneAphoneA: dev(5, { '2026-12-19': 20, '2026-12-18': -10 }), phoneBphoneB: dev(4, { '2026-12-19': 30, '2026-12-18': 10 }) } };
-  const { slice, copy } = leaveAccount(st, prev);
-  assert.deepEqual(slice, { simran: { '2026-12-19': 20 }, simranOthers: {} });
-  assert.deepEqual(Object.keys(copy.devices), ['phoneAphoneA'], 'nothing of the other phones goes to the next account');
-  assert.deepEqual(leaveAccount(st, null).copy, null);
+const ST = (o = {}) => ({ favorites: [], favFolders: [], favMeta: {}, favSeeded: true, simran: {}, simranOthers: {}, simranResets: {}, ...o });
+const A = 'phoneAphoneA', B = 'phoneBphoneB', D = '2026-12-19';
+// One phone's whole round: write its copy, the server merges, the phone takes the answer in.
+function round(phoneState, prev, server, newId = () => A, now = 1000) {
+  const copy = simranCopyFor(phoneState, prev, newId, now);
+  const merged = m(server, copy ? { simran: copy } : {}, {}).simran;
+  const next = { ...copy, devices: merged.devices };
+  return { copy, merged, state: { ...phoneState, ...applySimran(phoneState, { ...merged, device: copy.device }, copy) }, next, server: { simran: merged } };
+}
+
+test('simran: each phone keeps its own counts, and the day shows the sum over phones', () => {
+  const r = m({ simran: sm({ [B]: dev(5, { [D]: 30, '2026-12-18': 50 }) }) }, { simran: sm({ [A]: dev(7, { [D]: 11 }) }) }, {}).simran;
+  assert.deepEqual(Object.keys(r.devices).sort(), [A, B]);
+  assert.deepEqual(simranTotals(r), { [D]: 41, '2026-12-18': 50 });
 });
 
-const state = (o = {}) => ({ favorites: [], favFolders: SEED_FOLDERS.map((f) => ({ ...f, keys: [] })), favMeta: {}, favSeeded: true, simran: {}, simranGoals: {}, simranOthers: {}, ...o });
+test('simran: the same copy sent twice (an answer lost on a bad connection) never counts twice', () => {
+  const phone = { simran: sm({ [A]: dev(7, { [D]: 11 }) }) };
+  const twice = m(m({}, phone, {}), phone, {});
+  assert.deepEqual(simranTotals(twice.simran), { [D]: 11 });
+});
 
-test('copies: an untouched phone has nothing to send', () => {
-  assert.ok(savedEmpty(savedCopy(state())));
-  assert.equal(simranCopyFor(state(), null, () => 'id'), null);
-  assert.ok(!savedEmpty(savedCopy(state({ favorites: ['bani:2'] }))));
-  const c = simranCopyFor(state({ simran: { '2026-12-19': 3 }, simranGoals: { '2026-12-19': 108 } }), null, () => 'newphone01', 50);
-  assert.deepEqual(c, { device: 'newphone01', devices: { newphone01: dev(50, { '2026-12-19': 3 }) } });
-  // nothing changed: the same `at`, so this phone's entry is not called newer
-  assert.equal(simranCopyFor(state({ simran: { '2026-12-19': 3 } }), c, () => 'other', 999).devices.newphone01.at, 50);
+test('simran: an older copy of a phone never wins over a newer one, and a phone never changes another phone', () => {
+  const server = { simran: sm({ [A]: dev(9, { [D]: 20 }), [B]: dev(4, { [D]: 3 }) }) };
+  const staleA = { simran: sm({ [A]: dev(7, { [D]: 11 }), [B]: dev(2, { [D]: 1 }) }) };
+  assert.deepEqual(m(server, staleA, {}).simran.devices, server.simran.devices);
+});
+
+test('simran: a full round on two phones shows the same total on both', () => {
+  const a1 = round(ST({ simran: { [D]: 10 } }), null, {}, () => A);
+  assert.deepEqual(a1.state.simran, { [D]: 10 });
+  const b1 = round(ST({ simran: { [D]: 4 } }), null, a1.server, () => B);
+  assert.deepEqual(b1.state.simran, { [D]: 14 });
+  assert.deepEqual(b1.state.simranOthers, { [D]: 10 });
+  const a2 = round(a1.state, a1.next, b1.server);
+  assert.deepEqual(a2.state.simran, { [D]: 14 });
+  // A taps 3 more: its copy grows by 3, B's part stays
+  const a3 = round({ ...a2.state, simran: { [D]: 17 } }, a2.next, a2.server, () => A, 2000);
+  assert.deepEqual(a3.copy.devices[A].days, { [D]: 13 });
+  assert.deepEqual(simranTotals(a3.merged), { [D]: 17 });
+});
+
+test('simran: Reset today clears the day on every phone; taps after it count, even on a phone that had not heard of it', () => {
+  const server = { simran: sm({ [A]: dev(5, { [D]: 5 }), [B]: dev(6, { [D]: 3 }) }) };
+  const prevA = { device: A, devices: server.simran.devices, handled: {} };
+  // A showed 8 (5 own + 3 from B) and pressed Reset today, then tapped once
+  const stA = ST({ simran: { [D]: 1 }, simranOthers: { [D]: 0 }, simranResets: { [D]: 77 } });
+  const copyA = simranCopyFor(stA, prevA, () => A, 3000);
+  assert.deepEqual(copyA.devices[A].clear, { [D]: { [A]: 5, [B]: 3 } });
+  assert.deepEqual(copyA.devices[A].days, { [D]: 6 });
+  assert.deepEqual(copyA.handled, { [D]: 77 });
+  // meanwhile B tapped 2 more without knowing of the reset
+  const merged = m({ simran: sm({ ...server.simran.devices, [B]: dev(9, { [D]: 5 }) }) }, { simran: copyA }, {}).simran;
+  assert.deepEqual(simranTotals(merged), { [D]: 3 }, 'A\'s tap after the reset and B\'s 2 later taps');
+  const after = applySimran(stA, { ...merged, device: A }, copyA);
+  assert.deepEqual(after, { simran: { [D]: 3 }, simranOthers: { [D]: 2 } });
+});
+
+test('simran: two phones pressing Reset today the same day never take off more than was there', () => {
+  const devs = { [A]: dev(5, { [D]: 5 }), [B]: dev(6, { [D]: 3 }) };
+  const cA = simranCopyFor(ST({ simran: { [D]: 0 }, simranOthers: { [D]: 0 }, simranResets: { [D]: 1 } }), { device: A, devices: devs, handled: {} }, () => A, 10);
+  const cB = simranCopyFor(ST({ simran: { [D]: 0 }, simranOthers: { [D]: 0 }, simranResets: { [D]: 2 } }), { device: B, devices: devs, handled: {} }, () => B, 11);
+  const both = m({ simran: cB }, { simran: cA }, {}).simran;
+  assert.deepEqual(simranTotals(both), {});
+  const tap = simranCopyFor(ST({ simran: { [D]: 1 }, simranOthers: { [D]: 0 } }), { ...cA, devices: both.devices }, () => A, 20);
+  assert.deepEqual(simranTotals(m({ simran: both }, { simran: tap }, {}).simran), { [D]: 1 }, 'a tap after both resets shows 1');
+});
+
+test('simran: undo on this phone takes off its own taps only', () => {
+  const prev = { device: A, devices: { [A]: dev(5, { [D]: 4 }), [B]: dev(6, { [D]: 3 }) }, handled: {} };
+  const c = simranCopyFor(ST({ simran: { [D]: 6 }, simranOthers: { [D]: 3 } }), prev, () => A, 30);
+  assert.deepEqual(c.devices[A].days, { [D]: 3 });
+});
+
+test('simran: bad shapes are dropped, goals stay on each phone, and the number of phones is limited', () => {
+  const many = Object.fromEntries(Array.from({ length: 30 }, (_, i) => ['p' + i, dev(i + 1, { [D]: 1 })]));
+  const r = P.clean({ simran: { devices: { ...many, bad: 'x', ok: { at: -5, days: { 'not a day': 3, '2026-12-01': -2 }, clear: { [D]: { p1: -1 } } } }, goals: { [D]: 108 } } }).simran;
+  assert.equal(Object.keys(r.devices).length, 20);
+  assert.ok(r.devices.p29 && !r.devices.p0, 'the newest phones are kept');
+  assert.ok(!('goals' in r), 'a day\'s goal is never sent');
+});
+
+test('simran: a phone that has not counted yet sends nothing, and still takes the other phones\' counts in', () => {
+  assert.equal(simranCopyFor(ST(), null, () => 'id'), null);
+  const after = applySimran(ST(), { devices: { [B]: dev(3, { [D]: 108 }) } }, { device: 'newphone01', devices: {}, handled: {} });
+  assert.deepEqual(after, { simran: { [D]: 108 }, simranOthers: { [D]: 108 } });
+});
+
+test('leaving an account: the other phones\' Simran counts come off; this phone\'s own taps stay, and its entry is kept', () => {
+  const prev = { device: A, devices: { [A]: dev(5, { [D]: 20 }, { [D]: { [B]: 1 } }), [B]: dev(4, { [D]: 31 }, { [D]: { [A]: 4 } }) }, handled: {} };
+  const st = ST({ simran: { [D]: 46 }, simranOthers: { [D]: 30 } }); // A: 20 - 4 cleared by B = 16; B: 31 - 1 = 30
+  const { slice, copy } = leaveAccount(st, prev);
+  assert.deepEqual(slice, { simran: { [D]: 20 }, simranOthers: {} });
+  assert.deepEqual(Object.keys(copy.devices), [A], 'nothing of the other phones goes to the next account');
+  assert.deepEqual(copy.devices[A], prev.devices[A]);
+  assert.deepEqual(leaveAccount(ST({ simran: { [D]: 9 }, simranOthers: { [D]: 4 } }), null).slice, { simran: { [D]: 5 }, simranOthers: {} });
+});
+
+test('copies: an untouched phone has nothing to send; a copy reads back with its id and handled resets', () => {
+  const st = (o) => ({ favorites: [], favFolders: SEED_FOLDERS.map((f) => ({ ...f, keys: [] })), favMeta: {}, favSeeded: true, ...o });
+  assert.ok(savedEmpty(savedCopy(st())));
+  assert.ok(!savedEmpty(savedCopy(st({ favorites: ['bani:2'] }))));
+  const c = simranCopyFor(ST({ simran: { [D]: 3 } }), null, () => 'newphone01', 50);
+  assert.deepEqual(c, { device: 'newphone01', devices: { newphone01: dev(50, { [D]: 3 }) }, handled: {} });
+  assert.equal(simranCopyFor(ST({ simran: { [D]: 3 } }), c, () => 'other', 999).devices.newphone01.at, 50, 'nothing changed: the same at');
   assert.equal(readSimranCopy(JSON.parse(JSON.stringify({ v: 1, ...c }))).device, 'newphone01');
   assert.equal(readSimranCopy({ device: 'x', devices: {} }), null, 'a copy with a bad id is not used');
-});
-
-test('first sync of a phone that already has counts: they are this phone\'s own, added to the other phones\' counts', () => {
-  const st = state({ simran: { '2026-12-18': 100 } });
-  const mine = simranCopyFor(st, null, () => 'phoneAphoneA', 10);
-  const merged = m({ simran: sm({ phoneBphoneB: dev(5, { '2026-12-18': 20 }) }) }, { simran: mine }, {}).simran;
-  const r = applySimran(st, merged, 'phoneAphoneA');
-  assert.deepEqual(r.simran, { '2026-12-18': 120 });
-  assert.deepEqual(r.simranOthers, { '2026-12-18': 20 });
-  assert.deepEqual(ownDays(r), { '2026-12-18': 100 }, 'own count unchanged');
+  assert.deepEqual(SEED_FOLDERS, P.SAVED_SEED, 'the server knows the same example folders');
 });
 
 test('apply: the account\'s copy goes in, and taps made while it was on its way are kept', () => {
-  const now = state({ simran: { '2026-12-19': 13 }, simranOthers: { '2026-12-19': 0 } }); // 13 own, 3 of them after the copy was sent
-  const merged = sm({ phoneAphoneA: dev(5, { '2026-12-19': 10 }), phoneBphoneB: dev(6, { '2026-12-19': 15 }) });
-  const r = applySimran(now, merged, 'phoneAphoneA');
-  assert.deepEqual(r.simran, { '2026-12-19': 28 });
-  assert.deepEqual(r.simranOthers, { '2026-12-19': 15 });
-  // applied again (the same answer twice): nothing changes
-  assert.deepEqual(applySimran({ ...now, ...r }, merged, 'phoneAphoneA').simran, { '2026-12-19': 28 });
-  const sNow = state({ favorites: ['a:1', 'a:9'] }); // a:9 saved while the answer was on its way
-  const rs = applySaved(sNow, sv(['a:1', 'a:5'], SEED_FOLDERS.map((f) => ({ ...f, keys: [] }))), savedCopy(state({ favorites: ['a:1'] })));
+  const prev = { device: A, devices: { [A]: dev(5, { [D]: 10 }) }, handled: {} };
+  const now = ST({ simran: { [D]: 13 } }); // 3 taps after the copy was sent
+  const r = applySimran(now, { devices: { [A]: dev(5, { [D]: 10 }), [B]: dev(6, { [D]: 15 }) } }, prev);
+  assert.deepEqual(r, { simran: { [D]: 28 }, simranOthers: { [D]: 15 } });
+  const sNow = { favorites: ['a:1', 'a:9'], favFolders: SEED_FOLDERS.map((f) => ({ ...f, keys: [] })), favMeta: {}, favSeeded: true };
+  const rs = applySaved(sNow, sv(['a:1', 'a:5'], SEED_FOLDERS.map((f) => ({ ...f, keys: [] }))), savedCopy({ ...sNow, favorites: ['a:1'] }));
   assert.deepEqual([...rs.favorites].sort(), ['a:1', 'a:5', 'a:9']);
   assert.ok(rs.favSeeded && rs.favFolders.length >= 2, 'example folders stay');
 });
 
+test('saved: a new phone does not bring back example folders deleted or renamed elsewhere; a folder still in use is kept', () => {
+  const f = (id, name, keys) => ({ id, name, keys });
+  const account = { saved: sv(['a:1'], [f('f-nitnem', 'Morning', ['a:1'])]) }; // Kirtan deleted, Nitnem renamed on phone A
+  const fresh = { saved: sv([], P.SAVED_SEED) };
+  const r = m(account, fresh, {}).saved;
+  assert.deepEqual(r.folders, [f('f-nitnem', 'Morning', ['a:1'])]);
+  // a folder deleted on one phone while the other added to it stays
+  const base = { saved: sv(['a:1'], [f('x', 'Ardas', [])]) };
+  const kept = m({ saved: sv(['a:1', 'a:2'], [f('x', 'Ardas', ['a:2'])]) }, { saved: sv(['a:1']) }, base).saved;
+  assert.deepEqual(kept.folders, [f('x', 'Ardas', ['a:2'])]);
+  // the very first phone of an account keeps its example folders
+  assert.deepEqual(m({}, fresh, {}).saved.folders, P.SAVED_SEED);
+  // a phone with only the example folders is not asked to "add its progress"
+  assert.ok(!hasProgress({ [SAVED_KEY]: JSON.stringify(sv([], P.SAVED_SEED)) }, allowedSections(() => true)));
+});
+
+test('size is counted in bytes, as the server does', () => {
+  assert.equal(utf8Bytes('ab'), 2);
+  assert.equal(utf8Bytes('ਵਾਹਿ'), 12);
+});
+
 test('Download my data and the server keep only counts per phone id, never anything about the phone', () => {
-  const r = P.clean({ simran: { device: 'phoneAphoneA', model: 'Pixel', devices: { phoneAphoneA: { at: 1, days: { '2026-12-19': 2 }, name: 'x' } } } }).simran;
-  assert.deepEqual(r, { devices: { phoneAphoneA: { at: 1, days: { '2026-12-19': 2 } } } });
+  const r = P.clean({ simran: { device: 'phoneAphoneA', handled: { '2026-12-19': 5 }, model: 'Pixel', devices: { phoneAphoneA: { at: 1, days: { '2026-12-19': 2 }, name: 'x' } } } }).simran;
+  assert.deepEqual(r, { devices: { phoneAphoneA: { at: 1, days: { '2026-12-19': 2 }, clear: {} } } });
 });
 
 test('the server takes Saved and Simran only while feat_sync_saved_simran is on', () => {

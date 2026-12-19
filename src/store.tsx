@@ -94,14 +94,16 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     const k = todayKey();
     setState((s) => ({
       ...s,
-      simran: { ...s.simran, [k]: Math.max(0, (s.simran[k] ?? 0) + n) },
+      // Undo never goes below what the person's other phones counted (feat_sync_saved_simran; 0 otherwise).
+      simran: { ...s.simran, [k]: Math.max(s.simranOthers[k] ?? 0, (s.simran[k] ?? 0) + n) },
       simranGoals: { ...s.simranGoals, [k]: s.settings.simranGoal },
     }));
   }, []);
 
   const resetSimranToday = useCallback(() => {
     const k = todayKey();
-    setState((s) => ({ ...s, simran: { ...s.simran, [k]: 0 } }));
+    // The other phones' part goes too, and the time is noted so the account clears it there (feat_sync_saved_simran).
+    setState((s) => ({ ...s, simran: { ...s.simran, [k]: 0 }, simranOthers: { ...s.simranOthers, [k]: 0 }, simranResets: { ...s.simranResets, [k]: Date.now() } }));
   }, []);
 
   const setProgress = useCallback((key: string, y: number) => {

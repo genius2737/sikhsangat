@@ -1,6 +1,6 @@
 // Save my progress online: the pure parts, tested with Node (src/accounts/logic.test.mjs). No React, no storage.
 // Which saved keys may leave the phone and how two copies merge live in backend/progress.js, shared with the server.
-import { SECTIONS, SECTION_MAX_BYTES, clean, merge, type Progress, type Section, type Summary } from '../../backend/progress.js';
+import { SECTIONS, SECTION_MAX_BYTES, clean, isSeedOnly, merge, type Progress, type Section, type Summary } from '../../backend/progress.js';
 import type { S } from './strings';
 
 export type Message = keyof typeof S;
@@ -19,7 +19,16 @@ export const keysFor = (sections: Section[]) => sections.map((s) => SECTIONS[s])
 export const MIRRORED: Partial<Record<Section, string>> = { saved: 'saved-simran', simran: 'saved-simran' };
 // Sections over their own size limit (Saved, Simran): left out of this sync, so learning progress still saves.
 export function oversized(p: Progress): Section[] {
-  return (Object.keys(SECTION_MAX_BYTES) as Section[]).filter((s) => p[s] && JSON.stringify(p[s]).length > (SECTION_MAX_BYTES as Record<string, number>)[s]);
+  return (Object.keys(SECTION_MAX_BYTES) as Section[]).filter((s) => p[s] && utf8Bytes(JSON.stringify(p[s])) > (SECTION_MAX_BYTES as Record<string, number>)[s]);
+}
+// Bytes as the server counts them (Gurmukhi letters take 3 each).
+export function utf8Bytes(text: string): number {
+  let n = 0;
+  for (let i = 0; i < text.length; i++) {
+    const c = text.charCodeAt(i);
+    if (c < 0x80) n += 1; else if (c < 0x800) n += 2; else if (c >= 0xd800 && c <= 0xdbff) { n += 4; i++; } else n += 3;
+  }
+  return n;
 }
 // Only the given sections of a progress copy.
 export function only(p: Progress, sections: Section[]): Progress {
@@ -104,7 +113,7 @@ export const appRedirect = (os: string, origin: string) => (os === 'web' ? `${or
 // Whether this phone holds learning progress of its own, which is only added to an account when the person says so.
 export function hasProgress(raws: Record<string, string | null | undefined>, sections: Section[] = SECTION_NAMES): boolean {
   const empty = clean(Object.fromEntries(SECTION_NAMES.map((s) => [s, {}])));
-  return Object.entries(collect(raws, sections)).some(([s, v]) => JSON.stringify(v) !== JSON.stringify(empty[s as Section]));
+  return Object.entries(collect(raws, sections)).filter(([s, v]) => !(s === 'saved' && isSeedOnly(v))).some(([s, v]) => JSON.stringify(v) !== JSON.stringify(empty[s as Section]));
 }
 // Signing back in to the account this phone was already saving to does not ask again.
 export const mustAsk = (previous: Session | null, account: string, guest: boolean) =>

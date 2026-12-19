@@ -62,18 +62,24 @@ Merge rule:
 
 - **Saved items and folders:** a three-way merge with the base. What either phone added stays; what this phone took off
   since its last sync goes everywhere. With no base (the first sync with an account) the two lists are joined, so
-  nothing is lost. The account's order is kept, with this phone's new items after it. A folder renamed on this phone
-  keeps the new name; two folders of the same name made on two phones become one.
-- **Simran:** each phone keeps its own count for each day (a counter per phone, with an `at` that grows when it
-  changes), and the day shows the sum over phones. A phone only ever sends its own counts as totals, so a copy sent
-  twice (an answer lost on a bad connection) or signing out and in again never counts anything twice, and an older
-  copy of a phone never wins over a newer one. Counts already on a phone when it first syncs are that phone's own and
-  are added to the other phones' counts. Reset today on one phone takes the day to 0 everywhere (that phone's own
-  count goes below 0); counts made after that add up again. The app keeps `simranOthers` (the other phones' part of
-  each day) beside `simran`, so this phone's own count is always the difference. At most 20 phones per account are
-  kept (the most recently changed), each with its last 1,000 days.
+  nothing is lost; a new phone's untouched example folders (Nitnem, Kirtan) do not bring back example folders deleted or
+  renamed elsewhere. A folder deleted on one phone while another put something in it is kept. The account's order is
+  kept, with this phone's new items after it. A folder renamed on this phone keeps the new name; two folders of the
+  same name made on two phones become one.
+- **Simran:** each phone keeps its own taps for each day (a counter per phone, with an `at` that grows when it changes),
+  and the day shows the sum over phones. A phone only ever sends its own counts as totals, so a copy sent twice (an
+  answer lost on a bad connection) or signing out and in again never counts anything twice, and an older copy of a phone
+  never wins over a newer one. Counts already on a phone when it first syncs are that phone's own and are added to the
+  other phones' counts. A phone that has not counted yet still shows the other phones' counts after its first sync.
+  Reset today notes, for every phone known on this one, how many of its taps are cleared (`clear`); a phone's taps
+  count above the highest such note. So Reset today clears the day on every phone, two phones resetting the same day
+  never take off more than was there, and taps made after a reset (even on a phone that had not heard of it yet) still
+  count. Undo takes off this phone's own taps only. The app keeps `simranOthers` (the other phones' part of each day)
+  and `simranResets` (when Reset today was pressed) beside `simran`. At most 20 phones per account are kept (the most
+  recently changed), each with its last 1,000 days.
 - **Size:** Saved (1 MB) and Simran (0.5 MB) have their own limits, apart from learning progress (1.5 MB). A copy over
-  its limit is left out of that sync (the account keeps its last one), so learning progress always still saves.
+  its limit is left out of that sync (the account keeps its last one, and the phone keeps its base for it), so learning
+  progress always still saves.
 
 Signing out now keeps the phone's base (with the account it belongs to), so signing in to the same account again goes on
 from it: an item taken off on another phone meanwhile stays off, and mistakes to practise are not counted twice. Any

@@ -215,6 +215,11 @@ function set3(r, l, b) {
   return [...new Set([...r, ...l])].filter((x) => (L.has(x) && R.has(x)) || (L.has(x) && !B.has(x)) || (R.has(x) && !B.has(x)));
 }
 const FAV_KEY = 220, FAV_ITEMS = 5000;
+// The two example folders every phone starts with (src/favourites/logic.ts SEED_FOLDERS). A phone's first sync with an
+// account that already has saved items takes them as its base, so example folders deleted or renamed on another phone
+// are not brought back by a phone that never touched them.
+const SAVED_SEED = [{ id: 'f-nitnem', name: 'Nitnem', keys: [] }, { id: 'f-kirtan', name: 'Kirtan', keys: [] }];
+const isSeedOnly = (v) => { const c = saved.pick(v); return !c.favorites.length && JSON.stringify(c.folders) === JSON.stringify(SAVED_SEED); };
 const favFolder = (x) => {
   if (!isObj(x) || !okKey(x.id, 40)) return null;
   const name = text(x.name, 40);
@@ -234,7 +239,14 @@ const saved = {
     const have = new Set(favorites);
     const byId = (list) => new Map(list.map((f) => [f.id, f]));
     const R = byId(r.folders), L = byId(l.folders), B = byId(b.folders);
-    const folders = set3(r.folders.map((f) => f.id), l.folders.map((f) => f.id), b.folders.map((f) => f.id)).map((id) => {
+    // A folder stays if both copies have it, if one copy made it, or if one copy changed it (name or keys) since the
+    // base: a folder deleted on one phone while the other was adding to it is kept, so nothing put there is lost.
+    const same = (x, y) => x.name === y.name && x.keys.length === y.keys.length && x.keys.every((k) => y.keys.includes(k));
+    const ids = [...new Set([...r.folders.map((f) => f.id), ...l.folders.map((f) => f.id)])].filter((id) => {
+      const fr = R.get(id), fl = L.get(id), fb = B.get(id);
+      return (fr && fl) || (fl && (!fb || !same(fl, fb))) || (fr && (!fb || !same(fr, fb)));
+    });
+    const folders = ids.map((id) => {
       const fr = R.get(id), fl = L.get(id), fb = B.get(id);
       const name = fl && (!fr || !fb || fl.name !== fb.name) ? fl.name : (fr || fl).name;
       const keys = set3(fr ? fr.keys : [], fl ? fl.keys : [], fb ? fb.keys : []).filter((k) => have.has(k));
@@ -252,31 +264,55 @@ const saved = {
     return { favorites, folders: merged, meta };
   },
 };
-// Simran: each phone's own count for each day, kept apart (a counter per phone). Goals stay on each phone. A phone only ever
-// sends its own counts, as totals rather than changes, so sending the same copy twice (an answer lost on a bad
-// connection) never counts anything twice, and a phone never changes another phone's counts. The count shown is the sum
-// over phones. `at` grows each time a phone's counts change, so an older copy of a phone's counts never wins over a newer
-// one. A phone's count for a day can be below zero: "Reset today" on one phone takes off what the others counted too.
+// Simran: each phone's own count for each day, kept apart (a counter per phone). Goals stay on each phone.
+//   devices.<id> = { at, days: { <day>: taps made on that phone }, clear: { <day>: { <phone id>: count } } }
+// A phone only ever sends its own counts, as totals rather than changes, so sending the same copy twice (an answer lost
+// on a bad connection) never counts anything twice, and a phone never changes another phone's counts. `at` grows each
+// time a phone's entry changes, so an older copy of it never wins over a newer one.
+// Reset today: the phone notes, for each phone it knows of, how many of that phone's taps it clears (`clear`). A phone's
+// taps that count are those above the highest such note from any phone, so two phones resetting the same day never
+// take off more than was there, and taps made after a reset (even on a phone that had not heard of it yet) still count.
 const SIMRAN_MAX = 10_000_000, DEVICES = 20;
-const dayMap = (v, lo, hi) => {
+const sortedDays = (v) => Object.entries(obj(v)).filter(([k]) => DAY.test(k)).sort((a, c) => (a[0] < c[0] ? -1 : 1)).slice(-1000);
+const dayCounts = (v) => {
   const out = {};
-  for (const [k, x] of Object.entries(obj(v)).sort((a, c) => (a[0] < c[0] ? -1 : 1)).slice(-1000)) if (DAY.test(k) && typeof x === 'number' && Number.isFinite(x) && Math.round(x) !== 0) out[k] = int(Math.round(x), lo, hi);
+  for (const [k, x] of sortedDays(v)) if (typeof x === 'number' && Number.isFinite(x) && x >= 1) out[k] = int(x, 0, SIMRAN_MAX);
+  return out;
+};
+const clears = (v) => {
+  const out = {};
+  for (const [k, x] of sortedDays(v)) { const m = map(x, (n) => (typeof n === 'number' && Number.isFinite(n) && n >= 1 ? int(n, 0, SIMRAN_MAX) : null), DEVICES, 40); if (Object.keys(m).length) out[k] = m; }
   return out;
 };
 const newest = (devices) => Object.fromEntries(Object.entries(devices).sort((a, c) => c[1].at - a[1].at).slice(0, DEVICES));
 const simran = {
   pick: (v) => {
-    const o = obj(v);
-    const devices = map(o.devices, (x) => (isObj(x) ? { at: stamp(x.at), days: dayMap(x.days, -SIMRAN_MAX, SIMRAN_MAX) } : null), 100, 40);
+    const devices = map(obj(v).devices, (x) => (isObj(x) ? { at: stamp(x.at), days: dayCounts(x.days), clear: clears(x.clear) } : null), 100, 40);
     return { devices: newest(devices) };
   },
   merge: (r, l) => ({ devices: newest(eachKey(r.devices, l.devices, (a, c) => (c.at >= a.at ? c : a))) }),
 };
-// The count for each day: the sum over phones, never below 0. Days with no count are left out.
-function simranTotals(section) {
+// The highest count of a phone's taps that any phone has cleared on a day.
+function clearedOf(devices, day, id) {
+  let n = 0;
+  for (const x of Object.values(devices)) { const c = x.clear && x.clear[day] && x.clear[day][id]; if (c > n) n = c; }
+  return n;
+}
+// Each phone's taps that count, per day (above what was cleared). devices: as picked.
+function simranCounts(devices) {
   const out = {};
-  for (const x of Object.values(obj(section && section.devices))) for (const [d, n] of Object.entries(obj(x && x.days))) out[d] = (out[d] || 0) + n;
-  for (const d of Object.keys(out)) if (out[d] <= 0) delete out[d];
+  for (const [id, x] of Object.entries(devices)) {
+    const days = {};
+    for (const [d, n] of Object.entries(x.days)) { const c = n - clearedOf(devices, d, id); if (c > 0) days[d] = c; }
+    out[id] = days;
+  }
+  return out;
+}
+// The count for each day: the sum over phones. Days with no count are left out.
+function simranTotals(section) {
+  const p = section && isObj(section.devices) ? simran.pick(section) : { devices: {} };
+  const out = {};
+  for (const days of Object.values(simranCounts(p.devices))) for (const [d, n] of Object.entries(days)) out[d] = (out[d] || 0) + n;
   return out;
 }
 const RULES = { harmonium, harmonium_misses: harmoniumMisses, learn, learn_course: learnCourse, learn_adapt: learnAdapt, learn_coach: learnCoach, gurmukhi, affirm_lists: affirmLists, saved, simran };
@@ -294,7 +330,8 @@ function merge(remote, local, base) {
   for (const s of Object.keys(SECTIONS)) {
     if (!r[s] && !l[s]) continue;
     const empty = RULES[s].pick({});
-    out[s] = RULES[s].merge(r[s] || empty, l[s] || empty, b[s] || empty);
+    const base = b[s] || (s === 'saved' && r[s] ? saved.pick({ folders: SAVED_SEED }) : empty); // see SAVED_SEED
+    out[s] = RULES[s].merge(r[s] || empty, l[s] || empty, base);
   }
   return out;
 }
@@ -310,4 +347,4 @@ function summary(progress) {
   };
 }
 
-module.exports = { SECTIONS, MAX_BYTES, SECTION_MAX_BYTES, clean, merge, summary, simranTotals };
+module.exports = { SECTIONS, MAX_BYTES, SECTION_MAX_BYTES, SAVED_SEED, isSeedOnly, clean, merge, summary, simranTotals, simranCounts, clearedOf };

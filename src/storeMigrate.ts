@@ -14,6 +14,7 @@ export type State = {
   // Save my progress online (feat_sync_saved_simran): the part of each day's count made on the person's other phones
   // (already in `simran`). This phone's own count is simran minus this. Empty unless the account has other phones.
   simranOthers: Record<string, number>;
+  simranResets: Record<string, number>; // yyyy-mm-dd -> when Reset today was last pressed (ms), so the account can be told
   progress: Record<string, number>; // reader key -> scroll offset
   lastRead: Record<string, number>; // reader key -> when it was last opened or scrolled (ms since epoch)
 };
@@ -30,6 +31,7 @@ export const DEFAULT: State = {
   simran: {},
   simranGoals: {},
   simranOthers: {},
+  simranResets: {},
   progress: {},
   lastRead: {},
 };
@@ -52,7 +54,8 @@ export function migrate(raw: unknown): State {
     ...folderFields(saved),
     simran: cleanDays(saved.simran),
     simranGoals: cleanGoals(saved.simranGoals),
-    simranOthers: cleanDays(saved.simranOthers, (v) => Math.abs(v) <= 1e7),
+    simranOthers: cleanDays(saved.simranOthers, (v) => v >= 0 && v <= 1e7),
+    simranResets: cleanDays(saved.simranResets, (v) => v > 0),
     progress: cleanNumbers(saved.progress),
     lastRead: cleanNumbers(saved.lastRead),
   };
