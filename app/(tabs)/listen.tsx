@@ -35,6 +35,8 @@ const SEGMENTS: { key: ListenKind; label: string; icon: 'radio-outline' | 'music
 export default function Listen() {
   const t = useTheme();
   const ct = useChrome();
+  // The two halves' names in the app language (feat_chrome_i18n); English while the switch is off.
+  const segmentName: Partial<Record<ListenKind, string>> = { radio: ct('Radio'), kirtan: ct('Kirtan') };
   const { radio, kirtan, radioLinks, kirtanLinks } = useListenItems();
   const { on } = useContent();
   const { item: current, phase, saved, play, playList, toggle, pause, setTab } = useListen();
@@ -160,7 +162,7 @@ export default function Listen() {
       <ContinueListening resumeOnly />
       {embedFor ? <EmbedCard key={embedFor.id} station={embedFor} onClose={() => setEmbedFor(null)} /> : null}
 
-      <Tabs items={SEGMENTS} value={tab} onChange={choose} fill style={{ marginBottom: 16 }} />
+      <Tabs items={SEGMENTS.map((sg) => ({ ...sg, label: segmentName[sg.key] ?? sg.label }))} value={tab} onChange={choose} fill style={{ marginBottom: 16 }} />
 
       {tab === 'kirtan' && libraryHere ? (
         <KirtanLibraryView embedded playerRagi={playerRagi} />

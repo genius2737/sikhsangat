@@ -11,37 +11,41 @@ import { MissedCard } from '@/learn/CoachCard';
 import { LearnSearch } from '@/learn/LearnSearch';
 import { LEARN_TITLE } from '@/learn/section';
 import { useContent } from '@/content';
+import { useChrome } from '@/chrome/useChrome';
 import { Opener } from '@/listen/page';
 import type { IconName } from '@/art/Icon';
 import type { Experience } from '@/learn/logic';
 
 export default function LearnHome() {
   const { on } = useContent();
+  const ct = useChrome();
   // Only the letters switched on (feat_gurmukhi without feat_games): the section holds just Alphabet and sounds.
-  if (!on('games') && on('gurmukhi')) return <Screen><Stack.Screen options={{ title: LEARN_TITLE }} /><Opener art={LearnPhatti} width={260} /><ArchGrid><LettersRow /></ArchGrid></Screen>;
+  if (!on('games') && on('gurmukhi')) return <Screen><Stack.Screen options={{ title: ct(LEARN_TITLE) }} /><Opener art={LearnPhatti} width={260} /><ArchGrid><LettersRow /></ArchGrid></Screen>;
   return <GamesGate><Home /></GamesGate>;
 }
 
 // The first lesson: the 35 letters, vowel signs and letter practice. Open to everyone, with no level to reach first.
 function LettersRow({ x }: { x?: Experience }) {
-  return <ArchTile scale={x?.textScale} icon="text" label="Alphabet and sounds" detail="The 35 letters, the vowel signs and letter practice." onPress={() => router.push('/learn/letters')} />;
+  const ct = useChrome();
+  return <ArchTile scale={x?.textScale} icon="text" label={ct('Alphabet and sounds')} detail={ct('The 35 letters, the vowel signs and letter practice.')} onPress={() => router.push('/learn/letters')} />;
 }
 
 function Home() {
   const t = useTheme();
+  const ct = useChrome();
   const { state, ready, update, reset } = useLearn();
   const x = useExperience();
   const look = useLook(x);
   const today = useToday();
   const [changingAge, setChangingAge] = useState(false);
   const [confirmReset, setConfirmReset] = useState(false);
-  if (!ready) return <Screen><Stack.Screen options={{ title: LEARN_TITLE }} /></Screen>;
+  if (!ready) return <Screen><Stack.Screen options={{ title: ct(LEARN_TITLE) }} /></Screen>;
 
   // First open: who is learning?
   if (!state.age) {
     return (
       <Screen>
-        <Stack.Screen options={{ title: LEARN_TITLE }} />
+        <Stack.Screen options={{ title: ct(LEARN_TITLE) }} />
         <Opener art={LearnPhatti} width={260} />
         <GText size={30 * x.textScale} style={{ textAlign: 'center' }}>ਗੁਰਮੁਖੀ / ਪੰਜਾਬੀ ਸਿੱਖੋ</GText>
         <LHeading x={x}>Who is learning?</LHeading>
@@ -59,7 +63,7 @@ function Home() {
   const s = x.textScale;
   return (
     <Screen>
-      <Stack.Screen options={{ title: LEARN_TITLE }} />
+      <Stack.Screen options={{ title: ct(LEARN_TITLE) }} />
 
       <LearnSearch />
 
@@ -81,7 +85,7 @@ function Home() {
       <View style={{ marginTop: 20 }}>
         <ArchGrid>
           <LettersRow x={x} />
-          <ArchTile scale={s} icon="school-outline" label="Step by step from zero" detail="Never read Gurmukhi before? Learn it one small step at a time, from the first letter to the Mool Mantar." onPress={() => router.push('/learn/course')} />
+          <ArchTile scale={s} icon="school-outline" label={ct('Step by step from zero')} detail={ct('Never read Gurmukhi before? Learn it one small step at a time, from the first letter to the Mool Mantar.')} onPress={() => router.push('/learn/course')} />
         </ArchGrid>
       </View>
 
@@ -126,7 +130,7 @@ function Home() {
       <P muted style={{ fontSize: 14 * s, lineHeight: 20 * s, marginBottom: 6 }}>Every game changes by itself: harder when you do well, easier when it is tricky.</P>
       <ArchGrid>
         {GAMES.map((g) => <ArchTile key={g.id} scale={s} icon={g.icon as IconName} label={g.title} detail={g.about} onPress={() => router.push(`/learn/play?game=${g.id}`)} />)}
-        <ArchTile scale={s} icon="stats-chart-outline" label="My progress in the games" onPress={() => router.push('/learn/progress')} />
+        <ArchTile scale={s} icon="stats-chart-outline" label={ct('My progress in the games')} onPress={() => router.push('/learn/progress')} />
       </ArchGrid>
 
       <LHeading x={x}>Settings</LHeading>

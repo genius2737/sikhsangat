@@ -42,7 +42,7 @@ export default function More() {
         {on('news') && API_URL ? <ArchTile icon="newspaper" label={ct('News')} detail={ct('Headlines from Punjabi and Sikh papers')} href="/news" /> : null}
       </TileGroup>
       <TileGroup title={ct('Learning and family')}>
-        {learnOn(on) ? <ArchTile icon="text" label={LEARN_TITLE} detail={ct('Letters, words, reading and games')} href="/learn" /> : null}
+        {learnOn(on) ? <ArchTile icon="text" label={ct(LEARN_TITLE)} detail={ct('Letters, words, reading and games')} href="/learn" /> : null}
         {on('harmonium') ? <ArchTile icon="vaja" label={ct('Learn Harmonium')} detail={ct('Keys, lessons and tunes')} href="/harmonium" /> : null}
         {on('names') ? <ArchTile icon="happy" label={ct('Baby names')} detail={ct('Names and meanings')} href="/names" /> : null}
         {on('familytree') ? <ArchTile icon="git-network" label={ct('Family tree')} detail={ct('Kept on this phone only')} href="/familytree" /> : null}

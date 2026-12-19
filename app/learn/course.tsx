@@ -7,6 +7,7 @@ import { useCourse, useCourseData, useCourseExperience, useLook, useToday } from
 import { currentStep, stepOpen, weakKeys } from '@/learn/logic';
 import type { StepKind } from '@/data/course';
 import { GamesGate } from '@/learn/screens';
+import { useChrome } from '@/chrome/useChrome';
 import { MissedCard } from '@/learn/CoachCard';
 
 // The step-by-step course: numbered steps from "What is Gurmukhi?" to the Mool Mantar. Each opens after the one before.
@@ -20,6 +21,7 @@ const PART: Record<StepKind, string> = {
 
 function Course() {
   const t = useTheme();
+  const ct = useChrome();
   const x = useCourseExperience();
   const look = useLook(x);
   const { course, ready, reset } = useCourse();
@@ -30,13 +32,13 @@ function Course() {
   const now = currentStep(course, steps);
   const weak = useMemo(() => (ready ? weakKeys(course, d, now, today) : []), [ready, course, d, now, today]);
   const s = x.textScale;
-  if (!ready) return <Screen><Stack.Screen options={{ title: 'Step by step' }} /></Screen>;
+  if (!ready) return <Screen><Stack.Screen options={{ title: ct('Step by step') }} /></Screen>;
   const done = steps.filter((st) => course.passed.includes(st.id)).length;
   const allDone = done === steps.length;
 
   return (
     <Screen>
-      <Stack.Screen options={{ title: 'Step by step' }} />
+      <Stack.Screen options={{ title: ct('Step by step') }} />
       <Text accessibilityRole="header" style={[type.title, { color: t.ink, fontSize: 25 * s, lineHeight: 34 * s }]}>
         {allDone ? 'You have finished every step' : `Step ${now + 1} of ${steps.length}: ${steps[now].title}`}
       </Text>
