@@ -99,9 +99,11 @@ const wait = () => new Promise((r) => setTimeout(r, 30)); // file times must dif
   r = await j('GET', `/api/library/track/${k1}/lines/x`); ok(r.s === 404, 'longer paths are 404');
 
   await wait(); kfile(k1, { deployable: 'no' });
-  r = await j('GET', `/api/library/track/${k1}/lines`); ok(r.s === 404, 'deployable no is not served, even if the file is changed by hand');
+  // A known track whose lines are not served answers 200 { id, none: true } (server.js header), never the lines.
+  const none = (x) => x.s === 200 && x.j && x.j.none === true && !('sequence' in x.j);
+  r = await j('GET', `/api/library/track/${k1}/lines`); ok(none(r), 'deployable no is not served, even if the file is changed by hand');
   await wait(); kfile(k1, { sequence: [{ line_id: 5, start: 1, end: 2, conf: -1 }] });
-  r = await j('GET', `/api/library/track/${k1}/lines`); ok(r.s === 404 && /not loaded/.test(logs), 'a bad file is refused and logged, never served');
+  r = await j('GET', `/api/library/track/${k1}/lines`); ok(none(r) && /not loaded/.test(logs), 'a bad file is refused and logged, never served');
   await wait(); kfile(k1);
   r = await j('GET', `/api/library/track/${k1}/lines`); ok(r.s === 200, 'a fixed file is served again');
 
@@ -111,7 +113,7 @@ const wait = () => new Promise((r) => setTimeout(r, 30)); // file times must dif
   ok(row(k2).kind === 'kirtan' && !row(k2).served, 'dashboard shows a C file as not shown in the app');
   ok(row(p1).words === 2 && !row(p1).kind, 'dashboard paath row unchanged');
   await j('PUT', '/api/admin/library', { kind: 'words', name: k1, value: false }, t);
-  r = await j('GET', `/api/library/track/${k1}/lines`); ok(r.s === 404, 'the dashboard switch hides the lines too');
+  r = await j('GET', `/api/library/track/${k1}/lines`); ok(none(r), 'the dashboard switch hides the lines too');
   r = await j('GET', `/api/library/track/${k1}`); ok(!('karaoke' in r.j), 'hidden lines: no Sing karaoke either');
   await j('PUT', '/api/admin/library', { kind: 'words', name: k1, value: null }, t);
   r = await j('GET', `/api/library/track/${k1}/lines`); ok(r.s === 200, 'and shows them again');

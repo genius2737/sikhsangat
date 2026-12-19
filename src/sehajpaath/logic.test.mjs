@@ -13,13 +13,13 @@ const tracks = cleanTracks(data);
 const pad = (n) => String(n).padStart(4, '0');
 const SERVER = 'https://app.example';
 
-test('title, reciter and the licence note naming the source folder', () => {
+test('title, reciter and the licence note naming the source (the folder only with ?debug=1, job 218)', () => {
   assert.equal(TITLE, 'Sehaj Paath - Giani Mehnga Singh');
   assert.equal(data.reciter, 'Giani Mehnga Singh');
   assert.equal(SOURCE_FOLDER, 'GurmatVeechar.com folder Gurbani_Ucharan/Bhai_Mehnga_Singh');
-  assert.equal(LICENCE, `Shared with the owner's confirmation; source ${SOURCE_FOLDER}`);
+  assert.equal(LICENCE, "Shared with the owner's confirmation; source GurmatVeechar.com");
   assert.equal(data.title, TITLE);
-  assert.equal(data.licence, LICENCE);
+  assert.ok(data.licence.startsWith(LICENCE), 'the seed keeps the full source for the owner; the app shows LICENCE');
   assert.equal(TIMING, 'timing: shown in the player when verified');
 });
 

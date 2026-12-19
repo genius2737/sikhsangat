@@ -9,6 +9,7 @@ import { gamePool, GAMES, itemLabel, SOUND_COUNT, trackLabel } from '@/learn/log
 import { itemScore, masteredIn, START_OPEN, TIERS, TOP, trackScore } from '@/learn/adapt';
 import { useAdapt } from '@/learn/adaptStore';
 import { GamesGate } from '@/learn/screens';
+import { useChrome } from '@/chrome/useChrome';
 
 // My progress in the games: how hard each game has become, and the score for every letter, sign and word in it.
 export default function ProgressScreen() {
@@ -17,6 +18,7 @@ export default function ProgressScreen() {
 
 function Progress() {
   const t = useTheme();
+  const ct = useChrome();
   const x = useExperience();
   const look = useLook(x);
   const d = useLearnData();
@@ -31,7 +33,7 @@ function Progress() {
     const pool = gamePool(g.id, learn.reached, d, x);
     return { g, pool, id: `${g.id}:${pool.name}` };
   }), [learn.reached, d, x]);
-  if (!ready || !learnReady) return <Screen><Stack.Screen options={{ title: 'My progress' }} /></Screen>;
+  if (!ready || !learnReady) return <Screen><Stack.Screen options={{ title: ct('My progress') }} /></Screen>;
   const shown = new Set(games.map((y) => y.id));
   const others = Object.keys(state.tracks).filter((k) => !shown.has(k)).sort();
   const dots = (tier: number) => (
@@ -42,7 +44,7 @@ function Progress() {
 
   return (
     <Screen>
-      <Stack.Screen options={{ title: 'My progress' }} />
+      <Stack.Screen options={{ title: ct('My progress') }} />
       {/* NEEDS REVIEW BY A PUNJABI SPEAKER: the Gurmukhi title below. */}
       <GText size={26 * s}>ਮੇਰੀ ਤਰੱਕੀ</GText>
       <Text style={[type.body, { color: t.ink, fontSize: 16 * s, lineHeight: 25 * s, marginTop: 6, marginBottom: 12 }]}>
