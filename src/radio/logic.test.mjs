@@ -93,7 +93,10 @@ test('as shipped (24/7 only): 16 stations on the Radio screen, all playing here;
   assert.deepEqual(g.map((x) => [x.id, x.rows.length]), [['sgpc', 4], ['sikhnet', 9], ['gurdwara', 1], ['other', 2]]);
   assert.ok(g.flatMap((x) => x.rows).every(playsHere), 'every listed station plays in the app');
   assert.deepEqual(g.find((x) => x.id === 'other').rows.map((r) => r.id), ['other-harman-radio', 'other-gurbani-kirtan-247']);
-  assert.equal(linkItems('radio', SEED_FILE).filter((l) => l.stream || l.embed).length, 16, 'the Listen tab plays the same 16');
+  // Since job 218 a station listed once per sound quality is one Listen row with its qualities inside (SGPC: 3 qualities).
+  const plays = linkItems('radio', SEED_FILE).filter((l) => l.stream || l.embed);
+  assert.equal(plays.reduce((n, l) => n + (l.qualities ? l.qualities.length : 1), 0), 16, 'the Listen tab plays the same 16');
+  assert.equal(plays.length, 14, 'as 14 rows: the three SGPC qualities are one row');
   assert.ok(g.flatMap((x) => x.rows).every((r) => { const s = SEED_FILE.find((y) => y.id === r.id); return s.twentyFourSeven === true || s.id.startsWith('sgpc-'); }), 'every one is 24/7 (or SGPC, owner decision)');
   assert.ok(SEED_FILE.filter((r) => r.status === 'hidden').every((r) => r.twentyFourSeven === false && r.twentyFourSevenNote), 'hidden ones say why');
 });

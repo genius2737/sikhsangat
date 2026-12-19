@@ -209,7 +209,8 @@ function runOtherTests() {
     const ctx = {}; require('vm').runInNewContext(html.slice(html.indexOf('const DEFAULT_ACCENT'), html.indexOf('async function showSettings')) + ';this.p=accentPalette;this.L=APP_LIGHT;this.D=APP_DARK;this.c=contrast;', ctx);
     const pal = (v, dark) => ctx.p(dark ? ctx.D : ctx.L, dark, v);
     ok(['', 'red', '#FFF', null, '#B7791F', '#f2b134', '#e3c06e'].every((v) => pal(v, false) === ctx.L && pal(v, true) === ctx.D), 'empty, invalid or legacy accent uses the default palette');
-    ok(pal('#8B0000', false).accent === '#B25555' && pal('#8B0000', false).onAccent === '#FFFFFF' && pal('#FFFF00', false).accent === '#D3D300', 'accent adjusted as the app does');
+    // Values for the current light palette (DESIGN.md, warm white #FBF8F1); src/theme.ts accentPalette gives the same.
+    ok(pal('#8B0000', false).accent === '#B45B5B' && pal('#8B0000', false).onAccent === '#FFFFFF' && pal('#FFFF00', false).accent === '#CCCC00', 'accent adjusted as the app does');
     const samples = ['#000000', '#FFFFFF', '#12303F', '#0C1718', '#F5EFE4', '#808080', '#8B0000', '#FFFF00', '#0066CC', '#2E7D32'];
     for (let i = 0; i < 300; i++) samples.push('#' + ((i * 2654435761) >>> 8 & 0xffffff).toString(16).padStart(6, '0'));
     const readable = samples.every((v) => [false, true].every((dark) => {
@@ -383,7 +384,9 @@ function runOtherTests() {
         sequence: [{ ang: 1, line: 2, words: [{ w: 'aa', start: 1, end: 1.4, conf: -0.3, sung: true }, { w: 'bb', start: 1.4, end: 2, conf: -2.1, sung: false }, { w: '||1||', start: 2, end: 2, conf: -9, sung: false }] },
           { ang: 1, line: 2, words: [{ w: 'aa', start: 5, end: 5.5, conf: -0.2, sung: true }] }], ...extra });
       const put = async (name, v) => { await new Promise((res) => setTimeout(res, 30)); fs.writeFileSync(path.join(wdir, name + '.json'), typeof v === 'string' ? v : JSON.stringify(v)); };
-      r = await j('GET', `/api/library/track/${a1}/words`); ok(r.s === 404, 'no word timings: 404');
+      // A known track with no (or no usable) timings answers 200 { id, none: true } (server.js header); never the timings.
+      const none = (x) => x.s === 200 && x.j && x.j.none === true && !('sequence' in x.j);
+      r = await j('GET', `/api/library/track/${a1}/words`); ok(none(r), 'no word timings: none');
       await put(a1, wd(a1));
       r = await j('GET', `/api/library/track/${a1}/words`);
       ok(r.s === 200 && r.j.id === a1 && r.j.sequence.length === 2 && r.j.sequence[0].words[1].sung === false && r.j.avg_conf === -0.8 && r.j.threshold === -1.5 && !('extra' in r.j), 'word timings served, unknown fields dropped');
@@ -401,14 +404,14 @@ function runOtherTests() {
         ['empty sequence', wd(a1, { sequence: [] })],
         ['not JSON', '{oops'],
       ];
-      for (const [why, v] of bads) { await put(a1, v); r = await j('GET', `/api/library/track/${a1}/words`); ok(r.s === 404, `bad timings file refused: ${why}`); }
+      for (const [why, v] of bads) { await put(a1, v); r = await j('GET', `/api/library/track/${a1}/words`); ok(none(r), `bad timings file refused: ${why}`); }
       r = await j('GET', '/api/admin/library', null, t); const bw = (r.j.words || []).find((x) => x.id === a1);
       ok(bw && bw.error && bw.title === 'Asa Di Vaar', 'dashboard shows why a timings file was refused');
       await put(a1, wd(a1));
       r = await j('GET', '/api/admin/library', null, t); const w1 = (r.j.words || []).find((x) => x.id === a1);
       ok(w1 && w1.title === 'Asa Di Vaar' && w1.avgConf === -0.8 && w1.words === 4 && w1.notSung === 2 && w1.hidden === false && r.j.words.length === 2, 'dashboard lists timings with title, average confidence and words not sung');
       r = await j('PUT', '/api/admin/library', { kind: 'words', name: a1, value: false }, t); ok(r.s === 200 && r.j.words.find((x) => x.id === a1).hidden === true, 'hide a track\'s timings');
-      r = await j('GET', `/api/library/track/${a1}/words`); ok(r.s === 404, 'hidden timings are not served');
+      r = await j('GET', `/api/library/track/${a1}/words`); ok(none(r), 'hidden timings are not served');
       r = await j('GET', '/api/library/track/' + a1); ok(r.s === 200, 'the track itself still plays when its timings are hidden');
       r = await j('PUT', '/api/admin/library', { kind: 'words', name: a1, value: null }, t); ok(!(a1 in r.j.settings.words), 'show them again');
       r = await j('GET', `/api/library/track/${a1}/words`); ok(r.s === 200, 'shown timings are served again');

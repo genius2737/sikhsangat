@@ -20,7 +20,10 @@ const test = (name, fn) => tests.push([name, fn]);
 const item = (over = {}) => ({ id: 'a', baniId: 2, title: 'Japji Sahib', artist: 'Chardikala Jatha', language: 'pa', url: 'https://play.sikhnet.com/track/japji-sahib-0', credit: 'SikhNet Play', lineTimes: [], ...over });
 
 test('Nitnem ids and order are the same as src/data/nitnem.ts', () => {
-  const ids = [...read('../data/nitnem.ts').matchAll(/\{ id: (\d+),/g)].map((m) => Number(m[1]));
+  // The NITNEM list only: ARDAS (feat_nitnem_ardas) is kept apart in the same file on purpose.
+  const src = read('../data/nitnem.ts');
+  const list = src.slice(src.indexOf('export const NITNEM'), src.indexOf('export const ARDAS'));
+  const ids = [...list.matchAll(/\{ id: (\d+),/g)].map((m) => Number(m[1]));
   assert.deepEqual(NITNEM_IDS, ids);
 });
 
