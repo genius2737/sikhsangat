@@ -105,8 +105,9 @@ test('H11 opens only after H10 is done; old progress stays valid', () => {
 });
 
 // ---------- the switch ----------
-test('the switch: off by default in the app and the server, described in the dashboard', () => {
-  assert.match(read('src/content.tsx'), /feat_harmonium_course_v2: 'off'/);
+test('the switch: on by default in the app and the server since 19 Dec 2026 (owner request), described in the dashboard', () => {
+  assert.match(read('src/content.tsx'), /feat_harmonium_course_v2: 'on'/);
+  assert.match(read('backend/server.js').match(/const MVP_ON = \[[\s\S]*?\];/)[0], /'feat_harmonium_course_v2'/);
   assert.match(read('backend/server.js'), /key: 'feat_harmonium_course_v2'/);
   assert.match(read('backend/admin.html'), /feat_harmonium_course_v2: '/);
   assert.match(read('backend/adminpreview.js'), /flag: 'feat_harmonium_course_v2'/);

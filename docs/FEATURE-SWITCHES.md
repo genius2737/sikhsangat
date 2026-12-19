@@ -10,9 +10,9 @@ Every `feat_*` switch in the repo, with its default, the file that reads it, and
 - The app reads the switch values through `/api/config`. Backend readers check `config.feat_*` directly.
 - The app also keeps its own fallback in `DEFAULT_CONFIG` (`src/content.tsx`). It is used before the server config arrives. Its `on()` helper treats a missing `feat_*` key as `on`, so a switch absent from the server config is shown. Keep both lists in step when a switch's default changes.
 
-## Defaults on (13)
+## Defaults on (29)
 
-`feat_hukamnama`, `feat_nitnem`, `feat_simran`, `feat_sakhis`, `feat_sggs`, `feat_gurus`, `feat_gurdwaras`, `feat_names`, `feat_kirtan_library`, `feat_katha`, `feat_videos`, `feat_history`, `feat_amritvela`
+`feat_hukamnama`, `feat_nitnem`, `feat_simran`, `feat_sakhis`, `feat_sggs`, `feat_gurus`, `feat_gurdwaras`, `feat_names`, `feat_kirtan_library`, `feat_katha`, `feat_videos`, `feat_history`, `feat_amritvela`, `feat_sing_guide`, `feat_sing_turns`, `feat_sing_slow`, `feat_sing_log`, `feat_web_hide_pages`, `feat_kirtan_raag_list`, `feat_sync_saved_simran`, `feat_harmonium_course_v2`, `feat_learn_gurmukhi_v2`, `feat_gurmukhi_sound`, `feat_chrome_i18n`, `feat_inapp_links`, `feat_inapp_external_player`, `feat_inpage_play`, `feat_sikhnet_links`, `feat_stay_in_app`. The last 16 have been on since 19 Dec 2026 (owner request); each still does nothing while its parent section is off or its data is missing.
 
 ## Switch list (52)
 
@@ -45,10 +45,10 @@ Every `feat_*` switch in the repo, with its default, the file that reads it, and
 | `feat_fav_folders` | off | `src/favourites/`, `app/favorites.tsx` | Favourites with folders: a heart on every kind of item, folder picker, rename, delete with undo, move, sort, search, export and import. Kept on the phone. |
 | `feat_affirmations` | off | `backend/server.js`, `src/content.tsx` | Subliminal affirmations. |
 | `feat_accounts` | off | `app/account.tsx`, `backend/accounts.js` | Optional accounts to save progress online. |
-| `feat_sync_saved_simran` | off | `src/accounts/mirror.ts`, `src/accounts/sync.ts`, `backend/progress.js` | Save my progress online also keeps Saved items (with folders and titles) and Simran counts per day. Needs `feat_accounts`. Settings stay on the phone. |
+| `feat_sync_saved_simran` | on | `src/accounts/mirror.ts`, `src/accounts/sync.ts`, `backend/progress.js` | Save my progress online also keeps Saved items (with folders and titles) and Simran counts per day. Needs `feat_accounts`. Settings stay on the phone. |
 | `feat_voice` | off | `backend/server.js`, `src/content.tsx` | Voice Tutor: lessons read aloud in Hindi. |
 | `feat_radio` | off | `app/(tabs)/listen.tsx`, `src/radio/logic.ts` | Radio stations (official https streams or the station's own site). |
-| `feat_sikhnet_links` | off | `app/sikhnet-play.tsx`, `app/view.tsx` | SikhNet Play: links to their track pages, opened inside the app. |
+| `feat_sikhnet_links` | on | `app/sikhnet-play.tsx`, `app/view.tsx` | SikhNet Play: links to their track pages, opened inside the app. |
 | `feat_vyakhya` | off | `backend/vyakhya.js`, `app/bani/[id].tsx` | Vyakhya: katha links by bani and Ang. |
 | `feat_points` | off | `backend/points.js`, `backend/pointsapi.js`, `src/points` | Points, streak and opt-in leaderboard, worked out on the server (docs/POINTS-FORMULA.md). App: `/seva` and `/seva/board`, counted from the bani reader and Simran. Dashboard: Seva points. |
 | `feat_feedback` | off | `app/feedback.tsx`, `backend/feedback.js` | Send feedback to the reviewers. |
@@ -79,11 +79,18 @@ Every `feat_*` switch in the repo, with its default, the file that reads it, and
 | `feat_about_sikhism` | review | `backend/review.js`, `app/about-sikhism.tsx` | About Sikhism introduction. |
 | `feat_sangrand` | review | `backend/review.js`, `app/sangrand.tsx` | Sangrand Hukamnama on the Hukamnama screen. |
 | `feat_gatka_turban` | review | `backend/review.js`, `src/officiallinks/logic.ts` | Gatka and turban tying videos (official embeds, with credit). |
-| `feat_web_hide_pages` | off | `src/inpage/logic.ts`, `src/officiallinks/webPages.ts` | Website only: link rows it can neither play nor show are left out of the lists and Search, with one line counting them; History keeps every row; the phone app lists them all |
-| `feat_inpage_play` | off | `src/inpage/` | Play button on rows with an official embedded player, on the same page; rows without one say so (docs/INAPP-PLAYER.md) |
-| `feat_inapp_external_player` | off | `app/view.tsx`, `src/inapp/` | SoundCloud (Amritvela) and SikhNet Play links play inside our own player screen; one labelled button if a track cannot (docs/INAPP-PLAYER.md) |
+| `feat_web_hide_pages` | on | `src/inpage/logic.ts`, `src/officiallinks/webPages.ts` | Website only: link rows it can neither play nor show are left out of the lists and Search, with one line counting them; History keeps every row; the phone app lists them all |
+| `feat_inpage_play` | on | `src/inpage/` | Play button on rows with an official embedded player, on the same page; rows without one say so (docs/INAPP-PLAYER.md) |
+| `feat_stay_in_app` | on | `app/view.tsx`, `src/inapp/ExternalPlayer.tsx`, `src/inpage/hooks.ts` | Nothing opens outside the app: no Open the website button on the website's card and no Open on SoundCloud / SikhNet button when a track cannot play; a link that cannot play or show here says so, with Back |
+| `feat_inapp_external_player` | on | `app/view.tsx`, `src/inapp/` | SoundCloud (Amritvela) and SikhNet Play links play inside our own player screen; one labelled button if a track cannot (docs/INAPP-PLAYER.md) |
 | `feat_clean_names` | off | `src/raginame/logic.ts`, `src/kirtanlibrary/logic.ts`, `src/library/components.tsx`, `src/listen/ragi.ts` | One clean display name per ragi (title kept, spellings merged, bani kept apart), people grouped with a count, Unknown ragi when blank. |
-| `feat_sing_guide` | off | `backend/singpitch.js`, `src/library/KirtanTune.tsx` | Tune guide in kirtan karaoke: the ragi's own notes for the lit line, your note with Listen to me, and how much was on the tune. Needs the tune files made on the PC (docs/KARAOKE-PRACTICE.md, Tune guide). |
-| `feat_sing_turns` | off | `src/library/KirtanTurns.tsx` | Sing after the ragi: the ragi sings a line, the recording pauses for your turn, then the next line plays. |
-| `feat_sing_slow` | off | `src/library/KirtanSpeed.tsx`, `src/listen/PlayerProvider.tsx` | Practice speed 75% or 90% with the pitch kept; takes are recorded at normal speed. |
-| `feat_sing_log` | off | `src/library/practiceLog.ts`, `src/library/KirtanLog.tsx` | Practice log of tune-guide and turns sessions, kept on the phone only, with Clear. |
+| `feat_sing_guide` | on | `backend/singpitch.js`, `src/library/KirtanTune.tsx` | Tune guide in kirtan karaoke: the ragi's own notes for the lit line, your note with Listen to me, and how much was on the tune. Needs the tune files made on the PC (docs/KARAOKE-PRACTICE.md, Tune guide). |
+| `feat_sing_turns` | on | `src/library/KirtanTurns.tsx` | Sing after the ragi: the ragi sings a line, the recording pauses for your turn, then the next line plays. |
+| `feat_sing_slow` | on | `src/library/KirtanSpeed.tsx`, `src/listen/PlayerProvider.tsx` | Practice speed 75% or 90% with the pitch kept; takes are recorded at normal speed. |
+| `feat_sing_log` | on | `src/library/practiceLog.ts`, `src/library/KirtanLog.tsx` | Practice log of tune-guide and turns sessions, kept on the phone only, with Clear. |
+| `feat_kirtan_raag_list` | on | `backend/kirtanraags.js` | Kirtan library raag list: more recorded kirtan sorted by raga from the checked `kirtan-raags.json` (made by `npm run raag:list`); with no file, the library stays as it is |
+| `feat_harmonium_course_v2` | on | `src/harmonium/` | Learn Harmonium toward kirtan: chapters H11 to H13 (taal, your own Sa and singing, daily riyaz); needs `feat_harmonium` |
+| `feat_learn_gurmukhi_v2` | on | `src/learn/`, `src/gurmukhi/` | Learn Gurmukhi / Punjabi as one path: the course leads, passing a unit opens its game level; needs `feat_gurmukhi` |
+| `feat_gurmukhi_sound` | on | `src/gurmukhi/useSound.ts`, `backend/gurmukhisound.js` | Tap a letter, sign or word to hear it: the owner's approved recording, else the phone's Punjabi voice (labelled computer voice), else nothing |
+| `feat_chrome_i18n` | on | `src/chrome/strings.ts` | Punjabi and Hindi words on the tab bar, Home, More, Simran and Listen (not yet read by a native reader) |
+| `feat_inapp_links` | on | `src/links/open.ts`, `src/links/plan.ts` | Links open inside the app: media plays in our player, pages in the viewer |

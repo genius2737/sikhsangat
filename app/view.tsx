@@ -15,7 +15,7 @@ import { useContent } from '@/content';
 import { isSikhnetTrack } from '@/sikhnetplay/logic';
 import { Platform } from 'react-native';
 import ExternalPlayer from '@/inapp/ExternalPlayer';
-import { playerPlan } from '@/inapp/logic';
+import { screenPlan } from '@/inapp/logic';
 
 const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) || '';
 
@@ -43,10 +43,12 @@ export default function View_() {
       ),
     }} />
   );
-  // feat_inapp_external_player (off): SoundCloud and SikhNet Play links play in our own player screen (src/inapp).
-  const { content } = useContent();
-  const plan = content.config.feat_inapp_external_player === 'on' ? playerPlan(url, Platform.OS) : null;
-  if (plan) return <View style={{ flex: 1, backgroundColor: t.bg }}>{header}<ExternalPlayer plan={plan} title={title} url={url} /></View>;
+  // feat_inapp_external_player: SoundCloud and SikhNet Play links play in our own player screen (src/inapp); on the
+  // website a SikhNet track stays with the viewer, which frames it while feat_sikhnet_links is on.
+  // feat_stay_in_app: neither screen offers a button that leaves the app.
+  const leave = !on('stay_in_app');
+  const plan = screenPlan(url, Platform.OS, { ownPlayer: on('inapp_external_player'), sikhnetLinks: on('sikhnet_links') });
+  if (plan) return <View style={{ flex: 1, backgroundColor: t.bg }}>{header}<ExternalPlayer plan={plan} title={title} url={url} leave={leave} /></View>;
   const embed = linkKind(url) === 'web' && !!embedFor(url);
   if (linkKind(url) !== 'web') {
     return <Screen wide>{header}<Card><P>{LINK_TEXT.notWeb}</P></Card></Screen>;
@@ -59,7 +61,7 @@ export default function View_() {
         <Text numberOfLines={2} style={[type.small, { color: t.sub, flex: 1 }]}>{sourceLine(url, one(p.source))}</Text>
       </View>
       {embed ? <EmbedView url={url} title={title} /> : (
-        <Viewer url={url} source={source} external={on('inapp_links')} framed={on('sikhnet_links') && isSikhnetTrack(url)}
+        <Viewer url={url} source={source} external={on('inapp_links') && leave} framed={on('sikhnet_links') && isSikhnetTrack(url)}
           fallback={one(p.published) ? <StoryCard title={title} snippet={one(p.snippet)} paper={one(p.source) || source} published={one(p.published)} note={LINK_TEXT.storyNote(one(p.source) || source)} /> : undefined} />
       )}
     </View>

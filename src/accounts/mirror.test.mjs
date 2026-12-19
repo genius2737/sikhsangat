@@ -329,7 +329,7 @@ test('the server takes Saved and Simran only while feat_sync_saved_simran is on'
   const src = readFileSync(new URL('../../backend/accounts.js', import.meta.url), 'utf8');
   assert.ok(/feat_sync_saved_simran !== 'on'/.test(src) && /skipped/.test(src)); // the behaviour itself: backend/accounts.test.js
   const cfg = readFileSync(new URL('../content.tsx', import.meta.url), 'utf8');
-  assert.ok(/feat_sync_saved_simran: 'off'/.test(cfg), 'off by default in the app');
+  assert.ok(/feat_sync_saved_simran: 'on'/.test(cfg), 'on by default in the app since 19 Dec 2026 (owner request); it still needs Save my progress online');
 });
 
 console.log(`\n${n} passed`);

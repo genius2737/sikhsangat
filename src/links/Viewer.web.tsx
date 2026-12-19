@@ -14,8 +14,8 @@ import { openWebsite } from './external';
 import { langOf } from '../search/logic';
 
 // fallback: a news headline's own story card (src/news/StoryCard.tsx), shown in place of the general card.
-// external (feat_inapp_links on): the card has one plainly labelled button, because the site does not allow its pages inside
-// other sites. Nothing is copied or framed. Off: the card has no button, as before.
+// external (feat_inapp_links on and feat_stay_in_app off): the card has one plainly labelled button, because the site does
+// not allow its pages inside other sites. Nothing is copied or framed. Otherwise the card has no button.
 export default function Viewer({ url, source, fallback, external, framed }: { url: string; source: string; fallback?: React.ReactNode; external?: boolean; framed?: boolean }) {
   const t = useTheme();
   const lang = langOf(typeof Intl !== 'undefined' ? Intl.DateTimeFormat().resolvedOptions().locale : 'en');

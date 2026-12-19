@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
-import { playerPlan, mayOpenOutside, nextMode, timedOut, readWidget, readPage, pageMayLoad, sikhnetMayLoad, playerPage, widgetCommand, TEXT, openOn, MSG_SOURCE } from './logic.ts';
+import { playerPlan, screenPlan, mayOpenOutside, nextMode, timedOut, readWidget, readPage, pageMayLoad, sikhnetMayLoad, playerPage, widgetCommand, TEXT, openOn, MSG_SOURCE } from './logic.ts';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const tests = [];
@@ -33,6 +33,16 @@ test('SikhNet Play: framed on phones only; the website CSP is not changed so it 
   assert.equal(w.kind, 'cannot'); assert.equal(w.outside, u);
   assert.equal(playerPlan('https://play.sikhnet.com/', 'android'), null);
   assert.equal(playerPlan('https://sikhnet.com.evil.test/track/x', 'android'), null);
+});
+test('screenPlan: our player screen only while its switch is on; on the website a SikhNet track goes to the viewer while SikhNet links frame it', () => {
+  const sn = 'https://play.sikhnet.com/track/abc';
+  const sc = 'https://soundcloud.com/a/b';
+  assert.equal(screenPlan(sc, 'web', { ownPlayer: false, sikhnetLinks: true }), null);
+  assert.equal(screenPlan(sc, 'web', { ownPlayer: true, sikhnetLinks: true }).kind, 'soundcloud');
+  assert.equal(screenPlan(sn, 'web', { ownPlayer: true, sikhnetLinks: true }), null);
+  assert.equal(screenPlan(sn, 'web', { ownPlayer: true, sikhnetLinks: false }).kind, 'cannot');
+  assert.equal(screenPlan('https://play.sikhnet.com/album/x', 'web', { ownPlayer: true, sikhnetLinks: true }).kind, 'cannot');
+  assert.equal(screenPlan(sn, 'android', { ownPlayer: true, sikhnetLinks: true }).kind, 'sikhnet');
 });
 test('modes: loading, ready, playing, paused, cannot (sticky); silence only counts while loading', () => {
   assert.equal(nextMode('loading', 'ready'), 'ready');

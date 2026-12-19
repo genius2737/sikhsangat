@@ -6,6 +6,7 @@
 // SikhNet", shown when a track cannot play here. Nothing is downloaded, copied or proxied; nothing autoplays.
 // Plain TypeScript (no React Native imports) so `npm run test:inapp-player` runs it under Node.
 import { embedFor } from '../links/embed.ts';
+import { isSikhnetTrack } from '../sikhnetplay/logic.ts';
 
 export const FLAG = 'inapp_external_player';
 export type Lang = 'en' | 'pa' | 'hi';
@@ -43,6 +44,17 @@ export function playerPlan(url: string, platform: Platform): Plan | null {
       : { kind: 'sikhnet', provider: 'SikhNet', frameUrl: u.toString(), outside: u.toString() };
   }
   return null;
+}
+
+// The player screen app/view.tsx shows for a link (feat_inapp_external_player), or null for the ordinary viewer. On the
+// website a SikhNet Play track page is framed by the viewer while feat_sikhnet_links is on (the website's CSP allows
+// play.sikhnet.com, src/links/csp.web.ts), so our screen does not take it over with "cannot play here" (review of
+// 19 Dec 2026: with both switches on, every SikhNet track on the website ended on that message).
+export function screenPlan(url: string, platform: Platform, o: { ownPlayer: boolean; sikhnetLinks: boolean }): Plan | null {
+  if (!o.ownPlayer) return null;
+  const p = playerPlan(url, platform);
+  if (p && p.kind === 'cannot' && p.provider === 'SikhNet' && o.sikhnetLinks && isSikhnetTrack(url)) return null;
+  return p;
 }
 
 // Screen state. 'loading' until the widget says ready; 'cannot' on its error or when it stays silent.

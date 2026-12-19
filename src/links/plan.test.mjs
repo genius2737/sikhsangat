@@ -24,8 +24,9 @@ ok(['button', 'note', 'play'].every((k) => ['en', 'pa', 'hi'].every((l) => EXTER
 ok(!/leaves the app/i.test(JSON.stringify(EXTERNAL_TEXT)) && /Open the website/.test(EXTERNAL_TEXT.button.en) && /Opens the website/.test(EXTERNAL_TEXT.note.en), 'the button says plainly what it does');
 ok(!shownOn('web', 'https://www.sikh-history.com/a') && shownOn('web', 'https://www.sikh-history.com/a', false, true), 'with the switch on, a row hidden on the web is shown (it has the labelled button)');
 
-ok(/feat_inapp_links: 'off'/.test(read('../content.tsx')), 'the switch is off in the app defaults');
-ok(/key: 'feat_inapp_links'/.test(read('../../backend/server.js')) && !/MVP_ON = \[[^\]]*feat_inapp_links/.test(read('../../backend/server.js')), 'the switch is in the dashboard list and not in the on-by-default list');
+// On by default since 19 Dec 2026 (owner request: every link opens inside the app).
+ok(/feat_inapp_links: 'on'/.test(read('../content.tsx')), 'the switch is on in the app defaults');
+ok(/key: 'feat_inapp_links'/.test(read('../../backend/server.js')) && /MVP_ON = \[[^\]]*'feat_inapp_links'/.test(read('../../backend/server.js')), 'the switch is in the dashboard list and in the on-by-default list');
 ok(/flag: 'feat_inapp_links'/.test(read('../../backend/adminpreview.js')), 'the dashboard preview knows the switch');
 ok(/inAppLinksOn\(\) && playMedia/.test(read('./open.ts')), 'openLink plays media only when the switch is on');
 

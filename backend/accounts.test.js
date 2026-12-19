@@ -110,7 +110,9 @@ const one = start(), two = start({ ACCOUNT_SESSION_MS: String(SHORT_MS) });
   r = await j('POST', '/api/account/signup', { username: 'harpreet', password: PW }); ok(r.s === 403 && r.j.off, 'sign-up is refused while feat_accounts is off');
   const t = (await j('POST', '/api/admin/login', { password: 'testpw' })).j.token;
   r = await j('GET', '/api/admin/schema', null, t); ok(r.j.configFields.some((f) => f.key === 'feat_accounts') && !r.j.mvpOn.includes('feat_accounts'), 'feat_accounts is a dashboard switch, off by default');
-  const cfg = (await j('GET', '/api/admin/config', null, t)).j;
+  const cfgNow = (await j('GET', '/api/admin/config', null, t)).j;
+  ok(cfgNow.feat_sync_saved_simran === 'on', 'Saved and Simran sync is on by default (owner request, 19 Dec 2026); it still needs Save my progress online');
+  const cfg = { ...cfgNow, feat_sync_saved_simran: 'off' }; // the steps below switch it on and off themselves
   await j('PUT', '/api/admin/config', { ...cfg, feat_accounts: 'on' }, t);
 
   // sign-up

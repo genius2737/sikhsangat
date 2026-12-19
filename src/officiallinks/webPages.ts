@@ -8,11 +8,10 @@ import { framedOnWeb, webDeadEnd } from '@/inpage/logic';
 import { tapAction, type LinkRow } from './logic';
 
 export function useKeepOnWeb(): (r: LinkRow) => boolean {
-  const { on, content } = useContent();
+  const { on } = useContent();
   const hide = on('web_hide_pages');
   const sikhnetLinks = on('sikhnet_links');
-  const ownPlayerScreen = content.config.feat_inapp_external_player === 'on';
   return useCallback((r: LinkRow) => !hide
-    || !webDeadEnd(Platform.OS, r.url, { plays: tapAction(r) !== 'open', framed: framedOnWeb(r.url, { sikhnetLinks, ownPlayerScreen }) }),
-  [hide, sikhnetLinks, ownPlayerScreen]);
+    || !webDeadEnd(Platform.OS, r.url, { plays: tapAction(r) !== 'open', framed: framedOnWeb(r.url, { sikhnetLinks }) }),
+  [hide, sikhnetLinks]);
 }
