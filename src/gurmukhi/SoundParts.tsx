@@ -36,22 +36,23 @@ export const S = {
 };
 
 // Hear it / Hear it slowly, with the name of the voice under them. With no sound at all it says so plainly and shows no button.
-export function SpeakRow({ sound, text, name, center }: { sound: Sound; text: string; name: string; center?: boolean }) {
+// `rate` and `scale` (optional) follow the learner's speech speed and text size, as in the Learn course.
+export function SpeakRow({ sound, text, name, center, rate = 1, scale = 1 }: { sound: Sound; text: string; name: string; center?: boolean; rate?: number; scale?: number }) {
   const t = useTheme();
   const src = sound.source(text);
   if (!sound.enabled) return null;
   if (src.kind === 'none') {
-    return <P muted style={{ textAlign: center ? 'center' : 'left' }}>{sound.state === 'loading' ? S.loading : S.none}</P>;
+    return <P muted style={{ textAlign: center ? 'center' : 'left', ...(scale !== 1 ? { fontSize: 15 * scale } : null) }}>{sound.state === 'loading' ? S.loading : sound.state === 'offline' ? S.offline : S.none}</P>;
   }
   const Btn = ({ speed }: { speed: Speed }) => (
     <Pressable
-      onPress={() => sound.play(text, speed)}
+      onPress={() => sound.play(text, speed, rate)}
       accessibilityRole="button"
       accessibilityLabel={speed === 'slow' ? S.slowLabel(name) : S.hearLabel(name)}
       style={({ pressed }) => ({ minHeight: 48, minWidth: 48, paddingHorizontal: 16, flexDirection: 'row', alignItems: 'center', gap: 8, borderRadius: radius.chip, borderWidth: 1, borderColor: t.line, backgroundColor: pressed ? t.sand : t.card })}
     >
       <Icon name="volume-high" size={20} color={t.ink} />
-      <Text style={[type.bodyStrong, { color: t.ink }]}>{speed === 'slow' ? S.slow : S.hear}</Text>
+      <Text style={[type.bodyStrong, { color: t.ink, ...(scale !== 1 ? { fontSize: 15 * scale } : null) }]}>{speed === 'slow' ? S.slow : S.hear}</Text>
     </Pressable>
   );
   return (
@@ -60,7 +61,7 @@ export function SpeakRow({ sound, text, name, center }: { sound: Sound; text: st
         <Btn speed="normal" />
         <Btn speed="slow" />
       </View>
-      <P muted>{sourceLabel(src)}{sound.state === 'offline' && src.kind !== 'recording' ? '. ' + S.offline : ''}</P>
+      <P muted style={scale !== 1 ? { fontSize: 15 * scale } : undefined}>{sourceLabel(src)}{sound.state === 'offline' && src.kind !== 'recording' ? '. ' + S.offline : ''}</P>
     </View>
   );
 }

@@ -28,9 +28,10 @@ function loadClips(): Promise<Map<string, Clip>> {
 
 export type SoundState = 'loading' | 'ready' | 'offline';
 
-export function useSound() {
+// `active` lets a screen use sound only when its own switch is on too, so nothing is fetched for it otherwise.
+export function useSound(active = true) {
   const { on } = useContent();
-  const enabled = on('gurmukhi_sound');
+  const enabled = on('gurmukhi_sound') && active;
   const [lookup, setLookup] = useState<Map<string, Clip>>(new Map());
   const [state, setState] = useState<SoundState>('loading');
   const [voice, setVoice] = useState(false);
@@ -48,16 +49,18 @@ export function useSound() {
   const source = useCallback((text: string): Source => pickSource(text, lookup, API_URL, voice), [lookup, voice]);
 
   const stop = useCallback(() => { Speech.stop(); try { player.pause(); } catch {} }, [player]);
-  const play = useCallback((text: string, speed: Speed = 'normal'): Source => {
+  // `scale` slows or speeds both kinds of sound for the learner (Learn's speech rate: 0.7 for seniors, 1 for most).
+  const play = useCallback((text: string, speed: Speed = 'normal', scale = 1): Source => {
+    const rate = RATE[speed] * (scale > 0 && scale <= 2 ? scale : 1);
     const s = pickSource(text, lookup, API_URL, voice);
     stop();
     try {
       if (s.kind === 'recording') {
         player.replace({ uri: s.url });
-        player.setPlaybackRate(RATE[speed]);
+        player.setPlaybackRate(rate);
         player.play();
       } else if (s.kind === 'voice') {
-        Speech.speak(text, { language: 'pa-IN', rate: RATE[speed] });
+        Speech.speak(text, { language: 'pa-IN', rate });
       }
     } catch {}
     return s;
