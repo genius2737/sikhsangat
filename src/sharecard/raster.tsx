@@ -4,6 +4,7 @@ import React, { useEffect, useState } from 'react';
 import { Platform, View } from 'react-native';
 import { WebView } from 'react-native-webview';
 import { pngBase64, rasterHtml } from './logic';
+import { noWayOut } from '@/links/noWayOut';
 
 type Job = { html: string; done: (message: string) => void };
 let show: ((job: Job | null) => void) | null = null;
@@ -28,9 +29,9 @@ export function RasterHost() {
   if (!job || Platform.OS === 'web') return null;
   return (
     <View style={{ position: 'absolute', width: 1, height: 1, opacity: 0 }} pointerEvents="none">
-      <WebView originWhitelist={['*']} source={{ html: job.html }}
+      <WebView {...noWayOut} originWhitelist={['*']} source={{ html: job.html }}
         // The page is the card and nothing else: no other address may load.
-        onShouldStartLoadWithRequest={(r) => r.url === 'about:blank'} allowsLinkPreview={false}
+        onShouldStartLoadWithRequest={(r) => r.url === 'about:blank'}
         onMessage={(e) => job.done(e.nativeEvent.data)} onError={() => job.done('error')} />
     </View>
   );

@@ -9,10 +9,13 @@ import { Button, type, useTheme, radius } from '@/ui';
 import { LINK_TEXT, otherAppName, stayInViewer } from './logic';
 import { crossSite, takenByApp } from './plan';
 import { openLink } from './open';
+import { noWayOut } from './noWayOut';
 
 // fallback: a news headline's own story card (src/news/StoryCard.tsx), shown above Try again when the page fails.
 // (`title` is for the web version only: its card offers a search of the app; the phone's WebView shows any page.)
-export default function Viewer({ url, source, fallback }: { url: string; source: string; fallback?: React.ReactNode; title?: string }) {
+// asPage: the person chose to see this page itself (Show the page in the app, or a reading page such as Sikh History), so
+// links to other pages of the same site stay here; only audio and official players still go to our own player.
+export default function Viewer({ url, source, fallback, asPage = false }: { url: string; source: string; fallback?: React.ReactNode; title?: string; asPage?: boolean }) {
   const t = useTheme();
   const web = useRef<WebView | null>(null);
   const [loading, setLoading] = useState(true);
@@ -30,17 +33,31 @@ export default function Viewer({ url, source, fallback }: { url: string; source:
   const otherName = other ? otherAppName(other) : null;
   const loaded = useRef(false);
   const current = useRef(url);
-  // Every address the page asks for. Not a web page: not opened (a card says so). After the first page has loaded:
-  //  - a link the app handles itself (audio, an official player, a SikhNet Play or SikhLive.com page) goes to openLink and
-  //    plays in our own player or screen (takenByApp);
-  //  - on an iPhone, a tap that moves to another site is loaded by the app itself, because iOS hands a tapped link to that
-  //    site's own app when one is installed (a universal link), and a load the app starts is never handed over.
+  const [src, setSrc] = useState(url);
+  const sent = useRef(new Map<string, number>());
+  // Every address the page asks for, in the top frame:
+  //  - not a web page: not opened (a card says so);
+  //  - a link the app handles itself (audio, an official player, a SikhNet Play or SikhLive.com page, takenByApp): never
+  //    loaded here; a tap goes to openLink and plays in our own player or screen. On an iPhone only a tap does (a page's
+  //    own script or redirect is just stopped); on Android, which does not say what is a tap, an address is sent at most
+  //    once in 3 s, so a page that keeps trying cannot pile up screens;
+  //  - on an iPhone, a tap that moves to another host is loaded by the app itself (a new source): iOS hands a tapped
+  //    link to that site's own app when one is installed (a universal link), but never a load the app starts.
+  // Before the first page has loaded, only its own redirects and loads pass as they are; an iPhone tap is still handled.
   const allow = (req: WebViewNavigation & { isTopFrame?: boolean }) => {
     if (!stayInViewer(req.url)) { setOther(req.url); return false; }
-    if (!loaded.current || req.isTopFrame === false) return true;
-    if (takenByApp(req.url, url)) { openLink(req.url); return false; }
-    if (Platform.OS === 'ios' && req.navigationType === 'click' && crossSite(req.url, current.current)) {
-      web.current?.injectJavaScript(`window.location.assign(${JSON.stringify(req.url)}); true;`);
+    if (req.isTopFrame === false) return true;
+    const iosTap = Platform.OS === 'ios' && req.navigationType === 'click';
+    if (!loaded.current && !iosTap) return true;
+    if (takenByApp(req.url, url, { keepSite: asPage })) {
+      const now = Date.now();
+      const tap = Platform.OS === 'ios' ? iosTap : now - (sent.current.get(req.url) || 0) > 3000;
+      if (tap) { sent.current.set(req.url, now); openLink(req.url); }
+      return false;
+    }
+    if (iosTap && crossSite(req.url, current.current)) {
+      // The same address again (after Back) needs a different source to load: its fragment is toggled.
+      setSrc((s) => (s !== req.url ? req.url : req.url.includes('#') ? req.url.replace(/#.*$/, '') : `${req.url}#`));
       return false;
     }
     return true;
@@ -60,9 +77,9 @@ export default function Viewer({ url, source, fallback }: { url: string; source:
           <Button title="OK" tone="ghost" onPress={() => setOther(null)} />
         </View>
       ) : null}
-      <WebView
+      <WebView {...noWayOut}
         ref={web}
-        source={{ uri: url }}
+        source={{ uri: src }}
         // Every address goes through allow: react-native-webview hands addresses outside this list straight to the
         // phone (another app), without asking allow (review of 8181f90).
         originWhitelist={['*']}
@@ -71,8 +88,6 @@ export default function Viewer({ url, source, fallback }: { url: string; source:
         onNavigationStateChange={(n) => { canBack.current = n.canGoBack; if (n.url) current.current = n.url; }}
         onError={() => { setLoading(false); setFailed(true); }}
         setSupportMultipleWindows={false}
-        // No long-press preview: on an iPhone it offers "Open in Safari", a way out of the app.
-        allowsLinkPreview={false}
         allowsInlineMediaPlayback
         mediaPlaybackRequiresUserAction
         allowsBackForwardNavigationGestures

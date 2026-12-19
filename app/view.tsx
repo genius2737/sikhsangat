@@ -62,7 +62,7 @@ export default function View_() {
         <Text numberOfLines={2} style={[type.small, { color: t.sub, flex: 1 }]}>{sourceLine(url, one(p.source))}</Text>
       </View>
       {embed ? <EmbedView url={url} title={title} /> : (
-        <Viewer url={url} source={source} title={one(p.title)}
+        <Viewer url={url} source={source} title={one(p.title)} asPage={one(p.page) === '1'}
           fallback={one(p.published) ? <StoryCard title={title} snippet={one(p.snippet)} paper={one(p.source) || source} published={one(p.published)} note={LINK_TEXT.storyNote(one(p.source) || source)} /> : undefined} />
       )}
     </View>

@@ -7,6 +7,7 @@ import Constants from 'expo-constants';
 import { radius } from '@/theme';
 import { pageMayLoad, playerPage, readPage, type Command, type Heard } from './logic';
 import type { PlayerHandle } from './SoundCloudPlayer.web';
+import { noWayOut } from '@/links/noWayOut';
 
 const APP_ID = Constants.expoConfig?.android?.package ?? Constants.expoConfig?.ios?.bundleIdentifier ?? 'app';
 const BASE = `https://${String(APP_ID).split('.').reverse().join('.') || 'app.local'}`;
@@ -24,12 +25,12 @@ const SoundCloudPlayer = forwardRef<PlayerHandle, Props>(function SoundCloudPlay
   };
   return (
     <View style={{ width: '100%', height: 400, borderRadius: radius.card, overflow: 'hidden' }}>
-      <WebView
+      <WebView {...noWayOut}
         ref={web} source={source}
         originWhitelist={['*']} onShouldStartLoadWithRequest={allow}
         onMessage={(e) => { const h = readPage(e.nativeEvent.data); if (h) onHeard(h); }}
         onError={() => onHeard({ event: 'error' })}
-        mediaPlaybackRequiresUserAction allowsInlineMediaPlayback setSupportMultipleWindows={false} allowsLinkPreview={false}
+        mediaPlaybackRequiresUserAction allowsInlineMediaPlayback setSupportMultipleWindows={false}
         javaScriptEnabled domStorageEnabled cacheEnabled={false} incognito
         accessibilityLabel={label} style={{ flex: 1 }}
       />

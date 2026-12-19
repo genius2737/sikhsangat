@@ -29,16 +29,21 @@ export function planLink(url: string, platform: string): LinkAction {
 // an official player's address such as YouTube or SoundCloud, a SikhNet Play or SikhLive.com page) is sent to openLink
 // and never loaded in the page: it plays in our player, and on an iPhone such a tap could otherwise open that site's
 // own app (a universal link). `start` is the page the viewer was opened on, which is never taken away from it.
-export function takenByApp(url: string, start: string): boolean {
+// keepSite: the viewer shows a page the person chose to see as a page; links to other pages of its site stay with it.
+export function takenByApp(url: string, start: string, o: { keepSite?: boolean } = {}): boolean {
   if (linkKind(url) !== 'web' || url === start) return false;
   const rec = recordingsPage(url);
   if (rec && rec === recordingsPage(start)) return false;
   const a = planLink(url, 'ios');
-  return a === 'play' || a === 'embed' || opensAsRecordings(url);
+  if (a === 'play' || a === 'embed') return true;
+  if (o.keepSite && hostOf(url) === hostOf(start)) return false;
+  return opensAsRecordings(url);
 }
-// A tap that moves the viewer to another site: on an iPhone it is loaded by the app instead (iOS hands a tapped link
-// to the site's own app when one is installed; a load the app starts is never handed over).
-export const crossSite = (url: string, current: string) => !!hostOf(url) && hostOf(url) !== hostOf(current);
+// A tap that moves the viewer to another host: on an iPhone it is loaded by the app instead (iOS hands a tapped link to
+// the site's own app when one is installed; a load the app starts is never handed over). Hosts are compared exactly, as
+// iOS does: www.example.com is another host than example.com.
+const exactHost = (u: string) => { try { return new URL(u).hostname.toLowerCase(); } catch { return ''; } };
+export const crossSite = (url: string, current: string) => !!exactHost(url) && exactHost(url) !== exactHost(current);
 
 // The player's item for a direct media address. The key is the address, so the same link is the same item.
 export function mediaItem(url: string, title = '', source = ''): ListenItem {
