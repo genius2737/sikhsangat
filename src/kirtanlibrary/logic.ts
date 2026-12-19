@@ -162,7 +162,7 @@ export const PAGE = 50;
 // One entry as GET /api/kirtan-library sends it (backend/kirtanlibrary.js publicEntry).
 export type KirtanEntry = {
   id: string; from: 'list' | 'library'; title: string; gurmukhi?: string; ragi: string; ragiGurmukhi?: string;
-  raga: string; via: '' | 'owner' | 'ang' | 'title'; ang?: number; shabadId?: number; source: string; credit: string;
+  raga: string; via: '' | 'owner' | 'ang' | 'title' | 'list'; ang?: number; shabadId?: number; source: string; credit: string;
   url: string; opens: 'official page' | 'in-app player'; audio?: string; trackId?: string; album?: string;
   // 'bar': plays in our own player bar from its official direct audio address; 'official': only an official page or
   // player exists, so the button says Opens official player (never a claim of in-app play).
@@ -195,7 +195,7 @@ function cleanEntry(x: unknown): KirtanEntry | null {
   const bar = isHttps(audio) && (e.play === 'bar' || (e.play === undefined && e.opens !== 'official page'));
   return {
     id: str(e.id), from: e.from === 'library' ? 'library' : 'list', title, ragi: str(e.ragi), raga: RAGA_BY_ID.has(str(e.raga)) ? str(e.raga) : '',
-    via: (['owner', 'ang', 'title'] as const).find((v) => v === e.via) ?? '', source: str(e.source), credit: str(e.credit), url,
+    via: (['owner', 'ang', 'title', 'list'] as const).find((v) => v === e.via) ?? '', source: str(e.source), credit: str(e.credit), url,
     opens: bar ? 'in-app player' : 'official page', play: bar ? 'bar' : 'official',
     ...(str(e.gurmukhi) ? { gurmukhi: str(e.gurmukhi) } : {}), ...(str(e.ragiGurmukhi) ? { ragiGurmukhi: str(e.ragiGurmukhi) } : {}),
     ...(num(e.ang) ? { ang: num(e.ang) } : {}), ...(num(e.shabadId) ? { shabadId: num(e.shabadId) } : {}),

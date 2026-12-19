@@ -78,6 +78,7 @@ Every `feat_*` switch in the repo, with its default, the file that reads it, and
 | `feat_about_sikhism` | review | `backend/review.js`, `app/about-sikhism.tsx` | About Sikhism introduction. |
 | `feat_sangrand` | review | `backend/review.js`, `app/sangrand.tsx` | Sangrand Hukamnama on the Hukamnama screen. |
 | `feat_gatka_turban` | review | `backend/review.js`, `src/officiallinks/logic.ts` | Gatka and turban tying videos (official embeds, with credit). |
+| `feat_web_hide_pages` | off | `src/inpage/logic.ts`, `src/officiallinks/webPages.ts` | Website only: link rows it can neither play nor show are left out of the lists and Search, with one line counting them; History keeps every row; the phone app lists them all |
 | `feat_inpage_play` | off | `src/inpage/` | Play button on rows with an official embedded player, on the same page; rows without one say so (docs/INAPP-PLAYER.md) |
 | `feat_inapp_external_player` | off | `app/view.tsx`, `src/inapp/` | SoundCloud (Amritvela) and SikhNet Play links play inside our own player screen; one labelled button if a track cannot (docs/INAPP-PLAYER.md) |
 | `feat_clean_names` | off | `src/raginame/logic.ts`, `src/kirtanlibrary/logic.ts`, `src/library/components.tsx`, `src/listen/ragi.ts` | One clean display name per ragi (title kept, spellings merged, bani kept apart), people grouped with a count, Unknown ragi when blank. |

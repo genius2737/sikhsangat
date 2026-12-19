@@ -8,8 +8,7 @@ import { useLook } from '@/learn/hooks';
 import { LearnRow, LHeading } from '@/learn/components';
 import { StateNote } from '@/page/parts';
 import { DroneControls, HarmoniumGate, Metronome } from '@/harmonium/components';
-import { useFeel, useHarmonium, useHarmoniumData, useInstrument } from '@/harmonium/hooks';
-import { COURSE } from '@/harmonium/course';
+import { useCourse, useFeel, useHarmonium, useHarmoniumData, useInstrument } from '@/harmonium/hooks';
 import { chapterProgress, lessonProgress, nextStep, Piece, piecesFor, stepsIn } from '@/harmonium/logic';
 
 export default function LessonScreen() {
@@ -23,6 +22,7 @@ function Lesson() {
   const data = useHarmoniumData();
   const { x } = useFeel();
   const look = useLook(x);
+  const { course: COURSE, more } = useCourse();
   const lesson = data.lessons.find((l) => l.code === String(code).toUpperCase());
   if (!lesson) return <Screen wide><Stack.Screen options={{ title: 'Lesson' }} /><StateNote art={LearnPhatti} body="This lesson is not available." /></Screen>;
   // Each chapter's practice opens with the chapter's first step in Start here.
@@ -62,7 +62,8 @@ function Lesson() {
 
       {needed.length ? (
         <>
-          <LHeading x={x}>{`To finish this lesson (${pr.done} of ${pr.total})`}</LHeading>
+          {/* The steps in Start here open the next chapter; these pieces open nothing, so with the switch on they are named as practice. */}
+          <LHeading x={x}>{more ? `Practice pieces (${pr.done} of ${pr.total} played through)` : `To finish this lesson (${pr.done} of ${pr.total})`}</LHeading>
           {needed.map((p) => <PieceRow key={p.id} p={p} />)}
         </>
       ) : null}
@@ -89,11 +90,12 @@ function ToolCard({ children }: { children: React.ReactNode }) {
 
 function PieceRow({ p }: { p: Piece }) {
   const { state } = useHarmonium();
+  const { more } = useCourse();
   const { x } = useFeel();
   const ps = state.pieces[p.id];
   return (
     <LearnRow x={x} icon={ps?.passed ? 'checkmark-circle' : p.kind === 'melody' ? 'musical-note' : 'barbell-outline'} title={p.title} detail={p.about || undefined}
-      label={`${p.title}. ${p.kind === 'melody' ? 'Tune' : 'Exercise'}. ${ps?.passed ? 'Played through.' : 'Not played yet.'}`}
+      label={`${p.title}. ${p.kind === 'melody' ? (more ? 'Practice melody' : 'Tune') : 'Exercise'}. ${ps?.passed ? 'Played through.' : 'Not played yet.'}`}
       onPress={() => router.push(`/harmonium/play?id=${encodeURIComponent(p.id)}`)} />
   );
 }

@@ -7,7 +7,8 @@ import {
   harmoniumSlip, harmoniumTry, isQuiet, isSacred, load, mayPlay, pageClips, parsePrefs, pause, pickVoice, play, prompt, punjabiPage, QUIET_NONE,
   rateOf, repeat, sargamClips, sentences, spoken, swaraWord, toDevanagari, toItems, voiceStatus,
 } from './logic.ts';
-import { COURSE as HCOURSE, SWARA_PA } from '../harmonium/course.ts';
+import { courseFor, SWARA_PA } from '../harmonium/course.ts';
+const HCOURSE = courseFor(true); // H1 to H13: every step has a Hindi script, also those behind feat_harmonium_course_v2
 import { MIDDLE_SA, targetsOf } from '../harmonium/logic.ts';
 import { BASE_SOUND, LETTERS, NUKTA_LETTERS, SIGNS, VOWELS } from '../data/gurmukhi.ts';
 import { COURSE, GURBANI_WORDS, INTRO_CHECK, MOOL_MANTAR, WRITING_TIP } from '../data/course.ts';

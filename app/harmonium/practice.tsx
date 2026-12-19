@@ -6,7 +6,7 @@ import { useLook } from '@/learn/hooks';
 import { LearnRow, LHeading } from '@/learn/components';
 import { Tabs } from '@/listen/page';
 import { HarmoniumGate } from '@/harmonium/components';
-import { useFeel, useHarmonium, useHarmoniumData } from '@/harmonium/hooks';
+import { useCourse, useFeel, useHarmonium, useHarmoniumData } from '@/harmonium/hooks';
 import type { Piece } from '@/harmonium/logic';
 
 // Every exercise and tune, open for practice at any time (only lessons open one after another).
@@ -28,15 +28,21 @@ function Practice() {
   const { state } = useHarmonium();
   const { x } = useFeel();
   const look = useLook(x);
-  const [group, setGroup] = useState('tunes');
+  // Toward kirtan (feat_harmonium_course_v2): the app-written tunes are named for what they are, and the real
+  // practice (alankars) comes first.
+  const { more } = useCourse();
+  const groups = more ? [...GROUPS.slice(1), { ...GROUPS[0], title: 'Practice melodies' }] : GROUPS;
+  // Until the learner picks a tab, the first tab follows the switch, even if the settings arrive after the screen opens.
+  const [picked, setGroup] = useState<string | null>(null);
+  const group = picked ?? (more ? 'alankars' : 'tunes');
   const s = x.textScale;
-  const g = GROUPS.find((gg) => gg.id === group) ?? GROUPS[0];
+  const g = groups.find((gg) => gg.id === group) ?? groups[0];
   const list = data.pieces.filter(g.match);
   return (
     <Screen wide>
-      <Stack.Screen options={{ title: 'Exercises and tunes' }} />
-      <P muted style={{ fontSize: 14 * s }}>Everything here is open, whichever lesson you are on. All exercises and tunes were written for this app.</P>
-      <Tabs items={GROUPS.map((gg) => ({ key: gg.id, label: `${gg.title} (${data.pieces.filter(gg.match).length})` }))} value={group} onChange={setGroup} style={{ marginTop: 10 }} />
+      <Stack.Screen options={{ title: more ? 'Exercises and practice melodies' : 'Exercises and tunes' }} />
+      <P muted style={{ fontSize: 14 * s }}>{more ? 'Everything here is open, whichever step you are on. The exercises and practice melodies were written for this app to train the fingers and the ear. They are not shabads.' : 'Everything here is open, whichever lesson you are on. All exercises and tunes were written for this app.'}</P>
+      <Tabs items={groups.map((gg) => ({ key: gg.id, label: `${gg.title} (${data.pieces.filter(gg.match).length})` }))} value={group} onChange={setGroup} style={{ marginTop: 10 }} />
       <LHeading x={x}>{g.title}</LHeading>
       <View style={{ borderTopWidth: look.border, borderTopColor: look.line }}>
         {list.map((p) => {

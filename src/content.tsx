@@ -72,6 +72,7 @@ const DEFAULT_CONFIG: Config = {
   feat_gurdwara_details: 'off', // Gurdwara finder: a details panel per place with directions (in-app OpenStreetMap), and phone / website when OpenStreetMap has them
   feat_share_card: 'off',
   feat_inapp_links: 'off', // links open inside the app: media plays in our player, pages in the viewer, one labelled website button where a site refuses (src/links/plan.ts)
+  feat_web_hide_pages: 'off', // website only: link rows it can neither play nor show are left out and counted (src/inpage webDeadEnd); the phone app lists them all
   feat_inpage_play: 'off', // Play on each row with an official embedded player, loaded on the same page after the press (src/inpage)
   feat_inapp_external_player: 'off', // SoundCloud and SikhNet Play links play inside our own player screen (src/inapp/logic.ts)
   feat_path_side_pane: 'off', // Sections side pane in every bani reader: jump to any ashtpadi / pauri / shabad, search by first letters, resume
@@ -79,6 +80,7 @@ const DEFAULT_CONFIG: Config = {
   feat_reader_small_player: 'off', // the reader's player can be folded to one small bar
   feat_list_search: 'off', // search inside Sehaj Paath, Amrit Keertan, Karaoke and News
   feat_barakhadi: 'off',
+  feat_harmonium_course_v2: 'off', // Learn Harmonium: chapters H11 to H13 (taal, your own Sa and singing, daily riyaz), held notes checked, honest labels
   feat_search_scopes: 'off', // search everywhere or only in this section, a box in every long list (src/search/scopes.ts)
   feat_download_manager: 'off', // Downloads screen in Saved (sizes, storage used, delete all, retry) and Download only on Wi-Fi; phone app only
   feat_a11y_pass: 'off',

@@ -173,6 +173,7 @@ export function harmoniumPrompt(step: CourseStep, target: number | string | unde
   else if (t.kind === 'parts' && typeof target === 'string') line = L.tap(lang === 'hi-IN' ? v.PART_HI[target] ?? target : (partLabel ?? target).toLowerCase());
   else if (t.kind === 'checks') line = L.tick((lang === 'hi-IN' ? hiOf(step, v)?.checks?.[done] : undefined) ?? t.checks[done] ?? '');
   else if (t.kind === 'pump') line = L.pump(total - done);
+  else if (t.kind === 'taal' && typeof target === 'string') line = L.beat(v.TAAL_WORDS[short(lang)][target] ?? target);
   return line ? nextItem(line) : null;
 }
 // After a slip on a key: kind words and the key again.

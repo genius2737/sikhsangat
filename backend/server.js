@@ -67,6 +67,7 @@ const baniaudio = require('./baniaudio');
 const listen = require('./listenseed');
 const review = require('./review');
 const kirtanLib = require('./kirtanlibrary');
+const kirtanRaags = require('./kirtanraags');
 const rowHide = require('./rowhide');
 const kirtanRemoved = require('./kirtanremoved');
 const singPitch = require('./singpitch');
@@ -435,8 +436,10 @@ const CONFIG_FIELDS = [
   { key: 'feat_games', label: 'Feature: Learn Gurmukhi / Punjabi (whole section)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_gurmukhi_sound', label: 'Feature: Gurmukhi sound (tap a letter, sign or word to hear it; pronunciation tutor; sound quiz; needs Learn Gurmukhi / Punjabi)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_harmonium', label: 'Feature: Learn Harmonium', type: 'select', options: ['on', 'off'] },
+  { key: 'feat_harmonium_course_v2', label: 'Feature: Learn Harmonium toward kirtan (chapters H11 to H13: taal, your own Sa and singing, daily riyaz; held notes are checked; app-written tunes labelled as practice melodies; needs Learn Harmonium)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_share_card', label: 'Feature: Share as a picture (long-press a verse, then Share picture; and a button on Learn Gurmukhi progress; makes a card with the app name)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_inapp_links', label: 'Feature: Links open inside the app (audio and video play in our player with a Play button; pages in the viewer; where a site refuses, one button labelled Open the website)', type: 'select', options: ['on', 'off'] },
+  { key: 'feat_web_hide_pages', label: 'Feature: Website only: leave out link rows the website can neither play nor show, with one line counting them (the phone app lists them all)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_inpage_play', label: 'Feature: Play button on rows with an official player (YouTube, SoundCloud, Apple Music, Spotify), played on the same page; SikhNet rows say there is no player', type: 'select', options: ['on', 'off'] },
   { key: 'feat_inapp_external_player', label: 'Feature: SoundCloud (Amritvela) and SikhNet Play links play inside our own player screen with Back, Previous, Play and Next; where a track cannot play here, one labelled button opens the provider', type: 'select', options: ['on', 'off'] },
   { key: 'feat_list_search', label: 'Feature: Search in long lists (Sehaj Paath by Ang, Amrit Keertan, Karaoke recordings, News headlines)', type: 'select', options: ['on', 'off'] },
@@ -464,6 +467,7 @@ const CONFIG_FIELDS = [
   { key: 'feat_onboarding', label: 'Feature: Welcome tour and Welcome screen (first-launch tour of language, text size, reminders and the app; Continue as guest, Sign in; short explainers before the phone asks for permissions)', type: 'select', options: ['on', 'off'] },
   { key: 'onboarding_welcome', label: 'Welcome screen: show it only after the tour (once), or on every start while signed out (signedout)', type: 'select', options: ['once', 'signedout'], default: 'once' },
   { key: 'feat_kirtan_library', label: 'Feature: Kirtan library (recorded kirtan by raga and by ragi)', type: 'select', options: ['on', 'off'] },
+  { key: 'feat_kirtan_raag_list', label: 'Feature: Kirtan library raag list (more recorded kirtan sorted by raga, from the checked list in kirtan-raags.json made by npm run raag:list; tracks the library already places keep their raga)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_search', label: 'Feature: Search (one search for the whole app, history kept on the phone)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_sources', label: 'Feature: Granths and Banis (every BaniDB source, each under its own name)', type: 'select', options: ['on', 'off'] },
   // Official links (backend/officiallinks.js): Katha, Videos, Speeches, Dhadi Vaar and SikhSong, and History are their
@@ -1020,22 +1024,45 @@ const kirtanCache = new Map();
 function kirtanEntries({ withLibrary, allRows = false }) {
   const index = library();
   let pothiAt = 0; try { pothiAt = fs.statSync(path.join(DATA_DIR, 'pothi.json')).mtimeMs; } catch {}
-  const key = `${version()}|${lib.key}|${pothiAt}|${withLibrary}|${allRows}`;
+  // The checked raag list (backend/kirtanraags.js, feat_kirtan_raag_list, off by default): DATA_DIR/kirtan-raags.json.
+  const raagAt = raagListAt();
+  const key = `${version()}|${lib.key}|${pothiAt}|${raagAt}|${withLibrary}|${allRows}`;
   const hit = kirtanCache.get(key);
   if (hit) return hit;
   let links = null; try { links = pothi.cleanLinks(JSON.parse(fs.readFileSync(path.join(DATA_DIR, 'pothi.json'), 'utf8'))); } catch {}
   const rows = listedKirtan().filter((r) => allRows || listen.isShown(r));
-  const entries = kirtanLib.buildEntries({ rows, tracks: withLibrary && index ? index.all() : [], pothiLinks: links });
+  let entries = kirtanLib.buildEntries({ rows, tracks: withLibrary && index ? index.all() : [], pothiLinks: links });
+  if (raagAt) entries = kirtanRaags.applyList(entries, raagList());
   if (kirtanCache.size > 8) kirtanCache.clear();
   kirtanCache.set(key, entries);
   return entries;
+}
+
+// The checked raag list (backend/kirtanraags.js, feat_kirtan_raag_list, off by default): DATA_DIR/kirtan-raags.json,
+// made by npm run raag:list. raagListAt: the file's time while the switch is on, else 0. raagList: its rows (read again
+// only when the file changes; a damaged file gives none and is logged once).
+const RAAG_FILE = path.join(DATA_DIR, 'kirtan-raags.json');
+let raagCache = { at: -1, list: new Map() };
+function raagListAt() {
+  if (loadConfig().feat_kirtan_raag_list !== 'on') return 0;
+  try { return fs.statSync(RAAG_FILE).mtimeMs; } catch { return 0; }
+}
+function raagList() {
+  const at = raagListAt();
+  if (!at) return new Map();
+  if (at !== raagCache.at) {
+    let list = new Map();
+    try { list = kirtanRaags.cleanFile(JSON.parse(fs.readFileSync(RAAG_FILE, 'utf8'))); } catch (e) { console.error('kirtan-raags.json not loaded:', e.message); }
+    raagCache = { at, list };
+  }
+  return raagCache.list;
 }
 
 // What the dashboard's Kirtan library lists: every entry, or the tracks hidden one by one.
 function kirtanAdminEntries(hidden) {
   if (!hidden) return kirtanLib.markKaraoke(kirtanEntries({ withLibrary: true }), karaokeGrades());
   const index = library();
-  return index ? kirtanLib.buildEntries({ tracks: index.hiddenByTrack() }) : [];
+  return index ? kirtanRaags.applyList(kirtanLib.buildEntries({ tracks: index.hiddenByTrack() }), raagList()) : [];
 }
 
 // Delete, Restore and Delete forever for the Kirtan library (backend/kirtanremoved.js), behind the admin sign-in.
