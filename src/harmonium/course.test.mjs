@@ -1,7 +1,7 @@
 // Tests for Start here (src/harmonium/course.ts and its rules in src/harmonium/logic.ts). Run: npm run test:harmonium-tutor
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { CHAPTERS, COURSE, GLOSSARY, PA_REVIEW, PARTS, SWARA_PA } from './course.ts';
+import { CHAPTERS, COURSE, courseFor, GLOSSARY, PA_REVIEW, PARTS, SWARA_PA } from './course.ts';
 import {
   chapterProgress, cleanDone, completeStep, countLabel, counts, courseDone, drawRange, EMPTY_HARMONIUM, keyHint, keysOf, LESSON_CODES,
   MIDDLE_SA, nextStep, parseHarmonium, parseSargam, reachedIndex, slipHint, START_TUTOR, stepOpen, stepsIn, stepText, targetsOf, tutorPress,
@@ -82,9 +82,9 @@ test('other steps: the four parts in order, a tick list and pump strokes', () =>
 });
 
 // ---------- words ----------
-test('every word is explained the first time a learner meets it, and only then', () => {
+test('every word is explained the first time a learner meets it, and only then (H1 to H13)', () => {
   const seen = new Set();
-  COURSE.forEach((s, i) => {
+  courseFor(true).forEach((s, i) => {
     const used = wordsUsed(s, GLOSSARY);
     for (const w of used) if (!seen.has(w)) assert.ok(s.words.includes(w), `step ${i + 1} (${s.id}) uses "${w}" before it is explained`);
     for (const w of s.words) {

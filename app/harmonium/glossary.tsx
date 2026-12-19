@@ -5,8 +5,8 @@ import { fonts, GURMUKHI_LINE, P, Screen, type, useTheme } from '@/ui';
 import { useLook } from '@/learn/hooks';
 import { LHeading } from '@/learn/components';
 import { HarmoniumGate } from '@/harmonium/components';
-import { GLOSSARY, PA_REVIEW, SWARA_PA } from '@/harmonium/course';
-import { useFeel } from '@/harmonium/hooks';
+import { COURSE_MORE, GLOSSARY, PA_REVIEW, SWARA_PA } from '@/harmonium/course';
+import { useCourse, useFeel } from '@/harmonium/hooks';
 import { big } from '@/harmonium/tutor';
 import { DEBUG } from '@/debug';
 
@@ -19,12 +19,16 @@ function Glossary() {
   const t = useTheme();
   const { x } = useFeel();
   const look = useLook(x);
+  // The words of H11 to H13 show only when those chapters do (feat_harmonium_course_v2).
+  const { more } = useCourse();
+  const later = new Set(COURSE_MORE.flatMap((st) => st.words));
+  const words = more ? GLOSSARY : GLOSSARY.filter((g) => !later.has(g.id));
   return (
     <Screen wide>
       <Stack.Screen options={{ title: 'Words in plain English' }} />
       <P style={{ fontSize: big(x, 18), lineHeight: big(x, 26) }}>Every music word used in Start here, in the order you meet it.</P>
       <View>
-        {GLOSSARY.map((g, i) => (
+        {words.map((g, i) => (
           <View key={g.id} accessible style={{ paddingVertical: 12, borderTopWidth: 1, borderColor: look.line }}>
             <Text style={[type.bodyStrong, { color: t.ink, fontSize: big(x, 19) }]}>
               {g.term}{g.pa ? <Text style={{ fontFamily: fonts.gurmukhi }}>{`  ${g.pa}`}</Text> : null}

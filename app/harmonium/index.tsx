@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { router, Stack } from 'expo-router';
-import { Button, MIN_TOUCH, P, Screen, type, useTheme } from '@/ui';
+import { Button, MIN_TOUCH, P, radius, Screen, type, useTheme } from '@/ui';
 import { OnboardListen } from '@/art';
 import { Icon } from '@/art/Icon';
 import { useLearn, useLook, useToday } from '@/learn/hooks';
@@ -10,8 +10,7 @@ import { AgePicker } from '@/learn/screens';
 import { LearnRow, LHeading, PathStep } from '@/learn/components';
 import { Opener } from '@/listen/page';
 import { HarmoniumGate, LabelPicker } from '@/harmonium/components';
-import { practiceStreak, useFeel, useHarmonium, useHarmoniumData } from '@/harmonium/hooks';
-import { CHAPTERS, COURSE } from '@/harmonium/course';
+import { practiceStreak, useCourse, useFeel, useHarmonium, useHarmoniumData } from '@/harmonium/hooks';
 import { useMisses } from '@/harmonium/coachUi';
 import { chapterProgress, courseDone, nextStep, stepOpen } from '@/harmonium/logic';
 
@@ -23,6 +22,7 @@ function Home() {
   const t = useTheme();
   const learn = useLearn();
   const { state, ready, reset } = useHarmonium();
+  const { course: COURSE, chapters: CHAPTERS, more } = useCourse();
   const { x } = useFeel();
   const look = useLook(x);
   const data = useHarmoniumData();
@@ -56,7 +56,7 @@ function Home() {
 
       <View style={{ alignItems: 'center' }}>
         <OnboardListen style={{ maxWidth: 260, marginBottom: 12 }} />
-        <Text accessibilityRole="header" style={[type.title, { color: t.ink, textAlign: 'center', fontSize: 25 * s, lineHeight: 34 * s }]}>From your first note to simple tunes</Text>
+        <Text accessibilityRole="header" style={[type.title, { color: t.ink, textAlign: 'center', fontSize: 25 * s, lineHeight: 34 * s }]}>{more ? 'From your first note toward kirtan' : 'From your first note to simple tunes'}</Text>
         <Text style={[type.body, { color: t.ink, textAlign: 'center', fontSize: 16 * s, lineHeight: 25 * s, marginTop: 6 }]}>
           {stepsDone ? `${stepsDone} of ${COURSE.length} steps done. ` : 'Never played before? Start with step 1. '}Practise for a few minutes at a time; little and often works best.
         </Text>
@@ -106,10 +106,17 @@ function Home() {
         );
       })}
 
+      {more ? (
+        <View style={{ backgroundColor: t.sand, borderRadius: radius.card, padding: 16, marginTop: 24, gap: 8 }}>
+          <Text accessibilityRole="header" style={[type.heading, { color: t.ink, fontSize: 19 * Math.min(s, 1.3), lineHeight: 27 * Math.min(s, 1.3) }]}>What comes next: shabads</Text>
+          <P style={{ fontSize: 15 * s, lineHeight: 22 * s }}>After H13 come real shabads, one at a time: the raag's notes, the rahao line, then the other lines, in their taal. Each one needs notation from a teacher or a published book, so a shabad is added only when its notation and source are checked. Until then, keep up the daily riyaz in H13 and listen closely to kirtan.</P>
+        </View>
+      ) : null}
+
       <LHeading x={x}>Practice</LHeading>
       <View style={{ borderTopWidth: look.border, borderTopColor: look.line }}>
         <LearnRow x={x} icon="musical-notes" title="Play freely" detail="Keys, drone, metronome and recording" onPress={() => router.push('/harmonium/instrument')} />
-        <LearnRow x={x} icon="list" title="Exercises and tunes" detail={`${data.exercises.length} exercises, ${data.melodies.length} tunes`} onPress={() => router.push('/harmonium/practice')} />
+        <LearnRow x={x} icon="list" title={more ? 'Exercises and practice melodies' : 'Exercises and tunes'} detail={more ? `${data.exercises.length} exercises, ${data.melodies.length} practice melodies written for this app` : `${data.exercises.length} exercises, ${data.melodies.length} tunes`} onPress={() => router.push('/harmonium/practice')} />
         <LearnRow x={x} icon="book" title="Notation key" detail="How sargam is written here" onPress={() => router.push('/harmonium/key')} />
         <LearnRow x={x} icon="chatbubble-ellipses" title="Words" detail="Every music word in plain English" onPress={() => router.push('/harmonium/glossary')} />
         <LearnRow x={x} icon="barbell" title="Practice what I missed" detail={missed ? `${missed} note${missed === 1 ? '' : 's'} to practise` : 'Notes that needed a hint'} onPress={() => router.push('/harmonium/missed')} />
@@ -140,7 +147,7 @@ function Home() {
           </Pressable>
         )}
       </View>
-      <P muted style={{ fontSize: 14 * s, lineHeight: 20 * s, marginTop: 12 }}>The sounds are made by the app (synthesised), not recorded from a real harmonium. All lessons and tunes were written for Sangat Saathi. Listen to me is optional: it uses the microphone only while it is on, works on this phone, and never records or sends anything.</P>
+      <P muted style={{ fontSize: 14 * s, lineHeight: 20 * s, marginTop: 12 }}>The sounds are made by the app (synthesised), not recorded from a real harmonium. {more ? 'All lessons, exercises and practice melodies were written for Sangat Saathi; none of them is a shabad.' : 'All lessons and tunes were written for Sangat Saathi.'} Listen to me is optional: it uses the microphone only while it is on, works on this phone, and never records or sends anything.</P>
     </Screen>
   );
 }

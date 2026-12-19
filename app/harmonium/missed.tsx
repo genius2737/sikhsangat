@@ -7,8 +7,7 @@ import { LearnPhatti } from '@/art';
 import { drillTargets, finishWords, harmoniumScore, missedList, missLabel, noteName } from '@/harmonium/coach';
 import { CoachLine, ListenToMe, Shabaash, useCoach, useMisses, usePulse } from '@/harmonium/coachUi';
 import { HarmoniumGate } from '@/harmonium/components';
-import { COURSE } from '@/harmonium/course';
-import { useFeel, useHarmonium } from '@/harmonium/hooks';
+import { useCourse, useFeel, useHarmonium } from '@/harmonium/hooks';
 import { MIDDLE_SA, offsetText, stepOpen } from '@/harmonium/logic';
 import { PlayingScreen, useKeySound } from '@/harmonium/screens';
 import { big, useDemo } from '@/harmonium/tutor';
@@ -26,6 +25,7 @@ function Missed() {
   const t = useTheme();
   const { x, f } = useFeel();
   const { state } = useHarmonium();
+  const { course: COURSE } = useCourse();
   const { log, ready, fixed, clear } = useMisses();
   const sound = useKeySound();
   const demo = useDemo();

@@ -436,6 +436,7 @@ const CONFIG_FIELDS = [
   { key: 'feat_games', label: 'Feature: Learn Gurmukhi / Punjabi (whole section)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_gurmukhi_sound', label: 'Feature: Gurmukhi sound (tap a letter, sign or word to hear it; pronunciation tutor; sound quiz; needs Learn Gurmukhi / Punjabi)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_harmonium', label: 'Feature: Learn Harmonium', type: 'select', options: ['on', 'off'] },
+  { key: 'feat_harmonium_course_v2', label: 'Feature: Learn Harmonium toward kirtan (chapters H11 to H13: taal, your own Sa and singing, daily riyaz; held notes are checked; app-written tunes labelled as practice melodies; needs Learn Harmonium)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_share_card', label: 'Feature: Share as a picture (long-press a verse, then Share picture; and a button on Learn Gurmukhi progress; makes a card with the app name)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_inapp_links', label: 'Feature: Links open inside the app (audio and video play in our player with a Play button; pages in the viewer; where a site refuses, one button labelled Open the website)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_web_hide_pages', label: 'Feature: Website only: leave out link rows the website can neither play nor show, with one line counting them (the phone app lists them all)', type: 'select', options: ['on', 'off'] },
