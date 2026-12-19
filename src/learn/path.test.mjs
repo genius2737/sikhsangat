@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { COURSE } from '../data/course.ts';
-import { courseFinished, courseOpensLevel, EMPTY_COURSE, LEVELS, UNIT_LEVEL } from './logic.ts';
+import { courseFinished, courseOpensLevel, EMPTY_COURSE, LAST_UNIT_LEVEL, LEVELS, syncReached, unitLevel, UNIT_LEVEL } from './logic.ts';
 
 let n = 0;
 const test = (name, fn) => { fn(); n++; console.log('ok  :', name); };
@@ -40,9 +40,22 @@ test('the course is finished only when every step is passed', () => {
   assert.equal(courseFinished(EMPTY_COURSE, []), false);
 });
 test('levels only ever open: the sync raises reached and never lowers it', () => {
+  assert.equal(syncReached(1, 3), 3);
+  assert.equal(syncReached(7, 3), 7, 'a level reached by mastery or placement stays');
+  assert.equal(syncReached(3, 3), 3);
+  assert.equal(syncReached(1, 99), LEVELS.length, 'never past the last level');
+  // After Clear my progress (reached back to 1), the steps still passed open their levels again: the home says so.
+  assert.equal(syncReached(1, courseOpensLevel(COURSE, upTo((s) => s.kind === 'vowel'))), 3);
+  assert.match(read('app/learn/index.tsx'), /because the steps you passed keep their levels open/);
   const hooks = read('src/learn/hooks.ts');
   assert.match(hooks, /on\('learn_gurmukhi_v2'\)/);
-  assert.match(hooks, /opens > learn\.state\.reached\) update\(\{ reached: opens \}\)/);
+  assert.match(hooks, /syncReached\(learn\.state\.reached, opens\)/);
+});
+test('only levels 2 to 5 say they open with the steps; past Level 5 the levels lead again', () => {
+  assert.equal(LAST_UNIT_LEVEL, 5);
+  assert.deepEqual(LEVELS.map((l) => unitLevel(l.n)), [false, true, true, true, true, false, false, false, false, false]);
+  const hooks = read('src/learn/hooks.ts');
+  assert.match(hooks, /const lead = on && !finished && learn\.state\.reached <= LAST_UNIT_LEVEL/);
 });
 test('the switch: off by default in the app and the server, described in the dashboard; off keeps the old home', () => {
   assert.match(read('src/content.tsx'), /feat_learn_gurmukhi_v2: 'off'/);
@@ -50,7 +63,8 @@ test('the switch: off by default in the app and the server, described in the das
   assert.match(read('backend/admin.html'), /feat_learn_gurmukhi_v2: '/);
   assert.match(read('backend/adminpreview.js'), /flag: 'feat_learn_gurmukhi_v2'/);
   const home = read('app/learn/index.tsx');
-  assert.match(home, /const lead = path\.on && !path\.finished/);
+  assert.match(home, /const lead = path\.lead/);
+  assert.match(home, /!\(path\.on && path\.started\)/, 'a learner who has passed steps is not called new');
   assert.match(home, /Continue: Level \$\{state\.reached\}/, 'the old home is still there with the switch off');
   const step = read('app/learn/step.tsx');
   assert.match(step, /speech\.checked && !speech\.available/, 'the no-voice note waits until the phone has answered');

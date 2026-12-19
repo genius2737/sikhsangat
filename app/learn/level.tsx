@@ -6,7 +6,7 @@ import { LHeading, LearnRow } from '@/learn/components';
 import { LetterGrid } from '@/gurmukhi/LetterGrid';
 import { useExperience, useCoursePath, useLearn, useLearnData, useLook, useSpeech } from '@/learn/hooks';
 import { HearIt } from '@/learn/components';
-import { LAST_LEVEL, LEVELS, mastery, MASTERY_WINDOW, SOUND_COUNT, UNLOCK_AT } from '@/learn/logic';
+import { LAST_LEVEL, LEVELS, mastery, MASTERY_WINDOW, SOUND_COUNT, UNLOCK_AT, unitLevel } from '@/learn/logic';
 import { useContent } from '@/content';
 import { GamesGate } from '@/learn/screens';
 
@@ -20,12 +20,12 @@ function LevelPage() {
   const n = Math.min(LAST_LEVEL, Math.max(1, Number(raw) || 1));
   const level = LEVELS[n - 1];
   const { state, ready } = useLearn();
-  useCoursePath(); // feat_learn_gurmukhi_v2: levels the course has opened are open here too
+  const path = useCoursePath(); // feat_learn_gurmukhi_v2: levels the course has opened are open here too
   const x = useExperience();
   const look = useLook(x);
   const speech = useSpeech(x.speechRate);
   const s = x.textScale;
-  if (!ready) return <Screen><Stack.Screen options={{ title: `Level ${n}` }} /></Screen>;
+  if (!ready || (path.on && !path.ready)) return <Screen><Stack.Screen options={{ title: `Level ${n}` }} /></Screen>;
   const open = n <= state.reached;
   const m = mastery(state, n);
   const right = (state.answers[String(n)] ?? []).reduce((a, b) => a + b, 0);
@@ -47,7 +47,7 @@ function LevelPage() {
             <View style={{ marginTop: 14 }}><Button title={n === 7 ? 'Read and answer' : 'Practise this level'} icon="play" onPress={() => router.push(`/learn/play?level=${n}`)} /></View>
           </View>
         ) : (
-          <P muted style={{ marginTop: 12, fontSize: 15 * s }}>This level opens when you reach 80% in Level {n - 1}, or after the placement check.</P>
+          <P muted style={{ marginTop: 12, fontSize: 15 * s }}>{path.on && unitLevel(n) ? `This level opens when you pass that part of the steps, or reach 80% in Level ${n - 1}, or after the placement check.` : `This level opens when you reach 80% in Level ${n - 1}, or after the placement check.`}</P>
         )}
       </View>
       {open ? <LearnPart n={n} speech={speech} /> : null}

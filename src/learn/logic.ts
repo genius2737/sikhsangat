@@ -1291,5 +1291,10 @@ export function courseOpensLevel(steps: StepSpec[], passed: readonly string[]): 
   }
   return Math.min(LAST_LEVEL, level);
 }
+// The highest game level the steps can open; above it, levels open only by mastery or the placement check.
+export const LAST_UNIT_LEVEL = Math.max(...UNIT_LEVEL.map((u) => u.level));
+export const unitLevel = (n: number) => UNIT_LEVEL.some((u) => u.level === n);
+// The level to save after the course moves on: raised to what the course has opened, never lowered.
+export const syncReached = (reached: number, opens: number) => Math.max(reached, Math.min(LAST_LEVEL, opens));
 // Where the Learn home sends a learner: the course until every step is passed, then the game levels.
 export const courseFinished = (s: CourseState, steps: StepSpec[]) => steps.length > 0 && steps.every((st) => s.passed.includes(st.id));

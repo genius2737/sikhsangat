@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ScrollTop } from '@/scrollTop';
-import { ScrollView, Text, View } from 'react-native';
+import { Platform, ScrollView, Text, View } from 'react-native';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { FavButton } from '@/favourites/FavSheet';
 import { fonts, GURMUKHI_LINE, P, ProgressBar, radius, type } from '@/ui';
@@ -139,7 +139,9 @@ function Step() {
             {path.on && pg.say && speech.checked && !speech.available && page === pages.findIndex((p) => p.say) ? (
               <View style={{ backgroundColor: t.sand, borderRadius: radius.chip, padding: 12, gap: 4 }}>
                 <Text style={[type.bodyStrong, { color: look.ink, fontSize: 15 * s, lineHeight: 22 * s }]}>This phone has no Punjabi voice yet</Text>
-                <Text style={[type.body, { color: look.ink, fontSize: 15 * s, lineHeight: 22 * s }]}>So the sounds are written in English letters. On most Android phones you can add one: open Settings, then Accessibility, then Text-to-speech output, choose Google's engine and install the Punjabi (India) voice. Then close and open the app again. Some phones have no Punjabi voice. It is a computer voice, so check Gurbani with a Giani or teacher.</Text>
+                <Text style={[type.body, { color: look.ink, fontSize: 15 * s, lineHeight: 22 * s }]}>{Platform.OS === 'android'
+                  ? "So the sounds are written in English letters. You can add one: open Settings, then Accessibility, then Text-to-speech output, choose Google's engine and install the Punjabi (India) voice. Then close and open the app again. It is a computer voice, so check Gurbani with a Giani or teacher."
+                  : 'So the sounds are written in English letters. This device has no Punjabi text-to-speech voice, so ask a Punjabi reader to say the letters with you.'}</Text>
               </View>
             ) : null}
             {pg.body.map((line, i) => <Text key={i} style={{ fontFamily: /[਀-੿]/.test(line) ? fonts.gurmukhi : fonts.body, color: look.ink, fontSize: 18 * s, lineHeight: /[\u0A00-\u0A7F]/.test(line) ? GURMUKHI_LINE(18 * s) : 28 * s }}>{line}</Text>)}

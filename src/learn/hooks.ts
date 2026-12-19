@@ -11,7 +11,7 @@ import { useTheme } from '@/ui';
 import {
   Answer, applyPlacement, CourseData, CourseState, dayKey, EMPTY_COURSE, EMPTY_STATE, experience, Experience, finishCheck, LearnData, LearnState,
   parseCourse, parseState, record, recordCourse, setPage, toPassages, toSentences, toWords,
-  addRound, FinishedRound, parseRounds, courseFinished, courseOpensLevel, currentStep,
+  addRound, FinishedRound, parseRounds, courseFinished, courseOpensLevel, currentStep, dueKeys, LAST_UNIT_LEVEL, syncReached,
 } from './logic';
 
 // ---------- saved progress: on this device (copied online only when signed in to Save my progress online) ----------
@@ -80,10 +80,19 @@ export function useCoursePath() {
   const opens = courseOpensLevel(COURSE, c.course.passed);
   const { update } = learn;
   useEffect(() => {
-    if (on && learn.ready && c.ready && opens > learn.state.reached) update({ reached: opens });
+    const next = syncReached(learn.state.reached, opens);
+    if (on && learn.ready && c.ready && next !== learn.state.reached) update({ reached: next });
   }, [on, learn.ready, c.ready, opens, learn.state.reached, update]);
+  const today = dayKey();
   const now = currentStep(c.course, COURSE);
-  return { on, ready: learn.ready && c.ready, finished: courseFinished(c.course, COURSE), started: c.course.passed.length > 0, now, title: COURSE[now]?.title ?? '', total: COURSE.length, opens };
+  const finished = courseFinished(c.course, COURSE);
+  // The course leads the Learn home until it is finished, or until the learner is past what it opens (placed or
+  // practised beyond Level 5): then the levels lead again and the course stays a tile.
+  const lead = on && !finished && learn.state.reached <= LAST_UNIT_LEVEL;
+  return {
+    on, ready: learn.ready && c.ready, finished, lead, started: c.course.passed.length > 0, now, title: COURSE[now]?.title ?? '', total: COURSE.length, opens,
+    passed: COURSE.filter((st) => c.course.passed.includes(st.id)).length, due: dueKeys(c.course.items, today).length,
+  };
 }
 export function useCourseData(): CourseData {
   const d = useLearnData();
