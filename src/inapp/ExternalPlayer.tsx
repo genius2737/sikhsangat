@@ -1,21 +1,22 @@
-// Our own player screen body for outside audio (feat_inapp_external_player): title, credit line, the provider's official
+// Our own player screen body for SoundCloud links (feat_inapp_external_player): title, credit line, SoundCloud's official
 // player, and our Previous / Play-Pause / Next buttons (48 px, named for screen readers). Back is the header's (app/view.tsx).
-// When a track cannot play here: an honest message and one clearly labelled secondary button that opens the provider's site.
+// When a track cannot play here: an honest message, Try again, and a search of the app for it (never a way out).
 import React, { useRef, useState } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
+import { router } from 'expo-router';
 import { Button, MIN_TOUCH, radius, type, useTheme } from '@/ui';
+import { useContent } from '@/content';
 import { Icon } from '@/art/Icon';
 import { useLang, LangPills } from '@/review/components';
 import SoundCloudPlayer from './SoundCloudPlayer';
 import type { PlayerHandle } from './SoundCloudPlayer.web';
-import SikhnetFrame from './SikhnetFrame';
-import { isAmritvelaLink, nextMode, openOn, t3, TEXT, timedOut, type Mode, type Plan, type Heard } from './logic';
-import { openOutside } from './openOutside';
+import { isAmritvelaLink, nextMode, t3, TEXT, timedOut, type Mode, type Plan, type Heard } from './logic';
 
-// leave: false while feat_stay_in_app is on; the "cannot" panel then has no button that opens the provider's site.
-export default function ExternalPlayer({ plan, title, url, leave = true }: { plan: Plan; title: string; url: string; leave?: boolean }) {
+export default function ExternalPlayer({ plan, title, url }: { plan: Plan; title: string; url: string }) {
   const t = useTheme();
   const [lang, setLang] = useLang('inapp-player');
+  const { on } = useContent();
+  const q = title.trim().slice(0, 80);
   const [mode, setMode] = useState<Mode>(plan.kind === 'cannot' ? 'cannot' : 'loading');
   const [now, setNow] = useState('');
   const [tries, setTries] = useState(0);
@@ -39,20 +40,13 @@ export default function ExternalPlayer({ plan, title, url, leave = true }: { pla
       <LangPills lang={lang} onChange={setLang} />
       <Text accessibilityRole="header" style={[type.title, { color: t.ink }]}>{shown}</Text>
       {isAmritvelaLink(url) || /amritvelatrust/i.test(url) ? <Text style={[type.small, { color: t.sub }]}>{t3(TEXT.trust, lang)}</Text> : null}
-      <Text style={[type.small, { color: t.sub }]}>{plan.kind === 'sikhnet' ? t3(TEXT.creditSikhnet, lang) : sc ? t3(TEXT.credit, lang) : ''}</Text>
+      <Text style={[type.small, { color: t.sub }]}>{t3(TEXT.credit, lang)}</Text>
       {cannot ? (
         <View testID="inapp-cannot" accessibilityLiveRegion="polite" style={{ gap: 10 }}>
           <Text accessibilityRole="header" style={[type.bodyStrong, { color: t.ink }]}>{t3(TEXT.cannot, lang)}</Text>
           <Text style={[type.small, { color: t.sub }]}>{t3(TEXT.cannotWhy, lang)}</Text>
           {plan.kind !== 'cannot' ? <Button title={t3(TEXT.retry, lang)} icon="refresh" tone="ghost" onPress={() => { setMode('loading'); setTries((n) => n + 1); }} /> : null}
-          {leave ? (
-            <>
-              <View testID="inapp-open-outside"><Button title={t3(openOn(plan.provider), lang)} icon="open-outline" tone="ghost"
-                accessibilityLabel={`${t3(openOn(plan.provider), lang)}. ${t3(TEXT.outsideNote, lang)}`}
-                onPress={() => openOutside(plan.outside)} style={{ minHeight: 48 }} /></View>
-              <Text style={[type.small, { color: t.sub }]}>{t3(TEXT.outsideNote, lang)}</Text>
-            </>
-          ) : null}
+          {on('search') && q ? <Button title={t3(TEXT.search, lang)} icon="search" tone="ghost" onPress={() => router.push({ pathname: '/search', params: { q } } as never)} style={{ minHeight: 48 }} /> : null}
         </View>
       ) : (
         <>
@@ -62,7 +56,6 @@ export default function ExternalPlayer({ plan, title, url, leave = true }: { pla
             </Text>
           </View>
           {plan.kind === 'soundcloud' ? <SoundCloudPlayer key={tries} ref={player} widgetUrl={plan.widgetUrl} label={`SoundCloud: ${shown}`} onHeard={heard} /> : null}
-          {plan.kind === 'sikhnet' ? <SikhnetFrame key={tries} url={plan.frameUrl} label={`SikhNet: ${shown}`} onFailed={() => setMode('cannot')} /> : null}
           {sc ? (
             <View style={{ flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 16, marginTop: 4 }}>
               {ctl('prev', 'play-skip-back', t3(TEXT.previous, lang))}

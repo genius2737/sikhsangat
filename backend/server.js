@@ -98,6 +98,8 @@ const avLocalAudio = sehaj.audio(avLocalDir, '', () => avLocal.allowedNames(avLo
 const sehajAudio = sehaj.audio(process.env.SEHAJ_AUDIO_DIR || path.join(DATA_DIR, 'sehaj-audio'), sehajCorrectedDir);
 // FRAMECHECK_ALLOW_PRIVATE=1 is for the tests only (their stand-in sites run on this machine).
 const frameCheck = require('./framecheck').create({ dataDir: DATA_DIR, allowPrivate: process.env.FRAMECHECK_ALLOW_PRIVATE === '1' });
+// Recordings on a SikhNet Play or SikhLive.com page, for the app's own player (backend/pageaudio.js).
+const pageAudio = require('./pageaudio').create();
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || 'change-me';
 // With the default password the dashboard only accepts sign-ins from this computer, so a server started
 // without ADMIN_PASSWORD can't be taken over from the internet.
@@ -439,11 +441,11 @@ const CONFIG_FIELDS = [
   { key: 'feat_harmonium', label: 'Feature: Learn Harmonium', type: 'select', options: ['on', 'off'] },
   { key: 'feat_harmonium_course_v2', label: 'Feature: Learn Harmonium toward kirtan (chapters H11 to H13: taal, your own Sa and singing, daily riyaz; held notes are checked; app-written tunes labelled as practice melodies; needs Learn Harmonium)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_share_card', label: 'Feature: Share as a picture (long-press a verse, then Share picture; and a button on Learn Gurmukhi progress; makes a card with the app name)', type: 'select', options: ['on', 'off'] },
-  { key: 'feat_inapp_links', label: 'Feature: Links open inside the app (audio and video play in our player with a Play button; pages in the viewer; where a site refuses, one button labelled Open the website)', type: 'select', options: ['on', 'off'] },
-  { key: 'feat_web_hide_pages', label: 'Feature: Website only: leave out link rows the website can neither play nor show, with one line counting them (the phone app lists them all)', type: 'select', options: ['on', 'off'] },
-  { key: 'feat_inpage_play', label: 'Feature: Play button on rows with an official player (YouTube, SoundCloud, Apple Music, Spotify), played on the same page; SikhNet rows say there is no player', type: 'select', options: ['on', 'off'] },
-  { key: 'feat_stay_in_app', label: 'Feature: Nothing opens outside the app (hides the Open the website and Open on SoundCloud / SikhNet buttons; a link that cannot play or show here says so, with Back)', type: 'select', options: ['on', 'off'] },
-  { key: 'feat_inapp_external_player', label: 'Feature: SoundCloud (Amritvela) and SikhNet Play links play inside our own player screen with Back, Previous, Play and Next; where a track cannot play here, one labelled button opens the provider', type: 'select', options: ['on', 'off'] },
+  { key: 'feat_inapp_links', label: 'Feature: Links open inside the app (always on): audio and video play in our player; SikhNet Play and SikhLive.com pages list their recordings for our player; other pages in the viewer; nothing opens another site or app', type: 'select', options: ['on'] },
+  { key: 'feat_web_hide_pages', label: 'Feature: Website only (always on): leave out link rows the website can neither play nor show, with one line counting them (the phone app lists them all)', type: 'select', options: ['on'] },
+  { key: 'feat_inpage_play', label: 'Feature: Play button on rows with an official player (always on): YouTube, SoundCloud, Apple Music, Spotify, played on the same page; SikhNet Play and SikhLive.com rows play in our own player', type: 'select', options: ['on'] },
+  { key: 'feat_stay_in_app', label: 'Feature: Nothing opens outside the app (always on): no button anywhere opens another site or app; a link that cannot play or show here says so, with Try again and Back', type: 'select', options: ['on'] },
+  { key: 'feat_inapp_external_player', label: 'Feature: SoundCloud links play inside our own player screen (always on) with Back, Previous, Play and Next; a track that cannot play says so, with Try again (nothing opens SoundCloud)', type: 'select', options: ['on'] },
   { key: 'feat_list_search', label: 'Feature: Search in long lists (Sehaj Paath by Ang, Amrit Keertan, Karaoke recordings, News headlines)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_search_scopes', label: 'Feature: Two search modes (everywhere, or only in this section) with a search box in every long list', type: 'select', options: ['on', 'off'] },
   { key: 'feat_familytree', label: 'Feature: Family tree (kept on the phone only)', type: 'select', options: ['on', 'off'] },
@@ -459,7 +461,7 @@ const CONFIG_FIELDS = [
   { key: 'feat_voice', label: 'Feature: Voice Tutor (lessons read aloud in Hindi)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_amritvela_local', label: 'Feature: Amritvela Trust local recordings (plays only files the owner approved one by one in Amritvela (local); needs Amritvela Trust on; folder AMRITVELA_LOCAL_DIR)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_amritvela', label: 'Feature: Amritvela Trust (their YouTube channel, in the official YouTube player)', type: 'select', options: ['on', 'off'] },
-  { key: 'feat_sikhnet_links', label: 'Feature: SikhNet Play links (their categories, artists and track titles; each opens SikhNet’s own page inside the app. Links only, no audio)', type: 'select', options: ['on', 'off'] },
+  { key: 'feat_sikhnet_links', label: 'Feature: SikhNet Play catalogue (always on): their categories, artists and track titles; each track plays in our own player', type: 'select', options: ['on'] },
   { key: 'feat_radio', label: 'Feature: Radio (SikhNet, Gurdwara, SGPC and other Sikh and Punjabi stations; official https streams play in the app, others open their own websites)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_radio_volume', label: 'Feature: Radio volume (the app’s Volume on every Radio station player: streams, and YouTube station players on the web)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_radio_regions', label: 'Feature: Radio regions and favourites (stations grouped by region and kind, a star to keep favourites first, and a Recently played row)', type: 'select', options: ['on', 'off'] },
@@ -562,18 +564,22 @@ const MVP_ON = ['feat_hukamnama', 'feat_nitnem', 'feat_simran', 'feat_sakhis', '
   // 19 Dec, and the four that keep every link inside the app (SoundCloud, SikhNet, SikhLive and the rest). Each one
   // still does nothing while its parent section is off or its data is missing (docs/FEATURE-SWITCHES.md).
   'feat_sing_guide', 'feat_sing_turns', 'feat_sing_slow', 'feat_sing_log', 'feat_web_hide_pages', 'feat_kirtan_raag_list', 'feat_sync_saved_simran', 'feat_harmonium_course_v2', 'feat_learn_gurmukhi_v2', 'feat_gurmukhi_sound', 'feat_chrome_i18n', 'feat_inapp_links', 'feat_inapp_external_player', 'feat_inpage_play', 'feat_sikhnet_links',
-  // feat_stay_in_app: no button anywhere that leaves the app (the "Open the website" and "Open on SoundCloud / SikhNet" buttons).
+  // feat_stay_in_app: no button anywhere that leaves the app.
   'feat_stay_in_app'];
+// Always on since 2026-12-19 (owner request): every link plays or opens inside the app; there is no off switch for
+// these, and a config.json that still says off is read as on (loadConfig, cleanConfig).
+const ALWAYS_ON = ['feat_inapp_links', 'feat_inpage_play', 'feat_inapp_external_player', 'feat_web_hide_pages', 'feat_sikhnet_links', 'feat_stay_in_app'];
+const forceOn = (c) => { for (const k of ALWAYS_ON) c[k] = 'on'; return c; };
 const CONFIG_DEFAULT = Object.fromEntries(CONFIG_FIELDS.map((f) => [f.key,
   f.default != null ? f.default : f.key === 'appName' ? 'Sangat Saathi' : f.key === 'tagline' ? 'Your companion on the path' : f.key === 'accent' ? '#E3C06E' : f.key === 'maintenance' ? '' : MVP_ON.includes(f.key) ? 'on' : 'off']));
 function loadConfig() {
   const f = path.join(DATA_DIR, 'config.json');
-  try { return { ...CONFIG_DEFAULT, ...JSON.parse(fs.readFileSync(f, 'utf8')) }; } catch { return { ...CONFIG_DEFAULT }; }
+  try { return forceOn({ ...CONFIG_DEFAULT, ...JSON.parse(fs.readFileSync(f, 'utf8')) }); } catch { return forceOn({ ...CONFIG_DEFAULT }); }
 }
 function cleanConfig(input) {
   const out = {};
   for (const f of CONFIG_FIELDS) {
-    const v = input[f.key] == null ? CONFIG_DEFAULT[f.key] : String(input[f.key]).trim().slice(0, 300);
+    const v = ALWAYS_ON.includes(f.key) ? 'on' : input[f.key] == null ? CONFIG_DEFAULT[f.key] : String(input[f.key]).trim().slice(0, 300);
     if (f.type === 'select' && !f.options.includes(v)) throw fieldError(f.key, `${f.label} has an invalid value`);
     if (f.key === 'accent' && !/^#[0-9a-fA-F]{6}$/.test(v)) throw fieldError(f.key, 'Accent must look like #E3C06E');
     if (f.check) { const msg = f.check(v); if (msg) throw fieldError(f.key, `${f.label}: ${msg}`); }
@@ -1336,6 +1342,12 @@ const server = http.createServer(async (req, res) => {
       const r = await frameCheck.check(url.searchParams.get('url'));
       // A passing failure ('unknown') is not kept by browsers, so the page is checked again next time.
       return send(res, r.status, r.body, r.status === 200 && r.body.framing !== 'unknown' ? { 'Cache-Control': 'public, max-age=3600' } : { 'Cache-Control': 'no-store' });
+    }
+    // A SikhNet Play or SikhLive.com page as a list of recordings for the app's own player (backend/pageaudio.js).
+    if (req.method === 'GET' && parts[1] === 'page-audio' && parts.length === 2) {
+      const r = await pageAudio.read(url.searchParams.get('url'), { client: clientIp(req), fresh: url.searchParams.get('fresh') === '1' });
+      // A list with nothing in it is not kept by browsers, so Try again asks the server again.
+      return send(res, r.status, r.body, r.status === 200 && (r.body.tracks.length || r.body.folders.length) ? { 'Cache-Control': 'public, max-age=1800' } : { 'Cache-Control': 'no-store' });
     }
     if (req.method === 'GET' && parts[1] === 'pothi') return pothiApi.publicRoute(req, res, parts, url);
     if (parts[1] === 'account') return await accountsApi.publicRoute(req, res, parts);

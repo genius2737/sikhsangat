@@ -5,6 +5,30 @@
 website, another browser tab or another app. The section "30 Nov 2026 changes" below lists what changed; the older
 text after it is kept as the record of request D, with its "leaves the app" parts replaced.
 
+## 19 Dec 2026 changes (owner: every link plays inside our app, never their site or app)
+
+The owner reports he has the permissions for this content.
+
+- **SikhNet Play and SikhLive.com pages are our own Recordings screen.** `app/view.tsx` shows every such link (track,
+  album, playlist, collection and artist pages on play.sikhnet.com; every .htm, .html or folder page on sikhlive.com)
+  as `src/pageaudio/Recordings.tsx`. The server reads the page once (`GET /api/page-audio?url=`, `backend/pageaudio.js`):
+  for SikhNet the page's own data block, where each track row carries its audio address
+  (www.sikhnet.com/gurbani/audio/play/<n>); for SikhLive every audio or video file the page links or embeds, and every
+  YouTube video on it. The recordings play in the app's own player (Play all, queue, mini player); a video file plays
+  on the same screen; a YouTube video in YouTube's official player inside the app; the page's albums and sub-pages open
+  as more Recordings screens. Only names and addresses are read (kept 6 hours); no audio is fetched or stored by us.
+- **When a page cannot be read:** the screen says so, with Try again, "Show the page in the app" (phones: the in-app
+  viewer) and a search of the app for the title. Never a way out.
+- **Removed, so nothing leaves:** "Open on SoundCloud" and "Open on SikhNet" (`src/inapp/openOutside.ts`) and "Open the
+  website" (`src/links/external.ts`). The web viewer's card offers a search of the app instead. SikhNet pages are no
+  longer framed on the website (the CSP's extra frame-src is gone).
+- **On for good:** `feat_inapp_links`, `feat_inpage_play`, `feat_inapp_external_player`, `feat_web_hide_pages`,
+  `feat_sikhnet_links` (docs/FEATURE-SWITCHES.md, Always on).
+- A SikhNet audio play address (www.sikhnet.com/gurbani/audio/play/<n>) is now native audio in `backend/mediaresolve.js`.
+- Still not inside the app on the website: pages on other sites (sikh-history.com, gurmatveechar.com,
+  gurugranthdarpan.net, news papers) that are reading pages, because a website cannot show another site's page that
+  refuses to be framed. The phone app shows them in its own viewer.
+
 ## 2 Dec 2026 changes (owner request v5, part 1)
 
 - **One resolver.** `backend/mediaresolve.js` decides for every media address: native-audio, native-video, official-embed

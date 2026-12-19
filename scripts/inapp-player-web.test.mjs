@@ -2,8 +2,8 @@
 // Browser test of job 99 (feat_inapp_external_player): outside audio plays inside our own player screen on the web build.
 //  - A SoundCloud row opens our player (title, credit, Back, Previous, Play/Pause, Next, 48 px targets) around SoundCloud's
 //    widget; Play shows "Playing"; Next changes the title. No popup, no tab, no move to another origin.
-//  - A track the widget refuses, and a SikhNet Play page (the website's CSP is unchanged), say "This track cannot play
-//    inside the app" and offer one labelled secondary button. Nothing leaves the app until that button is pressed.
+//  - A track the widget refuses says "This track cannot play inside the app" with Try again; nothing leaves the app
+//    (owner, 19 Dec 2026). A SikhNet Play page is our Recordings screen (src/pageaudio), never framed.
 //  - Switch off: the ordinary embed viewer. Checked at 390x844 and 1280x800, with no console errors.
 //   npm run test:inapp-player-web   (INAPP_SKIP_BUILD=1 reuses the last build in <SMOKE_DIR>/web-inapp)
 // Every request is answered here (SoundCloud's widget is a stand-in); nothing reaches the internet.
@@ -102,7 +102,8 @@ async function main() {
   const origin = `http://127.0.0.1:${server.address().port}`;
   const browser = await chromium.launch({ headless: true });
   try {
-    for (const flag of ['on', 'off']) for (const [label, viewport] of [['phone 390x844', { width: 390, height: 844 }], ['desktop 1280x800', { width: 1280, height: 800 }]]) {
+    // 'off' is gone: the switch is always on since 19 Dec 2026 (src/content.tsx ALWAYS_ON).
+    for (const flag of ['on']) for (const [label, viewport] of [['phone 390x844', { width: 390, height: 844 }], ['desktop 1280x800', { width: 1280, height: 800 }]]) {
       const tag = `${label}, switch ${flag}`;
       const context = await browser.newContext({ viewport, serviceWorkers: 'block' });
       const opened = [];
@@ -181,22 +182,20 @@ async function main() {
         await page.getByText('Playing', { exact: true }).waitFor({ timeout: 8000 });
         stayed('keyboard');
       });
-      await check(`${tag}: a track the widget refuses says so, and only the labelled button leaves`, async () => {
+      await check(`${tag}: a track the widget refuses says so, with Try again and no way out (19 Dec 2026)`, async () => {
         await view(BAD, 'Refused track');
         await page.getByTestId('inapp-cannot').waitFor({ timeout: 15000 });
         assert(await page.getByText('This track cannot play inside the app').first().isVisible(), 'no honest message');
         assert(await page.locator('iframe').count() === 0, 'the widget stays on screen');
-        stayed('before the button');
-        const [pop] = await Promise.all([context.waitForEvent('page', { timeout: 8000 }), page.getByRole('button', { name: /Open on SoundCloud/ }).first().click()]);
-        assert(pop.url().startsWith('https://soundcloud.com/') || pop.url() === 'about:blank', `the button went to ${pop.url()}`);
-        assert(opened.length === 1, 'the button must open exactly one window');
-        await pop.close(); opened.length = 0;
+        assert(await page.getByRole('button', { name: /Open on SoundCloud|Open on SikhNet/ }).count() === 0, 'a button still leaves the app');
+        assert(await page.getByRole('button', { name: 'Try again' }).first().isVisible(), 'no Try again');
+        stayed('cannot');
+        assert(opened.length === 0, 'a window opened');
       });
-      await check(`${tag}: SikhNet Play on the website says it cannot play here (CSP unchanged) and offers the labelled button`, async () => {
+      await check(`${tag}: a SikhNet Play page is our Recordings screen, never SikhNet in a frame`, async () => {
         await view(SIKHNET, 'SikhNet track');
-        await page.getByTestId('inapp-cannot').waitFor({ timeout: 10000 });
+        await page.getByText(/Finding the recordings on this page|could not be read just now|Recordings ·/).first().waitFor({ timeout: 15000 });
         assert(await page.locator('iframe').count() === 0, 'SikhNet was framed on the website');
-        assert(await page.getByRole('button', { name: /Open on SikhNet/ }).first().isVisible(), 'no labelled button');
         stayed('sikhnet');
       });
       await check(`${tag}: no console errors`, async () => { assert(errors.length === 0, errors.slice(0, 3).join(' | ')); });

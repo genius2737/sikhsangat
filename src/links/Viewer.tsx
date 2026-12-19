@@ -9,9 +9,8 @@ import { Button, type, useTheme, radius } from '@/ui';
 import { LINK_TEXT, otherAppName, stayInViewer } from './logic';
 
 // fallback: a news headline's own story card (src/news/StoryCard.tsx), shown above Try again when the page fails.
-// external: feat_inapp_links; only the website uses it (Viewer.web.tsx). Phones show every page here.
-// (`framed` is for the web version only: the phone's WebView shows any page.)
-export default function Viewer({ url, source, fallback }: { url: string; source: string; fallback?: React.ReactNode; external?: boolean; framed?: boolean }) {
+// (`title` is for the web version only: its card offers a search of the app; the phone's WebView shows any page.)
+export default function Viewer({ url, source, fallback }: { url: string; source: string; fallback?: React.ReactNode; title?: string }) {
   const t = useTheme();
   const web = useRef<WebView | null>(null);
   const [loading, setLoading] = useState(true);

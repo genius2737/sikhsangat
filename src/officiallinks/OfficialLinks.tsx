@@ -11,6 +11,7 @@ import { useOfficialLinks } from './hooks';
 import { useContent } from '@/content';
 import { FIRST_ROWS, REVIEW_SECTIONS, TEXT, buttonText, creditLine, detailOf, groupsOf, sectionCounts, sectionLabel, sectionsOf, tapAction, toPlayerItem, type LinkRow, type ListId } from './logic';
 import { openLink } from '@/links/open';
+import { opensAsRecordings } from '@/pageaudio/logic';
 import { useInPage, useRowPlay } from '@/inpage/hooks';
 import { InPageMark } from '@/inpage/Mark';
 import { onPhoneNote } from '@/inpage/logic';
@@ -32,9 +33,8 @@ export function OfficialLinks({ list, heading, intro, sectionTop }: { list: List
   const { rows: all } = useOfficialLinks(list);
   // On the web, rows whose site forbids being shown inside other sites are hidden (they open inside the phone app's
   // own viewer). Nothing on this list opens outside the app (owner, 30 Nov 2026).
-  const { content, on } = useContent();
-  const inApp = on('inapp_links');
-  const listed = useMemo(() => all.filter((r) => shownOn(Platform.OS, r.url, !!embedFor(r.url), inApp)), [all, inApp]);
+  const { content } = useContent();
+  const listed = useMemo(() => all.filter((r) => shownOn(Platform.OS, r.url, !!embedFor(r.url))), [all]);
   // feat_web_hide_pages (off by default), website only: rows the website can neither play nor show are left out and
   // counted in one line at the end, instead of each ending on a "cannot be shown" card. The phone app lists them all.
   // History keeps every row: its page also carries the Gurus timeline (sectionTop) inside its sections.
@@ -61,6 +61,7 @@ export function OfficialLinks({ list, heading, intro, sectionTop }: { list: List
   const gatkaEmpty = gatkaOn && !REVIEW_SECTIONS.some((s) => (counts[s] || 0) > 0);
   if (!rows.length) return gatkaEmpty ? <StateNote body={TEXT.reviewEmpty} /> : onPhone ? <View style={{ marginTop: 16 }}>{heading ? <SectionTitle title={heading} /> : null}<P muted>{onPhone}</P></View> : null;
 
+  const reading = list === 'history_links';
   const tap = async (r: LinkRow) => {
     setFailed('');
     if (tapAction(r) === 'play') {
@@ -68,7 +69,8 @@ export function OfficialLinks({ list, heading, intro, sectionTop }: { list: List
       if (current && current.key === it.key) toggle(); else play(it);
       return;
     }
-    if (!openLink(r.url, { title: r.title, source: r.credit })) setFailed(`${TEXT.failed} ${r.url}`);
+    // History rows are reading pages: they open as the page itself, never as a list of recordings.
+    if (!openLink(r.url, { title: r.title, source: r.credit, asPage: reading })) setFailed(`${TEXT.failed} ${r.url}`);
   };
 
   const linkRow = (r: LinkRow) => {
@@ -76,10 +78,10 @@ export function OfficialLinks({ list, heading, intro, sectionTop }: { list: List
     const playing = plays && !!current && current.key === toPlayerItem(r).key;
     const detail = detailOf({ ...r, group: '' }); // the group is already the heading above the row
     const here = rowPlayOf && !plays && list !== 'history_links' ? rowPlayOf(r.url, r.title) : null;
-    const words = here ? here.words : buttonText(r);
+    const words = here ? here.words : buttonText(r, reading);
     return (
       <Pressable key={r.id} onPress={() => tap(r)} accessibilityRole={plays || here?.play ? 'button' : 'link'}
-        accessibilityLabel={here ? [here.name, detail].filter(Boolean).join('. ') : `${r.title}${detail ? `. ${detail}` : ''}. ${buttonText(r)}`}
+        accessibilityLabel={here ? [here.name, detail].filter(Boolean).join('. ') : `${r.title}${detail ? `. ${detail}` : ''}. ${buttonText(r, reading)}`}
         style={({ pressed }) => ({ minHeight: 56, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 6, paddingVertical: 12, backgroundColor: pressed ? th.sand : 'transparent' })}>
         <View style={{ flex: 1 }}>
           <Text style={[typo('label', r.title), { color: th.ink, fontSize: 16 }]}>{r.title}</Text>
@@ -88,7 +90,7 @@ export function OfficialLinks({ list, heading, intro, sectionTop }: { list: List
         </View>
         {here?.play ? <InPageMark current={inPage?.url === r.url} />
           : plays ? <PlayMark playing={playing} current={playing} />
-          : <Icon name={tapAction(r) === 'embed' ? 'play-circle-outline' : 'document-text-outline'} size={20} color={th.icon} />}
+          : <Icon name={tapAction(r) === 'embed' || (!reading && opensAsRecordings(r.url)) ? 'play-circle-outline' : 'document-text-outline'} size={20} color={th.icon} />}
       </Pressable>
     );
   };

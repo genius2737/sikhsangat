@@ -1,6 +1,6 @@
-// SikhNet Play (feat_sikhnet_links): SikhNet's browse categories, artists and track titles, searchable. A row opens
-// the track's own page inside the app (openLink, app/view.tsx). Links only: nothing is played, downloaded or stored
-// here, and nothing starts by itself. The category or artist chosen is in the address, so Back works.
+// SikhNet Play (feat_sikhnet_links, always on): SikhNet's browse categories, artists and track titles, searchable. A row
+// opens the track as our Recordings screen (openLink, app/view.tsx, src/pageaudio), where it plays in the app's own
+// player. Nothing is downloaded or stored here, and nothing starts by itself. The category or artist chosen is in the address, so Back works.
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { Stack, router, useLocalSearchParams } from 'expo-router';
@@ -32,7 +32,7 @@ export default function SikhnetPlay() {
   const [query, setQuery] = useState('');
   const [shown, setShown] = useState(PAGE);
   const enabled = on('sikhnet_links');
-  const rowPlayOf = useRowPlay(); // feat_inpage_play: SikhNet has no official player, so the row says so
+  const rowPlayOf = useRowPlay(); // feat_inpage_play: each row says it plays in the app's player (src/pageaudio)
 
   // The list is large, so it is read only when this screen is opened.
   const load = useCallback(() => {

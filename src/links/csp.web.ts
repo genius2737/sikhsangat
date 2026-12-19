@@ -6,10 +6,8 @@ import { apiBase } from '../apiBase';
 import { webCsp } from './embed';
 
 // The server address is built into the website (src/content.tsx reads the same variable).
-// One more frame source on the website only (job 79): SikhNet Play, whose track pages send no framing block. The
-// viewer frames nothing there but a track page, and only while feat_sikhnet_links is on (app/view.tsx).
-export const WEB_CSP = webCsp(apiBase(process.env.EXPO_PUBLIC_API_URL, typeof window !== 'undefined' ? window.location?.origin : undefined))
-  .replace("frame-src 'self'", "frame-src 'self' https://play.sikhnet.com");
+// SikhNet Play pages are no longer framed (19 Dec 2026): their recordings play in the app's own player (src/pageaudio).
+export const WEB_CSP = webCsp(apiBase(process.env.EXPO_PUBLIC_API_URL, typeof window !== 'undefined' ? window.location?.origin : undefined));
 
 export function installCsp(): void {
   if (typeof document === 'undefined' || document.querySelector('meta[data-ss-csp]')) return;

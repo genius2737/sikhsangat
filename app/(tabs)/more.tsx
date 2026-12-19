@@ -27,7 +27,7 @@ export default function More() {
         {on('library') && API_URL ? <ArchTile icon="disc" label={ct('Library')} detail={ct('Kirtan, katha, dhadi')} href="/library" /> : null}
         {on('radio') ? <ArchTile icon="radio" label={ct('Radio')} detail={ct('SikhNet and Gurdwara channels')} href="/radio" /> : null}
         {on('amritvela') ? <ArchTile icon="sunrise" label={ct('Amritvela Trust')} detail={ct('Watch their live kirtan')} href="/amritvela" /> : null}
-        {on('sikhnet_links') ? <ArchTile icon="musical-notes" label={ct('SikhNet Play')} detail={ct('Links to SikhNet’s tracks')} href={'/sikhnet-play' as never} /> : null}
+        {on('sikhnet_links') ? <ArchTile icon="musical-notes" label={ct('SikhNet Play')} detail={ct('SikhNet’s tracks, played in the app')} href={'/sikhnet-play' as never} /> : null}
         {on('katha') ? <ArchTile icon="mic-outline" label={ct('Katha')} detail={ct('Every orator, SikhNet and SikhLive.com')} href="/katha" /> : null}
         {on('videos') ? <ArchTile icon="videocam-outline" label={ct('Videos')} detail={ct('Golden Temple, katha and Sikh song videos')} href="/videos" /> : null}
         {on('speeches') ? <ArchTile icon="megaphone-outline" label={ct('Speeches')} detail={ct('Audio and video speeches')} href="/speeches" /> : null}

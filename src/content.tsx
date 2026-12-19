@@ -39,6 +39,9 @@ export type Content = {
   historic_gurdwaras: any[]; personalities: any[]; sikh_terms: any[]; about_sikhism: any[];
 };
 
+// Switched on for good (matches ALWAYS_ON in backend/server.js): on() reads these as on whatever a copy of the settings says.
+export const ALWAYS_ON = ['feat_inapp_links', 'feat_inpage_play', 'feat_inapp_external_player', 'feat_web_hide_pages', 'feat_sikhnet_links', 'feat_stay_in_app'];
+
 // MVP: only these features are on by default (matches backend/server.js).
 const DEFAULT_CONFIG: Config = {
   appName: 'Sangat Saathi', tagline: 'Your companion on the path', accent: '#E3C06E', maintenance: '',
@@ -71,11 +74,13 @@ const DEFAULT_CONFIG: Config = {
   feat_harmonium_tutor_landscape: 'off',
   feat_gurdwara_details: 'off', // Gurdwara finder: a details panel per place with directions (in-app OpenStreetMap), and phone / website when OpenStreetMap has them
   feat_share_card: 'off',
-  feat_stay_in_app: 'on', // nothing opens outside the app: no Open the website / Open on SoundCloud or SikhNet buttons (src/inapp/logic.ts mayLeave)
-  feat_inapp_links: 'on', // links open inside the app: media plays in our player, pages in the viewer, one labelled website button where a site refuses (src/links/plan.ts)
+  // Always on since 19 Dec 2026 (owner request: every link plays or opens inside the app). ALWAYS_ON below keeps them on
+  // even when a saved or older server copy of the settings says off.
+  feat_stay_in_app: 'on', // nothing opens outside the app: no button anywhere opens another site or app
+  feat_inapp_links: 'on', // links open inside the app: media plays in our player, SikhNet Play and SikhLive.com pages as our Recordings screen (src/pageaudio), other pages in the viewer
   feat_web_hide_pages: 'on', // website only: link rows it can neither play nor show are left out and counted (src/inpage webDeadEnd); the phone app lists them all
   feat_inpage_play: 'on', // Play on each row with an official embedded player, loaded on the same page after the press (src/inpage)
-  feat_inapp_external_player: 'on', // SoundCloud and SikhNet Play links play inside our own player screen (src/inapp/logic.ts)
+  feat_inapp_external_player: 'on', // SoundCloud links play inside our own player screen (src/inapp/logic.ts)
   feat_path_side_pane: 'off', // Sections side pane in every bani reader: jump to any ashtpadi / pauri / shabad, search by first letters, resume
   feat_reader_find: 'off', // Find in this text (search the open bani, Ang or Hukamnama and jump to the line)
   feat_reader_small_player: 'off', // the reader's player can be folded to one small bar
@@ -173,7 +178,7 @@ export function ContentProvider({ children }: { children: React.ReactNode }) {
     return () => { clearInterval(id); clearTimeout(retry.current); };
   }, [refresh]);
 
-  const on = useCallback((f: string) => (content.config['feat_' + f] ?? 'on') !== 'off', [content]);
+  const on = useCallback((f: string) => ALWAYS_ON.includes(`feat_${f}`) || (content.config['feat_' + f] ?? 'on') !== 'off', [content]);
   const value = useMemo(() => ({ content, refresh, online, on }), [content, refresh, online, on]);
   return <C.Provider value={value}>{known ? children : null}</C.Provider>;
 }

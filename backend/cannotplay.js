@@ -3,10 +3,12 @@
 // Decided by the one media resolver (backend/mediaresolve.js), row by row, the same way the app decides.
 //   - Radio: a station with no https stream and no allowed official player is not listed in the app at all.
 //   - Media link lists (Kirtan, Katha, Videos, Speeches, Dhadi, Paath, Amritvela Trust): a row that is a page, not a stream or an allowed
-//     player, stays listed as "Read the page here" (owner's choice, 2 Dec 2026) and never says Play.
+//     player, stays listed as "Read the page here" (owner's choice, 2 Dec 2026) and never says Play. A SikhNet Play or
+//     SikhLive.com page is not counted: its recordings play in the app's own player (19 Dec 2026, backend/pageaudio.js).
 //   - Sikh History pages are reading pages, not media; on the website the sites that refuse to be shown are hidden.
 // Zero dependencies; used by server.js, tested by backend/cannotplay.test.js.
 const media = require('./mediaresolve');
+const pageAudio = require('./pageaudio');
 
 const s = (v) => (v == null ? '' : String(v)).trim();
 const shown = (r) => !!r && !['hidden', 'needs review'].includes(s(r.status));
@@ -40,6 +42,8 @@ function linkRow(r) {
   if (st.kind === 'native-audio' && st.https) return null;
   const res = media.resolveMedia(s(r.url));
   if (res.kind !== 'blocked') return null;
+  // A SikhNet Play or SikhLive.com page plays its recordings in the app's own player (19 Dec 2026, backend/pageaudio.js).
+  if (pageAudio.readable(s(r.url))) return null;
   return { reason: WHY.page, hiddenFromApp: false, shownAs: 'Read the page here' };
 }
 

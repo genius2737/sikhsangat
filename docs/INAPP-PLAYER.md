@@ -1,3 +1,7 @@
+> **19 Dec 2026:** SikhNet Play links no longer come to this screen: they open the Recordings screen and play in the
+> app's own player (docs/OPEN-INSIDE-APP.md, 19 Dec 2026). The "Open on SoundCloud" / "Open on SikhNet" button is
+> removed: a track that cannot play says so, with Try again and a search of the app. The switch is always on.
+
 # Outside audio plays inside the app (job 99, 13 Dec 2026)
 
 Switch **feat_inapp_external_player** (default OFF; dashboard: Feature switches). Code: `src/inapp/`, hooked into `app/view.tsx`,

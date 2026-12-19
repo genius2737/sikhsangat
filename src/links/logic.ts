@@ -53,9 +53,11 @@ export function siteName(url: string, given?: string) {
 // The viewer's address in the app: /view?url=&title=&source=
 // A news headline also carries its snippet and time, so the viewer can show our own story card when the paper's page
 // cannot be shown (owner request v4, part 3b). Nothing else of the story is carried or copied.
-export type ViewerOpts = { title?: string; source?: string; snippet?: string; published?: string };
+// asPage: show the page itself, never the Recordings screen (a reading page, such as a Sikh History topic).
+export type ViewerOpts = { title?: string; source?: string; snippet?: string; published?: string; asPage?: boolean };
 export function viewerParams(url: string, opts: ViewerOpts = {}) {
-  const p: { url: string; title: string; source: string; snippet?: string; published?: string } = { url, title: String(opts.title || '').slice(0, 200), source: siteName(url, opts.source) };
+  const p: { url: string; title: string; source: string; snippet?: string; published?: string; page?: string } = { url, title: String(opts.title || '').slice(0, 200), source: siteName(url, opts.source) };
+  if (opts.asPage) p.page = '1';
   if (opts.snippet) p.snippet = String(opts.snippet).slice(0, 300);
   if (opts.published && Number.isFinite(Date.parse(opts.published))) p.published = String(opts.published).slice(0, 40);
   return p;
@@ -111,6 +113,7 @@ export const LINK_TEXT = {
   notWeb: 'This link would open another app. Sangat Saathi does not open other apps.',
   failed: 'The page did not load. Check the connection and try again.',
   retry: 'Try again',
+  searchApp: { en: 'Search the app for', pa: 'ਐਪ ਵਿੱਚ ਖੋਜੋ:', hi: 'ऐप में खोजें:' } as Record<'en' | 'pa' | 'hi', string>,
   embedNote: (p: string) => `${p}'s own player, inside Sangat Saathi. Nothing plays until you press play.`,
   embedFailed: (p: string) => `${p}'s player did not load here. Check the connection and try again.`,
 };
@@ -121,9 +124,9 @@ export const LINK_TEXT = {
 export const WEB_HIDDEN_HOSTS = ['sikh-history.com', 'akj.org', 'redfm.ca', 'punjabiradiousa.com', 'sikhradio.com'];
 // True when a row with this link may be listed on this platform. Links with an official embed (YouTube and the
 // rest, src/links/embed.ts) always show: the embed plays everywhere.
-// inApp (feat_inapp_links on): nothing is hidden; a page the website cannot show has the labelled button instead.
-export function shownOn(platform: string, url: string, hasEmbed = false, inApp = false): boolean {
-  if (platform !== 'web' || hasEmbed || inApp) return true;
+// (19 Dec 2026: there is no button that leaves the app, so such rows stay hidden on the web whatever the switches say.)
+export function shownOn(platform: string, url: string, hasEmbed = false): boolean {
+  if (platform !== 'web' || hasEmbed) return true;
   const h = hostOf(url);
   return !WEB_HIDDEN_HOSTS.some((b) => h === b || h.endsWith(`.${b}`));
 }

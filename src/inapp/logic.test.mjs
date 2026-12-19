@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
-import { playerPlan, screenPlan, mayOpenOutside, nextMode, timedOut, readWidget, readPage, pageMayLoad, sikhnetMayLoad, playerPage, widgetCommand, TEXT, openOn, MSG_SOURCE } from './logic.ts';
+import { playerPlan, nextMode, timedOut, readWidget, readPage, pageMayLoad, playerPage, widgetCommand, TEXT, MSG_SOURCE } from './logic.ts';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const tests = [];
@@ -15,7 +15,6 @@ test('SoundCloud track, profile and playlist links get the official widget, noth
     assert.equal(p.kind, 'soundcloud', u);
     assert.ok(p.widgetUrl.startsWith('https://w.soundcloud.com/player/?url='), u);
     assert.match(p.widgetUrl, /auto_play=false/); assert.match(p.widgetUrl, /download=false/);
-    assert.ok(p.outside.startsWith('https://soundcloud.com/'), 'secondary button goes to the page, not the widget');
   }
 });
 test('SoundCloud pages with no widget say "cannot"; other sites and http are not ours', () => {
@@ -25,24 +24,8 @@ test('SoundCloud pages with no widget say "cannot"; other sites and http are not
   assert.equal(playerPlan('https://soundcloud.com.evil.test/a/b', 'web'), null);
   assert.equal(playerPlan('not a url', 'web'), null);
 });
-test('SikhNet Play: framed on phones only; the website CSP is not changed so it says cannot', () => {
-  const u = 'https://play.sikhnet.com/track/abc';
-  assert.equal(playerPlan(u, 'android').kind, 'sikhnet');
-  assert.equal(playerPlan(u, 'ios').kind, 'sikhnet');
-  const w = playerPlan(u, 'web');
-  assert.equal(w.kind, 'cannot'); assert.equal(w.outside, u);
-  assert.equal(playerPlan('https://play.sikhnet.com/', 'android'), null);
-  assert.equal(playerPlan('https://sikhnet.com.evil.test/track/x', 'android'), null);
-});
-test('screenPlan: our player screen only while its switch is on; on the website a SikhNet track goes to the viewer while SikhNet links frame it', () => {
-  const sn = 'https://play.sikhnet.com/track/abc';
-  const sc = 'https://soundcloud.com/a/b';
-  assert.equal(screenPlan(sc, 'web', { ownPlayer: false, sikhnetLinks: true }), null);
-  assert.equal(screenPlan(sc, 'web', { ownPlayer: true, sikhnetLinks: true }).kind, 'soundcloud');
-  assert.equal(screenPlan(sn, 'web', { ownPlayer: true, sikhnetLinks: true }), null);
-  assert.equal(screenPlan(sn, 'web', { ownPlayer: true, sikhnetLinks: false }).kind, 'cannot');
-  assert.equal(screenPlan('https://play.sikhnet.com/album/x', 'web', { ownPlayer: true, sikhnetLinks: true }).kind, 'cannot');
-  assert.equal(screenPlan(sn, 'android', { ownPlayer: true, sikhnetLinks: true }).kind, 'sikhnet');
+test('SikhNet Play is not this player\'s: its recordings play in the app\'s own player (src/pageaudio)', () => {
+  for (const pl of ['android', 'ios', 'web']) assert.equal(playerPlan('https://play.sikhnet.com/track/abc', pl), null);
 });
 test('modes: loading, ready, playing, paused, cannot (sticky); silence only counts while loading', () => {
   assert.equal(nextMode('loading', 'ready'), 'ready');
@@ -76,24 +59,16 @@ test('phone WebViews refuse every other address', () => {
   assert.ok(pageMayLoad('https://w.soundcloud.com/player/?url=x', true));
   assert.ok(pageMayLoad('https://api.soundcloud.com/x', false));
   assert.ok(!pageMayLoad('https://evil.test/', true) && !pageMayLoad('https://evil.test/', false) && !pageMayLoad('market://x', true));
-  assert.ok(sikhnetMayLoad('https://play.sikhnet.com/track/1') && !sikhnetMayLoad('https://evil.test/') && !sikhnetMayLoad('http://play.sikhnet.com/'));
 });
-test('the way out: only https SoundCloud or SikhNet, and only from the labelled button', () => {
-  assert.ok(mayOpenOutside('https://soundcloud.com/a') && mayOpenOutside('https://play.sikhnet.com/track/1'));
-  assert.ok(!mayOpenOutside('http://soundcloud.com/a') && !mayOpenOutside('https://soundcloud.com.evil.test/') && !mayOpenOutside('tel:123') && !mayOpenOutside('https://example.com'));
-  const strip = (s) => s.replace(/^\s*\/\/.*$/gm, '');
-  const users = readdirSync(here).filter((f) => /\.tsx?$/.test(f) && f !== 'openOutside.ts').filter((f) => /openOutside\(/.test(strip(readFileSync(join(here, f), 'utf8'))));
-  assert.deepEqual(users, ['ExternalPlayer.tsx'], 'openOutside( is called from one file only');
-  const src = strip(readFileSync(join(here, 'ExternalPlayer.tsx'), 'utf8'));
-  assert.equal(src.match(/openOutside\(/g).length, 1);
-  assert.match(src, /title=\{t3\(openOn\(plan\.provider\), lang\)\}[^]*onPress=\{\(\) => openOutside\(plan\.outside\)\}/, 'the call sits on the labelled button');
-  assert.ok(!/Linking|window\.open|href=/.test(strip(readdirSync(here).filter((f) => /\.tsx?$/.test(f) && f !== 'openOutside.ts').map((f) => readFileSync(join(here, f), 'utf8')).join('\n'))));
+test('no way out (owner, 19 Dec 2026): nothing in src/inapp opens another site or app', () => {
+  const strip = (x) => x.replace(/^\s*\/\/.*$/gm, '');
+  const all = readdirSync(here).filter((f) => /\.tsx?$/.test(f)).map((f) => strip(readFileSync(join(here, f), 'utf8'))).join('\n');
+  assert.ok(!/Linking|window\.open|href=|openOutside|openWebsite/.test(all));
+  assert.ok(!readdirSync(here).includes('openOutside.ts'), 'the old way out is gone');
 });
 test('words: English, Punjabi and Hindi for every label; the honest message and secondary labels are exact', () => {
   for (const [k, v] of Object.entries(TEXT)) for (const l of ['en', 'pa', 'hi']) assert.ok(v[l] && v[l].length > 1, `${k}.${l}`);
   assert.equal(TEXT.cannot.en, 'This track cannot play inside the app');
-  assert.equal(openOn('SoundCloud').en, 'Open on SoundCloud');
-  assert.equal(openOn('SikhNet').en, 'Open on SikhNet');
   assert.match(TEXT.cannot.pa, /[\u0A00-\u0A7F]/); assert.match(TEXT.cannot.hi, /[\u0900-\u097F]/);
 });
 
