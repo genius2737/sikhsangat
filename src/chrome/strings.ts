@@ -244,9 +244,10 @@ const D: Record<string, { pa: string; hi: string }> = {
   'Alphabet and sounds': { pa: 'ਅੱਖਰ ਅਤੇ ਉਚਾਰਨ', hi: 'अक्षर और उच्चारण' },
   'The 35 letters, the vowel signs and letter practice.': { pa: '35 ਅੱਖਰ, ਲਗਾਂ-ਮਾਤਰਾਂ ਅਤੇ ਅੱਖਰਾਂ ਦਾ ਅਭਿਆਸ।', hi: '35 अक्षर, मात्राएँ और अक्षरों का अभ्यास।' },
   'Step by step from zero': { pa: 'ਬਿਲਕੁਲ ਸ਼ੁਰੂ ਤੋਂ, ਕਦਮ-ਦਰ-ਕਦਮ', hi: 'बिल्कुल शुरू से, कदम-दर-कदम' },
+  'Never read Gurmukhi before? Learn it one small step at a time, from the first letter to the Mool Mantar.': { pa: 'ਕਦੇ ਗੁਰਮੁਖੀ ਨਹੀਂ ਪੜ੍ਹੀ? ਪਹਿਲੇ ਅੱਖਰ ਤੋਂ ਮੂਲ ਮੰਤਰ ਤੱਕ, ਇੱਕ-ਇੱਕ ਛੋਟਾ ਕਦਮ ਕਰਕੇ ਸਿੱਖੋ।', hi: 'कभी गुरमुखी नहीं पढ़ी? पहले अक्षर से मूल मंत्र तक, एक-एक छोटा कदम करके सीखें।' },
   'Step by step': { pa: 'ਕਦਮ-ਦਰ-ਕਦਮ', hi: 'कदम-दर-कदम' },
-  'My progress': { pa: 'ਮੇਰੀ ਪ੍ਰਗਤੀ', hi: 'मेरी प्रगति' },
-  'My progress in the games': { pa: 'ਖੇਡਾਂ ਵਿੱਚ ਮੇਰੀ ਪ੍ਰਗਤੀ', hi: 'खेलों में मेरी प्रगति' },
+  'My progress': { pa: 'ਮੇਰੀ ਤਰੱਕੀ', hi: 'मेरी प्रगति' },
+  'My progress in the games': { pa: 'ਖੇਡਾਂ ਵਿੱਚ ਮੇਰੀ ਤਰੱਕੀ', hi: 'खेलों में मेरी प्रगति' },
   'Kirtan': { pa: 'ਕੀਰਤਨ', hi: 'कीर्तन' }, // same words as the search page (src/search/scopes.ts)
 };
 

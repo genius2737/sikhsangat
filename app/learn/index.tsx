@@ -85,7 +85,7 @@ function Home() {
       <View style={{ marginTop: 20 }}>
         <ArchGrid>
           <LettersRow x={x} />
-          <ArchTile scale={s} icon="school-outline" label={ct('Step by step from zero')} detail="Never read Gurmukhi before? Learn it one small step at a time, from the first letter to the Mool Mantar." onPress={() => router.push('/learn/course')} />
+          <ArchTile scale={s} icon="school-outline" label={ct('Step by step from zero')} detail={ct('Never read Gurmukhi before? Learn it one small step at a time, from the first letter to the Mool Mantar.')} onPress={() => router.push('/learn/course')} />
         </ArchGrid>
       </View>
 
