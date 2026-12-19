@@ -245,3 +245,13 @@ turns with a real recording, the slower speed's sound.
 
 **Not built** (needs the owner first): a backing track without the ragi's voice (written permission from SikhLive.com to
 play edited copies to users, and paid hosting), key change, voice effects.
+
+### Review fixes (19 Dec 2026, job 230)
+
+A careful review of the four sing-along features after they were merged found these, all fixed:
+
+- **Practice speed:** the lines and the tune marker ran ahead at 75% and 90% (the clock between player updates counted at normal speed); they now follow the track. Leaving the karaoke card puts the speed back to normal, and a new track never plays a moment at the old speed.
+- **Sing after the ragi:** Start turns is never a dead button (after the last line it starts again from the first). Moving the recording elsewhere while the ragi sings ends the turns instead of pausing on the wrong line; pressing play during your turn goes on to the next line. A line now starts with one seek-and-play, so it can't be toggled into a pause while the track is still loading. A playing error says so.
+- **Tune guide:** a take starting, or leaving the card, ends listening with its result instead of dropping it; a reading counts for one line only; after a session, Play that line plays the line to practise again. Messages for a paused recording and a declined microphone say what to do.
+- **Practice log:** a session added before the saved log was read no longer writes over it; the card says when this recording has no practice yet.
+

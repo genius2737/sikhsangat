@@ -1,7 +1,8 @@
 // Slower practice (feat_sing_slow), on the karaoke card of a kirtan recording that has line timings: play the recording
 // at 75% or 90% of its speed to learn a line, with the pitch kept the same. The lines stay in step, because they follow
 // the recording's own clock. Not saved: a new track starts at normal speed. A take is always recorded at normal
-// speed (src/library/KirtanSing.tsx), so its timing and hear-back stay right.
+// speed (src/library/KirtanSing.tsx), so its timing and hear-back stay right. Leaving the karaoke card (or the switch
+// going off) puts the speed back to normal, so a track never keeps playing slowly where no control shows it.
 import React, { useEffect } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { MIN_TOUCH, type, useTheme, radius } from '@/ui';
@@ -12,6 +13,7 @@ export default function KirtanSpeed({ recording = false }: { recording?: boolean
   const t = useTheme();
   const { speed, setSpeed } = useListen();
   useEffect(() => { if (recording && speed !== 1) setSpeed(1); }, [recording]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => () => setSpeed(1), [setSpeed]);
 
   return (
     <View style={{ marginTop: 14 }}>

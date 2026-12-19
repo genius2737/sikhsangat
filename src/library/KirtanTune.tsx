@@ -18,7 +18,7 @@ import { askMic, MicStream } from '@/harmonium/mic';
 import { midiOfHz, type Pitch } from '@/harmonium/coach';
 import { useTune } from './hooks';
 import type { KirtanTimings } from './kirtansync';
-import { bestCents, heightOf, matchTune, onTune, tuneFeedback, tuneResult, tuneScore, tuneShape, type SingerSample } from './singGuide';
+import { bestCents, heightOf, matchTune, onTune, tuneFeedback, tuneResult, tuneScore, tuneShape, weakestLine, type SingerSample } from './singGuide';
 import { addPractice } from './practiceLogStore';
 
 const STRIP_H = 56;
@@ -36,22 +36,40 @@ type Mic = 'off' | 'asking' | 'on' | 'denied' | 'unavailable';
 // log: keep the session in the practice log (feat_sing_log, this phone only).
 export default function KirtanTune({ tm, current, now, recording = false, log = false }: { tm: KirtanTimings; current: number; now: number; recording?: boolean; log?: boolean }) {
   const t = useTheme();
-  const { phase, item } = useListen();
+  const { phase, item, playFrom } = useListen();
   const tune = useTune(tm.id, true);
   const matched = useMemo(() => matchTune(tm, tune), [tm, tune]);
   const [width, setWidth] = useState(0);
   const [mic, setMic] = useState<Mic>('off');
   const [singer, setSinger] = useState<number | null>(null);
   const [feedback, setFeedback] = useState<string[] | null>(null);
+  const [practise, setPractise] = useState<number | null>(null); // the occurrence to practise again, after a session
   const samples = useRef<SingerSample[]>([]);
   const nowRef = useRef(now);
   nowRef.current = now;
   const playingRef = useRef(phase === 'playing');
   playingRef.current = phase === 'playing';
 
-  // A new track, or a take starting, ends listening.
-  useEffect(() => { setMic('off'); setSinger(null); setFeedback(null); samples.current = []; }, [tm.id]);
-  useEffect(() => { if (recording) setMic((m) => (m === 'on' ? 'off' : m)); }, [recording]);
+  // How the session went: shown, and kept in the practice log when that is on. Called by Stop listening and when a take
+  // starts (the take needs the microphone), so a session is never dropped without its result.
+  const micRef = useRef(mic);
+  micRef.current = mic;
+  const endSession = () => {
+    setMic('off'); setSinger(null);
+    const r = tuneResult(tm, matched, samples.current);
+    setFeedback(tuneFeedback(tm, r));
+    setPractise(weakestLine(r)?.occurrence ?? null);
+    if (log) addPractice({ at: Date.now(), trackId: tm.id, title: item?.title ?? '', kind: 'tune', lines: r.lines.length, score: tuneScore(r) });
+    samples.current = [];
+  };
+
+  // A new track ends listening (its notes belong to the old one); a take starting ends it with its result.
+  useEffect(() => { setMic('off'); setSinger(null); setFeedback(null); setPractise(null); samples.current = []; }, [tm.id]);
+  useEffect(() => { if (recording && micRef.current === 'on') endSession(); }, [recording]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Leaving the karaoke card while listening keeps the session in the log too.
+  const endRef = useRef(endSession);
+  endRef.current = endSession;
+  useEffect(() => () => { if (micRef.current === 'on') endRef.current(); }, []);
 
   const onPitch = useCallback((p: Pitch | null) => {
     const midi = p ? midiOfHz(p.hz) : null;
@@ -64,17 +82,10 @@ export default function KirtanTune({ tm, current, now, recording = false, log = 
   if (!tune) return null;
 
   const start = async () => {
-    setFeedback(null); samples.current = [];
+    setFeedback(null); setPractise(null); samples.current = [];
     setMic('asking');
     const a = await askMic();
     setMic(a === 'granted' ? 'on' : a);
-  };
-  const stop = () => {
-    setMic('off'); setSinger(null);
-    const r = tuneResult(tm, matched, samples.current);
-    setFeedback(tuneFeedback(tm, r));
-    if (log) addPractice({ at: Date.now(), trackId: tm.id, title: item?.title ?? '', kind: 'tune', lines: r.lines.length, score: tuneScore(r) });
-    samples.current = [];
   };
 
   const seg = current >= 0 ? matched[current] : null;
@@ -120,19 +131,24 @@ export default function KirtanTune({ tm, current, now, recording = false, log = 
       </View>
       {mic === 'on' ? (
         <Text style={[type.small, { color: t.onNavy, marginTop: 6 }]} accessibilityLiveRegion="polite">
-          {phase !== 'playing' ? 'Play the recording to sing along.' : cents == null ? (inLine ? 'Listening… sing with the ragi.' : 'Listening… waiting for the next line.') : near ? 'On the tune.' : cents < 0 ? 'A little low.' : 'A little high.'}
+          {phase !== 'playing' ? 'Listening… the recording is paused; play it to sing along.' : cents == null ? (inLine ? 'Listening… sing with the ragi.' : 'Listening… waiting for the next line.') : near ? 'On the tune.' : cents < 0 ? 'A little low.' : 'A little high.'}
         </Text>
       ) : null}
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 8 }}>
         {mic === 'on'
-          ? btn('Stop listening', 'Stop listening and show how close to the tune you were', stop)
+          ? btn('Stop listening', 'Stop listening and show how close to the tune you were', endSession)
           : btn('Listen to me', 'Listen to my singing and show my note against the ragi\'s tune', start, recording || mic === 'asking')}
       </View>
       {mic === 'on' ? <MicBoundary onFail={failSoft}><MicStream onPitch={onPitch} onFail={fail} /></MicBoundary> : null}
       {recording ? <Text style={[type.small, { color: t.onNavySub, marginTop: 6 }]}>Listen to me is off while a take is being recorded.</Text> : null}
-      {mic === 'denied' ? <Text style={[type.small, { color: t.onNavySub, marginTop: 6 }]}>The microphone is not allowed. You can allow it in the phone's settings; the guide line still shows.</Text> : null}
+      {mic === 'denied' ? <Text style={[type.small, { color: t.onNavySub, marginTop: 6 }]}>The microphone is not on. Press Listen to me to try again, or allow the microphone in the phone's settings. The guide line still shows.</Text> : null}
       {mic === 'unavailable' ? <Text style={[type.small, { color: t.onNavySub, marginTop: 6 }]}>The microphone could not be used here. The guide line still shows.</Text> : null}
       {feedback ? feedback.map((f, i) => <Text key={i} style={[type.small, { color: t.onNavy, marginTop: 6 }]} accessibilityLiveRegion="polite">{f}</Text>) : null}
+      {practise != null && tm.sequence[practise] && mic !== 'on' ? (
+        <View style={{ flexDirection: 'row', marginTop: 8 }}>
+          {btn('Play that line', 'Play the line to practise again from its start', () => playFrom(Math.max(0, tm.sequence[practise].start - 0.4)), recording)}
+        </View>
+      ) : null}
       <Text style={[type.small, { color: t.onNavySub, marginTop: 6 }]}>
         The tune is measured by a computer from the ragi's own singing; it can be off where the instruments are loud. Your note counts in any octave. Use headphones so the microphone hears only you. Nothing is recorded.{tune.sa ? ` The ragi's resting note sounds like ${tune.sa} (a guess; set Sa by ear).` : ''}
       </Text>

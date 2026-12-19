@@ -91,6 +91,8 @@ test('estimateTime: clock between player updates, capped; frozen when paused; fo
   assert.equal(estimateTime(100, 1000, 1300, false), 100);
   assert.equal(estimateTime(100, 1000, 900, true), 100); // clock behind the report: no going back
   assert.equal(estimateTime(12, 1300, 1300, true), 12); // after a seek the new position counts from now
+  assert.equal(estimateTime(100, 1000, 1400, true, 0.75), 100.3); // practice speed: the clock runs as slowly as the track
+  assert.equal(estimateTime(100, 1000, 1400, true, 0), 100.4); // a bad rate counts as normal
 });
 
 // The Bani reader: placeholder verses (not Gurbani) shaped like BaniDB's, matched to the timings above.

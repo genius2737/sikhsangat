@@ -38,7 +38,7 @@ export const TIMING_NOTE = 'Timing is line by line, not word by word, from an au
 export default function KirtanLines() {
   const t = useTheme();
   const { on } = useContent();
-  const { item, phase, currentTime } = useListen();
+  const { item, phase, currentTime, speed } = useListen();
   // The Kirtan library's Karaoke badge plays Library tracks too, so the lines load while only it is on (the server
   // serves /api/library/track/:id/lines for either switch).
   const id = (on('library') || on('kirtan_library')) && item?.kind === 'library' ? item.id : null;
@@ -51,7 +51,7 @@ export default function KirtanLines() {
   const mp = useMeaningPrefs(on('meanings_punjabi')); // Punjabi, Hindi, English first (feat_meanings_punjabi)
   const needAids = three ? rowsWanted(rp, mp) : tp.meanings.length > 0 || tp.scripts.some((x) => x !== 'gurmukhi');
   const aids = useKirtanAids(tm, prefs.show && needAids);
-  const now = usePlaybackTime(currentTime, phase === 'playing');
+  const now = usePlaybackTime(currentTime, phase === 'playing', speed);
   const focused = useIsFocused();
   const [recording, setRecording] = useState(false);
   if (!tm) return null;

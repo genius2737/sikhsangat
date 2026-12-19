@@ -110,13 +110,37 @@ test('turns: start at the line being sung or the next one, then go line by line'
   assert.equal(G.firstTurn(tm, 0, 3), 0);
   assert.equal(G.firstTurn(tm, 0, 3.99), 1); // the line is all but over
   assert.equal(G.firstTurn(tm, -1, 8), 2);
-  assert.equal(G.firstTurn(tm, 2, 12.5), null);
+  assert.equal(G.firstTurn(tm, 2, 12.5), 0); // after the last line: from the first line again, never a dead button
+  assert.equal(G.firstTurn({ ...tm, sequence: [] }, -1, 0), null);
   assert.equal(G.nextTurn(tm, 0), 1);
   assert.equal(G.nextTurn(tm, 2), null);
   assert.equal(G.turnStart(tm, 0), 1.7);
   assert.equal(G.turnStart({ ...tm, sequence: [{ lineId: 1, start: 0.1, end: 1 }] }, 0), 0);
   assert.ok(!G.ragiDone(tm, 0, 3.9) && G.ragiDone(tm, 0, 3.96));
   assert.equal(G.turnSeconds(tm, 0), 3); // two seconds sung, plus one
+});
+
+test('turns: a seek away from the ragi line is noticed, a late clock is not', () => {
+  assert.ok(!G.movedAway(tm, 1, 4.8)); // just before the lead-in
+  assert.ok(!G.movedAway(tm, 1, 7.5)); // just after the line
+  assert.ok(G.movedAway(tm, 1, 2)); // back at the first line
+  assert.ok(G.movedAway(tm, 1, 10)); // on to the third line
+});
+
+test('after singing: a reading counts for one line only, and the weakest line is named', () => {
+  const m = G.matchTune(tm, G.parseTune(raw(), tm.id));
+  const close = { ...tm, sequence: [{ lineId: 1, start: 2, end: 4 }, { lineId: 1, start: 4.1, end: 6 }] };
+  const mc = G.matchTune(close, G.parseTune({ ...raw(), segments: [
+    { line_id: 1, start: 2, end: 4, p: pts(2, 600) }, { line_id: 1, start: 4.1, end: 6, p: pts(1.9, 600) },
+  ] }, tm.id));
+  const r = G.tuneResult(close, mc, [{ t: 4.2, midi: 60 }]);
+  assert.equal(r.lines.length, 1); // 4.2 s is inside the second line, not a late voice on the first
+  assert.equal(r.lines[0].occurrence, 1);
+  const samples = [];
+  for (let t = 2; t < 4; t += 0.1) samples.push({ t, midi: 72 });
+  for (let t = 5.1; t < 6; t += 0.1) samples.push({ t, midi: 63 });
+  assert.equal(G.weakestLine(G.tuneResult(tm, m, samples)).occurrence, 1);
+  assert.equal(G.weakestLine(G.tuneResult(tm, m, samples.slice(0, 20))), null);
 });
 
 test('practice speeds: slower ones and normal, labelled plainly', () => {

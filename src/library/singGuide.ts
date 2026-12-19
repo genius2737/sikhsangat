@@ -109,9 +109,12 @@ export function tuneResult(tm: KirtanTimings, matched: (TuneSegment | null)[], s
   tm.sequence.forEach((o, i) => {
     const seg = matched[i];
     if (!seg) return;
+    // A late voice still counts for its line, but never past the start of the next line (no reading counts twice).
+    const next = tm.sequence[i + 1];
+    const until = next ? Math.min(o.end + NEAR_S, Math.max(o.end, next.start)) : o.end + NEAR_S;
     let heard = 0, on = 0;
     for (const s of samples) {
-      if (s.midi == null || s.t < o.start || s.t >= o.end + NEAR_S) continue;
+      if (s.midi == null || s.t < o.start || s.t >= until) continue;
       const c = bestCents(seg, s.t, s.midi);
       if (c == null) continue;
       heard++;
@@ -129,13 +132,18 @@ export const tuneScore = (r: TuneResult) => (r.share == null ? null : Math.round
 
 const clock = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 
+// The line to practise again: the one least on the tune, under half, with enough heard to say (null: none).
+export function weakestLine(r: TuneResult): TuneLine | null {
+  return r.lines.filter((l) => l.share != null && l.share < 0.5).sort((a, b) => (a.share ?? 0) - (b.share ?? 0))[0] ?? null;
+}
+
 // Plain feedback after singing along with the tune guide.
 export function tuneFeedback(tm: KirtanTimings, r: TuneResult): string[] {
   if (!r.lines.length) return ['No note was heard while a line with a tune was sung. Sing closer to the microphone, with headphones on.'];
   const out: string[] = [];
   const score = tuneScore(r);
   out.push(score == null ? 'Too little singing was heard to say how close to the tune it was.' : `On the tune: ${score}% of the time your voice was heard.`);
-  const weak = r.lines.filter((l) => l.share != null && l.share < 0.5).sort((a, b) => (a.share ?? 0) - (b.share ?? 0))[0];
+  const weak = weakestLine(r);
   if (weak) out.push(`Practise the line at ${clock(tm.sequence[weak.occurrence].start)} again: ${Math.round((weak.share ?? 0) * 100)}% on the tune.`);
   return out;
 }
@@ -147,11 +155,21 @@ export const TURN_EXTRA_S = 1; // added to your turn, to start and finish the li
 export const TURN_LEAD_S = 0.3; // the track starts this much before the ragi's line
 export const TURN_END_S = 0.05; // the ragi's line counts as done this close to its end
 
-// Where turns start: the line being sung, else the next one after now (null when nothing is left).
+// Where turns start: the line being sung, else the next one after now, else (after the last line) the first line again.
+// null only when the recording has no sung lines.
 export function firstTurn(tm: KirtanTimings, current: number, now: number): number | null {
+  if (!tm.sequence.length) return null;
   if (current >= 0 && now < tm.sequence[current].end - TURN_END_S) return current;
   const i = tm.sequence.findIndex((o) => o.start >= now - 0.01);
-  return i >= 0 ? i : null;
+  return i >= 0 ? i : 0;
+}
+
+// While the ragi sings a turn: has the listener moved the recording away from that line (a seek, a tap on another
+// line)? Then the turns end rather than pausing on a line that isn't playing.
+export const TURN_AWAY_S = 1.5;
+export function movedAway(tm: KirtanTimings, i: number, now: number): boolean {
+  const o = tm.sequence[i];
+  return now < turnStart(tm, i) - TURN_AWAY_S || now > o.end + TURN_AWAY_S;
 }
 export const nextTurn = (tm: KirtanTimings, i: number): number | null => (i + 1 < tm.sequence.length ? i + 1 : null);
 export const turnStart = (tm: KirtanTimings, i: number) => Math.max(0, tm.sequence[i].start - TURN_LEAD_S);
