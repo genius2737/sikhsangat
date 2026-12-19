@@ -3,7 +3,8 @@
 // exactly the same rule.
 //
 // Only learning progress is synced: Learn Harmonium and Learn Gurmukhi / Punjabi (lessons done, mastery scores, mistakes to
-// practise). Settings and choices (sound, drone, age group, slow mode...) stay on each phone, and so does everything
+// practise), plus, each behind its own switch, affirmation lists (feat_affirm_edit) and Saved items and Simran counts
+// (feat_sync_saved_simran). Settings and choices (sound, drone, age group, slow mode...) stay on each phone, and so does everything
 // else in the app. The Family Tree is never synced: personal details about relatives stay on the phone.
 //
 // Merge rule when the phone and the server differ:
@@ -23,6 +24,11 @@ const SECTIONS = {
   learn_coach: 'sangat-saathi:learn:coach:v1',
   gurmukhi: 'sangat-saathi:learn:letters:v1', // the section name stays: older apps and saved accounts use it
   affirm_lists: 'sangat-saathi:affirmations:v1', // the person's own affirmation lists (feat_affirm_edit); only lists and gone are read
+  // Saved items and Simran counts (feat_sync_saved_simran). These live in the app's main store ('sangat-saathi:v1'),
+  // which also holds settings and is never synced, so the phone keeps a copy of just these parts under their own keys
+  // (src/accounts/mirror.ts) while the switch is on.
+  saved: 'sangat-saathi:sync:saved:v1',
+  simran: 'sangat-saathi:sync:simran:v1',
 };
 const MAX_BYTES = 1_500_000; // one person's progress, as JSON
 const MAX_KEYS = 5000; // entries in one list of items
@@ -197,7 +203,76 @@ const affirmLists = {
     return { lists, gone: Object.fromEntries(Object.entries(gone).filter(([id]) => !lists.some((x) => x.id === id))) };
   },
 };
-const RULES = { harmonium, harmonium_misses: harmoniumMisses, learn, learn_course: learnCourse, learn_adapt: learnAdapt, learn_coach: learnCoach, gurmukhi, affirm_lists: affirmLists };
+// ---------- Saved items and Simran (feat_sync_saved_simran) ----------
+// A three-way list merge: what this phone took off since its last sync goes, what either copy added stays.
+// keep x if both copies have it, or one copy added it since the base. With no base (first sync) this is a union, so
+// nothing is ever lost the first time; a removal can only count once there is a base to compare with.
+function set3(r, l, b) {
+  const R = new Set(r), L = new Set(l), B = new Set(b);
+  return [...new Set([...l, ...r])].filter((x) => (L.has(x) && R.has(x)) || (L.has(x) && !B.has(x)) || (R.has(x) && !B.has(x)));
+}
+const FAV_KEY = 220, FAV_ITEMS = 5000;
+const favFolder = (x) => {
+  if (!isObj(x) || !okKey(x.id, 40)) return null;
+  const name = text(x.name, 40);
+  return name ? { id: x.id, name, keys: strList(x.keys, 2000, FAV_KEY) } : null;
+};
+// Saved items: the keys saved ("bani:2", "track:..."), the folders holding them and the titles the phone cannot look up.
+// Only titles are kept, never Gurbani text. A folder's name: this phone's if it renamed it since the base, else the server's.
+const saved = {
+  pick: (v) => {
+    const o = obj(v), seen = new Set();
+    const folders = (Array.isArray(o.folders) ? o.folders : []).map(favFolder).filter((f) => f && !seen.has(f.id) && (seen.add(f.id), true)).slice(0, 50);
+    const meta = map(o.meta, (x) => { if (!isObj(x)) return null; const title = text(x.title, 200); if (!title) return null; const sub = text(x.sub, 200); return sub ? { title, sub } : { title }; }, FAV_ITEMS, FAV_KEY);
+    return { favorites: strList(o.favorites, FAV_ITEMS, FAV_KEY), folders, meta };
+  },
+  merge: (r, l, b) => {
+    const favorites = set3(r.favorites, l.favorites, b.favorites);
+    const have = new Set(favorites);
+    const byId = (list) => new Map(list.map((f) => [f.id, f]));
+    const R = byId(r.folders), L = byId(l.folders), B = byId(b.folders);
+    const folders = set3(r.folders.map((f) => f.id), l.folders.map((f) => f.id), b.folders.map((f) => f.id)).map((id) => {
+      const fr = R.get(id), fl = L.get(id), fb = B.get(id);
+      const name = fl && (!fr || !fb || fl.name !== fb.name) ? fl.name : (fr || fl).name;
+      const keys = set3(fr ? fr.keys : [], fl ? fl.keys : [], fb ? fb.keys : []).filter((k) => have.has(k));
+      return { id, name, keys };
+    });
+    const meta = {};
+    for (const k of favorites) { const m = l.meta[k] || r.meta[k]; if (m) meta[k] = m; }
+    return { favorites, folders, meta };
+  },
+};
+// Simran: each phone's own count for each day, kept apart (a counter per phone), and that day's goal. A phone only ever
+// sends its own counts, as totals rather than changes, so sending the same copy twice (an answer lost on a bad
+// connection) never counts anything twice, and a phone never changes another phone's counts. The count shown is the sum
+// over phones. `at` grows each time a phone's counts change, so an older copy of a phone's counts never wins over a newer
+// one. A phone's count for a day can be below zero: "Reset today" on one phone takes off what the others counted too.
+const SIMRAN_MAX = 10_000_000, DEVICES = 20;
+const dayMap = (v, lo, hi) => {
+  const out = {};
+  for (const [k, x] of Object.entries(obj(v)).sort((a, c) => (a[0] < c[0] ? -1 : 1)).slice(-5000)) if (DAY.test(k) && typeof x === 'number' && Number.isFinite(x) && Math.round(x) !== 0) out[k] = int(Math.round(x), lo, hi);
+  return out;
+};
+const newest = (devices) => Object.fromEntries(Object.entries(devices).sort((a, c) => c[1].at - a[1].at).slice(0, DEVICES));
+const simran = {
+  pick: (v) => {
+    const o = obj(v);
+    const devices = map(o.devices, (x) => (isObj(x) ? { at: stamp(x.at), days: dayMap(x.days, -SIMRAN_MAX, SIMRAN_MAX) } : null), 100, 40);
+    return { devices: newest(devices), goals: dayMap(o.goals, 1, 100000) };
+  },
+  merge: (r, l) => ({
+    devices: newest(eachKey(r.devices, l.devices, (a, c) => (c.at >= a.at ? c : a))),
+    goals: eachKey(r.goals, l.goals, (a, c) => c), // a day's goal: this copy's choice
+  }),
+};
+// The count for each day: the sum over phones, never below 0. Days with no count are left out.
+function simranTotals(section) {
+  const out = {};
+  for (const x of Object.values(obj(section && section.devices))) for (const [d, n] of Object.entries(obj(x && x.days))) out[d] = (out[d] || 0) + n;
+  for (const d of Object.keys(out)) if (out[d] <= 0) delete out[d];
+  return out;
+}
+const RULES = { harmonium, harmonium_misses: harmoniumMisses, learn, learn_course: learnCourse, learn_adapt: learnAdapt, learn_coach: learnCoach, gurmukhi, affirm_lists: affirmLists, saved, simran };
 
 // A whole progress object: { harmonium: {...}, learn: {...}, ... }. Unknown sections (a family tree, say) are dropped.
 function clean(progress) {
@@ -228,4 +303,4 @@ function summary(progress) {
   };
 }
 
-module.exports = { SECTIONS, MAX_BYTES, clean, merge, summary };
+module.exports = { SECTIONS, MAX_BYTES, clean, merge, summary, simranTotals };

@@ -11,6 +11,9 @@ export type State = {
   favSeeded: boolean; // the example folders Nitnem and Kirtan were made once
   simran: Record<string, number>; // yyyy-mm-dd (local date) -> count
   simranGoals: Record<string, number>; // yyyy-mm-dd -> the goal that day, so changing the goal doesn't rewrite history
+  // Save my progress online (feat_sync_saved_simran): the part of each day's count made on the person's other phones
+  // (already in `simran`). This phone's own count is simran minus this. Empty unless the account has other phones.
+  simranOthers: Record<string, number>;
   progress: Record<string, number>; // reader key -> scroll offset
   lastRead: Record<string, number>; // reader key -> when it was last opened or scrolled (ms since epoch)
 };
@@ -26,6 +29,7 @@ export const DEFAULT: State = {
   favSeeded: true,
   simran: {},
   simranGoals: {},
+  simranOthers: {},
   progress: {},
   lastRead: {},
 };
@@ -48,6 +52,7 @@ export function migrate(raw: unknown): State {
     ...folderFields(saved),
     simran: cleanDays(saved.simran),
     simranGoals: cleanGoals(saved.simranGoals),
+    simranOthers: cleanDays(saved.simranOthers, (v) => Math.abs(v) <= 1e7),
     progress: cleanNumbers(saved.progress),
     lastRead: cleanNumbers(saved.lastRead),
   };

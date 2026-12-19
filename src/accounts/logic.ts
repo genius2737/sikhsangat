@@ -9,6 +9,17 @@ export const SECTION_NAMES = Object.keys(SECTIONS) as Section[];
 export const SYNC_KEYS: string[] = SECTION_NAMES.map((s) => SECTIONS[s]);
 // Kept on the phone only, never synced (checked by the tests).
 export const NEVER_SYNCED = ['sangat-saathi:familytree:v1', 'sangat-saathi:harmonium:recordings:v1', 'sangat-saathi:v1'];
+// Sections that leave the phone only while their own dashboard switch is on (the name without feat_). While it is off
+// the section is not read, not sent, not written back and not kept in the base, so the phone's own copy is untouched.
+export const GATED: Partial<Record<Section, string>> = { affirm_lists: 'affirm_edit', saved: 'sync_saved_simran', simran: 'sync_saved_simran' };
+export const allowedSections = (on: (flag: string) => boolean): Section[] => SECTION_NAMES.filter((s) => !GATED[s] || on(GATED[s]!));
+export const keysFor = (sections: Section[]) => sections.map((s) => SECTIONS[s]);
+// Only the given sections of a progress copy.
+export function only(p: Progress, sections: Section[]): Progress {
+  const out: Progress = {};
+  for (const s of sections) if (p[s]) out[s] = p[s];
+  return out;
+}
 
 // ---------- form checks: the same rules as backend/accounts.js, so most mistakes are caught before sending ----------
 const EMAIL = /^[^\s@]{1,64}@[^\s@]{1,190}\.[^\s@]{2,}$/;
@@ -32,16 +43,16 @@ function parse(raw: string | null | undefined): Record<string, unknown> | null {
 }
 // The saved values of SYNC_KEYS (as AsyncStorage holds them) to the progress that leaves the phone: progress fields
 // only, so settings such as the drone, the age group or slow mode stay here.
-export function collect(raws: Record<string, string | null | undefined>): Progress {
+export function collect(raws: Record<string, string | null | undefined>, sections: Section[] = SECTION_NAMES): Progress {
   const out: Record<string, unknown> = {};
-  for (const s of SECTION_NAMES) { const v = parse(raws[SECTIONS[s]]); if (v) out[s] = v; }
+  for (const s of sections) { const v = parse(raws[SECTIONS[s]]); if (v) out[s] = v; }
   return clean(out);
 }
 // The values to save on the phone for a merged copy: each section's progress fields over what the phone has (so its
 // settings are kept). Only keys that change are returned.
-export function writes(raws: Record<string, string | null | undefined>, merged: Progress): Record<string, string> {
+export function writes(raws: Record<string, string | null | undefined>, merged: Progress, sections: Section[] = SECTION_NAMES): Record<string, string> {
   const out: Record<string, string> = {};
-  for (const s of SECTION_NAMES) {
+  for (const s of sections) {
     const m = merged[s];
     if (!m) continue;
     const key = SECTIONS[s], local = parse(raws[key]) ?? {};
@@ -53,8 +64,9 @@ export function writes(raws: Record<string, string | null | undefined>, merged: 
 // After the server answers. The phone may have moved on while the answer was on its way, so the server's copy is merged
 // once more with what the phone has now (what was sent is the base: only changes since then count again).
 // base: kept for the next sync, the copy the server now holds.
-export function afterSync(server: Progress, now: Record<string, string | null | undefined>, sent: Progress): { save: Record<string, string>; base: Progress } {
-  return { save: writes(now, merge(server, collect(now), sent)), base: clean(server) };
+// sections: those switched on; the others are neither written to the phone nor kept in the base.
+export function afterSync(server: Progress, now: Record<string, string | null | undefined>, sent: Progress, sections: Section[] = SECTION_NAMES): { save: Record<string, string>; base: Progress } {
+  return { save: writes(now, merge(only(clean(server), sections), collect(now, sections), sent), sections), base: only(clean(server), sections) };
 }
 
 // ---------- the signed-in session kept on the phone ----------
@@ -83,9 +95,9 @@ export const PROVIDER_NAMES: Record<Provider, string> = { google: 'Google', appl
 // Where Google sends the person back. The same addresses are written in docs/LOGIN-SETUP.md and app.json.
 export const appRedirect = (os: string, origin: string) => (os === 'web' ? `${origin}/account` : 'com.sangatsaathi.app:/oauthredirect');
 // Whether this phone holds learning progress of its own, which is only added to an account when the person says so.
-export function hasProgress(raws: Record<string, string | null | undefined>): boolean {
+export function hasProgress(raws: Record<string, string | null | undefined>, sections: Section[] = SECTION_NAMES): boolean {
   const empty = clean(Object.fromEntries(SECTION_NAMES.map((s) => [s, {}])));
-  return Object.entries(collect(raws)).some(([s, v]) => JSON.stringify(v) !== JSON.stringify(empty[s as Section]));
+  return Object.entries(collect(raws, sections)).some(([s, v]) => JSON.stringify(v) !== JSON.stringify(empty[s as Section]));
 }
 // Signing back in to the account this phone was already saving to does not ask again.
 export const mustAsk = (previous: Session | null, account: string, guest: boolean) =>
@@ -93,6 +105,13 @@ export const mustAsk = (previous: Session | null, account: string, guest: boolea
 // Signed in: a token that has not run out. A session whose token ran out keeps the name, for signing in again.
 export const signedIn = (s: Session | null, now = Date.now()): s is Session => !!s && !!s.token && s.expiresAt > now;
 export const parseBase = (raw: string | null | undefined): Progress => clean(parse(raw) ?? {});
+// The base to send: the one kept for this account (signing out keeps it, for signing in again), only the sections
+// switched on. Another account, or a base kept before accounts were known, starts with none ({}), so the copies are
+// joined and nothing is lost. account: '' when not known (an older session): the base is used as before.
+export function baseFor(raw: string | null | undefined, owner: string | null | undefined, account: string, sections: Section[]): Progress {
+  if (account && owner !== account) return {};
+  return only(parseBase(raw), sections);
+}
 
 // ---------- words for the screen ----------
 export function when(ts: number, now = Date.now()): string {

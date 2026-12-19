@@ -44,6 +44,43 @@ When a phone and the server differ (`backend/progress.js`, used by both so they 
 
 The phone merges once more with the server's answer, so progress made while the answer was on its way is not lost.
 
+## Saved items and Simran (`feat_sync_saved_simran`)
+
+Off by default, and needs `feat_accounts`. While it is on, the account also keeps:
+
+- **Saved items:** the keys saved, the folders holding them and the titles the phone cannot look up (never Gurbani text);
+- **Simran:** the count for each day and that day's goal.
+
+Both live in the app's main store (`sangat-saathi:v1`), which also holds settings and reading positions and is still
+never synced. The phone keeps a copy of just these parts under `sangat-saathi:sync:saved:v1` and
+`sangat-saathi:sync:simran:v1` (`src/accounts/mirror.ts`, `src/accounts/useSyncSavedSimran.ts`), and those copies sync
+like any other section. While the switch is off, the phone neither reads, sends nor writes them, and the server drops
+them from what a phone sends (what it already holds stays, for Download my data and Delete).
+
+Merge rule:
+
+- **Saved items and folders:** a three-way merge with the base. What either phone added stays; what this phone took off
+  since its last sync goes everywhere. With no base (the first sync) the two lists are joined, so nothing is lost. A
+  folder renamed on this phone keeps the new name.
+- **Simran:** each phone keeps its own count for each day (a counter per phone, with an `at` that grows when it
+  changes), and the day shows the sum over phones. A phone only ever sends its own counts as totals, so a copy sent
+  twice (an answer lost on a bad connection) or signing out and in again never counts anything twice, and an older
+  copy of a phone never wins over a newer one. Counts already on a phone when it first syncs are that phone's own and
+  are added to the other phones' counts. Reset today on one phone takes the day to 0 everywhere (that phone's own
+  count goes below 0); counts made after that add up again. A day's goal is the phone's own. The app keeps
+  `simranOthers` (the other phones' part of each day) beside `simran`, so this phone's own count is always the
+  difference. At most 20 phones per account are kept (the most recently changed).
+- The Simran timer (today only) and Simran settings stay on the phone.
+
+Tests: `npm run test:sync-saved-simran`, and the sync checks in `backend/accounts.test.js`.
+
+Signing out now keeps the phone's base (with the account it belongs to), so signing in to the same account again goes on
+from it: an item taken off on another phone meanwhile stays off, and mistakes to practise are not counted twice. Any
+other account, or Delete my account, starts without one.
+
+Also fixed with it: a section behind a switch that is off (affirmation lists while `feat_affirm_edit` is off) is no
+longer written over the phone's own copy after a sync.
+
 ## Server
 
 Files in `DATA_DIR` (never committed): `accounts.json` (usernames, scrypt hashes of the password and of the recovery

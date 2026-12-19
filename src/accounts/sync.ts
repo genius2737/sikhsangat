@@ -1,5 +1,5 @@
 // Save my progress online (feat_accounts): signing in, saving progress to the server and bringing it back.
-// Only the keys in SYNC_KEYS are ever read for this; the Family Tree and everything else stay on the phone.
+// Only the keys in SYNC_KEYS (those switched on) are ever read for this; the Family Tree and everything else stay on the phone.
 // Without an account nothing here runs and nothing leaves the phone.
 import { useEffect, useSyncExternalStore } from 'react';
 import { AppState, Platform } from 'react-native';
@@ -8,13 +8,16 @@ import * as Sharing from 'expo-sharing';
 import { File, Paths } from 'expo-file-system';
 import { API_URL, useContent } from '@/content';
 import type { Summary } from '../../backend/progress.js';
-import { afterSync, cleanCode, collect, endsSession, hasProgress, mustAsk, parseBase, parseSession, problem, Provider, Session, signedIn, SocialConfig, SocialCredential, SYNC_KEYS } from './logic';
-import { synced } from './registry';
+import { afterSync, allowedSections, baseFor, cleanCode, collect, endsSession, hasProgress, keysFor, mustAsk, only, parseBase, parseSession, problem, Provider, Session, signedIn, SocialConfig, SocialCredential } from './logic';
+import { flushAll, synced } from './registry';
 import { migrateLettersProgress } from '@/learn/lettersMigrate';
 import { S } from './strings';
 
 const SESSION_KEY = 'sangat-saathi:account:v1';
 const BASE_KEY = 'sangat-saathi:account:base:v1'; // the server's copy at the last sync, for counting mistakes practised away
+// The account the base belongs to. Signing out keeps the base, so signing in to the same account again goes on from it
+// (nothing counted twice, nothing taken off elsewhere comes back); any other account starts without one.
+const BASE_OWNER_KEY = 'sangat-saathi:account:base-owner:v1';
 
 // ---------- the session, shared by every screen ----------
 let session: Session | null = null;
@@ -29,7 +32,7 @@ function load() {
 async function setSession(next: Session | null) {
   session = next; emit();
   if (next) await AsyncStorage.setItem(SESSION_KEY, JSON.stringify(next)).catch(() => {});
-  else await AsyncStorage.multiRemove([SESSION_KEY, BASE_KEY]).catch(() => {});
+  else await AsyncStorage.removeItem(SESSION_KEY).catch(() => {});
 }
 const subscribe = (l: () => void) => { listeners.add(l); load(); return () => { listeners.delete(l); }; };
 // The session for code outside a component (points sync).
@@ -61,7 +64,8 @@ export async function call(method: string, path: string, body?: unknown, token?:
   if (endsSession(status, json) && token && session) await setSession({ ...session, token: '', expiresAt: 0 });
   throw say(status, json);
 }
-const start = (r: { username: string; token: string; expiresAt: number }) => setSession({ username: r.username, token: r.token, expiresAt: r.expiresAt, syncedAt: 0 });
+const start = (r: { username: string; token: string; expiresAt: number; account?: string }) =>
+  setSession({ username: r.username, token: r.token, expiresAt: r.expiresAt, syncedAt: 0, ...(typeof r.account === 'string' ? { account: r.account } : {}) });
 
 // Each returns the recovery code to show once.
 export async function signUp(username: string, password: string): Promise<string> {
@@ -93,18 +97,19 @@ export const socialApi = {
   config: (): Promise<SocialConfig> => call('GET', '/social'),
   nonce: async (): Promise<string> => (await call('POST', '/social/nonce', {})).nonce,
 };
-// The person's affirmation lists are sent only while feat_affirm_edit is on (set by useAutoSave from the dashboard switch).
-let affirmListsSync = false;
-const AFFIRM_KEY = 'sangat-saathi:affirmations:v1';
+// Sections behind their own switch (affirmation lists: feat_affirm_edit; Saved and Simran: feat_sync_saved_simran) are
+// read, sent and written back only while it is on. Set by useAutoSave from the dashboard switches.
+let sections = allowedSections(() => false);
 const readProgress = async () => {
   await migrateLettersProgress(AsyncStorage); // progress saved under the old key counts too
-  return Object.fromEntries(await AsyncStorage.multiGet(SYNC_KEYS.filter((k) => affirmListsSync || k !== AFFIRM_KEY)));
+  await flushAll(); // copies kept for syncing (Saved, Simran) are brought up to date first
+  return Object.fromEntries(await AsyncStorage.multiGet(keysFor(sections)));
 };
 // Signs in, or makes the account the first time. Progress already on this phone waits for addPhoneProgress().
 export async function socialSignIn({ appleCode, ...credential }: SocialCredential) {
   await load();
   const previous = session;
-  const guest = hasProgress(await readProgress());
+  const guest = hasProgress(await readProgress(), sections);
   const r = await call('POST', '/social/signin', credential);
   const paused = mustAsk(previous, r.account, guest);
   await setSession({ username: r.username, token: r.token, expiresAt: r.expiresAt, syncedAt: 0, account: r.account, via: credential.provider, ...(paused ? { paused } : {}) });
@@ -130,6 +135,7 @@ export async function deleteAccount(proof: { password: string; appleCode?: strin
   if (!session) return;
   await call('DELETE', '', proof, session.token);
   await setSession(null);
+  await AsyncStorage.multiRemove([BASE_KEY, BASE_OWNER_KEY]).catch(() => {});
 }
 export async function accountInfo(): Promise<{ username: string; syncedAt: number; summary: Summary; methods: ('password' | Provider)[] } | null> {
   if (!signedIn(session)) return null;
@@ -145,14 +151,17 @@ export function saveNow(): Promise<void> {
   running ??= (async () => {
     try {
       const token = session!.token;
+      const secs = sections;
       const before = await readProgress();
-      const sent = collect(before);
-      const base = parseBase(await AsyncStorage.getItem(BASE_KEY).catch(() => null));
+      const sent = collect(before, secs);
+      const account = session!.account ?? '';
+      const [[, rawBase], [, owner]] = await AsyncStorage.multiGet([BASE_KEY, BASE_OWNER_KEY]).catch(() => [[BASE_KEY, null], [BASE_OWNER_KEY, null]] as [string, string | null][]);
+      const base = baseFor(rawBase, owner, account, secs);
       const r = await call('POST', '/sync', { progress: sent, base }, token);
-      const { save, base: next } = afterSync(r.progress, await readProgress(), sent);
+      const { save, base: next } = afterSync(r.progress, await readProgress(), sent, secs);
       const pairs = Object.entries(save);
       if (pairs.length) await AsyncStorage.multiSet(pairs);
-      await AsyncStorage.setItem(BASE_KEY, JSON.stringify(next));
+      await AsyncStorage.multiSet([[BASE_KEY, JSON.stringify(next)], [BASE_OWNER_KEY, account]]);
       for (const [k, v] of pairs) synced(k, v);
       if (session && session.token === token) await setSession({ ...session, syncedAt: r.syncedAt || Date.now() });
     } finally { running = null; }
@@ -185,7 +194,7 @@ export async function downloadMyData() {
 export function useAutoSave() {
   const { on } = useContent();
   const enabled = !!API_URL && on('accounts');
-  affirmListsSync = on('affirm_edit');
+  sections = allowedSections(on);
   useEffect(() => {
     if (!enabled) return;
     load();

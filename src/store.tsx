@@ -23,6 +23,8 @@ type Ctx = {
   setProgress: (key: string, y: number) => void;
   clearProgress: () => void;
   markRead: (key: string) => void;
+  // Save my progress online (feat_sync_saved_simran): puts the account's merged Saved items and Simran counts in.
+  applySynced: (fn: (s: State) => Partial<Pick<State, 'favorites' | 'favFolders' | 'favMeta' | 'favSeeded' | 'simran' | 'simranGoals' | 'simranOthers'>>) => void;
 };
 
 const AppCtx = createContext<Ctx>(null as unknown as Ctx);
@@ -114,9 +116,19 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     setState((s) => ({ ...s, lastRead: { ...s.lastRead, [key]: Date.now() } }));
   }, []);
 
+  const applySynced = useCallback<Ctx['applySynced']>((fn) => {
+    // Saved straight away, not after the usual wait: the account's copy is already on the phone, and the app may be
+    // closed in the background before a delayed save would run.
+    setState((s) => {
+      const next = { ...s, ...fn(s) };
+      AsyncStorage.setItem(KEY, JSON.stringify(next)).catch(() => {});
+      return next;
+    });
+  }, []);
+
   const value = useMemo<Ctx>(
-    () => ({ state, ready, setSetting, toggleFav, isFav: (k) => state.favorites.includes(k), addToFavourites, updateFav, addSimran, resetSimranToday, setProgress, clearProgress, markRead }),
-    [state, ready, setSetting, toggleFav, addToFavourites, updateFav, addSimran, resetSimranToday, setProgress, clearProgress, markRead],
+    () => ({ state, ready, setSetting, toggleFav, isFav: (k) => state.favorites.includes(k), addToFavourites, updateFav, addSimran, resetSimranToday, setProgress, clearProgress, markRead, applySynced }),
+    [state, ready, setSetting, toggleFav, addToFavourites, updateFav, addSimran, resetSimranToday, setProgress, clearProgress, markRead, applySynced],
   );
 
   return (

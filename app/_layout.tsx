@@ -21,6 +21,7 @@ import { LinksBridge } from '@/links/Bridge';
 import MiniPlayer from '@/listen/MiniPlayer';
 import InPageSheet from '@/inpage/Sheet';
 import { useAutoSave } from '@/accounts/sync';
+import { useSyncSavedSimran } from '@/accounts/useSyncSavedSimran';
 import { useColourScheme } from '@/colourScheme';
 import { usePointsSync } from '@/points/store';
 import { useVyakhyaResume } from '@/vyakhya/store';
@@ -74,6 +75,8 @@ function Shell() {
   useEffect(() => { if (on('kirtan_alarm')) syncAlarmOnStart(); }, [on]);
   // Save my progress online: while signed in, progress is saved when the app goes to the background.
   useAutoSave();
+  // Saved items and Simran counts in the account too (feat_sync_saved_simran); nothing while it is off.
+  useSyncSavedSimran();
   // Seva and streak (feat_points): sends what was done offline; nothing while it is off.
   usePointsSync();
   // Vyakhya: katha recordings resume where they were left (does nothing for other audio).

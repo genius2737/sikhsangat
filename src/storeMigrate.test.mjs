@@ -62,11 +62,16 @@ test('a full current-version save round-trips', () => {
     favSeeded: true,
     simran: { '2025-03-01': 10 },
     simranGoals: { '2025-03-01': 54 },
+    simranOthers: { '2025-03-01': 4, '2025-03-02': -2 },
     progress: { 'ang:1': 12 },
     lastRead: { 'ang:1': 1700000000000 },
   };
   assert.deepEqual(migrate(saved), saved);
   assert.deepEqual(migrate(JSON.parse(JSON.stringify(saved))), saved);
+});
+test('simranOthers (feat_sync_saved_simran): day keys only, may be below 0, missing gives empty', () => {
+  assert.deepEqual(migrate({}).simranOthers, {});
+  assert.deepEqual(migrate({ simranOthers: { '2025-03-01': -5, bad: 3, '2025-03-02': 'x', '2025-03-03': 1e12 } }).simranOthers, { '2025-03-01': -5 });
 });
 test('favorites: non-strings dropped, duplicates removed, non-array gives empty', () => {
   assert.deepEqual(migrate({ favorites: ['a', 1, null, 'a', 'b', {}] }).favorites, ['a', 'b']);

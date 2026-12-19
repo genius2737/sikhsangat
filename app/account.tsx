@@ -59,10 +59,13 @@ function Field({ label, help, value, onChange, error, secret, autoComplete, lati
 
 function Privacy({ agreed, onAgree }: { agreed: boolean; onAgree: (v: boolean) => void }) {
   const t = useTheme();
+  const { on } = useContent();
+  // Saved items and Simran (feat_sync_saved_simran): said beside what is kept, only while it is on.
+  const lines = on('sync_saved_simran') ? [S.privacy[0], S.privacySavedSimran, ...S.privacy.slice(1)] : S.privacy;
   return (
     <Card tone="sand">
       <Text style={[type.label, { color: t.ink, marginBottom: 6 }]}>{S.privacyTitle}</Text>
-      {S.privacy.map((line) => <P key={line} style={{ fontSize: 15, marginBottom: 6 }}>{`•  ${line}`}</P>)}
+      {lines.map((line) => <P key={line} style={{ fontSize: 15, marginBottom: 6 }}>{`•  ${line}`}</P>)}
       <Pressable onPress={() => onAgree(!agreed)} accessibilityRole="checkbox" accessibilityState={{ checked: agreed }} aria-checked={agreed} accessibilityLabel={S.agree}
         style={{ flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: MIN_TOUCH }}>
         <View style={{ width: 24, height: 24, borderRadius: radius.mark, borderWidth: 2, borderColor: t.ink, backgroundColor: agreed ? t.accent : 'transparent', alignItems: 'center', justifyContent: 'center' }}>
@@ -142,8 +145,8 @@ function SignedIn() {
         <Text accessibilityRole="header" style={[type.heading, { color: t.ink }]}>{session.via ? S.signedInWith(PROVIDER_NAMES[session.via]) : S.signedInAs(session.username)}</Text>
         {paused ? (
           <Card tone="sand">
-            <Text style={[type.label, { color: t.ink, marginBottom: 6 }]}>{S.guestTitle}</Text>
-            <P style={{ marginBottom: 10 }}>{S.guestBody}</P>
+            <Text style={[type.label, { color: t.ink, marginBottom: 6 }]}>{on('sync_saved_simran') ? S.guestTitleMore : S.guestTitle}</Text>
+            <P style={{ marginBottom: 10 }}>{on('sync_saved_simran') ? S.guestBodyMore : S.guestBody}</P>
             <Button title={busy === 'add' ? S.saving : S.guestAdd} disabled={!!busy || !live} onPress={() => run('add', addPhoneProgress, S.saved).then(refreshInfo)} />
           </Card>
         ) : null}
@@ -283,11 +286,13 @@ function Forms({ onCode }: { onCode: (c: string) => void }) {
 export default function Account() {
   const { ready, signedIn: inNow } = useAccount();
   const [code, setCode] = useState('');
+  const { on } = useContent();
   return (
     <Screen>
       <H>{S.title}</H>
       <P muted style={{ marginBottom: 4 }}>{PA.title}</P>
       <P style={{ marginBottom: 12 }}>{S.intro}</P>
+      {on('sync_saved_simran') ? <P style={{ marginBottom: 12 }}>{S.introSavedSimran}</P> : null}
       {!API_URL ? <Card><P>{S.noServer}</P></Card>
         : !ready ? <ActivityIndicator />
           : code ? <CodeCard code={code} onDone={() => setCode('')} />

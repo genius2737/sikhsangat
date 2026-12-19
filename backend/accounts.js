@@ -5,7 +5,8 @@
 //   accounts.json            { format, users: { <id>: { id, name, key, pw, rc, createdAt, syncedAt } } }
 //                            pw and rc are scrypt hashes (random salt each) of the password and the recovery code.
 //   account-sessions.json    { format, sessions: { <sha256 of token>: { user, exp } } }  (the token itself is not kept)
-//   progress/<id>.json       the merged learning progress (backend/progress.js); nothing else
+//   progress/<id>.json       the merged learning progress (backend/progress.js), and Saved items and Simran counts
+//                            while feat_sync_saved_simran is on; nothing else
 //
 // Public API (Authorization: Bearer <token> where marked *):
 //   POST /api/account/signup   { username, password }        -> 201 { token, expiresAt, username, recoveryCode }
@@ -289,6 +290,8 @@ function routes({ dataDir, send, body, config, clientIp, social: socialOptions }
         const { user } = who(req);
         if (!on()) return reply(403, { error: M.off, off: true });
         const b = await body(req, 4_000_000);
+        // Saved items and Simran are taken only while feat_sync_saved_simran is on; what the server already has is kept.
+        if (config().feat_sync_saved_simran !== 'on') for (const p of [b.progress, b.base]) if (p && typeof p === 'object') { delete p.saved; delete p.simran; }
         const merged = progress.merge(loadProgress(user.id), b.progress, b.base);
         if (Buffer.byteLength(JSON.stringify(merged)) > progress.MAX_BYTES) throw fieldError('progress', M.big, 413);
         fs.mkdirSync(progressDir, { recursive: true, mode: 0o700 });

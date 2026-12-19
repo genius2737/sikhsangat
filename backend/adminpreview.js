@@ -533,6 +533,8 @@
     { flag: 'feat_affirm_edit', open: 'affirmations', builtIn: 'affirmations', note: 'Lists live on the phone (and in the account when signed in). The ready lists in the app stay as the originals; reset brings them back.', works: ['Change, reorder, add and switch off lines in a ready list or your own', 'Add your own list with a language, duplicate a list, reset a ready list to the original', 'Background affirmations can use these lists; the safety limits stay fixed'] },
     { flag: 'feat_accounts', open: 'account', accounts: true, api: { url: '/api/account/me', reachable: [401] },
       works: ['Sign up with a username or email and a password', 'Save and restore Learn progress', 'Download or delete my data'] },
+    { flag: 'feat_sync_saved_simran', open: 'account', note: 'Uses the Save my progress online API (/api/account/sync); needs Save my progress online on.',
+      works: ['Saved items, their folders and titles follow the account to another phone', 'Simran counts for each day add up across phones', 'Settings and reading positions stay on each phone'] },
     { flag: 'feat_points', open: 'seva', api: { url: '/api/points/config', count: (j) => (j && j.on ? 1 : 0) }, offStatus: 404,
       works: ['Seva and streak: today, a gentle streak, points explained and a calendar', 'Sangat leaderboard by nickname, only for people who choose it', 'Dashboard: formula, calculator and leaderboard in Seva points', 'Download my data and Delete account include points'] },
     { flag: 'feat_social_login', open: 'account', note: 'Needs the keys in docs/LOGIN-SETUP.md; without them the buttons stay off.', api: { url: '/api/account/social', count: (j) => (j && j.google ? 1 : 0) + (j && j.apple ? 1 : 0) },
