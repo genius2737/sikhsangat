@@ -160,7 +160,7 @@ export default function Listen() {
       <ContinueListening resumeOnly />
       {embedFor ? <EmbedCard key={embedFor.id} station={embedFor} onClose={() => setEmbedFor(null)} /> : null}
 
-      <Tabs items={SEGMENTS} value={tab} onChange={choose} fill style={{ marginBottom: 16 }} />
+      <Tabs items={SEGMENTS.map((sg) => ({ ...sg, label: sg.key === 'kirtan' ? ct('Kirtan') : ct('Radio') }))} value={tab} onChange={choose} fill style={{ marginBottom: 16 }} />
 
       {tab === 'kirtan' && libraryHere ? (
         <KirtanLibraryView embedded playerRagi={playerRagi} />

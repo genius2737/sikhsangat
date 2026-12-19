@@ -14,12 +14,14 @@ import { Barakhadi, SpeakRow, S as SOUND } from '@/gurmukhi/SoundParts';
 import { useSound } from '@/gurmukhi/useSound';
 import { ROUND_LENGTH } from '@/gurmukhi/quiz';
 import { useContent } from '@/content';
+import { useChrome } from '@/chrome/useChrome';
 import { saveRound } from '@/learn/hooks';
 import { progressCardSvg, cardFileName } from '@/sharecard/logic';
 import { shareCard } from '@/sharecard/share';
 
 export default function Letters() {
   const t = useTheme();
+  const ct = useChrome();
   const { on } = useContent();
   const router = useRouter();
   const { progress, toggleLearned, recordScore } = useGurmukhiProgress();
@@ -30,7 +32,7 @@ export default function Letters() {
 
   return (
     <Screen>
-      <Stack.Screen options={{ title: 'Alphabet and sounds' }} />
+      <Stack.Screen options={{ title: ct('Alphabet and sounds') }} />
 
       <Text style={[type.heading, { color: t.ink }]}>
         {learnedCount} of {LETTERS.length} learned
