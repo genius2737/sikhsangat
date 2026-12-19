@@ -43,3 +43,17 @@ export function noPlayerNote(url: string, o: { platform: string; framed: boolean
   const x = o.platform !== 'web' || o.framed ? TEXT.inside : o.external ? TEXT.outside : TEXT.cannot;
   return pick(x, lang).replace('{s}', siteName(url));
 }
+
+// Website only (feat_web_hide_pages, off by default): a row the website can neither play nor show ends on a card that
+// says the page cannot be shown (about 190 rows in Katha, Videos, Speeches, Dhadi and the Kirtan library, review of
+// 14 Dec 2026). With the switch on, such rows are left out of the website's lists and one line counts them; the phone
+// app lists them all and opens each inside its own viewer. Nothing ever opens outside the app.
+export function webDeadEnd(platform: string, url: string, o: { plays: boolean; framed: boolean }): boolean {
+  return platform === 'web' && !o.plays && !rowPlay(url) && !o.framed;
+}
+const ON_PHONE = {
+  en: '{n} more pages open inside the Sangat Saathi phone app. The website cannot show them.',
+  pa: '{n} ਹੋਰ ਪੰਨੇ Sangat Saathi ਫ਼ੋਨ ਐਪ ਦੇ ਅੰਦਰ ਖੁੱਲ੍ਹਦੇ ਹਨ। ਵੈੱਬਸਾਈਟ ਉਹਨਾਂ ਨੂੰ ਨਹੀਂ ਦਿਖਾ ਸਕਦੀ।',
+  hi: '{n} और पेज Sangat Saathi फ़ोन ऐप के अंदर खुलते हैं। वेबसाइट उन्हें नहीं दिखा सकती।',
+} as L3;
+export const onPhoneNote = (n: number, lang: string) => (n > 0 ? pick(ON_PHONE, lang).replace('{n}', n.toLocaleString('en-US')) : '');
