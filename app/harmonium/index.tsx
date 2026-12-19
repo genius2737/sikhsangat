@@ -56,7 +56,7 @@ function Home() {
 
       <View style={{ alignItems: 'center' }}>
         <OnboardListen style={{ maxWidth: 260, marginBottom: 12 }} />
-        <Text accessibilityRole="header" style={[type.title, { color: t.ink, textAlign: 'center', fontSize: 25 * s, lineHeight: 34 * s }]}>From your first note to simple tunes</Text>
+        <Text accessibilityRole="header" style={[type.title, { color: t.ink, textAlign: 'center', fontSize: 25 * s, lineHeight: 34 * s }]}>{more ? 'From your first note toward kirtan' : 'From your first note to simple tunes'}</Text>
         <Text style={[type.body, { color: t.ink, textAlign: 'center', fontSize: 16 * s, lineHeight: 25 * s, marginTop: 6 }]}>
           {stepsDone ? `${stepsDone} of ${COURSE.length} steps done. ` : 'Never played before? Start with step 1. '}Practise for a few minutes at a time; little and often works best.
         </Text>
@@ -147,7 +147,7 @@ function Home() {
           </Pressable>
         )}
       </View>
-      <P muted style={{ fontSize: 14 * s, lineHeight: 20 * s, marginTop: 12 }}>The sounds are made by the app (synthesised), not recorded from a real harmonium. All lessons and tunes were written for Sangat Saathi. Listen to me is optional: it uses the microphone only while it is on, works on this phone, and never records or sends anything.</P>
+      <P muted style={{ fontSize: 14 * s, lineHeight: 20 * s, marginTop: 12 }}>The sounds are made by the app (synthesised), not recorded from a real harmonium. {more ? 'All lessons, exercises and practice melodies were written for Sangat Saathi; none of them is a shabad.' : 'All lessons and tunes were written for Sangat Saathi.'} Listen to me is optional: it uses the microphone only while it is on, works on this phone, and never records or sends anything.</P>
     </Screen>
   );
 }

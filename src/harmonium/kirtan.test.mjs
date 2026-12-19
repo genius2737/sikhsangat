@@ -115,6 +115,10 @@ test('the switch: off by default in the app and the server, described in the das
   const stepUi = read('app/harmonium/step.tsx');
   assert.match(stepUi, /more && !reader && phase === 'try' \? holdFor/, 'holds are checked only with the switch on');
   assert.match(stepUi, /isScreenReaderEnabled/, 'a screen reader press is not held, so holds are not checked then');
+  assert.match(stepUi, /nt\.i > before\.i && !reader/, 'evenness is not judged with a screen reader');
+  assert.match(stepUi, /nt\.slips > before\.slips\) beatTimes\.current = \[\]/, 'a slip restarts the evenness count, not the step');
+  assert.match(stepUi, /onHeard=\{heard\}/, 'a sung note goes through the hold rule');
+  assert.match(stepUi, /Legato/, 'pressing the next key before letting go of a long-enough hold counts the hold');
 });
 
 console.log(`${n} toward-kirtan tests passed`);

@@ -570,7 +570,7 @@ export const COURSE_MORE: CourseStep[] = [
     explain: [
       'Kirtan is sung, and every voice is different. So singers choose where Sa sounds. Many harmoniums have a scale changer that moves every key together.',
       'In this app the Sa buttons below do the same: the keys and their names stay put, only the sound moves. Many kirtan players name the Sa by its key: Safed 1 (white 1) is C and Kaali 1 (black 1) is C sharp.',
-      'Switch on the Sa drone and hum along. Then play high Sa and hum that too. If high Sa strains your voice, choose a lower Sa; if Sa is too low to hum, choose a higher one.',
+      'Switch on the Sa drone and hum along. Then press Listen, which ends on high Sa, and hum that too. If high Sa strains your voice, choose a lower Sa; if Sa is too low to hum, choose a higher one.',
     ],
     show: "S P S'", listen: "S:2 P:2 S':2", bpm: 60, tools: ['sa', 'drone'],
     doing: 'Choose your Sa, then tick each line when it is true. The app does not listen here: you are the judge.',
@@ -585,7 +585,7 @@ export const COURSE_MORE: CourseStep[] = [
     explain: [
       'Now sing as you play. Press a key, hold it, and sing the note name on the same sound: Saa, Re, Gaa.',
       'Hold each note for 4 counts. Listen for your voice and the key becoming one sound, with no wobble between them.',
-      'If Listen to me is on, it hears your voice too. Otherwise, listen to yourself.',
+      'The app checks that each key stays down for all 4 counts. To match your voice to it, listen to yourself closely.',
     ],
     pa: 'ਸਾ ਰੇ ਗਾ', show: 'S R G', listen: 'S - - - R - - - G - - - R - - - S - - -', bpm: 60, tools: ['drone'],
     doing: 'Press, hold and sing each note for 4 counts: Sa, Re, Ga, Re, Sa.',

@@ -32,7 +32,9 @@ function Practice() {
   // practice (alankars) comes first.
   const { more } = useCourse();
   const groups = more ? [...GROUPS.slice(1), { ...GROUPS[0], title: 'Practice melodies' }] : GROUPS;
-  const [group, setGroup] = useState(more ? 'alankars' : 'tunes');
+  // Until the learner picks a tab, the first tab follows the switch, even if the settings arrive after the screen opens.
+  const [picked, setGroup] = useState<string | null>(null);
+  const group = picked ?? (more ? 'alankars' : 'tunes');
   const s = x.textScale;
   const g = groups.find((gg) => gg.id === group) ?? groups[0];
   const list = data.pieces.filter(g.match);

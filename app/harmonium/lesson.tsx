@@ -90,11 +90,12 @@ function ToolCard({ children }: { children: React.ReactNode }) {
 
 function PieceRow({ p }: { p: Piece }) {
   const { state } = useHarmonium();
+  const { more } = useCourse();
   const { x } = useFeel();
   const ps = state.pieces[p.id];
   return (
     <LearnRow x={x} icon={ps?.passed ? 'checkmark-circle' : p.kind === 'melody' ? 'musical-note' : 'barbell-outline'} title={p.title} detail={p.about || undefined}
-      label={`${p.title}. ${p.kind === 'melody' ? 'Tune' : 'Exercise'}. ${ps?.passed ? 'Played through.' : 'Not played yet.'}`}
+      label={`${p.title}. ${p.kind === 'melody' ? (more ? 'Practice melody' : 'Tune') : 'Exercise'}. ${ps?.passed ? 'Played through.' : 'Not played yet.'}`}
       onPress={() => router.push(`/harmonium/play?id=${encodeURIComponent(p.id)}`)} />
   );
 }

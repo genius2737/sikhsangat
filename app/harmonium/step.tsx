@@ -104,7 +104,10 @@ function StepBody({ step, n }: { step: CourseStep; n: number }) {
     if (phase !== 'try' || tr.current.done) return;
     const before = tr.current;
     let nt = tutorPress(step, targets, before, got, { anyOctave: f.anyOctave, hintAfter: x.hintAfter });
-    if (step.tryIt.kind === 'taal' && nt.i > before.i) {
+    // A slip breaks the run, so evenness is judged only from the beats after it. A screen reader moves between the
+    // buttons by swiping, which cannot keep an even beat, so evenness is not judged while one is on.
+    if (step.tryIt.kind === 'taal' && nt.slips > before.slips) beatTimes.current = [];
+    if (step.tryIt.kind === 'taal' && nt.i > before.i && !reader) {
       beatTimes.current = [...beatTimes.current, Date.now()];
       if (nt.done) {
         const even = steadyBeats(beatTimes.current);
@@ -115,14 +118,14 @@ function StepBody({ step, n }: { step: CourseStep; n: number }) {
       }
     }
     tr.current = nt; setTutor(nt);
-    if (nt.i !== before.i) setHoldHint(null);
+    if (nt.i !== before.i) { setHoldHint(null); holding.current = null; }
     const want = targets[before.i];
     if (typeof want === 'number' && typeof got === 'number') {
       if (nt.i > before.i) coach.hit();
       else if (nt.slips > before.slips && coach.miss(want, got).replaySlow) slowly([want]);
     }
     if (nt.done) { coach.finish(nt.slips === 0); stepDone(step.id); setPhase('recap'); }
-  }, [phase, step, targets, f.anyOctave, x.hintAfter, stepDone, coach, slowly]);
+  }, [phase, step, targets, f.anyOctave, x.hintAfter, stepDone, coach, slowly, reader]);
   const showMe = useCallback(() => {
     if (showing) return;
     setShowing(true);
@@ -134,11 +137,19 @@ function StepBody({ step, n }: { step: CourseStep; n: number }) {
   }, [showing, demo.playing, coach]);
   const onDown = useCallback((k: number) => {
     sound.down(k); hv.down();
+    // Legato: the next key often goes down a moment before the held one comes up. If the hold was long enough, the
+    // held note counts now; if not, it was let go too soon in effect, and this press waits for the next try.
+    const h = holding.current;
+    if (h && h.key !== k) {
+      holding.current = null;
+      if (Date.now() - h.at >= h.need) hit(h.key);
+      else { const early = releasedEarly(tr.current, Math.round(cs[tr.current.i]?.beats ?? 2)); tr.current = early; setTutor(early); setHoldHint(early.hint); return; }
+    }
     const need = more && !reader && phase === 'try' ? holdFor(step, tr.current.i) : 0;
     // A held note counts when the key is let go after long enough; a wrong key is a slip at once, as before.
     if (need > 0 && tutorPress(step, targets, tr.current, k, { anyOctave: f.anyOctave }).i > tr.current.i) { holding.current = { key: k, at: Date.now(), need }; return; }
     hit(k);
-  }, [sound, hit, hv, more, reader, phase, step, targets, f.anyOctave]);
+  }, [sound, hit, hv, more, reader, phase, step, targets, f.anyOctave, cs]);
   const onUp = useCallback((k: number) => {
     sound.up(k); hv.up();
     const h = holding.current;
@@ -149,6 +160,11 @@ function StepBody({ step, n }: { step: CourseStep; n: number }) {
     const nt = releasedEarly(tr.current, Math.round(c?.beats ?? 2));
     tr.current = nt; setTutor(nt); setHoldHint(nt.hint);
   }, [sound, hv, hit, cs]);
+  // Listen to me: a sung note counts as a press, except on a note that must be held, where the key's hold decides.
+  const heard = useCallback((k: number) => {
+    if (holding.current || (more && !reader && holdFor(step, tr.current.i) > 0)) return;
+    hit(k);
+  }, [hit, more, reader, step]);
   const onBeat = useCallback((a: 'clap' | 'wave' | 'tap') => {
     const k = a === 'clap' ? MIDDLE_SA + 12 : a === 'wave' ? MIDDLE_SA - 12 : MIDDLE_SA;
     sound.down(k); setTimeout(() => sound.up(k), 160);
@@ -219,7 +235,7 @@ function StepBody({ step, n }: { step: CourseStep; n: number }) {
         </View>
       ) : null}
       {phase === 'try' && keysStep && typeof want === 'number' ? (
-        <ListenToMe target={want} shift={state.settings.shift} paused={demo.playing} onHeard={hit} x={x} />
+        <ListenToMe target={want} shift={state.settings.shift} paused={demo.playing} onHeard={heard} x={x} />
       ) : null}
 
       {phase === 'recap' ? (
