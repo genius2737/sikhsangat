@@ -43,8 +43,9 @@ export function useSyncSavedSimran() {
     if (!ready) return;
     onAccountChange('saved-simran', async () => {
       await load();
-      const { copy } = leaveAccount(latest.current, written.current.simran);
-      applySynced((st) => leaveAccount(st, null).slice); // worked out from the state as it is when applied
+      const prev = written.current.simran;
+      const { copy } = leaveAccount(latest.current, prev);
+      applySynced((st) => leaveAccount(st, prev).slice); // worked out from the state as it is when applied
       if (copy) { written.current.simran = copy; await AsyncStorage.setItem(SIMRAN_KEY, JSON.stringify(copy)); }
     });
     return () => onAccountChange('saved-simran', null);

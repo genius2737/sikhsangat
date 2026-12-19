@@ -272,7 +272,7 @@ const saved = {
 // Reset today: the phone notes, for each phone it knows of, how many of that phone's taps it clears (`clear`). A phone's
 // taps that count are those above the highest such note from any phone, so two phones resetting the same day never
 // take off more than was there, and taps made after a reset (even on a phone that had not heard of it yet) still count.
-const SIMRAN_MAX = 10_000_000, DEVICES = 20;
+const SIMRAN_MAX = 10_000_000, DEVICES = 50;
 const sortedDays = (v) => Object.entries(obj(v)).filter(([k]) => DAY.test(k)).sort((a, c) => (a[0] < c[0] ? -1 : 1)).slice(-1000);
 const dayCounts = (v) => {
   const out = {};
@@ -330,7 +330,7 @@ function merge(remote, local, base) {
   for (const s of Object.keys(SECTIONS)) {
     if (!r[s] && !l[s]) continue;
     const empty = RULES[s].pick({});
-    const base = b[s] || (s === 'saved' && r[s] ? saved.pick({ folders: SAVED_SEED }) : empty); // see SAVED_SEED
+    const base = b[s] || (s === 'saved' && r[s] && l[s] ? saved.pick({ folders: SAVED_SEED }) : empty); // see SAVED_SEED
     out[s] = RULES[s].merge(r[s] || empty, l[s] || empty, base);
   }
   return out;

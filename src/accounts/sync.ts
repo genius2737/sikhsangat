@@ -92,8 +92,10 @@ export async function signOut() {
   const pending = running; // a sync already on its way finishes first, so its answer cannot come back after leaving
   await setSession(null);
   await pending?.catch(() => {});
-  // A base kept by an older version has no account noted: it is this account's.
-  if (s?.account && (await AsyncStorage.getItem(BASE_OWNER_KEY).catch(() => 'x')) === null) await AsyncStorage.setItem(BASE_OWNER_KEY, s.account).catch(() => {});
+  // The base is kept only when it can be told apart from another account's: with this account's id noted.
+  // A session from before accounts had ids (an older password sign-in) cannot, so its base goes, as it always did.
+  if (!s?.account) await AsyncStorage.multiRemove([BASE_KEY, BASE_OWNER_KEY]).catch(() => {});
+  else if ((await AsyncStorage.getItem(BASE_OWNER_KEY).catch(() => 'x')) === null) await AsyncStorage.setItem(BASE_OWNER_KEY, s.account).catch(() => {});
   await accountChanged();
   if (s && s.token) await call('POST', '/signout', {}, s.token).catch(() => {});
 }
@@ -128,6 +130,8 @@ export async function socialSignIn({ appleCode, ...credential }: SocialCredentia
 export async function addPhoneProgress() {
   if (!session) return;
   const { paused, ...rest } = session;
+  // The person chose to add this phone's progress to this account: it goes as a first sync (no base), so it is joined.
+  if (rest.account) await AsyncStorage.multiSet([[BASE_KEY, '{}'], [BASE_OWNER_KEY, rest.account]]).catch(() => {});
   await setSession(rest);
   await saveNow();
 }
@@ -166,8 +170,17 @@ export function saveNow(): Promise<void> {
       const token = session!.token;
       const account = session!.account ?? '';
       const [[, rawBase], [, owner]] = await AsyncStorage.multiGet([BASE_KEY, BASE_OWNER_KEY]);
-      // This phone last synced with another account: nothing from that account's other phones goes to this one.
-      if (account && owner != null && owner !== account) await accountChanged();
+      // This phone last synced with another account: nothing from that account's other phones goes to this one, and
+      // what is on the phone (which may hold that account's saved items and progress) waits for the person to say to
+      // add it, as on a first sign-in with Google or Apple.
+      if (account && owner != null && owner !== account) {
+        await accountChanged();
+        const secs0 = syncable();
+        if (hasProgress(await readProgress(secs0), secs0)) {
+          if (session && session.token === token) await setSession({ ...session, paused: true });
+          return;
+        }
+      }
       let secs = syncable();
       const all = collect(await readProgress(secs), secs);
       const big = oversized(all); // left out this time, so the rest still saves; their copies here stay as they are

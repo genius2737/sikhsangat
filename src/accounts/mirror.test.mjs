@@ -208,10 +208,10 @@ test('simran: undo on this phone takes off its own taps only', () => {
 });
 
 test('simran: bad shapes are dropped, goals stay on each phone, and the number of phones is limited', () => {
-  const many = Object.fromEntries(Array.from({ length: 30 }, (_, i) => ['p' + i, dev(i + 1, { [D]: 1 })]));
+  const many = Object.fromEntries(Array.from({ length: 60 }, (_, i) => ['p' + i, dev(i + 1, { [D]: 1 })]));
   const r = P.clean({ simran: { devices: { ...many, bad: 'x', ok: { at: -5, days: { 'not a day': 3, '2026-12-01': -2 }, clear: { [D]: { p1: -1 } } } }, goals: { [D]: 108 } } }).simran;
-  assert.equal(Object.keys(r.devices).length, 20);
-  assert.ok(r.devices.p29 && !r.devices.p0, 'the newest phones are kept');
+  assert.equal(Object.keys(r.devices).length, 50);
+  assert.ok(r.devices.p59 && !r.devices.p0, 'the newest phones are kept');
   assert.ok(!('goals' in r), 'a day\'s goal is never sent');
 });
 
@@ -266,8 +266,11 @@ test('saved: a new phone does not bring back example folders deleted or renamed 
   assert.deepEqual(kept.folders, [f('x', 'Ardas', ['a:2'])]);
   // the very first phone of an account keeps its example folders
   assert.deepEqual(m({}, fresh, {}).saved.folders, P.SAVED_SEED);
-  // a phone with only the example folders is not asked to "add its progress"
-  assert.ok(!hasProgress({ [SAVED_KEY]: JSON.stringify(sv([], P.SAVED_SEED)) }, allowedSections(() => true)));
+  // a phone with only the example folders, or a Simran copy with nothing counted, is not asked to "add its progress"
+  assert.ok(!hasProgress({ [SAVED_KEY]: JSON.stringify(sv([], P.SAVED_SEED)), [SIMRAN_KEY]: JSON.stringify({ device: A, devices: { [A]: dev(0, {}) } }) }, allowedSections(() => true)));
+  assert.ok(hasProgress({ [SIMRAN_KEY]: JSON.stringify({ device: A, devices: { [A]: dev(3, { [D]: 2 }) } }) }, allowedSections(() => true)));
+  // a sync that brings no Saved section (switch off there, or nothing saved on that phone) never removes the example folders
+  assert.deepEqual(m({ saved: sv([], P.SAVED_SEED) }, {}, {}).saved.folders, P.SAVED_SEED);
 });
 
 test('size is counted in bytes, as the server does', () => {
