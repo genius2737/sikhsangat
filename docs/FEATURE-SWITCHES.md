@@ -14,7 +14,7 @@ Every `feat_*` switch in the repo, with its default, the file that reads it, and
 
 `feat_hukamnama`, `feat_nitnem`, `feat_simran`, `feat_sakhis`, `feat_sggs`, `feat_gurus`, `feat_gurdwaras`, `feat_names`, `feat_kirtan_library`, `feat_katha`, `feat_videos`, `feat_history`, `feat_amritvela`
 
-## Switch list (48)
+## Switch list (52)
 
 "Read by" gives the main file(s) that check the switch. `backend/server.js` defines every switch and its default.
 
@@ -81,3 +81,7 @@ Every `feat_*` switch in the repo, with its default, the file that reads it, and
 | `feat_inpage_play` | off | `src/inpage/` | Play button on rows with an official embedded player, on the same page; rows without one say so (docs/INAPP-PLAYER.md) |
 | `feat_inapp_external_player` | off | `app/view.tsx`, `src/inapp/` | SoundCloud (Amritvela) and SikhNet Play links play inside our own player screen; one labelled button if a track cannot (docs/INAPP-PLAYER.md) |
 | `feat_clean_names` | off | `src/raginame/logic.ts`, `src/kirtanlibrary/logic.ts`, `src/library/components.tsx`, `src/listen/ragi.ts` | One clean display name per ragi (title kept, spellings merged, bani kept apart), people grouped with a count, Unknown ragi when blank. |
+| `feat_sing_guide` | off | `backend/singpitch.js`, `src/library/KirtanTune.tsx` | Tune guide in kirtan karaoke: the ragi's own notes for the lit line, your note with Listen to me, and how much was on the tune. Needs the tune files made on the PC (docs/KARAOKE-PRACTICE.md, Tune guide). |
+| `feat_sing_turns` | off | `src/library/KirtanTurns.tsx` | Sing after the ragi: the ragi sings a line, the recording pauses for your turn, then the next line plays. |
+| `feat_sing_slow` | off | `src/library/KirtanSpeed.tsx`, `src/listen/PlayerProvider.tsx` | Practice speed 75% or 90% with the pitch kept; takes are recorded at normal speed. |
+| `feat_sing_log` | off | `src/library/practiceLog.ts`, `src/library/KirtanLog.tsx` | Practice log of tune-guide and turns sessions, kept on the phone only, with Clear. |
