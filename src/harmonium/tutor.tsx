@@ -216,6 +216,47 @@ export function CheckList({ checks, at, onTap, x }: { checks: string[]; at: numb
   );
 }
 
+// ---------- taal: clap, wave or finger tap on each beat (feat_harmonium_course_v2) ----------
+// The beats of the cycle are drawn in a row, the current one glowing, with what the hands do on it. Three big
+// buttons do the clap (tali), the wave (khali) and the finger tap. The step checks the order and that the beats are even.
+type Beat = 'clap' | 'wave' | 'tap';
+const BEAT_LABEL: Record<Beat, string> = { clap: 'Clap', wave: 'Wave', tap: 'Tap' };
+export function TaalPad({ beats, at, perCycle, onBeat, x }: { beats: Beat[]; at: number; perCycle: number; onBeat: (b: Beat) => void; x: Experience }) {
+  const t = useTheme();
+  const per = Math.max(1, Math.round(perCycle) || beats.length);
+  const cycle = Math.min(Math.floor(at / per), Math.max(0, Math.ceil(beats.length / per) - 1));
+  const row = beats.slice(cycle * per, cycle * per + per);
+  const btn = (b: Beat, icon: 'hand-left' | 'hand-right-outline' | 'ellipse-outline', words: string) => (
+    <Pressable key={b} onPress={() => onBeat(b)} accessibilityRole="button" accessibilityLabel={words}
+      style={({ pressed }) => ({ flex: 1, minHeight: 72, borderRadius: radius.card, borderWidth: x.highContrast ? 2 : 1, borderColor: t.line, backgroundColor: pressed ? t.sand : t.card, alignItems: 'center', justifyContent: 'center', gap: 4, padding: 8 })}>
+      <Icon name={icon} size={28} color={t.ink} />
+      <Text style={[type.bodyStrong, { color: t.ink, fontSize: big(x, 16) }]}>{BEAT_LABEL[b]}</Text>
+    </Pressable>
+  );
+  return (
+    <View style={{ gap: 12 }}>
+      <Text style={[type.small, { color: t.sub, fontSize: big(x, 14) }]}>{`Round ${cycle + 1} of ${Math.max(1, Math.ceil(beats.length / per))}`}</Text>
+      <View accessibilityRole="list" style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
+        {row.map((b, i) => {
+          const n = cycle * per + i, done = n < at, glow = n === at;
+          return (
+            <View key={i} accessible accessibilityLabel={`Beat ${i + 1}: ${BEAT_LABEL[b].toLowerCase()}${i === 0 ? ', the sam' : ''}${done ? ', done' : glow ? ', next' : ''}`}
+              style={{ width: 52, minHeight: 60, borderRadius: radius.card, borderWidth: glow ? 4 : 1, borderColor: glow ? t.accent : t.line, backgroundColor: done ? t.mint : t.card, alignItems: 'center', justifyContent: 'center' }}>
+              <Text style={[type.bodyStrong, { color: t.ink, fontSize: big(x, 17) }]}>{i + 1}</Text>
+              <Text style={[type.small, { color: t.ink, fontSize: big(x, 12) }]}>{BEAT_LABEL[b]}</Text>
+            </View>
+          );
+        })}
+      </View>
+      <View style={{ flexDirection: 'row', gap: 10 }}>
+        {btn('clap', 'hand-left', 'Clap (tali)')}
+        {btn('wave', 'hand-right-outline', 'Wave (khali)')}
+        {btn('tap', 'ellipse-outline', 'Finger tap')}
+      </View>
+    </View>
+  );
+}
+
 // ---------- words ----------
 // Gurmukhi is always shown with its review state until a Punjabi speaker has checked it.
 export function Gurmukhi({ text, x }: { text: string; x: Experience }) {

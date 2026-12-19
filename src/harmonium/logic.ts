@@ -473,6 +473,7 @@ export function targetsOf(s: CourseStep): Target[] {
   if (t.kind === 'keys') return stepsOf(parseSargam(t.notation).events).map((e) => e.keys[0]);
   if (t.kind === 'parts') return [...t.parts];
   if (t.kind === 'checks') return t.checks.map((_, i) => `check-${i}`);
+  if (t.kind === 'taal') return taalTargets(t.taal, t.cycles);
   return Array.from({ length: Math.max(1, t.strokes) }, () => 'stroke');
 }
 export type Tutor = { i: number; slips: number; hint: string | null; done: boolean };
@@ -499,6 +500,10 @@ export function slipHint(s: CourseStep, want: Target, got: Target, slips: number
     return `That is the ${name(got)}. Now tap the glowing part: the ${name(want)}.`;
   }
   if (s.tryIt.kind === 'checks') return 'Nearly. Tick the glowing line first; the lines go in order.';
+  if (s.tryIt.kind === 'taal') {
+    const line = `That was ${TAAL_WORD[String(got)] ?? 'a different beat'}. This beat is ${TAAL_WORD[String(want)] ?? 'the next one'}.`;
+    return own ? `${line} ${own}` : line;
+  }
   return own ?? 'Slide across the pad, then lift your finger.';
 }
 const PART_NAMES: Record<PartId, string> = { bellows: 'bellows', keys: 'keys', stops: 'stops', drone: 'drone stops' };
@@ -534,4 +539,40 @@ export function drawRange(keys: number[]): { from: number; to: number } {
   const lo = Math.min(...keys), hi = Math.max(...keys);
   const from = Math.floor(lo / 12) * 12;
   return { from, to: Math.max(from + 12, Math.ceil(hi / 12) * 12) };
+}
+
+// ---------- Toward kirtan (H11 to H13, feat_harmonium_course_v2) ----------
+// Taal steps: one target per beat, the action shown with the hands (clap on the tali, wave on the khali, a finger tap
+// on the rest), for the given number of cycles.
+export const TAAL_WORD: Record<string, string> = { clap: 'a clap (tali)', wave: 'a wave (khali)', tap: 'a finger tap' };
+export function taalTargets(id: TaalId, cycles: number): Target[] {
+  const tl = taalOf(id);
+  if (!tl) return [];
+  const one = taalBeats(tl).map((b) => b.action as Target);
+  return Array.from({ length: Math.max(1, Math.min(8, Math.floor(cycles) || 1)) }, () => one).flat();
+}
+// Even beats: every gap between presses within half and one and a half times the middle gap, at a pace between
+// 30 and 200 beats a minute. Forgiving on purpose: it only catches rushing, stopping and stumbling.
+export function steadyBeats(times: readonly number[]): { ok: boolean; reason: 'ok' | 'few' | 'uneven' | 'pace' } {
+  if (times.length < 3) return { ok: true, reason: 'few' };
+  const gaps = times.slice(1).map((t, i) => t - times[i]);
+  if (gaps.some((g) => !(g >= 0))) return { ok: false, reason: 'uneven' };
+  const mid = [...gaps].sort((a, b) => a - b)[Math.floor(gaps.length / 2)];
+  if (mid < 300 || mid > 2000) return { ok: false, reason: 'pace' };
+  return gaps.every((g) => g >= mid * 0.5 && g <= mid * 1.5) ? { ok: true, reason: 'ok' } : { ok: false, reason: 'uneven' };
+}
+export const STEADY_HINT: Record<'uneven' | 'pace', string> = {
+  uneven: 'Keep the beats even, like walking: no rushing, no long stops. Start again from beat 1.',
+  pace: 'Go at a walking pace: about one beat a second. Start again from beat 1.',
+};
+// Counting steps: how long the key must stay down for target i, in ms. A note of N beats is held for at least
+// N - 1/2 beats at the step's own speed; one-beat notes need no hold. Steps without counting never check holds.
+export function holdFor(s: CourseStep, i: number): number {
+  if (s.tryIt.kind !== 'keys' || !s.tryIt.count) return 0;
+  const e = stepsOf(parseSargam(s.tryIt.notation).events)[i];
+  return e && e.beats > 1 ? Math.round((e.beats - 0.5) * beatMs(s.bpm)) : 0;
+}
+// Let go too soon: a gentle hint, the same note again, and it counts as a slip.
+export function releasedEarly(t: Tutor, beats: number): Tutor {
+  return { ...t, slips: t.slips + 1, hint: `Hold it longer: keep the key down for all ${beats} counts, then let go.` };
 }

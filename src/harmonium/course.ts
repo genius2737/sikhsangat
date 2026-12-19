@@ -37,6 +37,15 @@ export const GLOSSARY: Term[] = [
   { id: 'hold', term: 'Hold (dash)', plain: 'Keep the key down for one more beat. Written as a dash: -', match: /\bdash\b/i },
   { id: 'metronome', term: 'Metronome', plain: 'A clock that clicks on every beat, to help you keep steady time.', match: /\bmetronome\b/i },
   { id: 'bar-line', term: 'Bar line', plain: 'A line ( | ) in written music that only helps the eye. It takes no time.', match: /\bbar lines?\b/i },
+  // Toward kirtan (H11 to H13, behind feat_harmonium_course_v2). No earlier step uses these words.
+  { id: 'taal', term: 'Taal', plain: 'A cycle of beats that repeats again and again, played on the tabla in kirtan.', pa: 'ਤਾਲ', match: /\btaals?\b/i },
+  { id: 'sam', term: 'Sam', plain: 'Beat 1 of a taal: the strongest beat, where each cycle starts again.', pa: 'ਸਮ', match: /\bsam\b/i },
+  { id: 'tali', term: 'Tali (clap)', plain: 'A clap on a strong beat of the taal.', pa: 'ਤਾਲੀ', match: /\btali\b/i },
+  { id: 'khali', term: 'Khali (wave)', plain: 'The empty beat of the taal, shown with a wave of the hand instead of a clap.', pa: 'ਖਾਲੀ', match: /\bkhali\b/i },
+  { id: 'keherva', term: 'Keherva', plain: 'A taal of 8 beats in two groups of 4: clap on beat 1, wave on beat 5.', match: /\bkeherva\b/i },
+  { id: 'dadra', term: 'Dadra', plain: 'A taal of 6 beats in two groups of 3: clap on beat 1, wave on beat 4.', match: /\bdadra\b/i },
+  { id: 'scale-changer', term: 'Scale changer', plain: 'A part of many harmoniums that moves every key up or down together, so the same fingering fits any voice.', match: /\bscale changer\b/i },
+  { id: 'riyaz', term: 'Riyaz', plain: 'Daily practice: a few minutes every day, the same warm-ups, slowly.', pa: 'ਰਿਆਜ਼', match: /\briyaz\b/i },
 ];
 export const termOf = (id: string) => GLOSSARY.find((g) => g.id === id) ?? null;
 
@@ -49,8 +58,9 @@ export type TryIt =
   | { kind: 'keys'; notation: string; count?: boolean } // play these keys in order (count: show 1 2 3 4 as you go)
   | { kind: 'parts'; parts: PartId[] } // tap these parts of the drawn harmonium in order
   | { kind: 'checks'; checks: string[] } // tick these lines in order
-  | { kind: 'pump'; strokes: number }; // drag the bellows pad this many times
-export type StepTool = 'drone' | 'metronome';
+  | { kind: 'pump'; strokes: number } // drag the bellows pad this many times
+  | { kind: 'taal'; taal: 'keherva' | 'dadra'; cycles: number }; // clap, wave or finger-tap each beat of the taal, evenly
+export type StepTool = 'drone' | 'metronome' | 'sa';
 export type CourseStep = {
   id: string; chapter: string; title: string;
   explain: string[]; // short paragraphs
@@ -485,3 +495,136 @@ export const COURSE: CourseStep[] = [
     words: [],
   },
 ];
+
+// ---------- Toward kirtan: H11 to H13 (feat_harmonium_course_v2, off by default) ----------
+// They follow H10 and use only the notes, signs and tools taught before them. Taal facts (beats, clap and wave) are
+// the standard ones already in TAALS (src/harmonium/logic.ts). No shabad tune is written here: shabads need notation
+// from a teacher or a published book, which the owner adds with its source.
+export const CHAPTERS_MORE: Chapter[] = [
+  { code: 'H11', title: 'Taal: Keherva and Dadra', goal: 'Clap and wave a taal, then play sargam in it.' },
+  { code: 'H12', title: 'Your own Sa, and singing', goal: 'Choose a Sa for your voice and sing with the harmonium.' },
+  { code: 'H13', title: 'Daily riyaz', goal: 'Alankars with the clicks, and a ten-minute daily plan.' },
+];
+export const COURSE_MORE: CourseStep[] = [
+  // H11 Taal
+  {
+    id: 'taal-what', chapter: 'H11', title: 'What a taal is',
+    explain: [
+      'In kirtan the tabla plays a taal: a cycle of beats that repeats again and again. Every shabad is sung in a taal.',
+      'Beat 1 is the sam, the strongest beat, where each cycle starts again. Players show a taal with the hands: a clap (tali) on the strong beats, a wave (khali) on the empty beat, and a finger tap on the others.',
+      'Keherva has 8 beats in two groups of 4: clap on 1, finger taps on 2, 3 and 4, wave on 5, finger taps on 6, 7 and 8. In Listen, high Sa is the clap, low Sa is the wave and middle Sa is a finger tap.',
+    ],
+    pa: 'ਤਾਲ', show: '', listen: "S' S S S S, S S S", bpm: 70,
+    doing: 'Do one cycle of Keherva with the buttons: clap, tap, tap, tap, wave, tap, tap, tap. Keep the beats even.',
+    tryIt: { kind: 'taal', taal: 'keherva', cycles: 1 },
+    hints: ['Beat 1 is a clap, beat 5 is a wave. Every other beat is a finger tap.', 'Say the numbers aloud: 1, 2, 3, 4, 5, 6, 7, 8.'],
+    recap: 'A taal is a cycle of beats: clap on the sam, wave on the khali.',
+    reminder: 'Keherva: clap 2 3 4, wave 6 7 8.',
+    words: ['taal', 'sam', 'tali', 'khali', 'keherva'],
+  },
+  {
+    id: 'keherva-twice', chapter: 'H11', title: 'Keherva, twice round',
+    explain: [
+      'Now two cycles in a row, with no stop between them. After beat 8 comes the sam again.',
+      'Steady beats matter more than speed. If the beats are uneven, the step starts again from beat 1.',
+    ],
+    show: '', listen: "S' S S S S, S S S S' S S S S, S S S", bpm: 70,
+    doing: 'Do Keherva two times round, evenly: 16 beats.',
+    tryIt: { kind: 'taal', taal: 'keherva', cycles: 2 },
+    hints: ['After beat 8, clap again: that is the sam.', 'Walk the beats, do not run them.'],
+    recap: 'Two even cycles of Keherva: the sam comes round again after beat 8.',
+    reminder: 'Clap 2 3 4, wave 6 7 8, and clap again.',
+    words: [],
+  },
+  {
+    id: 'dadra', chapter: 'H11', title: 'Dadra: six beats',
+    explain: [
+      'Dadra has 6 beats in two groups of 3: clap on 1, finger taps on 2 and 3, wave on 4, finger taps on 5 and 6.',
+      'It has a gentle swing. Many shabads are sung in Dadra or Keherva.',
+    ],
+    show: '', listen: "S' S S S, S S S' S S S, S S", bpm: 70,
+    doing: 'Do Dadra two times round, evenly: clap, tap, tap, wave, tap, tap.',
+    tryIt: { kind: 'taal', taal: 'dadra', cycles: 2 },
+    hints: ['Beat 4 is the wave.', 'Count 1, 2, 3, 4, 5, 6 aloud.'],
+    recap: 'Dadra is 6 beats: clap 2 3, wave 5 6.',
+    reminder: 'Dadra: clap 2 3, wave 5 6.',
+    words: ['dadra'],
+  },
+  {
+    id: 'keherva-sargam', chapter: 'H11', title: 'Sargam in Keherva',
+    explain: [
+      'Now play notes in the taal: one note on each beat, two rounds of Keherva.',
+      'Switch on the clicks below and set them slow. The first note of each line of four falls on a clap or a wave.',
+    ],
+    show: 'S R G M P', listen: 'S S R R | G G M M | P P M M | G G R R', bpm: 70, tools: ['metronome'],
+    doing: 'Play one note on each click: 16 notes, two rounds of Keherva.',
+    tryIt: { kind: 'keys', notation: 'S S R R | G G M M | P P M M | G G R R', count: true },
+    hints: ['Each note comes twice: Sa Sa, Re Re, and so on.', 'Wait for the click, then press.'],
+    recap: 'You played sargam in Keherva: notes on the beat, two rounds.',
+    reminder: 'One note per click. Two rounds of 8.',
+    words: [],
+  },
+  // H12 Your own Sa, and singing
+  {
+    id: 'your-sa', chapter: 'H12', title: 'A Sa that suits your voice',
+    explain: [
+      'Kirtan is sung, and every voice is different. So singers choose where Sa sounds. Many harmoniums have a scale changer that moves every key together.',
+      'In this app the Sa buttons below do the same: the keys and their names stay put, only the sound moves. Many kirtan players name the Sa by its key: Safed 1 (white 1) is C and Kaali 1 (black 1) is C sharp.',
+      'Switch on the Sa drone and hum along. Then play high Sa and hum that too. If high Sa strains your voice, choose a lower Sa; if Sa is too low to hum, choose a higher one.',
+    ],
+    show: "S P S'", listen: "S:2 P:2 S':2", bpm: 60, tools: ['sa', 'drone'],
+    doing: 'Choose your Sa, then tick each line when it is true. The app does not listen here: you are the judge.',
+    tryIt: { kind: 'checks', checks: ['I chose a Sa with the Sa buttons below', 'I can hum Sa with the drone without straining', 'I can hum high Sa too, or I chose a lower Sa until I could'] },
+    hints: ['Tick the line that glows.', 'No right or wrong Sa: only the one that is easy for your voice.'],
+    recap: 'Your Sa is the one you can hum low and high without strain.',
+    reminder: 'Choose Sa for your voice; the keys stay the same.',
+    words: ['scale-changer'],
+  },
+  {
+    id: 'sing-sa', chapter: 'H12', title: 'Sing with the keys',
+    explain: [
+      'Now sing as you play. Press a key, hold it, and sing the note name on the same sound: Saa, Re, Gaa.',
+      'Hold each note for 4 counts. Listen for your voice and the key becoming one sound, with no wobble between them.',
+      'If Listen to me is on, it hears your voice too. Otherwise, listen to yourself.',
+    ],
+    pa: 'ਸਾ ਰੇ ਗਾ', show: 'S R G', listen: 'S - - - R - - - G - - - R - - - S - - -', bpm: 60, tools: ['drone'],
+    doing: 'Press, hold and sing each note for 4 counts: Sa, Re, Ga, Re, Sa.',
+    tryIt: { kind: 'keys', notation: 'S - - - R - - - G - - - R - - - S - - -', count: true },
+    hints: ['Keep the key down while you sing all 4 counts.', 'Sing softly. A soft voice finds the note more easily.'],
+    recap: 'Voice and harmonium on the same note: the heart of kirtan.',
+    reminder: 'Press, hold, sing: 4 counts each.',
+    words: [],
+  },
+  // H13 Daily riyaz
+  {
+    id: 'alankar-up-down', chapter: 'H13', title: 'Alankar of three, up and down',
+    explain: [
+      'Riyaz means daily practice. Players warm up with alankars every day.',
+      'This one uses steps of three all the way up to high Sa, then the same shape back down. Switch on the clicks and keep one note per click.',
+    ],
+    pa: 'ਅਲੰਕਾਰ', show: "S R G M P D N S'", listen: "S R G R G M G M P M P D P D N D N S' | S' N D N D P D P M P M G M G R G R S", bpm: 70, tools: ['metronome'],
+    doing: 'Play the alankar up to high Sa and back down, one note per click.',
+    tryIt: { kind: 'keys', notation: "S R G | R G M | G M P | M P D | P D N | D N S' || S' N D | N D P | D P M | P M G | M G R | G R S" },
+    hints: ['Each group of three starts one key higher than the last.', 'At the top, turn round and do the same shape going down.'],
+    recap: 'A full alankar, up and down: the classic daily warm-up.',
+    reminder: "S R G, R G M ... D N S'. Then S' N D ... G R S.",
+    words: ['riyaz'],
+  },
+  {
+    id: 'riyaz-plan', chapter: 'H13', title: 'A ten-minute daily plan',
+    explain: [
+      'Little and often works best. Ten minutes a day does more than an hour once a week.',
+      'Here is a plan using only what you have learned. Do it once now, ticking each part as you finish it.',
+    ],
+    show: '', listen: "S:4 S R G M P D N S':2", bpm: 60, tools: ['drone', 'metronome'],
+    doing: 'Do each part of the plan, then tick it. The app does not time you: go at your own pace.',
+    tryIt: { kind: 'checks', checks: ['2 minutes: sing Sa with the drone', '3 minutes: aroh and avroh, slowly', '3 minutes: one alankar with the clicks', '2 minutes: Keherva and Dadra on your hands'] },
+    hints: ['Tick the line that glows when you have done it.', 'Shorter is fine on a busy day. Every day is what counts.'],
+    recap: 'Sa, scale, alankar, taal: ten minutes of riyaz a day.',
+    reminder: 'Sing Sa, aroh-avroh, alankar, taal. Every day.',
+    words: [],
+  },
+];
+// The course a learner sees: H1 to H10, and H11 to H13 when the switch is on.
+export const courseFor = (more: boolean): CourseStep[] => (more ? [...COURSE, ...COURSE_MORE] : COURSE);
+export const chaptersFor = (more: boolean): Chapter[] => (more ? [...CHAPTERS, ...CHAPTERS_MORE] : CHAPTERS);

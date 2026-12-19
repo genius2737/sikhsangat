@@ -1,19 +1,20 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Text, View } from 'react-native';
+import { AccessibilityInfo, Text, View } from 'react-native';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { Button, P, Pill, radius, Screen, type, useTheme } from '@/ui';
 import { LearnPhatti } from '@/art';
 import { StateNote } from '@/page/parts';
-import { DroneControls, HarmoniumGate, Metronome, NotationView } from '@/harmonium/components';
-import { CHAPTERS, COURSE, GLOSSARY, type CourseStep, type PartId } from '@/harmonium/course';
+import { DroneControls, HarmoniumGate, Metronome, NotationView, SaPicker } from '@/harmonium/components';
+import { GLOSSARY, type CourseStep, type PartId } from '@/harmonium/course';
 import { finishWords, harmoniumScore } from '@/harmonium/coach';
 import { CoachLine, ListenToMe, Shabaash, useCoach, usePulse } from '@/harmonium/coachUi';
-import { useFeel, useHarmonium, useInstrument } from '@/harmonium/hooks';
+import { useCourse, useFeel, useHarmonium, useInstrument } from '@/harmonium/hooks';
 import {
-  clampBpm, countLabel, counts, keysOf, MIDDLE_SA, nextStep, offsetText, parseSargam, START_TUTOR, stepOpen, Target, targetsOf, Tutor, tutorPress,
+  clampBpm, countLabel, counts, holdFor, keysOf, MIDDLE_SA, nextStep, offsetText, parseSargam, releasedEarly, START_TUTOR, STEADY_HINT, steadyBeats, stepOpen,
+  Target, targetsOf, Tutor, tutorPress,
 } from '@/harmonium/logic';
 import { PlayingScreen, useKeySound } from '@/harmonium/screens';
-import { big, CheckList, Gurmukhi, HarmoniumDrawing, KeyDrawing, PumpPad, useDemo, WordsBox } from '@/harmonium/tutor';
+import { big, CheckList, Gurmukhi, HarmoniumDrawing, KeyDrawing, PumpPad, TaalPad, useDemo, WordsBox } from '@/harmonium/tutor';
 import { useHarmoniumVoice, VoiceBar } from '@/voice/components';
 
 // One numbered step of Start here: learn (explanation, drawing, Listen), Now you try (the next key glows, gentle
@@ -26,6 +27,7 @@ function Step() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { state, ready } = useHarmonium();
   const { x } = useFeel();
+  const { course: COURSE } = useCourse();
   const i = COURSE.findIndex((s) => s.id === id);
   if (!ready) return <Screen wide><Stack.Screen options={{ title: 'Start here' }} /></Screen>;
   if (i < 0) return <Screen wide><Stack.Screen options={{ title: 'Start here' }} /><StateNote art={LearnPhatti} body="This step is not available." /></Screen>;
@@ -51,6 +53,7 @@ function StepBody({ step, n }: { step: CourseStep; n: number }) {
   const t = useTheme();
   const { state, stepDone } = useHarmonium();
   const { x, f } = useFeel();
+  const { course: COURSE, chapters: CHAPTERS, more } = useCourse();
   const demo = useDemo();
   const sound = useKeySound();
   const [phase, setPhase] = useState<Phase>('learn');
@@ -68,14 +71,28 @@ function StepBody({ step, n }: { step: CourseStep; n: number }) {
   const prev = COURSE[n - 2], next = COURSE[n];
   const hv = useHarmoniumVoice(step, !next, phase, tutor.i, targets, tutor.slips, demo.playing);
 
+  // Toward kirtan (feat_harmonium_course_v2): held notes are checked on counting steps, and taal steps check that the
+  // beats are even. A screen reader presses a key for a fixed moment, so holds are not checked while one is on.
+  const [reader, setReader] = useState(false);
+  useEffect(() => {
+    let live = true;
+    AccessibilityInfo.isScreenReaderEnabled().then((on) => { if (live) setReader(on); }).catch(() => {});
+    const sub = AccessibilityInfo.addEventListener('screenReaderChanged', (on: boolean) => setReader(on));
+    return () => { live = false; sub.remove(); };
+  }, []);
+  const holding = useRef<{ key: number; at: number; need: number } | null>(null);
+  const [holdHint, setHoldHint] = useState<string | null>(null);
+  const beatTimes = useRef<number[]>([]);
   const restart = useCallback(() => {
     demo.stop();
+    holding.current = null; beatTimes.current = []; setHoldHint(null);
     tr.current = START_TUTOR; setTutor(START_TUTOR);
     coach.reset(); setShowing(false);
     setPhase('learn');
   }, [demo, coach]);
   const startTry = useCallback(() => {
     demo.stop();
+    holding.current = null; beatTimes.current = []; setHoldHint(null);
     tr.current = START_TUTOR; setTutor(START_TUTOR);
     coach.reset(); setShowing(false);
     setPhase('try');
@@ -86,8 +103,19 @@ function StepBody({ step, n }: { step: CourseStep; n: number }) {
   const hit = useCallback((got: Target) => {
     if (phase !== 'try' || tr.current.done) return;
     const before = tr.current;
-    const nt = tutorPress(step, targets, before, got, { anyOctave: f.anyOctave, hintAfter: x.hintAfter });
+    let nt = tutorPress(step, targets, before, got, { anyOctave: f.anyOctave, hintAfter: x.hintAfter });
+    if (step.tryIt.kind === 'taal' && nt.i > before.i) {
+      beatTimes.current = [...beatTimes.current, Date.now()];
+      if (nt.done) {
+        const even = steadyBeats(beatTimes.current);
+        if (!even.ok) {
+          beatTimes.current = [];
+          nt = { ...START_TUTOR, slips: nt.slips + 1, hint: STEADY_HINT[even.reason === 'pace' ? 'pace' : 'uneven'] };
+        }
+      }
+    }
     tr.current = nt; setTutor(nt);
+    if (nt.i !== before.i) setHoldHint(null);
     const want = targets[before.i];
     if (typeof want === 'number' && typeof got === 'number') {
       if (nt.i > before.i) coach.hit();
@@ -104,7 +132,28 @@ function StepBody({ step, n }: { step: CourseStep; n: number }) {
   useEffect(() => {
     if (showing && !demo.playing) { setShowing(false); coach.retry(); }
   }, [showing, demo.playing, coach]);
-  const onDown = useCallback((k: number) => { sound.down(k); hit(k); hv.down(); }, [sound, hit, hv]);
+  const onDown = useCallback((k: number) => {
+    sound.down(k); hv.down();
+    const need = more && !reader && phase === 'try' ? holdFor(step, tr.current.i) : 0;
+    // A held note counts when the key is let go after long enough; a wrong key is a slip at once, as before.
+    if (need > 0 && tutorPress(step, targets, tr.current, k, { anyOctave: f.anyOctave }).i > tr.current.i) { holding.current = { key: k, at: Date.now(), need }; return; }
+    hit(k);
+  }, [sound, hit, hv, more, reader, phase, step, targets, f.anyOctave]);
+  const onUp = useCallback((k: number) => {
+    sound.up(k); hv.up();
+    const h = holding.current;
+    if (!h || h.key !== k) return;
+    holding.current = null;
+    if (Date.now() - h.at >= h.need) { hit(k); return; }
+    const c = cs[tr.current.i];
+    const nt = releasedEarly(tr.current, Math.round(c?.beats ?? 2));
+    tr.current = nt; setTutor(nt); setHoldHint(nt.hint);
+  }, [sound, hv, hit, cs]);
+  const onBeat = useCallback((a: 'clap' | 'wave' | 'tap') => {
+    const k = a === 'clap' ? MIDDLE_SA + 12 : a === 'wave' ? MIDDLE_SA - 12 : MIDDLE_SA;
+    sound.down(k); setTimeout(() => sound.up(k), 160);
+    hit(a);
+  }, [sound, hit]);
 
   const want = phase === 'try' ? targets[tutor.i] : undefined;
   const lit = demo.now?.length ? demo.now : typeof want === 'number' && !dim ? [want] : [];
@@ -162,7 +211,9 @@ function StepBody({ step, n }: { step: CourseStep; n: number }) {
           ) : null}
           {step.tryIt.kind === 'checks' ? <View style={{ marginTop: 10 }}><CheckList checks={step.tryIt.checks} at={tutor.i} onTap={(i) => hit(`check-${i}`)} x={x} /></View> : null}
           {step.tryIt.kind === 'pump' ? <View style={{ marginTop: 10 }}><PumpPad count={tutor.i} total={targets.length} onStroke={() => hit('stroke')} x={x} /></View> : null}
+          {step.tryIt.kind === 'taal' ? <View style={{ marginTop: 10 }}><TaalPad beats={targets as ('clap' | 'wave' | 'tap')[]} at={tutor.i} perCycle={targets.length / Math.max(1, step.tryIt.cycles)} onBeat={onBeat} x={x} /></View> : null}
           {keysStep ? <Text style={[type.small, { color: t.sub, fontSize: big(x, 15), marginTop: 8 }]}>{`${tutor.i} of ${targets.length} played. The glowing key on the keyboard below is next.`}</Text> : null}
+          {keysStep && holdHint ? <Text accessibilityLiveRegion="polite" style={[type.bodyStrong, { color: t.ink, fontSize: big(x, 17), lineHeight: big(x, 24), marginTop: 8 }]}>{holdHint}</Text> : null}
           {keysStep ? <CoachLine say={coach.say} showMe={!!coach.help?.showMe || showing} onShowMe={showMe} showing={showing} x={x} />
             : <Text accessibilityLiveRegion="polite" style={[type.body, { color: t.ink, fontSize: big(x, 17), lineHeight: big(x, 24), marginTop: 8, minHeight: big(x, 24) }]}>{tutor.hint ?? ''}</Text>}
         </View>
@@ -185,11 +236,12 @@ function StepBody({ step, n }: { step: CourseStep; n: number }) {
         </View>
       ) : null}
 
+      {step.tools?.includes('sa') ? <View style={{ marginTop: 14 }}><SaPicker x={x} /></View> : null}
       {step.tools?.includes('drone') ? <DroneControls x={x} /> : null}
       {step.tools?.includes('metronome') ? <Metronome x={x} showTaal={false} /> : null}
     </>
   );
-  if (keysStep) return <PlayingScreen title={`Step ${n}`} reading={phase === 'learn'} lit={lit} onDown={onDown} onUp={(k) => { sound.up(k); hv.up(); }}>{body}</PlayingScreen>;
+  if (keysStep) return <PlayingScreen title={`Step ${n}`} reading={phase === 'learn'} lit={lit} onDown={onDown} onUp={onUp}>{body}</PlayingScreen>;
   return <PlainStep title={`Step ${n}`}>{body}</PlainStep>;
 }
 

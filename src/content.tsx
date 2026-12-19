@@ -79,6 +79,7 @@ const DEFAULT_CONFIG: Config = {
   feat_reader_small_player: 'off', // the reader's player can be folded to one small bar
   feat_list_search: 'off', // search inside Sehaj Paath, Amrit Keertan, Karaoke and News
   feat_barakhadi: 'off',
+  feat_harmonium_course_v2: 'off', // Learn Harmonium: chapters H11 to H13 (taal, your own Sa and singing, daily riyaz), held notes checked, honest labels
   feat_search_scopes: 'off', // search everywhere or only in this section, a box in every long list (src/search/scopes.ts)
   feat_download_manager: 'off', // Downloads screen in Saved (sizes, storage used, delete all, retry) and Download only on Wi-Fi; phone app only
   feat_a11y_pass: 'off',
