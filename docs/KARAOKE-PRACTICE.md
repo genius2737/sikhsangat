@@ -238,7 +238,7 @@ is recorded. Turns pause and seek the track, so they are off while a take is rec
 the phone through expo-audio's pitch correction (`setPlaybackRate(rate, 'high')`) and in a browser through
 `preservesPitch`.
 
-**Verified**: `npm run test:sing-guide` (server: 31 checks, including switch off, grade C, hidden, deleted and broken
+**Verified**: `npm run test:sing-guide` (server: 29 checks, including switch off, grade C, hidden, deleted and broken
 files; app logic: 11 tests: matching by line and start, octave-free cents, late voice, results, turns, speeds, log) and
 `npm run typecheck`. **Not tested on a phone**: the microphone and the track together on iOS and Android, the drawing,
 turns with a real recording, the slower speed's sound.
