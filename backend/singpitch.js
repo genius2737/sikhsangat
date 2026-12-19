@@ -6,7 +6,7 @@
 //     sa_guess: { pc, name, share, note } | null,
 //     segments: [{ line_id, start, end, p: [MIDI x 10 every 0.1 s, 0 = no clear note] }] }
 // The notes are measured by a computer from the ragi's own singing. They are never typed in or made up.
-const LIMITS = { segments: 5000, points: 600, low: 300, high: 1000 };
+const LIMITS = { segments: 5000, points: 3000, low: 300, high: 1000 }; // points: five minutes for one sung line (a long alaap included)
 const isNum = (v) => typeof v === 'number' && Number.isFinite(v);
 const isInt = (v) => typeof v === 'number' && Number.isInteger(v);
 const err = (field, message) => Object.assign(new Error(message), { field });
@@ -40,7 +40,8 @@ function checkPitch(raw, id) {
   return out;
 }
 
-// Only files marked usable on the PC (at least half of the sung lines held a clear note) reach the app.
+// Only files marked usable on the PC (at least half of the 0.1 s points inside sung lines held a clear note, and line
+// timings of grade A or B) reach the app.
 const servablePitch = (p) => !!p && p.deployable === 'yes';
 
 module.exports = { checkPitch, servablePitch, LIMITS };

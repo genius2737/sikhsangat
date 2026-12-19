@@ -113,9 +113,11 @@ export function lineState(l: SyncLine, t: number, isFocus: boolean): 'past' | 'n
 
 // Playback time between the player's updates (it reports every 500 ms): the last reported position plus the clock
 // time since, capped, and only while playing. A seek moves the reported position, so the estimate follows at once.
-export function estimateTime(reported: number, reportedAt: number, now: number, playing: boolean): number {
+// rate: the playback speed (practice speed, feat_sing_slow), so the clock between updates runs as slowly as the track.
+export function estimateTime(reported: number, reportedAt: number, now: number, playing: boolean, rate = 1): number {
   if (!playing) return reported;
-  return reported + Math.min(MAX_EXTRAPOLATE, Math.max(0, (now - reportedAt) / 1000));
+  const r = rate > 0 && rate <= 2 ? rate : 1;
+  return reported + Math.min(MAX_EXTRAPOLATE, Math.max(0, ((now - reportedAt) / 1000) * r));
 }
 
 // ---------- the Bani reader ----------

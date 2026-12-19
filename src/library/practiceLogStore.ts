@@ -7,25 +7,34 @@ import { addEntry, parseLog, type PracticeEntry } from './practiceLog';
 const KEY = 'sangat.singLog.v1';
 let log: PracticeEntry[] = [];
 const listeners = new Set<() => void>();
-let loaded = false;
-function load() {
-  if (loaded) return;
-  loaded = true;
-  AsyncStorage.getItem(KEY).then((raw) => { if (raw) { log = parseLog(raw); listeners.forEach((l) => l()); } }).catch(() => {});
+// Read once. A session added before the read has finished waits for it, so it is added to what was kept and never
+// writes over it.
+let loading: Promise<void> | null = null;
+function load(): Promise<void> {
+  if (!loading) {
+    loading = AsyncStorage.getItem(KEY)
+      .then((raw) => { if (raw) { log = parseLog([...parseLog(raw), ...log]); listeners.forEach((l) => l()); } })
+      .catch(() => {});
+  }
+  return loading;
 }
 
 export function addPractice(e: PracticeEntry) {
-  const next = addEntry(log, e);
-  if (next === log) return;
-  log = next;
-  listeners.forEach((l) => l());
-  AsyncStorage.setItem(KEY, JSON.stringify(log)).catch(() => {});
+  load().then(() => {
+    const next = addEntry(log, e);
+    if (next === log) return;
+    log = next;
+    listeners.forEach((l) => l());
+    AsyncStorage.setItem(KEY, JSON.stringify(log)).catch(() => {});
+  });
 }
 
 export function clearPractice() {
-  log = [];
-  listeners.forEach((l) => l());
-  AsyncStorage.removeItem(KEY).catch(() => {});
+  load().then(() => {
+    log = [];
+    listeners.forEach((l) => l());
+    AsyncStorage.removeItem(KEY).catch(() => {});
+  });
 }
 
 export function usePracticeLog(): PracticeEntry[] {

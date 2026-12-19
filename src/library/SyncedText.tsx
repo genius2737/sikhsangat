@@ -25,7 +25,7 @@ const USER_SCROLL_PAUSE_MS = 5000;
 
 // The player reports the time every 500 ms; in between it is estimated from the clock so the highlight moves smoothly.
 // Also used by the kirtan line view (KirtanLines.tsx).
-export function usePlaybackTime(reported: number, playing: boolean) {
+export function usePlaybackTime(reported: number, playing: boolean, rate = 1) {
   const anchor = useRef({ pos: reported, at: Date.now() });
   const [, tick] = useState(0);
   if (anchor.current.pos !== reported) anchor.current = { pos: reported, at: Date.now() };
@@ -34,7 +34,7 @@ export function usePlaybackTime(reported: number, playing: boolean) {
     const id = setInterval(() => tick((n) => n + 1), TICK_MS);
     return () => clearInterval(id);
   }, [playing]);
-  return estimateTime(anchor.current.pos, anchor.current.at, Date.now(), playing);
+  return estimateTime(anchor.current.pos, anchor.current.at, Date.now(), playing, rate);
 }
 
 // Lines wholly before or after the current time get a fixed colour and don't re-render as the time moves.
@@ -67,7 +67,7 @@ export default function SyncedText() {
   const t = useTheme();
   const still = useMotionOff();
   const { on } = useContent();
-  const { item, phase, currentTime } = useListen();
+  const { item, phase, currentTime, speed } = useListen();
   // Sehaj Paath recordings have their own switch (feat_sehaj).
   const id = (on('library') && item?.kind === 'library') || (on('sehaj') && item?.kind === 'sehaj') ? item.id : null;
   const { tm, none } = useWordsState(id);
@@ -75,7 +75,7 @@ export default function SyncedText() {
   const three = on('karaoke_scripts');
   const rp = useRowPrefs();
   const mp = useMeaningPrefs(on('meanings_punjabi')); // Punjabi, Hindi, English first (feat_meanings_punjabi)
-  const now = usePlaybackTime(currentTime, phase === 'playing');
+  const now = usePlaybackTime(currentTime, phase === 'playing', speed);
   const scroll = useRef<ScrollView>(null);
   const ys = useRef<number[]>([]);
   const userAt = useRef(0);

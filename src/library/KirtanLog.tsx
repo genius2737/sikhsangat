@@ -17,9 +17,10 @@ export default function KirtanLog({ trackId }: { trackId: string }) {
     <View style={{ marginTop: 14 }}>
       <Text style={[type.label, { color: t.onNavy, marginBottom: 6 }]}>Your practice</Text>
       <Text style={[type.small, { color: t.onNavySub }]}>
-        Last 7 days: {week.sessions} session{week.sessions === 1 ? '' : 's'} on {week.days} day{week.days === 1 ? '' : 's'}.
+        Last 7 days, all recordings: {week.sessions} session{week.sessions === 1 ? '' : 's'} on {week.days} day{week.days === 1 ? '' : 's'}.
       </Text>
-      {mine.map((e) => <Text key={e.at} style={[type.small, { color: t.onNavy, marginTop: 4 }]}>{entryText(e)}</Text>)}
+      {mine.length ? null : <Text style={[type.small, { color: t.onNavy, marginTop: 4 }]}>No practice on this recording yet.</Text>}
+      {mine.map((e, i) => <Text key={`${e.at}-${i}`} style={[type.small, { color: t.onNavy, marginTop: 4 }]}>{entryText(e)}</Text>)}
       <Text style={[type.small, { color: t.onNavySub, marginTop: 6 }]}>Kept on this phone only.</Text>
       <View style={{ flexDirection: 'row', gap: 8, marginTop: 6 }}>
         <Pressable onPress={() => { if (sure) { clearPractice(); setSure(false); } else setSure(true); }} accessibilityRole="button"

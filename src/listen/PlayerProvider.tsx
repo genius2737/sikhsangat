@@ -579,8 +579,11 @@ export function ListenProvider({ children }: { children: React.ReactNode }) {
   // is at full.
   const [volume, setVolumeState] = useState(1);
   const setVolume = useCallback((v: number) => setVolumeState(Math.max(0, Math.min(1, v))), []);
-  const [speed, setSpeedState] = useState(1);
-  const setSpeed = useCallback((v: number) => setSpeedState(v >= 0.5 && v <= 1 ? v : 1), []);
+  // The practice speed belongs to the track it was chosen on: any other track (the next in a list, a new one) plays at
+  // normal speed from its first moment, with no in-between render at the old speed.
+  const [speedFor, setSpeedFor] = useState<{ v: number; key: string | null }>({ v: 1, key: null });
+  const speed = speedFor.key != null && speedFor.key === (item?.key ?? null) ? speedFor.v : 1;
+  const setSpeed = useCallback((v: number) => setSpeedFor({ v: v >= 0.5 && v <= 1 ? v : 1, key: itemRef.current?.key ?? null }), []);
   // The listener's Volume, Mute and Even volume, saved between sessions (src/listen/volume.ts).
   const [vol, setVol] = useState<VolumeSetting>(DEFAULT_VOLUME);
   // Until storage answers (a few milliseconds) the player stays muted, so a saved Mute is never broken by a track that
@@ -683,7 +686,6 @@ export function ListenProvider({ children }: { children: React.ReactNode }) {
   // Practice speed: a new track starts at normal speed. The player is only touched once a speed other than normal has
   // been chosen, so nothing changes for anyone who never uses it.
   const speedUsed = useRef(false);
-  useEffect(() => { setSpeedState(1); }, [item?.key]);
   useEffect(() => {
     if (speed !== 1) speedUsed.current = true;
     if (!speedUsed.current) return;

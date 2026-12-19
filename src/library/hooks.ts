@@ -197,7 +197,9 @@ export function useKirtanLines(id: string | null): KirtanTimings | null {
 }
 
 // The tune guide of a kirtan track (feat_sing_guide): the ragi's notes per sung line, measured on the owner's PC. Asked
-// for only while the switch is on; kept in memory for this session. null: none for this track (or not loaded yet).
+// for only while the switch is on. A tune found is kept in memory for this session; "no tune yet" is asked again the next
+// time the track is opened (the switch may go on, or the file be added, while the app is open), and so is a failed
+// fetch (offline). null: none for this track (or not loaded yet).
 const tuneCache = new Map<string, Tune | null>();
 export function useTune(id: string | null, enabled: boolean): Tune | null {
   const key = enabled ? id : null;
@@ -208,8 +210,8 @@ export function useTune(id: string | null, enabled: boolean): Tune | null {
     let live = true;
     setTune(null);
     getJson(pitchPath(key)).then(
-      (raw) => { const v = parseTune(raw, key); tuneCache.set(key, v); if (live) setTune(v); },
-      (e) => { if (e instanceof HttpError && e.status === 404) tuneCache.set(key, null); },
+      (raw) => { const v = parseTune(raw, key); if (v) tuneCache.set(key, v); if (live) setTune(v); },
+      () => {},
     );
     return () => { live = false; };
   }, [key]);
