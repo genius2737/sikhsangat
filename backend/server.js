@@ -69,6 +69,7 @@ const review = require('./review');
 const kirtanLib = require('./kirtanlibrary');
 const rowHide = require('./rowhide');
 const kirtanRemoved = require('./kirtanremoved');
+const singPitch = require('./singpitch');
 const ragiNames = require('./raginames');
 const { filterRows } = require('./searchkey.js');
 const adminsearch = require('./adminsearch');
@@ -497,6 +498,10 @@ const CONFIG_FIELDS = [
   { key: 'feat_download_manager', label: 'Feature: Download manager (Saved shows sizes and storage used, Delete all, Retry, and Download only on Wi-Fi; phone app only)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_calendar_nanakshahi', label: 'Feature: Nanakshahi date and month list on the Calendar (2003 Nanakshahi date and months, and every event of the month shown; needs Calendar on)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_practice_score', label: 'Feature: Practice score (word accuracy of a sing-along take, in Library karaoke)', type: 'select', options: ['on', 'off'] },
+  { key: 'feat_sing_guide', label: 'Feature: Tune guide in kirtan karaoke (the ragi\'s own notes for the lit line, your note while you sing, on-the-tune share; needs the PC tune files)', type: 'select', options: ['on', 'off'] },
+  { key: 'feat_sing_turns', label: 'Feature: Sing after the ragi in kirtan karaoke (the ragi sings a line, the app pauses, you sing it back)', type: 'select', options: ['on', 'off'] },
+  { key: 'feat_sing_slow', label: 'Feature: Practice speed in kirtan karaoke (75% or 90% with the pitch kept; takes are recorded at normal speed)', type: 'select', options: ['on', 'off'] },
+  { key: 'feat_sing_log', label: 'Feature: Practice log in kirtan karaoke (your tune-guide and turns sessions, kept on the phone only)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_harmonium_tutor_landscape', label: 'Feature: Harmonium tutor in landscape (a Tutor button on the sideways playing screens: says which key to press next and what a wrong key was)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_keyboard', label: 'Feature: In-app keyboard (English, Hindi and Punjabi keys on every text box, with Phonetic typing)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_web_offline', label: 'Feature: Website works offline (keeps the app shell, shows an offline banner, and answers in 5 seconds when the network is blocked)', type: 'select', options: ['on', 'off'] },
@@ -656,6 +661,20 @@ function timingsFile(id) {
 const trackWords = (id) => { const c = timingsFile(id); return c ? c.data : null; };
 // Kirtan line timings the app may show: graded A or B and deployable (the deploy script copies nothing else).
 const trackLines = (id) => { const c = timingsFile(id); return c && servable(c.kirtan) ? c.kirtan : null; };
+// Tune guide files (feat_sing_guide, backend/singpitch.js): DATA_DIR/singpitch/<id>.json, checked when they change.
+const pitchDir = path.join(DATA_DIR, 'singpitch');
+const pitchCache = new Map();
+function trackPitch(id) {
+  if (!/^[0-9a-f]{12}$/.test(id)) return null;
+  const f = path.join(pitchDir, id + '.json'), m = mtimeOf(f);
+  if (!m) { pitchCache.delete(id); return null; }
+  const c = pitchCache.get(id);
+  if (c && c.m === m) return c.data;
+  let data = null;
+  try { data = singPitch.checkPitch(JSON.parse(fs.readFileSync(f, 'utf8')), id); } catch (e) { console.error(`singpitch/${id}.json not loaded:`, e.message); }
+  pitchCache.set(id, { m, data });
+  return data;
+}
 // What karaoke a Library track has, by exactly the rules of its /words and /lines routes (so a "Sing karaoke" button in
 // the app never opens empty): 'lines' (kirtan line timings, grade A or B, deployable), 'words' (word timings), else ''.
 function karaokeOf(id) {
@@ -727,6 +746,7 @@ function sendCached(req, res, obj) {
 //   /api/library/track/:id                one track
 //   /api/library/track/:id/words          its word timings (hidden in the dashboard, missing or invalid: 404)
 //   /api/library/track/:id/lines          its kirtan line timings (also 404 unless graded A or B and deployable)
+//   /api/library/track/:id/pitch          its tune guide (feat_sing_guide on, lines served, a usable singpitch file; else { id, none })
 //   /api/library/bani/:baniId/tracks      [{ id, title, artist, album, audioUrl, credit }] with timings for that BaniDB bani ([] when none)
 function libraryRoute(req, res, parts, url) {
   // The karaoke lines of a kirtan track are also served while only the Kirtan library (feat_kirtan_library) is on: its
@@ -734,7 +754,8 @@ function libraryRoute(req, res, parts, url) {
   // Next Ragi in the player (src/listen/useRagi.ts) also works for Kirtan library tracks while only it is on: one
   // track, the ragi list and a ragi's tracks, for the kirtan heading only (the Kirtan library's own tracks).
   const cfg = loadConfig();
-  const linesOnly = parts.length === 5 && parts[2] === 'track' && parts[4] === 'lines';
+  // The tune guide follows the lines: served with them, for the same tracks (feat_sing_guide also has to be on).
+  const linesOnly = parts.length === 5 && parts[2] === 'track' && (parts[4] === 'lines' || parts[4] === 'pitch');
   const kirtanOnly = cfg.feat_library === 'off' && cfg.feat_kirtan_library === 'on';
   const kh = kirtanLib.KIRTAN_HEADING;
   const ragiCall = kirtanOnly && ((parts.length === 4 && parts[2] === 'track')
@@ -755,6 +776,11 @@ function libraryRoute(req, res, parts, url) {
   if (parts.length === 5 && parts[2] === 'track' && parts[4] === 'lines') {
     const k = index && index.track(parts[3]) && librarySettings().words[parts[3]] !== false ? trackLines(parts[3]) : null;
     return k ? sendCached(req, res, k) : send(res, index && index.track(parts[3]) ? 200 : 404, index && index.track(parts[3]) ? { id: parts[3], none: true } : { error: 'No such track' });
+  }
+  if (parts.length === 5 && parts[2] === 'track' && parts[4] === 'pitch') {
+    const known = !!(index && index.track(parts[3]));
+    const tune = known && cfg.feat_sing_guide === 'on' && librarySettings().words[parts[3]] !== false && trackLines(parts[3]) ? trackPitch(parts[3]) : null;
+    return tune && singPitch.servablePitch(tune) ? sendCached(req, res, tune) : send(res, known ? 200 : 404, known ? { id: parts[3], none: true } : { error: 'No such track' });
   }
   const forBani = (id) => (!index ? [] : loadConfig().feat_bani_audio_fix === 'on' ? baniTracksFixed(index, id) : baniTracks(index, id));
   if (parts.length === 5 && parts[2] === 'bani' && parts[4] === 'tracks') {

@@ -29,6 +29,7 @@
     "test:timing-audit": "node scripts/timing-audit/audit.test.cjs && node scripts/timing-audit/fix-unsung-overlaps.test.cjs",
     "test:singing": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/library/singing.test.mjs",
     "test:practice-score": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/library/practiceScore.test.mjs",
+    "test:sing-guide": "node backend/singpitch.test.js && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/library/singGuide.test.mjs",
     "test:export": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/library/exportTag.test.mjs",
     "test:workflow": "node scripts/workflow/workflow.test.cjs",
     "timing:audit": "node scripts/timing-audit/audit.cjs",

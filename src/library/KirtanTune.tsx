@@ -1,0 +1,141 @@
+// Tune guide (feat_sing_guide), on the karaoke card of a kirtan recording that has line timings and a tune file: a thin
+// strip under the lit line draws how the ragi's own notes rise and fall in that line, a marker shows where the
+// recording is, and with Listen to me a dot shows the note you are singing. When you stop listening, it says how much
+// of your singing was on the tune, line by line (src/library/singGuide.ts).
+//
+// Honest limits, said on screen too:
+//  - The ragi's notes were measured by a computer from the separated voice (scripts/sing/sing-prep.ps1). Where the
+//    instruments are loud they can be off, and where no clear note was found nothing is drawn.
+//  - Your note is compared without the octave, and with a short allowance for a late voice.
+//  - Nothing is recorded, kept or sent: each microphone buffer is turned into a note and dropped. Listening is off
+//    while a take is being recorded (the take holds the microphone).
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Pressable, Text, View } from 'react-native';
+import Svg, { Circle, Line, Polyline } from 'react-native-svg';
+import { MIN_TOUCH, type, useTheme, radius } from '@/ui';
+import { useListen } from '@/listen/PlayerProvider';
+import { askMic, MicStream } from '@/harmonium/mic';
+import { midiOfHz, type Pitch } from '@/harmonium/coach';
+import { useTune } from './hooks';
+import type { KirtanTimings } from './kirtansync';
+import { bestCents, heightOf, matchTune, onTune, tuneFeedback, tuneResult, tuneScore, tuneShape, type SingerSample } from './singGuide';
+import { addPractice } from './practiceLogStore';
+
+const STRIP_H = 56;
+const MAX_SAMPLES = 6000; // ten minutes at ten readings a second
+
+class MicBoundary extends React.Component<{ onFail: () => void; children: React.ReactNode }, { failed: boolean }> {
+  state = { failed: false };
+  static getDerivedStateFromError() { return { failed: true }; }
+  componentDidCatch() { this.props.onFail(); }
+  render() { return this.state.failed ? null : this.props.children; }
+}
+
+type Mic = 'off' | 'asking' | 'on' | 'denied' | 'unavailable';
+
+// log: keep the session in the practice log (feat_sing_log, this phone only).
+export default function KirtanTune({ tm, current, now, recording = false, log = false }: { tm: KirtanTimings; current: number; now: number; recording?: boolean; log?: boolean }) {
+  const t = useTheme();
+  const { phase, item } = useListen();
+  const tune = useTune(tm.id, true);
+  const matched = useMemo(() => matchTune(tm, tune), [tm, tune]);
+  const [width, setWidth] = useState(0);
+  const [mic, setMic] = useState<Mic>('off');
+  const [singer, setSinger] = useState<number | null>(null);
+  const [feedback, setFeedback] = useState<string[] | null>(null);
+  const samples = useRef<SingerSample[]>([]);
+  const nowRef = useRef(now);
+  nowRef.current = now;
+  const playingRef = useRef(phase === 'playing');
+  playingRef.current = phase === 'playing';
+
+  // A new track, or a take starting, ends listening.
+  useEffect(() => { setMic('off'); setSinger(null); setFeedback(null); samples.current = []; }, [tm.id]);
+  useEffect(() => { if (recording) setMic((m) => (m === 'on' ? 'off' : m)); }, [recording]);
+
+  const onPitch = useCallback((p: Pitch | null) => {
+    const midi = p ? midiOfHz(p.hz) : null;
+    setSinger(midi);
+    if (playingRef.current && samples.current.length < MAX_SAMPLES) samples.current.push({ t: nowRef.current, midi });
+  }, []);
+  const fail = useCallback((why: 'denied' | 'unavailable') => setMic(why), []);
+  const failSoft = useCallback(() => setMic('unavailable'), []);
+
+  if (!tune) return null;
+
+  const start = async () => {
+    setFeedback(null); samples.current = [];
+    setMic('asking');
+    const a = await askMic();
+    setMic(a === 'granted' ? 'on' : a);
+  };
+  const stop = () => {
+    setMic('off'); setSinger(null);
+    const r = tuneResult(tm, matched, samples.current);
+    setFeedback(tuneFeedback(tm, r));
+    if (log) addPractice({ at: Date.now(), trackId: tm.id, title: item?.title ?? '', kind: 'tune', lines: r.lines.length, score: tuneScore(r) });
+    samples.current = [];
+  };
+
+  const seg = current >= 0 ? matched[current] : null;
+  const shape = tuneShape(seg);
+  const inLine = !!seg && now >= seg.start && now < seg.end;
+  const xOf = (sec: number) => (seg && width ? ((sec - seg.start) / (seg.end - seg.start)) * width : 0);
+  const yOf = (note: number) => (shape ? 4 + (1 - heightOf(note, shape.low, shape.high)) * (STRIP_H - 8) : STRIP_H / 2);
+  // The ragi's line as one or more runs of points (a gap where no clear note was found).
+  const runs: string[] = [];
+  if (shape && seg && width) {
+    let run: string[] = [];
+    shape.points.forEach((v, i) => {
+      if (v == null) { if (run.length > 1) runs.push(run.join(' ')); run = []; return; }
+      run.push(`${xOf(seg.start + (i + 0.5) * 0.1).toFixed(1)},${yOf(v).toFixed(1)}`);
+    });
+    if (run.length > 1) runs.push(run.join(' '));
+  }
+  const cents = mic === 'on' && singer != null && inLine ? bestCents(seg, now, singer) : null;
+  const near = cents != null && onTune(cents);
+
+  const btn = (label: string, a11y: string, onPress: () => void, disabled = false) => (
+    <Pressable key={label} onPress={onPress} disabled={disabled} accessibilityRole="button" accessibilityLabel={a11y} accessibilityState={{ disabled }}
+      style={({ pressed }) => [{ minHeight: MIN_TOUCH, paddingHorizontal: 14, borderRadius: radius.chip, borderWidth: 1, borderColor: t.onNavySub, alignItems: 'center', justifyContent: 'center', opacity: disabled ? 0.4 : 1 }, pressed && { opacity: 0.85 }]}>
+      <Text style={[type.label, { color: t.onNavy }]}>{label}</Text>
+    </Pressable>
+  );
+
+  return (
+    <View style={{ marginTop: 14 }}>
+      <Text style={[type.label, { color: t.onNavy, marginBottom: 6 }]}>Tune guide</Text>
+      <View onLayout={(e) => setWidth(Math.round(e.nativeEvent.layout.width))}
+        accessible accessibilityLabel={shape ? `The ragi's tune for this line${cents != null ? `; you are ${near ? 'on the tune' : cents < 0 ? 'below the tune' : 'above the tune'}` : ''}` : 'No tune for this line'}
+        style={{ height: STRIP_H, borderRadius: radius.chip, borderWidth: 1, borderColor: 'rgba(255,255,255,0.12)', overflow: 'hidden', justifyContent: 'center' }}>
+        {shape && width ? (
+          <Svg width={width} height={STRIP_H}>
+            {runs.map((pts, i) => <Polyline key={i} points={pts} fill="none" stroke={t.accent} strokeWidth={3} strokeLinecap="round" strokeLinejoin="round" />)}
+            {inLine ? <Line x1={xOf(now)} y1={0} x2={xOf(now)} y2={STRIP_H} stroke={t.onNavySub} strokeWidth={1} /> : null}
+            {cents != null && singer != null ? <Circle cx={xOf(now)} cy={yOf(singer)} r={7} fill={near ? t.accent : 'transparent'} stroke={t.onNavy} strokeWidth={2} /> : null}
+          </Svg>
+        ) : (
+          <Text style={[type.small, { color: t.onNavySub, paddingHorizontal: 10 }]}>{current < 0 ? 'The tune shows when a line is sung.' : 'No tune measured for this line.'}</Text>
+        )}
+      </View>
+      {mic === 'on' ? (
+        <Text style={[type.small, { color: t.onNavy, marginTop: 6 }]} accessibilityLiveRegion="polite">
+          {phase !== 'playing' ? 'Play the recording to sing along.' : cents == null ? (inLine ? 'Listening… sing with the ragi.' : 'Listening… waiting for the next line.') : near ? 'On the tune.' : cents < 0 ? 'A little low.' : 'A little high.'}
+        </Text>
+      ) : null}
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 8 }}>
+        {mic === 'on'
+          ? btn('Stop listening', 'Stop listening and show how close to the tune you were', stop)
+          : btn('Listen to me', 'Listen to my singing and show my note against the ragi\'s tune', start, recording || mic === 'asking')}
+      </View>
+      {mic === 'on' ? <MicBoundary onFail={failSoft}><MicStream onPitch={onPitch} onFail={fail} /></MicBoundary> : null}
+      {recording ? <Text style={[type.small, { color: t.onNavySub, marginTop: 6 }]}>Listen to me is off while a take is being recorded.</Text> : null}
+      {mic === 'denied' ? <Text style={[type.small, { color: t.onNavySub, marginTop: 6 }]}>The microphone is not allowed. You can allow it in the phone's settings; the guide line still shows.</Text> : null}
+      {mic === 'unavailable' ? <Text style={[type.small, { color: t.onNavySub, marginTop: 6 }]}>The microphone could not be used here. The guide line still shows.</Text> : null}
+      {feedback ? feedback.map((f, i) => <Text key={i} style={[type.small, { color: t.onNavy, marginTop: 6 }]} accessibilityLiveRegion="polite">{f}</Text>) : null}
+      <Text style={[type.small, { color: t.onNavySub, marginTop: 6 }]}>
+        The tune is measured by a computer from the ragi's own singing; it can be off where the instruments are loud. Your note counts in any octave. Use headphones so the microphone hears only you. Nothing is recorded.{tune.sa ? ` The ragi's resting note sounds like ${tune.sa} (a guess; set Sa by ear).` : ''}
+      </Text>
+    </View>
+  );
+}

@@ -12,7 +12,8 @@ import { aidsFromPage, aidsFromShabad, shabadsOf, type LineAids } from './kirtan
 import { angUrl, angsAhead, wantOfAng, keepRecent } from './rowsLogic';
 import { fetchJson } from '@/api/banidb';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { HttpError, getJson, linesPath, wordsPath } from './api';
+import { HttpError, getJson, linesPath, pitchPath, wordsPath } from './api';
+import { parseTune, type Tune } from './singGuide';
 import { dropSavedWords, keepWords, readSavedWords } from './offline';
 
 // loading: first answer pending. offline: no connection (or no server in this build). error: the server answered badly.
@@ -193,6 +194,26 @@ export function useKirtanLines(id: string | null): KirtanTimings | null {
     return () => { live = false; };
   }, [id]);
   return tm;
+}
+
+// The tune guide of a kirtan track (feat_sing_guide): the ragi's notes per sung line, measured on the owner's PC. Asked
+// for only while the switch is on; kept in memory for this session. null: none for this track (or not loaded yet).
+const tuneCache = new Map<string, Tune | null>();
+export function useTune(id: string | null, enabled: boolean): Tune | null {
+  const key = enabled ? id : null;
+  const [tune, setTune] = useState<Tune | null>(() => (key && tuneCache.get(key)) || null);
+  useEffect(() => {
+    if (!key) { setTune(null); return; }
+    if (tuneCache.has(key)) { setTune(tuneCache.get(key) ?? null); return; }
+    let live = true;
+    setTune(null);
+    getJson(pitchPath(key)).then(
+      (raw) => { const v = parseTune(raw, key); tuneCache.set(key, v); if (live) setTune(v); },
+      (e) => { if (e instanceof HttpError && e.status === 404) tuneCache.set(key, null); },
+    );
+    return () => { live = false; };
+  }, [key]);
+  return tune;
 }
 
 // Transliterations and meanings for a kirtan track's lines, from BaniDB (GET /v2/shabads/:id), only for lines whose

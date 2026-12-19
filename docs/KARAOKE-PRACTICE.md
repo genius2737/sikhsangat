@@ -200,3 +200,48 @@ Verified: `test:singing` 8 (leak: none for singing that spills a little, none on
 (harmonium keys sound while the karaoke track keeps playing, the card says there is no tutor guidance; the "what is
 sung over" note; Voice earlier). **Not tested on a phone**: latency values, harmonium and recording together on iOS
 and Android audio modes, Bluetooth.
+
+## Tune guide, Sing after the ragi, practice speed and practice log (19 Dec 2026)
+
+Four parts of StarMaker-style practice, each behind its own switch, all **off** by default. They sit on the karaoke card
+of a Kirtan library recording that has line timings (grade A or B), under the lines. None of them changes the timing,
+the timing files, how the lines are lit, or any Gurbani text.
+
+| Switch | What it shows |
+| --- | --- |
+| `feat_sing_guide` | **Tune guide**: a strip under the lit line draws how the ragi's own notes rise and fall in that line. With **Listen to me** a dot shows your note (filled when on the tune). **Stop listening** says how much of your singing was on the tune, and which line to practise again. |
+| `feat_sing_turns` | **Sing after the ragi**: the ragi sings one line, the recording pauses and the same line shows with "Your turn" for as long as the ragi took (plus a second), then the next line plays. Again, Next, Stop. |
+| `feat_sing_slow` | **Practice speed**: 75%, 90% or Normal, with the pitch kept. A take is always recorded at normal speed. |
+| `feat_sing_log` | **Your practice**: the last sessions on this recording and the last 7 days, kept on the phone only, with Clear. |
+
+**Where the tune comes from.** `scripts/sing/sing-prep.ps1` runs on the owner's PC with free tools, under
+`L:\Gurbani App Data\sing` only: Demucs (htdemucs) separates the ragi's voice, and pYIN (librosa) measures one note every
+0.1 s inside each sung line of the timing file. The file `DATA_DIR/singpitch/<track id>.json` holds MIDI x 10 per point
+(0 = no clear note). It is marked usable when at least half of the sung lines held a clear note; `-Action deploy` copies
+only usable files, and skips tracks deleted in the dashboard. Nothing is typed in by hand, and nothing is invented: a line
+without a clear note shows no guide. First real run (19 Dec 2026): track 000cd0c038c5, 389 s, 93% of sung points with a
+note.
+
+**Server.** `GET /api/library/track/:id/pitch` (`backend/singpitch.js`) answers only when `feat_sing_guide` is on, the
+same track's `/lines` would be served (grade A or B, deployable, not hidden, not removed) and the file passes the check;
+otherwise `{ id, none: true }`. Same cache headers as `/lines`.
+
+**How your note is judged** (`src/library/singGuide.ts`). The pitch finder is the harmonium coach's
+(`src/harmonium/coach.ts`). Your note is compared without the octave (a woman or child singing an octave above a male
+ragi is not wrong), against the ragi's notes within 0.35 s of the moment (a late voice is not wrong), and counts as on the
+tune within 50 cents. Fewer than 5 voiced readings in a line: "too little heard to say". It is the pitch part only: there
+is still no overall score while the words are not checked.
+
+**Honest limits.** The tune is measured by a computer: where the instruments are loud it can be off, and that is said on
+the card. Listen to me records nothing (each microphone buffer is turned into a note and dropped) and is off while a take
+is recorded. Turns pause and seek the track, so they are off while a take is recorded. Slower speed keeps the pitch on
+the phone through expo-audio's pitch correction (`setPlaybackRate(rate, 'high')`) and in a browser through
+`preservesPitch`.
+
+**Verified**: `npm run test:sing-guide` (server: 29 checks, including switch off, grade C, hidden, deleted and broken
+files; app logic: 11 tests: matching by line and start, octave-free cents, late voice, results, turns, speeds, log) and
+`npm run typecheck`. **Not tested on a phone**: the microphone and the track together on iOS and Android, the drawing,
+turns with a real recording, the slower speed's sound.
+
+**Not built** (needs the owner first): a backing track without the ragi's voice (written permission from SikhLive.com to
+play edited copies to users, and paid hosting), key change, voice effects.
