@@ -7,9 +7,9 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Sharing from 'expo-sharing';
 import { File, Paths } from 'expo-file-system';
 import { API_URL, useContent } from '@/content';
-import type { Summary } from '../../backend/progress.js';
-import { afterSync, allowedSections, baseFor, cleanCode, collect, endsSession, hasProgress, keysFor, mustAsk, only, parseBase, parseSession, problem, Provider, Session, signedIn, SocialConfig, SocialCredential } from './logic';
-import { flushAll, synced } from './registry';
+import type { Section, Summary } from '../../backend/progress.js';
+import { afterSync, allowedSections, baseFor, cleanCode, collect, endsSession, hasProgress, keysFor, MIRRORED, mustAsk, only, oversized, parseSession, problem, Provider, Session, signedIn, SocialConfig, SocialCredential } from './logic';
+import { accountChanged, flushAll, hasFlusher, synced } from './registry';
 import { migrateLettersProgress } from '@/learn/lettersMigrate';
 import { S } from './strings';
 
@@ -86,9 +86,11 @@ export async function recover(username: string, code: string, password: string):
   return r.recoveryCode;
 }
 // Progress stays on this phone.
+// Saved items and Simran stay too, but the Simran counts from the account's other phones are taken off this phone.
 export async function signOut() {
   const s = session;
   await setSession(null);
+  await accountChanged();
   if (s && s.token) await call('POST', '/signout', {}, s.token).catch(() => {});
 }
 
@@ -100,16 +102,20 @@ export const socialApi = {
 // Sections behind their own switch (affirmation lists: feat_affirm_edit; Saved and Simran: feat_sync_saved_simran) are
 // read, sent and written back only while it is on. Set by useAutoSave from the dashboard switches.
 let sections = allowedSections(() => false);
-const readProgress = async () => {
+// The sections to sync now: those switched on, and of the copies kept by a store (Saved, Simran) only while that store
+// is ready to take the answer in.
+const syncable = () => sections.filter((s) => !MIRRORED[s] || hasFlusher(MIRRORED[s]!));
+const readProgress = async (secs: Section[]) => {
   await migrateLettersProgress(AsyncStorage); // progress saved under the old key counts too
   await flushAll(); // copies kept for syncing (Saved, Simran) are brought up to date first
-  return Object.fromEntries(await AsyncStorage.multiGet(keysFor(sections)));
+  return Object.fromEntries(await AsyncStorage.multiGet(keysFor(secs)));
 };
 // Signs in, or makes the account the first time. Progress already on this phone waits for addPhoneProgress().
 export async function socialSignIn({ appleCode, ...credential }: SocialCredential) {
   await load();
   const previous = session;
-  const guest = hasProgress(await readProgress(), sections);
+  const secs = syncable();
+  const guest = hasProgress(await readProgress(secs), secs);
   const r = await call('POST', '/social/signin', credential);
   const paused = mustAsk(previous, r.account, guest);
   await setSession({ username: r.username, token: r.token, expiresAt: r.expiresAt, syncedAt: 0, account: r.account, via: credential.provider, ...(paused ? { paused } : {}) });
@@ -136,6 +142,7 @@ export async function deleteAccount(proof: { password: string; appleCode?: strin
   await call('DELETE', '', proof, session.token);
   await setSession(null);
   await AsyncStorage.multiRemove([BASE_KEY, BASE_OWNER_KEY]).catch(() => {});
+  await accountChanged();
 }
 export async function accountInfo(): Promise<{ username: string; syncedAt: number; summary: Summary; methods: ('password' | Provider)[] } | null> {
   if (!signedIn(session)) return null;
@@ -151,14 +158,21 @@ export function saveNow(): Promise<void> {
   running ??= (async () => {
     try {
       const token = session!.token;
-      const secs = sections;
-      const before = await readProgress();
-      const sent = collect(before, secs);
       const account = session!.account ?? '';
-      const [[, rawBase], [, owner]] = await AsyncStorage.multiGet([BASE_KEY, BASE_OWNER_KEY]).catch(() => [[BASE_KEY, null], [BASE_OWNER_KEY, null]] as [string, string | null][]);
+      const [[, rawBase], [, owner]] = await AsyncStorage.multiGet([BASE_KEY, BASE_OWNER_KEY]);
+      // This phone last synced with another account: nothing from that account's other phones goes to this one.
+      if (account && owner != null && owner !== account) await accountChanged();
+      let secs = syncable();
+      const all = collect(await readProgress(secs), secs);
+      const big = oversized(all); // left out this time, so the rest still saves; their copies here stay as they are
+      secs = secs.filter((s) => !big.includes(s));
+      const sent = only(all, secs);
       const base = baseFor(rawBase, owner, account, secs);
       const r = await call('POST', '/sync', { progress: sent, base }, token);
-      const { save, base: next } = afterSync(r.progress, await readProgress(), sent, secs);
+      // Sections the server did not take (switched off there, or too large) are not written back here.
+      const skipped: string[] = Array.isArray(r.skipped) ? r.skipped : [];
+      const used = secs.filter((s) => !skipped.includes(s));
+      const { save, base: next } = afterSync(r.progress, await readProgress(used), only(sent, used), used);
       const pairs = Object.entries(save);
       if (pairs.length) await AsyncStorage.multiSet(pairs);
       await AsyncStorage.multiSet([[BASE_KEY, JSON.stringify(next)], [BASE_OWNER_KEY, account]]);

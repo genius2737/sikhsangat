@@ -6,8 +6,8 @@ import { useEffect, useRef } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { API_URL, useContent } from '@/content';
 import { useApp } from '@/store';
-import { beforeSync, onSynced } from './registry';
-import { applySaved, applySimran, parseCopy, readSavedCopy, readSimranCopy, SAVED_KEY, savedCopy, savedEmpty, SIMRAN_KEY, simranCopyFor, type SavedCopy, type SimranCopy } from './mirror';
+import { beforeSync, onAccountChange, onSynced } from './registry';
+import { applySaved, applySimran, leaveAccount, parseCopy, readSavedCopy, readSimranCopy, SAVED_KEY, savedCopy, savedEmpty, SIMRAN_KEY, simranCopyFor, type SavedCopy, type SimranCopy } from './mirror';
 
 const newId = () => Array.from({ length: 16 }, () => 'abcdefghijkmnpqrstuvwxyz23456789'[Math.floor(Math.random() * 32)]).join('');
 
@@ -19,10 +19,12 @@ export function useSyncSavedSimran() {
   latest.current = state;
   // The copies as last written on this phone (null: none yet). Read from storage once.
   const written = useRef<{ saved: SavedCopy | null; simran: SimranCopy | null; loaded: Promise<void> | null }>({ saved: null, simran: null, loaded: null });
+  // A failed read is tried again next time and nothing is written meanwhile: writing as if there were no copy would
+  // give this phone a new id, and its counts would then be in the account twice.
   const load = () => (written.current.loaded ??= AsyncStorage.multiGet([SAVED_KEY, SIMRAN_KEY]).then(([[, a], [, b]]) => {
     written.current.saved = readSavedCopy(parseCopy(a));
     written.current.simran = readSimranCopy(parseCopy(b));
-  }).catch(() => {}));
+  }).catch((e) => { written.current.loaded = null; throw e; }));
 
   // Write the copies now, from the latest state. Runs before every sync reads them, and a moment after each change.
   const flush = useRef(async () => {
@@ -35,6 +37,18 @@ export function useSyncSavedSimran() {
     if (sm) { pairs.push([SIMRAN_KEY, JSON.stringify(sm)]); w.simran = sm; }
     if (pairs.length) await AsyncStorage.multiSet(pairs);
   });
+
+  // Leaving an account works whether or not the switch is on now: counts from its other phones never stay behind.
+  useEffect(() => {
+    if (!ready) return;
+    onAccountChange('saved-simran', async () => {
+      await load();
+      const { copy } = leaveAccount(latest.current, written.current.simran);
+      applySynced((st) => leaveAccount(st, null).slice); // worked out from the state as it is when applied
+      if (copy) { written.current.simran = copy; await AsyncStorage.setItem(SIMRAN_KEY, JSON.stringify(copy)); }
+    });
+    return () => onAccountChange('saved-simran', null);
+  }, [ready, applySynced]);
 
   useEffect(() => {
     if (!enabled) return;
@@ -62,5 +76,5 @@ export function useSyncSavedSimran() {
     if (!enabled) return;
     const t = setTimeout(() => { flush.current().catch(() => {}); }, 500);
     return () => clearTimeout(t);
-  }, [enabled, state.favorites, state.favFolders, state.favMeta, state.simran, state.simranGoals, state.simranOthers]);
+  }, [enabled, state.favorites, state.favFolders, state.favMeta, state.simran, state.simranOthers]);
 }

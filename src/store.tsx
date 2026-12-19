@@ -24,7 +24,7 @@ type Ctx = {
   clearProgress: () => void;
   markRead: (key: string) => void;
   // Save my progress online (feat_sync_saved_simran): puts the account's merged Saved items and Simran counts in.
-  applySynced: (fn: (s: State) => Partial<Pick<State, 'favorites' | 'favFolders' | 'favMeta' | 'favSeeded' | 'simran' | 'simranGoals' | 'simranOthers'>>) => void;
+  applySynced: (fn: (s: State) => Partial<Pick<State, 'favorites' | 'favFolders' | 'favMeta' | 'favSeeded' | 'simran' | 'simranOthers'>>) => void;
 };
 
 const AppCtx = createContext<Ctx>(null as unknown as Ctx);

@@ -30,7 +30,10 @@ const SECTIONS = {
   saved: 'sangat-saathi:sync:saved:v1',
   simran: 'sangat-saathi:sync:simran:v1',
 };
-const MAX_BYTES = 1_500_000; // one person's progress, as JSON
+const MAX_BYTES = 1_500_000; // one person's progress, as JSON (without Saved and Simran, which have their own limit)
+// Saved items and Simran each have their own limit, so a very long saved list can never stop learning progress from
+// saving: a copy over it is left out (the account keeps its last one) and the phone is told.
+const SECTION_MAX_BYTES = { saved: 1_000_000, simran: 500_000 };
 const MAX_KEYS = 5000; // entries in one list of items
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 const LEVELS = 10;
@@ -209,7 +212,7 @@ const affirmLists = {
 // nothing is ever lost the first time; a removal can only count once there is a base to compare with.
 function set3(r, l, b) {
   const R = new Set(r), L = new Set(l), B = new Set(b);
-  return [...new Set([...l, ...r])].filter((x) => (L.has(x) && R.has(x)) || (L.has(x) && !B.has(x)) || (R.has(x) && !B.has(x)));
+  return [...new Set([...r, ...l])].filter((x) => (L.has(x) && R.has(x)) || (L.has(x) && !B.has(x)) || (R.has(x) && !B.has(x)));
 }
 const FAV_KEY = 220, FAV_ITEMS = 5000;
 const favFolder = (x) => {
@@ -237,12 +240,19 @@ const saved = {
       const keys = set3(fr ? fr.keys : [], fl ? fl.keys : [], fb ? fb.keys : []).filter((k) => have.has(k));
       return { id, name, keys };
     });
+    // Two phones that each made a folder of the same name: one folder (the first one's id) holding both sets of keys.
+    const byName = new Map();
+    for (const f of folders) {
+      const k = f.name.toLowerCase(), o = byName.get(k);
+      if (o) o.keys = [...new Set([...o.keys, ...f.keys])].slice(0, 2000); else byName.set(k, f);
+    }
+    const merged = [...byName.values()].slice(0, 50);
     const meta = {};
     for (const k of favorites) { const m = l.meta[k] || r.meta[k]; if (m) meta[k] = m; }
-    return { favorites, folders, meta };
+    return { favorites, folders: merged, meta };
   },
 };
-// Simran: each phone's own count for each day, kept apart (a counter per phone), and that day's goal. A phone only ever
+// Simran: each phone's own count for each day, kept apart (a counter per phone). Goals stay on each phone. A phone only ever
 // sends its own counts, as totals rather than changes, so sending the same copy twice (an answer lost on a bad
 // connection) never counts anything twice, and a phone never changes another phone's counts. The count shown is the sum
 // over phones. `at` grows each time a phone's counts change, so an older copy of a phone's counts never wins over a newer
@@ -250,7 +260,7 @@ const saved = {
 const SIMRAN_MAX = 10_000_000, DEVICES = 20;
 const dayMap = (v, lo, hi) => {
   const out = {};
-  for (const [k, x] of Object.entries(obj(v)).sort((a, c) => (a[0] < c[0] ? -1 : 1)).slice(-5000)) if (DAY.test(k) && typeof x === 'number' && Number.isFinite(x) && Math.round(x) !== 0) out[k] = int(Math.round(x), lo, hi);
+  for (const [k, x] of Object.entries(obj(v)).sort((a, c) => (a[0] < c[0] ? -1 : 1)).slice(-1000)) if (DAY.test(k) && typeof x === 'number' && Number.isFinite(x) && Math.round(x) !== 0) out[k] = int(Math.round(x), lo, hi);
   return out;
 };
 const newest = (devices) => Object.fromEntries(Object.entries(devices).sort((a, c) => c[1].at - a[1].at).slice(0, DEVICES));
@@ -258,12 +268,9 @@ const simran = {
   pick: (v) => {
     const o = obj(v);
     const devices = map(o.devices, (x) => (isObj(x) ? { at: stamp(x.at), days: dayMap(x.days, -SIMRAN_MAX, SIMRAN_MAX) } : null), 100, 40);
-    return { devices: newest(devices), goals: dayMap(o.goals, 1, 100000) };
+    return { devices: newest(devices) };
   },
-  merge: (r, l) => ({
-    devices: newest(eachKey(r.devices, l.devices, (a, c) => (c.at >= a.at ? c : a))),
-    goals: eachKey(r.goals, l.goals, (a, c) => c), // a day's goal: this copy's choice
-  }),
+  merge: (r, l) => ({ devices: newest(eachKey(r.devices, l.devices, (a, c) => (c.at >= a.at ? c : a))) }),
 };
 // The count for each day: the sum over phones, never below 0. Days with no count are left out.
 function simranTotals(section) {
@@ -303,4 +310,4 @@ function summary(progress) {
   };
 }
 
-module.exports = { SECTIONS, MAX_BYTES, clean, merge, summary, simranTotals };
+module.exports = { SECTIONS, MAX_BYTES, SECTION_MAX_BYTES, clean, merge, summary, simranTotals };

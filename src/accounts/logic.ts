@@ -1,6 +1,6 @@
 // Save my progress online: the pure parts, tested with Node (src/accounts/logic.test.mjs). No React, no storage.
 // Which saved keys may leave the phone and how two copies merge live in backend/progress.js, shared with the server.
-import { SECTIONS, clean, merge, type Progress, type Section, type Summary } from '../../backend/progress.js';
+import { SECTIONS, SECTION_MAX_BYTES, clean, merge, type Progress, type Section, type Summary } from '../../backend/progress.js';
 import type { S } from './strings';
 
 export type Message = keyof typeof S;
@@ -14,6 +14,13 @@ export const NEVER_SYNCED = ['sangat-saathi:familytree:v1', 'sangat-saathi:harmo
 export const GATED: Partial<Record<Section, string>> = { affirm_lists: 'affirm_edit', saved: 'sync_saved_simran', simran: 'sync_saved_simran' };
 export const allowedSections = (on: (flag: string) => boolean): Section[] => SECTION_NAMES.filter((s) => !GATED[s] || on(GATED[s]!));
 export const keysFor = (sections: Section[]) => sections.map((s) => SECTIONS[s]);
+// Sections synced from a copy that a store keeps for this (src/accounts/mirror.ts): they are synced only while that
+// store is ready to take the answer in, so an answer is never written where nothing puts it into the app.
+export const MIRRORED: Partial<Record<Section, string>> = { saved: 'saved-simran', simran: 'saved-simran' };
+// Sections over their own size limit (Saved, Simran): left out of this sync, so learning progress still saves.
+export function oversized(p: Progress): Section[] {
+  return (Object.keys(SECTION_MAX_BYTES) as Section[]).filter((s) => p[s] && JSON.stringify(p[s]).length > (SECTION_MAX_BYTES as Record<string, number>)[s]);
+}
 // Only the given sections of a progress copy.
 export function only(p: Progress, sections: Section[]): Progress {
   const out: Progress = {};
@@ -106,10 +113,10 @@ export const mustAsk = (previous: Session | null, account: string, guest: boolea
 export const signedIn = (s: Session | null, now = Date.now()): s is Session => !!s && !!s.token && s.expiresAt > now;
 export const parseBase = (raw: string | null | undefined): Progress => clean(parse(raw) ?? {});
 // The base to send: the one kept for this account (signing out keeps it, for signing in again), only the sections
-// switched on. Another account, or a base kept before accounts were known, starts with none ({}), so the copies are
-// joined and nothing is lost. account: '' when not known (an older session): the base is used as before.
+// switched on. Another account starts with none ({}), so the copies are joined and nothing is lost. account: '' when not known (an older session): the base is used as before.
 export function baseFor(raw: string | null | undefined, owner: string | null | undefined, account: string, sections: Section[]): Progress {
-  if (account && owner !== account) return {};
+  // No owner: a base kept before this was recorded. Signing out used to remove the base, so it is this session's.
+  if (account && owner != null && owner !== account) return {};
   return only(parseBase(raw), sections);
 }
 

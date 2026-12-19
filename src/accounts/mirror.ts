@@ -5,16 +5,17 @@
 // and SECTIONS.simran in backend/progress.js), and Save my progress online syncs those copies like any other section.
 import { clean, merge, SECTIONS, simranTotals } from '../../backend/progress.js';
 import { cleanFav, SEED_FOLDERS, type FavSlice } from '../favourites/logic.ts';
-import { cleanDays, cleanGoals } from '../simran/logic.ts';
+import { cleanDays } from '../simran/logic.ts';
 
 export const SAVED_KEY: string = SECTIONS.saved;
 export const SIMRAN_KEY: string = SECTIONS.simran;
 
-export type SyncSlice = FavSlice & { simran: Record<string, number>; simranGoals: Record<string, number>; simranOthers: Record<string, number> };
+export type SyncSlice = FavSlice & { simran: Record<string, number>; simranOthers: Record<string, number> };
 export type SavedCopy = { favorites: string[]; folders: { id: string; name: string; keys: string[] }[]; meta: Record<string, { title: string; sub?: string }> };
 export type DeviceCounts = { at: number; days: Record<string, number> };
 // `device`: this phone's id in `devices` (made once, kept with the copy).
-export type SimranCopy = { device: string; devices: Record<string, DeviceCounts>; goals: Record<string, number> };
+// Goals stay on each phone (a goal for a day is that phone's own choice), so they are not in the copy.
+export type SimranCopy = { device: string; devices: Record<string, DeviceCounts> };
 
 // ---------- Saved items ----------
 export const savedCopy = (s: SyncSlice): SavedCopy => ({ favorites: s.favorites, folders: s.favFolders, meta: s.favMeta });
@@ -53,19 +54,30 @@ export function simranCopyFor(s: SyncSlice, prev: SimranCopy | null, newId: () =
   const device = prev?.device || newId();
   const before = prev?.devices[device];
   const at = before && sameDays(before.days, own) ? before.at : Math.max(now, (before?.at ?? 0) + 1);
-  return { device, devices: { ...(prev?.devices ?? {}), [device]: { at, days: own } }, goals: s.simranGoals };
+  return { device, devices: { ...(prev?.devices ?? {}), [device]: { at, days: own } } };
 }
 // The merged copy from the account, put into the app's state: this phone's own counts as they are now (taps made while
 // the answer was on its way included), plus the other phones' counts from the account. Never below 0 for a day.
-export function applySimran(state: SyncSlice, merged: unknown, device: string): Pick<SyncSlice, 'simran' | 'simranGoals' | 'simranOthers'> {
-  const m = clean({ simran: merged }).simran as { devices: Record<string, DeviceCounts>; goals: Record<string, number> } | undefined;
-  if (!m || !device) return { simran: state.simran, simranGoals: state.simranGoals, simranOthers: state.simranOthers };
+export function applySimran(state: SyncSlice, merged: unknown, device: string): Pick<SyncSlice, 'simran' | 'simranOthers'> {
+  const m = clean({ simran: merged }).simran as { devices: Record<string, DeviceCounts> } | undefined;
+  if (!m || !device) return { simran: state.simran, simranOthers: state.simranOthers };
   const others = simranTotalsRaw(Object.fromEntries(Object.entries(m.devices).filter(([id]) => id !== device)));
   const own = ownDays(state);
   const simran: Record<string, number> = {};
   for (const d of new Set([...Object.keys(own), ...Object.keys(others), ...Object.keys(state.simran)])) simran[d] = Math.max(0, (own[d] ?? 0) + (others[d] ?? 0));
   // Where the sum went below 0, this phone's own count is taken as what makes it 0, so what is shown stays the truth.
-  return { simran: cleanDays(simran), simranGoals: { ...state.simranGoals, ...cleanGoals(m.goals) }, simranOthers: cleanDays(others, () => true) };
+  return { simran: cleanDays(simran), simranOthers: cleanDays(others, () => true) };
+}
+// This phone no longer belongs to the account (signed out, deleted, or now syncing with another account): the counts
+// from the account's other phones come off, and only this phone's own counts stay, in the app and in the copy.
+export function leaveAccount(state: SyncSlice, prev: SimranCopy | null): { slice: Pick<SyncSlice, 'simran' | 'simranOthers'>; copy: SimranCopy | null } {
+  const own = ownDays(state);
+  const simran: Record<string, number> = {};
+  for (const d of Object.keys(own)) if (own[d] > 0) simran[d] = own[d];
+  const slice = { simran, simranOthers: {} };
+  if (!prev) return { slice, copy: null };
+  const mine = prev.devices[prev.device];
+  return { slice, copy: { device: prev.device, devices: mine ? { [prev.device]: mine } : {} } };
 }
 // Sums per day over the given phones, keeping zero and below (simranTotals leaves those out, for showing).
 function simranTotalsRaw(devices: Record<string, DeviceCounts>): Record<string, number> {
@@ -82,8 +94,8 @@ export function parseCopy(raw: string | null | undefined): any {
 // A copy read back from storage (the sync may have added a version field beside it).
 export function readSimranCopy(v: any): SimranCopy | null {
   if (!v || typeof v.device !== 'string' || !/^[A-Za-z0-9_-]{8,40}$/.test(v.device)) return null;
-  const c = clean({ simran: v }).simran as { devices: Record<string, DeviceCounts>; goals: Record<string, number> } | undefined;
-  return { device: v.device, devices: c?.devices ?? {}, goals: c?.goals ?? {} };
+  const c = clean({ simran: v }).simran as { devices: Record<string, DeviceCounts> } | undefined;
+  return { device: v.device, devices: c?.devices ?? {} };
 }
 export function readSavedCopy(v: any): SavedCopy | null {
   if (!v) return null;

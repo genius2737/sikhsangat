@@ -4,6 +4,7 @@ export type Progress = Partial<Record<Section, Record<string, unknown>>>;
 export type Summary = { harmoniumLessons: number; harmoniumSteps: number; punjabiLevel: number; punjabiSteps: number; items: number };
 export const SECTIONS: Record<Section, string>;
 export const MAX_BYTES: number;
+export const SECTION_MAX_BYTES: { saved: number; simran: number };
 export function clean(progress: unknown): Progress;
 export function merge(remote: unknown, local: unknown, base: unknown): Progress;
 export function summary(progress: unknown): Summary;

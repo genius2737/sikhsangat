@@ -14,7 +14,7 @@
 //   POST /api/account/recover  { username, code, password }  -> { token, expiresAt, username, recoveryCode } (a new code)
 //   POST /api/account/signout *                              -> { ok }
 //   GET  /api/account/me *                                   -> { username, createdAt, syncedAt, summary }
-//   POST /api/account/sync *   { progress, base }            -> { progress, syncedAt }
+//   POST /api/account/sync *   { progress, base }            -> { progress, syncedAt, skipped? } (sections not taken)
 //   GET  /api/account/export * (Download my data)            -> { format, username, createdAt, syncedAt, progress }
 //   DELETE /api/account *      { password }                  -> { ok }  removes the account, its sessions and progress
 // Sign in with Google or Apple (feat_social_login, backend/sociallogin.js) is another way into the same accounts. Only the
@@ -291,13 +291,26 @@ function routes({ dataDir, send, body, config, clientIp, social: socialOptions }
         if (!on()) return reply(403, { error: M.off, off: true });
         const b = await body(req, 4_000_000);
         // Saved items and Simran are taken only while feat_sync_saved_simran is on; what the server already has is kept.
-        if (config().feat_sync_saved_simran !== 'on') for (const p of [b.progress, b.base]) if (p && typeof p === 'object') { delete p.saved; delete p.simran; }
-        const merged = progress.merge(loadProgress(user.id), b.progress, b.base);
-        if (Buffer.byteLength(JSON.stringify(merged)) > progress.MAX_BYTES) throw fieldError('progress', M.big, 413);
+        // skipped tells the phone which of them were not taken, so it leaves its own copy of those as it is.
+        const skipped = [];
+        if (config().feat_sync_saved_simran !== 'on') {
+          for (const p of [b.progress, b.base]) if (p && typeof p === 'object') { delete p.saved; delete p.simran; }
+          skipped.push('saved', 'simran');
+        }
+        const stored = loadProgress(user.id);
+        const merged = progress.merge(stored, b.progress, b.base);
+        // Each has its own size limit, so a very long saved list never stops learning progress from saving.
+        for (const s of ['saved', 'simran']) {
+          if (!merged[s] || Buffer.byteLength(JSON.stringify(merged[s])) <= progress.SECTION_MAX_BYTES[s]) continue;
+          if (stored[s]) merged[s] = stored[s]; else delete merged[s];
+          if (!skipped.includes(s)) skipped.push(s);
+        }
+        const { saved: _s, simran: _m, ...learning } = merged;
+        if (Buffer.byteLength(JSON.stringify(learning)) > progress.MAX_BYTES) throw fieldError('progress', M.big, 413);
         fs.mkdirSync(progressDir, { recursive: true, mode: 0o700 });
         writeJson(progressFile(user.id), merged);
         user.syncedAt = Date.now(); saveUsers();
-        return reply(200, { progress: merged, syncedAt: user.syncedAt });
+        return reply(200, { progress: merged, syncedAt: user.syncedAt, ...(skipped.length ? { skipped } : {}) });
       }
       if (req.method === 'GET' && what === 'export') {
         const { user } = who(req);
