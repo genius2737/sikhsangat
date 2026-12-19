@@ -21,3 +21,4 @@ export async function getJson(path: string): Promise<unknown> {
 
 export const wordsPath = (id: string) => `track/${encodeURIComponent(id)}/words`;
 export const linesPath = (id: string) => `track/${encodeURIComponent(id)}/lines`;
+export const pitchPath = (id: string) => `track/${encodeURIComponent(id)}/pitch`;

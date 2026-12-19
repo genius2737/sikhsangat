@@ -21,6 +21,8 @@ import { useKirtanAids } from './hooks';
 import KirtanPractice from './KirtanPractice';
 import KirtanSing from './KirtanSing';
 import KirtanHarmonium from './KirtanHarmonium';
+import KirtanTune from './KirtanTune';
+import KirtanTurns from './KirtanTurns';
 import {
   MEANINGS, MEANING_TEXT, SCRIPTS, SCRIPT_TEXT, aidsCredit, rowsFor, toggleMeaning, toggleScript, type Meaning, type Script,
 } from './kirtanText';
@@ -161,7 +163,9 @@ export default function KirtanLines() {
               out of sight (review finding, 2026-11-29). Leaving the screen ends a take. */}
           {focused ? (
             <>
+              {on('sing_guide') ? <KirtanTune tm={tm} current={view.current} now={now} recording={recording} /> : null}
               <KirtanPractice tm={tm} current={view.current} now={now} recording={recording} />
+              {on('sing_turns') ? <KirtanTurns tm={tm} current={view.current} now={now} recording={recording} /> : null}
               <KirtanSing tm={tm} current={view.current} now={now} onRecording={setRecording} />
               {on('harmonium') ? <KirtanHarmonium /> : null}
             </>

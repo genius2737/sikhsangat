@@ -63,6 +63,8 @@ const DEFAULT_CONFIG: Config = {
   feat_kirtan_alarm: 'off', // Gurbani alarm: a weekly wake-up notification that opens the player and starts a chosen kirtan
   feat_calendar_nanakshahi: 'off', // Nanakshahi date and month list on the Calendar (2003 Nanakshahi date and months, and every event of the month shown; needs Calendar on)
   feat_practice_score: 'off',
+  feat_sing_guide: 'off', // Tune guide in kirtan karaoke: the ragi's own notes for the lit line, your note while you sing (needs the PC tune files)
+  feat_sing_turns: 'off', // Sing after the ragi in kirtan karaoke: the ragi sings a line, the app pauses, you sing it back
   feat_resume_listening: 'off', // Continue card on Home and Listen resumes the last track at its saved position (kept on this phone only)
   feat_harmonium_tutor_landscape: 'off',
   feat_gurdwara_details: 'off', // Gurdwara finder: a details panel per place with directions (in-app OpenStreetMap), and phone / website when OpenStreetMap has them
