@@ -89,7 +89,8 @@ export function afterSync(server: Progress, now: Record<string, string | null | 
 // ---------- the signed-in session kept on the phone ----------
 // account: the server's id for it. via: signed in with Google or Apple. paused: this phone already had progress when it
 // signed in and has not yet said to add it, so nothing is sent or changed until it does.
-export type Session = { username: string; token: string; expiresAt: number; syncedAt: number; account?: string; via?: Provider; paused?: boolean };
+// tooBig: sections left out of the last sync for size (shown on the account screen; not kept when the app restarts).
+export type Session = { username: string; token: string; expiresAt: number; syncedAt: number; account?: string; via?: Provider; paused?: boolean; tooBig?: Section[] };
 export function parseSession(raw: string | null | undefined): Session | null {
   const p = parse(raw);
   if (!p || typeof p.username !== 'string' || !p.username) return null;
@@ -126,7 +127,7 @@ export const parseBase = (raw: string | null | undefined): Progress => clean(par
 // switched on. Another account starts with none ({}), so the copies are joined and nothing is lost. account: '' when not known (an older session): the base is used as before.
 export function baseFor(raw: string | null | undefined, owner: string | null | undefined, account: string, sections: Section[]): Progress {
   // No owner: a base kept before this was recorded. Signing out used to remove the base, so it is this session's.
-  if (account && owner != null && owner !== account) return {};
+  if (account && owner && owner !== account) return {};
   return only(parseBase(raw), sections);
 }
 

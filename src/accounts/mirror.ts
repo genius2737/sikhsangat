@@ -119,6 +119,15 @@ export function leaveAccount(state: SimranState, prev: SimranCopy | null): { sli
   return { slice: { simran, simranOthers: {} }, copy: { device: me, devices: alone, handled: prev.handled } };
 }
 
+// The copy's phone id was made on another installation (a phone restored from a backup of this one, or the same phone
+// after its cache was cleared): this installation gets a new id, and every count already shown is from "other phones"
+// (the old id stays in the account with its taps). So the same taps are never sent under one id from two phones.
+export function newInstallation(state: SimranState, prev: SimranCopy, newId: () => string): { slice: Pick<SyncSlice, 'simranOthers'>; copy: SimranCopy } {
+  const others: Record<string, number> = {};
+  for (const [d, n] of Object.entries(state.simran)) if (n > 0) others[d] = n;
+  return { slice: { simranOthers: others }, copy: { device: newId(), devices: prev.devices, handled: prev.handled } };
+}
+
 export function parseCopy(raw: string | null | undefined): any {
   if (!raw) return null;
   try { const p = JSON.parse(raw); return p && typeof p === 'object' && !Array.isArray(p) ? p : null; } catch { return null; }

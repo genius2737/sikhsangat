@@ -151,6 +151,7 @@ function SignedIn() {
           </Card>
         ) : null}
         <P muted style={{ marginTop: 4 }}>{session.syncedAt ? S.savedAt(when(session.syncedAt)) : S.neverSaved}</P>
+        {session.tooBig?.length ? <P style={{ marginTop: 6 }}>{S.tooBig(session.tooBig.map((x) => (x === 'saved' ? S.tooBigSaved : S.tooBigSimran)).join(' and '))}</P> : null}
         {summary ? <P muted style={{ fontSize: 14 }}>{S.whatSaved(n.harmonium, n.punjabi)}</P> : null}
         {paused ? null : live ? <Button title={busy === 'save' ? S.saving : S.saveNow} icon="cloud-upload-outline" disabled={!!busy} style={{ marginTop: 12 }}
           onPress={() => run('save', saveNow, S.saved).then(refreshInfo)} accessibilityLabel={S.saveNow} /> : <P style={{ marginTop: 8 }}>{S.off}</P>}

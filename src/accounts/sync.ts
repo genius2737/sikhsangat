@@ -9,7 +9,7 @@ import { File, Paths } from 'expo-file-system';
 import { API_URL, useContent } from '@/content';
 import type { Section, Summary } from '../../backend/progress.js';
 import { afterSync, allowedSections, baseFor, SECTION_NAMES, cleanCode, collect, endsSession, hasProgress, keysFor, MIRRORED, mustAsk, only, oversized, parseSession, problem, Provider, Session, signedIn, SocialConfig, SocialCredential } from './logic';
-import { accountChanged, flushAll, hasFlusher, synced } from './registry';
+import { accountChanged, flushAll, hasFlusher, holdCopies, synced } from './registry';
 import { migrateLettersProgress } from '@/learn/lettersMigrate';
 import { S } from './strings';
 
@@ -64,8 +64,17 @@ export async function call(method: string, path: string, body?: unknown, token?:
   if (endsSession(status, json) && token && session) await setSession({ ...session, token: '', expiresAt: 0 });
   throw say(status, json);
 }
-const start = (r: { username: string; token: string; expiresAt: number; account?: string }) =>
-  setSession({ username: r.username, token: r.token, expiresAt: r.expiresAt, syncedAt: 0, ...(typeof r.account === 'string' ? { account: r.account } : {}) });
+async function start(r: { username: string; token: string; expiresAt: number; account?: string }) {
+  // A base noted without an account (kept by a session from before accounts had ids, whose sign-in ran out) is noted as
+  // this account's when the same username signs in again, and dropped for anyone else.
+  const prev = session;
+  const owner = await AsyncStorage.getItem(BASE_OWNER_KEY).catch(() => null);
+  if (!owner && prev && !prev.account && typeof r.account === 'string') {
+    if (prev.username.toLowerCase() === r.username.toLowerCase()) await AsyncStorage.setItem(BASE_OWNER_KEY, r.account).catch(() => {});
+    else await AsyncStorage.multiRemove([BASE_KEY, BASE_OWNER_KEY]).catch(() => {});
+  }
+  await setSession({ username: r.username, token: r.token, expiresAt: r.expiresAt, syncedAt: 0, ...(typeof r.account === 'string' ? { account: r.account } : {}) });
+}
 
 // Each returns the recovery code to show once.
 export async function signUp(username: string, password: string): Promise<string> {
@@ -95,7 +104,7 @@ export async function signOut() {
   // The base is kept only when it can be told apart from another account's: with this account's id noted.
   // A session from before accounts had ids (an older password sign-in) cannot, so its base goes, as it always did.
   if (!s?.account) await AsyncStorage.multiRemove([BASE_KEY, BASE_OWNER_KEY]).catch(() => {});
-  else if ((await AsyncStorage.getItem(BASE_OWNER_KEY).catch(() => 'x')) === null) await AsyncStorage.setItem(BASE_OWNER_KEY, s.account).catch(() => {});
+  else if (!(await AsyncStorage.getItem(BASE_OWNER_KEY).catch(() => 'x'))) await AsyncStorage.setItem(BASE_OWNER_KEY, s.account).catch(() => {});
   await accountChanged();
   if (s && s.token) await call('POST', '/signout', {}, s.token).catch(() => {});
 }
@@ -123,7 +132,9 @@ export async function socialSignIn({ appleCode, ...credential }: SocialCredentia
   const secs = syncable();
   const guest = hasProgress(await readProgress(secs), secs);
   const r = await call('POST', '/social/signin', credential);
-  const paused = mustAsk(previous, r.account, guest);
+  // Signing in again to the account this phone last synced with (its base kept on sign-out) goes on without asking.
+  const owner = await AsyncStorage.getItem(BASE_OWNER_KEY).catch(() => null);
+  const paused = owner !== r.account && mustAsk(previous, r.account, guest);
   await setSession({ username: r.username, token: r.token, expiresAt: r.expiresAt, syncedAt: 0, account: r.account, via: credential.provider, ...(paused ? { paused } : {}) });
   if (!paused) await saveNow().catch(() => {});
 }
@@ -131,7 +142,8 @@ export async function addPhoneProgress() {
   if (!session) return;
   const { paused, ...rest } = session;
   // The person chose to add this phone's progress to this account: it goes as a first sync (no base), so it is joined.
-  if (rest.account) await AsyncStorage.multiSet([[BASE_KEY, '{}'], [BASE_OWNER_KEY, rest.account]]).catch(() => {});
+  // A base already kept for this account (signed out and in again) stays.
+  if (rest.account && (await AsyncStorage.getItem(BASE_OWNER_KEY).catch(() => null)) !== rest.account) await AsyncStorage.multiSet([[BASE_KEY, '{}'], [BASE_OWNER_KEY, rest.account]]).catch(() => {});
   await setSession(rest);
   await saveNow();
 }
@@ -169,7 +181,8 @@ export function saveNow(): Promise<void> {
     try {
       const token = session!.token;
       const account = session!.account ?? '';
-      const [[, rawBase], [, owner]] = await AsyncStorage.multiGet([BASE_KEY, BASE_OWNER_KEY]);
+      const [[, rawBase], [, rawOwner]] = await AsyncStorage.multiGet([BASE_KEY, BASE_OWNER_KEY]);
+      const owner = rawOwner || null; // '' (written by a session without an account id) counts as not known
       // This phone last synced with another account: nothing from that account's other phones goes to this one, and
       // what is on the phone (which may hold that account's saved items and progress) waits for the person to say to
       // add it, as on a first sign-in with Google or Apple.
@@ -189,17 +202,23 @@ export function saveNow(): Promise<void> {
       // Simran needs no base (each phone sends its own totals), so it is not sent twice.
       const { simran: _noBase, ...base } = baseFor(rawBase, owner, account, secs);
       const r = await call('POST', '/sync', { progress: sent, base }, token);
-      // Sections the server did not take (switched off there, or too large) are not written back here.
+      // Written back only: sections the server took (not switched off there, not too large), that its answer holds,
+      // and, for the copies a store keeps (Saved, Simran), only while that store can still take the answer in.
       const skipped: string[] = Array.isArray(r.skipped) ? r.skipped : [];
-      const used = secs.filter((s) => !skipped.includes(s));
-      const { save, base: fresh } = afterSync(r.progress, await readProgress(used), only(sent, used), used);
-      // Sections left out this time keep their earlier base, so the next sync of them still knows what was removed.
-      const { simran: _s, ...next } = { ...only(baseFor(rawBase, owner, account, SECTION_NAMES), SECTION_NAMES.filter((s) => !used.includes(s))), ...fresh };
-      const pairs = Object.entries(save);
-      if (pairs.length) await AsyncStorage.multiSet(pairs);
-      await AsyncStorage.multiSet([[BASE_KEY, JSON.stringify(next)], [BASE_OWNER_KEY, account]]);
-      for (const [k, v] of pairs) synced(k, v);
-      if (session && session.token === token) await setSession({ ...session, syncedAt: r.syncedAt || Date.now() });
+      const tooBig = [...big, ...(Array.isArray(r.tooBig) ? r.tooBig : [])] as Section[];
+      const release = holdCopies(); // copies are not rewritten from here until the answer is in the app
+      try {
+        const used = secs.filter((s) => !skipped.includes(s) && r.progress && r.progress[s] && (!MIRRORED[s] || hasFlusher(MIRRORED[s]!)));
+        const now = Object.fromEntries(await AsyncStorage.multiGet(keysFor(used)));
+        const { save, base: fresh } = afterSync(r.progress, now, only(sent, used), used);
+        // Sections left out this time keep their earlier base, so the next sync of them still knows what was removed.
+        const { simran: _s, ...next } = { ...only(baseFor(rawBase, owner, account, SECTION_NAMES), SECTION_NAMES.filter((s) => !used.includes(s))), ...fresh };
+        const pairs = Object.entries(save);
+        if (pairs.length) await AsyncStorage.multiSet(pairs);
+        await AsyncStorage.multiSet([[BASE_KEY, JSON.stringify(next)], ...(account ? [[BASE_OWNER_KEY, account] as [string, string]] : [])]);
+        for (const [k, v] of pairs) synced(k, v);
+      } finally { release(); }
+      if (session && session.token === token) await setSession({ ...session, syncedAt: r.syncedAt || Date.now(), ...(tooBig.length ? { tooBig } : { tooBig: undefined }) });
     } finally { running = null; }
   })();
   return running;

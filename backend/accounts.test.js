@@ -171,7 +171,7 @@ const one = start(), two = start({ ACCOUNT_SESSION_MS: String(SHORT_MS) });
   ok(r.s === 200 && same(P.simranTotals(r.j.progress.simran), { '2026-12-19': 31 }) && same(r.j.progress.saved.favorites, ['bani:2']), 'sync: Simran from two phones adds up; Saved items reach the other phone');
   const huge = { saved: { favorites: Array.from({ length: 5000 }, (_, i) => 'track:' + 'z'.repeat(200) + i), folders: [], meta: {} }, harmonium: { reached: 5, passed: [], steps: ['s9'], pieces: {}, days: [] } };
   r = await j('POST', '/api/account/sync', { progress: huge, base: {} }, tokB);
-  ok(r.s === 200 && same(r.j.skipped, ['saved']) && same(r.j.progress.saved.favorites, ['bani:2']) && r.j.progress.harmonium.steps.includes('s9'), 'sync: a Saved list over its own limit is left out and the account keeps its last one; learning progress still saves');
+  ok(r.s === 200 && same(r.j.skipped, ['saved']) && same(r.j.tooBig, ['saved']) && same(r.j.progress.saved.favorites, ['bani:2']) && r.j.progress.harmonium.steps.includes('s9'), 'sync: a Saved list over its own limit is left out and the account keeps its last one; learning progress still saves');
   await j('PUT', '/api/admin/config', { ...cfg, feat_accounts: 'on' }, t);
   r = await j('GET', '/api/account/me', null, tokA); ok(r.s === 200 && r.j.username === 'Harpreet' && r.j.summary.harmoniumLessons === 3, 'my account shows the name and what is saved');
 

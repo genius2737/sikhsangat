@@ -13,3 +13,13 @@ export const hasFlusher = (key: string) => flushers.has(key);
 const resetters = new Map<string, () => Promise<void>>();
 export function onAccountChange(key: string, reset: (() => Promise<void>) | null) { if (reset) resetters.set(key, reset); else resetters.delete(key); }
 export const accountChanged = () => Promise.all([...resetters.values()].map((f) => f().catch(() => {}))).then(() => {});
+// While a sync writes its answer and puts it into the app, the copies are not rewritten (a write from before the answer
+// would undo it). Flushes wait for the hold to end.
+let hold: Promise<void> | null = null;
+export function holdCopies(): () => void {
+  let done = () => {};
+  hold = new Promise<void>((res) => { done = res; });
+  const mine = hold;
+  return () => { if (hold === mine) hold = null; done(); };
+}
+export const afterHold = () => hold ?? Promise.resolve();

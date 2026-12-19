@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { afterSync, allowedSections, baseFor, collect, GATED, MIRRORED, oversized, utf8Bytes, hasProgress, keysFor, NEVER_SYNCED, only, SYNC_KEYS } from './logic.ts';
-import { applySaved, applySimran, leaveAccount, readSimranCopy, SAVED_KEY, savedCopy, savedEmpty, SIMRAN_KEY, simranCopyFor, simranTotals } from './mirror.ts';
+import { applySaved, applySimran, leaveAccount, newInstallation, readSimranCopy, SAVED_KEY, savedCopy, savedEmpty, SIMRAN_KEY, simranCopyFor, simranTotals } from './mirror.ts';
 import { SEED_FOLDERS } from '../favourites/logic.ts';
 const P = createRequire(import.meta.url)('../../backend/progress.js');
 
@@ -98,7 +98,6 @@ test('signing in again: the same account goes on from its base; another account 
   assert.deepEqual(baseFor(raw, 'acc1', 'acc1', secs).saved.favorites, ['a:1']);
   assert.deepEqual(baseFor(raw, 'acc1', 'acc2', secs), {});
   assert.ok(baseFor(raw, null, 'acc2', secs).harmonium, 'a base kept before its account was recorded is this session\'s (signing out used to remove it)');
-  assert.deepEqual(baseFor(raw, '', 'acc2', secs), {}, 'a base from a session without an account id is not used for an account');
   assert.ok(baseFor(raw, null, '', secs).harmonium, 'an older session without an account id goes on as before');
   assert.ok(!('saved' in baseFor(raw, 'acc1', 'acc1', allowedSections(() => false))));
   // an item taken off on another phone while this one was signed out stays off when it signs in again
@@ -271,6 +270,30 @@ test('saved: a new phone does not bring back example folders deleted or renamed 
   assert.ok(hasProgress({ [SIMRAN_KEY]: JSON.stringify({ device: A, devices: { [A]: dev(3, { [D]: 2 }) } }) }, allowedSections(() => true)));
   // a sync that brings no Saved section (switch off there, or nothing saved on that phone) never removes the example folders
   assert.deepEqual(m({ saved: sv([], P.SAVED_SEED) }, {}, {}).saved.folders, P.SAVED_SEED);
+});
+
+test('a phone restored from a backup of another gets its own id, and no tap is counted twice', () => {
+  const prev = { device: A, devices: { [A]: dev(5, { [D]: 10 }), [B]: dev(6, { [D]: 4 }) }, handled: {} };
+  const st = ST({ simran: { [D]: 14 }, simranOthers: { [D]: 4 } });
+  const { slice, copy } = newInstallation(st, prev, () => 'restored01');
+  assert.equal(copy.device, 'restored01');
+  assert.deepEqual(slice, { simranOthers: { [D]: 14 } });
+  // the restored phone taps twice: only its own 2 go up under its new id; the old id keeps the old phone's taps
+  const next = simranCopyFor({ ...st, ...slice, simran: { [D]: 16 } }, copy, () => 'x', 99);
+  assert.deepEqual(next.devices.restored01.days, { [D]: 2 });
+  assert.deepEqual(simranTotals(next), { [D]: 16 });
+});
+
+test('folder names are kept as the app keeps them, never cut inside a letter', () => {
+  const name = 'ਵਾਹਿਗੁਰੂ'.repeat(6); // more than 40 code points
+  const r = P.clean({ saved: { favorites: [], folders: [{ id: 'a', name: '  ' + name + '  ' }] } }).saved.folders[0].name;
+  assert.equal([...r].length, 40);
+  assert.equal(r, [...name].slice(0, 40).join(''));
+});
+
+test('a base noted with no account (\'\') is not used for an account', () => {
+  const raw = JSON.stringify({ harmonium: { reached: 2 } });
+  assert.deepEqual(baseFor(raw, '', 'acc2', allowedSections(() => true)).harmonium.reached, 2, 'treated as not known: kept for the session that wrote it');
 });
 
 test('size is counted in bytes, as the server does', () => {

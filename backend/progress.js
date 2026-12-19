@@ -220,9 +220,11 @@ const FAV_KEY = 220, FAV_ITEMS = 5000;
 // are not brought back by a phone that never touched them.
 const SAVED_SEED = [{ id: 'f-nitnem', name: 'Nitnem', keys: [] }, { id: 'f-kirtan', name: 'Kirtan', keys: [] }];
 const isSeedOnly = (v) => { const c = saved.pick(v); return !c.favorites.length && JSON.stringify(c.folders) === JSON.stringify(SAVED_SEED); };
+// A folder name as the app keeps it (src/favourites/logic.ts): NFC, trimmed, at most 40 letters (not cut inside one).
+const folderName = (v) => (typeof v === 'string' ? [...v.normalize('NFC').trim()].slice(0, 40).join('').trim() : '');
 const favFolder = (x) => {
   if (!isObj(x) || !okKey(x.id, 40)) return null;
-  const name = text(x.name, 40);
+  const name = folderName(x.name);
   return name ? { id: x.id, name, keys: strList(x.keys, 2000, FAV_KEY) } : null;
 };
 // Saved items: the keys saved ("bani:2", "track:..."), the folders holding them and the titles the phone cannot look up.
@@ -255,7 +257,7 @@ const saved = {
     // Two phones that each made a folder of the same name: one folder (the first one's id) holding both sets of keys.
     const byName = new Map();
     for (const f of folders) {
-      const k = f.name.toLowerCase(), o = byName.get(k);
+      const k = f.name.normalize('NFC').toLowerCase(), o = byName.get(k);
       if (o) o.keys = [...new Set([...o.keys, ...f.keys])].slice(0, 2000); else byName.set(k, f);
     }
     const merged = [...byName.values()].slice(0, 50);
