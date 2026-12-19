@@ -31,15 +31,20 @@ export default function KirtanTurns({ tm, current, now, recording = false, log =
   const seenPaused = useRef(false);
   // Lines you had a turn on in this session, for the practice log.
   const sung = useRef(0);
-  const finish = () => {
-    if (log && sung.current > 0) addPractice({ at: Date.now(), trackId: tm.id, title: item?.title ?? '', kind: 'turns', lines: sung.current, score: null });
+  // The track the lines were sung on, so a session ended by a track change is logged on the right track.
+  const on = useRef({ id: tm.id, title: item?.title ?? '', log });
+  const keep = () => {
+    const o = on.current;
+    if (o.log && sung.current > 0) addPractice({ at: Date.now(), trackId: o.id, title: o.title, kind: 'turns', lines: sung.current, score: null });
     sung.current = 0;
-    setTurn(null);
   };
+  const finish = () => { keep(); setTurn(null); };
 
-  // A new track, or a take starting, ends the turns.
-  useEffect(() => { sung.current = 0; setTurn(null); }, [tm.id, item?.key]);
-  useEffect(() => { if (recording) setTurn(null); }, [recording]);
+  // A new track, a take starting or being heard back, or leaving the card ends the turns, keeping what was sung.
+  useEffect(() => { keep(); setTurn(null); on.current = { id: tm.id, title: item?.title ?? '', log }; }, [tm.id, item?.key]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { on.current.log = log; }, [log]);
+  useEffect(() => { if (recording) finish(); }, [recording]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => () => keep(), []); // eslint-disable-line react-hooks/exhaustive-deps
 
   // playFrom seeks and plays in one step, so a turn never toggles a track that is still loading into a pause.
   const ragiSings = (i: number) => { seenInLine.current = false; playFrom(turnStart(tm, i)); setTurn({ i, who: 'ragi', until: 0 }); };
@@ -111,7 +116,7 @@ export default function KirtanTurns({ tm, current, now, recording = false, log =
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
             {btn('Start turns', 'Start singing each line after the ragi', begin, !canBegin)}
           </View>
-          {recording ? <Text style={[type.small, { color: t.onNavySub }]}>Turns are off while a take is being recorded.</Text> : null}
+          {recording ? <Text style={[type.small, { color: t.onNavySub }]}>Turns are off while a take is recorded or played back.</Text> : null}
         </View>
       )}
     </View>

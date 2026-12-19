@@ -54,6 +54,12 @@ export default function KirtanTune({ tm, current, now, recording = false, log = 
   // starts (the take needs the microphone), so a session is never dropped without its result.
   const micRef = useRef(mic);
   micRef.current = mic;
+  const busyRef = useRef(recording);
+  busyRef.current = recording;
+  const tmIdRef = useRef(tm.id);
+  tmIdRef.current = tm.id;
+  const alive = useRef(true);
+  useEffect(() => { alive.current = true; return () => { alive.current = false; }; }, []);
   const endSession = () => {
     setMic('off'); setSinger(null);
     const r = tuneResult(tm, matched, samples.current);
@@ -76,15 +82,19 @@ export default function KirtanTune({ tm, current, now, recording = false, log = 
     setSinger(midi);
     if (playingRef.current && samples.current.length < MAX_SAMPLES) samples.current.push({ t: nowRef.current, midi });
   }, []);
-  const fail = useCallback((why: 'denied' | 'unavailable') => setMic(why), []);
-  const failSoft = useCallback(() => setMic('unavailable'), []);
+  // The microphone failing part-way (a phone call, another app) still ends the session with its result.
+  const fail = useCallback((why: 'denied' | 'unavailable') => { if (micRef.current === 'on') endRef.current(); setMic(why); }, []);
+  const failSoft = useCallback(() => fail('unavailable'), [fail]);
 
   if (!tune) return null;
 
   const start = async () => {
     setFeedback(null); setPractise(null); samples.current = [];
     setMic('asking');
+    const id = tm.id;
     const a = await askMic();
+    // While the answer was awaited a take may have started, the track changed or the card closed: then stay off.
+    if (!alive.current || busyRef.current || tmIdRef.current !== id) { if (alive.current) setMic('off'); return; }
     setMic(a === 'granted' ? 'on' : a);
   };
 
@@ -140,7 +150,7 @@ export default function KirtanTune({ tm, current, now, recording = false, log = 
           : btn('Listen to me', 'Listen to my singing and show my note against the ragi\'s tune', start, recording || mic === 'asking')}
       </View>
       {mic === 'on' ? <MicBoundary onFail={failSoft}><MicStream onPitch={onPitch} onFail={fail} /></MicBoundary> : null}
-      {recording ? <Text style={[type.small, { color: t.onNavySub, marginTop: 6 }]}>Listen to me is off while a take is being recorded.</Text> : null}
+      {recording ? <Text style={[type.small, { color: t.onNavySub, marginTop: 6 }]}>Listen to me is off while a take is recorded or played back.</Text> : null}
       {mic === 'denied' ? <Text style={[type.small, { color: t.onNavySub, marginTop: 6 }]}>The microphone is not on. Press Listen to me to try again, or allow the microphone in the phone's settings. The guide line still shows.</Text> : null}
       {mic === 'unavailable' ? <Text style={[type.small, { color: t.onNavySub, marginTop: 6 }]}>The microphone could not be used here. The guide line still shows.</Text> : null}
       {feedback ? feedback.map((f, i) => <Text key={i} style={[type.small, { color: t.onNavy, marginTop: 6 }]} accessibilityLiveRegion="polite">{f}</Text>) : null}

@@ -36,7 +36,9 @@ const pct = (v: number) => `${Math.round(v * 100)}%`;
 const LAG_STEP = 0.05;
 const MAX_LAG = 0.6;
 
-export default function KirtanSing({ tm, current, now, onRecording }: { tm: KirtanTimings; current: number; now: number; onRecording?: (on: boolean) => void }) {
+// onHearing: a take is being played back over the track (the sing-along controls that move or pause the track, or change
+// its speed, wait for it to end).
+export default function KirtanSing({ tm, current, now, onRecording, onHearing }: { tm: KirtanTimings; current: number; now: number; onRecording?: (on: boolean) => void; onHearing?: (on: boolean) => void }) {
   const t = useTheme();
   const listen = useListen();
   const recorder = useAudioRecorder(OPTIONS);
@@ -130,6 +132,8 @@ export default function KirtanSing({ tm, current, now, onRecording }: { tm: Kirt
   // Tells the practice controls a take is starting or running (they are off then), and that it is over.
   useEffect(() => { onRecording?.(phase === 'starting' || phase === 'recording' || phase === 'saving'); }, [phase]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => () => onRecording?.(false), []); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { onHearing?.(phase === 'hearing'); }, [phase]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => () => onHearing?.(false), []); // eslint-disable-line react-hooks/exhaustive-deps
   // The track is quieter only while recording or hearing a take back; otherwise it is at full volume.
   useEffect(() => {
     listen.setVolume(phase === 'recording' || phase === 'hearing' ? trackVol : 1);
@@ -159,6 +163,7 @@ export default function KirtanSing({ tm, current, now, onRecording }: { tm: Kirt
       samples.current = [];
       recordedOver.current = listen.item?.key ?? null;
       listen.setVolume(trackVol);
+      listen.setSpeed(1); // a take is always at normal speed (feat_sing_slow)
       listen.playFrom(at);
       if (!(await whenTrackPlays(at, tok))) { endRecorder(); return back(); }
       from.current = Math.max(0, Math.min(at, listenRef.current.currentTime || nowRef.current));
@@ -205,6 +210,7 @@ export default function KirtanSing({ tm, current, now, onRecording }: { tm: Kirt
       takePlayer.volume = voiceGain;
       takePlayer.muted = listen.muted;
       setPhase('hearing');
+      listen.setSpeed(1); // the take was recorded at normal speed, so it is heard back at normal speed
       listen.playFrom(take.from);
       // The voice starts once the track is playing at the take's start, so the two stay in step.
       if (!(await whenTrackPlays(take.from, tok)) || phaseRef.current !== 'hearing') return;

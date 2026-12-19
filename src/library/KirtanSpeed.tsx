@@ -31,7 +31,7 @@ export default function KirtanSpeed({ recording = false }: { recording?: boolean
         })}
       </View>
       <Text style={[type.small, { color: t.onNavySub, marginTop: 6 }]}>
-        {recording ? 'A take is recorded at normal speed.' : 'Slower keeps the same pitch, so you can learn the tune. A take is always recorded at normal speed.'}
+        {recording ? 'A take is recorded and played back at normal speed.' : 'Slower keeps the same pitch, so you can learn the tune. A take is always recorded at normal speed.'}
       </Text>
     </View>
   );

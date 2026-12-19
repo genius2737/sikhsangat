@@ -34,7 +34,13 @@ bad('a note out of range', (f) => { f.segments[0].p[3] = 1300; }, 'segments');
 bad('a note that is not a whole number', (f) => { f.segments[0].p[3] = 600.5; }, 'segments');
 bad('segments out of time order', (f) => { f.segments[2].start = 11; }, 'segments');
 bad('a segment that ends before it starts', (f) => { f.segments[0].end = 9; }, 'segments');
-bad('too many points in one segment', (f) => { f.segments[0].p = Array(601).fill(600); }, 'segments');
+bad('too many points in one segment', (f) => { f.segments[0].p = Array(P.LIMITS.points + 1).fill(600); }, 'segments');
+{
+  const long = tune(ID); // a long alaap line, 65 s, is still a good file
+  long.segments[0].p = Array(650).fill(600);
+  let passed = true; try { P.checkPitch(long, ID); } catch { passed = false; }
+  ok(passed, 'a line over a minute long passes');
+}
 const odd = P.checkPitch(tune(ID, { sa_guess: { pc: 14, name: 'X' } }), ID);
 ok(!('sa_guess' in odd), 'a broken Sa guess is dropped, not served');
 

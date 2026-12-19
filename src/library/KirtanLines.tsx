@@ -54,6 +54,9 @@ export default function KirtanLines() {
   const now = usePlaybackTime(currentTime, phase === 'playing', speed);
   const focused = useIsFocused();
   const [recording, setRecording] = useState(false);
+  // A take being recorded or heard back: the sing-along controls that move, pause or slow the track wait for it.
+  const [hearing, setHearing] = useState(false);
+  const busy = recording || hearing;
   if (!tm) return null;
 
   const view = kirtanAt(tm, now);
@@ -165,12 +168,12 @@ export default function KirtanLines() {
               out of sight (review finding, 2026-11-29). Leaving the screen ends a take. */}
           {focused ? (
             <>
-              {on('sing_guide') ? <KirtanTune tm={tm} current={view.current} now={now} recording={recording} log={on('sing_log')} /> : null}
+              {on('sing_guide') ? <KirtanTune tm={tm} current={view.current} now={now} recording={busy} log={on('sing_log')} /> : null}
               <KirtanPractice tm={tm} current={view.current} now={now} recording={recording} />
-              {on('sing_turns') ? <KirtanTurns tm={tm} current={view.current} now={now} recording={recording} log={on('sing_log')} /> : null}
-              {on('sing_slow') ? <KirtanSpeed recording={recording} /> : null}
+              {on('sing_turns') ? <KirtanTurns tm={tm} current={view.current} now={now} recording={busy} log={on('sing_log')} /> : null}
+              {on('sing_slow') ? <KirtanSpeed recording={busy} /> : null}
               {on('sing_log') ? <KirtanLog trackId={tm.id} /> : null}
-              <KirtanSing tm={tm} current={view.current} now={now} onRecording={setRecording} />
+              <KirtanSing tm={tm} current={view.current} now={now} onRecording={setRecording} onHearing={setHearing} />
               {on('harmonium') ? <KirtanHarmonium /> : null}
             </>
           ) : null}

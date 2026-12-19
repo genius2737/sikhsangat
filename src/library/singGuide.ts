@@ -18,7 +18,7 @@ export const MATCH_S = 0.15; // a segment belongs to the occurrence with its lin
 export const NEAR_S = 0.35; // the singer is compared with the ragi's notes this far either side of the moment
 export const ON_TUNE_CENTS = 50; // half a semitone either side counts as on the tune
 export const MIN_HEARD = 5; // fewer voiced readings than this in a line: too little to say
-const MAX_SEGMENTS = 5000, MAX_POINTS = 600, LOW = 300, HIGH = 1000;
+const MAX_SEGMENTS = 5000, MAX_POINTS = 3000, LOW = 300, HIGH = 1000; // as backend/singpitch.js
 const fin = (v: unknown): v is number => typeof v === 'number' && isFinite(v);
 
 // Checks the server's answer again, so an old or bad file can never break the karaoke card. Returns null when there is
