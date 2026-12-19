@@ -103,7 +103,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const resetSimranToday = useCallback(() => {
     const k = todayKey();
     // The other phones' part goes too, and the time is noted so the account clears it there (feat_sync_saved_simran).
-    setState((s) => ({ ...s, simran: { ...s.simran, [k]: 0 }, simranOthers: { ...s.simranOthers, [k]: 0 }, simranResets: { ...s.simranResets, [k]: Date.now() } }));
+    setState((s) => ({ ...s, simran: { ...s.simran, [k]: 0 }, simranOthers: { ...s.simranOthers, [k]: 0 }, simranResets: { ...s.simranResets, [k]: Math.max(Date.now(), (s.simranResets[k] ?? 0) + 1) } }));
   }, []);
 
   const setProgress = useCallback((key: string, y: number) => {

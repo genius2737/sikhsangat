@@ -47,7 +47,7 @@ export function simranCopyFor(s: SimranState, prev: SimranCopy | null, newId: ()
   if (!prev && !Object.values(s.simran).some((n) => n > 0)) return null;
   const device = prev?.device || newId();
   const devices = prev?.devices ?? {};
-  const handled = { ...(prev?.handled ?? {}) };
+  const handled = { ...(prev?.handled ?? s.simranResets ?? {}) }; // a first copy: earlier resets are not news
   const mine: DeviceCounts = devices[device] ?? { at: 0, days: {}, clear: {} };
   const clear: Record<string, Record<string, number>> = JSON.parse(JSON.stringify(mine.clear));
   const days: Record<string, number> = {};
@@ -109,7 +109,17 @@ export function leaveAccount(state: SimranState, prev: SimranCopy | null): { sli
     return { slice: { simran, simranOthers: {} }, copy: null };
   }
   const me = prev.device, mine = prev.devices[me];
-  const alone = mine ? { [me]: mine } : {};
+  // What other phones cleared of this phone's taps is kept in this phone's own entry, so its count does not jump back
+  // and its taps stay the same totals (nothing after a reset is lost when it signs in again).
+  let alone: Record<string, DeviceCounts> = {};
+  if (mine) {
+    const clear: Record<string, Record<string, number>> = JSON.parse(JSON.stringify(mine.clear));
+    for (const d of dayKeys(mine.days, ...Object.values(prev.devices).map((x) => x.clear))) {
+      const c = clearedOf(prev.devices, d, me);
+      if (c > (clear[d]?.[me] ?? 0)) clear[d] = { ...(clear[d] ?? {}), [me]: c };
+    }
+    alone = { [me]: sameJson(clear, mine.clear) ? mine : { ...mine, clear, at: Math.max(Date.now(), mine.at + 1) } };
+  }
   const simran: Record<string, number> = {};
   for (const d of dayKeys(state.simran, state.simranOthers)) {
     const raw = ownEff(state, d) + clearedOf(prev.devices, d, me);
@@ -123,8 +133,13 @@ export function leaveAccount(state: SimranState, prev: SimranCopy | null): { sli
 // after its cache was cleared): this installation gets a new id, and every count already shown is from "other phones"
 // (the old id stays in the account with its taps). So the same taps are never sent under one id from two phones.
 export function newInstallation(state: SimranState, prev: SimranCopy, newId: () => string): { slice: Pick<SyncSlice, 'simranOthers'>; copy: SimranCopy } {
+  // Taps made since the copy was last written are this installation's own, so they stay its own.
   const others: Record<string, number> = {};
-  for (const [d, n] of Object.entries(state.simran)) if (n > 0) others[d] = n;
+  for (const [d, n] of Object.entries(state.simran)) {
+    const written = Math.max(0, (prev.devices[prev.device]?.days[d] ?? 0) - clearedOf(prev.devices, d, prev.device));
+    const unwritten = Math.max(0, ownEff(state, d) - written);
+    if (n - unwritten > 0) others[d] = n - unwritten;
+  }
   return { slice: { simranOthers: others }, copy: { device: newId(), devices: prev.devices, handled: prev.handled } };
 }
 

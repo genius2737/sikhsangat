@@ -77,6 +77,12 @@ Merge rule:
   count. Undo takes off this phone's own taps only. The app keeps `simranOthers` (the other phones' part of each day)
   and `simranResets` (when Reset today was pressed) beside `simran`. At most 20 phones per account are kept (the most
   recently changed), each with its last 1,000 days.
+- **Seva points** (`feat_points`) credit only this phone's own Simran taps, so a mala is never credited twice.
+- **Phone id:** the id is also written in the cache folder, which backups leave out. A phone restored from another's
+  backup (or one whose cache was cleared) gets a new id, and the counts already shown count as another phone's, so no
+  tap is sent twice under one id. After a cleared cache, the earlier taps of that day can no longer be undone.
+- **Limits:** a phone holds at most 50 folders and 5,000 saved items. When two phones together have more, the account
+  keeps its last copy (the joined list is never cut) and the account screen says the saved items could not be saved.
 - **Size:** Saved (1 MB) and Simran (0.5 MB) have their own limits, apart from learning progress (1.5 MB). A copy over
   its limit is left out of that sync (the account keeps its last one, and the phone keeps its base for it), so learning
   progress always still saves.

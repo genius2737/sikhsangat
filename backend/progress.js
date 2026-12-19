@@ -219,6 +219,8 @@ const FAV_KEY = 220, FAV_ITEMS = 5000;
 // account that already has saved items takes them as its base, so example folders deleted or renamed on another phone
 // are not brought back by a phone that never touched them.
 const SAVED_SEED = [{ id: 'f-nitnem', name: 'Nitnem', keys: [] }, { id: 'f-kirtan', name: 'Kirtan', keys: [] }];
+// More folders or items than one phone can hold: the server keeps the account's copy instead of cutting the list.
+const savedOverLimit = (v) => !!v && ((Array.isArray(v.favorites) && v.favorites.length > FAV_ITEMS) || (Array.isArray(v.folders) && v.folders.length > 50));
 const isSeedOnly = (v) => { const c = saved.pick(v); return !c.favorites.length && JSON.stringify(c.folders) === JSON.stringify(SAVED_SEED); };
 // A folder name as the app keeps it (src/favourites/logic.ts): NFC, trimmed, at most 40 letters (not cut inside one).
 const folderName = (v) => (typeof v === 'string' ? [...v.normalize('NFC').trim()].slice(0, 40).join('').trim() : '');
@@ -260,7 +262,7 @@ const saved = {
       const k = f.name.normalize('NFC').toLowerCase(), o = byName.get(k);
       if (o) o.keys = [...new Set([...o.keys, ...f.keys])].slice(0, 2000); else byName.set(k, f);
     }
-    const merged = [...byName.values()].slice(0, 50);
+    const merged = [...byName.values()]; // not cut here: a joined list over the limits is refused whole (savedOverLimit)
     const meta = {};
     for (const k of favorites) { const m = l.meta[k] || r.meta[k]; if (m) meta[k] = m; }
     return { favorites, folders: merged, meta };
@@ -349,4 +351,4 @@ function summary(progress) {
   };
 }
 
-module.exports = { SECTIONS, MAX_BYTES, SECTION_MAX_BYTES, SAVED_SEED, isSeedOnly, clean, merge, summary, simranTotals, simranCounts, clearedOf };
+module.exports = { SECTIONS, MAX_BYTES, SECTION_MAX_BYTES, SAVED_SEED, isSeedOnly, savedOverLimit, clean, merge, summary, simranTotals, simranCounts, clearedOf };

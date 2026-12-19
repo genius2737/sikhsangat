@@ -301,7 +301,7 @@ function routes({ dataDir, send, body, config, clientIp, social: socialOptions }
         const merged = progress.merge(stored, b.progress, b.base);
         // Each has its own size limit, so a very long saved list never stops learning progress from saving.
         for (const s of ['saved', 'simran']) {
-          if (!merged[s] || Buffer.byteLength(JSON.stringify(merged[s])) <= progress.SECTION_MAX_BYTES[s]) continue;
+          if (!merged[s] || (Buffer.byteLength(JSON.stringify(merged[s])) <= progress.SECTION_MAX_BYTES[s] && !(s === 'saved' && progress.savedOverLimit(merged[s])))) continue;
           if (stored[s]) merged[s] = stored[s]; else delete merged[s];
           if (!skipped.includes(s)) skipped.push(s);
           tooBig.push(s);

@@ -220,14 +220,31 @@ test('simran: a phone that has not counted yet sends nothing, and still takes th
   assert.deepEqual(after, { simran: { [D]: 108 }, simranOthers: { [D]: 108 } });
 });
 
-test('leaving an account: the other phones\' Simran counts come off; this phone\'s own taps stay, and its entry is kept', () => {
+test('leaving an account: the other phones\' Simran counts come off; this phone\'s count stays as shown, and signing in again loses nothing', () => {
   const prev = { device: A, devices: { [A]: dev(5, { [D]: 20 }, { [D]: { [B]: 1 } }), [B]: dev(4, { [D]: 31 }, { [D]: { [A]: 4 } }) }, handled: {} };
   const st = ST({ simran: { [D]: 46 }, simranOthers: { [D]: 30 } }); // A: 20 - 4 cleared by B = 16; B: 31 - 1 = 30
   const { slice, copy } = leaveAccount(st, prev);
-  assert.deepEqual(slice, { simran: { [D]: 20 }, simranOthers: {} });
+  assert.deepEqual(slice, { simran: { [D]: 16 }, simranOthers: {} }, 'B\'s reset of A\'s taps still holds');
   assert.deepEqual(Object.keys(copy.devices), [A], 'nothing of the other phones goes to the next account');
-  assert.deepEqual(copy.devices[A], prev.devices[A]);
+  assert.deepEqual(copy.devices[A].days, { [D]: 20 }, 'this phone\'s taps are unchanged');
+  // A taps 2 while signed out, then signs in to the same account again: 18 of A's, 30 of B's
+  const out = simranCopyFor({ ...st, ...slice, simran: { [D]: 18 } }, copy, () => 'x', 10_000_000_000_000);
+  assert.deepEqual(out.devices[A].days, { [D]: 22 });
+  assert.deepEqual(simranTotals(m({ simran: sm(prev.devices) }, { simran: out }, {}).simran), { [D]: 48 });
   assert.deepEqual(leaveAccount(ST({ simran: { [D]: 9 }, simranOthers: { [D]: 4 } }), null).slice, { simran: { [D]: 5 }, simranOthers: {} });
+});
+
+test('the 10th Reset today of a day is still news, even if the phone\'s clock went back', () => {
+  const src = readFileSync(new URL('../store.tsx', import.meta.url), 'utf8');
+  assert.ok(/simranResets: \{ \.\.\.s\.simranResets, \[k\]: Math\.max\(Date\.now\(\), \(s\.simranResets\[k\] \?\? 0\) \+ 1\) \}/.test(src));
+});
+
+test('Saved: two phones that together have more folders or items than one phone holds are refused whole, never cut', () => {
+  assert.ok(P.savedOverLimit({ favorites: [], folders: Array.from({ length: 51 }, (_, i) => ({ id: 'f' + i, name: 'F' + i, keys: [] })) }));
+  assert.ok(!P.savedOverLimit({ favorites: ['a:1'], folders: [] }));
+  const f = (i) => ({ id: 'f' + i, name: 'F' + i, keys: [] });
+  const r = m({ saved: sv([], Array.from({ length: 30 }, (_, i) => f(i))) }, { saved: sv([], Array.from({ length: 30 }, (_, i) => f(i + 30))) }, {}).saved;
+  assert.equal(r.folders.length, 60, 'the merge does not cut; the server refuses it');
 });
 
 test('copies: an untouched phone has nothing to send; a copy reads back with its id and handled resets', () => {
@@ -278,6 +295,8 @@ test('a phone restored from a backup of another gets its own id, and no tap is c
   const { slice, copy } = newInstallation(st, prev, () => 'restored01');
   assert.equal(copy.device, 'restored01');
   assert.deepEqual(slice, { simranOthers: { [D]: 14 } });
+  // taps not yet in the copy stay this installation's own
+  assert.deepEqual(newInstallation(ST({ simran: { [D]: 17 }, simranOthers: { [D]: 4 } }), prev, () => 'r2').slice, { simranOthers: { [D]: 14 } });
   // the restored phone taps twice: only its own 2 go up under its new id; the old id keeps the old phone's taps
   const next = simranCopyFor({ ...st, ...slice, simran: { [D]: 16 } }, copy, () => 'x', 99);
   assert.deepEqual(next.devices.restored01.days, { [D]: 2 });

@@ -10,6 +10,7 @@ export function merge(remote: unknown, local: unknown, base: unknown): Progress;
 export function summary(progress: unknown): Summary;
 export const SAVED_SEED: { id: string; name: string; keys: string[] }[];
 export function isSeedOnly(saved: unknown): boolean;
+export function savedOverLimit(saved: unknown): boolean;
 export function simranTotals(section: unknown): Record<string, number>;
 export type DeviceCounts = { at: number; days: Record<string, number>; clear: Record<string, Record<string, number>> };
 export function simranCounts(devices: Record<string, DeviceCounts>): Record<string, Record<string, number>>;

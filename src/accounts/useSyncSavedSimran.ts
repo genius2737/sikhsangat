@@ -61,7 +61,8 @@ export function useSyncSavedSimran() {
     const w = written.current, s = latest.current;
     const pairs: [string, string][] = [];
     const sv = savedCopy(s);
-    if (w.saved || !savedEmpty(sv)) { pairs.push([SAVED_KEY, JSON.stringify(sv)]); w.saved = sv; }
+    const savedChanged = !w.saved || w.saved.favorites !== sv.favorites || w.saved.folders !== sv.folders || w.saved.meta !== sv.meta;
+    if (savedChanged && (w.saved || !savedEmpty(sv))) { pairs.push([SAVED_KEY, JSON.stringify(sv)]); w.saved = sv; }
     const fresh = !w.simran;
     const sm = simranCopyFor(s, w.simran, newId);
     if (sm) { pairs.push([SIMRAN_KEY, JSON.stringify(sm)]); w.simran = sm; if (fresh) markInstallation(sm.device); }
@@ -92,7 +93,8 @@ export function useSyncSavedSimran() {
     onSynced(SIMRAN_KEY, (raw) => {
       const merged = parseCopy(raw);
       // A phone that has not counted yet has no id: it gets one now, so it can show the other phones' counts.
-      const prev: SimranCopy = written.current.simran ?? { device: newId(), devices: {}, handled: {} };
+      // Earlier Reset today presses on this phone are not news to the account. A copy that failed to load keeps its id.
+      const prev: SimranCopy = written.current.simran ?? readSimranCopy({ devices: {}, handled: latest.current.simranResets, device: merged?.device }) ?? { device: newId(), devices: {}, handled: { ...latest.current.simranResets } };
       const next = readSimranCopy({ ...merged, device: prev.device, handled: prev.handled });
       if (!next) return;
       written.current.simran = next;
