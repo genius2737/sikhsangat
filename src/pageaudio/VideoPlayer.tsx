@@ -18,7 +18,7 @@ export default function VideoPlayer({ url, label, onFailed }: { url: string; lab
         source={source} originWhitelist={['*']} onShouldStartLoadWithRequest={allow}
         onMessage={(e) => { if (e.nativeEvent.data === 'video-error') onFailed(); }}
         onError={onFailed} allowsInlineMediaPlayback allowsFullscreenVideo mediaPlaybackRequiresUserAction
-        setSupportMultipleWindows={false} javaScriptEnabled accessibilityLabel={label} style={{ flex: 1, backgroundColor: t.ink }}
+        setSupportMultipleWindows={false} allowsLinkPreview={false} javaScriptEnabled accessibilityLabel={label} style={{ flex: 1, backgroundColor: t.ink }}
       />
     </View>
   );

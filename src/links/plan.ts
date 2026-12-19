@@ -10,7 +10,8 @@
 //   none      not a web address (phone, email, another app): not opened
 // Nothing is downloaded or copied, and a site's framing block is never worked around.
 import { embedFor, resolveMedia } from './embed.ts';
-import { linkKind, siteName } from './logic.ts';
+import { hostOf, linkKind, siteName } from './logic.ts';
+import { opensAsRecordings, recordingsPage } from '../pageaudio/logic.ts';
 import type { ListenItem } from '../listen/logic.ts';
 import type { L } from '../search/logic.ts';
 
@@ -23,6 +24,21 @@ export function planLink(url: string, platform: string): LinkAction {
   if (r.kind === 'official-embed' || embedFor(url)) return 'embed';
   return platform === 'web' ? 'external' : 'page';
 }
+
+// Inside the phone viewer (a page from another site), a tap on a link the app handles itself (an audio or video file,
+// an official player's address such as YouTube or SoundCloud, a SikhNet Play or SikhLive.com page) is sent to openLink
+// and never loaded in the page: it plays in our player, and on an iPhone such a tap could otherwise open that site's
+// own app (a universal link). `start` is the page the viewer was opened on, which is never taken away from it.
+export function takenByApp(url: string, start: string): boolean {
+  if (linkKind(url) !== 'web' || url === start) return false;
+  const rec = recordingsPage(url);
+  if (rec && rec === recordingsPage(start)) return false;
+  const a = planLink(url, 'ios');
+  return a === 'play' || a === 'embed' || opensAsRecordings(url);
+}
+// A tap that moves the viewer to another site: on an iPhone it is loaded by the app instead (iOS hands a tapped link
+// to the site's own app when one is installed; a load the app starts is never handed over).
+export const crossSite = (url: string, current: string) => !!hostOf(url) && hostOf(url) !== hostOf(current);
 
 // The player's item for a direct media address. The key is the address, so the same link is the same item.
 export function mediaItem(url: string, title = '', source = ''): ListenItem {

@@ -42,6 +42,7 @@ const ALLOWED = [
   ['src/accounts/sync.ts', /createElement\('a'\)/, 'saves the person\'s own progress file (a download made on the device)'],
   ['src/library/exportTake.ts', /createElement\('a'\)/, 'saves the singer\'s own take (a download made on the device)'],
   ['src/sharecard/share.ts', /createElement\('a'\)/, 'saves the share picture made on the device (a download, web only)'],
+  ['src/links/Viewer.tsx', /injectJavaScript\(`window\.location\.assign\(\$\{JSON\.stringify\(req\.url\)\}\); true;`\)/, 'iPhone only: a tap to another site inside the phone viewer is loaded by the app in the same viewer (so iOS cannot hand it to that site\'s own app); never another app or a browser'],
   ['public/news-sw.js', /clients\.openWindow\(/, 'a news alert tap opens the app\'s own viewer (a path inside the app)'],
   ['tv/app/index.html', /location\.replace\(p \+ '\/' \+ location\.search/, 'the TV page moves /tv to /tv/ on our own server (the same page, never another site)'],
 ];
@@ -120,6 +121,10 @@ const views = found.length >= 0 ? files().filter((f) => /<WebView\b/.test(fs.rea
 const loose = views.filter((f) => { const t = fs.readFileSync(f, 'utf8'); return !/originWhitelist=\{\['\*'\]\}/.test(t) || !/onShouldStartLoadWithRequest=/.test(t); });
 for (const f of loose) console.error('  WebView without originWhitelist [\'*\'] and its own check:', path.relative(ROOT, f));
 ok(views.length > 0 && loose.length === 0, `every WebView (${views.length}) decides every address itself`);
+// 19 Dec 2026: no long-press link preview in any WebView (on an iPhone it offers "Open in Safari", a way out).
+const preview = views.filter((f) => (fs.readFileSync(f, 'utf8').match(/<WebView(?=[\s>])(?!\s*\|)/g) || []).length !== (fs.readFileSync(f, 'utf8').match(/allowsLinkPreview=\{false\}/g) || []).length);
+for (const f of preview) console.error('  WebView without allowsLinkPreview={false}:', path.relative(ROOT, f));
+ok(preview.length === 0, 'every WebView turns off the long-press link preview');
 
 // ---------- media rules (owner request v5, part 1.2 and 1.3) ----------
 // The media code paths: the app, the website, the TV page, and the dashboard's player and its rules.

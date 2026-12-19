@@ -39,7 +39,7 @@ export default function SoundPlayer({ onReport, volume = 100 }: { volume?: numbe
         onError={() => onReport('failed')}
         mediaPlaybackRequiresUserAction
         allowsInlineMediaPlayback
-        setSupportMultipleWindows={false}
+        setSupportMultipleWindows={false} allowsLinkPreview={false}
         javaScriptEnabled
         domStorageEnabled
         cacheEnabled={false}

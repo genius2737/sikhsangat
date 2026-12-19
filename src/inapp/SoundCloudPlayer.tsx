@@ -29,7 +29,7 @@ const SoundCloudPlayer = forwardRef<PlayerHandle, Props>(function SoundCloudPlay
         originWhitelist={['*']} onShouldStartLoadWithRequest={allow}
         onMessage={(e) => { const h = readPage(e.nativeEvent.data); if (h) onHeard(h); }}
         onError={() => onHeard({ event: 'error' })}
-        mediaPlaybackRequiresUserAction allowsInlineMediaPlayback setSupportMultipleWindows={false}
+        mediaPlaybackRequiresUserAction allowsInlineMediaPlayback setSupportMultipleWindows={false} allowsLinkPreview={false}
         javaScriptEnabled domStorageEnabled cacheEnabled={false} incognito
         accessibilityLabel={label} style={{ flex: 1 }}
       />

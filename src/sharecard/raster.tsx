@@ -30,7 +30,7 @@ export function RasterHost() {
     <View style={{ position: 'absolute', width: 1, height: 1, opacity: 0 }} pointerEvents="none">
       <WebView originWhitelist={['*']} source={{ html: job.html }}
         // The page is the card and nothing else: no other address may load.
-        onShouldStartLoadWithRequest={(r) => r.url === 'about:blank'}
+        onShouldStartLoadWithRequest={(r) => r.url === 'about:blank'} allowsLinkPreview={false}
         onMessage={(e) => job.done(e.nativeEvent.data)} onError={() => job.done('error')} />
     </View>
   );

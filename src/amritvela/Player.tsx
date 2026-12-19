@@ -42,7 +42,7 @@ export default function AmritvelaPlayer({ onReport, volume = 100 }: { volume?: n
         allowsInlineMediaPlayback
         mediaPlaybackRequiresUserAction
         allowsFullscreenVideo
-        setSupportMultipleWindows={false}
+        setSupportMultipleWindows={false} allowsLinkPreview={false}
         javaScriptEnabled
         domStorageEnabled
         cacheEnabled={false}
