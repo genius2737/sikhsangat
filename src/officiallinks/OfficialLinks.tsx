@@ -13,6 +13,8 @@ import { FIRST_ROWS, REVIEW_SECTIONS, TEXT, buttonText, creditLine, detailOf, gr
 import { openLink } from '@/links/open';
 import { useInPage, useRowPlay } from '@/inpage/hooks';
 import { InPageMark } from '@/inpage/Mark';
+import { framedOnWeb, onPhoneNote, webDeadEnd } from '@/inpage/logic';
+import { useAppLang } from '@/onboarding/store';
 import { Platform } from 'react-native';
 import { shownOn } from '@/links/logic';
 import { embedFor } from '@/links/embed';
@@ -31,7 +33,16 @@ export function OfficialLinks({ list, heading, intro, sectionTop }: { list: List
   // own viewer). Nothing on this list opens outside the app (owner, 30 Nov 2026).
   const { content, on } = useContent();
   const inApp = on('inapp_links');
-  const rows = useMemo(() => all.filter((r) => shownOn(Platform.OS, r.url, !!embedFor(r.url), inApp)), [all, inApp]);
+  const listed = useMemo(() => all.filter((r) => shownOn(Platform.OS, r.url, !!embedFor(r.url), inApp)), [all, inApp]);
+  // feat_web_hide_pages (off by default), website only: rows the website can neither play nor show are left out and
+  // counted in one line at the end, instead of each ending on a "cannot be shown" card. The phone app lists them all.
+  const hidePages = on('web_hide_pages');
+  const lang = useAppLang();
+  const sikhnetLinks = on('sikhnet_links'), ownPlayer = content.config.feat_inapp_external_player === 'on';
+  const rows = useMemo(() => (hidePages
+    ? listed.filter((r) => !webDeadEnd(Platform.OS, r.url, { plays: tapAction(r) !== 'open', framed: framedOnWeb(r.url, { sikhnetLinks, ownPlayerScreen: ownPlayer }) }))
+    : listed), [listed, hidePages, sikhnetLinks, ownPlayer]);
+  const onPhone = onPhoneNote(listed.length - rows.length, lang);
   const { item: current, play, toggle } = useListen();
   const rowPlayOf = useRowPlay(); // feat_inpage_play; History rows are reading pages, not audio
   const inPage = useInPage();
@@ -49,7 +60,7 @@ export function OfficialLinks({ list, heading, intro, sectionTop }: { list: List
   const groups = useMemo(() => (found ? groupsOf(found, '') : groupsOf(rows, q.trim() ? '' : active, q)), [found, rows, active, q]);
   const gatkaOn = list === 'videos_links' && ['on', 'review'].includes(String(content.config.feat_gatka_turban || ''));
   const gatkaEmpty = gatkaOn && !REVIEW_SECTIONS.some((s) => (counts[s] || 0) > 0);
-  if (!rows.length) return gatkaEmpty ? <StateNote body={TEXT.reviewEmpty} /> : null;
+  if (!rows.length) return gatkaEmpty ? <StateNote body={TEXT.reviewEmpty} /> : onPhone ? <View style={{ marginTop: 16 }}>{heading ? <SectionTitle title={heading} /> : null}<P muted>{onPhone}</P></View> : null;
 
   const tap = async (r: LinkRow) => {
     setFailed('');
@@ -110,6 +121,7 @@ export function OfficialLinks({ list, heading, intro, sectionTop }: { list: List
           </View>
         );
       })}
+      {onPhone ? <P muted>{onPhone}</P> : null}
       <Credit>{creditLine(rows)}</Credit>
     </View>
   );

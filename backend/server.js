@@ -437,6 +437,7 @@ const CONFIG_FIELDS = [
   { key: 'feat_harmonium', label: 'Feature: Learn Harmonium', type: 'select', options: ['on', 'off'] },
   { key: 'feat_share_card', label: 'Feature: Share as a picture (long-press a verse, then Share picture; and a button on Learn Gurmukhi progress; makes a card with the app name)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_inapp_links', label: 'Feature: Links open inside the app (audio and video play in our player with a Play button; pages in the viewer; where a site refuses, one button labelled Open the website)', type: 'select', options: ['on', 'off'] },
+  { key: 'feat_web_hide_pages', label: 'Feature: Website only: leave out link rows the website can neither play nor show, with one line counting them (the phone app lists them all)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_inpage_play', label: 'Feature: Play button on rows with an official player (YouTube, SoundCloud, Apple Music, Spotify), played on the same page; SikhNet rows say there is no player', type: 'select', options: ['on', 'off'] },
   { key: 'feat_inapp_external_player', label: 'Feature: SoundCloud (Amritvela) and SikhNet Play links play inside our own player screen with Back, Previous, Play and Next; where a track cannot play here, one labelled button opens the provider', type: 'select', options: ['on', 'off'] },
   { key: 'feat_list_search', label: 'Feature: Search in long lists (Sehaj Paath by Ang, Amrit Keertan, Karaoke recordings, News headlines)', type: 'select', options: ['on', 'off'] },

@@ -70,3 +70,24 @@ test('the switch is off by default everywhere it is listed', () => {
   assert.match(read('src/content.tsx'), /feat_inpage_play: 'off'/);
   for (const f of ['backend/server.js', 'backend/admin.html', 'backend/adminpreview.js', 'docs/FEATURE-SWITCHES.md']) assert.match(read(f), /feat_inpage_play/, f);
 });
+
+test('website dead ends (feat_web_hide_pages): only rows the website can neither play nor show; the phone keeps all', async () => {
+  const { webDeadEnd, onPhoneNote } = await import('./logic.ts');
+  const page = 'https://www.sikhnet.com/news/some-article';
+  assert.equal(webDeadEnd('web', page, { plays: false, framed: false }), true, 'a plain page on the website');
+  assert.equal(webDeadEnd('ios', page, { plays: false, framed: false }), false, 'the phone app opens it in its own viewer');
+  assert.equal(webDeadEnd('android', page, { plays: false, framed: false }), false);
+  assert.equal(webDeadEnd('web', page, { plays: true, framed: false }), false, 'a direct stream plays');
+  assert.equal(webDeadEnd('web', page, { plays: false, framed: true }), false, 'a page the website frames');
+  assert.equal(webDeadEnd('web', 'https://www.youtube.com/watch?v=abcdefghijk', { plays: false, framed: false }), false, 'an official player');
+  assert.equal(onPhoneNote(0, 'en'), '', 'nothing left out: no line');
+  assert.match(onPhoneNote(190, 'en'), /^190 more pages open inside the Sangat Saathi phone app/);
+  assert.match(onPhoneNote(1234, 'pa'), /^1,234 /);
+  assert.match(onPhoneNote(3, 'xx'), /^3 more pages/, 'unknown language falls back to English');
+  const read = (f) => readFileSync(new URL(`../../${f}`, import.meta.url), 'utf8');
+  assert.match(read('src/content.tsx'), /feat_web_hide_pages: 'off'/);
+  for (const f of ['backend/server.js', 'backend/admin.html', 'backend/adminpreview.js', 'docs/FEATURE-SWITCHES.md']) assert.match(read(f), /feat_web_hide_pages/, f);
+  const ui = read('src/officiallinks/OfficialLinks.tsx');
+  assert.match(ui, /const hidePages = on\('web_hide_pages'\)/);
+  assert.match(ui, /hidePages\n?\s*\? listed\.filter/, 'switch off: the list is exactly as before');
+});
