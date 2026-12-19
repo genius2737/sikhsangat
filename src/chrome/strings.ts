@@ -86,7 +86,7 @@ const D: Record<string, { pa: string; hi: string }> = {
   'Watch their live kirtan': { pa: 'ਉਨ੍ਹਾਂ ਦਾ ਲਾਈਵ ਕੀਰਤਨ ਵੇਖੋ', hi: 'उनका लाइव कीर्तन देखें' },
   'Katha': { pa: 'ਕਥਾ', hi: 'कथा' },
   'SikhNet Play': { pa: 'ਸਿੱਖਨੈੱਟ ਪਲੇ', hi: 'सिखनेट प्ले' },
-  'Links to SikhNet’s tracks': { pa: 'ਸਿੱਖਨੈੱਟ ਦੇ ਟਰੈਕਾਂ ਦੇ ਲਿੰਕ', hi: 'सिखनेट के ट्रैकों के लिंक' },
+  'SikhNet’s tracks, played in the app': { pa: 'ਸਿੱਖਨੈੱਟ ਦੇ ਟਰੈਕ, ਐਪ ਵਿੱਚ ਚੱਲਦੇ ਹਨ', hi: 'सिखनेट के ट्रैक, ऐप में चलते हैं' },
   'Every orator, SikhNet and SikhLive.com': { pa: 'ਹਰ ਕਥਾਵਾਚਕ, SikhNet ਅਤੇ SikhLive.com', hi: 'हर कथावाचक, SikhNet और SikhLive.com' },
   'Videos': { pa: 'ਵੀਡੀਓ', hi: 'वीडियो' },
   'Golden Temple, katha and Sikh song videos': { pa: 'ਹਰਿਮੰਦਰ ਸਾਹਿਬ, ਕਥਾ ਅਤੇ ਸਿੱਖ ਗੀਤਾਂ ਦੀਆਂ ਵੀਡੀਓ', hi: 'हरमंदिर साहिब, कथा और सिख गीतों के वीडियो' },

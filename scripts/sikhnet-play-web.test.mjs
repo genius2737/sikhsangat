@@ -46,7 +46,8 @@ const assert = (c, m) => { if (!c) throw new Error(m); };
 
 const browser = await chromium.launch({ headless: true });
 for (const [label, viewport] of [['390', { width: 390, height: 844 }], ['1280', { width: 1280, height: 800 }]]) {
-  for (const sw of ['on', 'off']) {
+  // 'off' is gone: the switch is always on since 19 Dec 2026 (src/content.tsx ALWAYS_ON).
+  for (const sw of ['on']) {
     const context = await browser.newContext({ viewport, serviceWorkers: 'block' });
     const popups = [], errors = [], audio = [];
     await context.route('**/*', (r) => {
@@ -89,14 +90,14 @@ for (const [label, viewport] of [['390', { width: 390, height: 844 }], ['1280', 
         await go('/listen');
         await page.getByText('SikhNet Play', { exact: true }).first().click();
         await page.waitForURL(/sikhnet-play/);
-        await page.getByText('Links to SikhNet Play. Audio belongs to its owners and plays on SikhNet.').waitFor({ timeout: 20000 });
+        await page.getByText('From SikhNet Play. Audio belongs to its owners and streams from SikhNet in the app’s own player.').waitFor({ timeout: 20000 });
         await page.screenshot({ path: join(WEB, `home-${label}.png`), fullPage: false });
         const cat = data.categories.findIndex((_, i) => data.tracks.some((t) => t[4].includes(i)));
         assert(cat >= 0, 'no category has a track');
         await page.getByRole('button', { name: new RegExp(`^${data.categories[cat].replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}, `) }).click();
         await page.waitForURL(/cat=/);
         const first = data.tracks.find((t) => t[4].includes(cat));
-        const row = page.getByRole('button', { name: /Open on SikhNet Play$/ });
+        const row = page.getByRole('button', { name: /Plays in the app’s player$/ });
         await row.first().waitFor();
         assert((await row.count()) <= 50, 'more than 50 rows at once');
         await page.getByRole('textbox', { name: 'Search track titles' }).fill(first[0]);
@@ -104,11 +105,9 @@ for (const [label, viewport] of [['390', { width: 390, height: 844 }], ['1280', 
         await page.screenshot({ path: join(WEB, `tracks-${label}.png`) });
         await row.first().click();
         await page.waitForURL(/\/view\?/);
-        const frame = page.locator('iframe');
-        await frame.waitFor();
-        assert((await frame.getAttribute('src')).startsWith('https://play.sikhnet.com/track/'), 'wrong frame address');
-        assert(!/allow-popups|allow-top/.test(await frame.getAttribute('sandbox')), 'the frame can leave the app');
-        await page.frameLocator('iframe').getByText('Stand-in track page').waitFor();
+        // 19 Dec 2026: the track is our Recordings screen (src/pageaudio), never SikhNet's page in a frame.
+        await page.getByText(/Finding the recordings on this page|could not be read just now|Recordings ·/).first().waitFor({ timeout: 20000 });
+        assert(await page.locator('iframe').count() === 0, 'SikhNet was framed');
         await page.screenshot({ path: join(WEB, `view-${label}.png`) });
         await page.getByRole('button', { name: 'Back' }).first().click();
         await page.waitForURL(/sikhnet-play\?cat=/);
@@ -120,11 +119,11 @@ for (const [label, viewport] of [['390', { width: 390, height: 844 }], ['1280', 
         await page.getByRole('textbox', { name: 'Search artists' }).fill(who);
         await page.getByRole('button', { name: new RegExp(`^${who.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\. `) }).first().click();
         await page.waitForURL(/artist=/);
-        await page.getByRole('button', { name: /Open on SikhNet Play$/ }).first().waitFor();
+        await page.getByRole('button', { name: /Plays in the app’s player$/ }).first().waitFor();
         await page.getByRole('button', { name: 'ਪੰਜਾਬੀ' }).last().click();
-        await page.getByRole('button', { name: /ਖੋਲ੍ਹੋ$/ }).first().waitFor();
+        await page.getByRole('button', { name: /ਚੱਲਦਾ ਹੈ$/ }).first().waitFor();
         await page.getByRole('button', { name: 'हिन्दी' }).last().click();
-        await page.getByRole('button', { name: /खोलें$/ }).first().waitFor();
+        await page.getByRole('button', { name: /चलता है$/ }).first().waitFor();
         assert(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), 'the page is wider than the screen');
       });
     }

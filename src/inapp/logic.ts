@@ -1,12 +1,11 @@
-// In-app player for outside audio (feat_inapp_external_player, off by default; job 99, 13 Dec 2026).
+// In-app player for outside audio (feat_inapp_external_player, always on since 19 Dec 2026; job 99, 13 Dec 2026).
 // SoundCloud links (Amritvela and every other SoundCloud row) play in SoundCloud's own official widget, inside our
-// screen, with our own title, credit line, Back, Previous, Play/Pause and Next around it. SikhNet Play track pages are
-// shown in our screen on phones; on the website the page's Content-Security-Policy does not allow them (docs/INAPP-PLAYER.md),
-// so the screen says so honestly. The ONLY way out is one labelled secondary button, "Open on SoundCloud" / "Open on
-// SikhNet", shown when a track cannot play here. Nothing is downloaded, copied or proxied; nothing autoplays.
+// screen, with our own title, credit line, Back, Previous, Play/Pause and Next around it. SikhNet Play pages are not
+// handled here: their recordings play in the app's own player (src/pageaudio, app/view.tsx). Owner, 19 Dec 2026:
+// nothing opens the other site or its app, so a track that cannot play offers Try again and a search of the app, never
+// a way out. Nothing is downloaded, copied or proxied; nothing autoplays.
 // Plain TypeScript (no React Native imports) so `npm run test:inapp-player` runs it under Node.
 import { embedFor } from '../links/embed.ts';
-import { isSikhnetTrack } from '../sikhnetplay/logic.ts';
 
 export const FLAG = 'inapp_external_player';
 export type Lang = 'en' | 'pa' | 'hi';
@@ -14,47 +13,26 @@ export type Platform = 'web' | 'ios' | 'android' | string;
 
 export const SC_ORIGIN = 'https://w.soundcloud.com';
 export const WAIT_MS = 12000;
-export const SIKHNET_HOST = 'play.sikhnet.com';
 
 export type Plan =
-  | { kind: 'soundcloud'; provider: 'SoundCloud'; widgetUrl: string; outside: string }
-  | { kind: 'sikhnet'; provider: 'SikhNet'; frameUrl: string; outside: string }
-  // The page cannot be framed here (SoundCloud has no widget for it, or the website's CSP does not allow SikhNet).
-  | { kind: 'cannot'; provider: 'SoundCloud' | 'SikhNet'; outside: string };
+  | { kind: 'soundcloud'; provider: 'SoundCloud'; widgetUrl: string }
+  // SoundCloud has no widget for this page (an automatic station, say): the screen says so, with no way out.
+  | { kind: 'cannot'; provider: 'SoundCloud' };
 
 const parse = (url: string): URL | null => { try { return new URL(url); } catch { return null; } };
 const bare = (h: string) => h.toLowerCase().replace(/^(www\.|m\.)/, '');
 
-// What our player does with a link; null means "not ours" (the ordinary viewer handles it).
-export function playerPlan(url: string, platform: Platform): Plan | null {
+// What our player does with a link; null means "not ours" (the ordinary viewer or the Recordings screen handles it).
+export function playerPlan(url: string, _platform?: Platform): Plan | null {
   const u = parse(String(url || ''));
   if (!u || u.protocol !== 'https:') return null;
   const host = bare(u.hostname);
   if (host === 'soundcloud.com' || host === 'api.soundcloud.com' || (host === 'w.soundcloud.com' && u.pathname.startsWith('/player'))) {
-    // The page to offer as the secondary button is the SoundCloud page itself, never the widget address.
     const e = embedFor(url);
-    if (e && e.kind !== 'map' && e.provider === 'SoundCloud') return { kind: 'soundcloud', provider: 'SoundCloud', widgetUrl: e.url, outside: e.page || url };
-    return { kind: 'cannot', provider: 'SoundCloud', outside: host === 'soundcloud.com' ? u.toString() : 'https://soundcloud.com/' };
-  }
-  if (host === SIKHNET_HOST && /^\/(track|album|playlist|artist)\//.test(u.pathname)) {
-    // The website allows only four official players (docs/OPEN-INSIDE-APP.md, 2 Dec 2026): framing SikhNet there needs
-    // an owner decision on the CSP, so the web says so. Phones show the page in the app's own WebView.
-    return platform === 'web'
-      ? { kind: 'cannot', provider: 'SikhNet', outside: u.toString() }
-      : { kind: 'sikhnet', provider: 'SikhNet', frameUrl: u.toString(), outside: u.toString() };
+    if (e && e.kind !== 'map' && e.provider === 'SoundCloud') return { kind: 'soundcloud', provider: 'SoundCloud', widgetUrl: e.url };
+    return { kind: 'cannot', provider: 'SoundCloud' };
   }
   return null;
-}
-
-// The player screen app/view.tsx shows for a link (feat_inapp_external_player), or null for the ordinary viewer. On the
-// website a SikhNet Play track page is framed by the viewer while feat_sikhnet_links is on (the website's CSP allows
-// play.sikhnet.com, src/links/csp.web.ts), so our screen does not take it over with "cannot play here" (review of
-// 19 Dec 2026: with both switches on, every SikhNet track on the website ended on that message).
-export function screenPlan(url: string, platform: Platform, o: { ownPlayer: boolean; sikhnetLinks: boolean }): Plan | null {
-  if (!o.ownPlayer) return null;
-  const p = playerPlan(url, platform);
-  if (p && p.kind === 'cannot' && p.provider === 'SikhNet' && o.sikhnetLinks && isSikhnetTrack(url)) return null;
-  return p;
 }
 
 // Screen state. 'loading' until the widget says ready; 'cannot' on its error or when it stays silent.
@@ -93,13 +71,6 @@ export function readWidget(data: unknown, origin: string): Heard | null {
     return typeof t === 'string' && clip(t) ? { title: clip(t) } : null;
   }
   return (LISTEN_EVENTS as string[]).includes(method) ? { event: method as WidgetEvent } : null;
-}
-
-// The only addresses the secondary button may open: https on SoundCloud or SikhNet.
-export const OUTSIDE_HOSTS = /^(([a-z0-9-]+\.)*soundcloud\.com|([a-z0-9-]+\.)*sikhnet\.com)$/i;
-export function mayOpenOutside(url: string): boolean {
-  const u = parse(String(url || ''));
-  return !!u && u.protocol === 'https:' && OUTSIDE_HOSTS.test(u.hostname);
 }
 
 // Phone: our small page holds the widget and reports events with the Widget API (never calls play by itself).
@@ -155,9 +126,6 @@ export function pageMayLoad(url: string, isTopFrame: boolean | undefined): boole
   if (isTopFrame === false) return /(^|\.)soundcloud\.com$/i.test(u.hostname);
   return u.hostname === 'w.soundcloud.com' && u.pathname.startsWith('/player');
 }
-// The SikhNet WebView may stay on SikhNet's own play site only.
-export const sikhnetMayLoad = (url: string) => { const u = parse(url); return !!u && u.protocol === 'https:' && u.hostname === SIKHNET_HOST; };
-
 // ---- words: English, Punjabi, Hindi (the Punjabi and Hindi lines are NOT checked by a native reader: docs/INAPP-PLAYER.md) ----
 type L3 = Record<Lang, string>;
 export const TEXT = {
@@ -173,14 +141,10 @@ export const TEXT = {
   cannot: { en: 'This track cannot play inside the app', pa: 'ਇਹ ਟ੍ਰੈਕ ਐਪ ਦੇ ਅੰਦਰ ਨਹੀਂ ਚੱਲ ਸਕਦਾ', hi: 'यह ट्रैक ऐप के अंदर नहीं चल सकता' } as L3,
   cannotWhy: { en: 'The provider does not allow it to be played here, or the connection failed.', pa: 'ਪ੍ਰਦਾਤਾ ਇਸਨੂੰ ਇੱਥੇ ਚਲਾਉਣ ਦੀ ਇਜਾਜ਼ਤ ਨਹੀਂ ਦਿੰਦਾ, ਜਾਂ ਕਨੈਕਸ਼ਨ ਟੁੱਟ ਗਿਆ।', hi: 'प्रदाता इसे यहाँ चलाने की अनुमति नहीं देता, या कनेक्शन टूट गया।' } as L3,
   retry: { en: 'Try again', pa: 'ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ', hi: 'फिर से कोशिश करें' } as L3,
-  outsideNote: { en: 'This opens outside Sangat Saathi.', pa: 'ਇਹ ਸੰਗਤ ਸਾਥੀ ਤੋਂ ਬਾਹਰ ਖੁੱਲ੍ਹੇਗਾ।', hi: 'यह संगत साथी के बाहर खुलेगा।' } as L3,
+  search: { en: 'Search the app for this', pa: 'ਇਸ ਨੂੰ ਐਪ ਵਿੱਚ ਖੋਜੋ', hi: 'इसे ऐप में खोजें' } as L3,
   credit: { en: 'Plays in SoundCloud’s own player. Not made by Sangat Saathi.', pa: 'ਸਾਊਂਡਕਲਾਊਡ ਦੇ ਆਪਣੇ ਪਲੇਅਰ ਵਿੱਚ ਚੱਲਦਾ ਹੈ। ਸੰਗਤ ਸਾਥੀ ਨੇ ਨਹੀਂ ਬਣਾਇਆ।', hi: 'साउंडक्लाउड के अपने प्लेयर में चलता है। संगत साथी ने नहीं बनाया।' } as L3,
-  creditSikhnet: { en: 'Shown from SikhNet Play. Not made by Sangat Saathi.', pa: 'ਸਿੱਖਨੈੱਟ ਪਲੇ ਤੋਂ ਦਿਖਾਇਆ ਗਿਆ। ਸੰਗਤ ਸਾਥੀ ਨੇ ਨਹੀਂ ਬਣਾਇਆ।', hi: 'सिखनेट प्ले से दिखाया गया। संगत साथी ने नहीं बनाया।' } as L3,
   trust: { en: 'Amritvela Trust', pa: 'ਅੰਮ੍ਰਿਤਵੇਲਾ ਟਰੱਸਟ', hi: 'अमृतवेला ट्रस्ट' } as L3,
 };
-export const openOn = (p: 'SoundCloud' | 'SikhNet'): L3 => p === 'SoundCloud'
-  ? { en: 'Open on SoundCloud', pa: 'ਸਾਊਂਡਕਲਾਊਡ ਉੱਤੇ ਖੋਲ੍ਹੋ', hi: 'साउंडक्लाउड पर खोलें' }
-  : { en: 'Open on SikhNet', pa: 'ਸਿੱਖਨੈੱਟ ਉੱਤੇ ਖੋਲ੍ਹੋ', hi: 'सिखनेट पर खोलें' };
 export const t3 = (x: L3, l: Lang) => x[l] || x.en;
 export const isAmritvelaLink = (url: string) => /\/amritvela/i.test(String(url || ''));
 

@@ -17,7 +17,8 @@ ok(C.radioRow({ name: 'B', url: 'https://www.youtube.com/c/SGPCAmritsar-official
 ok(C.radioRow({ name: 'C', url: 'https://desiradio.org.uk/listen-now/' }).hiddenFromApp, 'a station with only a website: hidden from the app, with a reason');
 ok(C.radioRow({ name: 'D', stream: 'http://r.example.org/live.mp3', url: 'https://r.example.org' }).reason === C.WHY.insecure, 'a plain http stream: the http reason');
 ok(C.radioRow({ name: 'E', embed: 'https://player.example.org/embed', url: 'https://example.org' }) !== null, 'an embed off the allowlist does not count as playing');
-ok(C.linkRow({ url: 'https://play.sikhnet.com/album/x' }).shownAs === 'Read the page here', 'a page row stays as Read the page here');
+ok(C.linkRow({ url: 'https://www.gurmatveechar.com/audios/x' }).shownAs === 'Read the page here', 'a page row stays as Read the page here');
+ok(C.linkRow({ url: 'https://play.sikhnet.com/album/x' }) === null && C.linkRow({ url: 'https://sikhlive.com/Kirtan1.html' }) === null, 'SikhNet Play and SikhLive.com pages play in the app\'s own player (19 Dec 2026): not counted');
 ok(C.linkRow({ url: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ' }) === null, 'a YouTube row plays in the allowed embed');
 ok(C.linkRow({ url: 'https://play.sikhnet.com/album/x', stream: 'https://media.example.org/a.mp3' }) === null, 'a row with an https stream plays');
 

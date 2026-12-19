@@ -48,7 +48,7 @@ Every `feat_*` switch in the repo, with its default, the file that reads it, and
 | `feat_sync_saved_simran` | on | `src/accounts/mirror.ts`, `src/accounts/sync.ts`, `backend/progress.js` | Save my progress online also keeps Saved items (with folders and titles) and Simran counts per day. Needs `feat_accounts`. Settings stay on the phone. |
 | `feat_voice` | off | `backend/server.js`, `src/content.tsx` | Voice Tutor: lessons read aloud in Hindi. |
 | `feat_radio` | off | `app/(tabs)/listen.tsx`, `src/radio/logic.ts` | Radio stations (official https streams or the station's own site). |
-| `feat_sikhnet_links` | on | `app/sikhnet-play.tsx`, `app/view.tsx` | SikhNet Play: links to their track pages, opened inside the app. |
+| `feat_sikhnet_links` | always on (19 Dec 2026) | `app/sikhnet-play.tsx`, `app/view.tsx` | SikhNet Play catalogue: each track opens our Recordings screen and plays in the app player (`src/pageaudio`). |
 | `feat_vyakhya` | off | `backend/vyakhya.js`, `app/bani/[id].tsx` | Vyakhya: katha links by bani and Ang. |
 | `feat_points` | off | `backend/points.js`, `backend/pointsapi.js`, `src/points` | Points, streak and opt-in leaderboard, worked out on the server (docs/POINTS-FORMULA.md). App: `/seva` and `/seva/board`, counted from the bani reader and Simran. Dashboard: Seva points. |
 | `feat_feedback` | off | `app/feedback.tsx`, `backend/feedback.js` | Send feedback to the reviewers. |
@@ -79,10 +79,10 @@ Every `feat_*` switch in the repo, with its default, the file that reads it, and
 | `feat_about_sikhism` | review | `backend/review.js`, `app/about-sikhism.tsx` | About Sikhism introduction. |
 | `feat_sangrand` | review | `backend/review.js`, `app/sangrand.tsx` | Sangrand Hukamnama on the Hukamnama screen. |
 | `feat_gatka_turban` | review | `backend/review.js`, `src/officiallinks/logic.ts` | Gatka and turban tying videos (official embeds, with credit). |
-| `feat_web_hide_pages` | on | `src/inpage/logic.ts`, `src/officiallinks/webPages.ts` | Website only: link rows it can neither play nor show are left out of the lists and Search, with one line counting them; History keeps every row; the phone app lists them all |
-| `feat_inpage_play` | on | `src/inpage/` | Play button on rows with an official embedded player, on the same page; rows without one say so (docs/INAPP-PLAYER.md) |
-| `feat_stay_in_app` | on | `app/view.tsx`, `src/inapp/ExternalPlayer.tsx`, `src/inpage/hooks.ts` | Nothing opens outside the app: no Open the website button on the website's card and no Open on SoundCloud / SikhNet button when a track cannot play; a link that cannot play or show here says so, with Back |
-| `feat_inapp_external_player` | on | `app/view.tsx`, `src/inapp/` | SoundCloud (Amritvela) and SikhNet Play links play inside our own player screen; one labelled button if a track cannot (docs/INAPP-PLAYER.md) |
+| `feat_web_hide_pages` | always on (19 Dec 2026) | `src/inpage/logic.ts`, `src/officiallinks/webPages.ts` | Website only: link rows it can neither play nor show are left out of the lists and Search, with one line counting them; History keeps every row; the phone app lists them all |
+| `feat_inpage_play` | always on (19 Dec 2026) | `src/inpage/` | Play button on rows with an official embedded player, on the same page; rows without one say so (docs/INAPP-PLAYER.md) |
+| `feat_stay_in_app` | always on (19 Dec 2026) | `backend/server.js`, `src/content.tsx` (ALWAYS_ON) | Nothing opens outside the app: the Open the website, Open on SoundCloud and Open on SikhNet buttons are removed from the code, so the switch only records the rule; a link that cannot play or show here says so, with Try again and Back |
+| `feat_inapp_external_player` | always on (19 Dec 2026) | `app/view.tsx`, `src/inapp/` | SoundCloud (Amritvela) links play inside our own player screen; a track that cannot play says so, with Try again (docs/INAPP-PLAYER.md) |
 | `feat_clean_names` | off | `src/raginame/logic.ts`, `src/kirtanlibrary/logic.ts`, `src/library/components.tsx`, `src/listen/ragi.ts` | One clean display name per ragi (title kept, spellings merged, bani kept apart), people grouped with a count, Unknown ragi when blank. |
 | `feat_sing_guide` | on | `backend/singpitch.js`, `src/library/KirtanTune.tsx` | Tune guide in kirtan karaoke: the ragi's own notes for the lit line, your note with Listen to me, and how much was on the tune. Needs the tune files made on the PC (docs/KARAOKE-PRACTICE.md, Tune guide). |
 | `feat_sing_turns` | on | `src/library/KirtanTurns.tsx` | Sing after the ragi: the ragi sings a line, the recording pauses for your turn, then the next line plays. |
@@ -93,4 +93,11 @@ Every `feat_*` switch in the repo, with its default, the file that reads it, and
 | `feat_learn_gurmukhi_v2` | on | `src/learn/`, `src/gurmukhi/` | Learn Gurmukhi / Punjabi as one path: the course leads, passing a unit opens its game level; needs `feat_gurmukhi` |
 | `feat_gurmukhi_sound` | on | `src/gurmukhi/useSound.ts`, `backend/gurmukhisound.js` | Tap a letter, sign or word to hear it: the owner's approved recording, else the phone's Punjabi voice (labelled computer voice), else nothing |
 | `feat_chrome_i18n` | on | `src/chrome/strings.ts` | Punjabi and Hindi words on the tab bar, Home, More, Simran and Listen (not yet read by a native reader) |
-| `feat_inapp_links` | on | `src/links/open.ts`, `src/links/plan.ts` | Links open inside the app: media plays in our player, pages in the viewer |
+| `feat_inapp_links` | always on (19 Dec 2026) | `src/links/open.ts`, `src/links/plan.ts` | Links open inside the app: media plays in our player, SikhNet Play and SikhLive.com pages as our Recordings screen (`src/pageaudio`), other pages in the viewer |
+
+## Always on (19 Dec 2026)
+
+The owner asked that every link play or open inside the app, with no off switch. `ALWAYS_ON` in `backend/server.js` and
+`src/content.tsx` keeps `feat_inapp_links`, `feat_inpage_play`, `feat_inapp_external_player`, `feat_web_hide_pages`,
+`feat_sikhnet_links` and `feat_stay_in_app` on, even where a saved `config.json` or an older copy of the settings says off. The dashboard
+offers only "on" for them.

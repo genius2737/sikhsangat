@@ -4,6 +4,7 @@
 // row with an official https stream address plays in the app's player bar. Nothing is downloaded, stored or copied.
 // Plain TypeScript with no React Native imports, so `npm run test:official-links` can load it in Node.
 import { resolveMedia } from '../links/embed.ts';
+import { opensAsRecordings } from '../pageaudio/logic.ts';
 
 export type ListId = 'kirtan_links' | 'katha_links' | 'videos_links' | 'speeches_links' | 'dhadi_links' | 'paath_links' | 'history_links' | 'amritvela_links';
 export type LinkRow = { id: string; title: string; section: string; group: string; site: string; url: string; credit: string; stream?: string; year?: string; event?: string; duration?: string };
@@ -35,17 +36,17 @@ export const TEXT = {
   failed: 'The browser could not be opened on this device. You can visit this address yourself:',
   offline: 'Saved copy: the list could not be refreshed.',
   kathaTitle: 'Katha',
-  kathaIntro: 'Katha, every orator (katha vaachak) and kirtan with katha from SikhNet Play and SikhLive.com. Each name shows the source’s own page inside the app.',
+  kathaIntro: 'Katha, every orator (katha vaachak) and kirtan with katha from SikhNet Play and SikhLive.com. Each name plays its recordings in the app’s own player.',
   kathaOff: 'Katha is not switched on in this version of the app.',
   videosTitle: 'Videos',
-  videosIntroWeb: 'Videos from SikhLive.com: the Golden Temple, katha video series and Sikh song videos. A video with an official player plays here. The other official pages cannot be shown inside a website, so they are not listed here; the phone app shows them inside the app.',
-  videosIntro: 'Videos from SikhLive.com: the Golden Temple, katha video series and Sikh song videos. A video with an official player plays here; any other name shows the official page inside the app.',
+  videosIntroWeb: 'Videos from SikhLive.com: the Golden Temple, katha video series and Sikh song videos. A video with an official player plays here, and a SikhLive.com page lists its videos and recordings to play here. Pages that cannot be shown inside a website are not listed here; the phone app shows them inside the app.',
+  videosIntro: 'Videos from SikhLive.com: the Golden Temple, katha video series and Sikh song videos. A video with an official player plays here; a SikhLive.com name lists its videos and recordings to play here, and any other name shows its page inside the app.',
   videosOff: 'Videos is not switched on in this version of the app.',
   speechesTitle: 'Speeches',
-  speechesIntro: 'Audio and video speeches and interviews from SikhLive.com, by speaker. Each name shows the official page inside the app.',
+  speechesIntro: 'Audio and video speeches and interviews from SikhLive.com, by speaker. Each name plays its recordings and videos inside the app.',
   speechesOff: 'Speeches is not switched on in this version of the app.',
   dhadiTitle: 'Dhadi Vaar and SikhSong',
-  dhadiIntro: 'Dhadi vaaran by every dhadi jatha and kavishar, and Sikh songs by artist, from SikhLive.com and SikhNet Play. Each name shows the official page inside the app.',
+  dhadiIntro: 'Dhadi vaaran by every dhadi jatha and kavishar, and Sikh songs by artist, from SikhLive.com and SikhNet Play. Each name plays its recordings in the app’s own player.',
   dhadiOff: 'Dhadi Vaar and SikhSong is not switched on in this version of the app.',
   historyTitle: 'Sikh History',
   historyIntro: 'The 10 Guru Sahib, the Gurus’ family and early Sikhs, early Gursikhs, the chronology by date, the Bhakti movement and the Bhagats, Sikh life, warriors and martyrs. Each topic opens its page on the official site, listed on the SikhLive.com History menu.',
@@ -125,7 +126,9 @@ export const tapAction = (r: LinkRow): 'play' | 'embed' | 'open' => (r.stream &&
 // The Videos page's opening words: the website cannot show pages that forbid it (they are hidden there), so it must not
 // say they open inside the app.
 export const videosIntroFor = (os: string) => (os === 'web' ? TEXT.videosIntroWeb : TEXT.videosIntro);
-export const buttonText = (r: LinkRow) => (tapAction(r) === 'open' ? TEXT.opens : TEXT.plays);
+// A SikhNet Play or SikhLive.com page plays its recordings in the app's own player (src/pageaudio), so it says Plays here.
+// asPage: the row is a reading page (Sikh History), opened as the page itself.
+export const buttonText = (r: LinkRow, asPage = false) => (tapAction(r) === 'open' && (asPage || !opensAsRecordings(r.url)) ? TEXT.opens : TEXT.plays);
 export const detailOf = (r: LinkRow) => [r.year || '', r.event || '', r.duration || '', r.group && r.group !== r.section ? r.group : '', r.site].filter(Boolean).join(' · ');
 
 // The player's item for a row with a stream (the same shape as src/listen/logic.ts ListenItem).

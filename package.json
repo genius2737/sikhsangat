@@ -37,6 +37,7 @@
     "test:links": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/links/logic.test.mjs && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/links/embed.test.mjs && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/links/plan.test.mjs && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/links/no-direct-open.test.mjs && node backend/framecheck.test.js",
     "test:ci-checks": "node scripts/ci/checks.test.mjs",
     "test:ci-web": "node scripts/ci/run-checks.mjs web",
+    "test:page-audio": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/pageaudio/logic.test.mjs && node backend/pageaudio.test.js",
     "test:sikhnet-play": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/sikhnetplay/logic.test.mjs",
     "test:inapp-player": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/inapp/logic.test.mjs",
     "test:inapp-player-web": "node scripts/inapp-player-web.test.mjs",

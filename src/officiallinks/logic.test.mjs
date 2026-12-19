@@ -21,11 +21,13 @@ test('the lists, switches and sections match the server (backend/officiallinks.j
   }
 });
 
-test('a page row says Read the page here (the same words as the Listen tab and Radio; owner v5)', () => {
+test('a page row says Read the page here (the same words as the Listen tab and Radio; owner v5); a SikhNet Play or SikhLive.com row says Plays here (19 Dec 2026)', () => {
   assert.equal(TEXT.opens, 'Read the page here');
   assert.equal(TEXT.opens, PLAY_TEXT.opensSite);
   const r = cleanRows(seed('katha_links'))[0];
-  assert.equal(tapAction(r), 'open'); assert.equal(buttonText(r), 'Read the page here');
+  assert.equal(tapAction(r), 'open'); assert.equal(buttonText(r), 'Plays here', r.url);
+  assert.equal(buttonText({ ...r, url: 'https://sikhlive.com/Kirtan1.html' }), 'Plays here');
+  assert.equal(buttonText({ ...r, url: 'https://www.sikh-history.com/a.html' }), 'Read the page here');
   assert.equal(tapAction({ ...r, url: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ' }), 'embed'); assert.equal(buttonText({ ...r, url: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ' }), 'Plays here');
 });
 
@@ -134,7 +136,7 @@ test('Amritvela Trust: recordings show their date or event and duration, on the 
   assert.deepEqual(sectionsOf('amritvela_links', rows), ['SikhNet', 'Apple Music', 'YouTube'], 'SoundCloud and other sites wait for review');
   const day = rows.find((r) => r.event === '20 Oct 2020, Chaliya 2020 Day 1');
   assert.equal(detailOf(day), `20 Oct 2020, Chaliya 2020 Day 1 · ${day.duration} · ${day.group} · SikhNet`);
-  assert.equal(buttonText(day), 'Read the page here');
+  assert.equal(buttonText(day), 'Plays here', 'a SikhNet Play track plays in the app’s own player (19 Dec 2026)');
   assert.equal(buttonText(rows.find((r) => r.site === 'Apple Music')), 'Plays here');
   assert.ok(matches(day, 'chaliya day 1'));
   assert.match(read('../../app/amritvela.tsx'), /<OfficialLinks list="amritvela_links"/);

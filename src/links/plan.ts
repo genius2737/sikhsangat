@@ -1,10 +1,12 @@
-// Job 102 (feat_inapp_links, off by default): what the app does with an outside link. Pure rules, no React, so the
+// Job 102 (feat_inapp_links, always on since 19 Dec 2026): what the app does with an outside link. Pure rules, no React, so the
 // tests run them directly (src/links/plan.test.mjs). The one entry points are openLink and playMedia (src/links/open.ts).
 //   play      a direct audio or video file or a stream we may play: our own player (queue, mini player, background)
 //   embed     a provider's official player (YouTube, SoundCloud, Spotify, Apple Music) or a map: our own player screen
 //   page      a web page: the in-app viewer with a Back button (phones show the page itself)
-//   external  a web page the website cannot show inside the app (it never frames another site's page): our card, with
-//             one plainly labelled button "Opens the website". Never used on phones, where the viewer shows every page
+//   external  a web page the website cannot show inside the app (it never frames another site's page): our card, whose
+//             next step stays inside the app (owner, 19 Dec 2026: no button leaves). Never used on phones, where the
+//             viewer shows every page. SikhNet Play and SikhLive.com pages never get here: app/view.tsx shows them as
+//             the Recordings screen (src/pageaudio).
 //   none      not a web address (phone, email, another app): not opened
 // Nothing is downloaded or copied, and a site's framing block is never worked around.
 import { embedFor, resolveMedia } from './embed.ts';
@@ -31,10 +33,7 @@ export function mediaItem(url: string, title = '', source = ''): ListenItem {
   };
 }
 
-// Words for the new button and notes. Punjabi and Hindi are NOT checked by a native reader yet (flagged in
-// notes/102-links-open-in-app.md); the English line is the source.
-export const EXTERNAL_TEXT: Record<'button' | 'note' | 'play', L> = {
-  button: { en: 'Open the website', pa: 'ਵੈੱਬਸਾਈਟ ਖੋਲ੍ਹੋ', hi: 'वेबसाइट खोलें' },
-  note: { en: 'Opens the website outside Sangat Saathi.', pa: 'ਵੈੱਬਸਾਈਟ ਸੰਗਤ ਸਾਥੀ ਤੋਂ ਬਾਹਰ ਖੁੱਲ੍ਹਦੀ ਹੈ।', hi: 'वेबसाइट संगत साथी के बाहर खुलती है।' },
+// Words for the Play note. Punjabi and Hindi are NOT checked by a native reader yet (notes/102-links-open-in-app.md).
+export const EXTERNAL_TEXT: Record<'play', L> = {
   play: { en: 'Play', pa: 'ਚਲਾਓ', hi: 'चलाएँ' },
 };

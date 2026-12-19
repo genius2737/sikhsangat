@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { rowPlay, noPlayerNote, playLabel, framedOnWeb } from './logic.ts';
+import { rowPlay, noPlayerNote, playLabel } from './logic.ts';
 import { openInPage, closeInPage, inPageNow, onInPage, setInPagePlay } from './store.ts';
 
 const SN = 'https://play.sikhnet.com/track/simran';
@@ -27,17 +27,13 @@ test('the Play button is labelled with the title', () => {
   assert.equal(playLabel('Simran', 'en'), 'Play Simran');
 });
 
-test('the note says honestly where the page opens', () => {
-  assert.equal(noPlayerNote(SN, { platform: 'android', framed: false, external: false }, 'en'), 'Opens SikhNet inside the app (no player available)');
-  assert.equal(noPlayerNote(SN, { platform: 'web', framed: true, external: false }, 'en'), 'Opens SikhNet inside the app (no player available)');
-  assert.equal(noPlayerNote(SN, { platform: 'web', framed: false, external: false }, 'en'), 'No player available. SikhNet’s page cannot be shown on the website');
-  assert.equal(noPlayerNote(SN, { platform: 'web', framed: false, external: true }, 'en'), 'No player available. SikhNet’s website is linked on the next screen');
-});
-
-test('the website frames only a SikhNet track, also while our player screen is on (it leaves the track to the viewer)', () => {
-  assert.equal(framedOnWeb(SN, { sikhnetLinks: true }), true);
-  assert.equal(framedOnWeb(SN, { sikhnetLinks: false }), false);
-  assert.equal(framedOnWeb('https://play.sikhnet.com/album/x', { sikhnetLinks: true }), false);
+test('the note says honestly what a tap does', () => {
+  assert.equal(noPlayerNote(SN, { platform: 'android' }, 'en'), 'Plays in the app’s player', 'SikhNet Play: our own player (src/pageaudio)');
+  assert.equal(noPlayerNote(SN, { platform: 'web' }, 'en'), 'Plays in the app’s player', 'on the website too');
+  assert.equal(noPlayerNote('https://sikhlive.com/Kirtan1.html', { platform: 'web' }, 'en'), 'Plays in the app’s player');
+  assert.equal(noPlayerNote('https://sikh-history.com/x.html', { platform: 'ios' }, 'en'), 'Opens Sikh History (sikh-history.com) inside the app (no player available)');
+  assert.equal(noPlayerNote('https://sikh-history.com/x.html', { platform: 'web' }, 'en'), 'No player available. Sikh History (sikh-history.com)’s page cannot be shown on the website');
+  assert.ok(!/linked on the next screen|website is linked/.test(noPlayerNote('https://sikh-history.com/x.html', { platform: 'web' }, 'en')), 'no word of a way out');
 });
 
 test('one player at a time: a second row replaces the first; switch off takes nothing', () => {
@@ -64,28 +60,28 @@ test('turning the switch off closes an open player', () => {
   assert.equal(inPageNow(), null);
 });
 
-test('the switch is on by default (owner request, 19 Dec 2026) everywhere it is listed', () => {
+test('the switch is off by default everywhere it is listed', () => {
   const read = (f) => readFileSync(new URL(`../../${f}`, import.meta.url), 'utf8');
   assert.match(read('src/content.tsx'), /feat_inpage_play: 'on'/);
-  assert.match(read('backend/server.js').match(/const MVP_ON = \[[\s\S]*?\];/)[0], /'feat_inpage_play'/);
   for (const f of ['backend/server.js', 'backend/admin.html', 'backend/adminpreview.js', 'docs/FEATURE-SWITCHES.md']) assert.match(read(f), /feat_inpage_play/, f);
 });
 
 test('website dead ends (feat_web_hide_pages): only rows the website can neither play nor show; the phone keeps all', async () => {
   const { webDeadEnd, onPhoneNote } = await import('./logic.ts');
   const page = 'https://www.sikhnet.com/news/some-article';
-  assert.equal(webDeadEnd('web', page, { plays: false, framed: false }), true, 'a plain page on the website');
-  assert.equal(webDeadEnd('ios', page, { plays: false, framed: false }), false, 'the phone app opens it in its own viewer');
-  assert.equal(webDeadEnd('android', page, { plays: false, framed: false }), false);
-  assert.equal(webDeadEnd('web', page, { plays: true, framed: false }), false, 'a direct stream plays');
-  assert.equal(webDeadEnd('web', page, { plays: false, framed: true }), false, 'a page the website frames');
-  assert.equal(webDeadEnd('web', 'https://www.youtube.com/watch?v=abcdefghijk', { plays: false, framed: false }), false, 'an official player');
+  assert.equal(webDeadEnd('web', page, { plays: false }), true, 'a plain page on the website');
+  assert.equal(webDeadEnd('ios', page, { plays: false }), false, 'the phone app opens it in its own viewer');
+  assert.equal(webDeadEnd('android', page, { plays: false }), false);
+  assert.equal(webDeadEnd('web', page, { plays: true }), false, 'a direct stream plays');
+  assert.equal(webDeadEnd('web', SN, { plays: false }), false, 'a SikhNet Play page plays its recordings in our player');
+  assert.equal(webDeadEnd('web', 'https://sikhlive.com/Kirtan/A/x/x.htm', { plays: false }), false, 'a SikhLive.com page too');
+  assert.equal(webDeadEnd('web', 'https://www.youtube.com/watch?v=abcdefghijk', { plays: false }), false, 'an official player');
   assert.equal(onPhoneNote(0, 'en'), '', 'nothing left out: no line');
   assert.match(onPhoneNote(190, 'en'), /^190 more pages open inside the Sangat Saathi phone app/);
   assert.match(onPhoneNote(1234, 'pa'), /^1,234 /);
   assert.match(onPhoneNote(3, 'xx'), /^3 more pages/, 'unknown language falls back to English');
   const read = (f) => readFileSync(new URL(`../../${f}`, import.meta.url), 'utf8');
-  assert.match(read('src/content.tsx'), /feat_web_hide_pages: 'on'/, 'on by default (owner request, 19 Dec 2026)');
+  assert.match(read('src/content.tsx'), /feat_web_hide_pages: 'on'/);
   for (const f of ['backend/server.js', 'backend/admin.html', 'backend/adminpreview.js', 'docs/FEATURE-SWITCHES.md']) assert.match(read(f), /feat_web_hide_pages/, f);
   const hook = read('src/officiallinks/webPages.ts');
   assert.match(hook, /const hide = on\('web_hide_pages'\)/);

@@ -186,6 +186,9 @@
     if (AUDIO_EXT.test(file)) return native('native-audio');
     if (PLAYLIST_EXT.test(file)) return native(o.video ? 'native-video' : 'native-audio');
     if (o.stream && (STREAM_PATH.test(file) || u.port || o.stream === 'any')) return native('native-audio');
+    // SikhNet's own play address for one recording (it answers with the audio file): the owner reports permission, and
+    // the paath audio rows already stream it (19 Dec 2026: every SikhNet recording plays in the app's own player).
+    if (host === 'sikhnet.com' && /^\/gurbani\/audio\/play\/\d+$/.test(file)) return native('native-audio');
     return out('blocked', { reason: REASON.notAllowed });
   }
 

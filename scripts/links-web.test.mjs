@@ -170,7 +170,8 @@ async function main() {
       });
       await check(`${label}: no button or link in the card leaves the app`, async () => {
         const card = page.getByTestId('link-viewer-card');
-        assert(await card.getByRole('button').count() === 0, 'the card has a button');
+        // Its only button, when Search is on, searches the app (19 Dec 2026); none leaves.
+        assert(await card.getByRole('button').filter({ hasNotText: /Search the app for/ }).count() === 0, 'the card has a button that is not the in-app search');
         assert(await card.locator('a[href]').count() === 0, 'the card has a link');
         assert(!/leaves the app/.test(await page.locator('body').innerText()), 'a "leaves the app" label is shown');
         assert(popups.length === 0, 'a new window opened');
@@ -258,7 +259,7 @@ async function main() {
         const w = await page.evaluate(() => document.documentElement.scrollWidth);
         assert(w <= viewport.width + 1, `page is ${w}px wide`);
         await page.getByTestId('link-viewer-card').waitFor({ timeout: 10000 });
-        assert(await page.getByTestId('link-viewer-card').getByRole('button').count() === 0, 'the card has a button');
+        assert(await page.getByTestId('link-viewer-card').getByRole('button').filter({ hasNotText: /Search the app for/ }).count() === 0, 'the card has a button that is not the in-app search');
       });
       await context.close();
     }

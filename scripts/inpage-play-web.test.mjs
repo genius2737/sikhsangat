@@ -67,7 +67,8 @@ async function main() {
   const origin = `http://127.0.0.1:${server.address().port}`;
   const browser = await chromium.launch({ headless: true });
   try {
-    for (const flag of ['on', 'off']) for (const [w, h] of [[390, 844], [1280, 800]]) for (const scheme of flag === 'on' ? ['light', 'dark'] : ['light']) {
+    // 'off' is gone: the switch is always on since 19 Dec 2026 (src/content.tsx ALWAYS_ON).
+    for (const flag of ['on']) for (const [w, h] of [[390, 844], [1280, 800]]) for (const scheme of flag === 'on' ? ['light', 'dark'] : ['light']) {
       const tag = `${w}px ${scheme}, switch ${flag}`;
       const context = await browser.newContext({ viewport: { width: w, height: h }, colorScheme: scheme, serviceWorkers: 'block' });
       const asked = [];
@@ -104,9 +105,10 @@ async function main() {
         continue;
       }
 
-      await check(`${tag}: SikhNet rows say there is no player; Show all and search still work`, async () => {
+      await check(`${tag}: SikhNet rows say they play in the app's player; Show all and search still work`, async () => {
         const body = await page.locator('body').innerText();
-        assert(/No player available\. SikhNet’s website is linked on the next screen/.test(body), 'no honest note on a SikhNet row');
+        assert(/Plays in the app’s player/.test(body), 'no honest note on a SikhNet row');
+        assert(!/website is linked|Open the website/.test(body), 'a way out is still offered');
         assert(!/Read the page here/.test(body), 'the old words remain');
         const all = page.getByRole('button', { name: /^Show all \(\d+\)/ }).first();
         const before = await page.getByRole('link').count();

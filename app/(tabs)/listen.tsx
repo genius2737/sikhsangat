@@ -18,7 +18,7 @@ import EmbedCard, { type EmbedStation } from '@/listen/EmbedCard';
 import { FeedbackLink } from '@/feedback/FeedbackLink';
 import { KirtanLibraryView } from '@/kirtanlibrary/KirtanLibraryView';
 import { ALL, facet, filterKirtan, linkHost, linkPlay, linkSubtitle, linkToItem, PLAY_TEXT, phaseLabel, subtitle, type ListenItem, type ListenKind, type ListenLink } from '@/listen/logic';
-import { openLink as openOutside } from '@/links/open';
+import { openLink as openInApp } from '@/links/open';
 import { useRowPlay, useStopForInPage } from '@/inpage/hooks';
 import { InPageMark } from '@/inpage/Mark';
 import { closeInPage } from '@/inpage/store';
@@ -64,7 +64,7 @@ export default function Listen() {
     // The station's own player in a frame: our player bar pauses, so two sounds never play at once.
     if (how === 'embed') { closeInPage(); pause(); return setEmbedFor({ list: l.kind, id: l.id, title: l.title, credit: l.credit, embed: l.embed, url: l.url }); }
     if (l.amritvela && on('amritvela')) return router.push('/amritvela' as never);
-    if (!openOutside(l.url, { title: l.title, source: l.credit })) setLinkFailed(`This link could not be opened in the app. You can visit ${linkHost(l.url)} yourself.`);
+    if (!openInApp(l.url, { title: l.title, source: l.credit })) setLinkFailed(`This link could not be opened in the app. You can visit ${linkHost(l.url)} yourself.`);
   };
   useEffect(() => { if (saved.tab) setLocalTab(saved.tab); }, [saved.tab]);
   const choose = (k: ListenKind) => { setLocalTab(k); setTab(k); };
@@ -195,12 +195,12 @@ export default function Listen() {
           <Credit>{ct(radioOn ? 'Those marked Plays here play in this app, straight from the broadcaster. The others open the source’s own website or player.' : 'These open on the source’s own website or player.')} {ct('Each is provided by the source named under it. We are not affiliated with them.')}</Credit>
         </>
       ) : null}
-      {/* More to listen: SikhNet Play links, the Katha and Videos folders (feat_sikhnet_links, feat_katha, feat_videos), also in More. */}
+      {/* More to listen: SikhNet Play, the Katha and Videos folders (feat_sikhnet_links, feat_katha, feat_videos), also in More. */}
       {on('katha') || on('videos') || on('sikhnet_links') ? (
         <>
           <SectionTitle title={ct('More to listen')} />
           <ListGroup>
-            {on('sikhnet_links') ? <ListItem icon="musical-notes" label={ct('SikhNet Play')} detail={ct('Links to SikhNet’s tracks')} href={'/sikhnet-play' as never} /> : null}
+            {on('sikhnet_links') ? <ListItem icon="musical-notes" label={ct('SikhNet Play')} detail={ct('SikhNet’s tracks, played in the app')} href={'/sikhnet-play' as never} /> : null}
             {on('katha') ? <ListItem icon="mic-outline" label={ct('Katha')} detail={ct('Every orator, SikhNet and SikhLive.com')} href={'/katha' as never} /> : null}
             {on('videos') ? <ListItem icon="videocam-outline" label={ct('Videos')} detail={ct('Golden Temple, katha and Sikh song videos')} href={'/videos' as never} /> : null}
           </ListGroup>
