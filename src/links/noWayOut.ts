@@ -4,21 +4,30 @@
 //    page's touch callout turned off in every frame;
 //  - phone numbers, addresses and dates turned into system links (iPhone: Call, Message, Maps): dataDetectorTypes none;
 //  - the text-selection menu (Share, Search Web, Web search, other apps' actions): replaced by one item, Copy, which
-//    copies inside the app.
-// Plain TypeScript apart from the clipboard, so logic tests can read CALLOUT_OFF.
+//    copies inside the app, in the app's language.
+import { useMemo } from 'react';
 import * as Clipboard from 'expo-clipboard';
+import { useAppLang } from '@/onboarding/store';
 
 export const CALLOUT_OFF = "(function(){try{var s=document.createElement('style');s.textContent='*{-webkit-touch-callout:none!important}';(document.head||document.documentElement).appendChild(s);}catch(e){}})();true;";
 
+export const COPY = { en: 'Copy', pa: 'ਕਾਪੀ ਕਰੋ', hi: 'कॉपी करें' } as Record<'en' | 'pa' | 'hi', string>;
+
 type MenuEvent = { nativeEvent: { key?: string; selectedText?: string } };
-export const noWayOut = {
+const makeNoWayOut = (copy: string) => ({
   allowsLinkPreview: false,
   dataDetectorTypes: 'none' as const,
-  menuItems: [{ label: 'Copy', key: 'copy' }],
+  menuItems: [{ label: copy, key: 'copy' }],
   onCustomMenuSelection: (e: MenuEvent) => {
     const { key, selectedText } = e.nativeEvent || {};
     if (key === 'copy' && selectedText) Clipboard.setStringAsync(String(selectedText).slice(0, 20000)).catch(() => {});
   },
   injectedJavaScriptBeforeContentLoaded: CALLOUT_OFF,
   injectedJavaScriptBeforeContentLoadedForMainFrameOnly: false,
-};
+});
+
+export function useNoWayOut() {
+  const lang = useAppLang();
+  const copy = COPY[lang as 'en' | 'pa' | 'hi'] || COPY.en;
+  return useMemo(() => makeNoWayOut(copy), [copy]);
+}

@@ -7,13 +7,14 @@ import Constants from 'expo-constants';
 import { radius } from '@/theme';
 import { pageMayLoad, playerPage, readPage, type Command, type Heard } from './logic';
 import type { PlayerHandle } from './SoundCloudPlayer.web';
-import { noWayOut } from '@/links/noWayOut';
+import { useNoWayOut } from '@/links/noWayOut';
 
 const APP_ID = Constants.expoConfig?.android?.package ?? Constants.expoConfig?.ios?.bundleIdentifier ?? 'app';
 const BASE = `https://${String(APP_ID).split('.').reverse().join('.') || 'app.local'}`;
 type Props = { widgetUrl: string; label: string; onHeard: (h: Heard | 'timeout') => void };
 
 const SoundCloudPlayer = forwardRef<PlayerHandle, Props>(function SoundCloudPlayer({ widgetUrl, label, onHeard }, handle) {
+  const noWayOut = useNoWayOut();
   const web = useRef<WebView | null>(null);
   const source = useMemo(() => ({ html: playerPage(widgetUrl), baseUrl: BASE }), [widgetUrl]);
   useImperativeHandle(handle, () => ({

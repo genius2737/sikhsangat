@@ -126,8 +126,8 @@ const spread = views.filter((f) => { const t = fs.readFileSync(f, 'utf8'); retur
 for (const f of spread) console.error('  WebView without {...noWayOut}:', path.relative(ROOT, f));
 ok(spread.length === 0, 'every WebView spreads noWayOut');
 const nwo = fs.readFileSync(path.join(ROOT, 'src', 'links', 'noWayOut.ts'), 'utf8');
-ok(/allowsLinkPreview: false/.test(nwo) && /dataDetectorTypes: 'none'/.test(nwo) && /menuItems: \[\{ label: 'Copy', key: 'copy' \}\]/.test(nwo)
-  && /-webkit-touch-callout:none/.test(nwo) && /injectedJavaScriptBeforeContentLoadedForMainFrameOnly: false/.test(nwo), 'noWayOut: no link preview, no system links, Copy as the only selection item, no touch callout in any frame');
+ok(/allowsLinkPreview: false/.test(nwo) && /dataDetectorTypes: 'none'/.test(nwo) && /menuItems: \[\{ label: copy, key: 'copy' \}\]/.test(nwo) && /pa: 'ਕਾਪੀ ਕਰੋ'/.test(nwo)
+  && /-webkit-touch-callout:none/.test(nwo) && /injectedJavaScriptBeforeContentLoadedForMainFrameOnly: false/.test(nwo), 'noWayOut: no link preview, no system links, Copy (in the app’s language) as the only selection item, no touch callout in any frame');
 
 // ---------- media rules (owner request v5, part 1.2 and 1.3) ----------
 // The media code paths: the app, the website, the TV page, and the dashboard's player and its rules.

@@ -5,9 +5,10 @@ import { View } from 'react-native';
 import { WebView, type WebViewNavigation } from 'react-native-webview';
 import { radius, useTheme } from '@/ui';
 import { videoPage } from './video';
-import { noWayOut } from '@/links/noWayOut';
+import { useNoWayOut } from '@/links/noWayOut';
 
 export default function VideoPlayer({ url, label, onFailed }: { url: string; label: string; onFailed: () => void }) {
+  const noWayOut = useNoWayOut();
   // The frame behind the picture takes the ink colour (the darkest in the palette), never a colour of its own.
   const t = useTheme();
   const source = useMemo(() => ({ html: videoPage(url, t.ink) }), [url, t.ink]);

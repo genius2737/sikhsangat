@@ -4,7 +4,7 @@ import React, { useEffect, useState } from 'react';
 import { Platform, View } from 'react-native';
 import { WebView } from 'react-native-webview';
 import { pngBase64, rasterHtml } from './logic';
-import { noWayOut } from '@/links/noWayOut';
+import { useNoWayOut } from '@/links/noWayOut';
 
 type Job = { html: string; done: (message: string) => void };
 let show: ((job: Job | null) => void) | null = null;
@@ -24,6 +24,7 @@ export function renderPng(svg: string): Promise<string> {
 }
 
 export function RasterHost() {
+  const noWayOut = useNoWayOut();
   const [job, setJob] = useState<Job | null>(null);
   useEffect(() => { show = setJob; return () => { show = null; }; }, []);
   if (!job || Platform.OS === 'web') return null;

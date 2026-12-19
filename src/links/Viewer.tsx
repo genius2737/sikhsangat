@@ -9,7 +9,8 @@ import { Button, type, useTheme, radius } from '@/ui';
 import { LINK_TEXT, otherAppName, stayInViewer } from './logic';
 import { crossSite, takenByApp } from './plan';
 import { openLink } from './open';
-import { noWayOut } from './noWayOut';
+import { useNoWayOut } from './noWayOut';
+import { isAllowedEmbed, isMapEmbed } from './embed';
 
 // fallback: a news headline's own story card (src/news/StoryCard.tsx), shown above Try again when the page fails.
 // (`title` is for the web version only: its card offers a search of the app; the phone's WebView shows any page.)
@@ -35,23 +36,31 @@ export default function Viewer({ url, source, fallback, asPage = false }: { url:
   const current = useRef(url);
   const [src, setSrc] = useState(url);
   const sent = useRef(new Map<string, number>());
+  const noWayOut = useNoWayOut();
+  // A new address for the same mounted viewer starts over (today every open mounts a new screen; review of 217a3ef).
+  useEffect(() => { setSrc(url); current.current = url; loaded.current = false; sent.current.clear(); }, [url]);
   // Every address the page asks for, in the top frame:
   //  - not a web page: not opened (a card says so);
   //  - a link the app handles itself (audio, an official player, a SikhNet Play or SikhLive.com page, takenByApp): never
-  //    loaded here; a tap goes to openLink and plays in our own player or screen. On an iPhone only a tap does (a page's
-  //    own script or redirect is just stopped); on Android, which does not say what is a tap, an address is sent at most
-  //    once in 3 s, so a page that keeps trying cannot pile up screens;
+  //    loaded here; it goes to openLink and plays in our own player or screen. An iPhone tap always does; any other request
+  //    (a page's own script or button, and every Android request, which does not say what is a tap) is sent at most once
+  //    in 3 s, so a page that keeps trying cannot pile up screens;
+  //  - a link that asks for a new window (target=_blank, window.open) is handled as a top-frame request: iOS reports it
+  //    as not the top frame, then loads it here as 'other' (review of 217a3ef);
+  //  - on Android, which never says whether a request is for a frame, an official player's embed address passes, so an
+  //    embedded YouTube or SoundCloud player keeps working inside its page;
   //  - on an iPhone, a tap that moves to another host is loaded by the app itself (a new source): iOS hands a tapped
   //    link to that site's own app when one is installed (a universal link), but never a load the app starts.
   // Before the first page has loaded, only its own redirects and loads pass as they are; an iPhone tap is still handled.
-  const allow = (req: WebViewNavigation & { isTopFrame?: boolean }) => {
+  const allow = (req: WebViewNavigation & { isTopFrame?: boolean; hasTargetFrame?: boolean }) => {
     if (!stayInViewer(req.url)) { setOther(req.url); return false; }
-    if (req.isTopFrame === false) return true;
+    if (req.isTopFrame === false && req.hasTargetFrame !== false) return true;
+    if (Platform.OS === 'android' && (isAllowedEmbed(req.url) || isMapEmbed(req.url))) return true;
     const iosTap = Platform.OS === 'ios' && req.navigationType === 'click';
     if (!loaded.current && !iosTap) return true;
     if (takenByApp(req.url, url, { keepSite: asPage })) {
       const now = Date.now();
-      const tap = Platform.OS === 'ios' ? iosTap : now - (sent.current.get(req.url) || 0) > 3000;
+      const tap = iosTap || now - (sent.current.get(req.url) || 0) > 3000;
       if (tap) { sent.current.set(req.url, now); openLink(req.url); }
       return false;
     }
