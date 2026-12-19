@@ -11,6 +11,8 @@ import { Round, RoundResult } from '@/learn/games';
 import { checkResult, courseGames, GAMES, stepCheck, stepOpen, stepPages } from '@/learn/logic';
 import { GamesGate } from '@/learn/screens';
 import { MissedCard } from '@/learn/CoachCard';
+import { SpeakRow } from '@/gurmukhi/SoundParts';
+import { useSound } from '@/gurmukhi/useSound';
 import { LearnPageVoice } from '@/voice/components';
 
 // One step of the course (?n=0 is step 1): its pages with Back, Repeat and Next, then a quick check,
@@ -27,6 +29,11 @@ function Step() {
   const step = steps[index];
   const { course, ready, answer, finish, page: savePage } = useCourse();
   const path = useCoursePath(); // feat_learn_gurmukhi_v2: a passed unit opens its game level at once
+  // feat_learn_gurmukhi_v2 with Gurmukhi sound on: the owner's approved recordings come first, then the phone's voice,
+  // each labelled, the same as in Alphabet and sounds.
+  const sound = useSound();
+  const recorded = path.on && sound.enabled;
+  const canHear = (text: string) => speech.available || (recorded && sound.source(text).kind !== 'none');
   const x = useCourseExperience();
   const look = useLook(x);
   const { t } = look;
@@ -135,8 +142,8 @@ function Step() {
               <Text style={{ fontFamily: fonts.gurmukhiBold, color: look.ink, textAlign: 'center', fontSize: (long ? 30 : 72) * s, lineHeight: GURMUKHI_LINE((long ? 30 : 72) * s) }}>{pg.big}</Text>
             ) : null}
             {pg.roman ? <Text style={[type.bodyStrong, { color: look.ink, textAlign: 'center', fontSize: 18 * s, lineHeight: 26 * s }]}>{pg.roman}</Text> : null}
-            {pg.say ? <View style={{ alignItems: 'center' }}><HearIt text={pg.say} speech={speech} x={x} /></View> : null}
-            {path.on && pg.say && speech.checked && !speech.available && page === pages.findIndex((p) => p.say) ? (
+            {pg.say ? <View style={{ alignItems: 'center' }}>{recorded ? <SpeakRow sound={sound} text={pg.say} name={pg.title} center /> : <HearIt text={pg.say} speech={speech} x={x} />}</View> : null}
+            {path.on && pg.say && speech.checked && !speech.available && !(recorded && sound.source(pg.say).kind === 'recording') && page === pages.findIndex((p) => p.say) ? (
               <View style={{ backgroundColor: t.sand, borderRadius: radius.chip, padding: 12, gap: 4 }}>
                 <Text style={[type.bodyStrong, { color: look.ink, fontSize: 15 * s, lineHeight: 22 * s }]}>This phone has no Punjabi voice yet</Text>
                 <Text style={[type.body, { color: look.ink, fontSize: 15 * s, lineHeight: 22 * s }]}>{Platform.OS === 'android'
@@ -159,14 +166,14 @@ function Step() {
           <LearnPageVoice step={step} index={page} page={pg} last={page === pages.length - 1} scale={s} />
           <View style={{ flexDirection: 'row', gap: 10, marginTop: 14 }}>
             <View style={{ flex: 1 }}><GameButton title="Back" icon="arrow-back" onPress={() => (page === 0 ? router.back() : go(page - 1))} x={x} /></View>
-            <View style={{ flex: 1 }}><GameButton title="Repeat" icon="refresh" onPress={() => { go(0); if (pages[0].say) speech.speak(pages[0].say); }} x={x} disabled={page === 0 && !(pages[0].say && speech.available)} /></View>
+            <View style={{ flex: 1 }}><GameButton title="Repeat" icon="refresh" onPress={() => { go(0); if (pages[0].say) { if (canHear(pages[0].say) && recorded) sound.play(pages[0].say); else speech.speak(pages[0].say); } }} x={x} disabled={page === 0 && !(pages[0].say && canHear(pages[0].say))} /></View>
           </View>
           <View style={{ marginTop: 10 }}>
             {page < pages.length - 1
               ? <GameButton title="Next" icon="arrow-forward" tone="primary" onPress={() => { go(page + 1); toTop(); }} x={x} />
               : <GameButton title={passed ? 'Take the quick check again' : 'Start the quick check'} icon="checkmark-circle-outline" tone="primary" onPress={() => { setAttempt((a) => a + 1); setPhase('check'); }} x={x} />}
           </View>
-          <LText x={x} muted style={{ marginTop: 8, fontSize: 14 * s }}>Repeat goes back to the first page of this step{speech.available ? ' and says it again' : ''}.</LText>
+          <LText x={x} muted style={{ marginTop: 8, fontSize: 14 * s }}>Repeat goes back to the first page of this step{pages[0].say && canHear(pages[0].say) ? ' and says it again' : ''}.</LText>
           {passed && games.length ? <View style={{ marginTop: 10 }}><GameButton title="Play a game" icon="game-controller-outline" tone="accent" onPress={() => setPhase('games')} x={x} /></View> : null}
         </View>
       )}

@@ -68,6 +68,8 @@ test('the switch: off by default in the app and the server, described in the das
   assert.match(home, /Continue: Level \$\{state\.reached\}/, 'the old home is still there with the switch off');
   const step = read('app/learn/step.tsx');
   assert.match(step, /speech\.checked && !speech\.available/, 'the no-voice note waits until the phone has answered');
+  assert.match(step, /recorded \? <SpeakRow sound=\{sound\}/, "the course plays the owner's approved recordings first, labelled, when Gurmukhi sound is on");
+  assert.match(step, /const recorded = path\.on && sound\.enabled/, 'only with both switches on');
 });
 
 console.log(`${n} one-path tests passed`);
