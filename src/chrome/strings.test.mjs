@@ -48,6 +48,8 @@ for (const en of PENDING_NATIVE) {
 const names = readFileSync(new URL('../../docs/NATIVE-CHECK-SCREEN-NAMES.csv', import.meta.url), 'utf8');
 for (const en of ['Learn Gurmukhi / Punjabi', 'Alphabet and sounds', 'The 35 letters, the vowel signs and letter practice.', 'Step by step from zero', 'Step by step', 'My progress', 'My progress in the games', 'Kirtan']) {
   assert.ok(CHROME_TEXT[en], `no draft written: ${en}`);
+  assert.equal(chromeText('pa', en, undefined, false), en, `switch off keeps English: ${en}`);
+  assert.equal(chromeText('hi', en, undefined, false), en, `switch off keeps English: ${en}`);
   assert.ok(names.includes('"' + en + '","' + CHROME_TEXT[en].pa + '","' + CHROME_TEXT[en].hi + '"'), `check file differs from the app: ${en}`);
 }
 console.log(`chrome-i18n: ${n} strings ok, ${PENDING_NATIVE.length} waiting for a native reader`);
