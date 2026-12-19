@@ -12,12 +12,6 @@
       "check": "Play harmonium along",
       "reason": "Same headless karaoke playback problem: the karaoke track does not keep playing (notes 81). To be confirmed against a real run on GitHub.",
       "until": "job 86 is merged"
-    },
-    {
-      "suite": "backend/news.test.js",
-      "check": "*",
-      "reason": "Known failing on CI (owner brief for job 96); it passes on the dev machine (notes 81). The cause on GitHub has not been seen yet.",
-      "until": "its cause is found and fixed"
     }
   ]
 }

@@ -10,6 +10,8 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
+      # backend/test.js also runs the app's own .test.mjs files, and src/display/logic.test.mjs needs @babel/core.
+      - run: npm install --ignore-scripts --no-audit --no-fund
       # Same files as `npm test` in backend/, one by one; a failure listed in scripts/ci/known-failing.json is shown, not hidden.
       - run: node scripts/ci/run-checks.mjs backend
       - run: node scripts/ci/checks.test.mjs
