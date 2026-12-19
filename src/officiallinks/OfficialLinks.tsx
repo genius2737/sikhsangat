@@ -13,7 +13,8 @@ import { FIRST_ROWS, REVIEW_SECTIONS, TEXT, buttonText, creditLine, detailOf, gr
 import { openLink } from '@/links/open';
 import { useInPage, useRowPlay } from '@/inpage/hooks';
 import { InPageMark } from '@/inpage/Mark';
-import { framedOnWeb, onPhoneNote, webDeadEnd } from '@/inpage/logic';
+import { onPhoneNote } from '@/inpage/logic';
+import { useKeepOnWeb } from './webPages';
 import { useAppLang } from '@/onboarding/store';
 import { Platform } from 'react-native';
 import { shownOn } from '@/links/logic';
@@ -36,12 +37,10 @@ export function OfficialLinks({ list, heading, intro, sectionTop }: { list: List
   const listed = useMemo(() => all.filter((r) => shownOn(Platform.OS, r.url, !!embedFor(r.url), inApp)), [all, inApp]);
   // feat_web_hide_pages (off by default), website only: rows the website can neither play nor show are left out and
   // counted in one line at the end, instead of each ending on a "cannot be shown" card. The phone app lists them all.
-  const hidePages = on('web_hide_pages');
+  // History keeps every row: its page also carries the Gurus timeline (sectionTop) inside its sections.
+  const keep = useKeepOnWeb();
   const lang = useAppLang();
-  const sikhnetLinks = on('sikhnet_links'), ownPlayer = content.config.feat_inapp_external_player === 'on';
-  const rows = useMemo(() => (hidePages
-    ? listed.filter((r) => !webDeadEnd(Platform.OS, r.url, { plays: tapAction(r) !== 'open', framed: framedOnWeb(r.url, { sikhnetLinks, ownPlayerScreen: ownPlayer }) }))
-    : listed), [listed, hidePages, sikhnetLinks, ownPlayer]);
+  const rows = useMemo(() => (list === 'history_links' ? listed : listed.filter(keep)), [listed, keep, list]);
   const onPhone = onPhoneNote(listed.length - rows.length, lang);
   const { item: current, play, toggle } = useListen();
   const rowPlayOf = useRowPlay(); // feat_inpage_play; History rows are reading pages, not audio

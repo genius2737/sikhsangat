@@ -87,7 +87,9 @@ test('website dead ends (feat_web_hide_pages): only rows the website can neither
   const read = (f) => readFileSync(new URL(`../../${f}`, import.meta.url), 'utf8');
   assert.match(read('src/content.tsx'), /feat_web_hide_pages: 'off'/);
   for (const f of ['backend/server.js', 'backend/admin.html', 'backend/adminpreview.js', 'docs/FEATURE-SWITCHES.md']) assert.match(read(f), /feat_web_hide_pages/, f);
-  const ui = read('src/officiallinks/OfficialLinks.tsx');
-  assert.match(ui, /const hidePages = on\('web_hide_pages'\)/);
-  assert.match(ui, /hidePages\n?\s*\? listed\.filter/, 'switch off: the list is exactly as before');
+  const hook = read('src/officiallinks/webPages.ts');
+  assert.match(hook, /const hide = on\('web_hide_pages'\)/);
+  assert.match(hook, /!hide\s*\n?\s*\|\| !webDeadEnd/, 'switch off: every row is kept');
+  assert.match(read('src/officiallinks/OfficialLinks.tsx'), /list === 'history_links' \? listed : listed\.filter\(keep\)/, 'History keeps every row');
+  assert.match(read('src/search/SectionResults.tsx'), /kathaAll\.filter\(keepOnWeb\)/, 'Search leaves out the same Katha rows');
 });

@@ -17,6 +17,7 @@ import { useLearnData } from '@/learn/hooks';
 import { useNameSearch } from '@/names/hooks';
 import { useRadioRows } from '@/listen/hooks';
 import { useOfficialLinks } from '@/officiallinks/hooks';
+import { useKeepOnWeb } from '@/officiallinks/webPages';
 import { toHistoric } from '@/review/logic';
 import { stationGroups } from '@/radio/logic';
 import { RADIO_GROUP, SCREEN_HREF } from '@/amritvela/logic';
@@ -91,7 +92,9 @@ export function SectionResults({ query, lang, scope, source, local, lines, jump,
   const events = useEvents();
   const { words } = useLearnData();
   const radioRows = useRadioRows();
-  const katha = useOfficialLinks('katha_links').rows;
+  const kathaAll = useOfficialLinks('katha_links').rows;
+  const keepOnWeb = useKeepOnWeb(); // feat_web_hide_pages: the same rows as the Katha list itself
+  const katha = useMemo(() => kathaAll.filter(keepOnWeb), [kathaAll, keepOnWeb]);
   const names = useNameSearch(query, 'all', '');
   const [attempt, setAttempt] = useState(0);
 
