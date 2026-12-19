@@ -57,8 +57,9 @@ test('only levels 2 to 5 say they open with the steps; past Level 5 the levels l
   const hooks = read('src/learn/hooks.ts');
   assert.match(hooks, /const lead = on && !finished && learn\.state\.reached <= LAST_UNIT_LEVEL/);
 });
-test('the switch: off by default in the app and the server, described in the dashboard; off keeps the old home', () => {
-  assert.match(read('src/content.tsx'), /feat_learn_gurmukhi_v2: 'off'/);
+test('the switch: on by default in the app and the server since 19 Dec 2026 (owner request), described in the dashboard; off keeps the old home', () => {
+  assert.match(read('src/content.tsx'), /feat_learn_gurmukhi_v2: 'on'/);
+  assert.match(read('backend/server.js').match(/const MVP_ON = \[[\s\S]*?\];/)[0], /'feat_learn_gurmukhi_v2'/);
   assert.match(read('backend/server.js'), /key: 'feat_learn_gurmukhi_v2'/);
   assert.match(read('backend/admin.html'), /feat_learn_gurmukhi_v2: '/);
   assert.match(read('backend/adminpreview.js'), /flag: 'feat_learn_gurmukhi_v2'/);

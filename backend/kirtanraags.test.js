@@ -166,9 +166,10 @@ async function serverTests() {
     const t = (await j('POST', '/api/admin/login', { password: 'testpw-rl' })).j.token;
     let r = await j('GET', '/api/admin/schema', null, t);
     assert.ok(r.j.configFields.some((f) => f.key === 'feat_kirtan_raag_list'), 'the switch is in App settings');
-    assert.ok(!r.j.mvpOn.includes('feat_kirtan_raag_list'), 'off by default');
+    assert.ok(r.j.mvpOn.includes('feat_kirtan_raag_list'), 'on by default (owner request, 19 Dec 2026)');
     const cfg = (await j('GET', '/api/admin/config', null, t)).j;
-    assert.equal(cfg.feat_kirtan_raag_list, 'off');
+    assert.equal(cfg.feat_kirtan_raag_list, 'on');
+    r = await j('PUT', '/api/admin/config', { ...cfg, feat_kirtan_raag_list: 'off' }, t); assert.equal(r.s, 200, JSON.stringify(r.j));
     assert.deepEqual(await raga(), { a00000000001: '/', a00000000002: 'asa/title' }, 'off: the list is not used');
     r = await j('PUT', '/api/admin/config', { ...cfg, feat_kirtan_raag_list: 'on' }, t); assert.equal(r.s, 200, JSON.stringify(r.j));
     assert.deepEqual(await raga(), { a00000000001: 'sri/list', a00000000002: 'asa/title' }, 'on: the list places only what the library could not');

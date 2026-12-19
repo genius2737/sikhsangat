@@ -18,13 +18,14 @@ export function useStopForInPage(stop: () => void) {
 // What a list row says and offers for its link. null while the switch is off: the row stays as before.
 // play: the row gets the Play button (name: its accessibility label; words: the line under the title).
 export function useRowPlay() {
-  const { on, content } = useContent();
+  const { on } = useContent();
   const lang = useAppLang();
   if (!on('inpage_play')) return null;
   return (url: string, title: string) => {
     if (rowPlay(url)) return { play: true, name: playLabel(title, lang), words: playsHereText(lang) };
-    const framed = framedOnWeb(url, { sikhnetLinks: on('sikhnet_links'), ownPlayerScreen: content.config.feat_inapp_external_player === 'on' });
-    const words = noPlayerNote(url, { platform: Platform.OS, framed, external: on('inapp_links') }, lang);
+    const framed = framedOnWeb(url, { sikhnetLinks: on('sikhnet_links') });
+    // feat_stay_in_app: the website's card has no "Open the website" button, so the note never promises one.
+    const words = noPlayerNote(url, { platform: Platform.OS, framed, external: on('inapp_links') && !on('stay_in_app') }, lang);
     return { play: false, name: `${title}. ${words}`, words };
   };
 }

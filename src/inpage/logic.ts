@@ -32,10 +32,9 @@ export const playsHereText = (lang: string) => pick(TEXT.playShort, lang);
 export const closeLabel = (lang: string) => pick(TEXT.close, lang);
 export const notAffiliated = (provider: string, lang: string) => pick(TEXT.notOurs, lang).replace('{s}', provider);
 
-// The website frames one kind of SikhNet page only (app/view.tsx): a track, while feat_sikhnet_links is on and the
-// job 99 player screen (which says "cannot" on the web) has not taken the link.
-export const framedOnWeb = (url: string, o: { sikhnetLinks: boolean; ownPlayerScreen: boolean }) =>
-  o.sikhnetLinks && !o.ownPlayerScreen && isSikhnetTrack(url);
+// The website frames one kind of SikhNet page only (app/view.tsx): a track, while feat_sikhnet_links is on. The job 99
+// player screen leaves such a track to the viewer on the website (src/inapp/logic.ts screenPlan).
+export const framedOnWeb = (url: string, o: { sikhnetLinks: boolean }) => o.sikhnetLinks && isSikhnetTrack(url);
 
 // What a tap on a row without a player really does, in words. framed: the website can show this page;
 // external: the card it shows instead has the "Open the website" button (feat_inapp_links).

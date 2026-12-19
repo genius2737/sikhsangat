@@ -34,11 +34,10 @@ test('the note says honestly where the page opens', () => {
   assert.equal(noPlayerNote(SN, { platform: 'web', framed: false, external: true }, 'en'), 'No player available. SikhNet’s website is linked on the next screen');
 });
 
-test('the website frames only a SikhNet track, and not when another player screen takes the link', () => {
-  assert.equal(framedOnWeb(SN, { sikhnetLinks: true, ownPlayerScreen: false }), true);
-  assert.equal(framedOnWeb(SN, { sikhnetLinks: false, ownPlayerScreen: false }), false);
-  assert.equal(framedOnWeb(SN, { sikhnetLinks: true, ownPlayerScreen: true }), false);
-  assert.equal(framedOnWeb('https://play.sikhnet.com/album/x', { sikhnetLinks: true, ownPlayerScreen: false }), false);
+test('the website frames only a SikhNet track, also while our player screen is on (it leaves the track to the viewer)', () => {
+  assert.equal(framedOnWeb(SN, { sikhnetLinks: true }), true);
+  assert.equal(framedOnWeb(SN, { sikhnetLinks: false }), false);
+  assert.equal(framedOnWeb('https://play.sikhnet.com/album/x', { sikhnetLinks: true }), false);
 });
 
 test('one player at a time: a second row replaces the first; switch off takes nothing', () => {
@@ -65,9 +64,10 @@ test('turning the switch off closes an open player', () => {
   assert.equal(inPageNow(), null);
 });
 
-test('the switch is off by default everywhere it is listed', () => {
+test('the switch is on by default (owner request, 19 Dec 2026) everywhere it is listed', () => {
   const read = (f) => readFileSync(new URL(`../../${f}`, import.meta.url), 'utf8');
-  assert.match(read('src/content.tsx'), /feat_inpage_play: 'off'/);
+  assert.match(read('src/content.tsx'), /feat_inpage_play: 'on'/);
+  assert.match(read('backend/server.js').match(/const MVP_ON = \[[\s\S]*?\];/)[0], /'feat_inpage_play'/);
   for (const f of ['backend/server.js', 'backend/admin.html', 'backend/adminpreview.js', 'docs/FEATURE-SWITCHES.md']) assert.match(read(f), /feat_inpage_play/, f);
 });
 
@@ -85,7 +85,7 @@ test('website dead ends (feat_web_hide_pages): only rows the website can neither
   assert.match(onPhoneNote(1234, 'pa'), /^1,234 /);
   assert.match(onPhoneNote(3, 'xx'), /^3 more pages/, 'unknown language falls back to English');
   const read = (f) => readFileSync(new URL(`../../${f}`, import.meta.url), 'utf8');
-  assert.match(read('src/content.tsx'), /feat_web_hide_pages: 'off'/);
+  assert.match(read('src/content.tsx'), /feat_web_hide_pages: 'on'/, 'on by default (owner request, 19 Dec 2026)');
   for (const f of ['backend/server.js', 'backend/admin.html', 'backend/adminpreview.js', 'docs/FEATURE-SWITCHES.md']) assert.match(read(f), /feat_web_hide_pages/, f);
   const hook = read('src/officiallinks/webPages.ts');
   assert.match(hook, /const hide = on\('web_hide_pages'\)/);

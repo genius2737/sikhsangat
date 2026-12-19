@@ -36,9 +36,10 @@ const upload = { audio: mp3.toString('base64'), speaker: 'owner', licence: 'reco
   for (let i = 0; i < 50; i++) { try { await fetch(base + '/api/version'); break; } catch { await new Promise((r) => setTimeout(r, 100)); } }
   const t = (await j('POST', '/api/admin/login', { password: 'testpw-gsound' })).j.token;
   let r = await j('GET', '/api/content');
-  ok(r.j.config.feat_gurmukhi_sound === 'off', 'feat_gurmukhi_sound is off by default');
+  ok(r.j.config.feat_gurmukhi_sound === 'on', 'feat_gurmukhi_sound is on by default (owner request, 19 Dec 2026)');
   r = await j('GET', '/api/admin/schema', null, t);
-  ok(r.j.configFields.some((f) => f.key === 'feat_gurmukhi_sound' && f.options.join() === 'on,off') && !r.j.mvpOn.includes('feat_gurmukhi_sound'), 'the switch is listed for /admin and is not an MVP switch');
+  ok(r.j.configFields.some((f) => f.key === 'feat_gurmukhi_sound' && f.options.join() === 'on,off') && r.j.mvpOn.includes('feat_gurmukhi_sound'), 'the switch is listed for /admin and is on by default');
+  await j('PUT', '/api/admin/config', { feat_gurmukhi_sound: 'off' }, t);
   r = await j('GET', '/api/gurmukhi-sound'); ok(r.s === 404, 'while off, the public list answers 404');
   r = await j('GET', '/api/admin/gurmukhi-sound'); ok(r.s === 401, 'the admin list needs sign-in');
   r = await j('PUT', '/api/admin/gurmukhi-sound/l01', upload); ok(r.s === 401, 'uploading needs sign-in');

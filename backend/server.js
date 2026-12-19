@@ -442,6 +442,7 @@ const CONFIG_FIELDS = [
   { key: 'feat_inapp_links', label: 'Feature: Links open inside the app (audio and video play in our player with a Play button; pages in the viewer; where a site refuses, one button labelled Open the website)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_web_hide_pages', label: 'Feature: Website only: leave out link rows the website can neither play nor show, with one line counting them (the phone app lists them all)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_inpage_play', label: 'Feature: Play button on rows with an official player (YouTube, SoundCloud, Apple Music, Spotify), played on the same page; SikhNet rows say there is no player', type: 'select', options: ['on', 'off'] },
+  { key: 'feat_stay_in_app', label: 'Feature: Nothing opens outside the app (hides the Open the website and Open on SoundCloud / SikhNet buttons; a link that cannot play or show here says so, with Back)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_inapp_external_player', label: 'Feature: SoundCloud (Amritvela) and SikhNet Play links play inside our own player screen with Back, Previous, Play and Next; where a track cannot play here, one labelled button opens the provider', type: 'select', options: ['on', 'off'] },
   { key: 'feat_list_search', label: 'Feature: Search in long lists (Sehaj Paath by Ang, Amrit Keertan, Karaoke recordings, News headlines)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_search_scopes', label: 'Feature: Two search modes (everywhere, or only in this section) with a search box in every long list', type: 'select', options: ['on', 'off'] },
@@ -556,7 +557,13 @@ const MVP_ON = ['feat_hukamnama', 'feat_nitnem', 'feat_simran', 'feat_sakhis', '
   // On since 2026-12-03 (owner request): the Sehaj entries (Giani Mehnga Singh) in Guru Granth Sahib.
   'feat_sehaj',
   // On since 2026-11-29: the owner reports Amritvela Trust's permission (docs/AMRITVELA.md). Official players only.
-  'feat_amritvela'];
+  'feat_amritvela',
+  // On since 2026-12-19 (owner request: "let it go live; if there is anything we'll change it"): the switches merged on
+  // 19 Dec, and the four that keep every link inside the app (SoundCloud, SikhNet, SikhLive and the rest). Each one
+  // still does nothing while its parent section is off or its data is missing (docs/FEATURE-SWITCHES.md).
+  'feat_sing_guide', 'feat_sing_turns', 'feat_sing_slow', 'feat_sing_log', 'feat_web_hide_pages', 'feat_kirtan_raag_list', 'feat_sync_saved_simran', 'feat_harmonium_course_v2', 'feat_learn_gurmukhi_v2', 'feat_gurmukhi_sound', 'feat_chrome_i18n', 'feat_inapp_links', 'feat_inapp_external_player', 'feat_inpage_play', 'feat_sikhnet_links',
+  // feat_stay_in_app: no button anywhere that leaves the app (the "Open the website" and "Open on SoundCloud / SikhNet" buttons).
+  'feat_stay_in_app'];
 const CONFIG_DEFAULT = Object.fromEntries(CONFIG_FIELDS.map((f) => [f.key,
   f.default != null ? f.default : f.key === 'appName' ? 'Sangat Saathi' : f.key === 'tagline' ? 'Your companion on the path' : f.key === 'accent' ? '#E3C06E' : f.key === 'maintenance' ? '' : MVP_ON.includes(f.key) ? 'on' : 'off']));
 function loadConfig() {
