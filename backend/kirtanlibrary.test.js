@@ -280,7 +280,8 @@ async function serverTests() {
     assert.ok(r.j.total >= 10 && r.j.items.every((x) => x.play === 'official'), 'the play filter');
     assert.equal((await j('GET', '/api/kirtan-library?play=x')).s, 400);
     r = await j('GET', '/api/library/track/aaaaaaaaaaa1/lines'); assert.equal(r.s, 200, 'karaoke lines load for the Kirtan library while the Library screen is off');
-    r = await j('GET', '/api/library/track/aaaaaaaaaaa2/lines'); assert.equal(r.s, 404, 'grade C: no lines');
+    // A known track answers 200 { id, none: true } when its lines are not served (server.js header), never the lines.
+    r = await j('GET', '/api/library/track/aaaaaaaaaaa2/lines'); assert.ok(r.s === 200 && r.j.none === true && !('sequence' in r.j), 'grade C: no lines');
     r = await j('GET', '/api/library/tracks'); assert.equal(r.s, 404, 'the rest of the Library stays off');
     r = await j('PUT', '/api/admin/config', { ...cfg, feat_kirtan_library: 'on', feat_library: 'on' }, t);
     r = await j('GET', '/api/kirtan-library?raga=asa');

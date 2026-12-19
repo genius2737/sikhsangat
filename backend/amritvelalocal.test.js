@@ -7,7 +7,9 @@ const L = require('./amritvelalocal');
 let fail = false;
 const ok = (c, msg) => { if (!c) { console.error('FAIL:', msg); fail = true; } else console.log('ok  :', msg); };
 
-const tmp = fs.mkdtempSync(path.join('L:/temp', 'avlocal-'));
+// L:/temp on the owner's PC (nothing on C:); the system temporary folder elsewhere, such as CI.
+const tmpBase = fs.existsSync('L:/temp') ? 'L:/temp' : os.tmpdir();
+const tmp = fs.mkdtempSync(path.join(tmpBase, 'avlocal-'));
 const data = path.join(tmp, 'data'), dir = path.join(tmp, 'av'); fs.mkdirSync(data); fs.mkdirSync(dir);
 const H = 'Title,Artist,RecordingDate,DurationSec,Bytes,SHA256,SourcePage,DownloadLink,File,Status,LicenceNote,ProofKept';
 const row = (title, file, status, note, proof) => `"${title}, Ji",Bhai Gurpreet Singh,2026-01-01,120,16,,,,${file},${status},${note},${proof}`;

@@ -141,7 +141,7 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   let h = V.previewHtml('sakhis', { title: 'T', guru: 'Guru Nanak Dev Ji', body: 'a b c\n\nd', lesson: 'L', summary: 'S' });
   ok(h.includes('GURU NANAK DEV JI') && h.includes('1 min read') && h.includes('WHAT IT TEACHES') && (h.match(/<p>/g) || []).length === 2, 'a sakhi shows its Guru, title, reading time, paragraphs and lesson as the app does');
   h = V.previewHtml('events', { title: 'Gurpurab', date: '01-05', category: 'Gurpurab', checked: 'no' }, { now: new Date(2026, 0, 3) });
-  ok(h.includes('In 2 days') && h.includes('Every year') && h.includes('verify this date') && h.includes('#F2B134'), 'a calendar event shows its next date, countdown, repeat and verify note');
+  ok(h.includes('In 2 days') && h.includes('Every year') && h.includes('verify this date') && h.includes('#9A6B00') /* Gurpurab colour, as src/calendar/logic.ts */, 'a calendar event shows its next date, countdown, repeat and verify note');
   ok(V.previewHtml('events', { title: 'x', date: '2020-01-01' }, { now: new Date(2026, 0, 1) }).includes('has passed'), 'a past one-year date says the app no longer shows it');
   h = V.previewHtml('events', { title: 'Sangrand (Magh)', gurmukhi: 'ਸੰਗਰਾਂਦ (ਮਾਘ)', date: '2026-01-14', category: 'Sangrand', review: 'needs review', checked: 'no' }, { now: new Date(2026, 0, 3) });
   ok(h.includes('ਸੰਗਰਾਂਦ (ਮਾਘ)') && h.includes('#3E86B8') && h.includes('Day to be confirmed') && !h.includes('verify this date'), 'a generated calendar day shows its Gurmukhi title, its type colour and the review note the app shows');
