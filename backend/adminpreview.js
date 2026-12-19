@@ -611,6 +611,8 @@
       works: ['Track, album, folder and ragi names show in the chosen language', 'Search finds all three spellings', 'Off: titles stay as they are'] },
     { flag: 'feat_chrome_i18n', open: '(tabs)/simran', note: 'Choose Punjabi or Hindi in Settings > App language. No API of its own. The Punjabi and Hindi words are not yet read by a native speaker.',
       works: ['Tab bar, Home, More, Simran and Listen show Punjabi or Hindi', 'English stays English', 'Off: every screen is in English as before'] },
+    { flag: 'feat_kirtan_raag_list', open: 'kirtan-library', note: 'Needs the Kirtan library on and kirtan-raags.json made on the PC (npm run raag:list -- --apply; docs/KIRTAN-LIBRARY.md, Raag list). With no file nothing changes. No API of its own: GET /api/kirtan-library gives the raga, via list.',
+      works: ['More recordings under By raga, each from its Shabad\'s Ang in Sri Guru Granth Sahib', 'A track the library already places keeps its raga', 'Tracks still unplaced stay under Raga not known yet', 'Off: the list is not read'] },
     { flag: 'feat_sing_guide', open: 'kirtan-karaoke', note: 'Needs the Kirtan library on and the tune files made on the PC (docs/KARAOKE-PRACTICE.md, Tune guide). A track with no tune file shows no guide. API: /api/library/track/<id>/pitch.',
       works: ['The ragi\'s own notes for the lit line', 'Listen to me shows your note while you sing', 'Stop listening shows how close to the tune you were', 'Off: no tune guide and /pitch answers none'] },
     { flag: 'feat_sing_turns', open: 'kirtan-karaoke', note: 'Needs the Kirtan library on and a track with line timings. No API of its own.',

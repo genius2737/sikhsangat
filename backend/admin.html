@@ -2668,7 +2668,7 @@ function renderKirtanLib(soft) {
   const rname = (r) => (lang === 'pa' ? r.pa : lang === 'hi' ? r.hi : r.en);
   const byId = new Map(D.ragas.map((r) => [r.id, r]));
   const ragaOf = (id) => (byId.get(id) ? rname(byId.get(id)) : L.unknownRaga);
-  const viaLabel = { owner: 'set in the list', ang: 'from the Pothi Shabad\'s Ang', title: 'from the recording\'s title', '': 'not known yet' };
+  const viaLabel = { owner: 'set in the list', ang: 'from the Pothi Shabad\'s Ang', title: 'from the recording\'s title', list: 'from the checked raag list', '': 'not known yet' };
   const filtered = klView.raga || klView.ragi || klView.source || klView.play || klView.q || klView.from || klView.karaoke || klView.grade || klView.hidden;
   // Raga headings only in the default (raga) order.
   const grouped = !filtered && !klView.sort;
@@ -2687,7 +2687,7 @@ function renderKirtanLib(soft) {
   const max = Math.max(1, ...D.ragas.map((r) => r.count));
   const head = `<h2>${filtered ? 'Entries' : 'Recorded kirtan tracks, grouped by raga'}${portalBlock ? ` <button type="button" class="sm" id="klToPortals">Portals (${n(portals.length)}) below &darr;</button>` : ''}</h2>`;
   const html = `
-    <div class="bar"><div><h1>Kirtan library</h1><div class="sub">${n(D.from.list + D.from.library)} entries: ${n(D.from.library)} recorded kirtan tracks (from the Library) and ${n(D.from.list)} Portals (the Kirtan library list), the same as the app's Listen &gt; Kirtan and More &gt; Kirtan library. Library tracks (in the app whether or not the Library screen is on) &middot; raga known for ${n((D.via.owner || 0) + (D.via.ang || 0) + (D.via.title || 0))} (${n(D.via.ang)} by Pothi Ang, ${n(D.via.title)} by title, ${n(D.via.owner)} set in the list)</div></div>
+    <div class="bar"><div><h1>Kirtan library</h1><div class="sub">${n(D.from.list + D.from.library)} entries: ${n(D.from.library)} recorded kirtan tracks (from the Library) and ${n(D.from.list)} Portals (the Kirtan library list), the same as the app's Listen &gt; Kirtan and More &gt; Kirtan library. Library tracks (in the app whether or not the Library screen is on) &middot; raga known for ${n((D.via.owner || 0) + (D.via.ang || 0) + (D.via.title || 0) + (D.via.list || 0))} (${n(D.via.ang)} by Pothi Ang, ${n(D.via.title)} by title, ${n(D.via.owner)} set in the list${D.via.list ? `, ${n(D.via.list)} from the checked raag list` : ''})</div></div>
       <div class="pills" role="group" aria-label="Language">${[['pa', 'ਪੰਜਾਬੀ'], ['en', 'English'], ['hi', 'हिन्दी']].map(([k, l]) => `<button type="button" data-kllang="${k}" aria-pressed="${lang === k}" class="${lang === k ? 'primary' : ''}">${l}</button>`).join('')}</div></div>
     ${D.featureOn ? '' : `<div class="notice"><span class="i i-information-circle" aria-hidden="true"></span><div>The Kirtan library is hidden in the app because <b>${esc(flagLabel('feat_kirtan_library'))}</b> is off in App settings (it is on by default). You can check it here first.</div></div>`}
     ${D.live.length ? `<div class="notice"><span class="i i-information-circle" aria-hidden="true"></span><div><b>${n(D.live.length)} live feed${D.live.length === 1 ? '' : 's'} in the Kirtan library list</b> (${D.live.map((x) => esc(x.title)).join('; ')}). The app leaves ${D.live.length === 1 ? 'it' : 'them'} out: live feeds belong in Radio stations only. Delete ${D.live.length === 1 ? 'it' : 'them'} from Kirtan library (the Radio stations list has SGPC's live kirtan).</div></div>` : ''}

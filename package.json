@@ -75,6 +75,7 @@
     "test:gutkas": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/gutkas/logic.test.mjs",
     "test:pothi": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/pothi/logic.test.mjs && node backend/pothi.test.js && node backend/pothiseed.test.js",
     "seed:pothi": "node backend/scripts/seed-pothi.js",
+    "raag:list": "node backend/scripts/raag-list.js",
     "test:familytree": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/familytree/logic.test.mjs",
     "test:content": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/learn/content.test.mjs",
     "test:player": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/listen/player.test.mjs",
