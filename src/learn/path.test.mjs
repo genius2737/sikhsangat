@@ -70,6 +70,10 @@ test('the switch: off by default in the app and the server, described in the das
   assert.match(step, /speech\.checked && !speech\.available/, 'the no-voice note waits until the phone has answered');
   assert.match(step, /recorded \? <SpeakRow sound=\{sound\}/, "the course plays the owner's approved recordings first, labelled, when Gurmukhi sound is on");
   assert.match(step, /const recorded = path\.on && sound\.enabled/, 'only with both switches on');
+  assert.match(step, /useSound\(path\.on\)/, 'nothing is fetched for the course unless its switch is on');
+  assert.match(step, /rate=\{x\.speechRate\} scale=\{s\}/, "the learner's speech speed and text size are kept");
+  assert.match(step, /sound\.state === 'loading' \|\| sound\.source/, 'the no-voice note waits for the recordings too');
+  assert.match(step, /const go = \(p: number\) => \{ sound\.stop\(\);/, 'a recording stops when the page changes');
 });
 
 console.log(`${n} one-path tests passed`);
