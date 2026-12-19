@@ -4,7 +4,7 @@ import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { Button, fonts, GText, GURMUKHI_LINE, P, Pill, ProgressBar, Row, Screen, type, useTheme } from '@/ui';
 import { LHeading, LearnRow } from '@/learn/components';
 import { LetterGrid } from '@/gurmukhi/LetterGrid';
-import { useExperience, useLearn, useLearnData, useLook, useSpeech } from '@/learn/hooks';
+import { useExperience, useCoursePath, useLearn, useLearnData, useLook, useSpeech } from '@/learn/hooks';
 import { HearIt } from '@/learn/components';
 import { LAST_LEVEL, LEVELS, mastery, MASTERY_WINDOW, SOUND_COUNT, UNLOCK_AT } from '@/learn/logic';
 import { useContent } from '@/content';
@@ -20,6 +20,7 @@ function LevelPage() {
   const n = Math.min(LAST_LEVEL, Math.max(1, Number(raw) || 1));
   const level = LEVELS[n - 1];
   const { state, ready } = useLearn();
+  useCoursePath(); // feat_learn_gurmukhi_v2: levels the course has opened are open here too
   const x = useExperience();
   const look = useLook(x);
   const speech = useSpeech(x.speechRate);

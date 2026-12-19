@@ -1273,3 +1273,23 @@ export function parseCourse(raw: string | null | undefined, steps: StepSpec[]): 
   const items = parseState(JSON.stringify({ items: p.items })).items;
   return { v: 1, passed, page, items, best };
 }
+
+// ---------- one path (feat_learn_gurmukhi_v2): the course opens the matching game levels ----------
+// Passing every step of a unit opens the game level that practises it. A level opened this way never closes, and
+// levels opened by mastery or the placement check stay as they are.
+export const UNIT_LEVEL: { kinds: StepSpec['kind'][]; level: number }[] = [
+  { kinds: ['intro', 'letters'], level: 2 }, // the 35 letters: Sounds (1) and Letters (2)
+  { kinds: ['vowel'], level: 3 }, // laga matra: Vowel signs
+  { kinds: ['sign'], level: 4 }, // bindi, tippi, addak, pairin: Special signs
+  { kinds: ['joining', 'words'], level: 5 }, // reading words: Words
+];
+export function courseOpensLevel(steps: StepSpec[], passed: readonly string[]): number {
+  let level = 1;
+  for (const u of UNIT_LEVEL) {
+    const unit = steps.filter((st) => u.kinds.includes(st.kind));
+    if (unit.length && unit.every((st) => passed.includes(st.id))) level = Math.max(level, u.level);
+  }
+  return Math.min(LAST_LEVEL, level);
+}
+// Where the Learn home sends a learner: the course until every step is passed, then the game levels.
+export const courseFinished = (s: CourseState, steps: StepSpec[]) => steps.length > 0 && steps.every((st) => s.passed.includes(st.id));

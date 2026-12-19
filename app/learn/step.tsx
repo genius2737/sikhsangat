@@ -5,7 +5,7 @@ import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { FavButton } from '@/favourites/FavSheet';
 import { fonts, GURMUKHI_LINE, P, ProgressBar, radius, type } from '@/ui';
 import { useMiniPlayerSpace } from '@/listen/placement';
-import { useCourse, useCourseData, useCourseExperience, useLook, useScreenReader, useSpeech, useToday } from '@/learn/hooks';
+import { useCourse, useCourseData, useCourseExperience, useCoursePath, useLook, useScreenReader, useSpeech, useToday } from '@/learn/hooks';
 import { GameButton, HearIt, LText } from '@/learn/components';
 import { Round, RoundResult } from '@/learn/games';
 import { checkResult, courseGames, GAMES, stepCheck, stepOpen, stepPages } from '@/learn/logic';
@@ -26,6 +26,7 @@ function Step() {
   const index = Math.min(steps.length - 1, Math.max(0, Math.floor(Number(raw)) || 0));
   const step = steps[index];
   const { course, ready, answer, finish, page: savePage } = useCourse();
+  const path = useCoursePath(); // feat_learn_gurmukhi_v2: a passed unit opens its game level at once
   const x = useCourseExperience();
   const look = useLook(x);
   const { t } = look;
@@ -135,6 +136,12 @@ function Step() {
             ) : null}
             {pg.roman ? <Text style={[type.bodyStrong, { color: look.ink, textAlign: 'center', fontSize: 18 * s, lineHeight: 26 * s }]}>{pg.roman}</Text> : null}
             {pg.say ? <View style={{ alignItems: 'center' }}><HearIt text={pg.say} speech={speech} x={x} /></View> : null}
+            {path.on && pg.say && speech.checked && !speech.available && page === pages.findIndex((p) => p.say) ? (
+              <View style={{ backgroundColor: t.sand, borderRadius: radius.chip, padding: 12, gap: 4 }}>
+                <Text style={[type.bodyStrong, { color: look.ink, fontSize: 15 * s, lineHeight: 22 * s }]}>This phone has no Punjabi voice yet</Text>
+                <Text style={[type.body, { color: look.ink, fontSize: 15 * s, lineHeight: 22 * s }]}>So the sounds are written in English letters. On most Android phones you can add one: open Settings, then Accessibility, then Text-to-speech output, choose Google's engine and install the Punjabi (India) voice. Then close and open the app again. Some phones have no Punjabi voice. It is a computer voice, so check Gurbani with a Giani or teacher.</Text>
+              </View>
+            ) : null}
             {pg.body.map((line, i) => <Text key={i} style={{ fontFamily: /[਀-੿]/.test(line) ? fonts.gurmukhi : fonts.body, color: look.ink, fontSize: 18 * s, lineHeight: /[\u0A00-\u0A7F]/.test(line) ? GURMUKHI_LINE(18 * s) : 28 * s }}>{line}</Text>)}
             {pg.terms?.length ? (
               <View style={{ backgroundColor: t.sand, borderRadius: radius.chip, padding: 12, gap: 6 }}>

@@ -11,7 +11,7 @@ import { useTheme } from '@/ui';
 import {
   Answer, applyPlacement, CourseData, CourseState, dayKey, EMPTY_COURSE, EMPTY_STATE, experience, Experience, finishCheck, LearnData, LearnState,
   parseCourse, parseState, record, recordCourse, setPage, toPassages, toSentences, toWords,
-  addRound, FinishedRound, parseRounds,
+  addRound, FinishedRound, parseRounds, courseFinished, courseOpensLevel, currentStep,
 } from './logic';
 
 // ---------- saved progress: on this device (copied online only when signed in to Save my progress online) ----------
@@ -70,6 +70,20 @@ export function useCourse() {
   const page = useCallback((stepId: string, n: number) => setCourse(setPage(course, stepId, n)), []);
   const reset = useCallback(() => setCourse(EMPTY_COURSE), []);
   return { course: s, ready, answer, finish, page, reset };
+}
+// One path (feat_learn_gurmukhi_v2): the step-by-step course leads, and passing a unit opens its game level.
+// Runs where levels are shown or used, so the levels are right whichever screen opens first.
+export function useCoursePath() {
+  const on = useContent().on('learn_gurmukhi_v2');
+  const learn = useLearn();
+  const c = useCourse();
+  const opens = courseOpensLevel(COURSE, c.course.passed);
+  const { update } = learn;
+  useEffect(() => {
+    if (on && learn.ready && c.ready && opens > learn.state.reached) update({ reached: opens });
+  }, [on, learn.ready, c.ready, opens, learn.state.reached, update]);
+  const now = currentStep(c.course, COURSE);
+  return { on, ready: learn.ready && c.ready, finished: courseFinished(c.course, COURSE), started: c.course.passed.length > 0, now, title: COURSE[now]?.title ?? '', total: COURSE.length, opens };
 }
 export function useCourseData(): CourseData {
   const d = useLearnData();
@@ -175,9 +189,10 @@ export function hasPunjabiVoice(): Promise<boolean> {
 }
 export function useSpeech(rate = 1) {
   const [available, setAvailable] = useState(false);
+  const [checked, setChecked] = useState(false); // true once the phone has answered whether it has a Punjabi voice
   useEffect(() => {
     let live = true;
-    hasPunjabiVoice().then((ok) => { if (live) setAvailable(ok); });
+    hasPunjabiVoice().then((ok) => { if (live) { setAvailable(ok); setChecked(true); } });
     return () => { live = false; Speech.stop(); };
   }, []);
   const speak = useCallback((text: string) => {
@@ -185,5 +200,5 @@ export function useSpeech(rate = 1) {
     Speech.stop();
     Speech.speak(text, { language: 'pa-IN', rate });
   }, [available, rate]);
-  return { available, speak };
+  return { available, checked, speak };
 }

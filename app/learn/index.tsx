@@ -3,7 +3,7 @@ import { Pressable, Text, View } from 'react-native';
 import { router, Stack } from 'expo-router';
 import { ArchGrid, ArchTile, Button, fonts, GText, MIN_TOUCH, P, ProgressBar, raised, Screen, type, useTheme } from '@/ui';
 import { LearnPhatti } from '@/art';
-import { clearRounds, useExperience, useLearn, useLook, useToday } from '@/learn/hooks';
+import { clearRounds, useCoursePath, useExperience, useLearn, useLook, useToday } from '@/learn/hooks';
 import { AGE_GROUPS, GAMES, LEVELS, mastery, todaySummary, UNLOCK_AT } from '@/learn/logic';
 import { AgePicker, GamesGate, SwitchRow } from '@/learn/screens';
 import { LearnRow, LHeading, StepMark } from '@/learn/components';
@@ -39,7 +39,10 @@ function Home() {
   const today = useToday();
   const [changingAge, setChangingAge] = useState(false);
   const [confirmReset, setConfirmReset] = useState(false);
-  if (!ready) return <Screen><Stack.Screen options={{ title: ct(LEARN_TITLE) }} /></Screen>;
+  // One path (feat_learn_gurmukhi_v2): until the course is finished, it leads and the levels are its practice.
+  const path = useCoursePath();
+  if (!ready || (path.on && !path.ready)) return <Screen><Stack.Screen options={{ title: ct(LEARN_TITLE) }} /></Screen>;
+  const lead = path.on && !path.finished;
 
   // First open: who is learning?
   if (!state.age) {
@@ -68,6 +71,18 @@ function Home() {
       <LearnSearch />
 
       {/* Today: where to carry on, then one quiet line of numbers. */}
+      {lead ? (
+        <View style={{ alignItems: 'center' }}>
+          <LearnPhatti style={{ maxWidth: 220, marginBottom: 12 }} />
+          <Text accessibilityRole="header" style={[type.title, { color: t.ink, textAlign: 'center', fontSize: 25 * s, lineHeight: 34 * s }]}>{`Step ${path.now + 1} of ${path.total}: ${path.title}`}</Text>
+          <Text style={[type.body, { color: t.ink, textAlign: 'center', fontSize: 16 * s, lineHeight: 25 * s, marginTop: 4 }]}>Learn to read Gurmukhi one small step at a time, from the first letter to the Mool Mantar. The practice levels below open as you pass each part.</Text>
+          <Text style={[type.small, { color: look.sub, textAlign: 'center', fontSize: 14 * s, lineHeight: 20 * s, marginTop: 6 }]}>
+            {sum.answered} answered today · {sum.due} due for review
+          </Text>
+          <Button title={path.started ? `Continue: step ${path.now + 1}` : 'Start step 1'} tone="accent" icon="arrow-forward" onPress={() => router.push(`/learn/step?n=${path.now}`)} style={{ marginTop: 14, alignSelf: 'stretch' }} />
+          <Button title="See all the steps" tone="ghost" icon="list" onPress={() => router.push('/learn/course')} style={{ marginTop: 10, alignSelf: 'stretch' }} />
+        </View>
+      ) : (
       <View style={{ alignItems: 'center' }}>
         <LearnPhatti style={{ maxWidth: 220, marginBottom: 12 }} />
         <Text accessibilityRole="header" style={[type.title, { color: t.ink, textAlign: 'center', fontSize: 25 * s, lineHeight: 34 * s }]}>Level {state.reached}: {LEVELS[state.reached - 1].title}</Text>
@@ -81,17 +96,26 @@ function Home() {
         </Text>
         <Button title={`Continue: Level ${state.reached}`} tone="accent" icon="arrow-forward" onPress={() => router.push(`/learn/level?n=${state.reached}`)} style={{ marginTop: 14, alignSelf: 'stretch' }} />
       </View>
+      )}
 
       <View style={{ marginTop: 20 }}>
         <ArchGrid>
           <LettersRow x={x} />
-          <ArchTile scale={s} icon="school-outline" label={ct('Step by step from zero')} detail={ct('Never read Gurmukhi before? Learn it one small step at a time, from the first letter to the Mool Mantar.')} onPress={() => router.push('/learn/course')} />
+          {lead ? null : <ArchTile scale={s} icon="school-outline" label={ct('Step by step from zero')} detail={ct('Never read Gurmukhi before? Learn it one small step at a time, from the first letter to the Mool Mantar.')} onPress={() => router.push('/learn/course')} />}
         </ArchGrid>
       </View>
 
       <MissedCard scale={s} />
 
-      {fresh ? (
+      {fresh && lead ? (
+        <View>
+          <LHeading x={x}>Already read some Gurmukhi?</LHeading>
+          <P style={{ fontSize: 15 * s, lineHeight: 22 * s }}>A short check (about 12 questions) opens the practice levels you are ready for. The steps above still start where you are.</P>
+          <View style={{ gap: 10, marginTop: 10 }}>
+            <Button title="Take the short check" tone="ghost" onPress={() => router.push('/learn/placement')} />
+          </View>
+        </View>
+      ) : fresh ? (
         <View>
           <LHeading x={x}>New here?</LHeading>
           <P style={{ fontSize: 15 * s, lineHeight: 22 * s }}>Take a short check (about 12 questions) to find your level, or simply start at Level 1. Earlier levels always stay open.</P>
@@ -102,7 +126,8 @@ function Home() {
         </View>
       ) : null}
 
-      <LHeading x={x}>Your levels</LHeading>
+      <LHeading x={x}>{lead ? 'Practice levels' : 'Your levels'}</LHeading>
+      {lead ? <P muted style={{ fontSize: 14 * s, lineHeight: 20 * s, marginBottom: 6 }}>Games that practise what the steps teach. A level opens when you pass that part of the steps, or at 80% in the level before.</P> : null}
       <View accessibilityRole="list" style={[raised(t), { overflow: 'hidden', paddingHorizontal: 10 }]}>
         <View style={{ marginBottom: -look.border }}>
         {LEVELS.map((l) => {
@@ -114,7 +139,7 @@ function Home() {
               left={<StepMark n={l.n} done={open && done} open={open} />}
               title={l.title}
               extra={<Text style={{ fontFamily: fonts.gurmukhi, color: look.sub }}>{'  '}{l.gurmukhi}</Text>}
-              detail={open ? undefined : `Opens at 80% in level ${l.n - 1}`}
+              detail={open ? undefined : lead ? `Opens with the steps, or at 80% in level ${l.n - 1}` : `Opens at 80% in level ${l.n - 1}`}
               disabled={!open}
               onPress={() => router.push(`/learn/level?n=${l.n}`)}
               label={`Level ${l.n}, ${l.title}. ${open ? `${Math.round(m * 100)} percent mastered` : `Locked. Reach 80 percent in level ${l.n - 1} to open it.`}`}
