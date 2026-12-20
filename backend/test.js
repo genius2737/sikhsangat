@@ -294,7 +294,8 @@ function runOtherTests() {
     const imp = (args) => spawnSync(process.execPath, [path.join('scripts', 'import-library.js'), ...args], { cwd: __dirname, env: { ...process.env, DATA_DIR: dir }, encoding: 'utf8' });
 
     r = await j('GET', '/api/library/headings'); ok(r.s === 404, 'library endpoints are off by default (feat_library off)');
-    r = await j('GET', '/api/library/bani/2/tracks'); ok(r.s === 404, 'reader audio tracks are off with the library');
+    r = await j('GET', '/api/library/bani/2/tracks'); ok(r.s === 200 && Array.isArray(r.j), 'a bani page\'s recordings are served with the Library screen off (feat_bani_audio_fix, on by default)');
+    r = await j('GET', '/api/library/track/000000000000'); ok(r.s === 404, 'the rest of the library stays off with the Library screen off');
     const cfgL = (await j('GET', '/api/admin/config', null, t)).j;
     await j('PUT', '/api/admin/config', { ...cfgL, feat_library: 'on' }, t);
     r = await j('GET', '/api/library/headings'); ok(r.s === 200 && r.j.headings.length === 0, 'library is empty before an import');
@@ -415,7 +416,10 @@ function runOtherTests() {
       r = await j('GET', '/api/library/track/' + a1); ok(r.s === 200, 'the track itself still plays when its timings are hidden');
       r = await j('PUT', '/api/admin/library', { kind: 'words', name: a1, value: null }, t); ok(!(a1 in r.j.settings.words), 'show them again');
       r = await j('GET', `/api/library/track/${a1}/words`); ok(r.s === 200, 'shown timings are served again');
-      // the reader's audio bar: tracks whose timings follow one BaniDB bani
+      // the reader's audio bar: tracks whose timings follow one BaniDB bani (the timed list alone: Bani audio fix off here;
+      // backend/baniaudio.test.js covers the title matches it adds)
+      const cfgB = (await j('GET', '/api/admin/config', null, t)).j;
+      await j('PUT', '/api/admin/config', { ...cfgB, feat_bani_audio_fix: 'off' }, t);
       const a2 = by['a2.mp3'].id;
       r = await j('GET', '/api/library/bani/2/tracks'); ok(r.s === 200 && Array.isArray(r.j) && r.j.length === 0, 'a shabad timings file is no bani: empty list');
       await put(a1, wd(a1, { bani_or_shabad: 'ਜਪੁਜੀ ਸਾਹਿਬ (japujee saahib) [BaniDB bani 2]' }));
@@ -433,6 +437,7 @@ function runOtherTests() {
       await j('PUT', '/api/admin/library', { kind: 'words', name: a1, value: null }, t);
       for (const bad of ['0', 'x', '12345', '-1']) { r = await j('GET', `/api/library/bani/${bad}/tracks`); ok(r.s === 400 && r.j.field === 'baniId', `bad bani id rejected: ${bad}`); }
       r = await j('GET', '/api/library/bani/2/x'); ok(r.s === 404, 'other bani paths are 404');
+      await j('PUT', '/api/admin/config', { ...cfgB, feat_bani_audio_fix: 'on' }, t);
       ok(L.baniIdOf('Test [BaniDB shabad 2]') === null && L.baniIdOf('ਜਾਪੁ ਸਾਹਿਬ (jaap saahib)') === 4 && L.baniIdOf('') === null, 'baniIdOf: tag, name list, shabads are no bani');
       // Dasam Granth banis: page numbers as ang, BaniDB's running counter as line, some lines without either
       const dasam = (tag) => wd(a1, { bani_or_shabad: tag, sequence: [{ ang: 1, line: 74212, words: [{ w: 'aa', start: 1, end: 1.4, conf: -0.3, sung: true }] }, { ang: null, line: null, words: [{ w: 'bb', start: 2, end: 2.5, conf: -0.4, sung: true }] }] });

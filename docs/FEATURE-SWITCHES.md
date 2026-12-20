@@ -60,7 +60,7 @@ Every `feat_*` switch in the repo, with its default, the file that reads it, and
 | `feat_dhadi` | off | `app/dhadi.tsx`, `backend/officiallinks.js` | Dhadi Vaar and SikhSong: official links. |
 | `feat_paath_audio` | off | `backend/paathaudio.js`, `app/paath/index.tsx` | Paath audio: listen on the official player, and follow along. |
 | `feat_granths_regroup` | off | `backend/structure.js`, `app/granths`, `app/gutkas/index.tsx`, `backend/admin.html` | Granths only; Banis and Amrit Keertan inside Gutkas and Pothi Sahib; App structure editor. Needs `feat_sources` and `feat_gutkas_pothi`. |
-| `feat_bani_audio_fix` | off | `backend/baniaudio.js`, `app/bani/[id].tsx`, `backend/admin.html` | Bani audio fix: untimed Approved recordings on a bani page, an honest no-audio line, Bani audio gaps form in the dashboard. |
+| `feat_bani_audio_fix` | on (20 Dec 2026) | `backend/baniaudio.js`, `app/bani/[id].tsx`, `backend/admin.html` | Bani audio fix: untimed Approved recordings on a bani page, an honest no-audio line, Bani audio gaps form in the dashboard; the text moves along with an untimed recording (`src/library/roughFollow.ts`). Serves a bani's recordings with the Library screen off. |
 | `feat_daily_hukamnama` | off | `backend/dailyhukamnama.js`, `app/daily-hukamnama.tsx` | Today's Hukamnama: SGPC audio link with credit, text, archive. |
 | `feat_keyboard` | off | `src/keyboard/Keyboard.tsx`, `app/_layout.tsx` | In-app keyboard (English, Hindi, Punjabi) on text boxes. |
 | `feat_web_offline` | off | `public/app-sw.js`, `src/offline`, `src/api/retry.ts` | Website only: a small service worker keeps the app shell for offline, an offline banner, and a 5 second limit with a clear message and Retry. |
