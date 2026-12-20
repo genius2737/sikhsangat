@@ -21,6 +21,8 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: npm }
       - run: npm ci
+      - name: Video recorder for the demo
+        run: npx --yes playwright@1.65.0 install ffmpeg
       - name: Sing demo
         env:
           SMOKE_DIR: ${{ github.workspace }}/../smoke
