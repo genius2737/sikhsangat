@@ -40,7 +40,8 @@ ok('a new name gets the same rules', () => {
   assert.strictEqual(tidy('ਭਾਈ ਅਵਤਾਰ ਸਿੰਘ'), 'ਭਾਈ ਅਵਤਾਰ ਸਿੰਘ'); // Gurmukhi kept exactly
   assert.strictEqual(tidy(''), '');
   assert.strictEqual(tidy('Giani Ji'), 'Giani Ji'); // a title alone stays as it came
-  assert.strictEqual(tidy('AVTAR'), 'Avtar'); // capitals fixed even when the rest is left as it came
+  assert.strictEqual(tidy('AVTAR SINGH'), 'Avtar Singh'); // capitals fixed in a person's name
+  assert.strictEqual(tidy('HUM CHAKAR GOBIND KE'), 'HUM CHAKAR GOBIND KE'); // not a person: left as it came
 });
 ok('the owner\'s own choice is never changed', () => {
   const owned = ownerChosen({ merges: { 'Giani Ram Singh Ji': ['Ram Singh'] }, moves: { 'library:abc': { to: 'Bhai Jarnail Singh (Damdami Taksal Wale) 2nd', base: 'x' } } });

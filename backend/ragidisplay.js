@@ -143,8 +143,9 @@ function tidy(raw) {
   if (d && !PERSON.test(d[2])) s = `${d[1]} (${d[2].trim()})`;
   s = s.replace(/\braagi\b/gi, 'Ragi').replace(/\((.+?)\s+(?:wala|vale|valeh|waley|wale)\)/i, '($1 Wale)').replace(/\s*&\s*/g, ' and ').replace(/,(?=\S)/g, ', ');
   // A title alone ("Giani Ji" -> "Giani") says less than the name as it came.
-  if (/^(Bhai|Giani|Prof\.|Sant|Baba|Dhadi|Kavishar|Bibi|Dr\.)$/.test(squash(s))) return cased(squash(raw));
-  return PERSON.test(s) ? squash(s) : cased(squash(raw));
+  // Not read as a person (an album or a shabad title standing in the name field): left exactly as it came.
+  if (/^(Bhai|Giani|Prof\.|Sant|Baba|Dhadi|Kavishar|Bibi|Dr\.)$/.test(squash(s))) return squash(raw);
+  return PERSON.test(s) ? squash(s) : squash(raw);
 }
 
 // owned: names the owner chose in the dashboard (never changed). Returns the name to show ('' = not known).
