@@ -167,4 +167,24 @@ test('new words are in English, Punjabi and Hindi and make no subliminal or medi
   assert.ok(count >= 30);
 });
 
+test('the ready lists can be changed where people look: in place, and from the player', () => {
+  const fs = require('node:fs'); const path = require('node:path');
+  const root = path.join(path.dirname(new URL(import.meta.url).pathname), '..', '..');
+  const list = fs.readFileSync(path.join(root, 'app/affirmations/list.tsx'), 'utf8');
+  const play = fs.readFileSync(path.join(root, 'app/affirmations/play.tsx'), 'utf8');
+  const home = fs.readFileSync(path.join(root, 'app/affirmations/index.tsx'), 'utf8');
+  assert.ok(!/EDIT\.change\)/.test(list), 'no extra Change this list step before the pencil works');
+  assert.match(list, /targetId = list \? list\.id : theme && edit \? readyId\(theme\)/);
+  assert.match(list, /\{targetId \? \(/, 'the line buttons show on a ready list too');
+  assert.match(play, /S\.editList/, 'the player has Change the words');
+  assert.match(home, /S\.openEdit/);
+  assert.ok(!/\) : \(\s*<Button title=\{S\.newList\}/.test(home), 'New list is shown even when lists exist');
+  // The first change to a ready list made through the app's path gives the same result as the logic above.
+  let s = ensureReady(EMPTY, 'sleep', WORDS, 'Sleep');
+  const sleep = WORDS.filter((w) => w.theme === 'sleep');
+  s = toggleItem(s, readyId('sleep'), sleep[0].id);
+  assert.equal(linesFor({ kind: 'theme', theme: 'sleep' }, WORDS, s.lists).length, sleep.length - 1);
+  assert.ok(resetReady(s, 'sleep').lists.every((l) => l.base !== 'sleep'), 'and the original comes back');
+});
+
 console.log(`\n${n} edit tests passed`);

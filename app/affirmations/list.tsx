@@ -1,5 +1,6 @@
-// One list of words. A theme (?theme=calm) is read-only: see its lines, record them in your voice, copy it into your
-// own lists. Your own list (?id=...) can also be renamed, written, edited, reordered and deleted.
+// One list of words. A theme (?theme=calm): see its lines, record them in your voice, copy it into your own lists, and
+// with feat_affirm_edit change its lines right here (the first change makes your own version; the original can always
+// be brought back). Your own list (?id=...) can also be renamed, written, edited, reordered and deleted.
 import React, { useState } from 'react';
 import { Text, View } from 'react-native';
 import { TextBox } from '@/keyboard/Keyboard';
@@ -8,8 +9,8 @@ import { Button, GURMUKHI_LINE, MIN_TOUCH, Screen, fonts, type, useTheme, radius
 import { API_URL, useContent } from '@/content';
 import {
   LANGS, MAX_ITEMS, MAX_NAME, MAX_TEXT, addItem, addMany, changedReady, checkText, copyTheme, deleteList, duplicateList, editItem, ensureReady, isTheme, linesFor,
-  moveItem, newId, removeItem, renameList, resetReady, setListLang, toggleItem,
-  type Line, type Source,
+  moveItem, newId, readyId, removeItem, renameList, resetReady, setListLang, toggleItem,
+  type Line, type Source, type State,
 } from '@/affirmations/logic';
 import { EDIT } from '@/affirmations/editText';
 import { t3 } from '@/affirmations/everywhereText';
@@ -47,6 +48,11 @@ export default function AffirmationList() {
   if (!theme && !list) return <Screen><Text style={[type.body, { color: t.ink }]}>{S.listGone}</Text></Screen>;
 
   const source: Source = theme ? { kind: 'theme', theme } : { kind: 'list', id: list!.id };
+  // The list every change goes to: your own list, or your version of this ready list (made by the first change).
+  const targetId = list ? list.id : theme && edit ? readyId(theme) : null;
+  const ensure = (s: State) => (theme && edit && !changedReady(s.lists, theme) ? ensureReady(s, theme, WORDS, THEME_TEXT[theme].label) : s);
+  // Nothing is saved, and no version is made, when the change itself changes nothing.
+  const change = (fn: (s: State, id: string) => State | null) => update((s) => (targetId ? fn(ensure(s), targetId) : null));
   const lines: Line[] = linesFor(source, WORDS, st.lists);
   const title = theme ? THEME_TEXT[theme].label : list!.name;
   // What the rows show: a list shows every line, switched off ones too; an unchanged ready list shows the original.
@@ -58,11 +64,11 @@ export default function AffirmationList() {
     return c.ok ? '' : c.why === 'gurbani' ? S.noGurbani : S.emptyLine;
   };
   const add = () => {
-    if (!list) return;
+    if (!targetId) return;
     if (edit && /[;\n]/.test(text)) {
       const now = Date.now();
-      const r = addMany(st, list.id, text, now);
-      if (r.state) update((s) => addMany(s, list.id, text, now).state);
+      const r = addMany(ensure(st), targetId, text, now);
+      if (r.state) change((s, id) => addMany(s, id, text, now).state);
       setProblem(r.skipped ? `${r.added} ${L(EDIT.added)}, ${r.skipped} ${L(EDIT.skipped)}` : '');
       if (r.added) setText('');
       return;
@@ -70,15 +76,17 @@ export default function AffirmationList() {
     const p = why(text);
     setProblem(p);
     if (p) return;
-    update((s) => addItem(s, list.id, text, newId('m', s, Date.now())));
+    change((s, id) => addItem(s, id, text, newId('m', s, Date.now())));
     setText('');
   };
   const saveEdit = () => {
-    if (!editing || !list) return;
+    if (!editing || !targetId) return;
+    // Saving a line as it was is no change: no own version is made for it.
+    if (editing.text.trim() === (rows.find((r) => r.id === editing.id)?.text ?? '').trim()) { setEditing(null); setProblem(''); return; }
     const p = why(editing.text);
     setProblem(p);
     if (p) return;
-    update((s) => editItem(s, list.id, editing.id, editing.text));
+    change((s, id) => editItem(s, id, editing.id, editing.text));
     setEditing(null);
   };
   const play = () => { update((s) => ({ ...s, source })); router.push('/affirmations/play'); };
@@ -106,9 +114,6 @@ export default function AffirmationList() {
 
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginBottom: 12 }}>
           <Button title={S.playList} icon="play" onPress={play} disabled={!lines.length || !st.prefs.noteSeen} />
-          {theme && edit && !list ? (
-            <Button title={L(EDIT.change)} icon="create-outline" onPress={() => update((s) => ensureReady(s, theme, WORDS, THEME_TEXT[theme].label))} />
-          ) : null}
           {list?.base ? (
             <Button title={resetSure ? L(EDIT.resetSure) : L(EDIT.reset)} icon="refresh" tone="ghost" onPress={() => {
               if (!resetSure) { setResetSure(true); return; }
@@ -140,7 +145,7 @@ export default function AffirmationList() {
           </View>
         ) : null}
         {note ? <Help>{note}</Help> : null}
-        {list?.base ? <Help>{L(EDIT.changing)}</Help> : null}
+        {list?.base ? <Help>{L(EDIT.changing)}</Help> : theme && edit ? <Help>{L(EDIT.editHere)}</Help> : null}
         {edit && list && !list.base ? (
           <>
             <Text style={[type.label, { color: t.ink, marginTop: 8, marginBottom: 6 }]}>{L(EDIT.language)}</Text>
@@ -177,13 +182,13 @@ export default function AffirmationList() {
                 {/* The buttons move under the line when the two do not fit side by side (phones). */}
                 <View style={{ flexDirection: 'row', marginLeft: 'auto' }}>
                 {CAN_RECORD ? <RoundButton icon="mic-outline" label={`${S.record}: ${l.text}`} onPress={() => setRecordLine({ id: l.id, text: l.text })} /> : null}
-                {list ? (
+                {targetId ? (
                   <>
-                    {edit ? <RoundButton icon="eye" color={l.off ? t.sub : undefined} label={`${L(EDIT.lineOn)}: ${l.text}`} onPress={() => update((s) => toggleItem(s, list.id, l.id))} /> : null}
+                    {edit ? <RoundButton icon="eye" color={l.off ? t.sub : undefined} label={`${L(EDIT.lineOn)}: ${l.text}`} onPress={() => change((s, id) => toggleItem(s, id, l.id))} /> : null}
                     <RoundButton icon="create-outline" label={`${S.edit}: ${l.text}`} onPress={() => { setEditing({ id: l.id, text: l.text }); setProblem(''); }} />
-                    <RoundButton icon="arrow-up" label={`${S.moveUp}: ${l.text}`} disabled={i === 0} onPress={() => update((s) => moveItem(s, list.id, i, i - 1))} />
-                    <RoundButton icon="arrow-down" label={`${S.moveDown}: ${l.text}`} disabled={i === rows.length - 1} onPress={() => update((s) => moveItem(s, list.id, i, i + 1))} />
-                    <RoundButton icon="trash-outline" label={`${S.remove}: ${l.text}`} onPress={() => update((s) => removeItem(s, list.id, l.id))} />
+                    <RoundButton icon="arrow-up" label={`${S.moveUp}: ${l.text}`} disabled={i === 0} onPress={() => change((s, id) => moveItem(s, id, i, i - 1))} />
+                    <RoundButton icon="arrow-down" label={`${S.moveDown}: ${l.text}`} disabled={i === rows.length - 1} onPress={() => change((s, id) => moveItem(s, id, i, i + 1))} />
+                    <RoundButton icon="trash-outline" label={`${S.remove}: ${l.text}`} onPress={() => change((s, id) => removeItem(s, id, l.id))} />
                   </>
                 ) : null}
                 </View>
@@ -193,7 +198,7 @@ export default function AffirmationList() {
         ))}
         {problem ? <Text style={[type.small, { color: t.ink, marginTop: 8 }]} accessibilityLiveRegion="polite">{problem}</Text> : null}
 
-        {list && list.items.length < MAX_ITEMS ? (
+        {targetId && (list ? list.items.length : rows.length) < MAX_ITEMS ? (
           <>
             <Text style={[type.label, { color: t.ink, marginTop: 18, marginBottom: 6 }]}>{edit ? L(EDIT.addMany) : S.addLine}</Text>
             <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}>

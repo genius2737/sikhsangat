@@ -55,10 +55,10 @@ export default function Affirmations() {
               <Pressable
                 onPress={() => router.push({ pathname: '/affirmations/list', params: { theme: th } })}
                 accessibilityRole="button"
-                accessibilityLabel={`${S.open}: ${THEME_TEXT[th].label}`}
+                accessibilityLabel={`${on('affirm_edit') ? S.openEdit : S.open}: ${THEME_TEXT[th].label}`}
                 style={({ pressed }) => ({ minWidth: 96, paddingLeft: 12, alignItems: 'flex-end', justifyContent: 'center', opacity: pressed ? 0.6 : 1 })}
               >
-                <Text style={[type.label, { color: t.ink }]}>{S.open}</Text>
+                <Text style={[type.label, { color: t.ink }]}>{on('affirm_edit') ? S.openEdit : S.open}</Text>
                 <Text style={[type.small, { color: t.sub }]}>{S.lines(on("affirm_edit") && st.lists.find((l) => l.base === th) ? st.lists.find((l) => l.base === th)!.items.filter((i) => !i.off).length : COUNTS[th])}</Text>
               </Pressable>
             </View>
@@ -73,9 +73,9 @@ export default function Affirmations() {
                 onPress={() => (ready && l.items.length ? startPlaying({ kind: 'list', id: l.id }) : router.push({ pathname: '/affirmations/list', params: { id: l.id } }))} />
             ))}
           </ListGroup>
-        ) : (
-          <Button title={S.newList} icon="add" tone="ghost" onPress={() => router.push('/affirmations/lists')} />
-        )}
+        ) : null}
+        {/* A new list is always one tap away, not only before the first one is made. */}
+        <Button title={S.newList} icon="add" tone="ghost" onPress={() => router.push('/affirmations/lists')} style={{ marginTop: 8, alignSelf: 'flex-start' }} />
 
         <SectionTitle title={S.soundAndLook} />
         <ListGroup>

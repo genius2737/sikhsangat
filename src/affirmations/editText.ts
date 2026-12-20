@@ -5,6 +5,7 @@ import type { L3 } from './everywhereText';
 
 export const EDIT = {
   change: { en: 'Change this list', pa: 'ਇਹ ਸੂਚੀ ਬਦਲੋ', hi: 'यह सूची बदलें' },
+  editHere: { en: 'Change any line with the pencil, or add your own below. The first change makes your own version; the original list stays safe and can be brought back.', pa: 'ਪੈਨਸਿਲ ਨਾਲ ਕੋਈ ਵੀ ਸਤਰ ਬਦਲੋ, ਜਾਂ ਹੇਠਾਂ ਆਪਣੀ ਸਤਰ ਜੋੜੋ। ਪਹਿਲੇ ਬਦਲਾਅ ਨਾਲ ਤੁਹਾਡਾ ਆਪਣਾ ਰੂਪ ਬਣਦਾ ਹੈ; ਅਸਲ ਸੂਚੀ ਸੁਰੱਖਿਅਤ ਰਹਿੰਦੀ ਹੈ ਅਤੇ ਵਾਪਸ ਲਿਆਂਦੀ ਜਾ ਸਕਦੀ ਹੈ।', hi: 'पेंसिल से कोई भी पंक्ति बदलें, या नीचे अपनी पंक्ति जोड़ें। पहले बदलाव से आपका अपना रूप बनता है; मूल सूची सुरक्षित रहती है और वापस लाई जा सकती है।' },
   changing: { en: 'This is your own version. The original list stays safe and can be brought back.', pa: 'ਇਹ ਤੁਹਾਡਾ ਆਪਣਾ ਰੂਪ ਹੈ। ਅਸਲ ਸੂਚੀ ਸੁਰੱਖਿਅਤ ਰਹਿੰਦੀ ਹੈ ਅਤੇ ਵਾਪਸ ਲਿਆਂਦੀ ਜਾ ਸਕਦੀ ਹੈ।', hi: 'यह आपका अपना रूप है। मूल सूची सुरक्षित रहती है और वापस लाई जा सकती है।' },
   reset: { en: 'Back to the original', pa: 'ਅਸਲ ਸੂਚੀ ਤੇ ਵਾਪਸ', hi: 'मूल सूची पर वापस' },
   resetSure: { en: 'Tap again to drop your changes', pa: 'ਬਦਲਾਅ ਹਟਾਉਣ ਲਈ ਦੁਬਾਰਾ ਛੋਹੋ', hi: 'बदलाव हटाने के लिए फिर से छुएँ' },

@@ -118,7 +118,14 @@ export default function Play() {
           <Chip label={S.soundAndLook} onPress={() => router.push('/affirmations/settings')} ink={ink} />
         </View>
 
-        <Text accessibilityRole="header" style={[type.heading, { color: ink.fg, marginTop: 28, marginBottom: 6 }]}>{S.allWords}</Text>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginTop: 28, marginBottom: 6 }}>
+          <Text accessibilityRole="header" style={[type.heading, { color: ink.fg, flexShrink: 1 }]}>{S.allWords}</Text>
+          {/* Change the words of the list that is playing (feat_affirm_edit; your own lists can always be changed). */}
+          {on('affirm_edit') || source.kind === 'list' ? (
+            <Chip label={S.editList} a11y={`${S.editList}: ${name}`} ink={ink}
+              onPress={() => router.push(source.kind === 'theme' ? { pathname: '/affirmations/list', params: { theme: source.theme } } : { pathname: '/affirmations/list', params: { id: source.id } })} />
+          ) : null}
+        </View>
         <WordList order={p.order.length ? p.order : lines} current={p.line?.id} ink={ink} punjabi={prefs.showPunjabi} />
       </ScrollView>
       <NowPlaying visible={panel} onClose={() => setPanel(false)} p={p} name={name} lines={lines} ink={ink} />
