@@ -41,6 +41,7 @@ QUIET = 0.2              # below this share of the singing's usual loudness coun
 CHUNK_S, OVERLAP_S = 20.0, 1.0
 # Move costs (natural log): going on in the line costs nothing.
 NEXT_LINE = -2.0         # the next line, from the last word of a line
+REPEAT_LINE = -1.5       # the same line again from its start (kirtan's most common move)
 LINE_START = -4.0        # the start of the same line (a repeat) or of any line (the rahao, a new verse)
 BACK_IN_LINE = -5.0      # back to an earlier word of the same line (a repeat of a part)
 FAR = -5.0               # any other word (a phrase begun in the middle of a line: "ਮੈ ਜੇਹੀ ਘਣ ਚੇਰੀ ਰਾਮ")
@@ -84,6 +85,8 @@ def move_cost(a, b, line_of, first_of_line, n_words):
         return LINE_START + SKIP_ONE  # a line entered at its second word
     if b == a + 1 or (first_of_line[b] and line_of[b] == line_of[a] + 1):
         return NEXT_LINE
+    if first_of_line[b] and line_of[b] == line_of[a]:
+        return REPEAT_LINE
     if first_of_line[b]:
         return LINE_START
     if line_of[b] == line_of[a] and b <= a:
@@ -235,12 +238,15 @@ def emissions(model, torch, clip):
     return np.concatenate(parts) if parts else np.zeros((0, 1))
 
 
-def build(y, timing, extra, model, tokenizer, torch, vowels=()):
+def build(y, timing, extra, model, tokenizer, torch, vowels=(), aligner=None, whisper=None):
     heading = lambda g: any(x in g for x in ('ੴ', 'ਮਹਲਾ', 'ਰਾਗੁ', 'ਘਰੁ'))
     lines = [dict(l, _cost=0.0) for l in timing.get('lines', []) if isinstance(l, dict) and l.get('gur')]
     # Lines found by a search (an opening line) cost nothing more; other lines of the shabad a little more to start.
     lines += [dict(l, _cost=0.0 if str(l.get('why', '')).startswith(('search', 'first', 'rahao')) else OTHER_LINE) for l in extra if isinstance(l, dict) and l.get('gur')]
     lines = [l for l in lines if not heading(l['gur'])]
+    if whisper is not None:
+        lines, words, line_of, index_in_line, found = build_listen(y, timing, extra, model, tokenizer, aligner, torch, whisper)
+        return finish(lines, words, line_of, index_in_line, found, timing, y, 'Whisper large-v3 hears the words of each stretch; they are matched to the Gurbani words (repeats and line moves); MMS_FA times each word on the Demucs voice')
     words, line_of, first_of_line, index_in_line = [], [], [], []
     for li, l in enumerate(lines):
         ws = split_words(l['gur'])
@@ -263,6 +269,11 @@ def build(y, timing, extra, model, tokenizer, torch, vowels=()):
             continue
         path, labels, word_of = viterbi(lp, toks, line_of, first_of_line, vowels, [l['_cost'] for l in lines])
         found += words_from_path(path, labels, word_of, lp, a)
+    return finish(lines, words, line_of, index_in_line, found, timing, y, 'Viterbi over the shabad words with repeats and line moves, on MMS_FA letter probabilities of the Demucs voice')
+
+
+def finish(lines, words, line_of, index_in_line, found, timing, y, method):
+    timed = [(float(o['start']), float(o['end'])) for o in timing.get('sequence', [])]
     # Phrases: words going on in order inside one line; anything else starts a new phrase.
     first_word = {}
     for i, li in enumerate(line_of):
@@ -289,7 +300,7 @@ def build(y, timing, extra, model, tokenizer, torch, vowels=()):
     ok_timing = timing.get('kind') == 'kirtan' and timing.get('grade') in ('A', 'B') and timing.get('deployable') == 'yes'
     return {
         'id': timing.get('id'), 'kind': 'sing-words', 'version': 2,
-        'method': 'Viterbi over the shabad words with repeats and line moves, on MMS_FA letter probabilities of the Demucs voice',
+        'method': method,
         'duration': round(len(y) / SR, 2), 'phrases_count': len(phrases),
         'timed_lines_met': round(covered / len(timed), 2) if timed else 0.0,
         'mean_score': round(float(np.mean(scores)), 2) if scores else 0.0,
@@ -299,8 +310,121 @@ def build(y, timing, extra, model, tokenizer, torch, vowels=()):
     }
 
 
+# ---------------------------------------------------------------- listening first (the default)
+# Whisper hears what is sung in each stretch (it is good at which words, loose about when); the words it hears are
+# matched to the exact Gurbani words with the same moves as above (go on, repeat, next line, another line); then the MMS
+# aligner times each of those words on the voice (it is exact about when, once it knows which words).
+MATCH_AT = 0.55          # a heard word this alike (0 to 1, by sound) or more counts for the word; less counts against it
+NOT_HEARD = -1.2         # a Gurbani word Whisper did not hear (swallowed, or merged into the next)
+EXTRA_HEARD = -1.5       # a word Whisper heard that is no Gurbani word here (a vocable, a mishearing)
+
+
+def alike(a, b):
+    import difflib
+    return difflib.SequenceMatcher(None, a, b).ratio()
+
+
+def text_decode(heard, ours, line_of, first_of_line, line_cost=None):
+    """heard: Latin spellings of the words Whisper heard, in order; ours: Latin spellings of the Gurbani words.
+    Returns the Gurbani words sung, in order: [(word index, heard: bool)]."""
+    J, W = len(heard), len(ours)
+    second = [b > 0 and first_of_line[b - 1] and line_of[b - 1] == line_of[b] for b in range(W)]
+    extra = [line_cost[line_of[b]] if line_cost is not None and (first_of_line[b] or second[b]) else 0.0 for b in range(W)]
+    start = [(0.0 if first_of_line[b] else SKIP_ONE if second[b] else FAR) + extra[b] for b in range(W)]
+    move = [[move_cost(a, b, line_of, first_of_line, W) + extra[b] for b in range(W)] for a in range(W)]
+    sim = [[3.0 * (alike(ours[b], heard[j]) - MATCH_AT) for b in range(W)] for j in range(J)]
+    sim2 = [[3.0 * (alike(ours[b], heard[j] + heard[j + 1]) - MATCH_AT) for b in range(W)] for j in range(J - 1)]
+    NEGV = -1e9
+    best = [[NEGV] * (W + 1) for _ in range(J + 1)]   # best[j][w]: j heard words used, Gurbani word w last (W: none yet)
+    back = [[None] * (W + 1) for _ in range(J + 1)]
+    best[0][W] = 0.0
+    for j in range(J + 1):
+        # A Gurbani word not heard, only going on in a line: settled in word order, before using heard word j.
+        for a in range(W):
+            if best[j][a] > NEGV and a + 1 < W and line_of[a + 1] == line_of[a]:
+                v = best[j][a] + NOT_HEARD
+                if v > best[j][a + 1]:
+                    best[j][a + 1] = v; back[j][a + 1] = (j, a, False)
+        if j == J:
+            break
+        for a in range(W + 1):
+            if best[j][a] <= NEGV:
+                continue
+            v = best[j][a] + EXTRA_HEARD  # a heard word that is no Gurbani word here
+            if v > best[j + 1][a]:
+                best[j + 1][a] = v; back[j + 1][a] = (j, a, None)
+            for b in range(W):
+                m = start[b] if a == W else move[a][b]
+                v = best[j][a] + m + sim[j][b]
+                if v > best[j + 1][b]:
+                    best[j + 1][b] = v; back[j + 1][b] = (j, a, True)
+                if j + 1 < J:  # one Gurbani word heard as two (ਠਾਕ ਰੋ for ਠਾਕੁਰੋ)
+                    v = best[j][a] + m + sim2[j][b]
+                    if v > best[j + 2][b]:
+                        best[j + 2][b] = v; back[j + 2][b] = (j, a, True)
+    w = max(range(W + 1), key=lambda x: best[J][x])
+    out, j = [], J
+    while back[j][w] is not None:
+        pj, pa, kind = back[j][w]
+        if kind is not None:
+            out.append((w, kind))
+        j, w = pj, pa
+    return list(reversed(out))
+
+
+def align_words(model, aligner, torch, clip, tokens):
+    """Forced alignment of a known word sequence on a clip: [(start s, end s, score)] per word, or None."""
+    lp = emissions(model, torch, clip)
+    if len(lp) < sum(len(t) for t in tokens) * 2 + 2:
+        return None
+    spans = aligner(torch.from_numpy(lp), tokens)
+    out = []
+    for sp in spans:
+        if not sp:
+            return None
+        sc = sum(math.exp(t.score) if t.score <= 0 else t.score for t in sp) / len(sp)
+        out.append((sp[0].start / FPS, sp[-1].end / FPS, round(float(min(1.0, sc)), 2)))
+    return out
+
+
+def build_listen(y, timing, extra, model, tokenizer, aligner, torch, whisper):
+    heading = lambda g: any(x in g for x in ('ੴ', 'ਮਹਲਾ', 'ਰਾਗੁ', 'ਘਰੁ'))
+    lines = [dict(l, _cost=0.0) for l in timing.get('lines', []) if isinstance(l, dict) and l.get('gur')]
+    lines += [dict(l, _cost=0.0 if str(l.get('why', '')).startswith(('search', 'first', 'rahao')) else OTHER_LINE) for l in extra if isinstance(l, dict) and l.get('gur')]
+    lines = [l for l in lines if not heading(l['gur'])]
+    words, line_of, first_of_line, index_in_line = [], [], [], []
+    for li, l in enumerate(lines):
+        for k, w in enumerate(split_words(l['gur'])):
+            words.append(w); line_of.append(li); first_of_line.append(k == 0); index_in_line.append(k)
+    ours = [roman(w) for w in words]
+    toks = tokenizer(ours)
+    prompt = ' '.join(l['gur'] for l in lines[:6])[:400]
+    segs, _ = whisper.transcribe(y, language='pa', beam_size=5, vad_filter=True, condition_on_previous_text=False, initial_prompt=prompt)
+    found = []
+    for sg in segs:
+        heard = [roman(x) for x in sg.text.split() if any('\u0a00' <= c <= '\u0a7f' for c in x)]
+        if not heard:
+            continue
+        seq = text_decode(heard, ours, line_of, first_of_line, [l['_cost'] for l in lines])
+        if not seq:
+            continue
+        a, b = max(0.0, sg.start - 0.3), min(len(y) / SR, sg.end + 0.3)
+        got = align_words(model, aligner, torch, y[int(a * SR):int(b * SR)], [toks[w] for w, _ in seq])
+        print(f'  heard {sg.start:7.2f}-{sg.end:7.2f}: {sg.text.strip()}  ->  ' + ' '.join(words[w] for w, _ in seq) + ('' if got else '  (not timed)'), flush=True)
+        if not got:
+            continue
+        for (w, was_heard), (s0, e0, sc) in zip(seq, got):
+            found.append((w, a + s0, a + e0, sc if was_heard else min(sc, 0.3)))
+    return lines, words, line_of, index_in_line, found
+
+
 def selftest():
     text_selftest()
+    # Heard: "tu saagaro tu saagro ratanaa garo" (a repeat, a word heard as two), then the next line.
+    ours = ['tuu', 'saagaro', 'ratanaagaro', 'saar', 'na']
+    lo, fl = [0, 0, 0, 1, 1], [True, False, False, True, False]
+    got = text_decode(['tu', 'saagaro', 'tu', 'saagro', 'ratanaa', 'garo', 'saar', 'na'], ours, lo, fl)
+    assert [w for w, _ in got] == [0, 1, 0, 1, 2, 3, 4], got
     # Three words: "ab" "cd" (line 0) and "ef" (line 1); tokens 1..6. The fake singer sings ab cd, then ab again, then ef.
     toks = [[1, 2], [3, 4], [5, 6]]
     line_of, first = [0, 0, 1], [True, False, True]
@@ -326,6 +450,7 @@ def selftest():
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--vocals'); ap.add_argument('--timing'); ap.add_argument('--out'); ap.add_argument('--extra')
+    ap.add_argument('--method', choices=['listen', 'sound'], default='listen')
     ap.add_argument('--selftest', action='store_true')
     a = ap.parse_args()
     if a.selftest:
@@ -345,7 +470,11 @@ def main():
     model = bundle.get_model(with_star=False); model.eval()
     y, _ = librosa.load(a.vocals, sr=SR, mono=True)
     d = bundle.get_dict()
-    r = build(y, timing, extra, model, bundle.get_tokenizer(), torch, [d[c] for c in 'aeiou' if c in d])
+    whisper = None
+    if a.method == 'listen':
+        from faster_whisper import WhisperModel
+        whisper = WhisperModel('large-v3', device='cpu', compute_type='int8', cpu_threads=os.cpu_count() or 4)
+    r = build(y, timing, extra, model, bundle.get_tokenizer(), torch, [d[c] for c in 'aeiou' if c in d], bundle.get_aligner(), whisper)
     write_whole(a.out, r)
     print(f"phrases: {r['phrases_count']}, timed lines met {r['timed_lines_met']}, score {r['mean_score']}, deployable {r['deployable']}", flush=True)
     for p in r['phrases']:

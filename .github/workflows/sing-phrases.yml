@@ -42,9 +42,6 @@ jobs:
       - name: Phrases
         working-directory: scripts/sing
         run: python ci_phrases.py --api https://sangat-saathi.genius2737.workers.dev --ids "${{ matrix.id }}" --cache "${{ runner.temp }}/voices" --out "${{ runner.temp }}/phrases"
-      - name: Second opinion (Whisper word times)
-        working-directory: scripts/sing
-        run: python ci_verify.py --vocals "${{ runner.temp }}/voices/${{ matrix.id }}.vocals.wav" --phrases "${{ runner.temp }}/phrases/${{ matrix.id }}.json"
       - if: always()
         continue-on-error: true
         uses: actions/cache/save@v4
