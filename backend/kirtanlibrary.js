@@ -257,12 +257,16 @@ const hay = (e) => {
 // the app's existing player (src/library/KirtanLines.tsx). grades: Map of track id -> 'A' | 'B', built from the same
 // timing files deploy-kirtan.cjs copies to DATA_DIR/wordsync (only servable ones). Anything else is ignored: list rows
 // never get the badge, and grade C is never shown. Returns new entries; the cached ones are not changed.
+// tunes (Sing Kirtan, feat_sing_guide): a Set of track ids whose tune guide the app may load (the same rules as GET
+// /api/library/track/:id/pitch). A karaoke entry in it gets tune: true, so the list can say which ones have a guide.
 const KARAOKE_GRADES = ['A', 'B'];
-function markKaraoke(entries, grades) {
+function markKaraoke(entries, grades, tunes) {
   const g = grades instanceof Map ? grades : new Map();
+  const t = tunes instanceof Set ? tunes : new Set();
   return (entries || []).map((e) => {
     const k = e.from === 'library' && e.trackId ? g.get(e.trackId) : '';
-    return KARAOKE_GRADES.includes(k) ? { ...e, karaoke: k } : e.karaoke ? { ...e, karaoke: '' } : e;
+    if (!KARAOKE_GRADES.includes(k)) return e.karaoke || e.tune ? { ...e, karaoke: '', tune: false } : e;
+    return { ...e, karaoke: k, tune: t.has(e.trackId) };
   });
 }
 
@@ -284,6 +288,7 @@ function counts(entries) {
     ragas: RAGAS.map((r) => ({ id: r.id, n: r.n, en: r.en, pa: r.pa, hi: r.hi, start: r.start, end: r.end, count: byRaga.get(r.id) })),
     unknownRaga: unknown,
     karaoke: entries.filter((e) => e.karaoke).length,
+    tune: entries.filter((e) => e.karaoke && e.tune).length,
     // How the entries play: in our own player bar, by opening the official player, or not at all (no link).
     play,
     sources: [...bySource.entries()].map(([name, count]) => ({ name, count })).sort((a, b) => b.count - a.count || a.name.localeCompare(b.name)),
@@ -304,12 +309,12 @@ const SORTS = {
   ang: (a, b) => (a.ang || 1e9) - (b.ang || 1e9) || a.title.localeCompare(b.title),
   grade: (a, b) => (a.karaoke || 'Z').localeCompare(b.karaoke || 'Z') || a.title.localeCompare(b.title),
 };
-function query(entries, { raga = '', ragi = '', q = '', from = '', source = '', play = '', karaoke = false, grade = '', sort = '', offset = 0, limit = 50, scoped = false, maxLimit = MAX_PAGE } = {}) {
+function query(entries, { raga = '', ragi = '', q = '', from = '', source = '', play = '', karaoke = false, tune = false, grade = '', sort = '', offset = 0, limit = 50, scoped = false, maxLimit = MAX_PAGE } = {}) {
   const words = loose(q).split(/\s+/).filter(Boolean);
   const ragiSet = new Set(ragi.includes('|') ? ragi.split('|') : []); // one person under several spellings (feat_clean_names): names joined by |
   const order = (e) => (e.raga ? RAGA_BY_ID.get(e.raga).n : 99);
   let hits = entries.filter((e) => (!raga || (raga === UNKNOWN ? !e.raga : e.raga === raga)) && (!ragi || e.ragi === ragi || ragiSet.has(e.ragi)) && (!from || e.from === from)
-    && (!source || e.source === source) && (!play || e.play === play) && (!karaoke || !!e.karaoke) && (!grade || e.karaoke === grade));
+    && (!source || e.source === source) && (!play || e.play === play) && (!karaoke || !!e.karaoke) && (!tune || (!!e.karaoke && !!e.tune)) && (!grade || e.karaoke === grade));
   if (words.length) hits = scoped ? filterRows(hits, q, hay) : hits.filter((e) => { const h = hay(e); return words.every((w) => h.includes(w)); });
   const isList = (e) => (e.from === 'list' ? 0 : 1);
   hits = hits.map((e, i) => ({ e, i })).sort((a, b) => order(a.e) - order(b.e) || isList(a.e) - isList(b.e)
@@ -332,6 +337,7 @@ const publicEntry = (e) => {
   if (e.trackId) out.trackId = e.trackId;
   if (e.album) out.album = e.album;
   if (e.karaoke) out.karaoke = e.karaoke;
+  if (e.karaoke && e.tune) out.tune = true;
   return out;
 };
 
@@ -344,6 +350,8 @@ function parseQuery(params, { max = MAX_PAGE } = {}) {
   if (from && !['list', 'library'].includes(from)) return { error: 'from must be list or library', field: 'from' };
   const karaoke = get('karaoke');
   if (karaoke && !['0', '1'].includes(karaoke)) return { error: 'karaoke must be 1 (only tracks with karaoke) or 0', field: 'karaoke' };
+  const tune = get('tune');
+  if (tune && !['0', '1'].includes(tune)) return { error: 'tune must be 1 (only tracks with a tune guide) or 0', field: 'tune' };
   const play = get('play');
   if (play && !PLAY_KINDS.includes(play)) return { error: `play must be one of: ${PLAY_KINDS.join(', ')}`, field: 'play' };
   const grade = get('grade');
@@ -354,7 +362,7 @@ function parseQuery(params, { max = MAX_PAGE } = {}) {
   const offset = num('offset', 0), limit = num('limit', 50);
   if (Number.isNaN(offset)) return { error: 'offset must be a whole number', field: 'offset' };
   if (Number.isNaN(limit) || limit < 1) return { error: 'limit must be a whole number from 1', field: 'limit' };
-  return { opts: { raga, ragi: get('ragi').slice(0, 1000), q: get('q').slice(0, 200), from, source: get('source').slice(0, 200), play, karaoke: karaoke === '1', ...(get('web') === '1' && { web: true }), ...(grade && { grade }), ...(sort && { sort }), offset, limit: Math.min(limit, max) } };
+  return { opts: { raga, ragi: get('ragi').slice(0, 1000), q: get('q').slice(0, 200), from, source: get('source').slice(0, 200), play, karaoke: karaoke === '1', ...(tune === '1' && { tune: true }), ...(get('web') === '1' && { web: true }), ...(grade && { grade }), ...(sort && { sort }), offset, limit: Math.min(limit, max) } };
 }
 
 // Whether the website can play or show a link inside the app (the same rule as deadOnWeb in src/links/plan.ts): an

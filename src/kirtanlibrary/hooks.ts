@@ -13,7 +13,7 @@ const LANG_KEY = 'sangat-saathi:kirtan-library:lang:v1';
 const TIMEOUT_MS = 12000;
 const NONE: KirtanEntry[] = [];
 
-export type Filters = { raga: string; ragi: string; source?: string; q: string; karaoke?: boolean; all?: boolean };
+export type Filters = { raga: string; ragi: string; source?: string; q: string; karaoke?: boolean; tune?: boolean; all?: boolean };
 export type LoadState = 'loading' | 'ready' | 'offline' | 'error' | 'off';
 
 async function getPage(url: string): Promise<KirtanPage> {
@@ -39,7 +39,7 @@ export function useKirtanLibrary(f: Filters) {
   const [answered, setAnswered] = useState(''); // the filterKey of the rows held
   const key = filterKey(f);
   const fresh = answered === key;
-  const plain = !f.raga && !f.ragi && !f.source && !f.q.trim() && !f.karaoke;
+  const plain = !f.raga && !f.ragi && !f.source && !f.q.trim() && !f.karaoke && !f.tune;
 
   useEffect(() => {
     const me = ++seq.current;

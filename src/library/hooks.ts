@@ -210,21 +210,29 @@ export function useKirtanLines(id: string | null): KirtanTimings | null {
 // time the track is opened (the switch may go on, or the file be added, while the app is open), and so is a failed
 // fetch (offline). null: none for this track (or not loaded yet).
 const tuneCache = new Map<string, Tune | null>();
-export function useTune(id: string | null, enabled: boolean): Tune | null {
+export type TuneState = 'loading' | 'ready' | 'none' | 'offline';
+// state: 'none' when the server answered and this track has no tune guide yet; 'offline' when it could not be asked.
+export function useTuneState(id: string | null, enabled: boolean): { tune: Tune | null; state: TuneState } {
   const key = enabled ? id : null;
-  const [tune, setTune] = useState<Tune | null>(() => (key && tuneCache.get(key)) || null);
+  const cached = key ? tuneCache.get(key) ?? null : null;
+  const [got, setGot] = useState<{ key: string | null; tune: Tune | null; state: TuneState }>(() => ({ key, tune: cached, state: cached ? 'ready' : 'loading' }));
   useEffect(() => {
-    if (!key) { setTune(null); return; }
-    if (tuneCache.has(key)) { setTune(tuneCache.get(key) ?? null); return; }
+    if (!key) { setGot({ key, tune: null, state: 'none' }); return; }
+    const c = tuneCache.get(key);
+    if (c) { setGot({ key, tune: c, state: 'ready' }); return; }
     let live = true;
-    setTune(null);
+    setGot({ key, tune: null, state: 'loading' });
     getJson(pitchPath(key)).then(
-      (raw) => { const v = parseTune(raw, key); if (v) tuneCache.set(key, v); if (live) setTune(v); },
-      () => {},
+      (raw) => { const v = parseTune(raw, key); if (v) tuneCache.set(key, v); if (live) setGot({ key, tune: v, state: v ? 'ready' : 'none' }); },
+      (e) => { if (live) setGot({ key, tune: null, state: e instanceof HttpError ? 'none' : 'offline' }); },
     );
     return () => { live = false; };
   }, [key]);
-  return tune;
+  // An answer for another track (just switched) counts as still loading.
+  return got.key === key ? { tune: got.tune, state: got.state } : { tune: cached, state: cached ? 'ready' : 'loading' };
+}
+export function useTune(id: string | null, enabled: boolean): Tune | null {
+  return useTuneState(id, enabled).tune;
 }
 
 // Transliterations and meanings for a kirtan track's lines, from BaniDB (GET /v2/shabads/:id), only for lines whose

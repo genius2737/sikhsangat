@@ -99,6 +99,19 @@ const wait = () => new Promise((r) => setTimeout(r, 30)); // file times must dif
   r = await j('GET', `/api/library/track/${k1}/pitch`); ok(r.s === 404, 'a track deleted in the dashboard gets no tune');
   await j('POST', '/api/admin/kirtan-removed/restore', { ids: [`library:${k1}`] }, t);
   r = await j('GET', `/api/library/track/${k1}/pitch`); ok(r.j.kind === 'sing-pitch', 'restored: the tune comes back');
+
+  // Sing Kirtan: the Kirtan library list marks the karaoke recordings whose tune guide the app can load.
+  r = await j('GET', '/api/kirtan-library?karaoke=1&limit=50');
+  const e1 = (r.j.items || []).find((e) => e.trackId === k1);
+  ok(r.s === 200 && e1 && e1.tune === true && r.j.tune === 1, 'the list marks the recording with a tune guide, and counts it');
+  ok(!(r.j.items || []).some((e) => e.trackId !== k1 && e.tune), 'no mark without servable lines and a usable tune file');
+  r = await j('GET', '/api/kirtan-library?karaoke=1&tune=1&limit=50');
+  ok(r.s === 200 && r.j.total === 1 && r.j.items[0].trackId === k1, 'With tune guide lists only that recording');
+  r = await j('GET', '/api/kirtan-library?tune=2'); ok(r.s === 400 && r.j.field === 'tune', 'a bad tune value is refused');
+  await j('PUT', '/api/admin/config', { ...cfg0, feat_sing_guide: 'off' }, t);
+  r = await j('GET', '/api/kirtan-library?karaoke=1&limit=50');
+  ok(r.j.tune === 0 && !(r.j.items || []).some((e) => e.tune), 'tune guide switched off: no marks');
+  await j('PUT', '/api/admin/config', { ...cfg0, feat_sing_guide: 'on' }, t);
   await j('PUT', '/api/admin/config', { ...cfg0, feat_sing_guide: 'on', feat_kirtan_library: 'off' }, t);
   r = await j('GET', `/api/library/track/${k1}/pitch`); ok(r.s === 404, 'the Library and the Kirtan library both off: no tune');
 

@@ -1152,7 +1152,7 @@ function raagList() {
 
 // What the dashboard's Kirtan library lists: every entry, or the tracks hidden one by one.
 function kirtanAdminEntries(hidden) {
-  if (!hidden) return kirtanLib.markKaraoke(kirtanEntries({ withLibrary: true }), karaokeGrades());
+  if (!hidden) return kirtanLib.markKaraoke(kirtanEntries({ withLibrary: true }), karaokeGrades(), tuneIds());
   const index = library();
   return index ? kirtanRaags.applyList(kirtanLib.buildEntries({ tracks: index.hiddenByTrack() }), raagList()) : [];
 }
@@ -1265,6 +1265,20 @@ async function kirtanRagisRoute(req, res, parts) {
 // DATA_DIR/wordsync (the files deploy-kirtan.cjs copies) is graded A or B and deployable, and not hidden in the
 // dashboard: exactly the tracks GET /api/library/track/:id/lines serves, so the badge never promises lines the app
 // cannot show. Each file is read once and kept until it changes (timingsFile).
+// Sing Kirtan (feat_sing_guide): the tracks whose tune guide the app may load, by the same file rules as GET
+// /api/library/track/:id/pitch (a checked file marked usable). The list marks only karaoke entries with it, and those
+// already passed the line rules, so a "Tune guide" badge never opens a card without the guide.
+function tuneIds() {
+  const out = new Set();
+  if (loadConfig().feat_sing_guide !== 'on') return out;
+  let names = [];
+  try { names = fs.readdirSync(pitchDir); } catch { return out; }
+  for (const n of names) {
+    const m = /^([0-9a-f]{12})\.json$/.exec(n);
+    if (m && singPitch.servablePitch(trackPitch(m[1]))) out.add(m[1]);
+  }
+  return out;
+}
 function karaokeGrades() {
   const hidden = librarySettings().words, out = new Map();
   for (const id of wordsFiles()) { const k = hidden[id] === false ? null : trackLines(id); if (k) out.set(id, k.grade); }
@@ -1501,7 +1515,7 @@ const server = http.createServer(async (req, res) => {
       if (q.error) return send(res, 400, { error: q.error, field: q.field });
       q.opts.scoped = config.feat_search_scopes === 'on';
       // Our own copies' paths become full https addresses when asked over https, for apps built before them.
-      return sendCached(req, res, { version: version(), ...kirtanLocal.absolute(kirtanLib.view(kirtanLib.markKaraoke(kirtanEntries({ withLibrary: true }), karaokeGrades()), q.opts), kirtanLocal.httpsBase(req)) });
+      return sendCached(req, res, { version: version(), ...kirtanLocal.absolute(kirtanLib.view(kirtanLib.markKaraoke(kirtanEntries({ withLibrary: true }), karaokeGrades(), tuneIds()), q.opts), kirtanLocal.httpsBase(req)) });
     }
     // GET /api/links/:list (official links: shown rows only, 404 while the list's switch is off). The plain /api/:list
     // address answers the same way, so a switched-off list is never served.
