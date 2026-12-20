@@ -50,6 +50,8 @@ export function forgetSaved(url: string) {
 export const savedHas = (url: string) => { const k = savedKey(url); return !!k && keys.has(k); };
 // The website's lists leave out links they cannot show, except pages with a saved copy (src/links/useWebDead.ts).
 setSavedCopyCheck(savedHas);
+// True when at least one page of this site (bare host, such as 'sikh-history.com') has a saved copy.
+export const anySaved = (site: string) => { const pre = `https://${site}/`; for (const k of keys) if (k.startsWith(pre)) return true; return false; };
 
 export function loadSavedPages(force = false): Promise<void> {
   if (loading) return loading;

@@ -16,9 +16,12 @@ app and showing it there. So their pages are saved on the server and shown in th
   SikhNet Play page opens in the app's player or screen; any other page opens in the phone app's viewer, and on the
   website it is plain text (it would only end on a "cannot be shown" card).
 - Offline: the last 12 saved pages opened on a device open again without the internet.
-- On the website, a row from these four sites is listed **only when its page has a saved copy**
-  (`shownOn(..., saved)` in `src/links/logic.ts`, `webDeadEnd(..., { saved })` in `src/inpage/logic.ts`, the written
-  vyakhya rows in `src/vyakhya/Panel.tsx`). The phone app lists every row either way.
+- On the website, a row from these four sites is listed **only when its page has a saved copy**. The website's lists
+  leave out every link they cannot show (`deadOnWeb`, `isDeadHere` in `src/links/useWebDead.ts`); the saved-pages store
+  registers its check there (`setSavedCopyCheck(savedHas)`), so a saved page is not dead, and the lists that use it
+  (official links and History, Search, Vyakhya) are worked out again when the list of saved pages arrives. On the
+  website History's intro says that its topics open saved copies once Sikh History pages are saved. The phone app lists
+  every row either way.
 
 ## What is saved now
 
