@@ -106,15 +106,17 @@ function create({ dataDir, send, body, config, clientIp = (req) => (req.socket &
     if (m && m.until > now) return { locked: true };
     const head = String(req.headers.authorization || '');
     const code = /^Recorder\s+(.+)$/i.exec(head);
+    if (!code) return null; // no code at all is not a wrong try: it never counts toward a lockout
     const list = readRecorders();
     const h = code ? hashCode(code[1]) : '';
-    const r = code && normCode(code[1]).length === 12 ? list.find((x) => !x.revoked && crypto.timingSafeEqual(Buffer.from(x.hash), Buffer.from(h))) : null;
+    const r = normCode(code[1]).length === 12 ? list.find((x) => !x.revoked && crypto.timingSafeEqual(Buffer.from(x.hash), Buffer.from(h))) : null;
     if (!r) {
       const cur = m && now - m.first < LOCK_MS ? m : { n: 0, first: now, until: 0 };
       cur.n++;
       if (cur.n >= MAX_MISSES) cur.until = now + LOCK_MS;
-      misses.set(ip, cur);
-      if (misses.size > 5000) misses.clear();
+      misses.delete(ip);
+      misses.set(ip, cur); // newest last, so the oldest go first when the list is full
+      while (misses.size > 5000) misses.delete(misses.keys().next().value);
       return null;
     }
     misses.delete(ip);
@@ -175,10 +177,10 @@ function create({ dataDir, send, body, config, clientIp = (req) => (req.socket &
     const r = recorderOf(req);
     if (r && r.locked) return send(res, 429, { error: 'Too many wrong codes. Wait 15 minutes, then try again.' });
     if (!r) return send(res, 401, { error: 'This recorder code is not right, or it was taken back. Ask the owner for a new one.' });
-    const clips = read();
     const sub = parts[3];
     if (!sub) {
       if (req.method !== 'GET') return send(res, 404, { error: 'not found' });
+      const clips = read();
       const items = ITEMS.map((i) => {
         const c = clips[i.key];
         return { key: i.key, kind: i.kind, text: i.text, name: i.name, roman: i.roman, english: i.english, status: c ? c.status : 'none', mine: !!(c && c.recorder === r.id), speaker: c ? c.speaker : '' };
@@ -186,21 +188,32 @@ function create({ dataDir, send, body, config, clientIp = (req) => (req.socket &
       return send(res, 200, { name: r.name, canPublish: !!r.canPublish, items, limits: { maxBytes: MAX_AUDIO } }, { 'Cache-Control': 'no-store' });
     }
     if (sub === 'file' && parts.length === 5 && (req.method === 'GET' || req.method === 'HEAD')) {
+      const clips = read();
       return validKey(parts[4]) && clips[parts[4]] ? sendFile(req, res, clips[parts[4]], 'no-store') : send(res, 404, { error: 'No recording' });
     }
     if (!validKey(sub) || parts.length !== 4) return send(res, 404, { error: 'Unknown letter, sign or word' });
-    const c = clips[sub];
+    // A recorder who may not publish changes only their own recording that is still waiting: never someone else's,
+    // and never one the owner already approved (it stays in the course; the owner can send it back to pending).
+    const mayChange = (c) => r.canPublish || !c || (c.recorder === r.id && c.status !== 'approved');
+    const refusal = (c) => (c.recorder !== r.id ? 'This one already has a recording by someone else. Only the owner can replace it.'
+      : 'Your recording of this one is approved and in the course. To record it again, ask the owner to send it back to pending first.');
     if (req.method === 'PUT') {
+      if (!mayChange(read()[sub])) throw fieldError('audio', refusal(read()[sub]));
       const b = await body(req, MAX_BODY);
       if (b.consent !== true) throw fieldError('consent', 'Tick that you agree your voice is used in Sangat Saathi first.');
-      if (c && c.status === 'approved' && c.recorder !== r.id && !r.canPublish) throw fieldError('audio', 'This one already has an approved recording by someone else. Only the owner can replace it.');
+      // Read again now that the upload has arrived: the owner or another recorder may have changed it meanwhile.
+      const clips = read();
+      if (!mayChange(clips[sub])) throw fieldError('audio', refusal(clips[sub]));
       const day = new Date().toISOString().slice(0, 10);
       const saved = saveClip(clips, sub, b.audio, r.name, `Recorded in the app by ${r.name}, who agreed to its use in Sangat Saathi (${day})`, r.canPublish ? 'approved' : 'pending', { recorder: r.id });
       return send(res, 200, { ok: true, status: saved.status, bytes: saved.bytes });
     }
     if (req.method === 'DELETE') {
+      const clips = read();
+      const c = clips[sub];
       if (!c) return send(res, 404, { error: 'No recording' });
       if (c.recorder !== r.id) throw fieldError('key', 'Only your own recordings can be taken out here.');
+      if (c.status === 'approved' && !r.canPublish) throw fieldError('key', 'This one is approved and in the course. Only the owner can take it out.');
       delete clips[sub];
       write(clips);
       return send(res, 200, { ok: true });
@@ -292,7 +305,7 @@ function create({ dataDir, send, body, config, clientIp = (req) => (req.socket &
       if (speaker.length > 80) throw fieldError('speaker', 'Keep the name under 80 characters.');
       if (licence.length < 3) throw fieldError('licence', 'Write the licence note: who recorded it and that you may use it (for example "recorded by me, my own voice").');
       if (licence.length > MAX_NOTE) throw fieldError('licence', `Keep the licence note under ${MAX_NOTE} characters.`);
-      const saved = saveClip(clips, sub, b.audio, speaker, licence, 'pending');
+      const saved = saveClip(read(), sub, b.audio, speaker, licence, 'pending'); // read again: the upload may have taken a while
       return send(res, 200, { ok: true, status: 'pending', bytes: saved.bytes });
     }
     if (parts.length === 5 && parts[4] === 'approve' && req.method === 'POST') {

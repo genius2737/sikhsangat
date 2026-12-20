@@ -111,13 +111,21 @@ const upload = { audio: mp3.toString('base64'), speaker: 'owner', licence: 'reco
   r = await j('GET', '/api/gurmukhi-sound'); ok(r.j.clips.l04 && r.j.clips.l04.speaker === 'Owner', 'it plays in the course with the speaker named');
   r = await j('PUT', '/api/gurmukhi-sound/recorder/l04', take, null, as(helper)); ok(r.s === 400, "a helper cannot replace someone else's approved recording");
   r = await j('DELETE', '/api/gurmukhi-sound/recorder/l04', null, null, as(helper)); ok(r.s === 400, "nor take it out");
-  r = await j('DELETE', '/api/gurmukhi-sound/recorder/l03', null, null, as(helper)); ok(r.s === 200, 'a recorder can take out their own recording');
+  r = await j('PUT', '/api/admin/gurmukhi-sound/l05', upload, t);
+  r = await j('PUT', '/api/gurmukhi-sound/recorder/l05', take, null, as(helper)); ok(r.s === 400, "a helper cannot replace the owner's recording that waits for Approve either");
+  r = await j('POST', '/api/admin/gurmukhi-sound/l03/approve', { approved: true }, t);
+  r = await j('PUT', '/api/gurmukhi-sound/recorder/l03', take, null, as(helper)); ok(r.s === 400 && /send it back to pending/.test(r.j.error), "a helper's own approved recording stays in the course; re-recording it needs the owner");
+  r = await j('DELETE', '/api/gurmukhi-sound/recorder/l03', null, null, as(helper)); ok(r.s === 400, 'nor can the helper take an approved recording out');
+  r = await j('POST', '/api/admin/gurmukhi-sound/l03/approve', { approved: false }, t);
+  r = await j('DELETE', '/api/gurmukhi-sound/recorder/l03', null, null, as(helper)); ok(r.s === 200, 'a recorder can take out their own recording that waits');
   r = await j('PUT', '/api/gurmukhi-sound/recorder/zz9', take, null, as(helper)); ok(r.s === 404, 'an unknown item is refused');
   r = await j('POST', `/api/admin/gurmukhi-sound/recorders/${helperId}`, { revoked: true }, t); ok(r.s === 200 && r.j.recorder.revoked, 'the owner can take a code back');
   r = await j('GET', '/api/gurmukhi-sound/recorder', null, null, as(helper)); ok(r.s === 401, 'a code taken back stops working');
   await j('PUT', '/api/admin/config', { feat_gurmukhi_sound: 'on', feat_gurmukhi_record: 'off' }, t);
   r = await j('GET', '/api/gurmukhi-sound/recorder', null, null, as(owner)); ok(r.s === 404, 'switched off: 404');
   await j('PUT', '/api/admin/config', { feat_gurmukhi_sound: 'on', feat_gurmukhi_record: 'on' }, t);
+  for (let i = 0; i < 12; i++) r = await j('GET', '/api/gurmukhi-sound/recorder');
+  r = await j('GET', '/api/gurmukhi-sound/recorder', null, null, as(owner)); ok(r.s === 200, 'asking with no code at all never locks anyone out');
   for (let i = 0; i < 10; i++) r = await j('GET', '/api/gurmukhi-sound/recorder', null, null, as('AAAA-BBBB-CCCC'));
   r = await j('GET', '/api/gurmukhi-sound/recorder', null, null, as(owner)); ok(r.s === 429, 'ten wrong codes lock the address out for a while, even for a right code');
 

@@ -149,14 +149,17 @@ function ItemCard({ code, item, info, consent, onSent, onRemoved, onNext, onClos
       const status = await sendTake(code, item.key, audio);
       onSent(status);
       rec.discard();
+      sound.refresh(); // so Hear it now plays the recording that is now in the course
       setMsg(status === 'approved' ? 'Saved. Learners now hear your recording in the course.' : 'Sent. It waits for the owner\'s Approve.');
     } catch (e) { setMsg((e as Error).message); } finally { setBusy(false); }
   };
   const remove = async () => {
     setBusy(true); setMsg('');
-    try { await removeTake(code, item.key); onRemoved(); setMsg('Taken out. The course uses the phone\'s voice for it again.'); } catch (e) { setMsg((e as Error).message); } finally { setBusy(false); }
+    const was = item.status;
+    try { await removeTake(code, item.key); onRemoved(); sound.refresh(); setMsg(was === 'approved' ? 'Taken out of the course. Learners hear the computer voice for it again, where there is one.' : 'Taken out. It is no longer waiting for Approve.'); } catch (e) { setMsg((e as Error).message); } finally { setBusy(false); }
   };
-  const blocked = item.status === 'approved' && !item.mine && !info.canPublish;
+  // Matches the server: a recorder who may not publish changes only their own recording that is still waiting.
+  const blocked = !info.canPublish && item.status !== 'none' && (!item.mine || item.status === 'approved');
   const src = sound.source(item.text);
   return (
     <View style={{ borderRadius: radius.card, borderWidth: 1, borderColor: t.line, backgroundColor: t.card, padding: 16, gap: 10 }}>
@@ -169,11 +172,12 @@ function ItemCard({ code, item, info, consent, onSent, onRemoved, onNext, onClos
       {sound.enabled && src.kind !== 'none' ? (
         <Button title={`Hear it now (${src.kind === 'recording' ? 'the course\'s recording' : 'computer voice'})`} tone="ghost" icon="volume-high" onPress={() => sound.play(item.text)} />
       ) : null}
-      {blocked ? <P>This one already has an approved recording by someone else. Only the owner can replace it.</P> : rec.state === 'unavailable' ? (
+      {blocked ? <P>{item.mine ? 'Your recording of this one is approved and in the course. To record it again, ask the owner to send it back to pending first.' : 'This one already has a recording by someone else. Only the owner can replace it.'}</P> : rec.state === 'unavailable' ? (
         <P>This device cannot record here. On a computer, use a browser with a microphone and allow it when asked.</P>
       ) : (
         <>
           {rec.state === 'denied' ? <P>The microphone was not allowed. Allow it in the phone's or browser's settings, then try again.</P> : null}
+          {rec.state === 'silent' ? <P>No voice was heard. Check that the microphone is on, then record again.</P> : null}
           {rec.state === 'recording' ? (
             <Button title={`Stop (stops by itself in ${left} s)`} tone="accent" icon="stop" onPress={rec.stop} />
           ) : (
@@ -191,7 +195,7 @@ function ItemCard({ code, item, info, consent, onSent, onRemoved, onNext, onClos
       {msg ? <Text accessibilityLiveRegion="polite" style={[type.body, { color: t.ink }]}>{msg}</Text> : null}
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
         {next ? <Button title="Next not recorded" tone="ghost" icon="arrow-forward" onPress={() => onNext(next.key)} /> : null}
-        {item.mine && item.status !== 'none' ? <Button title="Take my recording out" tone="ghost" icon="trash-outline" onPress={remove} disabled={busy} /> : null}
+        {item.mine && item.status !== 'none' && (info.canPublish || item.status === 'pending') ? <Button title="Take my recording out" tone="ghost" icon="trash-outline" onPress={remove} disabled={busy} /> : null}
         <Button title="Close" tone="ghost" onPress={onClose} />
       </View>
     </View>

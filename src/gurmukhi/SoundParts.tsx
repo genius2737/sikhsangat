@@ -25,7 +25,7 @@ export const S = {
   next: 'Next step', again: 'Start again',
   consent: 'You can record yourself to compare. The recording stays on this phone or in this browser, is used only here, and is deleted when you leave this letter. It is never sent anywhere.',
   record: 'Record myself', recording: 'Stop recording', mine: 'Play my recording', stopMine: 'Stop', discard: 'Delete my recording',
-  again2: 'Record again', recorded: 'Recorded. Go to the next step to compare it with the sound.',
+  again2: 'Record again', silent: 'No voice was heard. Check that the microphone is on, then try again.', recorded: 'Recorded. Go to the next step to compare it with the sound.',
   denied: 'The microphone was not allowed, so recording is off. You can still say it out loud.',
   noRecord: 'Recording yourself is not available here. You can still say it out loud.',
   quizHear: 'Listen, then pick the letter', quizNone: 'The sound quiz needs a recording, or a Punjabi or Hindi voice on this phone, and none is here yet.',
@@ -155,6 +155,7 @@ export function Tutor({ letter, sound }: { letter: Letter; sound: Sound }) {
           <View style={{ gap: 10 }}>
             {mine.state === 'idle' || mine.state === 'denied' ? <P muted>{S.consent}</P> : null}
             {mine.state === 'denied' ? <P>{S.denied}</P> : null}
+            {mine.state === 'silent' ? <P>{S.silent}</P> : null}
             {mine.state === 'recording' ? <Button title={S.recording} icon="stop" tone="accent" onPress={mine.stop} /> : <Button title={mine.state === 'ready' ? S.again2 : S.record} icon="mic" tone="ghost" onPress={mine.start} />}
             {mine.state === 'ready' ? <P muted>{S.recorded}</P> : null}
           </View>

@@ -14,7 +14,8 @@ export function useClip() {
   const pauseListen = useRef(listen.pause);
   pauseListen.current = listen.pause;
   const [st, setSt] = useState<ClipState>({ playing: null, loading: null, failed: null });
-  const want = useRef<{ key: string; url: string; start: number; end: number; seeking: boolean } | null>(null);
+  // seeked: the clock has been seen near the line's start, so an old time (from the line played before) is not taken as its end.
+  const want = useRef<{ key: string; url: string; start: number; end: number; seeking: boolean; seeked: boolean } | null>(null);
   const source = useRef('');
 
   const stop = useCallback(() => {
@@ -25,7 +26,7 @@ export function useClip() {
 
   const play = useCallback((key: string, url: string, start: number, end: number) => {
     pauseListen.current();
-    want.current = { key, url, start, end, seeking: false };
+    want.current = { key, url, start, end, seeking: false, seeked: false };
     setSt({ playing: null, loading: key, failed: null });
     try {
       if (source.current !== url) { source.current = url; player.replace({ uri: url }); } else { player.pause(); }
@@ -47,7 +48,9 @@ export function useClip() {
   // The line is over: stop there.
   useEffect(() => {
     const w = want.current;
-    if (w && st.playing === w.key && status.currentTime >= w.end) stop();
+    if (!w || st.playing !== w.key) return;
+    if (!w.seeked) { if (status.currentTime >= w.start - 0.5 && status.currentTime < w.end) w.seeked = true; return; }
+    if (status.currentTime >= w.end) stop();
   }, [status.currentTime, st.playing, stop]);
 
   // A recording that cannot be reached: say so after a while instead of waiting for ever.

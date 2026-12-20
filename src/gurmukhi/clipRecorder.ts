@@ -9,7 +9,8 @@ import {
 } from 'expo-audio';
 import { explainFirst } from '@/onboarding/explain';
 
-export type ClipState = 'idle' | 'recording' | 'ready' | 'denied' | 'unavailable';
+// silent: the last take held no sound (a wrong microphone, or it was stopped at once), so the screen can say so.
+export type ClipState = 'idle' | 'recording' | 'ready' | 'silent' | 'denied' | 'unavailable';
 export type ClipRecorder = {
   state: ClipState; canRecord: boolean; playing: boolean; ms: number;
   start: () => Promise<void>; stop: () => Promise<void>; discard: () => void; play: () => void; stopPlaying: () => void;
@@ -31,23 +32,38 @@ export function useClipRecorder(maxMs = MAX_CLIP_MS): ClipRecorder {
   const busy = useRef(false);
 
   const drop = () => { if (uri.current) { try { new File(uri.current).delete(); } catch { /* already gone */ } uri.current = null; } };
-  useEffect(() => { live.current = true; return () => { live.current = false; if (timer.current) clearTimeout(timer.current); try { recorder.stop(); } catch { /* not recording */ } drop(); }; }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  const recording = useRef(false);
+  // Ends a recording in progress without keeping it, and gives the phone's audio back to playing (on an iPhone a mode
+  // left on "recording" sends later sound to the earpiece).
+  const halt = useCallback(async () => {
+    if (timer.current) { clearTimeout(timer.current); timer.current = null; }
+    if (recording.current) {
+      recording.current = false;
+      try { await recorder.stop(); if (recorder.uri) new File(recorder.uri).delete(); } catch { /* already stopped or gone */ }
+    }
+    await setAudioModeAsync({ playsInSilentMode: true, allowsRecording: false }).catch(() => {});
+  }, [recorder]);
+  const haltRef = useRef(halt);
+  haltRef.current = halt;
+  useEffect(() => { live.current = true; return () => { live.current = false; haltRef.current().finally(drop); }; }, []); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (playing && status.didJustFinish) setPlaying(false); }, [status.didJustFinish, playing]);
 
   const stop = useCallback(async () => {
     if (timer.current) { clearTimeout(timer.current); timer.current = null; }
-    if (state !== 'recording') return;
+    if (!recording.current) return;
+    recording.current = false;
     try { await recorder.stop(); uri.current = recorder.uri; } catch { uri.current = null; }
     await setAudioModeAsync({ playsInSilentMode: true, allowsRecording: false }).catch(() => {});
     if (!live.current) return;
-    setMs(Date.now() - began.current);
-    setState(uri.current ? 'ready' : 'idle');
-  }, [recorder, state]);
+    const took = Date.now() - began.current;
+    setMs(took);
+    setState(uri.current && took >= 300 ? 'ready' : 'silent');
+  }, [recorder]);
   const stopRef = useRef(stop);
   stopRef.current = stop;
 
   const start = useCallback(async () => {
-    if (busy.current || state === 'recording') return;
+    if (busy.current || recording.current) return;
     busy.current = true;
     try {
       const ok = (await getRecordingPermissionsAsync()).granted || ((await explainFirst('microphone')) && (await requestRecordingPermissionsAsync()).granted);
@@ -58,13 +74,22 @@ export function useClipRecorder(maxMs = MAX_CLIP_MS): ClipRecorder {
       await setAudioModeAsync({ playsInSilentMode: true, allowsRecording: true });
       await recorder.prepareToRecordAsync();
       recorder.record();
+      recording.current = true;
       began.current = Date.now();
       if (live.current) { setMs(0); setState('recording'); }
       timer.current = setTimeout(() => { stopRef.current(); }, maxMs);
-    } catch { if (live.current) setState('unavailable'); } finally { busy.current = false; }
-  }, [recorder, player, state, maxMs]);
+    } catch {
+      recording.current = false;
+      await setAudioModeAsync({ playsInSilentMode: true, allowsRecording: false }).catch(() => {});
+      if (live.current) setState('unavailable');
+    } finally { busy.current = false; }
+  }, [recorder, player, maxMs]);
 
-  const discard = useCallback(() => { try { player.pause(); } catch { /* nothing playing */ } setPlaying(false); drop(); setMs(0); setState('idle'); }, [player]);
+  const discard = useCallback(() => {
+    halt().finally(drop);
+    try { player.pause(); } catch { /* nothing playing */ }
+    setPlaying(false); setMs(0); setState('idle');
+  }, [player, halt]);
   const play = useCallback(() => {
     if (!uri.current) return;
     try { player.replace({ uri: uri.current }); player.play(); setPlaying(true); } catch { setPlaying(false); }

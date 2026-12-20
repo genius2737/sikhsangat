@@ -118,7 +118,27 @@ ok(made.lessons[0].title === 'ਪਹਿਲੀ ਤੁਕ' && made.lessons[0].audi
 ok(new Set(made.lessons.map((l) => l.shabad)).size === 5, 'one lesson per shabad');
 const kept = { ...made.lessons[0], status: 'checked', checkedBy: 'Giani Ji' };
 const again = N.makeLessons(sources, { keep: [kept], withdrawn: [2], ragaOfAng: raga });
-ok(again.lessons[0] === kept && again.lessons.length === 5 && !again.lessons.some((l) => l.shabad === 2) && again.lessons.some((l) => l.shabad === 6), 'a checked lesson stays; a withdrawn shabad is not chosen again and another takes its place');
+ok(again.lessons[0].shabad === 1 && again.lessons[0].status === 'checked' && again.lessons[0].checkedBy === 'Giani Ji' && again.lessons.length === 5 && !again.lessons.some((l) => l.shabad === 2) && again.lessons.some((l) => l.shabad === 6), 'a checked lesson stays; a withdrawn shabad is not chosen again and another takes its place');
+
+// A kept lesson keeps its notes but follows its recording's current timings and link.
+{
+  const moved = sources.map((s) => (s.id !== '100000000001' ? s : { ...s, track: { ...s.track, url: 'https://sikhlive.com/new.mp3' }, kirtan: { ...s.kirtan, sequence: s.kirtan.sequence.map((o) => ({ ...o, start: o.start + 100, end: o.end + 100 })) }, pitch: { ...s.pitch, segments: s.pitch.segments.map((g) => ({ ...g, start: g.start + 100, end: g.end + 100 })) } }));
+  const edited = { ...made.lessons[0], status: 'checked', checkedBy: 'Giani Ji', lines: made.lessons[0].lines.map((x, i) => (i ? x : { ...x, notation: 'S R G' })) };
+  const r2 = N.makeLessons(moved, { keep: [edited], ragaOfAng: raga });
+  const k = r2.lessons[0];
+  ok(k.audioUrl === 'https://sikhlive.com/new.mp3' && k.lines[0].notation === 'S R G' && k.lines[0].start === edited.lines[0].start + 100, 'a checked lesson keeps the teacher\'s notes and follows the redone timings');
+  const hidden = N.makeLessons(sources, { keep: [edited], ragaOfAng: raga, allowed: (id) => id !== '100000000001' });
+  ok(hidden.lessons.filter((l) => l.status !== 'withdrawn' && l.track !== '100000000001').length === 5, 'a kept lesson the app may not show does not take one of the five places');
+}
+// A recording that opens with another shabad's line teaches only its own shabad.
+{
+  const mix = recording('eeeeeeeeeeee', SA, 9000);
+  mix.kirtan.lines.push({ id: 104, shabad: 9001, ang: 601, line: 1, gur: 'ਸਲੋਕੁ ॥' });
+  mix.kirtan.sequence.unshift({ line_id: 104, ang: 601, line: 1, start: 0, end: 1.9, conf: 0.8 });
+  mix.pitch.segments.unshift({ line_id: 104, start: 0, end: 1.9, p: Array(19).fill(640) });
+  const r3 = N.makeLessons([{ id: 'eeeeeeeeeeee', kirtan: mix.kirtan, pitch: mix.pitch, track: { artist: 'X', url: 'https://sikhlive.com/m.mp3' }, m: '1' }]);
+  ok(r3.lessons.length === 1 && r3.lessons[0].shabad === 9000 && !r3.lessons[0].lines.some((l) => l.line_id === 104), 'a salok sung before the shabad is not part of its lesson');
+}
 
 // ---------- the routes ----------
 (async () => {
@@ -138,7 +158,9 @@ ok(again.lessons[0] === kept && again.lessons.length === 5 && !again.lessons.som
   const id = r.obj.lessons[0].id;
   r = await call('adminRoute', 'PUT', ['', 'admin', 'harmonium-shabads', id], { lines: [{ line_id: 101, notation: 'S R G X' }] });
   ok(r.code === 400 && /Line 1: Note 4/.test(r.obj.error), 'a teacher\'s correction with a mistake is refused, saying where');
-  r = await call('adminRoute', 'PUT', ['', 'admin', 'harmonium-shabads', id], { lines: [{ line_id: 101, notation: 'S:2 R G M G R S:2' }], shift: 2, bpm: 72 });
+  const before = (await call('publicRoute', 'GET', ['', 'harmonium', 'shabads'])).obj.lessons.find((l) => l.id === id);
+  r = await call('adminRoute', 'PUT', ['', 'admin', 'harmonium-shabads', id], { lines: [{ line_id: 101, notation: 'S:2 R G M G R S:2' }, { line_id: 102, notation: before.lines[1].notation }], shift: 2, bpm: 72 });
+  ok(r.code === 200 && r.obj.lesson.lines[1].notation === before.lines[1].notation && (r.obj.lesson.lines[1].sure >= 0.6) === before.lines[1].sure, 'a line the teacher did not change keeps how sure it was');
   ok(r.code === 200 && r.obj.lesson.edited && r.obj.lesson.sa.name === 'D' && r.obj.lesson.bpm === 72 && r.obj.lesson.lines[0].notation === 'S:2 R G M G R S:2', 'a teacher can correct a line, the Sa and the pace');
   r = await call('adminRoute', 'POST', ['', 'admin', 'harmonium-shabads', id, 'check'], { by: '' });
   ok(r.code === 400 && r.obj.field === 'by', 'checking needs the teacher\'s name');
@@ -148,9 +170,12 @@ ok(again.lessons[0] === kept && again.lessons.length === 5 && !again.lessons.som
   r = await call('publicRoute', 'GET', ['', 'harmonium', 'shabads']);
   const first = r.obj.lessons.find((l) => l.id === id);
   ok(first && first.checked && first.checkedBy === 'Giani Ji' && first.lines[0].notation === 'S:2 R G M G R S:2', 'working them out again never touches a checked lesson');
+  const shown = (await call('publicRoute', 'GET', ['', 'harmonium', 'shabads'])).obj.lessons.length;
   r = await call('adminRoute', 'POST', ['', 'admin', 'harmonium-shabads', id, 'withdraw']);
   r = await call('publicRoute', 'GET', ['', 'harmonium', 'shabads']);
-  ok(!r.obj.lessons.some((l) => l.id === id), 'a withdrawn shabad leaves the app');
+  ok(!r.obj.lessons.some((l) => l.id === id) && r.obj.lessons.length === shown, 'a withdrawn shabad leaves the app, and the next one takes its place at once');
+  r = await call('adminRoute', 'PUT', ['', 'admin', 'harmonium-shabads', r.obj.lessons[0].id], { lines: [{ line_id: 101, notation: 'S '.repeat(4100) }] });
+  ok(r.code === 400 && /too long/.test(r.obj.error), 'a correction that is too long is refused, never cut short'); 
   r = await call('adminRoute', 'POST', ['', 'admin', 'harmonium-shabads', id, 'restore']);
   ok(r.obj.lesson.status === 'checked', 'and comes back as it was');
   r = await call('adminRoute', 'GET', ['', 'admin', 'harmonium-shabads']);

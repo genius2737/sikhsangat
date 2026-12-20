@@ -3574,14 +3574,17 @@ async function gsRecorders() {
     <div class="field" style="margin-top:12px"><label for="gsRName">Name of the person who will record (shown as the speaker)</label><input id="gsRName" maxlength="80" placeholder="owner, or a name"></div>
     <label style="display:flex;gap:8px;align-items:center;margin:6px 0"><input type="checkbox" id="gsRPub"> May publish (recordings go straight into the course)</label>
     <div class="fb-acts"><button type="button" class="primary" id="gsRMake">Make a recorder code</button></div>
-    <div id="gsRCode" hidden></div>`;
+    `;
   const reload = () => { host.remove(); gsRecorders(); };
   $('#gsRMake', host).onclick = async () => {
     try {
       const r = await api('POST', '/admin/gurmukhi-sound/recorders', { name: $('#gsRName', host).value, canPublish: $('#gsRPub', host).checked });
-      host.remove(); await gsRecorders();
-      const box = $('#gsRCode', $('#gsRec'));
-      box.hidden = false;
+      // The code is shown once, so it goes on the page before the list is loaded again (even if that load fails).
+      const box = document.createElement('div');
+      box.id = 'gsRNewCode';
+      const old = $('#gsRNewCode'); if (old) old.remove();
+      host.parentNode.insertBefore(box, host);
+      host.remove(); gsRecorders();
       box.innerHTML = `<div class="notice"><span class="i i-information-circle" aria-hidden="true"></span><div>Code for <b>${esc(r.recorder.name)}</b>: <b style="font-family:monospace;font-size:1.3em;letter-spacing:1px">${esc(r.code)}</b><br>Give it to them now: it is not shown again. <button type="button" id="gsRCopy">Copy</button></div></div>`;
       $('#gsRCopy', box).onclick = () => navigator.clipboard.writeText(r.code).then(() => toast('Copied.'), () => toast('Could not copy: write it down instead.', true));
     } catch (e) { toastErr(e); }

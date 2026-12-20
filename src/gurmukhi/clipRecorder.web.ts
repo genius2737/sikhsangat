@@ -4,7 +4,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { encodeWav, trimSilence } from './wav';
 
-export type ClipState = 'idle' | 'recording' | 'ready' | 'denied' | 'unavailable';
+// silent: the last take held no voice (a wrong microphone, or it was stopped at once), so the screen can say so.
+export type ClipState = 'idle' | 'recording' | 'ready' | 'silent' | 'denied' | 'unavailable';
 export type ClipRecorder = {
   state: ClipState; canRecord: boolean; playing: boolean; ms: number;
   start: () => Promise<void>; stop: () => Promise<void>; discard: () => void; play: () => void; stopPlaying: () => void;
@@ -25,6 +26,8 @@ export function useClipRecorder(maxMs = MAX_CLIP_MS): ClipRecorder {
   const audio = useRef<HTMLAudioElement | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const live = useRef(true);
+  const starting = useRef(false);
+  const stale = useRef(false); // discarded while the microphone was being asked for
 
   const close = () => {
     const r = rec.current;
@@ -51,7 +54,7 @@ export function useClipRecorder(maxMs = MAX_CLIP_MS): ClipRecorder {
     let at = 0;
     for (const c of r.chunks) { all.set(c, at); at += c.length; }
     const voice = trimSilence(all, r.rate);
-    if (!voice.length) { setState('idle'); setMs(0); return; }
+    if (!voice.length) { setState('silent'); setMs(0); return; }
     wav.current = encodeWav(voice, r.rate, RATE);
     url.current = URL.createObjectURL(wav.current);
     setMs(Math.round((voice.length / r.rate) * 1000));
@@ -61,14 +64,16 @@ export function useClipRecorder(maxMs = MAX_CLIP_MS): ClipRecorder {
   stopRef.current = stop;
 
   const start = useCallback(async () => {
-    if (rec.current || !canAsk()) { if (!canAsk()) setState('unavailable'); return; }
+    if (rec.current || starting.current || !canAsk()) { if (!canAsk()) setState('unavailable'); return; }
+    starting.current = true; // a second tap while the browser asks for the microphone starts nothing
     forget();
     setPlaying(false);
     let media: MediaStream;
     try {
       media = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
-    } catch (e) { if (live.current) setState(e && (e as Error).name === 'NotAllowedError' ? 'denied' : 'unavailable'); return; }
-    if (!live.current) { media.getTracks().forEach((t) => t.stop()); return; }
+    } catch (e) { starting.current = false; if (live.current) setState(e && (e as Error).name === 'NotAllowedError' ? 'denied' : 'unavailable'); return; }
+    starting.current = false;
+    if (!live.current || stale.current) { stale.current = false; media.getTracks().forEach((t) => t.stop()); return; }
     const Ctx = (window.AudioContext || (window as WebkitWindow).webkitAudioContext) as typeof AudioContext;
     const ctx = new Ctx();
     const node = ctx.createScriptProcessor(4096, 1, 1);
@@ -76,13 +81,19 @@ export function useClipRecorder(maxMs = MAX_CLIP_MS): ClipRecorder {
     node.onaudioprocess = (ev) => { chunks.push(new Float32Array(ev.inputBuffer.getChannelData(0))); };
     ctx.createMediaStreamSource(media).connect(node);
     node.connect(ctx.destination); // a script node only runs while connected; it writes silence, so nothing is heard
+    ctx.resume().catch(() => {}); // some browsers start a context paused until a tap
     rec.current = { ctx, media, node, chunks, rate: ctx.sampleRate };
     setMs(0);
     setState('recording');
     timer.current = setTimeout(() => { stopRef.current(); }, maxMs);
   }, [maxMs]);
 
-  const discard = useCallback(() => { forget(); setPlaying(false); setMs(0); setState(canAsk() ? 'idle' : 'unavailable'); }, []);
+  // Also ends a recording in progress (or one still waiting for the microphone) without keeping it.
+  const discard = useCallback(() => {
+    if (timer.current) { clearTimeout(timer.current); timer.current = null; }
+    if (starting.current) stale.current = true;
+    close(); forget(); setPlaying(false); setMs(0); setState(canAsk() ? 'idle' : 'unavailable');
+  }, []);
   const play = useCallback(() => {
     if (!url.current) return;
     if (audio.current) audio.current.pause();

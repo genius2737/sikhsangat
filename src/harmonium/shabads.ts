@@ -28,7 +28,7 @@ export function toShabads(raw: unknown): ShabadLesson[] {
     if (!/^sh-\d+$/.test(id) || seen.has(id) || !/^https:\/\//.test(audioUrl) || !/^[0-9a-f]{12}$/.test(str(o.track, 20))) continue;
     const lines: ShabadLine[] = (Array.isArray(o.lines) ? o.lines : []).map((l: any): ShabadLine | null => {
       if (!l || typeof l !== 'object' || !Number.isInteger(l.line_id) || !str(l.gur, 1000)) return null;
-      const notation = str(l.notation, 4000);
+      const notation = str(l.notation, 8000);
       const start = num(l.start), end = num(l.end);
       const timed = start != null && end != null && start >= 0 && end > start;
       const ok = !!notation && parseSargam(notation).errors.length === 0;

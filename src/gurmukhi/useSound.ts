@@ -42,6 +42,7 @@ export function useSound(active = true) {
   const [hindi, setHindi] = useState(false);
   const player = useAudioPlayer(null);
   const live = useRef(true);
+  const [ask, setAsk] = useState(0);
 
   useEffect(() => { live.current = true; return () => { live.current = false; Speech.stop(); }; }, []);
   useEffect(() => {
@@ -50,7 +51,9 @@ export function useSound(active = true) {
     loadClips().then((m) => { if (live.current) { setLookup(m); setState('ready'); } }).catch(() => { if (live.current) setState('offline'); });
     hasPunjabiVoice().then((ok) => { if (live.current) setVoice(ok); }).catch(() => {});
     hasHindiVoice().then((ok) => { if (live.current) setHindi(ok); }).catch(() => {});
-  }, [enabled]);
+  }, [enabled, ask]);
+  // Ask the server again now (after a recording was put into the course or taken out in Record the letters).
+  const refresh = useCallback(() => { shared = null; setAsk((n) => n + 1); }, []);
 
   const source = useCallback((text: string): Source => pickSource(text, lookup, API_URL, voice, hindi), [lookup, voice, hindi]);
 
@@ -74,6 +77,6 @@ export function useSound(active = true) {
     return s;
   }, [lookup, voice, hindi, player, stop]);
 
-  return { enabled, state, source, play, stop, voice, hindi };
+  return { enabled, state, source, play, stop, voice, hindi, refresh };
 }
 export type Sound = ReturnType<typeof useSound>;

@@ -62,7 +62,7 @@ function Lesson({ l, offline }: { l: ShabadLesson; offline: boolean }) {
       <LHeading x={x}>Sa</LHeading>
       <P style={{ fontSize: 15 * s, lineHeight: 22 * s }}>
         {`In this recording the ragi's Sa is about ${ragiSa?.spoken ?? l.sa.name}. `}
-        {same ? 'Your harmonium is set to the same Sa, so the keys sound with the recording.' : `Your harmonium's Sa is ${mine?.spoken ?? 'C'}. The fingering is the same either way; set it to the ragi's Sa to play along with the recording.`}
+        {same ? 'Your harmonium is set to the same Sa, so the keys fit the recording (a ragi tunes by ear, so it can sit a little between two keys).' : `Your harmonium's Sa is ${mine?.spoken ?? 'C'}. The fingering is the same either way; set it to the ragi's Sa to play along with the recording.`}
       </P>
       {!same ? <Button title={`Set my Sa to ${ragiSa?.name ?? l.sa.name}`} tone="ghost" icon="musical-note" onPress={() => settings({ shift: l.sa.shift })} style={{ marginTop: 8 }} /> : null}
 
