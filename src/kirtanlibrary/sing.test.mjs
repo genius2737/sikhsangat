@@ -10,8 +10,9 @@ for (const l of ['en', 'pa', 'hi']) for (const k of keys) assert.ok(SING[l][k].t
 assert.equal(sing('xx').title, SING_TITLE);
 console.log('ok  : the words in three languages');
 
-const all = whatYouCanDo(SING.en, () => true);
+const all = whatYouCanDo(SING.en, () => true, 3);
 assert.equal(all.length, 6);
+assert.ok(!whatYouCanDo(SING.en, () => true, 0).includes(SING.en.tune), 'no tune measured yet: the tune guide is not promised');
 const none = whatYouCanDo(SING.en, () => false);
 assert.deepEqual(none, [SING.en.lines, SING.en.record], 'a tool that is off is never promised');
 console.log('ok  : only switched-on tools are listed');

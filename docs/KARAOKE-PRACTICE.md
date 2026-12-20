@@ -257,3 +257,13 @@ A careful review of the four sing-along features after they were merged found th
 - **Second review:** the turns, Play that line and the speed chips now also wait while a take is heard back (the voice and the track would drift apart), and hear-back and a new take always start at normal speed. A microphone answer that arrives after a take started stays off. A microphone failing part-way still shows the session's result. Turns sessions are logged when a track change, a take or leaving the card ends them. A tune file with a line over a minute long (an alaap) is no longer refused (the limit is now five minutes a line). A track whose tune file is added while the app is open gets its guide the next time it is opened.
 - **Left as it is on purpose:** the four switches stay off until the tune files are made and the owner turns them on.
 
+## Sing Kirtan section (20 Dec 2026, job 231)
+
+The kirtan karaoke and its sing-along tools have their own section: **More > Sing Kirtan** (Listen and watch) and a **Sing Kirtan** tile on Home under Explore. Both open `/kirtan-karaoke` (app/kirtan-karaoke.tsx), now titled Sing Kirtan in English, Punjabi and Hindi. It needs the Kirtan library on and a server.
+
+- **What you can do:** one line for each tool that is switched on and usable now: lit lines, sing after the ragi, practice speed, record a take, tune guide (only once at least one recording has its tune measured) and the practice log.
+- **The list:** every recording with karaoke lines; a tap plays it with the player card and every tool on it. A recording whose tune guide is ready says Tune guide in its line.
+- **With tune guide:** shown once at least one tune file is deployed; it lists only those recordings (`GET /api/kirtan-library?karaoke=1&tune=1`). The list's `tune` count and each entry's `tune: true` follow the same file rules as `GET /api/library/track/:id/pitch`, worked out at most every 30 seconds.
+- **Before any tune file is deployed:** the screen says the tune guide is still being prepared and that everything else works now. On the player card, a recording with no tune says "Tune guide: not measured for this recording yet" (only when the server said so; nothing is claimed offline or on a server error).
+- The tune files come from the PC kit (`scripts/sing/sing-prep.ps1 -Action run`, then `-Action deploy`), one run per recording; nothing in the app changes when they arrive except that the guide appears.
+

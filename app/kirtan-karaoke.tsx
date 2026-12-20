@@ -42,6 +42,10 @@ export default function KirtanKaraoke() {
   const guide = on('sing_guide');
   const lib = useKirtanLibrary({ ...FILTER, q: search ? q.trim() : '', ...(guide && tuneOnly ? { tune: true } : {}) });
   const tunes = lib.page ? lib.page.tune : 0;
+  const can = whatYouCanDo(S, on, guide ? tunes : 0);
+  // The heading counts what the list holds: every karaoke recording, or, with a filter or a search, the matches.
+  const narrowed = (guide && tuneOnly) || (search && !!q.trim());
+  const count = lib.page ? (narrowed ? (lib.fresh ? lib.page.total : null) : lib.page.karaoke) : null;
   const tracks = lib.items.filter((e) => tapAction(e) === 'play' && !!e.karaoke);
   const sing = (i: number) => playList(tracks.map(toPlayerItem), i, { collection: 'kirtan' });
   if (!on('kirtan_library')) return <Screen><Stack.Screen options={{ title: S.title }} /><StateNote art={EmptyListen} body={L.off} /></Screen>;
@@ -50,17 +54,17 @@ export default function KirtanKaraoke() {
       <Stack.Screen options={{ title: S.title }} />
       {item ? <NowPlaying /> : <Opener art={EmptyListen} width={90}>{S.pick}</Opener>}
       <SectionTitle title={S.what} />
-      <View style={{ gap: 4 }} accessible accessibilityLabel={`${S.what}: ${whatYouCanDo(S, on).join(' ')}`}>
-        {whatYouCanDo(S, on).map((w) => <Text key={w} style={[type.small, { color: t.sub }]}>{`•  ${w}`}</Text>)}
+      <View style={{ gap: 4 }} accessible accessibilityLabel={`${S.what}: ${can.join(' ')}`}>
+        {can.map((w) => <Text key={w} style={[type.small, { color: t.sub }]}>{`•  ${w}`}</Text>)}
       </View>
-      <SectionTitle title={`Recordings with karaoke lines${lib.page ? ` (${lib.page.karaoke.toLocaleString()})` : ''}`} />
+      <SectionTitle title={`Recordings with karaoke lines${count != null ? ` (${count.toLocaleString()})` : ''}`} />
       {guide && lib.page && (tunes > 0 || tuneOnly) ? (
         <View style={{ flexDirection: 'row', gap: 8, marginBottom: 8 }}>
           <Pill label={S.all} active={!tuneOnly} onPress={() => setTuneOnly(false)} />
-          <Pill label={`${S.tuneOnly} (${tunes.toLocaleString()})`} active={tuneOnly} onPress={() => setTuneOnly(true)} icon="musical-notes" />
+          <Pill label={q.trim() && search ? S.tuneOnly : `${S.tuneOnly} (${tunes.toLocaleString()})`} active={tuneOnly} onPress={() => setTuneOnly(true)} icon="musical-notes" />
         </View>
       ) : null}
-      {guide && lib.page && lib.state === 'ready' ? <Text style={[type.small, { color: t.sub, marginBottom: 8 }]}>{tunes > 0 ? S.tunePending : S.noTune}</Text> : null}
+      {guide && lib.fresh && lib.state === 'ready' && tracks.length > 0 && lib.page && lib.page.karaoke > 0 ? <Text style={[type.small, { color: t.sub, marginBottom: 8 }]}>{tunes > 0 ? S.tunePending : S.noTune}</Text> : null}
       {scopes ? <ScopedBox scope="kirtan" query={q} setQuery={find.setQuery} count={q.trim() && lib.fresh && lib.page ? lib.page.total : null} searching={!!q.trim() && lib.state === 'loading'} />
         : search ? <SearchBox value={q} onChange={find.setQuery} placeholder={L.search} /> : null}
       {lib.state === 'loading' && !tracks.length ? <ActivityIndicator accessibilityLabel="Loading" style={{ marginVertical: 16 }} /> : null}

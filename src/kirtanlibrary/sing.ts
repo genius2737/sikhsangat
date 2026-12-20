@@ -6,13 +6,13 @@ import type { Lang } from './logic';
 export const SING_TITLE = 'Sing Kirtan';
 
 type Words = {
-  title: string; tile: string; pick: string; what: string; lines: string; turns: string; slow: string; record: string;
+  title: string; pick: string; what: string; lines: string; turns: string; slow: string; record: string;
   tune: string; log: string; all: string; tuneOnly: string; tuneBadge: string; tunePending: string; noTune: string;
 };
 
 export const SING: Record<Lang, Words> = {
   en: {
-    title: SING_TITLE, tile: 'Sing along with the ragi, karaoke style',
+    title: SING_TITLE,
     pick: 'Pick a recording below to sing along. The lines light up as they are sung.',
     what: 'What you can do',
     lines: 'Follow the lit line as the ragi sings it.',
@@ -26,7 +26,7 @@ export const SING: Record<Lang, Words> = {
     noTune: 'The tune guide is still being prepared for these recordings. Everything else here works now.',
   },
   pa: {
-    title: 'ਕੀਰਤਨ ਗਾਓ', tile: 'ਰਾਗੀ ਸਿੰਘਾਂ ਨਾਲ ਗਾਓ, ਕਰਾਓਕੇ ਵਾਂਗ',
+    title: 'ਕੀਰਤਨ ਗਾਓ',
     pick: 'ਨਾਲ ਗਾਉਣ ਲਈ ਹੇਠਾਂ ਕੋਈ ਰਿਕਾਰਡਿੰਗ ਚੁਣੋ। ਗਾਈ ਜਾ ਰਹੀ ਪੰਗਤੀ ਨਾਲ-ਨਾਲ ਚਮਕਦੀ ਹੈ।',
     what: 'ਤੁਸੀਂ ਕੀ ਕਰ ਸਕਦੇ ਹੋ',
     lines: 'ਰਾਗੀ ਜੋ ਪੰਗਤੀ ਗਾ ਰਹੇ ਹਨ, ਉਹ ਚਮਕਦੀ ਹੈ।',
@@ -40,7 +40,7 @@ export const SING: Record<Lang, Words> = {
     noTune: 'ਇਹਨਾਂ ਰਿਕਾਰਡਿੰਗਾਂ ਲਈ ਧੁਨ ਗਾਈਡ ਅਜੇ ਤਿਆਰ ਹੋ ਰਹੀ ਹੈ। ਬਾਕੀ ਸਭ ਕੁਝ ਹੁਣੇ ਕੰਮ ਕਰਦਾ ਹੈ।',
   },
   hi: {
-    title: 'कीर्तन गाएँ', tile: 'रागी जी के साथ गाएँ, कराओके की तरह',
+    title: 'कीर्तन गाएँ',
     pick: 'साथ गाने के लिए नीचे कोई रिकॉर्डिंग चुनें। गाई जा रही पंक्ति साथ-साथ चमकती है।',
     what: 'आप क्या कर सकते हैं',
     lines: 'रागी जो पंक्ति गा रहे हैं, वह चमकती है।',
@@ -56,7 +56,8 @@ export const SING: Record<Lang, Words> = {
 };
 export const sing = (lang: Lang): Words => SING[lang] ?? SING.en;
 
-// The lines of "What you can do", only for the tools that are switched on (a tool that is off is never promised).
-export function whatYouCanDo(w: Words, on: (flag: string) => boolean): string[] {
-  return [w.lines, on('sing_turns') ? w.turns : '', on('sing_slow') ? w.slow : '', w.record, on('sing_guide') ? w.tune : '', on('sing_log') ? w.log : ''].filter(Boolean);
+// The lines of "What you can do", only for the tools that are switched on and usable now: the tune guide only once at
+// least one recording has its tune measured (tunes), so nothing is promised that no recording can do yet.
+export function whatYouCanDo(w: Words, on: (flag: string) => boolean, tunes = 0): string[] {
+  return [w.lines, on('sing_turns') ? w.turns : '', on('sing_slow') ? w.slow : '', w.record, on('sing_guide') && tunes > 0 ? w.tune : '', on('sing_log') ? w.log : ''].filter(Boolean);
 }

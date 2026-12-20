@@ -1268,15 +1268,20 @@ async function kirtanRagisRoute(req, res, parts) {
 // Sing Kirtan (feat_sing_guide): the tracks whose tune guide the app may load, by the same file rules as GET
 // /api/library/track/:id/pitch (a checked file marked usable). The list marks only karaoke entries with it, and those
 // already passed the line rules, so a "Tune guide" badge never opens a card without the guide.
+// Worked out at most every 30 seconds (a deploy shows within half a minute), not on every list request.
+let tuneIdsCache = { at: 0, ids: new Set() };
+const TUNE_IDS_MS = 30 * 1000;
 function tuneIds() {
+  if (loadConfig().feat_sing_guide !== 'on') return new Set();
+  if (Date.now() - tuneIdsCache.at < TUNE_IDS_MS) return tuneIdsCache.ids;
   const out = new Set();
-  if (loadConfig().feat_sing_guide !== 'on') return out;
   let names = [];
-  try { names = fs.readdirSync(pitchDir); } catch { return out; }
+  try { names = fs.readdirSync(pitchDir); } catch { names = []; }
   for (const n of names) {
     const m = /^([0-9a-f]{12})\.json$/.exec(n);
     if (m && singPitch.servablePitch(trackPitch(m[1]))) out.add(m[1]);
   }
+  tuneIdsCache = { at: Date.now(), ids: out };
   return out;
 }
 function karaokeGrades() {

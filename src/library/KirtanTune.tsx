@@ -86,10 +86,10 @@ export default function KirtanTune({ tm, current, now, recording = false, log = 
   const fail = useCallback((why: 'denied' | 'unavailable') => { if (micRef.current === 'on') endRef.current(); setMic(why); }, []);
   const failSoft = useCallback(() => fail('unavailable'), [fail]);
 
-  // No tune measured for this recording yet: say so in one line, so the tool is never a mystery (Sing Kirtan lists the
-  // recordings that have one). Nothing is shown while it is loading or when it could not be asked (offline).
+  // No tune measured for this recording yet (the server said so): say it in one line, so the tool is never a mystery.
+  // Nothing is shown while it loads, offline, or when the server answered badly, since nothing is known then.
   if (!tune) return tuneState === 'none' ? (
-    <Text style={[type.small, { color: t.onNavySub, marginTop: 14 }]}>Tune guide: not measured for this recording yet. Sing along with the lit line; More &gt; Sing Kirtan lists the recordings that have one.</Text>
+    <Text style={[type.small, { color: t.onNavySub, marginTop: 14 }]}>Tune guide: not measured for this recording yet. The lines, turns, speed and recording all work.</Text>
   ) : null;
 
   const start = async () => {

@@ -62,7 +62,7 @@ export function useKirtanLibrary(f: Filters) {
       }
     }, f.q ? 300 : 0); // wait for typing to pause
     return () => clearTimeout(timer);
-  }, [f.raga, f.ragi, f.source, f.q, f.karaoke, content.version, plain]);
+  }, [f.raga, f.ragi, f.source, f.q, f.karaoke, f.tune, content.version, plain]);
 
   const loadMore = useCallback(async () => {
     if (!page || !fresh || more || items.length >= page.total || !API_URL) return;

@@ -210,8 +210,9 @@ export function useKirtanLines(id: string | null): KirtanTimings | null {
 // time the track is opened (the switch may go on, or the file be added, while the app is open), and so is a failed
 // fetch (offline). null: none for this track (or not loaded yet).
 const tuneCache = new Map<string, Tune | null>();
-export type TuneState = 'loading' | 'ready' | 'none' | 'offline';
-// state: 'none' when the server answered and this track has no tune guide yet; 'offline' when it could not be asked.
+export type TuneState = 'loading' | 'ready' | 'none' | 'offline' | 'error';
+// state: 'none' when the server said this track has no tune guide (yet); 'offline' when it could not be asked; 'error'
+// when the server answered badly (a 500 or the like): nothing is claimed about the tune then.
 export function useTuneState(id: string | null, enabled: boolean): { tune: Tune | null; state: TuneState } {
   const key = enabled ? id : null;
   const cached = key ? tuneCache.get(key) ?? null : null;
@@ -224,7 +225,7 @@ export function useTuneState(id: string | null, enabled: boolean): { tune: Tune 
     setGot({ key, tune: null, state: 'loading' });
     getJson(pitchPath(key)).then(
       (raw) => { const v = parseTune(raw, key); if (v) tuneCache.set(key, v); if (live) setGot({ key, tune: v, state: v ? 'ready' : 'none' }); },
-      (e) => { if (live) setGot({ key, tune: null, state: e instanceof HttpError ? 'none' : 'offline' }); },
+      (e) => { if (live) setGot({ key, tune: null, state: e instanceof HttpError ? (e.status === 404 ? 'none' : 'error') : 'offline' }); },
     );
     return () => { live = false; };
   }, [key]);
