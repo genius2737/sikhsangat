@@ -75,7 +75,7 @@
     "test:karaoke-scripts": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/library/rowsLogic.test.mjs",
     "test:timing": "node scripts/timing/files.test.cjs && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/library/wordsync.test.mjs",
     "test:karaoke-library": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/library/karaokeLabel.test.mjs",
-    "test:wordsync": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/library/wordsync.test.mjs",
+    "test:wordsync": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/library/wordsync.test.mjs && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/library/roughFollow.test.mjs",
     "test:structure": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON backend/structure.test.js",
     "test:gutkas": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/gutkas/logic.test.mjs",
     "test:pothi": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/pothi/logic.test.mjs && node backend/pothi.test.js && node backend/pothiseed.test.js",

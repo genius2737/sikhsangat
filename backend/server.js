@@ -572,6 +572,9 @@ const MVP_ON = ['feat_hukamnama', 'feat_nitnem', 'feat_simran', 'feat_sakhis', '
   'feat_sing_guide', 'feat_sing_turns', 'feat_sing_slow', 'feat_sing_log', 'feat_web_hide_pages', 'feat_kirtan_raag_list', 'feat_kirtan_local', 'feat_sync_saved_simran', 'feat_harmonium_course_v2', 'feat_learn_gurmukhi_v2', 'feat_gurmukhi_sound', 'feat_chrome_i18n', 'feat_inapp_links', 'feat_inapp_external_player', 'feat_inpage_play', 'feat_sikhnet_links',
   // feat_stay_in_app: no button anywhere that leaves the app.
   'feat_stay_in_app',
+  // On since 2026-12-20 (owner: "In Jaap Sahib there is no audio"): a bani page also plays the Library's recordings of
+  // it that have no word timings, and the text moves along with them (src/library/roughFollow.ts).
+  'feat_bani_audio_fix',
   // On since 2026-12-20 (owner: his permission from the four sites covers copying their text into the app): saved
   // pages in the app's own reader (backend/savedpages.js, docs/SAVED-PAGES.md). With no saved pages nothing changes.
   'feat_saved_pages'];
@@ -788,7 +791,11 @@ function libraryRoute(req, res, parts, url) {
   const kh = kirtanLib.KIRTAN_HEADING;
   const ragiCall = kirtanOnly && ((parts.length === 4 && parts[2] === 'track')
     || (parts.length === 3 && (parts[2] === 'artists' || parts[2] === 'tracks') && url.searchParams.get('heading') === kh && !url.searchParams.get('q')));
-  if (cfg.feat_library === 'off' && !(linesOnly && cfg.feat_kirtan_library === 'on') && !ragiCall) return send(res, 404, { error: 'The library is turned off' });
+  // A bani page plays its recordings (feat_bani_audio_fix) whether or not the Library screen is on: the bani's track list
+  // and the word timings of a track, nothing else.
+  const baniCall = cfg.feat_bani_audio_fix === 'on' && parts.length === 5
+    && ((parts[2] === 'bani' && parts[4] === 'tracks') || (parts[2] === 'track' && parts[4] === 'words'));
+  if (cfg.feat_library === 'off' && !(linesOnly && cfg.feat_kirtan_library === 'on') && !ragiCall && !baniCall) return send(res, 404, { error: 'The library is turned off' });
   if (ragiCall && parts[2] === 'track') {
     const t = library() && library().track(parts[3]);
     if (!t || t.heading !== kh) return send(res, 404, { error: 'The library is turned off' });
