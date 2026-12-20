@@ -326,7 +326,7 @@ function runOtherTests() {
     ok(r.s === 200 && r.j.headings.map((h) => h.name).join() === 'Kirtan and Shabads,Nitnem and Paths,Katha and Vichar' && r.j.headings[0].count === 5, 'headings: approved only, with counts, in order');
     r = await j('GET', '/api/library/artists?heading=Kirtan%20and%20Shabads'); const kArtists = r.j.artists;
     // The X/Y row's file is '01 - Harjinder Singh - Dhan Guru', so its artist is Harjinder Singh, not the listing's X (backend/artists.js).
-    ok(r.s === 200 && kArtists.map((a) => a.name).join() === 'Bhai Harjinder Singh (Sri Nagar Wale),Ravinder Singh (Hazoori Ragi Sri Darbar Sahib Amritsar)' && kArtists[0].albums === 3 && kArtists[0].count === 3, 'artists for a heading with track and album counts');
+    ok(r.s === 200 && kArtists.map((a) => a.name).join() === 'Bhai Harjinder Singh (Sri Nagar Wale),Ravinder Singh (Hazoori Ragi, Sri Darbar Sahib Amritsar)' && kArtists[0].albums === 3 && kArtists[0].count === 3, 'artists for a heading with track and album counts');
     r = await j('GET', '/api/library/artists'); ok(!r.j.artists.some((a) => a.name === 'Pop Singer'), 'artists list leaves out switched-off headings');
     r = await j('GET', '/api/library/albums?artist=' + kArtists[0].id); ok(r.s === 200 && r.j.artist === 'Bhai Harjinder Singh (Sri Nagar Wale)' && r.j.albums.map((a) => a.name).join() === 'H1,H2,Y', 'albums for an artist');
     r = await j('GET', '/api/library/albums'); ok(r.s === 400 && r.j.field === 'artist', 'albums needs an artist');
