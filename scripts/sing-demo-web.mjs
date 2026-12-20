@@ -90,12 +90,13 @@ const checks = [];
 const check = (name, ok, detail = '') => { checks.push({ name, ok: !!ok, detail }); console.log(`${ok ? 'ok  ' : 'FAIL'}: ${name}${detail ? ` (${detail})` : ''}`); };
 
 const pitch = await (await fetch(`${API}/api/library/track/${TRACK}/pitch`)).json();
-// The word timings: the preview's, or the sample file in the repo (scripts/sing/samples/words) until the preview has it.
+// What is sung, phrase by phrase: the preview's, or the sample file in the repo (scripts/sing/samples/phrases) until the
+// preview has it.
 let words = await (await fetch(`${API}/api/library/track/${TRACK}/singwords`)).json().catch(() => null);
-const SAMPLE = join(ROOT, 'scripts', 'sing', 'samples', 'words', `${TRACK}.json`);
+const SAMPLE = join(ROOT, 'scripts', 'sing', 'samples', 'phrases', `${TRACK}.json`);
 const fromRepo = !(words && words.kind === 'sing-words') && existsSync(SAMPLE);
 if (fromRepo) words = JSON.parse(readFileSync(SAMPLE, 'utf8'));
-const hasWords = !!(words && words.kind === 'sing-words');
+const hasWords = !!(words && words.kind === 'sing-words' && words.version === 2);
 console.log(`word timings: ${hasWords ? (fromRepo ? 'the sample file in the repo' : 'the preview') : 'none'}`);
 const lines = await (await fetch(`${API}/api/library/track/${TRACK}/lines`)).json();
 check('the preview serves the tune and the lines', pitch && Array.isArray(pitch.segments) && lines && !lines.none, `${pitch?.segments?.length ?? 0} tune segments`);
@@ -265,7 +266,7 @@ try {
   // Each word's bold moment against its sung start: a rise of the lit count to n inside an occurrence is word n's.
   if (hasWords) {
     const trace = await page.evaluate(() => window.__fills);
-    const occ = words.segments.filter((g) => Array.isArray(g.words));
+    const occ = words.phrases.map((p) => ({ ...p, end: p.words[p.words.length - 1].end }));
     const errs = [];
     for (let i = 1; i < trace.length; i++) {
       const { t, lit } = trace[i];

@@ -29,6 +29,10 @@ def get(url, tries=5):
             time.sleep(10 * (k + 1))
 
 
+def heading(gur):
+    return any(x in gur for x in ('ੴ', 'ਮਹਲਾ', 'ਰਾਗੁ', 'ਘਰੁ'))
+
+
 def first_letters(line):
     out = []
     for w in line.split():
@@ -50,7 +54,7 @@ def main():
         data = get(f'{API}/shabads/{sid}')
         for v in data.get('verses', []):
             vid, gur = v.get('verseId'), (v.get('verse') or {}).get('unicode', '')
-            if vid and gur and vid not in have:
+            if vid and gur and vid not in have and not heading(gur):
                 extra.append({'id': vid, 'gur': gur.strip(), 'why': f'shabad {sid}'}); have.add(vid)
     qf = os.path.join(HERE, 'samples', 'queries', f'{a.id}.txt')
     for q in (open(qf, encoding='utf-8').read().split() if os.path.exists(qf) else []):
@@ -70,8 +74,14 @@ def main():
             print(f'QUERY {q}: nothing with exactly these first letters', flush=True); continue
         vid, gur = found.get('verseId'), found['verse']['unicode'].strip()
         print(f'QUERY {q}: verse {vid} shabad {found.get("shabadId")} ang {found.get("pageNo")}: {gur}', flush=True)
-        if vid not in have:
-            extra.append({'id': vid, 'gur': gur, 'why': f'search {q}'}); have.add(vid)
+        # The line found, and the lines on either side of it (an opening is often a pair of lines).
+        verses = [v for v in get(f'{API}/shabads/{found.get("shabadId")}').get('verses', []) if not heading((v.get('verse') or {}).get('unicode', ''))]
+        at = next((i for i, v in enumerate(verses) if v.get('verseId') == vid), None)
+        near = verses[max(0, at - 1):at + 2] if at is not None else [found]
+        for v in near:
+            g = (v.get('verse') or {}).get('unicode', '').strip()
+            if v.get('verseId') and g and v['verseId'] not in have:
+                extra.append({'id': v['verseId'], 'gur': g, 'why': f'search {q}'}); have.add(v['verseId'])
     with open(a.out, 'w', encoding='utf-8') as f:
         json.dump(extra, f, ensure_ascii=False, indent=1)
     for x in extra:

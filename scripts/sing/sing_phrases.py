@@ -43,7 +43,9 @@ NEXT_LINE = -2.0         # the next line, from the last word of a line
 LINE_START = -4.0        # the start of the same line (a repeat) or of any line (the rahao, a new verse)
 BACK_IN_LINE = -5.0      # back to an earlier word of the same line (a repeat of a part)
 FAR = -7.0               # any other word
-FILLER_IN, FILLER_FRAME = -3.0, -1.2   # into "no words" (alaap), and its cost per frame; leaving it costs LINE_START
+FILLER_IN = -2.0         # into "no words" (alaap, a held vowel, a breath): its frames score as the likelier of a blank or a
+FILLER_FRAME = -0.25     # plain vowel, less this much, so a word is chosen only where its consonants are heard
+OTHER_LINE = -3.0        # the start of a line of the shabad that the line timings never found sung
 NEG = -1e9
 
 
@@ -79,15 +81,18 @@ def move_cost(a, b, line_of, first_of_line, n_words):
     return FAR
 
 
-def viterbi(logp, word_tokens, line_of, first_of_line):
+def viterbi(logp, word_tokens, line_of, first_of_line, filler_tokens=(), line_cost=None):
     """logp: frames x tokens (log probabilities, blank at 0). Returns the best path as one state per frame."""
     labels, word_of, entry, exits, S = build_graph(word_tokens, line_of, first_of_line)
     W = len(word_tokens)
     filler = S - 1
     T = logp.shape[0]
     emit_idx = np.where(labels >= 0, labels, 0)
-    moves = np.array([[move_cost(a, b, line_of, first_of_line, W) for b in range(W)] for a in range(W)])
-    start_cost = np.array([0.0 if first_of_line[b] else FAR for b in range(W)])
+    entry_extra = np.array([(line_cost[line_of[b]] if line_cost is not None and first_of_line[b] else 0.0) for b in range(W)])
+    moves = np.array([[move_cost(a, b, line_of, first_of_line, W) for b in range(W)] for a in range(W)]) + entry_extra[None, :]
+    start_cost = np.array([0.0 if first_of_line[b] else FAR for b in range(W)]) + entry_extra
+    fill_idx = np.array([0] + [int(x) for x in filler_tokens])
+    fill_frame = logp[:, fill_idx].max(axis=1) + FILLER_FRAME
     # Within a word: stay, step, and skip a blank between two different letters.
     prev_step = np.arange(S) - 1
     skip_ok = np.zeros(S, bool)
@@ -105,7 +110,7 @@ def viterbi(logp, word_tokens, line_of, first_of_line):
         score[entry_blank[b]] = start_cost[b]
         score[entry_tok[b]] = start_cost[b]
     score[filler] = FILLER_IN
-    score = score + np.where(labels >= 0, logp[0, emit_idx], FILLER_FRAME)
+    score = score + np.where(labels >= 0, logp[0, emit_idx], fill_frame[0])
     back = np.zeros((T, S), dtype=np.int32)
     back[0] = np.arange(S)
     for t in range(1, T):
@@ -123,7 +128,7 @@ def viterbi(logp, word_tokens, line_of, first_of_line):
         jump = cand[a_best, np.arange(W)]
         jump_from = ex_state[a_best]
         # From the filler into a word start (no history: as a line start), and from any word end into the filler.
-        fill_in = score[filler] + np.array([LINE_START if not first_of_line[b] else 0.0 for b in range(W)]) + LINE_START * 0
+        fill_in = score[filler] + np.array([FAR if not first_of_line[b] else 0.0 for b in range(W)]) + entry_extra
         use_fill = fill_in > jump
         jump = np.where(use_fill, fill_in, jump)
         jump_from = np.where(use_fill, filler, jump_from)
@@ -135,7 +140,7 @@ def viterbi(logp, word_tokens, line_of, first_of_line):
         if into_fill > best[filler]:
             best[filler] = into_fill
             arg[filler] = ex_state[ex_score.argmax()]
-        score = best + np.where(labels >= 0, logp[t, emit_idx], FILLER_FRAME)
+        score = best + np.where(labels >= 0, logp[t, emit_idx], fill_frame[t])
         back[t] = arg
     # The path may end at any word's end, or in the filler.
     ends = np.concatenate([exit_a, exit_b, [filler]])
@@ -161,16 +166,21 @@ def words_from_path(path, labels, word_of, logp, t0):
         if entered:
             if cur:
                 out.append(cur)
-            cur = [w, t, t, []]
+            cur = [w, t, t, [], None, None]
         cur[2] = t
         if labels[s] > 0:
             cur[3].append(math.exp(logp[t, emit_idx[s]]))
+            if cur[4] is None:
+                cur[4] = t
+            cur[5] = t
     if cur:
         out.append(cur)
     res = []
-    for w, a, b, probs in out:
-        # A word starts at its first letter, not at the blank before it.
-        res.append((w, t0 + a / FPS, t0 + (b + 1) / FPS, round(float(np.mean(probs)) if probs else 0.0, 2)))
+    for w, a, b, probs, first, last in out:
+        if first is None:
+            continue  # only blanks: no letter of it was heard
+        # A word runs from its first letter to its last, not over the blanks around it.
+        res.append((w, t0 + first / FPS, t0 + (last + 1) / FPS, round(float(np.mean(probs)) if probs else 0.0, 2)))
     return res
 
 
@@ -213,9 +223,12 @@ def emissions(model, torch, clip):
     return np.concatenate(parts) if parts else np.zeros((0, 1))
 
 
-def build(y, timing, extra, model, tokenizer, torch):
-    lines = [l for l in timing.get('lines', []) if isinstance(l, dict) and l.get('gur')]
-    lines += [l for l in extra if isinstance(l, dict) and l.get('gur')]
+def build(y, timing, extra, model, tokenizer, torch, vowels=()):
+    heading = lambda g: any(x in g for x in ('ੴ', 'ਮਹਲਾ', 'ਰਾਗੁ', 'ਘਰੁ'))
+    lines = [dict(l, _cost=0.0) for l in timing.get('lines', []) if isinstance(l, dict) and l.get('gur')]
+    # Lines found by a search (an opening line) cost nothing more; other lines of the shabad a little more to start.
+    lines += [dict(l, _cost=0.0 if str(l.get('why', '')).startswith('search') else OTHER_LINE) for l in extra if isinstance(l, dict) and l.get('gur')]
+    lines = [l for l in lines if not heading(l['gur'])]
     words, line_of, first_of_line, index_in_line = [], [], [], []
     for li, l in enumerate(lines):
         ws = split_words(l['gur'])
@@ -236,7 +249,7 @@ def build(y, timing, extra, model, tokenizer, torch):
         lp = emissions(model, torch, clip)
         if len(lp) < 5:
             continue
-        path, labels, word_of = viterbi(lp, toks, line_of, first_of_line)
+        path, labels, word_of = viterbi(lp, toks, line_of, first_of_line, vowels, [l['_cost'] for l in lines])
         found += words_from_path(path, labels, word_of, lp, a)
     # Phrases: words going on in order inside one line; anything else starts a new phrase.
     phrases = []
@@ -277,7 +290,16 @@ def selftest():
     path, labels, word_of = viterbi(lp, toks, line_of, first)
     got = [w for w, *_ in words_from_path(path, labels, word_of, lp, 0.0)]
     assert got == [0, 1, 0, 2], got
-    print('selftest ok: sung ab cd ab ef ->', got)
+    # A held vowel between two words (token 7, not a letter of either word) goes to "no words", and each word ends at
+    # its last letter.
+    seq2 = [1, 1, 2, 2] + [7] * 40 + [3, 3, 4, 4]
+    lp2 = np.full((len(seq2), 8), math.log(0.01))
+    for t, k in enumerate(seq2):
+        lp2[t, k] = math.log(0.9)
+    path, labels, word_of = viterbi(lp2, toks, line_of, first, filler_tokens=[7])
+    ws = words_from_path(path, labels, word_of, lp2, 0.0)
+    assert [w for w, *_ in ws] == [0, 1] and ws[0][2] <= 4 / FPS + 1e-9 and ws[1][1] >= 44 / FPS - 1e-9, ws
+    print('selftest ok: sung ab cd ab ef ->', [int(x) for x in got], '; a held vowel is no word:', [(int(w), a, b) for w, a, b, _ in ws])
 
 
 def main():
@@ -301,7 +323,8 @@ def main():
     bundle = torchaudio.pipelines.MMS_FA
     model = bundle.get_model(with_star=False); model.eval()
     y, _ = librosa.load(a.vocals, sr=SR, mono=True)
-    r = build(y, timing, extra, model, bundle.get_tokenizer(), torch)
+    d = bundle.get_dict()
+    r = build(y, timing, extra, model, bundle.get_tokenizer(), torch, [d[c] for c in 'aeiou' if c in d])
     write_whole(a.out, r)
     print(f"phrases: {r['phrases_count']}, timed lines met {r['timed_lines_met']}, score {r['mean_score']}, deployable {r['deployable']}", flush=True)
     for p in r['phrases']:
