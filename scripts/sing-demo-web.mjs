@@ -106,7 +106,18 @@ const page = await context.newPage();
 const errors = [];
 page.on('pageerror', (e) => errors.push(e.message));
 let shot = 0;
-const snap = async (name) => { shot++; await page.screenshot({ path: join(OUT, `${String(shot).padStart(2, '0')}-${name}.png`) }); };
+// Each screenshot is also printed into the log (a small JPEG, base64, after "SHOT name"), so it can be looked at from the
+// run's log alone.
+const snap = async (name) => {
+  shot++;
+  await page.screenshot({ path: join(OUT, `${String(shot).padStart(2, '0')}-${name}.png`) });
+  const jpg = await page.screenshot({ type: 'jpeg', quality: 45 });
+  console.log(`SHOT ${String(shot).padStart(2, '0')}-${name} ${jpg.toString('base64')}`);
+};
+const requests = [];
+page.on('requestfailed', (r) => requests.push(`${r.failure()?.errorText} ${r.url()}`));
+page.on('response', (r) => { if (r.status() >= 400) requests.push(`${r.status()} ${r.url()}`); });
+page.on('console', (m) => { if (m.type() === 'error' || m.type() === 'warning') errors.push(`console ${m.type()}: ${m.text().slice(0, 200)}`); });
 const music = () => page.evaluate(() => { const m = window.__music(); return m ? { src: m.currentSrc || m.src, t: m.currentTime, rate: m.playbackRate, volume: m.volume } : null; });
 const visible = (text) => page.getByText(text, { exact: false }).first();
 
@@ -228,8 +239,10 @@ try {
 } catch (e) {
   check('the demo ran to the end', false, e.message.split('\n')[0]);
   await snap('stopped').catch(() => {});
+  console.log('PAGE TEXT:', (await page.innerText('body').catch(() => '')).slice(0, 1500).replace(/\n+/g, ' | '));
 }
-check('no page errors', !errors.length, errors.slice(0, 3).join(' | '));
+check('no page errors', !errors.filter((e) => !e.startsWith('console warning')).length, errors.slice(0, 6).join(' | '));
+if (requests.length) console.log('REQUESTS THAT FAILED:', requests.slice(0, 15).join(' || '));
 await context.close();
 await browser.close();
 server.close();
