@@ -5,7 +5,7 @@
 # Everything stays under L:\Gurbani App Data. No internet, no Claude, no tokens. Windows PowerShell 5.1.
 & {
   $ErrorActionPreference = 'Stop'
-  Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass -Force
+  try { Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass -Force } catch {}
   $Root = 'L:\Gurbani App Data'
   $Kit = Join-Path $Root 'sing-kit'
   $Prep = Join-Path $Kit 'sing-prep.ps1'
