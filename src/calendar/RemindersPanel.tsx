@@ -31,7 +31,8 @@ export function ReminderNote() {
   const { webPush } = useReminderList();
   // On the web it says whether the server sends this browser its reminders while the page is closed (syncWebPush).
   const canPush = isWeb && typeof window !== 'undefined' && 'PushManager' in window && typeof navigator !== 'undefined' && 'serviceWorker' in navigator;
-  const text = !isWeb ? w.phoneNote : webPush === 'on' || (canPush && (webPush === 'unknown' || webPush === 'off' || webPush === 'denied')) ? w.webPushNote : w.webNote;
+  // 'off' (no reminders yet) can still get them closed once one is added; 'denied' cannot until notifications are allowed.
+  const text = !isWeb ? w.phoneNote : webPush === 'on' || (canPush && (webPush === 'unknown' || webPush === 'off')) ? w.webPushNote : w.webNote;
   return <Text style={[type.small, { color: t.sub, marginBottom: 8 }]}>{text}</Text>;
 }
 

@@ -225,7 +225,11 @@ const setWebPush = (v: WebPush) => { if (webPush !== v) { webPush = v; emit(); }
 // forgets this browser). Needs notifications allowed; it never asks for them itself.
 let syncing: Promise<WebPush> | null = null;
 type PushFire = { at: number; title: string; body: string; tag: string };
+// The test reminder waiting to be sent: added to every sync until its time has passed, so a change made meanwhile
+// does not drop it from the server's list.
+let pendingTest: PushFire | null = null;
 export function syncWebPush(now = new Date(), extra?: PushFire): Promise<WebPush> {
+  if (extra) pendingTest = extra;
   if (!isWeb()) return Promise.resolve('off');
   const run = async (): Promise<WebPush> => {
     await load();
@@ -237,14 +241,15 @@ export function syncWebPush(now = new Date(), extra?: PushFire): Promise<WebPush
       if (!info || !info.vapidKey) return 'unsupported';
       const reg = (await navigator.serviceWorker.getRegistration('/')) || (await navigator.serviceWorker.register('/app-sw.js', { updateViaCache: 'none' }));
       await navigator.serviceWorker.ready;
-      const fires = extra ? [extra, ...pushFires(list, now, lastLang)].slice(0, PUSH_MAX) : pushFires(list, now, lastLang);
+      if (pendingTest && pendingTest.at <= Date.now()) pendingTest = null;
+      const fires = pendingTest ? [pendingTest, ...pushFires(list, now, lastLang)].slice(0, PUSH_MAX) : pushFires(list, now, lastLang);
       let sub = await reg.pushManager.getSubscription();
       if (!sub && !fires.length) return 'off';
       sub ??= await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64ToBytes(info.vapidKey) });
       const json = sub.toJSON();
       const r = await fetch(`${API_URL}/api/reminders/push`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ subscription: { endpoint: json.endpoint, keys: json.keys }, fires }) });
       if (!r.ok) return 'failed';
-      return pushFires(list, now, lastLang).length ? 'on' : 'off';
+      return fires.length ? 'on' : 'off';
     } catch { return 'failed'; }
   };
   // One at a time; a change made while one runs is sent right after it.
