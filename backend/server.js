@@ -74,6 +74,7 @@ const kirtanLocal = require('./kirtanlocal');
 const rowHide = require('./rowhide');
 const kirtanRemoved = require('./kirtanremoved');
 const singPitch = require('./singpitch');
+const singWords = require('./singwords');
 const shabadNotes = require('./shabadnotes');
 const ragiNames = require('./raginames');
 const { filterRows } = require('./searchkey.js');
@@ -747,6 +748,20 @@ function trackPitch(id) {
   pitchCache.set(id, { m, data });
   return data;
 }
+// Sing word timings (backend/singwords.js): DATA_DIR/singwords/<id>.json, checked when they change.
+const singWordsDir = path.join(DATA_DIR, 'singwords');
+const singWordsCache = new Map();
+function trackSingWords(id) {
+  if (!/^[0-9a-f]{12}$/.test(id)) return null;
+  const f = path.join(singWordsDir, id + '.json'), m = mtimeOf(f);
+  if (!m) { singWordsCache.delete(id); return null; }
+  const c = singWordsCache.get(id);
+  if (c && c.m === m) return c.data;
+  let data = null;
+  try { data = singWords.checkWords(JSON.parse(fs.readFileSync(f, 'utf8')), id); } catch (e) { console.error(`singwords/${id}.json not loaded:`, e.message); }
+  singWordsCache.set(id, { m, data });
+  return data;
+}
 // What karaoke a Library track has, by exactly the rules of its /words and /lines routes (so a "Sing karaoke" button in
 // the app never opens empty): 'lines' (kirtan line timings, grade A or B, deployable), 'words' (word timings), else ''.
 function karaokeOf(id) {
@@ -820,6 +835,7 @@ function sendCached(req, res, obj) {
 //   /api/library/track/:id/lines          its kirtan line timings (also 404 unless graded A or B and deployable)
 //   /api/library/track/:id/backing        its music-only track (feat_sing_backing on, lines served, singbacking/<id>.m4a; else 404)
 //   /api/library/track/:id/pitch          its tune guide (feat_sing_guide on, lines served, a usable singpitch file; else { id, none })
+//   /api/library/track/:id/singwords      its word timings for the Sing screen (the same rules, a usable singwords file)
 //   /api/library/bani/:baniId/tracks      [{ id, title, artist, album, audioUrl, credit }] with timings for that BaniDB bani ([] when none)
 function libraryRoute(req, res, parts, url) {
   // The karaoke lines of a kirtan track are also served while only the Kirtan library (feat_kirtan_library) is on: its
@@ -828,7 +844,7 @@ function libraryRoute(req, res, parts, url) {
   // track, the ragi list and a ragi's tracks, for the kirtan heading only (the Kirtan library's own tracks).
   const cfg = loadConfig();
   // The tune guide follows the lines: served with them, for the same tracks (feat_sing_guide also has to be on).
-  const linesOnly = parts.length === 5 && parts[2] === 'track' && (parts[4] === 'lines' || parts[4] === 'pitch' || parts[4] === 'backing');
+  const linesOnly = parts.length === 5 && parts[2] === 'track' && (parts[4] === 'lines' || parts[4] === 'pitch' || parts[4] === 'singwords' || parts[4] === 'backing');
   const kirtanOnly = cfg.feat_library === 'off' && cfg.feat_kirtan_library === 'on';
   const kh = kirtanLib.KIRTAN_HEADING;
   const ragiCall = kirtanOnly && ((parts.length === 4 && parts[2] === 'track')
@@ -858,6 +874,12 @@ function libraryRoute(req, res, parts, url) {
     const known = !!(index && index.track(parts[3]));
     const tune = known && cfg.feat_sing_guide === 'on' && librarySettings().words[parts[3]] !== false && trackLines(parts[3]) ? trackPitch(parts[3]) : null;
     return tune && singPitch.servablePitch(tune) ? sendCached(req, res, tune) : send(res, known ? 200 : 404, known ? { id: parts[3], none: true } : { error: 'No such track' });
+  }
+  // Word timings for the Sing screen (feat_sing_guide): served for the same tracks as the tune guide.
+  if (parts.length === 5 && parts[2] === 'track' && parts[4] === 'singwords') {
+    const known = !!(index && index.track(parts[3]));
+    const w = known && cfg.feat_sing_guide === 'on' && librarySettings().words[parts[3]] !== false && trackLines(parts[3]) ? trackSingWords(parts[3]) : null;
+    return w && singWords.servableWords(w) ? sendCached(req, res, w) : send(res, known ? 200 : 404, known ? { id: parts[3], none: true } : { error: 'No such track' });
   }
   // Music only (feat_sing_backing): the backing track made on the PC without the ragi's voice, for the same tracks as
   // the lines, from DATA_DIR/singbacking/<id>.m4a, with byte ranges so the player can seek. GET or HEAD.

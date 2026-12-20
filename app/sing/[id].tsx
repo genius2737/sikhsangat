@@ -26,7 +26,8 @@ import { StateNote } from '@/page/parts';
 import { useContent } from '@/content';
 import { useListen } from '@/listen/PlayerProvider';
 import { usePlaybackTime } from '@/library/SyncedText';
-import { useKirtanLinesState, useTuneState } from '@/library/hooks';
+import { useKirtanLinesState, useSingWords, useTuneState } from '@/library/hooks';
+import { matchWords, wordsLit } from '@/sing/words';
 import { backingUrl, hasBacking } from '@/library/api';
 import { lineText } from '@/library/kirtansync';
 import { centsOff, matchTune, onTune } from '@/library/singGuide';
@@ -59,6 +60,10 @@ export default function Sing() {
   const { item, phase, currentTime, speed, duration, volume: musicLevel } = listen;
   const { tm, state: linesState } = useKirtanLinesState(trackId || null);
   const { tune, state: tuneState } = useTuneState(trackId || null, on('sing_guide'));
+  // When each word is sung (measured from the ragi's voice): each word goes bold at its own moment. Lines without them
+  // fill along the tune instead.
+  const { words: sungWords, state: wordsState } = useSingWords(trackId || null, on('sing_guide'));
+  const wordTimes = useMemo(() => (tm ? matchWords(tm, sungWords) : []), [tm, sungWords]);
   const matched = useMemo(() => (tm ? matchTune(tm, tune) : []), [tm, tune]);
   // The recording's entry, for its title, ragi and address: from the same list as Sing Kirtan.
   // While the tune guide is on, Sing Kirtan lists only the recordings with a tune: the same small list here. A page
@@ -296,7 +301,7 @@ export default function Sing() {
   if (!trackId) return <Screen><Stack.Screen options={{ title: 'Sing' }} /><StateNote art={EmptyListen} body="This recording could not be found." /></Screen>;
   if (!on('kirtan_library')) return <Screen><Stack.Screen options={{ title: 'Sing' }} /><StateNote art={EmptyListen} body="The Kirtan library is not switched on in this version of the app." /></Screen>;
   if (!tm && linesState !== 'loading') return <Screen><Stack.Screen options={{ title: 'Sing' }} /><StateNote art={EmptyListen} body={linesState === 'failed' ? 'The words could not be loaded. Check the connection and open it again.' : 'This recording has no karaoke lines to sing with yet.'} /></Screen>;
-  const loading = !tm || (!entry && !gaveUp && (lib.state === 'loading' || lib.hasMore || lib.loadingMore)) || (on('sing_guide') && tuneState === 'loading') || backing === null;
+  const loading = !tm || (!entry && !gaveUp && (lib.state === 'loading' || lib.hasMore || lib.loadingMore)) || (on('sing_guide') && (tuneState === 'loading' || wordsState === 'loading')) || backing === null;
   if (loading) return <Screen><Stack.Screen options={{ title: 'Sing' }} /><ActivityIndicator accessibilityLabel="Loading" style={{ marginTop: 40 }} /></Screen>;
   if (!entry) return <Screen><Stack.Screen options={{ title: 'Sing' }} /><StateNote art={EmptyListen} body={gaveUp || lib.state === 'offline' || lib.state === 'error' ? 'The recording could not be loaded. Check the connection and open it again.' : 'This recording has no karaoke lines to sing with.'} /></Screen>;
   const title = entry.title;
@@ -370,7 +375,7 @@ export default function Sing() {
             </View>
           ) : null}
           <Text style={[type.small, { color: t.onNavySub }]}>
-            The words fill as the ragi sings them: the timings are per line, so the fill follows the singing closely, not to each syllable. The microphone is used to show your note and score you; your recording stays on this device.
+            {wordTimes.some(Boolean) ? 'Each word goes bold at the moment the ragi sings it (measured from the ragi\'s own voice).' : 'The words fill along the ragi\'s tune: this recording has line timings only, so the fill follows the singing closely, not word by word.'} The microphone is used to show your note and score you; your recording stays on this device.
           </Text>
         </Card>
         <SectionTitle title="The words (tap a line to start there)" />
@@ -391,7 +396,8 @@ export default function Sing() {
   const k = lineAt(tm, now);
   const n = k >= 0 ? k : nextLine(tm, now);
   const words = n >= 0 ? splitWords(joinClosingMarks(lineText(tm, n))) : [];
-  const fill = k >= 0 ? litWords(wordWeights(words), lineProgress(tm.sequence[k].start, tm.sequence[k].end, matched[k] ?? null, now)) : { current: -1, lit: words.map(() => false) };
+  const fill = k >= 0 && wordTimes[k] && wordTimes[k]!.length === words.length ? wordsLit(wordTimes[k]!, now)
+    : k >= 0 ? litWords(wordWeights(words), lineProgress(tm.sequence[k].start, tm.sequence[k].end, matched[k] ?? null, now)) : { current: -1, lit: words.map(() => false) };
   const nextWords = n >= 0 && n + 1 < tm.sequence.length ? joinClosingMarks(lineText(tm, k >= 0 ? k + 1 : n + 1)) : '';
   const cd = countdown(tm, now);
   const score = sessionScore(scores);

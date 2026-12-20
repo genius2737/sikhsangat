@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import * as S from './studio.ts';
 import { floatTo16, wavOf } from './wav.ts';
+import * as W from './words.ts';
 
 let n = 0;
 const test = (name, fn) => { fn(); n++; console.log(`ok  : ${name}`); };
@@ -100,6 +101,23 @@ test('the grade beside the score, and the voice timing on hearing back', () => {
   assert.equal(S.trackTimeFor(j, 15, 4, 0, 0.75), 18);
   assert.equal(S.trackTimeFor(j, 15, 12, 0, 0.75), 63);
   assert.equal(S.takeTimeFor(j, 15, 63, 0.75), 12);
+});
+
+test('word timings: each word goes bold at its own start, matched to the line on screen', () => {
+  const gur = 'ਤੂੰ ਸਾਗਰੋ ਰਤਨਾਗਰੋ ਰਾਮ ॥';
+  const tm = { id: 'x', tier: 'line-level', text: '', lines: new Map([[7, { id: 7, shabad: 1, ang: 1, line: 1, gur }]]), sequence: [{ lineId: 7, start: 10, end: 16 }, { lineId: 7, start: 20, end: 26 }] };
+  const raw = { id: 'x', kind: 'sing-words', version: 1, segments: [
+    { line_id: 7, start: 10.05, end: 16, words: [{ w: 'ਤੂੰ', start: 10.1, end: 10.6 }, { w: 'ਸਾਗਰੋ', start: 10.7, end: 12 }, { w: 'ਰਤਨਾਗਰੋ', start: 12.4, end: 14 }, { w: 'ਰਾਮ ॥', start: 14.5, end: 15.8 }] },
+    { line_id: 7, start: 20, end: 26, words: [{ w: 'ਤੂੰ', start: 20.1, end: 20.6 }] },
+  ] };
+  const sw = W.parseSingWords(raw, 'x');
+  const m = W.matchWords(tm, sw);
+  assert.equal(m[0].length, 4);
+  assert.equal(m[1], null, 'words that are not the words on the screen are not used');
+  assert.deepEqual(W.wordsLit(m[0], 10.05).lit, [false, false, false, false]);
+  assert.deepEqual(W.wordsLit(m[0], 12.4), { current: 2, lit: [true, true, true, false] });
+  assert.equal(W.parseSingWords({ ...raw, kind: 'sing-pitch' }, 'x'), null);
+  assert.equal(W.matchWords(tm, null)[0], null);
 });
 
 console.log(`${n} sing studio tests passed`);

@@ -1,13 +1,14 @@
 <#
 Sangat Saathi sing-along prep: for every Kirtan library track with karaoke lines (grade A or B), separate the ragi's
-voice on this PC, measure the notes the ragi sings in each line (the pitch guide), and optionally make a backing track.
+voice on this PC, measure the notes the ragi sings in each line (the pitch guide), time each word of each line (when it
+is sung, for the Sing screen's word-by-word fill), and optionally make a backing track.
 Runs locally, one track at a time, safe to stop and resume. No Claude and no internet per track.
 
   -Action setup     check ffmpeg and Python 3.11, make the venv, install the free tools, download the model, self-test
   -Action run       prep the tracks ( -Ids a,b   -Max n   -Backing   -Force   -Threads n )
   -Action status    counts, the track it is on, the last results
   -Action stop      stop after the current track
-  -Action deploy    copy the pitch files marked deployable, and the music-only tracks, to the backend data folder ( -DryRun )
+  -Action deploy    copy the pitch and word timing files marked deployable, and the music-only tracks, to the backend data folder ( -DryRun )
 
 Tracks deleted in the dashboard (DATA_DIR\kirtan-removed.json) are skipped, also when deleted while a run goes on.
 Everything it writes, caches and temp files included, stays under -AppRoot (L: by default), never on C:.
@@ -43,6 +44,7 @@ if (-not $Timings) { $Timings = Join-Path $DataDir 'wordsync' }
 $RemovedFile = Join-Path $DataDir 'kirtan-removed.json'
 $PitchOut = Join-Path $SingHome 'out\pitch'
 $BackingOut = Join-Path $SingHome 'out\backing'
+$WordsOut = Join-Path $SingHome 'out\words'
 $WorkRoot = Join-Path $SingHome 'work'
 $LogDir = Join-Path $SingHome 'logs'
 $StateDir = Join-Path $SingHome 'state'
@@ -123,7 +125,7 @@ function Set-ToolEnvironment {
 }
 
 if (-not (Test-Path (Split-Path $AppRoot -Qualifier))) { Stop-WithMessage "Drive $(Split-Path $AppRoot -Qualifier) is not available. Pass -AppRoot with the folder that holds audio-library." }
-foreach ($d in $SingHome, $PitchOut, $BackingOut, $WorkRoot, $LogDir, $StateDir, (Join-Path $SingHome 'tmp'), (Join-Path $SingHome 'cache\numba'), (Join-Path $SingHome 'cache\pip')) {
+foreach ($d in $SingHome, $PitchOut, $BackingOut, $WordsOut, $WorkRoot, $LogDir, $StateDir, (Join-Path $SingHome 'tmp'), (Join-Path $SingHome 'cache\numba'), (Join-Path $SingHome 'cache\pip')) {
   New-Item -ItemType Directory -Force -Path $d | Out-Null
 }
 
@@ -236,6 +238,17 @@ if ($Action -eq 'deploy') {
     if ($DryRun) { Write-Host "would copy $($f.Name)" } else { New-Item -ItemType Directory -Force -Path $bdest | Out-Null; Copy-Item -Force $f.FullName (Join-Path $bdest $f.Name) }
   }
   if ($DryRun) { Write-Host "$b music-only tracks would be copied to $bdest" } else { Write-Log "deploy: $b music-only tracks copied to $bdest" }
+  # The word timings (when each word is sung) go to DATA_DIR\singwords, for the Sing screen's word-by-word fill.
+  $wdest = Join-Path $DataDir 'singwords'
+  $w = 0
+  foreach ($f in (Get-ChildItem -Path $WordsOut -Filter '*.json' -File -ErrorAction SilentlyContinue)) {
+    $j = Read-JsonFile $f.FullName
+    if (($null -eq $j) -or ($j.kind -ne 'sing-words') -or ($j.deployable -ne 'yes')) { continue }
+    if ($removed.ContainsKey($f.BaseName)) { continue }
+    $w++
+    if ($DryRun) { Write-Host "would copy $($f.Name)" } else { New-Item -ItemType Directory -Force -Path $wdest | Out-Null; Copy-Item -Force $f.FullName (Join-Path $wdest $f.Name) }
+  }
+  if ($DryRun) { Write-Host "$w word timing files would be copied to $wdest" } else { Write-Log "deploy: $w word timing files copied to $wdest" }
   exit 0
 }
 
@@ -260,9 +273,11 @@ try {
     if (($Max -gt 0) -and ($count -ge $Max)) { break }
     $pitchFile = Join-Path $PitchOut ($t.Id + '.json')
     $backFile = Join-Path $BackingOut ($t.Id + '.m4a')
+    $wordsFile = Join-Path $WordsOut ($t.Id + '.json')
     $needPitch = $Force -or -not (Test-Path $pitchFile)
+    $needWords = $Force -or -not (Test-Path $wordsFile)
     $needBack = $Backing -and ($Force -or -not (Test-Path $backFile))
-    if (-not $needPitch -and -not $needBack) { continue }
+    if (-not $needPitch -and -not $needBack -and -not $needWords) { continue }
     $audio = Join-Path $AudioDir ($t.Id + '.mp3')
     $stamp = Get-Date -Format 's'
     if (-not (Test-Path $audio)) {
@@ -287,6 +302,11 @@ try {
         Write-Log "track $($t.Id): measuring the notes"
         $code = Invoke-Python @('-I', (Join-Path $KitDir 'pitch_line.py'), '--vocals', $vocals, '--timing', $t.Timing, '--out', $pitchFile) "$logBase.pitch"
         if ($code -ne 0) { throw ('pitch failed: ' + (Get-Tail "$logBase.pitch.err.txt" 3)) }
+      }
+      if ($needWords) {
+        Write-Log "track $($t.Id): timing each word"
+        $code = Invoke-Python @('-I', (Join-Path $KitDir 'sing_words.py'), '--vocals', $vocals, '--timing', $t.Timing, '--out', $wordsFile) "$logBase.words"
+        if ($code -ne 0) { throw ('word timing failed: ' + (Get-Tail "$logBase.words.err.txt" 3)) }
       }
       $j = Read-JsonFile $pitchFile
       if ($j) { $voiced = $j.voiced_in_lines; $deployable = $j.deployable }
