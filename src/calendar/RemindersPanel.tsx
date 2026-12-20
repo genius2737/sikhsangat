@@ -12,7 +12,7 @@ import { pressedState } from '@/a11y';
 import { useAppLang } from '@/onboarding/store';
 import { type CalEvent, formatDate } from './logic';
 import { type Draft, type Reminder, DEFAULT_TIME, TITLE_MAX, draftForEvent, draftOf, hhmm, nextFires, yearly } from './remind';
-import { askPermission, currentPermission, sendTestIn1Minute, setReminderLang, useReminderList } from './remindStore';
+import { askPermission, currentPermission, currentWebPush, sendTestIn1Minute, setReminderLang, useReminderList } from './remindStore';
 import { reminderWords } from './remindStrings';
 
 const isWeb = Platform.OS === 'web';
@@ -28,7 +28,12 @@ function useWords() {
 export function ReminderNote() {
   const w = useWords();
   const t = useTheme();
-  return <Text style={[type.small, { color: t.sub, marginBottom: 8 }]}>{isWeb ? w.webNote : w.phoneNote}</Text>;
+  const { webPush } = useReminderList();
+  // On the web it says whether the server sends this browser its reminders while the page is closed (syncWebPush).
+  const canPush = isWeb && typeof window !== 'undefined' && 'PushManager' in window && typeof navigator !== 'undefined' && 'serviceWorker' in navigator;
+  // 'off' (no reminders yet) can still get them closed once one is added; 'denied' cannot until notifications are allowed.
+  const text = !isWeb ? w.phoneNote : webPush === 'on' || (canPush && (webPush === 'unknown' || webPush === 'off')) ? w.webPushNote : w.webNote;
+  return <Text style={[type.small, { color: t.sub, marginBottom: 8 }]}>{text}</Text>;
 }
 
 function Row({ r, onEdit, onToggle, onDelete }: { r: Reminder; onEdit: () => void; onToggle: () => void; onDelete: () => void }) {
@@ -161,7 +166,7 @@ export function RemindersPanel({ events }: { events: CalEvent[] }) {
   const [message, setMessage] = useState('');
   const test = async () => {
     const p = await sendTestIn1Minute();
-    setMessage(p === 'granted' || (isWeb && p === 'unsupported') ? w.testSent(isWeb) : p === 'blocked' ? w.blocked : p === 'unsupported' ? w.unsupported : w.denied);
+    setMessage(p === 'granted' || (isWeb && p === 'unsupported') ? w.testSent(isWeb && currentWebPush() !== 'on') : p === 'blocked' ? w.blocked : p === 'unsupported' ? w.unsupported : w.denied);
   };
   return (
     <View accessibilityLabel={w.heading}>

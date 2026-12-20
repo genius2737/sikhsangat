@@ -84,7 +84,7 @@ for (const [width, height] of [[390, 800], [1280, 800]]) {
   await check(`${tag} My reminders panel and the honest web note show`, async () => {
     const t = await body();
     assert(t.includes('My reminders'), 'no My reminders heading');
-    assert(/only while this page is open/.test(t), 'no honest web note');
+    assert(/only while it is open|even when this page is closed/.test(t), 'no honest web note');
     assert(/No reminders yet/.test(t), 'no empty state');
   });
   await check(`${tag} add a custom yearly reminder; it is listed with its next time`, async () => {

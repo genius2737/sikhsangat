@@ -60,4 +60,16 @@ await test('web: no phone scheduling; permission API is used', async () => {
   assert.equal(await S.askPermission(), 'unsupported');
   globalThis.__os = 'android';
 });
-console.log(`reminders store: ${passed}/6 tests passed`);
+await test('the server is given every coming time of each reminder that is on, with the tag the page uses', async () => {
+  const now = new Date(2026, 11, 20, 8, 0);
+  const on = { id: 'r1', eventId: null, title: 'Birthday', month: 12, day: 25, year: null, hour: 7, minute: 5, leadDays: 0, on: true };
+  const off = { ...on, id: 'r2', on: false };
+  const f = S.pushFires([on, off], now, 'en');
+  assert.equal(f.length, 2, 'within 399 days: 25 Dec this year and next year');
+  assert.equal(f[0].tag, `r1:${f[0].at}`);
+  assert.equal(new Date(f[0].at).getDate(), 25);
+  assert.ok(f[0].title && f[0].body);
+  assert.ok(f.every((x) => x.tag.startsWith('r1:')), 'a reminder that is off is not sent');
+  assert.equal(S.pushFires([], now).length, 0);
+});
+console.log(`reminders store: ${passed}/7 tests passed`);
