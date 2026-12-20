@@ -69,7 +69,8 @@ function walk(root, dest, out, skipped) {
   const stack = [path.resolve(root)];
   while (stack.length) {
     const dir = stack.pop();
-    if (dir.toLowerCase().startsWith(destKey)) continue;
+    const key = dir.toLowerCase();
+    if (key === destKey || key.startsWith(destKey + path.sep)) continue;
     let list; try { list = fs.readdirSync(dir, { withFileTypes: true }); } catch { skipped.unreadable++; continue; }
     for (const d of list) {
       const full = path.join(dir, d.name);
@@ -178,11 +179,11 @@ function dryRun(dataDir, scans, dest, outDir) {
     return {
       Action: r.action, Ragi: r.ragi, Level: r.level, How: r.how, Title: r.title, Bytes: r.bytes, File: r.file,
       Target: t ? path.join(dest, ...t.rel.split('/')) : '', AlreadyCopied: t && t.there ? 'yes' : '',
-      Swap: r.swap, Replaces: r.replaces, LinkTitle: r.linkTitle, LinkSource: (byEntry.get(r.swap || r.replaces) || {}).source || '', Note: r.note,
+      Swap: r.swap, Replaces: r.replaces, LinkTitle: r.linkTitle, LinkRagi: r.linkRagi, LinkSource: (byEntry.get(r.swap || r.replaces) || {}).source || '', Note: r.note,
     };
   });
   fs.mkdirSync(outDir, { recursive: true });
-  const HEAD = ['Action', 'Ragi', 'Level', 'How', 'Title', 'Bytes', 'File', 'Target', 'AlreadyCopied', 'Swap', 'Replaces', 'LinkTitle', 'LinkSource', 'Note'];
+  const HEAD = ['Action', 'Ragi', 'Level', 'How', 'Title', 'Bytes', 'File', 'Target', 'AlreadyCopied', 'Swap', 'Replaces', 'LinkTitle', 'LinkRagi', 'LinkSource', 'Note'];
   writeFile(path.join(outDir, 'plan.csv'), toCsv(HEAD, out));
   const review = out.filter((r) => r.Action === 'review');
   writeFile(path.join(outDir, 'review.csv'), toCsv(HEAD, review));
@@ -220,8 +221,11 @@ function apply(dataDir, dest, planFile) {
   const idxFile = path.join(dataDir, KL.FILE);
   const old = KL.cleanFile(readJson(idxFile, null));
   const items = new Map(old.root && path.resolve(old.root).toLowerCase() === path.resolve(dest).toLowerCase() ? old.items.map((it) => [it.file.toLowerCase(), it]) : []);
+  // Only what is not copied yet needs space.
+  const sizeOf = (f) => { try { return fs.statSync(f).size; } catch { return -1; } };
+  const probe = new Set();
+  const need = rows.reduce((n, r) => { const b = sizeOf(r.File); return b < 0 || targetFor(dest, String(r.Ragi).trim(), path.basename(r.File), probe, b).there ? n : n + b; }, 0);
   const used = new Set();
-  const need = rows.reduce((n, r) => n + (Number(r.Bytes) || 0), 0);
   try { const st = fs.statfsSync(fs.existsSync(dest) ? dest : path.parse(path.resolve(dest)).root); if (need > st.bavail * st.bsize) throw new Error(`Not enough space: ${gb(need)} to copy, ${gb(st.bavail * st.bsize)} free. Nothing was copied.`); } catch (e) { if (/Not enough/.test(e.message)) throw e; }
   let copied = 0, there = 0, missing = 0, failed = 0;
   rows.forEach((r, i) => {
@@ -235,8 +239,10 @@ function apply(dataDir, dest, planFile) {
       if (fs.statSync(to).size !== st.size) { failed++; fs.unlinkSync(to); console.log(`Not copied (size differs): ${r.File}`); return; }
       copied++;
     } else there++;
-    const swap = /^library:[0-9a-f]{12}$/.test(r.Swap || '') ? r.Swap : '';
-    const replaces = String(r.Replaces || '').split(/\s*;\s*/).filter(Boolean);
+    // A link is taken away only for the ragi it was matched to: a Ragi changed by hand keeps every link.
+    const sameRagi = !String(r.LinkRagi || '').trim() || String(r.LinkRagi).trim() === ragi;
+    const swap = sameRagi && /^library:[0-9a-f]{12}$/.test(r.Swap || '') ? r.Swap : '';
+    const replaces = sameRagi ? String(r.Replaces || '').split(/\s*;\s*/).filter(Boolean) : [];
     items.set(t.rel.toLowerCase(), { id: itemId(t.rel), file: t.rel, ragi, title: String(r.Title || '').trim() || path.basename(r.File, path.extname(r.File)), swap, replaces, bytes: st.size });
     if ((i + 1) % 200 === 0) console.log(`  ${i + 1} of ${rows.length}`);
   });

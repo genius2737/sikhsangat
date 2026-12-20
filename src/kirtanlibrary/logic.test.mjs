@@ -139,6 +139,8 @@ test('our own kirtan copies play from our own server; any other path is left out
   assert.equal(p.items[0].audio, 'http://192.168.1.5:4000/api/kirtan-local/a000000000000001');
   assert.equal(tapAction(p.items[0]), 'play'); assert.equal(toPlayerItem(p.items[0]).url, p.items[0].audio);
   assert.deepEqual(cleanPage({ items: [own] }).items, [], 'with no server they cannot play, so they are left out');
+  const sneaky = { ...own, id: 'local:x', url: 'http://192.168.1.5:4000/api/kirtan-local/../admin/config', audio: 'http://192.168.1.5:4000/api/kirtan-local/../admin/config' };
+  assert.deepEqual(cleanPage({ items: [sneaky] }, 'http://192.168.1.5:4000').items, [], 'only our copy path itself');
   const again = cleanPage(JSON.parse(JSON.stringify(p)), 'http://192.168.1.5:4000');
   assert.equal(again.items[0].audio, p.items[0].audio, 'the saved first page still plays');
 });

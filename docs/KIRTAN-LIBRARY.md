@@ -196,7 +196,10 @@ where we hold our own copy of a Shabad by a ragi, its outside link goes; every o
   ragi, and take their raga from the entry they replace or from their own title.
 - **App**: our copies come as a path on our own server (`/api/kirtan-local/<id>`); the app plays them from its own
   server address (`cleanPage(raw, API_URL)`), on a home network (http) or through the tunnel (https). Any other path is
-  left out.
+  left out. Asked over https (the tunnel), the server sends the full https address instead, so an app built before this
+  change still plays them.
+- Both switches: the copies are read and served only while `feat_kirtan_library` and `feat_kirtan_local` are on. A copy
+  whose Library track is no longer listed shows as a new entry. A Ragi changed by hand in the plan takes no link away.
 - Off: `kirtan-local.json` is not read, the copies are not served, every link is back as it was.
 - Not yet in the dashboard: Delete and Move to ragi take list rows and Library tracks only, not our new entries
   (`local:<id>`). To change one, edit its row in the plan and apply again, or edit `kirtan-local.json`.

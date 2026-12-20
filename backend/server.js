@@ -1065,13 +1065,14 @@ function kirtanEntries({ withLibrary, allRows = false }) {
   return entries;
 }
 
-// Our own kirtan copies (feat_kirtan_local): the index while the switch is on (at 0 and no items while it is off or
+// Our own kirtan copies (feat_kirtan_local, with the Kirtan library on): the index while the switches are on (at 0 and no items while it is off or
 // there is no file). Read again only when the file changes; a damaged file gives no copies and is logged.
 const LOCAL_FILE = path.join(DATA_DIR, kirtanLocal.FILE);
 let localCache = { at: -1, index: kirtanLocal.cleanFile(null) };
 function localIndex() {
   let at = 0;
-  if (loadConfig().feat_kirtan_local === 'on') { try { at = fs.statSync(LOCAL_FILE).mtimeMs; } catch {} }
+  const c = loadConfig();
+  if (c.feat_kirtan_local === 'on' && c.feat_kirtan_library === 'on') { try { at = fs.statSync(LOCAL_FILE).mtimeMs; } catch {} }
   if (!at) return { at: 0, index: kirtanLocal.cleanFile(null) };
   if (at !== localCache.at) {
     let index = kirtanLocal.cleanFile(null);
@@ -1409,7 +1410,8 @@ const server = http.createServer(async (req, res) => {
       const q = kirtanLib.parseQuery(url.searchParams);
       if (q.error) return send(res, 400, { error: q.error, field: q.field });
       q.opts.scoped = config.feat_search_scopes === 'on';
-      return sendCached(req, res, { version: version(), ...kirtanLib.view(kirtanLib.markKaraoke(kirtanEntries({ withLibrary: true }), karaokeGrades()), q.opts) });
+      // Our own copies' paths become full https addresses when asked over https, for apps built before them.
+      return sendCached(req, res, { version: version(), ...kirtanLocal.absolute(kirtanLib.view(kirtanLib.markKaraoke(kirtanEntries({ withLibrary: true }), karaokeGrades()), q.opts), kirtanLocal.httpsBase(req)) });
     }
     // GET /api/links/:list (official links: shown rows only, 404 while the list's switch is off). The plain /api/:list
     // address answers the same way, so a switched-off list is never served.

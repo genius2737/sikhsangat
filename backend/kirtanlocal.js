@@ -64,16 +64,32 @@ function cleanFile(j) {
 }
 
 const audioPath = (id) => ROUTE + id;
+// The public answer with our copies' paths as full addresses when the app asked over https (through the tunnel), so an
+// app built before our copies existed (it plays https addresses only) still plays them. base: 'https://host' or ''.
+function absolute(answer, base) {
+  if (!base || !/^https:\/\/[a-z0-9.-]+(:\d{1,5})?$/i.test(base)) return answer;
+  const fix = (e) => (e && typeof e.audio === 'string' && e.audio.startsWith(ROUTE) ? { ...e, audio: base + e.audio, url: e.url === e.audio ? base + e.url : e.url } : e);
+  return { ...answer, ...(Array.isArray(answer.items) ? { items: answer.items.map(fix) } : {}), ...(Array.isArray(answer.portals) ? { portals: answer.portals.map(fix) } : {}) };
+}
+// 'https://host' when the request came over https (directly, or through a proxy that says so), else ''.
+function httpsBase(req) {
+  const h = req && req.headers ? req.headers : {};
+  const proto = String(h['x-forwarded-proto'] || '').split(',')[0].trim().toLowerCase();
+  const https = proto === 'https' || /"scheme"\s*:\s*"https"/.test(String(h['cf-visitor'] || '')) || !!(req && req.socket && req.socket.encrypted);
+  const host = String(h.host || '');
+  return https && /^[a-z0-9.-]+(:\d{1,5})?$/i.test(host) ? `https://${host}` : '';
+}
 
 // The Kirtan library's entries with our copies applied (see the top of this file). ragaFromTitle: kirtanlibrary's.
 function applyLocal(entries, index, { ragaFromTitle = () => null } = {}) {
   if (!index || !index.items || !index.items.length) return entries;
   const swaps = new Map(), gone = new Map();
   for (const it of index.items) { if (it.swap) swaps.set(it.swap, it); for (const id of it.replaces) gone.set(id, it); }
-  const out = [], taken = new Map();
+  const out = [], taken = new Map(), swapped = new Set();
   for (const e of entries || []) {
     const sw = swaps.get(e.id);
     if (sw) {
+      swapped.add(sw.id);
       const a = audioPath(sw.id);
       out.push({ ...e, url: a, audio: a, play: 'bar', opens: 'in-app player', source: SOURCE, local: sw.id, row: e.row ? { ...e.row, url: a, page: '' } : e.row });
       continue;
@@ -82,8 +98,9 @@ function applyLocal(entries, index, { ragaFromTitle = () => null } = {}) {
     if (g) { if (!taken.has(g.id)) taken.set(g.id, e); continue; }
     out.push(e);
   }
+  // A copy whose Library track is no longer listed (removed, or gone from library.json) still shows, as a new entry.
   for (const it of index.items) {
-    if (it.swap) continue;
+    if (swapped.has(it.id)) continue;
     const base = taken.get(it.id);
     const byTitle = base && base.raga ? null : ragaFromTitle(it.title);
     out.push({
@@ -199,7 +216,7 @@ function plan(files, entries, { canon = (x) => x } = {}) {
   const seenHash = new Map(), claimed = new Set();
   const rows = [];
   for (const f of files) {
-    const row = { action: 'review', file: f.path, bytes: f.bytes, ragi: '', level: '', how: '', title: '', swap: '', replaces: '', linkTitle: '', note: '' };
+    const row = { action: 'review', file: f.path, bytes: f.bytes, ragi: '', level: '', how: '', title: '', swap: '', replaces: '', linkTitle: '', linkRagi: '', note: '' };
     rows.push(row);
     if (f.sha1 && seenHash.has(f.sha1)) { Object.assign(row, { action: 'duplicate', note: `Same file as ${seenHash.get(f.sha1)}` }); continue; }
     if (f.sha1) seenHash.set(f.sha1, f.path);
@@ -208,7 +225,7 @@ function plan(files, entries, { canon = (x) => x } = {}) {
     const own = /^[0-9a-f]{12}$/.test(stem) ? byTrack.get(stem) : null;
     if (own) {
       Object.assign(row, { action: 'sort', ragi: own.ragi, level: 'sure', how: 'Library track id', title: own.title });
-      if (!claimed.has(own.id)) { claimed.add(own.id); row.swap = own.id; row.linkTitle = own.title; }
+      if (!claimed.has(own.id)) { claimed.add(own.id); row.swap = own.id; row.linkTitle = own.title; row.linkRagi = own.ragi; }
       continue;
     }
     // 2. The ragi from the tags, then the folders, then the file name. Two different sure names: the owner decides.
@@ -217,7 +234,7 @@ function plan(files, entries, { canon = (x) => x } = {}) {
     for (const [where, text] of tries) {
       const r = text ? ragiOf(text, idx, canon) : null;
       if (!r) continue;
-      if (!hit) { hit = r; how = where; continue; }
+      if (!hit || (hit.level !== 'sure' && r.level === 'sure')) { hit = r; how = where; continue; }
       if (r.name !== hit.name && r.level === 'sure' && (where === 'folder' || where.endsWith('tag')) && hit.level === 'sure') { other = `${r.name} (${where})`; break; }
     }
     const title = s(f.tags.title) || stem;
@@ -233,15 +250,15 @@ function plan(files, entries, { canon = (x) => x } = {}) {
     // 3. The same Shabad by the same ragi in the library: the same file name as its link (an exact copy), else one title.
     const mine = byRagi.get(hit.name) || [];
     const exact = mine.filter((e) => e.from === 'library' && e.audio && fileBase(e.audio) === f.name.toLowerCase() && !claimed.has(e.id));
-    if (exact.length === 1) { claimed.add(exact[0].id); Object.assign(row, { swap: exact[0].id, linkTitle: exact[0].title }); continue; }
+    if (exact.length === 1) { claimed.add(exact[0].id); Object.assign(row, { swap: exact[0].id, linkTitle: exact[0].title, linkRagi: exact[0].ragi }); continue; }
     const k = titleKey(title, hit.name) || titleKey(stem, hit.name);
     if (!k) continue;
     const same = mine.filter((e) => titleKey(e.title, hit.name) === k);
-    if (same.length === 1 && !claimed.has(same[0].id)) { claimed.add(same[0].id); Object.assign(row, { replaces: same[0].id, linkTitle: same[0].title }); }
+    if (same.length === 1 && !claimed.has(same[0].id)) { claimed.add(same[0].id); Object.assign(row, { replaces: same[0].id, linkTitle: same[0].title, linkRagi: same[0].ragi }); }
     else if (same.length > 1) row.note = `${same.length} recordings of this Shabad by this ragi in the library: links kept`;
     else if (same.length === 1) row.note = 'Another of our copies already takes this Shabad\'s place';
   }
   return rows;
 }
 
-module.exports = { FORMAT, FILE, SOURCE, CREDIT, ROUTE, TYPES, safeRel, fileOf, cleanFile, applyLocal, serve, audioPath, titleKey, ragiIndex, ragiOf, suggestRagi, pieces, plan };
+module.exports = { FORMAT, FILE, SOURCE, CREDIT, ROUTE, TYPES, safeRel, fileOf, cleanFile, applyLocal, serve, audioPath, absolute, httpsBase, titleKey, ragiIndex, ragiOf, suggestRagi, pieces, plan };

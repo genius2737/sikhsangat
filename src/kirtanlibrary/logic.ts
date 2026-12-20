@@ -188,7 +188,7 @@ const isHttps = (u: string) => /^https:\/\/\S+$/i.test(u);
 // server's own (http on a home network, https through the tunnel). Any other path is left out.
 const OWN = /^\/api\/kirtan-local\/[0-9a-f]{16}$/;
 const ownAddress = (u: string, server: string) => (server && OWN.test(u) ? server.replace(/\/+$/, '') + u : '');
-const isOwn = (u: string, server: string) => !!server && u.startsWith(server.replace(/\/+$/, '') + '/api/kirtan-local/') && /^https?:\/\/\S+$/i.test(u);
+const isOwn = (u: string, server: string) => !!server && /^https?:\/\//i.test(server) && u.startsWith(server.replace(/\/+$/, '')) && OWN.test(u.slice(server.replace(/\/+$/, '').length));
 
 function cleanEntry(x: unknown, server = ''): KirtanEntry | null {
   if (!x || typeof x !== 'object') return null;

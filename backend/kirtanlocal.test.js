@@ -70,6 +70,15 @@ test('applying the copies: same recording plays ours, same Shabad leaves, new on
   assert.equal(c.raga, 'bilaval'); assert.equal(c.via, 'title'); assert.equal(c.ragi, 'Bhai Test Singh'); assert.equal(c.source, KL.SOURCE);
   assert.deepEqual(out.find((e) => e.id === 'library:a00000000003'), entries[2], 'every other entry is unchanged');
   assert.equal(KL.applyLocal(entries, KL.cleanFile(null)), entries);
+  // A copy whose Library track is gone still shows, as a new entry.
+  const lone = KL.applyLocal([], KL.cleanFile({ format: KL.FORMAT, root: ROOT, items: [{ id: id(5), file: 'R/x.mp3', ragi: 'R', title: 'Gone Track', swap: 'library:a0000000000f' }] }));
+  assert.deepEqual(lone.map((e) => e.id), [`local:${id(5)}`]);
+  // Over https the paths become full addresses (apps built before our copies play https only).
+  const abs = KL.absolute({ items: [a, entries[2]], portals: [] }, KL.httpsBase({ headers: { host: 'ss.example.org', 'x-forwarded-proto': 'https' } }));
+  assert.equal(abs.items[0].audio, `https://ss.example.org/api/kirtan-local/${id(1)}`); assert.equal(abs.items[0].url, abs.items[0].audio);
+  assert.equal(abs.items[1], entries[2]);
+  assert.equal(KL.httpsBase({ headers: { host: '192.168.1.5:4000' }, socket: {} }), '', 'plain http: the path stays, the app adds its server');
+  assert.equal(KL.httpsBase({ headers: { host: 'evil.org/x', 'x-forwarded-proto': 'https' } }), '');
   // The public answer keeps our copies (play bar, a link) and never lists them as Portals.
   const v = K.view(out, { offset: 0, limit: 50 });
   assert.equal(v.total, 4); assert.ok(!v.portals.some((p) => p.id.startsWith('local:')));
@@ -102,7 +111,7 @@ test('the plan: sure ragi sorts, the same Shabad is found, anything unsure goes 
     lib('a00000000002', 'Kirpa Karo Prabh', 'Ravinder Singh'),
     lib('a00000000004', 'Two Takes Shabad', 'Ravinder Singh'), lib('a00000000005', 'Two Takes Shabad', 'Ravinder Singh'),
     row('k1', 'Jo Mange Thakur', 'Ravinder Singh'),
-    lib('a00000000003', 'Other Shabad', 'Balbir Singh (Hazoori Ragi)'),
+    lib('a00000000003', 'Other Lovely Words', 'Balbir Singh (Hazoori Ragi)'),
   ];
   const files = [
     file('/L/audio-library/files/a00000000001.mp3'),
@@ -110,7 +119,7 @@ test('the plan: sure ragi sorts, the same Shabad is found, anything unsure goes 
     file('/L/Downloads/Kirtan/copy/02 Kirpa Karo Prabh.mp3', { sha1: 'h1' }),
     file('/L/Downloads/x/jo mange thakur.mp3', { tags: { title: 'Jo Mange Thakur', artist: 'Bhai Sahib Ravinder Singh', albumArtist: '', album: '' } }),
     file('/L/Downloads/x/two takes.mp3', { tags: { title: 'Two Takes Shabad', artist: 'Ravinder Singh', albumArtist: '', album: '' } }),
-    file('/L/Downloads/Bhai Balbir Singh/Other Shabad.mp3'),
+    file('/L/Downloads/Bhai Balbir Singh/Other Lovely Words.mp3'),
     file('/L/Downloads/Ravinder Singh/mix.mp3', { tags: { title: 'Mix', artist: 'Bhai Balbir Singh (Hazoori Ragi)', albumArtist: '', album: '' } }),
     file('/L/Downloads/Misc/Bhai Ravinder Singh Live Delhi/song.mp3'),
     file('/L/Downloads/Misc/k00000000001.mp3', { name: 'k00000000001.mp3' }),
@@ -126,6 +135,8 @@ test('the plan: sure ragi sorts, the same Shabad is found, anything unsure goes 
   const e = at(files[4].path);
   assert.equal(e.action, 'sort'); assert.equal(e.replaces, ''); assert.match(e.note, /2 recordings/, 'two takes of the Shabad: no link removed');
   const f = at(files[5].path);
+  const sure = KL.plan([file('/L/d/Bhai Balbir Singh (Hazoori Ragi)/Other Lovely Words.mp3', { tags: { title: '', artist: 'Bhai Balbir Singh', albumArtist: '', album: '' } })], entries)[0];
+  assert.deepEqual([sure.level, sure.how, sure.replaces], ['sure', 'folder', 'library:a00000000003'], 'a sure name wins over a likely one');
   assert.deepEqual([f.action, f.level, f.replaces], ['sort', 'likely', ''], 'a likely ragi sorts but takes no link away');
   const g = at(files[6].path);
   assert.equal(g.action, 'review'); assert.match(g.note, /Two ragis/);
@@ -183,12 +194,24 @@ test('the sorter: work folders and our own output are left out; names do not col
     assert.equal(plan.filter((r) => r.Replaces === 'library:a00000000002').length, 1, 'one copy takes the link\'s place');
     assert.ok(!fs.existsSync(dest), 'the dry run copies nothing');
     for (const f of ['review.csv', 'review-folders.csv', 'links.csv', 'summary.txt']) assert.ok(fs.existsSync(path.join(out, f)), f);
+    // A Ragi changed by hand takes no link away (the link was matched to the other ragi).
+    const csvText = fs.readFileSync(path.join(out, 'plan.csv'), 'utf8');
+    assert.match(csvText, /LinkRagi/);
+    put('drive/Downloads/Kirtan/plain.mp3', Buffer.alloc(430 * 1024, 4));
+    const log0 = execFileSync(process.execPath, [script, '--data', data, '--scan', path.join(dir, 'drive', 'Downloads', 'Kirtan'), '--dest', path.join(dir, 'drive', 'Downloads', 'Kir'), '--out', path.join(dir, 'p0')], { encoding: 'utf8' });
+    assert.match(log0, /Files found: 1/, 'a folder whose name only starts like the output folder is still scanned');
     const log2 = execFileSync(process.execPath, [script, '--data', data, '--dest', dest, '--apply', path.join(out, 'plan.csv')], { encoding: 'utf8' });
     assert.match(log2, /Copied 2, already there 0, source missing 0, failed 0\. 2 recordings listed/);
     assert.ok(fs.existsSync(path.join(dir, 'drive/Downloads/Bhai Ravinder Singh/Kirpa Karo Prabh.mp3')), 'the original stays');
     const idx = KL.cleanFile(JSON.parse(fs.readFileSync(path.join(data, KL.FILE), 'utf8')));
     assert.equal(idx.items.length, 2); assert.ok(idx.items.every((it) => fs.existsSync(KL.fileOf(idx.root, it.file))));
     assert.match(execFileSync(process.execPath, [script, '--data', data, '--dest', dest, '--apply', path.join(out, 'plan.csv')], { encoding: 'utf8' }), /Copied 0, already there 2/, 'a second run copies nothing again');
+    const edited = csvText.replace(/,Ravinder Singh,sure,folder,/, ',Bhai Other Singh,sure,folder,');
+    fs.writeFileSync(path.join(out, 'edited.csv'), edited);
+    execFileSync(process.execPath, [script, '--data', data, '--dest', dest, '--apply', path.join(out, 'edited.csv')], { encoding: 'utf8' });
+    const idx2 = KL.cleanFile(JSON.parse(fs.readFileSync(path.join(data, KL.FILE), 'utf8')));
+    const moved = idx2.items.filter((it) => it.ragi === 'Bhai Other Singh');
+    assert.equal(moved.length, 1); assert.deepEqual([moved[0].swap, moved[0].replaces], ['', []]);
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });
 
@@ -235,6 +258,8 @@ async function serverTests() {
     assert.equal((await fetch(base + `/api/kirtan-local/${id(2)}`)).status, 404, 'a listed file that is not there');
     assert.equal((await fetch(base + `/api/kirtan-local/${id(9)}`)).status, 404, 'an id not listed');
     assert.equal((await fetch(base + '/api/kirtan-local/..%2Fsecret.mp3')).status, 404);
+    const viaTunnel = await (await fetch(base + '/api/kirtan-library?limit=100', { headers: { 'X-Forwarded-Proto': 'https' } })).json();
+    assert.equal(viaTunnel.items.find((e) => e.id === 'library:a00000000001').audio, `https://localhost:${port}/api/kirtan-local/${id(1)}`);
     r = await j('PUT', '/api/admin/config', { ...cfg, feat_kirtan_local: 'off' }, t); assert.equal(r.s, 200, JSON.stringify(r.j));
     list = await items();
     assert.equal(list.find((e) => e.id === 'library:a00000000001').audio, 'https://www.sikhlive.com/k/a00000000001.mp3', 'off: the link is back');
