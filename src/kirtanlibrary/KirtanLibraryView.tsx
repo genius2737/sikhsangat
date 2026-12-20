@@ -19,6 +19,7 @@ import { openLink } from '@/links/open';
 import { useInPage, useRowPlay } from '@/inpage/hooks';
 import { InPageMark } from '@/inpage/Mark';
 import { ScopedBox, useScopeQuery, useScopesOn } from '@/search/Scoped';
+import { isDeadHere } from '@/links/useWebDead';
 
 type Mode = 'raga' | 'ragi' | 'source' | 'all';
 
@@ -66,6 +67,8 @@ export function KirtanLibraryView({ embedded = false, langState, playerRagi }: {
   React.useEffect(() => { if (page && page.portals.length) setPortals(page.portals); }, [page]);
   const picked = !!(raga || ragi || source || q.trim() || karaoke || mode === 'all');
   // The Listen tab shows the first ten recordings (Portals left out: they have their own section) before the browse.
+  // On the website, an entry that would open a page it cannot show is left out (owner, 20 Dec 2026; deadOnWeb).
+  const shownItems = useMemo(() => items.filter((e) => tapAction(e) === 'play' || !isDeadHere(e.url)), [items]);
   const first = useMemo(() => (embedded && fresh && page ? page.items.filter((e) => e.from === 'library').slice(0, 10) : []), [embedded, fresh, page]);
 
   // The queue for a tap: every playable recording of the list loaded on this screen (the list the row is in), so the
@@ -235,7 +238,7 @@ export function KirtanLibraryView({ embedded = false, langState, playerRagi }: {
           </View>
           {pickedRaga ? <Text style={[type.small, { color: th.sub, marginTop: 4 }]}>{angRange(pickedRaga, lang)}</Text> : null}
           {fresh && page ? <Text style={[type.label, { color: th.sub, marginVertical: 8 }]}>{`${page.total.toLocaleString()} ${L.recordings}`}</Text> : null}
-          {items.length ? <ListGroup>{items.map(entry)}</ListGroup> : state === 'ready' && !(scopes && q.trim()) ? <StateNote art={EmptySearch} body={L.noResults} /> : null}
+          {shownItems.length ? <ListGroup>{shownItems.map(entry)}</ListGroup> : state === 'ready' && !(scopes && q.trim()) ? <StateNote art={EmptySearch} body={L.noResults} /> : null}
           {hasMore ? <Button title={loadingMore ? L.loading : L.more} tone="ghost" onPress={loadMore} disabled={loadingMore} style={{ marginTop: 12 }} /> : null}
         </View>
       ) : null}

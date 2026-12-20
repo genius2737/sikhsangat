@@ -86,6 +86,9 @@ test('website dead ends (feat_web_hide_pages): only rows the website can neither
   const hook = read('src/officiallinks/webPages.ts');
   assert.match(hook, /const hide = on\('web_hide_pages'\)/);
   assert.match(hook, /!hide\s*\n?\s*\|\| !webDeadEnd/, 'switch off: every row is kept');
-  assert.match(read('src/officiallinks/OfficialLinks.tsx'), /list === 'history_links' \? listed : listed\.filter\(keep\)/, 'History keeps every row');
+  const ol = read('src/officiallinks/OfficialLinks.tsx');
+  assert.match(ol, /const rows = useMemo\(\(\) => listed\.filter\(keep\), \[listed, keep\]\)/, 'History too: no row on the website ends on the cannot-be-shown card (owner, 20 Dec 2026)');
+  assert.match(ol, /sectionsOf\(list, rows, Object\.keys\(sectionTop \|\| \{\}\)\)/, 'a section with its own top (the Gurus timeline) stays when its rows go');
+  assert.match(hook, /\|\| !isDeadHere\(r\.url\)/, 'a row with a saved copy of its page stays');
   assert.match(read('src/search/SectionResults.tsx'), /kathaAll\.filter\(keepOnWeb\)/, 'Search leaves out the same Katha rows');
 });

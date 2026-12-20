@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import { isDeadHere } from '@/links/useWebDead';
 import { Pressable, Text, View } from 'react-native';
 import { Button, ListGroup, P, radius, SectionTitle, type, typo, useTheme } from '@/ui';
 import { Icon } from '@/art/Icon';
@@ -34,18 +35,19 @@ export function OfficialLinks({ list, heading, intro, sectionTop }: { list: List
   // On the web, rows whose site forbids being shown inside other sites are hidden (they open inside the phone app's
   // own viewer). Nothing on this list opens outside the app (owner, 30 Nov 2026).
   const { content } = useContent();
-  const listed = useMemo(() => all.filter((r) => shownOn(Platform.OS, r.url, !!embedFor(r.url))), [all]);
+  const listed = useMemo(() => all.filter((r) => shownOn(Platform.OS, r.url, !!embedFor(r.url)) || !isDeadHere(r.url)), [all]);
   // feat_web_hide_pages (off by default), website only: rows the website can neither play nor show are left out and
   // counted in one line at the end, instead of each ending on a "cannot be shown" card. The phone app lists them all.
-  // History keeps every row: its page also carries the Gurus timeline (sectionTop) inside its sections.
+  // History too (owner, 20 Dec 2026: no row on the website ends on that card); a section with its own top (the Gurus
+  // timeline) stays even when the website leaves all its rows out.
   const keep = useKeepOnWeb();
   const lang = useAppLang();
-  const rows = useMemo(() => (list === 'history_links' ? listed : listed.filter(keep)), [listed, keep, list]);
+  const rows = useMemo(() => listed.filter(keep), [listed, keep]);
   const onPhone = onPhoneNote(listed.length - rows.length, lang);
   const { item: current, play, toggle } = useListen();
   const rowPlayOf = useRowPlay(); // feat_inpage_play; History rows are reading pages, not audio
   const inPage = useInPage();
-  const sections = useMemo(() => sectionsOf(list, rows), [list, rows]);
+  const sections = useMemo(() => sectionsOf(list, rows, Object.keys(sectionTop || {})), [list, rows, sectionTop]);
   const counts = useMemo(() => sectionCounts(rows), [rows]);
   const [section, setSection] = useState('');
   const [typed, setQ] = useState('');
@@ -107,7 +109,7 @@ export function OfficialLinks({ list, heading, intro, sectionTop }: { list: List
         : scopes && rows.length > 12 ? <View style={{ marginTop: 14 }}><ScopedBox name={{ en: TEXT.search, pa: TEXT.search, hi: TEXT.search }} query={find.query} setQuery={find.setQuery} count={found ? found.length : null} /></View>
         : rows.length > 12 ? <View style={{ marginTop: 14 }}><SearchBox value={typed} onChange={setQ} placeholder={TEXT.search} /></View> : null}
       {failed ? <View style={{ marginTop: 12, backgroundColor: th.sand, borderRadius: radius.chip, padding: 14 }}><Text accessibilityLiveRegion="polite" selectable style={[type.body, { color: th.ink }]}>{failed}</Text></View> : null}
-      {!groups.length && !scopes ? <StateNote art={EmptySearch} body={TEXT.none} /> : null}
+      {!groups.length && !scopes && !(active && sectionTop && sectionTop[active] && !q.trim()) ? <StateNote art={EmptySearch} body={TEXT.none} /> : null}
       {gatkaEmpty && !q.trim() ? <StateNote body={TEXT.reviewEmpty} /> : null}
       {groups.map((g) => {
         const all = !!open[g.name] || !!q.trim();

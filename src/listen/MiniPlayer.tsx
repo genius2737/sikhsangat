@@ -14,6 +14,7 @@ import { MINI_PLAYER_HEIGHT, useMiniPlayerPlacement } from './placement';
 import { BoundedVolumePanel, VolumeButton } from './VolumeControl';
 import { openLink } from '@/links/open';
 import SeekTen from './SeekTen';
+import { isDeadHere } from '@/links/useWebDead';
 
 export default function MiniPlayer() {
   const t = useTheme();
@@ -32,6 +33,8 @@ export default function MiniPlayer() {
   const on = phase === 'playing' || busy;
   // An official station stream (feat_radio): its Source credit, and Open on site beside Play.
   const station = !!item.report && !!item.page;
+  // The station's own site: not offered on the website when it cannot show that page (owner, 20 Dec 2026).
+  const siteLink = station && !isDeadHere(item.page);
   const line = phase === 'error' ? "Couldn't play · tap to retry" : station && phase === 'playing' ? item.credit || phaseLabel[phase] : phase === 'paused' ? subtitle(item) : phaseLabel[phase];
   // Stations play from the Listen tab or the Radio screen; the bar opens whichever the app shows.
   const home = item.kind === 'library' ? '/library' : item.kind === 'vyakhya' ? '/vyakhya' : item.kind === 'sehaj' ? '/sehaj-paath' : item.kind === 'amritvela' ? '/amritvela' : station && !featureOn('listen') ? '/radio' : '/listen';
@@ -73,7 +76,7 @@ export default function MiniPlayer() {
         </Pressable>
         {station ? null : <SeekTen />}
         <VolumeButton compact open={showVolume} onPress={() => setShowVolume(!showVolume)} />
-        {station ? (
+        {siteLink ? (
           <Pressable onPress={() => openLink(item.page!, { title: item.title })} accessibilityRole="link" accessibilityLabel={`${PLAY_TEXT.openOnSite}: ${item.title}`} hitSlop={4} style={{ width: MIN_TOUCH, height: MIN_TOUCH, alignItems: 'center', justifyContent: 'center' }}>
             <Ionicons name="open-outline" size={20} color={t.onNavySub} />
           </Pressable>

@@ -1,5 +1,6 @@
 // Paath audio (feat_paath_audio): the approved recordings of a bani, the label language and reading speed (kept on the
 // phone), and the Follow along clock the Reader uses to light one line at a time.
+import { isDeadHere } from '@/links/useWebDead';
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useContent } from '@/content';
@@ -73,7 +74,8 @@ export function useMyNitnem() {
 export function usePaathItems(baniId?: number | null): { enabled: boolean; items: PaathItem[] } {
   const { content, on } = useContent();
   const enabled = on('paath_audio');
-  const all = useMemo(() => (enabled ? cleanItems((content as any).bani_audio) : []), [enabled, content]);
+  // On the website, a recording whose page it cannot show is left out (owner, 20 Dec 2026; src/links/plan.ts deadOnWeb).
+  const all = useMemo(() => (enabled ? cleanItems((content as any).bani_audio).filter((x) => !isDeadHere(x.url)) : []), [enabled, content]);
   return { enabled, items: baniId ? itemsFor(all, baniId) : all };
 }
 

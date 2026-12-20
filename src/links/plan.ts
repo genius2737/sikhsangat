@@ -42,6 +42,18 @@ export function appScreen(url: string): '/sikhnet-play' | '/radio' | null {
   return null;
 }
 
+// Owner, 20 Dec 2026: on the website, nothing may end on the "cannot be shown here" card. A web page the website can
+// neither play nor show inside the app (another site's own page: the website never frames another site) is dead there,
+// and the link, row or button for it is left out of the website; the phone app keeps it and opens it in its own viewer.
+// Not dead: audio and video files, official players and maps (an embed), SikhNet Play and SikhLive.com pages (our
+// Recordings screen) and SikhNet Play's home and radio pages (our own screens).
+export function deadOnWeb(platform: string, url: string): boolean {
+  if (platform !== 'web' || linkKind(url) !== 'web') return false;
+  if (appScreen(url) || opensAsRecordings(url)) return false;
+  const a = planLink(url, 'web');
+  return a !== 'play' && a !== 'embed';
+}
+
 export function takenByApp(url: string, start: string, o: { keepSite?: boolean } = {}): boolean {
   if (linkKind(url) !== 'web' || url === start) return false;
   const rec = recordingsPage(url);

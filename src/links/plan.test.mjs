@@ -1,6 +1,6 @@
 // Job 102 (feat_inapp_links): what a link becomes. Run: npm run test:links
 import fs from 'node:fs';
-import { planLink, mediaItem, EXTERNAL_TEXT, takenByApp, crossSite, isPlayerFrame, appScreen } from './plan.ts';
+import { planLink, mediaItem, EXTERNAL_TEXT, takenByApp, crossSite, isPlayerFrame, appScreen, deadOnWeb } from './plan.ts';
 import { shownOn } from './logic.ts';
 
 let fail = 0;
@@ -43,6 +43,11 @@ ok(appScreen('https://play.sikhnet.com/album/x') === null && appScreen('https://
   ok(a > 0 && b > a && /one\(p\.page\) !== '1' \? appScreen\(url\)/.test(v), 'view.tsx sends app-screen addresses to the app screen first, and page=1 keeps the page'); }
 { const h = read('../pageaudio/hooks.ts'); ok(/reason === 'gone' \? 'gone' : 'failed'/.test(h), 'only a 404 that says gone reads as gone'); }
 ok(takenByApp('https://play.sikhnet.com/', 'https://www.sikhnet.com/news'), 'a tap on SikhNet Play home inside a page goes to the app screen');
+ok(['https://www.sikh-history.com/sikhhist/gurus/nanak1.html', 'https://gurugranthdarpan.net/0001.html', 'https://www.gurmatveechar.com/', 'https://www.sikhnet.com/news/x', 'https://play.sikhnet.com/radio/mixed', 'https://kirtan.sgpc.net/'].every((u) => deadOnWeb('web', u)), 'other sites\u2019 own pages are dead on the website');
+ok(!['https://play.sikhnet.com/', 'https://play.sikhnet.com/album/x', 'https://sikhlive.com/Kirtan1.html', 'https://www.youtube.com/watch?v=abcdefghijk', 'https://a.org/x.mp3', 'https://www.openstreetmap.org/?mlat=1&mlon=2#map=15/1/2', 'tel:123'].some((u) => deadOnWeb('web', u)), 'screens, recordings, players, audio, maps and non-web links are not dead on the website');
+ok(!deadOnWeb('ios', 'https://www.sikh-history.com/x.html') && !deadOnWeb('android', 'https://gurugranthdarpan.net/0001.html'), 'nothing is dead in the phone app');
+{ const av = read('../amritvela/logic.ts'); const urls = [...av.slice(av.indexOf('OUTSIDE_LINKS')).matchAll(/url: '([^']+)'/g)].map((m) => m[1]); ok(urls.every((u) => !deadOnWeb('web', u)), 'the Amritvela screen\u2019s official players are never dead on the website'); }
+{ const w = read('./useWebDead.ts'); ok(/setSavedCopyCheck/.test(w) && /return !savedCopy\(url\)/.test(w), 'a page with a saved copy is not left out'); }
 ok(['https://www.youtube.com/embed/abc', 'https://youtube.com/embed/abc', 'https://www.youtube-nocookie.com/embed/abc', 'https://player.vimeo.com/video/1', 'https://w.soundcloud.com/player/?url=x', 'https://open.spotify.com/embed/track/1', 'https://embed.music.apple.com/in/album/1', 'https://www.openstreetmap.org/export/embed.html?bbox=1'].every(isPlayerFrame), 'player frames pass on Android');
 ok(!['https://www.youtube.com/watch?v=abc', 'https://soundcloud.com/a/b', 'https://play.sikhnet.com/track/x', 'http://www.youtube.com/embed/abc', 'https://evil.com/?https://www.youtube.com/embed/x'].some(isPlayerFrame), 'pages, plain http and look-alikes are not player frames');
 ok(!takenByApp('https://sikhlive.com/Contact.html', 'https://sikhlive.com/Kirtan1.html', { keepSite: true }) && takenByApp('https://sikhlive.com/a.mp3', 'https://sikhlive.com/Kirtan1.html', { keepSite: true }), 'a page shown as a page keeps its own site\'s pages; its audio still plays in our player');

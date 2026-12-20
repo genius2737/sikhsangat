@@ -27,6 +27,7 @@ import { HukamLoading, HukamNotYet } from '@/dailyhukamnama/States';
 import { useApp } from '@/store';
 import { useChrome, useChromeLang } from '@/chrome/useChrome';
 import { setHukamReminder } from '@/notifications';
+import { isDeadHere } from '@/links/useWebDead';
 
 // Today's Hukamnama (feat_daily_hukamnama, off by default): the Hukamnama of Sachkhand Sri Harmandir Sahib for a date,
 // with its Ang, Play (the Hukamnama Audio) and Katha (the Katha Audio), both streamed from SGPC's own links with SGPC
@@ -188,9 +189,14 @@ export default function DailyHukamnama() {
           {(playing('hukamnama') || playing('katha')) && (listen.phase === 'loading' || listen.phase === 'buffering') ? note(tr('loadingAudio', lang)) : null}
           {failed ? <Text style={[typo('bodyStrong', tr('audioFailed', lang)), { color: t.danger, textAlign: 'center', marginTop: 8 }]} accessibilityLiveRegion="polite">{tr('audioFailed', lang)}</Text> : null}
           {!day.audio.hukamnama ? note(tr('noAudio', lang)) : null}
+          {/* On the website, SGPC's page cannot be shown inside the app, so the credit has no link there (owner, 20 Dec 2026). */}
+          {isDeadHere(day.credit.page) ? (
+            <Text style={[typo('small', tr('credit', lang)), { color: t.sub, textAlign: 'center', marginTop: 4 }]}>{tr('credit', lang)}</Text>
+          ) : (
           <Pressable onPress={() => openLink(day.credit.page)} accessibilityRole="link" style={{ minHeight: MIN_TOUCH, justifyContent: 'center', marginTop: 4 }}>
             <Text style={[typo('small', tr('credit', lang)), { color: t.sub, textAlign: 'center' }]}>{tr('credit', lang)} · <Text style={{ textDecorationLine: 'underline' }}>{tr('openSgpc', lang)}</Text></Text>
           </Pressable>
+          )}
 
           <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap', justifyContent: 'center', marginTop: 8 }} accessibilityRole="radiogroup">
             {LANGS.map((l) => <Pill key={l} label={LANG_NAMES[l]} active={lang === l} icon={lang === l ? 'checkmark' : undefined} onPress={() => setLang(l)} />)}

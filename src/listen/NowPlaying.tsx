@@ -25,6 +25,7 @@ import { NitnemAddButton } from '@/favourites/NitnemFolder';
 import { PLAY_TEXT, SLEEP_MINUTES, formatRemaining, friendlyError, isRecording, phaseLabel, subtitle } from './logic';
 import { openLink } from '@/links/open';
 import { pressedState } from '@/a11y';
+import { isDeadHere } from '@/links/useWebDead';
 
 
 export default function NowPlaying({ ragiPage }: { ragiPage?: RagiPage } = {}) {
@@ -52,6 +53,8 @@ export default function NowPlaying({ ragiPage }: { ragiPage?: RagiPage } = {}) {
   const small = queued ? MIN_TOUCH : MIN_TOUCH + 4;
   // A station's official stream (Radio stations, Kirtan library rows on feat_radio): credit line and Open on site.
   const station = !!item.report && !!item.page;
+  // The station's own site: not offered on the website when it cannot show that page (owner, 20 Dec 2026).
+  const siteLink = station && !isDeadHere(item.page);
 
   const round = (icon: IconName, label: string, onPress: () => void, big?: boolean, disabled?: boolean) => (
     <Pressable
@@ -189,11 +192,13 @@ export default function NowPlaying({ ragiPage }: { ragiPage?: RagiPage } = {}) {
         // An official station stream: the credit, and the station's own site (always offered, small, beside the credit).
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 12 }}>
           <Text style={[type.small, { color: t.onNavySub, flex: 1 }]}>{item.credit}</Text>
+          {siteLink ? (
           <Pressable onPress={() => openLink(item.page!, { title: item.title })} accessibilityRole="link" accessibilityLabel={`${PLAY_TEXT.openOnSite}: ${shown}`}
             style={{ minHeight: MIN_TOUCH, flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 12, borderRadius: radius.chip, borderWidth: 1, borderColor: t.onNavySub }}>
             <Icon name="open-outline" size={16} color={t.onNavy} />
             <Text style={[type.label, { color: t.onNavy }]}>{PLAY_TEXT.openOnSite}</Text>
           </Pressable>
+          ) : null}
         </View>
       ) : null}
       {item.kind === 'library' || item.kind === 'sehaj' ? <SyncedText /> : null}

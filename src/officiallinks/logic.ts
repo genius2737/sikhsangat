@@ -82,7 +82,8 @@ export function cleanRows(raw: unknown): LinkRow[] {
 }
 
 // The sections of a list that have rows, in the list's own order.
-export const sectionsOf = (list: ListId, rows: LinkRow[]) => LISTS[list].sections.filter((s) => rows.some((r) => r.section === s));
+// keepEmpty: sections shown even with no rows (one with its own content at the top, such as History's Gurus timeline).
+export const sectionsOf = (list: ListId, rows: LinkRow[], keepEmpty: string[] = []) => LISTS[list].sections.filter((s) => keepEmpty.includes(s) || rows.some((r) => r.section === s));
 // How many rows each section has (the counts on the section tabs).
 export const sectionCounts = (rows: LinkRow[]): Record<string, number> => {
   const out: Record<string, number> = {};
