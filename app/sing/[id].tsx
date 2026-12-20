@@ -20,7 +20,7 @@ import { Stack, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { ActivityIndicator, Pressable, Text, View } from 'react-native';
 import Svg, { Circle, Line, Rect } from 'react-native-svg';
 import { useAudioPlayer } from 'expo-audio';
-import { Button, fonts, MIN_TOUCH, Screen, SectionTitle, type, useTheme, radius } from '@/ui';
+import { Button, Card, fonts, MIN_TOUCH, Screen, SectionTitle, type, useTheme, radius } from '@/ui';
 import { EmptyListen } from '@/art';
 import { StateNote } from '@/page/parts';
 import { useContent } from '@/content';
@@ -308,20 +308,20 @@ export default function Sing() {
       <Text style={[type.label, { color: active ? t.onAccent : t.onNavy }]}>{label}</Text>
     </Pressable>
   );
-  const card = { backgroundColor: t.navy, borderRadius: radius.card, padding: 16, marginTop: 12 } as const;
+  const cardStyle = { padding: 16, marginTop: 12 } as const;
 
   // 1. The song page.
   if (stage === 'ready') {
     return (
       <Screen>
         <Stack.Screen options={{ title: 'Sing' }} />
-        <View style={card}>
+        <Card tone="navy" style={cardStyle}>
           <Text style={[type.title, { color: t.onNavy }]}>{title}</Text>
           <Text style={[type.body, { color: t.onNavySub }]}>{entry.ragi}</Text>
           <Text style={[type.small, { color: t.onNavySub, marginTop: 8 }]}>
             {tm.sequence.length} lines to sing{tune ? ', with the ragi\'s tune' : ''}{backing ? ', music only ready' : ''}.
           </Text>
-          <View style={{ marginTop: 14 }}><Button title="Start singing" icon="mic" onPress={() => begin(sessionStart(tm))} /></View>
+          <View style={{ marginTop: 14 }}><Button title="Start singing" tone="accent" icon="mic" onPress={() => begin(sessionStart(tm))} /></View>
           <Text style={[type.small, { color: t.onNavySub, marginTop: 10 }]}>Use headphones, so the microphone hears only you and not the music.</Text>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 12, alignItems: 'center' }}>
             {testing ? chip('Stop the test', 'Stop the microphone test', false, () => setTesting(false)) : chip('Test my microphone', 'Test the microphone: sing a long note', false, startTest)}
@@ -329,10 +329,10 @@ export default function Sing() {
           </View>
           {mic === 'denied' ? <Text style={[type.small, { color: t.onNavySub, marginTop: 6 }]}>The microphone is not allowed. Allow it in the phone or browser settings to be scored and recorded.</Text> : null}
           {mic === 'unavailable' ? <Text style={[type.small, { color: t.onNavySub, marginTop: 6 }]}>The microphone could not be used here.</Text> : null}
-        </View>
+        </Card>
         {testing ? <SingMic record={false} paused={false} onPitch={(p) => { if (p) setHeardAt(Date.now()); }} onFail={(why) => { setMic(why); setTesting(false); }} onTake={() => {}} /> : null}
         <SectionTitle title="Before you start" />
-        <View style={[card, { gap: 12, marginTop: 0 }]}>
+        <Card tone="navy" style={[cardStyle, { gap: 12, marginTop: 0 }]}>
           <View style={{ gap: 6 }}>
             <Text style={[type.label, { color: t.onNavy }]}>Ragi's voice</Text>
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
@@ -372,9 +372,9 @@ export default function Sing() {
           <Text style={[type.small, { color: t.onNavySub }]}>
             The words fill as the ragi sings them: the timings are per line, so the fill follows the singing closely, not to each syllable. The microphone is used to show your note and score you; your recording stays on this device.
           </Text>
-        </View>
+        </Card>
         <SectionTitle title="The words (tap a line to start there)" />
-        <View style={[card, { gap: 2, marginTop: 0 }]}>
+        <Card tone="navy" style={[cardStyle, { gap: 2, marginTop: 0 }]}>
           {tm.sequence.map((l, i) => (
             <Pressable key={i} onPress={() => begin(Math.max(0, l.start - LEAD_S))} accessibilityRole="button" accessibilityLabel={`Sing from line ${i + 1}: ${lineText(tm, i)}`}
               style={({ pressed }) => [{ minHeight: MIN_TOUCH, flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 4 }, pressed && { opacity: 0.7 }]}>
@@ -382,7 +382,7 @@ export default function Sing() {
               <Text style={{ fontFamily: fonts.gurmukhi, fontSize: 18, lineHeight: 34, color: t.onNavy, flex: 1 }}>{joinClosingMarks(lineText(tm, i))}</Text>
             </Pressable>
           ))}
-        </View>
+        </Card>
       </Screen>
     );
   }
@@ -408,7 +408,7 @@ export default function Sing() {
     return (
       <Screen>
         <Stack.Screen options={{ title: 'Your singing' }} />
-        <View style={card}>
+        <Card tone="navy" style={cardStyle}>
           <Text style={[type.title, { color: t.onNavy }]}>{score != null ? `Score ${score}  ·  Grade ${grade(score)}` : 'Well done'}</Text>
           <Text style={[type.body, { color: t.onNavySub }]}>{title}</Text>
           <Text style={[type.small, { color: t.onNavySub, marginTop: 8 }]}>
@@ -418,17 +418,17 @@ export default function Sing() {
                   : 'Too little singing was heard to give a score. Sing a little louder, with headphones on.'}
           </Text>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 14 }}>
-            {take ? (hearing ? <Button title="Stop" tone="ghost" icon="stop" onPress={stopHearing} /> : <Button title="Hear my singing" icon="play" onPress={hear} />) : null}
+            {take ? (hearing ? <Button title="Stop" tone="ghost" icon="stop" onPress={stopHearing} /> : <Button title="Hear my singing" tone="accent" icon="play" onPress={hear} />) : null}
             <Button title="Sing again" tone="ghost" icon="refresh" onPress={() => { stopHearing(); setStage('ready'); }} />
             {weakest && (weakest.share ?? 1) < 0.6 ? <Button title="Practise the weakest line" tone="ghost" onPress={() => { stopHearing(); const l = tm.sequence[weakest.occurrence]; begin(Math.max(0, l.start - LEAD_S), l.end); }} /> : null}
           </View>
           {record && !take && mic === 'on' ? <Text style={[type.small, { color: t.onNavySub, marginTop: 8 }]}>No recording was kept (too short, or the recorder was not available).</Text> : null}
           {take ? <Text style={[type.small, { color: t.onNavySub, marginTop: 8 }]}>Your recording ({Math.round(take.seconds)} s) plays with the music; it stays on this device until you sing again.</Text> : null}
-        </View>
+        </Card>
         {take ? (
           <>
             <SectionTitle title="Your recording" />
-            <View style={[card, { gap: 12, marginTop: 0 }]}>
+            <Card tone="navy" style={[cardStyle, { gap: 12, marginTop: 0 }]}>
               <View style={{ gap: 6 }}>
                 <Text style={[type.label, { color: t.onNavy }]}>Your voice</Text>
                 <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
@@ -455,20 +455,20 @@ export default function Sing() {
               </View>
               {saved === 'done' ? <Text style={[type.small, { color: t.onNavySub }]}>Your voice is saved on its own: the kirtan's music is the artist's, so it is not put in the file.</Text> : null}
               {saved === 'unavailable' ? <Text style={[type.small, { color: t.onNavySub }]}>The recording could not be saved on this device.</Text> : null}
-            </View>
+            </Card>
           </>
         ) : null}
         {scores.length ? (
           <>
             <SectionTitle title="Line by line" />
-            <View style={[card, { gap: 8, marginTop: 0 }]}>
+            <Card tone="navy" style={[cardStyle, { gap: 8, marginTop: 0 }]}>
               {[...scores].sort((a, b) => a.occurrence - b.occurrence).map((s) => (
                 <View key={s.occurrence} style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 10 }}>
                   <Text style={{ fontFamily: fonts.gurmukhi, fontSize: 17, lineHeight: 32, color: t.onNavy, flex: 1 }} numberOfLines={1}>{joinClosingMarks(lineText(tm, s.occurrence))}</Text>
                   <Text style={[type.label, { color: s.share != null && onTuneShare(s.share) ? t.accent : t.onNavySub }]}>{s.share == null ? 'Not heard' : `${rating(s.share)} ${Math.round(s.share * 100)}%`}</Text>
                 </View>
               ))}
-            </View>
+            </Card>
           </>
         ) : null}
       </Screen>
@@ -478,7 +478,7 @@ export default function Sing() {
   return (
     <Screen>
       <Stack.Screen options={{ title: 'Sing' }} />
-      <View style={[card, { paddingBottom: 18 }]}>
+      <Card tone="navy" style={[cardStyle, { paddingBottom: 18 }]}>
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
           <Text style={[type.label, { color: t.onNavySub, flex: 1 }]} numberOfLines={1}>{title}</Text>
           <Text style={[type.label, { color: t.accent }]} accessibilityLabel={score != null ? `Score ${score}` : 'No score yet'}>{score != null ? `Score ${score}` : ' '}</Text>
@@ -504,7 +504,7 @@ export default function Sing() {
               {words.map((w, i) => {
                 const lit = k >= 0 && fill.lit[i];
                 return (
-                  <Text key={i} style={lit ? { color: t.accent, textShadowColor: t.accent, textShadowRadius: 1, textShadowOffset: { width: 0.6, height: 0 }, textDecorationLine: i === fill.current ? 'underline' : 'none' } : { color: k >= 0 ? t.onNavy : t.onNavySub }}>
+                  <Text key={i} style={lit ? { color: t.accent, textShadowColor: t.accent, textShadowRadius: 0.5, textShadowOffset: { width: 1, height: 0 } } : { color: k >= 0 ? t.onNavy : t.onNavySub }}>
                     {i ? ' ' : ''}{w}
                   </Text>
                 );
@@ -526,7 +526,7 @@ export default function Sing() {
           {chip('Start again', 'Start the singing again from the beginning', false, () => { setMicLive(false); begin(sessionStart(tm)); })}
           {chip('Finish', 'Finish and see your score', false, finish)}
         </View>
-      </View>
+      </Card>
       {micLive && mic === 'on' && stage === 'singing' ? <SingMic record={record} paused={!playing} onPitch={onPitch} onFail={(why) => { setMic(why); setMicLive(false); }} onTake={(u, secs) => onTake(mySession, u, secs)} onStart={() => onMicStart(mySession)} key={mySession} /> : null}
     </Screen>
   );
