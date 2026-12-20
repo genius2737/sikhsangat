@@ -22,9 +22,9 @@ export default function Vyakhya() {
   const [speaker, setSpeaker] = useState<string>(ALL);
   // On the website, written vyakhya and source pages it cannot show are left out of the counts too (20 Dec 2026).
   const shownItems = useMemo(() => items.filter((it) => !isDeadHere(it.kind === 'text' ? linkFor(it) : it.url)), [items]);
-  const langs = useMemo(() => languages(items), [items]);
+  const langs = useMemo(() => languages(shownItems), [shownItems]);
   // Speakers for the chosen language, so the two filters never combine into nothing.
-  const names = useMemo(() => speakers(filterItems(items, { language })), [items, language]);
+  const names = useMemo(() => speakers(filterItems(shownItems, { language })), [shownItems, language]);
   if (!on('vyakhya')) return <Screen><Stack.Screen options={{ title: TEXT.screenTitle }} /><Card><P>{TEXT.off}</P></Card></Screen>;
   const f = { language, speaker: names.includes(speaker) ? speaker : ALL };
   const filtered = f.language !== ALL || f.speaker !== ALL;

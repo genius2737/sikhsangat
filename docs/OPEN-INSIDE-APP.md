@@ -276,3 +276,15 @@ SikhNet Play and Radio screens (`appScreen`). A SikhNet or SikhLive page that th
 
 On the website a page of another site (a news story, Gurmat Veechar's or Guru Granth Darpan's pages) is never framed or
 copied: its card offers a search of the app. On phones the same page opens inside the app's viewer.
+
+## 20 Dec 2026: the website leaves out what it cannot show
+
+Owner: nothing on the website may end on the "cannot be shown here" card. `deadOnWeb` (src/links/plan.ts) says when a
+link is another site's own page (not an audio or video file, an official player or map, a SikhNet Play or SikhLive.com
+page, or SikhNet Play's home or radio page); `isDeadHere` (src/links/useWebDead.ts) applies it on the website, and a page
+the app keeps its own saved copy of (`setSavedCopyCheck`) is not dead. Left out on the website, kept in the phone app:
+History's page rows (the Gurus timeline stays), Guru Granth Darpan's written vyakhya, source pages on Credits, Daily
+Hukamnama and the map credit (their text stays), Kirtan library entries that open a page (server: `web=1`), Listen and
+Paath rows that open a page, a station's own site in the player, a gurdwara's website and directions, and the owner's
+own news item's link. Newspaper rows stay (owner: "news paper is fine"); they show the story card, and a web news
+alert opens the News screen.

@@ -50,7 +50,7 @@ Papers without a feed are not scraped. If one starts a feed, add it to `SOURCES`
 - Every item names its paper. A tap shows the paper's own page **inside the app** (the in-app viewer,
   docs/OPEN-INSIDE-APP.md). Where the page cannot be shown there (the paper forbids framing on the web, or it fails
   to load on a phone), the viewer shows **our own story card**: the headline, the snippet, the paper's name and the
-  date and time, with no button that leaves the app (`src/news/StoryCard.tsx`; owner request v4, part 3b). There are no editorial labels; topics
+  date and time, with no button that leaves the app (`src/news/StoryCard.tsx`; owner request v4, part 3b). On the website a news alert's tap opens the News screen (20 Dec 2026), whose rows show that card. There are no editorial labels; topics
   (Gurdwaras and Panth, Punjab, Sikhs abroad, Other news) are worked out from plain words in the headline.
 - **Polite polling**: every 30 minutes, never less than 10 minutes apart for one feed. Each read sends ETag and
   If-Modified-Since and a plain User-Agent, and honours Retry-After. After an error the wait grows, up to 6 hours.

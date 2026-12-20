@@ -78,6 +78,7 @@ test('website dead ends (feat_web_hide_pages): only rows the website can neither
   assert.equal(webDeadEnd('web', 'https://www.youtube.com/watch?v=abcdefghijk', { plays: false }), false, 'an official player');
   assert.equal(onPhoneNote(0, 'en'), '', 'nothing left out: no line');
   assert.match(onPhoneNote(190, 'en'), /^190 more pages open inside the Sangat Saathi phone app/);
+  assert.match(onPhoneNote(1, 'en'), /^One more page opens inside/, 'one page: singular');
   assert.match(onPhoneNote(1234, 'pa'), /^1,234 /);
   assert.match(onPhoneNote(3, 'xx'), /^3 more pages/, 'unknown language falls back to English');
   const read = (f) => readFileSync(new URL(`../../${f}`, import.meta.url), 'utf8');
@@ -87,7 +88,8 @@ test('website dead ends (feat_web_hide_pages): only rows the website can neither
   assert.match(hook, /const hide = on\('web_hide_pages'\)/);
   assert.match(hook, /!hide\s*\n?\s*\|\| !webDeadEnd/, 'switch off: every row is kept');
   const ol = read('src/officiallinks/OfficialLinks.tsx');
-  assert.match(ol, /const rows = useMemo\(\(\) => listed\.filter\(keep\), \[listed, keep\]\)/, 'History too: no row on the website ends on the cannot-be-shown card (owner, 20 Dec 2026)');
+  assert.match(ol, /const rows = useMemo\(\(\) => listed\.filter\(keep\)\.filter\(\(r\) => !\(list === 'history_links' && Platform\.OS === 'web' && !hasSavedCopy\(r\.url\)\)\)/, 'History too: no row on the website ends on the cannot-be-shown card (owner, 20 Dec 2026)');
+  assert.match(ol, /if \(!rows\.length && ownTop\) return/, 'a list with no rows left still shows its own section top');
   assert.match(ol, /sectionsOf\(list, rows, Object\.keys\(sectionTop \|\| \{\}\)\)/, 'a section with its own top (the Gurus timeline) stays when its rows go');
   assert.match(hook, /\|\| !isDeadHere\(r\.url\)/, 'a row with a saved copy of its page stays');
   assert.match(read('src/search/SectionResults.tsx'), /kathaAll\.filter\(keepOnWeb\)/, 'Search leaves out the same Katha rows');
