@@ -36,11 +36,11 @@ function Manager() {
       {off.failed.map(({ track, why }) => (
         <View key={track.id} style={{ gap: 6, paddingVertical: 6 }}>
           <Text style={[type.small, { color: t.ink }]}>
-            {why === 'wifi' ? `"${track.title}" is waiting for Wi-Fi.` : `"${track.title}" did not download.`}
+            {why === 'wifi' ? `"${track.title}" is waiting for Wi-Fi. It starts by itself when this phone is on Wi-Fi.` : `"${track.title}" did not download.`}
           </Text>
           <View style={{ flexDirection: 'row', gap: 8 }}>
-            <Button title="Try again" tone="ghost" onPress={() => saveForOffline(track)} accessibilityLabel={`Try again to save ${track.title}`} />
-            <Button title="Remove" tone="ghost" onPress={() => forgetFailed(track.id)} accessibilityLabel={`Remove ${track.title} from failed downloads`} />
+            {why === 'wifi' ? null : <Button title="Try again" tone="ghost" onPress={() => saveForOffline(track)} accessibilityLabel={`Try again to save ${track.title}`} />}
+            <Button title={why === 'wifi' ? 'Cancel' : 'Remove'} tone="ghost" onPress={() => forgetFailed(track.id)} accessibilityLabel={why === 'wifi' ? `Cancel the download of ${track.title}` : `Remove ${track.title} from failed downloads`} />
           </View>
         </View>
       ))}

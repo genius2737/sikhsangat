@@ -12,7 +12,7 @@ import {
   type ListenItem, type ListenKind, type Phase, type Saved,
 } from './logic';
 import { reportFailure } from './report';
-import { attach as attachSession, sessionOf } from './mediaSession';
+import { attach as attachSession, sessionOf, setPositionState } from './mediaSession';
 import type { BoostState } from './boost';
 import { applyBoost, primeBoost, boostAvailable } from './boostAudio';
 import { DEFAULT_VOLUME, VOLUME_KEY, effectiveGain, parseVolume, setLevel, trackGain as gainFor, volumeSupportOf, type VolumeSetting, type VolumeSupport } from './volume';
@@ -353,7 +353,9 @@ export function ListenProvider({ children }: { children: React.ReactNode }) {
     const prev = resumeRef.current;
     const due = phase === 'paused' ? !(prev && prev.key === item.key && prev.pos === pos) && shouldWrite(null, item.key, pos) : shouldWrite(prev, item.key, pos);
     if (!due) return;
-    const r = makeResume(item.key, item.kind, pos, status.duration || 0);
+    // The Continue card keeps what it needs to play the recording again when it is not a Listen row (Kirtan library,
+    // Library, Sehaj, vyakhya): only an https address; a saved copy on the phone is found by the offline store.
+    const r = makeResume(item.key, item.kind, pos, status.duration || 0, Date.now(), item);
     resumeRef.current = r;
     setResume(r);
     saveResume(r);
@@ -730,6 +732,13 @@ export function ListenProvider({ children }: { children: React.ReactNode }) {
   }, [lockOn, item, playingNow, hasNext, hasPrev, hasDuration]);
   const timeDur = useRef({ t: 0, d: 0 });
   timeDur.current = { t: status?.currentTime ?? 0, d: status?.duration ?? 0 };
+  // The lock screen's position bar: the browser moves it on by itself while playing, so it is set again only every few
+  // seconds of playing and after a seek or a pause (a jump into another 5 s step), never on every 500 ms status.
+  const step = Math.floor((status?.currentTime ?? 0) / 5);
+  useEffect(() => {
+    if (Platform.OS !== 'web' || !lockOn || !item || item.kind === 'radio') return;
+    setPositionState(sessionOf(), timeDur.current.d, timeDur.current.t);
+  }, [lockOn, item, step, playingNow]);
 
   // A play from the app (not a seek by the listener): counts "not playing" just after it as buffering.
   const playFrom = useCallback((seconds: number) => {

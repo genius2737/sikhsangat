@@ -8,7 +8,8 @@ import * as SplashScreen from 'expo-splash-screen';
 import * as ScreenOrientation from 'expo-screen-orientation';
 import { FavSheetHost } from '@/favourites/FavSheet';
 import { PreviewStamp } from '@/PreviewStamp';
-import { syncAlarmOnStart } from '@/alarm/schedule';
+import { cancelAlarmNotifications, syncAlarmOnStart } from '@/alarm/schedule';
+import { useAlarmText } from '@/alarm/useAlarmText';
 import { AppProvider, useApp, useDark } from '@/store';
 import { DisplayProvider } from '@/display/DisplayProvider';
 import { useDisplay } from '@/display/context';
@@ -72,8 +73,15 @@ function Shell() {
   // Here, not in Root: Shell renders the Stack, so the navigator exists when a tapped reminder calls router.push.
   useEffect(() => listenForNotificationTaps(), []);
   // Gurbani alarm (feat_kirtan_alarm): reschedules the saved alarm; while the switch is off nothing is scheduled.
+  // The notification's words follow the app language (src/alarm/strings.ts), so it is scheduled again when that changes.
   const { on } = useContent();
-  useEffect(() => { if (on('kirtan_alarm')) syncAlarmOnStart(); }, [on]);
+  const alarmWords = useAlarmText();
+  // A boolean, not `on` itself: `on` changes with every content refresh, and the alarm must not be re-made each time.
+  const alarmOn = on('kirtan_alarm');
+  useEffect(() => {
+    if (Platform.OS === 'web') return;
+    if (alarmOn) syncAlarmOnStart(alarmWords); else cancelAlarmNotifications();
+  }, [alarmOn, alarmWords]);
   // Save my progress online: while signed in, progress is saved when the app goes to the background.
   useAutoSave();
   // Saved items and Simran counts in the account too (feat_sync_saved_simran); nothing while it is off.

@@ -574,7 +574,12 @@ const MVP_ON = ['feat_hukamnama', 'feat_nitnem', 'feat_simran', 'feat_sakhis', '
   'feat_stay_in_app',
   // On since 2026-12-20 (owner: his permission from the four sites covers copying their text into the app): saved
   // pages in the app's own reader (backend/savedpages.js, docs/SAVED-PAGES.md). With no saved pages nothing changes.
-  'feat_saved_pages'];
+  'feat_saved_pages',
+  // On since 2026-12-20 (owner: new features on): the listening jobs of the 14 Dec list. Lock-screen controls on the
+  // website, Continue where I left off, the Gurbani alarm (phone app), radio regions and favourites, the download
+  // manager (phone app) and the background voice. Each still waits for its own section: Listen, Radio, the Library,
+  // and for the background voice the Background affirmations switch, whose lines it reads aloud.
+  'feat_lockscreen_controls', 'feat_resume_listening', 'feat_kirtan_alarm', 'feat_radio_regions', 'feat_download_manager', 'feat_bg_voice'];
 // Always on since 2026-12-19 (owner request): every link plays or opens inside the app; there is no off switch for
 // these, and a config.json that still says off is read as on (loadConfig, cleanConfig).
 const ALWAYS_ON = ['feat_inapp_links', 'feat_inpage_play', 'feat_inapp_external_player', 'feat_web_hide_pages', 'feat_sikhnet_links', 'feat_stay_in_app'];
@@ -1434,7 +1439,9 @@ const server = http.createServer(async (req, res) => {
       // names: Library tracks whose ragi was moved or merged, so favourites saved under the old name show the new one.
       const index = library();
       const names = Object.fromEntries(index ? index.ragiNames().filter((x) => x.artist !== x.base).map((x) => [x.id, x.artist]) : []);
-      return sendCached(req, res, { ids: [...removedStore.blocked()].filter((id) => id.startsWith('library:')).map((id) => id.slice(8)), names });
+      // lists: the Kirtan library's own list rows the owner removed, so the Continue card never plays one again.
+      const blocked = [...removedStore.blocked()];
+      return sendCached(req, res, { ids: blocked.filter((id) => id.startsWith('library:')).map((id) => id.slice(8)), lists: blocked.filter((id) => id.startsWith('list:')).map((id) => id.slice(5)), names });
     }
     if (req.method === 'GET' && SCHEMA[parts[1]]) return send(res, 200, publicRows(parts[1]));
 

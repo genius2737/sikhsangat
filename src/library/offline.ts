@@ -7,13 +7,14 @@ import { Platform } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Directory, File, Paths } from 'expo-file-system';
 import * as Network from 'expo-network';
-import { baniTag, canDownload, parseSavedTracks, parseWifiOnly, savedFileName, savedWordsName, withSaved, withoutSaved, type LibraryTrack, type SavedTrack } from './logic';
+import { baniTag, canDownload, nextWaiting, parseSavedTracks, parseWaiting, parseWifiOnly, savedFileName, savedWordsName, withSaved, withoutSaved, type LibraryTrack, type SavedTrack } from './logic';
 import { parseSavedWords, parseWords, type WordTimings } from './wordsync';
 import { getJson, wordsPath } from './api';
 
 export const OFFLINE_SUPPORTED = Platform.OS !== 'web';
 const KEY = 'sangat-saathi:library:saved:v1';
 const WIFI_KEY = 'sangat-saathi:library:wifi-only:v1';
+const WAIT_KEY = 'sangat-saathi:library:waiting-wifi:v1';
 
 // failed: tracks that did not download, kept whole so they can be retried; why: 'wifi' (waiting for Wi-Fi) or 'error'.
 export type Failed = { track: LibraryTrack; why: 'wifi' | 'error' };
@@ -23,6 +24,9 @@ const listeners = new Set<() => void>();
 const set = (next: Partial<State>) => { state = { ...state, ...next }; listeners.forEach((l) => l()); };
 const subscribe = (l: () => void) => { listeners.add(l); return () => { listeners.delete(l); }; };
 const persist = () => AsyncStorage.setItem(KEY, JSON.stringify(state.saved)).catch(() => {});
+// The downloads waiting for Wi-Fi, so they still start on Wi-Fi after the app was closed (download manager).
+const waitingNow = () => Object.values(state.failed).filter((f) => f.why === 'wifi').map((f) => f.track);
+const persistWaiting = () => AsyncStorage.setItem(WAIT_KEY, JSON.stringify(waitingNow())).catch(() => {});
 
 const folder = () => new Directory(Paths.document, 'library-audio');
 const exists = (uri: string) => { try { return !!uri && new File(uri).exists; } catch { return false; } };
@@ -35,7 +39,17 @@ let ready: Promise<void> = Promise.resolve();
 function ensureLoaded() {
   if (loaded || !OFFLINE_SUPPORTED) return;
   loaded = true;
-  AsyncStorage.getItem(WIFI_KEY).then((raw) => set({ wifiOnly: parseWifiOnly(raw) })).catch(() => {});
+  const wifiRead = AsyncStorage.getItem(WIFI_KEY).then((raw) => set({ wifiOnly: parseWifiOnly(raw) })).catch(() => {});
+  // Waiting downloads come back as "waiting for Wi-Fi", and start once the phone is on Wi-Fi (or the rule is off).
+  Promise.all([wifiRead, AsyncStorage.getItem(WAIT_KEY).catch(() => null)]).then(([, raw]) => {
+    const waiting = parseWaiting(raw);
+    if (!waiting.length) return;
+    const failed = { ...state.failed };
+    for (const t of waiting) if (!failed[t.id]) failed[t.id] = { track: t, why: 'wifi' };
+    set({ failed });
+    return ready.then(startWaiting);
+  }).catch(() => {});
+  try { Network.addNetworkStateListener((n) => { if (n.type === Network.NetworkStateType.WIFI || n.type === Network.NetworkStateType.ETHERNET) startWaiting(); }); } catch {}
   ready = AsyncStorage.getItem(KEY).then((raw) => {
     const saved = parseSavedTracks(raw).filter((s) => exists(s.file)).map((s) => (s.words && !exists(s.words) ? { ...s, words: '', bani: null } : s));
     set({ saved });
@@ -78,7 +92,25 @@ export async function saveForOffline(t: LibraryTrack) {
   } finally {
     const { [t.id]: __, ...busy } = state.busy;
     set({ busy });
+    persistWaiting();
   }
+}
+
+// Starts the downloads waiting for Wi-Fi one at a time (a phone on Wi-Fi, or "Download only on Wi-Fi" switched off).
+// Stops at the first one that still has to wait, so mobile data is never used for them.
+let starting = false;
+async function startWaiting() {
+  if (starting || !OFFLINE_SUPPORTED) return;
+  starting = true;
+  try {
+    for (;;) {
+      const t = nextWaiting(waitingNow(), state.saved, state.busy);
+      if (!t) return;
+      await saveForOffline(t);
+      if (state.failed[t.id]?.why === 'wifi') return; // still not on Wi-Fi
+      // A real failure is left for Try again (it is no longer waiting), so a dead link is not tried for ever.
+    }
+  } finally { starting = false; }
 }
 
 const fileSize = (f: File) => { try { return f.size || 0; } catch { return 0; } };
@@ -93,6 +125,7 @@ async function networkKind(): Promise<'wifi' | 'other' | 'unknown'> {
 export function setWifiOnly(on: boolean) {
   set({ wifiOnly: on });
   AsyncStorage.setItem(WIFI_KEY, String(on)).catch(() => {});
+  if (!on) startWaiting(); // nothing waits for Wi-Fi any more
 }
 
 // Delete every saved copy (the Downloads screen asks first). Failed attempts are cleared too.
@@ -100,9 +133,10 @@ export function deleteAllOffline() {
   state.saved.forEach((s) => { remove(s.file); remove(s.words); });
   set({ saved: [], failed: {} });
   persist();
+  persistWaiting();
 }
 
-export const forgetFailed = (id: string) => { const { [id]: _, ...failed } = state.failed; set({ failed }); };
+export const forgetFailed = (id: string) => { const { [id]: _, ...failed } = state.failed; set({ failed }); persistWaiting(); };
 
 export function deleteOffline(id: string) {
   const s = state.saved.find((x) => x.id === id);

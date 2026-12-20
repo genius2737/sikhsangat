@@ -8,7 +8,9 @@ export const DAYS = [
   { n: 5, short: 'Thu', long: 'Thursday' }, { n: 6, short: 'Fri', long: 'Friday' }, { n: 7, short: 'Sat', long: 'Saturday' }, { n: 1, short: 'Sun', long: 'Sunday' },
 ] as const;
 
-export type AlarmTrack = { key: string; title: string };
+// `url`, `artist` and `kind`: what the alarm screen needs to play a Kirtan library recording or a station's stream
+// without looking it up again (kept only with an https address). An older alarm saved only key and title.
+export type AlarmTrack = { key: string; title: string; url?: string; artist?: string; kind?: 'kirtan' | 'library' | 'radio' };
 export type Alarm = { enabled: boolean; hour: number; minute: number; days: number[]; track: AlarmTrack | null; snooze: number };
 export const DEFAULT_ALARM: Alarm = { enabled: false, hour: 4, minute: 0, days: [1, 2, 3, 4, 5, 6, 7], track: null, snooze: DEFAULT_SNOOZE };
 
@@ -20,7 +22,10 @@ export function cleanAlarm(v: any): Alarm {
   const days = Array.isArray(v?.days) ? [...new Set(v.days.filter((d: unknown) => Number.isInteger(d) && (d as number) >= 1 && (d as number) <= 7))].sort() as number[] : DEFAULT_ALARM.days;
   const key = typeof v?.track?.key === 'string' ? v.track.key.slice(0, 200) : '';
   const title = typeof v?.track?.title === 'string' ? v.track.title.replace(/\s+/g, ' ').trim().slice(0, 160) : '';
-  const track = key ? { key, title } : null;
+  const url = typeof v?.track?.url === 'string' && /^https:\/\/\S+$/i.test(v.track.url) && v.track.url.length <= 2000 ? v.track.url : '';
+  const artist = typeof v?.track?.artist === 'string' ? v.track.artist.replace(/\s+/g, ' ').trim().slice(0, 160) : '';
+  const kind = ['kirtan', 'library', 'radio'].includes(v?.track?.kind) ? (v.track.kind as 'kirtan' | 'library' | 'radio') : undefined;
+  const track: AlarmTrack | null = key ? { key, title, ...(url && kind ? { url, kind, ...(artist ? { artist } : {}) } : {}) } : null;
   const snooze = (SNOOZE_MINUTES as readonly number[]).includes(v?.snooze) ? v.snooze : DEFAULT_SNOOZE;
   return {
     enabled: v?.enabled === true && days.length > 0 && !!track,
@@ -38,14 +43,18 @@ export const ALARM_IDS = [1, 2, 3, 4, 5, 6, 7].map(alarmId);
 
 export const snoozeDate = (now: number, minutes: number) => new Date(now + clampInt(minutes, 1, 60, DEFAULT_SNOOZE) * 60000);
 
-export function describeDays(days: number[]) {
-  if (days.length === 7) return 'Every day';
-  if (!days.length) return 'No days chosen';
-  return DAYS.filter((d) => days.includes(d.n)).map((d) => d.short).join(', ');
+// `tr` turns an English word into the app language (src/alarm/strings.ts); plain English without it.
+type Tr = (en: string) => string;
+const same: Tr = (en) => en;
+
+export function describeDays(days: number[], tr: Tr = same) {
+  if (days.length === 7) return tr('Every day');
+  if (!days.length) return tr('No days chosen');
+  return DAYS.filter((d) => days.includes(d.n)).map((d) => tr(d.short)).join(', ');
 }
 
-export const alarmSummary = (a: Alarm) =>
-  !a.enabled ? 'Off' : `${String(a.hour).padStart(2, '0')}:${String(a.minute).padStart(2, '0')}, ${describeDays(a.days)}${a.track ? `, ${a.track.title}` : ''}`;
+export const alarmSummary = (a: Alarm, tr: Tr = same) =>
+  !a.enabled ? tr('Off') : `${String(a.hour).padStart(2, '0')}:${String(a.minute).padStart(2, '0')}, ${describeDays(a.days, tr)}${a.track ? `, ${a.track.title}` : ''}`;
 
 // Plain words about what a normal app cannot do. Shown next to the alarm, never hidden.
 export const LIMITS = [
@@ -54,3 +63,13 @@ export const LIMITS = [
   'The kirtan plays from the internet when you open the alarm. If you are offline it will not play, so keep your phone\'s own alarm as a back-up.',
   'The kirtan starts after you tap the alarm notification, not by itself while the phone sleeps.',
 ];
+
+// The player item for a saved choice, from what was kept with it (null: an older alarm that kept only key and title).
+export function trackItem(t: AlarmTrack | null) {
+  if (!t || !t.url || !t.kind) return null;
+  const id = t.key.slice(t.key.indexOf(':') + 1);
+  return { key: t.key, id, kind: t.kind, title: t.title, artist: t.artist ?? '', theme: '', note: t.kind === 'radio' ? 'Live radio' : '', url: t.url, license: '' };
+}
+// A choice from the picker: its key, title and how to play it again.
+export const pickedTrack = (i: { key: string; title: string; url: string; artist?: string; kind: string }): AlarmTrack =>
+  cleanAlarm({ track: { key: i.key, title: i.title, url: i.url, artist: i.artist, kind: i.kind === 'radio' ? 'radio' : i.kind } }).track as AlarmTrack;

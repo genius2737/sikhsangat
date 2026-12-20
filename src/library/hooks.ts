@@ -27,14 +27,16 @@ const cache = new Map<string, unknown>();
 // What the owner changed in the dashboard (GET /api/kirtan-removed): recordings removed, and the ragi names of moved or
 // merged ones, so something saved under an old name shows the new one. The last answer is kept for offline.
 const REMOVED_KEY = 'sangat-saathi:library:removed:v1';
-export type RecordingChanges = { removed: ReadonlySet<string>; ragi: (trackId: string, saved?: string) => string | undefined };
+// removedLists: the Kirtan library's own list rows that were removed (their row ids).
+export type RecordingChanges = { removed: ReadonlySet<string>; removedLists: ReadonlySet<string>; ragi: (trackId: string, saved?: string) => string | undefined };
 export function useRecordingChanges(): RecordingChanges {
-  const [state, setState] = useState<{ ids: ReadonlySet<string>; names: Record<string, unknown> }>({ ids: new Set(), names: {} });
+  const [state, setState] = useState<{ ids: ReadonlySet<string>; lists: ReadonlySet<string>; names: Record<string, unknown> }>({ ids: new Set(), lists: new Set(), names: {} });
   useEffect(() => {
     let live = true;
     const show = (raw: unknown) => {
-      const { ids, names } = (raw || {}) as { ids?: unknown; names?: unknown };
-      if (live && Array.isArray(ids)) setState({ ids: new Set(ids.filter((x): x is string => typeof x === 'string')), names: names && typeof names === 'object' ? (names as Record<string, unknown>) : {} });
+      const { ids, lists, names } = (raw || {}) as { ids?: unknown; lists?: unknown; names?: unknown };
+      const strings = (v: unknown) => new Set(Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : []);
+      if (live && Array.isArray(ids)) setState({ ids: strings(ids), lists: strings(lists), names: names && typeof names === 'object' ? (names as Record<string, unknown>) : {} });
     };
     (async () => {
       try { show(JSON.parse((await AsyncStorage.getItem(REMOVED_KEY)) || 'null')); } catch { /* nothing kept yet */ }
@@ -49,7 +51,7 @@ export function useRecordingChanges(): RecordingChanges {
     })();
     return () => { live = false; };
   }, []);
-  return { removed: state.ids, ragi: (id, saved) => { const n = state.names[id]; return typeof n === 'string' ? n : saved; } };
+  return { removed: state.ids, removedLists: state.lists, ragi: (id, saved) => { const n = state.names[id]; return typeof n === 'string' ? n : saved; } };
 }
 // One cached GET. `path` null means "nothing to load yet".
 function useGet<T>(path: string | null, parse: (raw: unknown) => T, empty: T) {

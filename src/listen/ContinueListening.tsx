@@ -1,5 +1,8 @@
-// Home row: the last radio station or kirtan played (saved under sangat-saathi:listen:v1).
-// Shows nothing when Listen is off, nothing was played yet, or the owner removed that item.
+// Home row: the last radio station or recording played (saved under sangat-saathi:listen:v1).
+// A Listen tab row (radio, kirtan) plays only while it is still in the content. With feat_resume_listening on, a Kirtan
+// library, Library, Sehaj Paath or vyakhya recording plays again from the copy kept with its position (src/listen/resume.ts),
+// unless the owner removed it; a Library track saved for offline plays from the phone. Shows nothing when that section
+// is off, nothing was played yet, or the item is gone.
 import React from 'react';
 import { Pressable, Text } from 'react-native';
 import { router } from 'expo-router';
@@ -7,10 +10,14 @@ import { MIN_TOUCH, type, useTheme, radius } from '@/ui';
 import { Icon } from '@/art/Icon';
 import { HomeRow } from '@/home/HomeRow';
 import { useContent } from '@/content';
+import { useOffline } from '@/library/offline';
+import { useRecordingChanges } from '@/library/hooks';
+import { toListenItem } from '@/library/logic';
 import { useListen } from './PlayerProvider';
 import { useListenItems } from './hooks';
-import { resolveLast, subtitle } from './logic';
-import { resumeAt, clock } from './resume';
+import { subtitle, type ListenItem } from './logic';
+import { resumeAt, clock, continueItem } from './resume';
+import { continueTarget } from './continueTarget';
 import { useChrome } from '@/chrome/useChrome';
 
 // `resumeOnly`: the Listen tab shows it only with feat_resume_listening on (Home always had this card).
@@ -19,23 +26,39 @@ export default function ContinueListening({ resumeOnly = false }: { resumeOnly?:
   const ct = useChrome();
   const { on } = useContent();
   const { all } = useListenItems();
+  const off = useOffline();
+  const { removed, removedLists } = useRecordingChanges();
   const { saved, item: current, phase, play, toggle, resume, playResume } = useListen();
   const resumeOn = on('resume_listening');
-  const it = resolveLast(saved, all);
-  if (!on('listen') || !it || (resumeOnly && !resumeOn)) return null;
+  const last = saved.last;
+  const target = continueTarget(last?.kind ?? null, {
+    listen: on('listen'), library: on('library'), kirtanLibrary: on('kirtan_library'), sehaj: on('sehaj'), vyakhya: on('vyakhya'),
+  });
+  let it: ListenItem | null = null;
+  if (last && target) {
+    const found = continueItem(last, all, resumeOn ? resume : null, target.listenRow) as ListenItem | null;
+    const id = last.key.slice(last.kind.length + 1);
+    if (last.kind === 'library') {
+      const copy = off.saved.find((s) => s.id === id);
+      // A removed recording never comes back; a saved copy plays from the phone, with or without internet.
+      it = removed.has(id) ? null : copy ? toListenItem(copy, copy.file) : found;
+    } else it = found && !(last.kind === 'kirtan' && !target.listenRow && removedLists.has(id)) ? found : null;
+  }
+  if (!it || !target || (resumeOnly && !resumeOn)) return null;
   const from = resumeOn ? resumeAt(resume, it.key) : 0;
   const isCurrent = current?.key === it.key;
   const playingNow = isCurrent && (phase === 'playing' || phase === 'loading' || phase === 'buffering');
+  const item = it;
   return (
     <HomeRow
       icon="headset-outline"
-      onPress={() => router.navigate('/listen')}
-      accessibilityLabel={`Continue listening: ${it.title}${from > 0 ? `, from ${clock(from)}` : ''}. Open Listen`}
+      onPress={() => router.navigate(target.href as never)}
+      accessibilityLabel={`Continue listening: ${item.title}${from > 0 ? `, from ${clock(from)}` : ''}. Open ${target.name}`}
       right={
         <Pressable
-          onPress={() => (isCurrent ? toggle() : resumeOn ? playResume(it) : play(it))}
+          onPress={() => (isCurrent ? toggle() : resumeOn ? playResume(item) : play(item))}
           accessibilityRole="button"
-          accessibilityLabel={playingNow ? `Pause ${it.title}` : from > 0 ? `Resume ${it.title} from ${clock(from)}` : `Play ${it.title}`}
+          accessibilityLabel={playingNow ? `Pause ${item.title}` : from > 0 ? `Resume ${item.title} from ${clock(from)}` : `Play ${item.title}`}
           style={({ pressed }) => [{ width: MIN_TOUCH, height: MIN_TOUCH, borderRadius: radius.round, backgroundColor: t.primary, alignItems: 'center', justifyContent: 'center', marginLeft: 12 }, pressed && { opacity: 0.85 }]}
         >
           <Icon name={playingNow ? 'pause' : 'play'} size={22} color={t.onPrimary} />
@@ -43,8 +66,8 @@ export default function ContinueListening({ resumeOnly = false }: { resumeOnly?:
       }
     >
       <Text style={[type.small, { color: t.sub }]}>{ct(playingNow ? 'Now playing' : 'Continue listening')}</Text>
-      <Text numberOfLines={2} style={[type.heading, { color: t.ink }]}>{it.title}</Text>
-      <Text numberOfLines={1} style={[type.small, { color: t.sub }]}>{from > 0 && !playingNow ? `${resume && resume.dur > 0 ? ct('From {time} of {length}', { time: clock(from), length: clock(resume.dur) }) : ct('From {time}', { time: clock(from) })} · ` : ''}{subtitle(it)}</Text>
+      <Text numberOfLines={2} style={[type.heading, { color: t.ink }]}>{item.title}</Text>
+      <Text numberOfLines={1} style={[type.small, { color: t.sub }]}>{from > 0 && !playingNow ? `${resume && resume.dur > 0 ? ct('From {time} of {length}', { time: clock(from), length: clock(resume.dur) }) : ct('From {time}', { time: clock(from) })} · ` : ''}{subtitle(item)}</Text>
     </HomeRow>
   );
 }

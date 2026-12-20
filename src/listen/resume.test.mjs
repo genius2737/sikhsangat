@@ -1,14 +1,17 @@
-// Continue where I left off (feat_resume_listening): off by default, cheap bounded writes, safe resume points.
+// Continue where I left off (feat_resume_listening): on by default, cheap bounded writes, safe resume points, and the
+// Continue card works for Kirtan library, Library, Sehaj and vyakhya recordings too.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { parseResume, shouldWrite, resumeAt, makeResume, clock, WRITE_EVERY_S } from './resume.ts';
+import { parseResume, shouldWrite, resumeAt, makeResume, clock, continueItem, cleanResumeItem, WRITE_EVERY_S } from './resume.ts';
+import { continueTarget } from './continueTarget.ts';
 
 const read = (p) => fs.readFileSync(new URL(p, import.meta.url), 'utf8');
 
-test('the switch is off by default and listed in the dashboard', () => {
-  assert.match(read('../content.tsx'), /feat_resume_listening: 'off'/);
+test('the switch is on by default and listed in the dashboard', () => {
+  assert.match(read('../content.tsx'), /feat_resume_listening: 'on'/);
   assert.match(read('../../backend/server.js'), /key: 'feat_resume_listening'/);
+  assert.match(read('../../backend/server.js'), /MVP_ON = \[[^\]]*'feat_resume_listening'/s);
 });
 test('parse drops damaged or radio entries', () => {
   assert.equal(parseResume(null), null);
@@ -40,4 +43,45 @@ test('wired in: Home and Listen show the card, the player saves, Settings clears
   assert.match(read('./PlayerProvider.tsx'), /shouldWrite/);
   assert.match(read("../../app/settings.tsx"), /clearResume\(\)/);
   assert.match(read('../../app/(tabs)/listen.tsx'), /<ContinueListening/);
+});
+
+const lib = { id: 't1', kind: 'library', key: 'library:t1', title: 'Tu Mera Raakha', artist: 'Bhai X', theme: 'Album', url: 'https://www.sikhlive.com/a.mp3', page: 'https://www.sikhlive.com/p', credit: 'Source: SikhLive.com', license: '' };
+test('the snapshot keeps only a usable https item that matches the key', () => {
+  const r = makeResume('library:t1', 'library', 120, 600, 7, lib);
+  assert.deepEqual(r.item, { id: 't1', title: 'Tu Mera Raakha', artist: 'Bhai X', theme: 'Album', url: 'https://www.sikhlive.com/a.mp3', page: 'https://www.sikhlive.com/p', credit: 'Source: SikhLive.com' });
+  assert.deepEqual(parseResume(JSON.stringify(r)), r, 'kept through storage');
+  assert.equal(makeResume('library:t1', 'library', 120, 600, 7, { ...lib, url: 'file:///data/a.mp3' }).item, undefined, 'a saved copy on the phone is not kept here');
+  assert.equal(makeResume('library:t2', 'library', 120, 600, 7, lib).item, undefined, 'another track id');
+  assert.equal(cleanResumeItem({ ...lib, url: 'javascript:alert(1)' }, 'library:t1'), undefined);
+  assert.equal(cleanResumeItem({ ...lib, title: '' }, 'library:t1'), undefined);
+  assert.equal(parseResume(JSON.stringify({ ...r, item: { id: 't1' } })).item, undefined, 'a damaged snapshot is dropped, the position stays');
+});
+test('Continue: Listen rows only while still listed, other recordings from their snapshot', () => {
+  const r = makeResume('library:t1', 'library', 120, 600, 7, lib);
+  const last = { key: 'library:t1', kind: 'library' };
+  const it = continueItem(last, [], r, false);
+  assert.equal(it.url, lib.url); assert.equal(it.kind, 'library'); assert.equal(it.license, '');
+  assert.equal(continueItem(last, [], null, false), null, 'no position saved: nothing to play');
+  assert.equal(continueItem({ key: 'library:t9', kind: 'library' }, [], r, false), null, 'the snapshot is for another track');
+  const row = { key: 'kirtan:k1', title: 'Row' };
+  const rk = makeResume('kirtan:k1', 'kirtan', 50, 300, 7, { ...lib, id: 'k1', key: 'kirtan:k1' });
+  assert.equal(continueItem({ key: 'kirtan:k1', kind: 'kirtan' }, [row], rk, true), row);
+  assert.equal(continueItem({ key: 'kirtan:k1', kind: 'kirtan' }, [], rk, true), null, 'a removed Listen row never comes back');
+  assert.equal(continueItem({ key: 'kirtan:k1', kind: 'kirtan' }, [], rk, false).url, lib.url, 'Kirtan library only: from the snapshot');
+  assert.equal(continueItem({ key: 'radio:r1', kind: 'radio' }, [], rk, false), null, 'radio is never a snapshot');
+});
+test('Continue leads to the section of the recording, and hides while it is off', () => {
+  const all = { listen: true, library: true, kirtanLibrary: true, sehaj: true, vyakhya: true };
+  const none = { listen: false, library: false, kirtanLibrary: false, sehaj: false, vyakhya: false };
+  assert.equal(continueTarget('radio', all).href, '/listen');
+  assert.equal(continueTarget('radio', { ...all, listen: false }), null);
+  assert.equal(continueTarget('kirtan', all).listenRow, true);
+  assert.deepEqual(continueTarget('kirtan', { ...none, kirtanLibrary: true }), { href: '/kirtan-library', name: 'Kirtan library', listenRow: false });
+  assert.equal(continueTarget('library', all).href, '/library');
+  assert.equal(continueTarget('library', { ...none, kirtanLibrary: true }).href, '/kirtan-library');
+  assert.equal(continueTarget('library', none), null);
+  assert.equal(continueTarget('sehaj', all).href, '/sehaj-paath');
+  assert.equal(continueTarget('vyakhya', { ...all, vyakhya: false }), null);
+  assert.equal(continueTarget('amritvela', all), null);
+  assert.equal(continueTarget(null, all), null);
 });
