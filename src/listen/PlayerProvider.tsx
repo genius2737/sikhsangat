@@ -355,7 +355,9 @@ export function ListenProvider({ children }: { children: React.ReactNode }) {
     if (!due) return;
     // The Continue card keeps what it needs to play the recording again when it is not a Listen row (Kirtan library,
     // Library, Sehaj, vyakhya): only an https address; a saved copy on the phone is found by the offline store.
-    const r = makeResume(item.key, item.kind, pos, status.duration || 0, Date.now(), item);
+    // A saved copy plays from a file:// address: the https copy kept earlier for this track stays.
+    const keep = /^https:\/\//i.test(item.url) ? item : prev && prev.key === item.key ? prev.item : undefined;
+    const r = makeResume(item.key, item.kind, pos, status.duration || 0, Date.now(), keep);
     resumeRef.current = r;
     setResume(r);
     saveResume(r);
@@ -738,7 +740,7 @@ export function ListenProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     if (Platform.OS !== 'web' || !lockOn || !item || item.kind === 'radio') return;
     setPositionState(sessionOf(), timeDur.current.d, timeDur.current.t);
-  }, [lockOn, item, step, playingNow]);
+  }, [lockOn, item, step, playingNow, hasDuration]);
 
   // A play from the app (not a seek by the listener): counts "not playing" just after it as buffering.
   const playFrom = useCallback((seconds: number) => {

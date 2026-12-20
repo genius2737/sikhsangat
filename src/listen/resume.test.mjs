@@ -84,4 +84,8 @@ test('Continue leads to the section of the recording, and hides while it is off'
   assert.equal(continueTarget('vyakhya', { ...all, vyakhya: false }), null);
   assert.equal(continueTarget('amritvela', all), null);
   assert.equal(continueTarget(null, all), null);
+  // A Kirtan library list row plays as kind 'kirtan' but is not a Listen row, whatever the Listen switch says.
+  assert.deepEqual(continueTarget('kirtan', all, 'kirtan:list:portal1'), { href: '/kirtan-library', name: 'Kirtan library', listenRow: false });
+  assert.equal(continueTarget('kirtan', { ...all, kirtanLibrary: false }, 'kirtan:list:portal1'), null);
+  assert.equal(continueTarget('kirtan', all, 'kirtan:sgpc').listenRow, true);
 });

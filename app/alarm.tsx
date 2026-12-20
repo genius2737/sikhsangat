@@ -8,6 +8,7 @@ import { useListen } from '@/listen/PlayerProvider';
 import { useListenItems } from '@/listen/hooks';
 import { useRecordingChanges } from '@/library/hooks';
 import { useAlarmStations } from '@/alarm/choices';
+import { isKirtanLibraryRow } from '@/listen/continueTarget';
 import { cancelSnooze, loadAlarm, snoozeAlarm } from '@/alarm/schedule';
 import { trackItem, type Alarm } from '@/alarm/logic';
 import { useAlarmText } from '@/alarm/useAlarmText';
@@ -27,12 +28,16 @@ export default function AlarmScreen() {
   const at = useAlarmText();
   const [waited, setWaited] = useState(false);
   const stations = useAlarmStations();
-  const { removed } = useRecordingChanges();
-  // A Listen row or a live station only while it is still listed; a Kirtan library recording from what the alarm kept,
-  // unless the owner removed it. The notification names the key; the saved alarm says how to play it.
+  const changes = useRecordingChanges();
+  // A Listen row or a live station only while it is still listed; a Kirtan library or Library recording from what the
+  // alarm kept, while its section is on and unless the owner removed it (waiting for the removed list first). The
+  // notification names the key; the saved alarm says how to play it.
   const kept = alarm && alarm.track?.key === key ? trackItem(alarm.track) : null;
-  const item = all.find((i) => i.key === key) ?? stations.find((i) => i.key === key)
-    ?? (kept && kept.kind !== 'radio' && !(kept.kind === 'library' && removed.has(kept.id)) ? kept : null);
+  const keptOk = !!kept && changes.ready && (
+    kept.kind === 'library' ? (on('library') || on('kirtan_library')) && !changes.removed.has(kept.id)
+      : kept.kind === 'kirtan' && isKirtanLibraryRow(kept.key) ? on('kirtan_library') && !changes.removedLists.has(kept.id.replace(/^list:/, ''))
+        : false);
+  const item = all.find((i) => i.key === key) ?? stations.find((i) => i.key === key) ?? (keptOk ? kept : null);
 
   useEffect(() => { loadAlarm().then(setAlarm); }, []);
   useEffect(() => { const id = setTimeout(() => setWaited(true), FIND_MS); return () => clearTimeout(id); }, []);

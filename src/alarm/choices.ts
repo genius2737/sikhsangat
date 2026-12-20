@@ -30,10 +30,11 @@ export function useAlarmChoices(q: string, active: boolean) {
   const items = useMemo(() => {
     const out: ListenItem[] = [];
     const seen = new Set<string>();
-    const add = (i: ListenItem | null) => { if (i && /^https:\/\//i.test(i.url) && !seen.has(i.key) && matches(i, needle)) { seen.add(i.key); out.push(i); } };
-    stations.forEach(add);
-    all.forEach(add);
-    if (kirtanOn) lib.items.filter((e) => tapAction(e) === 'play').map((e) => toPlayerItem(e) as ListenItem).forEach(add);
+    // `searched`: already found by the server's search (raga, Shabad and more), so not filtered again here.
+    const add = (i: ListenItem | null, searched = false) => { if (i && /^https:\/\//i.test(i.url) && !seen.has(i.key) && (searched || matches(i, needle))) { seen.add(i.key); out.push(i); } };
+    stations.forEach((i) => add(i));
+    all.forEach((i) => add(i));
+    if (kirtanOn) lib.items.filter((e) => tapAction(e) === 'play').map((e) => toPlayerItem(e) as ListenItem).forEach((i) => add(i, true));
     return out.slice(0, MAX_CHOICES);
   }, [stations, all, kirtanOn, lib.items, needle]);
   const loading = kirtanOn && lib.state === 'loading';

@@ -6,7 +6,12 @@ export type Sections = { listen: boolean; library: boolean; kirtanLibrary: boole
 // `listenRow`: the item is one of the Listen tab's own rows (radio, kirtan), looked up in the current content.
 export type Target = { href: string; name: string; listenRow: boolean };
 
-export function continueTarget(kind: ListenKind | null, s: Sections): Target | null {
+// A Kirtan library list row plays with kind 'kirtan' and the key `kirtan:list:<row id>` (src/kirtanlibrary/logic.ts
+// toPlayerItem); a Listen tab row has `kirtan:<row id>`.
+export const isKirtanLibraryRow = (key: string) => key.startsWith('kirtan:list:');
+
+export function continueTarget(kind: ListenKind | null, s: Sections, key = ''): Target | null {
+  if (kind === 'kirtan' && isKirtanLibraryRow(key)) return s.kirtanLibrary ? { href: '/kirtan-library', name: 'Kirtan library', listenRow: false } : null;
   switch (kind) {
     case 'radio':
       return s.listen ? { href: '/listen', name: 'Listen', listenRow: true } : null;

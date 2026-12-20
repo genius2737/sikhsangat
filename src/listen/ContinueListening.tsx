@@ -33,7 +33,7 @@ export default function ContinueListening({ resumeOnly = false }: { resumeOnly?:
   const last = saved.last;
   const target = continueTarget(last?.kind ?? null, {
     listen: on('listen'), library: on('library'), kirtanLibrary: on('kirtan_library'), sehaj: on('sehaj'), vyakhya: on('vyakhya'),
-  });
+  }, last?.key ?? '');
   let it: ListenItem | null = null;
   if (last && target) {
     const found = continueItem(last, all, resumeOn ? resume : null, target.listenRow) as ListenItem | null;
@@ -42,7 +42,7 @@ export default function ContinueListening({ resumeOnly = false }: { resumeOnly?:
       const copy = off.saved.find((s) => s.id === id);
       // A removed recording never comes back; a saved copy plays from the phone, with or without internet.
       it = removed.has(id) ? null : copy ? toListenItem(copy, copy.file) : found;
-    } else it = found && !(last.kind === 'kirtan' && !target.listenRow && removedLists.has(id)) ? found : null;
+    } else it = found && !(last.kind === 'kirtan' && !target.listenRow && removedLists.has(id.replace(/^list:/, ''))) ? found : null;
   }
   if (!it || !target || (resumeOnly && !resumeOn)) return null;
   const from = resumeOn ? resumeAt(resume, it.key) : 0;
