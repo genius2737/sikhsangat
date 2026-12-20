@@ -584,6 +584,9 @@ const MVP_ON = ['feat_hukamnama', 'feat_nitnem', 'feat_simran', 'feat_sakhis', '
   // On since 2026-12-20 (owner: the singers' names did not read clearly): one name per person with the title kept,
   // shown in one style on every screen (backend/ragidisplay.js and src/raginame/logic.ts).
   'feat_clean_names',
+  // On since 2026-12-20 (owner: the Calm, Confidence, Sleep and other lists must be editable, and new lists can be
+  // added): every line of a ready list can be changed in place; the original can always be brought back.
+  'feat_affirm_edit',
   // On since 2026-12-20 (owner: his permission from the four sites covers copying their text into the app): saved
   // pages in the app's own reader (backend/savedpages.js, docs/SAVED-PAGES.md). With no saved pages nothing changes.
   'feat_saved_pages',
