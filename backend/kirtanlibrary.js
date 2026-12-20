@@ -366,7 +366,7 @@ function webShows(url) {
   if (Media.mapFor(url) || pageAudio.readable(url)) return true;
   try {
     const u = new URL(url);
-    return u.hostname.toLowerCase() === 'play.sikhnet.com' && !u.username && !u.password && ['', '/radio'].includes(u.pathname.replace(/\/+$/, ''));
+    return u.hostname.toLowerCase() === 'play.sikhnet.com' && !u.username && !u.password && ['', '/radio', '/browse/artist-directory'].includes(u.pathname.replace(/\/+$/, ''));
   } catch { return false; }
 }
 

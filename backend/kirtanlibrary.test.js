@@ -192,7 +192,7 @@ test('how each entry plays: in our own player bar, by opening the official playe
   assert.equal(K.parseQuery({ play: 'radio' }).field, 'play');
 });
 test('the website (web=1) gets only entries it can play or show inside the app, and counts that follow', () => {
-  assert.ok(K.webShows('https://a.org/x.mp3') && K.webShows('https://www.youtube.com/watch?v=abcdefghijk') && K.webShows('https://sikhlive.com/Kirtan1.html') && K.webShows('https://play.sikhnet.com/album/x') && K.webShows('https://play.sikhnet.com/'));
+  assert.ok(K.webShows('https://a.org/x.mp3') && K.webShows('https://www.youtube.com/watch?v=abcdefghijk') && K.webShows('https://sikhlive.com/Kirtan1.html') && K.webShows('https://play.sikhnet.com/album/x') && K.webShows('https://play.sikhnet.com/') && K.webShows('https://play.sikhnet.com/browse/artist-directory'));
   assert.ok(!K.webShows('https://kirtan.sgpc.net/cards.php') && !K.webShows('https://www.sikh-history.com/x.html') && !K.webShows('https://play.sikhnet.com/radio/mixed'));
   const e = K.buildEntries({ rows: [
     { id: 'sgpc', title: 'SGPC kirtan', url: 'https://kirtan.sgpc.net/cards.php', artist: 'SGPC' },

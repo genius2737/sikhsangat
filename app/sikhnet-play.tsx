@@ -25,10 +25,11 @@ export default function SikhnetPlay() {
   const { on, online } = useContent();
   const [lang, setLang] = useKirtanLang();
   const L = LABELS[lang];
-  const p = useLocalSearchParams<{ cat?: string; artist?: string }>();
+  const p = useLocalSearchParams<{ cat?: string; artist?: string; by?: string }>();
   const [data, setData] = useState<Catalogue | null>(null);
   const [failed, setFailed] = useState(false);
-  const [by, setBy] = useState<'category' | 'artist'>('category');
+  // by=artist: opened from SikhNet Play's own artist directory link (src/links/plan.ts appScreen).
+  const [by, setBy] = useState<'category' | 'artist'>(one(p.by) === 'artist' ? 'artist' : 'category');
   const [query, setQuery] = useState('');
   const [shown, setShown] = useState(PAGE);
   const enabled = on('sikhnet_links');
