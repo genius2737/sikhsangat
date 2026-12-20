@@ -260,13 +260,15 @@ const hay = (e) => {
 // tunes (Sing Kirtan, feat_sing_guide): a Set of track ids whose tune guide the app may load (the same rules as GET
 // /api/library/track/:id/pitch). A karaoke entry in it gets tune: true, so the list can say which ones have a guide.
 const KARAOKE_GRADES = ['A', 'B'];
-function markKaraoke(entries, grades, tunes) {
+// backings (feat_sing_backing): the track ids with a music-only track; a karaoke entry in it gets backing: true.
+function markKaraoke(entries, grades, tunes, backings) {
   const g = grades instanceof Map ? grades : new Map();
   const t = tunes instanceof Set ? tunes : new Set();
+  const b = backings instanceof Set ? backings : new Set();
   return (entries || []).map((e) => {
     const k = e.from === 'library' && e.trackId ? g.get(e.trackId) : '';
-    if (!KARAOKE_GRADES.includes(k)) return e.karaoke || e.tune ? { ...e, karaoke: '', tune: false } : e;
-    return { ...e, karaoke: k, tune: t.has(e.trackId) };
+    if (!KARAOKE_GRADES.includes(k)) return e.karaoke || e.tune || e.backing ? { ...e, karaoke: '', tune: false, backing: false } : e;
+    return { ...e, karaoke: k, tune: t.has(e.trackId), backing: b.has(e.trackId) };
   });
 }
 
@@ -289,6 +291,7 @@ function counts(entries) {
     unknownRaga: unknown,
     karaoke: entries.filter((e) => e.karaoke).length,
     tune: entries.filter((e) => e.karaoke && e.tune).length,
+    backing: entries.filter((e) => e.karaoke && e.backing).length,
     // How the entries play: in our own player bar, by opening the official player, or not at all (no link).
     play,
     sources: [...bySource.entries()].map(([name, count]) => ({ name, count })).sort((a, b) => b.count - a.count || a.name.localeCompare(b.name)),
@@ -338,6 +341,7 @@ const publicEntry = (e) => {
   if (e.album) out.album = e.album;
   if (e.karaoke) out.karaoke = e.karaoke;
   if (e.karaoke && e.tune) out.tune = true;
+  if (e.karaoke && e.backing) out.backing = true;
   return out;
 };
 

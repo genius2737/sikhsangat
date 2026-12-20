@@ -62,8 +62,9 @@ export const SING: Record<Lang, Words> = {
 export const sing = (lang: Lang): Words => SING[lang] ?? SING.en;
 
 // The lines of "What you can do", only for the tools that are switched on and usable now: the tune guide only once at
-// least one recording has its tune measured (tunes), so nothing is promised that no recording can do yet.
-export function whatYouCanDo(w: Words, on: (flag: string) => boolean, tunes = 0): string[] {
+// least one recording has its tune measured (tunes), Music only once one has its music-only track (backings), so
+// nothing is promised that no recording can do yet.
+export function whatYouCanDo(w: Words, on: (flag: string) => boolean, tunes = 0, backings = 0): string[] {
   return [w.lines, on('sing_turns') ? w.turns : '', on('sing_slow') ? w.slow : '', w.record, on('sing_guide') && tunes > 0 ? w.tune : '',
-    on('sing_backing') && on('sing_guide') && tunes > 0 ? w.music : '', on('sing_log') ? w.log : ''].filter(Boolean);
+    on('sing_backing') && backings > 0 ? w.music : '', on('sing_log') ? w.log : ''].filter(Boolean);
 }

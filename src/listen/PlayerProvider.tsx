@@ -129,6 +129,11 @@ export function ListenProvider({ children }: { children: React.ReactNode }) {
   const resumeRef = useRef<Resume | null>(null);
   const pendingFrom = useRef(0); // seconds to jump to once the track has loaded
   const pendingKey = useRef(''); // the track that jump is for
+  // Music only (swapSource): per track key, the recording's own address and the address chosen instead. Play, Repeat
+  // one, Prev and the queue keep the chosen one for that track; the Continue card always keeps the recording's own.
+  const sources = useRef(new Map<string, { original: string; url: string }>());
+  // While a swapped source loads, the position it will jump to, so the lines, tune and turns never see 0:00.
+  const [swapAt, setSwapAt] = useState<number | null>(null);
   const itemRef = useRef<ListenItem | null>(null);
   const sleepRef = useRef<number | null>(null);
   const wasPlaying = useRef(false);
@@ -233,6 +238,7 @@ export function ListenProvider({ children }: { children: React.ReactNode }) {
       if (s.error) {
         setError(s.error);
         setWant(false);
+        setSwapAt(null);
       }
       // Play/pause from the lock screen, headphones or an interruption (phone call) changes what the listener wants.
       // The dead-link count resets only once a track has really played (past its first second). On the web expo-audio
@@ -345,9 +351,9 @@ export function ListenProvider({ children }: { children: React.ReactNode }) {
     if (pendingFrom.current > 0 && status?.isLoaded) {
       const to = pendingFrom.current;
       pendingFrom.current = 0;
-      if (pendingKey.current !== itemRef.current?.key) return;
+      if (pendingKey.current !== itemRef.current?.key) { setSwapAt(null); return; }
       armGrace();
-      player.seekTo(to).catch(() => {});
+      player.seekTo(to).then(() => setSwapAt(null), () => setSwapAt(null));
     }
   }, [status?.isLoaded, player, armGrace]);
   // Save the position about every 10 s while a recording plays, and once when it is paused.
@@ -360,14 +366,19 @@ export function ListenProvider({ children }: { children: React.ReactNode }) {
     // The Continue card keeps what it needs to play the recording again when it is not a Listen row (Kirtan library,
     // Library, Sehaj, vyakhya): only an https address; a saved copy on the phone is found by the offline store.
     // A saved copy plays from a file:// address: the https copy kept earlier for this track stays.
-    const keep = /^https:\/\//i.test(item.url) ? item : prev && prev.key === item.key ? prev.item : undefined;
+    const own = sources.current.get(item.key); // Music only: the Continue card keeps the recording's own address
+    const base = own && own.url === item.url ? { ...item, url: own.original } : item;
+    const keep = /^https:\/\//i.test(base.url) ? base : prev && prev.key === item.key ? prev.item : undefined;
     const r = makeResume(item.key, item.kind, pos, status.duration || 0, Date.now(), keep);
     resumeRef.current = r;
     setResume(r);
     saveResume(r);
   }, [resumeOn, item, phase, status?.isLoaded, status?.currentTime, status?.duration]);
 
-  const start = useCallback((it: ListenItem, auto = false) => {
+  const start = useCallback((given: ListenItem, auto = false) => {
+    const chosen = sources.current.get(given.key);
+    const it = chosen && chosen.original === given.url ? { ...given, url: chosen.url } : given;
+    setSwapAt(null);
     autoRef.current = auto;
     playToken.current++;
     if (!auto) { skipsRef.current = 0; setNote(null); }
@@ -414,7 +425,9 @@ export function ListenProvider({ children }: { children: React.ReactNode }) {
       collectionRef.current = 'other'; setCollection('other');
     }
     // Resume a paused recording where it was. Radio always reconnects, so it plays live and not stale buffer.
-    if (cur && cur.key === it.key && cur.url === it.url && isRecording(it.kind) && !error && status?.isLoaded) {
+    const chosen = sources.current.get(it.key);
+    const sameSource = !!cur && (cur.url === it.url || (!!chosen && chosen.original === it.url && cur.url === chosen.url));
+    if (cur && cur.key === it.key && sameSource && isRecording(it.kind) && !error && status?.isLoaded) {
       setSleptAt(null);
       playSafely(player);
       setWant(true);
@@ -439,11 +452,20 @@ export function ListenProvider({ children }: { children: React.ReactNode }) {
     if (!it || !url || it.url === url || !isRecording(it.kind)) return;
     const pos = lastStatus.current && lastStatus.current.isLoaded ? lastStatus.current.currentTime || 0 : 0;
     const keepPlaying = want;
+    const was = sources.current.get(it.key);
+    const original = was ? was.original : it.url;
+    if (url === original) sources.current.delete(it.key); else sources.current.set(it.key, { original, url });
     const next = { ...it, url };
     itemRef.current = next;
+    // As start() does: the old source's pause must not read as the listener pausing, and the load is watched afresh.
+    wasPlaying.current = false;
+    armGrace();
     setItem(next);
     setError(null);
+    setStalled(false);
     setStatus(null);
+    setSwapAt(pos > 0 ? pos : null);
+    setAttempt((a) => a + 1);
     playToken.current++;
     // The same moment once the new address has loaded (the jump that a resume uses), then play only if it was playing.
     if (pos > 0) { pendingFrom.current = pos; pendingKey.current = it.key; }
@@ -456,10 +478,11 @@ export function ListenProvider({ children }: { children: React.ReactNode }) {
       setWant(false);
       setError(String((e as { message?: unknown } | null)?.message || e || 'error'));
     }
-  }, [player, want]);
+  }, [player, want, armGrace]);
 
   const stop = useCallback(() => {
     playToken.current++;
+    setSwapAt(null);
     player.pause();
     try { player.clearLockScreenControls(); } catch {}
     itemRef.current = null;
@@ -781,7 +804,7 @@ export function ListenProvider({ children }: { children: React.ReactNode }) {
 
   const value = useMemo<Listen>(() => ({
     item, phase, error, stalled, retrying,
-    currentTime: status?.currentTime ?? 0,
+    currentTime: swapAt ?? status?.currentTime ?? 0,
     duration: status?.duration ?? 0,
     sleepEndsAt, sleepMinutes, sleptAt, saved, resume, playResume,
     play, toggle, pause, stop, retry, seekBy, setSleep, setTab,
@@ -789,7 +812,7 @@ export function ListenProvider({ children }: { children: React.ReactNode }) {
     volume, setVolume, playFrom, speed, setSpeed, swapSource,
     appVolume: vol.level, muted: vol.muted, setAppVolume, setMuted, volumeSupport, evenVolume: vol.even, setEvenVolume, trackGain, loudness,
     boost: vol.boost, setBoost, boostAvailable: canBoost, boostState,
-  }), [vol, setAppVolume, setMuted, volumeSupport, setEvenVolume, trackGain, setBoost, canBoost, boostState, loudness.state, measured, item, phase, error, stalled, status?.currentTime, status?.duration, sleepEndsAt, sleepMinutes, sleptAt, saved, resume, playResume, play, toggle, pause, stop, retry, seekBy, setSleep, setTab, seekTo, hasNext, hasPrev, queue, collection, endMode, repeatAll, setEndMode, note, playList, playAt, next, prev, volume, setVolume, playFrom, speed, setSpeed, swapSource, retrying]);
+  }), [vol, setAppVolume, setMuted, volumeSupport, setEvenVolume, trackGain, setBoost, canBoost, boostState, loudness.state, measured, item, phase, error, stalled, status?.currentTime, swapAt, status?.duration, sleepEndsAt, sleepMinutes, sleptAt, saved, resume, playResume, play, toggle, pause, stop, retry, seekBy, setSleep, setTab, seekTo, hasNext, hasPrev, queue, collection, endMode, repeatAll, setEndMode, note, playList, playAt, next, prev, volume, setVolume, playFrom, speed, setSpeed, swapSource, retrying]);
 
   return <C.Provider value={value}>{children}</C.Provider>;
 }

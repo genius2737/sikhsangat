@@ -867,7 +867,7 @@ function libraryRoute(req, res, parts, url) {
     const ok = known && /^[0-9a-f]{12}$/.test(id) && cfg.feat_sing_backing === 'on' && librarySettings().words[id] !== false && trackLines(id);
     const file = ok ? path.join(backingDir, id + '.m4a') : '';
     if (!file || !mtimeOf(file)) return send(res, 404, { id, none: true });
-    return kirtanLocal.serveFile(req, res, file);
+    return kirtanLocal.serveFile(req, res, file, 300); // a re-made music-only track reaches phones within minutes
   }
   const forBani = (id) => (!index ? [] : loadConfig().feat_bani_audio_fix === 'on' ? baniTracksFixed(index, id) : baniTracks(index, id));
   if (parts.length === 5 && parts[2] === 'bani' && parts[4] === 'tracks') {
@@ -1167,7 +1167,7 @@ function raagList() {
 
 // What the dashboard's Kirtan library lists: every entry, or the tracks hidden one by one.
 function kirtanAdminEntries(hidden) {
-  if (!hidden) return kirtanLib.markKaraoke(kirtanEntries({ withLibrary: true }), karaokeGrades(), tuneIds());
+  if (!hidden) return kirtanLib.markKaraoke(kirtanEntries({ withLibrary: true }), karaokeGrades(), tuneIds(), backingIds());
   const index = library();
   return index ? kirtanRaags.applyList(kirtanLib.buildEntries({ tracks: index.hiddenByTrack() }), raagList()) : [];
 }
@@ -1286,6 +1286,18 @@ async function kirtanRagisRoute(req, res, parts) {
 // Worked out at most every 30 seconds (a deploy shows within half a minute), not on every list request.
 let tuneIdsCache = { at: 0, ids: new Set() };
 const TUNE_IDS_MS = 30 * 1000;
+// Music only (feat_sing_backing): the tracks with a music-only file, at most every 30 seconds too.
+let backingIdsCache = { at: 0, ids: new Set() };
+function backingIds() {
+  if (loadConfig().feat_sing_backing !== 'on') return new Set();
+  if (Date.now() - backingIdsCache.at < TUNE_IDS_MS) return backingIdsCache.ids;
+  const out = new Set();
+  let names = [];
+  try { names = fs.readdirSync(backingDir); } catch { names = []; }
+  for (const n of names) { const m = /^([0-9a-f]{12})\.m4a$/.exec(n); if (m) out.add(m[1]); }
+  backingIdsCache = { at: Date.now(), ids: out };
+  return out;
+}
 function tuneIds() {
   if (loadConfig().feat_sing_guide !== 'on') return new Set();
   if (Date.now() - tuneIdsCache.at < TUNE_IDS_MS) return tuneIdsCache.ids;
@@ -1536,7 +1548,7 @@ const server = http.createServer(async (req, res) => {
       if (q.error) return send(res, 400, { error: q.error, field: q.field });
       q.opts.scoped = config.feat_search_scopes === 'on';
       // Our own copies' paths become full https addresses when asked over https, for apps built before them.
-      return sendCached(req, res, { version: version(), ...kirtanLocal.absolute(kirtanLib.view(kirtanLib.markKaraoke(kirtanEntries({ withLibrary: true }), karaokeGrades(), tuneIds()), q.opts), kirtanLocal.httpsBase(req)) });
+      return sendCached(req, res, { version: version(), ...kirtanLocal.absolute(kirtanLib.view(kirtanLib.markKaraoke(kirtanEntries({ withLibrary: true }), karaokeGrades(), tuneIds(), backingIds()), q.opts), kirtanLocal.httpsBase(req)) });
     }
     // GET /api/links/:list (official links: shown rows only, 404 while the list's switch is off). The plain /api/:list
     // address answers the same way, so a switched-off list is never served.

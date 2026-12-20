@@ -10,7 +10,7 @@ Every `feat_*` switch in the repo, with its default, the file that reads it, and
 - The app reads the switch values through `/api/config`. Backend readers check `config.feat_*` directly.
 - The app also keeps its own fallback in `DEFAULT_CONFIG` (`src/content.tsx`). It is used before the server config arrives. Its `on()` helper treats a missing `feat_*` key as `on`, so a switch absent from the server config is shown. Keep both lists in step when a switch's default changes.
 
-## Defaults on (43)
+## Defaults on (44)
 
 `feat_hukamnama`, `feat_nitnem`, `feat_simran`, `feat_sakhis`, `feat_sggs`, `feat_gurus`, `feat_gurdwaras`, `feat_names`, `feat_kirtan_library`, `feat_katha`, `feat_videos`, `feat_history`, `feat_amritvela`, `feat_sing_guide`, `feat_sing_turns`, `feat_sing_slow`, `feat_sing_log`, `feat_sing_backing`, `feat_web_hide_pages`, `feat_kirtan_raag_list`, `feat_sync_saved_simran`, `feat_harmonium_course_v2`, `feat_learn_gurmukhi_v2`, `feat_gurmukhi_sound`, `feat_harmonium_shabads`, `feat_gurmukhi_record`, `feat_chrome_i18n`, `feat_inapp_links`, `feat_inapp_external_player`, `feat_inpage_play`, `feat_sikhnet_links`, `feat_stay_in_app`, `feat_bani_audio_fix`, `feat_saved_pages`, `feat_path_side_pane`, `feat_sources`, `feat_gutkas_pothi`, `feat_granths_regroup`, `feat_design_polish`, `feat_credits_page`, `feat_daily_quote`, `feat_gurmukhi`, `feat_barakhadi`, `feat_gurdwara_details`. Of these, 16 have been on since 19 Dec 2026 (owner request); `feat_harmonium_shabads`, `feat_gurmukhi_record`, `feat_bani_audio_fix`, `feat_saved_pages` and the last ten (the 14 Dec screen jobs 112, 114, 121, 122, 135 to 137) since 20 Dec 2026. Each still does nothing while its parent section is off or its data is missing.
 

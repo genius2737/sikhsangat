@@ -142,7 +142,7 @@ test('counts per raga (every raga, SGGS order) and per ragi; filters by raga, ra
 test('the public entry and the query string', () => {
   const e = K.buildEntries({ rows, tracks, pothiLinks });
   const v = K.view(e, { raga: 'asa' });
-  assert.deepEqual(Object.keys(v).sort(), ['items', 'karaoke', 'limit', 'offset', 'play', 'portals', 'ragas', 'ragis', 'sources', 'total', 'tune', 'unknownRaga']);
+  assert.deepEqual(Object.keys(v).sort(), ['backing', 'items', 'karaoke', 'limit', 'offset', 'play', 'portals', 'ragas', 'ragis', 'sources', 'total', 'tune', 'unknownRaga']);
   assert.ok(v.items.every((x) => !('row' in x) && !('hay' in x)), 'no dashboard fields');
   assert.deepEqual(K.parseQuery(new URLSearchParams('raga=asa&ragi=Ragi%20A&q=x&from=library&offset=10&limit=20')).opts, { raga: 'asa', ragi: 'Ragi A', q: 'x', from: 'library', source: '', play: '', karaoke: false, offset: 10, limit: 20 });
   assert.equal(K.parseQuery(new URLSearchParams('raga=Asa')).field, 'raga', 'ids only');

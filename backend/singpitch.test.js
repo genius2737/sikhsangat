@@ -120,6 +120,7 @@ const wait = () => new Promise((r) => setTimeout(r, 30)); // file times must dif
   r = await j('GET', '/api/kirtan-library?karaoke=1&limit=50');
   const e1 = (r.j.items || []).find((e) => e.trackId === k1);
   ok(r.s === 200 && e1 && e1.tune === true && r.j.tune === 1, 'the list marks the recording with a tune guide, and counts it');
+  ok(e1 && e1.backing === true && r.j.backing === 1, 'and its music-only track, so Music only is promised only when one exists');
   ok(!(r.j.items || []).some((e) => e.trackId !== k1 && e.tune), 'no mark without servable lines and a usable tune file');
   r = await j('GET', '/api/kirtan-library?karaoke=1&tune=1&limit=50');
   ok(r.s === 200 && r.j.total === 1 && r.j.items[0].trackId === k1, 'With tune guide lists only that recording');

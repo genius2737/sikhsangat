@@ -44,7 +44,7 @@ export default function KirtanKaraoke() {
   // first, then the rest); with it off, every recording with karaoke lines, as before.
   const lib = useKirtanLibrary({ ...FILTER, q: search ? q.trim() : '', ...(guide ? { tune: true } : {}) });
   const tunes = lib.page ? lib.page.tune : 0;
-  const can = whatYouCanDo(S, on, guide ? tunes : 0);
+  const can = whatYouCanDo(S, on, guide ? tunes : 0, lib.page ? lib.page.backing : 0);
   const count = lib.page ? (guide || (search && !!q.trim()) ? (lib.fresh ? lib.page.total : null) : lib.page.karaoke) : null;
   const tracks = lib.items.filter((e) => tapAction(e) === 'play' && !!e.karaoke);
   const sing = (i: number) => playList(tracks.map(toPlayerItem), i, { collection: 'kirtan' });

@@ -128,7 +128,8 @@ function serve(req, res, index, id) {
   serveFile(req, res, file);
 }
 // One audio file the caller has already checked, with byte ranges (also the Sing Kirtan music-only tracks).
-function serveFile(req, res, file) {
+// maxAge: seconds a phone may keep it (a day for our own kirtan copies; less for files that can be made again).
+function serveFile(req, res, file, maxAge = 86400) {
   fs.stat(file, (err, st) => {
     if (err || !st.isFile()) return refuse(res, 404, 'This recording is not on the server');
     const range = rangeOf(req.headers.range, st.size);
@@ -136,7 +137,7 @@ function serveFile(req, res, file) {
     const [first, last] = range || [0, st.size - 1];
     res.writeHead(range ? 206 : 200, {
       ...HEAD, 'Content-Type': TYPES[path.extname(file).toLowerCase()] || 'audio/mpeg', 'Accept-Ranges': 'bytes', 'Content-Length': last - first + 1,
-      'Cache-Control': 'public, max-age=86400', ...(range ? { 'Content-Range': `bytes ${first}-${last}/${st.size}` } : {}),
+      'Cache-Control': `public, max-age=${maxAge}`, ...(range ? { 'Content-Range': `bytes ${first}-${last}/${st.size}` } : {}),
     });
     if (req.method === 'HEAD' || !st.size) return res.end();
     const stream = fs.createReadStream(file, { start: first, end: last });

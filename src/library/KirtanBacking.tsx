@@ -11,7 +11,7 @@ import { MIN_TOUCH, type, useTheme, radius } from '@/ui';
 import { useListen } from '@/listen/PlayerProvider';
 import { backingUrl, getJson, hasBacking } from './api';
 
-const known = new Map<string, boolean>(); // track id -> has a music-only track (this session)
+const known = new Map<string, boolean>(); // track ids found with a music-only track (this session); a no is asked again
 // The recording's own address for each track seen with it, kept for the whole session (the card may close and open
 // again while Music only plays). When it is not known (Music only was saved as a favourite, say), it is asked for.
 const originals = new Map<string, string>();
@@ -29,7 +29,7 @@ export default function KirtanBacking({ trackId, recording = false }: { trackId:
     let live = true;
     if (known.has(trackId)) { setHas(known.get(trackId) ?? null); return; }
     setHas(null);
-    hasBacking(trackId).then((v) => { if (v != null) known.set(trackId, v); if (live) setHas(v); });
+    hasBacking(trackId).then((v) => { if (v) known.set(trackId, true); if (live) setHas(v); });
     return () => { live = false; };
   }, [trackId]);
 

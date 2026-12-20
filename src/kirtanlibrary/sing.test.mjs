@@ -10,7 +10,8 @@ for (const l of ['en', 'pa', 'hi']) for (const k of keys) assert.ok(SING[l][k].t
 assert.equal(sing('xx').title, SING_TITLE);
 console.log('ok  : the words in three languages');
 
-const all = whatYouCanDo(SING.en, () => true, 3);
+const all = whatYouCanDo(SING.en, () => true, 3, 2);
+assert.ok(!whatYouCanDo(SING.en, () => true, 3, 0).includes(SING.en.music), 'no music-only track yet: Music only is not promised');
 assert.equal(all.length, 7);
 assert.ok(!whatYouCanDo(SING.en, () => true, 0).includes(SING.en.tune), 'no tune measured yet: the tune guide is not promised');
 const none = whatYouCanDo(SING.en, () => false);
