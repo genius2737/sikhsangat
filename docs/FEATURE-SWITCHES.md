@@ -10,11 +10,11 @@ Every `feat_*` switch in the repo, with its default, the file that reads it, and
 - The app reads the switch values through `/api/config`. Backend readers check `config.feat_*` directly.
 - The app also keeps its own fallback in `DEFAULT_CONFIG` (`src/content.tsx`). It is used before the server config arrives. Its `on()` helper treats a missing `feat_*` key as `on`, so a switch absent from the server config is shown. Keep both lists in step when a switch's default changes.
 
-## Defaults on (29)
+## Defaults on (30)
 
-`feat_hukamnama`, `feat_nitnem`, `feat_simran`, `feat_sakhis`, `feat_sggs`, `feat_gurus`, `feat_gurdwaras`, `feat_names`, `feat_kirtan_library`, `feat_katha`, `feat_videos`, `feat_history`, `feat_amritvela`, `feat_sing_guide`, `feat_sing_turns`, `feat_sing_slow`, `feat_sing_log`, `feat_web_hide_pages`, `feat_kirtan_raag_list`, `feat_sync_saved_simran`, `feat_harmonium_course_v2`, `feat_learn_gurmukhi_v2`, `feat_gurmukhi_sound`, `feat_chrome_i18n`, `feat_inapp_links`, `feat_inapp_external_player`, `feat_inpage_play`, `feat_sikhnet_links`, `feat_stay_in_app`. The last 16 have been on since 19 Dec 2026 (owner request); each still does nothing while its parent section is off or its data is missing.
+`feat_hukamnama`, `feat_nitnem`, `feat_simran`, `feat_sakhis`, `feat_sggs`, `feat_gurus`, `feat_gurdwaras`, `feat_names`, `feat_kirtan_library`, `feat_katha`, `feat_videos`, `feat_history`, `feat_amritvela`, `feat_sing_guide`, `feat_sing_turns`, `feat_sing_slow`, `feat_sing_log`, `feat_web_hide_pages`, `feat_kirtan_raag_list`, `feat_sync_saved_simran`, `feat_harmonium_course_v2`, `feat_learn_gurmukhi_v2`, `feat_gurmukhi_sound`, `feat_chrome_i18n`, `feat_inapp_links`, `feat_inapp_external_player`, `feat_inpage_play`, `feat_sikhnet_links`, `feat_stay_in_app`, `feat_saved_pages`. Of these, 16 have been on since 19 Dec 2026 (owner request) and `feat_saved_pages` since 20 Dec 2026; each still does nothing while its parent section is off or its data is missing.
 
-## Switch list (52)
+## Switch list (53)
 
 "Read by" gives the main file(s) that check the switch. `backend/server.js` defines every switch and its default.
 
@@ -82,6 +82,7 @@ Every `feat_*` switch in the repo, with its default, the file that reads it, and
 | `feat_web_hide_pages` | always on (19 Dec 2026) | `src/inpage/logic.ts`, `src/officiallinks/webPages.ts` | Website only: link rows it can neither play nor show are left out of the lists and Search, with one line counting them; History keeps every row; the phone app lists them all |
 | `feat_inpage_play` | always on (19 Dec 2026) | `src/inpage/` | Play button on rows with an official embedded player, on the same page; rows without one say so (docs/INAPP-PLAYER.md) |
 | `feat_stay_in_app` | always on (19 Dec 2026) | `backend/server.js`, `src/content.tsx` (ALWAYS_ON) | Nothing opens outside the app: the Open the website, Open on SoundCloud and Open on SikhNet buttons are removed from the code, so the switch only records the rule; a link that cannot play or show here says so, with Try again and Back |
+| `feat_saved_pages` | on (20 Dec 2026) | `backend/savedpages.js`, `app/saved-page.tsx`, `src/savedpages` | Saved pages: SikhNet, Gurmat Veechar, Sri Guru Granth Darpan and sikh-history.com pages saved on the server by `npm run pages:save` open in the app's own reader, with the site named; on the website their rows show only when saved (docs/SAVED-PAGES.md). Off: `/api/saved-pages` answers 404 and links work as before |
 | `feat_inapp_external_player` | always on (19 Dec 2026) | `app/view.tsx`, `src/inapp/` | SoundCloud (Amritvela) links play inside our own player screen; a track that cannot play says so, with Try again (docs/INAPP-PLAYER.md) |
 | `feat_clean_names` | off | `src/raginame/logic.ts`, `src/kirtanlibrary/logic.ts`, `src/library/components.tsx`, `src/listen/ragi.ts` | One clean display name per ragi (title kept, spellings merged, bani kept apart), people grouped with a count, Unknown ragi when blank. |
 | `feat_sing_guide` | on | `backend/singpitch.js`, `src/library/KirtanTune.tsx` | Tune guide in kirtan karaoke: the ragi's own notes for the lit line, your note with Listen to me, and how much was on the tune. Needs the tune files made on the PC (docs/KARAOKE-PRACTICE.md, Tune guide). |

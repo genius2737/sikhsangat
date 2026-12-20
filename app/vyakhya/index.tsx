@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { isDeadHere } from '@/links/useWebDead';
+import { useSavedPages } from '@/savedpages/store';
 import { Text, View } from 'react-native';
 import { router, Stack } from 'expo-router';
 import { Card, IconChip, ListGroup, ListItem, P, Pill, Screen, SectionTitle, type, useTheme } from '@/ui';
@@ -21,7 +22,9 @@ export default function Vyakhya() {
   const [language, setLanguage] = useState<string>(ALL);
   const [speaker, setSpeaker] = useState<string>(ALL);
   // On the website, written vyakhya and source pages it cannot show are left out of the counts too (20 Dec 2026).
-  const shownItems = useMemo(() => items.filter((it) => !isDeadHere(it.kind === 'text' ? linkFor(it) : it.url)), [items]);
+  // hasSaved: the list of saved pages (a Darpan page with a saved copy is not dead), so this is worked out again when it arrives.
+  const { has: hasSaved } = useSavedPages();
+  const shownItems = useMemo(() => items.filter((it) => !isDeadHere(it.kind === 'text' ? linkFor(it) : it.url)), [items, hasSaved]); // eslint-disable-line react-hooks/exhaustive-deps
   const langs = useMemo(() => languages(shownItems), [shownItems]);
   // Speakers for the chosen language, so the two filters never combine into nothing.
   const names = useMemo(() => speakers(filterItems(shownItems, { language })), [shownItems, language]);

@@ -31,13 +31,15 @@ const SOURCES = [
   { id: 'sikhnet', name: 'SikhNet Play', kind: 'audio', url: 'https://play.sikhnet.com',
     use: 'Links to katha albums and playlists, which play in SikhNet\'s own player on their website.' },
   { id: 'gurmatveechar', name: 'Gurmat Veechar', kind: 'audio', url: 'https://www.gurmatveechar.com',
-    use: 'Links to katha recordings in their audio archive, streamed from their own address in the app\'s player.' },
+    use: 'Links to katha recordings in their audio archive, streamed from their own address in the app\'s player.',
+    permission: 'approved', permissionDate: '2026-12-20', permissionNote: 'The owner reports (20 Dec 2026) that his permission from the site covers copying its text into Sangat Saathi and showing it there (saved pages, docs/SAVED-PAGES.md).' },
   { id: 'darpan', name: 'Sri Guru Granth Darpan', kind: 'text', url: 'https://gurugranthdarpan.net',
-    use: 'A link to their own page for each Ang (written vyakhya by Prof. Sahib Singh). Nothing of it is copied.' },
+    use: 'Their own page for each Ang (written vyakhya by Prof. Sahib Singh), saved on the server with the owner\'s permission and shown in the app\'s own reader with credit.',
+    permission: 'approved', permissionDate: '2026-12-20', permissionNote: 'The owner reports (20 Dec 2026) that his permission from the site covers copying its text into Sangat Saathi and showing it there (saved pages, docs/SAVED-PAGES.md).' },
   { id: 'sikhlive', name: 'SikhLive.com', kind: 'audio', url: 'https://sikhlive.com',
     use: 'Katha tracks already in our Library, streamed from their own links in the app\'s player.',
     permission: 'approved', permissionNote: 'The same permission as the Library (see backend/library.js and the Library licence notes in the dashboard). The owner to confirm it covers katha.' },
-].map((s) => ({ id: s.id, name: s.name, kind: s.kind, url: s.url, use: s.use, permission: s.permission || 'not asked', permissionDate: '', permissionNote: s.permissionNote || '', hidden: 'no' }));
+].map((s) => ({ id: s.id, name: s.name, kind: s.kind, url: s.url, use: s.use, permission: s.permission || 'not asked', permissionDate: s.permissionDate || '', permissionNote: s.permissionNote || '', hidden: 'no' }));
 
 // Words that name each Nitnem bani in folder, album and file names. Order sets which recording a bani lists first.
 const BANI_WORDS = {

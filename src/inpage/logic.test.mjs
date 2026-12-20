@@ -71,6 +71,7 @@ test('website dead ends (feat_web_hide_pages): only rows the website can neither
   const page = 'https://www.sikhnet.com/news/some-article';
   assert.equal(webDeadEnd('web', page, { plays: false }), true, 'a plain page on the website');
   assert.equal(webDeadEnd('ios', page, { plays: false }), false, 'the phone app opens it in its own viewer');
+  assert.equal(webDeadEnd('web', page, { plays: false, saved: true }), false, 'a page with a saved copy opens in the app\'s own reader on the website');
   assert.equal(webDeadEnd('android', page, { plays: false }), false);
   assert.equal(webDeadEnd('web', page, { plays: true }), false, 'a direct stream plays');
   assert.equal(webDeadEnd('web', SN, { plays: false }), false, 'a SikhNet Play page plays its recordings in our player');

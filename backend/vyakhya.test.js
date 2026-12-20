@@ -49,7 +49,10 @@ ok(cv.needsReview === 2, 'coverage: counts the links still waiting for a granthi
 ok(Array.isArray(SEED) && SEED.length >= 30, 'the seed has starter rows');
 ok(SEED.every((r) => r.status === 'needs review'), 'every seed row waits for a granthi ("needs review")');
 ok(SOURCES.every((s) => /^https:\/\//.test(s.url) && s.hidden === 'no'), 'every source has an https official address');
-ok(['SikhNet Play', 'Gurmat Veechar', 'Sri Guru Granth Darpan'].every((n) => SOURCES.some((s) => s.name === n && s.permission === 'not asked')), 'the three named sources are listed, permission not asked yet');
+ok(['SikhNet Play', 'Gurmat Veechar', 'Sri Guru Granth Darpan'].every((n) => SOURCES.some((s) => s.name === n)), 'the three named sources are listed');
+// 20 Dec 2026: the owner reports his permission from Gurmat Veechar and Sri Guru Granth Darpan (saved pages); SikhNet Play's row is unchanged.
+ok(['Gurmat Veechar', 'Sri Guru Granth Darpan'].every((n) => SOURCES.some((s) => s.name === n && s.permission === 'approved' && s.permissionDate === '2026-12-20' && s.permissionNote)), 'Gurmat Veechar and Darpan: permission approved, with its date and note');
+ok(SOURCES.some((s) => s.name === 'SikhNet Play' && s.permission === 'not asked'), 'SikhNet Play: permission not asked yet');
 ok(SEED.every((r) => SOURCES.some((s) => s.name === r.source)), 'every seed row names a listed source');
 const hosts = { 'SikhNet Play': ['play.sikhnet.com'], 'Gurmat Veechar': ['www.gurmatveechar.com'], 'Sri Guru Granth Darpan': ['gurugranthdarpan.net'], 'SikhLive.com': ['sikhlive.com', 'www.sikhlive.com'] };
 ok(SEED.every((r) => (hosts[r.source] || []).includes(new URL(r.url.replace(/\{ang4?\}/g, '1')).hostname)), 'every seed link is on its own source\'s address');
