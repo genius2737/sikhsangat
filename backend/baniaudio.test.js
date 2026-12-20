@@ -35,10 +35,11 @@ const rows = b.audit({ banis, all: [T('a', 'Jaap Sahib')], shownIds: new Set(['a
 assert.strictEqual(rows.find((r) => r.baniId === 4).status, 'audio without timing (auto-scroll follows)');
 assert.strictEqual(rows.find((r) => r.baniId === 3).status, 'none');
 console.log('baniaudio ok');
-// Wiring: the switch is off by default and the bani page and dashboard use it.
+// Wiring: the switch is on by default (owner, 20 Dec 2026) and the bani page and dashboard use it.
 const root = path.join(__dirname, '..');
 const rd = (f) => fs.readFileSync(path.join(root, f), 'utf8');
-assert.match(rd('src/content.tsx'), /feat_bani_audio_fix: 'off'/);
+assert.match(rd('src/content.tsx'), /feat_bani_audio_fix: 'on'/); // on by default since 20 Dec 2026 (owner)
+assert.match(rd('backend/server.js'), /'feat_bani_audio_fix',/);
 assert.match(rd('backend/server.js'), /key: 'feat_bani_audio_fix'/);
 assert.match(rd('app/bani/[id].tsx'), /NoBaniAudioNote/);
 assert.match(rd('backend/admin.html'), /navBaniGaps/);
