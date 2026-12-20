@@ -1,0 +1,312 @@
+r"""What the ragi actually sings, phrase by phrase: which words of which line, in order, with every repeat, and when each
+word starts. For the Sing screen, so the words on screen are the words being sung and each goes bold as it is sung.
+
+usage:  python sing_phrases.py --vocals <vocals.wav> --timing <wordsync\<id>.json> --out <singwords\<id>.json>
+                               [--extra <extra-lines.json>]
+        python sing_phrases.py --selftest
+Only reads the voice, the line timing file and the extra lines; the output is written whole or not at all.
+
+Why phrases: a ragi rarely sings a line once, whole. He sings half a line, repeats it, sings the whole line, goes back to
+the rahao, and often opens with a line from another shabad. The line timing file says roughly where each line is sung;
+this finds exactly what is sung.
+
+How: the ragi's voice is split where it stops for a second or more. In each stretch the MMS model (torchaudio MMS_FA)
+gives, every 20 ms, how likely each letter is. A search (Viterbi) then finds the most likely path through the shabad's
+words: after a word the singer goes on to the next word, goes back to the start of the line or to an earlier word of it
+(a repeat), or moves to the start of another line; each move costs a little, going on costs nothing. Alaap and other
+singing without words is taken by a "no words" state. The path gives each word's start and end.
+
+--extra: lines sung that are not in the shabad (an opening line, a line from another shabad), as
+[{ "id": <BaniDB line id>, "gur": "<the Gurmukhi line>" }], found with scripts/sing/ci_gaps.py and BaniDB.
+
+Output (kind "sing-words", version 2): phrases in order, each { line_id, from (index of its first word in the line),
+start, end, words: [{ w, start, end, score }] }, and "lines": the text of every line used (BaniDB id and Gurmukhi).
+"""
+import argparse
+import json
+import math
+import os
+import sys
+
+import numpy as np
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from sing_text import roman, split_words, write_whole, selftest as text_selftest  # noqa: E402
+
+SR = 16000
+FPS = 50                 # MMS frames per second (20 ms)
+SILENCE_S = 1.0          # the voice stopping this long splits the recording into stretches
+QUIET = 0.2              # below this share of the singing's usual loudness counts as no voice
+CHUNK_S, OVERLAP_S = 20.0, 1.0
+# Move costs (natural log): going on in the line costs nothing.
+NEXT_LINE = -2.0         # the next line, from the last word of a line
+LINE_START = -4.0        # the start of the same line (a repeat) or of any line (the rahao, a new verse)
+BACK_IN_LINE = -5.0      # back to an earlier word of the same line (a repeat of a part)
+FAR = -7.0               # any other word
+FILLER_IN, FILLER_FRAME = -3.0, -1.2   # into "no words" (alaap), and its cost per frame; leaving it costs LINE_START
+NEG = -1e9
+
+
+# ---------------------------------------------------------------- the search (pure numpy, tested without the model)
+def build_graph(word_tokens, line_of, first_of_line):
+    """States for every word (CTC: blank, token, blank, token, ... blank), plus one filler state at the end.
+    Returns (labels, word_of, entry, exits, n): labels[s] is the token index (0 = blank) or -1 for the filler."""
+    labels, word_of, entry, exits = [], [], [], []
+    for w, toks in enumerate(word_tokens):
+        base = len(labels)
+        for t in toks:
+            labels += [0, t]
+            word_of += [w, w]
+        labels.append(0)
+        word_of.append(w)
+        entry.append((base, base + 1))                       # its first blank, its first letter
+        exits.append((base + 2 * len(toks) - 1, base + 2 * len(toks)))  # its last letter, its last blank
+    labels.append(-1)
+    word_of.append(-1)
+    return np.array(labels), np.array(word_of), entry, exits, len(labels)
+
+
+def move_cost(a, b, line_of, first_of_line, n_words):
+    """Cost of going from the end of word a to the start of word b."""
+    if b == a + 1 and line_of[b] == line_of[a]:
+        return 0.0
+    if b == a + 1 or (first_of_line[b] and line_of[b] == line_of[a] + 1):
+        return NEXT_LINE
+    if first_of_line[b]:
+        return LINE_START
+    if line_of[b] == line_of[a] and b <= a:
+        return BACK_IN_LINE
+    return FAR
+
+
+def viterbi(logp, word_tokens, line_of, first_of_line):
+    """logp: frames x tokens (log probabilities, blank at 0). Returns the best path as one state per frame."""
+    labels, word_of, entry, exits, S = build_graph(word_tokens, line_of, first_of_line)
+    W = len(word_tokens)
+    filler = S - 1
+    T = logp.shape[0]
+    emit_idx = np.where(labels >= 0, labels, 0)
+    moves = np.array([[move_cost(a, b, line_of, first_of_line, W) for b in range(W)] for a in range(W)])
+    start_cost = np.array([0.0 if first_of_line[b] else FAR for b in range(W)])
+    # Within a word: stay, step, and skip a blank between two different letters.
+    prev_step = np.arange(S) - 1
+    skip_ok = np.zeros(S, bool)
+    for s in range(2, S - 1):
+        if labels[s] > 0 and labels[s - 2] > 0 and labels[s] != labels[s - 2] and word_of[s] == word_of[s - 2]:
+            skip_ok[s] = True
+    same_word_prev = np.array([s > 0 and word_of[s - 1] == word_of[s] for s in range(S)])
+    entry_blank = np.array([e[0] for e in entry])
+    entry_tok = np.array([e[1] for e in entry])
+    exit_a = np.array([e[0] for e in exits])
+    exit_b = np.array([e[1] for e in exits])
+
+    score = np.full(S, NEG)
+    for b in range(W):
+        score[entry_blank[b]] = start_cost[b]
+        score[entry_tok[b]] = start_cost[b]
+    score[filler] = FILLER_IN
+    score = score + np.where(labels >= 0, logp[0, emit_idx], FILLER_FRAME)
+    back = np.zeros((T, S), dtype=np.int32)
+    back[0] = np.arange(S)
+    for t in range(1, T):
+        stay = score
+        step = np.where(same_word_prev, np.concatenate([[NEG], score[:-1]]), NEG)
+        skip = np.where(skip_ok, np.concatenate([[NEG, NEG], score[:-2]]), NEG)
+        best = stay.copy(); arg = np.arange(S)
+        m = step > best; best = np.where(m, step, best); arg = np.where(m, prev_step, arg)
+        m = skip > best; best = np.where(m, skip, best); arg = np.where(m, np.arange(S) - 2, arg)
+        # Word to word: from either exit state of word a into either entry state of word b.
+        ex_score = np.maximum(score[exit_a], score[exit_b])
+        ex_state = np.where(score[exit_a] >= score[exit_b], exit_a, exit_b)
+        cand = ex_score[:, None] + moves                       # a x b
+        a_best = cand.argmax(0)
+        jump = cand[a_best, np.arange(W)]
+        jump_from = ex_state[a_best]
+        # From the filler into a word start (no history: as a line start), and from any word end into the filler.
+        fill_in = score[filler] + np.array([LINE_START if not first_of_line[b] else 0.0 for b in range(W)]) + LINE_START * 0
+        use_fill = fill_in > jump
+        jump = np.where(use_fill, fill_in, jump)
+        jump_from = np.where(use_fill, filler, jump_from)
+        for idx in (entry_blank, entry_tok):
+            m = jump > best[idx]
+            best[idx] = np.where(m, jump, best[idx])
+            arg[idx] = np.where(m, jump_from, arg[idx])
+        into_fill = ex_score.max() + FILLER_IN
+        if into_fill > best[filler]:
+            best[filler] = into_fill
+            arg[filler] = ex_state[ex_score.argmax()]
+        score = best + np.where(labels >= 0, logp[t, emit_idx], FILLER_FRAME)
+        back[t] = arg
+    # The path may end at any word's end, or in the filler.
+    ends = np.concatenate([exit_a, exit_b, [filler]])
+    s = ends[np.argmax(score[ends])]
+    path = np.zeros(T, dtype=np.int32)
+    for t in range(T - 1, -1, -1):
+        path[t] = s
+        s = back[t, s]
+    return path, labels, word_of
+
+
+def words_from_path(path, labels, word_of, logp, t0):
+    """The words sung along the path: [(word index, start s, end s, score)], a new entry each time a word is entered."""
+    out, cur = [], None
+    emit_idx = np.where(labels >= 0, labels, 0)
+    for t, s in enumerate(path):
+        w = word_of[s]
+        entered = w >= 0 and (cur is None or cur[0] != w or (t > 0 and path[t - 1] > s))
+        if w < 0:
+            if cur:
+                out.append(cur); cur = None
+            continue
+        if entered:
+            if cur:
+                out.append(cur)
+            cur = [w, t, t, []]
+        cur[2] = t
+        if labels[s] > 0:
+            cur[3].append(math.exp(logp[t, emit_idx[s]]))
+    if cur:
+        out.append(cur)
+    res = []
+    for w, a, b, probs in out:
+        # A word starts at its first letter, not at the blank before it.
+        res.append((w, t0 + a / FPS, t0 + (b + 1) / FPS, round(float(np.mean(probs)) if probs else 0.0, 2)))
+    return res
+
+
+# ---------------------------------------------------------------- the recording
+def stretches(y, ref):
+    hop = SR // FPS
+    n = len(y) // hop
+    rms = np.sqrt(np.add.reduceat(y[:n * hop] ** 2, np.arange(0, n * hop, hop)) / hop + 1e-12)
+    voiced = rms > QUIET * ref
+    out, i = [], 0
+    gap = int(SILENCE_S * FPS)
+    while i < n:
+        if not voiced[i]:
+            i += 1; continue
+        j, quiet = i, 0
+        while j < n and quiet < gap:
+            quiet = 0 if voiced[j] else quiet + 1
+            j += 1
+        end = j - quiet
+        if end - i >= FPS // 2:
+            out.append((i / FPS, end / FPS))
+        i = j
+    return out
+
+
+def emissions(model, torch, clip):
+    """Log probabilities every 20 ms for a clip of any length, in overlapping 20 s windows."""
+    win, ov = int(CHUNK_S * SR), int(OVERLAP_S * SR)
+    parts, pos = [], 0
+    while pos < len(clip):
+        a = max(0, pos - ov)
+        piece = torch.from_numpy(clip[a:pos + win]).float().unsqueeze(0)
+        with torch.inference_mode():
+            em, _ = model(piece)
+        lp = torch.log_softmax(em[0], dim=-1).numpy()
+        skip = int(round((pos - a) / SR * FPS))
+        keep = int(round(min(win, len(clip) - pos) / SR * FPS))
+        parts.append(lp[skip:skip + keep])
+        pos += win
+    return np.concatenate(parts) if parts else np.zeros((0, 1))
+
+
+def build(y, timing, extra, model, tokenizer, torch):
+    lines = [l for l in timing.get('lines', []) if isinstance(l, dict) and l.get('gur')]
+    lines += [l for l in extra if isinstance(l, dict) and l.get('gur')]
+    words, line_of, first_of_line, index_in_line = [], [], [], []
+    for li, l in enumerate(lines):
+        ws = split_words(l['gur'])
+        for k, w in enumerate(ws):
+            words.append(w); line_of.append(li); first_of_line.append(k == 0); index_in_line.append(k)
+    toks = tokenizer([roman(w) for w in words])
+    timed = [(float(o['start']), float(o['end'])) for o in timing.get('sequence', [])]
+    hop = SR // FPS
+    n = len(y) // hop
+    rms = np.sqrt(np.add.reduceat(y[:n * hop] ** 2, np.arange(0, n * hop, hop)) / hop + 1e-12)
+    inside = np.zeros(n, bool)
+    for s, e in timed:
+        inside[int(s * FPS):int(e * FPS)] = True
+    ref = float(np.median(rms[inside])) if inside.any() else float(np.median(rms))
+    found = []
+    for a, b in stretches(y, ref):
+        clip = y[int(a * SR):int(b * SR)]
+        lp = emissions(model, torch, clip)
+        if len(lp) < 5:
+            continue
+        path, labels, word_of = viterbi(lp, toks, line_of, first_of_line)
+        found += words_from_path(path, labels, word_of, lp, a)
+    # Phrases: words going on in order inside one line; anything else starts a new phrase.
+    phrases = []
+    for w, s, e, sc in found:
+        li, k = line_of[w], index_in_line[w]
+        p = phrases[-1] if phrases else None
+        if p and p['_line'] == li and k == p['_last'] + 1 and s - p['end'] < SILENCE_S:
+            p['words'].append({'w': words[w], 'start': round(s, 2), 'end': round(e, 2), 'score': sc}); p['end'] = round(e, 2); p['_last'] = k
+        else:
+            phrases.append({'_line': li, '_last': k, 'line_id': lines[li]['id'], 'from': k, 'start': round(s, 2), 'end': round(e, 2),
+                            'words': [{'w': words[w], 'start': round(s, 2), 'end': round(e, 2), 'score': sc}]})
+    for p in phrases:
+        del p['_line'], p['_last']
+    scores = [x['score'] for p in phrases for x in p['words']]
+    covered = sum(1 for s, e in timed if any(p['start'] < e and p['end'] > s for p in phrases))
+    ok_timing = timing.get('kind') == 'kirtan' and timing.get('grade') in ('A', 'B') and timing.get('deployable') == 'yes'
+    return {
+        'id': timing.get('id'), 'kind': 'sing-words', 'version': 2,
+        'method': 'Viterbi over the shabad words with repeats and line moves, on MMS_FA letter probabilities of the Demucs voice',
+        'duration': round(len(y) / SR, 2), 'phrases_count': len(phrases),
+        'timed_lines_met': round(covered / len(timed), 2) if timed else 0.0,
+        'mean_score': round(float(np.mean(scores)), 2) if scores else 0.0,
+        'deployable': 'yes' if ok_timing and phrases and (not timed or covered / len(timed) >= 0.8) else 'no',
+        'lines': [{'id': l['id'], 'gur': l['gur']} for l in lines],
+        'phrases': phrases,
+    }
+
+
+def selftest():
+    text_selftest()
+    # Three words: "ab" "cd" (line 0) and "ef" (line 1); tokens 1..6. The fake singer sings ab cd, then ab again, then ef.
+    toks = [[1, 2], [3, 4], [5, 6]]
+    line_of, first = [0, 0, 1], [True, False, True]
+    seq = [1, 1, 2, 2, 0, 3, 3, 4, 0, 0, 1, 2, 2, 0, 5, 5, 6, 6]
+    lp = np.full((len(seq), 7), math.log(0.01))
+    for t, k in enumerate(seq):
+        lp[t, k] = math.log(0.94)
+    path, labels, word_of = viterbi(lp, toks, line_of, first)
+    got = [w for w, *_ in words_from_path(path, labels, word_of, lp, 0.0)]
+    assert got == [0, 1, 0, 2], got
+    print('selftest ok: sung ab cd ab ef ->', got)
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument('--vocals'); ap.add_argument('--timing'); ap.add_argument('--out'); ap.add_argument('--extra')
+    ap.add_argument('--selftest', action='store_true')
+    a = ap.parse_args()
+    if a.selftest:
+        selftest(); return
+    if not (a.vocals and a.timing and a.out):
+        ap.error('--vocals, --timing and --out are needed')
+    import librosa
+    import torch
+    import torchaudio
+    with open(a.timing, encoding='utf-8-sig') as f:
+        timing = json.load(f)
+    extra = []
+    if a.extra and os.path.exists(a.extra):
+        with open(a.extra, encoding='utf-8-sig') as f:
+            extra = json.load(f)
+    bundle = torchaudio.pipelines.MMS_FA
+    model = bundle.get_model(with_star=False); model.eval()
+    y, _ = librosa.load(a.vocals, sr=SR, mono=True)
+    r = build(y, timing, extra, model, bundle.get_tokenizer(), torch)
+    write_whole(a.out, r)
+    print(f"phrases: {r['phrases_count']}, timed lines met {r['timed_lines_met']}, score {r['mean_score']}, deployable {r['deployable']}", flush=True)
+    for p in r['phrases']:
+        print(f"  {p['start']:7.2f}-{p['end']:7.2f}  line {p['line_id']} from {p['from']}: " + ' '.join(f"{x['w']}@{x['start']:.2f}({x['score']})" for x in p['words']), flush=True)
+
+
+if __name__ == '__main__':
+    main()

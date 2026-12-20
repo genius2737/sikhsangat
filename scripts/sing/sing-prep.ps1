@@ -1,7 +1,7 @@
 <#
 Sangat Saathi sing-along prep: for every Kirtan library track with karaoke lines (grade A or B), separate the ragi's
-voice on this PC, measure the notes the ragi sings in each line (the pitch guide), time each word of each line (when it
-is sung, for the Sing screen's word-by-word fill), and optionally make a backing track.
+voice on this PC, measure the notes the ragi sings in each line (the pitch guide), follow what is sung phrase by phrase
+(which words, repeats included, and when each word starts, for the Sing screen's word-by-word fill), and optionally make a backing track.
 Runs locally, one track at a time, safe to stop and resume. No Claude and no internet per track.
 
   -Action setup     check ffmpeg and Python 3.11, make the venv, install the free tools, download the model, self-test
@@ -304,8 +304,12 @@ try {
         if ($code -ne 0) { throw ('pitch failed: ' + (Get-Tail "$logBase.pitch.err.txt" 3)) }
       }
       if ($needWords) {
-        Write-Log "track $($t.Id): timing each word"
-        $code = Invoke-Python @('-I', (Join-Path $KitDir 'sing_words.py'), '--vocals', $vocals, '--timing', $t.Timing, '--out', $wordsFile) "$logBase.words"
+        Write-Log "track $($t.Id): following the singing phrase by phrase"
+        $wordArgs = @('-I', (Join-Path $KitDir 'sing_phrases.py'), '--vocals', $vocals, '--timing', $t.Timing, '--out', $wordsFile)
+        # Lines sung that are not in the shabad (an opening line), when known: sing\extra\<id>.json.
+        $extraFile = Join-Path $SingHome ('extra\' + $t.Id + '.json')
+        if (Test-Path $extraFile) { $wordArgs += @('--extra', $extraFile) }
+        $code = Invoke-Python $wordArgs "$logBase.words"
         if ($code -ne 0) { throw ('word timing failed: ' + (Get-Tail "$logBase.words.err.txt" 3)) }
       }
       $j = Read-JsonFile $pitchFile

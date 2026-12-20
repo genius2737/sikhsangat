@@ -13,7 +13,7 @@ import { angUrl, angsAhead, wantOfAng, keepRecent } from './rowsLogic';
 import { fetchJson } from '@/api/banidb';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { HttpError, getJson, linesPath, pitchPath, singWordsPath, wordsPath } from './api';
-import { parseSingWords, type SingWords } from '../sing/words.ts';
+import { parseSingPhrases, type SingPhrases } from '../sing/words.ts';
 import { parseTune, type Tune } from './singGuide';
 import { dropSavedWords, keepWords, readSavedWords } from './offline';
 
@@ -253,11 +253,11 @@ export function useTune(id: string | null, enabled: boolean): Tune | null {
 
 // The Sing screen's word timings (when each word is sung), asked for with the tune guide. null: none for this track
 // (the fill then follows the tune), or not loaded yet (state 'loading'). Kept for the session once found.
-const singWordsCache = new Map<string, SingWords>();
-export function useSingWords(id: string | null, enabled: boolean): { words: SingWords | null; state: TuneState } {
+const singWordsCache = new Map<string, SingPhrases>();
+export function useSingWords(id: string | null, enabled: boolean): { words: SingPhrases | null; state: TuneState } {
   const key = enabled ? id : null;
   const cached = key ? singWordsCache.get(key) ?? null : null;
-  const [got, setGot] = useState<{ key: string | null; words: SingWords | null; state: TuneState }>(() => ({ key, words: cached, state: cached ? 'ready' : key ? 'loading' : 'none' }));
+  const [got, setGot] = useState<{ key: string | null; words: SingPhrases | null; state: TuneState }>(() => ({ key, words: cached, state: cached ? 'ready' : key ? 'loading' : 'none' }));
   useEffect(() => {
     if (!key) { setGot({ key, words: null, state: 'none' }); return; }
     const c = singWordsCache.get(key);
@@ -265,7 +265,7 @@ export function useSingWords(id: string | null, enabled: boolean): { words: Sing
     let live = true;
     setGot({ key, words: null, state: 'loading' });
     getJson(singWordsPath(key)).then(
-      (raw) => { const v = parseSingWords(raw, key); if (v) singWordsCache.set(key, v); if (live) setGot({ key, words: v, state: v ? 'ready' : 'none' }); },
+      (raw) => { const v = parseSingPhrases(raw, key); if (v) singWordsCache.set(key, v); if (live) setGot({ key, words: v, state: v ? 'ready' : 'none' }); },
       (e) => { if (live) setGot({ key, words: null, state: e instanceof HttpError ? (e.status === 404 ? 'none' : 'error') : 'offline' }); },
     );
     return () => { live = false; };

@@ -103,21 +103,30 @@ test('the grade beside the score, and the voice timing on hearing back', () => {
   assert.equal(S.takeTimeFor(j, 15, 63, 0.75), 12);
 });
 
-test('word timings: each word goes bold at its own start, matched to the line on screen', () => {
+test('phrases: what is really sung, each word bold at its own start, repeats and an opening line included', () => {
   const gur = 'ਤੂੰ ਸਾਗਰੋ ਰਤਨਾਗਰੋ ਰਾਮ ॥';
-  const tm = { id: 'x', tier: 'line-level', text: '', lines: new Map([[7, { id: 7, shabad: 1, ang: 1, line: 1, gur }]]), sequence: [{ lineId: 7, start: 10, end: 16 }, { lineId: 7, start: 20, end: 26 }] };
-  const raw = { id: 'x', kind: 'sing-words', version: 1, segments: [
-    { line_id: 7, start: 10.05, end: 16, words: [{ w: 'ਤੂੰ', start: 10.1, end: 10.6 }, { w: 'ਸਾਗਰੋ', start: 10.7, end: 12 }, { w: 'ਰਤਨਾਗਰੋ', start: 12.4, end: 14 }, { w: 'ਰਾਮ ॥', start: 14.5, end: 15.8 }] },
-    { line_id: 7, start: 20, end: 26, words: [{ w: 'ਤੂੰ', start: 20.1, end: 20.6 }] },
+  const tm = { id: 'x', tier: 'line-level', text: '', lines: new Map([[7, { id: 7, shabad: 1, ang: 1, line: 1, gur }]]), sequence: [{ lineId: 7, start: 10, end: 20 }] };
+  const raw = { id: 'x', kind: 'sing-words', version: 2, lines: [{ id: 7, gur }, { id: 99, gur: 'ਹਮ ਮੈਲੇ ਤੁਮ ਊਜਲ ਕਰਤੇ ॥' }], phrases: [
+    { line_id: 99, from: 0, words: [{ w: 'ਹਮ', start: 2, end: 2.5 }, { w: 'ਮੈਲੇ', start: 2.6, end: 3.4 }] },
+    { line_id: 7, from: 0, words: [{ w: 'ਤੂੰ', start: 10.1, end: 10.6 }, { w: 'ਸਾਗਰੋ', start: 10.7, end: 12 }] },
+    { line_id: 7, from: 0, words: [{ w: 'ਤੂੰ', start: 12.5, end: 12.9 }, { w: 'ਸਾਗਰੋ', start: 13, end: 14 }, { w: 'ਰਤਨਾਗਰੋ', start: 14.2, end: 15.5 }] },
+    { line_id: 7, from: 2, words: [{ w: 'ਸਾਗਰੋ', start: 16, end: 17 }] }, // not the line's word at that place: left out
   ] };
-  const sw = W.parseSingWords(raw, 'x');
-  const m = W.matchWords(tm, sw);
-  assert.equal(m[0].length, 4);
-  assert.equal(m[1], null, 'words that are not the words on the screen are not used');
-  assert.deepEqual(W.wordsLit(m[0], 10.05).lit, [false, false, false, false]);
-  assert.deepEqual(W.wordsLit(m[0], 12.4), { current: 2, lit: [true, true, true, false] });
-  assert.equal(W.parseSingWords({ ...raw, kind: 'sing-pitch' }, 'x'), null);
-  assert.equal(W.matchWords(tm, null)[0], null);
+  const sp = W.parseSingPhrases(raw, 'x');
+  assert.equal(sp.phrases.length, 3);
+  const st = W.sungTimings(tm, sp);
+  assert.deepEqual(st.sequence.map((o) => o.lineId), [99, 7, 7]);
+  assert.equal(st.lines.get(99).gur, 'ਹਮ ਮੈਲੇ ਤੁਮ ਊਜਲ ਕਰਤੇ ॥');
+  const f = W.phraseFill(sp.phrases[2], 4, 14.3);
+  assert.deepEqual(f, { current: 2, lit: [true, true, true, false], sung: [true, true, true, false] });
+  assert.deepEqual(W.phraseFill(sp.phrases[1], 4, 10.05).lit, [false, false, false, false]);
+  const tune = W.phraseTune(sp, [{ lineId: 7, start: 10, end: 20, p: Array(100).fill(600) }]);
+  assert.equal(tune[0], null, 'no tune outside the timed lines');
+  assert.equal(tune[1].p[0], 600);
+  assert.equal(W.parseSingPhrases({ ...raw, version: 1 }, 'x'), null);
+  // A count-in only after a real break, never between phrases on one breath.
+  assert.equal(S.countdown(st, 11.9), null);
+  assert.equal(S.countdown(st, 8.5), 2);
 });
 
 console.log(`${n} sing studio tests passed`);

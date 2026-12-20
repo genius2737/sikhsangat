@@ -27,7 +27,7 @@ import { useContent } from '@/content';
 import { useListen } from '@/listen/PlayerProvider';
 import { usePlaybackTime } from '@/library/SyncedText';
 import { useKirtanLinesState, useSingWords, useTuneState } from '@/library/hooks';
-import { matchWords, wordsLit } from '@/sing/words';
+import { phraseFill, phraseTune, sungTimings } from '@/sing/words';
 import { backingUrl, hasBacking } from '@/library/api';
 import { lineText } from '@/library/kirtansync';
 import { centsOff, matchTune, onTune } from '@/library/singGuide';
@@ -44,6 +44,7 @@ import {
   sessionStart, skipTo, splitWords, trackTimeFor, wordWeights, type Heard, type Jump, type LineScore,
 } from '@/sing/studio';
 
+const HOLD_S = 1.5; // a breath shorter than this between two phrases keeps the one just sung on screen
 const LANE_H = 120, BEHIND_S = 1.5, AHEAD_S = 3.5, TRAIL_S = 1.5;
 const SPEEDS = [0.75, 0.9, 1] as const;
 type Stage = 'ready' | 'singing' | 'done';
@@ -58,13 +59,16 @@ export default function Sing() {
   const { on } = useContent();
   const listen = useListen();
   const { item, phase, currentTime, speed, duration, volume: musicLevel } = listen;
-  const { tm, state: linesState } = useKirtanLinesState(trackId || null);
+  const { tm: lineTm, state: linesState } = useKirtanLinesState(trackId || null);
   const { tune, state: tuneState } = useTuneState(trackId || null, on('sing_guide'));
   // When each word is sung (measured from the ragi's voice): each word goes bold at its own moment. Lines without them
   // fill along the tune instead.
   const { words: sungWords, state: wordsState } = useSingWords(trackId || null, on('sing_guide'));
-  const wordTimes = useMemo(() => (tm ? matchWords(tm, sungWords) : []), [tm, sungWords]);
-  const matched = useMemo(() => (tm ? matchTune(tm, tune) : []), [tm, tune]);
+  // With the phrases, the screen's timeline is what is really sung (each phrase, repeats included); without them, the
+  // line timings.
+  const sp = sungWords;
+  const tm = useMemo(() => (lineTm && sp ? sungTimings(lineTm, sp) : lineTm), [lineTm, sp]);
+  const matched = useMemo(() => (!lineTm ? [] : sp ? (tune ? phraseTune(sp, tune.segments) : sp.phrases.map(() => null)) : matchTune(lineTm, tune)), [lineTm, sp, tune]);
   // The recording's entry, for its title, ragi and address: from the same list as Sing Kirtan.
   // While the tune guide is on, Sing Kirtan lists only the recordings with a tune: the same small list here. A page
   // without this recording is followed by the next one, so a link to any karaoke recording opens.
@@ -375,29 +379,32 @@ export default function Sing() {
             </View>
           ) : null}
           <Text style={[type.small, { color: t.onNavySub }]}>
-            {wordTimes.some(Boolean) ? 'Each word goes bold at the moment the ragi sings it (measured from the ragi\'s own voice).' : 'The words fill along the ragi\'s tune: this recording has line timings only, so the fill follows the singing closely, not word by word.'} The microphone is used to show your note and score you; your recording stays on this device.
+            {sp ? 'Each word goes bold at the moment the ragi sings it (measured from the ragi\'s own voice).' : 'The words fill along the ragi\'s tune: this recording has line timings only, so the fill follows the singing closely, not word by word.'} The microphone is used to show your note and score you; your recording stays on this device.
           </Text>
         </Card>
         <SectionTitle title="The words (tap a line to start there)" />
         <Card tone="navy" style={[cardStyle, { gap: 2, marginTop: 0 }]}>
-          {tm.sequence.map((l, i) => (
-            <Pressable key={i} onPress={() => begin(Math.max(0, l.start - LEAD_S))} accessibilityRole="button" accessibilityLabel={`Sing from line ${i + 1}: ${lineText(tm, i)}`}
+          {tm.sequence.map((l, i) => (i > 0 && tm.sequence[i - 1].lineId === l.lineId ? null : (
+            <Pressable key={i} onPress={() => begin(Math.max(0, l.start - LEAD_S))} accessibilityRole="button" accessibilityLabel={`Sing from ${clock(l.start)}: ${lineText(tm, i)}`}
               style={({ pressed }) => [{ minHeight: MIN_TOUCH, flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 4 }, pressed && { opacity: 0.7 }]}>
               <Text style={[type.small, { color: t.onNavySub, width: 44 }]}>{clock(l.start)}</Text>
               <Text style={{ fontFamily: fonts.gurmukhi, fontSize: 18, lineHeight: 34, color: t.onNavy, flex: 1 }}>{joinClosingMarks(lineText(tm, i))}</Text>
             </Pressable>
-          ))}
+          )))}
         </Card>
       </Screen>
     );
   }
 
   // 2. Singing, and 3. the result.
-  const k = lineAt(tm, now);
+  // The phrase being sung; in a short breath between two phrases (under HOLD_S) the one just sung stays, all lit.
+  let k = lineAt(tm, now);
+  if (k < 0) { const before = tm.sequence.findIndex((o, i) => o.end <= now && (i + 1 >= tm.sequence.length || tm.sequence[i + 1].start > now)); if (before >= 0 && now - tm.sequence[before].end < HOLD_S) k = before; }
   const n = k >= 0 ? k : nextLine(tm, now);
   const words = n >= 0 ? splitWords(joinClosingMarks(lineText(tm, n))) : [];
-  const fill = k >= 0 && wordTimes[k] && wordTimes[k]!.length === words.length ? wordsLit(wordTimes[k]!, now)
-    : k >= 0 ? litWords(wordWeights(words), lineProgress(tm.sequence[k].start, tm.sequence[k].end, matched[k] ?? null, now)) : { current: -1, lit: words.map(() => false) };
+  const fill = k >= 0 && sp && sp.phrases[k] ? phraseFill(sp.phrases[k], words.length, now)
+    : k >= 0 ? { ...litWords(wordWeights(words), lineProgress(tm.sequence[k].start, tm.sequence[k].end, matched[k] ?? null, now)), sung: words.map(() => true) }
+      : { current: -1, lit: words.map(() => false), sung: words.map(() => true) };
   const nextWords = n >= 0 && n + 1 < tm.sequence.length ? joinClosingMarks(lineText(tm, k >= 0 ? k + 1 : n + 1)) : '';
   const cd = countdown(tm, now);
   const score = sessionScore(scores);
@@ -510,7 +517,7 @@ export default function Sing() {
               {words.map((w, i) => {
                 const lit = k >= 0 && fill.lit[i];
                 return (
-                  <Text key={i} style={lit ? { color: t.accent, textShadowColor: t.accent, textShadowRadius: 0.5, textShadowOffset: { width: 1, height: 0 } } : { color: k >= 0 ? t.onNavy : t.onNavySub }}>
+                  <Text key={i} style={lit ? { color: t.accent, textShadowColor: t.accent, textShadowRadius: 0.5, textShadowOffset: { width: 1, height: 0 } } : { color: k >= 0 && fill.sung[i] ? t.onNavy : t.onNavySub }}>
                     {i ? ' ' : ''}{w}
                   </Text>
                 );
