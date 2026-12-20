@@ -52,10 +52,16 @@ def main():
     extra = []
     for sid in shabads:
         data = get(f'{API}/shabads/{sid}')
+        first = True
         for v in data.get('verses', []):
             vid, gur = v.get('verseId'), (v.get('verse') or {}).get('unicode', '')
-            if vid and gur and vid not in have and not heading(gur):
-                extra.append({'id': vid, 'gur': gur.strip(), 'why': f'shabad {sid}'}); have.add(vid)
+            if not (vid and gur) or heading(gur):
+                continue
+            # The shabad's first line and its rahao are sung again and again; its other lines only where the timings say.
+            why = 'first' if first else 'rahao' if 'ਰਹਾਉ' in gur else f'shabad {sid}'
+            first = False
+            if vid not in have:
+                extra.append({'id': vid, 'gur': gur.strip(), 'why': why}); have.add(vid)
     qf = os.path.join(HERE, 'samples', 'queries', f'{a.id}.txt')
     for q in (open(qf, encoding='utf-8').read().split() if os.path.exists(qf) else []):
         found = None

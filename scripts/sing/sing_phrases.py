@@ -36,6 +36,7 @@ from sing_text import roman, split_words, write_whole, selftest as text_selftest
 SR = 16000
 FPS = 50                 # MMS frames per second (20 ms)
 SILENCE_S = 1.0          # the voice stopping this long splits the recording into stretches
+GOES_ON_S = 8.0          # a line sung on after a pause shorter than this is one phrase (a held note, a breath)
 QUIET = 0.2              # below this share of the singing's usual loudness counts as no voice
 CHUNK_S, OVERLAP_S = 20.0, 1.0
 # Move costs (natural log): going on in the line costs nothing.
@@ -45,7 +46,8 @@ BACK_IN_LINE = -5.0      # back to an earlier word of the same line (a repeat of
 FAR = -7.0               # any other word
 FILLER_IN = -2.0         # into "no words" (alaap, a held vowel, a breath): its frames score as the likelier of a blank or a
 FILLER_FRAME = -0.25     # plain vowel, less this much, so a word is chosen only where its consonants are heard
-OTHER_LINE = -3.0        # the start of a line of the shabad that the line timings never found sung
+OTHER_LINE = -6.0        # the start of a line of the shabad that the line timings never found sung (not its first line or rahao)
+SKIP_ONE = -2.5          # one word of the line not heard (a short word like ਹਉ swallowed): its time is taken from its neighbours
 NEG = -1e9
 
 
@@ -72,6 +74,10 @@ def move_cost(a, b, line_of, first_of_line, n_words):
     """Cost of going from the end of word a to the start of word b."""
     if b == a + 1 and line_of[b] == line_of[a]:
         return 0.0
+    if b == a + 2 and line_of[b] == line_of[a]:
+        return SKIP_ONE
+    if b > 0 and first_of_line[b - 1] and line_of[b - 1] == line_of[b]:
+        return LINE_START + SKIP_ONE  # a line entered at its second word
     if b == a + 1 or (first_of_line[b] and line_of[b] == line_of[a] + 1):
         return NEXT_LINE
     if first_of_line[b]:
@@ -88,9 +94,10 @@ def viterbi(logp, word_tokens, line_of, first_of_line, filler_tokens=(), line_co
     filler = S - 1
     T = logp.shape[0]
     emit_idx = np.where(labels >= 0, labels, 0)
-    entry_extra = np.array([(line_cost[line_of[b]] if line_cost is not None and first_of_line[b] else 0.0) for b in range(W)])
+    entry_extra = np.array([(line_cost[line_of[b]] if line_cost is not None and (first_of_line[b] or (b > 0 and first_of_line[b - 1] and line_of[b - 1] == line_of[b])) else 0.0) for b in range(W)])
     moves = np.array([[move_cost(a, b, line_of, first_of_line, W) for b in range(W)] for a in range(W)]) + entry_extra[None, :]
-    start_cost = np.array([0.0 if first_of_line[b] else FAR for b in range(W)]) + entry_extra
+    second = np.array([b > 0 and first_of_line[b - 1] and line_of[b - 1] == line_of[b] for b in range(W)])
+    start_cost = np.where(first_of_line, 0.0, np.where(second, SKIP_ONE, FAR)) + entry_extra
     fill_idx = np.array([0] + [int(x) for x in filler_tokens])
     fill_frame = logp[:, fill_idx].max(axis=1) + FILLER_FRAME
     # Within a word: stay, step, and skip a blank between two different letters.
@@ -128,7 +135,7 @@ def viterbi(logp, word_tokens, line_of, first_of_line, filler_tokens=(), line_co
         jump = cand[a_best, np.arange(W)]
         jump_from = ex_state[a_best]
         # From the filler into a word start (no history: as a line start), and from any word end into the filler.
-        fill_in = score[filler] + np.array([FAR if not first_of_line[b] else 0.0 for b in range(W)]) + entry_extra
+        fill_in = score[filler] + start_cost
         use_fill = fill_in > jump
         jump = np.where(use_fill, fill_in, jump)
         jump_from = np.where(use_fill, filler, jump_from)
@@ -227,7 +234,7 @@ def build(y, timing, extra, model, tokenizer, torch, vowels=()):
     heading = lambda g: any(x in g for x in ('ੴ', 'ਮਹਲਾ', 'ਰਾਗੁ', 'ਘਰੁ'))
     lines = [dict(l, _cost=0.0) for l in timing.get('lines', []) if isinstance(l, dict) and l.get('gur')]
     # Lines found by a search (an opening line) cost nothing more; other lines of the shabad a little more to start.
-    lines += [dict(l, _cost=0.0 if str(l.get('why', '')).startswith('search') else OTHER_LINE) for l in extra if isinstance(l, dict) and l.get('gur')]
+    lines += [dict(l, _cost=0.0 if str(l.get('why', '')).startswith(('search', 'first', 'rahao')) else OTHER_LINE) for l in extra if isinstance(l, dict) and l.get('gur')]
     lines = [l for l in lines if not heading(l['gur'])]
     words, line_of, first_of_line, index_in_line = [], [], [], []
     for li, l in enumerate(lines):
@@ -252,15 +259,23 @@ def build(y, timing, extra, model, tokenizer, torch, vowels=()):
         path, labels, word_of = viterbi(lp, toks, line_of, first_of_line, vowels, [l['_cost'] for l in lines])
         found += words_from_path(path, labels, word_of, lp, a)
     # Phrases: words going on in order inside one line; anything else starts a new phrase.
+    first_word = {}
+    for i, li in enumerate(line_of):
+        first_word.setdefault(li, i)
     phrases = []
     for w, s, e, sc in found:
         li, k = line_of[w], index_in_line[w]
         p = phrases[-1] if phrases else None
-        if p and p['_line'] == li and k == p['_last'] + 1 and s - p['end'] < SILENCE_S:
-            p['words'].append({'w': words[w], 'start': round(s, 2), 'end': round(e, 2), 'score': sc}); p['end'] = round(e, 2); p['_last'] = k
+        word = {'w': words[w], 'start': round(s, 2), 'end': round(e, 2), 'score': sc}
+        if p and p['_line'] == li and p['_last'] < k <= p['_last'] + 2 and s - p['end'] < GOES_ON_S:
+            if k == p['_last'] + 2:  # the word between was not heard: lit with the next one
+                p['words'].append({'w': words[first_word[li] + k - 1], 'start': round(s, 2), 'end': round(s, 2), 'score': 0.0})
+            p['words'].append(word); p['end'] = round(e, 2); p['_last'] = k
         else:
-            phrases.append({'_line': li, '_last': k, 'line_id': lines[li]['id'], 'from': k, 'start': round(s, 2), 'end': round(e, 2),
-                            'words': [{'w': words[w], 'start': round(s, 2), 'end': round(e, 2), 'score': sc}]})
+            ws = [word]
+            if k == 1:  # the line's first word was not heard: lit with its second
+                ws.insert(0, {'w': words[first_word[li]], 'start': round(s, 2), 'end': round(s, 2), 'score': 0.0})
+            phrases.append({'_line': li, '_last': k, 'line_id': lines[li]['id'], 'from': k - (len(ws) - 1), 'start': round(s, 2), 'end': round(e, 2), 'words': ws})
     for p in phrases:
         del p['_line'], p['_last']
     scores = [x['score'] for p in phrases for x in p['words']]
