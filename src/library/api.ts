@@ -22,3 +22,22 @@ export async function getJson(path: string): Promise<unknown> {
 export const wordsPath = (id: string) => `track/${encodeURIComponent(id)}/words`;
 export const linesPath = (id: string) => `track/${encodeURIComponent(id)}/lines`;
 export const pitchPath = (id: string) => `track/${encodeURIComponent(id)}/pitch`;
+// The music-only track of a kirtan recording (Sing Kirtan, feat_sing_backing): played straight from this address.
+export const backingUrl = (id: string) => (API_URL ? `${API_URL}/api/library/track/${encodeURIComponent(id)}/backing` : '');
+
+// Whether the server has a music-only track for this recording: a HEAD request, no download. true / false, or null when
+// it could not be asked (offline): then no switch is shown.
+export async function hasBacking(id: string): Promise<boolean | null> {
+  const url = backingUrl(id);
+  if (!url) return null;
+  const ctl = new AbortController();
+  const timer = setTimeout(() => ctl.abort(), TIMEOUT_MS);
+  try {
+    const r = await fetch(url, { method: 'HEAD', signal: ctl.signal });
+    return r.ok ? true : r.status === 404 ? false : null;
+  } catch {
+    return null;
+  } finally {
+    clearTimeout(timer);
+  }
+}

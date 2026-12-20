@@ -8,6 +8,7 @@ import { calendarLine } from '@/review/sangrand';
 import { API_URL, useContent } from '@/content';
 import { HomeMorning } from '@/art/headers';
 import { LEARN_TITLE, learnOn } from '@/learn/section';
+import { SING_TITLE } from '@/kirtanlibrary/sing';
 import { useApp, todayKey } from '@/store';
 import { NITNEM } from '@/data/nitnem';
 import { useReaderState } from '@/readerState';
@@ -190,6 +191,7 @@ function FullHome() {
           {on('gurdwaras') ? <ArchTile icon="location" label={ct('Gurdwaras')} href="/gurdwaras" /> : null}
           {learnOn(on) ? <ArchTile icon="text" label={ct(LEARN_TITLE)} href="/learn" /> : null}
           {on('names') ? <ArchTile icon="happy" label={ct('Baby names')} href="/names" /> : null}
+          {on('kirtan_library') && API_URL ? <ArchTile icon="recording" label={ct(SING_TITLE)} href="/kirtan-karaoke" /> : null}
           {on('harmonium') ? <ArchTile icon="vaja" label={ct('Learn Harmonium')} href="/harmonium" /> : null}
           {on('familytree') ? <ArchTile icon="git-network" label={ct('Family tree')} href="/familytree" /> : null}
         </ArchGrid>

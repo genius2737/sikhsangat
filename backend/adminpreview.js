@@ -630,6 +630,8 @@
       works: ['The ragi sings a line, the recording pauses for your turn, then the next line plays', 'Stop singing after the ragi ends the turns; a seek elsewhere ends them too', 'Off: the recording plays straight through'] },
     { flag: 'feat_sing_slow', open: 'kirtan-karaoke', note: 'Needs the Kirtan library on. No API of its own.',
       works: ['Practice speed 75% or 90% with the pitch kept', 'Takes are recorded and heard back at normal speed', 'Back to normal on a new track or on leaving the karaoke screen', 'Off: normal speed only'] },
+    { flag: 'feat_sing_backing', open: 'kirtan-karaoke', note: 'Needs the Kirtan library on and the music-only files made on the PC (singbacking/<id>.m4a, docs/KARAOKE-PRACTICE.md). API: /api/library/track/<id>/backing.',
+      works: ['With the ragi / Music only on the karaoke card of a recording that has a music-only track', 'Music only plays from the same moment, the lines stay in step', 'A recording without one shows no switch', 'Off: the recording always plays with the ragi'] },
     { flag: 'feat_sing_log', open: 'kirtan-karaoke', note: 'Needs the Kirtan library on. Kept on the phone only; nothing is sent.',
       works: ['A log of tune-guide and turns sessions', 'Clear empties it', 'Off: no log is kept or shown'] },
     { flag: 'feat_karaoke_scripts', open: 'library', library: true, note: 'Needs the Library on as well. No API of its own: the extra lines and meanings come from BaniDB for the same Gurbani line.',

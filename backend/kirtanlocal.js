@@ -125,6 +125,11 @@ function serve(req, res, index, id) {
   const it = index && ITEM_ID.test(String(id)) ? index.byId.get(id) : null;
   const file = it ? fileOf(index.root, it.file) : '';
   if (!file) return refuse(res, 404, 'not found');
+  serveFile(req, res, file);
+}
+// One audio file the caller has already checked, with byte ranges (also the Sing Kirtan music-only tracks).
+// maxAge: seconds a phone may keep it (a day for our own kirtan copies; less for files that can be made again).
+function serveFile(req, res, file, maxAge = 86400) {
   fs.stat(file, (err, st) => {
     if (err || !st.isFile()) return refuse(res, 404, 'This recording is not on the server');
     const range = rangeOf(req.headers.range, st.size);
@@ -132,7 +137,7 @@ function serve(req, res, index, id) {
     const [first, last] = range || [0, st.size - 1];
     res.writeHead(range ? 206 : 200, {
       ...HEAD, 'Content-Type': TYPES[path.extname(file).toLowerCase()] || 'audio/mpeg', 'Accept-Ranges': 'bytes', 'Content-Length': last - first + 1,
-      'Cache-Control': 'public, max-age=86400', ...(range ? { 'Content-Range': `bytes ${first}-${last}/${st.size}` } : {}),
+      'Cache-Control': `public, max-age=${maxAge}`, ...(range ? { 'Content-Range': `bytes ${first}-${last}/${st.size}` } : {}),
     });
     if (req.method === 'HEAD' || !st.size) return res.end();
     const stream = fs.createReadStream(file, { start: first, end: last });
@@ -261,4 +266,4 @@ function plan(files, entries, { canon = (x) => x } = {}) {
   return rows;
 }
 
-module.exports = { FORMAT, FILE, SOURCE, CREDIT, ROUTE, TYPES, safeRel, fileOf, cleanFile, applyLocal, serve, audioPath, absolute, httpsBase, titleKey, ragiIndex, ragiOf, suggestRagi, pieces, plan };
+module.exports = { serveFile, FORMAT, FILE, SOURCE, CREDIT, ROUTE, TYPES, safeRel, fileOf, cleanFile, applyLocal, serve, audioPath, absolute, httpsBase, titleKey, ragiIndex, ragiOf, suggestRagi, pieces, plan };

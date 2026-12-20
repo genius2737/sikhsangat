@@ -5,6 +5,7 @@ import { LEARN_TITLE, learnOn } from '@/learn/section';
 import { TileGroup } from '@/page/parts';
 import { useChrome } from '@/chrome/useChrome';
 import { useRegroup } from '@/structure/tree';
+import { SING_TITLE } from '@/kirtanlibrary/sing';
 
 export default function More() {
   const { on } = useContent();
@@ -23,6 +24,8 @@ export default function More() {
       </TileGroup>
       <TileGroup title={ct('Listen and watch')}>
         {on('kirtan_library') && API_URL ? <ArchTile icon="tanpura" label={ct('Kirtan library')} detail={ct('By raga and by ragi')} href="/kirtan-library" /> : null}
+        {/* Sing Kirtan (owner request 20 Dec 2026): the kirtan karaoke and its sing-along tools, StarMaker-style. */}
+        {on('kirtan_library') && API_URL ? <ArchTile icon="recording" label={ct(SING_TITLE)} detail={ct('Sing along with the ragi, karaoke style')} href="/kirtan-karaoke" /> : null}
         {on('paath_audio') ? <ArchTile icon="paath-audio" label={ct('Paath audio')} detail={ct('Listen, and follow along on every bani')} href="/paath" /> : null}
         {on('library') && API_URL ? <ArchTile icon="disc" label={ct('Library')} detail={ct('Kirtan, katha, dhadi')} href="/library" /> : null}
         {on('radio') ? <ArchTile icon="radio" label={ct('Radio')} detail={ct('SikhNet and Gurdwara channels')} href="/radio" /> : null}

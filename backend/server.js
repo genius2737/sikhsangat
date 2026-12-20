@@ -521,6 +521,7 @@ const CONFIG_FIELDS = [
   { key: 'feat_sing_guide', label: 'Feature: Tune guide in kirtan karaoke (the ragi\'s own notes for the lit line, your note while you sing, on-the-tune share; needs the PC tune files)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_sing_turns', label: 'Feature: Sing after the ragi in kirtan karaoke (the ragi sings a line, the app pauses, you sing it back)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_sing_slow', label: 'Feature: Practice speed in kirtan karaoke (75% or 90% with the pitch kept; takes are recorded at normal speed)', type: 'select', options: ['on', 'off'] },
+  { key: 'feat_sing_backing', label: 'Feature: Music only in Sing Kirtan (a backing track made on the PC without the ragi\'s voice: harmonium, tabla and the rest; needs the singbacking files)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_sing_log', label: 'Feature: Practice log in kirtan karaoke (your tune-guide and turns sessions, kept on the phone only)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_harmonium_tutor_landscape', label: 'Feature: Harmonium tutor in landscape (a Tutor button on the sideways playing screens: says which key to press next and what a wrong key was)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_keyboard', label: 'Feature: In-app keyboard (English, Hindi and Punjabi keys on every text box, with Phonetic typing)', type: 'select', options: ['on', 'off'] },
@@ -574,7 +575,9 @@ const MVP_ON = ['feat_hukamnama', 'feat_nitnem', 'feat_simran', 'feat_sakhis', '
   // On since 2026-12-19 (owner request: "let it go live; if there is anything we'll change it"): the switches merged on
   // 19 Dec, and the four that keep every link inside the app (SoundCloud, SikhNet, SikhLive and the rest). Each one
   // still does nothing while its parent section is off or its data is missing (docs/FEATURE-SWITCHES.md).
-  'feat_sing_guide', 'feat_sing_turns', 'feat_sing_slow', 'feat_sing_log', 'feat_web_hide_pages', 'feat_kirtan_raag_list', 'feat_kirtan_local', 'feat_sync_saved_simran', 'feat_harmonium_course_v2', 'feat_learn_gurmukhi_v2', 'feat_gurmukhi_sound',
+  'feat_sing_guide', 'feat_sing_turns', 'feat_sing_slow', 'feat_sing_log',
+  // On since 2026-12-20 (owner: Sing Kirtan sample, music only without the ragi's voice).
+  'feat_sing_backing', 'feat_web_hide_pages', 'feat_kirtan_raag_list', 'feat_kirtan_local', 'feat_sync_saved_simran', 'feat_harmonium_course_v2', 'feat_learn_gurmukhi_v2', 'feat_gurmukhi_sound',
   // On since 2026-12-20 (owner: new features on): shabad notes in Learn Harmonium and recording the letters in the app.
   'feat_harmonium_shabads', 'feat_gurmukhi_record', 'feat_chrome_i18n', 'feat_inapp_links', 'feat_inapp_external_player', 'feat_inpage_play', 'feat_sikhnet_links',
   // feat_stay_in_app: no button anywhere that leaves the app.
@@ -731,6 +734,7 @@ const trackWords = (id) => { const c = timingsFile(id); return c ? c.data : null
 const trackLines = (id) => { const c = timingsFile(id); return c && servable(c.kirtan) ? c.kirtan : null; };
 // Tune guide files (feat_sing_guide, backend/singpitch.js): DATA_DIR/singpitch/<id>.json, checked when they change.
 const pitchDir = path.join(DATA_DIR, 'singpitch');
+const backingDir = path.join(DATA_DIR, 'singbacking'); // Sing Kirtan music-only tracks (feat_sing_backing)
 const pitchCache = new Map();
 function trackPitch(id) {
   if (!/^[0-9a-f]{12}$/.test(id)) return null;
@@ -814,6 +818,7 @@ function sendCached(req, res, obj) {
 //   /api/library/track/:id                one track
 //   /api/library/track/:id/words          its word timings (hidden in the dashboard, missing or invalid: 404)
 //   /api/library/track/:id/lines          its kirtan line timings (also 404 unless graded A or B and deployable)
+//   /api/library/track/:id/backing        its music-only track (feat_sing_backing on, lines served, singbacking/<id>.m4a; else 404)
 //   /api/library/track/:id/pitch          its tune guide (feat_sing_guide on, lines served, a usable singpitch file; else { id, none })
 //   /api/library/bani/:baniId/tracks      [{ id, title, artist, album, audioUrl, credit }] with timings for that BaniDB bani ([] when none)
 function libraryRoute(req, res, parts, url) {
@@ -823,7 +828,7 @@ function libraryRoute(req, res, parts, url) {
   // track, the ragi list and a ragi's tracks, for the kirtan heading only (the Kirtan library's own tracks).
   const cfg = loadConfig();
   // The tune guide follows the lines: served with them, for the same tracks (feat_sing_guide also has to be on).
-  const linesOnly = parts.length === 5 && parts[2] === 'track' && (parts[4] === 'lines' || parts[4] === 'pitch');
+  const linesOnly = parts.length === 5 && parts[2] === 'track' && (parts[4] === 'lines' || parts[4] === 'pitch' || parts[4] === 'backing');
   const kirtanOnly = cfg.feat_library === 'off' && cfg.feat_kirtan_library === 'on';
   const kh = kirtanLib.KIRTAN_HEADING;
   const ragiCall = kirtanOnly && ((parts.length === 4 && parts[2] === 'track')
@@ -853,6 +858,16 @@ function libraryRoute(req, res, parts, url) {
     const known = !!(index && index.track(parts[3]));
     const tune = known && cfg.feat_sing_guide === 'on' && librarySettings().words[parts[3]] !== false && trackLines(parts[3]) ? trackPitch(parts[3]) : null;
     return tune && singPitch.servablePitch(tune) ? sendCached(req, res, tune) : send(res, known ? 200 : 404, known ? { id: parts[3], none: true } : { error: 'No such track' });
+  }
+  // Music only (feat_sing_backing): the backing track made on the PC without the ragi's voice, for the same tracks as
+  // the lines, from DATA_DIR/singbacking/<id>.m4a, with byte ranges so the player can seek. GET or HEAD.
+  if (parts.length === 5 && parts[2] === 'track' && parts[4] === 'backing') {
+    const id = parts[3];
+    const known = !!(index && index.track(id));
+    const ok = known && /^[0-9a-f]{12}$/.test(id) && cfg.feat_sing_backing === 'on' && librarySettings().words[id] !== false && trackLines(id);
+    const file = ok ? path.join(backingDir, id + '.m4a') : '';
+    if (!file || !mtimeOf(file)) return send(res, 404, { id, none: true });
+    return kirtanLocal.serveFile(req, res, file, 300); // a re-made music-only track reaches phones within minutes
   }
   const forBani = (id) => (!index ? [] : loadConfig().feat_bani_audio_fix === 'on' ? baniTracksFixed(index, id) : baniTracks(index, id));
   if (parts.length === 5 && parts[2] === 'bani' && parts[4] === 'tracks') {
@@ -1152,7 +1167,7 @@ function raagList() {
 
 // What the dashboard's Kirtan library lists: every entry, or the tracks hidden one by one.
 function kirtanAdminEntries(hidden) {
-  if (!hidden) return kirtanLib.markKaraoke(kirtanEntries({ withLibrary: true }), karaokeGrades());
+  if (!hidden) return kirtanLib.markKaraoke(kirtanEntries({ withLibrary: true }), karaokeGrades(), tuneIds(), backingIds());
   const index = library();
   return index ? kirtanRaags.applyList(kirtanLib.buildEntries({ tracks: index.hiddenByTrack() }), raagList()) : [];
 }
@@ -1265,6 +1280,37 @@ async function kirtanRagisRoute(req, res, parts) {
 // DATA_DIR/wordsync (the files deploy-kirtan.cjs copies) is graded A or B and deployable, and not hidden in the
 // dashboard: exactly the tracks GET /api/library/track/:id/lines serves, so the badge never promises lines the app
 // cannot show. Each file is read once and kept until it changes (timingsFile).
+// Sing Kirtan (feat_sing_guide): the tracks whose tune guide the app may load, by the same file rules as GET
+// /api/library/track/:id/pitch (a checked file marked usable). The list marks only karaoke entries with it, and those
+// already passed the line rules, so a "Tune guide" badge never opens a card without the guide.
+// Worked out at most every 30 seconds (a deploy shows within half a minute), not on every list request.
+let tuneIdsCache = { at: 0, ids: new Set() };
+const TUNE_IDS_MS = 30 * 1000;
+// Music only (feat_sing_backing): the tracks with a music-only file, at most every 30 seconds too.
+let backingIdsCache = { at: 0, ids: new Set() };
+function backingIds() {
+  if (loadConfig().feat_sing_backing !== 'on') return new Set();
+  if (Date.now() - backingIdsCache.at < TUNE_IDS_MS) return backingIdsCache.ids;
+  const out = new Set();
+  let names = [];
+  try { names = fs.readdirSync(backingDir); } catch { names = []; }
+  for (const n of names) { const m = /^([0-9a-f]{12})\.m4a$/.exec(n); if (m) out.add(m[1]); }
+  backingIdsCache = { at: Date.now(), ids: out };
+  return out;
+}
+function tuneIds() {
+  if (loadConfig().feat_sing_guide !== 'on') return new Set();
+  if (Date.now() - tuneIdsCache.at < TUNE_IDS_MS) return tuneIdsCache.ids;
+  const out = new Set();
+  let names = [];
+  try { names = fs.readdirSync(pitchDir); } catch { names = []; }
+  for (const n of names) {
+    const m = /^([0-9a-f]{12})\.json$/.exec(n);
+    if (m && singPitch.servablePitch(trackPitch(m[1]))) out.add(m[1]);
+  }
+  tuneIdsCache = { at: Date.now(), ids: out };
+  return out;
+}
 function karaokeGrades() {
   const hidden = librarySettings().words, out = new Map();
   for (const id of wordsFiles()) { const k = hidden[id] === false ? null : trackLines(id); if (k) out.set(id, k.grade); }
@@ -1440,6 +1486,7 @@ const server = http.createServer(async (req, res) => {
       if (c.feat_sehaj_speed_fix === 'on') w = sehaj.correctedWords(sehajCorrectedDir, parts[3], w);
       return w ? sendCached(req, res, w) : c.feat_sehaj === 'on' ? send(res, 200, { id: parts[3], none: true }) : send(res, 404, { error: 'Sehaj Paath is turned off' });
     }
+    if (req.method === 'HEAD' && parts[1] === 'library' && parts[2] === 'track' && parts[4] === 'backing' && parts.length === 5) return libraryRoute(req, res, parts, url);
     if (req.method === 'GET' && parts[1] === 'library') return libraryRoute(req, res, parts, url);
     // Even volume: measured loudness numbers (backend/loudness.js), while the Library or the Kirtan library is on.
     if (req.method === 'GET' && parts[1] === 'loudness' && parts.length <= 3) {
@@ -1501,7 +1548,7 @@ const server = http.createServer(async (req, res) => {
       if (q.error) return send(res, 400, { error: q.error, field: q.field });
       q.opts.scoped = config.feat_search_scopes === 'on';
       // Our own copies' paths become full https addresses when asked over https, for apps built before them.
-      return sendCached(req, res, { version: version(), ...kirtanLocal.absolute(kirtanLib.view(kirtanLib.markKaraoke(kirtanEntries({ withLibrary: true }), karaokeGrades()), q.opts), kirtanLocal.httpsBase(req)) });
+      return sendCached(req, res, { version: version(), ...kirtanLocal.absolute(kirtanLib.view(kirtanLib.markKaraoke(kirtanEntries({ withLibrary: true }), karaokeGrades(), tuneIds(), backingIds()), q.opts), kirtanLocal.httpsBase(req)) });
     }
     // GET /api/links/:list (official links: shown rows only, 404 while the list's switch is off). The plain /api/:list
     // address answers the same way, so a switched-off list is never served.

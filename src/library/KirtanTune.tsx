@@ -16,7 +16,7 @@ import { MIN_TOUCH, type, useTheme, radius } from '@/ui';
 import { useListen } from '@/listen/PlayerProvider';
 import { askMic, MicStream } from '@/harmonium/mic';
 import { midiOfHz, type Pitch } from '@/harmonium/coach';
-import { useTune } from './hooks';
+import { useTuneState } from './hooks';
 import type { KirtanTimings } from './kirtansync';
 import { bestCents, heightOf, matchTune, onTune, tuneFeedback, tuneResult, tuneScore, tuneShape, weakestLine, type SingerSample } from './singGuide';
 import { addPractice } from './practiceLogStore';
@@ -37,7 +37,7 @@ type Mic = 'off' | 'asking' | 'on' | 'denied' | 'unavailable';
 export default function KirtanTune({ tm, current, now, recording = false, log = false }: { tm: KirtanTimings; current: number; now: number; recording?: boolean; log?: boolean }) {
   const t = useTheme();
   const { phase, item, playFrom } = useListen();
-  const tune = useTune(tm.id, true);
+  const { tune, state: tuneState } = useTuneState(tm.id, true);
   const matched = useMemo(() => matchTune(tm, tune), [tm, tune]);
   const [width, setWidth] = useState(0);
   const [mic, setMic] = useState<Mic>('off');
@@ -86,7 +86,11 @@ export default function KirtanTune({ tm, current, now, recording = false, log = 
   const fail = useCallback((why: 'denied' | 'unavailable') => { if (micRef.current === 'on') endRef.current(); setMic(why); }, []);
   const failSoft = useCallback(() => fail('unavailable'), [fail]);
 
-  if (!tune) return null;
+  // No tune measured for this recording yet (the server said so): say it in one line, so the tool is never a mystery.
+  // Nothing is shown while it loads, offline, or when the server answered badly, since nothing is known then.
+  if (!tune) return tuneState === 'none' ? (
+    <Text style={[type.small, { color: t.onNavySub, marginTop: 14 }]}>Tune guide: not measured for this recording yet. The lines, turns, speed and recording all work.</Text>
+  ) : null;
 
   const start = async () => {
     setFeedback(null); setPractise(null); samples.current = [];

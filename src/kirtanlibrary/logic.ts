@@ -169,13 +169,17 @@ export type KirtanEntry = {
   play: 'bar' | 'official';
   // 'A' or 'B': a Library track with graded kirtan line timings; it plays with its lines lit (the existing karaoke view).
   karaoke?: 'A' | 'B';
+  // Sing Kirtan: a karaoke entry whose tune guide (the ragi's own notes, feat_sing_guide) is ready to load.
+  tune?: true;
+  // Sing Kirtan: a karaoke entry with a music-only track (feat_sing_backing).
+  backing?: true;
 };
 export type RagaCount = { id: string; n: number; en: string; pa: string; hi: string; start: number; end: number; count: number };
 export type RagiCount = { name: string; gurmukhi: string; count: number; ragas: number };
 export type SourceCount = { name: string; count: number };
 export type PlayCounts = { bar: number; official: number; none: number };
 export type KirtanPage = {
-  ragas: RagaCount[]; unknownRaga: number; karaoke: number; ragis: RagiCount[]; sources: SourceCount[]; play: PlayCounts;
+  ragas: RagaCount[]; unknownRaga: number; karaoke: number; tune: number; backing: number; ragis: RagiCount[]; sources: SourceCount[]; play: PlayCounts;
   total: number; offset: number; limit: number; items: KirtanEntry[];
   // The Kirtan library list rows (official portals and playlists), sent with the first page only.
   portals: KirtanEntry[];
@@ -205,7 +209,7 @@ function cleanEntry(x: unknown, server = ''): KirtanEntry | null {
     ...(str(e.gurmukhi) ? { gurmukhi: str(e.gurmukhi) } : {}), ...(str(e.ragiGurmukhi) ? { ragiGurmukhi: str(e.ragiGurmukhi) } : {}),
     ...(num(e.ang) ? { ang: num(e.ang) } : {}), ...(num(e.shabadId) ? { shabadId: num(e.shabadId) } : {}),
     ...(bar ? { audio } : {}), ...(str(e.trackId) ? { trackId: str(e.trackId) } : {}), ...(str(e.album) ? { album: str(e.album) } : {}),
-    ...(bar && e.from === 'library' && str(e.trackId) && (e.karaoke === 'A' || e.karaoke === 'B') ? { karaoke: e.karaoke as 'A' | 'B' } : {}),
+    ...(bar && e.from === 'library' && str(e.trackId) && (e.karaoke === 'A' || e.karaoke === 'B') ? { karaoke: e.karaoke as 'A' | 'B', ...(e.tune === true ? { tune: true as const } : {}), ...(e.backing === true ? { backing: true as const } : {}) } : {}),
   };
 }
 const cleanList = (v: unknown, server = '') => (Array.isArray(v) ? v : []).map((x) => cleanEntry(x, server)).filter((x): x is KirtanEntry => !!x);
@@ -222,7 +226,7 @@ export function cleanPage(raw: unknown, server = ''): KirtanPage | null {
     .map((x: any) => ({ name: str(x.name), count: Number(x.count) || 0 }));
   const pl = (r.play && typeof r.play === 'object' ? r.play : {}) as Record<string, unknown>;
   return {
-    ragas: RAGAS.map((g) => ({ ...g, count: counts.get(g.id) ?? 0 })), unknownRaga: Number(r.unknownRaga) || 0, karaoke: Number(r.karaoke) || 0, ragis, sources,
+    ragas: RAGAS.map((g) => ({ ...g, count: counts.get(g.id) ?? 0 })), unknownRaga: Number(r.unknownRaga) || 0, karaoke: Number(r.karaoke) || 0, tune: Number(r.tune) || 0, backing: Number(r.backing) || 0, ragis, sources,
     play: { bar: Number(pl.bar) || 0, official: Number(pl.official) || 0, none: Number(pl.none) || 0 },
     total: Number(r.total) || 0, offset: Number(r.offset) || 0, limit: Number(r.limit) || PAGE, items: cleanList(r.items, server), portals: cleanList(r.portals, server),
   };
@@ -231,17 +235,18 @@ export function cleanPage(raw: unknown, server = ''): KirtanPage | null {
 // The address of one page: GET /api/kirtan-library?raga=&ragi=&source=&q=&karaoke=1&offset=&limit=
 // Which question a page of rows answers. Rows are shown only while it matches the filters on screen, so one ragi's (or
 // source's, or raga's) recordings are never left under another's name while loading or after a failed load.
-export const filterKey = (f: { raga?: string; ragi?: string; source?: string; q?: string; karaoke?: boolean }) =>
-  JSON.stringify([f.raga || '', f.ragi || '', f.source || '', (f.q || '').trim(), !!f.karaoke]);
+export const filterKey = (f: { raga?: string; ragi?: string; source?: string; q?: string; karaoke?: boolean; tune?: boolean }) =>
+  JSON.stringify([f.raga || '', f.ragi || '', f.source || '', (f.q || '').trim(), !!f.karaoke, ...(f.tune ? [true] : [])]);
 
 // web: the website asks for only the entries it can play or show inside the app (owner, 20 Dec 2026).
-export function pageUrl(base: string, f: { raga?: string; ragi?: string; source?: string; q?: string; karaoke?: boolean; offset?: number }, version = 0, web = false) {
+export function pageUrl(base: string, f: { raga?: string; ragi?: string; source?: string; q?: string; karaoke?: boolean; tune?: boolean; offset?: number }, version = 0, web = false) {
   const p = new URLSearchParams();
   if (web) p.set('web', '1');
   if (f.raga) p.set('raga', f.raga);
   if (f.ragi) p.set('ragi', f.ragi);
   if (f.source) p.set('source', f.source);
   if (f.karaoke) p.set('karaoke', '1');
+  if (f.tune) p.set('tune', '1');
   if (f.q && f.q.trim()) p.set('q', f.q.trim());
   if (f.offset) p.set('offset', String(f.offset));
   p.set('limit', String(PAGE));
