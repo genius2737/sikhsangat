@@ -102,6 +102,8 @@ const args = ['--autoplay-policy=no-user-gesture-required'];
 try { browser = await pw.chromium.launch({ channel: 'chrome', args }); } catch { browser = await pw.chromium.launch({ args }); }
 const context = await browser.newContext({ viewport: { width: 412, height: 915 }, recordVideo: { dir: join(OUT, 'video'), size: { width: 412, height: 915 } }, acceptDownloads: true });
 await context.addInitScript(fakeSinger, { segments: pitch.segments || [] });
+// The welcome tour is done (it has its own test), so the demo opens straight on the Sing screen, as for a returning user.
+await context.addInitScript(() => { if (!localStorage.getItem('sangat-saathi:onboarding:v1')) localStorage.setItem('sangat-saathi:onboarding:v1', JSON.stringify({ done: true, lang: 'en', permissions: ['notifications', 'location', 'microphone'] })); });
 const page = await context.newPage();
 const errors = [];
 page.on('pageerror', (e) => errors.push(e.message));
