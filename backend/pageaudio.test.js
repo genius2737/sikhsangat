@@ -128,6 +128,11 @@ eq(www.folders, [{ title: 'B', url: 'https://sikhlive.com/b.htm' }], 'reached by
   const gone = await A.read('https://play.sikhnet.com/album/gone');
   eq(gone.status, 404, 'a page the site no longer has is told apart');
   eq(gone.body.reason, 'gone', 'with the reason gone');
+  const g0 = calls.length;
+  await A.read('https://play.sikhnet.com/album/gone');
+  eq(calls.length, g0, 'a gone answer is kept like a failure');
+  await A.read('https://play.sikhnet.com/album/gone', { fresh: true });
+  eq(calls.length, g0 + 1, 'and asked again with fresh');
   eq((await A.read('https://play.sikhnet.com/album/boom')).status, 502, 'a failing site is a failure, not a crash');
   const before = calls.length;
   await A.read('https://play.sikhnet.com/album/boom');

@@ -27,7 +27,13 @@ export function usePageAudio(url: string): { view: PageState; retry: () => void 
         const r = await fetch(`${API_URL}/api/page-audio?url=${encodeURIComponent(page)}${tries ? '&fresh=1' : ''}`, { signal: ctl.signal, ...(tries ? { cache: 'no-store' as RequestCache } : {}) });
         if (!live) return;
         if (r.status === 503) { setView({ state: 'failed', why: 'busy' }); return; }
-        if (r.status === 404) { setView({ state: 'failed', why: 'gone' }); return; }
+        if (r.status === 404) {
+          // Gone only when the server says so: a 404 from a server without this reader, or from a proxy, is a failure.
+          const b = (await r.json().catch(() => null)) as { reason?: string } | null;
+          if (!live) return;
+          setView({ state: 'failed', why: b && b.reason === 'gone' ? 'gone' : 'failed' });
+          return;
+        }
         if (!r.ok) { setView({ state: 'failed', why: 'failed' }); return; }
         const a = cleanAnswer(await r.json());
         if (!live) return;

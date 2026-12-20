@@ -255,3 +255,24 @@ view.
 ## Job 102: feat_inapp_links (off by default)
 
 With the switch on: direct audio and video links play in the app player (`playMedia`, `src/links/plan.ts`); on the website a page that cannot be shown inside the app has one button, **Open the website** (`src/links/external.ts`, the only `window.open`), and its row is no longer hidden. Off: everything above is unchanged. Table of every link: notes\102-links-open-in-app.md.
+
+## 20 Dec 2026: no way out inside phone pages
+
+A check of the whole app after PR #12 (54 screens on the website preview: no link points outside the app, no
+`target=_blank`, no other site framed) found ways out that never reach `onShouldStartLoadWithRequest` in a phone WebView.
+They are closed for every WebView by `src/links/noWayOut.ts` (`useNoWayOut`, required by scripts/links/no-direct-open):
+
+- the iPhone long-press preview and sheet (Open in Safari, Share): `allowsLinkPreview={false}` and the touch callout off
+  in every frame;
+- phone numbers, addresses and dates as system links (Call, Message, Maps): `dataDetectorTypes="none"`;
+- the text-selection menu (Share, Search Web, other apps): one item, Copy, in the app's language.
+
+In the page viewer (`src/links/Viewer.tsx`): a tapped link to another host is loaded by the app (iOS hands a tapped
+link to an installed app, never a load the app starts); links the app plays (`takenByApp`) go to `openLink` from a tap,
+a new-window link or a page's own button (at most once in 3 s per address and once a second in all); on Android
+official player frames (`isPlayerFrame`) load in their page. SikhNet Play's home and radio pages open the app's own
+SikhNet Play and Radio screens (`appScreen`). A SikhNet or SikhLive page that the site no longer has says so (page-audio
+404, reason gone) and offers no Try again.
+
+On the website a page of another site (a news story, Gurmat Veechar's or Guru Granth Darpan's pages) is never framed or
+copied: its card offers a search of the app. On phones the same page opens inside the app's viewer.
