@@ -10,11 +10,11 @@ Every `feat_*` switch in the repo, with its default, the file that reads it, and
 - The app reads the switch values through `/api/config`. Backend readers check `config.feat_*` directly.
 - The app also keeps its own fallback in `DEFAULT_CONFIG` (`src/content.tsx`). It is used before the server config arrives. Its `on()` helper treats a missing `feat_*` key as `on`, so a switch absent from the server config is shown. Keep both lists in step when a switch's default changes.
 
-## Defaults on (33)
+## Defaults on (43)
 
-`feat_hukamnama`, `feat_nitnem`, `feat_simran`, `feat_sakhis`, `feat_sggs`, `feat_gurus`, `feat_gurdwaras`, `feat_names`, `feat_kirtan_library`, `feat_katha`, `feat_videos`, `feat_history`, `feat_amritvela`, `feat_sing_guide`, `feat_sing_turns`, `feat_sing_slow`, `feat_sing_log`, `feat_web_hide_pages`, `feat_kirtan_raag_list`, `feat_sync_saved_simran`, `feat_harmonium_course_v2`, `feat_learn_gurmukhi_v2`, `feat_gurmukhi_sound`, `feat_chrome_i18n`, `feat_inapp_links`, `feat_inapp_external_player`, `feat_inpage_play`, `feat_sikhnet_links`, `feat_stay_in_app`, `feat_saved_pages`. Of these, 16 have been on since 19 Dec 2026 (owner request) and `feat_saved_pages` since 20 Dec 2026; each still does nothing while its parent section is off or its data is missing, `feat_harmonium_shabads`, `feat_gurmukhi_record`
+`feat_hukamnama`, `feat_nitnem`, `feat_simran`, `feat_sakhis`, `feat_sggs`, `feat_gurus`, `feat_gurdwaras`, `feat_names`, `feat_kirtan_library`, `feat_katha`, `feat_videos`, `feat_history`, `feat_amritvela`, `feat_sing_guide`, `feat_sing_turns`, `feat_sing_slow`, `feat_sing_log`, `feat_web_hide_pages`, `feat_kirtan_raag_list`, `feat_sync_saved_simran`, `feat_harmonium_course_v2`, `feat_learn_gurmukhi_v2`, `feat_gurmukhi_sound`, `feat_harmonium_shabads`, `feat_gurmukhi_record`, `feat_chrome_i18n`, `feat_inapp_links`, `feat_inapp_external_player`, `feat_inpage_play`, `feat_sikhnet_links`, `feat_stay_in_app`, `feat_bani_audio_fix`, `feat_saved_pages`, `feat_path_side_pane`, `feat_sources`, `feat_gutkas_pothi`, `feat_granths_regroup`, `feat_design_polish`, `feat_credits_page`, `feat_daily_quote`, `feat_gurmukhi`, `feat_barakhadi`, `feat_gurdwara_details`. Of these, 16 have been on since 19 Dec 2026 (owner request); `feat_harmonium_shabads`, `feat_gurmukhi_record`, `feat_bani_audio_fix`, `feat_saved_pages` and the last ten (the 14 Dec screen jobs 112, 114, 121, 122, 135 to 137) since 20 Dec 2026. Each still does nothing while its parent section is off or its data is missing.
 
-## Switch list (77)
+## Switch list (85)
 
 "Read by" gives the main file(s) that check the switch. `backend/server.js` defines every switch and its default.
 
@@ -35,7 +35,7 @@ Every `feat_*` switch in the repo, with its default, the file that reads it, and
 | `feat_amritvela` | on | `src/amritvela/logic.ts`, `backend/server.js` | Amritvela Trust channel in the official YouTube player. |
 | `feat_listen` | off | `app/(tabs)/listen.tsx`, `src/listen/logic.ts` | Radio and Kirtan on the Listen tab. |
 | `feat_calendar` | off | `backend/server.js`, `src/content.tsx` | Calendar of Gurpurabs and events, with reminders. |
-| `feat_gurmukhi` | off | `backend/server.js`, `src/content.tsx` | Learn Gurmukhi letter by letter. |
+| `feat_gurmukhi` | on (20 Dec 2026) | `backend/server.js`, `src/content.tsx` | Learn Gurmukhi letter by letter. |
 | `feat_library` | off | `backend/pothi.js`, `backend/server.js` | Library screen (SikhLive.com audio). |
 | `feat_games` | off | `backend/server.js`, `src/content.tsx` | Learn Punjabi levels and games. |
 | `feat_harmonium` | off | `backend/harmonium.js`, `backend/server.js` | Learn Harmonium. |
@@ -55,11 +55,19 @@ Every `feat_*` switch in the repo, with its default, the file that reads it, and
 | `feat_social_login` | off | `src/accounts/social.ts`, `backend/sociallogin.js`, `backend/accounts.js` | Sign in with Google (and Apple on iPhone) into the same account. Needs the keys (`docs/LOGIN-SETUP.md`) and `feat_accounts`. |
 | `feat_onboarding` | off | `app/onboarding.tsx`, `app/welcome.tsx`, `src/onboarding`, `backend/onboarding.js` | First-launch tour, Welcome screen (guest, username, Google and Apple as Coming soon), permission explainers, Welcome texts in the dashboard. `onboarding_welcome` (once or signedout) says when Welcome returns. |
 | `feat_search` | off | `app/search.tsx`, `src/search/logic.ts` | One search for the whole app. |
-| `feat_sources` | off | `app/granths/index.tsx`, `backend/officiallinks.js` | Granths and Banis: every BaniDB source. |
+| `feat_sources` | on (20 Dec 2026) | `app/granths/index.tsx`, `backend/officiallinks.js` | Granths and Banis: every BaniDB source. |
 | `feat_speeches` | off | `app/speeches.tsx`, `backend/officiallinks.js` | Speeches: official SikhLive.com links. |
 | `feat_dhadi` | off | `app/dhadi.tsx`, `backend/officiallinks.js` | Dhadi Vaar and SikhSong: official links. |
 | `feat_paath_audio` | off | `backend/paathaudio.js`, `app/paath/index.tsx` | Paath audio: listen on the official player, and follow along. |
-| `feat_granths_regroup` | off | `backend/structure.js`, `app/granths`, `app/gutkas/index.tsx`, `backend/admin.html` | Granths only; Banis and Amrit Keertan inside Gutkas and Pothi Sahib; App structure editor. Needs `feat_sources` and `feat_gutkas_pothi`. |
+| `feat_granths_regroup` | on (20 Dec 2026) | `backend/structure.js`, `app/granths`, `app/gutkas/index.tsx`, `backend/admin.html` | Granths only; Banis and Amrit Keertan inside Gutkas and Pothi Sahib; App structure editor. Needs `feat_sources` and `feat_gutkas_pothi`. |
+| `feat_gutkas_pothi` | on (20 Dec 2026) | `app/gutkas/index.tsx`, `app/(tabs)/more.tsx` | Gutkas and Pothi Sahib: Nitnem, Aarti, Ardas and Laavan, Sukhmani Sahib, every BaniDB bani in folders (Dasam Bani, Vaaran, Baarah Maha, Other banis, Saloks, Banis by raag, Savaiye), Amrit Keertan, pothis. |
+| `feat_path_side_pane` | on (20 Dec 2026) | `src/Reader.tsx`, `src/reader/SectionsPane.tsx` | Sections pane in every bani reader: jump to any ashtpadi, pauri or shabad, first-letter search, join at a section number, continue from here. A column from 1280 px, a sheet on a phone. |
+| `feat_design_polish` | on (20 Dec 2026) | `src/theme.ts`, `src/home/PolishHero.tsx`, `src/nitnem/PolishRows.tsx` | The Duet design: cream, navy and marigold palettes, Home hero with the CC0 Khanda, Nitnem hero and numbered rows, Hukamnama loading and not-here-yet states. |
+| `feat_credits_page` | on (20 Dec 2026) | `app/credits.tsx`, `src/credits/records.ts` | Credits page (pictures, drawings, fonts, Gurbani and audio sources, each with its licence), linked from More and Settings. |
+| `feat_guru_images` | off | `src/gurus/GuruPortrait.tsx` | Guru pictures, only those with a clear licence that the owner approves by eye; none is approved, so a text card shows. |
+| `feat_daily_quote` | on (20 Dec 2026) | `app/daily-quote.tsx`, `src/dailyquote/logic.ts` | Pangti of the day: one line of today's Hukamnama as a card or wallpaper, with a daily reminder. From our server's Today's Hukamnama when that is on, else straight from BaniDB. |
+| `feat_barakhadi` | on (20 Dec 2026) | `app/learn/barakhadi.tsx`, `src/learn/barakhadi.ts` | Barakhadi chart in Learn Gurmukhi: each consonant with every vowel sign, and a practice round. Needs `feat_gurmukhi`. |
+| `feat_gurdwara_details` | on (20 Dec 2026) | `src/gurdwaras/PlaceCard.tsx` | Gurdwara finder: a Details panel per place with timings, langar, phone and website when OpenStreetMap has them, and directions (phone app). |
 | `feat_bani_audio_fix` | on (20 Dec 2026) | `backend/baniaudio.js`, `app/bani/[id].tsx`, `backend/admin.html` | Bani audio fix: untimed Approved recordings on a bani page, an honest no-audio line, Bani audio gaps form in the dashboard; the text moves along with an untimed recording (`src/library/roughFollow.ts`). Serves a bani's recordings with the Library screen off. |
 | `feat_daily_hukamnama` | off | `backend/dailyhukamnama.js`, `app/daily-hukamnama.tsx` | Today's Hukamnama: SGPC audio link with credit, text, archive. |
 | `feat_keyboard` | off | `src/keyboard/Keyboard.tsx`, `app/_layout.tsx` | In-app keyboard (English, Hindi, Punjabi) on text boxes. |

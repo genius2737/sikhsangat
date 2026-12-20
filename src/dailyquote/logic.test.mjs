@@ -1,6 +1,6 @@
 ﻿// Tests for src/dailyquote/logic.ts. Run: npm run test:daily-quote
 import assert from 'node:assert/strict';
-import { pickPangti, candidates, cleanPrefs, toCardVerse, tr, TEXT, DEFAULT_PREFS, MAX_GURMUKHI } from './logic.ts';
+import { pickPangti, candidates, dayFromBaniDB, cleanPrefs, toCardVerse, tr, TEXT, DEFAULT_PREFS, MAX_GURMUKHI } from './logic.ts';
 import { wallpaperSvg, WALL_W, WALL_H, cardFileName } from '../sharecard/logic.ts';
 
 const line = (id, gurmukhi, extra = {}) => ({ id, ang: 5, gurmukhi, heading: false, translit: '', translitHi: '', english: 'EN ' + id, punjabi: '', hindi: 'HI ' + id, ...extra });
@@ -23,4 +23,12 @@ assert.deepEqual(cleanPrefs('nonsense'), DEFAULT_PREFS);
 assert.equal(cleanPrefs({ lang: 'xx', reminder: { enabled: true, hour: 99, minute: -4 } }).reminder.hour, 23);
 assert.equal(cleanPrefs({ reminder: { enabled: 'yes' } }).reminder.enabled, false);
 for (const k of Object.keys(TEXT)) for (const l of ['pa', 'en', 'hi']) assert(tr(k, l).length > 0, k + l);
+// Straight from BaniDB, when our server has no record: headings marked, empty lines dropped, the day's date kept.
+assert.equal(dayFromBaniDB(null, '2026-12-20'), null);
+assert.equal(dayFromBaniDB({ verses: [{ id: '1', gurmukhi: '  ' }], date: null, ang: null }, '2026-12-20'), null);
+const bd = dayFromBaniDB({ verses: [{ id: '7', gurmukhi: 'ਸੋਰਠਿ ਮਹਲਾ ੫ ॥', header: 1, ang: 608 }, { id: '8', gurmukhi: g1, english: 'E8', punjabi: 'P8', ang: 608 }, { id: '9', gurmukhi: '' }], date: '2026-12-19', ang: 608 }, '2026-12-20');
+assert.equal(bd.date, '2026-12-19'); assert.equal(bd.ang, 608); assert.equal(bd.lines.length, 2);
+assert.equal(bd.lines[0].heading, true);
+assert.equal(pickPangti(bd, 'pa').gurmukhi, g1); assert.equal(pickPangti(bd, 'pa').meaning, 'P8');
+assert.equal(dayFromBaniDB({ verses: [{ id: 'x', gurmukhi: g1 }], date: null, ang: null }, '2026-12-20').date, '2026-12-20');
 console.log('daily quote ok');
