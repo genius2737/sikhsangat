@@ -191,6 +191,21 @@ test('how each entry plays: in our own player bar, by opening the official playe
   assert.deepEqual(K.query(e, { source: 'SGPC' }).items.map((x) => x.id), ['list:arch'], 'the source filter');
   assert.equal(K.parseQuery({ play: 'radio' }).field, 'play');
 });
+test('the website (web=1) gets only entries it can play or show inside the app, and counts that follow', () => {
+  assert.ok(K.webShows('https://a.org/x.mp3') && K.webShows('https://www.youtube.com/watch?v=abcdefghijk') && K.webShows('https://sikhlive.com/Kirtan1.html') && K.webShows('https://play.sikhnet.com/album/x') && K.webShows('https://play.sikhnet.com/'));
+  assert.ok(!K.webShows('https://kirtan.sgpc.net/cards.php') && !K.webShows('https://www.sikh-history.com/x.html') && !K.webShows('https://play.sikhnet.com/radio/mixed'));
+  const e = K.buildEntries({ rows: [
+    { id: 'sgpc', title: 'SGPC kirtan', url: 'https://kirtan.sgpc.net/cards.php', artist: 'SGPC' },
+    { id: 'sl', title: 'SikhLive kirtan', url: 'https://sikhlive.com/Kirtan1.html', artist: 'SikhLive' },
+  ], tracks: [] });
+  const web = K.view(e, { limit: 100, web: true }), all = K.view(e, { limit: 100 });
+  assert.deepEqual(all.items.map((x) => x.id).sort(), ['list:sgpc', 'list:sl']);
+  assert.deepEqual(web.items.map((x) => x.id), ['list:sl'], 'a page the website cannot show is left out');
+  assert.equal(web.total, 1, 'and the total follows');
+  assert.deepEqual(web.portals.map((x) => x.id), ['list:sl'], 'the Portals too');
+  assert.equal(K.parseQuery({ web: '1' }).opts.web, true);
+  assert.equal(K.parseQuery({}).opts.web, undefined);
+});
 test('labels in Punjabi, English and Hindi, the same keys in each, and the app\'s copy matches', () => {
   const keys = Object.keys(K.LABELS.en).sort();
   for (const l of ['pa', 'hi']) assert.deepEqual(Object.keys(K.LABELS[l]).sort(), keys, l);

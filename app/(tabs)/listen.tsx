@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Text, View } from 'react-native';
+import { Platform, Text, View } from 'react-native';
 import { searchAny } from '@/keyboard/logic';
 import { router } from 'expo-router';
 import { ListGroup, ListItem, Pill, Screen, SectionTitle, type, useTheme, radius } from '@/ui';
@@ -194,7 +194,7 @@ export default function Listen() {
             <Text accessibilityLiveRegion="polite" style={[type.body, { color: t.ink, backgroundColor: t.sand, borderRadius: radius.card, padding: 12, marginBottom: 12 }]}>{linkFailed}</Text>
           ) : null}
           <ListGroup>{links.map(linkRow)}</ListGroup>
-          <Credit>{ct(radioOn ? 'Those marked Plays here play in this app, straight from the broadcaster. The others open the source’s own website or player.' : 'These open on the source’s own website or player.')} {ct('Each is provided by the source named under it. We are not affiliated with them.')}</Credit>
+          <Credit>{Platform.OS === 'web' ? null : ct(radioOn ? 'Those marked Plays here play in this app, straight from the broadcaster. The others open the source’s own website or player.' : 'These open on the source’s own website or player.')} {ct('Each is provided by the source named under it. We are not affiliated with them.')}</Credit>
         </>
       ) : null}
       {/* More to listen: SikhNet Play, the Katha and Videos folders (feat_sikhnet_links, feat_katha, feat_videos), also in More. */}

@@ -2,7 +2,7 @@
 // section with a count and "See all", which opens that section's own list with the same words. Each section is matched
 // exactly as its own list matches (TEXT_OF in ./scopes), so the counts agree.
 import React, { useEffect, useMemo, useState } from 'react';
-import { Text, View } from 'react-native';
+import { Platform, Text, View } from 'react-native';
 import { router, type Href } from 'expo-router';
 import { Button, ListGroup, Pill, SectionTitle, typo, useTheme } from '@/ui';
 import { StateNote } from '@/page/parts';
@@ -99,7 +99,7 @@ export function SectionResults({ query, lang, scope, source, local, lines, jump,
   const [attempt, setAttempt] = useState(0);
 
   const kirtan = useRemote(query, on('kirtan_library') && !!API_URL && source === 'all', async (q) => {
-    const r = await fetch(pageUrl(API_URL!, { q }, content.version));
+    const r = await fetch(pageUrl(API_URL!, { q }, content.version, Platform.OS === 'web'));
     const page = r.ok ? cleanPage(await r.json()) : null;
     if (!page) throw new Error(String(r.status));
     return {

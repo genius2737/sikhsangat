@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { isDeadHere } from '@/links/useWebDead';
+import { hasSavedCopy, isDeadHere } from '@/links/useWebDead';
 import { Pressable, Text, View } from 'react-native';
 import { Button, ListGroup, P, radius, SectionTitle, type, typo, useTheme } from '@/ui';
 import { Icon } from '@/art/Icon';
@@ -42,7 +42,9 @@ export function OfficialLinks({ list, heading, intro, sectionTop }: { list: List
   // timeline) stays even when the website leaves all its rows out.
   const keep = useKeepOnWeb();
   const lang = useAppLang();
-  const rows = useMemo(() => listed.filter(keep), [listed, keep]);
+  // History rows open as the page itself (asPage), which the website cannot show for any site, SikhLive.com included:
+  // there only a page the app keeps a saved copy of stays.
+  const rows = useMemo(() => listed.filter(keep).filter((r) => !(list === 'history_links' && Platform.OS === 'web' && !hasSavedCopy(r.url))), [listed, keep, list]);
   const onPhone = onPhoneNote(listed.length - rows.length, lang);
   const { item: current, play, toggle } = useListen();
   const rowPlayOf = useRowPlay(); // feat_inpage_play; History rows are reading pages, not audio
@@ -56,7 +58,8 @@ export function OfficialLinks({ list, heading, intro, sectionTop }: { list: List
   const q = scopes ? find.q : typed;
   const [open, setOpen] = useState<Record<string, boolean>>({});
   const [failed, setFailed] = useState('');
-  const active = sections.includes(section) ? section : sections.length > 1 ? sections[0] : '';
+  // One section left with its own top (History's Gurus timeline on the website) is still shown as that section.
+  const active = sections.includes(section) ? section : sections.length > 1 || (sections.length === 1 && !!sectionTop?.[sections[0]]) ? sections[0] : '';
   const found = useMemo(() => (scopes && q ? filterRows(rows, q, TEXT_OF.link) : null), [scopes, rows, q]);
   const groups = useMemo(() => (found ? groupsOf(found, '') : groupsOf(rows, q.trim() ? '' : active, q)), [found, rows, active, q]);
   const gatkaOn = list === 'videos_links' && ['on', 'review'].includes(String(content.config.feat_gatka_turban || ''));

@@ -33,6 +33,7 @@ test('the answer is cleaned: every raga in SGGS order with its count, bad entrie
 test('the page address carries the filters and the content version', () => {
   assert.equal(pageUrl('https://s.example', { raga: 'asa', ragi: 'Ragi A', q: '  x ', offset: 50 }, 7), 'https://s.example/api/kirtan-library?raga=asa&ragi=Ragi+A&q=x&offset=50&limit=50&v=7');
   assert.equal(pageUrl('https://s.example', {}), 'https://s.example/api/kirtan-library?limit=50&v=0');
+  assert.match(pageUrl('https://s.example', {}, 0, true), /[?&]web=1(&|$)/, 'the website asks for only what it can show');
 });
 test('names and lines in Punjabi, English and Hindi', () => {
   assert.deepEqual(LANGS.map((l) => l.id), ['pa', 'en', 'hi']);

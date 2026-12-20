@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { Platform } from 'react-native';
 import { useAppLang } from '@/onboarding/store';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { API_URL, useContent } from '@/content';
@@ -6,7 +7,8 @@ import { cleanPage, filterKey, pageUrl, type KirtanEntry, type KirtanPage, type 
 
 // One page of GET /api/kirtan-library for the filters, and "load more". The unfiltered first page is kept on the phone
 // so the raga and ragi counts show offline; the audio itself is never saved (it streams from its source when played).
-const CACHE_KEY = 'sangat-saathi:kirtan-library:first-page:v1';
+// v2: the website's first page leaves out entries it cannot show (web=1), so an older kept page is not used.
+const CACHE_KEY = 'sangat-saathi:kirtan-library:first-page:v2';
 const LANG_KEY = 'sangat-saathi:kirtan-library:lang:v1';
 const TIMEOUT_MS = 12000;
 const NONE: KirtanEntry[] = [];
@@ -45,7 +47,7 @@ export function useKirtanLibrary(f: Filters) {
     setState('loading');
     const timer = setTimeout(async () => {
       try {
-        const p = await getPage(pageUrl(API_URL, f, content.version));
+        const p = await getPage(pageUrl(API_URL, f, content.version, Platform.OS === 'web'));
         if (me !== seq.current) return;
         setPage(p); setItems(p.items); setAnswered(key); setState('ready');
         if (plain) AsyncStorage.setItem(CACHE_KEY, JSON.stringify(p)).catch(() => {});
@@ -67,7 +69,7 @@ export function useKirtanLibrary(f: Filters) {
     const me = seq.current;
     setMore(true);
     try {
-      const p = await getPage(pageUrl(API_URL, { ...f, offset: items.length }, content.version));
+      const p = await getPage(pageUrl(API_URL, { ...f, offset: items.length }, content.version, Platform.OS === 'web'));
       if (me === seq.current) setItems((old) => [...old, ...p.items.filter((x) => !old.some((o) => o.id === x.id))]);
     } catch { /* the button stays: try again */ } finally { setMore(false); }
   }, [page, fresh, more, items, f, content.version]);

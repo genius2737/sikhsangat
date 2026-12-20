@@ -50,6 +50,8 @@ export const TEXT = {
   dhadiOff: 'Dhadi Vaar and SikhSong is not switched on in this version of the app.',
   historyTitle: 'Sikh History',
   historyIntro: 'The 10 Guru Sahib, the Gurus’ family and early Sikhs, early Gursikhs, the chronology by date, the Bhakti movement and the Bhagats, Sikh life, warriors and martyrs. Each topic opens its page on the official site, listed on the SikhLive.com History menu.',
+  // The website cannot show the history pages themselves, so its intro speaks only of what it shows (20 Dec 2026).
+  historyIntroWeb: 'The lives of the 10 Guru Sahib, written for this app.',
   historyOff: 'Sikh History is not switched on in this version of the app.',
   historyGurus: 'The 10 Guru Sahib in this app',
   historyGurusDetail: 'The timeline of the Gurus’ lives, written for this app',

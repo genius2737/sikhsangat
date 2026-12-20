@@ -9,6 +9,9 @@ import { deadOnWeb } from './plan';
 let savedCopy: (url: string) => boolean = () => false;
 export function setSavedCopyCheck(check: (url: string) => boolean) { savedCopy = check; }
 
+// Whether the app keeps its own saved copy of this page.
+export const hasSavedCopy = (url: string | undefined | null) => { try { return !!url && savedCopy(url); } catch { return false; } };
+
 export const isDeadHere = (url: string | undefined | null) => {
   if (!url || !deadOnWeb(Platform.OS, url)) return false;
   try { return !savedCopy(url); } catch { return true; }

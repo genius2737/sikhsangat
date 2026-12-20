@@ -228,8 +228,10 @@ export function cleanPage(raw: unknown): KirtanPage | null {
 export const filterKey = (f: { raga?: string; ragi?: string; source?: string; q?: string; karaoke?: boolean }) =>
   JSON.stringify([f.raga || '', f.ragi || '', f.source || '', (f.q || '').trim(), !!f.karaoke]);
 
-export function pageUrl(base: string, f: { raga?: string; ragi?: string; source?: string; q?: string; karaoke?: boolean; offset?: number }, version = 0) {
+// web: the website asks for only the entries it can play or show inside the app (owner, 20 Dec 2026).
+export function pageUrl(base: string, f: { raga?: string; ragi?: string; source?: string; q?: string; karaoke?: boolean; offset?: number }, version = 0, web = false) {
   const p = new URLSearchParams();
+  if (web) p.set('web', '1');
   if (f.raga) p.set('raga', f.raga);
   if (f.ragi) p.set('ragi', f.ragi);
   if (f.source) p.set('source', f.source);
