@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import { hasSavedCopy, isDeadHere } from '@/links/useWebDead';
 import { Pressable, Text, View } from 'react-native';
 import { Button, ListGroup, P, radius, SectionTitle, type, typo, useTheme } from '@/ui';
 import { Icon } from '@/art/Icon';
@@ -34,18 +35,22 @@ export function OfficialLinks({ list, heading, intro, sectionTop }: { list: List
   // On the web, rows whose site forbids being shown inside other sites are hidden (they open inside the phone app's
   // own viewer). Nothing on this list opens outside the app (owner, 30 Nov 2026).
   const { content } = useContent();
-  const listed = useMemo(() => all.filter((r) => shownOn(Platform.OS, r.url, !!embedFor(r.url))), [all]);
+  const listed = useMemo(() => all.filter((r) => shownOn(Platform.OS, r.url, !!embedFor(r.url)) || !isDeadHere(r.url)), [all]);
   // feat_web_hide_pages (off by default), website only: rows the website can neither play nor show are left out and
   // counted in one line at the end, instead of each ending on a "cannot be shown" card. The phone app lists them all.
-  // History keeps every row: its page also carries the Gurus timeline (sectionTop) inside its sections.
+  // History too (owner, 20 Dec 2026: no row on the website ends on that card); a section with its own top (the Gurus
+  // timeline) stays even when the website leaves all its rows out.
   const keep = useKeepOnWeb();
   const lang = useAppLang();
-  const rows = useMemo(() => (list === 'history_links' ? listed : listed.filter(keep)), [listed, keep, list]);
-  const onPhone = onPhoneNote(listed.length - rows.length, lang);
+  // History rows open as the page itself (asPage), which the website cannot show for any site, SikhLive.com included:
+  // there only a page the app keeps a saved copy of stays.
+  const rows = useMemo(() => listed.filter(keep).filter((r) => !(list === 'history_links' && Platform.OS === 'web' && !hasSavedCopy(r.url))), [listed, keep, list]);
+  // Every row the website leaves out is counted (also those of sites that refuse to be shown), so the number is true.
+  const onPhone = onPhoneNote(all.length - rows.length, lang);
   const { item: current, play, toggle } = useListen();
   const rowPlayOf = useRowPlay(); // feat_inpage_play; History rows are reading pages, not audio
   const inPage = useInPage();
-  const sections = useMemo(() => sectionsOf(list, rows), [list, rows]);
+  const sections = useMemo(() => sectionsOf(list, rows, Object.keys(sectionTop || {})), [list, rows, sectionTop]);
   const counts = useMemo(() => sectionCounts(rows), [rows]);
   const [section, setSection] = useState('');
   const [typed, setQ] = useState('');
@@ -54,11 +59,15 @@ export function OfficialLinks({ list, heading, intro, sectionTop }: { list: List
   const q = scopes ? find.q : typed;
   const [open, setOpen] = useState<Record<string, boolean>>({});
   const [failed, setFailed] = useState('');
-  const active = sections.includes(section) ? section : sections.length > 1 ? sections[0] : '';
+  // One section left with its own top (History's Gurus timeline on the website) is still shown as that section.
+  const active = sections.includes(section) ? section : sections.length > 1 || (sections.length === 1 && !!sectionTop?.[sections[0]]) ? sections[0] : '';
   const found = useMemo(() => (scopes && q ? filterRows(rows, q, TEXT_OF.link) : null), [scopes, rows, q]);
   const groups = useMemo(() => (found ? groupsOf(found, '') : groupsOf(rows, q.trim() ? '' : active, q)), [found, rows, active, q]);
   const gatkaOn = list === 'videos_links' && ['on', 'review'].includes(String(content.config.feat_gatka_turban || ''));
   const gatkaEmpty = gatkaOn && !REVIEW_SECTIONS.some((s) => (counts[s] || 0) > 0);
+  // A list with no rows left but a section with its own top (History's Gurus timeline on the website) still shows it.
+  const ownTop = active && sectionTop && sectionTop[active] ? <View style={{ marginTop: 12 }}>{sectionTop[active]}</View> : null;
+  if (!rows.length && ownTop) return <View style={{ marginTop: 16 }}>{heading ? <SectionTitle title={heading} /> : null}{ownTop}{onPhone ? <P muted>{onPhone}</P> : null}</View>;
   if (!rows.length) return gatkaEmpty ? <StateNote body={TEXT.reviewEmpty} /> : onPhone ? <View style={{ marginTop: 16 }}>{heading ? <SectionTitle title={heading} /> : null}<P muted>{onPhone}</P></View> : null;
 
   const reading = list === 'history_links';
@@ -107,7 +116,7 @@ export function OfficialLinks({ list, heading, intro, sectionTop }: { list: List
         : scopes && rows.length > 12 ? <View style={{ marginTop: 14 }}><ScopedBox name={{ en: TEXT.search, pa: TEXT.search, hi: TEXT.search }} query={find.query} setQuery={find.setQuery} count={found ? found.length : null} /></View>
         : rows.length > 12 ? <View style={{ marginTop: 14 }}><SearchBox value={typed} onChange={setQ} placeholder={TEXT.search} /></View> : null}
       {failed ? <View style={{ marginTop: 12, backgroundColor: th.sand, borderRadius: radius.chip, padding: 14 }}><Text accessibilityLiveRegion="polite" selectable style={[type.body, { color: th.ink }]}>{failed}</Text></View> : null}
-      {!groups.length && !scopes ? <StateNote art={EmptySearch} body={TEXT.none} /> : null}
+      {!groups.length && !scopes && !(active && sectionTop && sectionTop[active] && !q.trim()) ? <StateNote art={EmptySearch} body={TEXT.none} /> : null}
       {gatkaEmpty && !q.trim() ? <StateNote body={TEXT.reviewEmpty} /> : null}
       {groups.map((g) => {
         const all = !!open[g.name] || !!q.trim();

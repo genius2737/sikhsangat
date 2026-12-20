@@ -27,6 +27,7 @@ import { deleteOffline, saveForOffline, useOffline } from './offline';
 import type { Load } from './hooks';
 import { openLink } from '@/links/open';
 import { DEBUG } from '@/debug';
+import { isDeadHere } from '@/links/useWebDead';
 
 // One row of a long list: on the page, between hairlines (the FlatList form of ListGroup).
 export function frame(t: Palette, first: boolean, last: boolean): ViewStyle {
@@ -37,6 +38,8 @@ export function frame(t: Palette, first: boolean, last: boolean): ViewStyle {
 }
 
 const openPage = (url: string) => { if (url) openLink(url); };
+// On the website, an original page it cannot show gets no link (owner, 20 Dec 2026).
+const pageShown = (url: string) => !!url && !isDeadHere(url);
 
 function IconButton({ icon, label, onPress, color, busy, mark }: { icon: IconName; label: string; onPress: () => void; color: string; busy?: boolean; mark?: React.ReactNode }) {
   return (
@@ -122,7 +125,7 @@ export function TrackRow({ track, queue, index, first, last, showArtist = true }
           </Pressable>
         ) : null}
         {DEBUG && track.karaoke && on('karaoke_library') ? <Text style={[type.small, { color: t.sub }]}>{timingLabel(track.karaoke, false)}</Text> : null}
-        {track.page ? (
+        {pageShown(track.page) ? (
           <Pressable onPress={() => openPage(track.page)} accessibilityRole="link" accessibilityLabel={`Open original page for ${shownTitle} on SikhLive.com`}
             style={{ minHeight: MIN_TOUCH, justifyContent: 'center', paddingHorizontal: 8 }}>
             <Text style={[type.small, { color: t.ink, textDecorationLine: 'underline' }]}>Open original page</Text>

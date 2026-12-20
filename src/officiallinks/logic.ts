@@ -50,6 +50,8 @@ export const TEXT = {
   dhadiOff: 'Dhadi Vaar and SikhSong is not switched on in this version of the app.',
   historyTitle: 'Sikh History',
   historyIntro: 'The 10 Guru Sahib, the Gurus’ family and early Sikhs, early Gursikhs, the chronology by date, the Bhakti movement and the Bhagats, Sikh life, warriors and martyrs. Each topic opens its page on the official site, listed on the SikhLive.com History menu.',
+  // The website cannot show the history pages themselves, so its intro speaks only of what it shows (20 Dec 2026).
+  historyIntroWeb: 'The lives of the 10 Guru Sahib, written for this app.',
   historyOff: 'Sikh History is not switched on in this version of the app.',
   historyGurus: 'The 10 Guru Sahib in this app',
   historyGurusDetail: 'The timeline of the Gurus’ lives, written for this app',
@@ -82,7 +84,8 @@ export function cleanRows(raw: unknown): LinkRow[] {
 }
 
 // The sections of a list that have rows, in the list's own order.
-export const sectionsOf = (list: ListId, rows: LinkRow[]) => LISTS[list].sections.filter((s) => rows.some((r) => r.section === s));
+// keepEmpty: sections shown even with no rows (one with its own content at the top, such as History's Gurus timeline).
+export const sectionsOf = (list: ListId, rows: LinkRow[], keepEmpty: string[] = []) => LISTS[list].sections.filter((s) => keepEmpty.includes(s) || rows.some((r) => r.section === s));
 // How many rows each section has (the counts on the section tabs).
 export const sectionCounts = (rows: LinkRow[]): Record<string, number> => {
   const out: Record<string, number> = {};

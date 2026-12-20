@@ -31,15 +31,28 @@ export function planLink(url: string, platform: string): LinkAction {
 // own app (a universal link). `start` is the page the viewer was opened on, which is never taken away from it.
 // keepSite: the viewer shows a page the person chose to see as a page; links to other pages of its site stay with it.
 // A site's own front page that the app has a screen for (owner, 19 Dec 2026: links open in the app): SikhNet Play's home
-// is our SikhNet Play screen, its radio page our Radio screen. null for anything else.
-export function appScreen(url: string): '/sikhnet-play' | '/radio' | null {
+// is our SikhNet Play screen (its artist directory that screen's artists), its radio page our Radio screen. null otherwise.
+export function appScreen(url: string): '/sikhnet-play' | '/sikhnet-play?by=artist' | '/radio' | null {
   let u: URL;
   try { u = new URL(url); } catch { return null; }
   if ((u.protocol !== 'https:' && u.protocol !== 'http:') || u.hostname.toLowerCase() !== 'play.sikhnet.com' || u.username || u.password) return null;
   const path = u.pathname.replace(/\/+$/, '');
   if (path === '') return '/sikhnet-play';
   if (path === '/radio') return '/radio';
+  if (path === '/browse/artist-directory') return '/sikhnet-play?by=artist'; // its artists, A to Z
   return null;
+}
+
+// Owner, 20 Dec 2026: on the website, nothing may end on the "cannot be shown here" card. A web page the website can
+// neither play nor show inside the app (another site's own page: the website never frames another site) is dead there,
+// and the link, row or button for it is left out of the website; the phone app keeps it and opens it in its own viewer.
+// Not dead: audio and video files, official players and maps (an embed), SikhNet Play and SikhLive.com pages (our
+// Recordings screen) and SikhNet Play's home and radio pages (our own screens).
+export function deadOnWeb(platform: string, url: string): boolean {
+  if (platform !== 'web' || linkKind(url) !== 'web') return false;
+  if (appScreen(url) || opensAsRecordings(url)) return false;
+  const a = planLink(url, 'web');
+  return a !== 'play' && a !== 'embed';
 }
 
 export function takenByApp(url: string, start: string, o: { keepSite?: boolean } = {}): boolean {

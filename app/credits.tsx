@@ -5,6 +5,7 @@ import { column, MIN_TOUCH, P, raised, Screen, SectionTitle, type, useTheme } fr
 import { useContent } from '@/content';
 import { audioShown, BANIDB_CREDIT, fontsShown, KHANDA_CREDIT, photosShown, type SourceRow } from '@/credits/records';
 import { openLink } from '@/links/open';
+import { isDeadHere } from '@/links/useWebDead';
 
 // Credits (jobs 121 and 122, feat_credits_page): the text source, the fonts, every picture and the audio sources with
 // their licences. Each list comes from src/credits/records.ts; a list with no rows is hidden, never shown as a dummy.
@@ -16,6 +17,8 @@ function LinkRow({ row, label }: { row: SourceRow; label: string }) {
       <Text style={[type.body, { color: t.sub }]}>By {row.by}</Text>
       <Text style={[type.body, { color: t.sub }]}>{`Licence: ${row.licence}.${row.checked ? ' Checked ' + row.checked + '.' : ''}`}</Text>
       {row.note ? <Text style={[type.small, { color: t.sub, marginTop: 4 }]}>{row.note}</Text> : null}
+      {/* On the website, a source page it cannot show gets no link; the credit itself stays (owner, 20 Dec 2026). */}
+      {isDeadHere(row.link) ? null : (
       <Pressable
         accessibilityRole="link"
         accessibilityLabel={`${label} for ${row.title}`}
@@ -24,6 +27,7 @@ function LinkRow({ row, label }: { row: SourceRow; label: string }) {
       >
         <Text style={[type.label, { color: t.ink, textDecorationLine: 'underline' }]}>{label}</Text>
       </Pressable>
+      )}
     </View>
   );
 }

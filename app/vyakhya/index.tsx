@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import { isDeadHere } from '@/links/useWebDead';
 import { Text, View } from 'react-native';
 import { router, Stack } from 'expo-router';
 import { Card, IconChip, ListGroup, ListItem, P, Pill, Screen, SectionTitle, type, useTheme } from '@/ui';
@@ -6,7 +7,7 @@ import { useContent } from '@/content';
 import { useListen } from '@/listen/PlayerProvider';
 import NowPlaying from '@/listen/NowPlaying';
 import { NITNEM } from '@/data/nitnem';
-import { ALL, LANGUAGE_LABEL, SECTIONS, TEXT, baniTopic, countLabel, filterItems, languages, sectionTopic, speakers, topicCounts, type Topic } from '@/vyakhya/logic';
+import { ALL, LANGUAGE_LABEL, SECTIONS, TEXT, baniTopic, countLabel, filterItems, languages, linkFor, sectionTopic, speakers, topicCounts, type Topic } from '@/vyakhya/logic';
 import { useVyakhyaItems } from '@/vyakhya/Panel';
 import { ScrollRow } from '@/ScrollRow';
 
@@ -19,15 +20,17 @@ export default function Vyakhya() {
   const { item } = useListen();
   const [language, setLanguage] = useState<string>(ALL);
   const [speaker, setSpeaker] = useState<string>(ALL);
-  const langs = useMemo(() => languages(items), [items]);
+  // On the website, written vyakhya and source pages it cannot show are left out of the counts too (20 Dec 2026).
+  const shownItems = useMemo(() => items.filter((it) => !isDeadHere(it.kind === 'text' ? linkFor(it) : it.url)), [items]);
+  const langs = useMemo(() => languages(shownItems), [shownItems]);
   // Speakers for the chosen language, so the two filters never combine into nothing.
-  const names = useMemo(() => speakers(filterItems(items, { language })), [items, language]);
+  const names = useMemo(() => speakers(filterItems(shownItems, { language })), [shownItems, language]);
   if (!on('vyakhya')) return <Screen><Stack.Screen options={{ title: TEXT.screenTitle }} /><Card><P>{TEXT.off}</P></Card></Screen>;
   const f = { language, speaker: names.includes(speaker) ? speaker : ALL };
   const filtered = f.language !== ALL || f.speaker !== ALL;
 
   const row = (topic: Topic) => {
-    const c = topicCounts(items, topic, f);
+    const c = topicCounts(shownItems, topic, f);
     const none = !c.audio && !c.text;
     return (
       <ListItem

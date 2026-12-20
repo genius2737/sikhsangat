@@ -6,6 +6,7 @@ import { Place, directionsUrl, formatKm } from './logic';
 import { openMap, sharePlace } from './hooks';
 import { openLink } from '@/links/open';
 import { useContent } from '@/content';
+import { isDeadHere } from '@/links/useWebDead';
 
 function Action({ icon, label, onPress, a11y }: { icon: IconName; label: string; onPress: () => void; a11y: string }) {
   const t = useTheme();
@@ -39,13 +40,13 @@ function Details({ p }: { p: Place }) {
           <Text selectable style={[type.body, { color: t.ink }]}>{p.phone}</Text>
         </View>
       ) : null}
-      {p.website ? (
+      {p.website && !isDeadHere(p.website) ? (
         <Pressable onPress={() => openLink(p.website!, { title: p.name, source: 'Gurdwara website' })} accessibilityRole="link" accessibilityLabel={`Website of ${p.name}`} style={row}>
           <Icon name="globe-outline" size={18} color={t.icon} />
           <Text numberOfLines={1} style={[type.body, { color: t.ink, textDecorationLine: 'underline', flexShrink: 1 }]}>{p.website.replace(/^https?:\/\/(www\.)?/i, '')}</Text>
         </Pressable>
       ) : null}
-      <Action icon="navigate-outline" label="Get directions" a11y={`Get directions to ${p.name}`} onPress={() => openLink(directionsUrl(p), { title: `Directions to ${p.name}`, source: 'OpenStreetMap' })} />
+      {isDeadHere(directionsUrl(p)) ? null : <Action icon="navigate-outline" label="Get directions" a11y={`Get directions to ${p.name}`} onPress={() => openLink(directionsUrl(p), { title: `Directions to ${p.name}`, source: 'OpenStreetMap' })} />}
       <Text style={[type.small, { color: t.sub }]}>Details come from OpenStreetMap. {p.hours ? 'Please check timings with the Gurdwara.' : 'Timings are not listed: please check with the Gurdwara.'}</Text>
     </View>
   );
@@ -76,11 +77,14 @@ export function PlaceCard({ p }: { p: Place }) {
   );
 }
 
+const OSM_COPYRIGHT = 'https://www.openstreetmap.org/copyright';
 export function OsmCredit() {
   const t = useTheme();
+  // On the website OpenStreetMap's copyright page cannot be shown inside the app: the credit stays, without the link.
+  if (isDeadHere(OSM_COPYRIGHT)) return <Text style={[type.small, { color: t.sub, textAlign: 'center', paddingVertical: 12 }]}>Map data © OpenStreetMap contributors</Text>;
   return (
     <Pressable
-      onPress={() => openLink('https://www.openstreetmap.org/copyright', { source: 'OpenStreetMap' })}
+      onPress={() => openLink(OSM_COPYRIGHT, { source: 'OpenStreetMap' })}
       accessibilityRole="link"
       style={{ minHeight: MIN_TOUCH, justifyContent: 'center' }}
     >

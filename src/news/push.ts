@@ -83,7 +83,7 @@ export async function turnOffAlerts(): Promise<boolean> {
   return ok;
 }
 
-// A tap on a news alert on a phone opens the paper's page in the in-app viewer (web taps: news-sw.js, same viewer).
+// A tap on a news alert on a phone opens the paper's page in the in-app viewer (web taps: news-sw.js opens the News screen, since the website cannot show a paper's page).
 export function handleNewsTap(response: Notifications.NotificationResponse | null | undefined): boolean {
   if (!response || response.actionIdentifier !== Notifications.DEFAULT_ACTION_IDENTIFIER) return false;
   const url = alertLink(response.notification.request.content.data);

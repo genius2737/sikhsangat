@@ -17,6 +17,8 @@
 // own https link on sikhlive.com, which the phone streams directly. Credit is on every entry.
 
 const { filterRows } = require('./searchkey.js');
+const Media = require('./mediaresolve.js');
+const pageAudio = require('./pageaudio.js');
 
 // The 31 ragas of Sri Guru Granth Sahib in SGGS order, with their Ang ranges. Source: BaniDB /v2/raags (checked
 // 2026-11-20), cross-checked with the raag sections of the Shabad OS database. Two of BaniDB's Start/End numbers
@@ -352,11 +354,25 @@ function parseQuery(params, { max = MAX_PAGE } = {}) {
   const offset = num('offset', 0), limit = num('limit', 50);
   if (Number.isNaN(offset)) return { error: 'offset must be a whole number', field: 'offset' };
   if (Number.isNaN(limit) || limit < 1) return { error: 'limit must be a whole number from 1', field: 'limit' };
-  return { opts: { raga, ragi: get('ragi').slice(0, 1000), q: get('q').slice(0, 200), from, source: get('source').slice(0, 200), play, karaoke: karaoke === '1', ...(grade && { grade }), ...(sort && { sort }), offset, limit: Math.min(limit, max) } };
+  return { opts: { raga, ragi: get('ragi').slice(0, 1000), q: get('q').slice(0, 200), from, source: get('source').slice(0, 200), play, karaoke: karaoke === '1', ...(get('web') === '1' && { web: true }), ...(grade && { grade }), ...(sort && { sort }), offset, limit: Math.min(limit, max) } };
 }
 
-// What the app may list: entries with an https link (a row with no link is for the dashboard only).
-const publicEntries = (entries) => (entries || []).filter((e) => e.play !== 'none' && e.url);
+// Whether the website can play or show a link inside the app (the same rule as deadOnWeb in src/links/plan.ts): an
+// audio or video file, an official player or map, a SikhNet Play or SikhLive.com page (the Recordings screen), or
+// SikhNet Play's home or radio page (the app's own screens). Another site's own page cannot be shown on the website.
+function webShows(url) {
+  const r = Media.resolveMedia(url);
+  if (r.kind === 'native-audio' || r.kind === 'native-video' || r.kind === 'official-embed') return true;
+  if (Media.mapFor(url) || pageAudio.readable(url)) return true;
+  try {
+    const u = new URL(url);
+    return u.hostname.toLowerCase() === 'play.sikhnet.com' && !u.username && !u.password && ['', '/radio', '/browse/artist-directory'].includes(u.pathname.replace(/\/+$/, ''));
+  } catch { return false; }
+}
+
+// What the app may list: entries with an https link (a row with no link is for the dashboard only). web: the website
+// asks (web=1) and gets no entry whose tap would open a page it cannot show (owner, 20 Dec 2026); counts follow.
+const publicEntries = (entries, web = false) => (entries || []).filter((e) => e.play !== 'none' && e.url && (!web || e.play === 'bar' || webShows(e.url)));
 // The Kirtan library list rows (official portals, playlists and ragi pages), in the owner's order: the app's Portals
 // section at the top. Sent with the first page only.
 const MAX_PORTALS = 50;
@@ -364,10 +380,10 @@ const portals = (entries) => (entries || []).filter((e) => e.from === 'list').sl
 
 // The public answer: counts for the filters, the Portals (first page only), then one page of entries.
 function view(entries, opts) {
-  const shown = publicEntries(entries);
+  const shown = publicEntries(entries, !!(opts && opts.web));
   const page = query(shown, opts);
   return { ...counts(shown), total: page.total, offset: page.offset, limit: page.limit, ...(page.offset ? {} : { portals: portals(shown).map(publicEntry) }), items: page.items.map(publicEntry) };
 }
 
-module.exports = { RAGAS, FORMS, LABELS, LIVE_KINDS, LIVE_NOTE, KIRTAN_HEADING, MAX_PAGE, UNKNOWN, ragaOfAng, ragaByName, ragaFromTitle, isLiveFeed,
+module.exports = { webShows, RAGAS, FORMS, LABELS, LIVE_KINDS, LIVE_NOTE, KIRTAN_HEADING, MAX_PAGE, UNKNOWN, ragaOfAng, ragaByName, ragaFromTitle, isLiveFeed,
   shabadOfTracks, buildEntries, markKaraoke, KARAOKE_GRADES, counts, query, publicEntry, publicEntries, portals, parseQuery, view, playOfRow, isDirectAudio, PLAY_KINDS };

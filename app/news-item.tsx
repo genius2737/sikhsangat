@@ -11,6 +11,7 @@ import { TEXT as T, parseNews, type Item } from '@/news/logic';
 import { StoryCard } from '@/news/StoryCard';
 import { FavButton } from '@/favourites/FavSheet';
 import { openLink } from '@/links/open';
+import { isDeadHere } from '@/links/useWebDead';
 
 export default function NewsItem() {
   const { on } = useContent();
@@ -39,7 +40,7 @@ export default function NewsItem() {
         : (
           <View style={{ gap: 12 }}>
             <StoryCard title={item.title} text={item.text} paper={item.sourceName} published={item.published} />
-            {item.link ? <Button title="Open the link (shown here)" icon="link-outline" tone="ghost" onPress={() => openLink(item.link, { title: item.title })} /> : null}
+            {item.link && !isDeadHere(item.link) ? <Button title="Open the link (shown here)" icon="link-outline" tone="ghost" onPress={() => openLink(item.link, { title: item.title })} /> : null}
           </View>
         )}
     </Screen>

@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Text, View } from 'react-native';
+import { Platform, Text, View } from 'react-native';
 import { searchAny } from '@/keyboard/logic';
 import { router } from 'expo-router';
 import { ListGroup, ListItem, Pill, Screen, SectionTitle, type, useTheme, radius } from '@/ui';
@@ -26,6 +26,7 @@ import { ScrollRow } from '@/ScrollRow';
 import { ScopedBox, useScopeQuery, useScopesOn } from '@/search/Scoped';
 import { TEXT_OF } from '@/search/scopes';
 import { filterRows } from '@/search/logic';
+import { isDeadHere } from '@/links/useWebDead';
 
 const SEGMENTS: { key: ListenKind; label: string; icon: 'radio-outline' | 'musical-notes-outline' }[] = [
   { key: 'radio', label: 'Radio', icon: 'radio-outline' },
@@ -118,7 +119,8 @@ export default function Listen() {
   const list = tab === 'radio' ? radio : kirtan;
   // Owner, 30 Nov 2026: a radio row is listed only when it plays inside the app (our player, its official player, or the
   // Amritvela screen); a station with only a website is not shown.
-  const links = tab === 'radio' ? radioLinks.filter((l) => linkPlay(l, radioOn) !== 'page') : kirtanLinks;
+  // On the website, a row that would open a page it cannot show is left out (owner, 20 Dec 2026; deadOnWeb).
+  const links = (tab === 'radio' ? radioLinks.filter((l) => linkPlay(l, radioOn) !== 'page') : kirtanLinks).filter((l) => linkPlay(l, radioOn) !== 'page' || !isDeadHere(l.url));
 
   // A link to the source's own page or player: no play button, it opens there (credit on the line below the name).
   // With Radio on, a link with an official stream plays here (play button and state), one with an official embed
@@ -192,7 +194,7 @@ export default function Listen() {
             <Text accessibilityLiveRegion="polite" style={[type.body, { color: t.ink, backgroundColor: t.sand, borderRadius: radius.card, padding: 12, marginBottom: 12 }]}>{linkFailed}</Text>
           ) : null}
           <ListGroup>{links.map(linkRow)}</ListGroup>
-          <Credit>{ct(radioOn ? 'Those marked Plays here play in this app, straight from the broadcaster. The others open the source’s own website or player.' : 'These open on the source’s own website or player.')} {ct('Each is provided by the source named under it. We are not affiliated with them.')}</Credit>
+          <Credit>{Platform.OS === 'web' ? '' : `${ct(radioOn ? 'Those marked Plays here play in this app, straight from the broadcaster. The others open the source’s own website or player.' : 'These open on the source’s own website or player.')} `}{ct('Each is provided by the source named under it. We are not affiliated with them.')}</Credit>
         </>
       ) : null}
       {/* More to listen: SikhNet Play, the Katha and Videos folders (feat_sikhnet_links, feat_katha, feat_videos), also in More. */}
