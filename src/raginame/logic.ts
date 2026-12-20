@@ -15,6 +15,7 @@
 //  6. Unknown, other, various or blank shows as "Unknown ragi" (never blank).
 // Nothing here edits a source file or BaniDB text; it only changes how a name is shown and grouped.
 import { foldLatin } from '../../backend/namefold.js';
+import { shownName } from '../../backend/ragidisplay.js';
 
 export { foldLatin };
 export type Lang = 'en' | 'pa' | 'hi';
@@ -97,17 +98,18 @@ export function parseName(raw: unknown): Parsed {
   };
 }
 
-const capital = (w: string) => (scriptOf(w) === 'latin' ? w.charAt(0).toUpperCase() + w.slice(1).toLowerCase() : w);
 
 // The one display form: "Bhai Avtar Singh". Latin names get the standard title spelling and capital letters; Gurmukhi
 // and Devanagari names keep their own letters and title exactly as given (never translated).
 export function cleanName(raw: unknown, lang: Lang = 'en'): string {
   const p = parseName(raw);
   if (p.unknown) return UNKNOWN_RAGI[lang];
-  const latin = p.script === 'latin';
-  const t = p.title ? (latin ? titleById.get(p.title)!.show : p.titleShown) : '';
-  const place = p.place.length ? ` (${p.place.map(capital).join(' ')} Wale)` : '';
-  return `${[t, ...p.core.map(capital)].filter(Boolean).join(' ')}${latin ? place : place.replace('Wale', p.script === 'gurmukhi' ? 'ਵਾਲੇ' : 'वाले')}`;
+  // Roman names take the server's one style (backend/ragidisplay.js): brackets, "Jatha", "and" and "Dhadi" are kept
+  // as they are, so "Ravinder Singh (Hazoori Ragi, Sri Darbar Sahib Amritsar)" stays readable (20 Dec 2026).
+  if (p.script === 'latin') return shownName(raw) || UNKNOWN_RAGI[lang];
+  // Gurmukhi and Devanagari names keep their own letters and title exactly as given (never translated).
+  const place = p.place.length ? ` (${p.place.join(' ')} ${p.script === 'gurmukhi' ? 'ਵਾਲੇ' : 'वाले'})` : '';
+  return `${[p.title ? p.titleShown : '', ...p.core].filter(Boolean).join(' ')}${place}`;
 }
 
 // Sort and search key: the name without its title, folded. Unknown sorts last.

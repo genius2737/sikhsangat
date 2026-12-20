@@ -67,6 +67,7 @@ const baniaudio = require('./baniaudio');
 const listen = require('./listenseed');
 const review = require('./review');
 const kirtanLib = require('./kirtanlibrary');
+const ragiDisplay = require('./ragidisplay');
 const kirtanRaags = require('./kirtanraags');
 const kirtanLocal = require('./kirtanlocal');
 const rowHide = require('./rowhide');
@@ -580,6 +581,9 @@ const MVP_ON = ['feat_hukamnama', 'feat_nitnem', 'feat_simran', 'feat_sakhis', '
   // On since 2026-12-20 (owner: "In Jaap Sahib there is no audio"): a bani page also plays the Library's recordings of
   // it that have no word timings, and the text moves along with them (src/library/roughFollow.ts).
   'feat_bani_audio_fix',
+  // On since 2026-12-20 (owner: the singers' names did not read clearly): one name per person with the title kept,
+  // shown in one style on every screen (backend/ragidisplay.js and src/raginame/logic.ts).
+  'feat_clean_names',
   // On since 2026-12-20 (owner: his permission from the four sites covers copying their text into the app): saved
   // pages in the app's own reader (backend/savedpages.js, docs/SAVED-PAGES.md). With no saved pages nothing changes.
   'feat_saved_pages',
@@ -649,14 +653,21 @@ function saveTitleMap(data) {
 const removedStore = kirtanRemoved.create(DATA_DIR);
 // Ragi names the owner moved or merged (backend/raginames.js): only the shown name changes, never the stored files.
 const ragiStore = ragiNames.create(DATA_DIR, { onChange: bumpVersion });
+// How each name is shown (backend/ragidisplay.js): one clear style; the names the owner chose in the dashboard stay.
+let ownedNames = { stamp: '', set: new Set() };
+const shownRagi = (name) => {
+  const st = `${ragiStore.stamp()}:${mtimeOf(libCreditsFile)}`;
+  if (ownedNames.stamp !== st) ownedNames = { stamp: st, set: ragiDisplay.ownerChosen(ragiStore.data(), libraryCredits()) };
+  return ragiDisplay.shownName(name, ownedNames.set);
+};
 const rename = {
-  canon: ragiStore.canon,
-  nameOf: ragiStore.nameOf,
+  canon: (name) => shownRagi(ragiStore.canon(name)),
+  nameOf: (id, base) => shownRagi(ragiStore.nameOf(id, base)),
   moved: (id, base) => { const m = ragiStore.data().moves[id]; return !!m && m.base === base; },
 };
 const listedKirtan = () => {
   const off = removedStore.blocked();
-  return load('kirtan').filter((r) => !off.has(`list:${r.id}`)).map((r) => (r.artist ? { ...r, artist: ragiStore.nameOf(`list:${r.id}`, String(r.artist).trim()) } : r));
+  return load('kirtan').filter((r) => !off.has(`list:${r.id}`)).map((r) => (r.artist ? { ...r, artist: rename.nameOf(`list:${r.id}`, String(r.artist).trim()) } : r));
 };
 function library() {
   const m = mtimeOf(libFile), key = `${m}:${mtimeOf(libSettingsFile)}:${mtimeOf(libCreditsFile)}:${removedStore.stamp()}:${ragiStore.stamp()}`;
@@ -1077,7 +1088,11 @@ function kirtanEntries({ withLibrary, allRows = false }) {
   const rows = listedKirtan().filter((r) => allRows || listen.isShown(r));
   let entries = kirtanLib.buildEntries({ rows, tracks: withLibrary && index ? index.all() : [], pothiLinks: links });
   if (raagAt) entries = kirtanRaags.applyList(entries, raagList());
-  if (local.at && withLibrary) entries = kirtanLocal.applyLocal(entries, local.index, { ragaFromTitle: kirtanLib.ragaFromTitle });
+  if (local.at && withLibrary) {
+    entries = kirtanLocal.applyLocal(entries, local.index, { ragaFromTitle: kirtanLib.ragaFromTitle });
+    // The owner's own downloads carry the ragi name of their folder: shown in the same style as every other name.
+    entries = entries.map((e) => (e.from === 'local' && e.ragi ? { ...e, ragi: shownRagi(e.ragi) || e.ragi } : e));
+  }
   if (kirtanCache.size > 8) kirtanCache.clear();
   kirtanCache.set(key, entries);
   return entries;
