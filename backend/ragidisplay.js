@@ -124,14 +124,14 @@ const BANI_ONLY = /^(?:sri\s+)?(?:japji|jap\s*ji|jaap|tav[\s-]*prasad|tva[\s-]*p
 const PERSON = /\b(singh|kaur|bhai|bibi|giani|gyani|gaini|sant|baba|ragi|raagi|ragis|jatha|khalsa|prof|professor|dhadi|kavishr|kavishar|council|group)\b/i;
 
 // A name not in NAMES, tidied by the same rules; one it cannot read is returned as it came.
+// ALL CAPITALS or all small letters: each word starts with a capital ("GIANI RAM SINGH" -> "Giani Ram Singh").
+const cased = (s) => (/[a-z]/i.test(s) && (s === s.toUpperCase() || s === s.toLowerCase()) ? s.toLowerCase().replace(/(^|[\s(-])([a-z])/g, (m, a, b) => a + b.toUpperCase()) : s);
 function tidy(raw) {
-  let s = squash(raw);
+  let s = cased(squash(raw));
   if (!s) return '';
   if (BANI_ONLY.test(s) && !PERSON.test(s.replace(BANI_ONLY, ''))) return '';
   for (let i = 0; i < 3 && TRAIL.test(s); i++) s = s.replace(TRAIL, '').trim();
   s = s.replace(/\s+(?:ji|jee)\b(?=\s*(?:\(|$))/gi, '').replace(/\s+[Jj](?:i|ee)\s+(?=[A-Z])/g, ' ');
-  // ALL CAPITALS or all small letters: each word starts with a capital ("GIANI RAM SINGH" -> "Giani Ram Singh").
-  if (/[a-z]/i.test(s) && (s === s.toUpperCase() || s === s.toLowerCase())) s = s.toLowerCase().replace(/(^|[\s(-])([a-z])/g, (m, a, b) => a + b.toUpperCase());
   for (const [re, show] of TITLES) if (re.test(s)) { s = s.replace(re, show); break; }
   s = s.replace(/^Bhai Sahib\s+(?=\S)/, 'Bhai ');
   // "Tejinder Singh KhanneWale", "Niranjan Singh Jawaddi Kalan Valeh" -> "(Khanne Wale)", "(Jawaddi Kalan Wale)"
@@ -143,8 +143,8 @@ function tidy(raw) {
   if (d && !PERSON.test(d[2])) s = `${d[1]} (${d[2].trim()})`;
   s = s.replace(/\braagi\b/gi, 'Ragi').replace(/\((.+?)\s+(?:wala|vale|valeh|waley|wale)\)/i, '($1 Wale)').replace(/\s*&\s*/g, ' and ').replace(/,(?=\S)/g, ', ');
   // A title alone ("Giani Ji" -> "Giani") says less than the name as it came.
-  if (/^(Bhai|Giani|Prof\.|Sant|Baba|Dhadi|Kavishar|Bibi|Dr\.)$/.test(squash(s))) return squash(raw);
-  return PERSON.test(s) ? squash(s) : squash(raw);
+  if (/^(Bhai|Giani|Prof\.|Sant|Baba|Dhadi|Kavishar|Bibi|Dr\.)$/.test(squash(s))) return cased(squash(raw));
+  return PERSON.test(s) ? squash(s) : cased(squash(raw));
 }
 
 // owned: names the owner chose in the dashboard (never changed). Returns the name to show ('' = not known).

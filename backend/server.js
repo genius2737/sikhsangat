@@ -1091,7 +1091,7 @@ function kirtanEntries({ withLibrary, allRows = false }) {
   if (local.at && withLibrary) {
     entries = kirtanLocal.applyLocal(entries, local.index, { ragaFromTitle: kirtanLib.ragaFromTitle });
     // The owner's own downloads carry the ragi name of their folder: shown in the same style as every other name.
-    entries = entries.map((e) => (e.from === 'local' && e.ragi ? { ...e, ragi: shownRagi(e.ragi) || e.ragi } : e));
+    entries = entries.map((e) => (e.from === 'local' && e.ragi ? { ...e, ragi: shownRagi(e.ragi) } : e));
   }
   if (kirtanCache.size > 8) kirtanCache.clear();
   kirtanCache.set(key, entries);
