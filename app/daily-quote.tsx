@@ -1,29 +1,32 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, Alert, Text, View } from 'react-native';
-import { router, Stack } from 'expo-router';
+import { ActivityIndicator, Alert, Platform, Text, View } from 'react-native';
+import { Stack } from 'expo-router';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Button, Card, P, Pill, Screen, SectionTitle, type, typo, useTheme } from '@/ui';
 import { useContent } from '@/content';
 import { LANGS, LANG_NAMES, indiaDate, type HukamDay, type Lang } from '@/dailyhukamnama/logic';
-import { NoServer, NotYet, loadDay } from '@/dailyhukamnama/api';
+import { loadDay } from '@/dailyhukamnama/api';
+import { getHukamnamaWithMeta } from '@/api/banidb';
 import { CARD_H, CARD_W, WALL_H, WALL_W, cardFileName, verseCardSvg, wallpaperSvg } from '@/sharecard/logic';
 import { shareCard } from '@/sharecard/share';
 import { formatTime, setFeatureDaily, type Permission } from '@/notifications';
-import { DEFAULT_PREFS, REMINDER_ID, cleanPrefs, pickPangti, toCardVerse, tr, type Prefs, type Reminder } from '@/dailyquote/logic';
+import { DEFAULT_PREFS, REMINDER_ID, cleanPrefs, dayFromBaniDB, pickPangti, toCardVerse, tr, type Prefs, type Reminder } from '@/dailyquote/logic';
 
-// Pangti of the day (feat_daily_quote, off by default): one line of today's Hukamnama as a card or a phone wallpaper,
-// saved or shared as a picture, with an optional daily reminder. Gurbani text is BaniDB's, unchanged.
+// Pangti of the day (feat_daily_quote): one line of today's Hukamnama as a card or a phone wallpaper, saved or shared
+// as a picture, with an optional daily reminder. Gurbani text is BaniDB's, unchanged. The day comes from our server's
+// Today's Hukamnama record when that feature is on, and otherwise straight from BaniDB, so it works on its own.
 const PREFS_KEY = 'sangat-saathi:daily-quote:v1';
 
 export default function DailyQuote() {
   const t = useTheme();
   const { on } = useContent();
   const enabled = on('daily_quote');
+  const serverDay = on('daily_hukamnama');
   const [prefs, setPrefsState] = useState<Prefs>(DEFAULT_PREFS);
   const [kind, setKind] = useState<'card' | 'wallpaper'>('card');
   const [day, setDay] = useState<HukamDay | null>(null);
   const [fromCache, setFromCache] = useState(false);
-  const [problem, setProblem] = useState<'' | 'needsServer' | 'notYet' | 'failed'>('');
+  const [problem, setProblem] = useState<'' | 'failed'>('');
   const [loading, setLoading] = useState(true);
   const [perm, setPerm] = useState<Permission>('granted');
   const lang = prefs.lang;
@@ -34,11 +37,17 @@ export default function DailyQuote() {
   const load = useCallback(() => {
     if (!enabled) return;
     setLoading(true); setProblem('');
-    loadDay('today')
+    const fromBaniDB = () => getHukamnamaWithMeta().then((m) => {
+      const d = dayFromBaniDB(m, indiaDate());
+      if (!d) throw new Error('no lines');
+      return { day: d, fromCache: m.fromCache && m.date !== null && m.date < indiaDate() };
+    });
+    // Our server first when Today's Hukamnama is on (same day as that screen); BaniDB when it has nothing.
+    (serverDay ? loadDay('today').catch(fromBaniDB) : fromBaniDB())
       .then((r) => { setDay(r.day); setFromCache(r.fromCache); })
-      .catch((e) => { setDay(null); setProblem(e instanceof NoServer ? 'needsServer' : e instanceof NotYet ? 'notYet' : 'failed'); })
+      .catch(() => { setDay(null); setProblem('failed'); })
       .finally(() => setLoading(false));
-  }, [enabled]);
+  }, [enabled, serverDay]);
   useEffect(load, [load]);
 
   const title = tr('title', lang);
@@ -80,7 +89,6 @@ export default function DailyQuote() {
           <Text style={[typo('body', tr(problem, lang)), { color: t.ink }]}>{tr(problem, lang)}</Text>
           <View style={{ flexDirection: 'row', gap: 10, flexWrap: 'wrap', marginTop: 14 }}>
             <Button title={tr('retry', lang)} icon="refresh" onPress={load} />
-            {problem === 'needsServer' ? <Button title="BaniDB" tone="ghost" icon="arrow-forward" onPress={() => router.push('/hukamnama')} /> : null}
           </View>
         </Card>
       ) : null}
@@ -103,8 +111,8 @@ export default function DailyQuote() {
             <Pill label={tr('wallpaper', lang)} active={kind === 'wallpaper'} onPress={() => setKind('wallpaper')} />
           </View>
           <View style={{ flexDirection: 'row', gap: 10, flexWrap: 'wrap', marginTop: 12 }}>
-            <Button title={tr('save', lang)} icon="download" onPress={make} />
-            <Button title={tr('share', lang)} icon="share-outline" tone="ghost" onPress={make} />
+            {/* One button: the website downloads the picture; a phone opens the share sheet, which also saves it. */}
+            <Button title={tr(Platform.OS === 'web' ? 'save' : 'saveShare', lang)} icon={Platform.OS === 'web' ? 'download' : 'share-outline'} onPress={make} />
           </View>
           <Text style={[type.small, { color: t.ink, marginTop: 12 }]}>{tr('source', lang)}</Text>
         </>

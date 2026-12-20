@@ -39,9 +39,9 @@ test('a round comes from the chosen row and uses the mastery system', () => {
   assert.equal(rowMastered(s, 'ਗ'), 1);
   assert.equal(rowMastered(s, 'ਕ'), 0);
 });
-test('it sits behind feat_barakhadi, off by default, and plays no audio', () => {
+test('it sits behind feat_barakhadi, on by default (20 Dec 2026), and plays no audio', () => {
   const src = (f) => readFileSync(new URL('../../' + f, import.meta.url), 'utf8');
-  assert.match(src('src/content.tsx'), /feat_barakhadi: 'off'/);
+  assert.match(src('src/content.tsx'), /feat_barakhadi: 'on'/);
   assert.match(src('backend/server.js'), /key: 'feat_barakhadi'/);
   assert.match(src('backend/adminpreview.js'), /flag: 'feat_barakhadi'/);
   assert.ok(!/expo-av|expo-audio|Speech/.test(src('app/learn/barakhadi.tsx')));

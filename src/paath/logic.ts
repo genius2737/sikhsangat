@@ -1,4 +1,4 @@
-// Paath audio (feat_paath_audio, off by default): pure helpers. No imports, so `npm run test:paath` runs them directly.
+// Paath audio (feat_paath_audio, off by default): pure helpers. One import (the bani names table), so `npm run test:paath` runs them directly.
 //
 // Listen: each bani links to approved recordings on their owner's official page or player (SikhNet, Amritvela Trust,
 // official channels), with the reciter and source named. The app opens the link: audio is NEVER downloaded, stored or
@@ -10,6 +10,7 @@
 //   2. timed: an approved recording with its own line times, one per line of the text in the reader. The person starts
 //      it together with the official player; it is a clock, not linked to the audio.
 //   3. follow along: a line highlight that moves at a speed the person sets (words a minute). No audio needed.
+import { MORE_BANI_NAMES } from './baniNames.ts';
 
 // ---------- banis and folders ----------
 // Folders follow the bani sources work (feature/bani-sources, src/sources/logic.ts buildFolders): Nitnem first in the
@@ -41,6 +42,7 @@ export const BANI_NAMES: Record<number, string> = {
   3: 'Shabad Hazare', 5: 'Shabad Hazare Patshahi 10', 7: 'Savaiye (Deenan)', 19: 'Shastar Naam Mala', 25: 'Bhagauti Astotar',
   26: 'Bhagauti Astotar (Hazoor Sahib)', 53: 'Ugardanti', 27: 'Baarah Maha', 28: 'Baarah Maha Savaiye', 30: 'Salok Mahalla 9',
   22: 'Aarti', 24: 'Ardas', 34: 'Sidh Gosht', 38: 'Raagmala', 90: 'Asa di Vaar', 11: 'Laavan', 1: 'Gur Mantar',
+  ...MORE_BANI_NAMES, // the other 74 banis BaniDB lists (src/paath/baniNames.ts)
 };
 export const baniName = (id: number) => BANI_NAMES[id] ?? `Bani ${id}`;
 // The name a list or header shows: ours where there is one. BaniDB's spelling ("aradhaas", "ana(n)dh saahib") is for

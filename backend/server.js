@@ -582,7 +582,13 @@ const MVP_ON = ['feat_hukamnama', 'feat_nitnem', 'feat_simran', 'feat_sakhis', '
   'feat_bani_audio_fix',
   // On since 2026-12-20 (owner: his permission from the four sites covers copying their text into the app): saved
   // pages in the app's own reader (backend/savedpages.js, docs/SAVED-PAGES.md). With no saved pages nothing changes.
-  'feat_saved_pages'];
+  'feat_saved_pages',
+  // On since 2026-12-20 (owner: new features on by default): the 14 Dec screen jobs. Sections pane in every bani reader
+  // (job 112); every BaniDB bani in Granths and in Gutkas and Pothi Sahib, grouped in folders (job 114); design polish and
+  // the Credits page (jobs 121 and 122); Pangti of the day (135); Learn Gurmukhi with its Barakhadi chart (136); Gurdwara
+  // details (137). feat_guru_images stays off: no Guru picture has a clear licence.
+  'feat_path_side_pane', 'feat_sources', 'feat_gutkas_pothi', 'feat_granths_regroup', 'feat_design_polish', 'feat_credits_page',
+  'feat_daily_quote', 'feat_gurmukhi', 'feat_barakhadi', 'feat_gurdwara_details'];
 // Always on since 2026-12-19 (owner request): every link plays or opens inside the app; there is no off switch for
 // these, and a config.json that still says off is read as on (loadConfig, cleanConfig).
 const ALWAYS_ON = ['feat_inapp_links', 'feat_inpage_play', 'feat_inapp_external_player', 'feat_web_hide_pages', 'feat_sikhnet_links', 'feat_stay_in_app'];
