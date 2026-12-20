@@ -23,6 +23,7 @@ import {
 } from './logic';
 import { useVyakhyaSaved } from './store';
 import { openLink } from '@/links/open';
+import { useSavedPages } from '@/savedpages/store';
 import { useInPage, useRowPlay } from '@/inpage/hooks';
 import { InPageMark } from '@/inpage/Mark';
 import { pressedState } from '@/a11y';
@@ -65,7 +66,10 @@ function Body({ topic, ang, baniId, inReader, language }: { topic: Topic; ang?: 
   const pathTrack = pathTracks[0] ?? null;
 
   // On the website, a source page or written vyakhya it cannot show is left out (owner, 20 Dec 2026; src/links/plan.ts deadOnWeb).
-  const list = useMemo(() => filterItems(itemsFor(all, topic), { language }).filter((it) => !isDeadHere(it.kind === 'text' ? linkFor(it, ang) : it.url)), [all, topic, language, ang]);
+  // A written vyakhya with a saved copy (Darpan, src/savedpages) is not dead: hasSaved, the list of saved pages, makes the
+  // list be worked out again when it arrives.
+  const { has: hasSaved } = useSavedPages();
+  const list = useMemo(() => filterItems(itemsFor(all, topic), { language }).filter((it) => !isDeadHere(it.kind === 'text' ? linkFor(it, ang) : it.url)), [all, topic, language, ang, hasSaved]); // eslint-disable-line react-hooks/exhaustive-deps
   const series = useMemo(() => seriesOf(list), [list]);
   const pages = pageAudio(list);
   const texts = written(list);

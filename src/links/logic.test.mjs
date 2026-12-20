@@ -18,6 +18,7 @@ ok(parseFraming(null) === 'unknown' && parseFraming({ framing: 'yes' }) === 'unk
 ok(stayInViewer('https://a.b/c') && stayInViewer('about:blank') && !stayInViewer('intent://x') && !stayInViewer('tel:1') && !stayInViewer('whatsapp://send'), 'the phone viewer keeps web pages and stops other apps');
 ok(!('openSite' in LINK_TEXT) && !('openOther' in LINK_TEXT) && !Object.values(LINK_TEXT).some((v) => /leaves the app/.test(typeof v === 'function' ? v('X') : v)), 'no text offers a way out of the app');
 ok(!shownOn('web', 'https://www.sikh-history.com/a') && shownOn('android', 'https://www.sikh-history.com/a') && shownOn('web', 'https://sikhlive.com/a') && shownOn('web', 'https://www.akj.org/x', true), 'rows whose site forbids framing are hidden on the web only (an embed always shows)');
+ok(shownOn('web', 'https://www.sikh-history.com/a.html', false, true), 'a row with a saved copy shows on the web (the app\'s own reader)');
 ok(!/proxy|copied here/i.test(LINK_TEXT.blocked('X')) || /not copied/.test(LINK_TEXT.blocked('X')), 'the blocked card says the page is not copied');
 
 const vs = viewerParams('https://www.sikhpa.com/a/', { title: 'T', source: 'Sikh Press Association', snippet: 's'.repeat(400), published: '2026-12-01T08:00:00Z' });

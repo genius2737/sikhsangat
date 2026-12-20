@@ -8,7 +8,9 @@
 //     The web shows it in a frame only when the site's own headers allow framing (asked by the server, backend/
 //     framecheck.js); otherwise the viewer shows our card saying so. There is no button that leaves the app: a link
 //     whose site forbids framing is hidden on the web (WEB_HIDDEN_HOSTS) and shows inside the phone app only.
-// A site's framing block is never worked around: no proxy, no copying of its text, images or audio.
+// A site's framing block is never worked around: no proxy. The one exception to "no copy" is the four sites whose
+// pages the owner has permission to copy (SikhNet, Gurmat Veechar, Sri Guru Granth Darpan, sikh-history.com): their
+// pages are saved on the server and shown in the app's own reader with the site's name (src/savedpages).
 
 export type LinkKind = 'web' | 'phone' | 'email' | 'other';
 export function linkKind(url: string): LinkKind {
@@ -123,10 +125,11 @@ export const LINK_TEXT = {
 // 2026-12-01 with scripts/links/inventory.cjs --probe; the list for the owner is in docs/OPEN-INSIDE-APP.md.
 export const WEB_HIDDEN_HOSTS = ['sikh-history.com', 'akj.org', 'redfm.ca', 'punjabiradiousa.com', 'sikhradio.com'];
 // True when a row with this link may be listed on this platform. Links with an official embed (YouTube and the
-// rest, src/links/embed.ts) always show: the embed plays everywhere.
+// rest, src/links/embed.ts) always show: the embed plays everywhere. So does a page with a saved copy (saved: the app's
+// own reader shows it, src/savedpages; owner, 20 Dec 2026).
 // (19 Dec 2026: there is no button that leaves the app, so such rows stay hidden on the web whatever the switches say.)
-export function shownOn(platform: string, url: string, hasEmbed = false): boolean {
-  if (platform !== 'web' || hasEmbed) return true;
+export function shownOn(platform: string, url: string, hasEmbed = false, saved = false): boolean {
+  if (platform !== 'web' || hasEmbed || saved) return true;
   const h = hostOf(url);
   return !WEB_HIDDEN_HOSTS.some((b) => h === b || h.endsWith(`.${b}`));
 }

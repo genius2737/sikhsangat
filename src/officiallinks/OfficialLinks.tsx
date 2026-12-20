@@ -17,6 +17,7 @@ import { useInPage, useRowPlay } from '@/inpage/hooks';
 import { InPageMark } from '@/inpage/Mark';
 import { onPhoneNote } from '@/inpage/logic';
 import { useKeepOnWeb } from './webPages';
+import { useSavedPages } from '@/savedpages/store';
 import { useAppLang } from '@/onboarding/store';
 import { Platform } from 'react-native';
 import { shownOn } from '@/links/logic';
@@ -34,8 +35,11 @@ export function OfficialLinks({ list, heading, intro, sectionTop }: { list: List
   const { rows: all } = useOfficialLinks(list);
   // On the web, rows whose site forbids being shown inside other sites are hidden (they open inside the phone app's
   // own viewer). Nothing on this list opens outside the app (owner, 30 Nov 2026).
+  // A row with a saved copy (src/savedpages, such as a sikh-history.com page) is listed: the app's own reader shows it.
   const { content } = useContent();
-  const listed = useMemo(() => all.filter((r) => shownOn(Platform.OS, r.url, !!embedFor(r.url)) || !isDeadHere(r.url)), [all]);
+  // hasSaved: the list of saved pages, so the rows are worked out again when it arrives.
+  const { has: hasSaved } = useSavedPages();
+  const listed = useMemo(() => all.filter((r) => shownOn(Platform.OS, r.url, !!embedFor(r.url), hasSaved(r.url)) || !isDeadHere(r.url)), [all, hasSaved]);
   // feat_web_hide_pages (off by default), website only: rows the website can neither play nor show are left out and
   // counted in one line at the end, instead of each ending on a "cannot be shown" card. The phone app lists them all.
   // History too (owner, 20 Dec 2026: no row on the website ends on that card); a section with its own top (the Gurus
@@ -44,7 +48,7 @@ export function OfficialLinks({ list, heading, intro, sectionTop }: { list: List
   const lang = useAppLang();
   // History rows open as the page itself (asPage), which the website cannot show for any site, SikhLive.com included:
   // there only a page the app keeps a saved copy of stays.
-  const rows = useMemo(() => listed.filter(keep).filter((r) => !(list === 'history_links' && Platform.OS === 'web' && !hasSavedCopy(r.url))), [listed, keep, list]);
+  const rows = useMemo(() => listed.filter(keep).filter((r) => !(list === 'history_links' && Platform.OS === 'web' && !hasSavedCopy(r.url))), [listed, keep, list, hasSaved]); // eslint-disable-line react-hooks/exhaustive-deps
   // Every row the website leaves out is counted (also those of sites that refuse to be shown), so the number is true.
   const onPhone = onPhoneNote(all.length - rows.length, lang);
   const { item: current, play, toggle } = useListen();

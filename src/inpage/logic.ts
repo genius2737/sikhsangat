@@ -44,8 +44,9 @@ export function noPlayerNote(url: string, o: { platform: string }, lang: string)
 // end on a card that says the page cannot be shown. Such rows are left out of the website's lists and one line counts
 // them; the phone app lists them all and opens each inside its own viewer. SikhNet Play and SikhLive.com rows are not
 // dead ends: their recordings play in the app's own player on the website too. Nothing ever opens outside the app.
-export function webDeadEnd(platform: string, url: string, o: { plays: boolean }): boolean {
-  return platform === 'web' && !o.plays && !rowPlay(url) && !opensAsRecordings(url);
+// saved: the page has a saved copy (src/savedpages), which the app's own reader shows on the website too.
+export function webDeadEnd(platform: string, url: string, o: { plays: boolean; saved?: boolean }): boolean {
+  return platform === 'web' && !o.plays && !o.saved && !rowPlay(url) && !opensAsRecordings(url);
 }
 const ON_PHONE = {
   en: '{n} more pages open inside the Sangat Saathi phone app. The website cannot show them.',

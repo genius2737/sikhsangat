@@ -137,6 +137,9 @@ dashboard, goes through one function, `openLink` (`src/links/open.ts`). It opens
      shown inside the app here … We respect that, so the page is not copied or shown here." Since 30 Nov 2026 the card
      has **no button**, and rows of such sites are hidden on the web.
 
+(20 Dec 2026: the one exception is the four sites whose pages the owner has permission to copy, SikhNet, Gurmat Veechar,
+Sri Guru Granth Darpan and sikh-history.com. Their pages are saved on the server and shown in the app's own reader, on
+the website too; see docs/SAVED-PAGES.md.)
 A site's framing block is never worked around. There is no proxy, no scraping, and no copying of another site's text,
 images or audio. The web frame cannot move the app itself or open new windows (it is sandboxed without
 `allow-top-navigation` or `allow-popups`).

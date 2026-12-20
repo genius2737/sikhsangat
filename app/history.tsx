@@ -8,6 +8,7 @@ import { useGurus } from '@/gurus/hooks';
 import { LinksFolder } from '@/officiallinks/LinksFolder';
 import { TEXT } from '@/officiallinks/logic';
 import { useContent } from '@/content';
+import { anySaved, useSavedPages } from '@/savedpages/store';
 import { FLAG } from '@/review/logic';
 import type { IconName } from '@/ui';
 
@@ -29,6 +30,7 @@ export default function History() {
   const th = useTheme();
   const gurus = useGurus();
   const { on } = useContent();
+  const saved = useSavedPages(); // the intro on the website says so once Sikh History pages are saved
   const own = OWN_PAGES.filter((p) => on(p.flag));
   const row = (key: string, icon: IconName, label: string, detail: string, spoken: string, open: () => void) => (
     <EntryRow key={key} label={`${label}. ${spoken}`} onPress={open}>
@@ -43,5 +45,5 @@ export default function History() {
   );
   const ownCards = own.length ? <View style={{ marginBottom: 16 }}>{own.map((p) => row(p.href, p.icon, p.label, p.detail, p.detail, () => router.push(p.href as never)))}</View> : null;
   const gurusCard = gurus.length ? row('gurus', 'people-outline', TEXT.historyGurus, `${TEXT.historyGurusDetail} · ${gurus.length}`, TEXT.historyGurusDetail, () => router.push('/gurus')) : null;
-  return <LinksFolder list="history_links" title={TEXT.historyTitle} intro={Platform.OS === 'web' ? TEXT.historyIntroWeb : TEXT.historyIntro} off={TEXT.historyOff} top={ownCards} sectionTop={{ 'The 10 Guru Sahib': gurusCard }} />;
+  return <LinksFolder list="history_links" title={TEXT.historyTitle} intro={Platform.OS !== 'web' ? TEXT.historyIntro : saved.ready && anySaved('sikh-history.com') ? TEXT.historyIntroSaved : TEXT.historyIntroWeb} off={TEXT.historyOff} top={ownCards} sectionTop={{ 'The 10 Guru Sahib': gurusCard }} />;
 }

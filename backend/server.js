@@ -100,6 +100,9 @@ const sehajAudio = sehaj.audio(process.env.SEHAJ_AUDIO_DIR || path.join(DATA_DIR
 const frameCheck = require('./framecheck').create({ dataDir: DATA_DIR, allowPrivate: process.env.FRAMECHECK_ALLOW_PRIVATE === '1' });
 // Recordings on a SikhNet Play or SikhLive.com page, for the app's own player (backend/pageaudio.js).
 const pageAudio = require('./pageaudio').create();
+// Saved pages of four sites that refuse framing, for the app's own reader (backend/savedpages.js; saved by
+// backend/scripts/save-pages.js into DATA_DIR/saved_pages).
+const savedPages = require('./savedpages').create({ dataDir: DATA_DIR });
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || 'change-me';
 // With the default password the dashboard only accepts sign-ins from this computer, so a server started
 // without ADMIN_PASSWORD can't be taken over from the internet.
@@ -445,6 +448,7 @@ const CONFIG_FIELDS = [
   { key: 'feat_web_hide_pages', label: 'Feature: Website only (always on): leave out link rows the website can neither play nor show, with one line counting them (the phone app lists them all)', type: 'select', options: ['on'] },
   { key: 'feat_inpage_play', label: 'Feature: Play button on rows with an official player (always on): YouTube, SoundCloud, Apple Music, Spotify, played on the same page; SikhNet Play and SikhLive.com rows play in our own player', type: 'select', options: ['on'] },
   { key: 'feat_stay_in_app', label: 'Feature: Nothing opens outside the app (always on): no button anywhere opens another site or app; a link that cannot play or show here says so, with Try again and Back', type: 'select', options: ['on'] },
+  { key: 'feat_saved_pages', label: 'Feature: Saved pages (SikhNet, Gurmat Veechar, Sri Guru Granth Darpan and sikh-history.com pages saved on this server by npm run pages:save open in the app\'s own reader, with the site named; on the website their rows show only when saved)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_inapp_external_player', label: 'Feature: SoundCloud links play inside our own player screen (always on) with Back, Previous, Play and Next; a track that cannot play says so, with Try again (nothing opens SoundCloud)', type: 'select', options: ['on'] },
   { key: 'feat_list_search', label: 'Feature: Search in long lists (Sehaj Paath by Ang, Amrit Keertan, Karaoke recordings, News headlines)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_search_scopes', label: 'Feature: Two search modes (everywhere, or only in this section) with a search box in every long list', type: 'select', options: ['on', 'off'] },
@@ -565,7 +569,10 @@ const MVP_ON = ['feat_hukamnama', 'feat_nitnem', 'feat_simran', 'feat_sakhis', '
   // still does nothing while its parent section is off or its data is missing (docs/FEATURE-SWITCHES.md).
   'feat_sing_guide', 'feat_sing_turns', 'feat_sing_slow', 'feat_sing_log', 'feat_web_hide_pages', 'feat_kirtan_raag_list', 'feat_sync_saved_simran', 'feat_harmonium_course_v2', 'feat_learn_gurmukhi_v2', 'feat_gurmukhi_sound', 'feat_chrome_i18n', 'feat_inapp_links', 'feat_inapp_external_player', 'feat_inpage_play', 'feat_sikhnet_links',
   // feat_stay_in_app: no button anywhere that leaves the app.
-  'feat_stay_in_app'];
+  'feat_stay_in_app',
+  // On since 2026-12-20 (owner: his permission from the four sites covers copying their text into the app): saved
+  // pages in the app's own reader (backend/savedpages.js, docs/SAVED-PAGES.md). With no saved pages nothing changes.
+  'feat_saved_pages'];
 // Always on since 2026-12-19 (owner request): every link plays or opens inside the app; there is no off switch for
 // these, and a config.json that still says off is read as on (loadConfig, cleanConfig).
 const ALWAYS_ON = ['feat_inapp_links', 'feat_inpage_play', 'feat_inapp_external_player', 'feat_web_hide_pages', 'feat_sikhnet_links', 'feat_stay_in_app'];
@@ -1348,6 +1355,12 @@ const server = http.createServer(async (req, res) => {
       const r = await pageAudio.read(url.searchParams.get('url'), { client: clientIp(req), fresh: url.searchParams.get('fresh') === '1' });
       // A list with nothing in it is not kept by browsers, so Try again asks the server again.
       return send(res, r.status, r.body, r.status === 200 && (r.body.tracks.length || r.body.folders.length) ? { 'Cache-Control': 'public, max-age=1800' } : { 'Cache-Control': 'no-store' });
+    }
+    // Saved copies of pages from SikhNet, Gurmat Veechar, Sri Guru Granth Darpan and sikh-history.com (backend/savedpages.js).
+    // Off: answers 404, and the app then treats every page as not saved (its links work as before).
+    if (parts[1] === 'saved-pages') {
+      if (loadConfig().feat_saved_pages !== 'on') return send(res, 404, { error: 'Saved pages are turned off', reason: 'off' }, { 'Cache-Control': 'no-store' });
+      return savedPages.route(req, res, parts, url, { send, sendCached });
     }
     if (req.method === 'GET' && parts[1] === 'pothi') return pothiApi.publicRoute(req, res, parts, url);
     if (parts[1] === 'account') return await accountsApi.publicRoute(req, res, parts);

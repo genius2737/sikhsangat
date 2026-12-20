@@ -11,6 +11,7 @@ import { linkKind, viewerParams, type ViewerOpts } from './logic';
 import { inAppLinksOn, linkPlayer } from './linkState';
 import { appScreen, mediaItem, planLink } from './plan';
 import { openInPage } from '../inpage/store';
+import { savedHas } from '../savedpages/store';
 
 // Job 102 (feat_inapp_links): audio or video we may play goes to our own player (queue, mini player, background).
 // Returns false when the address is not playable media or the player is not ready, so the caller falls back to the page.
@@ -29,6 +30,13 @@ export function openLink(url: string, opts: ViewerOpts = {}): boolean {
   // SikhNet Play's home or radio page: the app's own screen for it.
   const screen = appScreen(url);
   if (screen) { try { router.push(screen); } catch { setTimeout(() => { try { router.push(screen); } catch {} }, 500); } return true; }
+  // A page saved from SikhNet, Gurmat Veechar, Darpan or sikh-history.com (src/savedpages): the app's own reader, on the
+  // website and the phone alike.
+  if (savedHas(url)) {
+    const read = () => router.push({ pathname: '/saved-page', params: { url, title: String(opts.title || '').slice(0, 200) } } as never);
+    try { read(); } catch { setTimeout(() => { try { read(); } catch {} }, 500); }
+    return true;
+  }
   // A tap on an alert can arrive before navigation is ready (a cold start): then it is tried again a moment later.
   const go = () => router.push({ pathname: '/view', params: viewerParams(url, opts) });
   try { go(); } catch { setTimeout(() => { try { go(); } catch {} }, 500); }

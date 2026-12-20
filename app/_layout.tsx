@@ -28,6 +28,7 @@ import { useVyakhyaResume } from '@/vyakhya/store';
 import { useNitnemResume } from '@/favourites/nitnemStore';
 import { useNitnemOn } from '@/favourites/NitnemFolder';
 import { useOpenTracker } from '@/search/hooks';
+import { loadSavedPages } from '@/savedpages/store';
 import { SearchButton } from '@/search/SearchButton';
 import { LEARN_TITLE } from '@/learn/section';
 import { KeyboardArea } from '@/keyboard/Keyboard';
@@ -85,6 +86,9 @@ function Shell() {
   useNitnemResume(useNitnemOn());
   // Search (feat_search): notes the screens opened, for Recently opened. On this phone only; nothing while it is off.
   useOpenTracker();
+  // Saved pages (SikhNet, Gurmat Veechar, Darpan, sikh-history.com): which pages the server has saved, so a link to one
+  // opens the app's own reader. Asked again, at most every 30 minutes, when a screen with links opens.
+  useEffect(() => { loadSavedPages().catch(() => {}); }, []);
   return (
     // In-app keyboard (feat_keyboard): its panel sits under every screen while a box is typed into; nothing while off.
     <KeyboardArea style={{ backgroundColor: t.bg }}>
@@ -135,6 +139,7 @@ function Shell() {
         <Stack.Screen name="terms" options={{ title: 'Sikh terms' }} />
         <Stack.Screen name="about-sikhism" options={{ title: 'About Sikhism' }} />
         <Stack.Screen name="view" options={{ title: 'Page' }} />
+        <Stack.Screen name="saved-page" options={{ title: 'Page' }} />
         <Stack.Screen name="vyakhya/index" options={{ title: 'Vyakhya' }} />
         <Stack.Screen name="paath/index" options={{ title: 'Paath audio' }} />
         <Stack.Screen name="sehaj-paath" options={{ title: 'Sehaj Paath' }} />
