@@ -15,7 +15,7 @@ type Words = {
 export const SING: Record<Lang, Words> = {
   en: {
     title: SING_TITLE,
-    pick: 'Pick a recording below to sing along. The lines light up as they are sung.',
+    pick: 'Pick a recording below to sing it: the music plays, and the words fill in time as you sing.',
     what: 'What you can do',
     lines: 'Follow the lit line as the ragi sings it.',
     turns: 'Sing after the ragi: each line pauses for you to sing it back.',
@@ -30,7 +30,7 @@ export const SING: Record<Lang, Words> = {
   },
   pa: {
     title: 'ਕੀਰਤਨ ਗਾਓ',
-    pick: 'ਨਾਲ ਗਾਉਣ ਲਈ ਹੇਠਾਂ ਕੋਈ ਰਿਕਾਰਡਿੰਗ ਚੁਣੋ। ਗਾਈ ਜਾ ਰਹੀ ਪੰਗਤੀ ਨਾਲ-ਨਾਲ ਚਮਕਦੀ ਹੈ।',
+    pick: 'ਗਾਉਣ ਲਈ ਹੇਠਾਂ ਕੋਈ ਰਿਕਾਰਡਿੰਗ ਚੁਣੋ: ਸੰਗੀਤ ਵੱਜਦਾ ਹੈ, ਅਤੇ ਤੁਹਾਡੇ ਗਾਉਂਦਿਆਂ ਸ਼ਬਦ ਸਮੇਂ ਨਾਲ ਭਰਦੇ ਜਾਂਦੇ ਹਨ।',
     what: 'ਤੁਸੀਂ ਕੀ ਕਰ ਸਕਦੇ ਹੋ',
     lines: 'ਰਾਗੀ ਜੋ ਪੰਗਤੀ ਗਾ ਰਹੇ ਹਨ, ਉਹ ਚਮਕਦੀ ਹੈ।',
     turns: 'ਰਾਗੀ ਤੋਂ ਬਾਅਦ ਗਾਓ: ਹਰ ਪੰਗਤੀ ਤੋਂ ਬਾਅਦ ਤੁਹਾਡੀ ਵਾਰੀ ਲਈ ਰੁਕਦਾ ਹੈ।',
@@ -45,7 +45,7 @@ export const SING: Record<Lang, Words> = {
   },
   hi: {
     title: 'कीर्तन गाएँ',
-    pick: 'साथ गाने के लिए नीचे कोई रिकॉर्डिंग चुनें। गाई जा रही पंक्ति साथ-साथ चमकती है।',
+    pick: 'गाने के लिए नीचे कोई रिकॉर्डिंग चुनें: संगीत बजता है, और आपके गाते हुए शब्द समय के साथ भरते जाते हैं।',
     what: 'आप क्या कर सकते हैं',
     lines: 'रागी जो पंक्ति गा रहे हैं, वह चमकती है।',
     turns: 'रागी के बाद गाएँ: हर पंक्ति के बाद आपकी बारी के लिए रुकता है।',

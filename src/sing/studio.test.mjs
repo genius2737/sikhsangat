@@ -1,0 +1,105 @@
+// Tests for the Sing screen's helpers (src/sing/studio.ts). Timings and notes are made up; the Gurmukhi is one SGGS line.
+import assert from 'node:assert/strict';
+import * as S from './studio.ts';
+import { floatTo16, wavOf } from './wav.ts';
+
+let n = 0;
+const test = (name, fn) => { fn(); n++; console.log(`ok  : ${name}`); };
+const tm = { id: 'abcdef123456', tier: 'unverified', text: 'x', lines: new Map(), sequence: [
+  { lineId: 1, start: 20, end: 24 }, { lineId: 2, start: 25, end: 29 }, { lineId: 1, start: 60, end: 64 },
+] };
+const pts = (secs, note) => Array.from({ length: Math.round(secs * 10) }, () => note);
+
+test('words: closing marks stay on the word before them; weights follow the letters', () => {
+  const w = S.splitWords('ਤੂੰ ਸਾਗਰੋ ਰਤਨਾਗਰੋ ਹਉ ਸਾਰ ਨ ਜਾਣਾ ਤੇਰੀ ਰਾਮ ॥');
+  assert.equal(w.length, 9);
+  assert.equal(w[8], 'ਰਾਮ ॥');
+  const wt = S.wordWeights(w);
+  assert.ok(wt[2] > wt[5], 'a long word weighs more than a short one');
+  assert.ok(wt.every((x) => x >= 1));
+});
+
+test('the fill follows the ragi\'s voice, not the clock alone', () => {
+  const seg = { lineId: 1, start: 20, end: 24, p: [...pts(1, 600), ...pts(2, 0), ...pts(1, 600)] }; // voice, a 2 s pause, voice
+  assert.equal(S.lineProgress(20, 24, seg, 19), 0);
+  assert.equal(S.lineProgress(20, 24, seg, 25), 1);
+  assert.equal(S.lineProgress(20, 24, seg, 21), 0.5); // half of the voice has been heard after 1 s
+  assert.equal(S.lineProgress(20, 24, seg, 22.5), 0.5); // and the fill waits during the pause
+  assert.equal(S.lineProgress(20, 24, null, 22), 0.5); // with no tune: the clock
+  const l = S.litWords([1, 1, 1, 1], 0.6);
+  assert.equal(l.current, 2);
+  assert.deepEqual(l.lit, [true, true, true, false]);
+  assert.equal(S.litWords([1, 1], 0).current, -1);
+  assert.deepEqual(S.litWords([1, 1], 1).lit, [true, true]);
+});
+
+test('between lines: countdown 3, 2, 1, and long breaks skipped after the line is heard out', () => {
+  assert.equal(S.lineAt(tm, 21), 0);
+  assert.equal(S.untilNext(tm, 21), null);
+  assert.equal(S.countdown(tm, 18), 2);
+  assert.equal(S.countdown(tm, 10), null);
+  assert.equal(S.skipTo(tm, 29.5), null, 'the line just ended is heard out first');
+  assert.equal(S.skipTo(tm, 31), 57, 'a 31 s break jumps to 3 s before the next line');
+  assert.equal(S.skipTo(tm, 24.5), null, 'a 1 s gap is never skipped');
+  assert.equal(S.skipTo(tm, 70), null, 'nothing after the last line');
+  assert.equal(S.sessionStart(tm), 15);
+});
+
+test('the pitch lane: bars per held note, the range, any octave folded in', () => {
+  const seg = { lineId: 1, start: 20, end: 21, p: [...pts(0.5, 600), ...pts(0.3, 620), 0, 640] };
+  const bars = S.barsOf([seg], 19, 22);
+  assert.equal(bars[0].note, 60); assert.equal(bars[1].note, 62);
+  assert.ok(Math.abs(bars[0].end - 20.5) < 1e-9);
+  const r = S.laneRange(bars);
+  assert.ok(r.high - r.low >= 8);
+  assert.equal(S.foldInto(72, r.low, r.high), 60);
+});
+
+test('a line scored on the tune, in any octave; a rating and a session score', () => {
+  const seg = { lineId: 1, start: 20, end: 24, p: pts(4, 600) };
+  const heard = [];
+  for (let t = 20; t < 24; t += 0.1) heard.push({ t, midi: t < 23 ? 72 : 63 });
+  const s = S.scoreLine(tm, seg, 0, heard);
+  assert.equal(s.heard, 40);
+  assert.ok(Math.abs(s.share - 0.75) < 0.03);
+  assert.equal(S.rating(s.share), 'Great');
+  assert.equal(S.rating(null), null);
+  assert.equal(S.scoreLine(tm, seg, 0, heard.slice(0, 3)).share, null, 'too little heard to say');
+  assert.equal(S.sessionScore([s, { occurrence: 1, heard: 0, on: 0, share: null }]), Math.round(s.share * 100));
+  assert.equal(S.sessionScore([]), null);
+});
+
+test('hearing back: the track makes the same jumps as when the take was sung', () => {
+  const jumps = [{ at: 10, to: 57 }];
+  assert.equal(S.trackTimeFor(jumps, 15, 5), 20);
+  assert.equal(S.trackTimeFor(jumps, 15, 12), 59);
+  assert.equal(S.trackTimeFor([], 15, 3), 18);
+});
+
+test('a take on a phone is a real WAV file', () => {
+  const pcm = floatTo16(new Float32Array([0, 1, -1, 2]));
+  assert.deepEqual([...pcm], [0, 32767, -32768, 32767]);
+  const w = wavOf([pcm, pcm], 24000);
+  assert.equal(w.length, 44 + 16);
+  assert.equal(String.fromCharCode(...w.slice(0, 4)), 'RIFF');
+  assert.equal(new DataView(w.buffer).getUint32(24, true), 24000);
+  assert.equal(new DataView(w.buffer).getUint32(40, true), 16);
+});
+
+test('the grade beside the score, and the voice timing on hearing back', () => {
+  assert.equal(S.grade(null), null);
+  assert.deepEqual([95, 80, 60, 45, 10].map(S.grade), ['S', 'A', 'B', 'C', 'D']);
+  assert.equal(S.nudge(0, 0.05), 0.05);
+  assert.equal(S.nudge(0.48, 0.05), 0.5);
+  assert.equal(S.nudge(-0.5, -0.05), -0.5);
+  // The voice moved 0.2 s later: at 5 s into the take the music is at the time 4.8 s of singing showed.
+  assert.equal(Math.round(S.trackTimeFor([], 15, 5, 0.2) * 100) / 100, 19.8);
+  // Sung at 75% speed: 8 s of singing moved the music 6 s, and a jump then is found again on hearing back.
+  assert.equal(S.takeTimeFor([], 15, 21, 0.75), 8);
+  const j = [{ at: S.takeTimeFor([], 15, 21, 0.75), to: 60 }];
+  assert.equal(S.trackTimeFor(j, 15, 4, 0, 0.75), 18);
+  assert.equal(S.trackTimeFor(j, 15, 12, 0, 0.75), 63);
+  assert.equal(S.takeTimeFor(j, 15, 63, 0.75), 12);
+});
+
+console.log(`${n} sing studio tests passed`);

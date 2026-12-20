@@ -190,19 +190,33 @@ export function useWordsState(id: string | null): { tm: WordTimings | null; none
 // connection is not kept. Either way the player simply shows no lines.
 const linesCache = new Map<string, KirtanTimings | null>();
 export function useKirtanLines(id: string | null): KirtanTimings | null {
-  const [tm, setTm] = useState<KirtanTimings | null>(() => (id && linesCache.get(id)) || null);
+  return useKirtanLinesState(id).tm;
+}
+// The same, with where the asking stands (the Sing screen says "no lines" or "no connection" instead of waiting).
+export type LinesState = 'loading' | 'ready' | 'none' | 'failed';
+export function useKirtanLinesState(id: string | null): { tm: KirtanTimings | null; state: LinesState } {
+  const first = (): { tm: KirtanTimings | null; state: LinesState } => {
+    if (!id) return { tm: null, state: 'none' };
+    if (!linesCache.has(id)) return { tm: null, state: 'loading' };
+    const v = linesCache.get(id) ?? null;
+    return { tm: v, state: v ? 'ready' : 'none' };
+  };
+  const [got, setGot] = useState(first);
   useEffect(() => {
-    if (!id) { setTm(null); return; }
-    if (linesCache.has(id)) { setTm(linesCache.get(id) ?? null); return; }
+    if (!id || linesCache.has(id)) { setGot(first()); return; }
     let live = true;
-    setTm(null);
+    setGot({ tm: null, state: 'loading' });
     getJson(linesPath(id)).then(
-      (raw) => { const v = parseKirtanLines(raw, id); linesCache.set(id, v); if (live) setTm(v); },
-      (e) => { if (e instanceof HttpError && e.status === 404) linesCache.set(id, null); },
+      (raw) => { const v = parseKirtanLines(raw, id); linesCache.set(id, v); if (live) setGot({ tm: v, state: v ? 'ready' : 'none' }); },
+      (e) => {
+        const gone = e instanceof HttpError && e.status === 404;
+        if (gone) linesCache.set(id, null);
+        if (live) setGot({ tm: null, state: gone ? 'none' : 'failed' });
+      },
     );
     return () => { live = false; };
-  }, [id]);
-  return tm;
+  }, [id]); // eslint-disable-line react-hooks/exhaustive-deps
+  return got;
 }
 
 // The tune guide of a kirtan track (feat_sing_guide): the ragi's notes per sung line, measured on the owner's PC. Asked
