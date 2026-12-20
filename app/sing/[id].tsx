@@ -308,7 +308,7 @@ export default function Sing() {
       <Text style={[type.label, { color: active ? t.onAccent : t.onNavy }]}>{label}</Text>
     </Pressable>
   );
-  const cardStyle = { padding: 16, marginTop: 12 } as const;
+  const cardStyle = { padding: 16, marginTop: 12, borderRadius: radius.card } as const;
 
   // 1. The song page.
   if (stage === 'ready') {
