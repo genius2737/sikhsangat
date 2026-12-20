@@ -154,6 +154,7 @@ function Shell() {
         <Stack.Screen name="gurmukhi" options={{ headerShown: false }} />
         <Stack.Screen name="learn/index" options={{ title: LEARN_TITLE }} />
         <Stack.Screen name="learn/letters" options={{ title: 'Alphabet and sounds' }} />
+        <Stack.Screen name="learn/record" options={{ title: 'Record the letters' }} />
         <Stack.Screen name="learn/level" options={{ title: '' }} />
         <Stack.Screen name="learn/play" options={{ title: '' }} />
         <Stack.Screen name="learn/placement" options={{ title: 'Find your level' }} />
@@ -167,6 +168,8 @@ function Shell() {
         <Stack.Screen name="harmonium/instrument" options={{ title: 'Harmonium' }} />
         <Stack.Screen name="harmonium/practice" options={{ title: 'Exercises and tunes' }} />
         <Stack.Screen name="harmonium/key" options={{ title: 'Notation key' }} />
+        <Stack.Screen name="harmonium/shabads" options={{ title: 'Shabads' }} />
+        <Stack.Screen name="harmonium/shabad" options={{ title: 'Shabad' }} />
         <Stack.Screen name="library/index" options={{ title: 'Library' }} />
         <Stack.Screen name="library/artists" options={{ title: 'Artists' }} />
         <Stack.Screen name="library/artist" options={{ title: '' }} />

@@ -1,14 +1,16 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Text, View } from 'react-native';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
-import { Button, P, Pill, radius, Screen, type, useTheme } from '@/ui';
+import { Button, GText, P, Pill, radius, Screen, type, useTheme } from '@/ui';
 import { LearnPhatti } from '@/art';
 import { StateNote } from '@/page/parts';
 import { useLook } from '@/learn/hooks';
 import * as audio from '@/harmonium/audio';
 import { Bellows, DroneControls, HarmoniumGate, NotationView, TaalGuide } from '@/harmonium/components';
 import { useFeel, useHarmonium, useHarmoniumData } from '@/harmonium/hooks';
-import { beatMs, clampBpm, Match, matchPassed, midiOf, pieceMessage, press, schedule, START_MATCH, stepsOf, taalOf } from '@/harmonium/logic';
+import { beatMs, clampBpm, Match, matchPassed, midiOf, Piece, pieceMessage, press, schedule, START_MATCH, stepsOf, taalOf } from '@/harmonium/logic';
+import { useShabads } from '@/harmonium/useShabads';
+import { shabadPiece } from '@/harmonium/shabads';
 import { PlayingScreen, useKeySound } from '@/harmonium/screens';
 
 type Mode = 'wait' | 'slow' | 'listen';
@@ -17,18 +19,28 @@ export default function PlayScreen() {
   return <HarmoniumGate><Play /></HarmoniumGate>;
 }
 
+// A piece is an exercise or melody from the admin lists, or a line of a shabad (feat_harmonium_shabads, id shabad:...).
+type PlayablePiece = Piece & { shabadId?: string; gur?: string[] };
 function Play() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const data = useHarmoniumData();
-  const piece = data.pieces.find((p) => p.id === id);
-  if (!piece) return <Screen wide><Stack.Screen options={{ title: 'Practice' }} /><StateNote art={LearnPhatti} body="This piece is not available." /></Screen>;
-  return <PlayPiece key={piece.id} pieceId={piece.id} />;
+  const shabads = useShabads();
+  const isShabad = String(id || '').startsWith('shabad:');
+  const piece: PlayablePiece | null | undefined = useMemo(() => (isShabad ? shabadPiece(shabads.lessons, String(id)) : data.pieces.find((p) => p.id === id)), [isShabad, shabads.lessons, data.pieces, id]);
+  if (!piece) {
+    return (
+      <Screen wide>
+        <Stack.Screen options={{ title: 'Practice' }} />
+        {isShabad && shabads.state === 'loading' ? <StateNote kind="loading" body="Opening the shabad" /> : <StateNote art={LearnPhatti} body="This piece is not available." />}
+      </Screen>
+    );
+  }
+  return <PlayPiece key={piece.id} piece={piece} />;
 }
 
-function PlayPiece({ pieceId }: { pieceId: string }) {
+function PlayPiece({ piece }: { piece: PlayablePiece }) {
   const t = useTheme();
   const data = useHarmoniumData();
-  const piece = data.pieces.find((p) => p.id === pieceId)!;
   const { state, played } = useHarmonium();
   const { x, f } = useFeel();
   const look = useLook(x);
@@ -124,6 +136,7 @@ function PlayPiece({ pieceId }: { pieceId: string }) {
   return (
     <PlayingScreen title={piece.title} lit={lit} onDown={onDown} onUp={sound.up}>
       <Text style={[type.title, { color: t.ink, fontSize: 22 * Math.min(s, 1.3), lineHeight: 28 * Math.min(s, 1.3) }]}>{piece.title}</Text>
+      {piece.gur ? piece.gur.map((g, i) => <GText key={i} size={19 * Math.min(s, 1.3)}>{g}</GText>) : null}
       {piece.about ? <P style={{ fontSize: 15 * s, lineHeight: 22 * s }}>{piece.about}</P> : null}
       <Text style={[type.small, { color: look.sub, fontSize: 13 * s, marginBottom: 8 }]}>
         {[piece.lesson, tl ? `${tl.name} (${tl.beats} beats)` : null, `${piece.bpm} beats/min`, ps?.passed ? 'played through' : null].filter(Boolean).join(' · ')}
@@ -151,6 +164,7 @@ function PlayPiece({ pieceId }: { pieceId: string }) {
           <View style={{ gap: 10, marginTop: 8 }}>
             <Button title="Play again" icon="refresh" onPress={() => (mode === 'slow' ? slow() : restart('wait'))} />
             {lesson ? <Button title={`Back to ${lesson.code}`} tone="ghost" onPress={() => router.back()} /> : null}
+            {piece.shabadId ? <Button title="Back to the shabad" tone="ghost" onPress={() => router.back()} /> : null}
           </View>
         </View>
       ) : (
@@ -160,7 +174,7 @@ function PlayPiece({ pieceId }: { pieceId: string }) {
       )}
 
       <Bellows x={x} allowPump={f.pump} onLevel={sound.setLevel} />
-      {lesson?.tools.includes('drone') ? <DroneControls x={x} /> : null}
+      {lesson?.tools.includes('drone') || piece.shabadId ? <DroneControls x={x} /> : null}
     </PlayingScreen>
   );
 }

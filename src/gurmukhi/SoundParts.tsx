@@ -1,16 +1,11 @@
 // Gurmukhi sound (feat_gurmukhi_sound): the speaker buttons, the barakhadi grid and the pronunciation tutor.
 // Every screen that uses these first checks on('gurmukhi_sound'); while it is off none of this is drawn.
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
-import { File } from 'expo-file-system';
-import {
-  RecordingPresets, getRecordingPermissionsAsync, requestRecordingPermissionsAsync, setAudioModeAsync, useAudioPlayer, useAudioRecorder,
-} from 'expo-audio';
 import { Button, GText, P, radius, type, useTheme } from '@/ui';
 import { Icon } from '@/art/Icon';
 import { LHeading } from '@/learn/components';
-import { CAN_RECORD } from '@/affirmations/storage';
-import { explainFirst } from '@/onboarding/explain';
+import { useClipRecorder } from './clipRecorder';
 import { VOWELS, type Letter } from '@/data/gurmukhi';
 import { LetterGrid } from './LetterGrid';
 import { CONSONANTS, barakhadiRow, mouthHint, nextStep, sourceLabel, type Speed, type TutorStep } from './sound';
@@ -28,11 +23,12 @@ export const S = {
   s2: 'Say it', s2Help: 'Now say it out loud. Take your time.',
   s3: 'Compare', s3Help: 'Hear the sound again and compare it with yours.',
   next: 'Next step', again: 'Start again',
-  consent: 'You can record yourself to compare. The recording stays on this phone, is used only here, and is deleted when you leave this letter. It is never sent anywhere.',
-  record: 'Record myself', recording: 'Stop recording', mine: 'Play my recording', discard: 'Delete my recording',
+  consent: 'You can record yourself to compare. The recording stays on this phone or in this browser, is used only here, and is deleted when you leave this letter. It is never sent anywhere.',
+  record: 'Record myself', recording: 'Stop recording', mine: 'Play my recording', stopMine: 'Stop', discard: 'Delete my recording',
+  again2: 'Record again', silent: 'No voice was heard. Check that the microphone is on, then try again.', recorded: 'Recorded. Go to the next step to compare it with the sound.',
   denied: 'The microphone was not allowed, so recording is off. You can still say it out loud.',
   noRecord: 'Recording yourself is not available here. You can still say it out loud.',
-  quizHear: 'Listen, then pick the letter', quizNone: 'The sound quiz needs a recording or a Punjabi voice on this phone, and neither is here yet.',
+  quizHear: 'Listen, then pick the letter', quizNone: 'The sound quiz needs a recording, or a Punjabi or Hindi voice on this phone, and none is here yet.',
 };
 
 // Hear it / Hear it slowly, with the name of the voice under them. With no sound at all it says so plainly and shows no button.
@@ -127,43 +123,12 @@ export function Barakhadi({ sound }: { sound: Sound }) {
   );
 }
 
-// The learner's own try, for comparing. Kept in a temporary file on this phone only; deleted on leaving, never uploaded.
-function useTry() {
-  const recorder = useAudioRecorder(RecordingPresets.HIGH_QUALITY);
-  const player = useAudioPlayer(null);
-  const [state, setState] = useState<'idle' | 'recording' | 'ready' | 'denied'>('idle');
-  const uri = useRef<string | null>(null);
-  const live = useRef(true);
-  const discard = useCallback(() => {
-    try { player.pause(); } catch {}
-    if (uri.current) { try { new File(uri.current).delete(); } catch {} uri.current = null; }
-    if (live.current) setState('idle');
-  }, [player]);
-  useEffect(() => { live.current = true; return () => { live.current = false; try { if (uri.current) new File(uri.current).delete(); } catch {} }; }, []);
-  const start = async () => {
-    try {
-      const ok = (await getRecordingPermissionsAsync()).granted || ((await explainFirst('microphone')) && (await requestRecordingPermissionsAsync()).granted);
-      if (!ok) { setState('denied'); return; }
-      await setAudioModeAsync({ playsInSilentMode: true, allowsRecording: true });
-      await recorder.prepareToRecordAsync();
-      recorder.record();
-      setState('recording');
-    } catch { setState('denied'); }
-  };
-  const stop = async () => {
-    try { await recorder.stop(); uri.current = recorder.uri; } catch {}
-    await setAudioModeAsync({ playsInSilentMode: true, allowsRecording: false }).catch(() => {});
-    if (live.current) setState(uri.current ? 'ready' : 'idle');
-  };
-  const playMine = () => { if (!uri.current) return; try { player.replace({ uri: uri.current }); player.play(); } catch {} };
-  return { state, start, stop, playMine, discard };
-}
-
 // Hear, repeat, compare for one letter, with the mouth position in words.
 export function Tutor({ letter, sound }: { letter: Letter; sound: Sound }) {
   const t = useTheme();
   const [step, setStep] = useState<TutorStep>('hear');
-  const mine = useTry();
+  // The learner's own try, for comparing: kept on this phone or browser only, deleted on leaving, never sent.
+  const mine = useClipRecorder();
   const { discard } = mine;
   useEffect(() => { setStep('hear'); discard(); }, [letter.glyph, discard]);
   if (!sound.enabled) return null;
@@ -186,18 +151,20 @@ export function Tutor({ letter, sound }: { letter: Letter; sound: Sound }) {
       {step !== 'repeat' ? <SpeakRow sound={sound} text={letter.glyph} name={letter.name} /> : null}
 
       {step === 'repeat' ? (
-        !CAN_RECORD ? <P muted>{S.noRecord}</P> : (
+        mine.state === 'unavailable' || !mine.canRecord ? <P muted>{S.noRecord}</P> : (
           <View style={{ gap: 10 }}>
             {mine.state === 'idle' || mine.state === 'denied' ? <P muted>{S.consent}</P> : null}
             {mine.state === 'denied' ? <P>{S.denied}</P> : null}
-            {mine.state === 'recording' ? <Button title={S.recording} icon="stop" tone="accent" onPress={mine.stop} /> : <Button title={S.record} icon="mic" tone="ghost" onPress={mine.start} />}
+            {mine.state === 'silent' ? <P>{S.silent}</P> : null}
+            {mine.state === 'recording' ? <Button title={S.recording} icon="stop" tone="accent" onPress={mine.stop} /> : <Button title={mine.state === 'ready' ? S.again2 : S.record} icon="mic" tone="ghost" onPress={mine.start} />}
+            {mine.state === 'ready' ? <P muted>{S.recorded}</P> : null}
           </View>
         )
       ) : null}
 
       {step === 'compare' && mine.state === 'ready' ? (
         <View style={{ gap: 10, marginTop: 10 }}>
-          <Button title={S.mine} icon="play" tone="ghost" onPress={mine.playMine} />
+          <Button title={mine.playing ? S.stopMine : S.mine} icon={mine.playing ? 'stop' : 'play'} tone="ghost" onPress={mine.playing ? mine.stopPlaying : mine.play} />
           <Button title={S.discard} icon="trash-outline" tone="ghost" onPress={mine.discard} />
         </View>
       ) : null}

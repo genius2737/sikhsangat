@@ -2,13 +2,15 @@
 // playing and the lines stay lit, and while a take is being recorded. Shown only with Learn Harmonium switched on.
 //
 // Honest limits, said on screen:
-//  - No tutor guidance here: no recording in the Library has its notes mapped (the harmonium melodies are the app's own
-//    exercises, none tied to a Shabad), so any notes shown would be guesses. Play by ear.
+//  - No tutor guidance here: the keys are free to play by ear. When this recording is one of the shabads in Learn
+//    Harmonium (feat_harmonium_shabads), the card says so and opens that lesson, where its notes are taught line by line.
 //  - The recording's key is not known: the singer sets Sa by ear, and there is no drone (one in another key clashes).
 //  - The take records the harmonium only through the microphone: with headphones on, only the singing is recorded
 //    unless the phone's speaker plays the harmonium. The harmonium is not scored here (Learn Harmonium scores it).
 import React, { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
+import { router } from 'expo-router';
+import { useShabads } from '@/harmonium/useShabads';
 import { MIN_TOUCH, SwitchRow, type, useTheme, radius } from '@/ui';
 import { useHarmonium, useInstrument } from '@/harmonium/hooks';
 import { Keyboard } from '@/harmonium/Keyboard';
@@ -19,7 +21,7 @@ import { stepVolume } from './singing';
 
 const pct = (v: number) => `${Math.round(v * 100)}%`;
 
-function Keys() {
+function Keys({ lessonId }: { lessonId: string | null }) {
   const t = useTheme();
   useInstrument({ alongside: true });
   const { state, settings } = useHarmonium();
@@ -39,9 +41,11 @@ function Keys() {
   return (
     <View style={{ gap: 8, marginTop: 6 }}>
       <Text style={[type.small, { color: t.onNavySub }]}>
-        No notes are mapped to this recording, so there is no tutor guidance here: play by ear. Set Sa to the ragi's key by
-        ear (it is the same Sa as in Learn Harmonium). Learn Harmonium has lessons and tunes with real notation, and scores your playing there.
+        {lessonId
+          ? 'Play by ear here. This recording is also a shabad in Learn Harmonium, with its notes worked out line by line: open it to hear each line and practise it.'
+          : 'No notes are mapped to this recording, so there is no tutor guidance here: play by ear. Set Sa to the ragi\'s key by ear (it is the same Sa as in Learn Harmonium). Learn Harmonium has lessons with notation, and scores your playing there.'}
       </Text>
+      {lessonId ? pill('Open the shabad\'s notes', 'Open this shabad in Learn Harmonium', () => router.push(`/harmonium/shabad?id=${encodeURIComponent(lessonId)}`), false) : null}
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
         <Text style={[type.small, { color: t.onNavy, width: 96 }]} accessibilityLiveRegion="polite">Sa: {name}</Text>
         {pill('Lower', `Sa lower, now ${spoken || name}`, () => pickSa(-1), sa <= 0)}
@@ -63,14 +67,15 @@ function Keys() {
   );
 }
 
-export default function KirtanHarmonium() {
+export default function KirtanHarmonium({ trackId }: { trackId: string }) {
   const t = useTheme();
   const [on, setOn] = useState(false);
+  const lesson = useShabads().lessons.find((l) => l.track === trackId) ?? null;
   return (
     <View style={{ marginTop: 16 }}>
       <Text style={[type.label, { color: t.onNavy, marginBottom: 4 }]}>Harmonium</Text>
       <SwitchRow label="Play harmonium along" detail="The kirtan keeps playing" value={on} onChange={setOn} labelStyle={{ color: t.onNavy }} detailColor={t.onNavySub} />
-      {on ? <Keys /> : null}
+      {on ? <Keys lessonId={lesson ? lesson.id : null} /> : null}
     </View>
   );
 }

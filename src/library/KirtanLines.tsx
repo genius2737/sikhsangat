@@ -174,7 +174,7 @@ export default function KirtanLines() {
               {on('sing_slow') ? <KirtanSpeed recording={busy} /> : null}
               {on('sing_log') ? <KirtanLog trackId={tm.id} /> : null}
               <KirtanSing tm={tm} current={view.current} now={now} onRecording={setRecording} onHearing={setHearing} />
-              {on('harmonium') ? <KirtanHarmonium /> : null}
+              {on('harmonium') ? <KirtanHarmonium trackId={tm.id} /> : null}
             </>
           ) : null}
         </>

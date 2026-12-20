@@ -41,6 +41,7 @@ function Home() {
   const [confirmReset, setConfirmReset] = useState(false);
   // One path (feat_learn_gurmukhi_v2): until the course is finished, it leads and the levels are its practice.
   const path = useCoursePath();
+  const content = useContent();
   if (!ready || (path.on && !path.ready)) return <Screen><Stack.Screen options={{ title: ct(LEARN_TITLE) }} /></Screen>;
   const lead = path.lead;
 
@@ -172,6 +173,12 @@ function Home() {
         <SwitchRow label="Easy mode" detail="Fewer bubbles, and a hint after the first try" value={state.mode === 'easy'} onChange={(v) => update({ mode: v ? 'easy' : 'normal' })} x={x} />
         <SwitchRow label="Calm motion" detail="Bubbles stay still (also on when your phone asks for reduced motion)" value={state.reduceMotion || !x.motion} onChange={(v) => update({ reduceMotion: v })} x={x} />
         {x.timerAllowed ? <SwitchRow label="Stopwatch" detail="Shows how long a round takes. Nothing ever runs out." value={state.timer} onChange={(v) => update({ timer: v })} x={x} /> : null}
+        {content.on('gurmukhi_record') && content.on('gurmukhi_sound') ? (
+          <Pressable onPress={() => router.push('/learn/record')} accessibilityRole="button" accessibilityLabel="Record the letters. For the person the owner chose; needs a recorder code." style={{ minHeight: 56, justifyContent: 'center' }}>
+            <Text style={[type.bodyStrong, { color: t.ink, fontSize: 15 * s }]}>Record the letters</Text>
+            <Text style={[type.small, { color: look.sub, fontSize: 14 * s }]}>For the person the owner chose to record the sounds (needs a recorder code)</Text>
+          </Pressable>
+        ) : null}
         <Pressable onPress={() => router.push('/learn/placement')} accessibilityRole="button" style={{ minHeight: 56, justifyContent: 'center' }}>
           <Text style={[type.bodyStrong, { color: t.ink, fontSize: 15 * s }]}>Take the placement check {state.placed ? `(last result: Level ${state.placed})` : ''}</Text>
         </Pressable>
