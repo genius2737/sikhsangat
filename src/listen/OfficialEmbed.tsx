@@ -10,9 +10,11 @@ import { WebView, type WebViewNavigation } from 'react-native-webview';
 import { embedMayLoad, isAllowedEmbed, isMapEmbed } from '@/links/embed';
 
 import { radius } from '@/theme';
+import { useNoWayOut } from '@/links/noWayOut';
 export const EMBED_HEIGHT = 170;
 
 export default function OfficialEmbed({ url, title, onFailed, height = EMBED_HEIGHT, label }: { url: string; title: string; onFailed: () => void; height?: number; label?: string; youtubeVolume?: number /* web only (OfficialEmbed.web.tsx) */ }) {
+  const noWayOut = useNoWayOut();
   const allowed = isAllowedEmbed(url) || isMapEmbed(url);
   // A player address off the allowlist is never loaded: the caller shows its "cannot play here" note.
   React.useEffect(() => { if (!allowed) onFailed(); }, [allowed, url]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -20,7 +22,7 @@ export default function OfficialEmbed({ url, title, onFailed, height = EMBED_HEI
   const allow = (req: WebViewNavigation & { isTopFrame?: boolean }) => embedMayLoad(url, req.url, req.isTopFrame);
   return (
     <View style={{ width: '100%', height, borderRadius: radius.card, overflow: 'hidden', backgroundColor: '#fff' }}>
-      <WebView
+      <WebView {...noWayOut}
         source={{ uri: url }}
         // originWhitelist ['*'] hands EVERY address to allow, which says no to anything but the player itself. A narrower
         // list would be worse: react-native-webview gives addresses outside its list to the phone (another app or the
@@ -33,7 +35,6 @@ export default function OfficialEmbed({ url, title, onFailed, height = EMBED_HEI
         mediaPlaybackRequiresUserAction
         setSupportMultipleWindows={false}
         javaScriptCanOpenWindowsAutomatically={false}
-        allowsLinkPreview={false}
         javaScriptEnabled
         domStorageEnabled
         cacheEnabled={false}

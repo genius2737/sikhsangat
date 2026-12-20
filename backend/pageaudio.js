@@ -3,7 +3,8 @@
 //
 //   GET /api/page-audio?url=<https page>
 //     200 { url, site, title, tracks: [{ title, artist, album, duration, audio, page, kind }], folders: [{ title, url }], readAt }
-//     400 not a page this reads; 502 the page could not be read (the app says so and offers Try again)
+//     400 not a page this reads; 404 the site no longer has the page; 502 the page could not be read (the app says so
+//     and offers Try again)
 //
 // What is read, and from where:
 //  - play.sikhnet.com track, album, playlist, collection and artist pages: the page's own data block (__NEXT_DATA__).
@@ -253,6 +254,7 @@ function create({ now = () => Date.now(), get = null } = {}) {
         target = next;
         continue;
       }
+      if (r.status === 404 || r.status === 410) throw Object.assign(new Error(`status ${r.status}`), { code: 'GONE' });
       if (r.status !== 200) throw new Error(`status ${r.status}`);
       const out = readPage(start.site, r.body || '', target.href);
       if (out.unreadable) throw new Error('page data not found');
@@ -282,6 +284,9 @@ function create({ now = () => Date.now(), get = null } = {}) {
           const r = await run(start);
           return { ok: true, answer: { status: 200, body: { url: r.url, site: start.site, title: r.title, tracks: r.tracks, folders: r.folders, readAt: new Date(now()).toISOString() } } };
         } catch (e) {
+          // A page the site no longer has is told apart, so the app does not offer Try again for it (not 502, which
+          // some proxies replace with a page of their own).
+          if (e && e.code === 'GONE') return { ok: false, answer: { status: 404, body: { error: 'The site no longer has this page', reason: 'gone' } } };
           return { ok: false, answer: { status: 502, body: { error: 'The page could not be read just now', reason: e && e.code === 'ENOTALLOWED' ? 'address not allowed' : 'could not be read' } } };
         } finally { free(); }
       })().finally(() => pending.delete(key)));

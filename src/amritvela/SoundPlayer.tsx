@@ -8,9 +8,11 @@ import Constants from 'expo-constants';
 import { isSoundCloudFrame, isSoundPlayerAddress, playerBaseUrl, readSoundMessage, soundcloudHtml, TEXT, type SoundReport } from './logic';
 
 import { radius } from '@/theme';
+import { useNoWayOut } from '@/links/noWayOut';
 const APP_ID = Constants.expoConfig?.android?.package ?? Constants.expoConfig?.ios?.bundleIdentifier;
 
 export default function SoundPlayer({ onReport, volume = 100 }: { volume?: number; onReport: (r: SoundReport) => void }) {
+  const noWayOut = useNoWayOut();
   const source = useMemo(() => ({ html: soundcloudHtml(), baseUrl: playerBaseUrl(APP_ID) }), []);
   const base = source.baseUrl;
   // The app's Volume (0-100), through the player's own volume API in our page (window.ssSetVolume).
@@ -26,7 +28,7 @@ export default function SoundPlayer({ onReport, volume = 100 }: { volume?: numbe
   };
   return (
     <View style={{ width: '100%', height: 400, borderRadius: radius.card, overflow: 'hidden' }}>
-      <WebView
+      <WebView {...noWayOut}
         ref={web}
         source={source}
         onLoadEnd={() => set(volume)}

@@ -120,6 +120,14 @@ const views = found.length >= 0 ? files().filter((f) => /<WebView\b/.test(fs.rea
 const loose = views.filter((f) => { const t = fs.readFileSync(f, 'utf8'); return !/originWhitelist=\{\['\*'\]\}/.test(t) || !/onShouldStartLoadWithRequest=/.test(t); });
 for (const f of loose) console.error('  WebView without originWhitelist [\'*\'] and its own check:', path.relative(ROOT, f));
 ok(views.length > 0 && loose.length === 0, `every WebView (${views.length}) decides every address itself`);
+// 19 Dec 2026: every WebView spreads noWayOut (src/links/noWayOut.ts), which closes the ways out that never reach
+// onShouldStartLoadWithRequest: the long-press preview and sheet, system links on phone numbers, and the selection menu.
+const spread = views.filter((f) => { const t = fs.readFileSync(f, 'utf8'); return (t.match(/<WebView(?=[\s>])(?!\s*\|)/g) || []).length !== (t.match(/<WebView \{\.\.\.noWayOut\}/g) || []).length; });
+for (const f of spread) console.error('  WebView without {...noWayOut}:', path.relative(ROOT, f));
+ok(spread.length === 0, 'every WebView spreads noWayOut');
+const nwo = fs.readFileSync(path.join(ROOT, 'src', 'links', 'noWayOut.ts'), 'utf8');
+ok(/allowsLinkPreview: false/.test(nwo) && /dataDetectorTypes: 'none'/.test(nwo) && /menuItems: \[\{ label: copy, key: 'copy' \}\]/.test(nwo) && /pa: 'ਕਾਪੀ ਕਰੋ'/.test(nwo)
+  && /-webkit-touch-callout:none/.test(nwo) && /injectedJavaScriptBeforeContentLoadedForMainFrameOnly: false/.test(nwo), 'noWayOut: no link preview, no system links, Copy (in the app’s language) as the only selection item, no touch callout in any frame');
 
 // ---------- media rules (owner request v5, part 1.2 and 1.3) ----------
 // The media code paths: the app, the website, the TV page, and the dashboard's player and its rules.

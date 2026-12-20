@@ -4,7 +4,7 @@
 import React from 'react';
 import { Pressable, ScrollView, Text, View, useWindowDimensions } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { Stack, router, useLocalSearchParams } from 'expo-router';
+import { Redirect, Stack, router, useLocalSearchParams } from 'expo-router';
 import { Card, MIN_TOUCH, P, Screen, type, useTheme } from '@/ui';
 import { LINK_TEXT, linkKind, siteName, sourceLine } from '@/links/logic';
 import Viewer from '@/links/Viewer';
@@ -17,6 +17,7 @@ import ExternalPlayer from '@/inapp/ExternalPlayer';
 import { playerPlan } from '@/inapp/logic';
 import Recordings from '@/pageaudio/Recordings';
 import { opensAsRecordings } from '@/pageaudio/logic';
+import { appScreen } from '@/links/plan';
 
 const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) || '';
 
@@ -46,6 +47,9 @@ export default function View_() {
   );
   // A SikhNet Play or SikhLive.com page is our own Recordings screen: its recordings play in the app's player
   // (src/pageaudio). page=1 is that screen's own "Show the page in the app" (phones), which shows the page itself here.
+  // SikhNet Play's home or radio page is the app's own screen for it (a link opened straight at /view).
+  const screen = one(p.page) !== '1' ? appScreen(url) : null;
+  if (screen) return <Redirect href={screen} />;
   if (opensAsRecordings(url) && one(p.page) !== '1') return <View style={{ flex: 1, backgroundColor: t.bg }}>{header}<Recordings url={url} title={one(p.title)} /></View>;
   // SoundCloud links play in SoundCloud's official widget inside our own player screen (src/inapp).
   const plan = on('inapp_external_player') ? playerPlan(url, Platform.OS) : null;
@@ -62,7 +66,7 @@ export default function View_() {
         <Text numberOfLines={2} style={[type.small, { color: t.sub, flex: 1 }]}>{sourceLine(url, one(p.source))}</Text>
       </View>
       {embed ? <EmbedView url={url} title={title} /> : (
-        <Viewer url={url} source={source} title={one(p.title)}
+        <Viewer url={url} source={source} title={one(p.title)} asPage={one(p.page) === '1'}
           fallback={one(p.published) ? <StoryCard title={title} snippet={one(p.snippet)} paper={one(p.source) || source} published={one(p.published)} note={LINK_TEXT.storyNote(one(p.source) || source)} /> : undefined} />
       )}
     </View>

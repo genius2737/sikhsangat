@@ -125,7 +125,14 @@ eq(www.folders, [{ title: 'B', url: 'https://sikhlive.com/b.htm' }], 'reached by
   eq((await A.read('https://play.sikhnet.com/album/http')).status, 502, 'a SikhNet redirect to plain http is refused');
   eq((await A.read('https://play.sikhnet.com/album/port')).status, 502, 'a redirect to another port is refused');
   eq((await A.read('https://play.sikhnet.com/album/home')).status, 502, 'a redirect to a page that is not read (the home page) is a failure, not its content');
-  eq((await A.read('https://play.sikhnet.com/album/gone')).status, 502, 'a missing page is a failure');
+  const gone = await A.read('https://play.sikhnet.com/album/gone');
+  eq(gone.status, 404, 'a page the site no longer has is told apart');
+  eq(gone.body.reason, 'gone', 'with the reason gone');
+  const g0 = calls.length;
+  await A.read('https://play.sikhnet.com/album/gone');
+  eq(calls.length, g0, 'a gone answer is kept like a failure');
+  await A.read('https://play.sikhnet.com/album/gone', { fresh: true });
+  eq(calls.length, g0 + 1, 'and asked again with fresh');
   eq((await A.read('https://play.sikhnet.com/album/boom')).status, 502, 'a failing site is a failure, not a crash');
   const before = calls.length;
   await A.read('https://play.sikhnet.com/album/boom');

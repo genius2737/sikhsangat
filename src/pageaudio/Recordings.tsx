@@ -25,7 +25,7 @@ export default function Recordings({ url, title }: { url: string; title: string 
   const { view, retry } = usePageAudio(url);
   const lang = useAppLang();
   if (view.state === 'loading') return <ScrollView contentContainerStyle={{ padding: 16 }}><StateNote kind="loading" body={words('loading', lang)} /></ScrollView>;
-  if (view.state === 'failed') return <NotPlayable url={url} title={title} body={words(view.why, lang)} onRetry={view.why === 'noServer' ? undefined : retry} />;
+  if (view.state === 'failed') return <NotPlayable url={url} title={title} body={words(view.why, lang)} onRetry={view.why === 'noServer' || view.why === 'gone' ? undefined : retry} />;
   const a = view.answer;
   if (!a.tracks.length && !a.folders.length) return <NotPlayable url={url} title={title} body={words('empty', lang)} onRetry={retry} />;
   return <List a={a} title={title} />;

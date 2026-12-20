@@ -8,9 +8,11 @@ import Constants from 'expo-constants';
 import { isPlayerAddress, playerBaseUrl, playerHtml, readMessage, TEXT, type PlayerReport } from './logic';
 
 import { radius } from '@/theme';
+import { useNoWayOut } from '@/links/noWayOut';
 const APP_ID = Constants.expoConfig?.android?.package ?? Constants.expoConfig?.ios?.bundleIdentifier;
 
 export default function AmritvelaPlayer({ onReport, volume = 100 }: { volume?: number; onReport: (r: PlayerReport) => void }) {
+  const noWayOut = useNoWayOut();
   const source = useMemo(() => ({ html: playerHtml(), baseUrl: playerBaseUrl(APP_ID) }), []);
   const base = source.baseUrl;
   // The app's Volume (0-100), through the player's own volume API in our page (window.ssSetVolume).
@@ -28,7 +30,7 @@ export default function AmritvelaPlayer({ onReport, volume = 100 }: { volume?: n
 
   return (
     <View style={{ width: '100%', aspectRatio: 16 / 9, backgroundColor: '#000', borderRadius: radius.card, overflow: 'hidden' }}>
-      <WebView
+      <WebView {...noWayOut}
         ref={web}
         source={source}
         onLoadEnd={() => set(volume)}

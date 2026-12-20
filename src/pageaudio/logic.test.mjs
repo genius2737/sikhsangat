@@ -61,7 +61,7 @@ test('the player list: audio only, in order, with a stable key and the source na
   assert.equal(siteLabel('play.sikhnet.com'), 'SikhNet Play');
 });
 test('words: English, Punjabi and Hindi for every line; placeholders filled', () => {
-  for (const k of ['loading', 'playAll', 'recordings', 'videos', 'more', 'playsHere', 'videoHere', 'opens', 'failed', 'busy', 'offline', 'noServer', 'empty', 'retry', 'showPage', 'search', 'close', 'credit']) {
+  for (const k of ['loading', 'playAll', 'recordings', 'videos', 'more', 'playsHere', 'videoHere', 'opens', 'failed', 'busy', 'offline', 'noServer', 'gone', 'empty', 'retry', 'showPage', 'search', 'close', 'credit']) {
     for (const l of ['en', 'pa', 'hi']) assert.ok(words(k, l).length > 1, `${k}.${l}`);
   }
   assert.equal(words('search', 'en', { t: 'Japji' }), 'Search the app for “Japji”');
