@@ -37,13 +37,19 @@ export default function DailyQuote() {
   const load = useCallback(() => {
     if (!enabled) return;
     setLoading(true); setProblem('');
+    const today = indiaDate();
     const fromBaniDB = () => getHukamnamaWithMeta().then((m) => {
-      const d = dayFromBaniDB(m, indiaDate());
+      // A saved copy without a date cannot be placed in time: it is not shown as today's.
+      if (m.fromCache && !m.date) throw new Error('saved copy has no date');
+      const d = dayFromBaniDB(m, today);
       if (!d) throw new Error('no lines');
-      return { day: d, fromCache: m.fromCache && m.date !== null && m.date < indiaDate() };
+      return { day: d, fromCache: m.fromCache && d.date < today };
     });
-    // Our server first when Today's Hukamnama is on (same day as that screen); BaniDB when it has nothing.
-    (serverDay ? loadDay('today').catch(fromBaniDB) : fromBaniDB())
+    // Our server first when Today's Hukamnama is on (same day as that screen); BaniDB when it has nothing, or when the
+    // server's answer is an older saved copy (the newer of the two days is shown).
+    const fromServer = () => loadDay('today').then((r) => (r.fromCache && r.day.date < today
+      ? fromBaniDB().then((b) => (b.day.date > r.day.date ? b : r), () => r) : r));
+    (serverDay ? fromServer().catch(fromBaniDB) : fromBaniDB())
       .then((r) => { setDay(r.day); setFromCache(r.fromCache); })
       .catch(() => { setDay(null); setProblem('failed'); })
       .finally(() => setLoading(false));

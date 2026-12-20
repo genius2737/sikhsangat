@@ -82,7 +82,7 @@ assert.ok(HEADING_MIN >= 2);
 const one = { gurmukhi: 'ਅ', translit: 'a', hindiTranslit: '', english: 'A' };
 assert.equal(lineIn(one, 'roman'), 'a'); assert.equal(lineIn(one, 'devanagari'), 'ਅ'); assert.equal(lineIn(one, 'english'), 'A');
 
-// 5. Wiring: off by default, in the admin list, and the reader reads it.
+// 5. Wiring: on by default (20 Dec 2026), in the admin list, and the reader reads it.
 assert.match(read('../content.tsx'), /feat_path_side_pane: 'on'/);
 assert.match(read('../../backend/server.js'), /key: 'feat_path_side_pane'/);
 assert.match(read('../Reader.tsx'), /on\('path_side_pane'\)/);

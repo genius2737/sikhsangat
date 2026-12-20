@@ -1,4 +1,4 @@
-// Daily Gurbani quote and wallpaper (feat_daily_quote, off by default): one Pangti of the day, taken from the day's
+// Daily Gurbani quote and wallpaper (feat_daily_quote, on by default since 20 Dec 2026): one Pangti of the day, taken from the day's
 // Hukamnama (src/dailyhukamnama). The Gurmukhi is used exactly as BaniDB gives it. The meaning comes from the same
 // data in the chosen language (Punjabi, English or Hindi). Pure functions, no network.
 import { aidsFor, isLang, isHeading, SGPC_PAGE, type HukamDay, type HukamLine, type Lang } from '../dailyhukamnama/logic.ts';

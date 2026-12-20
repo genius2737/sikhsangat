@@ -29,7 +29,7 @@ export function EmbedView({ url, title }: { url: string; title: string }) {
       ) : null}
       {failed ? (
         <View style={{ gap: 8 }} accessibilityLiveRegion="polite">
-          <Text style={[type.body, { color: t.ink }]}>{LINK_TEXT.embedFailed(e.provider)}</Text>
+          <Text style={[type.body, { color: t.ink }]}>{e.kind === 'map' ? LINK_TEXT.mapFailed(e.provider) : LINK_TEXT.embedFailed(e.provider)}</Text>
           <Button title={LINK_TEXT.retry} icon="refresh" tone="ghost" onPress={() => { setFailed(false); setTries((n) => n + 1); }} />
         </View>
       ) : (
