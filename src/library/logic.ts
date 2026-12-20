@@ -184,3 +184,15 @@ export const totalBytes = (saved: { size: number }[]) => saved.reduce((sum, s) =
 // Wi-Fi only: a download starts on Wi-Fi or a cable; on mobile data, or when the type is not known, it waits.
 export const canDownload = (wifiOnly: boolean, network: 'wifi' | 'other' | 'unknown') => !wifiOnly || network === 'wifi';
 export const parseWifiOnly = (raw: string | null) => raw === 'true';
+// Downloads waiting for Wi-Fi, kept on the phone so they still start on Wi-Fi after the app was closed. At most
+// WAIT_MAX tracks, each once, newest last; a damaged entry is dropped.
+export const WAIT_MAX = 200;
+export function parseWaiting(raw: string | null): LibraryTrack[] {
+  try {
+    const seen = new Set<string>();
+    return list(raw ? JSON.parse(raw) : []).map(parseTrack).filter((t): t is LibraryTrack => !!t && !seen.has(t.id) && !!seen.add(t.id)).slice(-WAIT_MAX);
+  } catch { return []; }
+}
+// What to start now: the waiting tracks that are not saved or busy, one at a time, oldest first.
+export const nextWaiting = (waiting: LibraryTrack[], saved: { id: string }[], busy: Record<string, unknown>) =>
+  waiting.find((t) => !busy[t.id] && !saved.some((s) => s.id === t.id)) ?? null;

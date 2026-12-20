@@ -69,3 +69,10 @@ export function attach(
   } catch {}
   return () => { for (const a of Object.keys(handlers)) { try { ms.setActionHandler(a, null); } catch {} } };
 }
+
+// The position bar alone (after a seek or a pause). Nothing for a live stream or an unknown length.
+export function setPositionState(ms: Session | null, duration: number, position: number) {
+  try {
+    if (ms?.setPositionState && duration > 0 && isFinite(duration)) ms.setPositionState({ duration, position: Math.max(0, Math.min(position, duration)), playbackRate: 1 });
+  } catch {}
+}

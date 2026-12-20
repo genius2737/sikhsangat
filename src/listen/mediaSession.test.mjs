@@ -1,12 +1,12 @@
-// Web lock-screen controls (feat_lockscreen_controls): off by default, wired into the shared player, only offers what works.
+// Web lock-screen controls (feat_lockscreen_controls): on by default, wired into the shared player, only offers what works.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 
 const read = (p) => fs.readFileSync(new URL(p, import.meta.url), 'utf8');
 
-test('feat_lockscreen_controls is off by default and listed in the dashboard', () => {
-  assert.match(read('../content.tsx'), /feat_lockscreen_controls: 'off'/);
+test('feat_lockscreen_controls is on by default and listed in the dashboard', () => {
+  assert.match(read('../content.tsx'), /feat_lockscreen_controls: 'on'/);
   assert.match(read('../../backend/server.js'), /key: 'feat_lockscreen_controls'/);
 });
 test('the shared player attaches the session only on the web with the switch on', () => {

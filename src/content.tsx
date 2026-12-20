@@ -50,7 +50,7 @@ const DEFAULT_CONFIG: Config = {
   // Shipped and on by default: the Kirtan library (Listen > Kirtan and More), Katha and Videos (docs/MEDIA-FOLDERS.md), and
   // the one Sikh History folder (Home and More; docs/SIKH-HISTORY.md).
   feat_kirtan_library: 'on', feat_katha: 'on', feat_videos: 'on', feat_history: 'on',
-  feat_listen: 'off', feat_calendar: 'off', feat_gurmukhi: 'on', feat_library: 'off', feat_games: 'off', feat_harmonium: 'off', feat_familytree: 'off', feat_pothi: 'off', feat_affirmations: 'off', feat_accounts: 'off', feat_social_login: 'off', feat_points: 'off', feat_voice: 'off', feat_amritvela: 'on', feat_radio: 'off', feat_radio_volume: 'off', feat_admin_volume: 'off', feat_vyakhya: 'off', feat_feedback: 'off', feat_sources: 'on', feat_search: 'off', feat_paath_audio: 'off', feat_bani_folders: 'off', feat_my_nitnem: 'off', feat_keyboard: 'off', feat_keypads: 'off', feat_three_scripts: 'off', feat_gutkas_pothi: 'on', feat_sikhnet_links: 'on', feat_amritvela_local: 'off', feat_fav_folders: 'off', feat_nitnem_folder: 'off', feat_clean_names: 'on', feat_gurmukhi_sound: 'on', feat_bani_audio_fix: 'on', feat_granths_regroup: 'on', // Gurmukhi, Roman and Devanagari lines with meanings, switchable in the reader and Nitnem
+  feat_listen: 'on', feat_calendar: 'off', feat_gurmukhi: 'on', feat_library: 'on', feat_games: 'off', feat_harmonium: 'off', feat_familytree: 'off', feat_pothi: 'off', feat_affirmations: 'off', feat_accounts: 'off', feat_social_login: 'off', feat_points: 'off', feat_voice: 'off', feat_amritvela: 'on', feat_radio: 'on', feat_radio_volume: 'off', feat_admin_volume: 'off', feat_vyakhya: 'off', feat_feedback: 'off', feat_sources: 'on', feat_search: 'off', feat_paath_audio: 'off', feat_bani_folders: 'off', feat_my_nitnem: 'off', feat_keyboard: 'off', feat_keypads: 'off', feat_three_scripts: 'off', feat_gutkas_pothi: 'on', feat_sikhnet_links: 'on', feat_amritvela_local: 'off', feat_fav_folders: 'off', feat_nitnem_folder: 'off', feat_clean_names: 'on', feat_gurmukhi_sound: 'on', feat_bani_audio_fix: 'on', feat_granths_regroup: 'on', // Gurmukhi, Roman and Devanagari lines with meanings, switchable in the reader and Nitnem
   feat_easy_mode: 'off', // Easy Home: a short Home with a few big rows (Hukamnama, Nitnem, kirtan, favourites, Gurdwaras, search, text size)
   feat_display_settings: 'off', // Settings > Display: app and translation text size, line spacing, Home sections, layout, reading width, theme, motion (src/display)
   feat_home_nitnem_now: 'off', // Nitnem for this time of day on Home (morning, evening or night banis with a View all link; needs Nitnem on)
@@ -61,16 +61,16 @@ const DEFAULT_CONFIG: Config = {
   feat_seva_private_diary: 'off', // Seva page: hide points and streak, show private diary wording
   feat_reminders_fix: 'on', // Calendar reminders that work: set, list, edit, delete, repeat yearly, on the day or 1 day before, phone and web, Nitnem daily reminder
   feat_seek10: 'off', // Back 10 s / Forward 10 s on the mini player and the reader's audio bar (the full player has them already)
-  feat_lockscreen_controls: 'off', // web: Play, Pause, Next, Previous, title and ragi on the lock screen / notification (browser Media Session)
+  feat_lockscreen_controls: 'on', // web: Play, Pause, Next, Previous, title and ragi on the lock screen / notification (browser Media Session); on since 20 Dec
   feat_repeat_all: 'off',
-  feat_kirtan_alarm: 'off', // Gurbani alarm: a weekly wake-up notification that opens the player and starts a chosen kirtan
+  feat_kirtan_alarm: 'on', // Gurbani alarm: a weekly wake-up notification that opens the player and starts a chosen kirtan
   feat_calendar_nanakshahi: 'off', // Nanakshahi date and month list on the Calendar (2003 Nanakshahi date and months, and every event of the month shown; needs Calendar on)
   feat_practice_score: 'off',
   feat_sing_guide: 'on', // Tune guide in kirtan karaoke: the ragi's own notes for the lit line, your note while you sing (needs the PC tune files)
   feat_sing_turns: 'on', // Sing after the ragi in kirtan karaoke: the ragi sings a line, the app pauses, you sing it back
   feat_sing_slow: 'on', // Practice speed in kirtan karaoke: 75% or 90% with the pitch kept (takes are recorded at normal speed)
   feat_sing_log: 'on', // Practice log in kirtan karaoke: your tune-guide and turns sessions, kept on this phone only
-  feat_resume_listening: 'off', // Continue card on Home and Listen resumes the last track at its saved position (kept on this phone only)
+  feat_resume_listening: 'on', // Continue card on Home and Listen resumes the last track at its saved position (kept on this phone only)
   feat_harmonium_tutor_landscape: 'off',
   feat_gurdwara_details: 'on', // Gurdwara finder: a details panel per place with directions (in-app OpenStreetMap), and phone / website when OpenStreetMap has them
   feat_share_card: 'off',
@@ -91,7 +91,7 @@ const DEFAULT_CONFIG: Config = {
   feat_gurmukhi_record: 'on', // Learn Gurmukhi: a recorder the owner chose records each letter, sign and word in the app
   feat_harmonium_course_v2: 'on', // Learn Harmonium: chapters H11 to H13 (taal, your own Sa and singing, daily riyaz), held notes checked, honest labels
   feat_search_scopes: 'off', // search everywhere or only in this section, a box in every long list (src/search/scopes.ts)
-  feat_download_manager: 'off', // Downloads screen in Saved (sizes, storage used, delete all, retry) and Download only on Wi-Fi; phone app only
+  feat_download_manager: 'on', // Downloads screen in Saved (sizes, storage used, delete all, retry) and Download only on Wi-Fi; phone app only
   feat_a11y_pass: 'off',
   feat_simran_timer: 'off', // Timed Simran (choose minutes, start and pause, see the time against today's goal)
   feat_design_polish: 'on', // Home hero and quick tiles, skeleton loading, paper reading page, refined tab bar (job 121)
@@ -102,7 +102,7 @@ const DEFAULT_CONFIG: Config = {
   feat_titles_i18n: 'off', // track, album, folder, ragi and raag titles in Punjabi or Hindi (src/titles); needs a native reader
   feat_chrome_i18n: 'on', // Punjabi and Hindi words on the tab bar, Home, More, Simran and Listen (src/chrome/strings.ts); needs a native reader
   feat_daily_hukamnama: 'off', // Today's Hukamnama with SGPC's audio link (needs the server: the record per date is made there)
-  feat_radio_regions: 'off',
+  feat_radio_regions: 'on',
   feat_karaoke_scripts: 'off', // karaoke in three languages: Hindi words, Roman words, English and Hindi meaning under each Gurmukhi line, from BaniDB
   feat_daily_quote: 'on', // Pangti of the day as a card or wallpaper (from Today's Hukamnama on our server, else straight from BaniDB)
   feat_meanings_punjabi: 'off', // Punjabi meaning first, then Hindi and English, with a switch for each (karaoke rows and reader)
@@ -117,7 +117,7 @@ const DEFAULT_CONFIG: Config = {
   // Waiting for review (backend/review.js): the server sends 'review' only from the preview build, 'on' once approved.
   feat_sakhis_more: 'off', feat_historic_gurdwaras: 'off', feat_personalities: 'off', feat_sikh_terms: 'off',
   feat_onboarding: 'off', onboarding_welcome: 'once', // welcome tour and Welcome screen (src/onboarding); onboarding_welcome 'signedout' shows Welcome on every start while signed out
-  feat_bg_voice: 'off', // a calm voice reads the active lines quietly in the background; Run all day on Android (src/affirmations/BackgroundVoice.tsx)
+  feat_bg_voice: 'on', // a calm voice reads the active lines quietly in the background; Run all day on Android (src/affirmations/BackgroundVoice.tsx)
   feat_affirm_everywhere: 'off', // faint background affirmations on every screen, from the owner's own list (src/affirmations/BackgroundLayer.tsx)
   feat_sync_saved_simran: 'on', // Save my progress online also keeps Saved items and Simran counts (docs/ACCOUNTS.md); needs feat_accounts
   feat_affirm_edit: 'on', // change the ready affirmation lists and your own: edit, reorder, switch lines off, duplicate, reset; synced with an account (docs/AFFIRMATIONS.md)

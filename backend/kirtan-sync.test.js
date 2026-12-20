@@ -61,10 +61,12 @@ const wait = () => new Promise((r) => setTimeout(r, 30)); // file times must dif
 
 (async () => {
   for (let i = 0; i < 40; i++) { try { await fetch(base + '/api/version'); break; } catch { await new Promise((r) => setTimeout(r, 150)); } }
-  let r = await j('GET', `/api/library/track/${k1}/lines`);
+  let r = await j('POST', '/api/admin/login', { password: 'testpw' }); const t = r.j.token;
+  // The Library is on by default since 20 Dec: these checks are about the Kirtan library alone, so it is switched off.
+  r = await j('GET', '/api/admin/config', null, t); const cfg0 = { ...r.j, feat_library: 'off' };
+  await j('PUT', '/api/admin/config', cfg0, t);
+  r = await j('GET', `/api/library/track/${k1}/lines`);
   ok(r.s === 200, 'the Kirtan library is on by default: its karaoke lines are served while the Library is off');
-  r = await j('POST', '/api/admin/login', { password: 'testpw' }); const t = r.j.token;
-  r = await j('GET', '/api/admin/config', null, t); const cfg0 = r.j;
   // Next Ragi with only the Kirtan library on: one kirtan track, the kirtan ragi list and a ragi's kirtan tracks.
   const H = encodeURIComponent('Kirtan and Shabads');
   r = await j('GET', `/api/library/track/${k1}`); ok(r.s === 200 && r.j.artistId && r.j.heading === 'Kirtan and Shabads', 'Kirtan library on: a kirtan track is served for Next Ragi');

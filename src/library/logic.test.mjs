@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
   DEFAULT_CREDIT, KARAOKE_SCREEN, PAGE_SIZE, albumLabel, karaokeDetail, appendPage, artistDetail, filterArtists, hasMore, parseAlbums, parseArtists, parseBaniTracks, parseHeadings,
-  baniTag, canDownload, formatBytes, parseWifiOnly, totalBytes, parseSavedTracks, parseTrack, parseTracks, savedBaniTracks, savedFileName, savedWordsName, albumSubtitle, loadingFor, toListenItem, tracksQuery, withSaved, withoutSaved,
+  baniTag, canDownload, nextWaiting, parseWaiting, WAIT_MAX, formatBytes, parseWifiOnly, totalBytes, parseSavedTracks, parseTrack, parseTracks, savedBaniTracks, savedFileName, savedWordsName, albumSubtitle, loadingFor, toListenItem, tracksQuery, withSaved, withoutSaved,
 } from './logic.ts';
 import { friendlyError, isRecording, parseSaved, queueStep, subtitle } from '../listen/logic.ts';
 
@@ -196,3 +196,18 @@ test('download manager: sizes, storage total and the Wi-Fi only rule', () => {
 });
 
 console.log(`${n} library tests passed`);
+
+test('download manager: downloads waiting for Wi-Fi are kept and start one at a time', () => {
+  const tr = (id) => ({ id, title: `T ${id}`, artist: '', artistId: '', album: '', heading: 'Kirtan', url: `https://www.sikhlive.com/${id}.mp3`, page: '', credit: '', license: '' });
+  const w = parseWaiting(JSON.stringify([tr('a'), tr('b'), tr('a'), { id: 'x' }, null]));
+  assert.deepEqual(w.map((t) => t.id), ['a', 'b'], 'each once, damaged dropped');
+  assert.deepEqual(parseWaiting('{oops'), []);
+  assert.equal(parseWaiting(JSON.stringify(Array.from({ length: WAIT_MAX + 5 }, (_, i) => tr(`t${i}`)))).length, WAIT_MAX);
+  assert.equal(nextWaiting(w, [], {}).id, 'a');
+  assert.equal(nextWaiting(w, [{ id: 'a' }], {}).id, 'b', 'already saved: skipped');
+  assert.equal(nextWaiting(w, [], { a: true }).id, 'b', 'already downloading: skipped');
+  assert.equal(nextWaiting(w, [{ id: 'a' }, { id: 'b' }], {}), null);
+  const src = readFileSync(new URL('./offline.ts', import.meta.url), 'utf8');
+  assert.match(src, /addNetworkStateListener/, 'starts by itself on Wi-Fi');
+  assert.match(src, /if \(!on\) startWaiting\(\)/, 'starts at once when the Wi-Fi rule is switched off');
+});

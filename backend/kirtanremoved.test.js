@@ -95,6 +95,7 @@ async function serverTests() {
     await test('Delete a Portal: out of /api/kirtan; Restore brings it back', async () => {
       await post('delete', { ids: ['list:portal1'] });
       assert.deepEqual((await j('GET', '/api/kirtan')).j, []);
+      assert.deepEqual((await j('GET', '/api/kirtan-removed')).j.lists, ['portal1'], 'the Continue card learns the list row is gone');
       assert.equal((await admin()).portals.length, 0);
       assert.deepEqual((await post('restore', { ids: ['list:portal1'] })).j, { done: 1 });
       assert.equal((await j('GET', '/api/kirtan')).j.length, 1);

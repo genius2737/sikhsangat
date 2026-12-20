@@ -29,18 +29,19 @@ function runOtherTests() {
 (async () => {
   // Wait for the server to answer (up to 15 s), not a fixed 1.2 s: a busy PC starts it later.
   for (const t0 = Date.now(); Date.now() - t0 < 15000;) { try { await fetch(base + '/api/content'); break; } catch { await new Promise((r) => setTimeout(r, 200)); } }
-  let r = await j('GET', '/api/content'); ok(r.s === 200 && r.j.config.feat_listen === 'off' && r.j.config.feat_hukamnama === 'on', 'content served with MVP flags');
+  let r = await j('GET', '/api/content'); ok(r.s === 200 && r.j.config.feat_listen === 'on' && r.j.config.feat_speeches === 'off' && r.j.config.feat_hukamnama === 'on', 'content served with MVP flags');
   ok(r.j.config.accent === '#E3C06E', 'default accent is the design soft gold');
-  const defOn = ['hukamnama', 'nitnem', 'simran', 'sakhis', 'sggs', 'gurus', 'gurdwaras', 'names', 'gurmukhi'], defOff = ['listen', 'calendar', 'library', 'games', 'familytree'];
-  ok(defOn.every((f) => r.j.config['feat_' + f] === 'on') && defOff.every((f) => r.j.config['feat_' + f] === 'off'), 'default switches: sggs, gurus, gurdwaras, names, gurmukhi on (gurmukhi since 20 Dec 2026); listen, calendar, library, games, familytree off');
+  const defOn = ['hukamnama', 'nitnem', 'simran', 'sakhis', 'sggs', 'gurus', 'gurdwaras', 'names', 'gurmukhi', 'listen', 'radio', 'library'], defOff = ['calendar', 'games', 'familytree'];
+  ok(defOn.every((f) => r.j.config['feat_' + f] === 'on') && defOff.every((f) => r.j.config['feat_' + f] === 'off'), 'default switches: sggs, gurus, gurdwaras, names, gurmukhi on (gurmukhi since 20 Dec 2026), listen, radio and library on (since 20 Dec 2026); calendar, games, familytree off');
   r = await j('POST', '/api/admin/sakhis', { title: 'x', body: 'y' }); ok(r.s === 401, 'admin write needs auth');
   r = await j('POST', '/api/admin/login', { password: 'bad' }); ok(r.s === 401, 'wrong password rejected');
   r = await j('POST', '/api/admin/login', { password: 'testpw' }); const t = r.j.token; ok(!!t, 'login works');
   r = await j('POST', '/api/admin/sakhis', { title: 'T', body: 'B' }, t); ok(r.s === 201, 'create'); const id = r.j.id;
   r = await j('POST', '/api/admin/sakhis', { title: '' }, t); ok(r.s === 400, 'validation rejects empty title');
   r = await j('PUT', '/api/admin/sakhis/' + id, { title: 'T2', body: 'B' }, t); ok(r.s === 200 && r.j.title === 'T2', 'update');
-  r = await j('PUT', '/api/admin/config', { feat_listen: 'on' }, t); ok(r.s === 200 && r.j.feat_listen === 'on', 'toggle feature');
-  r = await j('GET', '/api/content'); ok(r.j.config.feat_listen === 'on' && r.j.sakhis.some((s) => s.id === id), 'changes visible to app');
+  r = await j('PUT', '/api/admin/config', { feat_listen: 'off' }, t); ok(r.s === 200 && r.j.feat_listen === 'off', 'toggle feature');
+  r = await j('GET', '/api/content'); ok(r.j.config.feat_listen === 'off' && r.j.sakhis.some((s) => s.id === id), 'changes visible to app');
+  r = await j('PUT', '/api/admin/config', { feat_listen: 'on' }, t); ok(r.s === 200 && r.j.feat_listen === 'on', 'toggle feature back on');
   r = await j('DELETE', '/api/admin/sakhis/' + id, null, t); ok(r.s === 200, 'delete');
 
   // sakhis: optional lesson field
@@ -293,10 +294,13 @@ function runOtherTests() {
     fs.writeFileSync(csv, lines.join('\r\n') + '\r\n');
     const imp = (args) => spawnSync(process.execPath, [path.join('scripts', 'import-library.js'), ...args], { cwd: __dirname, env: { ...process.env, DATA_DIR: dir }, encoding: 'utf8' });
 
-    r = await j('GET', '/api/library/headings'); ok(r.s === 404, 'library endpoints are off by default (feat_library off)');
+    // The Library is on by default since 20 Dec; switched off, its endpoints answer 404.
+    const cfgL = (await j('GET', '/api/admin/config', null, t)).j;
+    ok(cfgL.feat_library === 'on', 'the Library is on by default');
+    await j('PUT', '/api/admin/config', { ...cfgL, feat_library: 'off' }, t);
+    r = await j('GET', '/api/library/headings'); ok(r.s === 404, 'library endpoints are off with feat_library off');
     r = await j('GET', '/api/library/bani/2/tracks'); ok(r.s === 200 && Array.isArray(r.j), 'a bani page\'s recordings are served with the Library screen off (feat_bani_audio_fix, on by default)');
     r = await j('GET', '/api/library/track/000000000000'); ok(r.s === 404, 'the rest of the library stays off with the Library screen off');
-    const cfgL = (await j('GET', '/api/admin/config', null, t)).j;
     await j('PUT', '/api/admin/config', { ...cfgL, feat_library: 'on' }, t);
     r = await j('GET', '/api/library/headings'); ok(r.s === 200 && r.j.headings.length === 0, 'library is empty before an import');
 
@@ -480,14 +484,14 @@ function runOtherTests() {
   ok(raw.status === 200 && nonce && html.includes(`<script nonce="${nonce}">`) && raw.headers.get('x-frame-options') === 'DENY', 'dashboard has CSP nonce and frame protection');
 
   // schema + stats
-  r = await j('GET', '/api/admin/schema', null, t); ok(r.s === 200 && r.j.orderable.includes('gurus') && r.j.mvpOn.includes('feat_sakhis') && r.j.mvpOn.includes('feat_names') && !r.j.mvpOn.includes('feat_listen'), 'schema lists orderable collections and MVP flags');
+  r = await j('GET', '/api/admin/schema', null, t); ok(r.s === 200 && r.j.orderable.includes('gurus') && r.j.mvpOn.includes('feat_sakhis') && r.j.mvpOn.includes('feat_names') && r.j.mvpOn.includes('feat_listen') && !r.j.mvpOn.includes('feat_speeches'), 'schema lists orderable collections and MVP flags');
   ok(!r.j.mvpOn.includes('feat_familytree') && r.j.configFields.some((f) => f.key === 'feat_familytree' && f.options.join() === 'on,off'), 'family tree switch is listed for /admin and is not an MVP switch');
-  ok(!r.j.mvpOn.includes('feat_download_manager') && r.j.configFields.some((f) => f.key === 'feat_download_manager' && f.options.join() === 'on,off'), 'Download manager switch is listed for /admin and is off by default');
+  ok(r.j.mvpOn.includes('feat_download_manager') && r.j.configFields.some((f) => f.key === 'feat_download_manager' && f.options.join() === 'on,off'), 'Download manager switch is listed for /admin and is on by default');
   ok(!r.j.mvpOn.includes('feat_practice_score') && r.j.configFields.some((f) => f.key === 'feat_practice_score' && f.options.join() === 'on,off'), 'Practice score switch is listed for /admin and is off by default');
   ok(!r.j.mvpOn.includes('feat_affirmations') && r.j.configFields.some((f) => f.key === 'feat_affirmations' && f.options.join() === 'on,off'), 'Subliminal Affirmation switch is listed for /admin and is off by default');
   ok(!r.j.mvpOn.includes('feat_voice') && r.j.configFields.some((f) => f.key === 'feat_voice' && f.options.join() === 'on,off'), 'Voice Tutor switch is listed for /admin and is off by default');
   ok(r.j.mvpOn.includes('feat_amritvela') && r.j.configFields.some((f) => f.key === 'feat_amritvela' && f.options.join() === 'on,off'), 'Amritvela Trust switch is listed for /admin and is on by default (owner reports permission, 29 Nov 2026)');
-  ok(!r.j.mvpOn.includes('feat_radio') && r.j.configFields.some((f) => f.key === 'feat_radio' && f.options.join() === 'on,off'), 'Radio switch is listed for /admin and is off by default');
+  ok(r.j.mvpOn.includes('feat_radio') && r.j.configFields.some((f) => f.key === 'feat_radio' && f.options.join() === 'on,off'), 'Radio switch is listed for /admin and is on by default');
   r = await j('GET', '/api/admin/stats', null, t); const seedGurus = r.j.counts && r.j.counts.gurus;
   ok(r.s === 200 && typeof r.j.version === 'number' && seedGurus > 0, 'stats returns counts and version');
   r = await j('GET', '/api/admin/stats'); ok(r.s === 401, 'stats needs auth');

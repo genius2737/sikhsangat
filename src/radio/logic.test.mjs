@@ -188,10 +188,10 @@ test('rows set to the in-app player, or with no kind, are not Radio screen rows'
 });
 
 // ---------- the switch ----------
-test('feat_radio is off by default and wired like the other switches', () => {
-  assert.match(read('../content.tsx'), /feat_radio: 'off'/);
+test('feat_radio is on by default and wired like the other switches', () => {
+  assert.match(read('../content.tsx'), /feat_radio: 'on'/);
   const server = read('../../backend/server.js');
-  assert.ok(server.includes("key: 'feat_radio'") && !/MVP_ON = \[[^\]]*feat_radio/.test(server));
+  assert.ok(server.includes("key: 'feat_radio'") && /MVP_ON = \[[^\]]*'feat_radio'/.test(server));
   assert.match(read('../../backend/admin.html'), /feat_radio: '/);
   assert.match(read('../../app/(tabs)/more.tsx'), /on\('radio'\)[^\n]*href="\/radio"/);
   assert.match(read('../../app/_layout.tsx'), /name="radio"/);
@@ -256,10 +256,10 @@ test('recent list: newest first, no repeats, at most 10, junk dropped', () => {
   assert.deepEqual(cleanRecent([1, null, '', 'ok', 'ok']), ['ok']);
   assert.deepEqual(cleanRecent('nope'), []);
 });
-test('server: region is a validated select, the switch is off by default and the screen uses it only when on', () => {
+test('server: region is a validated select, the switch is on by default and the screen uses it only when on', () => {
   const seed = readFileSync(new URL('../../backend/listenseed.js', import.meta.url), 'utf8');
   assert.ok(seed.includes("key: 'region'") && seed.includes("RADIO_REGIONS = ['India', 'Canada', 'UK', 'USA', 'Australia']"));
-  assert.match(readFileSync(new URL('../content.tsx', import.meta.url), 'utf8'), /feat_radio_regions: 'off'/);
+  assert.match(readFileSync(new URL('../content.tsx', import.meta.url), 'utf8'), /feat_radio_regions: 'on'/);
   assert.ok(readFileSync(new URL('../../backend/server.js', import.meta.url), 'utf8').includes("key: 'feat_radio_regions'"));
   assert.ok(readFileSync(new URL('../../app/radio.tsx', import.meta.url), 'utf8').includes("feat_radio_regions === 'on'"));
 });

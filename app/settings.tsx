@@ -24,9 +24,11 @@ import { clearLastAng } from '@/sggsState';
 import { clearResume } from '@/listen/resumeStore';
 import { GOALS } from '@/simran/logic';
 import { DEFAULT_SETTINGS, FONT_STEP, MAX_FONT, MIN_FONT, clampFont } from '@/settings';
-import { useListenItems } from '@/listen/hooks';
 import { applyAlarm, loadAlarm, testAlarm } from '@/alarm/schedule';
-import { DAYS, LIMITS, SNOOZE_MINUTES, alarmSummary, cleanAlarm, type Alarm } from '@/alarm/logic';
+import { DAYS, LIMITS, SNOOZE_MINUTES, alarmSummary, cleanAlarm, pickedTrack, type Alarm } from '@/alarm/logic';
+import { useAlarmChoices } from '@/alarm/choices';
+import type { ListenItem } from '@/listen/logic';
+import { useAlarmText } from '@/alarm/useAlarmText';
 import { DEFAULT_AMRIT_MESSAGE, MESSAGE_MAX, formatTime, permissionHelp, sendTestNotification, useReminders, type Permission } from '@/notifications';
 
 // The whole row is the switch, so the words can be tapped too (audit M10).
@@ -125,70 +127,89 @@ function ReminderSettings() {
   );
 }
 
+// The alarm's picker: live stations and the Kirtan library's recordings, searched as you type. Mounted only while open,
+// so the Kirtan library is asked only then.
+function AlarmPicker({ onPick }: { onPick: (i: ListenItem) => void }) {
+  const t = useTheme();
+  const at = useAlarmText();
+  const [q, setQ] = useState('');
+  const { items, loading, offline } = useAlarmChoices(q, true);
+  return (
+    <View style={{ marginTop: 8 }}>
+      <TextBox value={q} onChangeText={setQ} placeholder={at('Search kirtan or radio')} placeholderTextColor={t.sub} accessibilityLabel={at('Search kirtan or radio')}
+        style={[type.body, { color: t.ink, minHeight: MIN_TOUCH, borderWidth: 1, borderColor: t.line, borderRadius: radius.chip, paddingHorizontal: 12 }]} />
+      {loading && !items.length ? <P muted>{at('Looking for your kirtan…')}</P> : null}
+      {!loading && !items.length ? <P muted>{q.trim() && !offline ? at('Nothing matches your search.') : at('No kirtan is loaded yet. Check your internet and open Settings again.')}</P> : null}
+      {items.map((i) => (
+        <Pressable key={i.key} accessibilityRole="button" accessibilityLabel={at('Use {title}', { title: i.title })} style={{ minHeight: MIN_TOUCH, justifyContent: 'center', paddingVertical: 4 }}
+          onPress={() => onPick(i)}>
+          <Text style={[type.body, { color: t.ink }]}>{i.title}</Text>
+          {i.artist || i.kind === 'radio' ? <Text style={[type.small, { color: t.sub }]}>{i.kind === 'radio' ? i.note : i.artist}</Text> : null}
+        </Pressable>
+      ))}
+    </View>
+  );
+}
+
 // Gurbani alarm (feat_kirtan_alarm): time, days, a kirtan or radio station, snooze, Off and Test. Plain words about the phone's limits.
+// The website shows only a note: a web page cannot wake anyone while it is closed, so it offers no switch that would not work.
 function AlarmSettings() {
   const t = useTheme();
-  const { all } = useListenItems();
+  const at = useAlarmText();
   const [a, setA] = useState<Alarm | null>(null);
-  const [q, setQ] = useState('');
   const [picking, setPicking] = useState(false);
   const [note, setNote] = useState('');
-  useEffect(() => { loadAlarm().then(setA); }, []);
-  if (!a) return <P muted>Loading…</P>;
+  useEffect(() => { if (Platform.OS !== 'web') loadAlarm().then(setA); }, []);
+  if (Platform.OS === 'web') {
+    return (
+      <>
+        <SectionTitle title={at('Gurbani alarm')} />
+        <ListGroup><P muted style={{ paddingVertical: 8 }}>{at('The Gurbani alarm works in the Sangat Saathi app on your phone. A web page cannot wake you while it is closed.')}</P></ListGroup>
+      </>
+    );
+  }
+  if (!a) return <P muted>{at('Starting…')}</P>;
   const apply = async (next: Alarm, ask = false) => {
     const clean = cleanAlarm(next);
     setA(clean);
-    const res = await applyAlarm(clean, ask);
+    const res = await applyAlarm(clean, ask, at);
     setA(res.alarm);
-    if (res.permission !== 'granted') tell('Notifications are off', permissionHelp());
+    if (res.permission !== 'granted') tell(at('Notifications are off'), permissionHelp());
     return res;
   };
   const turnOn = async (v: boolean) => {
-    if (v && !a.track) { setNote('Choose a kirtan first.'); setPicking(true); return; }
-    if (v && !a.days.length) { setNote('Choose at least one day.'); return; }
+    if (v && !a.track) { setNote(at('Choose a kirtan first.')); setPicking(true); return; }
+    if (v && !a.days.length) { setNote(at('Choose at least one day.')); return; }
     setNote('');
     await apply({ ...a, enabled: v }, v);
   };
   const toggleDay = (n: number) => apply({ ...a, days: a.days.includes(n) ? a.days.filter((d) => d !== n) : [...a.days, n] });
-  const shown = all.filter((i) => `${i.title} ${i.artist}`.toLowerCase().includes(q.trim().toLowerCase())).slice(0, 30);
   const test = async () => {
-    const r = await testAlarm(a);
-    if (r === 'no-track') { setNote('Choose a kirtan first.'); setPicking(true); }
-    else if (r === 'granted') tell('Test sent', 'The alarm notification arrives in about 5 seconds. Tap it to start the kirtan.');
-    else tell('Notifications are off', permissionHelp());
+    const r = await testAlarm(a, at);
+    if (r === 'no-track') { setNote(at('Choose a kirtan first.')); setPicking(true); }
+    else if (r === 'granted') tell(at('Test sent'), at('The alarm notification arrives in about 5 seconds. Tap it to start the kirtan.'));
+    else tell(at('Notifications are off'), permissionHelp());
   };
+  const time = formatTime(a.hour, a.minute);
   return (
     <>
-      <SectionTitle title="Gurbani alarm" />
+      <SectionTitle title={at('Gurbani alarm')} />
       <ListGroup>
-        <Toggle label={`Alarm at ${formatTime(a.hour, a.minute)}${a.enabled ? '' : ' (off)'}`} value={a.enabled} onChange={turnOn} />
+        <Toggle label={a.enabled ? at('Alarm at {time}', { time }) : at('Alarm at {time} (off)', { time })} value={a.enabled} onChange={turnOn} />
         <View style={{ paddingVertical: 8 }}>
-        <TimePicker label="Gurbani alarm" hour={a.hour} minute={a.minute} onChange={(hour, minute) => apply({ ...a, hour, minute })} />
-        <Text style={[type.label, { color: t.ink, marginTop: 8 }]}>Days</Text>
-        <Row style={{ flexWrap: 'wrap', marginTop: 6 }}>{DAYS.map((d) => <Pill key={d.n} label={d.short} accessibilityLabel={d.long} active={a.days.includes(d.n)} onPress={() => toggleDay(d.n)} />)}</Row>
-        <Text style={[type.label, { color: t.ink, marginTop: 8 }]}>Kirtan</Text>
-        <Button title={a.track ? a.track.title : 'Choose a kirtan'} tone="ghost" icon="musical-notes-outline" onPress={() => setPicking(!picking)} style={{ marginTop: 6 }} />
-        {picking ? (
-          <View style={{ marginTop: 8 }}>
-            <TextBox value={q} onChangeText={setQ} placeholder="Search kirtan or radio" placeholderTextColor={t.sub} accessibilityLabel="Search kirtan or radio"
-              style={[type.body, { color: t.ink, minHeight: MIN_TOUCH, borderWidth: 1, borderColor: t.line, borderRadius: radius.chip, paddingHorizontal: 12 }]} />
-            {!all.length ? <P muted>No kirtan is loaded yet. Check your internet and open Settings again.</P> : null}
-            {all.length && !shown.length ? <P muted>Nothing matches your search.</P> : null}
-            {shown.map((i) => (
-              <Pressable key={i.key} accessibilityRole="button" accessibilityLabel={`Use ${i.title}`} style={{ minHeight: MIN_TOUCH, justifyContent: 'center' }}
-                onPress={() => { setPicking(false); setQ(''); setNote(''); apply({ ...a, track: { key: i.key, title: i.title } }); }}>
-                <Text style={[type.body, { color: t.ink }]}>{i.title}</Text>
-              </Pressable>
-            ))}
-          </View>
-        ) : null}
-        <Text style={[type.label, { color: t.ink, marginTop: 8 }]}>Snooze</Text>
-        <Row style={{ marginTop: 6 }}>{SNOOZE_MINUTES.map((m) => <Pill key={m} label={`${m} min`} active={a.snooze === m} onPress={() => apply({ ...a, snooze: m })} />)}</Row>
+        <TimePicker label={at('Gurbani alarm')} hour={a.hour} minute={a.minute} onChange={(hour, minute) => apply({ ...a, hour, minute })} />
+        <Text style={[type.label, { color: t.ink, marginTop: 8 }]}>{at('Days')}</Text>
+        <Row style={{ flexWrap: 'wrap', marginTop: 6 }}>{DAYS.map((d) => <Pill key={d.n} label={at(d.short)} accessibilityLabel={at(d.long)} active={a.days.includes(d.n)} onPress={() => toggleDay(d.n)} />)}</Row>
+        <Text style={[type.label, { color: t.ink, marginTop: 8 }]}>{at('Kirtan')}</Text>
+        <Button title={a.track ? a.track.title : at('Choose a kirtan')} tone="ghost" icon="musical-notes-outline" onPress={() => setPicking(!picking)} style={{ marginTop: 6 }} />
+        {picking ? <AlarmPicker onPick={(i) => { setPicking(false); setNote(''); apply({ ...a, track: pickedTrack(i) }); }} /> : null}
+        <Text style={[type.label, { color: t.ink, marginTop: 8 }]}>{at('Snooze')}</Text>
+        <Row style={{ marginTop: 6 }}>{SNOOZE_MINUTES.map((m) => <Pill key={m} label={at('{n} min', { n: m })} active={a.snooze === m} onPress={() => apply({ ...a, snooze: m })} />)}</Row>
         {note ? <Text accessibilityLiveRegion="polite" style={[type.body, { color: t.ink, marginTop: 8 }]}>{note}</Text> : null}
-        <P muted style={{ fontSize: 13, marginTop: 8 }}>{alarmSummary(a)}</P>
-        <Button title="Test the alarm" tone="ghost" icon="notifications-outline" onPress={test} style={{ marginTop: 8 }} />
-        {a.enabled ? <Button title="Turn alarm off" tone="ghost" icon="close-circle-outline" onPress={() => turnOn(false)} style={{ marginTop: 8 }} /> : null}
-        {LIMITS.map((l) => <P key={l} muted style={{ fontSize: 13, marginTop: 6 }}>{l}</P>)}
+        <P muted style={{ fontSize: 13, marginTop: 8 }}>{alarmSummary(a, at)}</P>
+        <Button title={at('Test the alarm')} tone="ghost" icon="notifications-outline" onPress={test} style={{ marginTop: 8 }} />
+        {a.enabled ? <Button title={at('Turn alarm off')} tone="ghost" icon="close-circle-outline" onPress={() => turnOn(false)} style={{ marginTop: 8 }} /> : null}
+        {LIMITS.map((l) => <P key={l} muted style={{ fontSize: 13, marginTop: 6 }}>{at(l)}</P>)}
         </View>
       </ListGroup>
     </>
