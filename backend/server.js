@@ -68,6 +68,7 @@ const listen = require('./listenseed');
 const review = require('./review');
 const kirtanLib = require('./kirtanlibrary');
 const kirtanRaags = require('./kirtanraags');
+const kirtanLocal = require('./kirtanlocal');
 const rowHide = require('./rowhide');
 const kirtanRemoved = require('./kirtanremoved');
 const singPitch = require('./singpitch');
@@ -476,6 +477,7 @@ const CONFIG_FIELDS = [
   { key: 'feat_onboarding', label: 'Feature: Welcome tour and Welcome screen (first-launch tour of language, text size, reminders and the app; Continue as guest, Sign in; short explainers before the phone asks for permissions)', type: 'select', options: ['on', 'off'] },
   { key: 'onboarding_welcome', label: 'Welcome screen: show it only after the tour (once), or on every start while signed out (signedout)', type: 'select', options: ['once', 'signedout'], default: 'once' },
   { key: 'feat_kirtan_library', label: 'Feature: Kirtan library (recorded kirtan by raga and by ragi)', type: 'select', options: ['on', 'off'] },
+  { key: 'feat_kirtan_local', label: 'Feature: our own kirtan copies (the downloads sorted by ragi with npm run kirtan:sort, listed in kirtan-local.json; they play from this server, and the outside link of the same Shabad by the same ragi leaves the Kirtan library)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_kirtan_raag_list', label: 'Feature: Kirtan library raag list (more recorded kirtan sorted by raga, from the checked list in kirtan-raags.json made by npm run raag:list; tracks the library already places keep their raga)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_search', label: 'Feature: Search (one search for the whole app, history kept on the phone)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_sources', label: 'Feature: Granths and Banis (every BaniDB source, each under its own name)', type: 'select', options: ['on', 'off'] },
@@ -567,7 +569,7 @@ const MVP_ON = ['feat_hukamnama', 'feat_nitnem', 'feat_simran', 'feat_sakhis', '
   // On since 2026-12-19 (owner request: "let it go live; if there is anything we'll change it"): the switches merged on
   // 19 Dec, and the four that keep every link inside the app (SoundCloud, SikhNet, SikhLive and the rest). Each one
   // still does nothing while its parent section is off or its data is missing (docs/FEATURE-SWITCHES.md).
-  'feat_sing_guide', 'feat_sing_turns', 'feat_sing_slow', 'feat_sing_log', 'feat_web_hide_pages', 'feat_kirtan_raag_list', 'feat_sync_saved_simran', 'feat_harmonium_course_v2', 'feat_learn_gurmukhi_v2', 'feat_gurmukhi_sound', 'feat_chrome_i18n', 'feat_inapp_links', 'feat_inapp_external_player', 'feat_inpage_play', 'feat_sikhnet_links',
+  'feat_sing_guide', 'feat_sing_turns', 'feat_sing_slow', 'feat_sing_log', 'feat_web_hide_pages', 'feat_kirtan_raag_list', 'feat_kirtan_local', 'feat_sync_saved_simran', 'feat_harmonium_course_v2', 'feat_learn_gurmukhi_v2', 'feat_gurmukhi_sound', 'feat_chrome_i18n', 'feat_inapp_links', 'feat_inapp_external_player', 'feat_inpage_play', 'feat_sikhnet_links',
   // feat_stay_in_app: no button anywhere that leaves the app.
   'feat_stay_in_app',
   // On since 2026-12-20 (owner: his permission from the four sites covers copying their text into the app): saved
@@ -1048,16 +1050,36 @@ function kirtanEntries({ withLibrary, allRows = false }) {
   let pothiAt = 0; try { pothiAt = fs.statSync(path.join(DATA_DIR, 'pothi.json')).mtimeMs; } catch {}
   // The checked raag list (backend/kirtanraags.js, feat_kirtan_raag_list, off by default): DATA_DIR/kirtan-raags.json.
   const raagAt = raagListAt();
-  const key = `${version()}|${lib.key}|${pothiAt}|${raagAt}|${withLibrary}|${allRows}`;
+  // Our own copies (backend/kirtanlocal.js, feat_kirtan_local): DATA_DIR/kirtan-local.json, made by npm run kirtan:sort.
+  const local = localIndex();
+  const key = `${version()}|${lib.key}|${pothiAt}|${raagAt}|${local.at}|${withLibrary}|${allRows}`;
   const hit = kirtanCache.get(key);
   if (hit) return hit;
   let links = null; try { links = pothi.cleanLinks(JSON.parse(fs.readFileSync(path.join(DATA_DIR, 'pothi.json'), 'utf8'))); } catch {}
   const rows = listedKirtan().filter((r) => allRows || listen.isShown(r));
   let entries = kirtanLib.buildEntries({ rows, tracks: withLibrary && index ? index.all() : [], pothiLinks: links });
   if (raagAt) entries = kirtanRaags.applyList(entries, raagList());
+  if (local.at && withLibrary) entries = kirtanLocal.applyLocal(entries, local.index, { ragaFromTitle: kirtanLib.ragaFromTitle });
   if (kirtanCache.size > 8) kirtanCache.clear();
   kirtanCache.set(key, entries);
   return entries;
+}
+
+// Our own kirtan copies (feat_kirtan_local, with the Kirtan library on): the index while the switches are on (at 0 and no items while it is off or
+// there is no file). Read again only when the file changes; a damaged file gives no copies and is logged.
+const LOCAL_FILE = path.join(DATA_DIR, kirtanLocal.FILE);
+let localCache = { at: -1, index: kirtanLocal.cleanFile(null) };
+function localIndex() {
+  let at = 0;
+  const c = loadConfig();
+  if (c.feat_kirtan_local === 'on' && c.feat_kirtan_library === 'on') { try { at = fs.statSync(LOCAL_FILE).mtimeMs; } catch {} }
+  if (!at) return { at: 0, index: kirtanLocal.cleanFile(null) };
+  if (at !== localCache.at) {
+    let index = kirtanLocal.cleanFile(null);
+    try { index = kirtanLocal.cleanFile(JSON.parse(fs.readFileSync(LOCAL_FILE, 'utf8'))); } catch (e) { console.error('kirtan-local.json not loaded:', e.message); }
+    localCache = { at, index };
+  }
+  return localCache;
 }
 
 // The checked raag list (backend/kirtanraags.js, feat_kirtan_raag_list, off by default): DATA_DIR/kirtan-raags.json,
@@ -1320,6 +1342,11 @@ const server = http.createServer(async (req, res) => {
       if (parts[2] === 'audio' && (req.method === 'GET' || req.method === 'HEAD') && parts.length === 4) return live ? avLocalAudio(req, res, parts[3], false) : send(res, 404, { error: 'Local Amritvela recordings are turned off' });
       return send(res, 404, { error: 'Not found' });
     }
+    // Our own kirtan copies (feat_kirtan_local): only the files listed in kirtan-local.json, inside its folder.
+    if ((req.method === 'GET' || req.method === 'HEAD') && parts[1] === 'kirtan-local' && parts.length === 3) {
+      const local = localIndex();
+      return local.at ? kirtanLocal.serve(req, res, local.index, parts[2]) : send(res, 404, { error: 'Our own kirtan copies are turned off' });
+    }
     // Sehaj Paath - Giani Mehnga Singh (feat_sehaj): its audio from the owner's folder, and its published word timings.
     // The timings use the Library's address so the app reads them like any other track's, whatever the Library switch.
     if ((req.method === 'GET' || req.method === 'HEAD') && parts[1] === 'sehaj' && parts[2] === 'audio' && parts.length === 4) {
@@ -1383,7 +1410,8 @@ const server = http.createServer(async (req, res) => {
       const q = kirtanLib.parseQuery(url.searchParams);
       if (q.error) return send(res, 400, { error: q.error, field: q.field });
       q.opts.scoped = config.feat_search_scopes === 'on';
-      return sendCached(req, res, { version: version(), ...kirtanLib.view(kirtanLib.markKaraoke(kirtanEntries({ withLibrary: true }), karaokeGrades()), q.opts) });
+      // Our own copies' paths become full https addresses when asked over https, for apps built before them.
+      return sendCached(req, res, { version: version(), ...kirtanLocal.absolute(kirtanLib.view(kirtanLib.markKaraoke(kirtanEntries({ withLibrary: true }), karaokeGrades()), q.opts), kirtanLocal.httpsBase(req)) });
     }
     // GET /api/links/:list (official links: shown rows only, 404 while the list's switch is off). The plain /api/:list
     // address answers the same way, so a switched-off list is never served.

@@ -153,3 +153,53 @@ Most Library tracks have no attached Shabad and no raga in their title, so they 
 - The list `raag-list-<date>.csv` (track ids written as `t-<id>` so Excel keeps them) has a **Use** column: yes for high, no for medium. `--apply` writes `kirtan-raags.json` from the Use = yes rows; after editing the CSV, `--reviewed <file.csv>` writes it from your Use column (rows it cannot read are counted).
 - The server reads `kirtan-raags.json` only while **feat_kirtan_raag_list** is on, and only for tracks the library cannot place itself (via `list`; the owner's raga, the Pothi Ang and the title stay first). The existing *By raga* view and *Raga not known yet* show the result: no new screen.
 - Checked on 38,837 SikhNet kirtan titles against the Shabad OS SGGS text (cloud test only; the PC run uses BaniDB's text): where a title named a raga and its line also matched, 77 agreed and 4 differed, all 4 being Shabads sung in another raag. The Ang ranges give every Shabad its own raag section except Ang 1353, which is left out.
+
+## Our own copies (feat_kirtan_local, on by default)
+
+The owner downloaded kirtan MP3s of many ragis onto his PC (owner request, 20 Dec 2026: sort them by the library's ragis;
+where we hold our own copy of a Shabad by a ragi, its outside link goes; every other link stays). With no
+`kirtan-local.json` nothing changes.
+
+- **Sort** on the PC where the data is. Dry run first (reads only, writes the plan):
+  `npm run kirtan:sort -- --data <backend data folder> --scan L:\ --dest "L:\Gurbani App Data\audio-library\kirtan-by-ragi" --out <plan folder>`.
+  Then, after the owner has looked at the plan: `npm run kirtan:sort -- --data <data> --dest <same folder> --apply <plan folder>\plan.csv`.
+  Code: `backend/scripts/kirtan-sort.js`, `backend/kirtanlocal.js`; tests `backend/kirtanlocal.test.js`.
+- **What it finds**: every `.mp3` and `.m4a` of 300 KB or more under `--scan`, except the app's work folders
+  (`node_modules`, `.git`, `sing-kit`, `sing`, `raag-list`, `kirtan-sort`, `cleaned`, `amritvela`, `sehaj-paath…`, `tmp`,
+  `cache`, the Recycle Bin), the kirtan batch's working copies (`kirtan\<track id>\audio.mp3`) and the output folder.
+- **The ragi** is one of the Kirtan library's ragi names as the app shows them (dashboard names and merges included),
+  never a new one, found in this order: the file is named by a Library track id (`audio-library\files\<id>.mp3`); the
+  artist tag; the album artist tag; the three nearest folders; the file name; the title tag. Names meet as the dashboard's
+  ragi names do (`nameKey`: Bhai, Sahib, Ji and Wale do not count; Singh/Sing, ee/i and the like are one). **Sure**: the
+  whole name matches. **Likely**: the name without its bracket ("Bhai Balbir Singh" for "Balbir Singh (Hazoori Ragi …)"),
+  only when one ragi has that short name: sorted, but it never takes a link away. A tag and a folder naming two different
+  ragis, or no ragi at all, go to `review.csv` (with a *maybe* name where one library ragi is inside the text). Nothing is
+  guessed.
+- **The same Shabad by the same ragi** (sure ragi only): a file named by its Library track id, or with the same file name
+  as a Library link, is the **same recording**: that entry plays our copy and keeps its raga, Ang and karaoke (swap).
+  Otherwise one library entry of that ragi with the same title words (`titleKey`: the ragi's name, track numbers,
+  "SikhLive.com" and words like Bhai, Ji, Kirtan, Shabad, Live do not count; two words at least) **leaves the list**, and
+  our copy takes its place with its title, raga and Ang (replaces). Two or more entries with those words (two recordings):
+  no link is taken away. A link goes to one copy only.
+- **Duplicates**: files of the same size are compared by SHA-1; a second copy of the same file is skipped.
+- **The plan** (`--out`): `plan.csv` (every file: Action sort, review, duplicate; Ragi, Level, How, Target, Swap,
+  Replaces, LinkTitle), `review.csv`, `review-folders.csv` (review files by folder), `links.csv` (each link our copies take
+  the place of) and `summary.txt` (counts, space needed and free).
+- **Apply** copies the rows with Action = sort (a review row the owner gives a Ragi and sets to sort is copied too) into
+  `<dest>\<ragi>\<file name>` (a second file of that name gets " (2)"), checks each copy's size, and writes
+  `DATA_DIR/kirtan-local.json` (`{ format, root, items: [{ id, file, ragi, title, swap, replaces, bytes }] }`, the old one
+  kept as `.bak`). Originals are never moved, changed or deleted. It stops before copying when the drive has too little
+  space. A second run copies only what is new.
+- **Server**: while the switch is on, `GET /api/kirtan-library` (and the dashboard's list) applies the file: swapped
+  entries and our new entries play from `GET /api/kirtan-local/<id>` (only listed files inside `root`, byte ranges for
+  seeking; 404 while off), with source **Our library**. Our new entries have ids `local:<id>`, sit under their ragi in By
+  ragi, and take their raga from the entry they replace or from their own title.
+- **App**: our copies come as a path on our own server (`/api/kirtan-local/<id>`); the app plays them from its own
+  server address (`cleanPage(raw, API_URL)`), on a home network (http) or through the tunnel (https). Any other path is
+  left out. Asked over https (the tunnel), the server sends the full https address instead, so an app built before this
+  change still plays them.
+- Both switches: the copies are read and served only while `feat_kirtan_library` and `feat_kirtan_local` are on. A copy
+  whose Library track is no longer listed shows as a new entry. A Ragi changed by hand in the plan takes no link away.
+- Off: `kirtan-local.json` is not read, the copies are not served, every link is back as it was.
+- Not yet in the dashboard: Delete and Move to ragi take list rows and Library tracks only, not our new entries
+  (`local:<id>`). To change one, edit its row in the plan and apply again, or edit `kirtan-local.json`.

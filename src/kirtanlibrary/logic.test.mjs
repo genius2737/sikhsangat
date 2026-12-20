@@ -131,4 +131,18 @@ test('rows are shown only for the filters they answered, never under another rag
   for (const other of [{ ragi: 'Bhai B' }, { source: 'S' }, { raga: 'asa' }, { q: 'x' }, { karaoke: true }]) assert.notEqual(filterKey({ ...a, ...other }), filterKey(a));
 });
 
+test('our own kirtan copies play from our own server; any other path is left out', () => {
+  const own = { from: 'local', title: 'Our copy', ragi: 'Ragi A', raga: 'asa', source: 'Our library', credit: 'c', url: '/api/kirtan-local/a000000000000001', audio: '/api/kirtan-local/a000000000000001', play: 'bar', opens: 'in-app player', id: 'local:a000000000000001' };
+  const bad = { ...own, id: 'local:bad', url: '/api/admin/config', audio: '/api/admin/config' };
+  const p = cleanPage({ items: [own, bad] }, 'http://192.168.1.5:4000/');
+  assert.deepEqual(p.items.map((x) => x.id), ['local:a000000000000001']);
+  assert.equal(p.items[0].audio, 'http://192.168.1.5:4000/api/kirtan-local/a000000000000001');
+  assert.equal(tapAction(p.items[0]), 'play'); assert.equal(toPlayerItem(p.items[0]).url, p.items[0].audio);
+  assert.deepEqual(cleanPage({ items: [own] }).items, [], 'with no server they cannot play, so they are left out');
+  const sneaky = { ...own, id: 'local:x', url: 'http://192.168.1.5:4000/api/kirtan-local/../admin/config', audio: 'http://192.168.1.5:4000/api/kirtan-local/../admin/config' };
+  assert.deepEqual(cleanPage({ items: [sneaky] }, 'http://192.168.1.5:4000').items, [], 'only our copy path itself');
+  const again = cleanPage(JSON.parse(JSON.stringify(p)), 'http://192.168.1.5:4000');
+  assert.equal(again.items[0].audio, p.items[0].audio, 'the saved first page still plays');
+});
+
 console.log(`\n${n} kirtan library screen tests passed`);

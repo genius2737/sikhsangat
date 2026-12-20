@@ -23,7 +23,7 @@ async function getPage(url: string): Promise<KirtanPage> {
     const r = await fetch(url, { signal: ctl.signal });
     if (r.status === 404) throw Object.assign(new Error('off'), { off: true });
     if (!r.ok) throw new Error(String(r.status));
-    const page = cleanPage(await r.json());
+    const page = cleanPage(await r.json(), API_URL || '');
     if (!page) throw new Error('bad answer');
     return page;
   } finally { clearTimeout(timer); }
@@ -55,7 +55,7 @@ export function useKirtanLibrary(f: Filters) {
         if (me !== seq.current) return;
         if (e && e.off) { setState('off'); return; }
         const saved = plain ? await AsyncStorage.getItem(CACHE_KEY).catch(() => null) : null;
-        const p = saved ? cleanPage(JSON.parse(saved)) : null;
+        const p = saved ? cleanPage(JSON.parse(saved), API_URL || '') : null;
         if (me !== seq.current) return;
         if (p) { setPage(p); setItems(p.items); setAnswered(key); }
         setState(e instanceof TypeError || (e && e.name === 'AbortError') ? 'offline' : 'error');

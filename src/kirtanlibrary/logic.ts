@@ -184,15 +184,20 @@ export type KirtanPage = {
 const str = (v: unknown) => (typeof v === 'string' ? v.trim() : '');
 const num = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? v : undefined);
 const isHttps = (u: string) => /^https:\/\/\S+$/i.test(u);
+// Our own kirtan copies (feat_kirtan_local) come as a path on our own server, which plays them: their address is the
+// server's own (http on a home network, https through the tunnel). Any other path is left out.
+const OWN = /^\/api\/kirtan-local\/[0-9a-f]{16}$/;
+const ownAddress = (u: string, server: string) => (server && OWN.test(u) ? server.replace(/\/+$/, '') + u : '');
+const isOwn = (u: string, server: string) => !!server && /^https?:\/\//i.test(server) && u.startsWith(server.replace(/\/+$/, '')) && OWN.test(u.slice(server.replace(/\/+$/, '').length));
 
-function cleanEntry(x: unknown): KirtanEntry | null {
+function cleanEntry(x: unknown, server = ''): KirtanEntry | null {
   if (!x || typeof x !== 'object') return null;
   const e = x as Record<string, unknown>;
-  const url = str(e.url), title = str(e.title);
-  if (!title || !isHttps(url)) return null;
-  const audio = str(e.audio);
-  // Play in the bar only with an https audio address; anything else opens the official page or player.
-  const bar = isHttps(audio) && (e.play === 'bar' || (e.play === undefined && e.opens !== 'official page'));
+  const url = ownAddress(str(e.url), server) || str(e.url), title = str(e.title);
+  if (!title || !(isHttps(url) || isOwn(url, server))) return null;
+  const audio = ownAddress(str(e.audio), server) || str(e.audio);
+  // Play in the bar only with an https audio address (or our own server's copy); anything else opens the official page or player.
+  const bar = (isHttps(audio) || isOwn(audio, server)) && (e.play === 'bar' || (e.play === undefined && e.opens !== 'official page'));
   return {
     id: str(e.id), from: e.from === 'library' ? 'library' : 'list', title, ragi: str(e.ragi), raga: RAGA_BY_ID.has(str(e.raga)) ? str(e.raga) : '',
     via: (['owner', 'ang', 'title', 'list'] as const).find((v) => v === e.via) ?? '', source: str(e.source), credit: str(e.credit), url,
@@ -203,10 +208,11 @@ function cleanEntry(x: unknown): KirtanEntry | null {
     ...(bar && e.from === 'library' && str(e.trackId) && (e.karaoke === 'A' || e.karaoke === 'B') ? { karaoke: e.karaoke as 'A' | 'B' } : {}),
   };
 }
-const cleanList = (v: unknown) => (Array.isArray(v) ? v : []).map(cleanEntry).filter((x): x is KirtanEntry => !!x);
+const cleanList = (v: unknown, server = '') => (Array.isArray(v) ? v : []).map((x) => cleanEntry(x, server)).filter((x): x is KirtanEntry => !!x);
 
-// The answer cleaned: unknown fields dropped, entries without a title or an https link left out.
-export function cleanPage(raw: unknown): KirtanPage | null {
+// The answer cleaned: unknown fields dropped, entries without a title or an https link left out. server: the app's own
+// server (API_URL), whose kirtan copies play from it; without it those entries are left out.
+export function cleanPage(raw: unknown, server = ''): KirtanPage | null {
   if (!raw || typeof raw !== 'object') return null;
   const r = raw as Record<string, unknown>;
   const counts = new Map((Array.isArray(r.ragas) ? r.ragas : []).map((x: any) => [str(x && x.id), Number(x && x.count) || 0]));
@@ -218,7 +224,7 @@ export function cleanPage(raw: unknown): KirtanPage | null {
   return {
     ragas: RAGAS.map((g) => ({ ...g, count: counts.get(g.id) ?? 0 })), unknownRaga: Number(r.unknownRaga) || 0, karaoke: Number(r.karaoke) || 0, ragis, sources,
     play: { bar: Number(pl.bar) || 0, official: Number(pl.official) || 0, none: Number(pl.none) || 0 },
-    total: Number(r.total) || 0, offset: Number(r.offset) || 0, limit: Number(r.limit) || PAGE, items: cleanList(r.items), portals: cleanList(r.portals),
+    total: Number(r.total) || 0, offset: Number(r.offset) || 0, limit: Number(r.limit) || PAGE, items: cleanList(r.items, server), portals: cleanList(r.portals, server),
   };
 }
 
