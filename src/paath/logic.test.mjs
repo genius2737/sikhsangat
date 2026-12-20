@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import {
   DASAM_IDS, DEFAULT_WPM, FIXED_ORDER, FOLDER_NAMES, LANGS, MAX_WPM, MIN_LINE_MS, MIN_WPM, NITNEM_IDS, TEXT,
-  baniFolders, baniTitle, folderFor, versionsText, MY_NITNEM_MAX, addToMyNitnem, cleanMyNitnem, inMyNitnem, myNitnemView, removeFromMyNitnem,
+  BANI_NAMES, baniFolders, baniTitle, folderFor, versionsText, MY_NITNEM_MAX, addToMyNitnem, cleanMyNitnem, inMyNitnem, myNitnemView, removeFromMyNitnem,
   clampWpm, cleanItems, creditLine, folderOf, groupByFolder, itemsFor, karaokeMode, lineAt, lineMs, paceSchedule, rescale,
   timedSchedule, timesFit, totalMs, wordCount, youtubeId,
 } from './logic.ts';
@@ -202,6 +202,10 @@ test('titles: our clean name, else the BaniDB spelling without its (n) marks', (
   assert.equal(baniTitle(24, 'aradhaas'), 'Ardas');
   assert.equal(baniTitle(10, 'ana(n)dh saahib'), 'Anand Sahib');
   assert.equal(baniTitle(999, 'baa(n)Te'), 'baanTe');
+  // Every bani BaniDB lists has an English name (backend/search-banis.json is the copy of GET /v2/banis).
+  const listed = JSON.parse(readFileSync(new URL('../../backend/search-banis.json', import.meta.url), 'utf8')).banis;
+  for (const b of listed) assert.ok(BANI_NAMES[b.id] && !/\(n\)|[a-z][A-Z]/.test(BANI_NAMES[b.id]), `English name for bani ${b.id}`);
+  assert.equal(baniTitle(40, 'ghoReeaa'), 'Ghoriaan');
 });
 
 let failed = 0;

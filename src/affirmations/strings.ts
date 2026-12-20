@@ -44,6 +44,8 @@ export const S = {
   lines: (n: number) => `${n} ${n === 1 ? 'line' : 'lines'}`,
   start: 'Start',
   open: 'See the words',
+  openEdit: 'See and change', // with feat_affirm_edit: a ready list's words can be changed there
+  editList: 'Change the words',
   soundAndLook: 'Sound and look',
   reminder: 'Daily reminder',
 

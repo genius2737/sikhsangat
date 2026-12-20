@@ -63,9 +63,11 @@ async function serverTests() {
     assert.ok(radio.every((r) => !('streamFrom' in r) && !('embedFrom' in r)), 'never where it was published (no shown starter station needs an embed player since 1 Dec 2026)');
     assert.ok(!radio.some((r) => r.id === 'other-sikh-radio'), 'a station in needs review is not sent');
     const fail = (b) => j('POST', '/api/listen/failed', b);
-    // Radio off (the default): nothing is counted.
-    assert.equal((await fail({ list: 'radio', id: 'sikhnet-simran', reason: 'timeout' })).s, 404);
+    // Radio off: nothing is counted (Radio is on by default since 20 Dec, so it is switched off here first).
     const config = (await j('GET', '/api/admin/config', null, t)).j;
+    assert.equal(config.feat_radio, 'on', 'Radio is on by default');
+    assert.equal((await j('PUT', '/api/admin/config', { ...config, feat_radio: 'off' }, t)).s, 200);
+    assert.equal((await fail({ list: 'radio', id: 'sikhnet-simran', reason: 'timeout' })).s, 404);
     assert.equal((await j('PUT', '/api/admin/config', { ...config, feat_radio: 'on' }, t)).s, 200);
     assert.equal((await fail({ list: 'radio', id: 'sikhnet-simran', reason: 'timeout' })).s, 200);
     assert.equal((await fail({ list: 'radio', id: 'sikhnet-simran', reason: 'timeout' })).s, 200, 'a repeat is accepted');

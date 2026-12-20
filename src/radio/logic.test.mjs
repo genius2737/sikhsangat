@@ -188,10 +188,10 @@ test('rows set to the in-app player, or with no kind, are not Radio screen rows'
 });
 
 // ---------- the switch ----------
-test('feat_radio is off by default and wired like the other switches', () => {
-  assert.match(read('../content.tsx'), /feat_radio: 'off'/);
+test('feat_radio is on by default and wired like the other switches', () => {
+  assert.match(read('../content.tsx'), /feat_radio: 'on'/);
   const server = read('../../backend/server.js');
-  assert.ok(server.includes("key: 'feat_radio'") && !/MVP_ON = \[[^\]]*'feat_radio'/.test(server));
+  assert.ok(server.includes("key: 'feat_radio'") && /MVP_ON = \[[^\]]*'feat_radio'/.test(server));
   assert.match(read('../../backend/admin.html'), /feat_radio: '/);
   assert.match(read('../../app/(tabs)/more.tsx'), /on\('radio'\)[^\n]*href="\/radio"/);
   assert.match(read('../../app/_layout.tsx'), /name="radio"/);

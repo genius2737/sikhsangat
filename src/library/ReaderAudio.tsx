@@ -19,11 +19,14 @@ import { useBaniTracks, useWords } from './hooks';
 import { useOffline } from './offline';
 import { artistLine, artistName, artistSpoken, savedBaniTracks, toListenItem, type LibraryTrack } from './logic';
 import { TIER_NOTE, estimateTime, matchVerses, readerFocus, readerLine, readerWord, timeOfVerse, type Tier } from './wordsync';
+import { lineStarts, roughLine, roughTime } from './roughFollow';
 import { ScrollRow } from '@/ScrollRow';
 import { NitnemAddButton } from '@/favourites/NitnemFolder';
 import { DEBUG } from '@/debug';
 
 const TICK_MS = 100;
+// Said under a recording without word timings, so nobody waits for words to light up.
+export const ROUGH_NOTE = 'The text moves along with this recording by its length. Sections jump the recording to the part you pick.';
 
 export type ReaderAudio = {
   tracks: LibraryTrack[];
@@ -36,6 +39,7 @@ export type ReaderAudio = {
   line: number; // verse lit whole (line-level timings), -1 for none
   tier: Tier | null; // of the loaded timings
   timeOf: (verse: number) => number | null; // where a verse starts in the loaded recording, null without timing
+  rough: boolean; // a recording without word timings is playing: the text keeps up with it by its length (roughFollow.ts)
 };
 
 type Lit = { word: [number, number] | null; focus: number; line: number };
@@ -44,14 +48,15 @@ const sameLit = (a: Lit, b: Lit) => a.focus === b.focus && a.line === b.line && 
 
 export function useReaderAudio(baniId: number | null, verses: Verse[] | null): ReaderAudio {
   const { on } = useContent();
-  const { data: online, load } = useBaniTracks(on('library') && baniId ? baniId : null);
+  // The Library screen, or Bani audio (feat_bani_audio_fix) alone: a bani page plays its recordings either way.
+  const { data: online, load } = useBaniTracks((on('library') || on('bani_audio_fix')) && baniId ? baniId : null);
   // Without internet the server's list can't be had: tracks saved for offline with timings for this bani stand in.
   const { saved } = useOffline();
   const tracks = useMemo(
     () => (load === 'offline' && baniId && on('library') ? savedBaniTracks(saved, baniId) : online),
     [load, baniId, on, saved, online],
   );
-  const { item, phase, currentTime } = useListen();
+  const { item, phase, currentTime, duration } = useListen();
   const [picked, setPicked] = useState<string | null>(null);
   // A pick wins; else the track already loaded from the Library; else the first.
   const track = tracks.find((t) => t.id === picked) ?? tracks.find((t) => item?.key === `library:${t.id}`) ?? tracks[0] ?? null;
@@ -79,7 +84,14 @@ export function useReaderAudio(baniId: number | null, verses: Verse[] | null): R
     return () => clearInterval(id);
   }, [mine, tm, match, playing, currentTime]);
 
-  return { tracks, track, pick: setPicked, mine, playing, word: lit.word, focus: lit.focus, line: lit.line, tier: tm?.tier ?? null, timeOf: (verse) => (mine && tm && match ? timeOfVerse(tm, match, verse) : null) };
+  // A recording without word timings (found by its title, feat_bani_audio_fix): the text keeps the part being read on
+  // screen by how far the recording has played. Nothing is lit as "being read": the estimate can be a line or two out.
+  const untimed = !!track && track.timed === false;
+  const starts = useMemo(() => (untimed && verses?.length ? lineStarts(verses.map((v) => v.gurmukhi)) : null), [untimed, verses]);
+  const rough = mine && untimed && !!starts && duration > 0;
+  const roughFocus = rough ? roughLine(starts!, currentTime, duration) : -1;
+  const timeOf = (verse: number) => (mine && tm && match ? timeOfVerse(tm, match, verse) : rough ? roughTime(starts!, verse, duration) : null);
+  return { tracks, track, pick: setPicked, mine, playing, word: lit.word, focus: rough ? roughFocus : lit.focus, line: lit.line, tier: tm?.tier ?? null, timeOf, rough };
 }
 
 const clock = (s: number) => { const n = Math.max(0, Math.floor(s)); return `${Math.floor(n / 60)}:${String(n % 60).padStart(2, '0')}`; };
@@ -182,6 +194,7 @@ export function ReaderAudioBar({ audio, onPlay }: { audio: ReaderAudio; onPlay: 
       </View>
       {showVolume ? <BoundedVolumePanel /> : null}
       <Text style={[type.small, { color: t.onNavySub, marginTop: 2 }]} numberOfLines={1}>{`${artistLine(track)} · ${track.credit}`}</Text>
+      {track.timed === false ? <Text style={[type.small, { color: t.onNavySub }]}>{ROUGH_NOTE}</Text> : null}
       {DEBUG && audio.tier ? <Text style={[type.small, { color: t.onNavySub }]}>{TIER_NOTE[audio.tier]}</Text> : null}
       <NitnemAddButton navy track={track} />
     </View>

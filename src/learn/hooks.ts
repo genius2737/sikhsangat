@@ -196,6 +196,13 @@ export function hasPunjabiVoice(): Promise<boolean> {
   voice ??= check().then((ok) => ok || new Promise<boolean>((res) => setTimeout(() => check().then(res, () => res(false)), 1500))).catch(() => false);
   return voice;
 }
+// A Hindi voice, for the sounds Hindi shares with Punjabi (src/gurmukhi/sound.ts toDevanagari), when there is no Punjabi one.
+let hindiVoice: Promise<boolean> | null = null;
+export function hasHindiVoice(): Promise<boolean> {
+  const check = () => Speech.getAvailableVoicesAsync().then((vs) => vs.some((v) => /^hi([-_]|$)/i.test(v.language || '')));
+  hindiVoice ??= check().then((ok) => ok || new Promise<boolean>((res) => setTimeout(() => check().then(res, () => res(false)), 1500))).catch(() => false);
+  return hindiVoice;
+}
 export function useSpeech(rate = 1) {
   const [available, setAvailable] = useState(false);
   const [checked, setChecked] = useState(false); // true once the phone has answered whether it has a Punjabi voice

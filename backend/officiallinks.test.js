@@ -9,7 +9,7 @@ const L = require('./officiallinks');
 const AP = require('./adminplay');
 const { moveStoredLinks } = require('./linksmove');
 const FOLDER_FLAGS = ['feat_katha', 'feat_videos', 'feat_speeches', 'feat_dhadi', 'feat_history'];
-const ON_BY_DEFAULT = ['feat_katha', 'feat_videos', 'feat_history', 'feat_amritvela'];
+const ON_BY_DEFAULT = ['feat_katha', 'feat_videos', 'feat_history', 'feat_amritvela', 'feat_sources']; // feat_sources (Kirtan and Paath link lists) since 20 Dec 2026
 // The seven folders of SikhNet Play and SikhLive.com. amritvela_links (single recordings) has its own tests below.
 const FOLDERS = L.NAMES.filter((n) => n !== 'amritvela_links');
 const HISTORY = ['The 10 Guru Sahib', 'Gurus family and early Sikhs', 'Early Gursikhs', 'Chronology', 'Bhakti movement and Bhagats', 'Sikh life', 'Warriors and martyrs'];

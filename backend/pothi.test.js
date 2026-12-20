@@ -66,7 +66,7 @@ const lines = encodeURIComponent('meraa man lochai gur dharasan taiee|kuchh hor'
   r = await j('GET', '/api/admin/pothi'); ok(r.s === 401, 'pothi admin needs auth');
   r = await j('PUT', '/api/admin/pothi', { shabadId: 1, tracks: [m1] }); ok(r.s === 401, 'pothi admin writes need auth');
   const cfg = (await j('GET', '/api/admin/config', null, t)).j;
-  await j('PUT', '/api/admin/config', { ...cfg, feat_pothi: 'on' }, t);
+  await j('PUT', '/api/admin/config', { ...cfg, feat_pothi: 'on', feat_library: 'off' }, t); // the Library is on by default since 20 Dec
   r = await j('GET', `/api/pothi/shabad/1/tracks?lines=${lines}`); ok(r.s === 200 && r.j.attached.length === 0 && r.j.suggested.length === 0, 'with the Library off there are no tracks');
   await j('PUT', '/api/admin/config', { ...cfg, feat_pothi: 'on', feat_library: 'on' }, t);
   r = await j('GET', `/api/pothi/shabad/1/tracks?lines=${lines}`);

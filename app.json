@@ -28,7 +28,8 @@
       "permissions": [
         "ACCESS_COARSE_LOCATION",
         "ACCESS_FINE_LOCATION",
-        "POST_NOTIFICATIONS"
+        "POST_NOTIFICATIONS",
+        "SCHEDULE_EXACT_ALARM"
       ]
     },
     "plugins": [
@@ -36,7 +37,7 @@
       [
         "expo-audio",
         {
-          "microphonePermission": "Used only when you choose: Learn Harmonium's Listen to me hears the note you sing or play (nothing is recorded there), and Sing along, Learn Gurmukhi and Subliminal Affirmation record your own voice. Recordings stay on this phone; nothing is sent unless you share it yourself."
+          "microphonePermission": "Used only when you choose: Learn Harmonium's Listen to me hears the note you sing or play (nothing is recorded there), and Sing along, Learn Gurmukhi and Subliminal Affirmation record your own voice. Recordings stay on this phone; nothing is sent unless you share it yourself, or, if the app's owner gave you a recorder code, you choose to send a letter you recorded in Record the letters."
         }
       ],
       [

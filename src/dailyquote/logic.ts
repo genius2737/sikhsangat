@@ -1,7 +1,7 @@
-// Daily Gurbani quote and wallpaper (feat_daily_quote, off by default): one Pangti of the day, taken from the day's
+// Daily Gurbani quote and wallpaper (feat_daily_quote, on by default since 20 Dec 2026): one Pangti of the day, taken from the day's
 // Hukamnama (src/dailyhukamnama). The Gurmukhi is used exactly as BaniDB gives it. The meaning comes from the same
 // data in the chosen language (Punjabi, English or Hindi). Pure functions, no network.
-import { aidsFor, isLang, isHeading, type HukamDay, type HukamLine, type Lang } from '../dailyhukamnama/logic.ts';
+import { aidsFor, isLang, isHeading, SGPC_PAGE, type HukamDay, type HukamLine, type Lang } from '../dailyhukamnama/logic.ts';
 import type { CardVerse } from '../sharecard/logic.ts';
 
 export const REMINDER_ID = 'daily-quote-reminder';
@@ -46,6 +46,29 @@ export function pickPangti(day: HukamDay | null, lang: Lang): Pangti | null {
   return { gurmukhi: l.gurmukhi, meaning: a.meaning, meaningLang: a.meaningLang, ang: l.ang ?? day.ang, date: day.date };
 }
 
+// Today's Hukamnama straight from BaniDB (/hukamnamas/today, src/api/banidb.ts toHukamnama), as a day this screen can
+// use. Used when our server has no record (Today's Hukamnama switched off, no server, or not fetched yet), so the
+// Pangti never depends on that other feature. Lines without Gurmukhi are dropped; the text is BaniDB's, unchanged.
+export type BaniDBVerse = { id: string; gurmukhi: string; english?: string; translit?: string; punjabi?: string; hindi?: string; hindiTranslit?: string; ang?: number; header?: number };
+export function dayFromBaniDB(meta: { verses: BaniDBVerse[]; date: string | null; ang: number | null } | null, today: string): HukamDay | null {
+  const lines: HukamLine[] = (meta?.verses ?? []).filter((v) => typeof v?.gurmukhi === 'string' && v.gurmukhi.trim()).map((v, i) => ({
+    id: Number.isInteger(Number(v.id)) ? Number(v.id) : i,
+    ang: Number.isInteger(v.ang) ? (v.ang as number) : null,
+    gurmukhi: v.gurmukhi.trim(),
+    heading: v.header === 1 || v.header === 2,
+    translit: v.translit ?? '', translitHi: v.hindiTranslit ?? '',
+    english: v.english ?? '', punjabi: v.punjabi ?? '', hindi: v.hindi ?? '',
+  }));
+  if (!lines.length) return null;
+  return {
+    date: meta?.date && /^\d{4}-\d{2}-\d{2}$/.test(meta.date) ? meta.date : today,
+    ang: meta?.ang ?? lines[0].ang, time: null, lines,
+    audio: { hukamnama: null, katha: null },
+    credit: { text: 'Gurbani, transliteration and translations: BaniDB (api.banidb.com)', audio: '', page: SGPC_PAGE },
+    timings: null,
+  };
+}
+
 export const toCardVerse = (p: Pangti): CardVerse => ({ gurmukhi: p.gurmukhi, english: p.meaning || undefined, ang: p.ang ?? undefined });
 
 export const TEXT = {
@@ -55,6 +78,8 @@ export const TEXT = {
   wallpaper: { pa: 'ਵਾਲਪੇਪਰ', en: 'Wallpaper', hi: 'वॉलपेपर' },
   save: { pa: 'ਤਸਵੀਰ ਸੰਭਾਲੋ', en: 'Save image', hi: 'तस्वीर सहेजें' },
   share: { pa: 'ਸਾਂਝਾ ਕਰੋ', en: 'Share', hi: 'साझा करें' },
+  // DRAFT for a native reader (Punjabi, Hindi): the one button on a phone, which opens the share sheet (save or send).
+  saveShare: { pa: 'ਸੰਭਾਲੋ ਜਾਂ ਸਾਂਝਾ ਕਰੋ', en: 'Save or share', hi: 'सहेजें या साझा करें' },
   language: { pa: 'ਅਰਥ ਦੀ ਭਾਸ਼ਾ', en: 'Meaning language', hi: 'अर्थ की भाषा' },
   loading: { pa: 'ਪੰਗਤੀ ਆ ਰਹੀ ਹੈ…', en: 'Loading today’s Pangti…', hi: 'पंगति आ रही है…' },
   retry: { pa: 'ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ', en: 'Try again', hi: 'फिर कोशिश करें' },

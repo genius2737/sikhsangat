@@ -44,7 +44,8 @@ test('Kirtan library, Katha, Videos and Sikh History are on by default in the se
     assert.match(content, new RegExp(`${f}: 'on'`), `${f} on in DEFAULT_CONFIG`);
     assert.ok(!new RegExp(`${f}: 'off'`).test(content), `${f} not also off`);
   }
-  for (const f of ['feat_speeches', 'feat_dhadi', 'feat_listen']) assert.ok(!mvp.includes(`'${f}'`), `${f} stays off`);
+  for (const f of ['feat_speeches', 'feat_dhadi']) assert.ok(!mvp.includes(`'${f}'`), `${f} stays off`);
+  assert.ok(mvp.includes("'feat_listen'"), 'the Listen tab is on since 20 Dec (owner: Merge and switch on)');
 });
 
 test('Katha and Videos have an entry point in the app (Listen and More) and a list in the dashboard', () => {

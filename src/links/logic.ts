@@ -117,6 +117,8 @@ export const LINK_TEXT = {
   retry: 'Try again',
   searchApp: { en: 'Search the app for', pa: 'ਐਪ ਵਿੱਚ ਖੋਜੋ:', hi: 'ऐप में खोजें:' } as Record<'en' | 'pa' | 'hi', string>,
   embedNote: (p: string) => `${p}'s own player, inside Sangat Saathi. Nothing plays until you press play.`,
+  mapNote: (p: string) => `${p}'s own map, inside Sangat Saathi.`,
+  mapFailed: (p: string) => `${p}'s map did not load here. Check the connection and try again.`,
   embedFailed: (p: string) => `${p}'s player did not load here. Check the connection and try again.`,
 };
 

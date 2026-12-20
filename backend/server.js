@@ -21,6 +21,7 @@
 //              GET|POST /api/ask, POST /api/ask/feedback (Ask Sangat Saathi, feat_ask_ai and ASK_AI_KEY; see backend/ask.js)
 //              GET /api/hukamnama/today, /api/hukamnama/YYYY-MM-DD, /api/hukamnama/archive (Daily Hukamnama, feat_daily_hukamnama; see backend/dailyhukamnama.js)
 //              GET /api/news, POST|DELETE /api/news/push (News headlines, feat_news; alerts, feat_news_alerts; see backend/news.js)
+//              GET|POST|DELETE /api/reminders/push (calendar reminders to a closed browser page, feat_reminders_fix; backend/remindpush.js)
 // Admin API:   POST /api/admin/login, POST /api/admin/logout-all, GET /api/admin/schema, GET /api/admin/stats, POST /api/admin/probe,
 //              GET /api/admin/library, PUT /api/admin/library (one switch or licence note),
 //              GET /api/admin/library/tracks (Play / Preview: every track, a page at a time), GET /api/admin/library/track/:id/lines,
@@ -67,11 +68,13 @@ const baniaudio = require('./baniaudio');
 const listen = require('./listenseed');
 const review = require('./review');
 const kirtanLib = require('./kirtanlibrary');
+const ragiDisplay = require('./ragidisplay');
 const kirtanRaags = require('./kirtanraags');
 const kirtanLocal = require('./kirtanlocal');
 const rowHide = require('./rowhide');
 const kirtanRemoved = require('./kirtanremoved');
 const singPitch = require('./singpitch');
+const shabadNotes = require('./shabadnotes');
 const ragiNames = require('./raginames');
 const { filterRows } = require('./searchkey.js');
 const adminsearch = require('./adminsearch');
@@ -442,7 +445,9 @@ const CONFIG_FIELDS = [
   { key: 'feat_games', label: 'Feature: Learn Gurmukhi / Punjabi (whole section)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_learn_gurmukhi_v2', label: 'Feature: Learn Gurmukhi / Punjabi as one path (the step-by-step course leads on the Learn home; passing letters, vowel signs, special signs and words opens game levels 2 to 5; help to add the phone\'s Punjabi voice; needs Learn Gurmukhi / Punjabi)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_gurmukhi_sound', label: 'Feature: Gurmukhi sound (tap a letter, sign or word to hear it; pronunciation tutor; sound quiz; needs Learn Gurmukhi / Punjabi)', type: 'select', options: ['on', 'off'] },
+  { key: 'feat_gurmukhi_record', label: 'Feature: Record the letters in the app (a person you give a recorder code records each Gurmukhi letter, vowel sign, barakhadi box and word in Learn Gurmukhi, hears it back, redoes it and sends it; approved recordings play in the course before the phone\'s voice; needs Gurmukhi sound)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_harmonium', label: 'Feature: Learn Harmonium', type: 'select', options: ['on', 'off'] },
+  { key: 'feat_harmonium_shabads', label: 'Feature: Shabads in Learn Harmonium (harmonium notes for about five well-known shabads, worked out from Library recordings and marked "to be checked by a teacher" until checked in the dashboard; hear the ragi sing each line, then play it; needs Learn Harmonium)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_harmonium_course_v2', label: 'Feature: Learn Harmonium toward kirtan (chapters H11 to H13: taal, your own Sa and singing, daily riyaz; held notes are checked; app-written tunes labelled as practice melodies; needs Learn Harmonium)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_share_card', label: 'Feature: Share as a picture (long-press a verse, then Share picture; and a button on Learn Gurmukhi progress; makes a card with the app name)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_inapp_links', label: 'Feature: Links open inside the app (always on): audio and video play in our player; SikhNet Play and SikhLive.com pages list their recordings for our player; other pages in the viewer; nothing opens another site or app', type: 'select', options: ['on'] },
@@ -569,17 +574,40 @@ const MVP_ON = ['feat_hukamnama', 'feat_nitnem', 'feat_simran', 'feat_sakhis', '
   // On since 2026-12-19 (owner request: "let it go live; if there is anything we'll change it"): the switches merged on
   // 19 Dec, and the four that keep every link inside the app (SoundCloud, SikhNet, SikhLive and the rest). Each one
   // still does nothing while its parent section is off or its data is missing (docs/FEATURE-SWITCHES.md).
-  'feat_sing_guide', 'feat_sing_turns', 'feat_sing_slow', 'feat_sing_log', 'feat_web_hide_pages', 'feat_kirtan_raag_list', 'feat_kirtan_local', 'feat_sync_saved_simran', 'feat_harmonium_course_v2', 'feat_learn_gurmukhi_v2', 'feat_gurmukhi_sound', 'feat_chrome_i18n', 'feat_inapp_links', 'feat_inapp_external_player', 'feat_inpage_play', 'feat_sikhnet_links',
+  'feat_sing_guide', 'feat_sing_turns', 'feat_sing_slow', 'feat_sing_log', 'feat_web_hide_pages', 'feat_kirtan_raag_list', 'feat_kirtan_local', 'feat_sync_saved_simran', 'feat_harmonium_course_v2', 'feat_learn_gurmukhi_v2', 'feat_gurmukhi_sound',
+  // On since 2026-12-20 (owner: new features on): shabad notes in Learn Harmonium and recording the letters in the app.
+  'feat_harmonium_shabads', 'feat_gurmukhi_record', 'feat_chrome_i18n', 'feat_inapp_links', 'feat_inapp_external_player', 'feat_inpage_play', 'feat_sikhnet_links',
   // feat_stay_in_app: no button anywhere that leaves the app.
   'feat_stay_in_app',
+  // On since 2026-12-20 (owner: "In Jaap Sahib there is no audio"): a bani page also plays the Library's recordings of
+  // it that have no word timings, and the text moves along with them (src/library/roughFollow.ts).
+  'feat_bani_audio_fix',
+  // On since 2026-12-20 (owner: the singers' names did not read clearly): one name per person with the title kept,
+  // shown in one style on every screen (backend/ragidisplay.js and src/raginame/logic.ts).
+  'feat_clean_names',
+  // On since 2026-12-20 (owner: the Calm, Confidence, Sleep and other lists must be editable, and new lists can be
+  // added): every line of a ready list can be changed in place; the original can always be brought back.
+  'feat_affirm_edit',
+  // On since 2026-12-20 (owner: "Reminders in calendars are not working"): calendar reminders on the phone, and on the
+  // web sent by this server at their time so they arrive with the page closed (backend/remindpush.js).
+  'feat_reminders_fix',
   // On since 2026-12-20 (owner: his permission from the four sites covers copying their text into the app): saved
   // pages in the app's own reader (backend/savedpages.js, docs/SAVED-PAGES.md). With no saved pages nothing changes.
   'feat_saved_pages',
+  // On since 2026-12-20 (owner: new features on by default): the 14 Dec screen jobs. Sections pane in every bani reader
+  // (job 112); every BaniDB bani in Granths and in Gutkas and Pothi Sahib, grouped in folders (job 114); design polish and
+  // the Credits page (jobs 121 and 122); Pangti of the day (135); Learn Gurmukhi with its Barakhadi chart (136); Gurdwara
+  // details (137). feat_guru_images stays off: no Guru picture has a clear licence.
+  'feat_path_side_pane', 'feat_sources', 'feat_gutkas_pothi', 'feat_granths_regroup', 'feat_design_polish', 'feat_credits_page',
+  'feat_daily_quote', 'feat_gurmukhi', 'feat_barakhadi', 'feat_gurdwara_details',
   // On since 2026-12-20 (owner: new features on): the listening jobs of the 14 Dec list. Lock-screen controls on the
   // website, Continue where I left off, the Gurbani alarm (phone app), radio regions and favourites, the download
   // manager (phone app) and the background voice. Each still waits for its own section: Listen, Radio, the Library,
   // and for the background voice the Background affirmations switch, whose lines it reads aloud.
-  'feat_lockscreen_controls', 'feat_resume_listening', 'feat_kirtan_alarm', 'feat_radio_regions', 'feat_download_manager', 'feat_bg_voice'];
+  'feat_lockscreen_controls', 'feat_resume_listening', 'feat_kirtan_alarm', 'feat_radio_regions', 'feat_download_manager', 'feat_bg_voice',
+  // On since 2026-12-20 (owner: "Merge and switch on"): the sections those listening features sit in. The Listen tab
+  // (Radio and Kirtan), Radio stations (official streams and players only), and the Library (SikhLive.com audio).
+  'feat_listen', 'feat_radio', 'feat_library'];
 // Always on since 2026-12-19 (owner request): every link plays or opens inside the app; there is no off switch for
 // these, and a config.json that still says off is read as on (loadConfig, cleanConfig).
 const ALWAYS_ON = ['feat_inapp_links', 'feat_inpage_play', 'feat_inapp_external_player', 'feat_web_hide_pages', 'feat_sikhnet_links', 'feat_stay_in_app'];
@@ -640,14 +668,21 @@ function saveTitleMap(data) {
 const removedStore = kirtanRemoved.create(DATA_DIR);
 // Ragi names the owner moved or merged (backend/raginames.js): only the shown name changes, never the stored files.
 const ragiStore = ragiNames.create(DATA_DIR, { onChange: bumpVersion });
+// How each name is shown (backend/ragidisplay.js): one clear style; the names the owner chose in the dashboard stay.
+let ownedNames = { stamp: '', set: new Set() };
+const shownRagi = (name) => {
+  const st = `${ragiStore.stamp()}:${mtimeOf(libCreditsFile)}`;
+  if (ownedNames.stamp !== st) ownedNames = { stamp: st, set: ragiDisplay.ownerChosen(ragiStore.data(), libraryCredits()) };
+  return ragiDisplay.shownName(name, ownedNames.set);
+};
 const rename = {
-  canon: ragiStore.canon,
-  nameOf: ragiStore.nameOf,
+  canon: (name) => shownRagi(ragiStore.canon(name)),
+  nameOf: (id, base) => shownRagi(ragiStore.nameOf(id, base)),
   moved: (id, base) => { const m = ragiStore.data().moves[id]; return !!m && m.base === base; },
 };
 const listedKirtan = () => {
   const off = removedStore.blocked();
-  return load('kirtan').filter((r) => !off.has(`list:${r.id}`)).map((r) => (r.artist ? { ...r, artist: ragiStore.nameOf(`list:${r.id}`, String(r.artist).trim()) } : r));
+  return load('kirtan').filter((r) => !off.has(`list:${r.id}`)).map((r) => (r.artist ? { ...r, artist: rename.nameOf(`list:${r.id}`, String(r.artist).trim()) } : r));
 };
 function library() {
   const m = mtimeOf(libFile), key = `${m}:${mtimeOf(libSettingsFile)}:${mtimeOf(libCreditsFile)}:${removedStore.stamp()}:${ragiStore.stamp()}`;
@@ -793,7 +828,11 @@ function libraryRoute(req, res, parts, url) {
   const kh = kirtanLib.KIRTAN_HEADING;
   const ragiCall = kirtanOnly && ((parts.length === 4 && parts[2] === 'track')
     || (parts.length === 3 && (parts[2] === 'artists' || parts[2] === 'tracks') && url.searchParams.get('heading') === kh && !url.searchParams.get('q')));
-  if (cfg.feat_library === 'off' && !(linesOnly && cfg.feat_kirtan_library === 'on') && !ragiCall) return send(res, 404, { error: 'The library is turned off' });
+  // A bani page plays its recordings (feat_bani_audio_fix) whether or not the Library screen is on: the bani's track list
+  // and the word timings of a track, nothing else.
+  const baniCall = cfg.feat_bani_audio_fix === 'on' && parts.length === 5
+    && ((parts[2] === 'bani' && parts[4] === 'tracks') || (parts[2] === 'track' && parts[4] === 'words'));
+  if (cfg.feat_library === 'off' && !(linesOnly && cfg.feat_kirtan_library === 'on') && !ragiCall && !baniCall) return send(res, 404, { error: 'The library is turned off' });
   if (ragiCall && parts[2] === 'track') {
     const t = library() && library().track(parts[3]);
     if (!t || t.heading !== kh) return send(res, 404, { error: 'The library is turned off' });
@@ -1064,7 +1103,11 @@ function kirtanEntries({ withLibrary, allRows = false }) {
   const rows = listedKirtan().filter((r) => allRows || listen.isShown(r));
   let entries = kirtanLib.buildEntries({ rows, tracks: withLibrary && index ? index.all() : [], pothiLinks: links });
   if (raagAt) entries = kirtanRaags.applyList(entries, raagList());
-  if (local.at && withLibrary) entries = kirtanLocal.applyLocal(entries, local.index, { ragaFromTitle: kirtanLib.ragaFromTitle });
+  if (local.at && withLibrary) {
+    entries = kirtanLocal.applyLocal(entries, local.index, { ragaFromTitle: kirtanLib.ragaFromTitle });
+    // The owner's own downloads carry the ragi name of their folder: shown in the same style as every other name.
+    entries = entries.map((e) => (e.from === 'local' && e.ragi ? { ...e, ragi: shownRagi(e.ragi) } : e));
+  }
   if (kirtanCache.size > 8) kirtanCache.clear();
   kirtanCache.set(key, entries);
   return entries;
@@ -1247,7 +1290,24 @@ const feedbackApi = feedback.routes({ dataDir: DATA_DIR, send, body, clientIp, c
 const onboardingApi = onboarding.routes({ dataDir: DATA_DIR, send, body, config: loadConfig });
 
 // Gurmukhi sound (backend/gurmukhisound.js, feat_gurmukhi_sound): the owner's own recordings of letters and words, approved ones only.
-const gurmukhiSoundApi = gurmukhiSound.create({ dataDir: DATA_DIR, send, body, config: loadConfig });
+const gurmukhiSoundApi = gurmukhiSound.create({ dataDir: DATA_DIR, send, body, config: loadConfig, clientIp });
+
+// Shabad notes for Learn Harmonium (backend/shabadnotes.js, feat_harmonium_shabads): sargam for a few well-known shabads,
+// worked out from the tune guides and line timings of Library recordings, to be checked by a teacher in the dashboard.
+// Only recordings the app may show (approved, not removed, karaoke not hidden) are used and served.
+const karaokeShown = (id) => { const index = library(); return !!(index && index.track(id)) && librarySettings().words[id] !== false; };
+const shabadNotesApi = shabadNotes.create({
+  dataDir: DATA_DIR, send, body, config: loadConfig, ragaOfAng: kirtanLib.ragaOfAng, allowed: karaokeShown,
+  sources: () => {
+    const index = library();
+    return wordsFiles().map((id) => {
+      const kirtan = trackLines(id);
+      if (!kirtan || !karaokeShown(id)) return null;
+      const t = index.track(id), pitch = trackPitch(id);
+      return { id, kirtan, pitch: singPitch.servablePitch(pitch) ? pitch : null, track: { title: t.title, artist: t.artist, url: t.url, credit: t.credit || '' }, m: `${mtimeOf(path.join(wordsDir, id + '.json'))}:${mtimeOf(path.join(pitchDir, id + '.json'))}` };
+    }).filter(Boolean);
+  },
+});
 
 // In-app play failures (backend/listenfail.js, feat_radio): a count per Radio station and Kirtan library row whose
 // official stream or embed player failed to play in the app, shown beside the row in the dashboard. Counts only.
@@ -1274,6 +1334,18 @@ const askApi = ask.routes({
 // News (backend/news.js, feat_news and feat_news_alerts): reads the papers' feeds every 30 minutes while feat_news is on,
 // and sends a rare alert (with its own guardrails) while feat_news_alerts is on.
 const newsApi = news.routes({ dataDir: DATA_DIR, send, body, clientIp, config: loadConfig });
+// Calendar reminders by Web Push (feat_reminders_fix): checked every 30 seconds while the switch is on.
+const remindPush = require('./remindpush').create(DATA_DIR);
+if (!process.env.REMIND_PUSH_NO_TICK) remindPush.start(() => loadConfig().feat_reminders_fix === 'on');
+// At most 120 changes an hour from one address (a page syncs when a reminder changes and when it opens).
+const remindHits = new Map();
+function remindRate(ip) {
+  const t = Date.now(), list = (remindHits.get(ip) || []).filter((x) => t - x < 3600000);
+  if (list.length >= 120) return false;
+  list.push(t); remindHits.set(ip, list);
+  if (remindHits.size > 5000) remindHits.clear();
+  return true;
+}
 
 // The app's tree of Granths, banis and Amrit Keertan (backend/structure.js, feat_granths_regroup): the dashboard edits it,
 // the app gets the changes with the content. Every bani BaniDB lists and every Amrit Keertan heading, names only.
@@ -1400,11 +1472,24 @@ const server = http.createServer(async (req, res) => {
     if (parts[1] === 'tv') return await tvApi.publicRoute(req, res, parts);
     if (parts[1] === 'feedback') return await feedbackApi.publicRoute(req, res, parts);
     if (parts[1] === 'onboarding') return onboardingApi.publicRoute(req, res, parts);
-    if (parts[1] === 'gurmukhi-sound') return gurmukhiSoundApi.publicRoute(req, res, parts);
+    if (parts[1] === 'gurmukhi-sound') return await gurmukhiSoundApi.publicRoute(req, res, parts);
+    if (parts[1] === 'harmonium' && parts[2] === 'shabads') return shabadNotesApi.publicRoute(req, res, parts);
     if (parts[1] === 'listen') return await listenFailApi.publicRoute(req, res, parts);
     if (parts[1] === 'ask') return await askApi.publicRoute(req, res, parts);
     if (parts[1] === 'hukamnama') return hukamApi.publicRoute(req, res, parts, url);
     if (parts[1] === 'news') return await newsApi.publicRoute(req, res, parts);
+    // Calendar reminders sent to a browser while its page is closed (feat_reminders_fix, backend/remindpush.js):
+    // GET the key, POST the subscription with the coming reminder times, DELETE to stop.
+    if (parts[1] === 'reminders' && parts[2] === 'push' && !parts[3]) {
+      const head = { 'Cache-Control': 'no-store' };
+      if (loadConfig().feat_reminders_fix !== 'on') return send(res, 404, { error: 'Reminders are turned off' }, head);
+      if (req.method === 'GET') return send(res, 200, { on: true, vapidKey: remindPush.publicKey() }, head);
+      if (req.method !== 'POST' && req.method !== 'DELETE') return send(res, 405, { error: 'GET, POST or DELETE' }, head);
+      if (!remindRate(clientIp(req))) return send(res, 429, { error: 'Too many changes just now. Please try again in a while.' }, head);
+      const v = await body(req, 60000);
+      if (req.method === 'DELETE') return send(res, 200, { ok: true, deleted: remindPush.forget(v.endpoint) > 0 }, head);
+      return send(res, 200, { ok: true, ...remindPush.sync(v, String(req.headers.origin || '')) }, head);
+    }
     if (req.method === 'GET' && parts[1] === 'vyakhya' && !parts[2]) return send(res, 200, vyakhyaView());
     // GET /api/kirtan-library?raga=&ragi=&q=&from=&source=&play=&karaoke=&offset=&limit=  (feat_kirtan_library). The
     // Library's kirtan tracks are part of it whether or not the Library screen (feat_library) is on: each streams from
@@ -1483,6 +1568,7 @@ const server = http.createServer(async (req, res) => {
       if (parts[2] === 'points') return await pointsApi.adminRoute(req, res, parts, url);
       if (parts[2] === 'onboarding') return await onboardingApi.adminRoute(req, res, parts);
       if (parts[2] === 'gurmukhi-sound') return await gurmukhiSoundApi.adminRoute(req, res, parts);
+      if (parts[2] === 'harmonium-shabads') return await shabadNotesApi.adminRoute(req, res, parts);
       if (parts[2] === 'listen-failures') return await listenFailApi.adminRoute(req, res, parts);
       if (parts[2] === 'ask') return await askApi.adminRoute(req, res, parts);
       if (parts[2] === 'hukamnama') return await hukamApi.adminRoute(req, res, parts);

@@ -17,7 +17,7 @@ export default function More() {
         {on('sources') ? <ArchTile icon="albums" label={ct(regroup ? 'Granths' : 'Granths and Banis')} detail={ct(regroup ? 'Guru Granth Sahib and other Granths' : 'Every Gurbani source in one place')} href="/granths" /> : null}
         {on('hukamnama') ? <ArchTile icon="sunny" label={ct('Hukamnama')} detail={ct("Read today's message")} href="/hukamnama" /> : null}
         {on('daily_hukamnama') && API_URL ? <ArchTile icon="volume-high" label={ct("Today's Hukamnama")} detail={ct('Listen, from Sri Harmandir Sahib')} href="/daily-hukamnama" /> : null}
-        {on('daily_quote') && API_URL ? <ArchTile icon="image" label={ct('Pangti of the day')} detail={ct('Card and wallpaper')} href="/daily-quote" /> : null}
+        {on('daily_quote') ? <ArchTile icon="image" label={ct('Pangti of the day')} detail={ct('Card and wallpaper')} href="/daily-quote" /> : null}
         {on('gutkas_pothi') ? <ArchTile icon="reader" label={ct('Gutkas and Pothi Sahib')} detail={ct('Nitnem, banis, Amrit Keertan, pothis')} href="/gutkas" /> : on('pothi') ? <ArchTile icon="book" label={ct('Kirtan Pothi')} detail={ct('Find a Shabad, read along')} href="/pothi" /> : null}
         {on('vyakhya') ? <ArchTile icon="headset-outline" label={ct('Vyakhya')} detail={ct('Katha of each bani and Ang')} href="/vyakhya" /> : null}
       </TileGroup>

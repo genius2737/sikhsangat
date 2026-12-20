@@ -432,7 +432,7 @@ export function Reader({ id, saveKey, load, header, footer, panel, baniId, aids,
             onPick={(x) => { userAt.current = 0; aimAt({ verse: x.index, ratio: 0 }); if (along && hl >= 0) setHl(x.index); }}
           />
         ) : null}
-        {verses?.length && sections?.length && !polish ? (
+        {verses?.length && sections?.length && !polish && !hasPane ? (
           <View style={{ marginBottom: 24 }}>
             <Text style={[typo('label', L.sections), { color: t.sub, marginBottom: 8 }]}>{L.sections}</Text>
             <ScrollRow compact contentContainerStyle={{ gap: 8 }}>

@@ -20,7 +20,7 @@ export function EmbedView({ url, title }: { url: string; title: string }) {
   const inner = Math.min(width, 900) - 32;
   return (
     <ScrollView contentContainerStyle={{ padding: 16, gap: 12 }}>
-      <Text testID="link-viewer-embed-note" style={[type.small, { color: t.sub }]}>{LINK_TEXT.embedNote(e.provider)}</Text>
+      <Text testID="link-viewer-embed-note" style={[type.small, { color: t.sub }]}>{e.kind === 'map' ? LINK_TEXT.mapNote(e.provider) : LINK_TEXT.embedNote(e.provider)}</Text>
       {e.alt ? (
         <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>
           <Button title={useAlt ? e.alt.label === 'Live now' ? 'Latest videos' : 'Live now' : e.alt.label} tone="ghost" icon="swap-horizontal"
@@ -29,12 +29,12 @@ export function EmbedView({ url, title }: { url: string; title: string }) {
       ) : null}
       {failed ? (
         <View style={{ gap: 8 }} accessibilityLiveRegion="polite">
-          <Text style={[type.body, { color: t.ink }]}>{LINK_TEXT.embedFailed(e.provider)}</Text>
+          <Text style={[type.body, { color: t.ink }]}>{e.kind === 'map' ? LINK_TEXT.mapFailed(e.provider) : LINK_TEXT.embedFailed(e.provider)}</Text>
           <Button title={LINK_TEXT.retry} icon="refresh" tone="ghost" onPress={() => { setFailed(false); setTries((n) => n + 1); }} />
         </View>
       ) : (
         <View testID="link-viewer-embed" style={{ width: '100%', maxWidth: 900, alignSelf: 'center' }}>
-          <OfficialEmbed key={`${src}#${tries}`} url={src} title={title} label={`${e.provider} player: ${title}`} height={embedHeight(e, inner)} onFailed={() => setFailed(true)} />
+          <OfficialEmbed key={`${src}#${tries}`} url={src} title={title} label={`${e.provider} ${e.kind === 'map' ? 'map' : 'player'}: ${title}`} height={embedHeight(e, inner)} onFailed={() => setFailed(true)} />
         </View>
       )}
     </ScrollView>
