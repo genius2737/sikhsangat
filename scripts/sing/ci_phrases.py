@@ -2,7 +2,7 @@ r"""CI only: what the ragi sings, phrase by phrase, for sample kirtans from the 
 
 usage:  python ci_phrases.py --api <preview address> --ids a,b,c --cache <folder> --out <folder>
 The ragi's voice of each recording is kept in --cache (the workflow keeps that folder between runs), so a second run
-only searches. Extra lines (sung but not in the shabad) come from scripts/sing/samples/extra/<id>.json when present.
+only searches. Extra lines (the rest of the shabad, and lines found by first letters in samples/queries) come from ci_banidb.py.
 Prints every file into the log after "WORDSFILE <id> " (base64).
 """
 import argparse
@@ -15,10 +15,18 @@ import sys
 import urllib.request
 
 
-def get(url):
-    req = urllib.request.Request(url, headers={'User-Agent': 'sangat-saathi-ci'})
-    with urllib.request.urlopen(req, timeout=120) as r:
-        return r.read()
+def get(url, tries=5):
+    import time
+    for k in range(tries):
+        try:
+            req = urllib.request.Request(url, headers={'User-Agent': 'sangat-saathi-ci'})
+            with urllib.request.urlopen(req, timeout=120) as r:
+                return r.read()
+        except OSError as e:  # a dropped connection or route: tried again, more slowly each time
+            if k == tries - 1:
+                raise
+            print(f'{url}: {e}; trying again', flush=True)
+            time.sleep(10 * (k + 1))
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 
@@ -49,9 +57,9 @@ def main():
             continue
         out = os.path.join(a.out, f'{tid}.json')
         cmd = [sys.executable, os.path.join(HERE, 'sing_phrases.py'), '--vocals', vocals, '--timing', tpath, '--out', out]
-        extra = os.path.join(HERE, 'samples', 'extra', f'{tid}.json')
-        if os.path.exists(extra):
-            cmd += ['--extra', extra]
+        extra = os.path.join(a.out, f'{tid}.extra.json')
+        subprocess.run([sys.executable, os.path.join(HERE, 'ci_banidb.py'), '--timing', tpath, '--id', tid, '--out', extra], check=True)
+        cmd += ['--extra', extra]
         print(f'TRACK {tid}', flush=True)
         subprocess.run(cmd, check=True)
         print(f'WORDSFILE {tid} ' + base64.b64encode(open(out, 'rb').read()).decode(), flush=True)

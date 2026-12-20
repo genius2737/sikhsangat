@@ -6,7 +6,7 @@ on:
     inputs:
       ids: { description: 'Kirtan track ids, comma separated', default: '44338fa24b39,9f9cdc2af0e7,de2f62b5bd3d' }
   pull_request:
-    paths: ['scripts/sing/sing_phrases.py', 'scripts/sing/ci_phrases.py', 'scripts/sing/samples/extra/**', '.github/workflows/sing-phrases.yml']
+    paths: ['scripts/sing/sing_phrases.py', 'scripts/sing/ci_phrases.py', 'scripts/sing/samples/queries/**', 'scripts/sing/ci_banidb.py', '.github/workflows/sing-phrases.yml']
 concurrency:
   group: sing-phrases-${{ github.ref }}
   cancel-in-progress: true
