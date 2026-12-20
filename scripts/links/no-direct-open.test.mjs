@@ -41,6 +41,7 @@ const ALLOWED = [
   ['src/familytree/files.ts', /createElement\('a'\)/, 'saves the person\'s own family tree file (a download made on the device)'],
   ['src/accounts/sync.ts', /createElement\('a'\)/, 'saves the person\'s own progress file (a download made on the device)'],
   ['src/library/exportTake.ts', /createElement\('a'\)/, 'saves the singer\'s own take (a download made on the device)'],
+  ['src/sing/saveTake.web.ts', /createElement\('a'\)/, 'saves the singer\'s own take from the Sing screen (a download made on the device)'],
   ['src/sharecard/share.ts', /createElement\('a'\)/, 'saves the share picture made on the device (a download, web only)'],
   ['public/news-sw.js', /clients\.openWindow\(/, 'a news alert tap opens the app\'s own viewer (a path inside the app)'],
   ['tv/app/index.html', /location\.replace\(p \+ '\/' \+ location\.search/, 'the TV page moves /tv to /tv/ on our own server (the same page, never another site)'],

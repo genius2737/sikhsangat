@@ -269,3 +269,30 @@ The kirtan karaoke and its sing-along tools have their own section: **More > Sin
 - **On the card:** a recording with no tune says "Tune guide: not measured for this recording yet" (only when the server said so; nothing is claimed offline or on a server error).
 - **Making the sample on the PC:** `scripts/sing/sing-sample.ps1` (one PowerShell block, everything under L:\Gurbani App Data): it picks 3 well-known shabads from the recordings that already have grade A or B line timing and their mp3 on L: (by title, grade A first, the same shabad once), runs `sing-prep.ps1 -Action run -Ids ... -Backing`, and copies the tune guides and music-only tracks to every app data folder it finds on L:, writing the result to `L:\Gurbani App Data\sing\sample-result.txt`. No restart is needed: the server reads the new files within half a minute.
 - **The rest later:** `sing-prep.ps1 -Action run -Backing` then `-Action deploy` (it now copies the music-only tracks too).
+
+## Sing screen, StarMaker-style (20 Dec 2026, job 232)
+
+Sing Kirtan's rows open `app/sing/[id].tsx`, which follows a karaoke app's singing flow step by step:
+
+| Step (as StarMaker does it) | Sangat Saathi |
+| --- | --- |
+| Song page with a Sing button, the words to preview | Yes: Start singing, every line listed; a tap on a line starts there |
+| Headphones advice, microphone check | Yes: a note on the song page and "Test my microphone" ("I can hear you") |
+| Backing track by default, original voice as an optional guide | Yes: Music only is chosen when the music-only file exists; "With the ragi" is a choice, also while singing |
+| Music level, speed | Yes: Soft, Middle, Full; 75%, 90%, Normal (pitch kept) |
+| Skip the intro and long instrumental breaks | Yes: the session starts 5 s before the first line; breaks over 9 s are skipped |
+| 3, 2, 1 count-in before each line | Yes |
+| Lyrics fill word by word in time, next line shown | Yes: lit words are coloured and drawn heavier; the fill follows the ragi's tune inside each line (line timings are per line, so it is close, not per syllable) |
+| Scrolling pitch lane with the singer's note | Yes |
+| A rating after each line, running score | Yes: Perfect, Great, Good, Keep going |
+| Pause, restart, finish | Yes |
+| Total score and grade, line by line | Yes: score 0 to 100, grade S to D |
+| Practise the weak part | Yes: Practise the weakest line (that line alone) |
+| Record while singing, hear it back with the music | Yes: the same jumps and speed as when it was sung |
+| Voice and music levels, voice timing on hearing back | Yes: earlier or later by 0.05 s, up to 0.5 s |
+| Save the recording | Yes: the voice alone (the kirtan's music is the artist's: C-5) |
+| Voice effects (reverb, echo), key change | Not done: the app's player cannot process sound on a phone |
+| Post to a feed, duets, gifts, followers | Not done on purpose: a social app's, not this app's |
+
+`scripts/sing-demo-web.mjs` (workflow Sing demo) runs the whole flow in Google Chrome on a sample kirtan from the live
+preview, with a test voice that sings the ragi's tune, and keeps screenshots, a video and the take.

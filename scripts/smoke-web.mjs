@@ -69,7 +69,7 @@ function build() {
 function sampleIds() {
   const seed = (f) => JSON.parse(readFileSync(join(ROOT, 'src', 'data', 'seed', `${f}.json`), 'utf8'));
   const bani = /\{\s*id:\s*(\d+)/.exec(readFileSync(join(ROOT, 'src', 'data', 'nitnem.ts'), 'utf8'))?.[1];
-  return { 'bani/[id]': bani, 'guru/[id]': seed('gurus')[0]?.id, 'sakhi/[id]': seed('sakhis')[0]?.id };
+  return { 'bani/[id]': bani, 'guru/[id]': seed('gurus')[0]?.id, 'sakhi/[id]': seed('sakhis')[0]?.id, 'sing/[id]': 'de2f62b5bd3d' };
 }
 
 function routes() {

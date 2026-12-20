@@ -73,6 +73,9 @@ type Listen = {
   // music-only copy, or back to the recording) from the same moment, playing or paused as it was. The track stays the
   // same item (same key, lines, tune guide, speed and queue); only what is heard changes.
   swapSource: (url: string) => void;
+  // Sing (app/sing/[id].tsx): play a track from another address from its first moment (its music-only copy), as if
+  // swapSource had been chosen: the track stays the same item, and With the ragi brings the recording's own address back.
+  playAs: (it: ListenItem, url: string) => void;
   // The listener's own Volume (src/listen/volume.ts): saved, changes only the app's sound.
   appVolume: number;
   muted: boolean;
@@ -447,6 +450,13 @@ export function ListenProvider({ children }: { children: React.ReactNode }) {
 
   const pause = useCallback(() => { playToken.current++; player.pause(); setWant(false); }, [player]);
 
+  const playAs = useCallback((it: ListenItem, url: string) => {
+    if (url && url !== it.url) sources.current.set(it.key, { original: it.url, url }); else sources.current.delete(it.key);
+    queueRef.current = [it]; setQueue([it]);
+    collectionRef.current = 'kirtan'; setCollection('kirtan');
+    start(it);
+  }, [start]);
+
   const swapSource = useCallback((url: string) => {
     const it = itemRef.current;
     if (!it || !url || it.url === url || !isRecording(it.kind)) return;
@@ -809,10 +819,10 @@ export function ListenProvider({ children }: { children: React.ReactNode }) {
     sleepEndsAt, sleepMinutes, sleptAt, saved, resume, playResume,
     play, toggle, pause, stop, retry, seekBy, setSleep, setTab,
     seekTo, hasNext, hasPrev, queue, collection, endMode, repeatAll, setEndMode, note, playList, playAt, next, prev,
-    volume, setVolume, playFrom, speed, setSpeed, swapSource,
+    volume, setVolume, playFrom, speed, setSpeed, swapSource, playAs,
     appVolume: vol.level, muted: vol.muted, setAppVolume, setMuted, volumeSupport, evenVolume: vol.even, setEvenVolume, trackGain, loudness,
     boost: vol.boost, setBoost, boostAvailable: canBoost, boostState,
-  }), [vol, setAppVolume, setMuted, volumeSupport, setEvenVolume, trackGain, setBoost, canBoost, boostState, loudness.state, measured, item, phase, error, stalled, status?.currentTime, swapAt, status?.duration, sleepEndsAt, sleepMinutes, sleptAt, saved, resume, playResume, play, toggle, pause, stop, retry, seekBy, setSleep, setTab, seekTo, hasNext, hasPrev, queue, collection, endMode, repeatAll, setEndMode, note, playList, playAt, next, prev, volume, setVolume, playFrom, speed, setSpeed, swapSource, retrying]);
+  }), [vol, setAppVolume, setMuted, volumeSupport, setEvenVolume, trackGain, setBoost, canBoost, boostState, loudness.state, measured, item, phase, error, stalled, status?.currentTime, swapAt, status?.duration, sleepEndsAt, sleepMinutes, sleptAt, saved, resume, playResume, play, toggle, pause, stop, retry, seekBy, setSleep, setTab, seekTo, hasNext, hasPrev, queue, collection, endMode, repeatAll, setEndMode, note, playList, playAt, next, prev, volume, setVolume, playFrom, speed, setSpeed, swapSource, playAs, retrying]);
 
   return <C.Provider value={value}>{children}</C.Provider>;
 }

@@ -30,7 +30,7 @@ const FILTER = { raga: '', ragi: '', source: '', q: '', karaoke: true };
 export default function KirtanKaraoke() {
   const { on } = useContent();
   const t = useTheme();
-  const { item, playList } = useListen();
+  const { item } = useListen();
   const [lang] = useKirtanLang();
   const L = words(lang);
   const S = singWords(lang);
@@ -46,8 +46,9 @@ export default function KirtanKaraoke() {
   const tunes = lib.page ? lib.page.tune : 0;
   const can = whatYouCanDo(S, on, guide ? tunes : 0, lib.page ? lib.page.backing : 0);
   const count = lib.page ? (guide || (search && !!q.trim()) ? (lib.fresh ? lib.page.total : null) : lib.page.karaoke) : null;
-  const tracks = lib.items.filter((e) => tapAction(e) === 'play' && !!e.karaoke);
-  const sing = (i: number) => playList(tracks.map(toPlayerItem), i, { collection: 'kirtan' });
+  const tracks = lib.items.filter((e) => tapAction(e) === 'play' && !!e.karaoke && !!e.trackId);
+  // A row opens its Sing screen (app/sing/[id].tsx): the song page, then singing over the music with the words filling.
+  const sing = (e: (typeof tracks)[number]) => router.push({ pathname: '/sing/[id]', params: { id: e.trackId } });
   if (!on('kirtan_library')) return <Screen><Stack.Screen options={{ title: S.title }} /><StateNote art={EmptyListen} body={L.off} /></Screen>;
   return (
     <Screen>
@@ -75,11 +76,12 @@ export default function KirtanKaraoke() {
       ) : null}
       {tracks.length ? (
         <ListGroup>
-          {tracks.map((e, i) => {
+          {tracks.map((e) => {
             const cur = item?.key === toPlayerItem(e).key;
             return (
-              <ListItem key={e.id} icon="mic-outline" label={e.title} detail={[cur ? 'Playing now' : '', e.ragi, `Line timing, grade ${e.karaoke}`].filter(Boolean).join(' · ')}
-                onPress={() => sing(i)} />
+              <ListItem key={e.id} icon="mic-outline" label={e.title} a11y={`Sing ${e.title}, ${e.ragi}`}
+                detail={[cur ? 'Playing now' : '', e.ragi, e.backing && on('sing_backing') ? 'Music only ready' : '', `Line timing, grade ${e.karaoke}`].filter(Boolean).join(' · ')}
+                onPress={() => sing(e)} />
             );
           })}
         </ListGroup>
