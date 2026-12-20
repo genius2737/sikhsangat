@@ -30,6 +30,18 @@ export function planLink(url: string, platform: string): LinkAction {
 // and never loaded in the page: it plays in our player, and on an iPhone such a tap could otherwise open that site's
 // own app (a universal link). `start` is the page the viewer was opened on, which is never taken away from it.
 // keepSite: the viewer shows a page the person chose to see as a page; links to other pages of its site stay with it.
+// A site's own front page that the app has a screen for (owner, 19 Dec 2026: links open in the app): SikhNet Play's home
+// is our SikhNet Play screen, its radio page our Radio screen. null for anything else.
+export function appScreen(url: string): '/sikhnet-play' | '/radio' | null {
+  let u: URL;
+  try { u = new URL(url); } catch { return null; }
+  if ((u.protocol !== 'https:' && u.protocol !== 'http:') || u.hostname.toLowerCase() !== 'play.sikhnet.com' || u.username || u.password) return null;
+  const path = u.pathname.replace(/\/+$/, '');
+  if (path === '') return '/sikhnet-play';
+  if (path === '/radio') return '/radio';
+  return null;
+}
+
 export function takenByApp(url: string, start: string, o: { keepSite?: boolean } = {}): boolean {
   if (linkKind(url) !== 'web' || url === start) return false;
   const rec = recordingsPage(url);
@@ -37,13 +49,19 @@ export function takenByApp(url: string, start: string, o: { keepSite?: boolean }
   const a = planLink(url, 'ios');
   if (a === 'play' || a === 'embed') return true;
   if (o.keepSite && hostOf(url) === hostOf(start)) return false;
-  return opensAsRecordings(url);
+  return opensAsRecordings(url) || !!appScreen(url);
 }
 // A tap that moves the viewer to another host: on an iPhone it is loaded by the app instead (iOS hands a tapped link to
 // the site's own app when one is installed; a load the app starts is never handed over). Hosts are compared exactly, as
 // iOS does: www.example.com is another host than example.com.
 const exactHost = (u: string) => { try { return new URL(u).hostname.toLowerCase(); } catch { return ''; } };
 export const crossSite = (url: string, current: string) => !!exactHost(url) && exactHost(url) !== exactHost(current);
+
+// An official player's frame address (a page's embedded YouTube, Vimeo, SoundCloud, Spotify, Apple Music or map player).
+// Android never says whether a request is for a frame, so the phone viewer lets these load: a page's own player keeps
+// working, and a tap on a bare embed address shows that player in the viewer, still inside the app.
+const PLAYER_FRAME = /^https:\/\/((www\.|m\.)?youtube(-nocookie)?\.com\/embed\/|player\.vimeo\.com\/video\/|w\.soundcloud\.com\/player\/?|open\.spotify\.com\/embed\/|embed\.music\.apple\.com\/|www\.openstreetmap\.org\/export\/embed\.html)/i;
+export const isPlayerFrame = (url: string) => PLAYER_FRAME.test(url);
 
 // The player's item for a direct media address. The key is the address, so the same link is the same item.
 export function mediaItem(url: string, title = '', source = ''): ListenItem {

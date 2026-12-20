@@ -86,6 +86,7 @@ const W = {
   failed: { en: 'The recordings on this page could not be read just now.', pa: 'ਇਸ ਪੰਨੇ ਦੀਆਂ ਰਿਕਾਰਡਿੰਗਾਂ ਹੁਣੇ ਪੜ੍ਹੀਆਂ ਨਹੀਂ ਜਾ ਸਕੀਆਂ।', hi: 'इस पेज की रिकॉर्डिंग अभी पढ़ी नहीं जा सकीं।' },
   busy: { en: 'Many pages are being read just now. Try again in a few minutes.', pa: 'ਇਸ ਵੇਲੇ ਬਹੁਤ ਪੰਨੇ ਪੜ੍ਹੇ ਜਾ ਰਹੇ ਹਨ। ਕੁਝ ਮਿੰਟਾਂ ਬਾਅਦ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।', hi: 'अभी बहुत से पेज पढ़े जा रहे हैं। कुछ मिनट बाद फिर कोशिश करें।' },
   offline: { en: 'You seem to be offline. The recordings need the internet.', pa: 'ਲੱਗਦਾ ਹੈ ਇੰਟਰਨੈੱਟ ਬੰਦ ਹੈ। ਰਿਕਾਰਡਿੰਗਾਂ ਲਈ ਇੰਟਰਨੈੱਟ ਚਾਹੀਦਾ ਹੈ।', hi: 'लगता है इंटरनेट बंद है। रिकॉर्डिंग के लिए इंटरनेट चाहिए।' },
+  gone: { en: 'This page is no longer on the website, so there is nothing here to play.', pa: 'ਇਹ ਪੰਨਾ ਹੁਣ ਵੈੱਬਸਾਈਟ ਉੱਤੇ ਨਹੀਂ ਹੈ, ਇਸ ਲਈ ਇੱਥੇ ਚਲਾਉਣ ਲਈ ਕੁਝ ਨਹੀਂ।', hi: 'यह पेज अब वेबसाइट पर नहीं है, इसलिए यहाँ चलाने को कुछ नहीं है।' },
   noServer: { en: 'This version of the app has no server to read the page.', pa: 'ਐਪ ਦੇ ਇਸ ਸੰਸਕਰਣ ਕੋਲ ਪੰਨਾ ਪੜ੍ਹਨ ਲਈ ਸਰਵਰ ਨਹੀਂ ਹੈ।', hi: 'ऐप के इस संस्करण के पास पेज पढ़ने के लिए सर्वर नहीं है।' },
   empty: { en: 'This page has no recordings the app can play.', pa: 'ਇਸ ਪੰਨੇ ਉੱਤੇ ਕੋਈ ਰਿਕਾਰਡਿੰਗ ਨਹੀਂ ਜੋ ਐਪ ਚਲਾ ਸਕੇ।', hi: 'इस पेज पर कोई रिकॉर्डिंग नहीं जिसे ऐप चला सके।' },
   retry: { en: 'Try again', pa: 'ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ', hi: 'फिर कोशिश करें' },

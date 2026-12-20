@@ -1,6 +1,6 @@
 // Job 102 (feat_inapp_links): what a link becomes. Run: npm run test:links
 import fs from 'node:fs';
-import { planLink, mediaItem, EXTERNAL_TEXT, takenByApp, crossSite } from './plan.ts';
+import { planLink, mediaItem, EXTERNAL_TEXT, takenByApp, crossSite, isPlayerFrame, appScreen } from './plan.ts';
 import { shownOn } from './logic.ts';
 
 let fail = 0;
@@ -37,6 +37,11 @@ ok(!takenByApp('https://www.gurmatveechar.com/audios/y', START) && !takenByApp('
 ok(!takenByApp('https://www.sikhlive.com/Kirtan1.html?x=1', 'https://sikhlive.com/Kirtan1.html'), 'the page the viewer was opened on (Show the page in the app) is never taken away, in any of its forms');
 ok(crossSite('https://www.facebook.com/x', 'https://sikhlive.com/a.htm') && !crossSite('https://sikhlive.com/b.htm', 'https://sikhlive.com/a.htm'), 'a tap to another host is told from a tap on the same host');
 ok(crossSite('https://www.example.com/b', 'https://example.com/a') && crossSite('https://m.facebook.com/b', 'https://facebook.com/a'), 'hosts are compared exactly, as iOS does (www. and m. are other hosts)');
+ok(appScreen('https://play.sikhnet.com') === '/sikhnet-play' && appScreen('https://play.sikhnet.com/') === '/sikhnet-play' && appScreen('https://play.sikhnet.com/radio/') === '/radio', 'SikhNet Play home and radio pages open the app screens');
+ok(appScreen('https://play.sikhnet.com/album/x') === null && appScreen('https://play.sikhnet.com/radio/mixed') === null && appScreen('https://evil.com/?play.sikhnet.com') === null && appScreen('https://u@play.sikhnet.com/') === null, 'other pages, look-alikes and addresses with a user are not app screens');
+ok(takenByApp('https://play.sikhnet.com/', 'https://www.sikhnet.com/news'), 'a tap on SikhNet Play home inside a page goes to the app screen');
+ok(['https://www.youtube.com/embed/abc', 'https://youtube.com/embed/abc', 'https://www.youtube-nocookie.com/embed/abc', 'https://player.vimeo.com/video/1', 'https://w.soundcloud.com/player/?url=x', 'https://open.spotify.com/embed/track/1', 'https://embed.music.apple.com/in/album/1', 'https://www.openstreetmap.org/export/embed.html?bbox=1'].every(isPlayerFrame), 'player frames pass on Android');
+ok(!['https://www.youtube.com/watch?v=abc', 'https://soundcloud.com/a/b', 'https://play.sikhnet.com/track/x', 'http://www.youtube.com/embed/abc', 'https://evil.com/?https://www.youtube.com/embed/x'].some(isPlayerFrame), 'pages, plain http and look-alikes are not player frames');
 ok(!takenByApp('https://sikhlive.com/Contact.html', 'https://sikhlive.com/Kirtan1.html', { keepSite: true }) && takenByApp('https://sikhlive.com/a.mp3', 'https://sikhlive.com/Kirtan1.html', { keepSite: true }), 'a page shown as a page keeps its own site\'s pages; its audio still plays in our player');
 if (fail) process.exit(1);
 
