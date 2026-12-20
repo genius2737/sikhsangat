@@ -17,15 +17,19 @@ export type MicProps = {
   onFail: (why: 'denied' | 'unavailable') => void;
   // Called once when the component goes away: the take's address (null when nothing was kept) and its length in seconds.
   onTake: (uri: string | null, seconds: number) => void;
+  // Called once the microphone is really listening (and recording, when Record is on): the take's first moment.
+  onStart?: () => void;
 };
+// The web needs its audio context made inside the tap (SingMic.web.tsx); a phone does not.
+export function primeMic() {}
 
-export default function SingMic({ record, paused, onPitch, onFail, onTake }: MicProps) {
+export default function SingMic({ record, paused, onPitch, onFail, onTake, onStart }: MicProps) {
   const collector = useRef(new Collector());
   const chunks = useRef<Int16Array[]>([]);
   const count = useRef(0);
   const rate = useRef(24000);
-  const live = useRef({ record, paused, onPitch, onFail, onTake });
-  live.current = { record, paused, onPitch, onFail, onTake };
+  const live = useRef({ record, paused, onPitch, onFail, onTake, onStart });
+  live.current = { record, paused, onPitch, onFail, onTake, onStart };
   const { stream } = useAudioStream({
     sampleRate: 24000, channels: 1, encoding: 'float32',
     onBuffer: (b) => {
@@ -41,7 +45,7 @@ export default function SingMic({ record, paused, onPitch, onFail, onTake }: Mic
     (async () => {
       try {
         await setAudioModeAsync({ ...PLAYBACK, allowsRecording: true }).catch(() => {});
-        if (on) await stream.start();
+        if (on) { await stream.start(); if (on) live.current.onStart?.(); }
       } catch {
         if (on) live.current.onFail('unavailable');
       }

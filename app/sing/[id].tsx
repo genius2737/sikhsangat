@@ -36,17 +36,18 @@ import { addPractice } from '@/library/practiceLogStore';
 import { useKirtanLibrary } from '@/kirtanlibrary/hooks';
 import { toPlayerItem } from '@/kirtanlibrary/logic';
 import { joinClosingMarks } from '@/reader/closing';
-import SingMic from '@/sing/SingMic';
+import SingMic, { primeMic } from '@/sing/SingMic';
 import { saveTake, takeFileName } from '@/sing/saveTake';
 import {
-  LEAD_S, OFFSET_STEP, barsOf, grade, nudge, takeTimeFor, countdown, foldInto, laneRange, lineAt, lineProgress, litWords, nextLine, rating, scoreLine, sessionScore,
+  AFTER_LINE_S, LEAD_S, OFFSET_STEP, barsOf, grade, nudge, takeTimeFor, countdown, foldInto, laneRange, lineAt, lineProgress, litWords, nextLine, rating, scoreLine, sessionScore,
   sessionStart, skipTo, splitWords, trackTimeFor, wordWeights, type Heard, type Jump, type LineScore,
 } from '@/sing/studio';
 
 const LANE_H = 120, BEHIND_S = 1.5, AHEAD_S = 3.5, TRAIL_S = 1.5;
 const SPEEDS = [0.75, 0.9, 1] as const;
 type Stage = 'ready' | 'singing' | 'done';
-type Take = { uri: string; seconds: number; from: number; jumps: Jump[]; url: string; rate: number };
+type Source = { at: number; url: string }; // from this second of the take, the music was this address
+type Take = { uri: string; seconds: number; from: number; jumps: Jump[]; sources: Source[]; rate: number };
 const LEVELS = [{ v: 0.4, label: 'Soft' }, { v: 0.7, label: 'Middle' }, { v: 1, label: 'Full' }] as const;
 
 export default function Sing() {
@@ -64,7 +65,15 @@ export default function Sing() {
   // without this recording is followed by the next one, so a link to any karaoke recording opens.
   const lib = useKirtanLibrary({ raga: '', ragi: '', source: '', q: '', karaoke: true, tune: on('sing_guide') });
   const entry = lib.items.find((e) => e.trackId === trackId) ?? null;
-  useEffect(() => { if (!entry && lib.state === 'ready' && lib.hasMore && !lib.loadingMore) lib.loadMore(); }, [entry, lib.state, lib.hasMore, lib.loadingMore, lib.items.length]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Each next page is asked for once; a page that fails or brings nothing new ends the looking ("could not be loaded").
+  const pagedAt = useRef(-1);
+  const [gaveUp, setGaveUp] = useState(false);
+  useEffect(() => {
+    if (entry || gaveUp || lib.state !== 'ready' || !lib.hasMore || lib.loadingMore) return;
+    if (pagedAt.current === lib.items.length) { setGaveUp(true); return; }
+    pagedAt.current = lib.items.length;
+    lib.loadMore();
+  }, [entry, gaveUp, lib.state, lib.hasMore, lib.loadingMore, lib.items.length]); // eslint-disable-line react-hooks/exhaustive-deps
   // Music only: asked once; no answer (offline, or the server could not say) is taken as not ready, so the ragi is heard.
   const [backing, setBacking] = useState<boolean | null>(null);
   useEffect(() => { let live = true; setBacking(null); if (trackId && on('sing_backing')) hasBacking(trackId).then((v) => { if (live) setBacking(v === true); }, () => { if (live) setBacking(false); }); else setBacking(false); return () => { live = false; }; }, [trackId]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -92,6 +101,8 @@ export default function Sing() {
   const heard = useRef<Heard[]>([]);
   const from = useRef(0); // where this session started in the track
   const jumps = useRef<Jump[]>([]);
+  const sources = useRef<Source[]>([]);
+  const recording = useRef(false); // the microphone has started: from here the take runs
   const pendingStart = useRef<number | null>(null);
   const lastLine = useRef(-1);
   const skipping = useRef<number | null>(null);
@@ -119,8 +130,10 @@ export default function Sing() {
   // ---------- starting ----------
   const begin = async (at: number, stopAfter: number | null = null) => {
     if (!tm || !entry) return;
+    primeMic(); // inside the tap, before any wait (see SingMic.web.tsx)
     const tok = ++session.current;
     until.current = stopAfter;
+    sources.current = []; recording.current = false;
     heard.current = []; jumps.current = []; lastLine.current = -1; endedAt.current = null; skipping.current = null;
     setScores([]); setFlash(null); setTake(null); setSinger(null); setMicLive(false); setTesting(false); setSaved(''); setOffset(0);
     let m: typeof mic = 'off';
@@ -155,7 +168,20 @@ export default function Sing() {
     if (heard.current.length < 20000) heard.current.push({ t: nowRef.current, midi });
   };
   const takeTime = (trackT: number) => takeTimeFor(jumps.current, from.current, trackT, rate);
-  const jumpTo = (to: number) => { jumps.current = [...jumps.current, { at: Math.max(0, takeTime(nowRef.current)), to }]; listen.seekTo(to); };
+  // The take's first moment: the music's time when the microphone really started (after any permission question),
+  // so hearing back lines the voice up with the music from there.
+  const onMicStart = (tok: number) => {
+    if (tok !== session.current) return;
+    from.current = nowRef.current; jumps.current = []; recording.current = true;
+    sources.current = [{ at: 0, url: live.current.url }];
+  };
+  // The ragi's voice turned on or off while singing: kept with its moment, so hearing back changes it at the same place.
+  useEffect(() => {
+    if (stage !== 'singing' || !recording.current || !mine || !item) return;
+    const last = sources.current[sources.current.length - 1];
+    if (last && last.url !== item.url) sources.current = [...sources.current, { at: Math.max(0, takeTime(nowRef.current)), url: item.url }];
+  }, [item?.url, stage]); // eslint-disable-line react-hooks/exhaustive-deps
+  const jumpTo = (to: number) => { if (recording.current) jumps.current = [...jumps.current, { at: Math.max(0, takeTime(nowRef.current)), to }]; listen.seekTo(to); };
 
   useEffect(() => {
     if (stage !== 'singing' || !tm || pendingStart.current != null) return;
@@ -178,8 +204,9 @@ export default function Sing() {
     }
     // After the last line: the result.
     const last = tm.sequence[tm.sequence.length - 1];
-    const end = until.current ?? (last ? last.end : 0);
-    if (endedAt.current == null && ((last && now > end + 2.5) || (duration > 0 && now >= duration - 0.6))) { endedAt.current = Date.now(); finish(); }
+    // Practising one line ends just after it (so the next line is not scored); a whole session ends after the last line.
+    const done = until.current != null ? now >= until.current + AFTER_LINE_S : !!last && now > last.end + 2.5;
+    if (endedAt.current == null && (done || (duration > 0 && now >= duration - 0.6))) { endedAt.current = Date.now(); finish(); }
   }, [now, stage, mine]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (!flash) return; const h = setTimeout(() => setFlash(null), Math.max(0, flash.until - Date.now())); return () => clearTimeout(h); }, [flash]);
 
@@ -197,7 +224,7 @@ export default function Sing() {
   // The take, once the microphone has closed; and the session in the practice log.
   const onTake = (tok: number, uri: string | null, seconds: number) => {
     if (tok !== session.current) return; // a take from a session started again
-    if (uri && seconds > 2) setTake({ uri, seconds, from: from.current, jumps: jumps.current, url: live.current.url, rate });
+    if (uri && seconds > 2 && recording.current) setTake({ uri, seconds, from: from.current, jumps: jumps.current, sources: sources.current.length ? sources.current : [{ at: 0, url: live.current.url }], rate });
   };
   useEffect(() => {
     if (stage !== 'done' || !tm || !on('sing_log')) return;
@@ -210,6 +237,7 @@ export default function Sing() {
   const hearTok = useRef(0);
   const offRef = useRef(0); offRef.current = offset;
   const resync = useRef(false); // the voice timing was changed: the music is moved to it at once
+  const seekedAt = useRef(0); // the music is left to settle after a seek before it is checked again
   const hear = async () => {
     if (!take || !entry) return;
     const tok = ++hearTok.current;
@@ -221,8 +249,9 @@ export default function Sing() {
       return false;
     };
     // The music the take was sung over (music only, or with the ragi), from where the session started.
-    if (!(live.current.mine && live.current.url === take.url && live.current.phase !== 'error')) {
-      listen.playAs(toPlayerItem(entry), take.url);
+    const firstUrl = take.sources[0].url;
+    if (!(live.current.mine && live.current.url === firstUrl && live.current.phase !== 'error')) {
+      listen.playAs(toPlayerItem(entry), firstUrl);
       if (!(await wait(() => live.current.mine && live.current.phase === 'playing', 15000))) { if (hearTok.current === tok) stopHearing(); return; }
     }
     listen.setSpeed(take.rate);
@@ -230,6 +259,7 @@ export default function Sing() {
     listen.playFrom(Math.max(0, start));
     if (!(await wait(() => live.current.phase === 'playing' && Math.abs(nowRef.current - start) < 1, 10000))) { if (hearTok.current === tok) stopHearing(); return; }
     try { takePlayer.volume = voiceLevel; takePlayer.seekTo(0); takePlayer.play(); } catch {}
+    resync.current = true; // the music is then put exactly where the voice is
   };
   const stopHearing = () => { hearTok.current++; setHearing(false); try { takePlayer.pause(); } catch {} if (live.current.mine && live.current.phase === 'playing') listen.pause(); };
   // The music follows the take, with the same jumps as when it was sung; at the take's end both stop.
@@ -238,8 +268,13 @@ export default function Sing() {
     const h = setInterval(() => {
       const tt = takePlayer.currentTime || 0;
       if (tt >= take.seconds - 0.2 || (takePlayer.isLoaded && !takePlayer.playing && tt > 1)) { stopHearing(); return; }
+      // The music the take was sung over at this moment (music only, or with the ragi).
+      let url = take.sources[0].url;
+      for (const src of take.sources) if (src.at <= tt) url = src.url;
+      if (live.current.url && url !== live.current.url) { listen.swapSource(url); seekedAt.current = Date.now(); return; }
       const want = trackTimeFor(take.jumps, take.from, tt, offRef.current, take.rate);
-      if (resync.current || Math.abs(want - nowRef.current) > 0.7) { resync.current = false; listen.seekTo(Math.max(0, want)); }
+      const settled = Date.now() - seekedAt.current > 1200;
+      if (resync.current || (settled && Math.abs(want - nowRef.current) > 0.2)) { resync.current = false; seekedAt.current = Date.now(); listen.seekTo(Math.max(0, want)); }
     }, 250);
     return () => clearInterval(h);
   }, [hearing, take]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -251,6 +286,7 @@ export default function Sing() {
   const [, setTick] = useState(0);
   useEffect(() => { if (!testing) return; const h = setInterval(() => setTick((n) => n + 1), 500); return () => clearInterval(h); }, [testing]);
   const startTest = async () => {
+    primeMic();
     const a = await askMic();
     setMic(a === 'granted' ? 'on' : a);
     if (a === 'granted') { setHeardAt(0); setTesting(true); }
@@ -260,9 +296,9 @@ export default function Sing() {
   if (!trackId) return <Screen><Stack.Screen options={{ title: 'Sing' }} /><StateNote art={EmptyListen} body="This recording could not be found." /></Screen>;
   if (!on('kirtan_library')) return <Screen><Stack.Screen options={{ title: 'Sing' }} /><StateNote art={EmptyListen} body="The Kirtan library is not switched on in this version of the app." /></Screen>;
   if (!tm && linesState !== 'loading') return <Screen><Stack.Screen options={{ title: 'Sing' }} /><StateNote art={EmptyListen} body={linesState === 'failed' ? 'The words could not be loaded. Check the connection and open it again.' : 'This recording has no karaoke lines to sing with yet.'} /></Screen>;
-  const loading = !tm || (!entry && (lib.state === 'loading' || lib.hasMore || lib.loadingMore)) || (on('sing_guide') && tuneState === 'loading') || backing === null;
+  const loading = !tm || (!entry && !gaveUp && (lib.state === 'loading' || lib.hasMore || lib.loadingMore)) || (on('sing_guide') && tuneState === 'loading') || backing === null;
   if (loading) return <Screen><Stack.Screen options={{ title: 'Sing' }} /><ActivityIndicator accessibilityLabel="Loading" style={{ marginTop: 40 }} /></Screen>;
-  if (!entry) return <Screen><Stack.Screen options={{ title: 'Sing' }} /><StateNote art={EmptyListen} body={lib.state === 'offline' || lib.state === 'error' ? 'The recording could not be loaded. Check the connection and open it again.' : 'This recording has no karaoke lines to sing with.'} /></Screen>;
+  if (!entry) return <Screen><Stack.Screen options={{ title: 'Sing' }} /><StateNote art={EmptyListen} body={gaveUp || lib.state === 'offline' || lib.state === 'error' ? 'The recording could not be loaded. Check the connection and open it again.' : 'This recording has no karaoke lines to sing with.'} /></Screen>;
   const title = entry.title;
   const mySession = session.current;
 
@@ -343,7 +379,7 @@ export default function Sing() {
             <Pressable key={i} onPress={() => begin(Math.max(0, l.start - LEAD_S))} accessibilityRole="button" accessibilityLabel={`Sing from line ${i + 1}: ${lineText(tm, i)}`}
               style={({ pressed }) => [{ minHeight: MIN_TOUCH, flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 4 }, pressed && { opacity: 0.7 }]}>
               <Text style={[type.small, { color: t.onNavySub, width: 44 }]}>{clock(l.start)}</Text>
-              <Text style={{ fontFamily: fonts.gurmukhi, fontSize: 18, lineHeight: 30, color: t.onNavy, flex: 1 }}>{joinClosingMarks(lineText(tm, i))}</Text>
+              <Text style={{ fontFamily: fonts.gurmukhi, fontSize: 18, lineHeight: 34, color: t.onNavy, flex: 1 }}>{joinClosingMarks(lineText(tm, i))}</Text>
             </Pressable>
           ))}
         </View>
@@ -428,7 +464,7 @@ export default function Sing() {
             <View style={[card, { gap: 8, marginTop: 0 }]}>
               {[...scores].sort((a, b) => a.occurrence - b.occurrence).map((s) => (
                 <View key={s.occurrence} style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 10 }}>
-                  <Text style={{ fontFamily: fonts.gurmukhi, fontSize: 17, lineHeight: 28, color: t.onNavy, flex: 1 }} numberOfLines={1}>{joinClosingMarks(lineText(tm, s.occurrence))}</Text>
+                  <Text style={{ fontFamily: fonts.gurmukhi, fontSize: 17, lineHeight: 32, color: t.onNavy, flex: 1 }} numberOfLines={1}>{joinClosingMarks(lineText(tm, s.occurrence))}</Text>
                   <Text style={[type.label, { color: s.share != null && onTuneShare(s.share) ? t.accent : t.onNavySub }]}>{s.share == null ? 'Not heard' : `${rating(s.share)} ${Math.round(s.share * 100)}%`}</Text>
                 </View>
               ))}
@@ -450,9 +486,10 @@ export default function Sing() {
         {/* The pitch lane: the ragi's notes scroll in from the right; the line marks now; your note is the dot. */}
         <View onLayout={(e) => setLaneW(Math.round(e.nativeEvent.layout.width))} accessible
           accessibilityLabel={singer != null && k >= 0 ? `Your note ${onLaneNow(singer, matched[k] ?? null, now) ? 'is on the tune' : 'is off the tune'}` : 'The ragi\'s tune'}
-          style={{ height: LANE_H, marginTop: 10, borderRadius: radius.chip, backgroundColor: 'rgba(255,255,255,0.05)', overflow: 'hidden' }}>
+          style={{ height: LANE_H, marginTop: 10, borderRadius: radius.chip, overflow: 'hidden' }}>
           {laneW ? (
             <Svg width={laneW} height={LANE_H}>
+              <Rect x={0} y={0} width={laneW} height={LANE_H} fill={t.onNavy} opacity={0.06} />
               {bars.map((b, i) => <Rect key={i} x={xOf(b.start)} y={yOf(b.note) - 4} width={Math.max(3, xOf(b.end) - xOf(b.start))} height={8} rx={4} fill={b.end < now ? t.onNavySub : t.accent} opacity={b.end < now ? 0.45 : 0.9} />)}
               <Line x1={xOf(now)} y1={0} x2={xOf(now)} y2={LANE_H} stroke={t.onNavy} strokeWidth={1} opacity={0.6} />
               {mic === 'on' ? trail.map((h, i) => <Circle key={i} cx={xOf(h.t)} cy={yOf(foldInto(h.midi as number, range.low, range.high))} r={i === trail.length - 1 ? 6 : 2.5} fill={t.onNavy} opacity={i === trail.length - 1 ? 1 : 0.5} />) : null}
@@ -463,7 +500,7 @@ export default function Sing() {
         <View style={{ minHeight: 150, justifyContent: 'center', marginTop: 16 }}>
           {cd != null ? <Text style={[type.display, { color: t.accent, textAlign: 'center' }]} accessibilityLiveRegion="polite">{cd}</Text> : null}
           {words.length ? (
-            <Text style={{ fontFamily: fonts.gurmukhi, fontSize: 30, lineHeight: 50, textAlign: 'center' }} accessibilityLabel={lineText(tm, n)}>
+            <Text style={{ fontFamily: fonts.gurmukhi, fontSize: 30, lineHeight: 57, textAlign: 'center' }} accessibilityLabel={lineText(tm, n)}>
               {words.map((w, i) => {
                 const lit = k >= 0 && fill.lit[i];
                 return (
@@ -474,7 +511,7 @@ export default function Sing() {
               })}
             </Text>
           ) : <Text style={[type.body, { color: t.onNavySub, textAlign: 'center' }]}>The last line has been sung.</Text>}
-          {nextWords ? <Text style={{ fontFamily: fonts.gurmukhi, fontSize: 19, lineHeight: 32, color: t.onNavySub, textAlign: 'center', marginTop: 10 }}>{nextWords}</Text> : null}
+          {nextWords ? <Text style={{ fontFamily: fonts.gurmukhi, fontSize: 19, lineHeight: 36, color: t.onNavySub, textAlign: 'center', marginTop: 10 }}>{nextWords}</Text> : null}
           {k < 0 && cd == null && n >= 0 && pendingStart.current == null ? <Text style={[type.small, { color: t.onNavySub, textAlign: 'center', marginTop: 8 }]}>Next line in {Math.ceil(tm.sequence[n].start - now)} s</Text> : null}
           {pendingStart.current != null ? <Text style={[type.small, { color: t.onNavySub, textAlign: 'center', marginTop: 8 }]}>Starting the music…</Text> : null}
         </View>
@@ -490,7 +527,7 @@ export default function Sing() {
           {chip('Finish', 'Finish and see your score', false, finish)}
         </View>
       </View>
-      {micLive && mic === 'on' && stage === 'singing' ? <SingMic record={record} paused={!playing} onPitch={onPitch} onFail={(why) => { setMic(why); setMicLive(false); }} onTake={(u, secs) => onTake(mySession, u, secs)} key={mySession} /> : null}
+      {micLive && mic === 'on' && stage === 'singing' ? <SingMic record={record} paused={!playing} onPitch={onPitch} onFail={(why) => { setMic(why); setMicLive(false); }} onTake={(u, secs) => onTake(mySession, u, secs)} onStart={() => onMicStart(mySession)} key={mySession} /> : null}
     </Screen>
   );
 

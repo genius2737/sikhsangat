@@ -11,4 +11,4 @@ export async function saveTake(uri: string, name: string): Promise<'done' | 'una
     return 'done';
   } catch { return 'unavailable'; }
 }
-export const takeFileName = (title: string) => `${title.replace(/[^\p{L}\p{N} ]+/gu, '').trim().slice(0, 60) || 'Kirtan'} - my singing`;
+export const takeFileName = (title: string) => `${title.replace(/[^\p{L}\p{M}\p{N} ]+/gu, '').trim().slice(0, 60) || 'Kirtan'} - my singing`;
