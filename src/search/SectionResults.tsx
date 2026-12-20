@@ -100,7 +100,7 @@ export function SectionResults({ query, lang, scope, source, local, lines, jump,
 
   const kirtan = useRemote(query, on('kirtan_library') && !!API_URL && source === 'all', async (q) => {
     const r = await fetch(pageUrl(API_URL!, { q }, content.version, Platform.OS === 'web'));
-    const page = r.ok ? cleanPage(await r.json()) : null;
+    const page = r.ok ? cleanPage(await r.json(), API_URL || '') : null;
     if (!page) throw new Error(String(r.status));
     return {
       total: page.total,
