@@ -146,6 +146,7 @@ function Step() {
             {path.on && pg.say && speech.checked && !speech.available && !(recorded && (sound.state === 'loading' || sound.source(pg.say).kind === 'recording')) && page === pages.findIndex((p) => p.say) ? (
               <View style={{ backgroundColor: t.sand, borderRadius: radius.chip, padding: 12, gap: 4 }}>
                 <Text style={[type.bodyStrong, { color: look.ink, fontSize: 15 * s, lineHeight: 22 * s }]}>This phone has no Punjabi voice yet</Text>
+                {recorded && sound.source(pg.say).kind === 'hindi' ? <Text style={[type.body, { color: look.ink, fontSize: 15 * s, lineHeight: 22 * s }]}>Until it has one, a Hindi computer voice reads the sounds Hindi shares with Punjabi: close, but not exact. The tonal letters (ਘ ਝ ਢ ਧ ਭ) are left for a recording.</Text> : null}
                 <Text style={[type.body, { color: look.ink, fontSize: 15 * s, lineHeight: 22 * s }]}>{Platform.OS === 'android'
                   ? "So the sounds are written in English letters. You can add one: open Settings, then Accessibility, then Text-to-speech output, choose Google's engine and install the Punjabi (India) voice. Then close and open the app again. It is a computer voice, so check Gurbani with a Giani or teacher."
                   : 'So the sounds are written in English letters. This device has no Punjabi text-to-speech voice, so ask a Punjabi reader to say the letters with you.'}</Text>

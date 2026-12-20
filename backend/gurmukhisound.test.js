@@ -80,6 +80,47 @@ const upload = { audio: mp3.toString('base64'), speaker: 'owner', licence: 'reco
   ok(fs.readdirSync(path.join(dir, 'gurmukhi-sound')).some((f) => f.startsWith('l01-')), 'the audio file is kept in the folder');
   r = await j('GET', '/api/admin/gurmukhi-sound', null, t); ok(r.j.counts.none === r.j.counts.total, 'back to no recordings');
 
+  // ---------- Record the letters in the app (feat_gurmukhi_record): recorder codes ----------
+  r = await j('GET', '/api/content');
+  ok(r.j.config.feat_gurmukhi_record === 'on', 'feat_gurmukhi_record is on by default');
+  ok(/^[A-HJ-NP-Z2-9]{4}-[A-HJ-NP-Z2-9]{4}-[A-HJ-NP-Z2-9]{4}$/.test(G.newCode()) && G.newCode() !== G.newCode(), 'codes are 12 letters and digits that cannot be mistaken (no 0, O, 1 or I), never the same');
+  ok(G.hashCode('abcd-efgh-jkmn') === G.hashCode('ABCD EFGH JKMN'), 'a code is the same however it is typed');
+  r = await j('POST', '/api/admin/gurmukhi-sound/recorders', { name: 'Bibi Test' }); ok(r.s === 401, 'making a recorder code needs the sign-in');
+  r = await j('POST', '/api/admin/gurmukhi-sound/recorders', { name: 'x' }, t); ok(r.s === 400 && r.j.field === 'name', 'a recorder needs a name');
+  r = await j('POST', '/api/admin/gurmukhi-sound/recorders', { name: 'Bibi Test', canPublish: false }, t);
+  const helper = r.j.code, helperId = r.j.recorder.id;
+  ok(r.s === 200 && helper && !r.j.recorder.canPublish, 'a code is made for a helper whose recordings wait for Approve');
+  r = await j('POST', '/api/admin/gurmukhi-sound/recorders', { name: 'Owner', canPublish: true }, t);
+  const owner = r.j.code;
+  r = await j('GET', '/api/admin/gurmukhi-sound/recorders', null, t);
+  ok(r.j.recorders.length === 2 && !JSON.stringify(r.j).includes(helper) && !JSON.stringify(r.j).includes('hash'), 'the list never shows a code again, nor its hash');
+  ok(!fs.readFileSync(path.join(dir, 'gurmukhi-sound', 'recorders.json'), 'utf8').includes(helper.replace(/-/g, '')), 'only a hash of the code is kept on the server');
+  const as = (code) => ({ Authorization: 'Recorder ' + code });
+  r = await j('GET', '/api/gurmukhi-sound/recorder'); ok(r.s === 401, 'the recorder list needs a code');
+  r = await j('GET', '/api/gurmukhi-sound/recorder', null, null, as(helper.toLowerCase()));
+  ok(r.s === 200 && r.j.name === 'Bibi Test' && r.j.canPublish === false && r.j.items.length === G.ITEMS.length && r.j.items[0].status === 'none', 'with a code: every item and its status (a code typed in small letters works too)');
+  const take = { audio: mp3.toString('base64'), consent: true };
+  r = await j('PUT', '/api/gurmukhi-sound/recorder/l03', { audio: take.audio }, null, as(helper)); ok(r.s === 400 && r.j.field === 'consent', 'the recorder agrees first that their voice is used');
+  r = await j('PUT', '/api/gurmukhi-sound/recorder/l03', take, null, as(helper)); ok(r.s === 200 && r.j.status === 'pending', "a helper's recording waits for Approve");
+  r = await j('GET', '/api/gurmukhi-sound'); ok(!('l03' in r.j.clips), 'and is not in the course yet');
+  r = await j('GET', '/api/admin/gurmukhi-sound', null, t);
+  const l03 = r.j.items.find((x) => x.key === 'l03');
+  ok(l03.status === 'pending' && l03.speaker === 'Bibi Test' && l03.inApp && /Recorded in the app by Bibi Test, who agreed/.test(l03.licence), 'the dashboard shows who recorded it in the app, with the licence note written for them');
+  r = await j('GET', '/api/gurmukhi-sound/recorder/file/l03', null, null, as(helper)); ok(r.s === 200 && r.buf.equals(mp3), 'the recorder can hear what was sent');
+  r = await j('PUT', '/api/gurmukhi-sound/recorder/l04', take, null, as(owner)); ok(r.s === 200 && r.j.status === 'approved', "the owner's own code puts a recording straight into the course");
+  r = await j('GET', '/api/gurmukhi-sound'); ok(r.j.clips.l04 && r.j.clips.l04.speaker === 'Owner', 'it plays in the course with the speaker named');
+  r = await j('PUT', '/api/gurmukhi-sound/recorder/l04', take, null, as(helper)); ok(r.s === 400, "a helper cannot replace someone else's approved recording");
+  r = await j('DELETE', '/api/gurmukhi-sound/recorder/l04', null, null, as(helper)); ok(r.s === 400, "nor take it out");
+  r = await j('DELETE', '/api/gurmukhi-sound/recorder/l03', null, null, as(helper)); ok(r.s === 200, 'a recorder can take out their own recording');
+  r = await j('PUT', '/api/gurmukhi-sound/recorder/zz9', take, null, as(helper)); ok(r.s === 404, 'an unknown item is refused');
+  r = await j('POST', `/api/admin/gurmukhi-sound/recorders/${helperId}`, { revoked: true }, t); ok(r.s === 200 && r.j.recorder.revoked, 'the owner can take a code back');
+  r = await j('GET', '/api/gurmukhi-sound/recorder', null, null, as(helper)); ok(r.s === 401, 'a code taken back stops working');
+  await j('PUT', '/api/admin/config', { feat_gurmukhi_sound: 'on', feat_gurmukhi_record: 'off' }, t);
+  r = await j('GET', '/api/gurmukhi-sound/recorder', null, null, as(owner)); ok(r.s === 404, 'switched off: 404');
+  await j('PUT', '/api/admin/config', { feat_gurmukhi_sound: 'on', feat_gurmukhi_record: 'on' }, t);
+  for (let i = 0; i < 10; i++) r = await j('GET', '/api/gurmukhi-sound/recorder', null, null, as('AAAA-BBBB-CCCC'));
+  r = await j('GET', '/api/gurmukhi-sound/recorder', null, null, as(owner)); ok(r.s === 429, 'ten wrong codes lock the address out for a while, even for a right code');
+
   srv.kill();
   if (fail) { console.error(logs); process.exit(1); }
   console.log('gurmukhi sound: all checks passed');

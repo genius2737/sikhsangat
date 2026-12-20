@@ -22,8 +22,8 @@ for (const [name, opts] of app.plugins.filter(Array.isArray)) {
   ok(opts.microphonePermission !== false, `${name} does not block the microphone (a false here removes RECORD_AUDIO and the iPhone text)`);
 }
 ok(!(app.android.blockedPermissions || []).some((p) => /RECORD_AUDIO/.test(p)), 'android.blockedPermissions does not list RECORD_AUDIO');
-// The four places that record: each asks first, with the reason on screen (explainFirst), and can be refused.
-for (const f of ['src/library/KirtanSing.tsx', 'src/harmonium/mic.ts', 'src/gurmukhi/SoundParts.tsx', 'src/affirmations/components.tsx']) {
+// The places that record: each asks first, with the reason on screen (explainFirst), and can be refused.
+for (const f of ['src/library/KirtanSing.tsx', 'src/harmonium/mic.ts', 'src/gurmukhi/clipRecorder.ts', 'src/affirmations/components.tsx']) {
   const s = src(f);
   ok(/requestRecordingPermissionsAsync/.test(s) && /explainFirst\('microphone'\)/.test(s), `${f} asks for the microphone, with the reason first`);
 }

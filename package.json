@@ -64,6 +64,8 @@
     "test:adapt": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/learn/adapt.test.mjs",
     "test:harmonium": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/harmonium/logic.test.mjs",
     "test:harmonium-tutor": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/harmonium/course.test.mjs",
+    "test:gurmukhi-record": "node backend/gurmukhisound.test.js && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/gurmukhi/recorder.test.mjs",
+    "test:harmonium-shabads": "node backend/shabadnotes.test.js && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/harmonium/shabads.test.mjs",
     "test:harmonium-kirtan": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/harmonium/kirtan.test.mjs",
     "test:harmonium-coach": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/harmonium/coach.test.mjs",
     "test:daily-quote": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/dailyquote/logic.test.mjs",

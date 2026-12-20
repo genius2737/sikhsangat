@@ -72,6 +72,7 @@ const kirtanLocal = require('./kirtanlocal');
 const rowHide = require('./rowhide');
 const kirtanRemoved = require('./kirtanremoved');
 const singPitch = require('./singpitch');
+const shabadNotes = require('./shabadnotes');
 const ragiNames = require('./raginames');
 const { filterRows } = require('./searchkey.js');
 const adminsearch = require('./adminsearch');
@@ -442,7 +443,9 @@ const CONFIG_FIELDS = [
   { key: 'feat_games', label: 'Feature: Learn Gurmukhi / Punjabi (whole section)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_learn_gurmukhi_v2', label: 'Feature: Learn Gurmukhi / Punjabi as one path (the step-by-step course leads on the Learn home; passing letters, vowel signs, special signs and words opens game levels 2 to 5; help to add the phone\'s Punjabi voice; needs Learn Gurmukhi / Punjabi)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_gurmukhi_sound', label: 'Feature: Gurmukhi sound (tap a letter, sign or word to hear it; pronunciation tutor; sound quiz; needs Learn Gurmukhi / Punjabi)', type: 'select', options: ['on', 'off'] },
+  { key: 'feat_gurmukhi_record', label: 'Feature: Record the letters in the app (a person you give a recorder code records each Gurmukhi letter, vowel sign, barakhadi box and word in Learn Gurmukhi, hears it back, redoes it and sends it; approved recordings play in the course before the phone\'s voice; needs Gurmukhi sound)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_harmonium', label: 'Feature: Learn Harmonium', type: 'select', options: ['on', 'off'] },
+  { key: 'feat_harmonium_shabads', label: 'Feature: Shabads in Learn Harmonium (harmonium notes for about five well-known shabads, worked out from Library recordings and marked "to be checked by a teacher" until checked in the dashboard; hear the ragi sing each line, then play it; needs Learn Harmonium)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_harmonium_course_v2', label: 'Feature: Learn Harmonium toward kirtan (chapters H11 to H13: taal, your own Sa and singing, daily riyaz; held notes are checked; app-written tunes labelled as practice melodies; needs Learn Harmonium)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_share_card', label: 'Feature: Share as a picture (long-press a verse, then Share picture; and a button on Learn Gurmukhi progress; makes a card with the app name)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_inapp_links', label: 'Feature: Links open inside the app (always on): audio and video play in our player; SikhNet Play and SikhLive.com pages list their recordings for our player; other pages in the viewer; nothing opens another site or app', type: 'select', options: ['on'] },
@@ -569,7 +572,9 @@ const MVP_ON = ['feat_hukamnama', 'feat_nitnem', 'feat_simran', 'feat_sakhis', '
   // On since 2026-12-19 (owner request: "let it go live; if there is anything we'll change it"): the switches merged on
   // 19 Dec, and the four that keep every link inside the app (SoundCloud, SikhNet, SikhLive and the rest). Each one
   // still does nothing while its parent section is off or its data is missing (docs/FEATURE-SWITCHES.md).
-  'feat_sing_guide', 'feat_sing_turns', 'feat_sing_slow', 'feat_sing_log', 'feat_web_hide_pages', 'feat_kirtan_raag_list', 'feat_kirtan_local', 'feat_sync_saved_simran', 'feat_harmonium_course_v2', 'feat_learn_gurmukhi_v2', 'feat_gurmukhi_sound', 'feat_chrome_i18n', 'feat_inapp_links', 'feat_inapp_external_player', 'feat_inpage_play', 'feat_sikhnet_links',
+  'feat_sing_guide', 'feat_sing_turns', 'feat_sing_slow', 'feat_sing_log', 'feat_web_hide_pages', 'feat_kirtan_raag_list', 'feat_kirtan_local', 'feat_sync_saved_simran', 'feat_harmonium_course_v2', 'feat_learn_gurmukhi_v2', 'feat_gurmukhi_sound',
+  // On since 2026-12-20 (owner: new features on): shabad notes in Learn Harmonium and recording the letters in the app.
+  'feat_harmonium_shabads', 'feat_gurmukhi_record', 'feat_chrome_i18n', 'feat_inapp_links', 'feat_inapp_external_player', 'feat_inpage_play', 'feat_sikhnet_links',
   // feat_stay_in_app: no button anywhere that leaves the app.
   'feat_stay_in_app',
   // On since 2026-12-20 (owner: his permission from the four sites covers copying their text into the app): saved
@@ -1242,7 +1247,24 @@ const feedbackApi = feedback.routes({ dataDir: DATA_DIR, send, body, clientIp, c
 const onboardingApi = onboarding.routes({ dataDir: DATA_DIR, send, body, config: loadConfig });
 
 // Gurmukhi sound (backend/gurmukhisound.js, feat_gurmukhi_sound): the owner's own recordings of letters and words, approved ones only.
-const gurmukhiSoundApi = gurmukhiSound.create({ dataDir: DATA_DIR, send, body, config: loadConfig });
+const gurmukhiSoundApi = gurmukhiSound.create({ dataDir: DATA_DIR, send, body, config: loadConfig, clientIp });
+
+// Shabad notes for Learn Harmonium (backend/shabadnotes.js, feat_harmonium_shabads): sargam for a few well-known shabads,
+// worked out from the tune guides and line timings of Library recordings, to be checked by a teacher in the dashboard.
+// Only recordings the app may show (approved, not removed, karaoke not hidden) are used and served.
+const karaokeShown = (id) => { const index = library(); return !!(index && index.track(id)) && librarySettings().words[id] !== false; };
+const shabadNotesApi = shabadNotes.create({
+  dataDir: DATA_DIR, send, body, config: loadConfig, ragaOfAng: kirtanLib.ragaOfAng, allowed: karaokeShown,
+  sources: () => {
+    const index = library();
+    return wordsFiles().map((id) => {
+      const kirtan = trackLines(id);
+      if (!kirtan || !karaokeShown(id)) return null;
+      const t = index.track(id), pitch = trackPitch(id);
+      return { id, kirtan, pitch: singPitch.servablePitch(pitch) ? pitch : null, track: { title: t.title, artist: t.artist, url: t.url, credit: t.credit || '' }, m: `${mtimeOf(path.join(wordsDir, id + '.json'))}:${mtimeOf(path.join(pitchDir, id + '.json'))}` };
+    }).filter(Boolean);
+  },
+});
 
 // In-app play failures (backend/listenfail.js, feat_radio): a count per Radio station and Kirtan library row whose
 // official stream or embed player failed to play in the app, shown beside the row in the dashboard. Counts only.
@@ -1395,7 +1417,8 @@ const server = http.createServer(async (req, res) => {
     if (parts[1] === 'tv') return await tvApi.publicRoute(req, res, parts);
     if (parts[1] === 'feedback') return await feedbackApi.publicRoute(req, res, parts);
     if (parts[1] === 'onboarding') return onboardingApi.publicRoute(req, res, parts);
-    if (parts[1] === 'gurmukhi-sound') return gurmukhiSoundApi.publicRoute(req, res, parts);
+    if (parts[1] === 'gurmukhi-sound') return await gurmukhiSoundApi.publicRoute(req, res, parts);
+    if (parts[1] === 'harmonium' && parts[2] === 'shabads') return shabadNotesApi.publicRoute(req, res, parts);
     if (parts[1] === 'listen') return await listenFailApi.publicRoute(req, res, parts);
     if (parts[1] === 'ask') return await askApi.publicRoute(req, res, parts);
     if (parts[1] === 'hukamnama') return hukamApi.publicRoute(req, res, parts, url);
@@ -1476,6 +1499,7 @@ const server = http.createServer(async (req, res) => {
       if (parts[2] === 'points') return await pointsApi.adminRoute(req, res, parts, url);
       if (parts[2] === 'onboarding') return await onboardingApi.adminRoute(req, res, parts);
       if (parts[2] === 'gurmukhi-sound') return await gurmukhiSoundApi.adminRoute(req, res, parts);
+      if (parts[2] === 'harmonium-shabads') return await shabadNotesApi.adminRoute(req, res, parts);
       if (parts[2] === 'listen-failures') return await listenFailApi.adminRoute(req, res, parts);
       if (parts[2] === 'ask') return await askApi.adminRoute(req, res, parts);
       if (parts[2] === 'hukamnama') return await hukamApi.adminRoute(req, res, parts);

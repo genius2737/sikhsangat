@@ -556,6 +556,7 @@
     <button class="item" id="navFeedback"><span class="dot none" id="fbDot"></span><span class="lbl">Feedback</span><span class="count" id="fbCount" title="New feedback">·</span></button>
     <button class="item" id="navOnboarding"><span class="lbl">Welcome texts</span></button>
     <button class="item" id="navGSound"><span class="lbl">Gurmukhi sounds</span></button>
+    <button class="item" id="navHShabads"><span class="lbl">Harmonium shabads</span></button>
     <button class="item" id="navAsk"><span class="lbl">Ask Sangat Saathi</span></button>
     <button class="item" id="navHukam"><span class="dot none" id="hukamDot"></span><span class="lbl">Daily Hukamnama</span></button>
     <button class="item" id="navNews"><span class="lbl">News and alerts</span></button>
@@ -700,6 +701,7 @@ const FEATURE_INFO = {
   feat_names: 'Baby names with meanings, Gurmukhi, pronunciation and a shortlist.',
   feat_library: 'Browse and stream audio from SikhLive.com (with permission). The app keeps text and links only, never the audio.',
   feat_learn_gurmukhi_v2: 'Learn Gurmukhi / Punjabi as one path: needs Learn Gurmukhi / Punjabi. The Learn home leads with the step-by-step course (Continue: step N) until it is finished, and the game levels become practice. Passing every step of a unit opens its level: letters open Level 2, vowel signs Level 3, special signs Level 4, words Level 5; no level ever closes. When the phone has no Punjabi voice, the first sound page of a step says how to add one.',
+  feat_gurmukhi_record: 'Record the letters: needs Gurmukhi sound on. A person you give a recorder code (Gurmukhi sounds, Recorders) records every letter, vowel sign, barakhadi box and word in the app or on the website: record, hear it back, redo, then use it. A code that may publish puts it straight into the course; otherwise it waits for your Approve. Approved recordings play before the phone\'s voice.',
   feat_gurmukhi_sound: 'Gurmukhi sound: tap a letter, vowel sign, barakhadi box or word in Learn Gurmukhi to hear it (slow or normal), a pronunciation tutor and a quiz by sound. Voices, in order: the recordings you upload in Gurmukhi sounds (approved only), then the phone\'s own Punjabi voice labelled computer voice, else the screen says Sound not added yet. Needs Learn Gurmukhi / Punjabi.',
   feat_games: 'Learn Gurmukhi / Punjabi, the whole section: alphabet and sounds, step by step course, ten levels and five bubble games for every age, using the Learn: words, sentences and passages lists. Switch on after a Punjabi speaker has checked them. Still waiting for a native speaker (the app no longer says so to users): the step-by-step course Punjabi, the Voice Tutor Hindi and Punjabi, and the mouth-position words. No licensed letter recordings exist yet.',
   feat_harmonium: 'Learn Harmonium: a playable keyboard with drone and metronome, and lessons H1 to H10 from the Harmonium: lessons, exercises and melodies lists. The sounds are synthesised. Switch on after testing on a real phone.',
@@ -738,6 +740,7 @@ const FEATURE_INFO = {
   feat_news_alerts: "News alerts: a small model (ASK_AI_NEWS_MODEL, with ASK_AI_KEY) picks only official Akal Takht, SGPC or Darbar Sahib announcements, Gurpurab or Sangrand date changes, emergencies affecting Gurdwaras or Sikh safety, and major community events, from an official source or 2 papers; never opinion, politics, crime gossip or rumours. The alert is the paper's own headline and name. At most 2 a day, none 22:00 to 06:00 IST, no duplicates, 10 minutes to Reject, and Pause all, on the News and alerts page with its log. Needs a push key (EXPO_ACCESS_TOKEN, VAPID keys); only an anonymous push token is kept per phone.",
   feat_practice_score: 'Practice score: after a sing-along take in Library karaoke, the words you sang are compared with the shabad line by line (BaniDB text, never changed) and the words you missed are named. Words lead the score; timing refines it; pitch is a small optional part. It needs a speech recogniser for Punjabi, which is not part of the app yet: until one is plugged in the words show as not checked and no overall score is given. Nothing is uploaded. Switch on only after a recogniser has been tested on real takes.',
   feat_harmonium_tutor_landscape: 'Harmonium tutor in landscape: needs Learn Harmonium on. A Tutor button on the sideways playing screens shows one line: the key to press next, and a plain hint when a different key is pressed. Nothing is recorded.',
+  feat_harmonium_shabads: 'Shabads in Learn Harmonium: needs Learn Harmonium on. Harmonium notes for about five well-known shabads (those sung by the most ragis in the Library), worked out by the server from each recording\'s tune guide and line timings. Each line can be heard from the recording and then practised on the keys. Every shabad is marked "worked out from a recording, to be checked by a teacher" until a teacher checks it in Harmonium shabads, where any line, the Sa and the pace can be corrected.',
   feat_harmonium_course_v2: 'Learn Harmonium toward kirtan: needs Learn Harmonium on. Adds chapters H11 to H13 after H10: taal (Keherva and Dadra on the hands, checked for even beats), choosing a Sa for your voice and singing with the keys, and daily riyaz. Counting steps check that held notes are held. The app-written tunes are labelled Practice melodies, written for this app. No shabad tunes are added until sourced notation is supplied.',
   feat_a11y_pass: 'Accessibility pass: icons that only decorate are hidden from screen readers, Gurmukhi text is tagged as Punjabi on the web so screen readers pick the right voice, buttons on Listen and the Reader get explicit labels, and keyboard focus gets a clear ring on the web. No Gurbani text changes. Switch on after a quick screen-reader check.',
   feat_preview_stamp: 'Preview only: shows when the preview was built and from which commit, at the foot of the app and this dashboard, so you can see a refresh brought the update. A normal server shows nothing even when this is on.',
@@ -1033,7 +1036,7 @@ async function boot() {
 const MENU_GROUPS = [
   ['App structure', ['navTree', 'navParity']],
   ['Stories and reading', ['sakhis', 'historic_gurdwaras', 'personalities', 'sikh_terms', 'about_sikhism', 'gurus', 'names', 'events', 'announcements']],
-  ['Learning', ['learn_words', 'learn_sentences', 'learn_passages', 'harmonium_lessons', 'harmonium_exercises', 'harmonium_melodies', 'vyakhya', 'sources', 'navGSound']],
+  ['Learning', ['learn_words', 'learn_sentences', 'learn_passages', 'harmonium_lessons', 'harmonium_exercises', 'harmonium_melodies', 'vyakhya', 'sources', 'navGSound', 'navHShabads']],
   ['Listening', ['navKirtanLib', 'navLibrary', 'navPothi', 'navAmritvela', 'navAvLocal', 'radio', 'bani_audio', 'navBaniGaps', 'tv_lists', 'navTvCodes']],
   ['Daily and news', ['navHukam', 'navNews']],
   ['People', ['navAccounts', 'navPoints', 'navFeedback', 'navAsk']],
@@ -1086,7 +1089,7 @@ window.addEventListener('online', syncOnline); window.addEventListener('offline'
 function mark(k) {
   pageSeq++;
   $$('nav .item').forEach((a) => {
-    const on = a.dataset.k === k || (k === '_settings' && a.id === 'navSettings') || (k === '_library' && a.id === 'navLibrary') || (k === '_pothi' && a.id === 'navPothi') || ((k === '_kirtanlib' || k === 'kirtan') && a.id === 'navKirtanLib') || (k === '_amritvela' && a.id === 'navAmritvela') || (k === '_avlocal' && a.id === 'navAvLocal') || (k === '_previews' && a.id === 'navPreviews') || (k === '_features' && a.id === 'navFeatures') || (k === '_accounts' && a.id === 'navAccounts') || (k === '_tvcodes' && a.id === 'navTvCodes') || (k === '_feedback' && a.id === 'navFeedback') || (k === '_onboarding' && a.id === 'navOnboarding') || (k === '_ask' && a.id === 'navAsk') || (k === '_news' && a.id === 'navNews') || (k === '_audioclean' && a.id === 'navAudioClean') || (k === '_hukam' && a.id === 'navHukam') || (k === '_reviewq' && a.id === 'navReviewQ') || (k === '_cannotplay' && a.id === 'navCannotPlay') || (k === '_points' && a.id === 'navPoints') || (k === '_gsound' && a.id === 'navGSound') || (k === '_banigaps' && a.id === 'navBaniGaps');
+    const on = a.dataset.k === k || (k === '_settings' && a.id === 'navSettings') || (k === '_library' && a.id === 'navLibrary') || (k === '_pothi' && a.id === 'navPothi') || ((k === '_kirtanlib' || k === 'kirtan') && a.id === 'navKirtanLib') || (k === '_amritvela' && a.id === 'navAmritvela') || (k === '_avlocal' && a.id === 'navAvLocal') || (k === '_previews' && a.id === 'navPreviews') || (k === '_features' && a.id === 'navFeatures') || (k === '_accounts' && a.id === 'navAccounts') || (k === '_tvcodes' && a.id === 'navTvCodes') || (k === '_feedback' && a.id === 'navFeedback') || (k === '_onboarding' && a.id === 'navOnboarding') || (k === '_ask' && a.id === 'navAsk') || (k === '_news' && a.id === 'navNews') || (k === '_audioclean' && a.id === 'navAudioClean') || (k === '_hukam' && a.id === 'navHukam') || (k === '_reviewq' && a.id === 'navReviewQ') || (k === '_cannotplay' && a.id === 'navCannotPlay') || (k === '_points' && a.id === 'navPoints') || (k === '_gsound' && a.id === 'navGSound') || (k === '_hshabads' && a.id === 'navHShabads') || (k === '_banigaps' && a.id === 'navBaniGaps');
     a.classList.toggle('on', on); if (on) { a.setAttribute('aria-current', 'page'); const g = a.closest('details'); if (g) g.open = true; } else a.removeAttribute('aria-current');
   });
 }
@@ -3489,7 +3492,7 @@ async function showGSound() {
   const row = (x) => `<div class="fb-item" data-key="${esc(x.key)}">
       <div class="fb-meta"><b lang="pa" style="color:var(--ink);font-size:1.4em">${esc(x.text)}</b><span>${esc([x.name, x.roman, x.english].filter(Boolean).join(' · '))}</span>
         <span class="fb-tag ${x.status === 'approved' ? '' : 'new'}">${esc(gsStatus[x.status])}</span></div>
-      ${x.status !== 'none' ? `<div class="fb-meta">Speaker: <b style="color:var(--ink)">${esc(x.speaker)}</b> · Licence note: ${esc(x.licence)} · ${Math.round(x.bytes / 1000)} KB</div>` : ''}
+      ${x.status !== 'none' ? `<div class="fb-meta">${x.inApp ? 'Recorded in the app · ' : ''}Speaker: <b style="color:var(--ink)">${esc(x.speaker)}</b> · Licence note: ${esc(x.licence)} · ${Math.round(x.bytes / 1000)} KB</div>` : ''}
       <div class="fb-acts">
         <button type="button" data-up>${x.status === 'none' ? 'Upload recording' : 'Replace'}</button>
         ${x.status !== 'none' ? `<button type="button" data-play>Play</button><button type="button" data-ok class="${x.status === 'approved' ? '' : 'primary'}">${x.status === 'approved' ? 'Take back to pending' : 'Approve'}</button><button type="button" class="danger" data-del style="margin-left:auto">Remove</button>` : ''}
@@ -3551,6 +3554,112 @@ async function showGSound() {
       if (!(await ask('Remove this recording?', 'It stops showing in the app. The file stays in the server folder.', 'Remove', true))) return;
       try { await api('DELETE', '/admin/gurmukhi-sound/' + key); toast('Removed.'); showGSound(); } catch (e) { toastErr(e); }
     });
+  });
+  gsRecorders();
+}
+// Recorders (feat_gurmukhi_record): the people the owner lets record in the app or on the website. A code is shown only
+// once, when it is made; only a hash of it is kept on the server.
+async function gsRecorders() {
+  const host = document.createElement('div');
+  host.className = 'card section'; host.style.marginTop = '20px'; host.id = 'gsRec';
+  $('#main').appendChild(host);
+  let d; try { d = await api('GET', '/admin/gurmukhi-sound/recorders'); } catch (e) { host.innerHTML = `<h2>Recorders</h2><p class="hint">${esc(e.message || 'Could not load the recorders.')}</p>`; return; }
+  const when = (ts) => (ts ? new Date(ts).toLocaleString([], { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : 'not yet');
+  host.innerHTML = `<h2>Recorders: record the letters in the app</h2>
+    <p class="hint">Give a person a recorder code. In the app (Learn Gurmukhi, Record the letters) or on the website they enter it once, then record each letter, vowel sign, barakhadi box and word: record, hear it back, redo, then use it. "May publish" puts their recordings straight into the course; otherwise each one waits here for Approve. ${d.on ? '' : `<b>${esc(flagLabel('feat_gurmukhi_record'))}</b> is off, so codes do not work now.`}</p>
+    ${d.recorders.length ? d.recorders.map((r) => `<div class="fb-item" data-rid="${esc(r.id)}"><div class="fb-meta"><b style="color:var(--ink)">${esc(r.name)}</b>
+        <span class="fb-tag ${r.revoked ? 'new' : ''}">${r.revoked ? 'Taken back' : r.canPublish ? 'May publish' : 'Waits for Approve'}</span><span>${r.clips} recording${r.clips === 1 ? '' : 's'} · last used ${esc(when(r.lastUsed))}</span></div>
+      <div class="fb-acts">${r.revoked ? '<button type="button" data-unrevoke>Let this code work again</button>' : `<button type="button" data-pub>${r.canPublish ? 'Make their recordings wait for Approve' : 'Let them publish'}</button><button type="button" data-revoke>Take the code back</button>`}
+        <button type="button" class="danger" data-rdel style="margin-left:auto">Remove</button></div></div>`).join('') : '<p class="hint">No recorder codes yet.</p>'}
+    <div class="field" style="margin-top:12px"><label for="gsRName">Name of the person who will record (shown as the speaker)</label><input id="gsRName" maxlength="80" placeholder="owner, or a name"></div>
+    <label style="display:flex;gap:8px;align-items:center;margin:6px 0"><input type="checkbox" id="gsRPub"> May publish (recordings go straight into the course)</label>
+    <div class="fb-acts"><button type="button" class="primary" id="gsRMake">Make a recorder code</button></div>
+    <div id="gsRCode" hidden></div>`;
+  const reload = () => { host.remove(); gsRecorders(); };
+  $('#gsRMake', host).onclick = async () => {
+    try {
+      const r = await api('POST', '/admin/gurmukhi-sound/recorders', { name: $('#gsRName', host).value, canPublish: $('#gsRPub', host).checked });
+      host.remove(); await gsRecorders();
+      const box = $('#gsRCode', $('#gsRec'));
+      box.hidden = false;
+      box.innerHTML = `<div class="notice"><span class="i i-information-circle" aria-hidden="true"></span><div>Code for <b>${esc(r.recorder.name)}</b>: <b style="font-family:monospace;font-size:1.3em;letter-spacing:1px">${esc(r.code)}</b><br>Give it to them now: it is not shown again. <button type="button" id="gsRCopy">Copy</button></div></div>`;
+      $('#gsRCopy', box).onclick = () => navigator.clipboard.writeText(r.code).then(() => toast('Copied.'), () => toast('Could not copy: write it down instead.', true));
+    } catch (e) { toastErr(e); }
+  };
+  $$('.fb-item', host).forEach((el) => {
+    const id = el.dataset.rid, r = d.recorders.find((x) => x.id === id);
+    const act = (sel, fn) => { const b = $(sel, el); if (b) b.onclick = fn; };
+    act('[data-pub]', async () => { try { await api('POST', `/admin/gurmukhi-sound/recorders/${id}`, { canPublish: !r.canPublish }); toast('Saved.'); reload(); } catch (e) { toastErr(e); } });
+    act('[data-revoke]', async () => { try { await api('POST', `/admin/gurmukhi-sound/recorders/${id}`, { revoked: true }); toast('The code no longer works. Their recordings stay.'); reload(); } catch (e) { toastErr(e); } });
+    act('[data-unrevoke]', async () => { try { await api('POST', `/admin/gurmukhi-sound/recorders/${id}`, { revoked: false }); toast('The code works again.'); reload(); } catch (e) { toastErr(e); } });
+    act('[data-rdel]', async () => {
+      if (!(await ask('Remove this recorder?', 'Their code stops working for good. Their recordings stay.', 'Remove', true))) return;
+      try { await api('DELETE', `/admin/gurmukhi-sound/recorders/${id}`); toast('Removed.'); reload(); } catch (e) { toastErr(e); }
+    });
+  });
+}
+// Harmonium shabads (backend/shabadnotes.js): notes for a few well-known shabads, worked out by the server from the tune
+// guides and line timings of Library recordings. Each shows in the app as "to be checked by a teacher" until checked here.
+// A teacher can correct any line (same notation as the app), the Sa and the pace, then mark it checked.
+const hsView = { open: '' };
+let hsClip = null;
+async function showHShabads() {
+  current = '_hshabads'; mark('_hshabads');
+  if (hsClip) { hsClip.pause(); hsClip = null; }
+  let d; try { d = await api('GET', '/admin/harmonium-shabads'); } catch (e) { return pageError(e, showHShabads); }
+  const SA = ['G', 'G#', 'A', 'A#', 'B', 'C', 'C#', 'D', 'D#', 'E', 'F', 'F#'];
+  const status = (l) => (l.status === 'checked' ? `Checked by ${l.checkedBy} on ${l.checkedOn}` : l.status === 'withdrawn' ? 'Withdrawn: not in the app' : 'To be checked by a teacher');
+  const card = (l) => `<div class="fb-item" data-id="${esc(l.id)}">
+      <div class="fb-meta"><b lang="pa" style="color:var(--ink);font-size:1.3em">${esc(l.title)}</b><span class="fb-tag ${l.status === 'checked' ? '' : 'new'}">${esc(status(l))}</span>${l.edited ? '<span class="fb-tag">Corrected here</span>' : ''}</div>
+      <div class="fb-meta">${esc([l.raag ? 'Raag ' + l.raag.en : '', l.ragi ? 'Sung by ' + l.ragi : '', (l.sungBy || 1) + ' recording' + ((l.sungBy || 1) === 1 ? '' : 's') + ' in the Library', 'Sa ' + l.sa.name + (l.sa.sure < 0.3 ? ' (not sure)' : ''), l.bpm + ' beats a minute', 'track ' + l.track].filter(Boolean).join(' · '))}</div>
+      <div class="fb-acts"><button type="button" data-open>${hsView.open === l.id ? 'Close' : 'Open the notes'}</button>
+        ${l.status === 'withdrawn' ? '<button type="button" data-restore>Restore</button>' : '<button type="button" data-withdraw class="danger" style="margin-left:auto">Withdraw</button>'}</div>
+      ${hsView.open === l.id ? `<div class="hs-form">
+        <p class="hint">Listen to each line in the recording (Play line) and correct the notes where needed. Notation: S R G M P D N, komal r g d n, tivra M#, ' after a note for high and , for low, :2 for two beats, - to hold, _ for a rest. A correction marks the shabad "to be checked" again.</p>
+        <div class="field"><label for="hsSa_${esc(l.id)}">The ragi's Sa</label><select id="hsSa_${esc(l.id)}" data-sa style="width:auto">${SA.map((n, i) => `<option value="${i - 5}" ${i - 5 === l.sa.shift ? 'selected' : ''}>${n}</option>`).join('')}</select></div>
+        <div class="field"><label for="hsBpm_${esc(l.id)}">Beats a minute</label><input id="hsBpm_${esc(l.id)}" data-bpm type="number" min="30" max="200" step="1" value="${esc(l.bpm)}" style="width:8em"></div>
+        ${l.lines.map((x, i) => `<div class="field"><label for="hsL_${x.line_id}"><span lang="pa">${esc(x.gur)}</span> · line ${i + 1}${x.rahao ? ', rahao' : ''}${x.notation ? (x.sure >= 0.6 ? '' : ', less sure') : ', no notes worked out'}</label>
+          <textarea id="hsL_${x.line_id}" data-line="${x.line_id}" rows="2" spellcheck="false" style="font-family:monospace">${esc(x.notation)}</textarea>
+          ${x.start != null ? `<div class="fb-acts"><button type="button" data-play="${x.start}" data-end="${x.end}">Play line</button></div>` : ''}</div>`).join('')}
+        <div class="fb-acts"><button type="button" class="primary" data-save>Save corrections</button></div>
+        <div class="field" style="margin-top:12px"><label for="hsBy_${esc(l.id)}">Checked by (the teacher's name)</label><input id="hsBy_${esc(l.id)}" data-by maxlength="80" value="${esc(l.checkedBy || '')}" placeholder="Giani ..."></div>
+        <div class="fb-acts">${l.status === 'checked' ? '<button type="button" data-uncheck>Mark as not checked</button>' : l.status === 'withdrawn' ? '<span class="hint">Restore it before marking it checked.</span>' : '<button type="button" class="primary" data-check>Mark as checked by this teacher</button>'}</div>
+      </div>` : ''}</div>`;
+  const active = d.lessons.filter((l) => l.status !== 'withdrawn'), gone = d.lessons.filter((l) => l.status === 'withdrawn');
+  $('#main').innerHTML = `<div class="bar"><div><h1>Harmonium shabads</h1><div class="sub"><b>${active.length}</b> of ${d.count} shabads in Learn Harmonium · ${active.filter((l) => l.status === 'checked').length} checked by a teacher. Worked out from ${d.tuned} recordings with a tune guide, of ${d.timed} with line timings. The shabads sung by the most ragis in the Library come first.</div></div>
+      <div class="tools"><button type="button" id="hsMake">Work them out again</button></div></div>
+    ${d.on ? '' : `<div class="notice"><span class="i i-information-circle" aria-hidden="true"></span><div>The shabads are hidden in the app because <b>${esc(flagLabel('feat_harmonium_shabads'))}</b> is off. <a id="goSettings" tabindex="0">Open App settings</a></div></div>`}
+    ${d.reason ? `<div class="notice"><span class="i i-information-circle" aria-hidden="true"></span><div>${esc(d.reason)}</div></div>` : ''}
+    <div class="card">${active.length ? active.map(card).join('') : emptyState('EmptySearch', 'No shabads yet', '<p>They are worked out by themselves once recordings have tune guides.</p>')}</div>
+    ${gone.length ? `<div class="card section" style="margin-top:20px"><h2>Withdrawn</h2>${gone.map(card).join('')}</div>` : ''}
+    <div class="card section" style="margin-top:20px"><h2>How the notes are made</h2><p class="hint">The PC measures the ragi's voice in each recording (the tune guide). The server takes out the recording's tuning, finds the Sa the lines rest on, turns each moment of singing into the nearest note, folds slides and quick ornaments into the notes around them, and keeps the most typical singing of each line. A teacher should listen and check every shabad before learners rely on it. "Work them out again" redoes only the shabads no one has corrected, checked or withdrawn.</p></div>`;
+  const gs = $('#goSettings'); if (gs) { gs.onclick = () => go(showSettings); gs.onkeydown = (e) => { if (e.key === 'Enter') go(showSettings); }; }
+  $('#hsMake').onclick = async () => { try { await api('POST', '/admin/harmonium-shabads/make', {}); toast('Worked out again. Checked and corrected shabads were kept.'); showHShabads(); } catch (e) { toastErr(e); } };
+  $$('#main .fb-item').forEach((el) => {
+    const id = el.dataset.id, l = d.lessons.find((x) => x.id === id);
+    const act = (sel, fn) => { const b = $(sel, el); if (b) b.onclick = fn; };
+    act('[data-open]', () => { hsView.open = hsView.open === id ? '' : id; showHShabads(); });
+    act('[data-withdraw]', async () => {
+      if (!(await ask('Withdraw this shabad?', 'It leaves Learn Harmonium, and the next shabad takes its place. You can restore it.', 'Withdraw', true))) return;
+      try { await api('POST', `/admin/harmonium-shabads/${id}/withdraw`, {}); toast('Withdrawn.'); showHShabads(); } catch (e) { toastErr(e); }
+    });
+    act('[data-restore]', async () => { try { await api('POST', `/admin/harmonium-shabads/${id}/restore`, {}); toast('Restored. It shows in the app after a refresh.'); showHShabads(); } catch (e) { toastErr(e); } });
+    $$('[data-play]', el).forEach((b) => {
+      b.onclick = () => {
+        if (hsClip) { hsClip.pause(); hsClip = null; }
+        const a = new Audio(l.audioUrl), from = Number(b.dataset.play), to = Number(b.dataset.end);
+        a.addEventListener('loadedmetadata', () => { a.currentTime = from; a.play().catch(() => toast('The browser could not play this recording.', true)); }, { once: true });
+        a.addEventListener('timeupdate', () => { if (a.currentTime >= to) a.pause(); });
+        a.addEventListener('error', () => toast('The recording could not be loaded.', true), { once: true });
+        hsClip = a;
+      };
+    });
+    act('[data-save]', async () => {
+      const lines = $$('textarea[data-line]', el).map((x) => ({ line_id: Number(x.dataset.line), notation: x.value }));
+      try { await api('PUT', `/admin/harmonium-shabads/${id}`, { lines, shift: Number($('[data-sa]', el).value), bpm: Number($('[data-bpm]', el).value) }); toast('Saved. It is marked "to be checked" again.'); showHShabads(); } catch (e) { toastErr(e); }
+    });
+    act('[data-check]', async () => { try { await api('POST', `/admin/harmonium-shabads/${id}/check`, { by: $('[data-by]', el).value }); toast('Marked as checked. The app shows the teacher\'s name after a refresh.'); showHShabads(); } catch (e) { toastErr(e); } });
+    act('[data-uncheck]', async () => { try { await api('POST', `/admin/harmonium-shabads/${id}/uncheck`, {}); toast('Marked as not checked.'); showHShabads(); } catch (e) { toastErr(e); } });
   });
 }
 // Feedback inbox (backend/feedback.js): messages sent from the app's Send feedback screen. Newest first.
@@ -4022,6 +4131,7 @@ $('#navTvCodes').onclick = () => go(showTvCodes);
 $('#navFeedback').onclick = () => go(showFeedback);
 $('#navOnboarding').onclick = () => go(showOnboarding);
 $('#navGSound').onclick = () => go(showGSound);
+$('#navHShabads').onclick = () => go(showHShabads);
 $('#navAsk').onclick = () => go(showAsk);
 $('#navHukam').onclick = () => go(showHukam);
 $('#navNews').onclick = () => go(showNews);

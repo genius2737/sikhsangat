@@ -13,6 +13,8 @@ import { HarmoniumGate, LabelPicker } from '@/harmonium/components';
 import { practiceStreak, useCourse, useFeel, useHarmonium, useHarmoniumData } from '@/harmonium/hooks';
 import { useMisses } from '@/harmonium/coachUi';
 import { chapterProgress, courseDone, nextStep, stepOpen } from '@/harmonium/logic';
+import { useContent } from '@/content';
+import { useShabads } from '@/harmonium/useShabads';
 
 export default function HarmoniumHome() {
   return <HarmoniumGate><Home /></HarmoniumGate>;
@@ -30,6 +32,8 @@ function Home() {
   const missed = Object.keys(useMisses().log.notes).length;
   const [changingAge, setChangingAge] = useState(false);
   const [confirmReset, setConfirmReset] = useState(false);
+  const shabadsOn = useContent().on('harmonium_shabads');
+  const shabads = useShabads();
   if (!ready || !learn.ready) return <Screen wide><Stack.Screen options={{ title: 'Learn Harmonium' }} /></Screen>;
 
   // First open: the same question as Learn Gurmukhi / Punjabi, and the answer is shared with it.
@@ -106,10 +110,18 @@ function Home() {
         );
       })}
 
-      {more ? (
+      {shabadsOn && shabads.lessons.length ? (
+        <View style={{ backgroundColor: t.sand, borderRadius: radius.card, padding: 16, marginTop: 24, gap: 8 }}>
+          <Text accessibilityRole="header" style={[type.heading, { color: t.ink, fontSize: 19 * Math.min(s, 1.3), lineHeight: 27 * Math.min(s, 1.3) }]}>Shabads</Text>
+          <P style={{ fontSize: 15 * s, lineHeight: 22 * s }}>{`${shabads.lessons.length} shabad${shabads.lessons.length === 1 ? '' : 's'} with harmonium notes, each from a real recording: hear the ragi sing a line, then play it. The app worked the notes out from the singing; each is marked until a teacher has checked it.`}</P>
+          <Button title="Open the shabads" icon="arrow-forward" onPress={() => router.push('/harmonium/shabads')} />
+        </View>
+      ) : more ? (
         <View style={{ backgroundColor: t.sand, borderRadius: radius.card, padding: 16, marginTop: 24, gap: 8 }}>
           <Text accessibilityRole="header" style={[type.heading, { color: t.ink, fontSize: 19 * Math.min(s, 1.3), lineHeight: 27 * Math.min(s, 1.3) }]}>What comes next: shabads</Text>
-          <P style={{ fontSize: 15 * s, lineHeight: 22 * s }}>After H13 come real shabads, one at a time: the raag's notes, the rahao line, then the other lines, in their taal. Each one needs notation from a teacher or a published book, so a shabad is added only when its notation and source are checked. Until then, keep up the daily riyaz in H13 and listen closely to kirtan.</P>
+          <P style={{ fontSize: 15 * s, lineHeight: 22 * s }}>{shabadsOn
+            ? (shabads.state === 'offline' ? 'After H13 come real shabads, line by line. They cannot be reached right now; try again when you are online.' : 'After H13 come real shabads, line by line, with notes worked out from recordings in the Library. They appear here once the first recordings have been worked out. Until then, keep up the daily riyaz in H13 and listen closely to kirtan.')
+            : 'After H13 come real shabads, one at a time: the raag\'s notes, the rahao line, then the other lines, in their taal. Until they are added, keep up the daily riyaz in H13 and listen closely to kirtan.'}</P>
         </View>
       ) : null}
 
@@ -147,7 +159,7 @@ function Home() {
           </Pressable>
         )}
       </View>
-      <P muted style={{ fontSize: 14 * s, lineHeight: 20 * s, marginTop: 12 }}>The sounds are made by the app (synthesised), not recorded from a real harmonium. {more ? 'All lessons, exercises and practice melodies were written for Sangat Saathi; none of them is a shabad.' : 'All lessons and tunes were written for Sangat Saathi.'} Listen to me is optional: it uses the microphone only while it is on, works on this phone, and never records or sends anything.</P>
+      <P muted style={{ fontSize: 14 * s, lineHeight: 20 * s, marginTop: 12 }}>The sounds are made by the app (synthesised), not recorded from a real harmonium. {more ? `All lessons, exercises and practice melodies were written for Sangat Saathi; none of them is a shabad.${shabadsOn && shabads.lessons.length ? ' The shabads are taught from real recordings in the Library.' : ''}` : 'All lessons and tunes were written for Sangat Saathi.'} Listen to me is optional: it uses the microphone only while it is on, works on this phone, and never records or sends anything.</P>
     </Screen>
   );
 }
