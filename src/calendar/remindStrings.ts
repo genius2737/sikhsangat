@@ -3,7 +3,7 @@
 import type { Lang } from '@/onboarding/logic';
 
 type W = {
-  heading: string; intro: string; webNote: string; phoneNote: string; why: string;
+  heading: string; intro: string; webNote: string; webPushNote: string; phoneNote: string; why: string;
   add: string; addForEvent: string; empty: string; loading: string;
   edit: string; remove: string; save: string; cancel: string; close: string;
   name: string; namePlaceholder: string; date: string; datePlaceholder: string; time: string; when: string;
@@ -23,7 +23,8 @@ export const WORDS: Record<Lang, W> = {
   en: {
     heading: 'My reminders',
     intro: 'Choose a day from the calendar or your own date, the time, and whether to be reminded on the day or 1 day before.',
-    webNote: 'In a web browser, reminders show only while this page is open. A browser cannot wake itself up when it is closed. For reminders that always arrive, use the Sangat Saathi app on your phone.',
+    webNote: 'This browser cannot get reminders while this page is closed, so they show only while it is open. On iPhone, add Sangat Saathi to the Home Screen first (Share, then Add to Home Screen). For reminders that always arrive, use the Sangat Saathi app on your phone.',
+    webPushNote: 'Reminders reach this browser even when this page is closed, as long as the browser itself is running. The name and time of each reminder are kept on the Sangat Saathi server so it can send them.',
     phoneNote: 'Reminders are saved on this phone and still arrive after you restart it.',
     why: 'To remind you, Sangat Saathi needs your permission to show notifications. It is used only for the reminders you set here. You can turn it off at any time.',
     add: 'Add a reminder', addForEvent: 'Remind me', empty: 'No reminders yet. Add one to be reminded of a gurpurab, sangrand, masya, puranmashi, panchami or your own date.',
@@ -31,7 +32,7 @@ export const WORDS: Record<Lang, W> = {
     name: 'Name', namePlaceholder: 'What is this reminder for?', date: 'Date', datePlaceholder: 'Year-month-day, for example 2027-03-14', time: 'Time', when: 'Remind me',
     onTheDay: 'On the day', dayBefore: '1 day before', yearly: 'Repeat every year', yearlyOn: 'Every year', yearlyOff: 'Once', once: 'Once',
     nextAt: (s) => `Next: ${s}`, noNext: 'No upcoming reminder', paused: 'Off',
-    test: 'Send me a test reminder in 1 minute', testSent: (web) => (web ? 'Test set. Keep this page open: it will show in 1 minute.' : 'Test set. It will arrive in 1 minute. You can lock your phone.'),
+    test: 'Send me a test reminder in 1 minute', testSent: (web) => (web ? 'Test set. Keep this page open: it will show in 1 minute.' : 'Test set. It will arrive in 1 minute, even with the app or this page closed.'),
     testTitle: 'Sangat Saathi', testBody: 'This is your test reminder. Reminders will look like this.',
     missed: 'Missed while this page was closed', dismiss: 'Dismiss', search: 'Search events', noMatch: 'No events match.',
     tomorrow: 'Tomorrow', today: 'Today', bodyTomorrow: (t) => `${t} is tomorrow.`, bodyToday: (t) => `${t} is today.`,
@@ -44,7 +45,8 @@ export const WORDS: Record<Lang, W> = {
   pa: {
     heading: 'ਮੇਰੀਆਂ ਯਾਦ-ਦਹਾਨੀਆਂ',
     intro: 'ਕੈਲੰਡਰ ਵਿੱਚੋਂ ਕੋਈ ਦਿਨ ਜਾਂ ਆਪਣੀ ਤਾਰੀਖ਼ ਚੁਣੋ, ਸਮਾਂ ਚੁਣੋ, ਅਤੇ ਉਸੇ ਦਿਨ ਜਾਂ 1 ਦਿਨ ਪਹਿਲਾਂ ਯਾਦ ਕਰਵਾਉਣ ਲਈ ਕਹੋ।',
-    webNote: 'ਵੈੱਬ ਬ੍ਰਾਊਜ਼ਰ ਵਿੱਚ ਯਾਦ-ਦਹਾਨੀਆਂ ਸਿਰਫ਼ ਇਹ ਪੰਨਾ ਖੁੱਲ੍ਹਾ ਹੋਣ ਤੇ ਦਿਖਦੀਆਂ ਹਨ। ਬੰਦ ਹੋਣ ਤੇ ਬ੍ਰਾਊਜ਼ਰ ਆਪਣੇ ਆਪ ਨਹੀਂ ਜਾਗ ਸਕਦਾ। ਹਮੇਸ਼ਾ ਮਿਲਣ ਵਾਲੀਆਂ ਯਾਦ-ਦਹਾਨੀਆਂ ਲਈ ਆਪਣੇ ਫ਼ੋਨ ਤੇ ਸੰਗਤ ਸਾਥੀ ਐਪ ਵਰਤੋ।',
+    webNote: 'ਇਹ ਪੰਨਾ ਬੰਦ ਹੋਣ ਤੇ ਇਹ ਬ੍ਰਾਊਜ਼ਰ ਯਾਦ-ਦਹਾਨੀਆਂ ਨਹੀਂ ਲੈ ਸਕਦਾ, ਇਸ ਲਈ ਇਹ ਸਿਰਫ਼ ਪੰਨਾ ਖੁੱਲ੍ਹਾ ਹੋਣ ਤੇ ਦਿਖਦੀਆਂ ਹਨ। iPhone ਤੇ ਪਹਿਲਾਂ ਸੰਗਤ ਸਾਥੀ ਨੂੰ ਹੋਮ ਸਕਰੀਨ ਤੇ ਜੋੜੋ (Share, ਫਿਰ Add to Home Screen)। ਹਮੇਸ਼ਾ ਮਿਲਣ ਵਾਲੀਆਂ ਯਾਦ-ਦਹਾਨੀਆਂ ਲਈ ਆਪਣੇ ਫ਼ੋਨ ਤੇ ਸੰਗਤ ਸਾਥੀ ਐਪ ਵਰਤੋ।',
+    webPushNote: 'ਇਹ ਪੰਨਾ ਬੰਦ ਹੋਣ ਤੇ ਵੀ ਯਾਦ-ਦਹਾਨੀਆਂ ਇਸ ਬ੍ਰਾਊਜ਼ਰ ਤੱਕ ਪਹੁੰਚਦੀਆਂ ਹਨ, ਜਦ ਤੱਕ ਬ੍ਰਾਊਜ਼ਰ ਆਪ ਚੱਲ ਰਿਹਾ ਹੋਵੇ। ਭੇਜਣ ਲਈ ਹਰ ਯਾਦ-ਦਹਾਨੀ ਦਾ ਨਾਂ ਅਤੇ ਸਮਾਂ ਸੰਗਤ ਸਾਥੀ ਸਰਵਰ ਤੇ ਰੱਖਿਆ ਜਾਂਦਾ ਹੈ।',
     phoneNote: 'ਯਾਦ-ਦਹਾਨੀਆਂ ਇਸ ਫ਼ੋਨ ਵਿੱਚ ਸਾਂਭੀਆਂ ਜਾਂਦੀਆਂ ਹਨ ਅਤੇ ਫ਼ੋਨ ਮੁੜ ਚਾਲੂ ਕਰਨ ਤੋਂ ਬਾਅਦ ਵੀ ਆਉਂਦੀਆਂ ਹਨ।',
     why: 'ਯਾਦ ਕਰਵਾਉਣ ਲਈ ਸੰਗਤ ਸਾਥੀ ਨੂੰ ਸੂਚਨਾਵਾਂ ਦਿਖਾਉਣ ਦੀ ਇਜਾਜ਼ਤ ਚਾਹੀਦੀ ਹੈ। ਇਹ ਸਿਰਫ਼ ਤੁਹਾਡੀਆਂ ਇੱਥੇ ਬਣਾਈਆਂ ਯਾਦ-ਦਹਾਨੀਆਂ ਲਈ ਵਰਤੀ ਜਾਂਦੀ ਹੈ। ਤੁਸੀਂ ਇਸਨੂੰ ਕਿਸੇ ਵੀ ਸਮੇਂ ਬੰਦ ਕਰ ਸਕਦੇ ਹੋ।',
     add: 'ਯਾਦ-ਦਹਾਨੀ ਜੋੜੋ', addForEvent: 'ਮੈਨੂੰ ਯਾਦ ਕਰਵਾਓ', empty: 'ਹਾਲੇ ਕੋਈ ਯਾਦ-ਦਹਾਨੀ ਨਹੀਂ। ਗੁਰਪੁਰਬ, ਸੰਗਰਾਂਦ, ਮੱਸਿਆ, ਪੂਰਨਮਾਸ਼ੀ, ਪੰਚਮੀ ਜਾਂ ਆਪਣੀ ਤਾਰੀਖ਼ ਲਈ ਇੱਕ ਜੋੜੋ।',
@@ -52,7 +54,7 @@ export const WORDS: Record<Lang, W> = {
     name: 'ਨਾਮ', namePlaceholder: 'ਇਹ ਯਾਦ-ਦਹਾਨੀ ਕਿਸ ਲਈ ਹੈ?', date: 'ਤਾਰੀਖ਼', datePlaceholder: 'ਸਾਲ-ਮਹੀਨਾ-ਦਿਨ, ਜਿਵੇਂ 2027-03-14', time: 'ਸਮਾਂ', when: 'ਯਾਦ ਕਰਵਾਓ',
     onTheDay: 'ਉਸੇ ਦਿਨ', dayBefore: '1 ਦਿਨ ਪਹਿਲਾਂ', yearly: 'ਹਰ ਸਾਲ ਦੁਹਰਾਓ', yearlyOn: 'ਹਰ ਸਾਲ', yearlyOff: 'ਇੱਕ ਵਾਰ', once: 'ਇੱਕ ਵਾਰ',
     nextAt: (s) => `ਅਗਲੀ: ${s}`, noNext: 'ਕੋਈ ਅਗਲੀ ਯਾਦ-ਦਹਾਨੀ ਨਹੀਂ', paused: 'ਬੰਦ',
-    test: 'ਮੈਨੂੰ 1 ਮਿੰਟ ਵਿੱਚ ਇੱਕ ਪਰਖ ਯਾਦ-ਦਹਾਨੀ ਭੇਜੋ', testSent: (web) => (web ? 'ਪਰਖ ਲੱਗ ਗਈ ਹੈ। ਇਹ ਪੰਨਾ ਖੁੱਲ੍ਹਾ ਰੱਖੋ: 1 ਮਿੰਟ ਵਿੱਚ ਦਿਖੇਗੀ।' : 'ਪਰਖ ਲੱਗ ਗਈ ਹੈ। ਇਹ 1 ਮਿੰਟ ਵਿੱਚ ਆਵੇਗੀ। ਤੁਸੀਂ ਫ਼ੋਨ ਲਾਕ ਕਰ ਸਕਦੇ ਹੋ।'),
+    test: 'ਮੈਨੂੰ 1 ਮਿੰਟ ਵਿੱਚ ਇੱਕ ਪਰਖ ਯਾਦ-ਦਹਾਨੀ ਭੇਜੋ', testSent: (web) => (web ? 'ਪਰਖ ਲੱਗ ਗਈ ਹੈ। ਇਹ ਪੰਨਾ ਖੁੱਲ੍ਹਾ ਰੱਖੋ: 1 ਮਿੰਟ ਵਿੱਚ ਦਿਖੇਗੀ।' : 'ਪਰਖ ਲੱਗ ਗਈ ਹੈ। ਇਹ 1 ਮਿੰਟ ਵਿੱਚ ਆਵੇਗੀ, ਐਪ ਜਾਂ ਇਹ ਪੰਨਾ ਬੰਦ ਹੋਣ ਤੇ ਵੀ।'),
     testTitle: 'ਸੰਗਤ ਸਾਥੀ', testBody: 'ਇਹ ਤੁਹਾਡੀ ਪਰਖ ਯਾਦ-ਦਹਾਨੀ ਹੈ। ਯਾਦ-ਦਹਾਨੀਆਂ ਇਸ ਤਰ੍ਹਾਂ ਦਿਖਣਗੀਆਂ।',
     missed: 'ਇਹ ਪੰਨਾ ਬੰਦ ਹੋਣ ਵੇਲੇ ਖੁੰਝ ਗਈਆਂ', dismiss: 'ਹਟਾਓ', search: 'ਸਮਾਗਮ ਲੱਭੋ', noMatch: 'ਕੋਈ ਸਮਾਗਮ ਨਹੀਂ ਮਿਲਿਆ।',
     tomorrow: 'ਕੱਲ੍ਹ', today: 'ਅੱਜ', bodyTomorrow: (t) => `${t} ਕੱਲ੍ਹ ਹੈ।`, bodyToday: (t) => `${t} ਅੱਜ ਹੈ।`,
@@ -65,7 +67,8 @@ export const WORDS: Record<Lang, W> = {
   hi: {
     heading: 'मेरे रिमाइंडर',
     intro: 'कैलेंडर से कोई दिन या अपनी तारीख़ चुनें, समय चुनें, और उसी दिन या 1 दिन पहले याद दिलाने के लिए कहें।',
-    webNote: 'वेब ब्राउज़र में रिमाइंडर केवल तब दिखते हैं जब यह पेज खुला हो। बंद होने पर ब्राउज़र अपने आप नहीं जाग सकता। हमेशा मिलने वाले रिमाइंडर के लिए अपने फ़ोन पर संगत साथी ऐप इस्तेमाल करें।',
+    webNote: 'यह पेज बंद होने पर यह ब्राउज़र रिमाइंडर नहीं ले सकता, इसलिए वे केवल पेज खुला होने पर दिखते हैं। iPhone पर पहले संगत साथी को होम स्क्रीन पर जोड़ें (Share, फिर Add to Home Screen)। हमेशा मिलने वाले रिमाइंडर के लिए अपने फ़ोन पर संगत साथी ऐप इस्तेमाल करें।',
+    webPushNote: 'यह पेज बंद होने पर भी रिमाइंडर इस ब्राउज़र तक पहुँचते हैं, जब तक ब्राउज़र खुद चल रहा हो। भेजने के लिए हर रिमाइंडर का नाम और समय संगत साथी सर्वर पर रखा जाता है।',
     phoneNote: 'रिमाइंडर इस फ़ोन में सहेजे जाते हैं और फ़ोन दोबारा चालू करने के बाद भी आते हैं।',
     why: 'याद दिलाने के लिए संगत साथी को सूचनाएँ दिखाने की अनुमति चाहिए। इसका उपयोग केवल यहाँ बनाए आपके रिमाइंडर के लिए होता है। आप इसे कभी भी बंद कर सकते हैं।',
     add: 'रिमाइंडर जोड़ें', addForEvent: 'मुझे याद दिलाएँ', empty: 'अभी कोई रिमाइंडर नहीं। गुरपुरब, संग्रांद, मस्या, पूर्णमासी, पंचमी या अपनी तारीख़ के लिए एक जोड़ें।',
@@ -73,7 +76,7 @@ export const WORDS: Record<Lang, W> = {
     name: 'नाम', namePlaceholder: 'यह रिमाइंडर किसके लिए है?', date: 'तारीख़', datePlaceholder: 'साल-महीना-दिन, जैसे 2027-03-14', time: 'समय', when: 'याद दिलाएँ',
     onTheDay: 'उसी दिन', dayBefore: '1 दिन पहले', yearly: 'हर साल दोहराएँ', yearlyOn: 'हर साल', yearlyOff: 'एक बार', once: 'एक बार',
     nextAt: (s) => `अगला: ${s}`, noNext: 'कोई अगला रिमाइंडर नहीं', paused: 'बंद',
-    test: 'मुझे 1 मिनट में एक जाँच रिमाइंडर भेजें', testSent: (web) => (web ? 'जाँच लग गई है। यह पेज खुला रखें: 1 मिनट में दिखेगा।' : 'जाँच लग गई है। यह 1 मिनट में आएगा। आप फ़ोन लॉक कर सकते हैं।'),
+    test: 'मुझे 1 मिनट में एक जाँच रिमाइंडर भेजें', testSent: (web) => (web ? 'जाँच लग गई है। यह पेज खुला रखें: 1 मिनट में दिखेगा।' : 'जाँच लग गई है। यह 1 मिनट में आएगा, ऐप या यह पेज बंद होने पर भी।'),
     testTitle: 'संगत साथी', testBody: 'यह आपका जाँच रिमाइंडर है। रिमाइंडर ऐसे दिखेंगे।',
     missed: 'पेज बंद होने के दौरान छूट गए', dismiss: 'हटाएँ', search: 'आयोजन खोजें', noMatch: 'कोई आयोजन नहीं मिला।',
     tomorrow: 'कल', today: 'आज', bodyTomorrow: (t) => `${t} कल है।`, bodyToday: (t) => `${t} आज है।`,

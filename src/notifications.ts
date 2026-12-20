@@ -82,7 +82,7 @@ async function ensureChannel() {
   // Android 13+ only shows the permission prompt once a channel exists.
   await Notifications.setNotificationChannelAsync(CHANNEL_ID, {
     name: 'Reminders',
-    description: 'Daily Hukamnama and Amrit Vela reminders',
+    description: 'Calendar reminders, and the daily Hukamnama, Amrit Vela and Nitnem reminders',
     importance: Notifications.AndroidImportance.DEFAULT,
   });
 }

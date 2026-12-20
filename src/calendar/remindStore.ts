@@ -1,13 +1,19 @@
 // Calendar reminders (feat_reminders_fix): saving, scheduling and the web page's own clock.
 // Phones: local scheduled notifications (expo-notifications). The next NATIVE_SLOTS firings of each reminder are scheduled, so a
 // yearly reminder survives a year without opening the app; they are scheduled again every time the app starts or a reminder changes.
-// Web: the Notification API while the page is open (a timer inside the page) and an in-page list. A web page cannot be woken
-// while it is closed, so nothing here pretends it can; reminders that came due while the page was closed are listed as missed.
+// Web: the server sends each reminder at its time as a Web Push alert (backend/remindpush.js), so it reaches the browser
+// while this page is closed, as long as the browser itself is running. The page sends its push subscription and the next
+// times of its reminders whenever a reminder changes and when the app opens. While the page is open its own clock shows
+// them too, with the same tag, so a reminder never shows twice. Where the browser has no Web Push (iPhone Safari before
+// the app is added to the Home Screen), the page's own clock is all there is, and the screen says so.
 import { useCallback, useEffect, useState } from 'react';
 import { Platform } from 'react-native';
 import * as Notifications from 'expo-notifications';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { CHANNEL_ID, cancel, ensurePermission, scheduleOnce, showWeb, type Permission } from '@/notifications';
+import { apiBase } from '@/apiBase';
+// The same server address as src/content.tsx's API_URL (read here so this file runs under the plain Node tests).
+const apiUrl = () => apiBase(process.env.EXPO_PUBLIC_API_URL, typeof window !== 'undefined' ? window.location?.origin : undefined);
 import { type CalEvent, reminderId } from './logic.ts';
 import { type Draft, type Fire, type Reminder, NATIVE_SLOTS, WEB_MISSED_DAYS, WEB_TICK_MS, build, cleanList, firesBetween, newId, refresh, title as titleOf } from './remind.ts';
 import { reminderWords } from './remindStrings.ts';
@@ -20,9 +26,12 @@ const TEST_ID = 'rem-test';
 const isWeb = () => Platform.OS === 'web';
 
 export type Alert = { key: string; title: string; body: string; missed: boolean };
+// Web only: whether the server sends this browser its reminders while the page is closed.
+export type WebPush = 'on' | 'off' | 'unsupported' | 'denied' | 'failed' | 'unknown';
 
 let list: Reminder[] = [];
 let alerts: Alert[] = [];
+let webPush: WebPush = 'unknown';
 let ready = false;
 let loading: Promise<void> | null = null;
 const subs = new Set<() => void>();
@@ -105,6 +114,7 @@ export async function saveDraft(d: Draft, editId?: string, now = new Date()): Pr
   emit();
   await persist();
   if (!isWeb()) await scheduleNative(reminder, now, lastLang).catch(() => {});
+  else await syncWebPush(now);
   return { ok: true, reminder, permission };
 }
 
@@ -115,6 +125,7 @@ export async function setOn(id: string, on: boolean) {
   await persist();
   const r = list.find((x) => x.id === id);
   if (r && !isWeb()) await scheduleNative(r, new Date(), lastLang).catch(() => {});
+  if (isWeb()) await syncWebPush();
 }
 
 export async function remove(id: string) {
@@ -123,6 +134,7 @@ export async function remove(id: string) {
   emit();
   await persist();
   if (!isWeb()) await cancelSlots(id);
+  else await syncWebPush();
 }
 
 export function dismissAlert(key: string) { alerts = alerts.filter((a) => a.key !== key); emit(); }
@@ -135,6 +147,7 @@ export async function syncWithEvents(events: CalEvent[]) {
   const next = refresh(list, events);
   if (JSON.stringify(next) !== JSON.stringify(list)) { list = next; emit(); await persist(); }
   await rescheduleAll();
+  if (isWeb()) await syncWebPush(); // at every app start: the server's list follows this page's reminders
 }
 
 // One time: reminders made with the old switch (8 AM the day before, every year) become reminders in the new list.
@@ -173,12 +186,73 @@ async function webTick(now = new Date()) {
     for (const f of fires) {
       const t = textFor(r, lastLang);
       const key = `${r.id}:${f.at.getTime()}`;
-      const late = now.getTime() - f.at.getTime() > WEB_TICK_MS * 4; // came due while the page was closed
+      // Came due while the page was closed. A tab in the background has its clock slowed (about once a minute in
+      // Chrome), so a reminder up to WEB_LATE_MS late still shows as a notification; the server's push has the same tag.
+      const late = now.getTime() - f.at.getTime() > WEB_LATE_MS;
       pushAlert({ key, title: t.title, body: t.body, missed: late });
       if (!late) await showWeb(t.title, t.body, key);
     }
   }
 }
+
+// ---- Web: reminders from the server while the page is closed ----
+
+export const WEB_LATE_MS = 15 * 60000;
+const PUSH_DAYS = 399; // how far ahead the server is given times (it keeps 400 days); the page sends them again at each start
+const PUSH_MAX = 200;
+const pushTag = (r: Reminder, f: Fire) => `${r.id}:${f.at.getTime()}`;
+
+// What the server is given: every coming time of every reminder that is on, soonest first.
+export function pushFires(rs: Reminder[], now: Date, lang: Parameters<typeof reminderWords>[0] = 'en') {
+  const until = new Date(now.getTime() + PUSH_DAYS * 86400000);
+  const out: { at: number; title: string; body: string; tag: string }[] = [];
+  for (const r of rs) {
+    if (!r.on) continue;
+    const t = textFor(r, lang);
+    for (const f of firesBetween(r, now, until, 20)) out.push({ at: f.at.getTime(), title: t.title, body: t.body, tag: pushTag(r, f) });
+  }
+  return out.sort((a, b) => a.at - b.at).slice(0, PUSH_MAX);
+}
+
+const b64ToBytes = (s: string) => {
+  const pad = '='.repeat((4 - (s.length % 4)) % 4);
+  const bin = atob((s + pad).replace(/-/g, '+').replace(/_/g, '/'));
+  return Uint8Array.from(bin, (c) => c.charCodeAt(0));
+};
+const setWebPush = (v: WebPush) => { if (webPush !== v) { webPush = v; emit(); } };
+
+// Sends this browser's push subscription and its reminders' coming times to the server (nothing to send: the server
+// forgets this browser). Needs notifications allowed; it never asks for them itself.
+let syncing: Promise<WebPush> | null = null;
+type PushFire = { at: number; title: string; body: string; tag: string };
+export function syncWebPush(now = new Date(), extra?: PushFire): Promise<WebPush> {
+  if (!isWeb()) return Promise.resolve('off');
+  const run = async (): Promise<WebPush> => {
+    await load();
+    const API_URL = apiUrl();
+    if (!API_URL || typeof navigator === 'undefined' || !('serviceWorker' in navigator) || typeof window === 'undefined' || !('PushManager' in window) || typeof Notification === 'undefined') return 'unsupported';
+    if (Notification.permission !== 'granted') return 'denied';
+    try {
+      const info = await fetch(`${API_URL}/api/reminders/push`).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+      if (!info || !info.vapidKey) return 'unsupported';
+      const reg = (await navigator.serviceWorker.getRegistration('/')) || (await navigator.serviceWorker.register('/app-sw.js', { updateViaCache: 'none' }));
+      await navigator.serviceWorker.ready;
+      const fires = extra ? [extra, ...pushFires(list, now, lastLang)].slice(0, PUSH_MAX) : pushFires(list, now, lastLang);
+      let sub = await reg.pushManager.getSubscription();
+      if (!sub && !fires.length) return 'off';
+      sub ??= await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64ToBytes(info.vapidKey) });
+      const json = sub.toJSON();
+      const r = await fetch(`${API_URL}/api/reminders/push`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ subscription: { endpoint: json.endpoint, keys: json.keys }, fires }) });
+      if (!r.ok) return 'failed';
+      return pushFires(list, now, lastLang).length ? 'on' : 'off';
+    } catch { return 'failed'; }
+  };
+  // One at a time; a change made while one runs is sent right after it.
+  const next = (syncing ?? Promise.resolve('unknown' as WebPush)).then(run, run).then((v) => { setWebPush(v); return v; });
+  syncing = next;
+  return next;
+}
+export const currentWebPush = () => webPush;
 
 let timer: ReturnType<typeof setInterval> | null = null;
 export function startWebClock() {
@@ -201,6 +275,8 @@ export async function sendTestIn1Minute(): Promise<Permission | 'unsupported'> {
   if (isWeb()) {
     const at = Date.now() + TEST_SECONDS * 1000;
     setTimeout(() => { pushAlert({ key: `test:${at}`, title: w.testTitle, body: w.testBody, missed: false }); showWeb(w.testTitle, w.testBody, 'rem-test'); }, TEST_SECONDS * 1000);
+    // The server sends it too, so the test also arrives with this page closed (the same tag: it shows once).
+    if (p === 'granted') await syncWebPush(new Date(), { at, title: w.testTitle, body: w.testBody, tag: 'rem-test' });
     return p;
   }
   await cancel(TEST_ID);
@@ -223,5 +299,5 @@ export function useReminderList() {
     return () => { subs.delete(f); };
   }, []);
   const save = useCallback((d: Draft, editId?: string) => saveDraft(d, editId), []);
-  return { list, alerts, ready, save, setOn, remove, dismissAlert };
+  return { list, alerts, ready, save, setOn, remove, dismissAlert, webPush };
 }

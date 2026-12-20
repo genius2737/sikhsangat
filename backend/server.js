@@ -21,6 +21,7 @@
 //              GET|POST /api/ask, POST /api/ask/feedback (Ask Sangat Saathi, feat_ask_ai and ASK_AI_KEY; see backend/ask.js)
 //              GET /api/hukamnama/today, /api/hukamnama/YYYY-MM-DD, /api/hukamnama/archive (Daily Hukamnama, feat_daily_hukamnama; see backend/dailyhukamnama.js)
 //              GET /api/news, POST|DELETE /api/news/push (News headlines, feat_news; alerts, feat_news_alerts; see backend/news.js)
+//              GET|POST|DELETE /api/reminders/push (calendar reminders to a closed browser page, feat_reminders_fix; backend/remindpush.js)
 // Admin API:   POST /api/admin/login, POST /api/admin/logout-all, GET /api/admin/schema, GET /api/admin/stats, POST /api/admin/probe,
 //              GET /api/admin/library, PUT /api/admin/library (one switch or licence note),
 //              GET /api/admin/library/tracks (Play / Preview: every track, a page at a time), GET /api/admin/library/track/:id/lines,
@@ -587,6 +588,9 @@ const MVP_ON = ['feat_hukamnama', 'feat_nitnem', 'feat_simran', 'feat_sakhis', '
   // On since 2026-12-20 (owner: the Calm, Confidence, Sleep and other lists must be editable, and new lists can be
   // added): every line of a ready list can be changed in place; the original can always be brought back.
   'feat_affirm_edit',
+  // On since 2026-12-20 (owner: "Reminders in calendars are not working"): calendar reminders on the phone, and on the
+  // web sent by this server at their time so they arrive with the page closed (backend/remindpush.js).
+  'feat_reminders_fix',
   // On since 2026-12-20 (owner: his permission from the four sites covers copying their text into the app): saved
   // pages in the app's own reader (backend/savedpages.js, docs/SAVED-PAGES.md). With no saved pages nothing changes.
   'feat_saved_pages',
@@ -1322,6 +1326,18 @@ const askApi = ask.routes({
 // News (backend/news.js, feat_news and feat_news_alerts): reads the papers' feeds every 30 minutes while feat_news is on,
 // and sends a rare alert (with its own guardrails) while feat_news_alerts is on.
 const newsApi = news.routes({ dataDir: DATA_DIR, send, body, clientIp, config: loadConfig });
+// Calendar reminders by Web Push (feat_reminders_fix): checked every 30 seconds while the switch is on.
+const remindPush = require('./remindpush').create(DATA_DIR);
+if (!process.env.REMIND_PUSH_NO_TICK) remindPush.start(() => loadConfig().feat_reminders_fix === 'on');
+// At most 120 changes an hour from one address (a page syncs when a reminder changes and when it opens).
+const remindHits = new Map();
+function remindRate(ip) {
+  const t = Date.now(), list = (remindHits.get(ip) || []).filter((x) => t - x < 3600000);
+  if (list.length >= 120) return false;
+  list.push(t); remindHits.set(ip, list);
+  if (remindHits.size > 5000) remindHits.clear();
+  return true;
+}
 
 // The app's tree of Granths, banis and Amrit Keertan (backend/structure.js, feat_granths_regroup): the dashboard edits it,
 // the app gets the changes with the content. Every bani BaniDB lists and every Amrit Keertan heading, names only.
@@ -1454,6 +1470,18 @@ const server = http.createServer(async (req, res) => {
     if (parts[1] === 'ask') return await askApi.publicRoute(req, res, parts);
     if (parts[1] === 'hukamnama') return hukamApi.publicRoute(req, res, parts, url);
     if (parts[1] === 'news') return await newsApi.publicRoute(req, res, parts);
+    // Calendar reminders sent to a browser while its page is closed (feat_reminders_fix, backend/remindpush.js):
+    // GET the key, POST the subscription with the coming reminder times, DELETE to stop.
+    if (parts[1] === 'reminders' && parts[2] === 'push' && !parts[3]) {
+      const head = { 'Cache-Control': 'no-store' };
+      if (loadConfig().feat_reminders_fix !== 'on') return send(res, 404, { error: 'Reminders are turned off' }, head);
+      if (req.method === 'GET') return send(res, 200, { on: true, vapidKey: remindPush.publicKey() }, head);
+      if (req.method !== 'POST' && req.method !== 'DELETE') return send(res, 405, { error: 'GET, POST or DELETE' }, head);
+      if (!remindRate(clientIp(req))) return send(res, 429, { error: 'Too many changes just now. Please try again in a while.' }, head);
+      const v = await body(req, 60000);
+      if (req.method === 'DELETE') return send(res, 200, { ok: true, deleted: remindPush.forget(v.endpoint) > 0 }, head);
+      return send(res, 200, { ok: true, ...remindPush.sync(v, String(req.headers.origin || '')) }, head);
+    }
     if (req.method === 'GET' && parts[1] === 'vyakhya' && !parts[2]) return send(res, 200, vyakhyaView());
     // GET /api/kirtan-library?raga=&ragi=&q=&from=&source=&play=&karaoke=&offset=&limit=  (feat_kirtan_library). The
     // Library's kirtan tracks are part of it whether or not the Library screen (feat_library) is on: each streams from
