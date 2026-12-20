@@ -43,9 +43,10 @@ CHUNK_S, OVERLAP_S = 20.0, 1.0
 NEXT_LINE = -2.0         # the next line, from the last word of a line
 LINE_START = -4.0        # the start of the same line (a repeat) or of any line (the rahao, a new verse)
 BACK_IN_LINE = -5.0      # back to an earlier word of the same line (a repeat of a part)
-FAR = -7.0               # any other word
+FAR = -5.0               # any other word (a phrase begun in the middle of a line: "ਮੈ ਜੇਹੀ ਘਣ ਚੇਰੀ ਰਾਮ")
 FILLER_IN = -2.0         # into "no words" (alaap, a held vowel, a breath): its frames score as the likelier of a blank or a
 FILLER_FRAME = -0.05     # plain vowel, less this much, so a word is chosen only where its consonants are heard
+GAP_FRAME = -0.08        # each 20 ms of silence inside a word: a long pause goes to "no words", not into the word before
 HOLD_FRAME = -0.12       # each 20 ms a letter is held: a long held vowel goes to "no words" and the next word is found
                          # after it, instead of the word before stretching over the next line
 MIN_HEARD = 0.2          # a phrase none of whose words was heard better than this is noise, and left out
@@ -125,7 +126,7 @@ def viterbi(logp, word_tokens, line_of, first_of_line, filler_tokens=(), line_co
     back = np.zeros((T, S), dtype=np.int32)
     back[0] = np.arange(S)
     for t in range(1, T):
-        stay = score + np.where(letter, HOLD_FRAME, 0.0)
+        stay = score + np.where(letter, HOLD_FRAME, np.where(labels == 0, GAP_FRAME, 0.0))
         step = np.where(same_word_prev, np.concatenate([[NEG], score[:-1]]), NEG)
         skip = np.where(skip_ok, np.concatenate([[NEG, NEG], score[:-2]]), NEG)
         best = stay.copy(); arg = np.arange(S)

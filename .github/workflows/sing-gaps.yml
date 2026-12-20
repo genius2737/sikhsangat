@@ -5,8 +5,6 @@ on:
   workflow_dispatch:
     inputs:
       ids: { description: 'Kirtan track ids, comma separated', default: '44338fa24b39,9f9cdc2af0e7,de2f62b5bd3d' }
-  pull_request:
-    paths: ['scripts/sing/ci_gaps.py', '.github/workflows/sing-gaps.yml']
 concurrency:
   group: sing-gaps-${{ github.ref }}
   cancel-in-progress: true
