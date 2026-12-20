@@ -45,7 +45,10 @@ LINE_START = -4.0        # the start of the same line (a repeat) or of any line 
 BACK_IN_LINE = -5.0      # back to an earlier word of the same line (a repeat of a part)
 FAR = -7.0               # any other word
 FILLER_IN = -2.0         # into "no words" (alaap, a held vowel, a breath): its frames score as the likelier of a blank or a
-FILLER_FRAME = -0.25     # plain vowel, less this much, so a word is chosen only where its consonants are heard
+FILLER_FRAME = -0.05     # plain vowel, less this much, so a word is chosen only where its consonants are heard
+HOLD_FRAME = -0.12       # each 20 ms a letter is held: a long held vowel goes to "no words" and the next word is found
+                         # after it, instead of the word before stretching over the next line
+MIN_HEARD = 0.2          # a phrase none of whose words was heard better than this is noise, and left out
 OTHER_LINE = -6.0        # the start of a line of the shabad that the line timings never found sung (not its first line or rahao)
 SKIP_ONE = -2.5          # one word of the line not heard (a short word like ਹਉ swallowed): its time is taken from its neighbours
 NEG = -1e9
@@ -117,11 +120,12 @@ def viterbi(logp, word_tokens, line_of, first_of_line, filler_tokens=(), line_co
         score[entry_blank[b]] = start_cost[b]
         score[entry_tok[b]] = start_cost[b]
     score[filler] = FILLER_IN
+    letter = labels > 0
     score = score + np.where(labels >= 0, logp[0, emit_idx], fill_frame[0])
     back = np.zeros((T, S), dtype=np.int32)
     back[0] = np.arange(S)
     for t in range(1, T):
-        stay = score
+        stay = score + np.where(letter, HOLD_FRAME, 0.0)
         step = np.where(same_word_prev, np.concatenate([[NEG], score[:-1]]), NEG)
         skip = np.where(skip_ok, np.concatenate([[NEG, NEG], score[:-2]]), NEG)
         best = stay.copy(); arg = np.arange(S)
@@ -276,6 +280,7 @@ def build(y, timing, extra, model, tokenizer, torch, vowels=()):
             if k == 1:  # the line's first word was not heard: lit with its second
                 ws.insert(0, {'w': words[first_word[li]], 'start': round(s, 2), 'end': round(s, 2), 'score': 0.0})
             phrases.append({'_line': li, '_last': k, 'line_id': lines[li]['id'], 'from': k - (len(ws) - 1), 'start': round(s, 2), 'end': round(e, 2), 'words': ws})
+    phrases = [p for p in phrases if max(x['score'] for x in p['words']) >= MIN_HEARD]
     for p in phrases:
         del p['_line'], p['_last']
     scores = [x['score'] for p in phrases for x in p['words']]
