@@ -125,6 +125,10 @@ function serve(req, res, index, id) {
   const it = index && ITEM_ID.test(String(id)) ? index.byId.get(id) : null;
   const file = it ? fileOf(index.root, it.file) : '';
   if (!file) return refuse(res, 404, 'not found');
+  serveFile(req, res, file);
+}
+// One audio file the caller has already checked, with byte ranges (also the Sing Kirtan music-only tracks).
+function serveFile(req, res, file) {
   fs.stat(file, (err, st) => {
     if (err || !st.isFile()) return refuse(res, 404, 'This recording is not on the server');
     const range = rangeOf(req.headers.range, st.size);
@@ -261,4 +265,4 @@ function plan(files, entries, { canon = (x) => x } = {}) {
   return rows;
 }
 
-module.exports = { FORMAT, FILE, SOURCE, CREDIT, ROUTE, TYPES, safeRel, fileOf, cleanFile, applyLocal, serve, audioPath, absolute, httpsBase, titleKey, ragiIndex, ragiOf, suggestRagi, pieces, plan };
+module.exports = { serveFile, FORMAT, FILE, SOURCE, CREDIT, ROUTE, TYPES, safeRel, fileOf, cleanFile, applyLocal, serve, audioPath, absolute, httpsBase, titleKey, ragiIndex, ragiOf, suggestRagi, pieces, plan };

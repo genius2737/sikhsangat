@@ -53,6 +53,7 @@ const [k1, k2, k3] = TRACKS.map((t) => t.id);
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ss-singpitch-'));
 fs.mkdirSync(path.join(dir, 'wordsync'));
 fs.mkdirSync(path.join(dir, 'singpitch'));
+fs.mkdirSync(path.join(dir, 'singbacking'));
 fs.writeFileSync(path.join(dir, 'library.json'), JSON.stringify(L.makeLibrary(TRACKS)));
 const lines = (id, extra = {}) => fs.writeFileSync(path.join(dir, 'wordsync', id + '.json'), JSON.stringify({ ...sampleLines(), id, ...extra }));
 const pitch = (id, extra = {}) => fs.writeFileSync(path.join(dir, 'singpitch', id + '.json'), JSON.stringify(tune(id, extra)));
@@ -99,6 +100,21 @@ const wait = () => new Promise((r) => setTimeout(r, 30)); // file times must dif
   r = await j('GET', `/api/library/track/${k1}/pitch`); ok(r.s === 404, 'a track deleted in the dashboard gets no tune');
   await j('POST', '/api/admin/kirtan-removed/restore', { ids: [`library:${k1}`] }, t);
   r = await j('GET', `/api/library/track/${k1}/pitch`); ok(r.j.kind === 'sing-pitch', 'restored: the tune comes back');
+
+  // Music only (feat_sing_backing): the backing track is served with byte ranges, for the same tracks as the lines.
+  fs.writeFileSync(path.join(dir, 'singbacking', k1 + '.m4a'), Buffer.alloc(1000, 7));
+  fs.writeFileSync(path.join(dir, 'singbacking', k2 + '.m4a'), Buffer.alloc(10, 7));
+  let br = await fetch(`${base}/api/library/track/${k1}/backing`);
+  ok(br.status === 200 && br.headers.get('content-type') === 'audio/mp4' && (await br.arrayBuffer()).byteLength === 1000, 'the music-only track is served');
+  br = await fetch(`${base}/api/library/track/${k1}/backing`, { headers: { Range: 'bytes=10-19' } });
+  ok(br.status === 206 && (await br.arrayBuffer()).byteLength === 10, 'with byte ranges, so the player can seek');
+  br = await fetch(`${base}/api/library/track/${k1}/backing`, { method: 'HEAD' });
+  ok(br.status === 200, 'HEAD answers too (the app asks with HEAD whether there is one)'); await br.arrayBuffer().catch(() => {});
+  br = await fetch(`${base}/api/library/track/${k2}/backing`); ok(br.status === 404, 'lines not served: no music-only track'); await br.arrayBuffer();
+  br = await fetch(`${base}/api/library/track/${k3}/backing`); ok(br.status === 404, 'no file: 404'); await br.arrayBuffer();
+  await j('PUT', '/api/admin/config', { ...cfg0, feat_sing_guide: 'on', feat_sing_backing: 'off' }, t);
+  br = await fetch(`${base}/api/library/track/${k1}/backing`); ok(br.status === 404, 'switch off: no music-only track'); await br.arrayBuffer();
+  await j('PUT', '/api/admin/config', { ...cfg0, feat_sing_guide: 'on', feat_sing_backing: 'on' }, t);
 
   // Sing Kirtan: the Kirtan library list marks the karaoke recordings whose tune guide the app can load.
   r = await j('GET', '/api/kirtan-library?karaoke=1&limit=50');

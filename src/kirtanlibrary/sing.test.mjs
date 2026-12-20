@@ -11,7 +11,7 @@ assert.equal(sing('xx').title, SING_TITLE);
 console.log('ok  : the words in three languages');
 
 const all = whatYouCanDo(SING.en, () => true, 3);
-assert.equal(all.length, 6);
+assert.equal(all.length, 7);
 assert.ok(!whatYouCanDo(SING.en, () => true, 0).includes(SING.en.tune), 'no tune measured yet: the tune guide is not promised');
 const none = whatYouCanDo(SING.en, () => false);
 assert.deepEqual(none, [SING.en.lines, SING.en.record], 'a tool that is off is never promised');
@@ -37,6 +37,6 @@ const more = readFileSync(new URL('../../app/(tabs)/more.tsx', import.meta.url),
 const home = readFileSync(new URL('../../app/(tabs)/index.tsx', import.meta.url), 'utf8');
 assert.match(more, /SING_TITLE/); assert.match(more, /href="\/kirtan-karaoke"/);
 assert.match(home, /SING_TITLE/);
-assert.match(screen, /whatYouCanDo\(/); assert.match(screen, /tuneOnly/);
+assert.match(screen, /whatYouCanDo\(/); assert.match(screen, /guide \? \{ tune: true \}/, 'with the tune guide on, only ready recordings are listed'); assert.match(screen, /router\.push\('\/kirtan-library'\)/);
 console.log('ok  : Sing Kirtan is on More and Home, and its screen lists the tools');
 console.log('4 sing kirtan tests passed');

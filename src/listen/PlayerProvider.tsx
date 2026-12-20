@@ -69,6 +69,10 @@ type Listen = {
   // track always starts at normal speed.
   speed: number;
   setSpeed: (v: number) => void;
+  // Music only (feat_sing_backing, src/library/KirtanBacking.tsx): play the same track from another address (its
+  // music-only copy, or back to the recording) from the same moment, playing or paused as it was. The track stays the
+  // same item (same key, lines, tune guide, speed and queue); only what is heard changes.
+  swapSource: (url: string) => void;
   // The listener's own Volume (src/listen/volume.ts): saved, changes only the app's sound.
   appVolume: number;
   muted: boolean;
@@ -430,6 +434,30 @@ export function ListenProvider({ children }: { children: React.ReactNode }) {
 
   const pause = useCallback(() => { playToken.current++; player.pause(); setWant(false); }, [player]);
 
+  const swapSource = useCallback((url: string) => {
+    const it = itemRef.current;
+    if (!it || !url || it.url === url || !isRecording(it.kind)) return;
+    const pos = lastStatus.current && lastStatus.current.isLoaded ? lastStatus.current.currentTime || 0 : 0;
+    const keepPlaying = want;
+    const next = { ...it, url };
+    itemRef.current = next;
+    setItem(next);
+    setError(null);
+    setStatus(null);
+    playToken.current++;
+    // The same moment once the new address has loaded (the jump that a resume uses), then play only if it was playing.
+    if (pos > 0) { pendingFrom.current = pos; pendingKey.current = it.key; }
+    try {
+      try { player.pause(); } catch {}
+      player.replace({ uri: url, name: it.title });
+      try { player.volume = gainRef.current; player.muted = mutedRef.current; } catch {}
+      if (keepPlaying) { playSafely(player); setWant(true); } else setWant(false);
+    } catch (e) {
+      setWant(false);
+      setError(String((e as { message?: unknown } | null)?.message || e || 'error'));
+    }
+  }, [player, want]);
+
   const stop = useCallback(() => {
     playToken.current++;
     player.pause();
@@ -758,10 +786,10 @@ export function ListenProvider({ children }: { children: React.ReactNode }) {
     sleepEndsAt, sleepMinutes, sleptAt, saved, resume, playResume,
     play, toggle, pause, stop, retry, seekBy, setSleep, setTab,
     seekTo, hasNext, hasPrev, queue, collection, endMode, repeatAll, setEndMode, note, playList, playAt, next, prev,
-    volume, setVolume, playFrom, speed, setSpeed,
+    volume, setVolume, playFrom, speed, setSpeed, swapSource,
     appVolume: vol.level, muted: vol.muted, setAppVolume, setMuted, volumeSupport, evenVolume: vol.even, setEvenVolume, trackGain, loudness,
     boost: vol.boost, setBoost, boostAvailable: canBoost, boostState,
-  }), [vol, setAppVolume, setMuted, volumeSupport, setEvenVolume, trackGain, setBoost, canBoost, boostState, loudness.state, measured, item, phase, error, stalled, status?.currentTime, status?.duration, sleepEndsAt, sleepMinutes, sleptAt, saved, resume, playResume, play, toggle, pause, stop, retry, seekBy, setSleep, setTab, seekTo, hasNext, hasPrev, queue, collection, endMode, repeatAll, setEndMode, note, playList, playAt, next, prev, volume, setVolume, playFrom, speed, setSpeed, retrying]);
+  }), [vol, setAppVolume, setMuted, volumeSupport, setEvenVolume, trackGain, setBoost, canBoost, boostState, loudness.state, measured, item, phase, error, stalled, status?.currentTime, status?.duration, sleepEndsAt, sleepMinutes, sleptAt, saved, resume, playResume, play, toggle, pause, stop, retry, seekBy, setSleep, setTab, seekTo, hasNext, hasPrev, queue, collection, endMode, repeatAll, setEndMode, note, playList, playAt, next, prev, volume, setVolume, playFrom, speed, setSpeed, swapSource, retrying]);
 
   return <C.Provider value={value}>{children}</C.Provider>;
 }

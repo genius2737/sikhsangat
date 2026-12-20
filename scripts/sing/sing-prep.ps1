@@ -7,7 +7,7 @@ Runs locally, one track at a time, safe to stop and resume. No Claude and no int
   -Action run       prep the tracks ( -Ids a,b   -Max n   -Backing   -Force   -Threads n )
   -Action status    counts, the track it is on, the last results
   -Action stop      stop after the current track
-  -Action deploy    copy the pitch files marked deployable to the backend data folder ( -DryRun )
+  -Action deploy    copy the pitch files marked deployable, and the music-only tracks, to the backend data folder ( -DryRun )
 
 Tracks deleted in the dashboard (DATA_DIR\kirtan-removed.json) are skipped, also when deleted while a run goes on.
 Everything it writes, caches and temp files included, stays under -AppRoot (L: by default), never on C:.
@@ -227,6 +227,15 @@ if ($Action -eq 'deploy') {
     if ($DryRun) { Write-Host "would copy $($f.Name)" } else { Copy-Item -Force $f.FullName (Join-Path $dest $f.Name) }
   }
   if ($DryRun) { Write-Host "$n pitch files would be copied to $dest" } else { Write-Log "deploy: $n pitch files copied to $dest" }
+  # The music-only tracks (made with -Backing) go to DATA_DIR\singbacking, for Music only in Sing Kirtan.
+  $bdest = Join-Path $DataDir 'singbacking'
+  $b = 0
+  foreach ($f in (Get-ChildItem -Path $BackingOut -Filter '*.m4a' -File -ErrorAction SilentlyContinue)) {
+    if ($removed.ContainsKey($f.BaseName)) { continue }
+    $b++
+    if ($DryRun) { Write-Host "would copy $($f.Name)" } else { New-Item -ItemType Directory -Force -Path $bdest | Out-Null; Copy-Item -Force $f.FullName (Join-Path $bdest $f.Name) }
+  }
+  if ($DryRun) { Write-Host "$b music-only tracks would be copied to $bdest" } else { Write-Log "deploy: $b music-only tracks copied to $bdest" }
   exit 0
 }
 
