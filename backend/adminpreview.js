@@ -659,6 +659,8 @@
       works: ['A SoundCloud row opens our player screen with title, Back, Previous, Play and Next', 'A track that cannot play says so and offers Try again; nothing opens SoundCloud'] },
     { flag: 'feat_list_search', open: 'sehaj-paath', note: 'No API of its own: the screens search the list they already have.',
       works: ['Sehaj Paath: type an Ang number to see its recording', 'Amrit Keertan, Karaoke and News have a search box', 'Switch off: no search box'] },
+    { flag: 'feat_search_firstletter', open: 'sggs', note: 'No API of its own: the phone asks BaniDB (api.banidb.com) directly. Needs a phone or the website to see it.',
+      works: ['More > Guru Granth Sahib: one box, Find a shabad, with First letters, Word and Ang', 'First letters: type or tap the first letter of each word of a line; lines come with their Ang and open that Ang', 'Ang: type 1 to 1430 and the Ang opens', 'Switch off: the older boxes (Go to an Ang, Search by first letters)'] },
     { flag: 'feat_search_scopes', open: 'search', note: 'No API of its own: the lists search what they hold, or ask the Kirtan library, Library and names APIs, which then match across scripts.',
       works: ['Search shows a row of sections to search in, with See all', 'Long lists have their own search box with a count', 'Switch off: search looks as before'] },
     { flag: 'feat_keep_awake', open: 'settings', note: 'No API: needs a real phone to see the screen stay on.', works: ['Reading a bani, an Ang or the Hukamnama keeps the screen on', 'Settings, Reading: Keep screen on while reading (on unless the person turns it off)', 'Switch off: the screen sleeps as the phone is set'] },
