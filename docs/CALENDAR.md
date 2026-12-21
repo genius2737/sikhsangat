@@ -13,8 +13,26 @@ was copied, and every description is written in our own simple words, with a Gur
   differ, the other date.
 - The existing **reminder switch** (8 AM local time the day before, through `src/notifications.ts`) works on every
   event. Nothing is on unless the person turns it on.
-- Rows the owner has not confirmed show "Date to be verified"; rows marked for review (calendars differ, or a close call) show "Day to be
-  confirmed with your Gurdwara". Home's Next up card still shows only dates the owner has checked (audit H3).
+- **Checked rows.** A row is `checked: yes` when the published SGPC jantri days kept in `scripts/calendar/jantri.mjs`
+  give that same day and nothing about the row needs review; its note ends "Checked: the published SGPC jantri for 2026
+  gives this day." For the shipped years that is every 2026 Sangrand, Puranmashi and Panchami, ten of the twelve 2026
+  Masyas (the other two are close calls), the first three Sangrands and Masyas and the first two Puranmashis of 2027,
+  Guru Nanak Dev Ji's Prakash Purab (2026 and 2027), Bandi Chhor Divas (2026 and 2027), Hola Mohalla 2026 and three of
+  the four 2026 Bhagat jayantis: 63 of 184 rows. Every other row shows "Date to be verified" until the owner confirms it,
+  and rows marked for review (the calendars really differ, or a close call) show "Day to be confirmed with your
+  Gurdwara". Home's Next up card and Next Gurpurab line show only checked rows (audit H3), so on 21 December 2026 Next
+  up is "Puranmashi of Maghar (lunar month)" on 23 December. Between March and October 2027 the next checked row is
+  months away, and after the last one (Guru Nanak Dev Ji's Prakash Purab, 14 November 2027) they show nothing until
+  more jantri days are added (see Adding a year).
+- **Month names say their calendar.** On one day the Nanakshahi month can be Poh while the Bikrami solar month and the
+  lunar month are still Maghar (14 December 2026). So every month name shown beside a date comes from one helper,
+  `monthLabel` in `src/review/sangrand.ts`: "Poh (Nanakshahi)", "Maghar (Bikrami)", "Maghar (lunar month)". The
+  Hukamnama card and the Sangrand screen it opens say "Today is the Sangrand of Poh (Nanakshahi)"; the Calendar shows all three under today's date and
+  under a chosen day ("Poh (Nanakshahi) · Maghar (Bikrami) · Maghar (lunar month)", `monthsLine`); and the generated
+  titles are "Sangrand of Poh (Nanakshahi)" and "Panchami of Maghar (lunar month)" (Gurmukhi "ਪੋਹ (ਨਾਨਕਸ਼ਾਹੀ) ਦੀ
+  ਸੰਗਰਾਂਦ", "ਮੱਘਰ (ਚੰਦਰ ਮਹੀਨਾ) ਦੀ ਪੰਚਮੀ"). The three label words are in docs/NATIVE-CHECK-217.csv for a native reader
+  and show in English until then. `src/calendar/astro.test.mjs` checks that every Sangrand row's title names the month
+  `sangrandNow` gives for its day, and that the card, the Calendar and the generator use the helper.
 
 ## Which calendar: one named rule, the other date in the note
 
@@ -32,11 +50,13 @@ clearly named rule:
 | Baba Banda Singh Bahadur | Bikrami solar 11 Harh (as the SGPC observed it in 2024) | none; always marked for review |
 | Baba Deep Singh Ji | Historical date, 13 November | none; always marked for review |
 
-When the two rules give different days the row says so (`Other date: ...`), its `review` field is `needs review`, and
-the app asks people to confirm with their Gurdwara. 85 of the 184 rows are marked: most Gurpurabs and Sangrands
-(because the two calendars really differ), Gurgaddi of Guru Hargobind Sahib Ji (published 2026 calendars put it in
-different Jeth months), Baba Deep Singh Ji and Baba Banda Singh Bahadur (no 2003 date found), and any lunar day whose
-tithi changes within about 30 minutes of sunrise. A granthi should confirm each marked day; then set `review` to
+When the two rules give different days for a Gurpurab or other fixed day, the row says so (`Other date: ...`), its
+`review` field is `needs review`, and the app asks people to confirm with their Gurdwara. 70 of the 184 rows are
+marked: most Gurpurabs and Shaheedi days (because the two calendars really differ), Gurgaddi of Guru Hargobind Sahib Ji
+(published 2026 calendars put it in different Jeth months), Baba Deep Singh Ji and Baba Banda Singh Bahadur (no 2003
+date found), and any lunar day whose tithi changes within about 30 minutes of sunrise. A Sangrand is not marked only
+because the Nanakshahi month starts on another day than the Bikrami one: that is by design, and its note and the app
+(`calendarOf`) name both days. A granthi should confirm each marked day; then set `review` to
 `checked` and `checked` to `yes` in the dashboard.
 
 To follow the SGPC jantri instead, swap `primary` and `alt` for the affected rows in `scripts/calendar/rules.mjs` and
@@ -88,8 +108,11 @@ Both are safe to run again. The generator only replaces rows with that year's id
 - a day the owner already added by hand (same date and title) is not added twice;
 - the three placeholder rows of the first release (`e1` to `e3`) are removed only if they are exactly as shipped.
 
-Then run `npm run test:calendar` and update the 2026 checks in `src/calendar/astro.test.mjs` if you want to add the
-new year's published dates as checks. Before a year is shown to people, have a granthi look at its `needs review` rows.
+Then run `npm run test:calendar`. To check the new year against a published jantri, add its days to
+`scripts/calendar/jantri.mjs` (and the year to `WHOLE_YEARS` if the whole year was read), run the generator again and
+then the tests: the test fails if any computed day differs from the jantri, and the rows it confirms become
+`checked: yes`. Never type a jantri day into the generator itself; the dates stay computed. Before a year is shown to
+people, have a granthi look at its `needs review` rows.
 
 ## How it reaches the app
 
@@ -108,13 +131,17 @@ Used only to test our computation; nothing was copied:
 - Tribune India reports of SGPC observances (Baba Banda Singh Bahadur, Baba Deep Singh Ji).
 
 Results: our code reproduces every 2026 SGPC Sangrand (12), Puranmashi (13), Masya (12) and Panchami (12), the
-published early-2027 Sangrand, Puranmashi and Masya days, and all 31 SGPC Gurpurab dates we show as "other date"
-(tests in `src/calendar/astro.test.mjs`). Known disagreements between the sources: Guru Hargobind Sahib Ji's Gurgaddi
+published early-2027 Sangrand, Puranmashi and Masya days, the nine lunar Gurpurab, Historical and Bhagat days listed in
+`scripts/calendar/jantri.mjs`, and all 31 SGPC Gurpurab dates we show as "other date" (tests in
+`src/calendar/astro.test.mjs`, which reads the same days from `scripts/calendar/jantri.mjs`; CI runs it through
+`backend/package.json`). Known disagreements between the sources: Guru Hargobind Sahib Ji's Gurgaddi
 2026 (10 May or 8 June), Maghi 2026 (13 or 14 January), and dekho-ji's 1 March 2027 for Guru Har Rai Sahib Ji's
 Prakash Purab, where our lunar rule gives 19 February 2027.
 
 ## Still to do (owner)
 
+- Add the full 2027 jantri days to `scripts/calendar/jantri.mjs` when it is published, so Home's Next up keeps
+  showing checked days through 2027.
 - A granthi to confirm the `needs review` rows, and the Gurmukhi titles to be read by a Punjabi speaker.
 - Bhagat jayantis of other Bhagats in Guru Granth Sahib (Ramanand, Pipa, Sain, Trilochan, Beni, Sheikh Farid and
   others): left out until a reliable date rule is confirmed.
