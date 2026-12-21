@@ -8,7 +8,6 @@
 //   - the style has a fontSize but no lineHeight at all and its Text has numberOfLines,
 //   - the style fixes a numeric height smaller than the line.
 // A line can be let off with a comment `gurmukhi-line-ok: <reason>` on it or on the line above.
-// app/sing and src/sing belong to another thread for now: what is found there is printed as a note, not a failure.
 // Run: node scripts/test-gurmukhi-line-height.mjs (part of backend npm test and npm run test:theme). No network.
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
@@ -17,10 +16,9 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const RATIO = 1.9;
-const EXEMPT_DIRS = ['app/sing', 'src/sing'];
 const OK_MARK = 'gurmukhi-line-ok:';
 // Families that draw Gurmukhi: fonts.gurmukhi, fonts.gurmukhiBold, fonts.gurmukhiStrong, GURMUKHI_FONT, the Tiro name.
-const GURMUKHI_FAMILY = /\bfonts\.gurmukhi(?:Bold|Strong)?\b|\bGURMUKHI_FONT\b|['"]TiroGurmukhi_/;
+const GURMUKHI_FAMILY = /\bfonts\.gurmukhi(?:Bold|Strong)?\b|\btype\.gurmukhi\.fontFamily\b|\bGURMUKHI_FONT\b|['"]TiroGurmukhi_/;
 
 // The type table of src/theme.ts: { label: { fontSize: 15, lineHeight: 21 }, ... }.
 export function typeTable(themeSrc) {
@@ -75,6 +73,11 @@ function parts(body) {
 }
 
 const num = (v) => (v !== undefined && /^\d+(\.\d+)?$/.test(v.trim()) ? Number(v) : undefined);
+// A size written as `cond ? 22 : 18` is checked at its larger value, the one a fixed line height has least room for.
+const size = (v) => {
+  const tern = v !== undefined && v.trim().match(/^[^?]+\?\s*(\d+(?:\.\d+)?)\s*:\s*(\d+(?:\.\d+)?)$/);
+  return tern ? Math.max(Number(tern[1]), Number(tern[2])) : num(v);
+};
 
 // Names of helpers that may return a Gurmukhi face, e.g. `const fontFor = (lang) => (lang === 'pa' ? fonts.gurmukhi : ...)`.
 export function gurmukhiHelpers(sources) {
@@ -117,7 +120,8 @@ export function scan(src, types, helpers = new Set()) {
     for (const s of spreads) { const t = s.match(/^type\.(\w+)$/); if (t && types[t[1]]) inherited = { ...inherited, ...types[t[1]] }; }
     let back = start - 1;
     while (back >= 0 && /\s/.test(src[back])) back--;
-    if (src[back] === ',' || src[back] === '[') {
+    const inArray = src[back] === ',' || src[back] === '[';
+    if (inArray) {
       const arr = enclosing(src, start, '[');
       if (arr >= 0) {
         for (const el of parts(src.slice(arr + 1, start))) {
@@ -126,12 +130,16 @@ export function scan(src, types, helpers = new Set()) {
         }
       }
     }
-    const fs = num(props.fontSize) ?? (props.fontSize === undefined ? inherited.fontSize : undefined);
+    const fs = size(props.fontSize) ?? (props.fontSize === undefined ? inherited.fontSize : undefined);
     const lhRaw = props.lineHeight;
     const lh = lhRaw === undefined ? inherited.lineHeight : num(lhRaw);
     const name = `fontSize ${props.fontSize ?? fs ?? '?'}, lineHeight ${lhRaw ?? (inherited.lineHeight ?? 'none')}`;
     if (fs !== undefined && lh !== undefined && lh < RATIO * fs) {
       problems.push({ line: ln, why: `Gurmukhi line height ${lh} is below 1.9 x ${fs} (${name}); use GURMUKHI_LINE(${fs})` });
+      continue;
+    }
+    if (lh !== undefined && fs === undefined && props.fontSize !== undefined) {
+      problems.push({ line: ln, why: `fixed Gurmukhi line height ${lh} for a size that changes (fontSize ${props.fontSize}); use GURMUKHI_LINE(size)` });
       continue;
     }
     // The last factor of `Math.round(size * 0.7 * 1.6)` or `fs * LINE_HEIGHT` is the line's own.
@@ -146,17 +154,53 @@ export function scan(src, types, helpers = new Set()) {
       problems.push({ line: ln, why: `fixed height ${h} cuts a Gurmukhi line of ${lh ?? Math.ceil(RATIO * fs)}; use minHeight` });
       continue;
     }
-    if (lhRaw === undefined && inherited.lineHeight === undefined && props.fontSize !== undefined) {
+    if (lhRaw === undefined && inherited.lineHeight === undefined && (props.fontSize !== undefined || !inArray)) {
       // The opening tag this style sits in: from the last `<Name` before it to the end of the tag.
       const tagAt = src.lastIndexOf('<', start);
       const tagEnd = src.indexOf('>', end);
       const tag = tagAt >= 0 && tagEnd > 0 ? src.slice(tagAt, tagEnd) : '';
       if (/^<[A-Z][\w.]*/.test(tag) && /\bnumberOfLines=/.test(tag)) {
         problems.push({ line: ln, why: `Gurmukhi text with numberOfLines and no lineHeight (${name}); add lineHeight: GURMUKHI_LINE(size)` });
+        continue;
+      }
+      // A Gurmukhi span inside a one-line Latin <Text> (a singer's Gurmukhi name after the English one) takes the outer
+      // line height, so that one has to be 1.9 times the size too.
+      if (props.fontSize === undefined && /^<Text\b/.test(tag)) {
+        const outer = parentText(src, tagAt);
+        if (outer && /\bnumberOfLines=/.test(outer)) {
+          const styleAt = outer.indexOf('style={');
+          const style = styleAt >= 0 ? outer.slice(styleAt) : '';
+          let ofs, olh;
+          for (const m of style.matchAll(/\btype\.(\w+)\b/g)) if (types[m[1]]) ({ fontSize: ofs, lineHeight: olh } = types[m[1]]);
+          const ownFs = style.match(/fontSize:\s*([^,}]+)/), ownLh = style.match(/lineHeight:\s*([^,}]+)/);
+          if (ownFs) ofs = num(ownFs[1]);
+          if (ownLh) olh = num(ownLh[1]);
+          if (ofs !== undefined && olh !== undefined && olh < RATIO * ofs) {
+            problems.push({ line: ln, why: `Gurmukhi span inside a one-line Text whose line height ${olh} is below 1.9 x ${ofs}; give the outer Text lineHeight: GURMUKHI_LINE(${ofs})` });
+          }
+        }
       }
     }
   }
   return problems;
+}
+
+// The opening tag of the <Text> that encloses the tag starting at `at`, or ''. Braces are skipped, so `=>` in a prop
+// does not end the tag.
+function parentText(src, at) {
+  let depth = 0;
+  for (const m of [...src.slice(0, at).matchAll(/<\/Text>|<Text\b/g)].reverse()) {
+    if (m[0] === '</Text>') { depth++; continue; }
+    if (depth > 0) { depth--; continue; }
+    let k = m.index, brace = 0;
+    for (; k < at; k++) {
+      if (src[k] === '{') brace++;
+      else if (src[k] === '}') brace--;
+      else if (src[k] === '>' && brace === 0) break;
+    }
+    return src[k - 1] === '/' ? '' : src.slice(m.index, k);
+  }
+  return '';
 }
 
 function walk(dir, out = []) {
@@ -190,16 +234,21 @@ if (isMain) {
   assert.deepEqual([...gurmukhiHelpers([`export const fontFor = (lang: Lang) => (lang === 'pa' ? fonts.gurmukhi : fonts.medium);`, `const other = (x) => fonts.body;`])], ['fontFor'], 'finds the helpers');
   assert.equal(t(`<Text style={{ fontFamily: fonts.gurmukhi, fontSize: 20, lineHeight: 34 }}>x</Text> // gurmukhi-line-ok: a test`), 0, 'the comment lets a line off');
   assert.equal(t(`<View style={{ height: 30 }}><Text style={{ fontFamily: fonts.gurmukhi, fontSize: 20, lineHeight: 38, height: 30 }}>x</Text></View>`), 1, 'catches a fixed height that cuts the line');
+  assert.equal(t(`<Text style={{ fontFamily: fonts.gurmukhi, fontSize: big ? 22 : 18, lineHeight: 38 }}>x</Text>`), 1, 'checks a size written as a choice at its larger value');
+  assert.equal(t(`<Text style={{ fontFamily: fonts.gurmukhi, fontSize: big ? 22 : 18, lineHeight: 42 }}>x</Text>`), 0, 'lets a line that fits the larger size pass');
+  assert.equal(t(`<Text style={{ fontFamily: fonts.gurmukhi, fontSize: n, lineHeight: 28 }}>x</Text>`), 1, 'catches a fixed line height for a size that changes');
+  assert.equal(t(`<Text numberOfLines={1} style={{ fontFamily: fonts.gurmukhi }}>x</Text>`), 1, 'catches numberOfLines with neither size nor line height');
+  assert.equal(t(`<Text numberOfLines={1} style={[styles.row, { fontFamily: fonts.gurmukhi }]}>x</Text>`), 0, 'a face set over another style takes that style\'s line height');
+  assert.equal(t(`<Text style={{ fontFamily: type.gurmukhi.fontFamily, fontSize: 20, lineHeight: 30 }}>x</Text>`), 1, 'type.gurmukhi.fontFamily is a Gurmukhi face');
+  assert.equal(t(`<Text numberOfLines={1} style={[type.small, { color: c }]}>{a}<Text style={{ fontFamily: fonts.gurmukhi }}>{g}</Text></Text>`), 1, 'catches a Gurmukhi span in a one-line Latin Text');
+  assert.equal(t(`<Text numberOfLines={1} style={[type.small, { color: c, lineHeight: g ? GURMUKHI_LINE(14) : 20 }]}>{a}<Text style={{ fontFamily: fonts.gurmukhi }}>{g}</Text></Text>`), 0, 'lets the span pass when the outer line makes room');
+  assert.equal(t(`<Text style={[type.small, { color: c }]}>{a}<Text style={{ fontFamily: fonts.gurmukhi }}>{g}</Text></Text>`), 0, 'a span in a Text that wraps is not cut');
+  assert.equal(t(`<Text numberOfLines={1} style={type.small}>{a}</Text><Text style={{ fontFamily: fonts.gurmukhi }}>{g}</Text>`), 0, 'a closed Text before it is not its parent');
   console.log('ok  : the scanner catches short Gurmukhi lines and lets good ones pass');
 
   const files = ['app', 'src'].flatMap((d) => walk(d));
   const helpers = gurmukhiHelpers(files.map((f) => readFileSync(join(ROOT, f), 'utf8')));
-  const fails = [], notes = [];
-  for (const f of files) {
-    const found = scan(readFileSync(join(ROOT, f), 'utf8'), types, helpers).map((p) => `${f}:${p.line}: ${p.why}`);
-    (EXEMPT_DIRS.some((d) => f.startsWith(`${d}/`)) ? notes : fails).push(...found);
-  }
-  if (notes.length) console.log(`note: ${notes.length} in app/sing or src/sing, not failed here (another thread owns them):\n  ${notes.join('\n  ')}`);
+  const fails = files.flatMap((f) => scan(readFileSync(join(ROOT, f), 'utf8'), types, helpers).map((p) => `${f}:${p.line}: ${p.why}`));
   assert.deepEqual(fails, [], `Gurmukhi line height below 1.9:\n  ${fails.join('\n  ')}`);
   console.log(`ok  : Gurmukhi line height is at least 1.9 in ${files.length} .tsx files under app/ and src/`);
 
