@@ -1,5 +1,9 @@
 # Changelog
 
+## Amritvela routine and Home at a glance (`feature/amritvela-routine`, `feat_amritvela_routine` and `feat_home_today`, on)
+
+My Amritvela Nitnem: the person picks the banis of their morning Nitnem and their order (the usual five by default) and simran minutes; Start walks through them one after another in the Nitnem reader, with Next at the end of each, progress, Stop and Resume where they stopped today; each bani finished is Read today on the Nitnem tab too. The Gurbani alarm can open it (a kirtan is then optional). It shows on the Amritvela screen and on Home in the morning. Home's Today block is on: the Nanakshahi date beside today's date, the next checked Calendar day, and the first line of today's Hukamnama. Notes: `docs/AMRITVELA.md`. Test: `npm run test:amritvela-routine`. Punjabi and Hindi words are drafts (`docs/NATIVE-CHECK-AMRITVELA-ROUTINE.csv`).
+
 ## Listening jobs of the 14 Dec list on (`feature/listening-jobs`)
 
 Also on by default since 20 Dec (owner: "Merge and switch on"): the sections they sit in, the Listen tab (`feat_listen`), Radio (`feat_radio`) and the Library (`feat_library`). Tests that checked a switched-off section now switch it off themselves first.

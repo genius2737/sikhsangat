@@ -1,7 +1,7 @@
 import React from 'react';
 import { Stack, useLocalSearchParams } from 'expo-router';
 import { Reader } from '@/Reader';
-import { getBani } from '@/api/banidb';
+import { getBani, type Verse } from '@/api/banidb';
 import { NITNEM } from '@/data/nitnem';
 import { baniTopic } from '@/vyakhya/logic';
 import { VyakhyaPanel } from '@/vyakhya/Panel';
@@ -13,8 +13,11 @@ import { tr } from '@/paath/logic';
 import { useVyakhyaSaved } from '@/vyakhya/store';
 import { useContent } from '@/content';
 
-export default function BaniScreen() {
-  const { id, title } = useLocalSearchParams<{ id: string; title?: string }>();
+// One Nitnem bani in the reader, with its Listen and Vyakhya panels. Used by the bani screen (below) and by
+// the Amritvela routine (app/amritvela-routine/read.tsx), which adds its own step bar above (`top`) and its Next button
+// below (`after`). `id` is the BaniDB bani id as a string, as in the route. `readerId` and `load` are for a bani that is
+// not one of the seven (Ardas in the routine): it keeps the key and the text of the reader the Nitnem tab opens it in.
+export function BaniView({ id, top, after, readerId, load }: { id: string; top?: React.ReactNode; after?: React.ReactNode; readerId?: string; load?: () => Promise<Verse[]> }) {
   // Vyakhya (feat_vyakhya, off by default): Path only / Path with vyakhya above the text of each Nitnem bani.
   const bani = NITNEM.find((b) => b.id === Number(id));
   const { on } = useContent();
@@ -33,7 +36,12 @@ export default function BaniScreen() {
       {vyakhya ? <VyakhyaPanel topic={baniTopic(bani)} baniId={bani.id} inReader /> : null}
     </Fold>
   ) : null;
-  const header = folded || noAudio ? <>{noAudio}{folded}</> : undefined;
+  const header = folded || noAudio || top ? <>{top}{noAudio}{folded}</> : undefined;
   // Send feedback (feat_feedback, off by default): the link renders nothing while it is off.
-  return (<><Stack.Screen options={{ title: title || 'Bani' }} /><Reader id={'bani:' + id} load={() => getBani(Number(id))} baniId={Number(id) || undefined} header={header} footer={<FeedbackLink screen="bani" />} /></>);
+  return <Reader id={readerId ?? 'bani:' + id} load={load ?? (() => getBani(Number(id)))} baniId={Number(id) || undefined} header={header} footer={<>{after}<FeedbackLink screen="bani" /></>} />;
+}
+
+export default function BaniScreen() {
+  const { id, title } = useLocalSearchParams<{ id: string; title?: string }>();
+  return (<><Stack.Screen options={{ title: title || 'Bani' }} /><BaniView id={id} /></>);
 }

@@ -25,7 +25,7 @@ export type AlarmWords = (en: string, values?: Record<string, string | number>) 
 const english: AlarmWords = (en, values) => (values ? en.replace(/\{(\w+)\}/g, (m, k) => (k in values ? String(values[k]) : m)) : en);
 
 const content = (a: Alarm, w: AlarmWords) => ({
-  title: w('Gurbani alarm'), body: w('{title}. Tap to start.', { title: a.track?.title ?? w('Kirtan') }),
+  title: w('Gurbani alarm'), body: a.track ? w('{title}. Tap to start.', { title: a.track.title }) : a.routine ? w('Your Amritvela Nitnem. Tap to start.') : w('{title}. Tap to start.', { title: w('Kirtan') }),
   sound: true, data: { kind: KIND, url: '/alarm', track: a.track?.key ?? '' },
 });
 
@@ -59,7 +59,7 @@ export async function syncAlarmOnStart(w: AlarmWords = english) { try { await ap
 // Test button: fires the alarm notification in 5 seconds, so it can be seen with the phone locked.
 export async function testAlarm(a: Alarm, w: AlarmWords = english): Promise<Permission | 'no-track'> {
   const clean = cleanAlarm({ ...a, enabled: true, days: [1] });
-  if (!clean.track) return 'no-track';
+  if (!clean.track && !clean.routine) return 'no-track';
   const permission = await ensurePermission(true);
   if (permission !== 'granted') return permission;
   await serial(async () => {
@@ -77,7 +77,7 @@ export async function testAlarm(a: Alarm, w: AlarmWords = english): Promise<Perm
 export function snoozeAlarm(a: Alarm, w: AlarmWords = english): Promise<boolean> {
   return serial(async () => {
     await cancel(SNOOZE_ID);
-    if (!a.track || (await ensurePermission(false)) !== 'granted') return false;
+    if ((!a.track && !a.routine) || (await ensurePermission(false)) !== 'granted') return false;
     await alarmChannel();
     await Notifications.scheduleNotificationAsync({
       identifier: SNOOZE_ID, content: content(a, w),

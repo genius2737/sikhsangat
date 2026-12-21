@@ -157,6 +157,9 @@ function AlarmPicker({ onPick }: { onPick: (i: ListenItem) => void }) {
 function AlarmSettings() {
   const t = useTheme();
   const at = useAlarmText();
+  const { on } = useContent();
+  // "Open my Amritvela routine" (feat_amritvela_routine): with it the alarm can ring with no kirtan chosen.
+  const routineOn = on('amritvela_routine');
   const [a, setA] = useState<Alarm | null>(null);
   const [picking, setPicking] = useState(false);
   const [note, setNote] = useState('');
@@ -179,16 +182,16 @@ function AlarmSettings() {
     return res;
   };
   const turnOn = async (v: boolean) => {
-    if (v && !a.track) { setNote(at('Choose a kirtan first.')); setPicking(true); return; }
+    if (v && !a.track && !(routineOn && a.routine)) { setNote(at(routineOn ? 'Choose a kirtan, or switch on "Open my Amritvela routine".' : 'Choose a kirtan first.')); setPicking(true); return; }
     if (v && !a.days.length) { setNote(at('Choose at least one day.')); return; }
     setNote('');
     await apply({ ...a, enabled: v }, v);
   };
   const toggleDay = (n: number) => apply({ ...a, days: a.days.includes(n) ? a.days.filter((d) => d !== n) : [...a.days, n] });
   const test = async () => {
-    const r = await testAlarm(a, at);
-    if (r === 'no-track') { setNote(at('Choose a kirtan first.')); setPicking(true); }
-    else if (r === 'granted') tell(at('Test sent'), at('The alarm notification arrives in about 5 seconds. Tap it to start the kirtan.'));
+    const r = await testAlarm(routineOn ? a : { ...a, routine: false }, at);
+    if (r === 'no-track') { setNote(at(routineOn ? 'Choose a kirtan, or switch on "Open my Amritvela routine".' : 'Choose a kirtan first.')); setPicking(true); }
+    else if (r === 'granted') tell(at('Test sent'), at(a.track ? 'The alarm notification arrives in about 5 seconds. Tap it to start the kirtan.' : 'The alarm notification arrives in about 5 seconds. Tap it to open your Amritvela routine.'));
     else tell(at('Notifications are off'), permissionHelp());
   };
   const time = formatTime(a.hour, a.minute);
@@ -204,6 +207,14 @@ function AlarmSettings() {
         <Text style={[type.label, { color: t.ink, marginTop: 8 }]}>{at('Kirtan')}</Text>
         <Button title={a.track ? a.track.title : at('Choose a kirtan')} tone="ghost" icon="musical-notes-outline" onPress={() => setPicking(!picking)} style={{ marginTop: 6 }} />
         {picking ? <AlarmPicker onPick={(i) => { setPicking(false); setNote(''); apply({ ...a, track: pickedTrack(i) }); }} /> : null}
+        {a.track && routineOn && a.routine ? <Button title={at('Wake with no kirtan')} tone="ghost" icon="close-outline" onPress={() => apply({ ...a, track: null })} style={{ marginTop: 6 }} /> : null}
+        {routineOn ? (
+          <View style={{ marginTop: 8 }}>
+            <SwitchRow label={at('Open my Amritvela routine')} value={a.routine} onChange={(v) => { setNote(!v && !a.track && a.enabled ? at('The alarm is off: choose a kirtan to switch it on again.') : ''); apply({ ...a, routine: v }); }} />
+            <P muted style={{ fontSize: 13 }}>{at(a.track ? 'Tapping the alarm starts the kirtan, with a button to your Amritvela routine.' : 'Tapping the alarm opens your Amritvela routine. A kirtan is optional.')}</P>
+            <Button title={at('Change my Amritvela routine')} tone="ghost" icon="list" onPress={() => router.push('/amritvela-routine')} style={{ marginTop: 6 }} />
+          </View>
+        ) : null}
         <Text style={[type.label, { color: t.ink, marginTop: 8 }]}>{at('Snooze')}</Text>
         <Row style={{ marginTop: 6 }}>{SNOOZE_MINUTES.map((m) => <Pill key={m} label={at('{n} min', { n: m })} active={a.snooze === m} onPress={() => apply({ ...a, snooze: m })} />)}</Row>
         {note ? <Text accessibilityLiveRegion="polite" style={[type.body, { color: t.ink, marginTop: 8 }]}>{note}</Text> : null}

@@ -1,3 +1,51 @@
+# Amritvela: the routine (`feat_amritvela_routine`) and Amritvela Trust (`feat_amritvela`)
+
+## My Amritvela Nitnem (`feat_amritvela_routine`, on since 21 Dec 2026)
+
+From the 14 Dec review: "The Amritvela screen is one trust's channel. There is no Amritvela routine, alarm or Nitnem start."
+
+- **The routine.** The banis of the person's morning Nitnem, in their order, from the app's own bani list
+  (`src/data/nitnem.ts`, BaniDB ids; nothing else can be added): by default the usual morning five, Japji Sahib, Jaap Sahib,
+  Tav Prasad Savaiye, Chaupai Sahib and Anand Sahib. Any of the seven Nitnem banis, and Ardas while the Nitnem tab lists
+  it (`feat_nitnem_ardas`), can be added, removed (one always stays) and moved up or down. An optional simran step of
+  5, 10, 15 or 30 minutes goes before or after the banis. **Back to the usual five** resets it. Kept on the phone only
+  (`sangat-saathi:amritvela-routine:v1`).
+- **Start** opens the first step. A bani opens in the same reader as the Nitnem tab (Listen and Vyakhya panels too), with a
+  step bar above it (Step 2 of 5, how many are done today, Stop, Skip) and, at its end, **Next** (named with the next
+  bani) or **Finish** on the last step, and **Stop for now**. Ardas opens with the Gutkas reader's text and key, as the
+  Nitnem tab opens it. The simran step is a quiet timer of the chosen minutes that counts only while its screen is open
+  and the app is in front, keeps the screen on, and keeps its time for today.
+- **Read today.** Next at the end of a bani, or reaching its end in the reader, marks it read today in the same store the
+  Nitnem tab uses (`src/readerState.ts`), so a bani read on the Nitnem tab is done in the routine too, and the other way.
+- **Resume.** The step last opened today is kept. **Resume** opens it again, passing over a step already read elsewhere;
+  when every later step is done but one was skipped, Resume goes back to that one. "Today's Amritvela is complete" is
+  said only when every step is done today. A new day starts from the top. **Read again from the start** walks it again.
+- **Where it shows.** The Amritvela screen (above the trust's channel, always), Home from 2 AM until noon (the card with
+  Start or Resume, the steps and how many are done), and its own screen `/amritvela-routine` (the list, the editor).
+- **The Gurbani alarm.** Settings > Gurbani alarm > **Open my Amritvela routine**. With a kirtan chosen, tapping the
+  alarm starts the kirtan and shows a button to the routine (the kirtan keeps playing while you read). With no kirtan
+  (**Wake with no kirtan**), the alarm rings for the routine alone and a tap opens it straight away. The notification then
+  says "Your Amritvela Nitnem. Tap to start." If the routine is later switched off in the dashboard, an alarm set only for
+  it says so on the alarm screen and points to Settings to choose a kirtan.
+- **Words.** English, with Punjabi and Hindi drafts that have NOT been read by a native speaker:
+  `src/amritvela/routineStrings.ts` and `docs/NATIVE-CHECK-AMRITVELA-ROUTINE.csv`; the alarm's new words are in
+  `src/alarm/strings.ts` and `docs/NATIVE-CHECK-ALARM.csv`. No Gurbani is written in the code; bani names are BaniDB's.
+- **Files.** `src/amritvela/routine.ts` (pure rules), `routineStore.ts`, `RoutineCard.tsx`, `useRoutineText.ts`,
+  `app/amritvela-routine/index.tsx` and `read.tsx`, `BaniView` in `app/bani/[id].tsx`, `alarmPlan` in `src/alarm/logic.ts`.
+- **Tests.** `npm run test:amritvela-routine` (also in `npm test --prefix backend`): the default five and their ids, the
+  order with simran first or last, storage, done from the Read today store, Start and Resume (passing over, coming back
+  to a skipped step, another day), the walk in order, simran time, editing, morning hours, the alarm's plan, the wiring,
+  and a draft for every word.
+
+## Home: today at a glance (`feat_home_today`, on since 21 Dec 2026)
+
+From the same review: "Home: no date, no Gurpurab, no Sangrand, no Amritvela on the first screen; no preview of today's
+Hukamnama line." Home now shows, under the picture: today's date with the Nanakshahi date beside it (`calendarLine`,
+`src/review/sangrand.ts`, worked out by the app); **Next up**, the next checked day of the Calendar (Gurpurab, Sangrand,
+Puranmashi and the rest; only rows the published SGPC jantri confirms, `nextUp` in `src/calendar/logic.ts`), shown even
+while `feat_calendar` is off, as plain information with no Calendar link then; and the first Gurbani line of today's
+Hukamnama with its Ang (`loadCurrent`, BaniDB text). In the morning, the routine card follows.
+
 # Amritvela Trust (`feat_amritvela`)
 
 A screen where people can watch Amritvela Trust's own YouTube channel, **AMRITVELA TRUST LIVE** (https://youtube.com/@amritvelatrustlive), inside Sangat Saathi, without installing the Amritvela app. The channel streams every day (Sukhmani Sahib path and live kirtan). It plays in YouTube's official embedded player only.
