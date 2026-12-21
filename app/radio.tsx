@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { router, Stack } from 'expo-router';
-import { Card, fonts, GURMUKHI_LINE, ListGroup, P, radius, Screen, SectionTitle, type, typo, useA11yPass, useTheme } from '@/ui';
+import { Card, fonts, GURMUKHI_LINE, ListGroup, P, Pill, radius, Screen, SectionTitle, type, typo, useA11yPass, useTheme } from '@/ui';
 import { decorative, gurmukhiLang, pressedState } from '@/a11y';
 import { Icon } from '@/art/Icon';
 import { EmptyListen, OnboardListen } from '@/art';
@@ -9,7 +9,7 @@ import { Credit, Opener, PlayMark } from '@/listen/page';
 import { StateNote } from '@/page/parts';
 import { useContent } from '@/content';
 import { RADIO_GROUP, SCREEN_HREF } from '@/amritvela/logic';
-import { creditText, FAV_PREFIX, favouriteRows, KINDS, recentRows, REGION_TEXT, regionGroups, rowAction, stationGroups, stationItem, TEXT, type AmritvelaParts, type RadioKind, type RadioRow } from '@/radio/logic';
+import { creditText, FAV_PREFIX, favouriteRows, KINDS, pickedQuality, recentRows, REGION_TEXT, regionGroups, rowAction, stationGroups, stationIds, stationItem, TEXT, type AmritvelaParts, type RadioKind, type RadioRow } from '@/radio/logic';
 import { useRecentStations } from '@/radio/hooks';
 import { useApp } from '@/store';
 import { FavButton, useFavFolders } from '@/favourites/FavSheet';
@@ -23,6 +23,7 @@ import EmbedCard, { type EmbedStation } from '@/listen/EmbedCard';
 import { phaseLabel } from '@/listen/logic';
 import { VolumeButton, VolumePanel } from '@/listen/VolumeControl';
 import { ScopedBox, useScoped } from '@/search/Scoped';
+import { ScrollRow } from '@/ScrollRow';
 import { TEXT_OF } from '@/search/scopes';
 
 // The Amritvela row reuses the group and screen address from src/amritvela/logic.ts.
@@ -46,6 +47,7 @@ export default function Radio() {
   const { state, toggleFav } = useApp();
   const recent = useRecentStations(regionsOn);
   const [kind, setKind] = useState<RadioKind | 'all'>('all');
+  const [quality, setQuality] = useState<Record<string, string>>({}); // station id -> the sound quality chosen
   // feat_inpage_play: one player at a time, the card above the list or the one at the bottom.
   const rowPlayOf = useRowPlay();
   const inPage = useStopForInPage(() => setEmbedFor(null));
@@ -56,23 +58,29 @@ export default function Radio() {
 
 
   const favIds = state.favorites.filter((k) => k.startsWith(FAV_PREFIX)).map((k) => k.slice(FAV_PREFIX.length));
-  const station = (row: RadioRow) => {
+  // One row per station; a station with several sound qualities plays the chosen one (the best until one is chosen).
+  const station = (st: RadioRow) => {
+    // Until one is chosen here, a quality already playing (chosen on the Listen tab) is the one shown.
+    const playingQ = st.qualities?.find((q) => current && stationItem(q)?.key === current.key)?.id;
+    let row = pickedQuality(st, quality[st.id] ?? playingQ);
     const it = stationItem(row);
     const isCurrent = !!it && current?.key === it.key;
     const active = isCurrent && phase !== 'paused' && phase !== 'error';
     const state = isCurrent ? (phase === 'error' ? "Couldn't play · tap to retry" : phaseLabel[phase]) : '';
     const icon = row.embed ? 'radio-outline' : row.target === 'amritvela' ? 'chevron-forward' : 'open-outline';
-    const faved = favIds.includes(row.id);
+    const savedIds = stationIds(st).filter((id) => favIds.includes(id));
+    const faved = savedIds.length > 0;
     // With favourite folders on, their heart button saves the same 'radio:<id>' favourite, so no second button.
     const star = regionsOn && !folders && row.target !== 'amritvela';
     const here = rowPlayOf && !it && row.target !== 'amritvela' ? rowPlayOf(row.embed || row.url || '', row.label) : null;
     if (here) row = { ...row, accessibilityLabel: here.name };
     return (
-    <View key={row.id} style={{ flexDirection: 'row', alignItems: 'center' }}>
+    <View key={st.id}>
+    <View style={{ flexDirection: 'row', alignItems: 'center' }}>
     <Pressable
       onPress={() => {
         const act = rowAction(row, AMRITVELA);
-        if (regionsOn && row.target !== 'amritvela') recent.add(row.id);
+        if (regionsOn && row.target !== 'amritvela') recent.add(st.id);
         if ('screen' in act) router.push(act.screen as never);
         else if ('play' in act) { setEmbedFor(null); if (current?.key === act.play.key) toggle(); else play(act.play); }
         // The station's own player in a frame: the player bar pauses, so two sounds never play at once.
@@ -84,18 +92,18 @@ export default function Radio() {
       style={({ pressed }) => ({ flex: 1, minHeight: 56, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 6, paddingVertical: 12, backgroundColor: pressed ? t.sand : 'transparent' })}
     >
       <View style={{ flex: 1 }}>
-        <Text numberOfLines={2} style={[type.bodyStrong, { color: t.ink }]}>{row.label}</Text>
+        <Text numberOfLines={2} style={[type.bodyStrong, { color: t.ink }]}>{st.label}</Text>
         {row.gurmukhi ? <Text {...(gurmukhiLang(a11y) as object)} style={{ fontFamily: fonts.gurmukhi, fontSize: 15, lineHeight: GURMUKHI_LINE(15), color: t.ink }}>{row.gurmukhi}</Text> : null}
         <Text style={[type.small, { color: t.sub }]}>{state ? `${state} · ${row.detail}` : here && !here.play ? `${row.detail} · ${here.words}` : row.detail}</Text>
       </View>
       {here?.play ? <InPageMark current={inPage?.url === (row.embed || row.url)} /> : it ? <PlayMark playing={active} current={isCurrent} /> : <View style={{ width: 40, alignItems: 'center' }}><Icon name={icon} size={20} color={t.sub} /></View>}
     </Pressable>
-    <FavButton item={{ key: `radio:${row.id}`, title: row.label }} />
+    <FavButton item={{ key: `radio:${st.id}`, title: st.label }} />
     {star ? (
       <Pressable
-        onPress={() => toggleFav(FAV_PREFIX + row.id)}
+        onPress={() => (faved ? savedIds.forEach((id) => toggleFav(FAV_PREFIX + id)) : toggleFav(FAV_PREFIX + st.id))}
         accessibilityRole="button"
-        accessibilityLabel={`${faved ? REGION_TEXT.unstar : REGION_TEXT.star}: ${row.label}`}
+        accessibilityLabel={`${faved ? REGION_TEXT.unstar : REGION_TEXT.star}: ${st.label}`}
         accessibilityState={{ selected: faved }}
         {...pressedState(faved)}
         hitSlop={4}
@@ -103,6 +111,20 @@ export default function Radio() {
       >
         <View {...decorative(a11y)}><Icon name={faved ? 'heart' : 'heart-outline'} size={24} color={t.icon} /></View>
       </Pressable>
+    ) : null}
+    </View>
+    {st.qualities ? (
+      <ScrollRow compact contentContainerStyle={{ gap: 8, paddingHorizontal: 6, paddingBottom: 8 }}>
+        {st.qualities.map((q) => (
+          <Pill key={q.id} label={q.quality || 'Standard'} active={q.id === row.id} accessibilityLabel={`${st.label}, sound quality ${q.quality || 'Standard'}`}
+            onPress={() => {
+              setQuality((p) => ({ ...p, [st.id]: q.id }));
+              // Playing now: carry on in the chosen quality straight away.
+              const next = stationItem(q);
+              if (isCurrent && active && next && next.key !== current?.key) play(next);
+            }} />
+        ))}
+      </ScrollRow>
     ) : null}
     </View>
     );

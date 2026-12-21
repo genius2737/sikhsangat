@@ -126,7 +126,9 @@ export default function Listen() {
   // With Radio on, a link with an official stream plays here (play button and state), one with an official embed
   // player opens it above the list; the rest open their own site.
   const linkRow = (station: ListenLink) => {
-    const l = station.qualities?.find((q) => q.key === pickedQuality[station.key]) ?? station;
+    // The chosen quality; until one is chosen, a quality already playing (perhaps chosen on the Radio screen), else the best.
+    const playingQ = station.qualities?.find((q) => current && linkToItem(q)?.key === current.key)?.key;
+    const l = station.qualities?.find((q) => q.key === (pickedQuality[station.key] ?? playingQ)) ?? station;
     const how = linkPlay(l, radioOn);
     const it = how === 'stream' ? linkToItem(l) : null;
     const isCurrent = !!it && current?.key === it.key;
@@ -152,7 +154,13 @@ export default function Listen() {
       <View key={station.key}>
         {row}
         <ScrollRow compact contentContainerStyle={{ gap: 8, paddingHorizontal: 16, paddingBottom: 8 }}>
-          {station.qualities.map((q) => <Pill key={q.key} label={q.quality || 'Standard'} active={q.key === l.key} onPress={() => setPickedQuality((p) => ({ ...p, [station.key]: q.key }))} accessibilityLabel={"${station.title}, sound quality ${q.quality || 'Standard'}"} />)}
+          {station.qualities.map((q) => <Pill key={q.key} label={q.quality || 'Standard'} active={q.key === l.key} accessibilityLabel={`${station.title}, sound quality ${q.quality || 'Standard'}`}
+            onPress={() => {
+              setPickedQuality((p) => ({ ...p, [station.key]: q.key }));
+              // Playing now: carry on in the chosen quality straight away.
+              const next = linkToItem(q);
+              if (isCurrent && active && next && next.key !== current?.key) play(next);
+            }} />)}
         </ScrollRow>
       </View>
     );
