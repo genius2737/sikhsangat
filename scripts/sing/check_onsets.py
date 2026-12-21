@@ -20,7 +20,7 @@ def onset_gaps(rms, phrases, quiet_s=0.5, look_s=2.0):
     inside = np.zeros(len(rms), bool)
     for p in phrases:
         inside[int(p['words'][0]['start'] * FPS):int(p['words'][-1]['end'] * FPS)] = True
-    ref = float(np.median(rms[inside])) if inside.any() else float(np.median(rms))
+    ref = float(np.percentile(rms[inside] if inside.any() else rms, 75))  # as voice_starts in sing_phrases.py
     voiced = rms > QUIET * ref
     out = []
     q = int(quiet_s * FPS)

@@ -270,7 +270,9 @@ try {
     const errs = [];
     for (let i = 1; i < trace.length; i++) {
       const { t, lit } = trace[i];
-      if (lit <= trace[i - 1].lit || lit < 1) continue; // only a word lighting up
+      // Only a word lighting up: one more lit than a moment before (a whole line lit at once, as after Pause and Play
+      // or the ragi's voice turned on, is the screen drawn again, not a word sung).
+      if (lit !== trace[i - 1].lit + 1) continue;
       const near = occ.filter((x) => t >= x.words[0].start - 1 && t <= x.end + 1.5 && x.words.length >= lit);
       const g = near.sort((a, b) => Math.abs(t - a.words[lit - 1].start) - Math.abs(t - b.words[lit - 1].start))[0];
       if (!g) continue;

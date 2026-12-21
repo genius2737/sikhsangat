@@ -50,6 +50,7 @@ FILLER_FRAME = -0.05     # plain vowel, less this much, so a word is chosen only
 GAP_FRAME = -0.08        # each 20 ms of silence inside a word: a long pause goes to "no words", not into the word before
 HOLD_FRAME = -0.12       # each 20 ms a letter is held: a long held vowel goes to "no words" and the next word is found
                          # after it, instead of the word before stretching over the next line
+MIN_MEDIAN = 0.1         # a phrase whose words were found this weakly or less, on the middle word, was squeezed in
 MIN_HEARD = 0.2          # a phrase none of whose words was heard better than this is noise, and left out
 OTHER_LINE = -6.0        # the start of a line of the shabad that the line timings never found sung (not its first line or rahao)
 SKIP_ONE = -2.5          # one word of the line not heard (a short word like ਹਉ swallowed): its time is taken from its neighbours
@@ -272,12 +273,37 @@ def build(y, timing, extra, model, tokenizer, torch, vowels=(), aligner=None, wh
     return finish(lines, words, line_of, index_in_line, found, timing, y, 'Viterbi over the shabad words with repeats and line moves, on MMS_FA letter probabilities of the Demucs voice')
 
 
+def voice_starts(found, y):
+    """No word starts while the voice is silent: each word's start moves on to the first moment of voice inside its time
+    (the aligner can put the start of a word, most often a line's first, on the pause before it). A word with no voice
+    in its time at all starts at its end, so it lights with the word after it."""
+    hop = SR // FPS
+    n = len(y) // hop
+    if not n or not found:
+        return found
+    rms = np.sqrt(np.add.reduceat(y[:n * hop] ** 2, np.arange(0, n * hop, hop)) / hop + 1e-12)
+    inside = np.zeros(n, bool)
+    for _, s, e, _ in found:
+        inside[int(s * FPS):int(e * FPS)] = True
+    # The singing's usual loudness: the upper quarter of the words' frames, so pauses inside them do not lower it.
+    ref = float(np.percentile(rms[inside] if inside.any() else rms, 75))
+    voiced = rms > QUIET * ref
+    out = []
+    for w, s, e, sc in found:
+        a, b = int(round(s * FPS)), max(int(round(s * FPS)), int(round(e * FPS)))
+        hit = np.flatnonzero(voiced[a:b])
+        s2 = (a + int(hit[0])) / FPS if len(hit) else e
+        out.append((w, max(s, s2), e, sc))
+    return out
+
+
 def finish(lines, words, line_of, index_in_line, found, timing, y, method):
     timed = [(float(o['start']), float(o['end'])) for o in timing.get('sequence', [])]
     # Phrases: words going on in order inside one line; anything else starts a new phrase.
     first_word = {}
     for i, li in enumerate(line_of):
         first_word.setdefault(li, i)
+    found = voice_starts(found, y)
     phrases = []
     for w, s, e, sc in found:
         li, k = line_of[w], index_in_line[w]
@@ -293,6 +319,9 @@ def finish(lines, words, line_of, index_in_line, found, timing, y, method):
                 ws.insert(0, {'w': words[first_word[li]], 'start': round(s, 2), 'end': round(s, 2), 'score': 0.0})
             phrases.append({'_line': li, '_last': k, 'line_id': lines[li]['id'], 'from': k - (len(ws) - 1), 'start': round(s, 2), 'end': round(e, 2), 'words': ws})
     phrases = [p for p in phrases if max(x['score'] for x in p['words']) >= MIN_HEARD]
+    # A single word on its own, or words squeezed onto a moment the aligner could not find them in (most scores near
+    # nothing), would flash a line for a moment: left out.
+    phrases = [p for p in phrases if len(p['words']) >= 2 and float(np.median([x['score'] for x in p['words']])) >= MIN_MEDIAN]
     for p in phrases:
         del p['_line'], p['_last']
     scores = [x['score'] for p in phrases for x in p['words']]
@@ -627,6 +656,10 @@ def selftest():
     path, labels, word_of = viterbi(lp2, toks, line_of, first, filler_tokens=[7])
     ws = words_from_path(path, labels, word_of, lp2, 0.0)
     assert [w for w, *_ in ws] == [0, 1] and ws[0][2] <= 4 / FPS + 1e-9 and ws[1][1] >= 44 / FPS - 1e-9, ws
+    # A word whose time starts in a pause starts when the voice comes in; a word with no voice lights with the next.
+    yv = np.zeros(SR * 10); yv[SR * 3:SR * 5] = 0.3 * np.sin(np.arange(2 * SR) / 3)
+    vs = voice_starts([(0, 2.0, 4.0, 0.5), (1, 4.2, 4.8, 0.6), (2, 6.0, 7.0, 0.0)], yv)
+    assert [x[1] for x in vs] == [3.0, 4.2, 7.0], vs
     print('selftest ok: sung ab cd ab ef ->', [int(x) for x in got], '; a held vowel is no word:', [(int(w), a, b) for w, a, b, _ in ws])
 
 
