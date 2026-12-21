@@ -20,6 +20,8 @@ const D: Record<string, { pa: string; hi: string }> = {
   'Listen': { pa: 'ਸੁਣੋ', hi: 'सुनें' },
   'Simran': { pa: 'ਸਿਮਰਨ', hi: 'सिमरन' },
   'More': { pa: 'ਹੋਰ', hi: 'और' },
+  // The side menu on a wide screen (feat_desktop_menu), its name for screen readers: new, needs a native check.
+  'Main menu': { pa: 'ਮੁੱਖ ਮੀਨੂ', hi: 'मुख्य मेनू' },
   // Home
   'Guru Granth Sahib': { pa: 'ਗੁਰੂ ਗ੍ਰੰਥ ਸਾਹਿਬ', hi: 'गुरु ग्रंथ साहिब' },
   'Continue from Ang {n}': { pa: 'ਅੰਗ {n} ਤੋਂ ਜਾਰੀ ਰੱਖੋ', hi: 'अंग {n} से जारी रखें' },

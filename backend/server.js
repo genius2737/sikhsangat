@@ -509,7 +509,7 @@ const CONFIG_FIELDS = [
   { key: 'feat_home_nitnem_now',label: 'Feature: Nitnem for this time of day on Home (morning, evening or night banis with a View all link; needs Nitnem on)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_home_today', label: 'Feature: Today block on Home: date, Nanakshahi month, next Gurpurab, first line of today\'s Hukamnama, Amritvela start button', type: 'select', options: ['on', 'off'] },
   { key: 'feat_nitnem_ardas', label: 'Feature: Ardas in the Nitnem list (opens the Ardas from BaniDB)', type: 'select', options: ['on', 'off'] },
-  { key: 'feat_desktop_menu', label: 'Feature: Desktop (1280 px): side menu instead of the bottom bar, wider reading column', type: 'select', options: ['on', 'off'] },
+  { key: 'feat_desktop_menu', label: 'Feature: Wide screens (1024 px and wider, website or tablet held sideways): side menu instead of the bottom bar, wider reading column', type: 'select', options: ['on', 'off'] },
   { key: 'feat_names_hukam_letter', label: 'Feature: Baby names button that picks the first letter of today\'s Hukamnama (Naam Karan)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_seva_private_diary', label: 'Feature: Seva page: hide points and streak, show private diary wording', type: 'select', options: ['on', 'off'] },
   { key: 'feat_reminders_fix', label: 'Feature: Calendar reminders that work (set, list, edit and delete reminders for any calendar day or your own date, on the day or 1 day before, every year; test reminder; daily Nitnem reminder)', type: 'select', options: ['on', 'off'] },
@@ -603,6 +603,9 @@ const MVP_ON = ['feat_hukamnama', 'feat_nitnem', 'feat_simran', 'feat_sakhis', '
   // On since 2026-12-20 (owner: his permission from the four sites covers copying their text into the app): saved
   // pages in the app's own reader (backend/savedpages.js, docs/SAVED-PAGES.md). With no saved pages nothing changes.
   'feat_saved_pages',
+  // On since 2026-12-21 (14 Dec review: "the phone layout centred on a wide screen"): from 1024 px on a website or a
+  // tablet held sideways, a side menu in place of the bottom bar and wider reading and tile columns (src/layout.ts).
+  'feat_desktop_menu',
   // On since 2026-12-20 (owner: new features on by default): the 14 Dec screen jobs. Sections pane in every bani reader
   // (job 112); every BaniDB bani in Granths and in Gutkas and Pothi Sahib, grouped in folders (job 114); design polish and
   // the Credits page (jobs 121 and 122); Pangti of the day (135); Learn Gurmukhi with its Barakhadi chart (136); Gurdwara

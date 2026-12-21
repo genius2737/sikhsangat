@@ -82,7 +82,14 @@ Marks that are not text, such as the calendar's event dots, reach 3:1 on what th
   reading to continue, one player, one group of rows. Rows inside a card keep thin dividers, never a box each.
 - Each screen has its own shape: Home is a morning page (Hukamnama first, large); Nitnem is a day in order, each bani
   an arch tile; readers are text with controls tucked away; More is arch tiles in groups; Settings is raised cards of rows.
-- Wide web keeps a centred column (`src/layout.ts`).
+- Wide screens (`src/layout.ts`, one source of the numbers, tested by `npm run test:layout`). A phone is unchanged.
+  A website window under 1024 px keeps the app in a centred page (960 px) with the bottom bar's buttons lined up with
+  the screen's column, never wider than it. From 1024 px, on a website or a tablet held sideways (`feat_desktop_menu`,
+  on), a side menu (248 px) stands at the left on every screen in place of the bottom bar, with the bar's own places,
+  icons and names and More last. Reading screens then read in a column of about 820 px; a grid of tiles may take the
+  wider tile column (`<Screen grid>`, up to 1040 px, three tiles across). A reader's Sections pane stands beside the
+  text only when the screen has room for the pane and a 640 px text column (`paneBeside`), else it is a sheet; a
+  Hukamnama and a short text (one shabad, one Ang) have no Sections pane.
 
 ## Elevation & Depth
 

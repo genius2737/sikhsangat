@@ -1,7 +1,98 @@
-// How wide a page may be. On a phone the screen is the page. On a wide website screen a page stretched across the whole
-// window is hard to read, so the app sits in a centred column (the same colour fills the sides). Nothing changes below
-// this width, and nothing changes in the phone app.
-export const PAGE_MAX_WIDTH = 960;
+// How wide a page may be, and where the menu stands. Pure: no React Native imports, so node runs the tests directly
+// (npm run test:layout).
+//
+// On a phone the screen is the page and nothing here changes it. On a wide screen (a website window, or a tablet held
+// sideways) from WIDE_MIN_WIDTH on, the bottom tab bar becomes a side menu at the left edge, and the screens use the
+// rest of the width: reading screens a comfortable reading column (READING_WIDE), screens of tiles a wider one
+// (GRID_WIDE) so their tiles fall into three columns. Below that width a website window keeps the app in a centred
+// column, and the bottom bar's buttons line up with the screen's column (barInset), never wider than it.
 
-export const pageFrame = (os: string, max = PAGE_MAX_WIDTH) =>
-  os === 'web' ? ({ flex: 1, width: '100%' as const, maxWidth: max, alignSelf: 'center' as const }) : ({ flex: 1 });
+export const PAGE_MAX_WIDTH = 960;
+export const WIDE_MIN_WIDTH = 1024; // the side menu from this width
+export const TABLET_MIN_SHORT_SIDE = 600; // a phone's short side is under 600 even on the largest phones
+export const SIDE_NAV_WIDTH = 248; // the app name and each place with its icon, at the larger text sizes
+export const READING_WIDE = 820; // a comfortable line: a Gurbani line of 6 to 9 words, a meaning of 70 to 80 letters
+export const GRID_WIDE = 1040; // three tiles of about 330 px
+export const SECTIONS_PANE_WIDTH = 300; // the reader's Sections pane when it stands beside the text
+export const READING_MIN = 640; // the narrowest the text may get to make room for that pane
+const EDGE = 48; // a column never touches the edges of the area it sits in (24 px each side)
+
+export type Os = string; // Platform.OS: 'web', 'ios', 'android' (and 'windows', 'macos')
+
+// A tablet, not a phone: by its short side, so a phone held sideways is still a phone.
+export const isTablet = (width: number, height: number) => Math.min(width, height) >= TABLET_MIN_SHORT_SIDE;
+
+// The side menu: a website window or a tablet at WIDE_MIN_WIDTH or wider. `layout` is the Display setting; "Phone
+// layout" keeps the phone's bottom bar everywhere. `flagOn` is feat_desktop_menu.
+export function sideNav(opts: { flagOn: boolean; os: Os; width: number; height: number; layout?: string }) {
+  const { flagOn, os, width, height, layout } = opts;
+  if (!flagOn || layout === 'phone' || width < WIDE_MIN_WIDTH) return false;
+  return os === 'web' || ((os === 'ios' || os === 'android') && isTablet(width, height));
+}
+
+// The frame around the whole app. Phones: the screen. A website window: a centred column no wider than `max` (the
+// Display setting's page width). With the side menu the frame is the whole window: the menu stands at its left edge and
+// each screen centres its own column in the rest.
+export const pageFrame = (os: Os, max = PAGE_MAX_WIDTH, side = false) =>
+  side ? ({ flex: 1, width: '100%' as const, flexDirection: 'row' as const })
+    : os === 'web' ? ({ flex: 1, width: '100%' as const, maxWidth: max, alignSelf: 'center' as const }) : ({ flex: 1 });
+
+// The width the screens draw in: the window (or the page frame on a website) less the side menu.
+export function contentWidth(opts: { os: Os; width: number; page: number; side: boolean }) {
+  const { os, width, page, side } = opts;
+  if (side) return Math.max(0, width - SIDE_NAV_WIDTH);
+  return os === 'web' ? Math.min(width, page) : width;
+}
+
+// The two columns a screen reads in. `chosen` is the reading width from Settings > Display (640 unless changed).
+// With the side menu a reading screen gets at least READING_WIDE and a screen of tiles GRID_WIDE, never more than the
+// content area less its edges; a wider chosen width is kept. Without the side menu both stay the chosen width, as before.
+export function columns(opts: { chosen: number; content: number; side: boolean }) {
+  const { chosen, content, side } = opts;
+  if (!side) return { reading: chosen, grid: chosen };
+  const room = Math.max(320, content - EDGE);
+  const reading = Math.min(Math.max(chosen, READING_WIDE), room);
+  return { reading, grid: Math.min(Math.max(reading, GRID_WIDE), room) };
+}
+
+// How far the bar's buttons and the header's title and search button move in from the frame's edges so they line up
+// with a screen's column (the bar is as wide as the frame; the screen's column is narrower).
+export const barInset = (frame: number, column: number) => Math.max(0, Math.round((frame - column) / 2));
+
+// The app's normal orientation lock: phones stay upright; a tablet turns freely, so it can be held sideways and get the
+// side menu. The harmonium's playing screens lock sideways and come back to this.
+export const normalOrientation = (width: number, height: number): 'portrait' | 'any' => (isTablet(width, height) ? 'any' : 'portrait');
+
+// Which side-menu entry is the screen being looked at: the entry whose address is the path, or the start of it
+// ("/learn/letters" is under "/learn"). Home is only "/" itself.
+export function activeEntry(path: string, hrefs: string[]): string | null {
+  const p = path.replace(/\/+$/, '') || '/';
+  let best: string | null = null;
+  for (const h of hrefs) {
+    const x = h.replace(/\/+$/, '') || '/';
+    const hit = x === '/' ? p === '/' : p === x || p.startsWith(x + '/');
+    if (hit && (!best || x.length > best.length)) best = x;
+  }
+  return best;
+}
+
+// The side menu's places: the bottom tab bar's own, with the same icons and names, each only while its switch is on.
+// More is last and always there: the More screen holds every other place in its groups.
+export type NavEntry = { href: string; label: string; icon: string; flag?: string };
+export const SIDE_NAV_ENTRIES: NavEntry[] = [
+  { href: '/', label: 'Home', icon: 'home' },
+  { href: '/nitnem', label: 'Nitnem', icon: 'book', flag: 'nitnem' },
+  { href: '/listen', label: 'Listen', icon: 'musical-notes', flag: 'listen' },
+  { href: '/simran', label: 'Simran', icon: 'mala', flag: 'simran' },
+  { href: '/more', label: 'More', icon: 'grid' },
+];
+export const sideNavEntries = (all: NavEntry[], on: (flag: string) => boolean) => all.filter((e) => !e.flag || on(e.flag));
+
+// The reader's Sections pane stands as a column beside the text only when the area the screen draws in has room for the
+// pane and a full reading column; otherwise it is a sheet that slides over the text when asked for. A 960 px website
+// frame is too narrow: a 300 px pane there took a third of the screen and squeezed the Gurbani lines.
+export const paneBeside = (area: number) => area >= SECTIONS_PANE_WIDTH + READING_MIN + EDGE;
+
+// The side menu is not drawn over screens that take the whole window on purpose (the first-run tour and welcome).
+export const FULL_WINDOW_PATHS = ['/onboarding', '/welcome'];
+export const menuShown = (path: string) => !FULL_WINDOW_PATHS.some((p) => path === p || path.startsWith(p + '/'));

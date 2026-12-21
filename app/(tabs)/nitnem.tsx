@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Text, View } from 'react-native';
 import { router } from 'expo-router';
-import { ArchGrid, ArchTile, column, Pill, ProgressBar, Screen, SectionTitle, type, useA11yPass, usePolish, useTheme } from '@/ui';
+import { ArchGrid, ArchTile, Pill, ProgressBar, Screen, SectionTitle, type, useA11yPass, usePolish, useTheme } from '@/ui';
 import { NitnemHero, NitnemRow } from '@/nitnem/PolishRows';
 import { decorative } from '@/a11y';
 import { Icon, type IconName } from '@/art/Icon';
@@ -43,7 +43,8 @@ export default function Nitnem() {
   const openBani = (b: (typeof NITNEM)[number]) => (isNitnem(b.id) ? router.push({ pathname: '/bani/[id]', params: { id: String(b.id), title: b.title } }) : openListedBani(b.id));
   const Sky = filter === 'All' ? skyNow(new Date().getHours()) : SKY[filter];
   return (
-    <Screen style={column}>
+    // A grid of tiles takes the wider tile column on a wide screen; the polished list of rows keeps the reading column.
+    <Screen grid={!polish}>
       {polish ? (
         <NitnemHero
           // The screen's own heading already says Nitnem, so the card names the day or the part of it.

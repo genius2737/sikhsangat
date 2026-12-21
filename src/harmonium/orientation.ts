@@ -1,9 +1,10 @@
 // Android and iOS: the harmonium's playing screens lock the phone sideways the moment they open, and the lock goes
-// back to the app's normal upright lock when the person leaves (Back, a tab, another screen), when the app goes to
+// back to the app's normal lock (upright on a phone) when the person leaves (Back, a tab, another screen), when the app goes to
 // the background, or if the screen fails. expo-screen-orientation is part of Expo Go and was already in the app,
 // so this needs no new store build. The web version is orientation.web.ts.
 import { useCallback } from 'react';
-import { AppState } from 'react-native';
+import { AppState, Dimensions } from 'react-native';
+import { normalOrientation } from '@/layout';
 import { useFocusEffect } from 'expo-router';
 import * as ScreenOrientation from 'expo-screen-orientation';
 import { createOrientationLock } from './landscape';
@@ -14,9 +15,14 @@ export type SidewaysState = {
   turn?: () => void; // web: try full screen plus the browser's orientation lock (only where the browser allows it)
 };
 
+// Back to the app's normal lock: upright on a phone, free on a tablet (src/layout.ts normalOrientation).
+const normalLock = () => {
+  const { width, height } = Dimensions.get('screen');
+  return normalOrientation(width, height) === 'any' ? ScreenOrientation.OrientationLock.DEFAULT : ScreenOrientation.OrientationLock.PORTRAIT_UP;
+};
 const lock = createOrientationLock({
   landscape: () => ScreenOrientation.lockAsync(ScreenOrientation.OrientationLock.LANDSCAPE),
-  normal: () => ScreenOrientation.lockAsync(ScreenOrientation.OrientationLock.PORTRAIT_UP),
+  normal: () => ScreenOrientation.lockAsync(normalLock()),
 });
 
 const noop = () => {};

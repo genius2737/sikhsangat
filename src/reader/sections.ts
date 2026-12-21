@@ -81,6 +81,10 @@ export function buildSections(verses: SectionVerse[] | null | undefined): Sectio
   return { kind: 'lines', list: blocks };
 }
 
+// Whether a text has sections worth a pane. Its own headings or paragraphs: two or more. Pages or blocks of lines are only
+// a way through a long text: three or more, so one shabad over two Angs, or of 11 to 20 lines, gets no pane.
+export const paneWorthIt = (m: SectionList) => (m.kind === 'heading' || m.kind === 'paragraph' ? m.list.length >= 2 : m.list.length >= 3);
+
 // Position (into list) of the section holding a verse; -1 when the list is empty. A verse before the first section
 // start belongs to the first one.
 export function sectionAt(list: PathSection[], verse: number): number {

@@ -86,7 +86,7 @@ export default function Hukamnama() {
     <View style={{ flex: 1, backgroundColor: t.bg }}>
       <Stack.Screen options={{ title: ct('Hukamnama') }} />
       {/* Send feedback (feat_feedback, off by default): the link renders nothing while it is off. */}
-      <Reader key={savedDate ?? String(serverOn)} id={hukamKey(onDate ?? indiaDate())} saveKey={saveKey} load={load} header={<>{header}{sangrand}</>} footer={<FeedbackLink screen="hukamnama" />} />
+      <Reader noSections key={savedDate ?? String(serverOn)} id={hukamKey(onDate ?? indiaDate())} saveKey={saveKey} load={load} header={<>{header}{sangrand}</>} footer={<FeedbackLink screen="hukamnama" />} />
     </View>
   );
 }

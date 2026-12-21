@@ -4,12 +4,12 @@ import { Platform, View, useWindowDimensions } from 'react-native';
 import { Tabs } from 'expo-router';
 import { Icon, IconName } from '@/art/Icon';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { fonts, usePolish, useTheme, radius, MIN_TOUCH, column } from '@/ui';
+import { fonts, usePolish, useTheme, radius, MIN_TOUCH } from '@/ui';
 import { useContent } from '@/content';
 import { useDisplay } from '@/display/context';
 import { SearchButton } from '@/search/SearchButton';
 import { useChrome } from '@/chrome/useChrome';
-import { desktopMenu, SIDE_MENU_WIDTH } from '@/desktopMenu';
+import { barInset } from '@/layout';
 
 export default function TabsLayout() {
   const t = useTheme();
@@ -17,12 +17,15 @@ export default function TabsLayout() {
   const insets = useSafeAreaInsets();
   const { on } = useContent();
   const ct = useChrome();
-  // On a wide screen the navigation draws its header in a box about 960 px wide, but the screens read in the 640 px
-  // `column`; the header's edges move in so the title and the search button line up with the content.
+  // The header and the bottom bar are as wide as the frame, the screens read in a narrower column: the header's title
+  // and search button, and the bar's buttons, move in to line up with the column (src/layout.ts barInset).
+  // With the side menu (feat_desktop_menu, 1024 px and wider) the root layout draws the menu and this bar is hidden.
   const win = useWindowDimensions().width;
-  const { page, appText } = useDisplay();
-  const side = desktopMenu(on('desktop_menu'), Platform.OS, win); // feat_desktop_menu: the bar stands at the left
-  const inset = Math.max(0, (Math.min(win - (side ? SIDE_MENU_WIDTH : 0), page) - column.maxWidth) / 2);
+  const { page, appText, side, content, column: reading, grid } = useDisplay();
+  const frame = content ?? (Platform.OS === 'web' ? Math.min(win, page) : win);
+  const inset = barInset(frame, reading);
+  // Nitnem without design polish is a grid of tiles in the wider tile column (app/(tabs)/nitnem.tsx: <Screen grid={!polish}>).
+  const nitnemInset = polish ? inset : barInset(frame, grid ?? reading);
   const bigger = Math.min(appText, 1.25); // the tab bar and header have fixed heights
   // A soft gold wash behind the chosen tab's icon.
   const icon = (name: IconName) => ({ focused }: { focused: boolean; color: ColorValue; size: number }) => (
@@ -35,10 +38,9 @@ export default function TabsLayout() {
       screenOptions={{
         tabBarActiveTintColor: t.ink,
         tabBarInactiveTintColor: t.sub,
-        ...(side ? { tabBarPosition: 'left' as const, tabBarVariant: 'material' as const } : {}),
         tabBarStyle: side
-          ? { backgroundColor: polish ? t.card : t.bg, borderRightColor: polish ? t.edge : t.line, width: SIDE_MENU_WIDTH, paddingTop: 16 }
-          : { backgroundColor: polish ? t.card : t.bg, borderTopColor: polish ? t.edge : t.line, height: 64 + Math.max(insets.bottom, 20), paddingTop: 10 },
+          ? { display: 'none' }
+          : { backgroundColor: polish ? t.card : t.bg, borderTopColor: polish ? t.edge : t.line, height: 64 + Math.max(insets.bottom, 20), paddingTop: 10, paddingLeft: inset, paddingRight: inset },
         tabBarItemStyle: { minHeight: MIN_TOUCH },
         // The highlight is 56 wide, or as wide as the tab when that is narrower (200% zoom on a phone).
         tabBarIconStyle: { width: '100%', maxWidth: 56 },
@@ -57,7 +59,7 @@ export default function TabsLayout() {
       }}
     >
       <Tabs.Screen name="index" options={{ title: ct('Home'), headerShown: false, tabBarIcon: icon('home') }} />
-      <Tabs.Screen name="nitnem" options={{ title: ct('Nitnem'), tabBarIcon: icon('book'), href: on('nitnem') ? undefined : null }} />
+      <Tabs.Screen name="nitnem" options={{ title: ct('Nitnem'), tabBarIcon: icon('book'), href: on('nitnem') ? undefined : null, headerTitleContainerStyle: { marginLeft: nitnemInset ? nitnemInset + 20 : undefined }, headerRight: ({ tintColor }) => <SearchButton color={tintColor} style={{ marginRight: 8 + nitnemInset }} /> }} />
       <Tabs.Screen name="listen" options={{ title: ct('Listen'), tabBarIcon: icon('musical-notes'), href: on('listen') ? undefined : null }} />
       <Tabs.Screen
         name="simran"
