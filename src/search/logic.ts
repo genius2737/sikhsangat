@@ -27,7 +27,9 @@ export function langOf(locale: string | null | undefined): Lang {
 export const S = {
   title: { en: 'Search', pa: 'ਖੋਜ', hi: 'खोज' },
   open: { en: 'Search', pa: 'ਖੋਜੋ', hi: 'खोजें' },
-  placeholder: { en: 'Search screens, banis, names, sakhis…', pa: 'ਸਕਰੀਨ, ਬਾਣੀ, ਨਾਮ, ਸਾਖੀ ਖੋਜੋ…', hi: 'स्क्रीन, बाणी, नाम, साखी खोजें…' },
+  // Short enough to show whole in the box on a narrow phone (14 Dec review: it was cut off); the hint under the box
+  // still names everything that can be searched. Punjabi and Hindi: DRAFT, native check needed (round 3).
+  placeholder: { en: 'Search banis, sakhis, names…', pa: 'ਬਾਣੀ, ਸਾਖੀ, ਨਾਮ ਖੋਜੋ…', hi: 'बाणी, साखी, नाम खोजें…' },
   inputLabel: { en: 'Search the whole app', pa: 'ਸਾਰੀ ਐਪ ਵਿੱਚ ਖੋਜੋ', hi: 'पूरे ऐप में खोजें' },
   clear: { en: 'Clear search', pa: 'ਖੋਜ ਮਿਟਾਓ', hi: 'खोज मिटाएँ' },
   hint: {

@@ -92,8 +92,11 @@ A date that already has a timings file is skipped (`-Force` redoes it). If the b
 `<DataDir>\hukamnama\timings\` there, as with the kirtan timings.
 
 **In the app:** with grade A or B timings, the lines light in time while the day's Hukamnama Audio plays in the app.
-Without them, or while the audio is not playing, **Follow along** lights one line at a time at a reading pace
-(adjustable, words a minute). The pace is not linked to the audio.
+Without timings, while the Hukamnama Audio plays in the app, the line moves with the audio: it is estimated from how
+far the recording has played, each line taking its share by its number of letters (`src/library/roughFollow.ts`, the
+same estimate as for untimed bani recordings). It is shown as an estimate (a wash, never the gold "being read" edge),
+with a note that it can be a line or two out. While the audio is not playing, **Follow along** lights one line at a
+time at a reading pace (adjustable, words a minute), labelled as not linked to the audio.
 
 ### Task Scheduler steps (06:15)
 

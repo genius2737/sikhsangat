@@ -13,8 +13,9 @@ export type AlertsInfo = { on: boolean; expo: boolean; web: boolean; vapidKey: s
 export type News = { sources: Source[]; topics: Topic[]; items: Item[]; fetchedAt: string; alerts: AlertsInfo; gallery: number; sikh: boolean };
 
 // The phone's own choices, kept on the phone only (AsyncStorage), never sent to the server.
-export type Prefs = { hiddenTopics: string[]; hiddenSources: string[]; alerts: boolean };
-export const DEFAULT_PREFS: Prefs = { hiddenTopics: [], hiddenSources: [], alerts: false };
+// calm: the calm view (on unless the person turned it off): party-political headlines are left out, see calmKind.
+export type Prefs = { hiddenTopics: string[]; hiddenSources: string[]; alerts: boolean; calm: boolean };
+export const DEFAULT_PREFS: Prefs = { hiddenTopics: [], hiddenSources: [], alerts: false, calm: true };
 export const PREFS_KEY = 'sangat-saathi:news:v1';
 export const CACHE_KEY = 'sangat-saathi:news-cache:v1'; // the last list that loaded, for when the phone is offline
 export const CACHE_ITEMS = 60; // never an unbounded cache
@@ -46,7 +47,7 @@ export function parseNews(j: unknown): News | null {
 const ids = (v: unknown): string[] => (Array.isArray(v) ? v.filter((x) => typeof x === 'string' && x.length <= 40).slice(0, 50) : []);
 export function cleanPrefs(v: unknown): Prefs {
   const o = v && typeof v === 'object' ? (v as Record<string, unknown>) : {};
-  return { hiddenTopics: [...new Set(ids(o.hiddenTopics))], hiddenSources: [...new Set(ids(o.hiddenSources))], alerts: o.alerts === true };
+  return { hiddenTopics: [...new Set(ids(o.hiddenTopics))], hiddenSources: [...new Set(ids(o.hiddenSources))], alerts: o.alerts === true, calm: o.calm !== false };
 }
 export const toggle = (list: string[], id: string): string[] => (list.includes(id) ? list.filter((x) => x !== id) : [...list, id]);
 
@@ -61,6 +62,87 @@ export function readCache(text: string | null): { news: News; savedAt: number } 
     const news = parseNews(o && o.news);
     return news && Number.isFinite(o.savedAt) ? { news, savedAt: o.savedAt } : null;
   } catch { return null; }
+}
+
+// Opening the screen: the list saved on this phone shows at once while the fresh one loads (stale-while-revalidate),
+// unless the fresh list is already here. A damaged cache shows nothing.
+export function savedFirst(text: string | null, freshAlready: boolean): { news: News; savedAt: number } | null {
+  return freshAlready ? null : readCache(text);
+}
+
+// ---------- The calm view (14 Dec review: "Sikh news mixes political headlines") ----------
+// A plain word test on the headline only, no model: a headline about Sikh community life (Gurdwara, Gurpurab, seva,
+// kirtan, langar, culture, heritage) is 'community'; one about parties, elections or political rhetoric is 'political'
+// even if it names a Gurdwara; one that only names a political office (minister, MLA) is 'political' unless it is also
+// about community life ("Minister joins langar seva on Gurpurab" stays). Everything else is 'general'. The calm view
+// leaves out 'political' only; the person can show all. Words can miss: the screen says so.
+// Sikh institutions (review of round 3): news of the SGPC, the Akal Takht and the other Takhts, a Jathedar, the DSGMC or
+// a Gurdwara committee is Sikh community news even when it names a party or an election in passing ("SGPC elections:
+// enrolment of Sikh voters opens", "Akal Takht summons Akali Dal chief", "SGPC president election"). It is
+// 'political' only when the headline is about state or national politics (a Lok Sabha, Vidhan Sabha or assembly vote,
+// a bypoll, seat sharing, a manifesto), or, for the SGPC and the committees, a named party fighting ("Akali Dal slams
+// AAP government over SGPC polls", "SAD names candidates for SGPC polls"). A Takht's or Jathedar's statement stays
+// whoever it names.
+// NATIVE CHECK NEEDED: the Punjabi and Hindi words below were written without a native reader.
+export type CalmKind = 'community' | 'political' | 'general';
+const alt = (words: string[]) => words.map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|');
+const PARTY_EN = /\b(elections?|polls?|by-?polls?|bypolls?|voters?|votes?|voting|manifesto|candidates?|political|politics|bjp|congress|akali dal|shiromani akali|lok sabha|rajya sabha|vidhan sabha|slams?|hits out|lashes out|attacks? (the )?(govt|government|centre))\b/i;
+const PARTY_CAPS = /\b(SAD|AAP|INC|NDA)\b/; // capitals only: "sad news" is not the party
+const PARTY_IN = new RegExp(alt([
+  'ਚੋਣ', 'ਵੋਟ', 'ਪਾਰਟੀ', 'ਭਾਜਪਾ', 'ਕਾਂਗਰਸ', 'ਆਮ ਆਦਮੀ ਪਾਰਟੀ', 'ਅਕਾਲੀ ਦਲ', 'ਵਿਧਾਨ ਸਭਾ', 'ਲੋਕ ਸਭਾ', 'ਰਾਜ ਸਭਾ', 'ਵਿਰੋਧੀ ਧਿਰ', 'ਸਿਆਸ',
+  'चुनाव', 'वोट', 'पार्टी', 'भाजपा', 'कांग्रेस', 'आम आदमी पार्टी', 'अकाली दल', 'विधानसभा', 'लोकसभा', 'राज्यसभा', 'विपक्ष', 'सियास', 'राजनीति',
+]));
+const OFFICE_EN = /\b(ministers?|chief minister|mlas?|parliament|parliamentary|cabinet)\b/i;
+const OFFICE_CAPS = /\b(CM|MPs?)\b/;
+const OFFICE_IN = new RegExp(alt(['ਮੰਤਰੀ', 'ਵਿਧਾਇਕ', 'ਸੰਸਦ', 'मंत्री', 'विधायक', 'सांसद', 'संसद']));
+const COMMUNITY_EN = /\b(gurdwaras?|gurudwaras?|gurpurab|gurpurb|prakash purab|nagar kirtan|kirtan|langar|seva|sewa|sevadars?|sewadars?|ardas|samagam|vaisakhi|baisakhi|bandi chhor|hola mohalla|anand karaj|gatka|dastar|turbans?|sangat|gurbani|akhand path|sehaj path|amrit sanchar|gurmat|heritage|history|shaheedi|sakhi|volunteers?|charity|relief|blood donation|scholarships?|youth camp|culture|cultural|festival)\b/i;
+const COMMUNITY_IN = new RegExp(alt([
+  'ਗੁਰਦੁਆਰ', 'ਗੁਰਪੁਰਬ', 'ਪ੍ਰਕਾਸ਼ ਪੁਰਬ', 'ਨਗਰ ਕੀਰਤਨ', 'ਕੀਰਤਨ', 'ਲੰਗਰ', 'ਸੇਵਾ', 'ਅਰਦਾਸ', 'ਸਮਾਗਮ', 'ਵਿਸਾਖੀ', 'ਬੰਦੀ ਛੋੜ', 'ਹੋਲਾ ਮਹੱਲਾ', 'ਆਨੰਦ ਕਾਰਜ', 'ਅਨੰਦ ਕਾਰਜ',
+  'ਗੱਤਕਾ', 'ਦਸਤਾਰ', 'ਸੰਗਤ', 'ਗੁਰਬਾਣੀ', 'ਅਖੰਡ ਪਾਠ', 'ਸਹਿਜ ਪਾਠ', 'ਅੰਮ੍ਰਿਤ ਸੰਚਾਰ', 'ਗੁਰਮਤਿ', 'ਸ਼ਹੀਦੀ', 'ਵਿਰਾਸਤ', 'ਇਤਿਹਾਸ',
+  'गुरुद्वारा', 'गुरद्वारा', 'गुरपर्व', 'प्रकाश पर्व', 'नगर कीर्तन', 'कीर्तन', 'लंगर', 'सेवा', 'अरदास', 'समागम', 'बैसाखी', 'बंदी छोड़', 'होला मोहल्ला', 'आनंद कारज',
+  'गतका', 'दस्तार', 'संगत', 'गुरबाणी', 'अखंड पाठ', 'सहज पाठ', 'शहीदी', 'विरासत', 'इतिहास',
+]));
+// The Takhts and their Jathedars: their statements and edicts are Sikh community news, whoever they name.
+const TAKHT_EN = /\b(akal takht|takhts?|jathedars?|panj pyar[ea]s?|tankhai?yas?|tankhah|hukamnamas? (issued|from)|edict)\b/i;
+const TAKHT_IN = new RegExp(alt([
+  'ਅਕਾਲ ਤਖ਼ਤ', 'ਅਕਾਲ ਤਖਤ', 'ਤਖ਼ਤ ਸ੍ਰੀ', 'ਤਖਤ ਸ੍ਰੀ', 'ਤਖ਼ਤ ਸਾਹਿਬ', 'ਤਖਤ ਸਾਹਿਬ', 'ਜਥੇਦਾਰ', 'ਪੰਜ ਪਿਆਰੇ', 'ਤਨਖਾਹੀਆ', 'ਤਨਖ਼ਾਹੀਆ',
+  'अकाल तख्त', 'अकाल तख़्त', 'तख्त श्री', 'तख़्त श्री', 'तख्त साहिब', 'तख़्त साहिब', 'जत्थेदार', 'पंज प्यारे', 'तनखैया', 'तनखाहिया',
+]));
+// The bodies that run the Gurdwaras, and their own elections: the SGPC, the DSGMC and HSGMC, a Gurdwara committee.
+const BODY_EN = /\b(sgpc|dsgmc|hsgmc|shiromani (gurdwara parbandhak )?committee|gurdwara (committees?|bod(y|ies)|commission|elections?|polls?|act|management)|sikh gurdwaras? (act|commission|elections?))\b/i;
+const BODY_IN = new RegExp(alt([
+  'ਸ਼੍ਰੋਮਣੀ ਕਮੇਟੀ', 'ਸ਼੍ਰੋਮਣੀ ਗੁਰਦੁਆਰਾ ਪ੍ਰਬੰਧਕ ਕਮੇਟੀ', 'ਐਸਜੀਪੀਸੀ', 'ਗੁਰਦੁਆਰਾ ਕਮੇਟੀ', 'ਗੁਰਦੁਆਰਾ ਚੋਣ',
+  'शिरोमणि कमेटी', 'शिरोमणि गुरुद्वारा प्रबंधक कमेटी', 'एसजीपीसी', 'गुरुद्वारा कमेटी', 'गुरुद्वारा चुनाव',
+]));
+// State and national elections: party politics even beside a Sikh institution.
+const STATE_POLL_EN = /\b(lok sabha|rajya sabha|vidhan sabha|assembly (polls?|elections?|seats?|bypolls?)|by-?polls?|seat[- ]sharing|manifesto)\b/i;
+const STATE_POLL_IN = new RegExp(alt(['ਵਿਧਾਨ ਸਭਾ', 'ਲੋਕ ਸਭਾ', 'ਰਾਜ ਸਭਾ', 'ਜ਼ਿਮਨੀ ਚੋਣ', 'ਚੋਣ ਮਨੋਰਥ', 'विधानसभा', 'लोकसभा', 'राज्यसभा', 'उपचुनाव', 'घोषणापत्र']));
+// A party named, and a party fighting: "Akali Dal slams AAP government over SGPC polls".
+const PARTY_NAME_EN = /\b(bjp|congress|akali dal|shiromani akali|aam aadmi|party|parties)\b/i;
+const PARTY_NAME_CAPS = /\b(SAD|AAP|INC|NDA)\b/;
+const PARTY_NAME_IN = new RegExp(alt(['ਪਾਰਟੀ', 'ਭਾਜਪਾ', 'ਕਾਂਗਰਸ', 'ਅਕਾਲੀ ਦਲ', 'पार्टी', 'भाजपा', 'कांग्रेस', 'अकाली दल']));
+const FIGHT_EN = /\b(slams?|hits? out|lash(es)? out|attacks? (the )?(govt|government|centre|party|opposition|rivals?)|trade charges|war of words|spar|alliance|candidates?)\b/i;
+const FIGHT_IN = new RegExp(alt(['ਨਿਸ਼ਾਨਾ', 'ਘੇਰਿਆ', 'ਗੱਠਜੋੜ', 'ਉਮੀਦਵਾਰ', 'ਦੂਸ਼ਣਬਾਜ਼ੀ', 'निशाना', 'घेरा', 'गठबंधन', 'उम्मीदवार', 'आरोप-प्रत्यारोप']));
+const any = (t: string, ...rs: RegExp[]) => rs.some((r) => r.test(t));
+export function calmKind(title: string): CalmKind {
+  const t = String(title || '').normalize('NFC');
+  // A Sikh institution: community news unless the headline is about state politics or a party fighting.
+  const takht = any(t, TAKHT_EN, TAKHT_IN), body = any(t, BODY_EN, BODY_IN);
+  if (takht || body) {
+    if (any(t, STATE_POLL_EN, STATE_POLL_IN)) return 'political';
+    if (body && !takht && any(t, PARTY_NAME_EN, PARTY_NAME_CAPS, PARTY_NAME_IN) && any(t, FIGHT_EN, FIGHT_IN)) return 'political';
+    return 'community';
+  }
+  if (PARTY_EN.test(t) || PARTY_CAPS.test(t) || PARTY_IN.test(t)) return 'political';
+  if (COMMUNITY_EN.test(t) || COMMUNITY_IN.test(t)) return 'community';
+  if (OFFICE_EN.test(t) || OFFICE_CAPS.test(t) || OFFICE_IN.test(t)) return 'political';
+  return 'general';
+}
+// The calm view of a list: party-political headlines left out (the owner's own items always stay), and how many.
+export function calmList(items: Item[], calm: boolean): { items: Item[]; hidden: number } {
+  if (!calm) return { items, hidden: 0 };
+  const kept = items.filter((i) => i.own || calmKind(i.title) !== 'political');
+  return { items: kept, hidden: items.length - kept.length };
 }
 
 // The list as the person chose it: their topics and sources, and the one topic picked at the top (or all).
@@ -142,4 +224,10 @@ export const TEXT = {
   retry: 'Try again',
   refresh: 'Refresh',
   linkFailed: 'This link cannot be shown in the app.',
+  refreshing: 'Checking for new headlines…',
+  calmLabel: 'Calm view: leave out party politics',
+  calmDetail: 'Keeps Gurdwara, Gurpurab, seva, kirtan, SGPC, Akal Takht and community news; leaves out headlines about parties, elections and ministers. It goes by words in the headline, so it can miss some.',
+  calmHidden: (n: number) => `${n === 1 ? '1 political headline is' : `${n} political headlines are`} left out by the calm view.`,
+  showAll: 'Show all',
+  calmBack: 'Use the calm view again',
 };

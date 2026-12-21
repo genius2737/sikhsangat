@@ -8,6 +8,7 @@ import {
   LANGS, TEXT, aidsFor, cleanArchive, cleanDay, cleanPrefs, dayLabel, followLines, indiaDate, previousDate, isHeading, isSgpcAudio, karaokeMode, lineIndex, timingsId,
 } from './logic.ts';
 import { kirtanAt, parseKirtanLines } from '../library/kirtansync.ts';
+import { lineStarts, roughLine } from '../library/roughFollow.ts';
 
 const require = createRequire(import.meta.url);
 const H = require('../../backend/dailyhukamnama.js');
@@ -82,6 +83,30 @@ test('karaoke: grade A timings light the line being read; without them, Follow a
   assert.equal(karaokeMode(false, true), 'follow');
   assert.equal(cleanDay(answer({ ...timings, grade: 'C', deployable: 'no' })).timings, null, 'grade C timings never reach the app');
   assert.equal(parseKirtanLines(d.timings, timingsId('2026-11-24')), null, 'timings of another day are never used');
+});
+
+test('no timings: while the Hukamnama Audio plays, the line moves with the audio by its letters (rough follow)', () => {
+  assert.equal(karaokeMode(false, true, 240), 'rough', 'audio playing here, its length known, no timings');
+  assert.equal(karaokeMode(false, true, 0), 'follow', 'length not known yet (still loading): the reading-pace Follow along');
+  assert.equal(karaokeMode(false, false, 240), 'follow', 'audio not playing here: Follow along at a reading pace');
+  assert.equal(karaokeMode(true, true, 240), 'timed', 'timings always win');
+  const d = cleanDay(answer());
+  const starts = lineStarts(d.lines.map((l) => l.gurmukhi));
+  const at = (sec, dur = 300) => roughLine(starts, sec, dur);
+  assert.equal(at(0), 0, 'the start of the recording is the first line (the heading is read aloud too)');
+  assert.equal(at(300), d.lines.length - 1, 'the end of the recording is the last line');
+  let last = 0;
+  for (let sec = 0; sec <= 300; sec += 5) { const i = at(sec); assert.ok(i >= last, 'never moves back while the audio plays on'); last = i; }
+  assert.ok(at(150) > 0 && at(150) < d.lines.length - 1, 'half way through the audio is part way through the text');
+  assert.equal(roughLine(starts, 10, 0), -1, 'no length: nothing is marked');
+  const screen = read('../../app/daily-hukamnama.tsx');
+  assert.match(screen, /karaokeMode\(!!timings, playing\('hukamnama'\) && !failed, listen\.duration\)/);
+  assert.match(screen, /lineStarts\(day\.lines\.map\(\(l\) => l\.gurmukhi\)\)/);
+  assert.match(screen, /mode === 'rough' && starts\) \{\s*active = roughLine\(starts, listen\.currentTime, listen\.duration\);/, 'the line comes from the audio position');
+  assert.doesNotMatch(screen.slice(screen.indexOf("mode === 'rough' && starts"), screen.indexOf("follow.active >= 0) {")), /lit = true/, 'an estimate is never lit as being read');
+  assert.match(screen, /if \(mode !== 'follow'\) stopFollow\(\);/, 'the reading-pace clock stops once the audio leads');
+  assert.match(screen, /tr\('rough', lang\)/); assert.match(screen, /tr\('roughHint', lang\)/);
+  assert.equal(TEXT.followHint.en, 'Reading pace, not linked to the audio', 'Follow along says honestly that it is not tied to the audio');
 });
 
 test('the archive: newest first, each date once, odd rows dropped', () => {
