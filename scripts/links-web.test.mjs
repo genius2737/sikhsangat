@@ -132,17 +132,14 @@ async function main() {
         assert(offOrigin.length === 0, `${what}: the page moved to another origin: ${offOrigin.join(', ')}`);
       };
 
-      const openRow = async (title) => {
-        await page.goto(`${origin}/history`, { waitUntil: 'networkidle' });
-        let row = page.getByText(title).first();
-        if (!(await row.isVisible().catch(() => false))) { await page.getByText('Test section').first().click(); row = page.getByText(title).first(); }
-        await row.waitFor({ state: 'visible', timeout: 15000 });
-        await row.click();
-        await page.waitForURL(/\/view\?/, { timeout: 10000 });
+      // Since 20 Dec 2026 History on the website keeps only rows with a saved copy (163b0da), so the viewer is opened by
+      // the row's own address, as a shared link or a notification does.
+      const openRow = async (row) => {
+        await page.goto(`${origin}/view?url=${encodeURIComponent(row.url)}&title=${encodeURIComponent(row.title)}&source=${encodeURIComponent(row.credit)}`, { waitUntil: 'networkidle' });
       };
 
-      await check(`${label}: a dashboard-added link opens the in-app viewer, not a new tab`, async () => {
-        await openRow(ROWS.items[0].title);
+      await check(`${label}: a dashboard-added link's address opens the in-app viewer, not a new tab`, async () => {
+        await openRow(ROWS.items[0]);
         assert(popups.length === 0, `a new window opened: ${popups.map((p) => p.url()).join(', ')}`);
         await page.getByTestId('link-viewer-source').waitFor({ timeout: 10000 });
         const src = await page.getByTestId('link-viewer-source').innerText();
@@ -156,12 +153,12 @@ async function main() {
         assert(/never another site/.test(card), `card text: ${card.slice(0, 120)}`);
         stayedInside('open page');
       });
-      await check(`${label}: Back returns to the list`, async () => {
+      await check(`${label}: Back leaves the viewer for a screen of the app`, async () => {
         await page.getByRole('button', { name: 'Back' }).first().click();
-        await page.waitForURL(/\/history/, { timeout: 10000 });
+        await page.waitForURL((u) => u.origin === origin && !u.pathname.startsWith('/view'), { timeout: 10000 });
       });
       await check(`${label}: a page that forbids framing gets our card, never the page`, async () => {
-        await openRow(ROWS.items[1].title);
+        await openRow(ROWS.items[1]);
         await page.getByTestId('link-viewer-card').waitFor({ timeout: 10000 });
         assert(await page.locator('iframe').count() === 0, 'a frame was shown for a blocked page');
         const card = await page.getByTestId('link-viewer-card').innerText();
@@ -177,7 +174,7 @@ async function main() {
         assert(popups.length === 0, 'a new window opened');
       });
       await check(`${label}: a YouTube link plays in YouTube's official embed player inside the app`, async () => {
-        await openRow(ROWS.items[2].title);
+        await openRow(ROWS.items[2]);
         await page.getByTestId('link-viewer-embed').waitFor({ timeout: 10000 });
         const f = page.locator('[data-testid="link-viewer-embed"] iframe').first();
         const src = String(await f.getAttribute('src'));
@@ -188,22 +185,21 @@ async function main() {
         await page.frameLocator('[data-testid="link-viewer-embed"] iframe').getByText('Stand-in YouTube player').waitFor({ timeout: 10000 });
         assert(popups.length === 0, 'a new window opened');
       });
-      await check(`${label}: a row whose site forbids framing (sikh-history.com) is not listed on the web`, async () => {
+      await check(`${label}: dashboard-added pages are not listed on the website's History, and the screen says how many`, async () => {
         await page.goto(`${origin}/history`, { waitUntil: 'networkidle' });
-        const first = page.getByText(ROWS.items[0].title).first();
-        if (!(await first.isVisible().catch(() => false))) await page.getByText('Test section').first().click();
-        await page.getByText(ROWS.items[0].title).first().waitFor({ timeout: 10000 });
-        assert(await page.getByText(ROWS.items[3].title).count() === 0, 'the Sikh History row is listed on the web');
+        await page.getByText(`${ROWS.items.length} more pages open inside the Sangat Saathi phone app`).waitFor({ timeout: 15000 });
+        for (const row of ROWS.items) assert(await page.getByText(row.title).count() === 0, `listed on the web: ${row.title}`);
       });
       await check(`${label}: the Amritvela screen has no YouTube, SoundCloud or app-store button`, async () => {
         await page.goto(`${origin}/amritvela`, { waitUntil: 'networkidle' });
         await page.getByText('More from the trust').first().waitFor({ timeout: 10000 });
         const text = await page.locator('body').innerText();
         assert(!/Open on YouTube|Open on SoundCloud|Open the Amritvela app|leaves the app/.test(text), 'an outside button is shown');
+        // A row plays on its own page (feat_inpage_play, always on since 19 Dec 2026).
         await page.getByText('Apple Music: Bhai Gurpreet Singh Rinku Veerji Amritvela Trust').first().click();
-        await page.waitForURL(/\/view\?/, { timeout: 10000 });
-        await page.getByTestId('link-viewer-embed').waitFor({ timeout: 10000 });
-        const src = String(await page.locator('[data-testid="link-viewer-embed"] iframe').first().getAttribute('src'));
+        await page.getByTestId('inpage-sheet').waitFor({ timeout: 10000 });
+        assert(page.url().startsWith(`${origin}/amritvela`), `left the page: ${page.url()}`);
+        const src = String(await page.getByTestId('inpage-sheet').locator('iframe').first().getAttribute('src'));
         assert(src.startsWith('https://embed.music.apple.com/'), `Apple Music frame: ${src}`);
         assert(popups.length === 0, 'a new window opened');
       });
