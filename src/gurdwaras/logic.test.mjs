@@ -231,6 +231,20 @@ await test('the whole search keeps to its deadline, however slow each server is'
   await assert.rejects(findGurdwaras(southall, 5, { retryDelayMs: 50, deadline: Date.now() + 40, minAttemptMs: 20, fetch: async (u) => { calls.push(u); return res(503, {}); } }), (e) => e.kind === 'busy');
   assert.deepEqual(calls, [OVERPASS[0], OVERPASS[1]]);
 });
+await test('a server that sends its headers and then stalls on the body still times out inside the deadline', async () => {
+  const stall = async () => ({ ok: true, status: 200, json: () => new Promise(() => {}) });
+  const t0 = Date.now();
+  await assert.rejects(findGurdwaras(southall, 5, { timeoutMs: 60, deadline: Date.now() + 150, minAttemptMs: 20, fetch: stall }), (e) => e.kind === 'timeout');
+  assert.ok(Date.now() - t0 < 400, `took ${Date.now() - t0} ms`);
+  _resetGeocoder();
+  await assert.rejects(geocodeCity('Southall', { timeoutMs: 60, fetch: stall }), (e) => e.kind === 'timeout');
+});
+await test('Gurmukhi and Hindi spellings of Gurdwara are in the name clause as whole words', () => {
+  const re = new RegExp(GURDWARA_NAME_RE, 'i');
+  for (const n of ['ਗੁਰਦਵਾਰਾ ਸਾਹਿਬ', 'गुरुद्वारा सिंह सभा', 'गुरद्वारा बंगला साहिब']) assert.ok(re.test(n), n);
+  // Overpass may read the pattern byte by byte, so no ? * + or [] stands right after a non-Latin letter.
+  assert.ok(!/[^\x00-\x7F][?*+[\]]/.test(GURDWARA_NAME_RE));
+});
 await test('the screen says "up to a minute", and the limits add up to that', () => {
   assert.equal(SEARCH_LIMIT_MS, 60000);
   assert.equal(waitText(0), 'This can take up to a minute. 0 seconds so far.');

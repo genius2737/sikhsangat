@@ -559,7 +559,7 @@
     { flag: 'feat_feedback', open: 'feedback', feedback: true, api: { url: '/api/feedback', count: (j) => ((j && j.categories) || []).length }, offStatus: 404,
       works: ['Send feedback in More and a small link on each main screen', 'Five categories, up to 1000 characters, optional name or contact', 'Read and sort it in the Feedback inbox here'] },
     { flag: 'feat_onboarding', open: 'onboarding',api: { url: '/api/onboarding', count: (j) => Object.keys((j && j.edits) || {}).length }, offStatus: 404,
-      works: ['First launch: language, text size, an optional reminder, five tour cards and a word on respect, with Skip and Back on every step', 'Welcome screen: Continue as guest, Sign in with username; Google and Apple show Coming soon until Sign in with Google and Apple is on and has its keys', 'Repeat the tour from Settings', 'A short explainer with Not now before the phone asks for notifications, location or the microphone', 'Edit every word in Welcome texts here'] },
+      works: ['First launch: language, text size, an optional reminder, five tour cards and a word on respect, with Skip on every step and Back from step 2', 'Welcome screen: Continue as guest, Sign in with username; Google (and Apple on iPhone) show only once Sign in with Google and Apple is on and has its keys, never as a disabled button', 'Repeat the tour from Settings', 'A short explainer with Not now before the phone asks for notifications, location or the microphone', 'Edit every word in Welcome texts here'] },
     { flag: 'feat_gurmukhi_record', open: 'learn/record', note: 'Needs Gurmukhi sound on. Make a recorder code in Gurmukhi sounds (Recorders), then enter it in the app: Learn Gurmukhi, Record the letters.',
       works: ['Learn Gurmukhi home: Record the letters (for the person you chose)', 'Enter the recorder code once; it stays on that phone or browser until Sign out', 'Each letter, vowel sign, barakhadi box and word: record, hear it back, redo, then use it', 'A code that may publish puts the recording straight into the course; any other code sends it for your Approve here', 'Works on the phone app and the website (microphone asked first)'] },
     { flag: 'feat_gurmukhi_sound', open: 'learn/letters', api: { url: '/api/gurmukhi-sound', count: (j) => Object.keys((j && j.clips) || {}).length }, offStatus: 404,
@@ -794,7 +794,7 @@
   // Places tagged religion=sikh, and places named as a Gurdwara (GURDWARA_NAME_RE in the app), in one answer.
   const overpassQuery = (o, radiusKm) => {
     const around = `(around:${Math.round(radiusKm * 1000)},${roundCoord(o.lat)},${roundCoord(o.lon)})`, pow = 'nwr["amenity"="place_of_worship"]';
-    return `[out:json][timeout:25];(${pow}["religion"="sikh"]${around};${pow}["name"~"gur[ud]*a?wara|gurduara|ਗੁਰਦੁਆਰਾ|ਗੁਰੂਦੁਆਰਾ",i]${around};);out center tags 600;`;
+    return `[out:json][timeout:25];(${pow}["religion"="sikh"]${around};${pow}["name"~"gur[ud]*a?wara|gurduara|ਗੁਰਦੁਆਰਾ|ਗੁਰੂਦੁਆਰਾ|ਗੁਰਦਵਾਰਾ|गुरुद्वारा|गुरद्वारा",i]${around};);out center tags 600;`;
   };
   function distanceKm(a, b) {
     const R = 6371, rad = (d) => (d * Math.PI) / 180;

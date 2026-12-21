@@ -78,7 +78,8 @@ export const roundCoord = (n: number) => Math.round(n * 1000) / 1000;
 
 // Places of worship tagged religion=sikh, and also those named as a Gurdwara whose religion tag is missing or wrong
 // on the map. Both go through the same checks in parseOverpass (isSikhPlace), so a mosque or a temple stays out.
-export const GURDWARA_NAME_RE = 'gur[ud]*a?wara|gurduara|ਗੁਰਦੁਆਰਾ|ਗੁਰੂਦੁਆਰਾ';
+// Only whole literal words in Gurmukhi and Devanagari, never ? or [] on them: Overpass may match byte by byte.
+export const GURDWARA_NAME_RE = 'gur[ud]*a?wara|gurduara|ਗੁਰਦੁਆਰਾ|ਗੁਰੂਦੁਆਰਾ|ਗੁਰਦਵਾਰਾ|गुरुद्वारा|गुरद्वारा';
 export function overpassQuery(o: Origin, radiusKm: number): string {
   const around = `(around:${Math.round(radiusKm * 1000)},${roundCoord(o.lat)},${roundCoord(o.lon)})`;
   const pow = 'nwr["amenity"="place_of_worship"]';
@@ -131,7 +132,7 @@ export function langarOf(tags: Record<string, unknown>): string {
 const NOT_SIKH_NAME = /\b(masjid|masjit|mosque|church|chapel|cathedral)\b|ਮਸਜਿਦ|ਮਸੀਤ|मस्जिद|مسجد/i;
 // A "mandir" or "temple" is left out unless the name also reads as a Gurdwara (the Golden Temple).
 const TEMPLE_NAME = /\b(mandir|temple)\b|ਮੰਦਰ|ਮੰਦਿਰ|मंदिर|मन्दिर/i;
-const GURDWARA_NAME = /gur[ud]*w[a]*ra|gurduara|sahib|singh sabha|khalsa|darbar|harmandir|golden temple|ਗੁਰ|ਸਾਹਿਬ|गुरु|साहिब/i;
+const GURDWARA_NAME = /gur[ud]*a?wa*ra|gurduara|sahib|singh sabha|khalsa|darbar|harmandir|golden temple|ਗੁਰ|ਸਾਹਿਬ|गुरु|साहिब/i;
 const NOT_SIKH_DENOMINATION = /^(sunni|shia|ahmadiyya|catholic|roman_catholic|protestant|anglican|baptist|methodist|orthodox|pentecostal|evangelical|shaivism|vaishnavism)$/i;
 export function isSikhName(name: string): boolean {
   return !NOT_SIKH_NAME.test(name) && (!TEMPLE_NAME.test(name) || GURDWARA_NAME.test(name));
@@ -188,7 +189,10 @@ export function parseOverpass(json: unknown, origin: Origin): Place[] {
   return tidy(all);
 }
 
-async function timed(fetcher: Fetch, url: string, init: RequestInit, ms: number, signal?: AbortSignal) {
+// `read` runs inside the same time limit, so a server that sends its headers and then stalls on the body still
+// counts as timed out (the answer is read in full before the clock stops).
+type Res = Awaited<ReturnType<Fetch>>;
+async function timed<T = Res>(fetcher: Fetch, url: string, init: RequestInit, ms: number, signal?: AbortSignal, read?: (r: Res) => Promise<T>): Promise<T> {
   const ctl = typeof AbortController !== 'undefined' ? new AbortController() : null;
   let timer: ReturnType<typeof setTimeout> | undefined;
   const timeout = new Promise<never>((_, rej) => { timer = setTimeout(() => { ctl?.abort(); rej(new FinderError('timeout')); }, ms); });
@@ -197,7 +201,8 @@ async function timed(fetcher: Fetch, url: string, init: RequestInit, ms: number,
   signal?.addEventListener('abort', cancel);
   try {
     if (signal?.aborted) throw new FinderError('cancelled');
-    return await Promise.race([fetcher(url, { ...init, signal: ctl?.signal }), timeout, cancelled]);
+    const got = fetcher(url, { ...init, signal: ctl?.signal }).then((r) => (read ? read(r) : (r as unknown as T)));
+    return await Promise.race([got, timeout, cancelled]);
   } catch (e) {
     throw e instanceof FinderError ? e : new FinderError('offline', String(e));
   } finally {
@@ -209,18 +214,19 @@ async function timed(fetcher: Fetch, url: string, init: RequestInit, ms: number,
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 async function overpassOnce(fetcher: Fetch, url: string, q: string, ms: number, signal?: AbortSignal): Promise<unknown> {
-  const r = await timed(fetcher, url, {
+  return timed(fetcher, url, {
     method: 'POST',
     headers: { 'Content-Type': 'application/x-www-form-urlencoded', Accept: 'application/json', 'User-Agent': USER_AGENT },
     body: 'data=' + encodeURIComponent(q),
-  }, ms, signal);
-  if (r.status === 429 || r.status >= 500) throw new FinderError('busy', `HTTP ${r.status}`);
-  if (!r.ok) throw new FinderError('bad', `HTTP ${r.status}`);
-  let json: any;
-  try { json = await r.json(); } catch { throw new FinderError('busy', 'not JSON'); }
-  // A query that runs out of time or memory on the server still comes back as 200, with a remark and no elements.
-  if (typeof json?.remark === 'string' && /error/i.test(json.remark)) throw new FinderError('busy', json.remark);
-  return json;
+  }, ms, signal, async (r) => {
+    if (r.status === 429 || r.status >= 500) throw new FinderError('busy', `HTTP ${r.status}`);
+    if (!r.ok) throw new FinderError('bad', `HTTP ${r.status}`);
+    let json: any;
+    try { json = await r.json(); } catch { throw new FinderError('busy', 'not JSON'); }
+    // A query that runs out of time or memory on the server still comes back as 200, with a remark and no elements.
+    if (typeof json?.remark === 'string' && /error/i.test(json.remark)) throw new FinderError('busy', json.remark);
+    return json as unknown;
+  });
 }
 
 // Answers kept for CACHE_MS, keyed by the rounded area and the distance: the raw server answer, so the distances
@@ -294,11 +300,11 @@ export async function geocodeCity(query: string, opts: { fetch?: Fetch; now?: ()
   if (gap > 0) await sleep(gap);
   lastGeoAt = now();
   const url = `${NOMINATIM}?q=${encodeURIComponent(q)}&format=jsonv2&limit=1&accept-language=en`;
-  const r = await timed(opts.fetch ?? defaultFetch, url, { headers: { Accept: 'application/json', 'User-Agent': USER_AGENT } }, opts.timeoutMs ?? GEOCODE_TIMEOUT_MS, opts.signal);
-  if (r.status === 429 || r.status >= 500) throw new FinderError('busy', `HTTP ${r.status}`);
-  if (!r.ok) throw new FinderError('bad', `HTTP ${r.status}`);
-  let rows: any;
-  try { rows = await r.json(); } catch { throw new FinderError('busy', 'not JSON'); }
+  const rows: any = await timed(opts.fetch ?? defaultFetch, url, { headers: { Accept: 'application/json', 'User-Agent': USER_AGENT } }, opts.timeoutMs ?? GEOCODE_TIMEOUT_MS, opts.signal, async (r) => {
+    if (r.status === 429 || r.status >= 500) throw new FinderError('busy', `HTTP ${r.status}`);
+    if (!r.ok) throw new FinderError('bad', `HTTP ${r.status}`);
+    try { return await r.json(); } catch { throw new FinderError('busy', 'not JSON'); }
+  });
   const top = Array.isArray(rows) ? rows[0] : null;
   const lat = Number(top?.lat), lon = Number(top?.lon);
   if (!top || !Number.isFinite(lat) || !Number.isFinite(lon)) throw new FinderError('notfound');
