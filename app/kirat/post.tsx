@@ -8,7 +8,7 @@ import { Icon } from '@/art/Icon';
 import { Divider, EmptyOffline } from '@/art';
 import { StateNote } from '@/page/parts';
 import { API_URL, useContent } from '@/content';
-import { CATEGORIES, LIMITS, TEXT, TYPES, buildPayload, draftError, emptyDraft, isType, type Draft, type FieldName } from '@/kirat/logic';
+import { LIMITS, TEXT, TYPES, buildPayload, categoriesOf, draftError, emptyDraft, isType, shapeOf, type Draft, type FieldName } from '@/kirat/logic';
 
 // The Kirat post form (feat_kirat). Sends exactly the payload built in src/kirat/logic.ts. The server keeps the post
 // hidden until an admin approves it, and checks everything again; its messages are shown next to the field they name.
@@ -39,7 +39,12 @@ export default function KiratPost() {
     );
   }
 
-  const set = <K extends keyof Draft>(k: K) => (v: Draft[K]) => { setDraft((d) => ({ ...d, [k]: v })); if (error?.field === k) setError(null); };
+  const shape = shapeOf(draft.type);
+  const set = <K extends keyof Draft>(k: K) => (v: Draft[K]) => {
+    // A new kind may have other categories: keep the chosen one only if the new kind has it.
+    setDraft((d) => ({ ...d, [k]: v, ...(k === 'type' && !categoriesOf(String(v)).some((c) => c.id === d.category) ? { category: '' } : {}) }));
+    if (error?.field === k) setError(null);
+  };
   const send = async () => {
     const e = draftError(draft);
     if (e) { setError(e); return; }
@@ -76,29 +81,79 @@ export default function KiratPost() {
       {fieldError('type')}
 
       {label(TEXT.titleLabel)}
-      <TextBox value={draft.title} onChangeText={set('title')} accessibilityLabel={TEXT.titleLabel} accessibilityHint={TEXT.titleHint} placeholder={TEXT.titleHint} placeholderTextColor={t.sub} maxLength={LIMITS.title} style={input(bad('title'))} />
+      <TextBox value={draft.title} onChangeText={set('title')} accessibilityLabel={TEXT.titleLabel} accessibilityHint={TEXT.titleHintFor(shape)} placeholder={TEXT.titleHintFor(shape)} placeholderTextColor={t.sub} maxLength={LIMITS.title} style={input(bad('title'))} />
       {count(draft.title, LIMITS.title)}
       {fieldError('title')}
 
       {label(TEXT.descriptionLabel)}
-      <TextBox value={draft.description} onChangeText={set('description')} accessibilityLabel={TEXT.descriptionLabel} accessibilityHint={TEXT.descriptionHint} placeholder={TEXT.descriptionHint} placeholderTextColor={t.sub} multiline maxLength={LIMITS.description} textAlignVertical="top" style={[...input(bad('description')), { minHeight: 140 }]} />
+      <TextBox value={draft.description} onChangeText={set('description')} accessibilityLabel={TEXT.descriptionLabel} accessibilityHint={TEXT.descriptionHintFor(shape)} placeholder={TEXT.descriptionHintFor(shape)} placeholderTextColor={t.sub} multiline maxLength={LIMITS.description} textAlignVertical="top" style={[...input(bad('description')), { minHeight: 140 }]} />
       <LangHint />
       {count(draft.description, LIMITS.description)}
       {fieldError('description')}
 
-      <Text accessibilityRole="header" style={[type.label, { color: t.ink, marginTop: 16, marginBottom: 8 }]}>{TEXT.category}</Text>
-      <Row gap={8}>
-        {CATEGORIES.map((c) => <Pill key={c.id} label={c.label} active={draft.category === c.id} onPress={() => set('category')(c.id)} />)}
-      </Row>
-      {fieldError('category')}
+      {shape === 'work' || shape === 'seva' ? (
+        <>
+          <Text accessibilityRole="header" style={[type.label, { color: t.ink, marginTop: 16, marginBottom: 8 }]}>{TEXT.category}</Text>
+          <Row gap={8}>
+            {categoriesOf(draft.type).map((c) => <Pill key={c.id} label={c.label} active={draft.category === c.id} onPress={() => set('category')(c.id)} />)}
+          </Row>
+          {fieldError('category')}
+        </>
+      ) : null}
+      {shape === 'seva' ? <Text style={[type.small, { color: t.sub, marginTop: 8 }]}>{TEXT.sevaNote}</Text> : null}
 
-      {label(TEXT.cityLabel)}
-      <TextBox value={draft.city} onChangeText={set('city')} accessibilityLabel={TEXT.cityLabel} maxLength={LIMITS.city} style={input(bad('city'))} />
-      {fieldError('city')}
-      {label(TEXT.countryLabel)}
-      <TextBox value={draft.country} onChangeText={set('country')} accessibilityLabel={TEXT.countryLabel} maxLength={LIMITS.country} style={input(bad('country'))} />
-      {fieldError('country')}
+      {shape === 'satsang' ? (
+        <>
+          {label(TEXT.venue)}
+          <TextBox value={draft.venue} onChangeText={set('venue')} accessibilityLabel={TEXT.venue} accessibilityHint={TEXT.venueHint} placeholder={TEXT.venueHint} placeholderTextColor={t.sub} maxLength={LIMITS.venue} style={input(bad('venue'))} />
+          {fieldError('venue')}
+          {label(TEXT.startsOn)}
+          <TextBox value={draft.startsOn} onChangeText={set('startsOn')} accessibilityLabel={TEXT.startsOn} accessibilityHint={TEXT.startsOnHint} placeholder={TEXT.startsOnHint} placeholderTextColor={t.sub} keyboardType="numbers-and-punctuation" autoCorrect={false} maxLength={10} style={input(bad('startsOn'))} />
+          {fieldError('startsOn')}
+          {label(TEXT.startTime)}
+          <TextBox value={draft.startTime} onChangeText={set('startTime')} accessibilityLabel={TEXT.startTime} accessibilityHint={TEXT.startTimeHint} placeholder={TEXT.startTimeHint} placeholderTextColor={t.sub} keyboardType="numbers-and-punctuation" autoCorrect={false} maxLength={5} style={input(bad('startTime'))} />
+          {fieldError('startTime')}
+        </>
+      ) : null}
 
+      {shape === 'ardas' ? (
+        <>
+          <Text style={[type.small, { color: t.sub, marginTop: 8 }]}>{TEXT.ardasNote}</Text>
+          <Pressable
+            onPress={() => set('anonymous')(!draft.anonymous)}
+            accessibilityRole="checkbox"
+            accessibilityState={{ checked: draft.anonymous }}
+            aria-checked={draft.anonymous}
+            accessibilityLabel={TEXT.anonymous}
+            style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'flex-start', gap: 12, minHeight: MIN_TOUCH, marginTop: 16, paddingVertical: 8, opacity: pressed ? 0.7 : 1 })}
+          >
+            <View style={{ width: 28, height: 28, borderRadius: radius.chip, borderWidth: 2, borderColor: t.ink, alignItems: 'center', justifyContent: 'center', backgroundColor: draft.anonymous ? t.primary : 'transparent' }}>
+              {draft.anonymous ? <Icon name="checkmark" size={18} color={t.onPrimary} /> : null}
+            </View>
+            <Text style={[type.body, { color: t.ink, flex: 1 }]}>{TEXT.anonymous}</Text>
+          </Pressable>
+          {draft.anonymous ? null : (
+            <>
+              {label(TEXT.firstName)}
+              <TextBox value={draft.firstName} onChangeText={set('firstName')} accessibilityLabel={TEXT.firstName} accessibilityHint={TEXT.firstNameHint} placeholder={TEXT.firstNameHint} placeholderTextColor={t.sub} autoCorrect={false} maxLength={LIMITS.firstName} style={input(bad('firstName'))} />
+            </>
+          )}
+          {fieldError('firstName')}
+        </>
+      ) : null}
+
+      {shape !== 'ardas' ? (
+        <>
+          {label(TEXT.cityLabel)}
+          <TextBox value={draft.city} onChangeText={set('city')} accessibilityLabel={TEXT.cityLabel} maxLength={LIMITS.city} style={input(bad('city'))} />
+          {fieldError('city')}
+          {label(TEXT.countryLabel)}
+          <TextBox value={draft.country} onChangeText={set('country')} accessibilityLabel={TEXT.countryLabel} maxLength={LIMITS.country} style={input(bad('country'))} />
+          {fieldError('country')}
+        </>
+      ) : null}
+
+      {shape !== 'ardas' ? (<>
       <Text accessibilityRole="header" style={[type.heading, { color: t.ink, marginTop: 28 }]}>{TEXT.contactHeading}</Text>
       <P muted style={{ marginTop: 4 }}>{TEXT.contactIntro}</P>
       {label(TEXT.contactName)}
@@ -113,19 +168,21 @@ export default function KiratPost() {
       {label(TEXT.email)}
       <TextBox value={draft.email} onChangeText={set('email')} accessibilityLabel={TEXT.email} keyboardType="email-address" autoCapitalize="none" autoCorrect={false} maxLength={LIMITS.email} style={input(bad('email'))} />
       {fieldError('email')}
+      </>) : null}
 
+      <Text style={[type.small, { color: t.sub, marginTop: 16 }]}>{shape === 'satsang' ? `${TEXT.endsWithDate} ${TEXT.satsangNote}` : TEXT.endsIn45}</Text>
       <Pressable
         onPress={() => set('consent')(!draft.consent)}
         accessibilityRole="checkbox"
         accessibilityState={{ checked: draft.consent }}
         aria-checked={draft.consent}
-        accessibilityLabel={TEXT.consent}
+        accessibilityLabel={shape === 'ardas' ? TEXT.consentArdas : TEXT.consent}
         style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'flex-start', gap: 12, minHeight: MIN_TOUCH, marginTop: 24, paddingVertical: 8, opacity: pressed ? 0.7 : 1 })}
       >
         <View style={{ width: 28, height: 28, borderRadius: radius.chip, borderWidth: 2, borderColor: bad('consent') ? t.danger : t.ink, alignItems: 'center', justifyContent: 'center', backgroundColor: draft.consent ? t.primary : 'transparent' }}>
           {draft.consent ? <Icon name="checkmark" size={18} color={t.onPrimary} /> : null}
         </View>
-        <Text style={[type.body, { color: t.ink, flex: 1 }]}>{TEXT.consent}</Text>
+        <Text style={[type.body, { color: t.ink, flex: 1 }]}>{shape === 'ardas' ? TEXT.consentArdas : TEXT.consent}</Text>
       </Pressable>
       {fieldError('consent')}
 

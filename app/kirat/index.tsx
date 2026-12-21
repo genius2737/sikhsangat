@@ -7,7 +7,7 @@ import { StateNote, SearchField } from '@/page/parts';
 import { ScrollRow } from '@/ScrollRow';
 import { Tabs } from '@/listen/page';
 import { API_URL, useContent } from '@/content';
-import { CATEGORIES, NAME_GURMUKHI, SUBTITLE, TABS, TEXT, categoryLabel, defaultType, endsText, listPath, parseListing, placeText, postedText, typeLabel, typesOf, type Listing, type Post, type TabId } from '@/kirat/logic';
+import { NAME_GURMUKHI, SUBTITLE, TABS, TEXT, categoriesOfTab, defaultType, listPath, parseListing, typeLabel, typesOf, whenText, whoText, type Listing, type Post, type TabId } from '@/kirat/logic';
 
 // Kirat (feat_kirat): jobs, businesses and services, and requests, posted by the sangat. The server shows only posts an
 // admin has approved, so a new list starts empty and says so. Opened from More. src/kirat/logic.ts has the words and rules.
@@ -15,13 +15,14 @@ const EMPTY: Listing = { items: [], total: 0, cities: [] };
 
 function PostCard({ post }: { post: Post }) {
   const t = useTheme();
-  const meta = [typeLabel(post.type), categoryLabel(post.category), placeText(post)].filter(Boolean).join(' · ');
-  const when = [postedText(post.postedAt), endsText(post.expiresAt)].filter(Boolean).join(' · ');
+  const who = whoText(post);
+  const meta = [typeLabel(post.type), who].filter(Boolean).join(' · ');
+  const when = whenText(post);
   return (
     <Card onPress={() => router.push({ pathname: '/kirat/[id]', params: { id: post.id } } as never)} accessibilityLabel={`${post.title}. ${meta}. ${when}`} style={{ marginTop: 12 }}>
       <Text style={[type.overline, { color: t.icon }]}>{typeLabel(post.type).toUpperCase()}</Text>
       <Text style={[typo('bodyStrong', post.title), { color: t.ink, marginTop: 4 }]}>{post.title}</Text>
-      <Text style={[type.small, { color: t.sub, marginTop: 4 }]}>{[categoryLabel(post.category), placeText(post)].filter(Boolean).join(' · ')}</Text>
+      <Text style={[type.small, { color: t.sub, marginTop: 4 }]}>{post.type === 'ardas-request' ? `${TEXT.ardasShownAs}: ${who}` : who}</Text>
       <Text numberOfLines={2} style={[typo('body', post.description), { color: t.ink, marginTop: 8 }]}>{post.description}</Text>
       {when ? <Text style={[type.small, { color: t.sub, marginTop: 8 }]}>{when}</Text> : null}
     </Card>
@@ -73,6 +74,7 @@ export default function Kirat() {
   const clear = () => { setKind(''); setCategory(''); setCity(''); setTyped(''); setQ(''); };
   const changeTab = (k: TabId) => { if (k === tab) return; clear(); setList(EMPTY); setTab(k); };
   const kinds = typesOf(tab);
+  const categories = categoriesOfTab(tab);
   const post = () => router.push({ pathname: '/kirat/post', params: { type: defaultType(tab) } } as never);
 
   return (
@@ -97,12 +99,19 @@ export default function Kirat() {
           {kinds.map((k) => <Pill key={k.id} label={k.label} active={kind === k.id} onPress={() => setKind(kind === k.id ? '' : k.id)} />)}
         </ScrollRow>
       ) : null}
-      <Text style={[type.overline, { color: t.sub, marginTop: 8 }]}>{TEXT.category.toUpperCase()}</Text>
-      <ScrollRow contentContainerStyle={{ columnGap: 8, paddingVertical: 8 }}>
-        <Pill label={TEXT.allCategories} active={!category} onPress={() => setCategory('')} />
-        {CATEGORIES.map((c) => <Pill key={c.id} label={c.label} active={category === c.id} onPress={() => setCategory(category === c.id ? '' : c.id)} />)}
-      </ScrollRow>
-      {list.cities.length || city ? (
+      {categories.length ? (
+        <>
+          <Text style={[type.overline, { color: t.sub, marginTop: 8 }]}>{TEXT.category.toUpperCase()}</Text>
+          <ScrollRow contentContainerStyle={{ columnGap: 8, paddingVertical: 8 }}>
+            <Pill label={TEXT.allCategories} active={!category} onPress={() => setCategory('')} />
+            {categories.map((c) => <Pill key={c.id} label={c.label} active={category === c.id} onPress={() => setCategory(category === c.id ? '' : c.id)} />)}
+          </ScrollRow>
+        </>
+      ) : null}
+      {tab === 'seva' ? <Text style={[type.small, { color: t.sub, marginTop: 4 }]}>{TEXT.sevaNote}</Text> : null}
+      {tab === 'satsang' ? <Text style={[type.small, { color: t.sub, marginTop: 4 }]}>{TEXT.satsangNote}</Text> : null}
+      {tab === 'ardas' ? <Text style={[type.small, { color: t.sub, marginTop: 4 }]}>{TEXT.ardasNote}</Text> : null}
+      {tab !== 'ardas' && (list.cities.length || city) ? (
         <>
           <Text style={[type.overline, { color: t.sub, marginTop: 8 }]}>{TEXT.city.toUpperCase()}</Text>
           <ScrollRow contentContainerStyle={{ columnGap: 8, paddingVertical: 8 }}>

@@ -8,7 +8,7 @@ import { Divider, EmptyOffline, EmptySearch } from '@/art';
 import { StateNote } from '@/page/parts';
 import { shareWords } from '@/share';
 import { API_URL, useContent } from '@/content';
-import { LIMITS, REASONS, TEXT, categoryLabel, contactRows, endsText, parsePost, placeText, postedText, shareMessage, typeLabel, type Post, type ReasonId } from '@/kirat/logic';
+import { LIMITS, REASONS, TEXT, contactRows, parsePost, shareMessage, typeLabel, whenText, whoText, type Post, type ReasonId } from '@/kirat/logic';
 
 // One Kirat post (feat_kirat). Contact details are shown as text and copied with a button: Sangat Saathi does not open
 // the phone, WhatsApp or email app. Share sends the post's words; Report tells the admin, who reads every report.
@@ -66,27 +66,33 @@ export default function KiratPost() {
   };
 
   const rows = contactRows(post);
-  const when = [postedText(post.postedAt), endsText(post.expiresAt)].filter(Boolean).join(' · ');
+  const when = whenText(post);
+  const isArdas = post.type === 'ardas-request';
   return (
     <Screen>
       {title}
       <Text style={[type.overline, { color: t.icon }]}>{typeLabel(post.type).toUpperCase()}</Text>
       <Text accessibilityRole="header" style={[typo('title', post.title), { color: t.ink, marginTop: 4 }]}>{post.title}</Text>
-      <Text style={[type.small, { color: t.sub, marginTop: 6 }]}>{[categoryLabel(post.category), placeText(post)].filter(Boolean).join(' · ')}</Text>
+      <Text style={[type.small, { color: t.sub, marginTop: 6 }]}>{isArdas ? `${TEXT.ardasShownAs}: ${whoText(post)}` : whoText(post)}</Text>
       {when ? <Text style={[type.small, { color: t.sub, marginTop: 2 }]}>{when}</Text> : null}
       <Text selectable style={[typo('reading', post.description), { color: t.ink, marginTop: 16 }]}>{post.description}</Text>
+      {post.tab === 'seva' ? <Text style={[type.small, { color: t.sub, marginTop: 12 }]}>{TEXT.sevaNote}</Text> : null}
 
-      <Divider />
-      <Text accessibilityRole="header" style={[type.heading, { color: t.ink }]}>{TEXT.contactTitle}</Text>
-      {post.contactName ? <Text style={[type.bodyStrong, { color: t.ink, marginTop: 8 }]}>{post.contactName}</Text> : null}
-      {rows.map((r) => (
-        <Card key={r.kind} style={{ marginTop: 12 }}>
-          <Text style={[type.overline, { color: t.sub }]}>{r.label.toUpperCase()}</Text>
-          <Text selectable style={[type.bodyStrong, { color: t.ink, marginTop: 4, marginBottom: 10 }]}>{r.value}</Text>
-          <Button title={r.button} tone="ghost" icon="copy-outline" onPress={() => copy(r.value, r.done)} />
-        </Card>
-      ))}
-      <Text accessibilityLiveRegion="polite" style={[type.small, { color: copied ? t.ink : t.sub, marginTop: 10 }]}>{copied || TEXT.contactNote}</Text>
+      {isArdas ? null : (
+        <>
+          <Divider />
+          <Text accessibilityRole="header" style={[type.heading, { color: t.ink }]}>{TEXT.contactTitle}</Text>
+          {post.contactName ? <Text style={[type.bodyStrong, { color: t.ink, marginTop: 8 }]}>{post.contactName}</Text> : null}
+          {rows.map((r) => (
+            <Card key={r.kind} style={{ marginTop: 12 }}>
+              <Text style={[type.overline, { color: t.sub }]}>{r.label.toUpperCase()}</Text>
+              <Text selectable style={[type.bodyStrong, { color: t.ink, marginTop: 4, marginBottom: 10 }]}>{r.value}</Text>
+              <Button title={r.button} tone="ghost" icon="copy-outline" onPress={() => copy(r.value, r.done)} />
+            </Card>
+          ))}
+          <Text accessibilityLiveRegion="polite" style={[type.small, { color: copied ? t.ink : t.sub, marginTop: 10 }]}>{copied || (post.type === 'satsang' ? `${TEXT.satsangNote} ${TEXT.contactNote}` : TEXT.contactNote)}</Text>
+        </>
+      )}
 
       <View style={{ marginTop: 20 }}>
         <Button title={TEXT.share} icon="share-outline" onPress={() => { shareWords({ title: post.title, message: shareMessage(post) }); }} />

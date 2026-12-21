@@ -75,10 +75,38 @@ The menu shows the number of posts waiting and the Feature check lists the switc
 Reports show under each post (reason, note, time); **Reported** is a view of its own. Posts are kept in
 `DATA_DIR/kirat.json` (mode 600, never committed) and are not part of Export all content.
 
+## Extra tabs: Seva, Satsang, Ardas (same switch `feat_kirat`)
+
+Three more tabs, after Jobs, Businesses and Services, and Requests. They use the same API, the same plain-text rules, the
+same rate limits, the same report button and the same admin page. **Nothing is public until an admin approves it.**
+
+| Kind (`type`) | Tab | What it holds | Ends |
+| --- | --- | --- | --- |
+| `seva-offer` (Seva offered), `seva-request` (Seva needed) | Seva | title, description, a seva category (langar, upkeep, driving, visiting, errands, teaching, repairs, care, other), city, country, contact, consent | 45 days after approval |
+| `satsang` | Satsang | title, description, venue (3 to 120), date `YYYY-MM-DD`, optional time `HH:MM`, city, country, contact, consent | after its date (see below) |
+| `ardas-request` | Ardas | title, description, a **first name only** (letters, no spaces) or `anonymous: true`, consent | 45 days after approval |
+
+- **Ardas requests** collect no phone, email, place or category. The first name has letters only (no spaces, digits or
+  symbols), 2 to 30 characters; an anonymous request keeps no name at all. Phone numbers and email addresses in the title or
+  description are refused (the words are shown to everyone). The public API never returns a contact or place for one, even if a
+  stored file held it, and the app drops them again when reading. The admin reads every request before approving it.
+- **Satsang** is public until its date has passed: it ends 36 hours after midnight (UTC) of its date, so it is still shown on
+  the day itself anywhere in the world. A new satsang cannot be dated in the past (yesterday is allowed, for time zones) or more
+  than 366 days ahead. An admin cannot approve a satsang whose date has gone (edit the date first). The list shows the soonest
+  first. Approved satsangs that ended are deleted 30 days later, like other ending posts.
+- **Seva** is free service: Kirat has no donations, payments, bookings or family directory, and says so on the screens.
+- Businesses, services and requests still never end; jobs still end after 45 days.
+- Existing admin editing: the dialog shows the fields of the chosen kind; changing the kind removes fields the new kind does not
+  have (a phone number on a post turned into an ardas request is deleted, not kept).
+- `GET /api/kirat` also returns `sevaCategories`.
+
+Words on the new tabs are English only (see `WORKER-REPORT.md` for the Punjabi and Hindi drafts that need a native reader).
+
 ## Tests
 
 `npm run test:kirat`, also part of `cd backend && npm test`: `backend/kirat.test.js` (rules, API, admin, expiry, rate limits,
-logs) and `src/kirat/logic.test.mjs` (the app agrees with the server; screens exist and follow the rules).
+logs), `backend/kirat-extra.test.js` (seva, satsang and ardas: rules, public shape, approval, expiry by date, reports, admin
+edits, rate limit) and `src/kirat/logic.test.mjs` (the app agrees with the server; screens exist and follow the rules).
 
 ## Not done on purpose
 

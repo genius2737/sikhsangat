@@ -30,7 +30,68 @@ test('tabs, types, categories, reasons and limits are the same as the backend', 
   assert.deepEqual(L.REASONS.map((x) => [x.id, x.label]), B.REASONS.map((x) => [x.id, x.label]));
   for (const k of Object.keys(L.LIMITS)) assert.equal(L.LIMITS[k], B.LIMITS[k], k);
   assert.equal(L.JOB_DAYS, B.JOB_DAYS);
-  assert.deepEqual(L.TABS.map((x) => x.label), ['Jobs', 'Businesses and Services', 'Requests']);
+  assert.deepEqual(L.SEVA_CATEGORIES.map((x) => [x.id, x.label]), B.SEVA_CATEGORIES.map((x) => [x.id, x.label]));
+  assert.deepEqual(L.TABS.map((x) => x.label), ['Jobs', 'Businesses and Services', 'Requests', 'Seva', 'Satsang', 'Ardas']);
+});
+
+const inDays = (n) => L.dateText(Date.now() + n * 24 * 3600 * 1000);
+const ardasDraft = (over = {}) => ({ ...L.emptyDraft('ardas-request'), title: 'Ardas for my mother', description: 'Please join in an ardas for my mother.', firstName: 'Harpreet', consent: true, ...over });
+const satsangDraft = (over = {}) => ({ ...L.emptyDraft('satsang'), title: 'Weekly satsang', description: 'Kirtan and katha, langar after.', venue: 'Gurdwara hall', startsOn: inDays(10), startTime: '18:30', city: 'Surrey', country: 'Canada', phone: '+1 604 555 0123', consent: true, ...over });
+const sevaDraft = (over = {}) => ({ ...L.emptyDraft('seva-offer'), title: 'Lifts on Sundays', description: 'Free lifts to the gurdwara.', category: 'driving', city: 'Surrey', country: 'Canada', whatsapp: '+1 604 555 0199', consent: true, ...over });
+
+test('seva, satsang and ardas: good drafts pass both checks, and the payloads hold only their own fields', () => {
+  for (const d of [ardasDraft(), ardasDraft({ anonymous: true, firstName: '' }), satsangDraft(), satsangDraft({ startTime: '' }), sevaDraft(), sevaDraft({ type: 'seva-request', category: 'other' })]) {
+    assert.equal(L.draftError(d), null, JSON.stringify(d));
+    assert.doesNotThrow(() => B.cleanPost(L.buildPayload(d)), JSON.stringify(d));
+  }
+  assert.deepEqual(Object.keys(L.buildPayload(ardasDraft())).sort(), ['anonymous', 'consent', 'description', 'firstName', 'title', 'type']);
+  assert.deepEqual(Object.keys(L.buildPayload(satsangDraft())).sort(), ['city', 'consent', 'contactName', 'country', 'description', 'email', 'phone', 'startTime', 'startsOn', 'title', 'type', 'venue', 'whatsapp']);
+  assert.deepEqual(Object.keys(L.buildPayload(sevaDraft())).sort(), ['category', 'city', 'consent', 'contactName', 'country', 'description', 'email', 'phone', 'title', 'type', 'whatsapp']);
+  assert.equal(L.buildPayload(ardasDraft({ anonymous: true, firstName: 'Harpreet' })).firstName, '', 'an anonymous request sends no name');
+  assert.ok(!('phone' in L.buildPayload(ardasDraft({ phone: '+1 604 555 0123' }))), 'an ardas request sends no contact');
+});
+
+test('the app and the backend refuse the same seva, satsang and ardas drafts, naming the same field', () => {
+  const cases = [
+    ardasDraft({ firstName: '' }), ardasDraft({ firstName: 'Harpreet Kaur' }), ardasDraft({ firstName: 'Har3' }), ardasDraft({ firstName: 'H' }), ardasDraft({ firstName: 'x'.repeat(31) }),
+    ardasDraft({ description: 'Call me on 604 555 0123 please for the ardas' }), ardasDraft({ title: 'Mail a@b.co about it' }), ardasDraft({ consent: false }), ardasDraft({ title: 'ab' }), ardasDraft({ description: 'short' }),
+    satsangDraft({ venue: '' }), satsangDraft({ venue: 'v'.repeat(121) }), satsangDraft({ startsOn: '' }), satsangDraft({ startsOn: '2027-02-30' }), satsangDraft({ startsOn: '15/01/2027' }), satsangDraft({ startsOn: inDays(-5) }), satsangDraft({ startsOn: inDays(400) }),
+    satsangDraft({ startTime: '25:00' }), satsangDraft({ startTime: '6pm' }), satsangDraft({ city: '' }), satsangDraft({ phone: '' }), satsangDraft({ consent: false }),
+    sevaDraft({ category: '' }), sevaDraft({ category: 'food' }), sevaDraft({ whatsapp: '', phone: '', email: '' }), sevaDraft({ consent: false }),
+    { ...L.emptyDraft('hiring'), title: 'Cook needed', description: 'Weekend cook wanted.', category: 'driving', city: 'Surrey', country: 'Canada', phone: '+1 604 555 0123', consent: true },
+  ];
+  for (const c of cases) {
+    const a = L.draftError(c);
+    let b = null; try { B.cleanPost({ ...c }); } catch (e) { b = e.field; }
+    assert.ok(a, `the app accepted ${JSON.stringify(c)}`);
+    assert.ok(b, `the backend accepted ${JSON.stringify(c)}`);
+    assert.equal(a.field, b, `field for ${JSON.stringify(c)}`);
+    assert.ok(a.msg.length > 10 && !/undefined|\[object/.test(a.msg), `message for ${JSON.stringify(c)}`);
+  }
+  assert.equal(L.draftError(satsangDraft({ startsOn: inDays(0) })), null);
+});
+
+test('parsePost reads the new kinds: an anonymous request has no name; a satsang needs a real date', () => {
+  const a = L.parsePost({ id: 'a1', type: 'ardas-request', title: 'Ardas', description: 'Please join', firstName: 'Harpreet', anonymous: true, postedAt: 1, expiresAt: 2 });
+  assert.equal(a.firstName, ''); assert.equal(a.anonymous, true); assert.equal(L.whoText(a), 'Anonymous');
+  const n = L.parsePost({ id: 'a2', type: 'ardas-request', title: 'Ardas', description: 'Please join', firstName: 'Harpreet', anonymous: false });
+  assert.equal(L.whoText(n), 'Harpreet'); assert.equal(n.tab, 'ardas');
+  assert.equal(L.parsePost({ id: 's1', type: 'satsang', title: 'Satsang', description: 'd', startsOn: 'soon' }), null);
+  const s = L.parsePost({ id: 's1', type: 'satsang', title: 'Satsang', description: 'd', venue: 'Hall', startsOn: '2027-01-15', startTime: '18:30', city: 'Surrey', country: 'Canada' });
+  assert.equal(L.satsangWhen(s), '15 January 2027, 18:30'); assert.equal(L.whoText(s), 'Hall · Surrey, Canada'); assert.equal(s.tab, 'satsang');
+  assert.equal(L.whenText(s, Date.UTC(2027, 0, 15, 9)), 'Today · 15 January 2027, 18:30');
+  assert.equal(L.whenText(s, Date.UTC(2027, 0, 14, 9)), 'Tomorrow · 15 January 2027, 18:30');
+  const v = L.parsePost({ id: 'v1', type: 'seva-offer', title: 'Lifts', description: 'd', category: 'driving', city: 'Surrey', country: 'Canada' });
+  assert.equal(L.categoryLabel('driving', v.type), 'Driving and lifts'); assert.equal(L.categoryLabel('driving', 'hiring'), '');
+  assert.deepEqual(L.categoriesOfTab('satsang'), []); assert.deepEqual(L.categoriesOfTab('ardas'), []); assert.equal(L.categoriesOfTab('seva'), L.SEVA_CATEGORIES); assert.equal(L.categoriesOfTab('jobs'), L.CATEGORIES);
+});
+
+test('sharing an ardas request gives no contact, a satsang gives its date and venue', () => {
+  const a = L.parsePost({ id: 'a1', type: 'ardas-request', title: 'Ardas for my mother', description: 'Please join.', firstName: 'Harpreet', phone: '+1 604 555 0123' });
+  const m = L.shareMessage(a);
+  assert.ok(m.startsWith('Ardas for my mother\nArdas request · Harpreet\n\nPlease join.') && !/604|Phone/.test(m));
+  const s = L.parsePost({ id: 's1', type: 'satsang', title: 'Weekly satsang', description: 'Kirtan.', venue: 'Hall', startsOn: '2027-01-15', city: 'Surrey', country: 'Canada', phone: '+1 604 555 0123' });
+  assert.ok(L.shareMessage(s).includes('Satsang · 15 January 2027 · Hall · Surrey, Canada') && L.shareMessage(s).includes('Phone: +1 604 555 0123'));
 });
 
 test('a good draft passes the app check and the backend check; the payload is accepted as it is', () => {
@@ -113,7 +174,8 @@ test('sharing a post gives its words, with the contact the author agreed to show
 });
 
 test('words for each empty tab are helpful and no post is made up', () => {
-  for (const t of ['jobs', 'business', 'requests']) assert.ok(L.TEXT.emptyFor(t).length > 40);
+  for (const t of ['jobs', 'business', 'requests', 'seva', 'satsang', 'ardas']) assert.ok(L.TEXT.emptyFor(t).length > 40);
+  assert.ok(/free/.test(L.TEXT.emptyFor('seva')) && /ardas/.test(L.TEXT.emptyFor('ardas')) && /satsang/.test(L.TEXT.emptyFor('satsang')));
   assert.ok(/hiring/.test(L.TEXT.emptyFor('jobs')) && /list yours/.test(L.TEXT.emptyFor('business')) && /ask for it/.test(L.TEXT.emptyFor('requests')));
   assert.equal(L.TEXT.count(1, 1), '1 post'); assert.equal(L.TEXT.count(5, 5), '5 posts'); assert.equal(L.TEXT.count(40, 20), 'Showing 20 of 40 posts');
 });
@@ -139,7 +201,16 @@ test('Kirat is on More (its own switch), in the layout and in the app config', (
   assert.ok(read('src/more/sections.ts').includes("'/kirat'"));
   assert.ok(read('app/_layout.tsx').includes('name="kirat/index"'));
   assert.ok(/feat_kirat: 'on'/.test(read('src/content.tsx')));
-  assert.ok(B.TYPES.length === 5);
+  assert.ok(B.TYPES.length === 9);
+});
+
+test('no money anywhere: the words and screens have no donation, payment or booking, and no family directory', () => {
+  const words = JSON.stringify(L.TEXT) + ['app/kirat/index.tsx', 'app/kirat/[id].tsx', 'app/kirat/post.tsx'].map(read).join('\n');
+  for (const bad of [/\bdonate\b/i, /\bdonation (button|form)/i,/\bpay now\b/i, /\bcheckout\b/i, /\bbook (a|your|now)/i, /\bbooking (form|button)/i, /family (tree|directory)/i, /\bUPI\b/, /\bPayPal\b/i]) assert.ok(!bad.test(words), `found ${bad}`);
+  assert.ok(/no money|not a place to ask for or send money/i.test(words));
+  const post = read('app/kirat/post.tsx');
+  assert.ok(/shape === 'ardas'/.test(post) && /anonymous/.test(post) && /startsOn/.test(post), 'the form has the ardas and satsang fields');
+  assert.ok(/shape !== 'ardas' \? \(<>/.test(post), 'the contact block is only for kinds that have contact');
 });
 
 console.log(`\nkirat (app): ${n} groups passed`);
