@@ -18,4 +18,4 @@ Branch: feature/anhad-gurdwara
 ## Checks
 - `npm run test:gurdwara-follow`, `test:gurdwaras`, `test:chrome-i18n`: pass.
 - Backend `npm test`: `backend/test.js` could not complete here. Its server did not answer within the test's 15 s wait (ECONNREFUSED); server.js passes `node --check`, and starting the server on this disk takes over 30 s. Tests that ran before it (adminprobe, structure) and appconfig passed. Re-run on a faster disk.
-- Root `npm run typecheck`: see the last line of the final answer.
+- Root `npm run typecheck`: passes (no errors, exit 0).
