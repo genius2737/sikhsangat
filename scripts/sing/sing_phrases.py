@@ -316,6 +316,7 @@ def finish(lines, words, line_of, index_in_line, found, timing, y, method):
 # aligner times each of those words on the voice (it is exact about when, once it knows which words).
 MATCH_AT = 0.55          # a heard word this alike (0 to 1, by sound) or more counts for the word; less counts against it
 NOT_HEARD = -1.2         # a Gurbani word Whisper did not hear (swallowed, or merged into the next)
+MAX_PIECE_S = 25.0       # Whisper hears at most this much at a time
 EXTRA_HEARD = -1.5       # a word Whisper heard that is no Gurbani word here (a vocable, a mishearing)
 
 
@@ -398,19 +399,37 @@ def build_listen(y, timing, extra, model, tokenizer, aligner, torch, whisper):
             words.append(w); line_of.append(li); first_of_line.append(k == 0); index_in_line.append(k)
     ours = [roman(w) for w in words]
     toks = tokenizer(ours)
-    prompt = ' '.join(l['gur'] for l in lines[:6])[:400]
-    segs, _ = whisper.transcribe(y, language='pa', beam_size=5, vad_filter=True, condition_on_previous_text=False, initial_prompt=prompt)
+    # Whisper listens to one stretch of voice at a time (the voice stopping for a second splits them; a long one is cut
+    # at its quietest moment before 25 s), which keeps it to what is sung there.
+    hop = SR // FPS
+    n = len(y) // hop
+    rms = np.sqrt(np.add.reduceat(y[:n * hop] ** 2, np.arange(0, n * hop, hop)) / hop + 1e-12)
+    timed = [(float(o['start']), float(o['end'])) for o in timing.get('sequence', [])]
+    inside = np.zeros(n, bool)
+    for s0, e0 in timed:
+        inside[int(s0 * FPS):int(e0 * FPS)] = True
+    ref = float(np.median(rms[inside])) if inside.any() else float(np.median(rms))
+    pieces = []
+    for a0, b0 in stretches(y, ref):
+        while b0 - a0 > MAX_PIECE_S:
+            lo, hi = int((a0 + MAX_PIECE_S - 6) * FPS), int((a0 + MAX_PIECE_S) * FPS)
+            cut = (lo + int(np.argmin(rms[lo:hi]))) / FPS
+            pieces.append((a0, cut)); a0 = cut
+        pieces.append((a0, b0))
     found = []
-    for sg in segs:
-        heard = [roman(x) for x in sg.text.split() if any('\u0a00' <= c <= '\u0a7f' for c in x)]
+    for p0, p1 in pieces:
+        a, b = max(0.0, p0 - 0.3), min(len(y) / SR, p1 + 0.3)
+        clip = y[int(a * SR):int(b * SR)]
+        segs, _ = whisper.transcribe(clip, language='pa', beam_size=5, vad_filter=False, condition_on_previous_text=False)
+        text = ' '.join(x.text.strip() for x in segs)
+        heard = [roman(x) for x in text.split() if any('\u0a00' <= c <= '\u0a7f' for c in x)]
         if not heard:
             continue
         seq = text_decode(heard, ours, line_of, first_of_line, [l['_cost'] for l in lines])
         if not seq:
             continue
-        a, b = max(0.0, sg.start - 0.3), min(len(y) / SR, sg.end + 0.3)
-        got = align_words(model, aligner, torch, y[int(a * SR):int(b * SR)], [toks[w] for w, _ in seq])
-        print(f'  heard {sg.start:7.2f}-{sg.end:7.2f}: {sg.text.strip()}  ->  ' + ' '.join(words[w] for w, _ in seq) + ('' if got else '  (not timed)'), flush=True)
+        got = align_words(model, aligner, torch, clip, [toks[w] for w, _ in seq])
+        print(f'  heard {p0:7.2f}-{p1:7.2f}: {text}  ->  ' + ' '.join(words[w] for w, _ in seq) + ('' if got else '  (not timed)'), flush=True)
         if not got:
             continue
         for (w, was_heard), (s0, e0, sc) in zip(seq, got):
