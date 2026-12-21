@@ -1,12 +1,12 @@
 name: Sing demo
-# The Sing screen end to end in Google Chrome, on a sample kirtan from the live preview, with a test voice that sings the
+# The Sing screen end to end in Google Chrome, on each sample kirtan from the live preview, with a test voice that sings the
 # ragi's tune (scripts/sing-demo-web.mjs). Screenshots, the video, the take and demo.json are kept as the run's files.
 on:
   workflow_dispatch:
     inputs:
       track: { description: 'Kirtan track id', default: 'de2f62b5bd3d' }
   pull_request:
-    paths: ['app/sing/**', 'src/sing/**', 'scripts/sing-demo-web.mjs', '.github/workflows/sing-demo.yml']
+    paths: ['app/sing/**', 'src/sing/**', 'scripts/sing-demo-web.mjs', 'scripts/sing/samples/phrases/**', 'scripts/sing/check_phrases.py', '.github/workflows/sing-demo.yml']
 concurrency:
   group: sing-demo-${{ github.ref }}
   cancel-in-progress: true
@@ -14,6 +14,11 @@ permissions:
   contents: read
 jobs:
   demo:
+    # One machine per sample kirtan, side by side (a manual run can pick one).
+    strategy:
+      fail-fast: false
+      matrix:
+        track: ${{ fromJSON(inputs.track && format('["{0}"]', inputs.track) || '["de2f62b5bd3d","44338fa24b39","9f9cdc2af0e7"]') }}
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
@@ -27,12 +32,17 @@ jobs:
         env:
           SMOKE_DIR: ${{ github.workspace }}/../smoke
           SING_OUT: ${{ github.workspace }}/sing-demo-out
-          SING_TRACK: ${{ inputs.track || 'de2f62b5bd3d' }}
+          SING_TRACK: ${{ matrix.track }}
         run: node scripts/sing-demo-web.mjs
+      - name: Word timings against the subtitle line timings
+        if: always()
+        run: |
+          python3 scripts/sing/check_phrases.py --selftest
+          python3 scripts/sing/check_phrases.py --api https://sangat-saathi.genius2737.workers.dev --ids "${{ matrix.track }}" --dir scripts/sing/samples/phrases
       - name: Keep the demo
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: sing-demo
+          name: sing-demo-${{ matrix.track }}
           path: ${{ github.workspace }}/sing-demo-out
           retention-days: 14
