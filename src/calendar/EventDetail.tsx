@@ -7,10 +7,14 @@ import { useContent } from '@/content';
 import { useChrome } from '@/chrome/useChrome';
 import { useEventReminders } from './hooks';
 import { RemindMeButton } from './RemindersPanel';
-import { calendarOf, type CalEvent, CATEGORY_COLOR, countdown, daysUntil, formatDate, nextOccurrence, publicNote, REMINDER_HOUR, repeatLabel } from './logic';
+import { calendarOf, type CalEvent, countdown, dotColor, daysUntil, formatDate, nextOccurrence, publicNote, REMINDER_HOUR, repeatLabel } from './logic';
 
-export function CategoryDot({ event, size = 8 }: { event: CalEvent; size?: number }) {
-  return <View style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: CATEGORY_COLOR[event.category] }} />;
+// `on` is what the dot sits on, so its colour is picked to show there: the page, a card (with its pressed gold wash)
+// or the navy header of the detail sheet.
+export function CategoryDot({ event, size = 8, on = 'card' }: { event: CalEvent; size?: number; on?: 'page' | 'card' | 'navy' }) {
+  const t = useTheme();
+  const surfaces = on === 'page' ? [t.bg] : on === 'navy' ? [t.navy] : [t.card, t.sand];
+  return <View style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: dotColor(event.category, surfaces) }} />;
 }
 
 // Shown on starter dates the admin hasn't confirmed, so they are never presented as authoritative.
@@ -83,7 +87,7 @@ export function EventDetail({ event, onClose }: { event: CalEvent | null; onClos
               <Ionicons name="close" size={26} color={t.onNavy} />
             </Pressable>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-              <CategoryDot event={e} size={10} />
+              <CategoryDot event={e} size={10} on="navy" />
               <Text style={[type.overline, { color: t.accent }]}>{e.category.toUpperCase()}</Text>
             </View>
             <Text accessibilityRole="header" style={[type.display, { color: t.onNavy, marginTop: 6 }]}>{e.title}</Text>

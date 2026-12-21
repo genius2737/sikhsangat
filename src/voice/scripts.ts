@@ -4,7 +4,7 @@
 // Rules for every line here: plain words, no heavy Sanskrit, no Gurbani and no sacred words (the tests check this).
 // The Indian English voice reads the app's own English text, so it needs no script here.
 
-export const HI_REVIEW = 'needs review by a native speaker';
+export const HI_REVIEW = 'needs review by a native speaker'; // developer note, not shown in the app (?debug=1 only rule, src/debug.ts)
 
 // ---------- Learn Harmonium, Start here: one script per step id (src/harmonium/course.ts) ----------
 // `explain` is read in the learn part, `doing` when Now you try starts, `recap` at the end.

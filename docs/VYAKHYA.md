@@ -20,7 +20,7 @@ We are a mediator. Every item is a link, and every item names its **speaker** an
   - **Speaker picker** (one pill per speaker and source), **Play next** (every recording of that speaker, in the source's own numbering; tap any one to start there), **resume** (each recording goes back to where it was left; the series starts from the one left most recently) and a **sleep timer** (Off, 15, 30, 60 min, the player's own timer).
   - Recordings on a source page, each opening that source's player.
   - **Read the written vyakhya**, a small link to the Darpan page for this Ang (or the bani's first Ang).
-  - The credit line, and "Not yet checked by a granthi" on rows still under review.
+  - The credit line. "Not yet checked by a granthi" shows on rows still under review only with ?debug=1 (a developer note, src/debug.ts); users see the credit line alone.
   - When nothing is listed, a plain note: *No vyakhya is listed for this yet.*
 - **Vyakhya screen** (`app/vyakhya/index.tsx`, a card in More): the full player when katha is loaded, language and speaker filters, the seven Nitnem banis and the 35 Ang ranges (the opening banis, the 31 raags, then the closing saloks and savaiye), each with how much is listed or *None listed yet*. A row opens `app/vyakhya/topic.tsx?key=bani:2` or `?key=ang:14-93`, which shows the same panel and a button to read the path.
 - **Player:** the shared player (`src/listen/PlayerProvider.tsx`) has a new kind, `vyakhya`, that plays like a recording (seek, next and previous, lock screen with the speaker and source). The mini player opens the Vyakhya screen. `useVyakhyaResume` (in `app/_layout.tsx`) saves and restores the spot of katha recordings only.

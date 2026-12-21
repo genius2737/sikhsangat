@@ -4,6 +4,7 @@ import React, { useEffect, useState } from 'react';
 import { ScrollView, Text } from 'react-native';
 import { Redirect, router, Stack, useLocalSearchParams, type Href } from 'expo-router';
 import { GText, ListGroup, ListItem, type, useTheme, column } from '@/ui';
+import { plainRoman } from '@/paath/logic';
 import { StateNote } from '@/page/parts';
 import { EmptySaved } from '@/art';
 import { useContent } from '@/content';
@@ -60,7 +61,7 @@ export default function Keertan() {
       ) : !heads.data ? <Loading err={heads.err} retry={heads.retry} /> : (
         <ListGroup>
           {headings.map(({ h, i }) => (
-            <ListItem key={h.id} label={joinClosingMarks(`${i + 1}. ${h.gurmukhi}`)} detail={h.translit} onPress={() => router.push({ pathname: '/granths/keertan', params: { h: String(h.id) } })} />
+            <ListItem key={h.id} label={joinClosingMarks(`${i + 1}. ${h.gurmukhi}`)} detail={plainRoman(h.translit)} onPress={() => router.push({ pathname: '/granths/keertan', params: { h: String(h.id) } })} />
           ))}
         </ListGroup>
       )}

@@ -9,6 +9,7 @@ import { StateNote } from '@/page/parts';
 import { API_URL, useContent } from '@/content';
 import { LANGS, LANG_LABEL, MAX_QUESTION, TEXT, citationTarget, detectLanguage, parseAnswer, questionError, splitAnswer, thumbsDownBody, type Answer, type Lang, type Source } from '@/ask/logic';
 import { joinClosingMarks } from '@/reader/closing';
+import { plainRoman } from '@/paath/logic';
 
 // Ask Sangat Saathi (feat_ask_ai, off by default; the server also hides it while it has no key). A question goes to
 // POST /api/ask, which finds the sources and writes the answer (backend/ask.js). Each [n] in the answer opens its
@@ -119,7 +120,7 @@ export default function Ask() {
                 {s.kind === 'gurbani' ? (
                   <>
                     <Text style={{ fontFamily: fonts.gurmukhi, fontSize: 20, lineHeight: GURMUKHI_LINE(20), color: t.ink, marginTop: 4 }}>{joinClosingMarks(s.gurmukhi ?? '')}</Text>
-                    {s.translit ? <Text style={[type.small, { color: t.sub }]}>{s.translit}</Text> : null}
+                    {s.translit ? <Text style={[type.small, { color: t.sub }]}>{plainRoman(s.translit)}</Text> : null}
                     {s.english ? <Text style={[type.small, { color: t.ink, marginTop: 4 }]}>{s.english}</Text> : null}
                   </>
                 ) : (

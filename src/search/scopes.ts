@@ -29,7 +29,7 @@ export const SCOPES: Scope[] = [
   { id: 'gurdwaras', label: { en: 'Gurdwaras', pa: 'ਗੁਰਦੁਆਰੇ', hi: 'गुरुद्वारे' }, flags: ['historic_gurdwaras'], href: '/historic-gurdwaras' },
   { id: 'names', label: { en: 'Baby names', pa: 'ਬੱਚਿਆਂ ਦੇ ਨਾਮ', hi: 'बच्चों के नाम' }, flags: ['names'], href: '/names' },
   { id: 'radio', label: { en: 'Radio', pa: 'ਰੇਡੀਓ', hi: 'रेडियो' }, flags: ['radio'], href: '/radio' },
-  { id: 'other', label: { en: 'Other', pa: 'ਹੋਰ', hi: 'अन्य' }, flags: [], href: null },
+  { id: 'other', label: { en: 'App pages', pa: 'ਐਪ ਦੇ ਪੰਨੇ', hi: 'ऐप के पन्ने' }, flags: [], href: null },
 ];
 export const scopeById = (id: string) => SCOPES.find((s) => s.id === id) ?? null;
 

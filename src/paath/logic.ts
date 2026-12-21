@@ -45,9 +45,24 @@ export const BANI_NAMES: Record<number, string> = {
   ...MORE_BANI_NAMES, // the other 74 banis BaniDB lists (src/paath/baniNames.ts)
 };
 export const baniName = (id: number) => BANI_NAMES[id] ?? `Bani ${id}`;
-// The name a list or header shows: ours where there is one. BaniDB's spelling ("aradhaas", "ana(n)dh saahib") is for
-// typing and reading along, not a title; for a bani without our own name it is shown without its "(n)" marks.
-export const baniTitle = (id: number, translit: string) => BANI_NAMES[id] ?? translit.replace(/\(n\)/gi, 'n');
+// BaniDB's ASCII transliteration ("baa(n)Te", "ana(n)dh saahib || 1 ||") as plain reading text for a title or a search
+// result: "(n)" (tippi or bindi) is written n, the capitals BaniDB uses for some sounds (T, D, N, R, O) become small
+// letters, "^" goes, and the verse marks (|| and ॥, with the numbers between them, also chained as "|| 4 || 1 ||") go,
+// with a comma or semicolon left hanging before them. Sentence case. Only for titles and result rows: the reader's own
+// transliteration line keeps BaniDB's spelling, which is there to help pronounce, and Gurmukhi is never passed here.
+const MARK = '[|॥।]';
+const VERSE_MARKS = new RegExp(`${MARK}(?:[\\s0-9०-९੦-੯]*${MARK})*`, 'g');
+export function plainRoman(raw: unknown): string {
+  const s = String(raw ?? '').replace(/\(n\)/gi, 'n').replace(/\^/g, '')
+    .replace(VERSE_MARKS, ' ').replace(/\s+([,;:])/g, '$1').replace(/\s+/g, ' ').trim().replace(/[\s,;:]+$/, '').toLowerCase();
+  return s ? s[0].toUpperCase() + s.slice(1) : '';
+}
+// The same, with every word capitalised: for a name ("Baante").
+export const plainTitle = (raw: unknown) => plainRoman(raw).replace(/(^|\s)(\p{Ll})/gu, (_, a: string, c: string) => a + c.toUpperCase());
+
+// The name a list or header shows: ours where there is one (every bani BaniDB lists has one). BaniDB's spelling
+// ("aradhaas", "ana(n)dh saahib") is for typing, not a title; for an id we do not know it is shown as plain words.
+export const baniTitle = (id: number, translit: string) => BANI_NAMES[id] ?? plainTitle(translit);
 
 // ---------- languages ----------
 export type Lang = 'pa' | 'en' | 'hi';

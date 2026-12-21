@@ -117,25 +117,56 @@ export function textOn(fill: string, navy = light.navy) {
   return { fg, fill: nudge(fill, fg === WHITE ? BLACK : WHITE, (c) => contrast(c, fg) >= 4.5) };
 }
 
+// Which text colour goes on which surface. Every pair here reaches 4.5:1 (WCAG AA for normal text) in every palette,
+// with the design's accent or any admin accent; src/theme.test.mjs checks them all. Secondary text (`sub`) is for paper,
+// cards and washes, never the navy blocks, which take `onNavySub`. `gold` and the `art*` colours are never text.
+export const TEXT_ON = {
+  ink: ['bg', 'card', 'reader', 'sunk', 'sand', 'mint'],
+  sub: ['bg', 'card', 'reader', 'sunk', 'sand', 'mint'],
+  icon: ['bg', 'card', 'reader', 'sunk', 'sand', 'mint'], // also small text: source lines, links, numbers
+  danger: ['bg', 'card', 'reader', 'sunk', 'sand'],
+  onPrimary: ['primary'], // the main button's words
+  onAccent: ['accent'], // words on the gold fill: always the dark navy ink, never white
+  onNavy: ['navy'],
+  onNavySub: ['navy'],
+  accent: ['navy'], // gold words on the navy player and hero
+} as const satisfies Partial<Record<keyof Palette, readonly (keyof Palette)[]>>;
+export const AA_TEXT = 4.5;
+// Marks that are not text (event dots, small shapes) need 3:1 against what is next to them (WCAG 1.4.11).
+export const AA_GRAPHIC = 3;
+
+// The colour itself where it already shows at `min` on every surface; otherwise the nearest shade of it that does,
+// darker on light surfaces and lighter on dark ones. Give surfaces of one kind (all light or all dark).
+export function showOn(color: string, surfaces: readonly string[], min = AA_GRAPHIC): string {
+  const darkSurfaces = surfaces.every((s) => contrast(s, WHITE) > contrast(s, BLACK));
+  return nudge(color, darkSurfaces ? WHITE : BLACK, (c) => surfaces.every((s) => contrast(c, s) >= min));
+}
+
 // The palette for a mode with the admin accent applied. The design default returns the palette unchanged.
 export function accentPalette(base: Palette, isDark: boolean, value: unknown): Palette {
   const want = cleanAccent(value);
   if (want === DEFAULT_ACCENT) return base;
-  // The accent is also text and icons on the navy hero blocks (and on the dark background), so it needs
-  // 3:1 there; in light mode it must also stay visible on paper.
+  const reads = (fg: string, ...on: string[]) => on.every((s) => contrast(fg, s) >= AA_TEXT);
+  // The accent is also words on the navy blocks (and, in dark mode, on the page), so it needs 4.5:1 there; in light
+  // mode it must also stay visible on paper. A fill that light always takes the navy ink, so words on the gold are
+  // never white.
   const darkSurfaces = isDark ? [base.navy, base.card, base.bg] : [base.navy];
-  const onDark = (c: string) => darkSurfaces.every((s) => contrast(c, s) >= 3);
-  let a = nudge(want, WHITE, onDark);
+  let a = nudge(want, WHITE, (c) => reads(c, ...darkSurfaces));
   if (!isDark) a = nudge(a, BLACK, (c) => contrast(c, base.bg) >= 1.5);
-  // Darkening the fill for white text must not undo the 3:1 above; if it would, use navy text.
-  let on = textOn(a, base.navy);
-  if (!onDark(on.fill)) on = { fg: base.navy, fill: nudge(a, WHITE, (c) => contrast(c, base.navy) >= 4.5) };
+  const on = { fg: base.navy, fill: nudge(a, WHITE, (c) => reads(c, base.navy, ...darkSurfaces)) };
   a = on.fill;
-  const sand = isDark ? mix(a, base.bg, 0.82) : mix(a, WHITE, 0.73);
+  // The gold wash under rows and notes keeps every text colour readable: lifted toward white (light) or the night
+  // page (dark) until it does.
+  const washText = [base.ink, base.sub, base.danger];
+  const sand = isDark ? nudge(mix(a, base.bg, 0.82), BLACK, (c) => washText.every((x) => reads(x, c)))
+    : nudge(mix(a, WHITE, 0.73), WHITE, (c) => washText.every((x) => reads(x, c)));
   const p: Palette = { ...base, accent: a, onAccent: on.fg, sand };
-  if (isDark) return { ...p, primary: a, onPrimary: textOn(a, base.onPrimary).fg, icon: a };
-  // Light mode icons are a deeper shade of the accent, 3:1 on paper, cards and gold chips.
-  return { ...p, icon: nudge(a, BLACK, (c) => [base.bg, base.card, sand].every((s) => contrast(c, s) >= 3)) };
+  // Icons double as small text (source lines, links, numbers), so they reach 4.5:1 on every surface they sit on:
+  // a deeper shade of the accent in light mode, a lighter one in dark mode.
+  const iconOn = [base.bg, base.card, base.reader, base.sunk, base.mint, sand];
+  const icon = nudge(a, isDark ? WHITE : BLACK, (c) => reads(c, ...iconOn));
+  if (isDark) return { ...p, primary: a, onPrimary: textOn(a, base.onPrimary).fg, icon };
+  return { ...p, icon };
 }
 
 // ---------- Type ----------
