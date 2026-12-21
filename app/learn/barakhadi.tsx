@@ -84,7 +84,7 @@ export default function Barakhadi() {
   return (
     <Screen>
       <Stack.Screen options={{ title: 'Barakhadi' }} />
-      <P muted style={{ marginBottom: 8 }}>{LEARN_TITLE}: each letter with every vowel sign. Tap a sound to see it large, or practise one row. There is no recording for these sounds yet, so they are shown in English letters (not verified by ear).</P>
+      <P muted style={{ marginBottom: 8 }}>{LEARN_TITLE}: each letter with every vowel sign. Tap a sound to see it large, or practise one row. There is no recording for these sounds yet, so they are shown in English letters.</P>
       {detail ? (
         <Card>
           <View style={{ alignItems: 'center' }}>
