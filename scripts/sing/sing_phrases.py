@@ -246,8 +246,8 @@ def build(y, timing, extra, model, tokenizer, torch, vowels=(), aligner=None, wh
     lines += [dict(l, _cost=0.0 if str(l.get('why', '')).startswith(('search', 'first', 'rahao')) else OTHER_LINE) for l in extra if isinstance(l, dict) and l.get('gur')]
     lines = in_bani_order([l for l in lines if not heading(l['gur'])])
     if whisper is not None:
-        lines, words, line_of, index_in_line, found = build_listen(y, timing, extra, model, tokenizer, aligner, torch, whisper)
-        return finish(lines, words, line_of, index_in_line, found, timing, y, 'Whisper large-v3 hears the words of each stretch; they are matched to the Gurbani words (repeats and line moves); MMS_FA times each word on the Demucs voice')
+        lines, words, line_of, index_in_line, found, hidden = build_listen(y, timing, extra, model, tokenizer, aligner, torch, whisper)
+        return finish(lines, words, line_of, index_in_line, found, timing, y, hidden=hidden, method='Whisper large-v3 hears the words of each stretch; they are matched to the Gurbani words (repeats and line moves); MMS_FA times each word on the Demucs voice')
     words, line_of, first_of_line, index_in_line = [], [], [], []
     for li, l in enumerate(lines):
         ws = split_words(l['gur'])
@@ -352,7 +352,7 @@ def no_overlap(phrases):
             a['end'] = last['end']
 
 
-def finish(lines, words, line_of, index_in_line, found, timing, y, method):
+def finish(lines, words, line_of, index_in_line, found, timing, y, method, hidden=()):
     timed = [(float(o['start']), float(o['end'])) for o in timing.get('sequence', [])]
     # Phrases: words going on in order inside one line; anything else starts a new phrase.
     first_word = {}
@@ -377,7 +377,7 @@ def finish(lines, words, line_of, index_in_line, found, timing, y, method):
     # A single word on its own, or words squeezed onto a moment the aligner could not find them in (most scores near
     # nothing), would flash a line for a moment: left out.
     phrases = [p for p in phrases if len(p['words']) >= 2 and float(np.median([x['score'] for x in p['words']])) >= MIN_MEDIAN]
-    snap_to_voice(phrases, found, y)
+    snap_to_voice(phrases, list(found) + list(hidden), y)
     no_overlap(phrases)
     for p in phrases:
         del p['_line'], p['_last']
@@ -413,6 +413,7 @@ T_SAME_WORD = -2.5       # the same word again at once: singers hold a word, the
 T_PREV_LINE = -1.0       # back to the start of the line before (a couplet sung line A, line B, line A again)
 MIN_ALIKE = 0.5          # a stretch whose heard words match the Gurbani words less than this on average is left out
 LOW_ALIKE = 0.35         # a heard word less alike than this is never taken for a Gurbani word (it is a vocable or noise)
+SURE_LENGTH = 0.6        # a sure match is at least this long against the other (Latin letters)
 GOOD_ALIKE = 0.55        # a heard word at least this alike is a sure match; a stretch needs two of them (or one strong one)
 MAX_WORDS_PER_S = 5.0    # Whisper "hearing" more words a second than anyone sings is making them up
 
@@ -533,24 +534,37 @@ def text_decode(heard, ours, line_of, first_of_line, line_cost=None, after=None)
     w = max(range(W + 1), key=lambda x: best[J][x])
     total = best[J][w]
     got, j = [], J
+
+    def sure_q(q, h, o):
+        # A sure match also sounds about as long: a short heard word inside a long one ("laa" in "alaahi") is not sure.
+        return q if min(len(h), len(o)) >= SURE_LENGTH * max(len(h), len(o)) else min(q, GOOD_ALIKE - 0.01)
     while back[j][w] is not None:
         pj, pa, kind, q = back[j][w]
         if kind == 'pair':
+            q = sure_q(q, heard[pj], ours[w - 1] + ours[w])
             got += [(w, True, q, pj), (w - 1, True, q, pj)]
+        elif kind:
+            q = sure_q(q, heard[pj] + (heard[pj + 1] if j - pj == 2 else ''), ours[w])
+            got.append((w, kind, q, pj))
         elif kind is not None:
-            got.append((w, kind, q, pj if kind else None))
+            got.append((w, kind, q, None))
         j, w = pj, pa
     natural = lambda x, y: text_move(x, y, line_of, first_of_line, index_in_line) >= T_PREV_LINE
     in_lines = {}
     for b in range(W):
         in_lines.setdefault(ours[b], set()).add(line_of[b])
     telling = [len(in_lines[ours[b]]) < 3 for b in range(W)]  # ਕੋਈ, ਤੂ, ਹਮ stand in many lines: they say which line little
-    got = sure_runs(list(reversed(got)), line_of, natural, after, telling)
+    every = [e + (i,) for i, e in enumerate(reversed(got))]
+    got = sure_runs(every, line_of, natural, after, telling)
+    shown = {e[4] for e in got}
     sure = sum(1 for e in got if e[1] and e[2] >= GOOD_ALIKE)
     out = [(e[0], e[1]) for e in got]
     # For each word, the heard word it was surely matched to (to compare the two timings), or None.
     heard_at = [e[3] if e[1] and e[2] >= GOOD_ALIKE else None for e in got]
-    return out, sure, ((total / max(1, J)) if out else -9.0), heard_at
+    # Every word decoded, shown or not, in order: all are timed together, so a word left out still takes its own time
+    # and the next shown word does not stretch back over it.
+    full = [(e[0], e[1], e[4] in shown) for e in every]
+    return out, sure, ((total / max(1, J)) if out else -9.0), heard_at, full
 
 
 def sure_runs(got, line_of, natural, after=None, telling=None):
@@ -644,7 +658,7 @@ def build_listen(y, timing, extra, model, tokenizer, aligner, torch, whisper):
             cut = (lo + int(np.argmin(rms[lo:hi]))) / FPS
             pieces.append((a0, cut)); a0 = cut
         pieces.append((a0, b0))
-    found, after, second = [], None, []
+    found, hidden, after, second = [], [], None, []
     for p0, p1 in pieces:
         a, b = max(0.0, p0 - 0.3), min(len(y) / SR, p1 + 0.3)
         clip = y[int(a * SR):int(b * SR)]
@@ -659,17 +673,22 @@ def build_listen(y, timing, extra, model, tokenizer, aligner, torch, whisper):
         if not heard:
             continue
         decoded = text_decode(heard, ours, line_of, first_of_line, [l['_cost'] for l in lines], after)
-        seq, sure, per_word, heard_at = decoded
+        seq, sure, per_word, heard_at, full = decoded
         # Noise ("ਮੀਰੀ ਮੀਰੀ", a made-up rush of words) is left out: too little of it matched a Gurbani word for sure.
         if not keep_piece(decoded, heard, p0, p1):
             print(f'  heard {p0:7.2f}-{p1:7.2f}: {text}  ->  left out (sure {sure} of {len(heard)}, {per_word:.2f})', flush=True)
             continue
-        got = align_words(model, aligner, torch, clip, [toks[w] for w, _ in seq])
+        got = align_words(model, aligner, torch, clip, [toks[w] for w, _, _ in full])
         print(f'  heard {p0:7.2f}-{p1:7.2f}: {text}  ->  ' + ' '.join(words[w] for w, _ in seq) + ('' if got else '  (not timed)'), flush=True)
         if not got:
             continue
         after = seq[-1][0]
-        for (w, was_heard), (s0, e0, sc), j in zip(seq, got, heard_at):
+        heard_of = iter(heard_at)
+        for (w, was_heard, show), (s0, e0, sc) in zip(full, got):
+            if not show:
+                hidden.append((w, a + s0, a + e0, sc))
+                continue
+            j = next(heard_of)
             if j is not None:
                 second.append((a + s0) - (a + hw[j][1]))
             found.append((w, a + s0, a + e0, sc if was_heard else min(sc, 0.3)))
@@ -677,7 +696,7 @@ def build_listen(y, timing, extra, model, tokenizer, aligner, torch, whisper):
         d = np.abs(np.array(second))
         print(f'SECOND words {len(d)} median {np.median(d):.2f} s, 90% within {np.percentile(d, 90):.2f} s, '
               f'95% within {np.percentile(d, 95):.2f} s (aligner start against where Whisper heard the same word start)', flush=True)
-    return lines, words, line_of, index_in_line, found
+    return lines, words, line_of, index_in_line, found, hidden
 
 
 def selftest():
