@@ -48,6 +48,8 @@ let failed = 0, n = 0;
 const check = (cond, msg) => { n++; if (cond) console.log('ok  :', msg); else { failed++; console.error('FAIL:', msg); } };
 const json = (body) => ({ status: 200, contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': '*', 'Access-Control-Allow-Methods': '*' }, body: JSON.stringify(body) });
 const HARMONIUM = 'sangat-saathi:harmonium:v1';
+// The offer's heading with feat_sync_saved_simran on (its default): src/accounts/strings.ts guestTitleMore.
+const OFFER = 'This phone already has progress, saved items or Simran counts';
 
 async function open(browser, { on, keys, width, scheme = 'light' }) {
   const ctx = await browser.newContext({ viewport: { width, height: width < 600 ? 800 : 900 }, colorScheme: scheme });
@@ -118,7 +120,7 @@ try {
     await shot(page, `${width}-1-welcome`);
     await google.click();
     await page.waitForURL(/\/account/, { timeout: 15000 });
-    await page.getByText('This phone already has learning progress').waitFor({ timeout: 15000 });
+    await page.getByText(OFFER).waitFor({ timeout: 15000 });
     check(sent.google.client_id === 'web-client' && sent.google.scope === 'openid' && sent.google.nonce === 'one-time-number' && sent.google.redirect_uri === `${origin}/account`, 'Google is asked for the id only, with the one-time number and our address');
     check(sent.signin.length === 1 && sent.signin[0].idToken === 'header.claims.sig' && sent.signin[0].nonce === 'one-time-number', 'the token goes to the server to be checked');
     check(await page.getByText('Signed in with Google').isVisible(), 'the account screen shows the sign-in method');
@@ -126,11 +128,11 @@ try {
     check(sent.sync === 0, 'nothing is sent before the person agrees');
     check(await noSideScroll(page), 'account screen does not scroll sideways');
     await shot(page, `${width}-2-offer`);
-    await page.reload(); await page.getByText('This phone already has learning progress').waitFor({ timeout: 15000 });
+    await page.reload(); await page.getByText(OFFER).waitFor({ timeout: 15000 });
     await settle(page);
     check(sent.sync === 0, 'after a reload it still waits');
     await btn(page, 'Add this phone').click(); await settle(page);
-    check(sent.sync >= 1 && await page.getByText('This phone already has learning progress').count() === 0, 'Add this phone\'s progress joins it to the account');
+    check(sent.sync >= 1 && await page.getByText(OFFER).count() === 0, 'Add this phone\'s progress joins it to the account');
     check((await page.evaluate((k) => localStorage.getItem(k), HARMONIUM)).includes('H1'), 'the progress is still on the phone');
     await shot(page, `${width}-3-signed-in`);
     await page.getByText('Delete my account').first().click(); await settle(page, 1500);
