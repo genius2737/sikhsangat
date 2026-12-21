@@ -3158,8 +3158,8 @@ $('#gq').onkeydown = (e) => {
 const isSwitch = (f) => f.type === 'select' && f.options.length === 2 && f.options.includes('on') && f.options.includes('off');
 // Accent rules: a copy of accentPalette() in src/theme.ts, so the preview shows the colours the app really uses. Keep the two in sync.
 const DEFAULT_ACCENT = '#E3C06E', LEGACY_ACCENTS = ['#B7791F', '#F2B134'], HEX6 = /^#[0-9a-fA-F]{6}$/;
-const APP_LIGHT = { bg: '#F5EFE4', card: '#FFFDF8', navy: '#12303F', onPrimary: '#FDFAF3', accent: DEFAULT_ACCENT, onAccent: '#12303F', icon: '#7A5600', sand: '#F6EBCB' };
-const APP_DARK = { bg: '#0F1520', card: '#18202D', navy: '#1B2739', onPrimary: '#141B26', accent: DEFAULT_ACCENT, onAccent: '#12303F', icon: '#D9B766', sand: '#332B19' };
+const APP_LIGHT = { bg: '#F5EFE4', card: '#FFFDF8', reader: '#FDFAF3', sunk: '#EDE5D5', mint: '#E6ECE4', ink: '#12303F', sub: '#4E5C68', danger: '#9E3B2E', navy: '#12303F', onPrimary: '#FDFAF3', accent: DEFAULT_ACCENT, onAccent: '#12303F', icon: '#7A5600', sand: '#F6EBCB' };
+const APP_DARK = { bg: '#0F1520', card: '#18202D', reader: '#0D121B', sunk: '#0B1018', mint: '#1B2A27', ink: '#EBE3D0', sub: '#A3ADB9', danger: '#F0A093', navy: '#1B2739', onPrimary: '#141B26', accent: DEFAULT_ACCENT, onAccent: '#12303F', icon: '#D9B766', sand: '#332B19' };
 const cleanAccent = (v) => { const s = String(v ?? '').trim().toUpperCase(); return HEX6.test(s) && !LEGACY_ACCENTS.includes(s) ? s : DEFAULT_ACCENT; };
 const rgbOf = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
 const hexOf = (c) => '#' + c.map((v) => Math.round(v).toString(16).padStart(2, '0')).join('').toUpperCase();
@@ -3171,17 +3171,20 @@ const textOn = (fill, navy) => { const fg = contrast(fill, navy) >= contrast(fil
 function accentPalette(base, isDark, value) {
   const want = cleanAccent(value);
   if (want === DEFAULT_ACCENT) return base;
+  // Same rules as src/theme.ts accentPalette: every text pair reaches 4.5:1, words on the gold are the navy ink.
+  const reads = (fg, ...on) => on.every((s) => contrast(fg, s) >= 4.5);
   const darkSurfaces = isDark ? [base.navy, base.card, base.bg] : [base.navy];
-  const onDark = (c) => darkSurfaces.every((s) => contrast(c, s) >= 3);
-  let a = nudge(want, '#FFFFFF', onDark);
+  let a = nudge(want, '#FFFFFF', (c) => reads(c, ...darkSurfaces));
   if (!isDark) a = nudge(a, '#000000', (c) => contrast(c, base.bg) >= 1.5);
-  let on = textOn(a, base.navy);
-  if (!onDark(on.fill)) on = { fg: base.navy, fill: nudge(a, '#FFFFFF', (c) => contrast(c, base.navy) >= 4.5) };
+  const on = { fg: base.navy, fill: nudge(a, '#FFFFFF', (c) => reads(c, base.navy, ...darkSurfaces)) };
   a = on.fill;
-  const sand = isDark ? mixHex(a, base.bg, .82) : mixHex(a, '#FFFFFF', .73);
+  const washText = [base.ink, base.sub, base.danger];
+  const sand = isDark ? nudge(mixHex(a, base.bg, .82), '#000000', (c) => washText.every((x) => reads(x, c)))
+    : nudge(mixHex(a, '#FFFFFF', .73), '#FFFFFF', (c) => washText.every((x) => reads(x, c)));
   const p = { ...base, accent: a, onAccent: on.fg, sand };
-  if (isDark) return { ...p, primary: a, onPrimary: textOn(a, base.onPrimary).fg, icon: a };
-  return { ...p, icon: nudge(a, '#000000', (c) => [base.bg, base.card, sand].every((s) => contrast(c, s) >= 3)) };
+  const icon = nudge(a, isDark ? '#FFFFFF' : '#000000', (c) => reads(c, base.bg, base.card, base.reader, base.sunk, base.mint, sand));
+  if (isDark) return { ...p, primary: a, onPrimary: textOn(a, base.onPrimary).fg, icon };
+  return { ...p, icon };
 }
 // Accounts: counts only. Names, passwords and progress are never sent to the dashboard.
 async function showAccounts() {

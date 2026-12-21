@@ -29,6 +29,7 @@ import { InPageMark } from '@/inpage/Mark';
 import { pressedState } from '@/a11y';
 import { ScrollRow } from '@/ScrollRow';
 import { isDeadHere } from '@/links/useWebDead';
+import { DEBUG } from '@/debug';
 
 // The items the app may show (server rows, or the bundled seed when offline).
 export function useVyakhyaItems() {
@@ -145,7 +146,7 @@ function Body({ topic, ang, baniId, inReader, language }: { topic: Topic; ang?: 
                   <Ionicons name={now && listen.phase === 'playing' ? 'volume-high' : 'play-outline'} size={20} color={now ? t.accent : t.onNavy} />
                   <View style={{ flex: 1 }}>
                     <Text style={[typo('label', it.title), { color: t.onNavy }]} numberOfLines={2}>{it.title}</Text>
-                    <Text style={[typo('small', creditLine(it)), { color: t.onNavySub }]} numberOfLines={1}>{`${creditLine(it)}${left ? ` · ${TEXT.resumeAt} ${clock(left)}` : ''}${it.checked ? '' : ` · ${TEXT.notChecked}`}`}</Text>
+                    <Text style={[typo('small', creditLine(it)), { color: t.onNavySub }]} numberOfLines={1}>{`${creditLine(it)}${left ? ` · ${TEXT.resumeAt} ${clock(left)}` : ''}${DEBUG && !it.checked ? ` · ${TEXT.notChecked}` : ''}`}</Text>
                   </View>
                 </Pressable>
               );

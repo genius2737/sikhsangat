@@ -9,7 +9,7 @@ import { RemindersPanel } from '@/calendar/RemindersPanel';
 import { useContent } from '@/content';
 import { nanakshahiSpan } from '@/calendar/nanakshahi';
 import { calendarLine, monthsLine } from '@/review/sangrand';
-import { addMonths, calendarOf, type CalEvent, CATEGORIES, CATEGORY_COLOR, countdown, eventsInMonth, FILTERS, type FilterKey, filterEvents, formatDate, monthGrid, monthTitle, NEXT_COUNT, nextEvents, upcoming } from '@/calendar/logic';
+import { addMonths, calendarOf, type CalEvent, CATEGORIES, countdown, dotColor, eventsInMonth, FILTERS, type FilterKey, filterEvents, formatDate, monthGrid, monthTitle, NEXT_COUNT, nextEvents, upcoming } from '@/calendar/logic';
 import { pressedState } from '@/a11y';
 import { ScrollRow } from '@/ScrollRow';
 import { ScopedBox, useScoped } from '@/search/Scoped';
@@ -145,7 +145,7 @@ export default function CalendarScreen() {
                     <Text style={[evs.length ? type.bodyStrong : type.body, { color: sel ? t.onPrimary : t.ink }]}>{day}</Text>
                   </View>
                   <View style={{ flexDirection: 'row', gap: 2, height: 6, marginTop: 1 }}>
-                    {evs.slice(0, 3).map((e) => <CategoryDot key={e.id} event={e} size={7} />)}
+                    {evs.slice(0, 3).map((e) => <CategoryDot key={e.id} event={e} size={7} on="page" />)}
                   </View>
                 </Pressable>
               );
@@ -155,7 +155,7 @@ export default function CalendarScreen() {
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', columnGap: 16, rowGap: 4, paddingTop: 8 }} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
           {shownCats.map((c) => (
             <View key={c} style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-              <View style={{ width: 8, height: 8, borderRadius: radius.round, backgroundColor: CATEGORY_COLOR[c] }} />
+              <View style={{ width: 8, height: 8, borderRadius: radius.round, backgroundColor: dotColor(c, [t.bg]) }} />
               <Text style={[type.small, { color: t.sub }]}>{c}</Text>
             </View>
           ))}

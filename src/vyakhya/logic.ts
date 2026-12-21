@@ -96,7 +96,7 @@ export const TEXT = {
   language: 'Language',
   next: 'Play next',
   resumeAt: 'Resume at',
-  notChecked: 'Not yet checked by a granthi',
+  notChecked: 'Not yet checked by a granthi', // a developer note: shown with ?debug=1 only (src/debug.ts)
   credit: 'Vyakhya is shared by its sources, named on each item. We only link to them and are not affiliated with them.',
   off: 'Vyakhya is not switched on in this version of the app.',
   failedOpen: 'The browser could not be opened on this device.',

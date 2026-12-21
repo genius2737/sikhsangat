@@ -10,6 +10,7 @@ import { StatusBar } from 'expo-status-bar';
 import { useSafeKeepAwake } from '@/safeKeepAwake';
 import * as Clipboard from 'expo-clipboard';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { plainRoman } from '@/paath/logic';
 import { Button, GURMUKHI_LINE, MIN_TOUCH, fonts, radius, type, useA11yPass, useMotionOff, type IconName, type Palette } from '@/ui';
 import { StateNote } from '@/page/parts';
 import { Icon } from '@/art/Icon';
@@ -246,7 +247,7 @@ function Reading({ id, listId }: { id: number; listId: string }) {
             <View style={{ flexDirection: 'row', gap: 4 }}>
               {!following ? <BarButton t={t} icon={auto ? 'pause' : 'arrow-down'} label={auto ? S.stopScroll : S.autoScroll} active={auto} onPress={() => setAuto(!auto)} /> : null}
               <BarButton t={t} icon="text" label={S.textButton} a11y={S.textButtonLabel} active={panel === 'text'} expanded={panel === 'text'} onPress={() => setPanel(panel === 'text' ? null : 'text')} />
-              <BarButton t={t} icon={fav || foldersSaved ? 'heart' : 'heart-outline'} label={(favFolders ? foldersSaved : fav) ? SAVE.saved : SAVE.save} a11y={favFolders ? (foldersSaved ? SAVE.saved : SAVE.save) : fav ? S.unfavourite : S.favourite} active={fav || foldersSaved} onPress={() => (favFolders ? ref0 && save({ key: `shabad:${ref0.id}`, title: ref0.roman || `Shabad ${ref0.id}`, sub: ref0.ang ? S.ang(ref0.ang) : undefined }) : ref0 && update((s) => toggleFavourite(s, ref0)))} />
+              <BarButton t={t} icon={fav || foldersSaved ? 'heart' : 'heart-outline'} label={(favFolders ? foldersSaved : fav) ? SAVE.saved : SAVE.save} a11y={favFolders ? (foldersSaved ? SAVE.saved : SAVE.save) : fav ? S.unfavourite : S.favourite} active={fav || foldersSaved} onPress={() => (favFolders ? ref0 && save({ key: `shabad:${ref0.id}`, title: plainRoman(ref0.roman) || `Shabad ${ref0.id}`, sub: ref0.ang ? S.ang(ref0.ang) : undefined }) : ref0 && update((s) => toggleFavourite(s, ref0)))} />
               <BarButton t={t} icon="list" label={S.moreButton} a11y={S.moreButtonLabel} active={panel === 'more'} expanded={panel === 'more'} onPress={() => setPanel(panel === 'more' ? null : 'more')} />
             </View>
           </View>

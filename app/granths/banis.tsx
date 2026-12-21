@@ -13,6 +13,7 @@ import { ScopedBox, useScoped } from '@/search/Scoped';
 import { baniText } from '@/search/hooks';
 import { baniTitle } from '@/paath/logic';
 import { useRegroup } from '@/structure/tree';
+import { DEBUG } from '@/debug';
 
 export default function Banis() {
   const t = useTheme();
@@ -29,7 +30,7 @@ export default function Banis() {
     <ListItem
       key={b.id}
       label={b.gurmukhi || `Bani ${b.id}`}
-      detail={[baniTitle(b.id, b.translit), b.needsReview ? L.needsReview : ''].filter(Boolean).join(' · ')}
+      detail={[baniTitle(b.id, b.translit), DEBUG && b.needsReview ? L.needsReview : ''].filter(Boolean).join(' · ')}
       onPress={() => openTarget({ kind: 'bani', n: b.id, len: 's' })}
     />
   );
@@ -54,7 +55,7 @@ export default function Banis() {
               <ListItem
                 key={f.id}
                 label={L.folders[f.id]}
-                detail={`${f.banis.length}${f.needsReview ? ` · ${L.needsReview}` : ''}`}
+                detail={`${f.banis.length}${DEBUG && f.needsReview ? ` · ${L.needsReview}` : ''}`}
                 onPress={() => router.push({ pathname: '/granths/banis', params: { folder: f.id } })}
               />
             ))}

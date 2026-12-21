@@ -7,7 +7,7 @@ import { childrenOf, nameOf, type Tree, type TreeNode } from '../../backend/stru
 import { BaniRow, openBani } from '@/gutkas/components';
 import type { Strings } from '@/gutkas/strings';
 import { joinClosingMarks } from '@/reader/closing';
-import { baniTitle } from '@/paath/logic';
+import { baniTitle, plainRoman } from '@/paath/logic';
 
 export const openFolder = (id: string) => router.push({ pathname: '/granths/folder', params: { id } } as unknown as Href);
 
@@ -35,6 +35,6 @@ export function TreeTile({ tree, node, lang, detail }: { tree: Tree; node: TreeN
 
 export function TreeRow({ tree, node, lang, L, last }: { tree: Tree; node: TreeNode; lang: string; L: Strings; last?: boolean }) {
   if (node.kind === 'bani') return <BaniRow id={node.baniId!} gurmukhi={node.gurmukhi ?? ''} translit={node.translit ?? ''} title={node.renamed ? nameOf(node, lang) : undefined} L={L} last={last} />;
-  if (node.kind === 'keertan') return <ListItem icon="musical-notes" label={node.renamed ? nameOf(node, lang) : joinClosingMarks(node.gurmukhi ?? '')} detail={node.renamed ? node.gurmukhi : node.translit} onPress={() => press(node)} />;
+  if (node.kind === 'keertan') return <ListItem icon="musical-notes" label={node.renamed ? nameOf(node, lang) : joinClosingMarks(node.gurmukhi ?? '')} detail={node.renamed ? node.gurmukhi : plainRoman(node.translit)} onPress={() => press(node)} />;
   return <ListItem icon={iconOf(node)} label={nameOf(node, lang)} detail={count(tree, node)} onPress={() => press(node)} />;
 }

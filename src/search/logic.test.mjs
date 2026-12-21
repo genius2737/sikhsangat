@@ -35,7 +35,7 @@ test('a bani search lists banis first and drops look-alike baby names', () => {
 test('a baby name that is what was typed stays', () => {
   const hits = L.searchIndex(idx, 'sukhmani');
   const jump = L.jumpOf(hits, 'sukhmani');
-  const kept = L.withoutStrayNames(hits, jump, 'sukhmani');
+  const kept = L.withoutStrayNames(hits, 'sukhmani', L.gurbaniFound(hits, jump));
   assert.ok(hits.some((h) => h.item.kind === 'name' && /^sukhmani/i.test(h.item.title)) === kept.some((h) => h.item.kind === 'name' && /^sukhmani/i.test(h.item.title)));
 });
 test('the top row is not listed again under it', () => {
@@ -43,6 +43,135 @@ test('the top row is not listed again under it', () => {
   const jump = L.jumpOf(hits, 'japji');
   assert.ok(L.belowJump(hits, jump).every((h) => h.item.id !== jump.item.id));
   assert.equal(L.belowJump(hits, null), hits);
+});
+
+// ---------- review 14 Dec: grouped, Gurbani first, one row per thing, names only on a real name match ----------
+const kinds = (r) => r.groups.map((g) => g.kind);
+test('"Japji": Japji Sahib once, first, and no look-alike baby name such as Jagjeet', () => {
+  const r = run('Japji');
+  assert.equal(r.jump?.item.id, 'bani:2');
+  assert.equal(r.groups[0].kind, 'bani');
+  const titles = r.groups.flatMap((g) => g.hits.filter((h) => h.item.kind === 'bani').map((h) => h.item.title));
+  assert.equal(titles.filter((t) => t === 'Japji Sahib').length, 1);
+  const shown = r.groups.flatMap((g) => g.hits.map((h) => h.item.title));
+  assert.ok(!shown.includes('Jagjeet'), shown.join());
+  assert.ok(seed('names').some((n) => n.name === 'Jagjeet'), 'the seed list has a Jagjeet to leave out');
+});
+test('a name that begins as typed stays on a bani query, but below every Gurbani group', () => {
+  const r = run('jap');
+  assert.equal(r.groups[0].kind, 'bani');
+  const names = r.groups.find((g) => g.kind === 'name')?.hits ?? [];
+  assert.ok(names.length > 0 && names.every((h) => L.keyOf(h.item.title).key.startsWith('jap')), names.map((h) => h.item.title).join());
+  assert.ok(kinds(r).indexOf('name') > kinds(r).indexOf('bani'));
+});
+test('without Gurbani in the results, a baby name search works as before (sound-alike and meaning)', () => {
+  const r = run('jagjeet');
+  assert.equal(r.groups[0].kind, 'name');
+  assert.equal(r.groups[0].hits[0].item.title, 'Jagjeet');
+  assert.ok(r.groups[0].hits.length > 1, 'similar names are still offered when no bani fits');
+});
+test('Gurbani lines come right after banis, before every other group, even when another group scores higher', () => {
+  const line = { item: { id: 'line:1', kind: 'line', title: 'Anand bhaiaa meree maae', names: ['anand bhaiaa'], target: null, source: 'G' }, score: 0.5 };
+  const go = { item: { id: 'go:x', kind: 'go', title: 'Anand page', names: ['anand page'], target: { pathname: '/x' } }, score: 0.9 };
+  const bani = { item: { id: 'bani:10', kind: 'bani', title: 'Anand Sahib', names: ['anand sahib'], target: { pathname: '/bani/[id]', params: { id: '10' } } }, score: 0.95 };
+  assert.deepEqual(kinds(L.arrange([go, line, bani], 'zzzz')), ['bani', 'line', 'go']);
+});
+test('the same thing reached two ways is one row (same id); the best copy stays', () => {
+  const t = (id, title, score, target = { pathname: '/library/album', params: { album: 'A' } }, kind = 'track') => ({ item: { id, kind, title, names: [title], target }, score });
+  const out = L.dedupe([t('track:1', 'Japji Sahib', 0.7), t('track:1', 'Japji Sahib', 0.9), t('track:3', 'Japji Sahib', 0.6, { pathname: '/library/album', params: { album: 'B' } })]);
+  assert.deepEqual(out.map((h) => `${h.item.id}@${h.score}`), ['track:1@0.9', 'track:3@0.6']);
+  // Two rows with nothing to open are kept apart by their id.
+  const lines = L.dedupe([{ item: { id: 'line:1', kind: 'line', title: 'Sat naam', names: [], target: null }, score: 0.5 }, { item: { id: 'line:2', kind: 'line', title: 'Sat naam', names: [], target: null }, score: 0.5 }]);
+  assert.equal(lines.length, 2);
+  // arrange applies it: a bani given twice shows once.
+  const twice = [...L.searchIndex(idx, 'japji'), ...L.searchIndex(idx, 'japji')];
+  assert.equal(L.arrange(twice, 'japji').groups[0].hits.filter((h) => h.item.id === 'bani:2').length, 1);
+});
+test('one row per thing never hides a distinct result that only shares a title and a screen', () => {
+  const t = (id, title, kind, target) => ({ item: { id, kind, title, names: [title], target }, score: 0.8 });
+  const kept = (hits) => L.dedupe(hits).map((h) => h.item.id);
+  // Two recordings of one shabad (two ragis, or two in one album) open the same Kirtan Library search or album.
+  assert.equal(kept([t('kirtan:a', 'Mittar pyare noo', 'track', { pathname: '/kirtan-library', params: { q: 'Mittar pyare noo' } }), t('kirtan:b', 'Mittar pyare noo', 'track', { pathname: '/kirtan-library', params: { q: 'Mittar pyare noo' } })]).length, 2);
+  assert.equal(kept([t('track:1', 'Japji Sahib', 'track', { pathname: '/library/album', params: { album: 'A' } }), t('track:2', 'Japji  sahib', 'track', { pathname: '/library/album', params: { album: 'A' } })]).length, 2);
+  // Sangrand in two months, two Gurdwaras of one name, two baby names, two stations: one screen, still two results.
+  assert.equal(kept([t('event:1', 'Sangrand', 'event', { pathname: '/calendar' }), t('event:2', 'Sangrand', 'event', { pathname: '/calendar' })]).length, 2);
+  assert.equal(kept([t('gurdwara:1', 'Gurdwara Singh Sabha', 'go', { pathname: '/historic-gurdwaras', params: { q: 'Gurdwara Singh Sabha' } }), t('gurdwara:2', 'Gurdwara Singh Sabha', 'go', { pathname: '/historic-gurdwaras', params: { q: 'Gurdwara Singh Sabha' } })]).length, 2);
+  assert.equal(kept([t('name:1', 'Harpreet', 'name', { pathname: '/names' }), t('name:2', 'Harpreet', 'name', { pathname: '/names' })]).length, 2);
+  assert.equal(kept([t('radio:1', 'Live', 'radio', { pathname: '/radio' }), t('radio:2', 'Live', 'radio', { pathname: '/radio' })]).length, 2);
+  // A Gurbani line is one row when its Gurmukhi and the Ang it opens are the same...
+  const line = (id, gurmukhi, translit, ang) => ({ item: L.lineItems([{ id, gurmukhi, translit, english: '', hindi: '', source: 'G', ang, shabadId: 1 }], { pothi: false, sggs: true })[0], score: 0.8 });
+  assert.equal(kept([line(1, 'ਸਤਿ ਨਾਮੁ', 'sat naam', 1), line(2, 'ਸਤਿ  ਨਾਮੁ', 'sat naam ||', 1)]).length, 1);
+  // ...but not when the Gurmukhi differs (ਟ and ਤ read alike once BaniDB's capitals are small letters), or the Ang does.
+  assert.equal(kept([line(3, 'ਟਕ', 'Tak', 5), line(4, 'ਤਕ', 'tak', 5)]).length, 2);
+  assert.equal(kept([line(5, 'ਸਤਿ ਨਾਮੁ', 'sat naam', 1), line(6, 'ਸਤਿ ਨਾਮੁ', 'sat naam', 2)]).length, 2);
+});
+test('baby names on a Gurbani search: a real name match stays, for short and long text alike', () => {
+  const name = (id, title, gurmukhi) => ({ item: { id: 'name:' + id, kind: 'name', title, gurmukhi, names: [title, gurmukhi].filter(Boolean), target: { pathname: '/names' } }, score: 0.6 });
+  const hits = [name(1, 'Japjot', 'ਜਪਜੋਤ'), name(2, 'Jagjeet'), name(3, 'Jasleen')];
+  const names = (q) => L.withoutStrayNames(hits, q, true).map((h) => h.item.title);
+  assert.deepEqual(names('ja'), ['Japjot', 'Jagjeet', 'Jasleen'], 'two letters: every name that begins with them');
+  assert.deepEqual(names('jap'), ['Japjot']);
+  assert.deepEqual(names('japji'), []);
+  assert.deepEqual(names('japji sahib'), []);
+  assert.deepEqual(names('   '), [], 'nothing typed: nothing matches');
+  assert.deepEqual(L.withoutStrayNames(hits, 'japji', false).length, 3, 'without Gurbani every name stays');
+  // A weak Gurbani line (the server floor) does not count as Gurbani found.
+  assert.equal(L.gurbaniFound([{ item: { id: 'line:1', kind: 'line', title: 'x', names: [] }, score: 0.4 }]), false);
+  assert.equal(L.gurbaniFound([{ item: { id: 'line:1', kind: 'line', title: 'x', names: [] }, score: 0.8 }]), true);
+});
+test('no bani or Gurbani line title shows BaniDB\'s typing spelling ("aradhaas", "ana(n)dh", "baa(n)Te")', () => {
+  const b = L.baniItems(BANIS);
+  assert.equal(b.find((x) => x.id === 'bani:24').title, 'Ardas');
+  assert.equal(b.find((x) => x.id === 'bani:10').title, 'Anand Sahib');
+  for (const x of b) {
+    assert.ok(!/\(n\)|[a-z][A-Z]/.test(x.title), `bani ${x.id}: ${x.title}`);
+    assert.equal(x.target.params.title, x.title, 'the reader header gets the same clean name');
+    assert.notEqual(x.title, BANIS.find((r) => 'bani:' + r.id === x.id).en, `bani ${x.id} is not titled with BaniDB's spelling`);
+  }
+  assert.equal(L.baniTitleOf({ id: 999, en: 'baa(n)Te' }), 'Baante');
+  const [line] = L.lineItems(L.parseBaniDbLines({ verses: [{ verseId: 5, shabadId: 1, pageNo: 2, verse: { unicode: 'ਬਾਂਟੇ' }, source: { sourceId: 'G' }, transliteration: { english: 'har gun baa(n)Te ||', en: 'har gun baa(n)Te ||' } }] }), { pothi: false, sggs: true });
+  assert.equal(line.title, 'Har gun baante');
+  assert.ok(line.names.includes('har gun baa(n)Te ||'), 'the raw spelling is still searched');
+  // English bani names are searchable too ("Ghoriaan" finds bani 40).
+  assert.equal(run('ghoriaan').jump?.item.id, 'bani:40');
+});
+test('Recently opened: a bani saved under BaniDB\'s spelling is shown by its clean name; our own names stay', () => {
+  const nameOf = (id) => L.baniTitleOf(BANIS.find((b) => b.id === id) ?? { id });
+  const o = (id, title) => ({ key: 'bani:' + id, kind: 'bani', title, pathname: '/bani/[id]', params: { id: String(id), title }, at: 1 });
+  const h = { recent: [], lang: null, opened: [o(24, 'aradhaas'), o(10, 'ana(n)dh saahib'), o(2, 'Japji Sahib'), o(40, 'ghoReeaa'), { key: 'go:home', kind: 'go', title: 'Home', pathname: '/', at: 1 }] };
+  const r = L.retitleBanis(h, nameOf);
+  assert.deepEqual(r.opened.map((x) => x.title), ['Ardas', 'Anand Sahib', 'Japji Sahib', 'Ghoriaan', 'Home']);
+  assert.equal(r.opened[0].params.title, 'Ardas', 'the reader opens with the clean name in its header');
+  const clean = { ...h, opened: [o(2, 'Japji Sahib')] };
+  assert.equal(L.retitleBanis(clean, nameOf), clean, 'nothing to change: the same history');
+  assert.match(read('./hooks.ts'), /retitleBanis\(parseHistory\(raw\), baniNameById/);
+  assert.ok(!/BANIS\.find\(\(b\) => b\.id === id\)\?\.en/.test(read('./hooks.ts')), 'a bani opened is never named with BaniDB\'s spelling');
+});
+test('Recently opened: older titles in other shapes are cleaned; a Punjabi or Hindi name stays', () => {
+  const nameOf = (id) => L.baniTitleOf(BANIS.find((b) => b.id === id) ?? { id });
+  const spellings = (id) => { const b = BANIS.find((x) => x.id === id); return b ? [b.en, b.token] : []; };
+  const o = (id, title) => ({ key: 'bani:' + id, kind: 'bani', title, pathname: '/bani/[id]', params: { id: String(id), title }, at: 1 });
+  const basant = BANIS.find((b) => /basa\(n\)tu/.test(b.en));
+  assert.ok(basant, 'the bani list has raag basa(n)tu');
+  // An older version capitalised BaniDB's spelling ("Raag Basantu"): that is still BaniDB's spelling.
+  const oldCase = basant.en.replace(/\(n\)/g, 'n').replace(/\b\w/g, (c) => c.toUpperCase());
+  const h = { recent: [], lang: null, opened: [o(basant.id, oldCase), o(2, 'ਜਪੁਜੀ ਸਾਹਿਬ'), o(2, 'जपुजी साहिब'), o(10, '')] };
+  const r = L.retitleBanis(h, nameOf, spellings);
+  assert.deepEqual(r.opened.map((x) => x.title), [nameOf(basant.id), 'ਜਪੁਜੀ ਸਾਹਿਬ', 'जपुजी साहिब', 'Anand Sahib']);
+  assert.notEqual(nameOf(basant.id), oldCase);
+  // A Gurbani line saved with BaniDB's raw spelling reads as plain words; it still opens the same Ang.
+  const line = { key: 'line:7', kind: 'line', title: 'har gun gaavahi baa(n)Te || 1 ||', pathname: '/sggs', params: { ang: '12' }, at: 1 };
+  const l = L.retitleBanis({ recent: [], lang: null, opened: [line] }, nameOf).opened[0];
+  assert.equal(l.title, 'Har gun gaavahi baante');
+  assert.deepEqual([l.pathname, l.params], ['/sggs', { ang: '12' }]);
+  assert.match(read('./hooks.ts'), /retitleBanis\(parseHistory\(raw\), baniNameById, baniSpellings\)/);
+});
+test('plain labels: the screens group is "App pages", source chips never show a bare code', () => {
+  assert.equal(L.GROUP.go.en, 'App pages');
+  for (const k of L.KINDS) assert.ok(!/^Screens?$/i.test(L.GROUP[k].en));
+  for (const s of L.SOURCES) assert.ok(L.SOURCE_LABEL[s].en.length > 3, s);
+  const screen = read('../../app/search.tsx');
+  assert.ok(!/\$\{s\} · /.test(screen), 'the "Gurbani from" chips show the source name, not "G · …"');
 });
 
 // ---------- filters (job 211) ----------

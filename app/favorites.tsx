@@ -12,6 +12,7 @@ import { useRecordingChanges } from '@/library/hooks';
 import { getHukamnamaOn } from '@/api/banidb';
 import { LEGACY_NOTE, dateOfKey, isLegacyKey, loadSaved, orphans } from '@/favourites/savedHukam';
 import { NITNEM } from '@/data/nitnem';
+import { baniName, plainRoman } from '@/paath/logic';
 import { useSakhis } from '@/sakhis/hooks';
 import { useNamesById } from '@/names/hooks';
 import { shortlistIds } from '@/names/logic';
@@ -84,7 +85,7 @@ export default function Favorites() {
     const v = i < 0 ? '' : key.slice(i + 1);
     switch (kind) {
       case 'bani': {
-        const title = NITNEM.find((x) => String(x.id) === v)?.title || 'Bani ' + v;
+        const title = NITNEM.find((x) => String(x.id) === v)?.title || baniName(Number(v)); // every BaniDB bani has an English name
         return { key, kind, title, icon: 'book-outline', open: () => router.push({ pathname: '/bani/[id]', params: { id: v, title } }) };
       }
       case 'hukamnama': {
@@ -115,7 +116,10 @@ export default function Favorites() {
         if (kind === 'track' && changes.removed.has(v)) return { key, kind, title: state.favMeta[key]?.title || 'Recording', note: 'This recording was removed', gone: true, icon: 'heart-outline' };
         const to = routeFor(key);
         const icon: IconName = kind === 'news' ? 'newspaper-outline' : kind === 'video' ? 'play-circle-outline' : 'heart-outline';
-        return { key, kind, title: state.favMeta[key]?.title || key, note: kind === 'track' ? changes.ragi(v, state.favMeta[key]?.sub) : state.favMeta[key]?.sub, icon, open: to ? () => router.push({ pathname: to.pathname, params: to.params } as never) : undefined };
+        // A Shabad saved by an older version kept BaniDB's spelling ("har gun baa(n)Te ||"): shown as plain words.
+        const kept = state.favMeta[key]?.title || '';
+        const title = kind === 'shabad' && /\(n\)|[a-z][A-Z]|\|/.test(kept) ? plainRoman(kept) || kept : kept;
+        return { key, kind, title: title || key, note: kind === 'track' ? changes.ragi(v, state.favMeta[key]?.sub) : state.favMeta[key]?.sub, icon, open: to ? () => router.push({ pathname: to.pathname, params: to.params } as never) : undefined };
       }
       default:
         return { key, kind: 'other', title: key, icon: 'heart-outline' };
