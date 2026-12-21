@@ -47,12 +47,14 @@ export const BANI_NAMES: Record<number, string> = {
 export const baniName = (id: number) => BANI_NAMES[id] ?? `Bani ${id}`;
 // BaniDB's ASCII transliteration ("baa(n)Te", "ana(n)dh saahib || 1 ||") as plain reading text for a title or a search
 // result: "(n)" (tippi or bindi) is written n, the capitals BaniDB uses for some sounds (T, D, N, R, O) become small
-// letters, and the verse marks (|| and ॥, with the numbers between them) go. Sentence case. The reader's own
-// transliteration line keeps BaniDB's spelling, which is there to help pronounce.
+// letters, "^" goes, and the verse marks (|| and ॥, with the numbers between them, also chained as "|| 4 || 1 ||") go,
+// with a comma or semicolon left hanging before them. Sentence case. Only for titles and result rows: the reader's own
+// transliteration line keeps BaniDB's spelling, which is there to help pronounce, and Gurmukhi is never passed here.
+const MARK = '[|॥।]';
+const VERSE_MARKS = new RegExp(`${MARK}(?:[\\s0-9०-९੦-੯]*${MARK})*`, 'g');
 export function plainRoman(raw: unknown): string {
-  const s = String(raw ?? '').replace(/\(n\)/gi, 'n')
-    .replace(/(\|{1,2}|॥|।)\s*[0-9੦-੯]+\s*(\|{1,2}|॥|।)/g, ' ')
-    .replace(/[|॥।]+/g, ' ').replace(/\s+/g, ' ').trim().toLowerCase();
+  const s = String(raw ?? '').replace(/\(n\)/gi, 'n').replace(/\^/g, '')
+    .replace(VERSE_MARKS, ' ').replace(/\s+([,;:])/g, '$1').replace(/\s+/g, ' ').trim().replace(/[\s,;:]+$/, '').toLowerCase();
   return s ? s[0].toUpperCase() + s.slice(1) : '';
 }
 // The same, with every word capitalised: for a name ("Baante").

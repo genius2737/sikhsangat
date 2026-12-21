@@ -33,6 +33,8 @@ export const BANIS: BaniRow[] = (banisFile as { banis: BaniRow[] }).banis;
 const BANI_BY_ID = new Map(BANIS.map((b) => [b.id, b]));
 // The clean English name of a bani by id (never BaniDB's "aradhaas"); null for an id BaniDB does not list.
 const baniNameById = (id: number) => { const b = BANI_BY_ID.get(id); return b ? baniTitleOf(b) : null; };
+// BaniDB's own spellings of a bani's name, which an older version saved as its title ("raag basa(n)tu", "Raag Basantu").
+const baniSpellings = (id: number) => { const b = BANI_BY_ID.get(id); return b ? [b.en, b.token].filter(Boolean) as string[] : []; };
 export const baniText = (b: { id: number; gurmukhi?: string; translit?: string }) => {
   const known = BANI_BY_ID.get(b.id);
   return TEXT_OF.bani({ gurmukhi: b.gurmukhi, translit: b.translit, en: known?.en, hi: known?.hi, token: known?.token, also: BANI_NAMES[b.id] });
@@ -50,7 +52,7 @@ function ensureLoaded() {
   loaded = true;
   AsyncStorage.getItem(HISTORY_KEY)
     // Banis saved under BaniDB's spelling by an older version are shown by their clean name.
-    .then((raw) => { const saved = retitleBanis(parseHistory(raw), baniNameById); history = { ...saved, opened: mergeOpened(saved.opened, history.opened), recent: [...history.recent, ...saved.recent.filter((r) => !history.recent.includes(r))].slice(0, 12) }; emit(); })
+    .then((raw) => { const saved = retitleBanis(parseHistory(raw), baniNameById, baniSpellings); history = { ...saved, opened: mergeOpened(saved.opened, history.opened), recent: [...history.recent, ...saved.recent.filter((r) => !history.recent.includes(r))].slice(0, 12) }; emit(); })
     .catch(() => {});
 }
 // Entries recorded before the saved copy finished loading are kept, newest first.

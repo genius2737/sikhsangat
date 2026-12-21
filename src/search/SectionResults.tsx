@@ -162,10 +162,12 @@ export function SectionResults({ query, lang, scope, source, local, lines, jump,
       // In "everywhere", the jump row is already on top, a thing is listed once, and when Gurbani was found baby names
       // stay only on a real name match.
       if (scope !== 'all') return s;
-      const kept = withoutStrayNames(dedupe(s.hits), query, gurbani);
-      const trimmed = kept.length < s.hits.length;
+      const once = dedupe(s.hits);
+      const kept = withoutStrayNames(once, query, gurbani);
+      // Only names left out make the count unknown; a copy or the jump row taken out just lowers it.
+      const trimmed = kept.length < once.length;
       const hits = belowJump(kept, jump);
-      const total = trimmed ? hits.length : s.total - (kept.length - hits.length);
+      const total = trimmed ? hits.length : s.total - (s.hits.length - hits.length);
       return { ...s, hits, total, trimmed };
     }).filter((s) => s.total || s.loading || s.failed);
   }, [shownScopes.map((s) => s.id).join(), scope, source, query, lines, kirtan, library, names.names, names.total, names.loading, local, lists, jump, gurbani]); // eslint-disable-line react-hooks/exhaustive-deps

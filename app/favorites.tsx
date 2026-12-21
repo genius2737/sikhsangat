@@ -12,7 +12,7 @@ import { useRecordingChanges } from '@/library/hooks';
 import { getHukamnamaOn } from '@/api/banidb';
 import { LEGACY_NOTE, dateOfKey, isLegacyKey, loadSaved, orphans } from '@/favourites/savedHukam';
 import { NITNEM } from '@/data/nitnem';
-import { baniName } from '@/paath/logic';
+import { baniName, plainRoman } from '@/paath/logic';
 import { useSakhis } from '@/sakhis/hooks';
 import { useNamesById } from '@/names/hooks';
 import { shortlistIds } from '@/names/logic';
@@ -116,7 +116,10 @@ export default function Favorites() {
         if (kind === 'track' && changes.removed.has(v)) return { key, kind, title: state.favMeta[key]?.title || 'Recording', note: 'This recording was removed', gone: true, icon: 'bookmark-outline' };
         const to = routeFor(key);
         const icon: IconName = kind === 'news' ? 'newspaper-outline' : kind === 'video' ? 'play-circle-outline' : 'bookmark-outline';
-        return { key, kind, title: state.favMeta[key]?.title || key, note: kind === 'track' ? changes.ragi(v, state.favMeta[key]?.sub) : state.favMeta[key]?.sub, icon, open: to ? () => router.push({ pathname: to.pathname, params: to.params } as never) : undefined };
+        // A Shabad saved by an older version kept BaniDB's spelling ("har gun baa(n)Te ||"): shown as plain words.
+        const kept = state.favMeta[key]?.title || '';
+        const title = kind === 'shabad' && /\(n\)|[a-z][A-Z]|\|/.test(kept) ? plainRoman(kept) || kept : kept;
+        return { key, kind, title: title || key, note: kind === 'track' ? changes.ragi(v, state.favMeta[key]?.sub) : state.favMeta[key]?.sub, icon, open: to ? () => router.push({ pathname: to.pathname, params: to.params } as never) : undefined };
       }
       default:
         return { key, kind: 'other', title: key, icon: 'bookmark-outline' };

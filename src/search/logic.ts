@@ -370,14 +370,17 @@ export function withoutStrayNames(hits: Hit[], query: string, gurbani: boolean):
 }
 
 // The same thing reached two ways (a track saved on the phone and the server's copy, a line BaniDB returns twice, a
-// bani from two lists) is one row: the same id, or the same kind, title and place it opens. The best-scored copy stays.
-const sameThing = (it: Item) => `${it.kind}|${keyOf(it.title).key}|${it.target ? JSON.stringify(it.target) : it.id}`;
+// bani from two lists) is one row: the same id. A Gurbani line is also the same when its Gurmukhi and the Ang or Shabad
+// it opens are the same. Nothing else is matched by its title: two recordings of one shabad (by different ragis, or in
+// one album), two Gurdwaras or Sangrand in two months share a title and a screen, and are still two results.
+// The best-scored copy stays.
+const sameLine = (it: Item) => (it.kind === 'line' && it.target ? `${(it.gurmukhi || it.title).replace(/\s+/g, ' ').trim()}|${JSON.stringify(it.target)}` : null);
 export function dedupe(hits: Hit[]): Hit[] {
-  const ids = new Set<string>(), things = new Set<string>();
+  const ids = new Set<string>(), lines = new Set<string>();
   return [...hits].sort(byScore).filter((h) => {
-    const thing = sameThing(h.item);
-    if (ids.has(h.item.id) || things.has(thing)) return false;
-    ids.add(h.item.id); things.add(thing);
+    const line = sameLine(h.item);
+    if (ids.has(h.item.id) || (line && lines.has(line))) return false;
+    ids.add(h.item.id); if (line) lines.add(line);
     return true;
   });
 }
@@ -512,15 +515,29 @@ export const removeRecent = (h: History, query: string): History => ({ ...h, rec
 export function addOpened(h: History, o: Opened): History {
   return { ...h, opened: [o, ...h.opened.filter((x) => x.key !== o.key)].slice(0, MAX_OPENED) };
 }
-// "Recently opened" banis by their clean name: an older version saved some under BaniDB's spelling ("aradhaas").
-export function retitleBanis(h: History, nameOf: (id: number) => string | null): History {
+// BaniDB's typing spelling, as an older version saved it: with "(n)", a capital inside a word, verse marks, or all in
+// small Latin letters. A title in Gurmukhi or Hindi (a Punjabi or Hindi name) is never one.
+export const isBaniDbSpelling = (s: string) => /^[\x20-\x7e]+$/.test(s) && (/\(n\)|[a-z][A-Z]|\|/.test(s) || s === s.toLowerCase());
+// "Recently opened" banis by their clean name: an older version saved some under BaniDB's spelling ("aradhaas"), and
+// Gurbani lines with BaniDB's raw spelling ("har gun baa(n)Te ||"), now shown as plain words.
+export function retitleBanis(h: History, nameOf: (id: number) => string | null, spellingsOf: (id: number) => string[] = () => []): History {
   let changed = false;
   const opened = h.opened.map((o) => {
+    if (o.kind === 'line' && /^line:/.test(o.key) && o.title && isBaniDbSpelling(o.title) && /\(n\)|[a-z][A-Z]|\||\^/.test(o.title)) {
+      const title = plainRoman(o.title);
+      if (!title || title === o.title) return o;
+      changed = true;
+      return { ...o, title };
+    }
     const m = /^bani:(\d{1,4})$/.exec(o.key);
-    const name = m && o.kind === 'bani' ? nameOf(Number(m[1])) : null;
-    if (!name || (o.title === name && o.params?.title === name)) return o;
-    // Only a title that is BaniDB's spelling or empty is replaced; a name given elsewhere in the app stays.
-    if (o.title && !/\(n\)|[a-z][A-Z]/.test(o.title) && o.title !== o.title.toLowerCase()) return o;
+    const id = m && o.kind === 'bani' ? Number(m[1]) : null;
+    const name = id != null ? nameOf(id) : null;
+    if (id == null || !name || (o.title === name && (o.params?.title ?? name) === name)) return o;
+    // Only a title that is BaniDB's spelling (also as an older version capitalised it, "Raag Basantu") or empty is
+    // replaced; a name given elsewhere in the app, in any language, stays.
+    const same = (a: string, b: string) => plainRoman(a).toLowerCase() === plainRoman(b).toLowerCase();
+    const old = !o.title || isBaniDbSpelling(o.title) || spellingsOf(id).some((sp) => sp && same(o.title, sp));
+    if (!old) return o;
     changed = true;
     return { ...o, title: name, params: { ...(o.params ?? {}), title: name } };
   });

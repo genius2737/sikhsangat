@@ -151,7 +151,8 @@ test('chip labels are plain words: no "Other", "Screens" or bare letter codes (r
   assert.equal(SCOPES.find((s) => s.id === 'other').label.en, 'App pages');
   // On a Gurbani search, look-alike baby names leave the Baby names section; its "See all" then shows no count.
   const sec = read('./SectionResults.tsx');
-  assert.match(sec, /withoutStrayNames\(dedupe\(s\.hits\), query, gurbani\)/);
+  assert.match(sec, /const once = dedupe\(s\.hits\);\s*const kept = withoutStrayNames\(once, query, gurbani\)/);
+  assert.match(sec, /const trimmed = kept\.length < once\.length;/, 'a copy taken out keeps the count; only names left out hide it');
   assert.match(sec, /s\.trimmed \? `\$\{SS\.openIn\[lang\]\}/);
 });
 
