@@ -76,6 +76,13 @@ export function savedFirst(text: string | null, freshAlready: boolean): { news: 
 // even if it names a Gurdwara; one that only names a political office (minister, MLA) is 'political' unless it is also
 // about community life ("Minister joins langar seva on Gurpurab" stays). Everything else is 'general'. The calm view
 // leaves out 'political' only; the person can show all. Words can miss: the screen says so.
+// Sikh institutions (review of round 3): news of the SGPC, the Akal Takht and the other Takhts, a Jathedar, the DSGMC or
+// a Gurdwara committee is Sikh community news even when it names a party or an election in passing ("SGPC elections:
+// enrolment of Sikh voters opens", "Akal Takht summons Akali Dal chief", "SGPC president election"). It is
+// 'political' only when the headline is about state or national politics (a Lok Sabha, Vidhan Sabha or assembly vote,
+// a bypoll, seat sharing, a manifesto), or, for the SGPC and the committees, a named party fighting ("Akali Dal slams
+// AAP government over SGPC polls", "SAD names candidates for SGPC polls"). A Takht's or Jathedar's statement stays
+// whoever it names.
 // NATIVE CHECK NEEDED: the Punjabi and Hindi words below were written without a native reader.
 export type CalmKind = 'community' | 'political' | 'general';
 const alt = (words: string[]) => words.map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|');
@@ -95,8 +102,37 @@ const COMMUNITY_IN = new RegExp(alt([
   'गुरुद्वारा', 'गुरद्वारा', 'गुरपर्व', 'प्रकाश पर्व', 'नगर कीर्तन', 'कीर्तन', 'लंगर', 'सेवा', 'अरदास', 'समागम', 'बैसाखी', 'बंदी छोड़', 'होला मोहल्ला', 'आनंद कारज',
   'गतका', 'दस्तार', 'संगत', 'गुरबाणी', 'अखंड पाठ', 'सहज पाठ', 'शहीदी', 'विरासत', 'इतिहास',
 ]));
+// The Takhts and their Jathedars: their statements and edicts are Sikh community news, whoever they name.
+const TAKHT_EN = /\b(akal takht|takhts?|jathedars?|panj pyar[ea]s?|tankhai?yas?|tankhah|hukamnamas? (issued|from)|edict)\b/i;
+const TAKHT_IN = new RegExp(alt([
+  'ਅਕਾਲ ਤਖ਼ਤ', 'ਅਕਾਲ ਤਖਤ', 'ਤਖ਼ਤ ਸ੍ਰੀ', 'ਤਖਤ ਸ੍ਰੀ', 'ਤਖ਼ਤ ਸਾਹਿਬ', 'ਤਖਤ ਸਾਹਿਬ', 'ਜਥੇਦਾਰ', 'ਪੰਜ ਪਿਆਰੇ', 'ਤਨਖਾਹੀਆ', 'ਤਨਖ਼ਾਹੀਆ',
+  'अकाल तख्त', 'अकाल तख़्त', 'तख्त श्री', 'तख़्त श्री', 'तख्त साहिब', 'तख़्त साहिब', 'जत्थेदार', 'पंज प्यारे', 'तनखैया', 'तनखाहिया',
+]));
+// The bodies that run the Gurdwaras, and their own elections: the SGPC, the DSGMC and HSGMC, a Gurdwara committee.
+const BODY_EN = /\b(sgpc|dsgmc|hsgmc|shiromani (gurdwara parbandhak )?committee|gurdwara (committees?|bod(y|ies)|commission|elections?|polls?|act|management)|sikh gurdwaras? (act|commission|elections?))\b/i;
+const BODY_IN = new RegExp(alt([
+  'ਸ਼੍ਰੋਮਣੀ ਕਮੇਟੀ', 'ਸ਼੍ਰੋਮਣੀ ਗੁਰਦੁਆਰਾ ਪ੍ਰਬੰਧਕ ਕਮੇਟੀ', 'ਐਸਜੀਪੀਸੀ', 'ਗੁਰਦੁਆਰਾ ਕਮੇਟੀ', 'ਗੁਰਦੁਆਰਾ ਚੋਣ',
+  'शिरोमणि कमेटी', 'शिरोमणि गुरुद्वारा प्रबंधक कमेटी', 'एसजीपीसी', 'गुरुद्वारा कमेटी', 'गुरुद्वारा चुनाव',
+]));
+// State and national elections: party politics even beside a Sikh institution.
+const STATE_POLL_EN = /\b(lok sabha|rajya sabha|vidhan sabha|assembly (polls?|elections?|seats?|bypolls?)|by-?polls?|seat[- ]sharing|manifesto)\b/i;
+const STATE_POLL_IN = new RegExp(alt(['ਵਿਧਾਨ ਸਭਾ', 'ਲੋਕ ਸਭਾ', 'ਰਾਜ ਸਭਾ', 'ਜ਼ਿਮਨੀ ਚੋਣ', 'ਚੋਣ ਮਨੋਰਥ', 'विधानसभा', 'लोकसभा', 'राज्यसभा', 'उपचुनाव', 'घोषणापत्र']));
+// A party named, and a party fighting: "Akali Dal slams AAP government over SGPC polls".
+const PARTY_NAME_EN = /\b(bjp|congress|akali dal|shiromani akali|aam aadmi|party|parties)\b/i;
+const PARTY_NAME_CAPS = /\b(SAD|AAP|INC|NDA)\b/;
+const PARTY_NAME_IN = new RegExp(alt(['ਪਾਰਟੀ', 'ਭਾਜਪਾ', 'ਕਾਂਗਰਸ', 'ਅਕਾਲੀ ਦਲ', 'पार्टी', 'भाजपा', 'कांग्रेस', 'अकाली दल']));
+const FIGHT_EN = /\b(slams?|hits? out|lash(es)? out|attacks? (the )?(govt|government|centre|party|opposition|rivals?)|trade charges|war of words|spar|alliance|candidates?)\b/i;
+const FIGHT_IN = new RegExp(alt(['ਨਿਸ਼ਾਨਾ', 'ਘੇਰਿਆ', 'ਗੱਠਜੋੜ', 'ਉਮੀਦਵਾਰ', 'ਦੂਸ਼ਣਬਾਜ਼ੀ', 'निशाना', 'घेरा', 'गठबंधन', 'उम्मीदवार', 'आरोप-प्रत्यारोप']));
+const any = (t: string, ...rs: RegExp[]) => rs.some((r) => r.test(t));
 export function calmKind(title: string): CalmKind {
   const t = String(title || '').normalize('NFC');
+  // A Sikh institution: community news unless the headline is about state politics or a party fighting.
+  const takht = any(t, TAKHT_EN, TAKHT_IN), body = any(t, BODY_EN, BODY_IN);
+  if (takht || body) {
+    if (any(t, STATE_POLL_EN, STATE_POLL_IN)) return 'political';
+    if (body && !takht && any(t, PARTY_NAME_EN, PARTY_NAME_CAPS, PARTY_NAME_IN) && any(t, FIGHT_EN, FIGHT_IN)) return 'political';
+    return 'community';
+  }
   if (PARTY_EN.test(t) || PARTY_CAPS.test(t) || PARTY_IN.test(t)) return 'political';
   if (COMMUNITY_EN.test(t) || COMMUNITY_IN.test(t)) return 'community';
   if (OFFICE_EN.test(t) || OFFICE_CAPS.test(t) || OFFICE_IN.test(t)) return 'political';
@@ -190,7 +226,7 @@ export const TEXT = {
   linkFailed: 'This link cannot be shown in the app.',
   refreshing: 'Checking for new headlines…',
   calmLabel: 'Calm view: leave out party politics',
-  calmDetail: 'Keeps Gurdwara, Gurpurab, seva, kirtan and community news; leaves out headlines about parties, elections and ministers. It goes by words in the headline, so it can miss some.',
+  calmDetail: 'Keeps Gurdwara, Gurpurab, seva, kirtan, SGPC, Akal Takht and community news; leaves out headlines about parties, elections and ministers. It goes by words in the headline, so it can miss some.',
   calmHidden: (n: number) => `${n === 1 ? '1 political headline is' : `${n} political headlines are`} left out by the calm view.`,
   showAll: 'Show all',
   calmBack: 'Use the calm view again',

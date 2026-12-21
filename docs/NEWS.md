@@ -61,7 +61,11 @@ Papers without a feed are not scraped. If one starts a feed, add it to `SOURCES`
 - **Calm view, on by default** (14 Dec review: "Sikh news mixes political headlines"): headlines about parties,
   elections, ministers and political rows are left out, so Gurdwara, Gurpurab, seva, kirtan and community news come
   first. It is a plain word test on the headline (`calmKind` in `src/news/logic.ts`, English, Punjabi and Hindi words,
-  tested with sample titles), so it can miss some; the owner's own items always stay. Under the list's heading the
+  tested with sample titles), so it can miss some; the owner's own items always stay. News of Sikh institutions stays
+  even when it names a party or an election in passing: the SGPC and its elections, the DSGMC and Gurdwara committees,
+  and every statement of the Akal Takht, a Takht or a Jathedar. It is left out only when it is about state or national
+  politics (Vidhan Sabha, Lok Sabha, a bypoll, seat sharing) or, for the SGPC and committees, a named party fighting
+  ("Akali Dal slams AAP government over SGPC polls"). Under the list's heading the
   app says how many it left out, with **Show all**; the switch is also in **Choose what you see**, kept on the phone.
   The Punjabi and Hindi words need a native reader's check.
 - **Quick start** (review: "loads after about 10 seconds"): the list saved on the phone shows at once when the screen

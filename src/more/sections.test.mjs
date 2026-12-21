@@ -86,7 +86,7 @@ test('Gentle reminders: the tile uses the name the affirmations screens use, not
   assert.ok(CHROME_TEXT[AFF.title], 'the tile name has its drafts');
   assert.doesNotMatch(more, /Subliminal/);
   assert.doesNotMatch(JSON.stringify(JSON.parse(read('../../app.json'))), /Subliminal/, 'the microphone reason on the phone uses the same name');
-  assert.doesNotMatch(read('../../tv/app/index.html'), /On your phone: Subliminal/, 'the TV points to the phone feature by its name');
+  assert.doesNotMatch(read('../../tv/app/index.html'), /Subliminal/, 'the TV calls it by the same name, on its own screen and where it points to the phone');
 });
 
 console.log(`${n} More section tests passed`);

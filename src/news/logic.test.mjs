@@ -68,6 +68,28 @@ test('calmKind: Sikh community news over party politics, from words in the headl
   assert.equal(L.calmKind(''), 'general');
 });
 
+test('calmKind: Sikh institutions stay even when a party or an election is named in passing (SGPC, Akal Takht)', () => {
+  const stays = [
+    'SGPC elections: enrolment of Sikh voters opens next month', 'SGPC president election: Dhami re-elected for a fifth term',
+    'SGPC polls: draft voter lists published', 'Akal Takht summons Akali Dal chief over 2015 sacrilege cases',
+    'Akal Takht Jathedar asks Sikhs to stay away from political rallies on Gurpurab', 'Jathedar: no party will be allowed to use Takht for politics',
+    'Akal Takht condemns attacks on Sikhs abroad', 'Sukhbir Badal declared tankhaiya by Akal Takht', 'Panj Pyare at Takht Sri Patna Sahib announce decision',
+    'DSGMC elections: counting today', 'Gurdwara committee elections held peacefully in Haryana', 'Jathedar slams Congress over 1984 remarks',
+    'ਸ਼੍ਰੋਮਣੀ ਕਮੇਟੀ ਚੋਣਾਂ ਲਈ ਵੋਟਰ ਸੂਚੀਆਂ ਜਾਰੀ', 'ਅਕਾਲ ਤਖ਼ਤ ਦੇ ਜਥੇਦਾਰ ਨੇ ਅਕਾਲੀ ਦਲ ਦੇ ਪ੍ਰਧਾਨ ਨੂੰ ਤਲਬ ਕੀਤਾ',
+    'अकाल तख्त के जत्थेदार का बयान: सिख पार्टी की राजनीति से दूर रहें', 'शिरोमणि गुरुद्वारा प्रबंधक कमेटी चुनाव के लिए मतदाता सूची',
+  ];
+  const party = [
+    'Akali Dal slams AAP government over SGPC polls', 'SAD names candidates for SGPC polls', 'BJP, Congress trade charges over SGPC elections',
+    'Akal Takht row ahead of Vidhan Sabha polls', 'SGPC chief to contest Lok Sabha seat', 'Jathedar meets party leaders on seat sharing',
+    'ਸ਼੍ਰੋਮਣੀ ਕਮੇਟੀ ਚੋਣਾਂ: ਅਕਾਲੀ ਦਲ ਨੇ ਉਮੀਦਵਾਰ ਐਲਾਨੇ', 'एसजीपीसी चुनाव पर भाजपा का कांग्रेस पर निशाना',
+  ];
+  for (const t of stays) assert.equal(L.calmKind(t), 'community', t);
+  for (const t of party) assert.equal(L.calmKind(t), 'political', t);
+  // Without a Sikh institution the plain party test still holds.
+  assert.equal(L.calmKind('Congress names candidates for Vidhan Sabha bypoll'), 'political');
+  assert.equal(L.calmKind('Weather warning for Punjab'), 'general');
+});
+
 test('calmList: the calm view leaves out political headlines, never the owner\'s own items; off shows all', () => {
   const it = (id, title, own) => ({ id, title, snippet: '', link: 'https://sgpc.net/' + id, source: 'sgpc', sourceName: 'SGPC (official)', published: '', topic: 'panth', ...(own ? { own: true, text: 'x' } : {}) });
   const list = [it('a', 'Nagar kirtan marks Gurpurab'), it('b', 'Akali Dal slams AAP over polls'), it('c', 'Weather warning'), it('d', 'Election note from the team', true)];
