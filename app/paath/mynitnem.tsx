@@ -10,14 +10,14 @@ import { useMyNitnem, usePaathItems, usePaathPrefs } from '@/paath/hooks';
 import { LangPicker, ListenRow } from '@/paath/components';
 import { useContent } from '@/content';
 
-// My Nitnem (feat_my_nitnem, with feat_paath_audio): the banis the person added, each with the reciters they chose.
+// My Nitnem recordings (feat_my_nitnem, with feat_paath_audio): the recordings the person added, by bani and reciter.
 export default function MyNitnemScreen() {
   const t = useTheme();
   const { on } = useContent();
   const { enabled, items } = usePaathItems();
   const { list } = useMyNitnem();
   const { lang, setLang } = usePaathPrefs();
-  if (!enabled || !on('my_nitnem')) return <Screen style={column}><Stack.Screen options={{ title: 'My Nitnem' }} /><StateNote art={EmptySaved} body="My Nitnem is not switched on." /></Screen>;
+  if (!enabled || !on('my_nitnem')) return <Screen style={column}><Stack.Screen options={{ title: MY_TEXT.title.en }} /><StateNote art={EmptySaved} body="My Nitnem recordings is not switched on." /></Screen>;
   const view = myNitnemView(list, items);
   return (
     <Screen style={column}>

@@ -9,8 +9,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useApp } from './store';
 import { useContent } from './content';
 import { canHideGurmukhi, haveScripts } from './scripts/logic';
-import { MEANING_ORDER, ROW_LABEL, scriptsViewOn, toggleMeaningRow } from './library/rowsLogic';
-import { setMeaningPrefs, useMeaningPrefs } from './library/kirtanPrefs';
+import { ROW_LABEL, readerMeaningOrder, scriptsViewOn, shownMeanings, toggleMeaningRow } from './library/rowsLogic';
+import { setMeaningPrefs, useMeaningChoice } from './library/kirtanPrefs';
 import { verseCardSvg, cardFileName } from './sharecard/logic';
 import { shareCard } from './sharecard/share';
 import { confirmAction, tell } from './ask';
@@ -99,9 +99,9 @@ export function Reader({ id, saveKey, load, header, footer, panel, baniId, aids,
   // One interface language per screen: every label here is the app language, whatever meanings are switched on.
   const lang = useAppLang();
   const three = scriptsViewOn(on('three_scripts'), on('karaoke_scripts')); // feat_three_scripts or feat_karaoke_scripts
-  // Punjabi meaning first (feat_meanings_punjabi): the three meaning switches, shared with the karaoke views.
-  const meaningsFirst = on('meanings_punjabi') && three;
-  const mp = useMeaningPrefs(meaningsFirst);
+  // The Punjabi, Hindi and English meaning switches, shared with Settings and the karaoke views. Until the person chooses,
+  // one meaning shows (the app language's). Punjabi meaning first (feat_meanings_punjabi) only changes their order.
+  const meaningChoice = useMeaningChoice();
   const [verses, setVerses] = useState<Verse[] | null>(null);
   const [err, setErr] = useState('');
   const [auto, setAuto] = useState(false);
@@ -161,6 +161,8 @@ export function Reader({ id, saveKey, load, header, footer, panel, baniId, aids,
   const lines = useMemo(() => verses?.map((v) => v.gurmukhi) ?? null, [verses]);
   // Which Hindi aids BaniDB returned for this text (readers without their own aids: SGGS, Nitnem, Hukamnama).
   const has = useMemo(() => ({ hindi: !!verses?.some((v) => v.hindi), hindiTranslit: !!verses?.some((v) => v.hindiTranslit) }), [verses]);
+  const haveMeaning = useMemo(() => ({ pa: !!verses?.some((v) => v.punjabi), hi: has.hindi, en: !!verses?.some((v) => v.english) }), [verses, has.hindi]);
+  const mp = shownMeanings(meaningChoice, haveMeaning);
   // Three scripts (feat_three_scripts): which of Roman, Devanagari and the meanings BaniDB returned for this text.
   const hv = useMemo(() => haveScripts(verses), [verses]);
   const gurmukhiOn = !three || s.gurmukhi || !canHideGurmukhi(hv, s.translit, s.hindiTranslit);
@@ -240,7 +242,7 @@ export function Reader({ id, saveKey, load, header, footer, panel, baniId, aids,
   // Keep the same verse on screen when text size or the English / Roman / Larivaar toggles change the layout.
   useEffect(() => {
     if (restored.current && verses?.length && !target.current) aimAt(positionAt(boxes.current, y.current));
-  }, [s.fontSize, s.english, s.translit, s.hindi, s.hindiTranslit, s.gurmukhi, s.larivaar, aids?.shown.english, aids?.shown.translit, aids?.shown.punjabi, aids?.shown.hindi, aids?.shown.hindiTranslit, mp?.pa, mp?.hi, mp?.en]);
+  }, [s.fontSize, s.translit, s.hindiTranslit, s.gurmukhi, s.larivaar, aids?.shown.english, aids?.shown.translit, aids?.shown.punjabi, aids?.shown.hindi, aids?.shown.hindiTranslit, mp.pa, mp.hi, mp.en]);
 
   // Seva and streak (feat_points): a bani read through to the end counts, not one only opened.
   const countPaath = usePaathPoints(baniId, () => restored.current && !!verses?.length && !target.current && atEnd(y.current, view.current.h, view.current.content));
@@ -352,9 +354,9 @@ export function Reader({ id, saveKey, load, header, footer, panel, baniId, aids,
   const copy = async (v: Verse) => {
     const sh = aids?.shown;
     const words = [(sh ? sh.translit : s.translit) ? v.translit : '', (sh ? sh.hindiTranslit : s.hindiTranslit) ? v.hindiTranslit ?? '' : ''];
-    const pa = (sh ? sh.punjabi : mp?.pa) ? v.punjabi ?? '' : '';
-    const en = (sh ? sh.english : mp ? mp.en : s.english) ? v.english : '';
-    const hi = (sh ? sh.hindi : mp ? mp.hi : s.hindi) ? v.hindi ?? '' : '';
+    const pa = (sh ? sh.punjabi : mp.pa) ? v.punjabi ?? '' : '';
+    const en = (sh ? sh.english : mp.en) ? v.english : '';
+    const hi = (sh ? sh.hindi : mp.hi) ? v.hindi ?? '' : '';
     const text = [s.larivaar ? v.gurmukhi.replace(/\s+/g, '') : v.gurmukhi,
       ...(on('meanings_punjabi') ? [pa, hi, en, ...words] : [...words, pa, en, hi])].filter(Boolean).join('\n');
     try {
@@ -452,10 +454,10 @@ export function Reader({ id, saveKey, load, header, footer, panel, baniId, aids,
             word={audio.word && audio.word[0] === i ? audio.word[1] : -1}
             followed={fa.line === i || audio.line === i || markAt === i}
             fontSize={s.fontSize}
-            english={aids ? aids.shown.english : mp ? mp.en : s.english}
+            english={aids ? aids.shown.english : mp.en}
             translit={aids ? aids.shown.translit : s.translit}
-            punjabi={aids ? !!aids.shown.punjabi : !!mp?.pa}
-            hindi={aids ? !!aids.shown.hindi : mp ? mp.hi : s.hindi && has.hindi}
+            punjabi={aids ? !!aids.shown.punjabi : mp.pa}
+            hindi={aids ? !!aids.shown.hindi : mp.hi && has.hindi}
             hindiTranslit={aids ? !!aids.shown.hindiTranslit : s.hindiTranslit && has.hindiTranslit}
             larivaar={s.larivaar}
             gurmukhi={gurmukhiOn}
@@ -496,11 +498,10 @@ export function Reader({ id, saveKey, load, header, footer, panel, baniId, aids,
               <>
                 {/* Three scripts (feat_three_scripts): Gurmukhi can be hidden while Roman or Devanagari is on. */}
                 {three ? <Pill label={ct('Gurmukhi')} icon={gurmukhiOn ? 'checkmark' : undefined} active={gurmukhiOn} onPress={() => setSetting('gurmukhi', !gurmukhiOn)} disabled={gurmukhiOn && !canHideGurmukhi(hv, s.translit, s.hindiTranslit)} /> : null}
-                {mp ? MEANING_ORDER.map((k) => <Pill key={k} label={tr(ROW_LABEL[k].text, lang)} accessibilityLabel={ROW_LABEL[k].a11y} icon={mp[k] ? 'checkmark' : undefined} active={mp[k]} onPress={() => setMeaningPrefs(toggleMeaningRow(mp, k))} />)
-                  : <Pill label={ct('English')} icon={s.english ? 'checkmark' : undefined} active={s.english} onPress={() => setSetting('english', !s.english)} />}
+                {/* One switch for each meaning BaniDB returned for this text, in the order they are shown. */}
+                {readerMeaningOrder(on('meanings_punjabi')).filter((k) => haveMeaning[k]).map((k) => <Pill key={k} label={tr(ROW_LABEL[k].text, lang)} accessibilityLabel={ROW_LABEL[k].a11y} icon={mp[k] ? 'checkmark' : undefined} active={mp[k]} onPress={() => setMeaningPrefs(toggleMeaningRow(mp, k))} />)}
                 <Pill label={ct('Roman')} icon={s.translit ? 'checkmark' : undefined} active={s.translit} onPress={() => setSetting('translit', !s.translit)} />
-                {/* Hindi meaning and Hindi (Devanagari) transliteration, only when BaniDB returned them for this text. */}
-                {has.hindi && !mp ? <Pill label={ct('Hindi meaning')} icon={s.hindi ? 'checkmark' : undefined} active={s.hindi} onPress={() => setSetting('hindi', !s.hindi)} /> : null}
+                {/* Hindi (Devanagari) transliteration, only when BaniDB returned it for this text. */}
                 {has.hindiTranslit ? <Pill label={ct(three ? 'Devanagari' : 'Hindi script')} accessibilityLabel="Hindi transliteration (Devanagari)" icon={s.hindiTranslit ? 'checkmark' : undefined} active={s.hindiTranslit} onPress={() => setSetting('hindiTranslit', !s.hindiTranslit)} /> : null}
               </>
             )}

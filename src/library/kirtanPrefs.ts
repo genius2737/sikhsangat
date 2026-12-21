@@ -6,7 +6,7 @@ import { useEffect, useState } from 'react';
 import { DEFAULT_KIRTAN_PREFS, cleanKirtanPrefs, type KirtanPrefs } from './kirtansync';
 import { DEFAULT_TEXT_PREFS, cleanTextPrefs, type TextPrefs } from './kirtanText';
 import { useAppLang } from '@/onboarding/store';
-import { defaultMeanings, DEFAULT_ROW_PREFS, cleanMeaningPrefs, cleanRowPrefs, type MeaningPrefs, type RowPrefs } from './rowsLogic';
+import { defaultMeanings, DEFAULT_ROW_PREFS, cleanMeaningPrefs, cleanRowPrefs, type MeaningChoice, type MeaningPrefs, type RowPrefs } from './rowsLogic';
 
 const KEY = 'sangat.kirtanLines.v1';
 let state: KirtanPrefs = { ...DEFAULT_KIRTAN_PREFS };
@@ -96,7 +96,9 @@ export function setMeaningPrefs(next: MeaningPrefs) {
   meaningListeners.forEach((l) => l());
   AsyncStorage.setItem(MEANINGS_KEY, JSON.stringify(meanings)).catch(() => {});
 }
-export function useMeaningPrefs(enabled: boolean): MeaningPrefs | undefined {
+// The choice and whether it was made: `chosen` is false until the person turns a meaning on or off (in a reader's Text
+// panel, a karaoke view or Settings), so the readers can still fall back to English where the default is missing.
+export function useMeaningChoice(): MeaningChoice {
   const [, tick] = useState(0);
   const lang = useAppLang();
   useEffect(() => {
@@ -108,5 +110,9 @@ export function useMeaningPrefs(enabled: boolean): MeaningPrefs | undefined {
     meaningListeners.add(l);
     return () => { meaningListeners.delete(l); };
   }, []);
-  return enabled ? meanings ?? defaultMeanings(lang) : undefined;
+  return meanings ? { prefs: meanings, chosen: true } : { prefs: defaultMeanings(lang), chosen: false };
+}
+export function useMeaningPrefs(enabled: boolean): MeaningPrefs | undefined {
+  const c = useMeaningChoice();
+  return enabled ? c.prefs : undefined;
 }

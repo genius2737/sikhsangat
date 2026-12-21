@@ -12,7 +12,8 @@ import { fraction } from '@/reader/position';
 import { useContent } from '@/content';
 import { FeedbackLink } from '@/feedback/FeedbackLink';
 import { ScrollRow } from '@/ScrollRow';
-import { AddedNitnem } from '@/gutkas/components';
+import { AddedNitnem, openBani as openListedBani } from '@/gutkas/components';
+import { baniKey, isNitnem } from '@/gutkas/logic';
 import { useChrome, useChromeLang } from '@/chrome/useChrome';
 
 const FILTERS = ['All', 'Morning', 'Evening', 'Night'] as const;
@@ -33,39 +34,42 @@ export default function Nitnem() {
   const [filter, setFilter] = useState<Filter>('All');
   const { state: rs } = useReaderState();
   const { on } = useContent();
-  // Ardas closes the day, after the Night banis (feat_nitnem_ardas).
+  // Ardas closes the day, after the Night banis (feat_nitnem_ardas, on). It opens exactly as it does from Gutkas and
+  // Pothi Sahib: BaniDB bani 24 in the Granths and Banis reader, so its place and "Read today" are shared with that list.
   const NITNEM: ReadonlyArray<(typeof SEVEN)[number] | typeof ARDAS> = on('nitnem_ardas') ? [...SEVEN, ARDAS] : SEVEN;
-  const doneCount = NITNEM.filter((b) => readToday(rs, 'bani:' + b.id)).length;
+  const keyOf = (b: (typeof NITNEM)[number]) => baniKey(b.id);
+  const doneCount = NITNEM.filter((b) => readToday(rs, keyOf(b))).length;
   const shown = NITNEM.filter((b) => filter === 'All' || b.when === filter);
-  const openBani = (b: (typeof NITNEM)[number]) => router.push({ pathname: '/bani/[id]', params: { id: String(b.id), title: b.title } });
+  const openBani = (b: (typeof NITNEM)[number]) => (isNitnem(b.id) ? router.push({ pathname: '/bani/[id]', params: { id: String(b.id), title: b.title } }) : openListedBani(b.id));
   const Sky = filter === 'All' ? skyNow(new Date().getHours()) : SKY[filter];
   return (
     <Screen style={column}>
       {polish ? (
         <NitnemHero
-          title={ct(filter === 'All' ? 'Nitnem' : `${filter} Nitnem`)}
-          count={shown.filter((b) => readToday(rs, 'bani:' + b.id)).length}
+          // The screen's own heading already says Nitnem, so the card names the day or the part of it.
+          title={ct(filter === 'All' ? 'Today' : `${filter} Nitnem`)}
+          count={shown.filter((b) => readToday(rs, keyOf(b))).length}
           total={shown.length}
-          onStart={() => { const next = shown.find((b) => !readToday(rs, 'bani:' + b.id)) ?? shown[0]; if (next) openBani(next); }}
+          onStart={() => { const next = shown.find((b) => !readToday(rs, keyOf(b))) ?? shown[0]; if (next) openBani(next); }}
         />
       ) : <Sky style={{ maxWidth: 440, alignSelf: 'center', marginBottom: 12 }} />}
       <ScrollRow style={polish ? { marginTop: 16 } : undefined} contentContainerStyle={{ gap: 8, flexGrow: 1, justifyContent: 'center' }}>
         {FILTERS.map((f) => <Pill key={f} label={ct(f)} active={filter === f} onPress={() => setFilter(f)} />)}
       </ScrollRow>
-      {on('paath_audio') && on('my_nitnem') ? <View style={{ alignItems: 'center', marginTop: 8 }}><Pill label={ct('My Nitnem')} icon="list" onPress={() => router.push('/paath/mynitnem')} /></View> : null}
+      {on('paath_audio') && on('my_nitnem') ? <View style={{ alignItems: 'center', marginTop: 8 }}><Pill label={ct('My Nitnem recordings')} icon="list" onPress={() => router.push('/paath/mynitnem')} /></View> : null}
       {polish ? null : <Text style={[type.label, { color: t.sub, marginTop: 12, textAlign: 'center' }]}>{ct('Read today: {count} of {total}', { count: doneCount, total: NITNEM.length })}</Text>}
       {TIMES.filter((when) => filter === 'All' || filter === when).map((when) => (
         <View key={when}>
           <SectionTitle title={ct(when)} mark={WHEN_ICON[when]} />
           {polish ? NITNEM.filter((b) => b.when === when).map((b, k) => {
-            const key = 'bani:' + b.id;
+            const key = keyOf(b);
             const pos = rs.pos[key];
             const pct = pos && !pos.done ? fraction(pos) : 0;
             return <NitnemRow key={b.id} n={k + 1} gurmukhi={b.gurmukhi || undefined} title={pa && b.gurmukhi ? undefined : b.title} progress={pct}
               status={readToday(rs, key) ? ct('Read today') : pct > 0 ? ct('{n}% read', { n: Math.max(1, Math.round(pct * 100)) }) : ''} onPress={() => openBani(b)} />;
           }) : <ArchGrid>
             {NITNEM.filter((b) => b.when === when).map((b) => {
-              const key = 'bani:' + b.id;
+              const key = keyOf(b);
               const done = readToday(rs, key);
               const pos = rs.pos[key];
               // Progress only for a reading in progress: a finished one starts again from the top.
@@ -78,7 +82,7 @@ export default function Nitnem() {
                   gurmukhi={b.gurmukhi || undefined}
                   label={pa && b.gurmukhi ? '' : b.title}
                   accessibilityLabel={`${name}, ${ct(b.when)}${status ? ', ' + status : ''}`}
-                  onPress={() => router.push({ pathname: '/bani/[id]', params: { id: String(b.id), title: b.title } })}
+                  onPress={() => openBani(b)}
                   footer={done ? (
                     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }} {...decorative(a11y)}>
                       <Icon name="checkmark-circle" size={18} color={t.icon} />

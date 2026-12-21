@@ -61,6 +61,19 @@ export function cleanMeaningPrefs(raw: unknown, base: MeaningPrefs = DEFAULT_MEA
   return out;
 }
 export const toggleMeaningRow = (p: MeaningPrefs, k: MeaningKey): MeaningPrefs => ({ ...p, [k]: !p[k] });
+// The readers (Nitnem, Hukamnama, Guru Granth Sahib, Sehaj Paath) always use these three switches, with or without
+// feat_meanings_punjabi; that switch only puts the Punjabi meaning first. Until the person chooses, one meaning shows:
+// the app language's, or the English one where the text has no meaning in that language. A choice the person made is
+// kept as it is, even all three off.
+export type MeaningChoice = { prefs: MeaningPrefs; chosen: boolean };
+export function shownMeanings(choice: MeaningChoice, have: MeaningPrefs): MeaningPrefs {
+  if (choice.chosen) return { ...choice.prefs };
+  if (MEANING_ORDER.some((k) => choice.prefs[k] && have[k]) || !have.en) return { ...choice.prefs };
+  return { pa: false, hi: false, en: true };
+}
+// The order the reader shows them in, and the order of their switches: Punjabi, Hindi, English with
+// feat_meanings_punjabi, else Punjabi, English, Hindi.
+export const readerMeaningOrder = (punjabiFirst: boolean): readonly MeaningKey[] => (punjabiFirst ? MEANING_ORDER : ['pa', 'en', 'hi']);
 export const WORD_KEYS = ['devanagari', 'roman'] as const;
 // Whether any extra text has to be asked from BaniDB.
 export const rowsWanted = (p: RowPrefs, meanings?: MeaningPrefs) =>

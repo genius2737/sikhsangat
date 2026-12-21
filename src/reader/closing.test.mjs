@@ -1,5 +1,6 @@
 // The closing mark never wraps alone (job 71). Run: node src/reader/closing.test.mjs
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { isClosingMark, joinClosingMarks, spaceBefore, tidyMeaning } from './closing.ts';
 
 let n = 0;
@@ -28,5 +29,15 @@ test('a meaning is shown with commas, a space after the danda and its bracket cl
   assert.equal(plain('ਪ੍ਰਭੂ (ਉਸ ਦਾ (ਭਾਵ) ਹੈ '), 'ਪ੍ਰਭੂ (ਉਸ ਦਾ (ਭਾਵ) ਹੈ)');
   assert.equal(plain('ਵੱਡੀ (ਗੱਲ ।੧।'), 'ਵੱਡੀ (ਗੱਲ) ।੧।');
   assert.equal(plain('ਠੀਕ (ਹੈ) ।੨।੩।'), 'ਠੀਕ (ਹੈ) ।੨।੩।', 'a good line is left alone');
+});
+test('the double danda gets its space too, a verse number stays joined, and Gurbani itself is never tidied', () => {
+  const plain = (s) => tidyMeaning(s).replace(/\u00a0/g, ' ');
+  assert.equal(plain('सच है॥सब ~ कहें॥१॥रहाउ'), 'सच है॥ सब, कहें॥१॥ रहाउ');
+  assert.equal(plain('ਸਚੁ ਹੈ॥ਸਭ ਕਹਿੰਦੇ'), 'ਸਚੁ ਹੈ॥ ਸਭ ਕਹਿੰਦੇ');
+  assert.equal(plain('Truth is one. All say so.'), 'Truth is one. All say so.', 'English untouched');
+  const reader = readFileSync(new URL('../Reader.tsx', import.meta.url), 'utf8');
+  assert.match(reader, /v\.punjabi && tidyMeaning\(v\.punjabi\)/);
+  assert.match(reader, /v\.hindi && tidyMeaning\(v\.hindi\)/);
+  assert.doesNotMatch(reader, /tidyMeaning\(v\.gurmukhi/, 'the Gurbani line is shown as BaniDB gives it');
 });
 console.log(`${n} closing mark tests passed`);

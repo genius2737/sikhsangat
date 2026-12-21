@@ -601,7 +601,7 @@
     { flag: 'feat_bani_folders', open: 'paath', counts: ['bani_audio'], api: { url: '/api/bani_audio', count: arr }, note: 'Needs Paath audio on as well.',
       works: ['Paath audio lists one folder per bani (Nitnem always, any other bani once it has a recording), even with one reciter', 'Opening a folder shows every reciter version, grouped by reciter'] },
     { flag: 'feat_nitnem_folder', open: 'favorites', note: 'No API: kept on the phone. Needs Favourites with folders and the Library on.',
-      works: ['Add to Nitnem folder in the bani reader audio bar and in the player', 'The Nitnem folder in Favourites shows the ragi, Move up and Move down, and Play the whole Nitnem folder', 'Plays only Library tracks the server serves; resumes where each was left', 'Off: nothing changes'] },
+      works: ['Add to my Nitnem recordings in the bani reader audio bar and in the player', 'The Nitnem folder in Favourites shows the ragi, Move up and Move down, and Play the whole Nitnem folder', 'Plays only Library tracks the server serves; resumes where each was left', 'Off: nothing changes'] },
     { flag: 'feat_fav_folders', open: 'favorites', note: 'No API: Favourites are kept on the phone.',
       works: ['A heart on banis, Angs, stories, Shabads, tracks, news, lessons and radio stations opens the folder picker', 'Folders Nitnem and Kirtan to start with; make, rename, delete (with Undo), move, sort, search', 'Export and import as a text file', 'Off: Saved is as it was'] },
     { flag: 'feat_my_nitnem', open: 'paath', counts: ['bani_audio'], api: { url: '/api/bani_audio', count: arr }, note: 'Needs Paath audio on as well.',

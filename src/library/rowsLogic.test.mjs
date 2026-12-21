@@ -137,6 +137,21 @@ test('meanings: all three on by default; saved choices are cleaned and toggled o
   assert.deepEqual(R.toggleMeaningRow(ALL, 'hi'), { pa: true, hi: false, en: true });
 });
 
+test('readers: one meaning until the person chooses, English where the text lacks the app language meaning', () => {
+  const all = { pa: true, hi: true, en: true };
+  const def = (lang) => ({ prefs: R.defaultMeanings(lang), chosen: false });
+  assert.deepEqual(R.shownMeanings(def('en'), all), { pa: false, hi: false, en: true }, 'English app: English only');
+  assert.deepEqual(R.shownMeanings(def('pa'), all), { pa: true, hi: false, en: false }, 'Punjabi app: Punjabi only');
+  assert.deepEqual(R.shownMeanings(def('hi'), all), { pa: false, hi: true, en: false }, 'Hindi app: Hindi only');
+  assert.deepEqual(R.shownMeanings(def('hi'), { pa: true, hi: false, en: true }), { pa: false, hi: false, en: true }, 'no Hindi meaning: English');
+  assert.deepEqual(R.shownMeanings(def('pa'), { pa: false, hi: false, en: false }), { pa: true, hi: false, en: false }, 'nothing to fall back to');
+  const mine = { prefs: { pa: true, hi: true, en: false }, chosen: true };
+  assert.deepEqual(R.shownMeanings(mine, { pa: false, hi: false, en: true }), mine.prefs, 'a choice is kept as it is');
+  assert.deepEqual(R.shownMeanings({ prefs: { pa: false, hi: false, en: false }, chosen: true }, all), { pa: false, hi: false, en: false }, 'all off stays off');
+  assert.deepEqual(R.readerMeaningOrder(true), ['pa', 'hi', 'en']);
+  assert.deepEqual(R.readerMeaningOrder(false), ['pa', 'en', 'hi']);
+});
+
 test('with the switch on: Gurmukhi, Punjabi, Hindi, English, then the word rows', () => {
   const words = { devanagari: true, roman: true, en: false, hi: false };
   const aids = { devanagari: 'क', roman: 'k', pa: 'ਅਰਥ', hi: 'ह', en: 'e' };
