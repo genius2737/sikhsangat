@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Modal, Pressable, ScrollView, Text, View } from 'react-native';
 import { ScrollRow } from '@/ScrollRow';
-import { Button, MIN_TOUCH, Pill, fonts, radius, space, type, useTheme, type IconName } from '@/ui';
+import { Button, MIN_TOUCH, Pill, fonts, radius, space, type, typo, useTheme, type IconName } from '@/ui';
 import { Icon } from '@/art/Icon';
 import { EmptySaved, EmptySearch } from '@/art';
 import { StateNote } from '@/page/parts';
@@ -93,7 +93,7 @@ export default function FavFolders({ items }: { items: Shown[] }) {
         style={({ pressed }) => ({ flex: 1, minHeight: MIN_TOUCH + 8, flexDirection: 'row', alignItems: 'center', gap: space.md, opacity: pressed ? 0.7 : 1 })}>
         <Icon name={i.icon} size={22} color={t.icon} />
         <View style={{ flex: 1 }}>
-          <Text style={[type.bodyStrong, { color: t.ink }]} numberOfLines={2}>{i.title}</Text>
+          <Text style={[typo('bodyStrong', i.title), { color: t.ink }]} numberOfLines={2}>{i.title}</Text>
           <Text style={[type.small, { color: t.sub }]} numberOfLines={1}>{isNitnem && i.kind === 'track' && !i.gone ? ((i.note ?? i.sub) ? N.ragi((i.note ?? i.sub)!) : N.noRagi) : [S.kinds[i.kind] ?? S.kinds.other, i.note ?? i.sub].filter(Boolean).join(' · ')}</Text>
         </View>
       </Pressable>

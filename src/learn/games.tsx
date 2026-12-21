@@ -270,6 +270,7 @@ export function TraceGame({ q, x, speech, onSolved, solved, onTouching, screenRe
         style={{ width: w, height: h, alignSelf: 'center', borderRadius: radius.card, borderWidth: look.border, borderColor: look.line, backgroundColor: t.card, overflow: 'hidden' }}
       >
         <View pointerEvents="none" style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, alignItems: 'center', justifyContent: 'center' }}>
+          {/* gurmukhi-line-ok: one grey letter or word centred in the fixed tracing box, its line the box's own height; never a line of reading text */}
           <Text selectable={false} style={{ userSelect: 'none', fontFamily: fonts.gurmukhi, fontSize: h * (word ? 0.42 : 0.55), lineHeight: h * 0.95, color: t.line, opacity: (x.highContrast ? 1 : 0.9) * x.guide }}>{q.text}</Text>
         </View>
         <View pointerEvents="none" style={{ position: 'absolute', left: 0, top: 0, right: 0, bottom: 0 }}>

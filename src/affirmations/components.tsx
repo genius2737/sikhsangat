@@ -7,7 +7,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
   RecordingPresets, getRecordingPermissionsAsync, requestRecordingPermissionsAsync, setAudioModeAsync, useAudioPlayer, useAudioRecorder,
 } from 'expo-audio';
-import { Button, Card, MIN_TOUCH, P, Pill, SwitchRow, fonts, type, useTheme, type IconName, radius } from '@/ui';
+import { Button, Card, MIN_TOUCH, P, Pill, SwitchRow, fonts, type, typo, useTheme, type IconName, radius } from '@/ui';
 import { StateNote } from '@/page/parts';
 import { EmptySaved } from '@/art';
 import { Icon } from '@/art/Icon';
@@ -139,7 +139,7 @@ export function BgPicker({ visible, onClose }: { visible: boolean; onClose: () =
           renderItem={({ item }) => (
             <Pressable onPress={() => choose(item)} accessibilityRole="button" accessibilityLabel={item.title}
               style={({ pressed }) => ({ minHeight: MIN_TOUCH + 8, paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: t.line, opacity: pressed ? 0.7 : 1 })}>
-              <Text style={[type.body, { color: t.ink }]} numberOfLines={2}>{item.title}</Text>
+              <Text style={[typo('body', item.title), { color: t.ink }]} numberOfLines={2}>{item.title}</Text>
               {item.credit ? <Text style={[type.small, { color: t.sub }]} numberOfLines={1}>{item.credit}</Text> : null}
             </Pressable>
           )}

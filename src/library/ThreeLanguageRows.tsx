@@ -3,7 +3,7 @@
 // their word count equals the Gurmukhi line's (src/library/rowsLogic.ts). A row BaniDB has no text for says so.
 import React from 'react';
 import { Pressable, Text, View } from 'react-native';
-import { MIN_TOUCH, fonts, type, useTheme, radius } from '@/ui';
+import { GURMUKHI_LINE, MIN_TOUCH, fonts, type, useTheme, radius } from '@/ui';
 import { MEANING_ORDER, ROW_LABEL, NOT_AVAILABLE, TOGGLE_KEYS, WORD_KEYS, litFor, splitWords, toggleMeaningRow, toggleRow, type LineRow, type MeaningPrefs, type RowKey, type RowPrefs } from './rowsLogic';
 import { setMeaningPrefs } from './kirtanPrefs';
 import { tr } from '@/paath/logic';
@@ -11,6 +11,9 @@ import { useAppLang } from '@/onboarding/store';
 import { joinClosingMarks, spaceBefore } from '@/reader/closing';
 
 export const rowFont = (k: RowKey) => (k === 'gurmukhi' || k === 'pa' ? fonts.gurmukhi : k === 'devanagari' || k === 'hi' ? fonts.devanagari : fonts.medium);
+// Gurmukhi and Devanagari rows get at least 1.9 times their size (docs/DESIGN-RULES.md), so the vowel signs above and
+// below the letters are never cut; Latin rows 1.6.
+export const rowLine = (k: RowKey, fs: number) => (rowFont(k) === fonts.medium ? Math.round(fs * 1.6) : GURMUKHI_LINE(fs));
 
 // One switch per extra row (Gurmukhi has none, it is always shown). With `meanings` (feat_meanings_punjabi) the
 // Punjabi, Hindi and English meaning switches come first, then the word rows.
@@ -31,7 +34,7 @@ export function RowToggles({ prefs, onChange, meanings }: { prefs: RowPrefs; onC
             accessibilityLabel={`${ROW_LABEL[k].a11y}, ${active ? 'shown' : 'hidden'}`}
             accessibilityState={{ checked: active }} aria-checked={active}
             style={({ pressed }) => [{ minHeight: MIN_TOUCH, paddingHorizontal: 14, borderRadius: radius.chip, borderWidth: 1, alignItems: 'center', justifyContent: 'center', borderColor: active ? t.accent : t.onNavySub, backgroundColor: active ? t.accent : 'transparent' }, pressed && { opacity: 0.85 }]}>
-            <Text style={{ fontFamily: rowFont(k), fontSize: 15, color: active ? t.onAccent : t.onNavy }}>{tr(ROW_LABEL[k].text, lang)}</Text>
+            <Text style={{ fontFamily: rowFont(k), fontSize: 15, lineHeight: rowLine(k, 15), color: active ? t.onAccent : t.onNavy }}>{tr(ROW_LABEL[k].text, lang)}</Text>
           </Pressable>
         );
       })}
@@ -43,7 +46,6 @@ export function RowToggles({ prefs, onChange, meanings }: { prefs: RowPrefs; onC
 export function LineRows({ rows, gur, active, word, size, gurRow = true }: { rows: LineRow[]; gur: string; active: boolean; word: number | null; size: number; gurRow?: boolean }) {
   const t = useTheme();
   const lang = useAppLang();
-  const LH = 1.6;
   return (
     <View>
       {rows.map((r, i) => {
@@ -53,7 +55,7 @@ export function LineRows({ rows, gur, active, word, size, gurRow = true }: { row
         }
         const lit = litFor(r, gur, active, word);
         const fs = r.kind === 'meaning' ? Math.max(15, Math.round(size * 0.55)) : i === 0 ? size : Math.round(size * 0.72);
-        const base = { fontFamily: rowFont(r.key), fontSize: fs, lineHeight: Math.round(fs * (r.key === 'pa' ? 1.9 : LH)), marginTop: i === 0 ? 0 : 4 };
+        const base = { fontFamily: rowFont(r.key), fontSize: fs, lineHeight: rowLine(r.key, fs), marginTop: i === 0 ? 0 : 4 };
         const on = t.accent, off = t.onNavySub;
         if (lit.word >= 0) {
           return (

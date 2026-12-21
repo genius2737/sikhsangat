@@ -3,7 +3,7 @@
 import React, { useMemo, useState } from 'react';
 import { FlatList, Pressable, Text, View } from 'react-native';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
-import { GURMUKHI_LINE, MIN_TOUCH, fonts, type, useTheme } from '@/ui';
+import { GURMUKHI_LINE, MIN_TOUCH, fonts, type, typo, useTheme } from '@/ui';
 import { Icon } from '@/art/Icon';
 import { EmptyListen, EmptySearch } from '@/art';
 import { StateNote } from '@/page/parts';
@@ -47,7 +47,7 @@ export default function Artists() {
               style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: MIN_TOUCH + 12, paddingHorizontal: 6, paddingVertical: 10, backgroundColor: pressed ? t.sand : undefined })}
             >
               <View style={{ flex: 1 }}>
-                <Text numberOfLines={2} style={[type.bodyStrong, { color: a.name ? t.ink : t.sub }]}>{tt('ragi', a.id, artistName(a.name))}</Text>
+                <Text numberOfLines={2} style={[typo('bodyStrong', tt('ragi', a.id, artistName(a.name))), { color: a.name ? t.ink : t.sub }]}>{tt('ragi', a.id, artistName(a.name))}</Text>
                 {a.gurmukhi ? <Text numberOfLines={1} style={{ fontFamily: fonts.gurmukhi, fontSize: 15, lineHeight: GURMUKHI_LINE(15), color: t.sub }}>{a.gurmukhi}</Text> : null}
                 <Text style={[type.small, { color: t.sub }]}>{artistDetail(a)}</Text>
               </View>

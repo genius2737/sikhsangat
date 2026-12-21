@@ -22,7 +22,7 @@ import {
   startFor, state, typeKey, type BoxKind, type EditState, type Lang, type Page, type Prefs,
 } from './logic';
 import { useKeypadPrefs } from './prefs';
-import { LangSwitcher, fontFor } from './LangSwitcher';
+import { LangSwitcher, fontFor, lineFor } from './LangSwitcher';
 
 // A box the panel types into. Every method reads the box's latest props, so the object itself never changes.
 type Target = {
@@ -168,7 +168,7 @@ function Panel({ target, kb, setKb, remember, onClose, three }: {
             a11y={kb.page === 'symbols' ? KB_TEXT.letters : KB_TEXT.symbols} tone="fn" flex={1.5} testID="kb-symbols"
             onPress={() => setKb({ ...kb, page: kb.page === 'symbols' ? 'base' : 'symbols' })} />
           {three ? null : (
-            <KeyButton t={t} baseFont={keyFont} label={<View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>{icon('globe-outline')}<Text style={{ color: t.ink, fontFamily: fontFor(nextL), fontSize: 15, lineHeight: 24 }}>{LANG_LABEL[nextL]}</Text></View>}
+            <KeyButton t={t} baseFont={keyFont} label={<View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>{icon('globe-outline')}<Text style={{ color: t.ink, fontFamily: fontFor(nextL), fontSize: 15, lineHeight: lineFor(fontFor(nextL), 15, 24) }}>{LANG_LABEL[nextL]}</Text></View>}
               a11y={KB_TEXT.lang(LANG_NAME[nextL])} tone="fn" flex={1.6} testID="kb-lang" onPress={() => switchLang(nextL)} />
           )}
           {kb.lang !== 'en' ? (
@@ -207,7 +207,7 @@ function KeyButton({ t, baseFont, font, label, a11y, onPress, flex = 1, tone = '
       }]}
     >
       {typeof label === 'string'
-        ? <Text numberOfLines={1} style={{ color: active ? t.onAccent : t.ink, fontFamily: font || baseFont, fontSize: [...label].length > 2 ? 15 : 20, lineHeight: 28 }}>{label}</Text>
+        ? <Text numberOfLines={1} style={{ color: active ? t.onAccent : t.ink, fontFamily: font || baseFont, fontSize: [...label].length > 2 ? 15 : 20, lineHeight: lineFor(font || baseFont, [...label].length > 2 ? 15 : 20, 28) }}>{label}</Text>
         : label}
     </Pressable>
   );

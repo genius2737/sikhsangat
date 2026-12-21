@@ -3,7 +3,7 @@
 // without them, or for words marked not sung, nothing is lit and nothing is said. Keeps the sung line in view.
 import React, { memo, useEffect, useMemo, useRef, useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
-import { fonts, type, useMotionOff, useTheme } from '@/ui';
+import { fonts, GURMUKHI_LINE, type, useMotionOff, useTheme } from '@/ui';
 import { scrollAnimated } from '@/a11y';
 import { useContent } from '@/content';
 import { useListen } from '@/listen/PlayerProvider';
@@ -41,7 +41,7 @@ export function usePlaybackTime(reported: number, playing: boolean, rate = 1) {
 const Line = memo(function Line({ line, state, t, cur, colors, whole }: { line: SyncLine; state: 'past' | 'next' | 'active'; t: number; cur: number; colors: Record<WordState, string>; whole: boolean }) {
   const shown = line.words.map((w) => w.w);
   return (
-    <Text style={{ fontFamily: fonts.gurmukhi, fontSize: 20, lineHeight: 34, color: state === 'past' ? colors.past : colors.next }}>
+    <Text style={{ fontFamily: fonts.gurmukhi, fontSize: 20, lineHeight: GURMUKHI_LINE(20), color: state === 'past' ? colors.past : colors.next }}>
       {state === 'active'
         ? line.words.map((w, i) => (
           <Text key={i} style={{ color: whole ? colors.current : colors[wordState(w, t, i === cur)] }}>{i ? spaceBefore(shown, i) : ''}{w.w}</Text>

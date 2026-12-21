@@ -327,7 +327,7 @@ export function Pill({ label, active, onPress, icon, accessibilityLabel, disable
   const body = (
     <>
       {icon ? <View {...decorative(a11y)}><Icon name={icon} size={16} color={active ? fg : navy ? t.onNavy : disabled ? t.sub : t.icon} /></View> : null}
-      {label ? <Text numberOfLines={compact ? 1 : undefined} style={[compact ? typo('small', label) : type.label, { color: fg }]}>{(held ? label : short) + tail}</Text> : null}
+      {label ? <Text numberOfLines={compact ? 1 : undefined} style={[typo(compact ? 'small' : 'label', label), { color: fg }]}>{(held ? label : short) + tail}</Text> : null}
     </>
   );
   return (
