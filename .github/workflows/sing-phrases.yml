@@ -4,7 +4,7 @@ name: Sing phrases
 on:
   workflow_dispatch:
   pull_request:
-    paths: ['scripts/sing/sing_phrases.py', 'scripts/sing/ci_phrases.py', 'scripts/sing/samples/queries/**', 'scripts/sing/sing_banidb.py', '.github/workflows/sing-phrases.yml']
+    paths: ['scripts/sing/sing_phrases.py', 'scripts/sing/ci_phrases.py', 'scripts/sing/samples/queries/**', 'scripts/sing/sing_banidb.py', 'scripts/sing/check_onsets.py', '.github/workflows/sing-phrases.yml']
 concurrency:
   group: sing-phrases-${{ github.ref }}
   cancel-in-progress: true
@@ -39,9 +39,17 @@ jobs:
       - name: Voices
         working-directory: scripts/sing
         run: python ci_phrases.py --api https://sangat-saathi.genius2737.workers.dev --ids "${{ matrix.id }}" --cache "${{ runner.temp }}/voices" --out "${{ runner.temp }}/phrases" --voices-only
+      - name: Word starts in the sample file against the voice
+        working-directory: scripts/sing
+        run: |
+          python check_onsets.py --selftest
+          python check_onsets.py --vocals "${{ runner.temp }}/voices/${{ matrix.id }}.vocals.wav" --words "samples/phrases/${{ matrix.id }}.json"
       - name: Phrases
         working-directory: scripts/sing
         run: python ci_phrases.py --api https://sangat-saathi.genius2737.workers.dev --ids "${{ matrix.id }}" --cache "${{ runner.temp }}/voices" --out "${{ runner.temp }}/phrases"
+      - name: Word starts in the new file against the voice
+        working-directory: scripts/sing
+        run: python check_onsets.py --vocals "${{ runner.temp }}/voices/${{ matrix.id }}.vocals.wav" --words "${{ runner.temp }}/phrases/${{ matrix.id }}.json"
       - if: always()
         continue-on-error: true
         uses: actions/cache/save@v4
