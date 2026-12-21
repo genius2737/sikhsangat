@@ -42,4 +42,7 @@ Hindi draft was typed, to avoid unverified religious wording.
 ## Checks run
 
 - `node backend/kirat.test.js`, `node backend/kirat-extra.test.js`, `node src/kirat/logic.test.mjs`: pass.
-- Typecheck and the full `cd backend && npm test`: see the final line of the run notes below.
+- `npm run typecheck`: passes (it takes about 15 minutes on this machine).
+- `cd backend && npm test` did NOT run to the end here: a test before the Kirat ones (the search test, port 4733) and
+  `structure.test.js` fail with `ECONNREFUSED` because their servers need about 23 s to start on this machine and those tests wait
+  only 5 s. I did not touch them (not my part). `adminprobe.test.js` passes. Please run the full suite on a faster machine.
