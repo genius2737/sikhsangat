@@ -22,6 +22,7 @@ export async function getJson(path: string): Promise<unknown> {
 export const wordsPath = (id: string) => `track/${encodeURIComponent(id)}/words`;
 export const linesPath = (id: string) => `track/${encodeURIComponent(id)}/lines`;
 export const pitchPath = (id: string) => `track/${encodeURIComponent(id)}/pitch`;
+export const singWordsPath = (id: string) => `track/${encodeURIComponent(id)}/singwords`;
 // The music-only track of a kirtan recording (Sing Kirtan, feat_sing_backing): played straight from this address.
 export const backingUrl = (id: string) => (API_URL ? `${API_URL}/api/library/track/${encodeURIComponent(id)}/backing` : '');
 

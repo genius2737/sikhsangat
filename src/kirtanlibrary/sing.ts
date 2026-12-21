@@ -8,7 +8,7 @@ import type { Lang } from './logic';
 export const SING_TITLE = 'Sing Kirtan';
 
 type Words = {
-  title: string; pick: string; what: string; lines: string; turns: string; slow: string; record: string;
+  title: string; pick: string; what: string; lines: string; score: string; turns: string; slow: string; record: string;
   tune: string; music: string; log: string; ready: string; samplePending: string; openLibrary: string;
 };
 
@@ -17,7 +17,8 @@ export const SING: Record<Lang, Words> = {
     title: SING_TITLE,
     pick: 'Pick a recording below to sing it: the music plays, and the words fill in time as you sing.',
     what: 'What you can do',
-    lines: 'Follow the lit line as the ragi sings it.',
+    lines: 'Each word goes bold the moment the ragi sings it, line by line, repeats and all.',
+    score: 'Get a rating for every line and a score and grade for the whole kirtan.',
     turns: 'Sing after the ragi: each line pauses for you to sing it back.',
     slow: 'Slow it down to 75% or 90% to learn the tune; the pitch stays the same.',
     record: 'Record yourself over the kirtan and hear it back.',
@@ -32,7 +33,8 @@ export const SING: Record<Lang, Words> = {
     title: 'ਕੀਰਤਨ ਗਾਓ',
     pick: 'ਗਾਉਣ ਲਈ ਹੇਠਾਂ ਕੋਈ ਰਿਕਾਰਡਿੰਗ ਚੁਣੋ: ਸੰਗੀਤ ਵੱਜਦਾ ਹੈ, ਅਤੇ ਤੁਹਾਡੇ ਗਾਉਂਦਿਆਂ ਸ਼ਬਦ ਸਮੇਂ ਨਾਲ ਭਰਦੇ ਜਾਂਦੇ ਹਨ।',
     what: 'ਤੁਸੀਂ ਕੀ ਕਰ ਸਕਦੇ ਹੋ',
-    lines: 'ਰਾਗੀ ਜੋ ਪੰਗਤੀ ਗਾ ਰਹੇ ਹਨ, ਉਹ ਚਮਕਦੀ ਹੈ।',
+    lines: 'ਰਾਗੀ ਜਿਸ ਪਲ ਸ਼ਬਦ ਗਾਉਂਦੇ ਹਨ, ਉਹ ਸ਼ਬਦ ਉਸੇ ਪਲ ਗੂੜ੍ਹਾ ਹੋ ਜਾਂਦਾ ਹੈ, ਪੰਗਤੀ-ਦਰ-ਪੰਗਤੀ, ਦੁਹਰਾਓ ਸਮੇਤ।',
+    score: 'ਹਰ ਪੰਗਤੀ ਦੀ ਰੇਟਿੰਗ, ਅਤੇ ਪੂਰੇ ਕੀਰਤਨ ਦਾ ਸਕੋਰ ਅਤੇ ਗ੍ਰੇਡ ਪਾਓ।',
     turns: 'ਰਾਗੀ ਤੋਂ ਬਾਅਦ ਗਾਓ: ਹਰ ਪੰਗਤੀ ਤੋਂ ਬਾਅਦ ਤੁਹਾਡੀ ਵਾਰੀ ਲਈ ਰੁਕਦਾ ਹੈ।',
     slow: 'ਧੁਨ ਸਿੱਖਣ ਲਈ 75% ਜਾਂ 90% ਹੌਲੀ ਕਰੋ; ਸੁਰ ਉਹੀ ਰਹਿੰਦੀ ਹੈ।',
     record: 'ਕੀਰਤਨ ਨਾਲ ਆਪਣੀ ਆਵਾਜ਼ ਰਿਕਾਰਡ ਕਰੋ ਅਤੇ ਸੁਣੋ।',
@@ -47,7 +49,8 @@ export const SING: Record<Lang, Words> = {
     title: 'कीर्तन गाएँ',
     pick: 'गाने के लिए नीचे कोई रिकॉर्डिंग चुनें: संगीत बजता है, और आपके गाते हुए शब्द समय के साथ भरते जाते हैं।',
     what: 'आप क्या कर सकते हैं',
-    lines: 'रागी जो पंक्ति गा रहे हैं, वह चमकती है।',
+    lines: 'रागी जिस पल शब्द गाते हैं, वह शब्द उसी पल गहरा हो जाता है, पंक्ति-दर-पंक्ति, दोहराव समेत।',
+    score: 'हर पंक्ति की रेटिंग, और पूरे कीर्तन का स्कोर और ग्रेड पाएँ।',
     turns: 'रागी के बाद गाएँ: हर पंक्ति के बाद आपकी बारी के लिए रुकता है।',
     slow: 'धुन सीखने के लिए 75% या 90% धीमा करें; सुर वही रहता है।',
     record: 'कीर्तन के साथ अपनी आवाज़ रिकॉर्ड करें और सुनें।',
@@ -65,6 +68,6 @@ export const sing = (lang: Lang): Words => SING[lang] ?? SING.en;
 // least one recording has its tune measured (tunes), Music only once one has its music-only track (backings), so
 // nothing is promised that no recording can do yet.
 export function whatYouCanDo(w: Words, on: (flag: string) => boolean, tunes = 0, backings = 0): string[] {
-  return [w.lines, on('sing_turns') ? w.turns : '', on('sing_slow') ? w.slow : '', w.record, on('sing_guide') && tunes > 0 ? w.tune : '',
+  return [w.lines, w.score, on('sing_turns') ? w.turns : '', on('sing_slow') ? w.slow : '', w.record, on('sing_guide') && tunes > 0 ? w.tune : '',
     on('sing_backing') && backings > 0 ? w.music : '', on('sing_log') ? w.log : ''].filter(Boolean);
 }

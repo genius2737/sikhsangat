@@ -87,9 +87,14 @@ export function skipTo(tm: KirtanTimings, t: number): number | null {
 }
 export const sessionStart = (tm: KirtanTimings) => (tm.sequence.length ? Math.max(0, tm.sequence[0].start - START_LEAD_S) : 0);
 // The countdown shown before a line: 3, 2, 1 in its last three seconds, else null.
+// Only after a real break (the line before ended at least LEAD_S + 0.5 s earlier): never between two phrases sung on
+// one breath.
 export function countdown(tm: KirtanTimings, t: number): number | null {
   const u = untilNext(tm, t);
-  return u != null && u <= LEAD_S && u > 0 ? Math.ceil(u) : null;
+  if (u == null || u > LEAD_S || u <= 0) return null;
+  const n = nextLine(tm, t);
+  if (n > 0 && tm.sequence[n].start - tm.sequence[n - 1].end < LEAD_S + 0.5) return null;
+  return Math.ceil(u);
 }
 
 // ---------- the pitch lane ----------
