@@ -154,6 +154,22 @@ function fakeNet(routes) {
   ok(svc.timings('2026-11-25') === null, 'a timings file for another id is refused');
   ok(!fs.readdirSync(path.join(dir, 'hukamnama'), { recursive: true }).some((f) => /\.(mp3|m4a|aac|ogg|opus|wav)$/i.test(String(f))), 'no audio was written');
 
+  // "today" with no record for today yet: the latest recorded day, which says plainly that it is an earlier day.
+  {
+    const sent = [];
+    const svc2 = H.create({ dataDir: dir, config: () => cfg, send: (_res, status, body, headers) => sent.push({ status, body, headers }), body: async () => ({}), fetchImpl: net.fetchImpl, now: () => at('2026-11-29T04:00:00Z'), sgpcUrl: H.SGPC_PAGE, banidbBase: H.BANIDB });
+    svc2.publicRoute({ method: 'GET' }, {}, ['api', 'hukamnama', 'today'], new URL('http://x/api/hukamnama/today'));
+    const a = sent.pop();
+    ok(a.status === 200 && a.body.date === '2026-11-27' && a.body.today === '2026-11-29' && a.body.isToday === false && a.body.lines.length === 5, '"today" before the day is saved: the latest recorded day, with its own date, the server\'s today and isToday false');
+    ok(/max-age=60/.test(a.headers['Cache-Control']), 'an earlier day stands in for today only briefly in caches');
+    svc2.publicRoute({ method: 'GET' }, {}, ['api', 'hukamnama', '2026-11-27'], new URL('http://x/api/hukamnama/2026-11-27'));
+    const b = sent.pop();
+    ok(b.status === 200 && b.body.date === '2026-11-27' && b.body.isToday === false && b.body.today === '2026-11-29', 'a day asked by date says the same');
+    const svc3 = H.create({ dataDir: dir, config: () => cfg, send: (_res, status, body) => sent.push({ status, body }), body: async () => ({}), fetchImpl: net.fetchImpl, now: () => at('2026-11-19T04:00:00Z'), sgpcUrl: H.SGPC_PAGE, banidbBase: H.BANIDB });
+    svc3.publicRoute({ method: 'GET' }, {}, ['api', 'hukamnama', 'today'], new URL('http://x/api/hukamnama/today'));
+    ok(sent.pop().status === 404, 'a day after "today" is never answered for today');
+  }
+
   // ---------- Feature check ----------
   const row = AV.FEATURES.find((f) => f.flag === 'feat_daily_hukamnama');
   ok(row && row.open === 'daily-hukamnama' && row.offStatus === 404 && fs.existsSync(path.join(__dirname, '..', 'app', 'daily-hukamnama.tsx')), 'Feature check: a row that opens the Today\'s Hukamnama screen');
@@ -201,6 +217,7 @@ function fakeNet(routes) {
     await j('PUT', '/api/admin/config', { ...cfg2, feat_daily_hukamnama: 'on' }, t);
     q = await j('GET', '/api/hukamnama/today');
     ok(q.s === 200 && q.j.date === today && q.j.ang === 504 && q.j.lines.length === 5 && q.j.audio.hukamnama === AUDIO && q.j.audio.katha === KATHA && q.j.credit.audio.includes('SGPC'), 'GET /api/hukamnama/today: date, Ang, lines, links and credit');
+    ok(q.j.today === today && q.j.isToday === true, 'GET /api/hukamnama/today says it is today\'s');
     ok(q.j.timings === null && !('sgpcError' in q.j), 'no timings yet, and no error details for the app');
     ok((await j('GET', '/api/hukamnama/' + today)).j.date === today && (await j('GET', '/api/hukamnama/2001-01-01')).s === 404 && (await j('GET', '/api/hukamnama/yesterday')).s === 400, 'one day by date; an unknown day is 404, a bad one 400');
     q = await j('GET', '/api/hukamnama/archive?limit=1');

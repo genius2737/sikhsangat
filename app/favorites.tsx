@@ -1,26 +1,29 @@
 import React, { useEffect, useState } from 'react';
+import { Pressable } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { router } from 'expo-router';
-import { Button, ListItem, Screen, type IconName } from '@/ui';
+import { Button, ListItem, MIN_TOUCH, Screen, useTheme, type IconName } from '@/ui';
+import { Icon } from '@/art/Icon';
+import { confirmAction } from '@/ask';
 import { EmptySaved } from '@/art';
 import { StateNote, Group } from '@/page/parts';
 import { useApp } from '@/store';
 import { useRecordingChanges } from '@/library/hooks';
 import { getHukamnamaOn } from '@/api/banidb';
-import { dateOfKey, loadSaved, orphans } from '@/favourites/savedHukam';
+import { LEGACY_NOTE, dateOfKey, isLegacyKey, loadSaved, orphans } from '@/favourites/savedHukam';
 import { NITNEM } from '@/data/nitnem';
 import { useSakhis } from '@/sakhis/hooks';
 import { useNamesById } from '@/names/hooks';
 import { shortlistIds } from '@/names/logic';
 import FavFolders from '@/favourites/FavFolders';
 import { useFavFolders } from '@/favourites/FavSheet';
-import { kindOf, routeFor } from '@/favourites/logic';
+import { kindOf, removeFromFavourites, routeFor } from '@/favourites/logic';
 import { useRadioRows } from '@/listen/hooks';
 import { allStations, stationGroups } from '@/radio/logic';
 import { parseReaderKey, savedTitle, targetParams } from '@/sources/logic';
 import { useRegroup } from '@/structure/tree';
 
-type Saved = { key: string; kind: string; title: string; note?: string; gone?: boolean; icon: IconName; open?: () => void };
+type Saved = { key: string; kind: string; title: string; note?: string; gone?: boolean; icon: IconName; open?: () => void; removable?: boolean };
 
 // "2026-10-22" -> "22 Oct 2026"
 function dayLabel(v: string) {
@@ -64,7 +67,9 @@ function useSavedAngs(favorites: string[], ready: boolean) {
 
 export default function Favorites() {
   const regroup = useRegroup();
-  const { state, ready } = useApp();
+  const t = useTheme();
+  const { state, ready, updateFav } = useApp();
+  const remove = (x: Saved) => confirmAction('Remove from Saved?', `${x.title}. ${LEGACY_NOTE}`, 'Remove', () => updateFav((s) => removeFromFavourites(s, x.key)), { destructive: true });
   const angs = useSavedAngs(state.favorites, ready);
   const sakhis = useSakhis();
   const folders = useFavFolders();
@@ -85,7 +90,8 @@ export default function Favorites() {
       case 'hukamnama': {
         // A dated item opens the shabad kept for that day. The bare key of very old versions has no date to go by.
         const date = dateOfKey(key);
-        if (!date) return { key, kind, title: 'Hukamnama', note: "Opens today's Hukamnama", icon: 'sunny-outline', open: () => router.push('/hukamnama') };
+        // It cannot be turned back into its own shabad, so it says so plainly, opens today's, and can be removed here.
+        if (!date || isLegacyKey(key)) return { key, kind, title: 'Hukamnama, day not known', note: LEGACY_NOTE, icon: 'sunny-outline', removable: true, open: () => router.push('/hukamnama') };
         return { key, kind, title: 'Hukamnama, ' + dayLabel(date), note: angs[date] ? `Ang ${angs[date]}` : undefined, icon: 'sunny-outline', open: () => router.push({ pathname: '/hukamnama', params: { date } }) };
       }
       case 'ang':
@@ -134,7 +140,12 @@ export default function Favorites() {
       ) : null}
       {groups.map((g) => (
         <Group key={g.kind} title={g.label}>
-          {g.list.map((x) => <ListItem key={x.key} icon={x.icon} label={x.title} detail={x.note} onPress={x.open} />)}
+          {g.list.map((x) => <ListItem key={x.key} icon={x.icon} label={x.title} detail={x.note} onPress={x.open} right={x.removable ? (
+            <Pressable onPress={() => remove(x)} accessibilityRole="button" accessibilityLabel={`Remove: ${x.title}`} hitSlop={4}
+              style={({ pressed }) => ({ width: MIN_TOUCH, height: MIN_TOUCH, alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.6 : 1 })}>
+              <Icon name="trash" size={22} color={t.icon} />
+            </Pressable>
+          ) : undefined} />)}
         </Group>
       ))}
     </Screen>

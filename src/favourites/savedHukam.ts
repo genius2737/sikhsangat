@@ -9,6 +9,21 @@ export type Box = { getItem(k: string): Promise<string | null>; setItem(k: strin
 export const PREFIX = 'sangat-saathi:saved-hukamnama:';
 export const hukamKey = (date: string) => `hukamnama:${date}`;
 export const dateOfKey = (key: string): string | null => /^hukamnama:(\d{4}-\d{2}-\d{2})$/.exec(key)?.[1] ?? null;
+// The bare key of very old versions, saved before the date was kept. Which day it was cannot be known.
+export const LEGACY_KEY = 'hukamnama';
+export const isLegacyKey = (key: string) => key === LEGACY_KEY;
+// How Saved shows it (app/favorites.tsx): honestly, with a way to remove it.
+export const LEGACY_NOTE = 'Saved before the date was kept, so its day is not known. Opens today’s Hukamnama. Save the day you want again from the Hukamnama, and remove this one.';
+
+// A day from Today's Hukamnama (src/dailyhukamnama) as the snapshot kept for a saved Hukamnama: the same lines in the
+// shape the Hukamnama screen reads (the same mapping as app/hukamnama.tsx uses), so the saved day opens that shabad.
+type DayLine = { id: number; gurmukhi: string; english: string; translit: string; punjabi: string; hindi: string; translitHi: string; ang: number | null };
+export function snapshotOfDay(day: { date: string; ang: number | null; lines: DayLine[] }): SavedHukam | null {
+  return cleanSnapshot({
+    date: day.date, ang: day.ang,
+    verses: day.lines.map((l): Verse => ({ id: String(l.id), gurmukhi: l.gurmukhi, english: l.english, translit: l.translit, punjabi: l.punjabi, hindi: l.hindi, hindiTranslit: l.translitHi, ...(l.ang != null ? { ang: l.ang } : {}) })),
+  });
+}
 
 export function cleanSnapshot(raw: unknown): SavedHukam | null {
   const o = raw as Partial<SavedHukam> | null;
