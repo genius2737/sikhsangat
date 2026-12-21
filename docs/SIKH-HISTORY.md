@@ -67,3 +67,22 @@ both are on the first screen at 1365 x 768 without scrolling sideways.
 
 Tests: `npm run test:official-links` (sections, counts, date order, the shown rule, the move of stored rows, the switch
 on by default, Home and More) and `backend/listenkirtan.test.js` (on by default).
+
+## A Guru's page: Gurpurabs and historical Gurdwaras (round 3, 21 December 2026)
+
+The 14 Dec review said a Guru's page had "no banis written, no Gurpurab dates, no linked Gurdwaras". Each Guru's page
+(`app/guru/[id].tsx`) now adds, only from data the app already holds (`src/gurus/logic.ts`, tested in
+`src/gurus/logic.test.mjs`, which runs in the backend test chain):
+
+- **Gurpurabs**: the Guru's own days from the Calendar's events (`src/data/seed/events.json` or the dashboard's
+  Calendar list): an event whose title is "kind: Guru's name" (Prakash Purab, Gurgaddi, Jyoti Jot, Shaheedi), one row per
+  kind at its next date, with the same "Day to be confirmed with your Gurdwara" / "Date to be verified" marks as the
+  Calendar. A kind with no date left in the calendar shows its last date. A tap opens that day in the Calendar
+  (`/calendar?date=YYYY-MM-DD`). Shown only while the Calendar is switched on.
+- **Historical Gurdwaras**: every place in the Historical Gurdwaras list whose Guru field names this Guru ("Guru Ram Das Ji
+  and Guru Arjan Dev Ji" shows under both). A tap opens that Gurdwara's history in the list
+  (`/historic-gurdwaras?open=<id>`). Shown only while Historical Gurdwaras is switched on.
+- **Banis: not added.** No data in the app says which bani is whose (`backend/search-banis.json` and the bani lists hold
+  ids and names only; BaniDB's writer for a bani appears only in a test sample, `scripts/samples/banis-2.json`), and the authorship is not written from memory.
+  To add it, a script would read BaniDB's own `baniInfo.writer` for each of the 104 banis and save it with the bani list,
+  like `scripts/sources/check-sources.mjs` does for the shabad runs; the page could then list them.

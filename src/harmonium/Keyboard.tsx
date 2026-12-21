@@ -6,7 +6,7 @@ import React, { memo, useCallback, useEffect, useMemo, useRef, useState } from '
 import { GestureResponderEvent, LayoutChangeEvent, Platform, Pressable, ScrollView, Text, View, ViewStyle } from 'react-native';
 import { fonts, light, MIN_TOUCH, radius, type, useTheme } from '@/ui';
 import { useScreenReader } from '@/learn/hooks';
-import { isBlack, KEY_COUNT, keyAt, keyboardLayout, keyLabel, keyName, keyX, Labels, MIDDLE_SA, type KeyRect } from './logic';
+import { isBlack, KEY_COUNT, keyAt, keyboardLayout, keyLabel, keyName, keyX, Labels, markWord, MIDDLE_SA, type KeyRect } from './logic';
 
 // Ivory and navy keys with a soft gold light, the same in both themes: an instrument does not change colour at night.
 export const KEY_COLORS = {
@@ -173,7 +173,7 @@ const Key = memo(function Key({ r, labels, shift, down, lit, highContrast, textS
         <View style={{ alignItems: 'center', gap: 2 }}>
           {l.octave === 'taar' || l.octave === 'ati-taar' ? <View style={{ flexDirection: 'row', gap: 2 }}>{dot}{l.octave === 'ati-taar' ? dot : null}</View> : null}
           {l.tivra ? <View style={{ width: 2, height: 7, backgroundColor: ink }} /> : null}
-          {r.black && (l.komal || l.tivra) ? <Text allowFontScaling={false} numberOfLines={1} style={{ fontFamily: fonts.bold, fontSize: 12, color: ink }}>{l.komal ? 'komal' : 'tivra'}</Text> : null}
+          {r.black && markWord(l) ? <Text allowFontScaling={false} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} style={{ fontFamily: fonts.bold, fontSize: 12, color: ink }}>{markWord(l)}</Text> : null}
           <Text
             allowFontScaling={false}
             style={{ fontFamily: fonts.bold, fontSize: size, color: ink, textDecorationLine: l.komal ? 'underline' : 'none' }}

@@ -10,7 +10,8 @@ import * as audio from './audio';
 import { PA_REVIEW, PARTS, type PartId, type Term } from './course';
 import { useHarmonium } from './hooks';
 import { KEY_COLORS } from './Keyboard';
-import { drawRange, isBlack, keyLabel, MIDDLE_SA, midiOf, parseSargam, schedule, swaraName } from './logic';
+import { blackKeyNames, drawRange, isBlack, keyLabel, markWord, MIDDLE_SA, midiOf, parseSargam, schedule, swaraName } from './logic';
+import { useChrome } from '@/chrome/useChrome';
 import { DEBUG } from '@/debug';
 
 // Big text for a complete beginner: everything here starts larger than the rest of the app.
@@ -59,6 +60,8 @@ export function useDemo() {
 // Whole octaves from Sa. Lit keys are soft gold with their name; the key sounding during Listen is navy.
 const NOW = KEY_COLORS.inkOnWhite;
 export function KeyDrawing({ keys, now, x }: { keys: number[]; now: number[] | null; x: Experience }) {
+  const t = useTheme();
+  const ct = useChrome();
   const [w, setW] = useState(0);
   const { from, to } = useMemo(() => drawRange([...keys, ...(now ?? [])]), [keys, now]);
   const list = useMemo(() => Array.from({ length: to - from + 1 }, (_, i) => from + i), [from, to]);
@@ -77,18 +80,22 @@ export function KeyDrawing({ keys, now, x }: { keys: number[]; now: number[] | n
   const label = (k: number, black: boolean) => {
     const l = keyLabel(k, 'sargam', 0);
     const ink = on(k) ? KEY_COLORS.inkOnBlack : KEY_COLORS.litInk;
-    const word = black && whiteW * 0.6 >= 40 ? (l.komal ? 'komal' : l.tivra ? 'tivra' : '') : ''; // only where it fits
+    // The word only where it fits on the key; the caption under the drawing names every lit black key in full.
+    const word = black && whiteW * 0.6 >= 40 ? markWord(l) : '';
     return (
       <>
+      {l.tivra ? <View style={{ width: 2, height: 6, backgroundColor: ink, marginBottom: 2 }} /> : null}
       {word ? <Text allowFontScaling={false} numberOfLines={1} style={{ fontFamily: fonts.bold, color: ink, fontSize: 12 }}>{word}</Text> : null}
       <Text allowFontScaling={false} numberOfLines={1}
         style={{ fontFamily: fonts.bold, color: ink, fontSize: Math.max(10, Math.min(black ? 13 : 17, whiteW * (black ? 0.32 : 0.42))), textDecorationLine: l.komal ? 'underline' : 'none' }}>
-        {l.text}{l.tivra ? '˙' : ''}
+        {l.text}
       </Text>
       </>
     );
   };
+  const blacks = blackKeyNames(keys);
   return (
+    <>
     <View
       onLayout={(e) => setW(e.nativeEvent.layout.width)}
       accessible
@@ -108,6 +115,12 @@ export function KeyDrawing({ keys, now, x }: { keys: number[]; now: number[] | n
         </View>
       )) : null}
     </View>
+    {blacks.length ? (
+      <Text importantForAccessibility="no" accessibilityElementsHidden style={[type.small, { color: t.sub, fontSize: 14 * Math.min(x.textScale, 1.3), marginTop: -4, marginBottom: 6 }]}>
+        {ct('Black keys here: {names}', { names: blacks.join(', ') })}
+      </Text>
+    ) : null}
+    </>
   );
 }
 

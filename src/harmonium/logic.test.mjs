@@ -5,7 +5,7 @@ import { createRequire } from 'node:module';
 import { experience } from '../learn/logic.ts';
 import {
   BLACK_RATIO, DEFAULT_SETTINGS, EMPTY_HARMONIUM, KEY_COUNT, LESSON_CODES, MIDDLE_SA, SA_MAX, SA_MIN, SA_OPTIONS, START_MATCH, TAALS,
-  airAfter, beatMs, cleanEvents, durationMs, feel, isBlack, keyAt, keyLabel, keyName, keyOfOffset, keyboardLayout, lessonDone, lessonOpen,
+  airAfter, beatMs, blackKeyNames, cleanEvents, markWord, durationMs, feel, isBlack, keyAt, keyLabel, keyName, keyOfOffset, keyboardLayout, lessonDone, lessonOpen,
   lessonProgress, markLesson, matchPassed, midiOf, nextBeat, offsetText, parseHarmonium, parseRecordings, parseSargam, pieceMessage, press,
   pumpAir, recordPiece, schedule, stepsOf, taalBeats, taalOf, timingWindow, toExercises, toLessons, toMelodies, westernName,
 } from './logic.ts';
@@ -292,6 +292,27 @@ test('recordings: only clean key events survive, sorted and capped; bad lists gi
   ]));
   assert.deepEqual(list.map((r) => [r.id, r.name, r.shift, r.ms, r.at]), [['a', 'One', 2, 500, '2026-10-24T10:00:00.000Z'], ['d', 'Recording', 0, 9, '']]);
   assert.equal(cleanEvents(Array.from({ length: 5000 }, (_, i) => ({ t: i, k: 0, d: 1 }))).length, 4000);
+});
+
+test('every black key says komal or tivra, and its name for a screen reader says it too; no white key does', () => {
+  const words = { Re: 'komal', Ga: 'komal', Ma: 'tivra', Dha: 'komal', Ni: 'komal' };
+  for (let k = 0; k < KEY_COUNT; k++) {
+    const l = keyLabel(k, 'sargam', 0);
+    if (isBlack(k)) {
+      assert.equal(markWord(l), words[l.text], `key ${k}`);
+      assert.ok(keyName(k, 0).startsWith(`${words[l.text]} ${l.text},`), keyName(k, 0));
+    } else {
+      assert.equal(markWord(l), '', `key ${k}`);
+      assert.ok(!/komal|tivra/.test(keyName(k, 0)), keyName(k, 0));
+    }
+  }
+  assert.equal(markWord(keyLabel(13, 'western', 0)), '', 'Western names need no word');
+  assert.equal(markWord(keyLabel(13, 'none', 0)), '');
+  assert.deepEqual(blackKeyNames([18, 13, 15, 14, 25]), ['komal Re', 'komal Ga', 'tivra Ma'], 'lowest first, white keys left out, each name once');
+  assert.deepEqual(blackKeyNames([12, 14]), []);
+  // The drawn keyboard marks tivra Ma with the line above, never a dot (a dot means the high octave)
+  const tutor = readFileSync(new URL('./tutor.tsx', import.meta.url), 'utf8');
+  assert.ok(!tutor.includes("'˙'"), 'no dot for tivra');
 });
 
 console.log(`${n} harmonium tests passed`);

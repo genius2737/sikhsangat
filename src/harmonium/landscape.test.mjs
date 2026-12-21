@@ -3,7 +3,9 @@ import assert from 'node:assert/strict';
 import {
   BAR_H, BLACK_RATIO, GUTTER, MAX_KEY_H, MAX_WHITE, MIN_KEY, MIN_KEY_H, MIN_WHITE, STRIP_H, WHITE_KEYS,
   createOrientationLock, landscapeLayout, needsTurnOverlay, uprightKeyH,
+  MIN_UPRIGHT_KEY_H, OCTAVE_ROW_H, UPRIGHT_MAX, UPRIGHT_PAD, uprightLayout,
 } from './landscape.ts';
+import { readFileSync } from 'node:fs';
 import { BLACK_RATIO as LOGIC_RATIO, KEY_COUNT, isBlack, keyAt, keyboardLayout } from './logic.ts';
 
 let n = 0;
@@ -164,6 +166,67 @@ test('upright, the keys keep to a bottom area so the lesson text has room', () =
   assert.equal(uprightKeyH(844, 190), 169, 'about a fifth of a phone');
   assert.equal(uprightKeyH(543, 190), MIN_KEY_H, 'never under the smallest key height');
   assert.equal(uprightKeyH(1400, 190), 190, 'never over the learner\'s own height');
+});
+
+test('upright: the whole keyboard area (keys, strip, octave buttons, home bar) stays within 40% of the height', () => {
+  const phones = [[568, 0], [667, 0], [740, 24], [844, 34], [932, 34], [1024, 20], [1366, 20], [480, 0]];
+  for (const [h, inset] of phones) for (const want of [150, 190, 260]) {
+    const u = uprightLayout({ height: h, want, bottomInset: inset });
+    assert.ok(u.total <= Math.floor(h * UPRIGHT_MAX) || u.keyH === MIN_UPRIGHT_KEY_H, `${h}/${want}: ${u.total} of ${h}`);
+    assert.ok(u.total <= h * UPRIGHT_MAX + 1 || h < 500, `${h}: the lesson text keeps at least 60%`);
+    assert.ok(u.keyH >= MIN_UPRIGHT_KEY_H && u.keyH <= Math.max(want, MIN_KEY_H), `${h}: key height ${u.keyH}`);
+    assert.equal(u.total, UPRIGHT_PAD + STRIP_H + inset + u.keyH + (u.octaves ? OCTAVE_ROW_H : 0));
+  }
+  const tall = uprightLayout({ height: 844, want: 190, bottomInset: 34 });
+  assert.equal(tall.octaves, true, 'a tall phone also gets Low, Middle and High');
+  assert.equal(uprightLayout({ height: 568, want: 190 }).octaves, false, 'a short phone keeps the strip only');
+  assert.ok(MIN_UPRIGHT_KEY_H >= MIN_KEY, 'even the shortest upright key is a full tap target');
+});
+
+test('the strip and octave rows are as tall as the 48 pt targets the keyboard draws', () => {
+  const kb = readFileSync(new URL('./Keyboard.tsx', import.meta.url), 'utf8');
+  assert.match(kb, /height: MIN_TOUCH, marginTop: 8/, 'strip: MIN_TOUCH plus 8');
+  assert.equal(STRIP_H, 48 + 8);
+  assert.equal(OCTAVE_ROW_H, 48 + 8);
+});
+
+test('lock: a lesson step follows the phone, never forces sideways, and a playing screen on top still turns it', async () => {
+  const calls = [];
+  const d = { landscape: () => { calls.push('landscape'); return Promise.resolve(); }, normal: () => { calls.push('normal'); return Promise.resolve(); }, free: () => { calls.push('free'); return Promise.resolve(); } };
+  const lock = createOrientationLock(d);
+  const step = lock.hold('free');
+  await lock.settled();
+  assert.equal(lock.state, 'free');
+  const play = lock.hold();
+  await lock.settled();
+  assert.equal(lock.state, 'landscape', 'free play opened from a step turns sideways');
+  play();
+  await lock.settled();
+  assert.equal(lock.state, 'free', 'back on the step: follows the phone again');
+  lock.setBackground(true);
+  await lock.settled();
+  assert.equal(lock.state, 'normal');
+  lock.setBackground(false);
+  step(); step();
+  await lock.settled();
+  assert.equal(lock.state, 'normal');
+  assert.equal(lock.holders, 0);
+  assert.deepEqual(calls, ['free', 'landscape', 'free', 'normal', 'free', 'normal'], 'back from the background it follows the phone again, then lets go');
+  const old = createOrientationLock({ landscape: d.landscape, normal: d.normal });
+  old.hold('free');
+  await old.settled();
+  assert.equal(old.state, 'normal', 'without a free driver a step stays upright');
+});
+
+test('lesson steps use the follow-the-phone screen; other playing screens keep turning sideways', () => {
+  const step = readFileSync(new URL('../../app/harmonium/step.tsx', import.meta.url), 'utf8');
+  assert.match(step, /<PlayingScreen title=\{`Step \$\{n\}`\} follow /);
+  for (const f of ['instrument', 'play', 'missed']) {
+    const src = readFileSync(new URL(`../../app/harmonium/${f}.tsx`, import.meta.url), 'utf8');
+    assert.ok(/<PlayingScreen /.test(src) && !/ follow[ >]/.test(src), f);
+  }
+  const web = readFileSync(new URL('./orientation.web.ts', import.meta.url), 'utf8');
+  assert.match(web, /export function useFollowPhone\(/, 'the web version has the hook too, and it never asks to turn');
 });
 
 for (const [name, fn] of tests) { await fn(); n++; console.log('ok  :', name); }
