@@ -44,7 +44,7 @@ export const S = {
   retry: 'Try again',
 
   // shortcuts
-  favourites: 'Favourites',
+  favourites: 'Saved shabads', // one word for saving everywhere: Save, Saved, with the heart
   myGutka: 'My Gutka',
   myGutkaDetail: 'Your own lists of Shabads, kept on this phone',
   recent: 'Recently read',
@@ -86,8 +86,8 @@ export const S = {
   share: 'Share',
   save: 'Save',
   saved: 'Saved',
-  favourite: 'Favourite',
-  unfavourite: 'Remove from Favourites',
+  favourite: 'Save shabad',
+  unfavourite: 'Remove from Saved shabads',
   addToList: 'Add to a list',
   about: 'About this Shabad',
   shabadNo: (id: number) => `Shabad number ${id} (BaniDB)`,
@@ -144,7 +144,7 @@ export const PA = {
   title: 'ਕੀਰਤਨ ਪੋਥੀ',
   findTitle: 'ਸ਼ਬਦ ਲੱਭੋ',
   myGutka: 'ਮੇਰਾ ਗੁਟਕਾ',
-  favourites: 'ਮਨਪਸੰਦ',
+  favourites: 'ਸੰਭਾਲੇ ਸ਼ਬਦ',
   recent: 'ਹਾਲ ਹੀ ਵਿੱਚ ਪੜ੍ਹੇ',
   listen: 'ਨਾਲ ਸੁਣੋ',
 };

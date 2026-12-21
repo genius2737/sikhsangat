@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { radioVolumeMode, withJsApi, youtubeVolumeMessage } from './logic.ts';
 import { cleanRecent, favouriteRows, pushRecent, RECENT_MAX, recentRows, regionGroups, stationKind } from './logic.ts';
-import { creditText, GURDWARA_CHANNELS, IN_APP_TEXT, playsHere, rowAction, SIKHNET_CHANNELS, stationGroups, stationItem, TEXT, visibleGroups } from './logic.ts';
+import { creditText, GURDWARA_CHANNELS, IN_APP_TEXT, loadedQuality, mergeStationQualities, pickedQuality, playsHere, stationFavKey, stationIds, rowAction, SIKHNET_CHANNELS, stationGroups, stationItem, TEXT, visibleGroups } from './logic.ts';
 import { embedFor } from '../links/embed.ts';
 import { PLAY_TEXT, linkItems, linkToItem } from '../listen/logic.ts';
 import { RADIO_GROUP as AMRITVELA_GROUP, SCREEN_HREF } from '../amritvela/logic.ts';
@@ -90,7 +90,9 @@ const FROM = stationGroups(SEED, A, true);
 const fromId = (id) => FROM.find((g) => g.id === id);
 test('as shipped (24/7 only): 16 stations on the Radio screen, all playing here; Desi Radio and Baani.Net not listed', () => {
   const g = stationGroups(SEED_FILE, A, true);
-  assert.deepEqual(g.map((x) => [x.id, x.rows.length]), [['sgpc', 4], ['sikhnet', 9], ['gurdwara', 1], ['other', 2]]);
+  // SGPC Live Kirtan at 24, 48 and 128 kbps is one row with its three qualities inside (review, 14 Dec), plus SGPC on YouTube.
+  assert.deepEqual(g.map((x) => [x.id, x.rows.length]), [['sgpc', 2], ['sikhnet', 9], ['gurdwara', 1], ['other', 2]]);
+  assert.equal(g.flatMap((x) => x.rows).reduce((n, r) => n + (r.qualities ? r.qualities.length : 1), 0), 16, 'the same 16 streams');
   assert.ok(g.flatMap((x) => x.rows).every(playsHere), 'every listed station plays in the app');
   assert.deepEqual(g.find((x) => x.id === 'other').rows.map((r) => r.id), ['other-harman-radio', 'other-gurbani-kirtan-247']);
   // Since job 218 a station listed once per sound quality is one Listen row with its qualities inside (SGPC: 3 qualities).
@@ -103,10 +105,14 @@ test('as shipped (24/7 only): 16 stations on the Radio screen, all playing here;
 test('the starter list gives SGPC, SikhNet, Live Gurdwara, more stations and Amritvela groups', () => {
   assert.deepEqual(FROM.map((g) => g.title), ['SGPC Gurbani radio', 'SikhNet channels', 'Live Gurdwara channels', 'More stations', 'Amritvela']);
   assert.equal(fromId('other').rows.length, 7, '16 added, 2 in needs review, 7 with no stream or player that plays here');
-  assert.equal(fromId('sgpc').rows.length, 4);
+  assert.equal(fromId('sgpc').rows.length, 2, 'SGPC Live Kirtan (three qualities in one row) and SGPC on YouTube');
   const yt = fromId('sgpc').rows.find((r) => r.url.includes('youtube.com'));
   assert.ok(yt && yt.embed === embedFor(yt.url, { live: true }).url && yt.embed.includes('live_stream?channel=UC'), 'SGPC live kirtan on YouTube plays the live stream in YouTube official player');
-  assert.ok(fromId('sgpc').rows.filter((r) => r !== yt).every((r) => r.detail === IN_APP_TEXT.playsHere), 'the three SGPC Live Kirtan streams play in the app');
+  const live = fromId('sgpc').rows.find((r) => r !== yt);
+  assert.equal(live.label, 'SGPC Live Kirtan, Sri Harmandir Sahib', 'named once, without the quality');
+  assert.deepEqual(live.qualities.map((q) => q.quality), ['128 kbps', '48 kbps', '24 kbps'], 'best first');
+  assert.equal(live.id, live.qualities[0].id, 'it starts on the best quality');
+  assert.ok(live.qualities.every((r) => r.detail === IN_APP_TEXT.playsHere && stationItem(r)), 'the three SGPC Live Kirtan streams play in the app');
   assert.deepEqual(fromId('sikhnet').rows.map((r) => r.label), [...SIKHNET_CHANNELS]);
   assert.equal(fromId('gurdwara').rows.length, 31);
 });
@@ -165,10 +171,11 @@ test('the Radio screen and the Listen tab play the same station under the same k
 });
 test('the starter list: 62 stations; all shown again: 51 with an official https stream, 1 YouTube live player', () => {
   assert.equal(SEED.length, 62);
-  const shipped = stationGroups(SEED_FILE, A, true).flatMap((g) => g.rows);
+  const streams = (list) => list.flatMap((r) => r.qualities || [r]);
+  const shipped = streams(stationGroups(SEED_FILE, A, true).flatMap((g) => g.rows));
   assert.equal(shipped.filter((r) => r.stream).length, 15, 'as shipped (24/7 only): 15 play in our player');
   assert.equal(shipped.filter((r) => r.embed).length, 1, 'and SGPC on YouTube in the YouTube player');
-  const rows = FROM.flatMap((g) => g.rows);
+  const rows = streams(FROM.flatMap((g) => g.rows));
   assert.equal(rows.filter((r) => r.stream).length, 51, 'Sikh Radio waits in needs review: its certificate chain is incomplete');
   assert.equal(rows.filter((r) => r.embed).length, 1);
   const added = SEED.filter((r) => r.id.startsWith('other-'));
@@ -262,6 +269,41 @@ test('server: region is a validated select, the switch is on by default and the 
   assert.match(readFileSync(new URL('../content.tsx', import.meta.url), 'utf8'), /feat_radio_regions: 'on'/);
   assert.ok(readFileSync(new URL('../../backend/server.js', import.meta.url), 'utf8').includes("key: 'feat_radio_regions'"));
   assert.ok(readFileSync(new URL('../../app/radio.tsx', import.meta.url), 'utf8').includes("feat_radio_regions === 'on'"));
+});
+
+test('one station at several sound qualities is one row; saved and recent ids of any quality still find it', () => {
+  const mk = (id, label, extra = {}) => ({ id, label, detail: 'Plays here', note: '', target: 'web', accessibilityLabel: label, url: `https://example.org/${id}`, stream: `https://example.org/${id}.mp3`, ...extra });
+  const rows = [mk('a64', 'Radio A 64k'), mk('b', 'Radio B'), mk('a128', 'Radio A (128 kbps)'), mk('c', 'Radio C (High quality)')];
+  const out = mergeStationQualities(rows);
+  assert.deepEqual(out.map((r) => r.label), ['Radio A', 'Radio B', 'Radio C (High quality)'], 'a quality that is the only one keeps its name');
+  const a = out[0];
+  assert.deepEqual(a.qualities.map((q) => q.id), ['a128', 'a64']);
+  assert.equal(a.id, 'a128');
+  assert.equal(out[2].qualities, undefined);
+  assert.equal(pickedQuality(a, 'a64').id, 'a64');
+  assert.equal(pickedQuality(a, 'gone').id, 'a128', 'a choice no longer listed falls back to the best');
+  assert.deepEqual(stationIds(a), ['a128', 'a64']);
+  const groups = [{ id: 'other', title: 'More', rows: out }];
+  assert.deepEqual(favouriteRows(groups, ['a64']).map((r) => r.id), ['a128'], 'saved under an old quality id');
+  assert.deepEqual(recentRows(groups, ['a64', 'a128', 'b']).map((r) => r.id), ['a128', 'b'], 'listed once');
+});
+
+test('a station saved under one quality shows as saved and is not saved twice; the loaded quality is found', () => {
+  const mk = (id, label) => ({ id, label, detail: 'Plays here', note: '', target: 'web', accessibilityLabel: label, url: `https://example.org/${id}`, stream: `https://example.org/${id}.mp3` });
+  const [a] = mergeStationQualities([mk('a24', 'Radio A (24 kbps)'), mk('a128', 'Radio A (128 kbps)')]);
+  assert.equal(stationFavKey(a, []), 'radio:a128', 'not saved: the heart saves the station');
+  assert.equal(stationFavKey(a, ['a24']), 'radio:a24', 'saved before the merge under 24 kbps: the heart reads that key');
+  assert.equal(stationFavKey(a, ['x', 'a128']), 'radio:a128');
+  assert.equal(loadedQuality(a, stationItem(a.qualities[1]).key), 'a24');
+  assert.equal(loadedQuality(a, stationItem(a).key), 'a128');
+  assert.equal(loadedQuality(a, 'radio-stream:other'), undefined);
+  assert.equal(loadedQuality(a, undefined), undefined);
+  // The screen: the heart uses that key; a chosen quality carries on while any quality of the station plays.
+  const screen = read('../../app/radio.tsx');
+  assert.match(screen, /<FavButton item=\{\{ key: stationFavKey\(st, favIds\)/);
+  assert.match(screen, /if \(stationPlaying && next && next\.key !== current\?\.key\) play\(next\)/);
+  assert.match(read('../../app/(tabs)/listen.tsx'), /if \(stationPlaying && next && next\.key !== current\?\.key\) play\(next\)/);
+  assert.match(read('../../app/favorites.tsx'), /stationIds\(s\)\.includes\(v\)/, 'Saved names a station saved under any quality');
 });
 
 for (const [name, fn] of tests) { await fn(); n++; console.log('ok  :', name); }

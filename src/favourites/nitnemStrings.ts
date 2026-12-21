@@ -8,7 +8,7 @@ export const N = {
   addLabel: (title: string, ragi: string) => `Add to my Nitnem recordings: ${title}${ragi ? `, ${ragi}` : ''}`,
   inLabel: (title: string, ragi: string) => `In my Nitnem recordings, tap to remove: ${title}${ragi ? `, ${ragi}` : ''}`,
   added: 'Added to my Nitnem recordings.',
-  removed: 'Taken out of my Nitnem recordings. It stays in Favourites.',
+  removed: 'Taken out of my Nitnem recordings. It stays in Saved.',
   ragi: (name: string) => `Ragi: ${name}`,
   noRagi: 'Ragi not named',
   playAll: 'Play all my Nitnem recordings',

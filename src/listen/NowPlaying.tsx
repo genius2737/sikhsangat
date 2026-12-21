@@ -84,7 +84,7 @@ export default function NowPlaying({ ragiPage }: { ragiPage?: RagiPage } = {}) {
   );
 
   // Shabad for kirtan, track for everything else (the same Next / Previous, named for what it skips).
-  const skip = collection === 'kirtan' ? { one: 'Shabad' } : { one: 'track' };
+  const skip = collection === 'kirtan' || collection === 'karaoke' ? { one: 'Shabad' } : { one: 'track' };
   // Back −10 s / Forward +10 s: compact, the words wrap inside a narrow button so row 2 fits a 360 px phone.
   const seekBtn = (label: string, a11y: string, onPress: () => void, disabled?: boolean) => (
     <Pressable key={label} onPress={onPress} disabled={disabled} accessibilityRole="button" accessibilityLabel={a11y} accessibilityState={{ disabled: !!disabled }}

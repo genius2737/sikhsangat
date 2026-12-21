@@ -30,7 +30,7 @@ export function easyItems({ on, hasApi, lastBaniId }: Input): EasyItem[] {
   }
   if (on('listen')) out.push({ id: 'kirtan', icon: 'musical-notes', href: '/listen' });
   else if (on('kirtan_library') && hasApi) out.push({ id: 'kirtan', icon: 'musical-notes', href: '/kirtan-library' });
-  out.push({ id: 'saved', icon: 'bookmark', href: '/favorites' });
+  out.push({ id: 'saved', icon: 'heart', href: '/favorites' });
   if (on('gurdwaras')) out.push({ id: 'gurdwaras', icon: 'location', href: '/gurdwaras' });
   if (on('search')) out.push({ id: 'search', icon: 'search', href: '/search' });
   out.push({ id: 'settings', icon: 'settings', href: '/settings' });
@@ -67,9 +67,9 @@ export const EASY_TEXT: Record<EasyId | 'hello', Record<Lang, Words>> = {
     hi: { title: 'कीर्तन सुनें', detail: 'रिकॉर्डिंग चलाएँ' },
   },
   saved: {
-    en: { title: 'My favourites', detail: 'Banis and Angs you kept' },
-    pa: { title: 'ਮੇਰੇ ਮਨਪਸੰਦ', detail: 'ਤੁਹਾਡੀਆਂ ਸੰਭਾਲੀਆਂ ਬਾਣੀਆਂ ਅਤੇ ਅੰਗ' },
-    hi: { title: 'मेरी पसंद', detail: 'आपकी सहेजी हुई बाणियाँ और अंग' },
+    en: { title: 'Saved', detail: 'Everything you saved' },
+    pa: { title: 'ਸੰਭਾਲੇ ਹੋਏ', detail: 'ਤੁਹਾਡਾ ਸੰਭਾਲਿਆ ਸਭ ਕੁਝ' },
+    hi: { title: 'सहेजे गए', detail: 'आपका सहेजा हुआ सब कुछ' },
   },
   gurdwaras: {
     en: { title: 'Find a Gurdwara', detail: 'Gurdwaras near you' },
