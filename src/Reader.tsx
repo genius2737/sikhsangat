@@ -28,6 +28,9 @@ import { ReaderAudioBar, useReaderAudio } from './library/ReaderAudio';
 import { verseWords } from './library/wordsync';
 import { useFollowAlong } from './paath/hooks';
 import { FollowBar } from './paath/components';
+import { useVoicePaath } from './voicepaath/hooks';
+import { VoiceBar } from './voicepaath/components';
+import { VOICE_TEXT } from './voicepaath/strings';
 import { tr, type Lang } from './paath/logic';
 import { useAppLang } from './onboarding/store';
 import { useChrome } from './chrome/useChrome';
@@ -171,6 +174,10 @@ export function Reader({ id, saveKey, load, header, footer, panel, baniId, aids,
   const hv = useMemo(() => haveScripts(verses), [verses]);
   const gurmukhiOn = !three || s.gurmukhi || !canHideGurmukhi(hv, s.translit, s.hindiTranslit);
   const fa = useFollowAlong(baniId, lines, audio.tracks.some((x) => x.timed !== false));
+  // Voice Paath (feat_voice_paath): the person reads aloud and the words of the current line light as they are matched.
+  // vp.available is false where the phone has no speech recogniser (src/voicepaath/recognizer.ts), and then nothing shows.
+  const vp = useVoicePaath(id, verses, on('voice_paath'));
+  const [voiceOpen, setVoiceOpen] = useState(false);
   // The wide screen opens with the column showing; the person's own mark comes back from the phone.
   useEffect(() => { if (hasPane && wide) setPane(true); }, [hasPane, wide]);
   useEffect(() => { if (hasPane) loadPlace(id).then(setPlaceId); }, [hasPane, id]);
@@ -297,6 +304,15 @@ export function Reader({ id, saveKey, load, header, footer, panel, baniId, aids,
     if (b.y >= y.current + h * 0.08 && b.y + Math.min(b.h, h * 0.4) <= y.current + h * 0.7) return;
     scrollOwn(Math.max(0, Math.min(b.y - h * 0.25, view.current.content - h)), true);
   }, [fa.line, fa.running, follow]);
+  // Voice Paath keeps the line being read in view, the same way (a hand scroll pauses it for a moment).
+  useEffect(() => {
+    if (!vp.started || target.current) return;
+    if (Date.now() - userAt.current < USER_SCROLL_PAUSE_MS) return;
+    const b = boxes.current[vp.line], h = view.current.h;
+    if (!b || !h) return;
+    if (b.y >= y.current + h * 0.08 && b.y + Math.min(b.h, h * 0.4) <= y.current + h * 0.7) return;
+    scrollOwn(Math.max(0, Math.min(b.y - h * 0.25, view.current.content - h)), true);
+  }, [vp.line, vp.started, follow]);
   // If Paath audio's Follow along turns on for this text, the reading-pace highlight is cleared.
   useEffect(() => { if (!along) { setFollowing(false); setHl(-1); } }, [along]);
 
@@ -456,7 +472,8 @@ export function Reader({ id, saveKey, load, header, footer, panel, baniId, aids,
             v={v}
             i={i}
             word={audio.word && audio.word[0] === i ? audio.word[1] : -1}
-            followed={fa.line === i || audio.line === i || markAt === i}
+            followed={fa.line === i || audio.line === i || markAt === i || (vp.started && vp.line === i)}
+            heard={vp.started && vp.line === i ? vp.lit : undefined}
             fontSize={s.fontSize}
             english={aids ? aids.shown.english : mp.en}
             translit={aids ? aids.shown.translit : s.translit}
@@ -483,6 +500,7 @@ export function Reader({ id, saveKey, load, header, footer, panel, baniId, aids,
       ) : null}
       {followAsked || fa.mode === 'wordsync' ? <FollowBar fa={fa} /> : null}
       <ReaderAudioBar audio={audio} onPlay={() => { userAt.current = 0; setAuto(false); setFollowing(false); }} />
+      {vp.available && voiceOpen ? <VoiceBar vp={vp} /> : null}
       {along && hl >= 0 ? (
         <View style={{ paddingHorizontal: 16, paddingTop: 10, borderTopWidth: 1, borderTopColor: t.line, backgroundColor: t.bg }}>
           <Text style={[type.small, { color: t.sub, marginBottom: 8 }]} accessibilityLiveRegion="polite">{along.note}</Text>
@@ -529,6 +547,7 @@ export function Reader({ id, saveKey, load, header, footer, panel, baniId, aids,
               onPress={() => (following ? setFollowing(false) : startFollow())}
               onLongPress={() => { setFollowing(false); setHl(-1); }} />
           ) : null}
+          {vp.available ? <BarButton icon="mic" label={VOICE_TEXT[lang].button} active={voiceOpen || vp.listening} expanded={voiceOpen} onPress={() => { setAuto(false); userAt.current = 0; setVoiceOpen(!voiceOpen); }} /> : null}
           {hasPane ? <BarButton icon="list" label={SECTION_TEXT[lang].button} name={SECTION_TEXT[lang].title} active={pane} expanded={pane} onPress={() => setPane(!pane)} /> : null}
           {on('reader_find') && verses?.length ? <BarButton icon="search" label={ct('Find')} name="Find in this text" active={finding} expanded={finding} onPress={() => { setOptions(false); setFound(-1); setFinding(!finding); }} /> : null}
           <BarButton icon="text" label={text?.options ?? tr('barText', fa.lang)} name={text?.optionsLabel ?? tr('barOptions', lang)} active={options} expanded={options} onPress={() => { setFinding(false); setOptions(!options); }} />
@@ -561,8 +580,8 @@ function PaneSheet({ children, still, closeLabel, onClose }: { children: React.R
 // `word` indexes the verse's words as split by verseWords; the lit word gets the marigold fill, in larivaar too.
 // `followed`: the line Follow along (Paath audio) has reached, marked with a marigold bar and a light fill.
 // `lit` is the Granths Follow along highlight (a whole line, at reading pace); `onTap` moves it to this line.
-const VerseRow = memo(function VerseRow({ v, i, word, followed, fontSize, english, translit, punjabi, hindi, hindiTranslit, larivaar, lit: lineLit, onLayoutAt, onCopy, onTap, gurmukhi = true, meaningsFirst, lang }: {
-  v: Verse; i: number; word: number; followed?: boolean; fontSize: number; english: boolean; translit: boolean; punjabi?: boolean; hindi?: boolean; hindiTranslit?: boolean; larivaar: boolean; lit?: boolean; gurmukhi?: boolean; meaningsFirst?: boolean; lang: Lang;
+const VerseRow = memo(function VerseRow({ v, i, word, heard, followed, fontSize, english, translit, punjabi, hindi, hindiTranslit, larivaar, lit: lineLit, onLayoutAt, onCopy, onTap, gurmukhi = true, meaningsFirst, lang }: {
+  v: Verse; i: number; word: number; heard?: number[]; followed?: boolean; fontSize: number; english: boolean; translit: boolean; punjabi?: boolean; hindi?: boolean; hindiTranslit?: boolean; larivaar: boolean; lit?: boolean; gurmukhi?: boolean; meaningsFirst?: boolean; lang: Lang;
   onLayoutAt: (i: number, e: LayoutChangeEvent) => void; onCopy: (v: Verse) => void; onTap?: (i: number) => void;
 }) {
   const t = useTheme();
@@ -573,6 +592,8 @@ const VerseRow = memo(function VerseRow({ v, i, word, followed, fontSize, englis
   const shown = v.gurmukhi.split(/\s+/).filter(Boolean);
   // Only when the displayed words line up one to one with the matched words; otherwise nothing is lit.
   const lit = word >= 0 && word < shown.length && shown.length === verseWords(v.gurmukhi).length ? word : -1;
+  // Voice Paath: every word heard so far in this line stays lit (indexes are those of the same word split).
+  const spoken = heard?.length && shown.length === verseWords(v.gurmukhi).length ? heard : null;
   const soft = followed || lineLit ? t.ink : t.sub;
   // Latin lines at least 1.6, Gurmukhi and Devanagari at least 1.9.
   const script = (on: boolean | undefined, words: string | undefined, line: number) => (on && words
@@ -605,12 +626,12 @@ const VerseRow = memo(function VerseRow({ v, i, word, followed, fontSize, englis
       onLayout={(e) => onLayoutAt(i, e)}
     >
       {gurmukhi ? <Text {...(gurmukhiLang(a11y) as object)} style={{ color: t.ink, fontFamily: fonts.gurmukhiBold, fontSize, lineHeight: spaced(GURMUKHI_LINE(fontSize)) }}>
-        {lit < 0
+        {lit < 0 && !spoken
           ? (larivaar ? v.gurmukhi.replace(/\s+/g, '') : joinClosingMarks(v.gurmukhi))
           : shown.map((w, k) => (
             <React.Fragment key={k}>
               {k > 0 && !larivaar ? spaceBefore(shown, k) : null}
-              <Text style={k === lit ? { backgroundColor: t.accent, color: t.onAccent } : undefined}>{w}</Text>
+              <Text style={k === lit || spoken?.includes(k) ? { backgroundColor: t.accent, color: t.onAccent } : undefined}>{w}</Text>
             </React.Fragment>
           ))}
       </Text> : null}
