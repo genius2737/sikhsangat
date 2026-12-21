@@ -86,14 +86,25 @@ export function neighbours(list: Guru[], id: string): { prev: Guru | null; next:
   return { prev: list[i - 1] ?? null, next: list[i + 1] ?? null };
 }
 
-// Timeline numbers sit above their bands. Neighbouring bands can be narrower than a number, so a number that would touch
-// the last one in its row drops to the next row (rows 0, 1, 2). `centres` are x positions in px, left to right.
-export function labelRows(centres: number[], gap = 20): number[] {
-  const last: number[] = [];
+// The numbers above the strip, laid out so every one shows (Guru 4, 8 and 9 sit on narrow bands close together).
+// Each number is a box `box` px wide centred over its band and kept inside the strip; a box that would come closer
+// than `gap` to the last box of a row drops to the next row. The screen passes a box and a row height scaled by the
+// person's text size, so large text never makes two numbers touch.
+export type LabelSpot = { row: number; left: number };
+export function labelLayout(centres: number[], width: number, box = 22, gap = 4): LabelSpot[] {
+  const ends: number[] = []; // right edge of the last box in each row
+  const room = Math.max(0, width - box);
   return centres.map((x) => {
+    const left = Math.max(0, Math.min(room, x - box / 2));
     let row = 0;
-    while (last[row] !== undefined && x - last[row] < gap) row++;
-    last[row] = x;
-    return row;
+    while (ends[row] !== undefined && left < ends[row] + gap) row++;
+    ends[row] = left + box;
+    return { row, left };
   });
+}
+// The number's box and row height for the person's text size: type.overline is 13 px on an 18 px line, and rows sit
+// a full line apart (plus 2 px), so a number in one row never runs into the one above or below it.
+export function labelBox(fontScale: number, line = 18, width = 22): { box: number; rowH: number } {
+  const s = Number.isFinite(fontScale) && fontScale > 1 ? fontScale : 1;
+  return { box: Math.ceil(width * s), rowH: Math.ceil(line * s) + 2 };
 }
