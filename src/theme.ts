@@ -132,6 +132,15 @@ export const TEXT_ON = {
   accent: ['navy'], // gold words on the navy player and hero
 } as const satisfies Partial<Record<keyof Palette, readonly (keyof Palette)[]>>;
 export const AA_TEXT = 4.5;
+// Marks that are not text (event dots, small shapes) need 3:1 against what is next to them (WCAG 1.4.11).
+export const AA_GRAPHIC = 3;
+
+// The colour itself where it already shows at `min` on every surface; otherwise the nearest shade of it that does,
+// darker on light surfaces and lighter on dark ones. Give surfaces of one kind (all light or all dark).
+export function showOn(color: string, surfaces: readonly string[], min = AA_GRAPHIC): string {
+  const darkSurfaces = surfaces.every((s) => contrast(s, WHITE) > contrast(s, BLACK));
+  return nudge(color, darkSurfaces ? WHITE : BLACK, (c) => surfaces.every((s) => contrast(c, s) >= min));
+}
 
 // The palette for a mode with the admin accent applied. The design default returns the palette unchanged.
 export function accentPalette(base: Palette, isDark: boolean, value: unknown): Palette {

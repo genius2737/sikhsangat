@@ -1,5 +1,6 @@
 // Pure date logic for the Sikh occasions calendar. No React, so it can be tested with plain Node.
 // Dates are "MM-DD" (every year) or "YYYY-MM-DD" (that year only), always in the phone's local time.
+import { AA_GRAPHIC, showOn } from '../theme.ts';
 
 // Same list and order as EVENT_CATEGORIES in backend/server.js.
 export const CATEGORIES = ['Gurpurab', 'Historical', 'Shaheedi', 'Bhagat', 'Sangrand', 'Puranmashi', 'Masya', 'Panchami', 'Other'] as const;
@@ -17,6 +18,13 @@ export const CATEGORY_COLOR: Record<Category, string> = {
   Panchami: '#728325', // olive
   Other: '#4F8A7B', // deep mint
 };
+
+// The dot's colour on the surfaces it sits on (the page, a card and its pressed wash, or the navy header): its own
+// colour where that shows at 3:1 (WCAG 1.4.11, a mark that is not text), else the nearest deeper or lighter shade.
+// The polish dark cards and the navy header need this; on the cream page and the dark page the colours already show.
+export function dotColor(category: Category, surfaces: readonly string[]): string {
+  return showOn(CATEGORY_COLOR[category] ?? CATEGORY_COLOR.Other, surfaces, AA_GRAPHIC);
+}
 
 // The type filter on the Calendar screen. Each choice is one or more categories; "Monthly" groups the days that
 // come every month. A filter that would show nothing is still offered, so the choices never jump around.

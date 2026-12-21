@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { runInNewContext } from 'node:vm';
-import { AA_TEXT, accentPalette, cleanAccent, contrast, dark, DEFAULT_ACCENT, edge, light, polishDark, polishLight, radius, raised, TEXT_ON, tileArch, type } from './theme.ts';
+import { AA_GRAPHIC, AA_TEXT, accentPalette, cleanAccent, contrast, dark, DEFAULT_ACCENT, edge, light, polishDark, polishLight, radius, raised, showOn, TEXT_ON, tileArch, type } from './theme.ts';
 
 // Every text-on-surface pair the theme defines (TEXT_ON) reaches 4.5:1 (WCAG AA, normal text) in all four palettes,
 // with the design's accent and with any accent an admin may pick: words on the gold fill, gold words on navy, icons
@@ -60,9 +60,28 @@ console.log('ok  : polish palettes reach 4.5:1');
 
 // Job 217: the light theme is cream and navy; event dots show (3:1) on the page and the card in both modes.
 assert.equal(light.bg, '#F5EFE4'); assert.equal(light.ink, '#12303F');
-const { CATEGORY_COLOR } = await import('./calendar/logic.ts');
+const { CATEGORY_COLOR, dotColor } = await import('./calendar/logic.ts');
 for (const p of [light, dark]) for (const [name, c] of Object.entries(CATEGORY_COLOR)) for (const bg of [p.bg, p.card]) assert.ok(contrast(c, bg) >= 3, `dot ${name} on ${bg} is ${contrast(c, bg).toFixed(2)}`);
 console.log('ok  : cream and navy, event dots 3:1');
+
+// Event dots are marks, not text: 3:1 (WCAG 1.4.11) against what they sit on, in all four palettes and with any accent:
+// the page (month grid and key), a card and its pressed gold wash (event rows, Home's Next up) and the navy header of
+// the detail sheet. The month grid's dots sit under the day circle on the page, not on the selected circle.
+assert.equal(AA_GRAPHIC, 3);
+let dots = 0;
+for (const [mode, base, isDark] of BASES) for (const accent of ACCENTS.slice(0, 60)) {
+  const p = accentPalette(base, isDark, accent);
+  for (const surfaces of [[p.bg], [p.card, p.sand], [p.navy]]) for (const cat of Object.keys(CATEGORY_COLOR)) {
+    const c = dotColor(cat, surfaces); dots++;
+    for (const s of surfaces) assert.ok(contrast(c, s) >= AA_GRAPHIC, `${mode}, accent ${accent}: ${cat} dot ${c} on ${s} is ${contrast(c, s).toFixed(2)}:1`);
+  }
+}
+// Where the colour already shows it is kept: the design's dots on the cream and night pages are unchanged.
+for (const p of [light, dark]) for (const cat of Object.keys(CATEGORY_COLOR)) assert.equal(dotColor(cat, [p.bg]), CATEGORY_COLOR[cat]);
+assert.equal(showOn('#000000', ['#FFFFFF']), '#000000');
+assert.ok(contrast(showOn('#12303F', ['#12303F']), '#12303F') >= 3, 'a dot the colour of its surface is lifted until it shows');
+assert.ok(contrast(dotColor('Nope', [light.bg]), light.bg) >= 3, 'an unknown category shows as Other');
+console.log(`ok  : ${dots} event dot colours reach 3:1 on the page, cards and the navy header`);
 
 // Shape (job 70): the radius scale, the depth edge, and the arch growing with the tile.
 assert.deepEqual(radius, { tile: 40, tileBase: 14, card: 16, control: 14, field: 12, chip: 12, sheet: 24, mark: 8, round: 999 });
@@ -86,9 +105,9 @@ const ctx = {};
 runInNewContext(html.slice(html.indexOf('const DEFAULT_ACCENT'), html.indexOf('async function showSettings')) + ';this.L=APP_LIGHT;this.D=APP_DARK;this.p=accentPalette;', ctx);
 for (const [copy, app, isDark] of [[ctx.L, light, false], [ctx.D, dark, true]]) {
   for (const k of Object.keys(copy)) assert.equal(copy[k], app[k], `dashboard ${isDark ? 'dark' : 'light'} ${k}`);
-  for (const v of ['#8B0000', '#FFFF00', '#0066CC', '#2E7D32', '#808080']) {
+  for (const v of ACCENTS) {
     const mine = accentPalette(app, isDark, v), theirs = ctx.p(copy, isDark, v);
-    for (const k of ['accent', 'onAccent', 'icon', 'sand']) assert.equal(theirs[k], mine[k], `${v} ${k}`);
+    for (const k of ['accent', 'onAccent', 'icon', 'sand', 'primary', 'onPrimary']) assert.equal(theirs[k] ?? app[k], mine[k], `${v} ${k}`);
   }
 }
 console.log('ok  : the dashboard preview matches the app');
