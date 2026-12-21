@@ -60,7 +60,7 @@ Every `feat_*` switch in the repo, with its default, the file that reads it, and
 | `feat_sources` | on (20 Dec 2026) | `app/granths/index.tsx`, `backend/officiallinks.js` | Granths and Banis: every BaniDB source. |
 | `feat_speeches` | off | `app/speeches.tsx`, `backend/officiallinks.js` | Speeches: official SikhLive.com links. |
 | `feat_dhadi` | off | `app/dhadi.tsx`, `backend/officiallinks.js` | Dhadi Vaar and SikhSong: official links. |
-| `feat_paath_audio` | off | `backend/paathaudio.js`, `app/paath/index.tsx` | Paath audio: listen on the official player, and follow along. |
+| `feat_paath_audio` | on (since 21 Dec 2026) | `backend/paathaudio.js`, `app/paath/index.tsx` | Paath audio: listen on the official player, and follow along. |
 | `feat_granths_regroup` | on (20 Dec 2026) | `backend/structure.js`, `app/granths`, `app/gutkas/index.tsx`, `backend/admin.html` | Granths only; Banis and Amrit Keertan inside Gutkas and Pothi Sahib; App structure editor. Needs `feat_sources` and `feat_gutkas_pothi`. |
 | `feat_gutkas_pothi` | on (20 Dec 2026) | `app/gutkas/index.tsx`, `app/(tabs)/more.tsx` | Gutkas and Pothi Sahib: Nitnem, Aarti, Ardas and Laavan, Sukhmani Sahib, every BaniDB bani in folders (Dasam Bani, Vaaran, Baarah Maha, Other banis, Saloks, Banis by raag, Savaiye), Amrit Keertan, pothis. |
 | `feat_path_side_pane` | on (20 Dec 2026) | `src/Reader.tsx`, `src/reader/SectionsPane.tsx` | Sections pane in every bani reader: jump to any ashtpadi, pauri or shabad, first-letter search, join at a section number, continue from here. A column from 1280 px, a sheet on a phone. |

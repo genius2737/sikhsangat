@@ -6,9 +6,9 @@ import { StateNote } from '@/page/parts';
 import { EmptySaved } from '@/art';
 import { EmptyListen, OnboardListen } from '@/art/objects';
 import { NITNEM } from '@/data/nitnem';
-import { FOLDER_NAMES, MY_TEXT, baniFolders, baniName, groupByFolder, tr, versionsText, type FolderGroup } from '@/paath/logic';
+import { FOLDER_NAMES, MY_TEXT, baniFolders, baniName, groupByFolder, shownFolders, tr, versionsText, type FolderGroup } from '@/paath/logic';
 import { usePaathItems, usePaathPrefs } from '@/paath/hooks';
-import { LangPicker, LibraryRows, ListenRow, useLibraryRecordings } from '@/paath/components';
+import { LangPicker, LibraryRows, ListenRow, RecordingsState, useLibraryRecordings } from '@/paath/components';
 import { useHeadings } from '@/library/hooks';
 import { plural } from '@/library/logic';
 import { useContent } from '@/content';
@@ -18,7 +18,7 @@ import { TEXT as LINKS } from '@/officiallinks/logic';
 // The Library's own name for its folder of paths.
 const LIBRARY_PATHS = 'Nitnem and Paths';
 
-// Paath audio (feat_paath_audio, off by default): every approved recording, in the same folders and order as the banis
+// Paath audio (feat_paath_audio, on by default since 21 Dec 2026): every approved recording, in the same folders and order as the banis
 // (Nitnem, Sukhmani Sahib, Dasam Bani, ...). Listen opens the official player; Read opens the bani with Follow along.
 export default function PaathAudio() {
   const t = useTheme();
@@ -27,16 +27,19 @@ export default function PaathAudio() {
   const { on } = useContent();
   const title = tr('paathAudio', lang);
   // What the Library has for each bani (what the reader plays), and its whole folder of paths, most not tied to one bani.
-  const library = useLibraryRecordings();
+  // Until that answer is in, no bani is said to have "0 recordings" and the empty note waits (RecordingsState says why).
+  const rec = useLibraryRecordings();
+  const library = rec.data;
+  const settled = rec.load === 'ready';
   const paths = useHeadings().data.find((h) => h.name === LIBRARY_PATHS);
   if (!enabled) return <Screen style={column}><Stack.Screen options={{ title: 'Paath audio' }} /><StateNote art={EmptySaved} body="Paath audio is not switched on." /></Screen>;
   // feat_bani_folders: one folder per bani (Nitnem always, any other bani once it has a recording), each opening to every reciter version.
   const folders = on('bani_folders');
   const groups: FolderGroup[] = folders ? [] : groupByFolder(items, Object.keys(library).map(Number));
-  const perBani = folders ? baniFolders(items, Object.fromEntries(Object.entries(library).map(([id, x]) => [id, x.length]))) : [];
+  const perBani = folders ? shownFolders(baniFolders(items, Object.fromEntries(Object.entries(library).map(([id, x]) => [id, x.length]))), settled) : [];
   const nameOf = (id: number) => NITNEM.find((x) => x.id === id)?.title ?? baniName(id);
   const read = (id: number) => router.push({ pathname: '/bani/[id]', params: { id: String(id), title: nameOf(id) } });
-  const empty = !items.length && !Object.keys(library).length;
+  const empty = settled && !items.length && !Object.keys(library).length;
   return (
     <Screen style={column}>
       <Stack.Screen options={{ title }} />
@@ -46,6 +49,7 @@ export default function PaathAudio() {
         {on('my_nitnem') ? <Pill label={MY_TEXT.title[lang]} icon="list" onPress={() => router.push('/paath/mynitnem')} /> : null}
         {items.length ? <Text style={[typo('small', tr('linksOnly', lang)), { color: t.sub, textAlign: 'center' }]}>{tr('linksOnly', lang)}</Text> : null}
       </View>
+      <RecordingsState rec={rec} lang={lang} />
       {empty ? (
         <StateNote art={EmptyListen} body={tr('empty', lang)} />
       ) : null}

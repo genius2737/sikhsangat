@@ -1,4 +1,4 @@
-// Paath audio (feat_paath_audio, off by default): pure helpers. One import (the bani names table), so `npm run test:paath` runs them directly.
+// Paath audio (feat_paath_audio, on by default since 21 Dec 2026): pure helpers. One import (the bani names table), so `npm run test:paath` runs them directly.
 //
 // Listen: each bani links to approved recordings on their owner's official page or player (SikhNet, Amritvela Trust,
 // official channels), with the reciter and source named. The app opens the link: audio is NEVER downloaded, stored or
@@ -86,6 +86,13 @@ export const TEXT = {
   read: { pa: 'ਪੜ੍ਹੋ', en: 'Read', hi: 'पढ़ें' },
   recordings: { pa: 'ਰਿਕਾਰਡਿੰਗਾਂ', en: 'recordings', hi: 'रिकॉर्डिंग' },
   empty: { pa: 'ਅਜੇ ਕੋਈ ਪ੍ਰਵਾਨਿਤ ਰਿਕਾਰਡਿੰਗ ਨਹੀਂ। ਹਰ ਬਾਣੀ ਵਿੱਚ ਨਾਲ ਪੜ੍ਹੋ ਮਿਲਦਾ ਹੈ।', en: 'No approved recordings yet. Follow along works in every bani.', hi: 'अभी कोई स्वीकृत रिकॉर्डिंग नहीं। हर बाणी में साथ पढ़ें उपलब्ध है।' },
+  // Needs a native-speaker check (Punjabi and Hindi): while the Library's recordings load, or when they could not be loaded.
+  loadingRecordings: { pa: 'ਰਿਕਾਰਡਿੰਗਾਂ ਲੋਡ ਹੋ ਰਹੀਆਂ ਹਨ…', en: 'Loading the recordings…', hi: 'रिकॉर्डिंग लोड हो रही हैं…' },
+  loadFailed: { pa: 'ਰਿਕਾਰਡਿੰਗਾਂ ਲੋਡ ਨਹੀਂ ਹੋ ਸਕੀਆਂ', en: "Couldn't load the recordings", hi: 'रिकॉर्डिंग लोड नहीं हो सकीं' },
+  loadFailedBody: { pa: 'ਸਰਵਰ ਨੇ ਠੀਕ ਜਵਾਬ ਨਹੀਂ ਦਿੱਤਾ। ਥੋੜ੍ਹੀ ਦੇਰ ਬਾਅਦ ਫਿਰ ਕੋਸ਼ਿਸ਼ ਕਰੋ।', en: "The server didn't answer properly. Try again in a moment.", hi: 'सर्वर ने ठीक से जवाब नहीं दिया। थोड़ी देर बाद फिर से कोशिश करें।' },
+  offlineTitle: { pa: 'ਇੰਟਰਨੈੱਟ ਨਾਲ ਨਹੀਂ ਜੁੜਿਆ', en: 'No internet connection', hi: 'इंटरनेट कनेक्शन नहीं है' },
+  offlineBody: { pa: 'ਸਾਰੀਆਂ ਰਿਕਾਰਡਿੰਗਾਂ ਵੇਖਣ ਲਈ ਇੰਟਰਨੈੱਟ ਨਾਲ ਜੁੜੋ। ਆਫ਼ਲਾਈਨ ਲਈ ਸੰਭਾਲੀਆਂ ਰਿਕਾਰਡਿੰਗਾਂ ਇੱਥੇ ਦਿਖਦੀਆਂ ਅਤੇ ਚਲਦੀਆਂ ਹਨ।', en: 'Connect to see every recording. Recordings saved for offline are shown here and still play.', hi: 'सभी रिकॉर्डिंग देखने के लिए इंटरनेट से जुड़ें। ऑफ़लाइन के लिए सहेजी गई रिकॉर्डिंग यहाँ दिखती हैं और चलती हैं।' },
+  tryAgain: { pa: 'ਫਿਰ ਕੋਸ਼ਿਸ਼ ਕਰੋ', en: 'Try again', hi: 'फिर से कोशिश करें' },
   linksOnly: { pa: 'ਸਿਰਫ਼ ਲਿੰਕ: ਆਡੀਓ ਮਾਲਕ ਦੀ ਆਪਣੀ ਸਾਈਟ ਤੋਂ ਚਲਦਾ ਹੈ।', en: "Links only: the audio plays on its owner's own site.", hi: 'केवल लिंक: ऑडियो उसके मालिक की अपनी साइट से चलता है।' },
   // NATIVE CHECK (job 74): the Punjabi and Hindi of the lines below are not yet read by a native speaker.
   barOptions: { pa: 'ਪੜ੍ਹਨ ਦੀਆਂ ਚੋਣਾਂ', en: 'Reading options', hi: 'पढ़ने के विकल्प' },
@@ -177,6 +184,10 @@ export function baniFolders(items: PaathItem[], library: Record<number, number> 
     return { baniId, folder: folderOf(baniId), reciters, count: byBani.get(baniId)!.length + (library[baniId] ?? 0) };
   }).sort((a, b) => folderRank(a.folder) - folderRank(b.folder) || rank(a.baniId) - rank(b.baniId));
 }
+// The tiles the Paath audio screen shows: every folder once the Library's recordings are in (an empty Nitnem bani says
+// "0 recordings" truthfully then), and while they load or could not be loaded only the folders that already have one,
+// so no tile says "0 recordings" for a bani whose recordings simply have not arrived.
+export const shownFolders = (folders: BaniFolder[], settled: boolean) => (settled ? folders : folders.filter((f) => f.count > 0));
 export const folderFor = (items: PaathItem[], baniId: number, library?: Record<number, number>): BaniFolder | null => baniFolders(items, library).find((f) => f.baniId === baniId) ?? null;
 export const versionsText = (n: number, lang: Lang) => (lang === 'pa' ? (n === 1 ? '1 ਰਿਕਾਰਡਿੰਗ' : `${n} ਰਿਕਾਰਡਿੰਗਾਂ`) : lang === 'hi' ? `${n} रिकॉर्डिंग` : `${n} ${n === 1 ? 'recording' : 'recordings'}`);
 

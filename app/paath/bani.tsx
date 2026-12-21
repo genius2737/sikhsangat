@@ -8,7 +8,7 @@ import { EmptyListen } from '@/art/objects';
 import { NITNEM } from '@/data/nitnem';
 import { baniName, folderFor, tr, versionsText } from '@/paath/logic';
 import { usePaathItems, usePaathPrefs } from '@/paath/hooks';
-import { LangPicker, LibraryRows, ListenRow, useLibraryRecordings } from '@/paath/components';
+import { LangPicker, LibraryRows, ListenRow, RecordingsState, useLibraryRecordings } from '@/paath/components';
 import { useContent } from '@/content';
 
 // One bani's folder (feat_bani_folders, with feat_paath_audio): every reciter version of the bani, grouped by reciter.
@@ -19,12 +19,12 @@ export default function BaniFolderScreen() {
   const { on } = useContent();
   const { enabled, items } = usePaathItems();
   const { lang, setLang } = usePaathPrefs();
-  const library = useLibraryRecordings();
+  const rec = useLibraryRecordings();
   const name = NITNEM.find((b) => b.id === baniId)?.title ?? baniName(baniId);
   if (!enabled || !on('bani_folders')) return <Screen style={column}><Stack.Screen options={{ title: 'Bani folder' }} /><StateNote art={EmptySaved} body="Bani folders are not switched on." /></Screen>;
   // An address without a bani (a cut-off link) said "Bani NaN".
   if (!(baniId > 0)) return <Screen style={column}><Stack.Screen options={{ title: 'Bani folder' }} /><P style={{ textAlign: 'center' }}>Choose a bani from Paath audio.</P><View style={{ marginTop: 12, alignItems: 'center' }}><Pill label="Paath audio" icon="list-outline" onPress={() => router.replace('/paath')} /></View></Screen>;
-  const tracks = library[baniId] ?? [];
+  const tracks = rec.data[baniId] ?? [];
   const folder = folderFor(items, baniId, tracks.length ? { [baniId]: tracks.length } : undefined);
   return (
     <Screen style={column}>
@@ -34,7 +34,10 @@ export default function BaniFolderScreen() {
         <LangPicker lang={lang} setLang={setLang} />
         {folder?.reciters.length ? <Text style={[typo('small', tr('linksOnly', lang)), { color: t.sub, textAlign: 'center' }]}>{tr('linksOnly', lang)}</Text> : null}
       </View>
-      {!folder || !folder.count ? (
+      {/* Loading, no internet or a failed answer: said plainly, with Try again. "Not added yet" only once the answer is
+          in and neither place has a recording of this bani. */}
+      <RecordingsState rec={rec} lang={lang} />
+      {rec.load === 'ready' && (!folder || !folder.count) ? (
         <StateNote art={EmptyListen} body={tr('baniNoAudioYet', lang)} />
       ) : null}
       {folder?.reciters.map((r) => (

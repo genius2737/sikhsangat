@@ -69,10 +69,10 @@ const j = async (m, p, b, t) => {
   try {
     const t = (await j('POST', '/api/admin/login', { password: 'testpw-paath' })).j.token;
     let r = await j('GET', '/api/content');
-    ok(r.j.config.feat_paath_audio === 'off', 'feat_paath_audio is off by default');
+    ok(r.j.config.feat_paath_audio === 'on', 'feat_paath_audio is on by default (owner, 21 Dec 2026)');
     ok(Array.isArray(r.j.bani_audio) && r.j.bani_audio.length === 0, '/api/content: no pending seed row reaches the app');
     r = await j('GET', '/api/admin/schema', null, t);
-    ok(r.j.configFields.some((f) => f.key === 'feat_paath_audio' && f.options.join() === 'on,off') && !r.j.mvpOn.includes('feat_paath_audio'), 'the switch is on/off for /admin and not an MVP switch');
+    ok(r.j.configFields.some((f) => f.key === 'feat_paath_audio' && f.options.join() === 'on,off') && r.j.mvpOn.includes('feat_paath_audio'), 'the switch is on/off for /admin and on by default');
     ok(r.j.collections.bani_audio && r.j.collections.bani_audio.private && r.j.orderable.includes('bani_audio') && r.j.collectionFeature.bani_audio === 'feat_paath_audio', 'schema: Paath audio is a private, orderable list behind its switch');
     r = await j('GET', '/api/admin/bani_audio', null, t);
     ok(r.s === 200 && r.j.length === seed.length && r.j.every((x) => 'permissionNote' in x), 'the dashboard lists every row, with permission notes');
