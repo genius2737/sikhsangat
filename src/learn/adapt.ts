@@ -142,6 +142,37 @@ export function trackScore(t: Track | undefined): number {
   return Math.min(1, Math.max(0, (t.tier + acc) / (TOP + 1)));
 }
 
+// ---------- My progress: one card per game ----------
+// Free play keeps its own track ('letter-pop:letters'); the same game played from the step-by-step course keeps
+// 'course:letter-pop'. Both belong on the game's card, each counted once: `ids` are the tracks the card already
+// shows, so the "Levels and steps" list leaves them out. Level rounds ('level:3') are not a game and stay there.
+export type GameProgress = { free?: Track; course?: Track; played: boolean; tier: number; score: number; rights: number; ids: string[] };
+export function gameProgress(tracks: Record<string, Track>, game: string, poolName: string): GameProgress {
+  const freeId = `${game}:${poolName}`, courseId = `course:${game}`;
+  const free = tracks[freeId], course = tracks[courseId];
+  // The dots and the bar show free play's difficulty, which is what Play opens; course-only play shows the course's.
+  const lead = free ?? course;
+  return {
+    free, course, played: !!lead, tier: lead?.tier ?? START_TIER, score: trackScore(lead),
+    rights: (free?.rights ?? 0) + (course?.rights ?? 0), ids: [freeId, courseId],
+  };
+}
+// The card's first sentence.
+export function gameProgressText(p: GameProgress): string {
+  if (!p.played) return 'Not played yet.';
+  const right = p.rights === 1 ? '1 answer right at the first try' : `${p.rights} answers right at the first try`;
+  if (p.free) {
+    const also = p.course ? ` Also played in the step-by-step course (${TIERS[p.course.tier].name}).` : '';
+    return `${TIERS[p.free.tier].name}: ${TIERS[p.free.tier].about}.${also} ${right}.`;
+  }
+  return `Played in the step-by-step course: ${TIERS[p.course!.tier].name}. Free play here starts at ${TIERS[START_TIER].name}. ${right}.`;
+}
+// Tracks left for the "Levels and steps" list: everything no game card shows.
+export const otherTracks = (tracks: Record<string, Track>, shown: string[]) => {
+  const on = new Set(shown);
+  return Object.keys(tracks).filter((k) => !on.has(k)).sort();
+};
+
 export type Events = { up: boolean; down: boolean; tier: number; mastered: string[]; slipped: string[] };
 // One scored question. `answers` holds one entry per item (a Match Pairs question has several); the game's tier
 // moves on the question as a whole. `blocked` is the coach's list: an item it still has as missed is not mastered yet.

@@ -80,6 +80,8 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
   const G = await app('src/gurdwaras/logic.ts');
   ok(V.LOCATION_NOTICE === G.LOCATION_NOTICE && V.OVERPASS === G.OVERPASS[0] && V.overpassQuery({ lat: 31.62, lon: 74.877 }, 5) === G.overpassQuery({ lat: 31.62, lon: 74.877 }, 5), 'Gurdwara finder notice and search match src/gurdwaras/logic.ts');
+  ok(JSON.stringify(V.overpassPlaces({ elements: [{ lat: 31.62, lon: 74.877, tags: { name: 'A', religion: 'sikh' } }, { lat: 31.63, lon: 74.877, tags: { name: 'Gurdwara Road Masjid', religion: 'muslim' } }, { lat: 31.64, lon: 74.877, tags: { name: 'Gurdwara B' } }] }, { lat: 31.62, lon: 74.877 }).map((p) => p.name)) === '["A","Gurdwara B"]',
+    'Gurdwara finder preview: a place named as a Gurdwara but tagged with another religion is left out');
   const GU = await app('src/gurus/logic.ts'), SK = await app('src/sakhis/logic.ts'), CA = await app('src/calendar/logic.ts'), NA = await app('src/names/logic.ts');
   const g = { years: '1469 – 1539', gurgaddi: '1469' }, g2 = { years: '1621 – 1675', gurgaddi: '1664' }, g3 = { years: '', gurgaddi: 'unknown' };
   ok([g, g2, g3].every((x) => V.gurushipLabel(x) === GU.gurushipLabel({ id: 'x', name: 'x', born: '', place: '', essence: '', summary: '', teachings: '', ...x })), 'Guruship label matches src/gurus/logic.ts');

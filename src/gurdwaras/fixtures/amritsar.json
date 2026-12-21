@@ -1,5 +1,5 @@
 {
-  "note": "Cut from real OpenStreetMap answers near Amritsar (15 Dec 2026), with a few cases added. Map data (c) OpenStreetMap contributors, ODbL.",
+  "note": "Cut from real OpenStreetMap answers near Amritsar (15 Dec 2026), with a few cases added (ids 14 to 16: places named as a Gurdwara with no religion=sikh tag, as the name clause of the query returns them). Map data (c) OpenStreetMap contributors, ODbL.",
   "elements": [
     { "type": "node", "id": 1, "lat": 31.6252, "lon": 74.877, "tags": { "amenity": "place_of_worship", "religion": "sikh", "name": "Jama Masjid Jaan Mohammad" } },
     { "type": "node", "id": 2, "lat": 31.621, "lon": 74.877, "tags": { "amenity": "place_of_worship", "religion": "sikh" } },
@@ -13,6 +13,9 @@
     { "type": "node", "id": 10, "lat": 31.6226, "lon": 74.877, "tags": { "amenity": "place_of_worship", "religion": "sikh", "name": "Bibi Kaulan Sthan", "denomination": "sunni" } },
     { "type": "node", "id": 11, "lat": 31.6227, "lon": 74.877, "tags": { "amenity": "place_of_worship", "religion": "hindu", "name": "Durgiana Tirath" } },
     { "type": "node", "id": 12, "lat": 31.625, "lon": 74.877, "tags": { "amenity": "place_of_worship", "religion": "sikh", "name": "Gurdwara Sahib" } },
-    { "type": "node", "id": 13, "lat": 31.635, "lon": 74.877, "tags": { "amenity": "place_of_worship", "religion": "sikh", "name": "Gurdwara Sahib" } }
+    { "type": "node", "id": 13, "lat": 31.635, "lon": 74.877, "tags": { "amenity": "place_of_worship", "religion": "sikh", "name": "Gurdwara Sahib" } },
+    { "type": "node", "id": 14, "lat": 31.6275, "lon": 74.877, "tags": { "amenity": "place_of_worship", "name": "Gurdwara Singh Sabha" } },
+    { "type": "node", "id": 15, "lat": 31.623, "lon": 74.877, "tags": { "amenity": "place_of_worship", "religion": "muslim", "name": "Gurdwara Road Masjid" } },
+    { "type": "node", "id": 16, "lat": 31.6232, "lon": 74.877, "tags": { "amenity": "place_of_worship", "name": "Gurudwara Chowk Masjid" } }
   ]
 }

@@ -3,7 +3,7 @@
 Everything is built and **off**. It starts working when the keys below are on the server **and** both switches are on in
 the dashboard (App settings): *Save my progress online* and *Sign in with Google and Apple*.
 
-Without keys the Welcome buttons say "Coming soon" and the account screen shows none.
+Without keys neither the Welcome screen nor the account screen shows a Google or Apple button.
 
 ## The addresses to copy
 
