@@ -90,6 +90,14 @@ const checks = [];
 const check = (name, ok, detail = '') => { checks.push({ name, ok: !!ok, detail }); console.log(`${ok ? 'ok  ' : 'FAIL'}: ${name}${detail ? ` (${detail})` : ''}`); };
 
 const pitch = await (await fetch(`${API}/api/library/track/${TRACK}/pitch`)).json();
+// What is sung, phrase by phrase: the preview's, or the sample file in the repo (scripts/sing/samples/phrases) until the
+// preview has it.
+let words = await (await fetch(`${API}/api/library/track/${TRACK}/singwords`)).json().catch(() => null);
+const SAMPLE = join(ROOT, 'scripts', 'sing', 'samples', 'phrases', `${TRACK}.json`);
+const fromRepo = !(words && words.kind === 'sing-words') && existsSync(SAMPLE);
+if (fromRepo) words = JSON.parse(readFileSync(SAMPLE, 'utf8'));
+const hasWords = !!(words && words.kind === 'sing-words' && words.version === 2);
+console.log(`word timings: ${hasWords ? (fromRepo ? 'the sample file in the repo' : 'the preview') : 'none'}`);
 const lines = await (await fetch(`${API}/api/library/track/${TRACK}/lines`)).json();
 check('the preview serves the tune and the lines', pitch && Array.isArray(pitch.segments) && lines && !lines.none, `${pitch?.segments?.length ?? 0} tune segments`);
 build();
@@ -104,6 +112,23 @@ const context = await browser.newContext({ viewport: { width: 412, height: 915 }
 await context.addInitScript(fakeSinger, { segments: pitch.segments || [] });
 // The welcome tour is done (it has its own test), so the demo opens straight on the Sing screen, as for a returning user.
 await context.addInitScript(() => { if (!localStorage.getItem('sangat-saathi:onboarding:v1')) localStorage.setItem('sangat-saathi:onboarding:v1', JSON.stringify({ done: true, lang: 'en', permissions: ['notifications', 'location', 'microphone'] })); });
+if (fromRepo) await context.route(`${API}/api/library/track/${TRACK}/singwords`, (r) => r.fulfill({ status: 200, contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*' }, body: JSON.stringify(words) }));
+// Every change of the lit words, with the music's time at that frame (requestAnimationFrame), to measure how far each
+// word's bold moment is from when it is sung.
+await context.addInitScript(() => {
+  window.__fills = [];
+  let last = '';
+  const tick = () => {
+    const m = window.__music && window.__music();
+    if (m) {
+      const lit = [...document.querySelectorAll('span')].filter((s) => getComputedStyle(s).textShadow !== 'none').length;
+      const key = `${lit}`;
+      if (key !== last) { window.__fills.push({ t: m.currentTime, lit }); last = key; }
+    }
+    requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+});
 const page = await context.newPage();
 const errors = [];
 page.on('pageerror', (e) => errors.push(e.message));
@@ -238,6 +263,28 @@ try {
     await snap('practise-line');
   }
   writeFileSync(join(OUT, 'fill-trace.json'), JSON.stringify(fills));
+  // Each word's bold moment against its sung start: a rise of the lit count to n inside an occurrence is word n's.
+  if (hasWords) {
+    const trace = await page.evaluate(() => window.__fills);
+    const occ = words.phrases.map((p) => ({ ...p, end: p.words[p.words.length - 1].end }));
+    const errs = [];
+    for (let i = 1; i < trace.length; i++) {
+      const { t, lit } = trace[i];
+      // Only a word lighting up: one more lit than a moment before (a whole line lit at once, as after Pause and Play
+      // or the ragi's voice turned on, is the screen drawn again, not a word sung).
+      if (lit !== trace[i - 1].lit + 1) continue;
+      const near = occ.filter((x) => t >= x.words[0].start - 1 && t <= x.end + 1.5 && x.words.length >= lit);
+      const g = near.sort((a, b) => Math.abs(t - a.words[lit - 1].start) - Math.abs(t - b.words[lit - 1].start))[0];
+      if (!g) continue;
+      errs.push({ t: Math.round(t * 1000) / 1000, word: lit, sung: g.words[lit - 1].start, off: Math.round((t - g.words[lit - 1].start) * 1000) / 1000 });
+    }
+    writeFileSync(join(OUT, 'word-timing.json'), JSON.stringify(errs));
+    const abs = errs.map((e) => Math.abs(e.off)).sort((a, b) => a - b);
+    const q = (p) => abs.length ? abs[Math.min(abs.length - 1, Math.floor(p * abs.length))] : null;
+    console.log(`WORDTIMING words ${abs.length}, median ${q(0.5)} s, 95% ${q(0.95)} s, worst ${abs[abs.length - 1] ?? null} s`);
+    console.log('WORDTIMING worst: ' + JSON.stringify([...errs].sort((a, b) => Math.abs(b.off) - Math.abs(a.off)).slice(0, 8)));
+    check('each word goes bold within 0.15 s of when it is sung', abs.length >= 20 && q(0.95) <= 0.15, `${abs.length} words, 95% within ${q(0.95)} s, worst ${abs[abs.length - 1]} s`);
+  }
 } catch (e) {
   check('the demo ran to the end', false, e.message.split('\n')[0]);
   await snap('stopped').catch(() => {});
