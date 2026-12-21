@@ -2,7 +2,7 @@
 import React from 'react';
 import { FlatList, Pressable, Text, View } from 'react-native';
 import { router, Stack, useLocalSearchParams, useNavigation } from 'expo-router';
-import { GURMUKHI_LINE, MIN_TOUCH, fonts, type, useTheme } from '@/ui';
+import { GURMUKHI_LINE, MIN_TOUCH, fonts, type, typo, useTheme } from '@/ui';
 import { Icon } from '@/art/Icon';
 import { useAlbums } from '@/library/hooks';
 import { UNKNOWN_ARTIST, UNKNOWN_ARTIST_ID, albumLabel, plural } from '@/library/logic';
@@ -43,7 +43,7 @@ export default function Artist() {
             >
               <Icon name="albums-outline" size={22} color={t.icon} />
               <View style={{ flex: 1 }}>
-                <Text numberOfLines={2} style={[type.bodyStrong, { color: t.ink }]}>{albumLabel(a.name)}</Text>
+                <Text numberOfLines={2} style={[typo('bodyStrong', albumLabel(a.name)), { color: t.ink }]}>{albumLabel(a.name)}</Text>
                 <Text style={[type.small, { color: t.sub }]}>{plural(a.count, 'track')}</Text>
               </View>
               <Icon name="chevron-forward" size={18} color={t.sub} />

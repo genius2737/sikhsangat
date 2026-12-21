@@ -5,7 +5,7 @@ import { ActivityIndicator, Pressable, Text, View, useWindowDimensions } from 'r
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
-import { MIN_TOUCH, type, useTheme, radius, edge } from '@/ui';
+import { MIN_TOUCH, typo, useTheme, radius, edge } from '@/ui';
 import { useListen } from './PlayerProvider';
 import { PLAY_TEXT, phaseLabel, subtitle } from './logic';
 import { useContent } from '@/content';
@@ -61,8 +61,9 @@ export default function MiniPlayer() {
             <Ionicons name={item.kind === 'radio' ? 'radio' : 'musical-notes'} size={20} color={t.onAccent} />
           </View>
           <View style={{ flex: 1 }}>
-            <Text numberOfLines={1} style={[type.label, { color: t.onNavy }]}>{shown}</Text>
-            <Text numberOfLines={1} style={[type.small, { color: phase === 'error' ? t.accent : t.onNavySub }]}>{line}</Text>
+            {/* A Gurmukhi title or credit gets the 1.9 line height (typo), so its vowel signs are not cut by numberOfLines. */}
+            <Text numberOfLines={1} style={[typo('label', shown), { color: t.onNavy }]}>{shown}</Text>
+            <Text numberOfLines={1} style={[typo('small', line), { color: phase === 'error' ? t.accent : t.onNavySub }]}>{line}</Text>
           </View>
         </Pressable>
         <Pressable

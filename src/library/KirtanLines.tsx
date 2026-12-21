@@ -6,7 +6,7 @@
 import React, { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { useIsFocused } from 'expo-router';
-import { MIN_TOUCH, SwitchRow, fonts, type, useTheme, radius } from '@/ui';
+import { GURMUKHI_LINE, GURMUKHI_LINE_RATIO, MIN_TOUCH, SwitchRow, fonts, type, useTheme, radius } from '@/ui';
 import { useContent } from '@/content';
 import { useListen } from '@/listen/PlayerProvider';
 import { useKirtanLines } from './hooks';
@@ -32,7 +32,10 @@ import {
 import { joinClosingMarks, spaceBefore } from '@/reader/closing';
 import { DEBUG } from '@/debug';
 
-const LINE_HEIGHT = 1.55;
+// Line heights by script (docs/DESIGN-RULES.md): Gurmukhi and Devanagari at least 1.9, so the vowel signs above and
+// below the letters (aunkar, dulainkar, sihari, bihari, tippi) are never cut; Latin rows at least 1.6.
+const LATIN_LINE = 1.6;
+const lineFor = (fontFamily: string, fs: number) => (fontFamily === fonts.medium ? Math.round(fs * LATIN_LINE) : GURMUKHI_LINE(fs));
 // Most kirtan timings are per line only, found by an automatic audio check. Words light only where the word checks passed.
 export const TIMING_NOTE = 'Timing is line by line, not word by word, from an automatic audio check (not listened through).';
 
@@ -95,7 +98,7 @@ export default function KirtanLines() {
       accessibilityState={{ checked: active, disabled: locked }} aria-checked={active}
       accessibilityHint={locked ? 'At least one reading script stays on' : undefined}
       style={({ pressed }) => [{ minHeight: MIN_TOUCH, paddingHorizontal: 14, borderRadius: radius.chip, borderWidth: 1, alignItems: 'center', justifyContent: 'center', borderColor: active ? t.accent : t.onNavySub, backgroundColor: active ? t.accent : 'transparent' }, pressed && { opacity: 0.85 }]}>
-      <Text style={{ fontFamily, fontSize: 15, color: active ? t.onAccent : t.onNavy }}>{label}</Text>
+      <Text style={{ fontFamily, fontSize: 15, lineHeight: lineFor(fontFamily, 15), color: active ? t.onAccent : t.onNavy }}>{label}</Text>
     </Pressable>
   );
 
@@ -137,7 +140,7 @@ export default function KirtanLines() {
           <View
             accessible
             accessibilityLabel={cur ? `${view.lit ? 'Being sung' : 'Last sung'}: ${(rows3 ?? curRows?.rows ?? []).filter((r) => !('missing' in r && r.missing)).map((r) => r.text).join('. ')}${next ? `. Next: ${next}` : ''}` : next ? `Next line: ${next}` : 'Gurbani lines'}
-            style={{ minHeight: Math.round(size * LINE_HEIGHT * 2 + nextSize * LINE_HEIGHT * 2) }}
+            style={{ minHeight: Math.round(size * GURMUKHI_LINE_RATIO * 2 + nextSize * GURMUKHI_LINE_RATIO * 2) }}
           >
             {rows3 ? <LineRows rows={rows3} gur={cur} active={view.lit} word={null} size={size} /> : null}
             {!three && curRows ? curRows.rows.map((r, i) => {
@@ -145,7 +148,7 @@ export default function KirtanLines() {
               const fs = r.kind === 'meaning' ? Math.max(15, Math.round(size * 0.55)) : i === 0 ? size : Math.round(size * 0.72);
               const color = r.kind === 'meaning' ? t.onNavy : view.lit ? t.accent : t.onNavySub;
               return (
-                <Text key={`${r.kind}:${r.key}`} style={{ fontFamily: fontOf(r.key), fontSize: fs, lineHeight: Math.round(fs * LINE_HEIGHT), color, marginTop: i === 0 ? 0 : 4 }}>
+                <Text key={`${r.kind}:${r.key}`} style={{ fontFamily: fontOf(r.key), fontSize: fs, lineHeight: lineFor(fontOf(r.key), fs), color, marginTop: i === 0 ? 0 : 4 }}>
                   {r.kind === 'script' && r.key === 'gurmukhi' && words && view.lit
                     ? words.map((w, j) => <Text key={j} style={{ color: j === word ? t.accent : t.onNavy }}>{j ? spaceBefore(words.map((x) => x.w), j) : ''}{w.w}</Text>)
                     : joinClosingMarks(r.text)}
@@ -153,7 +156,7 @@ export default function KirtanLines() {
               );
             }) : null}
             {nextLine ? (
-              <Text style={{ fontFamily: fontOf(nextLine.key), fontSize: nextSize, lineHeight: Math.round(nextSize * LINE_HEIGHT), color: t.onNavySub, marginTop: 10 }}>
+              <Text style={{ fontFamily: fontOf(nextLine.key), fontSize: nextSize, lineHeight: lineFor(fontOf(nextLine.key), nextSize), color: t.onNavySub, marginTop: 10 }}>
                 {joinClosingMarks(nextLine.text)}
               </Text>
             ) : null}

@@ -3,7 +3,7 @@
 // If the frame fails to load, a plain message replaces it and the failure is counted for the dashboard (report.ts).
 import React, { useState } from 'react';
 import { Platform, Pressable, Text, View } from 'react-native';
-import { Card, MIN_TOUCH, type, useTheme } from '@/ui';
+import { Card, MIN_TOUCH, type, typo, useTheme } from '@/ui';
 import { Icon } from '@/art/Icon';
 import OfficialEmbed from './OfficialEmbed';
 import { PLAY_TEXT, sourceLine } from './logic';
@@ -38,7 +38,7 @@ export default function EmbedCard({ station, onClose, volumeOn }: { station: Emb
           <Icon name="close" size={22} color={t.onNavySub} />
         </Pressable>
       </View>
-      <Text style={[type.title, { color: t.onNavy }]} numberOfLines={2}>{station.title}</Text>
+      <Text style={[typo('title', station.title), { color: t.onNavy }]} numberOfLines={2}>{station.title}</Text>
       {station.credit ? <Text style={[type.small, { color: t.onNavySub, marginTop: 2 }]}>{sourceLine(station.credit)}</Text> : null}
       <View accessibilityLiveRegion="polite" style={{ marginTop: 12 }}>
         {failed ? (

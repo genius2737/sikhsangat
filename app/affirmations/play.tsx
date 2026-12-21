@@ -6,7 +6,7 @@ import { router, Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useSafeKeepAwake } from '@/safeKeepAwake';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { MIN_TOUCH, fonts, type, radius } from '@/ui';
+import { GURMUKHI_LINE, MIN_TOUCH, fonts, type, radius } from '@/ui';
 import { useDark } from '@/store';
 import { useDisplay } from '@/display/context';
 import { useContent } from '@/content';
@@ -89,7 +89,7 @@ export default function Play() {
             <Animated.View style={{ opacity, alignItems: 'center' }}>
               <Text style={{ fontFamily: fonts.serif, fontSize: size, lineHeight: Math.round(size * 1.3), color: ink.fg, textAlign: 'center' }}>{p.line?.text}</Text>
               {prefs.showPunjabi && p.line?.pa ? (
-                <Text style={{ fontFamily: fonts.gurmukhi, fontSize: Math.round(size * 0.7), lineHeight: Math.round(size * 0.7 * 1.6), color: ink.fg, textAlign: 'center', marginTop: 12 }}>{p.line.pa}</Text>
+                <Text style={{ fontFamily: fonts.gurmukhi, fontSize: Math.round(size * 0.7), lineHeight: GURMUKHI_LINE(Math.round(size * 0.7)), color: ink.fg, textAlign: 'center', marginTop: 12 }}>{p.line.pa}</Text>
               ) : null}
             </Animated.View>
           ) : <Text style={[type.body, { color: ink.fg, textAlign: 'center' }]}>{S.empty}</Text>}
@@ -144,7 +144,7 @@ function WordList({ order, current, ink, punjabi }: { order: Line[]; current?: s
             <Text style={[type.small, { color: now ? ink.bg : ink.sub, minWidth: 22 }]}>{i + 1}</Text>
             <View style={{ flex: 1 }}>
               <Text style={[type.body, { color: now ? ink.bg : ink.fg }]}>{l.text}</Text>
-              {punjabi && l.pa ? <Text style={{ fontFamily: fonts.gurmukhi, fontSize: 15, lineHeight: 24, color: now ? ink.bg : ink.sub }}>{l.pa}</Text> : null}
+              {punjabi && l.pa ? <Text style={{ fontFamily: fonts.gurmukhi, fontSize: 15, lineHeight: GURMUKHI_LINE(15), color: now ? ink.bg : ink.sub }}>{l.pa}</Text> : null}
             </View>
           </View>
         );

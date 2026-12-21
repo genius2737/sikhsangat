@@ -6,7 +6,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, Pressable, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { MIN_TOUCH, Pill, type, useTheme, radius } from '@/ui';
+import { MIN_TOUCH, Pill, typo, useTheme, radius } from '@/ui';
 import { useApp } from '@/store';
 import { useContent } from '@/content';
 import { useListen } from '@/listen/PlayerProvider';
@@ -143,13 +143,16 @@ export function ReaderAudioBar({ audio, onPlay }: { audio: ReaderAudio; onPlay: 
       <Ionicons name={small ? 'chevron-up' : 'chevron-down'} size={22} color={t.onNavy} />
     </Pressable>
   ) : null;
+  // A Gurmukhi title, singer or credit takes the 1.9 line height (typo), so one-line rows never cut its vowel signs.
+  const headline = failed ? "Couldn't play. Tap to try again." : busy ? 'Loading…' : mine ? `Paused at ${clock(currentTime)}` : `Listen along${several ? '' : ` · ${track.title}`}`;
+  const credits = `${artistLine(track)} · ${track.credit}`;
   const status = failed ? "Couldn't play. Tap to try again." : busy ? 'Loading…' : mine && !on ? `Paused at ${clock(currentTime)}` : mine ? clock(currentTime) : 'Listen along';
 
   if (small) {
     return (
       <View accessibilityLabel="Listen along" style={[bar, { flexDirection: 'row', alignItems: 'center', gap: 12 }]}>
         {playButton}
-        <Text style={[type.label, { flex: 1, color: t.onNavy }]} numberOfLines={1} accessibilityLiveRegion={mine && on ? 'none' : 'polite'}>{`${status} · ${track.title}`}</Text>
+        <Text style={[typo('label', track.title), { flex: 1, color: t.onNavy }]} numberOfLines={1} accessibilityLiveRegion={mine && on ? 'none' : 'polite'}>{`${status} · ${track.title}`}</Text>
         {fold}
       </View>
     );
@@ -183,8 +186,8 @@ export function ReaderAudioBar({ audio, onPlay }: { audio: ReaderAudio; onPlay: 
           {mine && duration > 0 ? (
             <SeekBar currentTime={currentTime} duration={duration} onSeek={seekTo} />
           ) : (
-            <Text style={[type.label, { color: t.onNavy }]} numberOfLines={1} accessibilityLiveRegion="polite">
-              {failed ? "Couldn't play. Tap to try again." : busy ? 'Loading…' : mine ? `Paused at ${clock(currentTime)}` : `Listen along${several ? '' : ` · ${track.title}`}`}
+            <Text style={[typo('label', headline), { color: t.onNavy }]} numberOfLines={1} accessibilityLiveRegion="polite">
+              {headline}
             </Text>
           )}
         </View>
@@ -193,9 +196,9 @@ export function ReaderAudioBar({ audio, onPlay }: { audio: ReaderAudio; onPlay: 
         {fold}
       </View>
       {showVolume ? <BoundedVolumePanel /> : null}
-      <Text style={[type.small, { color: t.onNavySub, marginTop: 2 }]} numberOfLines={1}>{`${artistLine(track)} · ${track.credit}`}</Text>
-      {track.timed === false ? <Text style={[type.small, { color: t.onNavySub }]}>{track.follow === false ? PLAY_ONLY_NOTE : ROUGH_NOTE}</Text> : null}
-      {DEBUG && audio.tier ? <Text style={[type.small, { color: t.onNavySub }]}>{TIER_NOTE[audio.tier]}</Text> : null}
+      <Text style={[typo('small', credits), { color: t.onNavySub, marginTop: 2 }]} numberOfLines={1}>{credits}</Text>
+      {track.timed === false ? <Text style={[typo('small', track.follow === false ? PLAY_ONLY_NOTE : ROUGH_NOTE), { color: t.onNavySub }]}>{track.follow === false ? PLAY_ONLY_NOTE : ROUGH_NOTE}</Text> : null}
+      {DEBUG && audio.tier ? <Text style={[typo('small', TIER_NOTE[audio.tier]), { color: t.onNavySub }]}>{TIER_NOTE[audio.tier]}</Text> : null}
       <NitnemAddButton navy track={track} />
     </View>
   );

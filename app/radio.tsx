@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { router, Stack } from 'expo-router';
-import { Card, fonts, GURMUKHI_LINE, ListGroup, P, radius, Screen, SectionTitle, type, useA11yPass, useTheme } from '@/ui';
+import { Card, fonts, GURMUKHI_LINE, ListGroup, P, radius, Screen, SectionTitle, type, typo, useA11yPass, useTheme } from '@/ui';
 import { decorative, gurmukhiLang, pressedState } from '@/a11y';
 import { Icon } from '@/art/Icon';
 import { EmptyListen, OnboardListen } from '@/art';
@@ -119,7 +119,7 @@ export default function Radio() {
       {volumeOn && current?.kind === 'radio' && !embedFor ? (
         <Card tone="navy" style={{ marginBottom: 20 }}>
           <View testID="radio-stream-volume" style={{ gap: 8 }}>
-            <Text style={[type.small, { color: t.onNavySub }]} numberOfLines={1}>{current.title}</Text>
+            <Text style={[typo('small', current.title), { color: t.onNavySub }]} numberOfLines={1}>{current.title}</Text>
             <View style={{ flexDirection: 'row' }}><VolumeButton open={showVolume} onPress={() => setShowVolume(!showVolume)} /></View>
             {showVolume ? <VolumePanel /> : null}
           </View>
