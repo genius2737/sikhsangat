@@ -197,6 +197,21 @@ async function tabBarCheck(browser, origin) {
     try {
       await page.goto(origin + '/', { waitUntil: 'load', timeout: 30000 });
       await page.waitForTimeout(SETTLE_MS);
+      // From 1024 px the side menu stands in place of the bottom bar (feat_desktop_menu): the same places, 48 px tall, each
+      // with its icon, and the bar not shown.
+      if (width >= 1024) {
+        const menu = await page.$$eval('[role="navigation"] a, [role="navigation"] [role="link"]', (links) => links.map((l) => {
+          const name = l.getAttribute('aria-label') || l.textContent;
+          if (l.getBoundingClientRect().height < 48) return { name, fault: name + ' is ' + Math.round(l.getBoundingClientRect().height) + ' px tall' };
+          return { name, fault: l.querySelectorAll('*').length > 1 ? '' : name + ' has no icon' };
+        }));
+        const missing = ['Home', 'Nitnem', 'Listen', 'Simran', 'More'].filter((n) => !menu.some((m) => m.name === n));
+        const faults = [...menu.map((m) => m.fault).filter(Boolean), ...missing.map((n) => n + ' is not in the side menu')];
+        if (await page.locator('[role="tablist"] [role="tab"]').first().isVisible().catch(() => false)) faults.push('the bottom bar shows beside the side menu');
+        if (faults.length) problems.push(`${width} px: ${faults.join(', ')}`);
+        await context.close();
+        continue;
+      }
       const faults = await page.$$eval('[role="tablist"] [role="tab"]', (tabs) => tabs.map((tab) => {
         const label = [...tab.querySelectorAll('*')].find((el) => !el.childElementCount && /^[A-Z][a-z]+$/.test(el.textContent));
         if (!label) return 'a tab without a label';
