@@ -21,6 +21,7 @@ import { closeInPage } from '@/inpage/store';
 import { OfficialLinks } from '@/officiallinks/OfficialLinks';
 import { TEXT as LINKS } from '@/officiallinks/logic';
 import { DEBUG } from '@/debug';
+import { RoutineCard } from '@/amritvela/RoutineCard';
 
 // Amritvela Trust: watch the trust's own YouTube channel here, in YouTube's official embedded player.
 // The screen opens with a plain Watch button; the player loads only after that tap, and nothing plays
@@ -63,7 +64,9 @@ export default function Amritvela() {
     <Screen style={column}>
       <Stack.Screen options={{ title: TEXT.title }} />
       <NitnemDawn style={{ maxWidth: 360, alignSelf: 'center' }} />
-      <Text accessibilityRole="header" style={[type.title, { color: t.ink, textAlign: 'center', marginTop: 8 }]}>{TEXT.title}</Text>
+      {/* The person's own morning Nitnem (feat_amritvela_routine): renders nothing while it is off. */}
+      <RoutineCard />
+      <Text accessibilityRole="header" style={[type.title, { color: t.ink, textAlign: 'center', marginTop: on('amritvela_routine') ? 32 : 8 }]}>{TEXT.title}</Text>
       <Text style={[type.small, { color: t.sub, textAlign: 'center' }]}>{TEXT.subtitle}</Text>
       <P style={{ marginTop: 16, maxWidth: 480 }}>{TEXT.about}</P>
 

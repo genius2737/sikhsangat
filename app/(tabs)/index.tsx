@@ -1,6 +1,6 @@
-import React from 'react';
-import { StyleSheet, Text, useWindowDimensions, View } from 'react-native';
-import { router } from 'expo-router';
+import React, { useCallback, useEffect, useState } from 'react';
+import { AppState, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { router, useFocusEffect } from 'expo-router';
 import { ArchGrid, ArchTile, Button, column, fonts, ProgressBar, Screen, SectionTitle, type, useTheme, usePolish, radius } from '@/ui';
 import { Icon } from '@/art/Icon';
 import { PolishHero, QuickTiles } from '@/home/PolishHero';
@@ -19,6 +19,8 @@ import NextUp from '@/home/NextUp';
 import NitnemNow from '@/home/NitnemNow';
 import TodayBlock from '@/home/TodayBlock';
 import StoryOfTheDay from '@/home/StoryOfTheDay';
+import { RoutineCard } from '@/amritvela/RoutineCard';
+import { isMorning } from '@/amritvela/routine';
 import ContinueListening from '@/listen/ContinueListening';
 import { FeedbackLink } from '@/feedback/FeedbackLink';
 import { SearchButton } from '@/search/SearchButton';
@@ -67,7 +69,17 @@ function FullHome() {
   const done = state.simran[todayKey()] || 0;
   const goal = state.settings.simranGoal;
   const notes = content.announcements.filter((a) => a.active !== 'no');
-  const today = new Date();
+  // The day and hour are read again each time Home comes back into view, so the date and the morning card turn over.
+  const [today, setToday] = useState(() => new Date());
+  useFocusEffect(useCallback(() => { setToday(new Date()); }, []));
+  // And when the app comes back to the front (Home left open overnight, opened again at Amritvela).
+  useEffect(() => {
+    const sub = AppState.addEventListener('change', (a) => { if (a === 'active') setToday(new Date()); });
+    return () => sub.remove();
+  }, []);
+  // The Nanakshahi date (worked out by the app, src/review/sangrand.ts) beside today's date: with the Calendar or the
+  // Today block on. It names no event, so it does not wait for the Calendar's days to be checked.
+  const showCalendarLine = on('calendar') || on('home_today');
 
   // Continue reading: the Nitnem bani read most recently. Progress saved before lastRead existed has no time,
   // so fall back to the last bani with saved progress (insertion order) and show no time.
@@ -109,7 +121,7 @@ function FullHome() {
       <>
         <PolishHero
           greeting={greeting(today.getHours(), ct)}
-          date={today.toLocaleDateString(locale, { weekday: 'long', day: 'numeric', month: 'long' }) + (on('calendar') ? '\n' + calendarLine(today, ct, lang) : '')}
+          date={today.toLocaleDateString(locale, { weekday: 'long', day: 'numeric', month: 'long' }) + (showCalendarLine ? '\n' + calendarLine(today, ct, lang) : '')}
           hukamnama={on('hukamnama') ? { onPress: openHukamnama } : undefined}
           resume={showContinue && showReading ? { label: ct(lastBani || oldBani ? 'Continue reading' : 'Start reading'), title: baniName, onPress: openBani, progress: pct } : undefined}
         />
@@ -127,7 +139,7 @@ function FullHome() {
         <Text style={[type.body, styles.centred, { color: t.sub }]}>
           {today.toLocaleDateString(locale, { weekday: 'long', day: 'numeric', month: 'long' })}
         </Text>
-        {on('calendar') ? <Text style={[type.small, styles.centred, { color: t.sub }]}>{calendarLine(today, ct, lang)}</Text> : null}
+        {showCalendarLine ? <Text style={[type.small, styles.centred, { color: t.sub }]}>{calendarLine(today, ct, lang)}</Text> : null}
       </>
     ),
     hukamnama: (
@@ -167,7 +179,8 @@ function FullHome() {
     listening: (
       <>
         <ContinueListening />
-        <NextUp />
+        {/* With the Today block on, Next up is shown there, near the top. */}
+        {on('home_today') ? null : <NextUp />}
       </>
     ),
     // News (owner request v4, part 3a): easy to find from Home, on phones and on the desktop web alike.
@@ -231,6 +244,9 @@ function FullHome() {
   }
   blocks.splice(1, 0, messages);
   // Today (feat_home_today): the next Gurpurab, the Hukamnama's first line and the Amritvela start, right under the picture.
+  // The Amritvela routine (feat_amritvela_routine) in the morning hours (2 AM to noon): Start or Resume, one tap. It sits
+  // under the Today block, or under the picture when that block is off.
+  if (on('amritvela_routine') && on('nitnem') && isMorning(today.getHours())) blocks.splice(1, 0, <RoutineCard key="routine" />);
   if (on('home_today')) blocks.splice(1, 0, <TodayBlock key="today" />);
 
   return (

@@ -34,6 +34,8 @@ Every `feat_*` switch in the repo, with its default, the file that reads it, and
 | `feat_videos` | on | `app/videos.tsx`, `backend/officiallinks.js` | Videos: official SikhLive.com links. |
 | `feat_history` | on | `app/history.tsx`, `backend/officiallinks.js` | Sikh History folder. |
 | `feat_amritvela` | on | `src/amritvela/logic.ts`, `backend/server.js` | Amritvela Trust channel in the official YouTube player. |
+| `feat_amritvela_routine` | on (21 Dec 2026) | `src/amritvela/routine.ts`, `app/amritvela-routine/` | Amritvela routine: the person's own morning Nitnem in order (the usual five by default) and simran minutes, walked one bani after another in the reader, resumed where stopped today; the Gurbani alarm can open it; on Home in the morning and on the Amritvela screen. Kept on the phone. See `docs/AMRITVELA.md`. |
+| `feat_home_today` | on (21 Dec 2026) | `src/home/TodayBlock.tsx`, `app/(tabs)/index.tsx` | Today block on Home: the Nanakshahi date beside today's date, the next checked Calendar day (even while Calendar is off, with no Calendar link then), the first line of today's Hukamnama. |
 | `feat_listen` | off | `app/(tabs)/listen.tsx`, `src/listen/logic.ts` | Radio and Kirtan on the Listen tab. |
 | `feat_calendar` | off | `backend/server.js`, `src/content.tsx` | Calendar of Gurpurabs and events, with reminders. |
 | `feat_gurmukhi` | on (20 Dec 2026) | `backend/server.js`, `src/content.tsx` | Learn Gurmukhi letter by letter. |

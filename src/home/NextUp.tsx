@@ -10,7 +10,9 @@ import { calendarOf, countdown, formatDate, nextUp } from '@/calendar/logic';
 import { HomeRow } from './HomeRow';
 import { dateLocale, useChrome, useChromeLang } from '@/chrome/useChrome';
 
-export default function NextUp() {
+// `always` (the Today block, feat_home_today): shown even while the Calendar is off, because only checked days are named
+// (the published SGPC jantri gives the same day). Then it is plain information: the Calendar screen is not offered.
+export default function NextUp({ always = false }: { always?: boolean }) {
   const t = useTheme();
   const ct = useChrome();
   const lang = useChromeLang();
@@ -22,7 +24,8 @@ export default function NextUp() {
   const [now, setNow] = useState(() => new Date());
   useFocusEffect(useCallback(() => { setNow(new Date()); }, []));
   const next = nextUp(events, now);
-  if (!on('calendar') || !next) return null;
+  const calendar = on('calendar');
+  if ((!calendar && !always) || !next) return null;
   const { event: e, date, days } = next;
   const when = lang === 'en' ? countdown(days) : days === 0 ? ct('Today') : days === 1 ? ct('Tomorrow') : ct(days < 0 ? '{n} days ago' : 'in {n} days', { n: Math.abs(days) });
   // In Punjabi the event is named by its own Gurmukhi title, where it has one.
@@ -30,7 +33,7 @@ export default function NextUp() {
   // `date` is the day itself (a Date at local midnight), so it is formatted as it is in every language.
   const day = lang === 'en' ? formatDate(date) : date.toLocaleDateString(dateLocale(lang), { day: 'numeric', month: 'long' });
   return (
-    <HomeRow icon="calendar-outline" accessibilityLabel={`${ct('Next up, {when}', { when })}: ${title}, ${e.category}, ${day}${e.needsReview ? ', day to be confirmed with your Gurdwara' : e.checked ? '' : ', date to be verified'}`} onPress={() => router.push('/calendar')}>
+    <HomeRow icon="calendar-outline" accessibilityLabel={`${ct('Next up, {when}', { when })}: ${title}, ${e.category}, ${day}${e.needsReview ? ', day to be confirmed with your Gurdwara' : e.checked ? '' : ', date to be verified'}`} onPress={calendar ? () => router.push('/calendar') : undefined}>
       <Text style={[type.small, { color: t.sub }]}>{ct('Next up, {when}', { when })}</Text>
       <Text style={[type.heading, { color: t.ink }]}>{title}</Text>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>

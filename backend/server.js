@@ -507,7 +507,8 @@ const CONFIG_FIELDS = [
   { key: 'feat_easy_mode', label: 'Feature: Easy Home (a short Home with a few big buttons for elders and first-time users; the full Home stays under Everything else)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_display_settings', label: 'Feature: Display settings (each person chooses text sizes, line spacing, the Home sections and their order, layout, reading width, theme and motion, under Settings, Display)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_home_nitnem_now',label: 'Feature: Nitnem for this time of day on Home (morning, evening or night banis with a View all link; needs Nitnem on)', type: 'select', options: ['on', 'off'] },
-  { key: 'feat_home_today', label: 'Feature: Today block on Home: date, Nanakshahi month, next Gurpurab, first line of today\'s Hukamnama, Amritvela start button', type: 'select', options: ['on', 'off'] },
+  { key: 'feat_home_today', label: 'Feature: Today block on Home: date, Nanakshahi month, the next checked Calendar day, first line of today\'s Hukamnama, the morning banis', type: 'select', options: ['on', 'off'] },
+  { key: 'feat_amritvela_routine', label: 'Feature: Amritvela routine (the person picks the banis of their morning Nitnem and their order, and simran minutes; Start walks through them one after another, resumes where stopped today; the Gurbani alarm can open it; on Home in the morning and on the Amritvela screen)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_nitnem_ardas', label: 'Feature: Ardas in the Nitnem list (opens the Ardas from BaniDB)', type: 'select', options: ['on', 'off'] },
   { key: 'feat_desktop_menu', label: 'Feature: Desktop (1280 px): side menu instead of the bottom bar, wider reading column', type: 'select', options: ['on', 'off'] },
   { key: 'feat_names_hukam_letter', label: 'Feature: Baby names button that picks the first letter of today\'s Hukamnama (Naam Karan)', type: 'select', options: ['on', 'off'] },
@@ -571,6 +572,10 @@ const MVP_ON = ['feat_hukamnama', 'feat_nitnem', 'feat_simran', 'feat_sakhis', '
   'feat_kirtan_library', 'feat_katha', 'feat_videos', 'feat_history',
   // On since 2026-12-21 (14 Dec review: "no Ardas in the Nitnem list"): Ardas closes the Nitnem list, opened as in Gutkas.
   'feat_nitnem_ardas',
+  // On since 2026-12-21 (14 Dec review: "no Amritvela routine, alarm or Nitnem start"; "Home: no date, no Gurpurab, no
+  // Sangrand, no Amritvela on the first screen; no preview of today's Hukamnama line"): the person's own morning Nitnem,
+  // and the Today block on Home (date and Nanakshahi month, the next checked Calendar day, today's Hukamnama line).
+  'feat_amritvela_routine', 'feat_home_today',
   // On since 2026-12-03 (owner request): the Sehaj entries (Giani Mehnga Singh) in Guru Granth Sahib.
   'feat_sehaj',
   // On since 2026-11-29: the owner reports Amritvela Trust's permission (docs/AMRITVELA.md). Official players only.
