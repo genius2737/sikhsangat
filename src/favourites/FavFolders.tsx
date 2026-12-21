@@ -207,7 +207,7 @@ function MoveSheet({ slice, itemKey, onClose, onMove }: { slice: FavSlice; itemK
   const opt = (label: string, to: string | null, on: boolean) => (
     <Pressable key={to ?? 'none'} onPress={() => onMove(to)} accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ selected: on }} aria-selected={on}
       style={({ pressed }) => ({ minHeight: MIN_TOUCH + 4, flexDirection: 'row', alignItems: 'center', gap: space.md, borderBottomWidth: 1, borderBottomColor: t.line, opacity: pressed ? 0.7 : 1 })}>
-      <Icon name={to ? 'folder' : 'bookmark-outline'} size={22} color={t.icon} />
+      <Icon name={to ? 'folder' : 'heart-outline'} size={22} color={t.icon} />
       <Text style={[type.bodyStrong, { color: t.ink, flex: 1 }]} numberOfLines={1}>{label}</Text>
       {on ? <Icon name="checkbox" size={22} color={t.icon} /> : null}
     </Pressable>

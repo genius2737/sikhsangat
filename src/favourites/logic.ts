@@ -141,6 +141,20 @@ export function renameFolder(s: FavSlice, id: string, name: string): { slice: Fa
   out.favFolders = out.favFolders.map((f) => (f.id === id ? { ...f, name: name.normalize('NFC').trim() } : f));
   return { slice: out, error: '' };
 }
+// The folder name typed in the save sheet, kept when the sheet closes without Create being pressed, so nothing typed is
+// lost: a new name makes the folder with the item in it; the name of a folder already there puts the item in that one.
+// An empty box changes nothing; a name that cannot be used (too long, too many folders) comes back as its error.
+export function keepTypedFolder(s: FavSlice, item: { key: string; title: string; sub?: string }, name: string, now = Date.now()): { slice: FavSlice; error: NameCheck } {
+  const n = name.normalize('NFC').trim();
+  if (!n) return { slice: s, error: '' };
+  const c = createFolder(s, n, now);
+  if (!c.error) return { slice: addToFavourites(c.slice, item, [...foldersOf(c.slice, item.key), c.id]), error: '' };
+  if (c.error === 'same') {
+    const f = s.favFolders.find((x) => x.name.toLowerCase() === n.toLowerCase());
+    if (f) return { slice: addToFavourites(s, item, [...new Set([...foldersOf(s, item.key), f.id])]), error: '' };
+  }
+  return { slice: s, error: c.error };
+}
 // Deleting a folder never deletes what is in it: the items stay saved, under "Not in a folder" (or in other folders).
 export function deleteFolder(s: FavSlice, id: string): FavSlice {
   const out = clone(s);

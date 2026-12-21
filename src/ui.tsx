@@ -84,7 +84,8 @@ function useInk() {
 // ---------- Layout ----------
 // A screen reads in the `column` (640 px) so lines and cards do not stretch across a wide window; `wide` opts out for
 // the few that draw something wider (the harmonium keys, the family tree).
-export function Screen({ children, padded = true, top, bg, style, wide }: { children: React.ReactNode; padded?: boolean; top?: boolean; bg?: string; style?: StyleProp<ViewStyle>; wide?: boolean }) {
+// onLayout: the screen's visible frame (for a screen that sizes its first view to fit, like Simran's counter).
+export function Screen({ children, padded = true, top, bg, style, wide, onLayout }: { children: React.ReactNode; padded?: boolean; top?: boolean; bg?: string; style?: StyleProp<ViewStyle>; wide?: boolean; onLayout?: (e: LayoutChangeEvent) => void }) {
   const t = useTheme();
   const insets = useSafeAreaInsets();
   const extra = useMiniPlayerSpace();
@@ -93,6 +94,7 @@ export function Screen({ children, padded = true, top, bg, style, wide }: { chil
   return (
     <ScrollView
       ref={scroll}
+      onLayout={onLayout}
       style={{ flex: 1, backgroundColor: bg ?? t.bg }}
       contentContainerStyle={[wide ? undefined : column, padded ? { padding: 20, paddingBottom: 48 + extra } : undefined, top ? { paddingTop: insets.top + 12 } : undefined, style]}
     >

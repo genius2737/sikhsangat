@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  addToFavourites, checkName, cleanFav, createFolder, deleteFolder, exportFavourites, foldersOf, importFavourites, itemsIn, kindOf, LIMITS, moveItem,
+  addToFavourites, checkName, cleanFav, createFolder, deleteFolder, exportFavourites, foldersOf, importFavourites, itemsIn, keepTypedFolder, kindOf, LIMITS, moveItem,
   removeFromFavourites, renameFolder, restoreFolder, restoreItem, routeFor, searchItems, SEED_FOLDERS, sortItems, toItems,
 } from './logic.ts';
 
@@ -130,4 +130,28 @@ test('where a kind opens', () => {
 test('seed folders are copies', () => {
   const s = cleanFav({}); s.favFolders[0].keys.push('x');
   assert.equal(SEED_FOLDERS[0].keys.length, 0);
+});
+
+test('a folder name typed in the save sheet is kept when the sheet closes without Create', () => {
+  const item = { key: 'shabad:5', title: 'A shabad' };
+  let s = addToFavourites(base(), item, ['f-kirtan']);
+  // nothing typed: nothing changes
+  assert.equal(keepTypedFolder(s, item, '   ').slice, s);
+  // a new name: the folder is made with the item in it, and its other folders stay
+  const r = keepTypedFolder(s, item, ' Morning ', 1000);
+  assert.equal(r.error, '');
+  const made = r.slice.favFolders.find((f) => f.name === 'Morning');
+  assert.ok(made && made.keys.includes('shabad:5'));
+  assert.ok(foldersOf(r.slice, 'shabad:5').includes('f-kirtan'));
+  // the name of a folder already there (any case): the item goes into that folder, no second folder
+  const again = keepTypedFolder(r.slice, item, 'morning');
+  assert.equal(again.error, '');
+  assert.equal(again.slice.favFolders.filter((f) => f.name.toLowerCase() === 'morning').length, 1);
+  const other = keepTypedFolder(r.slice, { key: 'news:1', title: 'News' }, 'MORNING');
+  assert.ok(other.slice.favFolders.find((f) => f.name === 'Morning').keys.includes('news:1'));
+  assert.ok(other.slice.favorites.includes('news:1'));
+  // a name that cannot be used says why and changes nothing
+  const long = keepTypedFolder(s, item, 'x'.repeat(LIMITS.name + 1));
+  assert.equal(long.error, 'long');
+  assert.equal(long.slice, s);
 });

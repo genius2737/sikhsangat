@@ -50,6 +50,22 @@ test('Sikh terms: three languages, found from any script', () => {
   assert.equal(termMeaning(l, 'pa'), l.pa);
   assert.equal(termMeaning({ ...l, hi: '' }, 'hi'), l.en, 'no Hindi: English');
 });
+test('Sikh terms: every word the app itself uses is explained, marked for review', () => {
+  const list = toTerms(seed('sikh_terms'));
+  const USED = ['Pothi', 'Larivaar', 'Vyakhya', 'Ang', 'Mala', 'Gutka', 'Sangrand', 'Puranmashi', 'Masya', 'Raag', 'Ragi', 'Hukamnama', 'Katha', 'Dhadi'];
+  for (const w of USED) {
+    const t = list.find((x) => x.term === w);
+    assert.ok(t && t.gurmukhi && t.en && t.pa && t.hi && t.hindi, `${w} is in the list in three languages`);
+  }
+  assert.ok(seed('sikh_terms').every((r) => r.review === 'needs review'), 'every starter term waits for review');
+  assert.equal(new Set(seed('sikh_terms').map((r) => r.id)).size, seed('sikh_terms').length, 'ids are unique');
+});
+test('Welcome tour: the Pothi card says what a Pothi is, in each language', () => {
+  const texts = require('../../backend/onboarding-texts.json');
+  const bodies = JSON.stringify(texts).match(/"tour_pothi_body":"[^"]*"/g) || [];
+  assert.equal(bodies.length, 3);
+  for (const b of bodies) assert.match(b, /Gurbani|ਗੁਰਬਾਣੀ|गुरबाणी/, b);
+});
 test('About Sikhism: five parts in each language, with sources', () => {
   for (const lang of LANGS.map((l) => l.key)) {
     const parts = aboutIn(seed('about_sikhism'), lang);
