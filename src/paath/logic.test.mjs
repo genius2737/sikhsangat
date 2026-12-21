@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import {
   DASAM_IDS, DEFAULT_WPM, FIXED_ORDER, FOLDER_NAMES, LANGS, MAX_WPM, MIN_LINE_MS, MIN_WPM, NITNEM_IDS, TEXT,
-  BANI_NAMES, baniFolders, baniTitle, folderFor, versionsText, MY_NITNEM_MAX, addToMyNitnem, cleanMyNitnem, inMyNitnem, myNitnemView, removeFromMyNitnem,
+  BANI_NAMES, baniFolders, baniTitle, plainRoman, plainTitle, folderFor, versionsText, MY_NITNEM_MAX, addToMyNitnem, cleanMyNitnem, inMyNitnem, myNitnemView, removeFromMyNitnem,
   clampWpm, cleanItems, creditLine, folderOf, groupByFolder, itemsFor, karaokeMode, lineAt, lineMs, paceSchedule, rescale,
   timedSchedule, timesFit, totalMs, wordCount, youtubeId, shownFolders,
 } from './logic.ts';
@@ -199,14 +199,67 @@ test('Library recordings count in the bani folders, and a bani with only those g
   assert.deepEqual(groupByFolder([], [2]), [{ id: 'nitnem', banis: [{ baniId: 2, items: [] }] }]);
 });
 
-test('titles: our clean name, else the BaniDB spelling without its (n) marks', () => {
+test('titles: our clean name, else the BaniDB spelling as plain words, never its (n) marks or capitals', () => {
   assert.equal(baniTitle(24, 'aradhaas'), 'Ardas');
   assert.equal(baniTitle(10, 'ana(n)dh saahib'), 'Anand Sahib');
-  assert.equal(baniTitle(999, 'baa(n)Te'), 'baanTe');
+  assert.equal(baniTitle(999, 'baa(n)Te'), 'Baante');
+  assert.equal(baniTitle(999, 'ghoReeaa mahalaa 1'), 'Ghoreeaa Mahalaa 1');
   // Every bani BaniDB lists has an English name (backend/search-banis.json is the copy of GET /v2/banis).
   const listed = JSON.parse(readFileSync(new URL('../../backend/search-banis.json', import.meta.url), 'utf8')).banis;
   for (const b of listed) assert.ok(BANI_NAMES[b.id] && !/\(n\)|[a-z][A-Z]/.test(BANI_NAMES[b.id]), `English name for bani ${b.id}`);
   assert.equal(baniTitle(40, 'ghoReeaa'), 'Ghoriaan');
+});
+
+test('wiring: titles and result rows built from BaniDB\'s spelling go through plainRoman or the English bani name', () => {
+  const src = (rel) => readFileSync(new URL(rel, import.meta.url), 'utf8');
+  assert.match(src('../../app/granths/keertan.tsx'), /detail=\{plainRoman\(h\.translit\)\}/, 'Amrit Keertan headings');
+  assert.match(src('../../app/gutkas/index.tsx'), /plainRoman\(translit\)\]/, 'Gutkas search: Amrit Keertan rows');
+  assert.match(src('../structure/components.tsx'), /plainRoman\(node\.translit\)/, 'Granths folders: Amrit Keertan rows');
+  assert.match(src('../pothi/components.tsx'), /plainRoman\(r\.roman\)/, 'Kirtan Pothi lists and search results');
+  assert.match(src('../../app/pothi/shabad.tsx'), /title: plainRoman\(ref0\.roman\)/, 'a Shabad saved to a folder');
+  assert.match(src('../../app/ask.tsx'), /plainRoman\(s\.translit\)/, 'Ask: Gurbani sources');
+  assert.match(src('../../app/favorites.tsx'), /baniName\(Number\(v\)\)/, 'Saved: a bani outside Nitnem by its English name');
+});
+test('plain roman: BaniDB transliteration of a line as plain words for a title or a search result', () => {
+  assert.equal(plainRoman('har gun gaavahi baa(n)Te ||'), 'Har gun gaavahi baante');
+  assert.equal(plainRoman('ikOankaar sat naam karataa purakh || 1 ||'), 'Ikoankaar sat naam karataa purakh');
+  assert.equal(plainRoman('so purakh || 1 || rahaau ||'), 'So purakh rahaau');
+  assert.equal(plainRoman('ਸੋ ਪੁਰਖੁ ॥੧॥'), 'ਸੋ ਪੁਰਖੁ');
+  assert.equal(plainRoman(''), '');
+  assert.equal(plainRoman(undefined), '');
+  assert.equal(plainTitle('aradhaas'), 'Aradhaas');
+  for (const raw of ['baa(n)Te', 'ana(n)dh saahib', 'saibha(n) gur prasaadh ||']) assert.ok(!/\(n\)|\||[A-Z].*[A-Z]/.test(plainRoman(raw)), raw);
+});
+test('plain roman: BaniDB shapes seen in Gurbani (chained verse numbers, Hindi numerals, ^, capitals, punctuation)', () => {
+  // A shabad's last line carries the pada and the shabad number: none of it is left behind.
+  assert.equal(plainRoman('naanak naam milai ta(n) jeevaa(n) || 4 || 1 ||'), 'Naanak naam milai tan jeevaan');
+  assert.equal(plainRoman('so purakh ||1||4||2||'), 'So purakh');
+  assert.equal(plainRoman('|| 16 || 1 || 3 ||'), '');
+  assert.equal(plainRoman('so purakh ॥१॥'), 'So purakh');
+  assert.equal(plainRoman('rahaau dhoojaa ||1||'), 'Rahaau dhoojaa');
+  // A number that belongs to the words stays ("mahalaa 1"); only numbers between verse marks go.
+  assert.equal(plainRoman('salok mahalaa 1 ||'), 'Salok mahalaa 1');
+  assert.equal(plainRoman('raag soraTh vaar mahale 4 kee'), 'Raag sorath vaar mahale 4 kee');
+  // Capitals that mark a sound, aa / ee / oo, "^" and a comma or semicolon left before the marks.
+  assert.equal(plainRoman('pauRee ||'), 'Pauree');
+  assert.equal(plainRoman('DhuN'), 'Dhun');
+  assert.equal(plainRoman('a^Mdhar'), 'Amdhar');
+  assert.equal(plainRoman('jo jo jap tis kee gat hoi; ||'), 'Jo jo jap tis kee gat hoi');
+  assert.equal(plainRoman('vaahiguroo jee kaa khaalasaa, vaahiguroo jee kee fateh ||'), 'Vaahiguroo jee kaa khaalasaa, vaahiguroo jee kee fateh');
+  assert.equal(plainRoman("raag Toddee (baanee bhagataa(n) kee)"), 'Raag toddee (baanee bhagataan kee)');
+  assert.equal(plainTitle("tavai prasaadh sava'ye"), "Tavai Prasaadh Sava'ye");
+  // Gurmukhi letters and vowel signs are never changed (only the verse marks would go).
+  assert.equal(plainRoman('ਬਾਂਟੇ ਟ ਤ'), 'ਬਾਂਟੇ ਟ ਤ');
+});
+test('the reader\'s own transliteration lines keep BaniDB\'s spelling (they help pronounce)', () => {
+  const src = (rel) => readFileSync(new URL(rel, import.meta.url), 'utf8');
+  assert.match(src('../../app/pothi/shabad.tsx'), /\{l\.roman\}<\/Text>/, 'Kirtan Pothi reader line');
+  assert.match(src('../../app/daily-hukamnama.tsx'), /\{a\.translit\}<\/Text>/, 'Daily Hukamnama transliteration');
+  for (const f of ['../../src/Reader.tsx', '../../app/hukamnama.tsx', '../../app/sggs.tsx']) {
+    let text = ''; try { text = src(f); } catch { continue; }
+    assert.ok(!/plainRoman|plainTitle/.test(text), `${f} shows BaniDB's spelling as it is`);
+  }
+  assert.match(src('../../app/favorites.tsx'), /kind === 'shabad' && [^\n]*plainRoman\(kept\)/, 'Saved: a Shabad saved by an older version reads as plain words');
 });
 
 test('Paath audio screen: while recordings load or fail, no tile says "0 recordings"', () => {

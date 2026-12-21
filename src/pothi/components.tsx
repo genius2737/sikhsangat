@@ -1,6 +1,7 @@
 // Pieces shared by the Kirtan Pothi screens.
 import React from 'react';
 import { Pressable, Text, View } from 'react-native';
+import { plainRoman } from '@/paath/logic';
 import { GURMUKHI_LINE, MIN_TOUCH, Button, accentPalette, dark, fonts, radius, type, useTheme, type IconName, type Palette, column } from '@/ui';
 import { StateNote } from '@/page/parts';
 import { Icon } from '@/art/Icon';
@@ -37,7 +38,7 @@ export function ShabadRow({ r, onPress, line, right }: { r: ShabadRef; onPress: 
         style={({ pressed }) => ({ flex: 1, minHeight: MIN_TOUCH, paddingVertical: 12, opacity: pressed ? 0.7 : 1 })}
       >
         <Text style={{ fontFamily: fonts.gurmukhi, fontSize: 19, lineHeight: GURMUKHI_LINE(19), color: t.ink }}>{joinClosingMarks(line || r.first)}</Text>
-        {r.roman && !line ? <Text style={[type.small, { color: t.sub }]} numberOfLines={1}>{r.roman}</Text> : null}
+        {r.roman && !line ? <Text style={[type.small, { color: t.sub }]} numberOfLines={1}>{plainRoman(r.roman)}</Text> : null}
         {where ? <Text style={[type.small, { color: t.sub }]}>{where}</Text> : null}
       </Pressable>
       {right}

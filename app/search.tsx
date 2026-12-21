@@ -23,7 +23,6 @@ import { ScrollRow } from '@/ScrollRow';
 import { useScopesOn } from '@/search/Scoped';
 import { GURBANI_SCOPES, NoResults, ScopeChips, SectionResults } from '@/search/SectionResults';
 import { scopeById, searchIn, type ScopeId } from '@/search/scopes';
-import { DEBUG } from '@/debug';
 
 const LANG_NAME: Record<Lang, string> = { en: 'English', pa: 'ਪੰਜਾਬੀ', hi: 'हिंदी' };
 const FIRST = 5;
@@ -66,6 +65,8 @@ export default function SearchScreen() {
     const seen = new Set(shownLocal.map((x) => x.item.id));
     return arrange([...shownLocal, ...lines, ...fromSource(online.tracks, source).filter((x) => !seen.has(x.item.id))], query);
   }, [shownLocal, lines, online.tracks, source, query]);
+  // Banis or Gurbani lines in the results, or BaniDB still looking for lines.
+  const gurbaniShown = groups.some((g) => g.kind === 'bani' || g.kind === 'line') || online.status === 'loading';
   const pickSource = (s: SourceFilter) => setSource(pickChip(source, s));
   // A type that holds no Gurbani lets go of "Gurbani from": it could only show nothing.
   const pickScope = (s: ScopeId | 'all') => { setScope(s); if (!GURBANI_SCOPES.includes(s)) setSource('all'); };
@@ -130,16 +131,19 @@ export default function SearchScreen() {
         <LangHint />
         {scopes ? <ScopeChips scope={scope} lang={lang} onPick={pickScope} /> : null}
 
-        <ScrollRow contentContainerStyle={{ gap: 8, paddingTop: 12 }} accessibilityLabel={tr(S.language, lang)}>
+        {/* Each chip row says what it is for: the words on this screen, then where the Gurbani comes from. */}
+        <Text style={[typo('label', tr(S.language, lang)), { color: th.sub, marginTop: 12 }]}>{tr(S.language, lang)}</Text>
+        <ScrollRow contentContainerStyle={{ gap: 8, paddingTop: 6 }} accessibilityLabel={tr(S.language, lang)}>
           {LANGS.map((l) => <Pill key={l} label={LANG_NAME[l]} active={lang === l} onPress={() => h.setLang(l)} accessibilityLabel={`${tr(S.language, l)}: ${LANG_NAME[l]}`} />)}
         </ScrollRow>
 
-        {(query && (!scopes || scope === 'all' || scope === 'granths' || scope === 'banis')) || source !== 'all' ? (
+        {/* "Gurbani from" only when there is Gurbani to filter (or a source is already chosen, so it can be changed). */}
+        {(query && gurbaniShown && (!scopes || scope === 'all' || scope === 'granths' || scope === 'banis')) || source !== 'all' ? (
           <View style={{ marginTop: 12 }}>
             <Text style={[typo('label', tr(S.sourceFilter, lang)), { color: th.sub, marginBottom: 6 }]}>{tr(S.sourceFilter, lang)}</Text>
             <ScrollRow compact contentContainerStyle={{ gap: 8 }}>
               {(['all', ...SOURCES] as SourceFilter[]).map((s) => (
-                <Pill key={s} label={DEBUG && s !== 'all' ? `${s} · ${tr(SOURCE_LABEL[s], lang)}` : tr(SOURCE_LABEL[s], lang)} active={source === s} onPress={() => pickSource(s)} />
+                <Pill key={s} label={tr(SOURCE_LABEL[s], lang)} active={source === s} onPress={() => pickSource(s)} />
               ))}
             </ScrollRow>
           </View>

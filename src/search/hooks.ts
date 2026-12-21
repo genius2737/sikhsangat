@@ -22,7 +22,7 @@ import { parseTracks, tracksQuery } from '@/library/logic';
 import banisFile from './banis.json';
 import { useOnboarding } from '@/onboarding/store';
 import {
-  BANI_NAMES, EMPTY_HISTORY, HISTORY_KEY, addOpened, addRecent, baniDbPlan, baniItems, buildIndex, clearHistory, describeRoute, destinationItems,
+  BANI_NAMES, EMPTY_HISTORY, HISTORY_KEY, addOpened, addRecent, baniDbPlan, baniItems, baniTitleOf, buildIndex, clearHistory, describeRoute, destinationItems, retitleBanis,
   eventItems, guruItems, langOf, lineItems, nameItems, parseBaniDbLines, parseHistory, radioItems, rankFound, removeOpened, removeRecent,
   sakhiItems, trackItems, vyakhyaItems, type BaniRow, type Hit, type History, type Index, type Lang, type Opened, type SourceFilter,
 } from './logic';
@@ -31,6 +31,10 @@ import { TEXT_OF } from './scopes';
 export const BANIS: BaniRow[] = (banisFile as { banis: BaniRow[] }).banis;
 // What the Banis section searches in one bani: every name we know it by.
 const BANI_BY_ID = new Map(BANIS.map((b) => [b.id, b]));
+// The clean English name of a bani by id (never BaniDB's "aradhaas"); null for an id BaniDB does not list.
+const baniNameById = (id: number) => { const b = BANI_BY_ID.get(id); return b ? baniTitleOf(b) : null; };
+// BaniDB's own spellings of a bani's name, which an older version saved as its title ("raag basa(n)tu", "Raag Basantu").
+const baniSpellings = (id: number) => { const b = BANI_BY_ID.get(id); return b ? [b.en, b.token].filter(Boolean) as string[] : []; };
 export const baniText = (b: { id: number; gurmukhi?: string; translit?: string }) => {
   const known = BANI_BY_ID.get(b.id);
   return TEXT_OF.bani({ gurmukhi: b.gurmukhi, translit: b.translit, en: known?.en, hi: known?.hi, token: known?.token, also: BANI_NAMES[b.id] });
@@ -47,7 +51,8 @@ function ensureLoaded() {
   if (loaded) return;
   loaded = true;
   AsyncStorage.getItem(HISTORY_KEY)
-    .then((raw) => { const saved = parseHistory(raw); history = { ...saved, opened: mergeOpened(saved.opened, history.opened), recent: [...history.recent, ...saved.recent.filter((r) => !history.recent.includes(r))].slice(0, 12) }; emit(); })
+    // Banis saved under BaniDB's spelling by an older version are shown by their clean name.
+    .then((raw) => { const saved = retitleBanis(parseHistory(raw), baniNameById, baniSpellings); history = { ...saved, opened: mergeOpened(saved.opened, history.opened), recent: [...history.recent, ...saved.recent.filter((r) => !history.recent.includes(r))].slice(0, 12) }; emit(); })
     .catch(() => {});
 }
 // Entries recorded before the saved copy finished loading are kept, newest first.
@@ -93,7 +98,7 @@ export function useOpenTracker() {
   useEffect(() => {
     if (!enabled || !pathname) return;
     const o = describeRoute(pathname, params as Record<string, string>, {
-      bani: (id) => NITNEM.find((b) => b.id === id)?.title ?? BANIS.find((b) => b.id === id)?.en ?? null,
+      bani: (id) => NITNEM.find((b) => b.id === id)?.title ?? baniNameById(id),
       sakhi: (id) => content.sakhis.find((s: any) => s?.id === id)?.title ?? null,
       guru: (id) => content.gurus.find((g: any) => g?.id === id)?.name ?? null,
     });
