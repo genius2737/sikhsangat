@@ -1,6 +1,6 @@
 // Welcome (feat_onboarding, off by default): three ways in. Guest goes straight to Home and everything works as before.
-// Google (and Apple on iPhone) work with feat_social_login on and the keys on the server (docs/LOGIN-SETUP.md); until
-// then they stay disabled with "Coming soon": no fake login.
+// Google (and Apple on iPhone) show only when they work: feat_social_login on and the keys on the server
+// (docs/LOGIN-SETUP.md). A way in that is not set up is not shown at all, never as a disabled button: no fake login.
 import React, { useEffect, useState } from 'react';
 import { Platform, Text, View } from 'react-native';
 import { router } from 'expo-router';
@@ -23,14 +23,14 @@ export default function Welcome() {
   const [err, setErr] = useState('');
   useEffect(() => { if (ready && !flagOn) router.replace('/'); }, [ready, flagOn]);
   if (!flagOn) return null;
-  const soon = `${t('welcome_soon')}`;
   // The full greeting, in two lines: the dashboard keeps it as one line with a comma between the halves.
   const greeting = t('welcome_title').replace(/[,،]\s*/, ',\n');
   const guest = () => { welcomeDone(); router.replace('/'); };
   const username = () => { welcomeDone(); router.replace('/'); router.push('/account'); };
   // The account screen then shows who is signed in, and offers to add progress already on this phone.
   const signedIn = async (c: SocialCredential) => { await socialSignIn(c); username(); };
-  const providers: Provider[] = showApple(Platform.OS) ? ['google', 'apple'] : ['google'];
+  // Only the ways in that the server has set up (social.start holds one only when it can really sign in).
+  const providers = (showApple(Platform.OS) ? ['google', 'apple'] as Provider[] : ['google'] as Provider[]).filter((p) => social.start[p]);
   return (
     <Screen top>
       <View style={[column, { gap: 16 }]}>
@@ -39,15 +39,12 @@ export default function Welcome() {
         <P muted>{t('welcome_body')}</P>
         <Button title={t('welcome_guest')} onPress={guest} />
         <Button title={t('welcome_username')} tone="ghost" icon="person" onPress={username} />
-        {providers.map((p) => {
-          const title = t(p === 'google' ? 'welcome_google' : 'welcome_apple'), start = social.start[p];
-          return start
-            ? <SocialButton key={p} provider={p} title={title} start={start} onCredential={signedIn} onDone={social.refresh}
-                onError={(e) => setErr(e instanceof AccountError ? e.message : S.socialFailed)} />
-            : <Button key={p} title={title} tone="ghost" disabled onPress={() => {}} accessibilityLabel={`${title}. ${soon}`} />;
-        })}
+        {providers.map((p) => (
+          <SocialButton key={p} provider={p} title={t(p === 'google' ? 'welcome_google' : 'welcome_apple')} start={social.start[p]!} onCredential={signedIn} onDone={social.refresh}
+            onError={(e) => setErr(e instanceof AccountError ? e.message : S.socialFailed)} />
+        ))}
         {err ? <P style={{ textAlign: 'center' }}>{err}</P> : null}
-        {providers.some((p) => !social.start[p]) ? <P muted style={{ textAlign: 'center' }}>{soon}</P> : <P muted style={{ fontSize: 13 }}>{S.socialNote}</P>}
+        {providers.length ? <P muted style={{ fontSize: 13 }}>{S.socialNote}</P> : null}
       </View>
     </Screen>
   );

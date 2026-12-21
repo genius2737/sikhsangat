@@ -586,6 +586,9 @@ const MVP_ON = ['feat_hukamnama', 'feat_nitnem', 'feat_simran', 'feat_sakhis', '
   // On since 2026-12-20 (owner: "In Jaap Sahib there is no audio"): a bani page also plays the Library's recordings of
   // it that have no word timings, and the text moves along with them (src/library/roughFollow.ts).
   'feat_bani_audio_fix',
+  // On since 2026-12-21 (owner: features on once they work): Paath audio. More > Paath audio lists every bani's
+  // recordings (approved official links and the Library's recordings of each bani), and every bani has Follow along.
+  'feat_paath_audio',
   // On since 2026-12-20 (owner: the singers' names did not read clearly): one name per person with the title kept,
   // shown in one style on every screen (backend/ragidisplay.js and src/raginame/logic.ts).
   'feat_clean_names',
@@ -782,7 +785,7 @@ function baniTracks(index, baniId) {
     return w && baniIdOf(w.bani_or_shabad) === baniId ? { id, title: t.title, artist: t.artist, album: t.album || '', audioUrl: t.url, credit: t.credit } : null;
   }).filter(Boolean).sort((a, b) => a.title.localeCompare(b.title) || a.artist.localeCompare(b.artist) || a.id.localeCompare(b.id));
 }
-// feat_bani_audio_fix: the timed tracks first, then Approved Library tracks whose whole title is this bani's name, then the
+// feat_bani_audio_fix: the timed tracks first, then Approved Library tracks whose title names this bani (baniaudio.matchTitle), then the
 // owner's own attached recordings (Approved with proof kept). Untimed ones say timed:false so the reader keeps auto-scroll.
 function baniTracksFixed(index, baniId) {
   const shown = ((lib.listed && lib.listed.tracks) || []).filter((t) => index.track(t.id));
@@ -837,6 +840,8 @@ function sendCached(req, res, obj) {
 //   /api/library/track/:id/pitch          its tune guide (feat_sing_guide on, lines served, a usable singpitch file; else { id, none })
 //   /api/library/track/:id/singwords      its word timings for the Sing screen (the same rules, a usable singwords file)
 //   /api/library/bani/:baniId/tracks      [{ id, title, artist, album, audioUrl, credit }] with timings for that BaniDB bani ([] when none)
+//   /api/library/banis                    { version, banis: [{ baniId, tracks }] } every bani with a recording (Paath audio);
+//                                         served while the Library is off too when feat_bani_audio_fix is on
 function libraryRoute(req, res, parts, url) {
   // The karaoke lines of a kirtan track are also served while only the Kirtan library (feat_kirtan_library) is on: its
   // Karaoke badge opens them. Everything else here needs the Library itself.
@@ -849,10 +854,11 @@ function libraryRoute(req, res, parts, url) {
   const kh = kirtanLib.KIRTAN_HEADING;
   const ragiCall = kirtanOnly && ((parts.length === 4 && parts[2] === 'track')
     || (parts.length === 3 && (parts[2] === 'artists' || parts[2] === 'tracks') && url.searchParams.get('heading') === kh && !url.searchParams.get('q')));
-  // A bani page plays its recordings (feat_bani_audio_fix) whether or not the Library screen is on: the bani's track list
-  // and the word timings of a track, nothing else.
-  const baniCall = cfg.feat_bani_audio_fix === 'on' && parts.length === 5
-    && ((parts[2] === 'bani' && parts[4] === 'tracks') || (parts[2] === 'track' && parts[4] === 'words'));
+  // A bani page plays its recordings (feat_bani_audio_fix) whether or not the Library screen is on: the bani's track list,
+  // the word timings of a track, and the list of every bani's tracks (Paath audio's folders), nothing else.
+  const baniCall = cfg.feat_bani_audio_fix === 'on' && ((parts.length === 5
+    && ((parts[2] === 'bani' && parts[4] === 'tracks') || (parts[2] === 'track' && parts[4] === 'words')))
+    || (parts.length === 3 && parts[2] === 'banis'));
   if (cfg.feat_library === 'off' && !(linesOnly && cfg.feat_kirtan_library === 'on') && !ragiCall && !baniCall) return send(res, 404, { error: 'The library is turned off' });
   if (ragiCall && parts[2] === 'track') {
     const t = library() && library().track(parts[3]);
@@ -898,7 +904,7 @@ function libraryRoute(req, res, parts, url) {
   }
   // /api/library/banis: every bani with a recording and the same tracks as above, so Paath audio lists what the reader plays.
   if (parts.length === 3 && parts[2] === 'banis') {
-    const ids = new Set([...Object.keys(baniaudio.ALIASES).map(Number), ...ownedAudio().map((o) => o.baniId)]);
+    const ids = new Set([...baniaudio.TITLE_BANIS, ...ownedAudio().map((o) => o.baniId)]);
     for (const f of wordsFiles()) { const w = trackWords(f); const b = w && baniIdOf(w.bani_or_shabad); if (b) ids.add(b); }
     return sendCached(req, res, { version, banis: [...ids].sort((a, b) => a - b).map((baniId) => ({ baniId, tracks: forBani(baniId) })).filter((x) => x.tracks.length) });
   }

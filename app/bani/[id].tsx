@@ -20,7 +20,7 @@ export default function BaniScreen() {
   const { on } = useContent();
   const lang = useAppLang();
   const { saved } = useVyakhyaSaved();
-  // Paath audio (feat_paath_audio, off by default): Listen on the official player, when there is one. Both stay folded,
+  // Paath audio (feat_paath_audio, on by default since 21 Dec 2026): Listen on the official player, when there is one. Both stay folded,
   // so the bani starts at the top of the page; someone who reads with vyakhya finds it open.
   const paath = useBaniRecordings(Number(id)).items.length > 0;
   const vyakhya = on('vyakhya') && !!bani;

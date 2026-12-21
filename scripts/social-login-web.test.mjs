@@ -101,7 +101,7 @@ try {
     for (const [on, keys, what] of [[false, true, 'switch off'], [true, false, 'no keys']]) {
       const { ctx, page, errors } = await open(browser, { on, keys, width });
       await welcome(page);
-      check(await btn(page, 'Sign in with Google').isDisabled() && await page.getByText('Coming soon').first().isVisible(), `${what}: Google is disabled, Coming soon`);
+      check(await btn(page, 'Sign in with Google').count() === 0 && await page.getByText('Coming soon').count() === 0, `${what}: no Google button and no "Coming soon" on Welcome`);
       await page.goto(origin + '/account'); await page.getByText('I already have an account').waitFor(); await settle(page);
       check(await btn(page, 'Continue with Google').count() === 0, `${what}: no Google button on the account screen`);
       check(errors.length === 0, `${what}: no console errors ${errors.join(' | ')}`);

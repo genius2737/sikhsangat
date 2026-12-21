@@ -111,13 +111,19 @@ test('the tour covers every key the screens read (steps, tour cards, respect not
   for (let i = 1; i <= 4; i++) assert.ok(keys.has(`respect_${i}`));
 });
 
-test('the screens and switch: off by default, Skip on every step, Google disabled with Coming soon until it can work, no fake login', () => {
+test('the screens and switch: off by default, Skip on every step, Google only when it can work (never a disabled Coming soon button), no fake login', () => {
   assert.match(read('../content.tsx'), /feat_onboarding: 'off'/);
   const tour = read('../../app/onboarding.tsx'), welcome = read('../../app/welcome.tsx');
   assert.match(tour, /t\('skip'\)/); assert.match(tour, /t\('back'\)/);
-  // Job 66: a real button only when the switch is on and the server has keys (useSocial); otherwise disabled.
+  // Step 1 has no Back button at all, only a spacer hidden from screen readers (not an invisible, disabled button).
+  assert.match(tour, /\{before \? \(\s*<Pressable onPress=\{back\}/);
+  assert.match(tour, /importantForAccessibility="no-hide-descendants" aria-hidden/);
+  assert.doesNotMatch(tour, /disabled=\{!before\}|opacity: before \? 1 : 0/);
+  // Job 66: a real button only when the switch is on and the server has keys (useSocial); otherwise no button at all.
   assert.match(welcome, /useSocial\(flagOn && on\('social_login'\)\)/);
-  assert.match(welcome, /tone="ghost" disabled/);
+  assert.match(welcome, /\.filter\(\(p\) => social\.start\[p\]\)/);
+  assert.doesNotMatch(welcome, / disabled(=| onPress)|welcome_soon|Coming soon/);
+  assert.ok(!data.keys.some((k) => k.key === 'welcome_soon'), 'no "Coming soon" text left for the dashboard to edit');
   assert.match(welcome, /showApple\(Platform\.OS\)/);
   assert.doesNotMatch(welcome, /signInWithGoogle|GoogleSignin|auth\.google/);
   assert.match(read('../../app/settings.tsx'), /Repeat the welcome tour/);

@@ -17,7 +17,7 @@ import SeekTen from '@/listen/SeekTen';
 import type { Verse } from '@/api/banidb';
 import { useBaniTracks, useWords } from './hooks';
 import { useOffline } from './offline';
-import { artistLine, artistName, artistSpoken, savedBaniTracks, toListenItem, type LibraryTrack } from './logic';
+import { artistLine, artistName, artistSpoken, readerBaniTracks, toListenItem, type LibraryTrack } from './logic';
 import { TIER_NOTE, estimateTime, matchVerses, readerFocus, readerLine, readerWord, timeOfVerse, type Tier } from './wordsync';
 import { lineStarts, roughLine, roughTime } from './roughFollow';
 import { ScrollRow } from '@/ScrollRow';
@@ -27,6 +27,8 @@ import { DEBUG } from '@/debug';
 const TICK_MS = 100;
 // Said under a recording without word timings, so nobody waits for words to light up.
 export const ROUGH_NOTE = 'The text moves along with this recording by its length. Sections jump the recording to the part you pick.';
+// Said instead under a part of the bani or a sung one (follow: false): the text does not move with it, so nobody waits.
+export const PLAY_ONLY_NOTE = 'This recording is a part of the bani or a sung one, so the text does not move with it: scroll yourself, or turn Auto-scroll on.';
 
 export type ReaderAudio = {
   tracks: LibraryTrack[];
@@ -52,10 +54,7 @@ export function useReaderAudio(baniId: number | null, verses: Verse[] | null): R
   const { data: online, load } = useBaniTracks((on('library') || on('bani_audio_fix')) && baniId ? baniId : null);
   // Without internet the server's list can't be had: tracks saved for offline with timings for this bani stand in.
   const { saved } = useOffline();
-  const tracks = useMemo(
-    () => (load === 'offline' && baniId && on('library') ? savedBaniTracks(saved, baniId) : online),
-    [load, baniId, on, saved, online],
-  );
+  const tracks = useMemo(() => readerBaniTracks(load, online, saved, baniId ?? 0), [load, baniId, saved, online]);
   const { item, phase, currentTime, duration } = useListen();
   const [picked, setPicked] = useState<string | null>(null);
   // A pick wins; else the track already loaded from the Library; else the first.
@@ -86,7 +85,8 @@ export function useReaderAudio(baniId: number | null, verses: Verse[] | null): R
 
   // A recording without word timings (found by its title, feat_bani_audio_fix): the text keeps the part being read on
   // screen by how far the recording has played. Nothing is lit as "being read": the estimate can be a line or two out.
-  const untimed = !!track && track.timed === false;
+  // A part of the bani or a sung one (follow: false) only plays: its length says nothing about where the reading is.
+  const untimed = !!track && track.timed === false && track.follow !== false;
   const starts = useMemo(() => (untimed && verses?.length ? lineStarts(verses.map((v) => v.gurmukhi)) : null), [untimed, verses]);
   const rough = mine && untimed && !!starts && duration > 0;
   const roughFocus = rough ? roughLine(starts!, currentTime, duration) : -1;
@@ -197,7 +197,7 @@ export function ReaderAudioBar({ audio, onPlay }: { audio: ReaderAudio; onPlay: 
       </View>
       {showVolume ? <BoundedVolumePanel /> : null}
       <Text style={[typo('small', credits), { color: t.onNavySub, marginTop: 2 }]} numberOfLines={1}>{credits}</Text>
-      {track.timed === false ? <Text style={[typo('small', ROUGH_NOTE), { color: t.onNavySub }]}>{ROUGH_NOTE}</Text> : null}
+      {track.timed === false ? <Text style={[typo('small', track.follow === false ? PLAY_ONLY_NOTE : ROUGH_NOTE), { color: t.onNavySub }]}>{track.follow === false ? PLAY_ONLY_NOTE : ROUGH_NOTE}</Text> : null}
       {DEBUG && audio.tier ? <Text style={[typo('small', TIER_NOTE[audio.tier]), { color: t.onNavySub }]}>{TIER_NOTE[audio.tier]}</Text> : null}
       <NitnemAddButton navy track={track} />
     </View>

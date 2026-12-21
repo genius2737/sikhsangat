@@ -9,6 +9,21 @@ export type Box = { getItem(k: string): Promise<string | null>; setItem(k: strin
 export const PREFIX = 'sangat-saathi:saved-hukamnama:';
 export const hukamKey = (date: string) => `hukamnama:${date}`;
 export const dateOfKey = (key: string): string | null => /^hukamnama:(\d{4}-\d{2}-\d{2})$/.exec(key)?.[1] ?? null;
+// The bare key of very old versions, saved before the date was kept. Which day it was cannot be known.
+export const LEGACY_KEY = 'hukamnama';
+export const isLegacyKey = (key: string) => key === LEGACY_KEY;
+// How Saved shows it (app/favorites.tsx): honestly, with a way to remove it.
+export const LEGACY_NOTE = 'Saved before the date was kept, so its day is not known. Opens today’s Hukamnama. Save the day you want again from the Hukamnama, and remove this one.';
+
+// A day from Today's Hukamnama (src/dailyhukamnama) as the snapshot kept for a saved Hukamnama: the same lines in the
+// shape the Hukamnama screen reads (the same mapping as app/hukamnama.tsx uses), so the saved day opens that shabad.
+type DayLine = { id: number; gurmukhi: string; english: string; translit: string; punjabi: string; hindi: string; translitHi: string; ang: number | null };
+export function snapshotOfDay(day: { date: string; ang: number | null; lines: DayLine[] }): SavedHukam | null {
+  return cleanSnapshot({
+    date: day.date, ang: day.ang,
+    verses: day.lines.map((l): Verse => ({ id: String(l.id), gurmukhi: l.gurmukhi, english: l.english, translit: l.translit, punjabi: l.punjabi, hindi: l.hindi, hindiTranslit: l.translitHi, ...(l.ang != null ? { ang: l.ang } : {}) })),
+  });
+}
 
 export function cleanSnapshot(raw: unknown): SavedHukam | null {
   const o = raw as Partial<SavedHukam> | null;
@@ -37,6 +52,15 @@ export async function loadSaved(box: Box, date: string, fetchDate: (date: string
   await box.setItem(PREFIX + date, JSON.stringify(snap)).catch(() => {});
   return snap;
 }
+
+// The copy of a day that was just unsaved (Save tapped again, or Remove in the folder sheet), so nothing is left behind
+// until Saved is next opened. Call it only when the item went from saved to not saved on screen: while the saved list
+// is still loading every item reads as not saved, and a kept copy must never be thrown away then.
+export async function dropSaved(box: { removeItem(k: string): Promise<unknown> }, date: string): Promise<void> {
+  if (dateOfKey(hukamKey(date))) await box.removeItem(PREFIX + date);
+}
+// True once, when the item was saved on the previous look and is not saved now (see dropSaved).
+export const justUnsaved = (before: { key: string; saved: boolean } | null, key: string, saved: boolean) => !!before && before.key === key && before.saved && !saved;
 
 // Copies whose saved item has been removed.
 export function orphans(storageKeys: readonly string[], favorites: readonly string[]): string[] {

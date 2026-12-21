@@ -98,9 +98,16 @@ export default function Onboarding() {
     <Screen top>
       <View style={[column, { gap: 16 }]}>
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-          <Pressable onPress={back} disabled={!before} accessibilityRole="button" accessibilityLabel={t('back')} accessibilityState={{ disabled: !before }} style={[edge, { opacity: before ? 1 : 0 }]}>
-            <Text style={[type.label, { color: th.ink }]}>{t('back')}</Text>
-          </Pressable>
+          {/* No earlier step: a spacer of the same size keeps the row in place, and screen readers never find a button that does nothing. */}
+          {before ? (
+            <Pressable onPress={back} accessibilityRole="button" accessibilityLabel={t('back')} style={edge}>
+              <Text style={[type.label, { color: th.ink }]}>{t('back')}</Text>
+            </Pressable>
+          ) : (
+            <View style={[edge, { opacity: 0 }]} accessible={false} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" aria-hidden pointerEvents="none">
+              <Text style={[type.label, { color: th.ink }]}>{t('back')}</Text>
+            </View>
+          )}
           <Text accessibilityLiveRegion="polite" style={[type.small, { color: th.sub }]}>{t('step', { n: stepIndex(step) + 1, total: STEPS.length })}</Text>
           <Pressable onPress={() => finish(true)} accessibilityRole="button" accessibilityLabel={t('skip')} style={[edge, { alignItems: 'flex-end' }]}>
             <Text style={[type.label, { color: th.ink }]}>{t('skip')}</Text>

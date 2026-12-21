@@ -12,7 +12,7 @@ import { ArchCrown, Divider } from '@/art/ornament';
 import { useContent } from '@/content';
 import { useListen } from '@/listen/PlayerProvider';
 import { kirtanAt, parseKirtanLines } from '@/library/kirtansync';
-import { DEFAULT_WPM, MAX_WPM, MIN_WPM, WPM_STEP, clampWpm, lineAt, paceSchedule, totalMs } from '@/paath/logic';
+import { DEFAULT_WPM, MAX_WPM, MIN_WPM, WPM_STEP, clampWpm, lineAt, paceSchedule, totalMs, tr as barTr } from '@/paath/logic';
 import {
   LANGS, LANG_NAMES, aidsFor, cleanPrefs, dayLabel, followLines, indiaDate, isDate, karaokeMode, isStale, lineIndex, previousDate, timingsId, tr,
   type ArchiveItem, type HukamDay, type Lang,
@@ -25,6 +25,8 @@ import { openLink } from '@/links/open';
 import { tidyMeaning } from '@/reader/closing';
 import { HukamLoading, HukamNotYet } from '@/dailyhukamnama/States';
 import { useApp } from '@/store';
+import { useSaveItem } from '@/favourites/FavSheet';
+import { dropSaved, hukamKey, justUnsaved, keepSaved, snapshotOfDay } from '@/favourites/savedHukam';
 import { useChrome, useChromeLang } from '@/chrome/useChrome';
 import { setHukamReminder } from '@/notifications';
 import { isDeadHere } from '@/links/useWebDead';
@@ -80,7 +82,7 @@ export default function DailyHukamnama() {
   const { on } = useContent();
   const enabled = on('daily_hukamnama');
   const polish = usePolish();
-  const { state: appState } = useApp();
+  const { state: appState, isFav } = useApp();
   const [reminded, setReminded] = useState<boolean | null>(null); // false: asked, and reminders cannot be shown here
   const { date: param } = useLocalSearchParams<{ date?: string }>();
   const want = typeof param === 'string' && isDate(param) ? param : 'today';
@@ -101,6 +103,20 @@ export default function DailyHukamnama() {
     loadArchive().then(setArchive).catch(() => {});
   }, [enabled, want]);
   useEffect(load, [load]);
+
+  // ---------- Save: the same item and words as the Hukamnama screen (hukamnama:<date>, Save / Saved) ----------
+  // The shabad itself is kept with the date, so the saved day opens that shabad later, not today's.
+  const saveItem = useSaveItem();
+  const saveKey = day ? hukamKey(day.date) : '';
+  const isSaved = !!day && isFav(saveKey);
+  const lastSave = useRef<{ key: string; saved: boolean } | null>(null);
+  useEffect(() => {
+    const snap = isSaved && day ? snapshotOfDay(day) : null;
+    if (snap) keepSaved(AsyncStorage, snap).catch(() => {});
+    // Unsaved here: its kept copy goes too.
+    else if (day && justUnsaved(lastSave.current, saveKey, isSaved)) dropSaved(AsyncStorage, day.date).catch(() => {});
+    lastSave.current = day ? { key: saveKey, saved: isSaved } : null;
+  }, [isSaved, day, saveKey]);
 
   // ---------- audio: the shared player streams SGPC's link; nothing is downloaded ----------
   const listen = useListen();
@@ -185,6 +201,9 @@ export default function DailyHukamnama() {
           <View style={{ flexDirection: 'row', gap: 10, flexWrap: 'wrap', justifyContent: 'center', marginTop: 16 }}>
             {day.audio.hukamnama ? <Button title={playLabel('hukamnama')} tone="accent" icon={playing('hukamnama') && listen.phase === 'playing' ? 'pause' : 'play'} onPress={() => play('hukamnama')} accessibilityLabel={`${playLabel('hukamnama')}: Hukamnama audio from SGPC`} /> : null}
             {day.audio.katha ? <Button title={playLabel('katha')} tone="ghost" icon={playing('katha') && listen.phase === 'playing' ? 'pause' : 'mic-outline'} onPress={() => play('katha')} accessibilityLabel={`${playLabel('katha')}: Katha audio from SGPC`} /> : null}
+            {/* Saving again (Saved) unsaves it, or opens the folder sheet with Remove while Favourites folders are on. */}
+            <Button title={barTr(isSaved ? 'barSaved' : 'barSave', lang)} tone="ghost" icon={isSaved ? 'heart' : 'heart-outline'} onPress={() => saveItem({ key: saveKey, title: '' })}
+              accessibilityLabel={`${barTr(isSaved ? 'barSaved' : 'barSave', lang)}: Hukamnama, ${dayLabel(day.date)}`} />
           </View>
           {(playing('hukamnama') || playing('katha')) && (listen.phase === 'loading' || listen.phase === 'buffering') ? note(tr('loadingAudio', lang)) : null}
           {failed ? <Text style={[typo('bodyStrong', tr('audioFailed', lang)), { color: t.danger, textAlign: 'center', marginTop: 8 }]} accessibilityLiveRegion="polite">{tr('audioFailed', lang)}</Text> : null}

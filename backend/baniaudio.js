@@ -1,31 +1,117 @@
-// Bani audio gaps (feat_bani_audio_fix, off by default). Zero dependencies; used by server.js, scripts/bani-audio-audit.js
-// and backend/baniaudio.test.js.
+// Bani audio gaps (feat_bani_audio_fix, on by default since 20 Dec 2026). Zero dependencies; used by server.js,
+// scripts/bani-audio-audit.js and backend/baniaudio.test.js.
 //
-// A bani page plays audio from the Library when the track follows that bani. Until now only tracks with word timings were
-// found, so a bani with recordings but no timings (Jaap Sahib, Rehras Sahib) showed auto-scroll only. This adds two things:
-//   1. Approved Library tracks whose whole title is one name of the bani, under the heading "Nitnem and Paths"
-//      (a strict match; nothing is guessed, "Kirtan (Advanced)", "Part 2", "Viakhya" never match).
+// A bani page plays audio from the Library when the track follows that bani. Only tracks with word timings were found at
+// first, so a bani with recordings but no timings (Jaap Sahib, Rehras Sahib) showed auto-scroll only. This adds two things:
+//   1. Approved Library tracks under the heading "Nitnem and Paths" whose title names exactly one bani (baniOfTitle).
 //   2. Recordings the owner attaches in the dashboard (his own, or with permission), kept with LicenceNote and ProofKept
 //      and shown only once the owner has ticked Approved, which needs ProofKept.
 // Nothing here fetches or stores audio: a row is only an https link.
 const crypto = require('crypto');
 
-// Whole-title names, as the SikhLive.com listings spell them (lower case, letters and digits only, one space).
-// Checked against the library titles of 2026-12 (see the audit CSV). Not verified by ear.
-const ALIASES = {
-  2: ['japji sahib', 'jap ji sahib', 'sri jap ji sahib', 'japjee sahib', 'japuji sahib'],
-  4: ['jaap sahib', 'jaap sahi', 'jap sahib'],
-  6: ['tav prasad savaiye', 'twaprasad swayai', 'tvaprasaad savaiye', 'tav parsad savaiye', 'tva prasaad svaiye'],
-  9: ['chaupai sahib', 'choupai sahib', 'choupaee sahib', 'chaupaee sahib', 'chopay sahib', 'choupi sahib', 'benti choupai'],
-  10: ['anand sahib', 'aanad sahib'],
-  21: ['rehraas sahib', 'rehras sahib', 'rahiras sahib', 'sampuran rehiraas sahib'],
-  23: ['sohila sahib', 'kirtan sohelia', 'kirtan sohila', 'kirtan sohela', 'keertan shoila'],
-  31: ['sukhmani sahib'],
+// ---------- which bani a Library title names ----------
+// The SikhLive.com titles spell the banis many ways ("Japji Sahib", "Jap Ji Sahib", "Japuji", "Rehraas", "Sodar Rehras",
+// "Benti Choupai", "Tva Prasaad Svaiye", "Keertan Shoila"), and often add a reciter, a part number or a year. A title
+// matches a bani when one of the bani's spellings stands in it as whole words, anywhere. It never guesses:
+//   - a title that names two different banis ("Japji Sahib and Jaap Sahib", a Nitnem compilation) matches none;
+//   - talk about a bani (katha, viakhya, arth, santhya, a lesson, an intro) or a simran is not the bani: none;
+//   - "Anand" needs "Sahib" (or "Anandu"), so "Anandpur Sahib", "Anand Karaj" and a reciter named Anand never match;
+//   - "Jaap" with two a's is Jaap Sahib; "Jap Ji" / "Japji" / "Japuji" is Japji Sahib; a bare "Jaap" counts only at the
+//     start of the title or before Sahib/Ji, so "Mool Mantar Jaap" and "Waheguru Jaap" (chanting) never match;
+//   - "Chaupai" inside "Akal Ustat Chaupai" is that bani (8), not Benti Chaupai (9); "Savaiye" alone (Sri Mukhvak
+//     Savaiye, 33 Savaiye) is not Tav-Prasad Savaiye, which needs "Tav Prasad"; "Deenan" is the other set (7).
+// Each rule is tried in order and the words it used are taken out, so a later rule cannot read them again.
+// `follow`: false where the recording is not one straight reading of the whole bani (a part, sung, Asa di Vaar's kirtan,
+// Ardas with its own words): the reader then plays it but does not move the text along by the recording's length.
+// id 0: another bani or a chant that only shares a word ("Jaap Waheguru", "Jaap Mool Mantar", the Chaupai of Bachitar
+// Natak or Ram Avtar). Its words are taken out like any other, and a title that names it matches nothing.
+const RULES = [
+  { id: 0, re: /\b(jaa+pu?|japu?)\s(waheguru|vaheguru|wahiguru|waheguroo|vaheguroo|mool|mul|moolmantar|gurmantar|gurmantra|gur\smantar|naam|nam)\b/ },
+  { id: 0, re: /\b(bachitt?a?r|bachitra|bachittar)\s?natak\s(\w+\s)?ch(au|ou|ow|o|a)p(aa?|)(i|ee|ie|iee|y|yee|yi|ey)\b|\b(ram|krishna?|krishan)\s?a?v?a?tar\s(\w+\s)?ch(au|ou|ow|o|a)p(aa?|)(i|ee|ie|iee|y|yee|yi|ey)\b|\bcharit(a|t)?r(o|a)?\s(pakhyan\s)?(\w+\s)?ch(au|ou|ow|o|a)p(aa?|)(i|ee|ie|iee|y|yee|yi|ey)\b/ },
+  { id: 8, re: /\bakaa?l\s?(ustat|ustati|usatat|ustut|usttat)\s(\w+\s)?ch(au|ou|ow|o|a)p(aa?|)(i|ee|ie|iee|y|yee|yi|ey)\b/ },
+  { id: 29, re: /\bakaa?l\s?(ustat|ustati|usatat|ustut|usttat)\b/ },
+  { id: 7, re: /\b((tav|tva|twa|tv|tavai|tvai)\s?(pr|par)a?sh?aa?dh?[ie]?\s)?(sava?i?y?y?e|savaiye|svaiye|swaiye|swayai|sawaiye)?\s?(deenan|dinan|dheenan)\b(\s(ki|kee))?/ },
+  { id: 6, re: /\b(tav|tva|twa|tv|tavai|tvai)\s?(pr|par)a?sh?aa?dh?[ie]?\b(\s(sava?i?y?y?e|savaiye|svaiye|swaiye|swayai|sawaiye|sawaiyey))?/ },
+  { id: 9, re: /\b((kabyo\sbach\s)?(benti|benati|bentee)\s)?ch(au|ou|ow|o|a)p(aa?|)(i|ee|ie|iee|y|yee|yi|ey)\b/ },
+  { id: 90, re: /\baa?saa?\s?(di|dee|ki|kee)\s?(vaa?r|waa?r)\b/, follow: false },
+  { id: 21, re: /\b((sodar|so\sdar)\s)?r[ae]h?[ae]?[ie]?raa?ss?(i|e)?\b/ },
+  { id: 23, re: /\b((kirtan|keertan|kirtn)\s)?(sohil+aa?|sohel+i?aa?|soheel+aa?|shoil+aa?|sohela)\b/ },
+  { id: 31, re: /\bsukh\s?a?man(i|ee|ie|y)\b/ },
+  { id: 10, re: /\baa?n(an|a)d[u]?\s(sahib|saheb|sahab|sahi)\b|\banandu\b/ },
+  { id: 2, re: /\b(jupji|japuji|japujee|japji|japjee|japjio)\b|\bjapu?\s(ji|jee|jio)\b/ },
+  { id: 4, re: /\bjaa+pu?\s(sahib|saheb|sahab|sahi|ji|jee)\b|^((sri|shri|sree)\s)?jaa+pu?\b|\bjap\s(sahib|saheb|sahab|sahi)\b/ },
+  { id: 24, re: /\baa?r[ah]?dh?aa?ss?\b/, follow: false },
+];
+// Talk about a bani, a lesson or a simran is not a reading of it.
+const TALK = /\b(katha|kathaa|viakhya|vyakhya|viakhia|vyakhia|viakheya|vichar|veechar|arth|arath|arthan|meaning|meanings|translation|steek|teeka|tika|santhya|santheya|santhiya|sainchya|interview|lecture|speech|learn|learning|lesson|lessons|intro|introduction|explanation|discourse|simran|simren|sikhya)\b/;
+// A part of a bani (Part 2, Side B, Vol 1, Ashtpadi 1-8, 6 Pauris, a trailing 1 or 2; a year such as 2011 is not a part).
+const PART = /\b(part|pt|side|vol|volume|bhag|astpadi|ashtpadi|asatpadi|ashtapadi|pauri|pauris|pauree|pauria)\b|\b\d{1,2}\s?(of|to)\s?\d{1,2}\b|\b\d{1,2}\s\d{1,2}$|(^|\s)\d{1,2}$/;
+// Sung, not recited (the words "Kirtan Sohila" are the bani's name and are taken out first).
+const SUNG = /\b(kirtan|keertan|kirtn|classical|sung|singing)\b/;
+
+// A title in Gurmukhi ("ਜਪੁਜੀ ਸਾਹਿਬ", "ਰਹਿਰਾਸ", "ਸੁਖਮਨੀ ਸਾਹਿਬ - ਭਾਈ ..."): the words the rules read are written in Roman
+// letters first, so one set of rules (and its guards) serves both scripts. Every other Gurmukhi word drops out with the
+// punctuation. Whole words only: a Gurmukhi letter or vowel sign may not stand on either side.
+const GL = '\u0A01-\u0A75';
+const gw = (src) => new RegExp(`(?<![${GL}])(?:${src})(?![${GL}])`, 'g');
+const GURMUKHI = [
+  ['ਜਪੁ\\s?ਜੀਓ?|ਜਪੁਜੀਓ?', 'japji'], ['ਜਪੁ(?=\\sਸਾਹਿ?ਬ)', 'japji'],
+  ['ਜਾਪੁ|ਜਾਪ', 'jaap'],
+  ['ਤ(?:੍ਵ|ਵ|੍ਵੈ)\\s?ਪ੍ਰਸਾਦਿ?', 'tav prasad'], ['ਸਵ(?:ੱ?ਯੇ|ੈਯੇ|ੱ?ਈਏ|ੈਏ|ਯੈ)', 'savaiye'], ['ਦੀਨਨ', 'deenan'],
+  ['ਬੇਨਤੀ', 'benti'], ['ਚੌਪਈ|ਚੌਪਾਈ|ਚਉਪਈ|ਚੌਪਈਂ', 'chaupai'], ['ਬਚਿੱ?ਤ੍ਰ', 'bachitar'], ['ਨਾਟਕ', 'natak'],
+  ['ਅਨੰਦੁ', 'anandu'], ['ਆਨੰਦ|ਅਨੰਦ', 'anand'],
+  ['ਸੋਦਰੁ?', 'sodar'], ['ਰਹਿ?ਰਾਸਿ?', 'rehras'], ['ਕੀਰਤਨੁ?', 'kirtan'], ['ਸੋਹਿ?ਲਾ|ਸੋਹੀਲਾ', 'sohila'],
+  ['ਸੁਖਮਨੀ', 'sukhmani'], ['ਅਕਾਲ', 'akal'], ['ਉਸਤਤਿ?', 'ustat'], ['ਆਸਾ', 'asa'], ['ਦੀ', 'di'], ['ਕੀ', 'ki'], ['ਵਾਰ', 'var'],
+  ['ਅਰਦਾਸਿ?', 'ardas'], ['ਸਾਹਿ?ਬ', 'sahib'], ['ਜੀ', 'ji'], ['ਸ੍ਰੀ', 'sri'],
+  ['ਵਾਹਿਗੁਰੂ', 'waheguru'], ['ਮੂਲ', 'mool'], ['ਮੰਤ੍ਰ|ਮੰਤਰ', 'mantar'], ['ਗੁਰਮੰਤ੍ਰ|ਗੁਰਮੰਤਰ', 'gurmantar'], ['ਨਾਮੁ?', 'naam'],
+  // talk, lessons, parts (TALK and PART below)
+  ['ਕਥਾ', 'katha'], ['ਵਿਆਖਿਆ', 'viakhya'], ['ਅਰਥ', 'arth'], ['ਸੰਥਿਆ', 'santhya'], ['ਸਟੀਕ', 'steek'], ['ਟੀਕਾ', 'teeka'],
+  ['ਸਿਮਰਨੁ?', 'simran'], ['ਵੀਚਾਰੁ?|ਵਿਚਾਰੁ?', 'vichar'], ['ਸਿੱ?ਖਿਆ', 'sikhya'],
+  ['ਭਾਗ', 'bhag'], ['ਅਸ(?:\u0A3C)?ਟਪਦੀ|ਅਸ਼ਟਪਦੀ', 'ashtpadi'], ['ਪਉੜੀ(?:ਆਂ)?', 'pauri'],
+].map(([src, roman]) => [gw(src), ` ${roman} `]);
+const romanGurmukhi = (s) => {
+  let x = String(s || '').normalize('NFC');
+  if (!/[\u0A00-\u0A7F]/.test(x)) return x;
+  x = x.replace(/[\u0A66-\u0A6F]/g, (d) => String(d.charCodeAt(0) - 0x0A66));
+  for (const [re, roman] of GURMUKHI) x = x.replace(re, roman);
+  return x;
 };
+
+// Lower case, accents and punctuation out, "&" read as "and", one space, a leading track number taken off.
+const norm = (s) => romanGurmukhi(s).normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/&/g, ' and ')
+  .replace(/[^a-z0-9]+/g, ' ').trim().replace(/^\d{1,3}\s(?=[a-z])/, '');
+
+// Every bani a normalised text names, in the order of the rules. Each rule takes out every place it matched.
+function scan(text) {
+  let rest = text;
+  const found = [];
+  for (const r of RULES) {
+    for (let k = 0, m; k < 5 && (m = r.re.exec(rest)) && m[0]; k++) {
+      if (!found.some((f) => f.id === r.id)) found.push(r);
+      rest = (rest.slice(0, m.index) + ' ' + rest.slice(m.index + m[0].length)).replace(/\s+/g, ' ').trim();
+    }
+  }
+  return found;
+}
+
+// The bani one Library recording reads, with whether the reader may move the text along by its length, or null.
+// album: used only when the title itself is just a part ("Part 2", "02") and names no bani.
+function matchTitle(title, album = '') {
+  const t = norm(title);
+  if (!t || TALK.test(t) || TALK.test(norm(album))) return null;
+  let found = scan(t);
+  let fromAlbum = false;
+  if (!found.length && (PART.test(t) || /^\d{1,3}$/.test(t))) { found = scan(norm(album)); fromAlbum = true; }
+  const ids = [...new Set(found.map((f) => f.id))];
+  if (ids.length !== 1 || ids[0] === 0) return null;
+  const rule = found[0];
+  const sung = SUNG.test(t.replace(/\b(kirtan|keertan|kirtn)\s(sohil|sohel|soheel|shoil)\w*/g, ' '));
+  return { baniId: ids[0], follow: !(fromAlbum || rule.follow === false || sung || PART.test(t)) };
+}
+const baniOfTitle = (title, album) => { const m = matchTitle(title, album); return m ? m.baniId : null; };
+// The banis a title can be matched to (the /api/library/banis list and the audit's reason).
+const TITLE_BANIS = [...new Set(RULES.map((r) => r.id).filter(Boolean))].sort((a, b) => a - b);
 const HEADING = 'Nitnem and Paths';
-const norm = (s) => String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
-const ALIAS_TO_BANI = new Map(Object.entries(ALIASES).flatMap(([id, names]) => names.map((n) => [n, Number(id)])));
-const baniOfTitle = (title) => ALIAS_TO_BANI.get(norm(title)) || null;
 
 const MAX_OWNED = 500;
 const OWNED_FIELDS = ['baniId', 'title', 'artist', 'url', 'credit', 'licenceNote', 'proofKept', 'approved'];
@@ -72,10 +158,18 @@ const ownedFor = (owned, baniId) => owned
   .filter((o) => o.baniId === baniId && o.approved && o.proofKept)
   .map((o) => ({ id: o.id, title: o.title, artist: o.artist, album: '', audioUrl: o.url, credit: o.credit, timed: false }));
 
-// Strict title matches among the tracks the library shows (index "on": approved, licensed, not hidden).
-const titleTracks = (shownTracks, baniId) => shownTracks
-  .filter((t) => t.heading === HEADING && baniOfTitle(t.title) === baniId)
-  .map((t) => ({ id: t.id, title: t.title, artist: t.artist, album: t.album || '', audioUrl: t.url, credit: t.credit, timed: false }));
+// Title matches among the tracks the library shows (index "on": approved, licensed, not hidden). Whole readings come
+// first, then parts and sung ones (follow: false), each group in the library's own order.
+function titleTracks(shownTracks, baniId) {
+  const hits = [];
+  for (const t of shownTracks) {
+    if (t.heading !== HEADING) continue;
+    const m = matchTitle(t.title, t.album);
+    if (!m || m.baniId !== baniId) continue;
+    hits.push({ id: t.id, title: t.title, artist: t.artist, album: t.album || '', audioUrl: t.url, credit: t.credit, timed: false, ...(m.follow ? {} : { follow: false }) });
+  }
+  return [...hits.filter((h) => h.follow !== false), ...hits.filter((h) => h.follow === false)];
+}
 
 // timed (from baniTracks) first, then title matches and the owner's, no repeats.
 function mergeTracks(timed, matched, owned) {
@@ -98,7 +192,7 @@ function audit({ banis, all, shownIds, timedByBani, owned = [] }) {
     const id = Number(b.ID);
     const timed = (timedByBani.get(id) || []).filter((tid) => shownIds.has(tid));
     const timedHidden = (timedByBani.get(id) || []).filter((tid) => !shownIds.has(tid));
-    const rows = all.filter((t) => t.heading === HEADING && baniOfTitle(t.title) === id);
+    const rows = all.filter((t) => t.heading === HEADING && baniOfTitle(t.title, t.album) === id);
     const shown = rows.filter((t) => shownIds.has(t.id));
     const unapproved = rows.filter((t) => !shownIds.has(t.id));
     const own = owned.filter((o) => o.baniId === id);
@@ -109,11 +203,11 @@ function audit({ banis, all, shownIds, timedByBani, owned = [] }) {
     else if (timedHidden.length) { why = 'a timing file exists but its track is not Approved or is hidden'; }
     else if (unapproved.length) { why = 'library rows exist but none is Approved with a licence note'; }
     else if (own.length) { why = 'an attached recording is waiting for the owner to tick Approved with proof kept'; }
-    else { why = Object.keys(ALIASES).includes(String(id)) ? 'no library row with this title' : 'no library row (title match is only defined for the main banis)'; }
+    else { why = TITLE_BANIS.includes(id) ? 'no library row with this title' : 'no library row (title match is only defined for the main banis)'; }
     void byId;
     return { baniId: id, name: b.transliteration || '', gurmukhi: b.gurmukhiUni || '', timedTracks: timed.length, approvedTitleMatches: shown.length,
       attachedApproved: ownOn.length, unapprovedRows: unapproved.length, status: audio, reason: why };
   });
 }
 
-module.exports = { ALIASES, HEADING, norm, baniOfTitle, cleanOwned, cleanOwnedList, ownedFor, titleTracks, mergeTracks, audit, OWNED_FIELDS, MAX_OWNED };
+module.exports = { TITLE_BANIS, HEADING, norm, matchTitle, baniOfTitle, cleanOwned, cleanOwnedList, ownedFor, titleTracks, mergeTracks, audit, OWNED_FIELDS, MAX_OWNED };

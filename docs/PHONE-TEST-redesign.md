@@ -34,7 +34,7 @@ In "What I saw" write **OK**, or what happened. Add a screenshot for anything wr
 | 3 | On step 1 choose ਪੰਜਾਬੀ, then हिन्दी, then English. | The tour changes language at once. | both | |
 | 4 | On step 2 tap Larger and Smaller. | The sample line grows and shrinks. It never overlaps and ॥ is never alone on a line. | both | |
 | 5 | Reload, then tap **Skip**. | The tour ends and the Welcome screen shows, with the full greeting in two lines. | both | |
-| 6 | Look at the buttons, then tap **Continue as guest**. | Continue as guest, Sign in with username, and Google marked **Coming soon** (greyed, does nothing) until the keys are added. No Apple button in a browser. Guest opens Home. | both | |
+| 6 | Look at the buttons, then tap **Continue as guest**. | Continue as guest and Sign in with username. Google (and Apple on iPhone) show only once their keys are on the server; until then there is no Google button at all. No Apple button in a browser. Guest opens Home. | both | |
 
 ### B. Home, More and language (6 minutes)
 

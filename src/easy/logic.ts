@@ -5,6 +5,10 @@ import type { Lang } from '../onboarding/logic';
 export type EasyId = 'hukamnama' | 'continue' | 'nitnem' | 'kirtan' | 'saved' | 'gurdwaras' | 'search' | 'settings' | 'more';
 export type EasyItem = { id: EasyId; icon: string; href: string };
 
+// The greeting at the top, in English: EasyHome passes it through ct() (src/chrome/strings.ts has Punjabi and Hindi),
+// the same words Home uses.
+export const greetingFor = (hour: number) => (hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening');
+
 // At most this many rows (the 8 shortcuts and Everything else), so the page never becomes a second menu.
 export const EASY_MAX = 9;
 
