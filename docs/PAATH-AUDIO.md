@@ -105,7 +105,10 @@ spellings stands in it as whole words, anywhere: Japji / Jap Ji / Japuji / Japje
 Tav Prasad / Tva Prasaad / Twaprasad Savaiye (6; with "Deenan" the other set, 7), Chaupai / Choupaee / Chaupayee /
 Benti Chaupai (9), Anand Sahib / Anandu (10), Rehras / Rehraas / Rahiras / Sodar Rehras (21), Kirtan Sohila / Sohilaa /
 Keertan Shoila (23), Sukhmani (31), Akal Ustat (29; with Chaupai, 8), Asa di Vaar (90) and Ardas (24). A reciter, a year
-or "Part 2" around the name does not stop the match. It never guesses:
+or "Part 2" around the name does not stop the match. A title in Gurmukhi (ਜਪੁਜੀ ਸਾਹਿਬ, ਜਾਪੁ ਸਾਹਿਬ, ਰਹਿਰਾਸ / ਰਹਰਾਸਿ,
+ਸੁਖਮਨੀ ਸਾਹਿਬ, ਅਨੰਦ ਸਾਹਿਬ, ਕੀਰਤਨ ਸੋਹਿਲਾ, ਚੌਪਈ, ਤ੍ਵ ਪ੍ਰਸਾਦਿ ਸਵੱਯੇ, ਅਕਾਲ ਉਸਤਤਿ, ਆਸਾ ਦੀ ਵਾਰ, ਅਰਦਾਸ, with ਕਥਾ, ਵਿਆਖਿਆ, ਅਰਥ,
+ਸੰਥਿਆ, ਸਿਮਰਨ, ਭਾਗ, ਅਸ਼ਟਪਦੀ, ਪਉੜੀ and Gurmukhi digits) has those words read in Roman letters first, so the same rules and
+guards apply. Titles in Devanagari are not read yet (they match nothing). It never guesses:
 
 - a title naming two different banis (a Nitnem compilation, "Anand Sahib & Ardas") matches none;
 - katha, viakhya, arth, steek, santhya, a lesson, an intro or a simran is not a reading of the bani: none (the album is
@@ -114,11 +117,14 @@ or "Part 2" around the name does not stop the match. It never guesses:
 - "Jaap" (two a's) is Jaap Sahib and "Jap Ji" is Japji; a bare "Jaap" counts only at the start of the title or before
   Sahib or Ji, so "Mool Mantar Jaap" and "Waheguru Jaap" never match; "Savaiye" alone (33 Savaiye, Sri Mukhvak Savaiye)
   is not Tav-Prasad Savaiye; "Akal Ustat Chaupai" is not Benti Chaupai;
+- a chant or another bani that only shares a word ("Jaap Waheguru", "Jaap Mool Mantar", the Chaupai of Bachitar Natak,
+  Ram Avtar or Charitro Pakhyan) matches none;
 - a title that is only a part ("Part 2", "02") takes the bani from its album, and nothing else does.
 
 A part of a bani (Part, Side, Vol, Ashtpadi, Pauris, a trailing 1 or 2), a sung one (Kirtan, Classical; "Kirtan Sohila"
 is the bani's name), Asa di Vaar and Ardas come with `follow: false`: they play, but the reader does not move the text
-along by the recording's length, since that length says nothing about where the reading is.
+along by the recording's length, since that length says nothing about where the reading is. The note under the player
+says so ("scroll yourself, or turn Auto-scroll on") instead of the usual "the text moves along with this recording".
 
 **On the screen.** While the Library's lists load, the screen says so and no tile says "0 recordings"; without internet
 or on a bad answer it says that plainly with **Try again** (without internet the copies saved for offline are listed and

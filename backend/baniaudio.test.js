@@ -51,6 +51,26 @@ const NO = [
   'Kirtan (Advanced)', '', 'Part 2', '02',
 ];
 for (const title of NO) assert.strictEqual(b.baniOfTitle(title), null, `no bani: "${title}"`);
+// A chant or another bani's Chaupai that only shares a word: never the bani.
+for (const title of ['Jaap Waheguru', 'Jaap Waheguru Ji', 'Jaap Mool Mantar', 'Jap Naam', 'Bachitar Natak Chaupai', 'Ram Avtar Chaupai', 'Charitro Pakhyan Chaupai']) {
+  assert.strictEqual(b.baniOfTitle(title), null, `no bani: "${title}"`);
+}
+// Titles in Gurmukhi read by the same rules and guards.
+const GUR_YES = [
+  ['ਜਪੁਜੀ ਸਾਹਿਬ', 2, true], ['ਜਪੁ ਜੀ ਸਾਹਿਬ', 2, true], ['ਜਪੁਜੀ ਸਾਹਿਬ ੨੦੧੧', 2, true], ['ਜਪੁਜੀ ਸਾਹਿਬ ੨', 2, false], ['Japji Sahib ਜਪੁਜੀ ਸਾਹਿਬ', 2, true],
+  ['ਸ੍ਰੀ ਜਾਪੁ ਸਾਹਿਬ', 4, true], ['ਜਾਪੁ ਸਾਹਿਬ - ਭਾਈ ਜਰਨੈਲ ਸਿੰਘ', 4, true], ['ਤ੍ਵ ਪ੍ਰਸਾਦਿ ਸਵੱਯੇ', 6, true], ['ਤ੍ਵ ਪ੍ਰਸਾਦਿ ਸਵੱਯੇ (ਦੀਨਨ ਕੀ)', 7, true],
+  ['ਚੌਪਈ ਸਾਹਿਬ', 9, true], ['ਬੇਨਤੀ ਚੌਪਈ', 9, true], ['ਅਨੰਦ ਸਾਹਿਬ', 10, true], ['ਅਨੰਦੁ ਸਾਹਿਬ', 10, true], ['ਰਹਿਰਾਸ', 21, true],
+  ['ਰਹਰਾਸਿ ਸਾਹਿਬ', 21, true], ['ਸੋਦਰੁ ਰਹਰਾਸਿ', 21, true], ['ਕੀਰਤਨ ਸੋਹਿਲਾ', 23, true], ['ਸੁਖਮਨੀ', 31, true], ['ਸੁਖਮਨੀ ਸਾਹਿਬ - ਭਾਈ ਗੁਰਪ੍ਰੀਤ ਸਿੰਘ', 31, true],
+  ['ਸੁਖਮਨੀ ਸਾਹਿਬ ਭਾਗ ੨', 31, false], ['ਸੁਖਮਨੀ ਸਾਹਿਬ ਅਸ਼ਟਪਦੀ ੧', 31, false], ['ਸੁਖਮਨੀ ਸਾਹਿਬ ਕੀਰਤਨ', 31, false], ['ਅਕਾਲ ਉਸਤਤਿ', 29, true],
+  ['ਆਸਾ ਦੀ ਵਾਰ', 90, false], ['ਅਰਦਾਸ', 24, false],
+];
+for (const [title, id, follow] of GUR_YES) assert.deepStrictEqual(b.matchTitle(title), { baniId: id, follow }, title);
+for (const title of ['ਜਪੁਜੀ ਸਾਹਿਬ ਕਥਾ', 'ਜਪੁਜੀ ਸਾਹਿਬ ਵਿਆਖਿਆ', 'ਜਪੁਜੀ ਸਾਹਿਬ ਸੰਥਿਆ', 'ਸੁਖਮਨੀ ਸਾਹਿਬ ਅਰਥ', 'ਵਾਹਿਗੁਰੂ ਸਿਮਰਨ', 'ਮੂਲ ਮੰਤ੍ਰ ਜਾਪ', 'ਜਾਪ ਵਾਹਿਗੁਰੂ',
+  'ਸ੍ਰੀ ਅਨੰਦਪੁਰ ਸਾਹਿਬ', 'ਅਨੰਦ ਕਾਰਜ', 'ਜਪੁਜੀ ਸਾਹਿਬ ਅਤੇ ਜਾਪੁ ਸਾਹਿਬ', 'ਜਪੁ', 'ਨਿਤਨੇਮ', 'ਭਾਗ ੨']) {
+  assert.strictEqual(b.baniOfTitle(title), null, `no bani: "${title}"`);
+}
+assert.deepStrictEqual(b.matchTitle('ਭਾਗ ੨', 'ਸੁਖਮਨੀ ਸਾਹਿਬ'), { baniId: 31, follow: false }, 'a Gurmukhi part with its album');
+assert.ok(!b.TITLE_BANIS.includes(0), 'the "another bani" marker is never listed as a bani');
 // The title alone names no bani but is a part: the album says which, and the reader does not follow by length.
 assert.deepStrictEqual(b.matchTitle('Part 2', 'Sukhmani Sahib'), { baniId: 31, follow: false });
 assert.deepStrictEqual(b.matchTitle('02', 'Jaap Sahib'), { baniId: 4, follow: false });

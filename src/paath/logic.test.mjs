@@ -236,6 +236,8 @@ test('a part or a sung recording plays but is not followed by its length', () =>
   assert.deepEqual(Object.keys(parseLibraryBanis({ banis: [{ baniId: 31, tracks: [{ id: 'a', title: 'T', audioUrl: 'https://sikhlive.com/a.mp3' }] }, { baniId: 2, tracks: [] }] })), ['31']);
   assert.match(read('../library/ReaderAudio.tsx'), /track\.timed === false && track\.follow !== false/);
   assert.match(read('../library/ReaderAudio.tsx'), /readerBaniTracks\(load, online, saved/);
+  // The note under the bar says so: it does not promise the text moves along by the recording's length.
+  assert.match(read('../library/ReaderAudio.tsx'), /track\.follow === false \? PLAY_ONLY_NOTE : ROUGH_NOTE/);
 });
 
 test('wiring: load state, Try again, and the Library as a source with Bani audio fix alone', () => {

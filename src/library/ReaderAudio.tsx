@@ -27,6 +27,8 @@ import { DEBUG } from '@/debug';
 const TICK_MS = 100;
 // Said under a recording without word timings, so nobody waits for words to light up.
 export const ROUGH_NOTE = 'The text moves along with this recording by its length. Sections jump the recording to the part you pick.';
+// Said instead under a part of the bani or a sung one (follow: false): the text does not move with it, so nobody waits.
+export const PLAY_ONLY_NOTE = 'This recording is a part of the bani or a sung one, so the text does not move with it: scroll yourself, or turn Auto-scroll on.';
 
 export type ReaderAudio = {
   tracks: LibraryTrack[];
@@ -192,7 +194,7 @@ export function ReaderAudioBar({ audio, onPlay }: { audio: ReaderAudio; onPlay: 
       </View>
       {showVolume ? <BoundedVolumePanel /> : null}
       <Text style={[type.small, { color: t.onNavySub, marginTop: 2 }]} numberOfLines={1}>{`${artistLine(track)} · ${track.credit}`}</Text>
-      {track.timed === false ? <Text style={[type.small, { color: t.onNavySub }]}>{ROUGH_NOTE}</Text> : null}
+      {track.timed === false ? <Text style={[type.small, { color: t.onNavySub }]}>{track.follow === false ? PLAY_ONLY_NOTE : ROUGH_NOTE}</Text> : null}
       {DEBUG && audio.tier ? <Text style={[type.small, { color: t.onNavySub }]}>{TIER_NOTE[audio.tier]}</Text> : null}
       <NitnemAddButton navy track={track} />
     </View>

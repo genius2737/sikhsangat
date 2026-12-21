@@ -23,7 +23,11 @@ const crypto = require('crypto');
 // Each rule is tried in order and the words it used are taken out, so a later rule cannot read them again.
 // `follow`: false where the recording is not one straight reading of the whole bani (a part, sung, Asa di Vaar's kirtan,
 // Ardas with its own words): the reader then plays it but does not move the text along by the recording's length.
+// id 0: another bani or a chant that only shares a word ("Jaap Waheguru", "Jaap Mool Mantar", the Chaupai of Bachitar
+// Natak or Ram Avtar). Its words are taken out like any other, and a title that names it matches nothing.
 const RULES = [
+  { id: 0, re: /\b(jaa+pu?|japu?)\s(waheguru|vaheguru|wahiguru|waheguroo|vaheguroo|mool|mul|moolmantar|gurmantar|gurmantra|gur\smantar|naam|nam)\b/ },
+  { id: 0, re: /\b(bachitt?a?r|bachitra|bachittar)\s?natak\s(\w+\s)?ch(au|ou|ow|o|a)p(aa?|)(i|ee|ie|iee|y|yee|yi|ey)\b|\b(ram|krishna?|krishan)\s?a?v?a?tar\s(\w+\s)?ch(au|ou|ow|o|a)p(aa?|)(i|ee|ie|iee|y|yee|yi|ey)\b|\bcharit(a|t)?r(o|a)?\s(pakhyan\s)?(\w+\s)?ch(au|ou|ow|o|a)p(aa?|)(i|ee|ie|iee|y|yee|yi|ey)\b/ },
   { id: 8, re: /\bakaa?l\s?(ustat|ustati|usatat|ustut|usttat)\s(\w+\s)?ch(au|ou|ow|o|a)p(aa?|)(i|ee|ie|iee|y|yee|yi|ey)\b/ },
   { id: 29, re: /\bakaa?l\s?(ustat|ustati|usatat|ustut|usttat)\b/ },
   { id: 7, re: /\b((tav|tva|twa|tv|tavai|tvai)\s?(pr|par)a?sh?aa?dh?[ie]?\s)?(sava?i?y?y?e|savaiye|svaiye|swaiye|swayai|sawaiye)?\s?(deenan|dinan|dheenan)\b(\s(ki|kee))?/ },
@@ -45,8 +49,36 @@ const PART = /\b(part|pt|side|vol|volume|bhag|astpadi|ashtpadi|asatpadi|ashtapad
 // Sung, not recited (the words "Kirtan Sohila" are the bani's name and are taken out first).
 const SUNG = /\b(kirtan|keertan|kirtn|classical|sung|singing)\b/;
 
+// A title in Gurmukhi ("ਜਪੁਜੀ ਸਾਹਿਬ", "ਰਹਿਰਾਸ", "ਸੁਖਮਨੀ ਸਾਹਿਬ - ਭਾਈ ..."): the words the rules read are written in Roman
+// letters first, so one set of rules (and its guards) serves both scripts. Every other Gurmukhi word drops out with the
+// punctuation. Whole words only: a Gurmukhi letter or vowel sign may not stand on either side.
+const GL = '\u0A01-\u0A75';
+const gw = (src) => new RegExp(`(?<![${GL}])(?:${src})(?![${GL}])`, 'g');
+const GURMUKHI = [
+  ['ਜਪੁ\\s?ਜੀਓ?|ਜਪੁਜੀਓ?', 'japji'], ['ਜਪੁ(?=\\sਸਾਹਿ?ਬ)', 'japji'],
+  ['ਜਾਪੁ|ਜਾਪ', 'jaap'],
+  ['ਤ(?:੍ਵ|ਵ|੍ਵੈ)\\s?ਪ੍ਰਸਾਦਿ?', 'tav prasad'], ['ਸਵ(?:ੱ?ਯੇ|ੈਯੇ|ੱ?ਈਏ|ੈਏ|ਯੈ)', 'savaiye'], ['ਦੀਨਨ', 'deenan'],
+  ['ਬੇਨਤੀ', 'benti'], ['ਚੌਪਈ|ਚੌਪਾਈ|ਚਉਪਈ|ਚੌਪਈਂ', 'chaupai'], ['ਬਚਿੱ?ਤ੍ਰ', 'bachitar'], ['ਨਾਟਕ', 'natak'],
+  ['ਅਨੰਦੁ', 'anandu'], ['ਆਨੰਦ|ਅਨੰਦ', 'anand'],
+  ['ਸੋਦਰੁ?', 'sodar'], ['ਰਹਿ?ਰਾਸਿ?', 'rehras'], ['ਕੀਰਤਨੁ?', 'kirtan'], ['ਸੋਹਿ?ਲਾ|ਸੋਹੀਲਾ', 'sohila'],
+  ['ਸੁਖਮਨੀ', 'sukhmani'], ['ਅਕਾਲ', 'akal'], ['ਉਸਤਤਿ?', 'ustat'], ['ਆਸਾ', 'asa'], ['ਦੀ', 'di'], ['ਕੀ', 'ki'], ['ਵਾਰ', 'var'],
+  ['ਅਰਦਾਸਿ?', 'ardas'], ['ਸਾਹਿ?ਬ', 'sahib'], ['ਜੀ', 'ji'], ['ਸ੍ਰੀ', 'sri'],
+  ['ਵਾਹਿਗੁਰੂ', 'waheguru'], ['ਮੂਲ', 'mool'], ['ਮੰਤ੍ਰ|ਮੰਤਰ', 'mantar'], ['ਗੁਰਮੰਤ੍ਰ|ਗੁਰਮੰਤਰ', 'gurmantar'], ['ਨਾਮੁ?', 'naam'],
+  // talk, lessons, parts (TALK and PART below)
+  ['ਕਥਾ', 'katha'], ['ਵਿਆਖਿਆ', 'viakhya'], ['ਅਰਥ', 'arth'], ['ਸੰਥਿਆ', 'santhya'], ['ਸਟੀਕ', 'steek'], ['ਟੀਕਾ', 'teeka'],
+  ['ਸਿਮਰਨੁ?', 'simran'], ['ਵੀਚਾਰੁ?|ਵਿਚਾਰੁ?', 'vichar'], ['ਸਿੱ?ਖਿਆ', 'sikhya'],
+  ['ਭਾਗ', 'bhag'], ['ਅਸ(?:\u0A3C)?ਟਪਦੀ|ਅਸ਼ਟਪਦੀ', 'ashtpadi'], ['ਪਉੜੀ(?:ਆਂ)?', 'pauri'],
+].map(([src, roman]) => [gw(src), ` ${roman} `]);
+const romanGurmukhi = (s) => {
+  let x = String(s || '').normalize('NFC');
+  if (!/[\u0A00-\u0A7F]/.test(x)) return x;
+  x = x.replace(/[\u0A66-\u0A6F]/g, (d) => String(d.charCodeAt(0) - 0x0A66));
+  for (const [re, roman] of GURMUKHI) x = x.replace(re, roman);
+  return x;
+};
+
 // Lower case, accents and punctuation out, "&" read as "and", one space, a leading track number taken off.
-const norm = (s) => String(s || '').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/&/g, ' and ')
+const norm = (s) => romanGurmukhi(s).normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/&/g, ' and ')
   .replace(/[^a-z0-9]+/g, ' ').trim().replace(/^\d{1,3}\s(?=[a-z])/, '');
 
 // Every bani a normalised text names, in the order of the rules. Each rule takes out every place it matched.
@@ -71,14 +103,14 @@ function matchTitle(title, album = '') {
   let fromAlbum = false;
   if (!found.length && (PART.test(t) || /^\d{1,3}$/.test(t))) { found = scan(norm(album)); fromAlbum = true; }
   const ids = [...new Set(found.map((f) => f.id))];
-  if (ids.length !== 1) return null;
+  if (ids.length !== 1 || ids[0] === 0) return null;
   const rule = found[0];
   const sung = SUNG.test(t.replace(/\b(kirtan|keertan|kirtn)\s(sohil|sohel|soheel|shoil)\w*/g, ' '));
   return { baniId: ids[0], follow: !(fromAlbum || rule.follow === false || sung || PART.test(t)) };
 }
 const baniOfTitle = (title, album) => { const m = matchTitle(title, album); return m ? m.baniId : null; };
 // The banis a title can be matched to (the /api/library/banis list and the audit's reason).
-const TITLE_BANIS = [...new Set(RULES.map((r) => r.id))].sort((a, b) => a - b);
+const TITLE_BANIS = [...new Set(RULES.map((r) => r.id).filter(Boolean))].sort((a, b) => a - b);
 const HEADING = 'Nitnem and Paths';
 
 const MAX_OWNED = 500;
