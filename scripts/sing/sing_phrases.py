@@ -297,6 +297,47 @@ def voice_starts(found, y):
     return out
 
 
+SNAP_S = 1.5             # how far a phrase's first word may be moved to where the voice comes back after a pause
+PAUSE_S = 0.5            # a pause this long or longer before the voice comes back
+
+
+def snap_to_voice(phrases, found, y):
+    """A phrase sung after a pause starts where the voice comes back. When the aligner put its first word up to SNAP_S
+    away from that moment (a held first syllable it gave to the pause, or a start in the pause), the first word moves
+    there; but not when another sung word that is not shown lies between (the voice coming back is that word's)."""
+    hop = SR // FPS
+    n = len(y) // hop
+    if not n or not phrases:
+        return
+    rms = np.sqrt(np.add.reduceat(y[:n * hop] ** 2, np.arange(0, n * hop, hop)) / hop + 1e-12)
+    inside = np.zeros(n, bool)
+    for p in phrases:
+        inside[int(p['words'][0]['start'] * FPS):int(p['words'][-1]['end'] * FPS)] = True
+    ref = float(np.percentile(rms[inside] if inside.any() else rms, 75))
+    voiced = rms > QUIET * ref
+    q = int(PAUSE_S * FPS)
+    shown = {(x['start'], x['end']) for p in phrases for x in p['words']}
+    prev_end = 0.0
+    for p in phrases:
+        ws = p['words']
+        s0 = ws[0]['start']
+        lo, hi = max(q, int((s0 - SNAP_S) * FPS)), min(n, int((s0 + SNAP_S) * FPS) + 1)
+        backs = [i / FPS for i in range(lo, hi) if voiced[i] and not voiced[i - q:i].any()]
+        first_end = max(x['end'] for x in ws[:2]) if len(ws) > 1 else ws[0]['end']
+        backs = [b for b in backs if b > prev_end + 0.1 and b < first_end]
+        if backs:
+            b = round(min(backs, key=lambda t: abs(t - s0)), 2)
+            lo_t, hi_t = min(b, s0), max(b, s0)
+            between = any(a < hi_t and e > lo_t and (round(a, 2), round(e, 2)) not in shown for _, a, e, _ in found)
+            if b != s0 and not between:
+                for x in ws:
+                    if x['start'] == s0:
+                        x['start'] = b
+                        x['end'] = max(x['end'], b)
+                p['start'] = b
+        prev_end = ws[-1]['end']
+
+
 def finish(lines, words, line_of, index_in_line, found, timing, y, method):
     timed = [(float(o['start']), float(o['end'])) for o in timing.get('sequence', [])]
     # Phrases: words going on in order inside one line; anything else starts a new phrase.
@@ -322,6 +363,7 @@ def finish(lines, words, line_of, index_in_line, found, timing, y, method):
     # A single word on its own, or words squeezed onto a moment the aligner could not find them in (most scores near
     # nothing), would flash a line for a moment: left out.
     phrases = [p for p in phrases if len(p['words']) >= 2 and float(np.median([x['score'] for x in p['words']])) >= MIN_MEDIAN]
+    snap_to_voice(phrases, found, y)
     for p in phrases:
         del p['_line'], p['_last']
     scores = [x['score'] for p in phrases for x in p['words']]
@@ -660,6 +702,14 @@ def selftest():
     yv = np.zeros(SR * 10); yv[SR * 3:SR * 5] = 0.3 * np.sin(np.arange(2 * SR) / 3)
     vs = voice_starts([(0, 2.0, 4.0, 0.5), (1, 4.2, 4.8, 0.6), (2, 6.0, 7.0, 0.0)], yv)
     assert [x[1] for x in vs] == [3.0, 4.2, 7.0], vs
+    # A phrase after a pause whose first word the aligner put 0.8 s late starts where the voice comes back.
+    yp = np.zeros(SR * 10); yp[SR * 3:SR * 6] = 0.3 * np.sin(np.arange(3 * SR) / 3)
+    ph = [{'words': [{'w': 'a', 'start': 3.8, 'end': 4.5, 'score': 0.5}, {'w': 'b', 'start': 4.6, 'end': 5.9, 'score': 0.5}], 'start': 3.8}]
+    snap_to_voice(ph, [(0, 3.8, 4.5, 0.5), (1, 4.6, 5.9, 0.5)], yp)
+    assert ph[0]['words'][0]['start'] == 3.0, ph
+    ph2 = [{'words': [{'w': 'a', 'start': 3.8, 'end': 4.5, 'score': 0.5}, {'w': 'b', 'start': 4.6, 'end': 5.9, 'score': 0.5}], 'start': 3.8}]
+    snap_to_voice(ph2, [(9, 3.0, 3.6, 0.5), (0, 3.8, 4.5, 0.5), (1, 4.6, 5.9, 0.5)], yp)  # a word not shown sung at 3.0
+    assert ph2[0]['words'][0]['start'] == 3.8, ph2
     print('selftest ok: sung ab cd ab ef ->', [int(x) for x in got], '; a held vowel is no word:', [(int(w), a, b) for w, a, b, _ in ws])
 
 
