@@ -211,14 +211,16 @@ function runOtherTests() {
     const pal = (v, dark) => ctx.p(dark ? ctx.D : ctx.L, dark, v);
     ok(['', 'red', '#FFF', null, '#B7791F', '#f2b134', '#e3c06e'].every((v) => pal(v, false) === ctx.L && pal(v, true) === ctx.D), 'empty, invalid or legacy accent uses the default palette');
     // Values for the current light palette (DESIGN.md, warm white #FBF8F1); src/theme.ts accentPalette gives the same.
-    ok(pal('#8B0000', false).accent === '#B45B5B' && pal('#8B0000', false).onAccent === '#FFFFFF' && pal('#FFFF00', false).accent === '#CCCC00', 'accent adjusted as the app does');
+    ok(pal('#8B0000', false).accent === '#C68181' && pal('#8B0000', false).onAccent === '#12303F' && pal('#FFFF00', false).accent === '#CCCC00', 'accent adjusted as the app does');
     const samples = ['#000000', '#FFFFFF', '#12303F', '#0C1718', '#F5EFE4', '#808080', '#8B0000', '#FFFF00', '#0066CC', '#2E7D32'];
     for (let i = 0; i < 300; i++) samples.push('#' + ((i * 2654435761) >>> 8 & 0xffffff).toString(16).padStart(6, '0'));
     const readable = samples.every((v) => [false, true].every((dark) => {
       const q = pal(v, dark), surfaces = dark ? [q.navy, q.card, q.bg] : [q.navy];
-      return ctx.c(q.accent, q.onAccent) >= 4.5 && surfaces.every((s) => ctx.c(q.accent, s) >= 3) && ctx.c(q.icon, q.card) >= 3 && ctx.c(q.icon, q.sand) >= 3 && (dark ? ctx.c(q.primary, q.onPrimary) >= 4.5 : ctx.c(q.accent, q.bg) >= 1.5);
+      return q.onAccent !== '#FFFFFF' && ctx.c(q.accent, q.onAccent) >= 4.5 && surfaces.every((s) => ctx.c(q.accent, s) >= 4.5)
+        && [q.bg, q.card, q.reader, q.sunk, q.mint, q.sand].every((s) => ctx.c(q.icon, s) >= 4.5) && [q.ink, q.sub, q.danger].every((x) => ctx.c(x, q.sand) >= 4.5)
+        && (dark ? ctx.c(q.primary, q.onPrimary) >= 4.5 : ctx.c(q.accent, q.bg) >= 1.5);
     }));
-    ok(readable, 'any accent gives 4.5:1 text on it and 3:1 on navy, cards and chips');
+    ok(readable, 'any accent gives 4.5:1 navy text on it, 4.5:1 as words on navy, icons and wash text 4.5:1');
   }
 
   // radio + kirtan: optional license field with a licensing warning
