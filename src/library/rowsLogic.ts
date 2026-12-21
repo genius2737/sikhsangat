@@ -61,7 +61,7 @@ export function cleanMeaningPrefs(raw: unknown, base: MeaningPrefs = DEFAULT_MEA
   return out;
 }
 export const toggleMeaningRow = (p: MeaningPrefs, k: MeaningKey): MeaningPrefs => ({ ...p, [k]: !p[k] });
-// The readers (Nitnem, Hukamnama, Guru Granth Sahib, Sehaj Paath) always use these three switches, with or without
+// The readers (Nitnem, Hukamnama, Guru Granth Sahib, Sehaj Paath, and Granths and Banis with Gutkas) always use these three switches, with or without
 // feat_meanings_punjabi; that switch only puts the Punjabi meaning first. Until the person chooses, one meaning shows:
 // the app language's, or the English one where the text has no meaning in that language. A choice the person made is
 // kept as it is, even all three off.
@@ -70,6 +70,24 @@ export function shownMeanings(choice: MeaningChoice, have: MeaningPrefs): Meanin
   if (choice.chosen) return { ...choice.prefs };
   if (MEANING_ORDER.some((k) => choice.prefs[k] && have[k]) || !have.en) return { ...choice.prefs };
   return { pa: false, hi: false, en: true };
+}
+// Meanings chosen before the one shared store: the three Settings switches (saved app state, `settings.english`,
+// `.punjabi`, `.hindi`) and the Granths and Banis reader's own switches (saved sources state, `aids.english`,
+// `.punjabi`, `.hindi`). Both started at English only, so a person who never changed either gets null (the new default,
+// one meaning). Otherwise every meaning that was on in a changed one stays on: someone who had all three on keeps all
+// three, someone who had turned English off keeps it off.
+const LEGACY_DEFAULT: MeaningPrefs = { pa: false, hi: false, en: true };
+export function legacyMeanings(appState: unknown, sourcesState: unknown): MeaningPrefs | null {
+  const parse = (raw: unknown): any => { if (typeof raw !== 'string') return raw; try { return JSON.parse(raw); } catch { return null; } };
+  const read = (o: any): MeaningPrefs | null => {
+    if (!o || typeof o !== 'object') return null;
+    const b = (v: unknown, d: boolean) => (typeof v === 'boolean' ? v : d);
+    const m = { pa: b(o.punjabi, LEGACY_DEFAULT.pa), hi: b(o.hindi, LEGACY_DEFAULT.hi), en: b(o.english, LEGACY_DEFAULT.en) };
+    return MEANING_ORDER.some((k) => m[k] !== LEGACY_DEFAULT[k]) ? m : null;
+  };
+  const changed = [read(parse(appState)?.settings), read(parse(sourcesState)?.aids)].filter((m): m is MeaningPrefs => !!m);
+  if (!changed.length) return null;
+  return { pa: changed.some((m) => m.pa), hi: changed.some((m) => m.hi), en: changed.some((m) => m.en) };
 }
 // The order the reader shows them in, and the order of their switches: Punjabi, Hindi, English with
 // feat_meanings_punjabi, else Punjabi, English, Hindi.

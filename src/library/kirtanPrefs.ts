@@ -6,7 +6,7 @@ import { useEffect, useState } from 'react';
 import { DEFAULT_KIRTAN_PREFS, cleanKirtanPrefs, type KirtanPrefs } from './kirtansync';
 import { DEFAULT_TEXT_PREFS, cleanTextPrefs, type TextPrefs } from './kirtanText';
 import { useAppLang } from '@/onboarding/store';
-import { defaultMeanings, DEFAULT_ROW_PREFS, cleanMeaningPrefs, cleanRowPrefs, type MeaningChoice, type MeaningPrefs, type RowPrefs } from './rowsLogic';
+import { defaultMeanings, DEFAULT_ROW_PREFS, cleanMeaningPrefs, cleanRowPrefs, legacyMeanings, type MeaningChoice, type MeaningPrefs, type RowPrefs } from './rowsLogic';
 
 const KEY = 'sangat.kirtanLines.v1';
 let state: KirtanPrefs = { ...DEFAULT_KIRTAN_PREFS };
@@ -85,9 +85,12 @@ export function useRowPrefs(): RowPrefs {
   return rows;
 }
 
-// Punjabi meaning first (feat_meanings_punjabi): the Punjabi, Hindi and English meaning switches, kept on this phone and
-// shared by the karaoke views and the reader. Returns nothing while the feature is off. Same pattern as the stores above.
+// The Punjabi, Hindi and English meaning switches, kept on this phone and shared by every reader, Settings and (with
+// Punjabi meaning first, feat_meanings_punjabi) the karaoke views. Same pattern as the stores above.
 const MEANINGS_KEY = 'sangat.meanings.v1';
+// Where the earlier meaning switches were saved (src/store.tsx KEY and src/sources/api.ts KEY), read once to carry them over.
+const APP_KEY = 'sangat-saathi:v1';
+const SOURCES_KEY = 'sangat-saathi:sources:v1';
 let meanings: MeaningPrefs | null = null; // null until chosen: the app language's meaning
 const meaningListeners = new Set<() => void>();
 let meaningsLoaded = false;
@@ -104,7 +107,17 @@ export function useMeaningChoice(): MeaningChoice {
   useEffect(() => {
     if (!meaningsLoaded) {
       meaningsLoaded = true;
-      AsyncStorage.getItem(MEANINGS_KEY).then((raw) => { if (raw) { meanings = cleanMeaningPrefs(raw, defaultMeanings(lang)); meaningListeners.forEach((l) => l()); } }).catch(() => {});
+      Promise.all([MEANINGS_KEY, APP_KEY, SOURCES_KEY].map((k) => AsyncStorage.getItem(k).catch(() => null))).then(([raw, app, sources]) => {
+        if (raw) meanings = cleanMeaningPrefs(raw, defaultMeanings(lang));
+        else {
+          // First time with the shared store: keep the meanings chosen earlier in Settings or the Granths reader.
+          const earlier = meanings ? null : legacyMeanings(app, sources);
+          if (!earlier) return;
+          meanings = earlier;
+          AsyncStorage.setItem(MEANINGS_KEY, JSON.stringify(meanings)).catch(() => {});
+        }
+        meaningListeners.forEach((l) => l());
+      }).catch(() => {});
     }
     const l = () => tick((n) => n + 1);
     meaningListeners.add(l);
