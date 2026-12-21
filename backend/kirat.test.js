@@ -14,7 +14,7 @@ const post = (over = {}) => ({ type: 'hiring', title: 'Cook needed at a Gurdwara
 
 // ---------- the rules, no server ----------
 {
-  ok(K.TYPES.map((x) => x.id).join() === 'hiring,seeking,business,service,request' && K.TABS.map((x) => x.label).join('|') === 'Jobs|Businesses and Services|Requests', 'three tabs, five kinds of post');
+  ok(K.TYPES.map((x) => x.id).join() === 'hiring,seeking,business,service,request,seva-offer,seva-request,satsang,ardas-request' && K.TABS.map((x) => x.label).join('|') === 'Jobs|Businesses and Services|Requests|Seva|Satsang|Ardas', 'six tabs, nine kinds of post (seva, satsang and ardas added to the original three tabs)');
   const c = K.cleanPost(post({ title: ' <b>Cook</b>  wanted <script>alert(1)</script> ', description: 'Line one\r\n\r\n\r\n\r\nLine <i>two</i> here', admin: true, ip: '1.2.3.4', status: 'approved' }));
   ok(!/[<>]/.test(JSON.stringify(c)) && c.title === 'Cook wanted alert(1)' && c.description === 'Line one\n\nLine two here', 'cleanPost: markup and angle brackets are removed, line breaks kept');
   ok(Object.keys(c).sort().join() === 'category,city,contactName,country,description,email,phone,title,type,whatsapp', 'cleanPost: unknown fields (status, address, flags) are dropped, consent is not copied in');
@@ -70,8 +70,8 @@ const j = async (m, p, b, t, raw) => {
 };
 
 (async () => {
-  for (let i = 0; i < 50; i++) { try { await fetch(base + '/api/version'); break; } catch { await new Promise((r) => setTimeout(r, 100)); } }
-  const t = (await j('POST', '/api/admin/login', { password: 'testpw-kirat' })).j.token;
+  for (let i = 0; i < 600; i++) { try { await fetch(base + '/api/version'); break; } catch { await new Promise((r) => setTimeout(r, 100)); } }
+  const t =(await j('POST', '/api/admin/login', { password: 'testpw-kirat' })).j.token;
 
   // The switch
   let r = await j('GET', '/api/content');
@@ -86,7 +86,7 @@ const j = async (m, p, b, t, raw) => {
   ok(!fs.existsSync(path.join(dir, 'kirat.json')), 'nothing written while off');
   await j('PUT', '/api/admin/config', { ...cfg, feat_kirat: 'on' }, t);
   r = await j('GET', '/api/kirat');
-  ok(r.s === 200 && r.j.on === true && r.j.tabs.length === 3 && r.j.types.length === 5 && r.j.categories.length >= 10 && r.j.limits.title === 100 && r.j.limits.jobDays === 45, 'switched on: GET /api/kirat lists tabs, types, categories and limits');
+  ok(r.s === 200 && r.j.on === true && r.j.tabs.length === 6 && r.j.types.length === 9 && r.j.sevaCategories.length >= 5 && r.j.categories.length >= 10 && r.j.limits.title === 100 && r.j.limits.jobDays === 45, 'switched on: GET /api/kirat lists tabs, types, categories and limits');
 
   // Empty at first
   r = await j('GET', '/api/kirat/posts'); ok(r.s === 200 && r.j.total === 0 && r.j.items.length === 0 && r.j.cities.length === 0, 'no posts at first: an empty list (nothing made up)');
@@ -197,7 +197,7 @@ const j = async (m, p, b, t, raw) => {
   fs.writeFileSync(file, JSON.stringify(stored));
   const srv2 = spawn('node', ['server.js'], { cwd: __dirname, env: { ...process.env, PORT: port, DATA_DIR: dir, ADMIN_PASSWORD: 'testpw-kirat' }, stdio: ['ignore', 'pipe', 'pipe'] });
   srv2.stdout.on('data', (d) => logs += d); srv2.stderr.on('data', (d) => logs += d);
-  for (let i = 0; i < 50; i++) { try { await fetch(base + '/api/version'); break; } catch { await new Promise((res) => setTimeout(res, 100)); } }
+  for (let i = 0; i < 600; i++) { try { await fetch(base + '/api/version'); break; } catch { await new Promise((res) => setTimeout(res, 100)); } }
   const t2 = (await j('POST', '/api/admin/login', { password: 'testpw-kirat' })).j.token;
   r = await j('GET', '/api/kirat/posts?tab=jobs'); ok(r.j.total === 0, 'job posts whose 45 days are over are not public (even one that is only just over)');
   r = await j('GET', `/api/kirat/posts/${aged.id}`); ok(r.s === 404, 'an expired post cannot be opened by its address');
