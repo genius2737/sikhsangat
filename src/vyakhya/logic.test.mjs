@@ -5,7 +5,7 @@ import { createRequire } from 'node:module';
 import {
   ALL, EMPTY, LAST_ANG, NITNEM_ANGS, SECTIONS, TEXT, angTopic, baniTopic, cleanItems, countLabel, creditLine, filterItems, forAng, forBani,
   isDirectAudio, itemsFor, languages, linkFor, pageAudio, parseSaved, parseTopic, playKey, playsInApp, queueFor, resumeAt, sectionOf,
-  sectionTopic, seriesOf, speakers, startIndex, toListenItem, topicCounts, withPosition, written,
+  pickSeries, sectionTopic, seriesLabel, seriesOf, speakerName, speakers, startIndex, toListenItem, topicCounts, withPosition, written,
 } from './logic.ts';
 import { NITNEM } from '../data/nitnem.ts';
 import { isRecording, parseSaved as parseListen } from '../listen/logic.ts';
@@ -106,7 +106,7 @@ test('language and speaker filters', () => {
   assert.deepEqual(languages(b), ['pa', 'hi']);
   assert.deepEqual(speakers(b), ['Prof', 'S1', 'S2', 'S3']);
   const gt = (id, speaker) => ({ ...b[0], id, speaker });
-  assert.deepEqual(speakers([gt('a', 'Giani Thakur Singh'), gt('b', 'Giani Thakur Singh Ji'), gt('c', 'Giani Thakur Singh (Patiala Wale)')]), ['Giani Thakur Singh'], 'one person once');
+  assert.deepEqual(speakers([gt('a', 'Giani Thakur Singh'), gt('b', 'Giani Thakur Singh Ji'), gt('c', 'Giani Thakur Singh (Patiala Wale)')]), ['Giani Thakur Singh (Patiala Wale)'], 'one person once, by one name');
   assert.equal(filterItems([gt('a', 'Giani Thakur Singh'), gt('b', 'Giani Thakur Singh Ji')], { speaker: 'Giani Thakur Singh' }).length, 2);
   assert.deepEqual(filterItems(b, { language: 'hi' }).map((i) => i.id), ['m1']);
   assert.deepEqual(filterItems(b, { speaker: 'S3' }).map((i) => i.id), ['pg']);
@@ -120,6 +120,29 @@ test('counts per row, and a clear note when none is listed', () => {
   assert.ok(TEXT.noneHere.length > 20);
 });
 
+test('one speaker, one name: the spellings of the sources are shown as one person (review, 14 Dec 2026)', () => {
+  for (const raw of ['Giani Thakur Singh Ji', 'Giani Thakur Singh', 'Giani Thakur Singh (Patiala wale)', '  giani thakur singh ji ']) assert.equal(speakerName(raw), 'Giani Thakur Singh (Patiala Wale)', raw);
+  assert.equal(speakerName('Sant Gurbachan Singh (Bhindran wale)'), 'Sant Gurbachan Singh (Bhindran Wale)', 'the Kirtan library style');
+  assert.equal(speakerName('S1'), 'S1', 'a name the style cannot read stays as it came');
+  // The bundled list: Giani Thakur Singh once in the filter, and every item named the same way.
+  const seed = cleanItems(require('../data/seed/vyakhya.json'));
+  const names = speakers(seed);
+  assert.equal(names.filter((n) => /thakur singh/i.test(n)).length, 1);
+  assert.ok(seed.filter((i) => /thakur singh/i.test(i.speaker)).every((i) => i.speaker === 'Giani Thakur Singh (Patiala Wale)'));
+  assert.equal(new Set(names.map((n) => n.toLowerCase())).size, names.length, 'no name twice');
+});
+test('the speaker picker: one person from two sources says which source; the choice is kept by series', () => {
+  const two = cleanItems([row({ id: 'x1', speaker: 'Giani Thakur Singh Ji', source: 'SikhLive.com' }), row({ id: 'x2', speaker: 'Giani Thakur Singh (Patiala wale)', source: 'Gurmat Veechar', url: 'https://x.org/b01.mp3' }), row({ id: 'x3', speaker: 'S9', url: 'https://x.org/c01.mp3' })]);
+  const s = seriesOf(two);
+  assert.equal(s.length, 3);
+  assert.deepEqual(s.map((x) => seriesLabel(x, s)), ['Giani Thakur Singh (Patiala Wale) · SikhLive.com', 'Giani Thakur Singh (Patiala Wale) · Gurmat Veechar', 'S9']);
+  assert.equal(pickSeries(s, s[1].key), s[1], 'the second source can be chosen');
+  assert.equal(pickSeries(s, 'Giani Thakur Singh Ji'), s[0], 'a name saved by an older version still finds the person');
+  assert.equal(pickSeries(s, 'gone'), s[0]);
+  assert.equal(pickSeries([], undefined), null);
+  // The same person and source under two spellings is one series.
+  assert.equal(seriesOf(cleanItems([row({ id: 'y1', speaker: 'Giani Thakur Singh' }), row({ id: 'y2', speaker: 'Giani Thakur Singh Ji', url: 'https://x.org/a02.mp3' })])).length, 1);
+});
 // ---------- topics ----------
 test('topics: banis, sections and single Angs, from the screen address', () => {
   assert.equal(parseTopic('bani:2', NITNEM).title, 'Japji Sahib');

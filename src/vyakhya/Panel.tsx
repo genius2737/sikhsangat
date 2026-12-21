@@ -18,7 +18,7 @@ import { useBaniTracks } from '@/library/hooks';
 import { toListenItem as libraryItem } from '@/library/logic';
 import { useOffline } from '@/library/offline';
 import {
-  TEXT, clock, cleanItems, creditLine, filterItems, itemsFor, linkFor, pageAudio, playKey, queueFor, resumeAt, seriesOf, startIndex, written,
+  TEXT, clock, cleanItems, creditLine, filterItems, itemsFor, linkFor, pageAudio, pickSeries, playKey, queueFor, resumeAt, seriesLabel, seriesOf, startIndex, written,
   type Topic, type VyakhyaItem,
 } from './logic';
 import { useVyakhyaSaved } from './store';
@@ -74,7 +74,7 @@ function Body({ topic, ang, baniId, inReader, language }: { topic: Topic; ang?: 
   const pages = pageAudio(list);
   const texts = written(list);
   const pickedName = saved.speaker[topic.key];
-  const s = series.find((x) => x.speaker === pickedName) ?? series[0] ?? null;
+  const s = pickSeries(series, pickedName);
   const start = s ? startIndex(saved, s) : 0;
   const first = s ? s.items[start] : null;
   const at = first ? resumeAt(saved, playKey(first)) : 0;
@@ -123,7 +123,7 @@ function Body({ topic, ang, baniId, inReader, language }: { topic: Topic; ang?: 
               <ScrollRow compact navy contentContainerStyle={{ gap: 8 }}>
                 {series.map((x) => {
                   const sel = x.key === s.key;
-                  return <Pill key={x.key} label={x.speaker} active={sel} onPress={() => setSpeaker(topic.key, x.speaker)} accessibilityLabel={`Speaker: ${x.speaker}, from ${x.source}`} />;
+                  return <Pill key={x.key} label={seriesLabel(x, series)} active={sel} onPress={() => setSpeaker(topic.key, x.key)} accessibilityLabel={`Speaker: ${x.speaker}, from ${x.source}`} />;
                 })}
               </ScrollRow>
             </View>
